@@ -77,7 +77,7 @@ public theorem prefix_connected_of_bfsDiscovery {H : Graph} {X : Finset ℕ} {y 
     (hD : IsBfsDiscovery H X y disc) {k : ℕ} (hk1 : 1 ≤ k) (hkle : k ≤ disc.length) :
     y ∈ (disc.take k).toFinset ∧ H.IsConnectedSet ((disc.take k).toFinset : Set ℕ) := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     rcases Nat.eq_zero_or_pos m with rfl | hm
     · have htake : disc.take 1 = [y] := by
@@ -93,8 +93,8 @@ public theorem prefix_connected_of_bfsDiscovery {H : Graph} {X : Finset ℕ} {y 
       have hb : b.1 = y := by simpa using b.2
       have hab : a = b := Subtype.ext (ha.trans hb.symm)
       subst hab; exact SimpleGraph.Reachable.refl _
-    · obtain ⟨hy, hconn⟩ := ih hm (by omega)
-      have hmlt : m < disc.length := by omega
+    · obtain ⟨hy, hconn⟩ := ih hm (by wr_omega)
+      have hmlt : m < disc.length := by wr_omega
       have htake_eq : disc.take (m + 1) = disc.take m ++ [disc[m]'hmlt] :=
         List.take_add_one ▸ by simp [List.getElem?_eq_getElem hmlt]
       have hsub : ((disc.take m).toFinset : Set ℕ) ⊆ ((disc.take (m + 1)).toFinset : Set ℕ) := by
@@ -105,8 +105,8 @@ public theorem prefix_connected_of_bfsDiscovery {H : Graph} {X : Finset ℕ} {y 
       refine ⟨hy', ?_⟩
       obtain ⟨j, hjlt, hadj⟩ := hD.parent_earlier m hm hmlt
       have hj_in : disc.getD j 0 ∈ (disc.take m).toFinset := by
-        rw [List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
-        exact List.mem_iff_getElem.mpr ⟨j, by simp [Nat.min_eq_left (by omega : m ≤ disc.length), hjlt],
+        rw [List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
+        exact List.mem_iff_getElem.mpr ⟨j, by simp [Nat.min_eq_left (by wr_omega : m ≤ disc.length), hjlt],
           by simp⟩
       have hm_in : disc[m]'hmlt ∈ (disc.take (m + 1)).toFinset := by
         rw [List.mem_toFinset, htake_eq]; exact List.mem_append_right _ (List.mem_singleton_self _)
@@ -158,7 +158,7 @@ public theorem suffix_connected_of_bfsDiscovery {H : Graph} {X : Finset ℕ} {y 
     rw [List.drop_reverse, List.toFinset_reverse]
   rw [heq]
   obtain ⟨hy, hconn⟩ :=
-    prefix_connected_of_bfsDiscovery hD (k := disc.length - t) (by omega) (Nat.sub_le _ _)
+    prefix_connected_of_bfsDiscovery hD (k := disc.length - t) (by wr_omega) (Nat.sub_le _ _)
   refine ⟨hy, fun v hv => hD.mem_valid v (List.mem_of_mem_take (List.mem_toFinset.mp hv)), hconn⟩
 
 /-- Exact `expPos` table invariant: `expPos.length = n`, `expPos[expOrd[t]] = t` for `t < c`,
@@ -189,18 +189,18 @@ lemma mem_suffixSet_iff_expPos {n : ℕ} {expOrd expPos : List ℕ} (hP : IsExpP
   · intro hdrop
     obtain ⟨k, hk, heq⟩ := List.mem_iff_getElem.mp hdrop
     simp only [List.length_drop, List.getElem_drop] at hk heq
-    have hlt : t + k < expOrd.length := by omega
+    have hlt : t + k < expOrd.length := by wr_omega
     have hpos := hP.2.2.2.1 (t + k) hlt
     rw [heq] at hpos
-    omega
+    wr_omega
   · rintro ⟨hge, hlt⟩
     have hmem : v ∈ expOrd := (expPos_lt_iff_mem hP hv).mp hlt
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hmem
     have hpos := hP.2.2.2.1 idx hidx
     rw [hpos] at hge
-    refine List.mem_iff_getElem.mpr ⟨idx - t, by simp; omega, ?_⟩
+    refine List.mem_iff_getElem.mpr ⟨idx - t, by simp; wr_omega, ?_⟩
     simp only [List.getElem_drop]
-    congr 1; omega
+    congr 1; wr_omega
 
 /-- Pure computation of `lastNbr1[u] = max { expPos[v] + 1 | v ∈ N_H(u) \ X }` (0 if none),
 matching Lemma 11.4. -/
@@ -229,11 +229,11 @@ private lemma lastNbr1OfList_gt_iff (expPos : List ℕ) (c u : ℕ) (nbrs : List
         constructor
         · rintro ((h1 | h2) | h3)
           · exact Or.inl h1
-          · exact Or.inr (Or.inl ⟨h.1, h.2, by omega⟩)
+          · exact Or.inr (Or.inl ⟨h.1, h.2, by wr_omega⟩)
           · exact Or.inr (Or.inr h3)
         · rintro (h1 | ⟨_, _, h2⟩ | h3)
           · exact Or.inl (Or.inl h1)
-          · exact Or.inl (Or.inr (by omega))
+          · exact Or.inl (Or.inr (by wr_omega))
           · exact Or.inr h3
       · constructor
         · rintro (h1 | h2)
@@ -340,14 +340,14 @@ lemma bfsRelax_preserves {H : Graph} {X : Finset ℕ} {y : ℕ} {vis disc : List
       List.nodup_append.mpr ⟨hI.nodup, List.nodup_singleton v, fun a ha b hb => by
         simp only [List.mem_singleton] at hb; subst hb; exact fun h => hvD (h ▸ ha)⟩
     have hpre : ∀ i (hi : i < disc.length), (disc ++ [v]).getD i 0 = disc.getD i 0 := fun i hi => by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hi,
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hi,
         ← List.getD_eq_getElem _ _ hi]
     refine ⟨?_, fun w hw => List.mem_append_left _ hw, hpre, fun _ => by simp⟩
     refine
       { vis_len := by simp [hI.vis_len]
         nodup := hnodup'
         nonempty := by simp
-        hd_le := by simp; omega
+        hd_le := by simp; wr_omega
         head_eq := by rw [hpre 0 hI.nonempty, hI.head_eq]
         mem_valid := fun w hw => by
           rcases List.mem_append.mp hw with hw | hw
@@ -364,8 +364,8 @@ lemma bfsRelax_preserves {H : Graph} {X : Finset ℕ} {y : ℕ} {vis disc : List
           simp only [List.length_append, List.length_singleton] at hlt
           by_cases hil : i < disc.length
           · obtain ⟨j, hj, hadj'⟩ := hI.parent_earlier i hi hil
-            exact ⟨j, hj, by rw [hpre j (by omega), hpre i hil]; exact hadj'⟩
-          · have hieq : i = disc.length := by omega
+            exact ⟨j, hj, by rw [hpre j (by wr_omega), hpre i hil]; exact hadj'⟩
+          · have hieq : i = disc.length := by wr_omega
             subst hieq
             refine ⟨hd, hhd, ?_⟩
             have hget_last : (disc ++ [v]).getD disc.length 0 = v := by
@@ -374,7 +374,7 @@ lemma bfsRelax_preserves {H : Graph} {X : Finset ℕ} {y : ℕ} {vis disc : List
             rw [hpre hd hhd, hget_last]
             exact hadj
         done_closed := fun i hi w hw hwX hadj' => by
-          have hi' : i < disc.length := by omega
+          have hi' : i < disc.length := by wr_omega
           rw [hpre i hi'] at hadj'
           exact List.mem_append_left _ (hI.done_closed i hi w hw hwX hadj') }
   · refine ⟨hI, fun _ h => h, fun _ _ => rfl, fun hvX => ?_⟩
@@ -396,7 +396,7 @@ lemma bfsScanList_preserves {H : Graph} {X : Finset ℕ} {y : ℕ} {hd : ℕ}
     have hv_mem : v ∈ incNbrList H (disc.getD hd 0) := hsub v List.mem_cons_self
     obtain ⟨hI1, hmon1, hpre1, hv_in1⟩ := bfsRelax_preserves hH hI hhd hv_mem
     have hhd1 : hd < (bfsRelax (vis, disc) v).2.length := by
-      unfold bfsRelax; split_ifs <;> simp <;> omega
+      unfold bfsRelax; split_ifs <;> simp <;> wr_omega
     have hsub1 : ∀ w ∈ tl, w ∈ incNbrList H ((bfsRelax (vis, disc) v).2.getD hd 0) := by
       intro w hw
       rw [hpre1 hd hhd]
@@ -408,7 +408,7 @@ lemma bfsScanList_preserves {H : Graph} {X : Finset ℕ} {y : ℕ} {hd : ℕ}
     refine ⟨hI2, fun w hw => hmon2 w (hmon1 w hw),
       fun i hi => by
         have hi1 : i < (bfsRelax (vis, disc) v).2.length := by
-          unfold bfsRelax; split_ifs <;> simp <;> omega
+          unfold bfsRelax; split_ifs <;> simp <;> wr_omega
         rw [hpre2 i hi1, hpre1 i hi],
       fun w hw hwX => ?_⟩
     rcases List.mem_cons.mp hw with rfl | hwtl
@@ -434,7 +434,7 @@ lemma bfsScanList_advance_hd {H : Graph} {X : Finset ℕ} {y : ℕ} {vis disc : 
       nonempty := hI'.nonempty
       hd_le := by
         have := bfsScanList_length_ge vis disc (incNbrList H (disc.getD hd 0))
-        omega
+        wr_omega
       head_eq := hI'.head_eq
       mem_valid := hI'.mem_valid
       vis_zero_iff := hI'.vis_zero_iff
@@ -696,21 +696,21 @@ theorem folioApexBfsInit_meets {w : ℕ} {prog : Program} {f : ℕ}
   let fval (k : ℕ) : List ℕ :=
     (inX.take k).map (fun x => if x = 0 then 0 else 1) ++ List.replicate (inX.length - k) 0
   have hfval_len : ∀ k ≤ inX.length, (fval k).length = inX.length := fun k hk => by
-    simp [fval, Nat.min_eq_left hk]; omega
+    simp [fval, Nat.min_eq_left hk]; wr_omega
   sep_apply (show Assn.free vis inX.length = Assn.list vis (fval 0) by simp [fval, Assn.free])
   sep_for fun v =>
     ⟨[inXPtr, inX.length, vis, v], v ≤ inX.length, 25 * (inX.length - v) + 10,
       [Assn.list inXPtr inX, Assn.list vis (fval v)]⟩
-  · have hlen := hfval_len v (by omega)
+  · have hlen := hfval_len v (by wr_omega)
     have hset : ∀ val, (fval v).set v val =
         (inX.take v).map (fun x => if x = 0 then 0 else 1) ++ val :: List.replicate (inX.length - (v + 1)) 0 := by
       intro val
       unfold fval
       have hlp : ((inX.take v).map (fun x => if x = 0 then 0 else 1)).length = v := by
-        simp [Nat.min_eq_left (by omega : v ≤ inX.length)]
+        simp [Nat.min_eq_left (by wr_omega : v ≤ inX.length)]
       rw [List.set_append, hlp]
       simp only [lt_irrefl, ↓reduceIte, Nat.sub_self,
-        show inX.length - v = (inX.length - (v + 1)) + 1 by omega,
+        show inX.length - v = (inX.length - (v + 1)) + 1 by wr_omega,
         List.replicate_succ, List.set_cons_zero]
     have hstep : ∀ val, (val = if inX[v]'hhi = 0 then 0 else 1) →
         (fval v).set v val = fval (v + 1) := by
@@ -737,12 +737,12 @@ theorem folioApexBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
   have hu_lt : disc.getD hd 0 < H.n :=
     (hI.mem_valid _ (by rw [List.getD_eq_getElem _ _ hhd]; exact List.getElem_mem hhd)).1
   have hlo := length_offsets H.n (incNbrList H)
-  have hO0 : (offsets H.n (incNbrList H))[disc.getD hd 0]'(by omega) =
+  have hO0 : (offsets H.n (incNbrList H))[disc.getD hd 0]'(by wr_omega) =
       start (incNbrList H) (disc.getD hd 0) := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets H.n (incNbrList H))[disc.getD hd 0 + 1]'(by omega) =
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets H.n (incNbrList H))[disc.getD hd 0 + 1]'(by wr_omega) =
       start (incNbrList H) (disc.getD hd 0) + (incNbrList H (disc.getD hd 0)).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step -- lo := mem[o + u]
   sep_step -- hi := mem[o + u + 1]
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -770,11 +770,11 @@ theorem folioApexBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list discP (padList H.n st.2)]⟩)
     with v_t
   · obtain ⟨r, rfl⟩ : ∃ r, j = start (incNbrList H) (disc.getD hd 0) + r :=
-      ⟨j - start (incNbrList H) (disc.getD hd 0), by omega⟩
-    have hr : r < (incNbrList H (disc.getD hd 0)).length := by omega
+      ⟨j - start (incNbrList H) (disc.getD hd 0), by wr_omega⟩
+    have hr : r < (incNbrList H (disc.getD hd 0)).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
     rw [show start (incNbrList H) (disc.getD hd 0) + r + 1 - start (incNbrList H) (disc.getD hd 0) =
-        r + 1 by omega, bfsScanList_take_succ _ hr]
+        r + 1 by wr_omega, bfsScanList_take_succ _ hr]
     have hsub : ∀ x ∈ (incNbrList H (disc.getD hd 0)).take r, x ∈ incNbrList H (disc.getD hd 0) :=
       fun x hx => List.mem_of_mem_take hx
     have hIr := (bfsScanList_preserves hH hsub hI hhd).1
@@ -783,8 +783,8 @@ theorem folioApexBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     simp only at hIr ⊢
     have hlnb : (targets H.n (incNbrList H)).length = start (incNbrList H) H.n := length_targets _ _
     have hsu := start_succ (incNbrList H) (disc.getD hd 0)
-    have hsn := start_mono (incNbrList H) (show disc.getD hd 0 + 1 ≤ H.n by omega)
-    have hNB : (targets H.n (incNbrList H))[start (incNbrList H) (disc.getD hd 0) + r]'(by omega) =
+    have hsn := start_mono (incNbrList H) (show disc.getD hd 0 + 1 ≤ H.n by wr_omega)
+    have hNB : (targets H.n (incNbrList H))[start (incNbrList H) (disc.getD hd 0) + r]'(by wr_omega) =
         (incNbrList H (disc.getD hd 0)).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu_lt hr]
     have hv_mem : (incNbrList H (disc.getD hd 0)).getD r 0 ∈ incNbrList H (disc.getD hd 0) := by
@@ -795,7 +795,7 @@ theorem folioApexBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hpad_len : (padList H.n disc').length = H.n := length_padList hdisc_le
     sep_step -- v := mem[nb + j]
     rw [hNB] at hv; subst hv
-    have hgetV : vis'[(incNbrList H (disc.getD hd 0)).getD r 0]'(by omega) =
+    have hgetV : vis'[(incNbrList H (disc.getD hd 0)).getD r 0]'(by wr_omega) =
         vis'.getD ((incNbrList H (disc.getD hd 0)).getD r 0) 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[vis + v] == 0
     · have hv0 : vis'.getD ((incNbrList H (disc.getD hd 0)).getD r 0) 0 = 0 := hgetV ▸ hcond
@@ -857,8 +857,8 @@ theorem folioApexBfsLoop_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
   sep_step -- tl := 1
   have hdisc_init : (List.replicate H.n 0).set 0 y = padList H.n [y] := by
     unfold padList
-    have hpos : 0 < H.n := by omega
-    rw [show H.n = (H.n - 1) + 1 by omega, List.replicate_succ, List.set_cons_zero]
+    have hpos : 0 < H.n := by wr_omega
+    rw [show H.n = (H.n - 1) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero]
     simp
   rw [hdisc_init]
   have hI0 : FolioApexBfsInv H (inXSet inX) y (vis0.set y 1) [y] 0 := by
@@ -879,12 +879,12 @@ theorem folioApexBfsLoop_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
           · rw [getD_set_ne hvy]
             have hget : vis0.getD v 0 = if inX.getD v 0 = 0 then 0 else 1 := by
               rw [List.getD_eq_getElem _ _ (by simp [vis0, hinXlen, hv]),
-                List.getElem_map, ← List.getD_eq_getElem _ 0 (by omega)]
+                List.getElem_map, ← List.getD_eq_getElem _ 0 (by wr_omega)]
             rw [hget, mem_inXSet]
             simp only [hinXlen, hv, true_and, List.mem_singleton, hvy, not_false_eq_true, and_true]
             split_ifs with h <;> simp only [eq_self, true_iff, false_iff, ne_eq, not_not] <;> exact h
-        parent_earlier := fun i hi hlt => by simp at hlt; omega
-        done_closed := fun i hi => by omega }
+        parent_earlier := fun i hi hlt => by simp at hlt; wr_omega
+        done_closed := fun i hi => by wr_omega }
   let doneDeg (disc : List ℕ) (hd : ℕ) : ℕ :=
     ((disc.take hd).map fun u => (incNbrList H u).length).sum
   have hdone_le : ∀ vis disc hd, FolioApexBfsInv H (inXSet inX) y vis disc hd →
@@ -904,7 +904,7 @@ theorem folioApexBfsLoop_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
     have hI := hinv
     have hdisc_le := hI.disc_length_le
     have hpad_len : (padList H.n disc).length = H.n := length_padList hdisc_le
-    have hgetU : (padList H.n disc)[hd]'(by omega) = disc.getD hd 0 := by
+    have hgetU : (padList H.n disc)[hd]'(by wr_omega) = disc.getD hd 0 := by
       unfold padList
       rw [List.getElem_append_left hcond, ← List.getD_eq_getElem _ _ hcond]
     sep_step -- u := mem[disc + hd]
@@ -919,16 +919,16 @@ theorem folioApexBfsLoop_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
       · simp [Nat.min_eq_left hI'.hd_le, Nat.min_eq_left hI.hd_le]
       · intro i hi1 hi2
         have hlt_hd : hd < disc.length := hcond
-        have hi_le : i ≤ hd := by simp [Nat.min_eq_left hI'.hd_le] at hi1; omega
+        have hi_le : i ≤ hd := by simp [Nat.min_eq_left hI'.hd_le] at hi1; wr_omega
         rw [List.getElem_take]
-        have hi_disc : i < disc.length := by omega
+        have hi_disc : i < disc.length := by wr_omega
         have hst_len := hI'.hd_le
-        have hi_st : i < st'.2.length := by omega
+        have hi_st : i < st'.2.length := by wr_omega
         have hgi := hpre i hi_disc
         rw [List.getD_eq_getElem _ _ hi_st, List.getD_eq_getElem _ _ hi_disc] at hgi
         rw [hgi]
         rcases Nat.lt_or_eq_of_le hi_le with hlt | rfl
-        · rw [List.getElem_append_left (by simp [Nat.min_eq_left hI.hd_le]; omega), List.getElem_take]
+        · rw [List.getElem_append_left (by simp [Nat.min_eq_left hI.hd_le]; wr_omega), List.getElem_take]
         · rw [List.getElem_append_right (by simp [Nat.min_eq_left hI.hd_le])]
           simp only [List.length_take, Nat.min_eq_left hI.hd_le, Nat.sub_self, List.getElem_singleton]
           exact (List.getD_eq_getElem _ _ hi_disc).symm
@@ -938,13 +938,13 @@ theorem folioApexBfsLoop_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
       simp
     have hdone'_le := hdone_le st'.1 st'.2 (hd + 1) hI'
     have hdone_cur := hdone_le vis disc hd hI
-    have hhd_lt_n : hd < H.n := by omega
+    have hhd_lt_n : hd < H.n := by wr_omega
     dsimp only [st'] at hI' hdone' hdone'_le
     sep_step -- hd := hd + 1
   · -- Loop exit: `hd = disc.length`
     have hI := hinv
     have hhd_le := hI.hd_le
-    have hhd_eq : hd = disc.length := by omega
+    have hhd_eq : hd = disc.length := by wr_omega
     subst hhd_eq
     have hD : IsBfsDiscovery H (inXSet inX) y disc := hI.toDiscovery
     have hvis_len := hI.vis_len
@@ -964,11 +964,11 @@ theorem folioApexReverseOrder_meets {w : ℕ} {prog : Program} {f : ℕ}
       [Assn.list discP (padList n disc),
        Assn.free expOrdP n,
        Assn.list expPosP (posInit v)]⟩
-  · have hplen : (posInit v).length = n := by simp [posInit]; omega
+  · have hplen : (posInit v).length = n := by simp [posInit]; wr_omega
     sep_step -- mem[expPos + v] := c
     unfold posInit
     rw [List.set_append, List.length_replicate,
-      show n - v = (n - (v + 1)) + 1 by omega,
+      show n - v = (n - (v + 1)) + 1 by wr_omega,
       List.replicate_succ (n := n - (v + 1)),
       List.replicate_succ' (n := v)]
     simp
@@ -987,41 +987,41 @@ theorem folioApexReverseOrder_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hrev_nd : (mkExpOrd disc).Nodup := List.nodup_reverse.mpr hnd
     have hrev_lt : ∀ v ∈ mkExpOrd disc, v < n := fun v hv => hlt v (List.mem_reverse.mp hv)
     have hposAt_spec : ∀ k (hk : k ≤ disc.length),
-        (∀ t (ht : t < k), (posAt k).getD ((mkExpOrd disc)[t]'(by omega)) 0 = t) ∧
+        (∀ t (ht : t < k), (posAt k).getD ((mkExpOrd disc)[t]'(by wr_omega)) 0 = t) ∧
         (∀ v < n, v ∉ revPref k → (posAt k).getD v 0 = disc.length) := by
       intro k
       induction k with
       | zero =>
         intro _
-        refine ⟨fun t ht => by omega, fun v hv _ => ?_⟩
+        refine ⟨fun t ht => by wr_omega, fun v hv _ => ?_⟩
         rw [List.getD_eq_getElem _ _ (by simp [posAt, hv])]
         simp [posAt]
       | succ k ih =>
         intro hk
-        obtain ⟨ih1, ih2⟩ := ih (by omega)
+        obtain ⟨ih1, ih2⟩ := ih (by wr_omega)
         have hstep : posAt (k + 1) = (posAt k).set ((mkExpOrd disc).getD k 0) k := by
           simp [posAt, List.range_succ]
-        have hklt : k < (mkExpOrd disc).length := by omega
+        have hklt : k < (mkExpOrd disc).length := by wr_omega
         have hvk_lt : (mkExpOrd disc)[k]'hklt < n := hrev_lt _ (List.getElem_mem hklt)
         have hgetk : (mkExpOrd disc).getD k 0 = (mkExpOrd disc)[k]'hklt :=
           List.getD_eq_getElem _ _ hklt
         rw [hstep, hgetk]
         refine ⟨fun t ht => ?_, fun v hv hvnot => ?_⟩
         · rcases Nat.lt_succ_iff_lt_or_eq.mp ht with hlt_t | rfl
-          · have hne : (mkExpOrd disc)[t]'(by omega) ≠ (mkExpOrd disc)[k]'hklt := fun heq => by
-              have := (List.Nodup.getElem_inj_iff hrev_nd).mp heq; omega
+          · have hne : (mkExpOrd disc)[t]'(by wr_omega) ≠ (mkExpOrd disc)[k]'hklt := fun heq => by
+              have := (List.Nodup.getElem_inj_iff hrev_nd).mp heq; wr_omega
             rw [getD_set_ne hne]
             exact ih1 t hlt_t
           · rw [getD_set_self (by rw [hposAt_len]; exact hvk_lt)]
         · have hne : v ≠ (mkExpOrd disc)[k]'hklt := fun heq => hvnot (by
             subst heq
             unfold revPref
-            refine List.mem_iff_getElem.mpr ⟨k, by simp [Nat.min_eq_left (by omega : k + 1 ≤ (mkExpOrd disc).length)], by simp⟩)
+            refine List.mem_iff_getElem.mpr ⟨k, by simp [Nat.min_eq_left (by wr_omega : k + 1 ≤ (mkExpOrd disc).length)], by simp⟩)
           rw [getD_set_ne hne]
           refine ih2 v hv fun hmem => hvnot ?_
           unfold revPref at hmem ⊢
           have hsub_take : (mkExpOrd disc).take k = ((mkExpOrd disc).take (k + 1)).take k := by
-            rw [List.take_take, Nat.min_eq_left (by omega)]
+            rw [List.take_take, Nat.min_eq_left (by wr_omega)]
           rw [hsub_take] at hmem
           exact List.mem_of_mem_take hmem
     sep_apply (show Assn.free expOrdP n = Assn.list expOrdP (padList n (revPref 0)) by
@@ -1035,43 +1035,43 @@ theorem folioApexReverseOrder_meets {w : ℕ} {prog : Program} {f : ℕ}
          Assn.list expOrdP (padList n (revPref t)),
          Assn.list expPosP (posAt t)]⟩)
       with v_t
-    · have hidx : disc.length - 1 - t < disc.length := by omega
+    · have hidx : disc.length - 1 - t < disc.length := by wr_omega
       have hpadD : (padList n disc).length = n := length_padList hcle
-      have hgetD : (padList n disc)[disc.length - 1 - t]'(by omega) =
-          (mkExpOrd disc)[t]'(by omega) := by
+      have hgetD : (padList n disc)[disc.length - 1 - t]'(by wr_omega) =
+          (mkExpOrd disc)[t]'(by wr_omega) := by
         unfold padList mkExpOrd
         rw [List.getElem_append_left hidx, List.getElem_reverse]
       have hpadO : (padList n (revPref t)).length = n :=
-        length_padList (by simp [revPref, hrev_len]; omega)
+        length_padList (by simp [revPref, hrev_len]; wr_omega)
       have hrev_t_len : (revPref t).length = t := by
-        simp [revPref, hrev_len, Nat.min_eq_left (by omega : t ≤ disc.length)]
-      have hvt_lt : (mkExpOrd disc)[t]'(by omega) < n := hrev_lt _ (List.getElem_mem (by omega))
+        simp [revPref, hrev_len, Nat.min_eq_left (by wr_omega : t ≤ disc.length)]
+      have hvt_lt : (mkExpOrd disc)[t]'(by wr_omega) < n := hrev_lt _ (List.getElem_mem (by wr_omega))
       have hposlen := hposAt_len t
       sep_step -- v := mem[disc + (c - 1 - t)]
       rw [hgetD] at hv; subst hv
       sep_step -- mem[expOrd + t] := v
-      have hsetO : (padList n (revPref t)).set t ((mkExpOrd disc)[t]'(by omega)) =
+      have hsetO : (padList n (revPref t)).set t ((mkExpOrd disc)[t]'(by wr_omega)) =
           padList n (revPref (t + 1)) := by
         have h1 := padList_set_append (cap := n) (xs := revPref t)
-          (v := (mkExpOrd disc)[t]'(by omega)) (by omega)
+          (v := (mkExpOrd disc)[t]'(by wr_omega)) (by wr_omega)
         rw [hrev_t_len] at h1
         rw [h1]
         congr 1
         unfold revPref
-        rw [List.take_add_one, List.getElem?_eq_getElem (by omega : t < (mkExpOrd disc).length),
+        rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega : t < (mkExpOrd disc).length),
           Option.toList_some]
       rw [hsetO]
       sep_step -- mem[expPos + v] := t
       simp only [posAt, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       congr 1
-      exact (List.getD_eq_getElem _ _ (by omega : t < (mkExpOrd disc).length)).symm
+      exact (List.getD_eq_getElem _ _ (by wr_omega : t < (mkExpOrd disc).length)).symm
     · have hrev_fin : revPref disc.length = mkExpOrd disc := by
         simp [revPref, hrev_len]
       rw [hrev_fin]
       obtain ⟨hp1, hp2⟩ := hposAt_spec disc.length le_rfl
       have hIsP : IsExpPos n (mkExpOrd disc) (posAt disc.length) :=
         ⟨hposAt_len disc.length, hrev_nd, hrev_lt,
-          fun t ht => hp1 t (by omega),
+          fun t ht => hp1 t (by wr_omega),
           fun v hv hnot => by
             have := hp2 v hv (by rwa [hrev_fin])
             rwa [hrev_len]⟩
@@ -1083,11 +1083,11 @@ theorem folioApexLastNbrVert_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨H, expPos, c, u⟩ with h10 hH hlen hc hu ho hnb hexpPosP
   sep_apply (adj_eq o nb H.n (incNbrList H)).symm
   have hlo := length_offsets H.n (incNbrList H)
-  have hO0 : (offsets H.n (incNbrList H))[u]'(by omega) = start (incNbrList H) u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets H.n (incNbrList H))[u + 1]'(by omega) =
+  have hO0 : (offsets H.n (incNbrList H))[u]'(by wr_omega) = start (incNbrList H) u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets H.n (incNbrList H))[u + 1]'(by wr_omega) =
       start (incNbrList H) u + (incNbrList H u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step -- lo := mem[o + u]
   sep_step -- hi := mem[o + u + 1]
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -1107,10 +1107,10 @@ theorem folioApexLastNbrVert_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list expPosP expPos]⟩)
     with ⟨v_t, pos_t, cand_t⟩
   · obtain ⟨r, rfl⟩ : ∃ r, j = start (incNbrList H) u + r :=
-      ⟨j - start (incNbrList H) u, by omega⟩
-    have hr : r < (incNbrList H u).length := by omega
+      ⟨j - start (incNbrList H) u, by wr_omega⟩
+    have hr : r < (incNbrList H u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start (incNbrList H) u + r + 1 - start (incNbrList H) u = r + 1 by omega]
+    rw [show start (incNbrList H) u + r + 1 - start (incNbrList H) u = r + 1 by wr_omega]
     have htake : lastNbr1OfList expPos c u ((incNbrList H u).take (r + 1)) =
         lastNbr1Step expPos c u (lastNbr1OfList expPos c u ((incNbrList H u).take r))
           ((incNbrList H u).getD r 0) := by
@@ -1119,8 +1119,8 @@ theorem folioApexLastNbrVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     rw [htake]
     have hlnb : (targets H.n (incNbrList H)).length = start (incNbrList H) H.n := length_targets _ _
     have hsu := start_succ (incNbrList H) u
-    have hsn := start_mono (incNbrList H) (show u + 1 ≤ H.n by omega)
-    have hNB : (targets H.n (incNbrList H))[start (incNbrList H) u + r]'(by omega) =
+    have hsn := start_mono (incNbrList H) (show u + 1 ≤ H.n by wr_omega)
+    have hNB : (targets H.n (incNbrList H))[start (incNbrList H) u + r]'(by wr_omega) =
         (incNbrList H u).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr]
     have hv_lt : (incNbrList H u).getD r 0 < H.n :=
@@ -1129,11 +1129,11 @@ theorem folioApexLastNbrVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     rw [hNB] at hv; subst hv
     sep_step -- if v == u
     · unfold lastNbr1Step
-      simp only [show ¬ ((incNbrList H u).getD r 0 ≠ u ∧ expPos.getD ((incNbrList H u).getD r 0) 0 < c) by omega,
+      simp only [show ¬ ((incNbrList H u).getD r 0 ≠ u ∧ expPos.getD ((incNbrList H u).getD r 0) 0 < c) by wr_omega,
         ↓reduceIte]
       sep_run
     · sep_step -- pos := mem[expPos + v]
-      have hgetP : expPos[(incNbrList H u).getD r 0]'(by omega) =
+      have hgetP : expPos[(incNbrList H u).getD r 0]'(by wr_omega) =
           expPos.getD ((incNbrList H u).getD r 0) 0 := (List.getD_eq_getElem _ _ _).symm
       rw [hgetP] at hpos; subst hpos
       sep_step -- if pos < c
@@ -1147,12 +1147,12 @@ theorem folioApexLastNbrVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           exact ite_eq_left ⟨hcond, hcond_1⟩
         rw [hstep_if]
         sep_step -- if mx < cand
-        · rw [max_eq_right (by omega)]
+        · rw [max_eq_right (by wr_omega)]
           sep_run
-        · rw [max_eq_left (by omega)]
+        · rw [max_eq_left (by wr_omega)]
           sep_run
       · unfold lastNbr1Step
-        simp only [show ¬ ((incNbrList H u).getD r 0 ≠ u ∧ expPos.getD ((incNbrList H u).getD r 0) 0 < c) by omega,
+        simp only [show ¬ ((incNbrList H u).getD r 0 ≠ u ∧ expPos.getD ((incNbrList H u).getD r 0) 0 < c) by wr_omega,
           ↓reduceIte]
         sep_run
   · rw [Nat.add_sub_cancel_left, List.take_length]
@@ -1177,14 +1177,14 @@ theorem folioApexLastNbrAll_meets {w : ℕ} {prog : Program} {f fVert : ℕ}
        Assn.list lnP (padList H.n (pref u))]⟩)
     with mx_t
   · have hpref_len : (pref u).length = u := by simp [pref]
-    have hpad_len : (padList H.n (pref u)).length = H.n := length_padList (by omega)
+    have hpad_len : (padList H.n (pref u)).length = H.n := length_padList (by wr_omega)
     have hsu := start_succ (incNbrList H) u
-    have hsn := start_mono (incNbrList H) (show u + 1 ≤ H.n by omega)
+    have hsn := start_mono (incNbrList H) (show u + 1 ≤ H.n by wr_omega)
     sep_step -- mx := lnVertP(o, nb, expPos, c, u)
     subst hmx
     sep_step -- mem[lastNbr1 + u] := mx
     have h1 := padList_set_append (cap := H.n) (xs := pref u)
-      (v := lastNbr1OfList expPos c u (incNbrList H u)) (by omega)
+      (v := lastNbr1OfList expPos c u (incNbrList H u)) (by wr_omega)
     rw [hpref_len] at h1
     rw [h1]
     congr 1; simp [pref, List.range_succ]
@@ -1202,7 +1202,7 @@ theorem folioApexPrepareSweep_meets {w : ℕ} {prog : Program} {f fInit fLoop fR
     (hLnAll : Meets w prog fLnAll (folioApexLastNbrAllSpec w)) :
     Meets w prog f (folioApexPrepareSweepSpec w) := by
   sep_enter ⟨H, inX, y, r⟩ with h10 hH hinXlen hy hy0 ho hnb hinXPtr hhp
-  have hsplit : 5 * H.n + r = H.n + (H.n + (H.n + (H.n + (H.n + r)))) := by omega
+  have hsplit : 5 * H.n + r = H.n + (H.n + (H.n + (H.n + (H.n + r)))) := by wr_omega
   rw [hsplit]
   sep_apply (Assn.free_add' hp H.n _)
   sep_apply (Assn.free_add' (hp + H.n) H.n _)

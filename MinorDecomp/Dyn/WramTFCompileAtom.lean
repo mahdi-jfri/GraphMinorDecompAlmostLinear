@@ -270,7 +270,7 @@ private def cAtomChild (x : Σ σ n : ℕ, Bool × Fin n × Fin n × ℕ) : ℕ 
   80 * x.2.1 + 200 * (x.1 * 2 ^ x.2.1 * 16) + 240
 
 private lemma getElem_pre_mid_suf {pre mid suf : List ℕ} {i : ℕ} (hi : i < mid.length) :
-    (pre ++ mid ++ suf)[pre.length + i]'(by simp; omega) = mid[i]'hi := by
+    (pre ++ mid ++ suf)[pre.length + i]'(by simp; wr_omega) = mid[i]'hi := by
   simp only [List.append_assoc, List.getElem_append_right (Nat.le_add_right pre.length i),
     Nat.add_sub_cancel_left, List.getElem_append_left hi]
 
@@ -305,6 +305,9 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
   sep_words
   rcases d with ⟨ℓ, lv, n, t, preCode, sufCode, r⟩
   dsimp only at hatom hval hws hpO_ws hflen hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 hwords_7 hwords_8 hwords_9 hwords_10 hwords_11 hwords_12 hwords_13 hwords_14 ⊢
+  -- prefix length fits in a word with room for cursor advances
+  have hpre_ws : preCode.length + 16 < 2 ^ ws := by
+    simp only [List.length_append] at hflen; wr_omega
   cases t with
   | bot =>
     dsimp only [TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
@@ -317,6 +320,8 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
     sep_step from (treeAlphabetSize ℓ lv 1, n, r)
     sep_apply (attach_empty_block hp (Assn.list hp (acceptTableList (DTA.bot (Fin (treeAlphabetSize ℓ lv 1) × (Fin n → Bool))))))
     sep_apply (show (pCur ↦ preCode.length + 1) = (pCur ↦ preCode.length + [0].length) from rfl)
+    -- `hp1` equals `hp` plus the 1-state table size
+    have hhp1_eq : hp1 = hp + dtaTableWords (treeAlphabetSize ℓ lv 1) n 1 := by rw [hhp1]; rfl
     sep_step -- return hp1
   | sub X Y =>
     dsimp only [TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
@@ -331,13 +336,15 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
       hwords (pre_cons_suf_ne_nil preCode sufCode 1 [X.1, Y.1])
     have h256 : 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.le_add_left 256 _) (Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hws)
-    have h1_ws : 1 < 2 ^ ws := by omega
-    have h2_ws : 2 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
+    have h2_ws : 2 < 2 ^ ws := by wr_omega
     repeat sep_step
     sep_step from ⟨treeAlphabetSize ℓ lv 1, n, X, Y, r⟩
     sep_apply (attach_empty_block hp (Assn.list hp (acceptTableList (DTA.sub (treeAlphabetSize ℓ lv 1) n X Y))))
     sep_apply (show (pCur ↦ pos + 2) = (pCur ↦ preCode.length + [1, X.1, Y.1].length) by
       rw [hpos]; simp)
+    -- `hp1` equals `hp` plus the 2-state table size
+    have hhp1_eq : hp1 = hp + dtaTableWords (treeAlphabetSize ℓ lv 1) n 2 := by rw [hhp1]; rfl
     sep_step -- return hp1
   | labPred ptag param X =>
     dsimp only [TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
@@ -356,13 +363,13 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
       hwords (pre_cons_suf_ne_nil preCode sufCode 2 [ptag, param, X.1])
     have h256 : 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.le_add_left 256 _) (Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hws)
-    have h1_ws : 1 < 2 ^ ws := by omega
-    have h2_ws : 2 < 2 ^ ws := by omega
-    have h3_ws : 3 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
+    have h2_ws : 2 < 2 ^ ws := by wr_omega
+    have h3_ws : 3 < 2 ^ ws := by wr_omega
     repeat sep_step
     sep_step from ⟨ℓ, lv, n, ptag, param, X, r⟩
     sep_apply (show Assn.block hp (treeAlphabetSize ℓ lv 1) =
-        Assn.block hp (hp + treeAlphabetSize ℓ lv 1 - hp) by congr 1; omega)
+        Assn.block hp (hp + treeAlphabetSize ℓ lv 1 - hp) by congr 1; wr_omega)
     sep_apply (show (pCur ↦ pos + 3) = (pCur ↦ preCode.length + [2, ptag, param, X.1].length) by
       rw [hpos]; simp)
     have hhp1_eq : hp1 = hp + (treeAlphabetSize ℓ lv 1 + dtaTableWords (treeAlphabetSize ℓ lv 1) n 2) := by
@@ -379,14 +386,16 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
       hwords (pre_cons_suf_ne_nil preCode sufCode 3 [X.1])
     have h256 : 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.le_add_left 256 _) (Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hws)
-    have h1_ws : 1 < 2 ^ ws := by omega
-    have h2_ws : 2 < 2 ^ ws := by omega
-    have h3_ws : 3 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
+    have h2_ws : 2 < 2 ^ ws := by wr_omega
+    have h3_ws : 3 < 2 ^ ws := by wr_omega
     repeat sep_step
     sep_step from ⟨treeAlphabetSize ℓ lv 1, n, X, r⟩
     sep_apply (attach_empty_block hp (Assn.list hp (acceptTableList (DTA.isSingleton (treeAlphabetSize ℓ lv 1) n X))))
     sep_apply (show (pCur ↦ pos + 1) = (pCur ↦ preCode.length + [3, X.1].length) by
       rw [hpos]; simp)
+    -- `hp1` equals `hp` plus the 3-state table size
+    have hhp1_eq : hp1 = hp + dtaTableWords (treeAlphabetSize ℓ lv 1) n 3 := by rw [hhp1]; rfl
     sep_step -- return hp1
   | leftChild X Y =>
     dsimp only [TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
@@ -401,15 +410,17 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
       hwords (pre_cons_suf_ne_nil preCode sufCode 4 [X.1, Y.1])
     have h256 : 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.le_add_left 256 _) (Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hws)
-    have h1_ws : 1 < 2 ^ ws := by omega
-    have h2_ws : 2 < 2 ^ ws := by omega
-    have h3_ws : 3 < 2 ^ ws := by omega
-    have h4_ws : 4 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
+    have h2_ws : 2 < 2 ^ ws := by wr_omega
+    have h3_ws : 3 < 2 ^ ws := by wr_omega
+    have h4_ws : 4 < 2 ^ ws := by wr_omega
     repeat sep_step
     sep_step from ⟨treeAlphabetSize ℓ lv 1, n, false, X, Y, r⟩
     sep_apply (attach_empty_block hp (Assn.list hp (acceptTableList (DTA.childRel (treeAlphabetSize ℓ lv 1) n false X Y))))
     sep_apply (show (pCur ↦ pos + 2) = (pCur ↦ preCode.length + [4, X.1, Y.1].length) by
       rw [hpos]; simp)
+    -- `hp1` equals `hp` plus the 4-state table size
+    have hhp1_eq : hp1 = hp + dtaTableWords (treeAlphabetSize ℓ lv 1) n 4 := by rw [hhp1]; rfl
     sep_step -- return hp1
   | rightChild X Y =>
     dsimp only [TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
@@ -424,15 +435,17 @@ theorem dtaCompileTFAtom_meets {ws : ℕ} {prog : Program}
       hwords (pre_cons_suf_ne_nil preCode sufCode 5 [X.1, Y.1])
     have h256 : 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.le_add_left 256 _) (Nat.lt_of_le_of_lt (Nat.le_add_left _ _) hws)
-    have h1_ws : 1 < 2 ^ ws := by omega
-    have h2_ws : 2 < 2 ^ ws := by omega
-    have h3_ws : 3 < 2 ^ ws := by omega
-    have h4_ws : 4 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
+    have h2_ws : 2 < 2 ^ ws := by wr_omega
+    have h3_ws : 3 < 2 ^ ws := by wr_omega
+    have h4_ws : 4 < 2 ^ ws := by wr_omega
     repeat sep_step
     sep_step from ⟨treeAlphabetSize ℓ lv 1, n, true, X, Y, r⟩
     sep_apply (attach_empty_block hp (Assn.list hp (acceptTableList (DTA.childRel (treeAlphabetSize ℓ lv 1) n true X Y))))
     sep_apply (show (pCur ↦ pos + 2) = (pCur ↦ preCode.length + [5, X.1, Y.1].length) by
       rw [hpos]; simp)
+    -- `hp1` equals `hp` plus the 4-state table size
+    have hhp1_eq : hp1 = hp + dtaTableWords (treeAlphabetSize ℓ lv 1) n 4 := by rw [hhp1]; rfl
     sep_step -- return hp1
   | neg _ => exact False.elim hatom
   | and _ _ => exact False.elim hatom

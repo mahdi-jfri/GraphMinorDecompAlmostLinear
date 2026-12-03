@@ -179,21 +179,21 @@ private theorem csr_slice6_4 (e0 e1 e2 e3 e4 e5 : List ℕ) (cap : ℕ)
   have hL : (csrListOffs [e0, e1, e2, e3, e4, e5]).length = 7 := by simp [csrListOffs]
   have h4 : (csrListOffs [e0, e1, e2, e3, e4, e5]).getD 4 0 =
       e0.length + e1.length + e2.length + e3.length := by
-    simp [csrListOffs]; omega
+    simp [csrListOffs]; wr_omega
   have h5 : (csrListOffs [e0, e1, e2, e3, e4, e5]).getD 5 0 =
       e0.length + e1.length + e2.length + e3.length + e4.length := by
-    simp [csrListOffs]; omega
-  refine ⟨hL, ?_, by omega, by rw [h5]; simp [List.length_append, List.length_replicate]; omega⟩
+    simp [csrListOffs]; wr_omega
+  refine ⟨hL, ?_, by wr_omega, by rw [h5]; simp [List.length_append, List.length_replicate]; wr_omega⟩
   rw [h4, h5]
   have hsub : e0.length + e1.length + e2.length + e3.length + e4.length -
-      (e0.length + e1.length + e2.length + e3.length) = e4.length := by omega
+      (e0.length + e1.length + e2.length + e3.length) = e4.length := by wr_omega
   rw [hsub]
   have hfl : ([e0, e1, e2, e3, e4, e5].flatten ++
       List.replicate (cap - [e0, e1, e2, e3, e4, e5].flatten.length) 0) =
       (e0 ++ e1 ++ e2 ++ e3) ++ (e4 ++ (e5 ++
         List.replicate (cap - [e0, e1, e2, e3, e4, e5].flatten.length) 0)) := by
     simp [List.append_assoc]
-  rw [hfl, List.drop_left' (by simp [List.length_append]; omega), List.take_left]
+  rw [hfl, List.drop_left' (by simp [List.length_append]; wr_omega), List.take_left]
   rfl
 
 private theorem lcCrossHostCorners_len_dp (lx : CrossHostListsInput) :
@@ -223,21 +223,21 @@ private theorem lcRunHostB_F_ge_16 (idx : Lemma107Idx) (st : LetterCrossStripOut
   unfold lcRunHostB
   rw [lcRun_mkBandSkelDet_F]
   have h24 : crosscapBaseMap.F = 24 := rfl
-  omega
+  wr_omega
 
 private theorem lcRunHostSize_pos_dp (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MA_le_dp (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_A.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MR_le_dp (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_R.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostListsIn_corners_eq (idx : Lemma107Idx) (st : LetterCrossStripOut) (c : ℕ) :
     lcCrossHostCorners (lcRunHostListsIn idx st c) = lcCrossHostCorners (lcRunHostListsIn idx st 0) :=
@@ -335,19 +335,19 @@ public theorem lcRunHostDoPaste_meets {w : ℕ} {p : Program} {fn hostPasteP wri
   simp only [mul_assoc] at hpre'
   obtain ⟨⟨hargs, hFacts, hw2G, hs1G, hSpF, hhpW, hGnW, hw16⟩, hmem⟩ :=
     Assn.pure_mul_apply.mp hpre'
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
-  set lx := lcRunHostListsIn idx st (40 * S)
-  set cs := lcCrossHostCorners lx
-  set es := lcCrossHostEdgeLists lx
-  set B := lcRunHostB idx st
-  set farA := lcRunHostFarA idx st
-  set farR := lcRunHostFarR idx st
-  set near := lcRunHostNear idx st
-  set gt := sp.Γ.getD (3 * idx.n + 1) []
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
+  wr_set lx := lcRunHostListsIn idx st (40 * S)
+  wr_set cs := lcCrossHostCorners lx
+  wr_set es := lcCrossHostEdgeLists lx
+  wr_set B := lcRunHostB idx st
+  wr_set farA := lcRunHostFarA idx st
+  wr_set farR := lcRunHostFarR idx st
+  wr_set near := lcRunHostNear idx st
+  wr_set gt := sp.Γ.getD (3 * idx.n + 1) []
   obtain ⟨hfa, hFA⟩ := hFacts.hFarA
   obtain ⟨hfr, hFR⟩ := hFacts.hFarR
   have hN := hFacts.hNear
@@ -420,22 +420,22 @@ public theorem lcRunHostDoPaste_meets {w : ℕ} {p : Program} {fn hostPasteP wri
       ((sp.D.map Cycle.verts).flatten.length) ((sp.D.map Cycle.edges).flatten.length)
       (sp.Γ.flatten.length)
     have hc0m : cs.getD 0 0 ∈ cs := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have hc1m : cs.getD 1 0 ∈ cs := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have hc3m : cs.getD 3 0 ∈ cs := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have hsRG : (es.getD 4 [] ++ [cs.getD 3 0]).headD 0 < idx.S.graph.n := by
       cases hs4 : es.getD 4 [] with
       | nil => exact hCsLt _ hc3m
       | cons a tl =>
         simp only [List.cons_append, List.headD_cons]
         have ha4 : a ∈ es.getD 4 [] := by rw [hs4]; simp
-        have h4L : 4 < es.length := by rw [lcCrossHostEdgeLists_len_dp lx]; omega
+        have h4L : 4 < es.length := by rw [lcCrossHostEdgeLists_len_dp lx]; wr_omega
         rw [List.getD_eq_getElem _ _ h4L] at ha4
         exact hEsLt a (List.mem_flatten.mpr ⟨es[4]'h4L, List.getElem_mem _, ha4⟩)
     have hFlLen : flg.edgesFlat.length = 40 * S := by
-      dsimp only [flg]; rw [List.length_append, List.length_replicate]; omega
+      dsimp only [flg]; rw [List.length_append, List.length_replicate]; wr_omega
     have hNearBdryLt : near.2.2.2 < 250 * S :=
       lt_of_lt_of_le hN.2.2.2.2.2.2.2.2.2.2.1 hN_le
     have hGtLenLe : gt.length ≤ 250 * S := hN.2.2.2.2.2.2.2.1
@@ -451,8 +451,8 @@ public theorem lcRunHostDoPaste_meets {w : ℕ} {p : Program} {fn hostPasteP wri
       by dsimp only [x, pin, flg]; rw [lcCrossHostCorners_getD0_dp lx]; exact hLists.2.2.2.2.2.2.2.2.1,
       hw2G, hs1G, hCsLt _ hc0m, hCsLt _ hc1m, hCsLt _ hc3m, hsRG,
       hSpF.1, hSpF.2.1, hSpF.2.2.2.2.2.2.2.2.2.2.2.2.1, hSpF.2.2.2.2.2.2.2.2.2.2.1,
-      by dsimp only [x]; omega,
-      by dsimp only [x]; omega,
+      by dsimp only [x]; wr_omega,
+      by dsimp only [x]; wr_omega,
       hhpW, hGnW, hw16⟩
   · intro h' c' hq
     simp only [lcRunHostDoPasteAuxSpec, Assn.iSup_apply] at hq ⊢

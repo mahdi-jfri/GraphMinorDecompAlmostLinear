@@ -69,7 +69,7 @@ theorem lhRunSphMain_prepRayCap_le (idx : Lemma107Idx) (st : LetterHandleStripOu
   have := h (9 + 2 * idx.s + idx.K + (4 * idx.r - 1 - (lhRcD idx st 1).selAll.getD (2 + i) 0))
   have := h (9 + 2 * idx.s + (4 * idx.r - 1 - (lhRcD idx st 1).selAll.getD (8 * idx.n - 3 - i) 0))
   have := h (9 + 2 * idx.s + idx.K + (4 * idx.r - 1 - (lhRcD idx st 1).selAll.getD (8 * idx.n - 3 - i) 0))
-  omega
+  wr_omega
 
 /-- Auxiliary: `lhRunSphPrepRailOff rails 4 ≤ 4 * rTot`. -/
 theorem lhRunSphMain_prepRailCap_le (idx : Lemma107Idx) (st : LetterHandleStripOut) (i : ℕ) :
@@ -87,7 +87,7 @@ theorem lhRunSphMain_prepRailCap_le (idx : Lemma107Idx) (st : LetterHandleStripO
   have h2 := lhRunSphMain_tx_path_le (Transaction.mk (lhRcD idx st 1).rails_S) (2 + i)
   have h3 := lhRunSphMain_tx_path_le (Transaction.mk (lhRcD idx st 1).rails_S) (8 * idx.n - 3 - i)
   dsimp only at h0 h1 h2 h3
-  omega
+  wr_omega
 
 /-- Per-level contact membership and `ax ≤ bx < rad.verts.length` bounds. -/
 theorem lhRunSphMain_levelContacts (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
@@ -111,17 +111,17 @@ theorem lhRunSphMain_levelContacts (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle
   have f := lhRunSphereFacts_of idx hℓ hpre hst
   obtain ⟨H, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hn10 := f.hn10
   have h4rK := f.h4r_le_K
-  have ha_lt : 2 + i < 8 * idx.n := by omega
-  have hb_lt : 8 * idx.n - 3 - i < 8 * idx.n := by omega
+  have ha_lt : 2 + i < 8 * idx.n := by wr_omega
+  have hb_lt : 8 * idx.n - 3 - i < 8 * idx.n := by wr_omega
   have hring : lhRunSphPrepRing
       ⟨lhRunSphMain_cylPs idx, idx.s, idx.K, idx.r, idx.n, (letterHandleCropDet idx).ring.g, i,
        (lhRcD idx st 0).selAll, (lhRcD idx st 1).selAll, (letterHandleCropDet idx).ring.b0,
        18 * idx.cylEnc.length⟩ =
       lhRingAtDet idx (letterHandleCropDet idx) i := by
-    have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by have := f.hg_room; omega
+    have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by have := f.hg_room; wr_omega
     have h1 := cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P
       ⟨(letterHandleCropDet idx).ring.g + 1 + i, hlt⟩
     have h2 := cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -144,19 +144,19 @@ theorem lhRunSphMain_levelContacts (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle
     dsimp only
     have hrad_eq := lhRadXDet_eq hrun φ k
     have hbx_eq := lhBxDet_eq hrun φ k
-    have hax := letterHandle_contactX hrun su.cyc ⟨i, by omega⟩ φ k
-    have hring_eq := lhRingAtDet_eq hrun ⟨i, by omega⟩
-    have hax_lt : su.cyc.ax ⟨i, by omega⟩ φ k < run.bX0 φ (run.sel φ k) :=
-      su.cyc.hax ⟨i, by omega⟩ φ k
+    have hax := letterHandle_contactX hrun su.cyc ⟨i, by wr_omega⟩ φ k
+    have hring_eq := lhRingAtDet_eq hrun ⟨i, by wr_omega⟩
+    have hax_lt : su.cyc.ax ⟨i, by wr_omega⟩ φ k < run.bX0 φ (run.sel φ k) :=
+      su.cyc.hax ⟨i, by wr_omega⟩ φ k
     have hbx_lt := run.hbX0 φ (run.sel φ k)
     have hlen : (lhRadX idx H.hK φ (run.sel φ k)).edges.length + 1 =
         (lhRadX idx H.hK φ (run.sel φ k)).verts.length :=
       (H.hP.1 ⟨lhRayX idx.r φ (run.sel φ k),
-        by have := (run.sel φ k).2; have := H.hK; unfold lhRayX; fin_cases φ <;> simp <;> omega⟩).1.1.2.2.1
-    have hC := su.cyc.hax_C ⟨i, by omega⟩ φ k
+        by have := (run.sel φ k).2; have := H.hK; unfold lhRayX; fin_cases φ <;> simp <;> wr_omega⟩).1.1.2.2.1
+    have hC := su.cyc.hax_C ⟨i, by wr_omega⟩ φ k
     rw [hax, hrad_eq, hbx_eq, hring_eq]
-    refine ⟨?_, by omega, by omega, by omega⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    refine ⟨?_, by wr_omega, by wr_omega, by wr_omega⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hC
   have hOneY : ∀ (φ : Fin 2) (k : Fin (8 * idx.n)),
       let rad := lhRadYDet idx (lhRcD idx st) φ k.1
@@ -169,19 +169,19 @@ theorem lhRunSphMain_levelContacts (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle
     dsimp only
     have hrad_eq := lhRadYDet_eq hrun φ k
     have hby_eq := lhByDet_eq hrun φ k
-    have hay := letterHandle_contactY hrun su.cyc ⟨i, by omega⟩ φ k
-    have hring_eq := lhRingAtDet_eq hrun ⟨i, by omega⟩
-    have hay_lt : su.cyc.ay ⟨i, by omega⟩ φ k < run.bY0 φ (run.sel φ k) :=
-      su.cyc.hay ⟨i, by omega⟩ φ k
+    have hay := letterHandle_contactY hrun su.cyc ⟨i, by wr_omega⟩ φ k
+    have hring_eq := lhRingAtDet_eq hrun ⟨i, by wr_omega⟩
+    have hay_lt : su.cyc.ay ⟨i, by wr_omega⟩ φ k < run.bY0 φ (run.sel φ k) :=
+      su.cyc.hay ⟨i, by wr_omega⟩ φ k
     have hby_lt := run.hbY0 φ (run.sel φ k)
     have hlen : (lhRadY idx H.hK φ (run.sel φ k)).edges.length + 1 =
         (lhRadY idx H.hK φ (run.sel φ k)).verts.length :=
       (H.hP.1 ⟨lhRayY idx.r φ (run.sel φ k),
-        by have := (run.sel φ k).2; have := H.hK; unfold lhRayY; fin_cases φ <;> simp <;> omega⟩).1.1.2.2.1
-    have hC := su.cyc.hay_C ⟨i, by omega⟩ φ k
+        by have := (run.sel φ k).2; have := H.hK; unfold lhRayY; fin_cases φ <;> simp <;> wr_omega⟩).1.1.2.2.1
+    have hC := su.cyc.hay_C ⟨i, by wr_omega⟩ φ k
     rw [hay, hrad_eq, hby_eq, hring_eq]
-    refine ⟨?_, by omega, by omega, by omega⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    refine ⟨?_, by wr_omega, by wr_omega, by wr_omega⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hC
   have hs0a : (lhRcD idx st 0).selAll.getD (2 + i) 0 < idx.r := f.hSel_lt 0 (2 + i) ha_lt
   have hs0b : (lhRcD idx st 0).selAll.getD (8 * idx.n - 3 - i) 0 < idx.r := f.hSel_lt 0 _ hb_lt
@@ -196,10 +196,10 @@ theorem lhRunSphMain_levelContacts (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle
        lhRadYDet idx (lhRcD idx st) 0 (2 + i), lhRadYDet idx (lhRcD idx st) 0 (8 * idx.n - 3 - i),
        lhRadYDet idx (lhRcD idx st) 1 (2 + i), lhRadYDet idx (lhRcD idx st) 1 (8 * idx.n - 3 - i)] := by
     simp only [lhRunSphPrepRads, lhRunSphPrepRayIdxs, List.map_cons, List.map_nil]
-    rw [lhRunSphMain_cylRay_eq idx _ (by omega), lhRunSphMain_cylRay_eq idx _ (by omega),
-        lhRunSphMain_cylRay_eq idx _ (by omega), lhRunSphMain_cylRay_eq idx _ (by omega),
-        lhRunSphMain_cylRay_eq idx _ (by omega), lhRunSphMain_cylRay_eq idx _ (by omega),
-        lhRunSphMain_cylRay_eq idx _ (by omega), lhRunSphMain_cylRay_eq idx _ (by omega)]
+    rw [lhRunSphMain_cylRay_eq idx _ (by wr_omega), lhRunSphMain_cylRay_eq idx _ (by wr_omega),
+        lhRunSphMain_cylRay_eq idx _ (by wr_omega), lhRunSphMain_cylRay_eq idx _ (by wr_omega),
+        lhRunSphMain_cylRay_eq idx _ (by wr_omega), lhRunSphMain_cylRay_eq idx _ (by wr_omega),
+        lhRunSphMain_cylRay_eq idx _ (by wr_omega), lhRunSphMain_cylRay_eq idx _ (by wr_omega)]
     simp only [lhRadXDet, lhRadYDet, lhRayX, lhRayY, lhSelDet, Fin.val_zero, Fin.val_one,
       zero_mul, zero_add, one_mul]
   have hbvals : lhRunSphPrepBVals
@@ -277,13 +277,13 @@ theorem lhRunSphMain_midEdge_and_capD (idx : Lemma107Idx) (hℓ : idx.ℓ = .han
   have ⟨_, hAB⟩ := lhRunSphMain_levelContacts idx hℓ hpre hst i hi
   let cr := letterHandleCropDet idx
   let rc := lhRcD idx st
-  set rTot := (Transaction.mk (rc 0).rails_S).encode.length +
+  wr_set rTot := (Transaction.mk (rc 0).rails_S).encode.length +
     (Transaction.mk (rc 1).rails_S).encode.length
-  set rIn : LhRunSphPrepRaysInput :=
+  wr_set rIn : LhRunSphPrepRaysInput :=
     ⟨lhRunSphMain_cylPs idx, idx.s, idx.K, idx.r, idx.n, cr.ring.g, i,
      (rc 0).selAll, (rc 1).selAll, cr.ring.b0, 18 * idx.cylEnc.length⟩
-  set mIn : LhRunSphPrepRailsInput := ⟨(rc 0).rails_S, (rc 1).rails_S, idx.n, i, 4 * rTot⟩
-  set oIn : LhRunSphOneCycleInput :=
+  wr_set mIn : LhRunSphPrepRailsInput := ⟨(rc 0).rails_S, (rc 1).rails_S, idx.n, i, 4 * rTot⟩
+  wr_set oIn : LhRunSphOneCycleInput :=
     ⟨lhRunSphPrepRing rIn, idx.S.graph.n, lhRunSphPrepRads rIn, [], [], lhRunSphPrepBVals rIn,
      lhRunSphPrepRailsList mIn, [], [],
      12 * idx.cylEnc.length + 4 * rTot + 4, 8 * (2 * idx.cylEnc.length + rTot + 1)⟩
@@ -308,29 +308,29 @@ theorem lhRunSphMain_midEdge_and_capD (idx : Lemma107Idx) (hℓ : idx.ℓ = .han
     have h3 := lhRunSphMain_tx_path_le (Transaction.mk (rc 1).rails_S) (8 * idx.n - 3 - i)
     dsimp only at h0 h1 h2 h3
     match j, hj with
-    | 0, _ => change ((rc 0).rails_S.getD (2 + i) ⟨[], []⟩).edges.length ≤ rTot; omega
-    | 1, _ => change ((rc 0).rails_S.getD (8 * idx.n - 3 - i) ⟨[], []⟩).edges.length ≤ rTot; omega
-    | 2, _ => change ((rc 1).rails_S.getD (2 + i) ⟨[], []⟩).edges.length ≤ rTot; omega
-    | 3, _ => change ((rc 1).rails_S.getD (8 * idx.n - 3 - i) ⟨[], []⟩).edges.length ≤ rTot; omega
+    | 0, _ => change ((rc 0).rails_S.getD (2 + i) ⟨[], []⟩).edges.length ≤ rTot; wr_omega
+    | 1, _ => change ((rc 0).rails_S.getD (8 * idx.n - 3 - i) ⟨[], []⟩).edges.length ≤ rTot; wr_omega
+    | 2, _ => change ((rc 1).rails_S.getD (2 + i) ⟨[], []⟩).edges.length ≤ rTot; wr_omega
+    | 3, _ => change ((rc 1).rails_S.getD (8 * idx.n - 3 - i) ⟨[], []⟩).edges.length ≤ rTot; wr_omega
   have hMidLe : ∀ j < 4, lhRunSphMidEdgeLen (lhRunSphOneMidsIn oIn) j ≤
       2 * idx.cylEnc.length + rTot := by
     intro j hj
     unfold lhRunSphMidEdgeLen lhRunSphOneMidsIn
     dsimp only [oIn]
-    have hb1 := (hAB j (by omega)).2.2
-    have hb2 := (hAB (4 + j) (by omega)).2.2
-    have he1 := hradELe j (by omega)
-    have he2 := hradELe (4 + j) (by omega)
+    have hb1 := (hAB j (by wr_omega)).2.2
+    have hb2 := (hAB (4 + j) (by wr_omega)).2.2
+    have he1 := hradELe j (by wr_omega)
+    have he2 := hradELe (4 + j) (by wr_omega)
     have hr := hrailELe j hj
-    omega
+    wr_omega
   have hCapMid : lhRunSphMidOff (lhRunSphOneMidsIn oIn) 4 ≤
       8 * (2 * idx.cylEnc.length + rTot + 1) := by
     unfold lhRunSphMidOff
     rw [show List.range 4 = [0, 1, 2, 3] by decide]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    have h0 := hMidLe 0 (by omega); have h1 := hMidLe 1 (by omega)
-    have h2 := hMidLe 2 (by omega); have h3 := hMidLe 3 (by omega)
-    omega
+    have h0 := hMidLe 0 (by wr_omega); have h1 := hMidLe 1 (by wr_omega)
+    have h2 := hMidLe 2 (by wr_omega); have h3 := hMidLe 3 (by wr_omega)
+    wr_omega
   have hCiLe : (lhRunSphPrepRing rIn).verts.length ≤ idx.cylEnc.length :=
     lhRunSphMain_encParts_part_le (lhRunSphMain_cylPs idx) _
   have harcELe : ∀ (u v : ℕ) (av : List ℕ),
@@ -346,11 +346,11 @@ theorem lhRunSphMain_midEdge_and_capD (idx : Lemma107Idx) (hℓ : idx.ℓ = .han
     have happ : ∀ (P Q : Path), (P.append Q).edges.length = P.edges.length + Q.edges.length := by
       intro P Q; simp [Path.append]
     unfold lhRunSphFourMidsOut
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
     unfold lhRunSphMidAt lcMidPath
     simp only [happ, hsub, Path.reverse, List.length_reverse]
     unfold lhRunSphMidEdgeLen at hml
-    omega
+    wr_omega
   have hCapD : ((lhRunSphOneSegs oIn).map fun P => P.edges.length).sum ≤
       12 * idx.cylEnc.length + 4 * rTot + 4 := by
     unfold lhRunSphOneSegs lhRunSphFourArcsOut
@@ -361,12 +361,12 @@ theorem lhRunSphMain_midEdge_and_capD (idx : Lemma107Idx) (hℓ : idx.ℓ = .han
         e ≤ 2 * idx.cylEnc.length + rTot → f ≤ idx.cylEnc.length →
         g ≤ 2 * idx.cylEnc.length + rTot → h ≤ idx.cylEnc.length →
         a + (b + (c + (d + (e + (f + (g + (h + 0))))))) ≤
-          12 * idx.cylEnc.length + 4 * rTot + 4 := by omega
+          12 * idx.cylEnc.length + 4 * rTot + 4 := by wr_omega
     exact hadd _ _ _ _ _ _ _ _
-      (hmidPathELe 0 (by omega)) (harcELe _ _ _)
-      (hmidPathELe 3 (by omega)) (harcELe _ _ _)
-      (hmidPathELe 1 (by omega)) (harcELe _ _ _)
-      (hmidPathELe 2 (by omega)) (harcELe _ _ _)
+      (hmidPathELe 0 (by wr_omega)) (harcELe _ _ _)
+      (hmidPathELe 3 (by wr_omega)) (harcELe _ _ _)
+      (hmidPathELe 1 (by wr_omega)) (harcELe _ _ _)
+      (hmidPathELe 2 (by wr_omega)) (harcELe _ _ _)
   have hDlen : (lhRunSphOneCycleOut oIn).verts.length ≤ 12 * idx.cylEnc.length + 4 * rTot + 4 := by
     have f := lhRunSphereFacts_of idx hℓ hpre hst
     have hD_eq : lhRunSphOneCycleOut oIn = (lhSpD idx st).D.getD i ⟨[], []⟩ :=
@@ -397,8 +397,8 @@ theorem lhRunSphMain_midEdge_and_capD (idx : Lemma107Idx) (hℓ : idx.ℓ = .han
             congr 1
             · unfold lhRunOrientPath; split_ifs <;> simp [Path.reverse]
             · exact ih bs (by simpa using hlen)
-      rw [hzip _ _ (by omega)]
-    omega
+      rw [hzip _ _ (by wr_omega)]
+    wr_omega
   exact ⟨hMidLe, hCapMid, hCapD, hDlen⟩
 
 end
@@ -445,13 +445,13 @@ private lemma lhRunSphMain_levelStepCost_le (idx : Lemma107Idx) {st : LetterHand
     lhRunSphLevelStepCost
       (lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 remL) i ≤
       140000 * lhRunSphereSize idx st := by
-  set S := lhRunSphereSize idx st
-  set rTot := (Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
+  wr_set S := lhRunSphereSize idx st
+  wr_set rTot := (Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
     (Transaction.mk (lhRcD idx st 1).rails_S).encode.length
-  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; omega
-  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; omega
-  have hRTot : rTot ≤ S := by dsimp only [rTot, S, lhRunSphereSize]; omega
-  have hCR : idx.cylEnc.length + rTot ≤ S := by dsimp only [rTot, S, lhRunSphereSize]; omega
+  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
+  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
+  have hRTot : rTot ≤ S := by dsimp only [rTot, S, lhRunSphereSize]; wr_omega
+  have hCR : idx.cylEnc.length + rTot ≤ S := by dsimp only [rTot, S, lhRunSphereSize]; wr_omega
   unfold lhRunSphLevelStepCost lhRunSphPrepRaysCost lhRunSphPrepRailsCost
     lhRunSphOneCycleCost lhRunSphTraceMaskCost lhRunSphLevelsTrIn
   dsimp only
@@ -480,7 +480,7 @@ private lemma lhRunSphMain_levelStepCost_le (idx : Lemma107Idx) {st : LetterHand
     have := hcyl (9 + 2 * idx.s + (3 * idx.r - 1 - (lhRcD idx st 0).selAll.getD (8 * idx.n - 3 - i) 0))
     have := hcyl (9 + 2 * idx.s + (4 * idx.r - 1 - (lhRcD idx st 1).selAll.getD (2 + i) 0))
     have := hcyl (9 + 2 * idx.s + (4 * idx.r - 1 - (lhRcD idx st 1).selAll.getD (8 * idx.n - 3 - i) 0))
-    omega
+    wr_omega
   have hRailsE : ((lhRunSphPrepRailsList ⟨(lhRcD idx st 0).rails_S, (lhRcD idx st 1).rails_S,
       idx.n, i, 4 * rTot⟩).map fun P => P.edges.length).sum ≤ 2 * rTot := by
     simp only [lhRunSphPrepRailsList, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
@@ -489,7 +489,7 @@ private lemma lhRunSphMain_levelStepCost_le (idx : Lemma107Idx) {st : LetterHand
     have h2 := lhRunSphMain_tx_path_le (Transaction.mk (lhRcD idx st 1).rails_S) (2 + i)
     have h3 := lhRunSphMain_tx_path_le (Transaction.mk (lhRcD idx st 1).rails_S) (8 * idx.n - 3 - i)
     dsimp only at h0 h1 h2 h3
-    omega
+    wr_omega
   have hMidsSum : ((List.range 4).map (lhRunSphMidEdgeLen (lhRunSphOneMidsIn
         ⟨lhRunSphPrepRing ⟨lhRunSphMain_cylPs idx, idx.s, idx.K, idx.r, idx.n,
            (letterHandleCropDet idx).ring.g, i, (lhRcD idx st 0).selAll, (lhRcD idx st 1).selAll,
@@ -510,13 +510,13 @@ private lemma lhRunSphMain_levelStepCost_le (idx : Lemma107Idx) {st : LetterHand
       4 * (2 * idx.cylEnc.length + rTot) := by
     rw [show List.range 4 = [0, 1, 2, 3] by decide]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil]
-    have h0 := hMidEdgeLe 0 (by omega); have h1 := hMidEdgeLe 1 (by omega)
-    have h2 := hMidEdgeLe 2 (by omega); have h3 := hMidEdgeLe 3 (by omega)
+    have h0 := hMidEdgeLe 0 (by wr_omega); have h1 := hMidEdgeLe 1 (by wr_omega)
+    have h2 := hMidEdgeLe 2 (by wr_omega); have h3 := hMidEdgeLe 3 (by wr_omega)
     dsimp only [rTot] at *
-    omega
+    wr_omega
   have hPrepRay := lhRunSphMain_prepRayCap_le idx st i
   dsimp only [rTot] at hRailsE hMidsSum hRTot hCR
-  omega
+  wr_omega
 
 public section
 
@@ -540,54 +540,54 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   obtain ⟨hedges, _, hPastes, hAsphF⟩ := lhRunSphMain_edges_and_F_le idx hℓ hpre hst
   obtain ⟨-, hN_cyl, hM_cyl, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ :=
     lhRunMain_crop_bounds (fun _ => 0) idx hℓ hpre
-  set S := lhRunSphereSize idx st
-  set xSkel := lhRunSphMain_skelIn idx st po remS
-  set xCells := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 pRf po hp2 remC
-  set xLvls := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 remL
-  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; omega
-  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; omega
+  wr_set S := lhRunSphereSize idx st
+  wr_set xSkel := lhRunSphMain_skelIn idx st po remS
+  wr_set xCells := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 pRf po hp2 remC
+  wr_set xLvls := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 remL
+  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
+  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
   have hN : idx.S.graph.n ≤ S := hN_cyl.trans hCyl
   have hM : idx.S.graph.m ≤ S := hM_cyl.trans hCyl
   have hRTot : (Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
       (Transaction.mk (lhRcD idx st 1).rails_S).encode.length ≤ S := by
-    dsimp only [S, lhRunSphereSize]; omega
+    dsimp only [S, lhRunSphereSize]; wr_omega
   have hFs : (lhRfA idx).M.F + (lhRfR idx st 0).M.F + (lhRfR idx st 1).M.F ≤ S := by
-    dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; omega
+    dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; wr_omega
   have hSum1 : idx.S.graph.n + idx.S.graph.m + idx.cylEnc.length +
       (lhRfA idx).M.F + (lhRfR idx st 0).M.F + (lhRfR idx st 1).M.F + 1 ≤ 3 * S := by
     have h0 : idx.cylEnc.length + (lhRfA idx).M.F + (lhRfR idx st 0).M.F +
         (lhRfR idx st 1).M.F + 1 ≤ S := by
-      dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; omega
-    omega
+      dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; wr_omega
+    wr_omega
   have hCapN : lhRunSphCapN xCells ≤ 4 * S := by
     dsimp only [lhRunSphCapN, xCells, lhRunSphMain_cellsIn, lhRunSphMain_srcCellsA,
-      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; omega
+      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; wr_omega
   have hCapP : lhRunSphCapP xCells ≤ 4 * S := by
     dsimp only [lhRunSphCapP, xCells, lhRunSphMain_cellsIn, lhRunSphMain_srcCellsA,
-      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; omega
+      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; wr_omega
   have hCapV : lhRunSphCapV xCells ≤ 4 * S := by
     dsimp only [lhRunSphCapV, xCells, lhRunSphMain_cellsIn, lhRunSphMain_srcCellsA,
-      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; omega
+      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; wr_omega
   have hCapE : lhRunSphCapE xCells ≤ 4 * S := by
     dsimp only [lhRunSphCapE, xCells, lhRunSphMain_cellsIn, lhRunSphMain_srcCellsA,
-      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; omega
+      lhRunSphMain_srcCellsR, S, lhRunSphereSize]; wr_omega
   have hC1 : lhRunBuildChordPiecesCost idx st ≤ 204000 * S := by
-    unfold lhRunBuildChordPiecesCost; dsimp only; omega
+    unfold lhRunBuildChordPiecesCost; dsimp only; wr_omega
   have hC2 : lhRunSphSkelCost xSkel ≤ 950000 * S := by
     unfold lhRunSphSkelCost lhRunSphSkelACost lhRunSphSkelBCost lhRunPackSphTrackCost
     dsimp only [xSkel, lhRunSphMain_skelIn]
     rw [lhRunSphMain_skelMap_eq idx st]
-    omega
+    wr_omega
   have hC3 : lhRunSphUnpackCost (lhSpD idx st).A_sph.F ≤ 43000 * S := by
-    unfold lhRunSphUnpackCost; omega
+    unfold lhRunSphUnpackCost; wr_omega
   have hC4 : lhRunSphPackSrcsCost ≤ 700 * S := by
-    unfold lhRunSphPackSrcsCost; omega
+    unfold lhRunSphPackSrcsCost; wr_omega
   have hC5 : lhRunSphCellsCost xCells ≤ 17000 * S := by
-    unfold lhRunSphCellsCost; omega
+    unfold lhRunSphCellsCost; wr_omega
   have hC6 : lhRunSphPackLvlInCost ≤ 700 * S := by
-    unfold lhRunSphPackLvlInCost; omega
+    unfold lhRunSphPackLvlInCost; wr_omega
   have hC8 : lhRunSphWriteDescCost ≤ 1500 * S := by
-    unfold lhRunSphWriteDescCost; omega
+    unfold lhRunSphWriteDescCost; wr_omega
   have hOeq : lhRunSphCellsRecs xCells =
       lhRunSphPieceRecs (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st) (lhSpD idx st) :=
     lhRunSphMain_cellsRecs_eq idx st pCr pRc0 pRc1 pRf po hp2 remC pf
@@ -602,7 +602,7 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     change (lhRunSphCellsRecs xCells).length ≤ _ at h1
     have h2 : lhRunSphCapN xCells = 4 * xCells.srcA.cells.length +
         2 * xCells.srcR0.cells.length + 2 * xCells.srcR1.cells.length := rfl
-    omega
+    wr_omega
   have hSphV : ((lhSpD idx st).sphCells.map Cell.verts).flatten.length ≤ 4 * S := by
     rw [← f.hRecs_cells, ← hOeq, List.map_map]
     have h1 := lhRunSphCellsRecsPref_flat_le xCells Cell.verts 8
@@ -615,7 +615,7 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     have h2 : lhRunSphCapV xCells = 4 * (xCells.srcA.cells.map Cell.verts).flatten.length +
         2 * (xCells.srcR0.cells.map Cell.verts).flatten.length +
         2 * (xCells.srcR1.cells.map Cell.verts).flatten.length := rfl
-    simpa [Function.comp_def] using h1.trans (by omega)
+    simpa [Function.comp_def] using h1.trans (by wr_omega)
   have hSphE : ((lhSpD idx st).sphCells.map Cell.edges).flatten.length ≤ 4 * S := by
     rw [← f.hRecs_cells, ← hOeq, List.map_map]
     have h1 := lhRunSphCellsRecsPref_flat_le xCells Cell.edges 8
@@ -628,7 +628,7 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     have h2 : lhRunSphCapE xCells = 4 * (xCells.srcA.cells.map Cell.edges).flatten.length +
         2 * (xCells.srcR0.cells.map Cell.edges).flatten.length +
         2 * (xCells.srcR1.cells.map Cell.edges).flatten.length := rfl
-    simpa [Function.comp_def] using h1.trans (by omega)
+    simpa [Function.comp_def] using h1.trans (by wr_omega)
   have hSumLvls : ((List.range (3 * idx.n + 2)).map (lhRunSphLevelStepCost xLvls)).sum ≤
       (3 * idx.n + 2) * (140000 * S) := by
     have hEach : ∀ i ∈ List.range (3 * idx.n + 2), lhRunSphLevelStepCost xLvls i ≤ 140000 * S := by
@@ -662,19 +662,19 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         4 * ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
           (Transaction.mk (lhRcD idx st 1).rails_S).encode.length) + 4 := rfl
     rw [hxlv_n, hxlv_m, hxlv_cD]
-    have hn_le : idx.n ≤ S := by dsimp only [S, lhRunSphereSize]; omega
+    have hn_le : idx.n ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
     have h1 : 2 * (80 * (8 * idx.n) + 35) +
         2 * (60 * (12 * idx.cylEnc.length + 4 * ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
           (Transaction.mk (lhRcD idx st 1).rails_S).encode.length) + 4) + 25) +
         (60 * idx.S.graph.m + 25) + 400 * (3 * idx.n + 2) + 1200 ≤ 8000 * S := by
-      linarith [hS_pos, hn_le, hM, hCyl, hRTot]
+      wr_linarith [hS_pos, hn_le, hM, hCyl, hRTot]
     have h2 : (420000 * idx.n + 280000) * S + 8000 * S ≤ (425000 * idx.n + 300000) * S := by
       have heq : (420000 * idx.n + 280000) * S + 8000 * S =
           (420000 * idx.n + 288000) * S := by ring
       rw [heq]
       exact Nat.mul_le_mul_right S
         (Nat.add_le_add (Nat.mul_le_mul_right idx.n (by decide)) (by decide))
-    linarith [hsum', h1, h2]
+    wr_linarith [hsum', h1, h2]
   have hFin : 204000 * S + 950000 * S + 43000 * S + 700 * S + 17000 * S + 700 * S +
       (425000 * idx.n + 300000) * S + 1500 * S + 10000 ≤ lhRunSphereCost idx st := by
     unfold lhRunSphereCost
@@ -684,8 +684,8 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         (425000 * idx.n + 300000) * S + 1500 * S + 10000 * S =
         (425000 * idx.n + 1526900) * S := by ring
     have hle : (425000 * idx.n + 1526900) * S ≤ (1000000 * idx.n + 4000000) * S :=
-      Nat.mul_le_mul_right S (by omega)
-    omega
+      Nat.mul_le_mul_right S (by wr_omega)
+    wr_omega
   have hTotal : lhRunBuildChordPiecesCost idx st + lhRunSphSkelCost xSkel +
       lhRunSphUnpackCost (lhSpD idx st).A_sph.F + lhRunSphPackSrcsCost +
       lhRunSphCellsCost xCells + lhRunSphPackLvlInCost +
@@ -693,7 +693,7 @@ theorem lhRunSphMain_cost_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
       204000 * S + 950000 * S + 43000 * S + 700 * S + 17000 * S + 700 * S +
       (425000 * idx.n + 300000) * S + 1500 * S + 10000 := by
     clear f pf hOeq hSphN hSphV hSphE hSumLvls hFin
-    omega
+    wr_omega
   exact hTotal.trans hFin
 
 end

@@ -107,11 +107,11 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
   obtain ⟨pc⟩ := lhPasteCert_nonempty hrun
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
   have hsuA := lhRfA_meta hrun
   have hA_valid : sp.A_sph.IsValid := by
     rw [← lhSph_M pc]; exact (lhSph pc).valid
@@ -316,7 +316,7 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
       | 5 => exact hR_one 1 5 rfl rfl
       | 6 => exact hA_one 6 rfl rfl
       | 7 => exact hR_one 0 7 rfl rfl
-      | i + 8 => omega
+      | i + 8 => wr_omega
     have hmap_flat : ∀ {γ : Type} (f1 : Cell × ℕ × ℕ × List ℕ → γ)
         (f2 : Cell × ℕ × ℕ × (ℕ → ℕ → ℕ) → γ),
         (∀ i < 8, (Rfn i).map f1 = (Kfn i).map f2) →
@@ -416,7 +416,7 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
           rw [List.filter_map]; rfl
         have h2 := congrArg List.length hmap; simp only [List.length_map] at h2
         change (hB.Γ fi).length = (D.verts.filter (fun v => decide (hB.M.IsNode v))).length at hlen
-        omega
+        wr_omega
       have Htr : LetterTraceHyp idx.S.graph hB.M hB.cells D P cell :=
         { edges := hB.cell_edges, uniq := fun e i i' h h' => by by_contra hne; exact hB.cell_edisj i i' hne e h h'
           np := hB.cell_np, sh := hB.cell_sh, cyc := hD, hP := fun _ => by simp only [P, decide_eq_true_eq]
@@ -445,9 +445,9 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     have hD1 : 1 ≤ wallBandStepD idx.p := by
       have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
       have h2 := wall_lemma106A_pos idx.p
-      unfold wallBandStepD; omega
+      unfold wallBandStepD; wr_omega
     have hmul : 1 * 10 ≤ wallBandStepD idx.p * idx.n := Nat.mul_le_mul hD1 H.hn
-    have hhr := H.hr; omega
+    have hhr := H.hr; wr_omega
   have hg_room : cr.ring.g + 3 * idx.n + 3 < idx.s := by
     have hg : cr.ring.g = idx.c + Wall.lemma106L idx.p + 1 := by
       rw [cc.hring, cc.ring.hg_eq]
@@ -521,7 +521,7 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
       (lhRay idx k).edges.length + 1 = (lhRay idx k).verts.length ∧
       (∀ v ∈ (lhRay idx k).verts, v < idx.S.graph.n) := fun k hk => by
     have hK : 4 * idx.r ≤ idx.K := H.hK
-    have hkK : k < idx.K := by omega
+    have hkK : k < idx.K := by wr_omega
     have hray : lhRay idx k = idx.P ⟨k, hkK⟩ := by unfold lhRay; simp [hkK]
     rw [hray]
     have hp := (H.hP.1 ⟨k, hkK⟩).1.1
@@ -530,7 +530,7 @@ theorem lhRunSphereFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
       (lhRingAtDet idx cr i).edges.length = (lhRingAtDet idx cr i).verts.length ∧
       0 < (lhRingAtDet idx cr i).verts.length ∧
       (∀ v ∈ (lhRingAtDet idx cr i).verts, v < idx.S.graph.n) := fun i hi => by
-    have hlt : cr.ring.g + 1 + i < idx.s := by omega
+    have hlt : cr.ring.g + 1 + i < idx.s := by wr_omega
     have hr_eq : lhRingAtDet idx cr i = idx.C ⟨cr.ring.g + 1 + i, hlt⟩ := by
       unfold lhRingAtDet lhRing; simp [hlt]
     rw [hr_eq]

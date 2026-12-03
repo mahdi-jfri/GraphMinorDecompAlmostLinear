@@ -99,10 +99,10 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
     (hG.adj_lt (((hN x hx).2 y).mp hy)).2
   sep_apply (adj_eq o nb G.n N).symm
   have hlo := length_offsets G.n N
-  have hO0 : (offsets G.n N)[u]'(by omega) = start N u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets G.n N)[u + 1]'(by omega) = start N u + (N u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets G.n N)[u]'(by wr_omega) = start N u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets G.n N)[u + 1]'(by wr_omega) = start N u + (N u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -111,11 +111,11 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
   have h0 : ∀ y ∈ (N u).take (start N u - start N u), y ∉ Dl → (N y).length < s →
       WsNoneBr ⟨G, N, s, k, v, X, Dl, R, P, buf, ob⟩ y := by simp
   have hPk : P.length ≤ k := hS.2.2.2.2.2
-  have hc1w : P.length + 1 < 2 ^ w := by omega
+  have hc1w : P.length + 1 < 2 ^ w := by wr_omega
   have hUT : wsBrTurn s k Dl.length R.card P.length =
       (wsRecCost s k (Dl.length + 1) (R.card + 1) P.length +
         wsRecCost s k (Dl.length + 1) R.card (P.length + 1) + 150) + 10 := by
-    unfold wsBrTurn; omega
+    unfold wsBrTurn; wr_omega
   rw [hUT]
   generalize hU : wsRecCost s k (Dl.length + 1) (R.card + 1) P.length +
       wsRecCost s k (Dl.length + 1) R.card (P.length + 1) + 150 = T
@@ -128,29 +128,29 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
       [Assn.list o (offsets G.n N), Assn.list nb (targets G.n N), Assn.list xm (wsMarks G.n X),
         Assn.list st (wsSt G.n Dl.toFinset R), Assn.list dP t.1, Assn.list nm (wsMarks G.n ∅),
         Assn.list obP t.2.1]⟩) with ⟨buf₀, ob₀, y₀⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by omega⟩
-    have hr : r < (N u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by wr_omega⟩
+    have hr : r < (N u).length := by wr_omega
     rw [Nat.add_sub_cancel_left] at hinv_4
-    rw [show start N u + r + 1 - start N u = r + 1 by omega]
+    rw [show start N u + r + 1 - start N u = r + 1 by wr_omega]
     have htk : (N u).take (r + 1) = (N u).take r ++ [(N u)[r]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hr, Option.toList_some]
     have hlt := length_targets G.n N
     have hsu := start_succ N u
-    have hsn := start_mono N (show u + 1 ≤ G.n by omega)
-    have hTg : (targets G.n N)[start N u + r]'(by omega) = (N u)[r] := by
+    have hsn := start_mono N (show u + 1 ≤ G.n by wr_omega)
+    have hTg : (targets G.n N)[start N u + r]'(by wr_omega) = (N u)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hun hr, List.getD_eq_getElem _ _ hr]
     have hy : (N u)[r] < G.n := hNn u hun _ (List.getElem_mem hr)
-    have hY0 : (offsets G.n N)[(N u)[r]]'(by omega) = start N (N u)[r] := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-    have hY1 : (offsets G.n N)[(N u)[r] + 1]'(by omega) =
+    have hY0 : (offsets G.n N)[(N u)[r]]'(by wr_omega) = start N (N u)[r] := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+    have hY1 : (offsets G.n N)[(N u)[r] + 1]'(by wr_omega) =
         start N (N u)[r] + (N (N u)[r]).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+      rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
     have hcr : T * ((start N u + (N u).length : ℕ) - (start N u + r : ℕ) : ℤ) =
         T * ((start N u + (N u).length : ℕ) - (start N u + r + 1 : ℕ) : ℤ) + T := by
       push_cast; ring
     have hTj : (T : ℤ) ≤ T * ((start N u : ℤ) + (N u).length - (start N u + r : ℕ)) := by
       have h1 : (1 : ℤ) ≤ (start N u : ℤ) + (N u).length - (start N u + r : ℕ) := by
-        push_cast; omega
+        push_cast; wr_omega
       exact le_mul_of_one_le_right (by positivity) h1
     sep_step
     rw [hTg] at hy_1
@@ -160,7 +160,7 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
       have hyD : (N u)[r] ∉ Dl.toFinset := (wsSt_eq_zero_iff hRD).mp hcond
       sep_step
       · rw [hY0, hY1] at hcond_1
-        have hys : (N (N u)[r]).length < s := by omega
+        have hys : (N (N u)[r]).length < s := by wr_omega
         have hyL : (N u)[r] ∈ G.lowDeg s \ Dl.toFinset :=
           Finset.mem_sdiff.mpr ⟨(hN.mem_lowDeg hG).mpr ⟨hy, hys⟩, hyD⟩
         have hadj : G.adj.Adj u (N u)[r] := ((hN u hun).2 _).mp (List.getElem_mem hr)
@@ -168,7 +168,7 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
             (P ++ [{(N u)[r]}]) :=
           ⟨hG, hN, hnd, hinv_1, hinv_2, hinv_3, hks, hw, hy, fun h => hyD (List.mem_toFinset.mpr h),
             hDs, hRD, hRk, hS.addRes huD hyL hadj,
-            fun h => hS.addFree hcl0 huD hyL hadj (by simp at h; omega), hμ⟩
+            fun h => hS.addFree hcl0 huD hyL hadj (by simp at h; wr_omega), hμ⟩
         have htc : ∀ l, (wsTwoCost (⟨G, N, s, k, v, X, Dl, R, P, buf₀, ob₀⟩, (N u)[r],
             P ++ [{(N u)[r]}]) l : ℤ) = T - 70 := by
           intro l
@@ -189,14 +189,14 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
           · exact hinv_4 y' h hyD' hys'
           · rw [List.mem_singleton.mp h]
             obtain ⟨n1, n2⟩ := hn1 hcond_2
-            exact ⟨n1, fun h' => n2 (by simp; omega)⟩
+            exact ⟨n1, fun h' => n2 (by simp; wr_omega)⟩
         · sep_run
       · sep_run
         intro y' hy' hyD' hys'
         rw [htk] at hy'
         rcases List.mem_append.mp hy' with h | h
         · exact hinv_4 y' h hyD' hys'
-        · rw [List.mem_singleton.mp h] at hys'; omega
+        · rw [List.mem_singleton.mp h] at hys'; wr_omega
     · sep_run
       intro y' hy' hyD' hys'
       rw [htk] at hy'
@@ -208,7 +208,7 @@ theorem wsBranchU_meets {w : ℕ} {p : Program} {f two M : ℕ}
   · sep_apply (adj_eq o nb G.n N)
     sep_run
     intro _ y hy hyD hys
-    rw [show start N u + (N u).length - start N u = (N u).length by omega,
+    rw [show start N u + (N u).length - start N u = (N u).length by wr_omega,
       List.take_length] at hinv_4
     exact hinv_4 y hy hyD hys
 
@@ -270,7 +270,7 @@ theorem wsBranch_meets {w : ℕ} {p : Program} {f br1 M : ℕ}
       [Assn.adj o nb G.n N, Assn.list xm (wsMarks G.n X),
         Assn.list st (wsSt G.n Dl.toFinset R), Assn.list dP t.1, Assn.list nm (wsMarks G.n ∅),
         Assn.list obP t.2]⟩) with ⟨buf₀, ob₀⟩
-  · have hb : buf₀[i]'(by omega) = Dl[i] := (hinv_1.getElem hhi).symm
+  · have hb : buf₀[i]'(by wr_omega) = Dl[i] := (hinv_1.getElem hhi).symm
     have hu : Dl[i] ∈ Dl := List.getElem_mem hhi
     have hus : (N Dl[i]).length < s :=
       ((hN.mem_lowDeg hG).mp (hS.2.1 (List.mem_toFinset.mpr hu))).2
@@ -285,7 +285,7 @@ theorem wsBranch_meets {w : ℕ} {p : Program} {f br1 M : ℕ}
         ((s : ℤ) * T + 60) * ((Dl.length : ℤ) - ((i + 1 : ℕ) : ℤ)) + ((s : ℤ) * T + 60) := by
       push_cast; ring
     have hcr1 : ((s : ℤ) * T + 60) ≤ ((s : ℤ) * T + 60) * ((Dl.length : ℤ) - i) := by
-      have h1 : (1 : ℤ) ≤ (Dl.length : ℤ) - i := by omega
+      have h1 : (1 : ℤ) ≤ (Dl.length : ℤ) - i := by wr_omega
       exact le_mul_of_one_le_right (by positivity) h1
     have hbc : ∀ l, (wsBranchUCost (⟨G, N, s, k, v, X, Dl, R, P, buf₀, ob₀⟩, Dl[i]) l : ℤ) =
         (N Dl[i]).length * T + 30 := by

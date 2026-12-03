@@ -85,7 +85,7 @@ theorem almostLinear_cpFitsCost {T_f_RM : ℕ × ℕ → ℕ → ℕ} (hTf : Alm
           (Primrec.nat_mul.to_comp.comp (Computable.const 4) Computable.id)
           (Computable.const 4))
         (Computable.const 0)) hTf
-  exact AlmostLinear.of_le (fun q N => by unfold cpFitsCost; omega) (AlmostLinear.add h1 h2)
+  exact AlmostLinear.of_le (fun q N => by unfold cpFitsCost; wr_omega) (AlmostLinear.add h1 h2)
 
 /-- Capped-product helper: `a * b ≤ lim ↔ a ≤ lim / b` for `0 < b`. -/
 private theorem mul_le_iff_le_div {a b lim : ℕ} (hb : 0 < b) : a * b ≤ lim ↔ a ≤ lim / b :=
@@ -97,23 +97,23 @@ private theorem fitsSpace2_le_cpFitsSpace (dFits_RM q N : ℕ) :
     fitsSpace2 dFits_RM (4 * q - 4) 0 N ≤ fitsSpace (3 * dFits_RM + 22) q N := by
   unfold fitsSpace2 fitsSpace
   have hbase : 4 * q - 4 + 0 + N + 2 ≤ (q + N + 2) ^ 3 := by
-    have h1 : 4 * q - 4 + 0 + N + 2 ≤ 4 * (q + N + 2) := by omega
-    have h2 : 4 ≤ (q + N + 2) ^ 2 := by nlinarith
+    have h1 : 4 * q - 4 + 0 + N + 2 ≤ 4 * (q + N + 2) := by wr_omega
+    have h2 : 4 ≤ (q + N + 2) ^ 2 := by wr_nlinarith
     have h3 : 4 * (q + N + 2) ≤ (q + N + 2) ^ 2 * (q + N + 2) := Nat.mul_le_mul_right _ h2
     have h4 : (q + N + 2) ^ 2 * (q + N + 2) = (q + N + 2) ^ 3 := by ring
-    omega
+    wr_omega
   calc (4 * q - 4 + 0 + N + 2) ^ (dFits_RM + 1)
       ≤ ((q + N + 2) ^ 3) ^ (dFits_RM + 1) := Nat.pow_le_pow_left hbase _
     _ = (q + N + 2) ^ (3 * (dFits_RM + 1)) := by rw [← pow_mul]
-    _ ≤ (q + N + 2) ^ (3 * dFits_RM + 22 + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ (q + N + 2) ^ (3 * dFits_RM + 22 + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
 
 private theorem million_lt_cpFitsSpace (dFits_RM q N : ℕ) :
     1010000 < fitsSpace (3 * dFits_RM + 22) q N := by
   unfold fitsSpace
   have h1 : 2 ^ 23 ≤ (q + N + 2) ^ (3 * dFits_RM + 22 + 1) :=
-    le_trans (Nat.pow_le_pow_right (by omega) (by omega))
-      (Nat.pow_le_pow_left (by omega : 2 ≤ q + N + 2) _)
-  omega
+    le_trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
+      (Nat.pow_le_pow_left (by wr_omega : 2 ≤ q + N + 2) _)
+  wr_omega
 
 private def fitsOk1 (q lim i : ℕ) : ℕ :=
   if 1000000 * (q + 1) ^ i ≤ lim then 1 else 0
@@ -132,31 +132,31 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
   let fSp := fitsSpace dF q N
   have hspfit' : hp + fSp + r < 2 ^ w := hspfit
   have h1M_lt : 1010000 < fSp := million_lt_cpFitsSpace dFits_RM q N
-  have h1M_w : 1010000 < 2 ^ w := by omega
-  have hw : 1 < 2 ^ w := by omega
+  have h1M_w : 1010000 < 2 ^ w := by wr_omega
+  have hw : 1 < 2 ^ w := by wr_omega
   have hq4_lt : 4 * q + 2 < 2 ^ w := by
     have h1 : 4 * (q + N + 2) ≤ fSp := by
       unfold fSp dF fitsSpace
-      have hge2 : 2 ≤ q + N + 2 := by omega
-      have h2 : 4 ≤ (q + N + 2) ^ 2 := by nlinarith
+      have hge2 : 2 ≤ q + N + 2 := by wr_omega
+      have h2 : 4 ≤ (q + N + 2) ^ 2 := by wr_nlinarith
       have h3 : 4 * (q + N + 2) ≤ (q + N + 2) ^ 3 := by
-        have := Nat.mul_le_mul_right (q + N + 2) h2; nlinarith
-      exact le_trans h3 (Nat.pow_le_pow_right (by omega) (by omega))
-    omega
+        have := Nat.mul_le_mul_right (q + N + 2) h2; wr_nlinarith
+      exact le_trans h3 (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
+    wr_omega
   have hN_lt : N < 2 ^ w := by
     have : q + N + 2 ≤ fSp := by
-      unfold fSp dF fitsSpace; exact Nat.le_self_pow (by omega) _
-    omega
+      unfold fSp dF fitsSpace; exact Nat.le_self_pow (by wr_omega) _
+    wr_omega
   have hsp2_le : fitsSpace2 dFits_RM (4 * q - 4) 0 N ≤ fSp := fitsSpace2_le_cpFitsSpace dFits_RM q N
   sep_step -- if N < 1000000
   · -- `N < 1000000` -> `cpThresh θ_RM q > N`, write `0` at `hp`, return `hp + 1`!
     have hnot : ¬ cpThresh θ_RM q ≤ N := by
       unfold cpThresh cpBaseThresh
-      have h1 : 1 ≤ (q + 1) ^ 8 := Nat.one_le_pow _ _ (by omega)
+      have h1 : 1 ≤ (q + 1) ^ 8 := Nat.one_le_pow _ _ (by wr_omega)
       have h2 : 1 ≤ Nat.factorial (2 * q) := Nat.factorial_pos _
-      have h3 : 1000000 ≤ 1000000 * (q + 1) ^ 8 * Nat.factorial (2 * q) := by nlinarith
-      omega
-    have hsp1 : fSp + r = 1 + ((fSp - 1) + r) := by omega
+      have h3 : 1000000 ≤ 1000000 * (q + 1) ^ 8 * Nat.factorial (2 * q) := by wr_nlinarith
+      wr_omega
+    have hsp1 : fSp + r = 1 + ((fSp - 1) + r) := by wr_omega
     sep_apply (congrArg (Assn.free hp) hsp1)
     sep_apply cp_free_split hp 1 ((fSp - 1) + r)
     sep_apply (show Assn.free hp 1 = (hp ↦ 0) by simp [Assn.free, Assn.list_cons, Assn.list_nil])
@@ -170,8 +170,8 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
     sep_apply (show (hp ↦ 0) = (hp ↦ if cpThresh θ_RM q ≤ N then 1 else 0) by simp [hnot])
     sep_step -- return hp + 1
     all_goals (first
-      | (unfold cpFitsCost; dsimp only [fSp, dF] at *; push_cast; omega)
-      | (dsimp only [fSp, dF] at *; omega))
+      | (unfold cpFitsCost; dsimp only [fSp, dF] at *; push_cast; wr_omega)
+      | (dsimp only [fSp, dF] at *; wr_omega))
   · -- `1000000 ≤ N`: test `1000000 * (q + 1)^8 * (2q)! ≤ N`!
     sep_step -- ok := 1
     sep_step -- acc := 1000000
@@ -190,25 +190,25 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
         sep_step -- qDiv := N / q1
         sep_step -- if qDiv < acc
         · have hnot_S : ¬ 1000000 * (q + 1) ^ (i + 1) ≤ N := by
-            rw [pow_succ, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by omega : 0 < q + 1), ← hqDiv]
-            omega
+            rw [pow_succ, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by wr_omega : 0 < q + 1), ← hqDiv]
+            wr_omega
           sep_step -- ok := 0
           unfold fitsOk1; simp [hnot_S]
         · have hle_S : 1000000 * (q + 1) ^ (i + 1) ≤ N := by
-            rw [pow_succ, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by omega : 0 < q + 1), ← hqDiv]
-            omega
+            rw [pow_succ, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by wr_omega : 0 < q + 1), ← hqDiv]
+            wr_omega
           have hmul_eq : acc1 * (q + 1) = 1000000 * (q + 1) ^ (i + 1) := by
             rw [hacc_eq, pow_succ, ← mul_assoc]
-          have hmul_lt : acc1 * (q + 1) < 2 ^ w := by omega
+          have hmul_lt : acc1 * (q + 1) < 2 ^ w := by wr_omega
           sep_step -- acc := acc * q1
           rw [hcond_1]; unfold fitsOk1; simp [hle_S]
       · have hnot_i : ¬ 1000000 * (q + 1) ^ i ≤ N := by
           unfold fitsOk1 at hcond_1; intro h; simp [h] at hcond_1
         have hnot_S : ¬ 1000000 * (q + 1) ^ (i + 1) ≤ N := by
           intro h
-          have h1 : (q + 1) ^ i ≤ (q + 1) ^ (i + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+          have h1 : (q + 1) ^ i ≤ (q + 1) ^ (i + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
           have h2 := Nat.mul_le_mul_left 1000000 h1
-          omega
+          wr_omega
         sep_step -- skip
         unfold fitsOk1; simp [hnot_S, hnot_i]
     · -- After Loop 1 (`i = 8`): `limJ := q + q + 1`, Loop 2 (`j in 1 .. 2*q + 1`)!
@@ -223,7 +223,7 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
           [Assn.free hp (fSp + r)]⟩)
         with ⟨acc2, qDiv2_old⟩
       · have hfac_step : Nat.factorial (j - 1) * j = Nat.factorial j := by
-          have : j = (j - 1) + 1 := by omega
+          have : j = (j - 1) + 1 := by wr_omega
           conv_rhs => rw [this, Nat.factorial_succ]
           rw [Nat.mul_comm]; congr 1
         sep_step -- if ok == 1
@@ -235,18 +235,18 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
           sep_step -- qDiv := N / j
           sep_step -- if qDiv < acc
           · have hnot_S : ¬ 1000000 * (q + 1) ^ 8 * Nat.factorial j ≤ N := by
-              rw [← hfac_step, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by omega : 0 < j)]
-              omega
+              rw [← hfac_step, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by wr_omega : 0 < j)]
+              wr_omega
             sep_step -- ok := 0
             all_goals (first
               | (unfold fitsOk2; simp only [Nat.add_sub_cancel, hnot_S, ↓reduceIte])
               | (intro h; exact absurd h hnot_S))
           · have hle_S : 1000000 * (q + 1) ^ 8 * Nat.factorial j ≤ N := by
-              rw [← hfac_step, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by omega : 0 < j)]
-              omega
+              rw [← hfac_step, ← mul_assoc, ← hacc_eq, mul_le_iff_le_div (by wr_omega : 0 < j)]
+              wr_omega
             have hmul_eq : acc2 * j = 1000000 * (q + 1) ^ 8 * Nat.factorial j := by
               rw [hacc_eq, mul_assoc, hfac_step]
-            have hmul_lt : acc2 * j < 2 ^ w := by omega
+            have hmul_lt : acc2 * j < 2 ^ w := by wr_omega
             sep_step -- acc := acc * j
             all_goals (first
               | (rw [hcond_1]; unfold fitsOk2; simp only [Nat.add_sub_cancel, hle_S, ↓reduceIte])
@@ -255,9 +255,9 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
             unfold fitsOk2 at hcond_1; intro h; simp [h] at hcond_1
           have hnot_S : ¬ 1000000 * (q + 1) ^ 8 * Nat.factorial j ≤ N := by
             intro h
-            have h1 : Nat.factorial (j - 1) ≤ Nat.factorial j := Nat.factorial_le (by omega)
+            have h1 : Nat.factorial (j - 1) ≤ Nat.factorial j := Nat.factorial_le (by wr_omega)
             have h2 := Nat.mul_le_mul_left (1000000 * (q + 1) ^ 8) h1
-            omega
+            wr_omega
           sep_step -- skip
           all_goals (first
             | (unfold fitsOk2; simp only [Nat.add_sub_cancel, hnot_S, hnot_j, ↓reduceIte])
@@ -266,11 +266,11 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
         sep_step -- if ok == 0
         · have hnot_base : ¬ cpBaseThresh q ≤ N := by
             unfold cpBaseThresh; unfold fitsOk2 at hcond_1
-            rw [hlimJ, show q + q + 1 - 1 = 2 * q by omega] at hcond_1
+            rw [hlimJ, show q + q + 1 - 1 = 2 * q by wr_omega] at hcond_1
             by_contra h
-            simp only [h, ↓reduceIte] at hcond_1; omega
+            simp only [h, ↓reduceIte] at hcond_1; wr_omega
           have hnot : ¬ cpThresh θ_RM q ≤ N := fun h => hnot_base (le_trans (le_max_left _ _) h)
-          have hsp1 : fSp + r = 1 + ((fSp - 1) + r) := by omega
+          have hsp1 : fSp + r = 1 + ((fSp - 1) + r) := by wr_omega
           sep_apply (congrArg (Assn.free hp) hsp1)
           sep_apply cp_free_split hp 1 ((fSp - 1) + r)
           sep_apply (show Assn.free hp 1 = (hp ↦ 0) by simp [Assn.free, Assn.list_cons, Assn.list_nil])
@@ -283,18 +283,18 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
           sep_step -- mem[hp] := 0
           sep_apply (show (hp ↦ 0) = (hp ↦ if cpThresh θ_RM q ≤ N then 1 else 0) by simp [hnot])
           sep_step -- return hp + 1
-          all_goals (dsimp only [fSp, dF] at *; omega)
+          all_goals (dsimp only [fSp, dF] at *; wr_omega)
         · have hbase_le : cpBaseThresh q ≤ N := by
             unfold cpBaseThresh; unfold fitsOk2 at hcond_1
-            rw [hlimJ, show q + q + 1 - 1 = 2 * q by omega] at hcond_1
+            rw [hlimJ, show q + q + 1 - 1 = 2 * q by wr_omega] at hcond_1
             by_contra h
-            simp only [h, ↓reduceIte] at hcond_1; omega
+            simp only [h, ↓reduceIte] at hcond_1; wr_omega
           have hiff : (cpThresh θ_RM q ≤ N) ↔ (θ_RM (4 * q - 4, 0) ≤ N) := by
             unfold cpThresh; exact ⟨fun h => le_trans (le_max_right _ _) h, fun h => max_le hbase_le h⟩
           have hfree_rm : fSp + r = fitsSpace2 dFits_RM (4 * q - 4) 0 N + ((fSp - fitsSpace2 dFits_RM (4 * q - 4) 0 N) + r) := by
-            omega
+            wr_omega
           sep_step -- if q < 2
-          · have h40 : 4 * q - 4 = 0 := by omega
+          · have h40 : 4 * q - 4 = 0 := by wr_omega
             rw [h40] at hfree_rm hiff hsp2_le
             sep_apply (congrArg (Assn.free hp) hfree_rm)
             sep_step from (0, 0, N, (fSp - fitsSpace2 dFits_RM 0 0 N) + r)
@@ -305,9 +305,9 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
             sep_apply (show (hp ↦ if θ_RM (0, 0) ≤ N then 1 else 0) =
                 (hp ↦ if cpThresh θ_RM q ≤ N then 1 else 0) by simp [hiff])
             sep_step -- return v
-            all_goals (first | (rw [h40]; dsimp only [fSp, dF] at *; omega) | (dsimp only [fSp, dF] at *; omega))
+            all_goals (first | (rw [h40]; dsimp only [fSp, dF] at *; wr_omega) | (dsimp only [fSp, dF] at *; wr_omega))
           · sep_apply (congrArg (Assn.free hp) hfree_rm)
-            have h4q_eq : q + q + q + q - 4 = 4 * q - 4 := by omega
+            have h4q_eq : q + q + q + q - 4 = 4 * q - 4 := by wr_omega
             sep_step from (4 * q - 4, 0, N, (fSp - fitsSpace2 dFits_RM (4 * q - 4) 0 N) + r)
             sep_apply (show Assn.free v ((fSp - fitsSpace2 dFits_RM (4 * q - 4) 0 N) + r) =
                 Assn.free v r * Assn.free (v + r) (fSp - fitsSpace2 dFits_RM (4 * q - 4) 0 N) by
@@ -316,9 +316,9 @@ theorem crookedPathsFits_meets {w dFits_RM : ℕ} {p : Program} {f rmFitsP : ℕ
             sep_apply (show (hp ↦ if θ_RM (4 * q - 4, 0) ≤ N then 1 else 0) =
                 (hp ↦ if cpThresh θ_RM q ≤ N then 1 else 0) by simp [hiff])
             sep_step -- return v
-            all_goals (dsimp only [fSp, dF] at *; omega)
-      all_goals (first | (unfold fitsOk1 fitsOk2; simp) | (simp; omega))
-    all_goals (first | (unfold fitsOk1; simp [show 1000000 ≤ N by omega]) | (simp; omega) | (unfold cpFitsCost; simp only [Nat.sub_zero]; push_cast; omega))
+            all_goals (dsimp only [fSp, dF] at *; wr_omega)
+      all_goals (first | (unfold fitsOk1 fitsOk2; simp) | (simp; wr_omega))
+    all_goals (first | (unfold fitsOk1; simp [show 1000000 ≤ N by wr_omega]) | (simp; wr_omega) | (unfold cpFitsCost; simp only [Nat.sub_zero]; push_cast; wr_omega))
 
 
 end MinorDecomp

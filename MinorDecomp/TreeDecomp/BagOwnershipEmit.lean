@@ -31,7 +31,7 @@ lemma adhVertsOfBag_singleton (t : ℕ) (high : List ℕ) (v : ℕ) :
   unfold adhVertsOfBag
   rw [List.filter_cons, List.filter_nil]
   by_cases h : high.getD v 0 = t
-  · rw [ite_pos' h, decide_eq_false (by omega)]; rfl
+  · rw [ite_pos' h, decide_eq_false (by wr_omega)]; rfl
   · rw [ite_neg' h, decide_eq_true h]; rfl
 
 lemma length_adhVertsOfBag_le (t : ℕ) (high vs : List ℕ) :

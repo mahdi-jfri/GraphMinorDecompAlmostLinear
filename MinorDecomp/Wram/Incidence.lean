@@ -76,7 +76,7 @@ theorem length_dirIncidences (G : Graph) :
     | zero => rfl
     | succ k ih =>
       rw [List.range_succ, List.flatMap_append, List.length_append, ih]
-      simp; omega
+      simp; wr_omega
   exact h G.m
 
 theorem dirIncidences_getD_even (G : Graph) {j : ℕ} (hj : j < G.m) :
@@ -90,7 +90,7 @@ theorem dirIncidences_getD_even (G : Graph) {j : ℕ} (hj : j < G.m) :
         ((G.edges.getD j (0, 0)).1, (G.edges.getD j (0, 0)).2, j) := by
     intro k hk
     induction k with
-    | zero => omega
+    | zero => wr_omega
     | succ k ih =>
       rw [List.range_succ, List.flatMap_append]
       have hlen : ((List.range k).flatMap fun i =>
@@ -99,11 +99,11 @@ theorem dirIncidences_getD_even (G : Graph) {j : ℕ} (hj : j < G.m) :
         clear ih hk
         induction k with
         | zero => rfl
-        | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; omega
+        | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; wr_omega
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hlt | rfl
-      · rw [List.getD_append _ _ _ _ (by omega)]
+      · rw [List.getD_append _ _ _ _ (by wr_omega)]
         exact ih hlt
-      · rw [List.getD_append_right _ _ _ _ (by omega), hlen, Nat.sub_self]
+      · rw [List.getD_append_right _ _ _ _ (by wr_omega), hlen, Nat.sub_self]
         simp
   exact h G.m hj
 
@@ -118,7 +118,7 @@ theorem dirIncidences_getD_odd (G : Graph) {j : ℕ} (hj : j < G.m) :
         ((G.edges.getD j (0, 0)).2, (G.edges.getD j (0, 0)).1, j) := by
     intro k hk
     induction k with
-    | zero => omega
+    | zero => wr_omega
     | succ k ih =>
       rw [List.range_succ, List.flatMap_append]
       have hlen : ((List.range k).flatMap fun i =>
@@ -127,11 +127,11 @@ theorem dirIncidences_getD_odd (G : Graph) {j : ℕ} (hj : j < G.m) :
         clear ih hk
         induction k with
         | zero => rfl
-        | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; omega
+        | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; wr_omega
       rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hlt | rfl
-      · rw [List.getD_append _ _ _ _ (by omega)]
+      · rw [List.getD_append _ _ _ _ (by wr_omega)]
         exact ih hlt
-      · rw [List.getD_append_right _ _ _ _ (by omega), hlen, Nat.add_sub_cancel_left]
+      · rw [List.getD_append_right _ _ _ _ (by wr_omega), hlen, Nat.add_sub_cancel_left]
         simp
   exact h G.m hj
 
@@ -320,26 +320,26 @@ theorem projEid_length (G : Graph) :
 theorem projNbr_getD_even (G : Graph) {i : ℕ} (hi : i < G.m) :
     (projNbr (dirIncidences G)).getD (i + i) (0, 0) =
       ((G.edges.getD i (0, 0)).1, (G.edges.getD i (0, 0)).2) := by
-  have hlen : i + i < (dirIncidences G).length := by rw [length_dirIncidences]; omega
+  have hlen : i + i < (dirIncidences G).length := by rw [length_dirIncidences]; wr_omega
   rw [projNbr, List.getD_eq_getElem _ _ (by simp [hlen]), List.getElem_map,
     ← List.getD_eq_getElem _ (0, 0, 0) hlen, dirIncidences_getD_even G hi]
 
 theorem projNbr_getD_odd (G : Graph) {i : ℕ} (hi : i < G.m) :
     (projNbr (dirIncidences G)).getD (i + i + 1) (0, 0) =
       ((G.edges.getD i (0, 0)).2, (G.edges.getD i (0, 0)).1) := by
-  have hlen : i + i + 1 < (dirIncidences G).length := by rw [length_dirIncidences]; omega
+  have hlen : i + i + 1 < (dirIncidences G).length := by rw [length_dirIncidences]; wr_omega
   rw [projNbr, List.getD_eq_getElem _ _ (by simp [hlen]), List.getElem_map,
     ← List.getD_eq_getElem _ (0, 0, 0) hlen, dirIncidences_getD_odd G hi]
 
 theorem projEid_getD_even (G : Graph) {i : ℕ} (hi : i < G.m) :
     (projEid (dirIncidences G)).getD (i + i) (0, 0) = ((G.edges.getD i (0, 0)).1, i) := by
-  have hlen : i + i < (dirIncidences G).length := by rw [length_dirIncidences]; omega
+  have hlen : i + i < (dirIncidences G).length := by rw [length_dirIncidences]; wr_omega
   rw [projEid, List.getD_eq_getElem _ _ (by simp [hlen]), List.getElem_map,
     ← List.getD_eq_getElem _ (0, 0, 0) hlen, dirIncidences_getD_even G hi]
 
 theorem projEid_getD_odd (G : Graph) {i : ℕ} (hi : i < G.m) :
     (projEid (dirIncidences G)).getD (i + i + 1) (0, 0) = ((G.edges.getD i (0, 0)).2, i) := by
-  have hlen : i + i + 1 < (dirIncidences G).length := by rw [length_dirIncidences]; omega
+  have hlen : i + i + 1 < (dirIncidences G).length := by rw [length_dirIncidences]; wr_omega
   rw [projEid, List.getD_eq_getElem _ _ (by simp [hlen]), List.getElem_map,
     ← List.getD_eq_getElem _ (0, 0, 0) hlen, dirIncidences_getD_odd G hi]
 
@@ -361,7 +361,7 @@ theorem incCount_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some incCount) :
     Meets w p f ((incCountSpec w).withCost fun G _ => 66 * G.m + 13) := by
   sep_enter G with hvalid hm2
-  set E := projNbr (dirIncidences G)
+  wr_set E := projNbr (dirIncidences G)
   have hElen : E.length = G.m + G.m := projNbr_length G
   sep_apply (congrArg (Assn.list h) (countList_zero E G.n)).symm
   sep_for fun i => ⟨[e, G.m, h, i], i ≤ G.m, 57 * (G.m - i) + 5,
@@ -372,36 +372,36 @@ theorem incCount_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have hu : (G.edges.getD i (0, 0)).1 < G.n := (hvalid _ hmem).1
     have hv : (G.edges.getD i (0, 0)).2 < G.n := (hvalid _ hmem).2
-    have hU : (edgeCells G.edges)[i + i]'(by omega) =
+    have hU : (edgeCells G.edges)[i + i]'(by wr_omega) =
         (G.edges.getD i (0, 0)).1 := edgeCells_getElem_fst hhi _
-    have hV : (edgeCells G.edges)[i + i + 1]'(by omega) =
+    have hV : (edgeCells G.edges)[i + i + 1]'(by wr_omega) =
         (G.edges.getD i (0, 0)).2 := edgeCells_getElem_snd hhi _
-    have hU' : (edgeCells G.edges)[i + i]'(by omega) < G.n := hU ▸ hu
-    have hV' : (edgeCells G.edges)[i + i + 1]'(by omega) < G.n :=
+    have hU' : (edgeCells G.edges)[i + i]'(by wr_omega) < G.n := hU ▸ hu
+    have hV' : (edgeCells G.edges)[i + i + 1]'(by wr_omega) < G.n :=
       hV ▸ hv
     have hpe := projNbr_getD_even G hhi
     have hpo := projNbr_getD_odd G hhi
     have hstep1 : (countList E G.n (i + i)).set (G.edges.getD i (0, 0)).1
         (cnt E (i + i) (G.edges.getD i (0, 0)).1 + 1) = countList E G.n (i + i + 1) := by
-      have := countList_succ (E := E) (n := G.n) (i := i + i) (by omega)
+      have := countList_succ (E := E) (n := G.n) (i := i + i) (by wr_omega)
       simpa only [E, hpe] using this
     have hstep2 : (countList E G.n (i + i + 1)).set (G.edges.getD i (0, 0)).2
         (cnt E (i + i + 1) (G.edges.getD i (0, 0)).2 + 1) = countList E G.n (i + i + 1 + 1) := by
-      have := countList_succ (E := E) (n := G.n) (i := i + i + 1) (by omega)
+      have := countList_succ (E := E) (n := G.n) (i := i + i + 1) (by wr_omega)
       simpa only [E, hpo] using this
     have hcnt1 : cnt E (i + i) (G.edges.getD i (0, 0)).1 ≤ i + i := cnt_le E _ _
     have hcnt2 : cnt E (i + i + 1) (G.edges.getD i (0, 0)).2 ≤ i + i + 1 := cnt_le E _ _
-    have hbd1 : (countList E G.n (i + i))[(edgeCells G.edges)[i + i]'(by omega)]'(by omega) + 1 <
+    have hbd1 : (countList E G.n (i + i))[(edgeCells G.edges)[i + i]'(by wr_omega)]'(by wr_omega) + 1 <
         2 ^ w := by
-      rw [countList_getElem, hU]; omega
+      rw [countList_getElem, hU]; wr_omega
     sep_step
     rw [countList_getElem, hU, hstep1]
     have hc1 := length_countList E G.n (i + i + 1)
-    have hbd2 : (countList E G.n (i + i + 1))[(edgeCells G.edges)[i + i + 1]'(by omega)]'(by omega) +
+    have hbd2 : (countList E G.n (i + i + 1))[(edgeCells G.edges)[i + i + 1]'(by wr_omega)]'(by wr_omega) +
         1 < 2 ^ w := by
-      rw [countList_getElem, hV]; omega
+      rw [countList_getElem, hV]; wr_omega
     sep_run
-    rw [countList_getElem, hV, hstep2, show i + i + 1 + 1 = i + 1 + (i + 1) by omega]
+    rw [countList_getElem, hV, hstep2, show i + i + 1 + 1 = i + 1 + (i + 1) by wr_omega]
   · sep_run
 
 /-! ### Filling neighbour and edge-id arrays -/
@@ -454,8 +454,8 @@ theorem incFill_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some incFill) :
     Meets w p f (incFillSpec.withCost fun G _ => 115 * G.m + 20) := by
   sep_enter G with hvalid
-  set EN := projNbr (dirIncidences G)
-  set EE := projEid (dirIncidences G)
+  wr_set EN := projNbr (dirIncidences G)
+  wr_set EE := projEid (dirIncidences G)
   have hENlen : EN.length = G.m + G.m := projNbr_length G
   have hEElen : EE.length = G.m + G.m := projEid_length G
   have hENlt : ∀ x ∈ EN, x.1 < G.n := projNbr_tail_lt hvalid
@@ -475,15 +475,15 @@ theorem incFill_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        Assn.list nb (nbrList EN G.n (st.1 + st.1)),
        Assn.list eb (nbrList EE G.n (st.1 + st.1))]⟩ : SInv))
     (fun st => st.1) from (G.m, 0, 0, 0) with ⟨j, u, v, q⟩
-  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    have hi : i < G.m := by omega
+  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by wr_omega⟩
+    have hi : i < G.m := by wr_omega
     have hmem : G.edges.getD i (0, 0) ∈ G.edges := by
       rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
     have hu : (G.edges.getD i (0, 0)).1 < G.n := (hvalid _ hmem).1
     have hv : (G.edges.getD i (0, 0)).2 < G.n := (hvalid _ hmem).2
-    have hU : (edgeCells G.edges)[i + i]'(by simp only [Graph.m] at hi ⊢; omega) =
+    have hU : (edgeCells G.edges)[i + i]'(by simp only [Graph.m] at hi ⊢; wr_omega) =
         (G.edges.getD i (0, 0)).1 := edgeCells_getElem_fst hi _
-    have hV : (edgeCells G.edges)[i + i + 1]'(by simp only [Graph.m] at hi ⊢; omega) =
+    have hV : (edgeCells G.edges)[i + i + 1]'(by simp only [Graph.m] at hi ⊢; wr_omega) =
         (G.edges.getD i (0, 0)).2 := edgeCells_getElem_snd hi _
     have hoddN : EN.getD (i + i + 1) (0, 0) =
         ((G.edges.getD i (0, 0)).2, (G.edges.getD i (0, 0)).1) := projNbr_getD_odd G hi
@@ -500,63 +500,63 @@ theorem incFill_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     have hle2 : (nbrList EE G.n (i + 1 + (i + 1))).length = G.m + G.m := by
       rw [length_nbrList, hEElen]
     -- Value at h + v before placing odd half-edge (index i + i + 1)
-    have hOv : (offList EN G.n (i + 1 + (i + 1)))[(G.edges.getD i (0, 0)).2]'(by omega) =
+    have hOv : (offList EN G.n (i + 1 + (i + 1)))[(G.edges.getD i (0, 0)).2]'(by wr_omega) =
         start (adjOf EN) (G.edges.getD i (0, 0)).2 + cnt EN (i + i + 1) (G.edges.getD i (0, 0)).2 +
           1 := by
-      rw [offList_getElem hv, show i + 1 + (i + 1) = (i + i + 1) + 1 by omega,
-        cnt_succ (by omega), hoddN, ite_pos' rfl]
-      omega
+      rw [offList_getElem hv, show i + 1 + (i + 1) = (i + i + 1) + 1 by wr_omega,
+        cnt_succ (by wr_omega), hoddN, ite_pos' rfl]
+      wr_omega
     have hQv : start (adjOf EN) (G.edges.getD i (0, 0)).2 +
         cnt EN (i + i + 1) (G.edges.getD i (0, 0)).2 < G.m + G.m := by
-      have h1 := (adjOf_getD_cnt (E := EN) (i := i + i + 1) (by omega)).1
+      have h1 := (adjOf_getD_cnt (E := EN) (i := i + i + 1) (by wr_omega)).1
       rw [hoddN] at h1; dsimp only at h1
-      have h2 := start_mono (adjOf EN) (show (G.edges.getD i (0, 0)).2 + 1 ≤ G.n by omega)
+      have h2 := start_mono (adjOf EN) (show (G.edges.getD i (0, 0)).2 + 1 ≤ G.n by wr_omega)
       rw [start_succ, start_adjOf_eq hENlt, hENlen] at h2
-      omega
+      wr_omega
     -- Step 1 (odd half-edge) update equations
     have hoff1 : (offList EN G.n (i + 1 + (i + 1))).set (G.edges.getD i (0, 0)).2
         (start (adjOf EN) (G.edges.getD i (0, 0)).2 + cnt EN (i + i + 1) (G.edges.getD i (0, 0)).2) =
         offList EN G.n (i + i + 1) := by
-      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by omega]
-      simpa only [hoddN] using offList_set (E := EN) hENlt (i := i + i + 1) (by omega)
+      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by wr_omega]
+      simpa only [hoddN] using offList_set (E := EN) hENlt (i := i + i + 1) (by wr_omega)
     have hnb1 : (nbrList EN G.n (i + 1 + (i + 1))).set
         (start (adjOf EN) (G.edges.getD i (0, 0)).2 + cnt EN (i + i + 1) (G.edges.getD i (0, 0)).2)
         (G.edges.getD i (0, 0)).1 = nbrList EN G.n (i + i + 1) := by
-      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by omega]
-      simpa only [hoddN] using nbrList_set (E := EN) hENlt (i := i + i + 1) (by omega)
+      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by wr_omega]
+      simpa only [hoddN] using nbrList_set (E := EN) hENlt (i := i + i + 1) (by wr_omega)
     have heb1 : (nbrList EE G.n (i + 1 + (i + 1))).set
         (start (adjOf EN) (G.edges.getD i (0, 0)).2 + cnt EN (i + i + 1) (G.edges.getD i (0, 0)).2)
         i = nbrList EE G.n (i + i + 1) := by
-      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by omega,
+      rw [show i + 1 + (i + 1) = (i + i + 1) + 1 by wr_omega,
         ← start_adjOf_projEid_eq G, ← cnt_projEid_eq G]
-      simpa only [hoddE] using nbrList_set (E := EE) hEElt (i := i + i + 1) (by omega)
+      simpa only [hoddE] using nbrList_set (E := EE) hEElt (i := i + i + 1) (by wr_omega)
     -- Value at h + u after step 1, before placing even half-edge (index i + i)
-    have hOu : (offList EN G.n (i + i + 1))[(G.edges.getD i (0, 0)).1]'(by rw [length_offList]; omega) =
+    have hOu : (offList EN G.n (i + i + 1))[(G.edges.getD i (0, 0)).1]'(by rw [length_offList]; wr_omega) =
         start (adjOf EN) (G.edges.getD i (0, 0)).1 + cnt EN (i + i) (G.edges.getD i (0, 0)).1 +
           1 := by
-      rw [offList_getElem hu, cnt_succ (by omega), hevenN, ite_pos' rfl]
-      omega
+      rw [offList_getElem hu, cnt_succ (by wr_omega), hevenN, ite_pos' rfl]
+      wr_omega
     have hQu : start (adjOf EN) (G.edges.getD i (0, 0)).1 +
         cnt EN (i + i) (G.edges.getD i (0, 0)).1 < G.m + G.m := by
-      have h1 := (adjOf_getD_cnt (E := EN) (i := i + i) (by omega)).1
+      have h1 := (adjOf_getD_cnt (E := EN) (i := i + i) (by wr_omega)).1
       rw [hevenN] at h1; dsimp only at h1
-      have h2 := start_mono (adjOf EN) (show (G.edges.getD i (0, 0)).1 + 1 ≤ G.n by omega)
+      have h2 := start_mono (adjOf EN) (show (G.edges.getD i (0, 0)).1 + 1 ≤ G.n by wr_omega)
       rw [start_succ, start_adjOf_eq hENlt, hENlen] at h2
-      omega
+      wr_omega
     -- Step 2 (even half-edge) update equations
     have hoff2 : (offList EN G.n (i + i + 1)).set (G.edges.getD i (0, 0)).1
         (start (adjOf EN) (G.edges.getD i (0, 0)).1 + cnt EN (i + i) (G.edges.getD i (0, 0)).1) =
         offList EN G.n (i + i) := by
-      simpa only [hevenN] using offList_set (E := EN) hENlt (i := i + i) (by omega)
+      simpa only [hevenN] using offList_set (E := EN) hENlt (i := i + i) (by wr_omega)
     have hnb2 : (nbrList EN G.n (i + i + 1)).set
         (start (adjOf EN) (G.edges.getD i (0, 0)).1 + cnt EN (i + i) (G.edges.getD i (0, 0)).1)
         (G.edges.getD i (0, 0)).2 = nbrList EN G.n (i + i) := by
-      simpa only [hevenN] using nbrList_set (E := EN) hENlt (i := i + i) (by omega)
+      simpa only [hevenN] using nbrList_set (E := EN) hENlt (i := i + i) (by wr_omega)
     have heb2 : (nbrList EE G.n (i + i + 1)).set
         (start (adjOf EN) (G.edges.getD i (0, 0)).1 + cnt EN (i + i) (G.edges.getD i (0, 0)).1)
         i = nbrList EE G.n (i + i) := by
       rw [← start_adjOf_projEid_eq G, ← cnt_projEid_eq G]
-      simpa only [hevenE] using nbrList_set (E := EE) hEElt (i := i + i) (by omega)
+      simpa only [hevenE] using nbrList_set (E := EE) hEElt (i := i + i) (by wr_omega)
     sep_step -- j := j - 1
     sep_step -- u := mem[e + j + j]
     rw [hU] at hu_1; subst hu_1
@@ -649,7 +649,7 @@ theorem incBuild_meets {w : ℕ} {p : Program} {f cntP preP fillP : ℕ} (hw : 1
   sep_run
   rw [he, list_encode_eq g G]
   sep_entail
-  rw [hcl]; simp only [incBuildCost]; push_cast; omega
+  rw [hcl]; simp only [incBuildCost]; push_cast; wr_omega
 
 /-! ### The module -/
 

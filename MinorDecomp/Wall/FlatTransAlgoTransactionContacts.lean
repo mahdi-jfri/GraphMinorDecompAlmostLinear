@@ -35,7 +35,7 @@ theorem flatContactWords_succ (bounds : ℕ → ℕ × ℕ × ℕ × ℕ) (k : �
     (flatContactWords bounds k).length = 4 * k := by
   induction k with
   | zero => simp [flatContactWords]
-  | succ k ih => rw [flatContactWords_succ, List.length_append, ih]; simp; omega
+  | succ k ih => rw [flatContactWords_succ, List.length_append, ih]; simp; wr_omega
 
 private theorem flatContactFour_memory (out a b c d : ℕ) :
     (out ↦ a) * (out + 1 ↦ b) * (out + 2 ↦ c) * (out + 3 ↦ d) =
@@ -88,14 +88,14 @@ theorem flatTransactionContacts_meets {w : ℕ} {p : Program} {f contactsP : ℕ
   change out + 4 * Ps.length < 2 ^ w at hout
   have henc : P.encode.length = 1 + (Ps.flatMap Path.encode).length := by
     simp only [Transaction.encode, List.length_cons, Ps]
-    omega
+    wr_omega
   have count_size (qs : List Path) : qs.length ≤ (qs.flatMap Path.encode).length := by
     induction qs with
     | nil => simp
     | cons Q qs ih =>
       have hQpos : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
       simp only [List.length_cons, List.flatMap_cons, List.length_append]
-      omega
+      wr_omega
   have hcountsize := count_size Ps
   have splitMemory (a : ℕ) : Assn.list a P.encode =
       (a ↦ Ps.length) * Assn.list (a + 1) (Ps.flatMap Path.encode) := by
@@ -127,7 +127,7 @@ theorem flatTransactionContacts_meets {w : ℕ} {p : Program} {f contactsP : ℕ
       rfl
     have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
       simp [Path.encode, encList]
-      omega
+      wr_omega
     have htotal : ((Ps.take i).flatMap Path.encode).length +
         ((Ps.drop i).flatMap Path.encode).length = (Ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -142,9 +142,9 @@ theorem flatTransactionContacts_meets {w : ℕ} {p : Program} {f contactsP : ℕ
       rw [hdrop, List.flatMap_cons, Assn.list_append]
     sep_apply hsplit
     sep_apply (congrArg (Assn.block (out + 4 * i))
-      (show 4 * (Ps.length - i) = 4 + 4 * (Ps.length - (i + 1)) by omega))
+      (show 4 * (Ps.length - i) = 4 + 4 * (Ps.length - (i + 1)) by wr_omega))
     sep_apply (Assn.block_add (out + 4 * i) 4 (4 * (Ps.length - (i + 1))))
-    have hcurr : out + 4 * i + 4 < 2 ^ w := by omega
+    have hcurr : out + 4 * i + 4 < 2 ^ w := by wr_omega
     sep_step from (Q, marks, (bounds i).1, (bounds i).2.1, (bounds i).2.2.1, (bounds i).2.2.2)
     sep_apply (flatPathDescriptor_le_block hdr (tx + 1 + ((Ps.take i).flatMap Path.encode).length) Q)
     sep_apply (flatContactFour_memory (out + 4 * i) (bounds i).1 (bounds i).2.1

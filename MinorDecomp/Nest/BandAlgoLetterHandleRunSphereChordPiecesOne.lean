@@ -313,7 +313,7 @@ theorem LhRunChordOneIn.cycLen_le (x : LhRunChordOneIn) (hΩ : 0 < x.Ω.length) 
   have h2 := x.tr_fst_len
   have h3 : (x.i1 + x.Ω.length - x.i2) % x.Ω.length < x.Ω.length := Nat.mod_lt _ hΩ
   simp only [LhRunChordOneIn.cycLen]
-  omega
+  wr_omega
 
 /-- The tables of the chord, as the trace and the peel leave them. -/
 theorem lhRunChordOne_out_eq (x : LhRunChordOneIn) (hf : x.f < x.M.F) (hp s : ℕ)
@@ -421,7 +421,21 @@ public theorem lhRunChordOne_meets {w : ℕ} {p : Program} {fn traceP peelP : �
     simp only [LhRunChordOneIn.edgeCellTab]; exact lhRunChordOne_edgeCell_len _ _
   have hlCh : x.chordTab.length = 10 * x.cells.length := lcRefineChordTabDet_length _ _ _ _
   have hhpT : hp + 13 + lhRunSphTraceChordSpace x.P.verts.length x.Ω.length < 2 ^ w := by
-    omega
+    wr_omega
+  have hnds' : 0 < (tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.length := hnds
+  have hi1' : List.idxOf ((tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getD 0 0) x.Ω < x.Ω.length := hi1
+  have hi2' : List.idxOf ((tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getLastD 0) x.Ω < x.Ω.length := hi2
+  have hw0' : (tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getD 0 0 < 2 ^ w := hw0
+  have hw1' : (tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getLastD 0 < 2 ^ w := hw1
+  have hwi1' : List.idxOf ((tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getD 0 0) x.Ω + x.Ω.length < 2 ^ w := hwi1
+  have hwi2' : List.idxOf ((tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+      (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)).2.getLastD 0) x.Ω + x.Ω.length < 2 ^ w := hwi2
   sep_step from (⟨x.P, x.isNodeTab, x.edgeCellTab, x.chordTab, x.M, x.f, hf, x.Ω⟩ :
     LhRunSphTraceChordInput)
   have etr : tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
@@ -430,7 +444,7 @@ public theorem lhRunChordOne_meets {w : ℕ} {p : Program} {fn traceP peelP : �
   have ei2 : List.idxOf (x.tr.2.getLastD 0) x.Ω = x.i2 := rfl
   rw [etr] at h_1 h_2 ⊢
   rw [ei1, ei2] at h_1 h_2 ⊢
-  set cyc := lcChordCycleDet x.M ⟨x.f, hf⟩ x.Ω.length x.i1 x.i2 x.tr.1 with hcyc
+  wr_set cyc := lcChordCycleDet x.M ⟨x.f, hf⟩ x.Ω.length x.i1 x.i2 x.tr.1 with hcyc
   have hcl : cyc.1.length = x.cycLen := h_1
   have hcle := x.cycLen_le hΩ
   sep_step
@@ -455,9 +469,9 @@ public theorem lhRunChordOne_meets {w : ℕ} {p : Program} {fn traceP peelP : �
       (lhRunSphPeelEmitChordSpace x.M.F x.cycLen) =
       Assn.free hpP (lhRunSphPeelEmitChordSpace x.M.F cyc.1.length) by rw [hcl, hhpP])
   have hhpPe : hpP + lhRunSphPeelEmitChordSpace x.M.F cyc.1.length < 2 ^ w := by
-    rw [hcl, hhpP]; omega
+    rw [hcl, hhpP]; wr_omega
   have hpCycW : hp + 13 + 2 * x.P.verts.length + x.Ω.length + cyc.1.length < 2 ^ w := by
-    simp only [lhRunSphTraceChordSpace] at hhpT; omega
+    simp only [lhRunSphTraceChordSpace] at hhpT; wr_omega
   sep_step from (⟨x.M, cyc.1, cyc.2, x.corner, x.rev⟩ : LhRunSphPeelEmitChordInput)
   sep_apply (show Assn.free pD6 6 = Assn.list pD6 [0, 0, 0, 0, 0, 0] from rfl)
   sep_step
@@ -508,12 +522,12 @@ public theorem lhRunChordOne_meets {w : ℕ} {p : Program} {fn traceP peelP : �
         lhGlueFlag (lhPeelToChord x.M cyc.1 cyc.2) x.corner x.rev] *
       Assn.list (hp + 13 + 2 * x.P.verts.length + x.Ω.length) (List.map Fin.val cyc.1)) from rfl)
   have hretE : ret = hp + lhRunChordOneSpace x := by
-    simp only [lhRunChordOneSpace]; rw [hret, hcl, hhpP]; omega
+    simp only [lhRunChordOneSpace]; rw [hret, hcl, hhpP]; wr_omega
   have hcc : lhRunSphPeelEmitChordCost x.M.F cyc.1.length =
       lhRunSphPeelEmitChordCost x.M.F x.cycLen := by rw [hcl]
   sep_apply (lhRunChordOne_tabs_eq x x.pt).symm
   refine SE.ret (v := hp + lhRunChordOneSpace x) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists (lhRunChordJunk (junk * junk_1 *
       Assn.list hp [hp + 13, x.tr.1.length, hp + 13 + x.P.verts.length, x.tr.2.length, x.i1, x.i2,
         hp + 13 + 2 * x.P.verts.length + x.Ω.length, cyc.1.length, ↑cyc.2] *

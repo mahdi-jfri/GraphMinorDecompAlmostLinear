@@ -179,23 +179,23 @@ theorem dwCase3_meets {w : ℕ} {p : Program} {f splitP : ℕ}
     hbdo hgbdo htc hmo hAd hwE hbR hpsP hhpP haP hfP htP hstP houtP hhP hnoP hvOP hbdOP hgbdOP
     htcP hmoP hohP ho2P hom2P
   have hV := hVA.1
-  set nA := (S.childArena y).length with hn_def
+  wr_set nA := (S.childArena y).length with hn_def
   have hlen := childArena_length hV ⟨y, hyc, hya⟩ hyr hyl
   change (S.childArena y).length + 1 = S.nDeg.getD y 0 at hlen
   have hy_d : y < S.nDeg.length := by rw [hV.len_nDeg]; exact hyc
   have hd_g : S.nDeg[y]'hy_d = S.nDeg.getD y 0 := (List.getD_eq_getElem _ _ _).symm
   have hblk := dwBlkWords_mono (NB := NB) (kk := kk) hnE
-  have hNB1 : 1 ≤ NB := by rw [hNB]; have := Nat.one_le_two_pow (n := kk); omega
+  have hNB1 : 1 ≤ NB := by rw [hNB]; have := Nat.one_le_two_pow (n := kk); wr_omega
   have hu1 : pwBlk (kk * nA) (kk * nA * kk) ≤ dwBlkWords NB kk nA := by
     unfold dwBlkWords; exact Nat.le_mul_of_pos_left _ hNB1
   have hu2 : 23 * (kk * nA) + 6 * (kk * nA * kk) + 10 = pwBlk (kk * nA) (kk * nA * kk) := rfl
-  have hw_sI : kk * nA < 2 ^ w := by unfold pwBlk at hu1; omega
-  have hw_sQ : kk * nA * kk < 2 ^ w := by unfold pwBlk at hu1; omega
-  have hw_u : 23 * (kk * nA) + 6 * (kk * nA * kk) + 10 < 2 ^ w := by unfold pwBlk at hu1; omega
+  have hw_sI : kk * nA < 2 ^ w := by unfold pwBlk at hu1; wr_omega
+  have hw_sQ : kk * nA * kk < 2 ^ w := by unfold pwBlk at hu1; wr_omega
+  have hw_u : 23 * (kk * nA) + 6 * (kk * nA * kk) + 10 < 2 ^ w := by unfold pwBlk at hu1; wr_omega
   have hw_v : NB * (23 * (kk * nA) + 6 * (kk * nA * kk) + 10) < 2 ^ w := by
-    rw [hu2]; unfold dwBlkWords at hblk hR; omega
+    rw [hu2]; unfold dwBlkWords at hblk hR; wr_omega
   have hw_bv : b + NB * (23 * (kk * nA) + 6 * (kk * nA * kk) + 10) < 2 ^ w := by
-    rw [hu2]; unfold dwBlkWords at hblk hR; omega
+    rw [hu2]; unfold dwBlkWords at hblk hR; wr_omega
   have hD := hAd.descP; have hND := hAd.nDegP
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
@@ -205,31 +205,31 @@ theorem dwCase3_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   sep_step; rw [hd_g] at *; try subst d
   sep_apply (sbdNodeAssn_unfold L S).symm
   sep_apply (sbdAssn_unfold L S).symm
-  have hdA : S.nDeg.getD y 0 - 1 = nA := by omega
+  have hdA : S.nDeg.getD y 0 - 1 = nA := by wr_omega
   sep_step; rw [hdA] at *; try subst n
   sep_step; try subst sI
   sep_step; try subst sQ
   sep_step; try subst blkP
   have hnA : nA ≤ E := hnE
   have hsQ : kk * kk * nA = kk * nA * kk := by ring
-  have hFl : (F.take nA).length = nA := by rw [List.length_take]; omega
-  have hTl : (T.take nA).length = nA := by rw [List.length_take]; omega
-  have hSl : (stk.take nA).length = nA := by rw [List.length_take]; omega
-  have hOl : (o.take nA).length = nA := by rw [List.length_take]; omega
-  have h23 : kk * nA ≤ pwBlk (kk * nA) (kk * nA * kk) := by unfold pwBlk; omega
-  have hw1 : nA + kk * nA + 2 < 2 ^ w := by omega
+  have hFl : (F.take nA).length = nA := by rw [List.length_take]; wr_omega
+  have hTl : (T.take nA).length = nA := by rw [List.length_take]; wr_omega
+  have hSl : (stk.take nA).length = nA := by rw [List.length_take]; wr_omega
+  have hOl : (o.take nA).length = nA := by rw [List.length_take]; wr_omega
+  have h23 : kk * nA ≤ pwBlk (kk * nA) (kk * nA * kk) := by unfold pwBlk; wr_omega
+  have hw1 : nA + kk * nA + 2 < 2 ^ w := by wr_omega
   have hsQ' : kk * kk * (S.childArena y).length ≤ kk * nA * kk := by rw [← hn_def, hsQ]
   have hw_bu : b + NB * pwBlk (kk * nA) (kk * nA * kk) < 2 ^ w := by
-    unfold dwBlkWords at hblk hR; omega
+    unfold dwBlkWords at hblk hR; wr_omega
   have htank : Assn.tank b R = Assn.tank b (NB * pwBlk (kk * nA) (kk * nA * kk)) *
       Assn.tank (b + dwBlkWords NB kk nA) (R - dwBlkWords NB kk nA) := by
     rw [show NB * pwBlk (kk * nA) (kk * nA * kk) = dwBlkWords NB kk nA from rfl, ← tank_add]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply htank
-  sep_apply (list_split fP (xs := F) (h := nA) (by omega))
-  sep_apply (list_split tP (xs := T) (h := nA) (by omega))
-  sep_apply (list_split stP (xs := stk) (h := nA) (by omega))
-  sep_apply (list_split (outP + 1) (xs := o) (h := nA) (by omega))
+  sep_apply (list_split fP (xs := F) (h := nA) (by wr_omega))
+  sep_apply (list_split tP (xs := T) (h := nA) (by wr_omega))
+  sep_apply (list_split stP (xs := stk) (h := nA) (by wr_omega))
+  sep_apply (list_split (outP + 1) (xs := o) (h := nA) (by wr_omega))
   sep_step from (⟨G, L, S, y, kk, NB, A0, F.take nA, T.take nA, stk.take nA, o.take nA,
     nodeOut, vOut, bdOut, gBdOut, touched, mapOut⟩ : DwSplitIn)
   all_goals (try exact hsQ')
@@ -241,10 +241,10 @@ theorem dwCase3_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   sep_apply (list_join tP (xs := T_1) (ys := T.drop nA) hT1)
   sep_apply (list_join stP (xs := stk_1) (ys := stk.drop nA) hS1)
   sep_apply (list_join (outP + 1) (xs := o_1) (ys := o.drop nA) hO1)
-  have hFj : (F_1 ++ F.drop nA).length = F.length := by simp; omega
-  have hTj : (T_1 ++ T.drop nA).length = T.length := by simp; omega
-  have hSj : (stk_1 ++ stk.drop nA).length = stk.length := by simp; omega
-  have hOj : (o_1 ++ o.drop nA).length = o.length := by simp; omega
+  have hFj : (F_1 ++ F.drop nA).length = F.length := by simp; wr_omega
+  have hTj : (T_1 ++ T.drop nA).length = T.length := by simp; wr_omega
+  have hSj : (stk_1 ++ stk.drop nA).length = stk.length := by simp; wr_omega
+  have hOj : (o_1 ++ o.drop nA).length = o.length := by simp; wr_omega
   have hok : DwSplitOk w (DwCase3In.toSplit ⟨G, L, S, y, kk, NB, E, ps, b, R, A0, F, T, stk, o,
       nodeOut, vOut, bdOut, gBdOut, touched, mapOut⟩) D S' nodeOut' :=
     ⟨h_2, h_3, h_4, h_5, h_6, h_7, h_8⟩
@@ -255,12 +255,12 @@ theorem dwCase3_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   sep_step
   rw [hbv] at *
   sep_step
-  · have hyps : y < ps.length := by omega
+  · have hyps : y < ps.length := by wr_omega
     sep_step
     sep_run
-    all_goals (rw [← hn_def]; push_cast; omega)
+    all_goals (rw [← hn_def]; push_cast; wr_omega)
   · sep_run
-    all_goals (rw [← hn_def]; push_cast; omega)
+    all_goals (rw [← hn_def]; push_cast; wr_omega)
 
 end SBDState
 

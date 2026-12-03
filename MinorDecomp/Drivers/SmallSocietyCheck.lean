@@ -42,7 +42,7 @@ private theorem society_input_layout (a : ℕ) (S : Society) :
   change Assn.list a (S.graph.n :: S.graph.m :: (edgeCells S.graph.edges ++
     S.sites.length :: S.sites)) = _
   simp only [Assn.list_cons, Assn.list_append, hl]
-  rw [show a + 1 + 1 = a + 2 by omega]
+  rw [show a + 1 + 1 = a + 2 by wr_omega]
   ac_rfl
 
 private theorem society_input_length (S : Society) :
@@ -50,7 +50,7 @@ private theorem society_input_length (S : Society) :
   change (S.graph.n :: S.graph.m :: (edgeCells S.graph.edges ++ S.sites.length :: S.sites)).length = _
   have he : (edgeCells S.graph.edges).length = S.graph.m + S.graph.m := length_edgeCells _
   simp only [List.length_cons, List.length_append, he]
-  omega
+  wr_omega
 
 private theorem checker_block_split (h n k : ℕ) (hk : k ≤ n) :
     Assn.block h n = Assn.block h k * Assn.block (h + k) (n - k) := by
@@ -68,8 +68,8 @@ private theorem checker_result {S : Society} {q : ℕ} {out : List ℕ} {r t : �
     obtain ⟨R, _, _, _, hu⟩ := hR.mp h
     obtain ⟨T, _, _, _, hv⟩ := hT.mp h'
     exact Nat.zero_ne_one (List.cons.inj (hv.symm.trans hu)).1
-  have htag : r + t = 1 ↔ t = 1 ∨ r = 1 := by omega
-  refine ⟨by omega, htag.trans ?_⟩
+  have htag : r + t = 1 ↔ t = 1 ∨ r = 1 := by wr_omega
+  refine ⟨by wr_omega, htag.trans ?_⟩
   rw [hR, hT]
   simp [IsSocietyAnswer, taggedRenditionOK]
 
@@ -91,20 +91,20 @@ theorem smallSocietyCheck_meets {w : ℕ} {p : Program} {f rendition transaction
   have hwork : h + space < 2 ^ w := hh
   have hN : N = S.graph.n + S.graph.m := rfl
   have hsites := Society.sites_length_le_vertices hS
-  have hcap : S.graph.n < 2 ^ w := by dsimp only [width] at hspace; omega
-  have hd : 36 * q - 32 + 1 < 2 ^ w := by dsimp only [width] at hspace; omega
-  have hprodFit : 36 * q < 2 ^ w := by dsimp only [width] at hspace; omega
+  have hcap : S.graph.n < 2 ^ w := by dsimp only [width] at hspace; wr_omega
+  have hd : 36 * q - 32 + 1 < 2 ^ w := by dsimp only [width] at hspace; wr_omega
+  have hprodFit : 36 * q < 2 ^ w := by dsimp only [width] at hspace; wr_omega
   have hSitesFit : S.sites.length + S.sites.length + 1 < 2 ^ w := by
     dsimp only [width] at hspace
-    omega
+    wr_omega
   have hRSpace : taggedRenditionSpace S l ≤ space := by
     unfold taggedRenditionSpace mapCheckSpace cellDepthSpace cellDepthLimit
     dsimp only [width] at hspace
-    omega
+    wr_omega
   have hFitR : h + taggedRenditionSpace S out.length < 2 ^ w :=
     lt_of_le_of_lt (Nat.add_le_add_left hRSpace h) hwork
-  have htSpace : 3 * l + 8 ≤ space := by dsimp only [width] at hspace; omega
-  have hWord : 32 < 2 ^ w := by dsimp only [width] at hspace; omega
+  have htSpace : 3 * l + 8 ≤ space := by dsimp only [width] at hspace; wr_omega
+  have hWord : 32 < 2 ^ w := by dsimp only [width] at hspace; wr_omega
   have hnd := hS.2.1
   have hinLen := society_input_length S
   have hrSplit := checker_block_split h space (taggedRenditionSpace S l) hRSpace
@@ -139,6 +139,6 @@ theorem smallSocietyCheck_meets {w : ℕ} {p : Program} {f rendition transaction
   sep_run
   dsimp only [l] at hCost ⊢
   norm_num only [Nat.cast_ofNat] at hCost ⊢
-  linarith only [hCost]
+  wr_linarith only [hCost]
 
 end MinorDecomp

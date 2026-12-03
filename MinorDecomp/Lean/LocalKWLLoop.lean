@@ -62,7 +62,7 @@ private lemma kw_all_last {G : HGraph ℕ ℕ} {s k : ℕ} {A bdl D : List ℕ} 
   have h2 := ofDigits_replicate_two D.length
   rw [← hlast] at h2
   rw [hE, ← hlen] at h1
-  omega
+  wr_omega
 
 /-- The state of the loop of `kwLoop` before trying the guess `D`, when `go = 1`, and at the
 end, when `go ≠ 1`. -/
@@ -93,7 +93,7 @@ lemma KwGuessIn.Ok.update {w : ℕ} {x : KwGuessIn} (h : x.Ok w)
   refine ⟨hV, hAn, hAE, hbn, hbv, ?_, hrk, hk, hT, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     hwD, ?_, ?_, hws, ?_, ?_, ?_, hbest, hA⟩ <;> dsimp only <;>
     first
-      | omega
+      | wr_omega
       | (rw [hvo, hib]; exact hvO)
       | (rw [hbo, hib]; exact hbO)
 
@@ -234,8 +234,8 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
     with hOk hbR hRc hxsP hzP hiP haP hvOutP hbdOutP hhdrP hcntP hqP houtP hbestP hresP
   have hDl : D₀.length = bdl.length := hOk.hDl
   have hbest : KwBest S.toHGraph (s1 + 1) k A bv bl best := hOk.hbest
-  have hw1 : 1 < 2 ^ w := by have := hOk.hwD; omega
-  have hwD : D₀.length + 1 < 2 ^ w := by have h := hOk.hwD; dsimp only at h; omega
+  have hw1 : 1 < 2 ^ w := by have := hOk.hwD; wr_omega
+  have hwD : D₀.length + 1 < 2 ^ w := by have h := hOk.hwD; dsimp only at h; wr_omega
   sep_step from (D₀, 0)
   sep_step
   sep_step
@@ -247,8 +247,8 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
       3 ^ D₀.length * C := by simp [lsSearchLeft]
   have hinit : KwLoopInv S.toHGraph (s1 + 1) k p A bdl bv (List.replicate D₀.length 0) bv bl best
       mb 1 0 :=
-    ⟨by simp [hDl], fun x hx => by rw [List.eq_of_mem_replicate hx]; omega, hbest, le_rfl,
-      fun _ => ⟨rfl, fun E _ _ hE => by rw [ls_ofDigits_replicate_zero] at hE; omega⟩,
+    ⟨by simp [hDl], fun x hx => by rw [List.eq_of_mem_replicate hx]; wr_omega, hbest, le_rfl,
+      fun _ => ⟨rfl, fun E _ _ hE => by rw [ls_ofDigits_replicate_zero] at hE; wr_omega⟩,
       fun h => absurd rfl h⟩
   have hinitR : (0 : ℕ) = 1 → ∀ e ∈ mb, e ∈ R := fun h => absurd h (by norm_num)
   -- The parts of the state `q`: the digits `D`, the buffers of `X`, `Z` and `I`, the rest of
@@ -300,12 +300,12 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
     have hbe := hinv.best
     have hle := hinv.le
     subst hf0 hgo
-    have hDD : D.length = D₀.length := by omega
+    have hDD : D.length = D₀.length := by wr_omega
     have hlt : Nat.ofDigits 3 D < 3 ^ D₀.length :=
       hDD ▸ Nat.ofDigits_lt_base_pow_length (by norm_num) hdig
     have hleft : lsSearchLeft D₀.length D 1 = 3 ^ D₀.length - Nat.ofDigits 3 D := by
       simp [lsSearchLeft]
-    have hpos : 1 ≤ lsSearchLeft D₀.length D 1 := by rw [hleft]; omega
+    have hpos : 1 ≤ lsSearchLeft D₀.length D 1 := by rw [hleft]; wr_omega
     have hkey : ((lsSearchLeft D₀.length D 1 : ℕ) : ℤ) * (C : ℤ) =
         ((lsSearchLeft D₀.length D 1 - 1 : ℕ) : ℤ) * C + C := by
       rw [Nat.cast_sub hpos]; push_cast; ring
@@ -318,14 +318,14 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
       KwGuessIn.Ok.update (x := KwGuessIn.mk L S A arest bdl D₀ xbuf zbuf ibuf vOut bdOut cb mb qb
         out best bv bl s1 k r p T) hOk hDD hinv_1 hinv_2 hinv_3 hinv_4 hinv_5 hinv_6 hinv_7 hinv_8
         hinv_9 hinv_10 hinv_11 hbe
-    have hxsP' : xsP + xb.length < 2 ^ w := by omega
-    have hzP' : zP + zb.length < 2 ^ w := by omega
-    have hiP' : iP + ib.length < 2 ^ w := by omega
-    have haP' : aP + (A.length + ar.length) < 2 ^ w := by omega
-    have hvOutP' : vOutP + vo.length < 2 ^ w := by omega
-    have hbdOutP' : bdOutP + bo.length < 2 ^ w := by omega
-    have houtP' : outP + ob.length < 2 ^ w := by omega
-    have hbestP' : bestP + be.length < 2 ^ w := by omega
+    have hxsP' : xsP + xb.length < 2 ^ w := by wr_omega
+    have hzP' : zP + zb.length < 2 ^ w := by wr_omega
+    have hiP' : iP + ib.length < 2 ^ w := by wr_omega
+    have haP' : aP + (A.length + ar.length) < 2 ^ w := by wr_omega
+    have hvOutP' : vOutP + vo.length < 2 ^ w := by wr_omega
+    have hbdOutP' : bdOutP + bo.length < 2 ^ w := by wr_omega
+    have houtP' : outP + ob.length < 2 ^ w := by wr_omega
+    have hbestP' : bestP + be.length < 2 ^ w := by wr_omega
     sep_step from (KwGuessIn.mk L S A ar bdl D xb zb ib vo bo cbb mbb qbb ob be bvc blc s1 k r p T)
     have hgout : KwGuessOut S.toHGraph (s1 + 1) k p A bdl D t_1 mb' bv' := by assumption
     have hbe' : KwBest S.toHGraph (s1 + 1) k A bv' bl' best' := by assumption
@@ -346,7 +346,7 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
     · have ht1 : t_1 = 1 := by assumption
       have hM : mb'.Nodup ∧ S.toHGraph.IsMultViolator p mb'.toFinset := by
         rcases hgout with ⟨h, -⟩ | ⟨-, h⟩
-        · omega
+        · wr_omega
         · exact h
       have hinv' : KwLoopInv S.toHGraph (s1 + 1) k p A bdl bv D bv' bl' best' mb' 0 1 :=
         ⟨hlenD, hdig, hbe', hle'.trans hle, fun h => absurd h (by norm_num),
@@ -354,7 +354,7 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
       have hR1 : (1 : ℕ) = 1 → ∀ e ∈ mb', e ∈ R := fun _ => hgR ht1
       sep_step
       sep_step
-      all_goals simp only [hz0, Nat.cast_zero, zero_mul]; omega
+      all_goals simp only [hz0, Nat.cast_zero, zero_mul]; wr_omega
     · have ht1 : t_1 ≠ 1 := by assumption
       have hall : KwAll S.toHGraph (s1 + 1) k A bdl D bv' := by
         rcases hgout with ⟨-, h⟩ | ⟨h, -⟩
@@ -363,7 +363,7 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
       have hrun' : ∀ E : List ℕ, E.length = bdl.length → (∀ x ∈ E, x < 3) →
           Nat.ofDigits 3 E < Nat.ofDigits 3 D → KwAll S.toHGraph (s1 + 1) k A bdl E bv' :=
         fun E hE hEd hlt => (hrun E hE hEd hlt).mono hle'
-      have hDw : D.length + 1 < 2 ^ w := by omega
+      have hDw : D.length + 1 < 2 ^ w := by wr_omega
       have hR0 : (0 : ℕ) = 1 → ∀ e ∈ mb', e ∈ R := fun h => absurd h (by norm_num)
       sep_step from D
       all_goals
@@ -373,18 +373,18 @@ theorem kwLoop_meetsOn {w : ℕ} {p : Program} {f fillP guessP odoP : ℕ} (R : 
             (go = 0 ∧ D = List.replicate D.length 2) := by assumption
         rcases hr with ⟨rfl, hsucc⟩ | ⟨rfl, hlast⟩
         · have hleft' : lsSearchLeft D₀.length D' 1 = lsSearchLeft D₀.length D 1 - 1 := by
-            simp only [lsSearchLeft, ite_true]; omega
+            simp only [lsSearchLeft, ite_true]; wr_omega
           have hinv' : KwLoopInv S.toHGraph (s1 + 1) k p A bdl bv D' bv' bl' best' mb' 1 0 :=
-            ⟨by omega, hD'dig, hbe', hle'.trans hle, fun _ => ⟨rfl, fun E hE hEd hEl =>
-              kw_all_upto hlenD hdig hrun' hall E hE hEd (by omega)⟩, fun h => absurd rfl h⟩
+            ⟨by wr_omega, hD'dig, hbe', hle'.trans hle, fun _ => ⟨rfl, fun E hE hEd hEl =>
+              kw_all_upto hlenD hdig hrun' hall E hE hEd (by wr_omega)⟩, fun h => absurd rfl h⟩
           first
-            | (rw [hleft']; omega)
+            | (rw [hleft']; wr_omega)
             | exact hinv'
         · have hinv' : KwLoopInv S.toHGraph (s1 + 1) k p A bdl bv D' bv' bl' best' mb' 0 0 :=
-            ⟨by omega, hD'dig, hbe', hle'.trans hle, fun h => absurd h (by norm_num),
+            ⟨by wr_omega, hD'dig, hbe', hle'.trans hle, fun h => absurd h (by norm_num),
               fun _ => Or.inl ⟨rfl, kw_all_last hlenD hdig hrun' hall hlast⟩⟩
           first
-            | (simp only [hz0, Nat.cast_zero, zero_mul]; omega)
+            | (simp only [hz0, Nat.cast_zero, zero_mul]; wr_omega)
             | exact hinv'
   · have hgo : go ≠ 1 := by assumption
     have hfin := hinv.fin hgo

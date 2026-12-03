@@ -267,21 +267,21 @@ public theorem l131SliceAlloc_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131SliceAlloc) :
     Meets w p f ((l131SliceAllocSpec w).withCost fun _ _ => 250) := by
   sep_enter ⟨n, m, Q, pBuf, pW0⟩ with hQ2 hpB hpW0
-  set nH1 := Q * (2 * Q - 1) + 1
-  set nV1 := (Q - 1) * (2 * Q) + 1
-  set btL := Q * (2 * Q)
-  set capV := n + m + 2
+  wr_set nH1 := Q * (2 * Q - 1) + 1
+  wr_set nV1 := (Q - 1) * (2 * Q) + 1
+  wr_set btL := Q * (2 * Q)
+  wr_set capV := n + m + 2
   have hsp_eq : l131SliceSpace Q n m = 18 + nH1 + capV + nH1 + m + btL + nV1 + capV + nV1 + m := by
-    dsimp only [l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH1, nV1, btL, capV]; omega
+    dsimp only [l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH1, nV1, btL, capV]; wr_omega
   rw [hsp_eq] at hpB
-  have hnH1_eq : Q * (Q + Q - 1) + 1 = nH1 := by dsimp only [nH1]; rw [show Q + Q = 2 * Q by omega]
-  have hnV1_eq : (Q - 1) * (Q + Q) + 1 = nV1 := by dsimp only [nV1]; rw [show Q + Q = 2 * Q by omega]
-  have hbtL_eq : Q * (Q + Q) = btL := by dsimp only [btL]; rw [show Q + Q = 2 * Q by omega]
+  have hnH1_eq : Q * (Q + Q - 1) + 1 = nH1 := by dsimp only [nH1]; rw [show Q + Q = 2 * Q by wr_omega]
+  have hnV1_eq : (Q - 1) * (Q + Q) + 1 = nV1 := by dsimp only [nV1]; rw [show Q + Q = 2 * Q by wr_omega]
+  have hbtL_eq : Q * (Q + Q) = btL := by dsimp only [btL]; rw [show Q + Q = 2 * Q by wr_omega]
   have hQ_sum : Q + Q < 2 ^ w := by
-    have : Q + Q ≤ btL := by dsimp only [btL]; nlinarith
-    omega
-  have hQ_nH : Q * (Q + Q - 1) < 2 ^ w := by omega
-  have hQ_nV : (Q - 1) * (Q + Q) < 2 ^ w := by omega
+    have : Q + Q ≤ btL := by dsimp only [btL]; wr_nlinarith
+    wr_omega
+  have hQ_nH : Q * (Q + Q - 1) < 2 ^ w := by wr_omega
+  have hQ_nV : (Q - 1) * (Q + Q) < 2 ^ w := by wr_omega
   sep_apply (show Assn.free pW0 10 =
       Assn.list pW0 (List.replicate 5 0) * Assn.list (pW0 + 5) (List.replicate 5 0) by
     have := free_split_p1 pW0 5 5; simpa [Assn.free] using this)
@@ -320,12 +320,12 @@ public theorem l131FillSliceH_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131FillSliceH) :
     Meets w p f ((l131FillSliceHSpec w).withCost fun _ _ => 220) := by
   sep_enter ⟨s, pIn, pBuf, pW0⟩ with hpIn hpBuf hpW0
-  set h := 6 * s.σ + 21; set Q := wallStateHeight s.p s.σ
-  set nH0 := Q * (2 * Q - 1); set capV := s.G.n + s.G.m + 2
-  set dOH := pBuf + 18; set dVH := dOH + (nH0 + 1); set dOHE := dVH + capV
-  set dHE := dOHE + (nH0 + 1); set dBT := dHE + s.G.m
-  set dOV := dBT + Q * (2 * Q); set dVV := dOV + ((Q - 1) * (2 * Q) + 1)
-  set dOVE := dVV + capV; set dVE := dOVE + ((Q - 1) * (2 * Q) + 1)
+  wr_set h := 6 * s.σ + 21; wr_set Q := wallStateHeight s.p s.σ
+  wr_set nH0 := Q * (2 * Q - 1); wr_set capV := s.G.n + s.G.m + 2
+  wr_set dOH := pBuf + 18; wr_set dVH := dOH + (nH0 + 1); wr_set dOHE := dVH + capV
+  wr_set dHE := dOHE + (nH0 + 1); wr_set dBT := dHE + s.G.m
+  wr_set dOV := dBT + Q * (2 * Q); wr_set dVV := dOV + ((Q - 1) * (2 * Q) + 1)
+  wr_set dOVE := dVV + capV; wr_set dVE := dOVE + ((Q - 1) * (2 * Q) + 1)
   have hW_eq : s.inWords =
       [s.g, s.p, s.σ, s.H, Q, claim13AT s.p, claim13AStep s.p h, claim13AJ0 s.p h,
        GM13.theorem_9_3_boundK s.p, GM13.theorem_7_7_boundL s.p,
@@ -354,21 +354,21 @@ public theorem l131SliceH_meets {w : ℕ} {p : Program} {f fillHP sliceHP : ℕ}
     Meets w p f ((l131SliceHSpec w).withCost fun (s, _, _, _) _ =>
       1000 * (wallStateHeight s.p s.σ * wallStateHeight s.p s.σ) + 800 * s.G.n + 1000 * s.G.m + 800) := by
   sep_enter ⟨s, pIn, pBuf, pW0⟩ with hpIn hpBuf hpW0 hHfit h1 h2 h3 h4 h5 hw4
-  set h := 6 * s.σ + 21; set Q := wallStateHeight s.p s.σ
+  wr_set h := 6 * s.σ + 21; wr_set Q := wallStateHeight s.p s.σ
   have hQodd := wallStateHeight_odd s.p s.σ; have hQ3 := wallStateHeight_ge_three s.p s.σ
   have hQH : Q ≤ s.H := s.hH
   let W₀ : Wall s.G Q Q := s.W.properSubwallAt hQodd hQ3 s.hH
-  set nH0 := Q * (2 * Q - 1); set capV := s.G.n + s.G.m + 2
-  set dOH := pBuf + 18; set dVH := dOH + (nH0 + 1); set dOHE := dVH + capV
-  set dHE := dOHE + (nH0 + 1); set dBT := dHE + s.G.m
+  wr_set nH0 := Q * (2 * Q - 1); wr_set capV := s.G.n + s.G.m + 2
+  wr_set dOH := pBuf + 18; wr_set dVH := dOH + (nH0 + 1); wr_set dOHE := dVH + capV
+  wr_set dHE := dOHE + (nH0 + 1); wr_set dBT := dHE + s.G.m
   have hd_le : dBT + Q * (2 * Q) ≤ pBuf + l131SliceSpace Q s.G.n s.G.m := by
-    dsimp only [dBT, dHE, dOHE, dVH, dOH, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, capV]; omega
+    dsimp only [dBT, dHE, dOHE, dVH, dOH, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, capV]; wr_omega
   have hspH : Assn.free (pBuf + 18) (l131SliceHSpace Q s.G.n s.G.m) =
       Assn.free dOH (nH0 + 1) * Assn.free dVH capV * Assn.free dOHE (nH0 + 1) *
       Assn.free dHE s.G.m * Assn.free dBT (Q * (2 * Q)) := by
     have hsplit : ∀ a b c, Assn.free a (b + c) = Assn.free a b * Assn.free (a + b) c := free_split_p1
     rw [show l131SliceHSpace Q s.G.n s.G.m = (nH0 + 1) + (capV + ((nH0 + 1) + (s.G.m + Q * (2 * Q)))) by
-      dsimp only [l131SliceHSpace, nH0, capV]; omega]
+      dsimp only [l131SliceHSpace, nH0, capV]; wr_omega]
     simp only [hsplit, mul_assoc]; rfl
   sep_apply hspH
   have hW_eq : s.inWords =
@@ -386,10 +386,16 @@ public theorem l131SliceH_meets {w : ℕ} {p : Program} {f fillHP sliceHP : ℕ}
   have hstHV := start_congr_p1 hHV_eq
   have hstHE := start_congr_p1 hHE_eq
   have hcapHV : start (sliceGridFn (wallHorizVerts s.W) Q (2 * s.H - 1) (2 * Q - 1) 1 1) nH0 ≤ capV := by
-    rw [hstHV]; exact le_trans (start_wallHorizVerts_le s.hG (by omega) W₀) (by dsimp only [capV]; omega)
+    rw [hstHV]; exact le_trans (start_wallHorizVerts_le s.hG (by wr_omega) W₀) (by dsimp only [capV]; wr_omega)
   have hcapHE : start (sliceGridFn (wallHorizEdges s.W) Q (2 * s.H - 1) (2 * Q - 1) 1 1) nH0 ≤ s.G.m := by
-    rw [hstHE]; exact start_wallHorizEdges_le s.hG (by omega) W₀
+    rw [hstHE]; exact start_wallHorizEdges_le s.hG (by wr_omega) W₀
   have hbtL : (wallBranchTable s.W).length = s.H * (2 * s.H) := wallBranchTable_length s.W
+  have hcapHV' : start (SliceHorizInput.gHV0 ⟨wallHorizVerts s.W, wallHorizEdges s.W, wallBranchTable s.W,
+      s.H, Q, capV, s.G.m, s.oh, s.vh, s.ohe, s.hE, s.bt, dOH, dVH, dOHE, dHE, dBT⟩)
+      (Q * (2 * Q - 1)) ≤ capV := hcapHV
+  have hcapHE' : start (SliceHorizInput.gHE0 ⟨wallHorizVerts s.W, wallHorizEdges s.W, wallBranchTable s.W,
+      s.H, Q, capV, s.G.m, s.oh, s.vh, s.ohe, s.hE, s.bt, dOH, dVH, dOHE, dHE, dBT⟩)
+      (Q * (2 * Q - 1)) ≤ s.G.m := hcapHE
   sep_step from (⟨wallHorizVerts s.W, wallHorizEdges s.W, wallBranchTable s.W, s.H, Q,
     capV, s.G.m, s.oh, s.vh, s.ohe, s.hE, s.bt, dOH, dVH, dOHE, dHE, dBT⟩ : SliceHorizInput)
   sep_apply (show Assn.adj dOH dVH nH0 (SliceHorizInput.gHV0 ⟨wallHorizVerts s.W, wallHorizEdges s.W,
@@ -402,11 +408,11 @@ public theorem l131SliceH_meets {w : ℕ} {p : Program} {f fillHP sliceHP : ℕ}
   sep_step
   · dsimp only [sliceWallHorizCost, sliceGridCsrCost, sliceWallBtCost, SliceHorizInput.gHV0, SliceHorizInput.gHE0]
     have hQ2 : Q * (2 * Q - 1) ≤ 2 * (Q * Q) := by
-      calc Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left Q (by omega)
+      calc Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left Q (by wr_omega)
         _ = 2 * (Q * Q) := by ring
     have hQ5 : 21 * (2 * Q) * Q = 42 * (Q * Q) := by ring
     have hQ7 : Q ≤ Q * Q := Nat.le_mul_self Q
-    dsimp only [nH0, capV] at hcapHV hcapHE; omega
+    dsimp only [nH0, capV] at hcapHV hcapHE; wr_omega
 
 public theorem l131SliceV_meets {w : ℕ} {p : Program} {f sliceVP : ℕ}
     (hp : p.procs[f]? = some (l131SliceV sliceVP))
@@ -415,28 +421,28 @@ public theorem l131SliceV_meets {w : ℕ} {p : Program} {f sliceVP : ℕ}
       800 * (wallStateHeight s.p s.σ * wallStateHeight s.p s.σ) + 800 * s.G.n + 1000 * s.G.m + 800) := by
   sep_enter ⟨⟨G, hG, pP, σ, H, hH, W, g, oh, vh, ov, vv, ohe, hE, ove, vE, bt, pBase⟩, pIn, pBuf, pW0⟩ with
     hpIn hpBuf hpW0 hHfit h1 h2 h3 h4 hw4
-  set h := 6 * σ + 21; set Q := wallStateHeight pP σ
+  wr_set h := 6 * σ + 21; wr_set Q := wallStateHeight pP σ
   have hQodd := wallStateHeight_odd pP σ; have hQ3 := wallStateHeight_ge_three pP σ
   let W₀ : Wall G Q Q := W.properSubwallAt hQodd hQ3 hH
-  set nH0 := Q * (2 * Q - 1); set nV0 := (Q - 1) * (2 * Q); set capV := G.n + G.m + 2
-  set dOH := pBuf + 18; set dVH := dOH + (nH0 + 1); set dOHE := dVH + capV
-  set dHE := dOHE + (nH0 + 1); set dBT := dHE + G.m
-  set dOV := dBT + Q * (2 * Q); set dVV := dOV + (nV0 + 1)
-  set dOVE := dVV + capV; set dVE := dOVE + (nV0 + 1)
+  wr_set nH0 := Q * (2 * Q - 1); wr_set nV0 := (Q - 1) * (2 * Q); wr_set capV := G.n + G.m + 2
+  wr_set dOH := pBuf + 18; wr_set dVH := dOH + (nH0 + 1); wr_set dOHE := dVH + capV
+  wr_set dHE := dOHE + (nH0 + 1); wr_set dBT := dHE + G.m
+  wr_set dOV := dBT + Q * (2 * Q); wr_set dVV := dOV + (nV0 + 1)
+  wr_set dOVE := dVV + capV; wr_set dVE := dOVE + (nV0 + 1)
   have hW_eq : (L131SliceInput.mk G hG pP σ H hH W g oh vh ov vv ohe hE ove vE bt pBase).inWords =
       [g, pP, σ, H, Q, claim13AT pP, claim13AStep pP h, claim13AJ0 pP h,
        GM13.theorem_9_3_boundK pP, GM13.theorem_7_7_boundL pP,
        oh, vh, ov, vv, ohe, hE, ove, vE, bt, pBase] := rfl
   have hP_eq : l131SlicePtrs Q G.n G.m pBuf = [dOH, dVH, dOHE, dHE, dOV, dVV, dOVE, dVE, dBT, dVE + G.m] := rfl
   have hd_le : dVE + G.m = pBuf + l131SliceSpace Q G.n G.m := by
-    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, nV0, capV]; omega
+    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, nV0, capV]; wr_omega
   have hspV : Assn.free (pBuf + 18 + l131SliceHSpace Q G.n G.m) (l131SliceVSpace Q G.n G.m) =
       Assn.free dOV (nV0 + 1) * Assn.free dVV capV * Assn.free dOVE (nV0 + 1) * Assn.free dVE G.m := by
     have hsplit : ∀ a b c, Assn.free a (b + c) = Assn.free a b * Assn.free (a + b) c := free_split_p1
     have hdov_eq : pBuf + 18 + l131SliceHSpace Q G.n G.m = dOV := by
-      dsimp only [dOV, dBT, dHE, dOHE, dVH, dOH, l131SliceHSpace, nH0, capV]; omega
+      dsimp only [dOV, dBT, dHE, dOHE, dVH, dOH, l131SliceHSpace, nH0, capV]; wr_omega
     rw [hdov_eq, show l131SliceVSpace Q G.n G.m = (nV0 + 1) + (capV + ((nV0 + 1) + G.m)) by
-      dsimp only [l131SliceVSpace, nV0, capV]; omega]
+      dsimp only [l131SliceVSpace, nV0, capV]; wr_omega]
     simp only [hsplit, mul_assoc]; rfl
   sep_apply hspV
   sep_apply (congrArg (Assn.list pIn) hW_eq)
@@ -455,9 +461,13 @@ public theorem l131SliceV_meets {w : ℕ} {p : Program} {f sliceVP : ℕ}
   have hstVV := start_congr_p1 hVV_eq
   have hstVE := start_congr_p1 hVE_eq
   have hcapVV : start (sliceGridFn (wallVertVerts W) (Q - 1) (2 * H) (2 * Q) 0 0) nV0 ≤ capV := by
-    rw [hstVV]; exact le_trans (start_wallVertVerts_le hG (by omega) W₀) (by dsimp only [capV]; omega)
+    rw [hstVV]; exact le_trans (start_wallVertVerts_le hG (by wr_omega) W₀) (by dsimp only [capV]; wr_omega)
   have hcapVE : start (sliceGridFn (wallVertEdges W) (Q - 1) (2 * H) (2 * Q) 0 0) nV0 ≤ G.m := by
-    rw [hstVE]; exact start_wallVertEdges_le hG (by omega) W₀
+    rw [hstVE]; exact start_wallVertEdges_le hG (by wr_omega) W₀
+  have hcapVV' : start (SliceVertInput.gVV0 ⟨wallVertVerts W, wallVertEdges W, H, Q, capV, G.m,
+      ov, vv, ove, vE, dOV, dVV, dOVE, dVE⟩) ((Q - 1) * (2 * Q)) ≤ capV := hcapVV
+  have hcapVE' : start (SliceVertInput.gVE0 ⟨wallVertVerts W, wallVertEdges W, H, Q, capV, G.m,
+      ov, vv, ove, vE, dOV, dVV, dOVE, dVE⟩) ((Q - 1) * (2 * Q)) ≤ G.m := hcapVE
   sep_step from (⟨wallVertVerts W, wallVertEdges W, H, Q, capV, G.m,
     ov, vv, ove, vE, dOV, dVV, dOVE, dVE⟩ : SliceVertInput)
   sep_apply (show Assn.adj dOV dVV nV0 (SliceVertInput.gVV0 ⟨wallVertVerts W, wallVertEdges W, H, Q, capV, G.m,
@@ -469,9 +479,9 @@ public theorem l131SliceV_meets {w : ℕ} {p : Program} {f sliceVP : ℕ}
   sep_step
   · dsimp only [sliceWallVertCost, sliceGridCsrCost, SliceVertInput.gVV0, SliceVertInput.gVE0]
     have hQ3' : (Q - 1) * (2 * Q) ≤ 2 * (Q * Q) := by
-      calc (Q - 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+      calc (Q - 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
         _ = 2 * (Q * Q) := by ring
-    dsimp only [nV0, capV] at hcapVV hcapVE; omega
+    dsimp only [nV0, capV] at hcapVV hcapVE; wr_omega
 
 public theorem l131SliceWallToQ_meets {w : ℕ} {p : Program} {f allocP sliceHDrvP sliceVDrvP : ℕ}
     (hp : p.procs[f]? = some (l131SliceWallToQ allocP sliceHDrvP sliceVDrvP))
@@ -484,14 +494,14 @@ public theorem l131SliceWallToQ_meets {w : ℕ} {p : Program} {f allocP sliceHDr
       l131SliceCost (wallStateHeight s.p s.σ) s.G.n s.G.m) := by
   sep_enter ⟨s, pIn, pBuf, pW0⟩ with hpIn hpBuf hpW0 hg hHfit h1 h2 h3 h4 h5 h6 h7 h8 h9 hw4
   dsimp only [l131SliceCost] at *
-  set Q := wallStateHeight s.p s.σ
-  set nH0 := Q * (2 * Q - 1); set nV0 := (Q - 1) * (2 * Q); set capV := s.G.n + s.G.m + 2
-  set sz := l131SliceSpace Q s.G.n s.G.m
+  wr_set Q := wallStateHeight s.p s.σ
+  wr_set nH0 := Q * (2 * Q - 1); wr_set nV0 := (Q - 1) * (2 * Q); wr_set capV := s.G.n + s.G.m + 2
+  wr_set sz := l131SliceSpace Q s.G.n s.G.m
   let W₀ : Wall s.G Q Q := s.W.properSubwallAt (wallStateHeight_odd s.p s.σ) (wallStateHeight_ge_three s.p s.σ) s.hH
   have hQ3 := wallStateHeight_ge_three s.p s.σ
   have hGL : 2 ≤ s.G.encode.length := by simp [Graph.encode, encPairs]
-  have hG0 : s.G.encode[0]'(by omega) = s.G.n := by simp [Graph.encode]
-  have hG1 : s.G.encode[1]'(by omega) = s.G.m := by simp [Graph.encode, encPairs, Graph.m]
+  have hG0 : s.G.encode[0]'(by wr_omega) = s.G.n := by simp [Graph.encode]
+  have hG1 : s.G.encode[1]'(by wr_omega) = s.G.m := by simp [Graph.encode, encPairs, Graph.m]
   have hWords : s.inWords =
       [s.g, s.p, s.σ, s.H, Q, claim13AT s.p, claim13AStep s.p (6 * s.σ + 21), claim13AJ0 s.p (6 * s.σ + 21),
        GM13.theorem_9_3_boundK s.p, GM13.theorem_7_7_boundL s.p,
@@ -509,7 +519,7 @@ public theorem l131SliceWallToQ_meets {w : ℕ} {p : Program} {f allocP sliceHDr
       Assn.free (pBuf + 18 + l131SliceHSpace Q s.G.n s.G.m) (l131SliceVSpace Q s.G.n s.G.m) := by
     have hsplit : ∀ a b c, Assn.free a (b + c) = Assn.free a b * Assn.free (a + b) c := free_split_p1
     rw [show sz = 10 + (8 + (l131SliceHSpace Q s.G.n s.G.m + l131SliceVSpace Q s.G.n s.G.m)) by
-      dsimp only [sz, l131SliceSpace]; omega]
+      dsimp only [sz, l131SliceSpace]; wr_omega]
     simp only [hsplit, mul_assoc]
   have hwra : wallReadAssn s.oh s.vh s.ohe s.hE s.ov s.vv s.ove s.vE s.bt s.H
       (wallHorizVerts s.W) (wallHorizEdges s.W) (wallVertVerts s.W) (wallVertEdges s.W) (wallBranchTable s.W) =
@@ -533,25 +543,25 @@ public theorem l131SliceWallToQ_meets {w : ℕ} {p : Program} {f allocP sliceHDr
         (wallHorizVerts W₀) (wallHorizEdges W₀) (wallVertVerts W₀) (wallVertEdges W₀) (wallBranchTable W₀) := rfl
   sep_apply hwra0
   have hd_end : dVE + s.G.m = pBuf + sz := by
-    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH, sz, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, nV0, capV]; omega
+    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH, sz, l131SliceSpace, l131SliceHSpace, l131SliceVSpace, nH0, nV0, capV]; wr_omega
   have hP_eq : l131SlicePtrs Q s.G.n s.G.m pBuf = [dOH, dVH, dOHE, dHE, dOV, dVV, dOVE, dVE, dBT, pBuf + sz] := by
     rw [← hd_end]; rfl
   sep_apply (congrArg (Assn.list pW0) hP_eq)
   have hcapHV : start (wallHorizVerts W₀) nH0 ≤ capV :=
-    le_trans (start_wallHorizVerts_le s.hG (by omega) W₀) (by dsimp only [capV]; omega)
-  have hcapHE : start (wallHorizEdges W₀) nH0 ≤ s.G.m := start_wallHorizEdges_le s.hG (by omega) W₀
+    le_trans (start_wallHorizVerts_le s.hG (by wr_omega) W₀) (by dsimp only [capV]; wr_omega)
+  have hcapHE : start (wallHorizEdges W₀) nH0 ≤ s.G.m := start_wallHorizEdges_le s.hG (by wr_omega) W₀
   have hcapVV : start (wallVertVerts W₀) nV0 ≤ capV :=
-    le_trans (start_wallVertVerts_le s.hG (by omega) W₀) (by dsimp only [capV]; omega)
-  have hcapVE : start (wallVertEdges W₀) nV0 ≤ s.G.m := start_wallVertEdges_le s.hG (by omega) W₀
+    le_trans (start_wallVertVerts_le s.hG (by wr_omega) W₀) (by dsimp only [capV]; wr_omega)
+  have hcapVE : start (wallVertEdges W₀) nV0 ≤ s.G.m := start_wallVertEdges_le s.hG (by wr_omega) W₀
   have hbound : dOH + nH0 + 1 < 2 ^ w ∧ dVH + start (wallHorizVerts W₀) nH0 < 2 ^ w ∧
       dOHE + nH0 + 1 < 2 ^ w ∧ dHE + start (wallHorizEdges W₀) nH0 < 2 ^ w ∧
       dOV + nV0 + 1 < 2 ^ w ∧ dVV + start (wallVertVerts W₀) nV0 < 2 ^ w ∧
       dOVE + nV0 + 1 < 2 ^ w ∧ dVE + start (wallVertEdges W₀) nV0 < 2 ^ w ∧
       dBT + Q * (2 * Q) < 2 ^ w := by
-    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH] at hd_end ⊢; omega
+    dsimp only [dVE, dOVE, dVV, dOV, dBT, dHE, dOHE, dVH, dOH] at hd_end ⊢; wr_omega
   obtain ⟨hb1, hb2, hb3, hb4, hb5, hb6, hb7, hb8, hb9⟩ := hbound
   sep_step
 
-  · dsimp only [Q]; omega
+  · dsimp only [Q]; wr_omega
 
 end MinorDecomp.Wall

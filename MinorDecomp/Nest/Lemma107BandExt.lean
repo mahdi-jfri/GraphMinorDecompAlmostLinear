@@ -39,13 +39,13 @@ include hP
 vertices of its radial paths. -/
 @[expose] def SuppV (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o)
     (u : ℕ) : Prop :=
-  u ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩).verts ∨
+  u ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩).verts ∨
     ∃ k, u ∈ (d.childRay (hP := hP) (hmq := hmq) ch k).verts
 
 /-- The supported edges of the child of `o`. -/
 @[expose] def SuppE (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o)
     (e : ℕ) : Prop :=
-  e ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩).edges ∨
+  e ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩).edges ∨
     ∃ k, e ∈ (d.childRay (hP := hP) (hmq := hmq) ch k).edges
 
 variable (hA : d.IsAssign m Z₂ side)
@@ -53,26 +53,26 @@ include hA
 
 theorem childRay_img {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o))
     {u : ℕ} (hu : u ∈ (d.childRay (hP := hP) (hmq := hmq) ch k).verts) :
-    ch.emb.vEmb u ∈ (d.seg (m := m) hP (by omega) o k).verts := by
+    ch.emb.vEmb u ∈ (d.seg (m := m) hP (by wr_omega) o k).verts := by
   rw [← d.childRay_embed hP hmq hA ch k]
   exact List.mem_map_of_mem hu
 
 theorem childRay_imgE {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o))
     {e : ℕ} (he : e ∈ (d.childRay (hP := hP) (hmq := hmq) ch k).edges) :
-    ch.emb.eEmb e ∈ (d.seg (m := m) hP (by omega) o k).edges := by
+    ch.emb.eEmb e ∈ (d.seg (m := m) hP (by wr_omega) o k).edges := by
   rw [← d.childRay_embed hP hmq hA ch k]
   exact List.mem_map_of_mem he
 
 theorem supp_lt (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) {u : ℕ}
     (hu : d.SuppV hP hmq hq ch u) : u < ch.S_c.graph.n := by
-  have hΓ := ch.T_c.fullTrace_isCycle ch.hR_c (ch.hN_c.grounded ⟨q - 1, by omega⟩)
-    (ch.hN_c.avoids_center ⟨q - 1, by omega⟩)
+  have hΓ := ch.T_c.fullTrace_isCycle ch.hR_c (ch.hN_c.grounded ⟨q - 1, by wr_omega⟩)
+    (ch.hN_c.avoids_center ⟨q - 1, by wr_omega⟩)
   have hpart := ch.T_c.inner_outer_partition ch.hR_c ch.hCyl_c ch.arcChoice_c hΓ
-    (ch.hN_c.separates ⟨q - 1, by omega⟩)
+    (ch.hN_c.separates ⟨q - 1, by wr_omega⟩)
   rcases hu with (hu | hu) | ⟨k, hk⟩
   · exact hpart.1.1 u hu
-  · exact (ch.hN_c.grounded ⟨q - 1, by omega⟩).1.2.2.2.2.1 u hu
-  · have hk' : u ∈ (d.seg (m := m) hP (by omega) o k).verts.map ch.vInv := hk
+  · exact (ch.hN_c.grounded ⟨q - 1, by wr_omega⟩).1.2.2.2.2.1 u hu
+  · have hk' : u ∈ (d.seg (m := m) hP (by wr_omega) o k).verts.map ch.vInv := hk
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hk'
     exact (ch.hv_right y ((d.seg_hole hP hmq hA ch k).1 y hy)).2
 
@@ -80,16 +80,16 @@ theorem supp_lt (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side
 or on a segment of a gap radial path. -/
 theorem supp_image (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) {u : ℕ}
     (hu : d.SuppV hP hmq hq ch u) :
-    ch.emb.vEmb u ∈ (d.sph o).insideV ⟨3 * n - 1, by omega⟩ ∪ d.regV m ∨
-      ∃ k, ch.emb.vEmb u ∈ (d.seg (m := m) hP (by omega) o k).verts := by
+    ch.emb.vEmb u ∈ (d.sph o).insideV ⟨3 * n - 1, by wr_omega⟩ ∪ d.regV m ∨
+      ∃ k, ch.emb.vEmb u ∈ (d.seg (m := m) hP (by wr_omega) o k).verts := by
   rcases hu with hu | ⟨k, hk⟩
   · exact Or.inl ((d.child_enclose hmq hA hq ch).1 u hu)
   · exact Or.inr ⟨k, d.childRay_img hP hmq hA ch k hk⟩
 
 theorem suppE_image (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) {e : ℕ}
     (he : d.SuppE hP hmq hq ch e) :
-    ch.emb.eEmb e ∈ (d.sph o).insideE ⟨3 * n - 1, by omega⟩ ∪ d.regE m ∨
-      ∃ k, ch.emb.eEmb e ∈ (d.seg (m := m) hP (by omega) o k).edges := by
+    ch.emb.eEmb e ∈ (d.sph o).insideE ⟨3 * n - 1, by wr_omega⟩ ∪ d.regE m ∨
+      ∃ k, ch.emb.eEmb e ∈ (d.seg (m := m) hP (by wr_omega) o k).edges := by
   rcases he with he | ⟨k, hk⟩
   · exact Or.inl ((d.child_enclose hmq hA hq ch).2 e he)
   · exact Or.inr ⟨k, d.childRay_imgE hP hmq hA ch k hk⟩
@@ -101,11 +101,11 @@ theorem supp_leg (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q) {o : Fin κ.ope
     (ch : d.ChildOf hmq Z₂ side o) {u : ℕ} (hu : d.SuppV hP hmq hq ch u) (k' : Fin (nG o))
     (hv : ch.emb.vEmb u ∈ (d.legOf o k').verts) :
     u = (d.childRay (hP := hP) (hmq := hmq) ch k').first := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hlt := d.supp_lt hP hmq hA hq ch hu
   rcases d.supp_image hP hmq hA hq ch hu with (hin | hreg) | ⟨k, hk⟩
-  · exact absurd hin (d.leg_off_inside hP o k' (l := ⟨3 * n - 1, by omega⟩)
-      (by show 3 * n - 1 < 3 * n + 1; omega) _ hv o)
+  · exact absurd hin (d.leg_off_inside hP o k' (l := ⟨3 * n - 1, by wr_omega⟩)
+      (by show 3 * n - 1 < 3 * n + 1; wr_omega) _ hv o)
   · exact absurd hreg (d.leg_off_regV hP hm o k' _ hv)
   · have hkk : k = k' := by
       by_contra hne
@@ -118,10 +118,10 @@ theorem supp_leg (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q) {o : Fin κ.ope
     have hb := d.seg_bounds hP hm o k
     have hjc := d.join_lt_cut o k
     have hjj : j = j' := by
-      rw [← hj'eq, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [← hj'eq, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
         at hj
       exact (List.Nodup.getElem_inj_iff hQ.2.1).mp hj
-    have hjoin : j = d.join o k := by omega
+    have hjoin : j = d.join o k := by wr_omega
     have hx : (P (gap o k)).verts.getD (d.join o k) 0 ∈ ch.H_c.verts :=
       (d.seg_hole hP hmq hA ch k).1 _
         ((d.seg_verts hP hm o k _).mpr ⟨_, le_rfl, hb.1, rfl⟩)
@@ -133,45 +133,45 @@ theorem supp_leg (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q) {o : Fin κ.ope
 theorem supp_outer (hCyl : R.IsCylindrical) (hq : 0 < q) {o : Fin κ.openings}
     (ch : d.ChildOf hmq Z₂ side o) {u : ℕ} (hu : d.SuppV hP hmq hq ch u) :
     ch.emb.vEmb u ∉ (T.ringOuter hR arcChoice hN ⟨d.g + 3 * n + 3, d.g_lt⟩).verts := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hg := d.g_lt
   rcases d.supp_image hP hmq hA hq ch hu with (hin | hreg) | ⟨k, hk⟩
-  · have h := (d.enclose o ⟨3 * n - 1, by omega⟩ (by show 3 * n - 1 < 3 * n; omega)).1 _ hin
+  · have h := (d.enclose o ⟨3 * n - 1, by wr_omega⟩ (by show 3 * n - 1 < 3 * n; wr_omega)).1 _ hin
     exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-      (Fin.mk_lt_mk.mpr (by show d.g + (3 * n - 1) + 2 < d.g + 3 * n + 3; omega))).1 _ h
+      (Fin.mk_lt_mk.mpr (by show d.g + (3 * n - 1) + 2 < d.g + 3 * n + 3; wr_omega))).1 _ h
   · rcases hreg with hV | ⟨o', h, _, hin⟩
     · exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-        (Fin.mk_lt_mk.mpr (by show d.g + 2 < d.g + 3 * n + 3; omega))).1 _
+        (Fin.mk_lt_mk.mpr (by show d.g + 2 < d.g + 3 * n + 3; wr_omega))).1 _
         (d.enclose_out.1 _ hV)
-    · have h' := (d.enclose o' ⟨m - 1, h⟩ (by show m - 1 < 3 * n; omega)).1 _ hin
+    · have h' := (d.enclose o' ⟨m - 1, h⟩ (by show m - 1 < 3 * n; wr_omega)).1 _ hin
       exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-        (Fin.mk_lt_mk.mpr (by show d.g + (m - 1) + 2 < d.g + 3 * n + 3; omega))).1 _ h'
+        (Fin.mk_lt_mk.mpr (by show d.g + (m - 1) + 2 < d.g + 3 * n + 3; wr_omega))).1 _ h'
   · obtain ⟨j, hj1, hj2, hj⟩ := (d.seg_verts hP hm o k _).mp hk
     have hb := d.seg_bounds hP hm o k
-    rw [← hj, List.getD_eq_getElem _ _ (by omega)]
+    rw [← hj, List.getD_eq_getElem _ _ (by wr_omega)]
     exact (d.leg_split hP hCyl o k).2.2.2.2.1 j hj1 _
 
 theorem suppE_outer (hCyl : R.IsCylindrical) (hq : 0 < q) {o : Fin κ.openings}
     (ch : d.ChildOf hmq Z₂ side o) {e : ℕ} (he : d.SuppE hP hmq hq ch e) :
     ch.emb.eEmb e ∉ (T.ringOuter hR arcChoice hN ⟨d.g + 3 * n + 3, d.g_lt⟩).edges := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hg := d.g_lt
   rcases d.suppE_image hP hmq hA hq ch he with (hin | hreg) | ⟨k, hk⟩
-  · have h := (d.enclose o ⟨3 * n - 1, by omega⟩ (by show 3 * n - 1 < 3 * n; omega)).2 _ hin
+  · have h := (d.enclose o ⟨3 * n - 1, by wr_omega⟩ (by show 3 * n - 1 < 3 * n; wr_omega)).2 _ hin
     exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-      (Fin.mk_lt_mk.mpr (by show d.g + (3 * n - 1) + 2 < d.g + 3 * n + 3; omega))).2 _ h
+      (Fin.mk_lt_mk.mpr (by show d.g + (3 * n - 1) + 2 < d.g + 3 * n + 3; wr_omega))).2 _ h
   · rcases hreg with hE | ⟨o', h, _, hin⟩
     · exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-        (Fin.mk_lt_mk.mpr (by show d.g + 2 < d.g + 3 * n + 3; omega))).2 _
+        (Fin.mk_lt_mk.mpr (by show d.g + 2 < d.g + 3 * n + 3; wr_omega))).2 _
         (d.enclose_out.2 _ hE)
-    · have h' := (d.enclose o' ⟨m - 1, h⟩ (by show m - 1 < 3 * n; omega)).2 _ hin
+    · have h' := (d.enclose o' ⟨m - 1, h⟩ (by show m - 1 < 3 * n; wr_omega)).2 _ hin
       exact (T.ringInner_not_outer hR hCyl arcChoice hN (j := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-        (Fin.mk_lt_mk.mpr (by show d.g + (m - 1) + 2 < d.g + 3 * n + 3; omega))).2 _ h'
+        (Fin.mk_lt_mk.mpr (by show d.g + (m - 1) + 2 < d.g + 3 * n + 3; wr_omega))).2 _ h'
   · obtain ⟨j, hj1, hj2, hj⟩ := d.seg_edges hP hm o k _ hk
     have hb := d.seg_bounds hP hm o k
     have hQ := (hP.1 (gap o k)).1.1
     have hlen := hQ.2.2.1
-    rw [← hj, List.getD_eq_getElem _ _ (by omega)]
+    rw [← hj, List.getD_eq_getElem _ _ (by wr_omega)]
     exact (d.leg_split hP hCyl o k).2.2.2.2.2.1 j hj1 _
 
 end Supp
@@ -188,8 +188,8 @@ omit hA in
 theorem supp_of_supported (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o)
     {H : Subgraph} {Sel : Finset (Fin (nG o))}
     (hsupp : SubgraphSupportedAt H (d.childRay (hP := hP) (hmq := hmq) ch) Sel
-      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩)
-      (ch.C_c ⟨q - 1, by omega⟩)) :
+      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩)
+      (ch.C_c ⟨q - 1, by wr_omega⟩)) :
     (∀ u ∈ H.verts, d.SuppV hP hmq hq ch u) ∧ ∀ e ∈ H.edges, d.SuppE hP hmq hq ch e := by
   refine ⟨fun u hu => ?_, fun e he => ?_⟩
   · rcases hsupp.1 u hu with h | ⟨k, _, h⟩
@@ -203,11 +203,11 @@ omit hA in
 theorem first_mem_supported (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o)
     {H : Subgraph} {Sel : Finset (Fin (nG o))}
     (hsupp : SubgraphSupportedAt H (d.childRay (hP := hP) (hmq := hmq) ch) Sel
-      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩)
-      (ch.C_c ⟨q - 1, by omega⟩)) {k : Fin (nG o)} (hk : k ∈ Sel) :
+      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩)
+      (ch.C_c ⟨q - 1, by wr_omega⟩)) {k : Fin (nG o)} (hk : k ∈ Sel) :
     (d.childRay (hP := hP) (hmq := hmq) ch k).first ∈ H.verts := by
   have hne : (d.childRay (hP := hP) (hmq := hmq) ch k).verts ≠ [] := by
-    have h := (d.seg_isPathIn (m := m) hP (by omega) o k).1
+    have h := (d.seg_isPathIn (m := m) hP (by wr_omega) o k).1
     intro h'
     exact h (List.map_eq_nil_iff.mp h')
   exact (hsupp.2.2 k hk).1 _ (first_mem_firstContactPrefix _ hne)
@@ -217,8 +217,8 @@ theorem ext_sub (hCyl : R.IsCylindrical) (hq : 0 < q) {o : Fin κ.openings}
     (ch : d.ChildOf hmq Z₂ side o) (H : Subgraph) (Sel : Finset (Fin (nG o)))
     (hH : H.IsSubgraphOf ch.S_c.graph)
     (hsupp : SubgraphSupportedAt H (d.childRay (hP := hP) (hmq := hmq) ch) Sel
-      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩)
-      (ch.C_c ⟨q - 1, by omega⟩)) :
+      (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩)
+      (ch.C_c ⟨q - 1, by wr_omega⟩)) :
     (H.extendByLegs ch.emb.vEmb ch.emb.eEmb (d.legOf o) Sel).IsSubgraphOf S.graph ∧
     (∀ v ∈ (H.extendByLegs ch.emb.vEmb ch.emb.eEmb (d.legOf o) Sel).verts, v ∈ S.sites →
       ∃ k ∈ Sel, v = (P (gap o k)).first) ∧
@@ -244,7 +244,7 @@ theorem ext_sub (hCyl : R.IsCylindrical) (hq : 0 < q) {o : Fin κ.openings}
       have hpath := (hleg k).1
       have hEL := hpath.2.2.1
       obtain ⟨he_lt, _, hJ⟩ := hpath.2.2.2.2 ⟨t, ht⟩
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
       refine ⟨he_lt, ?_, ?_⟩
       · rcases hJ with ⟨h1, _⟩ | ⟨h1, _⟩
         · exact Or.inr ⟨k, hk, h1 ▸ List.getElem_mem _⟩
@@ -296,14 +296,14 @@ theorem ext_disj (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q)
     (hH₁ : H₁.IsSubgraphOf (ch o₁).S_c.graph) (hH₂ : H₂.IsSubgraphOf (ch o₂).S_c.graph)
     (hs₁ : SubgraphSupportedAt H₁ (d.childRay (hP := hP) (hmq := hmq) (ch o₁)) Sel₁
       ((ch o₁).T_c.ringClosedInner (ch o₁).hR_c (ch o₁).arcChoice_c (ch o₁).hN_c
-        ⟨q - 1, by omega⟩) ((ch o₁).C_c ⟨q - 1, by omega⟩))
+        ⟨q - 1, by wr_omega⟩) ((ch o₁).C_c ⟨q - 1, by wr_omega⟩))
     (hs₂ : SubgraphSupportedAt H₂ (d.childRay (hP := hP) (hmq := hmq) (ch o₂)) Sel₂
       ((ch o₂).T_c.ringClosedInner (ch o₂).hR_c (ch o₂).arcChoice_c (ch o₂).hN_c
-        ⟨q - 1, by omega⟩) ((ch o₂).C_c ⟨q - 1, by omega⟩))
+        ⟨q - 1, by wr_omega⟩) ((ch o₂).C_c ⟨q - 1, by wr_omega⟩))
     (hd : o₁ = o₂ → Disjoint H₁.verts H₂.verts) :
     Disjoint (H₁.extendByLegs (ch o₁).emb.vEmb (ch o₁).emb.eEmb (d.legOf o₁) Sel₁).verts
       (H₂.extendByLegs (ch o₂).emb.vEmb (ch o₂).emb.eEmb (d.legOf o₂) Sel₂).verts := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   rw [Set.disjoint_left]
   rcases eq_or_ne o₁ o₂ with rfl | hoo
   · have hd' := hd rfl

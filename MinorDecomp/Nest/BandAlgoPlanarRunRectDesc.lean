@@ -122,7 +122,7 @@ theorem lpRunRectDescPerm_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     Meets w p fn ((lpRunRectDescPermSpec w).withCost fun _ _ => lpRunRectDescPermCost) := by
   sep_enter ⟨I, st, S, po⟩ with hEq hpLh hpLp
   dsimp only [lpRunRectDescPermCost]
-  set D := po.desc S with hD
+  wr_set D := po.desc S with hD
   have hDL : D.length = 38 := rfl
   let d0 : List ℕ := List.replicate 38 0
   let d1 : List ℕ := d0.take 0 ++ (D.drop 16).take 22 ++ d0.drop (0 + 22)

@@ -31,14 +31,14 @@ private theorem l107ChildCyl_onCycle_eq {G : Graph} {H_c : Subgraph} {Ω_c : Lis
     (hRc_center : R_c.center = 0)
     (hRc_len : R_c.cells.length = 1 + ordCells.length)
     (hRc_cell_succ : ∀ k : Fin ordCells.length,
-      R_c.cells[k.1 + 1]'(by omega) =
+      R_c.cells[k.1 + 1]'(by wr_omega) =
         ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩)
     (T_c : TracedMap S_c R_c)
     (liftF : Fin M_c.F → Fin T_c.map.F)
     (hse_lift : ∀ a b : Fin M_c.F, T_c.map.SameEdge (liftF a) (liftF b) ↔ M_c.SameEdge a b)
     (hchord_int : ∀ (j : Fin R_c.cells.length) (hj : j.1 ≠ R_c.center)
-      (hk : isInt ⟨j.1 - 1, by omega⟩ = true) (a b : ℕ), a ≠ b →
-      (T_c.cellData j hj).chord a b = liftF ((intRef ⟨j.1 - 1, by omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)))
+      (hk : isInt ⟨j.1 - 1, by wr_omega⟩ = true) (a b : ℕ), a ≠ b →
+      (T_c.cellData j hj).chord a b = liftF ((intRef ⟨j.1 - 1, by wr_omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)))
     (hnode_pull : ∀ v ∈ H_c.verts, R_c.map.IsNode (vInv v) ↔ M_c.IsNode v)
     {D : Cycle} (hD_cyc : D.IsCycleIn G ∧ (∀ v ∈ D.verts, v ∈ H_c.verts) ∧ (∀ e ∈ D.edges, e ∈ H_c.edges))
     (hD_int_cells : ∀ k : Fin ordCells.length, (∃ e ∈ D.edges, e ∈ ordCells[k].edges) → isInt k = true)
@@ -87,7 +87,7 @@ private theorem l107ChildCyl_onCycle_eq {G : Graph} {H_c : Subgraph} {Ω_c : Lis
           conv_rhs => rw [hmap, List.filter_map]
           rfl
         rw [← hEq, List.length_map]
-      omega
+      wr_omega
     let a := ps[idx]
     let b := ps[(idx.1 + 1) % ps.length]'(Nat.mod_lt _ (Fin.pos idx))
     have hlen_D : C_c.verts.length = D.verts.length := List.length_map _
@@ -113,8 +113,8 @@ private theorem l107ChildCyl_onCycle_eq {G : Graph} {H_c : Subgraph} {Ω_c : Lis
       have hnd : ps.Nodup := hpw.imp ne_of_lt
       have hr_ne : idx.1 ≠ (idx.1 + 1) % ps.length := by
         by_cases hl : idx.1 + 1 = ps.length
-        · rw [hl, Nat.mod_self]; omega
-        · rw [Nat.mod_eq_of_lt (by omega)]; omega
+        · rw [hl, Nat.mod_self]; wr_omega
+        · rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
       intro heq
       have hab_eq : a = b := Fin.ext (congrArg (Fin.val (n := D.verts.length)) heq)
       exact hr_ne ((List.Nodup.getElem_inj_iff hnd).mp hab_eq)
@@ -137,11 +137,11 @@ private theorem l107ChildCyl_onCycle_eq {G : Graph} {H_c : Subgraph} {Ω_c : Lis
       by_cases hlast : idx.1 + 1 < ps.length
       · have hb_eq : b = ps[idx.1 + 1]'hlast := by dsimp only [b]; congr 1; exact Nat.mod_eq_of_lt hlast
         have hab_lt : aD.1 < bD.1 := by
-          have := hord idx.1 (idx.1 + 1) idx.2 hlast (by omega); simpa [aD, bD, a, hb_eq] using this
+          have := hord idx.1 (idx.1 + 1) idx.2 hlast (by wr_omega); simpa [aD, bD, a, hb_eq] using this
         simp only [hab_lt, ↓reduceIte] at hdlt
-        have hm_val : mC.1 = aD.1 + d := Nat.mod_eq_of_lt (by omega)
-        have h1 : a < mC := show a.1 < mC.1 by omega
-        have h2 : mC < b := show mC.1 < b.1 by omega
+        have hm_val : mC.1 = aD.1 + d := Nat.mod_eq_of_lt (by wr_omega)
+        have h1 : a < mC := show a.1 < mC.1 by wr_omega
+        have h2 : mC < b := show mC.1 < b.1 by wr_omega
         have hq1 : idx.1 < q := by
           by_contra hle; rcases eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt
           · exact ne_of_lt h1 hqm
@@ -150,47 +150,47 @@ private theorem l107ChildCyl_onCycle_eq {G : Graph} {H_c : Subgraph} {Ω_c : Lis
           by_contra hle; rcases eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt
           · exact ne_of_lt h2 (hqm.symm.trans hb_eq.symm)
           · exact lt_asymm h2 (by rw [← hqm, hb_eq]; exact hord (idx.1 + 1) q hlast hq hlt)
-        omega
-      · have hb_eq : b = ps[0]'(by omega) := by
-          dsimp only [b]; congr 1; rw [show idx.1 + 1 = ps.length by omega, Nat.mod_self]
+        wr_omega
+      · have hb_eq : b = ps[0]'(by wr_omega) := by
+          dsimp only [b]; congr 1; rw [show idx.1 + 1 = ps.length by wr_omega, Nat.mod_self]
         have hba_lt : bD.1 < aD.1 := by
-          have := hord 0 idx.1 (by omega) idx.2 (by omega); simpa [aD, bD, a, hb_eq] using this
-        simp only [show ¬ aD.1 < bD.1 by omega, ↓reduceIte] at hdlt
+          have := hord 0 idx.1 (by wr_omega) idx.2 (by wr_omega); simpa [aD, bD, a, hb_eq] using this
+        simp only [show ¬ aD.1 < bD.1 by wr_omega, ↓reduceIte] at hdlt
         by_cases hwrap : aD.1 + d < D.verts.length
         · have hm_val : mC.1 = aD.1 + d := Nat.mod_eq_of_lt hwrap
-          have h1 : a < mC := show a.1 < mC.1 by omega
-          rcases eq_or_lt_of_le (show q ≤ idx.1 by omega) with rfl | hlt
+          have h1 : a < mC := show a.1 < mC.1 by wr_omega
+          rcases eq_or_lt_of_le (show q ≤ idx.1 by wr_omega) with rfl | hlt
           · exact ne_of_lt h1 hqm
           · exact lt_asymm h1 (hqm ▸ hord q idx.1 hq idx.2 hlt)
         · have hm_val : mC.1 = aD.1 + d - D.verts.length := by
             dsimp only [mC]
-            have hs : aD.1 + d = (aD.1 + d - D.verts.length) + D.verts.length := by omega
+            have hs : aD.1 + d = (aD.1 + d - D.verts.length) + D.verts.length := by wr_omega
             conv_lhs => rw [hs]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-          have h2 : mC < b := show mC.1 < b.1 by omega
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+          have h2 : mC < b := show mC.1 < b.1 by wr_omega
           rcases Nat.eq_zero_or_pos q with rfl | hpos
           · exact ne_of_lt h2 (hqm.symm.trans hb_eq.symm)
-          · exact lt_asymm h2 (by rw [← hqm, hb_eq]; exact hord 0 q (by omega) hq hpos)
+          · exact lt_asymm h2 (by rw [← hqm, hb_eq]; exact hord 0 q (by wr_omega) hq hpos)
     let j_cell := Rendition.cycleCellAt hR_c hCc_grounded.1 a.1
     have hj_ne0 : j_cell.1 ≠ 0 := by
       intro h0
       have hm := Rendition.cellOfEdge_mem hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩)
       have hce : Rendition.cellOfEdge hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩) = j_cell :=
         (Rendition.cycleCellAt_eq_of_lt hR_c hCc_grounded.1 a.2).symm
-      have hfin : j_cell = ⟨0, by omega⟩ := Fin.ext h0
+      have hfin : j_cell = ⟨0, by wr_omega⟩ := Fin.ext h0
       have hc_eq : R_c.cells[Rendition.cellOfEdge hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩)] =
-          R_c.cells[0]'(by omega) :=
+          R_c.cells[0]'(by wr_omega) :=
         congrArg (fun j : Fin R_c.cells.length => R_c.cells[j]) (hce.trans hfin)
       rw [hc_eq] at hm
-      exact hCc_avoids (by omega) _ (List.getElem_mem _) (by simpa [hRc_center] using hm)
-    let k_ord : Fin ordCells.length := ⟨j_cell.1 - 1, by omega⟩
+      exact hCc_avoids (by wr_omega) _ (List.getElem_mem _) (by simpa [hRc_center] using hm)
+    let k_ord : Fin ordCells.length := ⟨j_cell.1 - 1, by wr_omega⟩
     have heD_in : D.edges[aD.1]'(hD_cyc.1.2.1.symm ▸ aD.2) ∈ ordCells[k_ord].edges := by
       have hm := Rendition.cellOfEdge_mem hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩)
       have hce : Rendition.cellOfEdge hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩) = j_cell :=
         (Rendition.cycleCellAt_eq_of_lt hR_c hCc_grounded.1 a.2).symm
-      have hfin : j_cell = ⟨k_ord.1 + 1, by omega⟩ := Fin.ext (by change j_cell.1 = j_cell.1 - 1 + 1; omega)
+      have hfin : j_cell = ⟨k_ord.1 + 1, by wr_omega⟩ := Fin.ext (by change j_cell.1 = j_cell.1 - 1 + 1; wr_omega)
       have hc_eq : R_c.cells[Rendition.cellOfEdge hR_c (hCc_grounded.1.edge_lt ⟨a.1, hCc_grounded.1.2.1.symm ▸ a.2⟩)] =
-          R_c.cells[k_ord.1 + 1]'(by omega) :=
+          R_c.cells[k_ord.1 + 1]'(by wr_omega) :=
         congrArg (fun j : Fin R_c.cells.length => R_c.cells[j]) (hce.trans hfin)
       rw [hc_eq, hRc_cell_succ k_ord] at hm
       simp only [Fin.getElem_fin] at hm
@@ -237,7 +237,7 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
     (hRc_cell_zero : ∀ h0 : 0 < R_c.cells.length,
       R_c.cells[0]'h0 = ⟨c_ctr.ports.map vInv, c_ctr.verts.map vInv, c_ctr.edges.map eInv, c_ctr.face⟩)
     (hRc_cell_succ : ∀ k : Fin ordCells.length,
-      R_c.cells[k.1 + 1]'(by omega) =
+      R_c.cells[k.1 + 1]'(by wr_omega) =
         ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩)
     (T_c : TracedMap S_c R_c) (liftF : Fin M_c.F → Fin T_c.map.F)
     (hlab_lift : ∀ z : Fin M_c.F, T_c.map.lab (liftF z) = (M_c.lab z).map vInv)
@@ -247,7 +247,7 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
     (hnode_Rc : ∀ u, R_c.map.IsNode u → ∃ (w : Fin M_c.F) (v : ℕ), M_c.lab w = some v ∧ vInv v = u)
     (hshrunk_faceA : ∀ (Γ : List (Fin M_c.F)) (k : Fin ordCells.length) (hfk : ordCells[k].face < M_c.F),
       T_c.map.SameFaceSide (Γ.map liftF)
-        (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by omega⟩) (liftF ⟨ordCells[k].face, hfk⟩))
+        (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by wr_omega⟩) (liftF ⟨ordCells[k].face, hfk⟩))
     {s_c : ℕ} (D : Fin s_c → Cycle) (Γ : Fin s_c → List (Fin M_c.F))
     (hD_V : ∀ i : Fin s_c, ∀ v ∈ (D i).verts, v ∈ H_c.verts)
     (C_c : Fin s_c → Cycle) (hCc_eq : ∀ i, C_c i = pullCycle vInv eInv (D i))
@@ -287,7 +287,7 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
     (hR_host.2.2.2.2.1 ordCells[k] (List.mem_cons_of_mem c_ctr (List.getElem_mem k.2))).2.2.2.1
   have hshrunk_sfs : ∀ (i : Fin s_c) (k : Fin ordCells.length) (target : Fin M_c.F),
       T_c.map.SameFaceSide (T_c.fullTrace hR_c (hN_c.grounded i) (hN_c.avoids_center i))
-        (T_c.shrunkFace arcChoice_c ⟨k.1 + 1, by omega⟩) (liftF target) ↔
+        (T_c.shrunkFace arcChoice_c ⟨k.1 + 1, by wr_omega⟩) (liftF target) ↔
       M_c.SameFaceSide (Γ i) ⟨ordCells[k].face, hord_f_lt k⟩ target := by
     intro i k target
     have hfb := (Map.sameFaceSide_iff_of_onCycle_iff (hOnCycle_eq i) _ _).mpr (hshrunk_faceA (Γ i) k (hord_f_lt k))
@@ -348,13 +348,13 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
     · rintro ((htr | ⟨j, hjd, huj⟩) | ⟨z, hlz, hzd⟩)
       · exact Or.inl ((htrack_iff i u hu).mp htr)
       · by_cases hj0 : j.1 = 0
-        · have hget : R_c.cells[j] = R_c.cells[0]'(by omega) := by simp only [Fin.getElem_fin, hj0]
+        · have hget : R_c.cells[j] = R_c.cells[0]'(by wr_omega) := by simp only [Fin.getElem_fin, hj0]
           rw [hget, hRc_cell_zero] at huj
           obtain ⟨v, hv, hvu⟩ := List.mem_map.mp huj
           have hvV := (hR_host.2.2.2.2.1 c_ctr List.mem_cons_self).2.2.1 v hv
           exact Or.inr (Or.inl (by rw [← hvu, (hv_right v hvV).1]; exact hv))
-        · let k : Fin ordCells.length := ⟨j.1 - 1, by omega⟩
-          have hj_eq : j = ⟨k.1 + 1, by omega⟩ := Fin.ext (by dsimp only [k]; omega)
+        · let k : Fin ordCells.length := ⟨j.1 - 1, by wr_omega⟩
+          have hj_eq : j = ⟨k.1 + 1, by wr_omega⟩ := Fin.ext (by dsimp only [k]; wr_omega)
           rw [hj_eq] at hjd huj
           simp only [Fin.getElem_fin] at huj
           rw [hRc_cell_succ k, List.mem_map] at huj
@@ -367,10 +367,10 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
         · exact Or.inr (Or.inr (Or.inr ((hnode_sfs_iff i u hu centerF hon).mp ⟨z, hlz, hctr_eq ▸ hzd⟩)))
     · rintro (hon | hctr | ⟨k, hfk, hsfs, hv⟩ | ⟨z, hlz, hsfs⟩)
       · exact Or.inl (Or.inl ((htrack_iff i u hu).mpr hon))
-      · refine Or.inl (Or.inr ⟨⟨0, by omega⟩, ?_, ?_⟩)
+      · refine Or.inl (Or.inr ⟨⟨0, by wr_omega⟩, ?_, ?_⟩)
         · simp [TracedMap.onDiskSide, TracedMap.shrunkFace, hRc_center]; exact Relation.EqvGen.refl _
         · simp only [Fin.getElem_fin]; rw [hRc_cell_zero]; exact hv_left u hu ▸ List.mem_map_of_mem hctr
-      · refine Or.inl (Or.inr ⟨⟨k.1 + 1, by omega⟩, ?_, ?_⟩)
+      · refine Or.inl (Or.inr ⟨⟨k.1 + 1, by wr_omega⟩, ?_, ?_⟩)
         · change T_c.map.SameFaceSide _ _ T_c.centerFlag; rw [hctr_eq]; exact (hshrunk_sfs i k centerF).mpr hsfs
         · simp only [Fin.getElem_fin]; rw [hRc_cell_succ k]; exact hv_left u hu ▸ List.mem_map_of_mem hv
       · refine Or.inr ⟨liftF z, by rw [hlab_lift z, hlz, Option.map_some, hv_left u hu], ?_⟩
@@ -383,8 +383,8 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
         · have hsf : T_c.shrunkFace arcChoice_c j = T_c.centerFlag := by
             unfold TracedMap.shrunkFace; rw [dite_eq_left (hj0.trans hRc_center.symm)]
           rw [hsf] at hjo; exact (hN_c.separates i hjo).elim
-        · let k : Fin ordCells.length := ⟨j.1 - 1, by omega⟩
-          have hj_eq : j = ⟨k.1 + 1, by omega⟩ := Fin.ext (by dsimp only [k]; omega)
+        · let k : Fin ordCells.length := ⟨j.1 - 1, by wr_omega⟩
+          have hj_eq : j = ⟨k.1 + 1, by wr_omega⟩ := Fin.ext (by dsimp only [k]; wr_omega)
           rw [hj_eq] at hjo huj
           simp only [Fin.getElem_fin] at huj
           rw [hRc_cell_succ k, List.mem_map] at huj
@@ -397,7 +397,7 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
         · exact Or.inr (Or.inr ((hnode_sfs_iff i u hu outerF hon).mp ⟨z, hlz, houter_eq ▸ hzo⟩))
     · rintro (hon | ⟨k, hfk, hsfs, hv⟩ | ⟨z, hlz, hsfs⟩)
       · exact Or.inl (Or.inl ((htrack_iff i u hu).mpr hon))
-      · refine Or.inl (Or.inr ⟨⟨k.1 + 1, by omega⟩, ?_, ?_⟩)
+      · refine Or.inl (Or.inr ⟨⟨k.1 + 1, by wr_omega⟩, ?_, ?_⟩)
         · change T_c.map.SameFaceSide _ _ T_c.outerFlag; rw [houter_eq]; exact (hshrunk_sfs i k outerF).mpr hsfs
         · simp only [Fin.getElem_fin]; rw [hRc_cell_succ k]; exact hv_left u hu ▸ List.mem_map_of_mem hv
       · refine Or.inr ⟨liftF z, by rw [hlab_lift z, hlz, Option.map_some, hv_left u hu], ?_⟩
@@ -406,13 +406,13 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
     constructor
     · rintro ⟨j, hjd, hej⟩
       by_cases hj0 : j.1 = 0
-      · have hget : R_c.cells[j] = R_c.cells[0]'(by omega) := by simp only [Fin.getElem_fin, hj0]
+      · have hget : R_c.cells[j] = R_c.cells[0]'(by wr_omega) := by simp only [Fin.getElem_fin, hj0]
         rw [hget, hRc_cell_zero, List.mem_map] at hej
         obtain ⟨e0, he0, he0_eq⟩ := hej
         have he0E := (hR_host.2.2.2.2.2.2.2.1 c_ctr List.mem_cons_self e0 he0).2.1
         exact Or.inl (by rw [← he0_eq, (he_right e0 he0E).1]; exact he0)
-      · let k : Fin ordCells.length := ⟨j.1 - 1, by omega⟩
-        have hj_eq : j = ⟨k.1 + 1, by omega⟩ := Fin.ext (by dsimp only [k]; omega)
+      · let k : Fin ordCells.length := ⟨j.1 - 1, by wr_omega⟩
+        have hj_eq : j = ⟨k.1 + 1, by wr_omega⟩ := Fin.ext (by dsimp only [k]; wr_omega)
         rw [hj_eq] at hjd hej
         simp only [Fin.getElem_fin] at hej
         rw [hRc_cell_succ k, List.mem_map] at hej
@@ -421,10 +421,10 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
         exact Or.inr ⟨k, hord_f_lt k, (hshrunk_sfs i k centerF).mp (hctr_eq ▸ hjd),
           by rw [← he0_eq, (he_right e0 he0E).1]; exact he0⟩
     · rintro (hctr | ⟨k, hfk, hsfs, hek⟩)
-      · refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+      · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
         · simp [TracedMap.onDiskSide, TracedMap.shrunkFace, hRc_center]; exact Relation.EqvGen.refl _
         · simp only [Fin.getElem_fin]; rw [hRc_cell_zero]; exact he_left e he ▸ List.mem_map_of_mem hctr
-      · refine ⟨⟨k.1 + 1, by omega⟩, ?_, ?_⟩
+      · refine ⟨⟨k.1 + 1, by wr_omega⟩, ?_, ?_⟩
         · change T_c.map.SameFaceSide _ _ T_c.centerFlag; rw [hctr_eq]; exact (hshrunk_sfs i k centerF).mpr hsfs
         · simp only [Fin.getElem_fin]; rw [hRc_cell_succ k]; exact he_left e he ▸ List.mem_map_of_mem hek
   · intro i e he
@@ -434,8 +434,8 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
       · have hsf : T_c.shrunkFace arcChoice_c j = T_c.centerFlag := by
           unfold TracedMap.shrunkFace; rw [dite_eq_left (hj0.trans hRc_center.symm)]
         rw [hsf] at hjo; exact (hN_c.separates i hjo).elim
-      · let k : Fin ordCells.length := ⟨j.1 - 1, by omega⟩
-        have hj_eq : j = ⟨k.1 + 1, by omega⟩ := Fin.ext (by dsimp only [k]; omega)
+      · let k : Fin ordCells.length := ⟨j.1 - 1, by wr_omega⟩
+        have hj_eq : j = ⟨k.1 + 1, by wr_omega⟩ := Fin.ext (by dsimp only [k]; wr_omega)
         rw [hj_eq] at hjo hej
         simp only [Fin.getElem_fin] at hej
         rw [hRc_cell_succ k, List.mem_map] at hej
@@ -444,7 +444,7 @@ private theorem l107ChildCyl_subgraphs {G : Graph} {H_c : Subgraph} {Ω_c : List
         exact ⟨k, hord_f_lt k, (hshrunk_sfs i k outerF).mp (houter_eq ▸ hjo),
           by rw [← he0_eq, (he_right e0 he0E).1]; exact he0⟩
     · rintro ⟨k, hfk, hsfs, hek⟩
-      refine ⟨⟨k.1 + 1, by omega⟩, ?_, ?_⟩
+      refine ⟨⟨k.1 + 1, by wr_omega⟩, ?_, ?_⟩
       · change T_c.map.SameFaceSide _ _ T_c.outerFlag; rw [houter_eq]; exact (hshrunk_sfs i k outerF).mpr hsfs
       · simp only [Fin.getElem_fin]; rw [hRc_cell_succ k]; exact he_left e he ▸ List.mem_map_of_mem hek
 
@@ -464,7 +464,7 @@ private theorem l107ChildCyl_nest {G : Graph} {H_c : Subgraph} {Ω_c : List ℕ}
     (hRc_cell_zero : ∀ h0 : 0 < R_c.cells.length,
       R_c.cells[0]'h0 = ⟨c_ctr.ports.map vInv, c_ctr.verts.map vInv, c_ctr.edges.map eInv, c_ctr.face⟩)
     (hRc_cell_succ : ∀ k : Fin ordCells.length,
-      R_c.cells[k.1 + 1]'(by omega) =
+      R_c.cells[k.1 + 1]'(by wr_omega) =
         ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩)
     (T_c : TracedMap S_c R_c) (liftF : Fin M_c.F → Fin T_c.map.F)
     (hMtr_se : ∀ a b : Fin M_c.F, T_c.map.SameEdge (liftF a) (liftF b) ↔ M_c.SameEdge a b)
@@ -474,8 +474,8 @@ private theorem l107ChildCyl_nest {G : Graph} {H_c : Subgraph} {Ω_c : List ℕ}
     (hMtr_sfs : ∀ (Γ : List (Fin M_c.F)) (a b : Fin M_c.F),
       T_c.map.SameFaceSide (Γ.map liftF) (liftF a) (liftF b) ↔ M_c.SameFaceSide Γ a b)
     (hchord_int : ∀ (j : Fin R_c.cells.length) (hj : j.1 ≠ R_c.center)
-      (hk : isInt ⟨j.1 - 1, by omega⟩ = true) (a b : ℕ), a ≠ b →
-      (T_c.cellData j hj).chord a b = liftF ((intRef ⟨j.1 - 1, by omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)))
+      (hk : isInt ⟨j.1 - 1, by wr_omega⟩ = true) (a b : ℕ), a ≠ b →
+      (T_c.cellData j hj).chord a b = liftF ((intRef ⟨j.1 - 1, by wr_omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)))
     {s_c : ℕ} (D : Fin s_c → Cycle) (Γ : Fin s_c → List (Fin M_c.F))
     (hD_cyc : ∀ i : Fin s_c, (D i).IsCycleIn G ∧
       (∀ v ∈ (D i).verts, v ∈ H_c.verts) ∧ (∀ e ∈ (D i).edges, e ∈ H_c.edges))
@@ -511,7 +511,7 @@ private theorem l107ChildCyl_nest {G : Graph} {H_c : Subgraph} {Ω_c : List ℕ}
     pullCycle_isCycleIn emb hS_c hv_right he_right (hD_cyc i).1 (hD_cyc i).2.1 (hD_cyc i).2.2
   have hCc_avoids : ∀ i : Fin s_c, Rendition.AvoidsCenter R_c (C_c i) := fun i h0 e he hec => by
     obtain ⟨e0, he0, rfl⟩ := List.mem_map.mp he
-    have hec0 : eInv e0 ∈ (R_c.cells[0]'(by omega)).edges := by simpa [hRc_center] using hec
+    have hec0 : eInv e0 ∈ (R_c.cells[0]'(by wr_omega)).edges := by simpa [hRc_center] using hec
     rw [hRc_cell_zero] at hec0
     obtain ⟨e1, he1, heq⟩ := List.mem_map.mp hec0
     have he1E : e1 ∈ H_c.edges := (hR_host.2.2.2.2.2.2.2.1 c_ctr List.mem_cons_self e1 he1).2.1
@@ -521,10 +521,10 @@ private theorem l107ChildCyl_nest {G : Graph} {H_c : Subgraph} {Ω_c : List ℕ}
     refine ⟨hCc_cyc i, fun e he c hc hec => ?_, ?_⟩
     · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hc
       by_cases hj0 : j = 0
-      · subst hj0; exact (hCc_avoids i (by omega) e he (by simpa [hRc_center] using hec)).elim
+      · subst hj0; exact (hCc_avoids i (by wr_omega) e he (by simpa [hRc_center] using hec)).elim
       · exact hCyl_c.2 ⟨j, hj⟩ (by rw [hRc_center]; exact hj0)
     · obtain ⟨k₁, k₂, hkne, ⟨e₁, he₁D, he₁k⟩, ⟨e₂, he₂D, he₂k⟩⟩ := hD_two_cells i
-      refine ⟨⟨k₁.1 + 1, by omega⟩, ⟨k₂.1 + 1, by omega⟩,
+      refine ⟨⟨k₁.1 + 1, by wr_omega⟩, ⟨k₂.1 + 1, by wr_omega⟩,
         fun h => hkne (Fin.ext (Nat.succ.inj (congrArg Fin.val h))),
         ⟨eInv e₁, List.mem_map_of_mem he₁D, by simp only [Fin.getElem_fin]; rw [hRc_cell_succ k₁]; exact List.mem_map_of_mem he₁k⟩,
         ⟨eInv e₂, List.mem_map_of_mem he₂D, by simp only [Fin.getElem_fin]; rw [hRc_cell_succ k₂]; exact List.mem_map_of_mem he₂k⟩⟩

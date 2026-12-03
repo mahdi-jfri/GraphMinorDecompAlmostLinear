@@ -50,7 +50,7 @@ theorem emptyDecomposition_valid {H G : Graph} {β : ℕ}
     refine ⟨⟨fun u v => ?_⟩, ?_⟩
     · have huv : u = v := Fin.ext (by
         have hu := u.isLt; have hv := v.isLt
-        change u.val < 1 at hu; change v.val < 1 at hv; omega)
+        change u.val < 1 at hu; change v.val < 1 at hv; wr_omega)
       subst huv
       exact SimpleGraph.Reachable.refl _
     · intro u p
@@ -64,11 +64,11 @@ theorem emptyDecomposition_valid {H G : Graph} {β : ℕ}
   · intro t v hv
     have ht : t.val = 0 := Nat.lt_one_iff.mp t.isLt
     simp [emptyDecomposition, TreeDecomp.bag, ht] at hv
-  · intro v hv; omega
+  · intro v hv; wr_omega
   · intro e he
     have hlt := (hG.1 e he).1
-    omega
-  · intro v hv; omega
+    wr_omega
+  · intro v hv; wr_omega
   · intro t s hadj
     obtain ⟨_, _, he, _⟩ := hadj
     exact (List.not_mem_nil he).elim
@@ -265,11 +265,11 @@ private theorem growSavedDecomposition_words_len_le (xs : List GrowSavedNode) :
   rw [growSavedDecomposition_words xs]
   simp only [List.length_append, List.length_cons, List.length_nil]
   have hE : (growEdgeStream 0 xs).length = 2 * (xs.length - 1) := by
-    rw [growEdgeStream_eq, WordRAM.Std.length_edgeCells, growSavedTreeEdges_length]; omega
+    rw [growEdgeStream_eq, WordRAM.Std.length_edgeCells, growSavedTreeEdges_length]; wr_omega
   have hB : (growBagStream xs).length = (growSavedCounts xs).bags := growBagStream_length xs
   have hD : (growDrawingStream xs).length = (growSavedCounts xs).drawings := growDrawingStream_length xs
   have hN : xs.length = (growSavedCounts xs).nodes := rfl
-  omega
+  wr_omega
 
 private theorem growBagStream_ge_length (xs : List GrowSavedNode) :
     xs.length ≤ (growBagStream xs).length := by
@@ -277,7 +277,7 @@ private theorem growBagStream_ge_length (xs : List GrowSavedNode) :
   | nil => simp [growBagStream]
   | cons x xs ih =>
     simp only [growBagStream, List.flatMap_cons, List.length_append, List.length_cons, encList] at ih ⊢
-    omega
+    wr_omega
 
 private theorem graph_encode_split (G : Graph) (g : ℕ) :
     Assn.list g G.encode = (g ↦ G.n) * (g + 1 ↦ G.m) * Assn.list (g + 2) (edgeCells G.edges) := by
@@ -388,13 +388,13 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
   have hwrite := growForest_writeOutput_meets (w := w) hmods
   -- Enter `runGrowForestSpec`.
   sep_enter ⟨H, G, r⟩ with hH hnonplan hG hnoMinor hw hRFit hWFit haFit hgFit hSpaceFit hsplitSpace hsplitTime
-  have hroot := growForest_rootSetup_meets (w := w) (by omega) hmods
+  have hroot := growForest_rootSetup_meets (w := w) (by wr_omega) hmods
   have hrHpos : 0 < R H.encode := hRpos H.encode
   have hGnFit : G.n + 1 < 2 ^ w := by
     have : 16 * G.n + 40 ≤ growForestSpace (R H.encode) splitSpaceCoeff G := by
-      unfold growForestSpace; omega
-    omega
-  have hGenc_len : G.encode.length = 2 + (G.m + G.m) := by rw [graph_encode_length]; omega
+      unfold growForestSpace; wr_omega
+    wr_omega
+  have hGenc_len : G.encode.length = 2 + (G.m + G.m) := by rw [graph_encode_length]; wr_omega
   sep_apply graph_encode_split G g
   sep_step
   sep_step
@@ -420,11 +420,11 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr, space, cap,
         growForestSpace, growChildBufferCapacity]
       rw [hsetup_eq]
-      omega
+      wr_omega
     have hend_le : endPtr ≤ h + space + r := by
-      dsimp only [endPtr, avail0]; omega
-    have hendFit : endPtr < 2 ^ w := by omega
-    have hstateFit : statePtr + 5 < 2 ^ w := by dsimp only [statePtr]; omega
+      dsimp only [endPtr, avail0]; wr_omega
+    have hendFit : endPtr < 2 ^ w := by wr_omega
+    have hstateFit : statePtr + 5 < 2 ^ w := by dsimp only [statePtr]; wr_omega
     have hspace_split : space + r =
         2 + (3 + (6 + (3 + (G.n + (growNodeSetupTank G + (bucketSpace G.n G.m G.n +
           (G.n + (cap + (3 + avail0)) + (h + space + r - endPtr)))))))) := by
@@ -432,7 +432,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         growForestSpace, growChildBufferCapacity]
       have ht : growNodeSetupTank G + bucketSpace G.n G.m G.n = 11 * G.n + 9 * G.m + 7 :=
         hsetup_eq
-      omega
+      wr_omega
     sep_apply (congrArg (Assn.free h) hspace_split)
     sep_apply Assn.free_add' h 2 _
     sep_apply (show Assn.free h 2 = (h ↦ 0) * (h + 1 ↦ 0) by simp [Assn.free_succ])
@@ -462,28 +462,28 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
     sep_step
     sep_step
     -- Call `growForest.rootSetup(g, hrs)`.
-    have htank_eq : h + 2 + 3 + 6 + 3 + G.n = maskPtr := by omega
+    have htank_eq : h + 2 + 3 + 6 + 3 + G.n = maskPtr := by wr_omega
     have hnext_addr : h + 2 + 3 + 6 + 3 + G.n + growNodeSetupTank G + bucketSpace G.n G.m G.n = nextPtr := by
-      dsimp only [nextPtr, maskPtr, hrsPtr, growNodeSetupSpace]; omega
+      dsimp only [nextPtr, maskPtr, hrsPtr, growNodeSetupSpace]; wr_omega
     rw [htank_eq, hnext_addr]
     -- Pull `growNodeSetupTank G` credits from time budget into `Assn.tank`.
     apply SE.pull_free_to_tank (a := maskPtr) (n := growNodeSetupTank G)
     have hGvalid := hG.1
     have hroot_fit : maskPtr + growNodeSetupSpace G < 2 ^ w := by
-      dsimp only [nextPtr] at *; omega
+      dsimp only [nextPtr] at *; wr_omega
     sep_step from G with hcomp hDeadRoot_nd hDeadRoot_le
     -- Compute `mask`, `cp`, `next`, and call `openGrowFrame`.
     sep_step
     sep_step
     sep_step
-    have hcp_eq : cp = cpPtr := by dsimp only [cpPtr, maskPtr, hrsPtr, growNodeIncSpace]; omega
-    have hnext_eq : next = nextPtr := by dsimp only [nextPtr, maskPtr, hrsPtr]; rw [hsetup_eq]; omega
+    have hcp_eq : cp = cpPtr := by dsimp only [cpPtr, maskPtr, hrsPtr, growNodeIncSpace]; wr_omega
+    have hnext_eq : next = nextPtr := by dsimp only [nextPtr, maskPtr, hrsPtr]; rw [hsetup_eq]; wr_omega
     rw [hcp_eq, hnext_eq]
     have hopen_fit : nextPtr + G.n + cap + 3 < 2 ^ w := by
       change basePtr < 2 ^ w
-      omega
+      wr_omega
     sep_step from (G.n, G.m, avail0)
-    have hctx_eq : ctx = ctxPtr := by dsimp only [ctxPtr]; omega
+    have hctx_eq : ctx = ctxPtr := by dsimp only [ctxPtr]; wr_omega
     rw [hctx_eq]
     -- Build `grow_meets` and `growScanChild_meets` for all root components.
     let childGraph : ℕ → Graph := fun c => bucketPieceGraph G L_1 N count c
@@ -515,7 +515,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         have h1 := hval_c.n_le
         rw [hval_c.n_eq] at h1
         dsimp only [childU]
-        omega
+        wr_omega
       have hrank_lt : growCreditRank (childU c * (3 * R H.encode + childB c)) < maxRank := by
         rw [hb0, Nat.add_zero]
         exact Nat.lt_succ_of_le (growCreditRank_mono (Nat.mul_le_mul_right _ hu_le))
@@ -534,7 +534,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       have hsum := root_component_sum_le (R := R H.encode) (coeff := growSpaceCoeff (R H.encode) splitSpaceCoeff)
         hG.1 hcomp
       change _ ≤ heapBud at hsum
-      dsimp only [avail0]; omega
+      dsimp only [avail0]; wr_omega
     have hgrowProc : p.procs[idx "grow"]? =
         some (grow (idx "grow.splitSetup") (idx "grow.emit") (idx "grow.scan")) :=
       hg "grow" (fun i => grow (i "grow.splitSetup") (i "grow.emit") (i "grow.scan"))
@@ -548,7 +548,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       (hBase := basePtr) (reserve := avail0) (prefixBase := [])
       (childGraph := childGraph) (childLabels := childLabels) (childB := childB) (childU := childU)
       (N := maxRank)
-      hgrowProc hgrowBelow (by dsimp only [basePtr] at *; omega) (by omega)
+      hgrowProc hgrowBelow (by dsimp only [basePtr] at *; wr_omega) (by wr_omega)
       hchild_valid hspace_sum
     have htrav_mod := growTraversalModule_meets (capacity := cap)
       (hmods growTraversalModule (by simp [growForestModules, growProcedureModules]))
@@ -582,8 +582,8 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       simpa only [Finset.coe_empty] using hcomp
     have hcp_space : cpPtr + growCompSpace G.n G.m + bucketSpace G.n G.m G.n < 2 ^ w := by
       have : cpPtr + growCompSpace G.n G.m + bucketSpace G.n G.m G.n = nextPtr := by
-        dsimp only [cpPtr, nextPtr, growNodeSetupSpace, growNodeSetupTank]; omega
-      omega
+        dsimp only [cpPtr, nextPtr, growNodeSetupSpace, growNodeSetupTank]; wr_omega
+      wr_omega
     have hcap_bound : ∀ c < count,
         growChildInputWords (N c).length (pieceVerts L_1 G.n count c).length
           (pieceEdgeIds G L_1 count c).length ≤ cap :=
@@ -594,9 +594,9 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
           (N c).length, (pieceVerts L_1 G.n count c).length) =
           (childGraph c, childLabels c, childB c, childU c) := fun c hc => ⟨hc, rfl⟩
     have hlabels_fit : hrsPtr + 3 + (List.range G.n).length < 2 ^ w := by
-      rw [List.length_range]; dsimp only [hrsPtr]; omega
+      rw [List.length_range]; dsimp only [hrsPtr]; wr_omega
     have hcap_fit : nextPtr + G.n + cap < 2 ^ w := by
-      dsimp only [ctxPtr, basePtr] at *; omega
+      dsimp only [ctxPtr, basePtr] at *; wr_omega
     sep_step from (G, (∅ : Finset ℕ), L_1, N, count, List.replicate G.n 0, List.range G.n) with _ hlidScan
     sep_apply (graph_encode_split G g).symm
     -- Unpack `growScanCursor` at `count`.
@@ -651,16 +651,16 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
     have hused_le : hCur - basePtr ≤ heapBud := by
       have h1 := hstateInvEnd.2.1
       dsimp only [endPtr, avail0] at h1 havailCur_ge
-      omega
+      wr_omega
     let words := 1 :: (growSavedDecomposition xs).encode
     have hwords_space_le : words.length ≤ 4 + 2 * heapBud := by
       have h1 : words.length ≤ 4 + 2 * ((growSavedCounts xs).nodes + (growSavedCounts xs).bags +
           (growSavedCounts xs).drawings) := growSavedDecomposition_words_len_le xs
       have h2 := hstateInvEnd.2.2.1
-      omega
+      wr_omega
     have hwords_avail : 3 + words.length + r ≤ availCur := by
       dsimp only [avail0] at havailCur_ge
-      omega
+      wr_omega
     have hforest_valid : IsDecompositionAnswer H G (max (6 * R H.encode) (β H.encode)) words ∧
         words.length ≤ growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) := by
       obtain ⟨hcnt_pos, hC_sub, hC_cov, hC_disj, hC_cl⟩ :=
@@ -675,22 +675,22 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       rw [hUeq, hXeq] at hsc
       exact hsc
     -- Split `Assn.free hCur availCur` for `writeGrowOutput(state, hEnd, hEnd + 3)` and trailing `r`.
-    have havail_split : availCur = 3 + (words.length + (r + (availCur - (3 + words.length + r)))) := by omega
+    have havail_split : availCur = 3 + (words.length + (r + (availCur - (3 + words.length + r)))) := by wr_omega
     sep_apply (congrArg (Assn.free hCur) havail_split)
     sep_apply Assn.free_add' hCur 3 (words.length + (r + (availCur - (3 + words.length + r))))
     sep_apply Assn.free_add' (hCur + 3) words.length (r + (availCur - (3 + words.length + r)))
     sep_apply Assn.free_add' (hCur + 3 + words.length) r (availCur - (3 + words.length + r))
     sep_apply (show Assn.free (hCur + 3) words.length =
         Assn.free (hCur + 3) ((growSavedDecomposition xs).encode.length + 1) from rfl)
-    have hcur_fit : hCur + 2 < 2 ^ w := by have := hstateInvEnd.2.1; omega
-    have hout_fit : hCur + 3 + words.length < 2 ^ w := by have := hstateInvEnd.2.1; omega
+    have hcur_fit : hCur + 2 < 2 ^ w := by have := hstateInvEnd.2.1; wr_omega
+    have hout_fit : hCur + 3 + words.length < 2 ^ w := by have := hstateInvEnd.2.1; wr_omega
     have hrecs_fit : ∀ x ∈ xs,
         x.address + 5 + (encList x.bag).length < 2 ^ w ∧
         x.drawingAddress + (splitDrawingWords x.drawing).length < 2 ^ w := by
       intro x hx
       obtain ⟨h1, h2⟩ := hstateInvEnd.2.2.2 x hx
       have := hstateInvEnd.2.1
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     sep_step from xs
     sep_step
     sep_step
@@ -703,7 +703,7 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
       have h2 : (statePtr ↦ hCur) ≤ Assn.block (h + 5) 1 := pt_le_block _ _
       calc _ ≤ Assn.block (h + 2) 3 * Assn.block (h + 5) 1 * Assn.block (statePtr + 1) 5 := by gcongr
         _ = Assn.block (h + 2) 9 := by
-            rw [block_merge_eq (by omega), block_merge_eq (by omega)]
+            rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
     have hroot_blk : growDead Dead * Assn.list (hrsPtr + 3) (List.range G.n) *
         growBucketArrays cpPtr G count L_1 N ≤
         Assn.block hrsPtr (3 + G.n + growNodeSetupSpace G) := hDeadRoot_le
@@ -716,8 +716,8 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         Assn.list_le_block rfl
       calc _ ≤ Assn.block nextPtr G.n * Assn.block (nextPtr + G.n) cap * Assn.block ctxPtr 3 := by gcongr
         _ = Assn.block nextPtr (basePtr - nextPtr) := by
-            rw [block_merge_eq rfl, block_merge_eq (by dsimp only [ctxPtr]; omega)]
-            exact congrArg (Assn.block nextPtr) (by dsimp only [basePtr, ctxPtr]; omega)
+            rw [block_merge_eq rfl, block_merge_eq (by dsimp only [ctxPtr]; wr_omega)]
+            exact congrArg (Assn.block nextPtr) (by dsimp only [basePtr, ctxPtr]; wr_omega)
     have hscan_blk : growDead DeadScan * growSavedBlocks xs ≤ Assn.block basePtr (hCur - basePtr) :=
       hDeadScan_le
     sep_apply hcfg_st_blk
@@ -729,14 +729,14 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         Assn.block hCur 3 = Assn.block (h + 2) (hCur + 3 - (h + 2)) by
       have h1 : h + 2 + 9 = hrsPtr := rfl
       have h2 : h + 2 + (9 + (3 + G.n + growNodeSetupSpace G)) = nextPtr := by
-        dsimp only [nextPtr, maskPtr, hrsPtr]; omega
+        dsimp only [nextPtr, maskPtr, hrsPtr]; wr_omega
       have h3 : h + 2 + (9 + (3 + G.n + growNodeSetupSpace G) + (basePtr - nextPtr)) = basePtr := by
-        dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr]; omega
+        dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr]; wr_omega
       have h4 : h + 2 + (9 + (3 + G.n + growNodeSetupSpace G) + (basePtr - nextPtr) +
           (hCur - basePtr)) = hCur := by
-        dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr] at hbase_le_hCur ⊢; omega
+        dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr] at hbase_le_hCur ⊢; wr_omega
       rw [block_merge_eq h1, block_merge_eq h2, block_merge_eq h3, block_merge_eq h4]
-      exact congrArg (Assn.block (h + 2)) (by omega))
+      exact congrArg (Assn.block (h + 2)) (by wr_omega))
     -- Discharge time credits and dropped scratch.
     have htime_ok :
         (growNodeSetupTank G) +
@@ -750,10 +750,10 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         300 ≤
         growForestTime (R H.encode) (L H.encode) splitTimeCoeff G := by
       have htank : growNodeSetupTank G = 6 * G.n + 6 * G.m + 3 := by
-        unfold growNodeSetupTank growNodeIncSpace growCompSpace; omega
+        unfold growNodeSetupTank growNodeIncSpace growCompSpace; wr_omega
       have hrootC : growNodeSetupCost G [] [] = 511 * G.n + 523 * G.m + 1191 := by
         unfold growNodeSetupCost incBuildCost growBucketsCost compOffCost growCompSpace bucketCost adjBuildCost
-        simp; omega
+        simp; wr_omega
       have hbd_root : ∀ v (hv : v < G.n ∧ v ∉ (∅ : Finset ℕ)),
           (G.openNbr (G.compOff ∅ v hv)).card ≤ 6 * R H.encode := by
         intro v hv
@@ -800,36 +800,36 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
           dsimp only [words]
           rw [growSavedDecomposition_words xs]
           simp only [List.length_append, List.length_cons, List.length_nil]
-          omega
+          wr_omega
         have h2 := growBagStream_ge_length xs
-        omega
+        wr_omega
       have hwrite_lin : 217 * words.length ≤
           217 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) := by
         rw [Nat.mul_assoc]
         exact Nat.mul_le_mul_left 217 hforest_valid.2
       rw [hvisit_eq, htank, hrootC]
       unfold growForestTime Graph.size at *
-      nlinarith only [hscan_ov, hchild_time_sum, hwrite_le, hwrite_lin]
-    have hout_ge : h + 2 ≤ hCur + 3 := by dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr] at *; omega
+      wr_nlinarith only [hscan_ov, hchild_time_sum, hwrite_le, hwrite_lin]
+    have hout_ge : h + 2 ≤ hCur + 3 := by dsimp only [basePtr, ctxPtr, nextPtr, maskPtr, hrsPtr] at *; wr_omega
     have hend_out : hCur + 3 + words.length ≤ h + space := by
-      omega
-    have hwords_space_le' : words.length ≤ 6 + 2 * heapBud := by omega
+      wr_omega
+    have hwords_space_le' : words.length ≤ 6 + 2 * heapBud := by wr_omega
     have hfv_ans := hforest_valid.1
     have hfv_len := hforest_valid.2
     have houtLen_eq : outLen = words.length := by assumption
-    have hret_fit : hCur + 3 + outLen < 2 ^ w := by omega
+    have hret_fit : hCur + 3 + outLen < 2 ^ w := by wr_omega
     rw [houtLen_eq]
     sep_run
     have ht := Int.ofNat_le.mpr htime_ok
     rw [Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_add, Nat.cast_add,
       Nat.cast_ofNat, Nat.cast_ofNat] at ht
     rw [Nat.cast_ofNat]
-    linarith only [ht]
+    wr_linarith only [ht]
   · -- Branch 2: `G.n = 0`.
     have hGn0 : G.n = 0 := hcond
     let space := growForestSpace (R H.encode) splitSpaceCoeff G
-    have hspace_ge8 : 8 ≤ space := by unfold space growForestSpace; omega
-    have hsplit : space + r = 2 + (6 + (r + (space - 8))) := by omega
+    have hspace_ge8 : 8 ≤ space := by unfold space growForestSpace; wr_omega
+    have hsplit : space + r = 2 + (6 + (r + (space - 8))) := by wr_omega
     sep_apply (congrArg (Assn.free h) hsplit)
     sep_apply Assn.free_add' h 2 _
     sep_apply (show Assn.free h 2 = (h ↦ 0) * (h + 1 ↦ 0) by simp [Assn.free_succ])
@@ -850,9 +850,9 @@ theorem runGrowForest_meets {w : ℕ} {p : Program} {idx : String → ℕ} {spli
         Nat.le_add_left _ _
       have : 1 ≤ G.size + 1 := Nat.succ_pos _
       simp only [List.length_cons, List.length_nil]
-      nlinarith
+      wr_nlinarith
     have htime0 : 200 ≤ growForestTime (R H.encode) (L H.encode) splitTimeCoeff G := by
-      unfold growForestTime; omega
+      unfold growForestTime; wr_omega
     sep_apply (show (h + 1 ↦ 6) = (h + 1 ↦ ([1, 1, 0, 0, 1, 0] : List ℕ).length) from rfl)
     sep_run
     simp only [Nat.sub_self, Assn.block_zero, one_mul]

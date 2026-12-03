@@ -105,13 +105,13 @@ private theorem list_rotate_reverse {α : Type*} (L : List α) (k : ℕ) :
     (L.rotate k).reverse = L.reverse.rotate (L.length - k % L.length) := by
   by_cases hL : L.length = 0
   · rw [List.length_eq_zero_iff.mp hL]; simp
-  · have hpos : 0 < L.length := by omega
+  · have hpos : 0 < L.length := by wr_omega
     let m := k % L.length
     have hlt : m < L.length := Nat.mod_lt k hpos
     let A := L.take m
     let B := L.drop m
     have hAB : L = A ++ B := (List.take_append_drop m L).symm
-    have hA_len : A.length = m := by simp [A]; omega
+    have hA_len : A.length = m := by simp [A]; wr_omega
     have hB_len : B.reverse.length = L.length - m := by simp [B]
     have hrot : L.rotate k = B ++ A := by
       rw [← List.rotate_mod L k]
@@ -160,10 +160,10 @@ theorem nearMap_isNode_not_ports {v : ℕ} (hv : (nearMap I).IsNode v) : v ∉ s
     (sph.Γ_cyc (BandSphere.top n)) v).mp hv
   rcases hz with hout | hon
   · obtain ⟨w, hw, hlw⟩ := sph.port_flag hp
-    have hw_in0 : onChosenSide sph.M.toMap (sph.Γ ⟨0, by omega⟩) sph.fOpen w :=
+    have hw_in0 : onChosenSide sph.M.toMap (sph.Γ ⟨0, by wr_omega⟩) sph.fOpen w :=
       bs_symm (bs_of_sameFace hw)
     have hw_in : onChosenSide sph.M.toMap (sph.Γ (BandSphere.top n)) sph.fOpen w := by
-      rcases lt_or_eq_of_le (BandSphere.le_top (⟨0, by omega⟩ : Fin (3 * n + 2))) with hlt | heq
+      rcases lt_or_eq_of_le (BandSphere.le_top (⟨0, by wr_omega⟩ : Fin (3 * n + 2))) with hlt | heq
       · exact sph.Γ_nested _ _ hlt w hw_in0
       · exact heq ▸ hw_in0
     exact sph.not_both (BandSphere.top n) hw_in (bs_trans (sph.side_of_lab hlw hlz hoff) hout)
@@ -262,7 +262,7 @@ theorem exists_fOut_aligned :
   have hpos_ft : 0 < (ft I).length := by
     unfold ft letterHandleFt
     simp only [List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
-    have := I.W1.hΦ; omega
+    have := I.W1.hΦ; wr_omega
   have halign_from_rev : ∀ (f1 : Fin (nearMap I).F),
       (nearMap I).SameFace (e.f sph.fOut) f1 →
       (nearMap I).IsSimpleFace f1 →
@@ -282,7 +282,7 @@ theorem exists_fOut_aligned :
     have hlt := Nat.mod_lt m1 hpos_ft
     have hdiv := Nat.mod_add_div m1 (ft I).length
     have heq : m1 + s = ((ft I).length * (m1 / (ft I).length + 1)) + r0 := by
-      dsimp only [s]; rw [Nat.mul_add, Nat.mul_one]; omega
+      dsimp only [s]; rw [Nat.mul_add, Nat.mul_one]; wr_omega
     rw [heq, Nat.mul_add_mod]
   obtain ⟨r1, hr1 | hr1⟩ := I.ft_labs
   · let f1 := (nearMap I).t1 (e.f sph.fOut)

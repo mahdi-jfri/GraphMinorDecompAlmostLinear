@@ -75,28 +75,28 @@ theorem ConnChipStarInitIn.result_adj_iff {x : ConnChipStarInitIn} {q : ConnChip
   · rintro ⟨_,te,hte,hor⟩
     obtain ⟨htp,htm⟩ := (x.result_isActiveTE_iff h hS hlabels hTE).mp hte
     have h0 := x.result_centerEndpoint h hzeroN (e := te-1)
-    have h1 := x.result_leafEndpoint h hS hlabels hTE (e := te-1) (by omega)
+    have h1 := x.result_leafEndpoint h hS hlabels hTE (e := te-1) (by wr_omega)
     rw [Nat.sub_add_cancel htp] at h0 h1
     rcases hor with ⟨heu,hev⟩ | ⟨hev,heu⟩
-    · exact Or.inl ⟨by omega,by omega⟩
-    · exact Or.inr ⟨by omega,by omega⟩
+    · exact Or.inl ⟨by wr_omega,by wr_omega⟩
+    · exact Or.inr ⟨by wr_omega,by wr_omega⟩
   · intro hor
-    refine ⟨fun heq => by rw [heq] at hor; omega,?_⟩
+    refine ⟨fun heq => by rw [heq] at hor; wr_omega,?_⟩
     rcases hor with ⟨hu0,hv0⟩ | ⟨hu0,hv0⟩
-    · refine ⟨v.1,(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by omega,hv⟩,
+    · refine ⟨v.1,(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by wr_omega,hv⟩,
         Or.inl ⟨?_,?_⟩⟩
       · have h0 := x.result_centerEndpoint h hzeroN (e := v.1-1)
-        rw [Nat.sub_add_cancel (by omega)] at h0
+        rw [Nat.sub_add_cancel (by wr_omega)] at h0
         rw [h0,hu0]
-      · have h1 := x.result_leafEndpoint h hS hlabels hTE (e := v.1-1) (by omega)
-        rwa [Nat.sub_add_cancel (by omega)] at h1
-    · refine ⟨u.1,(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by omega,hu⟩,
+      · have h1 := x.result_leafEndpoint h hS hlabels hTE (e := v.1-1) (by wr_omega)
+        rwa [Nat.sub_add_cancel (by wr_omega)] at h1
+    · refine ⟨u.1,(x.result_isActiveTE_iff h hS hlabels hTE).mpr ⟨by wr_omega,hu⟩,
         Or.inr ⟨?_,?_⟩⟩
       · have h0 := x.result_centerEndpoint h hzeroN (e := u.1-1)
-        rw [Nat.sub_add_cancel (by omega)] at h0
+        rw [Nat.sub_add_cancel (by wr_omega)] at h0
         rw [h0,hv0]
-      · have h1 := x.result_leafEndpoint h hS hlabels hTE (e := u.1-1) (by omega)
-        rwa [Nat.sub_add_cancel (by omega)] at h1
+      · have h1 := x.result_leafEndpoint h hS hlabels hTE (e := u.1-1) (by wr_omega)
+        rwa [Nat.sub_add_cancel (by wr_omega)] at h1
 
 /-- The completed initial star's active graph is a tree. -/
 theorem ConnChipStarInitIn.result_isTree {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -107,8 +107,8 @@ theorem ConnChipStarInitIn.result_isTree {x : ConnChipStarInitIn} {q : ConnChipS
     (hzeroN : x.loop.S.hNode = List.replicate (2*x.loop.S.capTE) 0) :
     (x.result q).activeTree.IsTree := by
   have hcap : (x.result q).capN = x.loop.S.capN := by rw [x.result_eq h]; rfl
-  let c : (x.result q).ActiveNode := ⟨0,by rw [hcap]; omega,by
-    rw [x.result_active h hlabels hzeroA (by omega)]
+  let c : (x.result q).ActiveNode := ⟨0,by rw [hcap]; wr_omega,by
+    rw [x.result_active h hlabels hzeroA (by wr_omega)]
     exact ite_eq_left (Nat.zero_le _)⟩
   apply isTree_of_center c
   intro u v

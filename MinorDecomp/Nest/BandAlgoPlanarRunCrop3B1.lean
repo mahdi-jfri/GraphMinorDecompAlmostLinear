@@ -38,8 +38,8 @@ private lemma lpC3B1_graph_enc_len (G : Graph) : G.encode.length = 2 + 2 * G.edg
   have hflat : ∀ es : List (ℕ × ℕ), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
     intro es; induction es with
     | nil => simp
-    | cons _ _ ih => simp [ih]; omega
-  simp [Graph.encode, encPairs, hflat]; omega
+    | cons _ _ ih => simp [ih]; wr_omega
+  simp [Graph.encode, encPairs, hflat]; wr_omega
 
 private lemma lpC3B1_cropBanks_mem_len (Ω : List ℕ) (x0 xL yF yL : ℕ) :
     (∀ v ∈ (cropBanksDet Ω x0 xL yF yL).1, v ∈ Ω) ∧
@@ -49,8 +49,8 @@ private lemma lpC3B1_cropBanks_mem_len (Ω : List ℕ) (x0 xL yF yL : ℕ) :
   unfold cropBanksDet
   refine ⟨fun v hv => List.mem_rotate.mp (List.mem_of_mem_take hv),
     fun v hv => List.mem_rotate.mp (List.mem_of_mem_drop (List.mem_of_mem_take hv)), ?_, ?_⟩
-  · simp only [List.length_take, List.length_rotate]; omega
-  · simp only [List.length_take, List.length_drop, List.length_rotate]; omega
+  · simp only [List.length_take, List.length_rotate]; wr_omega
+  · simp only [List.length_take, List.length_drop, List.length_rotate]; wr_omega
 
 private lemma lpC3B1_Xsub_Ysub_eq (I : Lemma107PlanarInput) (rf : PlanarCropRunFacts I) :
     let cr := planarCropDet I
@@ -92,8 +92,8 @@ private lemma lpC3B1_free_split (cur F lG nG mG : ℕ) :
       Assn.free (cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2) 2 *
       Assn.free (cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4) nG *
       Assn.free (cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4) 4 := by
-  symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; omega
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma lpC3B1_rearr
     (aOnC aSide aSideB aCycA aKF aKFF aOTN aT0 aT0F aT1 aT1F aT2 aT2F aNL aNLF
@@ -111,7 +111,7 @@ private lemma lpC3B1_blk_of_pair {p n k : ℕ} {xs : List ℕ}
     (hL : xs.length = k) (hk : k ≤ n) :
     Assn.list p xs * Assn.free (p + k) (n - k) ≤ Assn.block p n := by
   have h := lpCS_bstep' (Assn.list_le_block hL) (Assn.free_le_block (p + k) (n - k)) rfl
-  rwa [show k + (n - k) = n by omega] at h
+  rwa [show k + (n - k) = n by wr_omega] at h
 
 /-! ## 2. Sub-Procedure `lpCropCallMain` (1 Call: `bandCropMain`) -/
 
@@ -345,14 +345,14 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   dsimp only [lpCropCallMainCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length; set F := I.T.map.F
-  set nG := I.S.graph.n; set mG := I.S.graph.m
-  set cr := planarCropDet I with hcr_def
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set E := I.enc.length; wr_set F := I.T.map.F
+  wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩) with hFg_def
-  set lG := Fg.length
-  set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set lG := Fg.length
+  wr_set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
   have hE10 : 10 ≤ E := hb.hE_pos
   have hF_le : F ≤ E := hb.hF; have hn_le : nG ≤ E := hb.hn; have hm_le : mG ≤ E := hb.hm
   have hlG_le : lG ≤ F := rf.hrawG_len
@@ -361,13 +361,13 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   have hP0 : I.parts.getD 0 [] = encParts cylPs := by rw [hcyl_def]; exact (lpCO_parts_get I).1
   have hCpL : cylPs.length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := lpCS_cyl_len I
   have hCpE_ge : cylPs.length + 2 ≤ (encParts cylPs).length := by
-    have := encParts_length cylPs; omega
+    have := encParts_length cylPs; wr_omega
   have hCG : cylPs.getD 1 [] = I.S.graph.encode := by
     rw [hcyl_def]; exact cylParts_getD_graph I.T I.hR I.arcChoice I.hN I.P
   have hps0_le : partStart I.parts 0 + (encParts cylPs).length ≤ E := by
-    have h := partStart_add_le I.parts (i := 0) (by omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
+    have h := partStart_add_le I.parts (i := 0) (by wr_omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
   have hpsG_le : partStart cylPs 1 + I.S.graph.encode.length ≤ (encParts cylPs).length := by
-    have h := partStart_add_le cylPs (i := 1) (by omega); rw [hCG] at h; exact h
+    have h := partStart_add_le cylPs (i := 1) (by wr_omega); rw [hCG] at h; exact h
   have hΓg_val : Γg.map Fin.val = cr.Γ_gFlags := rf.hΓg_val
   have hΓgL : Γg.length = lG := by
     have h1 : Γg.length = cr.Γ_gFlags.length := by rw [← List.length_map Fin.val, hΓg_val]
@@ -388,7 +388,7 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   obtain ⟨hXsub_eq, hYsub_eq⟩ := lpC3B1_Xsub_Ysub_eq I rf
   have hsp : lpCropCallMainSpace ⟨I, hg, hr0, ptS, ptO, pVM0, pEM0, pMC0⟩ =
       9 * F + 5 * lG + 3 * nG + 4 * mG + 8 := rfl
-  have hcurW : cur + (9 * F + 5 * lG + 3 * nG + 4 * mG + 8) < 2 ^ w := by rw [hsp] at hcurFit; omega
+  have hcurW : cur + (9 * F + 5 * lG + 3 * nG + 4 * mG + 8) < 2 ^ w := by rw [hsp] at hcurFit; wr_omega
   have hkeptV_le : cr.keptV.length ≤ nG := by
     dsimp only [cr, planarCropDet, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp [nG])
   have hkeptE_le : cr.keptE.length ≤ mG := by
@@ -426,27 +426,27 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   sep_apply (show Assn.free pCD 18 = Assn.list pCD (List.replicate 18 0) from rfl)
   -- Read `pG` from `I.enc` and focus `I.S.graph.encode`
   sep_step
-  have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by omega) rfl _)
+  have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by wr_omega) rfl _)
   subst ha0'; clear ha0
   sep_step; subst hpCyl
-  set pCyl0 := inPtr + partStart I.parts 0
+  wr_set pCyl0 := inPtr + partStart I.parts 0
   sep_apply (show Assn.list inPtr I.enc =
       Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl0 (encParts cylPs) *
       Assn.list (pCyl0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) by
-    simpa only [hE_enc, hP0, pCyl0] using lp_encParts_focus inPtr I.parts (i := 0) (by omega))
+    simpa only [hE_enc, hP0, pCyl0] using lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega))
   sep_step
-  have haG' : aG = partStart cylPs 1 := haG.trans (lpCO_enc_part_get cylPs (i := 1) (by omega) rfl _)
+  have haG' : aG = partStart cylPs 1 := haG.trans (lpCO_enc_part_get cylPs (i := 1) (by wr_omega) rfl _)
   subst haG'; clear haG
   sep_step; subst hpG
-  set sG := partStart cylPs 1
+  wr_set sG := partStart cylPs 1
   sep_apply (show Assn.list pCyl0 (encParts cylPs) =
       Assn.list pCyl0 ((encParts cylPs).take sG) *
       Assn.list (pCyl0 + sG) I.S.graph.encode *
       Assn.list (pCyl0 + sG + I.S.graph.encode.length)
         ((encParts cylPs).drop (sG + I.S.graph.encode.length)) by
-    simpa only [hCG, sG] using lp_encParts_focus pCyl0 cylPs (i := 1) (by omega))
+    simpa only [hCG, sG] using lp_encParts_focus pCyl0 cylPs (i := 1) (by wr_omega))
   -- Read `pSD`, `pOD`, `pMD`
   sep_step; simp only [List.getElem_cons_zero] at hpT0_1; subst hpT0_1
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpT1_1; subst hpT1_1
@@ -471,47 +471,47 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   have hpMC_eq : pMC0 = pMCI0Old := hpMCI0Old.symm; subst hpMC_eq; clear hpMCI0Old
   -- Compute buffer pointers
   sep_step
-  sep_step; have hpTk : pTank = cur + F := by omega
+  sep_step; have hpTk : pTank = cur + F := by wr_omega
   subst hpTk; clear hpTank
-  sep_step; have hpCA : pCycA = cur + 3 * F := by omega
+  sep_step; have hpCA : pCycA = cur + 3 * F := by wr_omega
   subst hpCA; clear hpCycA
-  sep_step; have hpKF : pKeptF = cur + 3 * F + lG := by omega
+  sep_step; have hpKF : pKeptF = cur + 3 * F + lG := by wr_omega
   subst hpKF; clear hpKeptF
-  sep_step; have hpOT : pOTN = cur + 4 * F + lG := by omega
+  sep_step; have hpOT : pOTN = cur + 4 * F + lG := by wr_omega
   subst hpOT; clear hpOTN
-  sep_step; have hpN0 : pNT0 = cur + 5 * F + lG := by omega
+  sep_step; have hpN0 : pNT0 = cur + 5 * F + lG := by wr_omega
   subst hpN0; clear hpNT0
-  sep_step; have hpN1 : pNT1 = cur + 6 * F + lG := by omega
+  sep_step; have hpN1 : pNT1 = cur + 6 * F + lG := by wr_omega
   subst hpN1; clear hpNT1
-  sep_step; have hpN2 : pNT2 = cur + 7 * F + lG := by omega
+  sep_step; have hpN2 : pNT2 = cur + 7 * F + lG := by wr_omega
   subst hpN2; clear hpNT2
-  sep_step; have hpNL : pNLab = cur + 8 * F + lG := by omega
+  sep_step; have hpNL : pNLab = cur + 8 * F + lG := by wr_omega
   subst hpNL; clear hpNLab
-  sep_step; have hpKV : pKeptV = cur + 9 * F + lG := by omega
+  sep_step; have hpKV : pKeptV = cur + 9 * F + lG := by wr_omega
   subst hpKV; clear hpKeptV
-  sep_step; have hpVI : pVInv = cur + 9 * F + lG + nG := by omega
+  sep_step; have hpVI : pVInv = cur + 9 * F + lG + nG := by wr_omega
   subst hpVI; clear hpVInv
-  sep_step; have hpKE : pKeptE = cur + 9 * F + lG + 2 * nG := by omega
+  sep_step; have hpKE : pKeptE = cur + 9 * F + lG + 2 * nG := by wr_omega
   subst hpKE; clear hpKeptE
-  sep_step; have hpEI : pEInv = cur + 9 * F + lG + 2 * nG + mG := by omega
+  sep_step; have hpEI : pEInv = cur + 9 * F + lG + 2 * nG + mG := by wr_omega
   subst hpEI; clear hpEInv
-  sep_step; have hpGO : pGOut = cur + 9 * F + lG + 2 * nG + 2 * mG := by omega
+  sep_step; have hpGO : pGOut = cur + 9 * F + lG + 2 * nG + 2 * mG := by wr_omega
   subst hpGO; clear hpGOut
-  sep_step; have hpSi : pSites = cur + 9 * F + lG + 2 * nG + 4 * mG + 2 := by omega
+  sep_step; have hpSi : pSites = cur + 9 * F + lG + 2 * nG + 4 * mG + 2 := by wr_omega
   subst hpSi; clear hpSites
-  sep_step; have hpRo : pRot = cur + 9 * F + 2 * lG + 2 * nG + 4 * mG + 2 := by omega
+  sep_step; have hpRo : pRot = cur + 9 * F + 2 * lG + 2 * nG + 4 * mG + 2 := by wr_omega
   subst hpRo; clear hpRot
-  sep_step; have hpXg' : pXg = cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2 := by omega
+  sep_step; have hpXg' : pXg = cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2 := by wr_omega
   subst hpXg'; clear hpXg
-  sep_step; have hpYg' : pYg = cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2 := by omega
+  sep_step; have hpYg' : pYg = cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2 := by wr_omega
   subst hpYg'; clear hpYg
-  sep_step; have hpLe : pLens = cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2 := by omega
+  sep_step; have hpLe : pLens = cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2 := by wr_omega
   subst hpLe; clear hpLens
-  sep_step; have hpMI : pMCI0 = cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4 := by omega
+  sep_step; have hpMI : pMCI0 = cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4 := by wr_omega
   subst hpMI; clear hpMCI0
-  sep_step; have hpMe : pMeta = cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4 := by omega
+  sep_step; have hpMe : pMeta = cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4 := by wr_omega
   subst hpMe; clear hpMeta
-  sep_step; have hret : retCur = cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 := by omega
+  sep_step; have hret : retCur = cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 := by wr_omega
   subst hret; clear hretCur
   -- Split `Assn.free cur` right before `bandCropMain`, prepare tank and `Γg.map Fin.val`
   sep_apply (show Assn.free cur (lpCropCallMainSpace ⟨I, hg, hr0, ptS, ptO, pVM0, pEM0, pMC0⟩) =
@@ -549,13 +549,13 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
       Assn.list (pCyl0 + sG + I.S.graph.encode.length)
         ((encParts cylPs).drop (sG + I.S.graph.encode.length)) =
       Assn.list pCyl0 (encParts cylPs) by
-    simpa only [hCG, sG] using (lp_encParts_focus pCyl0 cylPs (i := 1) (by omega)).symm)
+    simpa only [hCG, sG] using (lp_encParts_focus pCyl0 cylPs (i := 1) (by wr_omega)).symm)
   sep_apply (show Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl0 (encParts cylPs) *
       Assn.list (pCyl0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) =
       Assn.list inPtr I.enc by
-    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by omega)).symm)
+    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega)).symm)
   -- Store the 18 pointers at `pCD + 0..17`
   dsimp only [List.replicate]
   sep_step; dsimp only [List.set_cons_zero]
@@ -577,33 +577,33 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Build `Q` and block witness
-  set pTank := cur + F
-  set pCycA := cur + 3 * F
-  set pKeptF := cur + 3 * F + lG
-  set pOTN := cur + 4 * F + lG
-  set pNT0 := cur + 5 * F + lG
-  set pNT1 := cur + 6 * F + lG
-  set pNT2 := cur + 7 * F + lG
-  set pNLab := cur + 8 * F + lG
-  set pKeptV := cur + 9 * F + lG
-  set pVInv := cur + 9 * F + lG + nG
-  set pKeptE := cur + 9 * F + lG + 2 * nG
-  set pEInv := cur + 9 * F + lG + 2 * nG + mG
-  set pGOut := cur + 9 * F + lG + 2 * nG + 2 * mG
-  set pSites := cur + 9 * F + lG + 2 * nG + 4 * mG + 2
-  set pRot := cur + 9 * F + 2 * lG + 2 * nG + 4 * mG + 2
-  set pXg := cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
-  set pYg := cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
-  set pLens := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
-  set pMCI0 := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
-  set pMeta := cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
-  set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag
-  set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g
+  wr_set pTank := cur + F
+  wr_set pCycA := cur + 3 * F
+  wr_set pKeptF := cur + 3 * F + lG
+  wr_set pOTN := cur + 4 * F + lG
+  wr_set pNT0 := cur + 5 * F + lG
+  wr_set pNT1 := cur + 6 * F + lG
+  wr_set pNT2 := cur + 7 * F + lG
+  wr_set pNLab := cur + 8 * F + lG
+  wr_set pKeptV := cur + 9 * F + lG
+  wr_set pVInv := cur + 9 * F + lG + nG
+  wr_set pKeptE := cur + 9 * F + lG + 2 * nG
+  wr_set pEInv := cur + 9 * F + lG + 2 * nG + mG
+  wr_set pGOut := cur + 9 * F + lG + 2 * nG + 2 * mG
+  wr_set pSites := cur + 9 * F + lG + 2 * nG + 4 * mG + 2
+  wr_set pRot := cur + 9 * F + 2 * lG + 2 * nG + 4 * mG + 2
+  wr_set pXg := cur + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
+  wr_set pYg := cur + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
+  wr_set pLens := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
+  wr_set pMCI0 := cur + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
+  wr_set pMeta := cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
+  wr_set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag
+  wr_set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g
   have hMoutF_le : cr.M_out.F ≤ F := by
     rw [← hMout_eq, hKF_eq]; simp [concretePeelMap, F]
     exact le_trans (List.length_filter_le _ _) (by simp)
   have hKFL : keptF.length = cr.M_out.F := by rw [← hMout_eq, hKF_eq]; rfl
-  set Q : Assn :=
+  wr_set Q : Assn :=
     Assn.list cur (cycleMarkArray I.T.map.toMap Γg) *
     Assn.block (pTank + F) F *
     Assn.free (pKeptF + cr.M_out.F) (F - cr.M_out.F) *
@@ -665,7 +665,7 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
     have b12 : Assn.list pEInv eInv ≤ Assn.block pEInv mG := Assn.list_le_block (by assumption)
     have b13 : Assn.list pGOut cr.S_g.graph.encode *
         Assn.free (pGOut + (2 + 2 * cr.keptE.length)) (2 + 2 * mG - (2 + 2 * cr.keptE.length)) ≤
-        Assn.block pGOut (2 + 2 * mG) := lpC3B1_blk_of_pair hSgG_len (by omega)
+        Assn.block pGOut (2 + 2 * mG) := lpC3B1_blk_of_pair hSgG_len (by wr_omega)
     have b14 : Assn.list pSites cr.S_g.sites ≤ Assn.block pSites lG :=
       Assn.list_le_block hSgSites_len
     have b15 : Assn.list pRot (cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)) ≤ Assn.block pRot lG :=
@@ -685,14 +685,14 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
     rw [lpC3B1_rearr]
     rw [hsp, show 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 =
       F + (F + F) + lG + F + F + F + F + F + F + nG + nG + mG + mG + (2 + 2 * mG) +
-        lG + lG + lG + lG + 2 + nG + 4 by omega]
+        lG + lG + lG + lG + 2 + nG + 4 by wr_omega]
     exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
       (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
       (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
-      (lpCS_bstep' (lpCS_bstep' b0 b1 (by omega)) b2 (by omega)) b3 (by omega)) b4 (by omega))
-      b5 (by omega)) b6 (by omega)) b7 (by omega)) b8 (by omega)) b9 (by omega)) b10 (by omega))
-      b11 (by omega)) b12 (by omega)) b13 (by omega)) b14 (by omega)) b15 (by omega))
-      b16 (by omega)) b17 (by omega)) b18 (by omega)) b19 (by omega)) b20 (by omega)
+      (lpCS_bstep' (lpCS_bstep' b0 b1 (by wr_omega)) b2 (by wr_omega)) b3 (by wr_omega)) b4 (by wr_omega))
+      b5 (by wr_omega)) b6 (by wr_omega)) b7 (by wr_omega)) b8 (by wr_omega)) b9 (by wr_omega)) b10 (by wr_omega))
+      b11 (by wr_omega)) b12 (by wr_omega)) b13 (by wr_omega)) b14 (by wr_omega)) b15 (by wr_omega))
+      b16 (by wr_omega)) b17 (by wr_omega)) b18 (by wr_omega)) b19 (by wr_omega)) b20 (by wr_omega)
   -- Return
   refine SE.ret (v := cur + 9 * F + 5 * lG + 3 * nG + 4 * mG + 8) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropCallMainSpec]
@@ -708,6 +708,6 @@ public theorem lpCropCallMain_meets {w : ℕ} {prog : Program} {fn cropMainP : �
       markCycleFlagsCost, traceSideScanCost, alignCycleBySideCost, collectKeptFlagsCost,
       copyPeeledTablesCost, rewirePeelT1Cost, cropAscCompactCost, cropCompactGraphCost,
       cropMapIdxSliceCost, cropExtractBanksCost, cropPullVertMaskCost]
-    try omega
+    try wr_omega
 
 end MinorDecomp

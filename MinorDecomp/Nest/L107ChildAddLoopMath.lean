@@ -75,16 +75,16 @@ private lemma faceStep_iter_inj_lt {M : Map} (hM : M.IsClosed) (r : Fin M.F) {a 
       apply hinj.iterate a
       rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]
       exact heq.symm
-    have hle := Function.IsPeriodicPt.minimalPeriod_le (by omega : 0 < b - a) hper
+    have hle := Function.IsPeriodicPt.minimalPeriod_le (by wr_omega : 0 < b - a) hper
     change M.faceLength r ≤ b - a at hle
-    omega
+    wr_omega
   · have hper : M.faceStep^[a - b] r = r := by
       apply hinj.iterate b
       rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]
       exact heq
-    have hle := Function.IsPeriodicPt.minimalPeriod_le (by omega : 0 < a - b) hper
+    have hle := Function.IsPeriodicPt.minimalPeriod_le (by wr_omega : 0 < a - b) hper
     change M.faceLength r ≤ a - b at hle
-    omega
+    wr_omega
 
 public section
 
@@ -119,10 +119,10 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
   have hnode : ∀ v, M'.IsNode v ↔ M.IsNode v := fun v => BaseMap.addLoop_isNode_iff BM x v
   have ht1_new2 : M'.t1 M.toMap.newFlag2 = M.toMap.newFlag3 := by
     change (M.toMap.addLoop x).t1 M.toMap.newFlag2 = M.toMap.newFlag3
-    simp [Map.addLoop, Map.newFlag2, show ¬ M.F + 2 < M.F by omega]
+    simp [Map.addLoop, Map.newFlag2, show ¬ M.F + 2 < M.F by wr_omega]
   have ht1_new3 : M'.t1 M.toMap.newFlag3 = M.toMap.newFlag2 := by
     change (M.toMap.addLoop x).t1 M.toMap.newFlag3 = M.toMap.newFlag2
-    simp [Map.addLoop, Map.newFlag3, show ¬ M.F + 3 < M.F by omega]
+    simp [Map.addLoop, Map.newFlag3, show ¬ M.F + 3 < M.F by wr_omega]
   have ht1_other : ∀ w : Fin M.F, w ≠ x → w ≠ M.t1 x → M'.t1 (emb w) = emb (M.t1 w) :=
     fun w h1 h2 => by
       change (M.toMap.addLoop x).t1 (M.toMap.oldFlag w) = M.toMap.oldFlag (M.t1 w)
@@ -200,10 +200,10 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
           | zero => intro _; rfl
           | succ j ih =>
             intro hj
-            rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by omega)]
+            rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by wr_omega)]
             apply hstep_gen _ (hnot_x j)
-            intro heq; have hmod := (ht1x_eq j (by omega)).mp heq
-            rw [Nat.mod_eq_of_lt hj] at hmod; omega
+            intro heq; have hmod := (ht1x_eq j (by wr_omega)).mp heq
+            rw [Nat.mod_eq_of_lt hj] at hmod; wr_omega
         exact ⟨emb r, hsf_host_r, pos, hsm, fun i => by rw [hfl_r']; exact Nat.lt_succ_of_lt (hlt i),
           fun i => by rw [hiter (pos i) (hlt i), hlab_old, hlab i]⟩
       · have hiter_lo : ∀ j < k, M'.faceStep^[j] (emb r) = emb (M.faceStep^[j] r) := by
@@ -211,13 +211,13 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
           | zero => intro _; rfl
           | succ j ih =>
             intro hj
-            rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by omega)]
+            rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by wr_omega)]
             apply hstep_gen _ (hnot_x j)
-            intro heq; have hmod := (ht1x_eq j (by omega)).mp heq
-            rw [Nat.mod_eq_of_lt (by omega)] at hmod; omega
+            intro heq; have hmod := (ht1x_eq j (by wr_omega)).mp heq
+            rw [Nat.mod_eq_of_lt (by wr_omega)] at hmod; wr_omega
         have hstep_km1 : M'.faceStep (emb (M.faceStep^[k - 1] r)) = M.toMap.newFlag1 := by
           have ht0_eq : M.t0 (M.faceStep^[k - 1] r) = M.t1 x :=
-            (ht1x_eq (k - 1) (by omega)).mpr (by rw [show k - 1 + 1 = k by omega, Nat.mod_eq_of_lt hkL])
+            (ht1x_eq (k - 1) (by wr_omega)).mpr (by rw [show k - 1 + 1 = k by wr_omega, Nat.mod_eq_of_lt hkL])
           change M'.t1 (M'.t0 (emb (M.faceStep^[k - 1] r))) = M.toMap.newFlag1
           rw [show M'.t0 (emb _) = emb (M.t0 _) from M.toMap.extT0_old _, ht0_eq]
           change (M.toMap.addLoop x).t1 (M.toMap.oldFlag (M.t1 x)) = M.toMap.newFlag1
@@ -229,27 +229,27 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
           simp [Map.addLoop, Map.newFlag0]
         have hiter_k : M'.faceStep^[k + 1] (emb r) = emb (M.faceStep^[k] r) := by
           rw [Function.iterate_succ_apply',
-            show M'.faceStep^[k] (emb r) = M'.faceStep^[k - 1 + 1] (emb r) by congr 1; omega,
-            Function.iterate_succ_apply', hiter_lo (k - 1) (by omega), hstep_km1, hstep_new1, hxk]
+            show M'.faceStep^[k] (emb r) = M'.faceStep^[k - 1 + 1] (emb r) by congr 1; wr_omega,
+            Function.iterate_succ_apply', hiter_lo (k - 1) (by wr_omega), hstep_km1, hstep_new1, hxk]
         have hiter_hi : ∀ d, k + d < L → M'.faceStep^[k + d + 1] (emb r) = emb (M.faceStep^[k + d] r) := by
           intro d; induction d with
           | zero => intro _; simpa using hiter_k
           | succ d ih =>
             intro hd
-            rw [show k + (d + 1) + 1 = (k + d + 1) + 1 by omega, Function.iterate_succ_apply',
-              ih (by omega), show k + (d + 1) = (k + d) + 1 by omega, Function.iterate_succ_apply']
+            rw [show k + (d + 1) + 1 = (k + d + 1) + 1 by wr_omega, Function.iterate_succ_apply',
+              ih (by wr_omega), show k + (d + 1) = (k + d) + 1 by wr_omega, Function.iterate_succ_apply']
             apply hstep_gen _ (hnot_x (k + d))
-            intro heq; have hmod := (ht1x_eq (k + d) (by omega)).mp heq
-            rw [Nat.mod_eq_of_lt (by omega : k + d + 1 < L)] at hmod; omega
+            intro heq; have hmod := (ht1x_eq (k + d) (by wr_omega)).mp heq
+            rw [Nat.mod_eq_of_lt (by wr_omega : k + d + 1 < L)] at hmod; wr_omega
         let pos' : Fin ω.length → ℕ := fun i => if pos i < k then pos i else pos i + 1
         refine ⟨emb r, hsf_host_r, pos',
-          fun i j hij => by have hp := hsm hij; dsimp only [pos']; split_ifs <;> omega,
-          fun i => by have hp := hlt i; rw [hfl_r']; dsimp only [pos']; split_ifs <;> omega,
+          fun i j hij => by have hp := hsm hij; dsimp only [pos']; split_ifs <;> wr_omega,
+          fun i => by have hp := hlt i; rw [hfl_r']; dsimp only [pos']; split_ifs <;> wr_omega,
           fun i => by
             dsimp only [pos']; split_ifs with hlti
             · rw [hiter_lo (pos i) hlti, hlab_old, hlab i]
-            · have hhi := hiter_hi (pos i - k) (by have := hlt i; omega)
-              rw [show k + (pos i - k) = pos i by omega] at hhi
+            · have hhi := hiter_hi (pos i - k) (by have := hlt i; wr_omega)
+              rw [show k + (pos i - k) = pos i by wr_omega] at hhi
               rw [hhi, hlab_old, hlab i]⟩
     · have horb' : M.SameFaceOrbit r (M.t0 x) := hM.1.sameFaceOrbit_t0_iff.mp horb
       obtain ⟨k, hkL, hxk⟩ := hM.1.exists_lt_faceLength_of_sameFaceOrbit horb'
@@ -271,8 +271,8 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
         | zero => intro _; rfl
         | succ j ih =>
           intro hj
-          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by omega)]
-          apply hstep_gen _ (fun heq => by have := (hx_eq j (by omega)).mp heq; omega) (hnot_t1x j)
+          rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih (by wr_omega)]
+          apply hstep_gen _ (fun heq => by have := (hx_eq j (by wr_omega)).mp heq; wr_omega) (hnot_t1x j)
       have hstep_k : M'.faceStep (emb (M.faceStep^[k] r)) = M.toMap.newFlag0 := by
         change M'.t1 (M'.t0 (emb (M.faceStep^[k] r))) = M.toMap.newFlag0
         rw [show M'.t0 (emb _) = emb (M.t0 _) from M.toMap.extT0_old _, hxk, hM.1.t0_t0]
@@ -292,20 +292,20 @@ theorem l107ChildAddLoop_spec {M : NodeMap} (hM : M.IsValid) {f_host x : Fin M.F
         | zero => intro _; simpa using hiter_kp1
         | succ d ih =>
           intro hd
-          rw [show k + 1 + (d + 1) + 1 = (k + 1 + d + 1) + 1 by omega, Function.iterate_succ_apply',
-            ih (by omega), show k + 1 + (d + 1) = (k + 1 + d) + 1 by omega,
+          rw [show k + 1 + (d + 1) + 1 = (k + 1 + d + 1) + 1 by wr_omega, Function.iterate_succ_apply',
+            ih (by wr_omega), show k + 1 + (d + 1) = (k + 1 + d) + 1 by wr_omega,
             Function.iterate_succ_apply']
-          apply hstep_gen _ (fun heq => by have := (hx_eq (k + 1 + d) (by omega)).mp heq; omega)
+          apply hstep_gen _ (fun heq => by have := (hx_eq (k + 1 + d) (by wr_omega)).mp heq; wr_omega)
             (hnot_t1x (k + 1 + d))
       let pos' : Fin ω.length → ℕ := fun i => if pos i ≤ k then pos i else pos i + 1
       refine ⟨emb r, hsf_host_r, pos',
-        fun i j hij => by have hp := hsm hij; dsimp only [pos']; split_ifs <;> omega,
-        fun i => by have hp := hlt i; rw [hfl_r']; dsimp only [pos']; split_ifs <;> omega,
+        fun i j hij => by have hp := hsm hij; dsimp only [pos']; split_ifs <;> wr_omega,
+        fun i => by have hp := hlt i; rw [hfl_r']; dsimp only [pos']; split_ifs <;> wr_omega,
         fun i => by
           dsimp only [pos']; split_ifs with hlei
           · rw [hiter_lo (pos i) hlei, hlab_old, hlab i]
-          · have hhi := hiter_hi (pos i - (k + 1)) (by have := hlt i; omega)
-            rw [show k + 1 + (pos i - (k + 1)) = pos i by omega] at hhi
+          · have hhi := hiter_hi (pos i - (k + 1)) (by have := hlt i; wr_omega)
+            rw [show k + 1 + (pos i - (k + 1)) = pos i by wr_omega] at hhi
             rw [hhi, hlab_old, hlab i]⟩
   have hunt_mem : ∀ u : Fin M.F, ¬ M.SameFace f_host u →
       ∀ z : Fin M'.F, M'.SameFace (emb u) z → ∃ w : Fin M.F, z = emb w ∧ M.SameFace u w := by

@@ -68,7 +68,7 @@ private theorem je_pull_free_to_tank {w : ℕ} {p : Program} {names : List Strin
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -89,7 +89,7 @@ private theorem je_adj_le_block {o b n : ℕ} {G : ℕ → List ℕ} {tot : ℕ}
   have h1 : Assn.list o (offsets n G) ≤ Assn.block o (n + 1) :=
     Assn.list_le_block (length_offsets n G)
   have h2 : Assn.list (o + n + 1) (targets n G) ≤ Assn.block (o + (n + 1)) tot := by
-    rw [show o + (n + 1) = o + n + 1 by omega]
+    rw [show o + (n + 1) = o + n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, htot])
   exact le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (Assn.block_add o (n + 1) tot).symm)
 
@@ -108,9 +108,9 @@ private lemma tx_paths_length_le_encode (P : Transaction) :
     | nil => simp
     | cons Q qs ih =>
       have hQ : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
-      simp only [List.length_cons, List.flatMap_cons, List.length_append]; omega
+      simp only [List.length_cons, List.flatMap_cons, List.length_append]; wr_omega
   simp only [Transaction.encode, List.length_cons]
-  have := haux P.paths; omega
+  have := haux P.paths; wr_omega
 
 /-! ## Pure alignment & orientation lemmas for `flatPrepareInnerLabels` -/
 
@@ -144,8 +144,8 @@ private lemma list_rotate_reverse_eq_reverse_rotate (l : List ℕ) (d : ℕ) :
     (l.rotate d).reverse = l.reverse.rotate ((l.length - d % l.length) % l.length) := by
   by_cases hL : l.length = 0
   · cases l with | nil => rfl | cons _ _ => simp at hL
-  · set L := l.length
-    have hLpos : 0 < L := by omega
+  · wr_set L := l.length
+    have hLpos : 0 < L := by wr_omega
     refine List.ext_getElem (by simp) fun i hi1 hi2 => ?_
     rw [List.getElem_reverse, List.getElem_rotate, List.getElem_rotate, List.getElem_reverse]
     simp only [List.length_rotate, List.length_reverse]
@@ -160,14 +160,14 @@ private lemma list_rotate_reverse_eq_reverse_rotate (l : List ℕ) (d : ℕ) :
         if L - 1 - i + d % L < L then L - 1 - i + d % L else L - 1 - i + d % L - L := by
       split_ifs with h
       · exact Nat.mod_eq_of_lt h
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
     have hB : (i + (L - d % L)) % L =
         if i + (L - d % L) < L then i + (L - d % L) else i + (L - d % L) - L := by
       split_ifs with h
       · exact Nat.mod_eq_of_lt h
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
     rw [hA, hB]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 private lemma ring0_rot_or_rev_aligned
     {S : Society} {R : Rendition} {T : TracedMap S R}
@@ -181,18 +181,18 @@ private lemma ring0_rot_or_rev_aligned
     ∃ k : ℕ, (C r0).verts = target.rotate k ∨ (C r0).verts = target.reverse.rotate k := by
   intro r0 target
   have hL3 : 3 ≤ (D.ringCyc r0).verts.length := by
-    have h01 := D.hc_strict r0 (show (⟨0, by omega⟩ : Fin (2 * w)) < ⟨1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-    have h12 := D.hc_strict r0 (show (⟨1, by omega⟩ : Fin (2 * w)) < ⟨2, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-    have hb0 := D.hc_bounds r0 ⟨0, by omega⟩
-    have hb1 := D.hc_bounds r0 ⟨1, by omega⟩
-    have hb2 := D.hc_bounds r0 ⟨2, by omega⟩
-    omega
+    have h01 := D.hc_strict r0 (show (⟨0, by wr_omega⟩ : Fin (2 * w)) < ⟨1, by wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+    have h12 := D.hc_strict r0 (show (⟨1, by wr_omega⟩ : Fin (2 * w)) < ⟨2, by wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+    have hb0 := D.hc_bounds r0 ⟨0, by wr_omega⟩
+    have hb1 := D.hc_bounds r0 ⟨1, by wr_omega⟩
+    have hb2 := D.hc_bounds r0 ⟨2, by wr_omega⟩
+    wr_omega
   have htLen : target.length = (D.ringCyc r0).verts.length := List.length_rotate _ _
-  refine ⟨by omega, ?_⟩
+  refine ⟨by wr_omega, ?_⟩
   obtain ⟨k, hk | hk⟩ := cycle_verts_rot_or_rev (D.hringCyc_isCycle r0) (hN.grounded r0).1 hL3
     (D.hringCyc_verts r0) (D.hringCyc_edges r0)
-  · set L := (D.ringCyc r0).verts.length
-    have hLpos : 0 < L := by omega
+  · wr_set L := (D.ringCyc r0).verts.length
+    have hLpos : 0 < L := by wr_omega
     refine ⟨(k % L + (L - D.rot r0 % L)) % L, Or.inl ?_⟩
     rw [hk, List.rotate_rotate]
     refine List.ext_getElem (by simp) fun i hi1 hi2 => ?_
@@ -204,13 +204,13 @@ private lemma ring0_rot_or_rev_aligned
       have h1 : (D.rot r0 + (k % L + (L - D.rot r0 % L)) % L) % L =
           (D.rot r0 % L + (k % L + (L - D.rot r0 % L))) % L := by
         rw [Nat.add_mod_mod, Nat.mod_add_mod]
-      have heq : D.rot r0 % L + (k % L + (L - D.rot r0 % L)) = k % L + L := by omega
+      have heq : D.rot r0 % L + (k % L + (L - D.rot r0 % L)) = k % L + L := by wr_omega
       rw [h1, heq, Nat.add_mod_right, Nat.mod_eq_of_lt hm2]
     change (i + k) % L = (i + (D.rot r0 + (k % L + (L - D.rot r0 % L)) % L)) % L
     rw [Nat.add_mod i (D.rot r0 + _), hmod, ← Nat.add_mod]
-  · set L := (D.ringCyc r0).verts.length
-    have hLpos : 0 < L := by omega
-    set d := (L - D.rot r0 % L) % L
+  · wr_set L := (D.ringCyc r0).verts.length
+    have hLpos : 0 < L := by wr_omega
+    wr_set d := (L - D.rot r0 % L) % L
     refine ⟨(k % L + (L - d % L)) % L, Or.inr ?_⟩
     rw [hk, show target.reverse = (D.ringCyc r0).verts.reverse.rotate d from
       list_rotate_reverse_eq_reverse_rotate (D.ringCyc r0).verts (D.rot r0), List.rotate_rotate]
@@ -225,7 +225,7 @@ private lemma ring0_rot_or_rev_aligned
       have h1 : (d + (k % L + (L - d % L)) % L) % L =
           (d % L + (k % L + (L - d % L))) % L := by
         rw [hd, Nat.add_mod_mod]
-      have heq : d % L + (k % L + (L - d % L)) = k % L + L := by omega
+      have heq : d % L + (k % L + (L - d % L)) = k % L + L := by wr_omega
       rw [h1, heq, Nat.add_mod_right, Nat.mod_eq_of_lt hm2]
     change (i + k) % L = (i + (d + (k % L + (L - d % L)) % L)) % L
     rw [Nat.add_mod i (d + _), hmod, ← Nat.add_mod]
@@ -238,14 +238,14 @@ private lemma align_ring0_witnesses
     (D : OrthTransData T hR arcChoice hs hN P X Y w) (hw3 : 3 ≤ w) :
     let r0 : Fin s := ⟨0, hs⟩
     let target := (D.ringCyc r0).verts.rotate (D.rot r0)
-    let Q0 := (D.pO ⟨0, by omega⟩)
-    let Q1 := (D.pO ⟨1, by omega⟩)
-    let Q2 := (D.pO ⟨2, by omega⟩)
-    let v0 := Q0.verts.getD (D.xLo ⟨0, by omega⟩ r0) 0
-    let v1 := Q1.verts.getD (D.xLo ⟨1, by omega⟩ r0) 0
-    let v2 := Q2.verts.getD (D.xLo ⟨2, by omega⟩ r0) 0
+    let Q0 := (D.pO ⟨0, by wr_omega⟩)
+    let Q1 := (D.pO ⟨1, by wr_omega⟩)
+    let Q2 := (D.pO ⟨2, by wr_omega⟩)
+    let v0 := Q0.verts.getD (D.xLo ⟨0, by wr_omega⟩ r0) 0
+    let v1 := Q1.verts.getD (D.xLo ⟨1, by wr_omega⟩ r0) 0
+    let v2 := Q2.verts.getD (D.xLo ⟨2, by wr_omega⟩ r0) 0
     let x0Mark := flatLabelSlicePrefix Q0.verts (List.replicate S.graph.n 0)
-      (D.xLo ⟨0, by omega⟩ r0) 1 (D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0)
+      (D.xLo ⟨0, by wr_omega⟩ r0) 1 (D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0)
     target.Nodup ∧
     v0 ∈ target ∧ v1 ∈ target ∧ v2 ∈ target ∧
     target.idxOf v0 < target.idxOf v1 ∧ target.idxOf v1 < target.idxOf v2 ∧
@@ -257,17 +257,17 @@ private lemma align_ring0_witnesses
   have hlen_x0 : x0Mark.length = S.graph.n := by
     simp [x0Mark, flatLabelSlicePrefix_length]
   have hvit : ∀ (i : Fin w),
-      ∃ t, D.cLo r0 ⟨i.1, by omega⟩ ≤ t ∧ t ≤ D.cHi r0 ⟨i.1, by omega⟩ ∧
+      ∃ t, D.cLo r0 ⟨i.1, by wr_omega⟩ ≤ t ∧ t ≤ D.cHi r0 ⟨i.1, by wr_omega⟩ ∧
         ∃ ht : t < target.length, target[t]'ht = (D.pO i).verts.getD (D.xLo i r0) 0 := by
     intro i
     have hord := D.hxy_ord i r0
-    have hget : (D.pO i).verts.getD (D.xLo i r0) 0 = (D.pO i).verts[D.xLo i r0]'(by omega) :=
-      List.getD_eq_getElem _ _ (by omega)
+    have hget : (D.pO i).verts.getD (D.xLo i r0) 0 = (D.pO i).verts[D.xLo i r0]'(by wr_omega) :=
+      List.getD_eq_getElem _ _ (by wr_omega)
     rw [hget]
-    exact (D.hc_mem_X r0 i _).mp ⟨D.xLo i r0, le_rfl, hord.1, by omega, rfl⟩
-  obtain ⟨t0, ht0a, ht0b, ht0lt, ht0eq⟩ := hvit ⟨0, by omega⟩
-  obtain ⟨t1, ht1a, ht1b, ht1lt, ht1eq⟩ := hvit ⟨1, by omega⟩
-  obtain ⟨t2, ht2a, ht2b, ht2lt, ht2eq⟩ := hvit ⟨2, by omega⟩
+    exact (D.hc_mem_X r0 i _).mp ⟨D.xLo i r0, le_rfl, hord.1, by wr_omega, rfl⟩
+  obtain ⟨t0, ht0a, ht0b, ht0lt, ht0eq⟩ := hvit ⟨0, by wr_omega⟩
+  obtain ⟨t1, ht1a, ht1b, ht1lt, ht1eq⟩ := hvit ⟨1, by wr_omega⟩
+  obtain ⟨t2, ht2a, ht2b, ht2lt, ht2eq⟩ := hvit ⟨2, by wr_omega⟩
   dsimp only at ht0a ht0b ht1a ht1b ht2a ht2b
   have hidx_eq : ∀ {t} (ht : t < target.length), target.idxOf (target[t]'ht) = t := fun ht =>
     (hnd.getElem_inj_iff).mp (List.getElem_idxOf (List.idxOf_lt_length_iff.mpr (List.getElem_mem ht)))
@@ -277,14 +277,14 @@ private lemma align_ring0_witnesses
   have hi0 : target.idxOf v0 = t0 := by rw [hv0_eq]; exact hidx_eq ht0lt
   have hi1 : target.idxOf v1 = t1 := by rw [hv1_eq]; exact hidx_eq ht1lt
   have hi2 : target.idxOf v2 = t2 := by rw [hv2_eq]; exact hidx_eq ht2lt
-  have h01 := D.hc_strict r0 (show (⟨0, by omega⟩ : Fin (2 * w)) < ⟨1, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-  have h12 := D.hc_strict r0 (show (⟨1, by omega⟩ : Fin (2 * w)) < ⟨2, by omega⟩ from Fin.mk_lt_mk.mpr (by omega))
-  have hhi_lt : D.cHi r0 ⟨0, by omega⟩ + 1 < target.length := by
-    have := D.hc_bounds r0 ⟨1, by omega⟩
+  have h01 := D.hc_strict r0 (show (⟨0, by wr_omega⟩ : Fin (2 * w)) < ⟨1, by wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+  have h12 := D.hc_strict r0 (show (⟨1, by wr_omega⟩ : Fin (2 * w)) < ⟨2, by wr_omega⟩ from Fin.mk_lt_mk.mpr (by wr_omega))
+  have hhi_lt : D.cHi r0 ⟨0, by wr_omega⟩ + 1 < target.length := by
+    have := D.hc_bounds r0 ⟨1, by wr_omega⟩
     have : target.length = (D.ringCyc r0).verts.length := List.length_rotate _ _
-    omega
+    wr_omega
   refine ⟨hnd, hv0_eq ▸ List.getElem_mem ht0lt, hv1_eq ▸ List.getElem_mem ht1lt,
-    hv2_eq ▸ List.getElem_mem ht2lt, by omega, by omega, ?_, D.cHi r0 ⟨0, by omega⟩, hhi_lt, ?_⟩
+    hv2_eq ▸ List.getElem_mem ht2lt, by wr_omega, by wr_omega, ?_, D.cHi r0 ⟨0, by wr_omega⟩, hhi_lt, ?_⟩
   · intro u hu
     rw [hlen_x0]
     exact (hN.grounded r0).1.2.2.2.2.1 u ((D.hringCyc_verts r0 u).mp (List.mem_rotate.mp hu))
@@ -292,36 +292,36 @@ private lemma align_ring0_witnesses
     have hu_lt : target[t]'ht < S.graph.n :=
       (hN.grounded r0).1.2.2.2.2.1 _ ((D.hringCyc_verts r0 _).mp (List.mem_rotate.mp (List.getElem_mem ht)))
     have hget := flatLabelSlicePrefix_getD Q0.verts (List.replicate S.graph.n 0)
-      (D.xLo ⟨0, by omega⟩ r0) 1 (D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0)
+      (D.xLo ⟨0, by wr_omega⟩ r0) 1 (D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0)
       (target[t]'ht) (by simp [hu_lt])
     change x0Mark.getD (target[t]'ht) 0 = _ at hget
     rw [hget]
     have hrep0 : (List.replicate S.graph.n 0).getD (target[t]'ht) 0 = 0 := by simp
     rw [hrep0]
-    have hord0 := D.hxy_ord ⟨0, by omega⟩ r0
-    have hcond_iff : (∃ j < D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0,
-        Q0.verts.getD (D.xLo ⟨0, by omega⟩ r0 + j) 0 = target[t]'ht) ↔
-        t ≤ D.cHi r0 ⟨0, by omega⟩ := by
-      have hXmem := D.hc_mem_X r0 ⟨0, by omega⟩ (target[t]'ht)
-      have hcLo0 : D.cLo r0 ⟨0, by omega⟩ = 0 := D.hcLo_zero r0
-      have hQ0len : Q0.verts.length = (D.pO ⟨0, by omega⟩).verts.length := rfl
+    have hord0 := D.hxy_ord ⟨0, by wr_omega⟩ r0
+    have hcond_iff : (∃ j < D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0,
+        Q0.verts.getD (D.xLo ⟨0, by wr_omega⟩ r0 + j) 0 = target[t]'ht) ↔
+        t ≤ D.cHi r0 ⟨0, by wr_omega⟩ := by
+      have hXmem := D.hc_mem_X r0 ⟨0, by wr_omega⟩ (target[t]'ht)
+      have hcLo0 : D.cLo r0 ⟨0, by wr_omega⟩ = 0 := D.hcLo_zero r0
+      have hQ0len : Q0.verts.length = (D.pO ⟨0, by wr_omega⟩).verts.length := rfl
       constructor
       · rintro ⟨j, hj, hjeq⟩
-        have hidx : D.xLo ⟨0, by omega⟩ r0 + j < Q0.verts.length := by omega
+        have hidx : D.xLo ⟨0, by wr_omega⟩ r0 + j < Q0.verts.length := by wr_omega
         rw [List.getD_eq_getElem _ _ hidx] at hjeq
-        obtain ⟨t', ht'1, ht'2, ht'lt, ht'eq⟩ := hXmem.mp ⟨D.xLo ⟨0, by omega⟩ r0 + j, by omega, by omega, hQ0len ▸ hidx, hjeq⟩
+        obtain ⟨t', ht'1, ht'2, ht'lt, ht'eq⟩ := hXmem.mp ⟨D.xLo ⟨0, by wr_omega⟩ r0 + j, by wr_omega, by wr_omega, hQ0len ▸ hidx, hjeq⟩
         dsimp only at ht'1 ht'2
         have hteq : t' = t := (hnd.getElem_inj_iff).mp ht'eq
-        omega
+        wr_omega
       · intro htle
-        obtain ⟨k, hk1, hk2, hklt, hkeq⟩ := hXmem.mpr ⟨t, by dsimp only; omega, by dsimp only; exact htle, ht, rfl⟩
+        obtain ⟨k, hk1, hk2, hklt, hkeq⟩ := hXmem.mpr ⟨t, by dsimp only; wr_omega, by dsimp only; exact htle, ht, rfl⟩
         have hklt' : k < Q0.verts.length := hQ0len.symm ▸ hklt
-        refine ⟨k - D.xLo ⟨0, by omega⟩ r0, by omega, ?_⟩
-        have hidx : D.xLo ⟨0, by omega⟩ r0 + (k - D.xLo ⟨0, by omega⟩ r0) = k := by omega
+        refine ⟨k - D.xLo ⟨0, by wr_omega⟩ r0, by wr_omega, ?_⟩
+        have hidx : D.xLo ⟨0, by wr_omega⟩ r0 + (k - D.xLo ⟨0, by wr_omega⟩ r0) = k := by wr_omega
         rw [hidx, List.getD_eq_getElem _ _ hklt']; exact hkeq
-    by_cases hc : ∃ j < D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0,
-        Q0.verts.getD (D.xLo ⟨0, by omega⟩ r0 + j) 0 = target[t]'ht
-    · rw [ite_eq_left hc]; exact ⟨fun _ => hcond_iff.mp hc, fun _ => by omega⟩
+    by_cases hc : ∃ j < D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0,
+        Q0.verts.getD (D.xLo ⟨0, by wr_omega⟩ r0 + j) 0 = target[t]'ht
+    · rw [ite_eq_left hc]; exact ⟨fun _ => hcond_iff.mp hc, fun _ => by wr_omega⟩
     · rw [ite_eq_right hc]; exact ⟨fun h => (h rfl).elim, fun h => (hc (hcond_iff.mpr h)).elim⟩
 
 /-! ## Procedure 1: `flatPrepareInnerLabels` -/
@@ -431,10 +431,10 @@ private lemma flatPrep_collapse {hp n w rLen : ℕ}
         (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le le_rfl h1) h2) le_rfl) h3) le_rfl) h4) h5
     _ = Assn.block hp (flatPrepSpace n w rLen) := by
-      rw [je_block_merge (by omega), je_block_merge (by omega), je_block_merge (by omega),
-        je_block_merge (by omega), je_block_merge (by omega), je_block_merge (by omega),
-        je_block_merge (by omega)]
-      exact congrArg (Assn.block hp) (by simp only [flatPrepSpace]; omega)
+      rw [je_block_merge (by wr_omega), je_block_merge (by wr_omega), je_block_merge (by wr_omega),
+        je_block_merge (by wr_omega), je_block_merge (by wr_omega), je_block_merge (by wr_omega),
+        je_block_merge (by wr_omega)]
+      exact congrArg (Assn.block hp) (by simp only [flatPrepSpace]; wr_omega)
 
 set_option maxHeartbeats 800000 in
 theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
@@ -453,12 +453,12 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       flatPrepCost x.S.graph.n x.X.length (x.C ⟨0, x.hs⟩).verts.length x.P.encode.length) := by
   sep_enter ⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩ with
     hS hplanar hw3 htxfit hxfit hr0fit hlabfit hhpfit hw1
-  set r0 : Fin s := ⟨0, hs⟩
-  set rLen := (C r0).verts.length
-  set n := S.graph.n
+  wr_set r0 : Fin s := ⟨0, hs⟩
+  wr_set rLen := (C r0).verts.length
+  wr_set n := S.graph.n
   let pw := P.paths.length
-  set Qtx : Transaction := ⟨List.ofFn D.pO⟩
-  set target := (D.ringCyc r0).verts.rotate (D.rot r0)
+  wr_set Qtx : Transaction := ⟨List.ofFn D.pO⟩
+  wr_set target := (D.ringCyc r0).verts.rotate (D.rot r0)
   have hQtx_len : Qtx.paths.length = pw := by simp [Qtx, pw]
   have hQtx_enc : Qtx.encode.length = P.encode.length := by
     have hmarksX_len : (markSlicePrefix X (List.replicate n 0) 0 X.length).length = n := by
@@ -469,7 +469,7 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     have h1 := congrArg List.length heq
     rw [← h1]
     simp only [Transaction.encode, List.length_cons, flatOrientedPaths_encode_length]
-  have hPenc_pos : 0 < P.encode.length := by have := tx_paths_length_le_encode P; omega
+  have hPenc_pos : 0 < P.encode.length := by have := tx_paths_length_le_encode P; wr_omega
   have htx0 : P.encode[0]'hPenc_pos = pw := rfl
   have hX_lt : ∀ v ∈ X, v < n := fun v hv => hS.2.2 v (isSegmentList_subset hplanar.2.2.1 v hv)
   have hr0_lt : ∀ v ∈ (C r0).verts, v < n := fun v hv => (hN.grounded r0).1.2.2.2.2.1 v hv
@@ -478,7 +478,7 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     exact ⟨hQp.1.1, hQp.1.2.2.2.1 _ (path_first_mem hQp.1.1)⟩
   have hsp_eq : flatPrepSpace n pw rLen =
       4 + (n + (4 * pw + (3 + (n + (rLen + (rLen + n)))))) := by
-    simp only [flatPrepSpace]; omega
+    simp only [flatPrepSpace]; wr_omega
   have hhpfit' : hp_1 + (4 + (n + (4 * pw + (3 + (n + (rLen + (rLen + n))))))) < 2 ^ w :=
     hsp_eq ▸ hhpfit
   sep_apply (congrArg (Assn.free hp_1) hsp_eq)
@@ -494,16 +494,16 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
   sep_apply je_free_le_block (hp_1 + 4 + n + 4 * pw) 3
   sep_step -- w := mem[tx]
   rw [htx0] at hw_1; subst hw_1
-  have hpw4 : pw + pw + pw + pw < 2 ^ w := by dsimp only [pw, flatPrepSpace] at *; omega
+  have hpw4 : pw + pw + pw + pw < 2 ^ w := by dsimp only [pw, flatPrepSpace] at *; wr_omega
   sep_step -- w4 := w + w + w + w
-  have hw4_eq : w4 = 4 * pw := by omega
+  have hw4_eq : w4 = 4 * pw := by wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   -- 1. markRingP(mX, n, xPtr, xLen)
   have hmX_free : Assn.free (hp_1 + 4) n = Assn.list (hp_1 + 4) (List.replicate n 0) := rfl
   sep_apply hmX_free
   sep_step from (List.replicate n 0, X)
   simp only [List.length_replicate]
-  set marksX := markSlicePrefix X (List.replicate n 0) 0 X.length
+  wr_set marksX := markSlicePrefix X (List.replicate n 0) 0 X.length
   have hmarksX_len : marksX.length = n := by simp [marksX, length_markSlicePrefix]
   -- 2. orientTxP(mX, tx, hdr)
   have hP_verts' : ∀ Q ∈ P.paths, Q.verts ≠ [] ∧ Q.first < marksX.length := fun Q hQ => by
@@ -528,14 +528,14 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     obtain ⟨hab, hbc, hcd, hdn⟩ := D.flatTwoContacts_bounds idx r0
     refine ⟨hab, hbc, hcd, hdn, fun v hv => hmarksX_len ▸ (D.hpO_path idx).1.2.2.2.1 v hv, ?_⟩
     intro j hj
-    rw [List.getD_eq_getElem _ _ hj, D.hxy_mem_C idx r0 j hj]; dsimp only [idx] at *; omega
+    rw [List.getD_eq_getElem _ _ hj, D.hxy_mem_C idx r0 j hj]; dsimp only [idx] at *; wr_omega
   have hr0_lt' : ∀ v ∈ (C r0).verts, v < marksX.length := fun v hv => hmarksX_len.symm ▸ hr0_lt v hv
   sep_step from (Qtx, (C r0).verts, marksX, D.flatContactBounds r0)
-  set marksR0 := markSlicePrefix (C r0).verts (List.replicate marksX.length 0) 0 (C r0).verts.length
+  wr_set marksR0 := markSlicePrefix (C r0).verts (List.replicate marksX.length 0) 0 (C r0).verts.length
   have hmarksR0_len : marksR0.length = n := by simp [marksR0, length_markSlicePrefix, hmarksX_len]
   -- 4. readWitP(tx, hdr, contacts, n, x0Mark, wout)
   have hx0_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3) n = Assn.list x0Mark (List.replicate n 0) := by
-    rw [show x0Mark = hp_1 + 4 + n + 4 * pw + 3 by omega]; rfl
+    rw [show x0Mark = hp_1 + 4 + n + 4 * pw + 3 by wr_omega]; rfl
   sep_apply hx0_free
   have hwit_bounds : ∀ i < 3,
       let Q := Qtx.paths.getD i ⟨[], []⟩
@@ -543,35 +543,35 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       (D.flatContactBounds r0 i).2.1 ≤ Q.verts.length ∧
       ∀ v ∈ Q.verts, v < (List.replicate n 0).length := by
     intro i hi3
-    have hiw : i < P.paths.length := by omega
+    have hiw : i < P.paths.length := by wr_omega
     have hget : Qtx.paths.getD i ⟨[], []⟩ = D.pO ⟨i, hiw⟩ := by
       rw [List.getD_eq_getElem _ _ (by simp [Qtx, hiw])]; simp [Qtx]
     dsimp only; rw [hget]
     simp only [OrthTransData.flatContactBounds, hiw, ↓reduceDIte, List.length_replicate]
     have ho := D.hxy_ord ⟨i, hiw⟩ r0
-    exact ⟨by omega, by omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
+    exact ⟨by wr_omega, by wr_omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
   sep_step from (Qtx, List.replicate n 0, D.flatContactBounds r0)
-  have hQ0 : Qtx.paths.getD 0 ⟨[], []⟩ = D.pO ⟨0, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
-  have hQ1 : Qtx.paths.getD 1 ⟨[], []⟩ = D.pO ⟨1, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
-  have hQ2 : Qtx.paths.getD 2 ⟨[], []⟩ = D.pO ⟨2, by omega⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; omega)]; simp [Qtx]
+  have hQ0 : Qtx.paths.getD 0 ⟨[], []⟩ = D.pO ⟨0, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
+  have hQ1 : Qtx.paths.getD 1 ⟨[], []⟩ = D.pO ⟨1, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
+  have hQ2 : Qtx.paths.getD 2 ⟨[], []⟩ = D.pO ⟨2, by wr_omega⟩ := by
+    rw [List.getD_eq_getElem _ _ (by simp [Qtx]; wr_omega)]; simp [Qtx]
   have hb0 : D.flatContactBounds r0 0 =
-      (D.xLo ⟨0, by omega⟩ r0, D.xHi ⟨0, by omega⟩ r0 + 1, D.yLo ⟨0, by omega⟩ r0, D.yHi ⟨0, by omega⟩ r0 + 1) := by
-    simp [OrthTransData.flatContactBounds, show 0 < P.paths.length by omega]
+      (D.xLo ⟨0, by wr_omega⟩ r0, D.xHi ⟨0, by wr_omega⟩ r0 + 1, D.yLo ⟨0, by wr_omega⟩ r0, D.yHi ⟨0, by wr_omega⟩ r0 + 1) := by
+    simp [OrthTransData.flatContactBounds, show 0 < P.paths.length by wr_omega]
   have hb1 : D.flatContactBounds r0 1 =
-      (D.xLo ⟨1, by omega⟩ r0, D.xHi ⟨1, by omega⟩ r0 + 1, D.yLo ⟨1, by omega⟩ r0, D.yHi ⟨1, by omega⟩ r0 + 1) := by
-    simp [OrthTransData.flatContactBounds, show 1 < P.paths.length by omega]
+      (D.xLo ⟨1, by wr_omega⟩ r0, D.xHi ⟨1, by wr_omega⟩ r0 + 1, D.yLo ⟨1, by wr_omega⟩ r0, D.yHi ⟨1, by wr_omega⟩ r0 + 1) := by
+    simp [OrthTransData.flatContactBounds, show 1 < P.paths.length by wr_omega]
   have hb2 : D.flatContactBounds r0 2 =
-      (D.xLo ⟨2, by omega⟩ r0, D.xHi ⟨2, by omega⟩ r0 + 1, D.yLo ⟨2, by omega⟩ r0, D.yHi ⟨2, by omega⟩ r0 + 1) := by
-    simp [OrthTransData.flatContactBounds, show 2 < P.paths.length by omega]
+      (D.xLo ⟨2, by wr_omega⟩ r0, D.xHi ⟨2, by wr_omega⟩ r0 + 1, D.yLo ⟨2, by wr_omega⟩ r0, D.yHi ⟨2, by wr_omega⟩ r0 + 1) := by
+    simp [OrthTransData.flatContactBounds, show 2 < P.paths.length by wr_omega]
   simp only [hQ0, hQ1, hQ2, hb0, hb1, hb2, List.length_replicate]
-  set v0w := (D.pO ⟨0, by omega⟩).verts.getD (D.xLo ⟨0, by omega⟩ r0) 0
-  set v1w := (D.pO ⟨1, by omega⟩).verts.getD (D.xLo ⟨1, by omega⟩ r0) 0
-  set v2w := (D.pO ⟨2, by omega⟩).verts.getD (D.xLo ⟨2, by omega⟩ r0) 0
-  set x0M := flatLabelSlicePrefix (D.pO ⟨0, by omega⟩).verts (List.replicate n 0)
-    (D.xLo ⟨0, by omega⟩ r0) 1 (D.xHi ⟨0, by omega⟩ r0 + 1 - D.xLo ⟨0, by omega⟩ r0)
+  wr_set v0w := (D.pO ⟨0, by wr_omega⟩).verts.getD (D.xLo ⟨0, by wr_omega⟩ r0) 0
+  wr_set v1w := (D.pO ⟨1, by wr_omega⟩).verts.getD (D.xLo ⟨1, by wr_omega⟩ r0) 0
+  wr_set v2w := (D.pO ⟨2, by wr_omega⟩).verts.getD (D.xLo ⟨2, by wr_omega⟩ r0) 0
+  wr_set x0M := flatLabelSlicePrefix (D.pO ⟨0, by wr_omega⟩).verts (List.replicate n 0)
+    (D.xLo ⟨0, by wr_omega⟩ r0) 1 (D.xHi ⟨0, by wr_omega⟩ r0 + 1 - D.xLo ⟨0, by wr_omega⟩ r0)
   have hwout_list : Assn.list (contacts + w4) [v0w, v1w, v2w] =
       (contacts + w4 ↦ v0w) * (contacts + w4 + 1 ↦ v1w) * (contacts + w4 + 2 ↦ v2w) := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc]
@@ -582,14 +582,14 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       Assn.block (contacts + w4) 3 := by
     calc _ ≤ Assn.block (contacts + w4) 1 * Assn.block (contacts + w4 + 1) 1 * Assn.block (contacts + w4 + 2) 1 :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (je_pt_le_block _ _) (je_pt_le_block _ _)) (je_pt_le_block _ _)
-      _ = Assn.block (contacts + w4) 3 := by rw [je_block_merge rfl, je_block_merge (by omega)]
+      _ = Assn.block (contacts + w4) 3 := by rw [je_block_merge rfl, je_block_merge (by wr_omega)]
   sep_apply hwout_blk
   -- 5. alignRingP(r0Ptr, r0Len, v0, v1, v2, x0Mark, rTmp, rDst)
   have hrTmp_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n) rLen =
       Assn.list (x0Mark + n) (List.replicate rLen 0) := by
-    rw [show x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n by omega]; rfl
+    rw [show x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n by wr_omega]; rfl
   have hrDst_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n + rLen) rLen = Assn.list rDst (List.replicate rLen 0) := by
-    rw [show rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen by omega]; rfl
+    rw [show rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen by wr_omega]; rfl
   sep_apply hrTmp_free
   sep_apply hrDst_free
   obtain ⟨htL3, hrot⟩ := ring0_rot_or_rev_aligned D hw3
@@ -598,7 +598,7 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
   -- 6. buildLabP(tx, hdr, contacts, pathLab, n, rDst, r0Len, labOut)
   have hpL_free : Assn.free (hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen) n =
       Assn.list (rDst + rLen) (List.replicate n 0) := by
-    rw [show rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen by omega]; rfl
+    rw [show rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen by wr_omega]; rfl
   have hlab_free : Assn.free labOut n = Assn.list labOut (List.replicate n 0) := rfl
   sep_apply hpL_free
   sep_apply hlab_free
@@ -615,7 +615,7 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
     have hiw : i < P.paths.length := by simpa only [Qtx, List.length_ofFn] using hi
     simp only [Qtx, List.getElem_ofFn, OrthTransData.flatContactBounds, hiw, ↓reduceDIte, List.length_replicate]
     have ho := D.hxy_ord ⟨i, hiw⟩ r0
-    exact ⟨by omega, by omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
+    exact ⟨by wr_omega, by wr_omega, fun v hv => (D.hpO_path ⟨i, hiw⟩).1.2.2.2.1 v hv⟩
   sep_step from (Qtx, target, List.replicate n 0, List.replicate n 0, D.flatContactBounds r0)
   -- Identify output with `D.flatInnerColumnLabels` and collapse workspace
   have hinner_eq : flatLabelTransactionPrefix Qtx (List.replicate (List.replicate n 0).length 0)
@@ -644,19 +644,19 @@ theorem flatPrepareInnerLabels_meets {w : ℕ} {prog : Program}
       Assn.list (rDst + rLen) (flatLabelTransactionPrefix Qtx (List.replicate (List.replicate n 0).length 0)
         (D.flatContactBounds r0) Qtx.paths.length) ≤
       Assn.block hp_1 (flatPrepSpace n pw rLen) := by
-    have he4 : contacts + w4 = hp_1 + 4 + n + 4 * pw := by omega
-    have he3 : contacts = hp_1 + 4 + n := by omega
-    have he6 : x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n := by omega
-    have he5 : x0Mark = hp_1 + 4 + n + 4 * pw + 3 := by omega
-    have he8 : rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen := by omega
-    have he7 : rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen := by omega
+    have he4 : contacts + w4 = hp_1 + 4 + n + 4 * pw := by wr_omega
+    have he3 : contacts = hp_1 + 4 + n := by wr_omega
+    have he6 : x0Mark + n = hp_1 + 4 + n + 4 * pw + 3 + n := by wr_omega
+    have he5 : x0Mark = hp_1 + 4 + n + 4 * pw + 3 := by wr_omega
+    have he8 : rDst + rLen = hp_1 + 4 + n + 4 * pw + 3 + n + rLen + rLen := by wr_omega
+    have he7 : rDst = hp_1 + 4 + n + 4 * pw + 3 + n + rLen := by wr_omega
     rw [he4, he3, he6, he5, he8, he7]
     exact hcol_ws
   sep_apply hws'
   sep_run
   dsimp only [flatPrepCost, rLen, n, pw]
   rw [hmarksX_len, hQtx_enc, htarget_len, List.length_replicate]
-  omega
+  wr_omega
 
 /-! ## Procedure 2: `flatRunForestPass` -/
 
@@ -718,7 +718,7 @@ def flatRunForestPassSpec (w : ℕ) (G : Graph) (cols q : ℕ) (origLab : List �
       (∀ u < H.n, labH.getD u 0 ≤ cols) ∧
       (∀ u < H.n, ∀ i : Fin cols, u ∈ parts i ↔ labH.getD u 0 = i.1 + 1) ∧
       (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧
-      (∀ X ∈ 𝒜, ∃ k : Fin (cols - 1), X = parts ⟨k.1, by omega⟩ ∪ parts ⟨k.1 + 1, by omega⟩) ∧
+      (∀ X ∈ 𝒜, ∃ k : Fin (cols - 1), X = parts ⟨k.1, by wr_omega⟩ ∪ parts ⟨k.1 + 1, by wr_omega⟩) ∧
       (∀ u < H.n, labH.getD u 0 ≠ 0 ↔ u ∈ unionFamily 𝒜) ∧
       (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage H.adj 𝒜 ℛ ∧ ℛ.card = q) ∧
       cols ≤ H.n ∧
@@ -771,7 +771,7 @@ private lemma subGraphAssn_le_block {h n m : ℕ} {H : Graph} {origV origE : Lis
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (je_pt_le_block _ _) (je_pt_le_block _ _))
           (Assn.list_le_block he_len)
       _ = Assn.block h (2 + (H.m + H.m)) := by
-        rw [je_block_merge rfl, je_block_merge (by omega)]
+        rw [je_block_merge rfl, je_block_merge (by wr_omega)]
   calc _ ≤ Assn.block h (2 + (H.m + H.m)) *
         Assn.block (h + 1 + 1 + (H.m + H.m)) (m + m - (H.m + H.m)) *
         Assn.block (h + 2 + (m + m)) origV.length *
@@ -783,9 +783,9 @@ private lemma subGraphAssn_le_block {h n m : ℕ} {H : Graph} {origV origE : Lis
         (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 le_rfl)
           (Assn.list_le_block rfl)) le_rfl) (Assn.list_le_block rfl)) le_rfl) le_rfl
     _ = Assn.block h (1 + 1 + (m + m) + n + m + n) := by
-      rw [je_block_merge (by omega), je_block_merge (by omega), je_block_merge (by omega),
-        je_block_merge (by omega), je_block_merge (by omega), je_block_merge (by omega)]
-      exact congrArg (Assn.block h) (by omega)
+      rw [je_block_merge (by wr_omega), je_block_merge (by wr_omega), je_block_merge (by wr_omega),
+        je_block_merge (by wr_omega), je_block_merge (by wr_omega), je_block_merge (by wr_omega)]
+      exact congrArg (Assn.block h) (by wr_omega)
 
 set_option maxHeartbeats 2400000 in
 theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
@@ -810,13 +810,13 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
       flatForestPassCost q G.n G.m) := by
   sep_enter _ with hG hMlen hOLlen hHvalid hcols hlabLen hlabCap hparts hdisj hfam hterm
     hNo hcolLE hgfit hmufit holfit hblkfit hzfit hhpfit hcolFit hw3
-  have hw1 : 1 < 2 ^ w := by omega
-  set n := G.n
-  set m := G.m
-  set H := inducedGraph G M_U
-  set origV := inducedOrigV G M_U
-  set origE := inducedOrigE G M_U
-  set labH := flatWriteMaskPrefix (fun i => origLab.getD (origV.getD i 0) 0) (List.replicate H.n 0) H.n
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n := G.n
+  wr_set m := G.m
+  wr_set H := inducedGraph G M_U
+  wr_set origV := inducedOrigV G M_U
+  wr_set origE := inducedOrigE G M_U
+  wr_set labH := flatWriteMaskPrefix (fun i => origLab.getD (origV.getD i 0) 0) (List.replicate H.n 0) H.n
   have hHn : H.n ≤ n := subOrigV_length_le n (markPred M_U)
   have hHm : H.m ≤ m := by
     rw [show H = inducedGraph G M_U from rfl, inducedGraph, subGraph_m]
@@ -824,25 +824,25 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
   have hovLen : origV.length = H.n := rfl
   have hoeLen : origE.length = H.m := by
     rw [show H = inducedGraph G M_U from rfl, inducedGraph, subGraph_m]; rfl
-  have hGenc_len : G.encode.length = 2 + (m + m) := by have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = n := rfl
-  have hG1 : G.encode[1]'(by omega) = m := rfl
-  have hHenc_len : H.encode.length = 2 + (H.m + H.m) := by have := graph_encode_length H; omega
-  set sInd := 1 + 1 + (m + m) + n + m + n
-  set sInc := n + 1 + (m + m) + (m + m)
-  set sIncH := H.n + 1 + (H.m + H.m) + (H.m + H.m)
-  set sH := 4 * n + 2 * m + 2
-  set sHH := H.n + (H.n + 1) + (H.m + H.m) + H.n + H.n + 1
+  have hGenc_len : G.encode.length = 2 + (m + m) := by have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = n := rfl
+  have hG1 : G.encode[1]'(by wr_omega) = m := rfl
+  have hHenc_len : H.encode.length = 2 + (H.m + H.m) := by have := graph_encode_length H; wr_omega
+  wr_set sInd := 1 + 1 + (m + m) + n + m + n
+  wr_set sInc := n + 1 + (m + m) + (m + m)
+  wr_set sIncH := H.n + 1 + (H.m + H.m) + (H.m + H.m)
+  wr_set sH := 4 * n + 2 * m + 2
+  wr_set sHH := H.n + (H.n + 1) + (H.m + H.m) + H.n + H.n + 1
   -- Split only into 4 coarse chunks before running `indP`, `incP`, `gatherP` and pointer arithmetic
   have hsp_coarse : flatForestPassSpace n m =
       sInd + (sIncH + ((sInc - sIncH) + (n + (17 * n + 2 * m + 5)))) := by
-    simp only [flatForestPassSpace, sInd, sInc, sIncH]; omega
+    simp only [flatForestPassSpace, sInd, sInc, sIncH]; wr_omega
   sep_apply (congrArg (Assn.free hp_1) hsp_coarse)
   sep_apply je_free_split hp_1 sInd _
   sep_apply je_free_split (hp_1 + sInd) sIncH _
   sep_apply je_free_split (hp_1 + sInd + sIncH) (sInc - sIncH) _
-  set aLab := hp_1 + sInd + sIncH + (sInc - sIncH)
-  have haLab_eq : aLab = hp_1 + sInd + sInc := by dsimp only [aLab, sInc, sIncH]; omega
+  wr_set aLab := hp_1 + sInd + sIncH + (sInc - sIncH)
+  have haLab_eq : aLab = hp_1 + sInd + sInc := by dsimp only [aLab, sInc, sIncH]; wr_omega
   sep_apply je_free_split aLab n (17 * n + 2 * m + 5)
   -- Pull tanks for `inducedSubgraph` and `incBuild`
   apply je_pull_free_to_tank (a := hp_1) (n := sInd)
@@ -861,13 +861,13 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
   sep_step -- ov := pInd + 2 + m2
   sep_apply hH_split.symm
   have hinc_tank : Assn.tank (hp_1 + sInd) sIncH = Assn.tank pInc (sIncH + 0) := by
-    rw [show pInc = hp_1 + sInd by simp only [sInd]; omega]; simp
+    rw [show pInc = hp_1 + sInd by simp only [sInd]; wr_omega]; simp
   sep_apply hinc_tank
   sep_step from (H, 0) -- incP(pInd, pInc)
   sep_apply hH_split
   sep_step -- pLab := pInc + n + 1 + m2 + m2
   -- Split `aLab` into `H.n` + `(n - H.n)` for `flatGatherLabels`
-  have hpLab_eq : pLab = aLab := by dsimp [aLab, sInd, sInc, sIncH]; omega
+  have hpLab_eq : pLab = aLab := by dsimp [aLab, sInd, sInc, sIncH]; wr_omega
   have hsplit_n : ∀ p : ℕ, Assn.free p n = Assn.free p H.n * Assn.free (p + H.n) (n - H.n) := fun p => by
     rw [← je_free_split, Nat.add_sub_cancel' hHn]
   sep_apply hsplit_n aLab
@@ -885,7 +885,7 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
   -- Now split `Assn.free (aLab + n) (17 * n + 2 * m + 5)` into the 15 buffers right before `forestP`
   have hrest_eq : 17 * n + 2 * m + 5 =
       n + (n + (n + (n + (n + (n + (2 * n + (n + (sH + (n + (n + (n + (n + (2 + 1))))))))))))) := by
-    simp only [sH]; omega
+    simp only [sH]; wr_omega
   sep_apply (congrArg (Assn.free (aLab + n)) hrest_eq)
   sep_apply je_free_split (aLab + n) n _
   sep_apply je_free_split (aLab + n + n) n _
@@ -904,11 +904,11 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
   have hsplit_work : Assn.free (aLab + n + n + n + n + n + n + n) (2 * n) =
       Assn.free (aLab + n + n + n + n + n + n + n) (H.n + H.n) *
       Assn.free (aLab + n + n + n + n + n + n + n + (H.n + H.n)) (2 * n - (H.n + H.n)) := by
-    rw [← je_free_split, Nat.add_sub_cancel' (by omega)]
+    rw [← je_free_split, Nat.add_sub_cancel' (by wr_omega)]
   have hsplit_h : Assn.free (aLab + n + n + n + n + n + n + n + 2 * n + n) sH =
       Assn.free (aLab + n + n + n + n + n + n + n + 2 * n + n) sHH *
       Assn.free (aLab + n + n + n + n + n + n + n + 2 * n + n + sHH) (sH - sHH) := by
-    rw [← je_free_split, Nat.add_sub_cancel' (by dsimp [sH, sHH]; omega)]
+    rw [← je_free_split, Nat.add_sub_cancel' (by dsimp [sH, sHH]; wr_omega)]
   sep_apply hsplit_n (aLab + n)
   sep_apply hsplit_n (aLab + n + n)
   sep_apply hsplit_n (aLab + n + n + n)
@@ -949,53 +949,53 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
     subst hpq
     calc _ ≤ Assn.block p H.n * Assn.block (p + H.n) (n - H.n) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hxl) (je_free_le_block _ _)
-      _ = Assn.block p n := by rw [je_block_merge rfl]; congr 1; omega
+      _ = Assn.block p n := by rw [je_block_merge rfl]; congr 1; wr_omega
   have mBlk : ∀ (p q k tot : ℕ), p = q → k ≤ tot →
       Assn.block p k * Assn.free (q + k) (tot - k) ≤ Assn.block q tot := fun p q k tot hpq hkt => by
     subst hpq
     calc _ ≤ Assn.block p k * Assn.block (p + k) (tot - k) :=
         Assn.mul_le_mul_of_le le_rfl (je_free_le_block _ _)
-      _ = Assn.block p tot := by rw [je_block_merge rfl]; congr 1; omega
+      _ = Assn.block p tot := by rw [je_block_merge rfl]; congr 1; wr_omega
   -- Collapse all buffers except `src` (which `liftP` needs!)
   sep_apply mList pLab aLab labH hpLab_eq hlabLen
-  sep_apply mList (pLab + n) (aLab + n) next.parents (by omega) hrep.1
-  sep_apply mList kp (aLab + n + n) next.kids (by omega) hrep.2.1
-  sep_apply mList (kp + n) (aLab + n + n + n) next.active (by omega) hrep.2.2.1
-  sep_apply mBlk (src + n) (aLab + n + n + n + n + n) H.n n (by omega) hHn
-  sep_apply mList blk (aLab + n + n + n + n + n + n) next.barrier (by omega) hrep.2.2.2.2.1
-  sep_apply mBlk (blk + n) (aLab + n + n + n + n + n + n + n) (H.n + H.n) (2 * n) (by omega) (by omega)
-  sep_apply mBlk out (aLab + n + n + n + n + n + n + n + 2 * n) H.n n (by omega) hHn
-  sep_apply mBlk (out + n) (aLab + n + n + n + n + n + n + n + 2 * n + n) sHH sH (by omega) (by dsimp [sH, sHH]; omega)
-  sep_apply mBlk tl (aLab + n + n + n + n + n + n + n + 2 * n + n + sH) H.n n (by omega) hHn
-  sep_apply mBlk (tl + n) (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n) H.n n (by omega) hHn
-  sep_apply mBlk tv (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n) H.n n (by omega) hHn
-  sep_apply mBlk (tv + n) (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) H.n n (by omega) hHn
+  sep_apply mList (pLab + n) (aLab + n) next.parents (by wr_omega) hrep.1
+  sep_apply mList kp (aLab + n + n) next.kids (by wr_omega) hrep.2.1
+  sep_apply mList (kp + n) (aLab + n + n + n) next.active (by wr_omega) hrep.2.2.1
+  sep_apply mBlk (src + n) (aLab + n + n + n + n + n) H.n n (by wr_omega) hHn
+  sep_apply mList blk (aLab + n + n + n + n + n + n) next.barrier (by wr_omega) hrep.2.2.2.2.1
+  sep_apply mBlk (blk + n) (aLab + n + n + n + n + n + n + n) (H.n + H.n) (2 * n) (by wr_omega) (by wr_omega)
+  sep_apply mBlk out (aLab + n + n + n + n + n + n + n + 2 * n) H.n n (by wr_omega) hHn
+  sep_apply mBlk (out + n) (aLab + n + n + n + n + n + n + n + 2 * n + n) sHH sH (by wr_omega) (by dsimp [sH, sHH]; wr_omega)
+  sep_apply mBlk tl (aLab + n + n + n + n + n + n + n + 2 * n + n + sH) H.n n (by wr_omega) hHn
+  sep_apply mBlk (tl + n) (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n) H.n n (by wr_omega) hHn
+  sep_apply mBlk tv (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n) H.n n (by wr_omega) hHn
+  sep_apply mBlk (tv + n) (aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) H.n n (by wr_omega) hHn
   -- Run `flatLiftMaskProc` (with small heap!)
   have hz_init : Assn.free zOut n = Assn.list zOut (List.replicate n 0) := rfl
   sep_apply hz_init
   have hov_fit : ov + origV.length < 2 ^ w := by
-    rw [hov, hovLen]; dsimp only [flatForestPassSpace] at hhpfit; omega
+    rw [hov, hovLen]; dsimp only [flatForestPassSpace] at hhpfit; wr_omega
   have hov_getD_lt : ∀ i < origV.length, origV.getD i 0 < n := fun i hi =>
     (subOrigV_getD_lt_and_pred hi).1
   sep_step from (n, origV, mask, List.replicate n 0)
   -- Collapse `src` too
-  sep_apply mList src (aLab + n + n + n + n) mask (by omega) hmaskLen
+  sep_apply mList src (aLab + n + n + n + n) mask (by wr_omega) hmaskLen
   -- Merge the 16 blocks pairwise into `Assn.block aLab (18 * n + 2 * m + 5)`
   sep_apply je_block_merge (a := aLab) (n := n) (b := aLab + n) (m := n) rfl
-  sep_apply je_block_merge (a := aLab) (n := n + n) (b := aLab + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n) (b := aLab + n + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n) (b := aLab + n + n + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n) (b := aLab + n + n + n + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n) (b := aLab + n + n + n + n + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n) (b := aLab + n + n + n + n + n + n + n) (m := 2 * n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n) (b := aLab + n + n + n + n + n + n + n + 2 * n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n) (m := sH) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) (m := n) (by omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n + n) (b := pair) (m := 2) (by dsimp [sH]; omega)
-  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n + n + 2) (b := pair + 2) (m := 1) (by dsimp [sH]; omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n) (b := aLab + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n) (b := aLab + n + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n) (b := aLab + n + n + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n) (b := aLab + n + n + n + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n) (b := aLab + n + n + n + n + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n) (b := aLab + n + n + n + n + n + n + n) (m := 2 * n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n) (b := aLab + n + n + n + n + n + n + n + 2 * n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n) (m := sH) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) (b := aLab + n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n) (m := n) (by wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n + n) (b := pair) (m := 2) (by dsimp [sH]; wr_omega)
+  sep_apply je_block_merge (a := aLab) (n := n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n + n + 2) (b := pair + 2) (m := 1) (by dsimp [sH]; wr_omega)
   -- Collapse tanks, subGraphAssn, incAssn
   have htank0_1 : Assn.tank (hp_1 + sInd) 0 = 1 := by simp [Assn.tank, Assn.free]
   have htank0_2 : Assn.tank (pInc + sIncH) 0 = 1 := by simp [Assn.tank, Assn.free]
@@ -1006,13 +1006,13 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
   have hinc_blk : Assn.adj pInc (pInc + H.n + 1) H.n (incNbrList H) *
       Assn.list (pInc + H.n + 1 + (H.m + H.m)) (targets H.n (incEidList H)) *
       Assn.free (hp_1 + sInd + sIncH) (sInc - sIncH) ≤ Assn.block (hp_1 + sInd) sInc := by
-    have hpInc_eq : pInc = hp_1 + sInd := by dsimp [sInd]; omega
+    have hpInc_eq : pInc = hp_1 + sInd := by dsimp [sInd]; wr_omega
     rw [hpInc_eq]
     have h1 := je_adj_le_block (o := hp_1 + sInd) (b := hp_1 + sInd + H.n + 1) (n := H.n)
       (G := incNbrList H) (tot := H.m + H.m) rfl hst_inc
     have h2 : Assn.list (hp_1 + sInd + H.n + 1 + (H.m + H.m)) (targets H.n (incEidList H)) ≤
         Assn.block (hp_1 + sInd + (H.n + 1 + (H.m + H.m))) (H.m + H.m) := by
-      rw [show hp_1 + sInd + (H.n + 1 + (H.m + H.m)) = hp_1 + sInd + H.n + 1 + (H.m + H.m) by omega]
+      rw [show hp_1 + sInd + (H.n + 1 + (H.m + H.m)) = hp_1 + sInd + H.n + 1 + (H.m + H.m) by wr_omega]
       exact Assn.list_le_block (Wram.length_targets_incEidList hHvalid)
     have h3 : Assn.free (hp_1 + sInd + sIncH) (sInc - sIncH) ≤
         Assn.block (hp_1 + sInd + sIncH) (sInc - sIncH) := je_free_le_block _ _
@@ -1023,24 +1023,24 @@ theorem flatRunForestPass_meets {w : ℕ} {prog : Program}
       _ = Assn.block (hp_1 + sInd) sInc := by
         have h12 : hp_1 + sInd + (H.n + 1 + (H.m + H.m) + (H.m + H.m)) = hp_1 + sInd + sIncH := rfl
         rw [je_block_merge rfl, je_block_merge h12]
-        exact congrArg (Assn.block _) (by dsimp only [sInc, sIncH]; omega)
+        exact congrArg (Assn.block _) (by dsimp only [sInc, sIncH]; wr_omega)
   have htot_blk : Assn.block hp_1 sInd * Assn.block (hp_1 + sInd) sInc *
       Assn.block aLab (n + n + n + n + n + n + n + 2 * n + n + sH + n + n + n + n + 2 + 1) =
       Assn.block hp_1 (flatForestPassSpace n m) := by
     rw [haLab_eq, je_block_merge rfl, je_block_merge (Nat.add_assoc hp_1 sInd sInc).symm]
-    exact congrArg (Assn.block hp_1) (by dsimp only [flatForestPassSpace, sInd, sInc, sH]; omega)
+    exact congrArg (Assn.block hp_1) (by dsimp only [flatForestPassSpace, sInd, sInc, sH]; wr_omega)
   sep_apply hsub_blk
   sep_apply hinc_blk
   sep_apply htot_blk
   sep_run
   have hF : (20000 * (4 * q + 1) + 250) * (H.n + H.m + 1) ≤ (20000 * (4 * q + 1) + 250) * (n + m + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hF2 : (20000 * (4 * q + 1) + 250) * (n + m + 1) + 750 * (n + m + 1) = flatForestPassCost q n m := by
     simp only [flatForestPassCost]; ring
   have h1 : (H.n : ℕ) ≤ n := hHn
   have h2 : (H.m : ℕ) ≤ m := hHm
   simp only [sInd, sIncH, hovLen, n, m] at *
-  omega
+  wr_omega
 
 /-! ## Procedure 3: `flatRunPass3CompOff` -/
 
@@ -1130,8 +1130,8 @@ private lemma pass3_co_collapse {pCO n m nc mc numComp : ℕ}
       Assn.free (pCO + sCO + numComp) (n - numComp) ≤
       Assn.block pCO (sCO + n) := by
   dsimp only
-  set sCO := 4 * n + 2 * m + 2
-  set sCOH := nc + (nc + 1) + (mc + mc) + nc + nc + 1
+  wr_set sCO := 4 * n + 2 * m + 2
+  wr_set sCOH := nc + (nc + 1) + (mc + mc) + nc + nc + 1
   have hadj : Assn.adj (pCO + nc) (pCO + nc + nc + 1) numComp N_comp ≤
       Assn.block (pCO + nc) (numComp + 1) * Assn.block (pCO + nc + nc + 1) (start N_comp numComp) := by
     rw [← adj_eq]
@@ -1158,15 +1158,15 @@ private lemma pass3_co_collapse {pCO n m nc mc numComp : ℕ}
         (Assn.block (pCO + sCO) numComp * Assn.block (pCO + sCO + numComp) (n - numComp)) := by ac_rfl
     _ = Assn.block pCO (sCO + n) := by
       have hm1 : Assn.block (pCO + nc) (numComp + 1) * Assn.block (pCO + nc + (numComp + 1)) (nc - numComp) =
-          Assn.block (pCO + nc) (nc + 1) := by rw [je_block_merge rfl]; congr 1; omega
+          Assn.block (pCO + nc) (nc + 1) := by rw [je_block_merge rfl]; congr 1; wr_omega
       have hm2 : Assn.block (pCO + nc + nc + 1) (start N_comp numComp) *
           Assn.block (pCO + nc + nc + 1 + start N_comp numComp) (mc + mc - start N_comp numComp) =
-          Assn.block (pCO + nc + nc + 1) (mc + mc) := by rw [je_block_merge rfl]; congr 1; omega
+          Assn.block (pCO + nc + nc + 1) (mc + mc) := by rw [je_block_merge rfl]; congr 1; wr_omega
       have hm3 : Assn.block (pCO + sCO) numComp * Assn.block (pCO + sCO + numComp) (n - numComp) =
-          Assn.block (pCO + sCO) n := by rw [je_block_merge rfl]; congr 1; omega
-      rw [hm1, hm2, hm3, je_block_merge rfl, je_block_merge (by omega), je_block_merge (by omega),
-        je_block_merge (by dsimp [sCOH]; omega), je_block_merge (by dsimp [sCO, sCOH]; omega)]
-      exact congrArg (Assn.block pCO) (by dsimp [sCO, sCOH]; omega)
+          Assn.block (pCO + sCO) n := by rw [je_block_merge rfl]; congr 1; wr_omega
+      rw [hm1, hm2, hm3, je_block_merge rfl, je_block_merge (by wr_omega), je_block_merge (by wr_omega),
+        je_block_merge (by dsimp [sCOH]; wr_omega), je_block_merge (by dsimp [sCO, sCOH]; wr_omega)]
+      exact congrArg (Assn.block pCO) (by dsimp [sCO, sCOH]; wr_omega)
 
 set_option maxHeartbeats 2400000 in
 theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
@@ -1186,13 +1186,13 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
       flatPass3Cost G.n G.m x.2.2.1.length) := by
   sep_enter ⟨M_3, origLab, blk1, blk2, colMap⟩ with
     hG hM3len hOLlen hcmLen hcmLe hOLle hgfit hm3fit holfit hb1fit hb2fit hcmfit hbofit hhpfit hw1
-  set n := G.n
-  set m := G.m
-  set pw := blk1.length
-  set H₃ := inducedGraph G M_3
-  set origV := inducedOrigV G M_3
-  set origE := inducedOrigE G M_3
-  set lab3 := flatWriteMaskPrefix (fun i => origLab.getD (origV.getD i 0) 0) (List.replicate H₃.n 0) H₃.n
+  wr_set n := G.n
+  wr_set m := G.m
+  wr_set pw := blk1.length
+  wr_set H₃ := inducedGraph G M_3
+  wr_set origV := inducedOrigV G M_3
+  wr_set origE := inducedOrigE G M_3
+  wr_set lab3 := flatWriteMaskPrefix (fun i => origLab.getD (origV.getD i 0) 0) (List.replicate H₃.n 0) H₃.n
   have hH3valid : H₃.IsValid := inducedGraph_isValid hG M_3
   have hH3n : H₃.n ≤ n := subOrigV_length_le n (markPred M_3)
   have hH3m : H₃.m ≤ m := by
@@ -1202,23 +1202,23 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   have hoeLen : origE.length = H₃.m := by
     rw [show H₃ = inducedGraph G M_3 from rfl, inducedGraph, subGraph_m]; rfl
   have hlab3Len : lab3.length = H₃.n := by simp [lab3, flatWriteMaskPrefix_length]
-  have hGenc_len : G.encode.length = 2 + (m + m) := by have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = n := rfl
-  have hG1 : G.encode[1]'(by omega) = m := rfl
-  set sInd := 1 + 1 + (m + m) + n + m + n
-  set sInc := n + 1 + (m + m) + (m + m)
-  set sIncH := H₃.n + 1 + (H₃.m + H₃.m) + (H₃.m + H₃.m)
-  set sCO := 4 * n + 2 * m + 2
-  set sCOH := H₃.n + (H₃.n + 1) + (H₃.m + H₃.m) + H₃.n + H₃.n + 1
+  have hGenc_len : G.encode.length = 2 + (m + m) := by have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = n := rfl
+  have hG1 : G.encode[1]'(by wr_omega) = m := rfl
+  wr_set sInd := 1 + 1 + (m + m) + n + m + n
+  wr_set sInc := n + 1 + (m + m) + (m + m)
+  wr_set sIncH := H₃.n + 1 + (H₃.m + H₃.m) + (H₃.m + H₃.m)
+  wr_set sCO := 4 * n + 2 * m + 2
+  wr_set sCOH := H₃.n + (H₃.n + 1) + (H₃.m + H₃.m) + H₃.n + H₃.n + 1
   have hsp_eq : flatPass3Space n m =
       sInd + (sIncH + ((sInc - sIncH) + (n + (n + (sCOH + ((sCO - sCOH) + n)))))) := by
-    simp only [flatPass3Space, sInd, sInc, sIncH, sCO, sCOH]; omega
+    simp only [flatPass3Space, sInd, sInc, sIncH, sCO, sCOH]; wr_omega
   sep_apply (congrArg (Assn.free hp_1) hsp_eq)
   sep_apply je_free_split hp_1 sInd _
   sep_apply je_free_split (hp_1 + sInd) sIncH _
   sep_apply je_free_split (hp_1 + sInd + sIncH) (sInc - sIncH) _
-  set aLab := hp_1 + sInd + sIncH + (sInc - sIncH)
-  have haLab_eq : aLab = hp_1 + sInd + sInc := by dsimp only [aLab, sInc, sIncH]; omega
+  wr_set aLab := hp_1 + sInd + sIncH + (sInc - sIncH)
+  have haLab_eq : aLab = hp_1 + sInd + sInc := by dsimp only [aLab, sInc, sIncH]; wr_omega
   sep_apply je_free_split aLab n _
   sep_apply je_free_split (aLab + n) n _
   sep_apply je_free_split (aLab + n + n) sCOH _
@@ -1232,7 +1232,7 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   have hbo_init : Assn.free bo pw = Assn.list bo (List.replicate pw 0) := rfl
   sep_apply hbo_init
   sep_step from (blk1, blk2, colMap, List.replicate pw 0) -- merge12P
-  set merged := flatMergeBlocked12List pw blk1 blk2 colMap
+  wr_set merged := flatMergeBlocked12List pw blk1 blk2 colMap
   have hmergedLen : merged.length = pw := flatMergeBlocked12List_length pw blk1 blk2 colMap
   sep_step -- pInd := hp
   have hind_tank : Assn.tank hp_1 sInd = Assn.tank hp_1 (sInd + 0) := by simp
@@ -1245,11 +1245,11 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   sep_step -- ov := pInd + 2 + m2
   sep_apply hH3_split.symm
   have hinc_tank : Assn.tank (hp_1 + sInd) sIncH = Assn.tank pInc (sIncH + 0) := by
-    rw [show pInc = hp_1 + sInd by dsimp [sInd]; omega]; simp
+    rw [show pInc = hp_1 + sInd by dsimp [sInd]; wr_omega]; simp
   sep_apply hinc_tank
   sep_step from (H₃, 0) -- incP(pInd, pInc)
   sep_step -- pLab := ...
-  have hpLab_eq : pLab = aLab := by dsimp [aLab, sInd, sInc, sIncH]; omega
+  have hpLab_eq : pLab = aLab := by dsimp [aLab, sInd, sInc, sIncH]; wr_omega
   have hsplit_n : ∀ p : ℕ, Assn.free p n = Assn.free p H₃.n * Assn.free (p + H₃.n) (n - H₃.n) := fun p => by
     rw [← je_free_split, Nat.add_sub_cancel' hH3n]
   sep_apply hsplit_n aLab
@@ -1272,12 +1272,12 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
     rw [flatGatherLabels_getD origLab origV (List.replicate H₃.n 0) (by simp [hovLen]) hu']
     exact hOLle _ (subOrigV_getD_lt_and_pred hu').1
   sep_step from (lab3, blk1, List.replicate H₃.n 0) -- unblkP
-  set mxList := flatUnblockedVertMask H₃.n lab3 blk1
+  wr_set mxList := flatUnblockedVertMask H₃.n lab3 blk1
   have hmxLen : mxList.length = H₃.n := flatUnblockedVertMask_length H₃.n lab3 blk1
   sep_step -- pCO := pMx + n
   sep_apply Wram.incAssn_eq
   have hco_tank : Assn.tank (aLab + n + n) sCOH = Assn.tank pCO (sCOH + 0) := by
-    rw [show pCO = aLab + n + n by omega]
+    rw [show pCO = aLab + n + n by wr_omega]
   sep_apply hco_tank
   unfold compOffSpec compOffAssn at hco
   have hmx_eq : flatUnblockedVertMask lab3.length lab3 blk1 = mxList := by rw [hlab3Len]
@@ -1287,10 +1287,10 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   have hnum_le : numComp ≤ H₃.n := hCO.2.1
   have hpHit_fit_pre : pCO + n + n + 1 + (m + m) + n + n + 1 < 2 ^ w := by
     dsimp only [flatPass3Space, sInd, sInc] at hhpfit hpInc hpLab hpCO haLab_eq
-    omega
+    wr_omega
   sep_step -- pHit := pCO + ...
-  have hpHit_eq : pHit = aLab + n + n + sCO := by dsimp only [sCO]; omega
-  have hsCO_le : sCOH ≤ sCO := by dsimp only [sCO, sCOH]; omega
+  have hpHit_eq : pHit = aLab + n + n + sCO := by dsimp only [sCO]; wr_omega
+  have hsCO_le : sCOH ≤ sCO := by dsimp only [sCO, sCOH]; wr_omega
   have hsplit_hit : Assn.free (aLab + n + n + sCOH + (sCO - sCOH)) n =
       Assn.free pHit numComp * Assn.free (pHit + numComp) (n - numComp) := by
     have ha1 : aLab + n + n + sCOH + (sCO - sCOH) = pHit := by
@@ -1307,9 +1307,9 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
     have := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 blk1 hu').mp hmem.2
     exact hblk this.2
   have hpHit_num_fit : pHit + numComp < 2 ^ w := by
-    rw [hpHit_eq]; dsimp only [sCO, aLab, sInd, sInc, flatPass3Space] at hhpfit ⊢; omega
+    rw [hpHit_eq]; dsimp only [sCO, aLab, sInd, sInc, flatPass3Space] at hhpfit ⊢; wr_omega
   sep_step from (lab3, blk1, L, numComp, List.replicate numComp 0) -- markHitP
-  set compHit := flatHitCompsPrefix numComp lab3 blk1 L lab3.length
+  wr_set compHit := flatHitCompsPrefix numComp lab3 blk1 L lab3.length
   have hhitLen : compHit.length = numComp := by simp [compHit, flatHitCompsPrefix_length]
   have hnbr_bound : ∀ c < compHit.length, ∀ x ∈ N c,
       x < lab3.length ∧ 0 < lab3.getD x 0 ∧ lab3.getD x 0 ≤ merged.length := by
@@ -1319,11 +1319,11 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
     have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 blk1 hxlt).mp hxM.2
     refine ⟨hlab3Len.symm ▸ hxlt, Nat.pos_of_ne_zero hnz.1, hmergedLen.symm ▸ hlab3_le x (hlab3Len.symm ▸ hxlt)⟩
   have hphit_fit : pHit + compHit.length < 2 ^ w := by
-    rw [hhitLen, hpHit_eq]; dsimp only [sCO, aLab, sInd, sInc]; omega
+    rw [hhitLen, hpHit_eq]; dsimp only [sCO, aLab, sInd, sInc]; wr_omega
   have hpCO_st_fit : pCO + H₃.n + H₃.n + 1 + start N compHit.length < 2 ^ w := by
-    rw [hhitLen]; dsimp only [flatPass3Space, sInd, sInc, sCO] at hhpfit hpInc hpLab hpCO haLab_eq ⊢; omega
+    rw [hhitLen]; dsimp only [flatPass3Space, sInd, sInc, sCO] at hhpfit hpInc hpLab hpCO haLab_eq ⊢; wr_omega
   sep_step from (compHit, N, lab3, merged) -- markNbrP
-  set blockedAll := flatMarkCompNbrColsPrefix compHit N lab3 merged compHit.length
+  wr_set blockedAll := flatMarkCompNbrColsPrefix compHit N lab3 merged compHit.length
   -- Prove the blockedAll equivalence
   have hblockedAll_len : blockedAll.length = pw :=
     (flatMarkCompNbrColsPrefix_length ..).trans hmergedLen
@@ -1366,13 +1366,13 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   have hinc_blk : Assn.adj pInc (pInc + H₃.n + 1) H₃.n (incNbrList H₃) *
       Assn.list (pInc + H₃.n + 1 + (H₃.m + H₃.m)) (targets H₃.n (incEidList H₃)) *
       Assn.free (hp_1 + sInd + sIncH) (sInc - sIncH) ≤ Assn.block (hp_1 + sInd) sInc := by
-    have hpInc_eq : pInc = hp_1 + sInd := by dsimp [sInd]; omega
+    have hpInc_eq : pInc = hp_1 + sInd := by dsimp [sInd]; wr_omega
     rw [hpInc_eq]
     have h1 := je_adj_le_block (o := hp_1 + sInd) (b := hp_1 + sInd + H₃.n + 1) (n := H₃.n)
       (G := incNbrList H₃) (tot := H₃.m + H₃.m) rfl (Wram.start_incNbrList_eq hH3valid)
     have h2 : Assn.list (hp_1 + sInd + H₃.n + 1 + (H₃.m + H₃.m)) (targets H₃.n (incEidList H₃)) ≤
         Assn.block (hp_1 + sInd + (H₃.n + 1 + (H₃.m + H₃.m))) (H₃.m + H₃.m) := by
-      rw [show hp_1 + sInd + (H₃.n + 1 + (H₃.m + H₃.m)) = hp_1 + sInd + H₃.n + 1 + (H₃.m + H₃.m) by omega]
+      rw [show hp_1 + sInd + (H₃.n + 1 + (H₃.m + H₃.m)) = hp_1 + sInd + H₃.n + 1 + (H₃.m + H₃.m) by wr_omega]
       exact Assn.list_le_block (Wram.length_targets_incEidList hH3valid)
     calc _ ≤ Assn.block (hp_1 + sInd) (H₃.n + 1 + (H₃.m + H₃.m)) *
           Assn.block (hp_1 + sInd + (H₃.n + 1 + (H₃.m + H₃.m))) (H₃.m + H₃.m) *
@@ -1381,17 +1381,17 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
       _ = Assn.block (hp_1 + sInd) sInc := by
         have h12 : hp_1 + sInd + (H₃.n + 1 + (H₃.m + H₃.m) + (H₃.m + H₃.m)) = hp_1 + sInd + sIncH := rfl
         rw [je_block_merge rfl, je_block_merge h12]
-        exact congrArg (Assn.block _) (by dsimp only [sInc, sIncH]; omega)
+        exact congrArg (Assn.block _) (by dsimp only [sInc, sIncH]; wr_omega)
   have hlab_blk : Assn.list pLab lab3 * Assn.free (aLab + H₃.n) (n - H₃.n) ≤ Assn.block aLab n := by
     rw [hpLab_eq]
     calc _ ≤ Assn.block aLab H₃.n * Assn.block (aLab + H₃.n) (n - H₃.n) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hlab3Len) (je_free_le_block _ _)
-      _ = Assn.block aLab n := by rw [je_block_merge rfl]; congr 1; omega
+      _ = Assn.block aLab n := by rw [je_block_merge rfl]; congr 1; wr_omega
   have hmx_blk : Assn.list (pLab + n) mxList * Assn.free (aLab + n + H₃.n) (n - H₃.n) ≤ Assn.block (aLab + n) n := by
     rw [hpLab_eq]
     calc _ ≤ Assn.block (aLab + n) H₃.n * Assn.block (aLab + n + H₃.n) (n - H₃.n) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hmxLen) (je_free_le_block _ _)
-      _ = Assn.block (aLab + n) n := by rw [je_block_merge rfl]; congr 1; omega
+      _ = Assn.block (aLab + n) n := by rw [je_block_merge rfl]; congr 1; wr_omega
   have hco_blk := pass3_co_collapse (pCO := pCO) (n := n) (m := m) (nc := H₃.n) (mc := H₃.m)
     (numComp := numComp) (L_comp := L) (compHit := compHit) (N_comp := N)
     hH3n hH3m hnum_le hLlen hstCO hhitLen
@@ -1403,7 +1403,7 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
       Assn.free (aLab + n + n + sCOH) (sCO - sCOH) *
       Assn.list pHit compHit * Assn.free (pHit + numComp) (n - numComp) ≤
       Assn.block (aLab + n + n) (sCO + n) := by
-    have he1 : pCO = aLab + n + n := by omega
+    have he1 : pCO = aLab + n + n := by wr_omega
     have he2 : pHit = pCO + sCO := by rw [he1, hpHit_eq]
     rw [he2]
     simpa only [he1] using hco_blk
@@ -1411,8 +1411,8 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
       Assn.block aLab n * Assn.block (aLab + n) n * Assn.block (aLab + n + n) (sCO + n) =
       Assn.block hp_1 (flatPass3Space n m) := by
     rw [haLab_eq, je_block_merge rfl, je_block_merge (Nat.add_assoc hp_1 sInd sInc).symm,
-      je_block_merge (by omega), je_block_merge (by omega)]
-    exact congrArg (Assn.block hp_1) (by simp only [flatPass3Space, sInd, sInc, sCO]; omega)
+      je_block_merge (by wr_omega), je_block_merge (by wr_omega)]
+    exact congrArg (Assn.block hp_1) (by simp only [flatPass3Space, sInd, sInc, sCO]; wr_omega)
   sep_apply hsub_blk
   sep_apply hinc_blk
   sep_apply hlab_blk
@@ -1444,7 +1444,7 @@ theorem flatRunPass3CompOff_meets {w : ℕ} {prog : Program}
   rw [hperm, mul_comm]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
     simp only [flatPass3Cost, sInd, sIncH, sCOH, hhitLen, hlab3Len, hovLen, n, m, pw]
-    omega))
+    wr_omega))
 
 
 end

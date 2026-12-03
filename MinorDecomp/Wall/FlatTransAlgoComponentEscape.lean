@@ -38,15 +38,15 @@ theorem flatComponentBoundary_escape {G : Graph} {X : Set ℕ}
   have hlen : q.support.length = q.length + 1 := q.length_support
   have hpos : 0 < q.length := by
     by_contra h
-    have hz : q.length = 0 := by omega
+    have hz : q.length = 0 := by wr_omega
     have he : q.getVert 0 = q.getVert q.length := congrArg q.getVert hz.symm
     rw [q.getVert_zero, q.getVert_length] at he
     exact hne he
   have hfirst : q.support.getD 0 0 = a := by
-    rw [List.getD_eq_getElem _ _ (by omega), q.support_getElem_eq_getVert, q.getVert_zero]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), q.support_getElem_eq_getVert, q.getVert_zero]
     rfl
   have hlast : q.support.getD q.length 0 = b := by
-    rw [List.getD_eq_getElem _ _ (by omega), q.support_getElem_eq_getVert, q.getVert_length]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), q.support_getElem_eq_getVert, q.getVert_length]
     rfl
   have hmem : ∀ v ∈ q.support, v ∈ T := by
     intro v hv
@@ -56,27 +56,27 @@ theorem flatComponentBoundary_escape {G : Graph} {X : Set ℕ}
   have hget (i : ℕ) (hi : i < q.support.length) :
       q.support.getD i 0 = q.getVert i := by
     rw [List.getD_eq_getElem _ _ hi, q.support_getElem_eq_getVert]
-  refine ⟨q.support, by omega, hq.support_nodup, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨q.support, by wr_omega, hq.support_nodup, ?_, ?_, ?_, ?_, ?_⟩
   · intro v hv
     exact (hmem v hv).1
   · simpa only [List.headD_eq_getD, Set.mem_singleton_iff] using hfirst
   · exact walk_getLastD q 0
   · intro i hi hil
-    have hib : i < q.support.length := by omega
+    have hib : i < q.support.length := by wr_omega
     have hiA : q.support.getD i 0 ≠ a := by
       intro he
       have he' : q.support[i] = q.support[0] := by
-        rw [← List.getD_eq_getElem _ 0 hib, ← List.getD_eq_getElem _ 0 (by omega), hfirst]
+        rw [← List.getD_eq_getElem _ 0 hib, ← List.getD_eq_getElem _ 0 (by wr_omega), hfirst]
         exact he
       have := hq.support_nodup.getElem_inj_iff.mp he'
-      omega
+      wr_omega
     have hiB : q.support.getD i 0 ≠ b := by
       intro he
       have he' : q.support[i] = q.support[q.length] := by
-        rw [← List.getD_eq_getElem _ 0 hib, ← List.getD_eq_getElem _ 0 (by omega), hlast]
+        rw [← List.getD_eq_getElem _ 0 hib, ← List.getD_eq_getElem _ 0 (by wr_omega), hlast]
         exact he
       have := hq.support_nodup.getElem_inj_iff.mp he'
-      omega
+      wr_omega
     have ht := hmem _ (List.getElem_mem hib)
     rw [← List.getD_eq_getElem _ 0 hib] at ht
     refine ⟨?_, hiA, hiB⟩
@@ -85,8 +85,8 @@ theorem flatComponentBoundary_escape {G : Graph} {X : Set ℕ}
     · exact (hiA he).elim
     · exact (hiB he).elim
   · intro i hi
-    have ha := q.adj_getVert_succ (i := i) (by omega)
-    rw [← q.support_getElem_eq_getVert (by omega : i < q.support.length),
+    have ha := q.adj_getVert_succ (i := i) (by wr_omega)
+    rw [← q.support_getElem_eq_getVert (by wr_omega : i < q.support.length),
       ← q.support_getElem_eq_getVert hi] at ha
     exact (mem_incNbrList_hasEdge_iff G _ _).mp (Wram.adj_iff_mem_incNbrList.mp ha).2
 
@@ -105,8 +105,8 @@ theorem flatAttachmentSearch_escape {G : Graph} {X : Set ℕ}
   have hh := flatAllAttachmentTrace_mem hhi
   have hne : lowSite.getD c 0 ≠ highSite.getD c 0 := by
     intro he
-    have heq : lo.1 = hi.1 := by rw [he] at hl; omega
-    rcases hind with hind | hind <;> omega
+    have heq : lo.1 = hi.1 := by rw [he] at hl; wr_omega
+    rcases hind with hind | hind <;> wr_omega
   exact flatComponentBoundary_escape hout hc hl.2.1 hh.2.1 hne
 
 end

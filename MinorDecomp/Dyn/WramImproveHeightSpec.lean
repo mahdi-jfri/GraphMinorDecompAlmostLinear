@@ -63,8 +63,8 @@ lemma refRefineUnit_pos (M k Q : ℕ) : 1 ≤ refRefineUnit M k Q := by
   have h1 : 1 ≤ (M + 1) * (clMaxVerts (leanSmallClosureC k) (dynEllAut k) + 1) ^ 2 *
       2 ^ (dynBagCap k + 2) * (dynBagCap k + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2 := by
     refine Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.succ_pos M)
-      (Nat.one_le_pow 2 _ (by omega))) (Nat.two_pow_pos _))
-      (Nat.one_le_pow 2 _ (by omega))) (Nat.one_le_pow 2 _ (by omega))
+      (Nat.one_le_pow 2 _ (by wr_omega))) (Nat.two_pow_pos _))
+      (Nat.one_le_pow 2 _ (by wr_omega))) (Nat.one_le_pow 2 _ (by wr_omega))
   have h2 : 1 ≤ zetaNodeStepCost (2 * k + 1) (leanSmallClosureC k + dynEllAut k)
       (leanSmallClosureC k) (dynEllAut k)
       (zetaMaxEntries (2 * k + 1) (leanSmallClosureC k + dynEllAut k) (dynEllAut k)) +
@@ -75,7 +75,7 @@ lemma refRefineUnit_pos (M k Q : ℕ) : 1 ≤ refRefineUnit M k Q := by
       zetaMaxEntries (2 * k + 1) (leanSmallClosureC k + dynEllAut k) (dynEllAut k) +
       refComputeProfCost (leanSmallClosureC k) (dynEllAut k) +
       clEvalCost (leanSmallClosureC k) (dynEllAut k) + witEvalCost (dynEllAut k) Q + 1 := by
-    omega
+    wr_omega
   exact Nat.mul_pos h1 h2
 
 lemma DynImproveIn.one_le_unit (d : DynImproveIn) : 1 ≤ d.unit := by
@@ -130,7 +130,7 @@ private lemma impCredits_shift {P : Prop} {H₁ H₂ H₃ : Assn} {a b c : ℤ} 
   intro hP
   rw [show (⌜P⌝ : Assn) = 1 by simp [hP], one_mul, Assn.credits_mul_credits,
     Assn.credits_sub (a + c) b, ← mul_assoc]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by have := h hP; omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by have := h hP; wr_omega))
 
 /-- **A caller may raise the constant `K`** of `dynImproveHeightSpec`: the extra credits
 `(K' - K) * d.credits` in the precondition cover `(K' - K) * (d.unit * Φ(D'))` in the
@@ -157,7 +157,7 @@ theorem dynImproveHeightSpec_mono {ws : ℕ} {prog : Program} {f : ℕ} {C : ℕ
     refine impCredits_shift ?_
     rintro ⟨-, -, -, -, -, -, hpot⟩
     have hle : d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD ≤ d.credits := by
-      unfold DynImproveIn.credits; exact Nat.mul_le_mul_left _ (by omega)
+      unfold DynImproveIn.credits; exact Nat.mul_le_mul_left _ (by wr_omega)
     have hmul := Nat.mul_le_mul_left (K' - K) hle
     have hK' : K' * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) =
         K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) +
@@ -165,7 +165,7 @@ theorem dynImproveHeightSpec_mono {ws : ℕ} {prog : Program} {f : ℕ} {C : ℕ
       rw [← Nat.add_mul, Nat.add_sub_cancel' hK]
     have hN : K' * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) ≤
         K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) + (K' - K) * d.credits := by
-      omega
+      wr_omega
     exact_mod_cast hN
 
 end DynImproveSpecSec
@@ -216,13 +216,13 @@ lemma heightSeqLen_le_N {c N : ℕ} (hc : 2 ≤ c) (hN : 1 ≤ N) :
     heightSeqLen c N ≤ N := by
   obtain ⟨ha1, _, hmin⟩ := heightSeqLen_spec (c := c) (N := N) hc
   by_cases ha : heightSeqLen c N = 1
-  · omega
-  · have hlt := hmin (heightSeqLen c N - 1) (by omega) (by omega)
+  · wr_omega
+  · have hlt := hmin (heightSeqLen c N - 1) (by wr_omega) (by wr_omega)
     have h1 : heightSeqLen c N - 1 ≤ triNum (heightSeqLen c N - 1) := triNum_ge _
     have h2 : triNum (heightSeqLen c N - 1) < 2 ^ triNum (heightSeqLen c N - 1) := Nat.lt_two_pow_self
     have h3 : 2 ^ triNum (heightSeqLen c N - 1) ≤ c ^ triNum (heightSeqLen c N - 1) :=
       Nat.pow_le_pow_left hc _
-    omega
+    wr_omega
 
 /-- `dynShrinkWordBound M k numColors φ n` fits inside `dynWsNeed M k numColors φ n`. -/
 lemma dynImprove_shrinkWordBound_le_wsNeed (M k numColors : ℕ) (φ : MSO2Formula numColors)
@@ -230,7 +230,7 @@ lemma dynImprove_shrinkWordBound_le_wsNeed (M k numColors : ℕ) (φ : MSO2Formu
     dynShrinkWordBound M k numColors φ n ≤ dynWsNeed M k numColors φ n := by
   have h1 : dynShrinkScrWords M k n + 4 * dynCap M k n ≤ dynInitSpace M k numColors φ n := by
     unfold dynInitSpace dynInitArraysWords dynInitScrSize
-    dsimp only; omega
+    dsimp only; wr_omega
   have h2 : dynCap M k n * (dynBagCap k * dynBagCap k) +
       dynCap M k n * dynScl k +
       dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
@@ -241,31 +241,31 @@ lemma dynImprove_shrinkWordBound_le_wsNeed (M k numColors : ℕ) (φ : MSO2Formu
       dynInitWsExtra M k numColors φ n 0 := by
     unfold dynInitWsExtra dynOpsWsBound
     dsimp only
-    set x1 := dynCap M k n * (dynBagCap k * dynBagCap k)
-    set x2 := dynCap M k n * dynScl k
-    set x3 := dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x4 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
+    wr_set x1 := dynCap M k n * (dynBagCap k * dynBagCap k)
+    wr_set x2 := dynCap M k n * dynScl k
+    wr_set x3 := dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
+    wr_set x4 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
       (witnessDTA (dynEllAut k) numColors φ).numStates *
       (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x5 := 2 * leanSmallClosureC k * (dynCap M k n + 1)
+    wr_set x5 := 2 * leanSmallClosureC k * (dynCap M k n + 1)
     have hp1 : 1 ≤ 2 ^ numColors := Nat.one_le_two_pow
-    set p2 := 3 ^ dynBagCap k
+    wr_set p2 := 3 ^ dynBagCap k
     clear_value x1 x2 x3 x4 x5 p2
-    omega
+    wr_omega
   have h3 : 3 * n ≤ refRefineWordBound M k n := by
     have hfac : 1 ≤ refRefineScrFactor M k := by
       unfold refRefineScrFactor; dsimp only
       have h1 : 1 ≤ (M + 1) * 2 ^ (dynBagCap k + 4) :=
         Nat.mul_pos (Nat.succ_pos M) (Nat.two_pow_pos _)
       have h2 : 1 ≤ (leanSmallClosureC k + dynEllAut k + dynBagCap k + 8) ^ 6 :=
-        Nat.one_le_pow 6 _ (by omega)
-      exact Nat.mul_pos h1 (by omega)
+        Nat.one_le_pow 6 _ (by wr_omega)
+      exact Nat.mul_pos h1 (by wr_omega)
     have hmul : dynCap M k n + n + 1 ≤ refRefineScrWords M k n :=
       Nat.le_mul_of_pos_left (dynCap M k n + n + 1) hfac
     unfold refRefineWordBound
-    omega
+    wr_omega
   unfold dynShrinkWordBound dynWsNeed
-  dsimp only; omega
+  dsimp only; wr_omega
 
 /-- `dynShrinkScrWords M k n + 256` fits comfortably inside `refRefineScrWords M k n`. -/
 lemma dynImprove_shrinkScr_add_256_le_refScr {M : ℕ} (hM : 1 ≤ M) (k n : ℕ) :
@@ -273,40 +273,40 @@ lemma dynImprove_shrinkScr_add_256_le_refScr {M : ℕ} (hM : 1 ≤ M) (k n : ℕ
   have hln := dynShrinkLeanNeed_le_cost hM k n
   unfold refRefineScrWords refRefineScrFactor dynShrinkScrWords
   dsimp only
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set cCl := leanSmallClosureC k
-  set cap := dynCap M k n
-  set tw := 2 * k + 1
-  set W := cCl + ell
-  set clScr := clAutWrapScrWords cCl ell
-  set witScr := witEvalScrWords ell
-  set a0 := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set cCl := leanSmallClosureC k
+  wr_set cap := dynCap M k n
+  wr_set tw := 2 * k + 1
+  wr_set W := cCl + ell
+  wr_set clScr := clAutWrapScrWords cCl ell
+  wr_set witScr := witEvalScrWords ell
+  wr_set a0 := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
     bkMaxStates tw W * bkStateWords tw W +
     zetaEvalScrWords tw W + zetaInsScrWords tw W
-  set inner := a0 + clScr + witScr + (W + B + 8) ^ 6
+  wr_set inner := a0 + clScr + witScr + (W + B + 8) ^ 6
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
-  have hkB : k ≤ B := by unfold B dynBagCap dynEllAut leanDynWidth; omega
+  have hkB : k ≤ B := by unfold B dynBagCap dynEllAut leanDynWidth; wr_omega
   have hpowB : 32 ≤ 2 ^ (B + 4) := by
     calc 32 = 2 ^ 5 := by decide
-      _ ≤ 2 ^ (B + 4) := Nat.pow_le_pow_right (by decide) (by omega)
-  have hWB_ge : B + 8 ≤ W + B + 8 := by omega
+      _ ≤ 2 ^ (B + 4) := Nat.pow_le_pow_right (by decide) (by wr_omega)
+  have hWB_ge : B + 8 ≤ W + B + 8 := by wr_omega
   have hB2_le : 30 * B + 512 ≤ (W + B + 8) ^ 6 := by
     have hsq : 30 * B + 512 ≤ (B + 8) ^ 3 := by
       have : (B + 8) ^ 3 = B ^ 3 + 24 * B ^ 2 + 192 * B + 512 := by ring
-      have : B ^ 2 ≥ 19 * B := by nlinarith
-      have : B ^ 3 ≥ 19 * B ^ 2 := by nlinarith
-      omega
+      have : B ^ 2 ≥ 19 * B := by wr_nlinarith
+      have : B ^ 3 ≥ 19 * B ^ 2 := by wr_nlinarith
+      wr_omega
     have h36 : (B + 8) ^ 3 ≤ (W + B + 8) ^ 6 :=
-      le_trans (Nat.pow_le_pow_left hWB_ge 3) (Nat.pow_le_pow_right (by omega) (by omega))
-    omega
+      le_trans (Nat.pow_le_pow_left hWB_ge 3) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
+    wr_omega
   have h1_in : clScr + witScr + (30 * B + 512) ≤ inner := by
     have h1 : clScr + witScr + (30 * B + 512) ≤ clScr + witScr + (W + B + 8) ^ 6 :=
       Nat.add_le_add_left hB2_le _
     have h2 : clScr + witScr + (W + B + 8) ^ 6 ≤ a0 + clScr + witScr + (W + B + 8) ^ 6 := by
-      clear_value a0 clScr witScr W B; omega
+      clear_value a0 clScr witScr W B; wr_omega
     exact le_trans h1 h2
-  set lnW := dynShrinkLeanNeed M k n
+  wr_set lnW := dynShrinkLeanNeed M k n
   clear_value inner a0 clScr witScr cap W tw cCl ell B lnW
   have hfac_ge : 32 * (M + 1) * (clScr + witScr + (30 * B + 512)) ≤
       (M + 1) * 2 ^ (B + 4) * inner := by
@@ -317,13 +317,13 @@ lemma dynImprove_shrinkScr_add_256_le_refScr {M : ℕ} (hM : 1 ≤ M) (k n : ℕ
       2 * cap + (3 * B + max clScr witScr) + 256 ≤
       (32 * (M + 1) * (clScr + witScr + (30 * B + 512))) * (cap + n + 1) := by
     have hkn : 2 * (k * n) ≤ 2 * B * (n + 1) := by
-      calc 2 * (k * n) ≤ 2 * (B * (n + 1)) := Nat.mul_le_mul_left 2 (Nat.mul_le_mul hkB (by omega))
+      calc 2 * (k * n) ≤ 2 * (B * (n + 1)) := Nat.mul_le_mul_left 2 (Nat.mul_le_mul hkB (by wr_omega))
         _ = 2 * B * (n + 1) := by ring
-    have hmax : max clScr witScr ≤ clScr + witScr := by omega
+    have hmax : max clScr witScr ≤ clScr + witScr := by wr_omega
     have hA : (32 * (M + 1) * (clScr + witScr + (30 * B + 512))) * (cap + n + 1) ≥
         (M + 1) * (clScr + witScr + (30 * B + 512)) * (n + 1) + 32 * cap := by
       have hpos : 1 ≤ (M + 1) * (clScr + witScr + (30 * B + 512)) :=
-        Nat.mul_pos (Nat.succ_pos M) (by omega)
+        Nat.mul_pos (Nat.succ_pos M) (by wr_omega)
       have hcap32 : 32 * cap ≤ (32 * ((M + 1) * (clScr + witScr + (30 * B + 512)))) * cap :=
         Nat.mul_le_mul_right cap (Nat.le_mul_of_pos_right 32 hpos)
       have hn32 : (M + 1) * (clScr + witScr + (30 * B + 512)) * (n + 1) ≤
@@ -332,7 +332,7 @@ lemma dynImprove_shrinkScr_add_256_le_refScr {M : ℕ} (hM : 1 ≤ M) (k n : ℕ
       have hsplit : (32 * (M + 1) * (clScr + witScr + (30 * B + 512))) * (cap + n + 1) =
           (32 * ((M + 1) * (clScr + witScr + (30 * B + 512)))) * cap +
           (32 * ((M + 1) * (clScr + witScr + (30 * B + 512)))) * (n + 1) := by ring
-      linarith
+      wr_linarith
     have hB_part : 2 + 2 * (k * n + 1) + 9 + (n + 1) * (M * (26 * B + 64) + 128) +
         (3 * B + (clScr + witScr)) + 256 ≤
         (M + 1) * (clScr + witScr + (30 * B + 512)) * (n + 1) := by
@@ -347,19 +347,19 @@ lemma dynImprove_shrinkScr_add_256_le_refScr {M : ℕ} (hM : 1 ≤ M) (k n : ℕ
         have hcoef : 2 * B + (M * (26 * B + 64) + 128) + (3 * B + 269) ≤
             (M + 1) * (30 * B + 512) := by
           have hmul1 : (M + 1) * (30 * B + 512) = M * (30 * B + 512) + 30 * B + 512 := by ring
-          have hmul2 : M * (26 * B + 64) ≤ M * (30 * B + 512) := Nat.mul_le_mul_left M (by omega)
-          linarith
+          have hmul2 : M * (26 * B + 64) ≤ M * (30 * B + 512) := Nat.mul_le_mul_left M (by wr_omega)
+          wr_linarith
         calc 2 * B * (n + 1) + (n + 1) * (M * (26 * B + 64) + 128) + 3 * B + 269
             ≤ 2 * B * (n + 1) + (n + 1) * (M * (26 * B + 64) + 128) + (3 * B + 269) * (n + 1) := by
-              linarith
+              wr_linarith
           _ = (2 * B + (M * (26 * B + 64) + 128) + (3 * B + 269)) * (n + 1) := by ring
           _ ≤ (M + 1) * (30 * B + 512) * (n + 1) := Nat.mul_le_mul_right (n + 1) hcoef
       have hexp : (M + 1) * (clScr + witScr + (30 * B + 512)) * (n + 1) =
           (M + 1) * (clScr + witScr) * (n + 1) + (M + 1) * (30 * B + 512) * (n + 1) := by ring
-      linarith
-    linarith
+      wr_linarith
+    wr_linarith
   have h2 := Nat.mul_le_mul_right (cap + n + 1) hfac_ge
-  linarith
+  wr_linarith
 
 /-- `dynInitScrSize M k n + 256 ≤ refRefineWordBound M k n`, so
 `pScr + dynScrZeroWords h + refRefineWordBound M k n < 2 ^ ws` covers `pScr + h.scrSize + 256`
@@ -368,7 +368,7 @@ lemma dynImprove_initScr_add_256_le_refWB {M : ℕ} (hM : 1 ≤ M) (k n : ℕ) :
     dynInitScrSize M k n + 256 ≤ refRefineWordBound M k n := by
   have hsh := dynImprove_shrinkScr_add_256_le_refScr hM k n
   unfold dynInitScrSize refRefineWordBound
-  omega
+  wr_omega
 
 /-- Scratch-layout bounds for `dynImproveHeight` when `h.scrSize = dynInitScrSize M k n`. -/
 lemma dynImprove_scr_layout {M k n : ℕ} {h : DynHdr} (hM : 1 ≤ M)
@@ -387,16 +387,16 @@ lemma dynImprove_scr_layout {M k n : ℕ} {h : DynHdr} (hM : 1 ≤ M)
     unfold dynShrinkScrWords dynShrinkLeanNeed
     dsimp only
     have h1 : n + 1 ≤ M * (n + 1) := Nat.le_mul_of_pos_left _ hM
-    omega
+    wr_omega
   have href_cap : dynScrZeroWords h + refRefineScrWords M k n + h.cap ≤ h.scrSize := by
     unfold dynScrZeroWords dynInitScrSize at *
     rw [hn, hcap, hscr]
-    omega
+    wr_omega
   have hunb_le : dynImproveUnbalScrWords (leanHeightStepCLin M k n)
       (leanShrinkThreshLin M k n) h.cap ≤ refRefineScrWords M k n := by
     have hc2 : 2 ≤ leanHeightStepCLin M k n := le_max_left 2 _
     have hN1 : 1 ≤ leanShrinkThreshLin M k n := by
-      have := leanShrinkThreshLin_pos M k n; omega
+      have := leanShrinkThreshLin_pos M k n; wr_omega
     have ha_le : heightSeqLen (leanHeightStepCLin M k n) (leanShrinkThreshLin M k n) ≤ h.cap :=
       le_trans (heightSeqLen_le_N hc2 hN1) (hcap ▸ dynShrinkThreshLin_le_dynCap M k n)
     have h5cap : 5 * dynCap M k n + 5 ≤ refRefineScrWords M k n := by
@@ -415,16 +415,16 @@ lemma dynImprove_scr_layout {M k n : ℕ} {h : DynHdr} (hM : 1 ≤ M)
         have hB19 := dynBagCap_ge_19 k
         have hpow : 10 ≤ 2 ^ (dynBagCap k + 4) := by
           calc 10 ≤ 2 ^ 4 := by decide
-            _ ≤ 2 ^ (dynBagCap k + 4) := Nat.pow_le_pow_right (by decide) (by omega)
+            _ ≤ 2 ^ (dynBagCap k + 4) := Nat.pow_le_pow_right (by decide) (by wr_omega)
         have hpos1 : 1 ≤ M + 1 := Nat.succ_pos M
         have hpos2 : 1 ≤ (leanSmallClosureC k + dynEllAut k + dynBagCap k + 8) ^ 6 :=
-          Nat.one_le_pow 6 _ (by omega)
+          Nat.one_le_pow 6 _ (by wr_omega)
         have h1 : 10 ≤ (M + 1) * 2 ^ (dynBagCap k + 4) :=
           le_trans hpow (Nat.le_mul_of_pos_left _ hpos1)
-        exact le_trans h1 (Nat.le_mul_of_pos_right _ (by omega))
+        exact le_trans h1 (Nat.le_mul_of_pos_right _ (by wr_omega))
       have hmul := Nat.mul_le_mul_right (dynCap M k n + n + 1) hfac
-      omega
-    unfold dynImproveUnbalScrWords; rw [hcap] at ha_le ⊢; omega
+      wr_omega
+    unfold dynImproveUnbalScrWords; rw [hcap] at ha_le ⊢; wr_omega
   exact ⟨hz_le, hsh_le, href_cap, hunb_le⟩
 
 /-- All scalar word-size bounds needed by `dynImproveHeight` and its callees (`dynShrink`,
@@ -443,7 +443,7 @@ lemma dynImprove_ws_bounds {ws M k numColors n b : ℕ} {φ : MSO2Formula numCol
     h.pScr + dynScrZeroWords h +
       dynImproveUnbalScrWords (leanHeightStepCLin M k n) (leanShrinkThreshLin M k n) h.cap < 2 ^ ws := by
   have hb36 : 36 ≤ dynWsNeed M k numColors φ n := by
-    unfold dynWsNeed dynInitSpace; dsimp only; omega
+    unfold dynWsNeed dynInitSpace; dsimp only; wr_omega
   have hsh_wb := dynImprove_shrinkWordBound_le_wsNeed M k numColors φ n
   have hinit_wb := dynImprove_initScr_add_256_le_refWB hM k n
   have hsh_le := dynShrinkScrWords_le_dynInitScrSize M k n
@@ -451,14 +451,14 @@ lemma dynImprove_ws_bounds {ws M k numColors n b : ℕ} {φ : MSO2Formula numCol
   have hscal : leanHeightStepCLin M k n + leanHeightLimitLin M k n + 4 * dynCap M k n + 64 ≤
       dynWsNeed M k numColors φ n := by
     have h1 : 4 * dynCap M k n ≤ dynInitSpace M k numColors φ n := by
-      unfold dynInitSpace dynInitArraysWords; dsimp only; omega
+      unfold dynInitSpace dynInitArraysWords; dsimp only; wr_omega
     have h2 : leanHeightStepCLin M k n + leanHeightLimitLin M k n + 64 ≤
         dynInitWsExtra M k numColors φ n 0 := by
-      unfold dynInitWsExtra; dsimp only; omega
-    unfold dynWsNeed; omega
+      unfold dynInitWsExtra; dsimp only; wr_omega
+    unfold dynWsNeed; wr_omega
   have href_le_wb : refRefineScrWords M k n ≤ refRefineWordBound M k n := by
-    unfold refRefineWordBound; omega
-  refine ⟨by omega, by omega, by omega, by rw [hscr]; omega, by rw [hcap]; omega, by omega⟩
+    unfold refRefineWordBound; wr_omega
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by rw [hscr]; wr_omega, by rw [hcap]; wr_omega, by wr_omega⟩
 
 end ScratchAndWordBounds
 
@@ -483,25 +483,25 @@ lemma dynImprove_shrinkCost_le_unit_mul {M : ℕ} (hM : 1 ≤ M) (k numColors : 
       _ ≤ (refRefineUnit M k Q * (18 * M * gFun ℓ (ℓ + 1))) * (n + 1) :=
           Nat.mul_le_mul_right (n + 1) hconst
       _ = refRefineUnit M k Q * (18 * M * gFun ℓ (ℓ + 1) * (n + 1)) := by ring
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set cCl := leanSmallClosureC k
-  set g := gFun ℓ (ℓ + 1)
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set cCl := leanSmallClosureC k
+  wr_set g := gFun ℓ (ℓ + 1)
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
   have hg1 : 1 ≤ g := gFun_pos ℓ (ℓ + 1)
   have hMg1 : 1 ≤ M * g := Nat.mul_pos hM hg1
-  have hB_eq : B = ℓ + 2 := by unfold B dynBagCap dynEllAut; omega
+  have hB_eq : B = ℓ + 2 := by unfold B dynBagCap dynEllAut; wr_omega
   have hcCl_eq : cCl = 8 * B ^ 4 := by unfold cCl leanSmallClosureC; rw [hB_eq]
   have hclMV_ge : 8 * B ^ 4 ≤ clMaxVerts cCl ell + 1 := by
-    unfold clMaxVerts; rw [hcCl_eq]; omega
+    unfold clMaxVerts; rw [hcCl_eq]; wr_omega
   have hclMV2_ge : 64 * B ^ 8 ≤ (clMaxVerts cCl ell + 1) ^ 2 := by
     calc 64 * B ^ 8 = (8 * B ^ 4) ^ 2 := by ring
       _ ≤ (clMaxVerts cCl ell + 1) ^ 2 := Nat.pow_le_pow_left hclMV_ge 2
   have h9_ge : 81 ≤ (9 * (2 * k + 1) + 9) ^ 2 := by
-    have : 9 ≤ 9 * (2 * k + 1) + 9 := by omega
+    have : 9 ≤ 9 * (2 * k + 1) + 9 := by wr_omega
     calc 81 = 9 ^ 2 := by decide
       _ ≤ (9 * (2 * k + 1) + 9) ^ 2 := Nat.pow_le_pow_left this 2
-  have hB2_ge : B ^ 2 ≤ (B + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
+  have hB2_ge : B ^ 2 ≤ (B + 1) ^ 2 := Nat.pow_le_pow_left (by wr_omega) 2
   have hSF_ge : 5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10 ≤ refRefineSizeFactor M k := by
     unfold refRefineSizeFactor
     calc 5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10
@@ -509,30 +509,30 @@ lemma dynImprove_shrinkCost_le_unit_mul {M : ℕ} (hM : 1 ≤ M) (k numColors : 
       _ ≤ (M + 1) * (clMaxVerts cCl ell + 1) ^ 2 * 2 ^ (B + 2) * (B + 1) ^ 2 *
             (9 * (2 * k + 1) + 9) ^ 2 := by
           gcongr
-  set nw := refRefineNodeWork k Q
+  wr_set nw := refRefineNodeWork k Q
   have hnw_ge : clEvalCost cCl ell + witEvalCost ell Q + 1 ≤ nw := by
-    unfold nw refRefineNodeWork; dsimp only [cCl, ell]; omega
+    unfold nw refRefineNodeWork; dsimp only [cCl, ell]; wr_omega
   have hwork_le : B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 ≤ 2 * B ^ 2 * nw := by
-    have hell_le : ell ≤ B := by unfold ell B dynBagCap; omega
+    have hell_le : ell ≤ B := by unfold ell B dynBagCap; wr_omega
     have hB2 : B * B + ell + 16 ≤ 2 * B ^ 2 := by
       have hsq : B ^ 2 = B * B := by ring
       have h19 : 19 * B ≤ B * B := Nat.mul_le_mul_right B hB19
-      omega
+      wr_omega
     have hprod : B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 ≤
         (B * B + ell + 16) * (clEvalCost cCl ell + witEvalCost ell Q + 1) := by
-      have : 1 ≤ B * B + ell + 16 := by omega
-      nlinarith
+      have : 1 ≤ B * B + ell + 16 := by wr_omega
+      wr_nlinarith
     exact le_trans hprod (Nat.mul_le_mul hB2 hnw_ge)
   have hcapF_le : dynCapFactor M k ≤ 720 * (M + 1) * 2 ^ (B + 2) * B ^ 5 * (M * g) := by
     unfold dynCapFactor
     dsimp only
     change (2 ^ (B + 3) * (4 * M * B ^ 5 + 4) + 16) * (36 * M * g + 4) ≤ _
-    have hB5_pos : 1 ≤ B ^ 5 := Nat.one_le_pow 5 B (by omega)
-    have h1 : 4 * M * B ^ 5 + 4 ≤ 8 * (M + 1) * B ^ 5 := by nlinarith
+    have hB5_pos : 1 ≤ B ^ 5 := Nat.one_le_pow 5 B (by wr_omega)
+    have h1 : 4 * M * B ^ 5 + 4 ≤ 8 * (M + 1) * B ^ 5 := by wr_nlinarith
     have h16 : 16 ≤ 2 ^ (B + 3) * ((M + 1) * B ^ 5) := by
       have h2p : 16 ≤ 2 ^ (B + 3) := by
         calc 16 = 2 ^ 4 := by decide
-          _ ≤ 2 ^ (B + 3) := Nat.pow_le_pow_right (by decide) (by omega)
+          _ ≤ 2 ^ (B + 3) := Nat.pow_le_pow_right (by decide) (by wr_omega)
       exact le_trans h2p (Nat.le_mul_of_pos_right _ (Nat.mul_pos (Nat.succ_pos M) hB5_pos))
     have hpart1 : 2 ^ (B + 3) * (4 * M * B ^ 5 + 4) + 16 ≤ 18 * (M + 1) * 2 ^ (B + 2) * B ^ 5 := by
       have hp : 2 ^ (B + 3) = 2 * 2 ^ (B + 2) := by rw [Nat.pow_succ]; ring
@@ -541,33 +541,33 @@ lemma dynImprove_shrinkCost_le_unit_mul {M : ℕ} (hM : 1 ≤ M) (k numColors : 
           Nat.mul_le_mul_left _ h1
         have hb : 2 ^ (B + 3) * (9 * (M + 1) * B ^ 5) =
             2 ^ (B + 3) * (8 * (M + 1) * B ^ 5) + 2 ^ (B + 3) * ((M + 1) * B ^ 5) := by ring
-        omega
+        wr_omega
       rw [hp] at hle ⊢
       have hc : 2 * 2 ^ (B + 2) * (9 * (M + 1) * B ^ 5) =
           18 * (M + 1) * 2 ^ (B + 2) * B ^ 5 := by ring
-      omega
+      wr_omega
     have hpart2 : 36 * M * g + 4 ≤ 40 * (M * g) := by
       have : 36 * M * g = 36 * (M * g) := by ring
-      omega
+      wr_omega
     calc (2 ^ (B + 3) * (4 * M * B ^ 5 + 4) + 16) * (36 * M * g + 4)
         ≤ (18 * (M + 1) * 2 ^ (B + 2) * B ^ 5) * (40 * (M * g)) := Nat.mul_le_mul hpart1 hpart2
       _ = 720 * (M + 1) * 2 ^ (B + 2) * B ^ 5 * (M * g) := by ring
   have hterm1 : dynCapFactor M k * (B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16) ≤
       refRefineUnit M k Q * (M * g) := by
-    have hB7 : B ^ 7 ≤ B ^ 10 := Nat.pow_le_pow_right (by omega) (by omega)
+    have hB7 : B ^ 7 ≤ B ^ 10 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     calc dynCapFactor M k * (B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16)
         ≤ (720 * (M + 1) * 2 ^ (B + 2) * B ^ 5 * (M * g)) * (2 * B ^ 2 * nw) :=
           Nat.mul_le_mul hcapF_le hwork_le
       _ = (1440 * (M + 1) * 2 ^ (B + 2) * B ^ 7) * nw * (M * g) := by ring
-      _ ≤ (5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10) * nw * (M * g) := by gcongr; omega
+      _ ≤ (5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10) * nw * (M * g) := by gcongr; wr_omega
       _ ≤ (refRefineSizeFactor M k * nw) * (M * g) := by gcongr
       _ = refRefineUnit M k Q * (M * g) := rfl
   have hterm2 : M * (26 * B + 64) + 128 ≤ refRefineUnit M k Q * (M * g) := by
     have hu : 26 * B + 192 ≤ refRefineUnit M k Q := by
       have h1 : 26 * B + 192 ≤ 5184 * B ^ 10 := by
-        have hB2 : B ≤ B ^ 10 := le_trans (by rw [pow_one]) (Nat.pow_le_pow_right (by omega) (by omega))
-        have h10 : 1 ≤ B ^ 10 := Nat.one_le_pow 10 B (by omega)
-        omega
+        have hB2 : B ≤ B ^ 10 := le_trans (by rw [pow_one]) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
+        have h10 : 1 ≤ B ^ 10 := Nat.one_le_pow 10 B (by wr_omega)
+        wr_omega
       have h2 : 5184 * B ^ 10 ≤ 5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10 := by
         have hpos : 1 ≤ (M + 1) * 2 ^ (B + 2) := Nat.mul_pos (Nat.succ_pos M) (Nat.two_pow_pos _)
         calc 5184 * B ^ 10 = 5184 * B ^ 10 * 1 := by ring
@@ -575,10 +575,10 @@ lemma dynImprove_shrinkCost_le_unit_mul {M : ℕ} (hM : 1 ≤ M) (k numColors : 
           _ = 5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10 := by ring
       have h3 : 5184 * (M + 1) * 2 ^ (B + 2) * B ^ 10 ≤ refRefineUnit M k Q := by
         unfold refRefineUnit
-        exact le_trans hSF_ge (Nat.le_mul_of_pos_right _ (by omega))
-      omega
-    have hM1 : 128 ≤ 128 * M := by omega
-    have hle1 : M * (26 * B + 64) + 128 ≤ (26 * B + 192) * M := by nlinarith
+        exact le_trans hSF_ge (Nat.le_mul_of_pos_right _ (by wr_omega))
+      wr_omega
+    have hM1 : 128 ≤ 128 * M := by wr_omega
+    have hle1 : M * (26 * B + 64) + 128 ≤ (26 * B + 192) * M := by wr_nlinarith
     have hle2 : (26 * B + 192) * M ≤ refRefineUnit M k Q * (M * g) :=
       Nat.mul_le_mul hu (Nat.le_mul_of_pos_right M hg1)
     exact le_trans hle1 hle2
@@ -588,7 +588,7 @@ lemma dynImprove_shrinkCost_le_unit_mul {M : ℕ} (hM : 1 ≤ M) (k numColors : 
       M * (26 * B + 64) + 128 ≤ refRefineUnit M k Q * (18 * M * g)
   have h18 : refRefineUnit M k Q * (18 * M * g) =
       18 * (refRefineUnit M k Q * (M * g)) := by ring
-  omega
+  wr_omega
 
 /-- **Shrink-branch potential drop and amortized credit accounting (`[Dyn2023, Lemma 6.1]`):**
 when `leanShrinkThreshLin M k n ≤ m` and `dynShrink` returns `D'` with
@@ -608,9 +608,9 @@ lemma dynImprove_shrink_pot_and_cost {m m' M k numColors n K_sh overhead K : ℕ
       K_sh * ((n + 1) * dynShrinkCostConst M k numColors φ) + overhead ≤
       K * (u * tdPotential (leanDynWidth k) D) := by
   intro u
-  set ℓ := leanDynWidth k
-  set φD := tdPotential ℓ D
-  set φD' := tdPotential ℓ D'
+  wr_set ℓ := leanDynWidth k
+  wr_set φD := tdPotential ℓ D
+  wr_set φD' := tdPotential ℓ D'
   have hm_le_pot : m ≤ φD := by simpa using card_le_tdPotential ℓ D
   have hdrop_ge : 18 * M * gFun ℓ (ℓ + 1) * (n + 1) + 2 ≤ φD - φD' := by
     unfold leanShrinkThreshLin at hm h2pot
@@ -618,19 +618,19 @@ lemma dynImprove_shrink_pot_and_cost {m m' M k numColors n K_sh overhead K : ℕ
         2 * (18 * M * gFun ℓ (ℓ + 1) * (n + 1)) := by ring
     change 36 * M * gFun ℓ (ℓ + 1) * (n + 1) + 4 ≤ m at hm
     change 2 * φD' ≤ 36 * M * gFun ℓ (ℓ + 1) * (n + 1) + 4 at h2pot
-    omega
-  have hlt : φD' < φD := by omega
+    wr_omega
+  have hlt : φD' < φD := by wr_omega
   have hu1 : 1 ≤ u := refRefineUnit_pos _ _ _
   have hsh_le : (n + 1) * dynShrinkCostConst M k numColors φ ≤ u * (φD - φD') := by
     calc (n + 1) * dynShrinkCostConst M k numColors φ
         ≤ u * (18 * M * gFun ℓ (ℓ + 1) * (n + 1)) :=
           dynImprove_shrinkCost_le_unit_mul hM k numColors φ n
-      _ ≤ u * (φD - φD') := Nat.mul_le_mul_left u (by omega)
-  have h1_le_uΔ : 1 ≤ u * (φD - φD') := Nat.mul_pos hu1 (by omega)
+      _ ≤ u * (φD - φD') := Nat.mul_le_mul_left u (by wr_omega)
+  have h1_le_uΔ : 1 ≤ u * (φD - φD') := Nat.mul_pos hu1 (by wr_omega)
   have hcred : K * (u * φD') + K_sh * ((n + 1) * dynShrinkCostConst M k numColors φ) + overhead ≤
       K * (u * φD) := by
     have hsplit : K * (u * φD) = K * (u * φD') + K * (u * (φD - φD')) := by
-      have : φD = φD' + (φD - φD') := by omega
+      have : φD = φD' + (φD - φD') := by wr_omega
       conv_lhs => rw [this]
       ring
     have hA : K_sh * ((n + 1) * dynShrinkCostConst M k numColors φ) ≤ K_sh * (u * (φD - φD')) :=
@@ -640,7 +640,7 @@ lemma dynImprove_shrink_pot_and_cost {m m' M k numColors n K_sh overhead K : ℕ
       Nat.mul_le_mul_right _ hK
     have hD : (K_sh + overhead) * (u * (φD - φD')) =
         K_sh * (u * (φD - φD')) + overhead * (u * (φD - φD')) := by ring
-    omega
+    wr_omega
   exact ⟨hlt, hcred⟩
 
 /-- **Refine-branch potential drop and amortized credit accounting (`[Dyn2023, Lemma 6.1]`):**
@@ -668,8 +668,8 @@ lemma dynImprove_refine_pot_and_cost {m m' M k Q K_ref K_unb overhead K : ℕ}
       K * (u * φD) := by
   intro u φD φD'
   obtain ⟨X, -, hineq⟩ := hdrop
-  set S := refPotSlack M k D W
-  set Hw := ∑ t ∈ W, D.tree.height t
+  wr_set S := refPotSlack M k D W
+  wr_set Hw := ∑ t ∈ W, D.tree.height t
   have hHw_cast : (∑ t ∈ W, (D.tree.height t : ℤ)) = (Hw : ℤ) := by
     dsimp only [Hw]; push_cast; rfl
   rw [hHw_cast] at hineq
@@ -683,24 +683,24 @@ lemma dynImprove_refine_pot_and_cost {m m' M k Q K_ref K_unb overhead K : ℕ}
       le_trans h1 (Nat.le_mul_of_pos_left _ hC1)
     exact le_trans h2 (Nat.le_mul_of_pos_right _ hL1)
   have hF_nn : (0 : ℤ) ≤ ((exploration G VG D W X \ W).card : ℤ) := by positivity
-  have hΔ_ge : Hw - S ≤ φD - φD' := by omega
-  have hS_le_Δ : S ≤ φD - φD' := by omega
+  have hΔ_ge : Hw - S ≤ φD - φD' := by wr_omega
+  have hS_le_Δ : S ≤ φD - φD' := by wr_omega
   have hW_le_Δ : W.card ≤ φD - φD' := le_trans hW_le_S hS_le_Δ
   have h1_le_Δ : 1 ≤ φD - φD' := le_trans hW_ne hW_le_Δ
-  have hlt : φD' < φD := by omega
+  have hlt : φD' < φD := by wr_omega
   have hwork_le : refRefineWork M k D W ≤ 3 * (φD - φD') := by
-    unfold refRefineWork; omega
+    unfold refRefineWork; wr_omega
   have hu1 : 1 ≤ u := refRefineUnit_pos M k Q
-  have hK_ge_ref : K_ref ≤ K := by omega
+  have hK_ge_ref : K_ref ≤ K := by wr_omega
   have hsplit_K : K * (u * φD) =
       K * (u * φD') + K * (u * (φD - φD')) := by
-    have : φD = φD' + (φD - φD') := by omega
+    have : φD = φD' + (φD - φD') := by wr_omega
     conv_lhs => rw [this]
     ring
   have hsplit_ref : K_ref * (u * (φD + refRefineWork M k D W)) + (K - K_ref) * (u * φD') =
       K * (u * φD') + K_ref * (u * (φD - φD')) + K_ref * (u * refRefineWork M k D W) := by
-    have hφ : φD = φD' + (φD - φD') := by omega
-    have hKm : K = K_ref + (K - K_ref) := by omega
+    have hφ : φD = φD' + (φD - φD') := by wr_omega
+    have hKm : K = K_ref + (K - K_ref) := by wr_omega
     conv_lhs => rw [hφ]
     conv_rhs => rw [hKm]
     ring
@@ -711,7 +711,7 @@ lemma dynImprove_refine_pot_and_cost {m m' M k Q K_ref K_unb overhead K : ℕ}
         ≤ K_ref * (u * (3 * (φD - φD'))) := h2
       _ = 3 * K_ref * (u * (φD - φD')) := by ring
   have hB : K_unb * (W.card + 1) ≤ 2 * K_unb * (u * (φD - φD')) := by
-    have h1 : W.card + 1 ≤ 2 * (φD - φD') := by omega
+    have h1 : W.card + 1 ≤ 2 * (φD - φD') := by wr_omega
     have h2 : 2 * (φD - φD') ≤ 2 * (u * (φD - φD')) :=
       Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_left _ hu1)
     calc K_unb * (W.card + 1)
@@ -725,7 +725,7 @@ lemma dynImprove_refine_pot_and_cost {m m' M k Q K_ref K_unb overhead K : ℕ}
       K_ref * (u * (φD - φD')) + 3 * K_ref * (u * (φD - φD')) +
       2 * K_unb * (u * (φD - φD')) + overhead * (u * (φD - φD')) := by ring
   refine ⟨hlt, ?_⟩
-  omega
+  wr_omega
 
 end PotentialAndCredits
 

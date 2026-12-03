@@ -320,7 +320,7 @@ private lemma lcRunOut_out_fields_gen (idx : Lemma107Idx) (cr : LetterCrossCropD
   dsimp only
   have hDTop : (sp.D.map Cycle.verts).getD (3 * idx.n + 1) [] =
       (sp.D.getD (3 * idx.n + 1) ⟨[], []⟩).verts :=
-    lcRunOut_dvs_getD_top sp.D (by omega)
+    lcRunOut_dvs_getD_top sp.D (by wr_omega)
   have hTN : markListMask idx.S.graph.n
       ((sp.Γ.getD (3 * idx.n + 1) []).map fun f => (nodeMapLabEnc sp.A_sph).getD f 0 - 1) =
       markListMask idx.S.graph.n
@@ -451,31 +451,31 @@ lemma lcRunOut_split_free_all (hp opLen nV mE n cylSpace postCap rem totalSpace 
   rw [show totalSpace + rem =
       (((((((((((((2 + opLen) + nV) + mE) + mE) + nV) + mE) + nV) + nV) + n) + n) + n) + 7) +
         (cylSpace + (postCap + rem))) +
-        (totalSpace - (2 + (opLen + 4 * nV + 3 * mE + 3 * n + 7) + cylSpace + postCap)) by omega]
+        (totalSpace - (2 + (opLen + 4 * nV + 3 * mE + 3 * n + 7) + cylSpace + postCap)) by wr_omega]
   simp only [assn_free_split]
-  have h1 : hp + (2 + opLen) = hp + 2 + opLen := by omega
-  have h2 : hp + (2 + opLen + nV) = hp + 2 + opLen + nV := by omega
-  have h3 : hp + (2 + opLen + nV + mE) = hp + 2 + opLen + nV + mE := by omega
-  have h4 : hp + (2 + opLen + nV + mE + mE) = hp + 2 + opLen + nV + mE + mE := by omega
-  have h5 : hp + (2 + opLen + nV + mE + mE + nV) = hp + 2 + opLen + nV + mE + mE + nV := by omega
+  have h1 : hp + (2 + opLen) = hp + 2 + opLen := by wr_omega
+  have h2 : hp + (2 + opLen + nV) = hp + 2 + opLen + nV := by wr_omega
+  have h3 : hp + (2 + opLen + nV + mE) = hp + 2 + opLen + nV + mE := by wr_omega
+  have h4 : hp + (2 + opLen + nV + mE + mE) = hp + 2 + opLen + nV + mE + mE := by wr_omega
+  have h5 : hp + (2 + opLen + nV + mE + mE + nV) = hp + 2 + opLen + nV + mE + mE + nV := by wr_omega
   have h6 : hp + (2 + opLen + nV + mE + mE + nV + mE) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE := by wr_omega
   have h7 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV := by wr_omega
   have h8 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV := by wr_omega
   have h9 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV + n) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n := by wr_omega
   have h10 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n := by wr_omega
   have h11 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n := by wr_omega
   have h12 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n + 7) =
-      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n + 7 := by omega
+      hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n + 7 := by wr_omega
   have h13 : hp + (2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n + 7 +
       (cylSpace + (postCap + rem))) =
       hp + 2 + opLen + nV + mE + mE + nV + mE + nV + nV + n + n + n + 7 +
-        (cylSpace + (postCap + rem)) := by omega
+        (cylSpace + (postCap + rem)) := by wr_omega
   rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13]
 
 lemma lcRunOut_split_free_post (vCyl emitSpace postCap rem : ℕ) (hle : emitSpace ≤ postCap) :
@@ -483,9 +483,9 @@ lemma lcRunOut_split_free_post (vCyl emitSpace postCap rem : ℕ) (hle : emitSpa
       Assn.free vCyl emitSpace *
       Assn.free (vCyl + emitSpace) rem *
       Assn.free (vCyl + emitSpace + rem) (postCap - emitSpace) := by
-  rw [show postCap + rem = (emitSpace + rem) + (postCap - emitSpace) by omega,
+  rw [show postCap + rem = (emitSpace + rem) + (postCap - emitSpace) by wr_omega,
     assn_free_split, assn_free_split]
-  have h1 : vCyl + (emitSpace + rem) = vCyl + emitSpace + rem := by omega
+  have h1 : vCyl + (emitSpace + rem) = vCyl + emitSpace + rem := by wr_omega
   rw [h1]
 
 lemma lcRunOut_space_budget {opLen nV mE n cylLen sphLen hLen cyl'Len zlLen bLen vLen eLen : ℕ}
@@ -501,7 +501,7 @@ lemma lcRunOut_space_budget {opLen nV mE n cylLen sphLen hLen cyl'Len zlLen bLen
     2 + pre + cylSpace + postCap ≤
       2 * cylSpace + 2 * hLen + 30 * cylLen + 10 * n + 100 := by
   dsimp only [lcRunOutPreCylLen, lcRunOutPostCylCap]
-  omega
+  wr_omega
 
 lemma lcRunOut_cost_budget {opLen nV mE n cylLen sphLen hLen dTopLen gTopLen raysSum cyl'Len : ℕ}
     (hopLe : opLen ≤ nV) (hnVLe : nV ≤ cylLen) (hmELe : mE ≤ cylLen)
@@ -518,7 +518,7 @@ lemma lcRunOut_cost_budget {opLen nV mE n cylLen sphLen hLen dTopLen gTopLen ray
       3 * cylCost + 1000 * hLen + 3000 * cylLen + 1000 * n + 5000 := by
   dsimp only [lcRunOutOpeningCost, lcRunOutMasksCost, lcRunOutTopMasksCost,
     lcRunOutCJSCost, lcRunOutEmitCost, lcRunChildCylCost, lcRunChildCylSpace] at hcyl'Le ⊢
-  nlinarith
+  wr_nlinarith
 
 lemma lcRunOut_free_le_gc (a n : ℕ) : Assn.free a n ≤ Assn.gc :=
   Assn.NoDebt.le_gc (Assn.noDebt_list a (List.replicate n 0))
@@ -529,7 +529,7 @@ lemma lcRunOut_encParts5_length (w0 w1 w2 w3 w4 : List ℕ) :
   rw [encParts_length]
   simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil]
-  omega
+  wr_omega
 
 end
 

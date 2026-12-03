@@ -69,7 +69,7 @@ private theorem lpRunSphMk_free_split (b c k N : ℕ) (hk : k < N) :
     Assn.free (b + k * c) ((N - k) * c) =
       Assn.free (b + k * c) c * Assn.free (b + (k + 1) * c) ((N - (k + 1)) * c) := by
   rw [show (N - k) * c = c + (N - (k + 1)) * c by
-    rw [show N - k = (N - (k + 1)) + 1 by omega]; ring, Assn.free_add',
+    rw [show N - k = (N - (k + 1)) + 1 by wr_omega]; ring, Assn.free_add',
     show b + k * c + c = b + (k + 1) * c by ring]
 
 private theorem lpRunSphMk_le (k N c : ℕ) (hk : k < N) : k * c + c ≤ N * c := by
@@ -108,7 +108,7 @@ public theorem lpRunSpheresMasks_meets {w : ℕ} {p : Program} {fn levelP : ℕ}
       Assn.list pCV (LpRunSphLvIn.flat y.cV k), Assn.free (pCV + k * y.n) ((nLev - k) * y.n),
       Assn.list pCE (LpRunSphLvIn.flat y.cE k), Assn.free (pCE + k * y.m) ((nLev - k) * y.m),
       Assn.free (pScr + k * (5 * y.S)) ((nLev - k) * (5 * y.S))]⟩) with z0
-  · have hk : i < nLev := by omega
+  · have hk : i < nLev := by wr_omega
     have hn := lpRunSphMk_le i nLev y.n hk
     have hm := lpRunSphMk_le i nLev y.m hk
     have hs := lpRunSphMk_le i nLev (5 * y.S) hk

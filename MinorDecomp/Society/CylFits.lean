@@ -210,11 +210,11 @@ theorem almostLinear_rimBudgetRange {T_rim : ℕ × ℕ → ℕ → ℕ} {m_rm :
     Primrec.nat_mul.to_comp.comp (hC.comp (hdb.comp Computable.fst) Computable.snd)
       (hK2.comp Computable.fst),
     fun u N j => ?_⟩
-  set K := 8 * cylM m_rm u * cylM m_rm u
+  wr_set K := 8 * cylM m_rm u * cylM m_rm u
   have hM3 : 3 ≤ cylM m_rm u := three_le_compactOrderBound m_rm (cylK u)
-  have hK1 : 1 ≤ K := by dsimp only [K]; nlinarith
+  have hK1 : 1 ≤ K := by dsimp only [K]; wr_nlinarith
   have hne : (Finset.Icc N (K * N)).Nonempty :=
-    ⟨N, Finset.mem_Icc.mpr ⟨le_rfl, Nat.le_mul_of_pos_left N (by omega)⟩⟩
+    ⟨N, Finset.mem_Icc.mpr ⟨le_rfl, Nat.le_mul_of_pos_left N (by wr_omega)⟩⟩
   obtain ⟨n, hn, hmax⟩ := Finset.exists_mem_eq_sup (Finset.Icc N (K * N)) hne
     (fun n => T_rim (cylD u, cylB m_rm u) n)
   unfold rimBudgetRange
@@ -223,14 +223,14 @@ theorem almostLinear_rimBudgetRange {T_rim : ℕ × ℕ → ℕ → ℕ} {m_rm :
   have hn_le : n ≤ K * N := (Finset.mem_Icc.mp hn).2
   have hbase : ((n : ℝ) + 2) ≤ (K : ℝ) * ((N : ℝ) + 2) := by
     have h1 : n + 2 ≤ K * (N + 2) := by
-      have : 2 ≤ 2 * K := by omega
-      nlinarith
+      have : 2 ≤ 2 * K := by wr_omega
+      wr_nlinarith
     exact_mod_cast h1
   have hexp_pos : (0 : ℝ) ≤ 1 + 1 / ((j : ℝ) + 1) := by positivity
   have hexp_le : (1 : ℝ) + 1 / ((j : ℝ) + 1) ≤ 2 := by
     have : (1 : ℝ) / ((j : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) j]
-    linarith
+      rw [div_le_one (by positivity)]; wr_linarith [Nat.cast_nonneg (α := ℝ) j]
+    wr_linarith
   have hK1R : (1 : ℝ) ≤ (K : ℝ) := by exact_mod_cast hK1
   have hK_rpow : (K : ℝ) ^ (1 + 1 / ((j : ℝ) + 1)) ≤ (K : ℝ) * (K : ℝ) := by
     calc (K : ℝ) ^ (1 + 1 / ((j : ℝ) + 1))
@@ -304,7 +304,7 @@ theorem almostLinear_cylFitsCost {T_m : ℕ → ℕ} {T_fl : ℕ → ℕ → ℕ
         simp only [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
           List.sum_singleton, Nat.cast_add]
         have ha := hb (n, 0) N j
-        linarith
+        wr_linarith
     exact hsum (2 * cylK u)
   have h3 : AlmostLinear (fun u _ => sumBoundCost T_m (cylK u)) :=
     AlmostLinear.of_computable_const ((computable_sumBoundCost hTm).comp computable_cylK)
@@ -315,13 +315,13 @@ theorem almostLinear_cylFitsCost {T_m : ℕ → ℕ} {T_fl : ℕ → ℕ → ℕ
       (Primrec.nat_add.to_comp.comp
         (Primrec.nat_mul.to_comp.comp (Computable.const 300) computable_cylK)
         (Computable.const 600))
-  exact AlmostLinear.of_le (fun u N => by unfold cylFitsCost; dsimp only; omega)
+  exact AlmostLinear.of_le (fun u N => by unfold cylFitsCost; dsimp only; wr_omega)
     (AlmostLinear.add (AlmostLinear.add (AlmostLinear.add (AlmostLinear.add h1 h2) h3) h4) h5)
 
 /-! ## Section 3: Polynomial bound on `cylBudget` above `cylThreshold` -/
 
 private lemma nat_le_pow_add_two (c N : ℕ) : c ≤ (N + 2) ^ (Nat.log 2 c + 1) :=
-  le_trans (le_of_lt (Nat.lt_pow_succ_log_self (by decide) c)) (Nat.pow_le_pow_left (by omega) _)
+  le_trans (le_of_lt (Nat.lt_pow_succ_log_self (by decide) c)) (Nat.pow_le_pow_left (by wr_omega) _)
 
 private lemma sumBudget_poly_le {T_rm : ℕ × ℕ → ℕ → ℕ} {θ_rm : ℕ × ℕ → ℕ} {dSpace k N : ℕ}
     (hk1 : 1 ≤ k) (hkN : k ≤ N)
@@ -337,7 +337,7 @@ private lemma sumBudget_poly_le {T_rm : ℕ × ℕ → ℕ → ℕ} {θ_rm : ℕ
     have h1 := hrm a 0 (k * N) (le_trans (hθ a ha') hN'_ge) s hs
     have h2 : k * N + 2 ≤ (N + 2) ^ 2 := by
       have : k * N ≤ N * N := Nat.mul_le_mul_right N hkN
-      nlinarith
+      wr_nlinarith
     calc T_rm (a, 0) s ≤ (k * N + 2) ^ dSpace := h1
       _ ≤ ((N + 2) ^ 2) ^ dSpace := Nat.pow_le_pow_left h2 dSpace
       _ = (N + 2) ^ (2 * dSpace) := by rw [← Nat.pow_mul]
@@ -355,10 +355,10 @@ private lemma sumBudget_poly_le {T_rm : ℕ × ℕ → ℕ → ℕ} {θ_rm : ℕ
         simp only [List.map_cons, List.sum_cons, List.length_cons]
         have hx := hmem x (by simp)
         have hxs := ih fun y hy => hmem y (by simp [hy])
-        rw [Nat.add_mul, Nat.one_mul]; omega
+        rw [Nat.add_mul, Nat.one_mul]; wr_omega
     calc (ns.map (rmMaxBudget T_rm k)).sum
         ≤ ns.length * (N + 2) ^ (2 * dSpace) := hlist
-      _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace) := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = (N + 2) ^ (2 * dSpace + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
 
 theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
@@ -374,12 +374,12 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     (hθ : cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N) :
     cylBudget C_lean C'_lean C_disk m_rm T_m T_rm T_rim u N ≤
       (N + 2) ^ cylPolyDeg d_lean dSpace_rm e_rim C_disk := by
-  set k := cylK u
-  set M := cylM m_rm u
-  have hk1 : 1 ≤ k := by dsimp only [k, cylK]; omega
+  wr_set k := cylK u
+  wr_set M := cylM m_rm u
+  have hk1 : 1 ≤ k := by dsimp only [k, cylK]; wr_omega
   have h2kN : 2 * k ≤ N := le_trans (le_max_left _ _) hθ
-  have hkN : k ≤ N := by omega
-  have hN32 : 32 ≤ N := by dsimp only [k, cylK] at h2kN; omega
+  have hkN : k ≤ N := by wr_omega
+  have hN32 : 32 ≤ N := by dsimp only [k, cylK] at h2kN; wr_omega
   have hθl : θ_lean k ≤ N := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) hθ)
   have hθrm_sup : ((Finset.range (2 * k)).sup fun a => θ_rm (a, 0)) ≤ N :=
     le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hθ))
@@ -387,7 +387,7 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     le_trans (Finset.le_sup (f := fun i => θ_rm (i, 0)) (Finset.mem_range.mpr ha)) hθrm_sup
   have hθrim : θ_rim (cylD u, cylB m_rm u) ≤ N :=
     le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hθ))
-  have hN2_ge1 : 1 ≤ N + 2 := by omega
+  have hN2_ge1 : 1 ≤ N + 2 := by wr_omega
   have hpow_mono : ∀ {a b : ℕ}, a ≤ b → (N + 2) ^ a ≤ (N + 2) ^ b := fun h =>
     Nat.pow_le_pow_right hN2_ge1 h
   -- 1. `tLb * (N + 1) ≤ (N + 2) ^ (d_lean + 6)`
@@ -398,30 +398,30 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     le_trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos N)) (le_trans (Nat.le_add_left _ _) hLeanN)
   have htLb_le : linkedBagTimeConst C_lean C'_lean k * (N + 1) ≤ (N + 2) ^ (d_lean + 6) := by
     have hpow1 : 1 ≤ (N + 2) ^ d_lean := Nat.one_le_pow _ _ hN2_ge1
-    have hkk : k * k + k + 1 ≤ (N + 2) ^ 2 := by nlinarith
-    have hk1' : k + 1 ≤ (N + 2) ^ 2 := by nlinarith
+    have hkk : k * k + k + 1 ≤ (N + 2) ^ 2 := by wr_nlinarith
+    have hk1' : k + 1 ≤ (N + 2) ^ 2 := by wr_nlinarith
     have h1 : C_lean k * (k + 1) ≤ (N + 2) ^ d_lean * (N + 2) ^ 2 := Nat.mul_le_mul hCl_le hk1'
     have h2 : C'_lean * (k * k + k + 1) ≤ (N + 2) ^ d_lean * (N + 2) ^ 2 := Nat.mul_le_mul hC'_le hkk
     have h3 : k * k + 3 * k + 4 ≤ 4 * ((N + 2) ^ d_lean * (N + 2) ^ 2) := by
-      have : k * k + 3 * k + 4 ≤ 4 * (N + 2) ^ 2 := by nlinarith
+      have : k * k + 3 * k + 4 ≤ 4 * (N + 2) ^ 2 := by wr_nlinarith
       have hmul := Nat.mul_le_mul_right ((N + 2) ^ 2) hpow1
-      nlinarith
+      wr_nlinarith
     have h4 : linkedBagTimeConst C_lean C'_lean k ≤ 1500 * ((N + 2) ^ d_lean * (N + 2) ^ 2) := by
       unfold linkedBagTimeConst
       have hpos : 1 ≤ (N + 2) ^ d_lean * (N + 2) ^ 2 := Nat.mul_pos hpow1 (Nat.pow_pos hN2_ge1)
-      nlinarith
-    have h1500 : 1500 ≤ (N + 2) ^ 3 := by nlinarith
+      wr_nlinarith
+    have h1500 : 1500 ≤ (N + 2) ^ 3 := by wr_nlinarith
     calc linkedBagTimeConst C_lean C'_lean k * (N + 1)
-        ≤ (1500 * ((N + 2) ^ d_lean * (N + 2) ^ 2)) * (N + 2) := Nat.mul_le_mul h4 (by omega)
+        ≤ (1500 * ((N + 2) ^ d_lean * (N + 2) ^ 2)) * (N + 2) := Nat.mul_le_mul h4 (by wr_omega)
       _ ≤ ((N + 2) ^ 3 * ((N + 2) ^ d_lean * (N + 2) ^ 2)) * (N + 2) :=
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h1500)
       _ = (N + 2) ^ (d_lean + 6) := by ring
   -- 2. `M ≤ (N + 2) ^ (dSpace_rm + 1)` and `sumBoundCost T_m k ≤ (N + 2) ^ (dSpace_rm + 1)`
   have hM_le : M ≤ (N + 2) ^ (dSpace_rm + 1) := by
     unfold M cylM compactOrderBound
-    have h3 : 3 ≤ (N + 2) ^ (dSpace_rm + 1) := le_trans (by omega) (Nat.le_self_pow (by omega) _)
+    have h3 : 3 ≤ (N + 2) ^ (dSpace_rm + 1) := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) _)
     refine max_le h3 (Finset.sup_le fun a ha => ?_)
-    exact le_trans (hRmB a 0 N (hθrm a (Finset.mem_range.mp ha))).2.1 (hpow_mono (by omega))
+    exact le_trans (hRmB a 0 N (hθrm a (Finset.mem_range.mp ha))).2.1 (hpow_mono (by wr_omega))
   have hsb_le : sumBoundCost T_m k ≤ (N + 2) ^ (dSpace_rm + 1) := by
     unfold sumBoundCost
     have hsum : ∀ l : List ℕ, (∀ a ∈ l, a < 2 * k) → (l.map T_m).sum ≤ l.length * (N + 2) ^ dSpace_rm := by
@@ -432,10 +432,10 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
         simp only [List.map_cons, List.sum_cons, List.length_cons]
         have hx := (hRmB x 0 N (hθrm x (hl x (by simp)))).2.2
         have hxs := ih fun y hy => hl y (by simp [hy])
-        rw [Nat.add_mul, Nat.one_mul]; omega
+        rw [Nat.add_mul, Nat.one_mul]; wr_omega
     calc ((List.range (2 * k)).map T_m).sum
         ≤ (List.range (2 * k)).length * (N + 2) ^ dSpace_rm := hsum _ fun a ha => List.mem_range.mp ha
-      _ ≤ (N + 2) * (N + 2) ^ dSpace_rm := by rw [List.length_range]; exact Nat.mul_le_mul_right _ (by omega)
+      _ ≤ (N + 2) * (N + 2) ^ dSpace_rm := by rw [List.length_range]; exact Nat.mul_le_mul_right _ (by wr_omega)
       _ = (N + 2) ^ (dSpace_rm + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
   -- 3. `cylCompactOnRelabBudget ≤ (N + 2) ^ (2 * dSpace_rm + 7)`
   have hsumB_le : sumBudget (rmMaxBudget T_rm k) k N ≤ (N + 2) ^ (2 * dSpace_rm + 1) :=
@@ -448,35 +448,35 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     change sumBudget (rmMaxBudget T_rm k) k N +
       (800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500) * (N + 1) ≤ _
     have hk2_le : k * k ≤ (N + 2) ^ (2 * dSpace_rm + 2) :=
-      le_trans (by nlinarith : k * k ≤ (N + 2) ^ 2) (hpow_mono (by omega))
-    have hM_le2 : M ≤ (N + 2) ^ (2 * dSpace_rm + 2) := le_trans hM_le (hpow_mono (by omega))
+      le_trans (by wr_nlinarith : k * k ≤ (N + 2) ^ 2) (hpow_mono (by wr_omega))
+    have hM_le2 : M ≤ (N + 2) ^ (2 * dSpace_rm + 2) := le_trans hM_le (hpow_mono (by wr_omega))
     have hk_le2 : k ≤ (N + 2) ^ (2 * dSpace_rm + 2) := by
-      have hk1' : k ≤ (N + 2) ^ 1 := by rw [pow_one]; omega
-      exact le_trans hk1' (hpow_mono (by omega))
+      have hk1' : k ≤ (N + 2) ^ 1 := by rw [pow_one]; wr_omega
+      exact le_trans hk1' (hpow_mono (by wr_omega))
     have h4500 : 4500 ≤ 100 * (N + 2) ^ (2 * dSpace_rm + 2) := by
       have h45 : 45 ≤ (N + 2) ^ 2 := by
         have hsq : (N + 2) ^ 2 = (N + 2) * (N + 2) := by ring
-        nlinarith only [hsq, hN32]
-      have h2 := hpow_mono (a := 2) (b := 2 * dSpace_rm + 2) (by omega)
-      linarith only [h45, h2]
+        wr_nlinarith only [hsq, hN32]
+      have h2 := hpow_mono (a := 2) (b := 2 * dSpace_rm + 2) (by wr_omega)
+      wr_linarith only [h45, h2]
     have hlin_c : 800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500 ≤
         2700 * (N + 2) ^ (2 * dSpace_rm + 2) := by
-      linarith only [hM2_le, hk2_le, hM_le2, hk_le2, h4500]
+      wr_linarith only [hM2_le, hk2_le, hM_le2, hk_le2, h4500]
     have h2700 : 2700 ≤ (N + 2) ^ 3 := by
       have hcu : (N + 2) ^ 3 = (N + 2) * (N + 2) * (N + 2) := by ring
-      nlinarith only [hcu, hN32]
+      wr_nlinarith only [hcu, hN32]
     have hlin_all : (800 * M * M + 700 * M + 200 * k * k + 900 * k + 4500) * (N + 1) ≤
         (N + 2) ^ (2 * dSpace_rm + 6) := by
-      calc _ ≤ (2700 * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) := Nat.mul_le_mul hlin_c (by omega)
+      calc _ ≤ (2700 * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) := Nat.mul_le_mul hlin_c (by wr_omega)
         _ ≤ ((N + 2) ^ 3 * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h2700)
         _ = (N + 2) ^ (2 * dSpace_rm + 6) := by ring
     have hsumB_le' : sumBudget (rmMaxBudget T_rm k) k N ≤ (N + 2) ^ (2 * dSpace_rm + 6) :=
-      le_trans hsumB_le (hpow_mono (by omega))
+      le_trans hsumB_le (hpow_mono (by wr_omega))
     calc sumBudget (rmMaxBudget T_rm k) k N + _
         ≤ (N + 2) ^ (2 * dSpace_rm + 6) + (N + 2) ^ (2 * dSpace_rm + 6) := Nat.add_le_add hsumB_le' hlin_all
       _ = 2 * (N + 2) ^ (2 * dSpace_rm + 6) := by ring
-      _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace_rm + 6) := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace_rm + 6) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = (N + 2) ^ (2 * dSpace_rm + 7) := by ring
   -- 4. `rimBudgetRange ≤ (N + 2) ^ ((2 * dSpace_rm + 6) * e_rim)`
   have hrim_le : rimBudgetRange T_rim m_rm u N ≤ (N + 2) ^ ((2 * dSpace_rm + 6) * e_rim) := by
@@ -486,32 +486,32 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     have h1 := hRimB (cylD u) (cylB m_rm u) n (le_trans hθrim hn_lo)
     have h8 : 8 ≤ (N + 2) ^ 2 := by
       have hsq : (N + 2) ^ 2 = (N + 2) * (N + 2) := by ring
-      nlinarith only [hsq, hN32]
+      wr_nlinarith only [hsq, hN32]
     have hbase : n + 2 ≤ (N + 2) ^ (2 * dSpace_rm + 6) := by
       have hmn : 8 * M * M * N ≤ (N + 2) ^ 2 * (N + 2) ^ (2 * dSpace_rm + 2) * (N + 2) := by
         have hm1 : 8 * (M * M) ≤ (N + 2) ^ 2 * (N + 2) ^ (2 * dSpace_rm + 2) := Nat.mul_le_mul h8 hM2_le
-        have hm2 := Nat.mul_le_mul hm1 (show N ≤ N + 2 by omega)
+        have hm2 := Nat.mul_le_mul hm1 (show N ≤ N + 2 by wr_omega)
         simpa [Nat.mul_assoc] using hm2
       have hpow1 : (N + 2) ^ 2 * (N + 2) ^ (2 * dSpace_rm + 2) * (N + 2) = (N + 2) ^ (2 * dSpace_rm + 5) := by ring
       have h2le : 2 ≤ (N + 2) ^ (2 * dSpace_rm + 5) :=
-        le_trans (by omega) (Nat.le_self_pow (by omega) _)
+        le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) _)
       have hn_hi' : n ≤ 8 * M * M * N := hn_hi
-      calc n + 2 ≤ 8 * M * M * N + 2 := by omega
-        _ ≤ (N + 2) ^ (2 * dSpace_rm + 5) + (N + 2) ^ (2 * dSpace_rm + 5) := by omega
+      calc n + 2 ≤ 8 * M * M * N + 2 := by wr_omega
+        _ ≤ (N + 2) ^ (2 * dSpace_rm + 5) + (N + 2) ^ (2 * dSpace_rm + 5) := by wr_omega
         _ = 2 * (N + 2) ^ (2 * dSpace_rm + 5) := by ring
-        _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace_rm + 5) := Nat.mul_le_mul_right _ (by omega)
+        _ ≤ (N + 2) * (N + 2) ^ (2 * dSpace_rm + 5) := Nat.mul_le_mul_right _ (by wr_omega)
         _ = (N + 2) ^ (2 * dSpace_rm + 6) := by ring
     calc T_rim (cylD u, cylB m_rm u) n ≤ (n + 2) ^ e_rim := h1
       _ ≤ ((N + 2) ^ (2 * dSpace_rm + 6)) ^ e_rim := Nat.pow_le_pow_left hbase e_rim
       _ = (N + 2) ^ ((2 * dSpace_rm + 6) * e_rim) := by rw [← Nat.pow_mul]
   -- 5. `cylLiftMult C_disk k ≤ (N + 2) ^ (eC + 2)`
-  set C0 := 2000000 * (12000 * C_disk + 7000) * (12000 * C_disk + 7000) + 1
-  set eC := Nat.log 2 C0 + 4
+  wr_set C0 := 2000000 * (12000 * C_disk + 7000) * (12000 * C_disk + 7000) + 1
+  wr_set eC := Nat.log 2 C0 + 4
   have hL_le : cylLiftMult C_disk k ≤ (N + 2) ^ (eC + 2) := by
     have hlt1 : liftTimeConst C_disk k + 1 ≤ (12000 * C_disk + 7000) * (N + 2) := by
-      unfold liftTimeConst; nlinarith only [hkN, hN32]
+      unfold liftTimeConst; wr_nlinarith only [hkN, hN32]
     have hlt3 : liftTimeConst C_disk 3 + 1 ≤ 12000 * C_disk + 7000 := by
-      unfold liftTimeConst; omega
+      unfold liftTimeConst; wr_omega
     have hL0 : cylLiftMult C_disk k ≤ C0 * (N + 2) := by
       have h1 : (liftTimeConst C_disk k + 1) * (liftTimeConst C_disk 3 + 1) ≤
           ((12000 * C_disk + 7000) * (N + 2)) * (12000 * C_disk + 7000) := Nat.mul_le_mul hlt1 hlt3
@@ -525,18 +525,18 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     calc cylLiftMult C_disk k ≤ C0 * (N + 2) := hL0
       _ ≤ (N + 2) ^ (Nat.log 2 C0 + 1) * (N + 2) := Nat.mul_le_mul_right _ hC0
       _ = (N + 2) ^ (Nat.log 2 C0 + 2) := by ring
-      _ ≤ (N + 2) ^ (eC + 2) := hpow_mono (by dsimp only [eC]; omega)
+      _ ≤ (N + 2) ^ (eC + 2) := hpow_mono (by dsimp only [eC]; wr_omega)
   -- 6. `(M * M + 1) * (N + 1) ≤ (N + 2) ^ (2 * dSpace_rm + 4)`
   have hM2N_le : (M * M + 1) * (N + 1) ≤ (N + 2) ^ (2 * dSpace_rm + 4) := by
     have h1 : 1 ≤ (N + 2) ^ (2 * dSpace_rm + 2) := Nat.one_le_pow _ _ hN2_ge1
     calc (M * M + 1) * (N + 1)
-        ≤ (2 * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) := Nat.mul_le_mul (by omega) (by omega)
+        ≤ (2 * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
       _ ≤ ((N + 2) * (N + 2) ^ (2 * dSpace_rm + 2)) * (N + 2) :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
       _ = (N + 2) ^ (2 * dSpace_rm + 4) := by ring
   -- 7. Combine all 4 terms
-  set eRim := (2 * dSpace_rm + 6) * e_rim
-  set E := max (d_lean + 6) (max (2 * dSpace_rm + 7) (eC + 3 + max eRim (2 * dSpace_rm + 4)))
+  wr_set eRim := (2 * dSpace_rm + 6) * e_rim
+  wr_set E := max (d_lean + 6) (max (2 * dSpace_rm + 7) (eC + 3 + max eRim (2 * dSpace_rm + 4)))
   have hterm4 : cylLiftMult C_disk k * (rimBudgetRange T_rim m_rm u N + (M * M + 1) * (N + 1)) ≤
       (N + 2) ^ (eC + 3 + max eRim (2 * dSpace_rm + 4)) := by
     have ha : rimBudgetRange T_rim m_rm u N ≤ (N + 2) ^ max eRim (2 * dSpace_rm + 4) :=
@@ -545,8 +545,8 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
       le_trans hM2N_le (hpow_mono (le_max_right _ _))
     have hsum : rimBudgetRange T_rim m_rm u N + (M * M + 1) * (N + 1) ≤
         (N + 2) ^ (max eRim (2 * dSpace_rm + 4) + 1) := by
-      calc _ ≤ 2 * (N + 2) ^ max eRim (2 * dSpace_rm + 4) := by omega
-        _ ≤ (N + 2) * (N + 2) ^ max eRim (2 * dSpace_rm + 4) := Nat.mul_le_mul_right _ (by omega)
+      calc _ ≤ 2 * (N + 2) ^ max eRim (2 * dSpace_rm + 4) := by wr_omega
+        _ ≤ (N + 2) * (N + 2) ^ max eRim (2 * dSpace_rm + 4) := Nat.mul_le_mul_right _ (by wr_omega)
         _ = (N + 2) ^ (max eRim (2 * dSpace_rm + 4) + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
     calc _ ≤ (N + 2) ^ (eC + 2) * (N + 2) ^ (max eRim (2 * dSpace_rm + 4) + 1) :=
           Nat.mul_le_mul hL_le hsum
@@ -554,7 +554,7 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
   have hT1 : linkedBagTimeConst C_lean C'_lean k * (N + 1) ≤ (N + 2) ^ E :=
     le_trans htLb_le (hpow_mono (le_max_left _ _))
   have hT2 : sumBoundCost T_m k ≤ (N + 2) ^ E :=
-    le_trans hsb_le (hpow_mono (le_trans (by omega) (le_trans (le_max_left _ _) (le_max_right _ _))))
+    le_trans hsb_le (hpow_mono (le_trans (by wr_omega) (le_trans (le_max_left _ _) (le_max_right _ _))))
   have hT3 : cylCompactOnRelabBudget m_rm T_rm k N ≤ (N + 2) ^ E :=
     le_trans hcomp_le (hpow_mono (le_trans (le_max_left _ _) (le_max_right _ _)))
   have hT4 : cylLiftMult C_disk k * (rimBudgetRange T_rim m_rm u N + (M * M + 1) * (N + 1)) ≤ (N + 2) ^ E :=
@@ -566,9 +566,9 @@ theorem cylBudget_poly_bound {C_lean : ℕ → ℕ} {C'_lean C_disk : ℕ}
     cylCompactOnRelabBudget m_rm T_rm k N +
     cylLiftMult C_disk k * (rimBudgetRange T_rim m_rm u N + (M * M + 1) * (N + 1))) ≤ _
   have h8le : 8 ≤ (N + 2) ^ 4 := by
-    have h4 : 2 ^ 4 ≤ (N + 2) ^ 4 := Nat.pow_le_pow_left (by omega) 4
-    omega
-  calc _ ≤ 8 * (N + 2) ^ E := by omega
+    have h4 : 2 ^ 4 ≤ (N + 2) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
+    wr_omega
+  calc _ ≤ 8 * (N + 2) ^ E := by wr_omega
     _ ≤ (N + 2) ^ 4 * (N + 2) ^ E := Nat.mul_le_mul_right _ h8le
     _ = (N + 2) ^ (E + 4) := by rw [← Nat.pow_add]; ring_nf
 
@@ -628,7 +628,7 @@ def cylFitsRmLoopSpec (w : ℕ) (θ_rm : ℕ × ℕ → ℕ) (dFits_rm : ℕ) (T
 
 private lemma fitsSpace2_mono_a {dFits a₁ a₂ d N : ℕ} (h : a₁ ≤ a₂) :
     fitsSpace2 dFits a₁ d N ≤ fitsSpace2 dFits a₂ d N :=
-  Nat.pow_le_pow_left (by omega) _
+  Nat.pow_le_pow_left (by wr_omega) _
 
 theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : ℕ} {T_frm : ℕ × ℕ → ℕ → ℕ}
     {p : Program} {f rmFitsP : ℕ}
@@ -636,7 +636,7 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
     (hrm : Meets w p rmFitsP (thresholdFitsSpec2 w θ_rm dFits_rm T_frm)) :
     Meets w p f (cylFitsRmLoopSpec w θ_rm dFits_rm T_frm) := by
   sep_enter ⟨k, N, r⟩ with h2kW hw1 hfit
-  set F := fitsSpace2 dFits_rm (2 * k) 0 N
+  wr_set F := fitsSpace2 dFits_rm (2 * k) 0 N
   have hsp_split : (1 + 2 * k * F) + r = 1 + (2 * k * F + r) := by ring
   sep_apply (congrArg (Assn.free hp) hsp_split)
   sep_apply free_split hp 1 (2 * k * F + r)
@@ -654,10 +654,10 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
        Assn.block (hp + 1) (st.2.1 - (hp + 1)),
        Assn.free st.2.1 ((2 * k - st.1) * F + r)]⟩ : SInv))
     (fun st => 2 * k - st.1) from (0, hp + 1, 0, 0) with ⟨a, cur, nxt_old, r_old⟩
-  · have ha_lt : a < 2 * k := by omega
+  · have ha_lt : a < 2 * k := by wr_omega
     have hrem_c := remRmFitsCost_succ T_frm (N := N) ha_lt
     have hrem_sp : (2 * k - a) * F + r = F + ((2 * k - (a + 1)) * F + r) := by
-      have hsub : 2 * k - a = 1 + (2 * k - (a + 1)) := by omega
+      have hsub : 2 * k - a = 1 + (2 * k - (a + 1)) := by wr_omega
       rw [hsub, Nat.add_mul, Nat.one_mul, Nat.add_assoc]
     have hFa : fitsSpace2 dFits_rm a 0 N ≤ F := fitsSpace2_mono_a (le_of_lt ha_lt)
     have hsup_succ : ((Finset.range (a + 1)).sup fun i => θ_rm (i, 0)) ≤ N ↔
@@ -665,15 +665,15 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
       rw [Finset.range_add_one, Finset.sup_insert, max_le_iff, and_comm]
     sep_step -- if ok == 1
     · have hprev : (Finset.range a).sup (fun i => θ_rm (i, 0)) ≤ N := by
-        by_contra h; simp only [h, ↓reduceIte] at hcond_1; omega
+        by_contra h; simp only [h, ↓reduceIte] at hcond_1; wr_omega
       have hsplit2 : (2 * k - a) * F + r =
           fitsSpace2 dFits_rm a 0 N + ((F - fitsSpace2 dFits_rm a 0 N) + ((2 * k - (a + 1)) * F + r)) := by
-        have := Nat.add_sub_of_le hFa; omega
+        have := Nat.add_sub_of_le hFa; wr_omega
       sep_apply (congrArg (Assn.free cur) hsplit2)
       have hcur_fit : cur + fitsSpace2 dFits_rm a 0 N +
           ((F - fitsSpace2 dFits_rm a 0 N) + ((2 * k - (a + 1)) * F + r)) < 2 ^ w := by
         have hm : a * F + (2 * k - a) * F = 2 * k * F := by rw [← Nat.add_mul, Nat.add_sub_of_le hinv]
-        omega
+        wr_omega
       sep_step -- flatten seq
       sep_step from (a, 0, N, (F - fitsSpace2 dFits_rm a 0 N) + ((2 * k - (a + 1)) * F + r))
         with hnxt_lo hnxt_hi -- nxt := rmFitsP(a, 0, N, cur)
@@ -685,15 +685,15 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
         calc _ ≤ Assn.block (hp + 1) (cur - (hp + 1)) * Assn.block cur 1 *
                 Assn.block (cur + 1) (nxt - (cur + 1)) := by gcongr; exact pt_le_block cur _
           _ = Assn.block (hp + 1) (nxt - (hp + 1)) := by
-              rw [block_merge_eq (by omega), block_merge_eq (by omega)]
-              exact congrArg (Assn.block (hp + 1)) (by omega)
+              rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+              exact congrArg (Assn.block (hp + 1)) (by wr_omega)
       sep_apply hblk_cur
       have hfree_drop : Assn.free nxt ((F - fitsSpace2 dFits_rm a 0 N) + ((2 * k - (a + 1)) * F + r)) ≤
           Assn.free nxt ((2 * k - (a + 1)) * F + r) * Assn.gc := by
         rw [Nat.add_comm, free_split]
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
       sep_apply hfree_drop
-      have hnxt_le_F : nxt ≤ hp + 1 + (a + 1) * F := by rw [Nat.add_mul, Nat.one_mul]; omega
+      have hnxt_le_F : nxt ≤ hp + 1 + (a + 1) * F := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
       by_cases hθ : θ_rm (a, 0) ≤ N
       · have hok' : (if (Finset.range (a + 1)).sup (fun i => θ_rm (i, 0)) ≤ N then 1 else 0) = 1 := by
           simp only [hsup_succ, hprev, hθ, and_self, ↓reduceIte]
@@ -705,7 +705,7 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
         simp only [hθ, ↓reduceIte] at *
         sep_run
     · have hnot : ¬ (Finset.range a).sup (fun i => θ_rm (i, 0)) ≤ N := by
-        by_contra h; simp only [h, ↓reduceIte] at *; omega
+        by_contra h; simp only [h, ↓reduceIte] at *; wr_omega
       have hok' : (if (Finset.range (a + 1)).sup (fun i => θ_rm (i, 0)) ≤ N then 1 else 0) = 0 := by
         simp only [hsup_succ, hnot, false_and, ↓reduceIte]
       have hfree_drop : Assn.free cur ((2 * k - a) * F + r) ≤
@@ -714,11 +714,13 @@ theorem cylFitsRmLoop_meets {w : ℕ} {θ_rm : ℕ × ℕ → ℕ} {dFits_rm : �
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
       sep_apply hfree_drop
       sep_run
-  · have ha_eq : a = 2 * k := by omega
+  · have ha_eq : a = 2 * k := by wr_omega
     subst ha_eq
     simp only [Nat.sub_self, Nat.zero_mul, Nat.zero_add] at *
+    have hcur_end : cur ≤ hp + (1 + 2 * k * fitsSpace2 dFits_rm (2 * k) 0 N) := by
+      dsimp only [F] at *; wr_omega
     sep_run
-  · simp only [remRmFitsCost_zero]; omega
+  · simp only [remRmFitsCost_zero]; wr_omega
 
 /-- Helper 2 for `cylFits`: compute `compactOrderBound m_rm k` at `hp` by calling `rmBoundP(a, cur)`
 for `a = 0 .. 2 * k - 1`, collapsing `[hp + 1, cur)` to `Assn.block` and returning `cur`. -/
@@ -776,14 +778,14 @@ theorem cylFitsComputeM_meets {w : ℕ} {m_rm T_m : ℕ → ℕ} {p : Program} {
        Assn.block (hp + 1) (st.2.1 - (hp + 1)),
        Assn.free st.2.1 (remBoundCost T_m k st.1 + r)]⟩ : SInv))
     (fun st => 2 * k - st.1) from (0, hp + 1, 0, 0) with ⟨a, cur, nxt_old, ma_old⟩
-  · have ha_lt : a < 2 * k := by omega
+  · have ha_lt : a < 2 * k := by wr_omega
     have hrem := remBoundCost_succ T_m ha_lt
     have hma_lt : m_rm a < 2 ^ w := by
       have h1 : m_rm a ≤ compactOrderBound m_rm k :=
         le_trans (Finset.le_sup (f := m_rm) (Finset.mem_range.mpr ha_lt)) (le_max_right _ _)
-      omega
+      wr_omega
     sep_apply (congrArg (Assn.free cur) (show remBoundCost T_m k a + r =
-      T_m a + (remBoundCost T_m k (a + 1) + r) by omega))
+      T_m a + (remBoundCost T_m k (a + 1) + r) by wr_omega))
     sep_step from (a, remBoundCost T_m k (a + 1) + r) with hnxt_lo hnxt_hi -- nxt := rmBoundP(a, cur)
     sep_step -- ma := mem[cur]
     have hblk_cur : Assn.block (hp + 1) (cur - (hp + 1)) * (cur ↦ m_rm a) *
@@ -791,18 +793,18 @@ theorem cylFitsComputeM_meets {w : ℕ} {m_rm T_m : ℕ → ℕ} {p : Program} {
       calc _ ≤ Assn.block (hp + 1) (cur - (hp + 1)) * Assn.block cur 1 *
               Assn.block (cur + 1) (nxt - (cur + 1)) := by gcongr; exact pt_le_block cur (m_rm a)
         _ = Assn.block (hp + 1) (nxt - (hp + 1)) := by
-            rw [block_merge_eq (by omega), block_merge_eq (by omega)]
-            exact congrArg (Assn.block (hp + 1)) (by omega)
+            rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+            exact congrArg (Assn.block (hp + 1)) (by wr_omega)
     sep_apply hblk_cur
     sep_step -- if best < ma
-    · sep_run; rw [boundPrefix_succ]; omega
-    · sep_run; rw [boundPrefix_succ]; omega
-  · have ha_eq : a = 2 * k := by omega
+    · sep_run; rw [boundPrefix_succ]; wr_omega
+    · sep_run; rw [boundPrefix_succ]; wr_omega
+  · have ha_eq : a = 2 * k := by wr_omega
     subst ha_eq
     rw [remBoundCost_end] at hinv_2 ⊢
     rw [Nat.zero_add, boundPrefix_full]
     sep_run
-  · simp only [remBoundCost_zero]; omega
+  · simp only [remBoundCost_zero]; wr_omega
 
 /-- Tail stage of `cylFits`: computes `M = compactOrderBound m_rm (cylK u)`, `d = cylD u`,
 `b = cylB m_rm u`, calls `rimFitsP(d, b, N, cur3)`, stores `r3` at `cur2`, and returns `cur4`. -/
@@ -876,105 +878,105 @@ private lemma cylFits_space_bounds {dFits_lean dFits_rm dFits_rim dSpace_rm u N 
     let sp4 := fitsSpace2 dFits_rim (cylD u) (3 * (2 * k - 2 + M)) N
     sp1 + sp2 + sp3 + sp4 ≤ fitsSpace dFits u N := by
   dsimp only
-  set k := cylK u
-  set B := u + N + 2
-  have hB_ge1 : 1 ≤ B := by dsimp only [B]; omega
-  have hB_ge34 : 34 ≤ B := by dsimp only [B, k, cylK] at h2kN ⊢; omega
+  wr_set k := cylK u
+  wr_set B := u + N + 2
+  have hB_ge1 : 1 ≤ B := by dsimp only [B]; wr_omega
+  have hB_ge34 : 34 ≤ B := by dsimp only [B, k, cylK] at h2kN ⊢; wr_omega
   have hpow_mono : ∀ {a b : ℕ}, a ≤ b → B ^ a ≤ B ^ b := fun h => Nat.pow_le_pow_right hB_ge1 h
-  have hN2B : N + 2 ≤ B := by dsimp only [B]; omega
-  set E := max (2 * dFits_lean + 3)
+  have hN2B : N + 2 ≤ B := by dsimp only [B]; wr_omega
+  wr_set E := max (2 * dFits_lean + 3)
     (max (2 * dFits_rm + 5) (max (dSpace_rm + 4) ((dSpace_rm + 7) * (dFits_rim + 1) + 1)))
   -- sp1 ≤ B ^ E
   have hsp1 : fitsSpace dFits_lean k N ≤ B ^ E := by
     unfold fitsSpace
     have hbase : k + N + 2 ≤ B ^ 2 := by
-      have : k + N + 2 ≤ 2 * B := by dsimp only [B]; omega
-      nlinarith
+      have : k + N + 2 ≤ 2 * B := by dsimp only [B]; wr_omega
+      wr_nlinarith
     calc (k + N + 2) ^ (dFits_lean + 1)
         ≤ (B ^ 2) ^ (dFits_lean + 1) := Nat.pow_le_pow_left hbase _
       _ = B ^ (2 * dFits_lean + 2) := by rw [← Nat.pow_mul]; ring_nf
-      _ ≤ B ^ E := hpow_mono (le_trans (by omega) (le_max_left _ _))
+      _ ≤ B ^ E := hpow_mono (le_trans (by wr_omega) (le_max_left _ _))
   -- sp2 ≤ B ^ E
   have hsp2 : 1 + 2 * k * fitsSpace2 dFits_rm (2 * k) 0 N ≤ B ^ E := by
     unfold fitsSpace2
     have hbase : 2 * k + 0 + N + 2 ≤ B ^ 2 := by
-      have : 2 * k + N + 2 ≤ 2 * B := by dsimp only [B]; omega
-      nlinarith
+      have : 2 * k + N + 2 ≤ 2 * B := by dsimp only [B]; wr_omega
+      wr_nlinarith
     have hf : (2 * k + 0 + N + 2) ^ (dFits_rm + 1) ≤ B ^ (2 * dFits_rm + 2) := by
       calc _ ≤ (B ^ 2) ^ (dFits_rm + 1) := Nat.pow_le_pow_left hbase _
         _ = B ^ (2 * dFits_rm + 2) := by rw [← Nat.pow_mul]; ring_nf
     have h1 : 1 ≤ B ^ (2 * dFits_rm + 3) := Nat.one_le_pow _ _ hB_ge1
     calc 1 + 2 * k * (2 * k + 0 + N + 2) ^ (dFits_rm + 1)
         ≤ 1 + B * B ^ (2 * dFits_rm + 2) := by
-          have := Nat.mul_le_mul (show 2 * k ≤ B by dsimp only [B]; omega) hf; omega
+          have := Nat.mul_le_mul (show 2 * k ≤ B by dsimp only [B]; wr_omega) hf; wr_omega
       _ = 1 + B ^ (2 * dFits_rm + 3) := by rw [← Nat.pow_succ']
-      _ ≤ 2 * B ^ (2 * dFits_rm + 3) := by omega
-      _ ≤ B * B ^ (2 * dFits_rm + 3) := Nat.mul_le_mul_right _ (by omega)
+      _ ≤ 2 * B ^ (2 * dFits_rm + 3) := by wr_omega
+      _ ≤ B * B ^ (2 * dFits_rm + 3) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = B ^ (2 * dFits_rm + 4) := by rw [← Nat.pow_succ']
-      _ ≤ B ^ E := hpow_mono (le_trans (by omega) (le_trans (le_max_left _ _) (le_max_right _ _)))
+      _ ≤ B ^ E := hpow_mono (le_trans (by wr_omega) (le_trans (le_max_left _ _) (le_max_right _ _)))
   -- sp3 ≤ B ^ E
   have hsp3 : 1 + sb ≤ B ^ E := by
     have hsbB : sb ≤ B ^ (dSpace_rm + 1) := le_trans hsb (Nat.pow_le_pow_left hN2B _)
     have h1 : 1 ≤ B ^ (dSpace_rm + 1) := Nat.one_le_pow _ _ hB_ge1
-    calc 1 + sb ≤ 2 * B ^ (dSpace_rm + 1) := by omega
-      _ ≤ B * B ^ (dSpace_rm + 1) := Nat.mul_le_mul_right _ (by omega)
+    calc 1 + sb ≤ 2 * B ^ (dSpace_rm + 1) := by wr_omega
+      _ ≤ B * B ^ (dSpace_rm + 1) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = B ^ (dSpace_rm + 2) := by rw [← Nat.pow_succ']
-      _ ≤ B ^ E := hpow_mono (le_trans (by omega)
+      _ ≤ B ^ E := hpow_mono (le_trans (by wr_omega)
           (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
   -- sp4 ≤ B ^ E
   have hsp4 : fitsSpace2 dFits_rim (cylD u) (3 * (2 * k - 2 + M)) N ≤ B ^ E := by
     unfold fitsSpace2
     have hMB : M ≤ B ^ (dSpace_rm + 1) := le_trans hM (Nat.pow_le_pow_left hN2B _)
-    have hdB : cylD u ≤ B := by dsimp only [cylD, B, k, cylK] at h2kN ⊢; omega
+    have hdB : cylD u ≤ B := by dsimp only [cylD, B, k, cylK] at h2kN ⊢; wr_omega
     have hbase : cylD u + 3 * (2 * k - 2 + M) + N + 2 ≤ B ^ (dSpace_rm + 7) := by
-      have hB1 : B ≤ B ^ (dSpace_rm + 1) := Nat.le_self_pow (by omega) _
+      have hB1 : B ≤ B ^ (dSpace_rm + 1) := Nat.le_self_pow (by wr_omega) _
       have hsum : cylD u + 3 * (2 * k - 2 + M) + N + 2 ≤ 8 * B ^ (dSpace_rm + 1) := by
-        have : 2 * k - 2 ≤ B := by dsimp only [B]; omega
+        have : 2 * k - 2 ≤ B := by dsimp only [B]; wr_omega
         have : N + 2 ≤ B := hN2B
-        omega
+        wr_omega
       have h8 : 8 ≤ B ^ 6 := by
-        have : 8 ≤ B := by omega
-        exact le_trans this (Nat.le_self_pow (by omega) _)
+        have : 8 ≤ B := by wr_omega
+        exact le_trans this (Nat.le_self_pow (by wr_omega) _)
       calc _ ≤ 8 * B ^ (dSpace_rm + 1) := hsum
         _ ≤ B ^ 6 * B ^ (dSpace_rm + 1) := Nat.mul_le_mul_right _ h8
         _ = B ^ (dSpace_rm + 7) := by rw [← Nat.pow_add]; ring_nf
     calc (cylD u + 3 * (2 * k - 2 + M) + N + 2) ^ (dFits_rim + 1)
         ≤ (B ^ (dSpace_rm + 7)) ^ (dFits_rim + 1) := Nat.pow_le_pow_left hbase _
       _ = B ^ ((dSpace_rm + 7) * (dFits_rim + 1)) := by rw [← Nat.pow_mul]
-      _ ≤ B ^ E := hpow_mono (le_trans (by omega)
+      _ ≤ B ^ E := hpow_mono (le_trans (by wr_omega)
           (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
   have hdeg : cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm + 1 = E + 6 := rfl
   unfold fitsSpace
   change fitsSpace dFits_lean k N + (1 + 2 * k * fitsSpace2 dFits_rm (2 * k) 0 N) + (1 + sb) +
     fitsSpace2 dFits_rim (cylD u) (3 * (2 * k - 2 + M)) N ≤ B ^ (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm + 1)
   rw [hdeg]
-  have h4le : 4 ≤ B ^ 6 := le_trans (by omega) (Nat.le_self_pow (by omega) _)
-  calc _ ≤ 4 * B ^ E := by omega
+  have h4le : 4 ≤ B ^ 6 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) _)
+  calc _ ≤ 4 * B ^ E := by wr_omega
     _ ≤ B ^ 6 * B ^ E := Nat.mul_le_mul_right _ h4le
     _ = B ^ (E + 6) := by rw [← Nat.pow_add]; ring_nf
 
 private lemma cylFits_early_space {dFits_lean dFits_rm dFits_rim dSpace_rm u N : ℕ} :
     12 * u + 32 < fitsSpace (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm) u N := by
   unfold fitsSpace
-  set B := u + N + 2
+  wr_set B := u + N + 2
   have hdeg : 6 ≤ cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm + 1 := by
-    unfold cylFitsDeg; omega
-  have hB2 : 2 ≤ B := by dsimp only [B]; omega
+    unfold cylFitsDeg; wr_omega
+  have hB2 : 2 ≤ B := by dsimp only [B]; wr_omega
   have h1 : 12 * u + 32 < B ^ 6 := by
-    have h16 : 12 * u + 32 ≤ 16 * B := by dsimp only [B]; omega
+    have h16 : 12 * u + 32 ≤ 16 * B := by dsimp only [B]; wr_omega
     have h32 : 32 ≤ B ^ 5 := Nat.pow_le_pow_left hB2 5
-    have hmul : 16 * B < B ^ 5 * B := by nlinarith only [hB2, h32]
+    have hmul : 16 * B < B ^ 5 * B := by wr_nlinarith only [hB2, h32]
     have hpow : B ^ 5 * B = B ^ 6 := by ring
-    omega
-  exact lt_of_lt_of_le h1 (Nat.pow_le_pow_right (by omega) hdeg)
+    wr_omega
+  exact lt_of_lt_of_le h1 (Nat.pow_le_pow_right (by wr_omega) hdeg)
 
 private lemma blk_pt_merge {a b c v : ℕ} (h1 : a ≤ b) (h2 : b + 1 ≤ c) :
     Assn.block a (b - a) * (b ↦ v) * Assn.block (b + 1) (c - (b + 1)) ≤ Assn.block a (c - a) := by
   calc _ ≤ Assn.block a (b - a) * Assn.block b 1 * Assn.block (b + 1) (c - (b + 1)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (pt_le_block b v)) le_rfl
     _ = Assn.block a (c - a) := by
-        rw [block_merge_eq (by omega), block_merge_eq (by omega)]
-        exact congrArg (Assn.block a) (by omega)
+        rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block a) (by wr_omega)
 
 private lemma free_drop_left {a m r : ℕ} :
     Assn.free a (m + r) ≤ Assn.free a r * Assn.gc := by
@@ -993,17 +995,17 @@ theorem cylFitsTail_meets {w : ℕ} {m_rm T_m : ℕ → ℕ}
     Meets w p f (cylFitsTailSpec w m_rm T_m θ_rim dFits_rim T_frim) := by
   sep_enter ⟨u, N, r⟩ with h2kW hw3 hfit
   have hMlt : compactOrderBound m_rm (cylK u) < 2 ^ w := by
-    have h1 : cylM m_rm u < cylD u + 3 * (2 * cylK u - 2 + cylM m_rm u) + N + 2 := by omega
+    have h1 : cylM m_rm u < cylD u + 3 * (2 * cylK u - 2 + cylM m_rm u) + N + 2 := by wr_omega
     have h2 : cylM m_rm u < fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N :=
-      lt_of_lt_of_le h1 (Nat.le_self_pow (by omega) _)
-    change cylM m_rm u < 2 ^ w; omega
+      lt_of_lt_of_le h1 (Nat.le_self_pow (by wr_omega) _)
+    change cylM m_rm u < 2 ^ w; wr_omega
   have hb_lt : cylB m_rm u < 2 ^ w := by
     have h1 : cylB m_rm u < fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N :=
-      lt_of_lt_of_le (by omega) (Nat.le_self_pow (by omega) _)
-    omega
-  have hd_lt : 3 * u + 7 < 2 ^ w := by unfold cylK at h2kW; omega
+      lt_of_lt_of_le (by wr_omega) (Nat.le_self_pow (by wr_omega) _)
+    wr_omega
+  have hd_lt : 3 * u + 7 < 2 ^ w := by unfold cylK at h2kW; wr_omega
   have hb_expr_lt : 3 * (cylK u + cylK u - 2 + compactOrderBound m_rm (cylK u)) < 2 ^ w := by
-    unfold cylB cylM at hb_lt; omega
+    unfold cylB cylM at hb_lt; wr_omega
   generalize hS4 : fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N = S4 at hfit ⊢
   sep_apply (congrArg (Assn.free cur2)
     (show (1 + sumBoundCost T_m (cylK u) + S4) + r =
@@ -1012,8 +1014,8 @@ theorem cylFitsTail_meets {w : ℕ} {m_rm T_m : ℕ → ℕ}
   sep_step -- mVal := mem[cur2]
   sep_step -- d := 3 * u + 7
   sep_step -- b := 3 * (k2 - 2 + mVal)
-  have hd_def : d = cylD u := by unfold cylD; omega
-  have hb_def : b = cylB m_rm u := by unfold cylB cylM; omega
+  have hd_def : d = cylD u := by unfold cylD; wr_omega
+  have hb_def : b = cylB m_rm u := by unfold cylB cylM; wr_omega
   subst hd_def hb_def
   sep_apply (congrArg (fun x => Assn.free cur3 (x + r)) hS4.symm)
   sep_step from (cylD u, cylB m_rm u, N, r) with hcur4_lo hcur4_hi -- cur4 := rimFitsP(d, b, N, cur3)
@@ -1048,15 +1050,15 @@ theorem cylFits_meets {w : ℕ}
         fitsSpace (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm) u N :=
     fun h2kN {M sb} hM hsb => cylFits_space_bounds h2kN hM hsb
   generalize hFtot_def : fitsSpace (cylFitsDeg dFits_lean dFits_rm dFits_rim dSpace_rm) u N = Ftot at hfit h12lt hFtot_pos hsp_bound ⊢
-  have h2w : 12 * u + 32 < 2 ^ w := by omega
+  have h2w : 12 * u + 32 < 2 ^ w := by wr_omega
   sep_step; sep_step -- k := 6 * u + 16; k2 := k + k
-  have hk_def : k = cylK u := by unfold cylK; omega
+  have hk_def : k = cylK u := by unfold cylK; wr_omega
   subst hk_def
   sep_step -- if N < k2
   · -- Early exit: `N < 2 * cylK u`
     have hnot : ¬ cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N := by
-      unfold cylThreshold cylK; dsimp only; omega
-    have hsp1 : Ftot + r = 1 + ((Ftot - 1) + r) := by omega
+      unfold cylThreshold cylK; dsimp only; wr_omega
+    have hsp1 : Ftot + r = 1 + ((Ftot - 1) + r) := by wr_omega
     sep_apply (congrArg (Assn.free hp) hsp1)
     sep_apply free_split hp 1 ((Ftot - 1) + r)
     sep_apply (show Assn.free hp 1 = (hp ↦ 0) by simp [Assn.free, Assn.list])
@@ -1064,51 +1066,51 @@ theorem cylFits_meets {w : ℕ}
     sep_apply (show Assn.free (hp + 1) r ≤ Assn.block (hp + 1) ((hp + 1) - (hp + 1)) * Assn.free (hp + 1) r by simp)
     sep_run -- mem[hp] := 0; return hp + 1
     simp only [hnot, ↓reduceIte]
-    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; omega)) le_rfl) (le_of_eq (by ac_rfl))
+    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; wr_omega)) le_rfl) (le_of_eq (by ac_rfl))
   · -- `2 * cylK u ≤ N`
     sep_step -- skip nop from `if`
-    have h2kN : 2 * cylK u ≤ N := by unfold cylK; omega
-    set sp1 := fitsSpace dFits_lean (cylK u) N
-    set sp2 := 1 + 2 * cylK u * fitsSpace2 dFits_rm (2 * cylK u) 0 N
+    have h2kN : 2 * cylK u ≤ N := by unfold cylK; wr_omega
+    wr_set sp1 := fitsSpace dFits_lean (cylK u) N
+    wr_set sp2 := 1 + 2 * cylK u * fitsSpace2 dFits_rm (2 * cylK u) 0 N
     have hsp12_le : sp1 + sp2 ≤ Ftot := by
       have h := hsp_bound h2kN (M := 0) (sb := 0) (Nat.zero_le _) (Nat.zero_le _)
-      dsimp only [sp1, sp2]; omega
-    sep_apply (congrArg (Assn.free hp) (show Ftot + r = sp1 + ((Ftot - sp1) + r) by omega))
+      dsimp only [sp1, sp2]; wr_omega
+    sep_apply (congrArg (Assn.free hp) (show Ftot + r = sp1 + ((Ftot - sp1) + r) by wr_omega))
     sep_step from (cylK u, N, (Ftot - sp1) + r) with hcur_lo hcur_hi -- cur := leanFitsP(k, N, hp)
     sep_step -- r1 := mem[hp]
     sep_step -- if r1 = 0
-    · have hnotL : ¬ θ_lean (cylK u) ≤ N := by by_contra h; simp only [h, ↓reduceIte] at *; omega
-      have hnot : ¬ cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N := by unfold cylThreshold; dsimp only; omega
+    · have hnotL : ¬ θ_lean (cylK u) ≤ N := by by_contra h; simp only [h, ↓reduceIte] at *; wr_omega
+      have hnot : ¬ cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N := by unfold cylThreshold; dsimp only; wr_omega
       sep_apply (free_drop_left (a := cur) (m := Ftot - sp1) (r := r))
       sep_run -- return cur
       simp only [hnotL, hnot, ↓reduceIte]
-      exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; omega)) le_rfl) (le_of_eq (by ac_rfl))
+      exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; wr_omega)) le_rfl) (le_of_eq (by ac_rfl))
     · sep_step -- skip nop from `if`
-      have hokL : θ_lean (cylK u) ≤ N := by by_contra h; simp only [h, ↓reduceIte] at *; omega
-      sep_apply (congrArg (Assn.free cur) (show (Ftot - sp1) + r = sp2 + ((Ftot - sp1 - sp2) + r) by omega))
+      have hokL : θ_lean (cylK u) ≤ N := by by_contra h; simp only [h, ↓reduceIte] at *; wr_omega
+      sep_apply (congrArg (Assn.free cur) (show (Ftot - sp1) + r = sp2 + ((Ftot - sp1 - sp2) + r) by wr_omega))
       sep_step from (cylK u, N, (Ftot - sp1 - sp2) + r) with hcur2_lo hcur2_hi -- cur2 := rmLoopP(k, N, cur)
       sep_step -- r2 := mem[cur]
       sep_apply (blk_pt_merge (a := hp + 1) (b := cur) (c := cur2) hcur_lo hcur2_lo)
       sep_step -- if r2 = 0
       · have hnotRm : ¬ (Finset.range (2 * cylK u)).sup (fun a => θ_rm (a, 0)) ≤ N := by
-          by_contra h; simp only [h, ↓reduceIte] at *; omega
-        have hnot : ¬ cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N := by unfold cylThreshold; dsimp only; omega
+          by_contra h; simp only [h, ↓reduceIte] at *; wr_omega
+        have hnot : ¬ cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N := by unfold cylThreshold; dsimp only; wr_omega
         sep_apply (free_drop_left (a := cur2) (m := Ftot - sp1 - sp2) (r := r))
         sep_run -- mem[hp] := 0; return cur2
         simp only [hnot, ↓reduceIte]
-        exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; omega)) le_rfl) (le_of_eq (by ac_rfl))
+        exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; wr_omega)) le_rfl) (le_of_eq (by ac_rfl))
       · -- All `θ_rm (a, 0) ≤ N` for `a < 2 * cylK u`!
         sep_step -- skip nop from `if`
         have hokRm : (Finset.range (2 * cylK u)).sup (fun a => θ_rm (a, 0)) ≤ N := by
-          by_contra h; simp only [h, ↓reduceIte] at *; omega
+          by_contra h; simp only [h, ↓reduceIte] at *; wr_omega
         have hθrm : ∀ a < 2 * cylK u, θ_rm (a, 0) ≤ N := fun a ha =>
           le_trans (Finset.le_sup (f := fun i => θ_rm (i, 0)) (Finset.mem_range.mpr ha)) hokRm
         have hM_le : cylM m_rm u ≤ (N + 2) ^ (dSpace_rm + 1) := by
           unfold cylM compactOrderBound
-          have h3 : 3 ≤ (N + 2) ^ (dSpace_rm + 1) := le_trans (by omega) (Nat.le_self_pow (by omega) _)
+          have h3 : 3 ≤ (N + 2) ^ (dSpace_rm + 1) := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) _)
           refine max_le h3 (Finset.sup_le fun a ha => ?_)
           exact le_trans (hRmB a 0 N (hθrm a (Finset.mem_range.mp ha))).1
-            (Nat.pow_le_pow_right (by omega) (by omega))
+            (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
         have hsb_le : sumBoundCost T_m (cylK u) ≤ (N + 2) ^ (dSpace_rm + 1) := by
           unfold sumBoundCost
           have hsum : ∀ l : List ℕ, (∀ a ∈ l, a < 2 * cylK u) →
@@ -1120,32 +1122,32 @@ theorem cylFits_meets {w : ℕ}
               simp only [List.map_cons, List.sum_cons, List.length_cons]
               have hx := (hRmB x 0 N (hθrm x (hl x (by simp)))).2
               have hxs := ih fun y hy => hl y (by simp [hy])
-              rw [Nat.add_mul, Nat.one_mul]; omega
+              rw [Nat.add_mul, Nat.one_mul]; wr_omega
           calc ((List.range (2 * cylK u)).map T_m).sum
               ≤ (List.range (2 * cylK u)).length * (N + 2) ^ dSpace_rm :=
                 hsum _ fun a ha => List.mem_range.mp ha
             _ ≤ (N + 2) * (N + 2) ^ dSpace_rm := by
-                rw [List.length_range]; exact Nat.mul_le_mul_right _ (by omega)
+                rw [List.length_range]; exact Nat.mul_le_mul_right _ (by wr_omega)
             _ = (N + 2) ^ (dSpace_rm + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
-        set sp3 := 1 + sumBoundCost T_m (cylK u)
-        set sp4 := fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N
+        wr_set sp3 := 1 + sumBoundCost T_m (cylK u)
+        wr_set sp4 := fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N
         have hall_le : sp1 + sp2 + sp3 + sp4 ≤ Ftot := by
           have h := hsp_bound h2kN hM_le hsb_le
           dsimp only [sp1, sp2, sp3, sp4, cylB]
           exact h
         have hcur2_split : (Ftot - sp1 - sp2) + r = ((1 + sumBoundCost T_m (cylK u)) +
             fitsSpace2 dFits_rim (cylD u) (cylB m_rm u) N) + ((Ftot - sp1 - sp2 - sp3 - sp4) + r) := by
-          dsimp only [sp3, sp4]; omega
+          dsimp only [sp3, sp4]; wr_omega
         sep_apply (congrArg (Assn.free cur2) hcur2_split)
         sep_step from (u, N, (Ftot - sp1 - sp2 - sp3 - sp4) + r)
           with hcur4_lo hcur4_hi -- cur4 := tailP(u, k, k2, N, cur2)
         sep_step -- r3 := mem[cur2]
-        sep_apply (blk_pt_merge (a := hp + 1) (b := cur2) (c := cur4) (by omega) hcur4_lo)
+        sep_apply (blk_pt_merge (a := hp + 1) (b := cur2) (c := cur4) (by wr_omega) hcur4_lo)
         sep_apply (free_drop_left (a := cur4) (m := Ftot - sp1 - sp2 - sp3 - sp4) (r := r))
         have hiff : (cylThreshold θ_lean θ_rm m_rm θ_rim u ≤ N) ↔ θ_rim (cylD u, cylB m_rm u) ≤ N := by
-          unfold cylThreshold; dsimp only; omega
+          unfold cylThreshold; dsimp only; wr_omega
         sep_run -- mem[hp] := r3; return cur4
         simp only [hiff, hr3]
-        exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; omega)) le_rfl) (le_of_eq (by ac_rfl))
+        exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold cylFitsCost; dsimp only; wr_omega)) le_rfl) (le_of_eq (by ac_rfl))
 
 end MinorDecomp

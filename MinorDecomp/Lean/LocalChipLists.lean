@@ -59,7 +59,7 @@ theorem lcFindNotIn_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
   sep_for (fun i (t : ℕ × ℕ × ℕ) => ⟨[aP, n, bP, m, i, t.1, t.2.1, t.2.2],
       i ≤ n ∧ ∀ j < i, as.getD j 0 ∈ bs.take m,
       (n - i) * (30 * m + 70) + 10, [Assn.list aP as, Assn.list bP bs]⟩) with ⟨x0, c0, j0⟩
-  · have hg : as[i] = as.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hg : as[i] = as.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     obtain ⟨x, hxdef⟩ : ∃ x, x = as.getD i 0 := ⟨_, rfl⟩
     sep_step
     rw [hg, ← hxdef]
@@ -67,7 +67,7 @@ theorem lcFindNotIn_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     sep_for (fun j => ⟨[aP, n, bP, m, i, x, if x ∈ bs.take j then 1 else 0, j],
         j ≤ m, (m - j) * 20 + 30 + (n - (i + 1)) * (30 * m + 70),
         [Assn.list aP as, Assn.list bP bs]⟩)
-    · have hite := lcIte_take_succ (bs := bs) (j := j) (by omega) x
+    · have hite := lcIte_take_succ (bs := bs) (j := j) (by wr_omega) x
       sep_step
       · sep_run
         rw [hite, ite_eq_left hcond]
@@ -77,14 +77,18 @@ theorem lcFindNotIn_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
       · have hnot : x ∉ bs.take m := by
           intro h; rw [ite_eq_left h] at hcond; exact absurd hcond (by decide)
         sep_run
-        exact fun _ => hxdef ▸ hnot
+        · -- remaining loop credits are non-negative
+          have : (0 : ℤ) ≤ ((n : ℤ) - ((i : ℤ) + 1)) * (30 * (m : ℤ) + 70) :=
+            mul_nonneg (by wr_omega) (by wr_omega)
+          wr_omega
+        · exact fun _ => hxdef ▸ hnot
       · sep_step
         have hin : x ∈ bs.take m := by
           by_contra h; rw [ite_eq_right h] at hcond; exact hcond rfl
         intro j hj
         rcases Nat.lt_or_ge j i with hlt | hge
         · exact hinv_1 j hlt
-        · rw [show j = i by omega, ← hxdef]; exact hin
+        · rw [show j = i by wr_omega, ← hxdef]; exact hin
   · sep_run
 
 /-- The list after writing `P` from place `o` on, into `Y`, up to place `o + i`. -/
@@ -117,23 +121,23 @@ moves the position on. -/
 theorem lcEmit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some lcEmit) :
     Meets w p f ((lcEmitSpec w).withCost fun x _ => 25 * x.2.1 + 30) := by
   sep_enter ⟨I, iLen, W, rest⟩ with hI hr hw
-  set P := W ++ (iLen :: I.take iLen) with hP
-  set Y := W ++ rest with hY
+  wr_set P := W ++ (iLen :: I.take iLen) with hP
+  wr_set Y := W ++ rest with hY
   have hPl : P.length = W.length + 1 + iLen := by
-    simp only [hP, List.length_append, List.length_cons, List.length_take]; omega
-  have hPY : P.length ≤ Y.length := by simp only [hY, List.length_append]; omega
+    simp only [hP, List.length_append, List.length_cons, List.length_take]; wr_omega
+  have hPY : P.length ≤ Y.length := by simp only [hY, List.length_append]; wr_omega
   have hP0 : P.getD W.length 0 = iLen := by
     rw [hP, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]; rfl
   have hPi : ∀ i < iLen, P.getD (W.length + 1 + i) 0 = I.getD i 0 := by
     intro i hi
-    rw [hP, List.getD_append_right _ _ _ _ (by omega), show W.length + 1 + i - W.length = i + 1
-      by omega, List.getD_cons_succ, List.getD_eq_getElem _ _ (by simp; omega),
-      List.getD_eq_getElem _ _ (by omega), List.getElem_take]
+    rw [hP, List.getD_append_right _ _ _ _ (by wr_omega), show W.length + 1 + i - W.length = i + 1
+      by wr_omega, List.getD_cons_succ, List.getD_eq_getElem _ _ (by simp; wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take]
   have hY0 : Y = P.take W.length ++ Y.drop W.length := by
     rw [hP, hY, List.take_left' rfl, List.drop_left' rfl]
   have h0 : (P.take W.length ++ Y.drop W.length).set W.length iLen =
       P.take (W.length + 1) ++ Y.drop (W.length + 1) := by
-    rw [← lcEmit_step (by omega) hPY, hP0]
+    rw [← lcEmit_step (by wr_omega) hPY, hP0]
   sep_step
   rw [hY0]
   sep_step
@@ -142,16 +146,16 @@ theorem lcEmit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       i ≤ iLen, 12 * (iLen - i) + 10,
       [Assn.list iP I, Assn.list outP (P.take (W.length + 1 + i) ++ Y.drop (W.length + 1 + i)),
         posP ↦ W.length]⟩
-  · have hg : I[i] = I.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hg : I[i] = I.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step
-    rw [hg, show W.length + i + 1 = W.length + 1 + i by omega]
-    have h1 := lcEmit_step (i := W.length + 1 + i) (by omega) hPY
-    rw [hPi i hhi, show W.length + 1 + i + 1 = W.length + 1 + (i + 1) by omega] at h1
+    rw [hg, show W.length + i + 1 = W.length + 1 + i by wr_omega]
+    have h1 := lcEmit_step (i := W.length + 1 + i) (by wr_omega) hPY
+    rw [hPi i hhi, show W.length + 1 + i + 1 = W.length + 1 + (i + 1) by wr_omega] at h1
     rw [h1]
   · have hend : P.take (W.length + 1 + iLen) ++ Y.drop (W.length + 1 + iLen) =
         W ++ (iLen :: I.take iLen) ++ rest.drop (iLen + 1) := by
       have hYd : Y.drop (W.length + 1 + iLen) = rest.drop (iLen + 1) := by
-        rw [show W.length + 1 + iLen = W.length + (iLen + 1) by omega, ← List.drop_drop, hY,
+        rw [show W.length + 1 + iLen = W.length + (iLen + 1) by wr_omega, ← List.drop_drop, hY,
           List.drop_left' rfl]
       rw [hYd, ← hPl, List.take_length, hP]
     sep_run

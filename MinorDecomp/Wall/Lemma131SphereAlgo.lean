@@ -199,13 +199,13 @@ public theorem collectCenterVerts_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
      75 * (nG - v) + 12,
      [Assn.list pZ inZ, Assn.list pOm omMark, Assn.list pV vMark,
       Assn.list pOut (centerVertsPref inZ omMark vMark v ++ D.drop (centerVertsPref inZ omMark vMark v).length)]⟩) with st
-  · have hv : v < nG := by omega
+  · have hv : v < nG := by wr_omega
     have hle := centerVertsPref_length_le inZ omMark vMark v
     have hcur_l : (centerVertsPref inZ omMark vMark v ++ D.drop (centerVertsPref inZ omMark vMark v).length).length = nG := by
-      simp [hDlen]; omega
+      simp [hDlen]; wr_omega
     have hz_g : inZ[v]'hv = inZ.getD v 0 := (List.getD_eq_getElem _ _ hv).symm
-    have hom_g : omMark[v]'(by omega) = omMark.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hvm_g : vMark[v]'(by omega) = vMark.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hom_g : omMark[v]'(by wr_omega) = omMark.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hvm_g : vMark[v]'(by wr_omega) = vMark.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; rw [hz_g]
     sep_step -- if z == 0
     · have hz0 : inZ.getD v 0 = 0 := hcond; clear hcond
@@ -221,7 +221,7 @@ public theorem collectCenterVerts_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
               (centerVertsPref inZ omMark vMark v).length v =
               centerVertsPref inZ omMark vMark (v + 1) ++ D.drop (centerVertsPref inZ omMark vMark (v + 1)).length := by
             have h1 := list_set_pref_at_emit (D := D) (pref := centerVertsPref inZ omMark vMark v)
-              (i := (centerVertsPref inZ omMark vMark v).length) (v := v) rfl (by rw [hDlen]; omega)
+              (i := (centerVertsPref inZ omMark vMark v).length) (v := v) rfl (by rw [hDlen]; wr_omega)
             rw [h1, hsucc]; simp
           have hlen1 : (centerVertsPref inZ omMark vMark (v + 1)).length = (centerVertsPref inZ omMark vMark v).length + 1 := by
             rw [hsucc]; simp
@@ -238,7 +238,7 @@ public theorem collectCenterVerts_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
             (centerVertsPref inZ omMark vMark v).length v =
             centerVertsPref inZ omMark vMark (v + 1) ++ D.drop (centerVertsPref inZ omMark vMark (v + 1)).length := by
           have h1 := list_set_pref_at_emit (D := D) (pref := centerVertsPref inZ omMark vMark v)
-            (i := (centerVertsPref inZ omMark vMark v).length) (v := v) rfl (by rw [hDlen]; omega)
+            (i := (centerVertsPref inZ omMark vMark v).length) (v := v) rfl (by rw [hDlen]; wr_omega)
           rw [h1, hsucc]; simp
         have hlen1 : (centerVertsPref inZ omMark vMark (v + 1)).length = (centerVertsPref inZ omMark vMark v).length + 1 := by
           rw [hsucc]; simp
@@ -320,25 +320,25 @@ public theorem collectCenterEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
      110 * (G.m - e) + 12,
      [Assn.list pG G.encode, Assn.list pZ inZ, Assn.list pOw eOwner,
       Assn.list pOut (centerEdgesPref G inZ eOwner e ++ D.drop (centerEdgesPref G inZ eOwner e).length)]⟩) with st
-  · have he : e < G.m := by omega
+  · have he : e < G.m := by wr_omega
     have hle := centerEdgesPref_length_le G inZ eOwner e
     have hcur_l : (centerEdgesPref G inZ eOwner e ++ D.drop (centerEdgesPref G inZ eOwner e).length).length = G.m := by
-      simp [hDlen]; omega
-    have how_g : eOwner[e]'(by omega) = eOwner.getD e 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      simp [hDlen]; wr_omega
+    have how_g : eOwner[e]'(by wr_omega) = eOwner.getD e 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     obtain ⟨hgL, _, hgu, hgv⟩ := graph_encode_edges_getElem G e he
     have hge : G.edges.getD e (0, 0) = G.edges[e]'he := List.getD_eq_getElem _ _ he
     have hu_lt : (G.edges[e]'he).1 < G.n := (hG _ (List.getElem_mem he)).1
     have hv_lt : (G.edges[e]'he).2 < G.n := (hG _ (List.getElem_mem he)).2
-    have hzu_g : inZ[(G.edges[e]'he).1]'(by omega) = inZ.getD (G.edges[e]'he).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hzv_g : inZ[(G.edges[e]'he).2]'(by omega) = inZ.getD (G.edges[e]'he).2 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hzu_g : inZ[(G.edges[e]'he).1]'(by wr_omega) = inZ.getD (G.edges[e]'he).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hzv_g : inZ[(G.edges[e]'he).2]'(by wr_omega) = inZ.getD (G.edges[e]'he).2 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hzu_le : inZ.getD (G.edges[e]'he).1 0 ≤ 1 := hzLe _ hu_lt
     have hzv_le : inZ.getD (G.edges[e]'he).2 0 ≤ 1 := hzLe _ hv_lt
-    have heu_idx : G.encode[e + e + 2]'(by rw [hgL]; omega) = (G.edges[e]'he).1 := by
-      convert hgu using 2; omega
-    have hev_idx : G.encode[e + e + 3]'(by rw [hgL]; omega) = (G.edges[e]'he).2 := by
-      convert hgv using 2; omega
+    have heu_idx : G.encode[e + e + 2]'(by rw [hgL]; wr_omega) = (G.edges[e]'he).1 := by
+      convert hgu using 2; wr_omega
+    have hev_idx : G.encode[e + e + 3]'(by rw [hgL]; wr_omega) = (G.edges[e]'he).2 := by
+      convert hgv using 2; wr_omega
     sep_step; (try subst ow); rw [how_g]
     sep_step -- if ow == 0
     · have how0 : eOwner.getD e 0 = 0 := hcond; clear hcond
@@ -349,7 +349,7 @@ public theorem collectCenterEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
       sep_step; (try subst zv); rw [hzv_g]
       sep_step; try subst bad
       sep_step -- if bad == 0
-      · have hbad0 : inZ.getD (G.edges[e]'he).1 0 = 0 ∧ inZ.getD (G.edges[e]'he).2 0 = 0 := by omega
+      · have hbad0 : inZ.getD (G.edges[e]'he).1 0 = 0 ∧ inZ.getD (G.edges[e]'he).2 0 = 0 := by wr_omega
         have hsucc : centerEdgesPref G inZ eOwner (e + 1) = centerEdgesPref G inZ eOwner e ++ [e] := by
           have := centerEdgesPref_succ G inZ eOwner e; dsimp only at this
           rw [this, hge, ite_eq_left ⟨how0, hbad0.1, hbad0.2⟩]
@@ -357,7 +357,7 @@ public theorem collectCenterEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
             (centerEdgesPref G inZ eOwner e).length e =
             centerEdgesPref G inZ eOwner (e + 1) ++ D.drop (centerEdgesPref G inZ eOwner (e + 1)).length := by
           have h1 := list_set_pref_at_emit (D := D) (pref := centerEdgesPref G inZ eOwner e)
-            (i := (centerEdgesPref G inZ eOwner e).length) (v := e) rfl (by rw [hDlen]; omega)
+            (i := (centerEdgesPref G inZ eOwner e).length) (v := e) rfl (by rw [hDlen]; wr_omega)
           rw [h1, hsucc]; simp
         have hlen1 : (centerEdgesPref G inZ eOwner (e + 1)).length = (centerEdgesPref G inZ eOwner e).length + 1 := by
           rw [hsucc]; simp
@@ -365,7 +365,7 @@ public theorem collectCenterEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
         sep_step
       · have hsucc : centerEdgesPref G inZ eOwner (e + 1) = centerEdgesPref G inZ eOwner e := by
           have := centerEdgesPref_succ G inZ eOwner e; dsimp only at this
-          rw [this, hge, ite_eq_right (by intro ⟨_, h1, h2⟩; omega)]
+          rw [this, hge, ite_eq_right (by intro ⟨_, h1, h2⟩; wr_omega)]
         rw [hsucc]; sep_step
     · have hsucc : centerEdgesPref G inZ eOwner (e + 1) = centerEdgesPref G inZ eOwner e := by
         have := centerEdgesPref_succ G inZ eOwner e; dsimp only at this
@@ -466,7 +466,7 @@ private lemma targets_len_sph (g : ℕ → List ℕ) (k : ℕ) : (targets k g).l
 private lemma targets_drop_take_eq (n : ℕ) (g : ℕ → List ℕ) {i : ℕ} (hi : i < n) :
     ((targets n g).drop (start g i)).take (g i).length = g i := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     have hsp : targets (m + 1) g = targets m g ++ g m := by
       change (List.range (m + 1)).flatMap g = (List.range m).flatMap g ++ g m
@@ -475,12 +475,12 @@ private lemma targets_drop_take_eq (n : ℕ) (g : ℕ → List ℕ) {i : ℕ} (h
     rw [hsp]
     by_cases him : i < m
     · have hle : start g i + (g i).length ≤ (targets m g).length := by
-        rw [hml, ← start_succ]; exact start_mono g (by omega)
-      rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by simp; omega)]
+        rw [hml, ← start_succ]; exact start_mono g (by wr_omega)
+      rw [List.drop_append_of_le_length (by wr_omega), List.take_append_of_le_length (by simp; wr_omega)]
       exact ih him
-    · have heq : i = m := by omega
+    · have heq : i = m := by wr_omega
       subst heq
-      rw [List.drop_append_of_le_length (by omega), List.drop_of_length_le (by rw [hml]),
+      rw [List.drop_append_of_le_length (by wr_omega), List.drop_of_length_le (by rw [hml]),
           List.nil_append, List.take_length]
 
 public theorem emitSphOrdCells_meets {w : ℕ} {p : Program} {f emitCellP : ℕ} (hw : 1 < 2 ^ w)
@@ -507,13 +507,13 @@ public theorem emitSphOrdCells_meets {w : ℕ} {p : Program} {f emitCellP : ℕ}
   have henc_le : ∀ t ≤ idxs.length, (S.encoded t).length ≤ totLen := fun t ht => by
     have hsp : List.range idxs.length = List.range t ++ (List.range idxs.length).drop t := by
       have htk : (List.range idxs.length).take t = List.range t := by
-        apply List.ext_getElem; · simp; omega
+        apply List.ext_getElem; · simp; wr_omega
         · intro _ _ _; simp
       rw [← htk, List.take_append_drop]
     have : totLen = (S.encoded t).length + (((List.range idxs.length).drop t).map S.mkCell |>.flatMap Cell.encode).length := by
       dsimp only [totLen, EmitSphOrdInput.encoded]
       conv_lhs => rw [hsp]; simp only [List.map_append, List.flatMap_append, List.length_append]
-    omega
+    wr_omega
   have hinit0 : Assn.list pOut pref * Assn.free (pOut + pref.length) rem =
       Assn.list pOut (pref ++ S.encoded 0) * Assn.free (pOut + (pref.length + (S.encoded 0).length)) (rem - (S.encoded 0).length) := by
     simp [EmitSphOrdInput.encoded]
@@ -531,36 +531,36 @@ public theorem emitSphOrdCells_meets {w : ℕ} {p : Program} {f emitCellP : ℕ}
       Assn.list pCF cellFace,
       Assn.list pOut (pref ++ S.encoded t),
       Assn.free (pOut + (pref.length + (S.encoded t).length)) (rem - (S.encoded t).length)]⟩) with st
-  · have ht : t < idxs.length := by omega
+  · have ht : t < idxs.length := by wr_omega
     let i0 := idxs[t]'ht
     have hi0 : i0 < nC := hidxLt i0 (List.getElem_mem ht)
     have hi0_g : idxs.getD t 0 = i0 := List.getD_eq_getElem _ _ ht
-    have hP0 : (offsets nC fP)[i0]'(by rw [hPO_l]; omega) = start fP i0 := by simp [offsets]
-    have hP1 : (offsets nC fP)[i0 + 1]'(by rw [hPO_l]; omega) = start fP (i0 + 1) := by simp [offsets]
+    have hP0 : (offsets nC fP)[i0]'(by rw [hPO_l]; wr_omega) = start fP i0 := by simp [offsets]
+    have hP1 : (offsets nC fP)[i0 + 1]'(by rw [hPO_l]; wr_omega) = start fP (i0 + 1) := by simp [offsets]
     have hPL : start fP (i0 + 1) - start fP i0 = (fP i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hV0 : (offsets nC fV)[i0]'(by rw [hVO_l]; omega) = start fV i0 := by simp [offsets]
-    have hV1 : (offsets nC fV)[i0 + 1]'(by rw [hVO_l]; omega) = start fV (i0 + 1) := by simp [offsets]
+    have hV0 : (offsets nC fV)[i0]'(by rw [hVO_l]; wr_omega) = start fV i0 := by simp [offsets]
+    have hV1 : (offsets nC fV)[i0 + 1]'(by rw [hVO_l]; wr_omega) = start fV (i0 + 1) := by simp [offsets]
     have hVL : start fV (i0 + 1) - start fV i0 = (fV i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hE0 : (offsets idxs.length fE)[t]'(by rw [hBO_l]; omega) = start fE t := by simp [offsets]
-    have hE1 : (offsets idxs.length fE)[t + 1]'(by rw [hBO_l]; omega) = start fE (t + 1) := by simp [offsets]
+    have hE0 : (offsets idxs.length fE)[t]'(by rw [hBO_l]; wr_omega) = start fE t := by simp [offsets]
+    have hE1 : (offsets idxs.length fE)[t + 1]'(by rw [hBO_l]; wr_omega) = start fE (t + 1) := by simp [offsets]
     have hEL : start fE (t + 1) - start fE t = (fE t).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hfc_g : cellFace[i0]'(by omega) = cellFace.getD i0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hfc_g : cellFace[i0]'(by wr_omega) = cellFace.getD i0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hclen : (S.mkCell t).encode.length = (fP i0).length + (fV i0).length + (fE t).length + 4 := by
       simp only [EmitSphOrdInput.mkCell, S, cell_encode_length]; rw [hi0_g]
     have henc1 : (S.encoded (t + 1)).length = (S.encoded t).length + ((fP i0).length + (fV i0).length + (fE t).length + 4) := by
       rw [henc_step, List.length_append, hclen]
-    have henc1_le : (S.encoded (t + 1)).length ≤ totLen := henc_le (t + 1) (by omega)
+    have henc1_le : (S.encoded (t + 1)).length ≤ totLen := henc_le (t + 1) (by wr_omega)
     have htot_le : totLen ≤ rem := hrem
-    have hrem_t : (fP i0).length + (fV i0).length + (fE t).length + 4 ≤ rem - (S.encoded t).length := by omega
+    have hrem_t : (fP i0).length + (fV i0).length + (fE t).length + 4 ≤ rem - (S.encoded t).length := by wr_omega
     have hP_le : start fP i0 + (fP i0).length ≤ (targets nC fP).length := by
-      rw [hPD_l, ← start_succ]; exact start_mono fP (by omega)
+      rw [hPD_l, ← start_succ]; exact start_mono fP (by wr_omega)
     have hV_le : start fV i0 + (fV i0).length ≤ (targets nC fV).length := by
-      rw [hVD_l, ← start_succ]; exact start_mono fV (by omega)
+      rw [hVD_l, ← start_succ]; exact start_mono fV (by wr_omega)
     have hE_le : start fE t + (fE t).length ≤ (targets idxs.length fE).length := by
-      rw [hBD_l, ← start_succ]; exact start_mono fE (by omega)
+      rw [hBD_l, ← start_succ]; exact start_mono fE (by wr_omega)
     have hpref_l : (pref ++ S.encoded t).length = pref.length + (S.encoded t).length := List.length_append
     have hpo_t : pOut + (pref ++ S.encoded t).length + (rem - (S.encoded t).length) < 2 ^ w := by
-      rw [hpref_l]; have := henc_le t (by omega); omega
+      rw [hpref_l]; have := henc_le t (by wr_omega); wr_omega
     sep_step
     sep_step; (try subst p0); rw [hP0]
     sep_step; (try subst p1); rw [hP1]
@@ -587,12 +587,12 @@ public theorem emitSphOrdCells_meets {w : ℕ} {p : Program} {f emitCellP : ℕ}
         targets_drop_take_eq idxs.length fE ht]
     rw [hcell_eq, List.append_assoc, ← henc_step, hpref_l, Nat.add_assoc, ← henc1, Nat.sub_sub, ← henc1]
     sep_step -- tmp := 0
-    · dsimp only [emitCellCost, emitSliceCost]; clear * - ht henc1 henc1_le; omega
+    · dsimp only [emitCellCost, emitSliceCost]; clear * - ht henc1 henc1_le; wr_omega
   · sep_apply hadjP.symm; sep_apply hadjV.symm; sep_apply hadjE.symm
     sep_step
   · have h0 : (S.encoded 0).length = 0 := rfl
     have htot_eq : (S.encoded idxs.length).length =
         (EmitSphOrdInput.mk idxs nC fP fV fE cellFace pref rem |>.encoded idxs.length).length := rfl
-    dsimp only [totLen]; rw [h0, htot_eq]; clear * -; omega
+    dsimp only [totLen]; rw [h0, htot_eq]; clear * -; wr_omega
 
 end MinorDecomp.Wall

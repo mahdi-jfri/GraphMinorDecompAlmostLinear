@@ -98,19 +98,19 @@ theorem l108PreSideCost_le (a : L108SideArg) (args : List ℕ) {k : ℕ} (hk : a
     (l108ZMask a.G.n a.Zl))
   have hib : Wram.incBuildCost a.G.n (l108OffG a.G a.lsD a.Zl a.x).m ≤
       Wram.incBuildCost a.G.n a.G.m := by
-    unfold l108OffG Wram.incBuildCost; omega
+    unfold l108OffG Wram.incBuildCost; wr_omega
   have hcb : Wram.componentsCost a.G.n (l108OffG a.G a.lsD a.Zl a.x).m ≤
       Wram.componentsCost a.G.n a.G.m := by
-    unfold l108OffG Wram.componentsCost; omega
+    unfold l108OffG Wram.componentsCost; wr_omega
   unfold l108PreSideCost
-  omega
+  wr_omega
 
 /-- The arithmetic of the time of `l108Sep`. -/
 theorem l108_sep_cost_arith {N N' C C' P P' : ℕ} (h1 : N' = N) (h2 : C' = C) (h3 : P' ≤ P) :
     (0 : ℤ) ≤ ↑(N + C + P + 100) - ↑N' - 13 - ↑C' - 20 - ↑P' - 45 := by
   subst h1 h2
   push_cast
-  omega
+  wr_omega
 
 /-- The work area of `l108Sep`, as one block. -/
 theorem l108_sep_merge {h n m c u v : ℕ} {MV ME : List ℕ} (hV : MV.length = n)
@@ -129,8 +129,8 @@ theorem l108_sep_merge {h n m c u v : ℕ} {MV ME : List ℕ} (hV : MV.length = 
         l108_join (a := h) (b := h + n + m) _ _ _, l108_join (a := h) (b := h + n + m + u) _ _ _,
         l108_join (a := h) (b := h + n + m + c) _ _ _]
       · congr 1
-        omega
-      all_goals omega
+        wr_omega
+      all_goals wr_omega
 
 set_option hygiene false in
 /-- In the proof of `l108Sep_meets`: the number of vertices of the graph. -/
@@ -174,9 +174,9 @@ theorem l108Sep_meets {w : ℕ} {p : Program} {f netP cutP sideP : ℕ}
     SplitInput.Drawn.netLegs dr d hP SplitInput.opR
   have hib := SplitInput.Drawn.in107_bound dr
   -- the masks of the network, at `h`
-  set R := T - (nG + mG) with hR
+  wr_set R := T - (nG + mG) with hR
   sep_apply (show Assn.tank h T = Assn.tank h (nG + (mG + R)) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (Assn.tank_take h nG (mG + R))
   sep_apply (Assn.tank_take (h + nG) mG R)
   sep_apply (show Assn.list h (List.replicate nG 0) = Assn.free h nG from rfl)
@@ -196,7 +196,7 @@ theorem l108Sep_meets {w : ℕ} {p : Program} {f netP cutP sideP : ℕ}
   have hMEl := SplitInput.Drawn.netME_length dr d
   have hE0 := SplitInput.Drawn.endsOk0 (I := I)
   have hE1 := SplitInput.Drawn.endsOk1 (I := I)
-  have hnop := SplitInput.Drawn.no_paths d hP hpic (by omega)
+  have hnop := SplitInput.Drawn.no_paths d hP hpic (by wr_omega)
   have hr0 : L108RimOk (encParts d.parts) 0 x ∧
       ∀ v ∈ l108RimW (encParts d.parts) 0 x, v < nG :=
     SplitInput.Drawn.rimOk dr d hP SplitInput.opL
@@ -205,7 +205,7 @@ theorem l108Sep_meets {w : ℕ} {p : Program} {f netP cutP sideP : ℕ}
     SplitInput.Drawn.rimOk dr d hP SplitInput.opR
   obtain ⟨hr0a, hr0b⟩ := hr0
   obtain ⟨hr1a, hr1b⟩ := hr1
-  have hroom : l108CutRoom nG mG ≤ R := by unfold l108CutRoom; omega
+  have hroom : l108CutRoom nG mG ≤ R := by unfold l108CutRoom; wr_omega
   sep_step from (⟨I.S.graph, SplitInput.Drawn.netMV dr d, SplitInput.Drawn.netME dr d,
     encodeBankedCylinder I.cyl, d.parts, x, I.t, 2 * B - 1, R⟩ : L108CutArg)
   subst hz
@@ -225,10 +225,10 @@ theorem l108Sep_meets {w : ℕ} {p : Program} {f netP cutP sideP : ℕ}
   generalize hZl : filtZ = Zl at hZ hZv hZnd hZk ⊢
   -- the side words, after the room of the cut
   sep_apply (show Assn.tank (h + nG + mG + u) (R - u) =
-      Assn.tank (h + nG + mG + u) ((cutRoom - u) + (R - cutRoom)) by congr 1; omega)
+      Assn.tank (h + nG + mG + u) ((cutRoom - u) + (R - cutRoom)) by congr 1; wr_omega)
   sep_apply (Assn.tank_take (h + nG + mG + u) (cutRoom - u) (R - cutRoom))
   sep_apply (show Assn.tank (h + nG + mG + u + (cutRoom - u)) (R - cutRoom) =
-      Assn.tank (h + nG + mG + cutRoom) (R - cutRoom) by congr 1; omega)
+      Assn.tank (h + nG + mG + cutRoom) (R - cutRoom) by congr 1; wr_omega)
   sep_step from (⟨I.S.graph, Zl, d.parts, x, R - cutRoom⟩ : L108SideArg)
   obtain ⟨c, hLab⟩ := ‹∃ c, Wram.IsCompLabels (l108OffG I.S.graph d.parts Zl x) c Lab›
   sep_apply (show Assn.list dst (l108PreSideW nG d.parts Zl Lab x) =
@@ -241,18 +241,12 @@ theorem l108Sep_meets {w : ℕ} {p : Program} {f netP cutP sideP : ℕ}
   sep_apply (show Assn.tank (h + nG + mG + cutRoom + u_1) (R - cutRoom - u_1) =
       Assn.tank (h + (nG + mG + cutRoom + u_1)) (T - (nG + mG + cutRoom + u_1)) by
     congr 1
-    all_goals omega)
+    all_goals wr_omega)
   sep_step
   · exact l108_sep_cost_arith rfl rfl (l108PreSideCost_le _ _ hZk)
-  · clear * - hT hu1 hR
-    omega
   · unfold l108PreSideRoom
     clear * - hT hR
-    omega
-  · clear * - hT hR hh
-    omega
-  · clear * - hT hR hh
-    omega
+    wr_omega
 
 end
 

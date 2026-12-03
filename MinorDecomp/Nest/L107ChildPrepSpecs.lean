@@ -30,9 +30,9 @@ theorem assn_list_split_sub (p : ℕ) (L : List ℕ) (a len : ℕ) (h : a + len 
       Assn.list (p + a + len) (L.drop (a + len)) := by
   have h1 : L = L.take a ++ (L.drop a).take len ++ L.drop (a + len) := by
     rw [List.append_assoc, ← List.drop_drop, List.take_append_drop, List.take_append_drop]
-  have hlen1 : (L.take a).length = a := List.length_take_of_le (by omega)
+  have hlen1 : (L.take a).length = a := List.length_take_of_le (by wr_omega)
   have hlen2 : ((L.drop a).take len).length = len := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
   conv_lhs => rw [h1]
   rw [Assn.list_append, Assn.list_append, List.length_append, hlen1, hlen2, Nat.add_assoc]
 
@@ -41,10 +41,10 @@ theorem l107_encParts_drop_take (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.le
   have hle : partStart ls i + (ls.getD i []).length ≤ (encParts ls).length :=
     partStart_add_le ls hi
   apply List.ext_getElem
-  · rw [List.length_take, List.length_drop]; omega
+  · rw [List.length_take, List.length_drop]; wr_omega
   · intro j hj1 hj2
     rw [List.getElem_take, List.getElem_drop]
-    have hlt : partStart ls i + j < (encParts ls).length := by omega
+    have hlt : partStart ls i + j < (encParts ls).length := by wr_omega
     rw [← List.getD_eq_getElem _ 0 hlt, encParts_getD_part ls hi hj2,
       List.getD_eq_getElem _ 0 hj2]
 
@@ -60,7 +60,7 @@ theorem assn_list_encParts_focus (p : ℕ) (ls : List (List ℕ)) {i : ℕ} (hi 
 
 theorem encParts_partStart_sub (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     partStart ls (i + 1) - partStart ls i = (ls.getD i []).length := by
-  rw [partStart_succ ls hi]; omega
+  rw [partStart_succ ls hi]; wr_omega
 
 theorem assn_encParts_assemble (p : ℕ) (ls : List (List ℕ)) :
     (p ↦ ls.length) * Assn.list (p + 1) (partStarts (ls.length + 2) ls) *
@@ -68,7 +68,7 @@ theorem assn_encParts_assemble (p : ℕ) (ls : List (List ℕ)) :
     Assn.list p (encParts ls) := by
   unfold encParts
   rw [Assn.list_append, Assn.list_cons, List.length_cons, partStarts_length]
-  have haddr : p + (ls.length + 1 + 1) = p + ls.length + 2 := by omega
+  have haddr : p + (ls.length + 1 + 1) = p + ls.length + 2 := by wr_omega
   rw [haddr, mul_assoc]
 
 end
@@ -136,7 +136,7 @@ private lemma list_set_pref_at_prep {α : Type*} {A D : List α} {k : ℕ} {v : 
     (hA : A.length = k) (hk : k < D.length) :
     (A ++ D.drop k).set k v = (A ++ [v]) ++ D.drop (k + 1) := by
   have hdrop : D.drop k = D[k]'hk :: D.drop (k + 1) := List.drop_eq_getElem_cons hk
-  rw [hdrop, List.set_append, ite_eq_right (by omega), hA, Nat.sub_self, List.set_cons_zero,
+  rw [hdrop, List.set_append, ite_eq_right (by wr_omega), hA, Nat.sub_self, List.set_cons_zero,
     List.append_assoc, List.singleton_append]
 
 public theorem l107CopyRevMap_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -157,15 +157,15 @@ public theorem l107CopyRevMap_meets {w : ℕ} {p : Program} {f : ℕ}
      50 * (xs.length - i) + 12,
      [Assn.list src xs, Assn.list pTbl tbl,
       Assn.list dst (out.take i ++ D.drop i)]⟩) with st
-  · have hi : i < xs.length := by omega
-    have hj : xs.length - 1 - i < xs.length := by omega
+  · have hi : i < xs.length := by wr_omega
+    have hj : xs.length - 1 - i < xs.length := by wr_omega
     have hx_lt : xs[xs.length - 1 - i]'hj < tbl.length := hdom _ (List.getElem_mem hj)
     have hout_i : out[i]'(houtL.symm ▸ hi) = tbl[xs[xs.length - 1 - i]'hj]'hx_lt := by
       simp only [out, List.getElem_map, List.getElem_reverse]
       exact List.getD_eq_getElem tbl 0 hx_lt
     have hset : (out.take i ++ D.drop i).set i (tbl[xs[xs.length - 1 - i]'hj]'hx_lt) =
         out.take (i + 1) ++ D.drop (i + 1) := by
-      rw [list_set_pref_at_prep (by simp [houtL]; omega) (by rw [hDlen]; exact hi), ← hout_i,
+      rw [list_set_pref_at_prep (by simp [houtL]; wr_omega) (by rw [hDlen]; exact hi), ← hout_i,
         List.take_succ_eq_append_getElem (houtL.symm ▸ hi)]
     sep_step
     sep_step
@@ -194,28 +194,28 @@ public theorem l107CopyLabMap_meets {w : ℕ} {p : Program} {f : ℕ}
      60 * (xs.length - i) + 12,
      [Assn.list src xs, Assn.list pTbl tbl,
       Assn.list dst (out.take i ++ D.drop i)]⟩) with st
-  · have hi : i < xs.length := by omega
+  · have hi : i < xs.length := by wr_omega
     sep_step
     sep_step
     · have hout_i : out[i]'(houtL.symm ▸ hi) = 0 := by simp [out, g, *]
       have hset : (out.take i ++ D.drop i).set i 0 = out.take (i + 1) ++ D.drop (i + 1) := by
-        rw [list_set_pref_at_prep (by simp [houtL]; omega) (by rw [hDlen]; exact hi), ← hout_i,
+        rw [list_set_pref_at_prep (by simp [houtL]; wr_omega) (by rw [hDlen]; exact hi), ← hout_i,
           List.take_succ_eq_append_getElem (houtL.symm ▸ hi)]
       sep_step
     · have hv_lt : xs[i]'hi - 1 < tbl.length := by
         rcases hdom _ (List.getElem_mem hi) with h0 | hlt
-        · exfalso; omega
+        · exfalso; wr_omega
         · exact hlt
       have hy_lt : tbl[xs[i]'hi - 1]'hv_lt + 1 < 2 ^ w := by
         have := hval _ hv_lt; rwa [List.getD_eq_getElem tbl 0 hv_lt] at this
       have hout_i : out[i]'(houtL.symm ▸ hi) = tbl[xs[i]'hi - 1]'hv_lt + 1 := by
         simp only [out, g, List.getElem_map]
         split_ifs with h0
-        · exfalso; omega
+        · exfalso; wr_omega
         · rw [List.getD_eq_getElem tbl 0 hv_lt]
       have hset : (out.take i ++ D.drop i).set i (tbl[xs[i]'hi - 1]'hv_lt + 1) =
           out.take (i + 1) ++ D.drop (i + 1) := by
-        rw [list_set_pref_at_prep (by simp [houtL]; omega) (by rw [hDlen]; exact hi), ← hout_i,
+        rw [list_set_pref_at_prep (by simp [houtL]; wr_omega) (by rw [hDlen]; exact hi), ← hout_i,
           List.take_succ_eq_append_getElem (houtL.symm ▸ hi)]
       sep_step
       sep_step
@@ -331,7 +331,7 @@ noncomputable def l107ChildBuildOpeningSetsSpec (w : ℕ) : Spec L107BuildSetsIn
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let survKs := B.l107PeelSurvKs s.m
-    let isIntW := List.ofFn fun j => (B.l107PeelIsInt s.m (by have := s.hmq; omega) j).toNat
+    let isIntW := List.ofFn fun j => (B.l107PeelIsInt s.m (by have := s.hmq; wr_omega) j).toNat
     ⨆ (gEdgesP : ℕ) (regVP : ℕ) (regEP : ℕ) (coreVP : ℕ) (coreEP : ℕ) (z2P : ℕ) (sideP : ℕ)
       (sphP : ℕ) (outMP : ℕ) (inTopP : ℕ)
       (vListP : ℕ) (eListP : ℕ) (vCtrP : ℕ) (eCtrP : ℕ) (vInvP : ℕ) (eInvP : ℕ)
@@ -450,9 +450,9 @@ noncomputable def l107ChildRayEndsAndInnerSpec (w : ℕ) : Spec L107RayInnerInpu
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let survKs := B.l107PeelSurvKs s.m
     let scrLen := l107ChildRayInnerScratch B.words.length nE
-    let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP (by have := s.hmq; omega) s.o k
+    let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP (by have := s.hmq; wr_omega) s.o k
     let masksFlat := (List.ofFn fun i : Fin s.q =>
-      l107ChildInnerMask B s.m s.q (by have := s.hmq; omega) E_ctr eList i).flatten
+      l107ChildInnerMask B s.m s.q (by have := s.hmq; wr_omega) E_ctr eList i).flatten
     ⨆ (cylP : ℕ) (gapP : ℕ) (cutP : ℕ) (rimSP : ℕ) (sphP : ℕ) (survKsP : ℕ)
       (eCtrMaskP : ℕ) (eListP : ℕ) (eInvP : ℕ) (rayEndsP : ℕ) (masksP : ℕ) (scrP : ℕ),
       ⌜args = [s.q, s.m, s.n, s.nG s.o, cylP, gapP, cutP, rimSP, sphP, survKsP, survKs.length,

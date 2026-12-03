@@ -90,7 +90,7 @@ public theorem lhRunCropUnpackMap_meets {w : ℕ} {p : Program}
   sep_enter ⟨M, n⟩ with hpTM hp0t hp1t hp2t hpLbt hp0 hp1 hp2 hpLab hpIN hw3
   dsimp only [lhRunCropUnpackMapCost]
   have hle : M.F ≤ M.F := le_rfl
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step from ((M, M.F) : NodeMap × ℕ)
   sep_step from ((M, M.F) : NodeMap × ℕ)
   sep_step from ((M, M.F, n) : NodeMap × ℕ × ℕ)
@@ -211,23 +211,23 @@ public theorem lhRunCropUnpackCells_meets {w : ℕ} {p : Program}
   rcases x with ⟨idx⟩
   dsimp only at *
   dsimp only [lhRunCropUnpackCellsCost]
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   have hlsLen : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hcyl_eq : idx.cylEnc = encParts ls := rfl
   have hpart3 : ls.getD 3 [] = idx.R.encode :=
     cylParts_getD_rendition idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hst3 : partStart ls 3 + idx.R.encode.length ≤ (encParts ls).length := by
-    rw [← hpart3]; exact partStart_add_le ls (by omega)
+    rw [← hpart3]; exact partStart_add_le ls (by wr_omega)
   obtain ⟨hPfl, hVfl, hEfl, hCfl, hncLe, hRencEq⟩ := lhRun_cells_flat_le_rend idx.R
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw9 : 9 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw9 : 9 < 2 ^ w := by wr_omega
   -- Call 1: lcReadCells on part 3
-  have hsp3 := lhRun_encParts_split1 pCyl ls (i := 3) (by omega)
+  have hsp3 := lhRun_encParts_split1 pCyl ls (i := 3) (by wr_omega)
   dsimp only at hsp3; rw [hpart3, ← hcyl_eq] at hsp3
   sep_apply hsp3
   have hpR_fit : pCyl + partStart ls 3 + idx.R.encode.length < 2 ^ w := by
-    rw [hcyl_eq] at hpCyl; omega
+    rw [hcyl_eq] at hpCyl; wr_omega
   have hpre_cells : idx.R.cells.flatMap Cell.encode <+:
       idx.R.encode.drop (1 + 4 * idx.R.map.F + 2) := by
     have hR : idx.R.encode = (idx.R.map.encode ++ [idx.R.outer, idx.R.cells.length]) ++
@@ -247,18 +247,18 @@ public theorem lhRunCropUnpackCells_meets {w : ℕ} {p : Program}
   have hspEF := lhRun_list_pad_split pEF (idx.R.cells.map Cell.edges).flatten
     (idx.R.encode.length - (idx.R.cells.map Cell.edges).flatten.length)
   sep_apply hspEF
-  have hpEF_fl : pEF + (idx.R.cells.map Cell.edges).flatten.length < 2 ^ w := by omega
-  have hnc_w : idx.R.cells.length < 2 ^ w := by omega
+  have hpEF_fl : pEF + (idx.R.cells.map Cell.edges).flatten.length < 2 ^ w := by wr_omega
+  have hnc_w : idx.R.cells.length < 2 ^ w := by wr_omega
   sep_step from ((idx.R.cells, idx.S.graph.m) : List Cell × ℕ)
   sep_apply hspEF.symm
   -- Call 4: lcCylChordTab
   sep_step; subst base
   have hCylL : pCyl + (encParts ls).length < 2 ^ w := hpCyl
-  have hBaseL : 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length ≤ ls.length := by omega
+  have hBaseL : 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length ≤ ls.length := by wr_omega
   have hBaseEnc : 9 + 3 * idx.s + 2 * idx.K + (encParts ls).length < 2 ^ w := hBaseFit
   sep_step from (⟨ls, 9 + 3 * idx.s + 2 * idx.K, idx.R.cells⟩ : CylChordTabInput)
   -- Call 5: lcSelectShrunk
-  have h9le : 9 ≤ ls.length := by omega
+  have h9le : 9 ≤ ls.length := by wr_omega
   have h6 : (ls.getD 6 []).length = idx.R.cells.length := by
     rw [cylParts_getD_faceA]; simp
   have h7 : (ls.getD 7 []).length = idx.R.cells.length := by
@@ -272,10 +272,10 @@ public theorem lhRunCropUnpackCells_meets {w : ℕ} {p : Program}
   rw [hshr_eq]
   have hcost1 : lcReadCellsCost idx.R.cells.length (idx.R.cells.flatMap Cell.encode).length ≤
       lcReadCellsCost idx.R.cells.length idx.R.encode.length := by
-    dsimp only [lcReadCellsCost]; omega
+    dsimp only [lcReadCellsCost]; wr_omega
   have hcost2 : lcEdgeCellTabCost (idx.R.cells.map Cell.edges).flatten.length idx.R.cells.length ≤
       lcEdgeCellTabCost idx.R.encode.length idx.R.cells.length := by
-    dsimp only [lcEdgeCellTabCost]; omega
+    dsimp only [lcEdgeCellTabCost]; wr_omega
   sep_step
 
 /-! ## 3. `lhRunCropScanRays`: Scan `nRays` Radial Path Vertex Parts Against `omMask` (Call 7) -/
@@ -347,23 +347,23 @@ end
 private lemma list_set_take_replicate (L : List ℕ) {n k : ℕ} (hL : L.length = n) (hk : k < n) :
     (L.take k ++ List.replicate (n - k) 0).set k (L[k]'(hL.symm ▸ hk)) =
       L.take (k + 1) ++ List.replicate (n - (k + 1)) 0 := by
-  have htk : (L.take k).length = k := by simp [hL]; omega
-  rw [List.set_append, ite_eq_right (by omega), htk, Nat.sub_self,
-    show n - k = (n - (k + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+  have htk : (L.take k).length = k := by simp [hL]; wr_omega
+  rw [List.set_append, ite_eq_right (by wr_omega), htk, Nat.sub_self,
+    show n - k = (n - (k + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
     List.take_succ_eq_append_getElem (hL.symm ▸ hk), List.append_assoc, List.singleton_append]
 
 private lemma scanRays_lenSum_split (ls : List (List ℕ)) (base nRays k : ℕ) (hk : k < nRays) :
     ((List.range (nRays - k)).map fun j => (ls.getD (base + (k + j)) []).length).sum =
       (ls.getD (base + k) []).length +
       ((List.range (nRays - (k + 1))).map fun j => (ls.getD (base + (k + 1 + j)) []).length).sum := by
-  have hsub : nRays - k = (nRays - (k + 1)) + 1 := by omega
+  have hsub : nRays - k = (nRays - (k + 1)) + 1 := by wr_omega
   rw [hsub, List.range_succ_eq_map, List.map_cons, List.sum_cons, Nat.add_zero, List.map_map]
   congr 1
   congr 1
   apply List.map_congr_left
   intro j _
   simp only [Function.comp_apply]
-  congr 2; omega
+  congr 2; wr_omega
 
 set_option maxHeartbeats 800000 in
 public theorem lhRunCropScanRays_meets {w : ℕ} {p : Program} {fn readMeta lastInMask : ℕ}
@@ -376,7 +376,7 @@ public theorem lhRunCropScanRays_meets {w : ℕ} {p : Program} {fn readMeta last
   rcases x with ⟨ls, base, nRays, mask⟩
   dsimp only at *
   dsimp only [lhRunCropScanRaysCost, lhRunScanRaysLenSum]
-  set E := encParts ls with hE_def
+  wr_set E := encParts ls with hE_def
   let b0 := (List.range nRays).map fun k => lastIdxInMask mask (ls.getD (base + k) [])
   let pts := (List.range nRays).map fun k => (ls.getD (base + k) []).getD (b0.getD k 0) 0
   have hb0L : b0.length = nRays := by simp [b0]
@@ -397,8 +397,8 @@ public theorem lhRunCropScanRays_meets {w : ℕ} {p : Program} {fn readMeta last
      240 * (nRays - k) + 120 * remSum k + 20,
      [Assn.list pCyl E, Assn.list pMask mask,
       Assn.list pB0 (bPref k), Assn.list pPts (pPref k), Assn.free pTmp2 2]⟩) with st
-  · have hk : k < nRays := by omega
-    have hbk : base + k < ls.length := by omega
+  · have hk : k < nRays := by wr_omega
+    have hbk : base + k < ls.length := by wr_omega
     have hremStep : remSum k = (ls.getD (base + k) []).length + remSum (k + 1) :=
       scanRays_lenSum_split ls base nRays k hk
     sep_step from ((ls, base + k) : List (List ℕ) × ℕ)
@@ -409,15 +409,15 @@ public theorem lhRunCropScanRays_meets {w : ℕ} {p : Program} {fn readMeta last
     have hst_le : partStart ls (base + k) + (ls.getD (base + k) []).length ≤ E.length :=
       partStart_add_le ls hbk
     have hRayFit : pCyl + partStart ls (base + k) + (ls.getD (base + k) []).length < 2 ^ w := by
-      omega
+      wr_omega
     have hVlt_k := hVlt k hk
     sep_step from ((mask, ls.getD (base + k) []) : List ℕ × List ℕ)
     try subst b
     have hBlt_k := hBlt k hk
     sep_step; try subst v
     sep_apply hsp.symm
-    have hbPrefL : (bPref k).length = nRays := by simp [bPref, hb0L]; omega
-    have hpPrefL : (pPref k).length = nRays := by simp [pPref, hptsL]; omega
+    have hbPrefL : (bPref k).length = nRays := by simp [bPref, hb0L]; wr_omega
+    have hpPrefL : (pPref k).length = nRays := by simp [pPref, hptsL]; wr_omega
     have hbEq : lastIdxInMask mask (ls.getD (base + k) []) = b0[k]'(hb0L.symm ▸ hk) := by
       simp [b0]
     have hbSet : (bPref k).set k (lastIdxInMask mask (ls.getD (base + k) [])) = bPref (k + 1) := by
@@ -426,7 +426,7 @@ public theorem lhRunCropScanRays_meets {w : ℕ} {p : Program} {fn readMeta last
         pts[k]'(hptsL.symm ▸ hk) := by
       simp only [pts, List.getElem_map, List.getElem_range]
       have hbGet : b0.getD k 0 = lastIdxInMask mask (ls.getD (base + k) []) := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; simp [b0]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [b0]
       rw [hbGet, List.getD_eq_getElem _ _ hBlt_k]
     have hpSet : (pPref k).set k ((ls.getD (base + k) [])[lastIdxInMask mask (ls.getD (base + k) [])]'hBlt_k) =
         pPref (k + 1) := by

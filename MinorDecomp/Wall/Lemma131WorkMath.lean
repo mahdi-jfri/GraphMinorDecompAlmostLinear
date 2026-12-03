@@ -154,7 +154,7 @@ private lemma buildWorkStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   let B_Z := B.toDeleteVerts hdisjZ
   let V_off : Finset ℕ := Finset.range G.n \ Z
   let arcChoice : Fin R_cyl.cells.length → Bool := fun _ => false
-  have hh2 : 2 ≤ 6 * σ + 21 := by omega
+  have hh2 : 2 ≤ 6 * σ + 21 := by wr_omega
   have hcomp_off : ∀ v ∈ B_Z.compassVerts, v ∈ V_off := fun v hv => by
     have := B.compassVerts_disjoint_deleteVerts hh2 hh2 hdisjZ v hv
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr this.1, this.2⟩
@@ -311,7 +311,7 @@ private lemma buildWorkStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
     cases hi0 : i.1 with
     | zero => exact (hi hi0).elim
     | succ k =>
-      have hk : k < annIdxs0.length := by have := i.2; simp [R_work, concreteWorkRend] at this; omega
+      have hk : k < annIdxs0.length := by have := i.2; simp [R_work, concreteWorkRend] at this; wr_omega
       have hlen_p : R_work.cells[i].ports.length = (R0.cells[annIdxs0[k]'hk]).ports.length := by
         rw [Fin.getElem_fin]; simp only [hi0, R_work, concreteWorkRend, List.getElem_cons_succ, List.getElem_map, List.length_map]
       have hlen_p2 : (R0.cells[annIdxs0[k]'hk]).ports.length = (R_cyl.cells[fromR0 (annIdxs0[k]'hk)]).ports.length := by
@@ -471,14 +471,14 @@ private lemma buildWorkStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
       obtain ⟨k2, hk2_lt, hk2_eq⟩ := List.mem_iff_getElem.mp hm2
       have hlt1 : annEdgeMap j₁ < edges_work.length := hSw_m ▸ hk₁
       have hlt2 : annEdgeMap j₂ < edges_work.length := hSw_m ▸ hk₂
-      have hc1 : Rendition.cellOfEdge hR_work_ok hk₁ = ⟨k1 + 1, by simp [R_work, concreteWorkRend]; omega⟩ := by
+      have hc1 : Rendition.cellOfEdge hR_work_ok hk₁ = ⟨k1 + 1, by simp [R_work, concreteWorkRend]; wr_omega⟩ := by
         symm; apply Rendition.cellOfEdge_unique hR_work_ok hk₁
         simp only [R_work, concreteWorkRend, Fin.getElem_fin, List.getElem_cons_succ, List.getElem_map,
           hk1_eq, List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq]
         refine ⟨⟨annEdgeMap j₁, hlt1⟩, ?_, rfl⟩
         dsimp only; rw [List.getElem_idxOf hlt1, hS_edgeToG j₁]
         exact ⟨j₁.1, by rw [← hR0_edges i1]; exact Rendition.cellOfEdge_mem hR_cyl j₁.2, rfl⟩
-      have hc2 : Rendition.cellOfEdge hR_work_ok hk₂ = ⟨k2 + 1, by simp [R_work, concreteWorkRend]; omega⟩ := by
+      have hc2 : Rendition.cellOfEdge hR_work_ok hk₂ = ⟨k2 + 1, by simp [R_work, concreteWorkRend]; wr_omega⟩ := by
         symm; apply Rendition.cellOfEdge_unique hR_work_ok hk₂
         simp only [R_work, concreteWorkRend, Fin.getElem_fin, List.getElem_cons_succ, List.getElem_map,
           hk2_eq, List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq]
@@ -486,7 +486,7 @@ private lemma buildWorkStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
         dsimp only; rw [List.getElem_idxOf hlt2, hS_edgeToG j₂]
         exact ⟨j₂.1, by rw [← hR0_edges i2]; exact Rendition.cellOfEdge_mem hR_cyl j₂.2, rfl⟩
       rw [hc1, hc2] at heq
-      have hkk : k1 = k2 := by have := congrArg Fin.val heq; dsimp only at this; omega
+      have hkk : k1 = k2 := by have := congrArg Fin.val heq; dsimp only at this; wr_omega
       subst hkk; exact hne (Fin.ext (congrArg (fun x : Fin R0.cells.length => x.1) (hk1_eq.symm.trans hk2_eq)))
     hannNode_iff := fun v hv ⟨i, h1, h2, hvi⟩ => by
       have hv_mk : v ∈ (S.mkSphCell i).verts := by

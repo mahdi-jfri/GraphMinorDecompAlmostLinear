@@ -114,12 +114,12 @@ end
 private theorem lpRunHostPt_join3 (p : ℕ) (a b c : List ℕ) (ha : a.length = 6)
     (hb : b.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c = Assn.list p (a ++ b ++ c) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 private theorem lpRunHostPt_join2 (p : ℕ) (a b : List ℕ) (ha : a.length = 6) :
     Assn.list p a * Assn.list (p + 6) b = Assn.list p (a ++ b) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append]
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append]
 
 private theorem lpRunHostPt_free17 (p : ℕ) :
     Assn.free p 17 = Assn.list p [0, 0, 0, 0, 0, 0] * Assn.list (p + 6) [0, 0, 0, 0, 0, 0] *

@@ -502,8 +502,8 @@ private theorem splitMod_meets_main {w : ℕ} {p : Program} {idx : String → �
       (by simp [splitDriverMod])
     sep_enter ⟨H, J, X, weights, r⟩ with _ _ _ _ _ _ _ _ _ _ _ _ _ hbudFit
     exfalso
-    have : 200 ≤ splitMainBudget P H.encode J.size := by unfold splitMainBudget; omega
-    omega
+    have : 200 ≤ splitMainBudget P H.encode J.size := by unfold splitMainBudget; wr_omega
+    wr_omega
 
 private theorem splitMod_mem_of_driver {le lf rq rf se sf sb : String}
     {mLean mRM mSurf : Module String} {name : String}

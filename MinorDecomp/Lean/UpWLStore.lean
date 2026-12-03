@@ -167,12 +167,12 @@ theorem Valid.eToH_hNode_bounds (hV : S.Valid G) :
   intro e he
   have hlt := (hV.hg_valid.mem_edges_iff.mp he).1
   have hcap := hV.hg_valid.edgeNext_le
-  refine ⟨by rw [hV.len_eToH]; omega, ?_⟩
+  refine ⟨by rw [hV.len_eToH]; wr_omega, ?_⟩
   obtain ⟨x, -, hh, -⟩ := hV.arena_edges_cover e he
   obtain ⟨⟨⟨-, hte, -⟩, hh2⟩, -⟩ := ((hV.node_dll x.1 x.2.1 x.2.2).2.2.1 _).mp hh
   have := hV.teNext_le
   rw [hV.len_hNode]
-  omega
+  wr_omega
 
 /-- For a half-edge `h` of an active internal node `p`, the arena hyperedge `e_t = hTorsoE[h]`
 toward the neighbor `t` is a hyperedge of `torso(p)` that the test of Lemma 10.1 picks. -/
@@ -204,7 +204,7 @@ theorem Valid.torso_sdiff_nonempty (hV : S.Valid G) (p : S.ActiveNode)
   have h1 := Finset.card_le_card (Finset.sdiff_eq_empty_iff_subset.mp h0)
   have h2 := hV.degree_le_card_torsoEdgeSet p hp
   rw [Finset.card_singleton] at h1
-  omega
+  wr_omega
 
 /-- Every arena hyperedge has at most `adhsize(𝒯)` vertices, so the rank of the arena is at
 most `adhsize(𝒯)`. -/

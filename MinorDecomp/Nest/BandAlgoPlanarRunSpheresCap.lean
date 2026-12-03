@@ -93,7 +93,7 @@ public theorem lpRunSpheresCap_meets {w : ℕ} {p : Program} {fn : ℕ}
   have hpY : ptCyc.pDesc + 18 < 2 ^ w := hfit.2.2.1.1
   clear hfit
   dsimp only [lpRunSpheresCapCost]
-  sep_apply (lpRunSphSt_split z 0 (by omega) ptRect ptRef ptCyc)
+  sep_apply (lpRunSphSt_split z 0 (by wr_omega) ptRect ptRef ptCyc)
   generalize hRD : lpRunRectDesc z.I z.st ptRect = RD at *
   generalize hFD : lpRunRefBandDesc z.I z.st ptRef = FD at *
   generalize hYD : lpRunCyclesDesc z.I z.st ptCyc = YD at *
@@ -117,7 +117,7 @@ public theorem lpRunSpheresCap_meets {w : ℕ} {p : Program} {fn : ℕ}
       lpRunSpheresCapOf z.I z.st := rfl
   sep_step
   subst hRD hFD hYD
-  rw [lpRunSphSt_split z 0 (by omega)]
+  rw [lpRunSphSt_split z 0 (by wr_omega)]
   sep_entail
 
 end MinorDecomp

@@ -50,7 +50,7 @@ def splitBoundCost (Q : List ℕ → ℕ) (T_sb : List ℕ → ℕ → ℕ) (tar
   T_sb target N + 1200 * (splitA (Q target) * splitA (Q target)) + 300
 
 theorem splitROf_pos (σ Q : List ℕ → ℕ) (target : List ℕ) : 0 < splitROf σ Q target := by
-  unfold splitROf splitR splitH splitRho; omega
+  unfold splitROf splitR splitH splitRho; wr_omega
 
 theorem computable_splitA : Computable splitA := by
   unfold splitA splitG
@@ -118,7 +118,7 @@ theorem almostLinear_splitBoundCost {Q : List ℕ → ℕ} {T_sb : List ℕ → 
       (Primrec.nat_mul.to_comp.comp (Computable.const 1200) (Primrec.nat_mul.to_comp.comp ha ha))
       (Computable.const 300)
   have h1 := hT.add (AlmostLinear.of_computable_const hc)
-  exact AlmostLinear.of_le (fun t N => by omega) h1
+  exact AlmostLinear.of_le (fun t N => by wr_omega) h1
 
 /-! ## Elementary monotone bounds on `splitA`, `planarForcingBound`, `splitH`, `splitR`, `splitBeta` -/
 
@@ -134,24 +134,24 @@ theorem split_param_chain {s q : ℕ} (hs : 10 ≤ s) (hq : 3 * s + 5 ≤ q) :
     g < a ∧ a < aSq ∧ 15 * aSq < bpl ∧ bpl < h ∧ h < R ∧ R < β ∧
     s < q ∧ q < g := by
   dsimp only [splitG, splitA, splitH, splitR, splitBeta, splitRho]
-  have hq35 : 35 ≤ q := by omega
-  have hg : 70 ≤ 2 * q := by omega
+  have hq35 : 35 ≤ q := by wr_omega
+  have hg : 70 ≤ 2 * q := by wr_omega
   have hg4 : 2 * q < (2 * q) ^ 4 := by
-    have hsq : 2 * q < (2 * q) * (2 * q) := by nlinarith
+    have hsq : 2 * q < (2 * q) * (2 * q) := by wr_nlinarith
     have h4 : (2 * q) ^ 4 = ((2 * q) * (2 * q)) * ((2 * q) * (2 * q)) := by ring
-    nlinarith
-  have ha_ge : 6144 * (2 * q) ^ 4 ≥ 2 := by nlinarith
-  have haSq_gt : 6144 * (2 * q) ^ 4 < (6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4) := by nlinarith
+    wr_nlinarith
+  have ha_ge : 6144 * (2 * q) ^ 4 ≥ 2 := by wr_nlinarith
+  have haSq_gt : 6144 * (2 * q) ^ 4 < (6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4) := by wr_nlinarith
   have hpow_gt : 15 * ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4)) <
       2 ^ (15 * ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4))) := Nat.lt_two_pow_self
   have hfac : 1 ≤ ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4)) ^
       (8 * ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4))) :=
-    Nat.pow_pos (by nlinarith)
+    Nat.pow_pos (by wr_nlinarith)
   have hbpl_ge : 2 ^ (15 * ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4))) ≤
       planarForcingBound ((6144 * (2 * q) ^ 4) * (6144 * (2 * q) ^ 4)) := by
     unfold planarForcingBound; exact Nat.le_mul_of_pos_right _ hfac
-  refine ⟨by nlinarith, hpow_gt, hbpl_ge, by nlinarith, haSq_gt, by omega, by omega, by omega,
-    by omega, by omega, by omega⟩
+  refine ⟨by wr_nlinarith, hpow_gt, hbpl_ge, by wr_nlinarith, haSq_gt, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## Word-RAM procedures `splitMulPow`, `splitForcingBound`, `splitBound` -/
 
@@ -188,7 +188,7 @@ theorem splitMulPow_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [hinv_1, Nat.mul_assoc, ← Nat.pow_succ]; exact lt_of_le_of_lt h1 hfit
     have heq : cur * base = a * base ^ (i + 1) := by rw [hinv_1, Nat.pow_succ, Nat.mul_assoc]
     sep_run
-  · have hi : i = exp := by omega
+  · have hi : i = exp := by wr_omega
     have heq : cur = a * base ^ exp := hi ▸ hinv_1
     sep_run
 
@@ -215,8 +215,8 @@ theorem splitForcingBound_meets {w : ℕ} {p : Program} {f powP : ℕ}
     unfold planarForcingBound; exact Nat.le_mul_of_pos_right _ h1
   have h15_lt : 15 * n < 2 ^ (15 * n) := Nat.lt_two_pow_self
   have hw2 : 2 < 2 ^ w := by
-    have : 2 ≤ 2 ^ (15 * n) := le_trans (by omega : 2 ≤ 15 * n) (Nat.le_of_lt h15_lt)
-    omega
+    have : 2 ≤ 2 ^ (15 * n) := le_trans (by wr_omega : 2 ≤ 15 * n) (Nat.le_of_lt h15_lt)
+    wr_omega
   sep_step from (1, 2, 15 * n) with hp2_eq
   rw [Nat.one_mul] at hp2_eq
   subst hp2_eq
@@ -267,15 +267,15 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
     (hforc : Meets w p forcingP ((splitForcingBoundSpec w).withCost fun n _ => 1000 * n + 80)) :
     Meets w p f (splitBoundSpec w (splitROf σ Q) (splitBetaOf σ Q) (splitBoundCost Q T_sb)) := by
   sep_enter ⟨H, N, r⟩ with hH haFit hRFit hβFit hspFit
-  set s := σ H.encode
-  set q := Q H.encode
-  set g := splitG q
-  set a0 := splitA q
-  set aSq := a0 * a0
-  set bpl := planarForcingBound aSq
-  set hVal := splitH s q
-  set rVal := splitR s q
-  set β := splitBeta s q
+  wr_set s := σ H.encode
+  wr_set q := Q H.encode
+  wr_set g := splitG q
+  wr_set a0 := splitA q
+  wr_set aSq := a0 * a0
+  wr_set bpl := planarForcingBound aSq
+  wr_set hVal := splitH s q
+  wr_set rVal := splitR s q
+  wr_set β := splitBeta s q
   unfold splitROf at hRFit
   unfold splitBetaOf at hβFit
   have hchain : 0 < aSq ∧ 15 * aSq < 2 ^ (15 * aSq) ∧ 2 ^ (15 * aSq) ≤ bpl ∧
@@ -284,15 +284,15 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
     split_param_chain (hσ10 H.encode) (hQge H.encode)
   have hβ_lt : β < 2 ^ w := hβFit
   have h6144_lt : 6144 < 2 ^ w := by
-    have : 6144 ≤ a0 := by unfold a0 splitA; have : 1 ≤ g ^ 4 := Nat.one_le_pow 4 g (by omega); nlinarith
-    omega
-  have ha0_lt : a0 < 2 ^ w := by omega
-  have haSq_lt : aSq < 2 ^ w := by omega
-  have hbpl_lt : bpl < 2 ^ w := by omega
+    have : 6144 ≤ a0 := by unfold a0 splitA; have : 1 ≤ g ^ 4 := Nat.one_le_pow 4 g (by wr_omega); wr_nlinarith
+    wr_omega
+  have ha0_lt : a0 < 2 ^ w := by wr_omega
+  have haSq_lt : aSq < 2 ^ w := by wr_omega
+  have hbpl_lt : bpl < 2 ^ w := by wr_omega
   have h30bpl_le : 30 * bpl + 3 ≤ hVal := by unfold hVal splitH; exact le_max_right _ _
-  have h30bpl_lt : 30 * bpl + 3 < 2 ^ w := by omega
-  have hs_lt : s < 2 ^ w := by omega
-  have hq_lt : q < 2 ^ w := by omega
+  have h30bpl_lt : 30 * bpl + 3 < 2 ^ w := by wr_omega
+  have hs_lt : s < 2 ^ w := by wr_omega
+  have hq_lt : q < 2 ^ w := by wr_omega
   have haSq_pos : 0 < aSq := hchain.1
   have h15_bpl : 15 * aSq < bpl := hchain.2.2.2.2.2.1
   have hbpl_lt_h : bpl < hVal := hchain.2.2.2.2.2.2.1
@@ -303,26 +303,26 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
   have hg_lt_a : g < a0 := hchain.2.2.2.1
   clear hchain
   have hT_le : T_sb H.encode N ≤ splitBoundCost Q T_sb H.encode N := by
-    unfold splitBoundCost; omega
-  set extra := splitBoundCost Q T_sb H.encode N - T_sb H.encode N
-  have hfree_eq : splitBoundCost Q T_sb H.encode N + r = T_sb H.encode N + (r + extra) := by omega
+    unfold splitBoundCost; wr_omega
+  wr_set extra := splitBoundCost Q T_sb H.encode N - T_sb H.encode N
+  have hfree_eq : splitBoundCost Q T_sb H.encode N + r = T_sb H.encode N + (r + extra) := by wr_omega
   rw [hfree_eq]
   sep_step from (H, N, r + extra) with hv_lo hv_hi
   sep_apply Assn.free_add' v r extra
   sep_step with hs_eq; subst hs_eq
   sep_step with hq_eq; subst hq_eq
-  have hg_eq : q + q = g := by unfold g splitG; omega
+  have hg_eq : q + q = g := by unfold g splitG; wr_omega
   sep_step with hg_s; rw [hg_eq] at hg_s; subst hg_s
-  have hg4_le_a0 : g ^ 4 ≤ a0 := by unfold a0 splitA; change g ^ 4 ≤ 6144 * g ^ 4; omega
+  have hg4_le_a0 : g ^ 4 ≤ a0 := by unfold a0 splitA; change g ^ 4 ≤ 6144 * g ^ 4; wr_omega
   have hg2_fit : g * g < 2 ^ w := by
     have h1 : g * g ≤ g ^ 4 := by
       have : g ^ 4 = (g * g) * (g * g) := by ring
-      nlinarith
-    omega
+      wr_nlinarith
+    wr_omega
   sep_step
   have hg4_eq : (g * g) * (g * g) = g ^ 4 := by ring
   have hg4_fit : (g * g) * (g * g) < 2 ^ w := by
-    rw [hg4_eq]; omega
+    rw [hg4_eq]; wr_omega
   sep_step with hg4_s; rw [hg4_eq] at hg4_s; subst hg4_s
   have ha0_eq : 6144 * g ^ 4 = a0 := rfl
   sep_step with ha0_s; rw [ha0_eq] at ha0_s; subst ha0_s
@@ -332,20 +332,20 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
   have h7r_le_β : 7 * rVal ≤ β := le_max_left _ _
   have hb2_le_β : (4 * s + 3 + 6 * rVal) + ((4 * s + 3 + 6 * rVal) + 3 * s) * (2 * s + 1) ≤ β :=
     le_max_right _ _
-  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; omega
-  have hr1_fit : s + s + s + 4 < 2 ^ w := by omega
+  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; wr_omega
+  have hr1_fit : s + s + s + 4 < 2 ^ w := by wr_omega
   sep_step with hr1; rw [hr1_eq] at hr1; subst hr1
   sep_step with hr2; subst hr2
   -- Branch on `max (splitRho s + 1) (30 * bpl + 3)`
   sep_step
   · sep_step with hh1; subst hh1
     have hh_eq : 30 * bpl + 3 = hVal := by
-      unfold hVal splitH; dsimp only [bpl, aSq, a0, g, q, s] at hcond ⊢; omega
+      unfold hVal splitH; dsimp only [bpl, aSq, a0, g, q, s] at hcond ⊢; wr_omega
     rw [hh_eq]
-    have hr_eq : hVal + hVal + hVal = rVal := by unfold rVal splitR; omega
+    have hr_eq : hVal + hVal + hVal = rVal := by unfold rVal splitR; wr_omega
     sep_step with hr_s; rw [hr_eq] at hr_s; subst hr_s
-    have h4s6r_fit : 4 * s + 3 + 6 * rVal < 2 ^ w := by omega
-    have h7r_fit : 7 * rVal < 2 ^ w := by omega
+    have h4s6r_fit : 4 * s + 3 + 6 * rVal < 2 ^ w := by wr_omega
+    have h7r_fit : 7 * rVal < 2 ^ w := by wr_omega
     sep_step with ham_s; subst ham_s
     sep_step
     have hb2_eq : 4 * s + 3 + 6 * rVal + (4 * s + 3 + 6 * rVal + 3 * s) * (s + s + 1) =
@@ -353,7 +353,7 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
     have hb2_term_fit : (4 * s + 3 + 6 * rVal + 3 * s) * (s + s + 1) < 2 ^ w := by
       have : (4 * s + 3 + 6 * rVal + 3 * s) * (s + s + 1) =
           (4 * s + 3 + 6 * rVal + 3 * s) * (2 * s + 1) := by ring
-      omega
+      wr_omega
     have hb2_fit : 4 * s + 3 + 6 * rVal + (4 * s + 3 + 6 * rVal + 3 * s) * (s + s + 1) < 2 ^ w := by
       rw [hb2_eq]; exact lt_of_le_of_lt hb2_le_β hβ_lt
     sep_step with hb2_s; rw [hb2_eq] at hb2_s; subst hb2_s
@@ -364,19 +364,19 @@ theorem splitBound_meets {w : ℕ} {p : Program} {f surfBoundP forcingP : ℕ}
     · sep_step with hbv
       have hbe : (4 * s + 3 + 6 * rVal) + ((4 * s + 3 + 6 * rVal) + 3 * s) * (2 * s + 1) = β := by
         change _ = max (7 * rVal) ((4 * s + 3 + 6 * rVal) + ((4 * s + 3 + 6 * rVal) + 3 * s) * (2 * s + 1))
-        omega
+        wr_omega
       rw [hbe] at hbv; subst hbv
       rw [hr_of, hβ_of]
       sep_run
     · sep_step
       have hbe : 7 * rVal = β := by
         change _ = max (7 * rVal) ((4 * s + 3 + 6 * rVal) + ((4 * s + 3 + 6 * rVal) + 3 * s) * (2 * s + 1))
-        omega
+        wr_omega
       rw [hbe, hr_of, hβ_of]
       sep_run
   · exfalso
     have ha0_le_aSq : a0 ≤ aSq := Nat.le_mul_self a0
-    have : splitRho s + 1 < 30 * bpl + 3 := by unfold splitRho; omega
-    exact absurd hcond (by omega)
+    have : splitRho s + 1 < 30 * bpl + 3 := by unfold splitRho; wr_omega
+    exact absurd hcond (by wr_omega)
 
 end MinorDecomp

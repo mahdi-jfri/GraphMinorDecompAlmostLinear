@@ -66,7 +66,7 @@ lemma elPhi_add (l : List ℕ) (v d : ℕ) : ∃ T, elPhi (v + d) l = elPhi v l 
 lemma elPhi_getD_elCnt {n : ℕ} {l : List ℕ} {v : ℕ} (hv : v < n) (hvl : v ∉ l) :
     elCnt l v < (elPhi n l).length ∧ (elPhi n l).getD (elCnt l v) 0 = v := by
   obtain ⟨T, hT⟩ := elPhi_add l (v + 1) (n - (v + 1))
-  rw [show v + 1 + (n - (v + 1)) = n by omega, elPhi_succ, if_neg hvl] at hT
+  rw [show v + 1 + (n - (v + 1)) = n by wr_omega, elPhi_succ, if_neg hvl] at hT
   rw [hT]
   unfold elCnt
   refine ⟨by simp, ?_⟩
@@ -82,11 +82,11 @@ lemma idxOf_elPhi {n : ℕ} {l : List ℕ} {v : ℕ} (hv : v < n) (hvl : v ∉ l
 /-- A vertex outside `l` has more vertices outside `l` below a larger vertex. -/
 lemma elCnt_lt {l : List ℕ} {u v : ℕ} (huv : u < v) (hu : u ∉ l) : elCnt l u < elCnt l v := by
   obtain ⟨T, hT⟩ := elPhi_add l (u + 1) (v - (u + 1))
-  rw [show u + 1 + (v - (u + 1)) = v by omega] at hT
+  rw [show u + 1 + (v - (u + 1)) = v by wr_omega] at hT
   unfold elCnt
   rw [hT, List.length_append, elPhi_succ, if_neg hu]
   simp only [List.length_append, List.length_singleton]
-  omega
+  wr_omega
 
 lemma elCnt_le (l : List ℕ) (v : ℕ) : elCnt l v ≤ v := by
   unfold elCnt elPhi
@@ -108,7 +108,7 @@ lemma length_elPhi {n : ℕ} {l : List ℕ} (hnd : l.Nodup) (hl : ∀ v ∈ l, v
     exact h2.symm
   simp only [List.length_range] at hsum
   unfold elPhi
-  omega
+  wr_omega
 
 /-! ## `G / M` -/
 
@@ -134,8 +134,8 @@ lemma cmGraph_m (G : Graph) (vl : List ℕ) : (cmGraph G vl).m = G.m := by
 
 /-- The ends of the matching, two by two. -/
 lemma mmVerts_getElem {M : List (ℕ × ℕ)} {i : ℕ} (hi : i < M.length) :
-    (mmVerts M)[i + i]'(by rw [length_mmVerts]; omega) = M[i].1 ∧
-      (mmVerts M)[i + i + 1]'(by rw [length_mmVerts]; omega) = M[i].2 := by
+    (mmVerts M)[i + i]'(by rw [length_mmVerts]; wr_omega) = M[i].1 ∧
+      (mmVerts M)[i + i + 1]'(by rw [length_mmVerts]; wr_omega) = M[i].2 := by
   induction M generalizing i with
   | nil => simp at hi
   | cons e M ih =>
@@ -146,11 +146,11 @@ lemma mmVerts_getElem {M : List (ℕ × ℕ)} {i : ℕ} (hi : i < M.length) :
       have h := ih hi'
       have heq : mmVerts (e :: M) = [e.1, e.2] ++ mmVerts M := by simp [mmVerts]
       simp only [heq, List.getElem_cons_succ]
-      rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
+      rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_cons, List.length_nil]
       refine ⟨?_, ?_⟩
-      · rw [← h.1]; congr 1; omega
-      · rw [← h.2]; congr 1; omega
+      · rw [← h.1]; congr 1; wr_omega
+      · rw [← h.2]; congr 1; wr_omega
 
 /-- **`G / M`.** With `vl` the ends of a matching `M` of distinct ends, `cmGraph G vl` with the
 numbers `cmPi` is the contraction `G / M`. -/
@@ -158,20 +158,20 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
     (hnd : (mmVerts M).Nodup) (hvl : ∀ v ∈ mmVerts M, v < G.n) :
     G.IsContractMatching M.toFinset (cmGraph G (mmVerts M))
       (fun v => (cmPiL G.n (mmVerts M)).getD v 0) := by
-  set vl := mmVerts M with hvlM
+  wr_set vl := mmVerts M with hvlM
   have hlen : vl.length = M.length + M.length := length_mmVerts M
   have hvn : vl.length ≤ G.n := length_le_of_nodup hnd hvl
   have hphi := length_elPhi (n := G.n) hnd hvl
-  have h2 : vl.length / 2 = M.length := by omega
+  have h2 : vl.length / 2 = M.length := by wr_omega
   -- the numbers are below `n - |M|`
   have hlt : ∀ v < G.n, cmPi vl v < G.n - vl.length / 2 := by
     intro v hv
     unfold cmPi
     split_ifs with h
     · have := List.idxOf_lt_length_iff.mpr h
-      omega
+      wr_omega
     · have := (elPhi_getD_elCnt (n := G.n) hv h).1
-      omega
+      wr_omega
   -- the ends of edge `i` of `M` are at places `2i` and `2i + 1`
   have hidx : ∀ i (hi : i < M.length), vl.idxOf M[i].1 = i + i ∧ vl.idxOf M[i].2 = i + i + 1 := by
     intro i hi
@@ -193,19 +193,19 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
   · intro y hy
     simp only [cmGraph] at hy
     by_cases hyM : y < M.length
-    · have hm : vl[y + y]'(by omega) ∈ vl := List.getElem_mem _
-      refine ⟨vl[y + y]'(by omega), hvl _ hm, ?_⟩
+    · have hm : vl[y + y]'(by wr_omega) ∈ vl := List.getElem_mem _
+      refine ⟨vl[y + y]'(by wr_omega), hvl _ hm, ?_⟩
       simp only [cmPiL_getD (hvl _ hm)]
       rw [cmPi, if_pos hm, hnd.idxOf_getElem]
-      omega
-    · set t := y - M.length
-      have ht : t < (elPhi G.n vl).length := by omega
+      wr_omega
+    · wr_set t := y - M.length
+      have ht : t < (elPhi G.n vl).length := by wr_omega
       have hmem := getD_mem_of_lt ht
       obtain ⟨hvn', hvnot⟩ := mem_elPhi.mp hmem
       refine ⟨(elPhi G.n vl).getD t 0, hvn', ?_⟩
       simp only [cmPiL_getD hvn']
       rw [cmPi, if_neg hvnot, ← idxOf_elPhi hvn' hvnot, bm_idxOf_getD_of_nodup (nodup_elPhi _ _) ht]
-      omega
+      wr_omega
   · intro u hu v hv huv
     simp only [cmPiL_getD hu, cmPiL_getD hv]
     by_cases hum : u ∈ vl <;> by_cases hvm : v ∈ vl
@@ -216,12 +216,12 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
         have hiv := List.idxOf_lt_length_iff.mpr hvm
         have hne : vl.idxOf u ≠ vl.idxOf v := fun h => huv (by
           rw [← bm_getD_idxOf_of_mem hum, ← bm_getD_idxOf_of_mem hvm, h])
-        set q := vl.idxOf u / 2
-        have hq : q < M.length := by omega
+        wr_set q := vl.idxOf u / 2
+        have hq : q < M.length := by wr_omega
         obtain ⟨hq1, hq2⟩ := hidx q hq
         refine ⟨M[q], List.mem_toFinset.mpr (List.getElem_mem hq), ?_⟩
-        have hu' : vl.idxOf u = q + q ∨ vl.idxOf u = q + q + 1 := by omega
-        have hv' : vl.idxOf v = q + q ∨ vl.idxOf v = q + q + 1 := by omega
+        have hu' : vl.idxOf u = q + q ∨ vl.idxOf u = q + q + 1 := by wr_omega
+        have hv' : vl.idxOf v = q + q ∨ vl.idxOf v = q + q + 1 := by wr_omega
         have key : ∀ a, a ∈ vl → (vl.idxOf a = q + q → a = M[q].1) ∧
             (vl.idxOf a = q + q + 1 → a = M[q].2) := by
           intro a ha
@@ -238,12 +238,12 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
         obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem he'
         obtain ⟨h1, h2⟩ := hidx i hi
         rcases hj with ⟨ha, hb⟩ | ⟨ha, hb⟩
-        · rw [← ha, ← hb, h1, h2]; omega
-        · rw [← ha, ← hb, h1, h2]; omega
+        · rw [← ha, ← hb, h1, h2]; wr_omega
+        · rw [← ha, ← hb, h1, h2]; wr_omega
     · rw [cmPi, if_pos hum, cmPi, if_neg hvm]
       have := List.idxOf_lt_length_iff.mpr hum
       constructor
-      · intro h; omega
+      · intro h; wr_omega
       · rintro ⟨e, he, hj⟩
         have hm := hmemM e (List.mem_toFinset.mp he)
         rcases hj with ⟨_, hb⟩ | ⟨ha, _⟩
@@ -252,7 +252,7 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
     · rw [cmPi, if_neg hum, cmPi, if_pos hvm]
       have := List.idxOf_lt_length_iff.mpr hvm
       constructor
-      · intro h; omega
+      · intro h; wr_omega
       · rintro ⟨e, he, hj⟩
         have hm := hmemM e (List.mem_toFinset.mp he)
         rcases hj with ⟨ha, _⟩ | ⟨_, hb⟩
@@ -263,8 +263,8 @@ theorem cm_isContractMatching {G : Graph} (hG : G.IsValid) {M : List (ℕ × ℕ
       · intro h
         exfalso
         rcases Nat.lt_or_gt_of_ne huv with h' | h'
-        · have := elCnt_lt h' hum; omega
-        · have := elCnt_lt h' hvm; omega
+        · have := elCnt_lt h' hum; wr_omega
+        · have := elCnt_lt h' hvm; wr_omega
       · rintro ⟨e, he, hj⟩
         have hm := hmemM e (List.mem_toFinset.mp he)
         rcases hj with ⟨ha, _⟩ | ⟨ha, _⟩
@@ -318,7 +318,7 @@ theorem el_isElimIndep {G : Graph} (hG : G.IsSimple) {k : ℕ} {l : List ℕ}
     (hind : G.IsIndepSet l.toFinset) (hdeg : ∀ w ∈ l, (incNbrList G w).length ≤ 4 * k) :
     G.IsElimIndep l.toFinset (gsGraph G (elPhi G.n l) k)
       (fun y => (elPhi G.n l).getD y 0) := by
-  set φ := elPhi G.n l with hφ
+  wr_set φ := elPhi G.n l with hφ
   have hV := hG.1
   have hcov : ∀ e ∈ G.edges, e.1 ∈ φ ∨ e.2 ∈ φ := by
     intro e he

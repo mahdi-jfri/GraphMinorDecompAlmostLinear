@@ -78,12 +78,12 @@ lemma collapse_offGraph_buf {p m : ℕ} {G_off : Graph} (hm : G_off.m ≤ m) :
     Assn.list p G_off.encode * Assn.block (p + 1 + 1 + (G_off.m + G_off.m)) (m + m - (G_off.m + G_off.m)) ≤
       Assn.block p (2 + (m + m)) := by
   have hlen : G_off.encode.length = 2 + (G_off.m + G_off.m) := by
-    rw [encode_eq_cons]; simp [length_edgeCells, Graph.m]; omega
+    rw [encode_eq_cons]; simp [length_edgeCells, Graph.m]; wr_omega
   calc _ ≤ Assn.block p (2 + (G_off.m + G_off.m)) *
           Assn.block (p + 1 + 1 + (G_off.m + G_off.m)) (m + m - (G_off.m + G_off.m)) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hlen) le_rfl
     _ = Assn.block p (2 + (m + m)) := by
-        rw [block_merge_eq (by omega)]; congr 1; omega
+        rw [block_merge_eq (by wr_omega)]; congr 1; wr_omega
 
 lemma collapse_offInc_buf {p n m : ℕ} {G_off : Graph} (hG : G_off.IsValid)
     (hn : G_off.n = n) (hm : G_off.m ≤ m) :
@@ -108,8 +108,8 @@ lemma collapse_offInc_buf {p n m : ℕ} {G_off : Graph} (hG : G_off.IsValid)
             (Assn.list_le_block heb))
           le_rfl
     _ = Assn.block p (n + 1 + (m + m) + (m + m)) := by
-        rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-        congr 1; omega
+        rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        congr 1; wr_omega
 
 /-! ## 2. `claim13ABuildOffInc`: Build `offWallGraph` and its CSR Incidence Arrays -/
 
@@ -156,7 +156,7 @@ def claim13ABuildOffIncSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ) whe
 private lemma tank_le_block_gc (p len : ℕ) :
     Assn.tank p len ≤ Assn.block p len * Assn.gc := by
   unfold Assn.tank Assn.free
-  exact Assn.mul_le_mul_of_le (Assn.list_le_block (by simp)) (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le (Assn.list_le_block (by simp)) (Assn.credits_le_gc (by wr_omega))
 
 private class PullListFree (a n : ℕ) (Hs : List Assn) (Hs' : outParam (List Assn)) : Prop where
   perm : Hs.Perm (Assn.list a (List.replicate n 0) :: Hs')
@@ -178,7 +178,7 @@ private theorem pull_free_to_tank {w : ℕ} {p : Program} {names : List String} 
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank, Assn.free]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -192,11 +192,11 @@ theorem claim13ABuildOffInc_meets {w : ℕ} {prog : Program} {f zeroP buildOffP 
     Meets w prog f ((claim13ABuildOffIncSpec w).withCost fun (G, _, _) _ =>
       claim13ABuildOffIncCost G.n G.m) := by
   sep_enter ⟨G, we, mz⟩ with hG hwe hmz hgfit hwefit hmzfit hgofffit hincfit hw2
-  set G_off := offWallGraph G we mz
+  wr_set G_off := offWallGraph G we mz
   have hGoff_val : G_off.IsValid := offWallGraph_isValid hG we mz
   have hGoff_n : G_off.n = G.n := rfl
   have hGoff_m : G_off.m ≤ G.m := offWallGraph_m_le G we mz
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- m2 := m + m
   sep_step -- gLen := 1 + 1 + m2
   sep_step -- incLen := n + 1 + m2 + m2
@@ -206,18 +206,18 @@ theorem claim13ABuildOffInc_meets {w : ℕ} {prog : Program} {f zeroP buildOffP 
   have hmOff_eq : mOff = G_off.m := hmOff
   subst hmOff_eq
   -- Pay `(G.n + 1 + 4 * G.m)` credits to upgrade `Assn.list incBuf (replicate ... 0)` to `Assn.tank`
-  set sInc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set sInc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
   apply pull_free_to_tank (a := incBuf) (n := sInc)
   have htank_eq : Assn.tank incBuf sInc =
       Assn.tank incBuf (G_off.n + 1 + (G_off.m + G_off.m) + (G_off.m + G_off.m) +
         (G.m + G.m + (G.m + G.m) - (G_off.m + G_off.m + (G_off.m + G_off.m)))) := by
-    congr 1; dsimp only [sInc, hGoff_n]; omega
+    congr 1; dsimp only [sInc, hGoff_n]; wr_omega
   sep_apply htank_eq
   sep_step from (G_off, G.m + G.m + (G.m + G.m) - (G_off.m + G_off.m + (G_off.m + G_off.m))) -- incBuildP
   sep_apply tank_le_block_gc (incBuf + (G_off.n + 1 + (G_off.m + G_off.m) + (G_off.m + G_off.m)))
     (G.m + G.m + (G.m + G.m) - (G_off.m + G_off.m + (G_off.m + G_off.m)))
   have hinc_le : incBuildCost G_off.n G_off.m ≤ incBuildCost G.n G.m := by
-    unfold incBuildCost; rw [hGoff_n]; omega
+    unfold incBuildCost; rw [hGoff_n]; wr_omega
   sep_run
   have hinc_le_z : (incBuildCost G_off.n G_off.m : ℤ) ≤ (incBuildCost G.n G.m : ℤ) := by
     exact_mod_cast hinc_le
@@ -227,7 +227,7 @@ theorem claim13ABuildOffInc_meets {w : ℕ} {prog : Program} {f zeroP buildOffP 
     unfold incBuildCost; push_cast; ring
   have hs_eq : (sInc : ℤ) = G.n + 1 + 4 * G.m := by
     dsimp only [sInc]; push_cast; ring
-  omega
+  wr_omega
 
 /-! ## 3. `claim13AScanNonDiv`: Scan All `t` Candidate Subwalls for Non-Dividing Ones -/
 
@@ -254,7 +254,7 @@ lemma subwallLabels_extend' {n c : ℕ}
   rcases hLab with ⟨hInLen, hSubLen, hInSpec, hSubSpec⟩
   refine ⟨⟨by rw [length_paintMaskPrefix, hInLen], by rw [length_paintMaskPrefix, hSubLen], ?_, ?_⟩, ?_, ?_⟩
   · intro v hv i
-    rw [getD_paintMaskPrefix M_in inId (c + 1) n v (by omega)]
+    rw [getD_paintMaskPrefix M_in inId (c + 1) n v (by wr_omega)]
     have hM_iff : M_in.getD v 0 ≠ 0 ↔ v ∈ H_new.insideVerts := by
       have := Set.ext_iff.mp hMin_set v
       simp only [markSet, Set.mem_ofPred_eq, hMin_len, hv, true_and] at this
@@ -263,20 +263,20 @@ lemma subwallLabels_extend' {n c : ℕ}
     by_cases hc : v < n ∧ M_in.getD v 0 ≠ 0 <;> by_cases hi : i.1 < c
     · rw [ite_eq_left_iff.mpr (fun h => (h hc).elim)]; simp only [hi, ↓reduceDIte]
       have hv_new : v ∈ H_new.insideVerts := hM_iff.mp hc.2
-      exact ⟨fun h => by omega, fun hv_i =>
+      exact ⟨fun h => by wr_omega, fun hv_i =>
         (Set.disjoint_left.mp (hdisj ⟨i.1, hi⟩) hv_i.1 hv_new.1).elim⟩
     · rw [ite_eq_left_iff.mpr (fun h => (h hc).elim)]; simp only [hi, ↓reduceDIte]
       have := i.2
-      exact ⟨fun _ => hM_iff.mp hc.2, fun _ => by omega⟩
+      exact ⟨fun _ => hM_iff.mp hc.2, fun _ => by wr_omega⟩
     · rw [ite_eq_right_iff.mpr (fun h => (hc h).elim)]; simp only [hi, ↓reduceDIte]
       exact hInSpec v hv ⟨i.1, hi⟩
     · rw [ite_eq_right_iff.mpr (fun h => (hc h).elim)]; simp only [hi, ↓reduceDIte]
       have hv_not_new : v ∉ H_new.insideVerts := fun h => hc ⟨hv, hM_iff.mpr h⟩
       have hle := hIn_le v hv
       have := i.2
-      exact ⟨fun h => by omega, fun hv_new => (hv_not_new hv_new).elim⟩
+      exact ⟨fun h => by wr_omega, fun hv_new => (hv_not_new hv_new).elim⟩
   · intro v hv i
-    rw [getD_paintMaskPrefix M_sub subId (c + 1) n v (by omega)]
+    rw [getD_paintMaskPrefix M_sub subId (c + 1) n v (by wr_omega)]
     have hM_iff : M_sub.getD v 0 ≠ 0 ↔ v ∈ V(H_new.graph) := by
       have := Set.ext_iff.mp hMsub_set v
       simp only [markSet, Set.mem_ofPred_eq, hMsub_len, hv, true_and] at this
@@ -284,28 +284,28 @@ lemma subwallLabels_extend' {n c : ℕ}
     dsimp only [H_ext]
     by_cases hc : v < n ∧ M_sub.getD v 0 ≠ 0 <;> by_cases hi : i.1 < c
     · rw [ite_eq_left_iff.mpr (fun h => (h hc).elim)]; simp only [hi, ↓reduceDIte]
-      exact ⟨fun h => by omega, fun hv_i =>
+      exact ⟨fun h => by wr_omega, fun hv_i =>
         (Set.disjoint_left.mp (hdisj ⟨i.1, hi⟩) hv_i (hM_iff.mp hc.2)).elim⟩
     · rw [ite_eq_left_iff.mpr (fun h => (h hc).elim)]; simp only [hi, ↓reduceDIte]
       have := i.2
-      exact ⟨fun _ => hM_iff.mp hc.2, fun _ => by omega⟩
+      exact ⟨fun _ => hM_iff.mp hc.2, fun _ => by wr_omega⟩
     · rw [ite_eq_right_iff.mpr (fun h => (hc h).elim)]; simp only [hi, ↓reduceDIte]
       exact hSubSpec v hv ⟨i.1, hi⟩
     · rw [ite_eq_right_iff.mpr (fun h => (hc h).elim)]; simp only [hi, ↓reduceDIte]
       have hv_not_new : v ∉ V(H_new.graph) := fun h => hc ⟨hv, hM_iff.mpr h⟩
       have hle := hSub_le v hv
       have := i.2
-      exact ⟨fun h => by omega, fun hv_new => (hv_not_new hv_new).elim⟩
+      exact ⟨fun h => by wr_omega, fun hv_new => (hv_not_new hv_new).elim⟩
   · intro v hv
-    rw [getD_paintMaskPrefix M_in inId (c + 1) n v (by omega)]
+    rw [getD_paintMaskPrefix M_in inId (c + 1) n v (by wr_omega)]
     split_ifs
     · exact le_rfl
-    · have := hIn_le v hv; omega
+    · have := hIn_le v hv; wr_omega
   · intro v hv
-    rw [getD_paintMaskPrefix M_sub subId (c + 1) n v (by omega)]
+    rw [getD_paintMaskPrefix M_sub subId (c + 1) n v (by wr_omega)]
     split_ifs
     · exact le_rfl
-    · have := hSub_le v hv; omega
+    · have := hSub_le v hv; wr_omega
 
 /-- Single iteration of candidate-subwall scanning: inspect candidate subwall `a` (`r0 = (a + 1) * step`),
 run `escapeBfs`, and if non-dividing and `ndCnt < k` paint label `ndCnt + 1` into `inId` and `subId`.
@@ -577,15 +577,15 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
   have hGoff_val : G_off.IsValid := offWallGraph_isValid hG we mz
   have hGoff_n : G_off.n = G.n := rfl
   have hGoff_m : G_off.m ≤ G.m := offWallGraph_m_le G we mz
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hQ3 : 3 ≤ Q := claim13AHeight_ge_three p h
-  have hQ2 : 2 ≤ Q := by omega
+  have hQ2 : 2 ≤ Q := by wr_omega
   obtain ⟨step_v, hstep_v⟩ : ∃ x : ℕ, x = claim13AStep p h := ⟨_, rfl⟩
   obtain ⟨j0_v, hj0_v⟩ : ∃ x : ℕ, x = claim13AJ0 p h := ⟨_, rfl⟩
   have hr0_def : (aIdx + 1) * step_v = claim13AR0 p h aIdx := by rw [hstep_v]; rfl
   have hr0_add : claim13AR0 p h aIdx + (2 * h + 3) ≤ Q := claim13AR0_add_le p h aIdx ha_lt
   have hj0_add : claim13AJ0 p h + 2 * (2 * h + 3) ≤ 2 * Q := claim13AJ0_add_le p h
-  have hr0_w : (aIdx + 1) * step_v < 2 ^ w := by rw [hr0_def]; omega
+  have hr0_w : (aIdx + 1) * step_v < 2 ^ w := by rw [hr0_def]; wr_omega
   dsimp only [Spec.withCost, claim13AScanNonDivStepSpec]
   rw [← hstep_v, ← hj0_v]
   sep_step -- r0 := (a + 1) * step
@@ -607,10 +607,10 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
   have hMI1_len : M_in1.length = G.n := hMI1_def ▸ length_subwallInMask W (2 * h + 3) ((aIdx + 1) * step_v) j0_v
   have hMS1_set : markSet M_sub1 = V((H_sub ⟨aIdx, ha_lt⟩).graph) := by
     rw [← (hmatch ⟨aIdx, ha_lt⟩).1, hMS1_def, hr0_def, hj0_v]
-    exact markSet_subwallSubMask W (by omega) (claim13AR0_j0_parity p h aIdx) hr0_add hj0_add (candSubwall_nc ha_lt)
+    exact markSet_subwallSubMask W (by wr_omega) (claim13AR0_j0_parity p h aIdx) hr0_add hj0_add (candSubwall_nc ha_lt)
   have hMI1_set : markSet M_in1 = (H_sub ⟨aIdx, ha_lt⟩).insideVerts := by
     rw [← (hmatch ⟨aIdx, ha_lt⟩).2.2, hMI1_def, hr0_def, hj0_v]
-    exact markSet_subwallInMask W (by omega) (claim13AR0_j0_parity p h aIdx) hr0_add hj0_add (candSubwall_nc ha_lt)
+    exact markSet_subwallInMask W (by wr_omega) (claim13AR0_j0_parity p h aIdx) hr0_add hj0_add (candSubwall_nc ha_lt)
   clear hstep_v hj0_v hr0_def hr0_add hj0_add hr0_add' hj0_add' hpar' hnc' hMS1_def hMP1_def hMI1_def
   sep_apply Assn.list_le_block hMTa
   sep_step from G.n -- zeroP(mTgt, n)
@@ -624,18 +624,20 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
   have hdisj_src_tgt : Disjoint (markSet M_in1) (markSet M_tgt1) := by
     rw [hMI1_set, hMT1_set]
     exact Set.disjoint_left.mpr fun v hv1 hv2 => hv2.2 hv1.1
-  have hnn_w : G.n + G.n < 2 ^ w := by omega
-  have hwork' : work + (G.n + G.n) < 2 ^ w := by omega
+  have hnn_w : G.n + G.n < 2 ^ w := by wr_omega
+  have hwork' : work + (G.n + G.n) < 2 ^ w := by wr_omega
   sep_step from (G.n + G.n) -- zeroP(work, n + n)
   sep_apply Assn.list_le_block hPBa
   sep_step from G.n -- zeroP(pathBuf, n)
+  -- match G_off.n to G.n for escapeBfsP
+  have hbOff_off : bOff + start (incNbrList G_off) G_off.n < 2 ^ w := hbOff
   sep_step from (G_off, M_in1, M_tgt1, M_W) with hlen_vs hvs_le hnone hsome -- len := escBfsP(...)
   obtain ⟨pathBuf1, hPB1_def⟩ : ∃ L, L = padList G_off.n vs := ⟨_, rfl⟩
   rw [← hPB1_def]
   have hpad_len : pathBuf1.length = G.n := by rw [hPB1_def, length_padList hvs_le, hGoff_n]
   clear hPB1_def
   have hcost_esc : escapeBfsCost G_off.n G_off.m ≤ escapeBfsCost G.n G.m := by
-    unfold escapeBfsCost; rw [hGoff_n]; omega
+    unfold escapeBfsCost; rw [hGoff_n]; wr_omega
   have htot : (claim13AScanNonDivStepCost G.n G.m : ℤ) =
       (markSubwallMasksCost G.n G.m : ℤ) + (40 * G.n + 35 : ℕ) + (60 * G.n + 30 : ℕ) +
       (40 * (G.n + G.n) + 35 : ℕ) + (40 * G.n + 35 : ℕ) + (escapeBfsCost G.n G.m : ℕ) +
@@ -677,7 +679,7 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
         · intro i
           dsimp only [sel']
           split_ifs with hi
-          · have := hsel_lt ⟨i.1, hi⟩; omega
+          · have := hsel_lt ⟨i.1, hi⟩; wr_omega
           · exact Nat.lt_succ_self aIdx
         · intro i j hij
           have hij' : i.1 < j.1 := hij
@@ -685,8 +687,8 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
           split_ifs with hi hj
           · exact hsel_mono (show (⟨i.1, hi⟩ : Fin ndCnt) < ⟨j.1, hj⟩ from hij')
           · exact hsel_lt ⟨i.1, hi⟩
-          · omega
-          · omega
+          · wr_omega
+          · wr_omega
         · intro i
           dsimp only [sel']
           split_ifs with hi
@@ -701,13 +703,12 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
           rwa [heq]
         · intro hlt b hb hndb
           rcases Nat.lt_succ_iff_lt_or_eq.mp hb with hb' | hbeq
-          · obtain ⟨i, hi⟩ := hsel_cov (by omega) b hb' hndb
-            exact ⟨⟨i.1, by omega⟩, by simp [sel', i.2, hi]⟩
+          · obtain ⟨i, hi⟩ := hsel_cov (by wr_omega) b hb' hndb
+            exact ⟨⟨i.1, by wr_omega⟩, by simp [sel', i.2, hi]⟩
           · have hbe : (⟨aIdx, ha_lt⟩ : Fin (claim13AT p)) = b := Fin.ext hbeq.symm
             exact ⟨⟨ndCnt, Nat.lt_succ_self _⟩, by simp [sel', hbe]⟩
       clear hIn1_def hSub1_def
       sep_run
-      linarith only [htot, hec]
     · -- Subcase `ndCnt = k`: already collected `k` non-dividing subwalls
       clear hpaint
       have hSelKeep : ∃ sel' : Fin ndCnt → Fin (claim13AT p),
@@ -717,10 +718,8 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
           SubwallLabels G.n ndCnt (fun i => H_sub (sel' i)) inId_a subId_a ∧
           (ndCnt < k → ∀ b : Fin (claim13AT p), b.1 < aIdx + 1 →
             GM13.IsNonDividingSubwall G' H_drawn.toWall (H_sub b) → ∃ i, sel' i = b) :=
-        ⟨sel, fun i => by have := hsel_lt i; omega, hsel_mono, hsel_ndiv, hLab_a, fun hlt => by omega⟩
+        ⟨sel, fun i => by have := hsel_lt i; wr_omega, hsel_mono, hsel_ndiv, hLab_a, fun hlt => by wr_omega⟩
       sep_run
-      have hnn : (0 : ℤ) ≤ (G.n : ℤ) := Nat.cast_nonneg G.n
-      linarith only [htot, hec, hnn]
   · -- Case `len = 0`: `H_sub ⟨aIdx, ha_lt⟩` is dividing!
     clear hpaint
     have hdiv_a : GM13.IsDividingSubwall G' H_drawn.toWall (H_sub ⟨aIdx, ha_lt⟩) :=
@@ -737,15 +736,13 @@ theorem claim13AScanNonDivStep_meets {w : ℕ} {prog : Program}
         SubwallLabels G.n ndCnt (fun i => H_sub (sel' i)) inId_a subId_a ∧
         (ndCnt < k → ∀ b : Fin (claim13AT p), b.1 < aIdx + 1 →
           GM13.IsNonDividingSubwall G' H_drawn.toWall (H_sub b) → ∃ i, sel' i = b) := by
-      refine ⟨sel, fun i => by have := hsel_lt i; omega, hsel_mono, hsel_ndiv, hLab_a, ?_⟩
+      refine ⟨sel, fun i => by have := hsel_lt i; wr_omega, hsel_mono, hsel_ndiv, hLab_a, ?_⟩
       intro hlt b hb hndb
       rcases Nat.lt_succ_iff_lt_or_eq.mp hb with hb' | hbeq
       · exact hsel_cov hlt b hb' hndb
       · have hbe : b = ⟨aIdx, ha_lt⟩ := Fin.ext hbeq
         exact (hnot_ndiv_a (hbe ▸ hndb)).elim
     sep_run
-    have hnn : (0 : ℤ) ≤ (G.n : ℤ) := Nat.cast_nonneg G.n
-    linarith only [htot, hec, hnn]
 
 set_option maxHeartbeats 600000 in
 open Classical in
@@ -824,9 +821,9 @@ theorem claim13AScanNonDiv_meets {w : ℕ} {prog : Program}
     have hSubIa : subId_a.length = G.n := hinv_8
     have hInLe : ∀ v < G.n, inId_a.getD v 0 ≤ ndCnt_a := hinv_9
     have hSubLe : ∀ v < G.n, subId_a.getD v 0 ≤ ndCnt_a := hinv_10
-    have ha_lt : a < claim13AT p := by rw [← ht_v]; omega
+    have ha_lt : a < claim13AT p := by rw [← ht_v]; wr_omega
     have h1 : (t_v - a) * (stepC_v + 48) = (t_v - (a + 1)) * (stepC_v + 48) + (stepC_v + 48) := by
-      rw [show t_v - a = t_v - (a + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show t_v - a = t_v - (a + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_step from ((⟨G, hG, p, h, W, H_drawn, H_sub, we, mz, Z, k,
       M_W, M_sub_a, M_per_a, M_in_a, M_tgt_a, pathBuf_a, inId_a, subId_a⟩ : ScanNonDivArg),
       (⟨oh, vh, ov, vv, oOff, bOff, mW, mSub, mPer, mIn, mTgt, work, pPath, pInId, pSubId⟩ : ScanPtrs),
@@ -846,17 +843,17 @@ theorem claim13AScanNonDiv_meets {w : ℕ} {prog : Program}
       have hc1 := Finset.card_le_card hsub_img
       have hc2 := Finset.card_image_le (f := sel) (s := Finset.univ)
       simp only [Finset.card_univ, Fintype.card_fin] at hc2
-      omega
+      wr_omega
     rw [← hGoalEq]
     sep_run
     exact ⟨sel, hsel_mono, hsel_ndiv, hLab_fin⟩
   · -- Initial budget & invariant
     have hmul : t_v * (stepC_v + 48) + t_v * 9 ≤ t_v * (stepC_v + 60) := by
       have : t_v * (stepC_v + 48) + t_v * 9 = t_v * (stepC_v + 57) := by ring
-      rw [this]; exact Nat.mul_le_mul_left t_v (by omega)
-    rw [← ht_v]; unfold claim13AScanNonDivCost; rw [← hstepC_v]; simp only [Nat.sub_zero]; omega
+      rw [this]; exact Nat.mul_le_mul_left t_v (by wr_omega)
+    rw [← ht_v]; unfold claim13AScanNonDivCost; rw [← hstepC_v]; simp only [Nat.sub_zero]; wr_omega
   · exact ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i,
-      fun i => Fin.elim0 i, hLab0, fun _ _ hb _ => by omega⟩
+      fun i => Fin.elim0 i, hLab0, fun _ _ hb _ => by wr_omega⟩
 
 /-! ## 4. `claim13APeelRound`: Single Apex-Peeling Round in One Contiguous Workspace -/
 
@@ -1108,8 +1105,8 @@ private lemma peelWs_pack {ws n m k : ℕ}
     · exact le_rfl
     · exact le_rfl
   refine hle.trans (le_of_eq ?_)
-  repeat (rw [block_merge_eq (by omega)])
-  exact congrArg (Assn.block ws) (by unfold peelWsSize spiderTailSize; omega)
+  repeat (rw [block_merge_eq (by wr_omega)])
+  exact congrArg (Assn.block ws) (by unfold peelWsSize spiderTailSize; wr_omega)
 
 private lemma mul_block_le {A B : Assn} {p len : ℕ}
     (h : ∀ L : List ℕ, L.length = len → A * Assn.list p L ≤ B) :
@@ -1147,8 +1144,8 @@ private lemma peelWs_unpack (ws n m k : ℕ) :
       Assn.block (ws + 2 + (m + m) + n + 1 + (m + m) + (m + m) + n + n + n + n + n + n + n) (n + n) *
       Assn.block (ws + 2 + (m + m) + n + 1 + (m + m) + (m + m) + n + n + n + n + n + n + n + n + n) (spiderTailSize n k) := by
     symm
-    repeat (rw [block_merge_eq (by omega)])
-    exact congrArg (Assn.block ws) (by unfold peelWsSize spiderTailSize; omega)
+    repeat (rw [block_merge_eq (by wr_omega)])
+    exact congrArg (Assn.block ws) (by unfold peelWsSize spiderTailSize; wr_omega)
   rw [hsplit]
   -- Skip `pTail` and `pWork` blocks
   rw [mul_assoc]
@@ -1179,8 +1176,8 @@ private lemma peelWs_merge_spider {wsSpider n k : ℕ} {M_tgt pathBuf : List ℕ
     Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
       (Assn.mul_le_mul_of_le (Assn.list_le_block h1) (Assn.list_le_block h2)) le_rfl) le_rfl
   refine hle.trans (le_of_eq ?_)
-  repeat (rw [block_merge_eq (by omega)])
-  exact congrArg (Assn.block wsSpider) (by unfold spiderWsSize spiderTailSize; omega)
+  repeat (rw [block_merge_eq (by wr_omega)])
+  exact congrArg (Assn.block wsSpider) (by unfold spiderWsSize spiderTailSize; wr_omega)
 
 private lemma peelWs_pack_from_spider {ws n m k : ℕ}
     {M_sub M_per M_in inId subId : List ℕ}
@@ -1221,8 +1218,8 @@ private lemma peelWs_pack_from_spider {ws n m k : ℕ}
     · exact Assn.list_le_block h5
     · exact le_rfl
   refine hle.trans (le_of_eq ?_)
-  repeat (rw [block_merge_eq (by omega)])
-  exact congrArg (Assn.block ws) (by unfold peelWsSize spiderWsSize; omega)
+  repeat (rw [block_merge_eq (by wr_omega)])
+  exact congrArg (Assn.block ws) (by unfold peelWsSize spiderWsSize; wr_omega)
 
 open Classical in
 private def claim13APeelRoundUnpackedSpec (w : ℕ) : Spec PeelRoundArg where
@@ -1684,8 +1681,8 @@ private lemma spiderScratchBlock_eq_block (sp : ApexSmallPtrs) (n k : ℕ) :
       Assn.block (sp.wsSpider + n + n + n + n + n + n + n + 4 + 2 + k + k + k + k * (k + 2) + k + k * (k + 2) + (5 * k + 4)) ((5 * k + 4) * n) := by
     ac_rfl
   rw [hreord]
-  repeat (rw [block_merge_eq (by omega)])
-  exact congrArg (Assn.block sp.wsSpider) (by unfold spiderWsSize; omega)
+  repeat (rw [block_merge_eq (by wr_omega)])
+  exact congrArg (Assn.block sp.wsSpider) (by unfold spiderWsSize; wr_omega)
 
 private lemma spiderWs_unpack (sp : ApexSmallPtrs) (n k : ℕ) :
     Assn.block sp.wsSpider (spiderWsSize n k) ≤
@@ -1814,13 +1811,13 @@ theorem claim13APeelApexCall_meets {w : ℕ} {prog : Program} {f findApexP : ℕ
     with hMF1 hMSrc1 hMTgt1 hMBlk1 hPB1 hH1 hMeta1 hKind1 hCen1 hDeg1 hSlot1 hL131 hLT1 hRL1 hRB1
       hH01 hHhit hHcomp
   clear hapexOp hk_eq hl_eq
-  have hgetH0 : H'[0]'(by omega) = H'.getD 0 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hgetH0 : H'[0]'(by wr_omega) = H'.getD 0 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step -- if mem[hitBuf + 0]
-  · have hhit1 : H'.getD 0 0 = 1 := by omega
+  · have hhit1 : H'.getD 0 0 = 1 := by wr_omega
     obtain ⟨hv_lt, hv_notZ, hstar_v⟩ := hHhit hhit1
-    have hv_mz : v < a.mz.length := by omega
-    have hv_fit : pt.pMz + v < 2 ^ w := by omega
-    have hz_fit : pt.pZList + zCnt < 2 ^ w := by omega
+    have hv_mz : v < a.mz.length := by wr_omega
+    have hv_fit : pt.pMz + v < 2 ^ w := by wr_omega
+    have hz_fit : pt.pZList + zCnt < 2 ^ w := by wr_omega
     sep_step -- mem[mz + v] := 1
     sep_step -- mem[zList + zCnt] := v
     sep_apply spiderScratch_pack hMF1 hMSrc1 hMTgt1 hMBlk1 hPB1 hH1 hMeta1 hKind1 hCen1 hDeg1
@@ -1828,18 +1825,18 @@ theorem claim13APeelApexCall_meets {w : ℕ} {prog : Program} {f findApexP : ℕ
     have hres01 : (0 : ℕ) = 0 ∨ (0 : ℕ) = 1 := Or.inl rfl
     have hres1 : (0 : ℕ) = 1 → a.mz.set v 1 = a.mz ∧ zList.set zCnt v = zList ∧
         GM13.HasGraphModel (GM16.completeGraph a.p) (a.G.toGMGraph a.hG) :=
-      fun h => by omega
+      fun h => by wr_omega
     have hres0 : (0 : ℕ) = 0 → ∃ v' < a.G.n, v' ∉ a.Z ∧
         a.mz.set v 1 = a.mz.set v' 1 ∧ zList.set zCnt v = zList.set zCnt v' ∧
         ∃ S, GM13.IsLMStarOver (a.G.toGMGraph a.hG) a.H_drawn a.l a.mStar S v' :=
       fun _ => ⟨v, hv_lt, hv_notZ, rfl, rfl, hstar_v⟩
     clear hsub hdist hndiv hLab hHhit hHcomp hfig hHG hWE hZ hfit hWset hH01
     sep_run
-  · have hhit0 : H'.getD 0 0 = 0 := by omega
+  · have hhit0 : H'.getD 0 0 = 0 := by wr_omega
     have hmod : GM13.HasGraphModel (GM16.completeGraph a.p) (a.G.toGMGraph a.hG) := by
       by_contra hnoMod
       have h1 := (hHcomp hnoMod).1
-      omega
+      wr_omega
     sep_apply spiderScratch_pack hMF1 hMSrc1 hMTgt1 hMBlk1 hPB1 hH1 hMeta1 hKind1 hCen1 hDeg1
       hSlot1 hL131 hLT1 hRL1 hRB1
     have hres01 : (1 : ℕ) = 0 ∨ (1 : ℕ) = 1 := Or.inr rfl
@@ -1849,7 +1846,7 @@ theorem claim13APeelApexCall_meets {w : ℕ} {prog : Program} {f findApexP : ℕ
     have hres0 : (1 : ℕ) = 0 → ∃ v < a.G.n, v ∉ a.Z ∧
         a.mz = a.mz.set v 1 ∧ zList = zList.set zCnt v ∧
         ∃ S, GM13.IsLMStarOver (a.G.toGMGraph a.hG) a.H_drawn a.l a.mStar S v :=
-      fun h => by omega
+      fun h => by wr_omega
     clear hsub hdist hndiv hLab hHhit hHcomp hfig hHG hWE hZ hfit hWset hH01
     sep_run
 
@@ -1880,10 +1877,10 @@ private lemma spiderWs_spiderStepPtrsFit {w n e2 k_v : ℕ} {sp : ApexSmallPtrs}
       pt.pMeta pt.pKind pt.pCen pt.pDeg pt.pSlot pt.pLCnt pt.pLTbl pt.pRLen pt.pRBuf := by
   dsimp only [spiderWsPtrs]
   unfold spiderWsSize at hws
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, ?_⟩
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, ?_⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Block-level spec for `claim13APeelApexCall` with all 16 scratch buffers packed into one
 `Assn.block sp.wsSpider (spiderWsSize a.G.n k_v)`. -/
@@ -2125,9 +2122,9 @@ private lemma spiderWs_ptr_bounds {w ws n k_v : ℕ}
     ws + n + n + n + n + n + n + n + 4 + 2 + k_v + k_v + k_v + k_v * (k_v + 2) + k_v + k_v * (k_v + 2) < 2 ^ w ∧
     ws + n + n + n + n + n + n + n + 4 + 2 + k_v + k_v + k_v + k_v * (k_v + 2) + k_v + k_v * (k_v + 2) + (5 * k_v + 4) < 2 ^ w := by
   unfold spiderWsSize at hws
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma se_hide_post {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
     {c : ℤ} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
@@ -2153,8 +2150,8 @@ theorem claim13APeelApexBranch_meets {w : ℕ} {prog : Program} {f apexCallP : �
   clear hk_eq hl_eq hQ_post
   obtain ⟨b1, b2, b3, b4, b5, b6, b7, b8, b9, b10, b11, b12, b13, b14, b15, b16, b17, b18, b19, b20⟩ :=
     spiderWs_ptr_bounds hw4 hws
-  have h5_lt : 5 < 2 ^ w := by unfold spiderWsSize at hws; omega
-  have h2_lt : 2 < 2 ^ w := by omega
+  have h5_lt : 5 < 2 ^ w := by unfold spiderWsSize at hws; wr_omega
+  have h2_lt : 2 < 2 ^ w := by wr_omega
   -- 19 pointer steps over a 7-atom heap (every bound hits `assumption`!)
   sep_step -- mTgt := wsSpider
   sep_step -- pathBuf := mTgt + n
@@ -2206,13 +2203,13 @@ private lemma peelWs_linear_ptr_bounds {w ws n m k_v : ℕ}
     k_v + 1 < 2 ^ w := by
   unfold peelWsSize at hws_b
   unfold spiderWsSize
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma spiderFindApexCost_mono_m {n m₁ m₂ k : ℕ} (hm : m₁ ≤ m₂) :
     spiderFindApexCost n m₁ k (k + 2) ≤ spiderFindApexCost n m₂ k (k + 2) := by
   unfold spiderFindApexCost spiderProcessOneStepCost escapeBfsCost
-  have h0 : 360 * n + 95 * (m₁ + m₁) + 260 ≤ 360 * n + 95 * (m₂ + m₂) + 260 := by omega
+  have h0 : 360 * n + 95 * (m₁ + m₁) + 260 ≤ 360 * n + 95 * (m₂ + m₂) + 260 := by wr_omega
   gcongr
 
 set_option maxRecDepth 2000 in
@@ -2250,7 +2247,7 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
   have hstart_off : start (incNbrList G_off) G.n = G_off.m + G_off.m := by
     rw [← hGoff_n]; exact start_incNbrList_eq hGoff_val
   have hdisj_H : Pairwise (fun b₁ b₂ : Fin (claim13AT p) => Disjoint V((H_sub b₁).graph) V((H_sub b₂).graph)) := by
-    have hr_pos : 0 < claim13AR p := by unfold claim13AR; omega
+    have hr_pos : 0 < claim13AR p := by unfold claim13AR; wr_omega
     exact fun b₁ b₂ hne => GM13.disjoint_of_pos_wallSubgraphDist (lt_of_lt_of_le hr_pos (hdist b₁ b₂ hne))
   -- Introduce opaque aliases BEFORE any `omega` / `sep_step` so GM13 bounds are never unfolded
   obtain ⟨k_v, hk_v⟩ : ∃ x : ℕ, x = GM13.theorem_9_3_boundK p := ⟨_, rfl⟩
@@ -2290,8 +2287,8 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
   clear hQ_post hk_v hl_v hmStar_v ht_v hstep_v hj0_v hk_def hr_def hr_le hl3 k l mStar
   obtain ⟨hp1, hp2', hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13, hp14, hp15,
     hws_sp, hk1_lt⟩ := peelWs_linear_ptr_bounds hw4 hwsfit
-  have h2_lt : 2 < 2 ^ w := by omega
-  have h1_lt : 1 < 2 ^ w := by omega
+  have h2_lt : 2 < 2 ^ w := by wr_omega
+  have h1_lt : 1 < 2 ^ w := by wr_omega
   -- 13 linear pointer calculations (subst immediately so every bound hits `assumption` in 1 step!)
   sep_step; subst hm2 -- m2 := m + m
   sep_step -- gOffBuf := ws
@@ -2318,7 +2315,7 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
   have hstep_eq' : step_v = claim13AStep p h := hDefs.2.2.2.2.1
   have hj0_eq' : j0_v = claim13AJ0 p h := hDefs.2.2.2.2.2.1
   have hbOff_fit : ws + 2 + (G.m + G.m) + G.n + 1 + start (incNbrList G_off) G.n < 2 ^ w := by
-    rw [hstart_off]; omega
+    rw [hstart_off]; wr_omega
   let ptS : ScanPtrs :=
     ⟨oh, vh, ov, vv, ws + 2 + (G.m + G.m), ws + 2 + (G.m + G.m) + G.n + 1, mW,
      ws + 2 + (G.m + G.m) + G.n + 1 + (G.m + G.m) + (G.m + G.m),
@@ -2353,7 +2350,7 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
     have hres0_nd : (1 : ℕ) = 0 → ∃ v < G.n, v ∉ Z ∧
         mz = mz.set v 1 ∧ zList = zList.set zCnt v ∧
         ∃ S, GM13.IsLMStarOver (G.toGMGraph hG) H_drawn l_v mStar_v S v :=
-      fun h => by omega
+      fun h => by wr_omega
     have htot_nd : (claim13APeelRoundCost G.n G.m t_v k_v : ℤ) =
         (claim13ABuildOffIncCost G.n G.m : ℤ) + (claim13AScanNonDivCost G.n G.m t_v : ℤ) +
         (spiderFindApexCost G.n G.m k_v (k_v + 2) : ℤ) + 460 := by
@@ -2364,7 +2361,7 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
     sep_run
   · -- Case `ndCnt = k`: merge `mTgt, pathBuf, work, spiderTail` into `wsSpider` and call
     -- `claim13APeelApexBranch`!
-    have hnd_eq : ndCnt = k_v := by omega
+    have hnd_eq : ndCnt = k_v := by wr_omega
     subst ndCnt
     rcases hselEx with ⟨sel, hsel_mono, hsel_ndiv, hLab'⟩
     have hsel_sub : ∀ i : Fin k_v, (H_sub (sel i)).IsSubwallOf H_drawn.toWall :=
@@ -2436,7 +2433,7 @@ private theorem claim13APeelRound_meets_unpacked {w : ℕ} {prog : Program}
     rw [hQ_hide.1]; clear hQ_hide
     sep_run
     push_cast
-    linarith only [hap, htot]
+    wr_linarith only [hap, htot]
 
 open Classical in
 theorem claim13APeelRound_meets {w : ℕ} {prog : Program}
@@ -2695,7 +2692,7 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
     rcases hinv_6 with ⟨Z_r, hZ_lt, hZ_card, hZ_mz, hZ_mem, hZ_inj, hZ_star, hZ_done⟩
     have h1 : (apexMax - round) * (roundC_v + 65) =
         (apexMax - (round + 1)) * (roundC_v + 65) + (roundC_v + 65) := by
-      rw [show apexMax - round = apexMax - (round + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show apexMax - round = apexMax - (round + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_step -- if done
     · -- Already done: skip round
       sep_step -- skip
@@ -2707,12 +2704,12 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
         with hr01 hr1 hr0
       sep_step -- if r
       · -- `r = 1`: peeling stopped!
-        have hr_eq : r = 1 := by omega
+        have hr_eq : r = 1 := by wr_omega
         obtain ⟨hmz_eq, hzL_eq, hnd_lt⟩ := hr1 hr_eq
         subst hmz_eq; subst hzL_eq
         sep_step -- done := 1
         sep_step -- r := 0
-        · rw [← hroundC_v]; omega
+        · rw [← hroundC_v]; wr_omega
         · exact ⟨Z_r, hZ_lt, hZ_card, hZ_mz, hZ_mem, hZ_inj, hZ_star, fun _ => hnd_lt⟩
       · -- `r = 0`: peeled a new apex `v < G.n`, `v ∉ Z_r`!
         obtain ⟨v, hv_lt, hv_notZ, hmz_set, hzL_set, hstar_v⟩ := hr0 hcond_1
@@ -2720,8 +2717,8 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
         have hv_notZ' : v ∉ Z_r := hv_notZ
         sep_step -- zCnt := zCnt + 1
         sep_step -- r := 0
-        · rw [← hroundC_v]; omega
-        · refine ⟨insert v Z_r, ?_, ?_, ?_, ?_, ?_, ?_, fun h => by omega⟩
+        · rw [← hroundC_v]; wr_omega
+        · refine ⟨insert v Z_r, ?_, ?_, ?_, ?_, ?_, ?_, fun h => by wr_omega⟩
           · intro u hu
             rcases Finset.mem_insert.mp hu with rfl | hu'
             · exact hv_lt
@@ -2730,32 +2727,32 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
           · intro u hu
             by_cases huv : u = v
             · subst huv
-              rw [getD_set_self (by omega)]
+              rw [getD_set_self (by wr_omega)]
               simp
             · rw [getD_set_ne huv, hZ_mz u hu, Finset.mem_insert]
               simp [huv]
           · intro i
             rcases Nat.lt_succ_iff_lt_or_eq.mp i.2 with hi | hi
-            · rw [getD_set_ne (by omega)]
+            · rw [getD_set_ne (by wr_omega)]
               exact Finset.mem_insert_of_mem (hZ_mem ⟨i.1, hi⟩)
-            · rw [hi, getD_set_self (by omega)]
+            · rw [hi, getD_set_self (by wr_omega)]
               exact Finset.mem_insert_self v Z_r
           · intro i j hij
             dsimp only at hij
             rcases Nat.lt_succ_iff_lt_or_eq.mp i.2 with hi | hi <;>
             rcases Nat.lt_succ_iff_lt_or_eq.mp j.2 with hj | hj
-            · rw [getD_set_ne (by omega), getD_set_ne (by omega)] at hij
+            · rw [getD_set_ne (by wr_omega), getD_set_ne (by wr_omega)] at hij
               have := hZ_inj (a₁ := ⟨i.1, hi⟩) (a₂ := ⟨j.1, hj⟩) hij
               exact Fin.ext (congrArg (Fin.val : Fin zCnt_r → ℕ) this)
-            · rw [getD_set_ne (by omega), hj, getD_set_self (by omega)] at hij
+            · rw [getD_set_ne (by wr_omega), hj, getD_set_self (by wr_omega)] at hij
               exact (hv_notZ' (hij ▸ hZ_mem ⟨i.1, hi⟩)).elim
-            · rw [hi, getD_set_self (by omega), getD_set_ne (by omega)] at hij
+            · rw [hi, getD_set_self (by wr_omega), getD_set_ne (by wr_omega)] at hij
               exact (hv_notZ' (hij.symm ▸ hZ_mem ⟨j.1, hj⟩)).elim
-            · exact Fin.ext (by omega)
+            · exact Fin.ext (by wr_omega)
           · intro i
             rcases Nat.lt_succ_iff_lt_or_eq.mp i.2 with hi | hi
-            · rw [getD_set_ne (by omega)]; exact hZ_star ⟨i.1, hi⟩
-            · rw [hi, getD_set_self (by omega)]; exact hstar_v
+            · rw [getD_set_ne (by wr_omega)]; exact hZ_star ⟨i.1, hi⟩
+            · rw [hi, getD_set_self (by wr_omega)]; exact hstar_v
   · -- Loop exit (`round = apexMax = p.choose 2`)
     rcases hinv_6 with ⟨Z_fin, hZ_lt, hZ_card, hZ_mz, hZ_mem, hZ_inj, hZ_star, hZ_done⟩
     have hmark_eq : markSet mz_r = (Z_fin : Set ℕ) := by
@@ -2775,15 +2772,15 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
       intro hnoKp
       have hz_lt : zCnt_r < apexMax := by
         by_contra hge
-        have hzeq : zCnt_r = apexMax := by omega
+        have hzeq : zCnt_r = apexMax := by wr_omega
         subst hzeq
         exact claim13A_peel_termination hG hp2 hnoKp hfig hHG
           (fun i => zList_r.getD i.1 0) hZ_inj hZ_star
       have hdone1 : done_r = 1 := by
         rcases hinv_1 with h0 | h1
-        · have := hinv_3 h0; omega
+        · have := hinv_3 h0; wr_omega
         · exact h1
-      exact ⟨by omega, hZ_done hdone1 hnoKp⟩
+      exact ⟨by wr_omega, hZ_done hdone1 hnoKp⟩
     sep_run
     exact ⟨Z_fin, hZ_lt, hZ_card, hZ_mz, hmark_eq, hZ_mem, hZ_inj, hfin_noKp⟩
   · -- Initial budget & invariant
@@ -2791,11 +2788,11 @@ theorem claim13APeelLoop_meets {w : ℕ} {prog : Program} {f peelRoundP : ℕ}
         apexMax * (roundC_v + 80) := by
       have : apexMax * (roundC_v + 65) + apexMax * 9 =
           apexMax * (roundC_v + 74) := by ring
-      rw [this]; exact Nat.mul_le_mul_left apexMax (by omega)
+      rw [this]; exact Nat.mul_le_mul_left apexMax (by wr_omega)
     unfold claim13APeelLoopCost; rw [← hroundC_v]; dsimp only [apexMax, k] at h1 ⊢
-    simp only [Nat.sub_zero]; omega
+    simp only [Nat.sub_zero]; wr_omega
   · refine ⟨∅, fun _ h => by simp at h, rfl, ?_, fun i => Fin.elim0 i,
-      fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun h => by omega⟩
+      fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun h => by wr_omega⟩
     intro v hv
     rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
     simp

@@ -415,21 +415,21 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
   have hV := hVA.1
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht_lt_next : t < S.nodeNext := hV.active_lt t ht_lt ht_act
-  have ht_ne_tC : t ≠ S.nodeNext := by omega
+  have ht_ne_tC : t ≠ S.nodeNext := by wr_omega
   have ht_deg : 2 ≤ S.activeTree.degree tN := by
-    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by omega); dsimp only [tN] at this; omega
+    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by wr_omega); dsimp only [tN] at this; wr_omega
   have hC_in_hg : ∀ e ∈ C, e ∈ S.hg.toHGraph.edges := fun e he => by
     have heT := hCsub e he
     simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
     obtain ⟨h, hh, rfl⟩ := heT
     exact (hV.arena_edge_of_half tN ht_deg h hh).1
-  set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
+  wr_set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
   have hlam_le : S.hg.toHGraph.lam C.toFinset ≤ sumC := lam_le_sumC S.hg.toHGraph hC_in_hg
   have hsum_le_W : sumC ≤ edgeSetWork S.hg.toHGraph C := by
     unfold edgeSetWork; dsimp only [sumC]
     have : (C.map fun e => (S.hg.toHGraph.inc e).card).sum ≤ (C.map fun e => (S.hg.toHGraph.inc e).card + 1).sum := by
-      induction C with | nil => simp | cons _ _ ih => simp [List.map_cons, List.sum_cons]; omega
-    omega
+      induction C with | nil => simp | cons _ _ ih => simp [List.map_cons, List.sum_cons]; wr_omega
+    wr_omega
   -- Read the 20 descriptor words BEFORE unpacking `sbdEdgeAssn`/`sbdAdhAssn`/`sbdArenaAssn`!
   sep_apply (sbd_list_23_eq L)
   have hD23 := hAddrs.descP
@@ -445,7 +445,7 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
   have hA_eH := hAddrs.hgEIncHeadP; have hA_iV := hAddrs.hgIncVP; have hA_eiN := hAddrs.hgEiNextP
   sep_step from (L.hgL, S.hg, C, vOut, bdOut)
   clear hA_vM
-  set bdLen := S.hg.toHGraph.lam C.toFinset
+  wr_set bdLen := S.hg.toHGraph.lam C.toFinset
   have hbd_nd : (bdOut'.take bdLen).Nodup := by assumption
   have hbd_fin : (bdOut'.take bdLen).toFinset = S.hg.toHGraph.bd C.toFinset := by assumption
   have hbd_len : bdOut'.length = bdOut.length := by assumption
@@ -453,9 +453,9 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
   have hbd_bridge := arena_bd_image_eq_torso_bd hVA ht_deg (fun e he => hCsub e (List.mem_toFinset.mp he))
   have hbd_in_b : ∀ i < bdLen, bdOut'.getD i 0 ∈ S.hg.toHGraph.bd C.toFinset := fun i hi => by
     rw [← hbd_fin, List.mem_toFinset]
-    have h1 : i < (bdOut'.take bdLen).length := by rw [List.length_take]; omega
+    have h1 : i < (bdOut'.take bdLen).length := by rw [List.length_take]; wr_omega
     have h2 : (bdOut'.take bdLen)[i]'h1 = bdOut'.getD i 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      rw [List.getElem_take, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
     rw [← h2]; exact List.getElem_mem h1
   have hbd_lt_vGlob : ∀ i < bdLen, bdOut'.getD i 0 < S.vGlob.length := fun i hi => by
     rw [hV.len_vGlob]
@@ -503,14 +503,14 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
   have hA_hO := hAddrs.hOppP; have hA_hE := hAddrs.hEdgeP
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   clear hA_hO hA_hE
-  have hh1_2 : S.teNext + S.teNext = 2 * S.teNext := by omega
+  have hh1_2 : S.teNext + S.teNext = 2 * S.teNext := by wr_omega
   rw [hh1, hh1_2]
   -- Link `h1` to `t`
   have hdll_t_0 : ValidDLL ((S.nEdgeHead.set S.nodeNext 0).getD t 0) S.hPrev S.hNext (2 * (S.teNext + 1)) (S.nodeHalfEdges t) := by
     rw [hg_getD_set_ne ht_ne_tC.symm]
-    exact validDLL_mono_cap (hV.node_dll t ht_lt ht_act).1 (by omega)
+    exact validDLL_mono_cap (hV.node_dll t ht_lt ht_act).1 (by wr_omega)
   have hh1_not_t : 2 * S.teNext ∉ S.nodeHalfEdges t := fun hm => by
-    have := ((hV.node_dll t ht_lt ht_act).1.bounds (2 * S.teNext) hm).2; omega
+    have := ((hV.node_dll t ht_lt ht_act).1.bounds (2 * S.teNext) hm).2; wr_omega
   have hlen_hN := hV.len_hNode; have hlen_hP := hV.len_hPrev; have hlen_hX := hV.len_hNext
   have hA_nEH' : L.nEdgeHeadP + (S.nEdgeHead.set S.nodeNext 0).length < 2 ^ w := by simp [hlen_nEH]; exact hA_nEH
   have hA_hN : L.hNodeP + S.hNode.length < 2 ^ w := by rw [hlen_hN]; exact hAddrs.hNodeP
@@ -529,7 +529,7 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
       hPrev'.getD x 0 = S.hPrev.getD x 0 ∧ hNext'.getD x 0 = S.hNext.getD x 0 := by assumption
   -- Link `h2` to `tC`
   have hneh_a_tC : nEdgeHead'.getD S.nodeNext 0 = 0 := by
-    rw [hnEH'_o S.nodeNext ht_ne_tC.symm, hg_getD_set_self (by omega)]
+    rw [hnEH'_o S.nodeNext ht_ne_tC.symm, hg_getD_set_self (by wr_omega)]
   have hdll_tC_empty : ValidDLL (nEdgeHead'.getD S.nodeNext 0) hPrev' hNext' (2 * (S.teNext + 1)) ([] : List ℕ) := by
     rw [hneh_a_tC]; exact ValidDLL.nil _ _ _
   have hA_nEHa : L.nEdgeHeadP + nEdgeHead'.length < 2 ^ w := by rw [hnEH'_len]; exact hA_nEH'
@@ -537,7 +537,7 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
   have hA_hPa : L.hPrevP + hPrev'.length < 2 ^ w := by rw [hhP'_len]; exact hA_hP
   have hA_hXa : L.hNextP + hNext'.length < 2 ^ w := by rw [hhX'_len]; exact hA_hX
   have hh2_pos : 0 < 2 * S.teNext + 1 := Nat.succ_pos _
-  have hh2_lt : 2 * S.teNext + 1 < 2 * (S.teNext + 1) := by omega
+  have hh2_lt : 2 * S.teNext + 1 < 2 * (S.teNext + 1) := by wr_omega
   have hh2_not_nil : 2 * S.teNext + 1 ∉ ([] : List ℕ) := List.not_mem_nil
   have htC_lt_neh : S.nodeNext < nEdgeHead'.length := by rw [hnEH'_len, List.length_set, hlen_nEH]; exact Nat.lt_of_succ_le hnCap
   have h2te_le_hN : 2 * (S.teNext + 1) ≤ hNode'.length := by rw [hhN'_len, hlen_hN]; exact Nat.mul_le_mul_left 2 hteCap
@@ -571,18 +571,18 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
     exact hV.arena_vGlob_inj tN ht_deg v₁ (hbd_bridge.2.2.2.2 v₁ h1'').1 v₂
       (hbd_bridge.2.2.2.2 v₂ h2'').1 heq
   have hlenVG := hV.len_vGlob
-  have hvN_cap : S.vNext + bdLen ≤ S.hg.capV := by omega
-  have htc_cap : bdLen ≤ touched.length := by omega
-  have heN_cap : S.hg.edgeNext + 2 ≤ S.hg.capE := by omega
-  have hiN_cap : S.hg.incNext + 2 * bdLen ≤ S.hg.capI := by omega
-  have htot2 : S.hg.totalInc + 2 * bdLen < 2 ^ w := by omega
+  have hvN_cap : S.vNext + bdLen ≤ S.hg.capV := by wr_omega
+  have htc_cap : bdLen ≤ touched.length := by wr_omega
+  have heN_cap : S.hg.edgeNext + 2 ≤ S.hg.capE := by wr_omega
+  have hiN_cap : S.hg.incNext + 2 * bdLen ≤ S.hg.capI := by wr_omega
+  have htot2 : S.hg.totalInc + 2 * bdLen < 2 ^ w := by wr_omega
   have hdeg2 : ∀ v < S.hg.capV, S.hg.vDeg.getD v 0 + 2 < 2 ^ w := fun v hv => by
-    have := hdegW v hv; omega
-  have hnum2 : S.hg.numEdges + 2 < 2 ^ w := by omega
-  have hvNW2 : S.vNext + bdLen + 1 < 2 ^ w := by omega
+    have := hdegW v hv; wr_omega
+  have hnum2 : S.hg.numEdges + 2 < 2 ^ w := by wr_omega
+  have hvNW2 : S.vNext + bdLen + 1 < 2 ^ w := by wr_omega
   have hlen_hTE := hV.len_hTorsoE; have hlen_eT := hV.len_eToH
-  have hh1_lt : 2 * S.teNext + 1 < S.hTorsoE.length := by rw [hlen_hTE]; omega
-  have heN_lt : S.hg.edgeNext + 1 < S.eToH.length := by rw [hlen_eT]; omega
+  have hh1_lt : 2 * S.teNext + 1 < S.hTorsoE.length := by rw [hlen_hTE]; wr_omega
+  have heN_lt : S.hg.edgeNext + 1 < S.eToH.length := by rw [hlen_eT]; wr_omega
   have hA_h := hAddrs.hgHdrP; have hA_eA := hAddrs.hgEActiveP; have hA_eS := hAddrs.hgESizeP
   have hA_vH := hAddrs.hgVIncHeadP; have hA_iE := hAddrs.hgIncEP
   have hA_viP := hAddrs.hgViPrevP; have hA_viN := hAddrs.hgViNextP
@@ -612,8 +612,8 @@ theorem sbdSplitSetup_meets {w : ℕ} {p : Program}
     rw [hAr.dst_img]; dsimp only; rw [hbd_fin]
   have hinc_heT : hg'.toHGraph.inc S.hg.edgeNext = S.hg.toHGraph.bd C.toFinset := by
     rw [hAr.inc_heT]; exact hbd_fin
-  set I0 : SplitSetupIn := ⟨G, L, S, t, C, vOut, bdOut, gBdOut, touched⟩
-  set U : SplitSetupOut :=
+  wr_set I0 : SplitSetupIn := ⟨G, L, S, t, C, vOut, bdOut, gBdOut, touched⟩
+  wr_set U : SplitSetupOut :=
     ⟨vOut', bdOut', outBuf', aVert', aNext', slots, nEdgeHead', hNode', hPrev', hNext',
       nEdgeHead'_1, hNode'_1, hPrev'_1, hNext'_1, hg', vGlob', gMark', touched', vNext', tLen',
       (S.hg.toHGraph.edgeVerts C.toFinset).card⟩

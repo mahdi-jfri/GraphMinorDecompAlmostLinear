@@ -43,7 +43,7 @@ def restoreGrowVortexListSpec (w : ℕ) : Spec (List ℕ × List Vortex) where
 
 private theorem vortex_encode_nonempty (W : Vortex) : 0 < W.encode.length := by
   simp only [Vortex.encode, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- Restore each vortex in the block, using linear credits in the number of words. -/
 theorem restoreGrowVortexList_meets {w : ℕ} {p : Program} {f vortexP : ℕ}
@@ -62,8 +62,8 @@ theorem restoreGrowVortexList_meets {w : ℕ} {p : Program} {f vortexP : ℕ}
     have hblock : (W :: rest).flatMap Vortex.encode = W.encode ++ rest.flatMap Vortex.encode := rfl
     have hlen := vortex_encode_nonempty W
     rw [hblock, List.length_append] at hb
-    have hfit : b + W.encode.length < 2 ^ w := by omega
-    have hrest : b + W.encode.length + (rest.flatMap Vortex.encode).length < 2 ^ w := by omega
+    have hfit : b + W.encode.length < 2 ^ w := by wr_omega
+    have hrest : b + W.encode.length + (rest.flatMap Vortex.encode).length < 2 ^ w := by wr_omega
     obtain ⟨hs, hv', he, hbag⟩ := hverts W List.mem_cons_self
     have hVr : ∀ U ∈ rest, U.labelsFit labels.length :=
       fun U hU => hverts U (List.mem_cons_of_mem W hU)
@@ -75,7 +75,7 @@ theorem restoreGrowVortexList_meets {w : ℕ} {p : Program} {f vortexP : ℕ}
     sep_step from (labels, W)
     rw [hnext]
     sep_step from (labels, rest)
-    have hf : finish < 2 ^ w := by omega
+    have hf : finish < 2 ^ w := by wr_omega
     let g := fun v => labels.getD v 0
     have hmerge :
         Assn.list b (((W :: rest).map fun U => U.relabel g).flatMap Vortex.encode) =
@@ -88,7 +88,7 @@ theorem restoreGrowVortexList_meets {w : ℕ} {p : Program} {f vortexP : ℕ}
     sep_apply hmerge.symm
     have hfinal : finish = b + ((W :: rest).flatMap Vortex.encode).length := by
       rw [hblock, List.length_append]
-      omega
+      wr_omega
     sep_run
 
 end MinorDecomp

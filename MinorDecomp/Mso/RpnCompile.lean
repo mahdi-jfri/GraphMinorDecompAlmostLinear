@@ -49,13 +49,13 @@ private theorem encodeBody_head_lt8_iff {lv le nv ne nV nE : ℕ} (φ : Formula 
   intro hd tl h
   cases φ with
   | vEq _ _ | eEq _ _ | inc _ _ | vLab _ _ | eLab _ _ | vMem _ _ | eMem _ _ | bot =>
-    simp [Formula.encodeBody, Formula.size] at h ⊢; omega
+    simp [Formula.encodeBody, Formula.size] at h ⊢; wr_omega
   | neg ψ | exV ψ | exE ψ | exVS ψ | exES ψ =>
     have := formula_size_pos ψ
-    simp [Formula.encodeBody, Formula.size] at h ⊢; omega
+    simp [Formula.encodeBody, Formula.size] at h ⊢; wr_omega
   | and ψ₁ ψ₂ =>
     have := formula_size_pos ψ₁; have := formula_size_pos ψ₂
-    simp [Formula.encodeBody, Formula.size] at h ⊢; omega
+    simp [Formula.encodeBody, Formula.size] at h ⊢; wr_omega
 
 /-- Per-iteration cost bound for `formulaBodyToRpn`. -/
 def bodyStepCost (k : ℕ) : ℕ := 10000 * (k + 1) + 500
@@ -119,10 +119,10 @@ private theorem stackBufs_to_block (stkBase cap : ℕ) (b : StackBufs)
   have h5 : Assn.block stkBase cap * Assn.block (stkBase + cap) cap *
       Assn.block (stkBase + 2 * cap) cap * Assn.block (stkBase + 3 * cap) cap *
       Assn.block (stkBase + 4 * cap) cap = Assn.block stkBase (5 * cap) := by
-    rw [← Assn.block_add, show cap + cap = 2 * cap by omega,
-      ← Assn.block_add, show 2 * cap + cap = 3 * cap by omega,
-      ← Assn.block_add, show 3 * cap + cap = 4 * cap by omega,
-      ← Assn.block_add, show 4 * cap + cap = 5 * cap by omega]
+    rw [← Assn.block_add, show cap + cap = 2 * cap by wr_omega,
+      ← Assn.block_add, show 2 * cap + cap = 3 * cap by wr_omega,
+      ← Assn.block_add, show 3 * cap + cap = 4 * cap by wr_omega,
+      ← Assn.block_add, show 4 * cap + cap = 5 * cap by wr_omega]
   calc Assn.list stkBase b.tBuf * Assn.list (stkBase + cap) b.vBuf *
         Assn.list (stkBase + 2 * cap) b.eBuf * Assn.list (stkBase + 3 * cap) b.vsBuf *
         Assn.list (stkBase + 4 * cap) b.esBuf
@@ -153,6 +153,7 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
   dsimp only [formulaBodyToRpnSpec] at *
   unfold ParseState.assn stateBlock at *
   sep_words
+  have hw1 : 1 < 2 ^ w := by simp only [List.length_cons, List.length_nil] at hwords_3; simp at hwords_3; wr_omega
   sep_step -- sp := mem[stAddr + 2]
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at *
   subst sp
@@ -206,9 +207,9 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
           tags'.length, tTag', pTmp', tagTmp', rTmp'] = argRegs (invFn b).regs ∧ (invFn b).fact⌝ *
           $ (invFn b).credits * (invFn b).own.prod)) * Assn.gc := by
       have hcr : ($ c : Assn) ≤ $ (invFn b).credits * Assn.gc := by
-        have hsplit : c = (invFn b).credits + (c - (invFn b).credits) := by omega
+        have hsplit : c = (invFn b).credits + (c - (invFn b).credits) := by wr_omega
         rw [hsplit, Assn.credits_add]
-        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp [invFn, b]; omega))
+        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp [invFn, b]; wr_omega))
       have hp1 : (1 : Assn) ≤ ⌜steps' < steps0⌝ := by simp [hlt]
       have hp2 : (1 : Assn) ≤ ⌜argRegs [k, s0.phiAddr, s0.stkBase, s0.cap, s0.rpnAddr, s0.stAddr,
           tags'.length, tTag', pTmp', tagTmp', rTmp'] = argRegs (invFn b).regs ∧ (invFn b).fact⌝ := by
@@ -263,10 +264,10 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       rw [htag_eq] at htag; subst tag
       sep_step -- if tag < 8
       · -- atom (`hd < 8`)
-        have hsz1 : φ.size = 1 := (encodeBody_head_lt8_iff φ hd tl hcons).1 (by omega)
+        have hsz1 : φ.size = 1 := (encodeBody_head_lt8_iff φ hd tl hcons).1 (by wr_omega)
         have hrem_atom : outPos + 4 * (rpnOfFormula k μ φ).length ≤ s0.maxRpn := by
-          simp only [List.length_append] at hrem; omega
-        have htags0_cap : tags0.length ≤ s0.cap := by simp at hcap; omega
+          simp only [List.length_append] at hrem; wr_omega
+        have htags0_cap : tags0.length ≤ s0.cap := by simp at hcap; wr_omega
         have hst_set : ([pos, outPos, (tags0 ++ [0]).length, env.m, env.vB.length, env.eB.length,
             env.vsB.length, env.esB.length].set 2 tags0.length) = stateBlock pos outPos tags0 env := rfl
         rw [hst_set]
@@ -276,28 +277,28 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
         sep_step -- sp := mem[stAddr + 2]
         have hdrop' : s0.code.drop (pos + φ.encodeBody.length) = remEnc1 := list_drop_add_of_drop hdrop
         have hpos' : pos + φ.encodeBody.length ≤ s0.code.length := by
-          have := congrArg List.length hdrop; simp only [List.length_drop, List.length_append] at this; omega
+          have := congrArg List.length hdrop; simp only [List.length_drop, List.length_append] at this; wr_omega
         have hstep_cost : bodyStepCost k * (steps1 + 2 * φ.size) =
             bodyStepCost k * steps1 + 2 * bodyStepCost k := by rw [hsz1]; ring
         have hok' : (⟨s0.code, s0.phiAddr, s0.stkBase, s0.cap, s0.rpnAddr, s0.stAddr, s0.maxRpn, s0.maxM,
             s0.totalRpn, pos + φ.encodeBody.length, outPos + 4 * (rpnOfFormula k μ φ).length,
             pref ++ rpnOfFormula k μ φ, tags0, env, bufs, remEnc1, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
           dsimp only [ParseState.Ok]
-          exact ⟨hrest, hbufs0, hdrop', hpos', by simp; omega, by simpa [List.append_assoc] using htot,
-            by simp only [List.length_append] at hrem; omega, by simp at hcap; omega, by omega,
+          exact ⟨hrest, hbufs0, hdrop', hpos', by simp; wr_omega, by simpa [List.append_assoc] using htot,
+            by simp only [List.length_append] at hrem; wr_omega, by simp at hcap; wr_omega, by wr_omega,
             hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
         exact finishStep (steps1 + 2 * φ.size) _ (pos + φ.encodeBody.length)
           (outPos + 4 * (rpnOfFormula k μ φ).length) (pref ++ rpnOfFormula k μ φ) tags0 env bufs
-          remEnc1 remRpn1 steps1 0 pos hd 0 (by omega) hok' (by
+          remEnc1 remRpn1 steps1 0 pos hd 0 (by wr_omega) hok' (by
             dsimp only [invFn]
             have hc1 : (bodyStepCost k * (steps1 + 2 * φ.size) : ℤ) =
                 (bodyStepCost k * steps1 : ℤ) + 2 * (bodyStepCost k : ℤ) := by
               exact_mod_cast hstep_cost
             unfold bodyStepCost at hc1 ⊢
             unfold parseAtomCost
-            push_cast at hc1 ⊢; linarith)
+            push_cast at hc1 ⊢; wr_linarith)
       · -- compound (`8 ≤ hd`)
-        have hszgt : 1 < φ.size := (encodeBody_head_lt8_iff φ hd tl hcons).2 (by omega)
+        have hszgt : 1 < φ.size := (encodeBody_head_lt8_iff φ hd tl hcons).2 (by wr_omega)
         have hrem8 : outPos + 8 ≤ s0.maxRpn := by
           have hlen_c : 2 ≤ (rpnOfFormula k μ φ).length := by
             cases φ with
@@ -309,30 +310,30 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
                 cases h : rpnOfFormula k μ ψ with
                 | nil => simp [h, evalRpn] at this
                 | cons _ _ => simp
-              simp [rpnOfFormula]; omega
+              simp [rpnOfFormula]; wr_omega
             | and ψ₁ ψ₂ =>
               have h1 : 1 ≤ (rpnOfFormula k μ ψ₁).length := by
                 have := (rpnOfFormula_wellTyped k (b := 16 + k) le_rfl μ ψ₁).eval_eq []
                 cases h : rpnOfFormula k μ ψ₁ with | nil => simp [h, evalRpn] at this | cons _ _ => simp
-              simp [rpnOfFormula]; omega
+              simp [rpnOfFormula]; wr_omega
             | exV _ | exE _ | exVS _ | exES _ => simp [rpnOfFormula]
-          simp only [List.length_append] at hrem; omega
-        have htags0_cap2 : tags0.length + 2 ≤ s0.cap := by simp at hcap; omega
+          simp only [List.length_append] at hrem; wr_omega
+        have htags0_cap2 : tags0.length + 2 ≤ s0.cap := by simp at hcap; wr_omega
         have hst_set : ([pos, outPos, (tags0 ++ [0]).length, env.m, env.vB.length, env.eB.length,
             env.vsB.length, env.esB.length].set 2 tags0.length) = stateBlock pos outPos tags0 env := rfl
         rw [hst_set]
         sep_apply pack_stackBufs s0.stkBase s0.cap bufs
         sep_step from ⟨k, lv, le, nv, ne, nV, nE, env, μ, φ, bufs, s0.code, tags0, pref, remEnc1, remRpn1,
           pos, outPos, s0.cap, s0.maxRpn, steps1⟩
-        set nxt := compNext k μ φ bufs tags0 pref remEnc1 remRpn1 outPos steps1
+        wr_set nxt := compNext k μ φ bufs tags0 pref remEnc1 remRpn1 outPos steps1
         unfold stateBlock
         sep_step -- sp := mem[stAddr + 2]
         have ⟨hok', hlt'⟩ := compNext_ok hμ hbufs0 hszgt hrest hdrop hpos hout htot hrem
-          (by simp at hcap; omega) hm_st hm6' hmcap' hk1' hphi' hstk' hrpn' hst' hw100'
+          (by simp at hcap; wr_omega) hm_st hm6' hmcap' hk1' hphi' hstk' hrpn' hst' hw100'
         change nxt.steps < steps1 + 2 * φ.size at hlt'
         have hstep_cost : bodyStepCost k * nxt.steps + bodyStepCost k ≤
             bodyStepCost k * (steps1 + 2 * φ.size) := by
-          have : nxt.steps + 1 ≤ steps1 + 2 * φ.size := by omega
+          have : nxt.steps + 1 ≤ steps1 + 2 * φ.size := by wr_omega
           calc bodyStepCost k * nxt.steps + bodyStepCost k
               = bodyStepCost k * (nxt.steps + 1) := by ring
             _ ≤ bodyStepCost k * (steps1 + 2 * φ.size) := Nat.mul_le_mul_left _ this
@@ -341,7 +342,7 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
             dsimp only [invFn]
             have hc1 : (bodyStepCost k * nxt.steps + bodyStepCost k : ℤ) ≤
                 (bodyStepCost k * (steps1 + 2 * φ.size) : ℤ) := by exact_mod_cast hstep_cost
-            unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+            unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @emitNeg env tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have htl := hbufs0.t_len
@@ -350,7 +351,7 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 1).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, ↓reduceIte, List.length_append, List.length_singleton] at hrem ⊢; omega
+        simp only [closeInstrs, ↓reduceIte, List.length_append, List.length_singleton] at hrem ⊢; wr_omega
       sep_step from (1, env, tags0, pref, pos, outPos, s0.maxRpn)
       simp only [closeInstrs, ↓reduceIte, List.length_singleton, Nat.mul_one] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
@@ -360,15 +361,15 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       have hok' : (⟨s0.code, s0.phiAddr, s0.stkBase, s0.cap, s0.rpnAddr, s0.stAddr, s0.maxRpn, s0.maxM,
           s0.totalRpn, pos, outPos + 4, pref ++ [RpnInstr.neg], tags0, env, bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs0, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_singleton] at hrem; omega,
-          by simp at hcap; omega, by omega, hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
+        exact ⟨hrest, hbufs0, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_singleton] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by wr_omega, hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 4) (pref ++ [RpnInstr.neg]) tags0 env bufs
-        remEnc remRpn1 steps1 1 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 1 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @emitAnd env tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have htl := hbufs0.t_len
@@ -377,10 +378,10 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 2).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, show (2 : ℕ) ≠ 1 by omega, ↓reduceIte, List.length_append,
-          List.length_singleton] at hrem ⊢; omega
+        simp only [closeInstrs, show (2 : ℕ) ≠ 1 by wr_omega, ↓reduceIte, List.length_append,
+          List.length_singleton] at hrem ⊢; wr_omega
       sep_step from (2, env, tags0, pref, pos, outPos, s0.maxRpn)
-      simp only [closeInstrs, show (2 : ℕ) ≠ 1 by omega, ↓reduceIte, List.length_singleton,
+      simp only [closeInstrs, show (2 : ℕ) ≠ 1 by wr_omega, ↓reduceIte, List.length_singleton,
         Nat.mul_one] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
       unfold stateBlock
@@ -389,15 +390,15 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       have hok' : (⟨s0.code, s0.phiAddr, s0.stkBase, s0.cap, s0.rpnAddr, s0.stAddr, s0.maxRpn, s0.maxM,
           s0.totalRpn, pos, outPos + 4, pref ++ [RpnInstr.and], tags0, env, bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs0, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_singleton] at hrem; omega,
-          by simp at hcap; omega, by omega, hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
+        exact ⟨hrest, hbufs0, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_singleton] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by wr_omega, hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 4) (pref ++ [RpnInstr.and]) tags0 env bufs
-        remEnc remRpn1 steps1 2 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 2 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @popV env0 tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have hbufs1 := bufs_ok_popV hbufs0
@@ -407,10 +408,10 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 3).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega, true_or,
-          ↓reduceIte, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega
+        simp only [closeInstrs, show (3 : ℕ) ≠ 1 by wr_omega, show (3 : ℕ) ≠ 2 by wr_omega, true_or,
+          ↓reduceIte, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega
       sep_step from (3, env0, tags0, pref, pos, outPos, s0.maxRpn)
-      simp only [closeInstrs, show (3 : ℕ) ≠ 1 by omega, show (3 : ℕ) ≠ 2 by omega,
+      simp only [closeInstrs, show (3 : ℕ) ≠ 1 by wr_omega, show (3 : ℕ) ≠ 2 by wr_omega,
         true_or, ↓reduceIte, List.length_cons, List.length_nil] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
       unfold stateBlock
@@ -420,17 +421,17 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
           s0.totalRpn, pos, outPos + 12, pref ++ [RpnInstr.and, RpnInstr.and, RpnInstr.project], tags0, env0,
           bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_cons] at hrem; omega,
-          by simp at hcap; omega, by simp [BirthEnv.pushV] at hm_st; omega,
+        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_cons] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by simp [BirthEnv.pushV] at hm_st; wr_omega,
           hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 12)
         (pref ++ [RpnInstr.and, RpnInstr.and, RpnInstr.project]) tags0 env0 bufs
-        remEnc remRpn1 steps1 3 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 3 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @popE env0 tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have hbufs1 := bufs_ok_popE hbufs0
@@ -440,10 +441,10 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 4).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, show (4 : ℕ) ≠ 1 by omega, show (4 : ℕ) ≠ 2 by omega, or_true,
-          ↓reduceIte, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega
+        simp only [closeInstrs, show (4 : ℕ) ≠ 1 by wr_omega, show (4 : ℕ) ≠ 2 by wr_omega, or_true,
+          ↓reduceIte, List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega
       sep_step from (4, env0, tags0, pref, pos, outPos, s0.maxRpn)
-      simp only [closeInstrs, show (4 : ℕ) ≠ 1 by omega, show (4 : ℕ) ≠ 2 by omega,
+      simp only [closeInstrs, show (4 : ℕ) ≠ 1 by wr_omega, show (4 : ℕ) ≠ 2 by wr_omega,
         or_true, ↓reduceIte, List.length_cons, List.length_nil] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
       unfold stateBlock
@@ -453,17 +454,17 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
           s0.totalRpn, pos, outPos + 12, pref ++ [RpnInstr.and, RpnInstr.and, RpnInstr.project], tags0, env0,
           bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_cons] at hrem; omega,
-          by simp at hcap; omega, by simp [BirthEnv.pushE] at hm_st; omega,
+        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_cons] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by simp [BirthEnv.pushE] at hm_st; wr_omega,
           hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 12)
         (pref ++ [RpnInstr.and, RpnInstr.and, RpnInstr.project]) tags0 env0 bufs
-        remEnc remRpn1 steps1 4 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 4 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @popVS env0 tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have hbufs1 := bufs_ok_popVS hbufs0
@@ -473,12 +474,12 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 5).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, show (5 : ℕ) ≠ 1 by omega, show (5 : ℕ) ≠ 2 by omega,
-          show (5 : ℕ) ≠ 3 by omega, show (5 : ℕ) ≠ 4 by omega, or_self, ↓reduceIte,
-          List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega
+        simp only [closeInstrs, show (5 : ℕ) ≠ 1 by wr_omega, show (5 : ℕ) ≠ 2 by wr_omega,
+          show (5 : ℕ) ≠ 3 by wr_omega, show (5 : ℕ) ≠ 4 by wr_omega, or_self, ↓reduceIte,
+          List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega
       sep_step from (5, env0, tags0, pref, pos, outPos, s0.maxRpn)
-      simp only [closeInstrs, show (5 : ℕ) ≠ 1 by omega, show (5 : ℕ) ≠ 2 by omega,
-        show (5 : ℕ) ≠ 3 by omega, show (5 : ℕ) ≠ 4 by omega, or_self, ↓reduceIte,
+      simp only [closeInstrs, show (5 : ℕ) ≠ 1 by wr_omega, show (5 : ℕ) ≠ 2 by wr_omega,
+        show (5 : ℕ) ≠ 3 by wr_omega, show (5 : ℕ) ≠ 4 by wr_omega, or_self, ↓reduceIte,
         List.length_cons, List.length_nil] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
       unfold stateBlock
@@ -488,17 +489,17 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
           s0.totalRpn, pos, outPos + 8, pref ++ [RpnInstr.and, RpnInstr.project], tags0, env0,
           bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_cons] at hrem; omega,
-          by simp at hcap; omega, by simp [BirthEnv.pushVS] at hm_st; omega,
+        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_cons] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by simp [BirthEnv.pushVS] at hm_st; wr_omega,
           hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 8)
         (pref ++ [RpnInstr.and, RpnInstr.project]) tags0 env0 bufs
-        remEnc remRpn1 steps1 5 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 5 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
     | @popES env0 tags0 remEnc1 remRpn1 steps1 hrest =>
       obtain ⟨hget_tag, hbufs0⟩ := bufs_ok_drop_tag hbufs
       have hbufs1 := bufs_ok_popES hbufs0
@@ -508,12 +509,12 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
       subst hsp_eq
       sep_step; sep_step; rw [hget_tag] at htaskTag; subst taskTag; sep_step
       have hrem_c : outPos + 4 * (closeInstrs 6).length ≤ s0.maxRpn := by
-        simp only [closeInstrs, show (6 : ℕ) ≠ 1 by omega, show (6 : ℕ) ≠ 2 by omega,
-          show (6 : ℕ) ≠ 3 by omega, show (6 : ℕ) ≠ 4 by omega, or_self, ↓reduceIte,
-          List.length_append, List.length_cons, List.length_nil] at hrem ⊢; omega
+        simp only [closeInstrs, show (6 : ℕ) ≠ 1 by wr_omega, show (6 : ℕ) ≠ 2 by wr_omega,
+          show (6 : ℕ) ≠ 3 by wr_omega, show (6 : ℕ) ≠ 4 by wr_omega, or_self, ↓reduceIte,
+          List.length_append, List.length_cons, List.length_nil] at hrem ⊢; wr_omega
       sep_step from (6, env0, tags0, pref, pos, outPos, s0.maxRpn)
-      simp only [closeInstrs, show (6 : ℕ) ≠ 1 by omega, show (6 : ℕ) ≠ 2 by omega,
-        show (6 : ℕ) ≠ 3 by omega, show (6 : ℕ) ≠ 4 by omega, or_self, ↓reduceIte,
+      simp only [closeInstrs, show (6 : ℕ) ≠ 1 by wr_omega, show (6 : ℕ) ≠ 2 by wr_omega,
+        show (6 : ℕ) ≠ 3 by wr_omega, show (6 : ℕ) ≠ 4 by wr_omega, or_self, ↓reduceIte,
         List.length_cons, List.length_nil] at *
       sep_apply pack_stackBufs s0.stkBase s0.cap bufs
       unfold stateBlock
@@ -523,21 +524,21 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
           s0.totalRpn, pos, outPos + 8, pref ++ [RpnInstr.and, RpnInstr.project], tags0, env0,
           bufs, remEnc, remRpn1, steps1⟩ : ParseState k lv le w).Ok := by
         dsimp only [ParseState.Ok]
-        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; omega, by simpa [List.append_assoc] using htot,
-          by simp only [List.length_append, List.length_cons] at hrem; omega,
-          by simp at hcap; omega, by simp [BirthEnv.pushES] at hm_st; omega,
+        exact ⟨hrest, hbufs1, hdrop, hpos, by simp; wr_omega, by simpa [List.append_assoc] using htot,
+          by simp only [List.length_append, List.length_cons] at hrem; wr_omega,
+          by simp at hcap; wr_omega, by simp [BirthEnv.pushES] at hm_st; wr_omega,
           hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
       exact finishStep (steps1 + 1) _ pos (outPos + 8)
         (pref ++ [RpnInstr.and, RpnInstr.project]) tags0 env0 bufs
-        remEnc remRpn1 steps1 6 pTmp tagTmp 0 (by omega) hok' (by
+        remEnc remRpn1 steps1 6 pTmp tagTmp 0 (by wr_omega) hok' (by
           dsimp only [invFn]
           have hc1 : (bodyStepCost k * (steps1 + 1) : ℤ) =
               (bodyStepCost k * steps1 : ℤ) + (bodyStepCost k : ℤ) := by exact_mod_cast hstep_cost
-          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; linarith)
+          unfold bodyStepCost at hc1 ⊢; push_cast at hc1 ⊢; wr_linarith)
   · -- exit (`tags.length = 0`)
     rcases hinv with ⟨hv, hbufs, hdrop, hpos, hout, htot, hrem, hcap, hm_st, hm6', hmcap', hk1', hphi', hstk', hrpn', hst', hw100'⟩
     dsimp only at hv hbufs hdrop hpos hout htot hrem hcap hm_st hm6' hmcap' hk1' hphi' hstk' hrpn' hst' hw100'
-    have htags_nil : tags = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have htags_nil : tags = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     subst htags_nil
     obtain ⟨hremE, hremR, hst0⟩ := hv.nil_iff
     subst hremE; subst hremR; subst hst0
@@ -549,11 +550,11 @@ theorem formulaBodyToRpn_meets {w : ℕ} {p : Program} {f atomP compP closeP : �
     unfold stateBlock
     sep_step -- return mem[stAddr + 1]
     dsimp only [invFn]
-    exact (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega))
+    exact (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega))
       (Assn.list_le_block (show [pos, 4 * s0.totalRpn.length, [].length, env.m, env.vB.length,
         env.eB.length, env.vsB.length, env.esB.length].length = 8 from rfl))).trans
       (le_of_eq (mul_comm _ _))
-  · dsimp [invFn]; omega
+  · dsimp [invFn]; wr_omega
 
 /-! ## 2. Free-variable domain guard emitter (`emitBigAndLab`) and top-level `formulaToRpn` -/
 
@@ -625,7 +626,7 @@ theorem emitBigAndLab_meets {w : ℕ} {p : Program} {f emitP : ℕ}
   · subst pos
     sep_step from ((0, m, 0, 0), outPos + 4 * count, rem - 4 * count)
     sep_step from ((5, 0, 0, 0), outPos + (4 * count + 4), rem - (4 * count + 4))
-    set mid := bigAndLabPrefix op m baseIdx count ++ [RpnInstr.bot m, RpnInstr.neg]
+    wr_set mid := bigAndLabPrefix op m baseIdx count ++ [RpnInstr.bot m, RpnInstr.neg]
     sep_apply (show
         Assn.list (rpnAddr + outPos) (rpnToWords (bigAndLabPrefix op m baseIdx count)) *
         Assn.list (rpnAddr + (outPos + 4 * count)) (rpnToWords [⟨0, m, 0, 0⟩]) *
@@ -640,7 +641,7 @@ theorem emitBigAndLab_meets {w : ℕ} {p : Program} {f emitP : ℕ}
       have hlen1 : 4 * (bigAndLabPrefix op m baseIdx count).length = 4 * count := by
         simp [bigAndLabPrefix]
       have hlen2 : 4 * (bigAndLabPrefix op m baseIdx count ++ [RpnInstr.bot m]).length = 4 * count + 4 := by
-        simp [bigAndLabPrefix]; omega
+        simp [bigAndLabPrefix]; wr_omega
       change Assn.list (rpnAddr + outPos) (rpnToWords (bigAndLabPrefix op m baseIdx count)) *
         Assn.list (rpnAddr + (outPos + 4 * count)) (rpnToWords [RpnInstr.bot m]) *
         Assn.list (rpnAddr + (outPos + (4 * count + 4))) (rpnToWords [RpnInstr.neg]) ≤ _
@@ -665,7 +666,7 @@ theorem emitBigAndLab_meets {w : ℕ} {p : Program} {f emitP : ℕ}
           Assn.list (rpnAddr + (outPos + (4 * count + 8 + 4 * i))) (rpnToWords [⟨6, 0, 0, 0⟩]) ≤
             Assn.list (rpnAddr + outPos) (rpnToWords (mid ++ List.replicate (i + 1) RpnInstr.and)) * Assn.gc by
         have hlen : 4 * (mid ++ List.replicate i RpnInstr.and).length = 4 * count + 8 + 4 * i := by
-          simp [mid, bigAndLabPrefix]; omega
+          simp [mid, bigAndLabPrefix]; wr_omega
         have hrep : List.replicate (i + 1) RpnInstr.and = List.replicate i RpnInstr.and ++ [⟨6, 0, 0, 0⟩] := by
           rw [List.replicate_succ']; rfl
         rw [hrep, ← List.append_assoc]
@@ -747,11 +748,11 @@ private theorem free_5cap_to_lists (stkBase cap : ℕ) :
       Assn.list (stkBase + 2 * cap) (List.replicate cap 0) *
       Assn.list (stkBase + 3 * cap) (List.replicate cap 0) *
       Assn.list (stkBase + 4 * cap) (List.replicate cap 0) * Assn.gc := by
-  have h1 : 5 * cap = cap + (cap + (cap + (cap + cap))) := by omega
+  have h1 : 5 * cap = cap + (cap + (cap + (cap + cap))) := by wr_omega
   rw [h1, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
-  have ha2 : stkBase + cap + cap = stkBase + 2 * cap := by omega
-  have ha3 : stkBase + 2 * cap + cap = stkBase + 3 * cap := by omega
-  have ha4 : stkBase + 3 * cap + cap = stkBase + 4 * cap := by omega
+  have ha2 : stkBase + cap + cap = stkBase + 2 * cap := by wr_omega
+  have ha3 : stkBase + 2 * cap + cap = stkBase + 3 * cap := by wr_omega
+  have ha4 : stkBase + 3 * cap + cap = stkBase + 4 * cap := by wr_omega
   rw [ha2, ha3, ha4]
   change Assn.list stkBase (List.replicate cap 0) *
     (Assn.list (stkBase + cap) (List.replicate cap 0) *
@@ -775,20 +776,20 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
     with hcap hmaxRpn hm2w hk1 hphi hstk hrpn hst hw100
   dsimp only [formulaToRpnSpec, formulaToRpnCost] at *
   have hsz_le : φ.size ≤ φ.encodeBody.length := formula_size_le_encodeBody φ
-  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; omega
-  have hget4 : φ.encode[4]'(by omega) = nV := by simp [Formula.encode]
-  have hget5 : φ.encode[5]'(by omega) = nE := by simp [Formula.encode]
+  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; wr_omega
+  have hget4 : φ.encode[4]'(by wr_omega) = nV := by simp [Formula.encode]
+  have hget5 : φ.encode[5]'(by wr_omega) = nE := by simp [Formula.encode]
   have hdrop6 : φ.encode.drop 6 = φ.encodeBody := by simp [Formula.encode]
   let gV := rpnBigAnd (nV + nE) ((List.range nV).map fun i => [⟨13, nV + nE, 0, 0 + i⟩])
   let gE := rpnBigAnd (nV + nE) ((List.range nE).map fun j => [⟨14, nV + nE, 0, nV + j⟩])
   have hgV_len : gV.length = 2 * nV + 2 := by
-    simp [gV, bigAndLab_flat_eq, bigAndLabPrefix]; omega
+    simp [gV, bigAndLab_flat_eq, bigAndLabPrefix]; wr_omega
   have hgE_len : gE.length = 2 * nE + 2 := by
-    simp [gE, bigAndLab_flat_eq, bigAndLabPrefix]; omega
+    simp [gE, bigAndLab_flat_eq, bigAndLabPrefix]; wr_omega
   have hq_eq : rpnOfQuery k φ = (gV ++ gE ++ rpnOfFormula k (VarMap.init nV nE) φ) ++ [RpnInstr.and, RpnInstr.and] := by
     simp only [rpnOfQuery, gV, gE, RpnInstr.labPred, Nat.zero_add, List.append_assoc, List.cons_append, List.nil_append]
   have hq_len : (rpnOfQuery k φ).length = (2 * nV + 2) + (2 * nE + 2) + (rpnOfFormula k (VarMap.init nV nE) φ).length + 2 := by
-    rw [hq_eq]; simp [hgV_len, hgE_len]; omega
+    rw [hq_eq]; simp [hgV_len, hgE_len]; wr_omega
   sep_words
   sep_step; rw [hget4] at hnV_1; subst nV_1 -- nV
   sep_step; rw [hget5] at hnE_1; subst nE_1 -- nE
@@ -800,7 +801,7 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
       Assn.list (rpnAddr + 0) (rpnToWords gV) *
       Assn.list (rpnAddr + (8 * nV + 8)) (rpnToWords gE) ≤
         Assn.list rpnAddr (rpnToWords (gV ++ gE)) * Assn.gc by
-    simpa [Nat.add_zero] using rpn_append_list rpnAddr 0 (8 * nV + 8) gV gE (by rw [hgV_len]; omega))
+    simpa [Nat.add_zero] using rpn_append_list rpnAddr 0 (8 * nV + 8) gV gE (by rw [hgV_len]; wr_omega))
   sep_apply free_5cap_to_lists stkBase cap
   -- Initialize vsBuf[0..nV-1] := nE + t
   sep_for (fun t (vsB : List ℕ) =>
@@ -820,7 +821,7 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
   · sep_step -- mem[(stkBase + 3 * cap) + t] := nE + t
     have htake' : (vsB.set t (nE + t)).take (t + 1) = (List.range (t + 1)).map (nE + ·) := by
       have h1 := list_take_set_push (buf := vsB) (xs := (List.range t).map (nE + ·)) (val := nE + t)
-        (by simpa using hinv_2) (by simp; omega)
+        (by simpa using hinv_2) (by simp; wr_omega)
       simpa [List.range_succ] using h1
     exact htake'
   · -- Initialize esBuf[0..nE-1] := t
@@ -844,7 +845,7 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
     · sep_step -- mem[(stkBase + 4 * cap) + t] := t
       have htake' : (esB.set t t).take (t + 1) = List.range (t + 1) := by
         have h1 := list_take_set_push (buf := esB) (xs := List.range t) (val := t)
-          (by simpa using hinv_2) (by simp; omega)
+          (by simpa using hinv_2) (by simp; wr_omega)
         simpa [List.range_succ] using h1
       exact htake'
     · -- Push task 0 and initialize stAddr[0..7]
@@ -857,7 +858,7 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
         ⟨(List.replicate cap 0).set 0 0, List.replicate cap 0, List.replicate cap 0, vsB, esB⟩
       have hbufsInit : bufsInit.Ok cap [0] (BirthEnv.init nV nE) :=
         ⟨by simp [bufsInit], by simp [bufsInit], by simp [bufsInit], hvs_len, hinv_1,
-          by simpa [bufsInit] using list_take_set_push (buf := List.replicate cap 0) (xs := []) (val := 0) rfl (by simp; omega),
+          by simpa [bufsInit] using list_take_set_push (buf := List.replicate cap 0) (xs := []) (val := 0) rfl (by simp; wr_omega),
           by simp [bufsInit, BirthEnv.init], by simp [bufsInit, BirthEnv.init],
           by simpa [bufsInit, BirthEnv.init] using hvs_take,
           by simpa [bufsInit, BirthEnv.init] using hinv_2⟩
@@ -872,9 +873,9 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
             (φ.encodeBody ++ []) (rpnOfFormula k (VarMap.init nV nE) φ ++ []) (0 + 2 * φ.size) :=
           ParserValid.parse (BirthEnv.init_matches nV nE) φ (ParserValid.nil _ (BirthEnv.init_balanced nV nE))
         simp only [List.nil_append, List.append_nil, Nat.zero_add] at hv_init
-        refine ⟨hv_init, hbufsInit, hdrop6, by omega, by simp [hgV_len, hgE_len]; omega, rfl,
-          by omega, by simp; omega, by simp [BirthEnv.init]; omega,
-          hm2w, by omega, hk1, hphi, hstk, hrpn, hst, hw100⟩
+        refine ⟨hv_init, hbufsInit, hdrop6, by wr_omega, by simp [hgV_len, hgE_len]; wr_omega, rfl,
+          by wr_omega, by simp; wr_omega, by simp [BirthEnv.init]; wr_omega,
+          hm2w, by wr_omega, hk1, hphi, hstk, hrpn, hst, hw100⟩
       have hcost_body : bodyStepCost k * (2 * φ.size) ≤ 2 * bodyStepCost k * φ.encodeBody.length := by
         calc bodyStepCost k * (2 * φ.size) = 2 * bodyStepCost k * φ.size := by ring
           _ ≤ 2 * bodyStepCost k * φ.encodeBody.length := Nat.mul_le_mul_left _ hsz_le
@@ -894,9 +895,9 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
         exact (Assn.le_mul_gc _).trans (le_of_eq (by ac_rfl)))
       sep_step from ⟨k, lv, le, sInit⟩
       -- Emit final [and, and]
-      set bodyRpn := gV ++ gE ++ rpnOfFormula k (VarMap.init nV nE) φ
+      wr_set bodyRpn := gV ++ gE ++ rpnOfFormula k (VarMap.init nV nE) φ
       have hbr_len : bodyRpn.length = (2 * nV + 2) + (2 * nE + 2) + (rpnOfFormula k (VarMap.init nV nE) φ).length := by
-        simp [bodyRpn, hgV_len, hgE_len]; omega
+        simp [bodyRpn, hgV_len, hgE_len]; wr_omega
       sep_step from ((6, 0, 0, 0), 4 * bodyRpn.length, maxRpn - 4 * bodyRpn.length)
       sep_step from ((6, 0, 0, 0), 4 * bodyRpn.length + 4, maxRpn - (4 * bodyRpn.length + 4))
       sep_apply (show
@@ -913,13 +914,13 @@ theorem formulaToRpn_meets {w : ℕ} {p : Program} {f emitP bigAndP bodyP : ℕ}
             Assn.list rpnAddr (rpnToWords ((bodyRpn ++ [⟨6, 0, 0, 0⟩]) ++ [⟨6, 0, 0, 0⟩])) := by
           symm
           rw [rpnToWords_append, Assn.list_append, length_rpnToWords]
-          congr 2; simp only [List.length_append, List.length_singleton]; omega
+          congr 2; simp only [List.length_append, List.length_singleton]; wr_omega
         rw [h1, h2, hq_eq, List.append_assoc]; exact Assn.le_mul_gc _)
-      have hdiv4 : (4 * bodyRpn.length + 4 + 4) / 4 = (rpnOfQuery k φ).length := by omega
+      have hdiv4 : (4 * bodyRpn.length + 4 + 4) / 4 = (rpnOfQuery k φ).length := by wr_omega
       have hsteps_eq : sInit.steps = 2 * φ.size := rfl
       rw [hsteps_eq]
       sep_run
-      push_cast at hcost_body ⊢; linarith
+      push_cast at hcost_body ⊢; wr_linarith
 
 /-! ## 3. Linked deterministic module `rpnCompileMod` -/
 

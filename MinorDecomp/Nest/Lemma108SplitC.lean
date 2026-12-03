@@ -101,7 +101,7 @@ def l108SplitCSpec (w : ℕ) (D : ℕ → ℕ) (c : ℕ × ℕ → ℕ) : Spec (
     Assn.list stP (encodeBankedCylinder A.I.cyl) * Assn.list iw A.pc.in107.enc *
     Assn.list dP A.d.words * Assn.list ap A.asg * Assn.free hc A.R * (rec ↦ z)
   post A args v := ⨆ (stP : ℕ) (iw : ℕ) (dP : ℕ) (ap : ℕ) (hc : ℕ) (rec : ℕ)
-      (bc : BandChildren (A.pc.drawn A.d).pic (2 * A.x) A.x (by omega) A.I.x_pos
+      (bc : BandChildren (A.pc.drawn A.d).pic (2 * A.x) A.x (by wr_omega) A.I.x_pos
         A.Z₂l.toFinset (SplitInput.Drawn.cutsOf A.sc).side)
       (y : ℕ) (st1Enc : List ℕ) (st2Enc : List ℕ) (glueEnc : List ℕ),
     ⌜args = [A.p, A.x, A.I.u, max (D A.p) A.p * A.x, stP, iw, A.pc.in107.enc.length, dP,
@@ -128,7 +128,7 @@ def l108SplitCSpec (w : ℕ) (D : ℕ → ℕ) (c : ℕ × ℕ → ℕ) : Spec (
     Assn.free v (A.R - A.need c) * (rec ↦ y)
 
 /-- The levels of the children: `2x + x = 3x`. -/
-theorem l108_hmq (x : ℕ) : 2 * x + x = 3 * x := by omega
+theorem l108_hmq (x : ℕ) : 2 * x + x = 3 * x := by wr_omega
 
 /-- The input of S8 is the input of Lemma 10.7 of the planar choice. -/
 theorem l108OutPlanarInput_drawn {p B x : ℕ} {D : ℕ → ℕ} {I : SplitInput p B x (lemma108M D p B)}
@@ -155,7 +155,7 @@ theorem l108SplitC_meets {w : ℕ} {prog : Program} {f chP outP : ℕ} {D : ℕ 
   have hZf : Z₂l.toFinset = (SplitInput.Drawn.cutsOf sc).Z₂ := by
     ext v; rw [List.mem_toFinset]; exact hZ v
   have hasgn : (⟨pc.in107, I.cyl.ht_pos, I.rotRay_isRays pc.shift, d, 2 * x, x,
-      by show 2 * x + x = 3 * x; omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
+      by show 2 * x + x = 3 * x; wr_omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
       R - c (p, x) * (pc.in107.enc.length + d.words.length +
         (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1)⟩ :
       PlanarChildrenIdx D).Pre := by
@@ -163,16 +163,24 @@ theorem l108SplitC_meets {w : ℕ} {prog : Program} {f chP outP : ℕ} {D : ℕ 
     rw [hZf]
     exact (SplitInput.Drawn.cutsOf sc).isAssignment
   have h6u : 6 * I.u + 13 < 2 ^ w := by
-    have := I.t_eq; have := I.u_ge; have := I.x_ge; have := I.state_length_ge; omega
-  have h2x : 2 * x < 2 ^ w := by have := I.t_eq; have := I.u_ge; omega
+    have := I.t_eq; have := I.u_ge; have := I.x_ge; have := I.state_length_ge; wr_omega
+  have h2x : 2 * x < 2 ^ w := by have := I.t_eq; have := I.u_ge; wr_omega
   have hcc : PlanarChildrenIdx.cost c (⟨pc.in107, I.cyl.ht_pos, I.rotRay_isRays pc.shift, d,
-      2 * x, x, by show 2 * x + x = 3 * x; omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
+      2 * x, x, by show 2 * x + x = 3 * x; wr_omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
       R - c (p, x) * (pc.in107.enc.length + d.words.length +
         (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1)⟩ :
       PlanarChildrenIdx D) = c (p, x) * (pc.in107.enc.length + d.words.length +
         (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1) := rfl
+  have hdP' : dP + (PlanarChildrenIdx.mk pc.in107 I.cyl.ht_pos (I.rotRay_isRays pc.shift) d
+      (2 * x) x (by show 2 * x + x = 3 * x; wr_omega) I.x_pos Z₂l (SplitInput.Drawn.cutsOf sc).side
+      (R - c (p, x) * (pc.in107.enc.length + d.words.length +
+        (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1))).drEnc.length < 2 ^ w := hdP
+  have hap' : ap + (PlanarChildrenIdx.mk pc.in107 I.cyl.ht_pos (I.rotRay_isRays pc.shift) d
+      (2 * x) x (by show 2 * x + x = 3 * x; wr_omega) I.x_pos Z₂l (SplitInput.Drawn.cutsOf sc).side
+      (R - c (p, x) * (pc.in107.enc.length + d.words.length +
+        (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1))).asgEnc.length < 2 ^ w := hap
   sep_step from (⟨pc.in107, I.cyl.ht_pos, I.rotRay_isRays pc.shift, d, 2 * x, x,
-      by show 2 * x + x = 3 * x; omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
+      by show 2 * x + x = 3 * x; wr_omega, I.x_pos, Z₂l, (SplitInput.Drawn.cutsOf sc).side,
       R - c (p, x) * (pc.in107.enc.length + d.words.length +
         (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length + 1)⟩ :
       PlanarChildrenIdx D)
@@ -198,30 +206,31 @@ theorem l108SplitC_meets {w : ℕ} {prog : Program} {f chP outP : ℕ} {D : ℕ 
   have hmem : l108OutMem (encodeBankedCylinder I.cyl).length d'.words.length
       bc.childrenWords.length ≤
         l108OutMem (encodeBankedCylinder I.cyl).length d'.words.length K := by
-    unfold l108OutMem; omega
+    unfold l108OutMem; wr_omega
   sep_apply (show Assn.free y (R - K) =
       Assn.free y (l108OutMem (encodeBankedCylinder I.cyl).length d'.words.length
         bc.childrenWords.length + (R - K - l108OutMem (encodeBankedCylinder I.cyl).length
           d'.words.length bc.childrenWords.length)) by
-    congr 1; rw [hdw] at hmem ⊢; omega)
+    congr 1; rw [hdw] at hmem ⊢; wr_omega)
+  have hiw' : iw + (l108OutPlanarInput (pc.drawn d)).enc.length < 2 ^ w := hiw
   sep_step from (⟨p, B, x, lemma108M D p B, I, pc.drawn d, d', hdZ, Z₂l.toFinset, Z₂l, rfl, hZ₂lt,
     (SplitInput.Drawn.cutsOf sc).side, bc, R - K - l108OutMem (encodeBankedCylinder I.cyl).length
       d'.words.length bc.childrenWords.length⟩ : L108OutIdx D)
   clear hout
   sep_step
-  sep_apply (l108_head_block (h := hc) (oP := outPtr) (by omega))
+  sep_apply (l108_head_block (h := hc) (oP := outPtr) (by wr_omega))
   sep_apply (l108_la (P := Assn.block hc (outPtr - hc)) (l := bc.childrenWords) le_rfl
-    (show outPtr = hc + (outPtr - hc) by omega))
+    (show outPtr = hc + (outPtr - hc) by wr_omega))
   sep_apply (l108_ba (P := Assn.block hc (outPtr - hc + bc.childrenWords.length))
     (k := y - (outPtr + bc.childrenWords.length)) le_rfl
     (show outPtr + bc.childrenWords.length = hc + (outPtr - hc + bc.childrenWords.length) by
-      omega))
+      wr_omega))
   sep_apply (show Assn.list iw (l108OutPlanarInput (pc.drawn d)).enc = Assn.list iw pc.in107.enc by
     rw [l108OutPlanarInput_drawn])
   rw [hdw] at hmem h_8 ⊢
   have hneed' : R - (K + l108OutMem (encodeBankedCylinder I.cyl).length d.words.length K) ≤
       R - K - l108OutMem (encodeBankedCylinder I.cyl).length d.words.length
-        bc.childrenWords.length := by omega
+        bc.childrenWords.length := by wr_omega
   sep_apply (l108_free_take (v := v) _ hneed')
   clear hneed' h h_1 h_2 h_3 h_14 hZf hp
   sep_step
@@ -240,9 +249,9 @@ theorem l108SplitC_meets {w : ℕ} {prog : Program} {f chP outP : ℕ} {D : ℕ 
           (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length K := by
       have he : (encParts [Z₂l, sideWords I.S.graph.n (SplitInput.Drawn.cutsOf sc).side]).length =
           (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length := rfl
-      rw [l108OutPlanarInput_drawn]; unfold l108OutCost; omega
+      rw [l108OutPlanarInput_drawn]; unfold l108OutCost; wr_omega
     sep_exists stP, iw, dP, ap, hc, rec, bc, y, st1Enc, st2Enc, glueEnc
-  all_goals (simp only [hdw] at *; omega)
+  all_goals (simp only [hdw] at *; wr_omega)
 
 end
 

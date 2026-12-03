@@ -166,9 +166,9 @@ right after the gap. -/
 theorem l108_free_slide (a k n : ℕ) (hk : k ≤ n) :
     Assn.free (a + k) (n - k) * Assn.free (a + n) n =
       Assn.free (a + k) n * Assn.free (a + k + n) (n - k) := by
-  rw [show a + n = a + k + (n - k) by omega, ← Assn.free_add', ← Assn.free_add']
+  rw [show a + n = a + k + (n - k) by wr_omega, ← Assn.free_add', ← Assn.free_add']
   congr 1
-  omega
+  wr_omega
 
 @[sep_len] theorem l108GapMk_length (t lo hi rb bb x : ℕ) (gp : List ℕ) :
     (l108GapMk t lo hi rb bb x gp).length = t := l108MarkL_length _ _
@@ -243,19 +243,19 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
     (Transaction.mk (l108Sub Ps gw)).encode.length + 2 * gw.length + 2 * sw.length = B5
   sep_apply (show Assn.free (dst + 9) cyl.length =
       Assn.list (dst + 9) (List.replicate cyl.length 0) from rfl)
-  have hs0 : sw.getD 0 0 = sw[0] := List.getD_eq_getElem _ _ (by omega)
+  have hs0 : sw.getD 0 0 = sw[0] := List.getD_eq_getElem _ _ (by wr_omega)
   have hR : dst + 9 + cyl.length + (Transaction.mk (l108Sub Ps sw)).encode.length +
       (Transaction.mk (l108Sub Ps gw)).encode.length + 2 * gw.length + 2 * sw.length + t + t <
       2 ^ w := by
-    simp only [L108In107Idx.room, L108In107Idx.txL, L108In107Idx.txG] at hdst; omega
+    simp only [L108In107Idx.room, L108In107Idx.txL, L108In107Idx.txG] at hdst; wr_omega
   have hgwb : ∀ g ∈ gw, g < πw.length ∧ g + t < 2 ^ w := fun g hg => by
-    have := hgw g hg; omega
+    have := hgw g hg; wr_omega
   have hsw0 : sw[0] < πw.length := by
-    have := hsw _ (List.getElem_mem (by omega : 0 < sw.length)); omega
+    have := hsw _ (List.getElem_mem (by wr_omega : 0 < sw.length)); wr_omega
   have hswl : sw[sw.length - 1] < πw.length := by
-    have := hsw _ (List.getElem_mem (by omega : sw.length - 1 < sw.length)); omega
-  have ht0 : 0 < t := by have := hπ _ (List.getElem_mem hsw0); omega
-  have hπb : ∀ b ∈ πw, t / 2 + b < 2 ^ w := fun b hb => by have := hπ b hb; omega
+    have := hsw _ (List.getElem_mem (by wr_omega : sw.length - 1 < sw.length)); wr_omega
+  have ht0 : 0 < t := by have := hπ _ (List.getElem_mem hsw0); wr_omega
+  have hπb : ∀ b ∈ πw, t / 2 + b < 2 ^ w := fun b hb => by have := hπ b hb; wr_omega
   sep_step
   sep_step
   sep_step
@@ -286,7 +286,7 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
     Assn.list (sc + Ps.length + 1) (List.replicate t 0) from rfl)
   sep_step from (t, lo, hi, rb, bb, x, l108GPairW πw gw t sw[0])
   have hG0 := l108GapList_length_le t lo hi rb bb x (l108GPairW πw gw t sw[0])
-  sep_apply (show Assn.free (B5 + t) t = Assn.free (p5 + t) t by rw [show B5 = p5 by omega])
+  sep_apply (show Assn.free (B5 + t) t = Assn.free (p5 + t) t by rw [show B5 = p5 by wr_omega])
   sep_apply (l108_free_slide p5 _ t hG0)
   sep_step
   sep_step
@@ -306,7 +306,7 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
   sep_step
   sep_step
   simp only [List.replicate_succ, List.replicate_zero, List.set_cons_succ, List.set_cons_zero]
-  have hsl : sw.getD (sw.length - 1) 0 = sw[sw.length - 1] := List.getD_eq_getElem _ _ (by omega)
+  have hsl : sw.getD (sw.length - 1) 0 = sw[sw.length - 1] := List.getD_eq_getElem _ _ (by wr_omega)
   have hπ1 : πw.getD sw[sw.length - 1] 0 = πw[sw[sw.length - 1]] := List.getD_eq_getElem _ _ hswl
   have hπ0 : πw.getD sw[0] 0 = πw[sw[0]] := List.getD_eq_getElem _ _ hsw0
   have hG0eq : l108GapList t lo hi rb bb x (l108GPairW πw gw t sw[0]) =
@@ -325,7 +325,7 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
   simp only [hG0eq, hG1eq] at hl5 hl6 ⊢
   sep_apply (l108_two_block (a := sc) (b := mk) (n := Ps.length + 1 + t) (l1 := l108OffWords Ps)
     (l2 := l108GapMk t lo_1 t (t - sh) bb_1 x (l108GPairW πw gw t sw[0]))
-    (by rw [hmk, l108OffWords_length]; omega) (by rw [l108OffWords_length, l108GapMk_length]))
+    (by rw [hmk, l108OffWords_length]; wr_omega) (by rw [l108OffWords_length, l108GapMk_length]))
   have hg0 := l108GapList_length_le t lo hi rb bb x (l108GPairW πw gw t sw[0])
   have hg1 := l108GapList_length_le t lo_1 t (t - sh) bb_1 x (l108GPairW πw gw t sw[0])
   rw [hG0eq] at hg0
@@ -338,7 +338,7 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
     rw [L108In107Idx.words, L108In107Idx.parts, l108_encParts7]
     simp only [List.length_append, List.length_cons, List.length_nil, L108In107Idx.gp,
       L108In107Idx.txL, L108In107Idx.txG, L108In107Idx.gap, l108GPairW_length, l108BlkW_length]
-    omega
+    wr_omega
   sep_apply (show Assn.list dst [7, 9, p1 - dst, p1 + l1 - dst, p3 - dst, p3 + n2 - dst, p5 - dst,
         p5 + l5 - dst, p7 - dst] * Assn.list (dst + 9) cyl *
       Assn.list p1 (Transaction.mk (l108Sub Ps sw)).encode *
@@ -349,9 +349,9 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
     Assn.list dst (encParts [cyl, (Transaction.mk (l108Sub Ps sw)).encode,
       (Transaction.mk (l108Sub Ps gw)).encode, l108GPairW πw gw t sw[0], l108BlkW πw sw t sw.length,
       l108GapW πw sw gw t x sw.length 0, l108GapW πw sw gw t x sw.length 1]) from
-    l108_in107_join dst p1 (p1 + l1) p3 (p3 + n2) p5 (p5 + l5) _ _ _ _ _ _ _ _ (by omega) (by omega)
-      (by omega) (by omega) (by omega) (by omega)
-      (by simp only [List.cons.injEq, and_true, true_and]; omega))
+    l108_in107_join dst p1 (p1 + l1) p3 (p3 + n2) p5 (p5 + l5) _ _ _ _ _ _ _ _ (by wr_omega) (by wr_omega)
+      (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+      (by simp only [List.cons.injEq, and_true, true_and]; wr_omega))
   sep_apply (show Assn.list dst (encParts [cyl, (Transaction.mk (l108Sub Ps sw)).encode,
       (Transaction.mk (l108Sub Ps gw)).encode, l108GPairW πw gw t sw[0], l108BlkW πw sw t sw.length,
       l108GapW πw sw gw t x sw.length 0, l108GapW πw sw gw t x sw.length 1]) =
@@ -368,21 +368,21 @@ theorem l108In107W_meets {w : ℕ} {p : Program} {f copyP offP subP gpairP blkP 
         L108In107Idx).room -
       ({ Ps := Ps, πw := πw, sw := sw, gw := gw, cyl := cyl, t := t, x := x } :
         L108In107Idx).words.length) by
-    rw [l108_free_join (by omega), hWl]
+    rw [l108_free_join (by wr_omega), hWl]
     dsimp only [L108In107Idx.room, L108In107Idx.txL, L108In107Idx.txG]
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   have hb0 : πw[sw[0]] < t / 2 := hπ _ (List.getElem_mem _)
   sep_run
   all_goals first
-    | omega
+    | wr_omega
     | (dsimp only [L108In107Idx.cost, L108In107Idx.txL, L108In107Idx.txG]
        rw [l108GPairW_length]
-       omega)
+       wr_omega)
     | (rw [hb]; exact hπb _ (List.getElem_mem _))
     | (rw [hb_1]; exact hπb _ (List.getElem_mem _))
     | (have := l108GapList_length_le t lo hi rb bb x (l108GPairW πw gw t sw[0])
        have := l108GapList_length_le t lo_1 t (t - sh) bb_1 x (l108GPairW πw gw t sw[0])
-       omega)
+       wr_omega)
 
 
 /-! ## The input of the split -/
@@ -423,14 +423,14 @@ theorem in107Idx_pre : 1 ≤ pc.in107Idx.sw.length ∧
   simp only [in107Idx, sw, gw, List.length_ofFn, l108PiWords, List.mem_ofFn, List.mem_map, hQ,
     sw_getD0]
   have hu' : I.u = M * x / 32 := rfl
-  refine ⟨pc.hr, trivial, by omega, ?_, ?_, ?_, ⟨16 * I.u, by omega⟩, by omega⟩
+  refine ⟨pc.hr, trivial, by wr_omega, ?_, ?_, ?_, ⟨16 * I.u, by wr_omega⟩, by wr_omega⟩
   · rintro a ⟨j, rfl⟩
     exact (pc.sel j).2
   · rintro g ⟨g', _, rfl⟩
     exact g'.2
   · rintro b ⟨i, rfl⟩
     have := (I.π i).2
-    omega
+    wr_omega
 
 end SplitInput.PlanarChoice
 

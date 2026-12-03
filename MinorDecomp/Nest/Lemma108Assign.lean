@@ -31,7 +31,7 @@ variable {dr : I.Drawn D}
 theorem mem_rim_2x {o : Fin BandKind.planar.openings} {v : ℕ} :
     v ∈ dr.pic.rim (2 * x) o ↔ v ∈ (dr.pic.Dcyc o I.lv2).verts := by
   have hx := I.x_pos
-  have h0 : ¬ (2 * x = 0) := by omega
+  have h0 : ¬ (2 * x = 0) := by wr_omega
   unfold BandPicture.rim
   simp only [h0, ↓reduceIte]
   constructor
@@ -98,7 +98,7 @@ theorem card_Z₂ : cu.Z₂.card ≤ 3 * (2 * B - 1) := by
   have := sp.card_lt
   have := cu.S_card opL
   have := cu.S_card opR
-  omega
+  wr_omega
 
 theorem side_of_A {o : Fin BandKind.planar.openings} {v : ℕ} (hv : v ∈ cu.A o) :
     cu.side v = none := by
@@ -150,8 +150,8 @@ theorem isAssignment : dr.pic.IsAssignment (2 * x) cu.Z₂ cu.side := by
   · have hv' := mem_rim_2x.mp hv
     rw [cu.side_of_not_A (fun o' h' => cu.A_off_rim o' v h' o hv')]
     exact preSide_annulus sp (annulus_rim hv')
-  · set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
-    set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
+  · wr_set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
+    wr_set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
     have hJ : Joins (I.S.graph.edge ⟨e, h⟩) a b := Or.inl ⟨rfl, rfl⟩
     have hJ' : Joins (I.S.graph.edge ⟨e, h⟩) b a := Or.inr ⟨rfl, rfl⟩
     by_cases hA : ∃ o, a ∈ cu.A o
@@ -166,8 +166,8 @@ theorem isAssignment : dr.pic.IsAssignment (2 * x) cu.Z₂ cu.side := by
 
 /-- **The children of Lemma 10.7** for the assignment of the cuts, with the `x` cycles
 `D_{2x+1}, …, D_{3x}`. -/
-theorem children : Nonempty (BandChildren dr.pic (2 * x) x (by omega) I.x_pos cu.Z₂ cu.side) :=
-  dr.children (2 * x) x (by omega) I.x_pos cu.Z₂ cu.side cu.isAssignment
+theorem children : Nonempty (BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos cu.Z₂ cu.side) :=
+  dr.children (2 * x) x (by wr_omega) I.x_pos cu.Z₂ cu.side cu.isAssignment
 
 end Cuts
 

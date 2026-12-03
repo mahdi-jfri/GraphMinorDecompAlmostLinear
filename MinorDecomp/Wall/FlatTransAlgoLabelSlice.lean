@@ -63,7 +63,7 @@ theorem flatLabelSlice_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list src vertices, Assn.list dst (flatLabelSlicePrefix vertices initial lo label k)]⟩) with v_t
   · have hlen := flatLabelSlicePrefix_length vertices initial lo label k
     have hvlt := hbound k hhi
-    have hidx : lo + k < vertices.length := by omega
+    have hidx : lo + k < vertices.length := by wr_omega
     have hget := (List.getD_eq_getElem vertices 0 hidx).symm
     sep_step
     rw [hget] at hv
@@ -96,17 +96,17 @@ theorem flatLabelSlicePrefix_getD (vertices initial : List ℕ) (lo label k x : 
           (flatLabelSlicePrefix vertices initial lo label k).getD x 0 := by
         have hlen := flatLabelSlicePrefix_length vertices initial lo label k
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hx),
-          List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega)]
+          List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega)]
       rw [hset, ih]
       have hex : (∃ t < k + 1, vertices.getD (lo + t) 0 = x) ↔
           ∃ t < k, vertices.getD (lo + t) 0 = x := by
         constructor
         · rintro ⟨t, ht, htx⟩
           have hne : t ≠ k := fun h => heq (h ▸ htx)
-          exact ⟨t, by omega, htx⟩
+          exact ⟨t, by wr_omega, htx⟩
         · rintro ⟨t, ht, htx⟩
-          exact ⟨t, by omega, htx⟩
+          exact ⟨t, by wr_omega, htx⟩
       simp only [hex]
 
 end

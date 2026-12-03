@@ -40,7 +40,7 @@ theorem ConnChipPrepareStarIn.starInput_semantic {x : ConnChipPrepareStarIn}
     (hVG : x.prep.init.S.hg.capV ≤ x.capVG) :
     connChipStarSemanticData (x.prep.init.S.torsoHGraph x.prep.init.t)
       (x.starInput copy vs bd n copyH starH) := by
-  have hTEpos : 1 ≤ x.capTE := by omega
+  have hTEpos : 1 ≤ x.capTE := by wr_omega
   have hStruct := connChipStar_empty_structValid x.capN x.capTE x.capA x.capV
     x.capE x.capI x.capVG hTEpos hA hI
   apply connChipStarSemanticData_of_torso_copy hStruct rfl hSource hCS hCsub rfl hC hKC

@@ -94,7 +94,7 @@ theorem letterCrossDet_childParts (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
         (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L [] []
         (fun _ => idx.n) (fun _ => idx.gap))
       (hA : d.IsAssign 0 ∅ (fun _ => some o₀)),
-      let ch := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch
+      let ch := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch
       (d.sph o₀).words = lpSphereWords (lcSphRec idx.n sp out.opening) ∧
       setMask idx.S.graph.n d.Vout = out.voutMask ∧
       setMask idx.S.graph.m d.Eout = out.eoutMask ∧
@@ -105,11 +105,11 @@ theorem letterCrossDet_childParts (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
       d.rev o₀ = false ∧
       ∀ (hP : idx.T.IsRays idx.hR idx.arcChoice idx.hN hs idx.P),
         (letterCrossDet idx st).cyl' = encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-          (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) ch) := by
+          (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) ch) := by
   have ⟨_, _, _, _, _, _, hc, hP, _, _, _, hlink0, hgap, _⟩ := hpre
   have hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩) := by
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩) := by
     rw [hℓ] at hlink0; rwa [surfaceWordPairs_crosscap_eq hK] at hlink0
   obtain ⟨sc⟩ := letterCrossStrip_cert idx hn hs hc_room hK cc st hValid
   obtain ⟨rc⟩ := letterCrossRect_cert idx hℓ hpre hn hs hc_room hK cc st hValid sc
@@ -120,7 +120,7 @@ theorem letterCrossDet_childParts (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
   obtain ⟨shd⟩ := letterCrossSphereHost_cert idx hn hs hc_room hK cc st sc rc rfc cycC chc smap
   obtain ⟨outC⟩ := letterCrossOut_cert idx hn hs hc_room hP hK hlink hgap cc st sc rc rfc cycC chc shd
   have hf := letterCrossDet_fields idx st
-  refine ⟨letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩
+  refine ⟨letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩
     hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap)
     rfc.toSetup outC.G, outC.hA, outC.hWords, outC.hVoutMask, outC.hEoutMask, outC.hCoreVMask,
     outC.hCoreEMask, outC.hCut, outC.hJoin, rfl, fun _ => hf.2.2.2.2.2.1.trans outC.hcyl⟩
@@ -141,7 +141,7 @@ theorem letterCrossDet_certifies (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap
   have ⟨_, _, _, _, hCyl, _, hc, hP, _, _, _, hlink0, hgap, _⟩ := hpre
   have hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩) := by
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩) := by
     rw [hℓ] at hlink0; rwa [surfaceWordPairs_crosscap_eq hK] at hlink0
   obtain ⟨sc⟩ := letterCrossStrip_cert idx hn hs hc_room hK cc st hValid
   obtain ⟨rc⟩ := letterCrossRect_cert idx hℓ hpre hn hs hc_room hK cc st hValid sc
@@ -152,11 +152,11 @@ theorem letterCrossDet_certifies (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap
   obtain ⟨shd⟩ := letterCrossSphereHost_cert idx hn hs hc_room hK cc st sc rc rfc cycC chc smap
   obtain ⟨outC⟩ := letterCrossOut_cert idx hn hs hc_room hP hK hlink hgap cc st sc rc rfc cycC chc shd
   have hf := letterCrossDet_fields idx st
-  let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩
+  let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩
     hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap)
     rfc.toSetup outC.G
   let o₀ : Fin (BandKind.letter .crosscap).openings := ⟨0, Nat.one_pos⟩
-  let chData := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) outC.hA o₀).some
+  let chData := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) outC.hA o₀).some
   have hvList_eq : ascCompactList idx.S.graph.n (letterCrossStage6 idx st).holeVMask =
       l107ChildSetList idx.S.graph.n (d.holeV 0 ∅ (fun _ => some o₀) o₀) := by
     rw [outC.hHoleVMask]

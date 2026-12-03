@@ -236,7 +236,7 @@ theorem lpRunSum_filter_le (l : List ℕ) (p : ℕ → Bool) (f : ℕ → ℕ) :
   | nil => simp
   | cons a l ih =>
     simp only [List.filter_cons]
-    split <;> simp only [List.map_cons, List.sum_cons] <;> omega
+    split <;> simp only [List.map_cons, List.sum_cons] <;> wr_omega
 
 /-- The cells that the host keeps, with new faces, encode in at most the words of all the cells. -/
 theorem lpRunOutCells_enc_le (cells : List Cell) (p : ℕ → Bool) (fc : ℕ → ℕ) :
@@ -267,7 +267,7 @@ public theorem lpRunHost_enc_le (x : LpRunHostIn) (hok : x.Ok) :
   have hL : x.sh.host.encode.length = x.sh.host.map.encode.length + 3 +
       (x.sh.host.cells.flatMap Cell.encode).length := by
     simp only [Rendition.encode, List.length_append, List.length_cons, List.length_nil]
-    omega
+    wr_omega
   have hC : (x.sh.host.cells.flatMap Cell.encode).length ≤ x.S := by
     simp only [LpRunHostIn.sh, lpRunHost_sph0, lpRunHost_sph1] at hmC ⊢
     unfold planarSpheresHostDet
@@ -279,10 +279,10 @@ public theorem lpRunHost_enc_le (x : LpRunHostIn) (hok : x.Ok) :
         refine le_trans (Nat.add_le_add_right (lpRunOutCells_enc_le _ _ _) _) ?_
         simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
           glueCell_encode_length, List.length_nil]
-        omega
+        wr_omega
       · simp
     · simp
-  omega
+  wr_omega
 
 /-- The pointers of stage (e) fit in a word. -/
 public theorem lpRunSpheresPtrsOf_fits {w : ℕ} (z : LpRunSphStIn) (hp b0 b1 bh q : ℕ)
@@ -324,6 +324,6 @@ public theorem lpRunSpheresPtrsOf_fits {w : ℕ} (z : LpRunSphStIn) (hp b0 b1 bh
   refine ⟨hd, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · exact f0
   · exact f1
-  all_goals omega
+  all_goals wr_omega
 
 end MinorDecomp

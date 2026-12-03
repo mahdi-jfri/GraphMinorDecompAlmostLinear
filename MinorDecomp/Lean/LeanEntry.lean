@@ -114,7 +114,7 @@ theorem ml41_reclaim {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f : ℕ} {T : B
     simp only [List.cons.injEq] at hargs
     obtain ⟨rfl, -, -, rfl, rfl, -⟩ := hargs
     have hlen : (D'.encode ++ List.replicate (x.L - D'.encode.length) 0).length = x.L := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     have a1 : hge' a = none := avoids_list ge x.G.encode hWge hge' cge' hgeL' a ha
     have a2 : hob' a = none := avoids_list ob _ (by rw [hlen]; exact hWob) hob' cob' hobL' a ha
     rw [Heap.union_apply, Heap.union_apply, a1, a2]
@@ -203,11 +203,11 @@ private lemma lean_free_split (hp L Z bud r : ℕ) (hfit : 2 + L + Z ≤ bud) :
       (hp ↦ 0) * (hp + 1 ↦ 0) * Assn.list (hp + 2) (List.replicate L 0) *
       Assn.list (hp + 2 + L) (List.replicate Z 0) * Assn.free (hp + 2 + L + Z) r *
       Assn.free (hp + 2 + L + Z + r) (bud - (2 + L + Z)) := by
-  have hsum : bud + r = 1 + (1 + (L + (Z + (r + (bud - (2 + L + Z)))))) := by omega
+  have hsum : bud + r = 1 + (1 + (L + (Z + (r + (bud - (2 + L + Z)))))) := by wr_omega
   have h1 : ∀ a, Assn.list a (List.replicate 1 0) = (a ↦ 0) := fun a => by simp [Assn.list]
   rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, h1, h1]
   simp only [Assn.free]
-  rw [show hp + 1 + 1 = hp + 2 by omega, show hp + 2 + L + Z = hp + 2 + L + Z by rfl]
+  rw [show hp + 1 + 1 = hp + 2 by wr_omega, show hp + 2 + L + Z = hp + 2 + L + Z by rfl]
   ac_rfl
 
 /-- The output and the work area after `ml41`: an empty block, the decomposition, then a
@@ -224,7 +224,7 @@ private lemma lean_out_atoms (ob L Z : ℕ) (D : List ℕ) (m : ℕ → ℕ) (hD
   rw [Assn.block_add]
   refine Assn.mul_le_mul_of_le (Assn.list_le_block (by simp)) ?_
   have := Assn.cells_Ico_le_block (ob + L) Z m
-  rwa [show ob + D.length + (L - D.length) = ob + L by omega]
+  rwa [show ob + D.length + (L - D.length) = ob + L by wr_omega]
 
 set_option maxHeartbeats 2000000 in
 /-- **The entry meets `leanSpec`** with `C = leanC cR` and `C' = leanCE`, when `ml41` meets
@@ -236,7 +236,7 @@ theorem leanEntry_meets {w : ℕ} {p : Program} {f powP ml41P cR : ℕ}
       ml41Cost (leanRT cR x.k) x.k x.G)) :
     Meets w p f (leanSpec w (leanC cR) leanCE) := by
   sep_enter ⟨h, G, r⟩ with hh hG haw hbud
-  have hmlW := ml41_reclaimW (hml (by have := graph_encode_length G; omega))
+  have hmlW := ml41_reclaimW (hml (by have := graph_encode_length G; wr_omega))
   clear hml
   -- the sizes
   obtain ⟨E, hE⟩ : ∃ E, E = cR * ((h + 1) * (h + 1) * (h + 1)) := ⟨_, rfl⟩
@@ -253,9 +253,9 @@ theorem leanEntry_meets {w : ℕ} {p : Program} {f powP ml41P cR : ℕ}
   rw [← hB] at hbud hBdef ⊢
   -- the facts on the sizes
   have hh3 : 1 ≤ h * h * h := Nat.one_le_iff_ne_zero.mpr (by positivity)
-  have hH1 : h + 1 ≤ (h + 1) * (h + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hH1 : h + 1 ≤ (h + 1) * (h + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hH2 : (h + 1) * (h + 1) ≤ (h + 1) * (h + 1) * (h + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hH3 : (h + 1) * (h + 1) * (h + 1) ≤ E := by rw [hE]; exact Nat.le_mul_of_pos_left _ hc
   have hER : E < R := by rw [hRE]; exact Nat.lt_two_pow_self
   have hA'A : A' ≤ A := by
@@ -265,9 +265,9 @@ theorem leanEntry_meets {w : ℕ} {p : Program} {f powP ml41P cR : ℕ}
       _ = 100000 * h * (h + R) := by ring
   have hhR : h + R ≤ h * (h + R) := Nat.le_mul_of_pos_left _ hh
   have hRA' : 1000 * (h * (h + R)) ≤ A' := by
-    rw [hA']; exact Nat.le_mul_of_pos_left _ (by omega)
+    rw [hA']; exact Nat.le_mul_of_pos_left _ (by wr_omega)
   have hhA' : 128 * (h * h * h) ≤ A' := by
-    rw [hA']; exact Nat.le_mul_of_pos_right _ (by have := hhR; omega)
+    rw [hA']; exact Nat.le_mul_of_pos_right _ (by have := hhR; wr_omega)
   have hhh : h * h ≤ h * h * h := Nat.le_mul_of_pos_right _ hh
   have hAn : A' * G.n ≤ A * G.n := Nat.mul_le_mul_right _ hA'A
   have hEn : 0 ≤ E * G.n := Nat.zero_le _
@@ -276,23 +276,23 @@ theorem leanEntry_meets {w : ℕ} {p : Program} {f powP ml41P cR : ℕ}
     unfold ml41Z niSparsifierTank brZ brP; rw [hA']; ring
   have hcost : ml41Cost R h G = 1313 * G.m + 608 * G.n + A * G.n + 1108 := by
     unfold ml41Cost niSparsifierTank niSparsifierCost brCost brS; rw [hA]; ring
-  have hhn : h ≤ h * G.n + h := by omega
+  have hhn : h ≤ h * G.n + h := by wr_omega
   have hRA : R ≤ A := by
     rw [hA]
-    calc R ≤ h * (h + R) := by have := hhR; omega
+    calc R ≤ h * (h + R) := by have := hhR; wr_omega
       _ ≤ 100000 * h * (h + R) := by
           rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by norm_num)
       _ ≤ 128 * (h * h * h) * (100000 * h * (h + R)) :=
-          Nat.le_mul_of_pos_left _ (by have := hh3; omega)
-  have hBw : B < 2 ^ w := by omega
-  have hEw : E < 2 ^ w := by omega
+          Nat.le_mul_of_pos_left _ (by have := hh3; wr_omega)
+  have hBw : B < 2 ^ w := by wr_omega
+  have hEw : E < 2 ^ w := by wr_omega
   have hRw : 1 * 2 ^ (cR * ((h + 1) * (h + 1) * (h + 1))) < 2 ^ w := by
-    rw [one_mul, ← hE, ← hRE]; omega
+    rw [one_mul, ← hE, ← hRE]; wr_omega
   have hcRw : cR < 2 ^ w := by
     have : cR ≤ E := by rw [hE]; exact Nat.le_mul_of_pos_right _ (by positivity)
-    omega
-  have hlen2 : 2 ≤ G.encode.length := by have := graph_encode_length G; omega
-  have hspace : 2 + (h + 4) * (G.n + 1) + ml41Z R h G ≤ B := by rw [hZ, hL]; omega
+    wr_omega
+  have hlen2 : 2 ≤ G.encode.length := by have := graph_encode_length G; wr_omega
+  have hspace : 2 + (h + 4) * (G.n + 1) + ml41Z R h G ≤ B := by rw [hZ, hL]; wr_omega
   have hR1 : 1 * 2 ^ (cR * ((h + 1) * (h + 1) * (h + 1))) = leanRT cR h := by
     rw [one_mul]; rfl
   subst hR
@@ -316,16 +316,13 @@ theorem leanEntry_meets {w : ℕ} {p : Program} {f powP ml41P cR : ℕ}
   sep_step from (⟨G, h, (h + 4) * (G.n + 1)⟩ : BrArg) with hD hDL hr
   subst hr
   sep_apply lean_out_atoms (hp + 2) ((h + 4) * (G.n + 1)) (ml41Z (leanRT cR h) h G) D.encode m hDL
-  sep_apply (congrArg (Assn.block (hp + 2)) (show 0 = hp + 2 - (hp + 2) by omega))
+  sep_apply (congrArg (Assn.block (hp + 2)) (show 0 = hp + 2 - (hp + 2) by wr_omega))
   sep_apply (congrArg (Assn.block (hp + 2 + D.encode.length))
     (show (h + 4) * (G.n + 1) - D.encode.length + ml41Z (leanRT cR h) h G =
       hp + 2 + (h + 4) * (G.n + 1) + ml41Z (leanRT cR h) h G - (hp + 2 + D.encode.length) by
-      omega))
+      wr_omega))
   sep_step
   sep_step
   sep_step
-  · subst hz hy_1 hy
-    rw [← hA']
-    omega
 
 end MinorDecomp

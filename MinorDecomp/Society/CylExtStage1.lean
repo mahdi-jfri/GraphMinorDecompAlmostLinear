@@ -56,9 +56,9 @@ private lemma block_merge_s1 {a b m n : ℕ} (h : a + m = b) :
 
 private lemma padList_set_one_s1 {cap : ℕ} {xs : List ℕ} (h : xs.length < cap) (v : ℕ) :
     (Wram.padList cap xs).set xs.length v = Wram.padList cap (xs ++ [v]) := by
-  have h1 : cap - xs.length = (cap - (xs.length + 1)) + 1 := by omega
+  have h1 : cap - xs.length = (cap - (xs.length + 1)) + 1 := by wr_omega
   unfold Wram.padList
-  rw [List.set_append, ite_eq_right_iff.mpr (by omega), Nat.sub_self, h1, List.replicate_succ,
+  rw [List.set_append, ite_eq_right_iff.mpr (by wr_omega), Nat.sub_self, h1, List.replicate_succ,
     List.set_cons_zero, List.length_append, List.length_singleton, List.append_assoc,
     List.cons_append, List.nil_append]
 
@@ -66,7 +66,7 @@ private lemma length_rimAnswer_encode (A : RimAnswer) :
     A.encode.length =
       (A.rim.length + 1) + (A.rimEdges.length + 1) +
       (A.insideVerts.length + 1) + (A.insideEdges.length + 1) := by
-  simp [RimAnswer.encode, encList]; omega
+  simp [RimAnswer.encode, encList]; wr_omega
 
 private lemma rimAnswer_encode_split (aPtr : ℕ) (A : RimAnswer) :
     Assn.list aPtr A.encode =
@@ -80,19 +80,19 @@ private lemma rimAnswer_encode_split (aPtr : ℕ) (A : RimAnswer) :
   unfold RimAnswer.encode
   rw [Assn.list_append, Assn.list_append, Assn.list_append]
   simp only [encList, Assn.list_cons, List.length_append, List.length_cons]
-  have h1 : aPtr + (A.rim.length + 1) = aPtr + 1 + A.rim.length := by omega
+  have h1 : aPtr + (A.rim.length + 1) = aPtr + 1 + A.rim.length := by wr_omega
   have h2 : aPtr + (A.rim.length + 1 + (A.rimEdges.length + 1)) =
-      aPtr + 1 + A.rim.length + 1 + A.rimEdges.length := by omega
+      aPtr + 1 + A.rim.length + 1 + A.rimEdges.length := by wr_omega
   have h3 : aPtr + (A.rim.length + 1 + (A.rimEdges.length + 1) + (A.insideVerts.length + 1)) =
-      aPtr + 1 + A.rim.length + 1 + A.rimEdges.length + 1 + A.insideVerts.length := by omega
+      aPtr + 1 + A.rim.length + 1 + A.rimEdges.length + 1 + A.insideVerts.length := by wr_omega
   rw [h1, h2, h3]; ac_rfl
 
 private lemma graph_encode_len_s1 (G : Graph) : G.encode.length = 2 + 2 * G.m := by
   have hlen : ∀ (es : List (ℕ × ℕ)), (es.flatMap fun p => [p.1, p.2]).length = 2 * es.length := fun es => by
     induction es with
     | nil => rfl
-    | cons _ _ ih => simp [ih]; omega
-  simp only [Graph.encode, encPairs, Graph.m, List.length_cons, hlen]; omega
+    | cons _ _ ih => simp [ih]; wr_omega
+  simp only [Graph.encode, encPairs, Graph.m, List.length_cons, hlen]; wr_omega
 
 private lemma ptsto_le_block_s1 {a v : ℕ} : (a ↦ v) ≤ Assn.block a 1 := by
   have h : (a ↦ v) = Assn.list a [v] := by simp [Assn.list_cons, Assn.list_nil]
@@ -112,8 +112,8 @@ private lemma incAssn_le_block_s1 {h : ℕ} {G : Graph} (hG : G.IsValid) :
         Assn.block (h + G.n + 1 + (G.m + G.m)) (G.m + G.m) :=
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) h3
     _ = Assn.block h (G.n + 1 + 4 * G.m) := by
-      rw [block_merge_s1 (by omega), block_merge_s1 (by omega)]
-      congr 1; omega
+      rw [block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega)]
+      congr 1; wr_omega
 
 /-! ## Section 1: `cylCompactMarks` — vertex-index compaction `[0, nExt) ↔ cylExtVerts` -/
 
@@ -163,9 +163,9 @@ theorem cylCompact_bijection_aux (vMark : List ℕ) (tN k : ℕ) (hk : k ≤ tN)
       (cylCompactOld vMark k).getD ((cylCompactNew vMark tN k).getD v 0) 0 = v) := by
   induction k with
   | zero =>
-    exact ⟨fun i hi => by simp [cylCompactOld] at hi, fun v hv => by omega⟩
+    exact ⟨fun i hi => by simp [cylCompactOld] at hi, fun v hv => by wr_omega⟩
   | succ k ih =>
-    obtain ⟨ih1, ih2⟩ := ih (by omega)
+    obtain ⟨ih1, ih2⟩ := ih (by wr_omega)
     have hlenN := cylCompactNew_length vMark tN k
     have hstep := cylCompactOld_succ vMark k
     by_cases hmk : vMark.getD k 0 = 1
@@ -180,29 +180,29 @@ theorem cylCompact_bijection_aux (vMark : List ℕ) (tN k : ℕ) (hk : k ≤ tN)
             simp only [hstep]; rw [List.getElem_append_left hilt]
           have hvlt : (cylCompactOld vMark k)[i]'hilt < k :=
             ((mem_cylCompactOld_iff vMark k _).mp (List.getElem_mem hilt)).1
-          rw [hget, hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; omega),
-            List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ _ (by omega)]
+          rw [hget, hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; wr_omega),
+            List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ _ (by wr_omega)]
           exact ih1 i hilt
         · have hieq : i = (cylCompactOld vMark k).length := by
-            rw [hstep, List.length_append, List.length_singleton] at hi; omega
+            rw [hstep, List.length_append, List.length_singleton] at hi; wr_omega
           have hget : (cylCompactOld vMark (k + 1))[i]'hi = k := by
-            simp only [hstep]; rw [List.getElem_append_right (by omega)]; simp [hieq]
-          rw [hget, hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; omega), List.getElem_set_self, hieq]
+            simp only [hstep]; rw [List.getElem_append_right (by wr_omega)]; simp [hieq]
+          rw [hget, hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; wr_omega), List.getElem_set_self, hieq]
       · intro v hv hmv
         by_cases hvk : v = k
         · subst hvk
           have hnv : (cylCompactNew vMark tN (v + 1)).getD v 0 = (cylCompactOld vMark v).length := by
-            rw [hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; omega), List.getElem_set_self]
+            rw [hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; wr_omega), List.getElem_set_self]
           rw [hnv, hstep]
           refine ⟨by simp, ?_⟩
           rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_right (le_refl _)]; simp
         · have hnv : (cylCompactNew vMark tN (k + 1)).getD v 0 = (cylCompactNew vMark tN k).getD v 0 := by
-            rw [hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; omega),
-              List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ _ (by omega)]
-          have ⟨h1, h2⟩ := ih2 v (by omega) hmv
+            rw [hnew, List.getD_eq_getElem _ _ (by simp [hlenN]; wr_omega),
+              List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ _ (by wr_omega)]
+          have ⟨h1, h2⟩ := ih2 v (by wr_omega) hmv
           rw [hnv, hstep]
           have h1s : (cylCompactNew vMark tN k).getD v 0 < (cylCompactOld vMark k ++ [k]).length := by
-            rw [List.length_append, List.length_singleton]; omega
+            rw [List.length_append, List.length_singleton]; wr_omega
           refine ⟨h1s, ?_⟩
           rw [List.getD_eq_getElem _ _ h1s, List.getElem_append_left h1, ← List.getD_eq_getElem _ _ h1, h2]
     · rw [ite_neg_s1 hmk, List.append_nil] at hstep
@@ -216,7 +216,7 @@ theorem cylCompact_bijection_aux (vMark : List ℕ) (tN k : ℕ) (hk : k ≤ tN)
         rw [hget, hnew]; exact ih1 i hi'
       · intro v hv hmv
         have hne : v ≠ k := fun hEq => hmk (hEq ▸ hmv)
-        rw [hnew, hstep]; exact ih2 v (by omega) hmv
+        rw [hnew, hstep]; exact ih2 v (by wr_omega) hmv
 
 theorem cylCompact_ext_props {T : Graph} {A : RimAnswer} :
     let vMark := extMarksList T.n A.insideVerts A.rim
@@ -237,8 +237,8 @@ theorem cylCompact_ext_props {T : Graph} {A : RimAnswer} :
       split_ifs <;> simp
     dsimp only [vMark]
     constructor
-    · intro h; exact hne.mp (by omega)
-    · intro h; have := hne.mpr h; omega
+    · intro h; exact hne.mp (by wr_omega)
+    · intro h; have := hne.mpr h; wr_omega
   refine ⟨cylCompactOld_length_le .., cylCompactNew_length .., ?_, ?_, ?_⟩
   · intro i hi
     rw [List.getD_eq_getElem _ _ hi]
@@ -285,7 +285,7 @@ theorem cylCompactMarks_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some cylCompactMarks) :
     Meets w p f ((cylCompactMarksSpec w).withCost fun vMark _ => 65 * vMark.length + 30) := by
   sep_enter vMark with hvm hvo hvn hw1
-  set tN := vMark.length
+  wr_set tN := vMark.length
   sep_apply (show Assn.free voPtr tN = Assn.list voPtr (Wram.padList tN (cylCompactOld vMark 0)) by
     simp [Assn.free, Wram.padList, cylCompactOld])
   sep_apply (show Assn.free vnPtr tN = Assn.list vnPtr (cylCompactNew vMark tN 0) by
@@ -298,9 +298,9 @@ theorem cylCompactMarks_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list voPtr (Wram.padList tN (cylCompactOld vMark v)),
       Assn.list vnPtr (cylCompactNew vMark tN v)]⟩
   · have hle := cylCompactOld_length_le vMark v
-    have hpad_len : (Wram.padList tN (cylCompactOld vMark v)).length = tN := Wram.length_padList (by omega)
+    have hpad_len : (Wram.padList tN (cylCompactOld vMark v)).length = tN := Wram.length_padList (by wr_omega)
     have hnew_len : (cylCompactNew vMark tN v).length = tN := cylCompactNew_length vMark tN v
-    have hget : vMark[v]'(by omega) = vMark.getD v 0 := (List.getD_eq_getElem vMark 0 hhi).symm
+    have hget : vMark[v]'(by wr_omega) = vMark.getD v 0 := (List.getD_eq_getElem vMark 0 hhi).symm
     sep_step -- mk := mem[vMark + v]
     sep_step -- if mk == 1
     · have hmk1 : vMark.getD v 0 = 1 := by rw [← hget]; exact hcond
@@ -310,7 +310,7 @@ theorem cylCompactMarks_meets {w : ℕ} {p : Program} {f : ℕ}
           (cylCompactNew vMark tN v).set v (cylCompactOld vMark v).length := by
         rw [cylCompactNew, ite_pos_s1 hmk1]
       sep_step; sep_step; sep_step; sep_run
-      exact (padList_set_one_s1 (by omega) v).trans (congrArg (Wram.padList tN) hstepO.symm)
+      exact (padList_set_one_s1 (by wr_omega) v).trans (congrArg (Wram.padList tN) hstepO.symm)
     · have hmk_ne : vMark.getD v 0 ≠ 1 := by rw [← hget]; exact hcond
       have hstepO : cylCompactOld vMark (v + 1) = cylCompactOld vMark v := by
         rw [cylCompactOld_succ, ite_neg_s1 hmk_ne, List.append_nil]
@@ -423,12 +423,12 @@ theorem cylExtPrep_meets {w : ℕ} {p : Program} {f filtP marksP compP emitRawP 
   generalize hPost :
     (fun (o : Outcome) (_ : Regs) =>
       (cylExtPrepSpec w).post (T, Ω_T, A_pad) [tPtr, aPtr, omPtr, Ω_T.length, buf, infoSlot] o.value) = postFn
-  set ehLen := A_pad.insideEdges.length
-  set ehFilt := A_pad.insideEdges.filter (· < T.m)
-  set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
-  set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
-  set vOld := cylCompactOld vMark T.n
-  set vNew := cylCompactNew vMark T.n T.n
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set ehFilt := A_pad.insideEdges.filter (· < T.m)
+  wr_set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
+  wr_set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
+  wr_set vOld := cylCompactOld vMark T.n
+  wr_set vNew := cylCompactNew vMark T.n T.n
   have hA_len := length_rimAnswer_encode A_pad
   have hbuf' : buf + (ehLen + T.m + 3 * T.n + (2 + 2 * T.m + 4 * Ω_T.length + 4 * A_pad.rim.length)) < 2 ^ w := hbufFit
   sep_apply (show cylExtInputAssn tPtr omPtr aPtr T Ω_T A_pad =
@@ -444,10 +444,10 @@ theorem cylExtPrep_meets {w : ℕ} {p : Program} {f filtP marksP compP emitRawP 
       Assn.free (buf + ehLen + T.m + 3 * T.n) (cylExtRawCap T.m Ω_T.length A_pad.rim.length) := by
     have hsp : cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen =
         ehLen + (T.m + (T.n + (T.n + (T.n + cylExtRawCap T.m Ω_T.length A_pad.rim.length)))) := by
-      unfold cylExtPrepSpace; omega
+      unfold cylExtPrepSpace; wr_omega
     rw [hsp]; repeat rw [free_split_s1]
-    have h1 : buf + ehLen + T.m + T.n + T.n = buf + ehLen + T.m + 2 * T.n := by omega
-    have h2 : buf + ehLen + T.m + 2 * T.n + T.n = buf + ehLen + T.m + 3 * T.n := by omega
+    have h1 : buf + ehLen + T.m + T.n + T.n = buf + ehLen + T.m + 2 * T.n := by wr_omega
+    have h2 : buf + ehLen + T.m + 2 * T.n + T.n = buf + ehLen + T.m + 3 * T.n := by wr_omega
     rw [h1, h2]; ac_rfl
   sep_apply hbuf_sp
   sep_step -- tN
@@ -463,10 +463,10 @@ theorem cylExtPrep_meets {w : ℕ} {p : Program} {f filtP marksP compP emitRawP 
   subst hehLen_eq
   sep_step -- ehPtr
   sep_step -- ehMark
-  sep_step; have hvOld_eq : vOld_1 = buf + ehLen + T.m := by omega
-  sep_step; have hvNew_eq : vNew_1 = buf + ehLen + T.m + T.n := by omega
-  sep_step; have hvMark_eq : vMark_1 = buf + ehLen + T.m + 2 * T.n := by omega
-  sep_step; have hhRaw_eq : hRaw = buf + ehLen + T.m + 3 * T.n := by omega
+  sep_step; have hvOld_eq : vOld_1 = buf + ehLen + T.m := by wr_omega
+  sep_step; have hvNew_eq : vNew_1 = buf + ehLen + T.m + T.n := by wr_omega
+  sep_step; have hvMark_eq : vMark_1 = buf + ehLen + T.m + 2 * T.n := by wr_omega
+  sep_step; have hhRaw_eq : hRaw = buf + ehLen + T.m + 3 * T.n := by wr_omega
   rw [hvOld_eq, hvNew_eq, hvMark_eq, hhRaw_eq]
   sep_step from (A_pad.insideEdges, T.m) -- ehFiltLen := filtP(...)
   subst ehFiltLen
@@ -485,7 +485,7 @@ theorem cylExtPrep_meets {w : ℕ} {p : Program} {f filtP marksP compP emitRawP 
   have hC_lt' : ∀ v ∈ A_pad.rim, v < vNew.length := fun v hv => hvn_len ▸ hClt v hv
   have hT_val : T.IsValid := hS.1
   have hraw_cap_fit : buf + ehLen + T.m + 3 * T.n + cylExtRawCap T.m Ω_T.length A_pad.rim.length < 2 ^ w := by
-    unfold cylExtRawCap; omega
+    unfold cylExtRawCap; wr_omega
   sep_apply (show Assn.list (buf + ehLen + T.m + T.n) (cylCompactNew vMark vMark.length vMark.length) =
       Assn.list (buf + ehLen + T.m + T.n) vNew by rw [hvm_len])
   sep_step from (T, Ω_T, A_pad.rim, ehMark, vNew, vOld.length) -- hRawEnd := emitRawP(...)
@@ -582,10 +582,10 @@ private lemma cylExtShadow_collapse_tail {hExt nExt capE : ℕ} {H_raw H_ext : G
         Assn.block (hExt + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) (3 * capE - 3 * H_raw.m) :=
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h4) le_rfl) le_rfl) h5
     _ = _ := by
-      rw [block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega)]
+      rw [block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega)]
       rw [hEnc]; congr 1
-      · omega
-      · rw [hRaw_n]; omega
+      · wr_omega
+      · rw [hRaw_n]; wr_omega
 
 theorem cylExtShadow_meets {w : ℕ} {p : Program} {f incP shadP : ℕ}
     (hp : p.procs[f]? = some (cylExtShadow incP shadP))
@@ -603,12 +603,12 @@ theorem cylExtShadow_meets {w : ℕ} {p : Program} {f incP shadP : ℕ}
       Assn.free hScr (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) *
       Assn.free (hScr + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m) by
     conv_lhs => rw [show nExt + 3 + 4 * capE =
-      (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) + (4 * capE - 4 * H_raw.m) by rw [hRaw_n]; omega]
+      (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) + (4 * capE - 4 * H_raw.m) by rw [hRaw_n]; wr_omega]
     exact free_split_s1 ..)
   apply SE.pull_free_to_tank (a := hScr) (n := H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))
   sep_apply (show Assn.tank hScr (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) =
       Assn.tank hScr (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m) + 0) by simp)
-  have hraw2 : hRawPtr + 1 + 1 < 2 ^ w := by have := graph_encode_len_s1 H_raw; omega
+  have hraw2 : hRawPtr + 1 + 1 < 2 ^ w := by have := graph_encode_len_s1 H_raw; wr_omega
   sep_step from (H_raw, 0) -- incP(hRawPtr, hScr)
   sep_apply (show Assn.tank (hScr + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) 0 = 1 by
     simp [Assn.tank, Assn.free])
@@ -616,14 +616,14 @@ theorem cylExtShadow_meets {w : ℕ} {p : Program} {f incP shadP : ℕ}
       Assn.free hExt (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) *
       Assn.free (hExt + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) (3 * capE - 3 * H_raw.m) by
     conv_lhs => rw [show 2 + 3 * capE + (nExt + 2) =
-      (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) + (3 * capE - 3 * H_raw.m) by rw [hRaw_n]; omega]
+      (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) + (3 * capE - 3 * H_raw.m) by rw [hRaw_n]; wr_omega]
     exact free_split_s1 ..)
   apply SE.pull_free_to_tank (a := hExt) (n := 1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)
   sep_apply (show Assn.tank hExt (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) =
       Assn.tank hExt (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n + 0) by simp)
-  have hshad_a1 : hScr + nExt + 3 = hScr + H_raw.n + 1 := by rw [hRaw_n]; omega
+  have hshad_a1 : hScr + nExt + 3 = hScr + H_raw.n + 1 := by rw [hRaw_n]; wr_omega
   have hshad_a2 : hScr + nExt + 3 + H_raw.m + H_raw.m = hScr + H_raw.n + 1 + (H_raw.m + H_raw.m) := by
-    rw [hRaw_n]; omega
+    rw [hRaw_n]; wr_omega
   unfold Wram.simpleShadowSpec Wram.simpleShadowAssn at hshad
   sep_step from (H_raw, 0) with _ hSh hExt_m -- shadP(...)
   sep_apply (show Assn.tank (hExt + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) 0 = 1 by
@@ -634,17 +634,17 @@ theorem cylExtShadow_meets {w : ℕ} {p : Program} {f incP shadP : ℕ}
   sep_apply (show Wram.incAssn hScr (hScr + nExt + 3) (hScr + nExt + 3 + H_raw.m + H_raw.m) H_raw *
       Assn.free (hScr + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m) ≤
       Assn.block hScr (nExt + 3 + 4 * capE) by
-    rw [hshad_a1, show hScr + H_raw.n + 1 + H_raw.m + H_raw.m = hScr + H_raw.n + 1 + (H_raw.m + H_raw.m) by omega]
+    rw [hshad_a1, show hScr + H_raw.n + 1 + H_raw.m + H_raw.m = hScr + H_raw.n + 1 + (H_raw.m + H_raw.m) by wr_omega]
     calc _ ≤ Assn.block hScr (H_raw.n + 1 + 4 * H_raw.m) *
           Assn.block (hScr + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m) :=
         Assn.mul_le_mul_of_le (incAssn_le_block_s1 hRaw_val) (Assn.free_le_block _ _)
       _ = Assn.block hScr (nExt + 3 + 4 * capE) := by
-        rw [block_merge_s1 (by omega)]; congr 1; rw [hRaw_n]; omega)
+        rw [block_merge_s1 (by wr_omega)]; congr 1; rw [hRaw_n]; wr_omega)
   sep_apply (cylExtShadow_collapse_tail hRaw_n hRaw_m hSh hExt_m)
   have hcost : Wram.incBuildCost H_raw.n H_raw.m + Wram.simpleShadowCost H_raw.n H_raw.m +
       (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) +
       (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) + 120 ≤ 800 * (nExt + capE + 3) + 500 := by
-    unfold Wram.incBuildCost Wram.simpleShadowCost; rw [hRaw_n]; omega
+    unfold Wram.incBuildCost Wram.simpleShadowCost; rw [hRaw_n]; wr_omega
   have hShEx : ∃ shOrigE, Wram.IsSimpleShadow H_raw G' shOrigE := ⟨origE, hSh⟩
   subst hPost
   sep_step -- return mExt
@@ -712,19 +712,19 @@ theorem cylExtPlanarCore_meets {w : ℕ} {p : Program} {f incP planP : ℕ}
       Assn.free inc2 (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m)) *
       Assn.free (inc2 + (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m))) (4 * x.capE - 4 * x.H_ext.m) by
     conv_lhs => rw [show x.nExt + 3 + 4 * x.capE =
-      (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m)) + (4 * x.capE - 4 * x.H_ext.m) by rw [hExt_n]; omega]
+      (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m)) + (4 * x.capE - 4 * x.H_ext.m) by rw [hExt_n]; wr_omega]
     exact free_split_s1 ..)
   apply SE.pull_free_to_tank (a := inc2) (n := x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m))
   sep_apply (show Assn.tank inc2 (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m)) =
       Assn.tank inc2 (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m) + 0) by simp)
-  have hext2 : hExt + 1 + 1 < 2 ^ w := by have := graph_encode_len_s1 x.H_ext; omega
+  have hext2 : hExt + 1 + 1 < 2 ^ w := by have := graph_encode_len_s1 x.H_ext; wr_omega
   sep_step from (x.H_ext, 0) -- incP(hExt, inc2)
   sep_apply (show Assn.tank (inc2 + (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m))) 0 = 1 by
     simp [Assn.tank, Assn.free])
   have hpl_le : planaritySpace (x.nExt + 2) x.H_ext.m ≤ planaritySpace (x.nExt + 2) x.capE := by
-    unfold planaritySpace; omega
+    unfold planaritySpace; wr_omega
   have hp0_le : p0BufSpace x.nExt x.H_ext.m ≤ p0BufSpace x.nExt x.capE := by
-    unfold p0BufSpace; omega
+    unfold p0BufSpace; wr_omega
   sep_apply (show Assn.free hPl (planaritySpace (x.nExt + 2) x.capE) =
       Assn.free hPl (planaritySpace (x.nExt + 2) x.H_ext.m) *
       Assn.free (hPl + planaritySpace (x.nExt + 2) x.H_ext.m)
@@ -734,14 +734,14 @@ theorem cylExtPlanarCore_meets {w : ℕ} {p : Program} {f incP planP : ℕ}
       Assn.free p0Buf (p0BufSpace x.nExt x.H_ext.m) *
       Assn.free (p0Buf + p0BufSpace x.nExt x.H_ext.m) (p0BufSpace x.nExt x.capE - p0BufSpace x.nExt x.H_ext.m) by
     rw [← free_split_s1, Nat.add_sub_of_le hp0_le])
-  have hinc2_a1 : inc2 + x.nExt + 3 = inc2 + x.H_ext.n + 1 := by rw [hExt_n]; omega
+  have hinc2_a1 : inc2 + x.nExt + 3 = inc2 + x.H_ext.n + 1 := by rw [hExt_n]; wr_omega
   have hinc2_a2 : inc2 + x.nExt + 3 + x.H_ext.m + x.H_ext.m = inc2 + x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) := by
-    rw [hExt_n]; omega
+    rw [hExt_n]; wr_omega
   have hdisj_pl_p0 : hPl + planaritySpace (x.nExt + 2) x.H_ext.m ≤ p0Buf ∨
       p0Buf + p0BufSpace x.nExt x.H_ext.m ≤ hPl := by
     rcases hdisj with h1 | h2
-    · left; omega
-    · right; omega
+    · left; wr_omega
+    · right; wr_omega
   sep_step from (x.T, x.Ω_T, x.d, x.A, x.nExt, (fun i => x.vOldArr.getD i 0),
       (fun u => x.vNewArr.getD u 0), x.H_ext) with hm0_le hP0_props -- m0 := planP(...)
   sep_apply (show Wram.incAssn inc2 (inc2 + x.H_ext.n + 1) (inc2 + x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m)) x.H_ext *
@@ -751,7 +751,7 @@ theorem cylExtPlanarCore_meets {w : ℕ} {p : Program} {f incP planP : ℕ}
           Assn.block (inc2 + (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m))) (4 * x.capE - 4 * x.H_ext.m) :=
         Assn.mul_le_mul_of_le (incAssn_le_block_s1 hExt_val) (Assn.free_le_block _ _)
       _ = Assn.block inc2 (x.nExt + 3 + 4 * x.capE) := by
-        rw [block_merge_s1 (by omega)]; congr 1; rw [hExt_n]; omega)
+        rw [block_merge_s1 (by wr_omega)]; congr 1; rw [hExt_n]; wr_omega)
   sep_apply (show Assn.block hPl (planaritySpace (x.nExt + 2) x.H_ext.m) *
       Assn.free (hPl + planaritySpace (x.nExt + 2) x.H_ext.m)
         (planaritySpace (x.nExt + 2) x.capE - planaritySpace (x.nExt + 2) x.H_ext.m) ≤
@@ -767,7 +767,7 @@ theorem cylExtPlanarCore_meets {w : ℕ} {p : Program} {f incP planP : ℕ}
   have hcost : Wram.incBuildCost x.H_ext.n x.H_ext.m +
       (x.H_ext.n + 1 + (x.H_ext.m + x.H_ext.m) + (x.H_ext.m + x.H_ext.m)) +
       8200 * (x.nExt + x.H_ext.m + 3) + 120 ≤ 8600 * (x.nExt + x.capE + 3) + 600 := by
-    unfold Wram.incBuildCost; rw [hExt_n]; omega
+    unfold Wram.incBuildCost; rw [hExt_n]; wr_omega
   subst hPost
   sep_step -- return m0
 
@@ -836,14 +836,14 @@ theorem cylExtPlanarA_meets {w : ℕ} {p : Program} {f shadWrapP coreP : ℕ}
   generalize hPost :
     (fun (o : Outcome) (_ : Regs) =>
       (cylExtPlanarASpec w).post x [hRawPtr, x.nExt, x.capE, hScr, p0Buf, mExtSlot] o.value) = postFn
-  set H_raw := cylExtRawGraph x.T x.Ω_T x.A.rim x.ehMark x.vNewArr x.nExt
+  wr_set H_raw := cylExtRawGraph x.T x.Ω_T x.A.rim x.ehMark x.vNewArr x.nExt
   have hRaw_n : H_raw.n = x.nExt + 2 := rfl
   have hRaw_val : H_raw.IsValid := cylExtRawGraph_isValid hS hA (fun v hv => (hvOld_vNew v hv).1) hehMark
   have hscr_unfold : hScr + ((x.nExt + 3 + 4 * x.capE) + (2 + 3 * x.capE + (x.nExt + 2)) +
       (x.nExt + 3 + 4 * x.capE) + 64 * (x.nExt + 2 + x.capE + 2)) < 2 ^ w := hscrFit
-  set hExtPtr := hScr + x.nExt + 3 + 4 * x.capE
-  set inc2Ptr := hExtPtr + 2 + 3 * x.capE + x.nExt + 2
-  set hPlPtr := inc2Ptr + x.nExt + 3 + 4 * x.capE
+  wr_set hExtPtr := hScr + x.nExt + 3 + 4 * x.capE
+  wr_set inc2Ptr := hExtPtr + 2 + 3 * x.capE + x.nExt + 2
+  wr_set hPlPtr := inc2Ptr + x.nExt + 3 + 4 * x.capE
   have hscr_sp : Assn.free hScr (cylPlanarAScrSpace x.nExt x.capE) =
       Assn.free hScr (x.nExt + 3 + 4 * x.capE) *
       Assn.free hExtPtr (2 + 3 * x.capE + (x.nExt + 2)) *
@@ -852,20 +852,20 @@ theorem cylExtPlanarA_meets {w : ℕ} {p : Program} {f shadWrapP coreP : ℕ}
     have h1 : cylPlanarAScrSpace x.nExt x.capE =
         (x.nExt + 3 + 4 * x.capE) + ((2 + 3 * x.capE + (x.nExt + 2)) +
           ((x.nExt + 3 + 4 * x.capE) + planaritySpace (x.nExt + 2) x.capE)) := by
-      unfold cylPlanarAScrSpace; omega
+      unfold cylPlanarAScrSpace; wr_omega
     have hs1 := free_split_s1 hScr (x.nExt + 3 + 4 * x.capE)
       ((2 + 3 * x.capE + (x.nExt + 2)) + ((x.nExt + 3 + 4 * x.capE) + planaritySpace (x.nExt + 2) x.capE))
     have hs2 := free_split_s1 hExtPtr (2 + 3 * x.capE + (x.nExt + 2))
       ((x.nExt + 3 + 4 * x.capE) + planaritySpace (x.nExt + 2) x.capE)
     have hs3 := free_split_s1 inc2Ptr (x.nExt + 3 + 4 * x.capE) (planaritySpace (x.nExt + 2) x.capE)
-    have ha1 : hScr + (x.nExt + 3 + 4 * x.capE) = hExtPtr := by dsimp only [hExtPtr]; omega
-    have ha2 : hExtPtr + (2 + 3 * x.capE + (x.nExt + 2)) = inc2Ptr := by dsimp only [inc2Ptr]; omega
-    have ha3 : inc2Ptr + (x.nExt + 3 + 4 * x.capE) = hPlPtr := by dsimp only [hPlPtr]; omega
+    have ha1 : hScr + (x.nExt + 3 + 4 * x.capE) = hExtPtr := by dsimp only [hExtPtr]; wr_omega
+    have ha2 : hExtPtr + (2 + 3 * x.capE + (x.nExt + 2)) = inc2Ptr := by dsimp only [inc2Ptr]; wr_omega
+    have ha3 : inc2Ptr + (x.nExt + 3 + 4 * x.capE) = hPlPtr := by dsimp only [hPlPtr]; wr_omega
     rw [h1, hs1, ha1, hs2, ha2, hs3, ha3]; ac_rfl
   sep_apply hscr_sp
-  sep_step; have hhExt_eq : hExt = hExtPtr := by dsimp only [hExtPtr]; omega
-  sep_step; have hinc2_eq : inc2 = inc2Ptr := by dsimp only [inc2Ptr, hExtPtr]; omega
-  sep_step; have hhPl_eq : hPl = hPlPtr := by dsimp only [hPlPtr, inc2Ptr, hExtPtr]; omega
+  sep_step; have hhExt_eq : hExt = hExtPtr := by dsimp only [hExtPtr]; wr_omega
+  sep_step; have hinc2_eq : inc2 = inc2Ptr := by dsimp only [inc2Ptr, hExtPtr]; wr_omega
+  sep_step; have hhPl_eq : hPl = hPlPtr := by dsimp only [hPlPtr, inc2Ptr, hExtPtr]; wr_omega
   rw [hhExt_eq, hinc2_eq, hhPl_eq]
   sep_step from (H_raw, x.nExt, x.capE) with hShEx hExt_m -- mExt := shadWrapP(...)
   obtain ⟨shOrigE, hSh⟩ := hShEx
@@ -874,15 +874,15 @@ theorem cylExtPlanarA_meets {w : ℕ} {p : Program} {f shadWrapP coreP : ℕ}
   have hCylExt : IsCylExtGraph x.T x.Ω_T x.A x.nExt (fun i => x.vOldArr.getD i 0) (fun u => x.vNewArr.getD u 0) H_ext :=
     simpleShadow_cylExtRaw_isCylExtGraph hS hΩ4 hA hvOld_mem hvNew_vOld hvOld_vNew hehMark hSh
   have hEnc_le : H_ext.encode.length ≤ 2 + 3 * x.capE + (x.nExt + 2) := by
-    rw [graph_encode_len_s1]; omega
+    rw [graph_encode_len_s1]; wr_omega
   have hplFit : hPlPtr + planaritySpace (x.nExt + 2) x.capE < 2 ^ w := by
-    dsimp only [hPlPtr, inc2Ptr, hExtPtr]; unfold planaritySpace; omega
+    dsimp only [hPlPtr, inc2Ptr, hExtPtr]; unfold planaritySpace; wr_omega
   have hdisj_inc : inc2Ptr + (x.nExt + 3 + 4 * x.capE) ≤ hPlPtr := by
-    dsimp only [hPlPtr]; omega
+    dsimp only [hPlPtr]; wr_omega
   have hdisj_pl : hPlPtr + planaritySpace (x.nExt + 2) x.capE ≤ p0Buf ∨ p0Buf + p0BufSpace x.nExt x.capE ≤ hPlPtr := by
     rcases hdisj with h1 | h2
-    · left; unfold cylPlanarAScrSpace at h1; dsimp only [hPlPtr, inc2Ptr, hExtPtr]; omega
-    · right; dsimp only [hPlPtr, inc2Ptr, hExtPtr]; omega
+    · left; unfold cylPlanarAScrSpace at h1; dsimp only [hPlPtr, inc2Ptr, hExtPtr]; wr_omega
+    · right; dsimp only [hPlPtr, inc2Ptr, hExtPtr]; wr_omega
   sep_step from ⟨x.T, x.Ω_T, x.d, x.A, x.nExt, x.vOldArr, x.vNewArr, H_ext, x.capE⟩ with hm0_le hP0_props -- m0 := coreP(...)
   sep_step -- mem[mExtSlot] := mExt
   sep_apply (show
@@ -901,10 +901,10 @@ theorem cylExtPlanarA_meets {w : ℕ} {p : Program} {f shadWrapP coreP : ℕ}
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le le_rfl hbE) le_rfl) le_rfl) le_rfl
       _ = _ := by
-        rw [block_merge_s1 (by dsimp only [hExtPtr]; omega), block_merge_s1 (by omega),
-          block_merge_s1 (by dsimp only [inc2Ptr, hExtPtr]; omega),
-          block_merge_s1 (by dsimp only [hPlPtr, inc2Ptr, hExtPtr]; omega)]
-        congr 1; unfold cylPlanarAScrSpace; omega)
+        rw [block_merge_s1 (by dsimp only [hExtPtr]; wr_omega), block_merge_s1 (by wr_omega),
+          block_merge_s1 (by dsimp only [inc2Ptr, hExtPtr]; wr_omega),
+          block_merge_s1 (by dsimp only [hPlPtr, inc2Ptr, hExtPtr]; wr_omega)]
+        congr 1; unfold cylPlanarAScrSpace; wr_omega)
   subst hPost
   sep_step -- return m0
 
@@ -968,8 +968,8 @@ theorem cylMarkOuterFromPack_meets {w : ℕ} {p : Program} {f markOutP : ℕ}
     (hmark : Meets w p markOutP ((markOuterEvenSpec w).withCost fun x _ => 60 * x.2.2.2 + 30)) :
     Meets w p f ((cylMarkOuterFromPackSpec w).withCost fun x _ => 60 * x.2.2.2 + 75) := by
   sep_enter ⟨P_0, d_0, isEven, omLen⟩ with hP0 hd_0 hpN hisO homL h4m hw2
-  sep_step; have hdOut_eq : dOut = d_0 := by cases isEven <;> simp at hdOut ⊢ <;> omega
-  sep_step; have hevOut_eq : evOut = isEven.toNat := by cases isEven <;> simp at hevOut ⊢ <;> omega
+  sep_step; have hdOut_eq : dOut = d_0 := by cases isEven <;> simp at hdOut ⊢ <;> wr_omega
+  sep_step; have hevOut_eq : evOut = isEven.toNat := by cases isEven <;> simp at hevOut ⊢ <;> wr_omega
   rw [hdOut_eq, hevOut_eq]
   sep_step -- if evOut == 1
   · have htr : isEven = true := by cases isEven; simp at hcond; rfl
@@ -1038,11 +1038,11 @@ def cylExtPlanarBSpec (w : ℕ) : Spec CylPlanarBData where
       v = 0 ∧
       ∃ hd_out : d_out < 2 * x.P_0.m, ∃ hd_in : d_in < 2 * x.P_0.m,
         let f_out : Fin x.P_0.toMap.F :=
-          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_in : Fin x.P_0.toMap.F :=
-          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         x.P_0.toMap.faceLength f_out = x.Ω_T.length ∧
         (∀ i : Fin x.Ω_T.length, x.vOldArr.getD (x.P_0.origin ((x.P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = x.Ω_T[i]) ∧
         x.P_0.toMap.faceLength f_in = x.A.rim.length ∧
@@ -1089,52 +1089,52 @@ theorem cylExtPlanarB_meets {w : ℕ} {p : Program} {f outRimP markPackP inRimP 
   have hC4 : 4 ≤ x.A.rim.length := hA.2.2.1.1
   have hC_nd : x.A.rim.Nodup := hA.2.2.1.2.1
   have hΩ_consec : ConsecutiveOnSites x.Ω_T (x.Ω_T.getD 0 0) (x.Ω_T.getD 1 0) := by
-    refine ⟨⟨0, by omega⟩, Or.inl ⟨?_, ?_⟩⟩
-    · exact List.getD_eq_getElem _ _ (by omega)
-    · rw [List.getD_eq_getElem _ _ (by omega)]
-      congr 1; exact (Nat.mod_eq_of_lt (by omega)).symm
-  have hΩ0_mem : x.Ω_T.getD 0 0 ∈ x.Ω_T := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-  have hΩ1_mem : x.Ω_T.getD 1 0 ∈ x.Ω_T := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    refine ⟨⟨0, by wr_omega⟩, Or.inl ⟨?_, ?_⟩⟩
+    · exact List.getD_eq_getElem _ _ (by wr_omega)
+    · rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      congr 1; exact (Nat.mod_eq_of_lt (by wr_omega)).symm
+  have hΩ0_mem : x.Ω_T.getD 0 0 ∈ x.Ω_T := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+  have hΩ1_mem : x.Ω_T.getD 1 0 ∈ x.Ω_T := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hex_out : ∃ d_0 < 2 * x.P_0.m,
       x.P_0.origin d_0 = x.vNewArr.getD (x.Ω_T.getD 0 0) 0 ∧
       x.P_0.target d_0 = x.vNewArr.getD (x.Ω_T.getD 1 0) 0 := by
     have h0 := hΩ_info _ hΩ0_mem
     have h1 := hΩ_info _ hΩ1_mem
     exact hP0_adj _ h0.2.2.1 _ h1.2.2.1 (Or.inr (by dsimp only; rw [h0.2.2.2, h1.2.2.2]; exact hΩ_consec))
-  have hC0_mem : x.A.rim.getD 0 0 ∈ x.A.rim := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-  have hC1_mem : x.A.rim.getD 1 0 ∈ x.A.rim := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+  have hC0_mem : x.A.rim.getD 0 0 ∈ x.A.rim := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+  have hC1_mem : x.A.rim.getD 1 0 ∈ x.A.rim := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hex_in : ∃ d_in < 2 * x.P_0.m,
       x.P_0.origin d_in = x.vNewArr.getD (x.A.rim.getD 0 0) 0 ∧
       x.P_0.target d_in = x.vNewArr.getD (x.A.rim.getD 1 0) 0 := by
     have h0 := hC_info _ hC0_mem
     have h1 := hC_info _ hC1_mem
-    obtain ⟨he_m, he_lt, hcyc_e⟩ := hA.2.2.1.2.2.2.2.2 ⟨0, by omega⟩
+    obtain ⟨he_m, he_lt, hcyc_e⟩ := hA.2.2.1.2.2.2.2.2 ⟨0, by wr_omega⟩
     have hne01 : x.A.rim.getD 0 0 ≠ x.A.rim.getD 1 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-      intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hC_nd).mp hEq) (by omega)
-    have hmod1 : (0 + 1) % x.A.rim.length = 1 := Nat.mod_eq_of_lt (by omega)
-    set eid := x.A.rimEdges.getD 0 0
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+      intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hC_nd).mp hEq) (by wr_omega)
+    have hmod1 : (0 + 1) % x.A.rim.length = 1 := Nat.mod_eq_of_lt (by wr_omega)
+    wr_set eid := x.A.rimEdges.getD 0 0
     have hjoinF : Joins ((rimAugGraph x.T x.Ω_T).edge ⟨eid, he_m⟩)
         (x.A.rim.getD 0 0) (x.A.rim.getD 1 0) := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       dsimp only at hcyc_e
       simpa only [Fin.getElem_fin, hmod1] using hcyc_e
     by_cases hltT : eid < x.T.m
     · have hnotIn : eid ∉ x.A.insideEdges.toFinset := by
         intro hmem
         have heid_mem : eid ∈ x.A.rimEdges := by
-          dsimp only [eid]; rw [List.getD_eq_getElem _ _ (by rw [hA.2.2.1.2.2.2.1]; omega)]
+          dsimp only [eid]; rw [List.getD_eq_getElem _ _ (by rw [hA.2.2.1.2.2.2.1]; wr_omega)]
           exact List.getElem_mem _
         exact Finset.disjoint_left.mp hA.2.2.2.2.2.2.2.2.2.1 hmem (List.mem_toFinset.mpr heid_mem)
       have hedge : (rimAugGraph x.T x.Ω_T).edge ⟨eid, he_m⟩ = x.T.edge ⟨eid, hltT⟩ := by
         simp [rimAugGraph, Graph.edge, List.getElem_append_left hltT]
       rw [hedge] at hjoinF
       exact hP0_adj _ h0.2.2.1 _ h1.2.2.1 (Or.inl (by dsimp only; rw [h0.2.2.2, h1.2.2.2]; exact ⟨hne01, ⟨eid, hltT⟩, hnotIn, hjoinF⟩))
-    · have hidx : eid - x.T.m < x.Ω_T.length := by omega
+    · have hidx : eid - x.T.m < x.Ω_T.length := by wr_omega
       have hfin : (⟨eid, he_m⟩ : Fin (rimAugGraph x.T x.Ω_T).m) =
-          ⟨x.T.m + (eid - x.T.m), by rw [rimAugGraph_m]; omega⟩ := Fin.ext (by dsimp only; omega)
+          ⟨x.T.m + (eid - x.T.m), by rw [rimAugGraph_m]; wr_omega⟩ := Fin.ext (by dsimp only; wr_omega)
       have hedge : (rimAugGraph x.T x.Ω_T).edge ⟨eid, he_m⟩ =
-          (x.Ω_T[eid - x.T.m]'hidx, x.Ω_T[(eid - x.T.m + 1) % x.Ω_T.length]'(Nat.mod_lt _ (by omega))) := by
+          (x.Ω_T[eid - x.T.m]'hidx, x.Ω_T[(eid - x.T.m + 1) % x.Ω_T.length]'(Nat.mod_lt _ (by wr_omega))) := by
         rw [hfin]; exact rimAugGraph_edge_flagged hidx
       rw [hedge] at hjoinF
       exact hP0_adj _ h0.2.2.1 _ h1.2.2.1
@@ -1147,8 +1147,8 @@ theorem cylExtPlanarB_meets {w : ℕ} {p : Program} {f outRimP markPackP inRimP 
       x.P_0.target d_0 = x.vNewArr.getD (x.Ω_T.getD 1 0) 0 →
       ∃ isEven : Bool,
         let f_out : Fin x.P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         x.P_0.toMap.faceLength f_out = x.Ω_T.length ∧
         ∀ i : Fin x.Ω_T.length, x.vOldArr.getD (x.P_0.origin ((x.P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = x.Ω_T[i] := by
     intro d_0 hd_0 ho0 ht0
@@ -1156,10 +1156,10 @@ theorem cylExtPlanarB_meets {w : ℕ} {p : Program} {f outRimP markPackP inRimP 
     exact (hP0_rims d_0 hd_0 ho0 ht0 d_in0 hd_in0 hoi0 hti0).1
   sep_apply cylPosRotBufAssn_split_4 p0Buf x.nExt x.mExt x.P_0
   have hp0' : p0Buf + (2 * x.nExt + 11 * x.mExt + 5) < 2 ^ w := hp0Fit
-  sep_step; have hpO_eq : p0Off = p0Buf + 2 * x.mExt := by omega
-  sep_step; have hpR_eq : p0Rot = p0Buf + 2 * x.mExt + x.nExt + 1 := by omega
-  sep_step; have hpN_eq : p0Next = p0Buf + 4 * x.mExt + x.nExt + 1 := by omega
-  sep_step; have hpG_eq : p0Orig = p0Buf + 8 * x.mExt + x.nExt + 1 := by omega
+  sep_step; have hpO_eq : p0Off = p0Buf + 2 * x.mExt := by wr_omega
+  sep_step; have hpR_eq : p0Rot = p0Buf + 2 * x.mExt + x.nExt + 1 := by wr_omega
+  sep_step; have hpN_eq : p0Next = p0Buf + 4 * x.mExt + x.nExt + 1 := by wr_omega
+  sep_step; have hpG_eq : p0Orig = p0Buf + 8 * x.mExt + x.nExt + 1 := by wr_omega
   rw [hpO_eq, hpR_eq, hpN_eq, hpG_eq]
   sep_step from (x.Ω_T, x.nExt, (fun i => x.vOldArr.getD i 0), (fun u => x.vNewArr.getD u 0), x.vNewArr, x.P_0)
     with hrOut_ex -- rOut := outRimP(...)
@@ -1167,16 +1167,16 @@ theorem cylExtPlanarB_meets {w : ℕ} {p : Program} {f outRimP markPackP inRimP 
   sep_step from (x.P_0, d_0, isEven, x.Ω_T.length) -- markPackP(...)
   have hinner_ctx : ∃ hd_out' : d_0 < 2 * x.P_0.m,
       let f_out : Fin x.P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       x.P_0.toMap.faceLength f_out = x.Ω_T.length ∧
       ∀ d_in (hd_in : d_in < 2 * x.P_0.m),
         x.P_0.origin d_in = x.vNewArr.getD (x.A.rim.getD 0 0) 0 →
         x.P_0.target d_in = x.vNewArr.getD (x.A.rim.getD 1 0) 0 →
         ∃ isEven_in : Bool,
           let f_in : Fin x.P_0.toMap.F :=
-            if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-            else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+            if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+            else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
           x.P_0.toMap.faceLength f_in = x.A.rim.length ∧
           (∀ i : Fin x.A.rim.length, x.vOldArr.getD (x.P_0.origin ((x.P_0.toMap.faceStep^[i.1] f_in).1 / 2)) 0 = x.A.rim[i]) ∧
           ¬ x.P_0.toMap.SameFace f_out f_in :=
@@ -1246,11 +1246,11 @@ def cylExtPlanarABSpec (w : ℕ) : Spec CylPlanarAData where
       CylP0Props x.T x.Ω_T x.d x.A x.nExt (fun i => x.vOldArr.getD i 0) (fun u => x.vNewArr.getD u 0) P_0 ∧
       ∃ hd_out : d_out < 2 * P_0.m, ∃ hd_in : d_in < 2 * P_0.m,
         let f_out : Fin P_0.toMap.F :=
-          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_in : Fin P_0.toMap.F :=
-          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out = x.Ω_T.length ∧
         (∀ i : Fin x.Ω_T.length, x.vOldArr.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = x.Ω_T[i]) ∧
         P_0.toMap.faceLength f_in = x.A.rim.length ∧
@@ -1277,7 +1277,7 @@ theorem cylExtPlanarAB_meets {w : ℕ} {p : Program} {f planAP planBP : ℕ}
     (fun (o : Outcome) (_ : Regs) =>
       (cylExtPlanarABSpec w).post x
         [hRawPtr, x.nExt, x.capE, planScr, p0Buf, vNewPtr, omPtr, x.Ω_T.length, cPtr, x.A.rim.length, isOutBuf, slot] o.value) = postFn
-  set H_raw := cylExtRawGraph x.T x.Ω_T x.A.rim x.ehMark x.vNewArr x.nExt
+  wr_set H_raw := cylExtRawGraph x.T x.Ω_T x.A.rim x.ehMark x.vNewArr x.nExt
   sep_apply (show cylPlanarABRoAssn hRawPtr vNewPtr omPtr cPtr H_raw x.vNewArr x.Ω_T x.A.rim =
       Assn.list hRawPtr H_raw.encode * Assn.list vNewPtr x.vNewArr * Assn.list omPtr x.Ω_T * Assn.list cPtr x.A.rim from rfl)
   sep_step from x with hm0_le hmExt_le hP0_props -- m0 := planAP(...)
@@ -1285,10 +1285,10 @@ theorem cylExtPlanarAB_meets {w : ℕ} {p : Program} {f planAP planBP : ℕ}
   sep_step -- mExt := mem[slot]
   sep_apply (show Assn.free isOutBuf (2 * x.capE) =
       Assn.free isOutBuf (2 * P_0.m) * Assn.free (isOutBuf + 2 * P_0.m) (2 * x.capE - 2 * P_0.m) by
-    rw [← free_split_s1, Nat.add_sub_of_le (by omega)])
+    rw [← free_split_s1, Nat.add_sub_of_le (by wr_omega)])
   have hp0_mE_fit : p0Buf + p0BufSpace x.nExt mExt < 2 ^ w := by
-    have : p0BufSpace x.nExt mExt ≤ p0BufSpace x.nExt x.capE := by unfold p0BufSpace; omega
-    omega
+    have : p0BufSpace x.nExt mExt ≤ p0BufSpace x.nExt x.capE := by unfold p0BufSpace; wr_omega
+    wr_omega
   sep_step from ⟨x.T, x.Ω_T, x.d, x.A, x.nExt, x.vOldArr, x.vNewArr, mExt, P_0⟩ with hrims -- x := planBP(...)
   sep_apply (show Assn.list hRawPtr H_raw.encode * Assn.list vNewPtr x.vNewArr * Assn.list omPtr x.Ω_T * Assn.list cPtr x.A.rim =
       cylPlanarABRoAssn hRawPtr vNewPtr omPtr cPtr H_raw x.vNewArr x.Ω_T x.A.rim from rfl)
@@ -1296,7 +1296,7 @@ theorem cylExtPlanarAB_meets {w : ℕ} {p : Program} {f planAP planBP : ℕ}
       Assn.block isOutBuf (2 * x.capE) by
     calc _ ≤ Assn.block isOutBuf (2 * P_0.m) * Assn.block (isOutBuf + 2 * P_0.m) (2 * x.capE - 2 * P_0.m) :=
         Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
-      _ = Assn.block isOutBuf (2 * x.capE) := by rw [block_merge_s1 (by omega)]; congr 1; omega)
+      _ = Assn.block isOutBuf (2 * x.capE) := by rw [block_merge_s1 (by wr_omega)]; congr 1; wr_omega)
   subst hPost
   sep_step -- return 0
 
@@ -1391,7 +1391,7 @@ theorem cylExtStage1A_meets {w : ℕ} {p : Program} {f readEhP prepP : ℕ}
   sep_step from A_pad -- ehLen := readEhP(aPtr)
   sep_apply (show Assn.list tPtr T.encode * Assn.list omPtr Ω_T * Assn.list aPtr A_pad.encode =
       cylExtInputAssn tPtr omPtr aPtr T Ω_T A_pad from rfl)
-  have hTn2 : T.n + 2 < 2 ^ w := by unfold cylExtPrepSpace cylExtRawCap at hscrFit; omega
+  have hTn2 : T.n + 2 < 2 ^ w := by unfold cylExtPrepSpace cylExtRawCap at hscrFit; wr_omega
   sep_step from (T, Ω_T, A_pad) -- x := prepP(...)
   subst hPost
   sep_step -- return ehLen
@@ -1467,18 +1467,18 @@ theorem cylExtStage1OutAssn_le_block {scr : ℕ} {T : Graph} {Ω_T : List ℕ} {
     cylExtStage1OutAssn scr T Ω_T A_pad mExt P_0 d_out ev_out d_in ev_in ≤
       Assn.block scr (cylExtStage1Space T.n T.m Ω_T.length A_pad.rim.length A_pad.insideEdges.length) := by
   dsimp only [cylExtStage1OutAssn]
-  set ehLen := A_pad.insideEdges.length
-  set ehFilt := A_pad.insideEdges.filter (· < T.m)
-  set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
-  set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
-  set vOld := cylCompactOld vMark T.n
-  set vNew := cylCompactNew vMark T.n T.n
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set ehFilt := A_pad.insideEdges.filter (· < T.m)
+  wr_set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
+  wr_set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
+  wr_set vOld := cylCompactOld vMark T.n
+  wr_set vNew := cylCompactNew vMark T.n T.n
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
   have hfl_le : ehFilt.length ≤ ehLen := List.length_filter_le ..
   have hmk_len : ehMark.length = T.m := length_markLtPrefix ..
   have hvo_le : vOld.length ≤ T.n := cylCompactOld_length_le ..
   have hvn_len : vNew.length = T.n := cylCompactNew_length ..
-  have hp0_le : p0BufSpace vOld.length mExt ≤ p0BufSpace T.n capE := by unfold p0BufSpace; omega
+  have hp0_le : p0BufSpace vOld.length mExt ≤ p0BufSpace T.n capE := by unfold p0BufSpace; wr_omega
   have hp0_blk : posRotBufAssn (scr + 8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen)
       vOld.length mExt P_0 ≤
       Assn.block (scr + 8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen)
@@ -1486,9 +1486,9 @@ theorem cylExtStage1OutAssn_le_block {scr : ℕ} {T : Graph} {Ω_T : List ℕ} {
     unfold posRotBufAssn
     simp only [mul_assoc]
     refine Assn.pure_mul_le.mpr fun _ => ?_
-    set p0 := scr + 8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+    wr_set p0 := scr + 8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
     have h1 := Assn.list_le_block (a := p0) (l := edgeCells P_0.ends) (n := 2 * P_0.m)
-      (by rw [length_edgeCells, hP0.ends_len]; omega)
+      (by rw [length_edgeCells, hP0.ends_len]; wr_omega)
     have h2 := Assn.list_le_block (a := p0 + 2 * mExt) (l := posRotOffsets P_0) (n := vOld.length + 1)
       (by rw [posRotOffsets, length_offsets, hPn])
     have h3 := Assn.list_le_block (a := p0 + 2 * mExt + vOld.length + 1) (l := P_0.rot.flatten) (n := 2 * P_0.m)
@@ -1529,11 +1529,11 @@ theorem cylExtStage1OutAssn_le_block {scr : ℕ} {T : Graph} {Ω_T : List ℕ} {
             (Assn.mul_le_mul_of_le h6 le_rfl)))))))))
     refine le_trans hstep (le_of_eq ?_)
     simp only [← mul_assoc]
-    rw [block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-      block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-      block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-      block_merge_s1 (by omega), block_merge_s1 (by omega)]
-    congr 1; unfold p0BufSpace; omega
+    rw [block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+      block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+      block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+      block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega)]
+    congr 1; unfold p0BufSpace; wr_omega
   have hs0 : (scr ↦ ehFilt.length) ≤ Assn.block scr 1 := ptsto_le_block_s1
   have hs1 : (scr + 1 ↦ vOld.length) ≤ Assn.block (scr + 1) 1 := ptsto_le_block_s1
   have hs2 : (scr + 2 ↦ mExt) ≤ Assn.block (scr + 2) 1 := ptsto_le_block_s1
@@ -1565,13 +1565,13 @@ theorem cylExtStage1OutAssn_le_block {scr : ℕ} {T : Graph} {Ω_T : List ℕ} {
                   (Assn.mul_le_mul_of_le hs0 hs1) hs2) hs3) hs4) hs5) le_rfl) hb1) le_rfl) hb2)
               hb3) le_rfl) hb4) le_rfl) hp0_blk) le_rfl) le_rfl
     _ = _ := by
-      rw [block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-        block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-        block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-        block_merge_s1 (by omega), block_merge_s1 (by omega), block_merge_s1 (by omega),
-        block_merge_s1 (by omega), block_merge_s1 (by unfold cylExtPrepSpace; omega),
-        block_merge_s1 (by unfold cylExtPrepSpace; omega), block_merge_s1 (by unfold cylExtPrepSpace; omega)]
-      congr 1; unfold cylExtStage1Space cylExtPrepSpace; dsimp only [capE] at *; omega
+      rw [block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+        block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+        block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+        block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega),
+        block_merge_s1 (by wr_omega), block_merge_s1 (by unfold cylExtPrepSpace; wr_omega),
+        block_merge_s1 (by unfold cylExtPrepSpace; wr_omega), block_merge_s1 (by unfold cylExtPrepSpace; wr_omega)]
+      congr 1; unfold cylExtStage1Space cylExtPrepSpace; dsimp only [capE] at *; wr_omega
 
 def cylExtStage1Spec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ × RimAnswer) where
   pre := fun (T, Ω_T, d, pad, A_pad) args => ⨆ (tPtr : ℕ) (aPtr : ℕ) (omPtr : ℕ) (scr : ℕ),
@@ -1596,11 +1596,11 @@ def cylExtStage1Spec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ × RimAns
       CylP0Props T Ω_T d A vOld.length (fun i => vOld.getD i 0) (fun u => vNew.getD u 0) P_0 ∧
       ∃ hd_out : d_out < 2 * P_0.m, ∃ hd_in : d_in < 2 * P_0.m,
         let f_out : Fin P_0.toMap.F :=
-          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_in : Fin P_0.toMap.F :=
-          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out = Ω_T.length ∧
         (∀ i : Fin Ω_T.length, vOld.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = Ω_T[i]) ∧
         P_0.toMap.faceLength f_in = A.rim.length ∧
@@ -1706,18 +1706,18 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
     cylExtInputAssn tPtr omPtr aPtr T Ω_T A_pad *
     cylExtStage1OutAssn scr T Ω_T A_pad mExt P_0 d_out ev_out d_in ev_in := by
   dsimp only
-  set ehLen := A_pad.insideEdges.length
-  set ehFilt := A_pad.insideEdges.filter (· < T.m)
-  set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
-  set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
-  set vOld := cylCompactOld vMark T.n
-  set vNew := cylCompactNew vMark T.n T.n
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
-  set prepBuf := scr + 8
-  set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
-  set planScr := p0Buf + p0BufSpace T.n capE
-  set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
-  set H_raw := cylExtRawGraph T Ω_T A_pad.rim ehMark vNew vOld.length
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set ehFilt := A_pad.insideEdges.filter (· < T.m)
+  wr_set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
+  wr_set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
+  wr_set vOld := cylCompactOld vMark T.n
+  wr_set vNew := cylCompactNew vMark T.n T.n
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set prepBuf := scr + 8
+  wr_set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+  wr_set planScr := p0Buf + p0BufSpace T.n capE
+  wr_set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
+  wr_set H_raw := cylExtRawGraph T Ω_T A_pad.rim ehMark vNew vOld.length
   have h1 : Assn.free (scr + 6) 2 ≤ Assn.block (scr + 6) 2 := Assn.free_le_block (scr + 6) 2
   have h2 :
       Assn.block (prepBuf + ehLen + T.m + 2 * T.n) T.n *
@@ -1728,18 +1728,18 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
     have hb := Assn.list_le_block (a := prepBuf + ehLen + T.m + 3 * T.n) (l := H_raw.encode) rfl
     calc _ ≤ _ := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hb) le_rfl
       _ = _ := by
-        rw [block_merge_s1 (by omega), block_merge_s1 (by omega)]
-        congr 1; omega
+        rw [block_merge_s1 (by wr_omega), block_merge_s1 (by wr_omega)]
+        congr 1; wr_omega
   have h3 :
       Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace vOld.length capE - p0BufSpace vOld.length mExt) *
       Assn.free (p0Buf + p0BufSpace vOld.length capE) (p0BufSpace T.n capE - p0BufSpace vOld.length capE) ≤
       Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace T.n capE - p0BufSpace vOld.length mExt) := by
-    have hp1 : p0BufSpace vOld.length mExt ≤ p0BufSpace vOld.length capE := by unfold p0BufSpace; omega
-    have hp2 : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; omega
+    have hp1 : p0BufSpace vOld.length mExt ≤ p0BufSpace vOld.length capE := by unfold p0BufSpace; wr_omega
+    have hp2 : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; wr_omega
     calc _ ≤ _ := Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
       _ = _ := by
-        rw [block_merge_s1 (by omega)]
-        congr 1; omega
+        rw [block_merge_s1 (by wr_omega)]
+        congr 1; wr_omega
   have h4 :
       Assn.block planScr (cylPlanarAScrSpace vOld.length capE) *
       Assn.free (planScr + cylPlanarAScrSpace vOld.length capE)
@@ -1747,7 +1747,7 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
       Assn.block isOutBuf (2 * capE) ≤
       Assn.block planScr (cylPlanarAScrSpace T.n capE + 2 * capE) := by
     have hpl_le : cylPlanarAScrSpace vOld.length capE ≤ cylPlanarAScrSpace T.n capE := by
-      unfold cylPlanarAScrSpace planaritySpace; omega
+      unfold cylPlanarAScrSpace planaritySpace; wr_omega
     calc _ ≤ _ := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)) le_rfl
       _ = _ := by
         rw [block_merge_s1 rfl, Nat.add_sub_of_le hpl_le, block_merge_s1 rfl]
@@ -1778,21 +1778,21 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
     rw [hl]
     exact Assn.mul_le_mul_of_le le_rfl h2
   -- Group into ≤ 10 top-level opaque variables so `ac_rfl` is instant!
-  set gSlots := (scr ↦ ehFilt.length) * (scr + 1 ↦ vOld.length)
-  set gSlots2 := (scr + 2 ↦ mExt) * (scr + 3 ↦ P_0.m) * (scr + 4 ↦ 2 * d_out + ev_out.toNat) * (scr + 5 ↦ 2 * d_in + ev_in.toNat)
-  set gRo := Assn.list omPtr Ω_T * Assn.list (aPtr + 1) A_pad.rim
-  set gP0 := posRotBufAssn p0Buf vOld.length mExt P_0
-  set aF6 := Assn.free (scr + 6) 2
-  set aIK := cylExtInputKeepAssn tPtr aPtr T A_pad
-  set aPK := cylExtPrepKeepAssn prepBuf T Ω_T A_pad
-  set aFP0 := Assn.free (p0Buf + p0BufSpace vOld.length capE) (p0BufSpace T.n capE - p0BufSpace vOld.length capE)
-  set aFPl := Assn.free (planScr + cylPlanarAScrSpace vOld.length capE)
+  wr_set gSlots := (scr ↦ ehFilt.length) * (scr + 1 ↦ vOld.length)
+  wr_set gSlots2 := (scr + 2 ↦ mExt) * (scr + 3 ↦ P_0.m) * (scr + 4 ↦ 2 * d_out + ev_out.toNat) * (scr + 5 ↦ 2 * d_in + ev_in.toNat)
+  wr_set gRo := Assn.list omPtr Ω_T * Assn.list (aPtr + 1) A_pad.rim
+  wr_set gP0 := posRotBufAssn p0Buf vOld.length mExt P_0
+  wr_set aF6 := Assn.free (scr + 6) 2
+  wr_set aIK := cylExtInputKeepAssn tPtr aPtr T A_pad
+  wr_set aPK := cylExtPrepKeepAssn prepBuf T Ω_T A_pad
+  wr_set aFP0 := Assn.free (p0Buf + p0BufSpace vOld.length capE) (p0BufSpace T.n capE - p0BufSpace vOld.length capE)
+  wr_set aFPl := Assn.free (planScr + cylPlanarAScrSpace vOld.length capE)
     (cylPlanarAScrSpace T.n capE - cylPlanarAScrSpace vOld.length capE)
-  set aHR := Assn.list (prepBuf + ehLen + T.m + 3 * T.n) H_raw.encode
-  set aVN := Assn.list (prepBuf + ehLen + T.m + T.n) vNew
-  set aBPl := Assn.block planScr (cylPlanarAScrSpace vOld.length capE)
-  set aBP0 := Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace vOld.length capE - p0BufSpace vOld.length mExt)
-  set aBIO := Assn.block isOutBuf (2 * capE)
+  wr_set aHR := Assn.list (prepBuf + ehLen + T.m + 3 * T.n) H_raw.encode
+  wr_set aVN := Assn.list (prepBuf + ehLen + T.m + T.n) vNew
+  wr_set aBPl := Assn.block planScr (cylPlanarAScrSpace vOld.length capE)
+  wr_set aBP0 := Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace vOld.length capE - p0BufSpace vOld.length mExt)
+  wr_set aBIO := Assn.block isOutBuf (2 * capE)
   have hfr_eq : cylS1FrameAssn scr tPtr aPtr T Ω_T A_pad = gSlots * aF6 * aIK * aPK * aFP0 * aFPl := rfl
   have hro_eq : cylPlanarABRoAssn (prepBuf + ehLen + T.m + 3 * T.n) (prepBuf + ehLen + T.m + T.n) omPtr (aPtr + 1)
         H_raw vNew Ω_T A_pad.rim = aHR * aVN * gRo := by
@@ -1833,7 +1833,7 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
   rw [hinp_eq]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.mul_le_mul_of_le le_rfl h1) hprep_part) h3) h4) (le_of_eq ?_)
-  set gPrep := Assn.list prepBuf ehFilt * Assn.block (prepBuf + ehFilt.length) (ehLen - ehFilt.length) *
+  wr_set gPrep := Assn.list prepBuf ehFilt * Assn.block (prepBuf + ehFilt.length) (ehLen - ehFilt.length) *
       Assn.list (prepBuf + ehLen) ehMark * Assn.list (prepBuf + ehLen + T.m) vOld *
       Assn.block (prepBuf + ehLen + T.m + vOld.length) (T.n - vOld.length)
   have hout_eq : cylExtStage1OutAssn scr T Ω_T A_pad mExt P_0 d_out ev_out d_in ev_in =
@@ -1846,10 +1846,10 @@ private lemma cylExtStage1_collapse_out {scr tPtr omPtr aPtr : ℕ} {T : Graph} 
     dsimp only [gSlots, gSlots2, gPrep, gP0, aVN, ehLen, ehFilt, ehMark, vMark, vOld, vNew, capE, prepBuf, p0Buf, planScr]
     simp only [mul_assoc]
   rw [hout_eq]
-  set b6 := Assn.block (scr + 6) 2
-  set bR := Assn.block (prepBuf + ehLen + T.m + 2 * T.n) (T.n + cylExtRawCap T.m Ω_T.length A_pad.rim.length)
-  set bP := Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace T.n capE - p0BufSpace vOld.length mExt)
-  set bS := Assn.block planScr (cylPlanarAScrSpace T.n capE + 2 * capE)
+  wr_set b6 := Assn.block (scr + 6) 2
+  wr_set bR := Assn.block (prepBuf + ehLen + T.m + 2 * T.n) (T.n + cylExtRawCap T.m Ω_T.length A_pad.rim.length)
+  wr_set bP := Assn.block (p0Buf + p0BufSpace vOld.length mExt) (p0BufSpace T.n capE - p0BufSpace vOld.length mExt)
+  wr_set bS := Assn.block planScr (cylPlanarAScrSpace T.n capE + 2 * capE)
   have hfin : ∀ i s1 s2 vn gp b6_ gp_ br bp bs : Assn,
       i * (s1 * s2 * vn * gp) * b6_ * (gp_ * br) * bp * bs =
       i * (s1 * s2 * b6_ * gp_ * vn * br * gp * bp * bs) := by
@@ -1884,40 +1884,40 @@ private lemma cylExtStage1_pack_ab {scr tPtr omPtr aPtr : ℕ} {T : Graph} {Ω_T
     Assn.free isOutBuf (2 * capE) *
     (scr + 2 ↦ 0) * (scr + 3 ↦ 0) * (scr + 4 ↦ 0) * (scr + 5 ↦ 0) := by
   dsimp only
-  set ehLen := A_pad.insideEdges.length
-  set ehFilt := A_pad.insideEdges.filter (· < T.m)
-  set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
-  set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
-  set vOld := cylCompactOld vMark T.n
-  set vNew := cylCompactNew vMark T.n T.n
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
-  set prepBuf := scr + 8
-  set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
-  set planScr := p0Buf + p0BufSpace T.n capE
-  set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
-  have hp0_le_n : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; omega
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set ehFilt := A_pad.insideEdges.filter (· < T.m)
+  wr_set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
+  wr_set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
+  wr_set vOld := cylCompactOld vMark T.n
+  wr_set vNew := cylCompactNew vMark T.n T.n
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set prepBuf := scr + 8
+  wr_set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+  wr_set planScr := p0Buf + p0BufSpace T.n capE
+  wr_set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
+  have hp0_le_n : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; wr_omega
   have hpl_le_n : cylPlanarAScrSpace vOld.length capE ≤ cylPlanarAScrSpace T.n capE := by
-    unfold cylPlanarAScrSpace planaritySpace; omega
-  set gSlots := (scr ↦ ehFilt.length) * (scr + 1 ↦ vOld.length)
-  set gSlots2 := (scr + 2 ↦ 0) * (scr + 3 ↦ 0) * (scr + 4 ↦ 0) * (scr + 5 ↦ 0)
-  set aF6 := Assn.free (scr + 6) 2
-  set aIK := cylExtInputKeepAssn tPtr aPtr T A_pad
-  set aPK := cylExtPrepKeepAssn prepBuf T Ω_T A_pad
-  set aRo := Assn.list omPtr Ω_T * Assn.list (aPtr + 1) A_pad.rim
-  set aHR := Assn.list (prepBuf + ehLen + T.m + 3 * T.n) (cylExtRawGraph T Ω_T A_pad.rim ehMark vNew vOld.length).encode
-  set aVN := Assn.list (prepBuf + ehLen + T.m + T.n) vNew
-  set aP0 := Assn.free p0Buf (p0BufSpace vOld.length capE)
-  set aFP0 := Assn.free (p0Buf + p0BufSpace vOld.length capE) (p0BufSpace T.n capE - p0BufSpace vOld.length capE)
-  set aPl := Assn.free planScr (cylPlanarAScrSpace vOld.length capE)
-  set aFPl := Assn.free (planScr + cylPlanarAScrSpace vOld.length capE)
+    unfold cylPlanarAScrSpace planaritySpace; wr_omega
+  wr_set gSlots := (scr ↦ ehFilt.length) * (scr + 1 ↦ vOld.length)
+  wr_set gSlots2 := (scr + 2 ↦ 0) * (scr + 3 ↦ 0) * (scr + 4 ↦ 0) * (scr + 5 ↦ 0)
+  wr_set aF6 := Assn.free (scr + 6) 2
+  wr_set aIK := cylExtInputKeepAssn tPtr aPtr T A_pad
+  wr_set aPK := cylExtPrepKeepAssn prepBuf T Ω_T A_pad
+  wr_set aRo := Assn.list omPtr Ω_T * Assn.list (aPtr + 1) A_pad.rim
+  wr_set aHR := Assn.list (prepBuf + ehLen + T.m + 3 * T.n) (cylExtRawGraph T Ω_T A_pad.rim ehMark vNew vOld.length).encode
+  wr_set aVN := Assn.list (prepBuf + ehLen + T.m + T.n) vNew
+  wr_set aP0 := Assn.free p0Buf (p0BufSpace vOld.length capE)
+  wr_set aFP0 := Assn.free (p0Buf + p0BufSpace vOld.length capE) (p0BufSpace T.n capE - p0BufSpace vOld.length capE)
+  wr_set aPl := Assn.free planScr (cylPlanarAScrSpace vOld.length capE)
+  wr_set aFPl := Assn.free (planScr + cylPlanarAScrSpace vOld.length capE)
     (cylPlanarAScrSpace T.n capE - cylPlanarAScrSpace vOld.length capE)
-  set aIO := Assn.free isOutBuf (2 * capE)
+  wr_set aIO := Assn.free isOutBuf (2 * capE)
   have h6 : Assn.free (scr + 2) 6 = gSlots2 * aF6 := by
     dsimp only [gSlots2, aF6]; simp [Assn.free, Assn.list]; ac_rfl
   have hTail : Assn.free p0Buf (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE) =
       (aP0 * aFP0) * (aPl * aFPl) * aIO := by
     rw [show p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE =
-        p0BufSpace T.n capE + (cylPlanarAScrSpace T.n capE + 2 * capE) by omega,
+        p0BufSpace T.n capE + (cylPlanarAScrSpace T.n capE + 2 * capE) by wr_omega,
       free_split_s1, show p0Buf + p0BufSpace T.n capE = planScr from rfl,
       free_split_s1, show planScr + cylPlanarAScrSpace T.n capE = isOutBuf from rfl]
     have hA : Assn.free p0Buf (p0BufSpace T.n capE) = aP0 * aFP0 := by
@@ -1976,11 +1976,11 @@ def cylExtStage1BSpec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ × RimAn
       CylP0Props T Ω_T d A vOld.length (fun i => vOld.getD i 0) (fun u => vNew.getD u 0) P_0 ∧
       ∃ hd_out : d_out < 2 * P_0.m, ∃ hd_in : d_in < 2 * P_0.m,
         let f_out : Fin P_0.toMap.F :=
-          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_in : Fin P_0.toMap.F :=
-          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out = Ω_T.length ∧
         (∀ i : Fin Ω_T.length, vOld.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = Ω_T[i]) ∧
         P_0.toMap.faceLength f_in = A.rim.length ∧
@@ -2029,11 +2029,11 @@ def cylExtStage1BCallSpec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ × R
       CylP0Props T Ω_T d A vOld.length (fun i => vOld.getD i 0) (fun u => vNew.getD u 0) P_0 ∧
       ∃ hd_out : d_out < 2 * P_0.m, ∃ hd_in : d_in < 2 * P_0.m,
         let f_out : Fin P_0.toMap.F :=
-          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_in : Fin P_0.toMap.F :=
-          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+          if ev_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out = Ω_T.length ∧
         (∀ i : Fin Ω_T.length, vOld.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = Ω_T[i]) ∧
         P_0.toMap.faceLength f_in = A.rim.length ∧
@@ -2068,14 +2068,14 @@ theorem cylExtStage1BCall_meets {w : ℕ} {p : Program} {f planABP : ℕ}
            p0BufSpace T.n (T.m + 2 * Ω_T.length + 2 * A_pad.rim.length) +
            cylPlanarAScrSpace T.n (T.m + 2 * Ω_T.length + 2 * A_pad.rim.length),
          A_pad.rim.length] o.value) = postFn
-  set A := unpadRimAnswer T.m pad A_pad
+  wr_set A := unpadRimAnswer T.m pad A_pad
   have hA : A.IsValid T Ω_T d := unpadRimAnswer_isValid hS hΩ4 hA_pad
-  set ehLen := A_pad.insideEdges.length
-  set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
-  set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
-  set vOld := cylCompactOld vMark T.n
-  set vNew := cylCompactNew vMark T.n T.n
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set ehMark := markLtPrefix T.m A_pad.insideEdges ehLen
+  wr_set vMark := extMarksList T.n A_pad.insideVerts A_pad.rim
+  wr_set vOld := cylCompactOld vMark T.n
+  wr_set vNew := cylCompactNew vMark T.n T.n
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
   have ⟨hvo_le, hvn_len, hvOld_mem, hvNew_vOld, hvOld_vNew⟩ := cylCompact_ext_props (T := T) (A := A)
   change vOld.length ≤ T.n at hvo_le
   change vNew.length = T.n at hvn_len
@@ -2085,10 +2085,10 @@ theorem cylExtStage1BCall_meets {w : ℕ} {p : Program} {f planABP : ℕ}
     rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getElem_map, List.getElem_range]
     simp only [List.mem_filter, decide_eq_true_eq, hj, and_true]
     split_ifs with h <;> simp [h]
-  set prepBuf := scr + 8
-  set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
-  set planScr := p0Buf + p0BufSpace T.n capE
-  set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
+  wr_set prepBuf := scr + 8
+  wr_set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+  wr_set planScr := p0Buf + p0BufSpace T.n capE
+  wr_set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
   have hscr_unfold : scr + (8 + (ehLen + T.m + 3 * T.n + (2 + 2 * T.m + 4 * Ω_T.length + 4 * A_pad.rim.length)) +
       (2 * T.n + 11 * capE + 5) +
       ((T.n + 3 + 4 * capE) + (2 + 3 * capE + (T.n + 2)) + (T.n + 3 + 4 * capE) + 64 * (T.n + 2 + capE + 2)) +
@@ -2108,30 +2108,30 @@ theorem cylExtStage1BCall_meets {w : ℕ} {p : Program} {f planABP : ℕ}
     have hes := extNonLoopEdgesPrefix_length_le T ehMark vNew T.m
     change (extNonLoopEdgesPrefix T ehMark vNew T.edges.length).length ≤ T.edges.length at hes
     simp only [cylExtRawGraph, Graph.m, List.length_append, length_rimAndSpokeEdgesPrefix, A, unpadRimAnswer, capE]
-    omega
+    wr_omega
   have hRaw_enc_le : (cylExtRawGraph T Ω_T A.rim ehMark vNew vOld.length).encode.length ≤
       cylExtRawCap T.m Ω_T.length A_pad.rim.length := by
-    rw [graph_encode_len_s1]; unfold cylExtRawCap; dsimp only [capE] at hRaw_m; omega
+    rw [graph_encode_len_s1]; unfold cylExtRawCap; dsimp only [capE] at hRaw_m; wr_omega
   have hRawFit : prepBuf + ehLen + T.m + 3 * T.n + (cylExtRawGraph T Ω_T A.rim ehMark vNew vOld.length).encode.length < 2 ^ w := by
-    unfold cylExtRawCap at hRaw_enc_le; dsimp only [prepBuf]; omega
+    unfold cylExtRawCap at hRaw_enc_le; dsimp only [prepBuf]; wr_omega
   have hA_len := length_rimAnswer_encode A_pad
   have hpl_le_n : cylPlanarAScrSpace vOld.length capE ≤ cylPlanarAScrSpace T.n capE := by
-    unfold cylPlanarAScrSpace planaritySpace; omega
-  have hp0_le_n : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; omega
+    unfold cylPlanarAScrSpace planaritySpace; wr_omega
+  have hp0_le_n : p0BufSpace vOld.length capE ≤ p0BufSpace T.n capE := by unfold p0BufSpace; wr_omega
   have hplFit : planScr + cylPlanarAScrSpace vOld.length capE < 2 ^ w := by
     have h1 : planScr + cylPlanarAScrSpace T.n capE < 2 ^ w := by
-      dsimp only [planScr, p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap p0BufSpace cylPlanarAScrSpace planaritySpace; omega
-    omega
+      dsimp only [planScr, p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap p0BufSpace cylPlanarAScrSpace planaritySpace; wr_omega
+    wr_omega
   have hp0Fit : p0Buf + p0BufSpace vOld.length capE < 2 ^ w := by
     have h1 : p0Buf + p0BufSpace T.n capE < 2 ^ w := by
-      dsimp only [p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap p0BufSpace; omega
-    omega
+      dsimp only [p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap p0BufSpace; wr_omega
+    wr_omega
   have hdisj_pl : planScr + cylPlanarAScrSpace vOld.length capE ≤ p0Buf ∨ p0Buf + p0BufSpace vOld.length capE ≤ planScr := by
-    right; dsimp only [planScr]; omega
-  have haRimFit : aPtr + 1 + A.rim.length < 2 ^ w := by dsimp only [A, unpadRimAnswer]; omega
+    right; dsimp only [planScr]; wr_omega
+  have haRimFit : aPtr + 1 + A.rim.length < 2 ^ w := by dsimp only [A, unpadRimAnswer]; wr_omega
   have hisOFit : isOutBuf + 2 * capE < 2 ^ w := by
     dsimp only [isOutBuf, planScr, p0Buf, prepBuf]
-    unfold cylExtPrepSpace cylExtRawCap p0BufSpace cylPlanarAScrSpace planaritySpace; omega
+    unfold cylExtPrepSpace cylExtRawCap p0BufSpace cylPlanarAScrSpace planaritySpace; wr_omega
   sep_step from ⟨T, Ω_T, d, A, vOld.length, vOld, vNew, ehMark, capE⟩ with _ hm0_le hmExt_le hP0_props hrims -- planABP(...)
   have hcol := cylExtStage1_collapse_out (scr := scr) (tPtr := tPtr) (omPtr := omPtr) (aPtr := aPtr)
     (T := T) (Ω_T := Ω_T) (A_pad := A_pad)
@@ -2156,24 +2156,24 @@ theorem cylExtStage1B_meets {w : ℕ} {p : Program} {f callP : ℕ}
     (fun (o : Outcome) (_ : Regs) =>
       (cylExtStage1BSpec w).post (T, Ω_T, d, pad, A_pad)
         [tPtr, aPtr, omPtr, Ω_T.length, scr, T.n, T.m, A_pad.rim.length, A_pad.insideEdges.length] o.value) = postFn
-  set ehLen := A_pad.insideEdges.length
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
-  set prepBuf := scr + 8
-  set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
-  set planScr := p0Buf + p0BufSpace T.n capE
-  set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set prepBuf := scr + 8
+  wr_set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+  wr_set planScr := p0Buf + p0BufSpace T.n capE
+  wr_set isOutBuf := planScr + cylPlanarAScrSpace T.n capE
   have hscr_unfold : scr + (8 + (ehLen + T.m + 3 * T.n + (2 + 2 * T.m + 4 * Ω_T.length + 4 * A_pad.rim.length)) +
       (2 * T.n + 11 * capE + 5) +
       ((T.n + 3 + 4 * capE) + (2 + 3 * capE + (T.n + 2)) + (T.n + 3 + 4 * capE) + 64 * (T.n + 2 + capE + 2)) +
       2 * capE) < 2 ^ w := hscrFit
-  sep_step; have hcapE_eq : capE_1 = capE := by dsimp only [capE]; omega
+  sep_step; have hcapE_eq : capE_1 = capE := by dsimp only [capE]; wr_omega
   sep_step -- prepBuf (inlined)
-  sep_step; have hp0B_eq : p0Buf_1 = p0Buf := by dsimp only [p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap; omega
-  sep_step; have hplS_eq : planScr_1 = planScr := by dsimp only [planScr, p0Buf, prepBuf]; unfold p0BufSpace; omega
+  sep_step; have hp0B_eq : p0Buf_1 = p0Buf := by dsimp only [p0Buf, prepBuf]; unfold cylExtPrepSpace cylExtRawCap; wr_omega
+  sep_step; have hplS_eq : planScr_1 = planScr := by dsimp only [planScr, p0Buf, prepBuf]; unfold p0BufSpace; wr_omega
   sep_step; have hisO_eq : isOutBuf_1 = isOutBuf := by
-    dsimp only [isOutBuf, planScr]; unfold cylPlanarAScrSpace planaritySpace; omega
-  sep_step; have hhRaw_eq : hRawPtr = prepBuf + ehLen + T.m + 3 * T.n := by omega
-  sep_step; have hvNew_eq : vNewPtr = prepBuf + ehLen + T.m + T.n := by omega
+    dsimp only [isOutBuf, planScr]; unfold cylPlanarAScrSpace planaritySpace; wr_omega
+  sep_step; have hhRaw_eq : hRawPtr = prepBuf + ehLen + T.m + 3 * T.n := by wr_omega
+  sep_step; have hvNew_eq : vNewPtr = prepBuf + ehLen + T.m + T.n := by wr_omega
   rw [hcapE_eq, hp0B_eq, hplS_eq, hisO_eq, hhRaw_eq, hvNew_eq]
   sep_step from (T, Ω_T, d, pad, A_pad, tPtr) with hm0_le hmExt_le hP0_props hrims -- x := callP(...)
   subst hPost
@@ -2198,17 +2198,17 @@ theorem cylExtStage1_meets {w : ℕ} {p : Program} {f stage1AP stage1BP : ℕ}
   generalize hPost :
     (fun (o : Outcome) (_ : Regs) =>
       (cylExtStage1Spec w).post (T, Ω_T, d, pad, A_pad) [tPtr, aPtr, omPtr, Ω_T.length, scr] o.value) = postFn
-  set A := unpadRimAnswer T.m pad A_pad
+  wr_set A := unpadRimAnswer T.m pad A_pad
   have hA : A.IsValid T Ω_T d := unpadRimAnswer_isValid hS hΩ4 hA_pad
   have hClt : ∀ v ∈ A_pad.rim, v < T.n := hA.2.2.2.1
   have hWlt : ∀ v ∈ A_pad.insideVerts, v < T.n := fun v hv => hA.2.2.2.2.2.1 v (List.mem_toFinset.mpr hv)
-  set ehLen := A_pad.insideEdges.length
-  set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
-  set prepBuf := scr + 8
-  set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
+  wr_set ehLen := A_pad.insideEdges.length
+  wr_set capE := T.m + 2 * Ω_T.length + 2 * A_pad.rim.length
+  wr_set prepBuf := scr + 8
+  wr_set p0Buf := prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen
   have hscr_unfold : scr + (8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen +
       (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE)) < 2 ^ w := by
-    have h1 := hscrFit; unfold cylExtStage1Space at h1; dsimp only [capE, ehLen] at h1 ⊢; omega
+    have h1 := hscrFit; unfold cylExtStage1Space at h1; dsimp only [capE, ehLen] at h1 ⊢; wr_omega
   sep_apply (show cylExtInputAssn tPtr omPtr aPtr T Ω_T A_pad =
       Assn.list tPtr T.encode * Assn.list omPtr Ω_T * Assn.list aPtr A_pad.encode from rfl)
   sep_apply Wram.list_encode_eq tPtr T
@@ -2229,7 +2229,7 @@ theorem cylExtStage1_meets {w : ℕ} {p : Program} {f stage1AP stage1BP : ℕ}
     have hsp0 : cylExtStage1Space T.n T.m Ω_T.length A_pad.rim.length ehLen =
         2 + (6 + (cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen +
           (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE))) := by
-      unfold cylExtStage1Space; dsimp only [capE, ehLen]; omega
+      unfold cylExtStage1Space; dsimp only [capE, ehLen]; wr_omega
     have h2 : Assn.free scr 2 = (scr ↦ 0) * (scr + 1 ↦ 0) := by simp [Assn.free, Assn.list]
     have hs1 := free_split_s1 scr 2 (6 + (cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen +
       (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE)))
@@ -2237,12 +2237,12 @@ theorem cylExtStage1_meets {w : ℕ} {p : Program} {f stage1AP stage1BP : ℕ}
       (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE))
     have hs3 := free_split_s1 prepBuf (cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen)
       (p0BufSpace T.n capE + cylPlanarAScrSpace T.n capE + 2 * capE)
-    rw [hsp0, hs1, h2, hs2, show scr + 2 + 6 = prepBuf by omega, hs3,
+    rw [hsp0, hs1, h2, hs2, show scr + 2 + 6 = prepBuf by wr_omega, hs3,
       show prepBuf + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length ehLen = p0Buf from rfl]
     ac_rfl
   sep_apply hscr_sp1
   have hprepFit : scr + 8 + cylExtPrepSpace T.n T.m Ω_T.length A_pad.rim.length A_pad.insideEdges.length < 2 ^ w := by
-    dsimp only [ehLen] at hscr_unfold; omega
+    dsimp only [ehLen] at hscr_unfold; wr_omega
   sep_step from (T, Ω_T, A_pad) -- ehLen := stage1AP(...)
   sep_step from (T, Ω_T, d, pad, A_pad) with hm0_le hmExt_le hP0_props hrims -- x := stage1BP(...)
   subst hPost

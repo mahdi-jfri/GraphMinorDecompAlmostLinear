@@ -32,28 +32,28 @@ variable {X Mid Y : Path} {ax bx ay by_ : ℕ}
 theorem letterMid_verts_length :
     (letterMid X ax bx Mid Y ay by_).verts.length =
       (bx - ax + 1) + (Mid.verts.length - 1) + (by_ - ay) := by
-  simp [letterMid, Path.append, Path.reverse, Path.subpath]; omega
+  simp [letterMid, Path.append, Path.reverse, Path.subpath]; wr_omega
 
 /-- The number of edges of a path middle. -/
 theorem letterMid_edges_length :
     (letterMid X ax bx Mid Y ay by_).edges.length =
       (bx - ax) + Mid.edges.length + (by_ - ay) := by
-  simp [letterMid, Path.append, Path.reverse, Path.subpath]; omega
+  simp [letterMid, Path.append, Path.reverse, Path.subpath]; wr_omega
 
 /-- The middle starts along `X` from `ax`. -/
 theorem letterMid_verts_X {d : ℕ} (hd : d ≤ bx - ax) :
     (letterMid X ax bx Mid Y ay by_).verts.getD d 0 = X.verts.getD (ax + d) 0 := by
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_left (by simp; omega)]
-  simp [List.getElem?_map, List.getElem?_range (by omega : d < bx - ax + 1)]
+  rw [List.getElem?_append_left (by simp; wr_omega)]
+  simp [List.getElem?_map, List.getElem?_range (by wr_omega : d < bx - ax + 1)]
 
 /-- The edges of the middle start along `X` from `ax`. -/
 theorem letterMid_edges_X {d : ℕ} (hd : d < bx - ax) :
     (letterMid X ax bx Mid Y ay by_).edges.getD d 0 = X.edges.getD (ax + d) 0 := by
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_left (by simp; omega)]
+  rw [List.getElem?_append_left (by simp; wr_omega)]
   simp [List.getElem?_map, List.getElem?_range hd]
 
 /-- Then come the edges of `Mid`. -/
@@ -61,7 +61,7 @@ theorem letterMid_edges_mid {d : ℕ} (hd : d < Mid.edges.length) :
     (letterMid X ax bx Mid Y ay by_).edges.getD (bx - ax + d) 0 = Mid.edges.getD d 0 := by
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_right (by simp), List.getElem?_append_left (by simp; omega)]
+  rw [List.getElem?_append_right (by simp), List.getElem?_append_left (by simp; wr_omega)]
   simp
 
 /-- The middle ends along `Y` backwards to `ay`. -/
@@ -71,13 +71,13 @@ theorem letterMid_verts_Y {d : ℕ} (hd : d < by_ - ay) :
   rw [letterMid_verts_length]
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by simp; omega)]
-  rw [List.getElem?_tail, List.getElem?_reverse (by simp; omega)]
+  rw [List.getElem?_append_right (by simp; wr_omega), List.getElem?_append_right (by simp; wr_omega)]
+  rw [List.getElem?_tail, List.getElem?_reverse (by simp; wr_omega)]
   simp only [List.length_map, List.length_range, List.length_tail]
-  rw [List.getElem?_map, List.getElem?_range (by omega)]
+  rw [List.getElem?_map, List.getElem?_range (by wr_omega)]
   simp only [Option.map_some, Option.getD_some]
   congr 2
-  omega
+  wr_omega
 
 /-- The vertex of the middle before the part along `Y` is the last vertex of `Mid`. -/
 theorem letterMid_verts_midLast (hM : 2 ≤ Mid.verts.length) :
@@ -87,11 +87,11 @@ theorem letterMid_verts_midLast (hM : 2 ≤ Mid.verts.length) :
   rw [letterMid_verts_length]
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_left (by simp; omega),
+  rw [List.getElem?_append_right (by simp; wr_omega), List.getElem?_append_left (by simp; wr_omega),
     List.getElem?_tail]
   simp only [List.length_map, List.length_range]
   congr 2
-  omega
+  wr_omega
 
 /-- The edges of the middle end along `Y` backwards to `ay`. -/
 theorem letterMid_edges_Y {d : ℕ} (hd : d < by_ - ay) :
@@ -100,13 +100,13 @@ theorem letterMid_edges_Y {d : ℕ} (hd : d < by_ - ay) :
   rw [letterMid_edges_length]
   simp only [letterMid, Path.append, Path.reverse, Path.subpath, List.getD_eq_getElem?_getD,
     List.append_assoc]
-  rw [List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by simp; omega)]
-  rw [List.getElem?_reverse (by simp; omega)]
+  rw [List.getElem?_append_right (by simp; wr_omega), List.getElem?_append_right (by simp; wr_omega)]
+  rw [List.getElem?_reverse (by simp; wr_omega)]
   simp only [List.length_map, List.length_range]
-  rw [List.getElem?_map, List.getElem?_range (by omega)]
+  rw [List.getElem?_map, List.getElem?_range (by wr_omega)]
   simp only [Option.map_some, Option.getD_some]
   congr 2
-  omega
+  wr_omega
 
 /-- The last edge of `Mid` comes just before the part along `Y`. -/
 theorem letterMid_edges_midLast (hM : 1 ≤ Mid.edges.length) :
@@ -114,11 +114,11 @@ theorem letterMid_edges_midLast (hM : 1 ≤ Mid.edges.length) :
       ((letterMid X ax bx Mid Y ay by_).edges.length - 1 - (by_ - ay)) 0 =
       Mid.edges.getD (Mid.edges.length - 1) 0 := by
   have h := letterMid_edges_mid (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx) (ay := ay)
-    (by_ := by_) (d := Mid.edges.length - 1) (by omega)
+    (by_ := by_) (d := Mid.edges.length - 1) (by wr_omega)
   rw [letterMid_edges_length]
   rw [← h]
   congr 1
-  omega
+  wr_omega
 
 end Places
 
@@ -145,13 +145,13 @@ theorem letterGlue_verts_length :
         (Q₄.verts.length - 1) := by
   rw [letterGlue_verts]
   simp only [List.length_append, List.length_dropLast]
-  omega
+  wr_omega
 
 /-- The glued cycle starts along the first part. -/
 theorem letterGlue_verts_1 {d : ℕ} (hd : d < Q₁.verts.length - 1) :
     (gluePathsToCycle [Q₁, Q₂, Q₃, Q₄]).verts.getD d 0 = Q₁.verts.getD d 0 := by
   rw [letterGlue_verts, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_left (by simp; omega), List.getElem?_dropLast]
+    List.getElem?_append_left (by simp; wr_omega), List.getElem?_dropLast]
   simp [hd]
 
 /-- The glued cycle runs along the third part after the first two. -/
@@ -159,12 +159,12 @@ theorem letterGlue_verts_3 {d : ℕ} (hd : d < Q₃.verts.length - 1) :
     (gluePathsToCycle [Q₁, Q₂, Q₃, Q₄]).verts.getD
       ((Q₁.verts.length - 1) + (Q₂.verts.length - 1) + d) 0 = Q₃.verts.getD d 0 := by
   rw [letterGlue_verts, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_right (by simp; omega), List.getElem?_append_right (by simp; omega),
-    List.getElem?_append_left (by simp; omega), List.getElem?_dropLast]
+    List.getElem?_append_right (by simp; wr_omega), List.getElem?_append_right (by simp; wr_omega),
+    List.getElem?_append_left (by simp; wr_omega), List.getElem?_dropLast]
   simp only [List.length_dropLast]
-  rw [ite_eq_left (by omega)]
+  rw [ite_eq_left (by wr_omega)]
   congr 2
-  omega
+  wr_omega
 
 /-- The edges of the glued cycle start with those of the first part. -/
 theorem letterGlue_edges_1 {d : ℕ} (hd : d < Q₁.edges.length) :
@@ -177,10 +177,10 @@ theorem letterGlue_edges_3 {d : ℕ} (hd : d < Q₃.edges.length) :
     (gluePathsToCycle [Q₁, Q₂, Q₃, Q₄]).edges.getD (Q₁.edges.length + Q₂.edges.length + d) 0 =
       Q₃.edges.getD d 0 := by
   rw [letterGlue_edges, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-    List.getElem?_append_right (by omega), List.getElem?_append_right (by omega),
-    List.getElem?_append_left (by omega)]
+    List.getElem?_append_right (by wr_omega), List.getElem?_append_right (by wr_omega),
+    List.getElem?_append_left (by wr_omega)]
   congr 2
-  omega
+  wr_omega
 
 end Glue
 
@@ -230,7 +230,7 @@ theorem railMid_Y (i : Fin (3 * n + 3)) {k : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hk2
     have hb := su.ext.hbY0 (su.ext.sel k)
     simp only [radY] at hb ⊢
     rw [show su.cyc.ay i k + (su.ext.bY0 (su.ext.sel k) - su.cyc.ay i k) =
-      su.ext.bY0 (su.ext.sel k) by omega, List.getD_eq_getElem _ _ (by omega)]
+      su.ext.bY0 (su.ext.sel k) by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]
     rfl
 
 /-- The lengths of the path middle of an inner path. -/
@@ -247,7 +247,7 @@ theorem railMid_lengths (i : Fin (3 * n + 3)) {k : Fin (8 * n)} (hk1 : 2 ≤ k.1
   refine ⟨letterMid_verts_length, ?_, h2, hQ.2.2.1⟩
   rw [letterMid_verts_length, letterMid_edges_length]
   have := hQ.2.2.1
-  omega
+  wr_omega
 
 /-- The places on level cycle `i` of the vertices of the four radial paths, between the contact with
 the cycle and the restriction point. The level cycle runs up `radX A`, along path `A`, down
@@ -269,10 +269,10 @@ theorem D_places (i : Fin (3 * n + 3)) :
       (su.cyc.D i).verts.getD (OB + (LB - 1 - (q - su.cyc.ay i B))) 0 =
         (su.radY B).verts.getD q 0) := by
   intro A B LA OB LB
-  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; omega
-  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; omega
-  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; omega
-  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; omega
+  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; wr_omega
+  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; wr_omega
+  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; wr_omega
+  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; wr_omega
   obtain ⟨hLA, -, hRA, -⟩ := su.railMid_lengths i hA1 hA2
   obtain ⟨hLB, -, hRB, -⟩ := su.railMid_lengths i hB1 hB2
   have hG := (su.cyc.harcG i).2.1
@@ -290,30 +290,30 @@ theorem D_places (i : Fin (3 * n + 3)) :
     simp [Path.reverse]
   refine ⟨?_, fun q h1 h2 => ?_, fun q h1 h2 => ?_, fun q h1 h2 => ?_, fun q h1 h2 => ?_⟩
   · rw [hD, letterGlue_verts_length, hGr]
-  · rw [hD, letterGlue_verts_1 (by change q - _ < LA - 1; omega)]
-    rw [letterMid_verts_X (by omega)]
+  · rw [hD, letterGlue_verts_1 (by change q - _ < LA - 1; wr_omega)]
+    rw [letterMid_verts_X (by wr_omega)]
     congr 2
-    omega
-  · rw [hD, letterGlue_verts_1 (by change LA - 1 - _ < LA - 1; omega)]
-    have := su.railMid_Y i hA1 hA2 (d := q - su.cyc.ay i A) (by omega)
-    rw [show su.cyc.ay i A + (q - su.cyc.ay i A) = q by omega] at this
+    wr_omega
+  · rw [hD, letterGlue_verts_1 (by change LA - 1 - _ < LA - 1; wr_omega)]
+    have := su.railMid_Y i hA1 hA2 (d := q - su.cyc.ay i A) (by wr_omega)
+    rw [show su.cyc.ay i A + (q - su.cyc.ay i A) = q by wr_omega] at this
     exact this
   · rw [hD]
     have h := letterGlue_verts_3 (Q₁ := su.railMid i A) (Q₂ := (su.cyc.arcG i).reverse)
       (Q₃ := su.railMid i B) (Q₄ := su.cyc.arcW i) (d := q - su.cyc.ax i B)
-      (by change q - _ < LB - 1; omega)
+      (by change q - _ < LB - 1; wr_omega)
     rw [hGr] at h
-    rw [h, letterMid_verts_X (by omega)]
+    rw [h, letterMid_verts_X (by wr_omega)]
     congr 2
-    omega
+    wr_omega
   · rw [hD]
     have h := letterGlue_verts_3 (Q₁ := su.railMid i A) (Q₂ := (su.cyc.arcG i).reverse)
       (Q₃ := su.railMid i B) (Q₄ := su.cyc.arcW i) (d := LB - 1 - (q - su.cyc.ay i B))
-      (by change LB - 1 - _ < LB - 1; omega)
+      (by change LB - 1 - _ < LB - 1; wr_omega)
     rw [hGr] at h
     rw [h]
-    have := su.railMid_Y i hB1 hB2 (d := q - su.cyc.ay i B) (by omega)
-    rw [show su.cyc.ay i B + (q - su.cyc.ay i B) = q by omega] at this
+    have := su.railMid_Y i hB1 hB2 (d := q - su.cyc.ay i B) (by wr_omega)
+    rw [show su.cyc.ay i B + (q - su.cyc.ay i B) = q by wr_omega] at this
     exact this
 
 /-- A place below the number of edges of a list gives an edge of the list. -/
@@ -347,10 +347,10 @@ theorem D_edge_places (i : Fin (3 * n + 3)) :
     (su.cyc.D i).edges.getD (OB + (LB - 1 - (su.fY B - su.cyc.ay i B))) 0 =
       (su.radY B).edges.getD (su.fY B - 1) 0 := by
   intro A B LA OB LB
-  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; omega
-  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; omega
-  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; omega
-  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; omega
+  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; wr_omega
+  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; wr_omega
+  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; wr_omega
+  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; wr_omega
   obtain ⟨hLA, hEA, hRA, hrA⟩ := su.railMid_lengths i hA1 hA2
   obtain ⟨hLB, hEB, hRB, hrB⟩ := su.railMid_lengths i hB1 hB2
   have hGp := (su.cyc.harcG i).1.2.2.1
@@ -376,7 +376,7 @@ theorem D_edge_places (i : Fin (3 * n + 3)) :
       (su.cyc.D i).edges.getD (OB + d) 0 = (su.railMid i B).edges.getD d 0 := by
     intro d hd
     rw [hD, show OB + d = (su.railMid i A).edges.length +
-      (su.cyc.arcG i).reverse.edges.length + d by rw [hGr]; omega]
+      (su.cyc.arcG i).reverse.edges.length + d by rw [hGr]; wr_omega]
     exact letterGlue_edges_3 hd
   have h1st : ∀ d, d < (su.railMid i A).edges.length →
       (su.cyc.D i).edges.getD d 0 = (su.railMid i A).edges.getD d 0 := by
@@ -384,43 +384,43 @@ theorem D_edge_places (i : Fin (3 * n + 3)) :
     rw [hD]
     exact letterGlue_edges_1 hd
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [h1st _ (by omega), letterMid_edges_X (by omega)]
+  · rw [h1st _ (by wr_omega), letterMid_edges_X (by wr_omega)]
     congr 2
-    omega
-  · rw [h1st _ (by omega), show su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A =
-      su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A + 0 by rfl, letterMid_edges_mid (by omega)]
-    exact letter_getD_mem_edges (by omega)
-  · rw [h1st _ (by omega), show LA - 2 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) =
-      (su.railMid i A).edges.length - 1 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) by omega,
-      letterMid_edges_midLast (by omega)]
-    exact letter_getD_mem_edges (by omega)
-  · rw [h1st _ (by omega), show LA - 1 - (su.fY A - su.cyc.ay i A) =
-      (su.railMid i A).edges.length - 1 - (su.fY A - 1 - su.cyc.ay i A) by omega,
-      letterMid_edges_Y (by omega)]
+    wr_omega
+  · rw [h1st _ (by wr_omega), show su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A =
+      su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A + 0 by rfl, letterMid_edges_mid (by wr_omega)]
+    exact letter_getD_mem_edges (by wr_omega)
+  · rw [h1st _ (by wr_omega), show LA - 2 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) =
+      (su.railMid i A).edges.length - 1 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) by wr_omega,
+      letterMid_edges_midLast (by wr_omega)]
+    exact letter_getD_mem_edges (by wr_omega)
+  · rw [h1st _ (by wr_omega), show LA - 1 - (su.fY A - su.cyc.ay i A) =
+      (su.railMid i A).edges.length - 1 - (su.fY A - 1 - su.cyc.ay i A) by wr_omega,
+      letterMid_edges_Y (by wr_omega)]
     congr 2
-    omega
-  · rw [h3rd _ (by omega), letterMid_edges_X (by omega)]
+    wr_omega
+  · rw [h3rd _ (by wr_omega), letterMid_edges_X (by wr_omega)]
     congr 2
-    omega
-  · rw [h3rd _ (by omega), show su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B =
-      su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B + 0 by rfl, letterMid_edges_mid (by omega)]
-    exact letter_getD_mem_edges (by omega)
-  · rw [h3rd _ (by omega), show LB - 2 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B) =
-      (su.railMid i B).edges.length - 1 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B) by omega,
-      letterMid_edges_midLast (by omega)]
-    exact letter_getD_mem_edges (by omega)
-  · rw [h3rd _ (by omega), show LB - 1 - (su.fY B - su.cyc.ay i B) =
-      (su.railMid i B).edges.length - 1 - (su.fY B - 1 - su.cyc.ay i B) by omega,
-      letterMid_edges_Y (by omega)]
+    wr_omega
+  · rw [h3rd _ (by wr_omega), show su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B =
+      su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B + 0 by rfl, letterMid_edges_mid (by wr_omega)]
+    exact letter_getD_mem_edges (by wr_omega)
+  · rw [h3rd _ (by wr_omega), show LB - 2 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B) =
+      (su.railMid i B).edges.length - 1 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B) by wr_omega,
+      letterMid_edges_midLast (by wr_omega)]
+    exact letter_getD_mem_edges (by wr_omega)
+  · rw [h3rd _ (by wr_omega), show LB - 1 - (su.fY B - su.cyc.ay i B) =
+      (su.railMid i B).edges.length - 1 - (su.fY B - 1 - su.cyc.ay i B) by wr_omega,
+      letterMid_edges_Y (by wr_omega)]
     congr 2
-    omega
+    wr_omega
 
 /-- A vertex of a path at a place between `lo` and `hi` is a vertex of the part from `lo` to
 `hi`. -/
 theorem letter_getD_mem_subpath {P : Path} {lo hi q : ℕ} (h1 : lo ≤ q) (h2 : q ≤ hi)
     (hhi : hi < P.verts.length) : P.verts.getD q 0 ∈ (P.subpath lo hi).verts := by
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact (Path.mem_subpath_verts_iff (by omega) hhi _).mpr ⟨q, h1, h2, by omega, rfl⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact (Path.mem_subpath_verts_iff (by wr_omega) hhi _).mpr ⟨q, h1, h2, by wr_omega, rfl⟩
 
 /-- A vertex of the part of a path from `lo` to `hi` is at a place between them. -/
 theorem letter_mem_subpath_getD {P : Path} {lo hi : ℕ} (hlh : lo ≤ hi)
@@ -463,19 +463,19 @@ theorem level_runs (i : Fin (3 * n + 3)) :
         (su.radY (letterRailB hn i)).edges.getD (su.fY (letterRailB hn i) - 1) 0 := by
   obtain ⟨hlen, hXA, hYA, hXB, hYB⟩ := su.D_places i
   obtain ⟨e1, e2, e3, e4, e5, e6, e7, e8⟩ := su.D_edge_places i
-  set A := letterRailA hn i with eA
-  set B := letterRailB hn i with eB
-  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; omega
-  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; omega
-  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; omega
-  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; omega
+  wr_set A := letterRailA hn i with eA
+  wr_set B := letterRailB hn i with eB
+  have hA1 : 2 ≤ A.1 := by simp only [A, letterRailA]; wr_omega
+  have hA2 : A.1 ≤ 8 * n - 3 := by simp only [A, letterRailA]; have := i.2; wr_omega
+  have hB1 : 2 ≤ B.1 := by simp only [B, letterRailB]; have := i.2; wr_omega
+  have hB2 : B.1 ≤ 8 * n - 3 := by simp only [B, letterRailB]; wr_omega
   obtain ⟨hLA, -, hRA, -⟩ := su.railMid_lengths i hA1 hA2
   obtain ⟨hLB, -, hRB, -⟩ := su.railMid_lengths i hB1 hB2
   have hG := (su.cyc.harcG i).2.1
   have hW := (su.cyc.harcW i).2.1
-  set LA := (su.railMid i A).verts.length with eLA
-  set LB := (su.railMid i B).verts.length with eLB
-  set OB := (LA - 1) + ((su.cyc.arcG i).verts.length - 1) with eOB
+  wr_set LA := (su.railMid i A).verts.length with eLA
+  wr_set LB := (su.railMid i B).verts.length with eLB
+  wr_set OB := (LA - 1) + ((su.cyc.arcG i).verts.length - 1) with eOB
   have h1 := su.ax_lt_fX i A
   have h2 := su.fX_le A
   have h3 := su.ay_lt_fY i A
@@ -496,75 +496,75 @@ theorem level_runs (i : Fin (3 * n + 3)) :
       (OB + (LB - (su.fY B - su.cyc.ay i B))), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
       ?_⟩
   · intro j
-    fin_cases j <;> simp only [letterFin4] <;> refine ⟨by omega, by omega, by omega⟩
+    fin_cases j <;> simp only [letterFin4] <;> refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
   · intro j j' hjj
-    fin_cases j <;> fin_cases j' <;> simp only [letterFin4] <;> (try simp at hjj) <;> omega
+    fin_cases j <;> fin_cases j' <;> simp only [letterFin4] <;> (try simp at hjj) <;> wr_omega
   · intro j x hx1 hx2
     fin_cases j <;> simp only [letterFin4, seg, ← eA, ← eB] at hx1 hx2 ⊢
-    · have h := hXB (su.cyc.ax i B + (x - OB)) (by omega) (by omega)
-      rw [show OB + (su.cyc.ax i B + (x - OB) - su.cyc.ax i B) = x by omega] at h
+    · have h := hXB (su.cyc.ax i B + (x - OB)) (by wr_omega) (by wr_omega)
+      rw [show OB + (su.cyc.ax i B + (x - OB) - su.cyc.ax i B) = x by wr_omega] at h
       rw [h]
-      exact letter_getD_mem_subpath (by omega) (by omega) (by omega)
-    · have h := hYA (su.cyc.ay i A + (LA - 1 - x)) (by omega) (by omega)
-      rw [show LA - 1 - (su.cyc.ay i A + (LA - 1 - x) - su.cyc.ay i A) = x by omega] at h
+      exact letter_getD_mem_subpath (by wr_omega) (by wr_omega) (by wr_omega)
+    · have h := hYA (su.cyc.ay i A + (LA - 1 - x)) (by wr_omega) (by wr_omega)
+      rw [show LA - 1 - (su.cyc.ay i A + (LA - 1 - x) - su.cyc.ay i A) = x by wr_omega] at h
       rw [h]
-      exact letter_getD_mem_subpath (by omega) (by omega) (by omega)
-    · have h := hXA (su.cyc.ax i A + x) (by omega) (by omega)
-      rw [show su.cyc.ax i A + x - su.cyc.ax i A = x by omega] at h
+      exact letter_getD_mem_subpath (by wr_omega) (by wr_omega) (by wr_omega)
+    · have h := hXA (su.cyc.ax i A + x) (by wr_omega) (by wr_omega)
+      rw [show su.cyc.ax i A + x - su.cyc.ax i A = x by wr_omega] at h
       rw [h]
-      exact letter_getD_mem_subpath (by omega) (by omega) (by omega)
-    · have h := hYB (su.cyc.ay i B + (LB - 1 - (x - OB))) (by omega) (by omega)
+      exact letter_getD_mem_subpath (by wr_omega) (by wr_omega) (by wr_omega)
+    · have h := hYB (su.cyc.ay i B + (LB - 1 - (x - OB))) (by wr_omega) (by wr_omega)
       rw [show OB + (LB - 1 - (su.cyc.ay i B + (LB - 1 - (x - OB)) - su.cyc.ay i B)) = x by
-        omega] at h
+        wr_omega] at h
       rw [h]
-      exact letter_getD_mem_subpath (by omega) (by omega) (by omega)
+      exact letter_getD_mem_subpath (by wr_omega) (by wr_omega) (by wr_omega)
   · intro j v hv
     fin_cases j <;> simp only [letterFin4, seg, ← eA, ← eB] at hv ⊢
-    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by omega) (by omega) hv
-      exact ⟨OB + (q - su.cyc.ax i B), by omega, by omega, hXB q (by omega) hq2⟩
-    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by omega) (by omega) hv
-      exact ⟨LA - 1 - (q - su.cyc.ay i A), by omega, by omega, hYA q (by omega) hq2⟩
-    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by omega) (by omega) hv
-      exact ⟨q - su.cyc.ax i A, by omega, by omega, hXA q (by omega) hq2⟩
-    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by omega) (by omega) hv
-      exact ⟨OB + (LB - 1 - (q - su.cyc.ay i B)), by omega, by omega, hYB q (by omega) hq2⟩
+    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by wr_omega) (by wr_omega) hv
+      exact ⟨OB + (q - su.cyc.ax i B), by wr_omega, by wr_omega, hXB q (by wr_omega) hq2⟩
+    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by wr_omega) (by wr_omega) hv
+      exact ⟨LA - 1 - (q - su.cyc.ay i A), by wr_omega, by wr_omega, hYA q (by wr_omega) hq2⟩
+    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by wr_omega) (by wr_omega) hv
+      exact ⟨q - su.cyc.ax i A, by wr_omega, by wr_omega, hXA q (by wr_omega) hq2⟩
+    · obtain ⟨q, hq1, hq2, rfl⟩ := letter_mem_subpath_getD (by wr_omega) (by wr_omega) hv
+      exact ⟨OB + (LB - 1 - (q - su.cyc.ay i B)), by wr_omega, by wr_omega, hYB q (by wr_omega) hq2⟩
   · intro j
     fin_cases j <;> simp only [letterFin4]
-    · rw [hXB _ (by omega) (by omega), List.getD_eq_getElem _ _ (su.fX_lt B)]
+    · rw [hXB _ (by wr_omega) (by wr_omega), List.getD_eq_getElem _ _ (su.fX_lt B)]
       exact su.wX_Ω B
-    · rw [hYA _ (by omega) le_rfl, List.getD_eq_getElem _ _ (by omega)]
+    · rw [hYA _ (by wr_omega) le_rfl, List.getD_eq_getElem _ _ (by wr_omega)]
       exact su.cY_Ω A
-    · rw [hXA _ (by omega) (by omega), List.getD_eq_getElem _ _ (su.fX_lt A)]
+    · rw [hXA _ (by wr_omega) (by wr_omega), List.getD_eq_getElem _ _ (su.fX_lt A)]
       exact su.wX_Ω A
-    · rw [hYB _ (by omega) le_rfl, List.getD_eq_getElem _ _ (by omega)]
+    · rw [hYB _ (by wr_omega) le_rfl, List.getD_eq_getElem _ _ (by wr_omega)]
       exact su.cY_Ω B
   · simp only [letterFin4]
-    rw [show OB + (su.fX B - su.cyc.ax i B) - 1 = OB + (su.fX B - su.cyc.ax i B - 1) by omega]
+    rw [show OB + (su.fX B - su.cyc.ax i B) - 1 = OB + (su.fX B - su.cyc.ax i B - 1) by wr_omega]
     exact e5
   · simp only [letterFin4]
     rw [show OB + (su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B) + 1 - 1 =
-      OB + (su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B) by omega]
+      OB + (su.ext.bX0 (su.ext.sel B) - su.cyc.ax i B) by wr_omega]
     exact e6
   · simp only [letterFin4]
     rw [show LA - 1 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) - 1 =
-      LA - 2 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) by omega]
+      LA - 2 - (su.ext.bY0 (su.ext.sel A) - su.cyc.ay i A) by wr_omega]
     exact e3
   · simp only [letterFin4]
-    rw [show LA - (su.fY A - su.cyc.ay i A) - 1 = LA - 1 - (su.fY A - su.cyc.ay i A) by omega]
+    rw [show LA - (su.fY A - su.cyc.ay i A) - 1 = LA - 1 - (su.fY A - su.cyc.ay i A) by wr_omega]
     exact e4
   · simp only [letterFin4]
     exact e1
   · simp only [letterFin4]
     rw [show su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A + 1 - 1 =
-      su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A by omega]
+      su.ext.bX0 (su.ext.sel A) - su.cyc.ax i A by wr_omega]
     exact e2
   · simp only [letterFin4]
     rw [show OB + (LB - 1 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B)) - 1 =
-      OB + (LB - 2 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B)) by omega]
+      OB + (LB - 2 - (su.ext.bY0 (su.ext.sel B) - su.cyc.ay i B)) by wr_omega]
     exact e7
   · simp only [letterFin4]
     rw [show OB + (LB - (su.fY B - su.cyc.ay i B)) - 1 =
-      OB + (LB - 1 - (su.fY B - su.cyc.ay i B)) by omega]
+      OB + (LB - 1 - (su.fY B - su.cyc.ay i B)) by wr_omega]
     exact e8
 
 end LetterCrossSetup

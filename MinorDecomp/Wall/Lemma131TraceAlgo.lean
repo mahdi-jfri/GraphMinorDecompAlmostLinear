@@ -68,7 +68,7 @@ lemma nodePositionsNat_succ (isNode cV : List ℕ) (k : ℕ) :
 private lemma list_set_pref_at' {D pref : List ℕ} {i v : ℕ}
     (hp : pref.length = i) (hi : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
-  rw [List.set_append, if_neg (by omega), hp, Nat.sub_self, List.append_assoc]
+  rw [List.set_append, if_neg (by wr_omega), hp, Nat.sub_self, List.append_assoc]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hi), List.set_cons_zero]
   rfl
@@ -107,7 +107,7 @@ private lemma no_node_between_consecutive_pos {R : Rendition} {C : Cycle}
     (r : ℕ) (hr : r < (nodePositions R C).length) (h2 : 2 ≤ (nodePositions R C).length) :
     let ps := nodePositions R C
     let a := ps[r]'hr
-    let b := ps[(r + 1) % ps.length]'(Nat.mod_lt _ (show 0 < (nodePositions R C).length by omega))
+    let b := ps[(r + 1) % ps.length]'(Nat.mod_lt _ (show 0 < (nodePositions R C).length by wr_omega))
     let cd := if a.1 < b.1 then b.1 - a.1 else b.1 + C.verts.length - a.1
     ∀ d, 0 < d → d < cd →
       ¬ R.map.IsNode (C.verts[(a.1 + d) % C.verts.length]'(Nat.mod_lt _ hL)) := by
@@ -126,11 +126,11 @@ private lemma no_node_between_consecutive_pos {R : Rendition} {C : Cycle}
   rcases List.mem_iff_getElem.mp hm_mem with ⟨q, hq, hqm⟩
   by_cases hlast : r + 1 < ps.length
   · have hb_eq : b = ps[r + 1]'hlast := by dsimp only [b]; congr 1; exact Nat.mod_eq_of_lt hlast
-    have hab : a.1 < b.1 := by simpa [a, hb_eq] using hord_get r (r + 1) hr hlast (by omega)
+    have hab : a.1 < b.1 := by simpa [a, hb_eq] using hord_get r (r + 1) hr hlast (by wr_omega)
     have hcd_eq : cd = b.1 - a.1 := by simp [cd, hab]
-    have hm_val : m.1 = a.1 + d := Nat.mod_eq_of_lt (by have := b.2; omega)
-    have hgt : a < m := show a.1 < m.1 by rw [hm_val]; omega
-    have hlt : m < b := show m.1 < b.1 by rw [hm_val]; omega
+    have hm_val : m.1 = a.1 + d := Nat.mod_eq_of_lt (by have := b.2; wr_omega)
+    have hgt : a < m := show a.1 < m.1 by rw [hm_val]; wr_omega
+    have hlt : m < b := show m.1 < b.1 by rw [hm_val]; wr_omega
     have hq_gt : r < q := by
       by_contra hle
       rcases eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt'
@@ -141,28 +141,28 @@ private lemma no_node_between_consecutive_pos {R : Rendition} {C : Cycle}
       rcases eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt'
       · exact ne_of_lt hlt (hqm.symm.trans hb_eq.symm)
       · exact lt_asymm hlt (by rw [← hqm, hb_eq]; exact hord_get (r + 1) q hlast hq hlt')
-    omega
-  · have hb_eq : b = ps[0]'(by omega) := by
+    wr_omega
+  · have hb_eq : b = ps[0]'(by wr_omega) := by
       dsimp only [b]; congr 1
-      rw [show r + 1 = ps.length by omega, Nat.mod_self]
-    have hba : b.1 < a.1 := by simpa [a, hb_eq] using hord_get 0 r (by omega) hr (by omega)
-    have hcd_eq : cd = b.1 + C.verts.length - a.1 := by simp [cd, show ¬ a.1 < b.1 by omega]
+      rw [show r + 1 = ps.length by wr_omega, Nat.mod_self]
+    have hba : b.1 < a.1 := by simpa [a, hb_eq] using hord_get 0 r (by wr_omega) hr (by wr_omega)
+    have hcd_eq : cd = b.1 + C.verts.length - a.1 := by simp [cd, show ¬ a.1 < b.1 by wr_omega]
     by_cases hwrap : a.1 + d < C.verts.length
     · have hm_val : m.1 = a.1 + d := Nat.mod_eq_of_lt hwrap
-      have hgt : a < m := show a.1 < m.1 by rw [hm_val]; omega
-      have hq_le : q ≤ r := by omega
+      have hgt : a < m := show a.1 < m.1 by rw [hm_val]; wr_omega
+      have hq_le : q ≤ r := by wr_omega
       rcases eq_or_lt_of_le hq_le with rfl | hlt'
       · exact ne_of_lt hgt hqm
       · exact lt_asymm hgt (hqm ▸ hord_get q r hq hr hlt')
     · have hm_val : m.1 = a.1 + d - C.verts.length := by
         dsimp only [m]
-        have hs : a.1 + d = (a.1 + d - C.verts.length) + C.verts.length := by omega
+        have hs : a.1 + d = (a.1 + d - C.verts.length) + C.verts.length := by wr_omega
         conv_lhs => rw [hs]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by have := a.2; have := b.2; omega)]
-      have hlt : m < b := show m.1 < b.1 by rw [hm_val]; have := a.2; have := b.2; omega
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by have := a.2; have := b.2; wr_omega)]
+      have hlt : m < b := show m.1 < b.1 by rw [hm_val]; have := a.2; have := b.2; wr_omega
       rcases Nat.eq_zero_or_pos q with rfl | hpos
       · exact ne_of_lt hlt (hqm.symm.trans hb_eq.symm)
-      · exact lt_asymm hlt (by rw [← hqm, hb_eq]; exact hord_get 0 q (by omega) hq hpos)
+      · exact lt_asymm hlt (by rw [← hqm, hb_eq]; exact hord_get 0 q (by wr_omega) hq hpos)
 
 /-- Bridge theorem: `traceGroundedList` on `nodePositions R C` reproduces
 `(T.fullTrace hR hG hAv).map Fin.val` verbatim. -/
@@ -183,7 +183,7 @@ public theorem traceGroundedList_eq_fullTrace {S : Society} {R : Rendition}
     have hlen : (T.fullTrace hR hG hAv).length = (Rendition.cycleNodes R C).length :=
       T.fullTrace_length hR hG hAv
     have hlen2 : (T.fullTrace hR hG hAv).length = ps.length := by simp [TracedMap.fullTrace, ps]
-    omega
+    wr_omega
   have hord : ps.Pairwise (· < ·) := by
     unfold ps nodePositions
     exact List.Pairwise.filter _ (List.pairwise_lt_finRange C.verts.length)
@@ -198,14 +198,14 @@ public theorem traceGroundedList_eq_fullTrace {S : Society} {R : Rendition}
       dsimp only [nxtIdx]
       split_ifs with hlt
       · exact (Nat.mod_eq_of_lt hlt).symm
-      · rw [show idx + 1 = ps.length by omega, Nat.mod_self]
-    have hnxt_lt : nxtIdx < ps.length := by rw [hnxt_eq]; exact Nat.mod_lt _ (by omega)
+      · rw [show idx + 1 = ps.length by wr_omega, Nat.mod_self]
+    have hnxt_lt : nxtIdx < ps.length := by rw [hnxt_eq]; exact Nat.mod_lt _ (by wr_omega)
     let b : Fin C.verts.length := ps[nxtIdx]'hnxt_lt
     have hab_ne : a ≠ b := by
       intro hab
       have hidx_eq : idx = nxtIdx := (List.Nodup.getElem_inj_iff hnodup).mp hab
       dsimp only [nxtIdx] at hidx_eq
-      split_ifs at hidx_eq <;> omega
+      split_ifs at hidx_eq <;> wr_omega
     have ha_node : R.map.IsNode (C.verts[a.1]'a.2) := by
       have hm : a ∈ ps := List.getElem_mem hidx
       unfold ps nodePositions at hm; simpa using hm
@@ -230,33 +230,33 @@ public theorem traceGroundedList_eq_fullTrace {S : Society} {R : Rendition}
     let cd := if a.1 < b.1 then b.1 - a.1 else b.1 + C.verts.length - a.1
     have hcd_pos : 0 < cd := by
       dsimp only [cd]; split_ifs
-      · omega
-      · have := a.2; omega
+      · wr_omega
+      · have := a.2; wr_omega
     have hno_tr : ∀ d, 0 < d → d < cd →
         ¬ Rendition.IsTransitionPos hR hG.1 ⟨(a.1 + d) % C.verts.length, Nat.mod_lt _ hG.1.1⟩ := by
       intro d hd hlt htr
       have hnd := Rendition.isTransitionPos_isNode hR hG.1 htr
       have hnb := no_node_between_consecutive_pos hG.1.1 idx hidx hps_ge2
-      have hb_cast : ps[(idx + 1) % ps.length]'(Nat.mod_lt _ (by omega)) = b := by
+      have hb_cast : ps[(idx + 1) % ps.length]'(Nat.mod_lt _ (by wr_omega)) = b := by
         simp only [b, hnxt_eq]
       exact hnb d hd (by simpa only [a, hb_cast, cd, ps] using hlt) hnd
     have hsame := Rendition.same_cell_between_transitions hR hG.1 a.1 cd hno_tr
     have hb_cell : C.verts[b.1]'b.2 ∈ R.cells[i].verts := by
-      have hprev := hsame (cd - 1) (by omega)
+      have hprev := hsame (cd - 1) (by wr_omega)
       have hm := (Rendition.cycleCellAt_ends_mem hR hG.1 (a.1 + (cd - 1))).2
       have hmod : (a.1 + (cd - 1) + 1) % C.verts.length = b.1 := by
-        have hsum : a.1 + (cd - 1) + 1 = a.1 + cd := by omega
+        have hsum : a.1 + (cd - 1) + 1 = a.1 + cd := by wr_omega
         rw [hsum]
         dsimp only [cd]; split_ifs with hab
-        · rw [show a.1 + (b.1 - a.1) = b.1 by omega, Nat.mod_eq_of_lt b.2]
-        · rw [show a.1 + (b.1 + C.verts.length - a.1) = b.1 + C.verts.length by have := a.2; omega,
+        · rw [show a.1 + (b.1 - a.1) = b.1 by wr_omega, Nat.mod_eq_of_lt b.2]
+        · rw [show a.1 + (b.1 + C.verts.length - a.1) = b.1 + C.verts.length by have := a.2; wr_omega,
               Nat.add_mod_right, Nat.mod_eq_of_lt b.2]
       simpa only [hprev, hmod] using hm
     have ha_port : C.verts[a.1]'a.2 ∈ R.cells[i].ports :=
       hR.node_in_cell_is_port (List.getElem_mem i.2) ha_cell ha_node
     have hb_port : C.verts[b.1]'b.2 ∈ R.cells[i].ports :=
       hR.node_in_cell_is_port (List.getElem_mem i.2) hb_cell hb_node
-    have ha_e : a.1 < C.edges.length := by have := hG.1.2.1; have := a.2; omega
+    have ha_e : a.1 < C.edges.length := by have := hG.1.2.1; have := a.2; wr_omega
     have hea_mem : C.edges[a.1]'ha_e ∈ R.cells[i].edges := by
       have hm := Rendition.cellOfEdge_mem hR (hG.1.edge_lt ⟨a.1, ha_e⟩)
       have hce : Rendition.cellOfEdge hR (hG.1.edge_lt ⟨a.1, ha_e⟩) = i :=
@@ -276,7 +276,7 @@ public theorem traceGroundedList_eq_fullTrace {S : Society} {R : Rendition}
     simp only [traceGroundedList, List.getElem_map, List.getElem_range, TracedMap.fullTrace,
       List.getElem_ofFn]
     rw [hps_a, hps_b, hci_eq, hva, hvb]
-    have hb_get : ps[(idx + 1) % ps.length]'(Nat.mod_lt _ (by omega)) = b := by
+    have hb_get : ps[(idx + 1) % ps.length]'(Nat.mod_lt _ (by wr_omega)) = b := by
       simp only [b, hnxt_eq]
     have hch := hchord i hi_ne (C.verts[a.1]'a.2) (C.verts[b.1]'b.2) ha_port hb_port hv_ne
     simpa only [ps, a, hb_get, i, Fin.getElem_fin] using hch.symm
@@ -341,10 +341,10 @@ public theorem collectNodePositions_meets {w : ℕ} {p : Program} {f : ℕ} (hw 
      45 * (cV.length - t) + 12,
      [Assn.list pCV cV, Assn.list pIsN isNode,
       Assn.list pPos (nodePositionsNat isNode cV t ++ D.drop (nodePositionsNat isNode cV t).length)]⟩) with st
-  · have ht : t < cV.length := by omega
+  · have ht : t < cV.length := by wr_omega
     have hps_le : (nodePositionsNat isNode cV t).length ≤ t := nodePositionsNat_length_le isNode cV t
     have hcur_l : (nodePositionsNat isNode cV t ++ D.drop (nodePositionsNat isNode cV t).length).length =
-        cV.length := by simp [hDlen]; omega
+        cV.length := by simp [hDlen]; wr_omega
     have hvt_lt : cV[t]'ht < isNode.length := hvlt _ (List.getElem_mem ht)
     have hvt_getD : cV.getD t 0 = cV[t]'ht := List.getD_eq_getElem _ _ ht
     have hflg_getD : isNode.getD (cV.getD t 0) 0 = isNode[cV[t]'ht]'hvt_lt := by
@@ -363,7 +363,7 @@ public theorem collectNodePositions_meets {w : ℕ} {p : Program} {f : ℕ} (hw 
           (nodePositionsNat isNode cV t).length t =
           nodePositionsNat isNode cV (t + 1) ++ D.drop (nodePositionsNat isNode cV (t + 1)).length := by
         have h1 := list_set_pref_at' (D := D) (pref := nodePositionsNat isNode cV t)
-          (v := t) rfl (by rw [hDlen]; omega)
+          (v := t) rfl (by rw [hDlen]; wr_omega)
         rw [h1, hsucc]; simp
       have hlen1 : (nodePositionsNat isNode cV (t + 1)).length = (nodePositionsNat isNode cV t).length + 1 := by
         rw [hsucc]; simp
@@ -454,9 +454,9 @@ public theorem lookupChord_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 16 < 2 
   let fP : ℕ → List ℕ := fun k => (cells.getD k emptyCell).ports
   have hPO_len : (offsets cells.length fun k => (cells.getD k emptyCell).ports).length =
       cells.length + 1 := by simp [offsets]
-  have hPO_i : (offsets cells.length fun k => (cells.getD k emptyCell).ports)[ci]'(by simp [offsets]; omega) =
+  have hPO_i : (offsets cells.length fun k => (cells.getD k emptyCell).ports)[ci]'(by simp [offsets]; wr_omega) =
       start fP ci := by simp [offsets, fP]
-  have hPO_i1 : (offsets cells.length fun k => (cells.getD k emptyCell).ports)[ci + 1]'(by simp [offsets]; omega) =
+  have hPO_i1 : (offsets cells.length fun k => (cells.getD k emptyCell).ports)[ci + 1]'(by simp [offsets]; wr_omega) =
       start fP (ci + 1) := by simp [offsets, fP]
   have hkp_eq : start fP (ci + 1) - start fP ci = (cells[ci]'hci).ports.length := by
     rw [start_succ, Nat.add_sub_cancel_left]
@@ -474,8 +474,8 @@ public theorem lookupChord_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 16 < 2 
   sep_step -- if kp == 2
   · have hkp2 : (cells[ci]'hci).ports.length = 2 := hcond; clear hcond
     have hf0_lt : base ci + 4 ≤ M_fin.F := h2b hkp2
-    have hl0_g : (nodeMapLabTable M_fin)[base ci]'(by rw [hLab_len]; omega) =
-        (nodeMapLabTable M_fin).getD (base ci) 0 := (List.getD_eq_getElem _ _ (by rw [hLab_len]; omega)).symm
+    have hl0_g : (nodeMapLabTable M_fin)[base ci]'(by rw [hLab_len]; wr_omega) =
+        (nodeMapLabTable M_fin).getD (base ci) 0 := (List.getD_eq_getElem _ _ (by rw [hLab_len]; wr_omega)).symm
     sep_step; subst l0; rw [hl0_g]
     sep_step -- if l0 == a
     · sep_step; unfold diskRefineChord; rw [dite_eq_left hci]; dsimp only; rw [ite_eq_left hkp2, ite_eq_left hcond]
@@ -485,15 +485,15 @@ public theorem lookupChord_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 16 < 2 
     sep_step -- if kp == 3
     · have hkp3 : (cells[ci]'hci).ports.length = 3 := hcond; clear hcond
       have hf0_lt : base ci + 12 ≤ M_fin.F := h3b hkp3
-      have hu0_g : (nodeMapLabTable M_fin)[base ci + 2]'(by rw [hLab_len]; omega) =
+      have hu0_g : (nodeMapLabTable M_fin)[base ci + 2]'(by rw [hLab_len]; wr_omega) =
           (nodeMapLabTable M_fin).getD (base ci + 2) 0 :=
-        (List.getD_eq_getElem _ _ (by rw [hLab_len]; omega)).symm
-      have hu1_g : (nodeMapLabTable M_fin)[base ci + 6]'(by rw [hLab_len]; omega) =
+        (List.getD_eq_getElem _ _ (by rw [hLab_len]; wr_omega)).symm
+      have hu1_g : (nodeMapLabTable M_fin)[base ci + 6]'(by rw [hLab_len]; wr_omega) =
           (nodeMapLabTable M_fin).getD (base ci + 6) 0 :=
-        (List.getD_eq_getElem _ _ (by rw [hLab_len]; omega)).symm
-      have hu2_g : (nodeMapLabTable M_fin)[base ci + 10]'(by rw [hLab_len]; omega) =
+        (List.getD_eq_getElem _ _ (by rw [hLab_len]; wr_omega)).symm
+      have hu2_g : (nodeMapLabTable M_fin)[base ci + 10]'(by rw [hLab_len]; wr_omega) =
           (nodeMapLabTable M_fin).getD (base ci + 10) 0 :=
-        (List.getD_eq_getElem _ _ (by rw [hLab_len]; omega)).symm
+        (List.getD_eq_getElem _ _ (by rw [hLab_len]; wr_omega)).symm
       sep_step; subst u0; rw [hu0_g]
       sep_step; subst u1; rw [hu1_g]
       sep_step -- if a == u0
@@ -619,7 +619,7 @@ public theorem traceGroundedStep_meets {w : ℕ} {p : Program} {f lookupP : ℕ}
   have ha_e : ps[idx]'hidx < cE.length := (hps_lt _ ha_mem).2
   let a0 := ps[idx]'hidx
   let nxtIdx := if idx + 1 < ps.length then idx + 1 else 0
-  have hnxt_lt : nxtIdx < ps.length := by dsimp only [nxtIdx]; split_ifs <;> omega
+  have hnxt_lt : nxtIdx < ps.length := by dsimp only [nxtIdx]; split_ifs <;> wr_omega
   have hb_mem : ps[nxtIdx]'hnxt_lt ∈ ps := List.getElem_mem hnxt_lt
   have hb_v : ps[nxtIdx]'hnxt_lt < cV.length := (hps_lt _ hb_mem).1
   let b0 := ps[nxtIdx]'hnxt_lt
@@ -634,7 +634,7 @@ public theorem traceGroundedStep_meets {w : ℕ} {p : Program} {f lookupP : ℕ}
   have hvb_w : cV[b0]'hb_v < 2 ^ w := hcv_w _ (List.getElem_mem hb_v)
   have hout_l : (traceGroundedPref M_fin cells base eToC cV cE ps idx ++
       (List.replicate ps.length 0).drop idx).length = ps.length := by
-    simp [traceGroundedPref_length]; omega
+    simp [traceGroundedPref_length]; wr_omega
   have hsetOut : (traceGroundedPref M_fin cells base eToC cV cE ps idx ++
       (List.replicate ps.length 0).drop idx).set idx
       (diskRefineChord M_fin cells base ci0 (cV[a0]'ha_v) (cV[b0]'hb_v)) =
@@ -643,7 +643,7 @@ public theorem traceGroundedStep_meets {w : ℕ} {p : Program} {f lookupP : ℕ}
     have h1 := list_set_pref_at' (D := List.replicate ps.length 0)
       (pref := traceGroundedPref M_fin cells base eToC cV cE ps idx) (i := idx)
       (v := diskRefineChord M_fin cells base ci0 (cV[a0]'ha_v) (cV[b0]'hb_v))
-      (traceGroundedPref_length M_fin cells base eToC cV cE ps idx) (by simp; omega)
+      (traceGroundedPref_length M_fin cells base eToC cV cE ps idx) (by simp; wr_omega)
     rw [h1]; congr 1
     simp only [traceGroundedPref, List.range_succ, List.map_append, List.map_singleton]
     congr 1; congr 1
@@ -658,14 +658,14 @@ public theorem traceGroundedStep_meets {w : ℕ} {p : Program} {f lookupP : ℕ}
   sep_step
   sep_step
   sep_step -- if nxt == pLen
-  · have hnxt0 : nxtIdx = 0 := by dsimp only [nxtIdx]; rw [ite_eq_right (by omega)]
-    have hb0 : ps[0]'(by omega) = b0 := by simp only [b0, hnxt0]
+  · have hnxt0 : nxtIdx = 0 := by dsimp only [nxtIdx]; rw [ite_eq_right (by wr_omega)]
+    have hb0 : ps[0]'(by wr_omega) = b0 := by simp only [b0, hnxt0]
     sep_step -- nxt := 0
     sep_step; rw [hb0]; sep_step; try subst va; sep_step; sep_step; try subst ea; sep_step; try subst ci
     sep_step from (M_fin, cells, base, ci0, cV[a0]'ha_v, cV[b0]'hb_v); try subst ch
     sep_step; rw [hsetOut]; sep_step
-  · have hnxt1 : nxtIdx = idx + 1 := by dsimp only [nxtIdx]; rw [ite_eq_left (by omega)]
-    have hb1 : ps[idx + 1]'(by omega) = b0 := by simp only [b0, hnxt1]
+  · have hnxt1 : nxtIdx = idx + 1 := by dsimp only [nxtIdx]; rw [ite_eq_left (by wr_omega)]
+    have hb1 : ps[idx + 1]'(by wr_omega) = b0 := by simp only [b0, hnxt1]
     sep_step -- nop
     sep_step; (try subst b); rw [hb1]; sep_step; try subst va; sep_step; sep_step; try subst ea; sep_step; try subst ci
     sep_step from (M_fin, cells, base, ci0, cV[a0]'ha_v, cV[b0]'hb_v); try subst ch
@@ -756,8 +756,8 @@ public theorem traceGroundedCycle_meets {w : ℕ} {p : Program} {f collectP step
     have hlt : x < cV.length := by
       have hm := List.mem_of_mem_filter hx
       exact List.mem_range.mp hm
-    exact ⟨hlt, by omega⟩
-  have hcv_w : ∀ v ∈ cV, v < 2 ^ w := fun v hv => by have := hvlt v hv; omega
+    exact ⟨hlt, by wr_omega⟩
+  have hcv_w : ∀ v ∈ cV, v < 2 ^ w := fun v hv => by have := hvlt v hv; wr_omega
   sep_step from (cV, isNode)
   try subst pLen
   have hsplitOut : Assn.free pOut cV.length =
@@ -765,7 +765,7 @@ public theorem traceGroundedCycle_meets {w : ℕ} {p : Program} {f collectP step
         (List.replicate ps.length 0).drop 0) *
       Assn.free (pOut + ps.length) (cV.length - ps.length) := by
     have h1 := Assn.free_add' pOut ps.length (cV.length - ps.length)
-    rw [show ps.length + (cV.length - ps.length) = cV.length by omega] at h1
+    rw [show ps.length + (cV.length - ps.length) = cV.length by wr_omega] at h1
     rw [h1]; simp [Assn.free, traceGroundedPref]
   sep_apply hsplitOut
   sep_for (fun idx =>
@@ -780,10 +780,10 @@ public theorem traceGroundedCycle_meets {w : ℕ} {p : Program} {f collectP step
       Assn.list pOut (traceGroundedPref M_fin cells base eToC cV cE ps idx ++
         (List.replicate ps.length 0).drop idx),
       Assn.free (pOut + ps.length) (cV.length - ps.length)]⟩)
-  · have hidx : idx < ps.length := by omega
+  · have hidx : idx < ps.length := by wr_omega
     sep_step from (⟨M_fin, cells, base, eToC, cV, cE, ps, idx⟩ : TraceStepState)
     sep_step -- tmp := 0
-    dsimp only [traceGroundedStepCost, lookupChordCost]; clear * - hidx; omega
+    dsimp only [traceGroundedStepCost, lookupChordCost]; clear * - hidx; wr_omega
   · have hout_fin : traceGroundedPref M_fin cells base eToC cV cE ps ps.length ++
         (List.replicate ps.length 0).drop ps.length =
         traceGroundedList M_fin cells base eToC cV cE ps := by
@@ -791,9 +791,9 @@ public theorem traceGroundedCycle_meets {w : ℕ} {p : Program} {f collectP step
     rw [hout_fin]
     sep_step -- return pLen
   · have : (traceGroundedStepCost + 34) * ps.length ≤ (traceGroundedStepCost + 45) * cV.length :=
-      Nat.mul_le_mul (by omega) hps_le
+      Nat.mul_le_mul (by wr_omega) hps_le
     dsimp only [traceGroundedStepCost, lookupChordCost, collectNodePositionsCost] at *
     have hps_len : (nodePositionsNat isNode cV cV.length).length = ps.length := rfl
-    rw [hps_len]; clear * - hps_le; omega
+    rw [hps_len]; clear * - hps_le; wr_omega
 
 end MinorDecomp.Wall

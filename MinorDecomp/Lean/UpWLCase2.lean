@@ -60,10 +60,10 @@ lemma UpWd.Ok.kpBufs {wd : UpWd} {w k s wdP E : ℕ} (h : wd.Ok w k s wdP E) (hk
     rw [hT]; exact Nat.mul_le_mul_right _ hL2
   have hAM : kpAMax x ≤ wd.AM := by
     unfold kpAMax UpWd.AM
-    rw [hA]; omega
+    rw [hA]; wr_omega
   have hAMr : kpAMax x * x.r ≤ wd.AM * wd.r := by
     rw [hr]; exact Nat.mul_le_mul_right _ hAM
-  have hAM1 : 1 ≤ wd.AM := by unfold UpWd.AM; omega
+  have hAM1 : 1 ≤ wd.AM := by unfold UpWd.AM; wr_omega
   have hr1 : wd.r ≤ wd.AM * wd.r := Nat.le_mul_of_pos_left _ hAM1
   have hnr : wd.nrS = wd.AM * wd.r + wd.k := by unfold UpWd.nrS; rw [Nat.mul_comm]
   have hnv : wd.nvS = wd.r * wd.niS := rfl
@@ -75,31 +75,31 @@ lemma UpWd.Ok.kpBufs {wd : UpWd} {w k s wdP E : ℕ} (h : wd.Ok w k s wdP E) (hk
   have hs1 : 1 ≤ wd.s1 := by
     rw [h.s1_eq]
     unfold upBound
-    have : 0 < 2 * k * (2 ^ (2 * k) + 1) := Nat.mul_pos (by omega) (Nat.succ_pos _)
-    omega
+    have : 0 < 2 * k * (2 ^ (2 * k) + 1) := Nat.mul_pos (by wr_omega) (Nat.succ_pos _)
+    wr_omega
   have hk1 : 1 ≤ wd.k := by rw [h.k_eq]; exact hk
-  refine ⟨hT, hL2, ⟨by omega, by omega, ?_, ?_, ?_, ?_, ?_, by omega, by omega, ?_, ?_, by omega,
-    by omega, by omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, by omega, by omega, by omega,
-    by omega, ?_, ?_, ?_⟩
-  · rw [hA, hr, hbA]; omega
-  · rw [hA, hr, hdb]; omega
-  · rw [hA, hr, hxb]; omega
-  · rw [hA, hr, hkx, hzb]; omega
-  · rw [hA, hT, hib]; omega
+  refine ⟨hT, hL2, ⟨by wr_omega, by wr_omega, ?_, ?_, ?_, ?_, ?_, by wr_omega, by wr_omega, ?_, ?_, by wr_omega,
+    by wr_omega, by wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, ?_, ?_, ?_⟩
+  · rw [hA, hr, hbA]; wr_omega
+  · rw [hA, hr, hdb]; wr_omega
+  · rw [hA, hr, hxb]; wr_omega
+  · rw [hA, hr, hkx, hzb]; wr_omega
+  · rw [hA, hT, hib]; wr_omega
   · rw [hr, hib, hvO, hnv]
   · rw [hr, hib, hbO, hnv]
   · rw [hs, hkx, hT, hout, hno]
-  · rw [hA, hr, hkx]; omega
-  · rw [hib]; omega
-  · rw [hA, hla]; omega
-  · rw [hs]; omega
-  · rw [hout]; omega
-  · rw [hvO]; omega
-  · rw [hbO]; omega
-  · rw [hbest]; omega
-  · rw [hT, hib]; omega
-  · rw [hkx]; omega
-  · rw [hbest, hla]; omega
+  · rw [hA, hr, hkx]; wr_omega
+  · rw [hib]; wr_omega
+  · rw [hA, hla]; wr_omega
+  · rw [hs]; wr_omega
+  · rw [hout]; wr_omega
+  · rw [hvO]; wr_omega
+  · rw [hbO]; wr_omega
+  · rw [hbest]; wr_omega
+  · rw [hT, hib]; wr_omega
+  · rw [hkx]; wr_omega
+  · rw [hbest, hla]; wr_omega
 
 wram_def upCase2 (kpP finP : ℕ) (sbdDescP, t, p, hp, psP, wdP) {
   hgD := mem[sbdDescP + 1]
@@ -204,7 +204,7 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   obtain ⟨hJ, hq, ⟨ht_lt, ht_act, ht_int, htP⟩, hbig, hk1, hOk, hE, hcap, hroom, hAd, hpsW⟩ := hC'
   subst hE
   have hV := hJ.va.1
-  set t := q.getD i 0 with ht_def
+  wr_set t := q.getD i 0 with ht_def
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht2 : 2 ≤ S.activeTree.degree tN := hV.two_le_degree' tN ht_int
   have htr : t ≠ S.root := fun h => htP (h ▸ hJ.inv.root)
@@ -220,13 +220,13 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
       arena_lam_singleton_le hJ.va hmem.1
     have h2 := hJ.inv.adh
     have e : [S.hTorsoE.getD (S.parHalf t) 0].toFinset = {S.hTorsoE.getD (S.parHalf t) 0} := rfl
-    rw [e]; omega
+    rw [e]; wr_omega
   have hph : S.parHalf t < S.hTorsoE.length := by
     rw [hV.len_hTorsoE]
     unfold SBDState.isActiveH SBDState.isActiveTE at hact
     obtain ⟨⟨-, h1, -⟩, h2⟩ := hact
     have := hV.teNext_le
-    omega
+    wr_omega
   have het_g : S.hTorsoE[S.parHalf t]'hph = S.hTorsoE.getD (S.parHalf t) 0 :=
     (List.getD_eq_getElem _ _ _).symm
   have hlamK : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ 2 ^ (2 * k) :=
@@ -292,25 +292,25 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
     (by show _ ≤ wd.r; rw [hOk.r_eq]; exact hJ.inv.adh) hBuf hLc
   have hL2' : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ wd.L := hL2
   have hen : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤ wen.length := by
-    omega
-  have hF : 3 * wd.s1 ^ wd.r ≤ wF.length := by omega
-  have hTw : 3 * wd.s1 ^ wd.r ≤ wTw.length := by omega
-  have hstk : 3 * wd.s1 ^ wd.r ≤ wstk.length := by omega
+    wr_omega
+  have hF : 3 * wd.s1 ^ wd.r ≤ wF.length := by wr_omega
+  have hTw : 3 * wd.s1 ^ wd.r ≤ wTw.length := by wr_omega
+  have hstk : 3 * wd.s1 ^ wd.r ≤ wstk.length := by wr_omega
   have hfo : 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset *
       (3 * wd.s1 ^ wd.r) ≤ lf.length := by
     rw [hlf, ← hTe]; exact Nat.mul_le_mul_right _ hL2'
   have hsI : wd.r * (3 * wd.s1 ^ wd.r) ≤ wd.sI := by rw [← hTe, hsIe]
   have hsQ : wd.r * wd.r * (3 * wd.s1 ^ wd.r) ≤ wd.sQ := by rw [← hTe, hsQe]
-  have hTsI : 3 * wd.s1 ^ wd.r + wd.sI + 2 < 2 ^ w := by omega
-  have h23 : 23 < 2 ^ w := by omega
+  have hTsI : 3 * wd.s1 ^ wd.r + wd.sI + 2 < 2 ^ w := by wr_omega
+  have h23 : 23 < 2 ^ w := by wr_omega
   have hNB : 2 * 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset ≤
-      2 * 2 ^ (2 * k) := by omega
+      2 * 2 ^ (2 * k) := by wr_omega
   have hblk : fr + 2 ^ S.hg.toHGraph.lam [S.hTorsoE.getD (S.parHalf t) 0].toFinset *
-      (2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) < 2 ^ w := by omega
-  have hfoW : wd.offP + 2 + lf.length < 2 ^ w := by omega
+      (2 * 2 ^ (2 * k) * pwBlk wd.sI wd.sQ) < 2 ^ w := by wr_omega
+  have hfoW : wd.offP + 2 + lf.length < 2 ^ w := by wr_omega
   have haW : wd.aP + ([S.hTorsoE.getD (S.parHalf t) 0].length + la.length) < 2 ^ w := by
-    simp only [List.length_singleton]; omega
-  have hqW : wd.qP + (3 * wd.s1 ^ wd.r + 1) < 2 ^ w := by omega
+    simp only [List.length_singleton]; wr_omega
+  have hqW : wd.qP + (3 * wd.s1 ^ wd.r + 1) < 2 ^ w := by wr_omega
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbdEdgeAssn_unfold L S)
   sep_apply (sbdArenaAssn_unfold L S)
@@ -343,13 +343,13 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   have hfo' : v ≠ 1 → fo'.take Es.length = pwEnds 1 Es := by assumption
   have hal : ar.length + Es.flatten.length = wd.L * wd.T + wd.T := by
     have : ar.length + Es.flatten.length = la.length := by assumption
-    omega
+    wr_omega
   have hmb' : mb'.length = 4 := by
     have : mb'.length = lm.length := by assumption
-    omega
+    wr_omega
   have hfol : fo'.length = wd.L * wd.T := by
     have : fo'.length = lf.length := by assumption
-    omega
+    wr_omega
   sep_apply (show Assn.list wd.aP ([S.hTorsoE.getD (S.parHalf t) 0] ++ (Es.flatten ++ ar)) =
     (wd.aP ↦ S.hTorsoE.getD (S.parHalf t) 0) * Assn.list (wd.aP + 1) (Es.flatten ++ ar) from rfl)
   sep_apply (sbdArenaAssn_unfold L S).symm
@@ -357,19 +357,19 @@ theorem upCase2_meets {w : ℕ} {pr : Program} {f kpP finP : ℕ}
   sep_apply (sbdAssn_unfold L S).symm
   sep_apply (wd.le_areasK (E := S.hg.capE) (a0 := S.hTorsoE.getD (S.parHalf t) 0)
     (la := Es.flatten ++ ar) (lm := mb') (o0 := o0) (o1 := o1) (lf := fo')
-    ⟨(by omega : bdA'.length = wd.nrS), (by omega : dbuf'.length = wd.nrS),
-      (by omega : xbuf'.length = wd.nrS), (by omega : zbuf'.length = wd.nrS),
-      (by omega : ibuf'.length = wd.niS), (by omega : vOut'.length = wd.nvS),
-      (by omega : bdOut'.length = wd.nvS), (by omega : cb'.length = wd.T + 1),
-      (by omega : qb'.length = wd.T + 1), (by omega : out'.length = wd.noS),
-      (by omega : best'.length = wd.T), (by omega : en'.length = wd.L),
-      (by omega : F'.length = wd.T), (by omega : Tw'.length = wd.T),
-      (by omega : stk'.length = wd.T), l16, l17, l18, l19, l20⟩)
+    ⟨(by wr_omega : bdA'.length = wd.nrS), (by wr_omega : dbuf'.length = wd.nrS),
+      (by wr_omega : xbuf'.length = wd.nrS), (by wr_omega : zbuf'.length = wd.nrS),
+      (by wr_omega : ibuf'.length = wd.niS), (by wr_omega : vOut'.length = wd.nvS),
+      (by wr_omega : bdOut'.length = wd.nvS), (by wr_omega : cb'.length = wd.T + 1),
+      (by wr_omega : qb'.length = wd.T + 1), (by wr_omega : out'.length = wd.noS),
+      (by wr_omega : best'.length = wd.T), (by wr_omega : en'.length = wd.L),
+      (by wr_omega : F'.length = wd.T), (by wr_omega : Tw'.length = wd.T),
+      (by wr_omega : stk'.length = wd.T), l16, l17, l18, l19, l20⟩)
   sep_step from (⟨G, L, k, s, S0, q, i, S, ps, wd, S.hg.capE, M, v, Es, ar, mb', o0, o1, fo'⟩ :
     UpC2FIn)
   sep_run
   try simp only [List.length_singleton, l11]
   unfold upC2Cost
-  omega
+  wr_omega
 
 end MinorDecomp

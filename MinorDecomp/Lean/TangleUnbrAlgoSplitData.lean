@@ -27,9 +27,9 @@ theorem connChipTorso_half {G : HGraph ℕ ℕ} {S : SBDState} {t e : ℕ}
   let tN : S.ActiveNode := ⟨t,ht,ha⟩
   have hdeg : 2 ≤ S.activeTree.degree tN := by
     by_contra hlt
-    have hl := (hV.leaf_flag tN).1.mpr (by omega)
+    have hl := (hV.leaf_flag tN).1.mpr (by wr_omega)
     change S.nIsLeaf.getD t 0 = 1 at hl
-    omega
+    wr_omega
   simp only [SBDState.torsoEdgeSet,List.mem_toFinset,List.mem_map] at he
   obtain ⟨h,hh,rfl⟩ := he
   have hArena := hV.arena_edge_of_half tN hdeg h hh
@@ -54,7 +54,7 @@ theorem connChipSplit_boundary_labels {S S' : SBDState} {t : ℕ} {C mapOut : Li
   intro heq
   have hv := congrArg (fun e => S'.eToH.getD e 0) heq
   rw [hp.2.1,hc.2.1] at hv
-  omega
+  wr_omega
 
 /-- Each returned moved-edge label has the same half-edge as its source,
 which lies below both newly allocated boundary half-edges. -/
@@ -91,12 +91,12 @@ theorem connChipSplit_moved_labels {G : HGraph ℕ ℕ} {S S' : SBDState} {t : �
     have hv := congrArg (fun e => S'.eToH.getD e 0) heq
     rw [hb.2.2.2.1,hm.2.1] at hv
     have := hm.2.2
-    omega
+    wr_omega
   · intro heq
     have hv := congrArg (fun e => S'.eToH.getD e 0) heq
     rw [hb.2.2.2.2,hm.2.1] at hv
     have := hm.2.2
-    omega
+    wr_omega
 
 /-- The new boundary labels differ from every surviving old parent edge.
 Their inverse half-edges are new, whereas the survivor keeps an old one. -/
@@ -116,12 +116,12 @@ theorem connChipSplit_boundary_ne_survivor {G : HGraph ℕ ℕ} {S S' : SBDState
     have hEq := congrArg (fun e => S'.eToH.getD e 0) heq
     rw [hb.2.2.2.1,hInv] at hEq
     have hlt := hOld.2.1
-    omega
+    wr_omega
   · intro heq
     have hEq := congrArg (fun e => S'.eToH.getD e 0) heq
     rw [hb.2.2.2.2,hInv] at hEq
     have hlt := hOld.2.1
-    omega
+    wr_omega
 
 /-- A surviving parent edge keeps its inverse half-edge after the split. -/
 theorem connChipSplit_survivor_inverse {G : HGraph ℕ ℕ} {S S' : SBDState} {t e : ℕ}

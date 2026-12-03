@@ -351,9 +351,9 @@ private lemma sbd_torso_inter_adh {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
   let uN : S.ActiveNode := ⟨u, lt_of_lt_of_le hu_lt hV.nodeNext_le, hu_act⟩
   let vN : S.ActiveNode := ⟨v, lt_of_lt_of_le hv_lt hV.nodeNext_le, hv_act⟩
   have hu_deg2 : 2 ≤ S.activeTree.degree uN := by
-    by_contra h; have := (hV.leaf_flag uN).1.mpr (by omega); dsimp only [uN] at this; omega
+    by_contra h; have := (hV.leaf_flag uN).1.mpr (by wr_omega); dsimp only [uN] at this; wr_omega
   have hv_deg2 : 2 ≤ S.activeTree.degree vN := by
-    by_contra h; have := (hV.leaf_flag vN).1.mpr (by omega); dsimp only [vN] at this; omega
+    by_contra h; have := (hV.leaf_flag vN).1.mpr (by wr_omega); dsimp only [vN] at this; wr_omega
   have huv_adj : S.activeTree.Adj uN vN := ⟨fun h => huv_ne (congrArg Subtype.val h), te, hte,
     by rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩; exact Or.inl ⟨hhu_n, hhv_n⟩; exact Or.inr ⟨hhv_n, hhu_n⟩⟩
   have hhv_e : S.hEdge.getD hv 0 = te := by
@@ -556,8 +556,8 @@ private lemma contractLoop_step {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu h
   have hv_cap : v < S.capN := lt_of_lt_of_le hv_lt hV.nodeNext_le
   let uN : S.ActiveNode := ⟨u, hu_cap, hu_act⟩
   let vN_node : S.ActiveNode := ⟨v, hv_cap, hv_act⟩
-  have hu_deg2 : 2 ≤ S.activeTree.degree uN := by by_contra hc; have := (hV.leaf_flag uN).1.mpr (by omega); dsimp only [uN] at this; omega
-  have hv_deg2 : 2 ≤ S.activeTree.degree vN_node := by by_contra hc; have := (hV.leaf_flag vN_node).1.mpr (by omega); dsimp only [vN_node] at this; omega
+  have hu_deg2 : 2 ≤ S.activeTree.degree uN := by by_contra hc; have := (hV.leaf_flag uN).1.mpr (by wr_omega); dsimp only [uN] at this; wr_omega
+  have hv_deg2 : 2 ≤ S.activeTree.degree vN_node := by by_contra hc; have := (hV.leaf_flag vN_node).1.mpr (by wr_omega); dsimp only [vN_node] at this; wr_omega
   have hdll_u := hV.node_dll u hu_cap hu_act
   have hdll_v := hV.node_dll v hv_cap hv_act
   have hhv_e : S.hEdge.getD hv 0 = te := by rcases huv_h with ⟨_, rfl⟩ | ⟨_, rfl⟩; exact hteV.2.2.2.2.2.2.2.2; exact hteV.2.2.2.2.2.2.2.1
@@ -569,7 +569,7 @@ private lemma contractLoop_step {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu h
   have ⟨hh_in_er, hh_not_mvd⟩ := (hinv.uSlots_sub h).mp hh_mem_uSl
   have hh_in_u : h ∈ S.nodeHalfEdges u := List.mem_of_mem_erase hh_in_er
   have hh_b := hinv.u_dll.bounds h hh_mem_uSl
-  have hh_ltH : h < 2 * S.capTE := by have := hV.teNext_le; omega
+  have hh_ltH : h < 2 * S.capTE := by have := hV.teNext_le; wr_omega
   have hlen_hN1 := hinv.len_hN; have hlen_hTE1 := hinv.len_hTE
   have hlen_eH1 := hinv.len_eH; have hlen_gM1 := hinv.len_gM
   have hh_lt_hN : h < hN.length := hlen_hN1.symm ▸ hh_ltH
@@ -585,7 +585,7 @@ private lemma contractLoop_step {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu h
   have hsrc_inc3 : hg2'.toHGraph.inc (S.hTorsoE.getD h 0) = S.hg.toHGraph.inc (S.hTorsoE.getD h 0) := by
     rw [hhg2'_inc _ hne_SD, hsrc_inc2]
   have hdst_ltE : hg1.edgeNext < eH.length := by
-    rw [hlen_eH1, ← hhg2_capE]; have := hhg2_V.edgeNext_le; omega
+    rw [hlen_eH1, ← hhg2_capE]; have := hhg2_V.edgeNext_le; wr_omega
   have hh_not_vSl : h ∉ vSl := fun hm => by
     rcases (hinv.vSlots_mem h).mp hm with hm' | hm'
     · exact hh_not_mvd hm'
@@ -598,23 +598,23 @@ private lemma contractLoop_step {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu h
   have hhg2'_num : hg2'.numEdges = hg2.numEdges := by
     rw [hhg2'_V.numEdges_eq, hhg2'_edges, ← hhg2_V.numEdges_eq]
   have htot3 : hg3.totalInc ≤ S.hg.totalInc := by
-    rw [hhg3_tot, hhg2'_tot, hsrc_inc3, hsrc_inc2, hhg2_tot]; have := hinv.hg_totalInc; omega
+    rw [hhg3_tot, hhg2'_tot, hsrc_inc3, hsrc_inc2, hhg2_tot]; have := hinv.hg_totalInc; wr_omega
   refine ⟨hne3_len, hlen_hN3, hlen_hP3, hlen_hX3, by rw [List.length_set, hlen_hTE1],
     hlen_vG3, by rw [List.length_set, hlen_eH1], hlen_gM3, hlen_tc3,
     hhg3_V, hcapV3, hcapE3, hcapI3,
-    by rw [hhg3_eN, hhg2'_eN, hhg2_eN, List.length_cons]; have := hinv.hg_edgeNext; omega,
-    by rw [hhg3_iN, hhg2'_iN, hcard_inc2, hhg2_iN]; have := hinv.hg_incNext; omega,
-    by rw [hhg3_num, hhg2'_num, hhg2_num]; have := hinv.hg_numEdges; omega,
+    by rw [hhg3_eN, hhg2'_eN, hhg2_eN, List.length_cons]; have := hinv.hg_edgeNext; wr_omega,
+    by rw [hhg3_iN, hhg2'_iN, hcard_inc2, hhg2_iN]; have := hinv.hg_incNext; wr_omega,
+    by rw [hhg3_num, hhg2'_num, hhg2_num]; have := hinv.hg_numEdges; wr_omega,
     htot3,
     fun lv hlv => by
       have h1 := hhg3_vDeg lv (hhg2'_capV.symm ▸ hlv)
       have h2 := hhg2'_vDeg lv (hhg2_capV.symm ▸ hlv)
       rw [hhg2_vDeg] at h2
       have h3 := hinv.hg_vDeg lv hlv
-      rw [List.length_cons]; omega,
+      rw [List.length_cons]; wr_omega,
     le_trans hinv.vN_lo hvN_lo',
-    by have := hinv.vN_hi; rw [hcard_inc2] at hvN_hi'; omega,
-    by have := hinv.tL_hi; rw [hcard_inc2] at htL_hi'; omega,
+    by have := hinv.vN_hi; rw [hcard_inc2] at hvN_hi'; wr_omega,
+    by have := hinv.tL_hi; rw [hcard_inc2] at htL_hi'; wr_omega,
     hu_dll_next, hv_dll3,
     fun t htu htv => by rw [hnEH3_o t htv, hnEH2_o t htu, hinv.other_nEH t htu htv],
     fun x hxu hxv => by
@@ -632,7 +632,7 @@ private lemma contractLoop_step {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu h
       fun ⟨h1, h2⟩ => by simp only [List.mem_cons, not_or] at h2; exact (List.mem_cons.mp ((hinv.uSlots_sub x).mpr ⟨h1, h2.2⟩)).resolve_left h2.1⟩,
     fun x hx => by rcases List.mem_cons.mp hx with rfl | hx'; exact hh_in_er; exact hinv.moved_sub x hx',
     List.nodup_cons.mpr ⟨hh_not_mvd, hinv.moved_nodup⟩,
-    by have := hinv.uSlots_len; simp only [List.length_cons] at *; omega,
+    by have := hinv.uSlots_len; simp only [List.length_cons] at *; wr_omega,
     fun x => by simp only [List.mem_cons, hinv.vSlots_mem x]; tauto,
     fun x hx => by
       rw [hhN3_eq]; rcases List.mem_cons.mp hx with rfl | hx'
@@ -781,9 +781,9 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
   let uN : I.S.ActiveNode := ⟨I.u, hu_cap, hu_act⟩
   let vN_node : I.S.ActiveNode := ⟨I.v, hv_cap, hv_act⟩
   have hu_deg2 : 2 ≤ I.S.activeTree.degree uN := by
-    by_contra h; have := (hV.leaf_flag uN).1.mpr (by omega); dsimp only [uN] at this; omega
+    by_contra h; have := (hV.leaf_flag uN).1.mpr (by wr_omega); dsimp only [uN] at this; wr_omega
   have hv_deg2 : 2 ≤ I.S.activeTree.degree vN_node := by
-    by_contra h; have := (hV.leaf_flag vN_node).1.mpr (by omega); dsimp only [vN_node] at this; omega
+    by_contra h; have := (hV.leaf_flag vN_node).1.mpr (by wr_omega); dsimp only [vN_node] at this; wr_omega
   have hdll_u := hV.node_dll I.u hu_cap hu_act
   have hdll_v := hV.node_dll I.v hv_cap hv_act
   have hhv_e : I.S.hEdge.getD I.hv 0 = I.te := by
@@ -792,7 +792,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
     ⟨⟨by rw [hhv_e]; exact hte, by rcases huv_h with ⟨_, h2⟩ | ⟨_, h2⟩ <;> [exact Or.inr (by rw [hhv_e]; exact h2); exact Or.inl (by rw [hhv_e]; exact h2)]⟩, hhv_n⟩
   have hheV := hV.arena_edge_of_half vN_node hv_deg2 I.hv hhv_in
   have hinter_adh := sbd_torso_inter_adh hVA hte huv_h hhu_n hhv_n hu_int hv_int
-  have hcapH_le : 2 * I.S.teNext ≤ 2 * I.S.capTE := by have := hV.teNext_le; omega
+  have hcapH_le : 2 * I.S.teNext ≤ 2 * I.S.capTE := by have := hV.teNext_le; wr_omega
   -- Read 9 descriptor pointers and repack descriptor immediately.
   have hD23 := hAddrs.descP
   sep_apply (sbd_list_23_eq I.L)
@@ -801,12 +801,13 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
   clear hD23
   -- Read initial `h := mem[nEdgeHeadP + u]`
   have hlen_nEH0 := hInv0.len_nEH
-  have hh0_eq : I.nEH0[I.u]'(by omega) = I.uSl0.headD 0 := by
-    have h1 : I.nEH0[I.u]'(by omega) = I.nEH0.getD I.u 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hh0_eq : I.nEH0[I.u]'(by wr_omega) = I.uSl0.headD 0 := by
+    have h1 : I.nEH0[I.u]'(by wr_omega) = I.nEH0.getD I.u 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
     rw [h1, hInv0.u_dll.head_eq]
   have hNEH_a := hAddrs.nEdgeHeadP
   sep_step
+  have hh_init : h = I.uSl0.headD 0 := by rw [hh, ← hh0_eq]; congr 1; wr_omega
   clear hNEH_a
   -- Registers: [sbdDescP, u, v, vNext, tLen, touchedP, out2P,
   --   hgDescP, nEdgeHeadP, hNodeP, hPrevP, hNextP, hTorsoEP, vGlobP, eToHP, gMarkP,
@@ -836,7 +837,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
       have ⟨hh_in_er, hh_not_mvd⟩ := (hinv.uSlots_sub h).mp hh_mem_uSl
       have hh_in_u : h ∈ I.S.nodeHalfEdges I.u := List.mem_of_mem_erase hh_in_er
       have hh_b := hinv.u_dll.bounds h hh_mem_uSl
-      have hh_ltH : h < 2 * I.S.capTE := by have := hV.teNext_le; omega
+      have hh_ltH : h < 2 * I.S.capTE := by have := hV.teNext_le; wr_omega
       have hlen_nEH1 := hinv.len_nEH; have hlen_hN1 := hinv.len_hN
       have hlen_hP1 := hinv.len_hP; have hlen_hX1 := hinv.len_hX
       have hlen_hTE1 := hinv.len_hTE; have hlen_vG1 := hinv.len_vG
@@ -849,7 +850,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
       have hbt1 := hAddrs.hTorsoEP
       sep_step; rw [hheSrc_g, hheSrc_eq]
       clear hbt1 hheSrc_g
-      set heSrc := I.S.hTorsoE.getD h 0
+      wr_set heSrc := I.S.hTorsoE.getD h 0
       have hhN_h : hN.getD h 0 = I.u := by rw [hinv.hN_other h hh_not_mvd]; exact ((hdll_u.2.2.1 h).mp hh_in_u).2
       have hlA1 := hAddrs.nEdgeHeadP; have hlA2 := hAddrs.hNodeP; have hlA3 := hAddrs.hPrevP; have hlA4 := hAddrs.hNextP
       have hu_dll_hN : ValidDLL (nEH.getD (hN.getD h 0) 0) hP hX (2 * I.S.teNext) (h :: rest) := by
@@ -882,7 +883,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
       have hhgEN1 := hinv.hg_edgeNext; have hhgIN1 := hinv.hg_incNext
       have hhgNE1 := hinv.hg_numEdges; have hhgTI1 := hinv.hg_totalInc
       have huLen1 : rest.length + 1 + mvd.length + 1 = I.S.nDeg.getD I.u 0 := hinv.uSlots_len
-      have hmvd_lt : mvd.length < I.S.nDeg.getD I.u 0 := by omega
+      have hmvd_lt : mvd.length < I.S.nDeg.getD I.u 0 := by wr_omega
       have hd_h_le : 1 + (I.S.hg.toHGraph.inc heSrc).card + remWork I.S rest = remWork I.S (h :: rest) := (remWork_cons I.S h rest).symm
       have hsrc1 := hinv.arena_u_rem h hh_mem_uSl
       have hae1 := hAddrs.hgDescP; have hae2 := hAddrs.hgHdrP
@@ -891,8 +892,8 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
       have hae5 : I.L.hgL.eIncHeadP + hg1.capE < 2 ^ w := hhgCapE1 ▸ hAddrs.hgEIncHeadP
       sep_step from (I.L.hgL, hg1)
       clear hae1 hae2 hae3 hae4 hae5
-      set hg2 := hg1.addEdge
-      set heDst := hg1.edgeNext
+      wr_set hg2 := hg1.addEdge
+      wr_set heDst := hg1.edgeNext
       have haddF := hg_addEdge_fields hg1
       have hhg2_V : hg2.Valid := by assumption
       have hhg2_edges : hg2.toHGraph.edges = insert heDst hg1.toHGraph.edges := by assumption
@@ -920,18 +921,18 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
         exact hV.arena_vGlob_inj uN hu_deg2 lu₁ (HGraph.mem_edgeVerts.mpr ⟨heSrc, List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hh_in_u, rfl⟩), h1⟩)
           lu₂ (HGraph.mem_edgeVerts.mpr ⟨heSrc, List.mem_toFinset.mpr (List.mem_map.mpr ⟨h, hh_in_u, rfl⟩), h2⟩) heq
       have hcp_degW : ∀ lv < hg2.capV, hg2.vDeg.getD lv 0 + 1 < 2 ^ w := fun lv hlv => by
-        rw [hhg2_capV] at hlv; rw [haddF.2.2.2.2.2.2.2]; have := hinv.hg_vDeg lv hlv; have := hdegW lv hlv; omega
+        rw [hhg2_capV] at hlv; rw [haddF.2.2.2.2.2.2.2]; have := hinv.hg_vDeg lv hlv; have := hdegW lv hlv; wr_omega
       have hcp_gMInv : ∀ gx < gM.length, 0 < gM.getD gx 0 →
           gM.getD gx 0 - 1 < vN ∧ vG.getD (gM.getD gx 0 - 1) 0 = gx := fun gx hgx hpos =>
         let h1 := hinv.gM_inv gx (hlen_gM1 ▸ hgx) hpos; ⟨h1.1, h1.2.1⟩
       have hcp_tcB : ∀ i < tL, tc.getD i 0 < gM.length := fun i hi => hlen_gM1.symm ▸ hinv.tc_b i hi
       have hcp_tcNz : ∀ gx < gM.length, gM.getD gx 0 ≠ 0 → ∃ i < tL, tc.getD i 0 = gx := fun gx hgx => hinv.tc_nz gx (hlen_gM1 ▸ hgx)
-      have hcp_vN : vN + (hg2.toHGraph.inc heSrc).card ≤ hg2.capV := by rw [hsrc_inc2, hhg2_capV]; have := hinv.vN_hi; omega
-      have hcp_tL : tL + (hg2.toHGraph.inc heSrc).card ≤ tc.length := by rw [hsrc_inc2, hlen_tc1]; have := hinv.tL_hi; omega
-      have hcp_inc : hg2.incNext + (hg2.toHGraph.inc heSrc).card ≤ hg2.capI := by rw [hsrc_inc2, haddF.2.2.2.2.1, hhg2_capI]; have := hinv.hg_incNext; omega
-      have hcp_tot : hg2.totalInc + (hg2.toHGraph.inc heSrc).card < 2 ^ w := by rw [hsrc_inc2, haddF.2.2.2.2.2.2.1]; have := hinv.vN_hi; have := hinv.vN_lo; omega
-      have hcp_vNW : vN + (hg2.toHGraph.inc heSrc).card + 1 < 2 ^ w := by rw [hsrc_inc2]; have := hinv.vN_hi; omega
-      have hcp_tLW : tL + (hg2.toHGraph.inc heSrc).card < 2 ^ w := by rw [hsrc_inc2]; have := hinv.tL_hi; omega
+      have hcp_vN : vN + (hg2.toHGraph.inc heSrc).card ≤ hg2.capV := by rw [hsrc_inc2, hhg2_capV]; have := hinv.vN_hi; wr_omega
+      have hcp_tL : tL + (hg2.toHGraph.inc heSrc).card ≤ tc.length := by rw [hsrc_inc2, hlen_tc1]; have := hinv.tL_hi; wr_omega
+      have hcp_inc : hg2.incNext + (hg2.toHGraph.inc heSrc).card ≤ hg2.capI := by rw [hsrc_inc2, haddF.2.2.2.2.1, hhg2_capI]; have := hinv.hg_incNext; wr_omega
+      have hcp_tot : hg2.totalInc + (hg2.toHGraph.inc heSrc).card < 2 ^ w := by rw [hsrc_inc2, haddF.2.2.2.2.2.2.1]; have := hinv.vN_hi; have := hinv.vN_lo; wr_omega
+      have hcp_vNW : vN + (hg2.toHGraph.inc heSrc).card + 1 < 2 ^ w := by rw [hsrc_inc2]; have := hinv.vN_hi; wr_omega
+      have hcp_tLW : tL + (hg2.toHGraph.inc heSrc).card < 2 ^ w := by rw [hsrc_inc2]; have := hinv.tL_hi; wr_omega
       have hcp_LgD := hAddrs.hgDescP; have hcp_LgH := hAddrs.hgHdrP
       have hcp_LgVD : I.L.hgL.vDegP + hg2.capV < 2 ^ w := hhg2_capV ▸ hAddrs.hgVDegP
       have hcp_LgVH : I.L.hgL.vIncHeadP + hg2.capV < 2 ^ w := hhg2_capV ▸ hAddrs.hgVIncHeadP
@@ -993,7 +994,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
       have hhg3_inc : ∀ e' ≠ heSrc, (S'.delEdge heSrc).toHGraph.inc e' = S'.toHGraph.inc e' := by assumption
       have hfDelSrc := hg_delEdge_fields hS'_V hsrc_in3
       generalize S'.delEdge heSrc = hg3 at *
-      have hdst_ltE : heDst < eH.length := by rw [hlen_eH1, ← hhgCapE1]; omega
+      have hdst_ltE : heDst < eH.length := by rw [hlen_eH1, ← hhgCapE1]; wr_omega
       have hst1 := hAddrs.hTorsoEP; have hst2 := hAddrs.eToHP; have hst3 := hAddrs.nEdgeHeadP
       sep_step; sep_step
       have hu_dll_next : ValidDLL (nEdgeHead'_1.getD I.u 0) hPrev'_1 hNext'_1 (2 * I.S.teNext) rest := by
@@ -1004,16 +1005,16 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
            fun hxv => hdisj_uSl_vSl x hxv (List.mem_cons_of_mem h hx)⟩
         exact validDLL_congr hu_dll2_raw (fun x hx => (hpx3_o x (hdisj_r x hx).1 (hdisj_r x hx).2).1)
           (fun x hx => (hpx3_o x (hdisj_r x hx).1 (hdisj_r x hx).2).2)
-      have hne3_len : nEdgeHead'_1.length = I.S.capN := by omega
-      have hh_nxt_g : nEdgeHead'_1[I.u]'(by omega) = nEdgeHead'_1.getD I.u 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-      have hcur_eq : nEdgeHead'_1[I.u]'(by omega) = rest.headD 0 := hh_nxt_g.trans hu_dll_next.head_eq
-      have hlen_hN3 : hNode'.length = 2 * I.S.capTE := by omega
-      have hlen_hP3 : hPrev'_1.length = 2 * I.S.capTE := by omega
-      have hlen_hX3 : hNext'_1.length = 2 * I.S.capTE := by omega
-      have hlen_vG3 : vGlob'.length = I.S.hg.capV := by omega
-      have hlen_gM3 : gMark'.length = I.S.capVG := by omega
-      have hlen_tc3 : touched'.length = I.touched.length := by omega
+      have hne3_len : nEdgeHead'_1.length = I.S.capN := by wr_omega
+      have hh_nxt_g : nEdgeHead'_1[I.u]'(by wr_omega) = nEdgeHead'_1.getD I.u 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+      have hcur_eq : nEdgeHead'_1[I.u]'(by wr_omega) = rest.headD 0 := hh_nxt_g.trans hu_dll_next.head_eq
+      have hlen_hN3 : hNode'.length = 2 * I.S.capTE := by wr_omega
+      have hlen_hP3 : hPrev'_1.length = 2 * I.S.capTE := by wr_omega
+      have hlen_hX3 : hNext'_1.length = 2 * I.S.capTE := by wr_omega
+      have hlen_vG3 : vGlob'.length = I.S.hg.capV := by wr_omega
+      have hlen_gM3 : gMark'.length = I.S.capVG := by wr_omega
+      have hlen_tc3 : touched'.length = I.touched.length := by wr_omega
       have hS'_eN : S'.edgeNext = hg2.edgeNext := by assumption
       have hS'_iN : S'.incNext = hg2.incNext + (hg2.toHGraph.inc heSrc).card := by assumption
       have hS'_tot : S'.totalInc = hg2.totalInc + (hg2.toHGraph.inc heSrc).card := by assumption
@@ -1034,7 +1035,7 @@ theorem sbdContractMoveLoop_meets {w : ℕ} {p : Program}
     have hnil : uSl = [] := by
       cases uSl with
       | nil => rfl
-      | cons h _ => have := (hinv.u_dll.bounds h List.mem_cons_self).1; simp [List.headD] at hcond; omega
+      | cons h _ => have := (hinv.u_dll.bounds h List.mem_cons_self).1; simp [List.headD] at hcond; wr_omega
     subst hnil
     simp only [remWork, List.map_nil, List.sum_nil]
     sep_step; sep_step; sep_step

@@ -91,27 +91,27 @@ lemma expandedTD_row_sort {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     rw [hbag_u, hinv_r.2.2.2.2.1, hinv_r.2.2.2.2.2.1, hin_r.2.1]
     exact ⟨rfl, hin_r.1, by rw [← hin_r.2.1]; exact htake_eq_encode r⟩
   · by_cases h2 : u.1 < 2 * ms
-    · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-      have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; omega
+    · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+      have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; wr_omega
       have hinv_r := hExp.2.2.2.2.2.2 r.1 r.2
       have hin_r := hIn.2.2.2.2.2.2 r
       have hbag_u : DX.bag u = D_s.bag r := by
-        have hfin : u = ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; omega) (expandSubBase_ge inBL ms ms)⟩ :=
+        have hfin : u = ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; wr_omega) (expandSubBase_ge inBL ms ms)⟩ :=
           Fin.ext hu_eq.symm
         rw [hfin]; exact expandedTD_bag_lower hIn hExp hmX_le r
       rw [hbag_u, ← hu_eq, hinv_r.2.2.2.2.2.2.2.2.2.1, hinv_r.2.2.2.2.2.2.2.2.2.2.1, hin_r.2.1]
       exact ⟨rfl, hin_r.1, by rw [← hin_r.2.1]; exact htake_eq_encode r⟩
-    · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
-      set rIdx := hex.choose
+    · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
+      wr_set rIdx := hex.choose
       have hr_lt : rIdx < ms := hex.choose_spec.1
       let r : Fin ms := ⟨rIdx, hr_lt⟩
       have hinv_r := hExp.2.2.2.2.2.2 rIdx hr_lt
       have hin_r := hIn.2.2.2.2.2.2 r
-      set j := u.1 - expandSubBase inBL ms rIdx
+      wr_set j := u.1 - expandSubBase inBL ms rIdx
       have hj_lt : j < 2 ^ (inBL.getD rIdx 0 + 1) - 1 := expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
       have hu_eq : expandSubBase inBL ms rIdx + j = u.1 := Nat.add_sub_of_le hex.choose_spec.2.1
       have hsub := hinv_r.2.2.2.2.2.2.2.2.2.2.2 j hj_lt
-      set sb := maskSubList ((flatRow inBag B rIdx).take (inBL.getD rIdx 0)) (subsetNodeMask (inBL.getD rIdx 0) j)
+      wr_set sb := maskSubList ((flatRow inBag B rIdx).take (inBL.getD rIdx 0)) (subsetNodeMask (inBL.getD rIdx 0) j)
       have hsrc_sort : (flatRow inBag B rIdx).take (inBL.getD rIdx 0) = (D_s.bag r).sort (· ≤ ·) :=
         htake_eq_encode r
       have hsb_pw : sb.Pairwise (· < ·) := by
@@ -188,10 +188,10 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     by_cases h1 : u.1 < ms
     · have hinv := hExp.2.2.2.2.2.2 u.1 h1
       rw [hinv.2.2.1]
-      refine ⟨⟨ms + u.1, by omega⟩, rfl, (hpar_iff _ u).mpr hinv.2.2.2.2.2.2.1⟩
+      refine ⟨⟨ms + u.1, by wr_omega⟩, rfl, (hpar_iff _ u).mpr hinv.2.2.2.2.2.2.1⟩
     · by_cases h2 : u.1 < 2 * ms
-      · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-        have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; omega
+      · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+        have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; wr_omega
         have hinv := hExp.2.2.2.2.2.2 r.1 r.2
         have hin := hIn.2.2.2.2.2.2 r
         rw [← hu_eq, hinv.2.2.2.2.2.2.2.1] at hl ⊢
@@ -201,13 +201,13 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
           have hin_c := (hIn.2.2.2.2.2.2 c).2.2.2.1
           rw [hc_par] at hin_c
           have hr_cap : r.1 < capIn := lt_of_lt_of_le r.2 hIn.1
-          refine ⟨⟨c.1, by have := c.2; omega⟩, hc_eq, (hpar_iff _ u).mpr ?_⟩
+          refine ⟨⟨c.1, by have := c.2; wr_omega⟩, hc_eq, (hpar_iff _ u).mpr ?_⟩
           rw [hinv_c.2.1, hin_c, ite_eq_left_iff.mpr fun h => absurd hr_cap h, hu_eq]
-        · omega
-      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
-        set rIdx := hex.choose
+        · wr_omega
+      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
+        wr_set rIdx := hex.choose
         have hr_lt : rIdx < ms := hex.choose_spec.1
-        set j := u.1 - expandSubBase inBL ms rIdx
+        wr_set j := u.1 - expandSubBase inBL ms rIdx
         have hj_lt : j < 2 ^ (inBL.getD rIdx 0 + 1) - 1 := expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
         have hu_eq : expandSubBase inBL ms rIdx + j = u.1 := Nat.add_sub_of_le hex.choose_spec.2.1
         have hinv := hExp.2.2.2.2.2.2 rIdx hr_lt
@@ -218,23 +218,23 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
           have hsub_c := hinv.2.2.2.2.2.2.2.2.2.2.2 (2 * j + 1) h2j
           refine ⟨⟨_, hc_lt⟩, rfl, (hpar_iff _ u).mpr ?_⟩
           rw [hsub_c.1]; simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]
-          have hdiv : (2 * j + 1 - 1) / 2 = j := by omega
+          have hdiv : (2 * j + 1 - 1) / 2 = j := by wr_omega
           rw [hdiv, hu_eq]
-        · omega
+        · wr_omega
   · -- 3. Right child
     intro hr
     by_cases h1 : u.1 < ms
     · have hinv := hExp.2.2.2.2.2.2 u.1 h1
       have hpos : 0 < 2 ^ (inBL.getD u.1 0 + 1) - 1 := by
-        have := Nat.two_pow_pos (inBL.getD u.1 0); rw [Nat.pow_succ]; omega
+        have := Nat.two_pow_pos (inBL.getD u.1 0); rw [Nat.pow_succ]; wr_omega
       have hbase_lt : expandSubBase inBL ms u.1 < mX := expandSubBase_slot_lt inBL h1 hpos
       have hsub0 := hinv.2.2.2.2.2.2.2.2.2.2.2 0 hpos
       rw [hinv.2.2.2.1]
       refine ⟨⟨expandSubBase inBL ms u.1, hbase_lt⟩, rfl, (hpar_iff _ u).mpr ?_⟩
       have := hsub0.1; simp only [Nat.add_zero, ↓reduceIte] at this; exact this
     · by_cases h2 : u.1 < 2 * ms
-      · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-        have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; omega
+      · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+        have hu_eq : ms + r.1 = u.1 := by dsimp only [r]; wr_omega
         have hinv := hExp.2.2.2.2.2.2 r.1 r.2
         have hin := hIn.2.2.2.2.2.2 r
         rw [← hu_eq, hinv.2.2.2.2.2.2.2.2.1] at hr ⊢
@@ -244,13 +244,13 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
           have hin_c := (hIn.2.2.2.2.2.2 c).2.2.2.1
           rw [hc_par] at hin_c
           have hr_cap : r.1 < capIn := lt_of_lt_of_le r.2 hIn.1
-          refine ⟨⟨c.1, by have := c.2; omega⟩, hc_eq, (hpar_iff _ u).mpr ?_⟩
+          refine ⟨⟨c.1, by have := c.2; wr_omega⟩, hc_eq, (hpar_iff _ u).mpr ?_⟩
           rw [hinv_c.2.1, hin_c, ite_eq_left_iff.mpr fun h => absurd hr_cap h, hu_eq]
-        · omega
-      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
-        set rIdx := hex.choose
+        · wr_omega
+      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
+        wr_set rIdx := hex.choose
         have hr_lt : rIdx < ms := hex.choose_spec.1
-        set j := u.1 - expandSubBase inBL ms rIdx
+        wr_set j := u.1 - expandSubBase inBL ms rIdx
         have hj_lt : j < 2 ^ (inBL.getD rIdx 0 + 1) - 1 := expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
         have hu_eq : expandSubBase inBL ms rIdx + j = u.1 := Nat.add_sub_of_le hex.choose_spec.2.1
         have hinv := hExp.2.2.2.2.2.2 rIdx hr_lt
@@ -259,14 +259,14 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         split_ifs at hr ⊢ with h2j
         · have h2j2 : 2 * j + 2 < 2 ^ (inBL.getD rIdx 0 + 1) - 1 := by
             have hpow : 2 ^ (inBL.getD rIdx 0 + 1) = 2 * 2 ^ (inBL.getD rIdx 0) := by rw [Nat.pow_succ]; ring
-            omega
+            wr_omega
           have hc_lt : expandSubBase inBL ms rIdx + (2 * j + 2) < mX := expandSubBase_slot_lt inBL hr_lt h2j2
           have hsub_c := hinv.2.2.2.2.2.2.2.2.2.2.2 (2 * j + 2) h2j2
           refine ⟨⟨_, hc_lt⟩, rfl, (hpar_iff _ u).mpr ?_⟩
           rw [hsub_c.1]; simp only [Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false, ↓reduceIte]
-          have hdiv : (2 * j + 2 - 1) / 2 = j := by omega
+          have hdiv : (2 * j + 2 - 1) / 2 = j := by wr_omega
           rw [hdiv, hu_eq]
-        · omega
+        · wr_omega
   · -- 4. Surjectivity onto children
     intro c hc
     have hpar_c := (hpar_iff c u).mp hc
@@ -275,7 +275,7 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
       have hin_c := (hIn.2.2.2.2.2.2 ⟨c.1, hc1⟩).2.2.2.1
       rw [hinv_c.2.1] at hpar_c
       cases hp : D_s.tree.parent ⟨c.1, hc1⟩ with
-      | none => rw [hp] at hin_c; rw [hin_c] at hpar_c; simp at hpar_c; have := u.2; omega
+      | none => rw [hp] at hin_c; rw [hin_c] at hpar_c; simp at hpar_c; have := u.2; wr_omega
       | some p =>
         rw [hp] at hin_c
         have hp_cap : p.1 < capIn := lt_of_lt_of_le p.2 hIn.1
@@ -287,14 +287,14 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         · left; rw [← hL, ite_eq_left_iff.mpr fun h => absurd (lt_of_lt_of_le hc1 hIn.1) h]
         · right; rw [← hR, ite_eq_left_iff.mpr fun h => absurd (lt_of_lt_of_le hc1 hIn.1) h]
     · by_cases hc2 : c.1 < 2 * ms
-      · have hinv_c := hExp.2.2.2.2.2.2 (c.1 - ms) (by omega)
-        have hc_eq : ms + (c.1 - ms) = c.1 := by omega
+      · have hinv_c := hExp.2.2.2.2.2.2 (c.1 - ms) (by wr_omega)
+        have hc_eq : ms + (c.1 - ms) = c.1 := by wr_omega
         have h1 := hinv_c.2.2.2.2.2.2.1; rw [hc_eq, hpar_c] at h1
         left; rw [h1, hinv_c.2.2.1, hc_eq]
-      · have hex := expandSubBase_exists_block inBL ms ms c.1 (by omega) c.2
-        set rc := hex.choose
+      · have hex := expandSubBase_exists_block inBL ms ms c.1 (by wr_omega) c.2
+        wr_set rc := hex.choose
         have hrc : rc < ms := hex.choose_spec.1
-        set jc := c.1 - expandSubBase inBL ms rc
+        wr_set jc := c.1 - expandSubBase inBL ms rc
         have hjc_lt : jc < 2 ^ (inBL.getD rc 0 + 1) - 1 := expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
         have hc_eq : expandSubBase inBL ms rc + jc = c.1 := Nat.add_sub_of_le hex.choose_spec.2.1
         have hinv_c := hExp.2.2.2.2.2.2 rc hrc
@@ -302,18 +302,18 @@ lemma expandedTD_children_eq {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         rw [← hc_eq] at hpar_c; rw [hsub_c.1] at hpar_c
         by_cases hjc0 : jc = 0
         · rw [ite_eq_left_iff.mpr fun h => absurd hjc0 h] at hpar_c
-          right; rw [← hpar_c, hinv_c.2.2.2.1]; omega
+          right; rw [← hpar_c, hinv_c.2.2.2.1]; wr_omega
         · rw [ite_eq_right_iff.mpr fun h => absurd h hjc0] at hpar_c
-          set jp := (jc - 1) / 2
-          have hjp_lt : jp < 2 ^ (inBL.getD rc 0 + 1) - 1 := by omega
+          wr_set jp := (jc - 1) / 2
+          have hjp_lt : jp < 2 ^ (inBL.getD rc 0 + 1) - 1 := by wr_omega
           have hsub_p := hinv_c.2.2.2.2.2.2.2.2.2.2.2 jp hjp_lt
-          have h2jp_lt : 2 * jp + 1 < 2 ^ (inBL.getD rc 0 + 1) - 1 := by omega
+          have h2jp_lt : 2 * jp + 1 < 2 ^ (inBL.getD rc 0 + 1) - 1 := by wr_omega
           rw [← hpar_c, hsub_p.2.1, hsub_p.2.2.1,
             ite_eq_left_iff.mpr fun h => absurd h2jp_lt h,
             ite_eq_left_iff.mpr fun h => absurd h2jp_lt h]
           by_cases hodd : jc % 2 = 1
-          · left; omega
-          · right; omega
+          · left; wr_omega
+          · right; wr_omega
 
 /-- Exact `getD` behavior of `refGraftCopyDXMetaModel`. -/
 lemma refGraftCopyDXMetaModel_getD {capX localCap : ℕ}
@@ -341,7 +341,7 @@ lemma refGraftCopyDXMetaModel_getD {capX localCap : ℕ}
           (r.1.getD u localCap = if u < k then (if xPar.getD u capX = capX then localCap else xPar.getD u capX) else locPar0.getD u localCap) ∧
           (r.2.1.getD u localCap = if u < k then (if xLeft.getD u capX = capX then localCap else xLeft.getD u capX) else locLeft0.getD u localCap) ∧
           (r.2.2.1.getD u localCap = if u < k then (if xRight.getD u capX = capX then localCap else xRight.getD u capX) else locRight0.getD u localCap) ∧
-          (r.2.2.2.getD u 0 = if u < k then xBL.getD u 0 else locBL0.getD u 0) := ih (by omega)
+          (r.2.2.2.getD u 0 = if u < k then xBL.getD u 0 else locBL0.getD u 0) := ih (by wr_omega)
     dsimp only [refGraftCopyDXMetaModel]
     refine ⟨by rw [List.length_set]; exact h1, by rw [List.length_set]; exact h2,
       by rw [List.length_set]; exact h3, by rw [List.length_set]; exact h4, fun u hu => ?_⟩
@@ -363,7 +363,7 @@ lemma refGraftCopyDXMetaModel_getD {capX localCap : ℕ}
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, h4]; exact hu), List.getElem_set_self]
       simp only [Nat.lt_succ_self, ↓reduceIte]
       exact ⟨h1', h2', h3', h4'⟩
-    · have hiff : (u < k + 1) ↔ (u < k) := by omega
+    · have hiff : (u < k + 1) ↔ (u < k) := by wr_omega
       simp only [hiff]
       have hg := hget u hu
       refine ⟨?_, ?_, ?_, ?_⟩
@@ -409,10 +409,10 @@ lemma refGraftDedupRightModel_spec {localCap : ℕ} {locLeft locRight0 : List �
         lr.getD u localCap =
           if u < k then
             if locRight0.getD u localCap = locLeft.getD u localCap then localCap else locRight0.getD u localCap
-          else locRight0.getD u localCap := ih (by omega)
+          else locRight0.getD u localCap := ih (by wr_omega)
     dsimp only [refGraftDedupRightModel]
     have hk_eq : lr.getD k localCap = locRight0.getD k localCap := by
-      rw [hget k (by omega)]; simp
+      rw [hget k (by wr_omega)]; simp
     by_cases heq : locRight0.getD k localCap = locLeft.getD k localCap
     · have hb : (lr.getD k localCap == locLeft.getD k localCap) = true := by rw [hk_eq, beq_iff_eq]; exact heq
       rw [ite_eq_left_iff.mpr fun h => absurd hb h]
@@ -424,7 +424,7 @@ lemma refGraftDedupRightModel_spec {localCap : ℕ} {locLeft locRight0 : List �
       · rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; exact Nat.lt_of_lt_of_eq hu hlen.symm),
           List.getElem_set_ne (Ne.symm huk), ← List.getD_eq_getElem _ _ (Nat.lt_of_lt_of_eq hu hlen.symm),
           hget u hu]
-        have hiff : (u < k + 1) ↔ (u < k) := by omega
+        have hiff : (u < k + 1) ↔ (u < k) := by wr_omega
         simp only [hiff]
     · have hb : (lr.getD k localCap == locLeft.getD k localCap) = false := by rw [hk_eq]; exact beq_false_of_ne heq
       rw [ite_eq_right_iff.mpr fun h => by rw [hb] at h; cases h]
@@ -432,7 +432,7 @@ lemma refGraftDedupRightModel_spec {localCap : ℕ} {locLeft locRight0 : List �
       rw [hget u hu]
       by_cases huk : u = k
       · subst huk; simp only [Nat.lt_succ_self, Nat.lt_irrefl, heq, ↓reduceIte]
-      · have hiff : (u < k + 1) ↔ (u < k) := by omega
+      · have hiff : (u < k + 1) ↔ (u < k) := by wr_omega
         simp only [hiff]
 
 /-- Pure model copying only the active `xBL[u]` words of each bag row `u < k` from `xBag` (stride `BX`)
@@ -463,22 +463,22 @@ lemma refGraftCopyDXBagsModel_spec {BX B capX localCap : ℕ} {xBL xBag locBag0 
     exact ⟨hlbf, fun _ _ => by simp [refGraftCopyDXBagsModel]⟩
   | succ k ih =>
     intro hk1 hk2 hbl_le
-    obtain ⟨hlen, hrow⟩ := ih (by omega) (by omega) (fun u hu => hbl_le u (by omega))
+    obtain ⟨hlen, hrow⟩ := ih (by wr_omega) (by wr_omega) (fun u hu => hbl_le u (by wr_omega))
     dsimp only [refGraftCopyDXBagsModel]
     let lb := refGraftCopyDXBagsModel BX B xBL xBag k locBag0
     have hbl_k : xBL.getD k 0 ≤ BX := hbl_le k (Nat.lt_succ_self k)
     have hrow_len : ((flatRow xBag BX k).take (xBL.getD k 0) ++ (flatRow lb B k).drop (xBL.getD k 0)).length = B := by
-      rw [List.length_append, List.length_take, flatRow_length hxbf (by omega),
-        List.length_drop, flatRow_length hlen (by omega)]; omega
+      rw [List.length_append, List.length_take, flatRow_length hxbf (by wr_omega),
+        List.length_drop, flatRow_length hlen (by wr_omega)]; wr_omega
     have hlb_k : flatRow lb B k = flatRow locBag0 B k := by
-      rw [hrow k (by omega)]; simp
-    refine ⟨flatSetRow_length hlen hrow_len (by omega), fun u hu => ?_⟩
+      rw [hrow k (by wr_omega)]; simp
+    refine ⟨flatSetRow_length hlen hrow_len (by wr_omega), fun u hu => ?_⟩
     by_cases huk : u = k
     · subst huk
       rw [flatRow_flatSetRow_self hlen hrow_len hu, hlb_k]
       simp
-    · rw [flatRow_flatSetRow_ne hlen hrow_len (by omega) hu huk, hrow u hu]
-      have hiff : (u < k + 1) ↔ (u < k) := by omega
+    · rw [flatRow_flatSetRow_ne hlen hrow_len (by wr_omega) hu huk, hrow u hu]
+      have hiff : (u < k + 1) ↔ (u < k) := by wr_omega
       simp only [hiff]
 
 end RefGraftDXCopyBridge
@@ -509,9 +509,9 @@ lemma refGraftClearBagMapVModel_getD (bagRow : List ℕ) (k : ℕ) (mv : List �
         · rintro ⟨j, hj, hjeq⟩
           by_cases hjk : j < k
           · exact ⟨j, hjk, hjeq⟩
-          · have : j = k := by omega
+          · have : j = k := by wr_omega
             subst this; exact absurd hjeq hvk
-        · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by omega, hjeq⟩
+        · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by wr_omega, hjeq⟩
       simp only [hiff]
 
 lemma refGraftMarkBagTopModel_getD (bagRow : List ℕ) (val k : ℕ) (mv : List ℕ) :
@@ -547,9 +547,9 @@ lemma refGraftMarkBagTopModel_getD (bagRow : List ℕ) (val k : ℕ) (mv : List 
           · rintro ⟨j, hj, hjeq⟩
             by_cases hjk : j < k
             · exact ⟨j, hjk, hjeq⟩
-            · have : j = k := by omega
+            · have : j = k := by wr_omega
               subst this; exact absurd hjeq hvk
-          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by omega, hjeq⟩
+          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by wr_omega, hjeq⟩
         simp only [hiff]
     · simp only [h0, ↓reduceIte]
       rw [ih v hv]
@@ -567,9 +567,9 @@ lemma refGraftMarkBagTopModel_getD (bagRow : List ℕ) (val k : ℕ) (mv : List 
           · rintro ⟨j, hj, hjeq⟩
             by_cases hjk : j < k
             · exact ⟨j, hjk, hjeq⟩
-            · have : j = k := by omega
+            · have : j = k := by wr_omega
               subst this; exact absurd hjeq hvk
-          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by omega, hjeq⟩
+          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by wr_omega, hjeq⟩
         simp only [hiff]
 
 end RefGraftBfsSBridge

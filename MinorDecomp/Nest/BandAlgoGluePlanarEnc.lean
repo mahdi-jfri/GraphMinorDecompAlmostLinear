@@ -55,20 +55,20 @@ theorem lpFixed_flatten_slice (ls : List (List ℕ)) (stride : ℕ)
     cases i with
     | zero =>
       simp only [Nat.zero_mul, List.drop_zero, List.flatten_cons, List.getElem_cons_zero]
-      rw [List.take_append_of_le_length (by omega), ← ha, List.take_length]
+      rw [List.take_append_of_le_length (by wr_omega), ← ha, List.take_length]
     | succ i' =>
       have hi' : i' < as.length := by simpa using hi
       simp only [List.flatten_cons, List.getElem_cons_succ]
-      rw [show (i' + 1) * stride = a.length + i' * stride by rw [ha, Nat.succ_mul]; omega,
-        List.drop_append, List.drop_of_length_le (by omega), List.nil_append,
+      rw [show (i' + 1) * stride = a.length + i' * stride by rw [ha, Nat.succ_mul]; wr_omega,
+        List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append,
         Nat.add_sub_cancel_left]
       exact ih has hi'
 
 /-- Slice `ls[i]` sits at `[offs[i] .. offs[i+1])` in `ls.flatten` where `offs = csrListOffs ls`. -/
 theorem lpCsr_flatten_slice (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     let offs := csrListOffs ls
-    let lo := offs[i]'(by simp [offs, csrListOffs]; omega)
-    let hiOff := offs[i + 1]'(by simp [offs, csrListOffs]; omega)
+    let lo := offs[i]'(by simp [offs, csrListOffs]; wr_omega)
+    let hiOff := offs[i + 1]'(by simp [offs, csrListOffs]; wr_omega)
     lo ≤ hiOff ∧ hiOff ≤ ls.flatten.length ∧ hiOff - lo = (ls[i]'hi).length ∧
     (ls.flatten.drop lo).take (hiOff - lo) = ls[i]'hi := by
   intro offs lo hiOff
@@ -85,8 +85,8 @@ theorem lpCsr_flatten_slice (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length
     rw [List.flatten_append, hstep]
   have hlen : ls.flatten.length = hiOff + (ls.drop (i + 1)).flatten.length := by
     rw [hsplit, List.length_append, List.length_append, hhi_eq, hlo]
-  refine ⟨by omega, by omega, by omega, ?_⟩
-  rw [show hiOff - lo = (ls[i]'hi).length by omega, hsplit, List.append_assoc, hlo,
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, ?_⟩
+  rw [show hiOff - lo = (ls[i]'hi).length by wr_omega, hsplit, List.append_assoc, hlo,
     List.drop_left, List.take_left]
 
 end
@@ -148,15 +148,15 @@ public theorem lpEmitEncPart_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
   have hpsj : (src.drop srcOff).take len = ps[j]'hj := by
     rw [heq, List.getD_eq_getElem _ _ hj]
   have hlen_eq : (ps[j]'hj).length = len := by
-    rw [← hpsj, List.length_take, List.length_drop]; omega
-  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
+    rw [← hpsj, List.length_take, List.length_drop]; wr_omega
+  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
   have hps_succ : partStart ps (j + 1) = partStart ps j + len := by
     rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hlen_eq]
   have hps_le : partStart ps (j + 1) ≤ (encParts ps).length := partStart_le_encParts ps (j + 1)
   have hps0_le : partStart ps j ≤ (encParts ps).length := partStart_le_encParts ps j
   sep_words
   sep_step
-  rw [l131EncHdrPref_set_step ps (by omega)]
+  rw [l131EncHdrPref_set_step ps (by wr_omega)]
   sep_apply (show Assn.free (pOut + partStart ps j) ((encParts ps).length - partStart ps j) =
       Assn.list (pOut + partStart ps j) (List.replicate len 0) *
       Assn.free (pOut + partStart ps (j + 1)) ((encParts ps).length - partStart ps (j + 1)) by
@@ -232,7 +232,7 @@ public theorem lpEmitEncCsr_meets {w : ℕ} {p : Program} {fn emitPart : ℕ}
   sep_enter x with hlen hget hpOut hpFlat hpOffs hw1
   rcases x with ⟨ps, j0, ls⟩
   dsimp only [lpEmitEncCsrCost] at *
-  set offs := csrListOffs ls with hoffsdef
+  wr_set offs := csrListOffs ls with hoffsdef
   have hoffsL : offs.length = ls.length + 1 := by simp [offs, csrListOffs]
   sep_words
   sep_step
@@ -253,19 +253,19 @@ public theorem lpEmitEncCsr_meets {w : ℕ} {p : Program} {fn emitPart : ℕ}
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + i)).flatten,
       Assn.free (pOut + partStart ps (j0 + i)) ((encParts ps).length - partStart ps (j0 + i))]⟩)
     with ⟨lo0, hi0⟩
-  · have hi_lt : i < ls.length := by omega
+  · have hi_lt : i < ls.length := by wr_omega
     have hslice := lpCsr_flatten_slice ls hi_lt
-    set loV := offs[i]'(by omega) with hlodef
-    set hiV := offs[i + 1]'(by omega) with hhidef
+    wr_set loV := offs[i]'(by wr_omega) with hlodef
+    wr_set hiV := offs[i + 1]'(by wr_omega) with hhidef
     have hlo_le : loV ≤ hiV := hslice.1
     have hhi_le : hiV ≤ ls.flatten.length := hslice.2.1
     have hsub : hiV - loV = (ls[i]'hi_lt).length := hslice.2.2.1
     have hdrop : (ls.drop i).flatten.length = (ls[i]'hi_lt).length + (ls.drop (i + 1)).flatten.length := by
       rw [← List.cons_getElem_drop_succ (h := hi_lt), List.flatten_cons, List.length_append]
-    have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+    have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
     sep_step
     sep_step; subst hi
-    have hcur_eq : j0 + i + 1 = j0 + (i + 1) := by omega
+    have hcur_eq : j0 + i + 1 = j0 + (i + 1) := by wr_omega
     have hpeq : (ls.flatten.drop loV).take (hiV - loV) = ps.getD (j0 + i) [] := by
       rw [hget i hi_lt]; exact hslice.2.2.2
     sep_step from (⟨ps, j0 + i, ls.flatten, loV, hiV - loV⟩ : EmitEncPartInput)
@@ -333,7 +333,7 @@ public theorem lpEmitEncFixed_meets {w : ℕ} {p : Program} {fn emitPart : ℕ}
   rcases x with ⟨ps, j0, ls, stride⟩
   dsimp only [lpEmitEncFixedCost] at *
   have hflatL : ls.flatten.length = ls.length * stride := lpFixed_flatten_length ls stride hstr
-  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
   sep_words
   sep_step
   sep_step
@@ -352,13 +352,13 @@ public theorem lpEmitEncFixed_meets {w : ℕ} {p : Program} {fn emitPart : ℕ}
       Assn.list pOut (l131EncHdrPref ps (j0 + i)),
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + i)).flatten,
       Assn.free (pOut + partStart ps (j0 + i)) ((encParts ps).length - partStart ps (j0 + i))]⟩)
-  · have hi : i < ls.length := by omega
+  · have hi : i < ls.length := by wr_omega
     have hmul : i * stride + stride ≤ ls.flatten.length := by
       rw [hflatL, show i * stride + stride = (i + 1) * stride by rw [Nat.succ_mul]]
       exact Nat.mul_le_mul_right stride hi
     have hslice : (ls.flatten.drop (i * stride)).take stride = ps.getD (j0 + i) [] := by
       rw [hget i hi]; exact lpFixed_flatten_slice ls stride hstr hi
-    have hcur_eq : j0 + i + 1 = j0 + (i + 1) := by omega
+    have hcur_eq : j0 + i + 1 = j0 + (i + 1) := by wr_omega
     sep_step from (⟨ps, j0 + i, ls.flatten, i * stride, stride⟩ : EmitEncPartInput)
     rw [hcur_eq] at hcur ⊢
     sep_step
@@ -366,7 +366,7 @@ public theorem lpEmitEncFixed_meets {w : ℕ} {p : Program} {fn emitPart : ℕ}
     have hoffZ : ((i + 1 : ℕ) : ℤ) * (stride : ℤ) = (i : ℤ) * (stride : ℤ) + (stride : ℤ) := by
       push_cast; ring
     dsimp only [lpEmitEncPartCost]
-    rw [hoffZ]; omega
+    rw [hoffZ]; wr_omega
   · sep_run
 
 end MinorDecomp

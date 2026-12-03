@@ -49,9 +49,9 @@ theorem writeRange_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   sep_for fun j => ⟨[ptr, a, n, j], j ≤ n, 7 * (n - j) + 2,
     [Assn.list ptr ((List.range' a n).take j ++ (List.replicate n 0).drop j)]⟩
   · have hl : ((List.range' a n).take j ++ (List.replicate n 0).drop j).length = n := by
-      simp; omega
+      simp; wr_omega
     sep_step
-    exact set_take_append_drop (by simp; omega) (by simp) (by simp)
+    exact set_take_append_drop (by simp; wr_omega) (by simp) (by simp)
   · sep_run
 
 /-- The words of `encParts` of a list of parts that starts with `[a, b, c]`, with `a` and `b`
@@ -72,8 +72,8 @@ theorem encParts_set_counts (a b c a' b' : ℕ) (rest : List (List ℕ)) :
     simp [partStarts_length]
   generalize ((rest.length + 1) :: partStarts (rest.length + 3) ([a, b, c] :: rest)) = X
     at hH hH' hl
-  rw [hH, hH', List.set_append_right _ _ (by omega), hl, Nat.sub_self,
-    List.set_append_right _ _ (by omega), hl, show rest.length + 4 - (rest.length + 3) = 1 by omega]
+  rw [hH, hH', List.set_append_right _ _ (by wr_omega), hl, Nat.sub_self,
+    List.set_append_right _ _ (by wr_omega), hl, show rest.length + 4 - (rest.length + 3) = 1 by wr_omega]
   simp
 
 section Restrict
@@ -93,18 +93,18 @@ theorem encodeCylinder_restrict_length_le {s' K' : ℕ} (hs' : s' ≤ s) (hK' : 
     (encodeCylinder T hR arcChoice (hN.restrict s' hs')
         (fun k : Fin K' => P ⟨k.1, Nat.lt_of_lt_of_le k.2 hK'⟩)).length ≤
       (encodeCylinder T hR arcChoice hN P).length := by
-  set H : List (List ℕ) := [S.graph.encode, S.sites, R.encode, T.map.encode,
+  wr_set H : List (List ℕ) := [S.graph.encode, S.sites, R.encode, T.map.encode,
       [T.outerFlag.1, T.centerFlag.1],
       List.ofFn (fun i => (T.shrunkFace (fun _ => false) i).1),
       List.ofFn (fun i => (T.shrunkFace (fun _ => true) i).1),
       List.ofFn (fun i => (arcChoice i).toNat)] with hH
-  set A := List.ofFn (fun i => (C i).verts) with hA
-  set B := List.ofFn (fun i => (C i).edges) with hB
-  set D := List.ofFn (fun k => (P k).verts) with hD
-  set E := List.ofFn (fun k => (P k).edges) with hE
-  set F := List.ofFn (fun i => T.innerMask arcChoice
+  wr_set A := List.ofFn (fun i => (C i).verts) with hA
+  wr_set B := List.ofFn (fun i => (C i).edges) with hB
+  wr_set D := List.ofFn (fun k => (P k).verts) with hD
+  wr_set E := List.ofFn (fun k => (P k).edges) with hE
+  wr_set F := List.ofFn (fun i => T.innerMask arcChoice
       (T.fullTrace hR (hN.grounded i) (hN.avoids_center i))) with hF
-  set G := List.ofFn T.chordWords with hG
+  wr_set G := List.ofFn T.chordWords with hG
   have h1 : cylParts T hR arcChoice hN P =
       [s, K, R.cells.length] :: (H ++ A ++ B ++ D ++ E ++ F ++ G) := by
     simp only [cylParts, H, A, B, D, E, F, G]; rfl
@@ -129,7 +129,7 @@ theorem encodeCylinder_restrict_length_le {s' K' : ℕ} (hs' : s' ≤ s) (hK' : 
   have : min K' D.length ≤ D.length := Nat.min_le_right _ _
   have : min K' E.length ≤ E.length := Nat.min_le_right _ _
   have : min s' F.length ≤ F.length := Nat.min_le_right _ _
-  omega
+  wr_omega
 
 end Restrict
 
@@ -247,43 +247,43 @@ theorem restrictCyl_meets {w : ℕ} {p : Program} {f rangeP partsP : ℕ}
   sep_enter ⟨⟨S, R, T, hR, ac, s, C, hN, K, P⟩, s', K', rem⟩ with hs' hK' hw hcyl hhp
   have henc : CylData.enc ⟨S, R, T, hR, ac, s, C, hN, K, P⟩ = encodeCylinder T hR ac hN P := rfl
   rw [henc] at hcyl hhp ⊢
-  set ls := cylParts T hR ac hN P with hls
-  set enc := encodeCylinder T hR ac hN P with henc'
+  wr_set ls := cylParts T hR ac hN P with hls
+  wr_set enc := encodeCylinder T hR ac hN P with henc'
   have hlen_ls : ls.length = 9 + 3 * s + 2 * K + R.cells.length := cylParts_length T hR ac hN P
   have hEnc : enc = encParts ls := rfl
-  have hElen : ls.length + 2 ≤ enc.length := by rw [hEnc, encParts_length]; omega
+  have hElen : ls.length + 2 ≤ enc.length := by rw [hEnc, encParts_length]; wr_omega
   have hstart : ∀ i ≤ ls.length, enc.getD (i + 1) 0 = partStart ls i :=
     fun i hi => encParts_getD_start ls hi
   have hP0 : partStart ls 0 = ls.length + 2 := by simp [partStart]
   have hpart0 : ls.getD 0 [] = [s, K, R.cells.length] := cylParts_getD_counts T hR ac hN P
   have hword0 : ∀ j < 3, enc.getD (partStart ls 0 + j) 0 = [s, K, R.cells.length].getD j 0 := by
     intro j hj
-    rw [hEnc, encParts_getD_part ls (by omega) (by rw [hpart0]; simpa using hj), hpart0]
-  have w1 : enc.getD 1 0 = partStart ls 0 := hstart 0 (by omega)
+    rw [hEnc, encParts_getD_part ls (by wr_omega) (by rw [hpart0]; simpa using hj), hpart0]
+  have w1 : enc.getD 1 0 = partStart ls 0 := hstart 0 (by wr_omega)
   have hE5 : partStart ls 0 + 3 ≤ enc.length := by
-    have h1 := partStart_succ ls (i := 0) (by omega)
+    have h1 := partStart_succ ls (i := 0) (by wr_omega)
     rw [hpart0] at h1
-    have h2 := partStart_mono ls (show 1 ≤ ls.length by omega)
+    have h2 := partStart_mono ls (show 1 ≤ ls.length by wr_omega)
     rw [partStart_length, ← hEnc] at h2
     simp only [List.length_cons, List.length_nil, Nat.zero_add] at h1
-    omega
+    wr_omega
   have ws : enc.getD (partStart ls 0) 0 = s := by
-    have := hword0 0 (by omega); rwa [Nat.add_zero] at this
-  have wK : enc.getD (partStart ls 0 + 1) 0 = K := hword0 1 (by omega)
-  have wn : enc.getD (partStart ls 0 + 2) 0 = R.cells.length := hword0 2 (by omega)
+    have := hword0 0 (by wr_omega); rwa [Nat.add_zero] at this
+  have wK : enc.getD (partStart ls 0 + 1) 0 = K := hword0 1 (by wr_omega)
+  have wn : enc.getD (partStart ls 0 + 2) 0 = R.cells.length := hword0 2 (by wr_omega)
   sep_step
-  rw [getElem_of_getD w1 (by omega)]
+  rw [getElem_of_getD w1 (by wr_omega)]
   sep_step
-  have e := (hns.trans (getElem_of_getD ws (by omega))).symm; subst e
+  have e := (hns.trans (getElem_of_getD ws (by wr_omega))).symm; subst e
   sep_step
-  have e := (hnK.trans (getElem_of_getD wK (by omega))).symm; subst e
+  have e := (hnK.trans (getElem_of_getD wK (by wr_omega))).symm; subst e
   sep_step
-  have e := (hnc.trans (getElem_of_getD wn (by omega))).symm; subst e
+  have e := (hnc.trans (getElem_of_getD wn (by wr_omega))).symm; subst e
   sep_step
   subst hk2
-  set sel := restrictSel s K s' K' R.cells.length with hsel
+  wr_set sel := restrictSel s K s' K' R.cells.length with hsel
   have hsel_len : sel.length = 8 + 3 * s' + 2 * K' + R.cells.length := by
-    simp only [hsel, restrictSel, List.length_append, List.length_range']; omega
+    simp only [hsel, restrictSel, List.length_append, List.length_range']; wr_omega
   have hsel0 : selParts ls (0 :: sel) = [s, K, R.cells.length] :: selParts ls sel := by
     simp only [selParts, List.map_cons, hpart0]
   have hRW : CylData.restrictWords ⟨S, R, T, hR, ac, s, C, hN, K, P⟩ s' K' =
@@ -308,16 +308,16 @@ theorem restrictCyl_meets {w : ℕ} {p : Program} {f rangeP partsP : ℕ}
       Assn.free (hp + 2 * enc.length) rem)))))))) := by
     conv_lhs => rw [show 2 * enc.length + rem = 1 + ((8 + s') + (s' + (K' + (K' + (s' +
       (R.cells.length + (L2 + ((2 * enc.length - (9 + 3 * s' + 2 * K' + R.cells.length) - L2) +
-      rem)))))))) by omega]
-    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) (8 + s') _ (hp + 9 + s') (by omega),
-      free_cut _ s' _ (hp + 9 + 2 * s') (by omega),
-      free_cut _ K' _ (hp + 9 + 2 * s' + K') (by omega),
-      free_cut _ K' _ (hp + 9 + 2 * s' + 2 * K') (by omega),
-      free_cut _ s' _ (hp + 9 + 3 * s' + 2 * K') (by omega),
-      free_cut _ R.cells.length _ (hp + (9 + 3 * s' + 2 * K' + R.cells.length)) (by omega),
+      rem)))))))) by wr_omega]
+    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) (8 + s') _ (hp + 9 + s') (by wr_omega),
+      free_cut _ s' _ (hp + 9 + 2 * s') (by wr_omega),
+      free_cut _ K' _ (hp + 9 + 2 * s' + K') (by wr_omega),
+      free_cut _ K' _ (hp + 9 + 2 * s' + 2 * K') (by wr_omega),
+      free_cut _ s' _ (hp + 9 + 3 * s' + 2 * K') (by wr_omega),
+      free_cut _ R.cells.length _ (hp + (9 + 3 * s' + 2 * K' + R.cells.length)) (by wr_omega),
       free_cut _ L2 _ (hp + (9 + 3 * s' + 2 * K' + R.cells.length) + L2) rfl,
       free_cut _ (2 * enc.length - (9 + 3 * s' + 2 * K' + R.cells.length) - L2) _
-        (hp + 2 * enc.length) (by omega), free_one]
+        (hp + 2 * enc.length) (by wr_omega), free_one]
   sep_apply hfree
   sep_step
   sep_step from (1, 8 + s')
@@ -335,24 +335,26 @@ theorem restrictCyl_meets {w : ℕ} {p : Program} {f rangeP partsP : ℕ}
       Assn.list hp (0 :: sel) by
     rw [hsel, restrictSel, Assn.list_cons,
       list_append' (b := hp + 9 + 3 * s' + 2 * K')
-        (by simp only [List.length_append, List.length_range']; omega),
+        (by simp only [List.length_append, List.length_range']; wr_omega),
       list_append' (b := hp + 9 + 2 * s' + 2 * K')
-        (by simp only [List.length_append, List.length_range']; omega),
+        (by simp only [List.length_append, List.length_range']; wr_omega),
       list_append' (b := hp + 9 + 2 * s' + K')
-        (by simp only [List.length_append, List.length_range']; omega),
+        (by simp only [List.length_append, List.length_range']; wr_omega),
       list_append' (b := hp + 9 + 2 * s')
-        (by simp only [List.length_append, List.length_range']; omega),
-      list_append' (b := hp + 9 + s') (by simp only [List.length_range']; omega)])
+        (by simp only [List.length_append, List.length_range']; wr_omega),
+      list_append' (b := hp + 9 + s') (by simp only [List.length_range']; wr_omega)])
   sep_step
   subst hout
   have hsel_lt : ∀ i ∈ 0 :: sel, i < ls.length := by
     intro i hi
     simp only [hsel, restrictSel, List.mem_cons, List.mem_append, List.mem_range'_1] at hi
-    omega
+    wr_omega
   sep_apply (show Assn.free (hp + (9 + 3 * s' + 2 * K' + R.cells.length)) L2 =
       Assn.free (hp + (9 + 3 * s' + 2 * K' + R.cells.length))
         (encParts (selParts ls (0 :: sel))).length by rw [hL2eq])
   sep_apply (show Assn.list cyl enc = Assn.list cyl (encParts ls) from rfl)
+  -- encoded cylinder fits in a word
+  have hcyl_parts : cyl + (encParts ls).length < 2 ^ w := by rw [← hEnc]; exact hcyl
   sep_step from (ls, 0 :: sel)
   rw [hsel0]
   rw [hsel0] at hL2eq
@@ -361,21 +363,21 @@ theorem restrictCyl_meets {w : ℕ} {p : Program} {f rangeP partsP : ℕ}
   have hL2big : 9 + 3 * s' + 2 * K' + R.cells.length + 5 ≤ L2 := by
     rw [← hL2eq, encParts_length]; simp only [List.length_cons, List.map_cons, List.sum_cons]
     simp only [List.length_nil]
-    omega
+    wr_omega
   sep_step
   sep_step
   have hset : ((encParts ([s, K, R.cells.length] :: selParts ls sel)).set
       (3 * s' + 2 * K' + R.cells.length + 11) s').set
       (3 * s' + 2 * K' + R.cells.length + 12) K' =
       CylData.restrictWords ⟨S, R, T, hR, ac, s, C, hN, K, P⟩ s' K' := by
-    rw [hRW, show 3 * s' + 2 * K' + R.cells.length + 11 = (selParts ls sel).length + 3 by omega,
-      show 3 * s' + 2 * K' + R.cells.length + 12 = (selParts ls sel).length + 4 by omega]
+    rw [hRW, show 3 * s' + 2 * K' + R.cells.length + 11 = (selParts ls sel).length + 3 by wr_omega,
+      show 3 * s' + 2 * K' + R.cells.length + 12 = (selParts ls sel).length + 4 by wr_omega]
     exact encParts_set_counts _ _ _ _ _ _
   rw [hset]
   have hRWlen : (CylData.restrictWords ⟨S, R, T, hR, ac, s, C, hN, K, P⟩ s' K').length = L2 := by
     rw [hRW]; exact hL2
   sep_apply (Assn.list_le_block (a := hp) (l := 0 :: sel)
-    (n := 9 + 3 * s' + 2 * K' + R.cells.length) (by simp only [List.length_cons]; omega))
+    (n := 9 + 3 * s' + 2 * K' + R.cells.length) (by simp only [List.length_cons]; wr_omega))
   sep_apply (Assn.free_le_block (hp + (9 + 3 * s' + 2 * K' + R.cells.length) + L2)
     (2 * enc.length - (9 + 3 * s' + 2 * K' + R.cells.length) - L2))
   sep_apply (show Assn.list cyl (encParts ls) =
@@ -383,10 +385,10 @@ theorem restrictCyl_meets {w : ℕ} {p : Program} {f rangeP partsP : ℕ}
   sep_run
   all_goals simp only [hRWlen, show CylData.enc ⟨S, R, T, hR, ac, s, C, hN, K, P⟩ = enc from rfl]
   · rw [show hp + 2 * enc.length - (hp + (9 + 3 * s' + 2 * K' + R.cells.length) + L2) =
-      2 * enc.length - (9 + 3 * s' + 2 * K' + R.cells.length) - L2 by omega]
+      2 * enc.length - (9 + 3 * s' + 2 * K' + R.cells.length) - L2 by wr_omega]
     have hfl : ([s, K, R.cells.length] :: selParts ls sel).flatten.length ≤ L2 := by
-      rw [← hL2eq, encParts_length, List.length_flatten]; omega
+      rw [← hL2eq, encParts_length, List.length_flatten]; wr_omega
     sep_entail
-  · omega
+  · wr_omega
 
 end MinorDecomp

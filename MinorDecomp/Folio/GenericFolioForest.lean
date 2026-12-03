@@ -138,14 +138,14 @@ private lemma isBranchTree_union_constituents {G : Graph} {X : Finset ℕ} {k δ
       ext z
       simp only [Finset.mem_union, List.mem_toFinset, List.flatMap_cons, List.mem_append]
       tauto
-    set e1 := C.joinMat.getD (c0 * (k + δ) + c1) 0
-    set L1 := (c0 :: tail).flatMap C.cT ++ tail.map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
-    set L2 := C.cT c1
-    set esA := e1 :: (L1 ++ L2)
-    set esB := (c0 :: c1 :: tail).flatMap C.cT ++ (c1 :: tail).map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
+    wr_set e1 := C.joinMat.getD (c0 * (k + δ) + c1) 0
+    wr_set L1 := (c0 :: tail).flatMap C.cT ++ tail.map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
+    wr_set L2 := C.cT c1
+    wr_set esA := e1 :: (L1 ++ L2)
+    wr_set esB := (c0 :: c1 :: tail).flatMap C.cT ++ (c1 :: tail).map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
     have hperm : esA.Perm esB := by
       simp only [esA, esB, L1, L2, List.flatMap_cons, List.map_cons]
-      set tE := tail.map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
+      wr_set tE := tail.map fun cj => C.joinMat.getD (c0 * (k + δ) + cj) 0
       have hp1 : (e1 :: (C.cT c0 ++ tail.flatMap C.cT ++ tE ++ C.cT c1)).Perm
           ((C.cT c0 ++ tail.flatMap C.cT ++ tE ++ C.cT c1) ++ [e1]) :=
         (List.perm_append_singleton e1 _).symm
@@ -243,8 +243,8 @@ theorem isEncodedRowTreeModel_of_cliqueData {G : Graph} {X : Finset ℕ} {k δ :
       · have hx_in : x ∈ (C.cV c).toFinset ∩ X := Finset.mem_inter.mpr ⟨List.mem_toFinset.mpr hxc, hxX⟩
         rw [C.cV_named c hck, Finset.mem_singleton] at hx_in
         exact ⟨c, hc, by simp [hck, namesFn, hx_in]⟩
-      · have hj : c - k < δ := by omega
-        have heq_c : k + (c - k) = c := by omega
+      · have hj : c - k < δ := by wr_omega
+        have heq_c : k + (c - k) = c := by wr_omega
         have hx_in : x ∈ (C.cV (k + (c - k))).toFinset ∩ X :=
           Finset.mem_inter.mpr ⟨by rw [heq_c]; exact List.mem_toFinset.mpr hxc, hxX⟩
         rw [C.cV_unnamed (c - k) hj] at hx_in
@@ -316,7 +316,7 @@ theorem isEncodedRowTreeModel_of_cliqueData {G : Graph} {X : Finset ℕ} {k δ :
       simp [jEdges, emitRowJEdges]
     rw [hget_j]
     exact hjoin_pair ⟨spec.rEdges[idx].1, Nat.lt_trans hlt_e.1 hlt_e.2⟩
-      ⟨spec.rEdges[idx].2, hlt_e.2⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; omega)
+      ⟨spec.rEdges[idx].2, hlt_e.2⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega)
   · rw [htrees_ofFn]; rfl
 
 /-! ## Section 2: Branch spanning forest via BFS (`gfBranchBfsOne`, `gfBranchForest`) -/
@@ -446,10 +446,10 @@ private lemma list_splice_set {L0 A : List ℕ} {pos x : ℕ}
     (L0.take pos ++ A ++ L0.drop (pos + A.length)).set (pos + A.length) x =
       L0.take pos ++ (A ++ [x]) ++ L0.drop (pos + (A ++ [x]).length) := by
   have h1 : (L0.take pos ++ A).length = pos + A.length := by
-    rw [List.length_append, List.length_take_of_le (by omega)]
+    rw [List.length_append, List.length_take_of_le (by wr_omega)]
   have hdrop : L0.drop (pos + A.length) =
-      L0[pos + A.length]'(by omega) :: L0.drop (pos + A.length + 1) :=
-    List.drop_eq_getElem_cons (by omega)
+      L0[pos + A.length]'(by wr_omega) :: L0.drop (pos + A.length + 1) :=
+    List.drop_eq_getElem_cons (by wr_omega)
   rw [hdrop, List.set_append, h1]
   simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.length_append,
     List.length_singleton, List.append_assoc, List.singleton_append]
@@ -457,18 +457,18 @@ private lemma list_splice_set {L0 A : List ℕ} {pos x : ℕ}
 
 private lemma list_splice_length {L0 A : List ℕ} {pos : ℕ} (hfit : pos + A.length ≤ L0.length) :
     (L0.take pos ++ A ++ L0.drop (pos + A.length)).length = L0.length := by
-  simp only [List.length_append, List.length_take_of_le (by omega : pos ≤ L0.length),
+  simp only [List.length_append, List.length_take_of_le (by wr_omega : pos ≤ L0.length),
     List.length_drop]
-  omega
+  wr_omega
 
 private lemma list_splice_getElem {L0 A : List ℕ} {pos idx : ℕ}
     (hfit : pos + A.length ≤ L0.length) (hidx : idx < A.length) :
-    (L0.take pos ++ A ++ L0.drop (pos + A.length))[pos + idx]'(by rw [list_splice_length hfit]; omega) =
+    (L0.take pos ++ A ++ L0.drop (pos + A.length))[pos + idx]'(by rw [list_splice_length hfit]; wr_omega) =
       A[idx]'hidx := by
-  have htake : (L0.take pos).length = pos := List.length_take_of_le (by omega)
+  have htake : (L0.take pos).length = pos := List.length_take_of_le (by wr_omega)
   have h1 : (L0.take pos ++ A).length = pos + A.length := by rw [List.length_append, htake]
-  rw [List.getElem_append_left (by omega : pos + idx < (L0.take pos ++ A).length),
-    List.getElem_append_right (by omega : (L0.take pos).length ≤ pos + idx)]
+  rw [List.getElem_append_left (by wr_omega : pos + idx < (L0.take pos ++ A).length),
+    List.getElem_append_right (by wr_omega : (L0.take pos).length ≤ pos + idx)]
   simp only [htake, Nat.add_sub_cancel_left]
 
 theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -494,7 +494,7 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
   have hv_init_set : vBuf0.set vPos r0 = vBuf0.take vPos ++ [r0] ++ vBuf0.drop (vPos + 1) := by
     have h0 : vBuf0 = vBuf0.take vPos ++ [] ++ vBuf0.drop (vPos + 0) := by simp
     conv_lhs => rw [h0]
-    simpa using list_splice_set (L0 := vBuf0) (A := []) (pos := vPos) (x := r0) (by simp; omega)
+    simpa using list_splice_set (L0 := vBuf0) (A := []) (pos := vPos) (x := r0) (by simp; wr_omega)
   have hte_init : teBuf0 = teBuf0.take tePos ++ [] ++ teBuf0.drop (tePos + ([] : List ℕ).length) := by simp
   sep_step -- mem[vBuf + vPos] := r0
   sep_apply (congrArg (Assn.list vBufA) hv_init_set)
@@ -504,19 +504,19 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
   -- Initial BFS invariant at `(vis0.set r0 1, [r0], [], 0)`
   have hbfs0 : BranchBfsInv G B vis0 (vis0.set r0 1) [r0] [] 0 := by
     refine ⟨by simp [Hvis0_len], List.nodup_singleton r0, fun v hv => (List.mem_singleton.mp hv) ▸ hr0B,
-      by simp, by simpa using isBranchTree_singleton hr0_lt, ?_, ?_, ?_, fun r hr => by omega⟩
+      by simp, by simpa using isBranchTree_singleton hr0_lt, ?_, ?_, ?_, fun r hr => by wr_omega⟩
     · intro v hv hmem
       simp only [List.mem_singleton] at hmem; subst hmem
       rw [List.getD_eq_getElem _ _ (by simp [Hvis0_len, hv]), List.getElem_set_self]
     · intro v hv hvB hnot
       have hne : v ≠ r0 := fun h => hnot (by simp [h])
       rw [List.getD_eq_getElem _ _ (by simp [Hvis0_len, hv]), List.getElem_set_ne hne.symm,
-        ← List.getD_eq_getElem _ 0 (by omega)]
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact Hvis0_B v hvB
     · intro v hv hvNB
       have hne : v ≠ r0 := fun h => hvNB (h ▸ hr0B)
       rw [List.getD_eq_getElem _ _ (by simp [Hvis0_len, hv]), List.getElem_set_ne hne.symm,
-        ← List.getD_eq_getElem _ 0 (by omega)]
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
   -- `while hd < tl` with measure `B.card - hd`
   let remDeg : List ℕ → ℕ → ℕ := fun Q hd =>
     (∑ u ∈ B, (Wram.incNbrList G u).length) - ((Q.take hd).map fun u => (Wram.incNbrList G u).length).sum
@@ -544,8 +544,8 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨vis, Q, T, hd, t_u, t_lo, t_hi, t_j, t_v⟩
   · -- Loop body: `vPos + hd < vPos + Q.length`, i.e., `hd < Q.length`
     rcases hinv with ⟨hbfs, hQle, hTlen⟩
-    have hhd_lt : hd < Q.length := by omega
-    set u := Q[hd]'hhd_lt
+    have hhd_lt : hd < Q.length := by wr_omega
+    wr_set u := Q[hd]'hhd_lt
     have huB : u ∈ B := hbfs.2.2.1 u (List.getElem_mem hhd_lt)
     have hu_lt : u < G.n := Finset.mem_range.mp (hBsub huB)
     have htake_succ : Q.take (hd + 1) = Q.take hd ++ [u] := List.take_succ_eq_append_getElem hhd_lt
@@ -556,16 +556,16 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
         ∑ x ∈ B, (Wram.incNbrList G x).length :=
       sum_deg_sub (hbfs.2.1.take) (fun x hx => hbfs.2.2.1 x (List.mem_of_mem_take hx))
     have hrem_split : remDeg Q hd = remDeg Q (hd + 1) + (Wram.incNbrList G u).length := by
-      unfold remDeg; omega
-    have hvBuf_len := list_splice_length (L0 := vBuf0) (A := Q) (pos := vPos) (by omega)
-    have hu_get : (vBuf0.take vPos ++ Q ++ vBuf0.drop (vPos + Q.length))[vPos + hd]'(by omega) = u :=
-      list_splice_getElem (by omega) hhd_lt
-    have hO0 : (offsets G.n (Wram.incNbrList G))[u]'(by omega) = start (Wram.incNbrList G) u := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets G.n (Wram.incNbrList G))[u + 1]'(by omega) =
+      unfold remDeg; wr_omega
+    have hvBuf_len := list_splice_length (L0 := vBuf0) (A := Q) (pos := vPos) (by wr_omega)
+    have hu_get : (vBuf0.take vPos ++ Q ++ vBuf0.drop (vPos + Q.length))[vPos + hd]'(by wr_omega) = u :=
+      list_splice_getElem (by wr_omega) hhd_lt
+    have hO0 : (offsets G.n (Wram.incNbrList G))[u]'(by wr_omega) = start (Wram.incNbrList G) u := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets G.n (Wram.incNbrList G))[u + 1]'(by wr_omega) =
         start (Wram.incNbrList G) u + (Wram.incNbrList G u).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hsm := start_mono (Wram.incNbrList G) (show u + 1 ≤ G.n by omega)
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hsm := start_mono (Wram.incNbrList G) (show u + 1 ≤ G.n by wr_omega)
     have hss := start_succ (Wram.incNbrList G) u
     sep_step -- u := mem[vBuf + hd]
     have hu_eq : u_1 = u := by rwa [← hu_get]
@@ -576,8 +576,8 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlo_eq : lo = start (Wram.incNbrList G) u := by rwa [← hO0]
     have hhi_eq : hi = start (Wram.incNbrList G) u + (Wram.incNbrList G u).length := by rwa [← hO1]
     subst hlo_eq; subst hhi_eq
-    set lo0 := start (Wram.incNbrList G) u
-    set degU := (Wram.incNbrList G u).length
+    wr_set lo0 := start (Wram.incNbrList G) u
+    wr_set degU := (Wram.incNbrList G u).length
     -- Inner `for j in lo .. hi` loop over neighbors of `u`!
     let innerInv : ℕ → List ℕ → List ℕ → List ℕ → Prop := fun j visC QC TC =>
       lo0 ≤ j ∧ BranchBfsInv G B vis0 visC QC TC hd ∧
@@ -601,19 +601,19 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list outMeta om0]⟩) with ⟨visC, QC, TC, t_vC⟩
     · dsimp only
       rcases hinv with ⟨hj_lo, hbfsC, hQC_take, hQC_le, hTC_len, hseen⟩
-      obtain ⟨r, rfl⟩ : ∃ r, j = lo0 + r := ⟨j - lo0, by omega⟩
-      have hr : r < degU := by omega
-      have hT_v : (targets G.n (Wram.incNbrList G))[lo0 + r]'(by omega) = (Wram.incNbrList G u)[r]'hr := by
+      obtain ⟨r, rfl⟩ : ∃ r, j = lo0 + r := ⟨j - lo0, by wr_omega⟩
+      have hr : r < degU := by wr_omega
+      have hT_v : (targets G.n (Wram.incNbrList G))[lo0 + r]'(by wr_omega) = (Wram.incNbrList G u)[r]'hr := by
         rw [← List.getD_eq_getElem _ 0, targets_getD hu_lt hr, List.getD_eq_getElem _ _ hr]
       have hdeg_eq : (Wram.incEidList G u).length = degU := by
         simp [degU, Wram.incNbrList, Wram.incEidList]
-      have hT_e : (targets G.n (Wram.incEidList G))[lo0 + r]'(by omega) =
-          (Wram.incEidList G u)[r]'(by omega) := by
+      have hT_e : (targets G.n (Wram.incEidList G))[lo0 + r]'(by wr_omega) =
+          (Wram.incEidList G u)[r]'(by wr_omega) := by
         rw [← List.getD_eq_getElem _ 0, show lo0 = start (Wram.incEidList G) u by
-          simp [lo0, Wram.start_incEidList_eq], targets_getD hu_lt (by omega),
-          List.getD_eq_getElem _ _ (by omega)]
-      set wv := (Wram.incNbrList G u)[r]'hr
-      set ej := (Wram.incEidList G u)[r]'(by omega)
+          simp [lo0, Wram.start_incEidList_eq], targets_getD hu_lt (by wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
+      wr_set wv := (Wram.incNbrList G u)[r]'hr
+      wr_set ej := (Wram.incEidList G u)[r]'(by wr_omega)
       have hwv_lt : wv < G.n := Wram.incNbrList_lt hG (List.getElem_mem hr)
       have hpair_mem : (wv, ej) ∈ Wram.incidences G u := by
         have h1 : (Wram.incidences G u)[r]'(by simp [degU, Wram.incNbrList] at hr; exact hr) = (wv, ej) := by
@@ -629,23 +629,23 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if mem[brId + v] == t
       · -- `wv ∈ B`!
         have hwvB : wv ∈ B := (hbrId_iff wv hwv_lt).mp (by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_1)
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_1)
         sep_step -- if mem[vis + v] == 0
         · -- `wv` is unvisited (`visC[wv] = 0`), so `wv ∉ QC`!
           have hwv_notQ : wv ∉ QC := by
             intro hm
             have h1 := hbfsC.2.2.2.2.2.1 wv hwv_lt hm
-            rw [List.getD_eq_getElem _ _ (by omega)] at h1; omega
+            rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1; wr_omega
           have hQC_lt_B : QC.length < B.card := by
             have hsub : insert wv QC.toFinset ⊆ B :=
               Finset.insert_subset hwvB (fun z hz => hbfsC.2.2.1 z (List.mem_toFinset.mp hz))
             have hcard := Finset.card_le_card hsub
             rw [Finset.card_insert_of_notMem (by simp [hwv_notQ]), List.toFinset_card_of_nodup hbfsC.2.1] at hcard
-            omega
-          have hvBuf_lenC := list_splice_length (L0 := vBuf0) (A := QC) (pos := vPos) (by omega)
-          have hteBuf_lenC := list_splice_length (L0 := teBuf0) (A := TC) (pos := tePos) (by omega)
-          have hset_v := list_splice_set (L0 := vBuf0) (A := QC) (pos := vPos) (x := wv) (by omega)
-          have hset_te := list_splice_set (L0 := teBuf0) (A := TC) (pos := tePos) (x := ej) (by omega)
+            wr_omega
+          have hvBuf_lenC := list_splice_length (L0 := vBuf0) (A := QC) (pos := vPos) (by wr_omega)
+          have hteBuf_lenC := list_splice_length (L0 := teBuf0) (A := TC) (pos := tePos) (by wr_omega)
+          have hset_v := list_splice_set (L0 := vBuf0) (A := QC) (pos := vPos) (x := wv) (by wr_omega)
+          have hset_te := list_splice_set (L0 := teBuf0) (A := TC) (pos := tePos) (x := ej) (by wr_omega)
           -- `IsBranchTree` grows by adding `wv` and edge `ej`!
           have hu_in_QC : u ∈ QC.toFinset := by
             have h1 : u ∈ (Q.take (hd + 1)).toFinset := by
@@ -674,35 +674,35 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
                 rcases List.mem_append.mp hz with hz | hz
                 · exact hbfsC.2.2.1 z hz
                 · simp at hz; exact hz ▸ hwvB,
-              by simp; have := hbfsC.2.2.2.1; omega, hT_next, ?_, ?_, ?_, ?_⟩
+              by simp; have := hbfsC.2.2.2.1; wr_omega, hT_next, ?_, ?_, ?_, ?_⟩
             · intro z hz hmem
               rcases List.mem_append.mp hmem with hm | hm
               · by_cases hzw : z = wv
                 · subst hzw; rw [List.getD_eq_getElem _ _ (by simp [hvisC_len, hz]), List.getElem_set_self]
                 · rw [List.getD_eq_getElem _ _ (by simp [hvisC_len, hz]), List.getElem_set_ne (Ne.symm hzw),
-                    ← List.getD_eq_getElem _ 0 (by omega)]
+                    ← List.getD_eq_getElem _ 0 (by wr_omega)]
                   exact hbfsC.2.2.2.2.2.1 z hz hm
               · simp at hm; subst hm
                 rw [List.getD_eq_getElem _ _ (by simp [hvisC_len, hz]), List.getElem_set_self]
             · intro z hz hzB hznot
               simp only [List.mem_append, List.mem_singleton, not_or] at hznot
               rw [List.getD_eq_getElem _ _ (by simp [hvisC_len, hz]), List.getElem_set_ne (Ne.symm hznot.2),
-                ← List.getD_eq_getElem _ 0 (by omega)]
+                ← List.getD_eq_getElem _ 0 (by wr_omega)]
               exact hbfsC.2.2.2.2.2.2.1 z hz hzB hznot.1
             · intro z hz hzNB
               have hne : z ≠ wv := fun h => hzNB (h ▸ hwvB)
               rw [List.getD_eq_getElem _ _ (by simp [hvisC_len, hz]), List.getElem_set_ne (Ne.symm hne),
-                ← List.getD_eq_getElem _ 0 (by omega)]
+                ← List.getD_eq_getElem _ 0 (by wr_omega)]
               exact hbfsC.2.2.2.2.2.2.2.1 z hz hzNB
             · intro i hi w' hw' hw'B
-              have hi_lt : i < QC.length := by have := hbfsC.2.2.2.1; omega
-              rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hi_lt,
+              have hi_lt : i < QC.length := by have := hbfsC.2.2.2.1; wr_omega
+              rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hi_lt,
                 ← List.getD_eq_getElem _ 0 hi_lt] at hw'
               exact List.mem_append_left _ (hbfsC.2.2.2.2.2.2.2.2 i hi w' hw' hw'B)
           have htake_next : (QC ++ [wv]).take (hd + 1) = Q.take (hd + 1) := by
             have hle_qc : hd + 1 ≤ QC.length := by
               have h1 := congrArg List.length hQC_take
-              simp only [List.length_take] at h1; omega
+              simp only [List.length_take] at h1; wr_omega
             rw [List.take_append_of_le_length hle_qc, hQC_take]
           sep_step -- mem[vis + wv] := 1
           sep_step -- mem[vBuf + tl] := wv
@@ -712,40 +712,40 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [hT_e]
           sep_apply (congrArg (Assn.list teBufA) hset_te)
           sep_step -- tePos := tePos + 1
-          exact ⟨by omega, hbfs_next, htake_next, by simp; omega, by simp; omega, fun r' hr' hdeg' hw'B => by
-            rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by omega) with hlt | rfl
-            · exact List.mem_append_left _ (hseen r' (by omega) hdeg' hw'B)
+          exact ⟨by wr_omega, hbfs_next, htake_next, by simp; wr_omega, by simp; wr_omega, fun r' hr' hdeg' hw'B => by
+            rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by wr_omega) with hlt | rfl
+            · exact List.mem_append_left _ (hseen r' (by wr_omega) hdeg' hw'B)
             · exact List.mem_append_right _ (List.mem_singleton_self _)⟩
         · -- `visC[wv] ≠ 0`, so `wv ∈ QC` already!
           have hwv_inQ : wv ∈ QC := by
             by_contra hnot
             have h0 := hbfsC.2.2.2.2.2.2.1 wv hwv_lt hwvB hnot
-            rw [List.getD_eq_getElem _ _ (by omega)] at h0; omega
+            rw [List.getD_eq_getElem _ _ (by wr_omega)] at h0; wr_omega
           sep_run
-          · exact ⟨by omega, hbfsC, hQC_take, hQC_le, hTC_len, fun r' hr' hdeg' hw'B => by
-              rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by omega) with hlt | rfl
-              · exact hseen r' (by omega) hdeg' hw'B
+          · exact ⟨by wr_omega, hbfsC, hQC_take, hQC_le, hTC_len, fun r' hr' hdeg' hw'B => by
+              rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by wr_omega) with hlt | rfl
+              · exact hseen r' (by wr_omega) hdeg' hw'B
               · exact hwv_inQ⟩
       · -- `brId[wv] ≠ t`, so `wv ∉ B`!
         have hwvNB : wv ∉ B := fun hB => by
           have := (hbrId_iff wv hwv_lt).mpr hB
-          rw [List.getD_eq_getElem _ _ (by omega)] at this; exact hcond_1 this
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at this; exact hcond_1 this
         sep_run
-        · exact ⟨by omega, hbfsC, hQC_take, hQC_le, hTC_len, fun r' hr' hdeg' hw'B => by
-            rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by omega) with hlt | rfl
-            · exact hseen r' (by omega) hdeg' hw'B
+        · exact ⟨by wr_omega, hbfsC, hQC_take, hQC_le, hTC_len, fun r' hr' hdeg' hw'B => by
+            rcases Nat.lt_succ_iff_lt_or_eq.mp (show r' < r + 1 by wr_omega) with hlt | rfl
+            · exact hseen r' (by wr_omega) hdeg' hw'B
             · exact absurd hw'B hwvNB⟩
     · -- After inner `for j in lo .. hi`: all `B`-neighbors of `u` are in `QC`, so `BranchBfsInv` holds at `hd + 1`!
       rcases hinv with ⟨_, hbfsC, hQC_take, hQC_le, hTC_len, hseen⟩
       have hhd1_le : hd + 1 ≤ QC.length := by
         have h1 := congrArg List.length hQC_take
-        simp only [List.length_take] at h1; omega
+        simp only [List.length_take] at h1; wr_omega
       have hQC_hd : QC.getD hd 0 = u := by
-        have h1 : (QC.take (hd + 1))[hd]'(by rw [List.length_take_of_le hhd1_le]; omega) =
-            (Q.take (hd + 1))[hd]'(by rw [List.length_take_of_le (by omega)]; omega) := by
+        have h1 : (QC.take (hd + 1))[hd]'(by rw [List.length_take_of_le hhd1_le]; wr_omega) =
+            (Q.take (hd + 1))[hd]'(by rw [List.length_take_of_le (by wr_omega)]; wr_omega) := by
           simp only [hQC_take]
         rw [List.getElem_take, List.getElem_take] at h1
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact h1
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact h1
       have hbfs_next : BranchBfsInv G B vis0 visC QC TC (hd + 1) := by
         refine ⟨hbfsC.1, hbfsC.2.1, hbfsC.2.2.1, hhd1_le, hbfsC.2.2.2.2.1,
           hbfsC.2.2.2.2.2.1, hbfsC.2.2.2.2.2.2.1, hbfsC.2.2.2.2.2.2.2.1, fun i hi w' hw' hw'B => ?_⟩
@@ -753,20 +753,20 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
         · exact hbfsC.2.2.2.2.2.2.2.2 i hlt w' hw' hw'B
         · rw [hQC_hd] at hw'
           obtain ⟨r, hr, rfl⟩ := List.getElem_of_mem hw'
-          exact hseen r (by omega) hr hw'B
+          exact hseen r (by wr_omega) hr hw'B
       have hrem_eq : remDeg QC (hd + 1) = remDeg Q (hd + 1) := by
         unfold remDeg; rw [hQC_take]
       sep_step -- v := 0
-      · rw [hrem_eq]; push_cast; omega
+      · rw [hrem_eq]; push_cast; wr_omega
       · exact ⟨hbfs_next, hQC_le, hTC_len⟩
-    · exact ⟨le_refl _, hbfs, rfl, hQle, hTlen, fun _ hr => by omega⟩
+    · exact ⟨le_refl _, hbfs, rfl, hQle, hTlen, fun _ hr => by wr_omega⟩
   · -- Loop exit: `vPos + hd ≥ vPos + Q.length`, so `hd = Q.length` and `Q.toFinset = B`!
     rcases hinv with ⟨hbfs, _, hTlen⟩
-    have hhd_eq : hd = Q.length := by have := hbfs.2.2.2.1; omega
+    have hhd_eq : hd = Q.length := by have := hbfs.2.2.2.1; wr_omega
     subst hhd_eq
     have hQB : Q.toFinset = B := branchBfsInv_complete hBconn hbfs
     have hQcard : Q.length = B.card := by rw [← List.toFinset_card_of_nodup hbfs.2.1, hQB]
-    have hTcard : T.length + 1 = B.card := by omega
+    have hTcard : T.length + 1 = B.card := by wr_omega
     have hTtree : IsBranchTree G B T := hQB ▸ hbfs.2.2.2.2.1
     have hom_eq : om0 = [om0.getD 0 0, om0.getD 1 0] := by
       cases hc : om0 with
@@ -786,7 +786,7 @@ theorem gfBranchBfsOne_meets {w : ℕ} {p : Program} {f : ℕ}
     · exact hbfs.2.1
     · exact fun v hv hvB => hbfs.2.2.2.2.2.1 v hv (List.mem_toFinset.mp (hQB.symm ▸ hvB))
     · exact hbfs.2.2.2.2.2.2.2.1
-  · unfold gfBranchBfsOneCost remDeg; simp; omega
+  · unfold gfBranchBfsOneCost remDeg; simp; wr_omega
   · exact ⟨hbfs0, hBpos, rfl⟩
 
 /-- Populate `brId[0 .. n - 1]`: `brId[v] = t` for `v ∈ B_{W[t]}` (`t < K`), and `K` otherwise. -/
@@ -856,13 +856,13 @@ private lemma brIdArray_getD_eq {M : MinorModel} {W : List ℕ} {K n : ℕ}
   induction m with
   | zero =>
     intro _; simp only [List.range_zero, List.foldl_nil]
-    refine ⟨fun t ht => by omega, fun _ => ?_⟩
+    refine ⟨fun t ht => by wr_omega, fun _ => ?_⟩
     rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
   | succ m ih =>
     intro hm
-    have ih' := ih (by omega)
+    have ih' := ih (by wr_omega)
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    set prev := (List.range m).foldl (fun acc t => setValList (M.branch.getD (W.getD t 0) []) t acc)
+    wr_set prev := (List.range m).foldl (fun acc t => setValList (M.branch.getD (W.getD t 0) []) t acc)
       (List.replicate n K)
     have hprev_len : prev.length = n := by
       have hgo : ∀ (l acc : List ℕ), acc.length = n →
@@ -875,13 +875,13 @@ private lemma brIdArray_getD_eq {M : MinorModel} {W : List ℕ} {K n : ℕ}
     · intro t ht hvt
       rcases Nat.lt_succ_iff_lt_or_eq.mp ht with hlt | rfl
       · have hnotm : v ∉ M.branch.getD (W.getD m 0) [] := fun hvm =>
-          Finset.disjoint_left.mp (hdisj t (by omega) m (by omega) (by omega))
+          Finset.disjoint_left.mp (hdisj t (by wr_omega) m (by wr_omega) (by wr_omega))
             (List.mem_toFinset.mpr hvt) (List.mem_toFinset.mpr hvm)
-        rw [setValList_getD_of_notMem (by omega) hnotm]
+        rw [setValList_getD_of_notMem (by wr_omega) hnotm]
         exact ih'.1 t hlt hvt
       · exact setValList_getD_of_mem (hprev_len ▸ hv) hvt
     · intro hnone
-      rw [setValList_getD_of_notMem (by omega) (hnone m (Nat.lt_succ_self m))]
+      rw [setValList_getD_of_notMem (by wr_omega) (hnone m (Nat.lt_succ_self m))]
       exact ih'.2 fun t ht => hnone t (Nat.lt_succ_of_lt ht)
 
 theorem brIdArray_getD_iff {M : MinorModel} {W : List ℕ} {K n : ℕ}
@@ -903,9 +903,9 @@ theorem brIdArray_getD_iff {M : MinorModel} {W : List ℕ} {K n : ℕ}
       exact hnot (List.mem_toFinset.mpr hvi)
     · push Not at hex
       have h1 := h.2 hex
-      omega
+      wr_omega
   · intro hmem
-    exact h.1 t (by omega) (List.mem_toFinset.mp hmem)
+    exact h.1 t (by wr_omega) (List.mem_toFinset.mp hmem)
 
 /-- Specification of `gfBranchForest`. -/
 def gfBranchForestSpec (w : ℕ) : Spec (Graph × MinorModel × ℕ × List ℕ × List ℕ) where
@@ -1010,9 +1010,9 @@ lemma start_getD_eq_flatten_len (ls : List (List ℕ)) :
   | zero => intro _; simp [start]
   | succ k ih =>
     intro hk
-    rw [start_succ, ih (by omega), List.take_succ_eq_append_getElem (by omega),
+    rw [start_succ, ih (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega),
       List.flatten_append, List.length_append, List.flatten_singleton,
-      List.getD_eq_getElem _ _ (by omega)]
+      List.getD_eq_getElem _ _ (by wr_omega)]
 
 lemma targets_getD_eq_flatten (ls : List (List ℕ)) :
     ∀ k ≤ ls.length, targets k (fun i => ls.getD i []) = (ls.take k).flatten := by
@@ -1024,8 +1024,8 @@ lemma targets_getD_eq_flatten (ls : List (List ℕ)) :
     have h1 : targets (k + 1) (fun i => ls.getD i []) =
         targets k (fun i => ls.getD i []) ++ ls.getD k [] := by
       simp [targets, List.range_succ, List.flatMap_append]
-    rw [h1, ih (by omega), List.take_succ_eq_append_getElem (by omega),
-      List.flatten_append, List.flatten_singleton, List.getD_eq_getElem _ _ (by omega)]
+    rw [h1, ih (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega),
+      List.flatten_append, List.flatten_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
 
 lemma offsets_getD_eq_listOffsets (ls : List (List ℕ)) :
     offsets ls.length (fun i => ls.getD i []) = listOffsets ls ++ [ls.flatten.length] := by
@@ -1046,7 +1046,7 @@ private lemma bfSumCard_mono (M : MinorModel) (W : List ℕ) {a b : ℕ} (hab : 
   | step _ ih =>
     unfold bfSumCard at ih ⊢
     rw [List.range_succ, List.map_append, List.sum_append]
-    omega
+    wr_omega
 
 private lemma bfSumDeg_mono (G : Graph) (M : MinorModel) (W : List ℕ) {a b : ℕ} (hab : a ≤ b) :
     bfSumDeg G M W a ≤ bfSumDeg G M W b := by
@@ -1055,7 +1055,7 @@ private lemma bfSumDeg_mono (G : Graph) (M : MinorModel) (W : List ℕ) {a b : �
   | step _ ih =>
     unfold bfSumDeg at ih ⊢
     rw [List.range_succ, List.map_append, List.sum_append]
-    omega
+    wr_omega
 
 /-- Specification of `gfBuildBrId`. -/
 def gfBuildBrIdSpec (w : ℕ) :
@@ -1094,8 +1094,8 @@ theorem gfBuildBrId_meets {w : ℕ} {p : Program} {f fillP : ℕ}
       gfBuildBrIdCost x.1.n x.2.2.2.2.length) := by
   sep_enter ⟨G, M, h, avail, S⟩
     with hG hMod hMnd hSlt havail hWnd hbrId0 hn_w hw1
-  set W := S.map (avail.getD · 0)
-  set B : ℕ → List ℕ := fun i => M.branch.getD i []
+  wr_set W := S.map (avail.getD · 0)
+  wr_set B : ℕ → List ℕ := fun i => M.branch.getD i []
   have hWlen : W.length = S.length := List.length_map ..
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
@@ -1127,7 +1127,7 @@ theorem gfBuildBrId_meets {w : ℕ} {p : Program} {f fillP : ℕ}
       Assn.list availA avail, Assn.list wBuf S,
       Assn.list brIdA (brIdPref t)]⟩) with ⟨t_bi, t_lo, t_hi, t_pos⟩
   · dsimp only
-    have htW : t < W.length := by omega
+    have htW : t < W.length := by wr_omega
     have hdrop_eq : W.drop t = W[t]'htW :: W.drop (t + 1) := List.drop_eq_getElem_cons htW
     have hrem_split : ((W.drop t).map fun bi => (B bi).length).sum =
         (B (W[t]'htW)).length + ((W.drop (t + 1)).map fun bi => (B bi).length).sum := by
@@ -1136,12 +1136,12 @@ theorem gfBuildBrId_meets {w : ℕ} {p : Program} {f fillP : ℕ}
     have hWt_eq : W[t]'htW = avail[S[t]'hhi]'hSt_lt := by
       simp only [W, List.getElem_map]; rw [List.getD_eq_getElem _ _ hSt_lt]
     have hbi_lt : W[t]'htW < h := hWlt _ (List.getElem_mem htW)
-    have hsm := start_mono B (show W[t]'htW + 1 ≤ h by omega)
+    have hsm := start_mono B (show W[t]'htW + 1 ≤ h by wr_omega)
     have hss := start_succ B (W[t]'htW)
-    have hO0 : (offsets h B)[W[t]'htW]'(by omega) = start B (W[t]'htW) := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-    have hO1 : (offsets h B)[W[t]'htW + 1]'(by omega) = start B (W[t]'htW) + (B (W[t]'htW)).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega), start_succ]
+    have hO0 : (offsets h B)[W[t]'htW]'(by wr_omega) = start B (W[t]'htW) := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+    have hO1 : (offsets h B)[W[t]'htW + 1]'(by wr_omega) = start B (W[t]'htW) + (B (W[t]'htW)).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega), start_succ]
     sep_step -- bi
     have hbi_eq : bi = W[t]'htW := by rwa [hWt_eq]
     subst hbi_eq
@@ -1162,20 +1162,20 @@ theorem gfBuildBrId_meets {w : ℕ} {p : Program} {f fillP : ℕ}
        [Assn.list brOff (offsets h B), Assn.list brVerts (targets h B),
         Assn.list availA avail, Assn.list wBuf S,
         Assn.list brIdA (setValList ((B (W[t]'htW)).take (pos - start B (W[t]'htW))) t (brIdPref t))]⟩
-    · obtain ⟨q, rfl⟩ : ∃ q, pos = start B (W[t]'htW) + q := ⟨pos - start B (W[t]'htW), by omega⟩
-      have hq : q < (B (W[t]'htW)).length := by omega
+    · obtain ⟨q, rfl⟩ : ∃ q, pos = start B (W[t]'htW) + q := ⟨pos - start B (W[t]'htW), by wr_omega⟩
+      have hq : q < (B (W[t]'htW)).length := by wr_omega
       rw [Nat.add_sub_cancel_left]
-      have hTq : (targets h B)[start B (W[t]'htW) + q]'(by omega) = (B (W[t]'htW))[q]'hq := by
+      have hTq : (targets h B)[start B (W[t]'htW) + q]'(by wr_omega) = (B (W[t]'htW))[q]'hq := by
         rw [← List.getD_eq_getElem _ 0, targets_getD hbi_lt hq, List.getD_eq_getElem _ _ hq]
       have hvlt : (B (W[t]'htW))[q]'hq < G.n := hMod.2.2.1 _ hbi_lt _ (List.getElem_mem hq)
       have hlen_cur : (setValList ((B (W[t]'htW)).take q) t (brIdPref t)).length = G.n := by
         rw [length_setValList, hbrIdPref_len]
-      have hTq_lt : (targets h B)[start B (W[t]'htW) + q]'(by omega) < G.n := hTq ▸ hvlt
+      have hTq_lt : (targets h B)[start B (W[t]'htW) + q]'(by wr_omega) < G.n := hTq ▸ hvlt
       have hstep :
           (setValList ((B (W[t]'htW)).take q) t (brIdPref t)).set
-            ((targets h B)[start B (W[t]'htW) + q]'(by omega)) t =
+            ((targets h B)[start B (W[t]'htW) + q]'(by wr_omega)) t =
           setValList ((B (W[t]'htW)).take (start B (W[t]'htW) + q + 1 - start B (W[t]'htW))) t (brIdPref t) := by
-        rw [hTq, show start B (W[t]'htW) + q + 1 - start B (W[t]'htW) = q + 1 by omega,
+        rw [hTq, show start B (W[t]'htW) + q + 1 - start B (W[t]'htW) = q + 1 by wr_omega,
           ← setValList_take_succ hq]
       sep_step
     · have hfin : setValList ((B (W[t]'htW)).take (start B (W[t]'htW) + (B (W[t]'htW)).length - start B (W[t]'htW)))
@@ -1191,7 +1191,7 @@ theorem gfBuildBrId_meets {w : ℕ} {p : Program} {f fillP : ℕ}
   · have hWsumZ : (((W.map fun bi => (B bi).length).sum : ℕ) : ℤ) ≤ (G.n : ℤ) := Nat.cast_le.mpr hWsum
     unfold gfBuildBrIdCost
     simp only [List.drop_zero, Nat.sub_zero]
-    push_cast at hWsumZ ⊢; linarith
+    push_cast at hWsumZ ⊢; wr_linarith
 
 set_option maxHeartbeats 600000 in
 theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
@@ -1204,8 +1204,8 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       gfBranchForestCost x.1.n x.1.m x.2.2.2.2.length) := by
   sep_enter ⟨G, M, h, avail, S⟩
     with hG hMod hMnd hSlt havail hWnd hbrId0 Hvis0 hvOff0 hvBuf0 hteOff0 hteBuf0 hom0 hn_w hout_fit hw1
-  set W := S.map (avail.getD · 0)
-  set B : ℕ → List ℕ := fun i => M.branch.getD i []
+  wr_set W := S.map (avail.getD · 0)
+  wr_set B : ℕ → List ℕ := fun i => M.branch.getD i []
   have hWlen : W.length = S.length := List.length_map ..
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
@@ -1240,8 +1240,8 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
         | zero => intro _; simp
         | succ m ihm =>
           intro hm
-          have hm' : m < W.length := by omega
-          rw [List.range_succ, List.map_append, List.sum_append, ihm (by omega),
+          have hm' : m < W.length := by wr_omega
+          rw [List.range_succ, List.map_append, List.sum_append, ihm (by wr_omega),
             List.take_succ_eq_append_getElem hm', List.map_append, List.sum_append]
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           rw [List.getD_eq_getElem W 0 hm',
@@ -1249,20 +1249,20 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       have h0 := hgo W.length (le_refl _)
       rw [List.take_length, hWlen] at h0
       exact h0
-    omega
+    wr_omega
   have hsumDeg_le : bfSumDeg G M W S.length ≤ 2 * G.m := by
     have hunion_sub : ((List.range S.length).toFinset.biUnion fun i => (B (W.getD i 0)).toFinset) ⊆
         Finset.range G.n := by
       intro v hv
       rcases Finset.mem_biUnion.mp hv with ⟨i, hi, hvi⟩
-      have hi' : i < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hi); omega
+      have hi' : i < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hi); wr_omega
       rw [List.getD_eq_getElem W 0 hi'] at hvi
       exact Finset.mem_range.mpr (hMod.2.2.1 _ (hWlt _ (List.getElem_mem hi')) v (List.mem_toFinset.mp hvi))
     have hdisj_bi : Set.PairwiseDisjoint ((List.range S.length).toFinset : Set ℕ)
         fun i => (B (W.getD i 0)).toFinset := by
       intro i hi j hj hne
-      have hi' : i < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hi); omega
-      have hj' : j < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hj); omega
+      have hi' : i < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hi); wr_omega
+      have hj' : j < W.length := by have := List.mem_range.mp (List.mem_toFinset.mp hj); wr_omega
       exact hWdisj_idx i hi' j hj' hne
     have hsum_eq : bfSumDeg G M W S.length =
         ∑ u ∈ (List.range S.length).toFinset.biUnion (fun i => (B (W.getD i 0)).toFinset),
@@ -1278,7 +1278,7 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       _ = start (Wram.incNbrList G) G.n := by
           unfold start; rw [← List.sum_toFinset _ List.nodup_range]; simp [List.toFinset_range]
       _ = G.m + G.m := Wram.start_incNbrList_eq hG
-      _ = 2 * G.m := by omega
+      _ = 2 * G.m := by wr_omega
   have hbrIdF_len : (brIdArray M W S.length G.n).length = G.n :=
     length_brIdArray M W S.length G.n
   have hbrIdF_iff : ∀ t < S.length, ∀ v < G.n,
@@ -1310,7 +1310,7 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
   · dsimp only
     rcases hinv with ⟨vLs, teLs, hvOffArr_eq, hvBufArr_eq, hteOffArr_eq, hteBufArr_eq,
       hvPos_eq, htePos_eq, _, HvisC_len, hvLs_len, hteLs_len, homC_len, hdone, hsv_eq, hste_le, Hvis_rem⟩
-    have htW : t < W.length := by omega
+    have htW : t < W.length := by wr_omega
     have hSt_lt : S[t]'hhi < avail.length := hSlt _ (List.getElem_mem hhi)
     have hWt_eq : W[t]'htW = avail[S[t]'hhi]'hSt_lt := by
       simp only [W, List.getElem_map]; rw [List.getD_eq_getElem _ _ hSt_lt]
@@ -1320,16 +1320,16 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       rcases (hMod.2.2.2.1 _ hbi_lt).nonempty with ⟨⟨v, hv⟩⟩
       change v ∈ B (W[t]'htW) at hv; rw [hnil] at hv; exact List.not_mem_nil hv
     have hBpos : 0 < (B (W[t]'htW)).length := List.length_pos_of_ne_nil hBne
-    have hsm := start_mono B (show W[t]'htW + 1 ≤ h by omega)
+    have hsm := start_mono B (show W[t]'htW + 1 ≤ h by wr_omega)
     have hss := start_succ B (W[t]'htW)
-    have hO0 : (offsets h B)[W[t]'htW]'(by omega) = start B (W[t]'htW) := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-    have hT0 : (targets h B)[start B (W[t]'htW)]'(by omega) = (B (W[t]'htW)).headD 0 := by
-      have h1 : (targets h B)[start B (W[t]'htW) + 0]'(by omega) = (B (W[t]'htW)).getD 0 0 := by
+    have hO0 : (offsets h B)[W[t]'htW]'(by wr_omega) = start B (W[t]'htW) := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+    have hT0 : (targets h B)[start B (W[t]'htW)]'(by wr_omega) = (B (W[t]'htW)).headD 0 := by
+      have h1 : (targets h B)[start B (W[t]'htW) + 0]'(by wr_omega) = (B (W[t]'htW)).getD 0 0 := by
         rw [← List.getD_eq_getElem _ 0, targets_getD hbi_lt hBpos]
       exact h1.trans (by cases B (W[t]'htW) <;> rfl)
-    set Bt := (B (W[t]'htW)).toFinset
-    set r0 := (B (W[t]'htW)).headD 0
+    wr_set Bt := (B (W[t]'htW)).toFinset
+    wr_set r0 := (B (W[t]'htW)).headD 0
     have hr0_mem : r0 ∈ Bt := by
       cases hl : B (W[t]'htW) with
       | nil => exact absurd hl hBne
@@ -1344,17 +1344,17 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       rw [List.getD_eq_getElem W 0 htW]
     have hsumCard_mono : bfSumCard M W (t + 1) ≤ bfSumCard M W S.length :=
-      bfSumCard_mono M W (by omega)
+      bfSumCard_mono M W (by wr_omega)
     have hsumDeg_succ : bfSumDeg G M W (t + 1) = bfSumDeg G M W t + ∑ u ∈ Bt, (Wram.incNbrList G u).length := by
       unfold bfSumDeg; rw [List.range_succ, List.map_append, List.sum_append]
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       rw [List.getD_eq_getElem W 0 htW]
     have hsumDeg_mono : bfSumDeg G M W (t + 1) ≤ bfSumDeg G M W S.length :=
-      bfSumDeg_mono G M W (by omega)
+      bfSumDeg_mono G M W (by wr_omega)
     have hvOff_len : vOffArr.length = S.length + 1 := by
-      rw [hvOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hvLs_len, hvOff0]; omega
+      rw [hvOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hvLs_len, hvOff0]; wr_omega
     have hteOff_len : teOffArr.length = S.length + 1 := by
-      rw [hteOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hteLs_len, hteOff0]; omega
+      rw [hteOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hteLs_len, hteOff0]; wr_omega
     sep_step -- mem[vOff + t] := vPos
     sep_step -- mem[teOff + t] := tePos
     sep_step -- bi
@@ -1362,8 +1362,8 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
     subst hbi_eq
     sep_step -- r0
     have hr0_eq : r0_1 = r0 := by
-      have h1 : (targets h B)[(offsets h B)[W[t]'htW]'(by omega)]'(by rw [hO0]; omega) = r0 := by
-        rw [← List.getD_eq_getElem (targets h B) 0, hO0, List.getD_eq_getElem _ _ (by omega)]; exact hT0
+      have h1 : (targets h B)[(offsets h B)[W[t]'htW]'(by wr_omega)]'(by rw [hO0]; wr_omega) = r0 := by
+        rw [← List.getD_eq_getElem (targets h B) 0, hO0, List.getD_eq_getElem _ _ (by wr_omega)]; exact hT0
       rwa [← h1]
     subst hr0_eq
     have hbrId_t : ∀ v < G.n, brIdF.getD v 0 = t ↔ v ∈ Bt := fun v hv => by
@@ -1374,13 +1374,13 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       rw [List.getD_eq_getElem W 0 htW] at h1
       exact h1 hv
     have hvBufC_len : vBufArr.length = G.n := by
-      rw [hvBufArr_eq, List.length_append, List.length_drop, hvBuf0]; omega
+      rw [hvBufArr_eq, List.length_append, List.length_drop, hvBuf0]; wr_omega
     have hteBufC_len : teBufArr.length = G.n := by
-      rw [hteBufArr_eq, List.length_append, List.length_drop, hteBuf0]; omega
-    have hv_fit_t : vPosC + Bt.card ≤ vBufArr.length := by omega
-    have hte_fit_t : tePosC + Bt.card ≤ teBufArr.length := by omega
-    have hv_w_t : vPosC + Bt.card < 2 ^ w := by omega
-    have hte_w_t : tePosC + Bt.card < 2 ^ w := by omega
+      rw [hteBufArr_eq, List.length_append, List.length_drop, hteBuf0]; wr_omega
+    have hv_fit_t : vPosC + Bt.card ≤ vBufArr.length := by wr_omega
+    have hte_fit_t : tePosC + Bt.card ≤ teBufArr.length := by wr_omega
+    have hv_w_t : vPosC + Bt.card < 2 ^ w := by wr_omega
+    have hte_w_t : tePosC + Bt.card < 2 ^ w := by wr_omega
     sep_step from (G, Bt, t, r0, brIdF, visC, vBufArr, teBufArr, vPosC, tePosC, omC)
     have h_vis1_len : vis1.length = G.n := by assumption
     have h_Q_nd : Q.Nodup := by assumption
@@ -1395,19 +1395,19 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
       rw [hsumDeg_succ] at hsumDeg_mono
       rw [hsumCard_succ] at hsumCard_mono
       rw [hsumDeg_succ, hsumCard_succ]
-      push_cast; omega
+      push_cast; wr_omega
     · have hvOff_next :
           vOffArr.set t vPosC = listOffsets (vLs ++ [Q]) ++ vOff0.drop (t + 1) := by
-        have hdrop : vOff0.drop t = vOff0[t]'(by omega) :: vOff0.drop (t + 1) :=
-          List.drop_eq_getElem_cons (by omega)
+        have hdrop : vOff0.drop t = vOff0[t]'(by wr_omega) :: vOff0.drop (t + 1) :=
+          List.drop_eq_getElem_cons (by wr_omega)
         rw [hvOffArr_eq, hdrop, List.set_append, length_listOffsets, hvLs_len, hvPos_eq,
           listOffsets_append_singleton]
         simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc,
           List.singleton_append]
       have hteOff_next :
           teOffArr.set t tePosC = listOffsets (teLs ++ [T]) ++ teOff0.drop (t + 1) := by
-        have hdrop : teOff0.drop t = teOff0[t]'(by omega) :: teOff0.drop (t + 1) :=
-          List.drop_eq_getElem_cons (by omega)
+        have hdrop : teOff0.drop t = teOff0[t]'(by wr_omega) :: teOff0.drop (t + 1) :=
+          List.drop_eq_getElem_cons (by wr_omega)
         rw [hteOffArr_eq, hdrop, List.set_append, length_listOffsets, hteLs_len, htePos_eq,
           listOffsets_append_singleton]
         simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc,
@@ -1431,59 +1431,59 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
           IsBranchTree G (B (W.getD i 0)).toFinset ((teLs ++ [T]).getD i []) := by
         intro i hi
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | heq
-        · rw [List.getD_eq_getElem (vLs ++ [Q]) [] (by simp [hvLs_len]; omega),
-            List.getElem_append_left (by omega), ← List.getD_eq_getElem vLs [] (by omega),
-            List.getD_eq_getElem (teLs ++ [T]) [] (by simp [hteLs_len]; omega),
-            List.getElem_append_left (by omega), ← List.getD_eq_getElem teLs [] (by omega)]
+        · rw [List.getD_eq_getElem (vLs ++ [Q]) [] (by simp [hvLs_len]; wr_omega),
+            List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem vLs [] (by wr_omega),
+            List.getD_eq_getElem (teLs ++ [T]) [] (by simp [hteLs_len]; wr_omega),
+            List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem teLs [] (by wr_omega)]
           exact hdone i hlt
         · subst heq
           rw [List.getD_eq_getElem (vLs ++ [Q]) [] (by simp [hvLs_len]),
-            List.getElem_append_right (by omega)]
+            List.getElem_append_right (by wr_omega)]
           simp only [hvLs_len, Nat.sub_self, List.getElem_singleton]
           rw [List.getD_eq_getElem (teLs ++ [T]) [] (by simp [hteLs_len]),
-            List.getElem_append_right (by omega)]
+            List.getElem_append_right (by wr_omega)]
           simp only [hteLs_len, Nat.sub_self, List.getElem_singleton, List.getD_eq_getElem W 0 htW]
           exact ⟨h_Q_nd, h_Q_fin, h_T_tree⟩
       have Hvis_rem_next : ∀ i, t + 1 ≤ i → i < S.length → ∀ v ∈ (B (W.getD i 0)).toFinset,
           vis1.getD v 0 = 0 := by
         intro i hi1 hi2 v hv
         have hv_lt : v < G.n := by
-          have hiW : i < W.length := by omega
+          have hiW : i < W.length := by wr_omega
           rw [List.getD_eq_getElem W 0 hiW] at hv
           exact hMod.2.2.1 _ (hWlt _ (List.getElem_mem hiW)) v (List.mem_toFinset.mp hv)
         have hvNB : v ∉ Bt := fun hvB =>
-          Finset.disjoint_left.mp (hWdisj_idx t htW i (by omega) (by omega))
+          Finset.disjoint_left.mp (hWdisj_idx t htW i (by wr_omega) (by wr_omega))
             (by rw [List.getD_eq_getElem W 0 htW]; exact hvB) hv
         rw [h_vis1_out v hv_lt hvNB]
-        exact Hvis_rem i (by omega) hi2 v hv
+        exact Hvis_rem i (by wr_omega) hi2 v hv
       have hv_step_eq : vPos = vPosC + Q.length := by assumption
       refine ⟨vLs ++ [Q], teLs ++ [T], hvOff_next, hvBuf_next, hteOff_next, hteBuf_next,
         by rw [hv_step_eq, List.flatten_append, List.flatten_singleton, List.length_append, hvPos_eq],
         by simp [List.flatten_append, htePos_eq],
-        by omega, h_vis1_len, by simp [hvLs_len], by simp [hteLs_len], rfl, hdone_next,
+        by wr_omega, h_vis1_len, by simp [hvLs_len], by simp [hteLs_len], rfl, hdone_next,
         by rw [List.flatten_append, List.flatten_singleton, List.length_append, hsv_eq, h_Q_len, hsumCard_succ],
-        by rw [List.flatten_append, List.flatten_singleton, List.length_append, hsumCard_succ]; omega,
+        by rw [List.flatten_append, List.flatten_singleton, List.length_append, hsumCard_succ]; wr_omega,
         Hvis_rem_next⟩
   · rcases hinv with ⟨vLs, teLs, hvOffArr_eq, hvBufArr_eq, hteOffArr_eq, hteBufArr_eq,
       hvPos_eq, htePos_eq, _, HvisC_len, hvLs_len, hteLs_len, homC_len, hdone, hsv_eq, hste_le, _⟩
     have hvOff_len : vOffArr.length = S.length + 1 := by
-      rw [hvOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hvLs_len, hvOff0]; omega
+      rw [hvOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hvLs_len, hvOff0]; wr_omega
     have hteOff_len : teOffArr.length = S.length + 1 := by
-      rw [hteOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hteLs_len, hteOff0]; omega
+      rw [hteOffArr_eq, List.length_append, length_listOffsets, List.length_drop, hteLs_len, hteOff0]; wr_omega
     sep_step; sep_step
     obtain ⟨vL, hvL⟩ : ∃ f : ℕ → List ℕ, f = fun i => vLs.getD i [] := ⟨_, rfl⟩
     obtain ⟨teL, hteL⟩ : ∃ f : ℕ → List ℕ, f = fun i => teLs.getD i [] := ⟨_, rfl⟩
     have hvOff_fin :
         vOffArr.set S.length vPosC = offsets S.length vL := by
-      have hdrop : vOff0.drop S.length = [vOff0[S.length]'(by omega)] := by
-        rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_nil_of_le (by omega)]
+      have hdrop : vOff0.drop S.length = [vOff0[S.length]'(by wr_omega)] := by
+        rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_nil_of_le (by wr_omega)]
       rw [hvOffArr_eq, hdrop, List.set_append, length_listOffsets, hvLs_len, hvPos_eq]
       simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero]
       rw [hvL, ← hvLs_len, offsets_getD_eq_listOffsets vLs]
     have hteOff_fin :
         teOffArr.set S.length tePosC = offsets S.length teL := by
-      have hdrop : teOff0.drop S.length = [teOff0[S.length]'(by omega)] := by
-        rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_nil_of_le (by omega)]
+      have hdrop : teOff0.drop S.length = [teOff0[S.length]'(by wr_omega)] := by
+        rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_nil_of_le (by wr_omega)]
       rw [hteOffArr_eq, hdrop, List.set_append, length_listOffsets, hteLs_len, htePos_eq]
       simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero]
       rw [hteL, ← hteLs_len, offsets_getD_eq_listOffsets teLs]
@@ -1509,13 +1509,13 @@ theorem gfBranchForest_meets {w : ℕ} {p : Program} {f fillP brIdP bfsP : ℕ}
     have h0d : bfSumDeg G M W 0 = 0 := by simp [bfSumDeg]
     have h0c : bfSumCard M W 0 = 0 := by simp [bfSumCard]
     simp only [h0d, h0c, Nat.cast_zero, sub_zero]
-    push_cast; omega
+    push_cast; wr_omega
   · exact ⟨[], [], by simp [listOffsets], by simp, by simp [listOffsets], by simp, rfl, rfl,
-      Nat.zero_le _, List.length_replicate, rfl, rfl, hom0, fun _ hi => by omega,
+      Nat.zero_le _, List.length_replicate, rfl, rfl, hom0, fun _ hi => by wr_omega,
       by simp [bfSumCard], by simp [bfSumCard],
       fun i _ hi2 v hv => by
         have hv_lt : v < G.n := by
-          have hiW : i < W.length := by omega
+          have hiW : i < W.length := by wr_omega
           rw [List.getD_eq_getElem W 0 hiW] at hv
           exact hMod.2.2.1 _ (hWlt _ (List.getElem_mem hiW)) v (List.mem_toFinset.mp hv)
         rw [List.getD_eq_getElem _ _ (by simp [hv_lt]), List.getElem_replicate]⟩

@@ -27,7 +27,7 @@ def mlEdgeCells (o : ℕ) (es : List (ℕ × ℕ)) : List ℕ := es.flatMap fun 
   | cons e es ih =>
     simp only [mlEdgeCells, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 lemma mlEdgeCells_append (o : ℕ) (es fs : List (ℕ × ℕ)) :
     mlEdgeCells o (es ++ fs) = mlEdgeCells o es ++ mlEdgeCells o fs := by
@@ -77,17 +77,17 @@ def mlEdgeRowSpec (w : ℕ) : Spec (TreeDecomp × ℕ × ℕ × ℕ) where
 lemma set_two_zeros (pm : List ℕ) (x y r : ℕ) (hr : 2 ≤ r) :
     ((pm ++ List.replicate r 0).set pm.length x).set (pm.length + 1) y =
       (pm ++ [x, y]) ++ List.replicate (r - 2) 0 := by
-  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 2 := ⟨r - 2, by omega⟩
-  rw [set_append_zeros _ _ _ (by omega), show pm.length + 1 = (pm ++ [x]).length by simp,
-    set_append_zeros _ _ _ (by omega)]
+  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 2 := ⟨r - 2, by wr_omega⟩
+  rw [set_append_zeros _ _ _ (by wr_omega), show pm.length + 1 = (pm ++ [x]).length by simp,
+    set_append_zeros _ _ _ (by wr_omega)]
   simp
 
 theorem mlEdgeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some mlEdgeRow) :
     Meets w p f ((mlEdgeRowSpec w).withCost fun x _ => 70 * x.1.k + 30) := by
   sep_enter ⟨D, a, o, L⟩ with ha hL hw ho hwo
   have hw1 : 1 < 2 ^ w := by
-    have : 1 ≤ D.k * D.k := Nat.mul_pos (by omega) (by omega)
-    omega
+    have : 1 ≤ D.k * D.k := Nat.mul_pos (by wr_omega) (by wr_omega)
+    wr_omega
   sep_apply (show Assn.list oe (List.replicate L 0) =
     Assn.list oe (mlEdgeCells o (mlRowPre D a 0) ++
       List.replicate (L - 2 * (mlRowPre D a 0).length) 0) by simp [mlRowPre, mlEdgeCells])
@@ -98,30 +98,30 @@ theorem mlEdgeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       Assn.list oe (mlEdgeCells o (mlRowPre D a b) ++
         List.replicate (L - 2 * (mlRowPre D a b).length) 0)]⟩
   · have hle := length_mlRowPre_le D a b
-    have hc : 60 * (D.k - b) = 60 * (D.k - (b + 1)) + 60 := by omega
+    have hc : 60 * (D.k - b) = 60 * (D.k - (b + 1)) + 60 := by wr_omega
     have hl1 : a * D.k + b < D.slDM.length := by
-      rw [TreeDecomp.length_slDM]; nlinarith
+      rw [TreeDecomp.length_slDM]; wr_nlinarith
     have e1 := D.getElem_slDM ha hhi hl1
     sep_step
     · sep_step
       · rw [e1] at hcond_1
         have hnext : mlRowPre D a (b + 1) = mlRowPre D a b ++ [(a, b)] := by
           rw [mlRowPre_succ, ite_eq_left_of_eq_true _ _ (eq_true ⟨hcond, hcond_1⟩)]
-        have hlen : 2 * (mlRowPre D a b).length + 2 ≤ L := by omega
+        have hlen : 2 * (mlRowPre D a b).length + 2 ≤ L := by wr_omega
         have hxl0 : (mlRowPre D a b).length + (mlRowPre D a b).length <
             (mlEdgeCells o (mlRowPre D a b) ++
-              List.replicate (L - 2 * (mlRowPre D a b).length) 0).length := by simp; omega
+              List.replicate (L - 2 * (mlRowPre D a b).length) 0).length := by simp; wr_omega
         have hxl1 : (mlRowPre D a b).length + (mlRowPre D a b).length + 1 <
             ((mlEdgeCells o (mlRowPre D a b) ++
               List.replicate (L - 2 * (mlRowPre D a b).length) 0).set
                 ((mlRowPre D a b).length + (mlRowPre D a b).length) (o + a)).length := by
-          simp; omega
+          simp; wr_omega
         sep_step
         sep_step
         sep_step
         · have hlc : (mlRowPre D a b).length + (mlRowPre D a b).length =
-              (mlEdgeCells o (mlRowPre D a b)).length := by simp; omega
-          rw [hlc, set_two_zeros _ _ _ _ (by omega), hnext, mlEdgeCells_append]
+              (mlEdgeCells o (mlRowPre D a b)).length := by simp; wr_omega
+          rw [hlc, set_two_zeros _ _ _ _ (by wr_omega), hnext, mlEdgeCells_append]
           simp only [mlEdgeCells, List.flatMap_cons, List.flatMap_nil, List.append_nil,
             List.length_append, List.length_singleton, List.append_assoc]
           congr 2
@@ -131,7 +131,7 @@ theorem mlEdgeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         rw [hnext]
         sep_run
     · have hnext : mlRowPre D a (b + 1) = mlRowPre D a b := by
-        rw [mlRowPre_succ, ite_eq_right (fun h => by omega)]; simp
+        rw [mlRowPre_succ, ite_eq_right (fun h => by wr_omega)]; simp
       rw [hnext]
       sep_run
   · sep_step
@@ -155,7 +155,7 @@ lemma length_mlEdgesPre_le (D : TreeDecomp) (a : ℕ) : (mlEdgesPre D a).length 
   | succ a ih =>
     rw [mlEdgesPre_succ, List.length_append, Nat.succ_mul]
     have := length_sortedRow_le D a
-    omega
+    wr_omega
 
 lemma mlEdgesPre_k (D : TreeDecomp) (n : ℕ) : mlEdgesPre D D.k = (D.sorted n).treeEdges := rfl
 
@@ -200,12 +200,12 @@ theorem mlEdgesOut_meets {w : ℕ} {p : Program} {f er : ℕ}
         List.replicate (L - 2 * (mlEdgesPre D a).length) 0)]⟩
   · have hle := length_mlEdgesPre_le D a
     have hrow := length_sortedRow_le D a
-    have hmul : (a + 1) * D.k ≤ D.k * D.k := Nat.mul_le_mul_right _ (by omega)
+    have hmul : (a + 1) * D.k ≤ D.k * D.k := Nat.mul_le_mul_right _ (by wr_omega)
     have hexp : (a + 1) * D.k = a * D.k + D.k := by ring
     have hc : (70 * D.k + 50) * (D.k - a) = (70 * D.k + 50) * (D.k - (a + 1)) + (70 * D.k + 50) := by
-      rw [show D.k - a = D.k - (a + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show D.k - a = D.k - (a + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     have hcl : (mlEdgeCells o (mlEdgesPre D a)).length = (mlEdgesPre D a).length +
-        (mlEdgesPre D a).length := by simp; omega
+        (mlEdgesPre D a).length := by simp; wr_omega
     sep_apply (Assn.list_append oe (mlEdgeCells o (mlEdgesPre D a))
       (List.replicate (L - 2 * (mlEdgesPre D a).length) 0))
     rw [hcl]
@@ -218,9 +218,9 @@ theorem mlEdgesOut_meets {w : ℕ} {p : Program} {f er : ℕ}
     all_goals first
       | (rw [mlEdgesPre_succ, mlEdgeCells_append, List.append_assoc, List.length_append,
           show L - 2 * (mlEdgesPre D a).length - 2 * (D.sortedRow a).length =
-            L - 2 * ((mlEdgesPre D a).length + (D.sortedRow a).length) by omega])
-      | (rw [mlEdgesPre_succ, List.length_append]; omega)
-      | omega
+            L - 2 * ((mlEdgesPre D a).length + (D.sortedRow a).length) by wr_omega])
+      | (rw [mlEdgesPre_succ, List.length_append]; wr_omega)
+      | wr_omega
   · sep_step
 
 end MinorDecomp

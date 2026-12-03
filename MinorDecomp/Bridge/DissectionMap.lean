@@ -220,9 +220,9 @@ private theorem dis_euler_model (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀ 
   rw [hkcl] at hκ
   have hκ_eq : κ = 2 * a + b := by
     have hinj : Function.Injective (fun n : ℕ => (2 : ℕ) ^ n) :=
-      Nat.pow_right_injective (by omega)
+      Nat.pow_right_injective (by wr_omega)
     exact (hinj hκ).symm
-  omega
+  wr_omega
 
 /-! ## 2. Boundary cycle of a face along a circle parameterization `φ : Circle ≃ₜ discBd Φ` -/
 
@@ -232,7 +232,7 @@ private structure FaceCycle (V : Set X) (E : Set (Set X)) (Φ : Set X) (φ : Cir
   hm : 3 ≤ m
   α : Fin m → ℝ
   hmono : StrictMono α
-  hspan : ∀ p : Fin m, α p < α ⟨0, by omega⟩ + 2 * Real.pi
+  hspan : ∀ p : Fin m, α p < α ⟨0, by wr_omega⟩ + 2 * Real.pi
   v : Fin m → X
   hv_eq : ∀ p, v p = (φ (Circle.exp (α p))).1
   hv_mem : ∀ p, v p ∈ Φ ∩ V
@@ -241,7 +241,7 @@ private structure FaceCycle (V : Set X) (E : Set (Set X)) (Φ : Set X) (φ : Cir
   e : Fin m → Set X
   he_mem : ∀ p, e p ∈ E
   he_sub : ∀ p, e p ⊆ discBd Φ
-  he_ends : ∀ p : Fin m, e p ∩ V = {v p, v ⟨(p.1 + 1) % m, Nat.mod_lt _ (by omega)⟩}
+  he_ends : ∀ p : Fin m, e p ∩ V = {v p, v ⟨(p.1 + 1) % m, Nat.mod_lt _ (by wr_omega)⟩}
   he_surj : ∀ f ∈ E, f ⊆ discBd Φ → ∃ p : Fin m, e p = f
   he_inj : Function.Injective e
 
@@ -249,7 +249,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     (hsimple : ∀ e ∈ E, ∀ f ∈ E, e ∩ V = f ∩ V → e = f)
     {Φ : Set X} (hΦ : Φ ∈ 𝓕) (φ : Circle ≃ₜ discBd Φ)
     (v₀ : X) (hv₀ : v₀ ∈ Φ ∩ V) :
-    ∃ C : FaceCycle V E Φ φ, C.v ⟨0, by have := C.hm; omega⟩ = v₀ := by
+    ∃ C : FaceCycle V E Φ φ, C.v ⟨0, by have := C.hm; wr_omega⟩ = v₀ := by
   classical
   have h2pi : (0 : ℝ) < 2 * Real.pi := by positivity
   have hVb : ∀ y ∈ Φ ∩ V, y ∈ discBd Φ := fun y hy => dis_mem_bd hd hΦ hy.1 (hV hy.2)
@@ -269,7 +269,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
       refine Circle.exp_eq_exp.mpr ⟨-toIcoDiv h2pi θ₀ (Complex.arg ((φ.symm ⟨w.1, hVb w.1 w.2⟩ : Circle) : ℂ)), ?_⟩
       have hdiv := toIcoMod_add_toIcoDiv_mul h2pi θ₀
         (Complex.arg ((φ.symm ⟨w.1, hVb w.1 w.2⟩ : Circle) : ℂ))
-      dsimp only [angOf]; push_cast; linarith
+      dsimp only [angOf]; push_cast; wr_linarith
     rw [hexp]; simp
   have hfinV : (Φ ∩ V).Finite := hd.graph.fin.subset inter_subset_right
   have : Fintype (Φ ∩ V : Set X) := hfinV.fintype
@@ -278,7 +278,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     refine Finset.mem_image.mpr ⟨⟨v₀, hv₀⟩, Finset.mem_univ _, ?_⟩
     have h1 : Circle.exp (angOf ⟨v₀, hv₀⟩) = Circle.exp θ₀ :=
       φ.injective (Subtype.ext ((hang_pt ⟨v₀, hv₀⟩).trans hθ₀_pt.symm))
-    exact circle_exp_injOn_Ico (a := θ₀) (hang_mem ⟨v₀, hv₀⟩) ⟨le_rfl, by linarith⟩ h1
+    exact circle_exp_injOn_Ico (a := θ₀) (hang_mem ⟨v₀, hv₀⟩) ⟨le_rfl, by wr_linarith⟩ h1
   let m := S_ang.card
   let α : Fin m → ℝ := fun p => S_ang.orderEmbOfFin rfl p
   have hα_mono : StrictMono α := (S_ang.orderEmbOfFin rfl).strictMono
@@ -297,7 +297,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     have hc := Finset.card_le_card hsub
     rw [Finset.card_pair hne] at hc
     exact hc
-  have hm_pos : 0 < m := by omega
+  have hm_pos : 0 < m := by wr_omega
   have hα0 : α ⟨0, hm_pos⟩ = θ₀ := by
     apply le_antisymm
     · obtain ⟨p, hp⟩ : θ₀ ∈ range (S_ang.orderEmbOfFin rfl) := by
@@ -310,7 +310,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
   have hα_lt_next : ∀ p : Fin m, α p < αNext p := fun p => by
     dsimp only [αNext]
     split_ifs with h
-    · exact hα_mono (Fin.mk_lt_mk.mpr (by omega))
+    · exact hα_mono (Fin.mk_lt_mk.mpr (by wr_omega))
     · exact (hα_Ico p).2
   have hα_diff_lt : ∀ p : Fin m, αNext p - α p < 2 * Real.pi := fun p => by
     have h1 := (hα_Ico p).1
@@ -321,12 +321,12 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     by_cases hp0 : p.1 = 0
     · have hp_eq : p = ⟨0, hm_pos⟩ := Fin.ext hp0
       have h0 : α p = θ₀ := by rw [hp_eq, hα0]
-      have h1_lt : p.1 + 1 < m := by omega
+      have h1_lt : p.1 + 1 < m := by wr_omega
       simp only [αNext, h1_lt, ↓reduceDIte, h0]
-      linarith [(hα_Ico ⟨p.1 + 1, h1_lt⟩).2]
+      wr_linarith [(hα_Ico ⟨p.1 + 1, h1_lt⟩).2]
     · have hgt : θ₀ < α p := by
-        rw [← hα0]; exact hα_mono (Fin.mk_lt_mk.mpr (by omega))
-      linarith
+        rw [← hα0]; exact hα_mono (Fin.mk_lt_mk.mpr (by wr_omega))
+      wr_linarith
   let v : Fin m → X := fun p => (φ (Circle.exp (α p))).1
   have hv_mem : ∀ p, v p ∈ Φ ∩ V := fun p => by
     obtain ⟨w, _, hw⟩ := Finset.mem_image.mp (hα_mem p)
@@ -347,7 +347,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     split_ifs with h
     · simp [Nat.mod_eq_of_lt h]
     · have hmod : (p.1 + 1) % m = 0 := by
-        have : p.1 + 1 = m := by omega
+        have : p.1 + 1 = m := by wr_omega
         rw [this, Nat.mod_self]
       have hfin : (⟨(p.1 + 1) % m, Nat.mod_lt _ hm_pos⟩ : Fin m) = ⟨0, hm_pos⟩ := Fin.ext hmod
       rw [hfin, hα0, Circle.exp_add, Circle.exp_two_pi, mul_one]
@@ -373,8 +373,8 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     split_ifs at ht2 with h
     · have hqp : q < ⟨p.1 + 1, h⟩ := hα_mono.lt_iff_lt.mp ht2
       have : q.1 < p.1 + 1 := hqp
-      omega
-    · omega
+      wr_omega
+    · wr_omega
   -- Each closed circle arc `circleArc φ (α p) (αNext p)` equals a unique edge `e p ∈ E`.
   have hedge_ex : ∀ p : Fin m, ∃ f ∈ E, f = circleArc φ (α p) (αNext p) := by
     intro p
@@ -402,9 +402,9 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
       have hidx := hv_inj heq
       have hval : p.1 = (p.1 + 1) % m := congrArg Fin.val hidx
       by_cases h1 : p.1 + 1 < m
-      · rw [Nat.mod_eq_of_lt h1] at hval; omega
-      · have : p.1 + 1 = m := by omega
-        rw [this, Nat.mod_self] at hval; omega
+      · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+      · have : p.1 + 1 = m := by wr_omega
+        rw [this, Nat.mod_self] at hval; wr_omega
     have hvp_in : v p ∈ f ∩ V :=
       ⟨hcl_sub (by rw [circleArc_eq_image_Icc φ (hα_lt_next p)]; exact ⟨α p, left_mem_Icc.mpr (hα_lt_next p).le, rfl⟩),
        (hv_mem p).2⟩
@@ -476,7 +476,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
           dsimp only [αNext]; split_ifs with h
           · exact (hα_Ico _).2.le
           · exact le_rfl
-        linarith
+        wr_linarith
       subst htop
       have hpt : (φ (Circle.exp t)).1 = v ⟨0, hm_pos⟩ := by
         rw [← hst]; dsimp only [v]; rw [hα0, Circle.exp_add, Circle.exp_two_pi, mul_one]
@@ -486,21 +486,21 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     have hteq : s = t := circle_exp_injOn_Ico (a := θ₀) hs_Ico ht_Ico (φ.injective (Subtype.ext hst))
     subst hteq
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with hlt | hgt
-    · have hp1 : p.1 + 1 < m := by omega
+    · have hp1 : p.1 + 1 < m := by wr_omega
       have hle : αNext p ≤ α q := by
         simp only [αNext, hp1, ↓reduceDIte]
-        exact hα_mono.monotone (Fin.mk_le_mk.mpr (by omega))
-      linarith
-    · have hq1 : q.1 + 1 < m := by omega
+        exact hα_mono.monotone (Fin.mk_le_mk.mpr (by wr_omega))
+      wr_linarith
+    · have hq1 : q.1 + 1 < m := by wr_omega
       have hle : αNext q ≤ α p := by
         simp only [αNext, hq1, ↓reduceDIte]
-        exact hα_mono.monotone (Fin.mk_le_mk.mpr (by omega))
-      linarith
+        exact hα_mono.monotone (Fin.mk_le_mk.mpr (by wr_omega))
+      wr_linarith
   have hm_ge3 : 3 ≤ m := by
     by_contra hlt
-    have hm2 : m = 2 := by omega
+    have hm2 : m = 2 := by wr_omega
     let p0 : Fin m := ⟨0, hm_pos⟩
-    let p1 : Fin m := ⟨1, by omega⟩
+    let p1 : Fin m := ⟨1, by wr_omega⟩
     have he_same : e p0 ∩ V = e p1 ∩ V := by
       rw [he_ends p0, he_ends p1]
       have h0 : (⟨(0 + 1) % m, Nat.mod_lt _ hm_pos⟩ : Fin m) = p1 := Fin.ext (by simp [p1, hm2])
@@ -524,7 +524,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
         rw [← Circle.exp_arg z]
         refine Circle.exp_eq_exp.mpr ⟨-toIcoDiv h2pi θ₀ (Complex.arg (z : ℂ)), ?_⟩
         have hdiv := toIcoMod_add_toIcoDiv_mul h2pi θ₀ (Complex.arg (z : ℂ))
-        dsimp only [t]; push_cast; linarith
+        dsimp only [t]; push_cast; wr_linarith
       rw [hexp]; simp [z]
     -- Find largest `p` with `α p ≤ t`.
     have hex_le : ∃ p : Fin m, α p ≤ t := ⟨⟨0, hm_pos⟩, hα0.symm ▸ ht_Ico.1⟩
@@ -543,7 +543,7 @@ private theorem exists_faceCycle (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
           Finset.mem_filter.mpr ⟨Finset.mem_univ _, hgt.le⟩
         have hle := Finset.le_max' S_le ⟨p.1 + 1, h⟩ hmem
         have : p.1 + 1 ≤ p.1 := hle
-        omega
+        wr_omega
       · exact ht_Ico.2.le
     have hxe : x ∈ e p := by
       rw [show e p = _ from circleArc_eq_image_Icc φ (hα_lt_next p)]
@@ -640,28 +640,28 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     let C := CF Φ
     have hCm : 3 ≤ C.m := C.hm
     obtain ⟨p, hp⟩ := C.hv_surj v.1 ⟨hvΦ, v.2⟩
-    let prev : Fin C.m := ⟨(p.1 + C.m - 1) % C.m, Nat.mod_lt _ (by omega)⟩
-    have hprev_next : (⟨(prev.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩ : Fin C.m) = p := by
+    let prev : Fin C.m := ⟨(p.1 + C.m - 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩
+    have hprev_next : (⟨(prev.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩ : Fin C.m) = p := by
       apply Fin.ext
       dsimp only [prev]
       by_cases hp0 : p.1 = 0
       · have h1 : (0 + C.m - 1) % C.m = C.m - 1 := by
-          simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by omega)
-        rw [hp0, h1, show C.m - 1 + 1 = C.m by omega, Nat.mod_self]
+          simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by wr_omega)
+        rw [hp0, h1, show C.m - 1 + 1 = C.m by wr_omega, Nat.mod_self]
       · have h1 : (p.1 + C.m - 1) % C.m = p.1 - 1 := by
-          have : p.1 + C.m - 1 = (p.1 - 1) + C.m := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1, show p.1 - 1 + 1 = p.1 by omega, Nat.mod_eq_of_lt p.2]
+          have : p.1 + C.m - 1 = (p.1 - 1) + C.m := by wr_omega
+          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1, show p.1 - 1 + 1 = p.1 by wr_omega, Nat.mod_eq_of_lt p.2]
     have hne : C.e p ≠ C.e prev := by
       intro h
       have hidx := C.he_inj h
       have hval : p.1 = (p.1 + C.m - 1) % C.m := congrArg Fin.val hidx
       by_cases hp0 : p.1 = 0
-      · rw [hp0, Nat.mod_eq_of_lt (by omega)] at hval; omega
+      · rw [hp0, Nat.mod_eq_of_lt (by wr_omega)] at hval; wr_omega
       · have h1 : (p.1 + C.m - 1) % C.m = p.1 - 1 := by
-          have : p.1 + C.m - 1 = (p.1 - 1) + C.m := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1] at hval; omega
+          have : p.1 + C.m - 1 = (p.1 - 1) + C.m := by wr_omega
+          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1] at hval; wr_omega
     have hset : {e : Set X | e ∈ E ∧ v.1 ∈ e ∧ e ⊆ discBd Φ.1} = {C.e p, C.e prev} := by
       ext f
       constructor
@@ -672,18 +672,18 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
         rcases hq with h1 | h1
         · left; exact congrArg C.e (C.hv_inj h1).symm
         · right
-          have h2 : p = ⟨(q.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩ := C.hv_inj h1
+          have h2 : p = ⟨(q.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩ := C.hv_inj h1
           have hqp : q = prev := by
             apply Fin.ext
             have hval : p.1 = (q.1 + 1) % C.m := congrArg Fin.val h2
             dsimp only [prev]
             by_cases hq1 : q.1 + 1 < C.m
             · rw [Nat.mod_eq_of_lt hq1] at hval
-              have : p.1 + C.m - 1 = q.1 + C.m := by omega
+              have : p.1 + C.m - 1 = q.1 + C.m := by wr_omega
               rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt q.2]
-            · have hqm : q.1 + 1 = C.m := by omega
+            · have hqm : q.1 + 1 = C.m := by wr_omega
               rw [hqm, Nat.mod_self] at hval
-              rw [hval, show 0 + C.m - 1 = q.1 by omega, Nat.mod_eq_of_lt q.2]
+              rw [hval, show 0 + C.m - 1 = q.1 by wr_omega, Nat.mod_eq_of_lt q.2]
           rw [hqp]; rfl
       · rintro (rfl | rfl)
         · refine ⟨C.he_mem p, ?_, C.he_sub p⟩
@@ -774,16 +774,16 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
     let mkFlag : ∀ p : Fin C.m, Fin M.F := fun p =>
       eqv.symm ⟨(⟨C.v p, hCvV p⟩, ⟨C.e p, C.he_mem p⟩, Φ), hCve p, C.he_sub p⟩
     have hstep_mk : ∀ p : Fin C.m,
-        M.faceStep (mkFlag p) = mkFlag ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩ := by
+        M.faceStep (mkFlag p) = mkFlag ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩ := by
       intro p
-      let q : Fin C.m := ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩
+      let q : Fin C.m := ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩
       have hpq : p ≠ q := by
         intro h
         have hval : p.1 = (p.1 + 1) % C.m := congrArg Fin.val h
         by_cases h1 : p.1 + 1 < C.m
-        · rw [Nat.mod_eq_of_lt h1] at hval; omega
-        · have : p.1 + 1 = C.m := by omega
-          rw [this, Nat.mod_self] at hval; omega
+        · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+        · have : p.1 + 1 = C.m := by wr_omega
+          rw [this, Nat.mod_self] at hval; wr_omega
       have hCqep : C.v q ∈ C.e p := by
         have : C.v q ∈ C.e p ∩ V := by rw [C.he_ends p]; exact Or.inr rfl
         exact this.1
@@ -800,16 +800,16 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
         exact hswap1_eq mid _ rfl rfl (fun h => hpq (C.he_inj (congrArg Subtype.val h)).symm)
       show eqv.symm (swap1 (eqv (eqv.symm (swap0 (eqv (mkFlag p)))))) = mkFlag q
       rw [Equiv.apply_symm_apply, h0, h1, Equiv.symm_apply_apply]
-    have hmk_conn : ∀ p : Fin C.m, Relation.EqvGen M.fStep (mkFlag ⟨0, by omega⟩) (mkFlag p) := by
+    have hmk_conn : ∀ p : Fin C.m, Relation.EqvGen M.fStep (mkFlag ⟨0, by wr_omega⟩) (mkFlag p) := by
       intro p
       have hiter : ∀ k (hk : k < C.m),
-          M.faceStep^[k] (mkFlag ⟨0, by omega⟩) = mkFlag ⟨k, hk⟩ := by
+          M.faceStep^[k] (mkFlag ⟨0, by wr_omega⟩) = mkFlag ⟨k, hk⟩ := by
         intro k
         induction k with
         | zero => intro _; rfl
         | succ k ih =>
           intro hk
-          rw [Function.iterate_succ_apply', ih (by omega), hstep_mk]
+          rw [Function.iterate_succ_apply', ih (by wr_omega), hstep_mk]
           congr 1; apply Fin.ext; simp [Nat.mod_eq_of_lt hk]
       rw [← hiter p.1 p.2]
       exact Map.sameFace_iff_eqvGen.mp (M.sameFace_faceStep_iterate _ p.1)
@@ -830,13 +830,13 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
         have ht0 : M.t0 (mkFlag p) = z := by
           apply eqv.injective
           dsimp only [M]; rw [eqv.apply_symm_apply]
-          have hpq : (⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩ : Fin C.m) ≠ p := by
+          have hpq : (⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩ : Fin C.m) ≠ p := by
             intro h
             have hval : (p.1 + 1) % C.m = p.1 := congrArg Fin.val h
             by_cases h1 : p.1 + 1 < C.m
-            · rw [Nat.mod_eq_of_lt h1] at hval; omega
-            · have : p.1 + 1 = C.m := by omega
-              rw [this, Nat.mod_self] at hval; omega
+            · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+            · have : p.1 + 1 = C.m := by wr_omega
+              rw [this, Nat.mod_self] at hval; wr_omega
           exact hswap0_eq _ _ (by rw [eqv.apply_symm_apply]; exact Subtype.ext hp.symm)
             (by rw [eqv.apply_symm_apply]; exact hzΦ)
             (fun h => by
@@ -845,7 +845,7 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
         exact Relation.EqvGen.rel _ _ (Or.inl ht0.symm)
     obtain ⟨px, hpx⟩ := hto_mk x rfl
     obtain ⟨py, hpy⟩ := hto_mk y hΦeq.symm
-    exact Relation.EqvGen.trans _ (mkFlag ⟨0, by omega⟩) _
+    exact Relation.EqvGen.trans _ (mkFlag ⟨0, by wr_omega⟩) _
       (Relation.EqvGen.trans _ (mkFlag px) _ hpx.symm (hmk_conn px).symm)
       (Relation.EqvGen.trans _ (mkFlag py) _ (hmk_conn py) hpy)
   -- `SameFace` iff equal face.
@@ -939,8 +939,8 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
       obtain ⟨Φ, hΦ, _⟩ := hx₀
       let C := CF ⟨Φ, hΦ⟩
       have hCm : 3 ≤ C.m := C.hm
-      let f₀ : DFlag V E 𝓕 := ⟨(⟨C.v ⟨0, by omega⟩, (C.hv_mem _).2⟩, ⟨C.e ⟨0, by omega⟩, C.he_mem _⟩, ⟨Φ, hΦ⟩),
-        by have : C.v ⟨0, by omega⟩ ∈ C.e ⟨0, by omega⟩ ∩ V := by rw [C.he_ends _]; exact Or.inl rfl
+      let f₀ : DFlag V E 𝓕 := ⟨(⟨C.v ⟨0, by wr_omega⟩, (C.hv_mem _).2⟩, ⟨C.e ⟨0, by wr_omega⟩, C.he_mem _⟩, ⟨Φ, hΦ⟩),
+        by have : C.v ⟨0, by wr_omega⟩ ∈ C.e ⟨0, by wr_omega⟩ ∩ V := by rw [C.he_ends _]; exact Or.inl rfl
            exact this.1, C.he_sub _⟩
       exact Fintype.card_pos_iff.mpr ⟨f₀⟩
     · intro i
@@ -1018,8 +1018,8 @@ theorem exists_dissectionMapData (hd : IsDissection V E 𝓕) (hV : V ⊆ ⋃₀
       · intro Φ
         let C := CF Φ
         have hCm : 3 ≤ C.m := C.hm
-        exact ⟨eqv.symm ⟨(⟨C.v ⟨0, by omega⟩, (C.hv_mem _).2⟩, ⟨C.e ⟨0, by omega⟩, C.he_mem _⟩, Φ),
-          by have : C.v ⟨0, by omega⟩ ∈ C.e ⟨0, by omega⟩ ∩ V := by rw [C.he_ends _]; exact Or.inl rfl
+        exact ⟨eqv.symm ⟨(⟨C.v ⟨0, by wr_omega⟩, (C.hv_mem _).2⟩, ⟨C.e ⟨0, by wr_omega⟩, C.he_mem _⟩, Φ),
+          by have : C.v ⟨0, by wr_omega⟩ ∈ C.e ⟨0, by wr_omega⟩ ∩ V := by rw [C.he_ends _]; exact Or.inl rfl
              exact this.1, C.he_sub _⟩, by simp⟩
       · intro i j hij; exact (hsameFace i j).mp (Quot.sound hij)
       · intro i j hij; exact Map.sameFace_iff_eqvGen.mp ((hsameFace i j).mpr hij)
@@ -1087,16 +1087,16 @@ theorem DissectionMapData.appearsAround_of_oArc
   let mkFlag : Fin C.m → Fin D.map.F := fun p =>
     D.equiv.symm ⟨(⟨C.v p, hCvV p⟩, ⟨C.e p, C.he_mem p⟩, Φ), hCve p, C.he_sub p⟩
   have hstep_mk : ∀ p : Fin C.m,
-      D.map.faceStep (mkFlag p) = mkFlag ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩ := by
+      D.map.faceStep (mkFlag p) = mkFlag ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩ := by
     intro p
-    let q : Fin C.m := ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by omega)⟩
+    let q : Fin C.m := ⟨(p.1 + 1) % C.m, Nat.mod_lt _ (by wr_omega)⟩
     have hpq : p ≠ q := by
       intro h
       have hval : p.1 = (p.1 + 1) % C.m := congrArg Fin.val h
       by_cases h1 : p.1 + 1 < C.m
-      · rw [Nat.mod_eq_of_lt h1] at hval; omega
-      · have : p.1 + 1 = C.m := by omega
-        rw [this, Nat.mod_self] at hval; omega
+      · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+      · have : p.1 + 1 = C.m := by wr_omega
+        rw [this, Nat.mod_self] at hval; wr_omega
     -- `t0 (mkFlag p)` has vertex `C.v q`, edge `C.e p`, face `Φ`.
     have ht0_v : (D.equiv (D.map.t0 (mkFlag p))).1.1.1 = C.v q := by
       have he : (D.equiv (D.map.t0 (mkFlag p))).1.2.1 = ⟨C.e p, C.he_mem p⟩ := by
@@ -1134,14 +1134,14 @@ theorem DissectionMapData.appearsAround_of_oArc
           have hval : (p.1 + 1) % C.m = (r.1 + 1) % C.m := congrArg Fin.val hidx
           apply Fin.ext
           by_cases hp1 : p.1 + 1 < C.m <;> by_cases hr1 : r.1 + 1 < C.m
-          · rw [Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hr1] at hval; omega
-          · have : r.1 + 1 = C.m := by omega
-            rw [Nat.mod_eq_of_lt hp1, this, Nat.mod_self] at hval; omega
-          · have : p.1 + 1 = C.m := by omega
-            rw [Nat.mod_eq_of_lt hr1, this, Nat.mod_self] at hval; omega
-          · have h1' : p.1 + 1 = C.m := by omega
-            have h2' : r.1 + 1 = C.m := by omega
-            omega
+          · rw [Nat.mod_eq_of_lt hp1, Nat.mod_eq_of_lt hr1] at hval; wr_omega
+          · have : r.1 + 1 = C.m := by wr_omega
+            rw [Nat.mod_eq_of_lt hp1, this, Nat.mod_self] at hval; wr_omega
+          · have : p.1 + 1 = C.m := by wr_omega
+            rw [Nat.mod_eq_of_lt hr1, this, Nat.mod_self] at hval; wr_omega
+          · have h1' : p.1 + 1 = C.m := by wr_omega
+            have h2' : r.1 + 1 = C.m := by wr_omega
+            wr_omega
         subst r
         have hne : D.map.t1 (D.map.t0 (mkFlag p)) ≠ D.map.t0 (mkFlag p) := D.isClosed.t1_ne _
         apply hne
@@ -1158,40 +1158,40 @@ theorem DissectionMapData.appearsAround_of_oArc
       rw [ht1_e]; dsimp only [mkFlag]; rw [Equiv.apply_symm_apply]
     · change (D.equiv (D.map.t1 (D.map.t0 (mkFlag p)))).1.2.2 = (D.equiv (mkFlag q)).1.2.2
       rw [D.t1_face, D.t0_face]; dsimp only [mkFlag]; rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have hiter : ∀ k : ℕ, D.map.faceStep^[k] (mkFlag ⟨0, by omega⟩) =
-      mkFlag ⟨k % C.m, Nat.mod_lt _ (by omega)⟩ := by
+  have hiter : ∀ k : ℕ, D.map.faceStep^[k] (mkFlag ⟨0, by wr_omega⟩) =
+      mkFlag ⟨k % C.m, Nat.mod_lt _ (by wr_omega)⟩ := by
     intro k
     induction k with
     | zero => simp
     | succ k ih =>
       rw [Function.iterate_succ_apply', ih, hstep_mk]
       congr 1; apply Fin.ext; simp [Nat.add_mod]
-  have hfaceLen : D.map.faceLength (mkFlag ⟨0, by omega⟩) = C.m := by
+  have hfaceLen : D.map.faceLength (mkFlag ⟨0, by wr_omega⟩) = C.m := by
     unfold Map.faceLength
-    have hperCm : Function.IsPeriodicPt D.map.faceStep C.m (mkFlag ⟨0, by omega⟩) := by
-      change D.map.faceStep^[C.m] (mkFlag ⟨0, by omega⟩) = mkFlag ⟨0, by omega⟩
+    have hperCm : Function.IsPeriodicPt D.map.faceStep C.m (mkFlag ⟨0, by wr_omega⟩) := by
+      change D.map.faceStep^[C.m] (mkFlag ⟨0, by wr_omega⟩) = mkFlag ⟨0, by wr_omega⟩
       rw [hiter C.m]; congr 1; apply Fin.ext; simp
     apply Nat.dvd_antisymm
     · exact hperCm.minimalPeriod_dvd
     · by_contra hndvd
-      have hpos := D.isClosed.faceLength_pos (mkFlag ⟨0, by omega⟩)
+      have hpos := D.isClosed.faceLength_pos (mkFlag ⟨0, by wr_omega⟩)
       unfold Map.faceLength at hpos
-      have hle : Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by omega⟩) ≤ C.m :=
-        Nat.le_of_dvd (by omega) hperCm.minimalPeriod_dvd
-      have hlt : Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by omega⟩) < C.m :=
+      have hle : Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by wr_omega⟩) ≤ C.m :=
+        Nat.le_of_dvd (by wr_omega) hperCm.minimalPeriod_dvd
+      have hlt : Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by wr_omega⟩) < C.m :=
         lt_of_le_of_ne hle (fun h => hndvd (by rw [h]))
-      have hper : D.map.faceStep^[Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by omega⟩)]
-          (mkFlag ⟨0, by omega⟩) = mkFlag ⟨0, by omega⟩ := Function.iterate_minimalPeriod
+      have hper : D.map.faceStep^[Function.minimalPeriod D.map.faceStep (mkFlag ⟨0, by wr_omega⟩)]
+          (mkFlag ⟨0, by wr_omega⟩) = mkFlag ⟨0, by wr_omega⟩ := Function.iterate_minimalPeriod
       rw [hiter] at hper
       have hv_eq := congrArg (fun f => (D.equiv f).1.1.1) hper
       simp only [mkFlag, Equiv.apply_symm_apply] at hv_eq
       have hidx := congrArg Fin.val (C.hv_inj hv_eq)
       dsimp only at hidx
       rw [Nat.mod_eq_of_lt hlt] at hidx
-      omega
+      wr_omega
   -- Map each society vertex `ω[j]` to its unique index `pos j : Fin C.m`.
   choose posF hposF using fun j : Fin ω.length => C.hv_surj (ν ω[j]) (hν_mem _ (hmem_bar j))
-  have hpos0 : posF ⟨0, hlen_pos⟩ = ⟨0, by omega⟩ :=
+  have hpos0 : posF ⟨0, hlen_pos⟩ = ⟨0, by wr_omega⟩ :=
     C.hv_inj ((hposF ⟨0, hlen_pos⟩).trans hCv0.symm)
   have hpos_inj : Function.Injective posF := fun i j hij => by
     have h1 : ν ω[i] = ν ω[j] := (hposF i).symm.trans (by rw [hij, hposF j])
@@ -1203,12 +1203,12 @@ theorem DissectionMapData.appearsAround_of_oArc
     · have hi_eq : i = ⟨0, hlen_pos⟩ := Fin.ext hi0
       dsimp only
       rw [hi_eq, hpos0]
-      have hne : posF j ≠ ⟨0, by omega⟩ := fun h => by
+      have hne : posF j ≠ ⟨0, by wr_omega⟩ := fun h => by
         have := hpos_inj (h.trans hpos0.symm)
         have : j.1 = 0 := congrArg Fin.val this
-        omega
+        wr_omega
       have : (posF j).1 ≠ 0 := fun h => hne (Fin.ext h)
-      omega
+      wr_omega
     · have hcw3 : Ω.IsClockwise3 (ω[0]'hlen_pos) (ω[i.1]'i.2) (ω[j.1]'j.2) := by
         refine CyclicPerm.IsClockwiseSeq.of_isBoundedSubseq hω_cw (lo := 0) (hi := ω.length)
           ⟨Nat.zero_le _, fun k => match k with | 0 => 0 | 1 => i.1 | _ => j.1, ?_, ?_⟩
@@ -1219,33 +1219,33 @@ theorem DissectionMapData.appearsAround_of_oArc
           · exact ⟨i.2, Nat.zero_le _, i.2, rfl⟩
           · rcases k with _ | k
             · exact ⟨j.2, Nat.zero_le _, j.2, rfl⟩
-            · omega
+            · wr_omega
         · intro a b hab hb
           have hb' : b < 3 := by simpa using hb
           rcases a with _ | _ | a <;> rcases b with _ | _ | b
-          · omega
+          · wr_omega
           · exact Nat.pos_of_ne_zero hi0
           · rcases b with _ | b
             · exact lt_trans (Nat.pos_of_ne_zero hi0) hij
-            · omega
-          · omega
-          · omega
+            · wr_omega
+          · wr_omega
+          · wr_omega
           · rcases b with _ | b
             · exact hij
-            · omega
-          · omega
-          · omega
-          · omega
+            · wr_omega
+          · wr_omega
+          · wr_omega
+          · wr_omega
       obtain ⟨s₀, s₁, s₂, h01, h12, h20, hs₀, hs₁, hs₂⟩ := hag.2 _ _ _ hcw3
-      let t₀ := C.α ⟨0, by omega⟩
+      let t₀ := C.α ⟨0, by wr_omega⟩
       have hφ0 : Circle.exp t₀ = Circle.exp s₀ :=
         φ.injective (Subtype.ext ((C.hv_eq _).symm.trans (hCv0.trans hs₀.symm)))
       let s₁' := s₁ + (t₀ - s₀)
       let s₂' := s₂ + (t₀ - s₀)
       have hδ_exp : ∀ r : ℝ, Circle.exp (r + (t₀ - s₀)) = Circle.exp r := fun r => by
         rw [Circle.exp_add, Circle.exp_sub, hφ0, div_self', mul_one]
-      have hs₁_Ico : s₁' ∈ Ico t₀ (t₀ + 2 * Real.pi) := ⟨by linarith, by linarith⟩
-      have hs₂_Ico : s₂' ∈ Ico t₀ (t₀ + 2 * Real.pi) := ⟨by linarith, by linarith⟩
+      have hs₁_Ico : s₁' ∈ Ico t₀ (t₀ + 2 * Real.pi) := ⟨by wr_linarith, by wr_linarith⟩
+      have hs₂_Ico : s₂' ∈ Ico t₀ (t₀ + 2 * Real.pi) := ⟨by wr_linarith, by wr_linarith⟩
       have hαi_Ico : C.α (posF i) ∈ Ico t₀ (t₀ + 2 * Real.pi) :=
         ⟨C.hmono.monotone (Fin.mk_le_mk.mpr (Nat.zero_le _)), C.hspan _⟩
       have hαj_Ico : C.α (posF j) ∈ Ico t₀ (t₀ + 2 * Real.pi) :=
@@ -1258,18 +1258,18 @@ theorem DissectionMapData.appearsAround_of_oArc
         circle_exp_injOn_Ico (a := t₀) hαj_Ico hs₂_Ico
           (φ.injective (Subtype.ext ((C.hv_eq _).symm.trans
             ((hposF j).trans (hs₂.symm.trans (by rw [hδ_exp]))))))
-      have hlt_α : C.α (posF i) < C.α (posF j) := by linarith
+      have hlt_α : C.α (posF i) < C.α (posF j) := by wr_linarith
       exact C.hmono.lt_iff_lt.mp hlt_α
-  refine ⟨mkFlag ⟨0, by omega⟩, (D.sameFace_iff _ _).mpr (hf₀.trans (by
+  refine ⟨mkFlag ⟨0, by wr_omega⟩, (D.sameFace_iff _ _).mpr (hf₀.trans (by
       dsimp only [mkFlag]; rw [Equiv.apply_symm_apply])),
     fun j => (posF j).1, hpos_mono, ?_, ?_⟩
   · intro j
-    change (posF j).1 < D.map.faceLength (mkFlag ⟨0, by omega⟩)
+    change (posF j).1 < D.map.faceLength (mkFlag ⟨0, by wr_omega⟩)
     rw [hfaceLen]; exact (posF j).2
   · intro j
-    change lab (D.equiv (D.map.faceStep^[(posF j).1] (mkFlag ⟨0, by omega⟩))).1.1.1 = some ω[j]
+    change lab (D.equiv (D.map.faceStep^[(posF j).1] (mkFlag ⟨0, by wr_omega⟩))).1.1.1 = some ω[j]
     rw [hiter]
-    have hmod : (⟨(posF j).1 % C.m, Nat.mod_lt _ (by omega)⟩ : Fin C.m) = posF j :=
+    have hmod : (⟨(posF j).1 % C.m, Nat.mod_lt _ (by wr_omega)⟩ : Fin C.m) = posF j :=
       Fin.ext (Nat.mod_eq_of_lt (posF j).2)
     rw [hmod]
     dsimp only [mkFlag]

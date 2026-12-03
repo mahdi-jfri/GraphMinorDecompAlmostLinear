@@ -44,7 +44,7 @@ theorem folioTableOff_succ (entries : List (ConcreteRow × RowWitness)) {idx : �
   unfold folioTableOff
   rw [List.take_succ_eq_append_getElem hidx, List.flatMap_append, List.flatMap_singleton,
     List.length_append, List.length_append]
-  omega
+  wr_omega
 
 /-- Word offset of row `idx` inside `encodeConcreteRows rows`. -/
 def concreteRowsOff (rows : List ConcreteRow) (idx : ℕ) : ℕ :=
@@ -58,7 +58,7 @@ theorem concreteRowsOff_succ (rows : List ConcreteRow) {idx : ℕ} (hidx : idx <
   unfold concreteRowsOff
   rw [List.take_succ_eq_append_getElem hidx, List.flatMap_append, List.flatMap_singleton,
     List.length_append]
-  omega
+  wr_omega
 
 theorem rowWitness_encode_length_pos (W : RowWitness) : 0 < W.encode.length := by
   unfold RowWitness.encode encLists encList; simp
@@ -119,14 +119,14 @@ def skipSrcEntryCost (ent : ConcreteRow ⊕ (ConcreteRow × RowWitness)) : ℕ :
   3 * rmSkipEncListsCost (srcEntryRow ent).graph.n + 100
 
 private lemma graph_encode_len_early (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  simp [Graph.encode, encPairs, Graph.m]; omega
+  simp [Graph.encode, encPairs, Graph.m]; wr_omega
 
 theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
     (hp : prog.procs[f]? = some (skipSrcEntryProg skipEncP))
     (hskip : Meets w prog skipEncP ((rmSkipEncListsSpec w).withCost fun ls _ => rmSkipEncListsCost ls.length)) :
     Meets w prog f ((skipSrcEntrySpec w).withCost fun ent _ => skipSrcEntryCost ent) := by
   sep_enter ent with hlbl hwt hsW hnW hmW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   cases ent with
   | inl R =>
     simp only [srcEntryMode, srcEntryRow, srcEntryWords] at hlbl hsW hnW hmW ⊢
@@ -139,10 +139,10 @@ theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
         Assn.list sPos R.encode := by rw [hR_enc, Assn.list_append]
     sep_apply hR_rejoin.symm
     sep_step -- rM := mem[sPos + 1]
-    have hrM_get : R.graph.encode[1]'(by omega) = R.graph.m := rfl
+    have hrM_get : R.graph.encode[1]'(by wr_omega) = R.graph.m := rfl
     have hrM_eq : rM = R.graph.m := by rw [‹rM = _›]; exact hrM_get
     subst hrM_eq
-    have hlp : sPos + 2 + R.graph.m + R.graph.m = sPos + R.graph.encode.length := by omega
+    have hlp : sPos + 2 + R.graph.m + R.graph.m = sPos + R.graph.encode.length := by wr_omega
     sep_apply (show Assn.list (sPos + R.graph.encode.length) (encLists R.labels) =
         Assn.list (sPos + 2 + R.graph.m + R.graph.m) (encLists R.labels) by rw [hlp])
     sep_step from R.labels -- p := skipEncP(...)
@@ -155,8 +155,8 @@ theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
     all_goals
       try simp only [srcEntryWords]
       try (have hsk : rmSkipEncListsCost R.labels.length = rmSkipEncListsCost R.graph.n := by rw [hlbl]
-           unfold skipSrcEntryCost srcEntryRow; rw [hsk]; push_cast; omega)
-      try omega
+           unfold skipSrcEntryCost srcEntryRow; rw [hsk]; push_cast; wr_omega)
+      try wr_omega
   | inr e =>
     simp only [srcEntryMode, srcEntryRow, srcEntryWords] at hlbl hwt hsW hnW hmW ⊢
     obtain ⟨hbrLen, htrLen, hjeLen⟩ := hwt
@@ -166,7 +166,7 @@ theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
       rw [hR_enc, List.length_append]
     have hW_enc : e.2.encode = encLists e.2.branches ++ encLists e.2.branchTrees ++ encList e.2.joinEdges := rfl
     have hW_len : e.2.encode.length = (encLists e.2.branches).length + (encLists e.2.branchTrees).length + (1 + e.2.joinEdges.length) := by
-      rw [hW_enc, List.length_append, List.length_append]; simp [encList]; omega
+      rw [hW_enc, List.length_append, List.length_append]; simp [encList]; wr_omega
     have htot_len : (e.1.encode ++ e.2.encode).length = e.1.encode.length + e.2.encode.length := List.length_append
     have hall_rejoin : Assn.list sPos e.1.graph.encode *
         Assn.list (sPos + e.1.graph.encode.length) (encLists e.1.labels) *
@@ -178,15 +178,15 @@ theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
       simp only [List.length_append, ← Nat.add_assoc, mul_assoc]
     sep_apply hall_rejoin.symm
     sep_step -- rM := mem[sPos + 1]
-    have hrM_get : e.1.graph.encode[1]'(by omega) = e.1.graph.m := rfl
+    have hrM_get : e.1.graph.encode[1]'(by wr_omega) = e.1.graph.m := rfl
     have hrM_eq : rM = e.1.graph.m := by rw [‹rM = _›]; exact hrM_get
     subst hrM_eq
-    have hlp : sPos + 2 + e.1.graph.m + e.1.graph.m = sPos + e.1.graph.encode.length := by omega
-    have hwp : sPos + 2 + e.1.graph.m + e.1.graph.m + (encLists e.1.labels).length = sPos + e.1.encode.length := by omega
+    have hlp : sPos + 2 + e.1.graph.m + e.1.graph.m = sPos + e.1.graph.encode.length := by wr_omega
+    have hwp : sPos + 2 + e.1.graph.m + e.1.graph.m + (encLists e.1.labels).length = sPos + e.1.encode.length := by wr_omega
     have htp : sPos + 2 + e.1.graph.m + e.1.graph.m + (encLists e.1.labels).length + (encLists e.2.branches).length =
-        sPos + e.1.encode.length + (encLists e.2.branches).length := by omega
+        sPos + e.1.encode.length + (encLists e.2.branches).length := by wr_omega
     have hjp : sPos + 2 + e.1.graph.m + e.1.graph.m + (encLists e.1.labels).length + (encLists e.2.branches).length + (encLists e.2.branchTrees).length =
-        sPos + e.1.encode.length + (encLists e.2.branches).length + (encLists e.2.branchTrees).length := by omega
+        sPos + e.1.encode.length + (encLists e.2.branches).length + (encLists e.2.branchTrees).length := by wr_omega
     sep_apply (show Assn.list (sPos + e.1.graph.encode.length) (encLists e.1.labels) =
         Assn.list (sPos + 2 + e.1.graph.m + e.1.graph.m) (encLists e.1.labels) by rw [hlp])
     sep_step from e.1.labels -- p := skipEncP(...)
@@ -222,8 +222,8 @@ theorem skipSrcEntry_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
     sep_step -- return p
     all_goals
       try simp only [srcEntryWords]
-      try (unfold skipSrcEntryCost srcEntryRow; rw [hlbl, hbrLen, htrLen]; push_cast; omega)
-      try omega
+      try (unfold skipSrcEntryCost srcEntryRow; rw [hlbl, hbrLen, htrLen]; push_cast; wr_omega)
+      try wr_omega
 
 /-- Flat hit handler for `tableLookupProg`: skips `e.1.labels` and pulls back `e.2` into `outPtr`. -/
 wram_def tableLookupHitProg (skipEncP pullP : ℕ) (rPtr, pos, permBuf, outPtr, pullScr) {
@@ -368,7 +368,7 @@ theorem rowIsoPerm_edges_match {a : ℕ} {R₁ R₂ : ConcreteRow}
     intro u hu v hv; exact (hiso.2 u hu).2 v hv
   have hp' := isPermOf_eq_true_iff.mp hp
   have hperm0 : ∀ u < R₁.graph.n, perm.getD u 0 = perm.getD u R₁.graph.n := fun u hu => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hmatch : ∀ j (hj : j < R₁.graph.m),
       let e := R₁.graph.edges[j]'hj
       let pu := perm.getD e.1 0
@@ -377,7 +377,7 @@ theorem rowIsoPerm_edges_match {a : ℕ} {R₁ R₂ : ConcreteRow}
         let e2 := R₂.graph.edges.getD k (0, 0)
         (e2.1 = pu ∧ e2.2 = pv) ∨ (e2.1 = pv ∧ e2.2 = pu) := by
     intro j hj
-    set e := R₁.graph.edges[j]'hj
+    wr_set e := R₁.graph.edges[j]'hj
     have hlt := hR₁.1.1 e (List.getElem_mem hj)
     have hne : e.1 ≠ e.2 := hR₁.1.2.1 e (List.getElem_mem hj)
     have ha1 : folioAdjBool R₁.graph e.1 e.2 = true :=
@@ -435,8 +435,8 @@ theorem rowIsoPerm_edges_match {a : ℕ} {R₁ R₂ : ConcreteRow}
     simp only [List.mem_toFinset, List.mem_map] at hs
     obtain ⟨e2, he2, rfl⟩ := hs
     have hlt2 := hR₂.1.1 e2 he2; have hne2 := hR₂.1.2.1 e2 he2
-    obtain ⟨⟨u₁, hu₁⟩, hpu₁⟩ := (permToEquiv hp).surjective ⟨e2.1, by omega⟩
-    obtain ⟨⟨v₁, hv₁⟩, hpv₁⟩ := (permToEquiv hp).surjective ⟨e2.2, by omega⟩
+    obtain ⟨⟨u₁, hu₁⟩, hpu₁⟩ := (permToEquiv hp).surjective ⟨e2.1, by wr_omega⟩
+    obtain ⟨⟨v₁, hv₁⟩, hpv₁⟩ := (permToEquiv hp).surjective ⟨e2.2, by wr_omega⟩
     have hu1_eq : perm.getD u₁ R₁.graph.n = e2.1 := congrArg Fin.val hpu₁
     have hv1_eq : perm.getD v₁ R₁.graph.n = e2.2 := congrArg Fin.val hpv₁
     have ha2 : folioAdjBool R₂.graph e2.1 e2.2 = true :=
@@ -479,12 +479,12 @@ private lemma encLists_labels_len_le {a : ℕ} {R : ConcreteRow} (hR : R.IsValid
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-          List.toFinset_card_of_nodup (hR.2.2.1 k (by omega)).1]
-        · omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+          List.toFinset_card_of_nodup (hR.2.2.1 k (by wr_omega)).1]
+        · wr_omega
         · rw [Finset.disjoint_biUnion_right]
-          intro u hu; exact hR.2.2.2 k (by omega) u (by have := Finset.mem_range.mp hu; omega)
-            (by have := Finset.mem_range.mp hu; omega)
+          intro u hu; exact hR.2.2.2 k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
+            (by have := Finset.mem_range.mp hu; wr_omega)
     have hsub : ((Finset.range R.graph.n).biUnion fun u => (R.labels.getD u []).toFinset) ⊆ Finset.range a := by
       intro x hx
       obtain ⟨u, hu, hxu⟩ := Finset.mem_biUnion.mp hx
@@ -501,9 +501,9 @@ private lemma encLists_labels_len_le {a : ℕ} {R : ConcreteRow} (hR : R.IsValid
   have hfm : (R.labels.flatMap encList).length = R.labels.length + (R.labels.map List.length).sum := by
     induction R.labels with
     | nil => simp
-    | cons l ls ih => simp [encList, ih]; omega
+    | cons l ls ih => simp [encList, ih]; wr_omega
   unfold encLists
-  rw [List.length_cons, hfm, hR.2.1]; omega
+  rw [List.length_cons, hfm, hR.2.1]; wr_omega
 
 private lemma foldl_max_ge {α : Type*} (f : α → ℕ) (xs : List α) (init : ℕ) :
     init ≤ xs.foldl (fun acc x => max acc (f x)) init := by
@@ -521,7 +521,7 @@ private lemma foldl_max_mem {α : Type*} (f : α → ℕ) {xs : List α} {x : α
     · exact ih ht (max init (f y))
 
 private lemma graph_encode_len (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  simp [Graph.encode, encPairs, Graph.m]; omega
+  simp [Graph.encode, encPairs, Graph.m]; wr_omega
 
 private lemma tableLookupScratch_split (a rN scratch : ℕ) :
     Assn.block scratch (tableLookupScratch a rN) =
@@ -540,9 +540,9 @@ private lemma tableLookup_hit_cost_le {a : ℕ} {R : ConcreteRow} {entries : Lis
     rowIsoCheckCost a R e.1 + rmSkipEncListsCost e.1.labels.length + pullbackWitnessCost R e.1 perm e.2 + 120 ≤
       tableLookupMaxPer a R entries := by
   unfold tableLookupMaxPer; dsimp only
-  set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
-  set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
-  set maxWLen := entries.foldl (fun acc e => max acc e.2.encode.length) 0
+  wr_set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
+  wr_set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
+  wr_set maxWLen := entries.foldl (fun acc e => max acc e.2.encode.length) 0
   have hRN_le : R.graph.n ≤ maxRowN := foldl_max_ge (fun p : ConcreteRow × RowWitness => p.1.graph.n) entries R.graph.n
   have heN_le : e.1.graph.n ≤ maxRowN := foldl_max_mem (fun p : ConcreteRow × RowWitness => p.1.graph.n) he_mem R.graph.n
   have hRM_le : R.graph.m ≤ maxRowM := foldl_max_ge (fun p : ConcreteRow × RowWitness => p.1.graph.m) entries R.graph.m
@@ -557,12 +557,12 @@ private lemma tableLookup_hit_cost_le {a : ℕ} {R : ConcreteRow} {entries : Lis
     have h2 : e.1.graph.n * e.1.graph.n ≤ maxRowN * maxRowN := Nat.mul_le_mul heN_le heN_le
     have h3 := encLists_labels_len_le hR
     have h4 := encLists_labels_len_le heR
-    omega
+    wr_omega
   have hskip_le : rmSkipEncListsCost e.1.labels.length ≤ rmSkipEncListsCost maxRowN := by
-    unfold rmSkipEncListsCost; rw [heR.2.1]; omega
+    unfold rmSkipEncListsCost; rw [heR.2.1]; wr_omega
   have hadjM := rowIsoPerm_edges_match hR heR hiso_t
   have hlen_pb := pullback_encode_length_eq hR heR hiso_t hbrLen htrLen hjeLen hadjM.1
-  set W₁ := e.2.pullback R e.1 perm
+  wr_set W₁ := e.2.pullback R e.1 perm
   have hpb_cost_le : pullbackWitnessCost R e.1 perm e.2 ≤
       2 * indexEncListsCost R.graph.n + 50 * maxWLen + 120 * R.graph.n + R.graph.m * (80 * maxRowM + 90) + 450 := by
     unfold pullbackWitnessCost emitPermEncListsCost
@@ -571,20 +571,20 @@ private lemma tableLookup_hit_cost_le {a : ℕ} {R : ConcreteRow} {entries : Lis
       rw [this, List.length_append, List.length_append]
       have : W₁.branches = (List.range perm.length).map fun u => e.2.branches.getD (perm.getD u 0) [] := by
         simp [W₁, RowWitness.pullback, hperm_len]
-      rw [this]; omega
+      rw [this]; wr_omega
     have htr1_le : (encLists ((List.range perm.length).map fun u => e.2.branchTrees.getD (perm.getD u 0) [])).length ≤ W₁.encode.length := by
       have : W₁.encode = encLists W₁.branches ++ encLists W₁.branchTrees ++ encList W₁.joinEdges := rfl
       rw [this, List.length_append, List.length_append]
       have : W₁.branchTrees = (List.range perm.length).map fun u => e.2.branchTrees.getD (perm.getD u 0) [] := by
         simp [W₁, RowWitness.pullback, hperm_len]
-      rw [this]; omega
+      rw [this]; wr_omega
     have hmul_m : R.graph.m * (80 * e.1.graph.m + 90) ≤ R.graph.m * (80 * maxRowM + 90) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     rw [hlen_pb] at hbr1_le htr1_le
     dsimp only
     rw [hperm_len] at hbr1_le htr1_le ⊢
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 private lemma tableLookup_miss_cost_le {a : ℕ} {R : ConcreteRow} {entries : List (ConcreteRow × RowWitness)}
     {e : ConcreteRow × RowWitness}
@@ -594,8 +594,8 @@ private lemma tableLookup_miss_cost_le {a : ℕ} {R : ConcreteRow} {entries : Li
       rmSkipEncListsCost e.2.branches.length + rmSkipEncListsCost e.2.branchTrees.length + 250 ≤
       tableLookupMaxPer a R entries := by
   unfold tableLookupMaxPer; dsimp only
-  set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
-  set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
+  wr_set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
+  wr_set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
   have hRN_le : R.graph.n ≤ maxRowN := foldl_max_ge (fun p : ConcreteRow × RowWitness => p.1.graph.n) entries R.graph.n
   have heN_le : e.1.graph.n ≤ maxRowN := foldl_max_mem (fun p : ConcreteRow × RowWitness => p.1.graph.n) he_mem R.graph.n
   have hRM_le : R.graph.m ≤ maxRowM := foldl_max_ge (fun p : ConcreteRow × RowWitness => p.1.graph.m) entries R.graph.m
@@ -609,14 +609,14 @@ private lemma tableLookup_miss_cost_le {a : ℕ} {R : ConcreteRow} {entries : Li
     have h2 : e.1.graph.n * e.1.graph.n ≤ maxRowN * maxRowN := Nat.mul_le_mul heN_le heN_le
     have h3 := encLists_labels_len_le hR
     have h4 := encLists_labels_len_le heR
-    omega
+    wr_omega
   have hskip1 : rmSkipEncListsCost e.1.labels.length ≤ rmSkipEncListsCost maxRowN := by
-    unfold rmSkipEncListsCost; rw [heR.2.1]; omega
+    unfold rmSkipEncListsCost; rw [heR.2.1]; wr_omega
   have hskip2 : rmSkipEncListsCost e.2.branches.length ≤ rmSkipEncListsCost maxRowN := by
-    unfold rmSkipEncListsCost; rw [hbrLen]; omega
+    unfold rmSkipEncListsCost; rw [hbrLen]; wr_omega
   have hskip3 : rmSkipEncListsCost e.2.branchTrees.length ≤ rmSkipEncListsCost maxRowN := by
-    unfold rmSkipEncListsCost; rw [htrLen]; omega
-  omega
+    unfold rmSkipEncListsCost; rw [htrLen]; wr_omega
+  wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem tableLookupHit_meets {w : ℕ} {prog : Program} {f skipEncP pullP : ℕ}
@@ -627,15 +627,15 @@ theorem tableLookupHit_meets {w : ℕ} {prog : Program} {f skipEncP pullP : ℕ}
     Meets w prog f ((tableLookupHitSpec w).withCost fun x _ =>
       tableLookupHitCost x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1) := by
   sep_enter ⟨a, R, R2, perm, W2, outCap⟩ with hR hR2 hiso_t hperm_len hbrLen htrLen hjeLen hwCap hrW hposW hpbW houtW hpsW hrNW hrMW hr2NW hr2MW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hn_eq : R.graph.n = R2.graph.n := by
     unfold isRowIsoPerm at hiso_t; simp only [Bool.and_eq_true, beq_iff_eq] at hiso_t; exact hiso_t.1.1
   have hp_t : isPermOf R.graph.n perm = true := by
     unfold isRowIsoPerm at hiso_t; simp only [Bool.and_eq_true] at hiso_t; exact hiso_t.1.2
   have hplt : ∀ u < R.graph.n, perm.getD u 0 < R.graph.n := fun u hu => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     have := (isPermOf_eq_true_iff.mp hp_t).2.1 u hu
-    rwa [List.getD_eq_getElem _ _ (by omega)] at this
+    rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
   have hadjM := rowIsoPerm_edges_match hR hR2 hiso_t
   have hlen_pb := pullback_encode_length_eq hR hR2 hiso_t hbrLen htrLen hjeLen hadjM.1
   have hRg_le : R.graph.encode.length ≤ R.encode.length := by simp [ConcreteRow.encode]
@@ -654,11 +654,11 @@ theorem tableLookupHit_meets {w : ℕ} {prog : Program} {f skipEncP pullP : ℕ}
   sep_apply hr_rejoin.symm
   sep_apply hpos_rejoin.symm
   sep_step -- rM2 := mem[pos + 1]
-  have hrM2_get : R2.graph.encode[1]'(by omega) = R2.graph.m := rfl
+  have hrM2_get : R2.graph.encode[1]'(by wr_omega) = R2.graph.m := rfl
   have hrM2_eq : rM2 = R2.graph.m := by rw [‹rM2 = _›]; exact hrM2_get
   subst hrM2_eq
-  have hlpos_eq : pos + 2 + R2.graph.m + R2.graph.m = pos + R2.graph.encode.length := by omega
-  have hwpos_eq : pos + 2 + R2.graph.m + R2.graph.m + (encLists R2.labels).length = pos + R2.encode.length := by omega
+  have hlpos_eq : pos + 2 + R2.graph.m + R2.graph.m = pos + R2.graph.encode.length := by wr_omega
+  have hwpos_eq : pos + 2 + R2.graph.m + R2.graph.m + (encLists R2.labels).length = pos + R2.encode.length := by wr_omega
   have hR2_lblW : R2.labels.length + 2 < 2 ^ w := by rw [hR2.2.1]; exact hr2NW
   have hR_val : R.graph.IsValid := hR.1.1
   have hR2_val : R2.graph.IsValid := hR2.1.1
@@ -677,7 +677,7 @@ theorem tableLookupHit_meets {w : ℕ} {prog : Program} {f skipEncP pullP : ℕ}
   sep_apply hr_rejoin
   sep_step -- return endOut
   all_goals
-    try (unfold tableLookupHitCost; push_cast; omega)
+    try (unfold tableLookupHitCost; push_cast; wr_omega)
 
 set_option maxHeartbeats 800000 in
 theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : ℕ}
@@ -688,12 +688,12 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
     (hskipE : Meets w prog skipEntryP ((skipSrcEntrySpec w).withCost fun ent _ => skipSrcEntryCost ent)) :
     Meets w prog f ((tableLookupSpec w).withCost fun x _ => tableLookupCost x.1 x.2.1 x.2.2.1) := by
   sep_enter ⟨a, R, entries, outCap⟩ with hR hent hrW htblW houtW hscrW hcntW hrNW hmW haW
-  set rN := R.graph.n
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set rN := R.graph.n
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have htbl_pos : 1 ≤ (encodeFolioTable entries).length := by simp [encodeFolioTable]
   have hr_len_pos : 1 ≤ R.encode.length := by simp [ConcreteRow.encode, Graph.encode]
-  have hr_get0 : R.encode[0]'(by omega) = rN := rfl
-  have htbl_get0 : (encodeFolioTable entries)[0]'(by omega) = entries.length := rfl
+  have hr_get0 : R.encode[0]'(by wr_omega) = rN := rfl
+  have htbl_get0 : (encodeFolioTable entries)[0]'(by wr_omega) = entries.length := rfl
   have hscrW' : scratch + (rN * rN + rN * rN + a + a + rN + (rN + rN)) < 2 ^ w := hscrW
   sep_apply (tableLookupScratch_split a rN scratch)
   sep_step -- rN := mem[rPtr]
@@ -702,7 +702,7 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
   sep_step -- isoScr := scratch
   sep_step -- permBuf := isoScr + rN*rN + rN*rN + a + a
   have hpermBuf_eq : permBuf = scratch + rowIsoScratch a rN := by
-    have := ‹permBuf = _›; unfold rowIsoScratch; omega
+    have := ‹permBuf = _›; unfold rowIsoScratch; wr_omega
   subst hpermBuf_eq
   sep_step -- pullScr := permBuf + rN
   sep_step -- cnt := mem[tblPtr]
@@ -727,14 +727,14 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
     (fun st => entries.length - st.1)
     from (0, 0, 0)
     with ⟨idx, ok_, endOut_⟩
-  · have hidx_lt : idx < entries.length := by omega
-    set e := entries[idx]'hidx_lt
+  · have hidx_lt : idx < entries.length := by wr_omega
+    wr_set e := entries[idx]'hidx_lt
     have he_mem : e ∈ entries := List.getElem_mem hidx_lt
     obtain ⟨heR, hbrLen, htrLen, hjeLen, hwCap, heNW, heMW⟩ := hent e he_mem
     have hsp := folioTable_split entries hidx_lt
-    set tPre := entries.length :: (entries.take idx).flatMap fun p => p.1.encode ++ p.2.encode
-    set tSuf := (entries.drop (idx + 1)).flatMap fun p => p.1.encode ++ p.2.encode
-    have htPre_len : tPre.length = folioTableOff entries idx := by simp [tPre, folioTableOff]; omega
+    wr_set tPre := entries.length :: (entries.take idx).flatMap fun p => p.1.encode ++ p.2.encode
+    wr_set tSuf := (entries.drop (idx + 1)).flatMap fun p => p.1.encode ++ p.2.encode
+    have htPre_len : tPre.length = folioTableOff entries idx := by simp [tPre, folioTableOff]; wr_omega
     have hsp2 : encodeFolioTable entries = tPre ++ (e.1.encode ++ e.2.encode) ++ tSuf := by
       dsimp only [e]; rw [hsp]; simp only [List.append_assoc]
     have htbl_rejoin : Assn.list tblPtr tPre *
@@ -767,7 +767,7 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
           Assn.block scratch (tableLookupScratch a rN) by
         rw [tableLookupScratch_split]
         exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hperm_len)) le_rfl)
-      set W₁ := e.2.pullback R e.1 perm
+      wr_set W₁ := e.2.pullback R e.1 perm
       have hW1_pos : 0 < W₁.encode.length := rowWitness_encode_length_pos W₁
       sep_step -- return endOut
       refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ rPtr) le_rfl)
@@ -779,11 +779,11 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
       sep_entail
       all_goals
         try exact ⟨e, he_mem, perm, hiso_t, rfl⟩
-        try exact ⟨fun _ => by omega, fun _ => rfl⟩
+        try exact ⟨fun _ => by wr_omega, fun _ => rfl⟩
         try (have hhit_le := tableLookup_hit_cost_le hR heR he_mem hbrLen htrLen hjeLen hiso_t hperm_len
              have hmulZ : (tableLookupMaxPer a R entries : ℤ) ≤
-                 ((entries.length : ℤ) - (idx : ℤ)) * (tableLookupMaxPer a R entries : ℤ) := by nlinarith
-             unfold tableLookupHitCost; omega)
+                 ((entries.length : ℤ) - (idx : ℤ)) * (tableLookupMaxPer a R entries : ℤ) := by wr_nlinarith
+             unfold tableLookupHitCost; wr_omega)
     · have hperm_len : perm.length = R.graph.n := ‹perm.length = R.graph.n›
       have hchk_f : rowIsoCheck a R e.1 = false := by
         cases h : rowIsoCheck a R e.1
@@ -793,8 +793,10 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
           have hok : ok = if rowIsoCheck a R e.1 then 1 else 0 := ‹ok = _›
           simp [h] at hok; exact hne hok
       have he_lbl : (srcEntryRow (Sum.inr e)).labels.length = (srcEntryRow (Sum.inr e)).graph.n := heR.2.1
+      have he_nW : (srcEntryRow (Sum.inr e)).graph.n + 2 < 2 ^ w := heNW
+      have he_mW : (srcEntryRow (Sum.inr e)).graph.m + 2 < 2 ^ w := heMW
       have he_wW : tblPtr + folioTableOff entries idx + (srcEntryWords (Sum.inr e)).length < 2 ^ w := by
-        simp only [srcEntryWords]; omega
+        simp only [srcEntryWords]; wr_omega
       sep_step from (Sum.inr e : ConcreteRow ⊕ (ConcreteRow × RowWitness)) -- pos := skipEntryP(1, pos)
       have hpos_eq : pos = tblPtr + folioTableOff entries idx + (srcEntryWords (Sum.inr e)).length := ‹pos = _›
       sep_apply htbl_rejoin
@@ -802,11 +804,11 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
       sep_step -- idx := idx + 1
       all_goals
         try (rw [hpos_eq, folioTableOff_succ entries hidx_lt]
-             dsimp only [e]; simp only [srcEntryWords, List.length_append]; omega)
+             dsimp only [e]; simp only [srcEntryWords, List.length_append]; wr_omega)
         try (intro k hk hklt
              by_cases hki : k = idx
              · subst hki; exact hchk_f
-             · exact hinv_1 k hk (by omega))
+             · exact hinv_1 k hk (by wr_omega))
         try (have hmiss := tableLookup_miss_cost_le hR heR he_mem hbrLen htrLen
              have hskip_eq : skipSrcEntryCost (Sum.inr e) = 3 * rmSkipEncListsCost e.1.graph.n + 100 := rfl
              have hsk1 : rmSkipEncListsCost e.1.labels.length = rmSkipEncListsCost e.1.graph.n := by rw [heR.2.1]
@@ -819,16 +821,16 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
              have hmissZ : (rowIsoCheckCost a R e.1 : ℤ) + (skipSrcEntryCost (Sum.inr e) : ℤ) + 150 ≤
                  (tableLookupMaxPer a R entries : ℤ) := by
                have h1 : rowIsoCheckCost a R e.1 + skipSrcEntryCost (Sum.inr e) + 150 ≤ tableLookupMaxPer a R entries := by
-                 rw [hskip_eq]; rw [hsk1, hsk2, hsk3] at hmiss; omega
+                 rw [hskip_eq]; rw [hsk1, hsk2, hsk3] at hmiss; wr_omega
                exact_mod_cast h1
-             omega)
-  · have hidx_eq : idx = entries.length := by omega
+             wr_omega)
+  · have hidx_eq : idx = entries.length := by wr_omega
     subst hidx_eq
     sep_apply (tableLookupScratch_split a rN scratch).symm
     have hmiss : TableLookupResult a R entries none := by
       intro e he
       obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem he
-      exact hinv_1 k hk (by omega)
+      exact hinv_1 k hk (by wr_omega)
     sep_step -- return outPtr
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ rPtr) le_rfl)
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ tblPtr) le_rfl)
@@ -839,7 +841,7 @@ theorem tableLookup_meets {w : ℕ} {prog : Program} {f isoP hitP skipEntryP : �
     simp only [Assn.list_nil, List.length_nil, Nat.add_zero, Nat.sub_zero, Option.isSome_none,
       lt_self_iff_false, Bool.false_eq_true, iff_self, true_and]
     sep_entail
-  · unfold tableLookupCost; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; omega
+  · unfold tableLookupCost; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; wr_omega
 
 /-! ## Section 3: `scanRowInSrcProg` and `extractFolioVecProg` -/
 
@@ -895,17 +897,17 @@ private lemma rowSrc_split (src : List ConcreteRow ⊕ List (ConcreteRow × RowW
   | inl rs =>
     refine ⟨rs.length :: (rs.take j).flatMap ConcreteRow.encode,
             (rs.drop (j + 1)).flatMap ConcreteRow.encode, ?_, ?_, ?_, rfl, rfl⟩
-    · simp [rowSrcOff, concreteRowsOff]; omega
+    · simp [rowSrcOff, concreteRowsOff]; wr_omega
     · exact concreteRows_split rs hj
     · exact concreteRowsOff_succ rs hj
   | inr es =>
     have hj' : j < es.length := by simpa [rowSrcRows] using hj
     refine ⟨es.length :: (es.take j).flatMap (fun p => p.1.encode ++ p.2.encode),
             (es.drop (j + 1)).flatMap (fun p => p.1.encode ++ p.2.encode), ?_, ?_, ?_, rfl, ?_⟩
-    · simp [rowSrcOff, folioTableOff]; omega
+    · simp [rowSrcOff, folioTableOff]; wr_omega
     · simpa [rowSrcWords, srcEntryWords, rowSrcEntry, List.append_assoc] using folioTable_split es hj'
     · simp only [rowSrcOff, srcEntryWords, rowSrcEntry, List.length_append]
-      rw [folioTableOff_succ es hj']; omega
+      rw [folioTableOff_succ es hj']; wr_omega
     · simp [srcEntryRow, rowSrcEntry, rowSrcRows]
 
 /-- Scans `srcPtr` for a row isomorphic to `R` (at `rPtr`), returning `1` on hit or `0` on miss. -/
@@ -974,9 +976,9 @@ private lemma scanRowInSrc_step_cost_le {a : ℕ} {R : ConcreteRow}
     (hrow_eq : srcEntryRow ent = Rj) :
     rowIsoCheckCost a R Rj + skipSrcEntryCost ent + 50 ≤ scanRowInSrcPerSrc a R src := by
   unfold scanRowInSrcPerSrc; dsimp only
-  set rows := rowSrcRows src
-  set maxRowN := rows.foldl (fun acc r => max acc r.graph.n) R.graph.n
-  set maxRowM := rows.foldl (fun acc r => max acc r.graph.m) R.graph.m
+  wr_set rows := rowSrcRows src
+  wr_set maxRowN := rows.foldl (fun acc r => max acc r.graph.n) R.graph.n
+  wr_set maxRowM := rows.foldl (fun acc r => max acc r.graph.m) R.graph.m
   have hRN_le : R.graph.n ≤ maxRowN := foldl_max_ge (fun r : ConcreteRow => r.graph.n) rows R.graph.n
   have hRM_le : R.graph.m ≤ maxRowM := foldl_max_ge (fun r : ConcreteRow => r.graph.m) rows R.graph.m
   have hRjN_le : Rj.graph.n ≤ maxRowN := foldl_max_mem (fun r : ConcreteRow => r.graph.n) hRj_mem R.graph.n
@@ -990,12 +992,12 @@ private lemma scanRowInSrc_step_cost_le {a : ℕ} {R : ConcreteRow}
     have h2 : Rj.graph.n * Rj.graph.n ≤ maxRowN * maxRowN := Nat.mul_le_mul hRjN_le hRjN_le
     have h3 := encLists_labels_len_le hR
     have h4 := encLists_labels_len_le hRjV
-    omega
+    wr_omega
   have hskip_le : skipSrcEntryCost ent ≤ 3 * rmSkipEncListsCost maxRowN + 100 := by
     unfold skipSrcEntryCost rmSkipEncListsCost
     have : (srcEntryRow ent).graph.n = Rj.graph.n := congrArg (fun r => r.graph.n) hrow_eq
-    rw [this]; omega
-  omega
+    rw [this]; wr_omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
@@ -1004,8 +1006,8 @@ theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
     (hskipE : Meets w prog skipEntryP ((skipSrcEntrySpec w).withCost fun ent _ => skipSrcEntryCost ent)) :
     Meets w prog f ((scanRowInSrcSpec w).withCost fun x _ => scanRowInSrcCost x.1 x.2.1 x.2.2) := by
   sep_enter ⟨a, R, src⟩ with hR hsrcV hsrcW hrW hsrcPtrW hisoW hpermW hcntW hrNW hrMW haW
-  set rows := rowSrcRows src
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set rows := rowSrcRows src
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hsrc_pos : 0 < (rowSrcWords src).length := by
     cases src <;> simp [rowSrcWords, encodeConcreteRows, encodeFolioTable]
   have hsrc_get0 : (rowSrcWords src)[0]'hsrc_pos = rows.length := by
@@ -1028,9 +1030,9 @@ theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
     (fun st => rows.length - st.1)
     from (0, 0)
     with ⟨j, ok_⟩
-  · have hj_lt : j < rows.length := by omega
-    set ent := rowSrcEntry src j hj_lt
-    set Rj := rows[j]'hj_lt
+  · have hj_lt : j < rows.length := by wr_omega
+    wr_set ent := rowSrcEntry src j hj_lt
+    wr_set Rj := rows[j]'hj_lt
     obtain ⟨sPre, sSuf, hsPre_len, hsrc_eq, hoff_succ, hmode_eq, hrow_eq⟩ := rowSrc_split src hj_lt
     have hRj_mem : Rj ∈ rows := List.getElem_mem hj_lt
     obtain ⟨hRjV, hRjNW, hRjMW⟩ := hsrcV Rj hRj_mem
@@ -1072,13 +1074,13 @@ theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
         · exfalso
           have hok : ok = if rowIsoCheck a R Rj then 1 else 0 := ‹ok = _›
           have h1 : ok = 1 := ‹ok = 1›
-          simp [h] at hok; omega
+          simp [h] at hok; wr_omega
         · rfl
       have hany_t : (rowSrcRows src).any (rowIsoCheck a R) = true := List.any_eq_true.mpr ⟨Rj, hRj_mem, hchk_t⟩
       sep_step -- return 1
       have hmulZ : (scanRowInSrcPerSrc a R src : ℤ) ≤
-          ((rows.length : ℤ) - (j : ℤ)) * (scanRowInSrcPerSrc a R src : ℤ) := by nlinarith
-      omega
+          ((rows.length : ℤ) - (j : ℤ)) * (scanRowInSrcPerSrc a R src : ℤ) := by wr_nlinarith
+      wr_omega
     · have hchk_f : rowIsoCheck a R Rj = false := by
         cases h : rowIsoCheck a R Rj
         · rfl
@@ -1110,13 +1112,13 @@ theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
                  (scanRowInSrcPerSrc a R src : ℤ) +
                    ((rows.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * (scanRowInSrcPerSrc a R src : ℤ) := by
                push_cast; ring
-             omega)
-        try (rw [hsPos_eq, hoff_succ]; dsimp only [ent]; omega)
+             wr_omega)
+        try (rw [hsPos_eq, hoff_succ]; dsimp only [ent]; wr_omega)
         try (intro k hk hklt
              by_cases hkj : k = j
              · subst hkj; exact hchk_f
-             · exact hinv_1 k hk (by omega))
-  · have hj_eq : j = rows.length := by omega
+             · exact hinv_1 k hk (by wr_omega))
+  · have hj_eq : j = rows.length := by wr_omega
     subst hj_eq
     have hany_f : (rowSrcRows src).any (rowIsoCheck a R) = false := by
       cases h : (rowSrcRows src).any (rowIsoCheck a R)
@@ -1124,10 +1126,10 @@ theorem scanRowInSrc_meets {w : ℕ} {prog : Program} {f isoP skipEntryP : ℕ}
       · exfalso
         obtain ⟨x, hx, hchk⟩ := List.any_eq_true.mp h
         obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hx
-        have := hinv_1 k hk (by omega)
+        have := hinv_1 k hk (by wr_omega)
         rw [this] at hchk; exact Bool.noConfusion hchk
     sep_step -- return 0
-  · unfold scanRowInSrcCost; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; dsimp only [rows]; omega
+  · unfold scanRowInSrcCost; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; dsimp only [rows]; wr_omega
 
 /-- Scratch size needed by `extractFolioVecProg a d`: row buffer + `rowIsoScratch a (a + d)` + `(a + d)`. -/
 def extractFolioVecScratch (a d : ℕ) : ℕ :=
@@ -1228,7 +1230,7 @@ private lemma rowSpec_toConcreteRow_encode_le {a d : ℕ} (spec : RowSpec a d) :
     rw [List.length_append, hg]
     rfl
   have h2eq : 2 * (a + d) * (a + d) = 2 * ((a + d) * (a + d)) := by ring
-  omega
+  wr_omega
 
 private lemma rowSpec_encodeFlat_len_le {a d : ℕ} (spec : RowSpec a d) :
     spec.encodeFlat.length ≤ 1 + 2 * (a + d) + a + 1 + 2 * (a + d) * (a + d) := by
@@ -1243,19 +1245,19 @@ private lemma rowSpec_encodeFlat_len_le {a d : ℕ} (spec : RowSpec a d) :
       | zero => intro _; simp
       | succ k ih =>
         intro hk
-        have hk_lt : k < spec.constituents.length := by rw [spec.constituents_len]; omega
+        have hk_lt : k < spec.constituents.length := by rw [spec.constituents_len]; wr_omega
         have hk_mem : spec.constituents.getD k [] ∈ spec.constituents := by
           rw [List.getD_eq_getElem _ _ hk_lt]; exact List.getElem_mem hk_lt
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint]
-        · rw [List.toFinset_card_of_nodup (spec.constituents_nd _ hk_mem)]; omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint]
+        · rw [List.toFinset_card_of_nodup (spec.constituents_nd _ hk_mem)]; wr_omega
         · rw [Finset.disjoint_biUnion_right]
           intro u hu
           have hu_lt : u < k := Finset.mem_range.mp hu
           rw [Finset.disjoint_left]
           intro x hxk hxu
-          exact spec.constituents_disj ⟨k, by omega⟩ ⟨u, by omega⟩
-            (fun h => by have := congrArg Fin.val h; dsimp at this; omega)
+          exact spec.constituents_disj ⟨k, by wr_omega⟩ ⟨u, by wr_omega⟩
+            (fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega)
             (List.mem_toFinset.mp hxk) (List.mem_toFinset.mp hxu)
     have hsub : ((Finset.range spec.rN).biUnion fun u => (spec.constituents.getD u []).toFinset) ⊆ Finset.range (a + d) := by
       intro x hx
@@ -1276,13 +1278,13 @@ private lemma rowSpec_encodeFlat_len_le {a d : ℕ} (spec : RowSpec a d) :
   have hfm : (spec.constituents.flatMap encList).length = spec.constituents.length + (spec.constituents.map List.length).sum := by
     induction spec.constituents with
     | nil => simp
-    | cons l ls ih => simp [encList, ih]; omega
+    | cons l ls ih => simp [encList, ih]; wr_omega
   unfold RowSpec.encodeFlat encLists
   rw [List.length_append, List.length_cons, List.length_cons, hfm, spec.constituents_len]
   have heFlat : (spec.rEdges.flatMap fun e => [e.1, e.2]).length = 2 * spec.rEdges.length := by
-    induction spec.rEdges with | nil => simp | cons _ t ih => simp [ih]; omega
+    induction spec.rEdges with | nil => simp | cons _ t ih => simp [ih]; wr_omega
   have h2eq : 2 * (a + d) * (a + d) = 2 * ((a + d) * (a + d)) := by ring
-  rw [heFlat]; omega
+  rw [heFlat]; wr_omega
 
 private lemma rowTbl_split {a d : ℕ} (tbl : List (RowSpec a d)) {idx : ℕ} (hidx : idx < tbl.length) :
     tbl.flatMap RowSpec.encodeFlat =
@@ -1305,7 +1307,7 @@ private lemma extractFolioVecScratch_split (a d scratch : ℕ) :
   unfold extractFolioVecScratch
   dsimp only
   rw [Assn.block_add, Assn.block_add]
-  congr 1; congr 1; omega
+  congr 1; congr 1; wr_omega
 
 private lemma foldl_max_mono {α : Type*} (f : α → ℕ) (xs : List α) {i₁ i₂ : ℕ} (h : i₁ ≤ i₂) :
     xs.foldl (fun acc x => max acc (f x)) i₁ ≤ xs.foldl (fun acc x => max acc (f x)) i₂ := by
@@ -1334,9 +1336,9 @@ set_option maxHeartbeats 600000 in
 private lemma scanRowInSrcCost_le_perSrc {a d : ℕ} {spec : RowSpec a d}
     {src : List ConcreteRow ⊕ List (ConcreteRow × RowWitness)} :
     scanRowInSrcCost a spec.toConcreteRow src ≤ (rowSrcRows src).length * extractFolioVecPerSrc a d src + 120 := by
-  set K := a + d
-  set rows := rowSrcRows src
-  set R := spec.toConcreteRow
+  wr_set K := a + d
+  wr_set rows := rowSrcRows src
+  wr_set R := spec.toConcreteRow
   have hrN_le : R.graph.n ≤ K := spec.rN_le
   have hrM_le : R.graph.m ≤ K * K := le_trans (rowSpec_m_le_sq spec) (Nat.mul_le_mul hrN_le hrN_le)
   change rows.length *
@@ -1350,31 +1352,31 @@ private lemma scanRowInSrcCost_le_perSrc {a d : ℕ} {spec : RowSpec a d}
     rows.length * extractFolioVecPerSrc a d src + 120
   refine Nat.add_le_add_right (Nat.mul_le_mul_left rows.length ?_) 120
   unfold extractFolioVecPerSrc; dsimp only
-  set mN := rows.foldl (fun acc Rj => max acc Rj.graph.n) R.graph.n
-  set mM := rows.foldl (fun acc Rj => max acc Rj.graph.m) R.graph.m
-  set maxRowN := rows.foldl (fun acc Rj => max acc Rj.graph.n) K
-  set maxRowM := rows.foldl (fun acc Rj => max acc Rj.graph.m) (K * K)
+  wr_set mN := rows.foldl (fun acc Rj => max acc Rj.graph.n) R.graph.n
+  wr_set mM := rows.foldl (fun acc Rj => max acc Rj.graph.m) R.graph.m
+  wr_set maxRowN := rows.foldl (fun acc Rj => max acc Rj.graph.n) K
+  wr_set maxRowM := rows.foldl (fun acc Rj => max acc Rj.graph.m) (K * K)
   have hN_le : mN ≤ maxRowN := foldl_max_mono (fun r : ConcreteRow => r.graph.n) rows hrN_le
   have hM_le : mM ≤ maxRowM := foldl_max_mono (fun r : ConcreteRow => r.graph.m) rows hrM_le
   have hsq : mN * mN ≤ maxRowN * maxRowN := Nat.mul_le_mul hN_le hN_le
   have hpow : R.graph.n ^ R.graph.n ≤ K ^ K := by
     rcases Nat.eq_zero_or_pos K with hK0 | hKpos
-    · have : R.graph.n = 0 := by omega
+    · have : R.graph.n = 0 := by wr_omega
       rw [this, hK0]
     · exact le_trans (Nat.pow_le_pow_left hrN_le _) (Nat.pow_le_pow_right hKpos hrN_le)
   have hisop : isRowIsoPermCost a R.graph.n ≤ isRowIsoPermCost a K := by
-    unfold isRowIsoPermCost; have := Nat.mul_le_mul hrN_le hrN_le; omega
-  have hodp : gfOdomNextCost R.graph.n ≤ gfOdomNextCost K := by unfold gfOdomNextCost; omega
+    unfold isRowIsoPermCost; have := Nat.mul_le_mul hrN_le hrN_le; wr_omega
+  have hodp : gfOdomNextCost R.graph.n ≤ gfOdomNextCost K := by unfold gfOdomNextCost; wr_omega
   have hmul_p : R.graph.n ^ R.graph.n * (isRowIsoPermCost a R.graph.n + gfOdomNextCost R.graph.n + 50) ≤
-      K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) := Nat.mul_le_mul hpow (by omega)
-  have hsk : rmSkipEncListsCost mN ≤ rmSkipEncListsCost maxRowN := by unfold rmSkipEncListsCost; omega
+      K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) := Nat.mul_le_mul hpow (by wr_omega)
+  have hsk : rmSkipEncListsCost mN ≤ rmSkipEncListsCost maxRowN := by unfold rmSkipEncListsCost; wr_omega
   generalize mN * mN = s1 at hsq ⊢
   generalize maxRowN * maxRowN = s2 at hsq ⊢
   generalize R.graph.n ^ R.graph.n * (isRowIsoPermCost a R.graph.n + gfOdomNextCost R.graph.n + 50) = p1 at hmul_p ⊢
   generalize K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) = p2 at hmul_p ⊢
   generalize rmSkipEncListsCost mN = k1 at hsk ⊢
   generalize rmSkipEncListsCost maxRowN = k2 at hsk ⊢
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : ℕ}
@@ -1383,25 +1385,25 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
     (hscan : Meets w prog scanP ((scanRowInSrcSpec w).withCost fun x _ => scanRowInSrcCost x.1 x.2.1 x.2.2)) :
     Meets w prog f ((extractFolioVecSpec w).withCost fun x _ => extractFolioVecCost x.1 x.2.1 x.2.2) := by
   sep_enter ⟨a, d, src⟩ with hsrcV hsrcW htblW hsrcPtrW hvecW hscrW htblLenW hsrcLenW hK2W hKW
-  set tbl := allCanonicalRowSpecs a d
-  set tblWords := rowTable a d
-  set rows := rowSrcRows src
-  set K := a + d
-  set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set tbl := allCanonicalRowSpecs a d
+  wr_set tblWords := rowTable a d
+  wr_set rows := rowSrcRows src
+  wr_set K := a + d
+  wr_set rowBufLen := 2 + 2 * K * K + 1 + 2 * K + a
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hscr_exp : scratch + (rowBufLen + (K * K + K * K + a + a) + K) < 2 ^ w := by
     unfold extractFolioVecScratch rowIsoScratch at hscrW; exact hscrW
   have h2KK : 2 * (a + d) * (a + d) = 2 * ((a + d) * (a + d)) := by ring
-  have h2Ksq : 2 * (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hK2W; omega
-  have hKsq : (a + d) * (a + d) < 2 ^ w := by rw [h2KK] at h2Ksq; omega
-  have hbuf1 : 2 + 2 * (a + d) * (a + d) < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; omega
-  have hbuf2 : 2 + 2 * (a + d) * (a + d) + 1 < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; omega
-  have hbuf3 : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; omega
-  have hbuf4 : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) + a < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; omega
-  have hscrK1 : scratch + rowBufLen + (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hscr_exp; omega
-  have hscrK2 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hscr_exp; omega
-  have hscrK3 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) + a < 2 ^ w := by dsimp only [K] at hscr_exp; omega
-  have hscrK4 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) + a + a < 2 ^ w := by dsimp only [K] at hscr_exp; omega
+  have h2Ksq : 2 * (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hK2W; wr_omega
+  have hKsq : (a + d) * (a + d) < 2 ^ w := by rw [h2KK] at h2Ksq; wr_omega
+  have hbuf1 : 2 + 2 * (a + d) * (a + d) < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; wr_omega
+  have hbuf2 : 2 + 2 * (a + d) * (a + d) + 1 < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; wr_omega
+  have hbuf3 : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; wr_omega
+  have hbuf4 : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) + a < 2 ^ w := by dsimp only [rowBufLen, K] at hscr_exp; wr_omega
+  have hscrK1 : scratch + rowBufLen + (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hscr_exp; wr_omega
+  have hscrK2 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hscr_exp; wr_omega
+  have hscrK3 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) + a < 2 ^ w := by dsimp only [K] at hscr_exp; wr_omega
+  have hscrK4 : scratch + rowBufLen + (a + d) * (a + d) + (a + d) * (a + d) + a + a < 2 ^ w := by dsimp only [K] at hscr_exp; wr_omega
   sep_apply (extractFolioVecScratch_split a d scratch)
   refine se_unpack_block (pre := [Assn.list rowTblPtr tblWords, Assn.list srcPtr (rowSrcWords src)])
     (post := [Assn.block scratch rowBufLen, Assn.block (scratch + rowBufLen) (rowIsoScratch a K),
@@ -1414,7 +1416,7 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
   sep_step -- isoScr := rowBuf + rowBufLen
   sep_step -- permBuf := isoScr + K*K + K*K + a + a
   have hperm_eq : permBuf = scratch + rowBufLen + rowIsoScratch a K := by
-    rw [‹permBuf = _›]; unfold rowIsoScratch; dsimp only [K]; omega
+    rw [‹permBuf = _›]; unfold rowIsoScratch; dsimp only [K]; wr_omega
   subst hperm_eq
   sep_step -- rPos := rowTblPtr
   sep_step -- idx := 0
@@ -1436,16 +1438,16 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
     (fun st => tbl.length - st.1)
     from (0, 0, vec0)
     with ⟨idx, found_, vec⟩
-  · have hidx_lt : idx < tbl.length := by omega
-    set spec := tbl[idx]'hidx_lt
-    set R := spec.toConcreteRow
+  · have hidx_lt : idx < tbl.length := by wr_omega
+    wr_set spec := tbl[idx]'hidx_lt
+    wr_set R := spec.toConcreteRow
     have hR : R.IsValid a := spec.toConcreteRow_isValid
     have hrN_le : R.graph.n ≤ K := spec.rN_le
     have hrM_le : R.graph.m ≤ K * K := le_trans (rowSpec_m_le_sq spec) (Nat.mul_le_mul hrN_le hrN_le)
     have hR_enc_le : R.encode.length ≤ rowBufLen := rowSpec_toConcreteRow_encode_le spec
     have hsp_tbl := rowTbl_split tbl hidx_lt
-    set tPre := (tbl.take idx).flatMap RowSpec.encodeFlat
-    set tSuf := (tbl.drop (idx + 1)).flatMap RowSpec.encodeFlat
+    wr_set tPre := (tbl.take idx).flatMap RowSpec.encodeFlat
+    wr_set tSuf := (tbl.drop (idx + 1)).flatMap RowSpec.encodeFlat
     have htbl_rejoin : Assn.list rowTblPtr tPre *
         Assn.list (rowTblPtr + tPre.length) spec.encodeFlat *
         Assn.list (rowTblPtr + tPre.length + spec.encodeFlat.length) tSuf =
@@ -1453,20 +1455,20 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
       rw [show tblWords = tPre ++ spec.encodeFlat ++ tSuf from hsp_tbl,
         Assn.list_append, Assn.list_append, List.length_append, Nat.add_assoc]
     have htbl_len_eq : tblWords.length = tPre.length + spec.encodeFlat.length + tSuf.length := by
-      rw [show tblWords = tPre ++ spec.encodeFlat ++ tSuf from hsp_tbl]; simp; omega
+      rw [show tblWords = tPre ++ spec.encodeFlat ++ tSuf from hsp_tbl]; simp; wr_omega
     have hspec_m2 : spec.rEdges.length * 2 + 4 < 2 ^ w := by
       have : 2 * K * K = 2 * (K * K) := by ring
       have : spec.rEdges.length = R.graph.m := rfl
-      omega
+      wr_omega
     sep_apply htbl_rejoin.symm
     sep_step from ((⟨(a, d), spec⟩ : Σ p : ℕ × ℕ, RowSpec p.1 p.2), rowBufLen) -- rPos := specToRowP(...)
     sep_apply htbl_rejoin
     have htPre_next : ((tbl.take (idx + 1)).flatMap RowSpec.encodeFlat).length = tPre.length + spec.encodeFlat.length := by
       rw [List.take_succ_eq_append_getElem hidx_lt, List.flatMap_append, List.flatMap_singleton, List.length_append]
     have hiso_le : rowIsoScratch a R.graph.n ≤ rowIsoScratch a K := by
-      unfold rowIsoScratch; have := Nat.mul_le_mul hrN_le hrN_le; omega
+      unfold rowIsoScratch; have := Nat.mul_le_mul hrN_le hrN_le; wr_omega
     have hperm_R_W : scratch + rowBufLen + rowIsoScratch a K + R.graph.n < 2 ^ w := by
-      unfold rowIsoScratch; omega
+      unfold rowIsoScratch; wr_omega
     sep_apply (show Assn.block (scratch + rowBufLen) (rowIsoScratch a K) =
         Assn.block (scratch + rowBufLen) (rowIsoScratch a R.graph.n) *
         Assn.block (scratch + rowBufLen + rowIsoScratch a R.graph.n) (rowIsoScratch a K - rowIsoScratch a R.graph.n) by
@@ -1495,7 +1497,7 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
     sep_step -- idx := idx + 1
     all_goals
       try (have hspec_cost : specToRowCost spec ≤ 80 * (1 + 2 * K + a + 1 + 2 * K * K) + 100 * K + 200 := by
-             unfold specToRowCost; have := rowSpec_encodeFlat_len_le spec; have := spec.rN_le; omega
+             unfold specToRowCost; have := rowSpec_encodeFlat_len_le spec; have := spec.rN_le; wr_omega
            have hscan_cost : scanRowInSrcCost a R src ≤ (rowSrcRows src).length * extractFolioVecPerSrc a d src + 120 :=
              scanRowInSrcCost_le_perSrc
            have hper_def : extractFolioVecPerRow a d src =
@@ -1503,28 +1505,28 @@ theorem extractFolioVec_meets {w : ℕ} {prog : Program} {f specToRowP scanP : �
            have hmulZ : ((tbl.length : ℤ) - (idx : ℤ)) * (extractFolioVecPerRow a d src : ℤ) =
                (extractFolioVecPerRow a d src : ℤ) + ((tbl.length : ℤ) - ((idx + 1 : ℕ) : ℤ)) * (extractFolioVecPerRow a d src : ℤ) := by
              push_cast; ring
-           push_cast at hmulZ ⊢; omega)
-      try (rw [‹rPos = _›, htPre_next]; omega)
+           push_cast at hmulZ ⊢; wr_omega)
+      try (rw [‹rPos = _›, htPre_next]; wr_omega)
       try (intro k hk hklt
            by_cases hki : k = idx
            · subst hki
-             rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; omega), List.getElem_set_self (by rw [List.length_set, hinv_1]; exact hidx_lt)]
+             rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega), List.getElem_set_self (by rw [List.length_set, hinv_1]; exact hidx_lt)]
              exact hfound_eq
-           · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; omega), List.getElem_set_ne (by omega),
-               ← List.getD_eq_getElem _ 0 (by omega)]
-             exact hinv_2 k hk (by omega))
+           · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega), List.getElem_set_ne (by wr_omega),
+               ← List.getD_eq_getElem _ 0 (by wr_omega)]
+             exact hinv_2 k hk (by wr_omega))
   · have hvec_eq : vec = folioPresenceVec a d rows := by
       apply List.ext_getElem (by rw [folioPresenceVec_length]; exact hinv_1)
       intro k hk _
-      have hk_tbl : k < tbl.length := by omega
+      have hk_tbl : k < tbl.length := by wr_omega
       simp only [folioPresenceVec, List.getElem_map]
-      have h1 := hinv_2 k hk_tbl (by omega)
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h1
+      have h1 := hinv_2 k hk_tbl (by wr_omega)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h1
     sep_apply (congrArg (Assn.list vecOut) hvec_eq)
     sep_apply (extractFolioVecScratch_split a d scratch).symm
     sep_step -- return 0
-    have hge0 : (0 : ℤ) ≤ ((tbl.length : ℤ) - (idx : ℤ)) * (extractFolioVecPerRow a d src : ℤ) := by nlinarith
-    omega
-  · rw [extractFolioVecCost_eq]; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; dsimp only [tbl]; omega
+    have hge0 : (0 : ℤ) ≤ ((tbl.length : ℤ) - (idx : ℤ)) * (extractFolioVecPerRow a d src : ℤ) := by wr_nlinarith
+    wr_omega
+  · rw [extractFolioVecCost_eq]; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; dsimp only [tbl]; wr_omega
 
 end MinorDecomp

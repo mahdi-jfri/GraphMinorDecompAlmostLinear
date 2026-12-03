@@ -57,8 +57,8 @@ theorem cylDistRend_valid {S : Society} {R : Rendition} {d : ℕ}
   · simp only [hpos, ↓reduceIte]
     refine ⟨hR, ⟨hpos, fun i _ => hOrd _ (List.getElem_mem i.2)⟩, ?_⟩
     intro c hc h4
-    exact absurd (hOrd c hc) (by omega)
-  · have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by omega)
+    exact absurd (hOrd c hc) (by wr_omega)
+  · have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     obtain ⟨ho, hAout⟩ := hR.2.2.2.1
     simp only [hpos, ↓reduceIte, ho, ↓reduceDIte]
     have hM := hR.1
@@ -67,8 +67,8 @@ theorem cylDistRend_valid {S : Society} {R : Rendition} {d : ℕ}
     have hM' : M'.IsValid := R.map.addLoop_isValid hM x
     have heul' : M'.eulerChar = 2 := (R.map.addLoop_eulerChar hM x).trans hR.2.1
     have hF' : M'.F = R.map.F + 4 := rfl
-    have ho' : R.outer < M'.F := by rw [hF']; omega
-    have hf2 : R.map.F + 2 < M'.F := by rw [hF']; omega
+    have ho' : R.outer < M'.F := by rw [hF']; wr_omega
+    have hf2 : R.map.F + 2 < M'.F := by rw [hF']; wr_omega
     have hApOut' : M'.AppearsAround ⟨R.outer, ho'⟩ S.sites :=
       R.map.addLoop_appearsAround_all hM x x hAout
     have hApMon' : M'.AppearsAround ⟨R.map.F + 2, hf2⟩ [] :=
@@ -86,13 +86,13 @@ theorem cylDistRend_valid {S : Society} {R : Rendition} {d : ℕ}
       exact hNotSf
     · intro i j hij
       have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2
-      exact absurd (Fin.ext (by omega)) hij
+      exact absurd (Fin.ext (by wr_omega)) hij
     · intro c hc j hj
       simp only [List.mem_singleton] at hc; subst hc; simp at hj
     · intro j hj
       obtain ⟨i, _⟩ := hR.2.2.2.2.2.2.2.2.1 j hj
       have : i.1 < R.cells.length := i.2
-      omega
+      wr_omega
     · intro v hv
       rcases hR.2.2.2.2.2.2.2.2.2.1 v hv with hnode | ⟨c, hc, _⟩
       · exact Or.inl ((R.map.addLoop_isNode_iff x v).mpr hnode)
@@ -101,7 +101,7 @@ theorem cylDistRend_valid {S : Society} {R : Rendition} {d : ℕ}
       simp only [List.mem_singleton] at hc; subst hc; simp at hv
     · intro i j hij
       have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2
-      exact absurd (Fin.ext (by omega)) hij
+      exact absurd (Fin.ext (by wr_omega)) hij
     · refine ⟨by simp, fun i _ => ?_⟩
       simp
     · intro c hc h4
@@ -117,12 +117,12 @@ theorem cylDistRend_encode_length (R : Rendition) (ho : R.outer < R.map.F) :
   · simp only [hpos, ↓reduceIte]
     rw [rendition_encode_length_eq, rendition_encode_length_eq]
   · simp only [hpos, ↓reduceIte, ho, ↓reduceDIte]
-    have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     rw [rendition_encode_length_eq, rendition_encode_length_eq]
     simp only [hnil, List.flatMap_nil, List.flatMap_singleton, Cell.encode, encList,
       List.length_append, List.length_cons, List.length_nil]
     change 4 + 4 * (R.map.F + 4) + 4 = 4 + 4 * R.map.F + 0 + 20
-    omega
+    wr_omega
 
 theorem cylDistRend_encode_pos_cells (R : Rendition) (hpos : 0 < R.cells.length) :
     (cylDistRend R).encode =
@@ -130,7 +130,7 @@ theorem cylDistRend_encode_pos_cells (R : Rendition) (hpos : 0 < R.cells.length)
   unfold cylDistRend
   simp only [hpos, ↓reduceIte]
   rw [rendition_encode_parts, rendition_encode_parts]
-  set pre := [R.map.F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++
+  wr_set pre := [R.map.F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++
     [R.outer, R.cells.length] ++ R.cells.flatMap Cell.encode
   have h1 : (pre ++ [R.center]).length - 1 = pre.length := by simp
   rw [h1, List.take_left]
@@ -154,16 +154,16 @@ private lemma rendT0_addLoop (R : Rendition) (ho : R.outer < R.map.F) :
     · simp only [hlt, ↓reduceDIte, Map.oldFlag]
       rw [List.getElem_append_left (by simp [rendT0_length, hlt])]
       simp [rendT0]
-    · rw [List.getElem_append_right (by simp [rendT0_length]; omega)]
+    · rw [List.getElem_append_right (by simp [rendT0_length]; wr_omega)]
       simp only [hlt, ↓reduceDIte, rendT0_length]
-      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by omega
+      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl
       · simp [Map.newFlag1]
-      · have h0 : R.map.F + 1 - R.map.F = 1 := by omega
+      · have h0 : R.map.F + 1 - R.map.F = 1 := by wr_omega
         simp [h0, Map.newFlag0]
-      · have h0 : R.map.F + 2 - R.map.F = 2 := by omega
+      · have h0 : R.map.F + 2 - R.map.F = 2 := by wr_omega
         simp [h0, Map.newFlag3]
-      · have h0 : R.map.F + 3 - R.map.F = 3 := by omega
+      · have h0 : R.map.F + 3 - R.map.F = 3 := by wr_omega
         simp [h0, Map.newFlag2]
 
 private lemma rendT2_addLoop (R : Rendition) (ho : R.outer < R.map.F) :
@@ -181,16 +181,16 @@ private lemma rendT2_addLoop (R : Rendition) (ho : R.outer < R.map.F) :
     · simp only [hlt, ↓reduceDIte, Map.oldFlag]
       rw [List.getElem_append_left (by simp [rendT2_length, hlt])]
       simp [rendT2]
-    · rw [List.getElem_append_right (by simp [rendT2_length]; omega)]
+    · rw [List.getElem_append_right (by simp [rendT2_length]; wr_omega)]
       simp only [hlt, ↓reduceDIte, rendT2_length]
-      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by omega
+      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl
       · simp [Map.newFlag2]
-      · have h0 : R.map.F + 1 - R.map.F = 1 := by omega
+      · have h0 : R.map.F + 1 - R.map.F = 1 := by wr_omega
         simp [h0, Map.newFlag3]
-      · have h0 : R.map.F + 2 - R.map.F = 2 := by omega
+      · have h0 : R.map.F + 2 - R.map.F = 2 := by wr_omega
         simp [h0, Map.newFlag0]
-      · have h0 : R.map.F + 3 - R.map.F = 3 := by omega
+      · have h0 : R.map.F + 3 - R.map.F = 3 := by wr_omega
         simp [h0, Map.newFlag1]
 
 private lemma rendLab_addLoop (R : Rendition) (ho : R.outer < R.map.F) :
@@ -214,15 +214,15 @@ private lemma rendLab_addLoop (R : Rendition) (ho : R.outer < R.map.F) :
       rw [List.getElem_append_left (by rw [rendLab_length]; exact hlt)]
       simp only [rendLab, List.getElem_ofFn]; rfl
     · simp only [hlt, ↓reduceDIte]
-      rw [List.getElem_append_right (by rw [rendLab_length]; omega)]
-      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by omega
+      rw [List.getElem_append_right (by rw [rendLab_length]; wr_omega)]
+      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl
       · simp only [rendLab_length, Nat.sub_self, List.getElem_cons_zero, hv]
-      · simp only [rendLab_length, show R.map.F + 1 - R.map.F = 1 by omega,
+      · simp only [rendLab_length, show R.map.F + 1 - R.map.F = 1 by wr_omega,
           List.getElem_cons_succ, List.getElem_cons_zero, hv]
-      · simp only [rendLab_length, show R.map.F + 2 - R.map.F = 2 by omega,
+      · simp only [rendLab_length, show R.map.F + 2 - R.map.F = 2 by wr_omega,
           List.getElem_cons_succ, List.getElem_cons_zero, hv]
-      · simp only [rendLab_length, show R.map.F + 3 - R.map.F = 3 by omega,
+      · simp only [rendLab_length, show R.map.F + 3 - R.map.F = 3 by wr_omega,
           List.getElem_cons_succ, List.getElem_cons_zero, hv]
 
 private lemma rendT1_addLoop (R : Rendition) (hCl : R.map.IsClosed) (ho : R.outer < R.map.F) :
@@ -262,19 +262,19 @@ private lemma rendT1_addLoop (R : Rendition) (hCl : R.map.IsClosed) (ho : R.oute
           simp only [hne1, hne2, hidx1, hidx2, ↓reduceIte, Map.oldFlag]
           simp only [rendT1, List.getElem_ofFn]
     · simp only [hlt, ↓reduceDIte]
-      rw [List.getElem_append_right (by simp [rendT1_length]; omega)]
-      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by omega
+      rw [List.getElem_append_right (by simp [rendT1_length]; wr_omega)]
+      have hcases : i = R.map.F ∨ i = R.map.F + 1 ∨ i = R.map.F + 2 ∨ i = R.map.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl
       · simp only [List.length_set, rendT1_length, Nat.sub_self, List.getElem_cons_zero, ↓reduceIte, Map.oldFlag]
-      · simp only [List.length_set, rendT1_length, show R.map.F + 1 - R.map.F = 1 by omega,
-          show R.map.F + 1 ≠ R.map.F by omega, List.getElem_cons_succ, List.getElem_cons_zero,
+      · simp only [List.length_set, rendT1_length, show R.map.F + 1 - R.map.F = 1 by wr_omega,
+          show R.map.F + 1 ≠ R.map.F by wr_omega, List.getElem_cons_succ, List.getElem_cons_zero,
           ↓reduceIte, Map.oldFlag, ht1x_eq]
-      · simp only [List.length_set, rendT1_length, show R.map.F + 2 - R.map.F = 2 by omega,
-          show R.map.F + 2 ≠ R.map.F by omega, show R.map.F + 2 ≠ R.map.F + 1 by omega,
+      · simp only [List.length_set, rendT1_length, show R.map.F + 2 - R.map.F = 2 by wr_omega,
+          show R.map.F + 2 ≠ R.map.F by wr_omega, show R.map.F + 2 ≠ R.map.F + 1 by wr_omega,
           List.getElem_cons_succ, List.getElem_cons_zero, ↓reduceIte, Map.newFlag3]
-      · simp only [List.length_set, rendT1_length, show R.map.F + 3 - R.map.F = 3 by omega,
-          show R.map.F + 3 ≠ R.map.F by omega, show R.map.F + 3 ≠ R.map.F + 1 by omega,
-          show R.map.F + 3 ≠ R.map.F + 2 by omega,
+      · simp only [List.length_set, rendT1_length, show R.map.F + 3 - R.map.F = 3 by wr_omega,
+          show R.map.F + 3 ≠ R.map.F by wr_omega, show R.map.F + 3 ≠ R.map.F + 1 by wr_omega,
+          show R.map.F + 3 ≠ R.map.F + 2 by wr_omega,
           List.getElem_cons_succ, List.getElem_cons_zero, ↓reduceIte, Map.newFlag2]
 
 /-! ## Word-RAM procedures `cylWrite4`, `cylWrite7`, and `cylDistinguish` -/
@@ -421,8 +421,8 @@ theorem cylDistAddLoop_meets {w : ℕ} {p : Program} {f cp4F wf7F : ℕ}
     (hWf7 : Meets w p wf7F ((cylWriteFooter7Spec w).withCost fun _ _ => 60)) :
     Meets w p f ((cylDistAddLoopSpec w).withCost fun x _ => 70 * x.2.map.F + 600) := by
   sep_enter ⟨S, R⟩ with hR hOrd hnil hrW hoW hw1
-  set F := R.map.F
-  set rLen := R.encode.length
+  wr_set F := R.map.F
+  wr_set rLen := R.encode.length
   obtain ⟨ho, _⟩ := hR.2.2.2.1
   have hrLen_eq : rLen = 4 + 4 * F := by
     have := rendition_encode_length_eq R; rw [hnil] at this; simpa [rLen, F] using this
@@ -456,11 +456,11 @@ theorem cylDistAddLoop_meets {w : ℕ} {p : Program} {f cp4F wf7F : ℕ}
       Assn.list (rPtr + 2 + (F + F + F + F)) [0, R.center] := by
     rw [hpt rPtr F, hpt _ R.outer,
       hcat rPtr _ [F] lT0 (by simp),
-      hcat rPtr _ _ lT1 (by simp [hlenT0]; omega),
-      hcat rPtr _ _ lT2 (by simp [hlenT0, hlenT1]; omega),
-      hcat rPtr _ _ lLab (by simp [hlenT0, hlenT1, hlenT2]; omega),
-      hcat rPtr _ _ [R.outer] (by simp [hlenT0, hlenT1, hlenT2, hlenLab]; omega),
-      hcat rPtr _ _ [0, R.center] (by simp [hlenT0, hlenT1, hlenT2, hlenLab]; omega)]
+      hcat rPtr _ _ lT1 (by simp [hlenT0]; wr_omega),
+      hcat rPtr _ _ lT2 (by simp [hlenT0, hlenT1]; wr_omega),
+      hcat rPtr _ _ lLab (by simp [hlenT0, hlenT1, hlenT2]; wr_omega),
+      hcat rPtr _ _ [R.outer] (by simp [hlenT0, hlenT1, hlenT2, hlenLab]; wr_omega),
+      hcat rPtr _ _ [0, R.center] (by simp [hlenT0, hlenT1, hlenT2, hlenLab]; wr_omega)]
     rw [rendition_encode_parts, hnil, hlT0, hlT1, hlT2, hlLab]; simp [F, List.append_assoc]
   generalize hF4p : F + 4 = F4p
   have hfree_split : Assn.free outPtr (rLen + 20) =
@@ -472,7 +472,7 @@ theorem cylDistAddLoop_meets {w : ℕ} {p : Program} {f cp4F wf7F : ℕ}
       Assn.free (outPtr + 1 + F4p + F4p + F4p + F4p) 7 := by
     have hfadd : ∀ a k m, Assn.free a (k + m) = Assn.free a k * Assn.free (a + k) m := fun a k m => by
       simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate]
-    have htot : rLen + 20 = 1 + F4p + F4p + F4p + F4p + 7 := by omega
+    have htot : rLen + 20 = 1 + F4p + F4p + F4p + F4p + 7 := by wr_omega
     rw [htot, hfadd, hfadd, hfadd, hfadd, hfadd]
     have h1 : Assn.free outPtr 1 = (outPtr ↦ 0) := by simp [Assn.free, Assn.list]
     rw [h1]; simp only [← Nat.add_assoc]
@@ -486,16 +486,16 @@ theorem cylDistAddLoop_meets {w : ℕ} {p : Program} {f cp4F wf7F : ℕ}
       Assn.list outPtr (cylDistRend R).encode := by
     have hset_app : ((lT1 ++ [R.outer, t1x_v, F + 3, F + 2]).set R.outer F).set t1x_v (F + 1) =
         ((lT1.set R.outer F).set t1x_v (F + 1)) ++ [R.outer, t1x_v, F + 3, F + 2] := by
-      have h1 : R.outer < lT1.length := by omega
-      have h2 : t1x_v < (lT1.set R.outer F).length := by simp [hlenT1]; omega
+      have h1 : R.outer < lT1.length := by wr_omega
+      have h2 : t1x_v < (lT1.set R.outer F).length := by simp [hlenT1]; wr_omega
       rw [List.set_append, ite_eq_left_iff.mpr (fun hn => absurd h1 hn),
         List.set_append, ite_eq_left_iff.mpr (fun hn => absurd h2 hn)]
     rw [hset_app, hpt outPtr F4p,
       hcat outPtr _ [F4p] _ (by simp),
-      hcat outPtr _ _ _ (by simp [hlenT0, ← hF4p]; omega),
-      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, ← hF4p]; omega),
-      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, hlenT2, ← hF4p]; omega),
-      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, hlenT2, hlenLab, ← hF4p]; omega)]
+      hcat outPtr _ _ _ (by simp [hlenT0, ← hF4p]; wr_omega),
+      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, ← hF4p]; wr_omega),
+      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, hlenT2, ← hF4p]; wr_omega),
+      hcat outPtr _ _ _ (by simp [hlenT0, hlenT1, hlenT2, hlenLab, ← hF4p]; wr_omega)]
     unfold cylDistRend
     simp only [hpos, ↓reduceIte, ho, ↓reduceDIte]
     change _ = Assn.list outPtr (addLoopRend R ho).encode
@@ -562,25 +562,25 @@ theorem cylDistinguish_meets {w : ℕ} {p : Program} {f copyF addLoopF : ℕ}
     (hAdd : Meets w p addLoopF ((cylDistAddLoopSpec w).withCost fun x _ => 70 * x.2.map.F + 600)) :
     Meets w p f ((cylDistinguishSpec w).withCost fun x _ => 30 * x.2.encode.length + 700) := by
   sep_enter ⟨S, R⟩ with hR hOrd hrW hoW hw1
-  set F := R.map.F
-  set rLen := R.encode.length
+  wr_set F := R.map.F
+  wr_set rLen := R.encode.length
   obtain ⟨ho, _⟩ := hR.2.2.2.1
   have hlen_eq : rLen = 4 + 4 * F + (R.cells.flatMap Cell.encode).length :=
     rendition_encode_length_eq R
-  have hF_get : R.encode[0]'(by omega) = F := by
+  have hF_get : R.encode[0]'(by wr_omega) = F := by
     rw [← List.getD_eq_getElem _ 0, rendition_encode_parts]; rfl
-  have hnumC_get : R.encode[2 + (F + F + F + F)]'(by omega) = R.cells.length := by
+  have hnumC_get : R.encode[2 + (F + F + F + F)]'(by wr_omega) = R.cells.length := by
     have hpre_eq : R.encode =
         ([F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++ [R.outer]) ++
         (R.cells.length :: (R.cells.flatMap Cell.encode ++ [R.center])) := by
       rw [rendition_encode_parts]; simp [F, List.append_assoc]
     have hpre_len : ([F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++ [R.outer]).length =
         2 + (F + F + F + F) := by
-      simp [rendT0_length, rendT1_length, rendT2_length, rendLab_length, F]; omega
+      simp [rendT0_length, rendT1_length, rendT2_length, rendLab_length, F]; wr_omega
     rw [← List.getD_eq_getElem _ 0, hpre_eq,
       List.getD_eq_getElem _ 0 (by rw [List.length_append, hpre_len]; simp),
-      List.getElem_append_right (by omega)]
-    have h0 : 2 + (F + F + F + F) - ([F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++ [R.outer]).length = 0 := by omega
+      List.getElem_append_right (by wr_omega)]
+    have h0 : 2 + (F + F + F + F) - ([F] ++ rendT0 R ++ rendT1 R ++ rendT2 R ++ rendLab R ++ [R.outer]).length = 0 := by wr_omega
     simp only [h0, List.getElem_cons_zero]
   sep_step -- F := mem[rPtr]
   rw [hF_get] at hF_1; subst hF_1
@@ -588,7 +588,7 @@ theorem cylDistinguish_meets {w : ℕ} {p : Program} {f copyF addLoopF : ℕ}
   subst hF4
   sep_step -- numC := mem[rPtr + 2 + F4]
   have hnumC' : numC = R.cells.length := by
-    rw [hnumC]; convert hnumC_get using 2; omega
+    rw [hnumC]; convert hnumC_get using 2; wr_omega
   subst hnumC'
   sep_step -- if 0 < numC
   · -- `0 < R.cells.length`
@@ -601,36 +601,36 @@ theorem cylDistinguish_meets {w : ℕ} {p : Program} {f copyF addLoopF : ℕ}
     sep_step -- mem[outPtr + (rLen - 1)] := 0
     have hset : R.encode.set (rLen - 1) 0 = (cylDistRend R).encode := by
       rw [cylDistRend_encode_pos_cells R hpos]
-      have h1 : R.encode = R.encode.take (rLen - 1) ++ [R.encode[rLen - 1]'(by omega)] := by
-        have := List.take_succ_eq_append_getElem (l := R.encode) (i := rLen - 1) (by omega)
-        rw [show rLen - 1 + 1 = R.encode.length by omega, List.take_length] at this
+      have h1 : R.encode = R.encode.take (rLen - 1) ++ [R.encode[rLen - 1]'(by wr_omega)] := by
+        have := List.take_succ_eq_append_getElem (l := R.encode) (i := rLen - 1) (by wr_omega)
+        rw [show rLen - 1 + 1 = R.encode.length by wr_omega, List.take_length] at this
         exact this
       conv_lhs => rw [h1]
       rw [List.set_append]
       have hnot : ¬ rLen - 1 < (R.encode.take (rLen - 1)).length := by simp
       simp only [hnot, ↓reduceIte]
       have h0 : rLen - 1 - (R.encode.take (rLen - 1)).length = 0 := by
-        rw [List.length_take, min_eq_left (by omega)]; omega
+        rw [List.length_take, min_eq_left (by wr_omega)]; wr_omega
       rw [h0]; rfl
     have hlen_d : (cylDistRend R).encode.length = rLen := by
       rw [cylDistRend_encode_length R ho]; simp only [hpos, ↓reduceIte]; rfl
     sep_apply (show Assn.list outPtr (R.encode.set (rLen - 1) 0) = Assn.list outPtr (cylDistRend R).encode by
       rw [hset])
     sep_run
-    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega))
+    exact le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega))
       (Assn.list_le_block (a := outPtr + rLen) (n := R.encode.length + 20 - rLen) (by simp [rLen])))
       (by rw [mul_comm])
   · -- `R.cells.length = 0`
-    have hpos : ¬ 0 < R.cells.length := by omega
-    have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have hpos : ¬ 0 < R.cells.length := by wr_omega
+    have hnil : R.cells = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     have hlen_d : (cylDistRend R).encode.length = rLen + 20 := by
       rw [cylDistRend_encode_length R ho]; simp only [hpos, ↓reduceIte]; rfl
     sep_step from (S, R)
     sep_run
-    exact le_trans (Assn.credits_le_gc (by omega))
+    exact le_trans (Assn.credits_le_gc (by wr_omega))
       (by
         have hb : (1 : Assn) ≤ Assn.block (outPtr + (rLen + 20)) (R.encode.length + 20 - (rLen + 20)) := by
-          rw [show R.encode.length + 20 - (rLen + 20) = 0 by omega]
+          rw [show R.encode.length + 20 - (rLen + 20) = 0 by wr_omega]
           exact Assn.list_le_block (a := outPtr + (rLen + 20)) (l := []) rfl
         have := Assn.mul_le_mul_of_le hb (le_refl Assn.gc)
         simpa using this)

@@ -40,7 +40,7 @@ theorem flatForestDegree_attach {n : ℕ} {parents kids : List ℕ}
   · subst v
     simp only [flatForestDegree, getD_set_self kids hpK, getD_set_other parents hne,
       ite_true]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · by_cases hvc : v = child
     · subst v
       simp only [flatForestDegree, getD_set_other kids (Ne.symm hne),
@@ -73,7 +73,7 @@ theorem flatForestDegree_attach_agrees {G : SimpleGraph ℕ} (F : FinSubgraph G)
     have h := hdegrees child hc
     rw [F.deg_eq_zero_of_not_mem hcF] at h
     dsimp only [flatForestDegree] at h
-    omega
+    wr_omega
   intro v hv
   rw [flatForestDegree_attach hparents hkids hp hc hedge.ne]
   by_cases hvp : v = parent

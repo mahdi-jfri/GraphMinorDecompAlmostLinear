@@ -33,7 +33,7 @@ private lemma l107p_pull_free_to_tank {w : ℕ} {p : Program} {names : List Stri
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]
     ac_rfl
   rw [heq]
@@ -50,7 +50,7 @@ private lemma l107p_merge_work_block (pWork F : ℕ) (xs onC side : List ℕ)
           ≤ Assn.block pWork xs.length * Assn.block (pWork + xs.length) (F - xs.length) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.free_le_block _ _)
         _ = Assn.block pWork (xs.length + (F - xs.length)) := (Assn.block_add _ _ _).symm
-        _ = Assn.block pWork F := by congr 1; omega
+        _ = Assn.block pWork F := by congr 1; wr_omega
   have h2 : Assn.list (pWork + F) onC ≤ Assn.block (pWork + F) F := Assn.list_le_block honC
   have h3 : Assn.list (pWork + 2 * F) side ≤ Assn.block (pWork + 2 * F) F := Assn.list_le_block hside
   calc Assn.list pWork xs * Assn.free (pWork + xs.length) (F - xs.length) *
@@ -60,10 +60,10 @@ private lemma l107p_merge_work_block (pWork F : ℕ) (xs onC side : List ℕ)
         Assn.block (pWork + 2 * F + F) F := by
           exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) h3) le_rfl
     _ = Assn.block pWork (4 * F) := by
-          rw [show (4 * F : ℕ) = F + F + F + F by omega,
+          rw [show (4 * F : ℕ) = F + F + F + F by wr_omega,
             Assn.block_add, Assn.block_add, Assn.block_add]
-          simp only [show pWork + (F + F) = pWork + 2 * F by omega,
-            show pWork + (F + F + F) = pWork + 2 * F + F by omega]
+          simp only [show pWork + (F + F) = pWork + 2 * F by wr_omega,
+            show pWork + (F + F + F) = pWork + 2 * F + F by wr_omega]
 
 /-! ## 1. `l107BuildOneInnerMask` -/
 
@@ -176,25 +176,25 @@ public theorem l107BuildOneInnerMask_meets {w : ℕ} {p : Program}
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
   have hmeta := l107p_words_meta_bounds B
-  have hp0_g := l107p_words_get_start B (i := 0) (by omega)
+  have hp0_g := l107p_words_get_start B (i := 0) (by wr_omega)
   have hF_g := l107p_words_get_F B
-  have hp1_g := l107p_words_get_start B (i := 1) (by omega)
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
   have hnc_g := l107p_words_get_nc B
-  have hfOpen_g : B.words[partStart B.parts 1]'(by omega) = B.fOpen.1 := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]
-    have h := encParts_getD_part B.parts (i := 1) (j := 0) (by omega)
+  have hfOpen_g : B.words[partStart B.parts 1]'(by wr_omega) = B.fOpen.1 := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+    have h := encParts_getD_part B.parts (i := 1) (j := 0) (by wr_omega)
       (by rw [B.l107p_parts_getD_meta]; simp)
     rw [Nat.add_zero, B.l107p_parts_getD_meta] at h; exact h
-  have hnp_g : B.words[0]'(by omega) = B.parts.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact encParts_getD_zero B.parts
-  have hnl_eq : (B.parts.length - 3 - 2 * B.cells.length) / 3 = 3 * n + 2 := by omega
-  let iM : Fin (3 * n + 2) := ⟨m + i.1, by omega⟩
+  have hnp_g : B.words[0]'(by wr_omega) = B.parts.length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact encParts_getD_zero B.parts
+  have hnl_eq : (B.parts.length - 3 - 2 * B.cells.length) / 3 = 3 * n + 2 := by wr_omega
+  let iM : Fin (3 * n + 2) := ⟨m + i.1, by wr_omega⟩
   let gPart := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + m + i.1
   have hgPart_eq : gPart = 3 + 2 * B.cells.length + 2 * (3 * n + 2) + iM.1 := by
-    dsimp only [gPart, iM]; omega
-  have hgPart_lt : gPart < B.parts.length := by dsimp only [gPart]; omega
-  have hgStart_g := l107p_words_get_start B (i := gPart) (by omega)
-  have hgEnd_g := l107p_words_get_start B (i := gPart + 1) (by omega)
+    dsimp only [gPart, iM]; wr_omega
+  have hgPart_lt : gPart < B.parts.length := by dsimp only [gPart]; wr_omega
+  have hgStart_g := l107p_words_get_start B (i := gPart) (by wr_omega)
+  have hgEnd_g := l107p_words_get_start B (i := gPart + 1) (by wr_omega)
   have hgSucc : partStart B.parts (gPart + 1) = partStart B.parts gPart + (B.Γ iM).length := by
     have h := partStart_succ B.parts hgPart_lt
     rw [hgPart_eq, B.l107p_parts_getD_Gamma iM, List.length_map, ← hgPart_eq] at h; exact h
@@ -206,10 +206,10 @@ public theorem l107BuildOneInnerMask_meets {w : ℕ} {p : Program}
     have h := encParts_drop_take B.parts hgPart_lt
     rw [hgPart_eq, B.l107p_parts_getD_Gamma iM, List.length_map, ← hgPart_eq] at h; exact h
   have hgLen_le : (B.Γ iM).length ≤ B.M.F := B.l107p_Gamma_length_le iM
-  have h2nc : 2 * B.cells.length < 2 ^ w := by omega
-  have h2nl : 2 * (3 * n + 2) < 2 ^ w := by omega
-  have hgp_fit : gPart + 2 < 2 ^ w := by omega
-  have h4F : 4 * B.M.F < 2 ^ w := by omega
+  have h2nc : 2 * B.cells.length < 2 ^ w := by wr_omega
+  have h2nl : 2 * (3 * n + 2) < 2 ^ w := by wr_omega
+  have hgp_fit : gPart + 2 < 2 ^ w := by wr_omega
+  have h4F : 4 * B.M.F < 2 ^ w := by wr_omega
   sep_step; (try subst p0); rw [hp0_g]
   sep_step; (try subst F); rw [hF_g]
   sep_step; (try subst p1); rw [hp1_g]
@@ -221,19 +221,19 @@ public theorem l107BuildOneInnerMask_meets {w : ℕ} {p : Program}
   sep_step; (try subst gStart); rw [hgStart_g]
   sep_step; (try subst gEnd); rw [hgEnd_g]
   sep_step; (try subst gLen)
-  rw [show partStart B.parts (gPart + 1) - partStart B.parts gPart = (B.Γ iM).length by omega]
+  rw [show partStart B.parts (gPart + 1) - partStart B.parts gPart = (B.Γ iM).length by wr_omega]
   sep_step; sep_step
   subst pOnC pScan
-  rw [show pWork + B.M.F + B.M.F = pWork + 2 * B.M.F by omega]
+  rw [show pWork + B.M.F + B.M.F = pWork + 2 * B.M.F by wr_omega]
   have hwork_split : Assn.free pWork (4 * B.M.F) =
       Assn.free pWork (B.Γ iM).length *
       Assn.free (pWork + (B.Γ iM).length) (B.M.F - (B.Γ iM).length) *
       Assn.free (pWork + B.M.F) B.M.F *
       Assn.free (pWork + 2 * B.M.F) (B.M.F + B.M.F + 0) := by
-    rw [show 4 * B.M.F = (B.Γ iM).length + (B.M.F - (B.Γ iM).length) + B.M.F + (B.M.F + B.M.F + 0) by omega,
+    rw [show 4 * B.M.F = (B.Γ iM).length + (B.M.F - (B.Γ iM).length) + B.M.F + (B.M.F + B.M.F + 0) by wr_omega,
       Assn.free_add', Assn.free_add', Assn.free_add']
-    simp only [show pWork + ((B.Γ iM).length + (B.M.F - (B.Γ iM).length)) = pWork + B.M.F by omega,
-      show pWork + ((B.Γ iM).length + (B.M.F - (B.Γ iM).length) + B.M.F) = pWork + 2 * B.M.F by omega]
+    simp only [show pWork + ((B.Γ iM).length + (B.M.F - (B.Γ iM).length)) = pWork + B.M.F by wr_omega,
+      show pWork + ((B.Γ iM).length + (B.M.F - (B.Γ iM).length) + B.M.F) = pWork + 2 * B.M.F by wr_omega]
   sep_apply hwork_split
   sep_step from (⟨B.words, partStart B.parts gPart, (B.Γ iM).length⟩ : L107CopySliceInput)
   rw [hgSlice]

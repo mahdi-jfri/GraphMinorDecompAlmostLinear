@@ -315,7 +315,7 @@ private lemma tubrMultPost_trivial {I : TubrMultIn}
         hIso.edges_eq, Finset.card_image_of_injOn hIso.injE]
     have hGc_card : I.Gc.edges.card = I.d := by
       rw [← hTriv.edgeIds_eq, List.toFinset_card_of_nodup hTriv.edgeIds_nodup, hlen]
-    omega
+    wr_omega
   · left
     rw [φ0.card_verts_eq, ← hIso.card_verts_eq, hverts, Finset.card_range]
     exact hlt_k
@@ -327,7 +327,7 @@ private lemma tubrMult_cost_arith (k d nV m totInc work numParts : ℕ)
       ((45 * k + 220) * m + 70) + 9 + (1700 * work + 4000 * numParts + 60) + 18 ≤
     (60 * k * k + 340 * k + 6300) * d + (90 * k + 90) * nV +
       1700 * totInc + 330 * k + 2500 := by
-  set q := 60 * k * k
+  wr_set q := 60 * k * k
   have h1 : (150 * m + 90 * (nV + 1) + 240) * (k + 1) ≤
       (150 * d + 90 * nV + 330) * (k + 1) := by
     apply Nat.mul_le_mul_right (k + 1)
@@ -413,8 +413,8 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have hPost := tubrMultPost_trivial hTriv hlen_ei hverts (Or.inr hcond_1)
       sep_run
     · -- Main branch: `4 ≤ I.d` and `I.k ≤ I.nV`.
-      have hd4 : 4 ≤ I.d := by omega
-      have hknV : I.k ≤ I.nV := by omega
+      have hd4 : 4 ≤ I.d := by wr_omega
+      have hknV : I.k ≤ I.nV := by wr_omega
       obtain ⟨hVA0, hdeg2_iff, _, hIsoTriv⟩ := trivSBDInv_validAdh hTriv
       have hV0 := hVA0.valid
       have hhgV := hTriv.structV.hg_valid
@@ -422,9 +422,9 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
         simpa [hlen_ei] using hTriv.hg_edges
       have hhg_lt_nV : ∀ e < I.d, ∀ v ∈ I.St0.hg.toHGraph.inc e, v < I.nV := by
         intro e he v hv
-        rw [hTriv.hg_inc e (by omega)] at hv
+        rw [hTriv.hg_inc e (by wr_omega)] at hv
         have heG : I.edgeIds.getD e 0 ∈ I.Gc.edges := by
-          rw [← hTriv.edgeIds_eq, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+          rw [← hTriv.edgeIds_eq, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
           exact List.getElem_mem _
         exact hTriv.G_verts_lt v (HGraph.mem_verts.mpr ⟨_, heG, hv⟩)
       -- Read `hgDescP`, `eSizeP`, `eIncHP`, `incVP`, `eiNextP` with packed frame (2 atoms!).
@@ -460,8 +460,8 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have heihP : I.stL.hgL.eIncHeadP + I.St0.hg.capE < 2 ^ w := hAd.hgEIncHeadP
       have hivP : I.stL.hgL.incVP + I.St0.hg.capI < 2 ^ w := hAd.hgIncVP
       have heinP : I.stL.hgL.eiNextP + I.St0.hg.capI < 2 ^ w := hAd.hgEiNextP
-      have hdW : I.d + 1 < 2 ^ w := by omega
-      have hnV1W : I.nV + 1 < 2 ^ w := by omega
+      have hdW : I.d + 1 < 2 ^ w := by wr_omega
+      have hnV1W : I.nV + 1 < 2 ^ w := by wr_omega
       sep_step from (MultKeysIn.mk I.St0.hg I.keys I.elig I.d I.k I.nV)
       have hMK_post : MultKeysPost (MultKeysIn.mk I.St0.hg I.keys I.elig I.d I.k I.nV) m keys' elig' := by assumption
       sep_apply (sbdAssn_split_multKeys I.stL I.St0).symm
@@ -477,11 +477,11 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have hord_sp : Assn.list ordP I.ord =
           Assn.list ordP (I.ord.take m) * Assn.list (ordP + m) (I.ord.drop m) := by
         conv_lhs => rw [← List.take_append_drop m I.ord]
-        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
       have hot_sp : Assn.list ordTmpP I.ordTmp =
           Assn.list ordTmpP (I.ordTmp.take m) * Assn.list (ordTmpP + m) (I.ordTmp.drop m) := by
         conv_lhs => rw [← List.take_append_drop m I.ordTmp]
-        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
       have hcnt_sp : Assn.list cntP I.cnt =
           Assn.list cntP (I.cnt.take (I.nV + 1)) * Assn.list (cntP + (I.nV + 1)) (I.cnt.drop (I.nV + 1)) := by
         conv_lhs => rw [← List.take_append_drop (I.nV + 1) I.cnt]
@@ -489,29 +489,29 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       sep_apply hkeys_sp; sep_apply hord_sp; sep_apply hot_sp; sep_apply hcnt_sp
       have hktk_len : (keys'.take (m * I.k)).length = m * I.k := by
         rw [List.length_take, Nat.min_eq_left hmk_le_keys]
-      have hotk_len : (I.ord.take m).length = m := by rw [List.length_take, Nat.min_eq_left (by omega)]
-      have httk_len : (I.ordTmp.take m).length = m := by rw [List.length_take, Nat.min_eq_left (by omega)]
+      have hotk_len : (I.ord.take m).length = m := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]
+      have httk_len : (I.ordTmp.take m).length = m := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]
       have hctk_len : (I.cnt.take (I.nV + 1)).length = I.nV + 1 := by
         rw [List.length_take, Nat.min_eq_left hcntL]
       have hkeyLt_tk : ∀ id < m, ∀ c < I.k, (keys'.take (m * I.k)).getD (id * I.k + c) 0 < I.nV + 1 := by
         intro id hid c hc
         have hlt_mk : id * I.k + c < m * I.k := by
           have : (id + 1) * I.k ≤ m * I.k := Nat.mul_le_mul_right I.k hid
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         rw [List.getD_eq_getElem _ _ (by rw [hktk_len]; exact hlt_mk), List.getElem_take,
           ← List.getD_eq_getElem _ _ (lt_of_lt_of_le hlt_mk hmk_le_keys)]
         exact hMK_post.key_lt id hid c hc
       have hkeysP_tk : keysP + (keys'.take (m * I.k)).length < 2 ^ w := by
-        rw [hktk_len, ← hMK_post.len_keys] at *; omega
-      have hordP_tk : ordP + m < 2 ^ w := by omega
-      have hotP_tk : ordTmpP + m < 2 ^ w := by omega
-      have hcntP_tk : cntP + (I.nV + 1) < 2 ^ w := by omega
-      have hm_lt_w : m < 2 ^ w := by omega
+        rw [hktk_len, ← hMK_post.len_keys] at *; wr_omega
+      have hordP_tk : ordP + m < 2 ^ w := by wr_omega
+      have hotP_tk : ordTmpP + m < 2 ^ w := by wr_omega
+      have hcntP_tk : cntP + (I.nV + 1) < 2 ^ w := by wr_omega
+      have hm_lt_w : m < 2 ^ w := by wr_omega
       have hmk_lt_w : m * I.k < 2 ^ w := by
-        have : m * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k hm_le; omega
+        have : m * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k hm_le; wr_omega
       have hRS_cost : (150 * m + 90 * (I.nV + 1) + 240) * (I.k + 1) + 80 ≤
           (150 * I.d + 90 * (I.nV + 1) + 240) * (I.k + 1) + 80 :=
-        Nat.add_le_add_right (Nat.mul_le_mul_right (I.k + 1) (by omega)) 80
+        Nat.add_le_add_right (Nat.mul_le_mul_right (I.k + 1) (by wr_omega)) 80
       sep_step from (RadixSortIn.mk (keys'.take (m * I.k)) (I.ord.take m) (I.ordTmp.take m)
         (I.cnt.take (I.nV + 1)) m I.k (I.nV + 1))
       have hord'_len : ord'.length = m := by assumption
@@ -536,10 +536,10 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
           rw [hrootPerm.mem_iff, List.mem_map] at hh
           obtain ⟨j, hj, rfl⟩ := hh
           rw [(hTriv.half_root j (List.mem_range.mp hj)).2.2.2]
-          have := List.mem_range.mp hj; omega
+          have := List.mem_range.mp hj; wr_omega
         · intro he
-          refine ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr (by omega), rfl⟩),
-            (hTriv.half_root e (by omega)).2.2.2⟩
+          refine ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr (by wr_omega), rfl⟩),
+            (hTriv.half_root e (by wr_omega)).2.2.2⟩
       have htor0_inc : ∀ e < I.d, (I.St0.torsoHGraph 0).inc e = I.St0.hg.toHGraph.inc e := fun e he => by
         rw [I.St0.torsoHGraph_inc_of_mem (by rw [htor0_edges, Finset.mem_range]; exact he)]
       -- `St0.torsoHGraph 0` is isomorphic to `Gc` (identity on vertices, `e ↦ edgeIds[e]` on edges),
@@ -552,22 +552,22 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
           refine Finset.card_bij (fun e _ => I.edgeIds.getD e 0) ?_ ?_ ?_
           · intro e he
             simp only [Finset.mem_filter, Finset.mem_range, List.mem_toFinset] at he ⊢
-            refine ⟨by rw [List.getD_eq_getElem I.edgeIds 0 (by omega)]; exact List.getElem_mem _, ?_⟩
-            rw [← hTriv.hg_inc e (by omega), ← htor0_inc e he.1]; exact he.2
+            refine ⟨by rw [List.getD_eq_getElem I.edgeIds 0 (by wr_omega)]; exact List.getElem_mem _, ?_⟩
+            rw [← hTriv.hg_inc e (by wr_omega), ← htor0_inc e he.1]; exact he.2
           · intro e₁ he₁ e₂ he₂ heq
             simp only [Finset.mem_filter, Finset.mem_range] at he₁ he₂
-            have h1 : I.edgeIds[e₁]'(by omega) = I.edgeIds[e₂]'(by omega) := by
-              rw [← List.getD_eq_getElem I.edgeIds 0 (by omega), ← List.getD_eq_getElem I.edgeIds 0 (by omega)]
+            have h1 : I.edgeIds[e₁]'(by wr_omega) = I.edgeIds[e₂]'(by wr_omega) := by
+              rw [← List.getD_eq_getElem I.edgeIds 0 (by wr_omega), ← List.getD_eq_getElem I.edgeIds 0 (by wr_omega)]
               exact heq
             have hinj := List.nodup_iff_injective_getElem.mp hTriv.edgeIds_nodup
-            exact congrArg Fin.val (@hinj ⟨e₁, by omega⟩ ⟨e₂, by omega⟩ h1)
+            exact congrArg Fin.val (@hinj ⟨e₁, by wr_omega⟩ ⟨e₂, by wr_omega⟩ h1)
           · intro e' he'
             simp only [Finset.mem_filter, List.mem_toFinset] at he'
             obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he'.1
             refine ⟨idx, ?_, List.getD_eq_getElem I.edgeIds 0 hidx⟩
             simp only [Finset.mem_filter, Finset.mem_range]
-            refine ⟨by omega, ?_⟩
-            rw [htor0_inc idx (by omega), hTriv.hg_inc idx hidx, List.getD_eq_getElem I.edgeIds 0 hidx]
+            refine ⟨by wr_omega, ?_⟩
+            rw [htor0_inc idx (by wr_omega), hTriv.hg_inc idx hidx, List.getD_eq_getElem I.edgeIds 0 hidx]
             exact he'.2
         rw [hcc_le]; exact hnoGeK Y hYk
       have hord'_sort_full : ∀ p q, p < q → q < m →
@@ -578,14 +578,14 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
           intro r hr
           have hid : ord'.getD r 0 < m := by
             have hm : ord'.getD r 0 ∈ ord' := by
-              rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+              rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
             exact List.mem_range.mp (hord'_perm.subset hm)
           unfold keyVecAt
           have hle : ord'.getD r 0 * I.k + I.k ≤ m * I.k := by
             have : (ord'.getD r 0 + 1) * I.k ≤ m * I.k := Nat.mul_le_mul_right I.k hid
             rwa [Nat.add_mul, Nat.one_mul] at this
-          rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
-        rw [← hkv_eq p (by omega), ← hkv_eq q hqm]
+          rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
+        rw [← hkv_eq p (by wr_omega), ← hkv_eq q hqm]
         exact hord'_sort p q hpq hqm
       have hkeys'_len : I.d * I.k ≤ keys'.length := by rw [hMK_post.len_keys]; exact hkeysL
       have helig'_len : I.d ≤ elig'.length := by rw [hMK_post.len_elig]; exact heligL
@@ -602,8 +602,8 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have hMR_in_key : ∀ id < m, keyVecAt keys' I.k id =
           canonicalKey ((I.St0.torsoHGraph 0).inc (elig'.getD id 0)) I.k I.nV := fun id hid => by
         have he_in : elig'.getD id 0 ∈ elig'.take m := by
-          have hid_e : id < elig'.length := by omega
-          have htk : id < (elig'.take m).length := by rw [List.length_take]; omega
+          have hid_e : id < elig'.length := by wr_omega
+          have htk : id < (elig'.take m).length := by rw [List.length_take]; wr_omega
           rw [List.getD_eq_getElem elig' 0 hid_e, ← List.getElem_take (i := id) (h := htk)]
           exact List.getElem_mem htk
         rw [hMK_post.elig_eq, List.mem_filter, List.mem_range] at he_in
@@ -613,13 +613,13 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have hMR_post : MultRunsPost (MultRunsIn.mk (I.St0.torsoHGraph 0) keys' elig' ord' I.off I.edges I.d m I.k I.nV)
           numParts off' edges' := by assumption
       -- Call 4: `sbdSplitFamily` on `off'.take (numParts + 1)` and `edges'.take pos`!
-      set pos := off'.getD numParts 0
+      wr_set pos := off'.getD numParts 0
       have hpos_le_d : pos ≤ I.d := le_trans hMR_post.pos_le hm_le
       have hnp_le_d : numParts ≤ I.d := le_trans hMR_post.numParts_le hm_le
       have hlen_off' : off'.length = I.off.length := hMR_post.len_off
       have hlen_edges' : edges'.length = I.edges.length := hMR_post.len_edges
-      have hnp1_le_off' : numParts + 1 ≤ off'.length := by rw [hlen_off']; omega
-      have hpos_le_edges' : pos ≤ edges'.length := by rw [hlen_edges']; omega
+      have hnp1_le_off' : numParts + 1 ≤ off'.length := by rw [hlen_off']; wr_omega
+      have hpos_le_edges' : pos ≤ edges'.length := by rw [hlen_edges']; wr_omega
       have hoff'_sp : Assn.list offP off' =
           Assn.list offP (off'.take (numParts + 1)) * Assn.list (offP + (numParts + 1)) (off'.drop (numParts + 1)) := by
         conv_lhs => rw [← List.take_append_drop (numParts + 1) off']
@@ -639,7 +639,7 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
         (off'.drop (numParts + 1)) (edges'.drop pos))
       -- Verify all preconditions of `sbdSplitFamilySpec`!
       have ht0_lt : 0 < I.St0.capN := by
-        have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; omega
+        have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; wr_omega
       have ht0_act : I.St0.nActive.getD 0 0 = 1 := by rw [hTriv.nActive_eq 0 ht0_lt]; simp
       have ht0_int : I.St0.nIsLeaf.getD 0 0 = 0 := by rw [hTriv.nIsLeaf_eq 0 (Nat.zero_le _)]; simp
       have hsub_tor0 : ∀ e ∈ edges'.take pos, e ∈ I.St0.torsoEdgeSet 0 := fun e he => by
@@ -650,13 +650,13 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
             Finset.mem_range]
           constructor
           · rintro ⟨e, he, hv⟩
-            rw [htor0_inc e he, hTriv.hg_inc e (by omega)] at hv
-            exact ⟨I.edgeIds.getD e 0, by rw [← hTriv.edgeIds_eq, List.mem_toFinset, List.getD_eq_getElem I.edgeIds 0 (by omega)]; exact List.getElem_mem _, hv⟩
+            rw [htor0_inc e he, hTriv.hg_inc e (by wr_omega)] at hv
+            exact ⟨I.edgeIds.getD e 0, by rw [← hTriv.edgeIds_eq, List.mem_toFinset, List.getD_eq_getElem I.edgeIds 0 (by wr_omega)]; exact List.getElem_mem _, hv⟩
           · rintro ⟨e', he', hv⟩
             rw [← hTriv.edgeIds_eq, List.mem_toFinset] at he'
             obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he'
-            refine ⟨idx, by omega, ?_⟩
-            rw [htor0_inc idx (by omega), hTriv.hg_inc idx hidx, List.getD_eq_getElem I.edgeIds 0 hidx]; exact hv
+            refine ⟨idx, by wr_omega, ?_⟩
+            rw [htor0_inc idx (by wr_omega), hTriv.hg_inc idx hidx, List.getD_eq_getElem I.edgeIds 0 hidx]; exact hv
         rw [hv_eq, hverts, Finset.card_range]
       have hdeg3 : 3 + (csrSumLenGe2 (off'.take (numParts + 1)) (edges'.take pos) numParts -
           csrCntGe2 (off'.take (numParts + 1)) (edges'.take pos) numParts) ≤ I.St0.nDeg.getD 0 0 := by
@@ -669,18 +669,18 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
         rw [List.length_take, Nat.min_eq_left hpos_le_edges']
       have hlen_op : (off'.take (numParts + 1)).length = numParts + 1 := by
         rw [List.length_take, Nat.min_eq_left hnp1_le_off']
-      have hoffP' : offP + (off'.take (numParts + 1)).length < 2 ^ w := by rw [hlen_op]; omega
-      have hedgesP_tk : edgesP + (edges'.take pos).length < 2 ^ w := by rw [hlen_ep]; omega
+      have hoffP' : offP + (off'.take (numParts + 1)).length < 2 ^ w := by rw [hlen_op]; wr_omega
+      have hedgesP_tk : edgesP + (edges'.take pos).length < 2 ^ w := by rw [hlen_ep]; wr_omega
       have hdegW' : ∀ lv < I.St0.hg.capV,
           I.St0.hg.vDeg.getD lv 0 + (edges'.take pos).length + 2 * numParts + 3 < 2 ^ w := fun lv hlv => by
-        have := hdegW lv hlv; rw [hlen_ep]; omega
+        have := hdegW lv hlv; rw [hlen_ep]; wr_omega
       have hwork_le : edgeSetWork I.St0.hg.toHGraph (edges'.take pos) ≤ I.St0.hg.totalInc + I.d + 1 := by
         unfold edgeSetWork
         have hsplit_sum : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card + 1).sum =
             ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + (edges'.take pos).length := by
           induction (edges'.take pos) with
           | nil => simp
-          | cons x xs ih => simp [ih]; omega
+          | cons x xs ih => simp [ih]; wr_omega
         rw [hsplit_sum, hlen_ep]
         exact Nat.add_le_add_right (Nat.add_le_add hsumE_le hpos_le_d) 1
       have hSF_csr : ValidCSROff sfIn.off sfIn.edges sfIn.numParts := hMR_post.csr
@@ -688,29 +688,29 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
       have hlen_k' : keys'.length = I.keys.length := hMK_post.len_keys
       have hlen_e' : elig'.length = I.elig.length := hMK_post.len_elig
       -- The arithmetic side conditions of `sbdSplitFamilySpec`.
-      have hSF_capN : I.St0.nodeNext + numParts ≤ I.St0.capN := by omega
-      have hSF_capTE : I.St0.teNext + numParts ≤ I.St0.capTE := by omega
-      have hSF_capA : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.capA := by omega
-      have hSF_capV : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capV := by omega
-      have hSF_capE : I.St0.hg.edgeNext + (edges'.take pos).length + 2 * numParts ≤ I.St0.hg.capE := by rw [hlen_ep]; omega
-      have hSF_capI : I.St0.hg.incNext + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capI := by omega
-      have hSF_noL : numParts ≤ I.nodeOut.length := by omega
-      have hSF_vOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.vOut.length := by omega
-      have hSF_bdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.bdOut.length := by omega
-      have hSF_gbdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.gBdOut.length := by omega
-      have hSF_tcL : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.touched.length := by omega
-      have hSF_moL : (edges'.take pos).length ≤ I.mapOut.length := by rw [hlen_ep]; omega
-      have hSF_npW : numParts + 1 < 2 ^ w := by omega
-      have hSF_nW : I.St0.nodeNext + numParts < 2 ^ w := by omega
-      have hSF_teW : 2 * (I.St0.teNext + numParts) < 2 ^ w := by omega
-      have hSF_aW : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
-      have hSF_vW : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by omega
-      have hSF_2sW : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by omega
-      have hSF_numW : I.St0.hg.numEdges + 2 * numParts + 4 < 2 ^ w := by omega
-      have hSF_totW : I.St0.hg.totalInc + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
-      have hSF_szW : I.St0.nSize.getD 0 0 + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by omega
+      have hSF_capN : I.St0.nodeNext + numParts ≤ I.St0.capN := by wr_omega
+      have hSF_capTE : I.St0.teNext + numParts ≤ I.St0.capTE := by wr_omega
+      have hSF_capA : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.capA := by wr_omega
+      have hSF_capV : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capV := by wr_omega
+      have hSF_capE : I.St0.hg.edgeNext + (edges'.take pos).length + 2 * numParts ≤ I.St0.hg.capE := by rw [hlen_ep]; wr_omega
+      have hSF_capI : I.St0.hg.incNext + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capI := by wr_omega
+      have hSF_noL : numParts ≤ I.nodeOut.length := by wr_omega
+      have hSF_vOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.vOut.length := by wr_omega
+      have hSF_bdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.bdOut.length := by wr_omega
+      have hSF_gbdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.gBdOut.length := by wr_omega
+      have hSF_tcL : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.touched.length := by wr_omega
+      have hSF_moL : (edges'.take pos).length ≤ I.mapOut.length := by rw [hlen_ep]; wr_omega
+      have hSF_npW : numParts + 1 < 2 ^ w := by wr_omega
+      have hSF_nW : I.St0.nodeNext + numParts < 2 ^ w := by wr_omega
+      have hSF_teW : 2 * (I.St0.teNext + numParts) < 2 ^ w := by wr_omega
+      have hSF_aW : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
+      have hSF_vW : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by wr_omega
+      have hSF_2sW : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by wr_omega
+      have hSF_numW : I.St0.hg.numEdges + 2 * numParts + 4 < 2 ^ w := by wr_omega
+      have hSF_totW : I.St0.hg.totalInc + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
+      have hSF_szW : I.St0.nSize.getD 0 0 + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by wr_omega
       have hSF_dsW : (edges'.take pos).length + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by
-        rw [hlen_ep]; omega
+        rw [hlen_ep]; wr_omega
       clear hMK_post hord'_perm hord'_sort hord'_sort_full hkeyLt_tk hMR_in_elig hMR_in_key
         htor0_noGeK htor0_verts_card hhg_lt_nV hMR_in_lt htor0_inc
         hkeys_sp hord_sp hot_sp hcnt_sp hktk_len hotk_len httk_len hctk_len
@@ -763,20 +763,20 @@ theorem tubrMult_meets {w : ℕ} {p : Program}
         exact le_trans h1 hsumE_le
       have hPost : TubrMultPost I S' :=
         ⟨hVA', hseps, htorsos, hSF_post.caps_eq,
-         by have h := hSF_post.nodeNext_eq; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.teNext_eq; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.adhNext_le; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.vNext_le; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.eNext_eq; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.iNext_le; dsimp only [sfIn] at h; omega,
-         by have h := hSF_post.totInc_le; dsimp only [sfIn] at h; omega⟩
+         by have h := hSF_post.nodeNext_eq; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.teNext_eq; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.adhNext_le; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.vNext_le; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.eNext_eq; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.iNext_le; dsimp only [sfIn] at h; wr_omega,
+         by have h := hSF_post.totInc_le; dsimp only [sfIn] at h; wr_omega⟩
       have hno'_len : nodeOut'.length = I.nodeOut.length := hSF_post.nodeOut_len
       have hord'_cat : (ord' ++ I.ord.drop m).length = I.ord.length := by
-        rw [List.length_append, hord'_len, List.length_drop]; omega
+        rw [List.length_append, hord'_len, List.length_drop]; wr_omega
       have hot'_cat : (tmp' ++ I.ordTmp.drop m).length = I.ordTmp.length := by
-        rw [List.length_append, hot'_len, List.length_drop]; omega
+        rw [List.length_append, hot'_len, List.length_drop]; wr_omega
       have hcnt'_cat : (cnt' ++ I.cnt.drop (I.nV + 1)).length = I.cnt.length := by
-        rw [List.length_append, hcnt'_len, List.length_drop]; omega
+        rw [List.length_append, hcnt'_len, List.length_drop]; wr_omega
       have hcost_total := tubrMult_cost_arith I.k I.d I.nV m I.St0.hg.totalInc
         (edgeSetWork sfIn.S0.hg.toHGraph sfIn.edges) sfIn.numParts hm_le hnp_le_d hwork_le
       sep_run

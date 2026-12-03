@@ -481,7 +481,7 @@ public theorem lhRunChordEight_meets {w : ℕ} {p : Program} {fn pairP : ℕ}
   have hEa : (x.pairOf 0).a.pE + (x.pairOf 0).a.P.edges.length < 2 ^ w := hqW1
   have hVb : (x.pairOf 0).b.pV + (x.pairOf 0).b.P.verts.length < 2 ^ w := hqW2
   have hEb : (x.pairOf 0).b.pE + (x.pairOf 0).b.P.edges.length < 2 ^ w := hqW3
-  have hH : hp + lhRunChordPairSpace (x.pairOf 0) < 2 ^ w := by omega
+  have hH : hp + lhRunChordPairSpace (x.pairOf 0) < 2 ^ w := by wr_omega
   sep_apply lhRunChordEight_in0 x pOmC pW12
   sep_apply lhRunChordEight_out_open pOut (pOut + 48) (pOut + 56) (pOut + 64) (pOut + 72)
     (pOut + 54) (pOut + 62) (pOut + 70) (pOut + 78)
@@ -506,7 +506,7 @@ public theorem lhRunChordEight_meets {w : ℕ} {p : Program} {fn pairP : ℕ}
   have hVb : (x.pairOf 1).b.pV + (x.pairOf 1).b.P.verts.length < 2 ^ w := hqW6
   have hEb : (x.pairOf 1).b.pE + (x.pairOf 1).b.P.edges.length < 2 ^ w := hqW7
   have hH : hp + lhRunChordPairSpace (x.pairOf 0) + lhRunChordPairSpace (x.pairOf 1) < 2 ^ w := by
-    omega
+    wr_omega
   sep_apply lhRunChordEight_in1 x pOmC pW12
   sep_apply lhRunChordEight_out_open (pOut + 12) (pOut + 52) (pOut + 60) (pOut + 68) (pOut + 76)
     (pOut + 50) (pOut + 58) (pOut + 66) (pOut + 74)
@@ -533,7 +533,7 @@ public theorem lhRunChordEight_meets {w : ℕ} {p : Program} {fn pairP : ℕ}
   have hEb : (x.pairOf 2).b.pE + (x.pairOf 2).b.P.edges.length < 2 ^ w := hqS3
   have hH : hp + lhRunChordPairSpace (x.pairOf 0) + lhRunChordPairSpace (x.pairOf 1) +
       lhRunChordPairSpace (x.pairOf 2) < 2 ^ w := by
-    omega
+    wr_omega
   sep_apply lhRunChordEight_in2 x pLam0 pS12
   sep_apply lhRunChordEight_out_open (pOut + 24) (pOut + 51) (pOut + 59) (pOut + 67) (pOut + 75)
     (pOut + 55) (pOut + 63) (pOut + 71) (pOut + 79)
@@ -585,7 +585,7 @@ public theorem lhRunChordEight_meets {w : ℕ} {p : Program} {fn pairP : ℕ}
   have hC : x.d.cost = lhRunChordPairCost (x.pairOf 0) + lhRunChordPairCost (x.pairOf 1) +
       lhRunChordPairCost (x.pairOf 2) + lhRunChordPairCost (x.pairOf 3) + 400 := rfl
   refine SE.ret (v := hp + x.d.space) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists (lhRunChordJunk (junk * junk_1 * junk_2 * junk_3)), pMeta0, pOmC, pLam0, pLam1,
     pW12, pS12, pOut, hp
 

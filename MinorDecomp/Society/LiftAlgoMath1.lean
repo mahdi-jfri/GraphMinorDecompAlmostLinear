@@ -271,7 +271,7 @@ private theorem assembleEmb_ge_baseG (D : LiftInputData) (hD : D.IsValid)
   have h2 : (D.toLiftInput hD).C_cap_graph.n = D.baseG := by
     change D.J.n + (D.toLiftInput hD).C.length = D.J.n + D.C.length
     rw [D.C_eq hD]
-  omega
+  wr_omega
 
 theorem psiToAlgo_of_lt_baseG (D : LiftInputData) (hD : D.IsValid) {v : ℕ} (hv : v < D.baseG) :
     D.psiToAlgo hD v = v := by
@@ -283,7 +283,7 @@ theorem psiToAlgo_of_lt_baseG (D : LiftInputData) (hD : D.IsValid) {v : ℕ} (hv
       ¬ ∃ p ∈ (D.toLiftInput hD).portsExt j, ((D.toLiftInput hD).PGext j).portVert p = x := by
     rintro ⟨j, x, _, hxv, hnp⟩
     have hge := D.assembleEmb_ge_baseG hD j hnp
-    omega
+    wr_omega
   simp only [hno, ↓reduceDIte]
 
 theorem psiFromAlgo_of_lt_baseG (D : LiftInputData) (hD : D.IsValid) {v : ℕ} (hv : v < D.baseG) :
@@ -291,7 +291,7 @@ theorem psiFromAlgo_of_lt_baseG (D : LiftInputData) (hD : D.IsValid) {v : ℕ} (
   classical
   unfold psiFromAlgo
   dsimp only
-  rw [dite_eq_right (fun h => by omega)]
+  rw [dite_eq_right (fun h => by wr_omega)]
 
 theorem psiToAlgo_assembleEmb (D : LiftInputData) (hD : D.IsValid)
     (j : Fin (D.toLiftInput hD).kExt) {x : ℕ} (hx : x < ((D.toLiftInput hD).PGext j).graph.n) :
@@ -309,7 +309,7 @@ theorem psiToAlgo_assembleEmb (D : LiftInputData) (hD : D.IsValid)
     have hpR : p ∈ D.R := D.A_G.ports_subset _ hp_mem
     have hp_lt_J : p < D.J.n := D.A_J.R_lt p hpR
     have hp_lt_G : p < D.G.n := D.A_G.R_lt p hpR
-    have hp_lt : p < D.baseG := by unfold baseG; omega
+    have hp_lt : p < D.baseG := by unfold baseG; wr_omega
     rw [D.psiToAlgo_of_lt_baseG hD hp_lt]
     change p = D.fromG (D.A_G.emb (I.extList[j]) ((D.P_G (I.extList[j])).portVert p))
     rw [D.A_G.emb_port _ p hp_mem]
@@ -345,7 +345,7 @@ theorem psiToAlgo_assembleEmb (D : LiftInputData) (hD : D.IsValid)
       rw [heq, Finset.mem_range] at hmem
       have hCn : I.C_cap_graph.n = D.baseG := by
         change D.J.n + I.C.length = D.J.n + D.C.length; rw [D.C_eq hD]
-      omega
+      wr_omega
     have hfn : ∀ (a b : Fin I.kExt) (_ : a = b) (u : ℕ) (hu : u < (I.PGext a).graph.n)
         (hv : x < (I.PGext b).graph.n),
         assembleEmb I.C_cap_graph I.portsExt I.PGext a u =
@@ -374,7 +374,7 @@ theorem psiFromAlgo_fromG_ext (D : LiftInputData) (hD : D.IsValid)
     have hpeq' : (I.PGext j).portVert p = x := hpeq
     rw [hfrom, ← hpeq', assembleEmb_port j hp']
     exact D.psiFromAlgo_of_lt_baseG hD (by
-      have := D.A_J.R_lt p (D.A_G.ports_subset _ hp); unfold baseG; omega)
+      have := D.A_J.R_lt p (D.A_G.ports_subset _ hp); unfold baseG; wr_omega)
   · have how_ne0 : D.ownerVG.getD (D.A_G.emb (I.extList[j]) x) 0 ≠ 0 :=
       fun h0 => hR ((hArr.2.2.2.1 _ hemb_lt).1.mp h0)
     have hfrom : D.fromG (D.A_G.emb (I.extList[j]) x) = D.baseG + D.A_G.emb (I.extList[j]) x := by
@@ -388,7 +388,7 @@ theorem psiFromAlgo_fromG_ext (D : LiftInputData) (hD : D.IsValid)
         ∃ j' : Fin I.kExt, ∃ x' < (I.PGext j').graph.n,
           D.A_G.emb (I.extList[j']) x' = D.baseG + D.A_G.emb (I.extList[j]) x - D.baseG ∧
           D.baseG + D.A_G.emb (I.extList[j]) x - D.baseG ∉ D.R :=
-      ⟨Nat.le_add_right _ _, by unfold baseG nCap; omega, j, x, hx, by rw [hsub], by rw [hsub]; exact hR⟩
+      ⟨Nat.le_add_right _ _, by unfold baseG nCap; wr_omega, j, x, hx, by rw [hsub], by rw [hsub]; exact hR⟩
     dsimp only
     rw [dite_eq_left hex]
     let j' := hex.2.2.choose
@@ -421,7 +421,7 @@ theorem psiFromAlgo_psiToAlgo (D : LiftInputData) (hD : D.IsValid) {v : ℕ}
     have hlt : v < D.baseG := by
       have hCn : I.C_cap_graph.n = D.baseG := by
         change D.J.n + I.C.length = D.J.n + D.C.length; rw [D.C_eq hD]
-      omega
+      wr_omega
     rw [D.psiToAlgo_of_lt_baseG hD hlt, D.psiFromAlgo_of_lt_baseG hD hlt]
   · change D.psiFromAlgo hD (D.psiToAlgo hD (assembleEmb I.C_cap_graph I.portsExt I.PGext j x)) =
       assembleEmb I.C_cap_graph I.portsExt I.PGext j x
@@ -438,17 +438,17 @@ theorem psiToAlgo_lt_nCap (D : LiftInputData) (hD : D.IsValid) {v : ℕ}
     have hlt : v < D.baseG := by
       have hCn : I.C_cap_graph.n = D.baseG := by
         change D.J.n + I.C.length = D.J.n + D.C.length; rw [D.C_eq hD]
-      omega
-    rw [D.psiToAlgo_of_lt_baseG hD hlt]; unfold baseG nCap at *; omega
+      wr_omega
+    rw [D.psiToAlgo_of_lt_baseG hD hlt]; unfold baseG nCap at *; wr_omega
   · change D.psiToAlgo hD (assembleEmb I.C_cap_graph I.portsExt I.PGext j x) < D.nCap
     rw [D.psiToAlgo_assembleEmb hD j hx]
     unfold fromG
     split_ifs with h0
     · have hR := (hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (D.A_G.emb_lt _ x hx)).1.mp h0
       have h1 : D.A_G.emb ((D.toLiftInput hD).extList[j]) x < D.J.n := D.A_J.R_lt _ hR
-      unfold nCap; omega
+      unfold nCap; wr_omega
     · have h1 : D.A_G.emb ((D.toLiftInput hD).extList[j]) x < D.G.n := D.A_G.emb_lt _ x hx
-      unfold baseG nCap; omega
+      unfold baseG nCap; wr_omega
 
 /-- Active vertices of `D.G_cap_algo`: either `< baseG` or `baseG + w` for a private vertex `w`
 of an exterior `P_G` piece. -/
@@ -466,7 +466,7 @@ theorem psiToAlgo_psiFromAlgo (D : LiftInputData) (hD : D.IsValid) {v : ℕ}
   · have how_ne0 : D.ownerVG.getD (D.A_G.emb ((D.toLiftInput hD).extList[j]) x) 0 ≠ 0 := fun h0 =>
       hnotR (hxv ▸ (hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (D.A_G.emb_lt _ x hx)).1.mp h0)
     have hveq : v = D.fromG (D.A_G.emb ((D.toLiftInput hD).extList[j]) x) := by
-      unfold fromG; rw [ite_eq_right how_ne0, hxv]; omega
+      unfold fromG; rw [ite_eq_right how_ne0, hxv]; wr_omega
     rw [hveq, D.psiFromAlgo_fromG_ext hD j hx, D.psiToAlgo_assembleEmb hD j hx]
 
 theorem psiFromAlgo_lt_G_cap (D : LiftInputData) (hD : D.IsValid) {v : ℕ}
@@ -478,11 +478,11 @@ theorem psiFromAlgo_lt_G_cap (D : LiftInputData) (hD : D.IsValid) {v : ℕ}
   · rw [D.psiFromAlgo_of_lt_baseG hD hlt]
     have hCn : I.C_cap_graph.n = D.baseG := by
       change D.J.n + I.C.length = D.J.n + D.C.length; rw [D.C_eq hD]
-    exact hA.ctx_lt v (Finset.mem_range.mpr (by omega))
+    exact hA.ctx_lt v (Finset.mem_range.mpr (by wr_omega))
   · have how_ne0 : D.ownerVG.getD (D.A_G.emb (I.extList[j]) x) 0 ≠ 0 := fun h0 =>
       hnotR (hxv ▸ (hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (D.A_G.emb_lt _ x hx)).1.mp h0)
     have hveq : v = D.fromG (D.A_G.emb (I.extList[j]) x) := by
-      unfold fromG; rw [ite_eq_right how_ne0, hxv]; omega
+      unfold fromG; rw [ite_eq_right how_ne0, hxv]; wr_omega
     rw [hveq, D.psiFromAlgo_fromG_ext hD j hx]
     exact hA.emb_lt j x hx
 
@@ -502,7 +502,7 @@ theorem mem_G_cap_algo_edges_iff (D : LiftInputData) (hD : D.IsValid) (e : ℕ �
     have hv := I.C_cap_graph_isValid p hp
     have hCn : I.C_cap_graph.n = D.baseG := by
       change D.J.n + I.C.length = D.J.n + D.C.length; rw [hC]
-    omega
+    wr_omega
   have hkeepJ_iff : ∀ eJ : Fin I.J.m,
       (eJ.1 ∉ D.cH.edges ∧
         (D.ownerEJ.getD eJ.1 0 = 0 ∨ D.extFlag (D.ownerEJ.getD eJ.1 0 - 1) = false)) ↔
@@ -515,7 +515,7 @@ theorem mem_G_cap_algo_edges_iff (D : LiftInputData) (hD : D.IsValid) (e : ℕ �
       have h1 : D.ownerEJ.getD eJ.1 0 = (I.extList[j]).1 + 1 :=
         ((hArr.2.2.2.2.2.2.2.2.2.1 eJ).2 (I.extList[j])).mpr ⟨f, hf⟩
       rcases how with h0 | hf_ext
-      · omega
+      · wr_omega
       · have hext := (I.mem_extList_iff _).mp (List.getElem_mem j.2)
         have htrue := (D.extFlag_eq_true_iff hD (I.extList[j])).mpr hext
         rw [h1, Nat.add_sub_cancel] at hf_ext
@@ -546,12 +546,12 @@ theorem mem_G_cap_algo_edges_iff (D : LiftInputData) (hD : D.IsValid) (e : ℕ �
     · refine List.ext_getElem (by simp; rfl) fun t ht _ => ?_
       simp only [List.getElem_map, List.getElem_range, List.getElem_finRange]
       have ht' : t < D.Ω.length := by simpa using ht
-      have hmod : (t + 1) % D.Ω.length < D.Ω.length := Nat.mod_lt _ (by omega)
+      have hmod : (t + 1) % D.Ω.length < D.Ω.length := Nat.mod_lt _ (by wr_omega)
       rw [List.getD_eq_getElem _ _ ht', List.getD_eq_getElem _ _ hmod]; rfl
     · refine List.ext_getElem (by simp [mC, hC]) fun r hr _ => ?_
       simp only [List.getElem_map, List.getElem_range, List.getElem_finRange]
       have hr' : r < D.mC := by simpa using hr
-      have hmod : (r + 1) % D.mC < D.mC := Nat.mod_lt _ (by omega)
+      have hmod : (r + 1) % D.mC < D.mC := Nat.mod_lt _ (by wr_omega)
       rw [List.getD_eq_getElem _ _ hr', List.getD_eq_getElem _ _ hmod]
       simp [mC, hC]
     · refine List.ext_getElem (by simp [mC, hC]) fun r hr _ => ?_
@@ -564,7 +564,7 @@ theorem mem_G_cap_algo_edges_iff (D : LiftInputData) (hD : D.IsValid) (e : ℕ �
     · refine List.ext_getElem (by simp [mC, hC]) fun r hr _ => ?_
       simp only [List.getElem_map, List.getElem_range, List.getElem_finRange]
       have hr' : r < D.mC := by simpa using hr
-      have hmod : (r + 1) % D.mC < D.mC := Nat.mod_lt _ (by omega)
+      have hmod : (r + 1) % D.mC < D.mC := Nat.mod_lt _ (by wr_omega)
       rw [List.getD_eq_getElem _ _ hmod]
       exact Prod.ext rfl (by simp [mC, hC])
   have hkeep_eq : D.capKeepJTagged.map Prod.fst = I.capKeepEdges := by
@@ -624,7 +624,7 @@ theorem mem_G_cap_algo_edges_iff (D : LiftInputData) (hD : D.IsValid) (e : ℕ �
         obtain ⟨how_pos, hext_true⟩ := hcond
         rcases D.A_G.edge_cover ⟨eG, heG_lt⟩ with ⟨b, hb⟩ | ⟨i, f, hf⟩
         · have h0 := ((hArr.2.2.2.2.2.2.2.1 ⟨eG, heG_lt⟩).1).mpr ⟨b, hb⟩
-          dsimp only at h0; omega
+          dsimp only at h0; wr_omega
         · have how_eq : D.ownerEG.getD eG 0 = i.1 + 1 :=
             ((hArr.2.2.2.2.2.2.2.1 ⟨eG, heG_lt⟩).2 i).mpr ⟨f, hf⟩
           rw [how_eq, Nat.add_sub_cancel, D.extFlag_eq_true_iff hD i] at hext_true
@@ -733,7 +733,7 @@ theorem edge_active_of_mem_G_cap_algo (D : LiftInputData) (hD : D.IsValid) {e : 
       have hlt : w < D.baseG := by
         have hCn : I.C_cap_graph.n = D.baseG := by
           change D.J.n + I.C.length = D.J.n + D.C.length; rw [D.C_eq hD]
-        omega
+        wr_omega
       rw [D.psiToAlgo_of_lt_baseG hD hlt]; exact Or.inl hlt
     · change D.IsActiveAlgoVert hD (D.psiToAlgo hD
         (assembleEmb I.C_cap_graph I.portsExt I.PGext j x))
@@ -742,13 +742,13 @@ theorem edge_active_of_mem_G_cap_algo (D : LiftInputData) (hD : D.IsValid) {e : 
       · have h0 := (hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (D.A_G.emb_lt _ x hx)).1.mpr hR
         unfold fromG; rw [ite_eq_left h0]
         left; have h1 : D.A_G.emb ((D.toLiftInput hD).extList[j]) x < D.J.n := D.A_J.R_lt _ hR
-        unfold baseG; omega
+        unfold baseG; wr_omega
       · have hne0 : D.ownerVG.getD (D.A_G.emb ((D.toLiftInput hD).extList[j]) x) 0 ≠ 0 := fun h0 =>
           hR ((hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _ (D.A_G.emb_lt _ x hx)).1.mp h0)
         unfold fromG; rw [ite_eq_right hne0]
         right
         have hltG : D.A_G.emb ((D.toLiftInput hD).extList[j]) x < D.G.n := D.A_G.emb_lt _ x hx
-        refine ⟨Nat.le_add_right _ _, by unfold baseG nCap; omega, j, x, hx,
+        refine ⟨Nat.le_add_right _ _, by unfold baseG nCap; wr_omega, j, x, hx,
           by simp, by simpa using hR⟩
   exact ⟨hact e'.1 hv.1, hact e'.2 hv.2⟩
 
@@ -760,7 +760,7 @@ theorem G_cap_algo_isValid (D : LiftInputData) (hD : D.IsValid) : D.G_cap_algo.I
 
 theorem S_cap_algo_isValid (D : LiftInputData) (hD : D.IsValid) : D.S_cap_algo.IsValid :=
   ⟨D.G_cap_algo_isValid hD, hD.2.1.2.1, fun v hv => by
-    have h1 : v < D.J.n := hD.2.1.2.2 v hv; change v < D.J.n + D.mC + D.G.n; omega⟩
+    have h1 : v < D.J.n := hD.2.1.2.2 v hv; change v < D.J.n + D.mC + D.G.n; wr_omega⟩
 
 /-- Exact adjacency transport: `D.G_cap_algo.adj` and `(D.toLiftInput hD).G_cap.adj` are
 isomorphic via `psiToAlgo` / `psiFromAlgo`. -/
@@ -839,7 +839,7 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
       have hlen2 : 2 ≤ P.verts.length := by
         by_contra hlt
         have hlen1 : P.verts.length = 1 := by
-          have := List.length_pos_of_ne_nil hP.1; omega
+          have := List.length_pos_of_ne_nil hP.1; wr_omega
         cases hvl : P.verts with
         | nil => exact hP.1 hvl
         | cons a tl =>
@@ -847,8 +847,8 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
           | nil => exact hne (by simp [Path.first, Path.last, hvl])
           | cons b tl' => simp [hvl] at hlen1
       by_cases hlast : idx + 1 < P.verts.length
-      · have he := hP.2.2.2.2 ⟨idx, by have := hP.2.2.1; omega⟩
-        have hmem : D.G_cap_algo.edge ⟨P.edges[idx]'(by have := hP.2.2.1; omega), he.1⟩ ∈
+      · have he := hP.2.2.2.2 ⟨idx, by have := hP.2.2.1; wr_omega⟩
+        have hmem : D.G_cap_algo.edge ⟨P.edges[idx]'(by have := hP.2.2.1; wr_omega), he.1⟩ ∈
             D.G_cap_algo.edges := List.getElem_mem _
         have hact := D.edge_active_of_mem_G_cap_algo hD hmem
         have hj := he.2.2
@@ -856,47 +856,47 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
         rcases hj with ⟨h1, _⟩ | ⟨_, h2⟩
         · exact h1 ▸ hact.1
         · exact h2 ▸ hact.2
-      · have hidx_pos : 0 < idx := by omega
-        have he := hP.2.2.2.2 ⟨idx - 1, by have := hP.2.2.1; omega⟩
-        have hmem : D.G_cap_algo.edge ⟨P.edges[idx - 1]'(by have := hP.2.2.1; omega), he.1⟩ ∈
+      · have hidx_pos : 0 < idx := by wr_omega
+        have he := hP.2.2.2.2 ⟨idx - 1, by have := hP.2.2.1; wr_omega⟩
+        have hmem : D.G_cap_algo.edge ⟨P.edges[idx - 1]'(by have := hP.2.2.1; wr_omega), he.1⟩ ∈
             D.G_cap_algo.edges := List.getElem_mem _
         have hact := D.edge_active_of_mem_G_cap_algo hD hmem
         have hj := he.2.2
-        have hidx1 : idx - 1 + 1 = idx := by omega
+        have hidx1 : idx - 1 + 1 = idx := by wr_omega
         rw [hidx1, List.getD_eq_getElem _ _ hidx] at hj
         rcases hj with ⟨_, h2⟩ | ⟨h1, _⟩
         · exact h2 ▸ hact.2
         · exact h1 ▸ hact.1
     -- Build walk in `I.G_cap.adj` by induction on `P.verts` positions:
     have hstep : ∀ k (hk : k + 1 < P.verts.length),
-        I.G_cap.adj.Adj (D.psiFromAlgo hD (P.verts[k]'(by omega)))
+        I.G_cap.adj.Adj (D.psiFromAlgo hD (P.verts[k]'(by wr_omega)))
           (D.psiFromAlgo hD (P.verts[k + 1]'hk)) := by
       intro k hk
-      have he := hP.2.2.2.2 ⟨k, by have := hP.2.2.1; omega⟩
-      have hne_uv : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun h => by
-        have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-      have hadj : D.G_cap_algo.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) := by
-        refine ⟨hne_uv, D.G_cap_algo.edge ⟨P.edges[k]'(by have := hP.2.2.1; omega), he.1⟩,
+      have he := hP.2.2.2.2 ⟨k, by have := hP.2.2.1; wr_omega⟩
+      have hne_uv : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun h => by
+        have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+      have hadj : D.G_cap_algo.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) := by
+        refine ⟨hne_uv, D.G_cap_algo.edge ⟨P.edges[k]'(by have := hP.2.2.1; wr_omega), he.1⟩,
           List.getElem_mem _, ?_⟩
         have hj := he.2.2
         dsimp only at hj
-        rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hk] at hj
+        rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hk] at hj
       exact D.G_cap_algo_adj_psiFromAlgo hD hadj
     have hwalk : ∀ k (hk : k < P.verts.length),
         ∃ w : I.G_cap.adj.Walk (D.psiFromAlgo hD (P.verts[k]'hk))
-          (D.psiFromAlgo hD (P.verts[P.verts.length - 1]'(by omega))),
+          (D.psiFromAlgo hD (P.verts[P.verts.length - 1]'(by wr_omega))),
           w.support = (P.verts.drop k).map (D.psiFromAlgo hD) := by
       intro k hk
       induction hrem : P.verts.length - 1 - k generalizing k with
       | zero =>
-        have hk_eq : k = P.verts.length - 1 := by omega
+        have hk_eq : k = P.verts.length - 1 := by wr_omega
         subst hk_eq
         refine ⟨.nil, ?_⟩
         rw [SimpleGraph.Walk.support_nil, List.drop_eq_getElem_cons hk]
-        simp [List.drop_eq_nil_of_le (show P.verts.length ≤ P.verts.length - 1 + 1 by omega)]
+        simp [List.drop_eq_nil_of_le (show P.verts.length ≤ P.verts.length - 1 + 1 by wr_omega)]
       | succ r ih =>
-        have hk1 : k + 1 < P.verts.length := by omega
-        obtain ⟨w', hw'⟩ := ih (k + 1) hk1 (by omega)
+        have hk1 : k + 1 < P.verts.length := by wr_omega
+        obtain ⟨w', hw'⟩ := ih (k + 1) hk1 (by wr_omega)
         refine ⟨.cons (hstep k hk1) w', ?_⟩
         rw [SimpleGraph.Walk.support_cons, hw', List.drop_eq_getElem_cons hk, List.map_cons]
     have h0 : 0 < P.verts.length := List.length_pos_of_ne_nil hP.1
@@ -906,7 +906,7 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
       have h1 : ∀ (l : List ℕ) (hl : 0 < l.length), l[0]'hl = l.headD 0 := fun l hl => by
         cases l with | nil => simp at hl | cons _ _ => rfl
       exact h1 P.verts h0
-    have hl_eq : P.verts[P.verts.length - 1]'(by omega) = P.last := by
+    have hl_eq : P.verts[P.verts.length - 1]'(by wr_omega) = P.last := by
       unfold Path.last
       have hgd : ∀ (l : List ℕ) (hne : l ≠ []), l.getLastD 0 = l.getLast hne := by
         intro l; induction l with
@@ -914,9 +914,9 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
         | cons a t ih => intro _; cases t with | nil => rfl | cons b t' => exact ih (List.cons_ne_nil b t')
       rw [hgd P.verts hP.1, List.getLast_eq_getElem]
     have hpf : D.psiFromAlgo hD P.first = P.first :=
-      D.psiFromAlgo_of_lt_baseG hD (by have h1 : P.first < D.J.n := hD.2.1.2.2 _ hf; unfold baseG; omega)
+      D.psiFromAlgo_of_lt_baseG hD (by have h1 : P.first < D.J.n := hD.2.1.2.2 _ hf; unfold baseG; wr_omega)
     have hpl : D.psiFromAlgo hD P.last = P.last :=
-      D.psiFromAlgo_of_lt_baseG hD (by have h1 : P.last < D.J.n := hD.2.1.2.2 _ hl; unfold baseG; omega)
+      D.psiFromAlgo_of_lt_baseG hD (by have h1 : P.last < D.J.n := hD.2.1.2.2 _ hl; unfold baseG; wr_omega)
     let w' := w.copy (by rw [hf_eq, hpf]) (by rw [hl_eq, hpl])
     have hsupp : w'.support = P.verts.map (D.psiFromAlgo hD) := by
       rw [SimpleGraph.Walk.support_copy]; exact hw
@@ -942,19 +942,19 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
           simp [hvP] at hv; subst hv
           left
           have h1 : v < D.J.n := hD.2.1.2.2 _ (by simpa [S_cap_algo, Path.first, hvP] using hf1)
-          unfold baseG; omega
+          unfold baseG; wr_omega
         | cons _ _ => simp [hvP] at h1
     · obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hv
       by_cases hlast : idx + 1 < P₁.verts.length
-      · have he := hP₁.1.2.2.2.2 ⟨idx, by have := hP₁.1.2.2.1; omega⟩
+      · have he := hP₁.1.2.2.2.2 ⟨idx, by have := hP₁.1.2.2.1; wr_omega⟩
         have hact := D.edge_active_of_mem_G_cap_algo hD (List.getElem_mem he.1)
         have hj := he.2.2; rw [List.getD_eq_getElem _ _ hidx] at hj
         rcases hj with ⟨h, _⟩ | ⟨_, h⟩
         · exact h ▸ hact.1
         · exact h ▸ hact.2
-      · have he := hP₁.1.2.2.2.2 ⟨idx - 1, by have := hP₁.1.2.2.1; omega⟩
+      · have he := hP₁.1.2.2.2.2 ⟨idx - 1, by have := hP₁.1.2.2.1; wr_omega⟩
         have hact := D.edge_active_of_mem_G_cap_algo hD (List.getElem_mem he.1)
-        have hj := he.2.2; rw [show idx - 1 + 1 = idx by omega, List.getD_eq_getElem _ _ hidx] at hj
+        have hj := he.2.2; rw [show idx - 1 + 1 = idx by wr_omega, List.getD_eq_getElem _ _ hidx] at hj
         rcases hj with ⟨_, h⟩ | ⟨h, _⟩
         · exact h ▸ hact.2
         · exact h ▸ hact.1
@@ -968,19 +968,19 @@ theorem S_cap_algo_not_hasProperCross (D : LiftInputData) (hD : D.IsValid) :
           simp [hvP] at hv; subst hv
           left
           have h1 : v < D.J.n := hD.2.1.2.2 _ (by simpa [S_cap_algo, Path.first, hvP] using hf2)
-          unfold baseG; omega
+          unfold baseG; wr_omega
         | cons _ _ => simp [hvP] at h1
     · obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hv
       by_cases hlast : idx + 1 < P₂.verts.length
-      · have he := hP₂.1.2.2.2.2 ⟨idx, by have := hP₂.1.2.2.1; omega⟩
+      · have he := hP₂.1.2.2.2.2 ⟨idx, by have := hP₂.1.2.2.1; wr_omega⟩
         have hact := D.edge_active_of_mem_G_cap_algo hD (List.getElem_mem he.1)
         have hj := he.2.2; rw [List.getD_eq_getElem _ _ hidx] at hj
         rcases hj with ⟨h, _⟩ | ⟨_, h⟩
         · exact h ▸ hact.1
         · exact h ▸ hact.2
-      · have he := hP₂.1.2.2.2.2 ⟨idx - 1, by have := hP₂.1.2.2.1; omega⟩
+      · have he := hP₂.1.2.2.2.2 ⟨idx - 1, by have := hP₂.1.2.2.1; wr_omega⟩
         have hact := D.edge_active_of_mem_G_cap_algo hD (List.getElem_mem he.1)
-        have hj := he.2.2; rw [show idx - 1 + 1 = idx by omega, List.getD_eq_getElem _ _ hidx] at hj
+        have hj := he.2.2; rw [show idx - 1 + 1 = idx by wr_omega, List.getD_eq_getElem _ _ hidx] at hj
         rcases hj with ⟨_, h⟩ | ⟨h, _⟩
         · exact h ▸ hact.2
         · exact h ▸ hact.1
@@ -1005,14 +1005,14 @@ theorem mC_le_RJ_encode (D : LiftInputData) (hD : D.IsValid) :
   have h1 : D.cH.encode.length ≤ (D.R_J.cells.flatMap Cell.encode).length := by
     obtain ⟨l₁, l₂, hsplit⟩ := List.append_of_mem hmem
     rw [hsplit, List.flatMap_append, List.flatMap_cons]
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   have h2 : D.mC ≤ D.cH.encode.length := by
     unfold mC C Cell.encode encList
-    simp only [List.length_append, List.length_cons]; omega
+    simp only [List.length_append, List.length_cons]; wr_omega
   have h3 : (D.R_J.cells.flatMap Cell.encode).length ≤ D.R_J.encode.length := by
     unfold Rendition.encode
-    simp only [List.length_append, List.length_cons]; omega
-  omega
+    simp only [List.length_append, List.length_cons]; wr_omega
+  wr_omega
 
 theorem Ω_length_le_Jn (D : LiftInputData) (hD : D.IsValid) :
     D.Ω.length ≤ D.J.n := by
@@ -1034,8 +1034,8 @@ theorem G_cap_algo_m_le (D : LiftInputData) :
     le_trans (List.length_filterMap_le _ _) (by simp)
   have h3 : D.capAuxEdges.length = D.Ω.length + 4 * D.mC := by
     unfold capAuxEdges
-    simp only [List.length_append, List.length_map, List.length_range]; omega
-  omega
+    simp only [List.length_append, List.length_map, List.length_range]; wr_omega
+  wr_omega
 
 theorem S_cap_algo_size_le (D : LiftInputData) (hD : D.IsValid) :
     D.S_cap_algo.size ≤ 6 * (D.inputSize + 1) := by
@@ -1045,7 +1045,7 @@ theorem S_cap_algo_size_le (D : LiftInputData) (hD : D.IsValid) :
   have hS : D.S_cap_algo.size = D.nCap + D.G_cap_algo.m := rfl
   have hN : D.inputSize = (D.G.n + D.G.m) + (D.J.n + D.J.m) + D.R_J.encode.length + D.k := rfl
   have hn : D.nCap = D.J.n + D.mC + D.G.n := rfl
-  omega
+  wr_omega
 
 theorem encLists_portsList_length_le (D : LiftInputData) (hD : D.IsValid) :
     (encLists D.portsList).length ≤ (D.s + 1) * D.k + 1 := by
@@ -1064,14 +1064,14 @@ theorem encLists_portsList_length_le (D : LiftInputData) (hD : D.IsValid) :
       rw [hget] at hnd htf
       have hlen : (D.portsList[i]'hi).length ≤ D.s := by
         rw [← List.toFinset_card_of_nodup hnd, htf]; exact hps ⟨i, hi'⟩
-      unfold encList; simp only [List.length_cons]; omega
+      unfold encList; simp only [List.length_cons]; wr_omega
     calc (D.portsList.map fun l => (encList l).length).sum
         ≤ (D.portsList.map fun l => (encList l).length).length * (D.s + 1) :=
           List.sum_le_length_nsmul _ _ hbound
       _ = D.portsList.length * (D.s + 1) := by simp
   rw [hArr.1] at hsum
   have hmul : D.k * (D.s + 1) = (D.s + 1) * D.k := Nat.mul_comm _ _
-  omega
+  wr_omega
 
 /-! ## Transporting `Disk`'s returned bag `B_cap` to `I.G_cap` -/
 
@@ -1081,12 +1081,12 @@ theorem mem_B_cap_active (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset �
     (hBG : DiskBagGuarantees D.S_cap_algo B_cap) {v : ℕ} (hv : v ∈ B_cap) :
     D.IsActiveAlgoVert hD v := by
   by_cases hΩ : v ∈ D.Ω
-  · left; have h1 : v < D.J.n := hD.2.1.2.2 v hΩ; unfold baseG; omega
+  · left; have h1 : v < D.J.n := hD.2.1.2.2 v hΩ; unfold baseG; wr_omega
   · have h4 : 4 ≤ (torsoNbrs D.G_cap_algo B_cap {v}).card :=
       hBG.2 {v} (Finset.singleton_nonempty v) (Finset.singleton_subset_iff.mpr hv)
         (Finset.disjoint_singleton_left.mpr (by simpa [S_cap_algo] using hΩ))
     have hne : (torsoNbrs D.G_cap_algo B_cap {v}).Nonempty :=
-      Finset.card_pos.mp (by omega)
+      Finset.card_pos.mp (by wr_omega)
     obtain ⟨w, hw⟩ := hne
     have hadj : (setTorso D.G_cap_algo B_cap).Adj v w := by
       simp only [torsoNbrs, Finset.mem_filter] at hw
@@ -1128,7 +1128,7 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
   have hΩ_BI : I.Ω.toFinset ⊆ B_I := fun w hw => by
     have hwB : w ∈ B_cap := hBG.1.1 hw
     have hw_lt : w < D.baseG := by
-      have h1 : w < D.J.n := hD.2.1.2.2 w (List.mem_toFinset.mp hw); unfold baseG; omega
+      have h1 : w < D.J.n := hD.2.1.2.2 w (List.mem_toFinset.mp hw); unfold baseG; wr_omega
     exact Finset.mem_image.mpr ⟨w, hwB, D.psiFromAlgo_of_lt_baseG hD hw_lt⟩
   -- Helper: transport walks between `I.G_cap.adj` and `D.G_cap_algo.adj`!
   have hwalk_to : ∀ {a b : ℕ} (w : I.G_cap.adj.Walk a b), a < I.G_cap.n →
@@ -1195,7 +1195,7 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
       have hX'card : X'.card = X.card := by
         refine Finset.card_image_of_injOn fun a ha b hb hab => ?_
         rw [← (hinv_BI a (hX ha)).2, ← (hinv_BI b (hX hb)).2, hab]
-      obtain ⟨P, hPdisj⟩ := hBG.1.2.2.2 X' hX'sub (by omega)
+      obtain ⟨P, hPdisj⟩ := hBG.1.2.2.2 X' hX'sub (by wr_omega)
       have hact_walk : ∀ {a b : ℕ} (q : D.G_cap_algo.adj.Walk a b), a ∈ B_cap →
           ∀ z ∈ q.support, D.IsActiveAlgoVert hD z := by
         intro a b q haB z hz
@@ -1222,9 +1222,9 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
                   · exact ih' (D.G_cap_algo_adj_active hD h3).2 hc'
               exact this (.cons h2 rest') (D.G_cap_algo_adj_active hD h1).2 z hz'
       have he : ∀ t : Fin X.card, ∃ p : I.G_cap.XYPath X I.Ω.toFinset,
-          p.walk.support = (P ⟨t.1, by omega⟩).walk.support.map (D.psiFromAlgo hD) := by
+          p.walk.support = (P ⟨t.1, by wr_omega⟩).walk.support.map (D.psiFromAlgo hD) := by
         intro t
-        let pt := P ⟨t.1, by omega⟩
+        let pt := P ⟨t.1, by wr_omega⟩
         obtain ⟨w, hw⟩ := hwalk_from pt.walk
         have hs : D.psiFromAlgo hD pt.start ∈ X := by
           obtain ⟨x, hx, hxEq⟩ := Finset.mem_image.mp pt.start_mem
@@ -1232,7 +1232,7 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
         have hf : D.psiFromAlgo hD pt.finish ∈ I.Ω.toFinset := by
           have hlt : pt.finish < D.baseG := by
             have h1 : pt.finish < D.J.n := hD.2.1.2.2 pt.finish (List.mem_toFinset.mp pt.finish_mem)
-            unfold baseG; omega
+            unfold baseG; wr_omega
           rw [D.psiFromAlgo_of_lt_baseG hD hlt]; exact pt.finish_mem
         have hnd : w.support.Nodup := by
           rw [hw]
@@ -1248,9 +1248,9 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
       obtain ⟨b, hb, hab⟩ := hvj
       have hba : b = a := by
         have := congrArg (D.psiToAlgo hD) hab
-        rwa [D.psiToAlgo_psiFromAlgo hD (hact_walk (P ⟨j.1, by omega⟩).walk (hX'sub (P _).start_mem) b hb),
-             D.psiToAlgo_psiFromAlgo hD (hact_walk (P ⟨i.1, by omega⟩).walk (hX'sub (P _).start_mem) a ha)] at this
-      exact hPdisj ⟨i.1, by omega⟩ ⟨j.1, by omega⟩ (fun h => hij (Fin.ext (Fin.mk.inj h))) a ha (hba ▸ hb)
+        rwa [D.psiToAlgo_psiFromAlgo hD (hact_walk (P ⟨j.1, by wr_omega⟩).walk (hX'sub (P _).start_mem) b hb),
+             D.psiToAlgo_psiFromAlgo hD (hact_walk (P ⟨i.1, by wr_omega⟩).walk (hX'sub (P _).start_mem) a ha)] at this
+      exact hPdisj ⟨i.1, by wr_omega⟩ ⟨j.1, by wr_omega⟩ (fun h => hij (Fin.ext (Fin.mk.inj h))) a ha (hba ▸ hb)
   -- `setTorso` adjacency equivalence on `B_I ↔ B_cap`:
   have htorso_iff : ∀ u ∈ B_I, ∀ v ∈ B_I,
       (setTorso D.G_cap_algo B_cap).Adj (D.psiToAlgo hD u) (D.psiToAlgo hD v) ↔
@@ -1344,7 +1344,7 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
       obtain ⟨x, hxU, rfl⟩ := Finset.mem_image.mp hyU'
       have hy_lt : D.psiToAlgo hD x < D.baseG := by
         have h1 : D.psiToAlgo hD x < D.J.n := hD.2.1.2.2 _ (List.mem_toFinset.mp hyΩ)
-        unfold baseG; omega
+        unfold baseG; wr_omega
       have hxe : x = D.psiToAlgo hD x := by
         calc x = D.psiFromAlgo hD (D.psiToAlgo hD x) := (hinv_BI x (hUB hxU)).2.symm
           _ = D.psiToAlgo hD x := D.psiFromAlgo_of_lt_baseG hD hy_lt
@@ -1367,13 +1367,13 @@ theorem disk_bag_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset 
       have hbB := (Finset.mem_filter.mp hb).1
       rw [← hinv_B a haB, ← hinv_B b hbB, hab]
     have hle := Finset.card_le_card himg
-    omega
+    wr_omega
   -- `C ∪ C' ⊆ B_cap` via `CC'_subset_B_cap` on `B_I`!
   obtain ⟨hCI, hC'I⟩ := CC'_subset_B_cap I hBI_link
   have hC_sub : ∀ v ∈ D.C, v ∈ B_cap := fun v hv => by
     have hvI : v ∈ B_I := hCI v (D.C_eq hD ▸ hv)
     have hv_lt : v < D.baseG := by
-      have h1 : v < D.J.n := I.C_lt (D.C_eq hD ▸ hv); unfold baseG; omega
+      have h1 : v < D.J.n := I.C_lt (D.C_eq hD ▸ hv); unfold baseG; wr_omega
     simpa [D.psiToAlgo_of_lt_baseG hD hv_lt] using (hinv_BI v hvI).1
   have hC'_sub : ∀ v ∈ D.C', v ∈ B_cap := fun v hv => by
     have hvI : v ∈ B_I := hC'I v (D.C'_eq hD ▸ hv)

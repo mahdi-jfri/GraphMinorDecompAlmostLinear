@@ -90,12 +90,12 @@ structure LcRunCropFacts (idx : Lemma107Idx) : Prop where
       lastIdxInMask (markListMask idx.S.graph.n Ω_raw)
         (if h : idx.r + j < idx.K then idx.P ⟨idx.r + j, h⟩ else ⟨[], []⟩).verts) ∧
     (∀ j (hj : j < idx.r),
-      cr.bX0.getD j 0 < (idx.P ⟨j, by omega⟩).verts.length ∧
-      cr.bY0.getD j 0 < (idx.P ⟨idx.r + j, by omega⟩).verts.length) ∧
-    cr.x0 = (idx.P ⟨0, by omega⟩).verts.getD (cr.bX0.getD 0 0) 0 ∧
-    cr.xLast = (idx.P ⟨idx.r - 1, by omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0 ∧
-    cr.yFirst = (idx.P ⟨idx.r, by omega⟩).verts.getD (cr.bY0.getD 0 0) 0 ∧
-    cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0 ∧
+      cr.bX0.getD j 0 < (idx.P ⟨j, by wr_omega⟩).verts.length ∧
+      cr.bY0.getD j 0 < (idx.P ⟨idx.r + j, by wr_omega⟩).verts.length) ∧
+    cr.x0 = (idx.P ⟨0, by wr_omega⟩).verts.getD (cr.bX0.getD 0 0) 0 ∧
+    cr.xLast = (idx.P ⟨idx.r - 1, by wr_omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0 ∧
+    cr.yFirst = (idx.P ⟨idx.r, by wr_omega⟩).verts.getD (cr.bY0.getD 0 0) 0 ∧
+    cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by wr_omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0 ∧
     cr.sideOut_g.getD idx.T.outerFlag.1 0 = 1 ∧
     cr.outer_out = (oldToNewTable idx.T.map.toMap cr.sideOut_g).getD idx.T.outerFlag.1 0 ∧
     cr.hole_out = (oldToNewTable idx.T.map.toMap cr.sideOut_g).getD
@@ -215,36 +215,36 @@ private lemma lcRunCrop_bank_order (idx : Lemma107Idx)
     (hcr_Ω : cr.Ω_g = cc.rc.Ω_g)
     (hbX0 : ∀ j : Fin idx.r, cr.bX0.getD j.1 0 = cc.bX0 j)
     (hbY0 : ∀ j : Fin idx.r, cr.bY0.getD j.1 0 = cc.bY0 j)
-    (hx0 : cr.x0 = (idx.P ⟨0, by omega⟩).verts.getD (cr.bX0.getD 0 0) 0)
-    (hxL : cr.xLast = (idx.P ⟨idx.r - 1, by omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0)
-    (hyF : cr.yFirst = (idx.P ⟨idx.r, by omega⟩).verts.getD (cr.bY0.getD 0 0) 0)
-    (hyL : cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0) :
+    (hx0 : cr.x0 = (idx.P ⟨0, by wr_omega⟩).verts.getD (cr.bX0.getD 0 0) 0)
+    (hxL : cr.xLast = (idx.P ⟨idx.r - 1, by wr_omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0)
+    (hyF : cr.yFirst = (idx.P ⟨idx.r, by wr_omega⟩).verts.getD (cr.bY0.getD 0 0) 0)
+    (hyL : cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by wr_omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0) :
     let L := cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)
     L.idxOf cr.xLast < L.idxOf cr.yFirst ∧ L.idxOf cr.yFirst < L.idxOf cr.yLast ∧
     L.idxOf cr.yLast < L.length := by
-  have hr_pos : 0 < idx.r := by omega
+  have hr_pos : 0 < idx.r := by wr_omega
   let blk : Fin ((BandKind.letter .crosscap).blocks * idx.r) → Fin idx.K :=
     fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩
-  have hfin0 : (⟨0, by omega⟩ : Fin idx.K) = letterBlkX blk ⟨0, hr_pos⟩ :=
+  have hfin0 : (⟨0, by wr_omega⟩ : Fin idx.K) = letterBlkX blk ⟨0, hr_pos⟩ :=
     Fin.ext (by simp [letterBlkX, blk])
-  have hfin1 : (⟨idx.r - 1, by omega⟩ : Fin idx.K) = letterBlkX blk ⟨idx.r - 1, by omega⟩ :=
+  have hfin1 : (⟨idx.r - 1, by wr_omega⟩ : Fin idx.K) = letterBlkX blk ⟨idx.r - 1, by wr_omega⟩ :=
     Fin.ext (by simp [letterBlkX, blk])
-  have hfin2 : (⟨idx.r, by omega⟩ : Fin idx.K) = letterBlkY blk ⟨0, hr_pos⟩ :=
+  have hfin2 : (⟨idx.r, by wr_omega⟩ : Fin idx.K) = letterBlkY blk ⟨0, hr_pos⟩ :=
     Fin.ext (by simp [letterBlkY, blk])
-  have hfin3 : (⟨idx.r + (idx.r - 1), by omega⟩ : Fin idx.K) = letterBlkY blk ⟨idx.r - 1, by omega⟩ :=
+  have hfin3 : (⟨idx.r + (idx.r - 1), by wr_omega⟩ : Fin idx.K) = letterBlkY blk ⟨idx.r - 1, by wr_omega⟩ :=
     Fin.ext (by simp [letterBlkY, blk])
   have hx0_eq : cr.x0 = cc.lcr.x0_v := by
     rw [hx0, cc.lcr.hx0_v, hbX0 ⟨0, hr_pos⟩, hfin0]
     exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbX0 ⟨0, hr_pos⟩))
-  have hxL_eq : cr.xLast = (idx.P (letterBlkX blk ⟨idx.r - 1, by omega⟩)).verts[cc.bX0 ⟨idx.r - 1, by omega⟩]'(Nat.lt_of_succ_lt (cc.lcr.hbX0 ⟨idx.r - 1, by omega⟩)) := by
-    rw [hxL, hbX0 ⟨idx.r - 1, by omega⟩, hfin1]
-    exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbX0 ⟨idx.r - 1, by omega⟩))
+  have hxL_eq : cr.xLast = (idx.P (letterBlkX blk ⟨idx.r - 1, by wr_omega⟩)).verts[cc.bX0 ⟨idx.r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (cc.lcr.hbX0 ⟨idx.r - 1, by wr_omega⟩)) := by
+    rw [hxL, hbX0 ⟨idx.r - 1, by wr_omega⟩, hfin1]
+    exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbX0 ⟨idx.r - 1, by wr_omega⟩))
   have hyF_eq : cr.yFirst = (idx.P (letterBlkY blk ⟨0, hr_pos⟩)).verts[cc.bY0 ⟨0, hr_pos⟩]'(Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨0, hr_pos⟩)) := by
     rw [hyF, hbY0 ⟨0, hr_pos⟩, hfin2]
     exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨0, hr_pos⟩))
-  have hyL_eq : cr.yLast = (idx.P (letterBlkY blk ⟨idx.r - 1, by omega⟩)).verts[cc.bY0 ⟨idx.r - 1, by omega⟩]'(Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨idx.r - 1, by omega⟩)) := by
-    rw [hyL, hbY0 ⟨idx.r - 1, by omega⟩, hfin3]
-    exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨idx.r - 1, by omega⟩))
+  have hyL_eq : cr.yLast = (idx.P (letterBlkY blk ⟨idx.r - 1, by wr_omega⟩)).verts[cc.bY0 ⟨idx.r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨idx.r - 1, by wr_omega⟩)) := by
+    rw [hyL, hbY0 ⟨idx.r - 1, by wr_omega⟩, hfin3]
+    exact List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (cc.lcr.hbY0 ⟨idx.r - 1, by wr_omega⟩))
   dsimp only
   rw [hcr_Ω, hx0_eq, hxL_eq, hyF_eq, hyL_eq]
   exact cc.lcr.hidx_xy
@@ -290,8 +290,8 @@ private lemma lcRunCrop_path_in_mask (idx : Lemma107Idx)
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
       simp only [List.length_take, List.length_drop] at hk
       simp only [Path.subpath, List.mem_map, List.mem_range]
-      refine ⟨k, by omega, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getElem_drop]
+      refine ⟨k, by wr_omega, ?_⟩
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getElem_drop]
     rw [← hpush] at hsub_v
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hsub_v
     have hult : u < cc.rc.S_g.graph.n := hQsub_path.2.2.2.1 u hu
@@ -305,8 +305,8 @@ private lemma lcRunCrop_path_in_mask (idx : Lemma107Idx)
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp he
       simp only [List.length_take, List.length_drop] at hk
       simp only [Path.subpath, List.mem_map, List.mem_range]
-      refine ⟨k, by omega, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getElem_drop]
+      refine ⟨k, by wr_omega, ?_⟩
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getElem_drop]
     rw [← hpush] at hsub_e
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hsub_e
     have hult : u < cc.rc.S_g.graph.m := by
@@ -331,14 +331,14 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
   have h2r : 2 * idx.r ≤ idx.K := by simpa [letterCross_blocks] using hK
   have hDge : 1 ≤ wallBandStepD idx.p := by
     have := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
-    have : 1 ≤ Wall.lemma106A idx.p := by unfold Wall.lemma106A; omega
-    change 1 ≤ bandStepD Wall.lemma106A Wall.lemma106L idx.p; omega
+    have : 1 ≤ Wall.lemma106A idx.p := by unfold Wall.lemma106A; wr_omega
+    change 1 ≤ bandStepD Wall.lemma106A Wall.lemma106L idx.p; wr_omega
   have hr2 : 2 ≤ idx.r := by
     have : 1 * 10 ≤ wallBandStepD idx.p * idx.n := Nat.mul_le_mul hDge hn10
-    omega
-  have hr_pos : 0 < idx.r := by omega
+    wr_omega
+  have hr_pos : 0 < idx.r := by wr_omega
   have hg_lt : idx.c + Wall.lemma106L idx.p + 1 < idx.s := bandStep_g_lt hn10 hc_room
-  have hr0_lt : idx.c + 1 < idx.s := by omega
+  have hr0_lt : idx.c + 1 < idx.s := by wr_omega
   let g_fin : Fin idx.s := ⟨idx.c + Wall.lemma106L idx.p + 1, hg_lt⟩
   let r0_fin : Fin idx.s := ⟨idx.c + 1, hr0_lt⟩
   let blk : Fin ((BandKind.letter .crosscap).blocks * idx.r) → Fin idx.K :=
@@ -371,7 +371,7 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     rw [dite_eq_left hr0_lt]
     exact traceCycleDet_eq_fullTrace T idx.hR (idx.hN.grounded r0_fin) (idx.hN.avoids_center r0_fin)
   -- Single-pass unpack of `letterCrossCropDet idx`:
-  set cr := letterCrossCropDet idx
+  wr_set cr := letterCrossCropDet idx
   have hunp := lcRunCrop_det_unpack idx F_g F_r0 hr0_lt hrawG hrawR0
   change cr = _ at hunp
   let Ω_raw := F_g.map fun z => M.labN z.1 - 1
@@ -388,15 +388,15 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
   have hcr_bY0 : cr.bY0 = (List.range idx.r).map fun j =>
       lastIdxInMask (markListMask G.n Ω_raw) (if h : idx.r + j < idx.K then idx.P ⟨idx.r + j, h⟩ else ⟨[], []⟩).verts := by
     rw [hunp]
-  have hcr_x0 : cr.x0 = (idx.P ⟨0, by omega⟩).verts.getD (cr.bX0.getD 0 0) 0 := by
-    rw [hunp]; dsimp only; rw [dite_eq_left (by omega)]
-  have hcr_xLast : cr.xLast = (idx.P ⟨idx.r - 1, by omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0 := by
-    rw [hunp]; dsimp only; rw [dite_eq_left (by omega)]
-  have hcr_yFirst : cr.yFirst = (idx.P ⟨idx.r, by omega⟩).verts.getD (cr.bY0.getD 0 0) 0 := by
+  have hcr_x0 : cr.x0 = (idx.P ⟨0, by wr_omega⟩).verts.getD (cr.bX0.getD 0 0) 0 := by
+    rw [hunp]; dsimp only; rw [dite_eq_left (by wr_omega)]
+  have hcr_xLast : cr.xLast = (idx.P ⟨idx.r - 1, by wr_omega⟩).verts.getD (cr.bX0.getD (idx.r - 1) 0) 0 := by
+    rw [hunp]; dsimp only; rw [dite_eq_left (by wr_omega)]
+  have hcr_yFirst : cr.yFirst = (idx.P ⟨idx.r, by wr_omega⟩).verts.getD (cr.bY0.getD 0 0) 0 := by
     rw [hunp]; dsimp only
-    rw [show idx.r + 0 = idx.r from Nat.add_zero idx.r, dite_eq_left (by omega)]
-  have hcr_yLast : cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0 := by
-    rw [hunp]; dsimp only; rw [dite_eq_left (by omega)]
+    rw [show idx.r + 0 = idx.r from Nat.add_zero idx.r, dite_eq_left (by wr_omega)]
+  have hcr_yLast : cr.yLast = (idx.P ⟨idx.r + (idx.r - 1), by wr_omega⟩).verts.getD (cr.bY0.getD (idx.r - 1) 0) 0 := by
+    rw [hunp]; dsimp only; rw [dite_eq_left (by wr_omega)]
   have hcr_Γ : cr.Γ_gFlags = Γ_g_fin.map Fin.val := by
     dsimp only [Γ_g_fin, Γ_dir]; rw [hunp]
   have hcr_Ω : cr.Ω_g = Γ_g_fin.map (fun z => M.labN z.1 - 1) := by
@@ -533,7 +533,7 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
       (cc.rc.hΓ_eq ▸ (onDiskSide_or_onOuterSide_posTrace T idx.hR idx.hN g_fin).1)
       (cc.rc.hΓ_eq ▸ (onDiskSide_or_onOuterSide_posTrace T idx.hR idx.hN g_fin).2.1)).1
   refine ⟨hp5, hn10, hs, hr_pos, hg_lt, hr0_lt, h2r, hL_len, T.valid, T.sphere,
-    by have := hCyl.1; omega,
+    by have := hCyl.1; wr_omega,
     (idx.hN.grounded g_fin).1.2.1, (idx.hN.grounded g_fin).1.2.2.2.2.1,
     fun e he => by
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
@@ -561,7 +561,7 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have hx := cc.lcr.hbX0 ⟨j, hj⟩
     have hy := cc.lcr.hbY0 ⟨j, hj⟩
     simp only [letterBlkX, letterBlkY] at hx hy
-    exact ⟨by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega⟩
   · intro e he
     have he_lt := ((mem_ascCompactList G.m cr.eMask_g e).mp (hcr_keptE ▸ he)).1
     have he_nz := ((mem_ascCompactList G.m cr.eMask_g e).mp (hcr_keptE ▸ he)).2
@@ -582,7 +582,7 @@ theorem lcRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have hlt_rg : r0_fin < g_fin := by
       show idx.c + 1 < idx.c + Wall.lemma106L idx.p + 1
       have : 0 < Wall.lemma106L idx.p := by simp [Wall.lemma106L]
-      omega
+      wr_omega
     have hpart := T.lemma_10_3_part1 idx.hR hCyl idx.arcChoice idx.hN hlt_rg
     obtain ⟨_, _, _, hV_union, _, _, _, _, _⟩ :=
       T.inner_outer_partition idx.hR hCyl idx.arcChoice hFg_cyc (idx.hN.separates g_fin)

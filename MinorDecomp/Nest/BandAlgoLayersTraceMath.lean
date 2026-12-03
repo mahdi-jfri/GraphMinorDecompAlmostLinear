@@ -50,16 +50,16 @@ private lemma cycle_arc_stays_in_cell {G : Graph} {M : NodeMap} {cs : List Cell}
   let L := D.verts.length
   let dist := if a.1 < b.1 then b.1 - a.1 else b.1 + L - a.1
   have hdist_pos : 0 < dist := by
-    dsimp [dist, L]; split_ifs <;> have := a.2 <;> have := b.2 <;> omega
+    dsimp [dist, L]; split_ifs <;> have := a.2 <;> have := b.2 <;> wr_omega
   have hdist_lt : dist < L := by
     dsimp [dist, L]; split_ifs with h
-    · have := b.2; omega
+    · have := b.2; wr_omega
     · have : a.1 ≠ b.1 := fun heq => hab (Fin.ext heq)
-      have := a.2; have := b.2; omega
+      have := a.2; have := b.2; wr_omega
   have hmod_b : (a.1 + dist) % L = b.1 := by
     dsimp [dist]; split_ifs with h
-    · rw [show a.1 + (b.1 - a.1) = b.1 by omega, Nat.mod_eq_of_lt b.2]
-    · rw [show a.1 + (b.1 + L - a.1) = b.1 + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt b.2]
+    · rw [show a.1 + (b.1 - a.1) = b.1 by wr_omega, Nat.mod_eq_of_lt b.2]
+    · rw [show a.1 + (b.1 + L - a.1) = b.1 + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt b.2]
   have hedge_verts : ∀ (j : ℕ) (hj : j < L) (k' : Fin cs.length),
       D.edges[j]'(hD.2.1.symm ▸ hj) ∈ cs[k'].edges →
       D.verts[j]'hj ∈ cs[k'].verts ∧ D.verts[(j + 1) % L]'(Nat.mod_lt _ hD.1) ∈ cs[k'].verts := by
@@ -82,7 +82,7 @@ private lemma cycle_arc_stays_in_cell {G : Graph} {M : NodeMap} {cs : List Cell}
         D.edges[a.1]'(hD.2.1.symm ▸ a.2) by congr 1) ▸ he0
     | succ d ih =>
       intro hd
-      have hed := ih (by omega)
+      have hed := ih (by wr_omega)
       have hv_in_k : D.verts[(a.1 + (d + 1)) % L]'(Nat.mod_lt _ hD.1) ∈ cs[k].verts := by
         have h2 := (hedge_verts ((a.1 + d) % L) (Nat.mod_lt _ hD.1) k hed).2
         have hmod : ((a.1 + d) % L + 1) % L = (a.1 + (d + 1)) % L := by
@@ -94,12 +94,12 @@ private lemma cycle_arc_stays_in_cell {G : Graph} {M : NodeMap} {cs : List Cell}
         (hedge_verts ((a.1 + (d + 1)) % L) (Nat.mod_lt _ hD.1) k' hk').1
       by_cases hkk' : k' = k
       · exact hkk' ▸ hk'
-      · exact absurd (hcell_sh k' k hkk' _ hv_in_k' hv_in_k) (hmid (d + 1) (by omega) hd)
+      · exact absurd (hcell_sh k' k hkk' _ hv_in_k' hv_in_k) (hmid (d + 1) (by wr_omega) hd)
   have hfirst := (hedge_verts a.1 a.2 k he0).1
-  have hlast_e := hstay (dist - 1) (by omega)
+  have hlast_e := hstay (dist - 1) (by wr_omega)
   have hlast := (hedge_verts ((a.1 + (dist - 1)) % L) (Nat.mod_lt _ hD.1) k hlast_e).2
   have hmod_last : ((a.1 + (dist - 1)) % L + 1) % L = b.1 := by
-    rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, show a.1 + (dist - 1) + 1 = a.1 + dist by omega,
+    rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, show a.1 + (dist - 1) + 1 = a.1 + dist by wr_omega,
       hmod_b]
   exact ⟨hfirst, by simpa [hmod_last] using hlast⟩
 
@@ -109,10 +109,10 @@ private lemma nodeIdxs_mid_not_node {G : Graph} {M : NodeMap} {D : Cycle} (hD : 
     (hcomp : ∀ q : Fin D.verts.length, M.IsNode D.verts[q] → q ∈ nodeIdxs)
     (t : Fin nodeIdxs.length) :
     let a := nodeIdxs[t]
-    let b := nodeIdxs[(t.1 + 1) % nodeIdxs.length]'(Nat.mod_lt _ (by omega))
+    let b := nodeIdxs[(t.1 + 1) % nodeIdxs.length]'(Nat.mod_lt _ (by wr_omega))
     ∀ d : ℕ, 0 < d → d < (if a.1 < b.1 then b.1 - a.1 else b.1 + D.verts.length - a.1) →
       ¬ M.IsNode (D.verts[(a.1 + d) % D.verts.length]'(Nat.mod_lt _ hD.1)) := by
-  have hKpos : 0 < nodeIdxs.length := by omega
+  have hKpos : 0 < nodeIdxs.length := by wr_omega
   intro a b d hd1 hd2 hnode
   let q : Fin D.verts.length := ⟨(a.1 + d) % D.verts.length, Nat.mod_lt _ hD.1⟩
   have hq_mem : q ∈ nodeIdxs := hcomp q hnode
@@ -123,10 +123,10 @@ private lemma nodeIdxs_mid_not_node {G : Graph} {M : NodeMap} {D : Cycle} (hD : 
       dsimp [b]; congr 1; exact Nat.mod_eq_of_lt htlast
     have hab_lt : a.1 < b.1 := hb_eq ▸ hmono t ⟨t.1 + 1, htlast⟩ (by simp [Fin.lt_def])
     have hd_lt : d < b.1 - a.1 := by simpa [hab_lt] using hd2
-    have hq_val : (a.1 + d) % D.verts.length = a.1 + d := Nat.mod_eq_of_lt (by have := b.2; omega)
-    have h1 : (nodeIdxs[t]).1 < (nodeIdxs[r]'hr).1 := by rw [hqr_val, hq_val]; dsimp [a]; omega
+    have hq_val : (a.1 + d) % D.verts.length = a.1 + d := Nat.mod_eq_of_lt (by have := b.2; wr_omega)
+    have h1 : (nodeIdxs[t]).1 < (nodeIdxs[r]'hr).1 := by rw [hqr_val, hq_val]; dsimp [a]; wr_omega
     have h2 : (nodeIdxs[r]'hr).1 < (nodeIdxs[t.1 + 1]'htlast).1 := by
-      rw [hqr_val, hq_val, ← hb_eq]; omega
+      rw [hqr_val, hq_val, ← hb_eq]; wr_omega
     have hr_gt : t.1 < r := by
       by_contra hle
       rcases eq_or_lt_of_le (not_lt.mp hle) with rfl | hlt
@@ -137,29 +137,29 @@ private lemma nodeIdxs_mid_not_node {G : Graph} {M : NodeMap} {D : Cycle} (hD : 
       rcases eq_or_lt_of_le (not_lt.mp hge) with rfl | hlt
       · exact Nat.lt_irrefl _ h2
       · exact Nat.lt_asymm h2 (hmono ⟨t.1 + 1, htlast⟩ ⟨r, hr⟩ hlt)
-    omega
-  · have ht_eq : t.1 + 1 = nodeIdxs.length := by omega
+    wr_omega
+  · have ht_eq : t.1 + 1 = nodeIdxs.length := by wr_omega
     have hb_eq : b = nodeIdxs[0]'hKpos := by dsimp [b]; congr 1; rw [ht_eq, Nat.mod_self]
-    have hba_lt : b.1 < a.1 := hb_eq ▸ hmono ⟨0, hKpos⟩ t (by simp [Fin.lt_def]; omega)
-    have hnot_lt : ¬ a.1 < b.1 := by omega
+    have hba_lt : b.1 < a.1 := hb_eq ▸ hmono ⟨0, hKpos⟩ t (by simp [Fin.lt_def]; wr_omega)
+    have hnot_lt : ¬ a.1 < b.1 := by wr_omega
     have hd_lt : d < b.1 + D.verts.length - a.1 := by simpa [hnot_lt] using hd2
     have hr_ge0 : (nodeIdxs[0]'hKpos).1 ≤ (nodeIdxs[r]'hr).1 := by
       rcases Nat.eq_zero_or_pos r with rfl | hrpos
       · exact le_rfl
-      · exact le_of_lt (hmono ⟨0, hKpos⟩ ⟨r, hr⟩ (by simp [Fin.lt_def]; omega))
+      · exact le_of_lt (hmono ⟨0, hKpos⟩ ⟨r, hr⟩ (by simp [Fin.lt_def]; wr_omega))
     have hr_let : (nodeIdxs[r]'hr).1 ≤ a.1 := by
       by_cases hrt : r = t.1
       · subst hrt; exact le_rfl
-      · exact le_of_lt (hmono ⟨r, hr⟩ t (by simp [Fin.lt_def]; omega))
+      · exact le_of_lt (hmono ⟨r, hr⟩ t (by simp [Fin.lt_def]; wr_omega))
     by_cases hwrap : a.1 + d < D.verts.length
     · have hq_val : (a.1 + d) % D.verts.length = a.1 + d := Nat.mod_eq_of_lt hwrap
-      rw [hq_val] at hqr_val; omega
+      rw [hq_val] at hqr_val; wr_omega
     · have hq_val : (a.1 + d) % D.verts.length = a.1 + d - D.verts.length := by
         have haL : a.1 < D.verts.length := a.2
         have hbL : b.1 < D.verts.length := b.2
-        conv_lhs => rw [show a.1 + d = (a.1 + d - D.verts.length) + D.verts.length by omega]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      rw [hq_val] at hqr_val; rw [hb_eq] at hba_lt hd_lt; omega
+        conv_lhs => rw [show a.1 + d = (a.1 + d - D.verts.length) + D.verts.length by wr_omega]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      rw [hq_val] at hqr_val; rw [hb_eq] at hba_lt hd_lt; wr_omega
 
 private lemma nodeIdxs_chords_disj {G : Graph} {M : NodeMap} {cs : List Cell}
     (refs : ∀ k : Fin cs.length, CellRefinement M cs[k])
@@ -172,11 +172,11 @@ private lemma nodeIdxs_chords_disj {G : Graph} {M : NodeMap} {cs : List Cell}
     (hidx_inj : Function.Injective fun t : Fin nodeIdxs.length => nodeIdxs[t])
     (kOf : Fin nodeIdxs.length → Fin cs.length)
     (hch_ports : ∀ t : Fin nodeIdxs.length,
-      let nxt : Fin nodeIdxs.length := ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by omega)⟩
+      let nxt : Fin nodeIdxs.length := ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by wr_omega)⟩
       D.verts[nodeIdxs[t]] ∈ cs[kOf t].ports ∧ D.verts[nodeIdxs[nxt]] ∈ cs[kOf t].ports ∧
       D.verts[nodeIdxs[t]] ≠ D.verts[nodeIdxs[nxt]]) :
     let nxt (t : Fin nodeIdxs.length) : Fin nodeIdxs.length :=
-      ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by omega)⟩
+      ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by wr_omega)⟩
     ∀ s t : Fin nodeIdxs.length, s ≠ t →
       ¬ M.SameEdge
         ((refs (kOf s)).chord D.verts[nodeIdxs[s]] D.verts[nodeIdxs[nxt s]])
@@ -208,10 +208,10 @@ private lemma nodeIdxs_chords_disj {G : Graph} {M : NodeMap} {cs : List Cell}
           rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.add_assoc]
         rw [← hstep, ← h1v, h2v]
       by_cases ht2 : t.1 + 2 < nodeIdxs.length
-      · rw [Nat.mod_eq_of_lt ht2] at hmod; omega
+      · rw [Nat.mod_eq_of_lt ht2] at hmod; wr_omega
       · conv_lhs at hmod =>
-          rw [show t.1 + 2 = (t.1 + 2 - nodeIdxs.length) + nodeIdxs.length by omega]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hmod; omega
+          rw [show t.1 + 2 = (t.1 + 2 - nodeIdxs.length) + nodeIdxs.length by wr_omega]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at hmod; wr_omega
   · exact hcell_chords (kOf s) (kOf t) hk _ has _ hbs habs _ hat _ hbt habt hse
 
 private lemma trace_onCycle_unique_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
@@ -241,14 +241,14 @@ private lemma trace_onCycle_unique_core {G : Graph} {M : NodeMap} (hM : M.IsVali
     (∀ z : Fin M.F, M.OnCycle Γ₁ z ↔ M.OnCycle Γ₂ z) ∧
     (∀ a b : Fin M.F, M.SameFaceSide Γ₁ a b ↔ M.SameFaceSide Γ₂ a b) := by
   classical
-  have hK3 : 3 ≤ nodeIdxs.length := by omega
-  have hKpos : 0 < nodeIdxs.length := by omega
+  have hK3 : 3 ≤ nodeIdxs.length := by wr_omega
+  have hKpos : 0 < nodeIdxs.length := by wr_omega
   have hidx_inj : Function.Injective (fun t : Fin nodeIdxs.length => nodeIdxs[t]) := fun i j hij => by
     by_contra hne
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with h | h
     · exact Nat.ne_of_lt (hidx_mono i j h) (congrArg Fin.val hij)
     · exact Nat.ne_of_lt (hidx_mono j i h) (congrArg Fin.val hij.symm)
-  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by omega) hidx_mono hidx_comp
+  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by wr_omega) hidx_mono hidx_comp
   have hcells_cov_unique : ∀ e, (∃ c ∈ cs, e ∈ c.edges) →
       ∃ k : Fin cs.length, e ∈ cs[k].edges ∧ ∀ k' : Fin cs.length, e ∈ cs[k'].edges → k' = k := by
     rintro e ⟨c, hc, he⟩
@@ -271,8 +271,8 @@ private lemma trace_onCycle_unique_core {G : Graph} {M : NodeMap} (hM : M.IsVali
   have hne_nxt : ∀ t : Fin nodeIdxs.length, nodeIdxs[t] ≠ nodeIdxs[nxt t] := fun t heq => by
     have h2 : t.1 = (t.1 + 1) % nodeIdxs.length := congrArg Fin.val (hidx_inj heq)
     by_cases ht : t.1 + 1 < nodeIdxs.length
-    · rw [Nat.mod_eq_of_lt ht] at h2; omega
-    · rw [show t.1 + 1 = nodeIdxs.length by omega, Nat.mod_self] at h2; omega
+    · rw [Nat.mod_eq_of_lt ht] at h2; wr_omega
+    · rw [show t.1 + 1 = nodeIdxs.length by wr_omega, Nat.mod_self] at h2; wr_omega
   let ch (t : Fin nodeIdxs.length) : Fin M.F :=
     (refs (kOf t)).chord D.verts[nodeIdxs[t]] D.verts[nodeIdxs[nxt t]]
   have hch_on1 : ∀ t : Fin nodeIdxs.length, M.OnCycle Γ₁ (ch t) := fun t =>
@@ -398,7 +398,7 @@ theorem bandSphere_masks_unique {G : Graph} {n : ℕ} (B : BandSphere G n)
           v ∈ B.cells[k].verts} = B.coreV ∧
       {e | ∃ k : Fin B.cells.length, onChosenSide B.M.toMap Γ' B.fOpen (B.refs k).faceA ∧
           e ∈ B.cells[k].edges} = B.coreE) := by
-  have hBlen : 3 ≤ (B.Γ i).length := by have := B.Γ_len i; omega
+  have hBlen : 3 ≤ (B.Γ i).length := by have := B.Γ_len i; wr_omega
   have hBlab : ∀ c ∈ B.Γ i, ∃ v, B.M.lab c = some v := fun c hc => by
     obtain ⟨⟨v, _, hv⟩, _⟩ := B.Γ_lab i c hc; exact ⟨v, hv⟩
   obtain ⟨honC, hsfs⟩ := trace_onCycle_unique B.valid B.refs B.cell_chords B.cell_edges
@@ -477,7 +477,7 @@ private lemma traceCycleDet_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
       a ≠ b → chordFn k.1 a b = ((refs k).chord a b).1) :
     ∃ (Γ_det : List (Fin M.F)) (hΓ : Γ_det.length = nodeIdxs.length),
       (∀ t : Fin nodeIdxs.length,
-        let nxt : Fin nodeIdxs.length := ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by omega)⟩
+        let nxt : Fin nodeIdxs.length := ⟨(t.1 + 1) % nodeIdxs.length, Nat.mod_lt _ (by wr_omega)⟩
         (Γ_det[t.1]'(hΓ.symm ▸ t.2)).1 =
           chordFn (edgeCell (D.edges.getD (nodeIdxs[t]).1 0))
             (D.verts.getD (nodeIdxs[t]).1 0)
@@ -486,8 +486,8 @@ private lemma traceCycleDet_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
       (∀ z : Fin M.F, M.OnCycle Γ_det z ↔ M.OnCycle Γ z) ∧
       (∀ a b : Fin M.F, M.SameFaceSide Γ_det a b ↔ M.SameFaceSide Γ a b) := by
   classical
-  have hK3 : 3 ≤ nodeIdxs.length := by omega
-  have hKpos : 0 < nodeIdxs.length := by omega
+  have hK3 : 3 ≤ nodeIdxs.length := by wr_omega
+  have hKpos : 0 < nodeIdxs.length := by wr_omega
   have hidx_inj : Function.Injective (fun t : Fin nodeIdxs.length => nodeIdxs[t]) := fun s t hij => by
     by_contra hne
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with h | h
@@ -498,9 +498,9 @@ private lemma traceCycleDet_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
   have hne_nxt : ∀ t : Fin nodeIdxs.length, nodeIdxs[t] ≠ nodeIdxs[nxt t] := fun t heq => by
     have h2 : t.1 = (t.1 + 1) % nodeIdxs.length := congrArg Fin.val (hidx_inj heq)
     by_cases ht : t.1 + 1 < nodeIdxs.length
-    · rw [Nat.mod_eq_of_lt ht] at h2; omega
-    · rw [show t.1 + 1 = nodeIdxs.length by omega, Nat.mod_self] at h2; omega
-  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by omega) hidx_mono hidx_comp
+    · rw [Nat.mod_eq_of_lt ht] at h2; wr_omega
+    · rw [show t.1 + 1 = nodeIdxs.length by wr_omega, Nat.mod_self] at h2; wr_omega
+  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by wr_omega) hidx_mono hidx_comp
   have hcell_of : ∀ t : Fin nodeIdxs.length, ∃ k : Fin cs.length,
       D.edges[(nodeIdxs[t]).1]'(by rw [hD.2.1]; exact (nodeIdxs[t]).2) ∈ cs[k].edges := fun t =>
     hD_cov _ (List.getElem_mem _)
@@ -528,7 +528,7 @@ private lemma traceCycleDet_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
   have hch_disj := nodeIdxs_chords_disj refs hcell_chords hD nodeIdxs hK3 hidx_inj kOf hch_ports
   have hΓlen : Γ_det.length = nodeIdxs.length := List.length_ofFn
   have hΓ_cyc : M.IsCycle Γ_det := by
-    refine ⟨by omega, ?_, ?_, ?_⟩
+    refine ⟨by wr_omega, ?_, ?_, ?_⟩
     · intro s t hst hsv
       have hs : s.1 < nodeIdxs.length := hΓlen ▸ s.2
       have ht : t.1 < nodeIdxs.length := hΓlen ▸ t.2
@@ -557,7 +557,7 @@ private lemma traceCycleDet_core {G : Graph} {M : NodeMap} (hM : M.IsValid)
       have hs : s.1 < nodeIdxs.length := hΓlen ▸ s.2
       let sF : Fin nodeIdxs.length := ⟨s.1, hs⟩
       have hΓs : Γ_det[s] = ch sF := by simp [Γ_det, sF]
-      have hΓn : Γ_det[(s.1 + 1) % Γ_det.length]'(Nat.mod_lt _ (by omega)) = ch (nxt sF) := by
+      have hΓn : Γ_det[(s.1 + 1) % Γ_det.length]'(Nat.mod_lt _ (by wr_omega)) = ch (nxt sF) := by
         simp [Γ_det, nxt, sF]
       rw [hΓs, hΓn]
       exact hM.2.2 _ _ _ (hch_lab sF).2 (hch_lab (nxt sF)).1
@@ -652,7 +652,7 @@ theorem traceCycleDet_spec {G : Graph} {n : ℕ} (B : BandSphere G n) (i : Fin (
     List.mem_filter.mpr ⟨List.mem_finRange q, decide_eq_true hq⟩
   obtain ⟨Γ_det, hΓlen, hΓval, hΓcyc, honC, hsfs⟩ :=
     traceCycleDet_core B.valid B.refs B.cell_chords B.cell_edges B.cell_edisj B.cell_np B.cell_sh
-      hD (B.D_cov i) (by have := B.Γ_len i; omega) (B.Γ_match i)
+      hD (B.D_cov i) (by have := B.Γ_len i; wr_omega) (B.Γ_match i)
       nodeIdxs hBlen hidx_mono hidx_isNode hidx_comp edgeCell chordFn hedgeCell hchordFn
   refine ⟨Γ_det, ?_, hΓcyc, honC, fun z => hsfs z B.fOpen⟩
   apply List.ext_getElem

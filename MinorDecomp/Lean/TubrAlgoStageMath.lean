@@ -98,37 +98,37 @@ lemma HGState.Valid.vDeg_le_numEdges {S : HGState} (hV : S.Valid) {v : ℕ} (hv 
 
 /-- The number of hyperedges is at most the hypergraph size `‖G‖`. -/
 lemma HGraph.edges_card_le_size (G : HGraph ℕ ℕ) : G.edges.card ≤ G.size := by
-  unfold HGraph.size; omega
+  unfold HGraph.size; wr_omega
 
 /-- Helper: `2 ≤ k + 1` and `4 ≤ (k + 1) ^ 2` for `k ≥ 1`. -/
 private lemma four_le_sq_succ {k : ℕ} (hk : 1 ≤ k) : 4 ≤ (k + 1) ^ 2 := by
-  nlinarith
+  wr_nlinarith
 
 /-- Helper: `(k + 1) ^ a ≤ (k + 1) ^ b` for `a ≤ b`. -/
 private lemma pow_succ_mono {k a b : ℕ} (hab : a ≤ b) : (k + 1) ^ a ≤ (k + 1) ^ b :=
-  Nat.pow_le_pow_right (by omega) hab
+  Nat.pow_le_pow_right (by wr_omega) hab
 
 lemma chipS_le_pow {k : ℕ} (hk : 1 ≤ k) : chipS k ≤ (k + 1) ^ (2 * k) := by
   unfold chipS
-  simp only [show k ≠ 0 by omega, ↓reduceIte]
-  calc k ^ (2 * k - 1) ≤ (k + 1) ^ (2 * k - 1) := Nat.pow_le_pow_left (by omega) _
-    _ ≤ (k + 1) ^ (2 * k) := pow_succ_mono (by omega)
+  simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
+  calc k ^ (2 * k - 1) ≤ (k + 1) ^ (2 * k - 1) := Nat.pow_le_pow_left (by wr_omega) _
+    _ ≤ (k + 1) ^ (2 * k) := pow_succ_mono (by wr_omega)
 
 lemma chipH_le_pow {k : ℕ} (hk : 1 ≤ k) : chipH k ≤ (k + 1) ^ (2 * k + 1) := by
   unfold chipH chipU
-  simp only [show k ≠ 0 by omega, ↓reduceIte]
+  simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
   calc 2 * k ^ (2 * k) ≤ (k + 1) * (k + 1) ^ (2 * k) :=
-        Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) _)
+        Nat.mul_le_mul (by wr_omega) (Nat.pow_le_pow_left (by wr_omega) _)
     _ = (k + 1) ^ (2 * k + 1) := by rw [pow_succ, mul_comm]
 
 lemma chipH_add_two_le_pow {k : ℕ} (hk : 1 ≤ k) : chipH k + 2 ≤ (k + 1) ^ (2 * (k + 1)) := by
   have h1 := chipH_le_pow hk
   have h2 : 2 ≤ (k + 1) ^ (2 * k + 1) := by
-    calc 2 ≤ (k + 1) ^ 1 := by simp; omega
-      _ ≤ (k + 1) ^ (2 * k + 1) := pow_succ_mono (by omega)
-  calc chipH k + 2 ≤ (k + 1) ^ (2 * k + 1) + (k + 1) ^ (2 * k + 1) := by omega
+    calc 2 ≤ (k + 1) ^ 1 := by simp; wr_omega
+      _ ≤ (k + 1) ^ (2 * k + 1) := pow_succ_mono (by wr_omega)
+  calc chipH k + 2 ≤ (k + 1) ^ (2 * k + 1) + (k + 1) ^ (2 * k + 1) := by wr_omega
     _ = 2 * (k + 1) ^ (2 * k + 1) := by ring
-    _ ≤ (k + 1) * (k + 1) ^ (2 * k + 1) := Nat.mul_le_mul_right _ (by omega)
+    _ ≤ (k + 1) * (k + 1) ^ (2 * k + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     _ = (k + 1) ^ (2 * (k + 1)) := by ring
 
 /-- `6 * chipH k ≤ ml47S 64 k` for all `k ≥ 1`. -/
@@ -136,11 +136,11 @@ lemma six_chipH_le_ml47S {k : ℕ} (hk : 1 ≤ k) : 6 * chipH k ≤ ml47S tubrSt
   unfold ml47S tubrStageC
   have h6 : 6 ≤ (k + 1) ^ 3 := by
     calc 6 ≤ 2 ^ 3 := by decide
-      _ ≤ (k + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+      _ ≤ (k + 1) ^ 3 := Nat.pow_le_pow_left (by wr_omega) 3
   calc 6 * chipH k ≤ (k + 1) ^ 3 * (k + 1) ^ (2 * k + 1) :=
         Nat.mul_le_mul h6 (chipH_le_pow hk)
-    _ = (k + 1) ^ (2 * k + 4) := by rw [← pow_add]; congr 1; omega
-    _ ≤ (k + 1) ^ (64 * (k + 1)) := pow_succ_mono (by omega)
+    _ = (k + 1) ^ (2 * k + 4) := by rw [← pow_add]; congr 1; wr_omega
+    _ ≤ (k + 1) ^ (64 * (k + 1)) := pow_succ_mono (by wr_omega)
 
 lemma tubrEnumEdgeBound_le_pow {k : ℕ} (hk : 1 ≤ k) :
     tubrEnumEdgeBound (chipH k) k ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := by
@@ -151,42 +151,42 @@ lemma tubrEnumEdgeBound_le_pow {k : ℕ} (hk : 1 ≤ k) :
         ≤ ((k + 1) ^ (2 * (k + 1))) ^ (k + 1) := Nat.pow_le_pow_left (chipH_add_two_le_pow hk) _
       _ = (k + 1) ^ (2 * (k + 1) ^ 2) := by rw [← pow_mul]; congr 1; ring
   calc 2 * (chipH k + 2) ^ (k + 1)
-      ≤ (k + 1) ^ 1 * (k + 1) ^ (2 * (k + 1) ^ 2) := Nat.mul_le_mul (by simp; omega) h1
+      ≤ (k + 1) ^ 1 * (k + 1) ^ (2 * (k + 1) ^ 2) := Nat.mul_le_mul (by simp; wr_omega) h1
     _ = (k + 1) ^ (1 + 2 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-    _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+    _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
 
 lemma tubrEnumT_le_pow {k : ℕ} (hk : 1 ≤ k) :
     tubrEnumT (chipH k) (max 2 k) ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := by
   unfold tubrEnumT
   have hsq : 4 ≤ (k + 1) ^ 2 := four_le_sq_succ hk
-  have hr : max 2 k ≤ k + 1 := by omega
+  have hr : max 2 k ≤ k + 1 := by wr_omega
   have h1 : (chipH k + 1) ^ max 2 k ≤ (k + 1) ^ (2 * (k + 1) ^ 2) := by
     calc (chipH k + 1) ^ max 2 k
         ≤ (chipH k + 2) ^ (k + 1) :=
-          (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) hr)
+          (Nat.pow_le_pow_left (by wr_omega) _).trans (Nat.pow_le_pow_right (by wr_omega) hr)
       _ ≤ ((k + 1) ^ (2 * (k + 1))) ^ (k + 1) := Nat.pow_le_pow_left (chipH_add_two_le_pow hk) _
       _ = (k + 1) ^ (2 * (k + 1) ^ 2) := by rw [← pow_mul]; congr 1; ring
-  have h3 : 3 ≤ (k + 1) ^ 2 := by omega
+  have h3 : 3 ≤ (k + 1) ^ 2 := by wr_omega
   calc 3 * (chipH k + 1) ^ max 2 k
       ≤ (k + 1) ^ 2 * (k + 1) ^ (2 * (k + 1) ^ 2) := Nat.mul_le_mul h3 h1
     _ = (k + 1) ^ (2 + 2 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-    _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+    _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
 
 lemma tubrMainFactor_le_pow {k : ℕ} (hk : 1 ≤ k) :
     10 ^ 7 * tubrMainFactor k 2 ≤ (k + 1) ^ (30 * (k + 1) ^ 2) := by
   unfold tubrMainFactor
   have hsq : 4 ≤ (k + 1) ^ 2 := four_le_sq_succ hk
-  have hexp : 2 * k + 4 * max 2 k + 6 ≤ 12 * (k + 1) := by omega
+  have hexp : 2 * k + 4 * max 2 k + 6 ≤ 12 * (k + 1) := by wr_omega
   have h1 : (chipH k + 2) ^ (2 * k + 4 * max 2 k + 6) ≤ (k + 1) ^ (24 * (k + 1) ^ 2) := by
     calc (chipH k + 2) ^ (2 * k + 4 * max 2 k + 6)
-        ≤ (chipH k + 2) ^ (12 * (k + 1)) := Nat.pow_le_pow_right (by omega) hexp
+        ≤ (chipH k + 2) ^ (12 * (k + 1)) := Nat.pow_le_pow_right (by wr_omega) hexp
       _ ≤ ((k + 1) ^ (2 * (k + 1))) ^ (12 * (k + 1)) :=
           Nat.pow_le_pow_left (chipH_add_two_le_pow hk) _
       _ = (k + 1) ^ (24 * (k + 1) ^ 2) := by rw [← pow_mul]; congr 1; ring
   have h10 : 10 ^ 7 ≤ (k + 1) ^ (6 * (k + 1) ^ 2) := by
     calc 10 ^ 7 ≤ 2 ^ 24 := by decide
-      _ ≤ (k + 1) ^ 24 := Nat.pow_le_pow_left (by omega) 24
-      _ ≤ (k + 1) ^ (6 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ 24 := Nat.pow_le_pow_left (by wr_omega) 24
+      _ ≤ (k + 1) ^ (6 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   calc 10 ^ 7 * (chipH k + 2) ^ (2 * k + 4 * max 2 k + 6)
       ≤ (k + 1) ^ (6 * (k + 1) ^ 2) * (k + 1) ^ (24 * (k + 1) ^ 2) := Nat.mul_le_mul h10 h1
     _ = (k + 1) ^ (30 * (k + 1) ^ 2) := by rw [← pow_add]; congr 1; ring
@@ -206,18 +206,18 @@ lemma tubrMainCost_add_le_ml47Bound (x : StageIn) (hk : 1 ≤ x.k) :
       _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul hF hE
   have h1000 : 1000 ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1) := by
     calc 1000 ≤ 2 ^ 10 := by decide
-      _ ≤ (x.k + 1) ^ 10 := Nat.pow_le_pow_left (by omega) 10
-      _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (x.k + 1) ^ 10 := Nat.pow_le_pow_left (by wr_omega) 10
+      _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) := pow_succ_mono (by wr_omega)
       _ = (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * 1 := (mul_one _).symm
-      _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   calc tubrMainCost x.G.edges.card x.k 2 + 1000
-      ≤ 2 * ((x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1)) := by omega
+      ≤ 2 * ((x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.G.size + 1)) := by wr_omega
     _ = (2 * (x.k + 1) ^ (30 * (x.k + 1) ^ 2)) * (x.G.size + 1) := by ring
     _ ≤ ((x.k + 1) ^ 1 * (x.k + 1) ^ (30 * (x.k + 1) ^ 2)) * (x.G.size + 1) :=
-        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by simp; omega))
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by simp; wr_omega))
     _ = (x.k + 1) ^ (1 + 30 * (x.k + 1) ^ 2) * (x.G.size + 1) := by rw [← pow_add]
     _ ≤ (x.k + 1) ^ (64 * (x.k + 1) ^ 2) * (x.G.size + 1) :=
-        Nat.mul_le_mul_right _ (pow_succ_mono (by omega))
+        Nat.mul_le_mul_right _ (pow_succ_mono (by wr_omega))
 
 /-- Uniform slot lower bound `U = (k + 1)^{60 (k + 1)^2} (‖G‖ + 1) ≤ R / 64`. -/
 lemma stageU_le_slot (x : StageIn) (hk : 1 ≤ x.k)
@@ -227,8 +227,8 @@ lemma stageU_le_slot (x : StageIn) (hk : 1 ≤ x.k)
   have hsq : 4 ≤ (x.k + 1) ^ 2 := four_le_sq_succ hk
   have h64 : 64 ≤ (x.k + 1) ^ (4 * (x.k + 1) ^ 2) := by
     calc 64 = 2 ^ 6 := by decide
-      _ ≤ (x.k + 1) ^ 6 := Nat.pow_le_pow_left (by omega) 6
-      _ ≤ (x.k + 1) ^ (4 * (x.k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (x.k + 1) ^ 6 := Nat.pow_le_pow_left (by wr_omega) 6
+      _ ≤ (x.k + 1) ^ (4 * (x.k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   have hmul : 64 * ((x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)) ≤ x.R := by
     calc 64 * ((x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1))
         = (64 * (x.k + 1) ^ (60 * (x.k + 1) ^ 2)) * (x.G.size + 1) := by ring
@@ -236,8 +236,8 @@ lemma stageU_le_slot (x : StageIn) (hk : 1 ≤ x.k)
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ h64)
       _ = (x.k + 1) ^ (64 * (x.k + 1) ^ 2) * (x.G.size + 1) := by
           rw [← pow_add]; congr 2; ring
-      _ ≤ x.R := by omega
-  omega
+      _ ≤ x.R := by wr_omega
+  wr_omega
 
 /-- Auxiliary: `10 ^ 5 * (k + 1) ^ 2 * (‖G‖ + 1) ≤ (k + 1) ^ (20 * (k + 1) ^ 2) * (‖G‖ + 1)`. -/
 private lemma poly_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
@@ -245,11 +245,11 @@ private lemma poly_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
   have hsq : 4 ≤ (k + 1) ^ 2 := four_le_sq_succ hk
   have h1 : 10 ^ 5 ≤ (k + 1) ^ 17 := by
     calc 10 ^ 5 ≤ 2 ^ 17 := by decide
-      _ ≤ (k + 1) ^ 17 := Nat.pow_le_pow_left (by omega) 17
+      _ ≤ (k + 1) ^ 17 := Nat.pow_le_pow_left (by wr_omega) 17
   have h2 : 10 ^ 5 * (k + 1) ^ 2 ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := by
     calc 10 ^ 5 * (k + 1) ^ 2 ≤ (k + 1) ^ 17 * (k + 1) ^ 2 := Nat.mul_le_mul_right _ h1
       _ = (k + 1) ^ 19 := (pow_add _ _ _).symm
-      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   exact Nat.mul_le_mul_right _ h2
 
 /-- Auxiliary: `3 * (‖G‖ + 1) * B * (T + 1) ≤ U`. -/
@@ -260,11 +260,11 @@ private lemma prod_BT_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
   have hB := tubrEnumEdgeBound_le_pow hk
   have hT := tubrEnumT_le_pow hk
   have hT1 : tubrEnumT (chipH k) (max 2 k) + 1 ≤ 2 * (k + 1) ^ (3 * (k + 1) ^ 2) := by
-    have h1 : 1 ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.one_le_pow _ _ (by omega)
-    omega
+    have h1 : 1 ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.one_le_pow _ _ (by wr_omega)
+    wr_omega
   have h6 : 6 ≤ (k + 1) ^ 3 := by
     calc 6 ≤ 2 ^ 3 := by decide
-      _ ≤ (k + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+      _ ≤ (k + 1) ^ 3 := Nat.pow_le_pow_left (by wr_omega) 3
   have hcoeff : 3 * tubrEnumEdgeBound (chipH k) k * (tubrEnumT (chipH k) (max 2 k) + 1) ≤
       (k + 1) ^ (60 * (k + 1) ^ 2) := by
     calc 3 * tubrEnumEdgeBound (chipH k) k * (tubrEnumT (chipH k) (max 2 k) + 1)
@@ -275,7 +275,7 @@ private lemma prod_BT_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
           rw [← pow_add, show 3 * (k + 1) ^ 2 + 3 * (k + 1) ^ 2 = 6 * (k + 1) ^ 2 by ring]
           exact Nat.mul_le_mul_right _ h6
       _ = (k + 1) ^ (3 + 6 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   calc 3 * (s + 1) * tubrEnumEdgeBound (chipH k) k * (tubrEnumT (chipH k) (max 2 k) + 1)
       = (3 * tubrEnumEdgeBound (chipH k) k * (tubrEnumT (chipH k) (max 2 k) + 1)) * (s + 1) := by ring
     _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) * (s + 1) := Nat.mul_le_mul_right _ hcoeff
@@ -287,15 +287,15 @@ private lemma prod_Bk_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
   have hsq : 4 ≤ (k + 1) ^ 2 := four_le_sq_succ hk
   have hB := tubrEnumEdgeBound_le_pow hk
   have h3k : 3 * k ≤ (k + 1) ^ 3 := by
-    have : 3 ≤ (k + 1) ^ 2 := by omega
-    calc 3 * k ≤ (k + 1) ^ 2 * (k + 1) := Nat.mul_le_mul this (by omega)
+    have : 3 ≤ (k + 1) ^ 2 := by wr_omega
+    calc 3 * k ≤ (k + 1) ^ 2 * (k + 1) := Nat.mul_le_mul this (by wr_omega)
       _ = (k + 1) ^ 3 := by ring
   have hcoeff : 3 * tubrEnumEdgeBound (chipH k) k * k ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := by
     calc 3 * tubrEnumEdgeBound (chipH k) k * k
         = (3 * k) * tubrEnumEdgeBound (chipH k) k := by ring
       _ ≤ (k + 1) ^ 3 * (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.mul_le_mul h3k hB
       _ = (k + 1) ^ (3 + 3 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   calc 3 * (s + 1) * tubrEnumEdgeBound (chipH k) k * k
       = (3 * tubrEnumEdgeBound (chipH k) k * k) * (s + 1) := by ring
     _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) * (s + 1) := Nat.mul_le_mul_right _ hcoeff
@@ -306,17 +306,17 @@ private lemma chipS_T_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
       (k + 1) ^ (60 * (k + 1) ^ 2) * (s + 1) := by
   have hsq : 4 ≤ (k + 1) ^ 2 := four_le_sq_succ hk
   have hS : chipS k ≤ (k + 1) ^ (3 * (k + 1) ^ 2) :=
-    (chipS_le_pow hk).trans (pow_succ_mono (by nlinarith))
+    (chipS_le_pow hk).trans (pow_succ_mono (by wr_nlinarith))
   have hT := tubrEnumT_le_pow hk
-  have h1 : 1 ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.one_le_pow _ _ (by omega)
+  have h1 : 1 ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.one_le_pow _ _ (by wr_omega)
   have h100 : 100 ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := by
     calc 100 ≤ 2 ^ 7 := by decide
-      _ ≤ (k + 1) ^ 7 := Nat.pow_le_pow_left (by omega) 7
-      _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by omega)
-  have h2T : 2 * tubrEnumT (chipH k) (max 2 k) + 1 ≤ 3 * (k + 1) ^ (3 * (k + 1) ^ 2) := by omega
-  have hr : max 2 k ≤ k + 1 := by omega
+      _ ≤ (k + 1) ^ 7 := Nat.pow_le_pow_left (by wr_omega) 7
+      _ ≤ (k + 1) ^ (3 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
+  have h2T : 2 * tubrEnumT (chipH k) (max 2 k) + 1 ≤ 3 * (k + 1) ^ (3 * (k + 1) ^ 2) := by wr_omega
+  have hr : max 2 k ≤ k + 1 := by wr_omega
   have h3r : 3 * max 2 k ≤ (k + 1) ^ 3 := by
-    have : 3 ≤ (k + 1) ^ 2 := by omega
+    have : 3 ≤ (k + 1) ^ 2 := by wr_omega
     calc 3 * max 2 k ≤ (k + 1) ^ 2 * (k + 1) := Nat.mul_le_mul this hr
       _ = (k + 1) ^ 3 := by ring
   have hmid : max 2 k * (2 * tubrEnumT (chipH k) (max 2 k) + 1) ≤ (k + 1) ^ (4 * (k + 1) ^ 2) := by
@@ -325,18 +325,18 @@ private lemma chipS_T_le_stageU {k s : ℕ} (hk : 1 ≤ k) :
       _ = (3 * max 2 k) * (k + 1) ^ (3 * (k + 1) ^ 2) := by ring
       _ ≤ (k + 1) ^ 3 * (k + 1) ^ (3 * (k + 1) ^ 2) := Nat.mul_le_mul_right _ h3r
       _ = (k + 1) ^ (3 + 3 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-      _ ≤ (k + 1) ^ (4 * (k + 1) ^ 2) := pow_succ_mono (by omega)
-  have hle4 : (k + 1) ^ (3 * (k + 1) ^ 2) ≤ (k + 1) ^ (4 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ (4 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
+  have hle4 : (k + 1) ^ (3 * (k + 1) ^ 2) ≤ (k + 1) ^ (4 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   have hsum : chipS k + max 2 k * (2 * tubrEnumT (chipH k) (max 2 k) + 1) + 100 ≤
       (k + 1) ^ (60 * (k + 1) ^ 2) := by
     calc chipS k + max 2 k * (2 * tubrEnumT (chipH k) (max 2 k) + 1) + 100
-        ≤ 3 * (k + 1) ^ (4 * (k + 1) ^ 2) := by omega
-      _ ≤ (k + 1) ^ 2 * (k + 1) ^ (4 * (k + 1) ^ 2) := Nat.mul_le_mul_right _ (by omega)
+        ≤ 3 * (k + 1) ^ (4 * (k + 1) ^ 2) := by wr_omega
+      _ ≤ (k + 1) ^ 2 * (k + 1) ^ (4 * (k + 1) ^ 2) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = (k + 1) ^ (2 + 4 * (k + 1) ^ 2) := (pow_add _ _ _).symm
-      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by omega)
+      _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) := pow_succ_mono (by wr_omega)
   calc chipS k + max 2 k * (2 * tubrEnumT (chipH k) (max 2 k) + 1) + 100
       ≤ (k + 1) ^ (60 * (k + 1) ^ 2) * 1 := by simpa using hsum
-    _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) * (s + 1) := Nat.mul_le_mul_left _ (by omega)
+    _ ≤ (k + 1) ^ (60 * (k + 1) ^ 2) * (s + 1) := Nat.mul_le_mul_left _ (by wr_omega)
 
 /-! ## `TubrMainIn.Ok` builder and postcondition bridge -/
 
@@ -348,23 +348,23 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
     (hR : ml47Bound tubrStageC x + tubrStageC * (x.S.capSum + 1) ≤ x.R)
     (hscR : sc + x.R < 2 ^ w) :
     (tubrStageMainIn x sc).Ok w := by
-  set sl := tubrStageSlot x.R
-  set mE := x.G.edges.card
-  set T := tubrEnumT (chipH x.k) (max 2 x.k)
-  set B := tubrEnumEdgeBound (chipH x.k) x.k
-  set U := (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)
+  wr_set sl := tubrStageSlot x.R
+  wr_set mE := x.G.edges.card
+  wr_set T := tubrEnumT (chipH x.k) (max 2 x.k)
+  wr_set B := tubrEnumEdgeBound (chipH x.k) x.k
+  wr_set U := (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)
   have hU_sl : U ≤ sl := stageU_le_slot x hk hR
-  have hsl_64 : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; omega
-  have hR_w : x.R < 2 ^ w := by omega
+  have hsl_64 : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; wr_omega
+  have hR_w : x.R < 2 ^ w := by wr_omega
   have hcap_sl : x.S.capSum + 1 ≤ sl := by
-    dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; omega
+    dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
   have hcap_sum : x.S.capN + x.S.capTE + x.S.capA + x.S.hg.capV + x.S.hg.capE + x.S.hg.capI =
       x.S.capSum := rfl
   have hU_M : U ≤ x.M := by
     have h1 : U ≤ ml47Bound tubrStageC x := by
       unfold ml47Bound tubrStageC
-      exact Nat.mul_le_mul_right _ (pow_succ_mono (by omega))
-    omega
+      exact Nat.mul_le_mul_right _ (pow_succ_mono (by wr_omega))
+    wr_omega
   have hmE_le : mE ≤ x.G.size := x.G.edges_card_le_size
   have hpoly : 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) ≤ U := poly_le_stageU hk
   have hBT : 3 * (x.G.size + 1) * B * (T + 1) ≤ U := prod_BT_le_stageU hk
@@ -372,175 +372,175 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
   have hST : chipS x.k + max 2 x.k * (2 * T + 1) + 100 ≤ U := chipS_T_le_stageU hk
   have hBT_mE : 3 * mE * B * T ≤ U := by
     calc 3 * mE * B * T ≤ 3 * (x.G.size + 1) * B * (T + 1) :=
-          Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by omega))) (by omega)
+          Nat.mul_le_mul (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by wr_omega))) (by wr_omega)
       _ ≤ U := hBT
   have hBk_mE : 3 * mE * B * x.k ≤ U := by
     calc 3 * mE * B * x.k ≤ 3 * (x.G.size + 1) * B * x.k :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by omega)))
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by wr_omega)))
       _ ≤ U := hBk
   have hB_ge1 : 1 ≤ B := by
     dsimp [B, tubrEnumEdgeBound]
-    have := Nat.one_le_pow (x.k + 1) (chipH x.k + 2) (by omega); omega
+    have := Nat.one_le_pow (x.k + 1) (chipH x.k + 2) (by wr_omega); wr_omega
   have hT_ge1 : 1 ≤ T := by
     dsimp [T, tubrEnumT]
-    have := Nat.one_le_pow (max 2 x.k) (chipH x.k + 1) (by omega); omega
+    have := Nat.one_le_pow (max 2 x.k) (chipH x.k + 1) (by wr_omega); wr_omega
   have hB_T1 : B * (T + 1) ≤ U := by
     calc B * (T + 1) = 1 * B * (T + 1) := by ring
       _ ≤ 3 * (x.G.size + 1) * B * (T + 1) :=
-          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
+          Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
       _ ≤ U := hBT
   have h3mEB : 3 * mE * B ≤ U := (Nat.le_mul_of_pos_right _ hk).trans hBk_mE
   have h3mEB1 : 3 * mE * B + 1 ≤ U := by
-    have h1 : 1 ≤ 3 * (x.G.size + 1) * B := by nlinarith only [hB_ge1]
+    have h1 : 1 ≤ 3 * (x.G.size + 1) * B := by wr_nlinarith only [hB_ge1]
     have h3 : 3 * mE * B ≤ 3 * (x.G.size + 1) * B * T := by
       calc 3 * mE * B ≤ 3 * mE * B * T := Nat.le_mul_of_pos_right _ hT_ge1
         _ ≤ 3 * (x.G.size + 1) * B * T :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by omega)))
+            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 3 (by wr_omega)))
     have h4 : 3 * (x.G.size + 1) * B * (T + 1) =
         3 * (x.G.size + 1) * B * T + 3 * (x.G.size + 1) * B := by ring
-    have h2 : 3 * mE * B + 1 ≤ 3 * (x.G.size + 1) * B * (T + 1) := by omega
+    have h2 : 3 * mE * B + 1 ≤ 3 * (x.G.size + 1) * B * (T + 1) := by wr_omega
     exact h2.trans hBT
-  set P := (x.k + 1) ^ 2 * (x.G.size + 1)
-  have hP_pos : 1 ≤ P := Nat.mul_pos (by nlinarith only [hk]) (by omega)
+  wr_set P := (x.k + 1) ^ 2 * (x.G.size + 1)
+  have hP_pos : 1 ≤ P := Nat.mul_pos (by wr_nlinarith only [hk]) (by wr_omega)
   have hpolyP : 10 ^ 5 * P ≤ U := by
     have : 10 ^ 5 * P = 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) := by dsimp [P]; ring
-    omega
+    wr_omega
   have hmE_P : mE ≤ P := by
     calc mE = 1 * mE := (one_mul _).symm
-      _ ≤ (x.k + 1) ^ 2 * (x.G.size + 1) := Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
-  have hkmE_P : x.k * mE ≤ P := Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
-  have hkkmE_P : x.k * x.k * mE ≤ P := Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
+      _ ≤ (x.k + 1) ^ 2 * (x.G.size + 1) := Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
+  have hkmE_P : x.k * mE ≤ P := Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
+  have hkkmE_P : x.k * x.k * mE ≤ P := Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
   have hrmE_P : (max 2 x.k + 1) * mE ≤ P := by
     have hmr : max 2 x.k + 1 ≤ (x.k + 1) ^ 2 := by
-      have : max 2 x.k ≤ x.k + 1 := by omega
-      nlinarith only [hk, this]
-    exact Nat.mul_le_mul hmr (by omega)
+      have : max 2 x.k ≤ x.k + 1 := by wr_omega
+      wr_nlinarith only [hk, this]
+    exact Nat.mul_le_mul hmr (by wr_omega)
   have hkrmE_P : x.k * ((max 2 x.k + 1) * mE) ≤ 2 * P := by
     have h0 : x.k * (max 2 x.k + 1) ≤ 2 * (x.k + 1) ^ 2 := by
-      have : max 2 x.k + 1 ≤ 2 * (x.k + 1) := by omega
-      nlinarith only [hk, this]
+      have : max 2 x.k + 1 ≤ 2 * (x.k + 1) := by wr_omega
+      wr_nlinarith only [hk, this]
     calc x.k * ((max 2 x.k + 1) * mE) = (x.k * (max 2 x.k + 1)) * mE := by ring
-      _ ≤ (2 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul h0 (by omega)
+      _ ≤ (2 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul h0 (by wr_omega)
       _ = 2 * P := by dsimp [P]; ring
   have hlin1 : 3 * x.k * (450 * (max 2 x.k + 1) * mE + 750 * x.k * mE) + 100 ≤ U := by
     have hEq : 3 * x.k * (450 * (max 2 x.k + 1) * mE + 750 * x.k * mE) =
         1350 * (x.k * ((max 2 x.k + 1) * mE)) + 2250 * (x.k * x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin2 : 3 * x.k * (18 * x.k * mE + 3 * (max 2 x.k + 1) * mE) + 10 ≤ U := by
     have hEq : 3 * x.k * (18 * x.k * mE + 3 * (max 2 x.k + 1) * mE) =
         54 * (x.k * x.k * mE) + 9 * (x.k * ((max 2 x.k + 1) * mE)) := by ring
-    omega
+    wr_omega
   have hlin3 : 3 * x.k * (9 * (max 2 x.k + 1) * mE + 6 * x.k * mE) ≤ U := by
     have hEq : 3 * x.k * (9 * (max 2 x.k + 1) * mE + 6 * x.k * mE) =
         27 * (x.k * ((max 2 x.k + 1) * mE)) + 18 * (x.k * x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin4 : 18 * (max 2 x.k + 1) * mE + 18 * mE * x.k + 20 ≤ U := by
     have hEq : 18 * (max 2 x.k + 1) * mE + 18 * mE * x.k =
         18 * ((max 2 x.k + 1) * mE) + 18 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin5 : 81 * x.k * mE + 10 ≤ U := by
     have hEq : 81 * x.k * mE = 81 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin6 : 27 * x.k * x.k * mE ≤ U := by
     have hEq : 27 * x.k * x.k * mE = 27 * (x.k * x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin7 : 27 * x.k * mE ≤ U := by
     have hEq : 27 * x.k * mE = 27 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin8 : 54 * x.k * mE + 10 ≤ U := by
     have hEq : 54 * x.k * mE = 54 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin9 : 9 * (max 2 x.k + 1) * mE + 1 ≤ U := by
     have hEq : 9 * (max 2 x.k + 1) * mE = 9 * ((max 2 x.k + 1) * mE) := by ring
-    omega
+    wr_omega
   have hlin10 : 6 * (max 2 x.k + 1) * mE + 6 * mE * x.k + 10 ≤ U := by
     have hEq : 6 * (max 2 x.k + 1) * mE + 6 * mE * x.k =
         6 * ((max 2 x.k + 1) * mE) + 6 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin11 : 3 * (max 2 x.k + 1) * mE + 3 * mE * x.k ≤ U := by
     have hEq : 3 * (max 2 x.k + 1) * mE + 3 * mE * x.k =
         3 * ((max 2 x.k + 1) * mE) + 3 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin12 : 3 * (max 2 x.k + 1) * mE ≤ U := by
     have hEq : 3 * (max 2 x.k + 1) * mE = 3 * ((max 2 x.k + 1) * mE) := by ring
-    omega
+    wr_omega
   have hlin13 : 450 * (max 2 x.k + 1) * mE + 750 * x.k * mE + 100 ≤ U := by
     have hEq : 450 * (max 2 x.k + 1) * mE + 750 * x.k * mE =
         450 * ((max 2 x.k + 1) * mE) + 750 * (x.k * mE) := by ring
-    omega
+    wr_omega
   have hlin14 : x.k ≤ U := by
     have : x.k ≤ P := by
-      calc x.k ≤ (x.k + 1) ^ 2 := by nlinarith only [hk]
+      calc x.k ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
         _ = (x.k + 1) ^ 2 * 1 := (mul_one _).symm
-        _ ≤ P := Nat.mul_le_mul_left _ (by omega)
-    omega
-  have h6mE1 : 6 * mE + 1 ≤ U := by omega
+        _ ≤ P := Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
+  have h6mE1 : 6 * mE + 1 ≤ U := by wr_omega
   have h6h : 6 * chipH x.k + 10 ≤ U := by
     have hsq : 4 ≤ (x.k + 1) ^ 2 := four_le_sq_succ hk
     have h1 : 6 * chipH x.k ≤ (x.k + 1) ^ (4 * (x.k + 1)) := by
       have h6 : 6 ≤ (x.k + 1) ^ 3 := by
         calc 6 ≤ 2 ^ 3 := by decide
-          _ ≤ (x.k + 1) ^ 3 := Nat.pow_le_pow_left (by omega) 3
+          _ ≤ (x.k + 1) ^ 3 := Nat.pow_le_pow_left (by wr_omega) 3
       calc 6 * chipH x.k ≤ (x.k + 1) ^ 3 * (x.k + 1) ^ (2 * x.k + 1) :=
             Nat.mul_le_mul h6 (chipH_le_pow hk)
-        _ = (x.k + 1) ^ (2 * x.k + 4) := by rw [← pow_add]; congr 1; omega
-        _ ≤ (x.k + 1) ^ (4 * (x.k + 1)) := pow_succ_mono (by omega)
+        _ = (x.k + 1) ^ (2 * x.k + 4) := by rw [← pow_add]; congr 1; wr_omega
+        _ ≤ (x.k + 1) ^ (4 * (x.k + 1)) := pow_succ_mono (by wr_omega)
     have h2 : (x.k + 1) ^ (4 * (x.k + 1)) ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) :=
-      pow_succ_mono (by nlinarith only [hk])
+      pow_succ_mono (by wr_nlinarith only [hk])
     have h3 : (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * 2 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by
       calc (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * 2
-          ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.k + 1) := Nat.mul_le_mul_left _ (by omega)
+          ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) * (x.k + 1) := Nat.mul_le_mul_left _ (by wr_omega)
         _ = (x.k + 1) ^ (30 * (x.k + 1) ^ 2 + 1) := (pow_succ _ _).symm
-        _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := pow_succ_mono (by omega)
+        _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := pow_succ_mono (by wr_omega)
     have h4 : 10 ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) := by
       calc 10 ≤ 2 ^ 4 := by decide
-        _ ≤ (x.k + 1) ^ 4 := Nat.pow_le_pow_left (by omega) 4
-        _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) := pow_succ_mono (by omega)
-    have h5 : 6 * chipH x.k + 10 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by omega
+        _ ≤ (x.k + 1) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
+        _ ≤ (x.k + 1) ^ (30 * (x.k + 1) ^ 2) := pow_succ_mono (by wr_omega)
+    have h5 : 6 * chipH x.k + 10 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by wr_omega
     calc 6 * chipH x.k + 10 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * 1 := by simpa using h5
-      _ ≤ U := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ U := Nat.mul_le_mul_left _ (by wr_omega)
   have hch_ge2 : 2 ≤ chipH x.k := by
     unfold chipH chipU
-    simp only [show x.k ≠ 0 by omega, ↓reduceIte]
-    have := Nat.one_le_pow (2 * x.k) x.k hk; omega
+    simp only [show x.k ≠ 0 by wr_omega, ↓reduceIte]
+    have := Nat.one_le_pow (2 * x.k) x.k hk; wr_omega
   have hHGV : x.S.hg.Valid := by
     obtain ⟨_, _, _, hVA, _, _⟩ := hPre
     exact hVA.valid.hg_valid
   have h2T1_le : 2 * T + 1 ≤ max 2 x.k * (2 * T + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hrET_le : max 2 x.k * T ≤ max 2 x.k * (2 * T + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   -- Direct word-size and buffer-length bounds without heavy `omega` contexts
   have hU_lt : U + 10 < 2 ^ w := by
     have : U ≤ sl := hU_sl
-    have : 100 ≤ U := by omega
-    omega
+    have : 100 ≤ U := by wr_omega
+    wr_omega
   have h2U_lt : 2 * U < 2 ^ w := by
     have : U ≤ sl := hU_sl
-    omega
-  have hT1_U : T + 1 ≤ U := by omega
-  have hmax2T_U : max 2 T ≤ U := by omega
-  have hr2T_U : max 2 x.k * (2 * T + 1) ≤ U := by omega
-  have hvl_U : chipS x.k + max 2 x.k * T ≤ U := by omega
-  have hmo_U : max (3 * mE) (max 2 T) ≤ U := Nat.max_le.mpr ⟨by omega, hmax2T_U⟩
-  have h100_sl : 100 ≤ sl := by omega
-  have hwTank_p : sc + 48 * sl + 15 * sl + 100 < 2 ^ w := by omega
-  have hwN_p : x.S.capN + 2 < 2 ^ w := by omega
-  have hwTE_p : 2 * (x.S.capTE + 2) < 2 ^ w := by omega
-  have hwA_p : x.S.capA + 2 < 2 ^ w := by omega
-  have hwV_p : x.S.hg.capV + 2 < 2 ^ w := by omega
-  have hwE_p : x.S.hg.capE + 2 < 2 ^ w := by omega
-  have hwI_p : x.S.hg.capI + 2 < 2 ^ w := by omega
-  have hwOut_p : sl + 2 < 2 ^ w := by omega
-  have h3mE_U : 3 * mE ≤ U := by omega
-  have h3mE1_U : 3 * mE + 1 ≤ U := by omega
-  have h6mE_U : 6 * mE ≤ U := by omega
+    wr_omega
+  have hT1_U : T + 1 ≤ U := by wr_omega
+  have hmax2T_U : max 2 T ≤ U := by wr_omega
+  have hr2T_U : max 2 x.k * (2 * T + 1) ≤ U := by wr_omega
+  have hvl_U : chipS x.k + max 2 x.k * T ≤ U := by wr_omega
+  have hmo_U : max (3 * mE) (max 2 T) ≤ U := Nat.max_le.mpr ⟨by wr_omega, hmax2T_U⟩
+  have h100_sl : 100 ≤ sl := by wr_omega
+  have hwTank_p : sc + 48 * sl + 15 * sl + 100 < 2 ^ w := by wr_omega
+  have hwN_p : x.S.capN + 2 < 2 ^ w := by wr_omega
+  have hwTE_p : 2 * (x.S.capTE + 2) < 2 ^ w := by wr_omega
+  have hwA_p : x.S.capA + 2 < 2 ^ w := by wr_omega
+  have hwV_p : x.S.hg.capV + 2 < 2 ^ w := by wr_omega
+  have hwE_p : x.S.hg.capE + 2 < 2 ^ w := by wr_omega
+  have hwI_p : x.S.hg.capI + 2 < 2 ^ w := by wr_omega
+  have hwOut_p : sl + 2 < 2 ^ w := by wr_omega
+  have h3mE_U : 3 * mE ≤ U := by wr_omega
+  have h3mE1_U : 3 * mE + 1 ≤ U := by wr_omega
+  have h6mE_U : 6 * mE ≤ U := by wr_omega
   refine {
     hk := hk
     hnorm := hPre.2.2.1
     hmult := hPre.1
     hrk := hPre.2.1
-    hr3 := by dsimp [tubrStageMainIn]; omega
+    hr3 := by dsimp [tubrStageMainIn]; wr_omega
     hPre := hPre.2.2.2
     hAd := hAd
     capN := (Nat.add_le_add_left (hlin7.trans hU_M) _).trans hCap.nCap
@@ -601,7 +601,7 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
     wI := hwI_p
     wNum := by
       have h1 : x.S.hg.numEdges + 54 * x.k * mE + 10 ≤ x.S.hg.numEdges + x.M + 4 := by
-        have := hlin8.trans hU_M; omega
+        have := hlin8.trans hU_M; wr_omega
       exact lt_of_le_of_lt h1 hCap.wNum
     wTot := lt_of_le_of_lt (Nat.add_le_add_left (hlin2.trans hU_M) _)
       (by have := hCap.wTot; exact this)
@@ -609,7 +609,7 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
       intro lv hlv
       have hdeg := hHGV.vDeg_le_numEdges hlv
       have h1 : x.S.hg.vDeg.getD lv 0 + 81 * x.k * mE + 10 ≤ x.S.hg.numEdges + x.M + 4 := by
-        have := hlin5.trans hU_M; omega
+        have := hlin5.trans hU_M; wr_omega
       exact lt_of_le_of_lt h1 hCap.wNum
     wH6 := lt_of_le_of_lt h6h (lt_trans (Nat.lt_add_of_pos_right (by decide)) hU_lt)
     wTankSz := lt_of_le_of_lt hlin13 (lt_trans (Nat.lt_add_of_pos_right (by decide)) hU_lt)
@@ -633,9 +633,9 @@ lemma tubrStageMainIn_ok {w : ℕ} {x : StageIn} {sc : ℕ}
       have h1 : max 2 T + 6 * (max 2 x.k + 1) * mE + 6 * mE * x.k + 10 ≤ 2 * U := by
         have : max 2 T ≤ U := hmax2T_U
         have : 6 * (max 2 x.k + 1) * mE + 6 * mE * x.k + 10 ≤ U := hlin10
-        omega
+        wr_omega
       exact lt_of_le_of_lt h1 h2U_lt
-    w28 := lt_trans (by decide : 28 < 100) (lt_of_le_of_lt h100_sl (by omega)) }
+    w28 := lt_trans (by decide : 28 < 100) (lt_of_le_of_lt h100_sl (by wr_omega)) }
 
 /-- Convert the postcondition of `tubrMainSpec` (`TubrDone`, `AddrsOk`, `MainPoolInv`) into the
 stage postcondition (`ML47Post` with bound `ml47S 64 k` and `DwRes` with bound `ml47Bound 64 x`). -/
@@ -648,52 +648,52 @@ lemma tubrStage_post_ok {w : ℕ} {x : StageIn} {sc hPtr' : ℕ} {S' : SBDState}
     refine ⟨hVA, hDWL, fun t ht => ?_⟩
     exact (hUnbr t ht).mono (six_chipH_le_ml47S hk) le_rfl (Subset.refl _)
   have hRes : DwRes x.L w x.S (ml47Bound tubrStageC x) S' := by
-    set B := ml47Bound tubrStageC x
-    set P := (x.k + 1) ^ 2 * (x.G.size + 1)
+    wr_set B := ml47Bound tubrStageC x
+    wr_set P := (x.k + 1) ^ 2 * (x.G.size + 1)
     have hmE_le : x.G.edges.card ≤ x.G.size := x.G.edges_card_le_size
     have hU_le : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) ≤ B := by
       unfold B ml47Bound tubrStageC
-      exact Nat.mul_le_mul_right _ (pow_succ_mono (by omega))
+      exact Nat.mul_le_mul_right _ (pow_succ_mono (by wr_omega))
     have hpolyP : 10 ^ 5 * P ≤ B := by
       have h1 : 10 ^ 5 * P = 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) := by dsimp [P]; ring
       have h2 := (poly_le_stageU (s := x.G.size) hk).trans hU_le
-      omega
-    have hkmE_P : x.k * x.G.edges.card ≤ P := Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
-    have hkkmE_P : x.k * x.k * x.G.edges.card ≤ P := Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
+      wr_omega
+    have hkmE_P : x.k * x.G.edges.card ≤ P := Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
+    have hkkmE_P : x.k * x.k * x.G.edges.card ≤ P := Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
     have hkrmE_P : x.k * ((max 2 x.k + 1) * x.G.edges.card) ≤ 2 * P := by
       have h0 : x.k * (max 2 x.k + 1) ≤ 2 * (x.k + 1) ^ 2 := by
-        have : max 2 x.k + 1 ≤ 2 * (x.k + 1) := by omega
-        nlinarith only [hk, this]
+        have : max 2 x.k + 1 ≤ 2 * (x.k + 1) := by wr_omega
+        wr_nlinarith only [hk, this]
       calc x.k * ((max 2 x.k + 1) * x.G.edges.card) = (x.k * (max 2 x.k + 1)) * x.G.edges.card := by ring
-        _ ≤ (2 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul h0 (by omega)
+        _ ≤ (2 * (x.k + 1) ^ 2) * (x.G.size + 1) := Nat.mul_le_mul h0 (by wr_omega)
         _ = 2 * P := by dsimp [P]; ring
     have hcap := hPool.caps
     have h1 : 3 * x.k * (9 * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (9 * x.G.edges.card) = 27 * (x.k * x.G.edges.card) := by ring
-      omega
+      wr_omega
     have h2 : 3 * x.k * (9 * x.k * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (9 * x.k * x.G.edges.card) = 27 * (x.k * x.k * x.G.edges.card) := by ring
-      omega
+      wr_omega
     have h3 : 3 * x.k * (9 * (max 2 x.k + 1) * x.G.edges.card + 6 * x.k * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (9 * (max 2 x.k + 1) * x.G.edges.card + 6 * x.k * x.G.edges.card) =
           27 * (x.k * ((max 2 x.k + 1) * x.G.edges.card)) + 18 * (x.k * x.k * x.G.edges.card) := by ring
-      omega
+      wr_omega
     have h4 : 3 * x.k * (27 * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (27 * x.G.edges.card) = 81 * (x.k * x.G.edges.card) := by ring
-      omega
+      wr_omega
     have h5 : 3 * x.k * (18 * x.k * x.G.edges.card + 3 * (max 2 x.k + 1) * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (18 * x.k * x.G.edges.card + 3 * (max 2 x.k + 1) * x.G.edges.card) =
           54 * (x.k * x.k * x.G.edges.card) + 9 * (x.k * ((max 2 x.k + 1) * x.G.edges.card)) := by ring
-      omega
+      wr_omega
     have h6 : 3 * x.k * (18 * x.G.edges.card) ≤ B := by
       have : 3 * x.k * (18 * x.G.edges.card) = 54 * (x.k * x.G.edges.card) := by ring
-      omega
+      wr_omega
     have hN := hPool.nodeNext; have hTE := hPool.teNext; have hA := hPool.adhNext
     have hV := hPool.vNext; have hE := hPool.edgeNext; have hI := hPool.incNext
     have hNum := hPool.numEdges; have hTot := hPool.totalInc
     dsimp [tubrStageMainIn] at hcap hN hTE hA hV hE hI hNum hTot
     exact ⟨hAd', hcap.2.1, hcap.2.2.1, hcap.2.2.2.2.1, hcap.2.2.2.2.2.1, hcap.2.2.2.2.2.2,
-      by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, hcap.1⟩
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hcap.1⟩
   exact ⟨hPost, hRes⟩
 
 /-! ## Separation-logic tank slicing and scratch disposal -/
@@ -708,7 +708,7 @@ lemma tank_split_add (h a b : ℕ) :
 remaining cells and credits into `Assn.gc`. -/
 lemma tank_to_list {h n m : ℕ} (hnm : m ≤ n) :
     Assn.tank h n ≤ Assn.list h (List.replicate m 0) * Assn.gc := by
-  have hEq : n = m + (n - m) := by omega
+  have hEq : n = m + (n - m) := by wr_omega
   rw [hEq]
   calc Assn.tank h (m + (n - m))
       ≤ Assn.list h (List.replicate m 0) * Assn.tank (h + m) (n - m) * Assn.gc :=
@@ -790,40 +790,40 @@ lemma tank_split_tubrMain (x : StageIn) (sc : ℕ) (hk : 1 ≤ x.k)
         0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 *
       Assn.gc := by
   intro sl I
-  set U := (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)
+  wr_set U := (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1)
   have hU_sl : U ≤ sl := stageU_le_slot x hk hR
-  have hsl_64 : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; omega
+  have hsl_64 : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; wr_omega
   have hcap_sl : x.S.capSum + 1 ≤ sl := by
-    dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; omega
+    dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
   have hcap_sum : x.S.capN + x.S.capTE + x.S.capA + x.S.hg.capV + x.S.hg.capE + x.S.hg.capI =
       x.S.capSum := rfl
   have hmE_le : x.G.edges.card ≤ x.G.size := x.G.edges_card_le_size
   have hpoly : 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) ≤ U := poly_le_stageU hk
   have hST : chipS x.k + max 2 x.k * (2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1) + 100 ≤ U :=
     chipS_T_le_stageU hk
-  have hcapN : x.S.capN ≤ sl := by omega
-  have hcapV : x.S.hg.capV ≤ sl := by omega
+  have hcapN : x.S.capN ≤ sl := by wr_omega
+  have hcapV : x.S.hg.capV ≤ sl := by wr_omega
   have h12mE : 12 * x.G.edges.card ≤ sl := by
     have : 12 * x.G.edges.card ≤ 10 ^ 5 * (x.k + 1) ^ 2 * (x.G.size + 1) :=
-      Nat.mul_le_mul (by nlinarith only [hk]) (by omega)
-    omega
-  have h3mE : 3 * x.G.edges.card ≤ sl := by omega
+      Nat.mul_le_mul (by wr_nlinarith only [hk]) (by wr_omega)
+    wr_omega
+  have h3mE : 3 * x.G.edges.card ≤ sl := by wr_omega
   have hiBuf : 2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1 ≤ sl := by
     have : 2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1 ≤
         max 2 x.k * (2 * tubrEnumT (chipH x.k) (max 2 x.k) + 1) :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   have hch2 : chipH x.k + 1 + 1 ≤ sl := by
     have hsq : 4 ≤ (x.k + 1) ^ 2 := four_le_sq_succ hk
     have h1 := chipH_add_two_le_pow hk
     have h2 : (x.k + 1) ^ (2 * (x.k + 1)) ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) :=
-      pow_succ_mono (by nlinarith only [hk])
-    have h3 : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) ≤ U := Nat.le_mul_of_pos_right _ (by omega)
-    omega
-  have hsl4 : 4 ≤ sl := by omega
-  have hsl3 : 3 ≤ sl := by omega
-  have hsl2 : 2 ≤ sl := by omega
-  have hsl1 : 1 ≤ sl := by omega
+      pow_succ_mono (by wr_nlinarith only [hk])
+    have h3 : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) ≤ U := Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
+  have hsl4 : 4 ≤ sl := by wr_omega
+  have hsl3 : 3 ≤ sl := by wr_omega
+  have hsl2 : 2 ≤ sl := by wr_omega
+  have hsl1 : 1 ≤ sl := by wr_omega
   -- Peel slots 0 through 47 sequentially into left-associated `tubrMainScrAssn`
   have s0 : Assn.tank sc (1 * sl) ≤ Assn.list sc I.q * Assn.gc := by
     simpa only [one_mul, I, tubrStageMainIn] using tank_to_list (h := sc) hcapN
@@ -927,7 +927,7 @@ lemma tank_split_tubrMain (x : StageIn) (sc : ℕ) (hk : 1 ≤ x.k)
   have s47 := tank_peel_right s46 (tank_to_list (h := sc + 47 * sl) (m := sl) le_rfl)
   rw [show 47 * sl + sl = 48 * sl by ring] at s47
   -- Now split `x.R = 48 * sl + 15 * sl + (x.R - 63 * sl)`
-  have hRsplit : x.R = 48 * sl + (15 * sl + (x.R - 63 * sl)) := by omega
+  have hRsplit : x.R = 48 * sl + (15 * sl + (x.R - 63 * sl)) := by wr_omega
   conv_lhs => rw [hRsplit, tank_split_add, tank_split_add]
   have hscr : Assn.tank sc (48 * sl) ≤
       tubrMainScrAssn

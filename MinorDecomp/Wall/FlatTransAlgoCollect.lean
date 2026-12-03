@@ -33,7 +33,7 @@ theorem flatCleanStartsPrefix_length_le (flags : List ℕ) (width i : ℕ) :
   | succ i ih =>
     simp only [flatCleanStartsPrefix]
     split
-    · simp only [List.length_append, List.length_singleton]; omega
+    · simp only [List.length_append, List.length_singleton]; wr_omega
     · exact le_trans ih (Nat.le_succ _)
 
 /-- The recursive prefix is the filtered fixed partition used in `jump_elim`. -/
@@ -110,7 +110,7 @@ theorem flatCollectBlocks_meets {w : ℕ} {p : Program} {f : ℕ}
         · rfl
         · contradiction
       sep_step
-      rw [flatCollect_store _ old _ (by omega)]
+      rw [flatCollect_store _ old _ (by wr_omega)]
       rw [hnext]
       simp only [List.length_append, List.length_singleton]
       sep_run

@@ -141,7 +141,7 @@ public theorem bandStripRectFilter_meets {w : ℕ} {p : Program} {fn filter : �
     Meets w p fn ((bandStripRectFilterSpec w).withCost fun x _ => bandStripRectFilterCost x) := by
   sep_enter x with g h hpo hfits hMS hb
   dsimp only [bandStripRectFilterCost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have cf := cutFacts_of h
   have hU0 := unit_eq (x := x)
   have hRw := R_words (x := x)
@@ -185,25 +185,25 @@ public theorem bandStripRectFilter_meets {w : ℕ} {p : Program} {fn filter : �
     fun v hv => by rw [hvL]; exact hRn v (List.mem_of_mem_tail (List.mem_of_mem_dropLast hv))
   have hLlt : ∀ v ∈ (trLG g).2.tail.dropLast, v < (x.origV.map (x.keptV.getD · 0)).length :=
     fun v hv => by rw [hvL]; exact hLn v (List.mem_of_mem_tail (List.mem_of_mem_dropLast hv))
-  have hpsl : (x.sp.R_st.cells.map Cell.ports).flatten.length ≤ S := by omega
-  have hvsl : (x.sp.R_st.cells.map Cell.verts).flatten.length ≤ S := by omega
-  have hesl : (x.sp.R_st.cells.map Cell.edges).flatten.length ≤ S := by omega
-  have hnc : x.sp.R_st.cells.length + 1 ≤ S := by omega
+  have hpsl : (x.sp.R_st.cells.map Cell.ports).flatten.length ≤ S := by wr_omega
+  have hvsl : (x.sp.R_st.cells.map Cell.verts).flatten.length ≤ S := by wr_omega
+  have hesl : (x.sp.R_st.cells.map Cell.edges).flatten.length ≤ S := by wr_omega
+  have hnc : x.sp.R_st.cells.length + 1 ≤ S := by wr_omega
   have hnc' : x.sp.R_st.cells.length ≤ S := Nat.le_of_succ_le hnc
   -- The bounds of the call.
   have hγ := gamma_le h g
   have hrim := rim_le h g
   have hMF := MrimH_F h g
-  have hsdL : b + 67 * S + (sideG g).length < 2 ^ w := by rw [sideG_length]; omega
-  have hotL : b + 71 * S + (otnG g).length < 2 ^ w := by rw [otnG_length]; omega
-  have htR : b + 48 * S + (trRG g).2.length < 2 ^ w := by omega
-  have htL : b + 49 * S + (trLG g).2.length < 2 ^ w := by omega
-  have hiR : b + 91 * S + ((trRG g).2.length - 2) < 2 ^ w := by omega
-  have hiL : b + 92 * S + ((trLG g).2.length - 2) < 2 ^ w := by omega
-  have hGn : x.G.n ≤ S := by omega
-  have hGm : x.G.m ≤ S := by omega
-  have hRS : (trRG g).2.length - 2 ≤ S := by omega
-  have hLS : (trLG g).2.length - 2 ≤ S := by omega
+  have hsdL : b + 67 * S + (sideG g).length < 2 ^ w := by rw [sideG_length]; wr_omega
+  have hotL : b + 71 * S + (otnG g).length < 2 ^ w := by rw [otnG_length]; wr_omega
+  have htR : b + 48 * S + (trRG g).2.length < 2 ^ w := by wr_omega
+  have htL : b + 49 * S + (trLG g).2.length < 2 ^ w := by wr_omega
+  have hiR : b + 91 * S + ((trRG g).2.length - 2) < 2 ^ w := by wr_omega
+  have hiL : b + 92 * S + ((trLG g).2.length - 2) < 2 ^ w := by wr_omega
+  have hGn : x.G.n ≤ S := by wr_omega
+  have hGm : x.G.m ≤ S := by wr_omega
+  have hRS : (trRG g).2.length - 2 ≤ S := by wr_omega
+  have hLS : (trLG g).2.length - 2 ≤ S := by wr_omega
   -- Split slots `81` to `92`, each into the part that the filter writes and the rest.
   have hsplit : Assn.free (b + 81 * S) (12 * S) =
       Assn.free (b + 81 * S) S * Assn.free (b + 82 * S) S * Assn.free (b + 83 * S) S *

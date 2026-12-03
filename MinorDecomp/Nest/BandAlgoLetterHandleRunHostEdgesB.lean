@@ -119,7 +119,7 @@ def lhRunHostEdges03Spec (w : ℕ) : Spec LhRunHostEdges03In where
 end
 
 private lemma sub_sub_cancel_of {a b c d : ℕ} (h : c = b + d) :
-    a - b - (c - b) = a - c := by omega
+    a - b - (c - b) = a - c := by wr_omega
 
 private lemma edge_pair_len_le (l : List ℕ) (i j : ℕ)
     (b1 : List ℕ) (u : ℕ) (nds : List ℕ) (b2 : List ℕ) (v : ℕ) :
@@ -129,7 +129,7 @@ private lemma edge_pair_len_le (l : List ℕ) (i j : ℕ)
   have h1 := lcHostSide_length_le b1 u nds b2 v
   have h2 := lcBankSeg_length_le b1 u (nds.getLastD 0)
   have h3 := lcBankSeg_length_le b2 (nds.getD 0 0) v
-  omega
+  wr_omega
 
 attribute [local irreducible] lcHostSide
 
@@ -157,25 +157,29 @@ theorem lhRunHostEdges03_meets {w : ℕ} {p : Program} {fn edgePairIdx : ℕ}
     edge_pair_len_le _ _ _ _ _ _ _ _
   have hl23 : e2.length + e3.length ≤ x.inXB.length + x.XbB.length + x.w2Nds.length + x.YbA.length :=
     edge_pair_len_le _ _ _ _ _ _ _ _
-  have hw1 : 1 < 2 ^ w := by omega
-  have hpId' : x.pIdxs + x.idxs.length < 2 ^ w := by omega
-  have hpCo' : x.pCorners + x.corners.length < 2 ^ w := by omega
-  have h01 : 0 + 1 < x.idxs.length := by omega
-  have h1c : 1 < x.corners.length := by omega
-  have h2c : 2 < x.corners.length := by omega
-  have h23 : 2 + 1 < x.idxs.length := by omega
-  have h3c : 3 < x.corners.length := by omega
-  have h4c : 4 < x.corners.length := by omega
-  have h2_13 : 2 ≤ 13 := by omega
-  have h2_11 : 2 ≤ 11 := by omega
-  have hCap1 : x.inXA.length + x.XbA.length + x.w1Nds.length + x.XbB.length ≤ x.capF := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hpId' : x.pIdxs + x.idxs.length < 2 ^ w := by wr_omega
+  have hpCo' : x.pCorners + x.corners.length < 2 ^ w := by wr_omega
+  have h01 : 0 + 1 < x.idxs.length := by wr_omega
+  have h1c : 1 < x.corners.length := by wr_omega
+  have h2c : 2 < x.corners.length := by wr_omega
+  have h23 : 2 + 1 < x.idxs.length := by wr_omega
+  have h3c : 3 < x.corners.length := by wr_omega
+  have h4c : 4 < x.corners.length := by wr_omega
+  have h2_13 : 2 ≤ 13 := by wr_omega
+  have h2_11 : 2 ≤ 11 := by wr_omega
+  have hCap1 : x.inXA.length + x.XbA.length + x.w1Nds.length + x.XbB.length ≤ x.capF := by wr_omega
   have hCap2 : x.inXB.length + x.XbB.length + x.w2Nds.length + x.YbA.length ≤
-      x.capF - (e0.length + e1.length) := by omega
+      x.capF - (e0.length + e1.length) := by wr_omega
   have hpF1 : x.pFlat + ([] : List (List ℕ)).flatten.length + x.capF < 2 ^ w := by
     simpa using hpFl
   have hpO1 : x.pOffs + ([] : List (List ℕ)).length + 13 < 2 ^ w := by simpa using hpOf
   let in1 : LhRunHostEdgePairIdxIn :=
     ⟨x.inXA, x.XbA, x.w1Nds, x.XbB, x.idxs, x.corners, 0, 1, 2, [], x.capF, 13⟩
+  have hi0' : in1.toPair.i0 < in1.inBank.length := hi0
+  have hi1' : in1.toPair.i1 < in1.inBank.length := hi1
+  have hc1' : in1.bank1.idxOf in1.toPair.u < in1.bank1.length := hc1
+  have hc2' : in1.bank2.idxOf in1.toPair.v < in1.bank2.length := hc2
   sep_step from in1
   have ho1 : in1.toPair.outEdges = [e0, e1] := rfl
   have hf1 : ([e0, e1] : List (List ℕ)).flatten.length = e0.length + e1.length := by simp
@@ -183,12 +187,16 @@ theorem lhRunHostEdges03_meets {w : ℕ} {p : Program} {fn edgePairIdx : ℕ}
       x.capF - (e0.length + e1.length) := by simp
   rw [ho1] at hpos ⊢; rw [hr1]
   have hpF2 : x.pFlat + ([e0, e1] : List (List ℕ)).flatten.length +
-      (x.capF - (e0.length + e1.length)) < 2 ^ w := by omega
+      (x.capF - (e0.length + e1.length)) < 2 ^ w := by wr_omega
   have hpO2 : x.pOffs + ([e0, e1] : List (List ℕ)).length + 11 < 2 ^ w := by
-    simp only [List.length_cons, List.length_nil]; omega
+    simp only [List.length_cons, List.length_nil]; wr_omega
   let in2 : LhRunHostEdgePairIdxIn :=
     ⟨x.inXB, x.XbB, x.w2Nds, x.YbA, x.idxs, x.corners, 2, 3, 4,
      [e0, e1], x.capF - (e0.length + e1.length), 11⟩
+  have hi2' : in2.toPair.i0 < in2.inBank.length := hi2
+  have hi3' : in2.toPair.i1 < in2.inBank.length := hi3
+  have hc3' : in2.bank1.idxOf in2.toPair.u < in2.bank1.length := hc3
+  have hc4' : in2.bank2.idxOf in2.toPair.v < in2.bank2.length := hc4
   sep_step from in2
   have ho2 : in2.toPair.outEdges = lhRunHostEdges03List x := rfl
   have hfl : (lhRunHostEdges03List x).flatten.length =

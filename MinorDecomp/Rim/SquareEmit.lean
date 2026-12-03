@@ -77,7 +77,7 @@ theorem emitSubstLoopCost_le (tpl : List EmitAtom) :
   | cons a tl ih =>
     have ha : a.stepCost ≤ 11 := by cases a <;> simp [EmitAtom.stepCost, EmitAtom.toExpr, Expr.size]
     simp only [emitSubstLoopCost, List.length_cons]
-    omega
+    wr_omega
 
 /-- Statement sequence writing `tpl.map (EmitAtom.eval a b c)` starting at `reg 0`. -/
 def emitSubstLoop : List EmitAtom → Stmt
@@ -142,11 +142,11 @@ private theorem emitSubstLoop_tri {w : ℕ} {P : Program} :
   | x :: tl, p, a, b, c, r, ρ, cr, hρ0, hρ1, hρ2, hρ3, hfit, hw1, hwords => by
     have hx := hwords x (List.mem_cons_self ..)
     have htl := fun y hy => hwords y (List.mem_cons_of_mem x hy)
-    have hfit_tl : (p + 1) + tl.length < 2 ^ w := by simp at hfit ⊢; omega
-    have hp1_lt : p + 1 < 2 ^ w := by simp at hfit; omega
+    have hfit_tl : (p + 1) + tl.length < 2 ^ w := by simp at hfit ⊢; wr_omega
+    have hp1_lt : p + 1 < 2 ^ w := by simp at hfit; wr_omega
     have hfree_split : Assn.free p ((x :: tl).length + r) =
         (p ↦ 0) * Assn.free (p + 1) (tl.length + r) := by
-      rw [show (x :: tl).length + r = 1 + (tl.length + r) by simp; omega, Assn.free_add']
+      rw [show (x :: tl).length + r = 1 + (tl.length + r) by simp; wr_omega, Assn.free_add']
       simp [Assn.free]
     let m := emitSubstLoopCost tl
     have hst := Tri.store (w := w) (p := P) (ρ := ρ)
@@ -175,29 +175,29 @@ private theorem emitSubstLoop_tri {w : ℕ} {P : Program} :
         ((hih.mono_pre (fun ρ' => le_of_eq (by ac_rfl))).mono_post (fun o ρ' => ?_))).mono_pre
         (fun ρ' => ?_)
       · have hsub : cr + (m + 4 : ℕ) - ((Expr.bin .add (.reg 0) (.const 1)).size + 1) =
-            cr + (m : ℕ) := by simp [Expr.size]; omega
+            cr + (m : ℕ) := by simp [Expr.size]; wr_omega
         rw [hsub, Assn.pure_and]; exact le_of_eq (by ac_rfl)
       · have hupd2 : Function.update (Function.update ρ 0 (p + 1)) 0 (p + 1 + tl.length) =
             Function.update ρ 0 (p + (x :: tl).length) := by
-          rw [Function.update_idem]; congr 1; simp; omega
-        have hlen : p + 1 + tl.length = p + (x :: tl).length := by simp; omega
+          rw [Function.update_idem]; congr 1; simp; wr_omega
+        have hlen : p + 1 + tl.length = p + (x :: tl).length := by simp; wr_omega
         rw [hupd2, hlen, List.map_cons, Assn.list_cons]
         exact le_of_eq (by ac_rfl)
       · have hcred : $ (cr + (m + 5 : ℕ)) = $ (1 : ℤ) * $ (cr + (m + 4 : ℕ)) := by
-          rw [← Assn.credits_add]; congr 1; omega
+          rw [← Assn.credits_add]; congr 1; wr_omega
         rw [hcred]; exact le_of_eq (by ac_rfl)
     refine (Tri.seq_normal
       (R := fun ρ' => ⌜ρ' = ρ⌝ * $ (cr + (m + 5 : ℕ)) *
         ((p ↦ x.eval a b c) * Assn.free (p + 1) (tl.length + r)))
       (hst.mono_post (fun o ρ' => ?_)) h23).mono_pre (fun ρ' => ?_)
     · have hsub : cr + (m + x.toExpr.size + 7 : ℕ) - ((Expr.reg 0).size + x.toExpr.size + 1) =
-          cr + (m + 5 : ℕ) := by simp [Expr.size]; omega
+          cr + (m + 5 : ℕ) := by simp [Expr.size]; wr_omega
       rw [hsub, Assn.pure_and]; exact le_of_eq (by ac_rfl)
     · rw [hfree_split]
       have hcred : $ (cr + (emitSubstLoopCost (x :: tl) : ℕ)) =
           $ (1 : ℤ) * $ (cr + (m + x.toExpr.size + 7 : ℕ)) := by
         rw [← Assn.credits_add]; congr 1
-        simp only [emitSubstLoopCost, EmitAtom.stepCost, m]; push_cast; omega
+        simp only [emitSubstLoopCost, EmitAtom.stepCost, m]; push_cast; wr_omega
       rw [hcred]; exact le_of_eq (by ac_rfl)
 
 /-- `emitSubstProc tpl` meets `emitSubstSpec w tpl`. -/
@@ -214,7 +214,7 @@ theorem emitSubstProc_meets {w : ℕ} {P : Program} {f : ℕ} (tpl : List EmitAt
   subst harg
   have hcost_le := emitSubstLoopCost_le tpl
   let slack : ℤ := (11 * tpl.length + 2 : ℕ) - (emitSubstLoopCost tpl : ℕ)
-  have hslack : 0 ≤ slack := by dsimp [slack]; omega
+  have hslack : 0 ≤ slack := by dsimp [slack]; wr_omega
   refine (Tri.seq_normal
       (R := fun ρ' => ⌜ρ' = Function.update (argRegs [p, a, b, c]) 0 (p + tpl.length)⌝ *
         $ (slack + 2) * (Assn.list p (tpl.map (EmitAtom.eval a b c)) * Assn.free (p + tpl.length) r))
@@ -228,9 +228,9 @@ theorem emitSubstProc_meets {w : ℕ} {P : Program} {f : ℕ} (tpl : List EmitAt
     (fun ρ' => ?_) (fun o ρ' => ?_)
   · have hcred : $ ((11 * tpl.length + 5 : ℕ) : ℤ) =
         $ (1 : ℤ) * $ ((slack + 2) + (emitSubstLoopCost tpl : ℕ)) := by
-      rw [← Assn.credits_add]; congr 1; dsimp [slack]; omega
+      rw [← Assn.credits_add]; congr 1; dsimp [slack]; wr_omega
     rw [hcred]; exact Assn.le_mul_gc _ |> le_trans (le_of_eq (by ac_rfl))
-  · simp only [Expr.size, Nat.cast_add, Nat.cast_one, show slack + 2 - (1 + 1) = slack by omega,
+  · simp only [Expr.size, Nat.cast_add, Nat.cast_one, show slack + 2 - (1 + 1) = slack by wr_omega,
       emitSubstSpec]
     rw [mul_assoc]
     refine Assn.pure_mul_le.mpr fun ⟨ho, _⟩ => ?_

@@ -83,23 +83,23 @@ lemma findLocalTorsoStep_spec {inX adhList : List ℕ} {qs : List (ℕ × FinGra
     (hk : k ≤ qs.length) :
     let r := findLocalTorsoStep inX adhList qs k
     (r.2.2 = 0 → ∀ i (hi : i < k),
-      allVertsInXOrAdh inX adhList ((qs[i]'(by omega)).2.verts.sort (· ≤ ·)) = false) ∧
+      allVertsInXOrAdh inX adhList ((qs[i]'(by wr_omega)).2.verts.sort (· ≤ ·)) = false) ∧
     (r.2.2 = 1 →
       ∃ hr : r.1 < k,
-        allVertsInXOrAdh inX adhList ((qs[r.1]'(by omega)).2.verts.sort (· ≤ ·)) = true ∧
-        r.2.1 = (qs[r.1]'(by omega)).2.verts.card ∧
+        allVertsInXOrAdh inX adhList ((qs[r.1]'(by wr_omega)).2.verts.sort (· ≤ ·)) = true ∧
+        r.2.1 = (qs[r.1]'(by wr_omega)).2.verts.card ∧
         ∀ i (hi : i < k),
-          allVertsInXOrAdh inX adhList ((qs[i]'(by omega)).2.verts.sort (· ≤ ·)) = true →
-          (qs[i]'(by omega)).2.verts.card ≤ r.2.1) ∧
+          allVertsInXOrAdh inX adhList ((qs[i]'(by wr_omega)).2.verts.sort (· ≤ ·)) = true →
+          (qs[i]'(by wr_omega)).2.verts.card ≤ r.2.1) ∧
     (r.2.2 = 0 ∨ r.2.2 = 1) := by
   induction k with
   | zero =>
-    refine ⟨fun _ i hi => by omega, fun h => by simp [findLocalTorsoStep] at h, Or.inl rfl⟩
+    refine ⟨fun _ i hi => by wr_omega, fun h => by simp [findLocalTorsoStep] at h, Or.inl rfl⟩
   | succ k ih =>
-    obtain ⟨h0, h1, h01⟩ := ih (by omega)
-    set cur := findLocalTorsoStep inX adhList qs k
-    set nxt := findLocalTorsoStep inX adhList qs (k + 1)
-    have hk_lt : k < qs.length := by omega
+    obtain ⟨h0, h1, h01⟩ := ih (by wr_omega)
+    wr_set cur := findLocalTorsoStep inX adhList qs k
+    wr_set nxt := findLocalTorsoStep inX adhList qs (k + 1)
+    have hk_lt : k < qs.length := by wr_omega
     have hq_get : qs.getD k (0, ⟨∅, ∅⟩) = qs[k]'hk_lt := List.getD_eq_getElem _ _ hk_lt
     have hstep_eq : nxt =
         if allVertsInXOrAdh inX adhList ((qs[k]'hk_lt).2.verts.sort (· ≤ ·)) &&
@@ -107,19 +107,19 @@ lemma findLocalTorsoStep_spec {inX adhList : List ℕ} {qs : List (ℕ × FinGra
         then (k, (qs[k]'hk_lt).2.verts.card, 1) else cur := by
       change findLocalTorsoStep inX adhList qs (k + 1) = _
       unfold findLocalTorsoStep; simp only [hq_get]; rfl
-    change (nxt.2.2 = 0 → ∀ i (hi : i < k + 1), allVertsInXOrAdh inX adhList ((qs[i]'(by omega)).2.verts.sort (· ≤ ·)) = false) ∧
+    change (nxt.2.2 = 0 → ∀ i (hi : i < k + 1), allVertsInXOrAdh inX adhList ((qs[i]'(by wr_omega)).2.verts.sort (· ≤ ·)) = false) ∧
       (nxt.2.2 = 1 → ∃ hr : nxt.1 < k + 1,
-        allVertsInXOrAdh inX adhList ((qs[nxt.1]'(by omega)).2.verts.sort (· ≤ ·)) = true ∧
-        nxt.2.1 = (qs[nxt.1]'(by omega)).2.verts.card ∧
-        ∀ i (hi : i < k + 1), allVertsInXOrAdh inX adhList ((qs[i]'(by omega)).2.verts.sort (· ≤ ·)) = true →
-          (qs[i]'(by omega)).2.verts.card ≤ nxt.2.1) ∧
+        allVertsInXOrAdh inX adhList ((qs[nxt.1]'(by wr_omega)).2.verts.sort (· ≤ ·)) = true ∧
+        nxt.2.1 = (qs[nxt.1]'(by wr_omega)).2.verts.card ∧
+        ∀ i (hi : i < k + 1), allVertsInXOrAdh inX adhList ((qs[i]'(by wr_omega)).2.verts.sort (· ≤ ·)) = true →
+          (qs[i]'(by wr_omega)).2.verts.card ≤ nxt.2.1) ∧
       (nxt.2.2 = 0 ∨ nxt.2.2 = 1)
     by_cases hcond : (allVertsInXOrAdh inX adhList ((qs[k]'hk_lt).2.verts.sort (· ≤ ·)) &&
         (decide (cur.2.2 = 0) || decide (cur.2.1 < (qs[k]'hk_lt).2.verts.card))) = true
     · have hnxt : nxt = (k, (qs[k]'hk_lt).2.verts.card, 1) := by rw [hstep_eq]; simp only [hcond, ↓reduceIte]
       rw [Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq, decide_eq_true_eq] at hcond
-      refine ⟨fun hc => by rw [hnxt] at hc; dsimp only at hc; omega, fun _ => ?_, Or.inr (by rw [hnxt])⟩
-      have hr : nxt.1 < k + 1 := by rw [hnxt]; dsimp only; omega
+      refine ⟨fun hc => by rw [hnxt] at hc; dsimp only at hc; wr_omega, fun _ => ?_, Or.inr (by rw [hnxt])⟩
+      have hr : nxt.1 < k + 1 := by rw [hnxt]; dsimp only; wr_omega
       refine ⟨hr, ?_, ?_, fun i hi hok => ?_⟩
       · simp only [hnxt]; exact hcond.1
       · simp only [hnxt]
@@ -153,7 +153,7 @@ lemma findLocalTorsoStep_spec {inX adhList : List ℕ} {qs : List (ℕ × FinGra
           · subst heq
             by_contra hgt
             apply hcond
-            have hlt : cur.2.1 < (qs[i]'hk_lt).2.verts.card := by omega
+            have hlt : cur.2.1 < (qs[i]'hk_lt).2.verts.card := by wr_omega
             simp [hok, hlt]
 
 /-- **Claim A.8 Word-RAM correctness:** given a `ClStateRep` of `repMap x` and the Claim A.8 unique
@@ -194,7 +194,7 @@ theorem findLocalTorso_recovers_target {c ell n : ℕ} {X adh : Finset ℕ}
   obtain ⟨hle1, heq_imp⟩ := ht_max _ hr_mem hr_sub
   have hle2 : target.2.verts.card ≤ (qs[(findLocalTorsoStep inX (adh.sort (· ≤ ·)) qs qs.length).1]'hr).2.verts.card := by
     rw [← hrc, ← hqj]; exact hmax j hj ht_ok
-  exact heq_imp (by omega)
+  exact heq_imp (by wr_omega)
 
 private lemma walk_mem_support_cases {G : SimpleGraph ℕ} {s t : ℕ}
     (p : G.Walk s t) (hp1 : 1 ≤ p.length) {w : ℕ} (hw : w ∈ p.support) :
@@ -316,12 +316,12 @@ theorem isBlockageMat_iff {V : Type*} [Fintype V] [DecidableEq V]
           ((AT.bag x).sort (· ≤ ·))[j]'(by rw [Finset.length_sort]; exact hj)) ∈ profile G VG X AT x)) :
     isBlockageMat ((AT.bag x).sort (· ≤ ·)) inX profMat = true ↔
       IsProfileBlockage G VG X AT Tpref x := by
-  set bs := (AT.bag x).sort (· ≤ ·)
+  wr_set bs := (AT.bag x).sort (· ≤ ·)
   have hbs_len : bs.length = (AT.bag x).card := Finset.length_sort _
   have hbs_nd : bs.Nodup := Finset.sort_nodup _ _
   have hrow_iff : ∀ (i : ℕ) (hi : i < (AT.bag x).card),
       rowAllAdj (AT.bag x).card profMat i = true ↔
-        ∀ v ∈ AT.bag x, v ≠ bs[i]'(by omega) → s(bs[i]'(by omega), v) ∈ profile G VG X AT x := by
+        ∀ v ∈ AT.bag x, v ≠ bs[i]'(by wr_omega) → s(bs[i]'(by wr_omega), v) ∈ profile G VG X AT x := by
     intro i hi
     simp only [rowAllAdj, List.all_eq_true, List.mem_range, Bool.or_eq_true, decide_eq_true_eq]
     constructor
@@ -336,9 +336,9 @@ theorem isBlockageMat_iff {V : Type*} [Fintype V] [DecidableEq V]
       by_cases hji : j = i
       · exact Or.inl hji
       · right
-        have hj_s : j < bs.length := by omega
+        have hj_s : j < bs.length := by wr_omega
         have hv_mem : bs[j]'hj_s ∈ AT.bag x := (Finset.mem_sort _).mp (List.getElem_mem hj_s)
-        have hne_v : bs[j]'hj_s ≠ bs[i]'(by omega) := fun heq => hji ((List.Nodup.getElem_inj_iff hbs_nd).mp heq)
+        have hne_v : bs[j]'hj_s ≠ bs[i]'(by wr_omega) := fun heq => hji ((List.Nodup.getElem_inj_iff hbs_nd).mp heq)
         exact (hprof i j hi hj (Ne.symm hji)).mpr (h _ hv_mem hne_v)
   have hallInX_iff : (bs.all fun v => decide (inX.getD v 0 = 1)) = true ↔ AT.bag x ⊆ X := by
     simp only [List.all_eq_true, decide_eq_true_eq]
@@ -366,7 +366,7 @@ theorem isBlockageMat_iff {V : Type*} [Fintype V] [DecidableEq V]
       rw [← hiu]
       exact (hrow_iff i hi_c).mp (h i hi_c) v hv (by rw [hiu]; exact Ne.symm hne)
     · intro h i hi
-      have hi_s : i < bs.length := by omega
+      have hi_s : i < bs.length := by wr_omega
       exact (hrow_iff i hi).mpr fun v hv hne =>
         h _ ((Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem hi_s)) v hv (Ne.symm hne)
   · have hall : (bs.all fun v => decide (inX.getD v 0 = 1)) = false := by
@@ -377,7 +377,7 @@ theorem isBlockageMat_iff {V : Type*} [Fintype V] [DecidableEq V]
       Bool.and_eq_true, decide_eq_true_eq, hxNot, not_false_eq_true, true_and, hsub, false_and, false_or]
     constructor
     · rintro ⟨i, hi, h0, hrow⟩
-      have hi_s : i < bs.length := by omega
+      have hi_s : i < bs.length := by wr_omega
       have hget : bs.getD i 0 = bs[i]'hi_s := List.getD_eq_getElem _ _ hi_s
       rw [hget] at h0
       have hu_bag : bs[i]'hi_s ∈ AT.bag x := (Finset.mem_sort _).mp (List.getElem_mem hi_s)
@@ -391,7 +391,7 @@ theorem isBlockageMat_iff {V : Type*} [Fintype V] [DecidableEq V]
       have hget : bs.getD i 0 = bs[i]'hi := List.getD_eq_getElem _ _ hi
       refine ⟨i, hi_c, ?_, (hrow_iff i hi_c).mpr fun v hv hne => ?_⟩
       · rw [hget, hiu, hinX _ (hbag_n _ hu_bag)]; simp [hu_notX]
-      · have hiu' : bs[i]'(by omega) = u := hiu
+      · have hiu' : bs[i]'(by wr_omega) = u := hiu
         rw [hiu'] at hne ⊢
         exact hall_v v hv hne
 
@@ -403,7 +403,7 @@ section BlockageWramProcs
 
 private lemma block_pop_one_bs (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -466,7 +466,7 @@ theorem cqCheckVertsInX_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       vs.length * (Tidx adhList.length + 70) + 30) := by
   sep_enter ⟨vs, inX, adhList⟩ with hvs_n hinX01 hws
   sep_words
-  set stepC := Tidx adhList.length + 70 with hsc_def
+  wr_set stepC := Tidx adhList.length + 70 with hsc_def
   sep_step -- ok := 1
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -479,14 +479,14 @@ theorem cqCheckVertsInX_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
     with ⟨i, ok, v0, fx0, pos0⟩
   · rw [CqCheckVertsInv_def] at hinv
     rcases hinv with ⟨hi_le, hok_eq⟩
-    have hi_lt : i < vs.length := by omega
-    set v := vs[i]'hi_lt
+    have hi_lt : i < vs.length := by wr_omega
+    wr_set v := vs[i]'hi_lt
     have hv_n : v < inX.length := hvs_n v (List.getElem_mem hi_lt)
     have hfx_get : inX[v]'hv_n = inX.getD v 0 := by simp [List.getD, hv_n]
     have hfx01 : inX[v]'hv_n = 0 ∨ inX[v]'hv_n = 1 := hinX01 _ (List.getElem_mem hv_n)
-    have hpV_i : pvH + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+    have hpV_i : pvH + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     have htake : vs.take (i + 1) = vs.take i ++ [v] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some]
     have hall_succ : allVertsInXOrAdh inX adhList (vs.take (i + 1)) =
@@ -494,7 +494,7 @@ theorem cqCheckVertsInX_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       simp [allVertsInXOrAdh, htake]
     have hstep_split : ((vs.length - i : ℕ) : ℤ) * (stepC : ℤ) =
         ((vs.length - (i + 1) : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have : (vs.length - i : ℕ) = (vs.length - (i + 1) : ℕ) + 1 := by omega
+      have : (vs.length - i : ℕ) = (vs.length - (i + 1) : ℕ) + 1 := by wr_omega
       rw [this]; push_cast; ring
     have hsc' : (stepC : ℤ) = (Tidx adhList.length : ℤ) + 70 := by rw [hsc_def]; push_cast; rfl
     sep_step -- v := mem[pvH + i]
@@ -507,20 +507,20 @@ theorem cqCheckVertsInX_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       sep_step from (adhList, v)
       try subst pos_1
       sep_step -- if pos == kAdh
-      · have hnot_lt : ¬ adhList.idxOf v < adhList.length := by omega
+      · have hnot_lt : ¬ adhList.idxOf v < adhList.length := by wr_omega
         have hv_f : vertInXOrAdh inX adhList v = false := by
-          unfold vertInXOrAdh; simp only [hfx0, show ¬ (0 = 1) by omega, decide_false, hnot_lt, Bool.or_self]
+          unfold vertInXOrAdh; simp only [hfx0, show ¬ (0 = 1) by wr_omega, decide_false, hnot_lt, Bool.or_self]
         sep_step -- ok := 0
         have hinv' : CqCheckVertsInv vs inX adhList (i + 1) 0 := by
-          rw [CqCheckVertsInv_def]; refine ⟨by omega, ?_⟩; rw [hall_succ, hv_f]; simp
+          rw [CqCheckVertsInv_def]; refine ⟨by wr_omega, ?_⟩; rw [hall_succ, hv_f]; simp
         sep_step -- i := i + 1
       · have hlt : adhList.idxOf v < adhList.length := by
-          have := List.idxOf_le_length (l := adhList) (a := v); omega
+          have := List.idxOf_le_length (l := adhList) (a := v); wr_omega
         have hv_t : vertInXOrAdh inX adhList v = true := by
           unfold vertInXOrAdh; simp only [hlt, decide_true, Bool.or_true]
         sep_step -- skip
         have hinv' : CqCheckVertsInv vs inX adhList (i + 1) ok := by
-          rw [CqCheckVertsInv_def]; refine ⟨by omega, ?_⟩; rw [hall_succ, hv_t, Bool.and_true]; exact hok_eq
+          rw [CqCheckVertsInv_def]; refine ⟨by wr_omega, ?_⟩; rw [hall_succ, hv_t, Bool.and_true]; exact hok_eq
         sep_step -- i := i + 1
     · have hfx1 : inX.getD v 0 = 1 := by
         rw [← hfx_get]
@@ -531,11 +531,11 @@ theorem cqCheckVertsInX_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
         unfold vertInXOrAdh; simp only [hfx1, decide_true, Bool.true_or]
       sep_step -- skip
       have hinv' : CqCheckVertsInv vs inX adhList (i + 1) ok := by
-        rw [CqCheckVertsInv_def]; refine ⟨by omega, ?_⟩; rw [hall_succ, hv_t, Bool.and_true]; exact hok_eq
+        rw [CqCheckVertsInv_def]; refine ⟨by wr_omega, ?_⟩; rw [hall_succ, hv_t, Bool.and_true]; exact hok_eq
       sep_step -- i := i + 1
   · rw [CqCheckVertsInv_def] at hinv
     rcases hinv with ⟨hi_le, hok_eq⟩
-    have hi_eq : i = vs.length := by omega
+    have hi_eq : i = vs.length := by wr_omega
     subst hi_eq; rw [List.take_length] at hok_eq; subst hok_eq
     sep_step -- return ok
   · rw [CqCheckVertsInv_def]; simp [allVertsInXOrAdh]
@@ -607,16 +607,16 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
       qs.length * (Tchk (clMaxVerts c ell) adh.card + 90) + 40) := by
   sep_enter ⟨c, ell, adh, qs, inX⟩ with hadh_card hqs_val hqs_n hinX01 hws
   sep_words
-  set M := clMaxVerts c ell
-  set E := clEntryWords c ell
+  wr_set M := clMaxVerts c ell
+  wr_set E := clEntryWords c ell
   have hM_pos : 0 < M := clMaxVerts_pos c ell
-  have hE_pos : 0 < E := by dsimp only [E, clEntryWords]; omega
+  have hE_pos : 0 < E := by dsimp only [E, clEntryWords]; wr_omega
   have hS_len : (encodeClState c ell qs).length = qs.length * E :=
     encodeClState_length (fun q hq => clEntryValid_card_le hadh_card (hqs_val q hq))
   have hpS_end : 0 < qs.length → pS + qs.length * E ≤ 2 ^ ws := fun hpos => by
     have := hwords (List.ne_nil_of_length_pos (by rw [hS_len]; exact Nat.mul_pos hpos hE_pos))
-    omega
-  set stepC := Tchk M adh.card + 90 with hsc_def
+    wr_omega
+  wr_set stepC := Tchk M adh.card + 90 with hsc_def
   sep_step -- bestIdx := 0
   sep_step -- bestCard := 0
   sep_step -- found := 0
@@ -632,28 +632,28 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
     with ⟨i, bestIdx, bestCard, found, pe0, kH0, pvH0, ok0⟩
   · rw [CqFindLocalInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_lt : i < qs.length := by omega
-    set q := qs[i]'hi_lt
+    have hi_lt : i < qs.length := by wr_omega
+    wr_set q := qs[i]'hi_lt
     have hq_mem : q ∈ qs := List.getElem_mem hi_lt
     have hq_val : ClEntryValid c ell adh q := hqs_val q hq_mem
     have hq_card : q.2.verts.card ≤ M := clEntryValid_card_le hadh_card hq_val
     have hq_get : qs.getD i (0, ⟨∅, ∅⟩) = q := by simp [q, List.getD, hi_lt]
     have hiE_lt : i * E < qs.length * E := Nat.mul_lt_mul_of_pos_right hi_lt hE_pos
-    have hiE_ws : i * E < 2 ^ ws := by omega
+    have hiE_ws : i * E < 2 ^ ws := by wr_omega
     have hpe_end : pS + i * E + E ≤ 2 ^ ws := by
-      have h1 := hpS_end (by omega)
-      have h2 : (i + 1) * E ≤ qs.length * E := Nat.mul_le_mul_right E (by omega)
+      have h1 := hpS_end (by wr_omega)
+      have h2 : (i + 1) * E ≤ qs.length * E := Nat.mul_le_mul_right E (by wr_omega)
       have h3 : i * E + E = (i + 1) * E := by ring
-      omega
-    have hpe_ws : pS + i * E < 2 ^ ws := by omega
-    have hpe1_ws : pS + i * E + 1 < 2 ^ ws := by dsimp only [E, clEntryWords] at hpe_end ⊢; omega
-    have hpe2_ws : pS + i * E + 2 < 2 ^ ws := by dsimp only [E, clEntryWords] at hpe_end ⊢; omega
+      wr_omega
+    have hpe_ws : pS + i * E < 2 ^ ws := by wr_omega
+    have hpe1_ws : pS + i * E + 1 < 2 ^ ws := by dsimp only [E, clEntryWords] at hpe_end ⊢; wr_omega
+    have hpe2_ws : pS + i * E + 2 < 2 ^ ws := by dsimp only [E, clEntryWords] at hpe_end ⊢; wr_omega
     have hi1_ws : i + 1 < 2 ^ ws := by
-      have : i + 1 ≤ qs.length := by omega
-      have : qs.length ≤ qs.length * E := Nat.le_mul_of_pos_right _ hE_pos; omega
+      have : i + 1 ≤ qs.length := by wr_omega
+      have : qs.length ≤ qs.length * E := Nat.le_mul_of_pos_right _ hE_pos; wr_omega
     have hstep_split : ((qs.length - i : ℕ) : ℤ) * (stepC : ℤ) =
         ((qs.length - (i + 1) : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have : (qs.length - i : ℕ) = (qs.length - (i + 1) : ℕ) + 1 := by omega
+      have : (qs.length - i : ℕ) = (qs.length - (i + 1) : ℕ) + 1 := by wr_omega
       rw [this]; push_cast; ring
     have hTchk_le : (Tchk (q.2.verts.sort (· ≤ ·)).length (adh.sort (· ≤ ·)).length : ℤ) ≤
         Tchk M adh.card := by
@@ -672,8 +672,8 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
       hqs_n q hq_mem v ((Finset.mem_sort _).mp hv)
     have hws_chk : (q.2.verts.sort (· ≤ ·)).length + inX.length + (adh.sort (· ≤ ·)).length + 16 < 2 ^ ws := by
       rw [Finset.length_sort, Finset.length_sort]
-      have : adh.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-      omega
+      have : adh.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+      wr_omega
     sep_step from (q.2.verts.sort (· ≤ ·), inX, adh.sort (· ≤ ·))
     sep_apply (assn_encodeClEntry_split (pS + i * E) hq_card).symm
     sep_apply (assn_encodeClState_split_at pS hadh_card hqs_val hi_lt).symm
@@ -687,7 +687,7 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
         sep_step -- bestCard := kH
         sep_step -- found := 1
         have hinv' : CqFindLocalInv inX (adh.sort (· ≤ ·)) qs (i + 1) i q.2.verts.card 1 := by
-          rw [CqFindLocalInv_def]; refine ⟨by omega, ?_⟩
+          rw [CqFindLocalInv_def]; refine ⟨by wr_omega, ?_⟩
           simp only [findLocalTorsoStep, ← hst_eq, hq_get, hok_t, hcond_2, decide_true,
             Bool.true_or, Bool.and_self, ↓reduceIte]
         sep_step -- i := i + 1
@@ -696,7 +696,7 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
           sep_step -- bestIdx := i
           sep_step -- bestCard := kH
           have hinv' : CqFindLocalInv inX (adh.sort (· ≤ ·)) qs (i + 1) i q.2.verts.card found := by
-            rw [CqFindLocalInv_def]; refine ⟨by omega, ?_⟩
+            rw [CqFindLocalInv_def]; refine ⟨by wr_omega, ?_⟩
             have h01 := (findLocalTorsoStep_spec (inX := inX) (adhList := adh.sort (· ≤ ·))
               (qs := qs) (k := i) hi_le).2.2
             have hf1 : found = 1 := by
@@ -707,8 +707,8 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
           sep_step -- i := i + 1
         · sep_step -- skip
           have hinv' : CqFindLocalInv inX (adh.sort (· ≤ ·)) qs (i + 1) bestIdx bestCard found := by
-            rw [CqFindLocalInv_def]; refine ⟨by omega, ?_⟩
-            have hnb : ¬ bestCard < q.2.verts.card := by omega
+            rw [CqFindLocalInv_def]; refine ⟨by wr_omega, ?_⟩
+            have hnb : ¬ bestCard < q.2.verts.card := by wr_omega
             simp only [findLocalTorsoStep, ← hst_eq, hq_get, hok_t, hcond_2, hnb,
               decide_false, Bool.or_self, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
           sep_step -- i := i + 1
@@ -719,13 +719,13 @@ theorem cqFindLocalTorso_meets {ws : ℕ} {prog : Program} {f checkP : ℕ}
         · simp [h] at hcond_1
       sep_step -- skip
       have hinv' : CqFindLocalInv inX (adh.sort (· ≤ ·)) qs (i + 1) bestIdx bestCard found := by
-        rw [CqFindLocalInv_def]; refine ⟨by omega, ?_⟩
+        rw [CqFindLocalInv_def]; refine ⟨by wr_omega, ?_⟩
         simp only [findLocalTorsoStep, ← hst_eq, hq_get, hok_f, Bool.false_and,
           Bool.false_eq_true, ↓reduceIte]
       sep_step -- i := i + 1
   · rw [CqFindLocalInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_eq : i = qs.length := by omega
+    have hi_eq : i = qs.length := by wr_omega
     subst hi_eq
     have hidx_eq : bestIdx = (findLocalTorsoStep inX (adh.sort (· ≤ ·)) qs qs.length).1 := by
       rw [← hst_eq]
@@ -777,7 +777,7 @@ theorem cqFilterInX_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initO : List ℕ, ⌜initO.length = cap⌝ * Assn.list pOut initO from rfl)
   sep_words
   have hcap_end : cap > 0 → pOut + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pOut) h)
   sep_apply (show Assn.block pOut cap =
     Assn.list pOut ([] : List ℕ) * Assn.block (pOut + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
@@ -794,15 +794,15 @@ theorem cqFilterInX_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, acc, v0, fx0⟩
   · rw [CqFilterInXInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_lt : i < bs.length := by omega
+    have hi_lt : i < bs.length := by wr_omega
     have hacc_le : acc.length ≤ i := by
       rw [hacc_eq]; exact le_trans (List.length_filter_le _ _) (by simp)
-    set v := bs[i]'hi_lt
+    wr_set v := bs[i]'hi_lt
     have hv_n : v < inX.length := hbs_n v (List.getElem_mem hi_lt)
     have hfx_get : inX[v]'hv_n = inX.getD v 0 := by simp [List.getD, hv_n]
-    have hpB_i : pB + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+    have hpB_i : pB + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     have htake : bs.take (i + 1) = bs.take i ++ [v] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some]
     sep_step -- v := mem[pB + i]
@@ -810,11 +810,11 @@ theorem cqFilterInX_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- fx := mem[pInX + v]
     try subst fx
     sep_step -- if fx == 1
-    · have hpO_o : pOut + acc.length < 2 ^ ws := by have := hcap_end (by omega); omega
-      have ho1_ws : acc.length + 1 < 2 ^ ws := by omega
+    · have hpO_o : pOut + acc.length < 2 ^ ws := by have := hcap_end (by wr_omega); wr_omega
+      have ho1_ws : acc.length + 1 < 2 ^ ws := by wr_omega
       have hfx1 : inX.getD v 0 = 1 := by rw [← hfx_get]; exact hcond_1
       sep_step -- seq_assoc
-      sep_apply (block_pop_one_bs (pOut + acc.length) (cap - acc.length) (by omega))
+      sep_apply (block_pop_one_bs (pOut + acc.length) (cap - acc.length) (by wr_omega))
       sep_step -- mem[pOut + out] := v
       sep_apply (show Assn.list pOut acc * Assn.list (pOut + acc.length) [v] =
         Assn.list pOut (acc ++ [v]) from (Assn.list_append _ _ _).symm)
@@ -823,20 +823,20 @@ theorem cqFilterInX_meets {ws : ℕ} {prog : Program} {f : ℕ}
         simp [Nat.add_assoc, Nat.sub_sub])
       sep_step -- out := out + 1
       have hinv' : CqFilterInXInv bs inX (i + 1) (acc ++ [v]) := by
-        rw [CqFilterInXInv_def]; refine ⟨by omega, ?_⟩
+        rw [CqFilterInXInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [htake, List.filter_append, ← hacc_eq]
         simp only [List.filter_cons, hfx1, decide_true, ↓reduceIte, List.filter_nil]
       sep_step -- i := i + 1
     · have hfxne : inX.getD v 0 ≠ 1 := by rw [← hfx_get]; exact hcond_1
       sep_step -- skip
       have hinv' : CqFilterInXInv bs inX (i + 1) acc := by
-        rw [CqFilterInXInv_def]; refine ⟨by omega, ?_⟩
+        rw [CqFilterInXInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [htake, List.filter_append, ← hacc_eq]
         simp only [List.filter_cons, hfxne, decide_false, Bool.false_eq_true, ↓reduceIte, List.filter_nil, List.append_nil]
       sep_step -- i := i + 1
   · rw [CqFilterInXInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_eq : i = bs.length := by omega
+    have hi_eq : i = bs.length := by wr_omega
     subst hi_eq; rw [List.take_length] at hacc_eq; subst hacc_eq
     sep_step -- return out
 
@@ -883,11 +883,11 @@ theorem cqRowAllAdj_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((cqRowAllAdjSpec ws).withCost fun (kB, _, _) _ => 60 * kB + 40) := by
   sep_enter ⟨kB, profMat, i⟩ with hlen hi h01 hws
   sep_words
-  have hkB_pos : 0 < kB := by omega
+  have hkB_pos : 0 < kB := by wr_omega
   have hiB_lt : i * kB < kB * kB := Nat.mul_lt_mul_of_pos_right hi hkB_pos
   have hprof_end : pProf + kB * kB ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hkB_pos hkB_pos)); omega
-  have hrow_ws : pProf + i * kB < 2 ^ ws := by omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hkB_pos hkB_pos)); wr_omega
+  have hrow_ws : pProf + i * kB < 2 ^ ws := by wr_omega
   sep_step -- ok := 1
   sep_step -- row := pProf + i * kB
   sep_step -- j := 0
@@ -901,20 +901,20 @@ theorem cqRowAllAdj_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨j, ok, v0⟩
   · rw [CqRowAllAdjInv_def] at hinv
     rcases hinv with ⟨hj_le, hok_eq⟩
-    have hj_lt : j < kB := by omega
+    have hj_lt : j < kB := by wr_omega
     have hidx_lt : i * kB + j < kB * kB := by
       have : (i + 1) * kB ≤ kB * kB := Nat.mul_le_mul_right kB hi
       have : i * kB + kB = (i + 1) * kB := by ring
-      omega
-    have haddr_ws : pProf + i * kB + j < 2 ^ ws := by omega
-    have hj1_ws : j + 1 < 2 ^ ws := by omega
+      wr_omega
+    have haddr_ws : pProf + i * kB + j < 2 ^ ws := by wr_omega
+    have hj1_ws : j + 1 < 2 ^ ws := by wr_omega
     have hrange_succ : List.range (j + 1) = List.range j ++ [j] := List.range_succ
-    have hget : profMat[i * kB + j]'(by omega) = profMat.getD (i * kB + j) 0 := by
-      simp [List.getD, show i * kB + j < profMat.length by omega]
-    have hv01 : profMat[i * kB + j]'(by omega) = 0 ∨ profMat[i * kB + j]'(by omega) = 1 :=
-      h01 _ (List.getElem_mem (by omega))
+    have hget : profMat[i * kB + j]'(by wr_omega) = profMat.getD (i * kB + j) 0 := by
+      simp [List.getD, show i * kB + j < profMat.length by wr_omega]
+    have hv01 : profMat[i * kB + j]'(by wr_omega) = 0 ∨ profMat[i * kB + j]'(by wr_omega) = 1 :=
+      h01 _ (List.getElem_mem (by wr_omega))
     have hcmp_ws : (if j < i then 1 else 0) + (if i < j then 1 else 0) < 2 ^ ws := by
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     sep_step -- if (j < i) + (i < j)
     · have hjne : j ≠ i := by intro h; subst h; simp at hcond_1
       sep_step -- seq_assoc
@@ -924,15 +924,15 @@ theorem cqRowAllAdj_meets {ws : ℕ} {prog : Program} {f : ℕ}
       · have hv0' : profMat.getD (i * kB + j) 0 = 0 := by rw [← hget]; exact hcond_2
         sep_step -- ok := 0
         have hinv' : CqRowAllAdjInv kB profMat i (j + 1) 0 := by
-          rw [CqRowAllAdjInv_def]; refine ⟨by omega, ?_⟩
+          rw [CqRowAllAdjInv_def]; refine ⟨by wr_omega, ?_⟩
           rw [hrange_succ, List.all_append]
           simp only [List.all_cons, List.all_nil, Bool.and_true, hjne, decide_false, Bool.false_or,
-            hv0', show ¬ (0 = 1) by omega, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
+            hv0', show ¬ (0 = 1) by wr_omega, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
         sep_step -- j := j + 1
-      · have hv1' : profMat.getD (i * kB + j) 0 = 1 := by rw [← hget]; omega
+      · have hv1' : profMat.getD (i * kB + j) 0 = 1 := by rw [← hget]; wr_omega
         sep_step -- skip
         have hinv' : CqRowAllAdjInv kB profMat i (j + 1) ok := by
-          rw [CqRowAllAdjInv_def]; refine ⟨by omega, ?_⟩
+          rw [CqRowAllAdjInv_def]; refine ⟨by wr_omega, ?_⟩
           rw [hrange_succ, List.all_append]
           simp only [List.all_cons, List.all_nil, Bool.and_true, hv1', decide_true, Bool.or_true,
             Bool.and_true, hok_eq]
@@ -942,14 +942,14 @@ theorem cqRowAllAdj_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rcases Nat.lt_or_gt_of_ne hne with h | h <;> simp [h] at hcond_1
       sep_step -- skip
       have hinv' : CqRowAllAdjInv kB profMat i (j + 1) ok := by
-        rw [CqRowAllAdjInv_def]; refine ⟨by omega, ?_⟩
+        rw [CqRowAllAdjInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [hrange_succ, List.all_append]
         simp only [List.all_cons, List.all_nil, Bool.and_true, hjeq, decide_true, Bool.true_or,
           Bool.and_true, hok_eq]
       sep_step -- j := j + 1
   · rw [CqRowAllAdjInv_def] at hinv
     rcases hinv with ⟨hj_le, hok_eq⟩
-    have hj_eq : j = kB := by omega
+    have hj_eq : j = kB := by wr_omega
     subst hj_eq; subst hok_eq
     sep_step -- return ok
 
@@ -1016,7 +1016,7 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
       bs.length * (Trow bs.length + 90) + 50) := by
   sep_enter ⟨bs, inX, profMat⟩ with hplen hbs_n hinX01 hp01 hws
   sep_words
-  set stepC := Trow bs.length + 90 with hsc_def
+  wr_set stepC := Trow bs.length + 90 with hsc_def
   sep_step -- allInX := 1
   sep_step -- allRows := 1
   sep_step -- hasOut := 0
@@ -1032,21 +1032,21 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
     with ⟨i, allInX, allRows, hasOut, v0, fx0, ra0⟩
   · rw [CqCheckBlockageInv_def] at hinv
     rcases hinv with ⟨hi_le, hallX, hallR, hhasO⟩
-    have hi_lt : i < bs.length := by omega
-    set v := bs[i]'hi_lt
+    have hi_lt : i < bs.length := by wr_omega
+    wr_set v := bs[i]'hi_lt
     have hv_n : v < inX.length := hbs_n v (List.getElem_mem hi_lt)
     have hfx_get : inX[v]'hv_n = inX.getD v 0 := by simp [List.getD, hv_n]
     have hfx01 : inX[v]'hv_n = 0 ∨ inX[v]'hv_n = 1 := hinX01 _ (List.getElem_mem hv_n)
     have hv_get : bs.getD i 0 = v := by simp [v, List.getD, hi_lt]
-    have hpB_i : pB + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+    have hpB_i : pB + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpX_v : pInX + v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     have htake : bs.take (i + 1) = bs.take i ++ [v] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some]
     have hrange : List.range (i + 1) = List.range i ++ [i] := List.range_succ
     have hstep_split : ((bs.length - i : ℕ) : ℤ) * (stepC : ℤ) =
         ((bs.length - (i + 1) : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have : (bs.length - i : ℕ) = (bs.length - (i + 1) : ℕ) + 1 := by omega
+      have : (bs.length - i : ℕ) = (bs.length - (i + 1) : ℕ) + 1 := by wr_omega
       rw [this]; push_cast; ring
     have hsc' : (stepC : ℤ) = (Trow bs.length : ℤ) + 90 := by rw [hsc_def]; push_cast; rfl
     sep_step -- v := mem[pB + i]
@@ -1064,9 +1064,9 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
         sep_step -- hasOut := 1
         have hinv' : CqCheckBlockageInv bs inX profMat (i + 1) 0 allRows 1 := by
           rw [CqCheckBlockageInv_def]
-          refine ⟨by omega, ?_, fun h0 => by omega, ?_⟩
+          refine ⟨by wr_omega, ?_, fun h0 => by wr_omega, ?_⟩
           · rw [htake, List.all_append]
-            simp only [List.all_cons, List.all_nil, Bool.and_true, hfx0, show ¬ (0 = 1) by omega,
+            simp only [List.all_cons, List.all_nil, Bool.and_true, hfx0, show ¬ (0 = 1) by wr_omega,
               decide_false, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
           · rw [hrange, List.any_append]
             simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hfx0, decide_true,
@@ -1077,9 +1077,9 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
         sep_step -- skip
         have hinv' : CqCheckBlockageInv bs inX profMat (i + 1) 0 allRows hasOut := by
           rw [CqCheckBlockageInv_def]
-          refine ⟨by omega, ?_, fun h0 => by omega, ?_⟩
+          refine ⟨by wr_omega, ?_, fun h0 => by wr_omega, ?_⟩
           · rw [htake, List.all_append]
-            simp only [List.all_cons, List.all_nil, Bool.and_true, hfx0, show ¬ (0 = 1) by omega,
+            simp only [List.all_cons, List.all_nil, Bool.and_true, hfx0, show ¬ (0 = 1) by wr_omega,
               decide_false, Bool.and_false, Bool.false_eq_true, ↓reduceIte]
           · rw [hrange, List.any_append]
             simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hra_f, Bool.and_false,
@@ -1096,14 +1096,14 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
         sep_step -- allRows := 0
         have hinv' : CqCheckBlockageInv bs inX profMat (i + 1) allInX 0 hasOut := by
           rw [CqCheckBlockageInv_def]
-          refine ⟨by omega, ?_, fun _ => ?_, ?_⟩
+          refine ⟨by wr_omega, ?_, fun _ => ?_, ?_⟩
           · rw [htake, List.all_append]
             simp only [List.all_cons, List.all_nil, Bool.and_true, hfx1, decide_true, Bool.and_true, hallX]
           · rw [hrange, List.all_append]
             simp only [List.all_cons, List.all_nil, Bool.and_true, hra_f, Bool.and_false,
               Bool.false_eq_true, ↓reduceIte]
           · rw [hrange, List.any_append]
-            simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hfx1, show ¬ (1 = 0) by omega,
+            simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hfx1, show ¬ (1 = 0) by wr_omega,
               decide_false, Bool.false_and, Bool.or_false, hhasO]
         sep_step -- i := i + 1
       · have hra_t : rowAllAdj bs.length profMat i = true := by
@@ -1111,24 +1111,24 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
         sep_step -- skip
         have hinv' : CqCheckBlockageInv bs inX profMat (i + 1) allInX allRows hasOut := by
           rw [CqCheckBlockageInv_def]
-          refine ⟨by omega, ?_, fun h1 => ?_, ?_⟩
+          refine ⟨by wr_omega, ?_, fun h1 => ?_, ?_⟩
           · rw [htake, List.all_append]
             simp only [List.all_cons, List.all_nil, Bool.and_true, hfx1, decide_true, Bool.and_true, hallX]
           · rw [hrange, List.all_append]
             simp only [List.all_cons, List.all_nil, Bool.and_true, hra_t, Bool.and_true, hallR h1]
           · rw [hrange, List.any_append]
-            simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hfx1, show ¬ (1 = 0) by omega,
+            simp only [List.any_cons, List.any_nil, Bool.or_false, hv_get, hfx1, show ¬ (1 = 0) by wr_omega,
               decide_false, Bool.false_and, Bool.or_false, hhasO]
         sep_step -- i := i + 1
   · rw [CqCheckBlockageInv_def] at hinv
     rcases hinv with ⟨hi_le, hallX, hallR, hhasO⟩
-    have hi_eq : i = bs.length := by omega
+    have hi_eq : i = bs.length := by wr_omega
     subst hi_eq
     rw [List.take_length] at hallX
     sep_step -- if allInX == 1
     · have hall_t : (bs.all fun v => decide (inX.getD v 0 = 1)) = true := by
         cases h : bs.all (fun v => decide (inX.getD v 0 = 1))
-        · rw [h] at hallX; simp only [Bool.false_eq_true, ↓reduceIte] at hallX; omega
+        · rw [h] at hallX; simp only [Bool.false_eq_true, ↓reduceIte] at hallX; wr_omega
         · rfl
       have hres : allRows = if isBlockageMat bs inX profMat then 1 else 0 := by
         rw [hallR hcond_1]; unfold isBlockageMat; simp only [hall_t, ↓reduceIte]
@@ -1137,7 +1137,7 @@ theorem cqCheckBlockage_meets {ws : ℕ} {prog : Program} {f rowAllP : ℕ}
     · have hall_f : (bs.all fun v => decide (inX.getD v 0 = 1)) = false := by
         cases h : bs.all (fun v => decide (inX.getD v 0 = 1))
         · rfl
-        · rw [h] at hallX; simp only [↓reduceIte] at hallX; omega
+        · rw [h] at hallX; simp only [↓reduceIte] at hallX; wr_omega
       have hres : hasOut = if isBlockageMat bs inX profMat then 1 else 0 := by
         rw [hhasO]; unfold isBlockageMat; simp only [hall_f, Bool.false_eq_true, ↓reduceIte]
       subst hres

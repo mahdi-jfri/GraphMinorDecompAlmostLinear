@@ -62,7 +62,7 @@ private theorem cellOwners_step {cs : List Cell} {i key useEdges : ℕ} (hi : i 
     simp [hm, hh]
   · have hh : hit = 0 := by
       have := mt h.mp hm
-      omega
+      wr_omega
     simp [hm, hh]
 
 /-- The cursor partitions the owned buffer before each call to the membership test. -/
@@ -92,14 +92,14 @@ theorem countCellOwners_meets {w : ℕ} {p : Program} {f member cellEnd : ℕ}
       rw [hwrd, List.append_assoc]
       simp
     have hEndOffset : checkedCellEndOffset words (pref i).length = (pref (i + 1)).length :=
-      (checkedCellEndOffset_eq_iff (by rw [hPrefix, List.length_append, cell_encode_length]; omega)).mpr
+      (checkedCellEndOffset_eq_iff (by rw [hPrefix, List.length_append, cell_encode_length]; wr_omega)).mpr
         ⟨C, suf, hExact, by rw [hPrefix, List.length_append]⟩
     have hlen := congrArg List.length hwrd
     simp only [List.length_append] at hlen
     have hCnt : cellOwners (cs.take i) key useEdges ≤ i :=
       List.countP_le_length.trans (List.length_take_le _ _)
     have hwords : cs.length ≤ words.length := cells_length_le_words cs
-    have hFit : i + 1 < 2 ^ w := by omega
+    have hFit : i + 1 < 2 ^ w := by wr_omega
     have hSplit : Assn.list a words =
         Assn.list a (pref i) * Assn.list (a + (pref i).length) C.encode *
         Assn.list (a + ((pref i).length + C.encode.length)) suf := by
@@ -115,6 +115,6 @@ theorem countCellOwners_meets {w : ℕ} {p : Program} {f member cellEnd : ℕ}
   · have he : cs.take cs.length = cs := List.take_length
     sep_run
   all_goals simp [words]
-  all_goals nlinarith only [show (0 : ℤ) ≤ cs.length by positivity]
+  all_goals wr_nlinarith only [show (0 : ℤ) ≤ cs.length by positivity]
 
 end MinorDecomp

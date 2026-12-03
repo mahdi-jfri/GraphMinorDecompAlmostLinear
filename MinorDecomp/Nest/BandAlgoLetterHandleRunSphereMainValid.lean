@@ -39,10 +39,10 @@ private lemma lhRunSphMain_take_mono (L : List ℕ) {a b : ℕ} (hab : a ≤ b) 
     | zero => simp
     | succ a =>
       cases b with
-      | zero => omega
+      | zero => wr_omega
       | succ b =>
         simp only [List.take_succ_cons, List.sum_cons]
-        exact Nat.add_le_add_left (ih (by omega)) x
+        exact Nat.add_le_add_left (ih (by wr_omega)) x
 
 private lemma lhRunSphMain_rayOff_mono (rIn : LhRunSphPrepRaysInput) {j : ℕ} (hj : j < 8) :
     lhRunSphPrepRayOff rIn j +
@@ -50,14 +50,14 @@ private lemma lhRunSphMain_rayOff_mono (rIn : LhRunSphPrepRaysInput) {j : ℕ} (
       ((lhRunSphPrepRads rIn).getD j ⟨[], []⟩).edges.length ≤
     lhRunSphPrepRayOff rIn 8 := by
   unfold lhRunSphPrepRayOff
-  set L := (lhRunSphPrepRads rIn).map fun P => P.verts.length + P.edges.length
+  wr_set L := (lhRunSphPrepRads rIn).map fun P => P.verts.length + P.edges.length
   have hL8 : L.length = 8 := by simp [L, lhRunSphPrepRads, lhRunSphPrepRayIdxs]
   have hstep : (L.take (j + 1)).sum = (L.take j).sum + L.getD j 0 := by
-    rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-      List.sum_append, List.sum_singleton, List.getD_eq_getElem _ _ (by omega)]
-  have hle := lhRunSphMain_take_mono L (show j + 1 ≤ 8 by omega)
-  rw [hstep, List.getD_eq_getElem _ _ (by omega)] at hle
-  have hget : L[j]'(by omega) =
+    rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+      List.sum_append, List.sum_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
+  have hle := lhRunSphMain_take_mono L (show j + 1 ≤ 8 by wr_omega)
+  rw [hstep, List.getD_eq_getElem _ _ (by wr_omega)] at hle
+  have hget : L[j]'(by wr_omega) =
       ((lhRunSphPrepRads rIn).getD j ⟨[], []⟩).verts.length +
       ((lhRunSphPrepRads rIn).getD j ⟨[], []⟩).edges.length := by
     dsimp only [L]
@@ -68,28 +68,28 @@ private lemma lhRunSphMain_rayOff_mono (rIn : LhRunSphPrepRaysInput) {j : ℕ} (
   have hle' := Nat.add_le_add_left hle ((lhRunSphPrepRing rIn).verts.length + (lhRunSphPrepRing rIn).edges.length)
   dsimp only [L] at hle'
   rw [← List.map_take, ← List.map_take] at hle'
-  omega
+  wr_omega
 
 private lemma lhRunSphMain_railOff_mono (rails : List Path) (hlen : rails.length = 4)
     {j : ℕ} (hj : j < 4) :
     lhRunSphPrepRailOff rails j + (rails.getD j ⟨[], []⟩).verts.length +
       (rails.getD j ⟨[], []⟩).edges.length ≤ lhRunSphPrepRailOff rails 4 := by
   unfold lhRunSphPrepRailOff
-  set L := rails.map fun P => P.verts.length + P.edges.length
+  wr_set L := rails.map fun P => P.verts.length + P.edges.length
   have hL4 : L.length = 4 := by simp [L, hlen]
   have hstep : (L.take (j + 1)).sum = (L.take j).sum + L.getD j 0 := by
-    rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-      List.sum_append, List.sum_singleton, List.getD_eq_getElem _ _ (by omega)]
-  have hle := lhRunSphMain_take_mono L (show j + 1 ≤ 4 by omega)
-  rw [hstep, List.getD_eq_getElem _ _ (by omega)] at hle
-  have hget : L[j]'(by omega) =
+    rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+      List.sum_append, List.sum_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
+  have hle := lhRunSphMain_take_mono L (show j + 1 ≤ 4 by wr_omega)
+  rw [hstep, List.getD_eq_getElem _ _ (by wr_omega)] at hle
+  have hget : L[j]'(by wr_omega) =
       (rails.getD j ⟨[], []⟩).verts.length + (rails.getD j ⟨[], []⟩).edges.length := by
     dsimp only [L]
-    rw [List.getElem_map, ← List.getD_eq_getElem _ ⟨[], []⟩ (by omega)]
+    rw [List.getElem_map, ← List.getD_eq_getElem _ ⟨[], []⟩ (by wr_omega)]
   rw [hget] at hle
   dsimp only [L] at hle
   rw [← List.map_take, ← List.map_take] at hle
-  omega
+  wr_omega
 
 private lemma lhRunSphTraceRaw_len_le (x : LhRunSphTraceMaskInput) :
     (lhRunSphTraceRaw x).length ≤ x.D.verts.length :=
@@ -159,11 +159,11 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
   have f := lhRunSphereFacts_of idx hℓ hpre hst
   obtain ⟨hCapN_ge, -, hCapV_ge, hCapE_ge, hChTabLen⟩ :=
     lhRunSphMain_cellsCap_bounds idx hℓ hpre hst pCr pRc0 pRc1
-  set hp4 := hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n
-  set hp5 := hp4 + lhRunSphTopCellsSpace idx st
+  wr_set hp4 := hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n
+  wr_set hp5 := hp4 + lhRunSphTopCellsSpace idx st
   have hhp4 : hp4 = hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n := rfl
   have hhp5 : hp5 = hp4 + lhRunSphTopCellsSpace idx st := rfl
-  set xLvls := lhRunSphMain_levelsIn idx st ⟨_, hfo⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
+  wr_set xLvls := lhRunSphMain_levelsIn idx st ⟨_, hfo⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
   have hx_n : xLvls.n = idx.n := rfl
   have hx_s : xLvls.s = idx.s := rfl
   have hx_K : xLvls.K = idx.K := rfl
@@ -178,19 +178,19 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
     change (lhRunSphMain_cylPs idx).length + 2 ≤ (encParts (lhRunSphMain_cylPs idx)).length
     unfold encParts
     rw [List.length_append, List.length_cons, partStarts_length]
-    omega
+    wr_omega
   have hCylFit : pIn.cylPtr + idx.cylEnc.length < 2 ^ w := hInFits.1
   have h8nFit : 8 * idx.n < 2 ^ w := by
-    have h1 := hRc0Fits.2.2.2.1; rw [f.hSelAll_len 0] at h1; omega
+    have h1 := hRc0Fits.2.2.2.1; rw [f.hSelAll_len 0] at h1; wr_omega
   have hB0Len : (letterHandleCropDet idx).ring.b0.length = 4 * idx.r :=
     lhRunSphMain_b0_length idx
   have hB0Fit : pCr.pB0 + 4 * idx.r < 2 ^ w :=
     hCrFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-  have h4rFit : 4 * idx.r < 2 ^ w := by omega
+  have h4rFit : 4 * idx.r < 2 ^ w := by wr_omega
   have hLvlsEq := lhRunSphMain_levels_eq idx st f hfo pIn pCr pRc0 pRc1 hp3 hp4 rem
   have hLvSp : lhRunSphLevelsSpace xLvls = lhRunSphTopLvlSpace idx st :=
     lhRunSphTopLvlSpace_eq idx st hfo pIn pCr pRc0 pRc1 hp3 hp4 rem
-  have hhp5_fit : hp5 + lhRunSphLevelsSpace xLvls < 2 ^ w := by rw [hLvSp]; omega
+  have hhp5_fit : hp5 + lhRunSphLevelsSpace xLvls < 2 ^ w := by rw [hLvSp]; wr_omega
   have hD_le_capD : ∀ D ∈ lhRunSphLevelsDs xLvls, D.verts.length ≤ xLvls.capD := by
     intro D hD
     rw [hLvlsEq.1] at hD
@@ -220,29 +220,29 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
       have hRailCap := lhRunSphMain_prepRailCap_le idx st i
       obtain ⟨hCMem, hAB⟩ := lhRunSphMain_levelContacts idx hℓ hpre hst i hi'
       obtain ⟨_, hCapMid, hCapD, hDlen⟩ := lhRunSphMain_midEdge_and_capD idx hℓ hpre hst i hi'
-      set pt := lhRunSphLevelsOutPtrs xLvls hp5
-      set nLv := 3 * xLvls.n + 2
-      set perScr := lhRunSphLevelStepScratch xLvls.capRayBuf xLvls.capRailBuf xLvls.capMid
+      wr_set pt := lhRunSphLevelsOutPtrs xLvls hp5
+      wr_set nLv := 3 * xLvls.n + 2
+      wr_set perScr := lhRunSphLevelStepScratch xLvls.capRayBuf xLvls.capRailBuf xLvls.capMid
         xLvls.capD xLvls.capCi xLvls.N xLvls.A_sph.F
-      set pTxOff0 := pt.pDTopV + xLvls.capD
-      set pTxOff1 := pTxOff0 + 8 * xLvls.n
-      set pCoreVScr := pTxOff1 + 8 * xLvls.n
-      set pStepOut := pCoreVScr + nLv * xLvls.N
-      set pAllScr := pStepOut + 2
-      set pStepScr := pAllScr + i * perScr
+      wr_set pTxOff0 := pt.pDTopV + xLvls.capD
+      wr_set pTxOff1 := pTxOff0 + 8 * xLvls.n
+      wr_set pCoreVScr := pTxOff1 + 8 * xLvls.n
+      wr_set pStepOut := pCoreVScr + nLv * xLvls.N
+      wr_set pAllScr := pStepOut + 2
+      wr_set pStepScr := pAllScr + i * perScr
       have hAllEnd : pAllScr + nLv * perScr = hp5 + lhRunSphLevelsSpace xLvls := by
         dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt,
           lhRunSphLevelsOutPtrs, lhRunSphLevelsSpace, nLv, perScr]
-        omega
+        wr_omega
       have hStepScrFit : pStepScr + perScr < 2 ^ w := by
-        have h1 : (i + 1) * perScr ≤ nLv * perScr := Nat.mul_le_mul_right perScr (by omega)
+        have h1 : (i + 1) * perScr ≤ nLv * perScr := Nat.mul_le_mul_right perScr (by wr_omega)
         have h2 : pStepScr + perScr = pAllScr + (i + 1) * perScr := by
           dsimp only [pStepScr]; ring
-        omega
+        wr_omega
       have hStepOutFit : pStepOut + 2 < 2 ^ w := by
         have : pStepOut + 2 = pAllScr := rfl
         have : pAllScr ≤ pStepScr := Nat.le_add_right _ _
-        omega
+        wr_omega
       have hoffD_le : (((lhRunSphLevelsDs xLvls).take i).map fun D => D.verts.length).sum ≤
           i * xLvls.capD := lhRunSphMain_take_sum_le _ _ _ hD_le_capD i
       have hoffG_le : (((lhRunSphLevelsGams xLvls).take i).map List.length).sum ≤
@@ -253,7 +253,7 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
           ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
            xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩ =
           lhRingAtDet idx (letterHandleCropDet idx) i := by
-        have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by have := f.hg_room; omega
+        have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by have := f.hg_room; wr_omega
         have h1 := cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P
           ⟨(letterHandleCropDet idx).ring.g + 1 + i, hlt⟩
         have h2 := cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -278,47 +278,47 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
            xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩
           xLvls.pt.pCyl xLvls.pt.pSel0 xLvls.pt.pSel1 xLvls.pt.pB0 pStepScr (pStepScr + 79) := by
         refine {
-          hCiV := by dsimp only; rw [hx_cylPs, hCylPsLen]; have := f.hg_room; omega
-          hCiE := by dsimp only; rw [hx_cylPs, hCylPsLen]; have := f.hg_room; omega
-          hSel0 := by dsimp only; rw [show xLvls.sel0.length = 8 * idx.n from f.hSelAll_len 0]; omega
-          hSel1 := by dsimp only; rw [show xLvls.sel1.length = 8 * idx.n from f.hSelAll_len 1]; omega
+          hCiV := by dsimp only; rw [hx_cylPs, hCylPsLen]; have := f.hg_room; wr_omega
+          hCiE := by dsimp only; rw [hx_cylPs, hCylPsLen]; have := f.hg_room; wr_omega
+          hSel0 := by dsimp only; rw [show xLvls.sel0.length = 8 * idx.n from f.hSelAll_len 0]; wr_omega
+          hSel1 := by dsimp only; rw [show xLvls.sel1.length = 8 * idx.n from f.hSelAll_len 1]; wr_omega
           hSelLt := by
             dsimp only
-            refine ⟨f.hSel_lt 0 (2 + i) (by omega), ?_, f.hSel_lt 1 (2 + i) (by omega), ?_⟩
-            · rw [hx_n]; exact f.hSel_lt 0 (8 * idx.n - 3 - i) (by omega)
-            · rw [hx_n]; exact f.hSel_lt 1 (8 * idx.n - 3 - i) (by omega)
+            refine ⟨f.hSel_lt 0 (2 + i) (by wr_omega), ?_, f.hSel_lt 1 (2 + i) (by wr_omega), ?_⟩
+            · rw [hx_n]; exact f.hSel_lt 0 (8 * idx.n - 3 - i) (by wr_omega)
+            · rw [hx_n]; exact f.hSel_lt 1 (8 * idx.n - 3 - i) (by wr_omega)
           h4rK := f.h4r_le_K
           h4rB0 := by dsimp only; rw [show xLvls.b0.length = 4 * idx.r from hB0Len]; exact le_rfl
-          hRayPs := by dsimp only; rw [hx_cylPs, hCylPsLen]; omega
+          hRayPs := by dsimp only; rw [hx_cylPs, hCylPsLen]; wr_omega
           hCap := hRayCap
           hpCyl := hCylFit
           hpSel0 := hRc0Fits.2.2.2.1
           hpSel1 := hRc1Fits.2.2.2.1
           hpB0 := by dsimp only; rw [show xLvls.b0.length = 4 * idx.r from hB0Len]; exact hB0Fit
-          hpMeta := by omega
-          hpBuf := by dsimp only; omega
+          hpMeta := by wr_omega
+          hpBuf := by dsimp only; wr_omega
           hBounds := by
             dsimp only
             have h1 : xLvls.cylPs.length = (lhRunSphMain_cylPs idx).length := congrArg List.length hx_cylPs
-            refine ⟨?_, ?_, ?_, ?_⟩ <;> omega
+            refine ⟨?_, ?_, ?_, ?_⟩ <;> wr_omega
         }
       have hRailsVal : LhRunSphPrepRailsValid w
           ⟨xLvls.rails0, xLvls.rails1, xLvls.n, i, xLvls.capRailBuf⟩
           xLvls.pt.pRails0 xLvls.pt.pRails1 pTxOff0 pTxOff1
           (pStepScr + 79 + xLvls.capRayBuf) (pStepScr + 79 + xLvls.capRayBuf + 12) := by
         refine {
-          ha0 := by dsimp only; rw [show xLvls.rails0.length = 8 * idx.n from f.hRails_len 0]; omega
-          hb0 := by dsimp only; rw [show xLvls.rails0.length = 8 * idx.n from f.hRails_len 0]; omega
-          ha1 := by dsimp only; rw [show xLvls.rails1.length = 8 * idx.n from f.hRails_len 1]; omega
-          hb1 := by dsimp only; rw [show xLvls.rails1.length = 8 * idx.n from f.hRails_len 1]; omega
+          ha0 := by dsimp only; rw [show xLvls.rails0.length = 8 * idx.n from f.hRails_len 0]; wr_omega
+          hb0 := by dsimp only; rw [show xLvls.rails0.length = 8 * idx.n from f.hRails_len 0]; wr_omega
+          ha1 := by dsimp only; rw [show xLvls.rails1.length = 8 * idx.n from f.hRails_len 1]; wr_omega
+          hb1 := by dsimp only; rw [show xLvls.rails1.length = 8 * idx.n from f.hRails_len 1]; wr_omega
           hEL := fun k hk => by
             unfold lhRunSphPrepRailsList
             dsimp only [xLvls, lhRunSphMain_levelsIn]
             match k, hk with
-            | 0, _ => exact (f.hRail_path 0 (2 + i) (by omega)).1
-            | 1, _ => exact (f.hRail_path 0 (8 * idx.n - 3 - i) (by omega)).1
-            | 2, _ => exact (f.hRail_path 1 (2 + i) (by omega)).1
-            | 3, _ => exact (f.hRail_path 1 (8 * idx.n - 3 - i) (by omega)).1
+            | 0, _ => exact (f.hRail_path 0 (2 + i) (by wr_omega)).1
+            | 1, _ => exact (f.hRail_path 0 (8 * idx.n - 3 - i) (by wr_omega)).1
+            | 2, _ => exact (f.hRail_path 1 (2 + i) (by wr_omega)).1
+            | 3, _ => exact (f.hRail_path 1 (8 * idx.n - 3 - i) (by wr_omega)).1
           hCap := hRailCap
           hpRails0 := hRc0Fits.2.2.2.2.1
           hpRails1 := hRc1Fits.2.2.2.2.1
@@ -326,18 +326,18 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
             dsimp only
             rw [show xLvls.rails0.length = 8 * idx.n from f.hRails_len 0]
             have : pTxOff0 + 8 * xLvls.n ≤ pAllScr := by
-              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1]; omega
-            omega
+              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1]; wr_omega
+            wr_omega
           hpTxOff1 := by
             dsimp only
             rw [show xLvls.rails1.length = 8 * idx.n from f.hRails_len 1]
             have : pTxOff1 + 8 * xLvls.n ≤ pAllScr := by
-              dsimp only [pAllScr, pStepOut, pCoreVScr]; omega
-            omega
-          hpOut := by omega
-          hpBuf := by dsimp only; omega
+              dsimp only [pAllScr, pStepOut, pCoreVScr]; wr_omega
+            wr_omega
+          hpOut := by wr_omega
+          hpBuf := by dsimp only; wr_omega
           hn := by dsimp only; rw [hx_n]; exact h8nFit
-          hw1 := by omega
+          hw1 := by wr_omega
         }
       have hRayCap' : lhRunSphPrepRayOff
           ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
@@ -380,34 +380,34 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
               0 < ((lhRunSphMain_cylPs idx).getD (9 + 2 * idx.s + q) []).length ∧
               ∀ v ∈ (lhRunSphMain_cylPs idx).getD (9 + 2 * idx.s + q) [], v < idx.S.graph.n := by
             intro q hq
-            have hqK : q < idx.K := by omega
+            have hqK : q < idx.K := by wr_omega
             have h1 := cylParts_getD_rayVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨q, hqK⟩
             have h2 := f.hRad_path q hq
             unfold lhRay at h2
             rw [dite_eq_left hqK] at h2
             have hveq : (lhRunSphMain_cylPs idx).getD (9 + 2 * idx.s + q) [] = (idx.P ⟨q, hqK⟩).verts := by
               simpa [lhRunSphMain_cylPs, Nat.add_assoc] using h1
-            rw [hveq]; exact ⟨by omega, h2.2⟩
-          have hs0a := f.hSel_lt 0 (2 + i) (by omega)
-          have hs0b := f.hSel_lt 0 (8 * idx.n - 3 - i) (by omega)
-          have hs1a := f.hSel_lt 1 (2 + i) (by omega)
-          have hs1b := f.hSel_lt 1 (8 * idx.n - 3 - i) (by omega)
+            rw [hveq]; exact ⟨by wr_omega, h2.2⟩
+          have hs0a := f.hSel_lt 0 (2 + i) (by wr_omega)
+          have hs0b := f.hSel_lt 0 (8 * idx.n - 3 - i) (by wr_omega)
+          have hs1a := f.hSel_lt 1 (2 + i) (by wr_omega)
+          have hs1b := f.hSel_lt 1 (8 * idx.n - 3 - i) (by wr_omega)
           dsimp only
           unfold lhRunSphPrepRads lhRunSphPrepRayIdxs
           dsimp only [xLvls, lhRunSphMain_levelsIn]
           match j, hj with
-          | 0, _ => exact hRayOk _ (by change lhSelDet (lhRcD idx st) 0 (2 + i) < 4 * idx.r; omega)
-          | 1, _ => exact hRayOk _ (by change lhSelDet (lhRcD idx st) 0 _ < 4 * idx.r; omega)
-          | 2, _ => exact hRayOk _ (by change idx.r + lhSelDet (lhRcD idx st) 1 (2 + i) < 4 * idx.r; omega)
-          | 3, _ => exact hRayOk _ (by change idx.r + lhSelDet (lhRcD idx st) 1 _ < 4 * idx.r; omega)
-          | 4, _ => exact hRayOk _ (by change 3 * idx.r - 1 - lhSelDet (lhRcD idx st) 0 (2 + i) < 4 * idx.r; omega)
-          | 5, _ => exact hRayOk _ (by change 3 * idx.r - 1 - lhSelDet (lhRcD idx st) 0 _ < 4 * idx.r; omega)
-          | 6, _ => exact hRayOk _ (by change 4 * idx.r - 1 - lhSelDet (lhRcD idx st) 1 (2 + i) < 4 * idx.r; omega)
-          | 7, _ => exact hRayOk _ (by change 4 * idx.r - 1 - lhSelDet (lhRcD idx st) 1 _ < 4 * idx.r; omega)
+          | 0, _ => exact hRayOk _ (by change lhSelDet (lhRcD idx st) 0 (2 + i) < 4 * idx.r; wr_omega)
+          | 1, _ => exact hRayOk _ (by change lhSelDet (lhRcD idx st) 0 _ < 4 * idx.r; wr_omega)
+          | 2, _ => exact hRayOk _ (by change idx.r + lhSelDet (lhRcD idx st) 1 (2 + i) < 4 * idx.r; wr_omega)
+          | 3, _ => exact hRayOk _ (by change idx.r + lhSelDet (lhRcD idx st) 1 _ < 4 * idx.r; wr_omega)
+          | 4, _ => exact hRayOk _ (by change 3 * idx.r - 1 - lhSelDet (lhRcD idx st) 0 (2 + i) < 4 * idx.r; wr_omega)
+          | 5, _ => exact hRayOk _ (by change 3 * idx.r - 1 - lhSelDet (lhRcD idx st) 0 _ < 4 * idx.r; wr_omega)
+          | 6, _ => exact hRayOk _ (by change 4 * idx.r - 1 - lhSelDet (lhRcD idx st) 1 (2 + i) < 4 * idx.r; wr_omega)
+          | 7, _ => exact hRayOk _ (by change 4 * idx.r - 1 - lhSelDet (lhRcD idx st) 1 _ < 4 * idx.r; wr_omega)
         refine {
-          hEL := by rw [hCi_eq]; exact (f.hRing_props i (by omega)).1
-          hCPos := by rw [hCi_eq]; exact (f.hRing_props i (by omega)).2.1
-          hCVLt := by rw [hCi_eq]; exact (f.hRing_props i (by omega)).2.2
+          hEL := by rw [hCi_eq]; exact (f.hRing_props i (by wr_omega)).1
+          hCPos := by rw [hCi_eq]; exact (f.hRing_props i (by wr_omega)).2.1
+          hCVLt := by rw [hCi_eq]; exact (f.hRing_props i (by wr_omega)).2.2
           hR8 := rfl
           hRVP8 := by simp [lhRunSphPrepRadVPtrs]
           hREP8 := by simp [lhRunSphPrepRadEPtrs]
@@ -433,8 +433,8 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
                 lhRunSphPrepRayOff
                 ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                  xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩ 8 := by
-              unfold lhRunSphPrepRayOff; dsimp only; omega
-            omega
+              unfold lhRunSphPrepRayOff; dsimp only; wr_omega
+            wr_omega
           hpCE := by
             dsimp only
             have h0 : (lhRunSphPrepRing
@@ -446,23 +446,23 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
                 lhRunSphPrepRayOff
                 ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                  xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩ 8 := by
-              unfold lhRunSphPrepRayOff; dsimp only; omega
+              unfold lhRunSphPrepRayOff; dsimp only; wr_omega
             have hEL : (lhRunSphPrepRing
                 ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                  xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩).edges.length =
                 (lhRunSphPrepRing
                 ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                  xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩).verts.length := by
-              rw [hCi_eq]; exact (f.hRing_props i (by omega)).1
-            omega
-          hpMask := by dsimp only; omega
-          hpRadVP := by omega
-          hpRadVL := by omega
-          hpRadEP := by omega
-          hpBVals := by omega
-          hpRailVP := by omega
-          hpRailEP := by omega
-          hpRailLen := by omega
+              rw [hCi_eq]; exact (f.hRing_props i (by wr_omega)).1
+            wr_omega
+          hpMask := by dsimp only; wr_omega
+          hpRadVP := by wr_omega
+          hpRadVL := by wr_omega
+          hpRadEP := by wr_omega
+          hpBVals := by wr_omega
+          hpRailVP := by wr_omega
+          hpRailEP := by wr_omega
+          hpRailLen := by wr_omega
           hRadVFit := fun j hj => by
             dsimp only
             unfold lhRunSphPrepRadVPtrs
@@ -470,7 +470,7 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
             have hm := lhRunSphMain_rayOff_mono
               ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩ hj
-            omega
+            wr_omega
           hRadEFit := fun j hj => by
             dsimp only
             unfold lhRunSphPrepRadEPtrs
@@ -478,49 +478,49 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
             have hm := lhRunSphMain_rayOff_mono
               ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩ hj
-            omega
+            wr_omega
           hRailVFit := fun j hj => by
             dsimp only
             unfold lhRunSphPrepRailVPtrs
             rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getElem_map, List.getElem_range]
             have hm := lhRunSphMain_railOff_mono
               (lhRunSphPrepRailsList ⟨xLvls.rails0, xLvls.rails1, xLvls.n, i, xLvls.capRailBuf⟩) rfl hj
-            omega
+            wr_omega
           hRailEFit := fun j hj => by
             dsimp only
             unfold lhRunSphPrepRailEPtrs
             rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getElem_map, List.getElem_range]
             have hm := lhRunSphMain_railOff_mono
               (lhRunSphPrepRailsList ⟨xLvls.rails0, xLvls.rails1, xLvls.n, i, xLvls.capRailBuf⟩) rfl hj
-            omega
+            wr_omega
           hpOutV := by
             dsimp only
-            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : pt.pDVFlat + nLv * xLvls.capD ≤ pAllScr := by
-              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt, lhRunSphLevelsOutPtrs, nLv]; omega
+              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt, lhRunSphLevelsOutPtrs, nLv]; wr_omega
             have h3 : i * xLvls.capD + xLvls.capD = (i + 1) * xLvls.capD := by ring
-            omega
+            wr_omega
           hpOutE := by
             dsimp only
-            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : pt.pDEFlat + nLv * xLvls.capD ≤ pAllScr := by
-              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt, lhRunSphLevelsOutPtrs, nLv]; omega
+              dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt, lhRunSphLevelsOutPtrs, nLv]; wr_omega
             have h3 : i * xLvls.capD + xLvls.capD = (i + 1) * xLvls.capD := by ring
-            omega
+            wr_omega
           hpScratch := by
             dsimp only
             have hscr : lhRunSphOneCycleScratch
                 (lhRunSphPrepRing ⟨xLvls.cylPs, xLvls.s, xLvls.K, xLvls.r, xLvls.n, xLvls.g, i,
                   xLvls.sel0, xLvls.sel1, xLvls.b0, xLvls.capRayBuf⟩).verts.length xLvls.capMid ≤
                 lhRunSphOneCycleScratch xLvls.capCi xLvls.capMid := by
-              unfold lhRunSphOneCycleScratch; omega
-            omega
+              unfold lhRunSphOneCycleScratch; wr_omega
+            wr_omega
           hw2L := by
             dsimp only
             have hscr : 2 * xLvls.capCi + 2 ≤ lhRunSphOneCycleScratch xLvls.capCi xLvls.capMid := by
-              unfold lhRunSphOneCycleScratch; omega
-            omega
-          hNlt := by dsimp only; omega
+              unfold lhRunSphOneCycleScratch; wr_omega
+            wr_omega
+          hNlt := by dsimp only; wr_omega
         }
       have hTrVal :
           let pTrScr := pStepScr + 79 + xLvls.capRayBuf + 12 + xLvls.capRailBuf + xLvls.N +
@@ -554,7 +554,7 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
             pt.pCoreVTop + xLvls.N ≤ pAllScr ∧
             pCoreVScr + nLv * xLvls.N ≤ pAllScr := by
           dsimp only [pAllScr, pStepOut, pCoreVScr, pTxOff1, pTxOff0, pt, lhRunSphLevelsOutPtrs, nLv]
-          omega
+          wr_omega
         refine {
           hClosed := f.hA_valid.1
           hEL := by dsimp only [lhRunSphLevelsTrIn]; rw [hD_i_eq]; exact f.hD_edges i hi'
@@ -570,72 +570,72 @@ theorem lhRunSphMain_levelsValid_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.�
             have hpos := lhRunSphMain_D_edge_cell_pos idx hst i hi' he
             have hlt := lcRun_edgeCellTab_lt (lhSpD idx st).sphCells idx.S.graph.m e hpos
             refine ⟨by rw [lhRunSphMain_edgeCellTab_len]; exact f.hD_edges_lt i hi' e he,
-              by dsimp only [xLvls, lhRunSphMain_levelsIn]; rw [hChTabLen]; omega⟩
+              by dsimp only [xLvls, lhRunSphMain_levelsIn]; rw [hChTabLen]; wr_omega⟩
           hGam_lt := fun z hz => by rw [hGamEq] at hz; exact f.hΓ_lt i hi' z hz
           hCapGam := hDlen
-          hpT0 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; omega
-          hpT1 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; omega
-          hpT2 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; omega
-          hpLb := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; omega
-          hpCVFlat := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; omega
-          hpCVOffs := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; omega
-          hpCEFlat := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; omega
-          hpCEOffs := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; omega
+          hpT0 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; wr_omega
+          hpT1 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; wr_omega
+          hpT2 := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; wr_omega
+          hpLb := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]; wr_omega
+          hpCVFlat := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; wr_omega
+          hpCVOffs := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; wr_omega
+          hpCEFlat := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; wr_omega
+          hpCEOffs := by dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]; wr_omega
           hpFaceAs := by
             dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]
-            rw [f.hsphFaceAs_len]; omega
+            rw [f.hsphFaceAs_len]; wr_omega
           hpIsNode := by
             dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn]
-            rw [lhRunSphMain_nodeMask_len]; omega
+            rw [lhRunSphMain_nodeMask_len]; wr_omega
           hpEdgeCell := by
             dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]
-            rw [lhRunSphMain_edgeCellTab_len]; omega
+            rw [lhRunSphMain_edgeCellTab_len]; wr_omega
           hpChTab := by
             dsimp only [lhRunSphLevelsTrIn, xLvls, lhRunSphMain_levelsIn, lhRunSphCellsQPtrs]
-            rw [hChTabLen]; omega
+            rw [hChTabLen]; wr_omega
           hpDV := by
-            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.capD + xLvls.capD = (i + 1) * xLvls.capD := by ring
             have h3 : (lhRunSphLevelsTrIn xLvls i).D.verts.length ≤ xLvls.capD := hDlen
-            omega
+            wr_omega
           hpDE := by
-            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.capD + xLvls.capD = (i + 1) * xLvls.capD := by ring
             have h3 : (lhRunSphLevelsTrIn xLvls i).D.edges.length = (lhRunSphLevelsTrIn xLvls i).D.verts.length := by
               dsimp only [lhRunSphLevelsTrIn]; rw [hD_i_eq]; exact f.hD_edges i hi'
             have h4 : (lhRunSphLevelsTrIn xLvls i).D.verts.length ≤ xLvls.capD := hDlen
-            omega
+            wr_omega
           hpOutGam := by
-            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.capD ≤ nLv * xLvls.capD := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.capD + xLvls.capD = (i + 1) * xLvls.capD := by ring
-            dsimp only [lhRunSphLevelsTrIn]; omega
+            dsimp only [lhRunSphLevelsTrIn]; wr_omega
           hpOutInV := by
-            have h1 : (i + 1) * xLvls.N ≤ nLv * xLvls.N := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.N ≤ nLv * xLvls.N := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.N + xLvls.N = (i + 1) * xLvls.N := by ring
-            dsimp only [lhRunSphLevelsTrIn]; omega
+            dsimp only [lhRunSphLevelsTrIn]; wr_omega
           hpOutInE := by
-            have h1 : (i + 1) * xLvls.M ≤ nLv * xLvls.M := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.M ≤ nLv * xLvls.M := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.M + xLvls.M = (i + 1) * xLvls.M := by ring
-            dsimp only [lhRunSphLevelsTrIn]; omega
+            dsimp only [lhRunSphLevelsTrIn]; wr_omega
           hpOutCoreV := by
             dsimp only [lhRunSphLevelsTrIn]
             split_ifs
-            · omega
-            · have h1 : (i + 1) * xLvls.N ≤ nLv * xLvls.N := Nat.mul_le_mul_right _ (by omega)
+            · wr_omega
+            · have h1 : (i + 1) * xLvls.N ≤ nLv * xLvls.N := Nat.mul_le_mul_right _ (by wr_omega)
               have h2 : i * xLvls.N + xLvls.N = (i + 1) * xLvls.N := by ring
-              omega
+              wr_omega
           hpOutCoreE := by
-            have h1 : (i + 1) * xLvls.M ≤ nLv * xLvls.M := Nat.mul_le_mul_right _ (by omega)
+            have h1 : (i + 1) * xLvls.M ≤ nLv * xLvls.M := Nat.mul_le_mul_right _ (by wr_omega)
             have h2 : i * xLvls.M + xLvls.M = (i + 1) * xLvls.M := by ring
-            dsimp only [lhRunSphLevelsTrIn]; omega
+            dsimp only [lhRunSphLevelsTrIn]; wr_omega
           hpScratch := by
             have hDlen' : (lhRunSphLevelsDAt xLvls i).verts.length ≤ xLvls.capD := hDlen
             have hsc : lhRunSphTraceScratch (lhRunSphLevelsTrIn xLvls i).D.verts.length
                 (lhRunSphLevelsTrIn xLvls i).M.F ≤
                 lhRunSphTraceScratch xLvls.capD xLvls.A_sph.F := by
-              unfold lhRunSphTraceScratch; dsimp only [lhRunSphLevelsTrIn]; omega
-            omega
-          hw10 := by omega
+              unfold lhRunSphTraceScratch; dsimp only [lhRunSphLevelsTrIn]; wr_omega
+            wr_omega
+          hw10 := by wr_omega
         }
       exact {
         hi := hi
@@ -704,18 +704,18 @@ theorem lhRunSphMain_ptSp_fits_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
   have f := lhRunSphereFacts_of idx hℓ hpre hst
   obtain ⟨hCapN, hCapP, hCapV, hCapE, -⟩ :=
     lhRunSphMain_cellsCap_bounds idx hℓ hpre hst pCr pRc0 pRc1
-  set hp4 := hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n
-  set hp5 := hp4 + lhRunSphTopCellsSpace idx st
+  wr_set hp4 := hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n
+  wr_set hp5 := hp4 + lhRunSphTopCellsSpace idx st
   have hhp4 : hp4 = hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n := rfl
   have hhp5 : hp5 = hp4 + lhRunSphTopCellsSpace idx st := rfl
-  set xLvls := lhRunSphMain_levelsIn idx st ⟨_, hfo⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
+  wr_set xLvls := lhRunSphMain_levelsIn idx st ⟨_, hfo⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
   have hx_n : xLvls.n = idx.n := rfl
   have hx_N : xLvls.N = idx.S.graph.n := rfl
   have hx_M : xLvls.M = idx.S.graph.m := rfl
   have hLvlsEq := lhRunSphMain_levels_eq idx st f hfo pIn pCr pRc0 pRc1 hp3 hp4 rem
   have hLvSp : lhRunSphLevelsSpace xLvls = lhRunSphTopLvlSpace idx st :=
     lhRunSphTopLvlSpace_eq idx st hfo pIn pCr pRc0 pRc1 hp3 hp4 rem
-  have hhp5_fit : hp5 + lhRunSphLevelsSpace xLvls < 2 ^ w := by rw [hLvSp]; omega
+  have hhp5_fit : hp5 + lhRunSphLevelsSpace xLvls < 2 ^ w := by rw [hLvSp]; wr_omega
   have hD_each : ∀ D ∈ (lhSpD idx st).D, D.verts.length ≤ xLvls.capD ∧ D.edges.length ≤ xLvls.capD := by
     intro D hD
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hD
@@ -777,7 +777,7 @@ theorem lhRunSphMain_ptSp_fits_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
     rw [bandCoreEdgeMaskDet_length]; exact hx_M
   have hDTopLen : ((lhSpD idx st).D.getD (3 * idx.n + 1) ⟨[], []⟩).verts.length ≤ xLvls.capD := by
     have hDm : (lhSpD idx st).D.getD (3 * idx.n + 1) ⟨[], []⟩ ∈ (lhSpD idx st).D := by
-      rw [List.getD_eq_getElem _ _ (by rw [f.hD_len]; omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by rw [f.hD_len]; wr_omega)]; exact List.getElem_mem _
     exact (hD_each _ hDm).1
   have hGamTopLen : ((lhSpD idx st).lv.Γ.getD (3 * idx.n + 1) []).length ≤ xLvls.capD := by
     rw [← hLvlsEq.2.1]
@@ -785,7 +785,7 @@ theorem lhRunSphMain_ptSp_fits_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
     rw [List.getD_eq_getElem _ _ (by simp [lhRunSphMain_levelsIn]),
       List.getElem_map, List.getElem_range]
     have htr := lhRunSphTraceRaw_len_le (lhRunSphLevelsTrIn xLvls (3 * idx.n + 1))
-    have hEqD := lhRunSphMain_levelsDAt_eq idx st f hfo pIn pCr pRc0 pRc1 hp3 hp4 rem (3 * idx.n + 1) (by omega)
+    have hEqD := lhRunSphMain_levelsDAt_eq idx st f hfo pIn pCr pRc0 pRc1 hp3 hp4 rem (3 * idx.n + 1) (by wr_omega)
     have htrD : (lhRunSphLevelsTrIn xLvls (3 * idx.n + 1)).D = lhRunSphLevelsDAt xLvls (3 * idx.n + 1) := rfl
     rw [htrD, hEqD] at htr
     exact htr.trans hDTopLen
@@ -818,16 +818,16 @@ theorem lhRunSphMain_ptSp_fits_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ 
   all_goals
     try simp only [hSpEq, hx_n, hx_N, hx_M]
     first
-    | (rw [f.hsphFaceAs_len]; omega)
-    | (rw [f.hsphFaceBs_len]; omega)
-    | (rw [f.hD_len]; omega)
-    | (rw [f.hΓ_len]; omega)
-    | (rw [hInVLen]; omega)
-    | (rw [hInELen]; omega)
-    | (rw [hCoreELen]; omega)
-    | (rw [hCoreVTopLen]; omega)
-    | (rw [hCoreETopLen]; omega)
-    | omega
+    | (rw [f.hsphFaceAs_len]; wr_omega)
+    | (rw [f.hsphFaceBs_len]; wr_omega)
+    | (rw [f.hD_len]; wr_omega)
+    | (rw [f.hΓ_len]; wr_omega)
+    | (rw [hInVLen]; wr_omega)
+    | (rw [hInELen]; wr_omega)
+    | (rw [hCoreELen]; wr_omega)
+    | (rw [hCoreVTopLen]; wr_omega)
+    | (rw [hCoreETopLen]; wr_omega)
+    | wr_omega
 
 /-- Assemble the full `LhRunSphereNeeds` bundle required by `lhRunSphereSpec` from the
 preconditions of `lhRunMainSphereSpec`. -/
@@ -853,7 +853,7 @@ theorem lhRunSphMain_needs_of (w : ℕ) (idx : Lemma107Idx) (hℓ : idx.ℓ = .h
       have h0 := lhRunSphMain_cost_le idx hℓ hpre hst hfo pIn pCr pRc0 pRc1 pRf po
         hp2 hp3 (hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n) remS remC remL
       dsimp only [lhRunSphTopCost] at h0 ⊢
-      omega
+      wr_omega
     skel := fun po hp2 pOut rem hpo hw128 hpOut hhp =>
       lhRunSphMain_skelValid_of w idx hℓ hpre hst pIn hInFits po hp2 pOut rem hpo hw128 hpOut hhp
     cells := fun po hp2 hp4 rem pSrcA pSrcR0 pSrcR1 pOut hpo hw128 hL1 hL2 hSA hSR0 hSR1 hpOut hhp =>

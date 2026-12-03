@@ -48,11 +48,11 @@ theorem l108Cyl_partStarts_eq (b : ℕ) (ls : List (List ℕ)) :
   · intro i h1 h2
     rw [partStarts_length] at h1
     rw [← List.getD_eq_getElem _ 0 (by rw [partStarts_length]; exact h1),
-      partStarts_getD b ls (by omega)]
+      partStarts_getD b ls (by wr_omega)]
     by_cases hi : i < ls.length
     · rw [List.getElem_append_left (by rw [l108CylStartsInit_length]; exact hi),
         l108CylStartsInit_getElem b ls hi]
-    · have heq : i = ls.length := by omega
+    · have heq : i = ls.length := by wr_omega
       subst heq
       rw [List.getElem_append_right (by rw [l108CylStartsInit_length])]
       simp [l108CylStartsInit_length, List.length_flatten]
@@ -69,29 +69,29 @@ theorem l108CylStartsInit_append (b : ℕ) (l₁ l₂ : List (List ℕ)) :
     by_cases hi : i < l₁.length
     · rw [List.getElem_append_left (by rw [l108CylStartsInit_length]; exact hi),
         l108CylStartsInit_getElem b l₁ hi, List.take_append_of_le_length (le_of_lt hi)]
-    · rw [List.getElem_append_right (by rw [l108CylStartsInit_length]; omega),
+    · rw [List.getElem_append_right (by rw [l108CylStartsInit_length]; wr_omega),
         l108CylStartsInit_getElem (b + l₁.flatten.length) l₂
-          (by rw [l108CylStartsInit_length]; omega),
-        List.take_append, List.take_of_length_le (by omega), List.map_append, List.sum_append,
+          (by rw [l108CylStartsInit_length]; wr_omega),
+        List.take_append, List.take_of_length_le (by wr_omega), List.map_append, List.sum_append,
         l108CylStartsInit_length, List.length_flatten]
-      omega
+      wr_omega
 
 /-- Shifting a slice of `partStart ls` reproduces `l108CylStartsInit` of that slice. -/
 theorem l108CylStartsInit_of_slice (ls : List (List ℕ)) {i cnt : ℕ} (h : i + cnt ≤ ls.length)
     (cur : ℕ) :
     List.ofFn (fun j : Fin cnt => cur + (partStart ls (i + j.1) - partStart ls i)) =
       l108CylStartsInit cur ((ls.drop i).take cnt) := by
-  have hlen : ((ls.drop i).take cnt).length = cnt := by simp; omega
+  have hlen : ((ls.drop i).take cnt).length = cnt := by simp; wr_omega
   apply List.ext_getElem
   · simp [l108CylStartsInit_length, hlen]
   · intro j h1 h2
     have hj : j < cnt := by simpa using h1
-    rw [List.getElem_ofFn, l108CylStartsInit_getElem cur _ (by omega)]
+    rw [List.getElem_ofFn, l108CylStartsInit_getElem cur _ (by wr_omega)]
     have htake : ls.take (i + j) = ls.take i ++ ((ls.drop i).take cnt).take j := by
       rw [List.take_take, Nat.min_eq_left (le_of_lt hj), ← List.take_add]
     unfold partStart
     rw [htake, List.map_append, List.sum_append]
-    omega
+    wr_omega
 
 /-! ## Five-block decomposition of `cylParts` -/
 
@@ -118,7 +118,7 @@ noncomputable def l108CylTailParts : List (List ℕ) :=
 
 theorem l108CylHeadParts_length :
     (l108CylHeadParts T arcChoice (C := C)).length = 8 + 2 * s := by
-  simp [l108CylHeadParts]; omega
+  simp [l108CylHeadParts]; wr_omega
 
 theorem l108CylTailParts_length :
     (l108CylTailParts T hR arcChoice hN).length = s + R.cells.length := by
@@ -150,7 +150,7 @@ theorem l108Cyl_drop_tail {K : ℕ} (P : Fin K → Path) :
   have hp : ([[s, K, R.cells.length]] ++ l108CylHeadParts T arcChoice (C := C) ++
       List.ofFn (fun k => (P k).verts) ++ List.ofFn (fun k => (P k).edges)).length =
       9 + 2 * s + 2 * K := by
-    simp [l108CylHeadParts_length]; omega
+    simp [l108CylHeadParts_length]; wr_omega
   rw [← hp, List.drop_left, List.take_of_length_le (by rw [l108CylTailParts_length])]
 
 /-- Flattened word length of `encodeCylinder` broken into the five blocks. -/
@@ -234,7 +234,7 @@ theorem l108Cyl_encode_length_le_of_inj {K K' : ℕ} (P : Fin K → Path) {f : F
   have hL2 := congrArg List.length (l108Cyl_enc_eq T hR arcChoice hN P)
   simp only [List.length_append, List.length_cons, List.length_nil, l108CylStartsInit_length,
     l108CylHeadParts_length, l108CylTailParts_length, List.length_ofFn, Function.comp_apply] at hL1 hL2
-  omega
+  wr_omega
 
 end CylBlocks
 
@@ -265,24 +265,24 @@ theorem l108Cyl_free_split (dst N m1 k' m2 lenA lenRV lenRE lenB : ℕ)
   intro b0 bA bRV bRE bB bEnd
   have e1 : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free]
   have hsum : bEnd = 1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1 + lenA + lenRV + lenRE + lenB := by
-    dsimp only [bEnd, bB, bRE, bRV, bA, b0]; omega
+    dsimp only [bEnd, bB, bRE, bRV, bA, b0]; wr_omega
   rw [hsum]
   simp only [Assn.free_add', e1]
-  have h1 : dst + (1 + 1) = dst + 2 := by omega
-  have h2 : dst + (1 + 1 + m1) = dst + 2 + m1 := by omega
-  have h3 : dst + (1 + 1 + m1 + k') = dst + 2 + m1 + k' := by omega
-  have h4 : dst + (1 + 1 + m1 + k' + k') = dst + 2 + m1 + k' + k' := by omega
-  have h5 : dst + (1 + 1 + m1 + k' + k' + m2) = dst + 1 + N := by omega
-  have h6 : dst + (1 + 1 + m1 + k' + k' + m2 + 1) = dst + b0 := by dsimp only [b0]; omega
-  have h7 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1) = dst + b0 + 1 := by dsimp only [b0]; omega
-  have h8 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1) = dst + b0 + 2 := by dsimp only [b0]; omega
-  have h9 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1) = dst + bA := by dsimp only [bA, b0]; omega
+  have h1 : dst + (1 + 1) = dst + 2 := by wr_omega
+  have h2 : dst + (1 + 1 + m1) = dst + 2 + m1 := by wr_omega
+  have h3 : dst + (1 + 1 + m1 + k') = dst + 2 + m1 + k' := by wr_omega
+  have h4 : dst + (1 + 1 + m1 + k' + k') = dst + 2 + m1 + k' + k' := by wr_omega
+  have h5 : dst + (1 + 1 + m1 + k' + k' + m2) = dst + 1 + N := by wr_omega
+  have h6 : dst + (1 + 1 + m1 + k' + k' + m2 + 1) = dst + b0 := by dsimp only [b0]; wr_omega
+  have h7 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1) = dst + b0 + 1 := by dsimp only [b0]; wr_omega
+  have h8 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1) = dst + b0 + 2 := by dsimp only [b0]; wr_omega
+  have h9 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1) = dst + bA := by dsimp only [bA, b0]; wr_omega
   have h10 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1 + lenA) = dst + bRV := by
-    dsimp only [bRV, bA, b0]; omega
+    dsimp only [bRV, bA, b0]; wr_omega
   have h11 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1 + lenA + lenRV) = dst + bRE := by
-    dsimp only [bRE, bRV, bA, b0]; omega
+    dsimp only [bRE, bRV, bA, b0]; wr_omega
   have h12 : dst + (1 + 1 + m1 + k' + k' + m2 + 1 + 1 + 1 + 1 + lenA + lenRV + lenRE) = dst + bB := by
-    dsimp only [bB, bRE, bRV, bA, b0]; omega
+    dsimp only [bB, bRE, bRV, bA, b0]; wr_omega
   rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12]
   ac_rfl
 
@@ -306,25 +306,25 @@ theorem l108Cyl_list_join (dst N b0 bEnd s k' nc : ℕ)
       ([N, b0] ++ sA ++ sRV ++ sRE ++ sB ++ [bEnd] ++ [s, k', nc] ++ wA ++ wRV ++ wRE ++ wB) := by
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, List.length_append,
     List.length_cons, List.length_nil, mul_one, Nat.zero_add]
-  have e1 : dst + (1 + 1) = dst + 2 := by omega
-  have e2 : dst + (1 + 1 + sA.length) = dst + 2 + sA.length := by omega
-  have e3 : dst + (1 + 1 + sA.length + sRV.length) = dst + 2 + sA.length + sRV.length := by omega
+  have e1 : dst + (1 + 1) = dst + 2 := by wr_omega
+  have e2 : dst + (1 + 1 + sA.length) = dst + 2 + sA.length := by wr_omega
+  have e3 : dst + (1 + 1 + sA.length + sRV.length) = dst + 2 + sA.length + sRV.length := by wr_omega
   have e4 : dst + (1 + 1 + sA.length + sRV.length + sRE.length) =
-      dst + 2 + sA.length + sRV.length + sRE.length := by omega
+      dst + 2 + sA.length + sRV.length + sRE.length := by wr_omega
   have e5 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length) = dst + 1 + N := by
-    omega
+    wr_omega
   have e6 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length + 1) = dst + b0 := by
-    omega
-  have e8 : dst + b0 + 1 + 1 = dst + b0 + 2 := by omega
+    wr_omega
+  have e8 : dst + b0 + 1 + 1 = dst + b0 + 2 := by wr_omega
   have e9 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length + 1 + (1 + 1 + 1)) =
-      dst + (b0 + 3) := by omega
+      dst + (b0 + 3) := by wr_omega
   have e10 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length + 1 + (1 + 1 + 1) +
-      wA.length) = dst + (b0 + 3 + wA.length) := by omega
+      wA.length) = dst + (b0 + 3 + wA.length) := by wr_omega
   have e11 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length + 1 + (1 + 1 + 1) +
-      wA.length + wRV.length) = dst + (b0 + 3 + wA.length + wRV.length) := by omega
+      wA.length + wRV.length) = dst + (b0 + 3 + wA.length + wRV.length) := by wr_omega
   have e12 : dst + (1 + 1 + sA.length + sRV.length + sRE.length + sB.length + 1 + (1 + 1 + 1) +
       wA.length + wRV.length + wRE.length) =
-      dst + (b0 + 3 + wA.length + wRV.length + wRE.length) := by omega
+      dst + (b0 + 3 + wA.length + wRV.length + wRE.length) := by wr_omega
   rw [e1, e2, e3, e4, e5, e6, e8, e9, e10, e11, e12]
   ac_rfl
 

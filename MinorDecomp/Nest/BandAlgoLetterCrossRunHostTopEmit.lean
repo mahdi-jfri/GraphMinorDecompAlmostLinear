@@ -105,7 +105,7 @@ private lemma lcFixedDom_congr {D E : Set ℕ} {P : Assn} (hDE : D = E) (hP : Lc
 
 private lemma set_Ico_union_eq {p a b : ℕ} (hab : a ≤ b) :
     Set.Ico p (p + a) ∪ Set.Ico (p + a) (p + a + (b - a)) = Set.Ico p (p + b) := by
-  ext x; simp only [Set.mem_union, Set.mem_Ico]; omega
+  ext x; simp only [Set.mem_union, Set.mem_Ico]; wr_omega
 
 private lemma lcFixedDom_pin_list {D : Set ℕ} {A B C : Assn} {p q n : ℕ} {xs : List ℕ}
     {h h' : Heap} {c c' : ℤ}
@@ -127,10 +127,10 @@ private lemma lcFixedDom_pin_list {D : Set ℕ} {A B C : Assn} {p q n : ℕ} {xs
       hsub a (lcUnion_ne_none_left (lcUnion_ne_none_right haL1))
     rw [Heap.union_apply, haA0] at hmem
     exact hlen ▸ (lcFixedDom_list p xs hL0 cL0 hhL0 a).mp hmem
-  have h1 := hin q (by simp only [Set.mem_Ico]; omega)
-  have h2 := hin (q + n - 1) (by simp only [Set.mem_Ico]; omega)
+  have h1 := hin q (by simp only [Set.mem_Ico]; wr_omega)
+  have h2 := hin (q + n - 1) (by simp only [Set.mem_Ico]; wr_omega)
   simp only [Set.mem_Ico] at h1 h2
-  omega
+  wr_omega
 
 /-- `lcRunHostDoEmitRendSpec` with `pHMap` promoted into the index so `post` preserves `pHMap`. -/
 private noncomputable def lcRunHostDoEmitRendPinSpec (w : ℕ) :
@@ -249,19 +249,19 @@ private theorem lcRunHostDoEmitRend_keep_pHMap {w : ℕ} {p : Program} {f : ℕ}
       lcRunHostDoEmitRendCost x.1 x.2.1) := by
   obtain ⟨body, hproc, ht⟩ := h
   refine ⟨body, hproc, fun ⟨idx, st, ptCr, pHMap0⟩ args st0 ω h0 hf c0 hP hd hin hok hw => ?_⟩
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set hs := letterCrossHostDet cr rc2 rf sp
-  set S := lcRunHostSize idx st
-  set farA := lcRunHostFarA idx st
-  set farR := lcRunHostFarR idx st
-  set near := lcRunHostNear idx st
-  set gt := sp.Γ.getD (3 * idx.n + 1) []
-  set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
-  set rest := lcRunHostRestCells idx st
-  set restEnc := rest.flatMap Cell.encode
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set hs := letterCrossHostDet cr rc2 rf sp
+  wr_set S := lcRunHostSize idx st
+  wr_set farA := lcRunHostFarA idx st
+  wr_set farR := lcRunHostFarR idx st
+  wr_set near := lcRunHostNear idx st
+  wr_set gt := sp.Γ.getD (3 * idx.n + 1) []
+  wr_set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
+  wr_set rest := lcRunHostRestCells idx st
+  wr_set restEnc := rest.flatMap Cell.encode
   -- Lift precondition from `lcRunHostDoEmitRendPinSpec` to `lcRunHostDoEmitRendSpec`
   obtain ⟨hargsOk, hpre⟩ := Assn.pure_mul_apply.mp hP
   dsimp only [Spec.withCost, lcRunHostDoEmitRendPinSpec] at hpre
@@ -472,7 +472,7 @@ private theorem lcRunHostDoEmitRend_keep_pHMap {w : ℕ} {p : Program} {f : ℕ}
   have hTopL : (lcRunHostTopNodes idx st).length = gt.length :=
     lcRunHostTopNodes_len_eq idx st hFacts
   have hPadL : (restEnc ++ List.replicate (20 * S - restEnc.length) 0).length = 20 * S := by
-    simp; omega
+    simp; wr_omega
   have hDomA : LcFixedDom
       (Set.Ico ptCr.pDesc (ptCr.pDesc + (lcRunCropDesc idx ptCr).length) ∪
        Set.Ico pCore0 (pCore0 + 13) ∪
@@ -992,14 +992,14 @@ private theorem lcRunHostEmitAll_cost_le (idx : Lemma107Idx) (st : LetterCrossSt
     lcRunHostDoEmitNearCost idx st + lcRunHostDoEmitOutCost idx st +
     lcRunHostDoEmitRecCost idx st + lcRunHostDoEmitRendCost idx st + 400 ≤
       lcRunHostEmitAllCost idx st := by
-  have hS : 1 ≤ lcRunHostSize idx st := by unfold lcRunHostSize; dsimp only; omega
+  have hS : 1 ≤ lcRunHostSize idx st := by unfold lcRunHostSize; dsimp only; wr_omega
   unfold lcRunHostDoEmitNearCost lcRunHostDoEmitOutCost lcRunHostDoEmitRecCost
     lcRunHostDoEmitRendCost lcRunHostEmitAllCost
-  omega
+  wr_omega
 
 private theorem lcRunHostEmitAll_size_pos (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostEmitAll_finish {cred : ℤ} (hcred : 0 ≤ cred)
     {pEmitScr S gtLen : ℕ} (hS : 1 ≤ S) (hgt : gtLen ≤ 250 * S)
@@ -1097,7 +1097,7 @@ public theorem lcRunHostEmitAll_meets {w : ℕ} {p : Program}
   refine SE.ret (v := hLen) (n := 2) ((EvalsTo.reg 12).congr_val rfl) rfl rfl ?_
   dsimp only [Spec.withCost, lcRunHostEmitAllSpec]
   refine le_trans (lcRunHostEmitAll_finish ?_ hSpos hgtLe) ?_
-  · omega
+  · wr_omega
   refine Assn.mul_le_mul_of_le
     (le_iSup_of_le pCore (le_iSup_of_le pEmitScr (le_iSup_of_le pHostEnc ?_))) le_rfl
   exact le_trans (Assn.le_pure_mul (And.intro (rfl : [ptCr.pDesc, ptRc.pDesc, ptRf.pDesc, ptSp.pDesc,

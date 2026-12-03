@@ -63,7 +63,7 @@ private theorem delEdgeEmb_val (G : Graph) (Z : Finset ℕ) (j : Fin (deleteVert
   have hlen : j.1 < flt.length := by
     have h := congrArg List.length hmap
     rw [List.length_map, delEdgeOrig_length] at h
-    omega
+    wr_omega
   have hE : delEdgeEmb G Z j = flt[j.1]'hlen := rfl
   have h2 : j.1 < (delEdgeOrig G Z).length := by rw [← hmap, List.length_map]; exact hlen
   rw [hE, List.getD_eq_getElem _ _ h2, List.getElem_of_eq hmap.symm h2, List.getElem_map]
@@ -79,7 +79,7 @@ private theorem liftDelPath_eq (G : Graph) (Z : Finset ℕ) (P : Path) :
   · simp only [h, ↓reduceDIte]
     exact delEdgeEmb_val G Z ⟨j, h⟩
   · simp only [h, ↓reduceDIte]
-    rw [List.getD_eq_default _ _ (by rw [delEdgeOrig_length]; omega)]
+    rw [List.getD_eq_default _ _ (by rw [delEdgeOrig_length]; wr_omega)]
 
 /-! ## 2. The drawn strip -/
 
@@ -119,12 +119,12 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
   have hndX : XQ.Nodup := isSegmentList_nodup hS.2.1 hPl.2.2.1
   have hndY : YQ.Nodup := isSegmentList_nodup hS.2.1 hPl.2.2.2.1
   obtain ⟨xs, ys, hxs_len, hys_len, hends, hxs_sub, hys_sub⟩ := hPl.2.2.2.2.2.2
-  have hxs_mem : ∀ j : Fin Q.paths.length, xs[j.1]'(by omega) ∈ XQ := fun j =>
+  have hxs_mem : ∀ j : Fin Q.paths.length, xs[j.1]'(by wr_omega) ∈ XQ := fun j =>
     hxs_sub.subset (List.getElem_mem _)
-  have hys_mem : ∀ j : Fin Q.paths.length, ys[j.1]'(by omega) ∈ YQ := fun j =>
+  have hys_mem : ∀ j : Fin Q.paths.length, ys[j.1]'(by wr_omega) ∈ YQ := fun j =>
     hys_sub.subset (List.mem_reverse.mpr (List.getElem_mem _))
-  have h0lt : 0 < Q.paths.length := by omega
-  have hmlt : Q.paths.length - 1 < Q.paths.length := by omega
+  have h0lt : 0 < Q.paths.length := by wr_omega
+  have hmlt : Q.paths.length - 1 < Q.paths.length := by wr_omega
   obtain ⟨hV_sub, hE_sub, hE_ends, -⟩ := stripRendition_to_isRenditionOn hS Z hZ hPl hFlat
   obtain ⟨_, hdel_get, _, hdel_surj⟩ := delEdgeEmb_props S.graph Z
   let V_st := (stripSubgraph SZ Q XQ YQ).verts
@@ -152,7 +152,7 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
     let P := Q.paths[i.1]'(hQlen.symm ▸ i.2)
     if P.first ∈ XQ then P else P.reverse
   have horient_ends : ∀ i : Fin n,
-      (orientQ i).first = xs[i.1]'(by omega) ∧ (orientQ i).last = ys[i.1]'(by omega) := by
+      (orientQ i).first = xs[i.1]'(by wr_omega) ∧ (orientQ i).last = ys[i.1]'(by wr_omega) := by
     intro i
     dsimp only [orientQ]
     have hPne : (Q.paths[i.1]'(hQlen.symm ▸ i.2)).verts ≠ [] :=
@@ -189,17 +189,17 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
     split_ifs
     · exact Or.inl rfl
     · exact Or.inr rfl
-  have hrails_first : ∀ i : Fin n, (rails i).first = xs[i.1]'(by omega) := fun i => by
+  have hrails_first : ∀ i : Fin n, (rails i).first = xs[i.1]'(by wr_omega) := fun i => by
     rw [← (horient_ends i).1]
     unfold Path.first
     rw [hrv]
-  have hrails_last : ∀ i : Fin n, (rails i).last = ys[i.1]'(by omega) := fun i => by
+  have hrails_last : ∀ i : Fin n, (rails i).last = ys[i.1]'(by wr_omega) := fun i => by
     rw [← (horient_ends i).2]
     unfold Path.last
     rw [hrv]
   have hiso_S : ∀ (j : Fin S.graph.m) (u v : ℕ),
       Joins (S.graph.edge j) u v → u ∉ Z → v ∉ Z →
-      u ∈ V_st → u ∉ (rails ⟨0, by omega⟩).verts → u ∉ (rails ⟨n - 1, by omega⟩).verts →
+      u ∈ V_st → u ∉ (rails ⟨0, by wr_omega⟩).verts → u ∉ (rails ⟨n - 1, by wr_omega⟩).verts →
       v ∈ V_st ∧ j.1 ∈ E_st := by
     intro j u v hJ huZ hvZ huV hu0 hun
     have h1Z : (S.graph.edge j).1 ∉ Z := by
@@ -220,16 +220,16 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
       · rw [List.head?_eq_getElem?, List.getElem?_eq_getElem h0lt, Option.mem_def,
           Option.some.injEq] at hP
         subst hP
-        rcases hrails_verts ⟨0, by omega⟩ with hv0 | hv0
+        rcases hrails_verts ⟨0, by wr_omega⟩ with hv0 | hv0
         · exact hu0 (hv0.symm ▸ huP)
         · exact hu0 (hv0.symm ▸ List.mem_reverse.mpr huP)
       · rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem hmlt, Option.mem_def,
           Option.some.injEq] at hP
         subst hP
-        have hidx_eq : Q.paths[Q.paths.length - 1]'hmlt = Q.paths[n - 1]'(by omega) := by
-          congr 1; omega
+        have hidx_eq : Q.paths[Q.paths.length - 1]'hmlt = Q.paths[n - 1]'(by wr_omega) := by
+          congr 1; wr_omega
         rw [hidx_eq] at huP
-        rcases hrails_verts ⟨n - 1, by omega⟩ with hvn | hvn
+        rcases hrails_verts ⟨n - 1, by wr_omega⟩ with hvn | hvn
         · exact hun (hvn.symm ▸ huP)
         · exact hun (hvn.symm ▸ List.mem_reverse.mpr huP)
     have hv_in : v ∈ V_st := hIso j0 u v hJ0 ⟨huV, hu_not_bd⟩
@@ -335,7 +335,7 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
               · exact h2.symm ▸ hu_mem
   have hrails_path : ∀ i : Fin n,
       (rails i).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := fun i => by
-    have hiQ : i.1 < Q.paths.length := by omega
+    have hiQ : i.1 < Q.paths.length := by wr_omega
     have hPp := (hPl.1.1 _ (List.getElem_mem hiQ)).1
     have hori : (orientQ i).IsPathIn (deleteVertsGraph S.graph Z) {v | v < S.graph.n}
         {e | e < (deleteVertsGraph S.graph Z).m} := by
@@ -376,7 +376,7 @@ theorem drawnIsolatedStrip_of_hit {S : Society} (hS : S.IsValid) (Z : Finset ℕ
         split_ifs at hj
         · exact hj
         · exact List.mem_reverse.mp hj
-      have hiQ : i.1 < Q.paths.length := by omega
+      have hiQ : i.1 < Q.paths.length := by wr_omega
       have hPp := (hPl.1.1 _ (List.getElem_mem hiQ)).1
       obtain ⟨k, hk, hjeq⟩ := List.mem_iff_getElem.mp hjQ
       have hjlt : j < (deleteVertsGraph S.graph Z).m := by

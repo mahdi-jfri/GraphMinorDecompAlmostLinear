@@ -103,7 +103,7 @@ theorem rcShallowLoop_meets {ws : ℕ} {prog : Program} {f roundP : ℕ} {K : �
   sep_enter d with h1_ws hpRes_ws hinv0 hstep
   sep_apply (block_two_split_sd pRes)
   sep_words
-  set cB := (2 * K + 40) * (d.B0 + 1) with hcB_def
+  wr_set cB := (2 * K + 40) * (d.B0 + 1) with hcB_def
   sep_step -- alive := alive0
   sep_step -- nextOut := nextOut0
   sep_while (fun st : ℕ × List ℕ × RcPassState × ℕ × ℕ × ℕ =>
@@ -126,12 +126,12 @@ theorem rcShallowLoop_meets {ws : ℕ} {prog : Program} {f roundP : ℕ} {K : �
     (fun st => st.1)
     from (d.alive0, d.active0, d.st0, 0, a, b)
     with ⟨alive, active, st, r0, ra, rb⟩
-  · have hal2 : 2 ≤ alive := by omega
+  · have hal2 : 2 ≤ alive := by wr_omega
     obtain ⟨hrpre, hle, h6, hinv'⟩ := hstep alive active st hcond hinv
-    set res := rcRoundModel d.m d.capOut d.B0 d.topBL d.topBag active alive st
-    have hgeom : res.2.1 < alive := by omega
-    have hgeom_sum : 6 * res.2.1 + alive ≤ 6 * alive := by omega
-    have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
+    wr_set res := rcRoundModel d.m d.capOut d.B0 d.topBL d.topBag active alive st
+    have hgeom : res.2.1 < alive := by wr_omega
+    have hgeom_sum : 6 * res.2.1 + alive ≤ 6 * alive := by wr_omega
+    have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
     sep_apply (Assn.list_le_block (a := pRes) (l := [ra, rb]) (n := 2) rfl)
     sep_step from (RcRoundIn.mk d.m alive d.capOut d.B0 active d.topBL d.topBag st d.capTmp)
     sep_step -- alive := mem[pRes]
@@ -139,31 +139,33 @@ theorem rcShallowLoop_meets {ws : ℕ} {prog : Program} {f roundP : ℕ} {K : �
     have halive_eq : alive_1 = res.2.1 := by simpa [res] using halive_1
     have hcost_round : K * (alive * (d.B0 + 1) + 1) + 40 ≤ cB * alive := by
       have h1 : alive * (d.B0 + 1) + 1 ≤ 2 * (alive * (d.B0 + 1)) := by
-        have : 1 ≤ alive * (d.B0 + 1) := Nat.mul_pos (by omega) (Nat.succ_pos _)
-        omega
+        have : 1 ≤ alive * (d.B0 + 1) := Nat.mul_pos (by wr_omega) (Nat.succ_pos _)
+        wr_omega
       have h2 : K * (alive * (d.B0 + 1) + 1) ≤ 2 * K * (d.B0 + 1) * alive := by
         calc K * (alive * (d.B0 + 1) + 1) ≤ K * (2 * (alive * (d.B0 + 1))) := Nat.mul_le_mul_left K h1
           _ = 2 * K * (d.B0 + 1) * alive := by ring
       have h3 : 40 ≤ 40 * (d.B0 + 1) * alive := by
-        have : 1 ≤ (d.B0 + 1) * alive := Nat.mul_pos (Nat.succ_pos _) (by omega)
+        have : 1 ≤ (d.B0 + 1) * alive := Nat.mul_pos (Nat.succ_pos _) (by wr_omega)
         calc 40 ≤ 40 * ((d.B0 + 1) * alive) := Nat.le_mul_of_pos_right 40 this
           _ = 40 * (d.B0 + 1) * alive := by ring
       have h4 : cB * alive = 2 * K * (d.B0 + 1) * alive + 40 * (d.B0 + 1) * alive := by rw [hcB_def]; ring
-      omega
+      wr_omega
     have hgeom_mul : 6 * cB * res.2.1 + cB * alive ≤ 6 * cB * alive := by
       calc 6 * cB * res.2.1 + cB * alive = cB * (6 * res.2.1 + alive) := by ring
         _ ≤ cB * (6 * alive) := Nat.mul_le_mul_left cB hgeom_sum
         _ = 6 * cB * alive := by ring
     have htot_nat : 6 * cB * alive_1 + K * (alive * (d.B0 + 1) + 1) + 40 ≤ 6 * cB * alive := by
-      rw [halive_eq]; omega
+      rw [halive_eq]; wr_omega
     have htot_int : ((6 * cB * alive_1 + K * (alive * (d.B0 + 1) + 1) + 40 : ℕ) : ℤ) ≤
         ((6 * cB * alive : ℕ) : ℤ) := Nat.cast_le.mpr htot_nat
     push_cast at htot_int ⊢
-    linarith
-  · have hex_inv : ∃ aliveF ≤ 1, d.Inv aliveF active st := ⟨alive, by omega, hinv⟩
+    wr_linarith
+    -- the count of live nodes decreases
+    simp at halive_1; simp only [res] at hgeom; wr_omega
+  · have hex_inv : ∃ aliveF ≤ 1, d.Inv aliveF active st := ⟨alive, by wr_omega, hinv⟩
     sep_apply (Assn.list_le_block (a := pRes) (l := [ra, rb]) (n := 2) rfl)
     sep_step -- return nextOut
-  · rw [hcB_def]; push_cast; ring_nf; linarith
+  · rw [hcB_def]; push_cast; ring_nf; wr_linarith
 
 /-- Complete outer driver module for `[BH98, Lemma 2.2]`. -/
 def shallowDriverMod : Module String :=

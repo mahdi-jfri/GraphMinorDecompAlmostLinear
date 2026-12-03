@@ -37,7 +37,7 @@ private lemma lhRunSphPackSrcs_free (q : ℕ) :
       Assn.list (q + 33) [0, 0, 0, 0])) := by
   rw [show (37 : ℕ) = 11 + (11 + (11 + 4)) from rfl, lhRunSph_free_peel q 11,
     lhRunSph_free_peel (q + 11) 11, lhRunSph_free_peel (q + 11 + 11) 11,
-    show q + 11 + 11 = q + 22 by omega, show q + 22 + 11 = q + 33 by omega]
+    show q + 11 + 11 = q + 22 by wr_omega, show q + 22 + 11 = q + 33 by wr_omega]
   rfl
 
 set_option maxHeartbeats 1000000 in
@@ -113,6 +113,6 @@ public theorem lhRunSphPackSrcs_meets {w : ℕ} {p : Program} {fn : ℕ}
   rw [← hWa, ← hW0, ← hW1, ← hWc]
   sep_step
   dsimp only [lhRunSphPackSrcsCost]
-  omega
+  wr_omega
 
 end MinorDecomp

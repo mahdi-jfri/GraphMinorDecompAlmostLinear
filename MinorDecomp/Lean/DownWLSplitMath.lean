@@ -34,7 +34,7 @@ lemma lsSumInc_le_mul (G : HGraph ℕ ℕ) {A : List ℕ} {r : ℕ}
     have h1 := hr e (List.mem_cons_self ..)
     have h2 := ih fun e' he' => hr e' (List.mem_cons_of_mem _ he')
     simp only [lsSumInc, List.map_cons, List.sum_cons, List.length_cons] at h2 ⊢
-    rw [Nat.mul_succ]; omega
+    rw [Nat.mul_succ]; wr_omega
 
 /-- The sum of the squared ranks of `A` is at most `r² |A|` when each rank is at most `r`. -/
 lemma lsSumSq_le_mul (G : HGraph ℕ ℕ) {A : List ℕ} {r : ℕ}
@@ -46,7 +46,7 @@ lemma lsSumSq_le_mul (G : HGraph ℕ ℕ) {A : List ℕ} {r : ℕ}
       unfold lsSq; exact Nat.mul_le_mul (hr e (List.mem_cons_self ..)) (hr e (List.mem_cons_self ..))
     have h2 := ih fun e' he' => hr e' (List.mem_cons_of_mem _ he')
     simp only [lsSumSq, List.map_cons, List.sum_cons, List.length_cons] at h2 ⊢
-    rw [Nat.mul_succ]; omega
+    rw [Nat.mul_succ]; wr_omega
 
 private lemma getD_pwEnds_last (d : ℕ) (D : List (List ℕ)) :
     (d :: pwEnds d D).getD D.length 0 = d + D.flatten.length := by
@@ -67,7 +67,7 @@ private lemma pwEnds_mono (d : ℕ) (D : List (List ℕ)) :
     | zero => simp
     | succ i =>
       rw [List.getD_cons_succ, List.getD_cons_succ]
-      exact ih (d + C.length) i (by simp at hi; omega)
+      exact ih (d + C.length) i (by simp at hi; wr_omega)
 
 /-- The offsets `0, ends of D` are valid for the family `D` laid out in `D.flatten`. -/
 lemma validCSROff_pwEnds (D : List (List ℕ)) :
@@ -87,7 +87,7 @@ private lemma csrSlice_pwEnds_gen (D : List (List ℕ)) :
       unfold csrSlice
       simp [List.drop_append]
     | succ i =>
-      have h := ih (X ++ C) i (by simp at hi; omega)
+      have h := ih (X ++ C) i (by simp at hi; wr_omega)
       rw [List.length_append, List.append_assoc] at h
       unfold csrSlice at h ⊢
       rw [pwEnds_cons, List.getD_cons_succ, List.getD_cons_succ, List.flatten_cons,
@@ -111,14 +111,14 @@ private lemma csr_sum_parts {off edges : List ℕ} {np : ℕ} (hCSR : ValidCSROf
   | zero =>
     have h0 := hCSR.2.1
     simp only [csrSumLenGe2_zero, csrCntGe2_zero]
-    omega
+    wr_omega
   | succ i ih =>
-    obtain ⟨ih1, ih2⟩ := ih (by omega)
-    have hlen := csrSlice_length hCSR (i := i) (by omega)
-    have hle := hCSR.2.2.2 i (by omega)
-    have h1 := hne i (by omega)
+    obtain ⟨ih1, ih2⟩ := ih (by wr_omega)
+    have hlen := csrSlice_length hCSR (i := i) (by wr_omega)
+    have hle := hCSR.2.2.2 i (by wr_omega)
+    have h1 := hne i (by wr_omega)
     rw [csrSumLenGe2_succ, csrCntGe2_succ]
-    split_ifs with h2 <;> omega
+    split_ifs with h2 <;> wr_omega
 
 /-- **The degree after the split.** When the `h ≥ 2` non-empty parts `D` cover all hyperedges
 of `torso(t)` but one, `t` keeps at least three neighbours after Lemma 8.3: the omitted
@@ -135,7 +135,7 @@ lemma pw_split_deg (D : List (List ℕ)) (hne : ∀ C ∈ D, C ≠ []) (h2 : 2 �
   obtain ⟨h1, h3⟩ := csr_sum_parts hCSR hne' D.length le_rfl
   have hlast := hCSR.2.2.1
   have hc := csrCntGe2_le_sumLen (0 :: pwEnds 0 D) D.flatten D.length
-  omega
+  wr_omega
 
 end DownWL
 

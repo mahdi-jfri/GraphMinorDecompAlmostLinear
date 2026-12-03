@@ -332,12 +332,12 @@ theorem letterHandleSphereDet_D (hrun : LetterHandleRunHit cc st run) {E_rect : 
     (rfR : Fin 2 → LetterRefinedDet) (i : Fin (3 * idx.n + 2)) :
     (letterHandleSphereDet idx (letterHandleCropDet idx)
       (letterHandleRectDet idx (letterHandleCropDet idx) st) rfA rfR).D.getD i.1 ⟨[], []⟩ =
-      cyc.D ⟨i.1, by omega⟩ := by
+      cyc.D ⟨i.1, by wr_omega⟩ := by
   rw [letterHandleSphereDet_D_def, List.getD_eq_getElem _ _ (by simp), List.getElem_map,
-    List.getElem_range, lhRingAtDet_eq hrun ⟨i.1, by omega⟩]
+    List.getElem_range, lhRingAtDet_eq hrun ⟨i.1, by wr_omega⟩]
   exact cyc.levelCycleDet_eq (fun _ _ r => (H.hP.1 _).2 r) (fun _ _ => (H.hP.1 _).1.1.2.2.1)
     (fun _ _ r => (H.hP.1 _).2 r) (fun _ _ => (H.hP.1 _).1.1.2.2.1) (lhRadXDet_eq hrun)
-    (lhRadYDet_eq hrun) (lhBxDet_eq hrun) (lhByDet_eq hrun) (lhRailDet_eq hrun) ⟨i.1, by omega⟩
+    (lhRadYDet_eq hrun) (lhBxDet_eq hrun) (lhByDet_eq hrun) (lhRailDet_eq hrun) ⟨i.1, by wr_omega⟩
 
 end Handle
 

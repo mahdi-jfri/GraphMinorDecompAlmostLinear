@@ -49,7 +49,7 @@ theorem connChipStarInit_meets {w : ℕ} {prog : Program} {f arrayP loopP finish
   sep_enter x with hsrc hsrcE hS hA hE hnum hedges htot hadh hlabels hm hN hTE hcapE
     hlabelsV hwArr hcapV hcapI hcapA hw hbuf hd hvd hvm heh hiv hin hep hlp hsp hvp hbp hmp hhdr
   have hSV := connChipStarArrays_structValid (edges := x.edgeLabels) (vertices := x.vertexLabels)
-    hS (by omega) hlabelsV
+    hS (by wr_omega) hlabelsV
   have hAV := connChipStarArrays_addrsOk hA x.edgeLabels x.vertexLabels
   sep_step from (x.loop.L,x.loop.S,x.edgeLabels,x.vertexLabels)
   sep_apply (sbdAssn_unfold x.loop.L (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels))
@@ -65,7 +65,22 @@ theorem connChipStarInit_meets {w : ℕ} {prog : Program} {f arrayP loopP finish
   sep_apply (sbdAssn_unfold x.loop.L (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels)).symm
   sep_apply (sbdAssn_split_starArena x.loop.L (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels))
   simp only [connChipStarArenaAssn]
-  have hcapTE : x.loop.m+1 < x.loop.S.capTE := by omega
+  have hcapTE : x.loop.m+1 < x.loop.S.capTE := by wr_omega
+  -- fields of `x.loop.S` preserved by `connChipStarArrays`
+  have hE' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.edgeNext = 0 := hE
+  have hnum' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.numEdges = 0 := hnum
+  have htot' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.totalInc = 0 := htot
+  have hadh' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).adhNext = 1 := hadh
+  have hcapE' : x.loop.m ≤ (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.capE := hcapE
+  have hcapTE' : x.loop.m + 1 < (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).capTE := hcapTE
+  have hcapV' : x.loop.src.capV ≤ (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.capV := hcapV
+  have hcapI' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.incNext +
+      connChipStarAdhSum x.loop.src.toHGraph x.loop.m ≤
+      (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.capI := hcapI
+  have hcapA' : 1 + connChipStarAdhSum x.loop.src.toHGraph x.loop.m ≤
+      (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).capA := hcapA
+  have hw' : (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.capI +
+      (connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels).hg.capE + 3 < 2 ^ w := hw
   sep_step from ({ x.loop with S := connChipStarArrays x.loop.S x.edgeLabels x.vertexLabels } : ConnChipStarLoopIn)
   have hInv : ConnChipStarLoopInv x.prepared q := by assumption
   have hqi : q.i = x.loop.m := by assumption
@@ -91,7 +106,7 @@ theorem connChipStarInit_meets {w : ℕ} {prog : Program} {f arrayP loopP finish
     change x.loop.m+1 ≤ q.S.capTE
     rw [hcTE]
     change x.loop.m+1 ≤ x.loop.S.capTE
-    omega
+    wr_omega
   have hfinalV : x.vertexLabels.length ≤ (connChipStarLoopStored x.prepared q).hg.capV := by
     change x.vertexLabels.length ≤ q.S.hg.capV
     rw [hcV]
@@ -100,7 +115,7 @@ theorem connChipStarInit_meets {w : ℕ} {prog : Program} {f arrayP loopP finish
   have hsizeFit : x.loop.m + q.S.adhNext < 2^w := by
     rw [hAdh]
     have hpos := hS.hg_valid.incNext_pos
-    omega
+    wr_omega
   sep_step from (x.loop.L,connChipStarLoopStored x.prepared q,
     x.loop.m,x.vertexLabels.length,q.S.adhNext)
   have hfinal : (x.result q).StructValid := by assumption

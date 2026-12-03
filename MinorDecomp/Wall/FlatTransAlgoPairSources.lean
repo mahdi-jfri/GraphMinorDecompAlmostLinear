@@ -28,7 +28,7 @@ theorem flatAvailablePair_no_common_family {w n : ℕ}
     (hparts : ∀ v < n, ∀ i : Fin w, v ∈ parts i ↔ labels.getD v 0 = i.1 + 1)
     (hdisj : ∀ i j, i ≠ j → Disjoint (parts i) (parts j))
     (hfamily : ∀ X ∈ 𝒜, ∃ k : Fin (w - 1),
-      X = parts ⟨k.1, by omega⟩ ∪ parts ⟨k.1 + 1, by omega⟩)
+      X = parts ⟨k.1, by wr_omega⟩ ∪ parts ⟨k.1 + 1, by wr_omega⟩)
     {a b : ℕ} (ha : a < n) (hb : b < n) (hpair : FlatAvailablePair labels columns a b) :
     ∀ X ∈ 𝒜, ¬ (a ∈ X ∧ b ∈ X) := by
   subst w

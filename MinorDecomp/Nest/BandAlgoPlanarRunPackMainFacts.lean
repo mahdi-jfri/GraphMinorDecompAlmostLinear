@@ -85,13 +85,13 @@ private lemma filterMap_cells_flat_le {cells : List Cell} {p : ℕ → Bool} {f 
       | cons k rest ih =>
         simp only [List.filter_cons, List.map_cons, List.flatten_cons, List.length_append]
         cases p k with
-        | false => simp only [Bool.false_eq_true, ↓reduceIte]; dsimp only at ih; omega
+        | false => simp only [Bool.false_eq_true, ↓reduceIte]; dsimp only at ih; wr_omega
         | true =>
           simp only [↓reduceIte, List.map_cons, List.flatten_cons, List.length_append]
           have hgc : g (Cell.mk (cells.getD k emptyCell).ports (cells.getD k emptyCell).verts
               (cells.getD k emptyCell).edges (f k)) = g (cells.getD k emptyCell) := by
             cases cells.getD k emptyCell; simp [hg]
-          rw [hgc]; dsimp only at ih; omega
+          rw [hgc]; dsimp only at ih; wr_omega
     have hmap : (List.range cells.length).map (fun k => cells.getD k emptyCell) = cells := by
       apply List.ext_getElem (by simp)
       intro i _ h2
@@ -131,7 +131,7 @@ private lemma cells_encode_flatten_len (cs : List Cell) :
   | cons c rest ih =>
     simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons,
       List.length_nil, Cell.encode, encList]
-    omega
+    wr_omega
 
 private lemma cells_flatMap_encode_eq (cs : List Cell) :
     (cs.flatMap Cell.encode).length = (cs.map Cell.encode).flatten.length := by
@@ -140,18 +140,18 @@ private lemma cells_flatMap_encode_eq (cs : List Cell) :
   | cons c rest ih => simp [ih]
 
 private lemma nodeMap_encode_len (M : NodeMap) : M.encode.length = 4 * M.F + 1 := by
-  simp [NodeMap.encode, Map.encode]; omega
+  simp [NodeMap.encode, Map.encode]; wr_omega
 
 private lemma rendition_encode_len (R : Rendition) :
     R.encode.length = 4 * R.map.F + 4 + (R.cells.flatMap Cell.encode).length := by
   have h1 : R.encode.length = R.map.encode.length + 3 + (R.cells.flatMap Cell.encode).length := by
-    simp [Rendition.encode, List.length_append]; omega
-  rw [nodeMap_encode_len] at h1; omega
+    simp [Rendition.encode, List.length_append]; wr_omega
+  rw [nodeMap_encode_len] at h1; wr_omega
 
 private lemma rendition_cells_le_encode (R : Rendition) : R.cells.length ≤ R.encode.length := by
   have h1 := rendition_encode_len R
   rw [cells_flatMap_encode_eq, cells_encode_flatten_len] at h1
-  omega
+  wr_omega
 
 /-! ## 2. Pipeline Projection Lemmas -/
 
@@ -194,11 +194,11 @@ private lemma planarSpheresHostDet_host_enc_le (I : Lemma107PlanarInput) (rc2 : 
   dsimp only [planarSpheresHostDet]
   by_cases hout : rb.outer_ref < rb.M_ref.F
   · simp only [hout, ↓reduceDIte]
-    set pl1 := lcPeelDet rb.M_ref (lcFlagsFin rb.M_ref (cyc.Γ1.getD (3 * I.n + 1) []))
+    wr_set pl1 := lcPeelDet rb.M_ref (lcFlagsFin rb.M_ref (cyc.Γ1.getD (3 * I.n + 1) []))
       ⟨rb.outer_ref, hout⟩
     by_cases hout1 : pl1.2.2.1.getD rb.outer_ref 0 < pl1.1.F
     · simp only [hout1, ↓reduceDIte]
-      set pl2 := lcPeelDet pl1.1
+      wr_set pl2 := lcPeelDet pl1.1
         (lcFlagsFin pl1.1 ((cyc.Γ2.getD (3 * I.n + 1) []).map fun z => pl1.2.2.1.getD z 0))
         ⟨pl1.2.2.1.getD rb.outer_ref 0, hout1⟩
       have hMF : pl2.1.F ≤ rb.M_ref.F := (lcPeelDet_F_le _ _ _).trans (lcPeelDet_F_le _ _ _)
@@ -212,7 +212,7 @@ private lemma planarSpheresHostDet_host_enc_le (I : Lemma107PlanarInput) (rc2 : 
           let c := rb.surfCells.getD k emptyCell
           Cell.mk c.ports c.verts c.edges (fCell k)).flatMap Cell.encode).length ≤ 7 * R := by
         rw [cells_flatMap_encode_eq, cells_encode_flatten_len]
-        omega
+        wr_omega
       change 4 * pl2.1.F + 4 + (((((List.range rb.surfCells.length).filter pCell).map fun k =>
           let c := rb.surfCells.getD k emptyCell
           Cell.mk c.ports c.verts c.edges (fCell k)) ++
@@ -233,9 +233,9 @@ private lemma planarSpheresHostDet_host_enc_le (I : Lemma107PlanarInput) (rc2 : 
       simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
         Cell.encode, encList, List.length_cons, List.length_nil]
       dsimp only at hout_enc
-      omega
-    · simp only [hout1, ↓reduceDIte]; simp; omega
-  · simp only [hout, ↓reduceDIte]; simp; omega
+      wr_omega
+    · simp only [hout1, ↓reduceDIte]; simp; wr_omega
+  · simp only [hout, ↓reduceDIte]; simp; wr_omega
 
 end StageProj
 
@@ -275,7 +275,7 @@ private lemma pic_basic_lens (I : Lemma107PlanarInput) (st : PlanarStripOut) :
   have hselAll := rect_selAll_len I (planarCropDet I) st
   simp only [planarPictureDet, bandVoutMaskDet, bandEoutMaskDet, bandSelDet,
     List.length_ofFn, List.length_replicate, List.length_take, List.length_drop, hselAll]
-  exact ⟨trivial, trivial, trivial, trivial, trivial, trivial, trivial, trivial, by omega⟩
+  exact ⟨trivial, trivial, trivial, trivial, trivial, trivial, trivial, trivial, by wr_omega⟩
 
 private lemma pic_sph_faceLens (I : Lemma107PlanarInput) (st : PlanarStripOut) :
     let pic := planarPictureDet I st
@@ -371,9 +371,9 @@ private lemma lpRefWords_flatten_le (sp : PlanarSphereDet)
       intro l₁ l₂ f
       induction l₁ with
       | nil => simp
-      | cons _ _ ih => simp [ih, Nat.succ_mul]; omega
+      | cons _ _ ih => simp [ih, Nat.succ_mul]; wr_omega
     simp only [List.length_append, List.length_cons, List.length_nil, hfm]
-    nlinarith
+    wr_nlinarith
   have haux : ∀ l : List ℕ, (∀ k ∈ l, k < sp.cells.length) →
       (l.map (lpRefWords sp)).flatten.length ≤ 11 * l.length := by
     intro l hl
@@ -383,7 +383,7 @@ private lemma lpRefWords_flatten_le (sp : PlanarSphereDet)
       simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons]
       have h1 := hrow k (hl k (by simp))
       have h2 := ih (fun j hj => hl j (by simp [hj]))
-      omega
+      wr_omega
   simpa using haux (List.range sp.cells.length) (fun k hk => List.mem_range.mp hk)
 
 private lemma list_flatten_len_le {α : Type*} (l : List (List α)) (B : ℕ)
@@ -394,7 +394,7 @@ private lemma list_flatten_len_le {α : Type*} (l : List (List α)) (B : ℕ)
     simp only [List.flatten_cons, List.length_append, List.length_cons, Nat.succ_mul]
     have h1 := h x (by simp)
     have h2 := ih (fun y hy => h y (by simp [hy]))
-    omega
+    wr_omega
 
 private lemma map_flatten_len_le {α β : Type*} (l : List α) (f : α → List β) (B : ℕ)
     (h : ∀ x ∈ l, (f x).length ≤ B) : (l.map f).flatten.length ≤ l.length * B := by
@@ -418,12 +418,12 @@ private lemma sphereWords_len_le_of_cert {G : Graph} {n E R : ℕ} {sp : PlanarS
   have hdecomp := lpSphereWords_length_decomp sp
   have hparts_len : (lpSphereParts sp).length =
       3 + 2 * sp.cells.length + 2 * sp.D.length + sp.Γ.length := by
-    simp [lpSphereParts]; omega
+    simp [lpSphereParts]; wr_omega
   have hMenc : sp.M.encode.length = 4 * sp.M.F + 1 := nodeMap_encode_len sp.M
   have hports_le : sp.ports.length ≤ E := by
     rw [← hports]; exact (bandSphere_ports_len_le B).trans hGn
   have hcells_enc : (sp.cells.map Cell.encode).flatten.length ≤ 7 * R := by
-    rw [cells_encode_flatten_len]; omega
+    rw [cells_encode_flatten_len]; wr_omega
   have hrefs : ((List.range sp.cells.length).map (lpRefWords sp)).flatten.length ≤ 11 * R := by
     have hord : ∀ c ∈ sp.cells, c.ports.length ≤ 3 := fun c hc =>
       B.cell_ord c (hcells.symm ▸ hc)
@@ -464,7 +464,7 @@ private lemma sphereWords_len_le_of_cert {G : Graph} {n E R : ℕ} {sp : PlanarS
       (congrArg (fun M : NodeMap => M.F) hM)).trans hMF
   have hR_sum : (3 * n + 2) * R + 25 * R = (3 * n + 27) * R := by ring
   have hE_sum : (3 * n + 2) * E + (3 * n + 2) * E + E = (6 * n + 5) * E := by ring
-  omega
+  wr_omega
 
 /-! ## 4. Stage (f) Facts, Word-Size Bounds, and Linear Budget Cap -/
 
@@ -528,7 +528,7 @@ theorem lpRunPackFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
     simp [setMask]
   have hlens : (PlanarBandPackInput.ofDet I st).ValidLens := by
     dsimp only [PlanarBandPackInput.ValidLens, PlanarBandPackInput.ofDet]
-    refine ⟨?_, hvoutL, heoutL, hj0, he0, hj1, he1, by omega, by omega,
+    refine ⟨?_, hvoutL, heoutL, hj0, he0, hj1, he1, by wr_omega, by wr_omega,
       fun v hv => hmem_setMask (hS0V ▸ hv), fun v hv => hmem_setMask (hS1V ▸ hv),
       fun e he => hmem_setMask (hS0E ▸ he), fun e he => hmem_setMask (hS1E ▸ he),
       by rw [hC0V]; simp [setMask], by rw [hC1V]; simp [setMask],
@@ -554,21 +554,21 @@ theorem lpRunPackBounds_of_pre {w : ℕ} {I : Lemma107PlanarInput} {st : PlanarS
   have hcr := pic_cr_eq I st
   have hB := planarInputBounds I
   have hsp_lt : lpRunPackSpace I st < 2 ^ w := by
-    unfold lpRunPackMainSpace at hhpFit; omega
+    unfold lpRunPackMainSpace at hhpFit; wr_omega
   have hsph0_F : (planarPictureDet I st).sh.sph0.M.F < 2 ^ w := by
     have h1 := lpSphereWords_length_decomp (planarPictureDet I st).sh.sph0
     have h2 := nodeMap_encode_len (planarPictureDet I st).sh.sph0.M
-    unfold lpRunPackSpace at hsp_lt; omega
+    unfold lpRunPackSpace at hsp_lt; wr_omega
   have hsph1_F : (planarPictureDet I st).sh.sph1.M.F < 2 ^ w := by
     have h1 := lpSphereWords_length_decomp (planarPictureDet I st).sh.sph1
     have h2 := nodeMap_encode_len (planarPictureDet I st).sh.sph1.M
-    unfold lpRunPackSpace at hsp_lt; omega
+    unfold lpRunPackSpace at hsp_lt; wr_omega
   have hhost_cells : (planarPictureDet I st).sh.host.cells.length < 2 ^ w := by
     have h1 := rendition_cells_le_encode (planarPictureDet I st).sh.host
     have h2 : (planarPictureDet I st).sh.host.encode.length ≤ (planarPictureWordsDet I st).length := by
       rw [← encParts_lpBandParts_ofDet, lpBandParts_encParts_length]
-      dsimp only [PlanarBandPackInput.ofDet]; omega
-    unfold lpRunPackSpace at hsp_lt; omega
+      dsimp only [PlanarBandPackInput.ofDet]; wr_omega
+    unfold lpRunPackSpace at hsp_lt; wr_omega
   have hfOpen0 : (planarPictureDet I st).sh.sph0.fOpen < 2 ^ w := by
     have hlt := (shc.G'.sph ⟨0, by decide⟩).fOpen.2
     rw [shc.hsph0_fOpen, shc.hsph0_M, ← hsh] at hlt
@@ -590,7 +590,7 @@ theorem lpRunPackBounds_of_pre {w : ℕ} {I : Lemma107PlanarInput} {st : PlanarS
     have hg_eq : (planarCropDet I).g = I.c + Wall.lemma106L I.p + 1 := cc.hg_eq
     have hg_s : I.c + Wall.lemma106L I.p + 1 < I.s := bandStep_g_lt cc.hn cc.hc_room
     have hs_E : I.s ≤ I.enc.length := hB.hs
-    omega
+    wr_omega
   have hhole0 : (planarPictureDet I st).sh.hole0 < 2 ^ w := by
     have hlt := (shc.G'.H.hole ⟨0, by decide⟩).2
     rw [shc.hhole0, shc.hhost, ← hsh] at hlt
@@ -600,7 +600,7 @@ theorem lpRunPackBounds_of_pre {w : ℕ} {I : Lemma107PlanarInput} {st : PlanarS
     rw [shc.hhole1, shc.hhost, ← hsh] at hlt
     exact lt_trans hlt hhost_cells
   have h20 : 20 < 2 ^ w := by
-    unfold lpRunPackSpace at hsp_lt; omega
+    unfold lpRunPackSpace at hsp_lt; wr_omega
   exact ⟨hfOpen0, hfOut0, hfOpen1, hfOut1, hg_lt, hhole0, hhole1, h20⟩
 
 /-- Computable `(p, n)` factor bounding both `lpRunPackMainSpace I st` and `lpRunPackMainCost I st`
@@ -644,11 +644,11 @@ private lemma lpPack_words_arith {n E R s0 s1 hEnc iv0 iv1 ie0 ie1
   have hR : (3 * n + 27) * R + (3 * n + 27) * R + 15 * R = (6 * n + 69) * R := by ring
   have hE : (6 * n + 5) * E + (6 * n + 5) * E + 4 * ((3 * n + 2) * E) + 14 * E =
       (24 * n + 32) * E := by ring
-  have hW_le : W ≤ (6 * n + 69) * R + (24 * n + 32) * E + 30 * n + 77 := by omega
-  have hS01 : s0 + s1 ≤ W := by omega
+  have hW_le : W ≤ (6 * n + 69) * R + (24 * n + 32) * E + 30 * n + 77 := by wr_omega
+  have hS01 : s0 + s1 ≤ W := by wr_omega
   constructor
-  · nlinarith
-  · nlinarith
+  · wr_nlinarith
+  · wr_nlinarith
 
 private lemma lpRunPackMain_sph_host_le {I : Lemma107PlanarInput} {st : PlanarStripOut}
     (surfCh : List ℕ)
@@ -672,14 +672,14 @@ private lemma lpRunPackMain_sph_host_le {I : Lemma107PlanarInput} {st : PlanarSt
   obtain ⟨hF0, hF1, hc0, hp0, hv0, he0, hc1, hp1, hv1, he1, htl0, htl1⟩ := pic_sph_peel_bounds I st
   dsimp only
   rw [hsh] at hF0 hF1 hc0 hp0 hv0 he0 hc1 hp1 hv1 he1 htl0 htl1 ⊢
-  set E := I.enc.length
-  set rb := planarRefBandDet (planarCropDet I) (planarRectDet I (planarCropDet I) st)
-  set R := lpRefBandTabsCard I st surfCh
+  wr_set E := I.enc.length
+  wr_set rb := planarRefBandDet (planarCropDet I) (planarRectDet I (planarCropDet I) st)
+  wr_set R := lpRefBandTabsCard I st surfCh
   have hR_parts : rb.M_ref.F ≤ R ∧ rb.surfCells.length ≤ R ∧
       (rb.surfCells.map Cell.ports).flatten.length ≤ R ∧
       (rb.surfCells.map Cell.verts).flatten.length ≤ R ∧
       (rb.surfCells.map Cell.edges).flatten.length ≤ R := by
-    dsimp only [R, lpRefBandTabsCard, rb]; omega
+    dsimp only [R, lpRefBandTabsCard, rb]; wr_omega
   have hS0 : (lpSphereWords (planarSpheresHostDet I (planarRectDet I (planarCropDet I) st) rb
       (planarCyclesDet I (planarCropDet I) (planarRectDet I (planarCropDet I) st) rb)).sph0).length ≤
       (3 * I.n + 27) * R + (6 * I.n + 5) * E + 9 * I.n + 15 :=
@@ -699,9 +699,9 @@ private lemma lpRunPackMain_sph_host_le {I : Lemma107PlanarInput} {st : PlanarSt
     have h2 : ((planarSpheresHostDet I (planarRectDet I (planarCropDet I) st) rb
         (planarCyclesDet I (planarCropDet I) (planarRectDet I (planarCropDet I) st) rb)).sph0.Γ.getD
         (3 * I.n + 1) []).length ≤ R := by
-      have hge := (shc.hsph0_DΓ ⟨3 * I.n + 1, by omega⟩).2
+      have hge := (shc.hsph0_DΓ ⟨3 * I.n + 1, by wr_omega⟩).2
       rw [← hge, List.length_map]
-      exact ((map_isCycle_length_le ((shc.G'.sph ⟨0, by decide⟩).Γ_cyc ⟨3 * I.n + 1, by omega⟩)).trans_eq
+      exact ((map_isCycle_length_le ((shc.G'.sph ⟨0, by decide⟩).Γ_cyc ⟨3 * I.n + 1, by wr_omega⟩)).trans_eq
         (congrArg (fun M : NodeMap => M.F) shc.hsph0_M)).trans (hF0.trans hR_parts.1)
     exact htl0.trans h2
   have ht1 : (planarSpheresHostDet I (planarRectDet I (planarCropDet I) st) rb
@@ -709,9 +709,9 @@ private lemma lpRunPackMain_sph_host_le {I : Lemma107PlanarInput} {st : PlanarSt
     have h2 : ((planarSpheresHostDet I (planarRectDet I (planarCropDet I) st) rb
         (planarCyclesDet I (planarCropDet I) (planarRectDet I (planarCropDet I) st) rb)).sph1.Γ.getD
         (3 * I.n + 1) []).length ≤ R := by
-      have hge := (shc.hsph1_DΓ ⟨3 * I.n + 1, by omega⟩).2
+      have hge := (shc.hsph1_DΓ ⟨3 * I.n + 1, by wr_omega⟩).2
       rw [← hge, List.length_map]
-      exact ((map_isCycle_length_le ((shc.G'.sph ⟨1, by decide⟩).Γ_cyc ⟨3 * I.n + 1, by omega⟩)).trans_eq
+      exact ((map_isCycle_length_le ((shc.G'.sph ⟨1, by decide⟩).Γ_cyc ⟨3 * I.n + 1, by wr_omega⟩)).trans_eq
         (congrArg (fun M : NodeMap => M.F) shc.hsph1_M)).trans (hF1.trans hR_parts.1)
     exact htl1.trans h2
   have hHost : (planarSpheresHostDet I (planarRectDet I (planarCropDet I) st) rb
@@ -723,10 +723,10 @@ private lemma lpRunPackMain_sph_host_le {I : Lemma107PlanarInput} {st : PlanarSt
   have hn_le_E : I.n ≤ E := by
     have hD : 1 ≤ wallBandStepD I.p := by
       unfold wallBandStepD bandStepD
-      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); omega
+      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); wr_omega
     have hr := cc.hr
     have hmul : 1 * I.n ≤ lemma107PlanarD I.p * I.n := Nat.mul_le_mul_right I.n hD
-    have := hB.hr; omega
+    have := hB.hr; wr_omega
   exact ⟨hS0, hS1, hHost, hn_le_E⟩
 
 /-- Explicit linear bounds on `lpRunPackMainSpace I st` and `lpRunPackMainCost I st` in terms of
@@ -744,7 +744,7 @@ theorem lpRunPackMain_space_cost_le {I : Lemma107PlanarInput} {st : PlanarStripO
   have hB := planarInputBounds I
   obtain ⟨_, _, hcut0_eq, hcut1_eq, _, _, _, _, hsel_eq⟩ := pic_basic_lens I st
   obtain ⟨hS0, hS1, hHost, hn_le_E⟩ := lpRunPackMain_sph_host_le surfCh hpre hst
-  set E := I.enc.length
+  wr_set E := I.enc.length
   have hVL := hfacts.hlens
   have hinE0_len : (planarPictureDet I st).sh.sph0.insideE.length = 3 * I.n + 2 := by
     have h1 : (planarPictureDet I st).sh.sph0.insideE.length =
@@ -830,7 +830,7 @@ theorem lpRunPackMain_budget_le_planarPictureCost {C_ref : ℕ × ℕ → ℕ}
     have hmul := Nat.mul_le_mul_left (3420 * I.n + 40000) hR
     unfold planarPictureCost at hmul ⊢
     unfold lpRunPackCapC
-    nlinarith
+    wr_nlinarith
   exact ⟨hsp.trans hcap, hco.trans hcap⟩
 
 end

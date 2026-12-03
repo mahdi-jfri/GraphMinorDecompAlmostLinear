@@ -236,13 +236,13 @@ private lemma paste_scr_split (p : ℕ) :
     Assn.free p 12 =
     Assn.list p [0, 0, 0, 0] * Assn.free (p + 4) 4 * Assn.list (p + 8) [0, 0, 0, 0] := by
   have h12 : (12 : ℕ) = 4 + (4 + 4) := rfl
-  rw [h12, lhRunSph_free_peel p 4, lhRunSph_free_peel (p + 4) 4, show p + 4 + 4 = p + 8 by omega]
+  rw [h12, lhRunSph_free_peel p 4, lhRunSph_free_peel (p + 4) 4, show p + 4 + 4 = p + 8 by wr_omega]
   change Assn.list p [0, 0, 0, 0] * (Assn.free (p + 4) 4 * Assn.list (p + 8) [0, 0, 0, 0]) = _
   ac_rfl
 
 private lemma paste_scr_merge (p : ℕ) :
     Assn.block p 4 * Assn.block (p + 4) 4 * Assn.block (p + 8) 4 = Assn.block p 12 := by
-  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by omega)]
+  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega)]
 
 private def lhHostFlagsDirectSpec (w : ℕ) : Spec LhRunHostPasteIn where
   pre := fun x args =>
@@ -353,7 +353,7 @@ private lemma paste_scr_bounds {pScr w : ℕ} (h : pScr + 12 < 2 ^ w) (hw32 : 32
     9 < 2 ^ w ∧ 1 < 2 ^ w ∧
     pScr + 4 < 2 ^ w ∧ pScr + 8 < 2 ^ w ∧
     pScr + 4 + 4 < 2 ^ w ∧ pScr + 8 + 4 < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostPasteIn.flagTabs LhRunHostPasteIn.mapTabs
   LhRunHostPasteIn.pcs letterPasteRingDet lhRunPasteRingSpace lhRunPasteTotF
@@ -382,37 +382,37 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
     hpB, hpTr, hhp0, hpOut, hpScr, htotF,
     hw4W, hsa1W, hsb1W, hc0W, hc1W, hc2W, hc4W, hnxW, hw32⟩
   obtain ⟨hw9, hw1, hpS4, hpS8, hpS44, hpS84⟩ := paste_scr_bounds hpScr hw32
-  set f := x.flags
-  set slots : List (List ℕ) :=
+  wr_set f := x.flags
+  wr_set slots : List (List ℕ) :=
     [List.range f.farA.F, List.range f.farRA.F, List.range f.farRB.F, List.range f.nearM.F]
-  set ptrs : List ℕ := [x.pEncA, x.pEncRA, x.pEncRB, x.pEncN]
+  wr_set ptrs : List ℕ := [x.pEncA, x.pEncRA, x.pEncRB, x.pEncN]
   have hpcsL : x.pcs.length = 4 := by unfold LhRunHostPasteIn.pcs; rfl
   have hpcsQ : x.pcs.map (fun pc => pc.1) = [0, 2, 10, 32] := by
     unfold LhRunHostPasteIn.pcs; rfl
   have hpcB : ∀ pc ∈ x.pcs, pc.1 ≤ x.B.F := by
     unfold LhRunHostPasteIn.pcs; intro pc hpc
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hpc
-    rcases hpc with rfl | rfl | rfl | rfl <;> omega
+    rcases hpc with rfl | rfl | rfl | rfl <;> wr_omega
   have hslotsB : ∀ i (hi : i < x.pcs.length), ∀ z ∈ slots.getD i [], z ≤ (x.pcs[i]'hi).2.1.F := by
     intro i hi z hz
-    have hi4 : i < 4 := by omega
-    have h4 : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    have hi4 : i < 4 := by wr_omega
+    have h4 : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by wr_omega
     rcases h4 with rfl | rfl | rfl | rfl <;>
       · unfold LhRunHostPasteIn.pcs; simp only [slots, List.getD_eq_getElem?_getD,
           List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
-          List.mem_range] at hz; simp [f] at hz ⊢; omega
+          List.mem_range] at hz; simp [f] at hz ⊢; wr_omega
   have hptrsB : ∀ i (hi : i < x.pcs.length),
       ptrs.getD i 0 + 1 + 4 * (x.pcs[i]'hi).2.1.F < 2 ^ w := by
     intro i hi
-    have hi4 : i < 4 := by omega
-    have h4 : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by omega
+    have hi4 : i < 4 := by wr_omega
+    have h4 : i = 0 ∨ i = 1 ∨ i = 2 ∨ i = 3 := by wr_omega
     rcases h4 with rfl | rfl | rfl | rfl <;>
       · unfold LhRunHostPasteIn.pcs; simpa [ptrs]
   have hTrLen : lhRunPasteTrackLen x.pcs [] slots = x.trackLen := by
     simp only [lhRunPasteTrackLen, hpcsL, slots, List.length_nil, Nat.add_zero,
       List.flatten_cons, List.flatten_nil, List.append_nil, List.length_append, List.length_range,
       LhRunHostPasteIn.trackLen, f]
-    omega
+    wr_omega
   have hSpEq : lhRunPasteRingSpace x.B x.pcs = lhRunHostPasteSpace x := rfl
   have hLensEq : slots.map List.length = [f.farA.F, f.farRA.F, f.farRB.F, f.nearM.F] := by
     simp [slots]
@@ -425,6 +425,7 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
   sep_step from x
   sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
+  have hpInitTr : inInit.pTrack + (4 + inInit.fA + inInit.fRA + inInit.fRB + inInit.fN) < 2 ^ w := hpTr
   sep_apply (show Assn.free x.pTrack x.trackLen =
       Assn.free inInit.pTrack (4 + inInit.fA + inInit.fRA + inInit.fRB + inInit.fN) from rfl)
   sep_step from inInit
@@ -435,7 +436,7 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
       (x.pcs.map fun pc => pc.1) ++ [] ++ slots.flatten := by
     rw [hpcsQ, List.append_nil]
   rw [hTrPre]
-  have hPosRing : 0 < inRing.pcs.length := by rw [show inRing.pcs.length = 4 from hpcsL]; omega
+  have hPosRing : 0 < inRing.pcs.length := by rw [show inRing.pcs.length = 4 from hpcsL]; wr_omega
   have hSlLRing : inRing.slots.length = inRing.pcs.length := by
     rw [show inRing.pcs.length = 4 from hpcsL]; rfl
   have hPtLRing : inRing.piecePtrs.length = inRing.pcs.length := by
@@ -454,6 +455,7 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free x.hp0 (lhRunHostPasteSpace x + x.rem) =
       Assn.free x.hp0 (lhRunPasteRingSpace inRing.B inRing.pcs + inRing.rem) from rfl)
   sep_step from inRing
+  have hhpOut_le : hpOut_1 ≤ x.hp0 + lhRunHostPasteSpace x := by assumption
   sep_apply (paste_mapTabs_eq x).symm
   have hBufEq : lhRunPasteTrackBuf x.B x.pcs [] slots x.pcs.length =
       [(letterPasteRingDet x.B x.pcs).2.1 0, (letterPasteRingDet x.B x.pcs).2.1 2,
@@ -482,7 +484,7 @@ theorem lhRunHostPaste_meets {w : ℕ} {p : Program}
   dsimp only [lhRunHostPasteSpec, lhRunPasteRingCost, inRing, inInit, Spec.withCost]
   rw [hpcsL, hTrLen]
   sep_run
-  dsimp only [f]; omega
+  dsimp only [f]; wr_omega
 
 end
 

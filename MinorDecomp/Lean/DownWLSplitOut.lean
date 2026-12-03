@@ -62,7 +62,7 @@ lemma dw_parts_le {k : ℕ} (hVA : S.ValidAdh G) (hadh : ∀ hV : S.Valid G, hV.
     (y : S.ActiveNode) (hyr : y.1 ≠ S.root) (hyl : S.nIsLeaf.getD y.1 0 = 0)
     {D : List (List ℕ)} (hD : D.length ≤ 2 ^ S.hg.toHGraph.lam (S.childArena y.1).toFinset) :
     D.length ≤ 2 ^ (2 * k) :=
-  hD.trans (Nat.pow_le_pow_right (by omega)
+  hD.trans (Nat.pow_le_pow_right (by wr_omega)
     ((lam_childArena_le hVA y hyr hyl).trans (hadh hVA.1)))
 
 /-- **The adhesion size after the split** stays at most `2k`: each new adhesion is the boundary

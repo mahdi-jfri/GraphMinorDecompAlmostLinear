@@ -149,7 +149,7 @@ lemma l107Peel2Kept_pos (m : ℕ) (hm : m - 1 < 3 * n + 2) : 0 < (B.l107Peel2Kep
 
 /-- Final cut host sphere map `M_c` for level `m ≤ 3 * n`. -/
 noncomputable def l107PeelMap (m : ℕ) (hm : m ≤ 3 * n) : NodeMap :=
-  if _ : m = 0 then B.l107Peel0Map else B.l107Peel2Map m (by omega)
+  if _ : m = 0 then B.l107Peel0Map else B.l107Peel2Map m (by wr_omega)
 
 /-- Old-to-new flag map `Fin B.M.F → Fin (B.l107PeelMap m hm).F` (exact for all kept flags). -/
 noncomputable def l107PeelOtn (m : ℕ) (hm : m ≤ 3 * n) (z : Fin B.M.F) : Fin (B.l107PeelMap m hm).F :=
@@ -157,7 +157,7 @@ noncomputable def l107PeelOtn (m : ℕ) (hm : m ≤ 3 * n) (z : Fin B.M.F) : Fin
     (show B.l107Peel0Map.F = (B.l107PeelMap m hm).F by simp [l107PeelMap, h0]) ▸
       l107IdxFin B.l107Peel0Kept z B.l107Peel0Kept_pos
   else
-    have hm1 : m - 1 < 3 * n + 2 := by omega
+    have hm1 : m - 1 < 3 * n + 2 := by wr_omega
     (show (B.l107Peel2Map m hm1).F = (B.l107PeelMap m hm).F by simp [l107PeelMap, h0]) ▸
       l107IdxFin (B.l107Peel2Kept m hm1)
         (l107IdxFin (B.l107Peel1Kept m hm1) z (B.l107Peel1Kept_pos m hm1))
@@ -172,7 +172,7 @@ noncomputable def l107PeelOuterF (m : ℕ) (hm : m ≤ 3 * n) : Fin (B.l107PeelM
     (show B.l107Peel0Map.F = (B.l107PeelMap m hm).F by simp [l107PeelMap, h0]) ▸
       l107IdxFin B.l107Peel0Kept (B.M.t2 (C'[0]'hpos)) B.l107Peel0Kept_pos
   else
-    have hm1 : m - 1 < 3 * n + 2 := by omega
+    have hm1 : m - 1 < 3 * n + 2 := by wr_omega
     let C' := B.l107Peel2Align m hm1
     have hpos : 0 < C'.length := by
       have h1 : C'.length = (B.l107Peel1Top m hm1).length := Map.alignCycleToSide_length ..
@@ -188,7 +188,7 @@ noncomputable def l107PeelCenterF (m : ℕ) (hm : m ≤ 3 * n) : Fin (B.l107Peel
     (show B.l107Peel0Map.F = (B.l107PeelMap m hm).F by simp [l107PeelMap, h0]) ▸
       l107IdxFin B.l107Peel0Kept B.fOpen B.l107Peel0Kept_pos
   else
-    have hm1 : m - 1 < 3 * n + 2 := by omega
+    have hm1 : m - 1 < 3 * n + 2 := by wr_omega
     (show (B.l107Peel2Map m hm1).F = (B.l107PeelMap m hm).F by simp [l107PeelMap, h0]) ▸
       l107IdxFin (B.l107Peel2Kept m hm1) (B.l107Peel1Bdry m hm1) (B.l107Peel2Kept_pos m hm1)
 
@@ -196,7 +196,7 @@ noncomputable def l107PeelCenterF (m : ℕ) (hm : m ≤ 3 * n) : Fin (B.l107Peel
 -/
 noncomputable def l107PeelCtrPorts (m : ℕ) (hm : m ≤ 3 * n) : List ℕ :=
   if m = 0 then B.ports
-  else (B.Γ ⟨m - 1, by omega⟩).map fun c => (B.M.lab c).getD 0
+  else (B.Γ ⟨m - 1, by wr_omega⟩).map fun c => (B.M.lab c).getD 0
 
 /-- Ascending list of indices of cells in `B.cells` that survive both cuts. -/
 noncomputable def l107PeelSurvKs (m : ℕ) : List (Fin B.cells.length) :=
@@ -216,8 +216,8 @@ noncomputable def l107PeelIsInt (m : ℕ) (hm : m ≤ 3 * n) (j : Fin (B.l107Pee
 
 /-- Lifted cycle trace `Γ_{m + i}` on `l107PeelMap`. -/
 noncomputable def l107PeelRingTrace (m q : ℕ) (hmq : m + q ≤ 3 * n) (i : Fin q) :
-    List (Fin (B.l107PeelMap m (by omega)).F) :=
-  (B.Γ ⟨m + i.1, by omega⟩).map (B.l107PeelOtn m (by omega))
+    List (Fin (B.l107PeelMap m (by wr_omega)).F) :=
+  (B.Γ ⟨m + i.1, by wr_omega⟩).map (B.l107PeelOtn m (by wr_omega))
 
 end
 
@@ -253,62 +253,62 @@ matching `SphereChildHost` + lifted cycle traces, ready for deterministic `Child
 structure L107PeelHost (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List ℕ) (rev : Bool) where
   H_c : Subgraph
   Ω_c : List ℕ
-  intRef : ∀ j : Fin (B.l107PeelOrdCells m (by omega)).length,
-    B.l107PeelIsInt m (by omega) j = true →
-      CellRefinement (B.l107PeelMap m (by omega)) (B.l107PeelOrdCells m (by omega))[j]
+  intRef : ∀ j : Fin (B.l107PeelOrdCells m (by wr_omega)).length,
+    B.l107PeelIsInt m (by wr_omega) j = true →
+      CellRefinement (B.l107PeelMap m (by wr_omega)) (B.l107PeelOrdCells m (by wr_omega))[j]
   hH_sub : H_c.IsSubgraphOf G
   hΩ_eq : Ω_c = if rev then B.topList.reverse else B.topList
   hΩ_nd : Ω_c.Nodup
   hΩ_sub : ∀ v ∈ Ω_c, v ∈ H_c.verts
   hR_host :
-    let M_c := B.l107PeelMap m (by omega)
-    let c_ctr : Cell := ⟨B.l107PeelCtrPorts m (by omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by omega)).1⟩
-    (Rendition.mk M_c (B.l107PeelOuterF m (by omega)).1 (c_ctr :: B.l107PeelOrdCells m (by omega)) 0).IsRenditionOn
+    let M_c := B.l107PeelMap m (by wr_omega)
+    let c_ctr : Cell := ⟨B.l107PeelCtrPorts m (by wr_omega), V_ctr, E_ctr, (B.l107PeelCenterF m (by wr_omega)).1⟩
+    (Rendition.mk M_c (B.l107PeelOuterF m (by wr_omega)).1 (c_ctr :: B.l107PeelOrdCells m (by wr_omega)) 0).IsRenditionOn
       G H_c.verts H_c.edges Ω_c
-  hord_le3 : ∀ c ∈ B.l107PeelOrdCells m (by omega), c.ports.length ≤ 3
-  hbdry_two : ∀ j : Fin (B.l107PeelOrdCells m (by omega)).length,
-    B.l107PeelIsInt m (by omega) j = false → (B.l107PeelOrdCells m (by omega))[j].ports.length = 2
-  hint_faceA_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj : B.l107PeelIsInt m (by omega) j = true),
+  hord_le3 : ∀ c ∈ B.l107PeelOrdCells m (by wr_omega), c.ports.length ≤ 3
+  hbdry_two : ∀ j : Fin (B.l107PeelOrdCells m (by wr_omega)).length,
+    B.l107PeelIsInt m (by wr_omega) j = false → (B.l107PeelOrdCells m (by wr_omega))[j].ports.length = 2
+  hint_faceA_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj : B.l107PeelIsInt m (by wr_omega) j = true),
     (intRef j hj).faceA =
-      B.l107PeelOtn m (by omega) (B.refs ((B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2))).faceA
-  hint_faceB_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj : B.l107PeelIsInt m (by omega) j = true),
+      B.l107PeelOtn m (by wr_omega) (B.refs ((B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2))).faceA
+  hint_faceB_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj : B.l107PeelIsInt m (by wr_omega) j = true),
     (intRef j hj).faceB =
-      B.l107PeelOtn m (by omega) (B.refs ((B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2))).faceB
-  hint_chord_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj : B.l107PeelIsInt m (by omega) j = true),
+      B.l107PeelOtn m (by wr_omega) (B.refs ((B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2))).faceB
+  hint_chord_eq : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj : B.l107PeelIsInt m (by wr_omega) j = true),
     let k := (B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
     ∀ a ∈ B.cells[k].ports, ∀ b ∈ B.cells[k].ports, a ≠ b →
-      (intRef j hj).chord a b = B.l107PeelOtn m (by omega) ((B.refs k).chord a b)
-  hint_ne_outer : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj : B.l107PeelIsInt m (by omega) j = true),
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j hj).faceA (B.l107PeelOuterF m (by omega)) ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j hj).faceB (B.l107PeelOuterF m (by omega))
-  hint_ne_center : ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj : B.l107PeelIsInt m (by omega) j = true),
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j hj).faceA (B.l107PeelCenterF m (by omega)) ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j hj).faceB (B.l107PeelCenterF m (by omega))
-  hint_ne_bdry : ∀ (j₁ : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj₁ : B.l107PeelIsInt m (by omega) j₁ = true)
-      (j₂ : Fin (B.l107PeelOrdCells m (by omega)).length),
-    B.l107PeelIsInt m (by omega) j₂ = false →
-    ∀ (hfj₂ : (B.l107PeelOrdCells m (by omega))[j₂].face < (B.l107PeelMap m (by omega)).F),
-    ¬ (B.l107PeelMap m (by omega)).SameFace ⟨(B.l107PeelOrdCells m (by omega))[j₂].face, hfj₂⟩ (intRef j₁ hj₁).faceA ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace ⟨(B.l107PeelOrdCells m (by omega))[j₂].face, hfj₂⟩ (intRef j₁ hj₁).faceB
-  hint_faces_disj : ∀ (j₁ j₂ : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj₁ : B.l107PeelIsInt m (by omega) j₁ = true)
-      (hj₂ : B.l107PeelIsInt m (by omega) j₂ = true), j₁ ≠ j₂ →
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j₁ hj₁).faceA (intRef j₂ hj₂).faceA ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j₁ hj₁).faceA (intRef j₂ hj₂).faceB ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j₁ hj₁).faceB (intRef j₂ hj₂).faceA ∧
-    ¬ (B.l107PeelMap m (by omega)).SameFace (intRef j₁ hj₁).faceB (intRef j₂ hj₂).faceB
-  hint_chords_disj : ∀ (j₁ j₂ : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hj₁ : B.l107PeelIsInt m (by omega) j₁ = true)
-      (hj₂ : B.l107PeelIsInt m (by omega) j₂ = true), j₁ ≠ j₂ →
-    ∀ a ∈ (B.l107PeelOrdCells m (by omega))[j₁].ports, ∀ b ∈ (B.l107PeelOrdCells m (by omega))[j₁].ports, a ≠ b →
-    ∀ a' ∈ (B.l107PeelOrdCells m (by omega))[j₂].ports, ∀ b' ∈ (B.l107PeelOrdCells m (by omega))[j₂].ports, a' ≠ b' →
-      ¬ (B.l107PeelMap m (by omega)).SameEdge ((intRef j₁ hj₁).chord a b) ((intRef j₂ hj₂).chord a' b')
+      (intRef j hj).chord a b = B.l107PeelOtn m (by wr_omega) ((B.refs k).chord a b)
+  hint_ne_outer : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj : B.l107PeelIsInt m (by wr_omega) j = true),
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j hj).faceA (B.l107PeelOuterF m (by wr_omega)) ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j hj).faceB (B.l107PeelOuterF m (by wr_omega))
+  hint_ne_center : ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj : B.l107PeelIsInt m (by wr_omega) j = true),
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j hj).faceA (B.l107PeelCenterF m (by wr_omega)) ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j hj).faceB (B.l107PeelCenterF m (by wr_omega))
+  hint_ne_bdry : ∀ (j₁ : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj₁ : B.l107PeelIsInt m (by wr_omega) j₁ = true)
+      (j₂ : Fin (B.l107PeelOrdCells m (by wr_omega)).length),
+    B.l107PeelIsInt m (by wr_omega) j₂ = false →
+    ∀ (hfj₂ : (B.l107PeelOrdCells m (by wr_omega))[j₂].face < (B.l107PeelMap m (by wr_omega)).F),
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace ⟨(B.l107PeelOrdCells m (by wr_omega))[j₂].face, hfj₂⟩ (intRef j₁ hj₁).faceA ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace ⟨(B.l107PeelOrdCells m (by wr_omega))[j₂].face, hfj₂⟩ (intRef j₁ hj₁).faceB
+  hint_faces_disj : ∀ (j₁ j₂ : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj₁ : B.l107PeelIsInt m (by wr_omega) j₁ = true)
+      (hj₂ : B.l107PeelIsInt m (by wr_omega) j₂ = true), j₁ ≠ j₂ →
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j₁ hj₁).faceA (intRef j₂ hj₂).faceA ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j₁ hj₁).faceA (intRef j₂ hj₂).faceB ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j₁ hj₁).faceB (intRef j₂ hj₂).faceA ∧
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFace (intRef j₁ hj₁).faceB (intRef j₂ hj₂).faceB
+  hint_chords_disj : ∀ (j₁ j₂ : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hj₁ : B.l107PeelIsInt m (by wr_omega) j₁ = true)
+      (hj₂ : B.l107PeelIsInt m (by wr_omega) j₂ = true), j₁ ≠ j₂ →
+    ∀ a ∈ (B.l107PeelOrdCells m (by wr_omega))[j₁].ports, ∀ b ∈ (B.l107PeelOrdCells m (by wr_omega))[j₁].ports, a ≠ b →
+    ∀ a' ∈ (B.l107PeelOrdCells m (by wr_omega))[j₂].ports, ∀ b' ∈ (B.l107PeelOrdCells m (by wr_omega))[j₂].ports, a' ≠ b' →
+      ¬ (B.l107PeelMap m (by wr_omega)).SameEdge ((intRef j₁ hj₁).chord a b) ((intRef j₂ hj₂).chord a' b')
   hH_verts : ∀ v, v ∈ H_c.verts ↔
     (∃ z : Fin B.M.F, B.outM m z ∧ (B.inTop z ∨ B.M.OnCycle (B.Γ (top n)) z) ∧
       B.M.lab z = some v) ∨
@@ -320,58 +320,58 @@ structure L107PeelHost (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List �
     ∃ k : Fin B.cells.length, B.outM m (B.refs k).faceA ∧ B.inTop (B.refs k).faceA ∧
       e ∈ B.cells[k].edges
   hD_cyc : ∀ i : Fin q,
-    let D := B.D ⟨m + i.1, by omega⟩
+    let D := B.D ⟨m + i.1, by wr_omega⟩
     D.IsCycleIn G ∧ (∀ v ∈ D.verts, v ∈ H_c.verts) ∧ (∀ e ∈ D.edges, e ∈ H_c.edges)
-  hD_avoids_ctr : ∀ i : Fin q, ∀ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∉ E_ctr
+  hD_avoids_ctr : ∀ i : Fin q, ∀ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∉ E_ctr
   hD_two_cells : ∀ i : Fin q,
-    ∃ j₁ j₂ : Fin (B.l107PeelOrdCells m (by omega)).length, j₁ ≠ j₂ ∧
-      (∃ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by omega))[j₁].edges) ∧
-      (∃ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by omega))[j₂].edges)
-  hD_int_cells : ∀ i : Fin q, ∀ j : Fin (B.l107PeelOrdCells m (by omega)).length,
-    (∃ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by omega))[j].edges) →
-      B.l107PeelIsInt m (by omega) j = true
+    ∃ j₁ j₂ : Fin (B.l107PeelOrdCells m (by wr_omega)).length, j₁ ≠ j₂ ∧
+      (∃ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by wr_omega))[j₁].edges) ∧
+      (∃ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by wr_omega))[j₂].edges)
+  hD_int_cells : ∀ i : Fin q, ∀ j : Fin (B.l107PeelOrdCells m (by wr_omega)).length,
+    (∃ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∈ (B.l107PeelOrdCells m (by wr_omega))[j].edges) →
+      B.l107PeelIsInt m (by wr_omega) j = true
   hD_disj : ∀ i j : Fin q, i ≠ j →
-    Disjoint {v | v ∈ (B.D ⟨m + i.1, by omega⟩).verts} {v | v ∈ (B.D ⟨m + j.1, by omega⟩).verts}
-  hΓ_cyc : ∀ i : Fin q, (B.l107PeelMap m (by omega)).IsCycle (B.l107PeelRingTrace m q hmq i)
+    Disjoint {v | v ∈ (B.D ⟨m + i.1, by wr_omega⟩).verts} {v | v ∈ (B.D ⟨m + j.1, by wr_omega⟩).verts}
+  hΓ_cyc : ∀ i : Fin q, (B.l107PeelMap m (by wr_omega)).IsCycle (B.l107PeelRingTrace m q hmq i)
   hΓ_lab_some : ∀ i : Fin q, ∀ c ∈ B.l107PeelRingTrace m q hmq i,
-    ∃ v, (B.l107PeelMap m (by omega)).lab c = some v
+    ∃ v, (B.l107PeelMap m (by wr_omega)).lab c = some v
   hΓ_nodes : ∀ i : Fin q, ∀ v,
-    (∃ c ∈ B.l107PeelRingTrace m q hmq i, (B.l107PeelMap m (by omega)).lab c = some v) ↔
-      v ∈ (B.D ⟨m + i.1, by omega⟩).verts ∧ (B.l107PeelMap m (by omega)).IsNode v
+    (∃ c ∈ B.l107PeelRingTrace m q hmq i, (B.l107PeelMap m (by wr_omega)).lab c = some v) ↔
+      v ∈ (B.D ⟨m + i.1, by wr_omega⟩).verts ∧ (B.l107PeelMap m (by wr_omega)).IsNode v
   hΓ_sep : ∀ i : Fin q,
-    ¬ (B.l107PeelMap m (by omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i)
-        (B.l107PeelCenterF m (by omega)) (B.l107PeelOuterF m (by omega))
+    ¬ (B.l107PeelMap m (by wr_omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i)
+        (B.l107PeelCenterF m (by wr_omega)) (B.l107PeelOuterF m (by wr_omega))
   hΓ_nested : ∀ i j : Fin q, i < j → ∀ c ∈ B.l107PeelRingTrace m q hmq i,
-    (B.l107PeelMap m (by omega)).SameFaceSide (B.l107PeelRingTrace m q hmq j) c
-      (B.l107PeelCenterF m (by omega))
+    (B.l107PeelMap m (by wr_omega)).SameFaceSide (B.l107PeelRingTrace m q hmq j) c
+      (B.l107PeelCenterF m (by wr_omega))
   hΓ_match : ∀ i : Fin q,
-    let D := B.D ⟨m + i.1, by omega⟩
+    let D := B.D ⟨m + i.1, by wr_omega⟩
     ∀ (a b : Fin D.verts.length), a ≠ b →
-      (B.l107PeelMap m (by omega)).IsNode D.verts[a] →
-      (B.l107PeelMap m (by omega)).IsNode D.verts[b] →
+      (B.l107PeelMap m (by wr_omega)).IsNode D.verts[a] →
+      (B.l107PeelMap m (by wr_omega)).IsNode D.verts[b] →
       (∀ d : ℕ, 0 < d → d < (if a.1 < b.1 then b.1 - a.1 else b.1 + D.verts.length - a.1) →
-        ¬ (B.l107PeelMap m (by omega)).IsNode (D.verts[(a.1 + d) % D.verts.length]'(Nat.mod_lt _ (B.D_cyc _).1))) →
-      ∀ (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-        (hj : B.l107PeelIsInt m (by omega) j = true),
-        D.edges[a.1]'((B.D_cyc _).2.1.symm ▸ a.2) ∈ (B.l107PeelOrdCells m (by omega))[j].edges →
-        (B.l107PeelMap m (by omega)).OnCycle (B.l107PeelRingTrace m q hmq i)
+        ¬ (B.l107PeelMap m (by wr_omega)).IsNode (D.verts[(a.1 + d) % D.verts.length]'(Nat.mod_lt _ (B.D_cyc _).1))) →
+      ∀ (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+        (hj : B.l107PeelIsInt m (by wr_omega) j = true),
+        D.edges[a.1]'((B.D_cyc _).2.1.symm ▸ a.2) ∈ (B.l107PeelOrdCells m (by wr_omega))[j].edges →
+        (B.l107PeelMap m (by wr_omega)).OnCycle (B.l107PeelRingTrace m q hmq i)
           ((intRef j hj).chord D.verts[a] D.verts[b])
-  hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨m + i.1, by omega⟩).verts,
-    (B.l107PeelMap m (by omega)).IsNode v ↔ B.M.IsNode v
-  hCell_sfs : ∀ (i : Fin q) (j : Fin (B.l107PeelOrdCells m (by omega)).length)
-      (hfk : (B.l107PeelOrdCells m (by omega))[j].face < (B.l107PeelMap m (by omega)).F),
+  hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨m + i.1, by wr_omega⟩).verts,
+    (B.l107PeelMap m (by wr_omega)).IsNode v ↔ B.M.IsNode v
+  hCell_sfs : ∀ (i : Fin q) (j : Fin (B.l107PeelOrdCells m (by wr_omega)).length)
+      (hfk : (B.l107PeelOrdCells m (by wr_omega))[j].face < (B.l107PeelMap m (by wr_omega)).F),
     let k := (B.l107PeelSurvKs m)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
-    (B.l107PeelMap m (by omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i)
-      ⟨(B.l107PeelOrdCells m (by omega))[j].face, hfk⟩ (B.l107PeelCenterF m (by omega)) ↔
-      B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen
+    (B.l107PeelMap m (by wr_omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i)
+      ⟨(B.l107PeelOrdCells m (by wr_omega))[j].face, hfk⟩ (B.l107PeelCenterF m (by wr_omega)) ↔
+      B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen
   hFlag_sfs : ∀ (i : Fin q) (v : ℕ),
-    (∃ z : Fin (B.l107PeelMap m (by omega)).F,
-      (B.l107PeelMap m (by omega)).lab z = some v ∧
-      (B.l107PeelMap m (by omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i) z
-        (B.l107PeelCenterF m (by omega))) ↔
+    (∃ z : Fin (B.l107PeelMap m (by wr_omega)).F,
+      (B.l107PeelMap m (by wr_omega)).lab z = some v ∧
+      (B.l107PeelMap m (by wr_omega)).SameFaceSide (B.l107PeelRingTrace m q hmq i) z
+        (B.l107PeelCenterF m (by wr_omega))) ↔
     (∃ z : Fin B.M.F, B.outM m z ∧ B.inTop z ∧ B.M.lab z = some v ∧
-      B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) z B.fOpen) ∨
-    (∃ c ∈ B.l107PeelCtrPorts m (by omega), c = v)
+      B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) z B.fOpen) ∨
+    (∃ c ∈ B.l107PeelCtrPorts m (by wr_omega), c = v)
 
 /-! ## 5. Transporting a `SphereChildHost` across `l107ChildPeelIsoSplit` -/
 

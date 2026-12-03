@@ -20,16 +20,16 @@ namespace MinorDecomp
 
 lemma getD_mem_take {l : List ℕ} {n j : ℕ} (hj : j < n) (hn : n ≤ l.length) :
     l.getD j 0 ∈ l.take n := by
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact List.mem_iff_getElem.mpr ⟨j, by simp; omega, by rw [List.getElem_take]⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact List.mem_iff_getElem.mpr ⟨j, by simp; wr_omega, by rw [List.getElem_take]⟩
 
 private lemma toFinset_take_subset {l m : List ℕ} {n : ℕ} (hn : n ≤ l.length)
     (h : ∀ j < n, l.getD j 0 ∈ m) : (l.take n).toFinset ⊆ m.toFinset := by
   intro x hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp hx)
-  have hj' : j < n := by simp at hj; omega
+  have hj' : j < n := by simp at hj; wr_omega
   have := h j hj'
-  rw [List.getD_eq_getElem _ _ (by omega)] at this
+  rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
   rw [List.getElem_take]
   exact List.mem_toFinset.mpr this
 
@@ -90,9 +90,9 @@ theorem lcPick_meets {w : ℕ} {p : Program} {f findP emitP : ℕ}
   have htI : (I ++ irest).take I.length = I := List.take_left' rfl
   sep_step
   · sep_run
-    unfold lcPickCost; omega
-  · have hXk : X.length ≤ kB := by omega
-    have hc1 : nb * (30 * X.length + 80) ≤ nb * (30 * kB + 80) := Nat.mul_le_mul_left _ (by omega)
+    unfold lcPickCost; wr_omega
+  · have hXk : X.length ≤ kB := by wr_omega
+    have hc1 : nb * (30 * X.length + 80) ≤ nb * (30 * kB + 80) := Nat.mul_le_mul_left _ (by wr_omega)
     have hc2 : X.length * (30 * nb + 80) ≤ kB * (30 * nb + 80) := Nat.mul_le_mul_right _ hXk
     sep_step
     sep_step from (bdl, nb, X ++ xrest, X.length)
@@ -100,7 +100,7 @@ theorem lcPick_meets {w : ℕ} {p : Program} {f findP emitP : ℕ}
     have h2 : i < nb → bdl.getD i 0 ∉ X := by rwa [← htX]
     sep_step
     · have hbX : (bdl.take nb).toFinset ⊆ X.toFinset :=
-        toFinset_take_subset hnb fun j hj => h1 j (by omega)
+        toFinset_take_subset hnb fun j hj => h1 j (by wr_omega)
       sep_step
       sep_step from (X ++ xrest, X.length, bdl, nb)
       have hj1 : ∀ j' < j, (X ++ xrest).getD j' 0 ∈ bdl.take nb := by assumption
@@ -111,27 +111,27 @@ theorem lcPick_meets {w : ℕ} {p : Program} {f findP emitP : ℕ}
       sep_step
       · have hXb : X.toFinset ⊆ (bdl.take nb).toFinset := by
           have := toFinset_take_subset (l := X) (m := bdl.take nb) le_rfl fun j' hj' => by
-            rw [← hgX j' hj']; exact hj1 j' (by omega)
+            rw [← hgX j' hj']; exact hj1 j' (by wr_omega)
           rwa [List.take_length] at this
         sep_step from (I ++ irest, I.length, W, orest)
         sep_run
-        · unfold lcPickCost; omega
+        · unfold lcPickCost; wr_omega
         · refine Or.inr (Or.inl ⟨rfl, hXk, hbX, hXb, ?_, ?_⟩) <;> rw [lcEnc_single]
           · rw [htI]; simp
-          · simp; omega
+          · simp; wr_omega
       · sep_step
         have hnot : ¬ X.toFinset ⊆ (bdl.take nb).toFinset := by
           intro hs
-          have hj' : j < X.length := by omega
+          have hj' : j < X.length := by wr_omega
           apply hj2 hj'
           rw [hgX j hj', List.getD_eq_getElem _ _ hj']
           exact List.mem_toFinset.mp (hs (List.mem_toFinset.mpr (List.getElem_mem hj')))
         sep_run
-        unfold lcPickCost; omega
-    · have hi : i < nb := by omega
+        unfold lcPickCost; wr_omega
+    · have hi : i < nb := by wr_omega
       sep_run
-      · unfold lcPickCost; omega
-      · refine Or.inr (Or.inr (Or.inr ⟨by omega, hXk, by omega, ?_, ?_, rfl, rfl⟩)) <;>
+      · unfold lcPickCost; wr_omega
+      · refine Or.inr (Or.inr (Or.inr ⟨by wr_omega, hXk, by wr_omega, ?_, ?_, rfl, rfl⟩)) <;>
           rw [Nat.add_sub_cancel]
         · exact getD_mem_take hi hnb
         · exact h2 hi

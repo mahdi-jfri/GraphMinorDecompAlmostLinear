@@ -31,9 +31,9 @@ theorem flatRingLabelCarry_arc (ring labels : List ℕ) (a label : ℕ)
     exact ite_eq_left hne
   | succ t ih =>
     intro hsame
-    have hprev := ih (fun j hj => hsame j (by omega))
+    have hprev := ih (fun j hj => hsame j (by wr_omega))
     have hcurrent := hsame t (Nat.lt_succ_self t)
-    have hindex : a + (t + 1) + 1 = (a + t + 1) + 1 := by omega
+    have hindex : a + (t + 1) + 1 = (a + t + 1) + 1 := by wr_omega
     rw [hindex, flatRingLabelCarry_succ]
     rcases hcurrent with hzero | heq
     · simp only [hzero, ne_self_iff_false, ↓reduceIte, hprev]
@@ -49,10 +49,10 @@ theorem flatRingLabelsPrefix_getD (ring labels initial : List ℕ) (hnd : ring.N
         flatRingLabelCarry ring labels (i + 1) := by
   intro k
   induction k with
-  | zero => intro hik; omega
+  | zero => intro hik; wr_omega
   | succ k ih =>
     intro hik hk
-    have hkRing : k < ring.length := by omega
+    have hkRing : k < ring.length := by wr_omega
     have hlen := flatRingLabelsPrefix_length ring labels initial k
     by_cases heq : i = k
     · subst i
@@ -65,9 +65,9 @@ theorem flatRingLabelsPrefix_getD (ring labels initial : List ℕ) (hnd : ring.N
         exact heq ((hnd.getElem_inj_iff.mp h).symm)
       rw [flatRingLabelsPrefix, List.getD_eq_getElem _ _ (by
         rw [List.length_set, hlen]
-        exact hbound), List.getElem_set_ne (by omega),
-        ← List.getD_eq_getElem _ 0 (by omega)]
-      exact ih (by omega) (by omega)
+        exact hbound), List.getElem_set_ne (by wr_omega),
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
+      exact ih (by wr_omega) (by wr_omega)
 
 /-- Each final arc entry has its nonzero column label. -/
 theorem flatRingLabels_arc (ring labels initial : List ℕ) (hnd : ring.Nodup)

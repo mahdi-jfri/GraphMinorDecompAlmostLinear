@@ -40,7 +40,7 @@ theorem l108Cyl_ray_le {S : Society} {R : Rendition} (T : TracedMap S R) (hR : R
   have hk : (P k).verts.length ≤ (List.ofFn fun k => (P k).verts).flatten.length := by
     rw [List.length_flatten]
     exact List.le_sum_of_mem (List.mem_map.mpr ⟨(P k).verts, by simp, rfl⟩)
-  omega
+  wr_omega
 
 /-- A sum over `j < k` of `a f(j) + b` is at most `k (a M + b)` when each `f j ≤ M`. -/
 theorem l108_range_sum_le (k a b M : ℕ) (f : ℕ → ℕ) (hf : ∀ j < k, f j ≤ M) :
@@ -50,10 +50,10 @@ theorem l108_range_sum_le (k a b M : ℕ) (f : ℕ → ℕ) (hf : ∀ j < k, f j
   | succ k ih =>
     rw [List.range_succ, List.map_append, List.sum_append]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-    have h1 := ih (fun j hj => hf j (by omega))
-    have h2 := Nat.mul_le_mul_left a (hf k (by omega))
+    have h1 := ih (fun j hj => hf j (by wr_omega))
+    have h2 := Nat.mul_le_mul_left a (hf k (by wr_omega))
     rw [Nat.succ_mul]
-    omega
+    wr_omega
 
 /-! ## The cuts in the words of the drawing -/
 
@@ -71,7 +71,7 @@ theorem gap_count (o : Fin BandKind.planar.openings) :
     partStart J.parts (6 + o.1) - partStart J.parts (5 + o.1) = J.nG o := by
   have ho := o.2
   simp only [BandKind.openings] at ho
-  rw [show 6 + o.1 = 5 + o.1 + 1 by omega, partStart_succ _ (by rw [parts_length']; omega),
+  rw [show 6 + o.1 = 5 + o.1 + 1 by wr_omega, partStart_succ _ (by rw [parts_length']; wr_omega),
     parts_getD_gap]
   simp
 
@@ -86,15 +86,15 @@ theorem cut_word_lt (o : Fin BandKind.planar.openings) (k : Fin (J.nG o)) :
   have h1 := (d.join_lt_cut o k).2
   have h2 := l108Cyl_ray_le J.T J.hR J.arcChoice J.hN J.P (J.gap o k)
   have h3 := cyl_le_enc (J := J)
-  omega
+  wr_omega
 
 /-- The guards are a part of the input. -/
 theorem guards_le : (Transaction.mk J.Gd).encode.length ≤ J.enc.length := by
-  have h := partStart_add_le J.parts (i := 2) (by rw [parts_length']; omega)
+  have h := partStart_add_le J.parts (i := 2) (by rw [parts_length']; wr_omega)
   have h2 : J.parts.getD 2 [] = (Transaction.mk J.Gd).encode := rfl
   rw [h2] at h
   unfold enc
-  omega
+  wr_omega
 
 /-- **The time of the legs of opening `o`**: at most `nG o` times the length of the input. -/
 theorem legsCost_le (o : Fin BandKind.planar.openings) :
@@ -108,7 +108,7 @@ theorem legsCost_le (o : Fin BandKind.planar.openings) :
     (fun j hj => (cut_word_lt d o ⟨j, hj⟩).le)
   rw [show J.nG o * (60 * J.enc.length + 150) = J.nG o * (60 * J.enc.length + 141) +
     9 * J.nG o by ring]
-  omega
+  wr_omega
 
 /-- **The time of the red legs of opening `o`** in the network of a fan. -/
 theorem red_cost_le (a : L108FanArg) (o : Fin BandKind.planar.openings) (hD : a.lsD = d.parts)
@@ -136,7 +136,7 @@ end Lemma107PlanarInput
 theorem l108RimW_length_le (DW : List ℕ) (o x : ℕ) : (l108RimW DW o x).length ≤ DW.length := by
   unfold l108RimW
   simp only [List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 /-! ## The time of S5 and S6 -/
 
@@ -163,7 +163,7 @@ theorem l108SepCost_le (s : L108SepArg) (hJ : s.dr.pc.in107.Pre s.D) :
   have r1 := l108RimW_length_le (encParts s.d.parts) 1 s.x
   unfold l108SepCost l108NetMCost l108CutCost Wram.incBuildCost Wram.componentsCost
   simp only
-  omega
+  wr_omega
 
 /-- **The time of the side cut (S6)** of side `c`: the guard test, the network of the fan and the
 fan cut. -/
@@ -187,7 +187,7 @@ theorem l108SideCutB_le (s : L108SepArg) (hJ : s.dr.pc.in107.Pre s.D) (c : Fin 2
   rw [show s.dr.pc.in107.K * (100 * s.dr.pc.in107.enc.length + 259) =
     s.dr.pc.in107.K * (100 * s.dr.pc.in107.enc.length + 250) + 9 * s.dr.pc.in107.K by ring]
   unfold l108SideCutB Wram.incBuildCost Wram.componentsCost
-  omega
+  wr_omega
 
 /-- The time of the separation (S5) of a planar choice. -/
 theorem l108SepCost_pc_le {p B x : ℕ} {D : ℕ → ℕ} {I : SplitInput p B x (lemma108M D p B)}
@@ -226,11 +226,11 @@ theorem l108_chain {P N : ℕ} (hP : 1 ≤ P) :
 /-- The room of the input of Lemma 10.7. -/
 theorem l108_roomB_le {S0 Qe r t P N : ℕ} (hS : S0 ≤ N) (hQ : Qe ≤ 5 * N) (hr : r ≤ P)
     (ht : t ≤ P) (hP : 1 ≤ P) (hN : 1 ≤ N) : l108RoomB S0 Qe r t ≤ 60 * (P * N) := by
-  have h1 : r * (Qe + 2) ≤ 7 * (P * N) := l108_mulP hr (by omega)
+  have h1 : r * (Qe + 2) ≤ 7 * (P * N) := l108_mulP hr (by wr_omega)
   have h3 : P ≤ P * N := Nat.le_mul_of_pos_right _ hN
   obtain ⟨h2, -, -⟩ := l108_chain (N := N) hP
   unfold l108RoomB l108TxB
-  omega
+  wr_omega
 
 /-- **The memory of phase A.** -/
 theorem l108_needA_le {u r t S0 Qe cc P N : ℕ} (hS : S0 ≤ N) (hQ : Qe ≤ 5 * N) (hu : u ≤ P)
@@ -239,9 +239,9 @@ theorem l108_needA_le {u r t S0 Qe cc P N : ℕ} (hS : S0 ≤ N) (hQ : Qe ≤ 5 
   have hR := l108_roomB_le hS hQ hr ht hP hN
   have h3 : P ≤ P * N := Nat.le_mul_of_pos_right _ hN
   obtain ⟨h2, h4, -⟩ := l108_chain (N := N) hP
-  have h1 : cc * (l108RoomB S0 Qe r t + 1) ≤ 61 * (P * (P * N)) := l108_mulP hc (by omega)
+  have h1 : cc * (l108RoomB S0 Qe r t + 1) ≤ 61 * (P * (P * N)) := l108_mulP hc (by wr_omega)
   unfold l108NeedA
-  omega
+  wr_omega
 
 /-- **The time of phase A.** -/
 theorem l108_costA_le {u r t x S0 Qe cc P N : ℕ} (hS : S0 ≤ N) (hQ : Qe ≤ 5 * N) (hu : u ≤ P)
@@ -250,13 +250,13 @@ theorem l108_costA_le {u r t x S0 Qe cc P N : ℕ} (hS : S0 ≤ N) (hQ : Qe ≤ 
   have hR := l108_roomB_le hS hQ hr ht hP hN
   have h3 : P ≤ P * N := Nat.le_mul_of_pos_right _ hN
   obtain ⟨h2, h4, -⟩ := l108_chain (N := N) hP
-  have h1 : cc * (l108RoomB S0 Qe r t + 1) ≤ 61 * (P * (P * N)) := l108_mulP hc (by omega)
-  have hrq : r * (Qe + 2) ≤ 7 * (P * N) := l108_mulP hr (by omega)
+  have h1 : cc * (l108RoomB S0 Qe r t + 1) ≤ 61 * (P * (P * N)) := l108_mulP hc (by wr_omega)
+  have hrq : r * (Qe + 2) ≤ 7 * (P * N) := l108_mulP hr (by wr_omega)
   have huu : u * u ≤ P * (P * N) := (Nat.mul_le_mul hu hu).trans (Nat.mul_le_mul_left _ h3)
-  have h20 : 20 * u * u ≤ 20 * (P * (P * N)) := by rw [Nat.mul_assoc]; omega
-  have h50 : 50 * u * u ≤ 50 * (P * (P * N)) := by rw [Nat.mul_assoc]; omega
+  have h20 : 20 * u * u ≤ 20 * (P * (P * N)) := by rw [Nat.mul_assoc]; wr_omega
+  have h50 : 50 * u * u ≤ 50 * (P * (P * N)) := by rw [Nat.mul_assoc]; wr_omega
   unfold l108CostA l108PiCost l108TxB
-  omega
+  wr_omega
 
 namespace L108SplitBArg
 
@@ -268,10 +268,10 @@ theorem need_le {P N : ℕ} (hP : 1 ≤ P) (hN : 1 ≤ N) (hn : A.I.S.graph.n �
   obtain ⟨h2, -, -⟩ := l108_chain (N := N) hP
   have h3 : P ≤ P * N := Nat.le_mul_of_pos_right _ hN
   have hf : (2 * A.B - 1) * (14 * A.I.S.graph.n + 5) ≤ 19 * (P * N) :=
-    l108_mulP (by omega) (by omega)
+    l108_mulP (by wr_omega) (by wr_omega)
   simp only [L108SplitBArg.need, L108SplitBArg.SR, l108SideRoom, l108ArmRoom, l108FanRoom, l108MinRoom,
     Flow.flowSpace, l108SepRoom, l108CutRoom, l108PreSideRoom]
-  omega
+  wr_omega
 
 /-- **The time of phase B**, for `E` words of the input of Lemma 10.7 and `W` of the drawing. -/
 theorem cost_le {P N : ℕ} (hP : 1 ≤ P) (hN : 1 ≤ N) (hn : A.I.S.graph.n ≤ N)
@@ -285,21 +285,21 @@ theorem cost_le {P N : ℕ} (hP : 1 ≤ P) (hN : 1 ≤ N) (hn : A.I.S.graph.n �
   have h0 := l108SideCutB_pc_le A.pc A.d A.SR 0
   have h1 := l108SideCutB_pc_le A.pc A.d A.SR 1
   have e1 : A.I.t * (60 * A.pc.in107.enc.length + 150) ≤ 3750 * (P * (P * N)) :=
-    l108_mulP ht (by omega)
+    l108_mulP ht (by wr_omega)
   have e2 : (2 * A.B - 1) * (A.I.S.graph.n + A.I.S.graph.m) ≤ 2 * (P * N) :=
-    l108_mulP (by omega) (by omega)
+    l108_mulP (by wr_omega) (by wr_omega)
   have e3 : A.I.t * (100 * A.pc.in107.enc.length + 259) ≤ 6300 * (P * (P * N)) :=
-    l108_mulP ht (by omega)
+    l108_mulP ht (by wr_omega)
   have e4 : (2 * A.B - 1 + 1) * (A.I.S.graph.n + A.I.S.graph.m) ≤ 2 * (P * N) :=
-    l108_mulP (by omega) (by omega)
+    l108_mulP (by wr_omega) (by wr_omega)
   have e5 : (2 * A.B - 1) * (1500 * ((2 * A.B - 1 + 1) * (A.I.S.graph.n + A.I.S.graph.m) + 1) +
       47 * A.I.S.graph.n + 47 * (2 * A.B - 1) + 70 * A.I.S.graph.m + 300) ≤
-      5000 * (P * (P * N)) := l108_mulP (by omega) (by omega)
+      5000 * (P * (P * N)) := l108_mulP (by wr_omega) (by wr_omega)
   have hf : (2 * A.B - 1) * (14 * A.I.S.graph.n + 5) ≤ 19 * (P * N) :=
-    l108_mulP (by omega) (by omega)
+    l108_mulP (by wr_omega) (by wr_omega)
   simp only [L108SplitBArg.cost, L108SplitBArg.SR, l108SideRoom, l108ArmRoom, l108FanRoom, l108MinRoom,
     Flow.flowSpace, l108SepRoom, l108CutRoom, l108PreSideRoom] at hs h0 h1 ⊢
-  omega
+  wr_omega
 
 end L108SplitBArg
 
@@ -312,9 +312,9 @@ theorem l108_phaseC_le {cc E W A S0 P N : ℕ} (hc : cc ≤ P) (hE : E ≤ 60 * 
     cc * (E + W + A + 1) + l108OutCost S0 E W A (cc * (E + W + A + 1)) + 100 ≤
       250000 * (P * (P * (P * N))) := by
   obtain ⟨h2, h4, h5⟩ := l108_chain (N := N) hP
-  have h1 : cc * (E + W + A + 1) ≤ 210 * (P * (P * (P * N))) := l108_mulP hc (by omega)
+  have h1 : cc * (E + W + A + 1) ≤ 210 * (P * (P * (P * N))) := l108_mulP hc (by wr_omega)
   unfold l108OutMem l108OutCost
-  constructor <;> omega
+  constructor <;> wr_omega
 
 end
 

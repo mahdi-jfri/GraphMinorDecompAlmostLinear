@@ -95,19 +95,19 @@ def weEmitOnePathSpec (w : ℕ) : Spec WeEmitOnePathInput where
 private lemma we_take_slice_step_fwd {l : List ℕ} {off len i : ℕ}
     (hlen : off + len ≤ l.length) (hi : i < len) :
     ((l.drop off).take len).take (i + 1) =
-      ((l.drop off).take len).take i ++ [l[off + i]'(by omega)] := by
-  have hL : ((l.drop off).take len).length = len := by simp; omega
-  rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
+      ((l.drop off).take len).take i ++ [l[off + i]'(by wr_omega)] := by
+  have hL : ((l.drop off).take len).length = len := by simp; wr_omega
+  rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
       List.getElem_take, List.getElem_drop]
 
 private lemma we_take_slice_step_rev {l : List ℕ} {off len i : ℕ}
     (hlen : off + len ≤ l.length) (hi : i < len) :
     ((l.drop off).take len).reverse.take (i + 1) =
-      ((l.drop off).take len).reverse.take i ++ [l[off + (len - 1 - i)]'(by omega)] := by
-  have hL : ((l.drop off).take len).reverse.length = len := by simp; omega
-  rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
+      ((l.drop off).take len).reverse.take i ++ [l[off + (len - 1 - i)]'(by wr_omega)] := by
+  have hL : ((l.drop off).take len).reverse.length = len := by simp; wr_omega
+  rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
       List.getElem_reverse, List.getElem_take, List.getElem_drop]
-  simp only [List.length_take, List.length_drop, Nat.min_eq_left (by omega : len ≤ l.length - off)]
+  simp only [List.length_take, List.length_drop, Nat.min_eq_left (by wr_omega : len ≤ l.length - off)]
 
 private abbrev weEmitOneNames : List String :=
   ["poolP", "off1", "l1", "off2", "l2", "jEid", "wOutP", "pos", "i", "x", "e1", "e2"]
@@ -151,18 +151,18 @@ private lemma weEmitOnePath_edges {w : ℕ} {p : Program}
       (fun o _ =>
         ((weEmitOnePathSpec w).withCost fun s _ => 90 * (s.l1 + s.l2) + 180).post s
           [poolP, s.off1, s.l1, s.off2, s.l2, s.jEid, wOutP, s.pos] o.value) := by
-  set a1v := (s.pool.drop s.off1).take s.l1
-  set a2v := (s.pool.drop s.off2).take s.l2
-  set a1e := (s.pool.drop (s.off1 + s.l1)).take (s.l1 - 1)
-  set a2e := (s.pool.drop (s.off2 + s.l2)).take (s.l2 - 1)
-  have ha1vL : a1v.length = s.l1 := by simp [a1v]; omega
-  have ha2vL : a2v.length = s.l2 := by simp [a2v]; omega
-  have ha1eL : a1e.length = s.l1 - 1 := by simp [a1e]; omega
-  have ha2eL : a2e.length = s.l2 - 1 := by simp [a2e]; omega
-  set pref0 := s.wBuf.take s.pos
+  wr_set a1v := (s.pool.drop s.off1).take s.l1
+  wr_set a2v := (s.pool.drop s.off2).take s.l2
+  wr_set a1e := (s.pool.drop (s.off1 + s.l1)).take (s.l1 - 1)
+  wr_set a2e := (s.pool.drop (s.off2 + s.l2)).take (s.l2 - 1)
+  have ha1vL : a1v.length = s.l1 := by simp [a1v]; wr_omega
+  have ha2vL : a2v.length = s.l2 := by simp [a2v]; wr_omega
+  have ha1eL : a1e.length = s.l1 - 1 := by simp [a1e]; wr_omega
+  have ha2eL : a2e.length = s.l2 - 1 := by simp [a2e]; wr_omega
+  wr_set pref0 := s.wBuf.take s.pos
   obtain ⟨wCap, hwCap⟩ : ∃ c, s.wBuf.length = c := ⟨s.wBuf.length, rfl⟩
-  set e1 := s.l1 - 1
-  set e2 := s.l2 - 1
+  wr_set e1 := s.l1 - 1
+  wr_set e2 := s.l2 - 1
   dsimp only [weEmitOneNames]
   sep_step with he1_s; subst he1_s
   sep_step with he2_s; subst he2_s
@@ -170,7 +170,7 @@ private lemma weEmitOnePath_edges {w : ℕ} {p : Program}
   sep_step with hpos1; subst hpos1
   have htk2' : (wb2.set (s.pos + 1 + s.l1 + s.l2) (e1 + 1 + e2)).take (s.pos + 1 + s.l1 + s.l2 + 1) =
       pref0 ++ [s.l1 + s.l2] ++ a1v ++ a2v.reverse ++ [e1 + 1 + e2] := by
-    rw [we_take_set_append (by omega), htk2a]
+    rw [we_take_set_append (by wr_omega), htk2a]
   sep_for (fun i (wb : List ℕ) =>
       ⟨[poolP, s.off1, s.l1, s.off2, s.l2, s.jEid, wOutP, s.pos + 1 + s.l1 + s.l2 + 1 + i, i, 0, e1, e2],
         i ≤ e1 ∧ wb.length = wCap ∧
@@ -182,18 +182,18 @@ private lemma weEmitOnePath_edges {w : ℕ} {p : Program}
     sep_step with hx; subst hx
     sep_step; sep_step
     sep_run
-    rw [show s.pos + 1 + s.l1 + s.l2 + 1 + (i + 1) = (s.pos + 1 + s.l1 + s.l2 + 1 + i) + 1 by omega,
-        we_take_set_append (by omega), htk, we_take_slice_step_fwd (by omega) hhi, List.append_assoc]
+    rw [show s.pos + 1 + s.l1 + s.l2 + 1 + (i + 1) = (s.pos + 1 + s.l1 + s.l2 + 1 + i) + 1 by wr_omega,
+        we_take_set_append (by wr_omega), htk, we_take_slice_step_fwd (by wr_omega) hhi, List.append_assoc]
   · have hwb3L := hinv_1; have htk3 := hinv_2
     have htk3a : wb3.take (s.pos + 1 + s.l1 + s.l2 + 1 + e1) =
         pref0 ++ [s.l1 + s.l2] ++ a1v ++ a2v.reverse ++ [e1 + 1 + e2] ++ a1e := by
-      rwa [List.take_of_length_le (l := a1e) (by omega)] at htk3
+      rwa [List.take_of_length_le (l := a1e) (by wr_omega)] at htk3
     sep_step
     sep_step with hpos2; subst hpos2
     have htk3' : (wb3.set (s.pos + 1 + s.l1 + s.l2 + 1 + e1) s.jEid).take
           (s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1) =
         pref0 ++ [s.l1 + s.l2] ++ a1v ++ a2v.reverse ++ [e1 + 1 + e2] ++ a1e ++ [s.jEid] := by
-      rw [we_take_set_append (by omega), htk3a]
+      rw [we_take_set_append (by wr_omega), htk3a]
     sep_for (fun i (wb : List ℕ) =>
         ⟨[poolP, s.off1, s.l1, s.off2, s.l2, s.jEid, wOutP,
           s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + i, i, 0, e1, e2],
@@ -207,13 +207,13 @@ private lemma weEmitOnePath_edges {w : ℕ} {p : Program}
       sep_step; sep_step
       sep_run
       rw [show s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + (i + 1) =
-            (s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + i) + 1 by omega,
-          we_take_set_append (by omega), htk, we_take_slice_step_rev (by omega) hhi, List.append_assoc]
+            (s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + i) + 1 by wr_omega,
+          we_take_set_append (by wr_omega), htk, we_take_slice_step_rev (by wr_omega) hhi, List.append_assoc]
     · have hwb4L := hinv_3_1; have htk4 := hinv_3_2
       have htk4a : wb4.take (s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + e2) =
           pref0 ++ [s.l1 + s.l2] ++ a1v ++ a2v.reverse ++ [e1 + 1 + e2] ++ a1e ++ [s.jEid] ++ a2e.reverse := by
         rwa [List.take_of_length_le (l := a2e.reverse) (by rw [List.length_reverse, ha2eL])] at htk4
-      set P := joinPaths (decodePoolArm s.pool s.off1 s.l1) s.jEid
+      wr_set P := joinPaths (decodePoolArm s.pool s.off1 s.l1) s.jEid
         (reversePath (decodePoolArm s.pool s.off2 s.l2))
       have hP_enc : P.encode =
           [s.l1 + s.l2] ++ a1v ++ a2v.reverse ++ [e1 + 1 + e2] ++ a1e ++ [s.jEid] ++ a2e.reverse := by
@@ -225,13 +225,13 @@ private lemma weEmitOnePath_edges {w : ℕ} {p : Program}
             show (s.pool.drop (s.off2 + s.l2)).take (s.l2 - 1) = a2e from rfl,
             ha1vL, ha2vL, ha1eL, ha2eL]
         simp only [e1, e2, List.append_assoc, List.cons_append, List.nil_append]
-        have hadd : s.l1 - 1 + (s.l2 - 1 + 1) = s.l1 - 1 + 1 + (s.l2 - 1) := by omega
+        have hadd : s.l1 - 1 + (s.l2 - 1 + 1) = s.l1 - 1 + 1 + (s.l2 - 1) := by wr_omega
         rw [hadd]
       have hP_len : P.encode.length = 1 + 2 * s.l1 + 2 * s.l2 := by
-        rw [hP_enc]; simp [ha1vL, ha2vL, ha1eL, ha2eL]; omega
+        rw [hP_enc]; simp [ha1vL, ha2vL, ha1eL, ha2eL]; wr_omega
       sep_run
       · change s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + e2 = s.pos + P.encode.length
-        rw [hP_len]; omega
+        rw [hP_len]; wr_omega
       · change wb4.take (s.pos + 1 + s.l1 + s.l2 + 1 + e1 + 1 + e2) = pref0 ++ P.encode
         rw [htk4a, hP_enc]; simp [List.append_assoc]
     · simpa [List.take_zero, List.append_nil] using htk3'
@@ -241,16 +241,16 @@ theorem weEmitOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some weEmitOnePath) :
     Meets w p f ((weEmitOnePathSpec w).withCost fun s _ => 90 * (s.l1 + s.l2) + 180) := by
   sep_enter s with hl1 hl2 hoff1 hoff2 hcap hwF hpF hw1
-  set a1v := (s.pool.drop s.off1).take s.l1
-  set a2v := (s.pool.drop s.off2).take s.l2
-  have ha1vL : a1v.length = s.l1 := by simp [a1v]; omega
-  have ha2vL : a2v.length = s.l2 := by simp [a2v]; omega
-  set pref0 := s.wBuf.take s.pos
+  wr_set a1v := (s.pool.drop s.off1).take s.l1
+  wr_set a2v := (s.pool.drop s.off2).take s.l2
+  have ha1vL : a1v.length = s.l1 := by simp [a1v]; wr_omega
+  have ha2vL : a2v.length = s.l2 := by simp [a2v]; wr_omega
+  wr_set pref0 := s.wBuf.take s.pos
   obtain ⟨wCap, hwCap⟩ : ∃ c, s.wBuf.length = c := ⟨s.wBuf.length, rfl⟩
   sep_step
   sep_step with hpos0; subst hpos0
   have h0_take : (s.wBuf.set s.pos (s.l1 + s.l2)).take (s.pos + 1) = pref0 ++ [s.l1 + s.l2] :=
-    we_take_set_append (by omega)
+    we_take_set_append (by wr_omega)
   sep_for (fun i (wb : List ℕ) =>
       ⟨[poolP, s.off1, s.l1, s.off2, s.l2, s.jEid, wOutP, s.pos + 1 + i, i, 0, 0, 0],
         i ≤ s.l1 ∧ wb.length = wCap ∧
@@ -261,11 +261,11 @@ theorem weEmitOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step with hx; subst hx
     sep_step; sep_step
     sep_run
-    rw [show s.pos + 1 + (i + 1) = (s.pos + 1 + i) + 1 by omega,
-        we_take_set_append (by omega), htk, we_take_slice_step_fwd (by omega) hhi, List.append_assoc]
+    rw [show s.pos + 1 + (i + 1) = (s.pos + 1 + i) + 1 by wr_omega,
+        we_take_set_append (by wr_omega), htk, we_take_slice_step_fwd (by wr_omega) hhi, List.append_assoc]
   · have hwb1L := hinv_1; have htk1 := hinv_2
     have htk1' : wb1.take (s.pos + 1 + s.l1) = pref0 ++ [s.l1 + s.l2] ++ a1v := by
-      rwa [List.take_of_length_le (l := a1v) (by omega)] at htk1
+      rwa [List.take_of_length_le (l := a1v) (by wr_omega)] at htk1
     sep_for (fun i (wb : List ℕ) =>
         ⟨[poolP, s.off1, s.l1, s.off2, s.l2, s.jEid, wOutP, s.pos + 1 + s.l1 + i, i, 0, 0, 0],
           i ≤ s.l2 ∧ wb.length = wCap ∧
@@ -276,8 +276,8 @@ theorem weEmitOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step with hx; subst hx
       sep_step; sep_step
       sep_run
-      rw [show s.pos + 1 + s.l1 + (i + 1) = (s.pos + 1 + s.l1 + i) + 1 by omega,
-          we_take_set_append (by omega), htk, we_take_slice_step_rev (by omega) hhi, List.append_assoc]
+      rw [show s.pos + 1 + s.l1 + (i + 1) = (s.pos + 1 + s.l1 + i) + 1 by wr_omega,
+          we_take_set_append (by wr_omega), htk, we_take_slice_step_rev (by wr_omega) hhi, List.append_assoc]
     · have hwb2L := hinv_3_1; have htk2 := hinv_3_2
       have htk2a : wb2.take (s.pos + 1 + s.l1 + s.l2) = pref0 ++ [s.l1 + s.l2] ++ a1v ++ a2v.reverse := by
         rwa [List.take_of_length_le (l := a2v.reverse) (by rw [List.length_reverse, ha2vL])] at htk2
@@ -470,14 +470,14 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
   have ha2O' : s.arms.a2Off.length = 3 * Q * Q := ha2O
   have ha2L' : s.arms.a2Len.length = 3 * Q * Q := ha2L
   have hmedL' : s.meds.length = nWall := hmedL
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
-  set medOf : Fin nWall → ℕ := fun u => s.meds.getD u.1 0
-  set joinId : Fin numE → ℕ := fun k => s.joinIds.getD k.1 0
-  set arm1 : Fin numE → Path := fun k =>
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  wr_set medOf : Fin nWall → ℕ := fun u => s.meds.getD u.1 0
+  wr_set joinId : Fin numE → ℕ := fun k => s.joinIds.getD k.1 0
+  wr_set arm1 : Fin numE → Path := fun k =>
     decodePoolArm s.arms.pool (s.arms.a1Off.getD k.1 0) (s.arms.a1Len.getD k.1 0)
-  set arm2 : Fin numE → Path := fun k =>
+  wr_set arm2 : Fin numE → Path := fun k =>
     decodePoolArm s.arms.pool (s.arms.a2Off.getD k.1 0) (s.arms.a2Len.getD k.1 0)
-  set W := wallOfBranchArms Q medOf joinId arm1 arm2
+  wr_set W := wallOfBranchArms Q medOf joinId arm1 arm2
   have hW_cap : W.encode.length ≤ cap := by
     refine wallOfBranchArms_encode_length_le hQ hRg hW medOf joinId arm1 arm2 (fun k => ?_) (fun k => ?_)
     · have hk := (we_edge_slot_ok hall k).1
@@ -490,8 +490,8 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
     simp only [W, wallOfBranchArms, List.getElem_map, List.getElem_finRange, medOf]
     exact we_getD_lt h2
   have hcap_ge : 2 + nWall + 1 ≤ cap := by
-    have h28 : 2 * Q * Q ≤ 8 * Q * Q := by nlinarith only [hQ]
-    unfold cap wallOutCap nWall; omega
+    have h28 : 2 * Q * Q ≤ 8 * Q * Q := by wr_nlinarith only [hQ]
+    unfold cap wallOutCap nWall; wr_omega
   have hwb1L' : wb1.length = cap := hwb1L
   dsimp only [weEmitWallNames]
   sep_step -- pos := 2 + nWall
@@ -499,7 +499,7 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
   sep_step with hpos1; subst hpos1 -- pos := pos + 1
   have htk1' : (wb1.set (2 + nWall) numE).take (2 + nWall + 1) =
       [Q, nWall] ++ s.meds ++ [numE] := by
-    rw [we_take_set_append (by omega), htk1a]
+    rw [we_take_set_append (by wr_omega), htk1a]
   let pathsPref (k : ℕ) : List ℕ := (W.edgePaths.take k).flatMap Path.encode
   let pathsRem (k : ℕ) : List ℕ := (W.edgePaths.drop k).flatMap Path.encode
   have hW_eL : W.edgePaths.length = numE := by simp [W, wallOfBranchArms, numE]
@@ -517,7 +517,7 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
     have := hW_cap
     rw [hW_enc_eq] at this
     simp only [List.length_append, List.length_cons, List.length_nil, hmedL] at this
-    omega
+    wr_omega
   sep_for (fun k (wb : List ℕ) =>
       ⟨[Q, numE, medP, joinIdsP, a1OffP, a1LenP, a2OffP, a2LenP, poolP, wOutP,
         nWall, nWall, 0, 2 + nWall + 1 + (pathsPref k).length, k, 0, 0, 0, 0, 0],
@@ -549,22 +549,22 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
         1 + 2 * s.arms.a1Len.getD k 0 + 2 * s.arms.a2Len.getD k 0 := by
       simp only [arm1, arm2, Path.encode, joinPaths, reversePath, decodePoolArm, encList,
         List.length_append, List.length_cons, List.length_reverse, List.length_take, List.length_drop]
-      omega
+      wr_omega
     have hrem_step : (pathsRem k).length =
         1 + 2 * s.arms.a1Len.getD k 0 + 2 * s.arms.a2Len.getD k 0 + (pathsRem (k + 1)).length := by
       have h1 := hpref_rem k (Nat.le_of_lt hhi)
       have h2 := hpref_rem (k + 1) hhi
-      rw [hpref_step, List.length_append, hP_len] at h2; omega
+      rw [hpref_step, List.length_append, hP_len] at h2; wr_omega
     have hfit_k : 2 + nWall + 1 + (pathsPref k).length + 1 +
         2 * s.arms.a1Len.getD k 0 + 2 * s.arms.a2Len.getD k 0 ≤ cap := by
       have h1 := hpref_rem (k + 1) hhi
-      rw [hpref_step, List.length_append, hP_len] at h1; omega
+      rw [hpref_step, List.length_append, hP_len] at h1; wr_omega
     have hk_join : k < s.joinIds.length := by rw [hrecInv.2.2.2.2.2.1]; exact hk_3QQ
     clear hk_path hW_cap hW_vmap hW_enc_eq hpref_rem hW_tot_bd hall hrecInv hW hRg htk1a htk1'
-    sep_step with ho1; rw [← we_getD_lt (d := 0) (by omega : k < s.arms.a1Off.length)] at ho1; subst ho1
-    sep_step with hl1; rw [← we_getD_lt (d := 0) (by omega : k < s.arms.a1Len.length)] at hl1; subst hl1
-    sep_step with ho2; rw [← we_getD_lt (d := 0) (by omega : k < s.arms.a2Off.length)] at ho2; subst ho2
-    sep_step with hl2; rw [← we_getD_lt (d := 0) (by omega : k < s.arms.a2Len.length)] at hl2; subst hl2
+    sep_step with ho1; rw [← we_getD_lt (d := 0) (by wr_omega : k < s.arms.a1Off.length)] at ho1; subst ho1
+    sep_step with hl1; rw [← we_getD_lt (d := 0) (by wr_omega : k < s.arms.a1Len.length)] at hl1; subst hl1
+    sep_step with ho2; rw [← we_getD_lt (d := 0) (by wr_omega : k < s.arms.a2Off.length)] at ho2; subst ho2
+    sep_step with hl2; rw [← we_getD_lt (d := 0) (by wr_omega : k < s.arms.a2Len.length)] at hl2; subst hl2
     sep_step with hjE; rw [← we_getD_lt (d := 0) hk_join] at hjE; subst hjE
     sep_step from (⟨s.arms.pool, s.arms.a1Off.getD k 0, s.arms.a1Len.getD k 0,
       s.arms.a2Off.getD k 0, s.arms.a2Len.getD k 0, s.joinIds.getD k 0,
@@ -580,14 +580,14 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
           (joinPaths (arm1 ⟨k, hhi⟩) (joinId ⟨k, hhi⟩) (reversePath (arm2 ⟨k, hhi⟩))).encode.length =
         2 + nWall + 1 + ((pathsPref k).length +
           (joinPaths (arm1 ⟨k, hhi⟩) (joinId ⟨k, hhi⟩) (reversePath (arm2 ⟨k, hhi⟩))).encode.length)
-      omega
+      wr_omega
     rw [hpos_eq] at hwb'tk hpos
     subst hpos
     sep_run
     rw [hwb'tk, htk, hpref_step, List.append_assoc]
   · have hwb2L := hinv_1; have htk2 := hinv_2
     have hW_len : W.encode.length = 2 + nWall + 1 + (pathsPref numE).length := by
-      rw [hW_enc_eq]; simp [hmedL']; omega
+      rw [hW_enc_eq]; simp [hmedL']; wr_omega
     rw [← hW_len, ← hW_enc_eq] at htk2
     have hwb_split : wb2 = W.encode ++ wb2.drop W.encode.length := by
       conv_lhs => rw [← List.take_append_drop W.encode.length wb2]
@@ -602,9 +602,9 @@ private lemma weEmitWall_paths {w : ℕ} {p : Program} {emitPathP : ℕ}
   · have hrem0 : (pathsRem 0).length ≤ cap - (2 + nWall) := by
       have h := hpref_rem 0 (Nat.zero_le numE)
       have h0 : (pathsPref 0).length = 0 := by simp [pathsPref]
-      omega
+      wr_omega
     simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero]
-    omega
+    wr_omega
   · simpa [pathsPref] using htk1'
 
 theorem weEmitWall_meets {w : ℕ} {p : Program} {f emitPathP : ℕ}
@@ -613,23 +613,23 @@ theorem weEmitWall_meets {w : ℕ} {p : Program} {f emitPathP : ℕ}
     Meets w p f ((weEmitWallSpec w).withCost fun s _ =>
       300 * s.J.n + 1250 * (s.Q * s.Q) + 120) := by
   sep_enter s with hJ hQ hRg hW hrecInv hmedL ha1O ha1L ha2O ha2L hpoolL hpPos hall hcapF h6nF h8Q
-  have hw1 : 1 < 2 ^ w := by nlinarith
-  set Q := s.Q
-  set nWall := 2 * Q * Q
-  have h2Q_fit : 2 * Q < 2 ^ w := by nlinarith
-  have h2QQ_fit : 2 * Q * Q < 2 ^ w := by nlinarith
-  set numE := (elemWallEdgePairs Q).length
-  set cap := wallOutCap s.J.n Q
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith
+  wr_set Q := s.Q
+  wr_set nWall := 2 * Q * Q
+  have h2Q_fit : 2 * Q < 2 ^ w := by wr_nlinarith
+  have h2QQ_fit : 2 * Q * Q < 2 ^ w := by wr_nlinarith
+  wr_set numE := (elemWallEdgePairs Q).length
+  wr_set cap := wallOutCap s.J.n Q
   have hcap_ge : 2 + nWall + 1 ≤ cap := by
-    have h28 : 2 * Q * Q ≤ 8 * Q * Q := by nlinarith
-    unfold cap wallOutCap nWall; omega
+    have h28 : 2 * Q * Q ≤ 8 * Q * Q := by wr_nlinarith
+    unfold cap wallOutCap nWall; wr_omega
   sep_apply we_list_of_block wOutP cap
   have hwb0L : buf.length = cap := by assumption
   sep_step with hnW_s; rw [show 2 * Q * Q = nWall from rfl] at hnW_s; subst hnW_s
   sep_step
   sep_step
   have htk0 : ((buf.set 0 Q).set 1 nWall).take 2 = [Q, nWall] := by
-    rw [we_take_set_append (by simp [hwb0L]; omega), we_take_set_append (by omega),
+    rw [we_take_set_append (by simp [hwb0L]; wr_omega), we_take_set_append (by wr_omega),
         List.take_zero, List.nil_append]; rfl
   sep_for (fun u (wb : List ℕ) =>
       ⟨[Q, numE, medP, joinIdsP, a1OffP, a1LenP, a2OffP, a2LenP, poolP, wOutP, nWall, u, 0, 0, 0, 0, 0, 0, 0, 0],
@@ -643,12 +643,12 @@ theorem weEmitWall_meets {w : ℕ} {p : Program} {f emitPathP : ℕ}
     sep_step with hx; subst hx
     sep_step
     sep_run
-    rw [show 2 + (u + 1) = (2 + u) + 1 by omega, show u + 2 = 2 + u by omega,
-        we_take_set_append (by omega), htk,
-        List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some, List.append_assoc]
+    rw [show 2 + (u + 1) = (2 + u) + 1 by wr_omega, show u + 2 = 2 + u by wr_omega,
+        we_take_set_append (by wr_omega), htk,
+        List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some, List.append_assoc]
   · have hwb1L := hinv_1; have htk1 := hinv_2
     have htk1a : wb1.take (2 + nWall) = [Q, nWall] ++ s.meds := by
-      rwa [List.take_of_length_le (l := s.meds) (by omega)] at htk1
+      rwa [List.take_of_length_le (l := s.meds) (by wr_omega)] at htk1
     exact weEmitWall_paths hep hQ hRg hW hrecInv hmedL ha1O ha1L ha2O ha2L hpoolL hpPos hall
       hcapF h6nF h8Q hwb1L htk1a
   · have hnumE_le : numE ≤ 3 * Q * Q := elemWallEdgePairs_length_le_3QQ Q
@@ -657,9 +657,9 @@ theorem weEmitWall_meets {w : ℕ} {p : Program} {f emitPathP : ℕ}
     have h2Q : nWall = 2 * (Q * Q) := by dsimp [nWall]; ring
     have h6Q : 6 * Q * Q = 6 * (Q * Q) := by ring
     have h3Q : 3 * Q * Q = 3 * (Q * Q) := by ring
-    have hQ2_ge : 4 ≤ Q * Q := by nlinarith only [hQ]
+    have hQ2_ge : 4 ≤ Q * Q := by wr_nlinarith only [hQ]
     clear * - hnumE_le h826 hcap_def h2Q h6Q h3Q hQ2_ge
     simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero]
-    omega
+    wr_omega
 
 end MinorDecomp

@@ -36,7 +36,7 @@ theorem ray_at_ring108 (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN h
     (x : Fin K) (k : Fin s) :
     ∃ a₀, ∃ ha : a₀ < (P x).verts.length,
       (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ ∧
-      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
+      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by wr_omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
       (∀ j (_hj : j < a₀) (hj' : j < (P x).edges.length),
         (P x).edges[j] ∈ (T.ringOuter hR arcChoice hN k).edges) ∧
       (∀ j (hj : j < (P x).verts.length), a₀ < j →
@@ -53,21 +53,21 @@ theorem ray_at_ring108 (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN h
       (T.trackNodes_fullTrace_subset hR (hN.grounded k) (hN.avoids_center k))
       (hP.1 x).1.1 (hP.1 x).1.2.1 hlast ((hP.1 x).2 k)
   have hfind : (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ := by
-    rw [List.findIdx_eq (by omega)]
-    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
+    rw [List.findIdx_eq (by wr_omega)]
+    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by wr_omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
     refine decide_eq_false fun hmem => ?_
-    have := (hV_iff ⟨j, by omega⟩).mp hmem
+    have := (hV_iff ⟨j, by wr_omega⟩).mp hmem
     dsimp only at this
-    omega
-  refine ⟨a₀, by omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
+    wr_omega
+  refine ⟨a₀, by wr_omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
   · intro j hj hlt
     by_cases hle : j ≤ a₁
-    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; omega, hle⟩)
-    · exact Or.inl (hsufV j hj (by omega))
+    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; wr_omega, hle⟩)
+    · exact Or.inl (hsufV j hj (by wr_omega))
   · intro j hj hle
     by_cases hlt : j < a₁
     · exact Or.inr ((hE_iff ⟨j, hj⟩).mpr ⟨hle, hlt⟩)
-    · exact Or.inl (hsufE j hj (by omega))
+    · exact Or.inl (hsufE j hj (by wr_omega))
 
 /-- The closed inner graph of cycle `k` misses the outer graph of every cycle `j > k`. -/
 theorem closedInner_off_outer (hCyl : R.IsCylindrical) {k j : Fin s} (hkj : k < j) :
@@ -93,13 +93,13 @@ theorem ray_off_outer (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN hs
   have ha0 : a₀ ≤ c₀ := by
     by_contra hlt
     have h := List.not_of_lt_findIdx (p := fun v => decide (v ∈ (C k).verts))
-      (xs := (P a).verts) (i := c₀) (by omega)
+      (xs := (P a).verts) (i := c₀) (by wr_omega)
     simp only [decide_eq_false_iff_not] at h
     exact h hc
-  refine ⟨fun i hi hci => ?_, fun i hi hci => hoff.2 _ (hinE i hi (by omega))⟩
+  refine ⟨fun i hi hci => ?_, fun i hi hci => hoff.2 _ (hinE i hi (by wr_omega))⟩
   rcases Nat.eq_or_lt_of_le hci with rfl | hlt
   · exact hoff.1 _ (Or.inr hc)
-  · exact hoff.1 _ (hin i hi (by omega))
+  · exact hoff.1 _ (hin i hi (by wr_omega))
 
 end TracedMap
 
@@ -164,18 +164,18 @@ theorem region_off (hCyl : R.IsCylindrical) {m : ℕ} (hm : 0 < m) (hm' : m - 1 
     (∀ v ∈ pic.regionV m, v ∉ (T.ringOuter hR arcChoice hN j).verts) ∧
     ∀ e ∈ pic.regionE m, e ∉ (T.ringOuter hR arcChoice hN j).edges := by
   have h2 := TracedMap.closedInner_off_outer (T := T) (hR := hR) (arcChoice := arcChoice)
-    (hN := hN) (k := ⟨pic.g + 2, by have := pic.g_lt; omega⟩) (j := j) hCyl
-    (show pic.g + 2 < j.1 by omega)
+    (hN := hN) (k := ⟨pic.g + 2, by have := pic.g_lt; wr_omega⟩) (j := j) hCyl
+    (show pic.g + 2 < j.1 by wr_omega)
   have hi := TracedMap.closedInner_off_outer (T := T) (hR := hR) (arcChoice := arcChoice)
-    (hN := hN) (k := ⟨pic.g + (m - 1) + 2, by have := pic.g_lt; omega⟩) (j := j) hCyl
-    (show pic.g + (m - 1) + 2 < j.1 by omega)
+    (hN := hN) (k := ⟨pic.g + (m - 1) + 2, by have := pic.g_lt; wr_omega⟩) (j := j) hCyl
+    (show pic.g + (m - 1) + 2 < j.1 by wr_omega)
   refine ⟨fun v hv => ?_, fun e he => ?_⟩
   · rcases hv with hv | ⟨o, _, _, hv⟩
     · exact h2.1 v (Or.inl (pic.enclose_out.1 v hv))
-    · exact hi.1 v (Or.inl ((pic.enclose o ⟨m - 1, by omega⟩ hm').1 v hv))
+    · exact hi.1 v (Or.inl ((pic.enclose o ⟨m - 1, by wr_omega⟩ hm').1 v hv))
   · rcases he with he | ⟨o, _, _, he⟩
     · exact h2.2 e (Or.inl (pic.enclose_out.2 e he))
-    · exact hi.2 e (Or.inl ((pic.enclose o ⟨m - 1, by omega⟩ hm').2 e he))
+    · exact hi.2 e (Or.inl ((pic.enclose o ⟨m - 1, by wr_omega⟩ hm').2 e he))
 
 /-! ## The gap radial paths -/
 
@@ -194,8 +194,8 @@ theorem gap_eq_opening {o o' : Fin κ.openings} {k : Fin (nG o)} {k' : Fin (nG o
     · exact absurd h1' (h3 _ hgt o')
   rw [hcut] at h1
   by_contra hne
-  exact pic.inside_disj hne (pic.opening_mem h1 ⟨0, by omega⟩).1
-    (pic.opening_mem h1' ⟨0, by omega⟩).1
+  exact pic.inside_disj hne (pic.opening_mem h1 ⟨0, by wr_omega⟩).1
+    (pic.opening_mem h1' ⟨0, by wr_omega⟩).1
 
 /-- The entry index of gap radial path `k` of opening `o` at level `i`: its first vertex on
 `D_{i+1}`. -/
@@ -219,8 +219,8 @@ theorem ray_regionV {o : Fin κ.openings} {k : Fin (nG o)} {i : Fin (3 * n + 2)}
   obtain ⟨_, _, hbefore, hafter⟩ := pic.entry_spec o k i
   have hle : pic.entry o k i ≤ j := by
     by_contra hlt
-    obtain ⟨hV, hI⟩ := hbefore j (by omega)
-    rcases (pic.mem_regionV (m := i.1 + 1) (by omega) (by simp only [Nat.add_sub_cancel]; omega)).mp
+    obtain ⟨hV, hI⟩ := hbefore j (by wr_omega)
+    rcases (pic.mem_regionV (m := i.1 + 1) (by wr_omega) (by simp only [Nat.add_sub_cancel]; wr_omega)).mp
       hv with h | ⟨o', h⟩
     · exact hV h
     · exact hI o' (by simpa only [Nat.add_sub_cancel] using h)
@@ -244,12 +244,12 @@ theorem op_cases (o : Fin BandKind.planar.openings) : o = opL ∨ o = opR := by
   rcases o with ⟨_ | _ | _, h⟩
   · exact Or.inl rfl
   · exact Or.inr rfl
-  · exact absurd h (by simp only [BandKind.openings]; omega)
+  · exact absurd h (by simp only [BandKind.openings]; wr_omega)
 
-theorem x_pos (I : SplitInput p B x M) : 0 < x := by have := I.x_ge; omega
+theorem x_pos (I : SplitInput p B x M) : 0 < x := by have := I.x_ge; wr_omega
 
 /-- The level-`x` index `x - 1` of the cycles. -/
-def lvx (I : SplitInput p B x M) : Fin (3 * x + 2) := ⟨x - 1, by have := I.x_ge; omega⟩
+def lvx (I : SplitInput p B x M) : Fin (3 * x + 2) := ⟨x - 1, by have := I.x_ge; wr_omega⟩
 
 variable {I : SplitInput p B x M}
 
@@ -303,7 +303,7 @@ theorem netSub_isSubgraph : dr.netSub.IsSubgraphOf I.S.graph := by
   · rcases hv with hv | ⟨o, k, i, hi, rfl⟩
     · exact dr.pic.regionV_lt hv
     · have hlt := dr.cut_lt o k
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact (dr.ray_path _).2.2.2.1 _ (List.getElem_mem _)
   · rcases he with he | ⟨o, k, i, hi, rfl⟩
     · obtain ⟨h, h1, h2⟩ := dr.pic.regionE_ends he
@@ -311,13 +311,13 @@ theorem netSub_isSubgraph : dr.netSub.IsSubgraphOf I.S.graph := by
     · have hlt := dr.cut_lt o k
       have hP := dr.ray_path (dr.pc.gap o k)
       have hEL := hP.2.2.1
-      obtain ⟨h, _, hJ⟩ := hP.2.2.2.2 ⟨i, by omega⟩
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      obtain ⟨h, _, hJ⟩ := hP.2.2.2.2 ⟨i, by wr_omega⟩
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       refine ⟨h, ?_⟩
       have m1 : (I.rotRay dr.pc.shift (dr.pc.gap o k)).verts.getD i 0 ∈ dr.netV :=
-        Or.inr ⟨o, k, i, by omega, rfl⟩
+        Or.inr ⟨o, k, i, by wr_omega, rfl⟩
       have m2 : (I.rotRay dr.pc.shift (dr.pc.gap o k)).verts.getD (i + 1) 0 ∈ dr.netV :=
-        Or.inr ⟨o, k, i + 1, by omega, rfl⟩
+        Or.inr ⟨o, k, i + 1, by wr_omega, rfl⟩
       rcases hJ with ⟨e1, e2⟩ | ⟨e1, e2⟩
       · exact ⟨e1 ▸ m1, e2 ▸ m2⟩
       · exact ⟨e1 ▸ m2, e2 ▸ m1⟩
@@ -382,7 +382,7 @@ theorem mem_gapRays_edges {e : ℕ} :
         simp only [gapRays, gapAll, Fin.append_right]; exact hv⟩
 
 /-- The cycle `g + x + 2`, beyond the inner region at level `x`. -/
-def ringA : Fin I.t := ⟨dr.pic.g + x + 2, by have := dr.pic.g_lt; have := I.t_def; omega⟩
+def ringA : Fin I.t := ⟨dr.pic.g + x + 2, by have := dr.pic.g_lt; have := I.t_def; wr_omega⟩
 
 /-- A gap radial path is off `O_j` from its first opening node on, for `j > g`. -/
 theorem ray_off (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o)) (j : Fin I.t)
@@ -397,7 +397,7 @@ theorem ray_off (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o)) (j : F
   have hc := (dr.pic.cut_opening o k).2.1
   rw [List.getD_eq_getElem _ _ hlt] at hc
   exact TracedMap.ray_off_outer I.cyl.hCyl (I.rotRay_isRays dr.pc.shift) (dr.pc.gap o k)
-    (k := ⟨dr.pic.g, by have := dr.pic.g_lt; omega⟩) (j := j) (show dr.pic.g < j.1 from hj) hlt hc
+    (k := ⟨dr.pic.g, by have := dr.pic.g_lt; wr_omega⟩) (j := j) (show dr.pic.g < j.1 from hj) hlt hc
 
 /-- **The network agrees with the chosen gap radial paths outside the cycle `g + x + 2`**: the inner
 region lies in the closed inner graph of cycle `g + x + 1`, and each gap radial path is off this
@@ -406,8 +406,8 @@ theorem netSub_agrees :
     dr.netSub.AgreesOn (unionPaths (List.ofFn dr.gapRays))
       (I.cyl.T.ringOuter I.cyl.hR I.cyl.arcChoice I.cyl.hN dr.ringA) := by
   have hreg := dr.pic.region_off I.cyl.hCyl (m := x) I.x_pos
-    (by have := I.x_ge; omega) dr.ringA (by simp only [ringA]; omega)
-  have hgA : dr.pic.g < dr.ringA.1 := by simp only [ringA]; omega
+    (by have := I.x_ge; wr_omega) dr.ringA (by simp only [ringA]; wr_omega)
+  have hgA : dr.pic.g < dr.ringA.1 := by simp only [ringA]; wr_omega
   constructor
   · ext v
     simp only [Set.mem_inter_iff, unionPaths, Set.mem_ofPred_eq]
@@ -416,15 +416,15 @@ theorem netSub_agrees :
       · exact absurd hO (hreg.1 v hv)
       · refine ⟨dr.mem_gapRays.mpr ⟨o, k, ?_⟩, hO⟩
         have hlt := dr.cut_lt o k
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         exact List.getElem_mem _
     · rintro ⟨hv, hO⟩
       obtain ⟨o, k, hv⟩ := dr.mem_gapRays.mp hv
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
       have hic : i < dr.pic.cut o k := by
         by_contra hge
-        exact (dr.ray_off o k dr.ringA hgA).1 i hi (by omega) hO
-      refine ⟨Or.inr ⟨o, k, i, by omega, ?_⟩, hO⟩
+        exact (dr.ray_off o k dr.ringA hgA).1 i hi (by wr_omega) hO
+      refine ⟨Or.inr ⟨o, k, i, by wr_omega, ?_⟩, hO⟩
       rw [List.getD_eq_getElem _ _ hi]
   · ext e
     simp only [Set.mem_inter_iff, unionPaths, Set.mem_ofPred_eq]
@@ -434,14 +434,14 @@ theorem netSub_agrees :
       · refine ⟨dr.mem_gapRays_edges.mpr ⟨o, k, ?_⟩, hO⟩
         have hlt := dr.cut_lt o k
         have hEL := (dr.ray_path (dr.pc.gap o k)).2.2.1
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         exact List.getElem_mem _
     · rintro ⟨he, hO⟩
       obtain ⟨o, k, he⟩ := dr.mem_gapRays_edges.mp he
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
       have hic : i < dr.pic.cut o k := by
         by_contra hge
-        exact (dr.ray_off o k dr.ringA hgA).2 i hi (by omega) hO
+        exact (dr.ray_off o k dr.ringA hgA).2 i hi (by wr_omega) hO
       refine ⟨Or.inr ⟨o, k, i, hic, ?_⟩, hO⟩
       rw [List.getD_eq_getElem _ _ hi]
 

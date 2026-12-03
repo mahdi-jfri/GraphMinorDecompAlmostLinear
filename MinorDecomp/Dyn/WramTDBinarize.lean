@@ -114,18 +114,18 @@ private lemma assn_flat_split_two_rows (p : ℕ) {m B x y : ℕ} {xs : List ℕ}
           Assn.list p (flatSetRow xs B y rowY) := by
   have hrow_len : ∀ k < m, (flatRow xs B k).length = B := fun k hk => by
     unfold flatRow; rw [List.length_take, List.length_drop, hlen]
-    have : (k + 1) * B ≤ m * B := Nat.mul_le_mul_right B (by omega)
+    have : (k + 1) * B ≤ m * B := Nat.mul_le_mul_right B (by wr_omega)
     have : k * B + B = (k + 1) * B := by ring
-    omega
+    wr_omega
   rcases lt_or_gt_of_ne hne with hxy | hyx
-  · have hxyB : (x + 1) * B ≤ y * B := Nat.mul_le_mul_right B (by omega)
+  · have hxyB : (x + 1) * B ≤ y * B := Nat.mul_le_mul_right B (by wr_omega)
     have h1 := assn_flat_split_row p hlen hy
     have hlen_pre : (xs.take (y * B)).length = y * B := by
-      rw [List.length_take, hlen, Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))]
+      rw [List.length_take, hlen, Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))]
     have h2 := assn_flat_split_row p hlen_pre hxy
     have hminX : B ≤ y * B - x * B := by
       have : x * B + B = (x + 1) * B := by ring
-      omega
+      wr_omega
     have hrowX_eq : flatRow (xs.take (y * B)) B x = flatRow xs B x := by
       unfold flatRow
       rw [List.drop_take, List.take_take, Nat.min_eq_left hminX]
@@ -136,14 +136,14 @@ private lemma assn_flat_split_two_rows (p : ℕ) {m B x y : ℕ} {xs : List ℕ}
     · rw [flatFrameAtom_def, h1, h2]; ac_rfl
     · intro rowY hrowY
       rw [flatFrameAtom_def, assn_flat_set_row p hlen hrowY hy, h2]; ac_rfl
-  · have hyxB : (y + 1) * B ≤ x * B := Nat.mul_le_mul_right B (by omega)
+  · have hyxB : (y + 1) * B ≤ x * B := Nat.mul_le_mul_right B (by wr_omega)
     have h1 := assn_flat_split_row p hlen hx
     have hlen_pre : (xs.take (x * B)).length = x * B := by
-      rw [List.length_take, hlen, Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))]
+      rw [List.length_take, hlen, Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))]
     have h2 := assn_flat_split_row p hlen_pre hyx
     have hminY : B ≤ x * B - y * B := by
       have : y * B + B = (y + 1) * B := by ring
-      omega
+      wr_omega
     have hrowY_eq : flatRow (xs.take (x * B)) B y = flatRow xs B y := by
       unfold flatRow
       rw [List.drop_take, List.take_take, Nat.min_eq_left hminY]
@@ -156,21 +156,21 @@ private lemma assn_flat_split_two_rows (p : ℕ) {m B x y : ℕ} {xs : List ℕ}
       have hset_pre : flatSetRow (xs.take (x * B)) B y rowY = (flatSetRow xs B y rowY).take (x * B) := by
         unfold flatSetRow
         have h1' : (xs.take (x * B)).take (y * B) = xs.take (y * B) := by
-          rw [List.take_take, Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))]
+          rw [List.take_take, Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))]
         have h2' : (xs.take (y * B) ++ rowY).length = (y + 1) * B := by
           rw [List.length_append, List.length_take, hlen, hrowY,
-            Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))]; ring
+            Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))]; ring
         have h3' : (xs.take (y * B) ++ rowY).take (x * B) = xs.take (y * B) ++ rowY :=
           List.take_of_length_le (by rw [h2']; exact hyxB)
         rw [h1', List.take_append, h3', h2', List.drop_take, List.take_drop,
-          show (y + 1) * B + (x * B - (y + 1) * B) = x * B by omega]
+          show (y + 1) * B + (x * B - (y + 1) * B) = x * B by wr_omega]
       have hset_drop : (flatSetRow xs B y rowY).drop (x * B) = xs.drop (x * B) := by
         unfold flatSetRow
         have h2' : (xs.take (y * B) ++ rowY).length = (y + 1) * B := by
           rw [List.length_append, List.length_take, hlen, hrowY,
-            Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))]; ring
-        rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, h2',
-          List.drop_drop, show (y + 1) * B + (x * B - (y + 1) * B) = x * B by omega]
+            Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))]; ring
+        rw [List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append, h2',
+          List.drop_drop, show (y + 1) * B + (x * B - (y + 1) * B) = x * B by wr_omega]
       have hset_split := assn_flat_split_row p (flatSetRow_length hlen hrowY hy) hx
       have hset_rowX : flatRow (flatSetRow xs B y rowY) B x = flatRow xs B x := by
         unfold flatRow; rw [hset_drop]
@@ -188,9 +188,9 @@ theorem tdBinAttachOne_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
   sep_enter d with hu hv hcur hbl hbag hpL hlL hrL halloc hpBL hpBag hpP hpL_ws hpR_ws hpRes hws
   sep_apply (block_two_split_bin pRes)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hcl_get : d.st.cLeft[d.cur]'(by omega) = d.st.cLeft.getD d.cur d.mCap :=
-    (List.getD_eq_getElem _ d.mCap (by omega)).symm
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hcl_get : d.st.cLeft[d.cur]'(by wr_omega) = d.st.cLeft.getD d.cur d.mCap :=
+    (List.getD_eq_getElem _ d.mCap (by wr_omega)).symm
   sep_step -- cl := mem[pCLeft + cur]
   subst hcl; rw [hcl_get]
   sep_step -- if cl == mCap
@@ -218,26 +218,26 @@ theorem tdBinAttachOne_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
       sep_step -- return 0
     · have hrem_ne1 : d.rem ≠ 1 := hcond_1
       obtain ⟨hz_lt, huz_ne⟩ := halloc hne hrem_ne1
-      have hbl_get : d.st.topBL[d.u]'(by omega) = d.st.topBL.getD d.u 0 :=
-        (List.getD_eq_getElem _ 0 (by omega)).symm
+      have hbl_get : d.st.topBL[d.u]'(by wr_omega) = d.st.topBL.getD d.u 0 :=
+        (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       have huB_ws : d.u * d.B0 < 2 ^ ws := by
-        have : d.u * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega); omega
+        have : d.u * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega); wr_omega
       have hzB_ws : d.st.nextId * d.B0 < 2 ^ ws := by
-        have : d.st.nextId * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega); omega
+        have : d.st.nextId * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega); wr_omega
       have hpBag_u : pTopBag + d.u * d.B0 < 2 ^ ws := by
-        have : d.u * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega); omega
+        have : d.u * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega); wr_omega
       have hpBag_z : pTopBag + d.st.nextId * d.B0 < 2 ^ ws := by
-        have : d.st.nextId * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega); omega
+        have : d.st.nextId * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega); wr_omega
       have hrowU_len : (flatRow d.st.topBag d.B0 d.u).length = d.B0 := by
         unfold flatRow; rw [List.length_take, List.length_drop, hbag]
-        have : (d.u + 1) * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega)
+        have : (d.u + 1) * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega)
         have : d.u * d.B0 + d.B0 = (d.u + 1) * d.B0 := by ring
-        omega
+        wr_omega
       have hrowZ_len : (flatRow d.st.topBag d.B0 d.st.nextId).length = d.B0 := by
         unfold flatRow; rw [List.length_take, List.length_drop, hbag]
-        have : (d.st.nextId + 1) * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega)
+        have : (d.st.nextId + 1) * d.B0 ≤ d.mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega)
         have : d.st.nextId * d.B0 + d.B0 = (d.st.nextId + 1) * d.B0 := by ring
-        omega
+        wr_omega
       obtain ⟨Aframe, hsplit, hjoin⟩ := assn_flat_split_two_rows pTopBag hbag hu hz_lt huz_ne
       sep_step -- z := nextId
       subst hz
@@ -264,7 +264,7 @@ theorem tdBinAttachOne_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
         unfold binAttachOne; rw [if_neg hne, if_neg hrem_ne1]
       rw [hmod]
       sep_step -- return 0
-      rw [hrowU_len]; push_cast; omega
+      rw [hrowU_len]; push_cast; wr_omega
 
 /-- Binarizes all children of node `u` in the BFS-rooted tree `(pOff, pAdj, pDist)`, returning
 the updated `nextId`. -/
@@ -348,23 +348,23 @@ private lemma binNodeFold_inv {K mCap B0 u : ℕ} {G : ℕ → List ℕ} {dist :
   induction k with
   | zero =>
     simp only [binNodeFold]
-    exact ⟨by omega, le_rfl, le_rfl, hbl, hbag, hp, hl, hr⟩
+    exact ⟨by wr_omega, le_rfl, le_rfl, hbl, hbag, hp, hl, hr⟩
   | succ k' ih =>
-    obtain ⟨hcur', hlo', hhi', hbl', hbag', hp', hl', hr'⟩ := ih (by omega)
+    obtain ⟨hcur', hlo', hhi', hbl', hbag', hp', hl', hr'⟩ := ih (by wr_omega)
     dsimp only [binNodeFold]
-    set prev := binNodeFold G dist u mCap B0 k' (treeChildren G dist u).length u st0
+    wr_set prev := binNodeFold G dist u mCap B0 k' (treeChildren G dist u).length u st0
     split_ifs
-    · have hz_lt : prev.2.2.nextId < mCap := by omega
+    · have hz_lt : prev.2.2.nextId < mCap := by wr_omega
       have hlen := binAttachOne_lengths (u := u) (v := (G u).getD k' 0) (rem := prev.1) (cur := prev.2.1)
-        hbl' hbag' hp' hl' hr' (by omega) hz_lt
+        hbl' hbag' hp' hl' hr' (by wr_omega) hz_lt
       dsimp only at hlen
       have hcur_lt : (binAttachOne u mCap B0 ((G u).getD k' 0) prev.1 prev.2.1 prev.2.2).1 < mCap := by
-        unfold binAttachOne; split_ifs <;> omega
+        unfold binAttachOne; split_ifs <;> wr_omega
       have hlo_next : prev.2.2.nextId ≤ (binAttachOne u mCap B0 ((G u).getD k' 0) prev.1 prev.2.1 prev.2.2).2.nextId := by
-        unfold binAttachOne; split_ifs <;> dsimp only <;> omega
+        unfold binAttachOne; split_ifs <;> dsimp only <;> wr_omega
       have hhi_next : (binAttachOne u mCap B0 ((G u).getD k' 0) prev.1 prev.2.1 prev.2.2).2.nextId ≤ prev.2.2.nextId + 1 :=
         hlen.2.2.2.2.2
-      exact ⟨hcur_lt, le_trans hlo' hlo_next, le_trans hhi_next (by omega),
+      exact ⟨hcur_lt, le_trans hlo' hlo_next, le_trans hhi_next (by wr_omega),
         hlen.1, hlen.2.1, hlen.2.2.1, hlen.2.2.2.1, hlen.2.2.2.2.1⟩
     · exact ⟨hcur', hlo', le_trans hhi' (Nat.le_succ _), hbl', hbag', hp', hl', hr'⟩
 
@@ -381,20 +381,20 @@ theorem tdBinarizeNode_meets {ws : ℕ} {prog : Program} {f cntP attachP : ℕ} 
       (Kcnt + Katt + 80) * ((d.G d.u).length * (d.B0 + 1) + 1)) := by
   sep_enter d with hu hK_le hcap hdlen hG_lt hbl hbag hpL hlL hrL hpO hpA hpD hpBL hpBag hpP hpL_ws hpR_ws hpRes hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hoff_len : (offsets d.K d.G).length = d.K + 1 := length_offsets d.K d.G
-  have hstart_le : start d.G (d.u + 1) ≤ start d.G d.K := start_mono d.G (by omega)
+  have hstart_le : start d.G (d.u + 1) ≤ start d.G d.K := start_mono d.G (by wr_omega)
   have hstart_succ : start d.G (d.u + 1) = start d.G d.u + (d.G d.u).length := start_succ d.G d.u
-  have hdu_get : d.dist[d.u]'(by omega) = d.dist.getD d.u 0 :=
-    (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hoff_u : (offsets d.K d.G)[d.u]'(by rw [length_offsets]; omega) = start d.G d.u := by
-    rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega)]; exact offsets_getD d.G (by omega)
-  have hoff_u1 : (offsets d.K d.G)[d.u + 1]'(by rw [length_offsets]; omega) = start d.G (d.u + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega)]; exact offsets_getD d.G (by omega)
+  have hdu_get : d.dist[d.u]'(by wr_omega) = d.dist.getD d.u 0 :=
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hoff_u : (offsets d.K d.G)[d.u]'(by rw [length_offsets]; wr_omega) = start d.G d.u := by
+    rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega)]; exact offsets_getD d.G (by wr_omega)
+  have hoff_u1 : (offsets d.K d.G)[d.u + 1]'(by rw [length_offsets]; wr_omega) = start d.G (d.u + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega)]; exact offsets_getD d.G (by wr_omega)
   have hcredit_init : (Kcnt + Katt + 80) * ((d.G d.u).length * (d.B0 + 1) + 1) ≥
       Kcnt * ((d.G d.u).length + 1) + (Katt * (d.B0 + 1) + 60) * (d.G d.u).length + 50 := by
-    have h1 : (d.G d.u).length * (d.B0 + 1) ≥ (d.G d.u).length := Nat.le_mul_of_pos_right _ (by omega)
-    nlinarith
+    have h1 : (d.G d.u).length * (d.B0 + 1) ≥ (d.G d.u).length := Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_nlinarith
   sep_step from (⟨d.K, d.G, d.dist, d.u⟩ : CountChildrenIn)
   subst hrem
   unfold Assn.adj
@@ -421,27 +421,27 @@ theorem tdBinarizeNode_meets {ws : ℕ} {prog : Program} {f cntP attachP : ℕ} 
     with ⟨pCur, rem, cur, st', v0, dv0, r0⟩
   · rw [BinNodeInv_def] at hinv_1
     rcases hinv_1 with ⟨hr_le, hfold⟩
-    set r := pCur - start d.G d.u
-    have hpCur_eq : pCur = start d.G d.u + r := by omega
-    have hr_lt : r < (d.G d.u).length := by omega
+    wr_set r := pCur - start d.G d.u
+    have hpCur_eq : pCur = start d.G d.u + r := by wr_omega
+    have hr_lt : r < (d.G d.u).length := by wr_omega
     have hprops := binNodeFold_inv (dist := d.dist) hu hK_le hcap hbl hbag hpL hlL hrL r hr_le
     dsimp only at hprops
     rw [← hfold] at hprops
     dsimp only at hprops
     rcases hprops with ⟨hcur_lt, hlo_next, hhi_next, hbl', hbag', hpL', hlL', hrL'⟩
     have hp_lt_tgt : pCur < (targets d.K d.G).length := by
-      rw [length_targets]; omega
+      rw [length_targets]; wr_omega
     have hv_get : (targets d.K d.G)[pCur]'hp_lt_tgt = (d.G d.u).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0 hp_lt_tgt, hpCur_eq, targets_getD hu hr_lt]
     have hv_K : (d.G d.u).getD r 0 < d.K := by
       rw [List.getD_eq_getElem _ 0 hr_lt]; exact hG_lt _ (List.getElem_mem hr_lt)
-    have hdv_get : d.dist[(d.G d.u).getD r 0]'(by omega) = d.dist.getD ((d.G d.u).getD r 0) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hpA_p : pAdj + pCur < 2 ^ ws := by omega
-    have hpD_v : pDist + (d.G d.u).getD r 0 < 2 ^ ws := by omega
-    have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
-    have hnext_lt : st'.nextId < d.mCap := by omega
-    have hr1_eq : pCur + 1 - start d.G d.u = r + 1 := by omega
+    have hdv_get : d.dist[(d.G d.u).getD r 0]'(by wr_omega) = d.dist.getD ((d.G d.u).getD r 0) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hpA_p : pAdj + pCur < 2 ^ ws := by wr_omega
+    have hpD_v : pDist + (d.G d.u).getD r 0 < 2 ^ ws := by wr_omega
+    have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
+    have hnext_lt : st'.nextId < d.mCap := by wr_omega
+    have hr1_eq : pCur + 1 - start d.G d.u = r + 1 := by wr_omega
     have hrem_nn : (0 : ℤ) ≤ (↑Katt * (↑d.B0 + 1) + 60) * ↑(start d.G (d.u + 1) - (pCur + 1)) := by
       positivity
     sep_step -- v := mem[pAdj + p]
@@ -461,7 +461,7 @@ theorem tdBinarizeNode_meets {ws : ℕ} {prog : Program} {f cntP attachP : ℕ} 
       subst hcur_1
       sep_step -- seq_assoc
       sep_step -- nextId := mem[pRes + 1]
-      subst hnextId_1
+      subst hnextId
       sep_apply (list_two_to_block pRes
         (binAttachOne d.u d.mCap d.B0 ((d.G d.u).getD r 0) rem cur st').1
         (binAttachOne d.u d.mCap d.B0 ((d.G d.u).getD r 0) rem cur st').2.nextId)
@@ -470,25 +470,25 @@ theorem tdBinarizeNode_meets {ws : ℕ} {prog : Program} {f cntP attachP : ℕ} 
           BinNodeInv d (pCur + 1 - start d.G d.u) (rem - 1)
             (binAttachOne d.u d.mCap d.B0 ((d.G d.u).getD r 0) rem cur st').1
             (binAttachOne d.u d.mCap d.B0 ((d.G d.u).getD r 0) rem cur st').2 := by
-        refine ⟨by omega, ?_⟩
-        rw [hr1_eq, BinNodeInv_def]; exact ⟨by omega, hres_next.symm⟩
+        refine ⟨by wr_omega, ?_⟩
+        rw [hr1_eq, BinNodeInv_def]; exact ⟨by wr_omega, hres_next.symm⟩
       sep_step -- p := p + 1
       exact hinv'.2
-    · have hge : ¬ d.dist.getD d.u 0 < d.dist.getD ((d.G d.u).getD r 0) 0 := by omega
+    · have hge : ¬ d.dist.getD d.u 0 < d.dist.getD ((d.G d.u).getD r 0) 0 := by wr_omega
       have hres_next : binNodeFold d.G d.dist d.u d.mCap d.B0 (r + 1) (treeChildren d.G d.dist d.u).length d.u d.st =
           (rem, cur, st') := by
         dsimp only [binNodeFold]; rw [← hfold]; simp only [hge, ↓reduceIte]
       sep_step -- skip
       have hinv' : start d.G d.u ≤ pCur + 1 ∧
           BinNodeInv d (pCur + 1 - start d.G d.u) rem cur st' := by
-        refine ⟨by omega, ?_⟩
-        rw [hr1_eq, BinNodeInv_def]; exact ⟨by omega, hres_next.symm⟩
+        refine ⟨by wr_omega, ?_⟩
+        rw [hr1_eq, BinNodeInv_def]; exact ⟨by wr_omega, hres_next.symm⟩
       sep_step -- p := p + 1
       exact hinv'.2
   · rw [BinNodeInv_def] at hinv_1
     rcases hinv_1 with ⟨hr_le, hfold⟩
-    have hpCur_end : pCur = start d.G (d.u + 1) := by omega
-    have hr_eq : pCur - start d.G d.u = (d.G d.u).length := by omega
+    have hpCur_end : pCur = start d.G (d.u + 1) := by wr_omega
+    have hr_eq : pCur - start d.G d.u = (d.G d.u).length := by wr_omega
     rw [hr_eq] at hfold
     have hst_eq : st' = binNodeModel d.G d.dist d.u d.mCap d.B0 d.st := by
       unfold binNodeModel; rw [← hfold]
@@ -496,15 +496,15 @@ theorem tdBinarizeNode_meets {ws : ℕ} {prog : Program} {f cntP attachP : ℕ} 
     sep_step -- return nextId
   · have hsub0 : (start d.G (d.u + 1) : ℤ) - (start d.G d.u : ℤ) = ((d.G d.u).length : ℤ) := by
       have : start d.G (d.u + 1) = start d.G d.u + (d.G d.u).length := hstart_succ
-      omega
+      wr_omega
     rw [hsub0]
     have hZ : ((Kcnt : ℕ) * ((d.G d.u).length + 1) +
       ((Katt * (d.B0 + 1) + 60) * (d.G d.u).length + 15) + 33 : ℤ) ≤
       ((Kcnt + Katt + 80) * ((d.G d.u).length * (d.B0 + 1) + 1) : ℕ) := by
-      have := hcredit_init; exact_mod_cast (by omega : Kcnt * ((d.G d.u).length + 1) +
+      have := hcredit_init; exact_mod_cast (by wr_omega : Kcnt * ((d.G d.u).length + 1) +
         ((Katt * (d.B0 + 1) + 60) * (d.G d.u).length + 15) + 33 ≤
         (Kcnt + Katt + 80) * ((d.G d.u).length * (d.B0 + 1) + 1))
-    push_cast at hZ ⊢; linarith
+    push_cast at hZ ⊢; wr_linarith
   · rw [Nat.sub_self, BinNodeInv_def]; exact ⟨Nat.zero_le _, rfl⟩
 
 /-- Binarizes all nodes `u = 0 .. K - 1` of the BFS-rooted tree, returning total node count `mBin`. -/
@@ -569,15 +569,15 @@ private lemma binTreeModel_inv {K mCap B0 : ℕ} {G : ℕ → List ℕ} {dist : 
   induction u with
   | zero =>
     simp only [binTreeModel, start_zero, Nat.add_zero]
-    exact ⟨by omega, by omega, hbl, hbag, hp, hl, hr⟩
+    exact ⟨by wr_omega, by wr_omega, hbl, hbag, hp, hl, hr⟩
   | succ u' ih =>
-    obtain ⟨hlo, hhi, hbl', hbag', hp', hl', hr'⟩ := ih (by omega)
+    obtain ⟨hlo, hhi, hbl', hbag', hp', hl', hr'⟩ := ih (by wr_omega)
     have hsucc : start G (u' + 1) = start G u' + (G u').length := start_succ G u'
-    have hle_K : start G (u' + 1) ≤ start G K := start_mono G (by omega)
-    have hfold := binNodeFold_inv (dist := dist) (by omega : u' < K) hlo (by omega) hbl' hbag' hp' hl' hr'
+    have hle_K : start G (u' + 1) ≤ start G K := start_mono G (by wr_omega)
+    have hfold := binNodeFold_inv (dist := dist) (by wr_omega : u' < K) hlo (by wr_omega) hbl' hbag' hp' hl' hr'
       (G u').length le_rfl
     dsimp only [binTreeModel, binNodeModel]
-    exact ⟨by omega, by omega, hfold.2.2.2.1, hfold.2.2.2.2.1,
+    exact ⟨by wr_omega, by wr_omega, hfold.2.2.2.1, hfold.2.2.2.2.1,
       hfold.2.2.2.2.2.1, hfold.2.2.2.2.2.2.1, hfold.2.2.2.2.2.2.2⟩
 
 private irreducible_def BinTreeInv (d : BinTreeIn) (u : ℕ) (st : BinTreeState) : Prop :=
@@ -592,7 +592,7 @@ theorem tdBinarizeTree_meets {ws : ℕ} {prog : Program} {f nodeP : ℕ} {Knode 
       (Knode + 60) * (start d.G d.K * (d.B0 + 1) + d.K + 1)) := by
   sep_enter d with hnext0 hcap hdlen hG_lt hbl hbag hpL hlL hrL hpO hpA hpD hpBL hpBag hpP hpL_ws hpR_ws hpRes hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- nextId := K
   sep_step -- u := 0
   sep_while (fun st : ℕ × BinTreeState =>
@@ -614,23 +614,24 @@ theorem tdBinarizeTree_meets {ws : ℕ} {prog : Program} {f nodeP : ℕ} {Knode 
     rw [← hst_eq] at hprops
     rcases hprops with ⟨hlo, hhi, hbl', hbag', hpL', hlL', hrL'⟩
     have hsucc : start d.G (u + 1) = start d.G u + (d.G u).length := start_succ d.G u
-    have hmono1 : start d.G (u + 1) ≤ start d.G d.K := start_mono d.G (by omega)
-    have hmono0 : start d.G u ≤ start d.G d.K := start_mono d.G (by omega)
+    have hmono1 : start d.G (u + 1) ≤ start d.G d.K := start_mono d.G (by wr_omega)
+    have hmono0 : start d.G u ≤ start d.G d.K := start_mono d.G (by wr_omega)
     have hstep_st : binTreeModel d.G d.dist d.mCap d.B0 d.st0 (u + 1) =
         binNodeModel d.G d.dist u d.mCap d.B0 st' := by
       rw [hst_eq]; rfl
+    have hGu_lt : ∀ v ∈ d.G u, v < d.K := hG_lt u hu_lt
     sep_step from (⟨d.K, d.G, d.dist, u, d.mCap, d.B0, st'⟩ : BinNodeIn)
     subst hnextId
     sep_step -- u := u + 1
     have hsub_sZ : (start d.G d.K : ℤ) - (start d.G u : ℤ) =
-        ((d.G u).length : ℤ) + ((start d.G d.K : ℤ) - (start d.G (u + 1) : ℤ)) := by omega
-    have hsub_kZ : (d.K : ℤ) - (u : ℤ) = 1 + ((d.K : ℤ) - ((u + 1 : ℕ) : ℤ)) := by push_cast; omega
+        ((d.G u).length : ℤ) + ((start d.G d.K : ℤ) - (start d.G (u + 1) : ℤ)) := by wr_omega
+    have hsub_kZ : (d.K : ℤ) - (u : ℤ) = 1 + ((d.K : ℤ) - ((u + 1 : ℕ) : ℤ)) := by push_cast; wr_omega
     have hnn : (0 : ℤ) ≤ ↑(d.G u).length * (↑d.B0 + 1) := by positivity
     rw [hsub_sZ, hsub_kZ]
-    push_cast; linarith
+    push_cast; wr_linarith
   · rw [BinTreeInv_def] at hinv
     rcases hinv with ⟨hu_le, hst_eq⟩
-    have hu_eq : u = d.K := by omega
+    have hu_eq : u = d.K := by wr_omega
     subst hu_eq; subst hst_eq
     sep_step -- return nextId
   · rw [BinTreeInv_def]; exact ⟨Nat.zero_le _, rfl⟩

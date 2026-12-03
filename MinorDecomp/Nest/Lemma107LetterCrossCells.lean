@@ -38,9 +38,9 @@ theorem mem_ν_of_nds {v : ℕ} (hv : v ∈ ch.nds) : v ∈ ch.ν := by
   · exact List.mem_append_left _ h
   · rw [List.mem_singleton.mp h]
     refine List.mem_append_right _ ?_
-    have hpos : 0 < Ω.length := by have := ch.hi₂; omega
+    have hpos : 0 < Ω.length := by have := ch.hi₂; wr_omega
     have hs := ch.steps_spec.1
-    have h0 : 0 < ((Ω.rotate ch.i₂).take ch.steps).length := by simp; omega
+    have h0 : 0 < ((Ω.rotate ch.i₂).take ch.steps).length := by simp; wr_omega
     have hget : ((Ω.rotate ch.i₂).take ch.steps)[0] = Ω[ch.i₂]'ch.hi₂ := by
       rw [List.getElem_take, List.getElem_rotate]
       simp only [Nat.zero_add, Nat.mod_eq_of_lt ch.hi₂]
@@ -57,17 +57,17 @@ theorem IsStep.ends {a b : ℕ} (h : ch.IsStep a b) (ha : a ∈ Ω) (hb : b ∈ 
     intro m hm hmΩ
     by_contra hne
     push Not at hne
-    exact ch.hinner m (by omega) (by omega) hmΩ
-  have h0 : ch.nds[0]'(by omega) = Ω[ch.i₁]'ch.hi₁ := ch.hfirst
-  have h1 : ch.nds[ch.Φ.length]'(by omega) = Ω[ch.i₂]'ch.hi₂ := ch.hlast
+    exact ch.hinner m (by wr_omega) (by wr_omega) hmΩ
+  have h0 : ch.nds[0]'(by wr_omega) = Ω[ch.i₁]'ch.hi₁ := ch.hfirst
+  have h1 : ch.nds[ch.Φ.length]'(by wr_omega) = Ω[ch.i₂]'ch.hi₂ := ch.hlast
   obtain ⟨k, hk, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩ := h
-  · rcases hend k (by omega) ha with hk0 | hk0 <;> rcases hend (k + 1) hk hb with hk1 | hk1
-    all_goals try omega
+  · rcases hend k (by wr_omega) ha with hk0 | hk0 <;> rcases hend (k + 1) hk hb with hk1 | hk1
+    all_goals try wr_omega
     subst hk0
     left
     exact ⟨h0, by simp only [Nat.zero_add] at hk1 ⊢; simp only [hk1] at h1 ⊢; exact h1⟩
-  · rcases hend (k + 1) hk ha with hk1 | hk1 <;> rcases hend k (by omega) hb with hk0 | hk0
-    all_goals try omega
+  · rcases hend (k + 1) hk ha with hk1 | hk1 <;> rcases hend k (by wr_omega) hb with hk0 | hk0
+    all_goals try wr_omega
     subst hk0
     right
     exact ⟨by simp only [Nat.zero_add] at hk1 ⊢; simp only [hk1] at h1 ⊢; exact h1, h0⟩
@@ -328,16 +328,16 @@ theorem crossCh_steps : ∀ i i' : Fin 4, i ≠ i' → ∀ a b, (ch.crossCh i).I
     exact su.XY_disj (mX x hx) (hxy ▸ mY y hy)
   have nWB : su.wX su.bS ≠ su.cX su.aS := fun h => by
     have : su.pwB = su.pcA := by simp only [pwB, pcA, h]
-    omega
+    wr_omega
   have nWA : su.wX su.aS ≠ su.cX su.bS := fun h => by
     have : su.pwA = su.pcB := by simp only [pwA, pcB, h]
-    omega
+    wr_omega
   have nYA : su.wY su.aS ≠ su.cY su.bS := fun h => by
     have : su.qwA = su.qcB := by simp only [qwA, qcB, h]
-    omega
+    wr_omega
   have nYB : su.wY su.bS ≠ su.cY su.aS := fun h => by
     have : su.qwB = su.qcA := by simp only [qwB, qcA, h]
-    omega
+    wr_omega
   have hWS : ∀ a b, ch.W1.IsStep a b → ch.S1.IsStep a b → False := fun a b h h' => by
     have := (step_WS ch.W1 ch.S1 h h').2
     rw [eW1₂, eS1₁, eS1₂] at this

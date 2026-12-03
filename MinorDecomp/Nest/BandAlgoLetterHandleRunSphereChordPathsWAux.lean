@@ -144,41 +144,41 @@ theorem cpw_free_split (hp N rayOff8 lenC space : ℕ)
       Assn.free pWBuf joinCap := by
   dsimp only
   have h1 : Assn.free hp space = Assn.free hp 79 * Assn.free (hp + 79) (space - 79) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h2 : Assn.free (hp + 79) (space - 79) =
       Assn.free (hp + 79) N * Assn.free (hp + 79 + N) (space - (79 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h3 : Assn.free (hp + 79 + N) (space - (79 + N)) =
       Assn.free (hp + 79 + N) 8 * Assn.free (hp + 79 + N + 8) (space - (87 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h4 : Assn.free (hp + 79 + N + 8) (space - (87 + N)) =
       Assn.free (hp + 79 + N + 8) 8 * Assn.free (hp + 79 + N + 8 + 8) (space - (95 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h5 : Assn.free (hp + 79 + N + 8 + 8) (space - (95 + N)) =
       Assn.free (hp + 79 + N + 8 + 8) 8 *
         Assn.free (hp + 79 + N + 8 + 8 + 8) (space - (103 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h6 : Assn.free (hp + 79 + N + 8 + 8 + 8) (space - (103 + N)) =
       Assn.free (hp + 79 + N + 8 + 8 + 8) 8 *
         Assn.free (hp + 79 + N + 8 + 8 + 8 + 8) (space - (111 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h7 : Assn.free (hp + 79 + N + 8 + 8 + 8 + 8) (space - (111 + N)) =
       Assn.free (hp + 79 + N + 8 + 8 + 8 + 8) 6 *
         Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6) (space - (117 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h8 : Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6) (space - (117 + N)) =
       Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6) 4 *
         Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4) (space - (121 + N)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h9 : Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4) (space - (121 + N)) =
       Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4) rayOff8 *
         Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4 + rayOff8) (space - (121 + N + rayOff8)) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   have h10 : Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4 + rayOff8) (space - (121 + N + rayOff8)) =
       Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4 + rayOff8) (4 * (2 * lenC + 1)) *
         Assn.free (hp + 79 + N + 8 + 8 + 8 + 8 + 6 + 4 + rayOff8 + 4 * (2 * lenC + 1))
           (space - (121 + N + rayOff8 + 4 * (2 * lenC + 1))) := by
-    rw [← lhRunSph_free_peel]; congr 1; omega
+    rw [← lhRunSph_free_peel]; congr 1; wr_omega
   rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10]
   have hfreeN : Assn.free (hp + 79) N = Assn.list (hp + 79) (List.replicate N 0) := rfl
   rw [hfreeN]
@@ -196,12 +196,12 @@ theorem cpw_radVFit (pIn : LhRunSphPrepRaysInput) (pRayBuf w : ℕ)
     dsimp only [lhRunSphPrepRayOff]
     have hsub : ((lhRunSphPrepRads pIn).map fun P => P.verts.length + P.edges.length).take (j + 1) <+:
         ((lhRunSphPrepRads pIn).map fun P => P.verts.length + P.edges.length).take 8 :=
-      List.take_prefix_take_left (show j + 1 ≤ 8 by omega)
+      List.take_prefix_take_left (show j + 1 ≤ 8 by wr_omega)
     have hle : ((((lhRunSphPrepRads pIn).take (j + 1)).map fun P => P.verts.length + P.edges.length).sum) ≤
         ((((lhRunSphPrepRads pIn).take 8).map fun P => P.verts.length + P.edges.length).sum) := by
       rw [List.map_take, List.map_take]
       exact List.Sublist.sum_le_sum hsub.sublist fun _ _ => Nat.zero_le _
-    omega
+    wr_omega
   have hsucc : lhRunSphPrepRayOff pIn (j + 1) =
       lhRunSphPrepRayOff pIn j +
         (((lhRunSphPrepRads pIn).getD j ⟨[], []⟩).verts.length +
@@ -210,12 +210,12 @@ theorem cpw_radVFit (pIn : LhRunSphPrepRaysInput) (pRayBuf w : ℕ)
     rw [List.take_succ_eq_append_getElem (by rw [hR8]; exact hj), List.map_append,
       List.map_singleton, List.sum_append, List.sum_singleton,
       List.getD_eq_getElem _ _ (by rw [hR8]; exact hj)]
-    omega
+    wr_omega
   have hVP : (lhRunSphPrepRadVPtrs pIn pRayBuf).getD j 0 =
       pRayBuf + lhRunSphPrepRayOff pIn j := by
-    rw [List.getD_eq_getElem _ _ (by simp [lhRunSphPrepRadVPtrs]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [lhRunSphPrepRadVPtrs]; wr_omega)]
     simp [lhRunSphPrepRadVPtrs]
-  rw [hVP]; omega
+  rw [hVP]; wr_omega
 
 /-- Every copied radial edge array fits below `2 ^ w` when `pRayBuf + rayOff8 < 2 ^ w`. -/
 theorem cpw_radEFit (pIn : LhRunSphPrepRaysInput) (pRayBuf w : ℕ)
@@ -229,12 +229,12 @@ theorem cpw_radEFit (pIn : LhRunSphPrepRaysInput) (pRayBuf w : ℕ)
     dsimp only [lhRunSphPrepRayOff]
     have hsub : ((lhRunSphPrepRads pIn).map fun P => P.verts.length + P.edges.length).take (j + 1) <+:
         ((lhRunSphPrepRads pIn).map fun P => P.verts.length + P.edges.length).take 8 :=
-      List.take_prefix_take_left (show j + 1 ≤ 8 by omega)
+      List.take_prefix_take_left (show j + 1 ≤ 8 by wr_omega)
     have hle : ((((lhRunSphPrepRads pIn).take (j + 1)).map fun P => P.verts.length + P.edges.length).sum) ≤
         ((((lhRunSphPrepRads pIn).take 8).map fun P => P.verts.length + P.edges.length).sum) := by
       rw [List.map_take, List.map_take]
       exact List.Sublist.sum_le_sum hsub.sublist fun _ _ => Nat.zero_le _
-    omega
+    wr_omega
   have hsucc : lhRunSphPrepRayOff pIn (j + 1) =
       lhRunSphPrepRayOff pIn j +
         (((lhRunSphPrepRads pIn).getD j ⟨[], []⟩).verts.length +
@@ -243,12 +243,12 @@ theorem cpw_radEFit (pIn : LhRunSphPrepRaysInput) (pRayBuf w : ℕ)
     rw [List.take_succ_eq_append_getElem (by rw [hR8]; exact hj), List.map_append,
       List.map_singleton, List.sum_append, List.sum_singleton,
       List.getD_eq_getElem _ _ (by rw [hR8]; exact hj)]
-    omega
+    wr_omega
   have hEP : (lhRunSphPrepRadEPtrs pIn pRayBuf).getD j 0 =
       pRayBuf + lhRunSphPrepRayOff pIn j + ((lhRunSphPrepRads pIn).getD j ⟨[], []⟩).verts.length := by
-    rw [List.getD_eq_getElem _ _ (by simp [lhRunSphPrepRadEPtrs]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [lhRunSphPrepRadEPtrs]; wr_omega)]
     simp [lhRunSphPrepRadEPtrs]
-  rw [hEP]; omega
+  rw [hEP]; wr_omega
 
 /-! ## 3. Zero-Drop Block Collapses -/
 
@@ -322,18 +322,18 @@ theorem cpw_junk_le_block (pIn : LhRunSphPrepRaysInput)
     lhRunSphFourArcsAssn pArcBuf Ci.verts.length ar ≤
     Assn.block hp (121 + N + rayOff8 + 4 * (2 * Ci.verts.length + 1)) := by
   dsimp only
-  set Ci := lhRunSphPrepRing pIn
-  set rads := lhRunSphPrepRads pIn
-  set rayOff8 := lhRunSphPrepRayOff pIn 8
-  set pMask := hp + 79
-  set pAx := pMask + N
-  set pCont := pAx + 8
-  set pF := pCont + 8
-  set pPos := pF + 8
-  set pAv := pPos + 8
-  set pArcLens := pAv + 6
-  set pRayBuf := pArcLens + 4
-  set pArcBuf := pRayBuf + rayOff8
+  wr_set Ci := lhRunSphPrepRing pIn
+  wr_set rads := lhRunSphPrepRads pIn
+  wr_set rayOff8 := lhRunSphPrepRayOff pIn 8
+  wr_set pMask := hp + 79
+  wr_set pAx := pMask + N
+  wr_set pCont := pAx + 8
+  wr_set pF := pCont + 8
+  wr_set pPos := pF + 8
+  wr_set pAv := pPos + 8
+  wr_set pArcLens := pAv + 6
+  wr_set pRayBuf := pArcLens + 4
+  wr_set pArcBuf := pRayBuf + rayOff8
   have hMeta : Assn.list hp [pRayBuf, pRayBuf + Ci.verts.length, Ci.verts.length] *
       Assn.list (hp + 3) (lhRunSphPrepRadVPtrs pIn pRayBuf) *
       Assn.list (hp + 11) ((rads.map Path.verts).map List.length) *
@@ -353,9 +353,9 @@ theorem cpw_junk_le_block (pIn : LhRunSphPrepRaysInput)
     have hjoin : Assn.block hp 3 * Assn.block (hp + 3) 8 * Assn.block (hp + 11) 8 *
         Assn.block (hp + 19) 8 * Assn.block (hp + 27) 8 * Assn.block (hp + 35) 44 =
         Assn.block hp 79 := by
-      rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega)]
+      rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega)]
     rw [← hjoin]
     exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
       (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le b0 b1) b2) b3) b4) le_rfl
@@ -373,11 +373,11 @@ theorem cpw_junk_le_block (pIn : LhRunSphPrepRaysInput)
       Assn.list_le_block rfl
     have hjoin : Assn.block pAx 8 * Assn.block pCont 8 * Assn.block pF 8 *
         Assn.block pPos 8 * Assn.block pAv 6 * Assn.block pArcLens 4 = Assn.block pAx 42 := by
-      rw [lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega)]
+      rw [lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega)]
     rw [← hjoin]
     exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
       (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le c1 c2) c3) c4) le_rfl) c5
@@ -385,7 +385,7 @@ theorem cpw_junk_le_block (pIn : LhRunSphPrepRaysInput)
       lhRunListArrAssn (lhRunSphPrepRadVPtrs pIn pRayBuf) (rads.map Path.verts) *
       lhRunListArrAssn (lhRunSphPrepRadEPtrs pIn pRayBuf) (rads.map Path.edges) ≤
       Assn.block pRayBuf rayOff8 := by
-    have h := lhRunSphPrepRays_le_block pIn pRayBuf (by omega)
+    have h := lhRunSphPrepRays_le_block pIn pRayBuf (by wr_omega)
     dsimp only at h
     have h0 : Assn.free (pRayBuf + rayOff8) (pIn.cap - rayOff8) = (1 : Assn) := by
       rw [hCapEq, Nat.sub_self]; rfl
@@ -398,10 +398,10 @@ theorem cpw_junk_le_block (pIn : LhRunSphPrepRaysInput)
       Assn.block pRayBuf rayOff8 * Assn.block pArcBuf (4 * (2 * Ci.verts.length + 1)) =
       Assn.block hp (121 + N + rayOff8 + 4 * (2 * Ci.verts.length + 1)) := by
     rw [lhRunSph_block_add_eq rfl,
-      lhRunSph_block_add_eq (by dsimp only [pAx, pMask]; omega),
-      lhRunSph_block_add_eq (by dsimp only [pRayBuf, pArcLens, pAv, pPos, pF, pCont, pAx, pMask]; omega),
-      lhRunSph_block_add_eq (by dsimp only [pArcBuf, pRayBuf, pArcLens, pAv, pPos, pF, pCont, pAx, pMask]; omega)]
-    congr 1; omega
+      lhRunSph_block_add_eq (by dsimp only [pAx, pMask]; wr_omega),
+      lhRunSph_block_add_eq (by dsimp only [pRayBuf, pArcLens, pAv, pPos, pF, pCont, pAx, pMask]; wr_omega),
+      lhRunSph_block_add_eq (by dsimp only [pArcBuf, pRayBuf, pArcLens, pAv, pPos, pF, pCont, pAx, pMask]; wr_omega)]
+    congr 1; wr_omega
   calc _ = (Assn.list hp [pRayBuf, pRayBuf + Ci.verts.length, Ci.verts.length] *
             Assn.list (hp + 3) (lhRunSphPrepRadVPtrs pIn pRayBuf) *
             Assn.list (hp + 11) ((rads.map Path.verts).map List.length) *

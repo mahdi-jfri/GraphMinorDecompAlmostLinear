@@ -185,9 +185,9 @@ private theorem pack_free_split (q l0 l1 l2 : ℕ) :
     Assn.free q (86 + l0 + l1 + l2) =
       Assn.free q 25 * Assn.free (q + 25) 25 * Assn.free (q + 50) 36 *
       Assn.free (q + 86) l0 * Assn.free (q + 86 + l0) l1 * Assn.free (q + 86 + l0 + l1) l2 := by
-  rw [show 86 + l0 + l1 + l2 = 25 + (25 + (36 + (l0 + (l1 + l2)))) by omega]
+  rw [show 86 + l0 + l1 + l2 = 25 + (25 + (36 + (l0 + (l1 + l2)))) by wr_omega]
   repeat rw [Assn.free_add']
-  simp only [show q + 25 + 25 = q + 50 by omega, show q + 50 + 36 = q + 86 by omega, mul_assoc]
+  simp only [show q + 25 + 25 = q + 50 by wr_omega, show q + 50 + 36 = q + 86 by wr_omega, mul_assoc]
 
 private theorem pack_scratch_le_block (q : ℕ)
     (l1 l2 l3 l4 l5 l6 l7 l8 l9 : List ℕ)
@@ -215,14 +215,14 @@ private theorem pack_scratch_le_block (q : ℕ)
       Assn.block (q + 50) 12 * Assn.block (q + 62) 9 * Assn.block (q + 71) 15 *
       Assn.block (q + 86) l8.length * Assn.block (q + 86 + l8.length) l9.length := by
     rw [Assn.block_add q (86 + l8.length) l9.length,
-      show q + (86 + l8.length) = q + 86 + l8.length by omega,
+      show q + (86 + l8.length) = q + 86 + l8.length by wr_omega,
       Assn.block_add q 86 l8.length,
-      show (86 : ℕ) = 71 + 15 by omega, Assn.block_add q 71 15,
-      show (71 : ℕ) = 62 + 9 by omega, Assn.block_add q 62 9,
-      show (62 : ℕ) = 50 + 12 by omega, Assn.block_add q 50 12,
-      show (50 : ℕ) = 43 + 7 by omega, Assn.block_add q 43 7,
-      show (43 : ℕ) = 25 + 18 by omega, Assn.block_add q 25 18,
-      show (25 : ℕ) = 18 + 7 by omega, Assn.block_add q 18 7]
+      show (86 : ℕ) = 71 + 15 by wr_omega, Assn.block_add q 71 15,
+      show (71 : ℕ) = 62 + 9 by wr_omega, Assn.block_add q 62 9,
+      show (62 : ℕ) = 50 + 12 by wr_omega, Assn.block_add q 50 12,
+      show (50 : ℕ) = 43 + 7 by wr_omega, Assn.block_add q 43 7,
+      show (43 : ℕ) = 25 + 18 by wr_omega, Assn.block_add q 25 18,
+      show (25 : ℕ) = 18 + 7 by wr_omega, Assn.block_add q 18 7]
   rw [hblk]
   gcongr
 
@@ -246,17 +246,17 @@ public theorem lpRunPack_core_meets {w : ℕ} {p : Program} {fn prepSP packSP pr
   sep_apply (pack_free_split q (lpSphereWords s0.sp).length (lpSphereWords s1.sp).length
     (encParts (lpBandParts b)).length)
   -- Call 1: prepSP for sphere 0
-  have h0_yd : 4 * 0 + 4 ≤ yd.length := by omega
-  have h0_sd : 25 * 0 + 25 ≤ sd.length := by omega
-  have h0_q : q + 25 < 2 ^ w := by omega
-  have h25w : 25 < 2 ^ w := by omega
+  have h0_yd : 4 * 0 + 4 ≤ yd.length := by wr_omega
+  have h0_sd : 25 * 0 + 25 ≤ sd.length := by wr_omega
+  have h0_q : q + 25 < 2 ^ w := by wr_omega
+  have h25w : 25 < 2 ^ w := by wr_omega
   sep_step from (nI, 0, yd, sd)
   -- Call 2: packSP for sphere 0
   rw [hspP0, hspM0]
-  have hq18 : q + 18 < 2 ^ w := by omega
-  have hq86 : q + 86 < 2 ^ w := by omega
-  have hq18_7 : q + 18 + 7 < 2 ^ w := by omega
-  have hq86_0 : q + 86 + (lpSphereWords s0.sp).length < 2 ^ w := by omega
+  have hq18 : q + 18 < 2 ^ w := by wr_omega
+  have hq86 : q + 86 < 2 ^ w := by wr_omega
+  have hq18_7 : q + 18 + 7 < 2 ^ w := by wr_omega
+  have hq86_0 : q + 86 + (lpSphereWords s0.sp).length < 2 ^ w := by wr_omega
   obtain ⟨h0_fa, h0_fb, h0_chL, h0_ch, h0_me, h0_po, h0_fc, h0_pf, h0_pO, h0_vf, h0_vO,
     h0_ef, h0_eO, h0_fA, h0_fB, h0_cT, h0_dvf, h0_dvo, h0_def, h0_deo, h0_gff, h0_gfo,
     h0_fo, h0_fu, h0_18⟩ := hS0
@@ -296,18 +296,18 @@ public theorem lpRunPack_core_meets {w : ℕ} {p : Program} {fn prepSP packSP pr
   clear h0_fa h0_fb h0_chL h0_ch h0_me h0_po h0_fc h0_pf h0_pO h0_vf h0_vO
     h0_ef h0_eO h0_fA h0_fB h0_cT h0_dvf h0_dvo h0_def h0_deo h0_gff h0_gfo h0_fo h0_fu h0_18
   -- Call 3: prepSP for sphere 1
-  have h1_yd : 4 * 1 + 4 ≤ yd.length := by omega
-  have h1_sd : 25 * 1 + 25 ≤ sd.length := by omega
-  have h1_q : q + 25 + 25 < 2 ^ w := by omega
+  have h1_yd : 4 * 1 + 4 ≤ yd.length := by wr_omega
+  have h1_sd : 25 * 1 + 25 ≤ sd.length := by wr_omega
+  have h1_q : q + 25 + 25 < 2 ^ w := by wr_omega
   sep_step from (nI, 1, yd, sd)
   -- Call 4: packSP for sphere 1
   rw [hspP1, hspM1]
-  have hq43 : q + 43 < 2 ^ w := by omega
-  have hq43_eq : q + 25 + 18 = q + 43 := by omega
+  have hq43 : q + 43 < 2 ^ w := by wr_omega
+  have hq43_eq : q + 25 + 18 = q + 43 := by wr_omega
   rw [hq43_eq]
-  have hq43_7 : q + 43 + 7 < 2 ^ w := by omega
+  have hq43_7 : q + 43 + 7 < 2 ^ w := by wr_omega
   have hq86_01 : q + 86 + (lpSphereWords s0.sp).length + (lpSphereWords s1.sp).length < 2 ^ w := by
-    omega
+    wr_omega
   obtain ⟨h1_fa, h1_fb, h1_chL, h1_ch, h1_me, h1_po, h1_fc, h1_pf, h1_pO, h1_vf, h1_vO,
     h1_ef, h1_eO, h1_fA, h1_fB, h1_cT, h1_dvf, h1_dvo, h1_def, h1_deo, h1_gff, h1_gfo,
     h1_fo, h1_fu, h1_18⟩ := hS1
@@ -347,20 +347,20 @@ public theorem lpRunPack_core_meets {w : ℕ} {p : Program} {fn prepSP packSP pr
   clear h1_fa h1_fb h1_chL h1_ch h1_me h1_po h1_fc h1_pf h1_pO h1_vf h1_vO
     h1_ef h1_eO h1_fA h1_fB h1_cT h1_dvf h1_dvo h1_def h1_deo h1_gff h1_gfo h1_fo h1_fu h1_18
   -- Call 5: prepBP for band
-  have hq50_36 : q + 50 + 36 < 2 ^ w := by omega
-  have hlen1_lt : (lpSphereWords s1.sp).length < 2 ^ w := by omega
+  have hq50_36 : q + 50 + 36 < 2 ^ w := by wr_omega
+  have hlen1_lt : (lpSphereWords s1.sp).length < 2 ^ w := by wr_omega
   sep_step from (nI, gn, gm, q + 86, (lpSphereWords s0.sp).length, (lpSphereWords s1.sp).length,
     cd, rd, sd)
   -- Call 6: packBP for band
-  rw [hbPA, hbPB, hbL, show q + 50 + 12 = q + 62 by omega, show q + 50 + 21 = q + 71 by omega]
-  have hq62 : q + 62 < 2 ^ w := by omega
-  have hq71 : q + 71 < 2 ^ w := by omega
-  have hq62_9 : q + 62 + 9 < 2 ^ w := by omega
-  have hq71_15 : q + 71 + 15 < 2 ^ w := by omega
+  rw [hbPA, hbPB, hbL, show q + 50 + 12 = q + 62 by wr_omega, show q + 50 + 21 = q + 71 by wr_omega]
+  have hq62 : q + 62 < 2 ^ w := by wr_omega
+  have hq71 : q + 71 < 2 ^ w := by wr_omega
+  have hq62_9 : q + 62 + 9 < 2 ^ w := by wr_omega
+  have hq71_15 : q + 71 + 15 < 2 ^ w := by wr_omega
   have hqOut : q + 86 + (lpSphereWords s0.sp).length + (lpSphereWords s1.sp).length +
-      (encParts (lpBandParts b)).length < 2 ^ w := by omega
-  have hpS0_lt : b.pSph0 + b.sph0Words.length < 2 ^ w := by rw [hpS0, hs0W]; omega
-  have hpS1_lt : b.pSph1 + b.sph1Words.length < 2 ^ w := by rw [hpS1, hs1W]; omega
+      (encParts (lpBandParts b)).length < 2 ^ w := by wr_omega
+  have hpS0_lt : b.pSph0 + b.sph0Words.length < 2 ^ w := by rw [hpS0, hs0W]; wr_omega
+  have hpS1_lt : b.pSph1 + b.sph1Words.length < 2 ^ w := by rw [hpS1, hs1W]; wr_omega
   obtain ⟨hb_vl, hb_z, hb_vo, hb_eo, hb_c0, hb_c1, hb_j0, hb_j1, hb_e0, hb_e1, hb_sel,
     hb_iv0, hb_iv1, hb_ie0, hb_ie1, hb_cv0, hb_cv1, hb_ce0, hb_ce1, hb_h,
     hb_g, hb_h0, hb_h1, hb_r0, hb_r1, hb_20⟩ := hB

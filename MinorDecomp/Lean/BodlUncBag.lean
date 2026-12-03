@@ -27,7 +27,7 @@ lemma ucOut_eq (l : List ℕ) :
 
 private lemma uc_set_append_zeros (pm : List ℕ) (x r : ℕ) (hr : 0 < r) :
     (pm ++ List.replicate r 0).set pm.length x = (pm ++ [x]) ++ List.replicate (r - 1) 0 := by
-  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by wr_omega⟩
   rw [List.set_append_right _ _ (by simp), Nat.sub_self, List.replicate_succ, List.set_cons_zero]
   simp
 
@@ -44,7 +44,7 @@ lemma length_uncBag_le (pl : List ℕ) (n : ℕ) (b : List ℕ) :
     simp only [List.singleton_append] at h
     rw [h, List.length_append, List.length_cons]
     have : (uncBag pl n [y]).length ≤ 2 := by simp [uncBag]
-    omega
+    wr_omega
 
 /-- Write the bag of `G` for the bag of `G / M` at `a` (of length `l`). -/
 wram_def ucBag (c, f1, f2, a, l, ob) {
@@ -109,10 +109,10 @@ theorem ucBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
       Assn.list f2 (ucF2 x.pl x.n' x.pl.length), Assn.list dd (x.A ++ x.b ++ x.C),
       Assn.list ob (uncBag x.pl x.pl.length (x.b.take j) ++
         List.replicate (x.L - (uncBag x.pl x.pl.length (x.b.take j)).length) 0)]⟩
-  · have hj : j < x.b.length := by omega
-    have hidx : x.A.length + j < (x.A ++ x.b ++ x.C).length := by simp; omega
+  · have hj : j < x.b.length := by wr_omega
+    have hidx : x.A.length + j < (x.A ++ x.b ++ x.C).length := by simp; wr_omega
     have hX : (x.A ++ x.b ++ x.C)[x.A.length + j] = x.b[j] := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp)]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp)]
       simp
     have hyn : x.b[j] < x.n' := hb _ (List.getElem_mem hj)
     have hcl : x.b[j] < (ucCnt x.pl x.n' x.pl.length).length := by rw [length_ucCnt]; exact hyn
@@ -130,7 +130,7 @@ theorem ucBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
       simp [uncBag]
     have hlen := length_uncBag_le x.pl x.pl.length (x.b.take j)
     have hlt : j < x.b.length := hj
-    have htk : (x.b.take j).length = j := by simp; omega
+    have htk : (x.b.take j).length = j := by simp; wr_omega
     rw [htk] at hlen
     rw [hnext, ← ucOut_eq]
     sep_step
@@ -145,14 +145,14 @@ theorem ucBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
     · have hU : (uncBag x.pl x.pl.length (x.b.take j)).length <
           (uncBag x.pl x.pl.length (x.b.take j) ++
             List.replicate (x.L - (uncBag x.pl x.pl.length (x.b.take j)).length) 0).length := by
-        simp; omega
+        simp; wr_omega
       sep_step
       sep_step
       sep_step
-      rw [eq_1, uc_set_append_zeros _ _ _ (by omega)]
+      rw [eq_1, uc_set_append_zeros _ _ _ (by wr_omega)]
       rw [show x.L - (uncBag x.pl x.pl.length (x.b.take j)).length - 1 =
         x.L - (uncBag x.pl x.pl.length (x.b.take j) ++
-          [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]).length by simp; omega]
+          [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]).length by simp; wr_omega]
       by_cases h1 : (uncFib x.pl x.pl.length x.b[j]).length = 1
       · simp only [h1, Nat.lt_irrefl, ite_false, List.append_nil, Nat.one_pos, ite_true]
         sep_run
@@ -162,9 +162,9 @@ theorem ucBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
               [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]) ++
               List.replicate (x.L - (uncBag x.pl x.pl.length (x.b.take j) ++
                 [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]).length) 0).length := by
-          simp; omega
-        simp only [show 0 < (uncFib x.pl x.pl.length x.b[j]).length by omega,
-          show 1 < (uncFib x.pl x.pl.length x.b[j]).length by omega, ite_true]
+          simp; wr_omega
+        simp only [show 0 < (uncFib x.pl x.pl.length x.b[j]).length by wr_omega,
+          show 1 < (uncFib x.pl x.pl.length x.b[j]).length by wr_omega, ite_true]
         sep_step
         sep_step
         sep_step
@@ -172,12 +172,12 @@ theorem ucBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
         rw [hr, eq_2, show (uncBag x.pl x.pl.length (x.b.take j)).length + 1 =
           (uncBag x.pl x.pl.length (x.b.take j) ++
             [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]).length by simp,
-          uc_set_append_zeros _ _ _ (by simp; omega)]
+          uc_set_append_zeros _ _ _ (by simp; wr_omega)]
         rw [show x.L - (uncBag x.pl x.pl.length (x.b.take j) ++
             [(uncFib x.pl x.pl.length x.b[j]).getD 0 0]).length - 1 =
           x.L - (uncBag x.pl x.pl.length (x.b.take j) ++
             [(uncFib x.pl x.pl.length x.b[j]).getD 0 0] ++
-            [(uncFib x.pl x.pl.length x.b[j]).getD 1 0]).length by simp; omega]
+            [(uncFib x.pl x.pl.length x.b[j]).getD 1 0]).length by simp; wr_omega]
         sep_run
   · sep_run
 

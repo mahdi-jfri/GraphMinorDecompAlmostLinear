@@ -58,10 +58,10 @@ private theorem pathListRoundCost_le {P : Path} {n s : ℕ}
     (hv : P.verts.length ≤ n) (he : P.edges.length ≤ n) :
     (20 * P.verts.length + 100) * P.verts.length + 150 * P.edges.length +
       (20 * s + 100) * P.verts.length + 470 ≤ pathListRoundCost n s := by
-  have h1 := Nat.mul_le_mul (show 20 * P.verts.length + 100 ≤ 20 * n + 100 by omega) hv
+  have h1 := Nat.mul_le_mul (show 20 * P.verts.length + 100 ≤ 20 * n + 100 by wr_omega) hv
   have h2 := Nat.mul_le_mul_left (20 * s + 100) hv
   unfold pathListRoundCost
-  omega
+  wr_omega
 
 /-- The encoded list scan enforces every single-path condition. -/
 theorem checkedProperPathList_meets {w : ℕ} {p : Program} {f layout pathTest : ℕ}
@@ -102,16 +102,16 @@ theorem checkedProperPathList_meets {w : ℕ} {p : Program} {f layout pathTest :
     have hP : P.edges.length + 1 = P.verts.length := hshape P (List.getElem_mem hhi)
     have hlen : P.encode.length = P.verts.length + P.edges.length + 2 := by
       simp only [Path.encode, encList, List.length_append, List.length_cons]
-      omega
+      wr_omega
     have hn := congrArg List.length hdiv
     simp only [List.length_append] at hn
     have hbudget := pathListRoundCost_le (P := P) (s := S.sites.length) (n := words.length)
-      (by omega) (by omega)
+      (by wr_omega) (by wr_omega)
     have hbudgetZ : (20 * (P.verts.length : ℤ) + 100) * P.verts.length +
         150 * P.edges.length + (20 * (S.sites.length : ℤ) + 100) * P.verts.length + 470 ≤ round := by
       exact_mod_cast hbudget
     have hcursor : checkedPathEndOffset words (offset j) = offset (j + 1) :=
-      (checkedPathEndOffset_eq_iff (by omega)).mpr ⟨P, suffix, hdrop, hP, hnext⟩
+      (checkedPathEndOffset_eq_iff (by wr_omega)).mpr ⟨P, suffix, hdrop, hP, hnext⟩
     have hsplit : Assn.list a words = Assn.list a pre *
         Assn.list (a + offset j) P.encode * Assn.list (a + offset (j + 1)) suffix := by
       rw [hdiv, Assn.list_append, hpre, Assn.list_append, hnext,
@@ -125,28 +125,28 @@ theorem checkedProperPathList_meets {w : ℕ} {p : Program} {f layout pathTest :
     sep_apply hsplit.symm
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (ps.length : ℤ) - j := by omega
+      · have hd : (1 : ℤ) ≤ (ps.length : ℤ) - j := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd (show (0 : ℤ) ≤ round by positivity)
         push_cast
-        nlinarith only [hm, hbudgetZ]
-      exact ⟨fun hz => by omega, fun hall => by
+        wr_nlinarith only [hm, hbudgetZ]
+      exact ⟨fun hz => by wr_omega, fun hall => by
         have := hgood.mpr (hall P (List.getElem_mem hhi))
-        omega⟩
+        wr_omega⟩
     · sep_run
       · push_cast
-        nlinarith only [hbudgetZ]
+        wr_nlinarith only [hbudgetZ]
       · intro i hi hi'
-        rcases Nat.lt_or_eq_of_le (show i ≤ j by omega) with hlt | rfl
+        rcases Nat.lt_or_eq_of_le (show i ≤ j by wr_omega) with hlt | rfl
         · exact hinv_1 i hlt hi'
-        · exact hgood.mp (by omega)
+        · exact hgood.mp (by wr_omega)
   · sep_run
     refine ⟨fun _ P hP => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hP
-    exact hinv_1 i (by omega) hi
+    exact hinv_1 i (by wr_omega) hi
   all_goals dsimp only [round, words]
   all_goals simp only [Nat.sub_zero]
   all_goals push_cast
-  all_goals nlinarith only [show (0 : ℤ) ≤ round by positivity,
+  all_goals wr_nlinarith only [show (0 : ℤ) ≤ round by positivity,
     show (0 : ℤ) ≤ ps.length by positivity]
 
 /-- Copy the vertices of one path and record its two endpoints. -/
@@ -179,7 +179,7 @@ theorem copyPathVerticesEnds_meets {w : ℕ} {p : Program} {f copy : ℕ}
     Meets w p f (copyPathVerticesEndsSpec w) := by
   have hcall := copy_meets (w := w) hCopy
   sep_enter P with hn hs hb he
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   sep_apply Assn.list_cons s P.verts.length P.verts
   sep_apply (show Assn.block b P.verts.length =
       ⨆ ys : List ℕ, ⌜ys.length = P.verts.length⌝ * Assn.list b ys from rfl)
@@ -198,10 +198,10 @@ theorem copyPathVerticesEnds_meets {w : ℕ} {p : Program} {f copy : ℕ}
     | nil => simp at hp
     | cons u us => rfl
   have hfirst : P.first = P.verts[0]'hn := hhead P.verts hn
-  have hlast : P.last = P.verts[P.verts.length - 1]'(by omega) := by
+  have hlast : P.last = P.verts[P.verts.length - 1]'(by wr_omega) := by
     unfold Path.last
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega : P.verts.length - 1 < P.verts.length)]
+      List.getElem?_eq_getElem (by wr_omega : P.verts.length - 1 < P.verts.length)]
     rfl
   sep_run
   all_goals simp_all [Assn.list_cons]

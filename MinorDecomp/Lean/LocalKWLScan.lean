@@ -46,13 +46,13 @@ private lemma kwOneCost_le {G : HGraph ℕ ℕ} {A B : List ℕ} {T r : ℕ}
   have h1 := edgeSetWork_le_of_rank hB
   have h2 := edgeSetWork_le_of_rank hAB
   rw [List.length_append] at h2
-  have h3 : B.length * (r + 1) ≤ (A.length + T + 1) * (r + 1) := Nat.mul_le_mul_right _ (by omega)
+  have h3 : B.length * (r + 1) ≤ (A.length + T + 1) * (r + 1) := Nat.mul_le_mul_right _ (by wr_omega)
   have h4 : (A.length + B.length) * (r + 1) ≤ (A.length + T + 1) * (r + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have h5 : B.length ≤ (A.length + T + 1) * (r + 1) :=
-    le_trans (by omega) (Nat.le_mul_of_pos_right _ (by omega))
+    le_trans (by wr_omega) (Nat.le_mul_of_pos_right _ (by wr_omega))
   unfold kwOneCost kwCheckCost kwOneBound
-  omega
+  wr_omega
 
 /-- The input of `kwScan`. -/
 structure KwScanIn where
@@ -179,10 +179,10 @@ theorem kwScan_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hbel := hinv_4
     have hj : j < As.length := by
       by_contra hc
-      have : j = As.length := by omega
+      have : j = As.length := by wr_omega
       subst this
       rw [List.take_length] at hcond
-      omega
+      wr_omega
     obtain ⟨hBn, hBE, hBT⟩ := hAs As[j] (List.getElem_mem hj)
     have hrB : ∀ e ∈ As[j], (S.toHGraph.inc e).card ≤ r := fun e he =>
       card_inc_le_of_rank hrk (hBE e he)
@@ -193,7 +193,7 @@ theorem kwScan_meets {w : ℕ} {p : Program} {f oneP : ℕ}
         · exact hrB e h
       refine (sum_card_le_of_rank hAB).trans ?_
       rw [List.length_append, Nat.mul_comm]
-      exact Nat.mul_le_mul_left _ (by omega)
+      exact Nat.mul_le_mul_left _ (by wr_omega)
     have hsplit := lcEnc_split hj
     sep_apply (show Assn.list outP (lcEnc As ++ orest) =
         Assn.list outP (lcEnc (As.take j)) *
@@ -202,11 +202,11 @@ theorem kwScan_meets {w : ℕ} {p : Program} {f oneP : ℕ}
           (lcEnc (As.drop (j + 1)) ++ orest) by
       rw [hsplit, List.append_assoc, List.append_assoc, ← kw_join3, List.length_cons])
     have hOne : (KwOneIn.mk L S A ar As[j] vo bo be bvc blc s k).Ok w :=
-      ⟨hV, hAn, hBn, hAE, hBE, by dsimp only; omega, by dsimp only; omega,
-        by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, hws,
-        by dsimp only; omega, by dsimp only; omega, hbe, hA⟩
+      ⟨hV, hAn, hBn, hAE, hBE, by dsimp only; wr_omega, by dsimp only; wr_omega,
+        by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, hws,
+        by dsimp only; wr_omega, by dsimp only; wr_omega, hbe, hA⟩
     have hEl : (lcEnc As).length = (lcEnc (As.take j)).length + (As[j].length + 1) +
-        (lcEnc (As.drop (j + 1))).length := by rw [hsplit]; simp; omega
+        (lcEnc (As.drop (j + 1))).length := by rw [hsplit]; simp; wr_omega
     sep_step from (KwOneIn.mk L S A ar As[j] vo bo be bvc blc s k)
     have hOut : KwBest S.toHGraph s k A bv' bl' best' := by assumption
     have hle' : bv' ≤ bvc := by assumption
@@ -238,8 +238,8 @@ theorem kwScan_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hbel := hinv_4
     have hjA : j = As.length := by
       by_contra hc
-      have := length_lcEnc_take_lt (As := As) (j := j) (by omega)
-      omega
+      have := length_lcEnc_take_lt (As := As) (j := j) (by wr_omega)
+      wr_omega
     subst hjA
     rw [List.take_length] at hcov
     have e0 : ((As.length : ℤ) - (As.length : ℤ)) * (K : ℤ) = 0 := by ring

@@ -451,7 +451,7 @@ public theorem lpPeelSphereDet_cert {G : Graph} {n : ℕ}
             have hlab_c0 : M_math.lab c0 ≠ none ∧ M_math.lab (M_math.t0 c0) ≠ none := by
               obtain ⟨m, hm, rfl⟩ := List.mem_iff_getElem.mp hc0
               have hmB : m < (B.Γ i).length := by
-                have := congrArg List.length (peel.hΓ_eq i); simp at this; omega
+                have := congrArg List.length (peel.hΓ_eq i); simp at this; wr_omega
               obtain ⟨⟨v1, _, hl1⟩, ⟨v2, _, hl2⟩⟩ := B.Γ_lab i ((B.Γ i)[m]'hmB) (List.getElem_mem hmB)
               have hBm : ((B.Γ i)[m]'hmB).1 = (M_math.toMap.splitIn peel.hM.1 peel.hχ Γ_other_math peel.hΓother fOutRef ((Γ_math i)[m]'hm) (Or.inl (peel.hΓ_on i _ (List.getElem_mem hm)).1)).1 := by
                 have h := congrArg (fun l : List ℕ => l.getD m 0) (peel.hΓ_eq i)
@@ -506,7 +506,7 @@ public theorem lpPeelSphereDet_cert {G : Graph} {n : ℕ}
             · exact hlab_c0.1 h.symm
             · exact hlab_c0.2 h.symm
           | some _ => simp [labCode]
-        exact ⟨w, (labN_eq_succ_iff pl.1 (z := w)).mp (by omega)⟩
+        exact ⟨w, (labN_eq_succ_iff pl.1 (z := w)).mp (by wr_omega)⟩
       · rintro ⟨w, hw⟩
         obtain ⟨u, rfl⟩ := ψ₂.e.surjective w
         rw [ψ₂.map_lab] at hw
@@ -524,7 +524,7 @@ public theorem lpPeelSphereDet_cert {G : Graph} {n : ℕ}
                 pl.2.1.getD (rb_det.surfFaceBs.getD idx 0) 0 = 1)).length
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hk), List.getElem_map]
       exact lcPeelDet_otn_lt hpl_pos _
-    · rw [List.getD_eq_default _ _ (by rw [List.length_map]; omega)]
+    · rw [List.getD_eq_default _ _ (by rw [List.length_map]; wr_omega)]
       exact hpl_pos
   let B' := B₃.withDiagChords (fun k a => ⟨sp.chord k.1 a a, hdiag_lt k a⟩)
   -- Verify `B'.topList = sp.topList` and all masks.

@@ -155,14 +155,14 @@ noncomputable def lhRunCropFamSpec (w : ℕ) : Spec LhRunCropFamIn where
 end
 
 private lemma list_pref_set {r j v : ℕ} (xs : List ℕ) (hL : xs.length = r) (hj : j < r)
-    (hv : xs[j]'(by omega) = v) :
+    (hv : xs[j]'(by wr_omega) = v) :
     (xs.take j ++ List.replicate (r - j) 0).set j v =
       xs.take (j + 1) ++ List.replicate (r - (j + 1)) 0 := by
-  have h1 : (xs.take j).length = j := by simp [hL]; omega
-  rw [List.set_append, ite_eq_right (by omega), h1, Nat.sub_self]
+  have h1 : (xs.take j).length = j := by simp [hL]; wr_omega
+  rw [List.set_append, ite_eq_right (by wr_omega), h1, Nat.sub_self]
   have hrep : List.replicate (r - j) 0 = 0 :: List.replicate (r - (j + 1)) 0 := by
-    rw [show r - j = (r - (j + 1)) + 1 by omega, List.replicate_succ]
-  rw [hrep, List.set_cons_zero, List.take_succ_eq_append_getElem (by omega), hv, List.append_assoc,
+    rw [show r - j = (r - (j + 1)) + 1 by wr_omega, List.replicate_succ]
+  rw [hrep, List.set_cons_zero, List.take_succ_eq_append_getElem (by wr_omega), hv, List.append_assoc,
     List.singleton_append]
 
 private lemma cropBanks_mem_fst {Ω : List ℕ} {x0 xL yF yL v : ℕ}
@@ -224,8 +224,8 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       ((List.range (4 * idx.r)).map fun k =>
         (lhRay idx k).verts.getD (rc.b0.getD k 0) 0)[k]'hk = pt k := fun k hk => by
     dsimp only [pt]; rw [List.getElem_map, List.getElem_range, hrc_b0]
-  rw [hpts_get idx.r (by simp; omega), hpts_get (2 * idx.r - 1) (by simp; omega),
-    hpts_get (3 * idx.r) (by simp; omega), hpts_get (4 * idx.r - 1) (by simp; omega)]
+  rw [hpts_get idx.r (by simp; wr_omega), hpts_get (2 * idx.r - 1) (by simp; wr_omega),
+    hpts_get (3 * idx.r) (by simp; wr_omega), hpts_get (4 * idx.r - 1) (by simp; wr_omega)]
   -- Call 1: extractBanks for family B
   have hFam1_idx : (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt idx.r))).idxOf (pt (2 * idx.r - 1)) <
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt idx.r))).idxOf (pt (3 * idx.r)) ∧
@@ -235,8 +235,8 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt idx.r))).length := by
     have h := hFam1.2.2.1
     have hX0 : lhRayX idx.r 1 0 = idx.r := by simp [lhRayX]
-    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; omega
-    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; omega
+    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; wr_omega
+    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 1 0 = 4 * idx.r - 1 := by simp [lhRayY]
     simpa only [hX0, hXL, hYF, hYL] using h
   have hixL := hFam1_idx.1
@@ -251,8 +251,8 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       (pt (4 * idx.r - 1))).1.map (fun v => vInv.getD v 0) = cr.X_sub 1 := by
     have h := hFam1.1
     have hX0 : lhRayX idx.r 1 0 = idx.r := by simp [lhRayX]
-    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; omega
-    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; omega
+    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; wr_omega
+    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 1 0 = 4 * idx.r - 1 := by simp [lhRayY]
     simp only [hX0, hXL, hYF, hYL] at h
     rw [h]
@@ -263,8 +263,8 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       (pt (4 * idx.r - 1))).2.map (fun v => vInv.getD v 0) = cr.Y_sub 1 := by
     have h := hFam1.2.1
     have hX0 : lhRayX idx.r 1 0 = idx.r := by simp [lhRayX]
-    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; omega
-    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; omega
+    have hXL : lhRayX idx.r 1 (idx.r - 1) = 2 * idx.r - 1 := by simp [lhRayX]; wr_omega
+    have hYF : lhRayY idx.r 1 (idx.r - 1) = 3 * idx.r := by simp [lhRayY]; wr_omega
     have hYL : lhRayY idx.r 1 0 = 4 * idx.r - 1 := by simp [lhRayY]
     simp only [hX0, hXL, hYF, hYL] at h
     rw [h]
@@ -273,10 +273,10 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
     exact hvInv_ok v hm.1 hm.2
   have hLrotL : (rc.Ω_g.rotate (rc.Ω_g.idxOf (pt idx.r))).length = rc.Ω_g.length := List.length_rotate ..
   have hXB_le : (cr.X_sub 1).length ≤ rc.Ω_g.length := by
-    rw [← hXB_eq, List.length_map]; unfold cropBanksDet; dsimp only; rw [List.length_take]; omega
+    rw [← hXB_eq, List.length_map]; unfold cropBanksDet; dsimp only; rw [List.length_take]; wr_omega
   have hYB_le : (cr.Y_sub 1).length ≤ rc.Ω_g.length := by
     rw [← hYB_eq, List.length_map]; unfold cropBanksDet; dsimp only
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
   have hr1_eq : r1 = (cr.X_sub 1).length := by rw [← hXB_eq]; assumption
   subst hr1_eq
   rw [hXB_eq, hYB_eq]
@@ -316,32 +316,32 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       Assn.list pBX1 (pref bX1 j), Assn.list pBY1 (pref bY1 j),
       Assn.free pPcropA idx.linkEnc.length, Assn.free pPcropB idx.linkEnc.length,
       Assn.free pR0Verts lenCr0, Assn.free pCropLens 2]⟩) with st
-  · have hj : j < idx.r := by omega
+  · have hj : j < idx.r := by wr_omega
     have hprefL : ∀ xs : List ℕ, xs.length = idx.r → (pref xs j).length = idx.r := fun xs hL => by
-      simp [pref, hL]; omega
+      simp [pref, hL]; wr_omega
     have hL0 := hprefL bX0 hbX0L
     have hL1 := hprefL bY0 hbY0L
     have hL2 := hprefL bX1 hbX1L
     have hL3 := hprefL bY1 hbY1L
-    have he0 : bX0[j]'(by omega) = rc.b0[j]'(by omega) := by
+    have he0 : bX0[j]'(by wr_omega) = rc.b0[j]'(by wr_omega) := by
       simp only [bX0, lhRayX, Fin.val_zero, Nat.zero_mul, Nat.zero_add, List.getElem_map, List.getElem_range]
-      exact List.getD_eq_getElem rc.b0 0 (by omega)
-    have he1 : bY0[j]'(by omega) = rc.b0[3 * idx.r - 1 - j]'(by omega) := by
+      exact List.getD_eq_getElem rc.b0 0 (by wr_omega)
+    have he1 : bY0[j]'(by wr_omega) = rc.b0[3 * idx.r - 1 - j]'(by wr_omega) := by
       simp only [bY0, lhRayY, Fin.val_zero, Nat.add_zero, List.getElem_map, List.getElem_range]
-      exact List.getD_eq_getElem rc.b0 0 (by omega)
-    have he2 : bX1[j]'(by omega) = rc.b0[idx.r + j]'(by omega) := by
+      exact List.getD_eq_getElem rc.b0 0 (by wr_omega)
+    have he2 : bX1[j]'(by wr_omega) = rc.b0[idx.r + j]'(by wr_omega) := by
       simp only [bX1, lhRayX, Fin.val_one, Nat.one_mul, List.getElem_map, List.getElem_range]
-      exact List.getD_eq_getElem rc.b0 0 (by omega)
-    have he3 : bY1[j]'(by omega) = rc.b0[4 * idx.r - 1 - j]'(by omega) := by
+      exact List.getD_eq_getElem rc.b0 0 (by wr_omega)
+    have he3 : bY1[j]'(by wr_omega) = rc.b0[4 * idx.r - 1 - j]'(by wr_omega) := by
       simp only [bY1, lhRayY, Fin.val_one, List.getElem_map, List.getElem_range]
-      exact List.getD_eq_getElem rc.b0 0 (by omega)
-    have hps0 : (pref bX0 j).set j (rc.b0[j]'(by omega)) = pref bX0 (j + 1) :=
+      exact List.getD_eq_getElem rc.b0 0 (by wr_omega)
+    have hps0 : (pref bX0 j).set j (rc.b0[j]'(by wr_omega)) = pref bX0 (j + 1) :=
       list_pref_set bX0 hbX0L hj he0
-    have hps1 : (pref bY0 j).set j (rc.b0[3 * idx.r - 1 - j]'(by omega)) = pref bY0 (j + 1) :=
+    have hps1 : (pref bY0 j).set j (rc.b0[3 * idx.r - 1 - j]'(by wr_omega)) = pref bY0 (j + 1) :=
       list_pref_set bY0 hbY0L hj he1
-    have hps2 : (pref bX1 j).set j (rc.b0[idx.r + j]'(by omega)) = pref bX1 (j + 1) :=
+    have hps2 : (pref bX1 j).set j (rc.b0[idx.r + j]'(by wr_omega)) = pref bX1 (j + 1) :=
       list_pref_set bX1 hbX1L hj he2
-    have hps3 : (pref bY1 j).set j (rc.b0[4 * idx.r - 1 - j]'(by omega)) = pref bY1 (j + 1) :=
+    have hps3 : (pref bY1 j).set j (rc.b0[4 * idx.r - 1 - j]'(by wr_omega)) = pref bY1 (j + 1) :=
       list_pref_set bY1 hbY1L hj he3
     sep_step; subst v0
     sep_step
@@ -410,14 +410,14 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       rw [hx, hy, hb1x, hb1y]
     have hPC0_le : (cr.P_crop 0).encode.length ≤ idx.linkEnc.length := by
       rw [← hPC0_eq, hlink_eq]
-      exact lhRun_cropTx_encode_le (by omega) fun j hj => by
+      exact lhRun_cropTx_encode_le (by wr_omega) fun j hj => by
         obtain ⟨hx, hy⟩ := hgetB 0 j hj
         have h := hCropPs 0 j hj
         simp only [Fin.val_zero, Nat.zero_mul] at h
         simpa only [bX0, bY0, hx, hy] using ⟨h.1, h.2.1⟩
     have hPC1_le : (cr.P_crop 1).encode.length ≤ idx.linkEnc.length := by
       rw [← hPC1_eq, hlink_eq]
-      exact lhRun_cropTx_encode_le (by omega) fun j hj => by
+      exact lhRun_cropTx_encode_le (by wr_omega) fun j hj => by
         obtain ⟨hx, hy⟩ := hgetB 1 j hj
         have h := hCropPs 1 j hj
         simp only [Fin.val_one, Nat.one_mul] at h
@@ -443,8 +443,9 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
     sep_apply (show Assn.free pPcropA (cr.P_crop 0).encode.length =
       Assn.free pPcropA (lcCropTxDet idx.L 0 idx.r bX0 bY0 vInv eInv).encode.length by rw [hPC0_eq])
     have hpEInv' : pEInv + eInv.length < 2 ^ w := by rw [heInvL]; exact hpEInv
+    have hpLink' : pLink + ({ paths := idx.L } : Transaction).encode.length < 2 ^ w := hpLink
     have hpPCA' : pPcropA + (lcCropTxDet idx.L 0 idx.r bX0 bY0 vInv eInv).encode.length < 2 ^ w := by
-      rw [hPC0_eq]; omega
+      rw [hPC0_eq]; wr_omega
     sep_step from (⟨idx.L, 0, idx.r, bX0, bY0, vInv, eInv⟩ : PackCropTxInput)
     rw [hPC0_eq] at *
     -- Call 3: packCropTx for family 1
@@ -452,7 +453,7 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
     sep_apply (show Assn.free pPcropB (cr.P_crop 1).encode.length =
       Assn.free pPcropB (lcCropTxDet idx.L idx.r idx.r bX1 bY1 vInv eInv).encode.length by rw [hPC1_eq])
     have hpPCB' : pPcropB + (lcCropTxDet idx.L idx.r idx.r bX1 bY1 vInv eInv).encode.length < 2 ^ w := by
-      rw [hPC1_eq]; omega
+      rw [hPC1_eq]; wr_omega
     sep_step from (⟨idx.L, idx.r, idx.r, bX1, bY1, vInv, eInv⟩ : PackCropTxInput)
     rw [hPC1_eq] at *
     -- Write pCropLens
@@ -462,7 +463,7 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
     -- Call 4: mapIdxSlice on Cr0.verts through vInv
     have hCr0_lt_vInv : ∀ v ∈ (Cr0.verts.drop 0).take lenCr0, v < vInv.length := fun v hv => by
       rw [List.drop_zero, List.take_length] at hv; rw [hvInvL]; exact (hCr0_ok v hv).1
-    have h0Cr0 : 0 + lenCr0 ≤ Cr0.verts.length := by omega
+    have h0Cr0 : 0 + lenCr0 ≤ Cr0.verts.length := by wr_omega
     sep_step from (⟨Cr0.verts, 0, lenCr0, vInv⟩ : MapIdxSliceInput)
     have hr0_eq : ((Cr0.verts.drop 0).take lenCr0).map (fun v => vInv.getD v 0) =
         (lhRing idx (idx.c + 1)).verts.map (fun v => rc.vInv.getD v 0) := by
@@ -481,7 +482,7 @@ public theorem lhRunCropFam_meets {w : ℕ} {p : Program}
       simp [lcPackCropTxCost, hlink_eq]
     have hCostPC1 : lcPackCropTxCost ⟨idx.L, idx.r, idx.r, bX1, bY1, vInv, eInv⟩ =
         200 * idx.r + 110 * idx.linkEnc.length + 50 := by
-      simp [lcPackCropTxCost, hlink_eq]; omega
+      simp [lcPackCropTxCost, hlink_eq]; wr_omega
     have hCostMS_eq : cropMapIdxSliceCost lenCr0 =
         cropMapIdxSliceCost (idx.C ⟨idx.c + 1, hf.hr0_lt⟩).verts.length := rfl
     sep_step
@@ -666,7 +667,7 @@ public theorem lhRunCropOuter_meets {w : ℕ} {p : Program}
   let vs := idx.R.cells.map Cell.verts
   let es := idx.R.cells.map Cell.edges
   obtain ⟨hPfl, hVfl, hEfl, _, _, _⟩ := lhRun_cells_flat_le_rend idx.R
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hShrL : shrunk.length = nc := by simp [shrunk]
   have hShrLt : ∀ u ∈ shrunk, u < FT := hf.hShrunk_lt
   -- Pack padded input arrays for lcFilterOuterCells
@@ -723,13 +724,13 @@ public theorem lhRunCropOuter_meets {w : ℕ} {p : Program}
   sep_step; subst pfLen
   sep_step; subst vfLen
   sep_step; subst efLen
-  have hpfEq : (csrListOffs (rc.outerCells.map Cell.ports))[rc.outerCells.length]'(by omega) =
+  have hpfEq : (csrListOffs (rc.outerCells.map Cell.ports))[rc.outerCells.length]'(by wr_omega) =
       (rc.outerCells.map Cell.ports).flatten.length := by
     simp only [csrListOffs, List.getElem_ofFn, ← List.length_map (f := Cell.ports), List.take_length]
-  have hvfEq : (csrListOffs (rc.outerCells.map Cell.verts))[rc.outerCells.length]'(by omega) =
+  have hvfEq : (csrListOffs (rc.outerCells.map Cell.verts))[rc.outerCells.length]'(by wr_omega) =
       (rc.outerCells.map Cell.verts).flatten.length := by
     simp only [csrListOffs, List.getElem_ofFn, ← List.length_map (f := Cell.verts), List.take_length]
-  have hefEq : (csrListOffs (rc.outerCells.map Cell.edges))[rc.outerCells.length]'(by omega) =
+  have hefEq : (csrListOffs (rc.outerCells.map Cell.edges))[rc.outerCells.length]'(by wr_omega) =
       (rc.outerCells.map Cell.edges).flatten.length := by
     simp only [csrListOffs, List.getElem_ofFn, ← List.length_map (f := Cell.edges), List.take_length]
   rw [hpfEq, hvfEq, hefEq]
@@ -744,7 +745,7 @@ public theorem lhRunCropOuter_meets {w : ℕ} {p : Program}
   sep_apply (lhRun_list_pad_split pEF es.flatten (rLen - es.flatten.length))
   have hCostFO : lcFilterOuterCellsCost ⟨idx.R.cells, shrunk, idx.T.map.toMap, side, rLen⟩ ≤
       300 * idx.R.cells.length + 150 * idx.R.encode.length + 60 := by
-    dsimp only [lcFilterOuterCellsCost]; omega
+    dsimp only [lcFilterOuterCellsCost]; wr_omega
   dsimp only [nc, rLen, FT] at hO_le hOP_le hOV_le hOE_le
   sep_step
 

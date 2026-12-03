@@ -167,15 +167,15 @@ private lemma lhRunMainB_budgets (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
     lhRunMain_crop_bounds C_strip idx hℓ hpre
   obtain ⟨hX1, hY1, hX2, hY2, hMV1, hME1, hMV2, hME2, hOV1, hOE1, hOV2, hOE2,
     hSpLe, -, hAllocB, hCostB⟩ := lhRunMain_strip_rect_bounds C_strip idx st hℓ hpre hst hR_le
-  set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
-  have hinPos : 1 ≤ inSz := by omega
-  have h400 : 400 ≤ 1000 * inSz := by omega
+  wr_set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
+  have hinPos : 1 ≤ inSz := by wr_omega
+  have h400 : 400 ≤ 1000 * inSz := by wr_omega
   have hCostCap : lhRunRectCost idx st + 400 ≤ lhRunMainStageBCostCap C_strip idx := by
     have h1 := Nat.add_le_add hCostB h400
     rw [← Nat.add_mul] at h1
     refine Nat.le_trans h1 ?_
     dsimp only [lhRunMainStageBCostCap]
-    exact Nat.mul_le_mul_right inSz (by omega)
+    exact Nat.mul_le_mul_right inSz (by wr_omega)
   exact ⟨hf, hKV, hKE, hX1, hY1, hX2, hY2, hMV1, hME1, hMV2, hME2, hOV1, hOE1, hOV2, hOE2,
     hSpLe, hAllocB, hCostCap⟩
 
@@ -206,19 +206,19 @@ public theorem lhRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ} {C
       Assn.free (hp2 + lhRunMainRectAlloc idx st + rem) slackB := by
     have hsum : lhRunMainStageBCap C_strip idx + rem = lhRunRectSpace idx st +
         ((lhRunMainRectAlloc idx st - lhRunRectSpace idx st) + (rem + slackB)) := by
-      dsimp only [slackB]; omega
+      dsimp only [slackB]; wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', ← mul_assoc, ← mul_assoc]
     have haddr : hp2 + lhRunRectSpace idx st + (lhRunMainRectAlloc idx st - lhRunRectSpace idx st) =
-        hp2 + lhRunMainRectAlloc idx st := by omega
+        hp2 + lhRunMainRectAlloc idx st := by wr_omega
     rw [haddr]
   sep_apply hFree2
   have hob1_8 : out1Buf + 8 + 2 * (letterHandleCropDet idx).ring.S_g.sites.length +
       (letterHandleCropDet idx).ring.S_g.graph.n + (letterHandleCropDet idx).ring.S_g.graph.m < 2 ^ w := by
-    unfold flatBlockOutSpace at hob1F; omega
+    unfold flatBlockOutSpace at hob1F; wr_omega
   have hob2_8 : out2Buf + 8 + 2 * (letterHandleCropDet idx).ring.S_g.sites.length +
       (letterHandleCropDet idx).ring.S_g.graph.n + (letterHandleCropDet idx).ring.S_g.graph.m < 2 ^ w := by
-    unfold flatBlockOutSpace at hob2F; omega
-  have hRectFit : hp2 + lhRunRectSpace idx st < 2 ^ w := by omega
+    unfold flatBlockOutSpace at hob2F; wr_omega
+  have hRectFit : hp2 + lhRunRectSpace idx st < 2 ^ w := by wr_omega
   sep_step from (idx, st)
   have hpRect1_eq : pRect1 = hp2 + 2000 * lhRunRectSz0 idx st := by assumption
   have hrcBound :
@@ -232,12 +232,12 @@ public theorem lhRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ} {C
         ((lhRcD idx st 1).M_rect.F + (lhRcD idx st 1).rectCells.length +
           ((lhRcD idx st 1).rectCells.map Cell.edges).flatten.length) ≤
         lhRunRectSpace idx st := by assumption
-    omega
+    wr_omega
   have hrcCard : lhRectTabsCard idx.S.graph (lhRcD idx st 0) +
       lhRectTabsCard idx.S.graph (lhRcD idx st 1) ≤ lhRunMainStageBCap C_strip idx := by
     have h0 : lhRectTabsCard idx.S.graph (lhRcD idx st 0) +
         lhRectTabsCard idx.S.graph (lhRcD idx st 1) ≤ lhRunRectSpace idx st := by assumption
-    omega
+    wr_omega
   clear hX1 hY1 hX2 hY2 hMV1 hME1 hMV2 hME2 hOV1 hOE1 hOV2 hOE2
     hmzF hq1F hob1F hr1F hq2F hob2F hr2F hR_le hob1_8 hob2_8 hRectFit hFree2 hRectB hpre hℓ hf
   -- 2. Read (gn, gm, ng, mg, tx2Len, out2Buf, xq2Len, yq2Len, r2Len) and compute hp3
@@ -255,18 +255,18 @@ public theorem lhRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ} {C
   subst out2Buf_2
   sep_step; sep_step; sep_step
   subst xq2Len; subst yq2Len; subst r2Len
-  have hCD4' : CD[4]'(by omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem CD 0 (by omega), hCD4]
-  have hCD5' : CD[5]'(by omega) = idx.S.graph.m := by rw [← List.getD_eq_getElem CD 0 (by omega), hCD5]
-  have hCD10' : CD[10]'(by omega) = (letterHandleCropDet idx).ring.S_g.graph.n := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD10, hKV]
-  have hCD11' : CD[11]'(by omega) = (letterHandleCropDet idx).ring.S_g.graph.m := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD11, hKE]
-  have hCD18' : CD[18]'(by omega) = ((letterHandleCropDet idx).P_crop 1).encode.length := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD18]
-  have hRectSz1Eq : 3 + 4 * CD[11]'(by omega) +
-      3 * CD[10]'(by omega) + 2 * CD[18]'(by omega) +
+  have hCD4' : CD[4]'(by wr_omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD4]
+  have hCD5' : CD[5]'(by wr_omega) = idx.S.graph.m := by rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD5]
+  have hCD10' : CD[10]'(by wr_omega) = (letterHandleCropDet idx).ring.S_g.graph.n := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD10, hKV]
+  have hCD11' : CD[11]'(by wr_omega) = (letterHandleCropDet idx).ring.S_g.graph.m := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD11, hKE]
+  have hCD18' : CD[18]'(by wr_omega) = ((letterHandleCropDet idx).P_crop 1).encode.length := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD18]
+  have hRectSz1Eq : 3 + 4 * CD[11]'(by wr_omega) +
+      3 * CD[10]'(by wr_omega) + 2 * CD[18]'(by wr_omega) +
       st.st₂.XQ.length + st.st₂.YQ.length + st.st₂.R_st.encode.length +
-      CD[4]'(by omega) + CD[5]'(by omega) + idx.n = lhRunMainRectSz1 idx st := by
+      CD[4]'(by wr_omega) + CD[5]'(by wr_omega) + idx.n = lhRunMainRectSz1 idx st := by
     rw [hCD4', hCD5', hCD10', hCD11', hCD18']; unfold lhRunMainRectSz1; rfl
   have hAllocDef : lhRunMainRectAlloc idx st =
       2000 * lhRunRectSz0 idx st + 2000 * lhRunMainRectSz1 idx st := by
@@ -281,10 +281,10 @@ public theorem lhRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ} {C
       Assn.list (hp1 + 3) [q2Out_1, out2Buf_1, newHp] by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc])
   sep_step
-  have hhp3v_eq : hp3_2 = hp2 + lhRunMainRectAlloc idx st := by omega
+  have hhp3v_eq : hp3_2 = hp2 + lhRunMainRectAlloc idx st := by wr_omega
   have hpr1_eq : pr1.pDesc = pRect1 := by
     have h0 : pr1.pDesc = hp2 + 2000 * lhRunRectSz0 idx st := by assumption
-    omega
+    wr_omega
   sep_apply (show (hp1 ↦ pRect1) = (hp1 ↦ pr1.pDesc) by rw [hpr1_eq])
   refine SE.ret (v := hp2 + lhRunMainRectAlloc idx st) (n := 2)
     ((EvalsTo.reg 15).congr_val hhp3v_eq) rfl rfl ?_

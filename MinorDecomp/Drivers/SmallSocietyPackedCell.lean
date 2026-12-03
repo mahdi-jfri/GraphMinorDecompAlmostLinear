@@ -71,8 +71,8 @@ def checkedPackedCellSpec (w : ℕ) : Spec (Graph × NodeMap × Cell × ℕ × �
 
 private theorem bit_mul_iff {a b : ℕ} (ha : a ≤ 1) (hb : b ≤ 1) :
     a * b = 1 ↔ a = 1 ∧ b = 1 := by
-  have h0 : a = 0 ∨ a = 1 := by omega
-  have h1 : b = 0 ∨ b = 1 := by omega
+  have h0 : a = 0 ∨ a = 1 := by wr_omega
+  have h1 : b = 0 ∨ b = 1 := by wr_omega
   rcases h0 with rfl | rfl <;> rcases h1 with rfl | rfl <;> decide
 
 set_option maxHeartbeats 300000 in
@@ -99,18 +99,18 @@ theorem checkedPackedCell_meets {w : ℕ} {p : Program} {f localOK depthOK nodeP
   sep_step
   have hord : ordinary * np ≤ 3 ↔ (ordinary = 1 → C.ports.length ≤ 3) := by
     have hOrd : ordinary ≤ 1 := by assumption
-    obtain hOrd | hOrd : ordinary = 0 ∨ ordinary = 1 := by omega
+    obtain hOrd | hOrd : ordinary = 0 ∨ ordinary = 1 := by wr_omega
     · simp [hOrd]
     · simp [hOrd, hnp]
   have hprodFit : ordinary * np < 2 ^ w := by
     have hOrd : ordinary ≤ 1 := by assumption
-    have hnpFits : np < 2 ^ w := by omega
+    have hnpFits : np < 2 ^ w := by wr_omega
     exact lt_of_le_of_lt (by simpa using Nat.mul_le_mul_right np hOrd) hnpFits
   sep_step
   · have hBad : (0 : ℕ) = 1 ↔ packedCellOK G M C d ordinary := by
-      refine ⟨fun h => by omega, fun h => ?_⟩
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       have hc := hord.mpr h.2.1
-      omega
+      wr_omega
     sep_apply (cell_encode_layout C c).symm
     simp only [Nat.cast_add]
     sep_run
@@ -121,18 +121,18 @@ theorem checkedPackedCell_meets {w : ℕ} {p : Program} {f localOK depthOK nodeP
     have hbit : localGood ≤ 1 := by assumption
     sep_step
     · have hBad : (0 : ℕ) = 1 ↔ packedCellOK G M C d ordinary := by
-        refine ⟨fun h => by omega, fun h => ?_⟩
+        refine ⟨fun h => by wr_omega, fun h => ?_⟩
         have := hlocal.mpr h.1
-        omega
+        wr_omega
       sep_apply (cell_encode_layout C c).symm
       simp only [Nat.cast_add]
       sep_run
-    · have hvalid := hlocal.mp (by omega)
+    · have hvalid := hlocal.mp (by wr_omega)
       have hverts : ∀ v ∈ C.verts, v < G.n := hvalid.2.2.1
       have hn : ∀ v ∈ C.verts, v + 1 < 2 ^ w := by
         intro v hv
         have := hverts v hv
-        omega
+        wr_omega
       have hports := hvalid.1
       have hinc := hvalid.2.2.2.2
       sep_step

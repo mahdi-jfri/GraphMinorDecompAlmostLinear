@@ -66,9 +66,9 @@ private lemma ss_graph_encode_len (G : Graph) : G.encode.length = 2 + (G.m + G.m
   have hflat : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = ps.length + ps.length := by
     intro ps; induction ps with
     | nil => simp
-    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; omega
+    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; wr_omega
   unfold Graph.encode Graph.m encPairs
-  simp only [List.length_cons, hflat]; omega
+  simp only [List.length_cons, hflat]; wr_omega
 
 /-! ## 1. `stripMarkHitBankComps` -/
 
@@ -98,18 +98,18 @@ lemma stripMarkBankPrefix_getD_ne_zero_iff (arr mXoff L_comp init : List ℕ)
   | succ k ih =>
     simp only [stripMarkBankPrefix]
     have hplen := stripMarkBankPrefix_length arr mXoff L_comp init k
-    have ih' := ih (by omega) (fun i hi => hbound i (by omega))
+    have ih' := ih (by wr_omega) (fun i hi => hbound i (by wr_omega))
     split_ifs with h0
     · have hlt : L_comp.getD (arr.getD k 0) 0 < init.length := hbound k (Nat.lt_succ_self k) h0
       by_cases hceq : L_comp.getD (arr.getD k 0) 0 = c
       · rw [hceq, List.getD_eq_getElem _ _ (by simp [hplen, hc]), List.getElem_set_self]
         exact ⟨fun _ => Or.inr ⟨k, Nat.lt_succ_self k, h0, hceq⟩, fun _ => Nat.one_ne_zero⟩
       · rw [List.getD_eq_getElem _ _ (by simp [hplen, hc]), List.getElem_set_ne hceq,
-            ← List.getD_eq_getElem _ 0 (by omega), ih']
+            ← List.getD_eq_getElem _ 0 (by wr_omega), ih']
         constructor
         · rintro (h | ⟨i, hi, hm, hl⟩)
           · exact Or.inl h
-          · exact Or.inr ⟨i, by omega, hm, hl⟩
+          · exact Or.inr ⟨i, by wr_omega, hm, hl⟩
         · rintro (h | ⟨i, hi, hm, hl⟩)
           · exact Or.inl h
           · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt' | rfl
@@ -119,7 +119,7 @@ lemma stripMarkBankPrefix_getD_ne_zero_iff (arr mXoff L_comp init : List ℕ)
       constructor
       · rintro (h | ⟨i, hi, hm, hl⟩)
         · exact Or.inl h
-        · exact Or.inr ⟨i, by omega, hm, hl⟩
+        · exact Or.inr ⟨i, by wr_omega, hm, hl⟩
       · rintro (h | ⟨i, hi, hm, hl⟩)
         · exact Or.inl h
         · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt' | rfl
@@ -177,8 +177,8 @@ theorem stripMarkHitBankComps_meets {w : ℕ} {p : Program} {f : ℕ}
     · have h0 : mXoff.getD (arr.getD i 0) 0 = 0 := hx_get ▸ hcond
       have hc_lt : L_comp.getD (arr.getD i 0) 0 < init.length := by
         rw [← hs_get]; exact hcomp _ hs_mem (hs_get.symm ▸ h0)
-      have hL_get : L_comp[arr[i]'hhi]'(by omega) = L_comp.getD (arr.getD i 0) 0 := by
-        rw [← hs_get, List.getD_eq_getElem _ _ (by omega)]
+      have hL_get : L_comp[arr[i]'hhi]'(by wr_omega) = L_comp.getD (arr.getD i 0) 0 := by
+        rw [← hs_get, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step -- c := mem[L_comp + s]
       rw [hL_get] at hc; subst hc
       have hstep : (stripMarkBankPrefix arr mXoff L_comp init i).set (L_comp.getD (arr.getD i 0) 0) 1 =
@@ -204,7 +204,7 @@ lemma stripOverlapPrefix_le_one (m1 m2 : List ℕ) (k : ℕ) :
     stripOverlapPrefix m1 m2 k ≤ 1 := by
   induction k with
   | zero => simp [stripOverlapPrefix]
-  | succ k ih => simp only [stripOverlapPrefix]; split_ifs <;> omega
+  | succ k ih => simp only [stripOverlapPrefix]; split_ifs <;> wr_omega
 
 lemma stripOverlapPrefix_eq_one_iff (m1 m2 : List ℕ) (k : ℕ) :
     stripOverlapPrefix m1 m2 k = 1 ↔ ∃ v < k, m1.getD v 0 ≠ 0 ∧ m2.getD v 0 ≠ 0 := by
@@ -216,7 +216,7 @@ lemma stripOverlapPrefix_eq_one_iff (m1 m2 : List ℕ) (k : ℕ) :
     · exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, h⟩, fun _ => rfl⟩
     · rw [ih]
       constructor
-      · rintro ⟨v, hv, hm⟩; exact ⟨v, by omega, hm⟩
+      · rintro ⟨v, hv, hm⟩; exact ⟨v, by wr_omega, hm⟩
       · rintro ⟨v, hv, hm⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hv with hlt | rfl
         · exact ⟨v, hlt, hm⟩
@@ -255,7 +255,7 @@ theorem stripCheckMasksOverlap_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[p1, p2, m1.length, stripOverlapPrefix m1 m2 v, v], v ≤ m1.length, 50 * (m1.length - v) + 10,
       [Assn.list p1 m1, Assn.list p2 m2]⟩)
   · have h1 : m1[v]'hhi = m1.getD v 0 := (List.getD_eq_getElem _ _ hhi).symm
-    have h2 : m2[v]'(by omega) = m2.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have h2 : m2[v]'(by wr_omega) = m2.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- if mem[m1 + v]
     · sep_step -- if mem[m2 + v]
       · have hstep : stripOverlapPrefix m1 m2 (v + 1) = 1 := by
@@ -263,12 +263,12 @@ theorem stripCheckMasksOverlap_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step -- hit := 1
       · have hstep : stripOverlapPrefix m1 m2 (v + 1) = stripOverlapPrefix m1 m2 v := by
           simp only [stripOverlapPrefix]; split_ifs with h
-          · exact absurd (h2.symm ▸ h.2) (by omega)
+          · exact absurd (h2.symm ▸ h.2) (by wr_omega)
           · rfl
         sep_step -- Stmt.nop
     · have hstep : stripOverlapPrefix m1 m2 (v + 1) = stripOverlapPrefix m1 m2 v := by
         simp only [stripOverlapPrefix]; split_ifs with h
-        · exact absurd (h1.symm ▸ h.1) (by omega)
+        · exact absurd (h1.symm ▸ h.1) (by wr_omega)
         · rfl
       sep_step -- Stmt.nop
   · have hle := stripOverlapPrefix_le_one m1 m2 m1.length
@@ -450,7 +450,7 @@ private lemma ss_ws_split (ws n m : ℕ) :
       Assn.free (ws + n + m + n + n + 4 + 4 + (4 * n + m + m + 2)) n := by
   have hsp : stripExtractSpace n m =
       n + m + n + n + 4 + 4 + (4 * n + m + m + 2) + n := by
-    simp only [stripExtractSpace]; omega
+    simp only [stripExtractSpace]; wr_omega
   rw [hsp, ss_free_split, ss_free_split, ss_free_split, ss_free_split,
       ss_free_split, ss_free_split, ss_free_split]
   simp only [← Nat.add_assoc]
@@ -477,19 +477,19 @@ private lemma ss_ws_collapse (ws n m numComp : ℕ) (hnum : numComp ≤ n)
       Assn.list pHB hitBank ≤
       Assn.block ws (stripExtractSpace n m) := by
   dsimp only
-  set pE := ws + n
-  set pBd := pE + m
-  set pXoff := pBd + n
-  set pE4 := pXoff + n
-  set pHdr := pE4 + 4
-  set pCO := pHdr + 4
-  set pHB := pCO + 4 * n + m + m + 2
+  wr_set pE := ws + n
+  wr_set pBd := pE + m
+  wr_set pXoff := pBd + n
+  wr_set pE4 := pXoff + n
+  wr_set pHdr := pE4 + 4
+  wr_set pCO := pHdr + 4
+  wr_set pHB := pCO + 4 * n + m + m + 2
   have he4 : (pE4 ↦ v0) * (pE4 + 1 ↦ v1) * (pE4 + 2 ↦ v2) * (pE4 + 3 ↦ v3) ≤ Assn.block pE4 4 := by
     calc _ ≤ Assn.block pE4 1 * Assn.block (pE4 + 1) 1 * Assn.block (pE4 + 2) 1 * Assn.block (pE4 + 3) 1 :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
             (ss_pt_le_block _ _) (ss_pt_le_block _ _)) (ss_pt_le_block _ _)) (ss_pt_le_block _ _)
       _ = Assn.block pE4 4 := by
-          rw [ss_block_merge rfl, ss_block_merge (by omega), ss_block_merge (by omega)]
+          rw [ss_block_merge rfl, ss_block_merge (by wr_omega), ss_block_merge (by wr_omega)]
   have hco : Assn.list pCO L_comp * Assn.adj (pCO + n) (pCO + n + n + 1) numComp N_comp *
       Assn.block (pCO + n + (numComp + 1)) (n - numComp) *
       Assn.block (pCO + n + n + 1 + start N_comp numComp) (m + m - start N_comp numComp) *
@@ -522,8 +522,8 @@ private lemma ss_ws_collapse (ws n m numComp : ℕ) (hnum : numComp ≤ n)
           (Assn.mul_le_mul_of_le hbT le_rfl)) le_rfl
       _ = Assn.block pCO (4 * n + m + m + 2) := by
         rw [ss_block_merge rfl, ss_block_merge rfl,
-            ss_block_merge (by omega), ss_block_merge (by omega), ss_block_merge (by omega)]
-        congr 1; omega
+            ss_block_merge (by wr_omega), ss_block_merge (by wr_omega), ss_block_merge (by wr_omega)]
+        congr 1; wr_omega
   have hre : Assn.list ws mTxV * Assn.list pE mTxE * Assn.list pBd mBd * Assn.list pXoff mXoff *
       (pE4 ↦ v0) * (pE4 + 1 ↦ v1) * (pE4 + 2 ↦ v2) * (pE4 + 3 ↦ v3) *
       Assn.block pHdr 4 *
@@ -549,13 +549,13 @@ private lemma ss_ws_collapse (ws n m numComp : ℕ) (hnum : numComp ≤ n)
         (Assn.list_le_block h4)) he4) le_rfl) hco) (Assn.list_le_block hHB)
     _ = Assn.block ws (stripExtractSpace n m) := by
       rw [ss_block_merge rfl,
-          ss_block_merge (by dsimp only [pBd, pE]; omega),
-          ss_block_merge (by dsimp only [pXoff, pBd, pE]; omega),
-          ss_block_merge (by dsimp only [pE4, pXoff, pBd, pE]; omega),
-          ss_block_merge (by dsimp only [pHdr, pE4, pXoff, pBd, pE]; omega),
-          ss_block_merge (by dsimp only [pCO, pHdr, pE4, pXoff, pBd, pE]; omega),
-          ss_block_merge (by dsimp only [pHB, pCO, pHdr, pE4, pXoff, pBd, pE]; omega)]
-      exact congrArg (Assn.block ws) (by simp only [stripExtractSpace]; omega)
+          ss_block_merge (by dsimp only [pBd, pE]; wr_omega),
+          ss_block_merge (by dsimp only [pXoff, pBd, pE]; wr_omega),
+          ss_block_merge (by dsimp only [pE4, pXoff, pBd, pE]; wr_omega),
+          ss_block_merge (by dsimp only [pHdr, pE4, pXoff, pBd, pE]; wr_omega),
+          ss_block_merge (by dsimp only [pCO, pHdr, pE4, pXoff, pBd, pE]; wr_omega),
+          ss_block_merge (by dsimp only [pHB, pCO, pHdr, pE4, pXoff, pBd, pE]; wr_omega)]
+      exact congrArg (Assn.block ws) (by simp only [stripExtractSpace]; wr_omega)
 
 /-- Pure soundness bridge: from `substrip_compOff_verts_edges`, the masks computed by
 `stripExtractSubstrip` satisfy `SubstripExtractPost`. -/
@@ -586,15 +586,15 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
   let SZ := deleteVertsSociety x.S x.Z
   let Q_orig : Transaction := ⟨(x.P.paths.drop x.lo).take (x.hi - x.lo)⟩
   let Q := canonicalLiftTx x.S.graph x.Z Q_orig
-  have hQlen : Q_orig.paths.length = x.hi - x.lo := by simp [Q_orig]; omega
-  have hQ2 : 2 ≤ Q_orig.paths.length := by omega
-  have hP0_eq : Q_orig.paths[0]'(by omega) = Plo := by
+  have hQlen : Q_orig.paths.length = x.hi - x.lo := by simp [Q_orig]; wr_omega
+  have hQ2 : 2 ≤ Q_orig.paths.length := by wr_omega
+  have hP0_eq : Q_orig.paths[0]'(by wr_omega) = Plo := by
     simp only [Q_orig, Plo, List.getElem_take, List.getElem_drop, Nat.add_zero]
-    exact (List.getD_eq_getElem _ _ (by omega)).symm
-  have hPn_eq : Q_orig.paths[Q_orig.paths.length - 1]'(by omega) = Phi := by
+    exact (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hPn_eq : Q_orig.paths[Q_orig.paths.length - 1]'(by wr_omega) = Phi := by
     simp only [Q_orig, Phi, List.getElem_take, List.getElem_drop]
-    have hidx : x.lo + (Q_orig.paths.length - 1) = x.hi - 1 := by omega
-    rw [List.getD_eq_getElem _ _ (by omega)]; congr 1
+    have hidx : x.lo + (Q_orig.paths.length - 1) = x.hi - 1 := by wr_omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; congr 1
   have hmBd_len : mBd.length = n := by
     rw [flatMarkPathsVerts_length, List.length_replicate]
   have hmBd_iff : ∀ v < n, mBd.getD v 0 ≠ 0 ↔ v ∈ boundaryPathsVerts Q := by
@@ -605,11 +605,11 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
       rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
     simp only [hrep0, ne_eq, not_true_eq_false, false_or, List.mem_cons, List.not_mem_nil, or_false]
     have hhd : Q.paths.head? = some (canonicalLiftPath x.S.graph x.Z Plo) := by
-      have hne : Q.paths ≠ [] := List.ne_nil_of_length_pos (by simp [Q, canonicalLiftTx]; omega)
+      have hne : Q.paths ≠ [] := List.ne_nil_of_length_pos (by simp [Q, canonicalLiftTx]; wr_omega)
       rw [List.head?_eq_some_head hne, List.head_eq_getElem_zero]
       simp [Q, canonicalLiftTx, hP0_eq]
     have hgl : Q.paths.getLast? = some (canonicalLiftPath x.S.graph x.Z Phi) := by
-      have hne : Q.paths ≠ [] := List.ne_nil_of_length_pos (by simp [Q, canonicalLiftTx]; omega)
+      have hne : Q.paths ≠ [] := List.ne_nil_of_length_pos (by simp [Q, canonicalLiftTx]; wr_omega)
       rw [List.getLast?_eq_getLast_of_ne_nil hne, List.getLast_eq_getElem]
       simp [Q, canonicalLiftTx, hPn_eq]
     unfold boundaryPathsVerts
@@ -631,7 +631,7 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
       rw [flatUnionMask_getD_ne_zero_iff n mBd x.M_Z hv] at hnz
       rcases hnz with h | h
       · exact Or.inl ((hmBd_iff v hv).mp h)
-      · exact Or.inr (Finset.mem_coe.mp (hMZset ▸ ⟨by omega, h⟩))
+      · exact Or.inr (Finset.mem_coe.mp (hMZset ▸ ⟨by wr_omega, h⟩))
     · rintro (hvBd | hvZ)
       · have hv_lt : v < n := by
           rcases hvBd with ⟨q, hq, hvq⟩ | ⟨q, hq, hvq⟩
@@ -654,7 +654,7 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
   have hL_lt_n : ∀ s < n, mXoff.getD s 0 = 0 → L_comp.getD s 0 < n := fun s hs h0 => by
     have hnot : s ∉ Wram.markSet mXoff := fun hm => hm.2 h0
     have h1 := hCO.2.2.2.1 s hs hnot
-    omega
+    wr_omega
   have hhb1_len : hb1.length = n := by rw [stripMarkBankPrefix_length, List.length_replicate]
   have hhb2_len : hb2.length = n := by rw [stripMarkBankPrefix_length, hhb1_len]
   have hhb1_iff : ∀ c < n, hb1.getD c 0 ≠ 0 ↔
@@ -678,7 +678,7 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
       ∃ s, (s ∈ XQ ∨ s ∈ YQ) ∧ s ∉ boundaryPathsVerts Q ∧ L_comp.getD s 0 = c := by
     intro c hc
     rw [stripMarkBankPrefix_getD_ne_zero_iff YQ mXoff L_comp hb1 le_rfl
-      (by omega) (fun i hi h0 => by
+      (by wr_omega) (fun i hi h0 => by
         rw [hhb1_len]
         exact hL_lt_n _ (hYQ_lt _ (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)) h0),
       hhb1_iff c hc]
@@ -746,8 +746,8 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
     have he' : e < x.S.graph.m := he
     dsimp only [M_E]
     rw [flatStripEdgeMask_getD_ne_zero_iff x.S.graph mTxE M_V mBd he']
-    have hE_e : (e ∈ (Q_orig.paths[0]'(by omega)).edges ∨
-          e ∈ (Q_orig.paths[Q_orig.paths.length - 1]'(by omega)).edges ∨
+    have hE_e : (e ∈ (Q_orig.paths[0]'(by wr_omega)).edges ∨
+          e ∈ (Q_orig.paths[Q_orig.paths.length - 1]'(by wr_omega)).edges ∨
           ((x.S.graph.edges.getD e (0, 0)).1 ∈ (stripSubgraph SZ Q XQ YQ).verts ∧
            (x.S.graph.edges.getD e (0, 0)).2 ∈ (stripSubgraph SZ Q XQ YQ).verts ∧
            ((x.S.graph.edges.getD e (0, 0)).1 ∉ boundaryPathsVerts Q ∨
@@ -777,10 +777,10 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
             rcases List.mem_iff_getElem.mp heq with ⟨k, hk, rfl⟩
             have hjo := (hqi_path.2.2.2.2 ⟨k, hk⟩).2.2
             have hv1 : (Q_orig.paths[idx]'hidx).verts.getD k 0 ∈ (Q_orig.paths[idx]'hidx).verts := by
-              have hkl : k < (Q_orig.paths[idx]'hidx).verts.length := by have := hqi_path.2.2.1; omega
+              have hkl : k < (Q_orig.paths[idx]'hidx).verts.length := by have := hqi_path.2.2.1; wr_omega
               rw [List.getD_eq_getElem _ _ hkl]; exact List.getElem_mem hkl
             have hv2 : (Q_orig.paths[idx]'hidx).verts.getD (k + 1) 0 ∈ (Q_orig.paths[idx]'hidx).verts := by
-              have hkl : k + 1 < (Q_orig.paths[idx]'hidx).verts.length := by have := hqi_path.2.2.1; omega
+              have hkl : k + 1 < (Q_orig.paths[idx]'hidx).verts.length := by have := hqi_path.2.2.1; wr_omega
               rw [List.getD_eq_getElem _ _ hkl]; exact List.getElem_mem hkl
             have hpair_eq : x.S.graph.edges.getD ((Q_orig.paths[idx]'hidx).edges[k]'hk) (0, 0) =
                 x.S.graph.edge ⟨(Q_orig.paths[idx]'hidx).edges[k]'hk, he⟩ :=
@@ -799,8 +799,8 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
               intro v hv hvBd
               have hQlen' : Q.paths.length = Q_orig.paths.length := by simp [Q, canonicalLiftTx]
               have hidx' : idx < Q.paths.length := hQlen'.symm ▸ hidx
-              have h0' : 0 < Q.paths.length := by omega
-              have hl' : Q.paths.length - 1 < Q.paths.length := by omega
+              have h0' : 0 < Q.paths.length := by wr_omega
+              have hl' : Q.paths.length - 1 < Q.paths.length := by wr_omega
               have hvQ : v ∈ (Q.paths[idx]'hidx').verts := by
                 have heq : (Q.paths[idx]'hidx').verts = (Q_orig.paths[idx]'hidx).verts := by
                   simp only [Q, canonicalLiftTx, canonicalLiftPath, List.getElem_map]
@@ -813,15 +813,15 @@ private lemma ss_build_post {x : SubstripExtractInput} (hPre : SubstripExtractPr
               · have hneQ : Q.paths ≠ [] := List.ne_nil_of_length_pos h0'
                 have hqn_eq : qn = Q.paths[Q.paths.length - 1]'hl' := Option.some.inj (by rw [← hqn, List.getLast?_eq_getLast_of_ne_nil hneQ, List.getLast_eq_getElem])
                 have hdisj := hPl.1.2.1 ⟨idx, hidx'⟩ ⟨Q.paths.length - 1, hl'⟩
-                  (fun h => hl (by have hval : idx = Q.paths.length - 1 := congrArg Fin.val h; omega)) v
+                  (fun h => hl (by have hval : idx = Q.paths.length - 1 := congrArg Fin.val h; wr_omega)) v
                 exact hdisj hvQ (hqn_eq ▸ hvn)
             exact ⟨hq_in_Vst _ hends_in_q.1, hq_in_Vst _ hends_in_q.2, Or.inl (hq_not_Bd _ hends_in_q.1)⟩
       · exact Or.inr (Or.inr ⟨hMV1.mp h1, hMV2.mp h2,
           h3.elim (fun h => Or.inl (fun hb => (hBd1.mpr hb) h))
                   (fun h => Or.inr (fun hb => (hBd2.mpr hb) h))⟩)
     · rintro (he0 | hen | ⟨h1, h2, h3⟩)
-      · exact Or.inl ⟨Q_orig.paths[0]'(by omega), List.getElem_mem _, he0⟩
-      · exact Or.inl ⟨Q_orig.paths[Q_orig.paths.length - 1]'(by omega), List.getElem_mem _, hen⟩
+      · exact Or.inl ⟨Q_orig.paths[0]'(by wr_omega), List.getElem_mem _, he0⟩
+      · exact Or.inl ⟨Q_orig.paths[Q_orig.paths.length - 1]'(by wr_omega), List.getElem_mem _, hen⟩
       · exact Or.inr ⟨hMV1.mpr h1, hMV2.mpr h2,
           h3.elim (fun h => Or.inl (by by_contra hnz; exact h (hBd1.mp hnz)))
                   (fun h => Or.inr (by by_contra hnz; exact h (hBd2.mp hnz)))⟩
@@ -897,8 +897,8 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   have hPloY : Plo.last ∈ Y := hPre.holds.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hYord : Y.idxOf Phi.last ≤ Y.idxOf Plo.last := hPre.holds.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hGenc_len : S.graph.encode.length = 2 + (m + m) := ss_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by omega) = n := rfl
-  have hG1 : S.graph.encode[1]'(by omega) = m := rfl
+  have hG0 : S.graph.encode[0]'(by wr_omega) = n := rfl
+  have hG1 : S.graph.encode[1]'(by wr_omega) = m := rfl
   have hwsfit' : ws + (8 * n + 3 * m + 10) < 2 ^ w := by simpa [stripExtractSpace, n, m] using hwsfit
   -- Unpack output blocks and workspace
   sep_apply (show Assn.block xqOut sLen = ⨆ oldXQ : List ℕ, ⌜oldXQ.length = sLen⌝ * Assn.list xqOut oldXQ from rfl)
@@ -927,10 +927,10 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   sep_apply hhdr_blk
   -- 1. `markSliceP`
   have hmark := hbox.hmark
-  have h_bd_eq : ws + n + m = mBd := by omega
-  have h_e4_eq : mBd + n + n = e4 := by omega
-  have h_pCO_eq : e4 + 4 + 4 = pCO := by omega
-  have h_hb_eq : pCO + (4 * n + m + m + 2) = hitBank := by omega
+  have h_bd_eq : ws + n + m = mBd := by wr_omega
+  have h_e4_eq : mBd + n + n = e4 := by wr_omega
+  have h_pCO_eq : e4 + 4 + 4 = pCO := by wr_omega
+  have h_hb_eq : pCO + (4 * n + m + m + 2) = hitBank := by wr_omega
   rw [h_bd_eq, h_e4_eq, h_pCO_eq, h_hb_eq]
   sep_apply (show Assn.free ws n = Assn.list ws (List.replicate n 0) from rfl)
   sep_apply (show Assn.free (ws + n) m = Assn.list (ws + n) (List.replicate m 0) from rfl)
@@ -939,9 +939,9 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   sep_apply (show Assn.free hitBank n = Assn.list hitBank (List.replicate n 0) from rfl)
   sep_step from (P, lo, hi, List.replicate n 0, List.replicate m 0, List.replicate n 0)
   clear hmark
-  set mTxV_L := flatMarkPathsVerts ((P.paths.drop lo).take (hi - lo)) (List.replicate n 0)
-  set mTxE_L := flatMarkPathsEdges ((P.paths.drop lo).take (hi - lo)) (List.replicate m 0)
-  set mBd_L := flatMarkPathsVerts [Plo, Phi] (List.replicate n 0)
+  wr_set mTxV_L := flatMarkPathsVerts ((P.paths.drop lo).take (hi - lo)) (List.replicate n 0)
+  wr_set mTxE_L := flatMarkPathsEdges ((P.paths.drop lo).take (hi - lo)) (List.replicate m 0)
+  wr_set mBd_L := flatMarkPathsVerts [Plo, Phi] (List.replicate n 0)
   have hmTxV_len : mTxV_L.length = n := by rw [flatMarkPathsVerts_length, List.length_replicate]
   have hmTxE_len : mTxE_L.length = m := by rw [flatMarkPathsEdges_length, List.length_replicate]
   have hmBd_len : mBd_L.length = n := by rw [flatMarkPathsVerts_length, List.length_replicate]
@@ -959,13 +959,13 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   have hunion := hbox.hunion
   sep_step from (mBd_L, M_Z, List.replicate n 0)
   clear hunion
-  set mXoff_L := flatUnionMask n mBd_L M_Z
+  wr_set mXoff_L := flatUnionMask n mBd_L M_Z
   have hmXoff_eq : flatUnionMask mBd_L.length mBd_L M_Z = mXoff_L := by rw [hmBd_len]
   rw [hmXoff_eq]
   have hmXoff_len : mXoff_L.length = n := flatUnionMask_length n mBd_L M_Z
   -- 4. `compOffP(o, nb, n, mXoff, pCO)`
   sep_apply (show Assn.free pCO (4 * n + m + m + 2) = Assn.free pCO (4 * n + 2 * m + 2 + 0) by
-    congr 1; dsimp only [n, m]; omega)
+    congr 1; dsimp only [n, m]; wr_omega)
   have hco := hbox.hco
   unfold compOffSpec compOffAssn Assn.tank at hco
   sep_step from (S.graph, mXoff_L, 0) with hCO hstCO
@@ -985,24 +985,24 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   have hL_lt_n : ∀ s < n, mXoff_L.getD s 0 = 0 → L.getD s 0 < n := fun s hs h0 => by
     have hnot : s ∉ Wram.markSet mXoff_L := fun hm => hm.2 h0
     have h1 := hCO.2.2.2.1 s hs hnot
-    omega
+    wr_omega
   have hXQ_lt : ∀ s ∈ XQ, s < n := fun s hs => hXlt s ((subSlice_sublist X _ _).subset hs)
   have hYQ_lt : ∀ s ∈ YQ, s < n := fun s hs => hYlt s ((subSlice_sublist Y _ _).subset hs)
   have hXQ_L : ∀ s ∈ XQ, mXoff_L.getD s 0 = 0 → L.getD s 0 < n := fun s hs => hL_lt_n s (hXQ_lt s hs)
   have hYQ_L : ∀ s ∈ YQ, mXoff_L.getD s 0 = 0 → L.getD s 0 < n := fun s hs => hL_lt_n s (hYQ_lt s hs)
   have hmb := hbox.hmb
   sep_step from (XQ, mXoff_L, L, List.replicate n 0)
-  set hb1 := stripMarkBankPrefix XQ mXoff_L L (List.replicate n 0) XQ.length
+  wr_set hb1 := stripMarkBankPrefix XQ mXoff_L L (List.replicate n 0) XQ.length
   have hhb1_len : hb1.length = n := by rw [stripMarkBankPrefix_length, List.length_replicate]
   sep_step from (YQ, mXoff_L, L, hb1)
   clear hmb
-  set hb2 := stripMarkBankPrefix YQ mXoff_L L hb1 YQ.length
+  wr_set hb2 := stripMarkBankPrefix YQ mXoff_L L hb1 YQ.length
   have hhb2_len : hb2.length = n := by rw [stripMarkBankPrefix_length, hhb1_len]
   -- 6. `vertMaskP(mBd, mXoff, pCO, hitBank, mvOut, n)`
   have hvm := hbox.hvm
   sep_step from (mBd_L, mXoff_L, L, hb2, oldMV)
   clear hvm
-  set M_V := flatStripVertMask n mBd_L mXoff_L L hb2
+  wr_set M_V := flatStripVertMask n mBd_L mXoff_L L hb2
   have hMV_eq : flatStripVertMask mBd_L.length mBd_L mXoff_L L hb2 = M_V := by rw [hmBd_len]
   rw [hMV_eq]
   have hMV_len : M_V.length = n := flatStripVertMask_length n mBd_L mXoff_L L hb2
@@ -1010,18 +1010,18 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
   have hem := hbox.hem
   sep_step from (S.graph, mTxE_L, M_V, mBd_L, oldME)
   clear hem hbox
-  set M_E := flatStripEdgeMask S.graph mTxE_L M_V mBd_L
+  wr_set M_E := flatStripEdgeMask S.graph mTxE_L M_V mBd_L
   -- Collapse tail blocks & workspace
   have hxq_tail : Assn.list (xqOut + XQ.length) (oldXQ.drop XQ.length) ≤
-      Assn.block (xqOut + XQ.length) (sLen - XQ.length) := Assn.list_le_block (by simp; omega)
+      Assn.block (xqOut + XQ.length) (sLen - XQ.length) := Assn.list_le_block (by simp; wr_omega)
   have hyq_tail : Assn.list (yqOut + YQ.length) (oldYQ.drop YQ.length) ≤
-      Assn.block (yqOut + YQ.length) (sLen - YQ.length) := Assn.list_le_block (by simp; omega)
+      Assn.block (yqOut + YQ.length) (sLen - YQ.length) := Assn.list_le_block (by simp; wr_omega)
   sep_apply hxq_tail
   sep_apply hyq_tail
   have hws_back := ss_ws_collapse ws n m numComp hnum_le hmTxV_len hmTxE_len hmBd_len hmXoff_len
     hLlen hstCO hhb2_len Plo.first Plo.last Phi.first Phi.last
   dsimp only at hws_back
-  have h_hb_eq2 : pCO + 4 * n + m + m + 2 = hitBank := by omega
+  have h_hb_eq2 : pCO + 4 * n + m + m + 2 = hitBank := by wr_omega
   rw [h_bd_eq, h_e4_eq, h_pCO_eq, h_hb_eq2] at hws_back
   sep_apply hws_back
   have hPost : SubstripExtractPost ⟨S, Z, X, Y, P, lo, hi, M_Z, sLen⟩ M_V M_E :=
@@ -1032,7 +1032,7 @@ theorem stripExtractSubstrip_meets {w : ℕ} {prog : Program}
     | (rw [hmXoff_len]; exact hYQ_lt)
     | (rw [hhb1_len]; exact hYQ_L)
     | (rw [hmBd_len, hhb2_len]; exact hL_lt_n)
-    | (dsimp only [stripExtractCost, stripExtractSpace, n, m] at *; omega)
+    | (dsimp only [stripExtractCost, stripExtractSpace, n, m] at *; wr_omega)
 
 /-! ## 4. Bundled deterministic module `stripSubstripCoreMod` -/
 
@@ -1099,7 +1099,7 @@ theorem stripSubstripCoreMod_deterministic :
         x ∈ (renameModule (fun s => pre ++ s) m).names → x.toList.take 9 = pre.toList := by
       intro pre m x hlen hx
       rcases ss_mem_renameModule_names.mp hx with ⟨t, _, rfl⟩
-      rw [String.toList_append, List.take_append_of_le_length (by omega), ← hlen, List.take_length]
+      rw [String.toList_append, List.take_append_of_le_length (by wr_omega), ← hlen, List.take_length]
     refine List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨List.nodup_append.mpr ⟨hTop, hSH, ?_⟩, hTX, ?_⟩, hHP, ?_⟩
     · intro x hx y hy heq; subst heq
       have h1 := hpre9 "sc_ss_sh_" _ x (by decide) hy

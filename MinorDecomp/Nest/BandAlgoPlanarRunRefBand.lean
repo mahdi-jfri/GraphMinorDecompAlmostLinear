@@ -115,7 +115,7 @@ private lemma refBand_free_split3 (hp sA sB : ℕ) :
       Assn.free hp 28 * Assn.free (hp + 28) sA * Assn.free (hp + 28 + sA) sB := by
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
-  rw [show hp + 28 + sA = hp + (28 + sA) by omega, hjoin, hjoin]
+  rw [show hp + 28 + sA = hp + (28 + sA) by wr_omega, hjoin, hjoin]
 
 private theorem lpRunRefBand_core_meets {w : ℕ} {p : Program} {fn partAP partBP : ℕ}
     (hp : p.procs[fn]? = some (lpRunRefBand partAP partBP))
@@ -136,7 +136,7 @@ private theorem lpRunRefBand_core_meets {w : ℕ} {p : Program} {fn partAP partB
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (le_iSup_of_le ptRef (le_iSup_of_le surfCh le_rfl)) le_rfl)
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 private lemma refBandCropTabs_perm
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15

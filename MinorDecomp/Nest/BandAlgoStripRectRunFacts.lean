@@ -91,9 +91,9 @@ move its statement to the boundaries `XQ`, `YQd` and to the paths `rail1`, `rail
 by `bandRect_rimRend`. -/
 theorem cutFacts_of (h : BandStripFacts x) : x.CutFacts := by
   obtain ⟨st, hst⟩ := h.strip
-  have hm : 4 ≤ 8 * x.n := by have := h.hn; omega
-  have h1 : st.rails ⟨1, by omega⟩ = x.rail1 := rails_eq hst _
-  have hR2 : st.rails ⟨8 * x.n - 2, by omega⟩ = x.railR := rails_eq hst _
+  have hm : 4 ≤ 8 * x.n := by have := h.hn; wr_omega
+  have h1 : st.rails ⟨1, by wr_omega⟩ = x.rail1 := rails_eq hst _
+  have hR2 : st.rails ⟨8 * x.n - 2, by wr_omega⟩ = x.railR := rails_eq hst _
   have hk : ∀ k : Fin (8 * x.n), st.rails k = x.railsG.getD k.1 ⟨[], []⟩ := rails_eq hst
   have hX : st.X' = x.sp.XQ := hst.hX
   have hY : st.Y' = x.YQd := hst.hY
@@ -116,17 +116,17 @@ theorem cutFacts_of (h : BandStripFacts x) : x.CutFacts := by
     intro p
     dsimp only [MtrG, cs1G, Sst] at p
     dsimp only [MrimH, csTrH, MtrG, cs1G, Sst]; exact hrim
-  have hp1 := hpull ⟨1, by omega⟩
-  have hpR := hpull ⟨8 * x.n - 2, by omega⟩
-  simp only [List.getD_eq_getElem _ _ (by simp [railsG]; omega : 1 < x.railsG.length),
-    List.getD_eq_getElem _ _ (by simp [railsG]; omega : 8 * x.n - 2 < x.railsG.length)] at hp1 hpR
+  have hp1 := hpull ⟨1, by wr_omega⟩
+  have hpR := hpull ⟨8 * x.n - 2, by wr_omega⟩
+  simp only [List.getD_eq_getElem _ _ (by simp [railsG]; wr_omega : 1 < x.railsG.length),
+    List.getD_eq_getElem _ _ (by simp [railsG]; wr_omega : 8 * x.n - 2 < x.railsG.length)] at hp1 hpR
   refine ⟨⟨hOut, hf1', hftr', hrim' hftr'⟩, hSst, hs4, ?_, ?_, fun g => ?_, fun g => ?_,
     fun g => ?_⟩
   · dsimp only [pullR, railR, vInvT, eInvT, origV, origE, Sst]
-    rw [List.getD_eq_getElem _ _ (by simp [railsG]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [railsG]; wr_omega)]
     exact hpR
   · dsimp only [rail1, vInvT, eInvT, origV, origE, Sst]
-    rw [List.getD_eq_getElem _ _ (by simp [railsG]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [railsG]; wr_omega)]
     exact hp1
   all_goals
     obtain ⟨gO, gf1, gtr, grim⟩ := g
@@ -149,23 +149,23 @@ order of the paths, and their last ends a sublist of `YQd` in the reverse order.
 theorem banks_of (h : BandStripFacts x) :
     x.i1 < x.iR ∧ x.iR < x.sp.XQ.length ∧ x.jR < x.j1 ∧ x.j1 < x.YQd.length := by
   obtain ⟨st, hst⟩ := h.strip
-  have hm : 4 ≤ 8 * x.n := by have := h.hn; omega
-  have h1 : st.rails ⟨1, by omega⟩ = x.rail1 := rails_eq hst _
-  have hR2 : st.rails ⟨8 * x.n - 2, by omega⟩ = x.railR := rails_eq hst _
+  have hm : 4 ≤ 8 * x.n := by have := h.hn; wr_omega
+  have h1 : st.rails ⟨1, by wr_omega⟩ = x.rail1 := rails_eq hst _
+  have hR2 : st.rails ⟨8 * x.n - 2, by wr_omega⟩ = x.railR := rails_eq hst _
   have hX : st.X' = x.sp.XQ := hst.hX
   have hY : st.Y' = x.YQd := hst.hY
   have hi := Wall.sublist_idxOf_lt st.hX'_sub st.hX'_nd (i := 1) (j := 8 * x.n - 2)
-    (by simp; omega) (by simp; omega) (by omega)
+    (by simp; wr_omega) (by simp; wr_omega) (by wr_omega)
   have hj := Wall.sublist_idxOf_lt st.hY'_sub st.hY'_nd
-    (i := 8 * x.n - 1 - (8 * x.n - 2)) (j := 8 * x.n - 1 - 1) (by simp; omega) (by simp; omega)
-    (by omega)
+    (i := 8 * x.n - 1 - (8 * x.n - 2)) (j := 8 * x.n - 1 - 1) (by simp; wr_omega) (by simp; wr_omega)
+    (by wr_omega)
   simp only [List.getElem_reverse, List.length_ofFn, List.getElem_ofFn] at hi hj
-  have e1 : 8 * x.n - 1 - (8 * x.n - 1 - (8 * x.n - 2)) = 8 * x.n - 2 := by omega
-  have e2 : 8 * x.n - 1 - (8 * x.n - 1 - 1) = 1 := by omega
+  have e1 : 8 * x.n - 1 - (8 * x.n - 1 - (8 * x.n - 2)) = 8 * x.n - 2 := by wr_omega
+  have e2 : 8 * x.n - 1 - (8 * x.n - 1 - 1) = 1 := by wr_omega
   simp only [e1, e2] at hj
-  have hxR : (st.rails ⟨8 * x.n - 2, by omega⟩).first ∈ st.X' :=
+  have hxR : (st.rails ⟨8 * x.n - 2, by wr_omega⟩).first ∈ st.X' :=
     st.hX'_sub.subset (List.mem_ofFn.mpr ⟨_, rfl⟩)
-  have hy1 : (st.rails ⟨1, by omega⟩).last ∈ st.Y' :=
+  have hy1 : (st.rails ⟨1, by wr_omega⟩).last ∈ st.Y' :=
     st.hY'_sub.subset (List.mem_reverse.mpr (List.mem_ofFn.mpr ⟨_, rfl⟩))
   rw [h1, hR2, hX] at hi
   rw [hR2, hX] at hxR
@@ -180,9 +180,9 @@ theorem marks_of (h : BandStripFacts x) :
       (∀ v ∈ x.railR.verts, x.sp.M_V.getD v 0 ≠ 0) ∧
       (∀ e ∈ x.railR.edges, x.sp.M_E.getD e 0 ≠ 0) := by
   obtain ⟨st, hst⟩ := h.strip
-  have hm : 4 ≤ 8 * x.n := by have := h.hn; omega
-  have h1 : st.rails ⟨1, by omega⟩ = x.rail1 := rails_eq hst _
-  have hR2 : st.rails ⟨8 * x.n - 2, by omega⟩ = x.railR := rails_eq hst _
+  have hm : 4 ≤ 8 * x.n := by have := h.hn; wr_omega
+  have h1 : st.rails ⟨1, by wr_omega⟩ = x.rail1 := rails_eq hst _
+  have hR2 : st.rails ⟨8 * x.n - 2, by wr_omega⟩ = x.railR := rails_eq hst _
   refine ⟨fun v hv => ?_, fun e he => ?_, fun v hv => ?_, fun e he => ?_⟩
   · rw [← h1] at hv; exact ((hst.hV v).mp (st.hrails_V _ v hv)).2
   · rw [← h1] at he; exact ((hst.hE e).mp (st.hrails_E _ e he)).2

@@ -53,7 +53,7 @@ lemma l107HostListArray_extract (ptrs : List ℕ) (xss : List (List ℕ))
       | zero => rfl
       | succ k =>
         simp only [List.length_cons, Nat.add_right_cancel_iff] at hlen
-        have hk : k < ps.length := by simp at hval; omega
+        have hk : k < ps.length := by simp at hval; wr_omega
         have hrest := ih xss hlen ⟨k, hk⟩
         simp only [l107HostListArray, List.zip_cons_cons, List.map_cons, List.prod_cons,
           List.eraseIdx_cons_succ, List.getElem_cons_succ] at hrest ⊢
@@ -73,11 +73,11 @@ public lemma l107HostCell_split (c : Cell) :
     c.encode = encList c.ports ++ encList c.verts ++ encList c.edges ++ [c.face] := rfl
 
 public lemma l107HostMap_encode_len (M : NodeMap) : M.encode.length = 1 + 4 * M.F := by
-  simp [NodeMap.encode, Map.encode]; omega
+  simp [NodeMap.encode, Map.encode]; wr_omega
 
 public lemma l107Host_encode_len (H : Rendition) :
     H.encode.length = 4 + 4 * H.map.F + (H.cells.flatMap Cell.encode).length := by
-  simp [Rendition.encode, l107HostMap_encode_len]; omega
+  simp [Rendition.encode, l107HostMap_encode_len]; wr_omega
 
 public lemma l107Host_cells_length_le_flatMap (cs : List Cell) :
     cs.length ≤ (cs.flatMap Cell.encode).length := by
@@ -85,7 +85,7 @@ public lemma l107Host_cells_length_le_flatMap (cs : List Cell) :
   | nil => simp
   | cons c cs ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Cell.encode, encList]
-    omega
+    wr_omega
 
 /-! ## 1. `l107HostBuildHoleMap` -/
 
@@ -151,7 +151,7 @@ public theorem l107HostBuildHoleMap_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for (fun o (hOld : ℕ) =>
     ⟨[k, pHoles, pHoleMap, o, hOld], o ≤ k, 24 * (k - o) + 12,
      [Assn.list pHoles holesL, Assn.list pHoleMap (prefMap o)]⟩) with hOld
-  · have ho : o < k := by omega
+  · have ho : o < k := by wr_omega
     let fo : Fin k := ⟨o, ho⟩
     have hget : holesL[o]'(by simp [holesL, ho]) = (hole fo).1 := by
       simp [holesL, fo]
@@ -174,11 +174,11 @@ public theorem l107HostBuildHoleMap_meets {w : ℕ} {p : Program} {f : ℕ}
         have hiff : (∃ o' : Fin k, o'.1 < o ∧ hole o' = ⟨j, hj'⟩) ↔
             (∃ o' : Fin k, o'.1 < o + 1 ∧ hole o' = ⟨j, hj'⟩) := by
           constructor
-          · rintro ⟨o', h1, h2⟩; exact ⟨o', by omega, h2⟩
+          · rintro ⟨o', h1, h2⟩; exact ⟨o', by wr_omega, h2⟩
           · rintro ⟨o', h1, h2⟩
             have hne : o' ≠ fo := fun h => heq (by rw [← h]; exact (congrArg Fin.val h2).symm)
             have hne' : o'.1 ≠ o := fun h => hne (Fin.ext h)
-            exact ⟨o', by omega, h2⟩
+            exact ⟨o', by wr_omega, h2⟩
         by_cases hex : ∃ o' : Fin k, o'.1 < o ∧ hole o' = ⟨j, hj'⟩
         · have hex' := hiff.mp hex
           rw [dite_eq_left hex, dite_eq_left hex']
@@ -224,10 +224,10 @@ public theorem l107HostAddLoopMap_encode (M : NodeMap) (x : Fin M.F) :
     · rw [List.getElem_append_left (by simp [hlt]), List.getElem_ofFn]
       change (M.toMap.extT0 ⟨i, hi⟩).1 = (M.t0 ⟨i, hlt⟩).1
       simp [Map.extT0, hlt, Map.oldFlag]
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_ofFn]
       change (M.toMap.extT0 ⟨i, hi⟩).1 = _
-      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by omega
+      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl <;>
         simp [Map.extT0, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
   have ht1 : List.ofFn (fun z : Fin (l107ChildAddLoopMap M x).F =>
@@ -257,10 +257,10 @@ public theorem l107HostAddLoopMap_encode (M : NodeMap) (x : Fin M.F) :
         · have hi1 : i ≠ (M.t1 x).1 := fun h => h1x (Fin.ext h)
           rw [ite_eq_right h1x, List.getElem_set_ne (Ne.symm hi1), List.getElem_ofFn]
           rfl
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_set, List.length_ofFn]
       change ((M.toMap.addLoop x).t1 ⟨i, hi⟩).1 = _
-      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by omega
+      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl <;>
         simp [Map.addLoop, Map.oldFlag, Map.newFlag2, Map.newFlag3]
   have ht2 : List.ofFn (fun z : Fin (l107ChildAddLoopMap M x).F =>
@@ -274,10 +274,10 @@ public theorem l107HostAddLoopMap_encode (M : NodeMap) (x : Fin M.F) :
     · rw [List.getElem_append_left (by simp [hlt]), List.getElem_ofFn]
       change (M.toMap.extT2 ⟨i, hi⟩).1 = (M.t2 ⟨i, hlt⟩).1
       simp [Map.extT2, hlt, Map.oldFlag]
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_ofFn]
       change (M.toMap.extT2 ⟨i, hi⟩).1 = _
-      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by omega
+      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl <;>
         simp [Map.extT2, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
   have hlab : List.ofFn (fun z : Fin (l107ChildAddLoopMap M x).F =>
@@ -292,9 +292,9 @@ public theorem l107HostAddLoopMap_encode (M : NodeMap) (x : Fin M.F) :
       change labCode ((BaseMap.addLoop ⟨M, fun _ => false⟩ x).lab ⟨i, hi⟩) = _
       simp only [hlt, labCode, dite_eq_left]
       rfl
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_ofFn]
-      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by omega
+      have hcases : i = M.F ∨ i = M.F + 1 ∨ i = M.F + 2 ∨ i = M.F + 3 := by wr_omega
       rcases hcases with rfl | rfl | rfl | rfl <;>
         (simp [l107ChildAddLoopMap, labCode]; rfl)
   simp only [NodeMap.encode, Map.encode, List.cons_append, List.nil_append, List.append_assoc]
@@ -400,7 +400,7 @@ public theorem l107HostEmitMapAndHdr_meets {w : ℕ} {p : Program} {f copyP : �
     rw [l107HostMap_split H, List.append_assoc _ (H.cells.flatMap Cell.encode) [H.center]]
     simp only [Assn.list_append, List.length_append, List.length_ofFn, List.length_cons,
       List.length_nil]
-    repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; omega))
+    repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; wr_omega))
   have hdst_split : Assn.free pDst (H.map.encode.length + 18) =
       Assn.list pDst [0] *
       Assn.list (pDst + 1) (List.replicate F 0) * Assn.list (pDst + 1 + F) [0, 0, 0, 0] *
@@ -411,10 +411,10 @@ public theorem l107HostEmitMapAndHdr_meets {w : ℕ} {p : Program} {f copyP : �
       Assn.list (pDst + 1 + 3 * (F + 4)) (List.replicate F 0) *
         Assn.list (pDst + 1 + 3 * (F + 4) + F) [0, 0, 0, 0] *
       Assn.list (pDst + 1 + 4 * (F + 4)) [0, 0] := by
-    rw [hmLen, show 1 + 4 * F + 18 = 1 + F + 4 + F + 4 + F + 4 + F + 4 + 2 by omega]
+    rw [hmLen, show 1 + 4 * F + 18 = 1 + F + 4 + F + 4 + F + 4 + F + 4 + 2 by wr_omega]
     simp only [Assn.free_add']
     simp only [Assn.free]
-    repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; omega))
+    repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; wr_omega))
   have ht1x_g : t1L.getD H.outer 0 = (H.map.t1 outF).1 := by
     dsimp only [t1L]; rw [List.getD_eq_getElem _ _ (by simp; exact hout_lt), List.getElem_ofFn]
   have hlx_g : labL.getD H.outer 0 = labCode (H.map.lab outF) := by
@@ -424,8 +424,8 @@ public theorem l107HostEmitMapAndHdr_meets {w : ℕ} {p : Program} {f copyP : �
   sep_step; (try subst F_1); simp only [List.getElem_cons_zero]
   sep_step; sep_step; sep_step; sep_step
   (try subst F4); (try subst f2); (try subst f3); (try subst f4)
-  rw [show F + F = 2 * F by omega, show 2 * F + F = 3 * F by omega,
-      show 3 * F + F = 4 * F by omega]
+  rw [show F + F = 2 * F by wr_omega, show 2 * F + F = 3 * F by wr_omega,
+      show 3 * F + F = 4 * F by wr_omega]
   have ht0L : t0L.length = F := by simp [t0L]
   have ht1L : t1L.length = F := by simp [t1L]
   have ht2L : t2L.length = F := by simp [t2L]
@@ -444,15 +444,15 @@ public theorem l107HostEmitMapAndHdr_meets {w : ℕ} {p : Program} {f copyP : �
   sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; (try subst pos)
   -- t2
-  rw [show pDst + 1 + (F + 4) + (F + 4) = pDst + 1 + 2 * (F + 4) by omega]
+  rw [show pDst + 1 + (F + 4) + (F + 4) = pDst + 1 + 2 * (F + 4) by wr_omega]
   sep_step from ((t2L, List.replicate F 0) : List ℕ × List ℕ)
   sep_step; sep_step; sep_step; sep_step; sep_step; (try subst pos)
   -- lab
-  rw [show pDst + 1 + 2 * (F + 4) + (F + 4) = pDst + 1 + 3 * (F + 4) by omega]
+  rw [show pDst + 1 + 2 * (F + 4) + (F + 4) = pDst + 1 + 3 * (F + 4) by wr_omega]
   sep_step from ((labL, List.replicate F 0) : List ℕ × List ℕ)
   sep_step; sep_step; sep_step; sep_step; sep_step; (try subst pos)
   -- outer, nc + 1
-  rw [show pDst + 1 + 3 * (F + 4) + (F + 4) = pDst + 1 + 4 * (F + 4) by omega]
+  rw [show pDst + 1 + 3 * (F + 4) + (F + 4) = pDst + 1 + 4 * (F + 4) by wr_omega]
   sep_step; sep_step
   -- Re-merge host and dst
   sep_apply hhost_split.symm
@@ -474,15 +474,15 @@ public theorem l107HostEmitMapAndHdr_meets {w : ℕ} {p : Program} {f copyP : �
       List.length_nil, List.length_ofFn, List.length_set, List.length_append, Nat.add_assoc,
       mul_assoc]
     dsimp only [F, t0L, t1L, t2L, labL, outF, labCode]
-    refine congrArg₂ (· * ·) rfl (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg (Assn.list · _) (by omega))))))))))
+    refine congrArg₂ (· * ·) rfl (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg (Assn.list · _) (by wr_omega))))))))))
   sep_apply hdst_merge
   sep_step
 
@@ -605,7 +605,7 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_step; (try subst hit); rw [hhmGet]
   sep_step
   · have hno : ¬ ∃ o : Fin k, hole o = i := by
-      intro hex; rw [dite_eq_left hex] at hcond; omega
+      intro hex; rw [dite_eq_left hex] at hcond; wr_omega
     have hhole_none : HostFill.holeOf hole i = none := by
       rcases h : HostFill.holeOf hole i with _ | o
       · rfl
@@ -621,9 +621,9 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     sep_step
     sep_step
     · exact congrArg Cell.encode hcout_eq.symm
-    · dsimp only [c]; omega
+    · dsimp only [c]; wr_omega
   · have hex : ∃ o : Fin k, hole o = i := by
-      by_contra hno; rw [dite_eq_right hno] at hcond; omega
+      by_contra hno; rw [dite_eq_right hno] at hcond; wr_omega
     let o : Fin k := hex.choose
     have ho_eq : hole o = i := hex.choose_spec
     have hhole_some : HostFill.holeOf hole i = some o := by
@@ -637,7 +637,7 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     let vl := (l107ChildSetList G.n (Vh o)).length
     let el := (l107ChildSetList G.m (Eh o)).length
     have hcout_len : cOut.encode.length = (1 + c.ports.length) + 1 + vl + 1 + el + 1 := by
-      rw [hcout_eq]; simp [Cell.encode, encList, vl, el]; omega
+      rw [hcout_eq]; simp [Cell.encode, encList, vl, el]; wr_omega
     have hcp_eq : H.cells[i].ports.length = c.ports.length := rfl
     have hcenc_eq : H.cells[i].encode.length = c.encode.length := rfl
     have hcl_out_eq : (l107HostOutCell G H hole Vh Eh i).encode.length = cOut.encode.length := rfl
@@ -646,7 +646,7 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         Assn.list (pSrc + (1 + c.ports.length)) (encList c.verts ++ encList c.edges ++ [c.face]) := by
       rw [l107HostCell_split c, List.append_assoc, List.append_assoc, Assn.list_append,
         ← List.append_assoc]
-      congr 2; simp [encList]; omega
+      congr 2; simp [encList]; wr_omega
     have hdst_split : Assn.free pDst cOut.encode.length =
         Assn.list pDst (List.replicate (1 + c.ports.length) 0) *
         Assn.list (pDst + (1 + c.ports.length)) [0] *
@@ -656,9 +656,9 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         Assn.list (pDst + (1 + c.ports.length) + 1 + vl + 1 + el) [0] := by
       rw [hcout_len, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
       simp only [Assn.free]
-      repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; omega))
-    have hvSplit := l107HostListArray_extract vPtrs vLists (by simp [vLists, hvPL]) ⟨o.1, by omega⟩
-    have heSplit := l107HostListArray_extract ePtrs eLists (by simp [eLists, hePL]) ⟨o.1, by omega⟩
+      repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; wr_omega))
+    have hvSplit := l107HostListArray_extract vPtrs vLists (by simp [vLists, hvPL]) ⟨o.1, by wr_omega⟩
+    have heSplit := l107HostListArray_extract ePtrs eLists (by simp [eLists, hePL]) ⟨o.1, by wr_omega⟩
     have hvList_get : vLists[o.1]'(by simp [vLists]) = l107ChildSetList G.n (Vh o) := by
       simp [vLists]
     have heList_get : eLists[o.1]'(by simp [eLists]) = l107ChildSetList G.m (Eh o) := by
@@ -672,13 +672,13 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     have heLen_get : (List.map List.length (List.ofFn fun o' : Fin k => l107ChildSetList G.m (Eh o')))[o.1]'(by simp) = el := by
       simp [el]
     have hpLen_le : 1 + H.cells[i].ports.length ≤ H.cells[i].encode.length := by
-      simp [Cell.encode, encList]; omega
+      simp [Cell.encode, encList]; wr_omega
     rw [hhit_eq]
     sep_apply hsrc_split; sep_apply hdst_split; sep_apply hvSplit; sep_apply heSplit
     sep_step; sep_step; (try subst o_1)
     sep_step; sep_step; (try subst pW)
     have hports_len : (encList c.ports).length = 1 + H.cells[i].ports.length := by
-      simp [encList, c]; omega
+      simp [encList, c]; wr_omega
     sep_step
     sep_step from ((encList c.ports, List.replicate (1 + c.ports.length) 0) : List ℕ × List ℕ)
     sep_step; sep_step; (try subst dstPos)
@@ -709,9 +709,9 @@ public theorem l107HostEmitOneCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       simp only [Cell.encode, encList, List.cons_append, List.append_assoc, Assn.list_append,
         Assn.list_cons, Assn.list_nil, List.set_cons_zero, mul_one, mul_assoc]
       simp only [vl, el]
-      repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; omega))
+      repeat (first | rfl | (apply congrArg₂ (· * ·)) | (congr 1; wr_omega))
     sep_apply hdst_merge
-    rw [show dstPos = pDst + cOut.encode.length by rw [hdstPos, hcout_len]; dsimp only [c]; omega]
+    rw [show dstPos = pDst + cOut.encode.length by rw [hdstPos, hcout_len]; dsimp only [c]; wr_omega]
     sep_step
 
 

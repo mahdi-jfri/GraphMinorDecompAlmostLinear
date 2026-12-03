@@ -207,14 +207,14 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
   have hCG' := hCG hw2
   have hMap' := hMap hw2
   dsimp only [lbSplitChildCost]
-  set keptV := ascCompactList x.G.n x.vMask
-  set keptE := ascCompactList x.G.m x.eMask
+  wr_set keptV := ascCompactList x.G.n x.vMask
+  wr_set keptE := ascCompactList x.G.m x.eMask
   have hKV_le : keptV.length ≤ x.G.n := by
     dsimp only [keptV, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp)
   have hKE_le : keptE.length ≤ x.G.m := by
     dsimp only [keptE, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp)
   have hKE_le' : (ascCompactList x.G.m x.eMask).length ≤ x.G.m := hKE_le
-  have hsplitGOut := free_split_le pGOut (2 + 2 * keptE.length) (2 + 2 * x.G.m) (by omega)
+  have hsplitGOut := free_split_le pGOut (2 + 2 * keptE.length) (2 + 2 * x.G.m) (by wr_omega)
   have hfreeMeta : Assn.free pMeta 4 = Assn.list pMeta [0, 0, 0, 0] := by simp [Assn.free]
   sep_apply hsplitGOut; sep_apply hfreeMeta
   sep_step from (⟨x.A, x.Γ, x.f_side, x.rTank⟩ : PeelMapInput)
@@ -228,17 +228,17 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
     have h0_lt := List.idxOf_lt_length_of_mem hmem0
     by_contra hne
     have hlt := List.pairwise_iff_getElem.mp hsort 0 (keptV.idxOf 0)
-      (List.length_pos_of_mem hmem0) h0_lt (by omega)
+      (List.length_pos_of_mem hmem0) h0_lt (by wr_omega)
     rw [List.getElem_idxOf h0_lt] at hlt
-    omega
-  set vInv0 : List ℕ := if 0 < x.G.n then inv.set 0 0 else inv
+    wr_omega
+  wr_set vInv0 : List ℕ := if 0 < x.G.n then inv.set 0 0 else inv
   have hvInv0_len : vInv0.length = x.G.n := by
     dsimp only [vInv0]; split_ifs <;> simp [h_4]
   have hvInv0_get0 : vInv0.getD 0 0 = 0 := by
     dsimp only [vInv0]
     split_ifs with h0
     · rw [List.getD_eq_getElem _ _ (by simp [h_4, h0]), List.getElem_set_self]
-    · rw [List.getD_eq_default _ _ (by omega)]
+    · rw [List.getD_eq_default _ _ (by wr_omega)]
   have hvInv0_spec : ∀ v < x.G.n, x.vMask.getD v 0 ≠ 0 → vInv0.getD v 0 = keptV.idxOf v := by
     intro v hv hmv
     dsimp only [vInv0]
@@ -246,8 +246,8 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
     · by_cases hv0 : v = 0
       · subst hv0
         rw [List.getD_eq_getElem _ _ (by simp [h_4, h0]), List.getElem_set_self, hidx0 h0 hmv]
-      · rw [List.getD_eq_getElem _ _ (by simp [h_4, hv]), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem inv 0 (by omega)]
+      · rw [List.getD_eq_getElem _ _ (by simp [h_4, hv]), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem inv 0 (by wr_omega)]
         exact h_5 v hv hmv
     · exact h_5 v hv hmv
   sep_step
@@ -266,17 +266,17 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
     sep_step from (⟨x.G, x.vMask, x.eMask, vInv0⟩ : CompactGraphInput)
     have hΩ_lt_inv : ∀ v ∈ (x.Ω_c.drop 0).take x.Ω_c.length, v < vInv0.length := fun v hv => by
       have hv' : v ∈ x.Ω_c := List.mem_of_mem_drop (List.mem_of_mem_take hv)
-      have := (hΩok v hv').1; omega
+      have := (hΩok v hv').1; wr_omega
     sep_step from (⟨x.Ω_c, 0, x.Ω_c.length, vInv0⟩ : MapIdxSliceInput)
-    set keptF := keptFlagsBySide x.A.toMap side
-    set M_c := concretePeelMap x.A (x.A.toMap.alignCycleToSide x.Γ x.f_side) keptF
+    wr_set keptF := keptFlagsBySide x.A.toMap side
+    wr_set M_c := concretePeelMap x.A (x.A.toMap.alignCycleToSide x.Γ x.f_side) keptF
     have hMc_le : M_c.F ≤ x.A.F := by
       dsimp only [M_c, concretePeelMap, keptF]
       rw [← keptFlagsPrefix_full]; exact keptFlagsPrefix_length_le x.A.toMap side x.A.F
     sep_apply (free_split_le pRelLab M_c.F x.A.F hMc_le)
     have hMc_labLt : ∀ z : Fin M_c.F, (M_c.lab z).getD 0 < vInv0.length := fun z => by
       change (x.A.lab keptF[z]).getD 0 < vInv0.length
-      have := hAlabLt keptF[z]; omega
+      have := hAlabLt keptF[z]; wr_omega
     have hMc_none : ∀ z : Fin M_c.F, M_c.lab z = none → vInv0.getD 0 0 = 0 := fun _ _ => hvInv0_get0
     sep_step from (M_c, vInv0)
     sep_step; sep_step; sep_step; sep_step
@@ -291,9 +291,9 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
       simp [hF', hn', hm', hgOutLen, M_c, keptV, keptE]
     rw [hsites_eq, hMetaEq]
     have hcost_cg : cropCompactGraphCost (ascCompactList x.G.m x.eMask).length ≤ cropCompactGraphCost x.G.m := by
-      dsimp only [cropCompactGraphCost]; omega
+      dsimp only [cropCompactGraphCost]; wr_omega
     have hcost_rel : rectRelabelLabCost M_c.F ≤ rectRelabelLabCost x.A.F := by
-      dsimp only [rectRelabelLabCost]; omega
+      dsimp only [rectRelabelLabCost]; wr_omega
     sep_step
   · -- Branch `¬ (0 < x.G.n)`: `inv = vInv0`.
     have hvInv0_eq : inv = vInv0 := by simp [vInv0, hcond]
@@ -310,17 +310,17 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
     sep_step from (⟨x.G, x.vMask, x.eMask, vInv0⟩ : CompactGraphInput)
     have hΩ_lt_inv : ∀ v ∈ (x.Ω_c.drop 0).take x.Ω_c.length, v < vInv0.length := fun v hv => by
       have hv' : v ∈ x.Ω_c := List.mem_of_mem_drop (List.mem_of_mem_take hv)
-      have := (hΩok v hv').1; omega
+      have := (hΩok v hv').1; wr_omega
     sep_step from (⟨x.Ω_c, 0, x.Ω_c.length, vInv0⟩ : MapIdxSliceInput)
-    set keptF := keptFlagsBySide x.A.toMap side
-    set M_c := concretePeelMap x.A (x.A.toMap.alignCycleToSide x.Γ x.f_side) keptF
+    wr_set keptF := keptFlagsBySide x.A.toMap side
+    wr_set M_c := concretePeelMap x.A (x.A.toMap.alignCycleToSide x.Γ x.f_side) keptF
     have hMc_le : M_c.F ≤ x.A.F := by
       dsimp only [M_c, concretePeelMap, keptF]
       rw [← keptFlagsPrefix_full]; exact keptFlagsPrefix_length_le x.A.toMap side x.A.F
     sep_apply (free_split_le pRelLab M_c.F x.A.F hMc_le)
     have hMc_labLt : ∀ z : Fin M_c.F, (M_c.lab z).getD 0 < vInv0.length := fun z => by
       change (x.A.lab keptF[z]).getD 0 < vInv0.length
-      have := hAlabLt keptF[z]; omega
+      have := hAlabLt keptF[z]; wr_omega
     have hMc_none : ∀ z : Fin M_c.F, M_c.lab z = none → vInv0.getD 0 0 = 0 := fun _ _ => hvInv0_get0
     sep_step from (M_c, vInv0)
     sep_step; sep_step; sep_step; sep_step
@@ -335,9 +335,9 @@ public theorem lbSplitChild_meets {w : ℕ} {p : Program}
       simp [hF', hn', hm', hgOutLen, M_c, keptV, keptE]
     rw [hsites_eq, hMetaEq]
     have hcost_cg : cropCompactGraphCost (ascCompactList x.G.m x.eMask).length ≤ cropCompactGraphCost x.G.m := by
-      dsimp only [cropCompactGraphCost]; omega
+      dsimp only [cropCompactGraphCost]; wr_omega
     have hcost_rel : rectRelabelLabCost M_c.F ≤ rectRelabelLabCost x.A.F := by
-      dsimp only [rectRelabelLabCost]; omega
+      dsimp only [rectRelabelLabCost]; wr_omega
     sep_step
 
 /-! ## 4. `bandLetterBuild`: The Letter-Build Driver -/
@@ -522,8 +522,8 @@ public theorem bandLetterBuild_meets {w : ℕ} {p : Program} {fn splitP fillP em
     hpNT0 hpNT1 hpNT2 hpNLab hpRelLab hpG hpVM hpEM hpKV hpVI hpKE hpEI hpGOut
     hpOm hpSOut hpMeta hpH hpVh hpEh hpBOut hpZl hpCyl hpAnsOut
   dsimp only [bandLetterBuildCost]
-  set keptV := ascCompactList x.split.G.n x.split.vMask
-  set keptE := ascCompactList x.split.G.m x.split.eMask
+  wr_set keptV := ascCompactList x.split.G.n x.split.vMask
+  wr_set keptE := ascCompactList x.split.G.m x.split.eMask
   have hKV_le : keptV.length ≤ x.split.G.n := by
     dsimp only [keptV, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp)
   have hKE_le : keptE.length ≤ x.split.G.m := by
@@ -533,18 +533,25 @@ public theorem bandLetterBuild_meets {w : ℕ} {p : Program} {fn splitP fillP em
   sep_step; subst m'
   sep_apply (show Assn.free pBOut x.filledHost.encode.length =
       Assn.free pBOut (letterFillHostDet x.fill.H x.fill.holeIdx.1 x.fill.Vh x.fill.Eh).encode.length from rfl)
+  -- buffer fits the filled host encoding
+  have hpBOut' : pBOut + (letterFillHostDet x.fill.H (↑x.fill.holeIdx) x.fill.Vh x.fill.Eh).encode.length < 2 ^ w := hpBOut
   sep_step from x.fill
   try subst bLen
   sep_apply (show Assn.list pBOut (letterFillHostDet x.fill.H x.fill.holeIdx.1 x.fill.Vh x.fill.Eh).encode =
       Assn.list pBOut x.filledHost.encode from rfl)
   sep_apply (show Assn.free pAnsOut x.answerWords.length =
       Assn.free pAnsOut (encParts [x.Zl, x.filledHost.encode, keptV, keptE, x.cyl']).length from rfl)
+  -- buffer fits the emitted answer words
+  have hpAnsOut' : pAnsOut + (encParts [x.Zl, x.filledHost.encode, keptV, keptE, x.cyl']).length < 2 ^ w := hpAnsOut
   sep_step from (⟨x.Zl, x.filledHost.encode, keptV, keptE, x.cyl'⟩ : EmitParts5Input)
+  -- returned length equals answerWords length
+  have hansLen' : ansLen = x.answerWords.length := by
+    change ansLen = (encParts [x.Zl, x.filledHost.encode, keptV, keptE, x.cyl']).length; assumption
   sep_apply (show Assn.list pAnsOut (encParts [x.Zl, x.filledHost.encode, keptV, keptE, x.cyl']) =
       Assn.list pAnsOut x.answerWords from rfl)
   have hcost_em : lbEmitEncParts5Cost x.Zl.length x.filledHost.encode.length keptV.length keptE.length x.cyl'.length ≤
       lbEmitEncParts5Cost x.Zl.length x.filledHost.encode.length x.split.G.n x.split.G.m x.cyl'.length := by
-    dsimp only [lbEmitEncParts5Cost]; omega
+    dsimp only [lbEmitEncParts5Cost]; wr_omega
   sep_step
 
 /-! ## 5. Uniform Deterministic Module `bandLetterBuildMod` -/
@@ -622,7 +629,7 @@ public theorem bandLetterBuildMod_meets {w : ℕ} {p : Program} {idx : String �
     refine lbSplitChild_meets (hpl.get (n := "lb.splitChild") (by simp [bandLetterBuildMod]; rfl))
       ?_ ?_ ?_ ?_ ?_
     · intro hw2
-      have hw1 : 1 < 2 ^ w := by omega
+      have hw1 : 1 < 2 ^ w := by wr_omega
       refine peelMapSide_meets (hpl.get (n := "lb.peelMapSide") (by simp [bandLetterBuildMod]; rfl)) ?_ ?_
       · refine peelMapScan_meets (hpl.get (n := "lb.peelMapScan") (by simp [bandLetterBuildMod]; rfl))
           (markCycleFlags_meets hw2 (hpl.get (n := "lb.markCycleFlags") (by simp [bandLetterBuildMod]; rfl)))
@@ -634,11 +641,11 @@ public theorem bandLetterBuildMod_meets {w : ℕ} {p : Program} {idx : String �
           (copyPeeledTables_meets hw1 (hpl.get (n := "lb.copyPeeledTables") (by simp [bandLetterBuildMod]; rfl)))
           (rewirePeelT1_meets hw1 (hpl.get (n := "lb.rewirePeelT1") (by simp [bandLetterBuildMod]; rfl)))
     · intro hw2
-      exact cropAscCompact_meets (by omega) (hpl.get (n := "lb.ascCompact") (by simp [bandLetterBuildMod]; rfl))
+      exact cropAscCompact_meets (by wr_omega) (hpl.get (n := "lb.ascCompact") (by simp [bandLetterBuildMod]; rfl))
     · intro hw2
-      exact cropCompactGraph_meets (by omega) (hpl.get (n := "lb.compactGraph") (by simp [bandLetterBuildMod]; rfl))
+      exact cropCompactGraph_meets (by wr_omega) (hpl.get (n := "lb.compactGraph") (by simp [bandLetterBuildMod]; rfl))
     · intro hw2
-      exact cropMapIdxSlice_meets (by omega) (hpl.get (n := "lb.mapIdxSlice") (by simp [bandLetterBuildMod]; rfl))
+      exact cropMapIdxSlice_meets (by wr_omega) (hpl.get (n := "lb.mapIdxSlice") (by simp [bandLetterBuildMod]; rfl))
     · exact rectRelabelLab_meets (w := w) (hpl.get (n := "lb.relabelLab") (by simp [bandLetterBuildMod]; rfl))
   have hCopy := lbCopySlice_meets (w := w) (hpl.get (n := "lb.copySlice") (by simp [bandLetterBuildMod]; rfl))
   have hLoc := pcLocate_meets (w := w) (hpl.get (n := "lb.pcLocate") (by simp [bandLetterBuildMod]; rfl))
@@ -664,37 +671,37 @@ public theorem bandLetterBuild_certifies_cross (idx : Lemma107Idx)
     (hK : (BandKind.letter .crosscap).blocks * idx.r ≤ idx.K)
     (hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩))
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩))
     (hgap : StrictMono idx.gap)
     (su : LetterCrossSetup idx.T idx.hR idx.arcChoice hn hs idx.hN (c := idx.c) hc
       (fun j : Fin idx.r => idx.L.getD j.1 ⟨[], []⟩)
       (fun j => idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) j))
       (fun j => idx.P (letterBlkY (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) j))
       Fin.elim0 (fun k => idx.P (idx.gap k)))
-    (G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+    (G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap) su)
     (x : BandLetterBuildInput)
     (hHost : x.fill.H = G.H.host) (hHole : x.fill.holeIdx.1 = G.H.hole.1)
     (hZl_nd : x.Zl.Nodup) (hZl_set : x.Zl.toFinset = su.Zs)
     (hV_hole : ∀ v, v ∈ x.fill.Vh ↔
-      v ∈ (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      v ∈ (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).holeV
         0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
     (hE_hole : ∀ e, e ∈ x.fill.Eh ↔
-      e ∈ (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      e ∈ (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).holeE
         0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
-    (ch : (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+    (ch : (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).ChildOf
-      (m := 0) (q := 3 * idx.n) (by omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
+      (m := 0) (q := 3 * idx.n) (by wr_omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
     (hvEmb : ascCompactList x.split.G.n x.split.vMask =
       List.ofFn fun u : Fin ch.S_c.graph.n => ch.emb.vEmb u)
     (heEmb : ascCompactList x.split.G.m x.split.eMask =
       List.ofFn fun i : Fin ch.S_c.graph.m => ch.emb.eEmb i)
     (hcyl : x.cyl' = encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-      ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).childRay
-        (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) ch)) :
+        (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) ch)) :
     IsLemma107Answer wallBandStepD idx x.answerWords := by
   rcases idx with ⟨p, n, S, R, T, hR, arcChoice, s, C, hN, K, P, c, ℓ, r, L, gap, rem⟩
   dsimp only at hℓ
@@ -708,7 +715,7 @@ public theorem bandLetterBuild_certifies_cross (idx : Lemma107Idx)
       (List.ofFn fun u : Fin ch.S_c.graph.n => ch.emb.vEmb u)
       (List.ofFn fun i : Fin ch.S_c.graph.m => ch.emb.eEmb i)
       (encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-        (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * n = 3 * n)) ch)) := by
+        (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * n = 3 * n)) ch)) := by
     simp only [BandLetterBuildInput.answerWords, hB_eq, hvEmb, heEmb, hcyl]; rfl
   rw [hans]
   exact letterBuildOut_isLemma107Answer
@@ -727,37 +734,37 @@ public theorem bandLetterBuild_certifies_handle (idx : Lemma107Idx)
     (hK : (BandKind.letter .handle).blocks * idx.r ≤ idx.K)
     (hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .handle) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩))
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩))
     (hgap : StrictMono idx.gap)
     (su : LetterHandleSetup idx.T idx.hR idx.arcChoice hn hs idx.hN (c := idx.c) hc
       (fun φ (j : Fin idx.r) => idx.L.getD (φ.1 * idx.r + j.1) ⟨[], []⟩)
       (fun φ j => idx.P (letterHBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) φ j))
       (fun φ j => idx.P (letterHBlkY (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) φ j))
       (fun k => idx.P (idx.gap k)))
-    (G : LetterHandleGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+    (G : LetterHandleGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap) su)
     (x : BandLetterBuildInput)
     (hHost : x.fill.H = G.H.host) (hHole : x.fill.holeIdx.1 = G.H.hole.1)
     (hZl_nd : x.Zl.Nodup) (hZl_set : x.Zl.toFinset = su.Zs)
     (hV_hole : ∀ v, v ∈ x.fill.Vh ↔
-      v ∈ (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      v ∈ (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).holeV
         0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
     (hE_hole : ∀ e, e ∈ x.fill.Eh ↔
-      e ∈ (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      e ∈ (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).holeE
         0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
-    (ch : (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+    (ch : (letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).ChildOf
-      (m := 0) (q := 3 * idx.n) (by omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
+      (m := 0) (q := 3 * idx.n) (by wr_omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
     (hvEmb : ascCompactList x.split.G.n x.split.vMask =
       List.ofFn fun u : Fin ch.S_c.graph.n => ch.emb.vEmb u)
     (heEmb : ascCompactList x.split.G.m x.split.eMask =
       List.ofFn fun i : Fin ch.S_c.graph.m => ch.emb.eEmb i)
     (hcyl : x.cyl' = encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-      ((letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc
+      ((letterHandleData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc
         (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G).childRay
-        (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) ch)) :
+        (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) ch)) :
     IsLemma107Answer wallBandStepD idx x.answerWords := by
   rcases idx with ⟨p, n, S, R, T, hR, arcChoice, s, C, hN, K, P, c, ℓ, r, L, gap, rem⟩
   dsimp only at hℓ
@@ -771,7 +778,7 @@ public theorem bandLetterBuild_certifies_handle (idx : Lemma107Idx)
       (List.ofFn fun u : Fin ch.S_c.graph.n => ch.emb.vEmb u)
       (List.ofFn fun i : Fin ch.S_c.graph.m => ch.emb.eEmb i)
       (encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-        (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * n = 3 * n)) ch)) := by
+        (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * n = 3 * n)) ch)) := by
     simp only [BandLetterBuildInput.answerWords, hB_eq, hvEmb, heEmb, hcyl]; rfl
   rw [hans]
   exact letterBuildOut_isLemma107Answer

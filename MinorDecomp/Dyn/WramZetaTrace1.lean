@@ -156,7 +156,7 @@ theorem zetaTraceTwoCheck_meets {ws : ℕ} {prog : Program} {f evalTwoP checkWQP
   sep_enter d with hcan hXB hYB hZB hBB hBW heyW hezW htW hsumS hsumD hsumL hcapOut hpIns_ws hws
   have hXleB : d.X.card ≤ d.ell + 1 := le_trans (Finset.card_le_card hXB) hBB
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hZ_def : zetaEntryWords d.tw d.W d.ell =
       3 + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W := rfl
   have hpT_end : pTarget + zetaEntryWords d.tw d.W d.ell ≤ 2 ^ ws := by
@@ -165,7 +165,7 @@ theorem zetaTraceTwoCheck_meets {ws : ℕ} {prog : Program} {f evalTwoP checkWQP
       encodeZetaEntry_length
     have := ‹encodeZetaEntry d.L d.tw d.W d.ell d.X d.target ≠ [] →
         pTarget + (encodeZetaEntry d.L d.tw d.W d.ell d.X d.target).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen, hZ_def]; omega))
+      (List.ne_nil_of_length_pos (by rw [hlen, hZ_def]; wr_omega))
     rwa [hlen] at this
   have hpEz_end : pEz + zetaEntryWords d.tw d.W d.ell ≤ 2 ^ ws := by
     have hlen : (encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez).length =
@@ -173,9 +173,9 @@ theorem zetaTraceTwoCheck_meets {ws : ℕ} {prog : Program} {f evalTwoP checkWQP
       encodeZetaEntry_length
     have := ‹encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez ≠ [] →
         pEz + (encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen, hZ_def]; omega))
+      (List.ne_nil_of_length_pos (by rw [hlen, hZ_def]; wr_omega))
     rwa [hlen] at this
-  have hqW_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; omega
+  have hqW_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; wr_omega
   sep_apply (Assn.mul_le_mul_of_le
     (le_of_eq
         (assn_encodeZetaEntry_split (L := d.L) (tw := d.tw) (W := d.W) (ell := d.ell) (adh := d.Z)
@@ -223,7 +223,7 @@ theorem zetaTraceTwoCheck_meets {ws : ℕ} {prog : Program} {f evalTwoP checkWQP
         have hqs_cap : qsOut.length ≤ d.capOut := le_trans hqs_max hcapOut
         have hqs_ws : qsOut.length * bkStateWords d.tw d.W + zetaEntryWords d.tw d.W d.ell +
             zetaInsScrWords d.tw d.W + (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by
-          have := Nat.mul_le_mul_right (bkStateWords d.tw d.W) hqs_cap; omega
+          have := Nat.mul_le_mul_right (bkStateWords d.tw d.W) hqs_cap; wr_omega
         have hW_sub : (d.ey.2.2.1 ∪ d.ez.2.2.1) ∩ pairFinset d.X ⊆ pairFinset d.X :=
           Finset.inter_subset_right
         sep_step from (⟨d.tw, d.W, d.ell, d.X, (d.ey.2.2.1 ∪ d.ez.2.2.1) ∩ pairFinset d.X, qsOut,
@@ -402,11 +402,11 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
       d.capTab * (TchkTwo d.tw d.W d.ell + 80) + 120) := by
   sep_enter d with hcan hXB hYB hZB hBB hBW hesZ_cap heyW hesZ_W htW hsum_ws hcapOut hpIns_ws hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hZ_def : zetaEntryWords d.tw d.W d.ell =
       3 + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W := rfl
-  have hqW_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; omega
-  have hZ_pos : 0 < zetaEntryWords d.tw d.W d.ell := by omega
+  have hqW_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; wr_omega
+  have hZ_pos : 0 < zetaEntryWords d.tw d.W d.ell := by wr_omega
   have hpEy_end : pEy + zetaEntryWords d.tw d.W d.ell ≤ 2 ^ ws := by
     have hlen : (encodeZetaEntry d.L d.tw d.W d.ell d.Y d.ey).length =
         zetaEntryWords d.tw d.W d.ell :=
@@ -438,11 +438,11 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
     congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ey.2.2.2)) (Nat.add_assoc pEy 3 _))
   sep_step -- best := lenZ
   sep_step -- j := 0
-  set stepC := TchkTwo d.tw d.W d.ell + 80
+  wr_set stepC := TchkTwo d.tw d.W d.ell + 80
   have hcr_init : (d.esZ.length : ℤ) * (stepC : ℤ) ≤ (d.capTab : ℤ) * (stepC : ℤ) := by
     exact_mod_cast Nat.mul_le_mul_right stepC hesZ_cap
   have hinv0 : TraceTwoInnerInv d 0 d.esZ.length := by
-    rw [TraceTwoInnerInv_def]; exact ⟨Nat.zero_le _, le_rfl, fun h => by omega, fun _ _ _ hr => by omega⟩
+    rw [TraceTwoInnerInv_def]; exact ⟨Nat.zero_le _, le_rfl, fun h => by wr_omega, fun _ _ _ hr => by wr_omega⟩
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ =>
     (⟨[d.tw, d.W, d.ell, zetaEntryWords d.tw d.W d.ell, 3 + (d.ell + 1) * (d.ell + 1),
         bkStateWords d.tw d.W, d.L,
@@ -470,7 +470,7 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
     from (0, d.esZ.length, 0, 0)
     with ⟨j, best, pEz0, ok0⟩
   · rw [TraceTwoInnerInv_def] at hinv; rcases hinv with ⟨hj_le, hb_le, hb_yes, hb_no⟩
-    have hj_lt : j < d.esZ.length := by omega
+    have hj_lt : j < d.esZ.length := by wr_omega
     have hstep_split : ((d.esZ.length : ℤ) - (j : ℤ)) * (stepC : ℤ) =
         ((d.esZ.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step -- seq
@@ -479,7 +479,7 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
         have hmul : (j + 1) * zetaEntryWords d.tw d.W d.ell ≤ d.esZ.length * zetaEntryWords d.tw d.W d.ell :=
           Nat.mul_le_mul_right _ hj_lt
         rw [Nat.add_mul, Nat.one_mul] at hmul
-        have := hpTabZ_end (by omega); omega
+        have := hpTabZ_end (by wr_omega); wr_omega
       sep_step -- seq
       sep_step -- pEz := pTabZ + j * Z
       subst pEz
@@ -492,30 +492,30 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
       sep_apply (assn_encodeZetaTable_split_at pTabZ hj_lt).symm
       sep_step -- if ok == 1
       · have hm_j : ZetaTwoMatch d.tw d.W d.HB d.X d.Y d.Z d.ey (d.esZ[j]'hj_lt) d.target := by
-          by_contra hnot; simp [hnot] at hok; omega
+          by_contra hnot; simp [hnot] at hok; wr_omega
         have hinv' : TraceTwoInnerInv d (j + 1) j := by
           rw [TraceTwoInnerInv_def]
-          exact ⟨by omega, by omega, fun _ => ⟨hj_lt, hm_j⟩, fun h => by omega⟩
+          exact ⟨by wr_omega, by wr_omega, fun _ => ⟨hj_lt, hm_j⟩, fun h => by wr_omega⟩
         sep_step -- best := j
         sep_step -- j := j + 1
       · have hnm_j : ¬ ZetaTwoMatch d.tw d.W d.HB d.X d.Y d.Z d.ey (d.esZ[j]'hj_lt) d.target := by
-          intro hm; simp [hm] at hok; omega
+          intro hm; simp [hm] at hok; wr_omega
         have hinv' : TraceTwoInnerInv d (j + 1) best := by
           rw [TraceTwoInnerInv_def]
-          refine ⟨by omega, hb_le, hb_yes, fun heq r hr hrlt => ?_⟩
+          refine ⟨by wr_omega, hb_le, hb_yes, fun heq r hr hrlt => ?_⟩
           by_cases hrj : r < j
           · exact hb_no heq r hr hrj
-          · have hreq : r = j := by omega
+          · have hreq : r = j := by wr_omega
             subst hreq; exact hnm_j
         sep_step -- skip
         sep_step -- j := j + 1
     · have hinv' : TraceTwoInnerInv d (j + 1) best := by
         rw [TraceTwoInnerInv_def]
-        exact ⟨by omega, hb_le, hb_yes, fun heq => absurd heq hcond_1⟩
+        exact ⟨by wr_omega, hb_le, hb_yes, fun heq => absurd heq hcond_1⟩
       sep_step -- skip
       sep_step -- j := j + 1
   · rw [TraceTwoInnerInv_def] at hinv; rcases hinv with ⟨hj_le, hb_le, hb_yes, hb_no⟩
-    have hj_eq : j = d.esZ.length := by omega
+    have hj_eq : j = d.esZ.length := by wr_omega
     subst hj_eq
     have hnone : best = d.esZ.length → ∀ ez ∈ d.esZ,
         ¬ ZetaTwoMatch d.tw d.W d.HB d.X d.Y d.Z d.ey ez d.target := by
@@ -530,7 +530,7 @@ theorem zetaTraceTwoInner_meets {ws : ℕ} {prog : Program} {f checkTwoP : ℕ}
     sep_apply (assn_encodeZetaEntry_split (L := d.L) (tw := d.tw) (W := d.W) (ell := d.ell)
         (adh := d.Y) (e := d.ey) pEy).symm
     sep_step -- return best
-  · rw [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; omega
+  · rw [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; wr_omega
 
 /-! ### 3. `zetaTraceTwo` -/
 
@@ -673,13 +673,13 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
   sep_enter d with hcan hXB hYB hZB hBB hBW hesY_cap hesZ_cap hesY_W hesZ_W htW hsum_ws hcapOut hpIns_ws hws
   sep_apply (block_two_split_tr2 pOut2)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hZ_def : zetaEntryWords d.tw d.W d.ell =
       3 + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W := rfl
-  have hZ_pos : 0 < zetaEntryWords d.tw d.W d.ell := by omega
+  have hZ_pos : 0 < zetaEntryWords d.tw d.W d.ell := by wr_omega
   have hpOut2_1 : pOut2 + 1 < 2 ^ ws := by
     have := ‹([a, b] : List ℕ) ≠ [] → pOut2 + ([a, b] : List ℕ).length ≤ 2 ^ ws› (by simp)
-    simp at this; omega
+    simp at this; wr_omega
   have hpTabY_end : 0 < d.esY.length → pTabY + d.esY.length * zetaEntryWords d.tw d.W d.ell ≤ 2 ^ ws := fun h => by
     have hlen : (encodeZetaTable d.L d.tw d.W d.ell d.Y d.esY).length =
         d.esY.length * zetaEntryWords d.tw d.W d.ell :=
@@ -691,12 +691,12 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
   sep_step -- bestIy := lenY
   sep_step -- bestIz := lenZ
   sep_step -- i := 0
-  set stepC := Tinner d.tw d.W d.ell d.capTab + 100
+  wr_set stepC := Tinner d.tw d.W d.ell d.capTab + 100
   have hcr_init : (d.esY.length : ℤ) * (stepC : ℤ) ≤ (d.capTab : ℤ) * (stepC : ℤ) := by
     exact_mod_cast Nat.mul_le_mul_right stepC hesY_cap
   have hinv0 : TraceTwoLoopInv d 0 d.esY.length d.esZ.length := by
     rw [TraceTwoLoopInv_def]
-    exact ⟨Nat.zero_le _, le_rfl, le_rfl, fun h => by omega, fun _ _ _ hr => by omega⟩
+    exact ⟨Nat.zero_le _, le_rfl, le_rfl, fun h => by wr_omega, fun _ _ _ hr => by wr_omega⟩
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ =>
     (⟨[d.tw, d.W, d.ell, zetaEntryWords d.tw d.W d.ell, 3 + (d.ell + 1) * (d.ell + 1),
         bkStateWords d.tw d.W, d.L,
@@ -722,7 +722,7 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
     from (0, d.esY.length, d.esZ.length, 0, 0)
     with ⟨i, bestIy, bestIz, pEy0, iz0⟩
   · rw [TraceTwoLoopInv_def] at hinv; rcases hinv with ⟨hi_le, hby_le, hbz_le, hb_yes, hb_no⟩
-    have hi_lt : i < d.esY.length := by omega
+    have hi_lt : i < d.esY.length := by wr_omega
     have hstep_split : ((d.esY.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.esY.length : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step -- seq
@@ -731,7 +731,7 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
         have hmul : (i + 1) * zetaEntryWords d.tw d.W d.ell ≤ d.esY.length * zetaEntryWords d.tw d.W d.ell :=
           Nat.mul_le_mul_right _ hi_lt
         rw [Nat.add_mul, Nat.one_mul] at hmul
-        have := hpTabY_end (by omega); omega
+        have := hpTabY_end (by wr_omega); wr_omega
       sep_step -- seq
       sep_step -- pEy := pTabY + i * Z
       subst pEy
@@ -746,29 +746,29 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
       · obtain ⟨hz_lt, hm_i⟩ := (‹iz < d.esZ.length → _›) hcond_2
         have hinv' : TraceTwoLoopInv d (i + 1) i iz := by
           rw [TraceTwoLoopInv_def]
-          exact ⟨by omega, by omega, by omega, fun _ => ⟨hi_lt, hz_lt, hm_i⟩, fun h => by omega⟩
+          exact ⟨by wr_omega, by wr_omega, by wr_omega, fun _ => ⟨hi_lt, hz_lt, hm_i⟩, fun h => by wr_omega⟩
         sep_step -- seq
         sep_step -- bestIy := i
         sep_step -- bestIz := iz
         sep_step -- i := i + 1
-      · have hiz_eq : iz = d.esZ.length := by omega
+      · have hiz_eq : iz = d.esZ.length := by wr_omega
         have hnm_i := (‹iz = d.esZ.length → _›) hiz_eq
         have hinv' : TraceTwoLoopInv d (i + 1) bestIy bestIz := by
           rw [TraceTwoLoopInv_def]
-          refine ⟨by omega, hby_le, hbz_le, hb_yes, fun heq r hr hrlt => ?_⟩
+          refine ⟨by wr_omega, hby_le, hbz_le, hb_yes, fun heq r hr hrlt => ?_⟩
           by_cases hri : r < i
           · exact hb_no heq r hr hri
-          · have hreq : r = i := by omega
+          · have hreq : r = i := by wr_omega
             subst hreq; exact hnm_i
         sep_step -- skip
         sep_step -- i := i + 1
     · have hinv' : TraceTwoLoopInv d (i + 1) bestIy bestIz := by
         rw [TraceTwoLoopInv_def]
-        exact ⟨by omega, hby_le, hbz_le, hb_yes, fun heq => absurd heq hcond_1⟩
+        exact ⟨by wr_omega, hby_le, hbz_le, hb_yes, fun heq => absurd heq hcond_1⟩
       sep_step -- skip
       sep_step -- i := i + 1
   · rw [TraceTwoLoopInv_def] at hinv; rcases hinv with ⟨hi_le, hby_le, hbz_le, hb_yes, hb_no⟩
-    have hi_eq : i = d.esY.length := by omega
+    have hi_eq : i = d.esY.length := by wr_omega
     subst hi_eq
     have hpost_ex : (∃ ey ∈ d.esY, ∃ ez ∈ d.esZ, ZetaTwoMatch d.tw d.W d.HB d.X d.Y d.Z ey ez d.target) →
         ∃ (hy : bestIy < d.esY.length) (hz : bestIz < d.esZ.length),
@@ -776,7 +776,7 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
       rintro ⟨ey, hey, ez, hez, hm⟩
       by_cases hlt : bestIy < d.esY.length
       · exact hb_yes hlt
-      · have heq : bestIy = d.esY.length := by omega
+      · have heq : bestIy = d.esY.length := by wr_omega
         obtain ⟨r, hr, rfl⟩ := List.getElem_of_mem hey
         exact absurd hm (hb_no heq r hr hr ez hez)
     sep_apply (show Assn.list pOut2 [a, b] = (pOut2 ↦ a) * (pOut2 + 1 ↦ b) from by simp [Assn.list])
@@ -784,7 +784,7 @@ theorem zetaTraceTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
     sep_step -- mem[pOut2 + 1] := bestIz
     sep_apply (show (pOut2 ↦ bestIy) * (pOut2 + 1 ↦ bestIz) = Assn.list pOut2 [bestIy, bestIz] from by simp [Assn.list])
     sep_step -- return 0
-  · rw [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; omega
+  · rw [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; wr_omega
 
 end ZetaTraceTwo
 

@@ -27,8 +27,8 @@ theorem connChipRunCandidateCost_le {x : ConnChipCandidateIn}
   change connChipTestAllCost (connChipWorkIn x.L x.S x.A x.s x.k x.r x.T x.W) ≤
     2000100 * (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) at hcost
   have hunit : x.A.length + 1 ≤ (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) :=
-    Nat.le_mul_of_pos_right _ (Nat.pow_pos (by omega))
+    Nat.le_mul_of_pos_right _ (Nat.pow_pos (by wr_omega))
   unfold connChipRunCandidateCost
-  nlinarith only [hcost, hunit]
+  wr_nlinarith only [hcost, hunit]
 
 end MinorDecomp

@@ -47,8 +47,8 @@ private theorem flatMap_range_congr {n : ℕ} {f g : ℕ → List ℕ} (h : ∀ 
   | zero => rfl
   | succ n ih =>
     rw [List.range_succ, List.flatMap_append, List.flatMap_append,
-      ih (fun i hi => h i (by omega))]
-    simp [h n (by omega)]
+      ih (fun i hi => h i (by wr_omega))]
+    simp [h n (by wr_omega)]
 
 theorem lcSetFold_append (xs ys : List ℕ) (val : ℕ) (m : List ℕ) :
     lcSetFold (xs ++ ys) val m = lcSetFold ys val (lcSetFold xs val m) := by
@@ -270,8 +270,8 @@ public section
 theorem glue_window_set (D X : List ℕ) {o i : ℕ} (hi : i < X.length) (hD : o + i < D.length) :
     (D.take o ++ X.take i ++ D.drop (o + i)).set (o + i) X[i] =
       D.take o ++ X.take (i + 1) ++ D.drop (o + i + 1) := by
-  have hL : (D.take o ++ X.take i).length = o + i := by simp; omega
-  rw [List.drop_eq_getElem_cons hD, List.set_append_right _ _ (by omega), hL, Nat.sub_self,
+  have hL : (D.take o ++ X.take i).length = o + i := by simp; wr_omega
+  rw [List.drop_eq_getElem_cons hD, List.set_append_right _ _ (by wr_omega), hL, Nat.sub_self,
     List.set_cons_zero, List.take_succ_eq_append_getElem hi]
   simp only [List.append_assoc, List.singleton_append]
 
@@ -326,7 +326,7 @@ public theorem lcMapSliceOff_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only at *
   have hXe : ((S.drop off).take len).map (T.getD · 0) =
       ((S.drop off).map (T.getD · 0)).take len := by rw [List.map_take]
-  set X := (S.drop off).map (T.getD · 0) with hX
+  wr_set X := (S.drop off).map (T.getD · 0) with hX
   have hXL : X.length = S.length - off := by simp [X]
   sep_apply (show Assn.list pDst D = Assn.list pDst (D.take dOff ++ X.take 0 ++ D.drop (dOff + 0))
     by simp)
@@ -334,13 +334,13 @@ public theorem lcMapSliceOff_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[pSrc, off, len, pTbl, pDst, dOff, i, st.1, st.2], i ≤ len, 40 * (len - i) + 4,
      [Assn.list pSrc S, Assn.list pTbl T,
       Assn.list pDst (D.take dOff ++ X.take i ++ D.drop (dOff + i))]⟩) with ⟨v0, nv0⟩
-  · have hi : i < len := by omega
+  · have hi : i < len := by wr_omega
     have hvi : S[off + i] < T.length := hv _ (by
       rw [List.mem_iff_getElem]
-      exact ⟨i, by simp; omega, by simp [List.getElem_take, List.getElem_drop]⟩)
-    have hXi : X[i]'(by omega) = T[S[off + i]] := by
+      exact ⟨i, by simp; wr_omega, by simp [List.getElem_take, List.getElem_drop]⟩)
+    have hXi : X[i]'(by wr_omega) = T[S[off + i]] := by
       simp [X, List.getElem?_eq_getElem hvi]
-    have hset := glue_window_set D X (o := dOff) (i := i) (by omega) (by omega)
+    have hset := glue_window_set D X (o := dOff) (i := i) (by wr_omega) (by wr_omega)
     rw [hXi] at hset
     sep_step
     sep_step
@@ -358,13 +358,13 @@ theorem lcCropPath_verts (bA bB : ℕ) (vInv eInv : List ℕ) (Q : Path)
     (cropLinkagePathDet bA bB vInv eInv Q).verts =
       ((Q.verts.drop bA).take (Q.verts.length - bB - bA)).map (vInv.getD · 0) := by
   apply List.ext_getElem
-  · simp [cropLinkagePathDet, pullPath, Path.subpath]; omega
+  · simp [cropLinkagePathDet, pullPath, Path.subpath]; wr_omega
   · intro k hk1 hk2
     have hk : k < Q.verts.length - bB - bA := by
-      simp [cropLinkagePathDet, pullPath, Path.subpath] at hk1; omega
+      simp [cropLinkagePathDet, pullPath, Path.subpath] at hk1; wr_omega
     simp only [cropLinkagePathDet, pullPath, Path.subpath, List.getElem_map, List.getElem_range,
       List.getElem_take, List.getElem_drop]
-    rw [List.getD_eq_getElem Q.verts 0 (by omega)]
+    rw [List.getD_eq_getElem Q.verts 0 (by wr_omega)]
 
 /-- The edges of a cut path: a slice of the edges, pulled through `eInv`. -/
 theorem lcCropPath_edges (bA bB : ℕ) (vInv eInv : List ℕ) (Q : Path)
@@ -372,23 +372,23 @@ theorem lcCropPath_edges (bA bB : ℕ) (vInv eInv : List ℕ) (Q : Path)
     (cropLinkagePathDet bA bB vInv eInv Q).edges =
       ((Q.edges.drop bA).take (Q.verts.length - bB - bA - 1)).map (eInv.getD · 0) := by
   apply List.ext_getElem
-  · simp [cropLinkagePathDet, pullPath, Path.subpath]; omega
+  · simp [cropLinkagePathDet, pullPath, Path.subpath]; wr_omega
   · intro k hk1 hk2
     have hk : k < Q.verts.length - bB - bA - 1 := by
-      simp [cropLinkagePathDet, pullPath, Path.subpath] at hk1; omega
+      simp [cropLinkagePathDet, pullPath, Path.subpath] at hk1; wr_omega
     simp only [cropLinkagePathDet, pullPath, Path.subpath, List.getElem_map, List.getElem_range,
       List.getElem_take, List.getElem_drop]
-    rw [List.getD_eq_getElem Q.edges 0 (by omega)]
+    rw [List.getD_eq_getElem Q.edges 0 (by wr_omega)]
 
 theorem lcCropPath_verts_length (bA bB : ℕ) (vInv eInv : List ℕ) (Q : Path)
     (h : bA + bB < Q.verts.length) :
     (cropLinkagePathDet bA bB vInv eInv Q).verts.length = Q.verts.length - bB - bA := by
-  rw [lcCropPath_verts bA bB vInv eInv Q h]; simp; omega
+  rw [lcCropPath_verts bA bB vInv eInv Q h]; simp; wr_omega
 
 theorem lcCropPath_edges_length (bA bB : ℕ) (vInv eInv : List ℕ) (Q : Path)
     (hE : Q.edges.length + 1 = Q.verts.length) (h : bA + bB < Q.verts.length) :
     (cropLinkagePathDet bA bB vInv eInv Q).edges.length = Q.verts.length - bB - bA - 1 := by
-  rw [lcCropPath_edges bA bB vInv eInv Q hE h]; simp; omega
+  rw [lcCropPath_edges bA bB vInv eInv Q hE h]; simp; wr_omega
 
 /-- The words of a path, field by field. -/
 theorem glue_path_encode_fields (P : Path) :
@@ -400,17 +400,17 @@ theorem glue_path_encode_fields (P : Path) :
         (P.encode.drop (2 + P.verts.length + i)).take n = (P.edges.drop i).take n) := by
   have hE : P.encode = (P.verts.length :: P.verts) ++ (P.edges.length :: P.edges) := by
     simp [Path.encode, encList]
-  have l1 : (P.verts.length :: P.verts).length = 1 + P.verts.length := by simp; omega
-  refine ⟨by rw [hE]; rfl, ?_, by rw [hE]; simp; omega, ?_, ?_⟩
+  have l1 : (P.verts.length :: P.verts).length = 1 + P.verts.length := by simp; wr_omega
+  refine ⟨by rw [hE]; rfl, ?_, by rw [hE]; simp; wr_omega, ?_, ?_⟩
   · rw [hE, List.getD_eq_getElem?_getD, ← l1, List.getElem?_append_right (le_refl _),
       Nat.sub_self]; rfl
   · intro i n hin
-    rw [hE, List.drop_append_of_le_length (by simp; omega),
-      List.take_append_of_le_length (by simp; omega)]
-    rw [show 1 + i = i + 1 by omega, List.drop_succ_cons]
+    rw [hE, List.drop_append_of_le_length (by simp; wr_omega),
+      List.take_append_of_le_length (by simp; wr_omega)]
+    rw [show 1 + i = i + 1 by wr_omega, List.drop_succ_cons]
   · intro i n hin
     rw [hE, show 2 + P.verts.length + i = (P.verts.length :: P.verts).length + (i + 1) by
-      simp; omega, glue_append_drop, List.drop_succ_cons]
+      simp; wr_omega, glue_append_drop, List.drop_succ_cons]
 
 /-- The words of path `k` start after the words of the paths before it. -/
 theorem glue_path_prefix {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
@@ -421,7 +421,7 @@ theorem glue_path_prefix {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     rw [← List.flatMap_cons, ← List.drop_eq_getElem_cons hk, ← List.flatMap_append,
       List.take_append_drop]
   rw [Transaction.encode, show 1 + ((Ps.take k).flatMap Path.encode).length =
-    ((Ps.take k).flatMap Path.encode).length + 1 by omega, List.drop_succ_cons]
+    ((Ps.take k).flatMap Path.encode).length + 1 by wr_omega, List.drop_succ_cons]
   dsimp only
   rw [hsplit, List.drop_left]
   exact List.prefix_append _ _
@@ -435,13 +435,13 @@ theorem glue_path_flatMap_take_succ (Ps : List Path) {k : ℕ} (hk : k < Ps.leng
 theorem glue_path_flatMap_take_le (Ps : List Path) (k : ℕ) :
     ((Ps.take k).flatMap Path.encode).length ≤ (Ps.flatMap Path.encode).length := by
   conv_rhs => rw [← List.take_append_drop k Ps, List.flatMap_append, List.length_append]
-  omega
+  wr_omega
 
 /-- A word written after `A` in `A` followed by zeros. -/
 theorem glue_set_after (A : List ℕ) (x : ℕ) {m o : ℕ} (hm : 0 < m) (ho : o = A.length) :
     (A ++ List.replicate m 0).set o x = (A ++ [x]) ++ List.replicate (m - 1) 0 := by
   subst ho
-  obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
+  obtain ⟨m, rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by wr_omega⟩
   rw [List.replicate_succ, List.set_append_right _ _ (le_refl _), Nat.sub_self,
     List.set_cons_zero]
   simp
@@ -560,9 +560,9 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
   rcases x with ⟨Ps, s, r, bA, bB, vInv, eInv⟩
   dsimp only at *
   dsimp only [lcPackCropTxCost]
-  set E := (Transaction.mk Ps).encode with hE
+  wr_set E := (Transaction.mk Ps).encode with hE
   have hEL : E.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp only [hE, Transaction.encode, List.length_cons]; omega
+    simp only [hE, Transaction.encode, List.length_cons]; wr_omega
   sep_step
   sep_for (fun k (st : ℕ × ℕ) =>
     ⟨[pL, s, r, pBA, pBB, pVInv, pEInv, pOut, 1 + ((Ps.take k).flatMap Path.encode).length, k,
@@ -570,7 +570,7 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
      [Assn.list pL E, Assn.list pBA bA, Assn.list pBB bB, Assn.list pVInv vInv,
       Assn.list pEInv eInv, Assn.free pOut (lcCropTxDet Ps s r bA bB vInv eInv).encode.length]⟩)
     with ⟨n10, n20⟩
-  · have hk : k < Ps.length := by omega
+  · have hk : k < Ps.length := by wr_omega
     have hpre := glue_path_prefix hk
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields Ps[k]
     have h1 := glue_path_flatMap_take_succ Ps hk
@@ -579,26 +579,26 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
         i = 1 + ((Ps.take k).flatMap Path.encode).length + j → E[i] = Ps[k].encode.getD j 0 := by
       rintro i j hi hj rfl; rw [← List.getD_eq_getElem _ 0 hi]; exact glue_prefix_getD hpre hj
     sep_step
-    have hn1 : n1 = Ps[k].verts.length := hn1.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+    have hn1 : n1 = Ps[k].verts.length := hn1.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hn1
     sep_step
     have hn2' : n2 = Ps[k].edges.length :=
-      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by omega) (by omega)).trans e1)
+      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
     subst hn2'
     sep_step
-  · set C := lcCropTxDet Ps s r bA bB vInv eInv with hC
-    set Cs := C.paths with hCs
+  · wr_set C := lcCropTxDet Ps s r bA bB vInv eInv with hC
+    wr_set Cs := C.paths with hCs
     have hCsL : Cs.length = r := by simp [Cs, C, lcCropTxDet]
     have hNL : C.encode.length = 1 + (Cs.flatMap Path.encode).length := by
-      simp only [Transaction.encode, List.length_cons, Cs]; omega
+      simp only [Transaction.encode, List.length_cons, Cs]; wr_omega
     have hCj : ∀ j (hj : j < Cs.length), Cs[j] =
         cropLinkagePathDet (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] := by
       intro j hj
-      simp [Cs, C, lcCropTxDet, List.getElem?_eq_getElem (show s + j < Ps.length by omega)]
+      simp [Cs, C, lcCropTxDet, List.getElem?_eq_getElem (show s + j < Ps.length by wr_omega)]
     have hN0 : (List.replicate C.encode.length 0).set 0 r =
         (r :: (Cs.take 0).flatMap Path.encode) ++
           List.replicate (C.encode.length - (1 + ((Cs.take 0).flatMap Path.encode).length)) 0 := by
-      obtain ⟨n, hn⟩ : ∃ n, C.encode.length = n + 1 := ⟨C.encode.length - 1, by omega⟩
+      obtain ⟨n, hn⟩ : ∃ n, C.encode.length = n + 1 := ⟨C.encode.length - 1, by wr_omega⟩
       rw [hn, List.replicate_succ]; simp
     sep_step
     rw [hN0]
@@ -615,9 +615,9 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
         Assn.list pOut ((r :: (Cs.take j).flatMap Path.encode) ++
           List.replicate (C.encode.length - (1 + ((Cs.take j).flatMap Path.encode).length)) 0)]⟩)
       with ⟨nv0, ne0, ba0, bb0, vl0, t0⟩
-    · have hj : j < r := by omega
-      have hjP : s + j < Ps.length := by omega
-      have hjC : j < Cs.length := by omega
+    · have hj : j < r := by wr_omega
+      have hjP : s + j < Ps.length := by wr_omega
+      have hjC : j < Cs.length := by wr_omega
       obtain ⟨hQE, hQb, hQv, hQe⟩ : CropPathOk (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] := by
         have := hok j hj; rwa [List.getD_eq_getElem _ _ hjP] at this
       have hpre := glue_path_prefix hjP
@@ -626,11 +626,11 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
       have h2 := glue_path_flatMap_take_le Ps (s + j + 1)
       have hc1 := glue_path_flatMap_take_succ Cs hjC
       have hc2 := glue_path_flatMap_take_le Cs (j + 1)
-      have hCv := lcCropPath_verts (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] (by omega)
-      have hCe := lcCropPath_edges (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] hQE (by omega)
-      have hCvL := lcCropPath_verts_length (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] (by omega)
+      have hCv := lcCropPath_verts (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] (by wr_omega)
+      have hCe := lcCropPath_edges (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] hQE (by wr_omega)
+      have hCvL := lcCropPath_verts_length (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] (by wr_omega)
       have hCeL := lcCropPath_edges_length (bA.getD j 0) (bB.getD j 0) vInv eInv Ps[s + j] hQE
-        (by omega)
+        (by wr_omega)
       obtain ⟨-, -, cL, -, -⟩ := glue_path_encode_fields Cs[j]
       have hCjv : Cs[j].verts.length = Ps[s + j].verts.length - bB.getD j 0 - bA.getD j 0 := by
         rw [hCj j hjC]; exact hCvL
@@ -644,15 +644,15 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
           i = 1 + ((Ps.take (s + j)).flatMap Path.encode).length + i' →
           (E.drop i).take n = (Ps[s + j].encode.drop i').take n := by
         rintro i i' n h rfl; exact glue_prefix_slice hpre h
-      have haj : bA[j]'(by omega) = bA.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-      have hbj : bB[j]'(by omega) = bB.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      have haj : bA[j]'(by wr_omega) = bA.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      have hbj : bB[j]'(by wr_omega) = bB.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step
       have hnv' : nv = Ps[s + j].verts.length :=
-        hnv.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+        hnv.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
       subst hnv'
       sep_step
       have hne' : ne = Ps[s + j].edges.length :=
-        hne.trans ((rd _ (1 + Ps[s + j].verts.length) _ (by omega) (by omega)).trans e1)
+        hne.trans ((rd _ (1 + Ps[s + j].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
       subst hne'
       sep_step
       sep_step
@@ -660,23 +660,23 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
       rw [haj, hbj] at hvLen
       subst hvLen
       simp only [haj, hbj]
-      set a := bA.getD j 0 with ha
-      set b := bB.getD j 0 with hb
-      set X := (Cs.take j).flatMap Path.encode with hX
-      set P0 := (Ps.take (s + j)).flatMap Path.encode with hP0
-      set Q := Ps[s + j] with hQ
-      set Cj := cropLinkagePathDet a b vInv eInv Q with hCjd
+      wr_set a := bA.getD j 0 with ha
+      wr_set b := bB.getD j 0 with hb
+      wr_set X := (Cs.take j).flatMap Path.encode with hX
+      wr_set P0 := (Ps.take (s + j)).flatMap Path.encode with hP0
+      wr_set Q := Ps[s + j] with hQ
+      wr_set Cj := cropLinkagePathDet a b vInv eInv Q with hCjd
       have hCjeq : Cs[j] = Cj := hCj j hjC
       have hCjL : Cj.encode.length = 1 + 2 * (Q.verts.length - b - a) := by
-        rw [← hCjeq]; omega
+        rw [← hCjeq]; wr_omega
       have hOL : C.encode.length ≥ 1 + X.length + Cj.encode.length := by
-        rw [← hCjeq]; omega
+        rw [← hCjeq]; wr_omega
       sep_step
       rw [glue_set_after (m := C.encode.length - (1 + X.length)) (o := 1 + X.length) (r :: X)
-        (Q.verts.length - b - a) (by omega) (by simp; omega)]
+        (Q.verts.length - b - a) (by wr_omega) (by simp; wr_omega)]
       have hsv : (E.drop (1 + P0.length + 1 + a)).take (Q.verts.length - b - a) =
           (Q.verts.drop a).take (Q.verts.length - b - a) := by
-        rw [sl _ (1 + a) _ (by omega) (by omega)]; exact sV a _ (by omega)
+        rw [sl _ (1 + a) _ (by wr_omega) (by wr_omega)]; exact sV a _ (by wr_omega)
       have hvm : ∀ v ∈ (E.drop (1 + P0.length + 1 + a)).take (Q.verts.length - b - a),
           v < vInv.length := by
         rw [hsv]; intro v hv; exact hQv v (List.mem_of_mem_drop (List.mem_of_mem_take hv))
@@ -685,15 +685,15 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
           List.replicate (C.encode.length - (1 + X.length) - 1) 0, 1 + X.length + 1⟩ :
           MapSliceOffInput)
       rw [hsv, ← hCv, glue_copy_after_of ((r :: X) ++ [Q.verts.length - b - a]) Cj.verts
-        (t := 1 + X.length + 1) (n := Q.verts.length - b - a) (by simp; omega) (by omega)]
+        (t := 1 + X.length + 1) (n := Q.verts.length - b - a) (by simp; wr_omega) (by wr_omega)]
       sep_step
       rw [glue_set_after (m := C.encode.length - (1 + X.length) - 1 - Cj.verts.length)
         (o := X.length + (Q.verts.length - b - a) + 2)
         ((r :: X) ++ [Q.verts.length - b - a] ++ Cj.verts) (Q.verts.length - b - a - 1)
-        (by omega) (by simp; omega)]
+        (by wr_omega) (by simp; wr_omega)]
       have hse : (E.drop (1 + P0.length + 2 + Q.verts.length + a)).take
           (Q.verts.length - b - a - 1) = (Q.edges.drop a).take (Q.verts.length - b - a - 1) := by
-        rw [sl _ (2 + Q.verts.length + a) _ (by omega) (by omega)]; exact sE a _ (by omega)
+        rw [sl _ (2 + Q.verts.length + a) _ (by wr_omega) (by wr_omega)]; exact sE a _ (by wr_omega)
       have hem : ∀ e ∈ (E.drop (1 + P0.length + 2 + Q.verts.length + a)).take
           (Q.verts.length - b - a - 1), e < eInv.length := by
         rw [hse]; intro e he; exact hQe e (List.mem_of_mem_drop (List.mem_of_mem_take he))
@@ -704,29 +704,28 @@ public theorem lcPackCropTx_meets {w : ℕ} {p : Program} {fn mapSliceOff : ℕ}
       rw [hse, ← hCe, glue_copy_after_of
         ((r :: X) ++ [Q.verts.length - b - a] ++ Cj.verts ++ [Q.verts.length - b - a - 1]) Cj.edges
         (t := 1 + X.length + 2 + (Q.verts.length - b - a)) (n := Q.verts.length - b - a - 1)
-        (by simp; omega) (by omega),
+        (by simp; wr_omega) (by wr_omega),
         glue_out_path_step (r :: X) Cj (m' := C.encode.length -
-          (1 + ((Cs.take (j + 1)).flatMap Path.encode).length)) (by omega) (by omega) (by omega),
+          (1 + ((Cs.take (j + 1)).flatMap Path.encode).length)) (by wr_omega) (by wr_omega) (by wr_omega),
         show (r :: X) ++ Cj.encode = r :: (Cs.take (j + 1)).flatMap Path.encode by
           rw [glue_path_flatMap_take_succ_eq Cs hjC, hCjeq]; rfl]
       have h1' : ((Ps.take (s + (j + 1))).flatMap Path.encode).length =
           P0.length + Q.encode.length := by
-        rw [show s + (j + 1) = s + j + 1 by omega]; exact h1
+        rw [show s + (j + 1) = s + j + 1 by wr_omega]; exact h1
       have h2' : ((Ps.take (s + (j + 1))).flatMap Path.encode).length ≤
           (Ps.flatMap Path.encode).length := by
-        rw [show s + (j + 1) = s + j + 1 by omega]; exact h2
+        rw [show s + (j + 1) = s + j + 1 by wr_omega]; exact h2
       sep_step
       sep_step
-      omega
     · have hfin : (r :: (Cs.take r).flatMap Path.encode) ++ List.replicate (C.encode.length -
           (1 + ((Cs.take r).flatMap Path.encode).length)) 0 = C.encode := by
-        rw [List.take_of_length_le (by omega),
-          show C.encode.length - (1 + (Cs.flatMap Path.encode).length) = 0 by omega,
+        rw [List.take_of_length_le (by wr_omega),
+          show C.encode.length - (1 + (Cs.flatMap Path.encode).length) = 0 by wr_omega,
           List.replicate_zero, List.append_nil]
         show r :: Cs.flatMap Path.encode = C.paths.length :: C.paths.flatMap Path.encode
         rw [← hCs, hCsL]
       have ho : 1 + ((Cs.take r).flatMap Path.encode).length = C.encode.length := by
-        rw [List.take_of_length_le (by omega)]; omega
+        rw [List.take_of_length_le (by wr_omega)]; wr_omega
       have hle := glue_path_flatMap_take_le Ps (s + r)
       rw [hfin]
       sep_run

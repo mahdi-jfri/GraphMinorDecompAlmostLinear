@@ -150,22 +150,22 @@ private theorem list46_ref_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37, a38, a39, a40, a41, a42, a43, a44, a45]
     ∃ (_ : L.length = 46),
-      L[3]'(by omega) = a3 ∧ L[4]'(by omega) = a4 ∧ L[5]'(by omega) = a5 ∧
-      L[6]'(by omega) = a6 ∧ L[7]'(by omega) = a7 ∧ L[8]'(by omega) = a8 ∧
-      L[9]'(by omega) = a9 ∧ L[10]'(by omega) = a10 ∧ L[13]'(by omega) = a13 ∧
-      L[14]'(by omega) = a14 ∧ L[34]'(by omega) = a34 ∧ L[35]'(by omega) = a35 :=
+      L[3]'(by wr_omega) = a3 ∧ L[4]'(by wr_omega) = a4 ∧ L[5]'(by wr_omega) = a5 ∧
+      L[6]'(by wr_omega) = a6 ∧ L[7]'(by wr_omega) = a7 ∧ L[8]'(by wr_omega) = a8 ∧
+      L[9]'(by wr_omega) = a9 ∧ L[10]'(by wr_omega) = a10 ∧ L[13]'(by wr_omega) = a13 ∧
+      L[14]'(by wr_omega) = a14 ∧ L[34]'(by wr_omega) = a34 ∧ L[35]'(by wr_omega) = a35 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunCropDesc_ref_slots (idx : Lemma107Idx) (pt : LcRunCropPtrs) :
     ∃ (D : List ℕ) (_ : D.length = 46),
       D = lcRunCropDesc idx pt ∧
-      D[3]'(by omega) = pt.pOutT0 ∧ D[4]'(by omega) = pt.pOutT1 ∧
-      D[5]'(by omega) = pt.pOutT2 ∧ D[6]'(by omega) = pt.pOutLb ∧
-      D[7]'(by omega) = pt.pOutFace ∧ D[8]'(by omega) = pt.pOutNp ∧
-      D[9]'(by omega) = pt.pOutPF ∧ D[10]'(by omega) = pt.pOutPO ∧
-      D[13]'(by omega) = pt.pOutEF ∧ D[14]'(by omega) = pt.pOutEO ∧
-      D[34]'(by omega) = (letterCrossCropDet idx).M_out.F ∧
-      D[35]'(by omega) = (letterCrossCropDet idx).outerCells.length := by
+      D[3]'(by wr_omega) = pt.pOutT0 ∧ D[4]'(by wr_omega) = pt.pOutT1 ∧
+      D[5]'(by wr_omega) = pt.pOutT2 ∧ D[6]'(by wr_omega) = pt.pOutLb ∧
+      D[7]'(by wr_omega) = pt.pOutFace ∧ D[8]'(by wr_omega) = pt.pOutNp ∧
+      D[9]'(by wr_omega) = pt.pOutPF ∧ D[10]'(by wr_omega) = pt.pOutPO ∧
+      D[13]'(by wr_omega) = pt.pOutEF ∧ D[14]'(by wr_omega) = pt.pOutEO ∧
+      D[34]'(by wr_omega) = (letterCrossCropDet idx).M_out.F ∧
+      D[35]'(by wr_omega) = (letterCrossCropDet idx).outerCells.length := by
   obtain ⟨hL, h3, h4, h5, h6, h7, h8, h9, h10, h13, h14, h34, h35⟩ :=
     list46_ref_slots pt.pOmG pt.pVMask pt.pEMask
       pt.pOutT0 pt.pOutT1 pt.pOutT2 pt.pOutLb
@@ -193,10 +193,10 @@ private theorem list38_ref_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37]
     ∃ (_ : L.length = 38),
-      L[4]'(by omega) = a4 ∧ L[5]'(by omega) = a5 ∧ L[6]'(by omega) = a6 ∧
-      L[7]'(by omega) = a7 ∧ L[8]'(by omega) = a8 ∧ L[9]'(by omega) = a9 ∧
-      L[10]'(by omega) = a10 ∧ L[11]'(by omega) = a11 ∧ L[14]'(by omega) = a14 ∧
-      L[15]'(by omega) = a15 ∧ L[24]'(by omega) = a24 ∧ L[26]'(by omega) = a26 :=
+      L[4]'(by wr_omega) = a4 ∧ L[5]'(by wr_omega) = a5 ∧ L[6]'(by wr_omega) = a6 ∧
+      L[7]'(by wr_omega) = a7 ∧ L[8]'(by wr_omega) = a8 ∧ L[9]'(by wr_omega) = a9 ∧
+      L[10]'(by wr_omega) = a10 ∧ L[11]'(by wr_omega) = a11 ∧ L[14]'(by wr_omega) = a14 ∧
+      L[15]'(by wr_omega) = a15 ∧ L[24]'(by wr_omega) = a24 ∧ L[26]'(by wr_omega) = a26 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunRectDesc_ref_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -204,12 +204,12 @@ private theorem lcRunRectDesc_ref_slots (idx : Lemma107Idx) (st : LetterCrossStr
     let rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
     ∃ (D : List ℕ) (_ : D.length = 38),
       D = lcRunRectDesc idx st pt ∧
-      D[4]'(by omega) = pt.pRectT0 ∧ D[5]'(by omega) = pt.pRectT1 ∧
-      D[6]'(by omega) = pt.pRectT2 ∧ D[7]'(by omega) = pt.pRectLb ∧
-      D[8]'(by omega) = pt.pRectFace ∧ D[9]'(by omega) = pt.pRectNp ∧
-      D[10]'(by omega) = pt.pRectPF ∧ D[11]'(by omega) = pt.pRectPO ∧
-      D[14]'(by omega) = pt.pRectEF ∧ D[15]'(by omega) = pt.pRectEO ∧
-      D[24]'(by omega) = rc2.M_rect.F ∧ D[26]'(by omega) = rc2.rectCells.length := by
+      D[4]'(by wr_omega) = pt.pRectT0 ∧ D[5]'(by wr_omega) = pt.pRectT1 ∧
+      D[6]'(by wr_omega) = pt.pRectT2 ∧ D[7]'(by wr_omega) = pt.pRectLb ∧
+      D[8]'(by wr_omega) = pt.pRectFace ∧ D[9]'(by wr_omega) = pt.pRectNp ∧
+      D[10]'(by wr_omega) = pt.pRectPF ∧ D[11]'(by wr_omega) = pt.pRectPO ∧
+      D[14]'(by wr_omega) = pt.pRectEF ∧ D[15]'(by wr_omega) = pt.pRectEO ∧
+      D[24]'(by wr_omega) = rc2.M_rect.F ∧ D[26]'(by wr_omega) = rc2.rectCells.length := by
   intro rc2
   obtain ⟨hL, h4, h5, h6, h7, h8, h9, h10, h11, h14, h15, h24, h26⟩ :=
     list38_ref_slots pt.pZl pt.pZMask pt.pSelAll pt.pRailsS
@@ -239,18 +239,18 @@ private theorem lcRunRefine_body {w : ℕ} {p : Program} {refineMapP descBuildP 
     (aT0 aT1 aT2 aLb aFa aNp aPF aPO aEF aEO : ℕ)
     (rT0 rT1 rT2 rLb rFa rNp rPF rPO rEF rEO : ℕ)
     (DA DR : List ℕ) (hDAL : DA.length = 46) (hDRL : DR.length = 38)
-    (ha3 : DA[3]'(by omega) = aT0) (ha4 : DA[4]'(by omega) = aT1)
-    (ha5 : DA[5]'(by omega) = aT2) (ha6 : DA[6]'(by omega) = aLb)
-    (ha7 : DA[7]'(by omega) = aFa) (ha8 : DA[8]'(by omega) = aNp)
-    (ha9 : DA[9]'(by omega) = aPF) (ha10 : DA[10]'(by omega) = aPO)
-    (ha13 : DA[13]'(by omega) = aEF) (ha14 : DA[14]'(by omega) = aEO)
-    (ha34 : DA[34]'(by omega) = xA.M.F) (ha35 : DA[35]'(by omega) = xA.cells.length)
-    (hr4 : DR[4]'(by omega) = rT0) (hr5 : DR[5]'(by omega) = rT1)
-    (hr6 : DR[6]'(by omega) = rT2) (hr7 : DR[7]'(by omega) = rLb)
-    (hr8 : DR[8]'(by omega) = rFa) (hr9 : DR[9]'(by omega) = rNp)
-    (hr10 : DR[10]'(by omega) = rPF) (hr11 : DR[11]'(by omega) = rPO)
-    (hr14 : DR[14]'(by omega) = rEF) (hr15 : DR[15]'(by omega) = rEO)
-    (hr24 : DR[24]'(by omega) = xR.M.F) (hr26 : DR[26]'(by omega) = xR.cells.length)
+    (ha3 : DA[3]'(by wr_omega) = aT0) (ha4 : DA[4]'(by wr_omega) = aT1)
+    (ha5 : DA[5]'(by wr_omega) = aT2) (ha6 : DA[6]'(by wr_omega) = aLb)
+    (ha7 : DA[7]'(by wr_omega) = aFa) (ha8 : DA[8]'(by wr_omega) = aNp)
+    (ha9 : DA[9]'(by wr_omega) = aPF) (ha10 : DA[10]'(by wr_omega) = aPO)
+    (ha13 : DA[13]'(by wr_omega) = aEF) (ha14 : DA[14]'(by wr_omega) = aEO)
+    (ha34 : DA[34]'(by wr_omega) = xA.M.F) (ha35 : DA[35]'(by wr_omega) = xA.cells.length)
+    (hr4 : DR[4]'(by wr_omega) = rT0) (hr5 : DR[5]'(by wr_omega) = rT1)
+    (hr6 : DR[6]'(by wr_omega) = rT2) (hr7 : DR[7]'(by wr_omega) = rLb)
+    (hr8 : DR[8]'(by wr_omega) = rFa) (hr9 : DR[9]'(by wr_omega) = rNp)
+    (hr10 : DR[10]'(by wr_omega) = rPF) (hr11 : DR[11]'(by wr_omega) = rPO)
+    (hr14 : DR[14]'(by wr_omega) = rEF) (hr15 : DR[15]'(by wr_omega) = rEO)
+    (hr24 : DR[24]'(by wr_omega) = xR.M.F) (hr26 : DR[26]'(by wr_omega) = xR.cells.length)
     (hFA : BandRefineMapFacts xA) (hFR : BandRefineMapFacts xR)
     (_hCD : pCropDesc + 46 < 2 ^ w) (_hRD : pRectDesc + 38 < 2 ^ w)
     (_haT0 : aT0 + xA.M.F < 2 ^ w) (_haT1 : aT1 + xA.M.F < 2 ^ w)
@@ -326,9 +326,9 @@ private theorem lcRunRefine_body {w : ℕ} {p : Program} {refineMapP descBuildP 
   have hxG : xA.G = xR.G := by rw [hxA_eq, hxR_eq]; rfl
   have hspA : bandRefineMapSpace xA = 4 * xA.M.F + 66 * xA.cells.length + xA.G.n + xA.G.m + 11 :=
     rfl
-  have hHpA_fit : hp + 16 + bandRefineMapSpace xA < 2 ^ w := by omega
-  have hHpR_fit : hp + 16 + bandRefineMapSpace xA + bandRefineMapSpace xR < 2 ^ w := by omega
-  have hw16 : 16 < 2 ^ w := by omega
+  have hHpA_fit : hp + 16 + bandRefineMapSpace xA < 2 ^ w := by wr_omega
+  have hHpR_fit : hp + 16 + bandRefineMapSpace xA + bandRefineMapSpace xR < 2 ^ w := by wr_omega
+  have hw16 : 16 < 2 ^ w := by wr_omega
   dsimp only [lcRunRefine]
   -- `hpA := hp + 16`, then read 12 annulus slots from `DA`.
   sep_step
@@ -339,7 +339,7 @@ private theorem lcRunRefine_body {w : ℕ} {p : Program} {refineMapP descBuildP 
   sep_step from xA with hpoADesc hpoAFit
   -- Compute `hpR` and read 12 rectangle slots from `DR`.
   sep_step
-  have hhpR_eq : hpR = hp + 16 + bandRefineMapSpace xA := by omega
+  have hhpR_eq : hpR = hp + 16 + bandRefineMapSpace xA := by wr_omega
   rw [hhpR_eq]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -372,7 +372,7 @@ private theorem lcRunRefine_body {w : ℕ} {p : Program} {refineMapP descBuildP 
     (letterCrossRectDet idx (letterCrossCropDet idx) st).rectCells po_1)
   have hpoADescFit : po.pDesc + 11 < 2 ^ w := hpoAFit.1
   have hpoRDescFit : po_1.pDesc + 11 < 2 ^ w := hpoRFit.1
-  have hHp16 : hp + 16 < 2 ^ w := by omega
+  have hHp16 : hp + 16 < 2 ^ w := by wr_omega
   -- Call `descBuildP` (`lcRunRefineDescBuild`).
   sep_step from (idx, st, po, po_1)
   -- Recombine the two `lhRunRefOneTabs` and convert to `lcRunRefineTabs` + `Assn.gc`.
@@ -448,7 +448,7 @@ theorem lcRunRefine_meets {w : ℕ} {p : Program} {fn refineMapP descBuildP : �
     _ ?_
   intro poA poR regs hpoAFit hpoRFit
   have hRefFit : (lcRunRefinePtrsOfLh hp poA poR).Fits idx st w :=
-    lcRunRefinePtrs_fits_of_lh idx st poA poR hp w hpoAFit hpoRFit (by omega)
+    lcRunRefinePtrs_fits_of_lh idx st poA poR hp w hpoAFit hpoRFit (by wr_omega)
   dsimp only [Spec.withCost, lcRunRefineSpec]
   sep_exists ptCrop, ptRect, hp, (lcRunRefinePtrsOfLh hp poA poR)
   rw [hDA, hDR, lcRunCropTabs_split_refine idx ptCrop, lcRunRectTabs_split_refine idx st ptRect]

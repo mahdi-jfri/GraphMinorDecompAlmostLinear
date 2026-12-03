@@ -127,13 +127,13 @@ private theorem lcRunReadStageSizeAux_meets {w : ℕ} {p : Program} {fn : ℕ}
   have gCr : ∀ i (hi : i < dCr.length), dCr[i]! = dCr[i] := fun i hi => getElem!_pos dCr i hi
   have gRc : ∀ i (hi : i < dRc.length), dRc[i]! = dRc[i] := fun i hi => getElem!_pos dRc i hi
   have gRf : ∀ i (hi : i < dRf.length), dRf[i]! = dRf[i] := fun i hi => getElem!_pos dRf i hi
-  rw [gCr 33 (by omega), gRf 14 (by omega), gRf 15 (by omega),
-      gCr 35 (by omega), gRc 26 (by omega),
-      gCr 43 (by omega), gCr 44 (by omega), gCr 45 (by omega),
-      gRc 27 (by omega), gRc 28 (by omega), gRc 29 (by omega),
-      gRc 23 (by omega),
-      gRc 34 (by omega), gRc 36 (by omega), gRc 35 (by omega), gRc 37 (by omega),
-      gRc 22 (by omega)] at hS
+  rw [gCr 33 (by wr_omega), gRf 14 (by wr_omega), gRf 15 (by wr_omega),
+      gCr 35 (by wr_omega), gRc 26 (by wr_omega),
+      gCr 43 (by wr_omega), gCr 44 (by wr_omega), gCr 45 (by wr_omega),
+      gRc 27 (by wr_omega), gRc 28 (by wr_omega), gRc 29 (by wr_omega),
+      gRc 23 (by wr_omega),
+      gRc 34 (by wr_omega), gRc 36 (by wr_omega), gRc 35 (by wr_omega), gRc 37 (by wr_omega),
+      gRc 22 (by wr_omega)] at hS
   sep_run
 
 public theorem lcRunReadStageSize_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -363,7 +363,7 @@ structure LcRunSphereFactsOf (idx : Lemma107Idx)
   hChordsEx :
     let G := idx.S.graph
     let ex := 3 * idx.n + 2; let aS := 2 + ex; let bS := 8 * idx.n - 3 - ex
-    let Ci := idx.C ⟨cr.g + 1 + ex, by dsimp only [ex]; omega⟩
+    let Ci := idx.C ⟨cr.g + 1 + ex, by dsimp only [ex]; wr_omega⟩
     let rMask := markListMask G.n Ci.verts
     let omMask := markListMask G.n cr.Ω_g
     let jA := rc2.selAll.getD aS 0; let jB := rc2.selAll.getD bS 0

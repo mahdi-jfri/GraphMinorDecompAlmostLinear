@@ -28,7 +28,7 @@ open WordRAM WordRAM.Sep
 theorem rocTopStepLeGc {a b : ℤ} {P Q : Assn} (h : b ≤ a) (hPQ : P = Q) :
     $ a * P ≤ $ b * (Q * Assn.gc) := by
   rw [hPQ, show a = b + (a - b) by ring, Assn.credits_add, mul_assoc, mul_comm ($ (a - b)) Q]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega)))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega)))
 
 /-- Irreducible wrapper to prevent `sep_step` / `sep_apply` from inspecting untouched spatial
 atoms. -/

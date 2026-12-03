@@ -78,12 +78,12 @@ theorem diskSuppliedPrep_meets {w : ℕ} {p : Program} {f prepPiecesP prepTestP 
       650 * (C_B.n + diskTestCapE C_B.m x.2.2.2.1 x.1.sites.length + 2))) :
     Meets w p f ((diskSuppliedPrepSpec w).withCost fun x _ => 10000 * (x.1.size + 1)) := by
   sep_enter ⟨S, B, M_B⟩ with hS hΩ4 hB hM_len hM_set haW hhpW hw4
-  set G := S.graph
+  wr_set G := S.graph
   have hG : G.IsValid := hS.1
-  set C_B := Wram.inducedGraph G M_B
-  set origV := Wram.inducedOrigV G M_B
-  set origE := Wram.inducedOrigE G M_B
-  set embR := embRListStep origV G.n origV.length
+  wr_set C_B := Wram.inducedGraph G M_B
+  wr_set origV := Wram.inducedOrigV G M_B
+  wr_set origE := Wram.inducedOrigE G M_B
+  wr_set embR := embRListStep origV G.n origV.length
   have hsz : S.size = G.n + G.m := rfl
   have hom_le : S.sites.length ≤ G.n := by
     have hsub : S.sites.toFinset ⊆ Finset.range G.n := fun v hv =>
@@ -103,7 +103,7 @@ theorem diskSuppliedPrep_meets {w : ℕ} {p : Program} {f prepPiecesP prepTestP 
       Assn.free buf (diskPiecesSpace G.n G.m) *
       Assn.free hTestV (diskTestPrepSpace C_B.n C_B.m G.n S.sites.length) by
     rw [free_split, ← hhTestV])
-  have hpc_w : buf + diskPiecesSpace G.n G.m + 4 < 2 ^ w := by linarith only [hhpW, hbufV]
+  have hpc_w : buf + diskPiecesSpace G.n G.m + 4 < 2 ^ w := by wr_linarith only [hhpW, hbufV]
   sep_step from (G, M_B) with hCompM hstartN
   clear hpieces hpc_w
   have hComp : Wram.IsCompOff G (B : Set ℕ) numC L N := hM_set ▸ hCompM
@@ -116,18 +116,18 @@ theorem diskSuppliedPrep_meets {w : ℕ} {p : Program} {f prepPiecesP prepTestP 
   obtain ⟨nlV, hnlV⟩ : ∃ x, x = noV + G.n + 1 := ⟨_, rfl⟩
   rw [← hh2V, ← herV, ← hh4V, ← hnoV, ← hnlV]
   have hbuf_hi : buf + (13 * G.n + 12 * G.m + 9) + 4 < 2 ^ w := by
-    unfold diskPiecesSpace at hhpW; linarith only [hhpW, hbufV]
-  sep_step; have hh2_eq : h2 = h2V := by linarith only [hh2, hh2V]
+    unfold diskPiecesSpace at hhpW; wr_linarith only [hhpW, hbufV]
+  sep_step; have hh2_eq : h2 = h2V := by wr_linarith only [hh2, hh2V]
   subst hh2_eq; clear hh2
-  sep_step; have her_eq : er = erV := by linarith only [her, herV]
+  sep_step; have her_eq : er = erV := by wr_linarith only [her, herV]
   subst her_eq; clear her
-  sep_step; have hh4_eq : h4 = h4V := by linarith only [hh4, hh4V]
+  sep_step; have hh4_eq : h4 = h4V := by wr_linarith only [hh4, hh4V]
   subst hh4_eq; clear hh4
-  sep_step; have hno_eq : no = noV := by linarith only [hno, hnoV]
+  sep_step; have hno_eq : no = noV := by wr_linarith only [hno, hnoV]
   subst hno_eq; clear hno
-  sep_step; have hnl_eq : nl = nlV := by linarith only [hnl, hnlV]
+  sep_step; have hnl_eq : nl = nlV := by wr_linarith only [hnl, hnlV]
   subst hnl_eq; clear hnl
-  sep_step; have hhT_eq : hTest = hTestV := by unfold diskPiecesSpace at hhTestV; linarith only [hhTest, hhTestV]
+  sep_step; have hhT_eq : hTest = hTestV := by unfold diskPiecesSpace at hhTestV; wr_linarith only [hhTest, hhTestV]
   subst hhT_eq; clear hhTest
   have htp_mono : diskTestPrepSpace C_B.n C_B.m numC S.sites.length ≤
       diskTestPrepSpace C_B.n C_B.m G.n S.sites.length := diskTestPrepSpace_mono hnumC_le
@@ -139,11 +139,11 @@ theorem diskSuppliedPrep_meets {w : ℕ} {p : Program} {f prepPiecesP prepTestP 
     conv_lhs => rw [show diskTestPrepSpace C_B.n C_B.m G.n S.sites.length =
       diskTestPrepSpace C_B.n C_B.m numC S.sites.length +
       (diskTestPrepSpace C_B.n C_B.m G.n S.sites.length -
-        diskTestPrepSpace C_B.n C_B.m numC S.sites.length) by omega]
+        diskTestPrepSpace C_B.n C_B.m numC S.sites.length) by wr_omega]
     exact free_split ..)
-  have hc2_w : h2 + 2 + 2 * C_B.m < 2 ^ w := by linarith only [hbuf_hi, hh2V, hmB_le]
+  have hc2_w : h2 + 2 + 2 * C_B.m < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, hmB_le]
   have htp_w : hTest + diskTestPrepSpace C_B.n C_B.m numC S.sites.length + 4 < 2 ^ w := by
-    linarith only [hhpW, hbufV, hhTestV, htp_mono]
+    wr_linarith only [hhpW, hbufV, hhTestV, htp_mono]
   sep_step from (S, B, M_B, numC, L, N, embR) with hmH_le hDiskTest
   clear htest hc2_w htp_w
   -- Pack `diskPiecesAllAssn` (4 atoms → 1).
@@ -158,14 +158,14 @@ theorem diskSuppliedPrep_meets {w : ℕ} {p : Program} {f prepPiecesP prepTestP 
   sep_apply hall_pack; clear hall_pack
   sep_step -- mem[hp] := numC
   have hcapE_le : diskTestCapE C_B.m numC S.sites.length ≤ G.m + 5 * G.n := by
-    unfold diskTestCapE; linarith only [hmB_le, hnumC_le, hom_le]
+    unfold diskTestCapE; wr_linarith only [hmB_le, hnumC_le, hom_le]
   have hGsz : G.size = G.n + G.m := rfl
   have hSsz : S.size = S.graph.size := rfl
   have hcost_prep : 5 + 2500 * (G.size + 1) + 61 +
       650 * (C_B.n + diskTestCapE C_B.m numC S.sites.length + 2) + 16 ≤
-      10000 * (S.size + 1) := by linarith only [hsz, hGsz, hnB_le, hcapE_le]
+      10000 * (S.size + 1) := by wr_linarith only [hsz, hGsz, hnB_le, hcapE_le]
   subst hhTestV; subst hbufV
   sep_step -- return H_test.m
-  · dsimp only [G, C_B] at hcost_prep; rw [hSsz] at hcost_prep; omega
+  · dsimp only [G, C_B] at hcost_prep; rw [hSsz] at hcost_prep; wr_omega
 
 end MinorDecomp

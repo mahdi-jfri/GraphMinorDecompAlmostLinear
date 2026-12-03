@@ -52,7 +52,7 @@ lemma refGraftEdgeRowModel_props (B a : ℕ) (bagRow edgeRow : List ℕ)
   | zero => exact ⟨le_rfl, le_rfl, rfl, rfl⟩
   | succ j ih =>
     simp only [refGraftEdgeRowModel]
-    split_ifs <;> (try simp only [List.length_set]) <;> omega
+    split_ifs <;> (try simp only [List.length_set]) <;> wr_omega
 
 lemma refGraftEdgeRowModel_succ (B a : ℕ) (bagRow edgeRow : List ℕ)
     (j nE : ℕ) (eU eV : List ℕ) :
@@ -121,21 +121,21 @@ theorem refGraftCollectBagEdgeRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refGraftCollectBagEdgeRowSpec ws).withCost fun d _ => 75 * (d.bl - (d.a + 1)) + 45) := by
   sep_enter d with ha_bl hbl_B hbagL hedgL heUV hcapE hws
   sep_words
-  have hB_pos : 0 < d.B := by omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hB_le_BB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
   have haB_lt : d.a * d.B + d.B ≤ d.B * d.B := by
-    have : (d.a + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
-    linarith
+    have : (d.a + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
+    wr_linarith
   have hpBag_end : pBagRow + d.B ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpEdg_end : pEdgeRow + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hedgL]; exact Nat.mul_pos hB_pos hB_pos)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hedgL]; exact Nat.mul_pos hB_pos hB_pos)); wr_omega
   have hpEU_end : 0 < d.eU.length → pEdgeU + d.eU.length ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos h); omega
+    have := hwords_3 (List.ne_nil_of_length_pos h); wr_omega
   have hpEV_end : 0 < d.eV.length → pEdgeV + d.eV.length ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos h); omega
-  set uVal := d.bagRow[d.a]'(by omega)
-  have hu_get : d.bagRow.getD d.a 0 = uVal := List.getD_eq_getElem _ _ (by omega)
+    have := hwords_4 (List.ne_nil_of_length_pos h); wr_omega
+  wr_set uVal := d.bagRow[d.a]'(by wr_omega)
+  have hu_get : d.bagRow.getD d.a 0 = uVal := List.getD_eq_getElem _ _ (by wr_omega)
   sep_step -- nE := nE0
   sep_step -- u := mem[pBagRow + a]
   have hu1 : u = uVal := hu; subst hu1
@@ -152,24 +152,24 @@ theorem refGraftCollectBagEdgeRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (d.a + 1, d.nE0, d.eU, d.eV, 0, 0) with ⟨b, nE, eUCur, eVCur, e0, v0⟩
   · rw [RefGraftEdgeRowInv_def] at hinv
     rcases hinv with ⟨hb_ge, hb_le, hnE, heUCur, heVCur⟩
-    have hb_lt : b < d.bl := by omega
-    set j := b - (d.a + 1)
-    have hb_eq : d.a + 1 + j = b := by omega
-    have hj1 : b + 1 - (d.a + 1) = j + 1 := by omega
+    have hb_lt : b < d.bl := by wr_omega
+    wr_set j := b - (d.a + 1)
+    have hb_eq : d.a + 1 + j = b := by wr_omega
+    have hj1 : b + 1 - (d.a + 1) = j + 1 := by wr_omega
     have hprops := refGraftEdgeRowModel_props d.B d.a d.bagRow d.edgeRow j d.nE0 d.eU d.eV
     have heU_len : eUCur.length = d.eU.length := by rw [heUCur, hprops.2.2.1]
     have heV_len : eVCur.length = d.eV.length := by rw [heVCur, hprops.2.2.2]
     have hnE_le : nE ≤ d.nE0 + j := by rw [hnE]; exact hprops.1
-    have hnE_lt : nE < d.eU.length := by omega
-    have hidx_lt : d.a * d.B + b < d.B * d.B := by omega
-    have he_get : d.edgeRow[d.a * d.B + b]'(by omega) = d.edgeRow.getD (d.a * d.B + b) 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    set vVal := d.bagRow[b]'(by omega)
-    have hv_get : d.bagRow.getD b 0 = vVal := List.getD_eq_getElem _ _ (by omega)
-    have hpEdg_ab : pEdgeRow + (d.a * d.B + b) < 2 ^ ws := by omega
-    have hpBag_b : pBagRow + b < 2 ^ ws := by omega
-    have hpEU_n : pEdgeU + nE < 2 ^ ws := by have := hpEU_end (by omega); omega
-    have hpEV_n : pEdgeV + nE < 2 ^ ws := by have := hpEV_end (by omega); omega
+    have hnE_lt : nE < d.eU.length := by wr_omega
+    have hidx_lt : d.a * d.B + b < d.B * d.B := by wr_omega
+    have he_get : d.edgeRow[d.a * d.B + b]'(by wr_omega) = d.edgeRow.getD (d.a * d.B + b) 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    wr_set vVal := d.bagRow[b]'(by wr_omega)
+    have hv_get : d.bagRow.getD b 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpEdg_ab : pEdgeRow + (d.a * d.B + b) < 2 ^ ws := by wr_omega
+    have hpBag_b : pBagRow + b < 2 ^ ws := by wr_omega
+    have hpEU_n : pEdgeU + nE < 2 ^ ws := by have := hpEU_end (by wr_omega); wr_omega
+    have hpEV_n : pEdgeV + nE < 2 ^ ws := by have := hpEV_end (by wr_omega); wr_omega
     sep_step -- e := mem[pEdgeRow + rowOff + b]
     subst e
     sep_step -- if e == 1
@@ -187,7 +187,7 @@ theorem refGraftCollectBagEdgeRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rw [hj1, refGraftEdgeRowModel_succ]; dsimp only
         rw [hb_eq, ← hnE, ← heUCur, ← heVCur, hu_get, hv_get,
           ite_eq_left_iff.mpr fun h => absurd he1 h]
-        exact ⟨by omega, by omega, rfl, rfl, rfl⟩
+        exact ⟨by wr_omega, by wr_omega, rfl, rfl, rfl⟩
       sep_step -- b := b + 1
     · have he0' : d.edgeRow.getD (d.a * d.B + b) 0 ≠ 1 := by rw [← he_get]; exact hcond_1
       sep_step -- skip
@@ -195,15 +195,15 @@ theorem refGraftCollectBagEdgeRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rw [RefGraftEdgeRowInv_def]; dsimp only
         rw [hj1, refGraftEdgeRowModel_succ]; dsimp only
         rw [hb_eq, ite_eq_right_iff.mpr fun h => absurd h he0']
-        exact ⟨by omega, by omega, hnE, heUCur, heVCur⟩
+        exact ⟨by wr_omega, by wr_omega, hnE, heUCur, heVCur⟩
       sep_step -- b := b + 1
   · rw [RefGraftEdgeRowInv_def] at hinv
     rcases hinv with ⟨hb_ge, hb_le, hnE, heUCur, heVCur⟩
-    have hb_eq : b = d.bl := by omega
+    have hb_eq : b = d.bl := by wr_omega
     subst hb_eq; subst hnE; subst heUCur; subst heVCur
     sep_step -- return nE
   · rw [RefGraftEdgeRowInv_def]; dsimp only; rw [Nat.sub_self]
-    exact ⟨le_rfl, by omega, rfl, rfl, rfl⟩
+    exact ⟨le_rfl, by wr_omega, rfl, rfl, rfl⟩
 
 /-- Middle model: scans `a = 0 .. k - 1` of one bag `bagRow[0..bl)`. -/
 def refGraftBagEdgesModel (B bl : ℕ) (bagRow edgeRow : List ℕ) :
@@ -221,11 +221,11 @@ lemma refGraftBagEdgesModel_props (B bl : ℕ) (bagRow edgeRow : List ℕ)
   | zero => exact ⟨by simp [refGraftBagEdgesModel], le_rfl, rfl, rfl⟩
   | succ a ih =>
     simp only [refGraftBagEdgesModel]
-    set r := refGraftBagEdgesModel B bl bagRow edgeRow a nE eU eV
+    wr_set r := refGraftBagEdgesModel B bl bagRow edgeRow a nE eU eV
     have hp := refGraftEdgeRowModel_props B a bagRow edgeRow (bl - (a + 1)) r.1 r.2.1 r.2.2
     refine ⟨?_, le_trans ih.2.1 hp.2.1, by rw [hp.2.2.1, ih.2.2.1], by rw [hp.2.2.2, ih.2.2.2]⟩
     have hmul : (a + 1) * bl = a * bl + bl := by ring
-    omega
+    wr_omega
 
 wram_def refGraftCollectBagEdges (rowP : ℕ) (pBagRow, pEdgeRow, B, bl, pEdgeU, pEdgeV, nE0) {
   nE := nE0
@@ -275,7 +275,7 @@ theorem refGraftCollectBagEdges_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     Meets ws prog f ((refGraftCollectBagEdgesSpec ws).withCost fun d _ => d.bl * (75 * d.bl + 95) + 30) := by
   sep_enter d with hbl_B hbagL hedgL heUV hcapE hws
   sep_words
-  set stepC := 75 * d.bl + 95 with hstepC_def
+  wr_set stepC := 75 * d.bl + 95 with hstepC_def
   sep_step -- nE := nE0
   sep_step -- a := 0
   sep_while (fun st : ℕ × ℕ × List ℕ × List ℕ =>
@@ -288,30 +288,30 @@ theorem refGraftCollectBagEdges_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     from (0, d.nE0, d.eU, d.eV) with ⟨a, nE, eUCur, eVCur⟩
   · rw [RefGraftBagEdgesInv_def] at hinv
     rcases hinv with ⟨ha_le, hnE, heUCur, heVCur⟩
-    have ha_lt : a < d.bl := by omega
+    have ha_lt : a < d.bl := by wr_omega
     have hprops := refGraftBagEdgesModel_props d.B d.bl d.bagRow d.edgeRow a d.nE0 d.eU d.eV
     have heU_len : eUCur.length = d.eU.length := by rw [heUCur, hprops.2.2.1]
     have heV_len : eVCur.length = d.eV.length := by rw [heVCur, hprops.2.2.2]
     have hnE_cap : nE + (d.bl - (a + 1)) ≤ eUCur.length := by
-      have h1 : (a + 1) * d.bl ≤ d.bl * d.bl := Nat.mul_le_mul_right d.bl (by omega)
+      have h1 : (a + 1) * d.bl ≤ d.bl * d.bl := Nat.mul_le_mul_right d.bl (by wr_omega)
       have h2 : a * d.bl + d.bl = (a + 1) * d.bl := by ring
-      rw [heU_len, hnE]; have := hprops.1; omega
+      rw [heU_len, hnE]; have := hprops.1; wr_omega
     have hcost : 75 * (d.bl - (a + 1)) + 45 + ((d.bl - (a + 1)) * stepC + 12) + 50 ≤ (d.bl - a) * stepC + 12 := by
-      have hsub : d.bl - a = (d.bl - (a + 1)) + 1 := by omega
+      have hsub : d.bl - a = (d.bl - (a + 1)) + 1 := by wr_omega
       rw [hsub, Nat.add_mul, one_mul, hstepC_def]
-      have : 75 * (d.bl - (a + 1)) ≤ 75 * d.bl := Nat.mul_le_mul_left 75 (by omega)
-      omega
+      have : 75 * (d.bl - (a + 1)) ≤ 75 * d.bl := Nat.mul_le_mul_left 75 (by wr_omega)
+      wr_omega
     sep_step from (RefGraftEdgeRowIn.mk d.B d.bl a nE d.bagRow d.edgeRow eUCur eVCur)
     have hinv' : RefGraftBagEdgesInv d (a + 1)
         (refGraftEdgeRowModel d.B a d.bagRow d.edgeRow (d.bl - (a + 1)) nE eUCur eVCur).1
         (refGraftEdgeRowModel d.B a d.bagRow d.edgeRow (d.bl - (a + 1)) nE eUCur eVCur).2.1
         (refGraftEdgeRowModel d.B a d.bagRow d.edgeRow (d.bl - (a + 1)) nE eUCur eVCur).2.2 := by
       rw [RefGraftBagEdgesInv_def]; dsimp only [refGraftBagEdgesModel]
-      rw [← hnE, ← heUCur, ← heVCur]; exact ⟨by omega, rfl, rfl, rfl⟩
+      rw [← hnE, ← heUCur, ← heVCur]; exact ⟨by wr_omega, rfl, rfl, rfl⟩
     sep_step -- a := a + 1
   · rw [RefGraftBagEdgesInv_def] at hinv
     rcases hinv with ⟨ha_le, hnE, heUCur, heVCur⟩
-    have ha_eq : a = d.bl := by omega
+    have ha_eq : a = d.bl := by wr_omega
     subst ha_eq; subst hnE; subst heUCur; subst heVCur
     sep_step -- return nE
   · rw [RefGraftBagEdgesInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩
@@ -334,17 +334,17 @@ lemma refGraftCollectGEdgesModel_props (B : ℕ) (expOrd blL bagFlat edgesFlat :
   induction i with
   | zero => exact ⟨by simp [refGraftCollectGEdgesModel], rfl, rfl⟩
   | succ i ih =>
-    have ih' := ih (by omega)
+    have ih' := ih (by wr_omega)
     simp only [refGraftCollectGEdgesModel]
-    set r := refGraftCollectGEdgesModel B expOrd blL bagFlat edgesFlat i eU eV
-    set t := expOrd.getD i 0
-    set bl := blL.getD t 0
+    wr_set r := refGraftCollectGEdgesModel B expOrd blL bagFlat edgesFlat i eU eV
+    wr_set t := expOrd.getD i 0
+    wr_set bl := blL.getD t 0
     have hp := refGraftBagEdgesModel_props B bl (flatRow bagFlat B t) (flatRow edgesFlat (B * B) t) bl r.1 r.2.1 r.2.2
-    have hbl_B : bl ≤ B := hbl i (by omega)
+    have hbl_B : bl ≤ B := hbl i (by wr_omega)
     have hbb : bl * bl ≤ B * B := Nat.mul_le_mul hbl_B hbl_B
     refine ⟨?_, by rw [hp.2.2.1, ih'.2.1], by rw [hp.2.2.2, ih'.2.2]⟩
     have hmul : (i + 1) * (B * B) = i * (B * B) + B * B := by ring
-    omega
+    wr_omega
 
 wram_def refGraftCollectGEdges (bagEP : ℕ) (pExpOrd, nExp, pBagLen, pBag, pEdges, pEdgeU, pEdgeV, B) {
   BB := B * B
@@ -405,19 +405,19 @@ theorem refGraftCollectGEdges_meets {ws : ℕ} {prog : Program} {f bagEP : ℕ}
       d.expOrd.length * (d.B * (75 * d.B + 95) + 90) + 60) := by
   sep_enter d with hB hblL hbagL hedgL heUV hcapE hexp hws
   sep_words
-  set nExp := d.expOrd.length
-  set BB := d.B * d.B
-  set stepC := d.B * (75 * d.B + 95) + 90 with hstepC_def
+  wr_set nExp := d.expOrd.length
+  wr_set BB := d.B * d.B
+  wr_set stepC := d.B * (75 * d.B + 95) + 90 with hstepC_def
   have hB_le_BB : d.B ≤ BB := Nat.le_mul_self d.B
   have hcapB_le : d.cap * d.B ≤ d.cap * BB := Nat.mul_le_mul_left d.cap hB_le_BB
   have hpExp_end : 0 < nExp → pExpOrd + nExp ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpBL_end : 0 < d.cap → pBagLen + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : 0 < d.cap * d.B → pBag + d.cap * d.B ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpEdg_end : 0 < d.cap * BB → pEdges + d.cap * BB ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- BB := B * B
   have hBB1 : BB_1 = BB := hBB_1; subst hBB1
   sep_step -- nE := 0
@@ -434,44 +434,44 @@ theorem refGraftCollectGEdges_meets {ws : ℕ} {prog : Program} {f bagEP : ℕ}
     from (0, 0, d.eU, d.eV, 0, 0) with ⟨i, nE, eUCur, eVCur, t0, bl0⟩
   · rw [RefGraftCollectGEdgesInv_def] at hinv
     rcases hinv with ⟨hi_le, hnE, heUCur, heVCur⟩
-    have hi_lt : i < nExp := by omega
+    have hi_lt : i < nExp := by wr_omega
     obtain ⟨ht_cap, hbl_le⟩ := hexp i hi_lt
     have hprops := refGraftCollectGEdgesModel_props d.B d.expOrd d.blL d.bagFlat d.edgesFlat
-      (fun j hj => (hexp j hj).2) i (by omega) d.eU d.eV
-    set tVal := d.expOrd[i]'hi_lt
+      (fun j hj => (hexp j hj).2) i (by wr_omega) d.eU d.eV
+    wr_set tVal := d.expOrd[i]'hi_lt
     have ht_get : d.expOrd.getD i 0 = tVal := List.getD_eq_getElem _ _ hi_lt
     have ht_lt : tVal < d.cap := by rw [← ht_get]; exact ht_cap
-    set blVal := d.blL[tVal]'(by omega)
-    have hbl_get : d.blL.getD tVal 0 = blVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set blVal := d.blL[tVal]'(by wr_omega)
+    have hbl_get : d.blL.getD tVal 0 = blVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hbl_B : blVal ≤ d.B := by rw [← hbl_get, ← ht_get]; exact hbl_le
     have hbb_le : blVal * blVal ≤ BB := Nat.mul_le_mul hbl_B hbl_B
     have heU_len : eUCur.length = d.eU.length := by rw [heUCur, hprops.2.1]
     have heV_len : eVCur.length = d.eV.length := by rw [heVCur, hprops.2.2]
     have hnE_cap : nE + blVal * blVal ≤ eUCur.length := by
-      have h1 : (i + 1) * BB ≤ nExp * BB := Nat.mul_le_mul_right BB (by omega)
+      have h1 : (i + 1) * BB ≤ nExp * BB := Nat.mul_le_mul_right BB (by wr_omega)
       have h2 : i * BB + BB = (i + 1) * BB := by ring
       rw [heU_len, hnE]; have h0 : (refGraftCollectGEdgesModel d.B d.expOrd d.blL d.bagFlat d.edgesFlat i d.eU d.eV).1 ≤ i * BB := hprops.1
-      omega
+      wr_omega
     have htB_lt : tVal * d.B + d.B ≤ d.cap * d.B := by
-      have : (tVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega); linarith
+      have : (tVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega); wr_linarith
     have htBB_lt : tVal * BB + BB ≤ d.cap * BB := by
-      have : (tVal + 1) * BB ≤ d.cap * BB := Nat.mul_le_mul_right BB (by omega); linarith
-    have htB_ws : tVal * d.B < 2 ^ ws := by omega
-    have htBB_ws : tVal * BB < 2 ^ ws := by omega
-    have hpExp_i : pExpOrd + i < 2 ^ ws := by have := hpExp_end (by omega); omega
-    have hpBL_t : pBagLen + tVal < 2 ^ ws := by have := hpBL_end (by omega); omega
+      have : (tVal + 1) * BB ≤ d.cap * BB := Nat.mul_le_mul_right BB (by wr_omega); wr_linarith
+    have htB_ws : tVal * d.B < 2 ^ ws := by wr_omega
+    have htBB_ws : tVal * BB < 2 ^ ws := by wr_omega
+    have hpExp_i : pExpOrd + i < 2 ^ ws := by have := hpExp_end (by wr_omega); wr_omega
+    have hpBL_t : pBagLen + tVal < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
     have hpBag_t : pBag + tVal * d.B < 2 ^ ws := by
-      have := hpBag_end (Nat.mul_pos (by omega) (by omega)); omega
+      have := hpBag_end (Nat.mul_pos (by wr_omega) (by wr_omega)); wr_omega
     have hpEdg_t : pEdges + tVal * BB < 2 ^ ws := by
-      have := hpEdg_end (Nat.mul_pos (by omega) (Nat.mul_pos (by omega) (by omega))); omega
+      have := hpEdg_end (Nat.mul_pos (by wr_omega) (Nat.mul_pos (by wr_omega) (by wr_omega))); wr_omega
     have hbag_rlen : (flatRow d.bagFlat d.B tVal).length = d.B := flatRow_length hbagL ht_lt
     have hedg_rlen : (flatRow d.edgesFlat BB tVal).length = BB := flatRow_length hedgL ht_lt
     have hcost : blVal * (75 * blVal + 95) + 30 + ((nExp - (i + 1)) * stepC + 12) + 60 ≤ (nExp - i) * stepC + 12 := by
-      have hsub : nExp - i = (nExp - (i + 1)) + 1 := by omega
+      have hsub : nExp - i = (nExp - (i + 1)) + 1 := by wr_omega
       rw [hsub, Nat.add_mul, one_mul, hstepC_def]
       have : blVal * (75 * blVal + 95) ≤ d.B * (75 * d.B + 95) :=
-        Nat.mul_le_mul hbl_B (by omega)
-      omega
+        Nat.mul_le_mul hbl_B (by wr_omega)
+      wr_omega
     sep_step -- t := mem[pExpOrd + i]
     have ht1 : t = tVal := ht; subst ht1
     sep_step -- bl := mem[pBagLen + t]
@@ -487,18 +487,18 @@ theorem refGraftCollectGEdges_meets {ws : ℕ} {prog : Program} {f bagEP : ℕ}
         (refGraftBagEdgesModel d.B blVal (flatRow d.bagFlat d.B tVal) (flatRow d.edgesFlat BB tVal) blVal nE eUCur eVCur).2.1
         (refGraftBagEdgesModel d.B blVal (flatRow d.bagFlat d.B tVal) (flatRow d.edgesFlat BB tVal) blVal nE eUCur eVCur).2.2 := by
       rw [RefGraftCollectGEdgesInv_def]; dsimp only [refGraftCollectGEdgesModel]
-      rw [ht_get, hbl_get, ← hnE, ← heUCur, ← heVCur]; exact ⟨by omega, rfl, rfl, rfl⟩
+      rw [ht_get, hbl_get, ← hnE, ← heUCur, ← heVCur]; exact ⟨by wr_omega, rfl, rfl, rfl⟩
     sep_step -- i := i + 1
-    · have hsub : (nExp : ℤ) - (i : ℤ) = ((nExp : ℤ) - ((i + 1 : ℕ) : ℤ)) + 1 := by omega
-      have hbl_c : blVal * (75 * blVal + 95) ≤ d.B * (75 * d.B + 95) := Nat.mul_le_mul hbl_B (by omega)
+    · have hsub : (nExp : ℤ) - (i : ℤ) = ((nExp : ℤ) - ((i + 1 : ℕ) : ℤ)) + 1 := by wr_omega
+      have hbl_c : blVal * (75 * blVal + 95) ≤ d.B * (75 * d.B + 95) := Nat.mul_le_mul hbl_B (by wr_omega)
       have hcost_z : ((blVal * (75 * blVal + 95) + 30 : ℕ) : ℤ) + 37 ≤ (stepC : ℤ) := by
-        rw [hstepC_def]; exact_mod_cast (show blVal * (75 * blVal + 95) + 30 + 37 ≤ d.B * (75 * d.B + 95) + 90 by omega)
+        rw [hstepC_def]; exact_mod_cast (show blVal * (75 * blVal + 95) + 30 + 37 ≤ d.B * (75 * d.B + 95) + 90 by wr_omega)
       have hmul_sub : ((nExp : ℤ) - (i : ℤ)) * (stepC : ℤ) - ((nExp : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) =
           (stepC : ℤ) := by rw [hsub]; ring
-      omega
+      wr_omega
   · rw [RefGraftCollectGEdgesInv_def] at hinv
     rcases hinv with ⟨hi_le, hnE, heUCur, heVCur⟩
-    have hi_eq : i = nExp := by omega
+    have hi_eq : i = nExp := by wr_omega
     subst hi_eq; subst hnE; subst heUCur; subst heVCur
     sep_step -- return nE
   · rw [RefGraftCollectGEdgesInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩
@@ -530,7 +530,7 @@ lemma refGraftEmitHxEdgesModel_props (edgeU edgeV mapV : List ℕ)
   | zero => exact ⟨by simp [refGraftEmitHxEdgesModel], rfl, rfl⟩
   | succ e ih =>
     simp only [refGraftEmitHxEdgesModel]
-    split_ifs <;> (try simp only [List.length_set]) <;> omega
+    split_ifs <;> (try simp only [List.length_set]) <;> wr_omega
 
 lemma refGraftEmitHxEdgesModel_succ (edgeU edgeV mapV : List ℕ)
     (e : ℕ) (hxU hxV : List ℕ) :
@@ -607,15 +607,15 @@ theorem refGraftEmitHxFromEdges_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter d with heUL heVL hmapL hhxL hcapHx hedgN hws
   sep_words
   have hpEU_end : 0 < d.edgeU.length → pEdgeU + d.edgeU.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpEV_end : 0 < d.edgeV.length → pEdgeV + d.edgeV.length ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos h); omega
+    have := hwords_2 (List.ne_nil_of_length_pos h); wr_omega
   have hpMap_end : 0 < d.n → pMapV + d.n ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpHxU_end : 0 < d.hxU.length → pHxU + d.hxU.length ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos h); omega
+    have := hwords_4 (List.ne_nil_of_length_pos h); wr_omega
   have hpHxV_end : 0 < d.hxV.length → pHxV + d.hxV.length ≤ 2 ^ ws := fun h => by
-    have := hwords_5 (List.ne_nil_of_length_pos h); omega
+    have := hwords_5 (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- nHx := 0
   sep_step -- e := 0
   sep_while (fun st : ℕ × ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -630,28 +630,28 @@ theorem refGraftEmitHxFromEdges_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0, d.hxU, d.hxV, 0, 0, 0, 0, 0, 0) with ⟨e, nHx, hxUCur, hxVCur, u0, v0, mu0, mv0, iu0, iv0⟩
   · rw [RefGraftEmitHxEdgesInv_def] at hinv
     rcases hinv with ⟨he_le, hnHx, hhxUCur, hhxVCur⟩
-    have he_lt : e < d.nEdges := by omega
+    have he_lt : e < d.nEdges := by wr_omega
     have hprops := refGraftEmitHxEdgesModel_props d.edgeU d.edgeV d.mapV e d.hxU d.hxV
     have hhxU_len : hxUCur.length = d.hxU.length := by rw [hhxUCur, hprops.2.1]
     have hhxV_len : hxVCur.length = d.hxV.length := by rw [hhxVCur, hprops.2.2]
     have hnHx_le : nHx ≤ 2 * e := by rw [hnHx]; exact hprops.1
-    set uVal := d.edgeU[e]'(by omega)
-    set vVal := d.edgeV[e]'(by omega)
-    have hu_get : d.edgeU.getD e 0 = uVal := List.getD_eq_getElem _ _ (by omega)
-    have hv_get : d.edgeV.getD e 0 = vVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set uVal := d.edgeU[e]'(by wr_omega)
+    wr_set vVal := d.edgeV[e]'(by wr_omega)
+    have hu_get : d.edgeU.getD e 0 = uVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hv_get : d.edgeV.getD e 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
     obtain ⟨hu_n, hv_n⟩ := hedgN e he_lt
     have hu_lt : uVal < d.n := by rw [← hu_get]; exact hu_n
     have hv_lt : vVal < d.n := by rw [← hv_get]; exact hv_n
-    set muVal := d.mapV[uVal]'(by omega)
-    set mvVal := d.mapV[vVal]'(by omega)
-    have hmu_get : d.mapV.getD uVal 0 = muVal := List.getD_eq_getElem _ _ (by omega)
-    have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by omega)
-    have hpEU_e : pEdgeU + e < 2 ^ ws := by have := hpEU_end (by omega); omega
-    have hpEV_e : pEdgeV + e < 2 ^ ws := by have := hpEV_end (by omega); omega
-    have hpMap_u : pMapV + uVal < 2 ^ ws := by have := hpMap_end (by omega); omega
-    have hpMap_v : pMapV + vVal < 2 ^ ws := by have := hpMap_end (by omega); omega
-    have hpHxU_n1 : pHxU + nHx + 1 < 2 ^ ws := by have := hpHxU_end (by omega); omega
-    have hpHxV_n1 : pHxV + nHx + 1 < 2 ^ ws := by have := hpHxV_end (by omega); omega
+    wr_set muVal := d.mapV[uVal]'(by wr_omega)
+    wr_set mvVal := d.mapV[vVal]'(by wr_omega)
+    have hmu_get : d.mapV.getD uVal 0 = muVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpEU_e : pEdgeU + e < 2 ^ ws := by have := hpEU_end (by wr_omega); wr_omega
+    have hpEV_e : pEdgeV + e < 2 ^ ws := by have := hpEV_end (by wr_omega); wr_omega
+    have hpMap_u : pMapV + uVal < 2 ^ ws := by have := hpMap_end (by wr_omega); wr_omega
+    have hpMap_v : pMapV + vVal < 2 ^ ws := by have := hpMap_end (by wr_omega); wr_omega
+    have hpHxU_n1 : pHxU + nHx + 1 < 2 ^ ws := by have := hpHxU_end (by wr_omega); wr_omega
+    have hpHxV_n1 : pHxV + nHx + 1 < 2 ^ ws := by have := hpHxV_end (by wr_omega); wr_omega
     sep_step -- u := mem[pEdgeU + e]
     have hu1 : u = uVal := hu; subst hu1
     sep_step -- v := mem[pEdgeV + e]
@@ -684,25 +684,25 @@ theorem refGraftEmitHxFromEdges_meets {ws : ℕ} {prog : Program} {f : ℕ}
           rw [RefGraftEmitHxEdgesInv_def, refGraftEmitHxEdgesModel_succ]; dsimp only
           rw [hu_get, hv_get, ← hnHx, ← hhxUCur, ← hhxVCur,
             ite_eq_left_iff.mpr fun h => absurd ⟨hmu_pos, hmv_pos⟩ h, hmu_get, hmv_get]
-          exact ⟨by omega, rfl, rfl, rfl⟩
+          exact ⟨by wr_omega, rfl, rfl, rfl⟩
         sep_step -- e := e + 1
-      · have hmv_np : ¬ 0 < d.mapV.getD vVal 0 := by rw [hmv_get]; omega
+      · have hmv_np : ¬ 0 < d.mapV.getD vVal 0 := by rw [hmv_get]; wr_omega
         sep_step -- skip
         have hinv' : RefGraftEmitHxEdgesInv d (e + 1) nHx hxUCur hxVCur := by
           rw [RefGraftEmitHxEdgesInv_def, refGraftEmitHxEdgesModel_succ]; dsimp only
           rw [hu_get, hv_get, ite_eq_right_iff.mpr fun h => absurd h.2 hmv_np]
-          exact ⟨by omega, hnHx, hhxUCur, hhxVCur⟩
+          exact ⟨by wr_omega, hnHx, hhxUCur, hhxVCur⟩
         sep_step -- e := e + 1
-    · have hmu_np : ¬ 0 < d.mapV.getD uVal 0 := by rw [hmu_get]; omega
+    · have hmu_np : ¬ 0 < d.mapV.getD uVal 0 := by rw [hmu_get]; wr_omega
       sep_step -- skip
       have hinv' : RefGraftEmitHxEdgesInv d (e + 1) nHx hxUCur hxVCur := by
         rw [RefGraftEmitHxEdgesInv_def, refGraftEmitHxEdgesModel_succ]; dsimp only
         rw [hu_get, hv_get, ite_eq_right_iff.mpr fun h => absurd h.1 hmu_np]
-        exact ⟨by omega, hnHx, hhxUCur, hhxVCur⟩
+        exact ⟨by wr_omega, hnHx, hhxUCur, hhxVCur⟩
       sep_step -- e := e + 1
   · rw [RefGraftEmitHxEdgesInv_def] at hinv
     rcases hinv with ⟨he_le, hnHx, hhxUCur, hhxVCur⟩
-    have he_eq : e = d.nEdges := by omega
+    have he_eq : e = d.nEdges := by wr_omega
     subst he_eq; subst hnHx; subst hhxUCur; subst hhxVCur
     sep_step -- return nHx
   · rw [RefGraftEmitHxEdgesInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩
@@ -730,9 +730,9 @@ lemma refGraftSortedInterList_len_le : ∀ as bs : List ℕ,
   | a :: as, b :: bs => by
     simp only [refGraftSortedInterList]
     split_ifs
-    · have ih := refGraftSortedInterList_len_le as bs; simp only [List.length_cons]; omega
-    · have ih := refGraftSortedInterList_len_le as (b :: bs); simp only [List.length_cons] at ih ⊢; omega
-    · have ih := refGraftSortedInterList_len_le (a :: as) bs; simp only [List.length_cons] at ih ⊢; omega
+    · have ih := refGraftSortedInterList_len_le as bs; simp only [List.length_cons]; wr_omega
+    · have ih := refGraftSortedInterList_len_le as (b :: bs); simp only [List.length_cons] at ih ⊢; wr_omega
+    · have ih := refGraftSortedInterList_len_le (a :: as) bs; simp only [List.length_cons] at ih ⊢; wr_omega
 
 lemma refGraftSortedInterList_mem_of_strict : ∀ {as bs : List ℕ},
     as.Pairwise (· < ·) → bs.Pairwise (· < ·) →
@@ -759,8 +759,8 @@ lemma refGraftSortedInterList_mem_of_strict : ∀ {as bs : List ℕ},
       constructor
       · rintro ⟨h1, h2⟩; exact ⟨Or.inr h1, h2⟩
       · rintro ⟨rfl | h1, rfl | h2⟩
-        · omega
-        · exact absurd (hb_lt _ h2) (by omega)
+        · wr_omega
+        · exact absurd (hb_lt _ h2) (by wr_omega)
         · exact ⟨h1, Or.inl rfl⟩
         · exact ⟨h1, Or.inr h2⟩
     · rw [refGraftSortedInterList_mem_of_strict ha hb_pw]
@@ -768,9 +768,9 @@ lemma refGraftSortedInterList_mem_of_strict : ∀ {as bs : List ℕ},
       constructor
       · rintro ⟨h1, h2⟩; exact ⟨h1, Or.inr h2⟩
       · rintro ⟨rfl | h1, rfl | h2⟩
-        · omega
+        · wr_omega
         · exact ⟨Or.inl rfl, h2⟩
-        · exact absurd (ha_lt _ h1) (by omega)
+        · exact absurd (ha_lt _ h1) (by wr_omega)
         · exact ⟨Or.inr h1, h2⟩
 
 wram_def refGraftSortedInter (pa, la, pb, lb, pOut) {
@@ -830,14 +830,14 @@ private irreducible_def RefGraftSortedInterInv (d : RefGraftSortedInterIn)
 private lemma take_set_append_one {xs : List ℕ} {k v : ℕ} (hk : k < xs.length) :
     (xs.set k v).take (k + 1) = xs.take k ++ [v] := by
   apply List.ext_getElem
-  · simp [List.length_take, List.length_set]; omega
+  · simp [List.length_take, List.length_set]; wr_omega
   · intro m hm1 hm2
     rw [List.getElem_take, List.getElem_set]
     by_cases hmk : m = k
     · subst hmk; rw [List.getElem_append_right (by simp)]; simp
-    · have hmlt : m < k := by simp [List.length_take, List.length_set] at hm1; omega
+    · have hmlt : m < k := by simp [List.length_take, List.length_set] at hm1; wr_omega
       simp only [Ne.symm hmk, ↓reduceIte]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_take]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_take]
 
 set_option maxHeartbeats 600000 in
 theorem refGraftSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -846,11 +846,11 @@ theorem refGraftSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter d with hout_cap hws
   sep_words
   have hpa_end : 0 < d.as.length → pa + d.as.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpb_end : 0 < d.bs.length → pb + d.bs.length ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos h); omega
+    have := hwords_2 (List.ne_nil_of_length_pos h); wr_omega
   have hpO_end : 0 < d.outBuf.length → pOut + d.outBuf.length ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos h); omega
+    have := hwords_3 (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- i := 0
   sep_step -- j := 0
   sep_step -- out := 0
@@ -863,16 +863,16 @@ theorem refGraftSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0, 0, d.outBuf, 0, 0) with ⟨i, j, out, outCur, va0, vb0⟩
   · rw [RefGraftSortedInterInv_def] at hinv
     rcases hinv with ⟨hi_le, hj_le, hout_len, hout_i, hout_j, hacc⟩
-    have hi_lt : i < d.as.length := by omega
+    have hi_lt : i < d.as.length := by wr_omega
     sep_step -- if j < lb
     · have hj_lt : j < d.bs.length := hcond_1
-      set vaVal := d.as[i]'hi_lt
-      set vbVal := d.bs[j]'hj_lt
+      wr_set vaVal := d.as[i]'hi_lt
+      wr_set vbVal := d.bs[j]'hj_lt
       have hdropA : d.as.drop i = vaVal :: d.as.drop (i + 1) := List.drop_eq_getElem_cons hi_lt
       have hdropB : d.bs.drop j = vbVal :: d.bs.drop (j + 1) := List.drop_eq_getElem_cons hj_lt
-      have hpa_i : pa + i < 2 ^ ws := by have := hpa_end (by omega); omega
-      have hpb_j : pb + j < 2 ^ ws := by have := hpb_end (by omega); omega
-      have hpO_o : pOut + out < 2 ^ ws := by have := hpO_end (by omega); omega
+      have hpa_i : pa + i < 2 ^ ws := by have := hpa_end (by wr_omega); wr_omega
+      have hpb_j : pb + j < 2 ^ ws := by have := hpb_end (by wr_omega); wr_omega
+      have hpO_o : pOut + out < 2 ^ ws := by have := hpO_end (by wr_omega); wr_omega
       sep_step -- va := mem[pa + i]
       have hva1 : va = vaVal := hva; subst hva1
       sep_step -- vb := mem[pb + j]
@@ -884,8 +884,8 @@ theorem refGraftSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- i := i + 1
         have hinv' : RefGraftSortedInterInv d (i + 1) (j + 1) (out + 1) (outCur.set out vaVal) := by
           rw [RefGraftSortedInterInv_def]
-          refine ⟨by omega, by omega, by simp [hout_len], by omega, by omega, ?_⟩
-          rw [take_set_append_one (by omega), List.append_assoc, List.singleton_append]
+          refine ⟨by wr_omega, by wr_omega, by simp [hout_len], by wr_omega, by wr_omega, ?_⟩
+          rw [take_set_append_one (by wr_omega), List.append_assoc, List.singleton_append]
           rw [hdropA, hdropB, refGraftSortedInterList, ite_eq_left_iff.mpr fun h => absurd heq h] at hacc
           exact hacc
         sep_step -- j := j + 1
@@ -894,36 +894,36 @@ theorem refGraftSortedInter_meets {ws : ℕ} {prog : Program} {f : ℕ}
         · have hlt : vaVal < vbVal := hcond_3
           have hinv' : RefGraftSortedInterInv d (i + 1) j out outCur := by
             rw [RefGraftSortedInterInv_def]
-            refine ⟨by omega, by omega, hout_len, by omega, by omega, ?_⟩
+            refine ⟨by wr_omega, by wr_omega, hout_len, by wr_omega, by wr_omega, ?_⟩
             rw [hdropA, hdropB, refGraftSortedInterList,
               ite_eq_right_iff.mpr fun h => absurd h hne,
               ite_eq_left_iff.mpr fun h => absurd hlt h, ← hdropB] at hacc
             exact hacc
           sep_step -- i := i + 1
-        · have hgt : ¬ vaVal < vbVal := by omega
+        · have hgt : ¬ vaVal < vbVal := by wr_omega
           have hinv' : RefGraftSortedInterInv d i (j + 1) out outCur := by
             rw [RefGraftSortedInterInv_def]
-            refine ⟨by omega, by omega, hout_len, by omega, by omega, ?_⟩
+            refine ⟨by wr_omega, by wr_omega, hout_len, by wr_omega, by wr_omega, ?_⟩
             rw [hdropA, hdropB, refGraftSortedInterList,
               ite_eq_right_iff.mpr fun h => absurd h hne,
               ite_eq_right_iff.mpr fun h => absurd h hgt, ← hdropA] at hacc
             exact hacc
           sep_step -- j := j + 1
-    · have hj_eq : j = d.bs.length := by omega
+    · have hj_eq : j = d.bs.length := by wr_omega
       have hinv' : RefGraftSortedInterInv d d.as.length j out outCur := by
         rw [RefGraftSortedInterInv_def]
-        refine ⟨le_rfl, hj_le, hout_len, by omega, hout_j, ?_⟩
+        refine ⟨le_rfl, hj_le, hout_len, by wr_omega, hout_j, ?_⟩
         rw [hj_eq, List.drop_length] at hacc ⊢
         cases hda : d.as.drop i <;> rw [hda] at hacc <;> simp [refGraftSortedInterList] at hacc ⊢ <;> exact hacc
       sep_step -- i := la
   · rw [RefGraftSortedInterInv_def] at hinv
     rcases hinv with ⟨hi_le, hj_le, hout_len, hout_i, hout_j, hacc⟩
-    have hi_eq : i = d.as.length := by omega
+    have hi_eq : i = d.as.length := by wr_omega
     rw [hi_eq, List.drop_length] at hacc
     simp only [refGraftSortedInterList, List.append_nil] at hacc
     have hout_eq : out = (refGraftSortedInterList d.as d.bs).length := by
       have h1 := congrArg List.length hacc
-      rw [List.length_take, hout_len, Nat.min_eq_left (by omega)] at h1
+      rw [List.length_take, hout_len, Nat.min_eq_left (by wr_omega)] at h1
       exact h1
     have hout_take : outCur.take (refGraftSortedInterList d.as d.bs).length =
         refGraftSortedInterList d.as d.bs := by rw [← hout_eq]; exact hacc
@@ -954,7 +954,7 @@ lemma refGraftEmitBlkAdhModel_props (adhBuf mapV : List ℕ) (blkNode j nHx : �
   | zero => exact ⟨by simp [refGraftEmitBlkAdhModel], le_rfl, rfl, rfl⟩
   | succ j ih =>
     simp only [refGraftEmitBlkAdhModel]
-    split_ifs <;> (try simp only [List.length_set]) <;> omega
+    split_ifs <;> (try simp only [List.length_set]) <;> wr_omega
 
 lemma refGraftEmitBlkAdhModel_succ (adhBuf mapV : List ℕ) (blkNode j nHx : ℕ) (hxU hxV : List ℕ) :
     refGraftEmitBlkAdhModel adhBuf mapV blkNode (j + 1) nHx hxU hxV =
@@ -1024,13 +1024,13 @@ theorem refGraftEmitBlkAdh_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter d with hlenL hmapL hhxL hcapHx hadhN hws
   sep_words
   have hpA_end : 0 < d.adhBuf.length → pAdh + d.adhBuf.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpM_end : 0 < d.n → pMapV + d.n ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpU_end : 0 < d.hxU.length → pHxU + d.hxU.length ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos h); omega
+    have := hwords_3 (List.ne_nil_of_length_pos h); wr_omega
   have hpV_end : 0 < d.hxV.length → pHxV + d.hxV.length ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos h); omega
+    have := hwords_4 (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- nHx := nHx0
   sep_step -- j := 0
   sep_while (fun st : ℕ × ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ =>
@@ -1044,20 +1044,20 @@ theorem refGraftEmitBlkAdh_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, d.nHx0, d.hxU, d.hxV, 0, 0, 0) with ⟨j, nHx, hxUCur, hxVCur, v0, m0, iv0⟩
   · rw [RefGraftEmitBlkAdhInv_def] at hinv
     rcases hinv with ⟨hj_le, hnHx, hhxUCur, hhxVCur⟩
-    have hj_lt : j < d.len := by omega
+    have hj_lt : j < d.len := by wr_omega
     have hprops := refGraftEmitBlkAdhModel_props d.adhBuf d.mapV d.blkNode j d.nHx0 d.hxU d.hxV
     have hhxU_len : hxUCur.length = d.hxU.length := by rw [hhxUCur, hprops.2.2.1]
     have hhxV_len : hxVCur.length = d.hxV.length := by rw [hhxVCur, hprops.2.2.2]
     have hnHx_le : nHx ≤ d.nHx0 + 2 * j := by rw [hnHx]; exact hprops.1
-    set vVal := d.adhBuf[j]'(by omega)
-    have hv_get : d.adhBuf.getD j 0 = vVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set vVal := d.adhBuf[j]'(by wr_omega)
+    have hv_get : d.adhBuf.getD j 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hv_lt : vVal < d.n := by rw [← hv_get]; exact hadhN j hj_lt
-    set mVal := d.mapV[vVal]'(by omega)
-    have hm_get : d.mapV.getD vVal 0 = mVal := List.getD_eq_getElem _ _ (by omega)
-    have hpA_j : pAdh + j < 2 ^ ws := by have := hpA_end (by omega); omega
-    have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by omega); omega
-    have hpU_n1 : pHxU + nHx + 1 < 2 ^ ws := by have := hpU_end (by omega); omega
-    have hpV_n1 : pHxV + nHx + 1 < 2 ^ ws := by have := hpV_end (by omega); omega
+    wr_set mVal := d.mapV[vVal]'(by wr_omega)
+    have hm_get : d.mapV.getD vVal 0 = mVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpA_j : pAdh + j < 2 ^ ws := by have := hpA_end (by wr_omega); wr_omega
+    have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
+    have hpU_n1 : pHxU + nHx + 1 < 2 ^ ws := by have := hpU_end (by wr_omega); wr_omega
+    have hpV_n1 : pHxV + nHx + 1 < 2 ^ ws := by have := hpV_end (by wr_omega); wr_omega
     sep_step -- v := mem[pAdh + j]
     have hv1 : v = vVal := hv; subst hv1
     sep_step -- m := mem[pMapV + v]
@@ -1081,18 +1081,18 @@ theorem refGraftEmitBlkAdh_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rw [RefGraftEmitBlkAdhInv_def, refGraftEmitBlkAdhModel_succ]; dsimp only
         rw [hv_get, ← hnHx, ← hhxUCur, ← hhxVCur,
           ite_eq_left_iff.mpr fun h => absurd hm_pos h, hm_get]
-        exact ⟨by omega, rfl, rfl, rfl⟩
+        exact ⟨by wr_omega, rfl, rfl, rfl⟩
       sep_step -- j := j + 1
-    · have hm_np : ¬ 0 < d.mapV.getD vVal 0 := by rw [hm_get]; omega
+    · have hm_np : ¬ 0 < d.mapV.getD vVal 0 := by rw [hm_get]; wr_omega
       sep_step -- skip
       have hinv' : RefGraftEmitBlkAdhInv d (j + 1) nHx hxUCur hxVCur := by
         rw [RefGraftEmitBlkAdhInv_def, refGraftEmitBlkAdhModel_succ]; dsimp only
         rw [hv_get, ite_eq_right_iff.mpr fun h => absurd h hm_np]
-        exact ⟨by omega, hnHx, hhxUCur, hhxVCur⟩
+        exact ⟨by wr_omega, hnHx, hhxUCur, hhxVCur⟩
       sep_step -- j := j + 1
   · rw [RefGraftEmitBlkAdhInv_def] at hinv
     rcases hinv with ⟨hj_le, hnHx, hhxUCur, hhxVCur⟩
-    have hj_eq : j = d.len := by omega
+    have hj_eq : j = d.len := by wr_omega
     subst hj_eq; subst hnHx; subst hhxUCur; subst hhxVCur
     sep_step -- return nHx
   · rw [RefGraftEmitBlkAdhInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩
@@ -1119,9 +1119,9 @@ lemma refGraftEmitBlkAdhModel_take_eq (adhBuf mapV : List ℕ) (blkNode : ℕ) :
   | 0, _, _, _, _, _, _ => rfl
   | j + 1, len, hj, hlen, nHx, hxU, hxV => by
     simp only [refGraftEmitBlkAdhModel]
-    rw [refGraftEmitBlkAdhModel_take_eq adhBuf mapV blkNode j len (by omega) hlen nHx hxU hxV]
+    rw [refGraftEmitBlkAdhModel_take_eq adhBuf mapV blkNode j len (by wr_omega) hlen nHx hxU hxV]
     have hget : adhBuf.getD j 0 = (adhBuf.take len).getD j 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by simp; omega),
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_take]
     rw [hget]
 
@@ -1134,21 +1134,21 @@ lemma refGraftAddBlkEdgesModel_props (B numV : ℕ) (blkL parL blL bagFlat mapV 
   induction k with
   | zero => exact ⟨by simp [refGraftAddBlkEdgesModel], rfl, rfl, rfl⟩
   | succ k ih =>
-    have ih' := ih (by omega)
+    have ih' := ih (by wr_omega)
     simp only [refGraftAddBlkEdgesModel]
-    set r := refGraftAddBlkEdgesModel B numV blkL parL blL bagFlat mapV k nHx0 inBlk hxU hxV
-    set b := blkL.getD k 0
-    set p := parL.getD b 0
-    set bagB := (flatRow bagFlat B b).take (blL.getD b 0)
-    set bagP := (flatRow bagFlat B p).take (blL.getD p 0)
-    set adh := refGraftSortedInterList bagB bagP
+    wr_set r := refGraftAddBlkEdgesModel B numV blkL parL blL bagFlat mapV k nHx0 inBlk hxU hxV
+    wr_set b := blkL.getD k 0
+    wr_set p := parL.getD b 0
+    wr_set bagB := (flatRow bagFlat B b).take (blL.getD b 0)
+    wr_set bagP := (flatRow bagFlat B p).take (blL.getD p 0)
+    wr_set adh := refGraftSortedInterList bagB bagP
     have hp := refGraftEmitBlkAdhModel_props adh mapV (numV + k) adh.length r.1 r.2.2.1 r.2.2.2
     have hadh_le : adh.length ≤ B :=
       le_trans (refGraftSortedInterList_len_le bagB bagP).1
-        (le_trans (List.length_take_le _ _) (hbl k (by omega)))
+        (le_trans (List.length_take_le _ _) (hbl k (by wr_omega)))
     refine ⟨?_, by simp [ih'.2.1], by rw [hp.2.2.1, ih'.2.2.1], by rw [hp.2.2.2, ih'.2.2.2]⟩
     have hmul : 2 * (k + 1) * B = 2 * k * B + 2 * B := by ring
-    omega
+    wr_omega
 
 wram_def refGraftAddBlkEdges (interP emitP : ℕ)
     (pBlk, nBlk, pPar, pBagLen, pBag, pInBlk, pMapV, pHxU, pHxV, pTmp, B, numV, nHx0) {
@@ -1252,19 +1252,19 @@ theorem refGraftAddBlkEdges_meets {ws : ℕ} {prog : Program} {f interP emitP : 
       d.blkL.length * (280 * d.B + 150) + 30) := by
   sep_enter d with hB hparL hblL hbagL hinBL hmapL hhxL hcapHx htmpL hblks hws
   sep_words
-  set nBlk := d.blkL.length
-  set stepC := 280 * d.B + 150 with hstepC_def
-  have hcap_le_capB : d.cap ≤ d.cap * d.B := Nat.le_mul_of_pos_right d.cap (by omega)
+  wr_set nBlk := d.blkL.length
+  wr_set stepC := 280 * d.B + 150 with hstepC_def
+  have hcap_le_capB : d.cap ≤ d.cap * d.B := Nat.le_mul_of_pos_right d.cap (by wr_omega)
   have hpBlk_end : 0 < nBlk → pBlk + nBlk ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpPar_end : 0 < d.cap → pPar + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBL_end : 0 < d.cap → pBagLen + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : 0 < d.cap * d.B → pBag + d.cap * d.B ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpInB_end : 0 < d.cap → pInBlk + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- nHx := nHx0
   sep_step -- k := 0
   sep_while (fun st : ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -1281,52 +1281,52 @@ theorem refGraftAddBlkEdges_meets {ws : ℕ} {prog : Program} {f interP emitP : 
     with ⟨k, nHx, inBlkCur, hxUCur, hxVCur, tmpCur, b0, p0, lb0, lp0, len0⟩
   · rw [RefGraftAddBlkInv_def] at hinv
     rcases hinv with ⟨hk_le, hnHx, hinCur, hhxUCur, hhxVCur, htmp_len⟩
-    have hk_lt : k < nBlk := by omega
+    have hk_lt : k < nBlk := by wr_omega
     obtain ⟨hb_cap, hp_cap, hbp_ne, hlb_B, hlp_B, hb_n, hpwB, hpwP⟩ := hblks k hk_lt
     have hprops := refGraftAddBlkEdgesModel_props d.B d.numV d.blkL d.parL d.blL d.bagFlat d.mapV
-      (fun i hi => (hblks i hi).2.2.2.1) k (by omega) d.nHx0 d.inBlk d.hxU d.hxV
-    set bVal := d.blkL[k]'hk_lt
+      (fun i hi => (hblks i hi).2.2.2.1) k (by wr_omega) d.nHx0 d.inBlk d.hxU d.hxV
+    wr_set bVal := d.blkL[k]'hk_lt
     have hb_get : d.blkL.getD k 0 = bVal := List.getD_eq_getElem _ _ hk_lt
     have hb_lt : bVal < d.cap := by rw [← hb_get]; exact hb_cap
-    set pVal := d.parL[bVal]'(by omega)
-    have hp_get : d.parL.getD bVal 0 = pVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set pVal := d.parL[bVal]'(by wr_omega)
+    have hp_get : d.parL.getD bVal 0 = pVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hp_lt : pVal < d.cap := by rw [← hp_get, ← hb_get]; exact hp_cap
     have hbp_ne' : bVal ≠ pVal := by rw [← hb_get, ← hp_get, ← hb_get]; exact hbp_ne
-    set lbVal := d.blL[bVal]'(by omega)
-    set lpVal := d.blL[pVal]'(by omega)
-    have hlb_get : d.blL.getD bVal 0 = lbVal := List.getD_eq_getElem _ _ (by omega)
-    have hlp_get : d.blL.getD pVal 0 = lpVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set lbVal := d.blL[bVal]'(by wr_omega)
+    wr_set lpVal := d.blL[pVal]'(by wr_omega)
+    have hlb_get : d.blL.getD bVal 0 = lbVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hlp_get : d.blL.getD pVal 0 = lpVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hlb_le : lbVal ≤ d.B := by rw [← hlb_get, ← hb_get]; exact hlb_B
     have hlp_le : lpVal ≤ d.B := by rw [← hlp_get, ← hp_get, ← hb_get]; exact hlp_B
     have hin_len : inBlkCur.length = d.cap := by rw [hinCur, hprops.2.1, hinBL]
     have hhxU_len : hxUCur.length = d.hxU.length := by rw [hhxUCur, hprops.2.2.1]
     have hhxV_len : hxVCur.length = d.hxV.length := by rw [hhxVCur, hprops.2.2.2]
-    set rowB := flatRow d.bagFlat d.B bVal
-    set rowP := flatRow d.bagFlat d.B pVal
+    wr_set rowB := flatRow d.bagFlat d.B bVal
+    wr_set rowP := flatRow d.bagFlat d.B pVal
     have hrowB_len : rowB.length = d.B := flatRow_length hbagL hb_lt
     have hrowP_len : rowP.length = d.B := flatRow_length hbagL hp_lt
-    set bagB := rowB.take lbVal
-    set bagP := rowP.take lpVal
-    have hbagB_len : bagB.length = lbVal := by rw [List.length_take, hrowB_len]; omega
-    have hbagP_len : bagP.length = lpVal := by rw [List.length_take, hrowP_len]; omega
-    set adh := refGraftSortedInterList bagB bagP
+    wr_set bagB := rowB.take lbVal
+    wr_set bagP := rowP.take lpVal
+    have hbagB_len : bagB.length = lbVal := by rw [List.length_take, hrowB_len]; wr_omega
+    have hbagP_len : bagP.length = lpVal := by rw [List.length_take, hrowP_len]; wr_omega
+    wr_set adh := refGraftSortedInterList bagB bagP
     have hadh_le : adh.length ≤ d.B :=
-      le_trans (refGraftSortedInterList_len_le bagB bagP).1 (by omega)
+      le_trans (refGraftSortedInterList_len_le bagB bagP).1 (by wr_omega)
     have hbB_ws : bVal * d.B < 2 ^ ws := by
-      have : bVal * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega); omega
+      have : bVal * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega); wr_omega
     have hpB_ws : pVal * d.B < 2 ^ ws := by
-      have : pVal * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega); omega
-    have hpBlk_k : pBlk + k < 2 ^ ws := by have := hpBlk_end (by omega); omega
-    have hpInB_b : pInBlk + bVal < 2 ^ ws := by have := hpInB_end (by omega); omega
-    have hpPar_b : pPar + bVal < 2 ^ ws := by have := hpPar_end (by omega); omega
-    have hpBL_b : pBagLen + bVal < 2 ^ ws := by have := hpBL_end (by omega); omega
-    have hpBL_p : pBagLen + pVal < 2 ^ ws := by have := hpBL_end (by omega); omega
+      have : pVal * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega); wr_omega
+    have hpBlk_k : pBlk + k < 2 ^ ws := by have := hpBlk_end (by wr_omega); wr_omega
+    have hpInB_b : pInBlk + bVal < 2 ^ ws := by have := hpInB_end (by wr_omega); wr_omega
+    have hpPar_b : pPar + bVal < 2 ^ ws := by have := hpPar_end (by wr_omega); wr_omega
+    have hpBL_b : pBagLen + bVal < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
+    have hpBL_p : pBagLen + pVal < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
     have hpBag_b : pBag + bVal * d.B < 2 ^ ws := by
-      have : (bVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega)
-      have := hpBag_end (Nat.mul_pos (by omega) (by omega)); linarith
+      have : (bVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
+      have := hpBag_end (Nat.mul_pos (by wr_omega) (by wr_omega)); wr_linarith
     have hpBag_p : pBag + pVal * d.B < 2 ^ ws := by
-      have : (pVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega)
-      have := hpBag_end (Nat.mul_pos (by omega) (by omega)); linarith
+      have : (pVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
+      have := hpBag_end (Nat.mul_pos (by wr_omega) (by wr_omega)); wr_linarith
     sep_step -- b := mem[pBlk + k]
     have hb1 : b = bVal := hb; subst hb1
     sep_step -- mem[pInBlk + b] := k + 1
@@ -1340,22 +1340,22 @@ theorem refGraftAddBlkEdges_meets {ws : ℕ} {prog : Program} {f interP emitP : 
     sep_apply (show Assn.list pBag d.bagFlat =
       flatFrameAtom Fbag * Assn.list (pBag + bVal * d.B) bagB * Assn.list (pBag + bVal * d.B + lbVal) (rowB.drop lbVal) *
       Assn.list (pBag + pVal * d.B) bagP * Assn.list (pBag + pVal * d.B + lpVal) (rowP.drop lpVal) from by
-      rw [flatFrameAtom_def, hFbag, assn_row_take_drop (pBag + bVal * d.B) rowB lbVal (by omega),
-        assn_row_take_drop (pBag + pVal * d.B) rowP lpVal (by omega)]; ac_rfl)
-    have hws_inter : bagB.length + bagP.length + tmpCur.length + 32 < 2 ^ ws := by omega
+      rw [flatFrameAtom_def, hFbag, assn_row_take_drop (pBag + bVal * d.B) rowB lbVal (by wr_omega),
+        assn_row_take_drop (pBag + pVal * d.B) rowP lpVal (by wr_omega)]; ac_rfl)
+    have hws_inter : bagB.length + bagP.length + tmpCur.length + 32 < 2 ^ ws := by wr_omega
     sep_step from (RefGraftSortedInterIn.mk bagB bagP tmpCur)
     sep_apply (show flatFrameAtom Fbag * Assn.list (pBag + bVal * d.B) bagB * Assn.list (pBag + bVal * d.B + lbVal) (rowB.drop lbVal) *
         Assn.list (pBag + pVal * d.B) bagP * Assn.list (pBag + pVal * d.B + lpVal) (rowP.drop lpVal) =
       Assn.list pBag d.bagFlat from by
-      rw [flatFrameAtom_def, hFbag, assn_row_take_drop (pBag + bVal * d.B) rowB lbVal (by omega),
-        assn_row_take_drop (pBag + pVal * d.B) rowP lpVal (by omega)]; ac_rfl)
+      rw [flatFrameAtom_def, hFbag, assn_row_take_drop (pBag + bVal * d.B) rowB lbVal (by wr_omega),
+        assn_row_take_drop (pBag + pVal * d.B) rowP lpVal (by wr_omega)]; ac_rfl)
     have hlen1 : len = adh.length := hlen; subst hlen1
     have hadh_verts : ∀ j < adh.length, outFinal.getD j 0 < d.n := fun j hj => by
       have htake_eq : outFinal.getD j 0 = adh[j]'hj := by
         have h1 : (outFinal.take adh.length).getD j 0 = adh.getD j 0 := congrArg (fun l => l.getD j 0) h_4
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take,
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_take,
           List.getD_eq_getElem _ _ hj] at h1
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact h1
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact h1
       rw [htake_eq]
       have hpwB' : bagB.Pairwise (· < ·) := by rw [hb_get, hlb_get] at hpwB; exact hpwB
       have hpwP' : bagP.Pairwise (· < ·) := by rw [hb_get, hp_get, hlp_get] at hpwP; exact hpwP
@@ -1366,21 +1366,21 @@ theorem refGraftAddBlkEdges_meets {ws : ℕ} {prog : Program} {f interP emitP : 
       have hj'_lt : j' < lbVal := by rw [hbagB_len] at hj'; exact hj'
       rw [hb_get, hlb_get] at hb_n
       have := hb_n j' hj'_lt
-      rwa [List.getD_eq_getElem _ _ (by change j' < rowB.length; omega)] at this
+      rwa [List.getD_eq_getElem _ _ (by change j' < rowB.length; wr_omega)] at this
     have hnHx_cap : nHx + 2 * adh.length ≤ hxUCur.length := by
-      have h1 : (k + 1) * d.B ≤ nBlk * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have h1 : (k + 1) * d.B ≤ nBlk * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have h2 : 2 * (k + 1) * d.B = 2 * k * d.B + 2 * d.B := by ring
       have h3 : 2 * ((k + 1) * d.B) = 2 * (k + 1) * d.B := by ring
       have h4 : 2 * (nBlk * d.B) = 2 * nBlk * d.B := by ring
-      rw [hhxU_len, hnHx]; have := hprops.1; omega
+      rw [hhxU_len, hnHx]; have := hprops.1; wr_omega
     have hcost_tot : (90 * (bagB.length + bagP.length) + 40) + (100 * adh.length + 30) +
         ((nBlk - (k + 1)) * stepC + 12) + 80 ≤ (nBlk - k) * stepC + 12 := by
-      have hsub : nBlk - k = (nBlk - (k + 1)) + 1 := by omega
-      rw [hsub, Nat.add_mul, one_mul, hstepC_def, hbagB_len, hbagP_len]; omega
+      have hsub : nBlk - k = (nBlk - (k + 1)) + 1 := by wr_omega
+      rw [hsub, Nat.add_mul, one_mul, hstepC_def, hbagB_len, hbagP_len]; wr_omega
     sep_step from (RefGraftEmitBlkAdhIn.mk d.n adh.length (d.numV + k) nHx outFinal d.mapV hxUCur hxVCur)
     have hemit_eq : refGraftEmitBlkAdhModel outFinal d.mapV (d.numV + k) adh.length nHx hxUCur hxVCur =
         refGraftEmitBlkAdhModel adh d.mapV (d.numV + k) adh.length nHx hxUCur hxVCur := by
-      rw [refGraftEmitBlkAdhModel_take_eq outFinal d.mapV (d.numV + k) adh.length adh.length le_rfl (by omega),
+      rw [refGraftEmitBlkAdhModel_take_eq outFinal d.mapV (d.numV + k) adh.length adh.length le_rfl (by wr_omega),
         h_4]
     have hinv' : RefGraftAddBlkInv d (k + 1)
         (refGraftEmitBlkAdhModel outFinal d.mapV (d.numV + k) adh.length nHx hxUCur hxVCur).1
@@ -1390,11 +1390,11 @@ theorem refGraftAddBlkEdges_meets {ws : ℕ} {prog : Program} {f interP emitP : 
         outFinal := by
       rw [RefGraftAddBlkInv_def]; dsimp only [refGraftAddBlkEdgesModel]
       rw [hb_get, hp_get, hlb_get, hlp_get, ← hnHx, ← hinCur, ← hhxUCur, ← hhxVCur, hemit_eq]
-      exact ⟨by omega, rfl, rfl, rfl, rfl, by omega⟩
+      exact ⟨by wr_omega, rfl, rfl, rfl, rfl, by wr_omega⟩
     sep_step -- k := k + 1
   · rw [RefGraftAddBlkInv_def] at hinv
     rcases hinv with ⟨hk_le, hnHx, hinCur, hhxUCur, hhxVCur, htmp_len⟩
-    have hk_eq : k = nBlk := by omega
+    have hk_eq : k = nBlk := by wr_omega
     subst hk_eq; subst hnHx; subst hinCur; subst hhxUCur; subst hhxVCur
     sep_step -- return nHx
   · rw [RefGraftAddBlkInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl, rfl, htmpL⟩

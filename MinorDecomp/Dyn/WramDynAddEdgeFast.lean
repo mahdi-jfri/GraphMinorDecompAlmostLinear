@@ -174,7 +174,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
   have hws_all := dynAddFast_ws_facts hM hws_hp
   have hscr_pos : 0 < d.h.scrSize - dynScrZeroWords d.h := by
     have := dynCap_pos M k d.s.n
-    unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; omega
+    unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; wr_omega
   have hbounds : d.m < leanShrinkThreshLin M k d.s.n ∧
       d.D.tree.height d.D.tree.root < leanHeightLimitLin M k d.s.n ∧
       dynScrZeroWords d.h + dynDelEdgeScrWords M k d.s.n ≤ d.h.scrSize :=
@@ -186,16 +186,16 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       Assn.list (d.h.pScr + dynScrZeroWords d.h) scrInit from rfl)
   sep_words
   have hpScr_end : d.h.pScr + d.h.scrSize ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5
   sep_apply (Assn.list_le_block (a := d.h.pScr + dynScrZeroWords d.h) h)
   sep_apply (dynAddFastHeap_hdr_split d.b d.h d.a d.s φ)
   have htoList_len : d.h.toList.length = 36 := d.h.toList_length
   sep_words
   have hb_end : d.b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6
   -- Step through the 21 header loads with only 4 live atoms
   sep_step; have hn1 : n = d.h.n := hn; subst hn1
@@ -225,14 +225,14 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
   -- Unfold `dynAddFastBody` for the calls
   sep_apply (dynAddFastBody_unfold d.h d.a d.s φ)
   -- Call 1: `dynCheckSharedBagH`
-  set tuNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tvNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set tuNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tvNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr d.hv)
   have htop_len : d.a.top.length = d.s.n := hvalid.clRep.wellSized.2.2.2.2.2.2.2.2.2.2.1
   have htu_eq : d.a.top.getD d.u 0 = d.nid tuNode := dynTop_getD_eq hvalid d.hu
   have htv_eq : d.a.top.getD d.v 0 = d.nid tvNode := dynTop_getD_eq hvalid d.hv
   have htu_lt : d.a.top.getD d.u 0 < d.h.cap := by rw [htu_eq]; exact hvalid.clRep.nid_lt _
   have htv_lt : d.a.top.getD d.v 0 < d.h.cap := by rw [htv_eq]; exact hvalid.clRep.nid_lt _
-  have hB_pos : 1 ≤ d.h.B := by rw [hB]; have := dynBagCap_ge_19 k; omega
+  have hB_pos : 1 ≤ d.h.B := by rw [hB]; have := dynBagCap_ge_19 k; wr_omega
   have hh_len : d.a.height.length = d.h.cap := hvalid.clRep.wellSized.2.2.2.2.2.2.2.1
   have hbl_len : d.a.bagLen.length = d.h.cap := hvalid.clRep.wellSized.2.2.2.2.1
   have hbag_len : d.a.bag.length = d.h.cap * d.h.B := by rw [hB]; exact hvalid.clRep.wellSized.2.2.2.2.2.1
@@ -243,9 +243,9 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
     topList := d.a.top, hList := d.a.height, blList := d.a.bagLen, bagFlat := d.a.bag,
     bagU := d.D.bag tuNode, bagV := d.D.bag tvNode }
   have hchk_cardU : chkIn.bagU.card ≤ chkIn.B := by
-    dsimp only [chkIn]; rw [hB]; have := hvalid.width_le tuNode; unfold dynBagCap dynEllAut; omega
+    dsimp only [chkIn]; rw [hB]; have := hvalid.width_le tuNode; unfold dynBagCap dynEllAut; wr_omega
   have hchk_cardV : chkIn.bagV.card ≤ chkIn.B := by
-    dsimp only [chkIn]; rw [hB]; have := hvalid.width_le tvNode; unfold dynBagCap dynEllAut; omega
+    dsimp only [chkIn]; rw [hB]; have := hvalid.width_le tvNode; unfold dynBagCap dynEllAut; wr_omega
   have hchk_blU : chkIn.blList.getD (chkIn.topList.getD chkIn.u 0) 0 = chkIn.bagU.card := by
     dsimp only [chkIn]; rw [htu_eq]; exact hvalid.clRep.bagLen_eq tuNode
   have hchk_blV : chkIn.blList.getD (chkIn.topList.getD chkIn.v 0) 0 = chkIn.bagV.card := by
@@ -269,9 +269,9 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
   sep_step
   · -- Branch 1: `shared = 1` (fast path)
     have hsh : ∃ t : Fin d.m, d.u ∈ d.D.bag t ∧ d.v ∈ d.D.bag t :=
-      hsh_iff.mp (by rw [← hshared_eq]; omega)
+      hsh_iff.mp (by rw [← hshared_eq]; wr_omega)
     -- Call 2: `tdPlaceEdgeH`
-    set xNode := dynAddEdgeHNode hvalid.isAnn.1
+    wr_set xNode := dynAddEdgeHNode hvalid.isAnn.1
       (Finset.mem_range.mpr d.hu) (Finset.mem_range.mpr d.hv)
     have hx_mem := dynAddEdgeHNode_mem_bag hvalid.isAnn.1
       (Finset.mem_range.mpr d.hu) (Finset.mem_range.mpr d.hv) hsh
@@ -285,7 +285,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
     have hplc_can : plcIn.H.IsCanonical := bagFinGraph_isCanonical _ _
     have hplc_card : plcIn.H.verts.card ≤ plcIn.B := by
       dsimp only [plcIn]; rw [hB]; change (d.D.bag xNode).card ≤ dynBagCap k
-      have := hvalid.width_le xNode; unfold dynBagCap dynEllAut; omega
+      have := hvalid.width_le xNode; unfold dynBagCap dynEllAut; wr_omega
     have hplc_huH : plcIn.u ∈ plcIn.H.verts := hx_mem.1
     have hplc_hvH : plcIn.v ∈ plcIn.H.verts := hx_mem.2
     have hplc_blx : plcIn.blList.getD (tdPlaceEdgeHNode plcIn) 0 = plcIn.H.verts.card := by
@@ -302,7 +302,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       dsimp only [plcIn]; rw [hcap, hB]; exact hws_all.1
     sep_step from plcIn
     clear hplc_can hplc_card hplc_huH hplc_hvH hplc_blx hplc_bagx hplc_edgx hplc_ws
-    set edges' := flatSetRow d.a.edges (d.h.B * d.h.B) (d.nid xNode)
+    wr_set edges' := flatSetRow d.a.edges (d.h.B * d.h.B) (d.nid xNode)
       (encodeClAdj d.h.B ⟨d.D.bag xNode, insert s(d.u, d.v) (d.D.edges xNode)⟩) with hedges'_def
     have hedges'_eq : flatSetRow plcIn.edgesFlat (plcIn.B * plcIn.B) (tdPlaceEdgeHNode plcIn)
         (encodeClAdj plcIn.B ⟨plcIn.H.verts, insert s(plcIn.u, plcIn.v) plcIn.H.edges⟩) = edges' := by
@@ -315,30 +315,30 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
     -- Split scratch block: `pOrder` (len `cap`) + `pAutScr` (len `3*B + max clScr witScr`) + rest
     let nOrd := d.h.cap
     let fuelP := min d.h.heightL d.h.cap
-    set clScr := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
-    set witScr := witEvalScrWords (dynEllAut k)
+    wr_set clScr := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
+    wr_set witScr := witEvalScrWords (dynEllAut k)
     let nAut := 3 * d.h.B + max clScr witScr
     have hscr_enough : nOrd + nAut ≤ d.h.scrSize - dynScrZeroWords d.h := by
       dsimp only [nOrd, nAut]; rw [hcap, hB]
-      unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; omega
+      unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; wr_omega
     sep_apply (dynAddFastScr_split (d.h.pScr + dynScrZeroWords d.h)
       (d.h.scrSize - dynScrZeroWords d.h) nOrd nAut hscr_enough)
     have hzero_ws : d.h.n + d.h.cap < 2 ^ ws := by rw [hn, hcap]; exact hws_all.2.2.2.2.2.2.2.2.2.1
     have hpOrd_ws : d.h.pScr + dynScrZeroWords d.h < 2 ^ ws := by
-      have : 0 < d.h.scrSize - dynScrZeroWords d.h := hscr_pos; omega
+      have : 0 < d.h.scrSize - dynScrZeroWords d.h := hscr_pos; wr_omega
     have hpAut_ws : d.h.pScr + dynScrZeroWords d.h + nOrd < 2 ^ ws := by
-      have h1 : 0 < nAut := by dsimp only [nAut]; omega
-      omega
+      have h1 : 0 < nAut := by dsimp only [nAut]; wr_omega
+      wr_omega
     sep_step -- z := n + cap
     have hz1 : z = d.h.n + d.h.cap := hz; subst hz1
     have hpOrd1_ws : d.h.pScr + (d.h.n + d.h.cap) < 2 ^ ws := by
-      unfold dynScrZeroWords at hpOrd_ws; omega
+      unfold dynScrZeroWords at hpOrd_ws; wr_omega
     sep_step -- pOrder := pScr + z
     have hpOrd2_ws : pOrder + (d.h.n + d.h.cap) < 2 ^ ws := by
-      rw [hpOrder]; unfold dynScrZeroWords at hpOrd_ws; omega
+      rw [hpOrder]; unfold dynScrZeroWords at hpOrd_ws; wr_omega
     sep_step -- pOrder := pOrder + z
     have hpOrd_eq : pOrder_1 = d.h.pScr + dynScrZeroWords d.h := by
-      rw [hpOrder_1, hpOrder]; unfold dynScrZeroWords; omega
+      rw [hpOrder_1, hpOrder]; unfold dynScrZeroWords; wr_omega
     subst hpOrd_eq
     -- Call 3: `tdPathToRootH`
     let pathIn : DynPathHIn := {
@@ -350,17 +350,17 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       · rcases hex with ⟨w, rfl⟩
         have hpw := hvalid.clRep.parent_eq w
         cases hp' : d.D.tree.parent w with
-        | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; omega
+        | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; wr_omega
         | some p =>
           rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.nid p at hpw
           rw [hpw]; exact le_of_lt (hvalid.clRep.nid_lt p)
-      · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; omega
+      · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; wr_omega
     have hdep_le_hL : d.D.tree.depth xNode + 1 ≤ d.h.heightL := by
-      have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; omega
+      have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; wr_omega
     have hdep_le_cap : d.D.tree.depth xNode + 1 ≤ d.h.cap := by
       have h1 := dynDepth_succ_le_m d.D xNode
       have h2 := dynShrinkThreshLin_le_dynCap M k d.s.n
-      rw [hcap]; omega
+      rw [hcap]; wr_omega
     have hdep_le_fuel : d.D.tree.depth xNode + 1 ≤ fuelP := le_min hdep_le_hL hdep_le_cap
     have hrank_le : dynDepthRank d.D d.nid (d.nid xNode) + 1 ≤ fuelP := by
       rw [dynDepthRank_nid hvalid.clRep.nid_inj xNode]; exact hdep_le_fuel
@@ -373,7 +373,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
     have hpath_ws : d.h.cap + nOrd + 16 < 2 ^ ws := by
       rw [show nOrd = d.h.cap from rfl, hcap]; exact hws_all.2.2.1
     sep_step from pathIn
-    set path := (dynNodePath d.D.tree xNode).map d.nid
+    wr_set path := (dynNodePath d.D.tree xNode).map d.nid
     have hpath_model_eq : tdPathModel d.h.cap d.a.par fuelP (d.nid xNode) = path :=
       dynPathModel_eq_map_nid_of_fuel hvalid xNode hdep_le_fuel
     have hpath_len_eq : pathLen = path.length := by rw [hpathLen, hpath_model_eq]
@@ -390,7 +390,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
     have hpAut_eq : pAutScr = d.h.pScr + dynScrZeroWords d.h + nOrd := hpAutScr
     subst hpAut_eq
     -- Set up `D' = dynAddEdgeTD d.D xNode d.u d.v`
-    set D' := dynAddEdgeTD d.D xNode d.u d.v
+    wr_set D' := dynAddEdgeTD d.D xNode d.u d.v
     have hD' : D'.IsAnnotatedTD (d.s.addEdge d.hu d.hv d.hne).adj (Finset.range d.s.n) :=
       dynAddEdgeTD_isAnnotatedTD hvalid.isAnn d.hu d.hv d.hne hsh
     have hbin' : D'.tree.IsBinary := hvalid.isBin
@@ -418,7 +418,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       fun w => hvalid.clRep.cmpsize_eq w
     have hpath_le_hL : (dynNodePath d.D.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := by
       rw [dynNodePath_length]
-      have := dynDepth_succ_le_height_root d.D.tree xNode; omega
+      have := dynDepth_succ_le_height_root d.D.tree xNode; wr_omega
     have hm_le_cap : d.m ≤ d.h.cap := by
       rw [hcap]; exact le_trans (le_of_lt hm_lt) (dynShrinkThreshLin_le_dynCap M k d.s.n)
     have hedges_len0 : d.a.edges.length = d.h.cap * ((dynEllAut k + 1) * (dynEllAut k + 1)) :=
@@ -442,7 +442,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
           hvalid.clRep.edgeMat_eq w
         simpa [D', dynAddEdgeTD, hwx] using hrow
     have hw_ell : D'.toRootedTD.WidthAtMost (dynEllAut k) := fun w =>
-      le_trans (hvalid.width_le w) (by unfold dynEllAut; omega)
+      le_trans (hvalid.width_le w) (by unfold dynEllAut; wr_omega)
     -- Call 4: Closure bottom-up rebuild
     let clIn : TdRebuildIn ClosureState := {
       cap := d.h.cap, ell := dynEllAut k, S := dynScl k, scrWords := clScr,
@@ -471,13 +471,13 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
           rw [dynRun_eq_off_path_addEdge hvalid.isAnn hvalid.isBin d.hu d.hv d.hne hsh _ _ w hna]
           exact hvalid.clRep.state_eq w)
         (by unfold clAutCtxOk; rw [hcCl, hell])
-        (by dsimp only [clScr]; rw [clAutWrapScrWords_eq]; have := clMaxVerts_pos (leanSmallClosureC k) (dynEllAut k); omega)
+        (by dsimp only [clScr]; rw [clAutWrapScrWords_eq]; have := clMaxVerts_pos (leanSmallClosureC k) (dynEllAut k); wr_omega)
         (by
           rw [hcap]
           have h1 := hws_all.2.2.2.1
           dsimp only [clScr, dynBagCap] at h1 ⊢
           have h2 : (dynNodePath D'.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := hpath_le_hL
-          omega)
+          wr_omega)
         hws_all.2.2.2.2.2.1
         (fun w dyn => dynPathRebuild_clExtraPre hD' hbin' xNode hm_le_cap hvalid.clRep.nid_lt
           hvalid.clRep.nid_inj
@@ -503,7 +503,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
           exact hvalid.clRep.state_eq w)
         hcl_inv
     -- Call 5: Witness bottom-up rebuild
-    set A := witnessDTA (dynEllAut k) numColors φ
+    wr_set A := witnessDTA (dynEllAut k) numColors φ
     have hsymW : (witAutFamily (dynEllAut k) numColors (d.s.addEdge d.hu d.hv d.hne).colorMask A
         (dynEllAut k)).IsSymmetric := hornerWitnessAutomaton_isSymmetric _ _ _ _
     let witIn : TdRebuildIn (WitnessStateOf (dynEllAut k) A.numStates) := {
@@ -545,7 +545,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
           have h1 := hws_all.2.2.2.2.1
           dsimp only [witScr, dynBagCap, A] at h1 ⊢
           have h2 : (dynNodePath D'.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := hpath_le_hL
-          omega)
+          wr_omega)
         hws_all.2.2.2.2.2.1
         (fun w dyn => dynPathRebuild_witExtraPre hD' hbin' A xNode hvalid.witRep.nid_inj
           hws_all.2.2.2.2.2.2.2.2.1 w dyn)
@@ -606,21 +606,21 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
         exact hpath_le_hL
       have hfuel_le : fuelP + 1 ≤ leanHeightLimitLin M k d.s.n + 2 := by
         have h1 : fuelP ≤ d.h.heightL := Nat.min_le_left _ _
-        rw [hhL] at h1; omega
+        rw [hhL] at h1; wr_omega
       have hK2 : K2 * (fuelP + 1) ≤ K2 * (leanHeightLimitLin M k d.s.n + 2) :=
         Nat.mul_le_mul_left K2 hfuel_le
       have hbase := dynAddFast_cost_bound (K0 := K0) (K1 := K1) (K2 := K2) (K3 := K3) (K4 := K4)
         (M := M) (k := k) (n := d.s.n) (φ := φ) hpl_le
       rw [hB]
       dsimp only [A] at hbase ⊢
-      omega
+      wr_omega
     have hcost_Z :
         ((K0 * (d.h.B + 1) : ℕ) : ℤ) + ((K1 * (d.h.B + 1) : ℕ) : ℤ) + ((K2 * (fuelP + 1) : ℕ) : ℤ) +
           ((K3 * (path.length * (clEvalCost (leanSmallClosureC k) (dynEllAut k) + dynEllAut k + 2) + 1) : ℕ) : ℤ) +
           ((K4 * (path.length * (witEvalCost (dynEllAut k) A.numStates + dynEllAut k + 2) + 1) : ℕ) : ℤ) + 280 ≤
         (((K0 + K1 + K2 + K3 + K4 + 280) * dynDelEdgeCost M k numColors φ d.s.n : ℕ) : ℤ) := by
       exact_mod_cast hcost_fin
-    have h1_ws : 1 < 2 ^ ws := by have := hws_all.2.2.2.2.2.2.2.2.2.2; omega
+    have h1_ws : 1 < 2 ^ ws := by have := hws_all.2.2.2.2.2.2.2.2.2.2; wr_omega
     have hpost_pure :
         (1 = 1 ∧ (∃ t : Fin d.m, d.u ∈ d.D.bag t ∧ d.v ∈ d.D.bag t) ∧
           d.h.FixedEq d.h ∧
@@ -643,11 +643,11 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       ac_rfl
     · dsimp only [chkIn, plcIn, pathIn, clIn, witIn, Expr.size]
       push_cast at hcost_Z ⊢
-      linarith only [hcost_Z]
+      wr_linarith only [hcost_Z]
   · -- Branch 2: `shared ≠ 1`, so `shared = 0` (slow path needed; memory unchanged)
-    have hshared0 : shared = 0 := by rw [hshared_eq] at *; rcases hsh_01 with h0 | h1 <;> omega
+    have hshared0 : shared = 0 := by rw [hshared_eq] at *; rcases hsh_01 with h0 | h1 <;> wr_omega
     have hnsh : ¬ (∃ t : Fin d.m, d.u ∈ d.D.bag t ∧ d.v ∈ d.D.bag t) := fun h => by
-      have := hsh_iff.mpr h; rw [← hshared_eq] at this; omega
+      have := hsh_iff.mpr h; rw [← hshared_eq] at this; wr_omega
     have hcost_Z :
         ((K0 * (d.h.B + 1) : ℕ) : ℤ) + 280 ≤
         (((K0 + K1 + K2 + K3 + K4 + 280) * dynDelEdgeCost M k numColors φ d.s.n : ℕ) : ℤ) := by
@@ -667,7 +667,7 @@ theorem dynAddEdgeFast_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColor
       ac_rfl
     · dsimp only [chkIn, Expr.size]
       push_cast at hcost_Z ⊢
-      linarith only [hcost_Z]
+      wr_linarith only [hcost_Z]
 
 end DynAddEdgeFastProof
 

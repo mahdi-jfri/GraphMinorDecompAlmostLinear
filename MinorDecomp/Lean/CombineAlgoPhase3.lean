@@ -49,8 +49,8 @@ lemma BagsPrefixWritten.append_bag {bags : List (List ℕ)} {b : List ℕ}
   refine ⟨fun i hi => ?_, ?_⟩
   · rw [List.length_append, List.length_singleton] at hi
     rcases Nat.lt_or_eq_of_le hi with hlt | rfl
-    · rw [hg_getD_set_ne (by omega : bags.length + 1 ≠ i)]
-      rw [hpre.1 i (by omega), List.take_append_of_le_length (by omega)]
+    · rw [hg_getD_set_ne (by wr_omega : bags.length + 1 ≠ i)]
+      rw [hpre.1 i (by wr_omega), List.take_append_of_le_length (by wr_omega)]
     · rw [hg_getD_set_self hoff_len, List.take_of_length_le (by simp), List.map_append,
         List.sum_append, List.map_singleton, List.sum_singleton]
   · have hsum : ((bags ++ [b]).map List.length).sum = (bags.map List.length).sum + b.length := by
@@ -74,7 +74,7 @@ lemma BagsPrefixWritten.to_adj {D : TreeDecomp} {offList dataList : List ℕ}
     | zero => simp [start]
     | succ i ih =>
       have hi_lt : i < D.bags.length := hi
-      rw [start_succ, ih (by omega), List.take_add_one, List.getElem?_eq_getElem hi_lt,
+      rw [start_succ, ih (by wr_omega), List.take_add_one, List.getElem?_eq_getElem hi_lt,
         Option.toList_some, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
       congr 1
       simp only [cliqBags, List.getD_eq_getElem D.bags [] hi_lt]
@@ -85,7 +85,7 @@ lemma BagsPrefixWritten.to_adj {D : TreeDecomp} {offList dataList : List ℕ}
     · rw [hoff_len, length_offsets]
     · intro i hi1 hi2
       rw [List.getElem_eq_getD 0, List.getElem_eq_getD 0]
-      have hi_le : i ≤ D.k := by omega
+      have hi_le : i ≤ D.k := by wr_omega
       rw [hW.1 i hi_le, offsets_getD (cliqBags D) hi_le, hstart_eq i hi_le]
   · have hflat : D.bags.flatten = targets D.k (cliqBags D) := by
       unfold targets
@@ -114,7 +114,7 @@ lemma combineOutTD_start_eq {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G)
     | zero => simp [start]
     | succ i ih =>
       have hi_lt : i < D.bags.length := hi
-      rw [start_succ, ih (by omega), List.take_add_one, List.getElem?_eq_getElem hi_lt,
+      rw [start_succ, ih (by wr_omega), List.take_add_one, List.getElem?_eq_getElem hi_lt,
         Option.toList_some, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
       congr 1; simp only [cliqBags, List.getD_eq_getElem D.bags [] hi_lt]
   rw [hstart_eq]
@@ -177,32 +177,32 @@ theorem combineCopyOneBag_meets {w : ℕ} {p : Program} {f : ℕ}
       35 * (x.hi - j) + 10,
       [Assn.list bbP x.bb, Assn.list vMapP x.vMap, Assn.list dataP q.1]⟩ : SInv))
     with ⟨dataCur, lv_r, gv_r⟩
-  · have hj_bb : j < x.bb.length := by omega
+  · have hj_bb : j < x.bb.length := by wr_omega
     have hlv_eq : x.bb[j]'hj_bb = x.bb.getD j 0 := (List.getD_eq_getElem _ 0 hj_bb).symm
     have hlv_lt : x.bb.getD j 0 < x.vMap.length := hlvLt j hinv hhi_1
     have hgv_eq : x.vMap[x.bb.getD j 0]'hlv_lt = x.vMap.getD (x.bb.getD j 0) 0 :=
       (List.getD_eq_getElem _ 0 hlv_lt).symm
-    have hw_lt : x.wordCur + (j - x.lo) < dataCur.length := by omega
+    have hw_lt : x.wordCur + (j - x.lo) < dataCur.length := by wr_omega
     sep_step -- lv := mem[bbP + j]
     rw [hlv_eq] at hlv; subst hlv
     sep_step -- gv := mem[vMapP + lv]
     rw [hgv_eq] at hgv; subst hgv
     sep_step -- mem[dataP + w] := gv
     sep_step -- w := w + 1
-    · rw [List.take_set_of_le (by omega), hinv_3]
-    · have hsub1 : j + 1 - x.lo = (j - x.lo) + 1 := by omega
-      rw [hsub1, List.drop_set, ite_eq_right (by omega : ¬ x.wordCur + (j - x.lo) < x.wordCur),
+    · rw [List.take_set_of_le (by wr_omega), hinv_3]
+    · have hsub1 : j + 1 - x.lo = (j - x.lo) + 1 := by wr_omega
+      rw [hsub1, List.drop_set, ite_eq_right (by wr_omega : ¬ x.wordCur + (j - x.lo) < x.wordCur),
         Nat.add_sub_cancel_left]
-      have hlen_d : j - x.lo < (dataCur.drop x.wordCur).length := by simp; omega
+      have hlen_d : j - x.lo < (dataCur.drop x.wordCur).length := by simp; wr_omega
       have hset_len : j - x.lo < ((dataCur.drop x.wordCur).set (j - x.lo) (x.vMap.getD (x.bb.getD j 0) 0)).length := by
         rw [List.length_set]; exact hlen_d
       rw [List.take_add_one, List.getElem?_eq_getElem hset_len, List.getElem_set_self hset_len,
         Option.toList_some, List.take_set_of_le le_rfl, hinv_4]
-      have hlen_b : j - x.lo < (x.bb.drop x.lo).length := by simp; omega
+      have hlen_b : j - x.lo < (x.bb.drop x.lo).length := by simp; wr_omega
       rw [List.take_add_one, List.getElem?_eq_getElem hlen_b, Option.toList_some,
         List.map_append, List.map_singleton]
       congr 2
-      rw [List.getElem_drop, ← List.getD_eq_getElem x.bb 0, show x.lo + (j - x.lo) = j by omega]
+      rw [List.getElem_drop, ← List.getD_eq_getElem x.bb 0, show x.lo + (j - x.lo) = j by wr_omega]
   · sep_run
 
 /-- Emit all `kt` relabelled bags of one torso `T` starting at `(nodeCur, wordCur)`, returning the
@@ -259,7 +259,7 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
     Meets w p f ((combineEmitOneTorsoBagsSpec w).withCost fun x _ =>
       50 * start (cliqBags x.T.Dt) x.T.Dt.k + 90 * x.T.Dt.k + 40) := by
   sep_enter x with hDt hvLen hAd hPre hoffCap hdataCap h1W hOffP hDataP
-  set w0 := (x.bagsPre.map List.length).sum
+  wr_set w0 := (x.bagsPre.map List.length).sum
   sep_apply (adj_eq x.T.layout.boP x.T.layout.bbP x.T.Dt.k (cliqBags x.T.Dt)).symm
   sep_step -- w := wordCur
   sep_for (fun u (q : List ℕ × List ℕ × ℕ × ℕ) =>
@@ -276,25 +276,25 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
     with ⟨offCur, dataCur, lo_r, hi_r⟩
   · have hlo_len := length_offsets x.T.Dt.k (cliqBags x.T.Dt)
     have hlt_len := length_targets x.T.Dt.k (cliqBags x.T.Dt)
-    have hO0 : (offsets x.T.Dt.k (cliqBags x.T.Dt))[u]'(by omega) = start (cliqBags x.T.Dt) u := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD (cliqBags x.T.Dt) (by omega)]
-    have hO1 : (offsets x.T.Dt.k (cliqBags x.T.Dt))[u + 1]'(by omega) =
+    have hO0 : (offsets x.T.Dt.k (cliqBags x.T.Dt))[u]'(by wr_omega) = start (cliqBags x.T.Dt) u := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD (cliqBags x.T.Dt) (by wr_omega)]
+    have hO1 : (offsets x.T.Dt.k (cliqBags x.T.Dt))[u + 1]'(by wr_omega) =
         start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD (cliqBags x.T.Dt) (by omega), start_succ]
-    have hsn := start_mono (cliqBags x.T.Dt) (show u + 1 ≤ x.T.Dt.k by omega)
+      rw [← List.getD_eq_getElem _ 0, offsets_getD (cliqBags x.T.Dt) (by wr_omega), start_succ]
+    have hsn := start_mono (cliqBags x.T.Dt) (show u + 1 ≤ x.T.Dt.k by wr_omega)
     have hsu := start_succ (cliqBags x.T.Dt) u
     have hslice : ((targets x.T.Dt.k (cliqBags x.T.Dt)).drop (start (cliqBags x.T.Dt) u)).take
         (cliqBags x.T.Dt u).length = cliqBags x.T.Dt u := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro r hr1 hr2
         rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
           targets_getD hhi hr2, List.getD_eq_getElem _ 0 hr2]
     have hlv_lt : ∀ j, start (cliqBags x.T.Dt) u ≤ j → j < start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length →
         (targets x.T.Dt.k (cliqBags x.T.Dt)).getD j 0 < x.T.vMap.length := by
       intro j hj1 hj2
-      obtain ⟨r, rfl⟩ : ∃ r, j = start (cliqBags x.T.Dt) u + r := ⟨j - start (cliqBags x.T.Dt) u, by omega⟩
-      have hr : r < (cliqBags x.T.Dt u).length := by omega
+      obtain ⟨r, rfl⟩ : ∃ r, j = start (cliqBags x.T.Dt) u + r := ⟨j - start (cliqBags x.T.Dt) u, by wr_omega⟩
+      have hr : r < (cliqBags x.T.Dt u).length := by wr_omega
       rw [targets_getD hhi hr, hvLen]
       have hmem : (cliqBags x.T.Dt u).getD r 0 ∈ x.T.Dt.bag u := by
         rw [← mem_cliqBags_iff, List.getD_eq_getElem _ 0 hr]; exact List.getElem_mem hr
@@ -303,10 +303,10 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
     rw [hO0] at hlo_1; subst hlo_1
     sep_step -- hi := mem[boP + u + 1]
     rw [hO1] at hhi_1; subst hhi_1
-    have hlo_le : start (cliqBags x.T.Dt) u ≤ start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length := by omega
-    have hhi_le : start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length ≤ (targets x.T.Dt.k (cliqBags x.T.Dt)).length := by omega
+    have hlo_le : start (cliqBags x.T.Dt) u ≤ start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length := by wr_omega
+    have hhi_le : start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length ≤ (targets x.T.Dt.k (cliqBags x.T.Dt)).length := by wr_omega
     have hcap_copy : w0 + start (cliqBags x.T.Dt) u +
-        (start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length - start (cliqBags x.T.Dt) u) ≤ dataCur.length := by omega
+        (start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length - start (cliqBags x.T.Dt) u) ≤ dataCur.length := by wr_omega
     have hbbP_w : x.T.layout.bbP + (targets x.T.Dt.k (cliqBags x.T.Dt)).length < 2 ^ w := by rw [hlt_len]; exact hAd.bbP
     have hvMapP_w : x.T.layout.vMapP + x.T.vMap.length < 2 ^ w := hAd.vMapP
     have hDataP_w : outDataP + dataCur.length < 2 ^ w := by rw [hinv_2]; exact hDataP
@@ -318,9 +318,9 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
     dsimp only [copyIn] at hw_eq hdata_l hdata_keep hdata_new ⊢
     have hw_val : w0 + start (cliqBags x.T.Dt) u +
         (start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length - start (cliqBags x.T.Dt) u) =
-        w0 + start (cliqBags x.T.Dt) (u + 1) := by rw [hsu]; omega
+        w0 + start (cliqBags x.T.Dt) (u + 1) := by rw [hsu]; wr_omega
     rw [hw_val] at hw_eq; subst hw_eq
-    have hoff_idx : x.bagsPre.length + u + 1 < offCur.length := by omega
+    have hoff_idx : x.bagsPre.length + u + 1 < offCur.length := by wr_omega
     sep_step -- mem[outBagOffP + nodeCur + u + 1] := w
     have hsum_pre : ((x.bagsPre ++ (relabelBags x.T).take u).map List.length).sum =
         w0 + start (cliqBags x.T.Dt) u := by
@@ -329,13 +329,13 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
       have htake_rel : ((relabelBags x.T).take u).map List.length =
           (List.range u).map (fun r => (cliqBags x.T.Dt r).length) := by
         apply List.ext_getElem
-        · simp [relabelBags_length]; omega
+        · simp [relabelBags_length]; wr_omega
         · intro r hr1 hr2
           have hr_lt : r < u := by simpa using hr2
           simp [relabelBags, List.getElem_take]
       rw [htake_rel]; rfl
     have hlen_pre : (x.bagsPre ++ (relabelBags x.T).take u).length = x.bagsPre.length + u := by
-      rw [List.length_append, List.length_take, relabelBags_length, Nat.min_eq_left (by omega)]
+      rw [List.length_append, List.length_take, relabelBags_length, Nat.min_eq_left (by wr_omega)]
     have htake_next : x.bagsPre ++ (relabelBags x.T).take (u + 1) =
         (x.bagsPre ++ (relabelBags x.T).take u) ++ [(cliqBags x.T.Dt u).map (fun v => x.T.vMap.getD v 0)] := by
       rw [List.append_assoc]
@@ -353,12 +353,12 @@ theorem combineEmitOneTorsoBags_meets {w : ℕ} {p : Program} {f copyBagP : ℕ}
         (by
           rw [hsum_pre, List.length_map]
           have hsub0 : start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length - start (cliqBags x.T.Dt) u =
-              (cliqBags x.T.Dt u).length := by omega
+              (cliqBags x.T.Dt u).length := by wr_omega
           rw [hsub0, hslice] at hdata_new
           exact hdata_new)
       rw [hlen_pre, hsum_pre, List.length_map,
         show w0 + start (cliqBags x.T.Dt) u + (cliqBags x.T.Dt u).length =
-          w0 + start (cliqBags x.T.Dt) (u + 1) by omega] at hbw
+          w0 + start (cliqBags x.T.Dt) (u + 1) by wr_omega] at hbw
       exact hbw
     exact hbw_next
   · have htake_full : (relabelBags x.T).take x.T.Dt.k = relabelBags x.T := by
@@ -444,7 +444,7 @@ theorem combineEmitTorsoBagsLoop_meets {w : ℕ} {p : Program} {f emitOneP : ℕ
   have hVA := hPre.hVA
   have hV := hVA.1
   have hSV := hV.toStructValid
-  set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
+  wr_set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
   sep_step; sep_step; sep_step
   sep_while (fun (q : ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     (⟨[nActP, nLeafP, tdP, outOffP, outDataP, x.S.nodeNext,
@@ -485,11 +485,11 @@ theorem combineEmitTorsoBagsLoop_meets {w : ℕ} {p : Program} {f emitOneP : ℕ
             combineIntSum x.S (fun u => (x.tds u).tdSize) t + (x.tds t).tdSize := by
           rw [combineIntSum_succ, ite_eq_left hint]
         have hle_off : combineOffAt x.S x.tds (t + 1) ≤ combineOffAt x.S x.tds x.S.nodeNext :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_bw : combineTorsoBagWords x.S x.tds (t + 1) ≤ combineTorsoBagWords x.S x.tds x.S.nodeNext :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_td : combineIntSum x.S (fun u => (x.tds u).tdSize) (t + 1) ≤ totTD :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hbags_succ : combineTorsoBagsPre x.S x.tds (t + 1) =
             combineTorsoBagsPre x.S x.tds t ++ relabelBags (x.tds t) := by
           unfold combineTorsoBagsPre
@@ -514,10 +514,10 @@ theorem combineEmitTorsoBagsLoop_meets {w : ℕ} {p : Program} {f emitOneP : ℕ
         have hDt_td : (x.tds t).Dt.IsTreeDecomposition (x.tds t).Pt := hDt_lean.1
         have hTAdt : (x.tds t).AddrsOk w := hTAd t hcond hint
         have hoff_c : (combineTorsoBagsPre x.S x.tds t).length + (x.tds t).Dt.k < offCur.length := by
-          rw [combineTorsoBagsPre_length]; omega
+          rw [combineTorsoBagsPre_length]; wr_omega
         have hdata_c : ((combineTorsoBagsPre x.S x.tds t).map List.length).sum +
             start (cliqBags (x.tds t).Dt) (x.tds t).Dt.k ≤ dataCur.length := by
-          rw [combineTorsoBagsPre_sum_len]; omega
+          rw [combineTorsoBagsPre_sum_len]; wr_omega
         have hOffP_c : outOffP + offCur.length < 2 ^ w := by rw [hinv_1]; exact hOffP
         have hDataP_c : outDataP + dataCur.length < 2 ^ w := by rw [hinv_2]; exact hDataP
         let emitIn : CombineEmitTorsoBagsIn :=
@@ -535,7 +535,7 @@ theorem combineEmitTorsoBagsLoop_meets {w : ℕ} {p : Program} {f emitOneP : ℕ
         sep_apply (torsoTDAssn_unfold (x.tds t)).symm
         sep_apply (torsoTDPrefixAssn_split x.S x.tds hcond hint).symm
         sep_step -- t := t + 1
-        rw [hsucc_td]; simp only [TorsoTDData.tdSize]; push_cast; omega
+        rw [hsucc_td]; simp only [TorsoTDData.tdSize]; push_cast; wr_omega
       · have hlf_ne : x.S.nIsLeaf.getD t 0 ≠ 0 := hcond_2
         have hnint : combineIsInt x.S t ≠ true := by
           rw [ne_eq, combineIsInt_eq_true]; exact fun h => hlf_ne h.2
@@ -566,10 +566,10 @@ theorem combineEmitTorsoBagsLoop_meets {w : ℕ} {p : Program} {f emitOneP : ℕ
       sep_step; sep_step
       rw [← h1, ← h2, ← h3] at *
       rw [h4]; exact hinv_3
-  · have ht_eq : t = x.S.nodeNext := by omega
+  · have ht_eq : t = x.S.nodeNext := by wr_omega
     subst ht_eq
     sep_run
-  · simp only [combineIntSum_zero, combineEmitTorsoBagsLoopCost]; omega
+  · simp only [combineIntSum_zero, combineEmitTorsoBagsLoopCost]; wr_omega
   · exact BagsPrefixWritten.init hoff0
 
 /-! ## Phase 3b: emitting shifted torso tree edges -/
@@ -601,7 +601,7 @@ lemma edgeCells_append (E₁ E₂ : List (ℕ × ℕ)) :
   simp [edgeCells]
 
 lemma edgeCells_getD_even (E : List (ℕ × ℕ)) {i : ℕ} (hi : i < E.length) :
-    (edgeCells E)[2 * i]'(by rw [length_edgeCells]; omega) = (E[i]'hi).1 := by
+    (edgeCells E)[2 * i]'(by rw [length_edgeCells]; wr_omega) = (E[i]'hi).1 := by
   induction E generalizing i with
   | nil => simp at hi
   | cons e es ih =>
@@ -609,12 +609,12 @@ lemma edgeCells_getD_even (E : List (ℕ × ℕ)) {i : ℕ} (hi : i < E.length) 
     | zero => simp [edgeCells]
     | succ i =>
       have hi' : i < es.length := by simpa using hi
-      have h2 : 2 * (i + 1) = 2 * i + 2 := by omega
+      have h2 : 2 * (i + 1) = 2 * i + 2 := by wr_omega
       simp only [edgeCells, List.flatMap_cons, List.cons_append, List.nil_append]
       exact ih hi'
 
 lemma edgeCells_getD_odd (E : List (ℕ × ℕ)) {i : ℕ} (hi : i < E.length) :
-    (edgeCells E)[2 * i + 1]'(by rw [length_edgeCells]; omega) = (E[i]'hi).2 := by
+    (edgeCells E)[2 * i + 1]'(by rw [length_edgeCells]; wr_omega) = (E[i]'hi).2 := by
   induction E generalizing i with
   | nil => simp at hi
   | cons e es ih =>
@@ -651,7 +651,7 @@ theorem combineEmitOneTorsoEdges_meets {w : ℕ} {p : Program} {f : ℕ}
       80 * x.T.Dt.treeEdges.length + 35) := by
   sep_enter x with hDt hAd hoffW hcap htake0 h1W hOutP
   have hlen_ec : (edgeCells x.T.Dt.treeEdges).length = 2 * x.T.Dt.treeEdges.length := by
-    rw [length_edgeCells]; omega
+    rw [length_edgeCells]; wr_omega
   sep_step; sep_step
   sep_for (fun i (q : List ℕ × ℕ × ℕ) =>
     (⟨[x.T.layout.teP, x.T.Dt.treeEdges.length, x.offT, outEdgeP, 2 * x.edgesPre.length,
@@ -662,16 +662,16 @@ theorem combineEmitOneTorsoEdges_meets {w : ℕ} {p : Program} {f : ℕ}
       65 * (x.T.Dt.treeEdges.length - i) + 10,
       [Assn.list x.T.layout.teP (edgeCells x.T.Dt.treeEdges), Assn.list outEdgeP q.1]⟩ : SInv))
     with ⟨edgeCur, a_r, b_r⟩
-  · have h2i_lt : 2 * i < (edgeCells x.T.Dt.treeEdges).length := by omega
-    have h2i1_lt : 2 * i + 1 < (edgeCells x.T.Dt.treeEdges).length := by omega
+  · have h2i_lt : 2 * i < (edgeCells x.T.Dt.treeEdges).length := by wr_omega
+    have h2i1_lt : 2 * i + 1 < (edgeCells x.T.Dt.treeEdges).length := by wr_omega
     have he_mem : x.T.Dt.treeEdges[i]'hhi ∈ x.T.Dt.treeEdges := List.getElem_mem hhi
     have he_val := hDt.1 _ he_mem
     have ha_eq : (edgeCells x.T.Dt.treeEdges)[2 * i]'h2i_lt = (x.T.Dt.treeEdges[i]'hhi).1 :=
       edgeCells_getD_even x.T.Dt.treeEdges hhi
     have hb_eq : (edgeCells x.T.Dt.treeEdges)[2 * i + 1]'h2i1_lt = (x.T.Dt.treeEdges[i]'hhi).2 :=
       edgeCells_getD_odd x.T.Dt.treeEdges hhi
-    have hd0_lt : 2 * (x.edgesPre.length + i) < edgeCur.length := by omega
-    have hd1_lt : 2 * (x.edgesPre.length + i) + 1 < edgeCur.length := by omega
+    have hd0_lt : 2 * (x.edgesPre.length + i) < edgeCur.length := by wr_omega
+    have hd1_lt : 2 * (x.edgesPre.length + i) + 1 < edgeCur.length := by wr_omega
     sep_step -- a := mem[teP + 2*i]
     rw [ha_eq] at ha; subst ha
     sep_step -- b := mem[teP + 2*i + 1]
@@ -685,15 +685,15 @@ theorem combineEmitOneTorsoEdges_meets {w : ℕ} {p : Program} {f : ℕ}
           (2 * (x.edgesPre.length + i) + 1) (x.offT + (x.T.Dt.treeEdges[i]'hhi).2)).take
           (2 * (x.edgesPre.length + (i + 1))) =
         edgeCells (x.edgesPre ++ (shiftTreeEdges x.T x.offT).take (i + 1)) := by
-      set L1 := edgeCur.set (2 * (x.edgesPre.length + i)) (x.offT + (x.T.Dt.treeEdges[i]'hhi).1)
-      set L2 := L1.set (2 * (x.edgesPre.length + i) + 1) (x.offT + (x.T.Dt.treeEdges[i]'hhi).2)
+      wr_set L1 := edgeCur.set (2 * (x.edgesPre.length + i)) (x.offT + (x.T.Dt.treeEdges[i]'hhi).1)
+      wr_set L2 := L1.set (2 * (x.edgesPre.length + i) + 1) (x.offT + (x.T.Dt.treeEdges[i]'hhi).2)
       have hlen1 : L1.length = edgeCur.length := List.length_set
       have hlen2 : L2.length = edgeCur.length := by simp [L2, L1]
-      have h2next : 2 * (x.edgesPre.length + (i + 1)) = (2 * (x.edgesPre.length + i) + 1) + 1 := by omega
-      rw [h2next, List.take_add_one, List.getElem?_eq_getElem (by rw [hlen2]; omega), Option.toList_some,
-        List.getElem_set_self (by rw [List.length_set, hlen1]; omega), List.take_set_of_le le_rfl]
-      rw [List.take_add_one, List.getElem?_eq_getElem (by rw [hlen1]; omega), Option.toList_some,
-        List.getElem_set_self (by rw [List.length_set]; omega), List.take_set_of_le le_rfl, hinv_2]
+      have h2next : 2 * (x.edgesPre.length + (i + 1)) = (2 * (x.edgesPre.length + i) + 1) + 1 := by wr_omega
+      rw [h2next, List.take_add_one, List.getElem?_eq_getElem (by rw [hlen2]; wr_omega), Option.toList_some,
+        List.getElem_set_self (by rw [List.length_set, hlen1]; wr_omega), List.take_set_of_le le_rfl]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by rw [hlen1]; wr_omega), Option.toList_some,
+        List.getElem_set_self (by rw [List.length_set]; wr_omega), List.take_set_of_le le_rfl, hinv_2]
       have hshift_take : (shiftTreeEdges x.T x.offT).take (i + 1) =
           (shiftTreeEdges x.T x.offT).take i ++
           [(x.offT + (x.T.Dt.treeEdges[i]'hhi).1, x.offT + (x.T.Dt.treeEdges[i]'hhi).2)] := by
@@ -778,7 +778,7 @@ theorem combineEmitTorsoEdgesLoop_meets {w : ℕ} {p : Program} {f emitEdgesP : 
   have hVA := hPre.hVA
   have hV := hVA.1
   have hSV := hV.toStructValid
-  set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
+  wr_set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
   sep_step; sep_step; sep_step
   sep_while (fun (q : ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     (⟨[nActP, nLeafP, tdP, outEdgeP, x.S.nodeNext,
@@ -819,11 +819,11 @@ theorem combineEmitTorsoEdgesLoop_meets {w : ℕ} {p : Program} {f emitEdgesP : 
             combineIntSum x.S (fun u => (x.tds u).tdSize) t + (x.tds t).tdSize := by
           rw [combineIntSum_succ, ite_eq_left hint]
         have hle_off : combineOffAt x.S x.tds (t + 1) ≤ combineOffAt x.S x.tds x.S.nodeNext :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_ec : combineTorsoEdgeCount x.S x.tds (t + 1) ≤ combineTorsoEdgeCount x.S x.tds x.S.nodeNext :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_td : combineIntSum x.S (fun u => (x.tds u).tdSize) (t + 1) ≤ totTD :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hedges_succ : combineTorsoEdgesPre x.S x.tds (t + 1) =
             combineTorsoEdgesPre x.S x.tds t ++ shiftTreeEdges (x.tds t) (combineOffAt x.S x.tds t) := by
           unfold combineTorsoEdgesPre
@@ -845,9 +845,9 @@ theorem combineEmitTorsoEdgesLoop_meets {w : ℕ} {p : Program} {f emitEdgesP : 
         sep_step -- seq_assoc
         have hDt_td : (x.tds t).Dt.IsTreeDecomposition (x.tds t).Pt := hDt_lean.1
         have hTAdt : (x.tds t).AddrsOk w := hTAd t hcond hint
-        have hoff_w : combineOffAt x.S x.tds t + (x.tds t).Dt.k < 2 ^ w := by omega
+        have hoff_w : combineOffAt x.S x.tds t + (x.tds t).Dt.k < 2 ^ w := by wr_omega
         have hedge_c : 2 * ((combineTorsoEdgesPre x.S x.tds t).length + (x.tds t).Dt.treeEdges.length) ≤
-            edgeCur.length := by rw [combineTorsoEdgesPre_length]; omega
+            edgeCur.length := by rw [combineTorsoEdgesPre_length]; wr_omega
         have htake_c : edgeCur.take (2 * (combineTorsoEdgesPre x.S x.tds t).length) =
             edgeCells (combineTorsoEdgesPre x.S x.tds t) := by rw [combineTorsoEdgesPre_length]; exact hinv_2
         have hOutP_c : outEdgeP + edgeCur.length < 2 ^ w := by rw [hinv_1]; exact hOutP
@@ -864,7 +864,7 @@ theorem combineEmitTorsoEdgesLoop_meets {w : ℕ} {p : Program} {f emitEdgesP : 
         sep_apply (torsoTDAssn_unfold (x.tds t)).symm
         sep_apply (torsoTDPrefixAssn_split x.S x.tds hcond hint).symm
         sep_step -- t := t + 1
-        rw [hsucc_td]; simp only [TorsoTDData.tdSize]; push_cast; omega
+        rw [hsucc_td]; simp only [TorsoTDData.tdSize]; push_cast; wr_omega
       · have hlf_ne : x.S.nIsLeaf.getD t 0 ≠ 0 := hcond_2
         have hnint : combineIsInt x.S t ≠ true := by
           rw [ne_eq, combineIsInt_eq_true]; exact fun h => hlf_ne h.2
@@ -891,10 +891,10 @@ theorem combineEmitTorsoEdgesLoop_meets {w : ℕ} {p : Program} {f emitEdgesP : 
       have h4 : combineTorsoEdgesPre x.S x.tds (t + 1) = combineTorsoEdgesPre x.S x.tds t := by
         unfold combineTorsoEdgesPre; rw [combineIntNums_succ, ite_eq_right hnint, List.append_nil]
       sep_step; sep_step
-  · have ht_eq : t = x.S.nodeNext := by omega
+  · have ht_eq : t = x.S.nodeNext := by wr_omega
     subst ht_eq
     sep_run
-  · simp only [combineIntSum_zero, combineEmitTorsoEdgesLoopCost]; omega
+  · simp only [combineIntSum_zero, combineEmitTorsoEdgesLoopCost]; wr_omega
 
 /-! ## Phase 4: emitting internal adhesion bags and adhesion edges -/
 
@@ -955,14 +955,14 @@ theorem combineCopyAdhBag_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun q => x.slots.length - q.1)
     from (0, x.data0, 0) with ⟨i, dataCur, gv_r⟩
   · have hi_lt : i < x.slots.length := by
-      by_contra hge; rw [ite_eq_right hge] at hcond; omega
+      by_contra hge; rw [ite_eq_right hge] at hcond; wr_omega
     rw [ite_eq_left hi_lt]
-    set s := x.slots.getD i 0
+    wr_set s := x.slots.getD i 0
     have hs_mem : s ∈ x.slots := by
       dsimp only [s]; rw [List.getD_eq_getElem x.slots 0 hi_lt]; exact List.getElem_mem hi_lt
     have hs_bd := hSLL.bounds s hs_mem
     have hs_ltV : s < x.aVert.length := hs_bd.2
-    have hs_ltN : s < x.aNext.length := by omega
+    have hs_ltN : s < x.aNext.length := by wr_omega
     have hgv_eq : x.aVert[s]'hs_ltV = x.aVert.getD s 0 := (List.getD_eq_getElem _ 0 hs_ltV).symm
     have hnxt_eq : x.aNext[s]'hs_ltN = if i + 1 < x.slots.length then x.slots.getD (i + 1) 0 else 0 := by
       rw [← List.getD_eq_getElem x.aNext 0 hs_ltN]
@@ -971,11 +971,11 @@ theorem combineCopyAdhBag_meets {w : ℕ} {p : Program} {f : ℕ}
         have hstep := hSLL.step i hnext
         dsimp only [s]; rw [List.getD_eq_getElem x.slots 0 hi_lt, List.getD_eq_getElem x.slots 0 hnext]; exact hstep
       · rw [ite_eq_right hnext]
-        have hne : x.slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne : x.slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         have hlast : x.slots.getLast hne = s := by
-          rw [List.getLast_eq_getElem]; dsimp only [s]; rw [List.getD_eq_getElem x.slots 0 hi_lt]; congr 1; omega
+          rw [List.getLast_eq_getElem]; dsimp only [s]; rw [List.getD_eq_getElem x.slots 0 hi_lt]; congr 1; wr_omega
         rw [← hlast]; exact hSLL.last_zero hne
-    have hw_lt : x.wordCur + i < dataCur.length := by omega
+    have hw_lt : x.wordCur + i < dataCur.length := by wr_omega
     sep_step -- gv := mem[aVertP + s]
     rw [hgv_eq] at hgv; subst hgv
     sep_step -- mem[dataP + w] := gv
@@ -983,11 +983,11 @@ theorem combineCopyAdhBag_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- s := mem[aNextP + s]
     have hkeep : (dataCur.set (x.wordCur + i) (x.aVert.getD s 0)).take x.wordCur =
         x.data0.take x.wordCur := by
-      rw [List.take_set_of_le (by omega), hinv_2]
+      rw [List.take_set_of_le (by wr_omega), hinv_2]
     have hseg : ((dataCur.set (x.wordCur + i) (x.aVert.getD s 0)).drop x.wordCur).take (i + 1) =
         (x.slots.take (i + 1)).map (fun s => x.aVert.getD s 0) := by
-      rw [List.drop_set, ite_eq_right (by omega : ¬ x.wordCur + i < x.wordCur), Nat.add_sub_cancel_left]
-      have hlen_d : i < (dataCur.drop x.wordCur).length := by simp; omega
+      rw [List.drop_set, ite_eq_right (by wr_omega : ¬ x.wordCur + i < x.wordCur), Nat.add_sub_cancel_left]
+      have hlen_d : i < (dataCur.drop x.wordCur).length := by simp; wr_omega
       have hset_len : i < ((dataCur.drop x.wordCur).set i (x.aVert.getD s 0)).length := by
         rw [List.length_set]; exact hlen_d
       rw [List.take_add_one, List.getElem?_eq_getElem hset_len, List.getElem_set_self hset_len,
@@ -999,11 +999,11 @@ theorem combineCopyAdhBag_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_exists (i + 1, dataCur.set (x.wordCur + i) (x.aVert.getD s 0), x.aVert.getD s 0)
   · have hi_eq : i = x.slots.length := by
       by_contra hne
-      have hlt : i < x.slots.length := by omega
+      have hlt : i < x.slots.length := by wr_omega
       rw [ite_eq_left hlt] at hcond
       have hs_mem : x.slots.getD i 0 ∈ x.slots := by
         rw [List.getD_eq_getElem x.slots 0 hlt]; exact List.getElem_mem hlt
-      have := (hSLL.bounds _ hs_mem).1; omega
+      have := (hSLL.bounds _ hs_mem).1; wr_omega
     subst hi_eq
     have hfull : (dataCur.drop x.wordCur).take x.slots.length = x.slots.map (fun s => x.aVert.getD s 0) := by
       simpa [List.take_length] using hinv_3
@@ -1142,10 +1142,10 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
   have hVA := hPre.hVA
   have hV := hVA.1
   have hSV := hV.toStructValid
-  set nBag := combineOffAt x.S x.tds x.S.nodeNext
-  set bw0 := combineTorsoBagWords x.S x.tds x.S.nodeNext
-  set ec0 := combineTorsoEdgeCount x.S x.tds x.S.nodeNext
-  set totAdh := combineAdhBagWords x.S x.S.teNext
+  wr_set nBag := combineOffAt x.S x.tds x.S.nodeNext
+  wr_set bw0 := combineTorsoBagWords x.S x.tds x.S.nodeNext
+  wr_set ec0 := combineTorsoEdgeCount x.S x.tds x.S.nodeNext
+  wr_set totAdh := combineAdhBagWords x.S x.S.teNext
   sep_step; sep_step; sep_step; sep_step
   sep_while (fun (q : ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     (⟨[nLeafP, teActP, teHeadP, hNodeP, aVertP, aNextP, attHalfP,
@@ -1181,9 +1181,9 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
     · have hact1 : x.S.teActive.getD te 0 = 1 := hcond_1
       have hte_act : x.S.isActiveTE te := ⟨hinv, hcond, hact1⟩
       obtain ⟨hu_lt, hu_act, hv_lt, hv_act, _, _, _, _, _⟩ := hV.te_valid te hte_act
-      have h2te_lt : te + te < x.S.hNode.length := by rw [hSV.len_hNode]; omega
-      have h2te1_lt : te + te + 1 < x.S.hNode.length := by rw [hSV.len_hNode]; omega
-      have h2te_eq : te + te = 2 * te := by omega
+      have h2te_lt : te + te < x.S.hNode.length := by rw [hSV.len_hNode]; wr_omega
+      have h2te1_lt : te + te + 1 < x.S.hNode.length := by rw [hSV.len_hNode]; wr_omega
+      have h2te_eq : te + te = 2 * te := by wr_omega
       have hu_eq : x.S.hNode[te + te]'h2te_lt = x.S.hNode.getD (2 * te) 0 := by
         rw [← List.getD_eq_getElem _ 0 h2te_lt, h2te_eq]
       have hv_eq : x.S.hNode[te + te + 1]'h2te1_lt = x.S.hNode.getD (2 * te + 1) 0 := by
@@ -1215,14 +1215,14 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
             rw [combineIntTENums_succ, ite_eq_left hint, List.length_append, List.length_singleton]
           have hnums_le : (combineIntTENums x.S (te + 1)).length ≤ (combineIntTENums x.S x.S.teNext).length := by
             have h1 : combineEdgeSum x.S (fun _ => 1) (te + 1) ≤ combineEdgeSum x.S (fun _ => 1) x.S.teNext :=
-              combineEdgeSum_mono x.S _ (by omega)
+              combineEdgeSum_mono x.S _ (by wr_omega)
             simp only [combineEdgeSum, List.map_const', List.sum_replicate, smul_eq_mul, Nat.mul_one] at h1
             exact h1
           have hadh_succ : combineAdhBagWords x.S (te + 1) =
               combineAdhBagWords x.S te + x.S.teAdhLen.getD te 0 := by
             unfold combineAdhBagWords; rw [combineEdgeSum_succ, ite_eq_left hint]
           have hadh_le : combineAdhBagWords x.S (te + 1) ≤ totAdh :=
-            combineEdgeSum_mono x.S _ (by omega)
+            combineEdgeSum_mono x.S _ (by wr_omega)
           have hsl_len : (x.S.teAdhSlots te).length = x.S.teAdhLen.getD te 0 := hsll.2.1
           have hsll_cap : ValidSLL (x.S.teAdhHead.getD te 0) x.S.aNext x.S.aVert.length (x.S.teAdhSlots te) :=
             hsll.1.mono_cap (by rw [hSV.len_aVert]; exact hV.adhNext_le)
@@ -1231,7 +1231,7 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
           sep_step -- seq_assoc
           have haLen_eq : x.S.aNext.length = x.S.aVert.length := by rw [hSV.len_aNext, hSV.len_aVert]
           have hdata_c : bw0 + combineAdhBagWords x.S te + (x.S.teAdhSlots te).length ≤ dataCur.length := by
-            rw [hinv_3, hdataLen, combineOutBagWords]; omega
+            rw [hinv_3, hdataLen, combineOutBagWords]; wr_omega
           have hAV_w : aVertP + x.S.aVert.length < 2 ^ w := by rw [hSV.len_aVert]; exact hA5
           have hAN_w : aNextP + x.S.aNext.length < 2 ^ w := by rw [hSV.len_aNext]; exact hA6
           have hDataP_c : outDataP + dataCur.length < 2 ^ w := by rw [hinv_3]; exact hA9
@@ -1242,18 +1242,18 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
           sep_step from copyAdhIn with hdata_l' hdata_keep hdata_new hw_res
           dsimp only [copyAdhIn] at hw_res hdata_l' hdata_keep hdata_new ⊢
           have hw_next : bw0 + combineAdhBagWords x.S te + (x.S.teAdhSlots te).length =
-              bw0 + combineAdhBagWords x.S (te + 1) := by omega
+              bw0 + combineAdhBagWords x.S (te + 1) := by wr_omega
           rw [hw_next] at hw_res; subst hw_res
           have hoff_idx : nBag + (combineIntTENums x.S te).length + 1 < offCur.length := by
-            rw [hinv_2, hoffLen, combineOutNodes]; omega
-          have h2te_att : te + te < x.attHalf.length := by omega
-          have h2te1_att : te + te + 1 < x.attHalf.length := by omega
+            rw [hinv_2, hoffLen, combineOutNodes]; wr_omega
+          have h2te_att : te + te < x.attHalf.length := by wr_omega
+          have h2te1_att : te + te + 1 < x.attHalf.length := by wr_omega
           have hc1_eq : x.attHalf[te + te]'h2te_att = x.attHalf.getD (2 * te) 0 := by
             rw [← List.getD_eq_getElem _ 0 h2te_att, h2te_eq]
           have hc2_eq : x.attHalf[te + te + 1]'h2te1_att = x.attHalf.getD (2 * te + 1) 0 := by
             rw [← List.getD_eq_getElem _ 0 h2te1_att, h2te_eq]
           have hew_bound : 2 * (ec0 + 2 * (combineIntTENums x.S te).length) + 3 < edgeCur.length := by
-            rw [hinv_4, hedgeLen, combineOutEdgeCount]; omega
+            rw [hinv_4, hedgeLen, combineOutEdgeCount]; wr_omega
           sep_step; sep_step -- mem[outBagOffP + nodeCur + 1] := wordCur
           sep_step; sep_step -- c1
           rw [hc1_eq] at hc1; subst hc1
@@ -1278,7 +1278,7 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
           have hsum_pre : ((combineTorsoBagsPre x.S x.tds x.S.nodeNext ++ combineAdhBagsPre x.S te).map List.length).sum =
               bw0 + combineAdhBagWords x.S te := by
             rw [List.map_append, List.sum_append, combineTorsoBagsPre_sum_len,
-              combineAdhBagsPre_sum_len hV te (by omega)]
+              combineAdhBagsPre_sum_len hV te (by wr_omega)]
           have hbw_next : BagsPrefixWritten
               (combineTorsoBagsPre x.S x.tds x.S.nodeNext ++ combineAdhBagsPre x.S (te + 1))
               (offCur.set (nBag + (combineIntTENums x.S te).length + 1) (bw0 + combineAdhBagWords x.S (te + 1)))
@@ -1299,26 +1299,26 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
                 (2 * (ec0 + 2 * (combineIntTENums x.S (te + 1)).length)) =
               edgeCells (combineTorsoEdgesPre x.S x.tds x.S.nodeNext ++
                 combineAdhEdgesPre x.S x.tds x.attHalf (te + 1)) := by
-            set base := 2 * (ec0 + 2 * (combineIntTENums x.S te).length)
-            set α := nBag + (combineIntTENums x.S te).length
-            set L1 := edgeCur.set base α
-            set L2 := L1.set (base + 1) (x.attHalf.getD (2 * te) 0)
-            set L3 := L2.set (base + 2) α
-            set L4 := L3.set (base + 3) (x.attHalf.getD (2 * te + 1) 0)
+            wr_set base := 2 * (ec0 + 2 * (combineIntTENums x.S te).length)
+            wr_set α := nBag + (combineIntTENums x.S te).length
+            wr_set L1 := edgeCur.set base α
+            wr_set L2 := L1.set (base + 1) (x.attHalf.getD (2 * te) 0)
+            wr_set L3 := L2.set (base + 2) α
+            wr_set L4 := L3.set (base + 3) (x.attHalf.getD (2 * te + 1) 0)
             have h4 : 2 * (ec0 + 2 * (combineIntTENums x.S (te + 1)).length) = (base + 3) + 1 := by
-              rw [hnums_succ]; omega
+              rw [hnums_succ]; wr_omega
             rw [h4]
-            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L4, L3, L2, L1]; omega),
-              Option.toList_some, List.getElem_set_self (by simp [L3, L2, L1]; omega),
+            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L4, L3, L2, L1]; wr_omega),
+              Option.toList_some, List.getElem_set_self (by simp [L3, L2, L1]; wr_omega),
               List.take_set_of_le le_rfl]
-            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L3, L2, L1]; omega),
-              Option.toList_some, List.getElem_set_self (by simp [L2, L1]; omega),
+            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L3, L2, L1]; wr_omega),
+              Option.toList_some, List.getElem_set_self (by simp [L2, L1]; wr_omega),
               List.take_set_of_le le_rfl]
-            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L2, L1]; omega),
-              Option.toList_some, List.getElem_set_self (by simp [L1]; omega),
+            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L2, L1]; wr_omega),
+              Option.toList_some, List.getElem_set_self (by simp [L1]; wr_omega),
               List.take_set_of_le le_rfl]
-            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L1]; omega),
-              Option.toList_some, List.getElem_set_self (by simp; omega),
+            rw [List.take_add_one, List.getElem?_eq_getElem (by simp [L1]; wr_omega),
+              Option.toList_some, List.getElem_set_self (by simp; wr_omega),
               List.take_set_of_le le_rfl, hinv_6]
             rw [combineAdhEdgesPre_succ x.S x.tds x.attHalf te hint, ← List.append_assoc, edgeCells_append]
             simp [edgeCells, List.append_assoc, α, nBag]
@@ -1365,9 +1365,9 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
       sep_step; sep_step
       rw [← h1, ← h2] at *
       rw [h3]; exact hinv_5
-  · have hte_eq : te = x.S.teNext := by omega
+  · have hte_eq : te = x.S.teNext := by wr_omega
     subst hte_eq
-    set D' := combineOutTD x.S x.tds x.attHalf
+    wr_set D' := combineOutTD x.S x.tds x.attHalf
     have hDk : D'.k = nBag + (combineIntTENums x.S x.S.teNext).length :=
       combineOutTD_k x.S x.tds x.attHalf
     have hstart := combineOutTD_start_eq hV x.tds x.attHalf
@@ -1384,7 +1384,7 @@ theorem combineEmitAdhLoop_meets {w : ℕ} {p : Program} {f copyAdhP : ℕ}
     exact hDk.symm
   · have h1_adh : combineAdhBagWords x.S 1 = 0 := by
       unfold combineAdhBagWords combineEdgeSum; rw [combineIntTENums_one]; rfl
-    simp only [h1_adh, combineEmitAdhLoopCost]; omega
+    simp only [h1_adh, combineEmitAdhLoopCost]; wr_omega
   · have h1_bags : combineAdhBagsPre x.S 1 = [] := by
       unfold combineAdhBagsPre; rw [combineIntTENums_one]; rfl
     simpa [h1_bags] using hbw0

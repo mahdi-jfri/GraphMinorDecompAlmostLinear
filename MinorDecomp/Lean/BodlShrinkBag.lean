@@ -59,7 +59,7 @@ lemma length_shKeep_le (l : List ℕ) : (shKeep l).length ≤ l.length := by
   | nil => simp [shKeep]
   | append_singleton l y ih =>
     rw [shKeep_append_single]
-    split_ifs <;> simp <;> omega
+    split_ifs <;> simp <;> wr_omega
 
 lemma shKeep_toFinset (l : List ℕ) : (shKeep l).toFinset = l.toFinset := by
   ext x; simp [mem_shKeep]
@@ -154,18 +154,18 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
   sep_enter ⟨k, B, n, t, L⟩ with ht hBn hL hob hmk hw1
   sep_apply (adj_eq bo bb k B).symm
   have hlo := length_offsets k B
-  have hO0 : (offsets k B)[t]'(by omega) = start B t := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-  have hO1 : (offsets k B)[t + 1]'(by omega) = start B t + (B t).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega), start_succ]
+  have hO0 : (offsets k B)[t]'(by wr_omega) = start B t := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+  have hO1 : (offsets k B)[t + 1]'(by wr_omega) = start B t + (B t).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
   subst hlo_1 hhi
   have hlt := length_targets k B
   have hsu := start_succ B t
-  have hsn := start_mono B (show t + 1 ≤ k by omega)
-  obtain ⟨L', rfl⟩ : ∃ L', L = L' + 1 := ⟨L - 1, by omega⟩
+  have hsn := start_mono B (show t + 1 ≤ k by wr_omega)
+  obtain ⟨L', rfl⟩ : ∃ L', L = L' + 1 := ⟨L - 1, by wr_omega⟩
   sep_step
   sep_apply (show Assn.list mk (List.replicate n 0) =
       Assn.list mk (shMarks n ((B t).take (start B t - start B t))) by
@@ -181,11 +181,11 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
       Assn.list mk (shMarks n ((B t).take (j - start B t))),
       Assn.list ob ((0 :: shKeep ((B t).take (j - start B t))) ++
         List.replicate (L' - (shKeep ((B t).take (j - start B t))).length) 0)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by omega⟩
-    have hr : r < (B t).length := by omega
-    rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by omega,
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by wr_omega⟩
+    have hr : r < (B t).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by wr_omega,
       sh_take_succ _ hr]
-    have hT : (targets k B)[start B t + r]'(by omega) = (B t).getD r 0 := by
+    have hT : (targets k B)[start B t + r]'(by wr_omega) = (B t).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD ht hr]
     have hvmem : (B t).getD r 0 ∈ B t := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
@@ -194,7 +194,7 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
     have hv' : (B t).getD r 0 < (shMarks n ((B t).take r)).length := by
       rw [length_shMarks]; exact hv
     have hKl := length_shKeep_le ((B t).take r)
-    have htl : ((B t).take r).length = r := by simp; omega
+    have htl : ((B t).take r).length = r := by simp; wr_omega
     sep_step
     rw [hT] at hv_1
     subst hv_1
@@ -216,7 +216,7 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
       rw [shMarks_set_one]
       sep_step
       sep_step
-      rw [lf_set_append_zeros' _ _ _ _ (by simp) (by omega)]
+      rw [lf_set_append_zeros' _ _ _ _ (by simp) (by wr_omega)]
       sep_run
     · have hc : (B t).getD r 0 ∈ (B t).take r := by
         by_contra hm; rw [hM, ite_eq_right hm] at hcond; exact hcond rfl
@@ -240,11 +240,11 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
           fun y => decide (y ∉ (B t).take (j - start B t)))),
         Assn.list ob ((0 :: shKeep (B t)) ++
           List.replicate (L' - (shKeep (B t)).length) 0)]⟩
-    · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by omega⟩
-      have hr : r < (B t).length := by omega
-      rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by omega,
+    · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by wr_omega⟩
+      have hr : r < (B t).length := by wr_omega
+      rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by wr_omega,
         sh_take_succ _ hr]
-      have hT : (targets k B)[start B t + r]'(by omega) = (B t).getD r 0 := by
+      have hT : (targets k B)[start B t + r]'(by wr_omega) = (B t).getD r 0 := by
         rw [← List.getD_eq_getElem _ 0, targets_getD ht hr]
       have hvmem : (B t).getD r 0 ∈ B t := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
@@ -267,10 +267,10 @@ theorem shBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
         shMarks_congr n (S' := []) fun x => by simp, shMarks_nil]
       sep_step
       rw [List.cons_append, List.set_cons_zero,
-        show L' - (shKeep (B t)).length = L' + 1 - ((shKeep (B t)).length + 1) by omega]
+        show L' - (shKeep (B t)).length = L' + 1 - ((shKeep (B t)).length + 1) by wr_omega]
       have hKl := length_shKeep_le (B t)
       sep_run
-      all_goals first | omega | (rw [← adj_eq]; sep_entail)
-  all_goals first | omega | simp [shKeep_nil]
+      all_goals first | wr_omega | (rw [← adj_eq]; sep_entail)
+  all_goals first | wr_omega | simp [shKeep_nil]
 
 end MinorDecomp

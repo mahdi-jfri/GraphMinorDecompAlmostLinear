@@ -94,7 +94,7 @@ theorem subNewId_lt {n v : ℕ} {P : ℕ → Bool} (hv : v < n) (hP : P v = true
     rw [← htake, ← hdrop, List.take_append_drop]
   rw [subOrigV, subNewId, hsplit, List.filter_append, List.filter_cons, hP]
   simp only [↓reduceIte, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 theorem subOrigV_getD_subNewId {n v : ℕ} {P : ℕ → Bool} (hv : v < n) (hP : P v = true) :
     (subOrigV n P).getD (subNewId P v) 0 = v := by
@@ -273,7 +273,7 @@ def padList (cap : ℕ) (xs : List ℕ) : List ℕ :=
 
 theorem length_padList {cap : ℕ} {xs : List ℕ} (h : xs.length ≤ cap) :
     (padList cap xs).length = cap := by
-  simp [padList]; omega
+  simp [padList]; wr_omega
 
 theorem padList_nil (cap : ℕ) : padList cap [] = List.replicate cap 0 := by
   simp [padList]
@@ -282,9 +282,9 @@ theorem padList_set_append {cap : ℕ} {xs : List ℕ} (h : xs.length < cap) (v 
     (padList cap xs).set xs.length v = padList cap (xs ++ [v]) := by
   simp only [padList]
   rw [List.set_append_right _ _ le_rfl, Nat.sub_self]
-  obtain ⟨k, hk⟩ : ∃ k, cap - xs.length = k + 1 := ⟨cap - xs.length - 1, by omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, cap - xs.length = k + 1 := ⟨cap - xs.length - 1, by wr_omega⟩
   rw [hk, List.replicate_succ, List.set_cons_zero, List.append_assoc, List.singleton_append]
-  have hk' : cap - (xs ++ [v]).length = k := by simp; omega
+  have hk' : cap - (xs ++ [v]).length = k := by simp; wr_omega
   rw [hk']
 
 theorem list_padList_le (a cap : ℕ) {xs : List ℕ} (_h : xs.length ≤ cap) :
@@ -313,9 +313,9 @@ theorem newIdList_succ_true {n i : ℕ} {P : ℕ → Bool} (hP : P i = true) :
   · subst h; simp [hP]
   · rw [ite_neg' h]
     by_cases hlt : j < i
-    · have : j < i + 1 := by omega
+    · have : j < i + 1 := by wr_omega
       simp [hlt, this]
-    · have : ¬ j < i + 1 := by omega
+    · have : ¬ j < i + 1 := by wr_omega
       simp [hlt, this]
 
 theorem newIdList_succ_false {n i : ℕ} {P : ℕ → Bool} (hP : P i = false) :
@@ -326,9 +326,9 @@ theorem newIdList_succ_false {n i : ℕ} {P : ℕ → Bool} (hP : P i = false) :
   by_cases h : j = i
   · subst h; simp [hP]
   · by_cases hlt : j < i
-    · have : j < i + 1 := by omega
+    · have : j < i + 1 := by wr_omega
       simp [hlt, this]
-    · have : ¬ j < i + 1 := by omega
+    · have : ¬ j < i + 1 := by wr_omega
       simp [hlt, this]
 
 theorem newIdList_getElem {n v : ℕ} {P : ℕ → Bool} (hv : v < n) (hP : P v = true) :
@@ -384,11 +384,11 @@ theorem padList_set_two {cap : ℕ} {es : List (ℕ × ℕ)} (h : es.length < ca
   have hlen : (edgeCells es).length = es.length + es.length := length_edgeCells es
   have h1 : (padList (cap + cap) (edgeCells es)).set (es.length + es.length) a =
       padList (cap + cap) (edgeCells es ++ [a]) := by
-    rw [← hlen]; exact padList_set_append (by omega) a
+    rw [← hlen]; exact padList_set_append (by wr_omega) a
   have h2 : (padList (cap + cap) (edgeCells es ++ [a])).set (es.length + es.length + 1) b =
       padList (cap + cap) ((edgeCells es ++ [a]) ++ [b]) := by
     have hlen' : (edgeCells es ++ [a]).length = es.length + es.length + 1 := by simp [hlen]
-    rw [← hlen']; exact padList_set_append (by omega) b
+    rw [← hlen']; exact padList_set_append (by wr_omega) b
   rw [h1, h2, edgeCells_append_one, List.append_assoc]
   rfl
 
@@ -508,8 +508,8 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some inducedSubgraph) :
     Meets w p f ((inducedSubgraphSpec w).withCost fun x _ => inducedSubgraphCost x.1.n x.1.m) := by
   sep_enter ⟨G, MU, r⟩ with hvalid hMUlen hgfit hfit
-  set P := markPred MU
-  set Q := inducedEdgePred MU
+  wr_set P := markPred MU
+  wr_set Q := inducedEdgePred MU
   sep_apply list_encode_eq g G
   sep_apply Assn.tank_take h (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) r
   sep_apply list_replicate_split h (1 + 1 + (G.m + G.m) + G.n + G.m) G.n
@@ -541,18 +541,18 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        Assn.tank (h + (1 + 1 + (G.m + G.m) + G.n + G.m + G.n)) r]⟩
   · have hplen : (subOrigV v P).length ≤ v := subOrigV_length_le v P
     have hnid : (newIdList G.n P v).length = G.n := length_newIdList G.n P v
-    have hov : (padList G.n (subOrigV v P)).length = G.n := length_padList (by omega)
-    have hget : MU[v]'(by omega) = MU.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hov : (padList G.n (subOrigV v P)).length = G.n := length_padList (by wr_omega)
+    have hget : MU[v]'(by wr_omega) = MU.getD v 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mu + v]
-    · have hP : P v = true := by simp only [P, markPred, decide_eq_true_eq]; omega
+    · have hP : P v = true := by simp only [P, markPred, decide_eq_true_eq]; wr_omega
       have hsub : (subOrigV v P).length = subNewId P v := rfl
       sep_step -- mem[nid + v] := k
       rw [hsub, newIdList_succ_true hP]
       sep_step -- mem[ov + k] := v
-      rw [← hsub, padList_set_append (by omega) v, ← subOrigV_succ_true v hP]
+      rw [← hsub, padList_set_append (by wr_omega) v, ← subOrigV_succ_true v hP]
       sep_run
       rw [subOrigV_succ_true v hP]; simp
-    · have hP : P v = false := by simp only [P, markPred, decide_eq_false_iff_not]; omega
+    · have hP : P v = false := by simp only [P, markPred, decide_eq_false_iff_not]; wr_omega
       rw [newIdList_succ_false hP, subOrigV_succ_false v hP]
       sep_run
   · sep_step -- mem[h] := k
@@ -577,31 +577,31 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
       have hu : (G.edges.getD j (0, 0)).1 < G.n := (hvalid _ hmem).1
       have hv : (G.edges.getD j (0, 0)).2 < G.n := (hvalid _ hmem).2
-      have hU : (edgeCells G.edges)[j + j]'(by omega) =
+      have hU : (edgeCells G.edges)[j + j]'(by wr_omega) =
           (G.edges.getD j (0, 0)).1 := edgeCells_getElem_fst hhi _
-      have hV : (edgeCells G.edges)[j + j + 1]'(by omega) =
+      have hV : (edgeCells G.edges)[j + j + 1]'(by wr_omega) =
           (G.edges.getD j (0, 0)).2 := edgeCells_getElem_snd hhi _
       have hme_le : (subOrigEPrefix G Q j).length ≤ j := subOrigEPrefix_length_le G Q j
       have hes_len : (subEdgesPrefix G P Q j).length = (subOrigEPrefix G Q j).length :=
         subEdgesPrefix_length G P Q j
       have hpadE : (padList (G.m + G.m) (edgeCells (subEdgesPrefix G P Q j))).length = G.m + G.m :=
-        length_padList (by rw [length_edgeCells, hes_len]; omega)
-      have hpadOE : (padList G.m (subOrigEPrefix G Q j)).length = G.m := length_padList (by omega)
+        length_padList (by rw [length_edgeCells, hes_len]; wr_omega)
+      have hpadOE : (padList G.m (subOrigEPrefix G Q j)).length = G.m := length_padList (by wr_omega)
       have hnid : (newIdList G.n P G.n).length = G.n := length_newIdList G.n P G.n
       sep_step -- u := mem[e + j + j]
       rw [hU] at hu_1; subst hu_1
       sep_step -- v := mem[e + j + j + 1]
       rw [hV] at hv_1; subst hv_1
-      have hgetU : MU[(G.edges.getD j (0, 0)).1]'(by omega) =
+      have hgetU : MU[(G.edges.getD j (0, 0)).1]'(by wr_omega) =
           MU.getD (G.edges.getD j (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-      have hgetV : MU[(G.edges.getD j (0, 0)).2]'(by omega) =
+      have hgetV : MU[(G.edges.getD j (0, 0)).2]'(by wr_omega) =
           MU.getD (G.edges.getD j (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
       sep_step -- if mem[mu + u]
       · sep_step -- if mem[mu + v]
         · have hPu : P (G.edges.getD j (0, 0)).1 = true := by
-            simp only [P, markPred, decide_eq_true_eq]; omega
+            simp only [P, markPred, decide_eq_true_eq]; wr_omega
           have hPv : P (G.edges.getD j (0, 0)).2 = true := by
-            simp only [P, markPred, decide_eq_true_eq]; omega
+            simp only [P, markPred, decide_eq_true_eq]; wr_omega
           have hQ : Q (G.edges.getD j (0, 0)) = true := by
             simp only [Q, inducedEdgePred, Bool.and_eq_true]; exact ⟨hPu, hPv⟩
           have hsuccOE : subOrigEPrefix G Q (j + 1) = subOrigEPrefix G Q j ++ [j] :=
@@ -617,15 +617,15 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
           sep_step -- mem[h + 2 + me + me] := nu
           sep_step -- mem[h + 2 + me + me + 1] := nv
           have hset2 := padList_set_two (cap := G.m) (es := subEdgesPrefix G P Q j)
-            (by rw [hes_len]; omega)
+            (by rw [hes_len]; wr_omega)
             (subNewId P (G.edges.getD j (0, 0)).1) (subNewId P (G.edges.getD j (0, 0)).2)
           rw [hes_len] at hset2
           rw [hset2, ← hsuccES]
           sep_step -- mem[oe + me] := j
-          rw [padList_set_append (by omega) j, ← hsuccOE]
+          rw [padList_set_append (by wr_omega) j, ← hsuccOE]
           sep_run
         · have hPv : P (G.edges.getD j (0, 0)).2 = false := by
-            simp only [P, markPred, decide_eq_false_iff_not]; omega
+            simp only [P, markPred, decide_eq_false_iff_not]; wr_omega
           have hQ : Q (G.edges.getD j (0, 0)) = false := by
             simp only [Q, inducedEdgePred, show markPred MU (G.edges.getD j (0, 0)).2 = false from hPv,
               Bool.and_false]
@@ -636,7 +636,7 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
           rw [hsuccOE, hsuccES]
           sep_run
       · have hPu : P (G.edges.getD j (0, 0)).1 = false := by
-          simp only [P, markPred, decide_eq_false_iff_not]; omega
+          simp only [P, markPred, decide_eq_false_iff_not]; wr_omega
         have hQ : Q (G.edges.getD j (0, 0)) = false := by
           simp only [Q, inducedEdgePred, show markPred MU (G.edges.getD j (0, 0)).1 = false from hPu,
             Bool.false_and]
@@ -664,7 +664,7 @@ theorem inducedSubgraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         (subOrigE_length_le G Q)
         (length_newIdList G.n P G.n)
       sep_entail
-  · simp only [inducedSubgraphCost]; push_cast; omega
+  · simp only [inducedSubgraphCost]; push_cast; wr_omega
 
 /-! ### Procedure 2: Grow subgraph on `U ∪ X` with edges incident with `U` -/
 

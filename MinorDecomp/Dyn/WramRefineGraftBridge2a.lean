@@ -67,7 +67,7 @@ lemma refGraft_eq_finset_sort_of_pairwise {l : List ℕ} {S : Finset ℕ}
           · exact h
           · rcases hy_in with h' | h'
             · exact h'.symm
-            · have := hx_lt y h'; have := hy_lt x h; omega
+            · have := hx_lt y h'; have := hy_lt x h; wr_omega
         subst hxy
         congr 1
         refine ih ys hxs hys fun z => ?_
@@ -75,12 +75,12 @@ lemma refGraft_eq_finset_sort_of_pairwise {l : List ℕ} {S : Finset ℕ}
         simp only [List.mem_cons] at hz
         constructor
         · intro hzx
-          have hne : z ≠ x := by have := hx_lt z hzx; omega
+          have hne : z ≠ x := by have := hx_lt z hzx; wr_omega
           rcases hz.mp (Or.inr hzx) with rfl | hzy
           · exact absurd rfl hne
           · exact hzy
         · intro hzy
-          have hne : z ≠ x := by have := hy_lt z hzy; omega
+          have hne : z ≠ x := by have := hy_lt z hzy; wr_omega
           rcases hz.mpr (Or.inr hzy) with rfl | hzx
           · exact absurd rfl hne
           · exact hzx
@@ -91,8 +91,8 @@ lemma refGraft_eq_finset_sort_of_pairwise {l : List ℕ} {S : Finset ℕ}
     have hne : (S.sort (· ≤ ·))[i]'hi ≠ (S.sort (· ≤ ·))[j]'hj := fun h => by
       have hfin := List.nodup_iff_injective_getElem.mp (Finset.sort_nodup S (· ≤ ·))
         (a₁ := ⟨i, hi⟩) (a₂ := ⟨j, hj⟩) h
-      have hval := congrArg Fin.val hfin; dsimp only at hval; omega
-    omega
+      have hval := congrArg Fin.val hfin; dsimp only at hval; wr_omega
+    wr_omega
   exact h1 l (S.sort (· ≤ ·)) hpw hpwS fun x => (hmem x).trans (Finset.mem_sort (· ≤ ·)).symm
 
 /-! ## Section 2: Phase 1 → `explorationGraph` and `refGraftUnits` -/
@@ -239,7 +239,7 @@ noncomputable def refGraft_build_eUnit
       blkVOf bIdx hb ∈ blockages G VG AT.toRootedTD Tpref X ∧ blkL.getD bIdx 0 = nid (blkVOf bIdx hb))
     (φ : Fin (numV + nBlk) → ℕ ⊕ V)
     (hφ_def : ∀ u : Fin (numV + nBlk), φ u =
-      if hu : u.1 < numV then Sum.inl (vOf.getD u.1 0) else Sum.inr (blkVOf (u.1 - numV) (by omega)))
+      if hu : u.1 < numV then Sum.inl (vOf.getD u.1 0) else Sum.inr (blkVOf (u.1 - numV) (by wr_omega)))
     (hφ_mem : ∀ u, φ u ∈ explorationMinusX G VG AT.toRootedTD Tpref X)
     (hφ_inj : Function.Injective φ)
     (hφ_surj : ∀ a ∈ explorationMinusX G VG AT.toRootedTD Tpref X, ∃ u, φ u = a)
@@ -280,17 +280,17 @@ noncomputable def refGraft_build_eUnit
         (eUnit ⟨cid, hcid⟩).1 = RefGraftUnit.blocked b →
         (∀ id < numV, compId.getD id (numV + nBlk) ≠ cid) ∧
         (∀ bIdx < nBlk, compId.getD (numV + bIdx) (numV + nBlk) = cid ↔ blkL.getD bIdx 0 = nid b)) } := by
-  set D := AT.toRootedTD
+  wr_set D := AT.toRootedTD
   have hblk_idx_eq : ∀ {i j : ℕ} (hi : i < nBlk) (hj : j < nBlk),
       blkL.getD i 0 = blkL.getD j 0 → i = j := by
     intro i j hi hj hEq
     have hnd_inj := List.nodup_iff_injective_getElem.mp hblk_nd
-    have hget_eq : (blkL.take nBlk)[i]'(by rw [List.length_take]; omega) =
-        (blkL.take nBlk)[j]'(by rw [List.length_take]; omega) := by
+    have hget_eq : (blkL.take nBlk)[i]'(by rw [List.length_take]; wr_omega) =
+        (blkL.take nBlk)[j]'(by rw [List.length_take]; wr_omega) := by
       rw [List.getElem_take, List.getElem_take,
-        ← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega), hEq]
-    have hfin := hnd_inj (a₁ := ⟨i, by rw [List.length_take]; omega⟩)
-      (a₂ := ⟨j, by rw [List.length_take]; omega⟩) hget_eq
+        ← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega), hEq]
+    have hfin := hnd_inj (a₁ := ⟨i, by rw [List.length_take]; wr_omega⟩)
+      (a₂ := ⟨j, by rw [List.length_take]; wr_omega⟩) hget_eq
     exact congrArg Fin.val hfin
   have hblkVOf_eq : ∀ {i j : ℕ} (hi : i < nBlk) (hj : j < nBlk), i = j → blkVOf i hi = blkVOf j hj :=
     fun _ _ h => by subst h; rfl
@@ -351,15 +351,15 @@ noncomputable def refGraft_build_eUnit
     constructor
     · intro h1
       rcases hcid_info cid hcid with ⟨_, s, hs, hsc⟩ | ⟨h0, _⟩
-      · set sv := vOf.getD s 0
+      · wr_set sv := vOf.getD s 0
         obtain ⟨hsvFX, _, _⟩ := hvOf_spec s hs
         have hsvE : sv ∈ exploredVertices G VG D Tpref X := (Finset.mem_sdiff.mp hsvFX).1
         have hsvVG : sv ∈ VG := by
           obtain ⟨x, _, hvx⟩ := (D.mem_bags_iff).mp hsvE; exact hAT.1.1 x hvx
-        have hφs : φ ⟨s, by omega⟩ = Sum.inl sv := by
+        have hφs : φ ⟨s, by wr_omega⟩ = Sum.inl sv := by
           rw [hφ_def, dite_eq_left_iff.mpr fun h => absurd hs h]
         have hsvK : Sum.inl sv ∈ Kof cid :=
-          Finset.mem_image.mpr ⟨⟨s, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, hφs⟩
+          Finset.mem_image.mpr ⟨⟨s, by wr_omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, hφs⟩
         have hsvC : sv ∈ Cof cid :=
           Finset.mem_filter.mpr ⟨hsvVG, by rw [compression_of_explored hsvE]; exact hsvK⟩
         have hcol : IsCollectedComp G VG D Tpref X (Cof cid) :=
@@ -371,12 +371,12 @@ noncomputable def refGraft_build_eUnit
           Finset.mem_union_left _ (Finset.mem_image.mpr ⟨Cof cid,
             Finset.mem_filter.mpr ⟨(mem_collectedComps_iff hAT.1 hpref hne hmin).mpr hcol, hunb⟩, rfl⟩)
         exact ⟨hmemU, hcol, hunb⟩
-      · omega
+      · wr_omega
     · intro h0
       rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx, hbc, hallu⟩
-      · omega
+      · wr_omega
       · refine ⟨hbIdx, ?_⟩
-        set b := blkVOf (blkOfCid.getD cid 0) hbIdx
+        wr_set b := blkVOf (blkOfCid.getD cid 0) hbIdx
         have hbB := (hblkVOf_spec (blkOfCid.getD cid 0) hbIdx).1
         have hadh_sub : D.adhesion b ⊆ X := by
           intro v hvAdh
@@ -386,19 +386,19 @@ noncomputable def refGraft_build_eUnit
           have hvVG : v ∈ VG := hAT.1.1 b (D.adhesion_subset_bag b hvAdh)
           have hpos := (hmapV_pos_iff v (hVGn v hvVG)).mpr (Finset.mem_sdiff.mpr ⟨hvE, hvX⟩)
           obtain ⟨hlt_v, hv_inv⟩ := hmapV_inv v (hVGn v hvVG) hpos
-          set uV : Fin (numV + nBlk) := ⟨mapV.getD v 0 - 1, by omega⟩
-          set uB : Fin (numV + nBlk) := ⟨numV + blkOfCid.getD cid 0, by omega⟩
+          wr_set uV : Fin (numV + nBlk) := ⟨mapV.getD v 0 - 1, by wr_omega⟩
+          wr_set uB : Fin (numV + nBlk) := ⟨numV + blkOfCid.getD cid 0, by wr_omega⟩
           have hadj_vb : G_hx.Adj uV uB := by
             rw [hG_hx_def, hφ_def uV, hφ_def uB]
             have huV_lt : uV.1 < numV := hlt_v
-            have huB_not : ¬ uB.1 < numV := by dsimp only [uB]; omega
+            have huB_not : ¬ uB.1 < numV := by dsimp only [uB]; wr_omega
             simp only [huV_lt, huB_not, ↓reduceDIte]
-            dsimp only [uV]; rw [hv_inv, hblkVOf_eq (by dsimp only [uB]; omega) hbIdx (by dsimp only [uB]; omega)]
+            dsimp only [uV]; rw [hv_inv, hblkVOf_eq (by dsimp only [uB]; wr_omega) hbIdx (by dsimp only [uB]; wr_omega)]
             exact ⟨hbB, hvAdh⟩
           have huV_cid : compId.getD uV.1 (numV + nBlk) = cid := by
             rw [← hbc]; exact (heqR uV uB).mpr hadj_vb.reachable
           have := (hallu uV).mp huV_cid
-          dsimp only [uV] at this; omega
+          dsimp only [uV] at this; wr_omega
         exact ⟨Finset.mem_union_right _ (Finset.mem_image.mpr ⟨b, Finset.mem_filter.mpr ⟨hbB, hadh_sub⟩, rfl⟩), hadh_sub⟩
   let toUnit : Fin numComps → { u // u ∈ refGraftUnits G VG D Tpref X } := fun cid =>
     if h1 : isUnb.getD cid.1 0 = 1 then
@@ -415,25 +415,25 @@ noncomputable def refGraft_build_eUnit
     split_ifs at hval with h1 h2 h2
     · have hCeq := RefGraftUnit.unblocked.inj hval
       rcases hcid_info c1.1 c1.2 with ⟨_, s, hs, hsc⟩ | ⟨h0, _⟩
-      · set sv := vOf.getD s 0
+      · wr_set sv := vOf.getD s 0
         obtain ⟨hsvFX, _, _⟩ := hvOf_spec s hs
         have hsvE : sv ∈ exploredVertices G VG D Tpref X := (Finset.mem_sdiff.mp hsvFX).1
         have hsvVG : sv ∈ VG := by
           obtain ⟨x, _, hvx⟩ := (D.mem_bags_iff).mp hsvE; exact hAT.1.1 x hvx
-        have hφs : φ ⟨s, by omega⟩ = Sum.inl sv := by
+        have hφs : φ ⟨s, by wr_omega⟩ = Sum.inl sv := by
           rw [hφ_def, dite_eq_left_iff.mpr fun h => absurd hs h]
         have hsv1 : sv ∈ Cof c1.1 :=
           Finset.mem_filter.mpr ⟨hsvVG, by
             rw [compression_of_explored hsvE]
-            exact Finset.mem_image.mpr ⟨⟨s, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, hφs⟩⟩
+            exact Finset.mem_image.mpr ⟨⟨s, by wr_omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, hφs⟩⟩
         rw [hCeq] at hsv1
         have hsvK2 := (Finset.mem_filter.mp hsv1).2
         rw [compression_of_explored hsvE] at hsvK2
         obtain ⟨u, hu, huφ⟩ := Finset.mem_image.mp hsvK2
-        have hus : u = ⟨s, by omega⟩ := hφ_inj (huφ.trans hφs.symm)
+        have hus : u = ⟨s, by wr_omega⟩ := hφ_inj (huφ.trans hφs.symm)
         subst hus
         exact Fin.ext (hsc.symm.trans (Finset.mem_filter.mp hu).2)
-      · omega
+      · wr_omega
     · have hb_eq := RefGraftUnit.blocked.inj hval
       rcases hcid_info c1.1 c1.2 with ⟨h, _⟩ | ⟨_, hb1, hbc1, _⟩; exact absurd h h1
       rcases hcid_info c2.1 c2.2 with ⟨h, _⟩ | ⟨_, hb2, hbc2, _⟩; exact absurd h h2
@@ -454,13 +454,13 @@ noncomputable def refGraft_build_eUnit
       obtain ⟨hv0VG, hv0X⟩ := Finset.mem_sdiff.mp (hcol.subset_vg_sdiff_X hAT.1 hpref hne hmin hv0C)
       have hpos := (hmapV_pos_iff v0 (hVGn v0 hv0VG)).mpr (Finset.mem_sdiff.mpr ⟨hv0E, hv0X⟩)
       obtain ⟨hlt_v0, hv0_inv⟩ := hmapV_inv v0 (hVGn v0 hv0VG) hpos
-      set u0 : Fin (numV + nBlk) := ⟨mapV.getD v0 0 - 1, by omega⟩
-      set cid := compId.getD u0.1 (numV + nBlk)
+      wr_set u0 : Fin (numV + nBlk) := ⟨mapV.getD v0 0 - 1, by wr_omega⟩
+      wr_set cid := compId.getD u0.1 (numV + nBlk)
       have hcid_lt : cid < numComps := hcomp_lt u0.1 u0.2
       have hisU1 : isUnb.getD cid 0 = 1 := by
         rcases hcid_info cid hcid_lt with ⟨h1, _⟩ | ⟨_, _, _, hallu⟩
         · exact h1
-        · have := (hallu u0).mp rfl; dsimp only [u0] at this; omega
+        · have := (hallu u0).mp rfl; dsimp only [u0] at this; wr_omega
       refine ⟨⟨cid, hcid_lt⟩, Subtype.ext ?_⟩
       dsimp only [toUnit]; simp only [hisU1, ↓reduceDIte]; congr 1
       rcases hcol with ⟨_, K, hKsub, _, hKconn, hKmax, hKpre⟩
@@ -510,25 +510,25 @@ noncomputable def refGraft_build_eUnit
     · obtain ⟨b, hbmem, rfl⟩ := Finset.mem_image.mp huBlk
       obtain ⟨hbB, hadh_sub⟩ := Finset.mem_filter.mp hbmem
       obtain ⟨bIdx, hbIdx, hb_eq⟩ := hblk_surj b hbB
-      set uB : Fin (numV + nBlk) := ⟨numV + bIdx, by omega⟩
-      set cid := compId.getD uB.1 (numV + nBlk)
+      wr_set uB : Fin (numV + nBlk) := ⟨numV + bIdx, by wr_omega⟩
+      wr_set cid := compId.getD uB.1 (numV + nBlk)
       have hcid_lt : cid < numComps := hcomp_lt uB.1 uB.2
       have hisU0 : isUnb.getD cid 0 = 0 := by
         rcases hcid_info cid hcid_lt with ⟨_, s, hs, hsc⟩ | ⟨h0, _⟩
         · exfalso
-          obtain ⟨w⟩ := (heqR uB ⟨s, by omega⟩).mp hsc.symm
+          obtain ⟨w⟩ := (heqR uB ⟨s, by wr_omega⟩).mp hsc.symm
           suffices ∀ (a b' : Fin (numV + nBlk)), G_hx.Walk a b' → a = uB → b'.1 < numV → False from
-            this uB ⟨s, by omega⟩ w rfl hs
+            this uB ⟨s, by wr_omega⟩ w rfl hs
           intro a b' w' ha hb'
           cases w' with
-          | nil => rw [ha] at hb'; dsimp only [uB] at hb'; omega
+          | nil => rw [ha] at hb'; dsimp only [uB] at hb'; wr_omega
           | @cons _ z _ hadj _ =>
             rw [ha] at hadj
             have hadj' := (hG_hx_def uB z).mp hadj
-            have huB_not : ¬ uB.1 < numV := by dsimp only [uB]; omega
+            have huB_not : ¬ uB.1 < numV := by dsimp only [uB]; wr_omega
             rw [hφ_def uB, hφ_def z] at hadj'
             simp only [huB_not, ↓reduceDIte] at hadj'
-            rw [hblkVOf_eq _ hbIdx (by dsimp only [uB]; omega)] at hadj'
+            rw [hblkVOf_eq _ hbIdx (by dsimp only [uB]; wr_omega)] at hadj'
             have hbv_eq : blkVOf bIdx hbIdx = b := hinj ((hblkVOf_spec bIdx hbIdx).2.symm.trans hb_eq)
             rw [hbv_eq] at hadj'
             split_ifs at hadj' with hz
@@ -536,11 +536,11 @@ noncomputable def refGraft_build_eUnit
             · exact hadj'
         · exact h0
       refine ⟨⟨cid, hcid_lt⟩, Subtype.ext ?_⟩
-      dsimp only [toUnit]; simp only [show isUnb.getD cid 0 ≠ 1 by omega, ↓reduceDIte]; congr 1
+      dsimp only [toUnit]; simp only [show isUnb.getD cid 0 ≠ 1 by wr_omega, ↓reduceDIte]; congr 1
       rcases hcid_info cid hcid_lt with ⟨h1, _⟩ | ⟨_, hbIdx', _, hallu⟩
-      · omega
+      · wr_omega
       · have hidx_eq : blkOfCid.getD cid 0 = bIdx := by
-          have := (hallu uB).mp rfl; dsimp only [uB] at this; omega
+          have := (hallu uB).mp rfl; dsimp only [uB] at this; wr_omega
         rw [hblkVOf_eq _ hbIdx hidx_eq]
         exact hinj ((hblkVOf_spec bIdx hbIdx).2.symm.trans hb_eq)
   let eUnit : Fin numComps ≃ { u // u ∈ refGraftUnits G VG D Tpref X } :=
@@ -555,10 +555,10 @@ noncomputable def refGraft_build_eUnit
   · intro cid hcid; constructor
     · intro h0
       rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx, hbc, _⟩
-      · omega
+      · wr_omega
       · refine ⟨blkVOf (blkOfCid.getD cid 0) hbIdx, ?_, hbIdx, (hblkVOf_spec _ hbIdx).2, hbc⟩
         change (toUnit ⟨cid, hcid⟩).1 = _; dsimp only [toUnit]
-        simp only [show isUnb.getD cid 0 ≠ 1 by omega, ↓reduceDIte]
+        simp only [show isUnb.getD cid 0 ≠ 1 by wr_omega, ↓reduceDIte]
     · rintro ⟨b, hb, _, _, _⟩
       change (toUnit ⟨cid, hcid⟩).1 = _ at hb; dsimp only [toUnit] at hb
       split_ifs at hb with h1
@@ -577,15 +577,15 @@ noncomputable def refGraft_build_eUnit
     have hvVG : v ∈ VG := by obtain ⟨x, _, hvx⟩ := (D.mem_bags_iff).mp hvE; exact hAT.1.1 x hvx
     have hpos := (hmapV_pos_iff v (hVGn v hvVG)).mpr hvFX
     obtain ⟨hlt_v, hv_inv⟩ := hmapV_inv v (hVGn v hvVG) hpos
-    have hφv : φ ⟨mapV.getD v 0 - 1, by omega⟩ = Sum.inl v := by
+    have hφv : φ ⟨mapV.getD v 0 - 1, by wr_omega⟩ = Sum.inl v := by
       rw [hφ_def]; simp only [hlt_v, ↓reduceDIte, hv_inv]
     simp only [Cof, Finset.mem_filter, hvVG, true_and, compression_of_explored hvE, Kof, Finset.mem_image,
       Finset.mem_univ]
     constructor
     · rintro ⟨u, huc, huφ⟩
-      have hu_eq : u = ⟨mapV.getD v 0 - 1, by omega⟩ := hφ_inj (huφ.trans hφv.symm)
+      have hu_eq : u = ⟨mapV.getD v 0 - 1, by wr_omega⟩ := hφ_inj (huφ.trans hφv.symm)
       rwa [hu_eq] at huc
-    · intro hvc; exact ⟨⟨mapV.getD v 0 - 1, by omega⟩, hvc, hφv⟩
+    · intro hvc; exact ⟨⟨mapV.getD v 0 - 1, by wr_omega⟩, hvc, hφv⟩
   · intro cid hcid C hC bIdx hbIdx b hb_eq
     have h1 : isUnb.getD cid 0 = 1 := by
       change (toUnit ⟨cid, hcid⟩).1 = _ at hC; dsimp only [toUnit] at hC
@@ -597,29 +597,29 @@ noncomputable def refGraft_build_eUnit
     obtain ⟨_, hcol, hunb⟩ := (hcid_unit_mem cid hcid).1 h1
     have hneK : (Kof cid).Nonempty := by
       rcases hcid_info cid hcid with ⟨_, s, hs, hsc⟩ | ⟨h0, _⟩
-      · exact ⟨φ ⟨s, by omega⟩, Finset.mem_image.mpr ⟨⟨s, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, rfl⟩⟩
-      · omega
-    have hφb : φ ⟨numV + bIdx, by omega⟩ = Sum.inr b := by
-      rw [hφ_def]; simp only [show ¬ (numV + bIdx < numV) by omega, ↓reduceDIte]
+      · exact ⟨φ ⟨s, by wr_omega⟩, Finset.mem_image.mpr ⟨⟨s, by wr_omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hsc⟩, rfl⟩⟩
+      · wr_omega
+    have hφb : φ ⟨numV + bIdx, by wr_omega⟩ = Sum.inr b := by
+      rw [hφ_def]; simp only [show ¬ (numV + bIdx < numV) by wr_omega, ↓reduceDIte]
       congr 1
-      rw [hblkVOf_eq (by omega) hbIdx (by omega)]
+      rw [hblkVOf_eq (by wr_omega) hbIdx (by wr_omega)]
       exact hinj ((hblkVOf_spec bIdx hbIdx).2.symm.trans hb_eq)
     rw [refGraft_assocBlockages_iff_mem_K hAT.1 hpref hne hmin (hKof_sub cid) (hKof_conn cid hcid hneK)
       (hKof_closed cid hcid) (fun _ => Finset.mem_filter) hcol.1 hunb b]
     simp only [Kof, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and]
     constructor
     · rintro ⟨u, huc, huφ⟩
-      have hu_eq : u = ⟨numV + bIdx, by omega⟩ := hφ_inj (huφ.trans hφb.symm)
+      have hu_eq : u = ⟨numV + bIdx, by wr_omega⟩ := hφ_inj (huφ.trans hφb.symm)
       rwa [hu_eq] at huc
-    · intro hbc; exact ⟨⟨numV + bIdx, by omega⟩, hbc, hφb⟩
+    · intro hbc; exact ⟨⟨numV + bIdx, by wr_omega⟩, hbc, hφb⟩
   · intro cid hcid b hb bIdx hbIdx hb_eq
     have h0 : isUnb.getD cid 0 = 0 := by
       change (toUnit ⟨cid, hcid⟩).1 = _ at hb; dsimp only [toUnit] at hb
       split_ifs at hb with h1
       rcases hcid_info cid hcid with ⟨h, _⟩ | ⟨h, _⟩; exact absurd h h1; exact h
-    rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx', hbc', _⟩; omega
+    rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx', hbc', _⟩; wr_omega
     change (toUnit ⟨cid, hcid⟩).1 = _ at hb; dsimp only [toUnit] at hb
-    simp only [show isUnb.getD cid 0 ≠ 1 by omega, ↓reduceDIte] at hb
+    simp only [show isUnb.getD cid 0 ≠ 1 by wr_omega, ↓reduceDIte] at hb
     have hb_v : blkVOf (blkOfCid.getD cid 0) hbIdx' = b := RefGraftUnit.blocked.inj hb
     have h1_nid := (hblkVOf_spec (blkOfCid.getD cid 0) hbIdx').2
     rw [hb_v] at h1_nid
@@ -631,18 +631,18 @@ noncomputable def refGraft_build_eUnit
       change (toUnit ⟨cid, hcid⟩).1 = _ at hb; dsimp only [toUnit] at hb
       split_ifs at hb with h1
       rcases hcid_info cid hcid with ⟨h, _⟩ | ⟨h, _⟩; exact absurd h h1; exact h
-    rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx', hbc', hallu⟩; omega
+    rcases hcid_info cid hcid with ⟨h1, _⟩ | ⟨_, hbIdx', hbc', hallu⟩; wr_omega
     change (toUnit ⟨cid, hcid⟩).1 = _ at hb; dsimp only [toUnit] at hb
-    simp only [show isUnb.getD cid 0 ≠ 1 by omega, ↓reduceDIte] at hb
+    simp only [show isUnb.getD cid 0 ≠ 1 by wr_omega, ↓reduceDIte] at hb
     have hb_v : blkVOf (blkOfCid.getD cid 0) hbIdx' = b := RefGraftUnit.blocked.inj hb
     have h1_nid := (hblkVOf_spec (blkOfCid.getD cid 0) hbIdx').2
     rw [hb_v] at h1_nid
-    refine ⟨fun id hid hEq => by have := (hallu ⟨id, by omega⟩).mp hEq; dsimp only at this; omega,
+    refine ⟨fun id hid hEq => by have := (hallu ⟨id, by wr_omega⟩).mp hEq; dsimp only at this; wr_omega,
       fun bIdx hbIdx => ?_⟩
     constructor
     · intro hEq
-      have h1 := (hallu ⟨numV + bIdx, by omega⟩).mp hEq; dsimp only at h1
-      have : bIdx = blkOfCid.getD cid 0 := by omega
+      have h1 := (hallu ⟨numV + bIdx, by wr_omega⟩).mp hEq; dsimp only at h1
+      have : bIdx = blkOfCid.getD cid 0 := by wr_omega
       subst this; exact h1_nid
     · intro hEq
       have hidx_eq : bIdx = blkOfCid.getD cid 0 := hblk_idx_eq hbIdx hbIdx' (hEq.trans h1_nid.symm)
@@ -718,16 +718,16 @@ noncomputable def refGraft_phase1_spec
       out.nEdges = rG.1 ∧ out.edgeU = rG.2.1 ∧ out.edgeV = rG.2.2 ∧
       out.inBlk = rHx2.2.1 ∧ out.numComps = rBfs.1 ∧ out.compId = rBfs.2.1 ∧
       out.isUnb = rBfs.2.2.1 ∧ out.blkOfCid = rBfs.2.2.2.1 } := by
-  set D := AT.toRootedTD
-  set F := exploration G VG D Tpref X
-  set Bset := blockages G VG D Tpref X
+  wr_set D := AT.toRootedTD
+  wr_set F := exploration G VG D Tpref X
+  wr_set Bset := blockages G VG D Tpref X
   have hFpref : AT.tree.IsPrefix F := exploration_isPrefix G VG D Tpref X
   have hFne : F.Nonempty := hne.mono (pref_subset_exploration hpref X)
   have hrootF : AT.tree.root ∈ F := AT.tree.root_mem_of_isPrefix_nonempty hFpref hFne
   -- Step 1: BFS prefix
   have hBfsPref := refGraft_bfsPrefix_spec (qInit := qPref0) hFpref hrootF hinj hlt hleft hright hdisj hch hinF
     (by rw [← hnTot_eq]; exact hqPref_cap)
-  set expOrd := (refGraftBfsPrefixIter cap leftL rightL inFL nTot 0 1 (qPref0.set 0 (nid AT.tree.root))).2.2
+  wr_set expOrd := (refGraftBfsPrefixIter cap leftL rightL inFL nTot 0 1 (qPref0.set 0 (nid AT.tree.root))).2.2
   have hexp_eq : expOrd = (refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1 (qPref0.set 0 (nid AT.tree.root))).2.2 := by
     dsimp only [expOrd]; rw [hnTot_eq]
   have hexp_nd : (expOrd.take nTot).Nodup := by rw [hexp_eq, hnTot_eq]; exact hBfsPref.2.2.1
@@ -743,9 +743,9 @@ noncomputable def refGraft_phase1_spec
   have hexp_in : ∀ i < nTot, ∃ x ∈ F, expOrd.getD i 0 = nid x := by
     intro i hi
     have hmem : expOrd.getD i 0 ∈ expOrd.take nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hi' : i < (expOrd.take nTot).length := by rw [List.length_take]; omega
-      have : (expOrd.take nTot)[i]'hi' = expOrd[i]'(by omega) := List.getElem_take
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hi' : i < (expOrd.take nTot).length := by rw [List.length_take]; wr_omega
+      have : (expOrd.take nTot)[i]'hi' = expOrd[i]'(by wr_omega) := List.getElem_take
       rw [← this]; exact List.getElem_mem hi'
     obtain ⟨x, hxF, hx⟩ := (hexp_mem _).mp hmem
     exact ⟨x, hxF, hx.symm⟩
@@ -754,30 +754,30 @@ noncomputable def refGraft_phase1_spec
     have hmem : nid x ∈ expOrd.take nTot := (hexp_mem (nid x)).mpr ⟨x, hxF, rfl⟩
     obtain ⟨i, hi, hval⟩ := List.mem_iff_getElem.mp hmem
     rw [List.length_take] at hi
-    rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by omega)] at hval
-    exact ⟨i, by omega, hval⟩
+    rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by wr_omega)] at hval
+    exact ⟨i, by wr_omega, hval⟩
   -- Step 2: Dense IDs
-  set rIds := refGraftAssignIdsModel B expOrd blL bagFlat inXL nTot (List.replicate n 0) vOf0
+  wr_set rIds := refGraftAssignIdsModel B expOrd blL bagFlat inXL nTot (List.replicate n 0) vOf0
   have hIds := refGraft_assignIds_spec hAT hinj hVGn hinX hexp_in hexp_surj hbl hbag hvOf_cap
   -- Step 3: Collect edges of F
-  set rG := refGraftCollectGEdgesModel B expOrd blL bagFlat edgesFlat nTot eU0 eV0
+  wr_set rG := refGraftCollectGEdgesModel B expOrd blL bagFlat edgesFlat nTot eU0 eV0
   have hGEdges := refGraft_collectGEdges_spec hAT hinj hexp_in hexp_surj hbl hbag hedges heU_cap heV_cap
   -- Step 4: Emit H-X edges from G-edges
-  set rHx1 := refGraftEmitHxEdgesModel rG.2.1 rG.2.2 rIds.2.1 rG.1 hxU0 hxV0
+  wr_set rHx1 := refGraftEmitHxEdgesModel rG.2.1 rG.2.2 rIds.2.1 rG.1 hxU0 hxV0
   have h2G : 2 * rG.1 ≤ 2 * nTot * (B * B) := by
     have h1 : rG.1 ≤ nTot * (B * B) := hGEdges.1
     have h2 : 2 * (nTot * (B * B)) = 2 * nTot * (B * B) := by ring
-    omega
-  have hHx1_capU : 2 * rG.1 ≤ hxU0.length := by omega
-  have hHx1_capV : 2 * rG.1 ≤ hxV0.length := by omega
+    wr_omega
+  have hHx1_capU : 2 * rG.1 ≤ hxU0.length := by wr_omega
+  have hHx1_capV : 2 * rG.1 ≤ hxV0.length := by wr_omega
   have hHx1 := refGraft_emitHxEdges_spec (edgeU := rG.2.1) (edgeV := rG.2.2) (mapV := rIds.2.1) hHx1_capU hHx1_capV
   -- Step 5: Blockage lookup & Add blockage edges
   have hblk_inB : ∀ bIdx < nBlk, ∃ b ∈ Bset, blkL.getD bIdx 0 = nid b := by
     intro bIdx hbIdx
     have hmem : blkL.getD bIdx 0 ∈ blkL.take nBlk := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hi' : bIdx < (blkL.take nBlk).length := by rw [List.length_take]; omega
-      have : (blkL.take nBlk)[bIdx]'hi' = blkL[bIdx]'(by omega) := List.getElem_take
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hi' : bIdx < (blkL.take nBlk).length := by rw [List.length_take]; wr_omega
+      have : (blkL.take nBlk)[bIdx]'hi' = blkL[bIdx]'(by wr_omega) := List.getElem_take
       rw [← this]; exact List.getElem_mem hi'
     obtain ⟨b, hbB, hb⟩ := (hblk_mem _).mp hmem
     exact ⟨b, hbB, hb.symm⟩
@@ -786,8 +786,8 @@ noncomputable def refGraft_phase1_spec
     have hmem : nid b ∈ blkL.take nBlk := (hblk_mem (nid b)).mpr ⟨b, hbB, rfl⟩
     obtain ⟨bIdx, hbIdx, hval⟩ := List.mem_iff_getElem.mp hmem
     rw [List.length_take] at hbIdx
-    rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by omega)] at hval
-    exact ⟨bIdx, by omega, hval⟩
+    rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by wr_omega)] at hval
+    exact ⟨bIdx, by wr_omega, hval⟩
   have hblk_inV : ∀ bIdx < nBlk, ∃ b : V, blkL.getD bIdx 0 = nid b ∧ AT.tree.parent b ≠ none := by
     intro bIdx hbIdx
     obtain ⟨b, hbB, hb_eq⟩ := hblk_inB bIdx hbIdx
@@ -795,16 +795,16 @@ noncomputable def refGraft_phase1_spec
       rwa [appendices_exploration_eq_blockages G VG hpref hne X]
     obtain ⟨_, p, _, hp⟩ := (D.tree.mem_appendices_iff).mp hbApp
     exact ⟨b, hb_eq, by rw [hp]; simp⟩
-  set rHx2 := refGraftAddBlkEdgesModel B rIds.1 blkL parL blL bagFlat rIds.2.1 nBlk rHx1.1
+  wr_set rHx2 := refGraftAddBlkEdgesModel B rIds.1 blkL parL blL bagFlat rIds.2.1 nBlk rHx1.1
     (List.replicate cap 0) rHx1.2.1 rHx1.2.2
   have hHx2_capU : rHx1.1 + 2 * nBlk * B ≤ rHx1.2.1.length := by
     have hlen : rHx1.2.1.length = hxU0.length := hHx1.2.1
     have h1 : rHx1.1 ≤ 2 * rG.1 := hHx1.1
-    omega
+    wr_omega
   have hHx2_capV : rHx1.1 + 2 * nBlk * B ≤ rHx1.2.2.length := by
     have hlen : rHx1.2.2.length = hxV0.length := hHx1.2.2.1
     have h1 : rHx1.1 ≤ 2 * rG.1 := hHx1.1
-    omega
+    wr_omega
   have hHx2 := refGraft_addBlkEdges_spec (numV := rIds.1) (mapV := rIds.2.1) (inBlk0 := List.replicate cap 0)
     hinj hlt rfl hblk_nd hblk_len hblk_inV hpar hbl hbag hHx2_capU hHx2_capV
   obtain ⟨hrHx2_le, hrHx2_ge, hrHx2_inL, hrHx2_uL, hrHx2_vL, hrHx2_zero, hrHx2_set, hrHx2_pres, hrHx2_iff⟩ := hHx2
@@ -836,7 +836,7 @@ noncomputable def refGraft_phase1_spec
     ∃ e < rG.1, let mu := rIds.2.1.getD (rG.2.1.getD e 0) 0; let mv := rIds.2.1.getD (rG.2.2.getD e 0) 0;
       0 < mu ∧ 0 < mv ∧ ((a = mu - 1 ∧ b = mv - 1) ∨ (a = mv - 1 ∧ b = mu - 1)) at hrHx1_iff
   -- Step 6: Build CSR
-  set rCsr := refGraftBuildCSRModel (rIds.1 + nBlk) rHx2.1 rHx2.2.2.1 rHx2.2.2.2 head0 cur0 adj0
+  wr_set rCsr := refGraftBuildCSRModel (rIds.1 + nBlk) rHx2.1 rHx2.2.2.1 rHx2.2.2.2 head0 cur0 adj0
   have hHx2_lt : ∀ k < rHx2.1, rHx2.2.2.1.getD k 0 < rIds.1 + nBlk ∧ rHx2.2.2.2.getD k 0 < rIds.1 + nBlk := by
     intro k hk
     by_cases hk1 : k < rHx1.1
@@ -854,13 +854,13 @@ noncomputable def refGraft_phase1_spec
         rcases Sym2.mem_iff.mp this with h | h; exact h ▸ hu'; exact h ▸ hv'
       have h1 := (hrIds_inv _ (hVGn _ huVG) hmu).1
       have h2 := (hrIds_inv _ (hVGn _ hvVG) hmv).1
-      rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> omega
+      rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> wr_omega
     · obtain ⟨bIdx, hbIdx, blkV, _, v, hvAdh, hmv, hor⟩ :=
-        (hrHx2_iff (rHx2.2.2.1.getD k 0) (rHx2.2.2.2.getD k 0)).mp ⟨k, by omega, hk, rfl, rfl⟩
+        (hrHx2_iff (rHx2.2.2.1.getD k 0) (rHx2.2.2.2.getD k 0)).mp ⟨k, by wr_omega, hk, rfl, rfl⟩
       have hvVG : v ∈ VG := hAT.1.1 blkV (D.adhesion_subset_bag blkV hvAdh)
       have h1 := (hrIds_inv v (hVGn v hvVG) hmv).1
-      rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> omega
-  have hHx2_le_adj : rHx2.1 ≤ adj0.length := by omega
+      rcases hor with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> wr_omega
+  have hHx2_le_adj : rHx2.1 ≤ adj0.length := by wr_omega
   have hCsr := refGraftBuildCSRModel_spec (rIds.1 + nBlk) rHx2.1 rHx2.2.2.1 rHx2.2.2.2 head0 cur0 adj0
     hhead0_len hcur0_len hHx2_le_adj (fun e he => (hHx2_lt e he).1)
   obtain ⟨_, hrCsr_aL, _, hrCsr_end, hrCsr_mono, hrCsr_iff⟩ := hCsr
@@ -878,7 +878,7 @@ noncomputable def refGraft_phase1_spec
     fun _ _ h => by subst h; rfl
   let φ : Fin (rIds.1 + nBlk) → ℕ ⊕ V := fun u =>
     if hu : u.1 < rIds.1 then Sum.inl (rIds.2.2.getD u.1 0)
-    else Sum.inr (blkVOf (u.1 - rIds.1) (by omega))
+    else Sum.inr (blkVOf (u.1 - rIds.1) (by wr_omega))
   have hφ_mem : ∀ u : Fin (rIds.1 + nBlk), φ u ∈ explorationMinusX G VG D Tpref X := by
     intro u; dsimp only [φ]
     split_ifs with hu
@@ -887,7 +887,7 @@ noncomputable def refGraft_phase1_spec
       refine Finset.mem_sdiff.mpr ⟨Finset.mem_union_left _ (Finset.mem_image.mpr ⟨_, hvF, rfl⟩), ?_⟩
       intro hmem; obtain ⟨x, hxX, hxEq⟩ := Finset.mem_image.mp hmem
       exact hvX (Sum.inl.inj hxEq ▸ hxX)
-    · have hbB := (hblkVOf_spec (u.1 - rIds.1) (by omega)).1
+    · have hbB := (hblkVOf_spec (u.1 - rIds.1) (by wr_omega)).1
       refine Finset.mem_sdiff.mpr ⟨Finset.mem_union_right _ (Finset.mem_image.mpr ⟨_, hbB, rfl⟩), ?_⟩
       intro hmem; obtain ⟨_, _, hEq⟩ := Finset.mem_image.mp hmem; cases hEq
   have hφ_inj : Function.Injective φ := by
@@ -897,20 +897,20 @@ noncomputable def refGraft_phase1_spec
       have h1 := (hrIds_vOf u.1 hu).2.2
       have h2 := (hrIds_vOf v.1 hv).2.2
       rw [hv_eq] at h1
-      exact Fin.ext (by omega)
+      exact Fin.ext (by wr_omega)
     · have hb_eq := Sum.inr.inj hEq
-      have h1 := (hblkVOf_spec (u.1 - rIds.1) (by omega)).2
-      have h2 := (hblkVOf_spec (v.1 - rIds.1) (by omega)).2
+      have h1 := (hblkVOf_spec (u.1 - rIds.1) (by wr_omega)).2
+      have h2 := (hblkVOf_spec (v.1 - rIds.1) (by wr_omega)).2
       rw [hb_eq] at h1
       have hnd_inj := List.nodup_iff_injective_getElem.mp hblk_nd
-      have hget_eq : (blkL.take nBlk)[u.1 - rIds.1]'(by rw [List.length_take]; omega) =
-          (blkL.take nBlk)[v.1 - rIds.1]'(by rw [List.length_take]; omega) := by
+      have hget_eq : (blkL.take nBlk)[u.1 - rIds.1]'(by rw [List.length_take]; wr_omega) =
+          (blkL.take nBlk)[v.1 - rIds.1]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take, List.getElem_take,
-          ← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega), h1, h2]
-      have hfin := hnd_inj (a₁ := ⟨u.1 - rIds.1, by rw [List.length_take]; omega⟩)
-        (a₂ := ⟨v.1 - rIds.1, by rw [List.length_take]; omega⟩) hget_eq
+          ← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega), h1, h2]
+      have hfin := hnd_inj (a₁ := ⟨u.1 - rIds.1, by rw [List.length_take]; wr_omega⟩)
+        (a₂ := ⟨v.1 - rIds.1, by rw [List.length_take]; wr_omega⟩) hget_eq
       have hval := congrArg Fin.val hfin; dsimp only at hval
-      exact Fin.ext (by omega)
+      exact Fin.ext (by wr_omega)
   have hφ_surj : ∀ a ∈ explorationMinusX G VG D Tpref X, ∃ u : Fin (rIds.1 + nBlk), φ u = a := by
     intro a ha
     obtain ⟨haV, haX⟩ := Finset.mem_sdiff.mp ha
@@ -922,15 +922,15 @@ noncomputable def refGraft_phase1_spec
         obtain ⟨x, _, hvx⟩ := (D.mem_bags_iff).mp hvE; exact hAT.1.1 x hvx
       have hpos : 0 < rIds.2.1.getD v 0 := (hrIds_pos v (hVGn v hvVG)).mpr hvFX
       obtain ⟨hlt_v, hv_inv⟩ := hrIds_inv v (hVGn v hvVG) hpos
-      refine ⟨⟨rIds.2.1.getD v 0 - 1, by omega⟩, ?_⟩
+      refine ⟨⟨rIds.2.1.getD v 0 - 1, by wr_omega⟩, ?_⟩
       dsimp only [φ]; simp only [hlt_v, ↓reduceDIte, hv_inv]
     · obtain ⟨b, hbB, rfl⟩ := Finset.mem_image.mp haR
       obtain ⟨bIdx, hbIdx, hb_eq⟩ := hblk_surj b hbB
-      refine ⟨⟨rIds.1 + bIdx, by omega⟩, ?_⟩
+      refine ⟨⟨rIds.1 + bIdx, by wr_omega⟩, ?_⟩
       dsimp only [φ]
-      simp only [show ¬ (rIds.1 + bIdx < rIds.1) by omega, ↓reduceDIte]
+      simp only [show ¬ (rIds.1 + bIdx < rIds.1) by wr_omega, ↓reduceDIte]
       congr 1
-      rw [hblkVOf_eq (by omega) hbIdx (by omega)]
+      rw [hblkVOf_eq (by wr_omega) hbIdx (by wr_omega)]
       exact hinj ((hblkVOf_spec bIdx hbIdx).2.symm.trans hb_eq)
   -- Define SimpleGraph G_hx on Fin (rIds.1 + nBlk) as pullback of explorationGraph via φ
   let G_hx : SimpleGraph (Fin (rIds.1 + nBlk)) := {
@@ -946,8 +946,8 @@ noncomputable def refGraft_phase1_spec
     change (explorationGraph G VG D Tpref X).Adj (φ u) (φ v) ↔ _
     dsimp only [φ]
     split_ifs with hu hv hv
-    · set vu := rIds.2.2.getD u.1 0
-      set vv := rIds.2.2.getD v.1 0
+    · wr_set vu := rIds.2.2.getD u.1 0
+      wr_set vv := rIds.2.2.getD v.1 0
       obtain ⟨hvuFX, hvu_n, hvu_m⟩ := hrIds_vOf u.1 hu
       obtain ⟨hvvFX, hvv_n, hvv_m⟩ := hrIds_vOf v.1 hv
       have hvuE : vu ∈ exploredVertices G VG D Tpref X := (Finset.mem_sdiff.mp hvuFX).1
@@ -960,16 +960,16 @@ noncomputable def refGraft_phase1_spec
         by_cases hlt_v : vu < vv
         · obtain ⟨e, he, heu, hev⟩ := (hrG_iff vu vv).mpr ⟨hlt_v, hexF⟩
           obtain ⟨k, hk, hku, hkv⟩ := (hrHx1_iff u.1 v.1).mpr
-            ⟨e, he, by rw [heu, hvu_m]; omega, by rw [hev, hvv_m]; omega,
-              Or.inl ⟨by rw [heu, hvu_m]; omega, by rw [hev, hvv_m]; omega⟩⟩
+            ⟨e, he, by rw [heu, hvu_m]; wr_omega, by rw [hev, hvv_m]; wr_omega,
+              Or.inl ⟨by rw [heu, hvu_m]; wr_omega, by rw [hev, hvv_m]; wr_omega⟩⟩
           have hpres := hrHx2_pres k hk
           exact ⟨k, lt_of_lt_of_le hk hrHx2_ge, hpres.1.trans hku, hpres.2.trans hkv⟩
-        · have hgt_v : vv < vu := by omega
+        · have hgt_v : vv < vu := by wr_omega
           have hexF' : ∃ x ∈ F, s(vv, vu) ∈ AT.edges x := by rwa [Sym2.eq_swap]
           obtain ⟨e, he, heu, hev⟩ := (hrG_iff vv vu).mpr ⟨hgt_v, hexF'⟩
           obtain ⟨k, hk, hku, hkv⟩ := (hrHx1_iff u.1 v.1).mpr
-            ⟨e, he, by rw [heu, hvv_m]; omega, by rw [hev, hvu_m]; omega,
-              Or.inr ⟨by rw [hev, hvu_m]; omega, by rw [heu, hvv_m]; omega⟩⟩
+            ⟨e, he, by rw [heu, hvv_m]; wr_omega, by rw [hev, hvu_m]; wr_omega,
+              Or.inr ⟨by rw [hev, hvu_m]; wr_omega, by rw [heu, hvv_m]; wr_omega⟩⟩
           have hpres := hrHx2_pres k hk
           exact ⟨k, lt_of_lt_of_le hk hrHx2_ge, hpres.1.trans hku, hpres.2.trans hkv⟩
       · rintro ⟨k, hk, hku, hkv⟩
@@ -996,18 +996,18 @@ noncomputable def refGraft_phase1_spec
           · have h1 : vu = rG.2.2.getD e 0 := by dsimp only [vu]; rw [ha]; exact hinv2
             have h2 : vv = rG.2.1.getD e 0 := by dsimp only [vv]; rw [hb]; exact hinv1
             exact ⟨hvuE, hvvE, by rw [h1, h2]; exact hadj_e.symm⟩
-        · obtain ⟨_, _, _, _, _, _, _, hor⟩ := (hrHx2_iff u.1 v.1).mp ⟨k, by omega, hk, hku, hkv⟩
-          rcases hor with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
-    · set vu := rIds.2.2.getD u.1 0
-      set bIdx := v.1 - rIds.1
-      set b := blkVOf bIdx (by omega)
+        · obtain ⟨_, _, _, _, _, _, _, hor⟩ := (hrHx2_iff u.1 v.1).mp ⟨k, by wr_omega, hk, hku, hkv⟩
+          rcases hor with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
+    · wr_set vu := rIds.2.2.getD u.1 0
+      wr_set bIdx := v.1 - rIds.1
+      wr_set b := blkVOf bIdx (by wr_omega)
       obtain ⟨hvuFX, hvu_n, hvu_m⟩ := hrIds_vOf u.1 hu
-      obtain ⟨hbB, hb_eq⟩ := hblkVOf_spec bIdx (by omega)
+      obtain ⟨hbB, hb_eq⟩ := hblkVOf_spec bIdx (by wr_omega)
       constructor
       · rintro ⟨_, hvuAdh⟩
         obtain ⟨k, _, hk, hku, hkv⟩ := (hrHx2_iff u.1 v.1).mpr
-          ⟨bIdx, by omega, b, hb_eq, vu, hvuAdh, by rw [hvu_m]; omega,
-            Or.inr ⟨by rw [hvu_m]; omega, by omega⟩⟩
+          ⟨bIdx, by wr_omega, b, hb_eq, vu, hvuAdh, by rw [hvu_m]; wr_omega,
+            Or.inr ⟨by rw [hvu_m]; wr_omega, by wr_omega⟩⟩
         exact ⟨k, hk, hku, hkv⟩
       · rintro ⟨k, hk, hku, hkv⟩
         by_cases hk1 : k < rHx1.1
@@ -1023,12 +1023,12 @@ noncomputable def refGraft_phase1_spec
             rcases Sym2.eq_iff.mp hEq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
           have h1 := (hrIds_inv _ (hVGn _ haVG) hmu).1
           have h2 := (hrIds_inv _ (hVGn _ hbVG) hmv).1
-          rcases hor with ⟨_, h⟩ | ⟨_, h⟩ <;> omega
+          rcases hor with ⟨_, h⟩ | ⟨_, h⟩ <;> wr_omega
         · obtain ⟨bIdx', hbIdx', blkV', hblkV'_eq, w, hwAdh, hmw, hor⟩ :=
-            (hrHx2_iff u.1 v.1).mp ⟨k, by omega, hk, hku, hkv⟩
+            (hrHx2_iff u.1 v.1).mp ⟨k, by wr_omega, hk, hku, hkv⟩
           rcases hor with ⟨h1, _⟩ | ⟨h1, h2⟩
-          · omega
-          · have hbIdx_eq : bIdx' = bIdx := by omega
+          · wr_omega
+          · have hbIdx_eq : bIdx' = bIdx := by wr_omega
             subst hbIdx_eq
             have hblk_eq : blkV' = b := hinj (hblkV'_eq.symm.trans hb_eq)
             subst hblk_eq
@@ -1037,16 +1037,16 @@ noncomputable def refGraft_phase1_spec
               have hinv := (hrIds_inv w (hVGn w hwVG) hmw).2
               dsimp only [vu]; rw [h1]; exact hinv.symm
             exact ⟨hbB, hw_eq ▸ hwAdh⟩
-    · set vv := rIds.2.2.getD v.1 0
-      set bIdx := u.1 - rIds.1
-      set b := blkVOf bIdx (by omega)
+    · wr_set vv := rIds.2.2.getD v.1 0
+      wr_set bIdx := u.1 - rIds.1
+      wr_set b := blkVOf bIdx (by wr_omega)
       obtain ⟨hvvFX, hvv_n, hvv_m⟩ := hrIds_vOf v.1 hv
-      obtain ⟨hbB, hb_eq⟩ := hblkVOf_spec bIdx (by omega)
+      obtain ⟨hbB, hb_eq⟩ := hblkVOf_spec bIdx (by wr_omega)
       constructor
       · rintro ⟨_, hvvAdh⟩
         obtain ⟨k, _, hk, hku, hkv⟩ := (hrHx2_iff u.1 v.1).mpr
-          ⟨bIdx, by omega, b, hb_eq, vv, hvvAdh, by rw [hvv_m]; omega,
-            Or.inl ⟨by omega, by rw [hvv_m]; omega⟩⟩
+          ⟨bIdx, by wr_omega, b, hb_eq, vv, hvvAdh, by rw [hvv_m]; wr_omega,
+            Or.inl ⟨by wr_omega, by rw [hvv_m]; wr_omega⟩⟩
         exact ⟨k, hk, hku, hkv⟩
       · rintro ⟨k, hk, hku, hkv⟩
         by_cases hk1 : k < rHx1.1
@@ -1062,11 +1062,11 @@ noncomputable def refGraft_phase1_spec
             rcases Sym2.eq_iff.mp hEq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
           have h1 := (hrIds_inv _ (hVGn _ haVG) hmu).1
           have h2 := (hrIds_inv _ (hVGn _ hbVG) hmv).1
-          rcases hor with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+          rcases hor with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
         · obtain ⟨bIdx', hbIdx', blkV', hblkV'_eq, w, hwAdh, hmw, hor⟩ :=
-            (hrHx2_iff u.1 v.1).mp ⟨k, by omega, hk, hku, hkv⟩
+            (hrHx2_iff u.1 v.1).mp ⟨k, by wr_omega, hk, hku, hkv⟩
           rcases hor with ⟨h1, h2⟩ | ⟨_, h2⟩
-          · have hbIdx_eq : bIdx' = bIdx := by omega
+          · have hbIdx_eq : bIdx' = bIdx := by wr_omega
             subst hbIdx_eq
             have hblk_eq : blkV' = b := hinj (hblkV'_eq.symm.trans hb_eq)
             subst hblk_eq
@@ -1075,7 +1075,7 @@ noncomputable def refGraft_phase1_spec
               have hinv := (hrIds_inv w (hVGn w hwVG) hmw).2
               dsimp only [vv]; rw [h2]; exact hinv.symm
             exact ⟨hbB, hw_eq ▸ hwAdh⟩
-          · omega
+          · wr_omega
     · constructor
       · intro h; exact False.elim h
       · rintro ⟨k, hk, hku, hkv⟩
@@ -1092,12 +1092,12 @@ noncomputable def refGraft_phase1_spec
             rcases Sym2.eq_iff.mp hEq with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
           have h1 := (hrIds_inv _ (hVGn _ haVG) hmu).1
           have h2 := (hrIds_inv _ (hVGn _ hbVG) hmv).1
-          rcases hor with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+          rcases hor with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
         · obtain ⟨_, _, blkV', _, w, hwAdh, hmw, hor⟩ :=
-            (hrHx2_iff u.1 v.1).mp ⟨k, by omega, hk, hku, hkv⟩
+            (hrHx2_iff u.1 v.1).mp ⟨k, by wr_omega, hk, hku, hkv⟩
           have hwVG : w ∈ VG := hAT.1.1 blkV' (D.adhesion_subset_bag blkV' hwAdh)
           have hwlt := (hrIds_inv w (hVGn w hwVG) hmw).1
-          rcases hor with ⟨_, h2'⟩ | ⟨h1', _⟩ <;> omega
+          rcases hor with ⟨_, h2'⟩ | ⟨h1', _⟩ <;> wr_omega
   -- Step 7: BFS components on CSR
   have hcsr_valid : ∀ u < rIds.1 + nBlk, rCsr.1.getD u 0 ≤ rCsr.1.getD (u + 1) 0 ∧
       rCsr.1.getD (u + 1) 0 ≤ rCsr.2.length ∧
@@ -1106,11 +1106,11 @@ noncomputable def refGraft_phase1_spec
     have hmono : ∀ a ≤ rIds.1 + nBlk, rCsr.1.getD a 0 ≤ rHx2.1 := by
       intro a ha
       suffices ∀ d, a + d = rIds.1 + nBlk → rCsr.1.getD a 0 ≤ rCsr.1.getD (rIds.1 + nBlk) 0 by
-        rw [← hrCsr_end]; exact this (rIds.1 + nBlk - a) (by omega)
+        rw [← hrCsr_end]; exact this (rIds.1 + nBlk - a) (by wr_omega)
       intro d; induction d generalizing a with
-      | zero => intro h; rw [show a = rIds.1 + nBlk by omega]
-      | succ d ih => intro h; exact le_trans (hrCsr_mono a (by omega)) (ih (a + 1) (by omega) (by omega))
-    refine ⟨hrCsr_mono u hu, le_trans (hmono (u + 1) (by omega)) (by rw [hrCsr_aL]; exact hHx2_le_adj), ?_⟩
+      | zero => intro h; rw [show a = rIds.1 + nBlk by wr_omega]
+      | succ d ih => intro h; exact le_trans (hrCsr_mono a (by wr_omega)) (ih (a + 1) (by wr_omega) (by wr_omega))
+    refine ⟨hrCsr_mono u hu, le_trans (hmono (u + 1) (by wr_omega)) (by rw [hrCsr_aL]; exact hHx2_le_adj), ?_⟩
     intro e he1 he2
     obtain ⟨k, hk, _, hkv⟩ := (hrCsr_iff u hu (rCsr.2.getD e 0)).mp ⟨e, he1, he2, rfl⟩
     rw [← hkv]; exact (hHx2_lt k hk).2
@@ -1118,9 +1118,9 @@ noncomputable def refGraft_phase1_spec
     intro u v hu hv
     change ¬ (explorationGraph G VG D Tpref X).Adj (φ u) (φ v)
     dsimp only [φ]
-    simp only [show ¬ u.1 < rIds.1 by omega, show ¬ v.1 < rIds.1 by omega, ↓reduceDIte]
+    simp only [show ¬ u.1 < rIds.1 by wr_omega, show ¬ v.1 < rIds.1 by wr_omega, ↓reduceDIte]
     exact id
-  set rBfs := refGraftBfsCompsModel rIds.1 nBlk rCsr.1 rCsr.2 isUnb0 blkOf0 qBfs0
+  wr_set rBfs := refGraftBfsCompsModel rIds.1 nBlk rCsr.1 rCsr.2 isUnb0 blkOf0 qBfs0
   have hBfs := refGraft_bfsComps_spec hcsr_valid G_hx hG_hx_iff hnoBlkBlk hisU0_len hblkOf0_len hqBfs0_cap
   obtain ⟨hrBfs_le, hrBfs_cL, hrBfs_uL, hrBfs_bL, hrBfs_lt, hrBfs_eqR, hrBfs_info⟩ := hBfs
   have ⟨eUnit, h1, h2, h3, h4, h5, h6, h7⟩ :=
@@ -1204,9 +1204,9 @@ theorem refGraft_phase2a_spec
       let I := refGraftUnitIface G VG AT.toRootedTD Tpref X (p1.eUnit ⟨cid, hcid⟩).1
       r.1.getD cid 0 = I.card ∧ I.card ≤ B ∧
       (flatRow r.2 B cid).take (r.1.getD cid 0) = I.sort (· ≤ ·)) := by
-  set D := AT.toRootedTD
-  set F := exploration G VG D Tpref X
-  set N_H := p1.numV + nBlk
+  wr_set D := AT.toRootedTD
+  wr_set F := exploration G VG D Tpref X
+  wr_set N_H := p1.numV + nBlk
   have hcomp_get0 : ∀ u < N_H, p1.compId.getD u 0 = p1.compId.getD u N_H := fun u hu => by
     rw [List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu),
       List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu)]
@@ -1239,7 +1239,7 @@ theorem refGraft_phase2a_spec
       have hget : ∀ (j : ℕ) (hj : j < (AT.bag b).card), (encodeBagRow B (AT.bag b)).getD j 0 =
           ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) := fun j hj => by
         unfold encodeBagRow
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hlen]; omega),
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hlen]; wr_omega),
           List.getElem_append_left (by rw [hlen]; exact hj)]
       simp only [refGraftBagRowXSet, Finset.mem_image, Finset.mem_filter, Finset.mem_range, Finset.mem_inter]
       constructor
@@ -1250,7 +1250,7 @@ theorem refGraft_phase2a_spec
         have hvVG : ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) ∈ VG := hAT.1.1 b hmem_b
         have hmem_X : ((AT.bag b).sort (· ≤ ·))[j]'(by rw [hlen]; exact hj) ∈ X := by
           by_contra hx
-          rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hin1; omega
+          rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hin1; wr_omega
         exact ⟨hmem_b, hmem_X⟩
       · rintro ⟨hxb, hxX⟩
         obtain ⟨j, hj, hjx⟩ := List.mem_iff_getElem.mp ((Finset.mem_sort (· ≤ ·)).mpr hxb)
@@ -1267,11 +1267,11 @@ theorem refGraft_phase2a_spec
       constructor
       · rintro ⟨bIdx, ⟨hbIdx, hbc⟩, hx⟩
         obtain ⟨b, hbB, hb_eq⟩ := hblk_mem bIdx hbIdx
-        rw [hcomp_get0 (p1.numV + bIdx) (by omega)] at hbc
+        rw [hcomp_get0 (p1.numV + bIdx) (by wr_omega)] at hbc
         rw [hb_eq, (hbl b).1, hbag b, hbagRowX_mem b x] at hx
         exact ⟨bIdx, hbIdx, b, hbB, hb_eq, hbc, hx⟩
       · rintro ⟨bIdx, hbIdx, b, _, hb_eq, hbc, hx⟩
-        refine ⟨bIdx, ⟨hbIdx, by rw [hcomp_get0 (p1.numV + bIdx) (by omega)]; exact hbc⟩, ?_⟩
+        refine ⟨bIdx, ⟨hbIdx, by rw [hcomp_get0 (p1.numV + bIdx) (by wr_omega)]; exact hbc⟩, ?_⟩
         rw [hb_eq, (hbl b).1, hbag b, hbagRowX_mem b x]; exact hx
     -- Split by unit kind: unblocked C vs blocked b
     cases hu_case : (p1.eUnit ⟨cid, hcid⟩).1 with
@@ -1304,25 +1304,25 @@ theorem refGraft_phase2a_spec
           have hvVG : p1.edgeV.getD e 0 ∈ VG := hAT.1.1 t htu_mem.2
           rcases hor with ⟨hu0, hv1, hcid_u, rfl⟩ | ⟨hnu, hv0, hcid_v, rfl⟩
           · have huX : p1.edgeU.getD e 0 ∉ X := by
-              intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; omega
+              intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; wr_omega
             have hvX : p1.edgeV.getD e 0 ∈ X := by
-              by_contra hx; rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hv1; omega
+              by_contra hx; rw [hinX _ (hVGn _ hvVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hv1; wr_omega
             have huFX : p1.edgeU.getD e 0 ∈ D.bags F \ X :=
               Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.1⟩, huX⟩
             have hpos := (p1.hmapV_pos_iff _ (hVGn _ huVG)).mpr huFX
             have hlt_u := (p1.hmapV_inv _ (hVGn _ huVG) hpos).1
-            rw [hcomp_get0 _ (by omega)] at hcid_u
+            rw [hcomp_get0 _ (by wr_omega)] at hcid_u
             have huC : p1.edgeU.getD e 0 ∈ C := (p1.hunb_vert_iff cid hcid C hu_case _ huFX).mpr hcid_u
             exact ⟨hvX, t, htF, p1.edgeU.getD e 0, Finset.mem_inter.mpr ⟨huC, htu_mem.1⟩, hte⟩
           · have hvX : p1.edgeV.getD e 0 ∉ X := by
-              intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+              intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
             have huX : p1.edgeU.getD e 0 ∈ X := by
-              by_contra hx; rw [hinX _ (hVGn _ huVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hnu; omega
+              by_contra hx; rw [hinX _ (hVGn _ huVG), ite_eq_right_iff.mpr fun h => absurd h hx] at hnu; wr_omega
             have hvFX : p1.edgeV.getD e 0 ∈ D.bags F \ X :=
               Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.2⟩, hvX⟩
             have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
             have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-            rw [hcomp_get0 _ (by omega)] at hcid_v
+            rw [hcomp_get0 _ (by wr_omega)] at hcid_v
             have hvC : p1.edgeV.getD e 0 ∈ C := (p1.hunb_vert_iff cid hcid C hu_case _ hvFX).mpr hcid_v
             exact ⟨huX, t, htF, p1.edgeV.getD e 0, Finset.mem_inter.mpr ⟨hvC, htu_mem.2⟩, by rwa [Sym2.eq_swap]⟩
         · right
@@ -1346,17 +1346,17 @@ theorem refGraft_phase2a_spec
           have hpos := (p1.hmapV_pos_iff u (hVGn u huVG)).mpr huFX
           have hlt_u := (p1.hmapV_inv u (hVGn u huVG) hpos).1
           have hu_cid : p1.compId.getD (p1.mapV.getD u 0 - 1) 0 = cid := by
-            rw [hcomp_get0 _ (by omega)]
+            rw [hcomp_get0 _ (by wr_omega)]
             exact (p1.hunb_vert_iff cid hcid C hu_case u huFX).mp huC
           by_cases hux : u < x
           · obtain ⟨e, he, heu, hev⟩ := (p1.hedge_spec u x).mpr ⟨hux, t, htF, hte⟩
             refine ⟨e, he, Or.inl ⟨by rw [heu, hinX u (hVGn u huVG), ite_eq_right_iff.mpr fun h => absurd h huX],
               by rw [hev, hinX x (hVGn x hxVG), ite_eq_left_iff.mpr fun h => absurd hxX h],
               by rw [heu]; exact hu_cid, hev⟩⟩
-          · have hxu : x < u := by omega
+          · have hxu : x < u := by wr_omega
             have hte' : s(x, u) ∈ AT.edges t := by rwa [Sym2.eq_swap]
             obtain ⟨e, he, heu, hev⟩ := (p1.hedge_spec x u).mpr ⟨hxu, t, htF, hte'⟩
-            refine ⟨e, he, Or.inr ⟨by rw [heu, hinX x (hVGn x hxVG), ite_eq_left_iff.mpr fun h => absurd hxX h]; omega,
+            refine ⟨e, he, Or.inr ⟨by rw [heu, hinX x (hVGn x hxVG), ite_eq_left_iff.mpr fun h => absurd hxX h]; wr_omega,
               by rw [hev, hinX u (hVGn u huVG), ite_eq_right_iff.mpr fun h => absurd h huX],
               by rw [hev]; exact hu_cid, heu⟩⟩
         · right
@@ -1393,21 +1393,21 @@ theorem refGraft_phase2a_spec
           rcases hor with ⟨hu0, _, hcid_u, _⟩ | ⟨_, hv0, hcid_v, _⟩
           · have huVG : p1.edgeU.getD e 0 ∈ VG := hAT.1.1 t htu_mem.1
             have huX : p1.edgeU.getD e 0 ∉ X := by
-              intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; omega
+              intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; wr_omega
             have huFX : p1.edgeU.getD e 0 ∈ D.bags F \ X :=
               Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.1⟩, huX⟩
             have hpos := (p1.hmapV_pos_iff _ (hVGn _ huVG)).mpr huFX
             have hlt_u := (p1.hmapV_inv _ (hVGn _ huVG) hpos).1
-            rw [hcomp_get0 _ (by omega)] at hcid_u
+            rw [hcomp_get0 _ (by wr_omega)] at hcid_u
             exact hno_v _ hlt_u hcid_u
           · have hvVG : p1.edgeV.getD e 0 ∈ VG := hAT.1.1 t htu_mem.2
             have hvX : p1.edgeV.getD e 0 ∉ X := by
-              intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+              intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
             have hvFX : p1.edgeV.getD e 0 ∈ D.bags F \ X :=
               Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.2⟩, hvX⟩
             have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
             have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-            rw [hcomp_get0 _ (by omega)] at hcid_v
+            rw [hcomp_get0 _ (by wr_omega)] at hcid_v
             exact hno_v _ hlt_v hcid_v
         · have hb'_nid := (honly_b bIdx hbIdx).mp hbc
           have : b' = b := hinj (hb'_eq.symm.trans hb'_nid)
@@ -1435,27 +1435,27 @@ theorem refGraft_phase2a_spec
     · intro hu0 _
       have huVG : p1.edgeU.getD e 0 ∈ VG := hAT.1.1 t htu_mem.1
       have huX : p1.edgeU.getD e 0 ∉ X := by
-        intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; omega
+        intro hx; rw [hinX _ (hVGn _ huVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hu0; wr_omega
       have hpos := (p1.hmapV_pos_iff _ (hVGn _ huVG)).mpr
         (Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.1⟩, huX⟩)
       have hlt_u := (p1.hmapV_inv _ (hVGn _ huVG) hpos).1
-      rw [hcomp_get0 _ (by omega)]; exact p1.hcompId_lt _ (by omega)
+      rw [hcomp_get0 _ (by wr_omega)]; exact p1.hcompId_lt _ (by wr_omega)
     · intro _ hv0
       have hvVG : p1.edgeV.getD e 0 ∈ VG := hAT.1.1 t htu_mem.2
       have hvX : p1.edgeV.getD e 0 ∉ X := by
-        intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+        intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
       have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr
         (Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨t, htF, htu_mem.2⟩, hvX⟩)
       have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-      rw [hcomp_get0 _ (by omega)]; exact p1.hcompId_lt _ (by omega)
+      rw [hcomp_get0 _ (by wr_omega)]; exact p1.hcompId_lt _ (by wr_omega)
   have hcid_b : ∀ bIdx < nBlk, p1.compId.getD (p1.numV + bIdx) 0 < p1.numComps := fun bIdx hb => by
-    rw [hcomp_get0 _ (by omega)]; exact p1.hcompId_lt _ (by omega)
+    rw [hcomp_get0 _ (by wr_omega)]; exact p1.hcompId_lt _ (by wr_omega)
   have hcard_le : ∀ cid < p1.numComps,
       (refGraftTargetIfaceSet p1.nEdges nBlk p1.numV B p1.edgeU p1.edgeV blkL blL bagFlat inXL p1.mapV p1.compId cid).card ≤ B :=
     fun cid hcid => by rw [htarget_eq cid hcid]; exact hB_ge _ (p1.eUnit ⟨cid, hcid⟩).2
   have hSpec := refGraftComputeIfacesModel_spec p1.numComps p1.nEdges nBlk p1.numV B
     p1.edgeU p1.edgeV blkL blL bagFlat inXL p1.mapV p1.compId ifaceFlat0 hflat0 hcid_e hcid_b hcard_le
-  set r := refGraftComputeIfacesModel p1.numComps p1.nEdges nBlk p1.numV B
+  wr_set r := refGraftComputeIfacesModel p1.numComps p1.nEdges nBlk p1.numV B
     p1.edgeU p1.edgeV blkL blL bagFlat inXL p1.mapV p1.compId ifaceFlat0
   refine ⟨hSpec.1, hSpec.2.1, fun cid hcid => ?_⟩
   obtain ⟨hbl_le, hpw, hmem⟩ := hSpec.2.2 cid hcid

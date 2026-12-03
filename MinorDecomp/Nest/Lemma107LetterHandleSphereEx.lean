@@ -63,7 +63,7 @@ theorem level_inner (i : Fin (3 * n + 3)) {k : Fin (8 * n)}
     (hk : k ∈ [letterRailA hn i, letterRailB hn i]) : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3 := by
   have := i.2
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
-  rcases hk with rfl | rfl <;> simp only [letterRailA, letterRailB] <;> omega
+  rcases hk with rfl | rfl <;> simp only [letterRailA, letterRailB] <;> wr_omega
 
 /-- A vertex of a path middle of a level is on the level cycle (`hD_verts`). -/
 theorem mid_D (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)}
@@ -124,15 +124,15 @@ theorem rail_inner_full (φ : Fin 2) (k : Fin (8 * n)) {u : ℕ}
 /-- The side `R` of the rectangle of `φ` is on the full path `8n - 2` of `φ`, and the side `L`
 on the full path `1`. -/
 theorem side_full (φ : Fin 2) {v : ℕ} :
-    (v ∈ su.Rs φ → v ∈ (P_paths φ (su.ext.sel φ ⟨8 * n - 2, by omega⟩)).verts) ∧
-    (v ∈ su.Ls φ → v ∈ (P_paths φ (su.ext.sel φ ⟨1, by omega⟩)).verts) := by
+    (v ∈ su.Rs φ → v ∈ (P_paths φ (su.ext.sel φ ⟨8 * n - 2, by wr_omega⟩)).verts) ∧
+    (v ∈ su.Ls φ → v ∈ (P_paths φ (su.ext.sel φ ⟨1, by wr_omega⟩)).verts) := by
   constructor
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact su.rail_inner_full φ ⟨8 * n - 2, by omega⟩ ((su.prep.rect φ).hR_sub u hu)
+    exact su.rail_inner_full φ ⟨8 * n - 2, by wr_omega⟩ ((su.prep.rect φ).hR_sub u hu)
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact su.rail_inner_full φ ⟨1, by omega⟩ ((su.prep.rect φ).hL_sub u hu)
+    exact su.rail_inner_full φ ⟨1, by wr_omega⟩ ((su.prep.rect φ).hL_sub u hu)
 
 /-- The arcs of a level cycle are outside `C_g`: their edges are (`harc`), and so are their
 ends. -/
@@ -209,7 +209,7 @@ theorem openPorts_nodup : su.openPorts.Nodup := by
     List.flatMap_nil, List.append_nil, List.count_append, List.count_cons, List.count_nil,
     labels, letterFin8] at h
   simp only [openPorts, List.count_append, List.count_singleton]
-  omega
+  wr_omega
 
 include ch in
 /-- **The opening nodes miss the level cycles.** An opening node on `Ω_g` on a level cycle is
@@ -259,9 +259,9 @@ theorem openPorts_off (hSeg : LetterHandleSegStatement) (i : Fin (3 * n + 3))
       have hfull := su.mid_full i ψ k hvk
       rcases hside with h | h
       · exact su.full_disj (Or.inr fun e => by
-          have := congrArg Fin.val e; simp only at this; omega) hfull ((su.side_full φ).1 h)
+          have := congrArg Fin.val e; simp only at this; wr_omega) hfull ((su.side_full φ).1 h)
       · exact su.full_disj (Or.inr fun e => by
-          have := congrArg Fin.val e; simp only at this; omega) hfull ((su.side_full φ).2 h)
+          have := congrArg Fin.val e; simp only at this; wr_omega) hfull ((su.side_full φ).2 h)
     · exact hΩ (su.inOut (su.side_inR hside).isIn.inner (su.arc_out i hP hvP))
 
 /-- The opening face of the child sphere reads the opening nodes (`hfs0`). -/
@@ -368,7 +368,7 @@ theorem letterHandleSphere_of (hCov : LetterHandleCovStatement)
     (hSeg : LetterHandleSegStatement) (hSides : LetterHandleSidesStatement) :
     LetterHandleSphereStatement := by
   intro S R T hR arcChoice s p n c hn hs C hN hc_room mP g P_paths radX₀ radY₀ radG su ch X
-  choose Γ hΓ hlen using fun l : Fin (3 * n + 2) => X.level_trace hCov ⟨l.1, by omega⟩ l.2
+  choose Γ hΓ hlen using fun l : Fin (3 * n + 2) => X.level_trace hCov ⟨l.1, by wr_omega⟩ l.2
   obtain ⟨hsep, hnest⟩ := hSides _ _ _ _ _ _ _ _ _ _ _ su ch X Γ hΓ
   refine ⟨{
     M := X.toChordRing.toRing.fin.A
@@ -391,12 +391,12 @@ theorem letterHandleSphere_of (hCov : LetterHandleCovStatement)
     ports := su.openPorts
     ports_nodup := ch.openPorts_nodup
     ports_app := NodeMap.appearsAround_of_faceLabs (ch.fo_labs X)
-    D := fun i => su.cyc.D ⟨i.1, by omega⟩
+    D := fun i => su.cyc.D ⟨i.1, by wr_omega⟩
     Γ := Γ
     D_cyc := fun i => su.cyc.hD_cyc _
     D_disj := fun i j h => su.cyc.hD_disj _ _ (Fin.ne_of_val_ne fun e => h (Fin.ext e))
     D_cov := fun i => X.D_cov hCov _ i.2
-    ports_off := fun v hv => ch.openPorts_off hSeg ⟨0, by omega⟩ (by simp only; omega) hv
+    ports_off := fun v hv => ch.openPorts_off hSeg ⟨0, by wr_omega⟩ (by simp only; wr_omega) hv
     Γ_cyc := fun i => (hΓ i).1
     Γ_len := hlen
     Γ_lab := fun i => (hΓ i).2.2.1
@@ -408,7 +408,7 @@ theorem letterHandleSphere_of (hCov : LetterHandleCovStatement)
     dsimp only
     try exact HEq.rfl
   intro w hw
-  have hsub := su.gap_sublist ⟨3 * n + 1, by omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
+  have hsub := su.gap_sublist ⟨3 * n + 1, by wr_omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
   refine (hΓ (BandSphere.top n)).2.2.2.2.2.1 _ hsub fun v hv => ?_
   obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hv
   exact (hw k).2.2

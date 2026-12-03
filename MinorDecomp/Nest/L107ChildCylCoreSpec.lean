@@ -86,7 +86,7 @@ noncomputable def l107ChildCylCoreSpec (w : ℕ) : Spec L107CylCoreInput where
     let cylEnc := encodeCylinder s.T s.hR s.arcChoice s.hN s.P
     let nG := s.nG s.o
     let space := l107ChildCylCoreSpace s.n cylEnc.length B.words.length nG
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
@@ -97,7 +97,7 @@ noncomputable def l107ChildCylCoreSpec (w : ℕ) : Spec L107CylCoreInput where
       (B.l107PeelOrdCells s.m hm) (B.l107PeelIsInt s.m hm) (B.l107PeelOrdCells_face_lt s.m hm)
     ⨆ (cylP : ℕ) (sphP : ℕ) (coreVP : ℕ) (coreEP : ℕ) (regVP : ℕ) (regEP : ℕ)
       (z2P : ℕ) (sideP : ℕ) (gapP : ℕ) (cutP : ℕ) (joinP : ℕ) (hp : ℕ)
-      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; omega)
+      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
         V_ctr E_ctr (s.d.rev s.o) vList eList M_tr),
       let out := encodeCylinder chData.ch.T_c chData.ch.hR_c (fun _ => false)
         chData.ch.hN_c (s.d.childRay s.hP s.hmq chData.ch)

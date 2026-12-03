@@ -37,18 +37,18 @@ private theorem bkCheckValidWrap_unif (K : ℕ) :
       apply Nat.mul_le_mul_left
       have h1 := Nat.mul_le_mul h h
       have h2 := Nat.mul_le_mul_right (W + (tw + 1) * (tw + 1) + 1) h
-      have h3 := Nat.mul_le_mul_left b (show m1 + 1 ≤ m2 + 1 by omega)
-      omega
+      have h3 := Nat.mul_le_mul_left b (show m1 + 1 ≤ m2 + 1 by wr_omega)
+      wr_omega
   have hm := bkCheckValidWrap_meets
     (Tv := fun m tw W b => K * (m * m + m * (W + (tw + 1) * (tw + 1) + 1) + b * (m + 1) + 1))
     hp hK hmono
   refine hm.withCost_mono fun (_, tw, W, b) _ => ?_
   dsimp only
-  set T := bkMaxNodes W * bkMaxNodes W + bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) +
+  wr_set T := bkMaxNodes W * bkMaxNodes W + bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) +
     b * (bkMaxNodes W + 1) + 1
-  have h80 : 80 ≤ 80 * T := Nat.le_mul_of_pos_right 80 (by dsimp only [T]; omega)
+  have h80 : 80 ≤ 80 * T := Nat.le_mul_of_pos_right 80 (by dsimp only [T]; wr_omega)
   have hsum : (K + 80) * T = K * T + 80 * T := by ring
-  omega
+  wr_omega
 
 private theorem bkJoinSameWrap_unif (K : ℕ) :
     ∃ K', ∀ {ws : ℕ} {prog : Program} {f joinP : ℕ},
@@ -62,20 +62,20 @@ private theorem bkJoinSameWrap_unif (K : ℕ) :
   have hm := bkJoinSameWrap_meets
     (Tj := fun s tw W => K * (s * (W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1) + 1))
     hp hK (fun m1 m2 tw W h => Nat.mul_le_mul_left K (by
-      have := Nat.mul_le_mul_right (W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1) h; omega))
+      have := Nat.mul_le_mul_right (W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1) h; wr_omega))
   refine hm.withCost_mono fun (_, _, _, tw, W) _ => ?_
   dsimp only
-  set S := W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1
-  set T := bkMaxNodes W * S + 1
+  wr_set S := W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1
+  wr_set T := bkMaxNodes W * S + 1
   have h1 : 3 * bkMaxNodes W * S + 1 ≤ 3 * T := by
     have : 3 * bkMaxNodes W * S = 3 * (bkMaxNodes W * S) := by ring
-    dsimp only [T]; omega
+    dsimp only [T]; wr_omega
   have hK1 : K * (3 * bkMaxNodes W * S + 1) ≤ 3 * K * T := by
     calc K * (3 * bkMaxNodes W * S + 1) ≤ K * (3 * T) := Nat.mul_le_mul_left K h1
       _ = 3 * K * T := by ring
-  have h90 : 90 ≤ 90 * T := Nat.le_mul_of_pos_right 90 (by dsimp only [T]; omega)
+  have h90 : 90 ≤ 90 * T := Nat.le_mul_of_pos_right 90 (by dsimp only [T]; wr_omega)
   have hsum : (3 * K + 90) * T = 3 * K * T + 90 * T := by ring
-  omega
+  wr_omega
 
 private theorem bkCheckZStep_unif (K5 K6 K7 K8 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f validWrapP joinWrapP projP hasLeP : ℕ},
@@ -100,24 +100,24 @@ private theorem bkCheckZStep_unif (K5 K6 K7 K8 : ℕ) :
     hp hK5 hK6 hK7 hK8
   refine hm.withCost_mono fun ⟨tw, W, _, _, _, B, _, qs2, _⟩ _ => ?_
   dsimp only
-  set M := bkMaxNodes W
-  set S := bkCheckZStepCost tw W B.card qs2.length
-  have hS_pos : 1 ≤ S := by dsimp only [S, bkCheckZStepCost]; omega
+  wr_set M := bkMaxNodes W
+  wr_set S := bkCheckZStepCost tw W B.card qs2.length
+  have hS_pos : 1 ≤ S := by dsimp only [S, bkCheckZStepCost]; wr_omega
   have hv_le : M * M + M * (W + (tw + 1) * (tw + 1) + 1) + B.card * (M + 1) + 1 ≤ S :=
     bkCheckValid_le_stepCost tw W B.card qs2.length
   have hj_le : M * (W + 3 ^ (4 * tw + 4) * ((4 * tw + 7) * (4 * tw + 7)) + 1) + 1 ≤ S := by
-    dsimp only [S, bkCheckZStepCost, M]; omega
+    dsimp only [S, bkCheckZStepCost, M]; wr_omega
   have hpr_le : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ S := by
-    dsimp only [S, bkCheckZStepCost, M]; omega
+    dsimp only [S, bkCheckZStepCost, M]; wr_omega
   have hle_le : (qs2.length + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) ≤ S := by
-    dsimp only [S, bkCheckZStepCost, M]; omega
+    dsimp only [S, bkCheckZStepCost, M]; wr_omega
   have c5 := Nat.mul_le_mul_left K5 hv_le
   have c6 := Nat.mul_le_mul_left K6 hj_le
   have c7 := Nat.mul_le_mul_left K7 hpr_le
   have c8 := Nat.mul_le_mul_left K8 hle_le
   have c0 : 80 ≤ 80 * S := Nat.le_mul_of_pos_right 80 hS_pos
   have hsum : (K5 + K6 + K7 + K8 + 80) * S = K5 * S + K6 * S + K7 * S + K8 * S + 80 * S := by ring
-  omega
+  wr_omega
 
 private theorem bkCheckZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f copySliceP fillP seqBoundsP loadSeqsP stepP odoP : ℕ},
@@ -140,22 +140,22 @@ private theorem bkCheckZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     (Tstep := fun tw W b len2 => K5 * bkCheckZStepCost tw W b len2)
     (Todo := fun n => K9 * (n + 1))
     hp hK1 hK2 hK3 hK4 hK5 hK9
-    (fun a b h => Nat.mul_le_mul_left K2 (by omega))
-    (fun tw m1 m2 h => Nat.mul_le_mul_left K3 (by have := Nat.mul_le_mul_right (tw + 1) h; omega))
-    (fun tw m1 m2 h => Nat.mul_le_mul_left K4 (by have := Nat.mul_le_mul_right (tw + 1) h; omega))
-    (fun a b h => Nat.mul_le_mul_left K9 (by omega))
+    (fun a b h => Nat.mul_le_mul_left K2 (by wr_omega))
+    (fun tw m1 m2 h => Nat.mul_le_mul_left K3 (by have := Nat.mul_le_mul_right (tw + 1) h; wr_omega))
+    (fun tw m1 m2 h => Nat.mul_le_mul_left K4 (by have := Nat.mul_le_mul_right (tw + 1) h; wr_omega))
+    (fun a b h => Nat.mul_le_mul_left K9 (by wr_omega))
   refine hm.withCost_mono fun ⟨tw, W, _, _, B, _, qs2, _⟩ _ => ?_
   dsimp only [bkCheckZCost]
-  set M := bkMaxNodes W
-  set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
-  set S := bkCheckZStepCost tw W B.card qs2.length
+  wr_set M := bkMaxNodes W
+  wr_set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
+  wr_set S := bkCheckZStepCost tw W B.card qs2.length
   have hP_pos : 1 ≤ P := Nat.pow_pos (by positivity)
-  have hS_pos : 1 ≤ S := by dsimp only [S, bkCheckZStepCost]; omega
+  have hS_pos : 1 ≤ S := by dsimp only [S, bkCheckZStepCost]; wr_omega
   have hseq_le : M * (2 * tw + 4) + 1 ≤ S := by
-    have := bkMaxNodes_mul_seq_le_stateWords tw W; dsimp only [S, bkCheckZStepCost, M]; omega
+    have := bkMaxNodes_mul_seq_le_stateWords tw W; dsimp only [S, bkCheckZStepCost, M]; wr_omega
   have htw1_le : M * (tw + 1) + 1 ≤ S := by
-    have := bkMaxNodes_mul_tw1_le_stateWords tw W; dsimp only [S, bkCheckZStepCost, M]; omega
-  have hstW_le : bkStateWords tw W + 1 ≤ S := by dsimp only [S, bkCheckZStepCost, M]; omega
+    have := bkMaxNodes_mul_tw1_le_stateWords tw W; dsimp only [S, bkCheckZStepCost, M]; wr_omega
+  have hstW_le : bkStateWords tw W + 1 ≤ S := by dsimp only [S, bkCheckZStepCost, M]; wr_omega
   have hK1_le : K1 * (bkStateWords tw W + 1) ≤ K1 * (P * S) :=
     Nat.mul_le_mul_left K1 (le_trans hstW_le (Nat.le_mul_of_pos_left S hP_pos))
   have hK2_le : K2 * (M * (2 * tw + 4) + 1) ≤ K2 * (P * S) :=
@@ -168,16 +168,16 @@ private theorem bkCheckZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     have c9 := Nat.mul_le_mul_left K9 hseq_le
     have c0 : 120 ≤ 120 * S := Nat.le_mul_of_pos_right 120 hS_pos
     have hsum : (K4 + K5 + K9 + 120) * S = K4 * S + K5 * S + K9 * S + 120 * S := by ring
-    omega
+    wr_omega
   have hPstep : P * (K4 * (M * (tw + 1) + 1) + K5 * S + K9 * (M * (2 * tw + 4) + 1) + 120) ≤
       (K4 + K5 + K9 + 120) * (P * S) := by
     calc P * _ ≤ P * ((K4 + K5 + K9 + 120) * S) := Nat.mul_le_mul_left P hstep_le
       _ = (K4 + K5 + K9 + 120) * (P * S) := by ring
-  have h160 : 160 ≤ 180 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; omega
+  have h160 : 160 ≤ 180 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; wr_omega
   have htot : (K1 + K2 + K3 + K4 + K5 + K9 + 300) * (P * S) =
       K1 * (P * S) + K2 * (P * S) + K3 * (P * S) +
       (K4 + K5 + K9 + 120) * (P * S) + 180 * (P * S) := by ring
-  omega
+  wr_omega
 
 private theorem bkCheckYZStep_unif (K5 K6 K7 K8 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f validWrapP projP hasLeP checkZP : ℕ},
@@ -202,25 +202,25 @@ private theorem bkCheckYZStep_unif (K5 K6 K7 K8 : ℕ) :
     hp hK5 hK6 hK7 hK8
   refine hm.withCost_mono fun ⟨tw, W, _, _, B, _, _, qs1, _, qs2, _⟩ _ => ?_
   dsimp only
-  set M := bkMaxNodes W
-  set S1 := bkCheckZStepCost tw W B.card qs1.length
-  set ZC := bkCheckZCost tw W B.card qs2.length
-  set S := ZC + S1
-  have hS1_pos : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; omega
-  have hS_pos : 1 ≤ S := by omega
+  wr_set M := bkMaxNodes W
+  wr_set S1 := bkCheckZStepCost tw W B.card qs1.length
+  wr_set ZC := bkCheckZCost tw W B.card qs2.length
+  wr_set S := ZC + S1
+  have hS1_pos : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; wr_omega
+  have hS_pos : 1 ≤ S := by wr_omega
   have hv_le : M * M + M * (W + (tw + 1) * (tw + 1) + 1) + B.card * (M + 1) + 1 ≤ S :=
-    le_trans (bkCheckValid_le_stepCost tw W B.card qs1.length) (by omega)
+    le_trans (bkCheckValid_le_stepCost tw W B.card qs1.length) (by wr_omega)
   have hpr_le : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ S := by
-    dsimp only [S, S1, bkCheckZStepCost, M]; omega
+    dsimp only [S, S1, bkCheckZStepCost, M]; wr_omega
   have hle_le : (qs1.length + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) ≤ S := by
-    dsimp only [S, S1, bkCheckZStepCost, M]; omega
+    dsimp only [S, S1, bkCheckZStepCost, M]; wr_omega
   have c5 := Nat.mul_le_mul_left K5 hv_le
   have c6 := Nat.mul_le_mul_left K6 hpr_le
   have c7 := Nat.mul_le_mul_left K7 hle_le
-  have c8 := Nat.mul_le_mul_left K8 (show ZC ≤ S by omega)
+  have c8 := Nat.mul_le_mul_left K8 (show ZC ≤ S by wr_omega)
   have c0 : 100 ≤ 100 * S := Nat.le_mul_of_pos_right 100 hS_pos
   have hsum : (K5 + K6 + K7 + K8 + 100) * S = K5 * S + K6 * S + K7 * S + K8 * S + 100 * S := by ring
-  omega
+  wr_omega
 
 private theorem bkCheckYZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f copySliceP fillP seqBoundsP loadSeqsP stepP odoP : ℕ},
@@ -243,25 +243,25 @@ private theorem bkCheckYZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     (Tstep := fun tw W b len1 len2 => K5 * (bkCheckZCost tw W b len2 + bkCheckZStepCost tw W b len1))
     (Todo := fun n => K9 * (n + 1))
     hp hK1 hK2 hK3 hK4 hK5 hK9
-    (fun a b h => Nat.mul_le_mul_left K2 (by omega))
-    (fun tw m1 m2 h => Nat.mul_le_mul_left K3 (by have := Nat.mul_le_mul_right (tw + 1) h; omega))
-    (fun tw m1 m2 h => Nat.mul_le_mul_left K4 (by have := Nat.mul_le_mul_right (tw + 1) h; omega))
-    (fun a b h => Nat.mul_le_mul_left K9 (by omega))
+    (fun a b h => Nat.mul_le_mul_left K2 (by wr_omega))
+    (fun tw m1 m2 h => Nat.mul_le_mul_left K3 (by have := Nat.mul_le_mul_right (tw + 1) h; wr_omega))
+    (fun tw m1 m2 h => Nat.mul_le_mul_left K4 (by have := Nat.mul_le_mul_right (tw + 1) h; wr_omega))
+    (fun a b h => Nat.mul_le_mul_left K9 (by wr_omega))
   refine hm.withCost_mono fun ⟨tw, W, _, B, _, _, qs1, _, qs2, _⟩ _ => ?_
   dsimp only [bkCheckYZCost]
-  set M := bkMaxNodes W
-  set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
-  set S1 := bkCheckZStepCost tw W B.card qs1.length
-  set ZC := bkCheckZCost tw W B.card qs2.length
-  set S := ZC + S1
+  wr_set M := bkMaxNodes W
+  wr_set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
+  wr_set S1 := bkCheckZStepCost tw W B.card qs1.length
+  wr_set ZC := bkCheckZCost tw W B.card qs2.length
+  wr_set S := ZC + S1
   have hP_pos : 1 ≤ P := Nat.pow_pos (by positivity)
-  have hS1_pos : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; omega
-  have hS_pos : 1 ≤ S := by omega
+  have hS1_pos : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; wr_omega
+  have hS_pos : 1 ≤ S := by wr_omega
   have hseq_le : M * (2 * tw + 4) + 1 ≤ S := by
-    have := bkMaxNodes_mul_seq_le_stateWords tw W; dsimp only [S, S1, bkCheckZStepCost, M]; omega
+    have := bkMaxNodes_mul_seq_le_stateWords tw W; dsimp only [S, S1, bkCheckZStepCost, M]; wr_omega
   have htw1_le : M * (tw + 1) + 1 ≤ S := by
-    have := bkMaxNodes_mul_tw1_le_stateWords tw W; dsimp only [S, S1, bkCheckZStepCost, M]; omega
-  have hstW_le : bkStateWords tw W + 1 ≤ S := by dsimp only [S, S1, bkCheckZStepCost, M]; omega
+    have := bkMaxNodes_mul_tw1_le_stateWords tw W; dsimp only [S, S1, bkCheckZStepCost, M]; wr_omega
+  have hstW_le : bkStateWords tw W + 1 ≤ S := by dsimp only [S, S1, bkCheckZStepCost, M]; wr_omega
   have hK1_le : K1 * (bkStateWords tw W + 1) ≤ K1 * (P * S) :=
     Nat.mul_le_mul_left K1 (le_trans hstW_le (Nat.le_mul_of_pos_left S hP_pos))
   have hK2_le : K2 * (M * (2 * tw + 4) + 1) ≤ K2 * (P * S) :=
@@ -274,16 +274,16 @@ private theorem bkCheckYZ_unif (K1 K2 K3 K4 K5 K9 : ℕ) :
     have c9 := Nat.mul_le_mul_left K9 hseq_le
     have c0 : 120 ≤ 120 * S := Nat.le_mul_of_pos_right 120 hS_pos
     have hsum : (K4 + K5 + K9 + 120) * S = K4 * S + K5 * S + K9 * S + 120 * S := by ring
-    omega
+    wr_omega
   have hPstep : P * (K4 * (M * (tw + 1) + 1) + K5 * S + K9 * (M * (2 * tw + 4) + 1) + 120) ≤
       (K4 + K5 + K9 + 120) * (P * S) := by
     calc P * _ ≤ P * ((K4 + K5 + K9 + 120) * S) := Nat.mul_le_mul_left P hstep_le
       _ = (K4 + K5 + K9 + 120) * (P * S) := by ring
-  have h180 : 180 ≤ 200 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; omega
+  have h180 : 180 ≤ 200 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; wr_omega
   have htot : (K1 + K2 + K3 + K4 + K5 + K9 + 320) * (P * S) =
       K1 * (P * S) + K2 * (P * S) + K3 * (P * S) +
       (K4 + K5 + K9 + 120) * (P * S) + 200 * (P * S) := by ring
-  omega
+  wr_omega
 
 private theorem bkCheckCand_unif (K1 K2 K3 K4 K5 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f validWrapP edgesCovP projP hasLeP checkYZP : ℕ},
@@ -310,45 +310,45 @@ private theorem bkCheckCand_unif (K1 K2 K3 K4 K5 : ℕ) :
     (Tyz := fun tw W b len1 len2 => K5 * bkCheckYZCost tw W b len1 len2)
     hp hK1 hK2 hK3 hK4 hK5
     (fun b m1 m2 h => Nat.mul_le_mul_left K2 (by
-      have := Nat.mul_le_mul_left (b * b) (show m1 + 1 ≤ m2 + 1 by omega); omega))
+      have := Nat.mul_le_mul_left (b * b) (show m1 + 1 ≤ m2 + 1 by wr_omega); wr_omega))
   refine hm.withCost_mono fun ⟨tw, W, _, _, B, _, _, _, qs1, _, qs2, _⟩ _ => ?_
   dsimp only [bkCheckCandCost, bkCheckYZCost]
-  set M := bkMaxNodes W
-  set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
-  set S1 := bkCheckZStepCost tw W B.card qs1.length
-  set ZC := bkCheckZCost tw W B.card qs2.length
-  set YZ := P * (ZC + S1)
-  set C := YZ + B.card * B.card * (M + 1)
+  wr_set M := bkMaxNodes W
+  wr_set P := ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
+  wr_set S1 := bkCheckZStepCost tw W B.card qs1.length
+  wr_set ZC := bkCheckZCost tw W B.card qs2.length
+  wr_set YZ := P * (ZC + S1)
+  wr_set C := YZ + B.card * B.card * (M + 1)
   have hP_pos : 1 ≤ P := Nat.pow_pos (by positivity)
-  have hS1_le_YZ : S1 ≤ YZ := le_trans (by omega : S1 ≤ ZC + S1) (Nat.le_mul_of_pos_left _ hP_pos)
+  have hS1_le_YZ : S1 ≤ YZ := le_trans (by wr_omega : S1 ≤ ZC + S1) (Nat.le_mul_of_pos_left _ hP_pos)
   have hC_pos : 1 ≤ C := by
-    have : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; omega
-    omega
+    have : 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost]; wr_omega
+    wr_omega
   have hv_le : M * M + M * (W + (tw + 1) * (tw + 1) + 1) + B.card * (M + 1) + 1 ≤ C :=
-    le_trans (bkCheckValid_le_stepCost tw W B.card qs1.length) (by omega)
+    le_trans (bkCheckValid_le_stepCost tw W B.card qs1.length) (by wr_omega)
   have hpr_le : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ C := by
     have : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ S1 := by
-      dsimp only [S1, bkCheckZStepCost, M]; omega
-    omega
+      dsimp only [S1, bkCheckZStepCost, M]; wr_omega
+    wr_omega
   have hle_le : (qs1.length + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) ≤ C := by
     have : (qs1.length + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) ≤ S1 := by
-      dsimp only [S1, bkCheckZStepCost, M]; omega
-    omega
+      dsimp only [S1, bkCheckZStepCost, M]; wr_omega
+    wr_omega
   have he_le : B.card * B.card * (M + 1) + B.card + 1 ≤ 2 * C := by
     have hB_le : B.card ≤ B.card * (M + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos M)
-    have hB_le_S1 : B.card * (M + 1) + 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost, M]; omega
-    omega
+    have hB_le_S1 : B.card * (M + 1) + 1 ≤ S1 := by dsimp only [S1, bkCheckZStepCost, M]; wr_omega
+    wr_omega
   have c1 := Nat.mul_le_mul_left K1 hv_le
   have c2 : K2 * (B.card * B.card * (M + 1) + B.card + 1) ≤ 2 * K2 * C := by
     calc K2 * _ ≤ K2 * (2 * C) := Nat.mul_le_mul_left K2 he_le
       _ = 2 * K2 * C := by ring
   have c3 := Nat.mul_le_mul_left K3 hpr_le
   have c4 := Nat.mul_le_mul_left K4 hle_le
-  have c5 := Nat.mul_le_mul_left K5 (show YZ ≤ C by omega)
+  have c5 := Nat.mul_le_mul_left K5 (show YZ ≤ C by wr_omega)
   have c0 : 140 ≤ 140 * C := Nat.le_mul_of_pos_right 140 hC_pos
   have hsum : (K1 + 2 * K2 + K3 + K4 + K5 + 140) * C =
       K1 * C + 2 * K2 * C + K3 * C + K4 * C + K5 * C + 140 * C := by ring
-  omega
+  wr_omega
 
 private theorem bkEnumStep_unif (K3 K4 K5 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f checkCandP projP insertP : ℕ},
@@ -373,18 +373,18 @@ private theorem bkEnumStep_unif (K3 K4 K5 : ℕ) :
     (fun tw W l1 l2 hl => Nat.mul_le_mul_left K5 (by
       dsimp only
       have := Nat.mul_le_mul_right ((bkMaxNodes W) ^ (bkMaxNodes W) *
-        (bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) + 1) + bkMaxNodes W + 1) (show l1 + 1 ≤ l2 + 1 by omega)
-      omega))
+        (bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) + 1) + bkMaxNodes W + 1) (show l1 + 1 ≤ l2 + 1 by wr_omega)
+      wr_omega))
   refine hm.withCost_mono fun ⟨tw, W, _, _, B, _, _, _, _, qs1, _, qs2, _, _, _, _⟩ _ => ?_
   dsimp only [bkEnumStepCost]
-  set M := bkMaxNodes W
-  set S := bkCheckCandCost tw W B.card qs1.length qs2.length +
+  wr_set M := bkMaxNodes W
+  wr_set S := bkCheckCandCost tw W B.card qs1.length qs2.length +
     (bkMaxStates tw W + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) +
     bkStateWords tw W + 1
-  have hS_pos : 1 ≤ S := by omega
+  have hS_pos : 1 ≤ S := by wr_omega
   have hpr_le : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ S := by
     have h1 : M * (M * (2 * tw + 3) + 1) * (M * (2 * tw + 3) + 1) ≤ bkCheckZStepCost tw W B.card qs2.length := by
-      unfold bkCheckZStepCost; dsimp only [M]; omega
+      unfold bkCheckZStepCost; dsimp only [M]; wr_omega
     have h2 : bkCheckZStepCost tw W B.card qs2.length ≤ bkCheckCandCost tw W B.card qs1.length qs2.length := by
       unfold bkCheckCandCost bkCheckYZCost bkCheckZCost
       have hpos : 1 ≤ ((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ bkMaxNodes W := Nat.one_le_pow _ _ (by positivity)
@@ -392,15 +392,15 @@ private theorem bkEnumStep_unif (K3 K4 K5 : ℕ) :
       have h2b := Nat.le_mul_of_pos_left
         (((2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ bkMaxNodes W * bkCheckZStepCost tw W B.card qs2.length +
           bkCheckZStepCost tw W B.card qs1.length) hpos
-      omega
-    omega
-  have c3 := Nat.mul_le_mul_left K3 (show bkCheckCandCost tw W B.card qs1.length qs2.length ≤ S by omega)
+      wr_omega
+    wr_omega
+  have c3 := Nat.mul_le_mul_left K3 (show bkCheckCandCost tw W B.card qs1.length qs2.length ≤ S by wr_omega)
   have c4 := Nat.mul_le_mul_left K4 hpr_le
   have c5 := Nat.mul_le_mul_left K5 (show (bkMaxStates tw W + 1) *
-    (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) + bkStateWords tw W + 1 ≤ S by omega)
+    (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) + bkStateWords tw W + 1 ≤ S by wr_omega)
   have c0 : 80 ≤ 80 * S := Nat.le_mul_of_pos_right 80 hS_pos
   have hsum : (K3 + K4 + K5 + 80) * S = K3 * S + K4 * S + K5 * S + 80 * S := by ring
-  omega
+  wr_omega
 
 private theorem bkEnumSize_unif (K1 K2 K3 K6 : ℕ) :
     ∃ K, ∀ {ws : ℕ} {prog : Program} {f fillP odoBoundsP enumStepP odoP : ℕ},
@@ -421,41 +421,41 @@ private theorem bkEnumSize_unif (K1 K2 K3 K6 : ℕ) :
     (Todo := fun n => K6 * (n + 1))
     hp hK1 hK2 hK3 hK6
     (fun tw W m1 m2 h => Nat.mul_le_mul_left K2 (Nat.add_le_add_right (Nat.mul_le_mul_right _ h) 1))
-    (fun a b h => Nat.mul_le_mul_left K6 (by omega))
+    (fun a b h => Nat.mul_le_mul_left K6 (by wr_omega))
   refine hm.withCost_mono fun ⟨tw, W, _, _, B, _, _, _, _, qs1, _, qs2, _, _, _⟩ _ => ?_
   dsimp only [bkEnumSizeCost]
-  set M := bkMaxNodes W
-  set P := ((M + 1) * 2 ^ (W + 1) * (2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
-  set S := bkEnumStepCost tw W B.card qs1.length qs2.length
+  wr_set M := bkMaxNodes W
+  wr_set P := ((M + 1) * 2 ^ (W + 1) * (2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M
+  wr_set S := bkEnumStepCost tw W B.card qs1.length qs2.length
   have hP_pos : 1 ≤ P := Nat.one_le_pow _ _ (by positivity)
-  have hS_pos : 1 ≤ S := by dsimp only [S, bkEnumStepCost]; omega
-  have hstW_le_S : bkStateWords tw W + 1 ≤ S := by dsimp only [S, bkEnumStepCost]; omega
+  have hS_pos : 1 ≤ S := by dsimp only [S, bkEnumStepCost]; wr_omega
+  have hstW_le_S : bkStateWords tw W + 1 ≤ S := by dsimp only [S, bkEnumStepCost]; wr_omega
   have hcap_le_S : M * bkNodeWords tw W + 1 ≤ S := by
-    have : M * bkNodeWords tw W ≤ bkStateWords tw W := by unfold bkStateWords; dsimp only [M]; omega
-    omega
+    have : M * bkNodeWords tw W ≤ bkStateWords tw W := by unfold bkStateWords; dsimp only [M]; wr_omega
+    wr_omega
   have hfill_le : K1 * (bkStateWords tw W + 1) ≤ K1 * (P * S) :=
     Nat.mul_le_mul_left K1 (le_trans hstW_le_S (Nat.le_mul_of_pos_left S hP_pos))
   have hob_le : K2 * (M * (bkNodeWords tw W + 1) + 1) ≤ 2 * K2 * (P * S) := by
     have h1 : M * (bkNodeWords tw W + 1) + 1 ≤ 2 * S := by
       have : M * (bkNodeWords tw W + 1) = M * bkNodeWords tw W + M := by ring
-      have : M ≤ M * bkNodeWords tw W := Nat.le_mul_of_pos_right M (by unfold bkNodeWords; omega)
-      omega
+      have : M ≤ M * bkNodeWords tw W := Nat.le_mul_of_pos_right M (by unfold bkNodeWords; wr_omega)
+      wr_omega
     have h2 : 2 * S ≤ 2 * (P * S) := Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_left S hP_pos)
     have h3 := Nat.mul_le_mul_left K2 (le_trans h1 h2)
     have h4 : K2 * (2 * (P * S)) = 2 * K2 * (P * S) := by ring
-    omega
+    wr_omega
   have hstep_le : K3 * S + K6 * (M * bkNodeWords tw W + 1) + 100 ≤ (K3 + K6 + 100) * S := by
     have c6 := Nat.mul_le_mul_left K6 hcap_le_S
     have c0 : 100 ≤ 100 * S := Nat.le_mul_of_pos_right 100 hS_pos
     have hsum : (K3 + K6 + 100) * S = K3 * S + K6 * S + 100 * S := by ring
-    omega
+    wr_omega
   have hPstep : P * (K3 * S + K6 * (M * bkNodeWords tw W + 1) + 100) ≤ (K3 + K6 + 100) * (P * S) := by
     calc P * _ ≤ P * ((K3 + K6 + 100) * S) := Nat.mul_le_mul_left P hstep_le
       _ = (K3 + K6 + 100) * (P * S) := by ring
-  have h180 : 180 ≤ 200 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; omega
+  have h180 : 180 ≤ 200 * (P * S) := by have : 1 ≤ P * S := Nat.mul_pos hP_pos hS_pos; wr_omega
   have htot : (K1 + 2 * K2 + K3 + K6 + 300) * (P * S) =
       K1 * (P * S) + 2 * K2 * (P * S) + (K3 + K6 + 100) * (P * S) + 200 * (P * S) := by ring
-  omega
+  wr_omega
 
 private theorem bkEval_unif (K : ℕ) :
     ∃ K', ∀ {ws : ℕ} {prog : Program} {f enumSizeP : ℕ},
@@ -468,20 +468,20 @@ private theorem bkEval_unif (K : ℕ) :
   have hm := bkEval_meets (Tes := fun tw W b l1 l2 => K * bkEnumSizeCost tw W b l1 l2) hp hK
   refine hm.withCost_mono fun ⟨tw, W, _, B, _, _, _, _, qs1, _, qs2, _, _⟩ _ => ?_
   dsimp only [bkEvalCost]
-  set M1 := bkMaxNodes W + 1
-  set EC := bkEnumSizeCost tw W B.card qs1.length qs2.length
+  wr_set M1 := bkMaxNodes W + 1
+  wr_set EC := bkEnumSizeCost tw W B.card qs1.length qs2.length
   have hEC_pos : 1 ≤ EC := by
     dsimp only [EC, bkEnumSizeCost, bkEnumStepCost]
-    exact Nat.mul_pos (Nat.pow_pos (by positivity)) (by omega)
-  have hM1_pos : 1 ≤ M1 := by omega
+    exact Nat.mul_pos (Nat.pow_pos (by positivity)) (by wr_omega)
+  have hM1_pos : 1 ≤ M1 := by wr_omega
   have h80e : 80 ≤ 80 * EC := Nat.le_mul_of_pos_right 80 hEC_pos
   have h1 : M1 * (K * EC + 80) ≤ (K + 80) * (M1 * EC) := by
     have : (K + 80) * (M1 * EC) = M1 * (K * EC + 80 * EC) := by ring
-    have := Nat.mul_le_mul_left M1 (show K * EC + 80 ≤ K * EC + 80 * EC by omega)
-    omega
+    have := Nat.mul_le_mul_left M1 (show K * EC + 80 ≤ K * EC + 80 * EC by wr_omega)
+    wr_omega
   have h80 : 80 ≤ 80 * (M1 * EC) := Nat.le_mul_of_pos_right 80 (Nat.mul_pos hM1_pos hEC_pos)
   have htot : (K + 160) * (M1 * EC) = (K + 80) * (M1 * EC) + 80 * (M1 * EC) := by ring
-  omega
+  wr_omega
 
 /-- Uniform-constant verification of `bkTransMod`. -/
 theorem bkTransMod_meets_unif :

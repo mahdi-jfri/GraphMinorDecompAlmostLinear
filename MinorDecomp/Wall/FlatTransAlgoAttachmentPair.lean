@@ -31,7 +31,7 @@ theorem flatExtremaRep_available_pair {count : ℕ}
   have hL := flatAllAttachmentTrace_mem hl
   have hH := flatAllAttachmentTrace_mem hh
   refine ⟨?_, hL.2.1, hH.2.1⟩
-  refine ⟨by rw [hL.2.2.1]; omega, by rw [hH.2.2.1]; omega, ?_, ?_, ?_⟩
+  refine ⟨by rw [hL.2.2.1]; wr_omega, by rw [hH.2.2.1]; wr_omega, ?_, ?_, ?_⟩
   · simpa only [hL.2.2.1, Nat.add_sub_cancel] using hL.2.2.2
   · simpa only [hH.2.2.1, Nat.add_sub_cancel] using hH.2.2.2
   · simpa only [hL.2.2.1, hH.2.2.1, Nat.add_sub_cancel, SeqIndep] using hind
@@ -62,7 +62,7 @@ theorem flatReadAttachmentPair_meets {w : ℕ} {p : Program} {f : ℕ}
     (hproc : p.procs[f]? = some flatReadAttachmentPair) :
     Meets w p f ((flatReadAttachmentPairSpec w).withCost fun _ _ => 40) := by
   sep_enter ⟨lowSite, highSite, c⟩ with hlen hc hw
-  have hh : c < highSite.length := by omega
+  have hh : c < highSite.length := by wr_omega
   have hlget := List.getD_eq_getElem lowSite 0 hc
   have hhget := List.getD_eq_getElem highSite 0 hh
   sep_apply Assn.block_succ pair 1

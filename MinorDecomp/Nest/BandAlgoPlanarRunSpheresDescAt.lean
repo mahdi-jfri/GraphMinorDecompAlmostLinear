@@ -110,30 +110,30 @@ public theorem lpRunIn_nG (I : Lemma107PlanarInput) :
   have g1 : (I.parts.getD 6 []).length = I.nG ⟨1, by decide⟩ := by
     simp [Lemma107PlanarInput.parts, BandKind.openings]
   unfold Lemma107PlanarInput.enc
-  rw [encParts_getD_start _ (i := 6) (by omega), encParts_getD_start _ (i := 5) (by omega),
-    encParts_getD_start _ (i := 7) (by omega), partStart_succ _ (i := 6) (by omega),
-    partStart_succ _ (i := 5) (by omega), g0, g1]
-  omega
+  rw [encParts_getD_start _ (i := 6) (by wr_omega), encParts_getD_start _ (i := 5) (by wr_omega),
+    encParts_getD_start _ (i := 7) (by wr_omega), partStart_succ _ (i := 6) (by wr_omega),
+    partStart_succ _ (i := 5) (by wr_omega), g0, g1]
+  wr_omega
 
 /-- The input words have more than `8` words. -/
 public theorem lpRunIn_enc_length (I : Lemma107PlanarInput) : 8 < I.enc.length := by
   have h7 : I.parts.length = 7 := by simp [Lemma107PlanarInput.parts, BandKind.openings]
   unfold Lemma107PlanarInput.enc
   rw [encParts_length]
-  omega
+  wr_omega
 
-private theorem lpRunDA_one_ne : ((1 : ℕ) = 0) = False := propext ⟨by omega, False.elim⟩
+private theorem lpRunDA_one_ne : ((1 : ℕ) = 0) = False := propext ⟨by wr_omega, False.elim⟩
 
 private theorem lpRunDA_free67 (p : ℕ) :
     Assn.free p 67 = Assn.free p 25 * Assn.free (p + 25) 25 * Assn.free (p + 50) 17 := by
   rw [show (67 : ℕ) = 25 + (25 + 17) by rfl, Assn.free_add', Assn.free_add',
-    show p + 25 + 25 = p + 50 by omega, mul_assoc]
+    show p + 25 + 25 = p + 50 by wr_omega, mul_assoc]
 
 private theorem lpRunDA_join (p : ℕ) (a b c : List ℕ) (ha : a.length = 25)
     (hb : b.length = 25) :
     Assn.list p a * Assn.list (p + 25) b * Assn.list (p + 50) c =
       Assn.list p (a ++ b ++ c) := by
-  rw [show p + 25 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 25 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 50 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 /-- The numbers of terminals and the lengths of the traces of the two spheres. -/
@@ -145,7 +145,7 @@ public theorem lpRunSphSt_desc_nums (z : LpRunSphStIn) :
   simp only [LpRunSphStIn.sph, LpRunSphPeelIn.sp, lpRunSph_ports_eq, lpRunSph_Γ_flatten_length,
     bandOpeningDet, ite_true, lpRunDA_one_ne, ite_false, List.length_append, List.length_cons,
     List.length_nil, List.length_reverse]
-  exact ⟨by omega, by omega, trivial, trivial⟩
+  exact ⟨by wr_omega, by wr_omega, trivial, trivial⟩
 
 
 set_option maxHeartbeats 2000000 in
@@ -171,7 +171,7 @@ public theorem lpRunSpheresDescAt_meets {w : ℕ} {p : Program} {fn sdF tailF : 
   have hFL : (lpRunRefBandDesc z.I z.st ptRef).length = 28 := by simp [lpRunRefBandDesc]
   have hYL : (lpRunCyclesDesc z.I z.st ptCyc).length = 18 := by simp [lpRunCyclesDesc]
   dsimp only [lpRunSpheresDescAtCost]
-  sep_apply (lpRunSphSt_split z 0 (by omega) ptRect ptRef ptCyc)
+  sep_apply (lpRunSphSt_split z 0 (by wr_omega) ptRect ptRef ptCyc)
   generalize hRD : lpRunRectDesc z.I z.st ptRect = RD at *
   generalize hFD : lpRunRefBandDesc z.I z.st ptRef = FD at *
   generalize hYD : lpRunCyclesDesc z.I z.st ptCyc = YD at *
@@ -199,6 +199,8 @@ public theorem lpRunSpheresDescAt_meets {w : ℕ} {p : Program} {fn sdF tailF : 
   sep_step from x0
   sep_step from x1
   rw [← e0, ← e1] at hq
+  -- keep folded bound for return postcondition
+  have hq_fold := hq
   unfold lpRunBandSpace at hq
   sep_step from (h0, h1)
   sep_apply (lpRunDA_join pd _ _ _ (by simp [lpRunSphDesc]) (by simp [lpRunSphDesc]))
@@ -206,7 +208,7 @@ public theorem lpRunSpheresDescAt_meets {w : ℕ} {p : Program} {fn sdF tailF : 
   · unfold lpRunSpheresDescWords
     rw [hx0, hx1, e0, e1]
   · subst hRD hFD hYD hE
-    rw [lpRunSphSt_split z 0 (by omega)]
+    rw [lpRunSphSt_split z 0 (by wr_omega)]
     sep_entail
     norm_num [lpRunSpheresSphDescCost, lpRunSpheresDescTailCost]
   · rw [lpRunBandSpace, e0, e1]

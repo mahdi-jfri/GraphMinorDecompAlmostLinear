@@ -57,7 +57,7 @@ theorem length_flatPairs (ps : List (ℕ × ℕ)) : (flatPairs ps).length = ps.l
   | cons p ps ih =>
     simp only [flatPairs, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem flatPairs_append (ps qs : List (ℕ × ℕ)) :
     flatPairs (ps ++ qs) = flatPairs ps ++ flatPairs qs := by
@@ -78,7 +78,7 @@ theorem length_cliqueRowFlat (n i t : ℕ) : (cliqueRowFlat n i t).length = t + 
     simp only [cliqueRowFlat, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem cliqueRowFlat_succ (n i t : ℕ) :
     cliqueRowFlat n i (t + 1) = cliqueRowFlat n i t ++ [n + i, n + i + 1 + t] := by
@@ -119,7 +119,7 @@ theorem length_joinRowFlat (v : ℕ) (Ω : List ℕ) :
   | cons u us ih =>
     simp only [joinRowFlat, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem joinRowFlat_take_succ (v : ℕ) {Ω : List ℕ} {p : ℕ} (hp : p < Ω.length) :
     joinRowFlat v (Ω.take (p + 1)) = joinRowFlat v (Ω.take p) ++ [v, Ω[p]] := by
@@ -146,27 +146,27 @@ theorem joinPrefix_full (n k : ℕ) (Ω : List ℕ) : joinPrefix n Ω k = joinEd
 private lemma list_set_two {xs ys : List ℕ} {a b : ℕ} {k : ℕ}
     (hk : k + 2 ≤ ys.length) (hxs : xs.length = k) :
     ((xs ++ ys.drop k).set k a).set (k + 1) b = (xs ++ [a, b]) ++ ys.drop (k + 2) := by
-  refine List.ext_getElem (by simp [hxs]; omega) fun i hi _ => ?_
+  refine List.ext_getElem (by simp [hxs]; wr_omega) fun i hi _ => ?_
   simp only [List.length_set, List.length_append, List.length_drop, hxs] at hi
   by_cases hi1 : i = k + 1
   · subst hi1
     rw [List.getElem_set_self, List.getElem_append_left (by simp [hxs]),
-      List.getElem_append_right (by omega)]
+      List.getElem_append_right (by wr_omega)]
     simp [hxs]
-  · rw [List.getElem_set_ne (by omega)]
+  · rw [List.getElem_set_ne (by wr_omega)]
     by_cases hi0 : i = k
     · subst hi0
       rw [List.getElem_set_self, List.getElem_append_left (by simp [hxs]),
-        List.getElem_append_right (by omega)]
+        List.getElem_append_right (by wr_omega)]
       simp [hxs]
-    · rw [List.getElem_set_ne (by omega)]
+    · rw [List.getElem_set_ne (by wr_omega)]
       by_cases hilt : i < k
-      · rw [List.getElem_append_left (by omega),
-          List.getElem_append_left (by simp [hxs]; omega),
-          List.getElem_append_left (by omega)]
-      · rw [List.getElem_append_right (by omega), List.getElem_drop,
-          List.getElem_append_right (by simp [hxs]; omega), List.getElem_drop]
-        congr 1; simp [hxs]; omega
+      · rw [List.getElem_append_left (by wr_omega),
+          List.getElem_append_left (by simp [hxs]; wr_omega),
+          List.getElem_append_left (by wr_omega)]
+      · rw [List.getElem_append_right (by wr_omega), List.getElem_drop,
+          List.getElem_append_right (by simp [hxs]; wr_omega), List.getElem_drop]
+        congr 1; simp [hxs]; wr_omega
 
 /-! ## Step 1: Emitting `(augCliqueGraph K Ω k).encode` -/
 
@@ -200,9 +200,9 @@ theorem emitCliqueInner_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list dst (cliqueRowFlat n i t ++ ys.drop (t + t))]⟩
   · have hcl : (cliqueRowFlat n i t).length = t + t := length_cliqueRowFlat n i t
     have hlen : (cliqueRowFlat n i t ++ ys.drop (t + t)).length = ys.length := by
-      rw [List.length_append, hcl, List.length_drop]; omega
+      rw [List.length_append, hcl, List.length_drop]; wr_omega
     sep_run
-    rw [cliqueRowFlat_succ, list_set_two (by omega) hcl, show t + t + 2 = t + 1 + (t + 1) by omega]
+    rw [cliqueRowFlat_succ, list_set_two (by wr_omega) hcl, show t + t + 2 = t + 1 + (t + 1) by wr_omega]
   · rw [show k - (i + 1) + (k - (i + 1)) = ys.length from hys.symm, List.drop_length, List.append_nil]
     sep_run
 
@@ -235,7 +235,7 @@ private lemma cliquePrefix_length_le {n k r : ℕ} (hr : r ≤ k) :
       ((List.range k).drop r).flatMap (fun i => ((List.range k).drop (i + 1)).map fun j => (n + i, n + j)) := by
     unfold cliqueEdges cliquePrefix
     rw [← List.flatMap_append, ← hrange]
-  rw [h, List.length_append]; omega
+  rw [h, List.length_append]; wr_omega
 
 private lemma list_prepend_nil_top (a : ℕ) (xs : List ℕ) :
     Assn.list a xs = Assn.list a [] * Assn.list a xs := by
@@ -258,10 +258,10 @@ theorem emitCliqueEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
   · have hik : i < k := hcond
     have hpre_le : (flatPairs (cliquePrefix n k i)).length ≤ ys.length := by
       rw [hys, length_flatPairs, length_flatPairs]
-      have := cliquePrefix_length_le (n := n) (k := k) hik.le; omega
+      have := cliquePrefix_length_le (n := n) (k := k) hik.le; wr_omega
     have hsucc_le : (flatPairs (cliquePrefix n k (i + 1))).length ≤ ys.length := by
       rw [hys, length_flatPairs, length_flatPairs]
-      have := cliquePrefix_length_le (n := n) (k := k) (by omega : i + 1 ≤ k); omega
+      have := cliquePrefix_length_le (n := n) (k := k) (by wr_omega : i + 1 ≤ k); wr_omega
     have hstep_len : (flatPairs (cliquePrefix n k (i + 1))).length =
         (flatPairs (cliquePrefix n k i)).length + ((k - (i + 1)) + (k - (i + 1))) := by
       simp only [cliquePrefix_succ, flatPairs_append, List.length_append, length_flatPairs,
@@ -271,7 +271,7 @@ theorem emitCliqueEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
     have hsplit : ys.drop dlen = (ys.drop dlen).take slen ++ ys.drop (dlen + slen) := by
       rw [← List.drop_drop, List.take_append_drop]
     have htake_len : ((ys.drop dlen).take slen).length = slen := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; wr_omega
     sep_apply (congrArg (Assn.list (dst + dlen)) hsplit)
     sep_apply Assn.list_append (dst + dlen) ((ys.drop dlen).take slen) (ys.drop (dlen + slen))
     sep_step -- pos := innerP(n, i, k, pos)
@@ -280,7 +280,7 @@ theorem emitCliqueEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
       (flatPairs (((List.range k).drop (i + 1)).map fun j => (n + i, n + j)))).symm
     rw [← flatPairs_append, ← cliquePrefix_succ]
     sep_step -- i := i + 1
-  · have hik : i = k := by omega
+  · have hik : i = k := by wr_omega
     subst hik
     rw [cliquePrefix_full, ← hys, List.drop_length]
     sep_run
@@ -315,10 +315,10 @@ theorem emitJoinInner_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hjl : (joinRowFlat v (Ω.take p)).length = p + p := by
       rw [length_joinRowFlat, List.length_take, Nat.min_eq_left hhi.le]
     have hlen : (joinRowFlat v (Ω.take p) ++ ys.drop (p + p)).length = ys.length := by
-      rw [List.length_append, hjl, List.length_drop]; omega
+      rw [List.length_append, hjl, List.length_drop]; wr_omega
     sep_run
-    rw [joinRowFlat_take_succ v hhi, list_set_two (by omega) hjl,
-      show p + p + 2 = p + 1 + (p + 1) by omega]
+    rw [joinRowFlat_take_succ v hhi, list_set_two (by wr_omega) hjl,
+      show p + p + 2 = p + 1 + (p + 1) by wr_omega]
   · rw [List.take_length, show Ω.length + Ω.length = ys.length from hys.symm,
       List.drop_length, List.append_nil]
     sep_run
@@ -369,11 +369,11 @@ theorem emitJoinEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
     have hpre_le : (flatPairs (joinPrefix n Ω i)).length ≤ ys.length := by
       rw [hys, length_flatPairs, length_flatPairs, length_joinPrefix, length_joinEdges]
       have : i * Ω.length ≤ k * Ω.length := Nat.mul_le_mul_right _ hik.le
-      omega
+      wr_omega
     have hsucc_le : (flatPairs (joinPrefix n Ω (i + 1))).length ≤ ys.length := by
       rw [hys, length_flatPairs, length_flatPairs, length_joinPrefix, length_joinEdges]
       have : (i + 1) * Ω.length ≤ k * Ω.length := Nat.mul_le_mul_right _ hik
-      omega
+      wr_omega
     have hstep_len : (flatPairs (joinPrefix n Ω (i + 1))).length =
         (flatPairs (joinPrefix n Ω i)).length + (Ω.length + Ω.length) := by
       simp only [joinPrefix_succ, flatPairs_append, List.length_append, length_flatPairs,
@@ -383,7 +383,7 @@ theorem emitJoinEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
     have hsplit : ys.drop dlen = (ys.drop dlen).take slen ++ ys.drop (dlen + slen) := by
       rw [← List.drop_drop, List.take_append_drop]
     have htake_len : ((ys.drop dlen).take slen).length = slen := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; wr_omega
     sep_apply (congrArg (Assn.list (dst + dlen)) hsplit)
     sep_apply Assn.list_append (dst + dlen) ((ys.drop dlen).take slen) (ys.drop (dlen + slen))
     sep_step -- pos := innerP(n + i, om, omLen, pos)
@@ -392,7 +392,7 @@ theorem emitJoinEdges_meets {w : ℕ} {p : Program} {f innerP : ℕ}
       (flatPairs (Ω.map fun u => (n + i, u)))).symm
     rw [← flatPairs_append, ← joinPrefix_succ]
     sep_step -- i := i + 1
-  · have hik : i = k := by omega
+  · have hik : i = k := by wr_omega
     subst hik
     rw [joinPrefix_full, ← hys, List.drop_length]
     sep_run
@@ -446,7 +446,7 @@ theorem emitAugGraph_meets {w : ℕ} {p : Program} {f copyP clqP joinP : ℕ}
   have hlen_K' : (augCliqueGraph K Ω k).encode.length =
       2 + (flatPairs K.edges).length + (flatPairs (cliqueEdges K.n k)).length +
       (flatPairs (joinEdges K.n k Ω)).length := by
-    rw [hK'enc]; simp [List.length_append]; omega
+    rw [hK'enc]; simp [List.length_append]; wr_omega
   have hlenE : (flatPairs K.edges).length = K.m + K.m := length_flatPairs K.edges
   have hlenC : (flatPairs (cliqueEdges K.n k)).length =
       k * (k - 1) / 2 + k * (k - 1) / 2 := by
@@ -467,10 +467,10 @@ theorem emitAugGraph_meets {w : ℕ} {p : Program} {f copyP clqP joinP : ℕ}
       Assn.list (dst + 2) ((ys.drop 2).take l1) *
       Assn.list (dst + 2 + l1) ((ys.drop (2 + l1)).take l2) *
       Assn.list (dst + 2 + l1 + l2) (ys.drop (2 + l1 + l2)) := by
-    have ht0 : (ys.take 2).length = 2 := by rw [List.length_take]; omega
-    have ht1 : ((ys.drop 2).take l1).length = l1 := by rw [List.length_take, List.length_drop]; omega
+    have ht0 : (ys.take 2).length = 2 := by rw [List.length_take]; wr_omega
+    have ht1 : ((ys.drop 2).take l1).length = l1 := by rw [List.length_take, List.length_drop]; wr_omega
     have ht2 : ((ys.drop (2 + l1)).take l2).length = l2 := by
-      rw [List.length_take, List.length_drop]; omega
+      rw [List.length_take, List.length_drop]; wr_omega
     have heq : ys = ys.take 2 ++ (ys.drop 2).take l1 ++ (ys.drop (2 + l1)).take l2 ++
         ys.drop (2 + l1 + l2) := by
       rw [List.append_assoc, List.append_assoc, ← List.drop_drop (i := l2) (j := 2 + l1),
@@ -479,17 +479,17 @@ theorem emitAugGraph_meets {w : ℕ} {p : Program} {f copyP clqP joinP : ℕ}
     conv_lhs => rw [heq]
     rw [Assn.list_append, Assn.list_append, Assn.list_append]
     simp only [List.length_append, ht0, ht1, ht2, Nat.add_assoc]
-  have ht0 : (ys.take 2).length = 2 := by rw [List.length_take]; omega
-  have ht1 : ((ys.drop 2).take l1).length = l1 := by rw [List.length_take, List.length_drop]; omega
+  have ht0 : (ys.take 2).length = 2 := by rw [List.length_take]; wr_omega
+  have ht1 : ((ys.drop 2).take l1).length = l1 := by rw [List.length_take, List.length_drop]; wr_omega
   have ht2 : ((ys.drop (2 + l1)).take l2).length = l2 := by
-    rw [List.length_take, List.length_drop]; omega
-  have ht3 : (ys.drop (2 + l1 + l2)).length = l3 := by rw [List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
+  have ht3 : (ys.drop (2 + l1 + l2)).length = l3 := by rw [List.length_drop]; wr_omega
   sep_apply hys_split
   have hm'_eq : (augCliqueGraph K Ω k).m = K.m + k * (k - 1) / 2 + k * Ω.length :=
     augCliqueGraph_m K Ω k
   have hk_mul : k * (k - 1) ≤ k * k := Nat.mul_le_mul_left k (Nat.sub_le k 1)
   have hkmul_lt : k * (k - 1) < 2 ^ w := lt_of_le_of_lt hk_mul hkk
-  have hkom_lt : k * Ω.length < 2 ^ w := by omega
+  have hkom_lt : k * Ω.length < 2 ^ w := by wr_omega
   sep_step -- n := mem[g]
   have hn_eq : n = K.n := by simpa using hn
   subst hn_eq
@@ -526,7 +526,7 @@ theorem emitAugGraph_meets {w : ℕ} {p : Program} {f copyP clqP joinP : ℕ}
     simp only [List.length_append, h2l, l1, l2, ← Nat.add_assoc]
   sep_apply hK'reasm
   sep_run
-  simp only [emitAugGraphCost, hlenE]; push_cast; omega
+  simp only [emitAugGraphCost, hlenE]; push_cast; wr_omega
 
 /-! ## Step 2: Scanning `D.encode` to locate the unique bag containing `freshClique n k` -/
 
@@ -575,8 +575,8 @@ theorem scanBagState_spec {n k t1 : ℕ} {st0 b : List ℕ}
     refine ⟨hst_len, fun x hx => Nat.le_of_lt (hst_lt x hx), fun idx hidx => ?_, by simp [scanBagState]⟩
     simp only [List.not_mem_nil, iff_false]
     have hmem : st0.getD idx 0 ∈ st0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.getElem_mem (by omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.getElem_mem (by wr_omega)
     exact Nat.ne_of_lt (hst_lt _ hmem)
   | append_singleton bs u ih =>
     have hbs_lt : ∀ v ∈ bs, v < n + k := fun v hv => hb_lt v (by simp [hv])
@@ -589,7 +589,7 @@ theorem scanBagState_spec {n k t1 : ℕ} {st0 b : List ℕ}
         else (res.1, res.2) := by
       rw [scanBagState, List.foldl_append]; rfl
     rw [hstep]
-    set res := scanBagState n t1 st0 bs
+    wr_set res := scanBagState n t1 st0 bs
     have hih := ih hbs_lt
     have hlen : res.1.length = k := hih.1
     have hle : ∀ x ∈ res.1, x ≤ t1 := hih.2.1
@@ -598,8 +598,8 @@ theorem scanBagState_spec {n k t1 : ℕ} {st0 b : List ℕ}
     dsimp only
     by_cases hnu : n ≤ u
     · simp only [hnu, ↓reduceIte]
-      have hidx : u - n < k := by omega
-      have hadd : n + (u - n) = u := by omega
+      have hidx : u - n < k := by wr_omega
+      have hadd : n + (u - n) = u := by wr_omega
       by_cases hseen : res.1.getD (u - n) 0 = t1
       · simp only [beq_iff_eq, hseen, ↓reduceIte]
         have hu_bs : u ∈ bs := by rw [← hadd]; exact (hiff (u - n) hidx).mp hseen
@@ -623,15 +623,15 @@ theorem scanBagState_spec {n k t1 : ℕ} {st0 b : List ℕ}
           rw [List.mem_append, List.mem_singleton]
           by_cases hiu : idx = u - n
           · subst hiu
-            rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_self (by omega)]
+            rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_self (by wr_omega)]
             simp [hadd]
-          · rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_ne (by omega),
-              ← List.getD_eq_getElem _ 0 (by omega), hiff idx hi]
+          · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_ne (by wr_omega),
+              ← List.getD_eq_getElem _ 0 (by wr_omega), hiff idx hi]
             constructor
             · exact Or.inl
             · rintro (hm | heq)
               · exact hm
-              · omega
+              · wr_omega
         · have hu_fresh : u ∈ freshClique n k := mem_freshClique_iff.mpr ⟨hnu, hu_lt⟩
           have hnot_mem : u ∉ bs.toFinset ∩ freshClique n k := by
             simp [hu_not_bs]
@@ -652,7 +652,7 @@ theorem scanBagState_spec {n k t1 : ℕ} {st0 b : List ℕ}
       have hu_not_fresh : u ∉ freshClique n k := fun hq => hnu (mem_freshClique_iff.mp hq).1
       refine ⟨hlen, hle, fun idx hi => ?_, ?_⟩
       · rw [hiff idx hi, List.mem_append, List.mem_singleton]
-        exact ⟨Or.inl, fun h => h.elim id (fun heq => by omega)⟩
+        exact ⟨Or.inl, fun h => h.elim id (fun heq => by wr_omega)⟩
       · rw [hcard]
         congr 1; ext x
         simp only [Finset.mem_inter, List.mem_toFinset, List.mem_append, List.mem_singleton]
@@ -722,19 +722,19 @@ theorem scanOneBag_meets {w : ℕ} {p : Program} {f : ℕ}
     subst hub
     sep_step -- if u < n
     · -- branch `u < n`
-      have hnot : ¬ n ≤ b[j] := by omega
+      have hnot : ¬ n ≤ b[j] := by wr_omega
       sep_run
       all_goals (rw [htake_succ]; simp [hnot])
     · -- branch `n ≤ u`
-      have hge : n ≤ b[j] := by omega
-      have hidx_lt : b[j] - n < k := by omega
+      have hge : n ≤ b[j] := by wr_omega
+      have hidx_lt : b[j] - n < k := by wr_omega
       by_cases hseen : (scanBagState n t1 st0 (b.take j)).1.getD (b[j] - n) 0 = t1
-      · have hget_eq : (scanBagState n t1 st0 (b.take j)).1[b[j] - n]'(by omega) = t1 := by
-          rwa [List.getD_eq_getElem _ _ (by omega)] at hseen
+      · have hget_eq : (scanBagState n t1 st0 (b.take j)).1[b[j] - n]'(by wr_omega) = t1 := by
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hseen
         sep_run
         all_goals (rw [htake_succ]; simp only [hge, ↓reduceIte, beq_iff_eq, hseen])
-      · have hget_ne : (scanBagState n t1 st0 (b.take j)).1[b[j] - n]'(by omega) ≠ t1 := by
-          rwa [List.getD_eq_getElem _ _ (by omega)] at hseen
+      · have hget_ne : (scanBagState n t1 st0 (b.take j)).1[b[j] - n]'(by wr_omega) ≠ t1 := by
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hseen
         have hcnt_lt : (scanBagState n t1 st0 (b.take j)).2 < k := by
           have hbt1_lt : ∀ v ∈ b.take (j + 1), v < n + k :=
             fun v hv => hb_lt v (List.mem_of_mem_take hv)
@@ -745,11 +745,11 @@ theorem scanOneBag_meets {w : ℕ} {p : Program} {f : ℕ}
           have hle1 : (scanBagState n t1 st0 (b.take (j + 1))).2 ≤ k := by
             rw [hcard1]
             exact (Finset.card_le_card Finset.inter_subset_right).trans_eq (card_freshClique n k)
-          omega
+          wr_omega
         sep_run
         · rw [htake_succ]; simp only [hge, ↓reduceIte, beq_iff_eq, hseen]; rw [hidx]
         · rw [htake_succ]; simp only [hge, ↓reduceIte, beq_iff_eq, hseen]; exact hcnt
-  · have hjeq : j = b.length := by omega
+  · have hjeq : j = b.length := by wr_omega
     subst hjeq
     rw [List.take_length]
     obtain ⟨_, _, _, hcard⟩ := scanBagState_spec hst_len hst_lt hb_lt
@@ -766,7 +766,7 @@ theorem bagOffset_succ {bags : List (List ℕ)} {t : ℕ} (ht : t < bags.length)
   simp only [bagOffset, List.take_add_one, List.getElem?_eq_getElem ht, Option.toList_some,
     List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append,
     encList, List.length_cons]
-  omega
+  wr_omega
 
 theorem bags_flatMap_split {bags : List (List ℕ)} {t : ℕ} (ht : t < bags.length) :
     (bags.drop t).flatMap encList =
@@ -777,7 +777,7 @@ theorem bagOffset_le_encLists {bags : List (List ℕ)} {t : ℕ} (_ht : t ≤ ba
     bagOffset bags t ≤ (bags.flatMap encList).length := by
   have h : bags.flatMap encList = (bags.take t).flatMap encList ++ (bags.drop t).flatMap encList := by
     rw [← List.flatMap_append, List.take_append_drop]
-  rw [h, List.length_append]; unfold bagOffset; omega
+  rw [h, List.length_append]; unfold bagOffset; wr_omega
 
 /-- Pure cost budget left for bags `t, …, bags.length - 1`: `((bags.drop t).flatMap encList).length`. -/
 def bagsRemLen (bags : List (List ℕ)) (t : ℕ) : ℕ :=
@@ -785,7 +785,7 @@ def bagsRemLen (bags : List (List ℕ)) (t : ℕ) : ℕ :=
 
 theorem bagsRemLen_succ {bags : List (List ℕ)} {t : ℕ} (ht : t < bags.length) :
     bagsRemLen bags t = (1 + bags[t].length) + bagsRemLen bags (t + 1) := by
-  simp only [bagsRemLen, bags_flatMap_split ht, List.length_append, List.length_cons]; omega
+  simp only [bagsRemLen, bags_flatMap_split ht, List.length_append, List.length_cons]; wr_omega
 
 /-- Scan all bags in `D.encode` at `outPtr` to locate the address of the unique bag `tStar`
 containing `freshClique n k`. Returns `outPtr + 1 + bagOffset D.bags tStar`. -/
@@ -862,7 +862,7 @@ theorem findCliqueBag_meets {w : ℕ} {p : Program} {f scanP : ℕ}
   sep_enter ⟨D, n, k, tStar⟩ with hk htStar hall_lt hsubStar huniq hDk hk_lt hout_lt hw1
   have henc_eq := treeDecomp_encode_split D
   have hlen_enc : D.encode.length = 1 + (D.bags.flatMap encList).length + (encPairs D.treeEdges).length := by
-    rw [henc_eq]; simp [List.length_append]; omega
+    rw [henc_eq]; simp [List.length_append]; wr_omega
   sep_apply list_split_td_encode outPtr D
   sep_apply list_prepend_nil (outPtr + 1) (D.bags.flatMap encList)
   sep_run -- numBags, pos, found, t
@@ -884,7 +884,7 @@ theorem findCliqueBag_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     have hrem := bagsRemLen_succ ht_bags
     have hoff_succ := bagOffset_succ ht_bags
     have hoff_le : bagOffset D.bags (t + 1) ≤ (D.bags.flatMap encList).length :=
-      bagOffset_le_encLists (by omega)
+      bagOffset_le_encLists (by wr_omega)
     have hst_lt_succ : ∀ x ∈ st, x < t + 1 := fun x hx => Nat.lt_succ_of_le (hinv_2 x hx)
     have hbag_lt : ∀ u ∈ D.bags[t], u < n + k := hall_lt ⟨t, ht⟩
     have hbag_eq : D.bag t = D.bags[t].toFinset := by
@@ -917,7 +917,7 @@ theorem findCliqueBag_meets {w : ℕ} {p : Program} {f scanP : ℕ}
       sep_step -- pos := pos + 1 + blen
       sep_apply bag_take_append outPtr D.bags ht_bags
       sep_step -- t := t + 1 (end of while body)
-  · have ht_eq : t = D.k := by omega
+  · have ht_eq : t = D.k := by wr_omega
     subst ht_eq
     have hfound : found = outPtr + 1 + bagOffset D.bags tStar := hinv_3 htStar
     have hdrop_nil : (D.bags.drop D.k).flatMap encList = [] := by
@@ -930,7 +930,7 @@ theorem findCliqueBag_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     sep_run
   · simp only [bagOffset_zero, Nat.add_zero, List.drop_zero, bagsRemLen]
     sep_entail
-  · intro x hx; simp only [List.mem_replicate] at hx; omega
+  · intro x hx; simp only [List.mem_replicate] at hx; wr_omega
 
 /-! ## Step 3: Extracting the mark array `M_R` of `R = D.bag tStar \ freshClique n k` -/
 
@@ -953,7 +953,7 @@ theorem markBagPrefix_spec (n : ℕ) (b : List ℕ) :
   induction b using List.reverseRecOn with
   | nil =>
     refine ⟨List.length_replicate, fun u hu => ?_⟩
-    rw [markBagPrefix_nil, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_replicate]
+    rw [markBagPrefix_nil, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_replicate]
     simp
   | append_singleton bs x ih =>
     have hstep : markBagPrefix n (List.replicate n 0) (bs ++ [x]) =
@@ -961,7 +961,7 @@ theorem markBagPrefix_spec (n : ℕ) (b : List ℕ) :
         else markBagPrefix n (List.replicate n 0) bs := by
       simp [markBagPrefix, List.foldl_append]
     rw [hstep]
-    set M := markBagPrefix n (List.replicate n 0) bs
+    wr_set M := markBagPrefix n (List.replicate n 0) bs
     have hlen : M.length = n := ih.1
     have hiff : ∀ u < n, M.getD u 0 ≠ 0 ↔ u ∈ bs := ih.2
     by_cases hxn : x < n
@@ -971,10 +971,10 @@ theorem markBagPrefix_spec (n : ℕ) (b : List ℕ) :
       rw [List.mem_append, List.mem_singleton]
       by_cases hux : u = x
       · subst hux
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_self (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_self (by wr_omega)]
         simp
-      · rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega), hiff u hu]
+      · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega), hiff u hu]
         simp [hux]
     · simp only [hxn, ↓reduceIte]
       refine ⟨hlen, fun u hu => ?_⟩
@@ -983,7 +983,7 @@ theorem markBagPrefix_spec (n : ℕ) (b : List ℕ) :
       · exact Or.inl
       · rintro (hm | rfl)
         · exact hm
-        · omega
+        · wr_omega
 
 /-- Mark every vertex `u < n` occurring in the encoded bag `b.length :: b` at `bagPtr` by setting
 `mem[marks + u] := 1`. -/
@@ -1030,8 +1030,8 @@ theorem extractBagMarks_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_run
       rw [hsucc, ← hub]; simp [hcond_1]
     · sep_run
-      rw [hsucc, ← hub]; simp [show ¬ u < n by omega]
-  · have hjeq : j = b.length := by omega
+      rw [hsucc, ← hub]; simp [show ¬ u < n by wr_omega]
+  · have hjeq : j = b.length := by wr_omega
     subst hjeq
     rw [List.take_length]
     sep_run
@@ -1121,11 +1121,11 @@ private lemma linkedBag_fit_bounds {C : ℕ → ℕ} {C' k hp r w : ℕ} {K : Gr
     (hhpfit : hp + linkedBagTimeConst C C' k * (K.size + 1) + r < 2 ^ w) :
     2 < 2 ^ w ∧ k * k < 2 ^ w ∧ k < 2 ^ w ∧ K.n + k < 2 ^ w := by
   have h1 : k * k + 3 * k + 4 ≤ linkedBagTimeConst C C' k := by
-    unfold linkedBagTimeConst; omega
+    unfold linkedBagTimeConst; wr_omega
   have h2 : (k * k + 3 * k + 4) * (K.n + K.m + 1) ≤ linkedBagTimeConst C C' k * (K.size + 1) :=
     Nat.mul_le_mul_right _ h1
-  have h3 : K.n + k * k + 3 * k + 4 ≤ (k * k + 3 * k + 4) * (K.n + K.m + 1) := by nlinarith
-  omega
+  have h3 : K.n + k * k + 3 * k + 4 ≤ (k * k + 3 * k + 4) * (K.n + K.m + 1) := by wr_nlinarith
+  wr_omega
 
 private lemma free_eq_list (a n : ℕ) : Assn.free a n = Assn.list a (List.replicate n 0) := rfl
 
@@ -1174,33 +1174,33 @@ private lemma linkedBag_budget_bounds {K : Graph} {Ω : List ℕ} {k C_k C' : �
     rw [augCliqueGraph_m]
     have h1 : k * (k - 1) / 2 ≤ k * k := by
       have : k * (k - 1) ≤ k * k := Nat.mul_le_mul_left k (Nat.sub_le k 1)
-      omega
+      wr_omega
     have h2 : k * Ω.length ≤ k * K.n := Nat.mul_le_mul_left k hΩlen
-    omega
+    wr_omega
   have hK'len : (augCliqueGraph K Ω k).encode.length = 2 + 2 * (augCliqueGraph K Ω k).m :=
     graph_encode_length (augCliqueGraph K Ω k)
   have hsz : K.size = K.n + K.m := rfl
   have hlen'_le : (augCliqueGraph K Ω k).encode.length ≤ (2 * k * k + 2 * k + 2) * (K.size + 1) := by
-    rw [hK'len, hsz]; nlinarith
+    rw [hK'len, hsz]; wr_nlinarith
   have hbud_le : leanBudget C_k C' (augCliqueGraph K Ω k) ≤
       (C_k * (k + 1) + C' * (k * k + k + 1)) * (K.size + 1) := by
     unfold leanBudget
     have hK'n : (augCliqueGraph K Ω k).n = K.n + k := rfl
     have h1 : C_k * (K.n + k + 1) ≤ C_k * (k + 1) * (K.n + K.m + 1) := by
-      have : K.n + k + 1 ≤ (k + 1) * (K.n + K.m + 1) := by nlinarith
+      have : K.n + k + 1 ≤ (k + 1) * (K.n + K.m + 1) := by wr_nlinarith
       rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left C_k this
     have h2 : C' * ((augCliqueGraph K Ω k).m + 1) ≤ C' * (k * k + k + 1) * (K.n + K.m + 1) := by
-      have : (augCliqueGraph K Ω k).m + 1 ≤ (k * k + k + 1) * (K.n + K.m + 1) := by nlinarith
+      have : (augCliqueGraph K Ω k).m + 1 ≤ (k * k + k + 1) * (K.n + K.m + 1) := by wr_nlinarith
       rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left C' this
-    rw [hK'n, hsz, Nat.add_mul]; omega
+    rw [hK'n, hsz, Nat.add_mul]; wr_omega
   have hemit_le : emitAugGraphCost K.m Ω.length k ≤ (45 * k * k + 155 * k + 174) * (K.size + 1) := by
-    unfold emitAugGraphCost; rw [hsz]; nlinarith
+    unfold emitAugGraphCost; rw [hsz]; wr_nlinarith
   have hT : linkedBagTimeConst (fun _ => C_k) C' k * (K.size + 1) =
       (200 * (C_k * (k + 1) + C' * (k * k + k + 1) + k * k + 3 * k + 4) + 300) *
       (K.size + 1) := rfl
   refine ⟨hK'm, hlen'_le, hbud_le, hemit_le, ?_, ?_⟩
-  · rw [hT]; nlinarith
-  · rw [hT]; nlinarith
+  · rw [hT]; wr_nlinarith
+  · rw [hT]; wr_nlinarith
 
 private lemma linkedBag_workspace_block_list {hp outPtr v1 k : ℕ} {l1 l2 : List ℕ}
     (h1 : hp + 2 + l1.length + 2 ≤ outPtr) (h2 : outPtr + l2.length ≤ v1) :
@@ -1230,17 +1230,17 @@ private lemma linkedBag_workspace_block_list {hp outPtr v1 k : ℕ} {l1 l2 : Lis
     apply Assn.mul_le_mul_of_le _ block_of_pt
     exact Assn.mul_le_mul_of_le (Assn.list_le_block rfl) block_of_pt
   refine le_trans hstep1 (le_of_eq ?_)
-  rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-      block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-  congr 1; omega
+  rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+      block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma td_k_le_encode_length (D : TreeDecomp) : D.k ≤ D.encode.length := by
   rw [treeDecomp_encode_split D]; simp only [List.length_append, List.length_cons, List.length_nil]
   have hfm : D.bags.length ≤ (D.bags.flatMap encList).length := by
     induction D.bags with
     | nil => simp
-    | cons b bs ih => simp [encList]; omega
-  change D.bags.length ≤ _; omega
+    | cons b bs ih => simp [encList]; wr_omega
+  change D.bags.length ≤ _; wr_omega
 
 theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
     {p : Program} {f emitP leanP findP extP : ℕ}
@@ -1262,15 +1262,15 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
     graph_encode_length (augCliqueGraph K Ω k)
   have htLb_eq : linkedBagTimeConst (fun _ => C k) C' k = linkedBagTimeConst C C' k := rfl
   rw [htLb_eq] at hspace_le htime_le
-  have hm'_lt : (augCliqueGraph K Ω k).m < 2 ^ w := by omega
+  have hm'_lt : (augCliqueGraph K Ω k).m < 2 ^ w := by wr_omega
   generalize hT_def : linkedBagTimeConst C C' k * (K.size + 1) = T at *
   let rem1 := T - (2 + (augCliqueGraph K Ω k).encode.length + leanBudget (C k) C' (augCliqueGraph K Ω k))
-  have hrem1_ge : k + K.n ≤ rem1 := by omega
+  have hrem1_ge : k + K.n ≤ rem1 := by wr_omega
   have hfree_eq : T + r = 2 + ((augCliqueGraph K Ω k).encode.length +
-      (leanBudget (C k) C' (augCliqueGraph K Ω k) + (rem1 + r))) := by omega
-  have hlean_fit1 : hp + 2 + (augCliqueGraph K Ω k).encode.length < 2 ^ w := by omega
+      (leanBudget (C k) C' (augCliqueGraph K Ω k) + (rem1 + r))) := by wr_omega
+  have hlean_fit1 : hp + 2 + (augCliqueGraph K Ω k).encode.length < 2 ^ w := by wr_omega
   have hlean_fit2 : hp + 2 + (augCliqueGraph K Ω k).encode.length +
-      leanBudget (C k) C' (augCliqueGraph K Ω k) + (rem1 + r) < 2 ^ w := by omega
+      leanBudget (C k) C' (augCliqueGraph K Ω k) + (rem1 + r) < 2 ^ w := by wr_omega
   sep_apply (congrArg (Assn.free hp) hfree_eq)
   sep_apply free_split hp 2 ((augCliqueGraph K Ω k).encode.length +
     (leanBudget (C k) C' (augCliqueGraph K Ω k) + (rem1 + r)))
@@ -1287,7 +1287,7 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
   sep_apply (Assn.list_append g [K.n] (K.m :: flatPairs K.edges)).symm
   rw [← hKenc_head]
   have hg2 : g + 2 < 2 ^ w := by
-    have := graph_encode_length K; omega
+    have := graph_encode_length K; wr_omega
   sep_step from (K, Ω, k, List.replicate (augCliqueGraph K Ω k).encode.length 0) -- len := emitP(...)
   subst hlen
   sep_step -- h1 := hp + 2 + len
@@ -1296,9 +1296,9 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
   obtain ⟨⟨tStar, htStar, huniqStar⟩, hlinked_all⟩ := linkedBag_of_isLean hK hΩlt hk hDlean
   have hR_linked : IsLinkedBag K Ω.toFinset (D.bag tStar.1 \ freshClique K.n k) k :=
     hlinked_all tStar htStar
-  have hDenc_le : D.encode.length ≤ leanBudget (C k) C' (augCliqueGraph K Ω k) := by omega
-  have hDk_lt : D.k < 2 ^ w := lt_of_le_of_lt (td_k_le_encode_length D) (by omega)
-  have hout_fit : outPtr + D.encode.length < 2 ^ w := by omega
+  have hDenc_le : D.encode.length ≤ leanBudget (C k) C' (augCliqueGraph K Ω k) := by wr_omega
+  have hDk_lt : D.k < 2 ^ w := lt_of_le_of_lt (td_k_le_encode_length D) (by wr_omega)
+  have hout_fit : outPtr + D.encode.length < 2 ^ w := by wr_omega
   have hStarLt : tStar.1 < D.bags.length := tStar.2
   have hall_lt : ∀ t : Fin D.k, ∀ u ∈ D.bags[t.1]'t.2, u < K.n + k := by
     intro t u hu
@@ -1308,7 +1308,7 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
     exact hDlean.1.2.2.2.2.1 t u hu_bag
   have huniq_nat : ∀ t : Fin D.k, freshClique K.n k ⊆ D.bag t.1 → t.1 = tStar.1 :=
     fun t ht => congrArg Fin.val (huniqStar t ht)
-  have hrem1_eq : rem1 + r = k + (K.n + ((rem1 - (k + K.n)) + r)) := by omega
+  have hrem1_eq : rem1 + r = k + (K.n + ((rem1 - (k + K.n)) + r)) := by wr_omega
   sep_apply (congrArg (Assn.free v1) hrem1_eq)
   sep_apply free_split v1 k (K.n + ((rem1 - (k + K.n)) + r))
   sep_apply free_split (v1 + k) K.n ((rem1 - (k + K.n)) + r)
@@ -1330,11 +1330,11 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
     rw [Assn.list_append, Assn.list_append]
     simp only [List.length_append, List.length_cons, List.length_nil, Nat.zero_add, bagOffset]
     congr 1
-    · congr 1; congr 1; omega
-    · congr 1; omega
+    · congr 1; congr 1; wr_omega
+    · congr 1; wr_omega
   sep_apply hsplit_star_assn
   have hbstar_le : (D.bags[tStar.1]'hStarLt).length ≤ D.encode.length := by
-    rw [hsplit_star]; simp [List.length_append]; omega
+    rw [hsplit_star]; simp [List.length_append]; wr_omega
   sep_step from (D.bags[tStar.1]'hStarLt, K.n) -- x := extP(found, n, marks)
   sep_apply hsplit_star_assn.symm
   sep_step -- mem[hp] := marks
@@ -1351,7 +1351,7 @@ theorem linkedBagMain_meets {w C' : ℕ} {C : ℕ → ℕ}
       TreeDecomp.bag, List.mem_toFinset, List.getD_eq_getElem _ _ hStarLt, hMspec.1]
     constructor
     · rintro ⟨hu, hne⟩
-      exact ⟨(hMspec.2 u hu).mp hne, fun hq => by have := (mem_freshClique_iff.mp hq).1; omega⟩
+      exact ⟨(hMspec.2 u hu).mp hne, fun hq => by have := (mem_freshClique_iff.mp hq).1; wr_omega⟩
     · rintro ⟨hu_mem, hu_notq⟩
       have hu_lt : u < K.n := by
         have := hall_lt tStar u hu_mem

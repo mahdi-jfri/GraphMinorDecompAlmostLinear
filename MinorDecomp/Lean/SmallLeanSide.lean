@@ -31,7 +31,7 @@ lemma slSide_split (h : ℕ) (S A : List ℕ) :
     Assn.list_append, mul_assoc]
   congr 3
   simp only [List.length_cons]
-  omega
+  wr_omega
 
 /-- `slSide` marks `S` at `mS` and `A` at `mR` from the answer `1 :: encList S ++ encList A` at
 `h`. -/

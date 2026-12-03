@@ -355,7 +355,7 @@ lemma we_slot_info {J : Graph} {W_row : RowWitness} {Q u r : ℕ}
       ((elemWallEdgePairs Q).getD ((weIncList Q (elemWallEdgePairs Q).length u)[r]'hr) (0, 0)).2 := by
     rw [we_getD_lt he_lt]; exact ne_of_lt (elemWallEdgePairs_lt (List.getElem_mem he_lt))
   have hsl := hinv.2.2.2.2.2.2.2.1 u hu r hr
-  set eIdx := (weIncList Q (elemWallEdgePairs Q).length u)[r]'hr
+  wr_set eIdx := (weIncList Q (elemWallEdgePairs Q).length u)[r]'hr
   obtain ⟨_, hc1n, hc2n, hc1B, hc2B, _⟩ := hinv.2.2.2.2.2.2.2.2 eIdx he_lt
   refine ⟨he_lt, he_3QQ, hor, hne, hsl.1, hsl.2.1, hsl.2.2, ?_, ?_⟩
   · rw [hsl.2.2]; split_ifs <;> assumption
@@ -428,15 +428,15 @@ lemma we_arm2_update {a1O a1L a2O a2L : List ℕ} {N e0 e1 sd0 sd1 p0 l0 p1 l1 :
   · split_ifs with h0
     · have hs : sd0 = 0 := hsd0.mpr h0
       constructor
-      · dsimp only [a1O2]; rw [we_cond_set_getD (by omega), ite_eq_right (fun h => hne01 h.2)]
+      · dsimp only [a1O2]; rw [we_cond_set_getD (by wr_omega), ite_eq_right (fun h => hne01 h.2)]
         dsimp only [a1O1]; rw [ite_eq_left hs, we_getD_lt (by simp [ha1O, he0]), List.getElem_set_self]
-      · dsimp only [a1L2]; rw [we_cond_set_getD (by omega), ite_eq_right (fun h => hne01 h.2)]
+      · dsimp only [a1L2]; rw [we_cond_set_getD (by wr_omega), ite_eq_right (fun h => hne01 h.2)]
         dsimp only [a1L1]; rw [ite_eq_left hs, we_getD_lt (by simp [ha1L, he0]), List.getElem_set_self]
     · have hs : sd0 ≠ 0 := fun h => h0 (hsd0.mp h)
       constructor
-      · dsimp only [a2O2]; rw [we_cond_set_else_getD (by omega), ite_eq_right (fun h => hne01 h.2)]
+      · dsimp only [a2O2]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right (fun h => hne01 h.2)]
         dsimp only [a2O1]; rw [ite_eq_right hs, we_getD_lt (by simp [ha2O, he0]), List.getElem_set_self]
-      · dsimp only [a2L2]; rw [we_cond_set_else_getD (by omega), ite_eq_right (fun h => hne01 h.2)]
+      · dsimp only [a2L2]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right (fun h => hne01 h.2)]
         dsimp only [a2L1]; rw [ite_eq_right hs, we_getD_lt (by simp [ha2L, he0]), List.getElem_set_self]
   · split_ifs with h1
     · have hs : sd1 = 0 := hsd1.mpr h1
@@ -451,16 +451,16 @@ lemma we_arm2_update {a1O a1L a2O a2L : List ℕ} {N e0 e1 sd0 sd1 p0 l0 p1 l1 :
       exact ⟨rfl, rfl⟩
   · intro idx hidx h0 h1
     constructor
-    · dsimp only [a1O2]; rw [we_cond_set_getD (by omega), ite_eq_right h1]
-      dsimp only [a1O1]; rw [we_cond_set_getD (by omega), ite_eq_right h0]
-    · dsimp only [a1L2]; rw [we_cond_set_getD (by omega), ite_eq_right h1]
-      dsimp only [a1L1]; rw [we_cond_set_getD (by omega), ite_eq_right h0]
+    · dsimp only [a1O2]; rw [we_cond_set_getD (by wr_omega), ite_eq_right h1]
+      dsimp only [a1O1]; rw [we_cond_set_getD (by wr_omega), ite_eq_right h0]
+    · dsimp only [a1L2]; rw [we_cond_set_getD (by wr_omega), ite_eq_right h1]
+      dsimp only [a1L1]; rw [we_cond_set_getD (by wr_omega), ite_eq_right h0]
   · intro idx hidx h0 h1
     constructor
-    · dsimp only [a2O2]; rw [we_cond_set_else_getD (by omega), ite_eq_right h1]
-      dsimp only [a2O1]; rw [we_cond_set_else_getD (by omega), ite_eq_right h0]
-    · dsimp only [a2L2]; rw [we_cond_set_else_getD (by omega), ite_eq_right h1]
-      dsimp only [a2L1]; rw [we_cond_set_else_getD (by omega), ite_eq_right h0]
+    · dsimp only [a2O2]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right h1]
+      dsimp only [a2O1]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right h0]
+    · dsimp only [a2L2]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right h1]
+      dsimp only [a2L1]; rw [we_cond_set_else_getD (by wr_omega), ite_eq_right h0]
 
 lemma we_arm3_update {a1O a1L a2O a2L : List ℕ} {N e0 e1 e2 sd0 sd1 sd2 p0 l0 p1 l1 p2 l2 : ℕ}
     {P0 P1 P2 : Prop} [Decidable P0] [Decidable P1] [Decidable P2]

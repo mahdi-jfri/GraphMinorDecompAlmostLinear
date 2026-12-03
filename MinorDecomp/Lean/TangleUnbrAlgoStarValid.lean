@@ -42,14 +42,14 @@ theorem ConnChipStarInitIn.result_valid {G : HGraph ℕ ℕ} {x : ConnChipStarIn
     (hbound : ∀ v ∈ x.loop.src.toHGraph.verts,
       v < x.vertexLabels.length ∧ (x.result q).vGlob.getD v 0 < (x.result q).capVG) :
     (x.result q).Valid G := by
-  have hm1 : 1 ≤ x.loop.m := by omega
+  have hm1 : 1 ≤ x.loop.m := by wr_omega
   have hcap : (x.result q).capN = x.loop.S.capN := by rw [x.result_eq h]; rfl
   have hflags : ∀ t < (x.result q).capN,
       (x.result q).nActive.getD t 0 = if t ≤ x.loop.m then 1 else 0 := by
     intro t ht
     exact x.result_active h hlabels hzeroA (by rw [← hcap]; exact ht)
   have hact0 : (x.result q).nActive.getD 0 0 = 1 := by
-    rw [x.result_active h hlabels hzeroA (by omega)]
+    rw [x.result_active h hlabels hzeroA (by wr_omega)]
     exact ite_eq_left (Nat.zero_le _)
   have hI := x.result_arenaInv h hqi hfinal
   have hsourceBd : ∀ e < x.loop.m, x.loop.src.toHGraph.bd {e} ⊆ x.loop.src.toHGraph.verts := by
@@ -65,14 +65,14 @@ theorem ConnChipStarInitIn.result_valid {G : HGraph ℕ ℕ} {x : ConnChipStarIn
   have hcenterList := x.result_centerHalfEdges h hS hlabels hN hTE hm1 hzeroP hzeroNx
   exact
     { hfinal with
-      root_lt := by change 0 < x.loop.m+1; omega
+      root_lt := by change 0 < x.loop.m+1; wr_omega
       root_active := hact0
       active_lt := by
         intro t ht ha
         have hb := x.result_active_le h hlabels hzeroA (⟨t,ht,ha⟩ : (x.result q).ActiveNode)
         change t < x.loop.m+1
         change t ≤ x.loop.m at hb
-        omega
+        wr_omega
       active_bin := by
         intro t ht
         rw [hflags t ht]
@@ -82,17 +82,17 @@ theorem ConnChipStarInitIn.result_valid {G : HGraph ℕ ℕ} {x : ConnChipStarIn
       te_valid := by
         intro te hte
         obtain ⟨hpos,hle⟩ := (x.result_isActiveTE_iff h hS hlabels hTE).mp hte
-        obtain ⟨e,rfl⟩ : ∃ e, te = e+1 := ⟨te-1,by omega⟩
-        have he : e < x.loop.m := by omega
+        obtain ⟨e,rfl⟩ : ∃ e, te = e+1 := ⟨te-1,by wr_omega⟩
+        have he : e < x.loop.m := by wr_omega
         dsimp only
         rw [x.result_centerEndpoint h hzeroHN,x.result_leafEndpoint h hS hlabels hTE he,
           x.result_centerOpp h hS hlabels hTE he,x.result_leafOpp h hS hlabels hTE he,
           x.result_centerEdge h hS hlabels hTE he,x.result_leafEdge h hS hlabels hTE he]
         have hleafact : (x.result q).nActive.getD (e+1) 0 = 1 := by
-          rw [x.result_active h hlabels hzeroA (by omega)]
-          exact ite_eq_left (by omega)
-        exact ⟨by change 0 < x.loop.m+1; omega,hact0,
-          by change e+1 < x.loop.m+1; omega,hleafact,by omega,rfl,rfl,rfl,rfl⟩
+          rw [x.result_active h hlabels hzeroA (by wr_omega)]
+          exact ite_eq_left (by wr_omega)
+        exact ⟨by change 0 < x.loop.m+1; wr_omega,hact0,
+          by change e+1 < x.loop.m+1; wr_omega,hleafact,by wr_omega,rfl,rfl,rfl,rfl⟩
       node_dll := fun t ht ha => x.result_node_dll h hS hlabels hN hTE hm1 hzeroA hzeroHN hzeroP hzeroNx ht ha
       isTree := htree
       leaf_flag := by
@@ -102,7 +102,7 @@ theorem ConnChipStarInitIn.result_valid {G : HGraph ℕ ℕ} {x : ConnChipStarIn
         · have hf : (x.result q).nIsLeaf.getD z.1 0 = 0 := by rw [hz,x.result_centerFlag h hzeroIL]
           rw [hf,x.result_degree_le_one_iff h hS hlabels hN hTE hzeroA hzeroHN hm z]
           exact ⟨by simp [hz],Or.inl rfl⟩
-        · obtain ⟨e,he,hze⟩ : ∃ e < x.loop.m, z.1 = e+1 := ⟨z.1-1,by omega,by omega⟩
+        · obtain ⟨e,he,hze⟩ : ∃ e < x.loop.m, z.1 = e+1 := ⟨z.1-1,by wr_omega,by wr_omega⟩
           have hf : (x.result q).nIsLeaf.getD z.1 0 = 1 := by rw [hze,x.result_leafFlag h hS hlabels hN he]
           rw [hf,x.result_degree_le_one_iff h hS hlabels hN hTE hzeroA hzeroHN hm z]
           exact ⟨by simp [hz],Or.inr rfl⟩
@@ -119,8 +119,8 @@ theorem ConnChipStarInitIn.result_valid {G : HGraph ℕ ℕ} {x : ConnChipStarIn
       adh_sll := by
         intro te hte
         obtain ⟨hpos,hle⟩ := (x.result_isActiveTE_iff h hS hlabels hTE).mp hte
-        obtain ⟨e,rfl⟩ : ∃ e, te = e+1 := ⟨te-1,by omega⟩
-        obtain ⟨hs,hl,hn,hb,_⟩ := hadhesion e (by omega)
+        obtain ⟨e,rfl⟩ : ∃ e, te = e+1 := ⟨te-1,by wr_omega⟩
+        obtain ⟨hs,hl,hn,hb,_⟩ := hadhesion e (by wr_omega)
         exact ⟨hs,hl,hn,hb⟩
       arena_edge_of_half := by
         intro z hz a ha

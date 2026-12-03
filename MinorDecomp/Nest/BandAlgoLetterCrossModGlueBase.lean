@@ -158,7 +158,7 @@ theorem lcGlueBaseMod_orientAlign_meets {w : ℕ} {p : Program} {idx : String �
     (hw2 : 2 < 2 ^ w) (hpl : lcGlueBaseMod.Placed p idx) (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "lcOrientAlign") ((lcOrientAlignSpec w).withCost fun x _ =>
       lcOrientAlignCost x.Ω.length x.C.length) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   exact lcOrientAlign_meets (hpl.get (n := "lcOrientAlign") (by simp [lcGlueBaseMod]; rfl))
     (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
     (cropRotateCopy_meets hw1 (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))

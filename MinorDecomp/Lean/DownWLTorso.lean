@@ -34,7 +34,7 @@ theorem arena_isWellLinked_torso (hVA : S.ValidAdh G) {tN : S.ActiveNode}
     (hwl : S.hg.toHGraph.IsWellLinked C) :
     (hVA.1.toSBD.torso tN).IsWellLinked (C.image (arenaEdgeNbr hVA.1 tN ht)) := by
   classical
-  set f := arenaEdgeNbr hVA.1 tN ht
+  wr_set f := arenaEdgeNbr hVA.1 tN ht
   have hinj : Set.InjOn f (C : Set ℕ) :=
     (arenaEdgeNbr_injOn hVA.1 ht).mono (Finset.coe_subset.mpr hC)
   have hlam : ∀ B ⊆ C, S.hg.toHGraph.lam B = (hVA.1.toSBD.torso tN).lam (B.image f) :=
@@ -100,7 +100,7 @@ theorem arena_lam_sdiff_le (hVA : S.ValidAdh G) {tN : S.ActiveNode}
     (ht : 2 ≤ S.activeTree.degree tN) {e₀ : ℕ} (he₀ : e₀ ∈ S.torsoEdgeSet tN.1) :
     S.hg.toHGraph.lam (S.torsoEdgeSet tN.1 \ {e₀}) ≤ hVA.1.toSBD.adhSize := by
   classical
-  set f := arenaEdgeNbr hVA.1 tN ht
+  wr_set f := arenaEdgeNbr hVA.1 tN ht
   have hsub : S.torsoEdgeSet tN.1 \ {e₀} ⊆ S.torsoEdgeSet tN.1 := Finset.sdiff_subset
   change (S.hg.toHGraph.bd _).card ≤ _
   rw [(arena_bd_image_eq_torso_bd hVA ht hsub).2.2.2.1]

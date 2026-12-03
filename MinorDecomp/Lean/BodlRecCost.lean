@@ -45,7 +45,7 @@ lemma brZ_step {R k n n' d : ℕ} (h : n' + d = n) (hd : n ≤ 128 * k ^ 3 * d) 
   subst h
   have := Nat.mul_le_mul_left (brP R k) hd
   unfold brZ
-  nlinarith [this]
+  wr_nlinarith [this]
 
 /-- The recurrence for the cost. -/
 lemma brCost_step {R k n n' d : ℕ} (h : n' + d = n) (hd : n ≤ 128 * k ^ 3 * d) :
@@ -53,7 +53,7 @@ lemma brCost_step {R k n n' d : ℕ} (h : n' + d = n) (hd : n ≤ 128 * k ^ 3 * 
   subst h
   have := Nat.mul_le_mul_left (brS R k) hd
   unfold brCost
-  nlinarith [this]
+  wr_nlinarith [this]
 
 /-- The work area holds the numbers that the first steps of a round need. -/
 lemma brZ_ge {R k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
@@ -65,15 +65,15 @@ lemma brZ_ge {R k n : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ n) :
   have h4 : k * k * k * n ≤ k ^ 3 * (k * (k + R)) * n := by
     have : k * k * k * 1 ≤ k * k * k * (k * (k + R)) :=
       Nat.mul_le_mul_left _ (Nat.one_le_iff_ne_zero.mpr (by positivity))
-    nlinarith
-  nlinarith
+    wr_nlinarith
+  wr_nlinarith
 
 /-! ## Bounds of the parts of one round -/
 
 lemma gsRowCost_mono {a b : ℕ} (h : a ≤ b) : gsRowCost a ≤ gsRowCost b := by
   unfold gsRowCost
   have := Nat.mul_le_mul h (Nat.add_le_add_right (Nat.mul_le_mul_left 70 h) 80)
-  omega
+  wr_omega
 
 lemma gsTrisSum_le (G : Graph) (vl : List ℕ) (k w : ℕ) :
     gsTrisSum G vl k w ≤ w * gsRowCost (4 * k) := by
@@ -83,14 +83,14 @@ lemma gsTrisSum_le (G : Graph) (vl : List ℕ) (k w : ℕ) :
     rw [gsTrisSum_succ, Nat.succ_mul]
     split_ifs with h
     · have := gsRowCost_mono h.2
-      omega
-    · omega
+      wr_omega
+    · wr_omega
 
 lemma gsBuildCost_le (G : Graph) (vl : List ℕ) (k : ℕ) :
     gsBuildCost G vl k ≤ G.n * gsRowCost (4 * k) + 50 * G.n + 110 * G.m + 100 := by
   have := gsTrisSum_le G vl k G.n
   unfold gsBuildCost gsTrisCost
-  omega
+  wr_omega
 
 lemma gsGraph_m_le {G : Graph} (hG : G.IsValid) (vl : List ℕ) (k : ℕ) :
     (gsGraph G vl k).m ≤ 8 * k * G.m + G.m := by
@@ -99,7 +99,7 @@ lemma gsGraph_m_le {G : Graph} (hG : G.IsValid) (vl : List ℕ) (k : ℕ) :
   rw [gsOldP_m] at hO
   have : (gsGraph G vl k).m = (gsTri G vl k).length + (gsOld G vl).length := by
     simp [gsGraph, Graph.m]
-  omega
+  wr_omega
 
 /-- The cost of Lemma 5.8. -/
 lemma mosCost_le {G : Graph} (hG : G.IsValid) {k : ℕ} (hk : 1 ≤ k) (hn : 1 ≤ G.n)
@@ -112,7 +112,7 @@ lemma mosCost_le {G : Graph} (hG : G.IsValid) {k : ℕ} (hk : 1 ≤ k) (hn : 1 �
   have hkkn : k * G.n ≤ k * (k * G.n) := Nat.le_mul_of_pos_left _ hk
   unfold mosCost mosStarCost incBuildCost niSparsifierCost mosY niSparsifierTank
   unfold gsRowCost at hb
-  nlinarith
+  wr_nlinarith
 
 /-- The facts on `n`, `m` and `k` that the bounds use. -/
 structure RoundOk (k n m : ℕ) : Prop where
@@ -141,11 +141,11 @@ def bmC (R k n m c : ℕ) : ℕ :=
     (801 * (R * (n + m + 2 * bmL1 k n c)) + 20 * n + 17 * ((k + 4) * (n + 1)) + 700) + 1000
 
 lemma bmL1_le {k n m c : ℕ} (h : RoundOk k n m) (hc : 2 ≤ c) : bmL1 k n c ≤ 5 * (k * n) := by
-  have h1 : n - c / 2 + 1 ≤ n := by have := h.hn; omega
+  have h1 : n - c / 2 + 1 ≤ n := by have := h.hn; wr_omega
   have h2 : (k + 4) * (n - c / 2 + 1) ≤ (k + 4) * n := Nat.mul_le_mul_left _ h1
   have h3 : n ≤ k * n := Nat.le_mul_of_pos_left _ h.hk
   unfold bmL1
-  nlinarith
+  wr_nlinarith
 
 /-- Lemma 5.8 and Case 1 fit in `brP R k * n` words. -/
 lemma bm_area {R k n m c : ℕ} (h : RoundOk k n m) (hc : 2 ≤ c) :
@@ -161,7 +161,7 @@ lemma bm_area {R k n m c : ℕ} (h : RoundOk k n m) (hc : 2 ≤ c) :
   have hn2 : n - c / 2 ≤ n := Nat.sub_le _ _
   have hn1 := h.hn
   unfold mosWork mosZ mosY bmA niSparsifierTank brP
-  nlinarith
+  wr_nlinarith
 
 /-- Lemma 5.8 and Case 1 take at most `brS R k * n` steps. -/
 lemma bm_cost {G : Graph} (hG : G.IsValid) {R k c : ℕ} (h : RoundOk k G.n G.m) (hc : 2 ≤ c)
@@ -178,7 +178,7 @@ lemma bm_cost {G : Graph} (hG : G.IsValid) {R k c : ℕ} (h : RoundOk k G.n G.m)
   have hn2 : G.n - c / 2 ≤ G.n := Nat.sub_le _ _
   have hn1 := h.hn
   unfold bmC ucTDCost niSparsifierTank niSparsifierCost brS
-  nlinarith
+  wr_nlinarith
 
 /-- The output area of the recursive call in Case 2. -/
 def bjL1 (k n K : ℕ) : ℕ := (k + 4) * (n - K + 1)
@@ -204,11 +204,11 @@ def bjC (R k n m K ms : ℕ) : ℕ :=
     (801 * (R * (n + m + bjL3 k n m K)) + 20 * n + 17 * ((k + 4) * (n + 1)) + 700) + 1000
 
 lemma bjL1_le {k n m K : ℕ} (h : RoundOk k n m) (hK : 1 ≤ K) : bjL1 k n K ≤ 5 * (k * n) := by
-  have h1 : n - K + 1 ≤ n := by have := h.hn; omega
+  have h1 : n - K + 1 ≤ n := by have := h.hn; wr_omega
   have h2 : (k + 4) * (n - K + 1) ≤ (k + 4) * n := Nat.mul_le_mul_left _ h1
   have h3 : n ≤ k * n := Nat.le_mul_of_pos_left _ h.hk
   unfold bjL1
-  nlinarith
+  wr_nlinarith
 
 /-- Lemma 5.8 and Case 2 fit in `brP R k * n` words. -/
 lemma bj_area {R k n m KI K ms : ℕ} (h : RoundOk k n m) (hK : 1 ≤ K) (hKn : K ≤ n)
@@ -226,7 +226,7 @@ lemma bj_area {R k n m KI K ms : ℕ} (h : RoundOk k n m) (hK : 1 ≤ K) (hKn : 
   have hn2 : n - K ≤ n := Nat.sub_le _ _
   have hn1 := h.hn
   unfold mosWork mosZ mosY bjA bjL3 bjLift elZ niSparsifierTank brP
-  nlinarith
+  wr_nlinarith
 
 /-- Lemma 5.8 and Case 2 take at most `brS R k * n` steps. -/
 lemma bj_cost {G : Graph} (hG : G.IsValid) {R k : ℕ} {I : List ℕ} (h : RoundOk k G.n G.m)
@@ -250,7 +250,7 @@ lemma bj_cost {G : Graph} (hG : G.IsValid) {R k : ℕ} {I : List ℕ} (h : Round
   have hn1 := h.hn
   unfold bjC bjL3 elBuildCost niSparsifierTank niSparsifierCost brS
   unfold gsRowCost at hb
-  nlinarith
+  wr_nlinarith
 
 /-- The work area of Lemma 5.5 is linear in `n`, `m`, `‖D‖`, `n'` and `|I|`. -/
 lemma bgLiftZ_le (G : Graph) (D : TreeDecomp) (n' KI : ℕ) :
@@ -262,12 +262,12 @@ lemma bgLiftZ_le (G : Graph) (D : TreeDecomp) (n' KI : ℕ) :
   have h4 : D.encode.length = (encLists D.bags).length + (encPairs D.treeEdges).length := by
     simp [TreeDecomp.encode]
   unfold bgLiftZ lfPrepZ lfPrepB tdLoadZ tdLoadA bgOutZ TreeDecomp.k
-  omega
+  wr_omega
 
 /-- The work area of Lemma 5.4 is at most that of Lemma 5.5. -/
 lemma smLiftZ_le (G : Graph) (D : TreeDecomp) (n' KI : ℕ) :
     smLiftZ G D n' KI ≤ bgLiftZ G D n' KI := by
   unfold smLiftZ bgLiftZ bgOutZ
-  omega
+  wr_omega
 
 end MinorDecomp

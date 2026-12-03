@@ -90,8 +90,8 @@ private lemma Valid.opp_lt {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G) 
   have hv := hV.te_valid _ hte
   have := hte.2.1
   rcases hor with he | he
-  · rw [he, hv.2.2.2.2.2.1]; omega
-  · rw [he, hv.2.2.2.2.2.2.1]; omega
+  · rw [he, hv.2.2.2.2.2.1]; wr_omega
+  · rw [he, hv.2.2.2.2.2.2.1]; wr_omega
 
 /-- **The search from the root.** `saBfs` returns the number `n` of nodes, and the first `n`
 places of the buffer list the nodes from the root down. -/
@@ -109,9 +109,9 @@ set_option maxHeartbeats 1000000 in
 theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some saBfs) :
     Meets w p f ((saBfsSpec w).withCost fun x _ => 100 * bfsWork x.2.2.1 [] + 60) := by
   sep_enter ⟨G, L, S, q0⟩ with hV hq0 hAd hqP
-  have hcapN : 0 < S.capN := by have := hV.root_lt; have := hV.nodeNext_le; omega
+  have hcapN : 0 < S.capN := by have := hV.root_lt; have := hV.nodeNext_le; wr_omega
   have hr_W : S.root < 2 ^ w := by
-    have := hV.root_lt; have := hV.nodeNext_le; have := hAd.nParEdgeP; omega
+    have := hV.root_lt; have := hV.nodeNext_le; have := hAd.nParEdgeP; wr_omega
   sep_step -- mem[qP] := root
   sep_step -- qHead := 0
   sep_step -- qTail := 1
@@ -133,19 +133,19 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
     obtain ⟨hxc, hxa⟩ := hinv.act _ hx_mem
     have hx_not : q.getD qHead 0 ∉ q.take qHead := fun hm => by
       obtain ⟨m, hm, hmeq⟩ := List.getElem_of_mem hm
-      have hm' : m < qHead := by rw [List.length_take] at hm; omega
+      have hm' : m < qHead := by rw [List.length_take] at hm; wr_omega
       have hq : q.getD m 0 = q.getD qHead 0 := by
-        rw [← hmeq, List.getD_eq_getElem _ _ (by omega)]; simp
-      have := eq_of_getD_eq hinv.nodup (by omega) hcond (by omega) hq
-      omega
+        rw [← hmeq, List.getD_eq_getElem _ _ (by wr_omega)]; simp
+      have := eq_of_getD_eq hinv.nodup (by wr_omega) hcond (by wr_omega) hq
+      wr_omega
     have hpop : q.take (qHead + 1) = q.take qHead ++ [q.getD qHead 0] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-        List.getD_eq_getElem _ _ (by omega)]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+        List.getD_eq_getElem _ _ (by wr_omega)]
     have hwork : bfsWork S (q.take qHead) =
         bfsWork S (q.take (qHead + 1)) + (S.nDeg.getD (q.getD qHead 0) 0 + 1) := by
       rw [hpop]; exact bfsWork_pop hxc hxa hx_not
     have hdll := hV.node_dll _ hxc hxa
-    have hq_g : q[qHead]'(by omega) = q.getD qHead 0 :=
+    have hq_g : q[qHead]'(by wr_omega) = q.getD qHead 0 :=
       (List.getD_eq_getElem _ _ _).symm
     have hx_par : q.getD qHead 0 < S.nParEdge.length := by rw [hV.len_nParEdge]; exact hxc
     have hx_nh : q.getD qHead 0 < S.nEdgeHead.length := by rw [hV.len_nEdgeHead]; exact hxc
@@ -155,7 +155,7 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
         (S.nodeHalfEdges (q.getD qHead 0)).headD 0 := by
       rw [← List.getD_eq_getElem, hdll.1.head_eq]
     have hA_q : qP + q.length < 2 ^ w := by rw [hlenq]; exact hqP
-    have hqH_W : qHead + 1 < 2 ^ w := by omega
+    have hqH_W : qHead + 1 < 2 ^ w := by wr_omega
     have hA_par : L.nParEdgeP + S.nParEdge.length < 2 ^ w := by
       rw [hV.len_nParEdge]; exact hAd.nParEdgeP
     have hA_nh : L.nEdgeHeadP + S.nEdgeHead.length < 2 ^ w := by
@@ -194,14 +194,14 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
         have hh_in : h ∈ S.nodeHalfEdges (q.getD qHead 0) := by rw [← hsplit]; simp
         have hh_b := hI.sll.bounds h (List.mem_cons_self ..)
         have hte_le := hV.teNext_le
-        have hh_cap : h < 2 * S.capTE := by omega
+        have hh_cap : h < 2 * S.capTE := by wr_omega
         have hopp := hV.opp_lt hxc hxa hh_in
         have hnx : S.hNext.getD h 0 = rest.headD 0 := hI.sll.tail.head_eq
         have he_g : S.hEdge[h]'(by rw [hV.len_hEdge]; exact hh_cap) = S.hEdge.getD h 0 :=
           (List.getD_eq_getElem _ _ _).symm
         have ho_g : S.hOpp[h]'(by rw [hV.len_hOpp]; exact hh_cap) = S.hOpp.getD h 0 :=
           (List.getD_eq_getElem _ _ _).symm
-        have hy_g : S.hNode[S.hOpp.getD h 0]'(by rw [hV.len_hNode]; omega) =
+        have hy_g : S.hNode[S.hOpp.getD h 0]'(by rw [hV.len_hNode]; wr_omega) =
             S.hNode.getD (S.hOpp.getD h 0) 0 := (List.getD_eq_getElem _ _ _).symm
         have hn_g : S.hNext[h]'(by rw [hV.len_hNext]; exact hh_cap) = rest.headD 0 := by
           rw [← hnx]; exact (List.getD_eq_getElem _ _ _).symm
@@ -217,7 +217,7 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
           simp only [List.headD_cons]; rw [hV.len_hEdge]; exact hh_cap
         have hh_x : h < S.hNext.length := by rw [hV.len_hNext]; exact hh_cap
         have hh_o : h < S.hOpp.length := by rw [hV.len_hOpp]; exact hh_cap
-        have hho_n : S.hOpp.getD h 0 < S.hNode.length := by rw [hV.len_hNode]; omega
+        have hho_n : S.hOpp.getD h 0 < S.hNode.length := by rw [hV.len_hNode]; wr_omega
         sep_apply (bfsAssn_unfold L S)
         sep_step; simp only [List.headD_cons] at *; rw [he_g] at *
         sep_step -- if te == px
@@ -234,12 +234,12 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
           obtain ⟨htl, hyc, hI'⟩ := bfsInner_push hV hI (by rw [hxq]; exact hne)
           rw [hnx] at hI'
           have hy_W : S.hNode.getD (S.hOpp.getD h 0) 0 < 2 ^ w := by
-            have := hAd.nParEdgeP; omega
-          have htl_W : rTail + 1 < 2 ^ w := by omega
+            have := hAd.nParEdgeP; wr_omega
+          have htl_W : rTail + 1 < 2 ^ w := by wr_omega
           have htl_q : rTail < rq.length := by rw [hI.len]; exact htl
           have htk' : (rq.set rTail (S.hNode.getD (S.hOpp.getD h 0) 0)).take (qHead + 1) =
               q.take (qHead + 1) := by
-            rw [← htk, List.take_set_of_le (by have := hI.hd_lt; omega)]
+            rw [← htk, List.take_set_of_le (by have := hI.hd_lt; wr_omega)]
           sep_step -- seq assoc
           sep_step; rw [ho_g] at *; try subst ho
           sep_step -- seq assoc
@@ -256,23 +256,23 @@ theorem saBfs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
       rw [hdll.1.head_eq] at h0
       exact h0
     · -- The credits at the exit of the inner loop.
-      simp only [Expr.size]; rw [hinv_1_1]; omega
+      simp only [Expr.size]; rw [hinv_1_1]; wr_omega
     · -- The exit of the inner loop: the measure of the outer loop decreases.
-      rw [hinv_1_1, hwork]; omega
+      rw [hinv_1_1, hwork]; wr_omega
     · -- The exit of the inner loop gives the invariant of the outer loop.
       cases rem with
       | cons h rest =>
         have hpos := (hinv_1.sll.bounds h (List.mem_cons_self ..)).1
-        simp only [List.headD_cons] at hcond_1; omega
+        simp only [List.headD_cons] at hcond_1; wr_omega
       | nil =>
         exact bfsInner_exit hV hinv_1
   · -- The exit of the outer loop.
-    have hEq : qHead = qTail := by have := hinv.hd_le; omega
+    have hEq : qHead = qTail := by have := hinv.hd_le; wr_omega
     subst hEq
     sep_step -- return qTail
     all_goals first | exact hinv.tl_le | exact bfsInv_final hV hinv | exact hinv.len
   · -- The credits at the entry of the outer loop.
-    simp only [List.take_zero]; omega
+    simp only [List.take_zero]; wr_omega
   · -- The entry of the outer loop.
     exact bfsInv_init hV hq0
 

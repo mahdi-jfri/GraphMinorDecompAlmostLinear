@@ -90,7 +90,7 @@ lemma upPsi_le_sum_saF : upPsi S0 S ps ≤ ∑ x ∈ S.activeSet, saF S x := by
 /-- The measure is at most `4|E(G)|`, as a decomposition has at most `2|E(G)|` nodes. -/
 lemma upMeas_le (hJ : UpLoopInv G k s S0 q i S ps) : upMeas G S0 S ps ≤ 4 * G.edges.card := by
   have := hJ.va.1.card_active_le
-  unfold upMeas; omega
+  unfold upMeas; wr_omega
 
 /-! ## Case 1 -/
 
@@ -121,7 +121,7 @@ theorem UpLoopInv.contract_ok (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopO
   refine ⟨hJ', ?_, ?_⟩
   · unfold upMeas
     rw [hmark, hact, Finset.card_erase_of_mem htA]
-    omega
+    wr_omega
   · have htl : S.nIsLeaf.getD tN.1 0 = 0 := (hJ.va.1.two_le_degree_iff tN).mp ht
     have htO : tN.1 ∈ upOut S0 S ps := mem_upOut.mpr ⟨htA, htl, htP⟩
     have hne : ∀ x ∈ upOut S0 S' ps, x ≠ tN.1 := fun x hx h => by
@@ -166,7 +166,7 @@ theorem UpLoopInv.insert_ok (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrd
   refine ⟨hJ', ?_, ?_⟩
   · unfold upMeas
     rw [hmark, Finset.card_insert_of_notMem htP]
-    omega
+    wr_omega
   · refine Nat.add_zero _ ▸ upPsi_le (fun x hx => ?_) (fun _ _ => rfl)
     obtain ⟨hxA, hxl, hxP⟩ := mem_upOut.mp hx
     rw [hmark, Finset.mem_insert, not_or] at hxP
@@ -183,12 +183,12 @@ lemma upP_splits (hn0 : S0.nodeNext ≤ S.nodeNext) (hnext : S.nodeNext ≤ S'.n
   · simp only [hx, true_and, not_le.mpr hx, false_and, or_false]
     constructor
     · exact fun h => h.2
-    · exact fun h => ⟨by omega, h⟩
+    · exact fun h => ⟨by wr_omega, h⟩
   · constructor
-    · intro h; right; omega
+    · intro h; right; wr_omega
     · rintro (h | h)
-      · omega
-      · exact ⟨h.2, Or.inr (by omega)⟩
+      · wr_omega
+      · exact ⟨h.2, Or.inr (by wr_omega)⟩
 
 /-- **Splits are a step.** Splits of a node of `P` that make at least one new node, keep the old
 nodes active as they were, and keep the sizes of the old nodes outside `P`, lower the measure
@@ -217,15 +217,15 @@ theorem UpLoopInv.splits_ok (hJ : UpLoopInv G k s S0 q i S ps)
       constructor
       · rintro ⟨h1, h2⟩
         have := hV'.active_lt x (hcap ▸ h1) h2
-        exact ⟨by omega, this⟩
+        exact ⟨by wr_omega, this⟩
       · rintro ⟨h1, h2⟩
-        exact ⟨by rw [← hcap]; omega, hnew x h1 h2⟩
+        exact ⟨by rw [← hcap]; wr_omega, hnew x h1 h2⟩
   have hdA : Disjoint S.activeSet (Finset.Ico S.nodeNext S'.nodeNext) := by
     rw [Finset.disjoint_left]
     intro x hx hx'
     have := hV.active_lt x (mem_activeSet.mp hx).1 (mem_activeSet.mp hx).2
     rw [Finset.mem_Ico] at hx'
-    omega
+    wr_omega
   have hdP : Disjoint (upP S0 S ps) (Finset.Ico S.nodeNext S'.nodeNext) :=
     Finset.disjoint_of_subset_left hJ.upP_sub hdA
   have hcA : S'.activeSet.card = S.activeSet.card + (S'.nodeNext - S.nodeNext) := by
@@ -238,7 +238,7 @@ theorem UpLoopInv.splits_ok (hJ : UpLoopInv G k s S0 q i S ps)
   · unfold upMeas
     rw [hcA, hcP] at *
     rw [hcA, hcP]
-    omega
+    wr_omega
   · refine Nat.add_zero _ ▸ upPsi_le (fun x hx => ?_) (fun x hx => ?_)
     · obtain ⟨hxA, hxl, hxP⟩ := mem_upOut.mp hx
       rw [hmark, Finset.mem_union, not_or, Finset.mem_Ico] at hxP
@@ -257,7 +257,7 @@ theorem UpLoopInv.splits_ok (hJ : UpLoopInv G k s S0 q i S ps)
       have hxn : x < S.nodeNext := by
         have := hV'.active_lt x (mem_activeSet.mp hxA).1 (mem_activeSet.mp hxA).2
         by_contra h
-        exact hxP.2 ⟨by omega, this⟩
+        exact hxP.2 ⟨by wr_omega, this⟩
       exact hsz x hxn hxP.1
 
 /-- **New nodes along a chain of splits.** Along splits of a node `c`, the number of nodes grows
@@ -269,20 +269,20 @@ theorem _root_.MinorDecomp.SplitChain.keep {c : ℕ} {Cs : List (List ℕ)}
     (∀ x, S.nodeNext ≤ x → x < S'.nodeNext → S'.nActive.getD x 0 = 1) ∧
     (∀ x < S.nodeNext, x ≠ c → S'.nSize.getD x 0 = S.nSize.getD x 0) := by
   induction hc with
-  | nil => intro _; exact ⟨by simp, fun x h1 h2 => by omega, fun _ _ _ => rfl⟩
+  | nil => intro _; exact ⟨by simp, fun x h1 h2 => by wr_omega, fun _ _ _ => rfl⟩
   | @cons S S₁ S' t C Cs mapOut hSp hVA1 rest ih =>
     intro hV
     obtain ⟨n1, a1, z1⟩ := ih hVA1.1
     obtain ⟨-, -, -, o1, -⟩ := rest.old hVA1.1
     have hn := hSp.nodeNext_eq
-    refine ⟨by rw [n1, hn, List.length_cons]; omega, fun x hx1 hx2 => ?_, fun x hx hxc => ?_⟩
+    refine ⟨by rw [n1, hn, List.length_cons]; wr_omega, fun x hx1 hx2 => ?_, fun x hx hxc => ?_⟩
     · by_cases hx : x = S.nodeNext
       · subst hx
-        rw [(o1 S.nodeNext (by omega)).1]
+        rw [(o1 S.nodeNext (by wr_omega)).1]
         exact hSp.nActive_tC
-      · exact a1 x (by omega) hx2
-    · rw [z1 x (by omega) hxc]
-      exact hSp.nSize_other x hxc (by omega)
+      · exact a1 x (by wr_omega) hx2
+    · rw [z1 x (by wr_omega) hxc]
+      exact hSp.nSize_other x hxc (by wr_omega)
 
 /-! ## Case 2.3 -/
 
@@ -311,10 +311,10 @@ theorem UpLoopInv.chip_ok (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder
     rfl
   have hJ' := hJ.chip hq htq ht htP hpar hX hv hCX hC2 hSp hVA'
   have hn := hSp.nodeNext_eq
-  refine hJ.splits_ok hJ' hSp.capN_eq (by omega)
+  refine hJ.splits_ok hJ' hSp.capN_eq (by wr_omega)
     (fun x hx => ⟨hSp.nActive_other x hx.ne, hSp.nIsLeaf_other x hx.ne⟩)
     (fun x h1 h2 => ?_) (fun x hx hxP => hSp.nSize_other x (fun h => hxP (h ▸ hp)) hx.ne)
-  have : x = S.nodeNext := by omega
+  have : x = S.nodeNext := by wr_omega
   rw [this]; exact hSp.nActive_tC
 
 /-! ## Case 2.2 -/
@@ -330,7 +330,7 @@ lemma filter_two_le_ne_nil : ∀ {Es : List (List ℕ)}, Es.length < Es.flatten.
     · simp [hC] at hnil
     · simp only [hC, decide_false] at hnil
       simp only [List.length_cons, List.flatten_cons, List.length_append] at h
-      exact filter_two_le_ne_nil (by omega) hnil
+      exact filter_two_le_ne_nil (by wr_omega) hnil
 
 /-- **Case 2.2 is a step**, from the splits of Lemma 8.4 by the parts of Lemma 10.1. When the
 last part has one hyperedge, the splits are those of the parts with at least two hyperedges, and
@@ -367,22 +367,22 @@ theorem UpLoopInv.case22_ok (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrd
       have hlen : 1 ≤ (csrBigParts off (e_t :: Es.flatten) n).length := by
         rw [hcsr]
         exact List.length_pos_iff.mpr (hne1 hrem)
-      exact ⟨a, by omega, d, a1, z1⟩
+      exact ⟨a, by wr_omega, d, a1, z1⟩
     · obtain ⟨a, -, -, d, -⟩ := hc.old hVA1.1
       obtain ⟨n1, a1, z1⟩ := hc.keep hVA1.1
       have hn := hSp.nodeNext_eq
-      refine ⟨a.trans hSp.capN_eq, by omega, fun x hx => ?_, fun x h1 h2 => ?_,
+      refine ⟨a.trans hSp.capN_eq, by wr_omega, fun x hx => ?_, fun x h1 h2 => ?_,
         fun x hx hxp => ?_⟩
-      · have hxn : x ≠ S.nodeNext := by omega
-        obtain ⟨d1, d2⟩ := d x (by omega)
+      · have hxn : x ≠ S.nodeNext := by wr_omega
+        obtain ⟨d1, d2⟩ := d x (by wr_omega)
         exact ⟨d1.trans (hSp.nActive_other x hxn), d2.trans (hSp.nIsLeaf_other x hxn)⟩
       · by_cases hx : x = S.nodeNext
         · subst hx
-          rw [(d S.nodeNext (by omega)).1]
+          rw [(d S.nodeNext (by wr_omega)).1]
           exact hSp.nActive_tC
-        · exact a1 x (by omega) h2
-      · rw [z1 x (by omega) (by omega)]
-        exact hSp.nSize_other x hxp (by omega)
+        · exact a1 x (by wr_omega) h2
+      · rw [z1 x (by wr_omega) (by wr_omega)]
+        exact hSp.nSize_other x hxp (by wr_omega)
   obtain ⟨hcap, hlt, hold, hnew, hsz⟩ := hfacts
   exact hJ.splits_ok hJ' hcap hlt hold hnew
     (fun x hx hxP => hsz x hx fun h => hxP (h ▸ hp))

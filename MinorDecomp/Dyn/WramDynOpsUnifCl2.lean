@@ -56,7 +56,7 @@ def kClEval : ℕ := 6 * kUnifFill + kClTrans + 100
 private theorem clFilterSub_meets_const {ws : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some clFilterSub) :
     Meets ws prog f ((clFilterSubSpec ws).withCost fun (bSub, _, _) _ => 60 * (bSub.length + 1)) :=
-  (clFilterSub_meets hp).withCost_mono fun (bSub, _, _) _ => by dsimp only; omega
+  (clFilterSub_meets hp).withCost_mono fun (bSub, _, _) _ => by dsimp only; wr_omega
 
 private theorem clEnumStep_meets_const {ws : ℕ} {prog : Program}
     {f unionP copyP fwAllP extractP insertP K1 K2 K3 K4 K5 : ℕ}
@@ -85,51 +85,51 @@ private theorem clEnumStep_meets_const {ws : ℕ} {prog : Program}
       K4 * (a * (a + 1) * (n + 1) + clMaxVerts c ell * clMaxVerts c ell + 1))
     (Tins := fun c ell lx len => K5 * ((len + 1) * clFixBndIsoCost c ell lx))
     hp hK1 hK2 hK3 hK4 hK5
-    (fun _ _ _ _ ha hb => Nat.mul_le_mul_left K1 (by omega))
-    (fun _ _ h => Nat.mul_le_mul_left K2 (by omega))
+    (fun _ _ _ _ ha hb => Nat.mul_le_mul_left K1 (by wr_omega))
+    (fun _ _ h => Nat.mul_le_mul_left K2 (by wr_omega))
     (fun n1 n2 a1 a2 hn ha => Nat.mul_le_mul_left K3 (by
-      have h1 : n1 * (n1 + 1) ≤ n2 * (n2 + 1) := Nat.mul_le_mul hn (by omega)
-      have h2 := Nat.mul_le_mul hn (show n1 * (n1 + 1) + a1 + 1 ≤ n2 * (n2 + 1) + a2 + 1 by omega)
-      omega))
+      have h1 : n1 * (n1 + 1) ≤ n2 * (n2 + 1) := Nat.mul_le_mul hn (by wr_omega)
+      have h2 := Nat.mul_le_mul hn (show n1 * (n1 + 1) + a1 + 1 ≤ n2 * (n2 + 1) + a2 + 1 by wr_omega)
+      wr_omega))
     (fun c ell n1 n2 a1 a2 hn ha => Nat.mul_le_mul_left K4 (by
-      have h1 : a1 * (a1 + 1) ≤ a2 * (a2 + 1) := Nat.mul_le_mul ha (by omega)
-      have h2 := Nat.mul_le_mul h1 (show n1 + 1 ≤ n2 + 1 by omega)
-      omega))
+      have h1 : a1 * (a1 + 1) ≤ a2 * (a2 + 1) := Nat.mul_le_mul ha (by wr_omega)
+      have h2 := Nat.mul_le_mul h1 (show n1 + 1 ≤ n2 + 1 by wr_omega)
+      wr_omega))
     (fun c ell x1 x2 l1 l2 hx hl => Nat.mul_le_mul_left K5 (by
-      apply Nat.mul_le_mul (by omega)
+      apply Nat.mul_le_mul (by wr_omega)
       unfold clFixBndIsoCost; dsimp only
       have h1 : clMaxVerts c ell * (clMaxVerts c ell + x1 + 1) ≤
           clMaxVerts c ell * (clMaxVerts c ell + x2 + 1) :=
-        Nat.mul_le_mul_left _ (by omega)
-      omega))
+        Nat.mul_le_mul_left _ (by wr_omega)
+      wr_omega))
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clEnumStepCost]
-  set M := clMaxVerts c ell
-  set S := clMaxStates c ell
-  set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
+  wr_set M := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
+  wr_set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
   have hM_pos : 1 ≤ M := clMaxVerts_pos c ell
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hM2_le_M3 : M * M ≤ M * M * M := Nat.le_mul_of_pos_right _ hM_pos
-  have hB_pos : 1 ≤ B := by omega
-  have h1 : M + M + 1 ≤ 4 * B := by dsimp only [B]; omega
+  have hB_pos : 1 ≤ B := by wr_omega
+  have h1 : M + M + 1 ≤ 4 * B := by dsimp only [B]; wr_omega
   have h2 : 9 * M * M + 1 ≤ 10 * B := by
     have : 9 * M * M = 9 * (M * M) := by ring
-    dsimp only [B]; omega
+    dsimp only [B]; wr_omega
   have h3 : 3 * M * (3 * M * (3 * M + 1) + M + 1) + 1 ≤ 60 * B := by
     have : 3 * M * (3 * M * (3 * M + 1) + M + 1) + 1 =
         27 * (M * M * M) + 12 * (M * M) + 3 * M + 1 := by ring
-    dsimp only [B]; omega
+    dsimp only [B]; wr_omega
   have h4 : M * (M + 1) * (3 * M + 1) + M * M + 1 ≤ 20 * B := by
     have : M * (M + 1) * (3 * M + 1) + M * M + 1 =
         3 * (M * M * M) + 5 * (M * M) + M + 1 := by ring
-    dsimp only [B]; omega
+    dsimp only [B]; wr_omega
   have c1 := Nat.mul_le_mul_left K1 h1
   have c2 := Nat.mul_le_mul_left K2 h2
   have c3 := Nat.mul_le_mul_left K3 h3
   have c4 := Nat.mul_le_mul_left K4 h4
-  have c5 := Nat.mul_le_mul_left K5 (show (S + 1) * clFixBndIsoCost c ell M ≤ B by omega)
-  have h120 : 120 ≤ 150 * B := by omega
-  nlinarith
+  have c5 := Nat.mul_le_mul_left K5 (show (S + 1) * clFixBndIsoCost c ell M ≤ B by wr_omega)
+  have h120 : 120 ≤ 150 * B := by wr_omega
+  wr_nlinarith
 
 private theorem clEnumIter_meets_const {ws : ℕ} {prog : Program}
     {f filterSubP unionP stepP K3 K4 K5 : ℕ}
@@ -149,27 +149,27 @@ private theorem clEnumIter_meets_const {ws : ℕ} {prog : Program}
     (Tunion := fun a b => K4 * (a + b + 1))
     (Tstep := fun c ell => K5 * clEnumStepCost c ell)
     hp hK3 hK4 hK5
-    (fun _ _ h => Nat.mul_le_mul_left _ (by omega))
-    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _ (by omega))
+    (fun _ _ h => Nat.mul_le_mul_left _ (by wr_omega))
+    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _ (by wr_omega))
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clEnumStepCost]
-  set M := clMaxVerts c ell
-  set S := clMaxStates c ell
-  set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
+  wr_set M := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
+  wr_set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
   have hM_pos : 1 ≤ M := clMaxVerts_pos c ell
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hM2_le_M3 : M * M ≤ M * M * M := Nat.le_mul_of_pos_right _ hM_pos
-  have hB_pos : 1 ≤ B := by omega
-  have h1 : M + 1 ≤ 2 * B := by omega
-  have h2 : M + 2 * M + 1 ≤ 4 * B := by omega
+  have hB_pos : 1 ≤ B := by wr_omega
+  have h1 : M + 1 ≤ 2 * B := by wr_omega
+  have h2 : M + 2 * M + 1 ≤ 4 * B := by wr_omega
   have c3 : K3 * (M + 1) ≤ 2 * K3 * B := by
-    have := Nat.mul_le_mul_left K3 h1; linarith
+    have := Nat.mul_le_mul_left K3 h1; wr_linarith
   have c4 : K4 * (M + 2 * M + 1) ≤ 4 * K4 * B := by
-    have := Nat.mul_le_mul_left K4 h2; linarith
+    have := Nat.mul_le_mul_left K4 h2; wr_linarith
   have c0 : 100 ≤ 100 * B := Nat.le_mul_of_pos_right 100 hB_pos
   have hsum : (2 * K3 + 4 * K4 + K5 + 100) * B =
       2 * K3 * B + 4 * K4 * B + K5 * B + 100 * B := by ring
-  omega
+  wr_omega
 
 private theorem clEnumSubsets_meets_const {ws : ℕ} {prog : Program}
     {f fillP iterP odoP K1 K5 K8 : ℕ}
@@ -187,42 +187,42 @@ private theorem clEnumSubsets_meets_const {ws : ℕ} {prog : Program}
     (Titer := fun c ell => K5 * clEnumStepCost c ell)
     (Todo := fun n => K8 * (n + 1))
     hp hK1 hK5 hK8
-    (fun _ _ h => Nat.mul_le_mul_left _ (by omega))
-    (fun _ _ h => Nat.mul_le_mul_left _ (by omega))
+    (fun _ _ h => Nat.mul_le_mul_left _ (by wr_omega))
+    (fun _ _ h => Nat.mul_le_mul_left _ (by wr_omega))
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clEnumSubsetsCost, clEnumStepCost]
-  set M := clMaxVerts c ell
-  set S := clMaxStates c ell
-  set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
+  wr_set M := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
+  wr_set B := (S + 1) * clFixBndIsoCost c ell M + M * M * M + 1
   have hM_pos : 1 ≤ M := clMaxVerts_pos c ell
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hM2_le_M3 : M * M ≤ M * M * M := Nat.le_mul_of_pos_right _ hM_pos
-  have hpow_pos : 1 ≤ 2 ^ M := Nat.pow_pos (by omega)
-  have hB_pos : 1 ≤ B := by omega
-  have hM1_le_2B : M + 1 ≤ 2 * B := by omega
+  have hpow_pos : 1 ≤ 2 ^ M := Nat.pow_pos (by wr_omega)
+  have hB_pos : 1 ≤ B := by wr_omega
+  have hM1_le_2B : M + 1 ≤ 2 * B := by wr_omega
   have hstep_le : K5 * B + K8 * (M + 1) + 100 ≤ (K5 + 2 * K8 + 100) * B := by
-    have c8 : K8 * (M + 1) ≤ 2 * K8 * B := by have := Nat.mul_le_mul_left K8 hM1_le_2B; linarith
+    have c8 : K8 * (M + 1) ≤ 2 * K8 * B := by have := Nat.mul_le_mul_left K8 hM1_le_2B; wr_linarith
     have c0 : 100 ≤ 100 * B := Nat.le_mul_of_pos_right 100 hB_pos
     have hsum : (K5 + 2 * K8 + 100) * B = K5 * B + 2 * K8 * B + 100 * B := by ring
-    omega
+    wr_omega
   have hfill_le : 2 * (K1 * (M + 1)) ≤ 4 * K1 * (2 ^ M * B + 1) := by
     have h1 : 2 * (M + 1) ≤ 4 * (2 ^ M * B + 1) := by
       have : B ≤ 2 ^ M * B := Nat.le_mul_of_pos_left B hpow_pos
-      omega
+      wr_omega
     have := Nat.mul_le_mul_left K1 h1
-    linarith
-  have h180 : 180 ≤ 200 * (2 ^ M * B + 1) := by omega
+    wr_linarith
+  have h180 : 180 ≤ 200 * (2 ^ M * B + 1) := by wr_omega
   have hmain := Nat.mul_le_mul_left (2 ^ M) hstep_le
   have hmain' : 2 ^ M * (K5 * B + K8 * (M + 1) + 100) ≤
       (K5 + 2 * K8 + 100) * (2 ^ M * B + 1) := by
     have : 2 ^ M * ((K5 + 2 * K8 + 100) * B) = (K5 + 2 * K8 + 100) * (2 ^ M * B) := by ring
     have : (K5 + 2 * K8 + 100) * (2 ^ M * B) ≤ (K5 + 2 * K8 + 100) * (2 ^ M * B + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
   have htot : (4 * K1 + K5 + 2 * K8 + 300) * (2 ^ M * B + 1) =
       4 * K1 * (2 ^ M * B + 1) + (K5 + 2 * K8 + 100) * (2 ^ M * B + 1) +
       200 * (2 ^ M * B + 1) := by ring
-  omega
+  wr_omega
 
 private theorem clTransZStep_meets_const {ws : ℕ} {prog : Program}
     {f diffP unionP fillCombP enumP K1 K2 K3 K4 : ℕ}
@@ -247,35 +247,35 @@ private theorem clTransZStep_meets_const {ws : ℕ} {prog : Program}
     (Tenum := fun c ell => K4 * clEnumSubsetsCost c ell)
     hp hK1 hK2 hK3 hK4
     (fun a1 a2 b1 b2 ha hb => Nat.mul_le_mul_left _ (by
-      have := Nat.mul_le_mul ha (show b1 + 1 ≤ b2 + 1 by omega); omega))
-    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _ (by omega))
+      have := Nat.mul_le_mul ha (show b1 + 1 ≤ b2 + 1 by wr_omega); wr_omega))
+    (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left _ (by wr_omega))
     (fun M n1 n2 hn => Nat.mul_le_mul_left _ (by
-      have h1 := Nat.mul_le_mul_left (M * (M + 1)) (show n1 + 1 ≤ n2 + 1 by omega)
+      have h1 := Nat.mul_le_mul_left (M * (M + 1)) (show n1 + 1 ≤ n2 + 1 by wr_omega)
       have h2 := Nat.mul_le_mul hn hn
-      omega))
+      wr_omega))
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clTransZStepCost]
-  set M := clMaxVerts c ell
-  set B := clEnumSubsetsCost c ell + M * M * M + 1
+  wr_set M := clMaxVerts c ell
+  wr_set B := clEnumSubsetsCost c ell + M * M * M + 1
   have hM_pos : 1 ≤ M := clMaxVerts_pos c ell
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hM2_le_M3 : M * M ≤ M * M * M := Nat.le_mul_of_pos_right _ hM_pos
-  have hB_pos : 1 ≤ B := by omega
+  have hB_pos : 1 ≤ B := by wr_omega
   have h1 : M * (M + 1) + 1 ≤ 4 * B := by
     have : M * (M + 1) + 1 = M * M + M + 1 := by ring
-    omega
-  have h2 : (M + M + 1) + (2 * M + M + 1) ≤ 8 * B := by omega
+    wr_omega
+  have h2 : (M + M + 1) + (2 * M + M + 1) ≤ 8 * B := by wr_omega
   have h3 : M * (M + 1) * (3 * M + 1) + 3 * M * (3 * M) + 1 ≤ 25 * B := by
     have : M * (M + 1) * (3 * M + 1) + 3 * M * (3 * M) + 1 =
         3 * (M * M * M) + 13 * (M * M) + M + 1 := by ring
-    omega
+    wr_omega
   have c1 := Nat.mul_le_mul_left K1 h1
   have c2 : K2 * (M + M + 1) + K2 * (2 * M + M + 1) ≤ 8 * K2 * B := by
-    have := Nat.mul_le_mul_left K2 h2; linarith
+    have := Nat.mul_le_mul_left K2 h2; wr_linarith
   have c3 := Nat.mul_le_mul_left K3 h3
-  have c4 := Nat.mul_le_mul_left K4 (show clEnumSubsetsCost c ell ≤ B by omega)
-  have c0 : 120 ≤ 160 * B := by omega
-  nlinarith
+  have c4 := Nat.mul_le_mul_left K4 (show clEnumSubsetsCost c ell ≤ B by wr_omega)
+  have c0 : 120 ≤ 160 * B := by wr_omega
+  wr_nlinarith
 
 private theorem clTransZLoop_meets_const {ws : ℕ} {prog : Program} {f stepP K : ℕ}
     (hp : prog.procs[f]? = some (clTransZLoop stepP))
@@ -288,15 +288,15 @@ private theorem clTransZLoop_meets_const {ws : ℕ} {prog : Program} {f stepP K 
   have hm := clTransZLoop_meets (Tstep := fun c ell => K * clTransZStepCost c ell) hp hK
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, qzs, _, _, _) _ => ?_
   dsimp only [clTransZLoopCost, clTransZStepCost]
-  set B := clEnumSubsetsCost c ell + clMaxVerts c ell * clMaxVerts c ell * clMaxVerts c ell + 1
-  have hB_pos : 1 ≤ B := by omega
+  wr_set B := clEnumSubsetsCost c ell + clMaxVerts c ell * clMaxVerts c ell * clMaxVerts c ell + 1
+  have hB_pos : 1 ≤ B := by wr_omega
   have h1 : K * B + 80 ≤ (K + 80) * B := by
     have : 80 ≤ 80 * B := Nat.le_mul_of_pos_right 80 hB_pos
     have : (K + 80) * B = K * B + 80 * B := by ring
-    omega
+    wr_omega
   have hmain := Nat.mul_le_mul_left qzs.length h1
-  have h80 : 80 ≤ 80 * (qzs.length * B + 1) := by omega
-  nlinarith
+  have h80 : 80 ≤ 80 * (qzs.length * B + 1) := by wr_omega
+  wr_nlinarith
 
 private theorem clTrans_meets_const {ws : ℕ} {prog : Program} {f diffP transZLoopP K1 K2 : ℕ}
     (hp : prog.procs[f]? = some (clTrans diffP transZLoopP))
@@ -313,18 +313,18 @@ private theorem clTrans_meets_const {ws : ℕ} {prog : Program} {f diffP transZL
     (Tz := fun c ell lenZ => K2 * clTransZLoopCost c ell lenZ)
     hp hK1 hK2
     (fun a1 a2 b1 b2 ha hb => Nat.mul_le_mul_left _ (by
-      have := Nat.mul_le_mul ha (show b1 + 1 ≤ b2 + 1 by omega); omega))
+      have := Nat.mul_le_mul ha (show b1 + 1 ≤ b2 + 1 by wr_omega); wr_omega))
     (fun c ell l1 l2 hl => Nat.mul_le_mul_left _ (by
       unfold clTransZLoopCost
       have := Nat.mul_le_mul_right
         (clEnumSubsetsCost c ell + clMaxVerts c ell * clMaxVerts c ell * clMaxVerts c ell + 1) hl
-      omega))
+      wr_omega))
   refine hm.withCost_mono fun (c, ell, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clEvalCost]
-  set M := clMaxVerts c ell
-  set S := clMaxStates c ell
-  set B := clTransZLoopCost c ell S + M * (M + 1) + 1
-  have hB_pos : 1 ≤ B := by omega
+  wr_set M := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
+  wr_set B := clTransZLoopCost c ell S + M * (M + 1) + 1
+  have hB_pos : 1 ≤ B := by wr_omega
   have h1 : K1 * (M * (M + 1) + 1) +
       S * (K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 80) + 120 ≤
       (S + 1) * (K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 200) := by
@@ -333,16 +333,16 @@ private theorem clTrans_meets_const {ws : ℕ} {prog : Program} {f diffP transZL
         S * (K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 200) := by ring
     have hS : S * (K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 80) ≤
         S * (K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 200) :=
-      Nat.mul_le_mul_left S (by omega)
-    omega
+      Nat.mul_le_mul_left S (by wr_omega)
+    wr_omega
   have h2 : K1 * (M * (M + 1) + 1) + K2 * clTransZLoopCost c ell S + 200 ≤
       (K1 + K2 + 200) * B := by
-    have c1 := Nat.mul_le_mul_left K1 (show M * (M + 1) + 1 ≤ B by omega)
-    have c2 := Nat.mul_le_mul_left K2 (show clTransZLoopCost c ell S ≤ B by omega)
+    have c1 := Nat.mul_le_mul_left K1 (show M * (M + 1) + 1 ≤ B by wr_omega)
+    have c2 := Nat.mul_le_mul_left K2 (show clTransZLoopCost c ell S ≤ B by wr_omega)
     have c0 : 200 ≤ 200 * B := Nat.le_mul_of_pos_right 200 hB_pos
-    nlinarith
+    wr_nlinarith
   have h3 := Nat.mul_le_mul_left (S + 1) h2
-  linarith
+  wr_linarith
 
 private theorem clEval_meets_const {ws : ℕ} {prog : Program} {f fillP transP K1 K2 : ℕ}
     (hp : prog.procs[f]? = some (clEval fillP transP))
@@ -359,21 +359,21 @@ private theorem clEval_meets_const {ws : ℕ} {prog : Program} {f fillP transP K
     hp hK1 hK2
   refine hm.withCost_mono fun (_, c, ell, _, _, _, _, _, _, _, _, _) _ => ?_
   dsimp only [clEvalCost]
-  set M := clMaxVerts c ell
-  set S := clMaxStates c ell
-  set B := clTransZLoopCost c ell S + M * (M + 1) + 1
+  wr_set M := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
+  wr_set B := clTransZLoopCost c ell S + M * (M + 1) + 1
   have hM_pos : 1 ≤ M := clMaxVerts_pos c ell
   have hE_le : clEntryWords c ell + 1 ≤ 3 * B := by
     have hE_eq : clEntryWords c ell + 1 = M * (M + 1) + 3 := by
       unfold clEntryWords; dsimp only [M]; ring
-    omega
+    wr_omega
   have hB_le : B ≤ (S + 1) * B := Nat.le_mul_of_pos_left B (Nat.succ_pos S)
   have h1 : 2 * (K1 * (clEntryWords c ell + 1)) ≤ 6 * K1 * ((S + 1) * B) := by
     have := Nat.mul_le_mul_left K1
-      (show 2 * (clEntryWords c ell + 1) ≤ 6 * ((S + 1) * B) by omega)
-    linarith
-  have h100 : 100 ≤ 100 * ((S + 1) * B) := by omega
-  nlinarith
+      (show 2 * (clEntryWords c ell + 1) ≤ 6 * ((S + 1) * B) by wr_omega)
+    wr_linarith
+  have h100 : 100 ≤ 100 * ((S + 1) * B) := by wr_omega
+  wr_nlinarith
 
 /-- Uniform-constant verification of `"clEval"` in `clAutMod`. -/
 theorem clEval_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -456,14 +456,14 @@ theorem clAutEvalWrap_meets_unif {ws : ℕ} {prog : Program} {idx : String → �
   refine hwrap.withCost_mono fun d _ => ?_
   have hM2_le : clMaxVerts c d.ell * clMaxVerts c d.ell + 1 ≤ clEvalCost c d.ell := by
     unfold clEvalCost
-    set M := clMaxVerts c d.ell
-    have h1 : M * M + 1 ≤ M * (M + 1) + 1 := by nlinarith
+    wr_set M := clMaxVerts c d.ell
+    have h1 : M * M + 1 ≤ M * (M + 1) + 1 := by wr_nlinarith
     have h2 : M * (M + 1) + 1 ≤
-        clTransZLoopCost c d.ell (clMaxStates c d.ell) + M * (M + 1) + 1 := by omega
+        clTransZLoopCost c d.ell (clMaxStates c d.ell) + M * (M + 1) + 1 := by wr_omega
     exact le_trans h1 (le_trans h2 (Nat.le_mul_of_pos_left _ (Nat.succ_pos _)))
-  have hpos' : 1 ≤ clEvalCost c d.ell := by omega
+  have hpos' : 1 ≤ clEvalCost c d.ell := by wr_omega
   dsimp only [kClAutWrap]
-  nlinarith
+  wr_nlinarith
 
 /-- Uniform-constant verification of `"witEval"` in `witnessEvalMod` (constant `1`). -/
 theorem witEval_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -560,11 +560,11 @@ private theorem tdAdhesion_meets_unif {ws : ℕ} {evalName : String} {prog : Pro
   have hinter : Meets ws prog (idx "tdSortedInter")
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets (hpd "tdSortedInter" (fun _ => tdSortedInter)
-      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; omega
+      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
   have hm := tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
     (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
-    hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by omega))
-  exact hm.withCost_mono fun (_, B, _, _, _, _, _, _) _ => by dsimp only [kTdAdh]; omega
+    hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))
+  exact hm.withCost_mono fun (_, B, _, _, _, _, _, _) _ => by dsimp only [kTdAdh]; wr_omega
 
 private theorem tdRecomputeStats_meets_unif {ws : ℕ} {evalName : String} {prog : Program}
     {idx : String → ℕ} (hpd : (prefixDataMod evalName).Placed prog idx) :
@@ -572,17 +572,17 @@ private theorem tdRecomputeStats_meets_unif {ws : ℕ} {evalName : String} {prog
       ((tdRecomputeStatsSpec ws).withCost fun d _ => kTdStats * (d.B + 1)) := by
   have hget : Meets ws prog (idx "tdGetOrZero") ((tdGetOrZeroSpec ws).withCost fun _ _ => 30 * 1) :=
     (tdGetOrZero_meets (hpd "tdGetOrZero" (fun _ => tdGetOrZero)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by omega
+      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hwcmp : Meets ws prog (idx "tdWriteCmp") ((tdWriteCmpSpec ws).withCost fun _ _ => 20 * 1) :=
     (tdWriteCmp_meets (hpd "tdWriteCmp" (fun _ => tdWriteCmp)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by omega
+      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hadh := tdAdhesion_meets_unif (ws := ws) hpd
   have hm := tdRecomputeStats_meets (Tget := 30 * 1) (Twcmp := 20 * 1)
     (Tadh := fun B => kTdAdh * (B + 1))
     (hpd "tdRecomputeStats" (fun i => tdRecomputeStats (i "tdGetOrZero") (i "tdAdhesion")
       (i "tdWriteCmp")) (by simp [prefixDataMod]))
     hget hadh hwcmp
-  exact hm.withCost_mono fun d _ => by dsimp only [kTdStats, kTdAdh]; omega
+  exact hm.withCost_mono fun d _ => by dsimp only [kTdStats, kTdAdh]; wr_omega
 
 private theorem tdRecomputeNode_meets_unif_aux {Q : Type*} {ws : ℕ} {prog : Program}
     {f statsP eval0P eval1P eval2P adhP evalP : ℕ}
@@ -614,20 +614,20 @@ private theorem tdRecomputeNode_meets_unif_aux {Q : Type*} {ws : ℕ} {prog : Pr
     hp hK1 h0 h1 h2
   refine hm.withCost_mono fun d _ => ?_
   have ha : K1 * (d.ell + 1 + 1) ≤ K1 * (TevalCost d.toEvalIn + d.ell + 2) :=
-    Nat.mul_le_mul_left K1 (by omega)
+    Nat.mul_le_mul_left K1 (by wr_omega)
   have hb : 2 * (K2 * (d.ell + 1 + 1)) ≤ 2 * K2 * (TevalCost d.toEvalIn + d.ell + 2) := by
     have := Nat.mul_le_mul_left (2 * K2)
-      (show d.ell + 1 + 1 ≤ TevalCost d.toEvalIn + d.ell + 2 by omega)
+      (show d.ell + 1 + 1 ≤ TevalCost d.toEvalIn + d.ell + 2 by wr_omega)
     have heq : 2 * (K2 * (d.ell + 1 + 1)) = 2 * K2 * (d.ell + 1 + 1) := by ring
-    omega
+    wr_omega
   have hc : K3 * TevalCost d.toEvalIn ≤ K3 * (TevalCost d.toEvalIn + d.ell + 2) :=
-    Nat.mul_le_mul_left K3 (by omega)
-  have hd : 220 ≤ 220 * (TevalCost d.toEvalIn + d.ell + 2) := by omega
+    Nat.mul_le_mul_left K3 (by wr_omega)
+  have hd : 220 ≤ 220 * (TevalCost d.toEvalIn + d.ell + 2) := by wr_omega
   have hsum : (K1 + 2 * K2 + K3 + 220) * (TevalCost d.toEvalIn + d.ell + 2) =
       K1 * (TevalCost d.toEvalIn + d.ell + 2) + 2 * K2 * (TevalCost d.toEvalIn + d.ell + 2) +
       K3 * (TevalCost d.toEvalIn + d.ell + 2) + 220 * (TevalCost d.toEvalIn + d.ell + 2) := by
     ring
-  omega
+  wr_omega
 
 private theorem tdRebuildBottomUp_meets_unif_aux {Q : Type*} {ws : ℕ} {prog : Program}
     {f recompP : ℕ}
@@ -645,10 +645,10 @@ private theorem tdRebuildBottomUp_meets_unif_aux {Q : Type*} {ws : ℕ} {prog : 
   refine hreb.withCost_mono fun d _ => ?_
   have h1 : K * C d.ell + 50 ≤ (K + 50) * C d.ell := by
     have := hC d.ell
-    nlinarith
+    wr_nlinarith
   have h2 : d.order.length * (K * C d.ell + 50) ≤ d.order.length * ((K + 50) * C d.ell) :=
     Nat.mul_le_mul_left _ h1
-  nlinarith
+  wr_nlinarith
 
 /-- Uniform-constant verification of closure `"tdRebuildBottomUp"`. -/
 theorem clRebuildBottomUp_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -675,7 +675,7 @@ theorem clRebuildBottomUp_meets_unif {ws : ℕ} {prog : Program} {idx : String �
       (by simp [prefixDataMod]))
     hstats hadh hwrap
   exact tdRebuildBottomUp_meets_unif_aux (C := fun ell => clEvalCost c ell + ell + 2)
-    (fun _ => by omega)
+    (fun _ => by wr_omega)
     (hpr "tdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "tdRecomputeNode"))
       (by simp [prefixDriverMod]))
     hnode
@@ -707,7 +707,7 @@ theorem witRebuildBottomUp_meets_unif {ws : ℕ} {evalName : String} {prog : Pro
       (by simp [witPrefixMod]))
     hstats hadh heval
   exact tdRebuildBottomUp_meets_unif_aux (C := fun ell => witEvalCost ℓ₀ A.numStates + ell + 2)
-    (fun _ => by omega)
+    (fun _ => by wr_omega)
     (hwp "witTdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "witRecomputeNode"))
       (by simp [witPrefixMod]))
     hnode
@@ -724,7 +724,7 @@ theorem witExtract_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
     Meets ws prog (idx "witExtract")
       ((witExtractSpec ws).withCost fun (_, _, accL) _ => 60 * (accL.length + 1)) :=
   (witExtract_meets (hwa "witExtract" (fun _ => witExtract)
-    (by simp [witnessAutMod]))).withCost_mono fun (_, _, accL) _ => by dsimp only; omega
+    (by simp [witnessAutMod]))).withCost_mono fun (_, _, accL) _ => by dsimp only; wr_omega
 
 /-- Uniform-constant verification of `"tdFlipVertexColor"` in `dynTDMod` (constant `30`). -/
 theorem tdFlipVertexColor_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -738,7 +738,7 @@ theorem tdFlipVertexColor_meets_unif {ws : ℕ} {prog : Program} {idx : String �
 theorem tdPathToRootH_meets_unif {ws : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some tdPathToRootH) :
     Meets ws prog f ((tdPathToRootHSpec ws).withCost fun d _ => 70 * (d.fuel + 1)) :=
-  (tdPathToRootH_meets hp).withCost_mono fun d _ => by omega
+  (tdPathToRootH_meets hp).withCost_mono fun d _ => by wr_omega
 
 /-- Uniform-constant verification of `"dynClearEdgeH"` (constant `180`). -/
 theorem dynClearEdgeH_meets_unif {ws : ℕ} {prog : Program} {f : ℕ} {idx : String → ℕ}
@@ -748,10 +748,10 @@ theorem dynClearEdgeH_meets_unif {ws : ℕ} {prog : Program} {f : ℕ} {idx : St
   have hidx : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
     (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
-      fun (xs, _) _ => by dsimp only; omega
+      fun (xs, _) _ => by dsimp only; wr_omega
   have hm := dynClearEdgeH_meets (Tidx := fun l => 30 * (l + 1)) hp hidx
-    (fun _ _ h => Nat.mul_le_mul_left 30 (by omega))
-  exact hm.withCost_mono fun d _ => by omega
+    (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))
+  exact hm.withCost_mono fun d _ => by wr_omega
 
 end OpsLeafUnif
 

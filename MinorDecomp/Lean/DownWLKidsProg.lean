@@ -116,10 +116,10 @@ theorem dwKidStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
   have hte_lt := hact.2.1
   have hBi : B.getD i 0 = hs.getD i 0 := by
     rw [← hB]; simp [List.getD_eq_getElem?_getD, hi]
-  have hiB : i < B.length := by omega
+  have hiB : i < B.length := by wr_omega
   have hBi_g : B[i]'hiB = hs.getD i 0 := by rw [← hBi, List.getD_eq_getElem]
-  have hv_lt : hs.getD i 0 < 2 * S.capTE := by omega
-  have hu_lt : S.hOpp.getD (hs.getD i 0) 0 < 2 * S.capTE := by omega
+  have hv_lt : hs.getD i 0 < 2 * S.capTE := by wr_omega
+  have hu_lt : S.hOpp.getD (hs.getD i 0) 0 < 2 * S.capTE := by wr_omega
   have hu_g : S.hOpp[hs.getD i 0]'(by rw [hV.len_hOpp]; exact hv_lt) =
       S.hOpp.getD (hs.getD i 0) 0 := (List.getD_eq_getElem _ _ _).symm
   have hc_g : S.hNode[S.hOpp.getD (hs.getD i 0) 0]'(by rw [hV.len_hNode]; exact hu_lt) =
@@ -186,7 +186,7 @@ theorem dwKids_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       700 * x.S0.kSize x.hs + 1400 * x.hs.length + 30) := by
   sep_enter ⟨G, L, S0, y, hs, tc, B⟩ with hX hVA hAd hyc hya hyl hB hBl hbufP htcP ho2P
   have hI0 := KidsInv.init (L := L) hX hVA hAd hyc hya hyl (tc := tc) rfl
-  have hlen : hs.length < 2 ^ w := by omega
+  have hlen : hs.length < 2 ^ w := by wr_omega
   sep_step -- i := 0
   sep_step -- z := 0
   sep_while (fun (a : ℕ × SBDState × List ℕ × ℕ × ℕ × ℕ) =>
@@ -198,21 +198,21 @@ theorem dwKids_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     (fun a => hs.length - a.1)
     from (0, S0, tc, a0, a1, 0)
     with ⟨i, S, tcc, c0, c1, zz⟩
-  · have hi : i < hs.length := by omega
+  · have hi : i < hs.length := by wr_omega
     have hsucc := S0.kSize_take_succ hs hi
     have hle := S0.kSize_take_le hs (i + 1)
     sep_step from (⟨G, L, S0, y, hs, tc.length, i, S, tcc, B⟩ : DwKidStepIn)
     sep_step
-  · have hin : i = hs.length := by have := hinv.i_le; omega
+  · have hin : i = hs.length := by have := hinv.i_le; wr_omega
     subst hin
     have hch : ContractChain G S0 y hs S := by
       have := hinv.chain; rwa [List.take_length] at this
     have hk : S0.kSize (hs.take hs.length) = S0.kSize hs := by rw [List.take_length]
     sep_run
   all_goals first
-    | omega
+    | wr_omega
     | exact hI0
-    | (rw [kSize_take_zero]; omega)
+    | (rw [kSize_take_zero]; wr_omega)
 
 end SBDState
 

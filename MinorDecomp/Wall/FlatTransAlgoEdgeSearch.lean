@@ -66,9 +66,9 @@ theorem flatFindTerminalEdge_meets {w : ℕ} {p : Program} {f testP : ℕ}
       rw [List.getD_eq_getElem edges (0, 0) hhi]
       exact List.getElem_mem hhi
     obtain ⟨hu, hv, hlu, hlv⟩ := hedges _ hmem
-    have hU : (edgeCells edges)[i + i]'(by omega) = (edges.getD i (0, 0)).1 :=
+    have hU : (edgeCells edges)[i + i]'(by wr_omega) = (edges.getD i (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hV : (edgeCells edges)[i + i + 1]'(by omega) = (edges.getD i (0, 0)).2 :=
+    have hV : (edgeCells edges)[i + i + 1]'(by wr_omega) = (edges.getD i (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
     sep_step
     sep_step
@@ -81,7 +81,7 @@ theorem flatFindTerminalEdge_meets {w : ℕ} {p : Program} {f testP : ℕ}
       intro j hj
       rcases Nat.lt_or_ge j i with hlt | hge
       · exact hinv_1 j hlt
-      · have heq : j = i := by omega
+      · have heq : j = i := by wr_omega
         subst j
         split_ifs at hcond <;> simp_all
   · sep_run

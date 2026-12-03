@@ -86,9 +86,9 @@ theorem l108_paste_free (hp K X : ℕ) (hX : 2 + K ≤ X) :
     Assn.free hp X = (hp ↦ 0) * (hp + 1 ↦ 0) * Assn.free (hp + 2) K *
       Assn.free (hp + 2 + K) (X - (2 + K)) := by
   have e : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by simp [Assn.free]
-  rw [show X = 1 + 1 + K + (X - (2 + K)) by omega, Assn.free_add', Assn.free_add',
-    Assn.free_add', e, e, show 1 + 1 + K + (X - (2 + K)) - (2 + K) = X - (2 + K) by omega]
-  simp only [show hp + (1 + 1) = hp + 2 by omega, show hp + (1 + 1 + K) = hp + 2 + K by omega,
+  rw [show X = 1 + 1 + K + (X - (2 + K)) by wr_omega, Assn.free_add', Assn.free_add',
+    Assn.free_add', e, e, show 1 + 1 + K + (X - (2 + K)) - (2 + K) = X - (2 + K) by wr_omega]
+  simp only [show hp + (1 + 1) = hp + 2 by wr_omega, show hp + (1 + 1 + K) = hp + 2 + K by wr_omega,
     mul_assoc]
 
 /-- The free words after the second paste: the answer of the parent, the free words of the
@@ -97,12 +97,12 @@ theorem l108_out_free (v K L rem X : ℕ) (hX : 1 + K + L + rem ≤ X) :
     Assn.free v X = (v ↦ 0) * Assn.free (v + 1) K * Assn.free (v + 1 + K) L *
       Assn.free (v + 1 + K + L) rem * Assn.free (v + 1 + K + L + rem) (X - (1 + K + L + rem)) := by
   have e : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by simp [Assn.free]
-  rw [show X = 1 + K + L + rem + (X - (1 + K + L + rem)) by omega, Assn.free_add',
+  rw [show X = 1 + K + L + rem + (X - (1 + K + L + rem)) by wr_omega, Assn.free_add',
     Assn.free_add', Assn.free_add', Assn.free_add', e,
     show 1 + K + L + rem + (X - (1 + K + L + rem)) - (1 + K + L + rem) =
-      X - (1 + K + L + rem) by omega]
-  simp only [show v + (1 + K + L + rem) = v + 1 + K + L + rem by omega,
-    show v + (1 + K + L) = v + 1 + K + L by omega, show v + (1 + K) = v + 1 + K by omega,
+      X - (1 + K + L + rem) by wr_omega]
+  simp only [show v + (1 + K + L + rem) = v + 1 + K + L + rem by wr_omega,
+    show v + (1 + K + L) = v + 1 + K + L by wr_omega, show v + (1 + K) = v + 1 + K by wr_omega,
     mul_assoc]
 
 /-- Two blocks, one after the other, make one block. -/
@@ -119,9 +119,9 @@ theorem l108_final_block {zA h1 v1 v2 r1P r2P x1 y1 x2 y2 : ℕ} {Z W1 W2 : List
     ((v1 ↦ x2) * (v1 + 1 ↦ y2) * Assn.block (v1 + 2) (r2P - (v1 + 2)) *
       Assn.list r2P W2 * Assn.block (r2P + W2.length) (v2 - (r2P + W2.length))) ≤
     Assn.block zA (v2 - zA) := by
-  rw [show v2 - zA = Z.length + (v1 - h1) + (v2 - v1) by omega]
+  rw [show v2 - zA = Z.length + (v1 - h1) + (v2 - v1) by wr_omega]
   exact l108_blocks_join (l108_blocks_join (Assn.list_le_block rfl) (l108_region_block a1 b1) hh1)
-    (l108_region_block a2 b2) (by omega)
+    (l108_region_block a2 b2) (by wr_omega)
 
 /-! ## The sizes of the pastes -/
 
@@ -141,14 +141,14 @@ theorem l108_labBound_le {idx : CellPasteIdx} (hpre : CellPastePre idx)
 
 /-- The output of a paste is shorter than its cost. -/
 theorem l108_out_le {h oP v c : ℕ} {out : List ℕ} (h1 : h + 2 ≤ oP) (h2 : oP + out.length ≤ v)
-    (h3 : v ≤ h + c) : out.length ≤ c := by omega
+    (h3 : v ≤ h + c) : out.length ≤ c := by wr_omega
 
 /-- The words of the disk rendition are at most those of the surface rendition. -/
 theorem l108DiskW_le (M : NodeMap) (Ω : List ℕ) (f : ℕ) (rest : List Cell) :
     (l108DiskW M f rest).length ≤ (l108SurfW M Ω f rest).length := by
   rw [l108SurfW_eq, l108DiskW_eq]
   simp only [List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-! ## The entry -/
 
@@ -215,11 +215,11 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
   have hglen : (encParts [Zl, RW, vl₁, el₁, vl₂, el₂]).length =
       8 + Zl.length + RW.length + vl₁.length + el₁.length +
         vl₂.length + el₂.length := by
-    rw [l108_encParts6]; simp only [List.length_append, List.length_cons, List.length_nil]; omega
+    rw [l108_encParts6]; simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
   have ho1len : (encodeDeletedRendition Z₁ R₁).length = 1 + Z₁.length + R₁.encode.length := by
-    simp [encodeDeletedRendition, encList]; omega
+    simp [encodeDeletedRendition, encList]; wr_omega
   have ho2len : (encodeDeletedRendition Z₂ R₂).length = 1 + Z₂.length + R₂.encode.length := by
-    simp [encodeDeletedRendition, encList]; omega
+    simp [encodeDeletedRendition, encList]; wr_omega
   obtain ⟨T, hT⟩ : ∃ T, lemma108Tpaste (p, B)
       (S.size + (encParts [Zl, RW, vl₁, el₁, vl₂, el₂]).length +
         (encodeDeletedRendition Z₁ R₁).length + (encodeDeletedRendition Z₂ R₂).length) = T :=
@@ -234,9 +234,12 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
       Assn.list out1Ptr (encList Z₁ ++ R₁.encode) from rfl,
     show Assn.list out2Ptr (encodeDeletedRendition Z₂ R₂) =
       Assn.list out2Ptr (encList Z₂ ++ R₂.encode) from rfl,
-    l108_paste_free hp (Zl.length + Z₁.length + Z₂.length) (T + rem) (by omega)]
+    l108_paste_free hp (Zl.length + Z₁.length + Z₂.length) (T + rem) (by wr_omega)]
   have hl1 : 0 < (encList Z₁ ++ R₁.encode).length := by simp [encList]
   have hl2 : 0 < (encList Z₂ ++ R₂.encode).length := by simp [encList]
+  -- unfolded length bounds for the two child outputs
+  have ho1w' : out1Ptr + (encList Z₁ ++ R₁.encode).length < 2 ^ w := ho1w
+  have ho2w' : out2Ptr + (encList Z₂ ++ R₂.encode).length < 2 ^ w := ho2w
   sep_step
   sep_step
   sep_step
@@ -265,24 +268,24 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
   sep_step
   sep_step
   sep_step
-  obtain rfl : zl = Zl.length := by omega
-  obtain rfl : rl = RW.length := by omega
-  obtain rfl : v1l = vl₁.length := by omega
-  obtain rfl : e1l = el₁.length := by omega
-  obtain rfl : v2l = vl₂.length := by omega
-  obtain rfl : e2l = el₂.length := by omega
-  obtain rfl : b1l = R₁.encode.length := by omega
-  obtain rfl : b2l = R₂.encode.length := by omega
+  obtain rfl : zl = Zl.length := by wr_omega
+  obtain rfl : rl = RW.length := by wr_omega
+  obtain rfl : v1l = vl₁.length := by wr_omega
+  obtain rfl : e1l = el₁.length := by wr_omega
+  obtain rfl : v2l = vl₂.length := by wr_omega
+  obtain rfl : e2l = el₂.length := by wr_omega
+  obtain rfl : b1l = R₁.encode.length := by wr_omega
+  obtain rfl : b2l = R₂.encode.length := by wr_omega
   sep_step from (Zl, Z₁, R₁.encode, vl₁, Z₂, R₂.encode, vl₂)
   subst hK
   clear hzl hrl hv1l he1l hv2l he2l hb1l hb2l hk1 hk2
   have hgA : gluePtr + (8 + Zl.length + RW.length +
       vl₁.length + el₁.length + vl₂.length + el₂.length) < 2 ^ w := by
-    rw [hglen] at hgw; omega
+    rw [hglen] at hgw; wr_omega
   have ho1A : out1Ptr + 1 + Z₁.length + R₁.encode.length < 2 ^ w := by
-    rw [ho1len] at ho1w; omega
+    rw [ho1len] at ho1w; wr_omega
   have ho2A : out2Ptr + 1 + Z₂.length + R₂.encode.length < 2 ^ w := by
-    rw [ho2len] at ho2w; omega
+    rw [ho2len] at ho2w; wr_omega
   clear hgw ho1w ho2w hl1 hl2 hglen ho1len ho2len
   sep_step
   rw [← hh1]
@@ -299,10 +302,10 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
     rw [← hc₁ 0, CellPasteIdx.cost]
     apply Nat.mul_le_mul_left
     simp only [l108Idx1, List.length_map, hRW] at hlab1 ⊢
-    omega
+    wr_omega
   have hbud : ∀ x, x ≤ 10000 * (c₁ + Z₂.length + R₂.encode.length + vl₂.length + el₂.length +
       S.graph.n + 1) → c₁ + 22 * x + 100 * (Zl.length + Z₁.length + Z₂.length) + 1000 ≤ T := by
-    intro x hx; omega
+    intro x hx; wr_omega
   have hbud0 := hbud 0 (Nat.zero_le _)
   obtain ⟨r₁, hr₁⟩ : ∃ r, r = T + rem - (2 + (Zl.length + Z₁.length + Z₂.length)) - c₁ :=
     ⟨_, rfl⟩
@@ -310,26 +313,26 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
   clear hTv hc₁le hlab1 hc₁0 hc₁ hsize
   rw [show T + rem - (2 + (Zl.length + Z₁.length + Z₂.length)) =
       (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).cost 10000 + (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).rem by
-    rw [hc1r]; show _ = c₁ + r₁; omega]
+    rw [hc1r]; show _ = c₁ + r₁; wr_omega]
   rw [l108_out_split out1Ptr Z₁ R₁.encode, l108_out_split out2Ptr Z₂ R₂.encode, l108_zall_split]
   have hpre1 := l108_pre1 hS hS₁ hS₂ D h₁ h₂ hZ1ok hR₁ hd₁ hdisj₁ r₁
   have hw1 : gluePtr + (8 + Zl.length) +
       (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).R.words.length < 2 ^ w := by
-    rw [show (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).R.words = RW from hRW]; omega
+    rw [show (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).R.words = RW from hRW]; wr_omega
   have hw2 : hp + 2 + Zl.length + (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).Z.length < 2 ^ w := by
-    simp only [l108Idx1, List.length_map]; omega
+    simp only [l108Idx1, List.length_map]; wr_omega
   have hw3 : out1Ptr + 1 + Z₁.length +
       (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).B.encode.length < 2 ^ w := by
-    show _ + R₁.encode.length < _; omega
+    show _ + R₁.encode.length < _; wr_omega
   have hw4 : gluePtr + (8 + Zl.length + RW.length) +
       (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).vEmb.length < 2 ^ w := by
-    show _ + vl₁.length < _; omega
+    show _ + vl₁.length < _; wr_omega
   have hw5 : gluePtr + (8 + Zl.length + RW.length +
       vl₁.length) + (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).eEmb.length < 2 ^ w := by
-    show _ + el₁.length < _; omega
+    show _ + el₁.length < _; wr_omega
   have hw6 : h1 + (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).cost 10000 +
       (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).rem < 2 ^ w := by
-    rw [hc1r]; show _ + r₁ < _; omega
+    rw [hc1r]; show _ + r₁ < _; wr_omega
   have hZ1l : Z₁.length = (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).Z.length := by
     simp [l108Idx1]
   have hRWl : RW.length = (l108Idx1 D vl₁ el₁ vl₂ el₂ Z₁ R₁ r₁).R.words.length := by
@@ -361,36 +364,36 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
     rw [← hc₂ 0, CellPasteIdx.cost]
     apply Nat.mul_le_mul_left
     simp only [l108Idx2, List.length_map] at hlab2 ⊢
-    omega
+    wr_omega
   obtain ⟨r₂, hr₂⟩ : ∃ r, r = r₁ - c₂ := ⟨_, rfl⟩
   have hc2r := hc₂ r₂
-  have hbig := hbud c₂ (by omega)
+  have hbig := hbud c₂ (by wr_omega)
   clear hbud hbud0 hc₂le hc₂0 hc₂ hlab2 hpre1
   sep_apply (show Assn.free v1 r₁ = Assn.free v1
       ((l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).cost 10000 +
         (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).rem) by
-    rw [hc2r]; show _ = Assn.free v1 (c₂ + r₂); congr 1; omega)
+    rw [hc2r]; show _ = Assn.free v1 (c₂ + r₂); congr 1; wr_omega)
   have hpre2 := l108_pre2 hS₂ D h₂ hZ2ok hR₂ hd₂ hdisj₂ hT1 r₂
   have hw1 : outPtr + (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).R.words.length <
       2 ^ w := by
-    show _ + R1.words.length < _; omega
+    show _ + R1.words.length < _; wr_omega
   have hw2 : hp + 2 + Zl.length + Z₁.length +
       (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).Z.length < 2 ^ w := by
-    simp only [l108Idx2, List.length_map]; omega
+    simp only [l108Idx2, List.length_map]; wr_omega
   have hw3 : out2Ptr + 1 + Z₂.length +
       (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).B.encode.length < 2 ^ w := by
-    show _ + R₂.encode.length < _; omega
+    show _ + R₂.encode.length < _; wr_omega
   have hw4 : gluePtr + (8 + Zl.length + RW.length +
       vl₁.length + el₁.length) +
       (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).vEmb.length < 2 ^ w := by
-    show _ + vl₂.length < _; omega
+    show _ + vl₂.length < _; wr_omega
   have hw5 : gluePtr + (8 + Zl.length + RW.length +
       vl₁.length + el₁.length + vl₂.length) +
       (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).eEmb.length < 2 ^ w := by
-    show _ + el₂.length < _; omega
+    show _ + el₂.length < _; wr_omega
   have hw6 : v1 + (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).cost 10000 +
       (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).rem < 2 ^ w := by
-    rw [hc2r]; show _ + r₂ < _; omega
+    rw [hc2r]; show _ + r₂ < _; wr_omega
   have hZ2l : Z₂.length = (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂).Z.length := by
     simp [l108Idx2]
   sep_step from (l108Idx2 S Zl.toFinset R1 vl₁ vl₂ el₂ Z₁ Z₂ R₂ r₂) with _ _ _ _ _ _ ha2 hb2 hc2
@@ -413,14 +416,14 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
   sep_step
   subst hr2l
   sep_apply (l108_out_free v2 (Zl.length + Z₁.length + Z₂.length)
-    (l108DiskW R2.map f0 rest).length rem r₂ (by omega))
+    (l108DiskW R2.map f0 rest).length rem r₂ (by wr_omega))
   sep_step
   sep_apply (l108_zall_split (hp + 2) Zl Z₁ Z₂ (fun x => vl₁.getD x 0) (fun x => vl₂.getD x 0)).symm
   sep_apply (show Assn.free (v2 + 1) (Zl.length + Z₁.length + Z₂.length) =
       Assn.list (v2 + 1) (List.replicate (Zl.length + Z₁.length + Z₂.length) 0) from rfl)
   have hZall : (Zl ++ List.map (fun x ↦ vl₁.getD x 0) Z₁ ++
       List.map (fun x ↦ vl₂.getD x 0) Z₂).length = Zl.length + Z₁.length + Z₂.length := by
-    simp; omega
+    simp; wr_omega
   sep_step from (Zl ++ List.map (fun x ↦ vl₁.getD x 0) Z₁ ++ List.map (fun x ↦ vl₂.getD x 0) Z₂,
     List.replicate (Zl.length + Z₁.length + Z₂.length) 0, 0, 0, Zl.length + Z₁.length + Z₂.length)
   rw [List.take_zero, List.nil_append, List.drop_zero, Nat.zero_add, List.drop_replicate,
@@ -446,13 +449,13 @@ theorem l108PasteE_meets {w : ℕ} {prog : Program} {f pasteP zP convP copyP : �
       List.map (fun x ↦ vl₂.getD x 0) Z₂) R2.toDisk).length =
       1 + (Zl.length + Z₁.length + Z₂.length) + (l108DiskW R2.map f0 rest).length := by
     rw [encodeDeletedRendition, hdisk, List.length_append, encList, List.length_cons, hZall]
-    omega
+    wr_omega
   sep_step
   sep_step
   sep_step
   rw [show v2 + 1 + (Zl.length + Z₁.length + Z₂.length) + ln -
       (v2 + (encodeDeletedRendition (Zl ++ List.map (fun x ↦ vl₁.getD x 0) Z₁ ++
-        List.map (fun x ↦ vl₂.getD x 0) Z₂) R2.toDisk).length) = 0 by omega, Assn.block_zero]
+        List.map (fun x ↦ vl₂.getD x 0) Z₂) R2.toDisk).length) = 0 by wr_omega, Assn.block_zero]
   sep_entail
 
 end

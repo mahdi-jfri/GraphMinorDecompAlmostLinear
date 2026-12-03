@@ -40,11 +40,11 @@ lemma bkBufOfActive_zeroTail_step {tw W m : ℕ} {cur : List ℕ}
   have hlt : 1 + i * bkNodeWords tw W + r < (bkBufOfActive tw W m cur).length := by
     rw [bkBufOfActive_length tw W m hmM hcur]; unfold bkStateWords
     have hmul : (i + 1) * bkNodeWords tw W ≤ bkMaxNodes W * bkNodeWords tw W :=
-      Nat.mul_le_mul_right _ (by omega)
-    rw [Nat.succ_mul] at hmul; omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    rw [Nat.succ_mul] at hmul; wr_omega
   rw [List.getD_eq_getElem _ 0 hlt]
   simp only [bkBufOfActive]
-  rw [List.getElem_append_right (by simp [hcur]; have := Nat.mul_le_mul_right (bkNodeWords tw W) him; omega)]
+  rw [List.getElem_append_right (by simp [hcur]; have := Nat.mul_le_mul_right (bkNodeWords tw W) him; wr_omega)]
   exact List.getElem_replicate _
 
 /-- Cost upper bound of a single `bkEnumStep` call. -/
@@ -124,11 +124,11 @@ theorem bkEnumStep_meets {ws : ℕ} {prog : Program}
     rw [hcur_val.1, bkOdoBounds_length]
   have hbuf_zt : BufZeroTail (bkBufOfActive tw W m cur) tw W := bkBufOfActive_zeroTail_step hmM hcur_len_m
   have hbuf_len : (bkBufOfActive tw W m cur).length = bkStateWords tw W := hbuf_zt.1
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hqs_le : qsOut.length ≤ bkMaxStates tw W := bkStateSetRep_length_le hrepCur
   have hTins_le : Tins tw W qsOut.length ≤ Tins tw W (bkMaxStates tw W) := hins_mono tw W _ _ hqs_le
   have hyz_ge : bkStateWords tw W + bkWorkScrWords tw W ≤ bkCheckYZScrWords tw W := by
-    unfold bkCheckYZScrWords bkCheckZScrWords; omega
+    unfold bkCheckYZScrWords bkCheckZScrWords; wr_omega
   have hsplit_yz : Assn.block pscrYZ (bkCheckYZScrWords tw W) =
       Assn.block pscrYZ (bkStateWords tw W) *
       Assn.block (pscrYZ + bkStateWords tw W) (bkWorkScrWords tw W) *
@@ -136,19 +136,19 @@ theorem bkEnumStep_meets {ws : ℕ} {prog : Program}
         (bkCheckYZScrWords tw W - (bkStateWords tw W + bkWorkScrWords tw W)) := by
     rw [block_prefix_split pscrYZ (bkStateWords tw W + bkWorkScrWords tw W) (bkCheckYZScrWords tw W) hyz_ge,
       Assn.block_add]
-  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
-  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
+  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
+  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
   have hws_cc : bkStateWords tw W + bkCheckYZScrWords tw W + 64 < 2 ^ ws := by
-    unfold bkEvalScrWords at hws; omega
+    unfold bkEvalScrWords at hws; wr_omega
   have hws_pr : bkStateWords tw W + bkProjScratchWords tw W + 64 < 2 ^ ws := by
-    unfold bkEvalScrWords bkCheckYZScrWords bkCheckZScrWords bkWorkScrWords at hws; omega
+    unfold bkEvalScrWords bkCheckYZScrWords bkCheckZScrWords bkWorkScrWords at hws; wr_omega
   have hws_ins : capOut * bkStateWords tw W + bkCharScrWords tw W + 64 < 2 ^ ws := by
-    unfold bkEvalScrWords bkCheckYZScrWords bkCheckZScrWords bkWorkScrWords at hws; omega
+    unfold bkEvalScrWords bkCheckYZScrWords bkCheckZScrWords bkWorkScrWords at hws; wr_omega
   sep_step from ⟨tw, W, arity, bkBufOfActive tw W m cur, B, Y, Z, J, qs1, S1, qs2, S2⟩ with hok -- checkCandP
   sep_step -- if ok == 1
   · have hex : ∃ (qB : BKState tw W) (hqB : qB.IsValid B.card),
         bkBufOfActive tw W m cur = encodeBKState tw W qB ∧ BKCandPred arity B Y Z J S1 S2 hY hZ qB hqB := by
-      by_contra hno; have h0 := hok hY hZ; rw [ite_eq_right hno] at h0; omega
+      by_contra hno; have h0 := hok hY hZ; rw [ite_eq_right hno] at h0; wr_omega
     rcases hex with ⟨qB, hqB, hqB_eq, hcand⟩
     sep_apply (congrArg (Assn.list pqB) hqB_eq)
     sep_apply hsplit_yz

@@ -199,23 +199,23 @@ theorem l107ChildOpen_meets {w : ℕ} {p : Program} {f masksP copyP wrapP : ℕ}
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hIl : x.idx.I.parts.length + 2 ≤ x.idx.I.enc.length := by
     have := encParts_length x.idx.I.parts
     rw [show x.idx.I.enc = encParts x.idx.I.parts from rfl, this]
-    omega
+    wr_omega
   have hal : x.idx.asgEnc.length = 4 + x.idx.Z₂l.length + x.idx.I.S.graph.n := by
     simp [PlanarChildrenIdx.asgEnc, encParts_length, sideWords]
-    omega
+    wr_omega
   have hcl := x.cyl_len
   have hgl := x.gap_len o
   have hsl := x.sph_len o
   have hcylfit : partStart x.idx.I.parts 0 +
       (encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length ≤
       x.idx.I.enc.length :=
-    partStart_add_le x.idx.I.parts (i := 0) (by omega)
+    partStart_add_le x.idx.I.parts (i := 0) (by wr_omega)
   have hgapfit : partStart x.idx.I.parts (5 + o.1) + x.idx.I.nG o ≤ x.idx.I.enc.length := by
-    have := partStart_add_le x.idx.I.parts (i := 5 + o.1) (by omega)
+    have := partStart_add_le x.idx.I.parts (i := 5 + o.1) (by wr_omega)
     rwa [x.in_getD_gap, List.length_ofFn] at this
   have hsidefit : partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 1 +
       x.idx.I.S.graph.n ≤ x.idx.asgEnc.length := by
@@ -253,36 +253,36 @@ theorem l107ChildOpen_meets {w : ℕ} {p : Program} {f masksP copyP wrapP : ℕ}
   have hsp1 : 200 * (x.idx.I.n + 1) ≤ 200 * (x.idx.I.n + 1) *
       ((encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length +
         (x.idx.d.sph o).words.length + x.idx.I.nG o + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hsp2 :
       (encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length +
         (x.idx.d.sph o).words.length + x.idx.I.nG o + 1 ≤ 200 * (x.idx.I.n + 1) *
       ((encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length +
         (x.idx.d.sph o).words.length + x.idx.I.nG o + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   -- The starts of the parts, read in the headers.
   sep_step
-  obtain rfl : cS = partStart x.idx.I.parts 0 := by rw [hcS]; exact x.in_get (by omega) rfl _
+  obtain rfl : cS = partStart x.idx.I.parts 0 := by rw [hcS]; exact x.in_get (by wr_omega) rfl _
   sep_step
-  obtain rfl : cE = partStart x.idx.I.parts 1 := by rw [hcE]; exact x.in_get (by omega) rfl _
+  obtain rfl : cE = partStart x.idx.I.parts 1 := by rw [hcE]; exact x.in_get (by wr_omega) rfl _
   sep_step
   rw [hcl] at hcylLen
   subst hcylLen
   sep_step
   obtain rfl : gS = partStart x.idx.I.parts (5 + o.1) := by
-    rw [hgS]; exact x.in_get (by omega) (by omega) _
+    rw [hgS]; exact x.in_get (by wr_omega) (by wr_omega) _
   sep_step
   obtain rfl : gE = partStart x.idx.I.parts (5 + o.1 + 1) := by
-    rw [hgE]; exact x.in_get (by omega) (by omega) _
+    rw [hgE]; exact x.in_get (by wr_omega) (by wr_omega) _
   sep_step
   rw [hgl] at hnG
   subst hnG
   sep_step
   obtain rfl : sS = partStart x.idx.d.parts (11 + o.1) := by
-    rw [hsS]; exact x.dr_get (by omega) (by omega) _
+    rw [hsS]; exact x.dr_get (by wr_omega) (by wr_omega) _
   sep_step
   obtain rfl : sE = partStart x.idx.d.parts (11 + o.1 + 1) := by
-    rw [hsE]; exact x.dr_get (by omega) (by omega) _
+    rw [hsE]; exact x.dr_get (by wr_omega) (by wr_omega) _
   sep_step
   rw [hsl] at hsphLen
   subst hsphLen
@@ -300,7 +300,7 @@ theorem l107ChildOpen_meets {w : ℕ} {p : Program} {f masksP copyP wrapP : ℕ}
   subst hsideP
   sep_step
   obtain rfl : aS = partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 1 := by
-    rw [haS]; exact x.asg_get (by omega) rfl _
+    rw [haS]; exact x.asg_get (by wr_omega) rfl _
   sep_apply (show ∀ a, Assn.free a x.idx.I.S.graph.n =
     Assn.list a (List.replicate x.idx.I.S.graph.n 0) from fun _ => rfl)
   sep_step from (x.idx.asgEnc, List.replicate x.idx.I.S.graph.n 0,
@@ -340,18 +340,18 @@ theorem l107ChildOpen_meets {w : ℕ} {p : Program} {f masksP copyP wrapP : ℕ}
     simp [sideWords]
   have hgo : (List.ofFn fun k => (x.idx.I.gap o k).1).length = x.idx.I.nG o := List.length_ofFn
   sep_apply (l107cm_block_list (setMask x.idx.I.S.graph.n (x.idx.d.regV x.idx.m)))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (setMask x.idx.I.S.graph.m (x.idx.d.regE x.idx.m)))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (setMask x.idx.I.S.graph.n (x.idx.Z₂l.toFinset : Set ℕ)))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (sideWords x.idx.I.S.graph.n x.idx.side))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list
     (encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (List.ofFn fun k => (x.idx.I.gap o k).1))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_run
 
 

@@ -41,8 +41,8 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall MinorDeco
 public section
 
 lemma lhRunOut_encPairs_get (ps : List (ℕ × ℕ)) {e : ℕ} (he : e < ps.length) :
-    (encPairs ps)[1 + 2 * e]'(by rw [encPairs_length]; omega) = (ps[e]'he).1 ∧
-    (encPairs ps)[2 + 2 * e]'(by rw [encPairs_length]; omega) = (ps[e]'he).2 := by
+    (encPairs ps)[1 + 2 * e]'(by rw [encPairs_length]; wr_omega) = (ps[e]'he).1 ∧
+    (encPairs ps)[2 + 2 * e]'(by rw [encPairs_length]; wr_omega) = (ps[e]'he).2 := by
   induction ps generalizing e with
   | nil => simp at he
   | cons p tl ih =>
@@ -56,43 +56,43 @@ lemma lhRunOut_encPairs_get (ps : List (ℕ × ℕ)) {e : ℕ} (he : e < ps.leng
       have htail : ∀ j (hj : j < (encPairs tl).tail.length),
           (encPairs tl).tail[j]'hj = (encPairs tl)[j + 1]'(by
             have : (encPairs tl).length = 1 + 2 * tl.length := encPairs_length tl
-            simp only [List.length_tail] at hj; omega) :=
+            simp only [List.length_tail] at hj; wr_omega) :=
         fun j hj => List.getElem_tail (h := hj)
       constructor
       · simp only [hexp]
         have hlen : 2 * e' < (encPairs tl).tail.length := by
-          rw [List.length_tail, encPairs_length]; omega
+          rw [List.length_tail, encPairs_length]; wr_omega
         calc ((tl.length + 1) :: p.1 :: p.2 :: (encPairs tl).tail)[1 + 2 * (e' + 1)]'_
             = (encPairs tl).tail[2 * e']'hlen := by
-              simp only [show 1 + 2 * (e' + 1) = ((2 * e' + 1) + 1) + 1 by omega,
+              simp only [show 1 + 2 * (e' + 1) = ((2 * e' + 1) + 1) + 1 by wr_omega,
                 List.getElem_cons_succ]
-          _ = (encPairs tl)[1 + 2 * e']'(by rw [encPairs_length]; omega) := by
-              convert htail (2 * e') hlen using 2; omega
+          _ = (encPairs tl)[1 + 2 * e']'(by rw [encPairs_length]; wr_omega) := by
+              convert htail (2 * e') hlen using 2; wr_omega
           _ = (tl[e']'he').1 := h1
           _ = ((p :: tl)[e' + 1]'he).1 := rfl
       · simp only [hexp]
         have hlen : 1 + 2 * e' < (encPairs tl).tail.length := by
-          rw [List.length_tail, encPairs_length]; omega
+          rw [List.length_tail, encPairs_length]; wr_omega
         calc ((tl.length + 1) :: p.1 :: p.2 :: (encPairs tl).tail)[2 + 2 * (e' + 1)]'_
             = (encPairs tl).tail[1 + 2 * e']'hlen := by
-              simp only [show 2 + 2 * (e' + 1) = (((1 + 2 * e') + 1) + 1) + 1 by omega,
+              simp only [show 2 + 2 * (e' + 1) = (((1 + 2 * e') + 1) + 1) + 1 by wr_omega,
                 List.getElem_cons_succ]
-          _ = (encPairs tl)[2 + 2 * e']'(by rw [encPairs_length]; omega) := by
-              convert htail (1 + 2 * e') hlen using 2; omega
+          _ = (encPairs tl)[2 + 2 * e']'(by rw [encPairs_length]; wr_omega) := by
+              convert htail (1 + 2 * e') hlen using 2; wr_omega
           _ = (tl[e']'he').2 := h2
           _ = ((p :: tl)[e' + 1]'he).2 := rfl
 
 lemma lhRunOut_graphEncode_get (G : Graph) {e : ℕ} (he : e < G.m) :
-    G.encode[2 + 2 * e]'(by rw [graph_encode_length]; omega) = (G.edge ⟨e, he⟩).1 ∧
-    G.encode[3 + 2 * e]'(by rw [graph_encode_length]; omega) = (G.edge ⟨e, he⟩).2 := by
+    G.encode[2 + 2 * e]'(by rw [graph_encode_length]; wr_omega) = (G.edge ⟨e, he⟩).1 ∧
+    G.encode[3 + 2 * e]'(by rw [graph_encode_length]; wr_omega) = (G.edge ⟨e, he⟩).2 := by
   have he' : e < G.edges.length := he
   obtain ⟨h1, h2⟩ := lhRunOut_encPairs_get G.edges he'
   constructor
   · change (G.n :: encPairs G.edges)[2 + 2 * e]'_ = (G.edges[e]'he').1
-    simp only [show 2 + 2 * e = (1 + 2 * e) + 1 by omega, List.getElem_cons_succ]
+    simp only [show 2 + 2 * e = (1 + 2 * e) + 1 by wr_omega, List.getElem_cons_succ]
     exact h1
   · change (G.n :: encPairs G.edges)[3 + 2 * e]'_ = (G.edges[e]'he').2
-    simp only [show 3 + 2 * e = (2 + 2 * e) + 1 by omega, List.getElem_cons_succ]
+    simp only [show 3 + 2 * e = (2 + 2 * e) + 1 by wr_omega, List.getElem_cons_succ]
     exact h2
 
 lemma lhRunOut_markListMask_zero (N : ℕ) :
@@ -115,7 +115,7 @@ lemma lhRunOut_markListMask_append_singleton (N : ℕ) (xs : List ℕ) (v : ℕ)
   · apply List.ext_getElem (by simp [markListMask])
     intro i h1 h2
     have hi : i < N := by simpa [markListMask] using h2
-    have hne : i ≠ v := by omega
+    have hne : i ≠ v := by wr_omega
     simp [markListMask, hne]
 
 lemma lhRunOut_markListMask_foldl (N : ℕ) (xs : List ℕ) :
@@ -138,7 +138,7 @@ lemma lhRunOut_fillHost_len_le (H : Rendition) (holeIdx : Fin H.cells.length)
     (letterFillHostDet H holeIdx.1 Vh Eh).encode.length ≤
       H.encode.length + Vh.length + Eh.length := by
   have hcell : ∀ c : Cell, c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 := by
-    intro c; simp [Cell.encode, encList]; omega
+    intro c; simp [Cell.encode, encList]; wr_omega
   have hset : H.cells.set holeIdx.1 ⟨H.cells[holeIdx].ports, Vh, Eh, H.cells[holeIdx].face⟩ =
       H.cells.take holeIdx.1 ++ [⟨H.cells[holeIdx].ports, Vh, Eh, H.cells[holeIdx].face⟩] ++
         H.cells.drop (holeIdx.1 + 1) := by
@@ -164,7 +164,7 @@ lemma lhRunOut_fillHost_len_le (H : Rendition) (holeIdx : Fin H.cells.length)
     conv_lhs => rw [horig]
     simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
       List.length_append, hcell]
-  omega
+  wr_omega
 
 lemma lhRunOut_ascCompact_len_le (N : ℕ) (mask : List ℕ) :
     (ascCompactList N mask).length ≤ N := by
@@ -176,7 +176,7 @@ lemma lhRunOut_cylParts_len (idx : Lemma107Idx) :
       9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := by
   unfold cylParts
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn]
-  omega
+  wr_omega
 
 lemma lhRunOut_cyl_part1_graph (idx : Lemma107Idx) :
     let ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -185,23 +185,23 @@ lemma lhRunOut_cyl_part1_graph (idx : Lemma107Idx) :
     idx.cylEnc[2]'(by
       have h1 := encParts_length ps
       have h2 : ps.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lhRunOut_cylParts_len idx
-      change 2 < (encParts ps).length; omega) = s1 ∧
+      change 2 < (encParts ps).length; wr_omega) = s1 ∧
     s1 + idx.S.graph.encode.length ≤ idx.cylEnc.length ∧
     (idx.cylEnc.drop s1).take idx.S.graph.encode.length = idx.S.graph.encode := by
   dsimp only
-  set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+  wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hpsL : ps.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     lhRunOut_cylParts_len idx
   have hp1 : ps.getD 1 [] = idx.S.graph.encode := by simp [ps, cylParts]
   have h2 : partStart ps 2 = partStart ps 1 + idx.S.graph.encode.length := by
-    rw [partStart_succ ps (by omega), hp1]
+    rw [partStart_succ ps (by wr_omega), hp1]
   have hle : partStart ps 2 ≤ (encParts ps).length := partStart_le_encParts ps 2
-  refine ⟨by change 2 < (encParts ps).length; rw [encParts_length]; omega, ?_,
-    by change partStart ps 1 + idx.S.graph.encode.length ≤ (encParts ps).length; omega, ?_⟩
-  · have h := encParts_getD_start ps (i := 1) (by omega)
-    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; omega)] at h
+  refine ⟨by change 2 < (encParts ps).length; rw [encParts_length]; wr_omega, ?_,
+    by change partStart ps 1 + idx.S.graph.encode.length ≤ (encParts ps).length; wr_omega, ?_⟩
+  · have h := encParts_getD_start ps (i := 1) (by wr_omega)
+    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; wr_omega)] at h
     exact h
-  · have h := encParts_drop_take ps (i := 1) (by omega)
+  · have h := encParts_drop_take ps (i := 1) (by wr_omega)
     rw [hp1] at h
     exact h
 
@@ -214,40 +214,40 @@ lemma lhRunOut_cyl_rayVerts (idx : Lemma107Idx) {rIdx : ℕ} (hr : rIdx < idx.K)
     idx.cylEnc[pid + 1]'(by
       have h1 := encParts_length ps
       have h2 : ps.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lhRunOut_cylParts_len idx
-      change pid + 1 < (encParts ps).length; omega) = sR ∧
+      change pid + 1 < (encParts ps).length; wr_omega) = sR ∧
     idx.cylEnc[pid + 2]'(by
       have h1 := encParts_length ps
       have h2 : ps.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lhRunOut_cylParts_len idx
-      change pid + 2 < (encParts ps).length; omega) = eR ∧
+      change pid + 2 < (encParts ps).length; wr_omega) = eR ∧
     eR = sR + (idx.P ⟨rIdx, hr⟩).verts.length ∧
     eR ≤ idx.cylEnc.length ∧
     (idx.cylEnc.drop sR).take (idx.P ⟨rIdx, hr⟩).verts.length = (idx.P ⟨rIdx, hr⟩).verts := by
   dsimp only
-  set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
-  set pid := 9 + 2 * idx.s + rIdx
+  wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+  wr_set pid := 9 + 2 * idx.s + rIdx
   have hpsL : ps.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     lhRunOut_cylParts_len idx
-  have hpid : pid < ps.length := by omega
+  have hpid : pid < ps.length := by wr_omega
   have hget : ps.getD pid [] = (idx.P ⟨rIdx, hr⟩).verts := by
     unfold ps cylParts
     simp only [List.append_assoc]
-    rw [List.getD_append_right _ _ _ _ (by simp [pid]; omega)]
+    rw [List.getD_append_right _ _ _ _ (by simp [pid]; wr_omega)]
     simp only [List.length_cons, List.length_nil]
-    rw [List.getD_append_right _ _ _ _ (by simp [pid]; omega)]
+    rw [List.getD_append_right _ _ _ _ (by simp [pid]; wr_omega)]
     simp only [List.length_ofFn]
-    rw [List.getD_append_right _ _ _ _ (by simp [pid]; omega)]
-    simp only [List.length_ofFn, show pid - 9 - idx.s - idx.s = rIdx by omega]
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by simp [hr]),
+    rw [List.getD_append_right _ _ _ _ (by simp [pid]; wr_omega)]
+    simp only [List.length_ofFn, show pid - 9 - idx.s - idx.s = rIdx by wr_omega]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by simp [hr]),
       List.getElem_ofFn]
   have heR : partStart ps (pid + 1) = partStart ps pid + (idx.P ⟨rIdx, hr⟩).verts.length := by
     rw [partStart_succ ps hpid, hget]
   have hle : partStart ps (pid + 1) ≤ (encParts ps).length := partStart_le_encParts ps (pid + 1)
-  refine ⟨by change pid + 2 < (encParts ps).length; rw [encParts_length]; omega, ?_, ?_, heR, hle, ?_⟩
-  · have h := encParts_getD_start ps (i := pid) (by omega)
-    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; omega)] at h
+  refine ⟨by change pid + 2 < (encParts ps).length; rw [encParts_length]; wr_omega, ?_, ?_, heR, hle, ?_⟩
+  · have h := encParts_getD_start ps (i := pid) (by wr_omega)
+    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; wr_omega)] at h
     exact h
-  · have h := encParts_getD_start ps (i := pid + 1) (by omega)
-    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; omega)] at h
+  · have h := encParts_getD_start ps (i := pid + 1) (by wr_omega)
+    rw [List.getD_eq_getElem _ _ (by rw [encParts_length]; wr_omega)] at h
     exact h
   · have h := encParts_drop_take ps hpid
     rw [hget] at h
@@ -262,7 +262,7 @@ private lemma lhRunOut_sum_sub_fin_le {N : ℕ} (f : Fin N → ℕ) {n : ℕ} (g
     intro α l h a
     induction l generalizing a with
     | nil => simp
-    | cons x tl ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; omega
+    | cons x tl ih => simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; wr_omega
   rw [hfold, hfold, Nat.zero_add, Nat.zero_add]
   have hL : ((List.finRange n).map (fun k => f (g k))).sum =
       ∑ k : Fin n, f (g k) := (Fin.sum_univ_def _).symm
@@ -282,7 +282,7 @@ lemma lhRunOut_gapRays_sum_le (idx : Lemma107Idx) (hgap : StrictMono idx.gap) :
     have aux : ∀ a, l.foldl (fun acc x => acc + h x) a = a + (l.map h).sum := by
       induction l with
       | nil => intro a; simp
-      | cons x tl ih => intro a; simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; omega
+      | cons x tl ih => intro a; simp only [List.foldl_cons, List.map_cons, List.sum_cons, ih]; wr_omega
     simpa using aux 0
   have h1 : ((List.finRange idx.n).map fun k => (idx.P (idx.gap k)).verts.length).sum ≤
       ((List.finRange idx.K).map fun r => (idx.P r).verts.length).sum := by
@@ -299,9 +299,9 @@ lemma lhRunOut_gapRays_sum_le (idx : Lemma107Idx) (hgap : StrictMono idx.gap) :
         (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).flatten.length := by
       unfold cylParts
       simp only [List.flatten_append, List.length_append]
-      omega
+      wr_omega
     rw [← List.length_flatten]
-    omega
+    wr_omega
   exact h1.trans h2
 
 /-! ## 2. Handle Stage (f) Identities and Pure Facts (`LhRunOutFacts`, `lhRunOut_facts`) -/
@@ -397,8 +397,8 @@ private lemma lhRunOut_list_mem_le_flatten {α : Type} {xs : List α} {ls : List
     simp only [List.mem_cons] at h
     simp only [List.flatten_cons, List.length_append]
     rcases h with rfl | h
-    · omega
-    · have := ih h; omega
+    · wr_omega
+    · have := ih h; wr_omega
 
 private lemma lhRunOut_bandSphere_top_facts {G : Graph} {n : ℕ} (sph : BandSphere G n)
     (sp : PlanarSphereDet) (hW : sph.words = lpSphereWords sp)
@@ -414,14 +414,14 @@ private lemma lhRunOut_bandSphere_top_facts {G : Graph} {n : ℕ} (sph : BandSph
   have hSphPartsLen : sph.parts.length = 3 + 2 * sph.cells.length + 9 * n + 6 := by
     unfold BandSphere.parts
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn]
-    omega
+    wr_omega
   have hUnp : ∀ i < sph.parts.length, (lpSphereParts sp).getD i [] = sph.parts.getD i [] := fun i hi => by
     have h1 := congrArg (fun ws => unpackPart ws i) hW
     dsimp only [BandSphere.words, lpSphereWords] at h1
     rw [unpackPart_encParts _ hi, unpackPart_encParts _ (hLenParts.symm ▸ hi)] at h1
     exact h1.symm
   have hMenc : sp.M.encode = sph.M.encode := by
-    have h0 := hUnp 0 (by omega)
+    have h0 := hUnp 0 (by wr_omega)
     dsimp only [lpSphereParts, BandSphere.parts] at h0
     simpa using h0
   have hMF : sp.M.F = sph.M.F := by
@@ -434,31 +434,31 @@ private lemma lhRunOut_bandSphere_top_facts {G : Graph} {n : ℕ} (sph : BandSph
     have hL : (sp.M.encode).getD (1 + 3 * sp.M.F + f) 0 = sp.M.labN f := by
       unfold NodeMap.encode Map.encode
       simp only [List.cons_append, List.append_assoc]
-      rw [show 1 + 3 * sp.M.F + f = (3 * sp.M.F + f) + 1 by omega, List.getD_cons_succ]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [show 1 + 3 * sp.M.F + f = (3 * sp.M.F + f) + 1 by wr_omega, List.getD_cons_succ]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-      simp only [List.length_ofFn, show 3 * sp.M.F + f - sp.M.F - sp.M.F - sp.M.F = f by omega]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
+      simp only [List.length_ofFn, show 3 * sp.M.F + f - sp.M.F - sp.M.F - sp.M.F = f by wr_omega]
       rw [List.getD_eq_getElem _ _ (by simp [hf]), List.getElem_ofFn]
       simp [NodeMap.labN, hf]
     have hR : (sph.M.encode).getD (1 + 3 * sph.M.F + f) 0 = sph.M.labN f := by
       have hf' : f < sph.M.F := hMF ▸ hf
       unfold NodeMap.encode Map.encode
       simp only [List.cons_append, List.append_assoc]
-      rw [show 1 + 3 * sph.M.F + f = (3 * sph.M.F + f) + 1 by omega, List.getD_cons_succ]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [show 1 + 3 * sph.M.F + f = (3 * sph.M.F + f) + 1 by wr_omega, List.getD_cons_succ]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-      simp only [List.length_ofFn, show 3 * sph.M.F + f - sph.M.F - sph.M.F - sph.M.F = f by omega]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
+      simp only [List.length_ofFn, show 3 * sph.M.F + f - sph.M.F - sph.M.F - sph.M.F = f by wr_omega]
       rw [List.getD_eq_getElem _ _ (by simp [hf']), List.getElem_ofFn]
       simp [NodeMap.labN, hf']
     rw [← hL, ← hR, h4]
   have hPorts : sp.ports = sph.ports := by
-    have h2 := hUnp 2 (by omega)
+    have h2 := hUnp 2 (by wr_omega)
     dsimp only [lpSphereParts, BandSphere.parts] at h2
     simpa using h2
   have hPortsLt : ∀ v ∈ sp.ports, v < G.n := fun v hv => by
@@ -473,70 +473,70 @@ private lemma lhRunOut_bandSphere_top_facts {G : Graph} {n : ℕ} (sph : BandSph
     rw [List.toFinset_card_of_nodup (hPorts ▸ sph.ports_nodup), Finset.card_range] at hc
     exact hc
   have hCellsLen : sp.cells.length = sph.cells.length := by
-    have h1 := hUnp 1 (by omega)
+    have h1 := hUnp 1 (by wr_omega)
     dsimp only [lpSphereParts, BandSphere.parts] at h1
     have hm : [sp.fOpen, sp.fOut, sp.cells.length] = [sph.fOpen.1, sph.fOut.1, sph.cells.length] := by
       simpa using h1
     injection hm with _ hr1; injection hr1 with _ hr2; injection hr2
-  set top := 3 * n + 1
-  have hDTopEq : (sp.D.getD top ⟨[], []⟩).verts = (sph.D ⟨top, by omega⟩).verts := by
-    have hidx := hUnp (3 + 2 * sp.cells.length + top) (by omega)
+  wr_set top := 3 * n + 1
+  have hDTopEq : (sp.D.getD top ⟨[], []⟩).verts = (sph.D ⟨top, by wr_omega⟩).verts := by
+    have hidx := hUnp (3 + 2 * sp.cells.length + top) (by wr_omega)
     have hL : (lpSphereParts sp).getD (3 + 2 * sp.cells.length + top) [] =
         (sp.D.getD top ⟨[], []⟩).verts := by
       unfold lpSphereParts
       simp only [List.append_assoc]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_cons, List.length_nil]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_map]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_map, List.length_range,
-        show 3 + 2 * sp.cells.length + top - 3 - sp.cells.length - sp.cells.length = top by omega]
-      rw [List.getD_eq_getElem _ _ (by simp [hDL]; omega),
-        List.getElem_append_left (by simp [hDL]; omega), List.getElem_map,
-        List.getD_eq_getElem _ _ (by omega)]
+        show 3 + 2 * sp.cells.length + top - 3 - sp.cells.length - sp.cells.length = top by wr_omega]
+      rw [List.getD_eq_getElem _ _ (by simp [hDL]; wr_omega),
+        List.getElem_append_left (by simp [hDL]; wr_omega), List.getElem_map,
+        List.getD_eq_getElem _ _ (by wr_omega)]
     have hR : sph.parts.getD (3 + 2 * sp.cells.length + top) [] =
-        (sph.D ⟨top, by omega⟩).verts := by
+        (sph.D ⟨top, by wr_omega⟩).verts := by
       unfold BandSphere.parts
       simp only [List.append_assoc]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_cons, List.length_nil]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn,
-        show 3 + 2 * sp.cells.length + top - 3 - sph.cells.length - sph.cells.length = top by omega]
-      rw [List.getD_eq_getElem _ _ (by simp; omega),
-        List.getElem_append_left (by simp; omega), List.getElem_ofFn]
+        show 3 + 2 * sp.cells.length + top - 3 - sph.cells.length - sph.cells.length = top by wr_omega]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega), List.getElem_ofFn]
     rw [← hL, ← hR, hidx]
-  have hGamTopEq : sp.Γ.getD top [] = (sph.Γ ⟨top, by omega⟩).map Fin.val := by
-    have hidx := hUnp (3 + 2 * sp.cells.length + 2 * (3 * n + 2) + top) (by omega)
+  have hGamTopEq : sp.Γ.getD top [] = (sph.Γ ⟨top, by wr_omega⟩).map Fin.val := by
+    have hidx := hUnp (3 + 2 * sp.cells.length + 2 * (3 * n + 2) + top) (by wr_omega)
     have hL : (lpSphereParts sp).getD (3 + 2 * sp.cells.length + 2 * (3 * n + 2) + top) [] =
         sp.Γ.getD top [] := by
-      have h := lpSphereParts_getD_gamma sp (i := top) (by omega)
+      have h := lpSphereParts_getD_gamma sp (i := top) (by wr_omega)
       rw [hDL] at h
-      rw [h, List.getD_eq_getElem _ _ (by omega)]
+      rw [h, List.getD_eq_getElem _ _ (by wr_omega)]
     have hR : sph.parts.getD (3 + 2 * sp.cells.length + 2 * (3 * n + 2) + top) [] =
-        (sph.Γ ⟨top, by omega⟩).map Fin.val := by
+        (sph.Γ ⟨top, by wr_omega⟩).map Fin.val := by
       unfold BandSphere.parts
       simp only [List.append_assoc]
-      rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_cons, List.length_nil]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn]
-      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [hCellsLen]; wr_omega)]
       simp only [List.length_ofFn,
         show 3 + 2 * sp.cells.length + 2 * (3 * n + 2) + top - 3 - sph.cells.length -
-          sph.cells.length - (3 * n + 2) - (3 * n + 2) = top by omega]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]
+          sph.cells.length - (3 * n + 2) - (3 * n + 2) = top by wr_omega]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_ofFn]
     rw [← hL, ← hR, hidx]
   have hDTopLt : ∀ v ∈ (sp.D.getD top ⟨[], []⟩).verts, v < G.n := fun v hv => by
     rw [hDTopEq] at hv
-    exact (sph.D_cyc ⟨top, by omega⟩).2.2.2.2.1 v hv
+    exact (sph.D_cyc ⟨top, by wr_omega⟩).2.2.2.2.1 v hv
   have hGamTopLt : ∀ f ∈ sp.Γ.getD top [], f < sp.M.F ∧ sp.M.labN f - 1 < G.n := fun f hf => by
     rw [hGamTopEq, List.mem_map] at hf
     obtain ⟨z, hz, rfl⟩ := hf
@@ -544,7 +544,7 @@ private lemma lhRunOut_bandSphere_top_facts {G : Graph} {n : ℕ} (sph : BandSph
     rw [hMlab z.1 (hMF.symm ▸ z.2)]
     unfold NodeMap.labN
     simp only [z.2, ↓reduceDIte]
-    obtain ⟨⟨v, _, hlab⟩, _⟩ := sph.Γ_lab ⟨top, by omega⟩ z hz
+    obtain ⟨⟨v, _, hlab⟩, _⟩ := sph.Γ_lab ⟨top, by wr_omega⟩ z hz
     rw [hlab]
     simp only [labCode, Nat.add_sub_cancel]
     exact sph.nodes_lt v ⟨z, hlab⟩
@@ -567,7 +567,7 @@ private lemma lhRunOut_rect_lens (idx : Lemma107Idx) (cr : LetterHandleCropDet)
   unfold letterHandleRectDet letterStripRectDet; dsimp only
   have h1 : (ascCompactList cr.ring.S_g.graph.n st.M_Z).length ≤ cr.ring.S_g.graph.n :=
     lhRunOut_ascCompact_len_le _ _
-  split_ifs <;> exact ⟨by simp, by simp only [List.length_map]; omega⟩
+  split_ifs <;> exact ⟨by simp, by simp only [List.length_map]; wr_omega⟩
 
 private lemma lhRunOut_sel_eq (idx : Lemma107Idx) (st : LetterHandleStripOut) :
     (lhOutD idx st).sel = bandSelDet (lhRcD idx st 0).selAll idx.n := rfl
@@ -604,7 +604,7 @@ theorem lhRunOut_facts (idx : Lemma107Idx) (st : LetterHandleStripOut)
     rw [(lhRcD_masks hrun 1).2]; simp [markListMask]
   have hDL : (lhSpD idx st).D.length = 3 * idx.n + 2 := lhSpD_D_length
   have hGL : (lhSpD idx st).lv.Γ.length = 3 * idx.n + 2 := lhSpD_lvΓ_length
-  set sphRec := lhSphRec (idx := idx) (lhSpD idx st) (lhOutD idx st).opening
+  wr_set sphRec := lhSphRec (idx := idx) (lhSpD idx st) (lhOutD idx st).opening
   obtain ⟨hOpLt, hOpLen, hDTopLt, hGamTopLt⟩ :=
     lhRunOut_bandSphere_top_facts ((lhData G).sph ⟨0, Nat.one_pos⟩) sphRec hWords hDL hGL
   have hCoreVL : (lhSpD idx st).lv.coreVTop.length = idx.S.graph.n := by
@@ -616,30 +616,30 @@ theorem lhRunOut_facts (idx : Lemma107Idx) (st : LetterHandleStripOut)
       (lpSphereWords sphRec).length := by
     have hmem : ((lhSpD idx st).D.getD (3 * idx.n + 1) ⟨[], []⟩).verts ∈
         (lhSpD idx st).D.map Cycle.verts := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.mem_map_of_mem (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.mem_map_of_mem (List.getElem_mem (by wr_omega))
     have hle := lhRunOut_list_mem_le_flatten hmem
     rw [hWdecomp]
     change ((lhSpD idx st).D.getD (3 * idx.n + 1) ⟨[], []⟩).verts.length ≤
       _ + _ + _ + _ + _ + _ + _ + ((lhSpD idx st).D.map Cycle.verts).flatten.length + _ + _
-    omega
+    wr_omega
   have hGamTopLenLe : ((lhSpD idx st).lv.Γ.getD (3 * idx.n + 1) []).length ≤
       (lpSphereWords sphRec).length := by
     have hmem : (lhSpD idx st).lv.Γ.getD (3 * idx.n + 1) [] ∈ (lhSpD idx st).lv.Γ := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.getElem_mem (by omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.getElem_mem (by wr_omega)
     have hle := lhRunOut_list_mem_le_flatten hmem
     rw [hWdecomp]
     change ((lhSpD idx st).lv.Γ.getD (3 * idx.n + 1) []).length ≤
       _ + _ + _ + _ + _ + _ + _ + _ + _ + (lhSpD idx st).lv.Γ.flatten.length
-    omega
+    wr_omega
   have hSelAll4 : 4 * idx.n + 4 ≤ (lhRcD idx st 0).selAll.length := by
     change 4 * idx.n + 4 ≤ (letterHandleRectDet idx (letterHandleCropDet idx) st 0).selAll.length
-    omega
+    wr_omega
   have hSelL : (lhOutD idx st).sel.length = idx.n := by
     rw [lhRunOut_sel_eq]
     simp only [bandSelDet, List.length_take, List.length_drop]
-    omega
+    wr_omega
   have hRayLt : ∀ k : Fin idx.n, ∀ v ∈ (idx.P (idx.gap k)).verts, v < idx.S.graph.n := fun k v hv =>
     (hP.1 (idx.gap k)).1.1.2.2.2.1 v hv
   have hGEdges : ∀ e : Fin idx.S.graph.m,

@@ -116,10 +116,10 @@ theorem lcRunRefineDescBuild_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     Meets w p fn ((lcRunRefineDescBuildSpec w).withCost fun _ _ => lcRunRefineDescBuildCost) := by
   sep_enter ⟨idx, st, poA, poR⟩ with hpA hpR hpLc
   dsimp only [lcRunRefineDescBuildCost]
-  set cr := letterCrossCropDet idx with hcr
-  set rc2 := letterCrossRectDet idx cr st with hrc2
-  set SA := poA.desc cr.M_out cr.outerCells with hSA
-  set SR := poR.desc rc2.M_rect rc2.rectCells with hSR
+  wr_set cr := letterCrossCropDet idx with hcr
+  wr_set rc2 := letterCrossRectDet idx cr st with hrc2
+  wr_set SA := poA.desc cr.M_out cr.outerCells with hSA
+  wr_set SR := poR.desc rc2.M_rect rc2.rectCells with hSR
   have hSAL : SA.length = 11 := rfl
   have hSRL : SR.length = 11 := rfl
   let d0 : List ℕ := List.replicate 16 0
@@ -128,8 +128,8 @@ theorem lcRunRefineDescBuild_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
   have hd0L : d0.length = 16 := rfl
   have hd1L : d1.length = 16 := by simp [d1, d0, hSAL]
   have hd2L : d2.length = 16 := by simp [d2, hd1L, hSRL]
-  have hSA0 : SA[0]'(by omega) = (letterRefineDet cr.M_out cr.outerCells).M.F := rfl
-  have hSR0 : SR[0]'(by omega) = (letterRefineDet rc2.M_rect rc2.rectCells).M.F := rfl
+  have hSA0 : SA[0]'(by wr_omega) = (letterRefineDet cr.M_out cr.outerCells).M.F := rfl
+  have hSR0 : SR[0]'(by wr_omega) = (letterRefineDet rc2.M_rect rc2.rectCells).M.F := rfl
   have hFinal : (d2.set 14 (letterRefineDet cr.M_out cr.outerCells).M.F).set 15
       (letterRefineDet rc2.M_rect rc2.rectCells).M.F =
       lcRunRefineDesc idx st (lcRunRefinePtrsOfLh pLcDesc poA poR) := by

@@ -89,11 +89,11 @@ theorem rocCtxFields_eq_rocCtxWords (J : Graph) (U : Finset ℕ) (S : List ℕ) 
   dsimp only [rocCtxFields, rocCtxWords, rocQueryCtxOf]
   simp only [List.cons.injEq, and_true, true_and]
   repeat' constructor
-  all_goals omega
+  all_goals wr_omega
 
 theorem rocCtxAddr_eq_sub (J : Graph) (G' : Graph) (dLen cur : ℕ) :
     rocCtxAddr J.n J.m G'.n G'.m dLen cur = cur + rocPreSp J G' dLen - 15 := by
-  unfold rocCtxAddr rocPreSp; omega
+  unfold rocCtxAddr rocPreSp; wr_omega
 
 /-- Compute the 15 context fields from `(b, n, m, n', m', kBags, dLen, cur)` and pack them into
 `ctx[0..14]` using three calls to `pack5P`, returning `ctx`. -/
@@ -148,13 +148,13 @@ theorem rocQueryPackCtx_meets {w : ℕ} {p : Program} {f pack5P : ℕ}
     (hpack5 : Meets w p pack5P (rocQueryPack5Spec w)) :
     Meets w p f (rocQueryPackCtxSpec w) := by
   sep_enter ⟨b, n, m, n', m', kBags, dLen, cur⟩ with hbW hkLe hctxW
-  set pCtx := rocCtxAddr n m n' m' dLen cur
+  wr_set pCtx := rocCtxAddr n m n' m' dLen cur
   have hctxW' : cur + 4 * n + 3 * m + 2 * n' + 5 * m' + 3 * dLen + 22 < 2 ^ w := by
-    dsimp only [pCtx, rocCtxAddr] at hctxW; omega
+    dsimp only [pCtx, rocCtxAddr] at hctxW; wr_omega
   have hfree3 : Assn.free pCtx 15 =
       Assn.free pCtx 5 * Assn.free (pCtx + 5) 5 * Assn.free (pCtx + 10) 5 := by
     rw [show (15 : ℕ) = 5 + (5 + 5) from rfl, Assn.free_add', Assn.free_add',
-      show pCtx + 5 + 5 = pCtx + 10 by omega, mul_assoc]
+      show pCtx + 5 + 5 = pCtx + 10 by wr_omega, mul_assoc]
   sep_apply hfree3
   sep_step -- eAddr
   sep_step -- ovPtr
@@ -168,19 +168,19 @@ theorem rocQueryPackCtx_meets {w : ℕ} {p : Program} {f pack5P : ℕ}
   sep_step -- bG
   sep_step -- eG
   sep_step -- ctx
-  have hctx_eq : ctx = pCtx := by dsimp only [pCtx, rocCtxAddr]; omega
+  have hctx_eq : ctx = pCtx := by dsimp only [pCtx, rocCtxAddr]; wr_omega
   rw [hctx_eq] at *
-  set vE := cur + n + 2
-  set vOv := vE + m + m
-  set vOe := vOv + n
-  set vVl := vOe + m + n + n
-  set vEl := vVl + n'
-  set vBo := vEl + m'
-  set vBe := vBo + dLen + 1
-  set vTe := vBe + dLen
-  set vOG := vTe + dLen + 3
-  set vBG := vOG + n' + 1
-  set vEG := vBG + m' + m'
+  wr_set vE := cur + n + 2
+  wr_set vOv := vE + m + m
+  wr_set vOe := vOv + n
+  wr_set vVl := vOe + m + n + n
+  wr_set vEl := vVl + n'
+  wr_set vBo := vEl + m'
+  wr_set vBe := vBo + dLen + 1
+  wr_set vTe := vBe + dLen
+  wr_set vOG := vTe + dLen + 3
+  wr_set vBG := vOG + n' + 1
+  wr_set vEG := vBG + m' + m'
   sep_step from (pCtx, b, n', m', vE, vVl) -- pack5P 1
   sep_step from (pCtx + 5, vEl, kBags, vBo, vBe, vTe) -- pack5P 2
   sep_step from (pCtx + 10, vOG, vBG, vEG, vOv, vOe) -- pack5P 3
@@ -292,12 +292,12 @@ theorem rocQueryBuildInduced_meets {w : ℕ} {p : Program}
     Meets w p f (rocQueryBuildInducedSpec w) := by
   sep_enter ⟨J, S, U, jPtr, uArr, sPtr, cur⟩
     with hJ hSnd hUnd hUlt hSU hjW huW hsW hcurW hw1
-  set G' := inducedSubgraph J U.toFinset
-  set origV := inducedOrigV J U.toFinset
-  set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U.toFinset ∧ e.2 ∈ U.toFinset))
-  set pG' := cur + J.n
-  set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
-  set pVl := pNid + J.n
+  wr_set G' := inducedSubgraph J U.toFinset
+  wr_set origV := inducedOrigV J U.toFinset
+  wr_set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U.toFinset ∧ e.2 ∈ U.toFinset))
+  wr_set pG' := cur + J.n
+  wr_set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
+  wr_set pVl := pNid + J.n
   have hinduced' := hinduced hw1
   have hU_sub : U.toFinset ⊆ Finset.range J.n := fun v hv =>
     Finset.mem_range.mpr (hUlt v (List.mem_toFinset.mp hv))
@@ -314,10 +314,10 @@ theorem rocQueryBuildInduced_meets {w : ℕ} {p : Program}
       Assn.list pNid (List.replicate J.n 0) *
       Assn.list pVl (List.replicate G'.n 0) := by
     have hsum : rocIndSp J G' = J.n + ((1 + 1 + (J.m + J.m) + J.n + J.m + J.n) + (J.n + G'.n)) := by
-      unfold rocIndSp; omega
+      unfold rocIndSp; wr_omega
     rw [hsum]; simp only [mul_assoc]
     refine free_split_step pG' rfl ?_
-    refine free_split_step pNid (by dsimp only [pNid, pG']; omega) ?_
+    refine free_split_step pNid (by dsimp only [pNid, pG']; wr_omega) ?_
     refine free_split_step pVl rfl rfl
   have hJ_split : Assn.list jPtr J.encode =
       (jPtr ↦ J.n) * ((jPtr + 1) ↦ J.m) * Assn.list (jPtr + 1 + 1) (WordRAM.Std.edgeCells J.edges) :=
@@ -339,10 +339,10 @@ theorem rocQueryBuildInduced_meets {w : ℕ} {p : Program}
   rw [hg'_eq] at *
   have hj2 : jPtr + 1 + 1 < 2 ^ w := by
     have : 2 ≤ J.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   sep_apply (roc_free_eq_tank_mul_debt pG' (1 + 1 + (J.m + J.m) + J.n + J.m + J.n))
   sep_step from (J, dst1, 0) -- inducedP
-  have hnidPtr_eq : nidPtr = pNid := by dsimp only [pNid, pG'] at *; omega
+  have hnidPtr_eq : nidPtr = pNid := by dsimp only [pNid, pG'] at *; wr_omega
   rw [hnidPtr_eq] at *
   sep_apply (list_le_block_of_len hdst_len')
   rw [hmark_eq.1, hmark_eq.2.1, hmark_eq.2.2]
@@ -361,11 +361,11 @@ theorem rocQueryBuildInduced_meets {w : ℕ} {p : Program}
   sep_step -- n' := mem[g']
   sep_apply hG'_split.symm
   sep_step -- ovPtr := g' + 2 + m + m
-  have hov_eq : ovPtr = pG' + 1 + 1 + (J.m + J.m) := by omega
+  have hov_eq : ovPtr = pG' + 1 + 1 + (J.m + J.m) := by wr_omega
   rw [hov_eq] at *
   sep_step from (J, U.toFinset) with hnid_len hnid_get -- buildNidP
   sep_step -- vlAddr := nidPtr + n
-  have hvl_eq : vlAddr = pVl := by dsimp only [pVl, pNid, pG'] at *; omega
+  have hvl_eq : vlAddr = pVl := by dsimp only [pVl, pNid, pG'] at *; wr_omega
   rw [hvl_eq] at *
   sep_step from (J, U.toFinset, S, nid1) -- buildVlP
   sep_step -- return nidPtr
@@ -471,19 +471,19 @@ theorem rocQueryBuildTdInc_meets {w : ℕ} {p : Program}
     Meets w p f (rocQueryBuildTdIncSpec w) := by
   sep_enter ⟨J, S, U, D, nid1, dPtr, cur⟩
     with hJ hSnd hUnd hUlt hSU hD hnid_len hnid_get hdW hspW hw1
-  set G' := inducedSubgraph J U.toFinset
-  set D' := renumberInducedTD U.toFinset D
-  set L := labelledInduced J U.toFinset S
-  set dLen := D.encode.length
-  set pG' := cur + J.n
-  set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
-  set pVl := pNid + J.n
-  set pEl := pVl + G'.n
-  set pBo := pEl + G'.m
-  set pBe := pBo + (dLen + 1)
-  set pTe := pBe + dLen
-  set pMeta := pTe + dLen
-  set pInc := pMeta + 3
+  wr_set G' := inducedSubgraph J U.toFinset
+  wr_set D' := renumberInducedTD U.toFinset D
+  wr_set L := labelledInduced J U.toFinset S
+  wr_set dLen := D.encode.length
+  wr_set pG' := cur + J.n
+  wr_set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
+  wr_set pVl := pNid + J.n
+  wr_set pEl := pVl + G'.n
+  wr_set pBo := pEl + G'.m
+  wr_set pBe := pBo + (dLen + 1)
+  wr_set pTe := pBe + dLen
+  wr_set pMeta := pTe + dLen
+  wr_set pInc := pMeta + 3
   have hinc' := hinc hw1
   have hU_sub : U.toFinset ⊆ Finset.range J.n := fun v hv =>
     Finset.mem_range.mpr (hUlt v (List.mem_toFinset.mp hv))
@@ -505,7 +505,7 @@ theorem rocQueryBuildTdInc_meets {w : ℕ} {p : Program}
       Assn.free pInc (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) := by
     have hsum : rocTdIncSp G' dLen =
         G'.m + ((dLen + 1) + (dLen + (dLen + (3 + (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)))))) := by
-      unfold rocTdIncSp; omega
+      unfold rocTdIncSp; wr_omega
     rw [hsum]; simp only [mul_assoc]
     refine free_split_step pBo rfl ?_
     refine free_split_step pBe rfl ?_
@@ -524,17 +524,17 @@ theorem rocQueryBuildTdInc_meets {w : ℕ} {p : Program}
   sep_step -- m' := mem[g' + 1]
   sep_apply hG'_split.symm
   sep_step -- nidPtr
-  have hnidPtr_eq : nidPtr = pNid := by dsimp only [pNid, pG'] at *; omega
+  have hnidPtr_eq : nidPtr = pNid := by dsimp only [pNid, pG'] at *; wr_omega
   rw [hnidPtr_eq] at *
   sep_step -- boAddr
-  have hbo_eq : boAddr = pBo := by dsimp only [pBo, pEl, pVl, pNid, pG'] at *; omega
+  have hbo_eq : boAddr = pBo := by dsimp only [pBo, pEl, pVl, pNid, pG'] at *; wr_omega
   rw [hbo_eq] at *
   sep_step -- beAddr
-  have hbe_eq : beAddr = pBe := by dsimp only [pBe, pBo, dLen] at *; omega
+  have hbe_eq : beAddr = pBe := by dsimp only [pBe, pBo, dLen] at *; wr_omega
   rw [hbe_eq] at *
   sep_step -- teAddr
   sep_step -- tdMeta
-  have hmeta_eq : tdMeta = pMeta := by dsimp only [pMeta, pTe, pBe, dLen] at *; omega
+  have hmeta_eq : tdMeta = pMeta := by dsimp only [pMeta, pTe, pBe, dLen] at *; wr_omega
   rw [hmeta_eq] at *
   sep_step from (J, U.toFinset, D, nid1, dLen + 1, dLen, dLen) -- unpackTdP
   sep_apply (list_le_block_of_len hnid_len)
@@ -640,15 +640,15 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
     Meets w p f (rocQueryBuildCtxSpec w) := by
   sep_enter ⟨b, d', J, S, U, D⟩
     with hJ hSnd hUnd hUlt hSU hD hDw hjW hsW hudW hbW hcurW hw1
-  set ud := encList U ++ D.encode
-  set G' := inducedSubgraph J U.toFinset
-  set D' := renumberInducedTD U.toFinset D
-  set L := labelledInduced J U.toFinset S
-  set origV := inducedOrigV J U.toFinset
-  set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U.toFinset ∧ e.2 ∈ U.toFinset))
-  set dLen := D.encode.length
-  set sp := rocPreSp J G' dLen
-  set c := rocQueryCtxOf J U.toFinset S D b S.length d' cur
+  wr_set ud := encList U ++ D.encode
+  wr_set G' := inducedSubgraph J U.toFinset
+  wr_set D' := renumberInducedTD U.toFinset D
+  wr_set L := labelledInduced J U.toFinset S
+  wr_set origV := inducedOrigV J U.toFinset
+  wr_set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U.toFinset ∧ e.2 ∈ U.toFinset))
+  wr_set dLen := D.encode.length
+  wr_set sp := rocPreSp J G' dLen
+  wr_set c := rocQueryCtxOf J U.toFinset S D b S.length d' cur
   have hU_sub : U.toFinset ⊆ Finset.range J.n := fun v hv =>
     Finset.mem_range.mpr (hUlt v (List.mem_toFinset.mp hv))
   have hG'n_le : G'.n ≤ J.n := Wram.subOrigV_length_le J.n _
@@ -660,23 +660,23 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
     rw [show G'.m = origE.length from Wram.subGraph_m J _ _]
     exact Wram.subOrigE_length_le J _
   have hud_len : ud.length = 1 + U.length + dLen := by
-    unfold ud encList; simp [List.length_append, dLen]; omega
+    unfold ud encList; simp [List.length_append, dLen]; wr_omega
   have hD_enc_len := td_encode_length_eq D
   unfold Mso.decompSize at hD_enc_len
   have hD'k : D'.k = D.k := renumberInducedTD_k U.toFinset D
   have hD'tot : Mso.bagTotalSize D' = Mso.bagTotalSize D := renumberInducedTD_bagTotalSize U.toFinset D
   have hD'te : D'.treeEdges = D.treeEdges := rfl
   have hD'te_len : D'.treeEdges.length = D.treeEdges.length := congrArg List.length hD'te
-  set pG' := cur + J.n
-  set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
-  set pVl := pNid + J.n
-  set pEl := pVl + G'.n
-  set pBo := pEl + G'.m
-  set pBe := pBo + (dLen + 1)
-  set pTe := pBe + dLen
-  set pMeta := pTe + dLen
-  set pInc := pMeta + 3
-  set pCtx := cur + sp - 15
+  wr_set pG' := cur + J.n
+  wr_set pNid := pG' + (2 + 2 * J.n + 3 * J.m)
+  wr_set pVl := pNid + J.n
+  wr_set pEl := pVl + G'.n
+  wr_set pBo := pEl + G'.m
+  wr_set pBe := pBo + (dLen + 1)
+  wr_set pTe := pBe + dLen
+  wr_set pMeta := pTe + dLen
+  wr_set pInc := pMeta + 3
+  wr_set pCtx := cur + sp - 15
   have hJ_split : Assn.list jPtr J.encode =
       (jPtr ↦ J.n) * ((jPtr + 1) ↦ J.m) * Assn.list (jPtr + 1 + 1) (WordRAM.Std.edgeCells J.edges) :=
     Wram.list_encode_eq jPtr J
@@ -688,12 +688,12 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
       Assn.free pEl (rocTdIncSp G' dLen) *
       Assn.free pCtx 15 := by
     have hsum : sp = rocIndSp J G' + (rocTdIncSp G' dLen + 15) := by
-      dsimp only [sp, rocPreSp, rocIndSp, rocTdIncSp]; omega
+      dsimp only [sp, rocPreSp, rocIndSp, rocTdIncSp]; wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', mul_assoc]
     have h1 : cur + rocIndSp J G' = pEl := by
-      dsimp only [pEl, pVl, pNid, pG', rocIndSp]; omega
+      dsimp only [pEl, pVl, pNid, pG', rocIndSp]; wr_omega
     have h2 : pEl + rocTdIncSp G' dLen = pCtx := by
-      dsimp only [pCtx, sp, rocPreSp, pEl, pVl, pNid, pG', rocTdIncSp]; omega
+      dsimp only [pCtx, sp, rocPreSp, pEl, pVl, pNid, pG', rocTdIncSp]; wr_omega
     rw [h1, h2]
   sep_apply hJ_split
   sep_apply hud_split
@@ -704,15 +704,15 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
   sep_step -- uArr := udPtr + 1
   sep_step -- dPtr := uArr + uLen
   sep_step -- dLen := udLen - (1 + uLen)
-  have hdLen_eq : ud.length - (1 + U.length) = dLen := by omega
+  have hdLen_eq : ud.length - (1 + U.length) = dLen := by wr_omega
   rw [hdLen_eq] at hdLen_1
   sep_apply hJ_split.symm
   -- Step 1: Call `buildIndP`
   have hcurIndW : cur + rocIndSp J G' < 2 ^ w := by
-    dsimp only [sp, rocPreSp, rocIndSp] at hcurW ⊢; omega
+    dsimp only [sp, rocPreSp, rocIndSp] at hcurW ⊢; wr_omega
   have hpElTdW : pEl + rocTdIncSp G' dLen < 2 ^ w := by
-    dsimp only [pEl, pVl, pNid, pG', sp, rocPreSp, rocTdIncSp] at hcurW ⊢; omega
-  have hD'k_le : D'.k ≤ dLen := by omega
+    dsimp only [pEl, pVl, pNid, pG', sp, rocPreSp, rocTdIncSp] at hcurW ⊢; wr_omega
+  have hD'k_le : D'.k ≤ dLen := by wr_omega
   sep_step from (⟨J, S, U, jPtr, udPtr + 1, sPtr, cur⟩ : RocQueryBuildIndInput)
     with hnid_len hnid_get
   -- Step 2: Call `buildTdIncP`
@@ -725,7 +725,7 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
   sep_step -- m' := mem[g' + 1]
   have hpCtx_addr : rocCtxAddr J.n J.m G'.n G'.m dLen cur = pCtx := rocCtxAddr_eq_sub J G' dLen cur
   have hpCtx_addr_w : rocCtxAddr J.n J.m G'.n G'.m dLen cur + 15 < 2 ^ w := by
-    rw [hpCtx_addr]; dsimp only [pCtx, sp, rocPreSp] at hcurW ⊢; omega
+    rw [hpCtx_addr]; dsimp only [pCtx, sp, rocPreSp] at hcurW ⊢; wr_omega
   sep_apply (congrArg (fun a => Assn.free a 15) hpCtx_addr.symm)
   sep_step from (⟨b, J.n, J.m, G'.n, G'.m, D'.k, dLen, cur⟩ : RocQueryPackCtxInput)
   have hctx_eq : ctx = pCtx := hctx.trans hpCtx_addr
@@ -754,9 +754,9 @@ theorem rocQueryBuildCtx_meets {w : ℕ} {p : Program}
   sep_apply (rocQueryCtxAssn_eq_list_mul_body c pCtx).symm
   have hctxV : rocQueryCtxValid w c := by
     refine ⟨hJ, hU_sub, hSnd, hSU, rfl, hD, hDw, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    all_goals (dsimp only [c, rocQueryCtxOf, sp, rocPreSp, dLen, G', D'] at hcurW hG'n_le hG'm_le hD'k hD'tot hD'te_len ⊢; omega)
+    all_goals (dsimp only [c, rocQueryCtxOf, sp, rocPreSp, dLen, G', D'] at hcurW hG'n_le hG'm_le hD'k hD'tot hD'te_len ⊢; wr_omega)
   sep_step -- return ctx
   dsimp only [Wram.inducedSubgraphCost, Wram.incBuildCost, Graph.size, G'] at *
-  push_cast; omega
+  push_cast; wr_omega
 
 end MinorDecomp

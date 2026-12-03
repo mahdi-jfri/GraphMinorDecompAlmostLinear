@@ -133,11 +133,11 @@ theorem l108_phaseB_head {g k n e : ℕ} {lG Zl SW : List ℕ} (hZ : Zl.length �
     Assn.block g (lG.length + k + n + e) := by
   have s1 : Assn.list g lG ≤ Assn.block g lG.length := Assn.list_le_block rfl
   have s2 := l108_la (b := g + lG.length) (l := Zl) s1 rfl
-  have s3 := l108_fa (b := g + lG.length + Zl.length) (k := k - Zl.length) s2 (by omega)
-  have s4 := l108_la (b := g + lG.length + k) (l := SW) s3 (by omega)
-  have s5 := l108_ba (b := g + lG.length + k + n) (k := e) s4 (by omega)
+  have s3 := l108_fa (b := g + lG.length + Zl.length) (k := k - Zl.length) s2 (by wr_omega)
+  have s4 := l108_la (b := g + lG.length + k) (l := SW) s3 (by wr_omega)
+  have s5 := l108_ba (b := g + lG.length + k + n) (k := e) s4 (by wr_omega)
   have e' : lG.length + Zl.length + (k - Zl.length) + SW.length + e = lG.length + k + n + e := by
-    omega
+    wr_omega
   rw [e'] at s5
   exact s5
 
@@ -147,10 +147,10 @@ theorem l108_phaseB_tail {b E u T5 S2 : ℕ} (hb : b ≤ E) (hu : u ≤ T5) :
     Assn.free b (E - b) * Assn.block E u * Assn.block (E + u) (T5 - u) *
       Assn.block (E + T5) S2 ≤ Assn.block b (E + T5 + S2 - b) := by
   have s1 : Assn.free b (E - b) ≤ Assn.block b (E - b) := Assn.free_le_block _ _
-  have s2 := l108_ba (b := E) (k := u) s1 (by omega)
-  have s3 := l108_ba (b := E + u) (k := T5 - u) s2 (by omega)
-  have s4 := l108_ba (b := E + T5) (k := S2) s3 (by omega)
-  have e : E - b + u + (T5 - u) + S2 = E + T5 + S2 - b := by omega
+  have s2 := l108_ba (b := E) (k := u) s1 (by wr_omega)
+  have s3 := l108_ba (b := E + u) (k := T5 - u) s2 (by wr_omega)
+  have s4 := l108_ba (b := E + T5) (k := S2) s3 (by wr_omega)
+  have e : E - b + u + (T5 - u) + S2 = E + T5 + S2 - b := by wr_omega
   rw [e] at s4
   exact s4
 
@@ -170,14 +170,14 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
     have h1 := I.hxM
     have h2 := I.hB
     unfold lemma108M at h1
-    omega
+    wr_omega
   have hlsl := I.cyl.l108Parts_length
   have hG : ((I.cyl.l108Parts.drop 1).take (2 - 1)).flatten = I.S.graph.encode :=
-    (l108_slice_one (i := 1) (by omega)).trans (cylParts_getD_graph _ _ _ _ _)
+    (l108_slice_one (i := 1) (by wr_omega)).trans (cylParts_getD_graph _ _ _ _ _)
   have hGl : I.S.graph.encode.length = 2 + 2 * I.S.graph.m := graph_encode_length _
   sep_apply (show Assn.list stP (encodeBankedCylinder I.cyl) =
     Assn.list stP (encParts I.cyl.l108Parts) by rw [l108_stEnc_eq])
-  sep_apply (l108_free_take (v := g) I.S.graph.encode.length (n := R) (by omega))
+  sep_apply (l108_free_take (v := g) I.S.graph.encode.length (n := R) (by wr_omega))
   have hst' : stP + (encParts I.cyl.l108Parts).length < 2 ^ w := by rw [← l108_stEnc_eq]; exact hst
   sep_step from (I.cyl.l108Parts, 1, 2, I.S.graph.encode)
   have hge := graph_encode_eq I.S.graph
@@ -201,7 +201,7 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
           (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
             (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)) +
           l108SepRoom I.S.graph.n I.S.graph.m))) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   sep_apply (l108_free_B zo (2 * B - 1) I.S.graph.n
     (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
       (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n))
@@ -212,7 +212,8 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
   sep_apply (show Assn.list iw pc.in107.enc = Assn.list iw (encParts pc.in107.parts) from rfl)
   sep_apply (show Assn.list dP d.words = Assn.list dP (encParts d.parts) from rfl)
   clear hst'
-  have hw3 : 3 < 2 ^ w := by omega
+  have hw3 : 3 < 2 ^ w := by wr_omega
+  have hiw' : iw + (encParts (pc.drawn d).pc.in107.parts).length < 2 ^ w := hiw
   sep_step from (⟨p, B, x, lemma108M D p B, I, D, pc.drawn d, d, I.cyl.ht_pos,
     I.rotRay_isRays pc.shift, rfl, l108SepRoom I.S.graph.n I.S.graph.m⟩ : L108SepArg)
   sep_step
@@ -224,7 +225,7 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
     rw [← List.toFinset_card_of_nodup h_3, hZc]; exact sp.card_lt
   have hsh : x + pc.sel0 < 2 ^ w := by
     have := pc.sel_lt ⟨0, pc.hr⟩; have := I.t_eq; have := I.u_ge; have := I.state_length_ge
-    unfold SplitInput.PlanarChoice.sel0; omega
+    unfold SplitInput.PlanarChoice.sel0; wr_omega
   have hR2 : (⟨p, B, x, I, pc, d, sp, Zl, R - I.S.graph.encode.length - ((2 * B - 1) +
       I.S.graph.n + (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
         (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)) +
@@ -237,13 +238,13 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
       I.S.graph.n + (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
         (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)) +
       l108SepRoom I.S.graph.n I.S.graph.m) := by
-    simp only [L108SplitB2Arg.SR]; omega
+    simp only [L108SplitB2Arg.SR]; wr_omega
   have hQ2 : dA0 + (⟨p, B, x, I, pc, d, sp, Zl, 0⟩ : L108SplitB2Arg D).Q < 2 ^ w := by
-    simp only [L108SplitB2Arg.Q]; omega
+    simp only [L108SplitB2Arg.Q]; wr_omega
   have hhR : h_1 + (R - I.S.graph.encode.length - ((2 * B - 1) +
       I.S.graph.n + (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
         (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)) +
-      l108SepRoom I.S.graph.n I.S.graph.m)) < 2 ^ w := by omega
+      l108SepRoom I.S.graph.n I.S.graph.m)) < 2 ^ w := by wr_omega
   sep_step from (⟨p, B, x, I, pc, d, sp, Zl, R - I.S.graph.encode.length - ((2 * B - 1) +
       I.S.graph.n + (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
         (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)) +
@@ -268,10 +269,10 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
         (4 + (2 * B - 1) + (2 * B - 1) + (2 * B - 1) + I.S.graph.n)))
     (u := u) (T5 := l108SepRoom I.S.graph.n I.S.graph.m)
     (S2 := l108SideRoom I.S.graph.n I.S.graph.m (2 * B - 1) +
-      l108SideRoom I.S.graph.n I.S.graph.m (2 * B - 1)) (by omega) h_2)
+      l108SideRoom I.S.graph.n I.S.graph.m (2 * B - 1)) (by wr_omega) h_2)
   sep_apply (l108_phaseB_head (g := g) (k := 2 * B - 1) (n := I.S.graph.n) (e := ap - dA0)
     (lG := I.S.graph.encode) (Zl := Zl) (SW := sideWords I.S.graph.n (SplitInput.Drawn.preSide sp))
-    (by omega) hSWl)
+    (by wr_omega) hSWl)
   have hneq : (⟨p, B, x, I, pc, d, R⟩ : L108SplitBArg D).need =
       2 + (I.S.graph.m + I.S.graph.m) + (2 * B - 1) + I.S.graph.n +
         (I.S.graph.n + (2 * B - 1) + I.S.graph.n + (2 * B - 1) +
@@ -282,7 +283,8 @@ theorem l108SplitB_meets {w : ℕ} {prog : Program} {f sliceP sepP b2P : ℕ} {D
   sep_step
   rw [l108SepCost_pc]
   simp only [L108SplitBArg.cost, L108SplitBArg.SR, L108SplitB2Arg.cost, L108SplitB2Arg.SR]
-  omega
+  wr_omega
+  exact hdP
 
 end
 

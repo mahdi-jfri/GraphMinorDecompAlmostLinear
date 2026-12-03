@@ -175,28 +175,28 @@ private lemma mk_reuse_prefix_block (pReuseScr S dLen : ℕ) (segs : List Path) 
   have hm1 : Assn.block pReuseScr (2 * S + 1) * Assn.block (pReuseScr + 2 * S + 1) (8 * S + 4) ≤
       Assn.block pReuseScr (10 * S + 5) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (2 * S + 1) (8 * S + 4)
-    rwa [show pReuseScr + (2 * S + 1) = pReuseScr + 2 * S + 1 by omega,
-      show 2 * S + 1 + (8 * S + 4) = 10 * S + 5 by omega] at hb
+    rwa [show pReuseScr + (2 * S + 1) = pReuseScr + 2 * S + 1 by wr_omega,
+      show 2 * S + 1 + (8 * S + 4) = 10 * S + 5 by wr_omega] at hb
   have hm2 : Assn.block pReuseScr (10 * S + 5) * Assn.block (pReuseScr + 10 * S + 5) (8 * S) ≤
       Assn.block pReuseScr (18 * S + 5) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (10 * S + 5) (8 * S)
-    rwa [show pReuseScr + (10 * S + 5) = pReuseScr + 10 * S + 5 by omega,
-      show 10 * S + 5 + 8 * S = 18 * S + 5 by omega] at hb
+    rwa [show pReuseScr + (10 * S + 5) = pReuseScr + 10 * S + 5 by wr_omega,
+      show 10 * S + 5 + 8 * S = 18 * S + 5 by wr_omega] at hb
   have hm3 : Assn.block pReuseScr (18 * S + 5) * Assn.block (pReuseScr + 18 * S + 5) 5 ≤
       Assn.block pReuseScr (18 * S + 10) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (18 * S + 5) 5
-    rwa [show pReuseScr + (18 * S + 5) = pReuseScr + 18 * S + 5 by omega,
-      show 18 * S + 5 + 5 = 18 * S + 10 by omega] at hb
+    rwa [show pReuseScr + (18 * S + 5) = pReuseScr + 18 * S + 5 by wr_omega,
+      show 18 * S + 5 + 5 = 18 * S + 10 by wr_omega] at hb
   have hm4 : Assn.block pReuseScr (18 * S + 10) * Assn.block (pReuseScr + 18 * S + 10) 5 ≤
       Assn.block pReuseScr (18 * S + 15) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (18 * S + 10) 5
-    rwa [show pReuseScr + (18 * S + 10) = pReuseScr + 18 * S + 10 by omega,
-      show 18 * S + 10 + 5 = 18 * S + 15 by omega] at hb
+    rwa [show pReuseScr + (18 * S + 10) = pReuseScr + 18 * S + 10 by wr_omega,
+      show 18 * S + 10 + 5 = 18 * S + 15 by wr_omega] at hb
   have hm5 : Assn.block pReuseScr (18 * S + 15) * Assn.block (pReuseScr + 18 * S + 15) (8 * S) ≤
       Assn.block pReuseScr (26 * S + 15) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (18 * S + 15) (8 * S)
-    rwa [show pReuseScr + (18 * S + 15) = pReuseScr + 18 * S + 15 by omega,
-      show 18 * S + 15 + 8 * S = 26 * S + 15 by omega] at hb
+    rwa [show pReuseScr + (18 * S + 15) = pReuseScr + 18 * S + 15 by wr_omega,
+      show 18 * S + 15 + 8 * S = 26 * S + 15 by wr_omega] at hb
   calc _
       = (((((Assn.block pReuseScr (2 * S + 1) *
           (Assn.list (pReuseScr + 2 * S + 1) (segs.flatMap Path.verts) *
@@ -251,24 +251,24 @@ private lemma mk_reuse_full_block (pReuseScr S F nG : ℕ) (side onC coreVScrL :
       exact lcRunLvlSegs_block_merge _ _ _
     refine (Assn.mul_le_mul_of_le ha (lcRunLvlSegs_free_le_block _ _)).trans ?_
     have hb := lcRunLvlSegs_block_merge (pReuseScr + 110 * S + 63) (F + F) (168 * S + 96 - 2 * F)
-    rwa [show F + F + (168 * S + 96 - 2 * F) = 168 * S + 96 by omega] at hb
+    rwa [show F + F + (168 * S + 96 - 2 * F) = 168 * S + 96 by wr_omega] at hb
   have h8 : Assn.list (pReuseScr + 278 * S + 159) coreVScrL ≤
       Assn.block (pReuseScr + 278 * S + 159) nG :=
     Assn.list_le_block hcL
   have hm6 : Assn.block pReuseScr (26 * S + 15) * Assn.block (pReuseScr + 26 * S + 15) (84 * S + 48) ≤
       Assn.block pReuseScr (110 * S + 63) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (26 * S + 15) (84 * S + 48)
-    rwa [show pReuseScr + (26 * S + 15) = pReuseScr + 26 * S + 15 by omega,
-      show 26 * S + 15 + (84 * S + 48) = 110 * S + 63 by omega] at hb
+    rwa [show pReuseScr + (26 * S + 15) = pReuseScr + 26 * S + 15 by wr_omega,
+      show 26 * S + 15 + (84 * S + 48) = 110 * S + 63 by wr_omega] at hb
   have hm7 : Assn.block pReuseScr (110 * S + 63) * Assn.block (pReuseScr + 110 * S + 63) (168 * S + 96) ≤
       Assn.block pReuseScr (278 * S + 159) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (110 * S + 63) (168 * S + 96)
-    rwa [show pReuseScr + (110 * S + 63) = pReuseScr + 110 * S + 63 by omega,
-      show 110 * S + 63 + (168 * S + 96) = 278 * S + 159 by omega] at hb
+    rwa [show pReuseScr + (110 * S + 63) = pReuseScr + 110 * S + 63 by wr_omega,
+      show 110 * S + 63 + (168 * S + 96) = 278 * S + 159 by wr_omega] at hb
   have hm8 : Assn.block pReuseScr (278 * S + 159) * Assn.block (pReuseScr + 278 * S + 159) nG ≤
       Assn.block pReuseScr (278 * S + 159 + nG) := by
     have hb := lcRunLvlSegs_block_merge pReuseScr (278 * S + 159) nG
-    rwa [show pReuseScr + (278 * S + 159) = pReuseScr + 278 * S + 159 by omega] at hb
+    rwa [show pReuseScr + (278 * S + 159) = pReuseScr + 278 * S + 159 by wr_omega] at hb
   calc _
       = (((Assn.block pReuseScr (26 * S + 15) *
           (Assn.list (pReuseScr + 26 * S + 15) onC *
@@ -309,13 +309,13 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
   have hw1566 : 1566 < 2 ^ w :=
     lt_of_le_of_lt (Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_left _ _)) hpPa
   have : 278 < 2 ^ w := lt_trans (by decide) hw1566
-  set D := gluePathsToCycle u.segs
+  wr_set D := gluePathsToCycle u.segs
   have hD_lens := lcRun_gluePathsToCycle_lengths u.segs hSegsOk
   have hDEL : D.edges.length = D.verts.length := hD_lens.1
-  set isNode := fun v => decide ((lcNodeMaskDet u.A_sph u.nG).getD v 0 ≠ 0)
-  set edgeCell := fun e => (lcEdgeCellTabDet u.sphCells u.mG).getD e 0
-  set gam := traceCycleDet D isNode edgeCell (chordLookup10 u.sphChord)
-  set Γf := lcFlagsFin u.A_sph gam
+  wr_set isNode := fun v => decide ((lcNodeMaskDet u.A_sph u.nG).getD v 0 ≠ 0)
+  wr_set edgeCell := fun e => (lcEdgeCellTabDet u.sphCells u.mG).getD e 0
+  wr_set gam := traceCycleDet D isNode edgeCell (chordLookup10 u.sphChord)
+  wr_set Γf := lcFlagsFin u.A_sph gam
   have hΓf_val : Γf.map Fin.val = gam := lvlTrace_flagsFin_map_val u.A_sph gam hGamLt
   have hΓf_len : Γf.length = gam.length := by rw [← List.length_map (f := Fin.val), hΓf_val]
   have hGamLeD : gam.length ≤ D.verts.length := by
@@ -339,12 +339,12 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
       Assn.list (pCellsBuf + 42 * u.S + 7) u.sphChord := by
     unfold lcRunLvlTraceRO lcRunPasteMetaOff lcRunPasteSphTabOff
     dsimp only
-    rw [show pPasteBuf + (4 * u.S + 18 + 0 * (84 * u.S + 48)) = pPasteBuf + 4 * u.S + 18 by omega,
-      show pPasteBuf + (4 * u.S + 18 + 1 * (84 * u.S + 48)) = pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 by omega,
+    rw [show pPasteBuf + (4 * u.S + 18 + 0 * (84 * u.S + 48)) = pPasteBuf + 4 * u.S + 18 by wr_omega,
+      show pPasteBuf + (4 * u.S + 18 + 1 * (84 * u.S + 48)) = pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 by wr_omega,
       show pPasteBuf + (4 * u.S + 18 + 2 * (84 * u.S + 48)) =
-        pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 + 84 * u.S + 48 by omega,
+        pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 + 84 * u.S + 48 by wr_omega,
       show pPasteBuf + (4 * u.S + 18 + 3 * (84 * u.S + 48)) =
-        pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 + 84 * u.S + 48 + 84 * u.S + 48 by omega]
+        pPasteBuf + 4 * u.S + 18 + 84 * u.S + 48 + 84 * u.S + 48 + 84 * u.S + 48 by wr_omega]
   sep_apply hUnfRO
   -- Peel reusable tail `pTmpIdxs (8*S)`, `pOnC (84*S+48)`, `pScanTank (168*S+96)`, `pCoreVScr (nG)`
   sep_apply (show Assn.free (pReuseScr + 18 * u.S + 15) (260 * u.S + 144 + u.nG) =
@@ -356,18 +356,18 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
       Assn.free (pReuseScr + 110 * u.S + 63 + (u.A_sph.F + u.A_sph.F)) (168 * u.S + 96 - 2 * u.A_sph.F) *
       Assn.free (pReuseScr + 278 * u.S + 159) u.nG * $ (-(2 * u.A_sph.F : ℤ)) by
     conv_lhs =>
-      rw [show 260 * u.S + 144 + u.nG = (8 * u.S) + ((84 * u.S + 48) + ((168 * u.S + 96) + u.nG)) by omega,
+      rw [show 260 * u.S + 144 + u.nG = (8 * u.S) + ((84 * u.S + 48) + ((168 * u.S + 96) + u.nG)) by wr_omega,
         free_peel (pReuseScr + 18 * u.S + 15) (8 * u.S),
-        show pReuseScr + 18 * u.S + 15 + 8 * u.S = pReuseScr + 26 * u.S + 15 by omega,
+        show pReuseScr + 18 * u.S + 15 + 8 * u.S = pReuseScr + 26 * u.S + 15 by wr_omega,
         free_peel (pReuseScr + 26 * u.S + 15) (84 * u.S + 48),
-        show pReuseScr + 26 * u.S + 15 + (84 * u.S + 48) = pReuseScr + 110 * u.S + 63 by omega,
+        show pReuseScr + 26 * u.S + 15 + (84 * u.S + 48) = pReuseScr + 110 * u.S + 63 by wr_omega,
         free_peel (pReuseScr + 110 * u.S + 63) (168 * u.S + 96),
-        show pReuseScr + 110 * u.S + 63 + (168 * u.S + 96) = pReuseScr + 278 * u.S + 159 by omega,
-        show 8 * u.S = D.verts.length + (8 * u.S - D.verts.length) by omega,
+        show pReuseScr + 110 * u.S + 63 + (168 * u.S + 96) = pReuseScr + 278 * u.S + 159 by wr_omega,
+        show 8 * u.S = D.verts.length + (8 * u.S - D.verts.length) by wr_omega,
         free_peel (pReuseScr + 18 * u.S + 15) D.verts.length,
-        show 84 * u.S + 48 = u.A_sph.F + (84 * u.S + 48 - u.A_sph.F) by omega,
+        show 84 * u.S + 48 = u.A_sph.F + (84 * u.S + 48 - u.A_sph.F) by wr_omega,
         free_peel (pReuseScr + 26 * u.S + 15) u.A_sph.F,
-        show 168 * u.S + 96 = (u.A_sph.F + u.A_sph.F) + (168 * u.S + 96 - 2 * u.A_sph.F) by omega,
+        show 168 * u.S + 96 = (u.A_sph.F + u.A_sph.F) + (168 * u.S + 96 - 2 * u.A_sph.F) by wr_omega,
         free_peel (pReuseScr + 110 * u.S + 63) (u.A_sph.F + u.A_sph.F),
         free_to_tank_neg (pReuseScr + 110 * u.S + 63) (u.A_sph.F + u.A_sph.F),
         show ((u.A_sph.F + u.A_sph.F : ℕ) : ℤ) = (2 * u.A_sph.F : ℤ) by push_cast; ring]
@@ -378,7 +378,7 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
     rw [hDEL, ← free_peel, Nat.add_sub_cancel' hDvCap])
   sep_apply (show Assn.free pDECur u.dvCap =
       Assn.free pDECur D.edges.length * Assn.free (pDECur + D.edges.length) (u.dvCap - D.edges.length) by
-    rw [← free_peel, Nat.add_sub_cancel' (by omega)])
+    rw [← free_peel, Nat.add_sub_cancel' (by wr_omega)])
   sep_apply (show Assn.free pGamCur u.gamCap =
       Assn.free pGamCur D.verts.length * Assn.free (pGamCur + D.verts.length) (u.gamCap - D.verts.length) by
     rw [← free_peel, Nat.add_sub_cancel' hGamCap])
@@ -413,9 +413,9 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
   sep_step; subst pSegVO
   sep_step; subst pSegEO
   have hGCV_lt : pDVCur + (gluePathsToCycle u.segs).edges.length < 2 ^ w := by
-    change pDVCur + D.edges.length < 2 ^ w; omega
+    change pDVCur + D.edges.length < 2 ^ w; wr_omega
   have hGCE_lt : pDECur + (gluePathsToCycle u.segs).edges.length < 2 ^ w := by
-    change pDECur + D.edges.length < 2 ^ w; omega
+    change pDECur + D.edges.length < 2 ^ w; wr_omega
   sep_step from u.segs
   have hdLen' : dLen = D.verts.length := by rw [hdLen]; exact hDEL
   subst hdLen'
@@ -437,7 +437,7 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
     simp only [List.length_append, List.length_replicate]
     have : (traceCycleNodeIdxs D isNode).length ≤ D.verts.length :=
       (List.length_filter_le _ _).trans (by simp)
-    omega
+    wr_omega
   sep_apply mk_reuse_prefix_block pReuseScr u.S D.verts.length u.segs _ hSegsL hVFL hEFL hDL hTmpL
   -- Split `outGamma = gam ++ replicate (D.verts.length - gam.length) 0` and merge trailing free with `gamCap - D.verts.length`
   sep_apply (show Assn.list pGamCur (gam ++ List.replicate (D.verts.length - gam.length) 0) *
@@ -445,8 +445,8 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
       Assn.list pGamCur gam * Assn.free (pGamCur + gam.length) (u.gamCap - gam.length) by
     rw [Assn.list_append, show Assn.list (pGamCur + gam.length) (List.replicate (D.verts.length - gam.length) 0) =
       Assn.free (pGamCur + gam.length) (D.verts.length - gam.length) from rfl, mul_assoc,
-      show pGamCur + D.verts.length = pGamCur + gam.length + (D.verts.length - gam.length) by omega,
-      ← free_peel, show D.verts.length - gam.length + (u.gamCap - D.verts.length) = u.gamCap - gam.length by omega])
+      show pGamCur + D.verts.length = pGamCur + gam.length + (D.verts.length - gam.length) by wr_omega,
+      ← free_peel, show D.verts.length - gam.length + (u.gamCap - D.verts.length) = u.gamCap - gam.length by wr_omega])
   sep_apply hBox1.symm
   -- Read `Fsph, fOpen, kc` and compute pointers for Call 3 (`layerSideMasks`)
   sep_step; simp only [List.getElem_cons_zero] at hFsph; subst Fsph
@@ -488,7 +488,7 @@ public theorem lcRunSphereLvlTrace_meets {w : ℕ} {p : Program}
       simp [Assn.tank, Assn.free])
     sep_step
     -- `i + 1 = L` again (else branch auto-closed by `sep_step`): `bandCopy(pCoreECur, pCoreETop, mG)`
-    set coreEVal := bandCoreEdgeMaskDet u.mG (lcSideMaskDet u.A_sph.toMap Γf ⟨u.fOpen, hfOpen⟩)
+    wr_set coreEVal := bandCoreEdgeMaskDet u.mG (lcSideMaskDet u.A_sph.toMap Γf ⟨u.fOpen, hfOpen⟩)
       u.sphCells u.sphFaceAs
     have hCoreEL : coreEVal.length = u.mG := coreE_len u.mG _ u.sphCells u.sphFaceAs
     have hCE_nil : Assn.list pCoreECur coreEVal = Assn.list pCoreECur (coreEVal ++ []) := by simp

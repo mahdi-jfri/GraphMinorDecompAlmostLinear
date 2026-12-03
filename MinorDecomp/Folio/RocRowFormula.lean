@@ -52,13 +52,13 @@ theorem RowSpec.rocToConcreteRow_isValid {a d' : ℕ} (spec : RowSpec a d') :
     spec.rocToConcreteRow.IsValid a := by
   refine ⟨⟨fun e he => ?_, fun e he => ?_, ?_⟩, ?_, ?_, ?_⟩
   · have h := spec.rEdges_lt e he; exact ⟨lt_trans h.1 h.2, h.2⟩
-  · have h := spec.rEdges_lt e he; omega
+  · have h := spec.rEdges_lt e he; wr_omega
   · refine spec.rEdges_nd.map_on fun e₁ h₁ e₂ h₂ hEq => ?_
     have hlt₁ := spec.rEdges_lt e₁ h₁
     have hlt₂ := spec.rEdges_lt e₂ h₂
     rcases Sym2.eq_iff.mp hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Prod.ext h1 h2
-    · omega
+    · wr_omega
   · simp [rocToConcreteRow, spec.constituents_len]
   · intro u hu
     have hu' : u < spec.constituents.length := by rw [spec.constituents_len]; exact hu
@@ -96,11 +96,11 @@ theorem RowSpec.rocToConcreteRow_toRow_eq {a d' : ℕ} (spec : RowSpec a d')
     let hV : spec.rocToConcreteRow.IsValid S.length := hSlen.symm ▸ spec.rocToConcreteRow_isValid
     let names : Fin a → ℕ := fun i => S.getD i.1 0
     let hbij : ∀ i, names i ∈ S.toFinset := fun i => by
-      have hi : i.1 < S.length := by omega
+      have hi : i.1 < S.length := by wr_omega
       dsimp only [names]; rw [List.mem_toFinset, List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
     let hinj : Function.Injective names := fun i j hEq => by
-      have h1 := injOn_getD_of_nodup hSnd (Finset.mem_range.mpr (by omega : i.1 < S.length))
-        (Finset.mem_range.mpr (by omega : j.1 < S.length)) hEq
+      have h1 := injOn_getD_of_nodup hSnd (Finset.mem_range.mpr (by wr_omega : i.1 < S.length))
+        (Finset.mem_range.mpr (by wr_omega : j.1 < S.length)) hEq
       exact Fin.ext h1
     spec.rocToConcreteRow.toRow S hSnd hV = spec.toRow names hbij hinj := by
   intro hV names hbij hinj
@@ -113,17 +113,17 @@ theorem RowSpec.rocToConcreteRow_toRow_eq {a d' : ℕ} (spec : RowSpec a d')
     · rintro ⟨hne, e, he, hj⟩
       have hlt := spec.rEdges_lt e he
       rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; omega
+      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; wr_omega
         rw [this.1, this.2]; exact he
-      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; omega
+      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; wr_omega
         rw [this.1, this.2]; exact he
     · intro hmem
       have hlt := spec.rEdges_lt _ hmem
-      have hne : u.1 ≠ v.1 := by omega
+      have hne : u.1 ≠ v.1 := by wr_omega
       refine ⟨hne, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
       by_cases huv : u.1 ≤ v.1
       · exact Or.inl ⟨min_eq_left huv, max_eq_right huv⟩
-      · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+      · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
   · funext u
     ext x
     have hu' : u.1 < spec.constituents.length := by rw [spec.constituents_len]; exact u.2
@@ -269,16 +269,16 @@ theorem rawRowIso_iff {a d' : ℕ} (s₁ s₂ : RowSpec a d')
     · rintro ⟨_, e, he, hj⟩
       have hlt := s.rEdges_lt e he
       rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; omega
+      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; wr_omega
         rw [this.1, this.2]; exact he
-      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; omega
+      · have : min u.1 v.1 = e.1 ∧ max u.1 v.1 = e.2 := by rw [← h1, ← h2]; wr_omega
         rw [this.1, this.2]; exact he
     · intro hmem
       have hlt := s.rEdges_lt _ hmem
-      refine ⟨by omega, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
+      refine ⟨by wr_omega, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
       by_cases huv : u.1 ≤ v.1
       · exact Or.inl ⟨min_eq_left huv, max_eq_right huv⟩
-      · exact Or.inr ⟨min_eq_right (by omega), max_eq_left (by omega)⟩
+      · exact Or.inr ⟨min_eq_right (by wr_omega), max_eq_left (by wr_omega)⟩
   have hlab_iff : ∀ (u : Fin s₁.rN) (v : Fin s₂.rN),
       listSetEqBool (s₁.rocToConcreteRow.labels.getD u.1 []) (s₂.rocToConcreteRow.labels.getD v.1 []) = true ↔
         (s₁.rocToConcreteRow.toRow S hSnd hV₁).label u = (s₂.rocToConcreteRow.toRow S hSnd hV₂).label v := by
@@ -325,11 +325,11 @@ theorem rawRowIso_iff {a d' : ℕ} (s₁ s₂ : RowSpec a d')
     have hnd : π.Nodup := (isPermList_iff hπlen hπlt).mp hperm
     let f : Fin s₁.rN → Fin s₂.rN := fun u =>
       ⟨π.getD u.1 0, by
-        have hlt : u.1 < π.length := by omega
-        rw [List.getD_eq_getElem _ _ hlt]; have := hπlt _ (List.getElem_mem hlt); omega⟩
+        have hlt : u.1 < π.length := by wr_omega
+        rw [List.getD_eq_getElem _ _ hlt]; have := hπlt _ (List.getElem_mem hlt); wr_omega⟩
     have hf_inj : Function.Injective f := fun u v hEq => by
-      have hu : u.1 < π.length := by omega
-      have hv : v.1 < π.length := by omega
+      have hu : u.1 < π.length := by wr_omega
+      have hv : v.1 < π.length := by wr_omega
       have hval : π[u.1]'hu = π[v.1]'hv := by
         have h1 := congrArg Fin.val hEq
         dsimp only [f] at h1
@@ -361,7 +361,7 @@ theorem rawRowIso_iff {a d' : ℕ} (s₁ s₂ : RowSpec a d')
       rcases hx with ⟨u, hu, rfl⟩
       simp only [hu, ↓reduceDIte]
       have hlt2 : (e.toGraphIso ⟨u, hu⟩).1 < s₂.rN := (e.toGraphIso ⟨u, hu⟩).2
-      omega
+      wr_omega
     have hπget : ∀ u (hu : u < s₁.rN), π.getD u 0 = (e.toGraphIso ⟨u, hu⟩).1 := fun u hu => by
       rw [List.getD_eq_getElem _ _ (by simp [π, hu])]
       simp [π, hu]
@@ -432,19 +432,19 @@ private lemma dedupCanonSpecs_foldl_inv {a d' : ℕ} (L acc : List (RowSpec a d'
         by_cases hi' : i < acc.length <;> by_cases hj' : j < acc.length
         · rw [List.getElem_append_left hi', List.getElem_append_left hj']
           exact hacc_nd i hi' j hj' hij
-        · have hje : j = acc.length := by omega
+        · have hje : j = acc.length := by wr_omega
           subst hje
           rw [List.getElem_append_left hi', List.getElem_append_right (le_refl _)]
           simp only [Nat.sub_self, List.getElem_singleton]
           exact hnone _ (List.getElem_mem hi')
-        · have hie : i = acc.length := by omega
+        · have hie : i = acc.length := by wr_omega
           subst hie
           rw [List.getElem_append_right (le_refl _), List.getElem_append_left hj']
           simp only [Nat.sub_self, List.getElem_singleton]
           by_contra hc
           have htr := hsymm _ _ (Bool.eq_true_of_not_eq_false hc)
           exact Bool.noConfusion (htr.symm.trans (hnone _ (List.getElem_mem hj')))
-        · omega
+        · wr_omega
       obtain ⟨hnd, hsub, hcov⟩ := ih (acc ++ [s]) hacc'_nd
       refine ⟨hnd, fun x hx => hsub x (List.mem_append_left _ hx), fun x hx => ?_⟩
       rcases List.mem_cons.mp hx with hxs | hx
@@ -474,11 +474,11 @@ theorem dedupCanonSpecs_complete {a d' : ℕ} {S : List ℕ} (hSlen : S.length =
   have hcard : S.toFinset.card = a := by rw [List.toFinset_card_of_nodup hSnd, hSlen]
   let names : Fin S.toFinset.card → ℕ := fun i => S.getD i.1 0
   have hbij : ∀ i, names i ∈ S.toFinset := fun i => by
-    have hi : i.1 < S.length := by omega
+    have hi : i.1 < S.length := by wr_omega
     dsimp only [names]; rw [List.mem_toFinset, List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
   have hinj : Function.Injective names := fun i j hEq => by
-    exact Fin.ext (injOn_getD_of_nodup hSnd (Finset.mem_range.mpr (by omega))
-      (Finset.mem_range.mpr (by omega)) hEq)
+    exact Fin.ext (injOn_getD_of_nodup hSnd (Finset.mem_range.mpr (by wr_omega))
+      (Finset.mem_range.mpr (by wr_omega)) hEq)
   obtain ⟨s₀, hs₀mem, ⟨hiso₀⟩⟩ := exists_iso_mem_allCanonicalRowSpecs names hbij hinj R hRdet
   -- Cast `s₀` from `RowSpec S.toFinset.card d'` to `RowSpec a d'` via `hcard`
   subst hcard
@@ -523,7 +523,7 @@ def brConnForm {lv le nV nE : ℕ} (u : Fin nV) : Mso.Formula lv le 0 0 nV nE :=
 every vertex with label `i + 1` lies in `B_u` (if `pos = true`) or outside `B_u` (if `pos = false`). -/
 def brLabelForm {a nV nE : ℕ} (u : Fin nV) (i : Fin a) (pos : Bool) :
     Mso.Formula (a + 1) 1 0 0 nV nE :=
-  let c : Fin (a + 1) := ⟨i.1 + 1, by omega⟩
+  let c : Fin (a + 1) := ⟨i.1 + 1, by wr_omega⟩
   if pos then .allV (.imp (.vLab c 0) (.vMem 0 u))
   else .allV (.imp (.vLab c 0) (.neg (.vMem 0 u)))
 
@@ -577,9 +577,9 @@ theorem labelledInduced_isValid {J : Graph} (hJ : J.IsValid) (U : Finset ℕ) (S
     simp only [labelledInduced, List.mem_map] at hc
     rcases hc with ⟨v, _, rfl⟩
     split_ifs with hv
-    · have := List.idxOf_lt_length_of_mem hv; omega
-    · omega
-  · intro c hc; simp only [labelledInduced, List.mem_replicate] at hc; omega
+    · have := List.idxOf_lt_length_of_mem hv; wr_omega
+    · wr_omega
+  · intro c hc; simp only [labelledInduced, List.mem_replicate] at hc; wr_omega
 
 theorem labelledInduced_vLab_iff {J : Graph} {U : Finset ℕ} {S : List ℕ}
     (hSnd : S.Nodup) (hU : U ⊆ Finset.range J.n) (hSU : S.toFinset ⊆ U)
@@ -596,11 +596,11 @@ theorem labelledInduced_vLab_iff {J : Graph} {U : Finset ℕ} {S : List ℕ}
   · intro h
     by_cases hmem : (inducedOrigV J U).getD v 0 ∈ S
     · simp only [hmem, ↓reduceIte] at h
-      have hidx : S.idxOf ((inducedOrigV J U).getD v 0) = i := by omega
+      have hidx : S.idxOf ((inducedOrigV J U).getD v 0) = i := by wr_omega
       have horig : (inducedOrigV J U).getD v 0 = S.getD i 0 := by
         rw [← hidx, getD_idxOf_of_mem hmem]
       rw [← horig, inducedNewId_origV_getD hv]
-    · simp only [hmem, ↓reduceIte] at h; omega
+    · simp only [hmem, ↓reduceIte] at h; wr_omega
   · intro h
     subst h
     have hSi_mem : S.getD i 0 ∈ S := by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
@@ -744,7 +744,7 @@ theorem rowModelFormula_satisfies_iff {J : Graph} (_hJ : J.IsValid)
       · exact (Mso.Formula.sat_vDisjoint (hA.1 u)).mp (h _ ⟨u, v, hlt, rfl⟩)
       · exact ((Mso.Formula.sat_vDisjoint (hA.1 v)).mp (h _ ⟨v, u, hgt, rfl⟩)).symm
     · rintro h φ ⟨u, v, hlt, rfl⟩
-      exact (Mso.Formula.sat_vDisjoint (hA.1 u)).mpr (h u v (fun hEq => by subst hEq; omega))
+      exact (Mso.Formula.sat_vDisjoint (hA.1 u)).mpr (h u v (fun hEq => by subst hEq; wr_omega))
   have hb3 : (∀ φ : Mso.Formula (a + 1) 1 0 0 spec.rN spec.rEdges.length,
       (∃ u : Fin spec.rN, ∃ i : Fin a,
       brLabelForm u i (decide (i.1 ∈ spec.rocToConcreteRow.labels.getD u.1 [])) = φ) → φ.Sat L A.toEnv) ↔
@@ -753,7 +753,7 @@ theorem rowModelFormula_satisfies_iff {J : Graph} (_hJ : J.IsValid)
         (brLabelForm u i (decide (i.1 ∈ spec.rocToConcreteRow.labels.getD u.1 []))).Sat L A.toEnv ↔
           (inducedNewId U (S.getD i.1 0) ∈ A.vSets u ↔ i.1 ∈ spec.rocToConcreteRow.labels.getD u.1 []) := by
       intro u i
-      have hiS : i.1 < S.length := by omega
+      have hiS : i.1 < S.length := by wr_omega
       have hSi_mem : S.getD i.1 0 ∈ S := by rw [List.getD_eq_getElem _ _ hiS]; exact List.getElem_mem hiS
       have hSiU : S.getD i.1 0 ∈ U := hSU (List.mem_toFinset.mpr hSi_mem)
       have hSiG : S.getD i.1 0 < J.n := Finset.mem_range.mp (hU hSiU)
@@ -795,12 +795,12 @@ theorem rowModelFormula_satisfies_iff {J : Graph} (_hJ : J.IsValid)
         exact ⟨x, ⟨S.idxOf x, hmem_l, hget⟩, rfl⟩
       · rintro ⟨x, ⟨i, hi_mem, rfl⟩, rfl⟩
         have hi_lt : i < a := (spec.rocToConcreteRow_isValid.2.2.1 u.1 u.2).2 i hi_mem
-        have hiS : i < S.length := by omega
+        have hiS : i < S.length := by wr_omega
         have hzB := ((hlab_one u ⟨i, hi_lt⟩).mp (h _ ⟨u, ⟨i, hi_lt⟩, rfl⟩)).mpr hi_mem
         exact ⟨hzB, S.getD i 0, by rw [List.getD_eq_getElem _ _ hiS]; exact List.getElem_mem hiS, rfl⟩
     · rintro h φ ⟨u, i, rfl⟩
       rw [hlab_one u i]
-      have hiS : i.1 < S.length := by omega
+      have hiS : i.1 < S.length := by wr_omega
       have hSi_mem : S.getD i.1 0 ∈ S := by rw [List.getD_eq_getElem _ _ hiS]; exact List.getElem_mem hiS
       have h1 := Finset.ext_iff.mp (h u) (inducedNewId U (S.getD i.1 0))
       simp only [Finset.mem_inter, Finset.mem_image, R', R, Row.map, ConcreteRow.toRow,
@@ -810,7 +810,7 @@ theorem rowModelFormula_satisfies_iff {J : Graph} (_hJ : J.IsValid)
       rw [h1]
       constructor
       · rintro ⟨x, ⟨j, hj_mem, rfl⟩, hEq⟩
-        have hj_lt : j < S.length := by have := (spec.rocToConcreteRow_isValid.2.2.1 u.1 u.2).2 j hj_mem; omega
+        have hj_lt : j < S.length := by have := (spec.rocToConcreteRow_isValid.2.2.1 u.1 u.2).2 j hj_mem; wr_omega
         have hSj_mem : S.getD j 0 ∈ S := by rw [List.getD_eq_getElem _ _ hj_lt]; exact List.getElem_mem hj_lt
         have hEq_s : S.getD j 0 = S.getD i.1 0 :=
           inducedNewId_injOn hU hSU (List.mem_toFinset.mpr hSj_mem) (List.mem_toFinset.mpr hSi_mem) hEq
@@ -849,7 +849,7 @@ theorem rowModelFormula_satisfies_iff {J : Graph} (_hJ : J.IsValid)
       have hlt := spec.rEdges_lt (spec.rEdges[j.1]'j.2) (List.getElem_mem j.2)
       have hne_xy : x ≠ y := fun hEq =>
         Finset.disjoint_left.mp (hdisj ⟨(spec.rEdges[j.1]'j.2).1, lt_trans hlt.1 hlt.2⟩
-          ⟨(spec.rEdges[j.1]'j.2).2, hlt.2⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; omega))
+          ⟨(spec.rEdges[j.1]'j.2).2, hlt.2⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega))
           hxB (hEq ▸ hyB)
       refine ⟨heid_lt, x, hxB, y, hyB, ?_⟩
       rcases hxInc with hx1 | hx2 <;> rcases hyInc with hy1 | hy2
@@ -942,7 +942,7 @@ theorem exists_sat_rowModelFormula_iff {J : Graph} (hJ : J.IsValid)
       have hlt := spec.rEdges_lt _ hmem
       have hadj : R'.graph.Adj ⟨(spec.rEdges[j.1]'j.2).1, lt_trans hlt.1 hlt.2⟩
           ⟨(spec.rEdges[j.1]'j.2).2, hlt.2⟩ := by
-        have hne : (spec.rEdges[j.1]'j.2).1 ≠ (spec.rEdges[j.1]'j.2).2 := by omega
+        have hne : (spec.rEdges[j.1]'j.2).1 ≠ (spec.rEdges[j.1]'j.2).2 := by wr_omega
         exact ⟨hne, spec.rEdges[j.1]'j.2, hmem, Or.inl ⟨rfl, rfl⟩⟩
       exact M.has_join _ _ hadj
     choose fE hfE using hex_e
@@ -995,18 +995,18 @@ theorem rowWitness_of_mso_bfs {J : Graph} (hJ : J.IsValid)
       origE.getD e1 0 = origE.getD e2 0 → e1 = e2 := fun e1 e2 h1 h2 hEq => by
     have hlen : origE.length = (inducedSubgraph J U).m := (Wram.subGraph_m J _ _).symm
     have hnd : origE.Nodup := Wram.subOrigE_nodup J _
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hEq
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hEq
     exact (List.Nodup.getElem_inj_iff hnd).mp hEq
   have hWbr_get : ∀ u (hu : u < spec.rN),
       W.branches.getD u [] = (Qs.getD u []).map fun v => origV.getD v 0 := fun u hu => by
     simp only [W]
     rw [List.getD_eq_getElem _ _ (by simp [hQlen, hu]), List.getElem_map,
-      List.getD_eq_getElem _ _ (by omega)]
+      List.getD_eq_getElem _ _ (by wr_omega)]
   have hWtr_get : ∀ u (hu : u < spec.rN),
       W.branchTrees.getD u [] = (Ts.getD u []).map fun e => origE.getD e 0 := fun u hu => by
     simp only [W]
     rw [List.getD_eq_getElem _ _ (by simp [hTlen, hu]), List.getElem_map,
-      List.getD_eq_getElem _ _ (by omega)]
+      List.getD_eq_getElem _ _ (by wr_omega)]
   have hB_img : ∀ (u : Fin spec.rN),
       (W.branches.getD u.1 []).toFinset = (A.vSets u).image (fun v => origV.getD v 0) := fun u => by
     rw [hWbr_get u.1 u.2]
@@ -1041,7 +1041,7 @@ theorem rowWitness_of_mso_bfs {J : Graph} (hJ : J.IsValid)
         simp only [Row.map, ConcreteRow.toRow, Finset.mem_image, List.mem_toFinset, List.mem_map] at hnew_mem
         rcases hnew_mem with ⟨y, ⟨idx, hidx, rfl⟩, hEq⟩
         have hidx_lt : idx < S.length := by
-          have := (spec.rocToConcreteRow_isValid.2.2.1 u hu).2 idx hidx; omega
+          have := (spec.rocToConcreteRow_isValid.2.2.1 u hu).2 idx hidx; wr_omega
         have hyS : S.getD idx 0 ∈ S := by rw [List.getD_eq_getElem _ _ hidx_lt]; exact List.getElem_mem hidx_lt
         have hyEq : S.getD idx 0 = origV.getD i 0 :=
           inducedNewId_injOn hU hSU (List.mem_toFinset.mpr hyS) (List.mem_toFinset.mpr hxS)
@@ -1049,7 +1049,7 @@ theorem rowWitness_of_mso_bfs {J : Graph} (hJ : J.IsValid)
         exact ⟨idx, hidx, hyEq⟩
       · rintro ⟨idx, hidx, rfl⟩
         have hidx_lt : idx < S.length := by
-          have := (spec.rocToConcreteRow_isValid.2.2.1 u hu).2 idx hidx; omega
+          have := (spec.rocToConcreteRow_isValid.2.2.1 u hu).2 idx hidx; wr_omega
         have hxS : S.getD idx 0 ∈ S := by rw [List.getD_eq_getElem _ _ hidx_lt]; exact List.getElem_mem hidx_lt
         have hxU : S.getD idx 0 ∈ U := hSU (List.mem_toFinset.mpr hxS)
         have hxG : S.getD idx 0 < J.n := Finset.mem_range.mp (hU hxU)
@@ -1171,7 +1171,7 @@ theorem rowWitness_of_mso_bfs {J : Graph} (hJ : J.IsValid)
           rw [Nat.card_eq_fintype_card]; simp
         have hge := hconn.card_vert_le_card_edgeSet_add_one
         have hlenT : (Ts.getD u []).length + 1 = (A.vSets uF).card := hBT.2.2.2.1
-        omega
+        wr_omega
       exact hiso.isTree_iff.mp htree_src
   · intro u hu v hv huv
     rw [hB_img ⟨u, hu⟩, hB_img ⟨v, hv⟩, Finset.disjoint_left]
@@ -1188,7 +1188,7 @@ theorem rowWitness_of_mso_bfs {J : Graph} (hJ : J.IsValid)
       have h1 : j.1 < (jIds.map fun e => origE.getD e 0).length := by simp [hjlen, hj_lt]
       rw [List.getD_eq_getElem _ _ h1, List.getElem_map]
       congr 1
-      exact (List.getD_eq_getElem jIds 0 (by omega)).symm
+      exact (List.getD_eq_getElem jIds 0 (by wr_omega)).symm
     obtain ⟨helt, x, hx, y, hy, hjo⟩ := (hjoin j).2 (jIds.getD j.1 0) (hjMem j)
     obtain ⟨hback_lt, hback_eq⟩ := Wram.subGraph_edge_back hJ hQP helt
     have hje_lt : W.joinEdges.getD j.1 0 < J.m := by rw [hj_get]; exact hback_lt
@@ -1408,7 +1408,7 @@ private lemma allRawRows_eq (a d' : ℕ) :
       congr 1
       · rw [List.map_flatMap]
         apply List.flatMap_congr; intro assign _
-        set labels := (List.range rN).map fun u => (List.range a).filter fun i => assign.getD i rN == u
+        wr_set labels := (List.range rN).map fun u => (List.range a).filter fun i => assign.getD i rN == u
         have hfilt : ((List.range rN).filter fun u => (labels.getD u []).isEmpty) =
             (List.range rN).filter fun u => ((List.range a).filter fun i => assign.getD i rN == u).isEmpty := by
           apply List.filter_congr; intro u hu
@@ -1433,7 +1433,7 @@ private lemma allRawRows_eq (a d' : ℕ) :
                 split_ifs with hem
                 · rw [List.isEmpty_iff.mp hem]
                   simp [List.filter_nil,
-                    show ¬ (a + ((List.range u).filter _).length < a) by omega]
+                    show ¬ (a + ((List.range u).filter _).length < a) by wr_omega]
                 · symm
                   rw [List.filter_eq_self]
                   intro i hi; exact decide_eq_true (List.mem_range.mp (List.mem_filter.mp hi).1)
@@ -1441,7 +1441,7 @@ private lemma allRawRows_eq (a d' : ℕ) :
           exact hsub (allSublists (allPairs rN)) (fun _ h => mem_allSublists_iff.mp h)
         · simp
       · exact ih fun x hx => hl x (List.mem_cons_of_mem _ hx)
-  exact hgo (List.range (a + d' + 1)) (fun x hx => by have := List.mem_range.mp hx; omega)
+  exact hgo (List.range (a + d' + 1)) (fun x hx => by have := List.mem_range.mp hx; wr_omega)
 
 private lemma dedupRawRows_eq (a d' : ℕ) :
     dedupRawRows a d' = (dedupCanonSpecs a d').map RowSpec.toRaw := by
@@ -2010,37 +2010,37 @@ theorem partrecEval3_of_computable {f : ℕ × ℕ × ℕ → ℕ} (hf : Computa
     have he2 := hmeets2 w prog (idx ∘ ("e2_" ++ ·)) (placed_of_renameModule hpl2R)
     have hproc := hpl "prEval3" (fun i => prEval3Body (i ("e2_" ++ ent2))) (by simp [mod3])
     sep_enter ⟨a, b, c, r⟩ with hhpW
-    have hw1 : 1 < 2 ^ w := by dsimp only [T_f] at hhpW; omega
-    have hpair_lt : Nat.pair b c < 2 ^ w := by dsimp only [T_f] at hhpW; omega
+    have hw1 : 1 < 2 ^ w := by dsimp only [T_f] at hhpW; wr_omega
+    have hpair_lt : Nat.pair b c < 2 ^ w := by dsimp only [T_f] at hhpW; wr_omega
     let remExtra := Nat.pair b c + 100
     have hsp_split : Assn.free hp (T_f (a, b, c) + r) =
         Assn.free hp (T2 (a, Nat.pair b c) + (remExtra + r)) := by
-      congr 1; dsimp only [T_f, remExtra]; omega
+      congr 1; dsimp only [T_f, remExtra]; wr_omega
     have hdrop : ∀ v : ℕ, Assn.free v (remExtra + r) ≤ Assn.free v r * Assn.gc := fun v => by
-      rw [show remExtra + r = r + remExtra by omega, Assn.free_add']
+      rw [show remExtra + r = r + remExtra by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
     sep_step with hbc
     · have hp_eq : Nat.pair b c = c * c + b := by simp [Nat.pair, hbc]
-      have hcc_lt : c * c < 2 ^ w := by omega
+      have hcc_lt : c * c < 2 ^ w := by wr_omega
       sep_step; subst bc; rw [← hp_eq]
       sep_apply hsp_split
       sep_step from (a, Nat.pair b c, remExtra + r)
       · rw [Nat.unpair_pair]
         sep_apply (hdrop vEnd)
         sep_step
-        all_goals (dsimp only [T_f, remExtra] at *; push_cast; omega)
-      · dsimp only [T_f, remExtra] at *; omega
+        all_goals (dsimp only [T_f, remExtra] at *; push_cast; wr_omega)
+      · dsimp only [T_f, remExtra] at *; wr_omega
     · have hp_eq : Nat.pair b c = b * b + b + c := by simp [Nat.pair, hbc]
-      have hbb_lt : b * b < 2 ^ w := by omega
-      have hbbb_lt : b * b + b < 2 ^ w := by omega
+      have hbb_lt : b * b < 2 ^ w := by wr_omega
+      have hbbb_lt : b * b + b < 2 ^ w := by wr_omega
       sep_step; subst bc; rw [← hp_eq]
       sep_apply hsp_split
       sep_step from (a, Nat.pair b c, remExtra + r)
       · rw [Nat.unpair_pair]
         sep_apply (hdrop vEnd)
         sep_step
-        all_goals (dsimp only [T_f, remExtra] at *; push_cast; omega)
-      · dsimp only [T_f, remExtra] at *; omega
+        all_goals (dsimp only [T_f, remExtra] at *; push_cast; wr_omega)
+      · dsimp only [T_f, remExtra] at *; wr_omega
 
 set_option maxHeartbeats 1200000 in
 /-- **Universal 2-argument runtime list emitter (`partrecEmitList2_of_computable`):**
@@ -2141,15 +2141,15 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
     have hW := hmeetsW w prog (idx ∘ ("ew_" ++ ·)) (placed_of_renameModule hplWR)
     have hproc := hpl "prEmitList2" (fun i => prEmitList2Body (i ("el_" ++ entL)) (i ("ew_" ++ entW))) (by simp [modE])
     sep_enter ⟨a, b, r⟩ with hhpW
-    set L := F (a, b)
+    wr_set L := F (a, b)
     have hLlen : L.length = (F (a, b)).length := rfl
     have hrem1_def : T_F (a, b) + r = 2 + (TL (a, b) + (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r))) := by
-      dsimp only [T_F, L]; omega
+      dsimp only [T_F, L]; wr_omega
     have hsplit0 : Assn.free hp (T_F (a, b) + r) =
         (hp ↦ 0) * (hp + 1 ↦ 0) *
           Assn.free (hp + 2) (TL (a, b) + (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r))) := by
       rw [hrem1_def, show 2 + (TL (a, b) + (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r))) =
-        (TL (a, b) + (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r))) + 1 + 1 by omega,
+        (TL (a, b) + (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r))) + 1 + 1 by wr_omega,
         Assn.free_succ, Assn.free_succ]
       ac_rfl
     sep_apply hsplit0
@@ -2169,7 +2169,7 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
             Assn.list_le_block (a := hp + 2) (l := [L.length]) rfl
         calc _ ≤ Assn.block (hp + 2) 1 * Assn.block (hp + 2 + 1) (h1 - (hp + 2 + 1)) :=
               Assn.mul_le_mul_of_le h1pt le_rfl
-          _ = Assn.block (hp + 2) (h1 - (hp + 2)) := by rw [← Assn.block_add]; congr 1; omega
+          _ = Assn.block (hp + 2) (h1 - (hp + 2)) := by rw [← Assn.block_add]; congr 1; wr_omega
       sep_apply hblk_pre
       -- Drop the extra `11 * L.length + 80` free cells so remaining space is `L.length + sumTW + 120 + r`
       have hfree_split : Assn.free h1 (L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r)) ≤
@@ -2180,7 +2180,7 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
         have hsp0 : sumPrefix (a, b) 0 = 0 := by simp [sumPrefix]
         rw [h1eq, hsp0, Nat.sub_zero, Nat.sub_self, Assn.block_zero, mul_one,
           show L.length + sumTW (a, b) + 120 + (11 * L.length + 80 + r) =
-            L.length + ((sumTW (a, b) + 120 + r) + (11 * L.length + 80)) by omega,
+            L.length + ((sumTW (a, b) + 120 + r) + (11 * L.length + 80)) by wr_omega,
           Assn.free_add', Assn.free_add', Assn.free, mul_assoc]
         exact Assn.mul_le_mul_of_le le_rfl
           (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc)
@@ -2193,12 +2193,12 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
         have h1 : sumTW (a, b) = sumPrefix (a, b) i + (((List.range L.length).drop i).map (stepW (a, b))).sum := by
           dsimp only [sumTW, sumPrefix]
           rw [← htk, ← List.sum_append, ← List.map_append, hsplit]
-        omega
+        wr_omega
       have hsum_succ : ∀ i, sumPrefix (a, b) (i + 1) = sumPrefix (a, b) i + TW (a, b, i) + 60 := by
         intro i
         simp only [sumPrefix, stepW, List.range_succ, List.map_append, List.sum_append,
           List.map_singleton, List.sum_singleton]
-        omega
+        wr_omega
       sep_for (fun i (st : ℕ × ℕ × ℕ) =>
         let curV := st.1
         ⟨[a, b, hp, h1, L.length, h1, curV, i, st.2.1, st.2.2],
@@ -2212,16 +2212,16 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
       · have hcur_lo : h1 + L.length ≤ curV := by assumption
         have hcur_hi : curV ≤ h1 + L.length + sumPrefix (a, b) i := by assumption
         have hi_lt : i < L.length := by rw [hLlen]; exact hhi
-        have hsp_le : sumPrefix (a, b) (i + 1) ≤ sumTW (a, b) := hsum_mono (i + 1) (by omega)
+        have hsp_le : sumPrefix (a, b) (i + 1) ≤ sumTW (a, b) := hsum_mono (i + 1) (by wr_omega)
         have hsp_step := hsum_succ i
         have hrem_eq : sumTW (a, b) - sumPrefix (a, b) i + 120 + r =
-            TW (a, b, i) + (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 60 + 120 + r) := by omega
+            TW (a, b, i) + (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 60 + 120 + r) := by wr_omega
         sep_step -- tmp := cur
         sep_apply (congrArg (Assn.free curV) hrem_eq)
         sep_step from (a, b, i, sumTW (a, b) - sumPrefix (a, b) (i + 1) + 60 + 120 + r) -- cur := evalWordP(a, b, i, tmp)
         · sep_step -- v := mem[tmp]
           have hbuf_i : i < (L.take i ++ List.replicate (L.length - i) 0).length := by
-            simp only [List.length_append, List.length_take, List.length_replicate]; omega
+            simp only [List.length_append, List.length_take, List.length_replicate]; wr_omega
           sep_step -- mem[outPtr + i] := v
           have hblk_grow : Assn.block (h1 + L.length) (curV - (h1 + L.length)) *
               (curV ↦ L.getD i 0) * Assn.block (curV + 1) (cur - (curV + 1)) ≤
@@ -2236,21 +2236,21 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
                   Assn.block (h1 + L.length + (curV - (h1 + L.length))) 1 *
                   Assn.block (h1 + L.length + (curV - (h1 + L.length) + 1)) (cur - (curV + 1)) := by
                 congr 1
-                · congr 1; congr 1; omega
-                · congr 1; omega
+                · congr 1; congr 1; wr_omega
+                · congr 1; wr_omega
               _ = Assn.block (h1 + L.length) (cur - (h1 + L.length)) := by
                 rw [← Assn.block_add, ← Assn.block_add]
-                congr 1; omega
+                congr 1; wr_omega
           have hfree_drop : Assn.free cur (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 60 + 120 + r) ≤
               Assn.free cur (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 120 + r) * Assn.gc := by
             rw [show sumTW (a, b) - sumPrefix (a, b) (i + 1) + 60 + 120 + r =
-              (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 120 + r) + 60 by omega, Assn.free_add']
+              (sumTW (a, b) - sumPrefix (a, b) (i + 1) + 120 + r) + 60 by wr_omega, Assn.free_add']
             exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
           have hout_upd : (L.take i ++ List.replicate (L.length - i) 0).set i (L.getD i 0) =
               L.take (i + 1) ++ List.replicate (L.length - (i + 1)) 0 := by
-            have htk_len : (L.take i).length = i := by rw [List.length_take]; omega
+            have htk_len : (L.take i).length = i := by rw [List.length_take]; wr_omega
             have hrep : List.replicate (L.length - i) 0 = 0 :: List.replicate (L.length - (i + 1)) 0 := by
-              rw [show L.length - i = (L.length - (i + 1)) + 1 by omega, List.replicate_succ]
+              rw [show L.length - i = (L.length - (i + 1)) + 1 by wr_omega, List.replicate_succ]
             rw [hrep, List.set_append, htk_len, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl i)),
               Nat.sub_self, List.set_cons_zero,
               List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some,
@@ -2267,12 +2267,12 @@ theorem partrecEmitList2_of_computable {F : ℕ × ℕ → List ℕ} (hF : Compu
         sep_apply (congrArg (Assn.list h1) hdone_list)
         have hfree_fin : Assn.free curV (sumTW (a, b) - sumPrefix (a, b) L.length + 120 + r) ≤
             Assn.free curV r * Assn.gc := by
-          rw [show sumTW (a, b) - sumPrefix (a, b) L.length + 120 + r = r + 120 by dsimp only [sumTW, L]; omega,
+          rw [show sumTW (a, b) - sumPrefix (a, b) L.length + 120 + r = r + 120 by dsimp only [sumTW, L]; wr_omega,
             Assn.free_add']
           exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
         sep_apply hfree_fin
         sep_step -- return cur
-        all_goals (dsimp only [T_F, sumTW, L] at *; omega)
+        all_goals (dsimp only [T_F, sumTW, L] at *; wr_omega)
 
 /-- Runtime deterministic Word-RAM module emitting `rocQueryTable a d'` for all `(a, d')`. -/
 theorem rocEmitQueryTable_exists :

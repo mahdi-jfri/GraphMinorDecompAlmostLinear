@@ -59,8 +59,8 @@ theorem matchesFolioAndAdj_iff_of_isFolioRows {G : Graph} {S : List ℕ} (hnd : 
     (∀ i < S.length, ∀ j < S.length, H.adj.Adj i j ↔ G.adj.Adj (S.getD i 0) (S.getD j 0)) ∧
     folioVia H S.toFinset (fun u => S.idxOf u) (injOn_idxOf_toFinset hnd) d' =
       folio G S.toFinset d' := by
-  set vec := folioPresenceBools S.length d' rows
-  set adjMat : ℕ → ℕ → Bool := fun i j => folioAdjBool G (S.getD i 0) (S.getD j 0)
+  wr_set vec := folioPresenceBools S.length d' rows
+  wr_set adjMat : ℕ → ℕ → Bool := fun i j => folioAdjBool G (S.getD i 0) (S.getD j 0)
   have hvec : ∀ idx (hidx : idx < (allCanonicalRowSpecs S.length d').length),
       vec.getD idx false = true ↔
         (((allCanonicalRowSpecs S.length d')[idx]'hidx).toConcreteRow.toRow S hnd
@@ -192,7 +192,7 @@ private lemma rocTg_free_split (hp genScrSz rowTblLen numRows extScrSz bumpSp re
       Assn.free (hp + 2 + genScrSz + rowTblLen + numRows) extScrSz *
       Assn.free (hp + 2 + genScrSz + rowTblLen + numRows + extScrSz) (bumpSp + remSp) := by
   rw [show 2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp + remSp =
-      2 + (genScrSz + (rowTblLen + (numRows + (extScrSz + (bumpSp + remSp))))) by omega]
+      2 + (genScrSz + (rowTblLen + (numRows + (extScrSz + (bumpSp + remSp))))) by wr_omega]
   repeat rw [Assn.free_add']
   simp only [mul_assoc]
 
@@ -211,11 +211,11 @@ private lemma rocTg_pre_block {hp genScrSz rowTblLen numRows extScrSz : ℕ}
         (Assn.list_le_block h1)) (Assn.list_le_block h2)) le_rfl
     _ = _ := by
       rw [← Assn.block_add,
-        show hp + 2 + genScrSz + rowTblLen = hp + 2 + (genScrSz + rowTblLen) by omega,
+        show hp + 2 + genScrSz + rowTblLen = hp + 2 + (genScrSz + rowTblLen) by wr_omega,
         ← Assn.block_add,
-        show hp + 2 + (genScrSz + rowTblLen) + numRows = hp + 2 + (genScrSz + rowTblLen + numRows) by omega,
+        show hp + 2 + (genScrSz + rowTblLen) + numRows = hp + 2 + (genScrSz + rowTblLen + numRows) by wr_omega,
         ← Assn.block_add]
-      congr 1; omega
+      congr 1; wr_omega
 
 private lemma rocTg_simple_m_le_sq {G : Graph} (hS : G.IsSimple) : G.m ≤ G.n * G.n := by
   let f : Fin G.m → Fin G.n × Fin G.n := fun i =>
@@ -247,10 +247,10 @@ private lemma rocTg_const_bounds (a d' : ℕ) :
   have hrt := rowTable_length_le_bound a d'
   have hsp1 : 2 + gfRowGenScratch a d' + (rowTable a d').length + (allCanonicalRowSpecs a d').length +
       extractFolioVecScratch a d' + realizeBumpSpace a d' B ≤ realizeSpaceBound a d' B := by
-    unfold realizeSpaceBound; omega
-  have hsp2 : gfNumRowsBound a d' ≤ realizeSpaceBound a d' B := by unfold realizeSpaceBound; omega
+    unfold realizeSpaceBound; wr_omega
+  have hsp2 : gfNumRowsBound a d' ≤ realizeSpaceBound a d' B := by unfold realizeSpaceBound; wr_omega
   have hmb : maxRowBufLen a d' ≤ realizeSpaceBound a d' B := by
-    unfold realizeSpaceBound realizeBumpSpace realizeOrderScratch; omega
+    unfold realizeSpaceBound realizeBumpSpace realizeOrderScratch; wr_omega
   have hC_eq : C = realizeSpaceBound a d' B + realizeCostBound a d' B + rocRowCountBound a d' +
       B * B + 2 ^ (K * K) + 4 * (K * K) + 4 * K + 1000 := rfl
   rw [hC_eq]
@@ -258,7 +258,7 @@ private lemma rocTg_const_bounds (a d' : ℕ) :
   generalize B * B = bb
   generalize K * K = kk
   generalize 2 ^ kk = p2
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 600000 in
 /-- Verification of `rocTableToGraphProg` against `tableToGraphSpec`. -/
@@ -270,50 +270,50 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
       findRealizingGraphBumpCost x.1 x.2.1 x.2.2.1)) :
     Meets w prog f (tableToGraphSpec w (fun p => folioPreserverBound p.1 p.2) rocTableToGraphConst) := by
   sep_enter inp with hG hSlt hfr htblW hadjW hhpW
-  set a := inp.S.length
-  set d' := inp.d'
-  set B := folioPreserverBound a d'
-  set K := a + d'
-  set genScrSz := gfRowGenScratch a d'
-  set rowTblLen := (rowTable a d').length
-  set numRows := (allCanonicalRowSpecs a d').length
-  set extScrSz := extractFolioVecScratch a d'
-  set bumpSp := realizeBumpSpace a d' B
-  set tbl := encodeConcreteRows inp.rows
-  set bud := rocTableToGraphConst (a, d') * (tbl.length + a * a + 1)
+  wr_set a := inp.S.length
+  wr_set d' := inp.d'
+  wr_set B := folioPreserverBound a d'
+  wr_set K := a + d'
+  wr_set genScrSz := gfRowGenScratch a d'
+  wr_set rowTblLen := (rowTable a d').length
+  wr_set numRows := (allCanonicalRowSpecs a d').length
+  wr_set extScrSz := extractFolioVecScratch a d'
+  wr_set bumpSp := realizeBumpSpace a d' B
+  wr_set tbl := encodeConcreteRows inp.rows
+  wr_set bud := rocTableToGraphConst (a, d') * (tbl.length + a * a + 1)
   have hconst_le_bud : rocTableToGraphConst (a, d') ≤ bud := by
     dsimp only [bud]
     calc rocTableToGraphConst (a, d') = rocTableToGraphConst (a, d') * 1 := (Nat.mul_one _).symm
       _ ≤ rocTableToGraphConst (a, d') * (tbl.length + a * a + 1) :=
-          Nat.mul_le_mul_left _ (by omega)
+          Nat.mul_le_mul_left _ (by wr_omega)
   have ⟨hC_1000, hC_sp, hC_co, hC_rc, hC_B2, hC_K2, hC_nr2, hC_mb⟩ := rocTg_const_bounds a d'
-  have hconst_lt : rocTableToGraphConst (a, d') < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hconst_lt : rocTableToGraphConst (a, d') < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have htotSp_le_bud : 2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp ≤ bud := by
-    dsimp only [genScrSz, rowTblLen, numRows, extScrSz, bumpSp, B] at *; omega
-  set remSp := bud - (2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp)
+    dsimp only [genScrSz, rowTblLen, numRows, extScrSz, bumpSp, B] at *; wr_omega
+  wr_set remSp := bud - (2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp)
   have hbud_eq : bud + inp.r = 2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp + (remSp + inp.r) := by
-    omega
+    wr_omega
   have hrows_le : inp.rows.length ≤ rocRowCountBound a d' := roc_isFolioRows_length_le hfr
   have hrows_val : ∀ R ∈ inp.rows, R.IsValid a ∧ R.graph.n + 2 < 2 ^ w ∧ R.graph.m + 2 < 2 ^ w := by
     intro R hR
     have h1 := hfr.1 R hR
     have hn : R.graph.n ≤ K := R.graph_n_le_of_detail h1.1 h1.2.1
     have hm : R.graph.m ≤ K * K := le_trans (rocTg_simple_m_le_sq h1.1.1) (Nat.mul_le_mul hn hn)
-    have hK_lt : 4 * (K * K) + 4 * K + 500 < 2 ^ w := by dsimp only [K]; omega
-    exact ⟨h1.1, by omega, by omega⟩
-  have hrows_lenW : inp.rows.length + 2 < 2 ^ w := by omega
+    have hK_lt : 4 * (K * K) + 4 * K + 500 < 2 ^ w := by dsimp only [K]; wr_omega
+    exact ⟨h1.1, by wr_omega, by wr_omega⟩
+  have hrows_lenW : inp.rows.length + 2 < 2 ^ w := by wr_omega
   have hgs_eq0 : a + (2 * K + 2) + K * K + K * K + K * K + 2 = genScrSz := by
     unfold genScrSz gfRowGenScratch; rfl
   have hes_eq0 : 4 * (K * K) + 3 * K + 3 * a + 3 = extScrSz := by
     unfold extScrSz extractFolioVecScratch rowIsoScratch; dsimp only [K]; ring
-  have hK_W : 4 * ((a + d') * (a + d')) + 4 * (a + d') + 500 < 2 ^ w := by omega
-  have hK2_lt : (a + d') * (a + d') < 2 ^ w := by omega
-  have h2K2_lt : 2 * (a + d') * (a + d') + 4 < 2 ^ w := by nlinarith
-  have hK2W_gen : (a + d') * (a + d') + 4 * (a + d') + 10 < 2 ^ w := by omega
-  have hnr2_W : numRows + 2 ^ ((a + d') * (a + d')) + 2 < 2 ^ w := by dsimp only [numRows]; omega
-  have hBW : B * B + 4 < 2 ^ w := by dsimp only [B]; omega
-  have hmbW : maxRowBufLen a d' + 4 < 2 ^ w := by omega
+  have hK_W : 4 * ((a + d') * (a + d')) + 4 * (a + d') + 500 < 2 ^ w := by wr_omega
+  have hK2_lt : (a + d') * (a + d') < 2 ^ w := by wr_omega
+  have h2K2_lt : 2 * (a + d') * (a + d') + 4 < 2 ^ w := by wr_nlinarith
+  have hK2W_gen : (a + d') * (a + d') + 4 * (a + d') + 10 < 2 ^ w := by wr_omega
+  have hnr2_W : numRows + 2 ^ ((a + d') * (a + d')) + 2 < 2 ^ w := by dsimp only [numRows]; wr_omega
+  have hBW : B * B + 4 < 2 ^ w := by dsimp only [B]; wr_omega
+  have hmbW : maxRowBufLen a d' + 4 < 2 ^ w := by wr_omega
   have hcost_le : gfGenRowTableCost a d' + extractFolioVecCost a d' (Sum.inl inp.rows) +
       findRealizingGraphBumpCost a d' B + 300 ≤ bud := by
     have he1 : extractFolioVecCost a d' (Sum.inl inp.rows) ≤ extractFolioVecCostBound a d' :=
@@ -322,7 +322,7 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
     have hf1 := findRealizingGraphBumpCost_le_poly a d' B
     have hrc : realizeCostBound a d' B + 500 ≤ rocTableToGraphConst (a, d') := hC_co
     unfold realizeCostBound at hrc
-    omega
+    wr_omega
   -- Existence of a realizing graph `H₀` of order `a ≤ H₀.n ≤ B` from `[KPS, Lemma 6.13]`
   obtain ⟨H₀, hH₀_s, hH₀_ge, hH₀_le, hH₀_adj, hH₀_fol⟩ :=
     tableToGraph_post_satisfiable hG inp.hnd hSlt d'
@@ -331,7 +331,7 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
       (fun i j => folioAdjBool inp.G (inp.S.getD i 0) (inp.S.getD j 0)) H₀ = true :=
     (matchesFolioAndAdj_iff_of_isFolioRows inp.hnd hfr hH₀_ge).mpr ⟨hH₀_adj, hH₀_fol⟩
   have htotW : inp.hp + 2 + genScrSz + rowTblLen + numRows + extScrSz + bumpSp + (remSp + inp.r) < 2 ^ w := by
-    omega
+    wr_omega
   have hadj_len : (namedAdjMatrix inp.G inp.S).length = a * a := namedAdjMatrix_length inp.G inp.S
   clear hC_1000 hC_sp hC_co hC_rc hC_B2 hC_K2 hC_nr2 hC_mb hconst_le_bud hconst_lt hrows_le
   -- Split free memory and convert `namedAdjMatrix` to `flatBoolMat`
@@ -365,13 +365,15 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
   sep_step -- extScrSz := ...
   have hes_reg : extScrSz_1 = extScrSz := by rw [‹extScrSz_1 = _›, ‹K2 = _›]; exact hes_eq0
   subst hes_reg
+  have htblW_src : inp.tblPtr + (rowSrcWords (Sum.inl inp.rows)).length < 2 ^ w := htblW
+  have hrows_src : (rowSrcRows (Sum.inl inp.rows)).length + 2 < 2 ^ w := hrows_lenW
   sep_step from (a, d', Sum.inl inp.rows) -- extVecP
   sep_apply (show Assn.list (inp.hp + 2 + genScrSz + rowTblLen) (folioPresenceVec a d' inp.rows) =
       Assn.list (inp.hp + 2 + genScrSz + rowTblLen) (boolsToWords (folioPresenceBools a d' inp.rows)) by
     simp [boolsToWords, folioPresenceBools, folioPresenceVec, Function.comp_def])
   sep_step -- outPtr := extScr + extScrSz
-  set outP0 := inp.hp + 2 + genScrSz + rowTblLen + numRows + extScrSz
-  have houtP_eq : outPtr = outP0 := by dsimp only [outP0]; omega
+  wr_set outP0 := inp.hp + 2 + genScrSz + rowTblLen + numRows + extScrSz
+  have houtP_eq : outPtr = outP0 := by dsimp only [outP0]; wr_omega
   subst houtP_eq
   have hvec_len : (folioPresenceBools a d' inp.rows).length = numRows := by simp [folioPresenceBools, numRows]
   have hfind_pre : ∃ H₀ : Graph, H₀.IsSimple ∧ a ≤ H₀.n ∧ H₀.n ≤ B ∧
@@ -382,7 +384,7 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
     ⟨H₀, hH₀_s, hH₀_ge, hH₀_le, by simpa using hH₀_match⟩
   sep_step from (a, d', B, 1, fun i j => folioAdjBool inp.G (inp.S.getD i 0) (inp.S.getD j 0),
       folioPresenceBools a d' inp.rows, remSp + inp.r) -- v := findBumpP(...)
-  have hH_enc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; omega
+  have hH_enc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; wr_omega
   sep_step -- hm := mem[outPtr + 1]
   have hhm_reg : hm = H.m := by
     rw [‹hm = _›]; simp [Graph.encode, encPairs, Graph.m]
@@ -392,7 +394,7 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
   -- Clean up heap to match `tableToGraphSpec.post`
   have hhdr : Assn.list inp.hp (([rowTblLen, numRows].set 0 outP0).set 1 (2 + H.m + H.m)) =
       (inp.hp ↦ outP0) * (inp.hp + 1 ↦ H.encode.length) := by
-    rw [show 2 + H.m + H.m = H.encode.length by omega]; simp [Assn.list]
+    rw [show 2 + H.m + H.m = H.encode.length by wr_omega]; simp [Assn.list]
   sep_apply hhdr
   sep_apply (show Assn.list inp.adjPtr (flatBoolMat a (fun i j => folioAdjBool inp.G (inp.S.getD i 0) (inp.S.getD j 0))) =
       Assn.list inp.adjPtr (namedAdjMatrix inp.G inp.S) by
@@ -417,11 +419,11 @@ theorem rocTableToGraph_meets {w : ℕ} {prog : Program} {f genTblP extVecP find
       (∀ i < inp.S.length, ∀ j < inp.S.length, H.adj.Adj i j ↔ inp.G.adj.Adj (inp.S.getD i 0) (inp.S.getD j 0)) ∧
       folioVia H inp.S.toFinset (fun u => inp.S.idxOf u) (injOn_idxOf_toFinset inp.hnd) inp.d' =
         folio inp.G inp.S.toFinset inp.d' :=
-    ⟨rfl, by dsimp only [outP0]; omega, by omega, by dsimp only [outP0] at *; omega,
+    ⟨rfl, by dsimp only [outP0]; wr_omega, by wr_omega, by dsimp only [outP0] at *; wr_omega,
      ‹H.IsSimple›, ‹a ≤ H.n›, ‹H.n ≤ B›, hH_adj, hH_fol⟩
   rw [eq_true hpure, Assn.pure_true, one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size]; dsimp only [a, d', B, bud] at hcost_le ⊢; omega)) le_rfl) ?_
+    simp only [Expr.size]; dsimp only [a, d', B, bud] at hcost_le ⊢; wr_omega)) le_rfl) ?_
   simp only [List.prod_cons, List.prod_nil, mul_one, rowSrcWords]
   generalize Assn.list inp.tblPtr (encodeConcreteRows inp.rows) = _A0
   generalize Assn.list inp.adjPtr (namedAdjMatrix inp.G inp.S) = _A1

@@ -38,18 +38,18 @@ private theorem ml_dirIncidences_projNbr_nodup {G : Graph} (hG : G.IsSimple) :
     rw [← h1]
     by_cases hev : i % 2 = 0
     · rw [ite_eq_left hev]
-      have hdiv : i = i / 2 + i / 2 := by omega
+      have hdiv : i = i / 2 + i / 2 := by wr_omega
       conv_lhs => rw [hdiv]
-      exact dirIncidences_getD_even G (by omega)
+      exact dirIncidences_getD_even G (by wr_omega)
     · rw [ite_eq_right hev]
-      have hdiv : i = i / 2 + i / 2 + 1 := by omega
+      have hdiv : i = i / 2 + i / 2 + 1 := by wr_omega
       conv_lhs => rw [hdiv]
-      exact dirIncidences_getD_odd G (by omega)
+      exact dirIncidences_getD_odd G (by wr_omega)
   have hga := hget a ha
   have hgb := hget b hb
   rw [hga, hgb] at heq
-  have hja : a / 2 < G.m := by omega
-  have hjb : b / 2 < G.m := by omega
+  have hja : a / 2 < G.m := by wr_omega
+  have hjb : b / 2 < G.m := by wr_omega
   have hea_eq : G.edges.getD (a / 2) (0, 0) = G.edges[a / 2]'hja :=
     List.getD_eq_getElem _ _ hja
   have heb_eq : G.edges.getD (b / 2) (0, 0) = G.edges[b / 2]'hjb :=
@@ -74,10 +74,10 @@ private theorem ml_dirIncidences_projNbr_nodup {G : Graph} (hG : G.IsSimple) :
   apply Fin.ext; dsimp only
   by_cases h1 : a % 2 = 0 <;> by_cases h2 : b % 2 = 0 <;>
     simp only [h1, h2, ↓reduceIte, Prod.mk.injEq] at heq
-  · omega
+  · wr_omega
   · exact (hloop heq.1).elim
   · exact (hloop heq.1.symm).elim
-  · omega
+  · wr_omega
 
 theorem ml_incNbrList_nodup {G : Graph} (hG : G.IsSimple) (u : ℕ) :
     (incNbrList G u).Nodup := by
@@ -104,8 +104,8 @@ theorem ml_mem_incNbrList_iff {G : Graph} (hG : G.IsSimple) {u v : ℕ} :
   intro heq; subst heq
   obtain ⟨e, he, hje⟩ := mem_incNbrList_iff.mp hv
   rcases hje with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact hG.2.1 e he (by omega)
-  · exact hG.2.1 e he (by omega)
+  · exact hG.2.1 e he (by wr_omega)
+  · exact hG.2.1 e he (by wr_omega)
 
 /-- **The incidence lists of a simple graph are adjacency lists.** -/
 theorem isAdjList_incNbrList {G : Graph} (hG : G.IsSimple) : G.IsAdjList (incNbrList G) :=

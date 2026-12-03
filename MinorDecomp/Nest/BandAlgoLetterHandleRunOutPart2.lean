@@ -131,8 +131,8 @@ private theorem lhRunOut_p2_split_sph (idx : Lemma107Idx) (st : LetterHandleStri
       Assn.list pt.pDTopV (sp.D.getD top ⟨[], []⟩).verts *
       lhRunOutP2SphRest idx st pt := by
   dsimp only
-  set sp := lhSpD idx st
-  set top := 3 * idx.n + 1
+  wr_set sp := lhSpD idx st
+  wr_set top := 3 * idx.n + 1
   have hL :
       lhRunSphereTabs idx (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st) pt =
         Assn.list pt.pDesc (pt.desc idx sp) * lhRunOutP2SphPre sp pt *
@@ -297,37 +297,37 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
         x.1.S.graph.n x.1.S.graph.m x.1.n) := by
   sep_enter ⟨idx, st, ptIn, ptCrop, pr0, ptSp⟩ with hF hfIn hfCrop hfr0 hfSp hpEndW hw4
   dsimp only [lhRunOutPart2Cost]
-  set G := idx.S.graph
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
-  set out := lhOutD idx st
-  set top := 3 * idx.n + 1
-  set opLenV := out.opening.length
-  set pVoutV := pAuxDesc + 7
-  set pEoutV := pVoutV + G.n
-  set pCutV := pEoutV + G.m
-  set pJoinV := pCutV + idx.n
-  set pSelV := pJoinV + idx.n
-  set pOpenV := pSelV + idx.n
-  set pPortsMaskV := pOpenV + opLenV
-  set pTopNodeV := pPortsMaskV + 2 * G.n + 3 * G.m
-  set pTopDV := pTopNodeV + G.n
-  set pHoleVV := pTopDV + G.n
-  set pHoleEV := pHoleVV + G.n
-  set pVInvV := pHoleEV + G.m
-  set pEInvV := pVInvV + G.n
-  set pVhV := pEInvV + G.m
-  set pEhV := pVhV + G.n
-  set pLensV := pEhV + G.m
+  wr_set G := idx.S.graph
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
+  wr_set out := lhOutD idx st
+  wr_set top := 3 * idx.n + 1
+  wr_set opLenV := out.opening.length
+  wr_set pVoutV := pAuxDesc + 7
+  wr_set pEoutV := pVoutV + G.n
+  wr_set pCutV := pEoutV + G.m
+  wr_set pJoinV := pCutV + idx.n
+  wr_set pSelV := pJoinV + idx.n
+  wr_set pOpenV := pSelV + idx.n
+  wr_set pPortsMaskV := pOpenV + opLenV
+  wr_set pTopNodeV := pPortsMaskV + 2 * G.n + 3 * G.m
+  wr_set pTopDV := pTopNodeV + G.n
+  wr_set pHoleVV := pTopDV + G.n
+  wr_set pHoleEV := pHoleVV + G.n
+  wr_set pVInvV := pHoleEV + G.m
+  wr_set pEInvV := pVInvV + G.n
+  wr_set pVhV := pEInvV + G.m
+  wr_set pEhV := pVhV + G.n
+  wr_set pLensV := pEhV + G.m
   have hGnEq : idx.S.graph.n = G.n := rfl
   have hGmEq : idx.S.graph.m = G.m := rfl
   have hpEndW' : pAuxDesc + 7 + G.n + G.m + 3 * idx.n + out.opening.length +
       2 * G.n + 3 * G.m + 5 * G.n + 3 * G.m + 2 < 2 ^ w := by
     dsimp only [pCutV, pEoutV, pVoutV, opLenV] at hpEndW
-    omega
+    wr_omega
   -- Extract fit bounds.
   obtain ⟨hfCyl, -, hfGap⟩ := hfIn
   obtain ⟨hCrDesc, -⟩ := hfCrop
@@ -350,7 +350,7 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
   -- Split free buffers: `pCut` (`3 * idx.n`) and `pTopNode` (`5 * G.n + 3 * G.m + 2`).
   have hcutSplit : Assn.free pCutV (3 * idx.n) =
       Assn.free pCutV idx.n * Assn.free pJoinV idx.n * Assn.free pSelV idx.n := by
-    rw [show 3 * idx.n = idx.n + (idx.n + idx.n) by omega, lhRunOut_free_add, lhRunOut_free_add]
+    rw [show 3 * idx.n = idx.n + (idx.n + idx.n) by wr_omega, lhRunOut_free_add, lhRunOut_free_add]
     simp only [pJoinV, pSelV, mul_assoc, Nat.add_assoc]
   have htopSplit : Assn.free pTopNodeV (5 * G.n + 3 * G.m + 2) =
       Assn.free pTopNodeV G.n * Assn.free pTopDV G.n *
@@ -358,10 +358,10 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
       Assn.free pVInvV G.n * Assn.free pEInvV G.m *
       Assn.free pVhV G.n * Assn.free pEhV G.m * Assn.free pLensV 2 := by
     rw [show 5 * G.n + 3 * G.m + 2 =
-        G.n + (G.n + (G.n + (G.m + (G.n + (G.m + (G.n + (G.m + 2))))))) by omega]
+        G.n + (G.n + (G.n + (G.m + (G.n + (G.m + (G.n + (G.m + 2))))))) by wr_omega]
     repeat rw [lhRunOut_free_add]
     simp only [pTopDV, pHoleVV, pHoleEV, pVInvV, pEInvV, pVhV, pEhV, pLensV, mul_assoc, Nat.add_assoc]
-  have hpOpenEq : pCutV + 3 * idx.n = pOpenV := by dsimp only [pOpenV, pSelV, pJoinV]; omega
+  have hpOpenEq : pCutV + 3 * idx.n = pOpenV := by dsimp only [pOpenV, pSelV, pJoinV]; wr_omega
   sep_apply (show Assn.free (pCutV + 3 * idx.n + opLenV + 2 * G.n + 3 * G.m) (5 * G.n + 3 * G.m + 2) =
       Assn.free pTopNodeV (5 * G.n + 3 * G.m + 2) by rw [hpOpenEq])
   sep_apply hcutSplit
@@ -394,17 +394,17 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
   iterate 16 sep_step
   try subst pEout; try subst pCut; try subst pJoin; try subst pSel; try subst pOpen
   obtain rfl : pTopNode = pTopNodeV := by
-    dsimp only [pTopNodeV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV]; omega
+    dsimp only [pTopNodeV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV]; wr_omega
   obtain rfl : pTopD = pTopDV := by
-    dsimp only [pTopDV]; omega
+    dsimp only [pTopDV]; wr_omega
   try subst pHoleV; try subst pHoleE; try subst pVInv; try subst pEInv
   try subst pVh; try subst pEh; try subst pLens
   -- Step 3: `layerMarkSlice` for `topDMask`.
   have hpTopDW : pTopDV + G.n + G.n + G.m + G.n + G.m + G.n + G.m + 2 < 2 ^ w := by
     dsimp only [pTopDV, pTopNodeV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, opLenV]
-    omega
+    wr_omega
   have htopDRepW : pTopDV + (List.replicate G.n 0).length < 2 ^ w := by
-    rw [List.length_replicate]; omega
+    rw [List.length_replicate]; wr_omega
   sep_apply (show Assn.free pTopDV G.n = Assn.list pTopDV (List.replicate G.n 0) from rfl)
   sep_step from ((sp.D.getD top ⟨[], []⟩).verts, 0, (sp.D.getD top ⟨[], []⟩).verts.length,
     List.replicate G.n 0)
@@ -518,7 +518,7 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
             (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
               have : pTopNodeV = pPortsMaskV + (G.n + (G.n + 3 * G.m)) := by
-                dsimp only [pTopNodeV]; omega
+                dsimp only [pTopNodeV]; wr_omega
               rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.n) le_rfl) le_rfl) le_rfl)
               le_rfl) le_rfl
       _ ≤ Assn.block pPortsMaskV (G.n + (G.n + 3 * G.m) + G.n + G.n) *
@@ -527,31 +527,31 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
             (Assn.mul_le_mul_of_le (by
               have : pTopDV = pPortsMaskV + (G.n + (G.n + 3 * G.m) + G.n) := by
-                dsimp only [pTopDV, pTopNodeV]; omega
+                dsimp only [pTopDV, pTopNodeV]; wr_omega
               rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.n) le_rfl) le_rfl) le_rfl) le_rfl
       _ ≤ Assn.block pPortsMaskV (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n) *
               Assn.block pHoleEV G.m * Assn.block pVInvV G.n * Assn.block pEInvV G.m :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
             have : pHoleVV = pPortsMaskV + (G.n + (G.n + 3 * G.m) + G.n + G.n) := by
-              dsimp only [pHoleVV, pTopDV, pTopNodeV]; omega
+              dsimp only [pHoleVV, pTopDV, pTopNodeV]; wr_omega
             rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.n) le_rfl) le_rfl) le_rfl
       _ ≤ Assn.block pPortsMaskV (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n + G.m) *
               Assn.block pVInvV G.n * Assn.block pEInvV G.m :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
             have : pHoleEV = pPortsMaskV + (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n) := by
-              dsimp only [pHoleEV, pHoleVV, pTopDV, pTopNodeV]; omega
+              dsimp only [pHoleEV, pHoleVV, pTopDV, pTopNodeV]; wr_omega
             rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.m) le_rfl) le_rfl
       _ ≤ Assn.block pPortsMaskV (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n + G.m + G.n) *
               Assn.block pEInvV G.m :=
           Assn.mul_le_mul_of_le (by
             have : pVInvV = pPortsMaskV + (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n + G.m) := by
-              dsimp only [pVInvV, pHoleEV, pHoleVV, pTopDV, pTopNodeV]; omega
+              dsimp only [pVInvV, pHoleEV, pHoleVV, pTopDV, pTopNodeV]; wr_omega
             rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.n) le_rfl
       _ ≤ Assn.block pPortsMaskV (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n + G.m + G.n + G.m) := by
           have : pEInvV = pPortsMaskV + (G.n + (G.n + 3 * G.m) + G.n + G.n + G.n + G.m + G.n) := by
-            dsimp only [pEInvV, pVInvV, pHoleEV, pHoleVV, pTopDV, pTopNodeV]; omega
+            dsimp only [pEInvV, pVInvV, pHoleEV, pHoleVV, pTopDV, pTopNodeV]; wr_omega
           rw [this]; exact lhRunOut_block_add pPortsMaskV _ G.m
-      _ = Assn.block pPortsMaskV (6 * G.n + 5 * G.m) := by congr 1; omega
+      _ = Assn.block pPortsMaskV (6 * G.n + 5 * G.m) := by congr 1; wr_omega
   sep_apply hzoneB
   -- Re-fold input tables.
   sep_apply (show Assn.list ptIn.cylPtr idx.cylEnc * Assn.list ptIn.linkPtr idx.linkEnc *
@@ -568,12 +568,12 @@ public theorem lhRunOutPart2_meets {w : ℕ} {p : Program}
         (lhOutD idx st).opening.length + 6 * idx.S.graph.n + 5 * idx.S.graph.m := by
     dsimp only [pTopDV, pTopNodeV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV,
       opLenV, out, G]
-    omega
+    wr_omega
   have hRetEq : pTopDV + G.n + G.n + G.m + G.n + G.m + G.n + G.m + 2 =
       pAuxDesc + 7 + idx.S.graph.n + idx.S.graph.m + idx.n + idx.n + idx.n +
         (lhOutD idx st).opening.length + 6 * idx.S.graph.n + 5 * idx.S.graph.m +
         idx.S.graph.n + idx.S.graph.m + 2 := by
-    omega
+    wr_omega
   have hVhFix :
       Assn.list (pTopDV + G.n + G.n + G.m + G.n + G.m) (ascCompactList G.n out.holeVMask) *
       Assn.free (pTopDV + G.n + G.n + G.m + G.n + G.m + (ascCompactList G.n out.holeVMask).length)

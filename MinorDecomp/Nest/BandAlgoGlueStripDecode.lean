@@ -206,9 +206,9 @@ private lemma orientTx_encode_length_le (Ps : List Path) (r : ℕ) (mask : List 
   have h1 : ((lcOrientTxDet Ps 0 r mask).paths.flatMap Path.encode).length =
       ((Ps.take r).flatMap Path.encode).length := by
     have htake : Ps.take r = (List.range r).map (fun j => Ps.getD j ⟨[], []⟩) := by
-      apply List.ext_getElem (by simp; omega)
+      apply List.ext_getElem (by simp; wr_omega)
       intro j hj1 hj2
-      have hj : j < Ps.length := by simp at hj2; omega
+      have hj : j < Ps.length := by simp at hj2; wr_omega
       simp only [List.getElem_take, List.getElem_map, List.getElem_range]
       exact (List.getD_eq_getElem _ _ hj).symm
     rw [htake]
@@ -219,13 +219,13 @@ private lemma orientTx_encode_length_le (Ps : List Path) (r : ℕ) (mask : List 
     simp only [Function.comp_apply, Nat.zero_add, lcOrientPathDet_encode_length]
   have h2 := glue_path_flatMap_take_le Ps r
   simp only [Transaction.encode, List.length_cons]
-  omega
+  wr_omega
 
 private lemma path_encode_length_le_tx {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     Ps[k].encode.length ≤ (Transaction.mk Ps).encode.length := by
   have h1 := glue_path_flatMap_take_succ Ps hk
   have h2 := glue_path_flatMap_take_le Ps (k + 1)
-  simp only [Transaction.encode, List.length_cons]; omega
+  simp only [Transaction.encode, List.length_cons]; wr_omega
 
 set_option maxHeartbeats 8000000 in
 public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
@@ -246,17 +246,17 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
     hpXM hpRG hpRS hpST hpSA hpRV hpRE hpLV hpLE hpEn hpIX hpIY hCrFit hw
   rcases x with ⟨nG, mG, nBig, M_Z, M_V, M_E, keptV, keptE, Q_orig, n8, XQ, YQd, P_crop⟩
   dsimp only [lcDecodeStripCost] at *
-  set origZ := ascCompactList nG M_Z with horigZ
-  set origV := subOrigV nG (markPred M_V) with horigV
-  set origE := ascCompactList mG M_E with horigE
-  set xqMask := markListMask nG XQ with hxqMask
-  set railsGTx := lcOrientTxDet Q_orig 0 n8 xqMask with hrailsGTx
-  set railsG := railsGTx.paths with hrailsG
-  set zeros := List.replicate n8 0 with hzeros
-  set railsSTx := lcCropTxDet railsG 0 n8 zeros zeros keptV keptE with hrailsSTx
-  set railsS := railsSTx.paths with hrailsS
-  set r1 := railsG.getD 1 ⟨[], []⟩ with hr1
-  set rR := railsG.getD (n8 - 2) ⟨[], []⟩ with hrR
+  wr_set origZ := ascCompactList nG M_Z with horigZ
+  wr_set origV := subOrigV nG (markPred M_V) with horigV
+  wr_set origE := ascCompactList mG M_E with horigE
+  wr_set xqMask := markListMask nG XQ with hxqMask
+  wr_set railsGTx := lcOrientTxDet Q_orig 0 n8 xqMask with hrailsGTx
+  wr_set railsG := railsGTx.paths with hrailsG
+  wr_set zeros := List.replicate n8 0 with hzeros
+  wr_set railsSTx := lcCropTxDet railsG 0 n8 zeros zeros keptV keptE with hrailsSTx
+  wr_set railsS := railsSTx.paths with hrailsS
+  wr_set r1 := railsG.getD 1 ⟨[], []⟩ with hr1
+  wr_set rR := railsG.getD (n8 - 2) ⟨[], []⟩ with hrR
   have hrGL : railsG.length = n8 := by simp [railsG, railsGTx, lcOrientTxDet]
   have hrSL : railsS.length = n8 := by simp [railsS, railsSTx, lcCropTxDet]
   have hxqL : xqMask.length = nG := by simp [xqMask, markListMask]
@@ -266,7 +266,7 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
   have hQfirst : ∀ j < n8, 0 < (Q_orig.getD (0 + j) ⟨[], []⟩).verts.length ∧
       (Q_orig.getD (0 + j) ⟨[], []⟩).first < xqMask.length := fun j hj => by
     obtain ⟨_, h1, hV, _⟩ := hQok j hj
-    refine ⟨by rw [Nat.zero_add]; omega, ?_⟩
+    refine ⟨by rw [Nat.zero_add]; wr_omega, ?_⟩
     rw [hxqL]; apply hV
     cases hv : (Q_orig.getD j ⟨[], []⟩).verts with
     | nil => rw [hv] at h1; simp at h1
@@ -276,7 +276,7 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
       P.edges.length + 1 = P.verts.length ∧ 1 < P.verts.length ∧
       (∀ v ∈ P.verts, v < nG) ∧ (∀ e ∈ P.edges, e < mG) := fun j hj => by
     have hget : railsG.getD j ⟨[], []⟩ = lcOrientPathDet xqMask (Q_orig.getD j ⟨[], []⟩) := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp [railsG, railsGTx, lcOrientTxDet]
     obtain ⟨hE, hV1, hV, hEm⟩ := hQok j hj
     dsimp only
@@ -293,42 +293,42 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
     have hz0 : zeros.getD j 0 = 0 := by
       rw [List.getD_eq_getElem _ _ (by simp [zeros]; exact hj)]; simp [zeros]
     rw [Nat.zero_add, hz0]
-    exact ⟨hE, by omega, fun v hv => lt_of_lt_of_le (hV v hv) hKV,
+    exact ⟨hE, by wr_omega, fun v hv => lt_of_lt_of_le (hV v hv) hKV,
       fun e he => lt_of_lt_of_le (hEm e he) hKE⟩
   have hrGfirst : ∀ P ∈ railsG, 0 < P.verts.length ∧ P.first < nG := fun P hP => by
     rw [List.mem_iff_getElem] at hP
     rcases hP with ⟨j, hj, rfl⟩
-    have hj' : j < n8 := by omega
+    have hj' : j < n8 := by wr_omega
     obtain ⟨_, hV1, hV, _⟩ := hrGok j hj'
     rw [List.getD_eq_getElem _ _ hj] at hV1 hV
-    refine ⟨by omega, hV _ ?_⟩
+    refine ⟨by wr_omega, hV _ ?_⟩
     cases hv : railsG[j].verts with
     | nil => simp [hv] at hV1
     | cons a as => simp [Path.first, hv]
-  have hr1_ok := hrGok 1 (by omega)
-  have hrR_ok := hrGok (n8 - 2) (by omega)
+  have hr1_ok := hrGok 1 (by wr_omega)
+  have hrR_ok := hrGok (n8 - 2) (by wr_omega)
   have hs1p : 0 < (railsS.getD 1 ⟨[], []⟩).verts.length := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [railsS, railsSTx, lcCropTxDet, List.getElem_map, List.getElem_range]
     have hz0 : zeros.getD 1 0 = 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp [zeros]; omega)]; simp [zeros]
-    rw [hz0, Nat.zero_add, lcCropPath_verts_length 0 0 keptV keptE _ (by omega)]
-    omega
+      rw [List.getD_eq_getElem _ _ (by simp [zeros]; wr_omega)]; simp [zeros]
+    rw [hz0, Nat.zero_add, lcCropPath_verts_length 0 0 keptV keptE _ (by wr_omega)]
+    wr_omega
   have hsRp : 0 < (railsS.getD (n8 - 2) ⟨[], []⟩).verts.length := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [railsS, railsSTx, lcCropTxDet, List.getElem_map, List.getElem_range]
     have hz0 : zeros.getD (n8 - 2) 0 = 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp [zeros]; omega)]; simp [zeros]
-    rw [hz0, Nat.zero_add, lcCropPath_verts_length 0 0 keptV keptE _ (by omega)]
-    omega
+      rw [List.getD_eq_getElem _ _ (by simp [zeros]; wr_omega)]; simp [zeros]
+    rw [hz0, Nat.zero_add, lcCropPath_verts_length 0 0 keptV keptE _ (by wr_omega)]
+    wr_omega
   have hEncLe : railsGTx.encode.length ≤ (Transaction.mk Q_orig).encode.length :=
     orientTx_encode_length_le Q_orig n8 xqMask hQlen
   have hPRLe : rR.encode.length ≤ railsGTx.encode.length := by
-    have : rR = railsG[n8 - 2]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    rw [this]; exact path_encode_length_le_tx (by omega)
+    have : rR = railsG[n8 - 2]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    rw [this]; exact path_encode_length_le_tx (by wr_omega)
   have hPLLe : r1.encode.length ≤ railsGTx.encode.length := by
-    have : r1 = railsG[1]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    rw [this]; exact path_encode_length_le_tx (by omega)
+    have : r1 = railsG[1]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    rw [this]; exact path_encode_length_le_tx (by wr_omega)
   sep_step from (⟨nG, mG, nBig, M_Z, M_V, M_E, keptV, keptE⟩ : StripTablesInput)
   have hnz' : nz = (origZ.map (keptV.getD · 0)).length := by assumption
   have hvInvL : vInv.length = nG := by assumption
@@ -342,8 +342,8 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
   rw [List.drop_zero, List.take_length, lcSetFold_markListMask]
   sep_step from (⟨Q_orig, 0, n8, xqMask⟩ : OrientTxInput)
   have hzeroL : zeros.length = n8 := List.length_replicate
-  have hpZe1 : pZeros + zeros.length < 2 ^ w := by omega
-  have hpZe2 : pZeros + n8 + zeros.length < 2 ^ w := by omega
+  have hpZe1 : pZeros + zeros.length < 2 ^ w := by wr_omega
+  have hpZe2 : pZeros + n8 + zeros.length < 2 ^ w := by wr_omega
   sep_apply (show Assn.free pZeros (n8 + n8) = Assn.list pZeros zeros * Assn.list (pZeros + n8) zeros by
     rw [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate])
   sep_step from (⟨railsG, 0, n8, zeros, zeros, keptV, keptE⟩ : PackCropTxInput)
@@ -358,8 +358,8 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
     fun v hv => hvInvL ▸ hr1_ok.2.2.1 v hv
   have hr1e : ∀ e ∈ (railsG.getD 1 ⟨[], []⟩).edges, e < eInv.length :=
     fun e he => heInvL ▸ hr1_ok.2.2.2 e he
-  have hpVI' : pVInv + vInv.length < 2 ^ w := by omega
-  have hpEI' : pEInv + eInv.length < 2 ^ w := by omega
+  have hpVI' : pVInv + vInv.length < 2 ^ w := by wr_omega
+  have hpEI' : pEInv + eInv.length < 2 ^ w := by wr_omega
   sep_step from (⟨railsG, n8 - 2, 0, vInv, eInv⟩ : PullTxPathInput)
   sep_step from (⟨railsG, 1, 1, vInv, eInv⟩ : PullTxPathInput)
   sep_step from (⟨railsG, railsS, n8, XQ, YQd, keptV⟩ : StripEndsInput)
@@ -371,7 +371,7 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
       pullPath ((ascInvTable nG origV).getD · 0) ((ascInvTable mG origE).getD · 0) r1 :=
     pullPath_congr (fun v hv => hvInvG v (hr1_ok.2.2.1 v hv) (hr1V v hv))
       (fun e he => heInvG e (hr1_ok.2.2.2 e he) (hr1E e he))
-  have h1ne0 : ¬ (1 = 0) := by omega
+  have h1ne0 : ¬ (1 = 0) := by wr_omega
   simp only [↓reduceIte, h1ne0]
   rw [hpR_eq, hpL_eq]
   dsimp only [lcStripTablesCost, lcOrientTxCost, lcPackCropTxCost, lcSelAllCost,
@@ -379,6 +379,6 @@ public theorem lcDecodeStrip_meets {w : ℕ} {p : Program}
   sep_run
   have hrgE : ({ paths := railsG } : Transaction).encode.length = railsGTx.encode.length := rfl
   rw [hrgE, ← hrR, ← hr1]
-  omega
+  wr_omega
 
 end MinorDecomp

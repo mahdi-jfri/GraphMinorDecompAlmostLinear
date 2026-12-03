@@ -28,8 +28,8 @@ theorem flatSimplePath_native_bounded {G : Graph} (hG : G.IsValid)
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
   by_cases hn : i + 1 < P.length
   · exact (hadj (hP.2.2 i hn)).1
-  · have hprev : i - 1 + 1 = i := by omega
-    have h := (hadj (hP.2.2 (i - 1) (by omega))).2
+  · have hprev : i - 1 + 1 = i := by wr_omega
+    have h := (hadj (hP.2.2 (i - 1) (by wr_omega))).2
     simpa only [hprev] using h
 
 /-- A linkage in the encoded graph is bounded on every path. -/

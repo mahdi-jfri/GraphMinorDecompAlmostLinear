@@ -43,7 +43,7 @@ theorem length_liftFlatPairs (ps : List (ℕ × ℕ)) :
   | cons p ps ih =>
     simp only [liftFlatPairs, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem liftFlatPairs_append (ps qs : List (ℕ × ℕ)) :
     liftFlatPairs (ps ++ qs) = liftFlatPairs ps ++ liftFlatPairs qs := by
@@ -55,20 +55,20 @@ theorem graph_encode_eq_liftFlatPairs (G : Graph) :
 theorem list_set_two_at {xs ys : List ℕ} {a b k : ℕ}
     (hk : k + 2 ≤ ys.length) (hxs : xs.length = k) :
     ((xs ++ ys.drop k).set k a).set (k + 1) b = (xs ++ [a, b]) ++ ys.drop (k + 2) := by
-  have hdrop : ys.drop k = ys[k]'(by omega) :: ys[k + 1]'(by omega) :: ys.drop (k + 2) := by
-    rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega)]
-  rw [hdrop, List.set_append_right _ _ (by omega)]
+  have hdrop : ys.drop k = ys[k]'(by wr_omega) :: ys[k + 1]'(by wr_omega) :: ys.drop (k + 2) := by
+    rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega)]
+  rw [hdrop, List.set_append_right _ _ (by wr_omega)]
   simp only [hxs, Nat.sub_self, List.set_cons_zero]
-  rw [List.set_append_right _ _ (by omega)]
-  simp only [hxs, show k + 1 - k = 1 by omega, List.set_cons_succ, List.set_cons_zero,
+  rw [List.set_append_right _ _ (by wr_omega)]
+  simp only [hxs, show k + 1 - k = 1 by wr_omega, List.set_cons_succ, List.set_cons_zero,
     List.append_assoc, List.cons_append, List.nil_append]
 
 theorem list_set_one_at {xs ys : List ℕ} {a k : ℕ}
     (hk : k + 1 ≤ ys.length) (hxs : xs.length = k) :
     (xs ++ ys.drop k).set k a = (xs ++ [a]) ++ ys.drop (k + 1) := by
-  have hdrop : ys.drop k = ys[k]'(by omega) :: ys.drop (k + 1) :=
-    List.drop_eq_getElem_cons (by omega)
-  rw [hdrop, List.set_append_right _ _ (by omega)]
+  have hdrop : ys.drop k = ys[k]'(by wr_omega) :: ys.drop (k + 1) :=
+    List.drop_eq_getElem_cons (by wr_omega)
+  rw [hdrop, List.set_append_right _ _ (by wr_omega)]
   simp only [hxs, Nat.sub_self, List.set_cons_zero, List.append_assoc, List.cons_append,
     List.nil_append]
 
@@ -141,7 +141,7 @@ theorem markExtByOwnerFun_getD (xs owner extArr : List ℕ) (i : ℕ) (hi : i < 
     change (markExtByOwnerFun xs owner (if owner.getD x 0 = 0 then extArr else extArr.set (owner.getD x 0 - 1) 0)).getD i 0 = _
     by_cases h0 : owner.getD x 0 = 0
     · rw [ite_eq_left h0, ih extArr hi]
-      have hne : owner.getD x 0 ≠ i + 1 := by omega
+      have hne : owner.getD x 0 ≠ i + 1 := by wr_omega
       have hiff : (∀ y ∈ x :: xs, owner.getD y 0 ≠ i + 1) ↔ (∀ y ∈ xs, owner.getD y 0 ≠ i + 1) := by
         constructor
         · intro h y hy; exact h y (List.mem_cons_of_mem x hy)
@@ -151,13 +151,13 @@ theorem markExtByOwnerFun_getD (xs owner extArr : List ℕ) (i : ℕ) (hi : i < 
       · rw [ite_eq_right hall, ite_eq_right (fun h => hall (hiff.mp h))]
     · rw [ite_eq_right h0, ih (extArr.set (owner.getD x 0 - 1) 0) (by simpa using hi)]
       by_cases hhit : owner.getD x 0 = i + 1
-      · have hsub : owner.getD x 0 - 1 = i := by omega
+      · have hsub : owner.getD x 0 - 1 = i := by wr_omega
         have hnotall : ¬ (∀ y ∈ x :: xs, owner.getD y 0 ≠ i + 1) := fun h => h x (by simp) hhit
         rw [ite_eq_right hnotall]
         split_ifs
         · rw [List.getD_eq_getElem _ _ (by simpa using hi), List.getElem_set, ite_eq_left hsub]
         · rfl
-      · have hsub : owner.getD x 0 - 1 ≠ i := by omega
+      · have hsub : owner.getD x 0 - 1 ≠ i := by wr_omega
         have hiff : (∀ y ∈ x :: xs, owner.getD y 0 ≠ i + 1) ↔ (∀ y ∈ xs, owner.getD y 0 ≠ i + 1) := by
           constructor
           · intro h y hy; exact h y (List.mem_cons_of_mem x hy)
@@ -242,10 +242,10 @@ theorem markExtByPortsPrefix_getD (portsList : List (List ℕ)) (inHV inC extArr
       simp only [Nat.lt_succ_self, ↓reduceIte]
       rw [List.getD_eq_getElem _ _ (by simp [hlen, hi]), List.getElem_set_self, ih]
       simp
-    · have hlt_iff : i < r + 1 ↔ i < r := by omega
+    · have hlt_iff : i < r + 1 ↔ i < r := by wr_omega
       simp only [hlt_iff]
       rw [List.getD_eq_getElem _ _ (by simp [hlen, hi]), List.getElem_set_ne (Ne.symm hir),
-        ← List.getD_eq_getElem _ 0 (by omega), ih]
+        ← List.getD_eq_getElem _ 0 (by wr_omega), ih]
 
 /-! ## Procedure 1: `lift_skipCell` and `lift_skipCells` -/
 
@@ -278,29 +278,29 @@ theorem lift_skipCell_meets {w : ℕ} {prog : Program} {f : ℕ}
     simp [Cell.encode, encList, List.append_assoc]
   have hc_len : c.encode.length =
       1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length + 1 := by
-    rw [hc_eq]; simp; omega
+    rw [hc_eq]; simp; wr_omega
   have hcr_len : (c.encode ++ rest).length = c.encode.length + rest.length := List.length_append
   have hget_at : ∀ (as bs : List ℕ) (x : ℕ), (as ++ x :: bs)[as.length]'(by simp) = x := by
     intro as bs x; rw [List.getElem_append_right (Nat.le_refl _)]; simp
-  have hget0 : (c.encode ++ rest)[0]'(by omega) = c.ports.length := by
+  have hget0 : (c.encode ++ rest)[0]'(by wr_omega) = c.ports.length := by
     have hsplit : c.encode ++ rest = [] ++ c.ports.length ::
         (c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length] ++ c.edges ++ [c.face] ++ rest) := by
       rw [hc_eq]; simp [List.append_assoc]
     exact (List.getElem_of_eq hsplit _).trans (hget_at [] _ _)
-  have hget1 : (c.encode ++ rest)[c.ports.length + 1]'(by omega) = c.verts.length := by
+  have hget1 : (c.encode ++ rest)[c.ports.length + 1]'(by wr_omega) = c.verts.length := by
     have hsplit : c.encode ++ rest = (c.ports.length :: c.ports) ++ c.verts.length ::
         (c.verts ++ [c.edges.length] ++ c.edges ++ [c.face] ++ rest) := by
       rw [hc_eq]; simp [List.append_assoc]
     refine (List.getElem_of_eq hsplit _).trans ?_
     rw [List.getElem_append_right (by simp)]
     simp
-  have hget2 : (c.encode ++ rest)[c.ports.length + c.verts.length + 2]'(by omega) =
+  have hget2 : (c.encode ++ rest)[c.ports.length + c.verts.length + 2]'(by wr_omega) =
       c.edges.length := by
     have hsplit : c.encode ++ rest = (c.ports.length :: c.ports ++ c.verts.length :: c.verts) ++
         c.edges.length :: (c.edges ++ [c.face] ++ rest) := by
       rw [hc_eq]; simp [List.append_assoc]
     refine (List.getElem_of_eq hsplit _).trans ?_
-    rw [List.getElem_append_right (by simp; omega)]
+    rw [List.getElem_append_right (by simp; wr_omega)]
     have hsub : c.ports.length + c.verts.length + 2 -
         (c.ports.length :: c.ports ++ c.verts.length :: c.verts).length = 0 := by simp
     simp only [hsub, List.getElem_cons_zero]
@@ -344,7 +344,7 @@ theorem lift_skipCells_meets {w : ℕ} {prog : Program} {f skipP : ℕ}
   sep_for fun i => ⟨[p, cnt, p + ((cells.take i).flatMap Cell.encode).length, i], i ≤ cnt,
       70 * (cnt - i) + 10,
       [Assn.list p (cells.flatMap Cell.encode ++ rest)]⟩
-  · have hi_lt : i < cells.length := by omega
+  · have hi_lt : i < cells.length := by wr_omega
     have hsplit : cells.flatMap Cell.encode ++ rest =
         (cells.take i).flatMap Cell.encode ++
         ((cells[i]'hi_lt).encode ++ ((cells.drop (i + 1)).flatMap Cell.encode ++ rest)) := by
@@ -361,11 +361,11 @@ theorem lift_skipCells_meets {w : ℕ} {prog : Program} {f skipP : ℕ}
         ((cells.take cnt).flatMap Cell.encode).length := by
       have hsub : cells.take cnt = cells.take (i + 1) ++ (cells.take cnt).drop (i + 1) := by
         have h1 : (cells.take cnt).take (i + 1) = cells.take (i + 1) := by
-          rw [List.take_take, Nat.min_eq_left (by omega : i + 1 ≤ cnt)]
+          rw [List.take_take, Nat.min_eq_left (by wr_omega : i + 1 ≤ cnt)]
         conv_lhs => rw [← List.take_append_drop (i + 1) (cells.take cnt), h1]
-      rw [hsub, List.flatMap_append, List.length_append]; omega
+      rw [hsub, List.flatMap_append, List.length_append]; wr_omega
     have hfit_i : p + ((cells.take i).flatMap Cell.encode).length + (cells[i]'hi_lt).encode.length < 2 ^ w := by
-      omega
+      wr_omega
     sep_apply (congrArg (Assn.list p) hsplit)
     sep_apply Assn.list_append p ((cells.take i).flatMap Cell.encode)
       ((cells[i]'hi_lt).encode ++ ((cells.drop (i + 1)).flatMap Cell.encode ++ rest))
@@ -406,12 +406,12 @@ theorem lift_markList_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨xs, A, val⟩ with hbound hfitL hfitA hval hw1
   have hlen_enc : (encList xs).length = xs.length + 1 := by simp [encList]
   sep_step
-  have hlen0 : (encList xs)[0]'(by omega) = xs.length := rfl
+  have hlen0 : (encList xs)[0]'(by wr_omega) = xs.length := rfl
   rw [hlen0] at hlen; subst hlen
   sep_for fun i => ⟨[pList, arr, val, xs.length, i, 0], i ≤ xs.length,
       25 * (xs.length - i) + 5,
       [Assn.list pList (encList xs), Assn.list arr (markListFun (xs.take i) val A)]⟩
-  · have hget : (encList xs)[i + 1]'(by omega) = xs[i]'hhi := by
+  · have hget : (encList xs)[i + 1]'(by wr_omega) = xs[i]'hhi := by
       simp [encList]
     have hx_lt : xs[i]'hhi < (markListFun (xs.take i) val A).length := by
       rw [markListFun_length]; exact hbound _ (List.getElem_mem hhi)
@@ -457,13 +457,13 @@ theorem lift_markExtByOwner_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨xs, owner, extArr⟩ with hxB howB hfitL hfitO hfitE hw1
   have hlen_enc : (encList xs).length = xs.length + 1 := by simp [encList]
   sep_step
-  have hlen0 : (encList xs)[0]'(by omega) = xs.length := rfl
+  have hlen0 : (encList xs)[0]'(by wr_omega) = xs.length := rfl
   rw [hlen0] at hlen; subst hlen
   sep_for fun i => ⟨[pList, pOwner, pExt, xs.length, i, 0, 0], i ≤ xs.length,
       45 * (xs.length - i) + 5,
       [Assn.list pList (encList xs), Assn.list pOwner owner,
        Assn.list pExt (markExtByOwnerFun (xs.take i) owner extArr)]⟩
-  · have hget : (encList xs)[i + 1]'(by omega) = xs[i]'hhi := by
+  · have hget : (encList xs)[i + 1]'(by wr_omega) = xs[i]'hhi := by
       simp [encList]
     have hx_lt : xs[i]'hhi < owner.length := hxB _ (List.getElem_mem hhi)
     have how_le : owner.getD (xs[i]'hhi) 0 ≤ extArr.length := howB _ (List.getElem_mem hhi)
@@ -479,7 +479,7 @@ theorem lift_markExtByOwner_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hne0 : owner.getD (xs[i]'hhi) 0 ≠ 0 := hcond
       simp only [hne0, ↓reduceIte]
       sep_run
-    · have heq0 : owner.getD (xs[i]'hhi) 0 = 0 := by omega
+    · have heq0 : owner.getD (xs[i]'hhi) 0 = 0 := by wr_omega
       simp only [heq0, ↓reduceIte]
       sep_run
   · rw [List.take_length]; sep_run
@@ -524,7 +524,7 @@ theorem lift_scanOnePorts_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some lift_scanOnePorts) :
     Meets w prog f ((lift_scanOnePortsSpec w).withCost fun x _ => 65 * x.1.length + 45) := by
   sep_enter ⟨ps, rest, inHV, inC, extArr, i⟩ with hi hbound hfitCur hfitHV hfitC hfitE hw1
-  have hlen_cur : (encList ps ++ rest).length = ps.length + 1 + rest.length := by simp [encList]; omega
+  have hlen_cur : (encList ps ++ rest).length = ps.length + 1 + rest.length := by simp [encList]; wr_omega
   sep_step
   simp only [encList, List.cons_append, List.getElem_cons_zero] at hlen; subst hlen
   sep_step
@@ -533,8 +533,8 @@ theorem lift_scanOnePorts_meets {w : ℕ} {prog : Program} {f : ℕ}
       markExtOnePortList (ps.take j) inHV inC (extArr.getD i 0), j, 0, 0, 0],
       j ≤ ps.length, 55 * (ps.length - j) + 15,
       [Assn.list cur (encList ps ++ rest), Assn.list pHV inHV, Assn.list pC inC, Assn.list pExt extArr]⟩
-  · have hget : (encList ps ++ rest)[j + 1]'(by simp [encList]; omega) = ps[j]'hhi := by
-      rw [List.getElem_append_left (by simp [encList]; omega)]
+  · have hget : (encList ps ++ rest)[j + 1]'(by simp [encList]; wr_omega) = ps[j]'hhi := by
+      rw [List.getElem_append_left (by simp [encList]; wr_omega)]
       simp [encList]
     have hu_b := hbound _ (List.getElem_mem hhi)
     sep_step
@@ -551,10 +551,11 @@ theorem lift_scanOnePorts_meets {w : ℕ} {prog : Program} {f : ℕ}
       · have hok : ¬ (inHV.getD (ps[j]'hhi) 0 ≠ 0 ∧ inC.getD (ps[j]'hhi) 0 = 0) := fun h => hcond_1 h.2
         simp only [hok, ↓reduceIte]
         sep_run
-    · have hok : ¬ (inHV.getD (ps[j]'hhi) 0 ≠ 0 ∧ inC.getD (ps[j]'hhi) 0 = 0) := fun h => h.1 (by omega)
+    · have hok : ¬ (inHV.getD (ps[j]'hhi) 0 ≠ 0 ∧ inC.getD (ps[j]'hhi) 0 = 0) := fun h => h.1 (by wr_omega)
       simp only [hok, ↓reduceIte]
       sep_run
   · rw [List.take_length]
+    have hcur1 : cur + 1 < 2 ^ w := by simp only [encList, List.length_cons] at hfitCur; wr_omega
     sep_run
 
 /-- Scan all `k` terminal lists in `encLists portsList` at `pPorts`, updating `extArr`. -/
@@ -587,12 +588,12 @@ theorem lift_markExtByPorts_meets {w : ℕ} {prog : Program} {f scanOneP : ℕ}
     (hScan : Meets w prog scanOneP ((lift_scanOnePortsSpec w).withCost fun x _ => 65 * x.1.length + 45)) :
     Meets w prog f ((lift_markExtByPortsSpec w).withCost fun x _ => 100 * (encLists x.1).length + 35) := by
   sep_enter ⟨portsList, inHV, inC, extArr⟩ with hkLen hbound hfitP hfitHV hfitC hfitE hw1
-  have hlen_pl : (encLists portsList).length = 1 + (portsList.flatMap encList).length := by simp [encLists]; omega
+  have hlen_pl : (encLists portsList).length = 1 + (portsList.flatMap encList).length := by simp [encLists]; wr_omega
   have hle_pl : portsList.length ≤ (portsList.flatMap encList).length := by
     clear hkLen hbound hfitP hfitHV hfitC hfitE hw1 hlen_pl
     induction portsList with
     | nil => simp
-    | cons ps rest ih => simp [encList]; omega
+    | cons ps rest ih => simp [encList]; wr_omega
   sep_step
   simp only [encLists, List.getElem_cons_zero] at hk; subst hk
   sep_step
@@ -602,7 +603,7 @@ theorem lift_markExtByPorts_meets {w : ℕ} {prog : Program} {f scanOneP : ℕ}
     intro i _
     have h1 : portsList = portsList.take i ++ portsList.drop i := (List.take_append_drop i portsList).symm
     conv_lhs => rw [encLists, List.length_cons, h1, List.flatMap_append, List.length_append]
-    omega
+    wr_omega
   have htake0 : ((portsList.take 0).flatMap encList).length = 0 := rfl
   sep_for fun i => ⟨[pPorts, pHV, pC, pExt, portsList.length,
       pPorts + 1 + ((portsList.take i).flatMap encList).length, i],
@@ -628,10 +629,10 @@ theorem lift_markExtByPorts_meets {w : ℕ} {prog : Program} {f scanOneP : ℕ}
         List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil,
         List.length_append]
     have htake_le : ((portsList.take (i + 1)).flatMap encList).length ≤ (portsList.flatMap encList).length := by
-      have := hremLen (i + 1) (by omega); omega
+      have := hremLen (i + 1) (by wr_omega); wr_omega
     have hfit_i : pPorts + 1 + ((portsList.take i).flatMap encList).length +
         (encList (portsList[i]'hhi)).length < 2 ^ w := by
-      have := hremLen i (by omega); omega
+      have := hremLen i (by wr_omega); wr_omega
     have hacc_len : (markExtByPortsPrefix portsList inHV inC extArr i).length = extArr.length :=
       markExtByPortsPrefix_length _ _ _ _ _
     have hgetD_i : portsList.getD i [] = portsList[i]'hhi := List.getD_eq_getElem _ _ hhi
@@ -639,7 +640,7 @@ theorem lift_markExtByPorts_meets {w : ℕ} {prog : Program} {f scanOneP : ℕ}
     sep_apply Assn.list_append pPorts (portsList.length :: (portsList.take i).flatMap encList)
       (encList (portsList[i]'hhi) ++ (portsList.drop (i + 1)).flatMap encList)
     have haddr : pPorts + (((portsList.take i).flatMap encList).length + 1) =
-        pPorts + 1 + ((portsList.take i).flatMap encList).length := by omega
+        pPorts + 1 + ((portsList.take i).flatMap encList).length := by wr_omega
     rw [haddr]
     have hcost_enc : (encList (portsList[i]'hhi)).length = (portsList[i]'hhi).length + 1 := by
       simp [encList]
@@ -686,7 +687,7 @@ theorem emitKeepJPrefix_length_le (J : Graph) (ownerEJ baseJtoG inHE extArr : Li
   | zero => simp [emitKeepJPrefix]
   | succ r ih =>
     rw [emitKeepJPrefix_succ, List.length_append]
-    dsimp only; split_ifs <;> simp <;> omega
+    dsimp only; split_ifs <;> simp <;> wr_omega
 
 /-- Emit kept `J`-edges into `(outEdges, outKind, outOrig)` starting at index `0`. Returns the
 number of emitted edges. -/
@@ -763,7 +764,7 @@ theorem lift_emitKeepJ_meets {w : ℕ} {prog : Program} {f : ℕ}
     with hOE hBs hIH howB hysE hysK hysO hfitJ hfitOE hfitBs hfitIH hfitExt hfitOutE hfitOutK hfitOutO hw1
   have hJenc_len : J.encode.length = 2 + (J.m + J.m) := by
     rw [graph_encode_eq_liftFlatPairs, List.length_append, length_liftFlatPairs]; rfl
-  have hJ1 : J.encode[1]'(by omega) = J.m := by
+  have hJ1 : J.encode[1]'(by wr_omega) = J.m := by
     change ([J.n, J.m] ++ liftFlatPairs J.edges)[1]'(by simp) = J.m; rfl
   sep_step
   rw [hJ1] at hmJ; subst hmJ
@@ -777,22 +778,22 @@ theorem lift_emitKeepJ_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pOutE (liftFlatPairs (pref.map Prod.fst) ++ ysE.drop (pref.length + pref.length)),
        Assn.list pOutK (pref.map (fun x => x.2.1) ++ ysK.drop pref.length),
        Assn.list pOutO (pref.map (fun x => x.2.2) ++ ysO.drop pref.length)]⟩
-  · set pref := emitKeepJPrefix J ownerEJ baseJtoG inHE extArr eJ
+  · wr_set pref := emitKeepJPrefix J ownerEJ baseJtoG inHE extArr eJ
     have hplen_le : pref.length ≤ eJ := emitKeepJPrefix_length_le _ _ _ _ _ _
     have hE_len : (liftFlatPairs (pref.map Prod.fst)).length = pref.length + pref.length := by
       rw [length_liftFlatPairs, List.length_map]
     have hK_len : (pref.map (fun x => x.2.1)).length = pref.length := List.length_map _
     have hO_len : (pref.map (fun x => x.2.2)).length = pref.length := List.length_map _
     have hJedge_get : ∀ b : Fin 2,
-        J.encode[2 + eJ + eJ + b.1]'(by omega) =
+        J.encode[2 + eJ + eJ + b.1]'(by wr_omega) =
           if b.1 = 0 then (J.edges.getD eJ (0, 0)).1 else (J.edges.getD eJ (0, 0)).2 := by
       intro b
       refine (List.getElem_of_eq (graph_encode_eq_liftFlatPairs J) _).trans ?_
-      rw [List.getElem_append_right (by simp; omega)]
-      have hidx : 2 + eJ + eJ + b.1 - [J.n, J.m].length = eJ + eJ + b.1 := by simp; omega
+      rw [List.getElem_append_right (by simp; wr_omega)]
+      have hidx : 2 + eJ + eJ + b.1 - [J.n, J.m].length = eJ + eJ + b.1 := by simp; wr_omega
       simp only [hidx]
       have hflat_get : ∀ (ps : List (ℕ × ℕ)) (i : ℕ) (hi : i < ps.length),
-          (liftFlatPairs ps)[i + i + b.1]'(by rw [length_liftFlatPairs]; omega) =
+          (liftFlatPairs ps)[i + i + b.1]'(by rw [length_liftFlatPairs]; wr_omega) =
             if b.1 = 0 then ps[i].1 else ps[i].2 := by
         intro ps; induction ps with
         | nil => intro i hi; simp at hi
@@ -803,34 +804,34 @@ theorem lift_emitKeepJ_meets {w : ℕ} {prog : Program} {f : ℕ}
             fin_cases b <;> rfl
           | succ i' =>
             simp only [liftFlatPairs, List.flatMap_cons, List.cons_append, List.nil_append]
-            have h1 : i' + 1 + (i' + 1) + b.1 = (i' + i' + b.1) + 2 := by omega
-            have h2 := ih i' (by simp at hi; omega)
+            have h1 : i' + 1 + (i' + 1) + b.1 = (i' + i' + b.1) + 2 := by wr_omega
+            have h2 := ih i' (by simp at hi; wr_omega)
             unfold liftFlatPairs at h2
             simpa [h1] using h2
       rw [hflat_get J.edges eJ hhi, List.getD_eq_getElem _ _ hhi]
-    have hJu : J.encode[eJ + eJ + 2]'(by omega) = (J.edges.getD eJ (0, 0)).1 := by
+    have hJu : J.encode[eJ + eJ + 2]'(by wr_omega) = (J.edges.getD eJ (0, 0)).1 := by
       have h := hJedge_get ⟨0, by decide⟩
-      simpa [show 2 + eJ + eJ + 0 = eJ + eJ + 2 by omega] using h
-    have hJv : J.encode[eJ + eJ + 3]'(by omega) = (J.edges.getD eJ (0, 0)).2 := by
+      simpa [show 2 + eJ + eJ + 0 = eJ + eJ + 2 by wr_omega] using h
+    have hJv : J.encode[eJ + eJ + 3]'(by wr_omega) = (J.edges.getD eJ (0, 0)).2 := by
       have h := hJedge_get ⟨1, by decide⟩
-      simpa [show 2 + eJ + eJ + 1 = eJ + eJ + 3 by omega] using h
+      simpa [show 2 + eJ + eJ + 1 = eJ + eJ + 3 by wr_omega] using h
     sep_step
     rw [emitKeepJPrefix_succ]
     dsimp only
     sep_step with hinh0
     · -- `inHE[eJ] = 0`
-      rw [← List.getD_eq_getElem inHE 0 (by omega)] at hinh0
+      rw [← List.getD_eq_getElem inHE 0 (by wr_omega)] at hinh0
       sep_step -- seq_assoc
       sep_step -- ow := mem[pOEJ + eJ]
       have how_le : ownerEJ.getD eJ 0 ≤ extArr.length := howB eJ hhi
-      have how_le' : ownerEJ[eJ]'(by omega) ≤ extArr.length := by
-        rw [← List.getD_eq_getElem ownerEJ 0 (by omega)]; exact how_le
+      have how_le' : ownerEJ[eJ]'(by wr_omega) ≤ extArr.length := by
+        rw [← List.getD_eq_getElem ownerEJ 0 (by wr_omega)]; exact how_le
       sep_step -- seq_assoc
       sep_step -- take := 0
       sep_step -- seq_assoc
       sep_step with how0 -- if ow == 0
       · -- `ow = 0`
-        rw [← List.getD_eq_getElem ownerEJ 0 (by omega)] at how0
+        rw [← List.getD_eq_getElem ownerEJ 0 (by wr_omega)] at how0
         have hcond_full : inHE.getD eJ 0 = 0 ∧ (ownerEJ.getD eJ 0 = 0 ∨ extArr.getD (ownerEJ.getD eJ 0 - 1) 0 = 0) :=
           ⟨hinh0, Or.inl how0⟩
         rw [ite_eq_left hcond_full, ite_eq_left how0]
@@ -851,20 +852,20 @@ theorem lift_emitKeepJ_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- seq_assoc
           sep_step with how_chk -- if ow == 0
           · sep_run
-            · rw [list_set_two_at (by omega) hE_len,
-                show pref.length + 1 + (pref.length + 1) = pref.length + pref.length + 2 by omega]
+            · rw [list_set_two_at (by wr_omega) hE_len,
+                show pref.length + 1 + (pref.length + 1) = pref.length + pref.length + 2 by wr_omega]
               simp [pref, liftFlatPairs, List.append_assoc]
-            · rw [list_set_one_at (by omega) hK_len]
-            · rw [list_set_one_at (by omega) hO_len, ← List.getD_eq_getElem baseJtoG 0 (by omega),
+            · rw [list_set_one_at (by wr_omega) hK_len]
+            · rw [list_set_one_at (by wr_omega) hO_len, ← List.getD_eq_getElem baseJtoG 0 (by wr_omega),
                 ite_eq_left how0]
-          · rw [← List.getD_eq_getElem ownerEJ 0 (by omega)] at how_chk; exact (how_chk how0).elim
+          · rw [← List.getD_eq_getElem ownerEJ 0 (by wr_omega)] at how_chk; exact (how_chk how0).elim
       · -- `ow ≠ 0`
-        have how0_d : ownerEJ.getD eJ 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact how0
+        have how0_d : ownerEJ.getD eJ 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact how0
         sep_step -- seq_assoc
         sep_step -- ef := mem[extArr + ow - 1]
         sep_step with hef0 -- if ef == 0
         · -- `extArr[ow - 1] = 0`
-          rw [hef, ← List.getD_eq_getElem extArr 0 (by omega), ← List.getD_eq_getElem ownerEJ 0 (by omega)] at hef0
+          rw [hef, ← List.getD_eq_getElem extArr 0 (by wr_omega), ← List.getD_eq_getElem ownerEJ 0 (by wr_omega)] at hef0
           have hcond_full : inHE.getD eJ 0 = 0 ∧ (ownerEJ.getD eJ 0 = 0 ∨ extArr.getD (ownerEJ.getD eJ 0 - 1) 0 = 0) :=
             ⟨hinh0, Or.inr hef0⟩
           rw [ite_eq_left hcond_full, ite_eq_right how0_d]
@@ -885,19 +886,19 @@ theorem lift_emitKeepJ_meets {w : ℕ} {prog : Program} {f : ℕ}
             sep_step -- seq_assoc
             sep_step with how_chk -- if ow == 0 (only `ow ≠ 0` branch survives!)
             sep_run
-            · rw [list_set_two_at (by omega) hE_len,
-                show pref.length + 1 + (pref.length + 1) = pref.length + pref.length + 2 by omega]
+            · rw [list_set_two_at (by wr_omega) hE_len,
+                show pref.length + 1 + (pref.length + 1) = pref.length + pref.length + 2 by wr_omega]
               simp [pref, liftFlatPairs, List.append_assoc]
-            · rw [list_set_one_at (by omega) hK_len]
-            · rw [list_set_one_at (by omega) hO_len, ite_eq_right how0_d]
+            · rw [list_set_one_at (by wr_omega) hK_len]
+            · rw [list_set_one_at (by wr_omega) hO_len, ite_eq_right how0_d]
         · -- `extArr[ow - 1] ≠ 0`
-          rw [hef, ← List.getD_eq_getElem extArr 0 (by omega), ← List.getD_eq_getElem ownerEJ 0 (by omega)] at hef0
+          rw [hef, ← List.getD_eq_getElem extArr 0 (by wr_omega), ← List.getD_eq_getElem ownerEJ 0 (by wr_omega)] at hef0
           have hcond_no : ¬ (inHE.getD eJ 0 = 0 ∧ (ownerEJ.getD eJ 0 = 0 ∨ extArr.getD (ownerEJ.getD eJ 0 - 1) 0 = 0)) := by
             intro h; rcases h.2 with h0 | h1; exact how0_d h0; exact hef0 h1
           rw [ite_eq_right hcond_no, List.append_nil]
           sep_run
     · -- `inHE[eJ] ≠ 0`
-      rw [← List.getD_eq_getElem inHE 0 (by omega)] at hinh0
+      rw [← List.getD_eq_getElem inHE 0 (by wr_omega)] at hinh0
       have hcond_no : ¬ (inHE.getD eJ 0 = 0 ∧ (ownerEJ.getD eJ 0 = 0 ∨ extArr.getD (ownerEJ.getD eJ 0 - 1) 0 = 0)) :=
         fun h => hinh0 h.1
       rw [ite_eq_right hcond_no, List.append_nil]
@@ -937,7 +938,7 @@ theorem emitExtGPrefix_length_le (G : Graph) (ownerVG ownerEG extArr : List ℕ)
   | zero => simp [emitExtGPrefix]
   | succ r ih =>
     rw [emitExtGPrefix_succ, List.length_append]
-    dsimp only; split_ifs <;> simp <;> omega
+    dsimp only; split_ifs <;> simp <;> wr_omega
 
 /-- Emit exterior `P_G` edges into `(outEdges, outKind, outOrig)` starting at index `cnt`.
 Returns `cnt + (emitExtGPrefix ...).length`. -/
@@ -1010,7 +1011,7 @@ theorem lift_emitExtG_meets {w : ℕ} {prog : Program} {f : ℕ}
     with hGval hOV hOE howB hysE hysK hysO hbaseFit hfitG hfitOV hfitOE hfitExt hfitOutE hfitOutK hfitOutO hw1
   have hGenc_len : G.encode.length = 2 + (G.m + G.m) := by
     rw [graph_encode_eq_liftFlatPairs, List.length_append, length_liftFlatPairs]; rfl
-  have hG1 : G.encode[1]'(by omega) = G.m := by
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := by
     change ([G.n, G.m] ++ liftFlatPairs G.edges)[1]'(by simp) = G.m; rfl
   sep_step
   rw [hG1] at hmG; subst hmG
@@ -1023,26 +1024,26 @@ theorem lift_emitExtG_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pOutE (liftFlatPairs (all.map Prod.fst) ++ ysE.drop (all.length + all.length)),
        Assn.list pOutK (all.map (fun x => x.2.1) ++ ysK.drop all.length),
        Assn.list pOutO (all.map (fun x => x.2.2) ++ ysO.drop all.length)]⟩
-  · set pref := emitExtGPrefix G ownerVG ownerEG extArr baseG eG
-    set all := init ++ pref
+  · wr_set pref := emitExtGPrefix G ownerVG ownerEG extArr baseG eG
+    wr_set all := init ++ pref
     have hall_len : all.length = init.length + (emitExtGPrefix G ownerVG ownerEG extArr baseG eG).length :=
       List.length_append
     have hplen_le : pref.length ≤ eG := emitExtGPrefix_length_le _ _ _ _ _ _
-    have hall_le : all.length ≤ init.length + eG := by simp [all]; omega
+    have hall_le : all.length ≤ init.length + eG := by simp [all]; wr_omega
     have hE_len : (liftFlatPairs (all.map Prod.fst)).length = all.length + all.length := by
       rw [length_liftFlatPairs, List.length_map]
     have hK_len : (all.map (fun x => x.2.1)).length = all.length := List.length_map _
     have hO_len : (all.map (fun x => x.2.2)).length = all.length := List.length_map _
     have hGedge_get : ∀ b : Fin 2,
-        G.encode[2 + eG + eG + b.1]'(by omega) =
+        G.encode[2 + eG + eG + b.1]'(by wr_omega) =
           if b.1 = 0 then (G.edges.getD eG (0, 0)).1 else (G.edges.getD eG (0, 0)).2 := by
       intro b
       refine (List.getElem_of_eq (graph_encode_eq_liftFlatPairs G) _).trans ?_
-      rw [List.getElem_append_right (by simp; omega)]
-      have hidx : 2 + eG + eG + b.1 - [G.n, G.m].length = eG + eG + b.1 := by simp; omega
+      rw [List.getElem_append_right (by simp; wr_omega)]
+      have hidx : 2 + eG + eG + b.1 - [G.n, G.m].length = eG + eG + b.1 := by simp; wr_omega
       simp only [hidx]
       have hflat_get : ∀ (ps : List (ℕ × ℕ)) (i : ℕ) (hi : i < ps.length),
-          (liftFlatPairs ps)[i + i + b.1]'(by rw [length_liftFlatPairs]; omega) =
+          (liftFlatPairs ps)[i + i + b.1]'(by rw [length_liftFlatPairs]; wr_omega) =
             if b.1 = 0 then ps[i].1 else ps[i].2 := by
         intro ps; induction ps with
         | nil => intro i hi; simp at hi
@@ -1052,35 +1053,35 @@ theorem lift_emitExtG_meets {w : ℕ} {prog : Program} {f : ℕ}
           | zero => fin_cases b <;> rfl
           | succ i' =>
             simp only [liftFlatPairs, List.flatMap_cons, List.cons_append, List.nil_append]
-            have h1 : i' + 1 + (i' + 1) + b.1 = (i' + i' + b.1) + 2 := by omega
-            have h2 := ih i' (by simp at hi; omega)
+            have h1 : i' + 1 + (i' + 1) + b.1 = (i' + i' + b.1) + 2 := by wr_omega
+            have h2 := ih i' (by simp at hi; wr_omega)
             unfold liftFlatPairs at h2
             simpa [h1] using h2
       rw [hflat_get G.edges eG hhi, List.getD_eq_getElem _ _ hhi]
-    have hGu : G.encode[eG + eG + 2]'(by omega) = (G.edges.getD eG (0, 0)).1 := by
+    have hGu : G.encode[eG + eG + 2]'(by wr_omega) = (G.edges.getD eG (0, 0)).1 := by
       have h := hGedge_get ⟨0, by decide⟩
-      simpa [show 2 + eG + eG + 0 = eG + eG + 2 by omega] using h
-    have hGv : G.encode[eG + eG + 3]'(by omega) = (G.edges.getD eG (0, 0)).2 := by
+      simpa [show 2 + eG + eG + 0 = eG + eG + 2 by wr_omega] using h
+    have hGv : G.encode[eG + eG + 3]'(by wr_omega) = (G.edges.getD eG (0, 0)).2 := by
       have h := hGedge_get ⟨1, by decide⟩
-      simpa [show 2 + eG + eG + 1 = eG + eG + 3 by omega] using h
+      simpa [show 2 + eG + eG + 1 = eG + eG + 3 by wr_omega] using h
     have huv_lt : (G.edges.getD eG (0, 0)).1 < G.n ∧ (G.edges.getD eG (0, 0)).2 < G.n := by
       rw [List.getD_eq_getElem _ _ hhi]; exact hGval _ (List.getElem_mem hhi)
     sep_step
     have how_le : ownerEG.getD eG 0 ≤ extArr.length := howB eG hhi
-    have how_le' : ownerEG[eG]'(by omega) ≤ extArr.length := by
-      rw [← List.getD_eq_getElem ownerEG 0 (by omega)]; exact how_le
+    have how_le' : ownerEG[eG]'(by wr_omega) ≤ extArr.length := by
+      rw [← List.getD_eq_getElem ownerEG 0 (by wr_omega)]; exact how_le
     rw [emitExtGPrefix_succ]
     dsimp only
     sep_step with how0
     · -- `ow ≠ 0`
-      have how0_d : ownerEG.getD eG 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact how0
+      have how0_d : ownerEG.getD eG 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact how0
       sep_step -- seq_assoc
       sep_step -- ef := mem[extArr + ow - 1]
       sep_step with hef0 -- if ef
       · -- `ef ≠ 0`
-        rw [hef, ← List.getD_eq_getElem extArr 0 (by omega), ← List.getD_eq_getElem ownerEG 0 (by omega)] at hef0
+        rw [hef, ← List.getD_eq_getElem extArr 0 (by wr_omega), ← List.getD_eq_getElem ownerEG 0 (by wr_omega)] at hef0
         have hcond_full : 0 < ownerEG.getD eG 0 ∧ extArr.getD (ownerEG.getD eG 0 - 1) 0 ≠ 0 :=
-          ⟨by omega, hef0⟩
+          ⟨by wr_omega, hef0⟩
         rw [ite_eq_left hcond_full]
         simp only [← List.append_assoc, List.length_append, List.length_singleton,
           List.map_append, List.map_singleton, liftFlatPairs_append]
@@ -1095,7 +1096,7 @@ theorem lift_emitExtG_meets {w : ℕ} {prog : Program} {f : ℕ}
         sep_step -- seq_assoc
         sep_step with hou0 -- if ou
         · -- `ou ≠ 0`
-          rw [hou, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hou0
+          rw [hou, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hou0
           sep_step with hu' -- u := baseG + u
           subst hu'
           sep_step -- seq_assoc
@@ -1103,81 +1104,81 @@ theorem lift_emitExtG_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- seq_assoc
           sep_step with hov0 -- if ov
           · -- `ov ≠ 0`
-            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hov0
+            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hov0
             rw [ite_eq_right hou0, ite_eq_right hov0]
             sep_step with hv' -- v := baseG + v
             subst hv'
             sep_run
-            · rw [list_set_two_at (by omega) hE_len]
+            · rw [list_set_two_at (by wr_omega) hE_len]
               simp only [all, pref, liftFlatPairs, List.map_append, List.flatMap_append,
                 List.flatMap_cons, List.flatMap_nil, List.append_nil,
                 List.length_append, List.append_assoc]
-              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; omega]
-            · rw [list_set_one_at (by omega) hK_len]
+              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; wr_omega]
+            · rw [list_set_one_at (by wr_omega) hK_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
-            · rw [list_set_one_at (by omega) hO_len]
+            · rw [list_set_one_at (by wr_omega) hO_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
           · -- `ov = 0`
-            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hov0
-            have hov0' : ownerVG.getD (G.edges.getD eG (0, 0)).2 0 = 0 := by omega
+            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hov0
+            have hov0' : ownerVG.getD (G.edges.getD eG (0, 0)).2 0 = 0 := by wr_omega
             rw [ite_eq_right hou0, ite_eq_left hov0']
             sep_run
-            · rw [list_set_two_at (by omega) hE_len]
+            · rw [list_set_two_at (by wr_omega) hE_len]
               simp only [all, pref, liftFlatPairs, List.map_append, List.flatMap_append,
                 List.flatMap_cons, List.flatMap_nil, List.append_nil,
                 List.length_append, List.append_assoc]
-              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; omega]
-            · rw [list_set_one_at (by omega) hK_len]
+              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; wr_omega]
+            · rw [list_set_one_at (by wr_omega) hK_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
-            · rw [list_set_one_at (by omega) hO_len]
+            · rw [list_set_one_at (by wr_omega) hO_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
         · -- `ou = 0`
-          rw [hou, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hou0
-          have hou0' : ownerVG.getD (G.edges.getD eG (0, 0)).1 0 = 0 := by omega
+          rw [hou, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hou0
+          have hou0' : ownerVG.getD (G.edges.getD eG (0, 0)).1 0 = 0 := by wr_omega
           sep_step -- nop
           sep_step -- seq_assoc
           sep_step -- ov := mem[pOVG + v]
           sep_step -- seq_assoc
           sep_step with hov0 -- if ov
           · -- `ov ≠ 0`
-            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hov0
+            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hov0
             rw [ite_eq_left hou0', ite_eq_right hov0]
             sep_step with hv' -- v := baseG + v
             subst hv'
             sep_run
-            · rw [list_set_two_at (by omega) hE_len]
+            · rw [list_set_two_at (by wr_omega) hE_len]
               simp only [all, pref, liftFlatPairs, List.map_append, List.flatMap_append,
                 List.flatMap_cons, List.flatMap_nil, List.append_nil,
                 List.length_append, List.append_assoc]
-              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; omega]
-            · rw [list_set_one_at (by omega) hK_len]
+              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; wr_omega]
+            · rw [list_set_one_at (by wr_omega) hK_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
-            · rw [list_set_one_at (by omega) hO_len]
+            · rw [list_set_one_at (by wr_omega) hO_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
           · -- `ov = 0`
-            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by omega)] at hov0
-            have hov0' : ownerVG.getD (G.edges.getD eG (0, 0)).2 0 = 0 := by omega
+            rw [hov, ← List.getD_eq_getElem ownerVG 0 (by wr_omega)] at hov0
+            have hov0' : ownerVG.getD (G.edges.getD eG (0, 0)).2 0 = 0 := by wr_omega
             rw [ite_eq_left hou0', ite_eq_left hov0']
             sep_run
-            · rw [list_set_two_at (by omega) hE_len]
+            · rw [list_set_two_at (by wr_omega) hE_len]
               simp only [all, pref, liftFlatPairs, List.map_append, List.flatMap_append,
                 List.flatMap_cons, List.flatMap_nil, List.append_nil,
                 List.length_append, List.append_assoc]
-              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; omega]
-            · rw [list_set_one_at (by omega) hK_len]
+              simp only [show ∀ a b : ℕ, a + b + (a + b) + 2 = a + b + 1 + (a + b + 1) by intro a b; wr_omega]
+            · rw [list_set_one_at (by wr_omega) hK_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
-            · rw [list_set_one_at (by omega) hO_len]
+            · rw [list_set_one_at (by wr_omega) hO_len]
               simp only [all, pref, List.map_append, List.length_append, List.append_assoc]
       · -- `ef = 0`
-        rw [hef, ← List.getD_eq_getElem extArr 0 (by omega), ← List.getD_eq_getElem ownerEG 0 (by omega)] at hef0
+        rw [hef, ← List.getD_eq_getElem extArr 0 (by wr_omega), ← List.getD_eq_getElem ownerEG 0 (by wr_omega)] at hef0
         have hcond_no : ¬ (0 < ownerEG.getD eG 0 ∧ extArr.getD (ownerEG.getD eG 0 - 1) 0 ≠ 0) :=
-          fun h => h.2 (by omega)
+          fun h => h.2 (by wr_omega)
         rw [ite_eq_right hcond_no, List.append_nil]
         sep_run
     · -- `ow = 0`
-      rw [← List.getD_eq_getElem ownerEG 0 (by omega)] at how0
+      rw [← List.getD_eq_getElem ownerEG 0 (by wr_omega)] at how0
       have hcond_no : ¬ (0 < ownerEG.getD eG 0 ∧ extArr.getD (ownerEG.getD eG 0 - 1) 0 ≠ 0) :=
-        fun h => by omega
+        fun h => by wr_omega
       rw [ite_eq_right hcond_no, List.append_nil]
       sep_run
   · sep_run
@@ -1247,15 +1248,15 @@ theorem lift_emitListRim_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pOutE (liftFlatPairs (all.map Prod.fst) ++ ysE.drop (all.length + all.length)),
        Assn.list pOutK (all.map (fun x => x.2.1) ++ ysK.drop all.length),
        Assn.list pOutO (all.map (fun x => x.2.2) ++ ysO.drop all.length)]⟩
-  · set added := ((List.range r).map fun t => (L.getD t 0, L.getD ((t + 1) % L.length) 0)).map
+  · wr_set added := ((List.range r).map fun t => (L.getD t 0, L.getD ((t + 1) % L.length) 0)).map
       fun e => (e, 3, 0)
-    set all := init ++ added
+    wr_set all := init ++ added
     have hall_len : all.length = init.length + r := by simp [all, added]
     have hE_len : (liftFlatPairs (all.map Prod.fst)).length = all.length + all.length := by
       rw [length_liftFlatPairs, List.length_map]
     have hK_len : (all.map (fun x => x.2.1)).length = all.length := List.length_map _
     have hO_len : (all.map (fun x => x.2.2)).length = all.length := List.length_map _
-    have hget_L : ∀ t (ht : t < L.length), (encList L)[t + 1]'(by simp [encList]; omega) = L.getD t 0 := by
+    have hget_L : ∀ t (ht : t < L.length), (encList L)[t + 1]'(by simp [encList]; wr_omega) = L.getD t 0 := by
       intro t ht; rw [List.getD_eq_getElem _ _ ht]; simp [encList]
     have hsucc_eq : init ++ (((List.range (r + 1)).map fun t => (L.getD t 0, L.getD ((t + 1) % L.length) 0)).map
         fun e => (e, 3, 0)) = all ++ [((L.getD r 0, L.getD ((r + 1) % L.length) 0), 3, 0)] := by
@@ -1268,29 +1269,29 @@ theorem lift_emitListRim_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step
     · -- `r + 1 = L.length`
       have hmod0 : (r + 1) % L.length = 0 := by rw [hcond]; exact Nat.mod_self _
-      have hget_L0 : (encList L)[1]'(by simp [encList]; omega) = L.getD 0 0 := hget_L 0 (by omega)
+      have hget_L0 : (encList L)[1]'(by simp [encList]; wr_omega) = L.getD 0 0 := hget_L 0 (by wr_omega)
       sep_step
       sep_step
       rw [hget_L r hhi] at hu; subst hu
       sep_step
       rw [hget_L0] at hv; subst hv
       sep_run
-      · rw [list_set_two_at (by omega) hE_len, hmod0]
-        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-      · rw [list_set_one_at (by omega) hK_len]
-      · rw [list_set_one_at (by omega) hO_len]
+      · rw [list_set_two_at (by wr_omega) hE_len, hmod0]
+        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+      · rw [list_set_one_at (by wr_omega) hK_len]
+      · rw [list_set_one_at (by wr_omega) hO_len]
     · -- `r + 1 < L.length`
-      have hmod1 : (r + 1) % L.length = r + 1 := Nat.mod_eq_of_lt (by omega)
+      have hmod1 : (r + 1) % L.length = r + 1 := Nat.mod_eq_of_lt (by wr_omega)
       sep_step
       sep_step
       rw [hget_L r hhi] at hu; subst hu
       sep_step
-      rw [hget_L (r + 1) (by omega)] at hv; subst hv
+      rw [hget_L (r + 1) (by wr_omega)] at hv; subst hv
       sep_run
-      · rw [list_set_two_at (by omega) hE_len, hmod1]
-        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-      · rw [list_set_one_at (by omega) hK_len]
-      · rw [list_set_one_at (by omega) hO_len]
+      · rw [list_set_two_at (by wr_omega) hE_len, hmod1]
+        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+      · rw [list_set_one_at (by wr_omega) hK_len]
+      · rw [list_set_one_at (by wr_omega) hO_len]
   · sep_run
 
 /-- Emit the three cap auxiliary edge families (`C'`-boundary cycle, `spoke1`, `spoke2`) for
@@ -1365,7 +1366,7 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
   have hlen_enc : (encList C).length = C.length + 1 := by simp [encList]
   sep_step
   simp only [encList, List.getElem_cons_zero] at hmC; subst hmC
-  have hget_C : ∀ t (ht : t < C.length), (encList C)[t + 1]'(by simp [encList]; omega) = C.getD t 0 := by
+  have hget_C : ∀ t (ht : t < C.length), (encList C)[t + 1]'(by simp [encList]; wr_omega) = C.getD t 0 := by
     intro t ht; rw [List.getD_eq_getElem _ _ ht]; simp [encList]
   -- Loop 1: C'-boundary cycle
   sep_for fun r =>
@@ -1376,7 +1377,7 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pOutE (liftFlatPairs (all.map Prod.fst) ++ ysE.drop (all.length + all.length)),
        Assn.list pOutK (all.map (fun x => x.2.1) ++ ysK.drop all.length),
        Assn.list pOutO (all.map (fun x => x.2.2) ++ ysO.drop all.length)]⟩
-  · set all := init ++ (List.range r).map fun t => ((jn + t, jn + (t + 1) % C.length), 3, 0)
+  · wr_set all := init ++ (List.range r).map fun t => ((jn + t, jn + (t + 1) % C.length), 3, 0)
     have hall_len : all.length = init.length + r := by simp [all]
     have hE_len : (liftFlatPairs (all.map Prod.fst)).length = all.length + all.length := by
       rw [length_liftFlatPairs, List.length_map]
@@ -1392,17 +1393,17 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step
     · have hmod0 : (r + 1) % C.length = 0 := by rw [hcond]; exact Nat.mod_self _
       sep_run
-      · rw [list_set_two_at (by omega) hE_len, hmod0]
-        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-      · rw [list_set_one_at (by omega) hK_len]
-      · rw [list_set_one_at (by omega) hO_len]
-    · have hmod1 : (r + 1) % C.length = r + 1 := Nat.mod_eq_of_lt (by omega)
+      · rw [list_set_two_at (by wr_omega) hE_len, hmod0]
+        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+      · rw [list_set_one_at (by wr_omega) hK_len]
+      · rw [list_set_one_at (by wr_omega) hO_len]
+    · have hmod1 : (r + 1) % C.length = r + 1 := Nat.mod_eq_of_lt (by wr_omega)
       sep_run
-      · rw [list_set_two_at (by omega) hE_len, hmod1]
-        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-      · rw [list_set_one_at (by omega) hK_len]
-      · rw [list_set_one_at (by omega) hO_len]
-  · set init1 := init ++ (List.range C.length).map fun t => ((jn + t, jn + (t + 1) % C.length), 3, 0)
+      · rw [list_set_two_at (by wr_omega) hE_len, hmod1]
+        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+      · rw [list_set_one_at (by wr_omega) hK_len]
+      · rw [list_set_one_at (by wr_omega) hO_len]
+  · wr_set init1 := init ++ (List.range C.length).map fun t => ((jn + t, jn + (t + 1) % C.length), 3, 0)
     have hi1_len : init1.length = init.length + C.length := by simp [init1]
     -- Loop 2: spoke1
     sep_for fun r =>
@@ -1413,7 +1414,7 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
          Assn.list pOutE (liftFlatPairs (all.map Prod.fst) ++ ysE.drop (all.length + all.length)),
          Assn.list pOutK (all.map (fun x => x.2.1) ++ ysK.drop all.length),
          Assn.list pOutO (all.map (fun x => x.2.2) ++ ysO.drop all.length)]⟩
-    · set all := init1 ++ (List.range r).map fun t => ((jn + t, C.getD t 0), 3, 0)
+    · wr_set all := init1 ++ (List.range r).map fun t => ((jn + t, C.getD t 0), 3, 0)
       have hall_len : all.length = init.length + C.length + r := by simp [all, hi1_len]
       have hE_len : (liftFlatPairs (all.map Prod.fst)).length = all.length + all.length := by
         rw [length_liftFlatPairs, List.length_map]
@@ -1426,11 +1427,11 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
       simp only [List.length_append, List.length_singleton, List.map_append, List.map_singleton,
         liftFlatPairs_append]
       sep_run
-      · rw [hget_C r hhi, list_set_two_at (by omega) hE_len]
-        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-      · rw [list_set_one_at (by omega) hK_len]
-      · rw [list_set_one_at (by omega) hO_len]
-    · set init2 := init1 ++ (List.range C.length).map fun t => ((jn + t, C.getD t 0), 3, 0)
+      · rw [hget_C r hhi, list_set_two_at (by wr_omega) hE_len]
+        simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+      · rw [list_set_one_at (by wr_omega) hK_len]
+      · rw [list_set_one_at (by wr_omega) hO_len]
+    · wr_set init2 := init1 ++ (List.range C.length).map fun t => ((jn + t, C.getD t 0), 3, 0)
       have hi2_len : init2.length = init.length + C.length + C.length := by simp [init2, hi1_len]
       -- Loop 3: spoke2
       sep_for fun r =>
@@ -1441,7 +1442,7 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
            Assn.list pOutE (liftFlatPairs (all.map Prod.fst) ++ ysE.drop (all.length + all.length)),
            Assn.list pOutK (all.map (fun x => x.2.1) ++ ysK.drop all.length),
            Assn.list pOutO (all.map (fun x => x.2.2) ++ ysO.drop all.length)]⟩
-      · set all := init2 ++ (List.range r).map fun t => ((jn + t, C.getD ((t + 1) % C.length) 0), 3, 0)
+      · wr_set all := init2 ++ (List.range r).map fun t => ((jn + t, C.getD ((t + 1) % C.length) 0), 3, 0)
         have hall_len : all.length = init.length + C.length + C.length + r := by simp [all, hi2_len]
         have hE_len : (liftFlatPairs (all.map Prod.fst)).length = all.length + all.length := by
           rw [length_liftFlatPairs, List.length_map]
@@ -1456,18 +1457,18 @@ theorem lift_emitCapRings_meets {w : ℕ} {prog : Program} {f : ℕ}
         sep_step
         sep_step
         · have hmod0 : (r + 1) % C.length = 0 := by rw [hcond]; exact Nat.mod_self _
-          have hget_C0 : (encList C)[1]'(by simp [encList]; omega) = C.getD 0 0 := hget_C 0 (by omega)
+          have hget_C0 : (encList C)[1]'(by simp [encList]; wr_omega) = C.getD 0 0 := hget_C 0 (by wr_omega)
           sep_run
-          · rw [hget_C0, list_set_two_at (by omega) hE_len, hmod0]
-            simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-          · rw [list_set_one_at (by omega) hK_len]
-          · rw [list_set_one_at (by omega) hO_len]
-        · have hmod1 : (r + 1) % C.length = r + 1 := Nat.mod_eq_of_lt (by omega)
+          · rw [hget_C0, list_set_two_at (by wr_omega) hE_len, hmod0]
+            simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+          · rw [list_set_one_at (by wr_omega) hK_len]
+          · rw [list_set_one_at (by wr_omega) hO_len]
+        · have hmod1 : (r + 1) % C.length = r + 1 := Nat.mod_eq_of_lt (by wr_omega)
           sep_run
-          · rw [hget_C (r + 1) (by omega), list_set_two_at (by omega) hE_len, hmod1]
-            simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by omega]
-          · rw [list_set_one_at (by omega) hK_len]
-          · rw [list_set_one_at (by omega) hO_len]
+          · rw [hget_C (r + 1) (by wr_omega), list_set_two_at (by wr_omega) hE_len, hmod1]
+            simp [liftFlatPairs, show all.length + 1 + (all.length + 1) = all.length + all.length + 2 by wr_omega]
+          · rw [list_set_one_at (by wr_omega) hK_len]
+          · rw [list_set_one_at (by wr_omega) hO_len]
       · sep_run
 
 /-! ## Bridge theorems connecting Phase 1 Word-RAM pure functions to `LiftAlgoMath1` -/
@@ -1503,16 +1504,16 @@ theorem phase1_extArr_eq_extFlag (D : LiftInputData) (hD : D.IsValid) :
     dsimp only [ext1, ext0]
     rw [markExtByOwnerFun_length, List.length_replicate]
   dsimp only [ext3]
-  rw [markExtByPortsPrefix_getD _ _ _ _ _ _ (by omega), hArr.1, ite_eq_left hi, markExtOnePortList_eq]
+  rw [markExtByPortsPrefix_getD _ _ _ _ _ _ (by wr_omega), hArr.1, ite_eq_left hi, markExtOnePortList_eq]
   have hget2 : ext2.getD i 0 =
       if (∀ e ∈ D.cH.edges, D.ownerEJ.getD e 0 ≠ i + 1) ∧
          (∀ v ∈ D.cH.verts, D.ownerVJ.getD v 0 ≠ i + 1) then 1 else 0 := by
     have h1 : ext2.getD i 0 = if (∀ v ∈ D.cH.verts, D.ownerVJ.getD v 0 ≠ i + 1) then ext1.getD i 0 else 0 :=
-      markExtByOwnerFun_getD D.cH.verts D.ownerVJ ext1 i (by omega)
+      markExtByOwnerFun_getD D.cH.verts D.ownerVJ ext1 i (by wr_omega)
     have h2 : ext1.getD i 0 = if (∀ e ∈ D.cH.edges, D.ownerEJ.getD e 0 ≠ i + 1) then ext0.getD i 0 else 0 :=
-      markExtByOwnerFun_getD D.cH.edges D.ownerEJ ext0 i (by simp [ext0]; omega)
+      markExtByOwnerFun_getD D.cH.edges D.ownerEJ ext0 i (by simp [ext0]; wr_omega)
     have h0 : ext0.getD i 0 = 1 := by
-      dsimp only [ext0]; rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_replicate]
+      dsimp only [ext0]; rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_replicate]
     rw [h1, h2, h0]
     by_cases ha : ∀ e ∈ D.cH.edges, D.ownerEJ.getD e 0 ≠ i + 1 <;>
       by_cases hb : ∀ v ∈ D.cH.verts, D.ownerVJ.getD v 0 ≠ i + 1
@@ -1528,9 +1529,9 @@ theorem phase1_extArr_eq_extFlag (D : LiftInputData) (hD : D.IsValid) :
         rw [← (hArr.2.1 ⟨i, hi⟩).2]; exact List.mem_toFinset.mpr hp
       exact D.A_J.R_lt p (D.A_J.ports_subset _ hp_mem)
     dsimp only [inHV, inC]
-    rw [markListFun_getD _ _ _ p (by simp; omega), markListFun_getD _ _ _ p (by simp; omega)]
+    rw [markListFun_getD _ _ _ p (by simp; wr_omega), markListFun_getD _ _ _ p (by simp; wr_omega)]
     have h0 : (List.replicate D.J.n 0).getD p 0 = 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_replicate]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_replicate]
     rw [h0]
     by_cases hv : p ∈ D.cH.verts <;> by_cases hc : p ∈ D.C <;> simp [hv, hc]
   rw [hget2]
@@ -1575,7 +1576,7 @@ theorem phase1_emit_eq_capEdgesTagged (D : LiftInputData) (hD : D.IsValid) :
       simp [extArr]
     · have hnot : D.extFlag i = false := by
         unfold LiftInputData.extFlag; simp [hi]
-      rw [hnot, List.getD_eq_default _ _ (by simp [extArr]; omega)]; rfl
+      rw [hnot, List.getD_eq_default _ _ (by simp [extArr]; wr_omega)]; rfl
   have hp1 : p1 = D.capKeepJTagged := by
     dsimp only [p1, emitKeepJPrefix, LiftInputData.capKeepJTagged]
     apply List.filterMap_congr

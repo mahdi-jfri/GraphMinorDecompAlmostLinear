@@ -108,24 +108,24 @@ theorem liftOnePieceP2Joins_meets {w : ℕ} {prog : Program} {f appJnP : ℕ}
   sep_enter ⟨gl, R_J, W_J, jnFn, i, numParts, partOf, R_i, W_i, lJoin0⟩ with hpre
   rcases hpre with ⟨hi, hWi_valid, hjn_iff, hjn_nd, hnp_le, hpo_len, hjnK, hljLen,
     hrIMW, hmaxNW, h2jW, hjoW, hjdW, hoeoW, hoedW, hjlW, hpoPtrW, hrIPtrW, hwiW, hljPtrW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let fi : Fin gl.c := ⟨i, hi⟩
-  set n_i := (gl.CG.repPiece fi).n
+  wr_set n_i := (gl.CG.repPiece fi).n
   have hn_le_max : n_i ≤ gl.maxRepN := gl.maxRepN_ge fi
   have horigEFn_i : gl.origEFn i = (List.range (gl.CG.origPiece fi).m).map (gl.CG.origEdge fi) := by
     simp [GlueLayout.origEFn, hi, fi]
   have hoeo_off_len : (offsets gl.c gl.origEFn).length = gl.c + 1 := length_offsets gl.c gl.origEFn
   have hjo_off_len : (offsets gl.c jnFn).length = gl.c + 1 := length_offsets gl.c jnFn
-  have hoeo_u : (offsets gl.c gl.origEFn)[i]'(by omega) = start gl.origEFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hjo_u : (offsets gl.c jnFn)[i]'(by omega) = start jnFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by omega) = start jnFn i + (jnFn i).length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ]
+  have hoeo_u : (offsets gl.c gl.origEFn)[i]'(by wr_omega) = start gl.origEFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hjo_u : (offsets gl.c jnFn)[i]'(by wr_omega) = start jnFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by wr_omega) = start jnFn i + (jnFn i).length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ]
   have hoe_sliceW : origEDataPtr + start gl.origEFn i + (gl.origEFn i).length < 2 ^ w := by
-    have := start_mono gl.origEFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono gl.origEFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have hjn_sliceW : jnDataPtr + start jnFn i + (jnFn i).length < 2 ^ w := by
-    have := start_mono jnFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono jnFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have hWi_enc : W_i.encode = encLists W_i.branches ++ encLists W_i.branchTrees ++ encList W_i.joinEdges := rfl
   have hWi_sum_len : W_i.encode.length = (encLists W_i.branches).length + (encLists W_i.branchTrees).length +
       (encList W_i.joinEdges).length := by rw [hWi_enc, List.length_append, List.length_append]
@@ -156,7 +156,7 @@ theorem liftOnePieceP2Joins_meets {w : ℕ} {prog : Program} {f appJnP : ℕ}
       have hjk_mem : (jnFn i).getD k 0 ∈ jnFn i := by
         rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
       have hjk_lt := ((hjn_iff _).mp hjk_mem).1
-      exact ⟨by omega, h1, h2, by omega, by omega, h5⟩
+      exact ⟨by wr_omega, h1, h2, by wr_omega, by wr_omega, h5⟩
   have hwj_len : W_i.joinEdges.length = R_i.graph.m := hWi_valid.2.2.1
   sep_apply (show Assn.adj origEOffPtr origEDataPtr gl.c gl.origEFn =
       Assn.list origEOffPtr (offsets gl.c gl.origEFn) * Assn.list origEDataPtr (targets gl.c gl.origEFn) from rfl)
@@ -172,7 +172,7 @@ theorem liftOnePieceP2Joins_meets {w : ℕ} {prog : Program} {f appJnP : ℕ}
   have hjnE_eq : jnE = start jnFn i + (jnFn i).length := by rw [‹jnE = _›]; exact hjo_u1
   subst hjnE_eq
   sep_step -- jnLen
-  have hjnLen_eq : jnLen = (jnFn i).length := by omega
+  have hjnLen_eq : jnLen = (jnFn i).length := by wr_omega
   subst hjnLen_eq
   have hjn_rejoin := targets_rejoin_piece jnDataPtr gl.c i jnFn hi
   have hoe_rejoin := targets_rejoin_piece origEDataPtr gl.c i gl.origEFn hi
@@ -196,7 +196,7 @@ theorem liftOnePieceP2Joins_meets {w : ℕ} {prog : Program} {f appJnP : ℕ}
   intro k hk
   have huniq : ∀ k' < (jnFn i).length, k < k' → (jnFn i).getD k' 0 ≠ (jnFn i).getD k 0 := fun k' hk' hlt hEq => by
     rw [List.getD_eq_getElem _ _ hk', List.getD_eq_getElem _ _ hk] at hEq
-    have := (List.Nodup.getElem_inj_iff hjn_nd).mp hEq; omega
+    have := (List.Nodup.getElem_inj_iff hjn_nd).mp hEq; wr_omega
   exact ‹∀ t < (jnFn i).length, (∀ t' < (jnFn i).length, t < t' → (jnFn i).getD t' 0 ≠ (jnFn i).getD t 0) →
     ∃ locJ < R_i.graph.m, lJoin1.getD ((jnFn i).getD t 0) 0 = (gl.origEFn i).getD (W_i.joinEdges.getD locJ 0) 0 ∧ _› k hk huniq
 
@@ -397,7 +397,7 @@ theorem liftOnePieceP2_meets {w : ℕ} {prog : Program} {f lookupWrapP brTrP joi
   have hWi_le_tbl : W_i.encode.length ≤ (gl.tblFn i).length := ‹W_i.encode.length ≤ (gl.tblFn i).length›
   have hnp_le_Ri : numParts ≤ R_i.graph.n := by
     have h1 := hLoc.row_n; have h2 : (partsOfPartOf (gl.CG.repPiece ⟨i, hi⟩).n numParts partOf).length = numParts := by simp [partsOfPartOf]
-    omega
+    wr_omega
   have hbt_pre : ∃ hi : i < gl.c,
       W_i.IsValid (gl.CG.origPiece ⟨i, hi⟩) (List.range (gl.CG.ports ⟨i, hi⟩).length) R_i ∧
       numParts ≤ R_i.graph.n ∧ partBr.length = numParts ∧
@@ -411,7 +411,7 @@ theorem liftOnePieceP2_meets {w : ℕ} {prog : Program} {f lookupWrapP brTrP joi
       seenVPtr + gl.G.n < 2 ^ w ∧ bPairsPtr + 2 * gl.G.n < 2 ^ w ∧ bLenCell + 1 < 2 ^ w ∧
       ePairsPtr + 2 * eCap < 2 ^ w ∧ eLenCell + 1 < 2 ^ w :=
     ⟨hi, hWi_valid, hnp_le_Ri, hpb_len, fun idx hidx => lt_trans (hpb_lt idx hidx) hrNJW,
-     hWi_le_cap, hWi_le_tbl, hseen0, heCap, hrINW, h2gW, h2eW, hpbPtrW, by omega,
+     hWi_le_cap, hWi_le_tbl, hseen0, heCap, hrINW, h2gW, h2eW, hpbPtrW, by wr_omega,
      hovoW, hovdW, hoeoW, hoedW, hsW, hbpW, hblW, hepW, helW⟩
   sep_step from (gl, i, numParts, partBr, R_i, W_i, seenV0, bPairs0, eCap, ePairs0) -- brTrP
   have hjn_pre : ∃ hi : i < gl.c,
@@ -439,7 +439,7 @@ theorem liftOnePieceP2_meets {w : ℕ} {prog : Program} {f lookupWrapP brTrP joi
       partOfPtr + partOf.length < 2 ^ w ∧ rIBufPtr + R_i.encode.length < 2 ^ w ∧
       p2Buf + W_i.encode.length < 2 ^ w ∧ lJoinPtr + R_J.graph.m < 2 ^ w :=
     ⟨hi, hWi_valid, hjn_iff, hjn_nd, hnp_le, hpo_len, hjnK, hljLen,
-     hrIMW, hmaxNW, h2jW, hjoW, hjdW, hoeoW, hoedW, hjlW, hpoPtrW, hrIPtrW, by omega, hljPtrW⟩
+     hrIMW, hmaxNW, h2jW, hjoW, hjdW, hoeoW, hoedW, hjlW, hpoPtrW, hrIPtrW, by wr_omega, hljPtrW⟩
   sep_step from (gl, R_J, W_J, jnFn, i, numParts, partOf, R_i, W_i, lJoin0) -- joinsWrapP
   sep_apply (p2_repack_buf hWi_le_cap)
   have hcost_p2 : liftOnePieceP2LookupCost gl R_i i + liftOnePieceP2BrTrCost R_i.graph.n (gl.tblFn i).length +

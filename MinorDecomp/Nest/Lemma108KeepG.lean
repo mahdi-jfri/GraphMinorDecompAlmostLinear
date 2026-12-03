@@ -78,8 +78,8 @@ theorem l108_set_pair (L : List (ℕ × ℕ)) (r a b : ℕ) :
   have e1 : List.replicate (r + 2) 0 = 0 :: 0 :: List.replicate r 0 := by
     simp [List.replicate_succ]
   have e2 : edgeCells (L ++ [(a, b)]) = edgeCells L ++ [a, b] := by simp [edgeCells]
-  rw [e1, e2, List.set_append_right _ _ (by omega), List.set_append_right _ _ (by omega), hl,
-    Nat.sub_self, show L.length + L.length + 1 - (L.length + L.length) = 1 by omega,
+  rw [e1, e2, List.set_append_right _ _ (by wr_omega), List.set_append_right _ _ (by wr_omega), hl,
+    Nat.sub_self, show L.length + L.length + 1 - (L.length + L.length) = 1 by wr_omega,
     List.set_cons_zero, List.set_cons_succ, List.set_cons_zero, List.append_assoc]
   rfl
 
@@ -92,7 +92,7 @@ theorem l108_keep_out (dst : ℕ) (G : Graph) (mk : List ℕ) (r : ℕ) :
   have h : dst + 1 + 1 + (edgeCells (l108KeepL G mk G.m)).length =
       dst + (l108Keep G mk).encode.length := by
     simp only [l108Keep, Wram.encode_eq_cons, List.length_cons, Graph.m]
-    omega
+    wr_omega
   rw [h]
   simp only [mul_assoc]
   rfl
@@ -136,7 +136,7 @@ theorem l108KeepG_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_apply (show Assn.free dst (2 + (G.m + G.m)) = (dst ↦ 0) * (dst + 1 ↦ 0) *
       Assn.list (dst + 1 + 1) (edgeCells (l108KeepL G mk 0) ++
         List.replicate (G.m + G.m - ((l108KeepL G mk 0).length + (l108KeepL G mk 0).length)) 0) by
-    rw [show 2 + (G.m + G.m) = (G.m + G.m) + 1 + 1 by omega]
+    rw [show 2 + (G.m + G.m) = (G.m + G.m) + 1 + 1 by wr_omega]
     simp [Assn.free, List.replicate_succ, l108KeepL_zero, edgeCells, mul_assoc])
   sep_step
   sep_step
@@ -150,9 +150,9 @@ theorem l108KeepG_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         List.replicate (G.m + G.m - ((l108KeepL G mk j).length + (l108KeepL G mk j).length)) 0)]⟩)
   · have hkl := l108KeepL_length_le G mk j
     have hsucc := l108KeepL_succ G mk j
-    have hg : mk.getD j 0 = mk[j] := List.getD_eq_getElem _ _ (by omega)
-    have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by omega)
-    have hV := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by omega)
+    have hg : mk.getD j 0 = mk[j] := List.getD_eq_getElem _ _ (by wr_omega)
+    have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by wr_omega)
+    have hV := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by wr_omega)
     have hel := length_edgeCells (l108KeepL G mk j)
     sep_step
     · rw [← hg] at hcond
@@ -162,8 +162,8 @@ theorem l108KeepG_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       sep_step
       · rw [hU, hV, show G.m + G.m - ((l108KeepL G mk j).length + (l108KeepL G mk j).length) =
           (G.m + G.m - ((l108KeepL G mk j).length + 1 + ((l108KeepL G mk j).length + 1))) + 2 by
-            omega, l108_set_pair]
-    · have hc0 : ¬ 0 < mk.getD j 0 := by omega
+            wr_omega, l108_set_pair]
+    · have hc0 : ¬ 0 < mk.getD j 0 := by wr_omega
       simp only [hsucc, hc0, ↓reduceIte, List.append_nil]
       sep_step
   · sep_step

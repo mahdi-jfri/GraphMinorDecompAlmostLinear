@@ -26,7 +26,7 @@ lemma pwEnds_shift (d e : ℕ) (Q : List (List ℕ)) :
   | nil => rfl
   | cons C Q ih =>
     simp only [pwEnds_cons, List.map_cons, ih]
-    rw [show e + C.length + d = e + d + C.length by omega]
+    rw [show e + C.length + d = e + d + C.length by wr_omega]
 
 wram_def kpShift (oP, cnt, d) {
   for j in 0 .. cnt {
@@ -49,18 +49,18 @@ theorem kpShift_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_enter ⟨L, cnt, d⟩ with hc hx hw
   sep_for (fun j (t : ℕ) => ⟨[oP, cnt, d, j, t], j ≤ cnt, 20 * (cnt - j) + 10,
       [Assn.list oP ((L.map (· + d)).take j ++ L.drop j)]⟩) with t0
-  · have hjL : j < L.length := by omega
-    have hlen : ((L.map (· + d)).take j ++ L.drop j).length = L.length := by simp; omega
-    have hg : ((L.map (· + d)).take j ++ L.drop j)[j]'(by omega) = L[j] := by
+  · have hjL : j < L.length := by wr_omega
+    have hlen : ((L.map (· + d)).take j ++ L.drop j).length = L.length := by simp; wr_omega
+    have hg : ((L.map (· + d)).take j ++ L.drop j)[j]'(by wr_omega) = L[j] := by
       rw [List.getElem_append_right (by simp)]
       simp [Nat.min_eq_left (Nat.le_of_lt hjL)]
-    have hmem : L[j] ∈ L.take cnt := List.mem_iff_getElem.mpr ⟨j, by simp; omega, by simp⟩
+    have hmem : L[j] ∈ L.take cnt := List.mem_iff_getElem.mpr ⟨j, by simp; wr_omega, by simp⟩
     have hxw := hx _ hmem
     sep_step
     rw [hg] at hx_1
     subst hx_1
     sep_step
-    have hset := set_take_append_drop (P := L.map (· + d)) (Y := L) (i := j) (by simp; omega)
+    have hset := set_take_append_drop (P := L.map (· + d)) (Y := L) (i := j) (by simp; wr_omega)
       (by simp) (v := L[j] + d) (by simp)
     rw [hset]
   · sep_run

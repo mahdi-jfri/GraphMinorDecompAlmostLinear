@@ -44,7 +44,7 @@ theorem internalBipGraph_reachable_iff {G : HGraph ℕ ℕ} {A intV : List ℕ} 
     (internalBipGraph A intV es).adj.Reachable i₁ i₂ ↔
       A[i₂]'hi₂ ∈ G.intComp A.toFinset (A[i₁]'hi₁) := by
   classical
-  set B := internalBipGraph A intV es
+  wr_set B := internalBipGraph A intV es
   have hadj_iff : ∀ u v, B.adj.Adj u v ↔
       (∃ (i : ℕ) (hi : i < A.length) (j : ℕ) (hj : j < intV.length), intV[j]'hj ∈ G.inc (A[i]'hi) ∧
         ((u = i ∧ v = A.length + j) ∨ (u = A.length + j ∧ v = i))) := by
@@ -57,7 +57,7 @@ theorem internalBipGraph_reachable_iff {G : HGraph ℕ ℕ} {A intV : List ℕ} 
       rcases hpe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
     · rintro ⟨i, hi, j, hj, hinc, hpe⟩
       refine ⟨?_, (i, A.length + j), hes_rev i hi j hj hinc, ?_⟩
-      · rcases hpe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+      · rcases hpe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
       · rcases hpe with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp
   constructor
   · intro hr
@@ -83,19 +83,19 @@ theorem internalBipGraph_reachable_iff {G : HGraph ℕ ℕ} {A intV : List ℕ} 
           have hbi : u = i ∧ b = A.length + j := by
             rcases hpe1 with h | h
             · exact h
-            · omega
+            · wr_omega
           cases q with
-          | nil => omega
+          | nil => wr_omega
           | @cons _ d _ hbd q' =>
             obtain ⟨i', hi', j', hj', hinc2, hpe2⟩ := (hadj_iff b d).mp hbd
             have hdj : b = A.length + j' ∧ d = i' := by
               rcases hpe2 with h | h
-              · omega
+              · wr_omega
               · exact h
-            have hjj : j = j' := by omega
+            have hjj : j = j' := by wr_omega
             subst hjj
-            have hd_lt : d < A.length := by omega
-            have hrest := ih q' (by simp at hlen; omega) hd_lt hv
+            have hd_lt : d < A.length := by wr_omega
+            have hrest := ih q' (by simp at hlen; wr_omega) hd_lt hv
             have hstep : (G.intAdj A.toFinset).Reachable (A[u]'hu) (A[d]'hd_lt) := by
               by_cases had : A[u]'hu = A[d]'hd_lt
               · rw [had]
@@ -173,7 +173,7 @@ private lemma hgFlatPairs_length (ps : List (ℕ × ℕ)) :
     (hgFlatPairs ps).length = ps.length + ps.length := by
   induction ps with
   | nil => simp [hgFlatPairs]
-  | cons p rest ih => simp [hgFlatPairs, List.flatMap_cons]; omega
+  | cons p rest ih => simp [hgFlatPairs, List.flatMap_cons]; wr_omega
 
 def hgEmitBipEdgeSpec (w : ℕ) :
     Spec (HGLayout × HGState × List ℕ × ℕ × ℕ × List (ℕ × ℕ) × List ℕ) where
@@ -216,8 +216,8 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP)
@@ -245,9 +245,9 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
       have hs_b := hsll0.bounds s hs_in0
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := (hprops0 s hs_in0).2
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vM : S.incV.getD s 0 < vMark.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vM : S.incV.getD s 0 < vMark.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := by
         conv_rhs => rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_iV]
         rfl
@@ -258,20 +258,20 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
         conv_rhs => rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_eiN]
         rfl
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hinv.sll.tail
-      set curEs := prevEs ++ emitBipPairs S.incV vMark done idx
+      wr_set curEs := prevEs ++ emitBipPairs S.incV vMark done idx
       have hlen_curEs : curEs.length ≤ prevEs.length + done.length := by
         simp only [curEs, List.length_append, emitBipPairs, List.length_map]
         have := List.length_filter_le (fun s => decide (1 < vMark.getD (S.incV.getD s 0) 0)) done
-        omega
+        wr_omega
       have hdone_lt : done.length + 1 ≤ (S.toHGraph.inc e).card := by
-        rw [← hcard0, hinv.split, List.length_append, List.length_cons]; omega
+        rw [← hcard0, hinv.split, List.length_append, List.length_cons]; wr_omega
       have hlb := hinv.lenB
       sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
       sep_step; rw [hiV_g] at hv; subst hv
       sep_step; rw [hvM_g] at hmv; subst hmv
       sep_step -- if 1 < mv
       · sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-        set b' := (b.set (curEs.length + curEs.length) idx).set
+        wr_set b' := (b.set (curEs.length + curEs.length) idx).set
           (curEs.length + curEs.length + 1) (vMark.getD (S.incV.getD s 0) 0 - 2)
         have hstep_ep : emitBipPairs S.incV vMark (done ++ [s]) idx =
             emitBipPairs S.incV vMark done idx ++ [(idx, vMark.getD (S.incV.getD s 0) 0 - 2)] := by
@@ -280,7 +280,7 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
         sep_exists (done ++ [s], rest, b', S.incV.getD s 0, vMark.getD (S.incV.getD s 0) 0)
         rw [hgOps_assn_unfold L { S with vMark := vMark }]
         sep_entail
-        · rw [hmCur, hstep_ep, ← List.append_assoc]; simp [curEs]; omega
+        · rw [hmCur, hstep_ep, ← List.append_assoc]; simp [curEs]; wr_omega
         · rw [heiN_g, htail.head_eq]; rfl
         · refine ⟨by rw [hinv.split]; simp, htail.head_eq ▸ htail, by simp [b', hlb], ?_⟩
           rw [hstep_ep, ← List.append_assoc, hgFlatPairs_append]
@@ -288,23 +288,23 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
             List.flatMap_nil, List.append_nil]
           have hpos1 : prevEs.length + (emitBipPairs S.incV vMark done idx).length + 1 +
               (prevEs.length + (emitBipPairs S.incV vMark done idx).length + 1) =
-              (curEs.length + curEs.length) + 1 + 1 := by simp [curEs]; omega
+              (curEs.length + curEs.length) + 1 + 1 := by simp [curEs]; wr_omega
           rw [hpos1, List.take_add_one, List.take_add_one]
           have h1 : b'.take (curEs.length + curEs.length) = b.take (curEs.length + curEs.length) := by
             dsimp only [b']
-            rw [List.take_set_of_le (by omega), List.take_set_of_le (le_refl _)]
+            rw [List.take_set_of_le (by wr_omega), List.take_set_of_le (le_refl _)]
           have h2 : b'[curEs.length + curEs.length]? = some idx := by
             dsimp only [b']
-            rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]
+            rw [List.getElem?_set_ne (by wr_omega), List.getElem?_set_self (by wr_omega)]
           have h3 : b'[curEs.length + curEs.length + 1]? = some (vMark.getD (S.incV.getD s 0) 0 - 2) := by
             dsimp only [b']
-            rw [List.getElem?_set_self (by simp [hlb]; omega)]
+            rw [List.getElem?_set_self (by simp [hlb]; wr_omega)]
           rw [h1, hinv.pref, h2, h3]; simp [hgFlatPairs, List.flatMap_append, List.append_assoc]
       · sep_step; sep_step
         have hstep_ep : emitBipPairs S.incV vMark (done ++ [s]) idx =
             emitBipPairs S.incV vMark done idx := by
           simp only [emitBipPairs, List.filter_append, List.filter_cons,
-            decide_eq_false (by omega : ¬ 1 < vMark.getD (S.incV.getD s 0) 0),
+            decide_eq_false (by wr_omega : ¬ 1 < vMark.getD (S.incV.getD s 0) 0),
             Bool.false_eq_true, ↓reduceIte, List.filter_nil, List.append_nil]
         sep_exists (done ++ [s], rest, b, S.incV.getD s 0, vMark.getD (S.incV.getD s 0) 0)
         rw [hgOps_assn_unfold L { S with vMark := vMark }]
@@ -318,7 +318,7 @@ theorem hgEmitBipEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots e := by simpa using hinv.split.symm
     subst hdone
@@ -413,7 +413,7 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     from (0, S.vMark, 0, 0, 0, 0)
     with ⟨j, vm, v_r, ic_r, i_r, c_r⟩
   · have hj_bo : j < bdOut.length := lt_of_lt_of_le hcond hleB
-    set v₀ := bdOut[j]'hj_bo
+    wr_set v₀ := bdOut[j]'hj_bo
     have hv_in_bd : v₀ ∈ bdOut.take bdLen := hgOps_getElem_mem_take hcond hleB
     have hv_lt : v₀ < S.capV := hltV v₀ (hbdSub v₀ hv_in_bd)
     have htake_succ : bdOut.take (j + 1) = bdOut.take j ++ [v₀] := by
@@ -423,15 +423,15 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; sep_step
     sep_apply (hgOps_assn_unfold L { S with vMark := vm.set v₀ 1 }).symm
     sep_step
-    refine ⟨by omega, by simp [hlm], fun u hu => ?_⟩
+    refine ⟨by wr_omega, by simp [hlm], fun u hu => ?_⟩
     simp only [htake_succ, List.mem_append, List.mem_singleton]
     by_cases huv : u = v₀
-    · subst u; rw [hg_getD_set_self (by omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
+    · subst u; rw [hg_getD_set_self (by wr_omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
     · rw [hg_getD_set_ne (Ne.symm huv), hinv.val u hu]
       by_cases hm : u ∈ bdOut.take j
       · rw [ite_eq_left hm, ite_eq_left (Or.inl hm)]
       · rw [ite_eq_right hm, ite_eq_right (by tauto)]
-  · have hjeq : j = bdLen := by have := hinv.hj; omega
+  · have hjeq : j = bdLen := by have := hinv.hj; wr_omega
     subst j
     sep_step; sep_step
     -- Loop 2: assign `aLen + intCnt + 2` to internal vertices in `vOut[0..vLen-1]`
@@ -444,23 +444,23 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       from (0, vm, [], v_r, c_r)
       with ⟨i, vm₂, intV, v_r2, c_r2⟩
     · have hi_vo : i < vOut.length := lt_of_lt_of_le hcond_1 hleV
-      set v₀ := vOut[i]'hi_vo
+      wr_set v₀ := vOut[i]'hi_vo
       have hv_in : v₀ ∈ vOut.take vLen := hgOps_getElem_mem_take hcond_1 hleV
       have hv_lt : v₀ < S.capV := hltV v₀ hv_in
       have hv_not_prev : v₀ ∉ vOut.take i := by
         intro hm
         obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hm
-        have hk_i : k < i := by rw [List.length_take] at hk; omega
+        have hk_i : k < i := by rw [List.length_take] at hk; wr_omega
         rw [List.getElem_take] at hkeq
         have hinj := List.nodup_iff_injective_getElem.mp hndV
-        have h1 : k < (vOut.take vLen).length := by rw [List.length_take]; omega
-        have h2 : i < (vOut.take vLen).length := by rw [List.length_take]; omega
+        have h1 : k < (vOut.take vLen).length := by rw [List.length_take]; wr_omega
+        have h2 : i < (vOut.take vLen).length := by rw [List.length_take]; wr_omega
         have hfi := hinj (a₁ := ⟨k, h1⟩) (a₂ := ⟨i, h2⟩) (by simpa [v₀] using hkeq)
-        have : k = i := congrArg Fin.val hfi; omega
+        have : k = i := congrArg Fin.val hfi; wr_omega
       have htake_succ : vOut.take (i + 1) = vOut.take i ++ [v₀] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hi_vo, Option.toList_some]
       have hlm2 := hinv_1.lenM
-      have hlt_vm2 : v₀ < vm₂.length := by omega
+      have hlt_vm2 : v₀ < vm₂.length := by wr_omega
       have hvm2_g : vm₂[v₀]'hlt_vm2 = vm₂.getD v₀ 0 := by
         conv_rhs => rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_vm2]
         rfl
@@ -472,12 +472,12 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step; rw [hvm2_g] at hc; subst hc
       sep_step -- if c == 0
       · have hv_not_bd : v₀ ∉ bdOut.take bdLen := fun hbd => by
-          have := hinv_1.at_bd v₀ hbd; omega
+          have := hinv_1.at_bd v₀ hbd; wr_omega
         sep_step; sep_step; sep_step
         sep_apply (hgOps_assn_unfold L { S with vMark := vm₂.set v₀ (aLen + intV.length + 2) }).symm
         sep_step
         sep_exists (i + 1, vm₂.set v₀ (aLen + intV.length + 2), intV ++ [v₀], v₀, vm₂.getD v₀ 0)
-        refine ⟨by omega, by simp [hlm2], ?_, ?_, fun k hk => ?_, fun u hu => ?_, fun u hu hub hun => ?_⟩
+        refine ⟨by wr_omega, by simp [hlm2], ?_, ?_, fun k hk => ?_, fun u hu => ?_, fun u hu hub hun => ?_⟩
         · rw [List.nodup_append]
           refine ⟨hinv_1.nd, List.nodup_singleton v₀, fun x hx y hy heq => ?_⟩
           rw [List.mem_singleton.mp hy] at heq; subst heq
@@ -492,7 +492,7 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
               have hm : v₀ ∈ intV := heq ▸ List.getElem_mem hkl
               rw [hinv_1.intV_eq, List.mem_filter] at hm; exact hv_not_prev hm.1
             rw [hg_getD_set_ne (Ne.symm hne)]; exact hinv_1.at_idx k hkl
-          · have hkeq : k = intV.length := by simp at hk; omega
+          · have hkeq : k = intV.length := by simp at hk; wr_omega
             subst k
             have hget : (intV ++ [v₀])[intV.length]'hk = v₀ := by simp
             rw [hget, hg_getD_set_self hlt_vm2]
@@ -502,17 +502,17 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [hg_getD_set_ne (Ne.symm hun.2)]; exact hinv_1.unseen u hu hub hun.1
       · have hv_in_bd : v₀ ∈ bdOut.take bdLen := by
           by_contra hnot
-          have := hinv_1.unseen v₀ hv_lt hnot hv_not_prev; omega
+          have := hinv_1.unseen v₀ hv_lt hnot hv_not_prev; wr_omega
         sep_step
         sep_apply (hgOps_assn_unfold L { S with vMark := vm₂ }).symm
         sep_step
-        refine ⟨by omega, hlm2, hinv_1.nd, ?_, hinv_1.at_idx, hinv_1.at_bd, fun u hu hub hun => ?_⟩
+        refine ⟨by wr_omega, hlm2, hinv_1.nd, ?_, hinv_1.at_idx, hinv_1.at_bd, fun u hu hub hun => ?_⟩
         · simp only [htake_succ, List.filter_append, List.filter_cons,
             decide_eq_false (show ¬ v₀ ∉ bdOut.take bdLen from not_not.mpr hv_in_bd),
             Bool.false_eq_true, ↓reduceIte, List.filter_nil, List.append_nil, hinv_1.intV_eq]
         · rw [htake_succ, List.mem_append, List.mem_singleton, not_or] at hun
           exact hinv_1.unseen u hu hub hun.1
-    · have hieq : i = vLen := by have := hinv_1.hi; omega
+    · have hieq : i = vLen := by have := hinv_1.hi; wr_omega
       subst i
       sep_run
       · exact hinv_1.nd
@@ -527,7 +527,7 @@ theorem hgMarkInternalVerts_meets {w : ℕ} {p : Program} {f : ℕ}
         fun v hv hnb _ => by rw [hinv.val v hv, ite_eq_right hnb]⟩
   · refine ⟨Nat.zero_le _, hV.len_vMark, fun v hv => ?_⟩
     simp only [List.take_zero, List.not_mem_nil, ↓reduceIte]
-    rw [hV.vMark_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
+    rw [hV.vMark_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; wr_omega),
       List.getElem_replicate]; rfl
 
 /-- **Korhonen, Lemma 3.13 (`lem:alg_internal_comps`)**:
@@ -618,8 +618,8 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
       MinorDecomp.Wram.componentsCost x.1.n x.1.m)) :
     Meets w p f ((hgInternalCompsSpec w).withCost fun x _ => 1700 * edgeSetWork x.2.1.toHGraph x.2.2.1 + 1200) := by
   sep_enter ⟨L, S, A, vOut, bdOut, bipEsBuf⟩ with hV hndA hAsub hcapVOut hcapBOut hcapBip hfitA hdesc hvD hvM heH hiV heiN haP hvOutP hbdOutP hhdrP hbipP htankP
-  set sumInc := (A.map fun e => (S.toHGraph.inc e).card).sum
-  set tankNeed := 3 * (A.length + sumInc) + 1 + 4 * sumInc
+  wr_set sumInc := (A.map fun e => (S.toHGraph.inc e).card).sum
+  wr_set tankNeed := 3 * (A.length + sumInc) + 1 + 4 * sumInc
   have hsum_split : ∀ i ≤ A.length,
       ((A.take i).map fun e => (S.toHGraph.inc e).card).sum +
       ((A.drop i).map fun e => (S.toHGraph.inc e).card).sum = sumInc := fun i _ => by
@@ -656,7 +656,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
       Finset.card_le_card (by rw [hint_set]; exact Finset.sdiff_subset)
     have h3 : (vOut'.take vLen).toFinset.card = vLen := by
       rw [hvOut'_set, hvLen_eq]
-    omega
+    wr_omega
   sep_step; sep_step; sep_step
   -- Loop: emit bipartite edges for `i = 0 .. A.length - 1`
   sep_while (fun (q : ℕ × List (ℕ × ℕ) × List ℕ × ℕ) =>
@@ -674,7 +674,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
     (fun q => A.length - q.1)
     from (0, [], bipEsBuf, 0)
     with ⟨i, es, buf, e_r⟩
-  · set e₀ := A[i]'hcond
+  · wr_set e₀ := A[i]'hcond
     have he₀ : e₀ ∈ S.toHGraph.edges := hAsub e₀ (List.getElem_mem hcond)
     have hdrop_eq : A.drop i = e₀ :: A.drop (i + 1) := List.drop_eq_getElem_cons hcond
     have htake_eq : A.take (i + 1) = A.take i ++ [e₀] := by
@@ -687,23 +687,23 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
     sep_step
     sep_step from (L, S, vMark, e₀, i, es, buf)
     sep_step
-    set newEs := es ++ emitBipPairs S.incV vMark (S.eSlots e₀) i
+    wr_set newEs := es ++ emitBipPairs S.incV vMark (S.eSlots e₀) i
     sep_exists (i + 1, newEs, buf', e₀)
-    · rw [hdrop_eq, List.map_cons, List.sum_cons]; omega
-    · refine ⟨by omega, by rw [‹buf'.length = buf.length›]; exact hlen_b, ?_, by assumption, ?_⟩
+    · rw [hdrop_eq, List.map_cons, List.sum_cons]; wr_omega
+    · refine ⟨by wr_omega, by rw [‹buf'.length = buf.length›]; exact hlen_b, ?_, by assumption, ?_⟩
       · rw [htake_eq, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
         have h1 : (emitBipPairs S.incV vMark (S.eSlots e₀) i).length ≤ (S.eSlots e₀).length := by
           simp only [emitBipPairs, List.length_map]; exact List.length_filter_le _ _
         have ⟨he_lt, ha⟩ := hV.mem_edges_iff.mp he₀
         have h2 : (S.eSlots e₀).length = (S.toHGraph.inc e₀).card := by
           rw [((hV.eSLL e₀ (lt_of_lt_of_le he_lt hV.edgeNext_le)).1 ha).2.1, hV.eSize_eq_card_inc he₀]
-        simp only [newEs, List.length_append]; omega
+        simp only [newEs, List.length_append]; wr_omega
       · rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, ← hinv.es_eq]
         have hgetA : A.getD i 0 = e₀ := by
           rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hcond]; rfl
         rw [hgetA]
   · -- Loop exit: `es` is the full bipartite edge list!
-    have hieq : i = A.length := by have := hinv.hi; omega
+    have hieq : i = A.length := by have := hinv.hi; wr_omega
     subst i
     have htake_all : A.take A.length = A := List.take_length
     have hes_le_sum : es.length ≤ sumInc := by
@@ -727,7 +727,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
         rw [List.mem_filter, decide_eq_true_eq] at hs
         have hek := hAsub (A[k]'hk) (List.getElem_mem hk)
         have ⟨hek_lt, hak⟩ := hV.mem_edges_iff.mp hek
-        set v := S.incV.getD s 0
+        wr_set v := S.incV.getD s 0
         have hv_lt : v < S.capV := (((hV.eSLL (A[k]'hk) (lt_of_lt_of_le hek_lt hV.edgeNext_le)).1 hak).2.2.2 s hs.1).2
         have hv_inc : v ∈ S.toHGraph.inc (A[k]'hk) := by
           simp only [HGState.toHGraph, List.mem_toFinset, List.mem_map]; exact ⟨s, hs.1, rfl⟩
@@ -735,7 +735,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
           rw [← List.mem_toFinset, hvOut'_set]
           exact HGraph.mem_edgeVerts.mpr ⟨A[k]'hk, List.mem_toFinset.mpr (List.getElem_mem hk), hv_inc⟩
         have hv_not_bd : v ∉ bdOut'.take bdLen := fun hbd => by
-          have := hvM_bd v hbd; omega
+          have := hvM_bd v hbd; wr_omega
         have hv_int : v ∈ intV := by
           rw [← List.mem_toFinset, hint_set, Finset.mem_sdiff, List.mem_toFinset, List.mem_toFinset]
           exact ⟨hv_inV, hv_not_bd⟩
@@ -743,7 +743,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
         refine ⟨k, hk, j, hj, ?_, by rw [hjeq]; exact hv_inc⟩
         have hmj := hvM_at j hj
         rw [hjeq] at hmj
-        exact Prod.ext rfl (by omega)
+        exact Prod.ext rfl (by wr_omega)
       · intro k hk j hj hinc
         rw [hinv.es_eq, List.mem_flatMap]
         refine ⟨k, List.mem_range.mpr hk, ?_⟩
@@ -753,12 +753,12 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
         simp only [HGState.toHGraph, List.mem_toFinset, List.mem_map] at hinc
         obtain ⟨s, hs, hvs⟩ := hinc
         have hmj := hvM_at j hj
-        refine ⟨s, List.mem_filter.mpr ⟨hs, decide_eq_true (by rw [hvs, hmj]; omega)⟩, ?_⟩
-        exact Prod.ext rfl (by rw [hvs, hmj]; omega)
-    set Gbip := internalBipGraph A intV es
+        refine ⟨s, List.mem_filter.mpr ⟨hs, decide_eq_true (by rw [hvs, hmj]; wr_omega)⟩, ?_⟩
+        exact Prod.ext rfl (by rw [hvs, hmj]; wr_omega)
+    wr_set Gbip := internalBipGraph A intV es
     have hGbip_valid : Gbip.IsValid := fun p hp => by
       obtain ⟨k, hk, j, hj, rfl, _⟩ := hes_props.1 p hp
-      dsimp only [Gbip, internalBipGraph]; omega
+      dsimp only [Gbip, internalBipGraph]; wr_omega
     sep_step; sep_step
     sep_step from (L, S, vMark, vOut', vLen)
     have hsplit_buf : buf = hgFlatPairs es ++ buf.drop (es.length + es.length) := by
@@ -769,7 +769,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
       rw [hflat_eq]
       unfold Graph.encode encPairs
       simp only [Graph.m, Assn.list_cons]
-      have h2 : bipBuf + 1 + 1 = bipBuf + 2 := by omega
+      have h2 : bipBuf + 1 + 1 = bipBuf + 2 := by wr_omega
       rw [h2]; ac_rfl
     have hbuf_split_assn : Assn.list (bipBuf + 2) buf =
         Assn.list (bipBuf + 2) (hgFlatPairs es) *
@@ -784,8 +784,8 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
     have htank_split : tankNeed + remTank =
         (Gbip.n + 1 + (Gbip.m + Gbip.m) + (Gbip.m + Gbip.m)) +
         ((Gbip.n + Gbip.n) + (tankNeed - (3 * Gbip.n + 1 + 4 * Gbip.m) + remTank)) := by
-      have : Gbip.n ≤ A.length + sumInc := by dsimp only [Gbip, internalBipGraph]; omega
-      dsimp only [tankNeed]; omega
+      have : Gbip.n ≤ A.length + sumInc := by dsimp only [Gbip, internalBipGraph]; wr_omega
+      dsimp only [tankNeed]; wr_omega
     rw [htank_split]
     sep_step from (Gbip, (Gbip.n + Gbip.n) + (tankNeed - (3 * Gbip.n + 1 + 4 * Gbip.m) + remTank))
     sep_apply (show MinorDecomp.Wram.incAssn tankP (tankP + Gbip.n + 1)
@@ -810,17 +810,17 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
       refine Assn.pure_mul_le.mpr fun hCL => ?_
       refine le_trans ?_ (Assn.le_iSup_of compL le_rfl)
       have hlen_cL : A.length ≤ compL.length := by
-        rw [hCL.1]; dsimp only [Gbip, internalBipGraph]; omega
+        rw [hCL.1]; dsimp only [Gbip, internalBipGraph]; wr_omega
       have hlt_cL : ∀ k < A.length, compL.getD k 0 < c := fun k hk =>
-        hCL.2.1 k (by dsimp only [Gbip, internalBipGraph]; omega)
+        hCL.2.1 k (by dsimp only [Gbip, internalBipGraph]; wr_omega)
       have hiff_cL : ∀ i (hi : i < A.length), ∀ j (hj : j < A.length),
           compL.getD i 0 = compL.getD j 0 ↔
             A[j]'hj ∈ S.toHGraph.intComp A.toFinset (A[i]'hi) := fun i hi j hj => by
-        rw [hCL.2.2.1 i (by dsimp only [Gbip, internalBipGraph]; omega)
-          j (by dsimp only [Gbip, internalBipGraph]; omega)]
+        rw [hCL.2.2.1 i (by dsimp only [Gbip, internalBipGraph]; wr_omega)
+          j (by dsimp only [Gbip, internalBipGraph]; wr_omega)]
         exact internalBipGraph_reachable_iff hndA hint_set' hes_props.1 hes_props.2 hi hj
       have hle_cL : ∀ k < A.length, compL.getD k 0 ≤ k := fun k hk =>
-        MinorDecomp.Wram.IsCompLabels.getD_le hCL (by dsimp only [Gbip, internalBipGraph]; omega)
+        MinorDecomp.Wram.IsCompLabels.getD_le hCL (by dsimp only [Gbip, internalBipGraph]; wr_omega)
       rw [Assn.pure_of_holds ⟨hlen_cL, hlt_cL, hle_cL, hiff_cL⟩, one_mul]
     sep_apply (hcomp_elim (tankP + Gbip.n + 1 + (Gbip.m + Gbip.m) + (Gbip.m + Gbip.m)))
     have hcost_mono : MinorDecomp.Wram.incBuildCost Gbip.n Gbip.m +
@@ -828,7 +828,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
         MinorDecomp.Wram.incBuildCost Gbip.n sumInc +
         MinorDecomp.Wram.componentsCost Gbip.n sumInc := by
       dsimp only [MinorDecomp.Wram.incBuildCost, MinorDecomp.Wram.componentsCost]
-      omega
+      wr_omega
     sep_run
     have hcr_nonneg : (0 : ℤ) ≤
         130 * ↑(List.map (fun e ↦ (S.toHGraph.inc e).card + 1) (List.drop A.length A)).sum + 40 * ↑vLen +
@@ -836,7 +836,7 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
           ↑(MinorDecomp.Wram.componentsCost Gbip.n sumInc) + 200 - 14 - ↑(40 * vLen + 40) - 5 -
           ↑(MinorDecomp.Wram.incBuildCost Gbip.n Gbip.m) - 4 -
           ↑(MinorDecomp.Wram.componentsCost Gbip.n Gbip.m) - 18 := by
-      omega
+      wr_omega
     exact Assn.NoDebt.le_gc (Assn.NoDebt.mul (Assn.noDebt_credits hcr_nonneg)
       (Assn.NoDebt.mul (Assn.noDebt_list _ _) (Assn.NoDebt.mul (Assn.noDebt_list _ _)
         (Assn.NoDebt.mul (Assn.noDebt_list _ _)
@@ -846,12 +846,12 @@ theorem hgInternalComps_meets {w : ℕ} {p : Program}
     have hlen_le := hgOps_len_le_edgeSetWork S.toHGraph A
     have hinc_c : MinorDecomp.Wram.incBuildCost (A.length + intV.length) sumInc ≤
         200 * (A.length + sumInc) + 200 * sumInc + 200 := by
-      dsimp only [MinorDecomp.Wram.incBuildCost]; omega
+      dsimp only [MinorDecomp.Wram.incBuildCost]; wr_omega
     have hcomp_c : MinorDecomp.Wram.componentsCost (A.length + intV.length) sumInc ≤
         170 * (A.length + sumInc) + 90 * sumInc + 100 := by
-      dsimp only [MinorDecomp.Wram.componentsCost]; omega
+      dsimp only [MinorDecomp.Wram.componentsCost]; wr_omega
     simp only [edgeSetWork, List.drop_zero] at hsum_le hlen_le ⊢
-    omega
+    wr_omega
   · refine ⟨Nat.zero_le _, rfl, by simp, by simp [hgFlatPairs], by simp⟩
 
 /-! ## Bundled deterministic module `hgOpsMod` (Korhonen, Lemmas 3.9–3.13) -/

@@ -57,7 +57,7 @@ private lemma c1h_free2 (a m n : ℕ) :
 
 private lemma c1h_free_split (a k n r : ℕ) :
     Assn.free a (k + n + 100 + r) = Assn.free a (k + r) * Assn.free (a + (k + r)) (n + 100) := by
-  rw [show k + n + 100 + r = (k + r) + (n + 100) by omega, c1h_free2]
+  rw [show k + n + 100 + r = (k + r) + (n + 100) by wr_omega, c1h_free2]
 
 /-- `l131HeightProc` meets `wallHeightSpec`, given the pairing and the evaluator of
 `l131HeightOfPair`. -/
@@ -76,7 +76,7 @@ public theorem l131HeightProc_meets {w : ℕ} {p : Program} {f pairP constP : �
   sep_step from (Nat.pair q σ, rem)
   sep_step
   dsimp only [l131HeightCost]
-  omega
+  wr_omega
 
 /-- The time `l131HeightCost T_D` is computable when `T_D` is. -/
 theorem l131HeightCost_computable {T_D : ℕ → ℕ} (hT : Computable T_D) :

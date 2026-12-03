@@ -151,19 +151,19 @@ public lemma refGraftBfsOrdModel_spec {V : Type*} [Fintype V] [DecidableEq V]
     | zero => intro _; rfl
     | succ k ih =>
       intro hk
-      have hk_lt : k < F.card := by omega
-      have hprev := ih (by omega)
+      have hk_lt : k < F.card := by wr_omega
+      have hprev := ih (by wr_omega)
       dsimp only [refGraftBfsOrdModel, refGraftBfsOrdStepModel, refGraftBfsPrefixIter, refGraftBfsPrefixStep]
       rw [hprev, refGraftBfsPrefixIter_head, Nat.zero_add]
-      set rk := refGraftBfsPrefixIter cap leftL rightL inFL k 0 1 (topOrd0.set 0 (nid D.tree.root))
-      set u := rk.2.2.getD k 0
+      wr_set rk := refGraftBfsPrefixIter cap leftL rightL inFL k 0 1 (topOrd0.set 0 (nid D.tree.root))
+      wr_set u := rk.2.2.getD k 0
       -- Show `u = nid x` for some `x ∈ F` using `refGraftBfsPrefixIter_prefix_eq` and `hmem`
       have hst_k := hsteps k hk_lt
       have hq0_len : (topOrd0.set 0 (nid D.tree.root)).length = topOrd0.length := List.length_set
       have hu_eq_fin : (refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1
             (topOrd0.set 0 (nid D.tree.root))).2.2.getD k 0 = u :=
         refGraftBfsPrefixIter_prefix_eq cap leftL rightL inFL (topOrd0.set 0 (nid D.tree.root))
-          k (by rw [hq0_len]; exact le_trans hst_k.2.1 htopL) k hst_k.1 F.card (by omega)
+          k (by rw [hq0_len]; exact le_trans hst_k.2.1 htopL) k hst_k.1 F.card (by wr_omega)
           (by rw [hq0_len, hfin]; exact htopL)
       have hu_mem : u ∈ (refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1
           (topOrd0.set 0 (nid D.tree.root))).2.2.take F.card := by
@@ -171,11 +171,11 @@ public lemma refGraftBfsOrdModel_spec {V : Type*} [Fintype V] [DecidableEq V]
         have hlenF : (refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1
             (topOrd0.set 0 (nid D.tree.root))).2.2.length = topOrd0.length := by
           rw [refGraftBfsPrefixIter_length, hq0_len]
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         have : (refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1
-            (topOrd0.set 0 (nid D.tree.root))).2.2[k]'(by omega) =
+            (topOrd0.set 0 (nid D.tree.root))).2.2[k]'(by wr_omega) =
             ((refGraftBfsPrefixIter cap leftL rightL inFL F.card 0 1
-              (topOrd0.set 0 (nid D.tree.root))).2.2.take F.card)[k]'(by rw [List.length_take]; omega) := by
+              (topOrd0.set 0 (nid D.tree.root))).2.2.take F.card)[k]'(by rw [List.length_take]; wr_omega) := by
           rw [List.getElem_take]
         rw [this]; exact List.getElem_mem _
       obtain ⟨x, hxF, hxu⟩ := (hmem u).mp hu_mem
@@ -191,7 +191,7 @@ public lemma refGraftBfsOrdModel_spec {V : Type*} [Fintype V] [DecidableEq V]
         · rintro ⟨hc, hinf1⟩
           obtain ⟨y, rfl, hyp⟩ := hcy hc
           have hyF : y ∈ F := by
-            by_contra hyNF; rw [hinF y] at hinf1; simp only [hyNF, ↓reduceIte] at hinf1; omega
+            by_contra hyNF; rw [hinF y] at hinf1; simp only [hyNF, ↓reduceIte] at hinf1; wr_omega
           exact ⟨hc, hblk_in y hyF⟩
       have hlc_iff : (leftL.getD u cap < cap ∧ inBlk.getD (leftL.getD u cap) 0 = 0) ↔
           (leftL.getD u cap < cap ∧ inFL.getD (leftL.getD u cap) 0 = 1) :=
@@ -230,7 +230,7 @@ public lemma refGraftBfsOrdModel_spec {V : Type*} [Fintype V] [DecidableEq V]
     dsimp only [refGraftBfsOrdModel, refGraftBfsOrdStepModel] at hstep1
     rw [hkeq] at hstep1
     simp only [h1, and_self, ↓reduceIte] at hstep1
-    split_ifs at hstep1 <;> dsimp only at hstep1 <;> omega
+    split_ifs at hstep1 <;> dsimp only at hstep1 <;> wr_omega
   · intro h2
     have hstep1 : (refGraftBfsOrdModel cap leftL rightL inBlk (k + 1) (1, topOrd0.set 0 (nid D.tree.root))).1 ≤ F.card := by
       rw [hk1eq]; exact hs.2.2.1
@@ -240,8 +240,8 @@ public lemma refGraftBfsOrdModel_spec {V : Type*} [Fintype V] [DecidableEq V]
         (topOrd0.set 0 (nid D.tree.root))).2.2.getD k 0) cap < cap ∧
         inBlk.getD (leftL.getD ((refGraftBfsPrefixIter cap leftL rightL inFL k 0 1
         (topOrd0.set 0 (nid D.tree.root))).2.2.getD k 0) cap) 0 = 0
-    · simp only [h1, h2, and_self, ↓reduceIte] at hstep1 ⊢; omega
-    · simp only [h1, h2, and_self, ↓reduceIte] at hstep1 ⊢; omega
+    · simp only [h1, h2, and_self, ↓reduceIte] at hstep1 ⊢; wr_omega
+    · simp only [h1, h2, and_self, ↓reduceIte] at hstep1 ⊢; wr_omega
 
 end RefGraftBfsOrdBridge
 
@@ -274,13 +274,13 @@ public lemma refGraft_computeDepths_spec {V : Type*} [Fintype V] [DecidableEq V]
   have hinv : ∀ k ≤ order.length, ∀ i < k, ∀ x : V, order.getD i 0 = nid x →
       (computeDepthsModel cap order parList dep0 k).getD (nid x) 0 = D.tree.depth x := by
     intro k; induction k with
-    | zero => intro _ _ h; omega
+    | zero => intro _ _ h; wr_omega
     | succ k ih =>
       intro hk i hi x hix
       have hlen_k : (computeDepthsModel cap order parList dep0 k).length = cap := by
         rw [computeDepthsModel_length, hdepL]
       have hk_mem : order.getD k 0 ∈ order := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
       obtain ⟨y, hyF, hyk⟩ := (hmem _).mp hk_mem
       have hy_lt : nid y < cap := hlt y
       have hx_lt : nid x < cap := hlt x
@@ -301,20 +301,20 @@ public lemma refGraft_computeDepths_spec {V : Type*} [Fintype V] [DecidableEq V]
         | some p =>
           rw [hp] at hpx; dsimp only at hpx
           have hp_lt : nid p < cap := hlt p
-          rw [hpx]; simp only [show nid p ≠ cap by omega, ↓reduceIte]
+          rw [hpx]; simp only [show nid p ≠ cap by wr_omega, ↓reduceIte]
           have hpF : p ∈ F := hpref x hyF p hp
           have hp_mem : nid p ∈ order := (hmem _).mpr ⟨p, hpF, rfl⟩
           obtain ⟨j, hj, hjp⟩ := List.mem_iff_getElem.mp hp_mem
           have hjp' : order.getD j 0 = nid p := by rw [List.getD_eq_getElem _ _ hj]; exact hjp
-          have hjk : j < i := htopDown j i hj (by omega) p x hjp' hix hp
-          rw [ih (by omega) j hjk p hjp', D.tree.depth_eq_succ_of_parent hp]
+          have hjk : j < i := htopDown j i hj (by wr_omega) p x hjp' hix hp
+          rw [ih (by wr_omega) j hjk p hjp', D.tree.depth_eq_succ_of_parent hp]
       · have hne : nid y ≠ nid x := fun he => by
-          have hg1 : order[i]'(by omega) = nid x := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hix
-          have hg2 : order[k]'(by omega) = nid y := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hyk.symm
+          have hg1 : order[i]'(by wr_omega) = nid x := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hix
+          have hg2 : order[k]'(by wr_omega) = nid y := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hyk.symm
           exact hik ((List.Nodup.getElem_inj_iff hnd).mp (hg1.trans (he.symm.trans hg2.symm)))
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen_k]; exact hx_lt),
           List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by rw [hlen_k]; exact hx_lt)]
-        exact ih (by omega) i (by omega) x hix
+        exact ih (by wr_omega) i (by wr_omega) x hix
   refine ⟨hinv, fun i hi => ?_⟩
   have hi_mem : order[i]'hi ∈ order := List.getElem_mem hi
   obtain ⟨y, hyF, hyi⟩ := (hmem _).mp hi_mem
@@ -325,7 +325,7 @@ public lemma refGraft_computeDepths_spec {V : Type*} [Fintype V] [DecidableEq V]
   cases hp : D.tree.parent y with
   | none =>
     rw [hp] at hpy; dsimp only at hpy
-    intro hlt_cap; rw [hpy] at hlt_cap; omega
+    intro hlt_cap; rw [hpy] at hlt_cap; wr_omega
   | some p =>
     rw [hp] at hpy; dsimp only at hpy
     intro _
@@ -350,14 +350,14 @@ public lemma refGraft_computeDepths_spec {V : Type*} [Fintype V] [DecidableEq V]
           have hj'p' : order.getD j' 0 = nid pw := by rw [List.getD_eq_getElem _ _ hj']; exact hj'p
           have hj'lt : j' < m := htopDown j' m hj' hm pw w hj'p' hmw hpw
           rw [D.tree.depth_eq_succ_of_parent hpw]
-          have := ihm j' hj'lt hj' pw hj'p'; omega
+          have := ihm j' hj'lt hj' pw hj'p'; wr_omega
     have hlen_le : order.length ≤ Fintype.card V := by
       rw [← List.toFinset_card_of_nodup hnd]
       have hsub : order.toFinset ⊆ Finset.univ.image nid := fun s hs => by
         obtain ⟨w, _, rfl⟩ := (hmem s).mp (List.mem_toFinset.mp hs)
         exact Finset.mem_image.mpr ⟨w, Finset.mem_univ w, rfl⟩
       exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by rw [Finset.card_univ]))
-    have := hdep_le_i i hi y hyi'; omega
+    have := hdep_le_i i hi y hyi'; wr_omega
 
 /-- Bottom-up `refGraftUpdateHeightsModel` on `ord` (`Nodup`, bottom-up listing of prefix `F`),
 starting from `h0` already exact on all kept nodes `y ∉ F`, sets `height'[nid y] = D.tree.height y`
@@ -390,16 +390,16 @@ public lemma refGraft_updateHeights_spec {V : Type*} [Fintype V] [DecidableEq V]
       (∀ x : V, x ∉ F → hK.getD (nid x) 0 = D.tree.height x) ∧
       (∀ i < k, ∀ x : V, ordL.getD i 0 = nid x → hK.getD (nid x) 0 = D.tree.height x) := by
     intro k; induction k with
-    | zero => intro _; exact ⟨hh0_kept, fun _ h => by omega⟩
+    | zero => intro _; exact ⟨hh0_kept, fun _ h => by wr_omega⟩
     | succ k ih =>
       intro hk
-      obtain ⟨ih_kept, ih_done⟩ := ih (by omega)
-      set hPrev := refGraftUpdateHeightsModel cap ordL leftL rightL k h0
+      obtain ⟨ih_kept, ih_done⟩ := ih (by wr_omega)
+      wr_set hPrev := refGraftUpdateHeightsModel cap ordL leftL rightL k h0
       have hhL : hPrev.length = cap := by
         dsimp only [hPrev]; rw [refGraftUpdateHeightsModel_length, hh0L]
       have hk_mem : ordL.getD k 0 ∈ ordL.take kNew := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
-        have : ordL[k]'(by omega) = (ordL.take kNew)[k]'(by rw [List.length_take]; omega) := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
+        have : ordL[k]'(by wr_omega) = (ordL.take kNew)[k]'(by rw [List.length_take]; wr_omega) := by
           rw [List.getElem_take]
         rw [this]; exact List.getElem_mem _
       obtain ⟨u, huF, huk⟩ := (hmem _).mp hk_mem
@@ -410,17 +410,17 @@ public lemma refGraft_updateHeights_spec {V : Type*} [Fintype V] [DecidableEq V]
         · have hc_mem : nid c ∈ ordL.take kNew := (hmem _).mpr ⟨c, hcF, rfl⟩
           obtain ⟨j, hj, hjc⟩ := List.mem_iff_getElem.mp hc_mem
           rw [List.length_take] at hj
-          have hj_lt : j < kNew := by omega
+          have hj_lt : j < kNew := by wr_omega
           have hjc' : ordL.getD j 0 = nid c := by
-            rw [List.getD_eq_getElem _ _ (by omega), ← hjc, List.getElem_take]
-          have hjk : j < k := hbotUp j k hj_lt (by omega) c u hjc' huk.symm hcu
+            rw [List.getD_eq_getElem _ _ (by wr_omega), ← hjc, List.getElem_take]
+          have hjk : j < k := hbotUp j k hj_lt (by wr_omega) c u hjc' huk.symm hcu
           exact ih_done j hjk c hjc'
         · exact ih_kept c hcF
       -- Show `max hl hr + 1 = D.tree.height u`!
-      set lc := leftL.getD (nid u) cap
-      set rc := rightL.getD (nid u) cap
-      set hl := if lc < cap then hPrev.getD lc 0 else 0
-      set hr := if rc < cap then hPrev.getD rc 0 else 0
+      wr_set lc := leftL.getD (nid u) cap
+      wr_set rc := rightL.getD (nid u) cap
+      wr_set hl := if lc < cap then hPrev.getD lc 0 else 0
+      wr_set hr := if rc < cap then hPrev.getD rc 0 else 0
       have hmax_eq : max hl hr + 1 = D.tree.height u := by
         by_cases hch0 : D.tree.children u = ∅
         · have hlc_ge : ¬ lc < cap := fun hltc => by
@@ -484,22 +484,22 @@ public lemma refGraft_updateHeights_spec {V : Type*} [Fintype V] [DecidableEq V]
           subst hxu
           rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hhL]; exact hlt x), List.getElem_set_self]
         · have hne : nid u ≠ nid x := fun he => by
-            have hg1 : (ordL.take kNew)[i]'(by rw [List.length_take]; omega) = nid x := by
-              rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by omega)]; exact hix
-            have hg2 : (ordL.take kNew)[k]'(by rw [List.length_take]; omega) = nid u := by
-              rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by omega)]; exact huk.symm
+            have hg1 : (ordL.take kNew)[i]'(by rw [List.length_take]; wr_omega) = nid x := by
+              rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hix
+            have hg2 : (ordL.take kNew)[k]'(by rw [List.length_take]; wr_omega) = nid u := by
+              rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact huk.symm
             exact hik ((List.Nodup.getElem_inj_iff hnd).mp (hg1.trans (he.symm.trans hg2.symm)))
           rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hhL]; exact hlt x),
             List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by rw [hhL]; exact hlt x)]
-          exact ih_done i (by omega) x hix
+          exact ih_done i (by wr_omega) x hix
   refine ⟨hinv, fun i hi => ?_⟩
   have hi_mem : ordL.getD i 0 ∈ ordL.take kNew := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have : ordL[i]'(by omega) = (ordL.take kNew)[i]'(by rw [List.length_take]; omega) := by
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have : ordL[i]'(by wr_omega) = (ordL.take kNew)[i]'(by rw [List.length_take]; wr_omega) := by
       rw [List.getElem_take]
     rw [this]; exact List.getElem_mem _
   obtain ⟨u, _, hui⟩ := (hmem _).mp hi_mem
-  rw [← hui, (hinv (i + 1) (by omega)).2 i (Nat.lt_succ_self i) u hui.symm]
+  rw [← hui, (hinv (i + 1) (by wr_omega)).2 i (Nat.lt_succ_self i) u hui.symm]
   have hsz_le : D.tree.size u ≤ Fintype.card V := Finset.card_le_univ _
   exact le_trans (D.tree.height_le_size u) (le_trans hsz_le hcard_le)
 
@@ -582,7 +582,7 @@ public lemma refGraft_updateTopList_spec {V' : Type*} [Fintype V'] [DecidableEq 
       (updateTopListModel cap nodes parList bagOf top0 nodes.length).getD u 0 =
         nid' (D'.topNode hD' (Finset.mem_range.mpr hu)) := by
   intro u hu
-  set yTop := D'.topNode hD' (Finset.mem_range.mpr hu)
+  wr_set yTop := D'.topNode hD' (Finset.mem_range.mpr hu)
   have hstep : ∀ k ≤ nodes.length,
       (updateTopListModel cap nodes parList bagOf top0 k).getD u 0 =
         if nid' yTop ∈ nodes.take k then nid' yTop else top0.getD u 0 := by
@@ -590,7 +590,7 @@ public lemma refGraft_updateTopList_spec {V' : Type*} [Fintype V'] [DecidableEq 
     | zero => intro _; simp [updateTopListModel]
     | succ k ih =>
       intro hk
-      have hk_lt : k < nodes.length := by omega
+      have hk_lt : k < nodes.length := by wr_omega
       have hlen_k : (updateTopListModel cap nodes parList bagOf top0 k).length = n := by
         rw [updateTopListModel_length, htop0L]
       have hk_mem : nodes.getD k 0 ∈ nodes := by
@@ -619,7 +619,7 @@ public lemma refGraft_updateTopList_spec {V' : Type*} [Fintype V'] [DecidableEq 
           exact updateTopOneModel_correct hD' y hlen_k hu
         · -- When `parent y = none`, `hasParent = false`, so `bpList` is irrelevant!
           have hlen_sort : ((D'.bag y).sort (· ≤ ·)).length = (D'.bag y).card := Finset.length_sort _
-          rw [updateTopOneModel_getD (by omega) (Finset.sort_nodup _ _) (by rw [hlen_sort]),
+          rw [updateTopOneModel_getD (by wr_omega) (Finset.sort_nodup _ _) (by rw [hlen_sort]),
             ← hlen_sort, List.take_length, hnone]
           have hiff : (u ∈ (D'.bag y).sort (· ≤ ·) ∧ (false = false ∨
               u ∉ (bagOf (parList.getD (nid' y) cap)).sort (· ≤ ·))) ↔ y = yTop := by
@@ -627,7 +627,7 @@ public lemma refGraft_updateTopList_spec {V' : Type*} [Fintype V'] [DecidableEq 
             have hpn : D'.tree.parent y = none := Option.isNone_iff_eq_none.mp (Option.isSome_eq_false_iff.mp hnone)
             simp [hpn]
           split_ifs <;> first | rfl | (exfalso; exact ‹¬ _› (hiff.mpr ‹_›)) | (exfalso; exact ‹¬ _› (hiff.mp ‹_›))
-      rw [hupd, ih (by omega)]
+      rw [hupd, ih (by wr_omega)]
       have htake : nodes.take (k + 1) = nodes.take k ++ [nid' y] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some,
           ← List.getD_eq_getElem _ 0 hk_lt, ← hyk]

@@ -50,11 +50,11 @@ def dynWsNeed (M k numColors : ℕ) (φ : MSO2Formula numColors) (n : ℕ) : ℕ
 
 theorem dynInitSpace_le_dynWsNeed (M k numColors : ℕ) (φ : MSO2Formula numColors) (n : ℕ) :
     dynInitSpace M k numColors φ n ≤ dynWsNeed M k numColors φ n := by
-  unfold dynWsNeed; omega
+  unfold dynWsNeed; wr_omega
 
 theorem dynOpsWsBound_le_dynWsNeed (M k numColors : ℕ) (φ : MSO2Formula numColors) (n : ℕ) :
     dynOpsWsBound M k numColors φ n ≤ dynWsNeed M k numColors φ n := by
-  unfold dynWsNeed dynInitWsExtra; dsimp only; omega
+  unfold dynWsNeed dynInitWsExtra; dsimp only; wr_omega
 
 end DynWsNeed
 
@@ -176,10 +176,10 @@ theorem mkInitDynHdr_packedAt {M k numColors Q n b pWitAcc hpComp1 : ℕ}
     exact dynScrZero_le_dynInitScrSize hM k n
   have hpar_le : b ≤ h.pScr + h.scrSize := by
     have : hpComp1 ≤ h.pScr + h.scrSize := by
-      dsimp only [h, mkInitDynHdr]; omega
-    omega
-  refine ⟨by change b + 36 ≤ pWitAcc; omega, by change pWitAcc + Q ≤ hpComp1; exact hhi,
-    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl, hzero, by omega⟩
+      dsimp only [h, mkInitDynHdr]; wr_omega
+    wr_omega
+  refine ⟨by change b + 36 ≤ pWitAcc; wr_omega, by change pWitAcc + Q ≤ hpComp1; exact hhi,
+    rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_, rfl, hzero, by wr_omega⟩
   dsimp only [h, mkInitDynHdr, dynWitCtxWords]
 
 end DynInitProc
@@ -212,27 +212,27 @@ theorem dynInit_free_split {M k numColors n S r hp : ℕ} (φ : MSO2Formula numC
       Assn.free hpComp1 (dynInitArraysWords M k numColors φ n) *
       Assn.free vEnd r * Assn.free (vEnd + r) (S - dynInitSpace M k numColors φ n) := by
   dsimp only
-  set b := hp + 1
-  set ell := dynEllAut k
-  set wComp := compileWitHeapNeed ell numColors φ
-  set wArr := dynInitArraysWords M k numColors φ n
+  wr_set b := hp + 1
+  wr_set ell := dynEllAut k
+  wr_set wComp := compileWitHeapNeed ell numColors φ
+  wr_set wArr := dynInitArraysWords M k numColors φ n
   have hsp : dynInitSpace M k numColors φ n = 36 + 4 + wComp + wArr := rfl
   have htot : 1 + S + r =
       ((((((((1 + 15) + 11) + 10) + 4) + (wComp + 0)) + wArr) + r) +
-        (S - dynInitSpace M k numColors φ n)) := by omega
+        (S - dynInitSpace M k numColors φ n)) := by wr_omega
   rw [htot]
   simp only [free_split_both]
   have h0 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list]
   have ha1 : hp + 1 = b := rfl
-  have ha2 : hp + (1 + 15) = b + 15 := by omega
-  have ha3 : hp + (1 + 15 + 11) = b + 26 := by omega
-  have ha4 : hp + (1 + 15 + 11 + 10) = b + 36 := by omega
-  have ha5 : hp + (1 + 15 + 11 + 10 + 4) = b + 40 := by omega
-  have ha6 : hp + (1 + 15 + 11 + 10 + 4 + (wComp + 0)) = b + 40 + wComp := by omega
+  have ha2 : hp + (1 + 15) = b + 15 := by wr_omega
+  have ha3 : hp + (1 + 15 + 11) = b + 26 := by wr_omega
+  have ha4 : hp + (1 + 15 + 11 + 10) = b + 36 := by wr_omega
+  have ha5 : hp + (1 + 15 + 11 + 10 + 4) = b + 40 := by wr_omega
+  have ha6 : hp + (1 + 15 + 11 + 10 + 4 + (wComp + 0)) = b + 40 + wComp := by wr_omega
   have ha7 : hp + (1 + 15 + 11 + 10 + 4 + (wComp + 0) + wArr) =
-      b + dynInitSpace M k numColors φ n := by omega
+      b + dynInitSpace M k numColors φ n := by wr_omega
   have ha8 : hp + (1 + 15 + 11 + 10 + 4 + (wComp + 0) + wArr + r) =
-      b + dynInitSpace M k numColors φ n + r := by omega
+      b + dynInitSpace M k numColors φ n + r := by wr_omega
   rw [h0, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
@@ -286,12 +286,12 @@ theorem dynInit_arrays_split {M k numColors n pWitAcc hpComp1 : ℕ}
       Assn.list h.pScr (List.replicate (dynScrZeroWords h) 0) *
       Assn.block (h.pScr + dynScrZeroWords h) (h.scrSize - dynScrZeroWords h) := by
   intro ell A σ Q
-  set wCtx := 8 + n + σ * 2 * Q * Q
+  wr_set wCtx := 8 + n + σ * 2 * Q * Q
   have hzero_le : dynScrZeroWords h ≤ h.scrSize := by
     rw [hh_eq]
     change 2 * (n + dynCap M k n) ≤ dynInitScrSize M k n
     exact dynScrZero_le_dynInitScrSize hM k n
-  have hscr_sum : h.scrSize = dynScrZeroWords h + (h.scrSize - dynScrZeroWords h) := by omega
+  have hscr_sum : h.scrSize = dynScrZeroWords h + (h.scrSize - dynScrZeroWords h) := by wr_omega
   have hlen : dynInitArraysWords M k numColors φ n =
       h.cap + h.cap + h.cap + h.cap + h.cap * h.B + h.cap * (dynBagCap k * dynBagCap k) +
       h.cap + h.cap + h.cap + h.cap + n + h.cap * h.Scl + h.cap * h.Swit + 2 +
@@ -300,7 +300,7 @@ theorem dynInit_arrays_split {M k numColors n pWitAcc hpComp1 : ℕ}
         h.cap + h.cap + h.cap + h.cap + h.cap * h.B + h.cap * (dynBagCap k * dynBagCap k) +
         h.cap + h.cap + h.cap + h.cap + n + h.cap * h.Scl + h.cap * h.Swit + 2 +
         wCtx + h.cap + h.scrSize := by rw [hh_eq]; rfl
-    rw [h1, hscr_sum]; omega
+    rw [h1, hscr_sum]; wr_omega
   rw [hlen]
   simp only [free_split_both]
   have hp0 : hpComp1 = h.pPar := by rw [hh_eq]; rfl
@@ -355,9 +355,9 @@ theorem dynInit_gap1_join {b pAccOut q0 q1 q2 q3 : ℕ} (hlo : b + 40 ≤ pAccOu
   have h1 : Assn.list (b + 36) [q0, q1, q2, q3] ≤ Assn.block (b + 36) 4 :=
     Assn.list_le_block rfl
   refine le_trans (Assn.mul_le_mul_of_le h1 le_rfl) (le_of_eq ?_)
-  have hadd : b + 40 = (b + 36) + 4 := by omega
+  have hadd : b + 40 = (b + 36) + 4 := by wr_omega
   rw [hadd, ← Assn.block_add]
-  exact congrArg (Assn.block (b + 36)) (by omega)
+  exact congrArg (Assn.block (b + 36)) (by wr_omega)
 
 theorem dynInit_gap2_le {numColors k M n pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors} (h : DynHdr)
@@ -373,7 +373,7 @@ theorem dynInit_gap2_le {numColors k M n pAccOut hpComp1 : ℕ}
   have hpPar_eq : h.pPar = hpComp1 := by rw [hh_eq]; rfl
   have hlen : (encodeWitDelta A).length = h.pPar - (h.pWitAcc + h.Q) := by
     rw [encodeWitDelta_length A, hpPar_eq, hpAcc_eq, hQ_eq, hhp]
-    unfold dtaTableWords; dsimp only [A]; simp only [pow_one]; omega
+    unfold dtaTableWords; dsimp only [A]; simp only [pow_one]; wr_omega
   rw [hpAcc_eq, hQ_eq]
   exact Assn.list_le_block (by rw [← hpAcc_eq, ← hQ_eq]; exact hlen)
 
@@ -464,7 +464,7 @@ theorem dynInit_final_join {M k numColors n b pAccOut hpComp1 : ℕ}
   intro v a
   have hk_eq : h.k = k := by rw [hh_eq]; rfl
   have hg3 : Assn.block (h.pScr + h.scrSize) (b + (v - b) - (h.pScr + h.scrSize)) = 1 := by
-    have h0 : b + (v - b) - (h.pScr + h.scrSize) = 0 := by omega
+    have h0 : b + (v - b) - (h.pScr + h.scrSize) = 0 := by wr_omega
     rw [h0]
     unfold Assn.block
     apply le_antisymm
@@ -505,16 +505,16 @@ theorem dynInitWsFacts_of_pre {ws M B_Mk k numColors n hp S r : ℕ}
   have hcap_ge : 4 ≤ dynCap M k n := dynCap_pos M k n
   have hB_ge : 19 ≤ dynBagCap k := dynBagCap_ge_19 k
   have hB2_le : dynBagCap k * dynBagCap k ≤ dynCap M k n * (dynBagCap k * dynBagCap k) :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  have hScl_le : dynScl k ≤ dynCap M k n * dynScl k := Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hScl_le : dynScl k ≤ dynCap M k n * dynScl k := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hSwit_le : dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates ≤
       dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hArr_ge :
       dynInitScrSize M k n + dynCap M k n + dynScl k +
         dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
         dynBagCap k * dynBagCap k ≤ dynInitArraysWords M k numColors φ n := by
-    unfold dynInitArraysWords; dsimp only; omega
+    unfold dynInitArraysWords; dsimp only; wr_omega
   have hsp_eq : dynInitSpace M k numColors φ n =
       36 + 4 + compileWitHeapNeed (dynEllAut k) numColors φ +
       dynInitArraysWords M k numColors φ n := rfl
@@ -529,11 +529,11 @@ theorem dynInitWsFacts_of_pre {ws M B_Mk k numColors n hp S r : ℕ}
     unfold compileWitWsNeed; dsimp only
     have : 0 ≤ 3 ^ (dynEllAut k + 1) := Nat.zero_le _
     have : 0 ≤ 2 ^ numColors := Nat.zero_le _
-    omega
+    wr_omega
   have h18_lt : 18 * k + 18 < dynBagCap k * dynBagCap k := by
     have : dynBagCap k = 18 * k + 19 := rfl
-    nlinarith
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    wr_nlinarith
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 theorem dynInit_hdrPtrs1_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
@@ -545,17 +545,17 @@ theorem dynInit_hdrPtrs1_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
   have h1 : (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pTop ≤
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pScr +
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).scrSize := by
-    dsimp only [mkInitDynHdr]; omega
+    dsimp only [mkInitDynHdr]; wr_omega
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
   have h3 : 64 ≤ dynOpsWsBound M k numColors φ n := by
     unfold dynOpsWsBound; dsimp only
     have : 0 ≤ 2 ^ numColors := Nat.zero_le _
     have : 0 ≤ 3 ^ dynBagCap k := Nat.zero_le _
-    omega
+    wr_omega
   have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; omega
-  omega
+    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
+  wr_omega
 
 theorem dynInit_hdrPtrs2_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
@@ -569,15 +569,15 @@ theorem dynInit_hdrPtrs2_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
   have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; omega
+    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
   have h5 : 2 ^ numColors + 3 ^ dynBagCap k +
       treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
         (witnessDTA (dynEllAut k) numColors φ).numStates *
         (witnessDTA (dynEllAut k) numColors φ).numStates + 64 ≤
       dynOpsWsBound M k numColors φ n := by
-    unfold dynOpsWsBound; dsimp only; omega
+    unfold dynOpsWsBound; dsimp only; wr_omega
   dsimp only at h2 ⊢
-  omega
+  wr_omega
 
 theorem dynInit_ctxs_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
@@ -591,28 +591,28 @@ theorem dynInit_ctxs_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
   have hcap_ge : 4 ≤ dynCap M k n := dynCap_pos M k n
   have hSwit_le : dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates ≤
       dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have h1 : (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pWitCtx +
       (8 + n + treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
         (witnessDTA (dynEllAut k) numColors φ).numStates *
         (witnessDTA (dynEllAut k) numColors φ).numStates) ≤
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pScr +
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).scrSize := by
-    dsimp only [mkInitDynHdr]; omega
+    dsimp only [mkInitDynHdr]; wr_omega
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
   have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; omega
+    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
   have h5 : dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
       2 ^ numColors + 3 ^ dynBagCap k +
       treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
         (witnessDTA (dynEllAut k) numColors φ).numStates *
         (witnessDTA (dynEllAut k) numColors φ).numStates + 64 ≤
       dynOpsWsBound M k numColors φ n := by
-    unfold dynOpsWsBound; dsimp only; omega
+    unfold dynOpsWsBound; dsimp only; wr_omega
   dsimp only at h2 ⊢
   change _ + _ + dynSwit k _ + _ + 3 ^ dynBagCap k + _ + _ < _
-  omega
+  wr_omega
 
 theorem dynInit_emptyArr_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
     {φ : MSO2Formula numColors}
@@ -627,31 +627,31 @@ theorem dynInit_emptyArr_ws {ws M k numColors Q n b pAccOut hpComp1 : ℕ}
       dynCap M k n + dynCap M k n * (dynBagCap k * dynBagCap k) := by
     have h1 : dynCap M k n + dynCap M k n * dynBagCap k ≤
         dynCap M k n * (dynBagCap k * dynBagCap k) := by
-      have h2 : 1 + dynBagCap k ≤ dynBagCap k * dynBagCap k := by nlinarith
+      have h2 : 1 + dynBagCap k ≤ dynBagCap k * dynBagCap k := by wr_nlinarith
       calc dynCap M k n + dynCap M k n * dynBagCap k
           = dynCap M k n * (1 + dynBagCap k) := by ring
         _ ≤ dynCap M k n * (dynBagCap k * dynBagCap k) := Nat.mul_le_mul_left _ h2
-    omega
+    wr_omega
   have hcap_eq : (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).cap =
       dynCap M k n := rfl
   have h1 : (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pFree +
       dynCap M k n ≤
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).pScr +
       (mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pAccOut hpComp1).scrSize := by
-    dsimp only [mkInitDynHdr]; omega
+    dsimp only [mkInitDynHdr]; wr_omega
   have h2 := mkInitDynHdr_end (M := M) (k := k) (numColors := numColors) (φ := φ)
     (n := n) (pWitAcc := pAccOut) (hpComp1 := hpComp1)
   have h4 : b + dynInitSpace M k numColors φ n = hpComp1 + dynInitArraysWords M k numColors φ n := by
-    rw [hhp]; unfold dynInitSpace; dsimp only; omega
+    rw [hhp]; unfold dynInitSpace; dsimp only; wr_omega
   have h5 : dynCap M k n + dynCap M k n * (dynBagCap k * dynBagCap k) + 64 ≤
       dynOpsWsBound M k numColors φ n := by
     unfold dynOpsWsBound; dsimp only
     have : 0 ≤ 2 ^ numColors := Nat.zero_le _
     have : 0 ≤ 3 ^ dynBagCap k := Nat.zero_le _
-    omega
+    wr_omega
   dsimp only at h2 ⊢
   change 2 * dynCap M k n + dynCap M k n * dynBagCap k + _ + dynCap M k n + 64 < _
-  omega
+  wr_omega
 
 theorem dynInit_reb_scr {M k numColors Q n pAccOut hpComp1 : ℕ} :
     let h := mkInitDynHdr M k numColors Q n pAccOut hpComp1
@@ -985,7 +985,7 @@ theorem dynInitWriteHdr_meets {ws : ℕ} {prog : Program}
   sep_step
   dsimp only [dSc]
   push_cast
-  linarith only []
+  wr_linarith only []
 
 theorem dHdr_Q_eq {numColors : ℕ} (M k n pAccOut hpComp1 : ℕ) (φ : MSO2Formula numColors) :
     let dHdr : DynHdrPtrsIn := ⟨M, k, numColors, (witnessDTA (dynEllAut k) numColors φ).numStates,

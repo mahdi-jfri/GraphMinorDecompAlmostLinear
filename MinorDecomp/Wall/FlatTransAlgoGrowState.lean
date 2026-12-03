@@ -45,9 +45,9 @@ theorem flatForestState_graft_represents {G : Graph} {w : ℕ}
   have hleafA : a ∉ s.forest.leaves := by
     intro h
     have := (Finset.mem_filter.mp h).2
-    omega
+    wr_omega
   have hleaves : (flatGrowForestPath p s.forest ha).leaves = insert b s.forest.leaves := by
-    rw [flatGrowForestPath_leaves p s.forest ha hp hmeet (by omega) hpos,
+    rw [flatGrowForestPath_leaves p s.forest ha hp hmeet (by wr_omega) hpos,
       Finset.erase_eq_of_notMem hleafA]
   have hleafState := flatLeafState_insert parts s.used s.forest.leaves s.columns hcols
     hhistory hind hcover hwitness hb hfree

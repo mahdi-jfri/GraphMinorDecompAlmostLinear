@@ -42,13 +42,13 @@ structure PlanarRaysData {p n : ℕ} {S : Society} {R : Rendition} (T : TracedMa
   enter_le : ∀ o k, enter o k ≤ join o k
   join_lt_cut : ∀ o k, join o k < cut o k ∧ cut o k < (P (gap o k)).verts.length
   cut_opening : ∀ o k, (P (gap o k)).verts.getD (cut o k) 0 ∈ (sph o).ports ∧
-    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by omega⟩).verts ∧
+    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by wr_omega⟩).verts ∧
     ∀ j < cut o k, ∀ o', (P (gap o k)).verts.getD j 0 ∉ (sph o').ports
   contacts : ∀ o k (i : Fin (3 * n + 2)),
     (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ ((sph o).D i).verts ↔
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts)) ∧
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts)) ∧
     ∀ j < (P (gap o k)).verts.length,
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts →
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts →
       j < cut o k
   ray_off : ∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
     ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ (sph o').insideV (BandSphere.top n)
@@ -69,7 +69,7 @@ structure PlanarRaysData {p n : ℕ} {S : Society} {R : Rendition} (T : TracedMa
       ¬ R.map.IsNode ((P (gap o k)).verts.getD j 0) ∧
       ¬ (sph o).M.IsNode ((P (gap o k)).verts.getD j 0)
   leg_outside : ∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
-    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by omega⟩).verts
+    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by wr_omega⟩).verts
 
 namespace PlanarRaysData
 
@@ -336,7 +336,7 @@ def withHoles {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ}
   have hcell_get_hole : ∀ o, cells'[(H.hole o).1]'(by simp [cells']) = holeCell o := fun o => by
     have ho : o = o0 ∨ o = o1 := by
       rcases o with ⟨v, hv⟩
-      have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+      have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
       rcases this with rfl | rfl <;> [exact Or.inl rfl; exact Or.inr rfl]
     rcases ho with rfl | rfl
     · simp [cells']
@@ -367,7 +367,7 @@ def withHoles {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ}
         rw [heq]; exact hface o1 (hcell_face_old (H.hole o1))
       · have hord : ∀ o, i ≠ H.hole o := fun o => by
           rcases o with ⟨v, hv⟩
-          have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+          have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
           rcases this with rfl | rfl
           · exact h0
           · exact h1
@@ -458,7 +458,7 @@ def withHoles {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ}
               exact (hports_mem o1 v).mpr hvc
             · have hord : ∀ o, (⟨i, hi⟩ : Fin H.host.cells.length) ≠ H.hole o := fun o => by
                 rcases o with ⟨k, hk⟩
-                have : k = 0 ∨ k = 1 := by simp [BandKind.openings] at hk; omega
+                have : k = 0 ∨ k = 1 := by simp [BandKind.openings] at hk; wr_omega
                 rcases this with rfl | rfl <;> [exact h0; exact h1]
               rw [hcell_get_ord ⟨i, hi⟩ hord]; exact hvc
       · intro c hc v hv hndv
@@ -482,7 +482,7 @@ def withHoles {S : Society} {n : ℕ} {Z : Finset ℕ} {Vout Eout : Set ℕ}
             · subst h1; rw [hcell_get_hole o1] at hvk; exact (hports_mem o1 v).mp hvk
             · have hord : ∀ o, k ≠ H.hole o := fun o => by
                 rcases o with ⟨m, hm⟩
-                have : m = 0 ∨ m = 1 := by simp [BandKind.openings] at hm; omega
+                have : m = 0 ∨ m = 1 := by simp [BandKind.openings] at hm; wr_omega
                 rcases this with rfl | rfl <;> [exact h0; exact h1]
               rw [hcell_get_ord k hord] at hvk; exact hvk
         exact hsh ⟨i.1, hi0⟩ ⟨j.1, hj0⟩ hij0 v (hmem_old ⟨i.1, hi0⟩ h1) (hmem_old ⟨j.1, hj0⟩ h2)
@@ -549,16 +549,16 @@ structure PlanarGiven {p n : ℕ} {S : Society} {R : Rendition} (T : TracedMap S
   sites_out : ∀ v ∈ S.sites, v ∉ Vout ∧ ∀ o, v ∉ (sph o).insideV (BandSphere.top n)
   top_disj : ∀ o o', o ≠ o' →
     Disjoint ((sph o).insideV (BandSphere.top n)) ((sph o').insideV (BandSphere.top n))
-  foreign : ∀ o o', o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by omega⟩,
+  foreign : ∀ o o', o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by wr_omega⟩,
     ¬ (sph o).M.IsNode v ∧ ∀ c ∈ (sph o).cells, v ∉ c.verts
   Dcyc_parts : ∀ o (i : Fin (3 * n + 2)), ∀ v ∈ ((sph o).D i).verts,
-    v ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
+    v ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
   enclose : ∀ o (i : Fin (3 * n + 2)) (hi : i.1 < 3 * n),
     (∀ v ∈ (sph o).insideV i,
-      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).verts) ∧
-    ∀ e ∈ (sph o).insideE i, e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).edges
-  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).verts) ∧
-    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).edges
+      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).verts) ∧
+    ∀ e ∈ (sph o).insideE i, e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).edges
+  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).verts) ∧
+    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).edges
   rays : PlanarRaysData (p := p) T hR arcChoice hN P nG gap Z g g_lt sph
   gap_order : ∀ o i,
     CyclicSublist (List.ofFn fun k => (firstContactPrefix (P (gap o k)) ((sph o).D i)).last)
@@ -578,7 +578,7 @@ structure PlanarGiven {p n : ℕ} {S : Society} {R : Rendition} (T : TracedMap S
       BandKind.planar.InGap r blk o.1 a ∧ ∃ q < (P ⟨a, ha⟩).verts.length,
         (P ⟨a, ha⟩).verts.getD q 0 = v ∧
         ((∀ q' < q, (P ⟨a, ha⟩).verts.getD q' 0 ∉ (sph o).ports) ∨
-          v ∈ (sph o).insideV ⟨0, by omega⟩)
+          v ∈ (sph o).insideV ⟨0, by wr_omega⟩)
   H : PlanarHost S Z Vout Eout sph
   top_order : ∀ o (w : Fin (nG o) → ℕ),
     (∀ k, w k ∈ ((P (gap o k)).subpath (rays.enter o k) (rays.cut o k)).verts ∧
@@ -826,7 +826,7 @@ def replaceSphHost {p n : ℕ} {S : Society} {R : Rendition} {T : TracedMap S R}
         rw [← hBC, List.rotate_rotate]
         have h1 := Nat.mod_lt rot (Nat.pos_of_ne_zero hlen)
         have hmod : (rot + (r' + B.length - rot % B.length) % B.length) % B.length = r' % B.length := by
-          have h2 : rot % B.length + (r' + B.length - rot % B.length) = r' + B.length := by omega
+          have h2 : rot % B.length + (r' + B.length - rot % B.length) = r' + B.length := by wr_omega
           rw [Nat.add_mod_mod, ← Nat.mod_add_mod, h2, Nat.add_mod_right]
         rw [← List.rotate_mod, hmod, List.rotate_mod]; exact hr'
     have hrev_rot : ∀ {B C : List ℕ} {rot : ℕ}, B.rotate rot = C → ∃ r', B.reverse.rotate r' = C.reverse := by
@@ -856,7 +856,7 @@ def replaceSphHost {p n : ℕ} {S : Society} {R : Rendition} {T : TracedMap S R}
     · refine Or.inr ⟨a, ha, hlt, hgap, q, hq, hqv, ?_⟩
       rcases hrest with h1 | h2
       · exact Or.inl fun q' hq' => (hports o).symm ▸ h1 q' hq'
-      · exact Or.inr (hinsideV o ⟨0, by omega⟩ ▸ h2)
+      · exact Or.inr (hinsideV o ⟨0, by wr_omega⟩ ▸ h2)
   H := H'
   top_order := htop_order
 

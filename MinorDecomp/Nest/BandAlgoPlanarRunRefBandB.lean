@@ -106,21 +106,21 @@ private lemma refBandB_free_split (c0 nS pLen vLen eLen : ℕ) :
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen + nS + 1 + eLen + nS + 1 + nS + nS =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1) + nS + nS) by omega]
+      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1) + nS + nS) by wr_omega]
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen + nS + 1 + eLen + nS + 1 + nS =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1) + nS) by omega]
+      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1) + nS) by wr_omega]
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen + nS + 1 + eLen + nS + 1 =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1)) by omega]
+      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen + (nS + 1)) by wr_omega]
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen + nS + 1 + eLen =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen) by omega]
+      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1) + eLen) by wr_omega]
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen + nS + 1 =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1)) by omega]
+      c0 + (nS + nS + pLen + (nS + 1) + vLen + (nS + 1)) by wr_omega]
   rw [show c0 + nS + nS + pLen + nS + 1 + vLen =
-      c0 + (nS + nS + pLen + (nS + 1) + vLen) by omega]
-  rw [show c0 + nS + nS + pLen + nS + 1 = c0 + (nS + nS + pLen + (nS + 1)) by omega]
-  rw [show c0 + nS + nS + pLen = c0 + (nS + nS + pLen) by omega]
-  rw [show c0 + nS + nS = c0 + (nS + nS) by omega]
-  rw [hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin]; congr 1; omega
+      c0 + (nS + nS + pLen + (nS + 1) + vLen) by wr_omega]
+  rw [show c0 + nS + nS + pLen + nS + 1 = c0 + (nS + nS + pLen + (nS + 1)) by wr_omega]
+  rw [show c0 + nS + nS + pLen = c0 + (nS + nS + pLen) by wr_omega]
+  rw [show c0 + nS + nS = c0 + (nS + nS) by wr_omega]
+  rw [hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin]; congr 1; wr_omega
 
 private lemma refBandB_free_split_ptrs (c : LpRunRefBandCoreIn) (m : LpRunRefBandMid) :
     let c0 := c.hp + 28 + lpRunRefBandSpaceA c.G c.cr c.rc2 c.rb c.xP
@@ -210,7 +210,7 @@ private lemma refBandB_outFits {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid} {w
     hD.2.2.2.2.2.2.2.2.2.2.1
   have hSp := hV.hSpaceW
   dsimp only [lpRunRefBandSpaceAt, lpRunRefBandSpaceA, lpRunRefBandSpaceB] at hSp
-  set xS := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
+  wr_set xS := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
   have hxS_sh : xS.shift = c.rb.shift := hsh.symm
   have hxS_rot : xS.rotΩ = c.cr.Ω_g.rotate c.rb.shift := by
     dsimp only [LpRunRefBandSkelInput.rotΩ]; rw [hxS_sh]; rfl
@@ -238,8 +238,8 @@ private lemma refBandB_outFits {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid} {w
   have hSkelEq : lpRunRefBandSkelSpace (lpRunRefBandSkelInputAt c.cr c.rc2 c.rb) =
       lpRunRefBandSkelSpace xS := rfl
   rw [hSkelEq]
-  exact ⟨by omega, hT0, hT1, hT2, hLb, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, hT0, hT1, hT2, hLb, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Verification of `lpRunRefBandB`. -/
 public theorem lpRunRefBandB_meets {w : ℕ} {p : Program} {fn partB1P partB2P : ℕ}
@@ -290,6 +290,6 @@ public theorem lpRunRefBandB_meets {w : ℕ} {p : Program} {fn partB1P partB2P :
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (le_iSup_of_le (lpRunRefBandOutPtrs c m) (le_iSup_of_le (lpRunRefBandSurfCh c) le_rfl)) le_rfl)
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

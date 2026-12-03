@@ -55,10 +55,10 @@ private lemma Valid.card_internals_le (hV : S.Valid G) :
     refine sum_le_sum fun x hx => ?_
     have h2 : 2 ≤ hV.toSBD.tree.degree x := (mem_filter.mp hx).2
     rcases hV.toSBD.supercubic x with h | h
-    · omega
+    · wr_omega
     · exact h
   have := hV.toSBD.sum_degree_internals_le
-  omega
+  wr_omega
 
 /-- There are at most `2 |E(G)|` nodes. -/
 lemma Valid.card_active_le (hV : S.Valid G) : S.activeSet.card ≤ 2 * G.edges.card := by
@@ -69,7 +69,7 @@ lemma Valid.card_active_le (hV : S.Valid G) : S.activeSet.card ≤ 2 * G.edges.c
   simp only [sum_const, smul_eq_mul, mul_one]
   have := hV.toSBD.card_leaves_eq_card_edges
   have := hV.card_internals_le
-  omega
+  wr_omega
 
 /-- The work of the search from the root is at most `6 |E(G)|`. -/
 lemma Valid.bfsWork_le (hV : S.Valid G) : S.bfsWork [] ≤ 6 * G.edges.card := by
@@ -88,7 +88,7 @@ lemma Valid.bfsWork_le (hV : S.Valid G) : S.bfsWork [] ≤ 6 * G.edges.card := b
   have := hV.toSBD.card_leaves_eq_card_edges
   have := hV.card_internals_le
   have := hV.toSBD.sum_degree_internals_le
-  omega
+  wr_omega
 
 private lemma ValidAdh.saF_eq (hVA : S.ValidAdh G) (x : S.ActiveNode) :
     saF S x.1 = if 2 ≤ S.activeTree.degree x then (hVA.1.toSBD.torso x).size else 0 := by
@@ -96,12 +96,12 @@ private lemma ValidAdh.saF_eq (hVA : S.ValidAdh G) (x : S.ActiveNode) :
   rcases (hVA.1.leaf_flag x).2 with h0 | h1
   · have h2 : 2 ≤ S.activeTree.degree x := by
       by_contra hlt
-      have := (hVA.1.leaf_flag x).1.mpr (by omega)
-      omega
+      have := (hVA.1.leaf_flag x).1.mpr (by wr_omega)
+      wr_omega
     simp only [h0, h2, ↓reduceIte]
     exact hVA.nSize_eq_torso_size h2
   · have h2 := (hVA.1.leaf_flag x).1.mp h1
-    have h3 : ¬ 2 ≤ S.activeTree.degree x := by omega
+    have h3 : ¬ 2 ≤ S.activeTree.degree x := by wr_omega
     rw [h1]
     simp [h3]
 
@@ -125,9 +125,9 @@ lemma IsTopOrder.sum_eq {q : List ℕ} {n : ℕ} (hT : S.IsTopOrder (q.take n)) 
     constructor
     · intro ht
       obtain ⟨m, hm, hmeq⟩ := List.getElem_of_mem ht
-      have hm' : m < n := by rw [List.length_take] at hm; omega
+      have hm' : m < n := by rw [List.length_take] at hm; wr_omega
       refine ⟨m, mem_range.mpr hm', ?_⟩
-      rw [List.getD_eq_getElem _ _ (by omega), ← hmeq]; simp
+      rw [List.getD_eq_getElem _ _ (by wr_omega), ← hmeq]; simp
     · rintro ⟨j, hj, rfl⟩
       exact getD_mem_take (mem_range.mp hj) hn
   rw [himg, sum_image]

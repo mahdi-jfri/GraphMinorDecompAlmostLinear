@@ -45,7 +45,7 @@ private lemma free_one_eq (p : ℕ) : Assn.free p 1 = (p ↦ 0) := by
 private lemma list_set_pref_at {D pref : List ℕ} {i v : ℕ}
     (hpref : pref.length = i) (hi : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
-  rw [List.set_append, ite_eq_right (by omega), hpref, Nat.sub_self,
+  rw [List.set_append, ite_eq_right (by wr_omega), hpref, Nat.sub_self,
     List.drop_eq_getElem_cons hi, List.set_cons_zero]
   simp [List.append_assoc]
 
@@ -87,7 +87,7 @@ private lemma closed_two_mul_faceLength_le (M : Map) (hM : M.IsClosed) (x : Fin 
   have hcard : Nat.card { z : Fin M.F // M.SameFace x z } = 2 * M.faceLength x := by
     rw [← Nat.card_congr (Map.faceFlagsEquiv hM x), Nat.card_prod, Nat.card_fin,
       Nat.card_eq_fintype_card (α := Bool), Fintype.card_bool]
-    omega
+    wr_omega
   have hle : Nat.card { z : Fin M.F // M.SameFace x z } ≤ Nat.card (Fin M.F) :=
     Nat.card_le_card_of_injective Subtype.val Subtype.val_injective
   rw [hcard, Nat.card_fin] at hle
@@ -112,7 +112,7 @@ private lemma surfSide_bounded_of_closed (M : NodeMap) (_hM : M.IsClosed) (x : F
   · dsimp only [surfSide]
     split_ifs with h
     · exact (surfCount_le _ z).trans h
-    · omega
+    · wr_omega
   · dsimp only [surfSide]
     unfold surfMarkAt
     rw [dite_eq_left x.2]
@@ -124,10 +124,10 @@ private lemma surfSide_bounded_of_closed (M : NodeMap) (_hM : M.IsClosed) (x : F
         split_ifs with h
         · exact (Nat.find_spec h).1
         · obtain ⟨c, hc, _⟩ := hex
-          omega
+          wr_omega
       change M.faceCode x z + 1 ≤ K₂
-      omega
-    · omega
+      wr_omega
+    · wr_omega
 
 private lemma cell_encode_eq (c : Cell) :
     c.encode = [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
@@ -138,7 +138,7 @@ private lemma cell_encode_length (c : Cell) :
     c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 := by
   rw [cell_encode_eq]
   simp only [List.length_append, List.length_singleton]
-  omega
+  wr_omega
 
 private lemma rendition_encode_split (H : Rendition) :
     H.encode = H.map.encode ++ [H.outer, H.cells.length] ++ H.cells.flatMap Cell.encode ++
@@ -222,7 +222,7 @@ public theorem lbCopySlice_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter x with hle hpSrc hpDst hw
   dsimp only [lbCopySliceCost]
   let sl := (x.src.drop x.off).take x.len
-  have hslL : sl.length = x.len := by simp [sl]; omega
+  have hslL : sl.length = x.len := by simp [sl]; wr_omega
   let D := List.replicate x.len 0
   have hDlen : D.length = x.len := List.length_replicate
   let pref (k : ℕ) := sl.take k ++ D.drop k
@@ -233,17 +233,17 @@ public theorem lbCopySlice_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ x.len,
      60 * (x.len - i) + 12,
      [Assn.list pSrc x.src, Assn.list pDst (pref i)]⟩) with v0
-  · have hi : i < x.len := by omega
-    have hsi : x.off + i < x.src.length := by omega
-    have hsl_get : sl[i]'(by omega) = x.src[x.off + i]'hsi := by
+  · have hi : i < x.len := by wr_omega
+    have hsi : x.off + i < x.src.length := by wr_omega
+    have hsl_get : sl[i]'(by wr_omega) = x.src[x.off + i]'hsi := by
       simp [sl, List.getElem_take, List.getElem_drop]
-    have hprefL : (pref i).length = x.len := by simp [pref, hslL, hDlen]; omega
+    have hprefL : (pref i).length = x.len := by simp [pref, hslL, hDlen]; wr_omega
     sep_step; subst v
     have hset : (pref i).set i (x.src[x.off + i]'hsi) = pref (i + 1) := by
       have h1 := list_set_pref_at (D := D) (pref := sl.take i) (i := i)
-        (v := x.src[x.off + i]'hsi) (by simp [hslL]; omega) (by rw [hDlen]; omega)
+        (v := x.src[x.off + i]'hsi) (by simp [hslL]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show pref i = _ from rfl, h1]; congr 1
-      rw [List.take_succ_eq_append_getElem (by omega), hsl_get]
+      rw [List.take_succ_eq_append_getElem (by wr_omega), hsl_get]
     sep_step
   · have hfin : pref x.len = sl := by simp [pref, hslL, D]
     rw [hfin]
@@ -301,12 +301,12 @@ public theorem lbRemapFlags_meets {w : ℕ} {p : Program} {fn : ℕ}
      i ≤ x.fs.length,
      80 * (x.fs.length - i) + 12,
      [Assn.list pFlags (pref i), Assn.list pRk x.rk]⟩) with st
-  · have hi : i < x.fs.length := by omega
-    have hprefL : (pref i).length = x.fs.length := by simp [pref, houtL]; omega
-    have hget : (pref i)[i]'(by omega) = x.fs[i]'hi := by
-      have htL : (out.take i).length = i := by simp [houtL]; omega
+  · have hi : i < x.fs.length := by wr_omega
+    have hprefL : (pref i).length = x.fs.length := by simp [pref, houtL]; wr_omega
+    have hget : (pref i)[i]'(by wr_omega) = x.fs[i]'hi := by
+      have htL : (out.take i).length = i := by simp [houtL]; wr_omega
       dsimp only [pref]
-      rw [List.getElem_append_right (by omega)]
+      rw [List.getElem_append_right (by wr_omega)]
       simp [htL]
     obtain ⟨hflt, hfsum⟩ := hbd (x.fs[i]'hi) (List.getElem_mem hi)
     have hrk_get : x.rk[x.fs[i]'hi]'hflt = x.rk.getD (x.fs[i]'hi) 0 :=
@@ -315,9 +315,9 @@ public theorem lbRemapFlags_meets {w : ℕ} {p : Program} {fn : ℕ}
     sep_step; rw [hrk_get] at hnf; subst nf
     have hset : (pref i).set i (x.addOff + x.rk.getD (x.fs[i]'hi) 0) = pref (i + 1) := by
       have h1 := list_set_pref_at (D := x.fs) (pref := out.take i) (i := i)
-        (v := x.addOff + x.rk.getD (x.fs[i]'hi) 0) (by simp [houtL]; omega) hi
+        (v := x.addOff + x.rk.getD (x.fs[i]'hi) 0) (by simp [houtL]; wr_omega) hi
       rw [show pref i = _ from rfl, h1]; congr 1
-      rw [List.take_succ_eq_append_getElem (by omega)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega)]
       simp [out]
     sep_step
   · have hfin : pref x.fs.length = out := by simp [pref, houtL]
@@ -406,15 +406,15 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
     Meets w p f ((lbSimplePasteSpec w).withCost fun x _ => lbSimplePasteCost x.M₁.F x.M₂.F) := by
   sep_enter x with hr hpM1 hpM2 hpWk hpOut hFbound hw1
   dsimp only [lbSimplePasteCost]
-  set F1 := x.M₁.F
-  set F2 := x.M₂.F
-  set m := x.M₁.faceLength x.x₁
+  wr_set F1 := x.M₁.F
+  wr_set F2 := x.M₂.F
+  wr_set m := x.M₁.faceLength x.x₁
   have h2m1 : 2 * m ≤ F1 := closed_two_mul_faceLength_le x.M₁.toMap x.h1 x.x₁
   have h2m2 : 2 * m ≤ F2 := by
     have := closed_two_mul_faceLength_le x.M₂.toMap x.h2 x.x₂
     have hL := x.hL
     dsimp only [m, F2] at *
-    omega
+    wr_omega
   -- Split `M₁.encode`, `M₂.encode`, and workspace `pWk`:
   sep_apply (nodeMap_encode_split pM1 x.M₁)
   sep_apply (nodeMap_encode_split pM2 x.M₂)
@@ -423,12 +423,12 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
       Assn.free (pWk + F1 + F1 + F1 + 1) F2 *
       Assn.free (pWk + F1 + F1 + F1 + 1 + F2) F2 *
       Assn.free (pWk + F1 + F1 + F1 + 1 + F2 + F2) (F2 + 1) := by
-    rw [free_split_le pWk F1 (3 * F1 + 3 * F2 + 2) (by omega)]
-    rw [free_split_le (pWk + F1) F1 (3 * F1 + 3 * F2 + 2 - F1) (by omega)]
-    rw [free_split_le (pWk + F1 + F1) (F1 + 1) (3 * F1 + 3 * F2 + 2 - F1 - F1) (by omega)]
-    rw [free_split_le (pWk + F1 + F1 + (F1 + 1)) F2 (3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1)) (by omega)]
-    rw [free_split_le (pWk + F1 + F1 + (F1 + 1) + F2) F2 (3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1) - F2) (by omega)]
-    have hrem : 3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1) - F2 - F2 = F2 + 1 := by omega
+    rw [free_split_le pWk F1 (3 * F1 + 3 * F2 + 2) (by wr_omega)]
+    rw [free_split_le (pWk + F1) F1 (3 * F1 + 3 * F2 + 2 - F1) (by wr_omega)]
+    rw [free_split_le (pWk + F1 + F1) (F1 + 1) (3 * F1 + 3 * F2 + 2 - F1 - F1) (by wr_omega)]
+    rw [free_split_le (pWk + F1 + F1 + (F1 + 1)) F2 (3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1)) (by wr_omega)]
+    rw [free_split_le (pWk + F1 + F1 + (F1 + 1) + F2) F2 (3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1) - F2) (by wr_omega)]
+    have hrem : 3 * F1 + 3 * F2 + 2 - F1 - F1 - (F1 + 1) - F2 - F2 = F2 + 1 := by wr_omega
     rw [hrem]
     simp only [mul_assoc]
     rfl
@@ -452,10 +452,10 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
     funext u; simp [surfMarkAt, x.x₂.2, h_3]
   have hwl2_eq : surfWalkUpTo x.M₂.toMap x.x₂ (x.M₂.faceLength x.x₂) = surfWalkAt x.M₂.toMap x.x₂.1 m := by
     funext u; simp [surfWalkAt, x.x₂.2, h_3]
-  set s1 := surfSide x.M₁ x.x₁.1 m F1
-  set s2 := surfSide x.M₂ x.x₂.1 m F2
-  set n1v := surfCount (fun u => surfMarkAt x.M₁.toMap x.x₁.1 m u == 0) F1
-  set n2v := surfCount (fun u => surfMarkAt x.M₂.toMap x.x₂.1 m u == 0) F2
+  wr_set s1 := surfSide x.M₁ x.x₁.1 m F1
+  wr_set s2 := surfSide x.M₂ x.x₂.1 m F2
+  wr_set n1v := surfCount (fun u => surfMarkAt x.M₁.toMap x.x₁.1 m u == 0) F1
+  wr_set n2v := surfCount (fun u => surfMarkAt x.M₂.toMap x.x₂.1 m u == 0) F2
   have hb1 : s1.Bounded F2 := surfSide_bounded_of_closed x.M₁ x.h1 x.x₁ rfl h2m2
   have hb2 : s2.Bounded F1 := surfSide_bounded_of_closed x.M₂ x.h2 x.x₂ x.hL.symm h2m1
   have hn1_le : n1v ≤ F1 := surfCount_le _ F1
@@ -495,6 +495,11 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
       Assn.list (pM2 + 1 + s2.K + s2.K) (tab s2.K s2.t2) from rfl)
   sep_apply (show Assn.list (pM2 + 1 + F2 + F2 + F2) (tab F2 x.M₂.labN) =
       Assn.list (pM2 + 1 + s2.K + s2.K + s2.K) (tab s2.K s2.lb) from rfl)
+  -- bounds under `s1.K` and `s2.K` for `emitMapP`
+  have hs12W : n1v + n2v + s1.K + s2.K < 2 ^ w := by dsimp only [s1, s2, surfSide]; wr_omega
+  have hpM1s : pM1 + 1 + 4 * s1.K < 2 ^ w := hpM1
+  have hpM2s : pM2 + 1 + 4 * s2.K < 2 ^ w := hpM2
+  have hr_s : 1 + 4 * (s1.K + s2.K) ≤ x.r := hr
   sep_step from (s1, s2, n1v, n2v, ([] : List ℕ), x.r)
   try subst k
   sep_apply (show Assn.list (pM1 + 1) (tab s1.K s1.t0) =
@@ -520,15 +525,15 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
       NodeMap.pasteN_encode x.h1 x.h2 x.hL x.hS₂ x.hS₁]
   have hrk1_eq : tab (s1.K + 1) s1.rk = tab (F1 + 1) (NodeMap.pasteInLN x.M₁ x.x₁) := by
     refine surf_tab_congr fun z hz => ?_
-    have hzF : z ≤ F1 := by omega
+    have hzF : z ≤ F1 := by wr_omega
     simp only [s1, surfSide, hzF, ↓reduceIte, NodeMap.pasteInLN]
-    exact surfCount_congr fun u hu => by rw [← hmk1_eq]; exact surf_mark_beq x.h1 x.x₁ (by omega)
+    exact surfCount_congr fun u hu => by rw [← hmk1_eq]; exact surf_mark_beq x.h1 x.x₁ (by wr_omega)
   have hrk2_eq : tab (s2.K + 1) s2.rk =
       tab (F2 + 1) (fun z => if z ≤ F2 then surfCount (x.M₂.outFace x.x₂) z else 0) := by
     refine surf_tab_congr fun z hz => ?_
-    have hzF : z ≤ F2 := by omega
+    have hzF : z ≤ F2 := by wr_omega
     simp only [s2, surfSide, hzF, ↓reduceIte]
-    exact surfCount_congr fun u hu => by rw [← hmk2_eq]; exact surf_mark_beq x.h2 x.x₂ (by omega)
+    exact surfCount_congr fun u hu => by rw [← hmk2_eq]; exact surf_mark_beq x.h2 x.x₂ (by wr_omega)
   sep_apply (nodeMap_encode_split pM1 x.M₁).symm
   sep_apply (nodeMap_encode_split pM2 x.M₂).symm
   rw [hmap_eq]
@@ -542,9 +547,9 @@ public theorem lbSimplePaste_meets {w : ℕ} {p : Program} {f markP rankP emitMa
   have hwl2 : tab s2.K s2.wl = tab F2 (surfWalkUpTo x.M₂.toMap x.x₂ (x.M₂.faceLength x.x₂)) := by
     dsimp only [s2, surfSide]; rw [hwl2_eq]
   rw [hmr1, hwl1, hrk1_eq, hmr2, hwl2, hrk2_eq]
-  have haddr1 : pWk + x.M₁.F + x.M₁.F = pWk + 2 * x.M₁.F := by omega
-  have haddr2 : pWk + 2 * x.M₁.F + x.M₁.F + 1 = pWk + 3 * x.M₁.F + 1 := by omega
-  have haddr3 : pWk + 3 * x.M₁.F + 1 + x.M₂.F + x.M₂.F = pWk + 3 * x.M₁.F + 1 + 2 * x.M₂.F := by omega
+  have haddr1 : pWk + x.M₁.F + x.M₁.F = pWk + 2 * x.M₁.F := by wr_omega
+  have haddr2 : pWk + 2 * x.M₁.F + x.M₁.F + 1 = pWk + 3 * x.M₁.F + 1 := by wr_omega
+  have haddr3 : pWk + 3 * x.M₁.F + 1 + x.M₂.F + x.M₂.F = pWk + 3 * x.M₁.F + 1 + 2 * x.M₂.F := by wr_omega
   rw [haddr1, haddr2, haddr3]
   sep_step
   · dsimp only [n1v]; rw [hmk1_eq]
@@ -629,15 +634,15 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
       lbFillHostHoleCost x.H.encode.length x.Vh.length x.Eh.length) := by
   sep_enter x with hpH hpVh hpEh hpOut hw1
   dsimp only [lbFillHostHoleCost]
-  set F := x.H.map.F
-  set c := x.H.cells[x.holeIdx]
-  set cNew : Cell := ⟨c.ports, x.Vh, x.Eh, c.face⟩
-  set B := letterFillHostDet x.H x.holeIdx.1 x.Vh x.Eh
-  set hdr := x.H.map.encode ++ [x.H.outer, x.H.cells.length]
-  set preC := (x.H.cells.take x.holeIdx.1).flatMap Cell.encode
-  set sufC := (x.H.cells.drop (x.holeIdx.1 + 1)).flatMap Cell.encode
+  wr_set F := x.H.map.F
+  wr_set c := x.H.cells[x.holeIdx]
+  wr_set cNew : Cell := ⟨c.ports, x.Vh, x.Eh, c.face⟩
+  wr_set B := letterFillHostDet x.H x.holeIdx.1 x.Vh x.Eh
+  wr_set hdr := x.H.map.encode ++ [x.H.outer, x.H.cells.length]
+  wr_set preC := (x.H.cells.take x.holeIdx.1).flatMap Cell.encode
+  wr_set sufC := (x.H.cells.drop (x.holeIdx.1 + 1)).flatMap Cell.encode
   have hhdrL : hdr.length = 4 * F + 3 := by
-    simp [hdr, surf_encode_length, F]; omega
+    simp [hdr, surf_encode_length, F]; wr_omega
   have hH_eq : x.H.encode = hdr ++ preC ++ c.encode ++ sufC ++ [x.H.center] := by
     rw [rendition_encode_split, rendition_encode_cells_split x.H x.holeIdx]
     simp [hdr, preC, sufC, c, List.append_assoc]
@@ -655,15 +660,15 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
         sufC.length + 1 := by
     rw [hB_eq]
     simp only [List.length_append, List.length_singleton, hhdrL]
-    omega
+    wr_omega
   have hH_drop_hdr : x.H.encode.drop (4 * F + 3) = x.H.cells.flatMap Cell.encode ++ [x.H.center] := by
-    rw [rendition_encode_split, List.append_assoc, List.drop_left' (by simp [surf_encode_length, F]; omega)]
+    rw [rendition_encode_split, List.append_assoc, List.drop_left' (by simp [surf_encode_length, F]; wr_omega)]
   have hH_drop_hole : x.H.encode.drop (4 * F + 3 + preC.length) =
       c.encode ++ (sufC ++ [x.H.center]) := by
     have h1 : hdr ++ preC ++ c.encode ++ sufC ++ [x.H.center] =
         (hdr ++ preC) ++ (c.encode ++ (sufC ++ [x.H.center])) := by simp [List.append_assoc]
     rw [hH_eq, h1, List.drop_left' (by simp [hhdrL])]
-  have hH_get0 : x.H.encode[0]'(by rw [hH_len]; omega) = F := by
+  have hH_get0 : x.H.encode[0]'(by rw [hH_len]; wr_omega) = F := by
     simp only [Rendition.encode, NodeMap.encode, Map.encode, List.cons_append, List.getElem_cons_zero]
     rfl
   have hH_take_hdr : (x.H.encode.drop 0).take (4 * F + 3) = hdr := by
@@ -689,24 +694,24 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
     rw [hH_eq]
     have h1 : hdr ++ preC ++ c.encode ++ sufC ++ [x.H.center] =
         (hdr ++ preC ++ c.encode) ++ (sufC ++ [x.H.center]) := by simp [List.append_assoc]
-    rw [h1, List.drop_left' (by simp [hhdrL, cell_encode_length]; omega), List.take_left' rfl]
+    rw [h1, List.drop_left' (by simp [hhdrL, cell_encode_length]; wr_omega), List.take_left' rfl]
   have hH_pLen : ∀ q (hq : q = 4 * F + 3 + preC.length),
-      x.H.encode[q]'(by rw [hH_len]; omega) = c.ports.length := by
+      x.H.encode[q]'(by rw [hH_len]; wr_omega) = c.ports.length := by
     intro q hq; subst hq
-    calc x.H.encode[4 * F + 3 + preC.length]'(by rw [hH_len]; omega)
-        = x.H.encode[4 * F + 3 + preC.length + 0]'(by rw [hH_len]; omega) := by congr 1
-      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[0]'(by simp [hH_len]; omega) := by
+    calc x.H.encode[4 * F + 3 + preC.length]'(by rw [hH_len]; wr_omega)
+        = x.H.encode[4 * F + 3 + preC.length + 0]'(by rw [hH_len]; wr_omega) := by congr 1
+      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[0]'(by simp [hH_len]; wr_omega) := by
           rw [List.getElem_drop]
       _ = c.ports.length := by
           simp only [hH_drop_hole, cell_encode_eq c, List.append_assoc, List.cons_append, List.nil_append,
             List.getElem_cons_zero]
   have hH_vOld : ∀ q (hq : q = 4 * F + 3 + preC.length + c.ports.length + 1),
-      x.H.encode[q]'(by rw [hH_len]; omega) = c.verts.length := by
+      x.H.encode[q]'(by rw [hH_len]; wr_omega) = c.verts.length := by
     intro q hq; subst hq
-    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + 1]'(by rw [hH_len]; omega)
-        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + 1)]'(by rw [hH_len]; omega) := by
+    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + 1]'(by rw [hH_len]; wr_omega)
+        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + 1)]'(by rw [hH_len]; wr_omega) := by
           simp only [Nat.add_assoc]
-      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + 1]'(by simp [hH_len]; omega) := by
+      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + 1]'(by simp [hH_len]; wr_omega) := by
           rw [List.getElem_drop]
       _ = c.verts.length := by
           simp only [hH_drop_hole, cell_encode_eq c]
@@ -719,12 +724,12 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
           convert List.getElem_cons_zero c.verts.length _ (by simp)
           simp
   have hH_eOld : ∀ q (hq : q = 4 * F + 3 + preC.length + c.ports.length + c.verts.length + 2),
-      x.H.encode[q]'(by rw [hH_len]; omega) = c.edges.length := by
+      x.H.encode[q]'(by rw [hH_len]; wr_omega) = c.edges.length := by
     intro q hq; subst hq
-    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + c.verts.length + 2]'(by rw [hH_len]; omega)
-        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + c.verts.length + 2)]'(by rw [hH_len]; omega) := by
+    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + c.verts.length + 2]'(by rw [hH_len]; wr_omega)
+        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + c.verts.length + 2)]'(by rw [hH_len]; wr_omega) := by
           simp only [Nat.add_assoc]
-      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + c.verts.length + 2]'(by simp [hH_len]; omega) := by
+      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + c.verts.length + 2]'(by simp [hH_len]; wr_omega) := by
           rw [List.getElem_drop]
       _ = c.edges.length := by
           simp only [hH_drop_hole, cell_encode_eq c]
@@ -733,16 +738,16 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
               ([c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts) ++
                 (c.edges.length :: (c.edges ++ [c.face] ++ sufC ++ [x.H.center])) := by simp [List.append_assoc]
           simp only [h1]
-          rw [List.getElem_append_right (by simp; omega)]
+          rw [List.getElem_append_right (by simp; wr_omega)]
           convert List.getElem_cons_zero c.edges.length _ (by simp)
           simp
   have hH_face : ∀ q (hq : q = 4 * F + 3 + preC.length + c.ports.length + c.verts.length + c.edges.length + 3),
-      x.H.encode[q]'(by rw [hH_len]; omega) = c.face := by
+      x.H.encode[q]'(by rw [hH_len]; wr_omega) = c.face := by
     intro q hq; subst hq
-    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + c.verts.length + c.edges.length + 3]'(by rw [hH_len]; omega)
-        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + c.verts.length + c.edges.length + 3)]'(by rw [hH_len]; omega) := by
+    calc x.H.encode[4 * F + 3 + preC.length + c.ports.length + c.verts.length + c.edges.length + 3]'(by rw [hH_len]; wr_omega)
+        = x.H.encode[4 * F + 3 + preC.length + (c.ports.length + c.verts.length + c.edges.length + 3)]'(by rw [hH_len]; wr_omega) := by
           simp only [Nat.add_assoc]
-      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + c.verts.length + c.edges.length + 3]'(by simp [hH_len]; omega) := by
+      _ = (List.drop (4 * F + 3 + preC.length) x.H.encode)[c.ports.length + c.verts.length + c.edges.length + 3]'(by simp [hH_len]; wr_omega) := by
           rw [List.getElem_drop]
       _ = c.face := by
           simp only [hH_drop_hole, cell_encode_eq c]
@@ -751,29 +756,29 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
               ([c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length] ++ c.edges) ++
                 (c.face :: (sufC ++ [x.H.center])) := by simp [List.append_assoc]
           simp only [h1]
-          rw [List.getElem_append_right (by simp; omega)]
+          rw [List.getElem_append_right (by simp; wr_omega)]
           convert List.getElem_cons_zero c.face _ (by simp)
-          simp; omega
+          simp; wr_omega
   have hhole_le : x.holeIdx.1 ≤ preC.length := by
     have hlen : ∀ (cs : List Cell), cs.length ≤ (cs.flatMap Cell.encode).length := by
       intro cs; induction cs with
       | nil => simp
       | cons hd tl ih =>
-        simp only [List.length_cons, List.flatMap_cons, List.length_append, cell_encode_length]; omega
+        simp only [List.length_cons, List.flatMap_cons, List.length_append, cell_encode_length]; wr_omega
     have h1 := hlen (x.H.cells.take x.holeIdx.1)
     rw [List.length_take_of_le (le_of_lt x.holeIdx.2)] at h1
     exact h1
   -- Split `Assn.free pOut B.encode.length` into the exact 10 output segments using short offsets:
-  set a0 := 4 * F + 3
-  set a1 := a0 + preC.length
-  set a2 := a1 + (c.ports.length + 1)
-  set a3 := a2 + 1
-  set a4 := a3 + x.Vh.length
-  set a5 := a4 + 1
-  set a6 := a5 + x.Eh.length
-  set a7 := a6 + 1
-  set a8 := a7 + sufC.length
-  have hB_len_a : B.encode.length = a8 + 1 := by dsimp only [a8, a7, a6, a5, a4, a3, a2, a1, a0]; omega
+  wr_set a0 := 4 * F + 3
+  wr_set a1 := a0 + preC.length
+  wr_set a2 := a1 + (c.ports.length + 1)
+  wr_set a3 := a2 + 1
+  wr_set a4 := a3 + x.Vh.length
+  wr_set a5 := a4 + 1
+  wr_set a6 := a5 + x.Eh.length
+  wr_set a7 := a6 + 1
+  wr_set a8 := a7 + sufC.length
+  have hB_len_a : B.encode.length = a8 + 1 := by dsimp only [a8, a7, a6, a5, a4, a3, a2, a1, a0]; wr_omega
   have hout_split : Assn.free pOut B.encode.length =
       Assn.free pOut a0 *
       Assn.free (pOut + a0) preC.length *
@@ -786,20 +791,20 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
       Assn.free (pOut + a7) sufC.length *
       (pOut + a8 ↦ 0) := by
     rw [hB_len_a]
-    rw [free_split_le pOut a0 _ (by omega)]
-    rw [free_split_le (pOut + a0) preC.length _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length) (c.ports.length + 1) _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1)) 1 _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1) x.Vh.length _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length) 1 _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1) x.Eh.length _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1 + x.Eh.length) 1 _ (by omega)]
-    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1 + x.Eh.length + 1) sufC.length _ (by omega)]
+    rw [free_split_le pOut a0 _ (by wr_omega)]
+    rw [free_split_le (pOut + a0) preC.length _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length) (c.ports.length + 1) _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1)) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1) x.Vh.length _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1) x.Eh.length _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1 + x.Eh.length) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + a0 + preC.length + (c.ports.length + 1) + 1 + x.Vh.length + 1 + x.Eh.length + 1) sufC.length _ (by wr_omega)]
     have hrem : a8 + 1 - a0 - preC.length - (c.ports.length + 1) - 1 - x.Vh.length - 1 -
-        x.Eh.length - 1 - sufC.length = 1 := by omega
+        x.Eh.length - 1 - sufC.length = 1 := by wr_omega
     rw [hrem]
     simp only [free_one_eq, mul_assoc]
-    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; omega))
+    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; wr_omega))
   have hjoin :
       Assn.list pOut hdr *
       Assn.list (pOut + a0) preC *
@@ -815,48 +820,48 @@ public theorem lbFillHostHole_meets {w : ℕ} {p : Program} {fn locateP copyP : 
     rw [hB_eq]
     simp only [Assn.list_append, Assn.list_singleton, hhdrL, List.length_append, List.length_singleton,
       mul_assoc]
-    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; omega))
+    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; wr_omega))
   have hH_drop_a0 : x.H.encode.drop a0 = x.H.cells.flatMap Cell.encode ++ [x.H.center] := hH_drop_hdr
   sep_apply hout_split
   sep_step; rw [hH_get0] at hf; subst f
-  sep_step; rw [show cellsStart = a0 by omega]
+  sep_step; rw [show cellsStart = a0 by wr_omega]
   sep_step from (⟨x.H.encode, 0, a0⟩ : CopySliceInput)
   sep_step from (x.H.encode, a0, x.H.cells, x.holeIdx.1)
   have hpre_fold : (List.flatMap Cell.encode (List.take x.holeIdx.1 x.H.cells)).length = preC.length := rfl
   rw [hpre_fold] at hpHole
-  have hpHole_a1 : pHole = a1 := by dsimp only [a1]; omega
+  have hpHole_a1 : pHole = a1 := by dsimp only [a1]; wr_omega
   rw [hpHole_a1]
-  sep_step; rw [show a1 - a0 = preC.length by omega]
+  sep_step; rw [show a1 - a0 = preC.length by wr_omega]
   sep_step from (⟨x.H.encode, a0, preC.length⟩ : CopySliceInput)
-  sep_step; rw [show pos = a1 by omega]
-  sep_step; rw [hH_pLen _ (by omega)] at hpLen; subst pLen
-  sep_step; rw [hH_vOld _ (by omega)] at hvOld; subst vOld
-  sep_step; rw [hH_eOld _ (by omega)] at heOld; subst eOld
-  sep_step; rw [hH_face _ (by omega)] at hhFace; subst hFace
-  sep_step; rw [show afterHole = a1 + c.ports.length + c.verts.length + c.edges.length + 4 by omega]
+  sep_step; rw [show pos = a1 by wr_omega]
+  sep_step; rw [hH_pLen _ (by wr_omega)] at hpLen; subst pLen
+  sep_step; rw [hH_vOld _ (by wr_omega)] at hvOld; subst vOld
+  sep_step; rw [hH_eOld _ (by wr_omega)] at heOld; subst eOld
+  sep_step; rw [hH_face _ (by wr_omega)] at hhFace; subst hFace
+  sep_step; rw [show afterHole = a1 + c.ports.length + c.verts.length + c.edges.length + 4 by wr_omega]
   sep_step from (⟨x.H.encode, a1, c.ports.length + 1⟩ : CopySliceInput)
-  sep_step; rw [show pos = a2 by omega]
+  sep_step; rw [show pos = a2 by wr_omega]
   sep_step
   sep_step; rw [show a2 + 1 = a3 from rfl]
   sep_step from (⟨x.Vh, 0, x.Vh.length⟩ : CopySliceInput)
-  sep_step; rw [show pos = a4 by omega]
+  sep_step; rw [show pos = a4 by wr_omega]
   sep_step
   sep_step; rw [show a4 + 1 = a5 from rfl]
   sep_step from (⟨x.Eh, 0, x.Eh.length⟩ : CopySliceInput)
-  sep_step; rw [show pos = a6 by omega]
+  sep_step; rw [show pos = a6 by wr_omega]
   sep_step
   sep_step; rw [show a6 + 1 = a7 from rfl]
-  sep_step; rw [show sufLen = sufC.length by omega]
+  sep_step; rw [show sufLen = sufC.length by wr_omega]
   sep_step from (⟨x.H.encode, a1 + c.ports.length + c.verts.length + c.edges.length + 4, sufC.length⟩ : CopySliceInput)
-  sep_step; rw [show pos = a8 by omega]
+  sep_step; rw [show pos = a8 by wr_omega]
   sep_step
-  sep_step; rw [show a8 + 1 = B.encode.length by omega]
+  sep_step; rw [show a8 + 1 = B.encode.length by wr_omega]
   have hVh_take : (x.Vh.drop 0).take x.Vh.length = x.Vh := by simp
   have hEh_take : (x.Eh.drop 0).take x.Eh.length = x.Eh := by simp
   rw [hH_take_hdr, hH_take_pre, hH_take_ports, hVh_take, hEh_take, hH_take_suf]
   sep_apply hjoin
   sep_step
-  · dsimp only [lbCopySliceCost, a0]; omega
+  · dsimp only [lbCopySliceCost, a0]; wr_omega
   · exact hH_drop_a0
 
 /-! ## 5. `lbEmitEncParts5`: Serialize `encParts [W0, W1, W2, W3, W4]` (`lemma107Words`) -/
@@ -923,7 +928,7 @@ public theorem lbEmitEncParts5_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       lbEmitEncParts5Cost x.W0.length x.W1.length x.W2.length x.W3.length x.W4.length) := by
   sep_enter x with hp0 hp1 hp2 hp3 hp4 hpOut hw1
   dsimp only [lbEmitEncParts5Cost]
-  set out := encParts [x.W0, x.W1, x.W2, x.W3, x.W4]
+  wr_set out := encParts [x.W0, x.W1, x.W2, x.W3, x.W4]
   have hout_eq : out = [5, 7, 7 + x.W0.length, 7 + x.W0.length + x.W1.length,
       7 + x.W0.length + x.W1.length + x.W2.length,
       7 + x.W0.length + x.W1.length + x.W2.length + x.W3.length,
@@ -932,7 +937,7 @@ public theorem lbEmitEncParts5_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     simp [out, encParts, partStarts, List.append_assoc]
   have hout_len : out.length =
       7 + x.W0.length + x.W1.length + x.W2.length + x.W3.length + x.W4.length := by
-    rw [hout_eq]; simp; omega
+    rw [hout_eq]; simp; wr_omega
   have hout_split : Assn.free pOut out.length =
       (pOut + 0 ↦ 0) * (pOut + 1 ↦ 0) * (pOut + 2 ↦ 0) * (pOut + 3 ↦ 0) *
       (pOut + 4 ↦ 0) * (pOut + 5 ↦ 0) * (pOut + 6 ↦ 0) *
@@ -942,23 +947,23 @@ public theorem lbEmitEncParts5_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.free (pOut + (7 + x.W0.length + x.W1.length + x.W2.length)) x.W3.length *
       Assn.free (pOut + (7 + x.W0.length + x.W1.length + x.W2.length + x.W3.length)) x.W4.length := by
     rw [hout_len]
-    rw [free_split_le pOut 1 _ (by omega)]
-    rw [free_split_le (pOut + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1) 1 _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1) x.W0.length _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length) x.W1.length _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length + x.W1.length) x.W2.length _ (by omega)]
-    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length + x.W1.length + x.W2.length) x.W3.length _ (by omega)]
+    rw [free_split_le pOut 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1) 1 _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1) x.W0.length _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length) x.W1.length _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length + x.W1.length) x.W2.length _ (by wr_omega)]
+    rw [free_split_le (pOut + 1 + 1 + 1 + 1 + 1 + 1 + 1 + x.W0.length + x.W1.length + x.W2.length) x.W3.length _ (by wr_omega)]
     have hrem : 7 + x.W0.length + x.W1.length + x.W2.length + x.W3.length + x.W4.length -
         1 - 1 - 1 - 1 - 1 - 1 - 1 - x.W0.length - x.W1.length - x.W2.length - x.W3.length =
-        x.W4.length := by omega
+        x.W4.length := by wr_omega
     rw [hrem]
     simp only [free_one_eq, mul_assoc]
-    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; omega))
+    repeat (first | rfl | apply congrArg₂ (· * ·) | (congr 1; wr_omega))
   sep_apply hout_split
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -987,7 +992,7 @@ public theorem lbEmitEncParts5_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     rfl
   sep_apply hjoin
   sep_step
-  · dsimp only [lbCopySliceCost]; omega
-  · dsimp only [out] at hout_len; rw [hout_len]; omega
+  · dsimp only [lbCopySliceCost]; wr_omega
+  · dsimp only [out] at hout_len; rw [hout_len]; wr_omega
 
 end MinorDecomp.Nest

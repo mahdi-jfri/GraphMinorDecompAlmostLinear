@@ -74,7 +74,7 @@ theorem phase2_glued_data {gl : GlueLayout} {X_J : List ℕ} {R_J : ConcreteRow}
   rw [List.take_length] at hValid_u hb1_mem hb1_cov he1_iff hlj1_out hlj1_in
   rw [List.drop_length] at heCap1
   simp only [List.map_nil, List.sum_nil, Nat.add_zero] at heCap1
-  set used : Finset (Fin gl.c) := Finset.univ.filter fun fi => fi.1 ∈ usedList
+  wr_set used : Finset (Fin gl.c) := Finset.univ.filter fun fi => fi.1 ∈ usedList
   have hmem_used : ∀ fi : Fin gl.c, fi ∈ used ↔ fi.1 ∈ usedList := fun fi => by simp [used]
   let parts' : Fin gl.c → List (List ℕ) := fun fi => if fi ∈ used then parts fi else trivParts gl.CG R_J W_J fi
   let partBr' : Fin gl.c → List ℕ := fun fi => if fi ∈ used then partBr fi else trivPartBranch gl.CG R_J W_J fi
@@ -244,7 +244,7 @@ theorem phase2_glued_data {gl : GlueLayout} {X_J : List ℕ} {R_J : ConcreteRow}
     rw [hjn_eq, hlj1_out j.1 j.2]
     · exact hlj0_ctx j.1 j.2 hsup0
     · intro fi _ hmem
-      have := ((hSc.jn_mem fi j.1).mp hmem).2; omega
+      have := ((hSc.jn_mem fi j.1).mp hmem).2; wr_omega
   · intro fi hsup
     have hfi_u : fi ∈ used := by
       by_contra hnot
@@ -359,12 +359,12 @@ private lemma adj_repack_block {offPtr n cap : ℕ} {f : ℕ → List ℕ} (hle 
       _ ≤ Assn.block offPtr (n + 1) * Assn.block (offPtr + n + 1) (start f n) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets n f)) (Assn.list_le_block (length_targets n f))
       _ = Assn.block offPtr (n + 1 + start f n) := by
-          rw [show offPtr + n + 1 = offPtr + (n + 1) by omega, ← Assn.block_add]
+          rw [show offPtr + n + 1 = offPtr + (n + 1) by wr_omega, ← Assn.block_add]
   calc _ ≤ Assn.block offPtr (n + 1 + start f n) * Assn.block (offPtr + n + 1 + start f n) (cap - start f n) :=
         Assn.mul_le_mul_of_le h1 le_rfl
     _ = Assn.block offPtr (n + 1 + cap) := by
-        rw [show offPtr + n + 1 + start f n = offPtr + (n + 1 + start f n) by omega,
-            ← Assn.block_add, show n + 1 + start f n + (cap - start f n) = n + 1 + cap by omega]
+        rw [show offPtr + n + 1 + start f n = offPtr + (n + 1 + start f n) by wr_omega,
+            ← Assn.block_add, show n + 1 + start f n + (cap - start f n) = n + 1 + cap by wr_omega]
 
 theorem liftWitnessPhase2Emit_meets {w : ℕ} {prog : Program} {f fillP buildCSRP emitTrimP : ℕ}
     (hp : prog.procs[f]? = some (liftWitnessPhase2EmitProg fillP buildCSRP emitTrimP))
@@ -377,11 +377,11 @@ theorem liftWitnessPhase2Emit_meets {w : ℕ} {prog : Program} {f fillP buildCSR
   sep_enter ⟨G, rN, bPairs, ePairs, lJoin, eCap, outCap⟩ with hpre
   rcases hpre with ⟨hG, hbLt, heLt, hbLe, heLe, hBE, houtCap, hgW, hbpW, hblW, hepW, helW, hljW,
     hboW, heoW, hvW, houtW, hscrW, hgnW, hgmW, hrnbW, hrneW, hrmW, h2eW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hstB : start (adjOf bPairs) rN = bPairs.length := start_adjOf_eq _ hbLt
   have hstE : start (adjOf ePairs) rN = ePairs.length := start_adjOf_eq _ heLt
   have hscr_le : trimBranchTreeScratch bPairs.length ePairs.length ≤ trimBranchTreeScratch G.n eCap := by
-    unfold trimBranchTreeScratch; omega
+    unfold trimBranchTreeScratch; wr_omega
   refine se_unpack_block
     (pre := [Assn.list gPtr G.encode, Assn.list bPairsPtr (edgeCells bPairs), bLenCell ↦ bPairs.length,
       Assn.list ePairsPtr (edgeCells ePairs), eLenCell ↦ ePairs.length, Assn.list lJoinPtr lJoin,
@@ -401,7 +401,7 @@ theorem liftWitnessPhase2Emit_meets {w : ℕ} {prog : Program} {f fillP buildCSR
         (trimBranchTreeScratch G.n eCap - trimBranchTreeScratch (start (adjOf bPairs) rN) (start (adjOf ePairs) rN)) := by
     rw [hstB, hstE, ← Assn.block_add, Nat.add_sub_cancel' hscr_le]
   have hscrW' : trimScr + trimBranchTreeScratch (start (adjOf bPairs) rN) (start (adjOf ePairs) rN) < 2 ^ w := by
-    rw [hstB, hstE]; omega
+    rw [hstB, hstE]; wr_omega
   sep_apply hscr_split
   sep_step from (G, rN, adjOf bPairs, adjOf ePairs, lJoin, outCap) -- emitTrimP
   sep_apply hscr_split.symm
@@ -409,10 +409,10 @@ theorem liftWitnessPhase2Emit_meets {w : ℕ} {prog : Program} {f fillP buildCSR
     Assn.list_le_block List.length_replicate)
   sep_apply (show Assn.block (bOffPtr + rN + 1 + bPairs.length) (G.n - bPairs.length) =
       Assn.block (bOffPtr + rN + 1 + start (adjOf bPairs) rN) (G.n - start (adjOf bPairs) rN) by rw [hstB])
-  sep_apply (adj_repack_block (f := adjOf bPairs) (cap := G.n) (by omega))
+  sep_apply (adj_repack_block (f := adjOf bPairs) (cap := G.n) (by wr_omega))
   sep_apply (show Assn.block (eOffPtr + rN + 1 + ePairs.length) (eCap - ePairs.length) =
       Assn.block (eOffPtr + rN + 1 + start (adjOf ePairs) rN) (eCap - start (adjOf ePairs) rN) by rw [hstE])
-  sep_apply (adj_repack_block (f := adjOf ePairs) (cap := eCap) (by omega))
+  sep_apply (adj_repack_block (f := adjOf ePairs) (cap := eCap) (by wr_omega))
   rw [hstB, hstE]
   unfold liftWitnessPhase2EmitCost
   sep_step -- return endP
@@ -583,7 +583,7 @@ private lemma emitCost_mono {gN rN rM b1 b2 e1 e2 : ℕ} (hb : b1 ≤ b2) (he : 
     liftWitnessPhase2EmitCost gN rN rM b1 e1 ≤ liftWitnessPhase2EmitCost gN rN rM b2 e2 := by
   unfold liftWitnessPhase2EmitCost buildCSRFromBlockCost adjBuildCost
     emitTrimmedWitnessCost emitEncListsFromCSRCost emitTrimmedTreesCost
-  omega
+  wr_omega
 
 theorem liftWitnessPhase2_meets {w : ℕ} {prog : Program} {f usedLoopP emitP : ℕ}
     (hp : prog.procs[f]? = some (liftWitnessPhase2Prog usedLoopP emitP))
@@ -609,8 +609,8 @@ theorem liftWitnessPhase2_meets {w : ℕ} {prog : Program} {f usedLoopP emitP : 
     phase2_glued_data hXJ_lt hRJ hWJ hP1 hU
   have hemitPre : LiftPhase2EmitPre w gl.G R_J.graph.n bPairs1 ePairs1 lJoin1 eCap outCap
       gPtr bPairsPtr bLenCell ePairsPtr eLenCell lJoinPtr bOffPtr eOffPtr vIdxPtr outPtr trimScr :=
-    ⟨gl.CG.hG, hb1_lt, he1_lt, hb1_le, he1_le, hBE, by omega, hgW, by omega, hblW, by omega, helW,
-     by omega, hboW, heoW, hvW, houtW, hscrW, by omega, hgmW, hrnbW, hrneW, by omega, h2eW⟩
+    ⟨gl.CG.hG, hb1_lt, he1_lt, hb1_le, he1_le, hBE, by wr_omega, hgW, by wr_omega, hblW, by wr_omega, helW,
+     by wr_omega, hboW, heoW, hvW, houtW, hscrW, by wr_omega, hgmW, hrnbW, hrneW, by wr_omega, h2eW⟩
   sep_step from (gl.G, R_J.graph.n, bPairs1, ePairs1, lJoin1, eCap, outCap) -- emitP
   have hWG_valid : W_G.IsValid gl.G (X_J.map fun v => gl.uList.getD v 0) R_J :=
     hValid_fn W_G ‹W_G.branches = _› ‹W_G.branchTrees.length = _› ‹W_G.joinEdges = _› ‹∀ u < R_J.graph.n, _›
@@ -623,8 +623,8 @@ theorem liftWitnessPhase2_meets {w : ℕ} {prog : Program} {f usedLoopP emitP : 
       Assn.block bPairsPtr (2 * gl.G.n) by
     calc _ ≤ Assn.block bPairsPtr (2 * bPairs1.length) *
               Assn.block (bPairsPtr + 2 * bPairs1.length) (2 * gl.G.n - 2 * bPairs1.length) :=
-          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; omega)) le_rfl
-      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by omega)])
+          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; wr_omega)) le_rfl
+      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by wr_omega)])
   sep_apply (show (bLenCell ↦ bPairs1.length) ≤ Assn.block bLenCell 1 by
     rw [← Assn.list_singleton]; exact Assn.list_le_block rfl)
   sep_apply (show Assn.list ePairsPtr (edgeCells ePairs1) *
@@ -632,8 +632,8 @@ theorem liftWitnessPhase2_meets {w : ℕ} {prog : Program} {f usedLoopP emitP : 
       Assn.block ePairsPtr (2 * eCap) by
     calc _ ≤ Assn.block ePairsPtr (2 * ePairs1.length) *
               Assn.block (ePairsPtr + 2 * ePairs1.length) (2 * eCap - 2 * ePairs1.length) :=
-          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; omega)) le_rfl
-      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by omega)])
+          Assn.mul_le_mul_of_le (Assn.list_le_block (by rw [length_edgeCells]; wr_omega)) le_rfl
+      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by wr_omega)])
   sep_apply (show (eLenCell ↦ ePairs1.length) ≤ Assn.block eLenCell 1 by
     rw [← Assn.list_singleton]; exact Assn.list_le_block rfl)
   sep_apply (show Assn.list lJoinPtr lJoin1 ≤ Assn.block lJoinPtr R_J.graph.m from

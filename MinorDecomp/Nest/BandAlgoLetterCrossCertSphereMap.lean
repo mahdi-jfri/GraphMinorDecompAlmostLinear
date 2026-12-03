@@ -115,10 +115,10 @@ private theorem getElem_append4_of_pair {α : Type*} (R0 R1 R2 R3 : List α) (cs
       List.append_assoc]
   have hlen : (R0 ++ R1 ++ R2 ++ R3).length = (letterCells cs).length := by
     rw [letterCells_fin4]; simp [h0, h1, h2, h3]
-  set P0 := (List.range (cs 0).length).map (fun j => ((0 : Fin 4), j))
-  set P1 := (List.range (cs 1).length).map (fun j => ((1 : Fin 4), j))
-  set P2 := (List.range (cs 2).length).map (fun j => ((2 : Fin 4), j))
-  set P3 := (List.range (cs 3).length).map (fun j => ((3 : Fin 4), j))
+  wr_set P0 := (List.range (cs 0).length).map (fun j => ((0 : Fin 4), j))
+  wr_set P1 := (List.range (cs 1).length).map (fun j => ((1 : Fin 4), j))
+  wr_set P2 := (List.range (cs 2).length).map (fun j => ((2 : Fin 4), j))
+  wr_set P3 := (List.range (cs 3).length).map (fun j => ((3 : Fin 4), j))
   have hP0 : P0.length = (cs 0).length := by simp [P0]
   have hP1 : P1.length = (cs 1).length := by simp [P1]
   have hP2 : P2.length = (cs 2).length := by simp [P2]
@@ -131,48 +131,48 @@ private theorem getElem_append4_of_pair {α : Type*} (R0 R1 R2 R3 : List α) (cs
     simp [Nat.add_assoc]
   by_cases c0 : t.1 < R0.length
   · have hp0 : (P0 ++ P1 ++ P2 ++ P3)[t.1]'ht_lt = (0, t.1) := by
-      have hc0' : t.1 < P0.length := by omega
-      rw [List.getElem_append_left (by simp [List.length_append]; omega),
-          List.getElem_append_left (by simp [List.length_append]; omega),
+      have hc0' : t.1 < P0.length := by wr_omega
+      rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+          List.getElem_append_left (by simp [List.length_append]; wr_omega),
           List.getElem_append_left hc0']
       simp [P0]
     have hpi : (i, j) = (0, t.1) := hp.symm.trans (hpair_val.trans hp0)
     obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpi
     dsimp only
-    rw [List.getElem_append_left (by simp [List.length_append]; omega),
-        List.getElem_append_left (by simp [List.length_append]; omega),
+    rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+        List.getElem_append_left (by simp [List.length_append]; wr_omega),
         List.getElem_append_left c0]
   · by_cases c1 : t.1 < R0.length + R1.length
     · have hp1 : (P0 ++ P1 ++ P2 ++ P3)[t.1]'ht_lt = (1, t.1 - R0.length) := by
-        rw [List.getElem_append_left (by simp [List.length_append]; omega),
-            List.getElem_append_left (by simp [List.length_append]; omega),
-            List.getElem_append_right (by omega)]
+        rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+            List.getElem_append_left (by simp [List.length_append]; wr_omega),
+            List.getElem_append_right (by wr_omega)]
         simp [P1, hP0, h0]
       have hpi : (i, j) = (1, t.1 - R0.length) := hp.symm.trans (hpair_val.trans hp1)
       obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpi
       dsimp only
-      rw [List.getElem_append_left (by simp [List.length_append]; omega),
-          List.getElem_append_left (by simp [List.length_append]; omega),
-          List.getElem_append_right (by omega)]
+      rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+          List.getElem_append_left (by simp [List.length_append]; wr_omega),
+          List.getElem_append_right (by wr_omega)]
     · by_cases c2 : t.1 < R0.length + R1.length + R2.length
       · have hp2 : (P0 ++ P1 ++ P2 ++ P3)[t.1]'ht_lt = (2, t.1 - (R0.length + R1.length)) := by
-          rw [List.getElem_append_left (by simp [List.length_append]; omega),
-              List.getElem_append_right (by simp [List.length_append]; omega)]
+          rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+              List.getElem_append_right (by simp [List.length_append]; wr_omega)]
           simp [P2, hP0, hP1, h0, h1]
         have hpi : (i, j) = (2, t.1 - (R0.length + R1.length)) := hp.symm.trans (hpair_val.trans hp2)
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpi
         dsimp only
-        rw [List.getElem_append_left (by simp [List.length_append]; omega),
-            List.getElem_append_right (by simp [List.length_append]; omega)]
+        rw [List.getElem_append_left (by simp [List.length_append]; wr_omega),
+            List.getElem_append_right (by simp [List.length_append]; wr_omega)]
         simp [List.length_append]
       · have hp3 : (P0 ++ P1 ++ P2 ++ P3)[t.1]'ht_lt = (3, t.1 - (R0.length + R1.length + R2.length)) := by
-          rw [List.getElem_append_right (by simp [List.length_append]; omega)]
+          rw [List.getElem_append_right (by simp [List.length_append]; wr_omega)]
           simp [P3, hP0, hP1, hP2, h0, h1, h2, Nat.add_assoc]
         have hpi : (i, j) = (3, t.1 - (R0.length + R1.length + R2.length)) :=
           hp.symm.trans (hpair_val.trans hp3)
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj hpi
         dsimp only
-        rw [List.getElem_append_right (by simp [List.length_append]; omega)]
+        rw [List.getElem_append_right (by simp [List.length_append]; wr_omega)]
         simp [List.length_append, Nat.add_assoc]
 
 /-! ## 2. Stage 4c-1 Certificate Structure (Parameterized by FVars) -/
@@ -329,10 +329,10 @@ private theorem letterCrossSphereMap_cells
       decide (side.getD (fAs.getD k 0) 0 = 1 ∧ side.getD (fBs.getD k 0) 0 = 1)).map fun k =>
       let c := cs.getD k emptyCell
       (c, mp (fAs.getD k 0), mp (fBs.getD k 0), fun a b => mp (chf k a b))
-  set R0 := keepFrom su.ext.rc.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side map0 rf.chordA
-  set R1 := keepFrom (liftRectCells su.ext.rc su.prep.rect) rf.faceAs_R rf.faceBs_R sp.S1.side map1 rf.chordR
-  set R2 := keepFrom su.ext.rc.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side map2 rf.chordA
-  set R3 := keepFrom (liftRectCells su.ext.rc su.prep.rect) rf.faceAs_R rf.faceBs_R sp.S2.side map3 rf.chordR
+  wr_set R0 := keepFrom su.ext.rc.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side map0 rf.chordA
+  wr_set R1 := keepFrom (liftRectCells su.ext.rc su.prep.rect) rf.faceAs_R rf.faceBs_R sp.S1.side map1 rf.chordR
+  wr_set R2 := keepFrom su.ext.rc.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side map2 rf.chordA
+  wr_set R3 := keepFrom (liftRectCells su.ext.rc su.prep.rect) rf.faceAs_R rf.faceBs_R sp.S2.side map3 rf.chordR
   have hR0 := keepFrom_align ch.W1 su.ext.rc.outerCells su.msA.refs rf.faceAs_A rf.faceBs_A
     sp.W1.side map0 rf.chordA hfaA hfbA hW1_side hchA
   have hR1 := keepFrom_align ch.S1 (liftRectCells su.ext.rc su.prep.rect) su.msR.refs rf.faceAs_R
@@ -341,7 +341,7 @@ private theorem letterCrossSphereMap_cells
     sp.W2.side map2 rf.chordA hfaA hfbA hW2_side hchA
   have hR3 := keepFrom_align ch.S2 (liftRectCells su.ext.rc su.prep.rect) su.msR.refs rf.faceAs_R
     rf.faceBs_R sp.S2.side map3 rf.chordR hfaR hfbR hS2_side hchR
-  set pieceRecs := R0 ++ R1 ++ R2 ++ R3
+  wr_set pieceRecs := R0 ++ R1 ++ R2 ++ R3
   have hsphCells_pr : sp.sphCells = pieceRecs.map (fun r => r.1) := by
     simpa only [pieceRecs, R0, R1, R2, R3, keepFrom, houter_eq, hrect_eq] using hrec_eqs.1
   have hsphFaceAs_pr : sp.sphFaceAs = pieceRecs.map (fun r => r.2.1) := by
@@ -471,10 +471,10 @@ private theorem letterCrossSphereMap_of
   -- Align the skeleton arguments with `ch.labels`.
   have hfirst_of : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} {pc : LetterCrossChordDet}
       {W : LetterChord M f Ω}, pc.Matches W → pc.nds.getD 0 0 = Ω[W.i₁]'W.hi₁ := fun {M f Ω pc W} h => by
-    rw [h.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; omega), W.hfirst]
+    rw [h.2.1, List.getD_eq_getElem _ _ (by have := W.hlen; wr_omega), W.hfirst]
   have hlast_of : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} {pc : LetterCrossChordDet}
       {W : LetterChord M f Ω}, pc.Matches W → pc.nds.getLastD 0 = Ω[W.i₂]'W.hi₂ := fun {M f Ω pc W} h => by
-    have hlt : W.Φ.length < W.nds.length := by have := W.hlen; omega
+    have hlt : W.Φ.length < W.nds.length := by have := W.hlen; wr_omega
     rw [h.2.1, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, W.hlen, Nat.add_sub_cancel,
       List.getElem?_eq_getElem hlt]
     exact W.hlast
@@ -582,66 +582,66 @@ private theorem letterCrossSphereMap_of
     rfl
   -- 2. Four concrete paste steps matching `X.toChordRing.toRing.build 0..4`.
   let D := X.toChordRing.toRing
-  let S0 := D.build 0 (by omega)
-  let S1 := D.build 1 (by omega)
-  let S2 := D.build 2 (by omega)
-  let S3 := D.build 3 (by omega)
-  let S4 := D.build 4 (by omega)
+  let S0 := D.build 0 (by wr_omega)
+  let S1 := D.build 1 (by wr_omega)
+  let S2 := D.build 2 (by wr_omega)
+  let S3 := D.build 3 (by wr_omega)
+  let S4 := D.build 4 (by wr_omega)
   have hfs0 : (D.fs 0).1 = 0 := hXfs 0
   have hfs1 : (D.fs 1).1 = 16 := hXfs 1
   have hfs2 : (D.q 0).1 = 2 := hXfs 2
   have hfs3 : (D.q 1).1 = 6 := hXfs 3
   have hfs4 : (D.q 2).1 = 10 := hXfs 4
   have hfs5 : (D.q 3).1 = 14 := hXfs 5
-  have hp1' : lcPasteNDet X.B sp.W1.piece (S0.x1 (by omega)).1 (ψ0.e (X.g 0)).1 =
+  have hp1' : lcPasteNDet X.B sp.W1.piece (S0.x1 (by wr_omega)).1 (ψ0.e (X.g 0)).1 =
       (P1, l1, r1f) := by
-    have hx : (S0.x1 (by omega)).1 = 2 := hfs2
+    have hx : (S0.x1 (by wr_omega)).1 = 2 := hfs2
     rw [hx, ← hB4_eq, ← hg0_eq]; exact hp1
   obtain ⟨e1, he1L, he1R⟩ := letterRing_pasteStep_iso (NodeMapIso.ofEq rfl : NodeMapIso S0.A X.B)
     ψ0 rfl rfl S0.valid.1 (D.hP 0).1 X.hB.1 (ψ0.isValid_iff.mp ch.W1.piece_valid).1
-    (S0.x1_faceLength (by omega)) (D.hg_simple 0) (S0.pasteMap_pos (by omega)) hp1'
+    (S0.x1_faceLength (by wr_omega)) (D.hg_simple 0) (S0.pasteMap_pos (by wr_omega)) hp1'
   have hS1_B : ∀ a : Fin D.B.F, ¬ D.glued 1 a → (e1.e (S1.liftB.f a)).1 = l1 a.1 := fun a ha => by
-    obtain ⟨_, h2⟩ := S0.not_x1_of_not_glued_succ (by omega) ha
+    obtain ⟨_, h2⟩ := S0.not_x1_of_not_glued_succ (by wr_omega) ha
     exact he1L (S0.liftB.f a) h2
-  have hp2' : lcPasteNDet P1 sp.S1.piece (e1.e (S1.x1 (by omega))).1 (ψ1.e (X.g 1)).1 =
+  have hp2' : lcPasteNDet P1 sp.S1.piece (e1.e (S1.x1 (by wr_omega))).1 (ψ1.e (X.g 1)).1 =
       (P2, l2, r2f) := by
-    have hx : (e1.e (S1.x1 (by omega))).1 = l1 6 :=
-      (hS1_B (D.q 1) (D.not_glued_self (j := 1) (by omega))).trans (congrArg l1 hfs3)
+    have hx : (e1.e (S1.x1 (by wr_omega))).1 = l1 6 :=
+      (hS1_B (D.q 1) (D.not_glued_self (j := 1) (by wr_omega))).trans (congrArg l1 hfs3)
     rw [hx, ← hg1_eq]; exact hp2
   obtain ⟨e2, he2L, he2R⟩ := letterRing_pasteStep_iso e1 ψ1 rfl rfl
     S1.valid.1 (D.hP 1).1 (e1.toMapIso.isClosed_iff.mp S1.valid.1)
     (ψ1.isValid_iff.mp ch.S1.piece_valid).1
-    (S1.x1_faceLength (by omega)) (D.hg_simple 1) (S1.pasteMap_pos (by omega)) hp2'
+    (S1.x1_faceLength (by wr_omega)) (D.hg_simple 1) (S1.pasteMap_pos (by wr_omega)) hp2'
   have hS2_B : ∀ a : Fin D.B.F, ¬ D.glued 2 a → (e2.e (S2.liftB.f a)).1 = l2 (l1 a.1) := fun a ha => by
-    obtain ⟨h1, h2⟩ := S1.not_x1_of_not_glued_succ (by omega) ha
+    obtain ⟨h1, h2⟩ := S1.not_x1_of_not_glued_succ (by wr_omega) ha
     exact (he2L (S1.liftB.f a) h2).trans (congrArg l2 (hS1_B a h1))
-  have hp3' : lcPasteNDet P2 sp.W2.piece (e2.e (S2.x1 (by omega))).1 (ψ2.e (X.g 2)).1 =
+  have hp3' : lcPasteNDet P2 sp.W2.piece (e2.e (S2.x1 (by wr_omega))).1 (ψ2.e (X.g 2)).1 =
       (P3, l3, r3f) := by
-    have hx : (e2.e (S2.x1 (by omega))).1 = l2 (l1 10) :=
-      (hS2_B (D.q 2) (D.not_glued_self (j := 2) (by omega))).trans
+    have hx : (e2.e (S2.x1 (by wr_omega))).1 = l2 (l1 10) :=
+      (hS2_B (D.q 2) (D.not_glued_self (j := 2) (by wr_omega))).trans
         (congrArg (fun x => l2 (l1 x)) hfs4)
     rw [hx, ← hg2_eq]; exact hp3
   obtain ⟨e3, he3L, he3R⟩ := letterRing_pasteStep_iso e2 ψ2 rfl rfl
     S2.valid.1 (D.hP 2).1 (e2.toMapIso.isClosed_iff.mp S2.valid.1)
     (ψ2.isValid_iff.mp ch.W2.piece_valid).1
-    (S2.x1_faceLength (by omega)) (D.hg_simple 2) (S2.pasteMap_pos (by omega)) hp3'
+    (S2.x1_faceLength (by wr_omega)) (D.hg_simple 2) (S2.pasteMap_pos (by wr_omega)) hp3'
   have hS3_B : ∀ a : Fin D.B.F, ¬ D.glued 3 a → (e3.e (S3.liftB.f a)).1 = l3 (l2 (l1 a.1)) :=
     fun a ha => by
-      obtain ⟨h1, h2⟩ := S2.not_x1_of_not_glued_succ (by omega) ha
+      obtain ⟨h1, h2⟩ := S2.not_x1_of_not_glued_succ (by wr_omega) ha
       exact (he3L (S2.liftB.f a) h2).trans (congrArg l3 (hS2_B a h1))
-  have hp4' : lcPasteNDet P3 sp.S2.piece (e3.e (S3.x1 (by omega))).1 (ψ3.e (X.g 3)).1 =
+  have hp4' : lcPasteNDet P3 sp.S2.piece (e3.e (S3.x1 (by wr_omega))).1 (ψ3.e (X.g 3)).1 =
       (A_sph, l4, r4f) := by
-    have hx : (e3.e (S3.x1 (by omega))).1 = l3 (l2 (l1 14)) :=
-      (hS3_B (D.q 3) (D.not_glued_self (j := 3) (by omega))).trans
+    have hx : (e3.e (S3.x1 (by wr_omega))).1 = l3 (l2 (l1 14)) :=
+      (hS3_B (D.q 3) (D.not_glued_self (j := 3) (by wr_omega))).trans
         (congrArg (fun x => l3 (l2 (l1 x))) hfs5)
     rw [hx, ← hg3_eq]; exact hp4
   obtain ⟨e4, he4L, he4R⟩ := letterRing_pasteStep_iso e3 ψ3 rfl rfl
     S3.valid.1 (D.hP 3).1 (e3.toMapIso.isClosed_iff.mp S3.valid.1)
     (ψ3.isValid_iff.mp ch.S2.piece_valid).1
-    (S3.x1_faceLength (by omega)) (D.hg_simple 3) (S3.pasteMap_pos (by omega)) hp4'
+    (S3.x1_faceLength (by wr_omega)) (D.hg_simple 3) (S3.pasteMap_pos (by wr_omega)) hp4'
   have hS4_B : ∀ a : Fin D.B.F, ¬ D.glued 4 a →
       (e4.e (S4.liftB.f a)).1 = l4 (l3 (l2 (l1 a.1))) := fun a ha => by
-    obtain ⟨h1, h2⟩ := S3.not_x1_of_not_glued_succ (by omega) ha
+    obtain ⟨h1, h2⟩ := S3.not_x1_of_not_glued_succ (by wr_omega) ha
     exact (he4L (S3.liftB.f a) h2).trans (congrArg l4 (hS3_B a h1))
   let e4' : NodeMapIso D.fin.A sp.A_sph := e4.trans (NodeMapIso.ofEq hAsph_eq.symm)
   let e : NodeMapIso sp.A_sph D.fin.A := e4'.symm
@@ -721,10 +721,10 @@ private theorem letterCrossSphereMap_of
     have hnb : ¬ (D.P 3).SameFace (D.g 3) (ch.S2.lift.f z) :=
       fun h => ch.S2.lift_not_bdry hz ((X.hg_bdry 3).symm.trans h)
     rw [he_symm_val]
-    have hstep : (S3.newLiftP (by omega) 3 (by omega)).f (ch.S2.lift.f z) =
-        (S3.liftR (by omega)).f (ch.S2.lift.f z) := S3.newLiftP_new (by omega) (by omega) _
-    calc (e4.e ((S3.newLiftP (by omega) 3 (by omega)).f (ch.S2.lift.f z))).1
-        = (e4.e ((S3.liftR (by omega)).f (ch.S2.lift.f z))).1 := congrArg (fun x => (e4.e x).1) hstep
+    have hstep : (S3.newLiftP (by wr_omega) 3 (by wr_omega)).f (ch.S2.lift.f z) =
+        (S3.liftR (by wr_omega)).f (ch.S2.lift.f z) := S3.newLiftP_new (by wr_omega) (by wr_omega) _
+    calc (e4.e ((S3.newLiftP (by wr_omega) 3 (by wr_omega)).f (ch.S2.lift.f z))).1
+        = (e4.e ((S3.liftR (by wr_omega)).f (ch.S2.lift.f z))).1 := congrArg (fun x => (e4.e x).1) hstep
       _ = r4f (ψ3.e (ch.S2.lift.f z)).1 := he4R _ hnb
       _ = r4f (sp.S2.otn.getD z.1 0) := by rw [letterSplitLift_f _ _ _ _ hz, hψ3_otn z (Or.inl hz)]
   -- 4. Certify kept-cell records via `letterCrossSphereMap_cells`.

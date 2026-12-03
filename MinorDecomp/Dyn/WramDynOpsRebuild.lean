@@ -93,9 +93,9 @@ private lemma dynPathRebuild_stats_eq {m cap ell S n i : ℕ} {Q : Type*}
       have hsz_ch : ∀ c ∈ D.tree.children v, D.tree.size c < szv := fun c hc => by
         have h1 := D.tree.size_eq_one_add_sum_children v
         have h2 := Finset.single_le_sum (f := D.tree.size) (fun _ _ => Nat.zero_le _) hc
-        omega
-      set lv := leftL.getD (nid v) cap
-      set rv := rightL.getD (nid v) cap
+        wr_omega
+      wr_set lv := leftL.getD (nid v) cap
+      wr_set rv := rightL.getD (nid v) cap
       by_cases hlv : lv < cap
       · by_cases hrv : rv < cap
         · obtain ⟨y, z, hyz, hy, hz, hch2⟩ := hch_v.2.2.2.1 hlv hrv
@@ -104,13 +104,13 @@ private lemma dynPathRebuild_stats_eq {m cap ell S n i : ℕ} {Q : Type*}
           have hht_v : D.tree.height v = 1 + max (D.tree.height y) (D.tree.height z) := by
             rw [D.tree.height_eq_succ_sup_children ⟨y, by rw [hch2]; simp⟩, hch2]; simp
           have hsz_v : D.tree.size v = 1 + D.tree.size y + D.tree.size z := by
-            rw [D.tree.size_eq_one_add_sum_children, hch2, Finset.sum_pair hyz]; omega
+            rw [D.tree.size_eq_one_add_sum_children, hch2, Finset.sum_pair hyz]; wr_omega
           rw [hstep.1, hstep.2.1, hstep.2.2.1, hht_v, hsz_v, hcomp_rec.2.2 y z hyz hch2,
             hadh_v, annSlotFinGraph_nid hnid_inj v]
           simp only [hlv, hrv, ↓reduceIte]
           rw [← hy, ← hz, ihy.1, ihy.2.1, ihy.2.2, ihz.1, ihz.2.1, ihz.2.2]
           exact ⟨rfl, rfl, rfl⟩
-        · obtain ⟨y, hy, hch1⟩ := hch_v.2.1 hlv (by omega)
+        · obtain ⟨y, hy, hch1⟩ := hch_v.2.1 hlv (by wr_omega)
           have ihy := ihv (D.tree.size y) (hsz_ch y (by rw [hch1]; simp)) y rfl
           have hht_v : D.tree.height v = 1 + D.tree.height y := by
             rw [D.tree.height_eq_succ_sup_children ⟨y, by rw [hch1]; simp⟩, hch1]; simp
@@ -121,9 +121,9 @@ private lemma dynPathRebuild_stats_eq {m cap ell S n i : ℕ} {Q : Type*}
           simp only [hlv, hrv, ↓reduceIte]
           rw [← hy, ihy.1, ihy.2.1, ihy.2.2]
           dsimp only [bagFinGraph]
-          exact ⟨by omega, by omega, by omega⟩
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
       · by_cases hrv : rv < cap
-        · obtain ⟨z, hz, hch1⟩ := hch_v.2.2.1 (by omega) hrv
+        · obtain ⟨z, hz, hch1⟩ := hch_v.2.2.1 (by wr_omega) hrv
           have ihz := ihv (D.tree.size z) (hsz_ch z (by rw [hch1]; simp)) z rfl
           have hht_v : D.tree.height v = 1 + D.tree.height z := by
             rw [D.tree.height_eq_succ_sup_children ⟨z, by rw [hch1]; simp⟩, hch1]; simp
@@ -134,8 +134,8 @@ private lemma dynPathRebuild_stats_eq {m cap ell S n i : ℕ} {Q : Type*}
           simp only [hlv, hrv, ↓reduceIte]
           rw [← hz, ihz.1, ihz.2.1, ihz.2.2]
           dsimp only [bagFinGraph]
-          exact ⟨by omega, by omega, by omega⟩
-        · have hch0 := hch_v.1 (by omega) (by omega)
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+        · have hch0 := hch_v.1 (by wr_omega) (by wr_omega)
           have hht_v : D.tree.height v = 1 := D.tree.height_leaf hch0
           have hsz_v : D.tree.size v = 1 := by
             rw [D.tree.size_eq_one_add_sum_children, hch0, Finset.sum_empty]
@@ -211,19 +211,19 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
       qOf := dynSlotRun hD hbin (A ell) hsym nid, ctx := ctx }
     TdRebuildPre ws A StateRep CtxOk ExtraPre d := by
   intro d
-  set B := ell + 1
-  set path := dynNodePath D.tree x
+  wr_set B := ell + 1
+  wr_set path := dynNodePath D.tree x
   have hord_nodup : d.order.Nodup := (dynNodePath_nodup D.tree x).map hnid_inj
   have hord_len : d.order.length = path.length := List.length_map _
-  have hord_get : ∀ i (hi : i < d.order.length), d.order[i]'hi = nid (path[i]'(by omega)) :=
+  have hord_get : ∀ i (hi : i < d.order.length), d.order[i]'hi = nid (path[i]'(by wr_omega)) :=
     fun i hi => by simp [d, path]
-  have hord_getD : ∀ i (hi : i < d.order.length), d.order.getD i 0 = nid (path[i]'(by omega)) :=
+  have hord_getD : ∀ i (hi : i < d.order.length), d.order.getD i 0 = nid (path[i]'(by wr_omega)) :=
     fun i hi => by rw [List.getD_eq_getElem _ _ hi]; exact hord_get i hi
   have hcard_le : ∀ v : Fin m, (D.bag v).card ≤ B := fun v => hw v
   refine ⟨hord_nodup, hpar_len, hleft_len, hright_len, hbl_len, hbag_len, hedges_len,
     hh_len, hs_len, hc_len, hst_len, hctx, hscr, by rw [hord_len]; exact hws, ?_⟩
   intro i hi
-  set w := path[i]'(by omega)
+  wr_set w := path[i]'(by wr_omega)
   have hxi : d.order[i]'hi = nid w := hord_get i hi
   rw [hxi]
   have hw_lt : nid w < cap := hnid_lt w
@@ -233,21 +233,21 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
     | some p => exact le_of_lt (hnid_lt p)
   have hch_w := hch_eq w
   dsimp only at hch_w
-  set l := leftL.getD (nid w) cap
-  set r := rightL.getD (nid w) cap
+  wr_set l := leftL.getD (nid w) cap
+  wr_set r := rightL.getD (nid w) cap
   have hch_par : ∀ c : Fin m, c ∈ D.tree.children w → parL.getD (nid c) cap = nid w := fun c hc => by
     rw [hpar_eq c, (D.tree.mem_children_iff).mp hc]
   have hch_not_after : ∀ c : Fin m, c ∈ D.tree.children w →
       ∀ j, i ≤ j → j < d.order.length → d.order.getD j 0 ≠ nid c := by
     intro c hc j hij hjl heq
     rw [hord_getD j hjl] at heq
-    have hj_p : j < path.length := by omega
-    have hi_p : i < path.length := by omega
+    have hj_p : j < path.length := by wr_omega
+    have hi_p : i < path.length := by wr_omega
     have hcj : path[j]'hj_p = c := hnid_inj heq
     have hpj : D.tree.parent (path[j]'hj_p) = some (path[i]'hi_p) := by
       rw [hcj]; exact (D.tree.mem_children_iff).mp hc
     have := dynNodePath_child_not_after D.tree x hi_p hj_p hpj
-    omega
+    wr_omega
   have hch_off_rep : ∀ c : Fin m, c ∈ D.tree.children w →
       (∀ j < i, d.order.getD j 0 ≠ nid c) →
       StateRep ell ((annSlotFinGraph D nid (nid c)).verts ∩ (annSlotFinGraph D nid (nid w)).verts)
@@ -256,12 +256,12 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
     have hc_not_path : c ∉ path := by
       intro hmem
       obtain ⟨j, hj, hje⟩ := List.getElem_of_mem hmem
-      have hj_ord : j < d.order.length := by omega
+      have hj_ord : j < d.order.length := by wr_omega
       have hge := hord_getD j hj_ord
       rw [hje] at hge
       by_cases hji : j < i
       · exact hnot_bef j hji hge
-      · exact hch_not_after c hc j (by omega) hj_ord hge
+      · exact hch_not_after c hc j (by wr_omega) hj_ord hge
     have hc_not_anc : ¬ D.tree.Ancestor c x := fun ha =>
       hc_not_path ((dynNodePath_mem_iff D.tree x c).mpr ha)
     have hadh_c : (annSlotFinGraph D nid (nid c)).verts ∩ (annSlotFinGraph D nid (nid w)).verts =
@@ -280,11 +280,11 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
         obtain ⟨y, _, _, hy, _, hch⟩ := hch_w.2.2.2.1 hl hr
         exact ⟨y, hy, by rw [hch]; simp⟩
       · simp only [hl, hr, ↓reduceIte]
-        obtain ⟨y, hy, hch⟩ := hch_w.2.1 hl (by omega)
+        obtain ⟨y, hy, hch⟩ := hch_w.2.1 hl (by wr_omega)
         exact ⟨y, hy, by rw [hch]; simp⟩
     · by_cases hr : r < cap
       · simp only [hl, hr, ↓reduceIte]
-        obtain ⟨z, hz, hch⟩ := hch_w.2.2.1 (by omega) hr
+        obtain ⟨z, hz, hch⟩ := hch_w.2.2.1 (by wr_omega) hr
         exact ⟨z, hz, by rw [hch]; simp⟩
       · simp [hl, hr] at h1
   have hord2_child : (tdChildOrder cap l r).1 = 2 →
@@ -308,7 +308,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
   · intro hp_lt
     have hpar_w := hpar_eq w
     cases hp : D.tree.parent w with
-    | none => rw [hp] at hpar_w; change parL.getD (nid w) cap = cap at hpar_w; omega
+    | none => rw [hp] at hpar_w; change parL.getD (nid w) cap = cap at hpar_w; wr_omega
     | some p =>
       rw [hp] at hpar_w
       change parL.getD (nid w) cap = nid p at hpar_w
@@ -351,7 +351,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
       have hnd_X : (d.nodeAt dyn (nid w)).toEvalIn.X = D.adhesion w :=
         annSlotFinGraph_adhesion_eq hnid_inj hnid_lt hpar_eq w
       have har_le : (d.nodeAt dyn (nid w)).toEvalIn.arity ≤ 2 := by
-        unfold TdRebuildIn.nodeAt TdRecomputeNodeIn.toEvalIn tdChildOrder; dsimp only; split_ifs <;> omega
+        unfold TdRebuildIn.nodeAt TdRecomputeNodeIn.toEvalIn tdChildOrder; dsimp only; split_ifs <;> wr_omega
       rw [show d.qOf (nid w) = (A ell).run hsym (BoundariedTD.ofAnnotatedTD D)
           (BG := ⟨G, Finset.range n, ∅, Finset.empty_subset _, fun _ h => absurd h (Finset.notMem_empty _)⟩)
           ⟨hD, Finset.empty_subset _, rfl⟩ hbin w from dynSlotRun_nid hD hbin (A ell) hsym hnid_inj w]
@@ -359,15 +359,15 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
       · intro har0
         by_cases hl : leftL.getD (nid w) cap < cap
         · by_cases hr : rightL.getD (nid w) cap < cap <;>
-            (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; omega)
+            (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; wr_omega)
         · by_cases hr : rightL.getD (nid w) cap < cap
-          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; omega
-          · exact hch_w.1 (by omega) (by omega)
+          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; wr_omega
+          · exact hch_w.1 (by wr_omega) (by wr_omega)
       · intro har1
         by_cases hl : leftL.getD (nid w) cap < cap
         · by_cases hr : rightL.getD (nid w) cap < cap
-          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; omega
-          · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by omega)
+          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; wr_omega
+          · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by wr_omega)
             dsimp only [l] at hy
             refine ⟨y, hch1, ?_, ?_⟩
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte, le_refl]
@@ -376,7 +376,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
               rw [← hy]; exact dynSlotRun_nid hD hbin (A ell) hsym hnid_inj y
         · by_cases hr : rightL.getD (nid w) cap < cap
-          · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by omega) hr
+          · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by wr_omega) hr
             dsimp only [r] at hz
             refine ⟨z, hch1, ?_, ?_⟩
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte, le_refl]
@@ -384,7 +384,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
               unfold RootedTD.adhesion; rw [(D.tree.mem_children_iff).mp (by rw [hch1]; simp)]; rfl
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
               rw [← hz]; exact dynSlotRun_nid hD hbin (A ell) hsym hnid_inj z
-          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; omega
+          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; wr_omega
       · intro har2
         by_cases hl : leftL.getD (nid w) cap < cap
         · by_cases hr : rightL.getD (nid w) cap < cap
@@ -392,7 +392,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
             dsimp only [l] at hy; dsimp only [r] at hz
             refine ⟨y, z, hyz, hch2, ?_, ?_, ?_, ?_⟩
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte,
-                show (2 : ℕ) ≥ 1 by omega]
+                show (2 : ℕ) ≥ 1 by wr_omega]
               rw [← hy, annSlotFinGraph_nid hnid_inj y, annSlotFinGraph_nid hnid_inj w]
               unfold RootedTD.adhesion; rw [(D.tree.mem_children_iff).mp (by rw [hch2]; simp)]; rfl
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
@@ -402,9 +402,9 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
               rw [← hy]; exact dynSlotRun_nid hD hbin (A ell) hsym hnid_inj y
             · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
               rw [← hz]; exact dynSlotRun_nid hD hbin (A ell) hsym hnid_inj z
-          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; omega
+          · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; wr_omega
         · by_cases hr : rightL.getD (nid w) cap < cap <;>
-            (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; omega)
+            (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; wr_omega)
     have hch_bounds : ∀ c : Fin m, D.tree.height c ≤ m ∧ D.tree.size c ≤ m ∧ (D.component c).card ≤ n :=
       fun c =>
         have hsz_le : D.tree.size c ≤ m := by
@@ -422,7 +422,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
         have ⟨y, hy⟩ : ∃ y : Fin m, nid y = l := by
           by_cases hr : r < cap
           · obtain ⟨y, _, _, hy, _, _⟩ := hch_w.2.2.2.1 hl hr; exact ⟨y, hy⟩
-          · obtain ⟨y, hy, _⟩ := hch_w.2.1 hl (by omega); exact ⟨y, hy⟩
+          · obtain ⟨y, hy, _⟩ := hch_w.2.1 hl (by wr_omega); exact ⟨y, hy⟩
         rw [← hy, (hstats_all y).1, (hstats_all y).2.1, (hstats_all y).2.2]
         exact hch_bounds y
       · simp [hl]
@@ -434,7 +434,7 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
         have ⟨z, hz⟩ : ∃ z : Fin m, nid z = r := by
           by_cases hl : l < cap
           · obtain ⟨_, z, _, _, hz, _⟩ := hch_w.2.2.2.1 hl hr; exact ⟨z, hz⟩
-          · obtain ⟨z, hz, _⟩ := hch_w.2.2.1 (by omega) hr; exact ⟨z, hz⟩
+          · obtain ⟨z, hz, _⟩ := hch_w.2.2.1 (by wr_omega) hr; exact ⟨z, hz⟩
         rw [← hz, (hstats_all z).1, (hstats_all z).2.1, (hstats_all z).2.2]
         exact hch_bounds z
       · simp [hr]
@@ -450,27 +450,27 @@ theorem dynPathRebuild_pre {m ws cap ell S scrWords n : ℕ} {Q : Type*}
           have hz_s := (hstats_all z).2.1
           simp only [hl, hr, ↓reduceIte]
           rw [← hy, ← hz]
-          omega
-        · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by omega)
+          wr_omega
+        · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by wr_omega)
           have h1 := D.tree.size_eq_one_add_sum_children w
           rw [hch1, Finset.sum_singleton] at h1
           have hy_s := (hstats_all y).2.1
           simp only [hl, hr, ↓reduceIte]
           rw [← hy]
-          omega
+          wr_omega
       · by_cases hr : r < cap
-        · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by omega) hr
+        · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by wr_omega) hr
           have h1 := D.tree.size_eq_one_add_sum_children w
           rw [hch1, Finset.sum_singleton] at h1
           have hz_s := (hstats_all z).2.1
           simp only [hl, hr, ↓reduceIte]
           rw [← hz]
-          omega
-        · simp only [hl, hr, ↓reduceIte]; have := D.tree.size_pos w; omega
+          wr_omega
+        · simp only [hl, hr, ↓reduceIte]; have := D.tree.size_pos w; wr_omega
     refine ⟨heval, hExtra w dyn, ?_, ?_, ?_⟩
-    · rw [hl_eq, hr_eq]; omega
-    · rw [hl_eq, hr_eq]; omega
-    · rw [hl_eq, hr_eq]; omega
+    · rw [hl_eq, hr_eq]; wr_omega
+    · rw [hl_eq, hr_eq]; wr_omega
+    · rw [hl_eq, hr_eq]; wr_omega
 
 /-- Postcondition upgrade for `tdRebuildBottomUp` along `(dynNodePath D.tree x).map nid`:
 every live node `v : Fin m` keeps exact `height`, `size`, `cmpsize`, and gains exact `StateRep`
@@ -514,7 +514,7 @@ theorem dynPathRebuild_post {m cap ell S n : ℕ} {Q : Type*}
           (BG := ⟨G, Finset.range n, ∅, Finset.empty_subset _, fun _ h => absurd h (Finset.notMem_empty _)⟩)
           ⟨hD, Finset.empty_subset _, rfl⟩ hbin v)
         (flatRow dyn.stateFlat S (nid v))) := by
-  set ord := (dynNodePath D.tree x).map nid
+  wr_set ord := (dynNodePath D.tree x).map nid
   refine ⟨hinv.2.1, hinv.2.2.1, hinv.2.2.2.1, hinv.2.2.2.2.1, ?_⟩
   intro v
   have hst := dynPathRebuild_stats_eq hD hbin A StateRep hnid_lt hnid_inj hpar_eq hch_eq
@@ -573,15 +573,15 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
     clAutExtraPre c ws (d.nodeAt dyn (nid w)).toEvalIn := by
   intro d
   have hch_w := hch_eq w; dsimp only at hch_w
-  set l := leftL.getD (nid w) cap
-  set r := rightL.getD (nid w) cap
+  wr_set l := leftL.getD (nid w) cap
+  wr_set r := rightL.getD (nid w) cap
   have hht_le : D.tree.height w ≤ cap := by
     have h1 := D.tree.height_le_size w
     have h2 : D.tree.size w ≤ m := by
       have := Finset.card_le_univ (D.tree.subtree w); simpa [RootedTree.size] using this
-    omega
+    wr_omega
   have hws_w : 2 * c * (D.tree.height w + 1) < 2 ^ ws := by
-    have := Nat.mul_le_mul_left (2 * c) (Nat.add_le_add_right hht_le 1); omega
+    have := Nat.mul_le_mul_left (2 * c) (Nat.add_le_add_right hht_le 1); wr_omega
   refine clAutExtraPre_of_annotatedTD hD hbin w _ rfl rfl rfl
     (by simp [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, annSlotFinGraph_nid hnid_inj w])
     (annSlotFinGraph_adhesion_eq hnid_inj hnid_lt hpar_eq w)
@@ -589,15 +589,15 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
   · intro har0
     by_cases hl : leftL.getD (nid w) cap < cap
     · by_cases hr : rightL.getD (nid w) cap < cap <;>
-        (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; omega)
+        (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; wr_omega)
     · by_cases hr : rightL.getD (nid w) cap < cap
-      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; omega
-      · exact hch_w.1 (by omega) (by omega)
+      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har0; wr_omega
+      · exact hch_w.1 (by wr_omega) (by wr_omega)
   · intro har1
     by_cases hl : leftL.getD (nid w) cap < cap
     · by_cases hr : rightL.getD (nid w) cap < cap
-      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; omega
-      · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by omega)
+      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; wr_omega
+      · obtain ⟨y, hy, hch1⟩ := hch_w.2.1 hl (by wr_omega)
         dsimp only [l] at hy
         refine ⟨y, by rw [hch1]; simp, ?_, ?_⟩
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte, le_refl]
@@ -606,7 +606,7 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
           rw [← hy]; exact dynSlotRun_nid hD hbin _ _ hnid_inj y
     · by_cases hr : rightL.getD (nid w) cap < cap
-      · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by omega) hr
+      · obtain ⟨z, hz, hch1⟩ := hch_w.2.2.1 (by wr_omega) hr
         dsimp only [r] at hz
         refine ⟨z, by rw [hch1]; simp, ?_, ?_⟩
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte, le_refl]
@@ -614,7 +614,7 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
           unfold RootedTD.adhesion; rw [(D.tree.mem_children_iff).mp (by rw [hch1]; simp)]; rfl
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
           rw [← hz]; exact dynSlotRun_nid hD hbin _ _ hnid_inj z
-      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; omega
+      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har1; wr_omega
   · intro har2
     by_cases hl : leftL.getD (nid w) cap < cap
     · by_cases hr : rightL.getD (nid w) cap < cap
@@ -622,7 +622,7 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
         dsimp only [l] at hy; dsimp only [r] at hz
         refine ⟨y, z, hyz, by rw [hch2]; simp, by rw [hch2]; simp, ?_, ?_, ?_, ?_⟩
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte,
-            show (2 : ℕ) ≥ 1 by omega]
+            show (2 : ℕ) ≥ 1 by wr_omega]
           rw [← hy, annSlotFinGraph_nid hnid_inj y, annSlotFinGraph_nid hnid_inj w]
           unfold RootedTD.adhesion; rw [(D.tree.mem_children_iff).mp (by rw [hch2]; simp)]; rfl
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
@@ -632,10 +632,10 @@ lemma dynPathRebuild_clExtraPre {m ws cap ell n c : ℕ}
           rw [← hy]; exact dynSlotRun_nid hD hbin _ _ hnid_inj y
         · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte]
           rw [← hz]; exact dynSlotRun_nid hD hbin _ _ hnid_inj z
-      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; omega
+      · simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; wr_omega
     · by_cases hr : rightL.getD (nid w) cap < cap <;>
-        (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; omega)
-  · unfold TdRebuildIn.nodeAt TdRecomputeNodeIn.toEvalIn tdChildOrder; dsimp only; split_ifs <;> omega
+        (simp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, d, tdChildOrder, hl, hr, ↓reduceIte] at har2; wr_omega)
+  · unfold TdRebuildIn.nodeAt TdRecomputeNodeIn.toEvalIn tdChildOrder; dsimp only; split_ifs <;> wr_omega
 
 /-- Generic `witExtraPre` discharge for any node `w` inside `dynPathRebuild_pre`. -/
 lemma dynPathRebuild_witExtraPre {m ws cap ell n numColors : ℕ}

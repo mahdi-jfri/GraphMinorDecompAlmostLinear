@@ -61,13 +61,13 @@ theorem scanLeanTree_meets {w : ℕ} {p : Program} {f checkP : ℕ}
   have hlen : D.encode.length = 1 + (D.bags.flatMap encList).length +
       (encPairs D.treeEdges).length := by
     rw [henc, List.length_cons, List.length_append]
-    omega
+    wr_omega
   have hnum : D.bags.length ≤ (D.bags.flatMap encList).length := by
     induction D.bags with
     | nil => simp
     | cons b bs ih =>
       simp only [List.length_cons, List.flatMap_cons, List.length_append, encList]
-      omega
+      wr_omega
   have hverts : ∀ bag ∈ D.bags, ∀ v ∈ bag, v < G.n := by
     intro bag hbag v hv
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hbag
@@ -87,7 +87,7 @@ theorem scanLeanTree_meets {w : ℕ} {p : Program} {f checkP : ℕ}
       obtain ⟨t, ht⟩ := not_forall.mp hnot
       exact Or.inr ⟨hok.trans (ite_eq_right hall),
         lemma_5_3_certificate hlean t (Nat.lt_of_not_ge ht)⟩
-  have hfit : ok < 2 ^ w := by rcases hresult with h | h <;> rw [h.1] <;> omega
+  have hfit : ok < 2 ^ w := by rcases hresult with h | h <;> rw [h.1] <;> wr_omega
   have htag : next.length = G.n := h_2.trans List.length_replicate
   sep_apply (Assn.list_append (a + 1) (D.bags.flatMap encList) (encPairs D.treeEdges)).symm
   sep_apply (Assn.list_cons a D.bags.length _).symm

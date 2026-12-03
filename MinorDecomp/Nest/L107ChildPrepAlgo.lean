@@ -73,8 +73,8 @@ private lemma l107p_holeV_iff
     · exact Or.inl ⟨by rcases hrb with h | h; exact h; exact absurd (hrv.mp h) hnr, hcv.mpr hc⟩
     · exact Or.inr ⟨hrv.mpr hr, by rcases hzb with h | h; exact h; exact absurd (hzv.mp h) hnz, hsv.mpr hs⟩
   · rintro (⟨hr0, hc1⟩ | ⟨hr1, hz0, hs1⟩)
-    · exact Or.inl ⟨hcv.mp hc1, fun hr => by have := hrv.mpr hr; omega⟩
-    · exact Or.inr ⟨hrv.mp hr1, fun hz => by have := hzv.mpr hz; omega, hsv.mp hs1⟩
+    · exact Or.inl ⟨hcv.mp hc1, fun hr => by have := hrv.mpr hr; wr_omega⟩
+    · exact Or.inr ⟨hrv.mp hr1, fun hz => by have := hzv.mpr hz; wr_omega, hsv.mp hs1⟩
 
 private lemma l107p_ctrV_iff
     (d : BandSphereData D p n T hR arcChoice hN P c κ r blk L Gd gpairs nG gap)
@@ -101,10 +101,10 @@ private lemma l107p_ctrV_iff
       hsv.mpr hs, ?_⟩
     rcases hob with h0 | h1
     · exact Or.inl h0
-    · obtain ⟨k, houtk, hvk⟩ := hov.mp (by omega)
+    · obtain ⟨k, houtk, hvk⟩ := hov.mp (by wr_omega)
       exact Or.inr (hrn.mpr (hall k houtk hvk))
   · rintro ⟨hr1, hz0, hs1, h4⟩
-    refine ⟨hrv.mp hr1, fun hz => by have := hzv.mpr hz; omega, hsv.mp hs1, fun k houtk hvk => ?_⟩
+    refine ⟨hrv.mp hr1, fun hz => by have := hzv.mpr hz; wr_omega, hsv.mp hs1, fun k houtk hvk => ?_⟩
     rcases h4 with h0 | h1
     · exact absurd h0 (hov.mpr ⟨k, houtk, hvk⟩)
     · exact hrn.mp h1
@@ -149,11 +149,11 @@ private lemma l107p_holeE_iff
         by rcases hzvb with h | h; exact h; exact absurd (hzv.mp h) hnz2,
         (l107p_sideWords_getD_eq hu).mpr hs⟩
   · rintro (⟨hr0, hc1⟩ | ⟨hr1, hzu0, hzv0, hs1⟩)
-    · exact Or.inl ⟨hce.mp hc1, fun hr => by have := hre.mpr hr; omega⟩
+    · exact Or.inl ⟨hce.mp hc1, fun hr => by have := hre.mpr hr; wr_omega⟩
     · have ⟨hu, hv⟩ := hends hr1
       exact Or.inr ⟨hre.mp hr1, he,
-        fun hz => by have := (hz2.2.2 _ hu).mpr hz; omega,
-        fun hz => by have := (hz2.2.2 _ hv).mpr hz; omega,
+        fun hz => by have := (hz2.2.2 _ hu).mpr hz; wr_omega,
+        fun hz => by have := (hz2.2.2 _ hv).mpr hz; wr_omega,
         (l107p_sideWords_getD_eq hu).mp hs1⟩
 
 private lemma l107p_ctrE_iff
@@ -185,13 +185,13 @@ private lemma l107p_ctrE_iff
       (l107p_sideWords_getD_eq hu).mpr hs⟩
     rcases hob with h0 | h1
     · exact h0
-    · obtain ⟨k, houtk, hek⟩ := hoe.mp (by omega)
+    · obtain ⟨k, houtk, hek⟩ := hoe.mp (by wr_omega)
       exact absurd hek (hall k houtk)
   · rintro ⟨hr1, hoe0, hzu0, hzv0, hs1⟩
     have ⟨hu, hv⟩ := hends hr1
     refine ⟨hre.mp hr1, ⟨he,
-      fun hz => by have := (hz2.2.2 _ hu).mpr hz; omega,
-      fun hz => by have := (hz2.2.2 _ hv).mpr hz; omega,
+      fun hz => by have := (hz2.2.2 _ hu).mpr hz; wr_omega,
+      fun hz => by have := (hz2.2.2 _ hv).mpr hz; wr_omega,
       (l107p_sideWords_getD_eq hu).mp hs1⟩,
       fun k houtk hek => hoe.mpr ⟨k, houtk, hek⟩ hoe0⟩
 
@@ -240,13 +240,13 @@ private lemma l107p_scr_split (pScr nV nE nc scrLen : ℕ) (hle : 2 * nV + nE + 
       Assn.free (pScr + nV + nV + nE) nc *
       Assn.free (pScr + nV + nV + nE + nc) 2 *
       Assn.free (pScr + nV + nV + nE + nc + 2) (scrLen - (2 * nV + nE + nc + 2)) := by
-  have hlen : scrLen = nV + nV + nE + nc + 2 + (scrLen - (2 * nV + nE + nc + 2)) := by omega
+  have hlen : scrLen = nV + nV + nE + nc + 2 + (scrLen - (2 * nV + nE + nc + 2)) := by wr_omega
   conv_lhs =>
     rw [hlen, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
   refine congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·)
-    (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.free · _) (by omega)))
-    (congrArg (Assn.free · _) (by omega))) (congrArg (Assn.free · _) (by omega)))
-    (congrArg (Assn.free · _) (by omega))
+    (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.free · _) (by wr_omega)))
+    (congrArg (Assn.free · _) (by wr_omega))) (congrArg (Assn.free · _) (by wr_omega)))
+    (congrArg (Assn.free · _) (by wr_omega))
 
 private lemma l107p_scr_merge (pScr nV nE nc scrLen : ℕ) (hle : 2 * nV + nE + nc + 2 ≤ scrLen)
     (rimN outV outE bdry : List ℕ) (nSurv nBdry : ℕ)
@@ -272,7 +272,7 @@ private lemma l107p_scr_merge (pScr nV nE nc scrLen : ℕ) (hle : 2 * nV + nE + 
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.free_le_block _ _)
       _ = Assn.block (pScr + nV + nV + nE) (bdry.length + (nc - bdry.length)) :=
           (Assn.block_add _ _ _).symm
-      _ = Assn.block (pScr + nV + nV + nE) nc := by congr 1; omega
+      _ = Assn.block (pScr + nV + nV + nE) nc := by congr 1; wr_omega
   have h5 : Assn.list (pScr + nV + nV + nE + nc) [nSurv, nBdry] ≤
       Assn.block (pScr + nV + nV + nE + nc) 2 := Assn.list_le_block rfl
   have h6 : Assn.free (pScr + nV + nV + nE + nc + 2) (scrLen - (2 * nV + nE + nc + 2)) ≤
@@ -296,13 +296,13 @@ private lemma l107p_scr_merge (pScr nV nE nc scrLen : ℕ) (hle : 2 * nV + nE + 
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
         (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) h3) h4) h5) h6
     _ = Assn.block pScr scrLen := by
-      have hlen : scrLen = nV + nV + nE + nc + 2 + (scrLen - (2 * nV + nE + nc + 2)) := by omega
+      have hlen : scrLen = nV + nV + nE + nc + 2 + (scrLen - (2 * nV + nE + nc + 2)) := by wr_omega
       conv_rhs =>
         rw [hlen, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
       refine congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·)
-        (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.block · _) (by omega)))
-        (congrArg (Assn.block · _) (by omega))) (congrArg (Assn.block · _) (by omega)))
-        (congrArg (Assn.block · _) (by omega))
+        (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.block · _) (by wr_omega)))
+        (congrArg (Assn.block · _) (by wr_omega))) (congrArg (Assn.block · _) (by wr_omega)))
+        (congrArg (Assn.block · _) (by wr_omega))
 
 set_option maxHeartbeats 1200000 in
 public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
@@ -329,10 +329,10 @@ public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
   let nE := S.graph.m
   let nc := B.cells.length
   let scrLen := 32 * (nV + nE + B.words.length + 1)
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
-  have hw4 : 4 < 2 ^ w := by omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   have hF_le : 4 * B.M.F + 1 ≤ B.words.length := B.sph_F_le_words
   have hnc_le : 2 * B.cells.length ≤ B.words.length := B.sph_cells_le_words
   have hwords_eq : B.words.length = (d.sph o).words.length := rfl
@@ -340,7 +340,7 @@ public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
   have hnE_eq : nE = S.graph.m := rfl
   have hnc_eq : nc = B.cells.length := rfl
   have hpScr_end : scrP + S.graph.n + S.graph.n + S.graph.m + B.cells.length + 2 < 2 ^ w := by
-    omega
+    wr_omega
   have henc_le : (B.cells.flatMap Cell.encode).length ≤ B.words.length := by
     have h := B.sph_cells_sum_encode_le_words
     rw [List.length_flatMap]
@@ -350,7 +350,7 @@ public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
       intro i hi _; simp
     rwa [hmap] at h
   have h1add := (l107p_words_meta_bounds B).2
-  have hp1_g := l107p_words_get_start B (i := 1) (by omega)
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
   have hnc_g := l107p_words_get_nc B
   have hregV := l107p_setMask_valid nV (d.regV m)
   have hregE := l107p_setMask_valid nE (d.regE m)
@@ -363,7 +363,7 @@ public theorem l107ChildBuildOpeningSets_meets {w : ℕ} {p : Program}
   have hcoreEL := hcoreE.1; have hcoreEB := hcoreE.2.1
   have hz2L := hz2.1; have hz2B := hz2.2.1
   have hsideL : (sideWords nV side).length = nV := by simp [sideWords]
-  have hscr_ge : 2 * nV + nE + nc + 2 ≤ scrLen := by dsimp only [scrLen]; omega
+  have hscr_ge : 2 * nV + nE + nc + 2 ≤ scrLen := by dsimp only [scrLen]; wr_omega
   sep_apply (l107p_scr_split scrP nV nE nc scrLen hscr_ge)
   sep_step; (try subst p1); rw [hp1_g]
   sep_step; (try subst nc_1); rw [hnc_g]

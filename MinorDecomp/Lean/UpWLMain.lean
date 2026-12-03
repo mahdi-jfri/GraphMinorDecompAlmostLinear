@@ -83,7 +83,7 @@ theorem UpPre.rooted {k s : ℕ} {S : SBDState} (h : UpPre G k s S) (h3 : 3 ≤ 
     · refine downSide_leaf_wl hVA1.1 u hu ?_
       show S.nIsLeaf.getD u.1 0 ≠ 0
       rw [hu0, hrl]
-      omega
+      wr_omega
     · have hu1 : u.1 ≠ S.rootNbr := hu
       have hpar : (S.reroot S.rootNbr).parNode u.1 = S.parNode u.1 := by
         unfold SBDState.parNode
@@ -161,11 +161,11 @@ theorem dwRoot_meets_up {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     have hrh : S.root < S.nEdgeHead.length := by rw [hV.len_nEdgeHead]; exact hrc
     have hhg : S.nEdgeHead[S.root]'hrh = S.nEdgeHead.getD S.root 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hho : S.nEdgeHead.getD S.root 0 < S.hOpp.length := by rw [hV.len_hOpp]; omega
+    have hho : S.nEdgeHead.getD S.root 0 < S.hOpp.length := by rw [hV.len_hOpp]; wr_omega
     have hog : S.hOpp[S.nEdgeHead.getD S.root 0]'hho =
         S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0 := (List.getD_eq_getElem _ _ _).symm
     have hon : S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0 < S.hNode.length := by
-      rw [hV.len_hNode]; omega
+      rw [hV.len_hNode]; wr_omega
     have hng : S.hNode[S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0]'hon = S.rootNbr :=
       (List.getD_eq_getElem _ _ _).symm
     have hpp : S.rootNbr < S.nParEdge.length := by rw [hV.len_nParEdge]; exact hpc
@@ -185,7 +185,7 @@ theorem dwRoot_meets_up {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     sep_step; rw [hpg] at hpe; subst hpe
     sep_step
     sep_step; sep_step; sep_step; sep_step; sep_step
-    set S1 : SBDState := S.reroot S.rootNbr with hS1
+    wr_set S1 : SBDState := S.reroot S.rootNbr with hS1
     have hfix : S1 = rootFix S := by unfold rootFix; rw [ite_eq_right h0]
     sep_apply (sbdEdgeAssn_unfold L S).symm
     rw [show sbdEdgeAssn L S = sbdEdgeAssn L S1 from rfl,
@@ -293,7 +293,7 @@ theorem upMain_meets {w : ℕ} {pr : Program} {f rootP bfsP loopP : ℕ}
   have hA1 : L.AddrsOk S1 w := hres0.addrs
   have hcN1 : S1.capN = S.capN := hres0.capN
   have hcE1 : S1.hg.capE = S.hg.capE := hres0.capE
-  have hcap1 : DwCaps w S1 M := DwCaps.of_res hcap hres0 (by omega)
+  have hcap1 : DwCaps w S1 M := DwCaps.of_res hcap hres0 (by wr_omega)
   have hD := hA1.descP; have hH := hA1.hdrP
   have hbw := hV1.bfsWork_le
   sep_apply (sbdAssn_unfold L S1)
@@ -305,8 +305,8 @@ theorem upMain_meets {w : ℕ} {pr : Program} {f rootP bfsP loopP : ℕ}
   sep_apply (sbdNodeAssn_unfold L S1)
   sep_apply (sbdEdgeAssn_unfold L S1)
   sep_apply (bfsAssn_unfold L S1).symm
-  have hq0' : q0.length = S1.capN := by omega
-  have hqP' : qP + S1.capN < 2 ^ w := by omega
+  have hq0' : q0.length = S1.capN := by wr_omega
+  have hqP' : qP + S1.capN < 2 ^ w := by wr_omega
   sep_step from (G, L, S1, q0)
   have hqlen : q.length = S1.capN := by assumption
   have hnc : n ≤ S1.capN := by assumption
@@ -331,39 +331,39 @@ theorem upMain_meets {w : ℕ} {pr : Program} {f rootP bfsP loopP : ℕ}
       (upRoom2 wd + 1) * (4 * G.edges.card) + saBound k G := by
     unfold upPhiR
     have := Nat.mul_le_mul_left (upRoom2 wd + 1) hmeas
-    omega
+    wr_omega
   have hphiT : upPhiT G S1 S1 ((List.replicate S.capN 0).set S1.root 1) wd ≤
       (upCK wd + 100) * (4 * G.edges.card) + 700 * saBound k G := by
     unfold upPhiT
     have := Nat.mul_le_mul_left (upCK wd + 100) hmeas
-    omega
+    wr_omega
   have htk1 : wd.tk * (upMeas G S1 S1 ((List.replicate S.capN 0).set S1.root 1) + 1) ≤ R :=
-    (Nat.mul_le_mul_left _ (by omega)).trans htk
+    (Nat.mul_le_mul_left _ (by wr_omega)).trans htk
   have hnE : n ≤ 2 * G.edges.card := by
-    have h1 := htop.n_eq (by omega)
+    have h1 := htop.n_eq (by wr_omega)
     have h2 := hV1.card_active_le
-    omega
+    wr_omega
   unfold upRoomAll at hroom
   have hC : UpRunCtx w G k s S1 q n ((List.replicate S.capN 0).set S1.root 1) wd wdP S.hg.capE M
       fr R psP tc.length tcP o2P qP :=
-    ⟨hV1, htop, by omega, hk, hOk, hcE1, hcap1, by omega, htk1, hfrW, by omega, htc, htcP, ho2P,
-      by omega⟩
+    ⟨hV1, htop, by wr_omega, hk, hOk, hcE1, hcap1, by wr_omega, htk1, hfrW, by wr_omega, htc, htcP, ho2P,
+      by wr_omega⟩
   sep_step from (⟨G, L, k, s, S1, q, n, (List.replicate S.capN 0).set S1.root 1, wd, S.hg.capE,
     M, fr, R, tc⟩ : UpRunIn)
   have hJ : UpLoopInv G k s S1 (q.take n) n S' ps' := by assumption
-  have hqn : (q.take n).length = n := by simp; omega
+  have hqn : (q.take n).length = n := by simp; wr_omega
   have hJ' : UpLoopInv G k s S1 (q.take n) (q.take n).length S' ps' := by rw [hqn]; exact hJ
   have hout : ∃ hVA : S'.ValidAdh G, UpOutAt G k (upBound s k) S' hVA := ⟨hJ'.va, hJ'.out⟩
   have hres2 : DwRes L w S1 (upPhiR G S1 S1 ((List.replicate S.capN 0).set S1.root 1) wd) S' := by
     assumption
   have hres : DwRes L w S (upRoomAll k G wd) S' := by
     unfold upRoomAll
-    exact (hres0.trans hres2).mono (by omega)
-  have hpsl : ps'.length = S.capN := by rw [hJ.ps_len]; have := hres2.capN; omega
-  have hqlen' : q.length = S.capN := by omega
+    exact (hres0.trans hres2).mono (by wr_omega)
+  have hpsl : ps'.length = S.capN := by rw [hJ.ps_len]; have := hres2.capN; wr_omega
+  have hqlen' : q.length = S.capN := by wr_omega
   sep_run
   unfold upMainCost
-  omega
+  wr_omega
 
 /-- **The output in the form `MixedOut`**: the output `UpOutAt` of Main
 Lemma 4.4 with torsos `(s, k)`-unbreakable gives each part of `MixedOut G k s'' S` for every
@@ -392,6 +392,6 @@ sets from `k` and `s`. -/
 lemma upMainCost_le (k : ℕ) (G : HGraph ℕ ℕ) (wd : UpWd) :
     upMainCost k G wd ≤ upMainConst k wd * (G.edges.card + 1) := by
   unfold upMainCost upMainConst saBound
-  nlinarith [Nat.zero_le (upCK wd), Nat.zero_le k, Nat.zero_le G.edges.card]
+  wr_nlinarith [Nat.zero_le (upCK wd), Nat.zero_le k, Nat.zero_le G.edges.card]
 
 end MinorDecomp

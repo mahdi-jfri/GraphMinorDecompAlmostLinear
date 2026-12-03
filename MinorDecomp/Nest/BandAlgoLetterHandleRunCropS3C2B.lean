@@ -134,35 +134,35 @@ public theorem lhRunCropStage3C2B_meets {w : ℕ} {p : Program}
   sep_enter x with hS2Fits hS3AFits hS3BFits hS3CFits hpDesc hpS2 hpS3A hpS3B hpS3C hw52
   rcases x with ⟨idx, s2, s3a, s3b, s3c⟩
   dsimp only [lhRunCropStage3C2BSpec, Spec.withCost, lhRunCropS3C2BCost] at *
-  have hpOmMask_f : s2.pOmMask < 2 ^ w := by have := hS2Fits.1; omega
-  have hpB0_f : s2.pB0 < 2 ^ w := by have := hS2Fits.2.1; omega
-  have hpOmG_f : s2.pOmG < 2 ^ w := by have := hS2Fits.2.2.2.2.1; omega
-  have hpVMask_f : s2.pVMask < 2 ^ w := by have := hS2Fits.2.2.2.2.2.1; omega
-  have hpEMask_f : s2.pEMask < 2 ^ w := by have := hS2Fits.2.2.2.2.2.2.1; omega
-  have hpOutT0_f : s3a.pOutT0 < 2 ^ w := by have := hS3AFits.2.2.1; omega
-  have hpOutT1_f : s3a.pOutT1 < 2 ^ w := by have := hS3AFits.2.2.2.1; omega
-  have hpOutT2_f : s3a.pOutT2 < 2 ^ w := by have := hS3AFits.2.2.2.2.1; omega
-  have hpOutLb_f : s3a.pOutLb < 2 ^ w := by have := hS3AFits.2.2.2.2.2.1; omega
-  have hpSgG_f : s3a.pSgG < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.1; omega
-  have hpSgSites_f : s3a.pSgSites < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.1; omega
-  have hpXSubA_f : s3a.pXSubA < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.1; omega
-  have hpYSubA_f : s3a.pYSubA < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.1; omega
-  have hpMCI0_f : s3a.pMCI0 < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.1; omega
-  have hpKeptV_f : s3a.pKeptV < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.1; omega
-  have hpKeptE_f : s3a.pKeptE < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
-  have hpOCFace_f : s3b.pOCFace < 2 ^ w := by have := hS3BFits.1; omega
-  have hpOCNp_f : s3b.pOCNp < 2 ^ w := by have := hS3BFits.2.1; omega
-  have hpOCPF_f : s3b.pOCPF < 2 ^ w := by have := hS3BFits.2.2.1; omega
-  have hpOCPO_f : s3b.pOCPO < 2 ^ w := by have := hS3BFits.2.2.2.1; omega
-  have hpOCVF_f : s3b.pOCVF < 2 ^ w := by have := hS3BFits.2.2.2.2.1; omega
-  have hpOCVO_f : s3b.pOCVO < 2 ^ w := by have := hS3BFits.2.2.2.2.2.1; omega
-  have hpOCEF_f : s3b.pOCEF < 2 ^ w := by have := hS3BFits.2.2.2.2.2.2.1; omega
-  have hpOCEO_f : s3b.pOCEO < 2 ^ w := by have := hS3BFits.2.2.2.2.2.2.2.1; omega
-  have hpXSubB_f : s3c.pXSubB < 2 ^ w := by have := hS3CFits.1; omega
-  have hpYSubB_f : s3c.pYSubB < 2 ^ w := by have := hS3CFits.2.1; omega
-  have hpPcropA_f : s3c.pPcropA < 2 ^ w := by have := hS3CFits.2.2.2.1; omega
-  have hpPcropB_f : s3c.pPcropB < 2 ^ w := by have := hS3CFits.2.2.2.2.1; omega
-  have hpR0Verts_f : s3c.pR0Verts < 2 ^ w := by have := hS3CFits.2.2.2.2.2.1; omega
+  have hpOmMask_f : s2.pOmMask < 2 ^ w := by have := hS2Fits.1; wr_omega
+  have hpB0_f : s2.pB0 < 2 ^ w := by have := hS2Fits.2.1; wr_omega
+  have hpOmG_f : s2.pOmG < 2 ^ w := by have := hS2Fits.2.2.2.2.1; wr_omega
+  have hpVMask_f : s2.pVMask < 2 ^ w := by have := hS2Fits.2.2.2.2.2.1; wr_omega
+  have hpEMask_f : s2.pEMask < 2 ^ w := by have := hS2Fits.2.2.2.2.2.2.1; wr_omega
+  have hpOutT0_f : s3a.pOutT0 < 2 ^ w := by have := hS3AFits.2.2.1; wr_omega
+  have hpOutT1_f : s3a.pOutT1 < 2 ^ w := by have := hS3AFits.2.2.2.1; wr_omega
+  have hpOutT2_f : s3a.pOutT2 < 2 ^ w := by have := hS3AFits.2.2.2.2.1; wr_omega
+  have hpOutLb_f : s3a.pOutLb < 2 ^ w := by have := hS3AFits.2.2.2.2.2.1; wr_omega
+  have hpSgG_f : s3a.pSgG < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.1; wr_omega
+  have hpSgSites_f : s3a.pSgSites < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.1; wr_omega
+  have hpXSubA_f : s3a.pXSubA < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.1; wr_omega
+  have hpYSubA_f : s3a.pYSubA < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.1; wr_omega
+  have hpMCI0_f : s3a.pMCI0 < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.1; wr_omega
+  have hpKeptV_f : s3a.pKeptV < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
+  have hpKeptE_f : s3a.pKeptE < 2 ^ w := by have := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
+  have hpOCFace_f : s3b.pOCFace < 2 ^ w := by have := hS3BFits.1; wr_omega
+  have hpOCNp_f : s3b.pOCNp < 2 ^ w := by have := hS3BFits.2.1; wr_omega
+  have hpOCPF_f : s3b.pOCPF < 2 ^ w := by have := hS3BFits.2.2.1; wr_omega
+  have hpOCPO_f : s3b.pOCPO < 2 ^ w := by have := hS3BFits.2.2.2.1; wr_omega
+  have hpOCVF_f : s3b.pOCVF < 2 ^ w := by have := hS3BFits.2.2.2.2.1; wr_omega
+  have hpOCVO_f : s3b.pOCVO < 2 ^ w := by have := hS3BFits.2.2.2.2.2.1; wr_omega
+  have hpOCEF_f : s3b.pOCEF < 2 ^ w := by have := hS3BFits.2.2.2.2.2.2.1; wr_omega
+  have hpOCEO_f : s3b.pOCEO < 2 ^ w := by have := hS3BFits.2.2.2.2.2.2.2.1; wr_omega
+  have hpXSubB_f : s3c.pXSubB < 2 ^ w := by have := hS3CFits.1; wr_omega
+  have hpYSubB_f : s3c.pYSubB < 2 ^ w := by have := hS3CFits.2.1; wr_omega
+  have hpPcropA_f : s3c.pPcropA < 2 ^ w := by have := hS3CFits.2.2.2.1; wr_omega
+  have hpPcropB_f : s3c.pPcropB < 2 ^ w := by have := hS3CFits.2.2.2.2.1; wr_omega
+  have hpR0Verts_f : s3c.pR0Verts < 2 ^ w := by have := hS3CFits.2.2.2.2.2.1; wr_omega
   clear hS2Fits hS3AFits hS3BFits hS3CFits
   have hS2L : (s2.toList idx).length = 9 := rfl
   have hS3AL : s3a.toList.length = 18 := rfl
@@ -172,35 +172,35 @@ public theorem lhRunCropStage3C2B_meets {w : ℕ} {p : Program}
   generalize hS3AList_def : s3a.toList = s3aList at *
   generalize hS3BList_def : s3b.toList = s3bList at *
   generalize hS3CList_def : s3c.toList = s3cList at *
-  have hB1 : s2List[1]'(by omega) = s2.pOmMask := by subst s2List; exact lhRun_s3c2b_s2_get1 s2 idx _
-  have hB2 : s2List[2]'(by omega) = s2.pB0 := by subst s2List; exact lhRun_s3c2b_s2_get2 s2 idx _
-  have hB5 : s2List[5]'(by omega) = s2.pOmG := by subst s2List; exact lhRun_s2_get5 s2 idx _
-  have hB6 : s2List[6]'(by omega) = s2.pVMask := by subst s2List; exact lhRun_s2_get6 s2 idx _
-  have hB7 : s2List[7]'(by omega) = s2.pEMask := by subst s2List; exact lhRun_s2_get7 s2 idx _
-  have hA2 : s3aList[2]'(by omega) = s3a.pOutT0 := by subst s3aList; rfl
-  have hA3 : s3aList[3]'(by omega) = s3a.pOutT1 := by subst s3aList; rfl
-  have hA4 : s3aList[4]'(by omega) = s3a.pOutT2 := by subst s3aList; rfl
-  have hA5 : s3aList[5]'(by omega) = s3a.pOutLb := by subst s3aList; rfl
-  have hA6 : s3aList[6]'(by omega) = s3a.pSgG := by subst s3aList; rfl
-  have hA7 : s3aList[7]'(by omega) = s3a.pSgSites := by subst s3aList; rfl
-  have hA8 : s3aList[8]'(by omega) = s3a.pXSubA := by subst s3aList; rfl
-  have hA9 : s3aList[9]'(by omega) = s3a.pYSubA := by subst s3aList; rfl
-  have hA10 : s3aList[10]'(by omega) = s3a.pMCI0 := by subst s3aList; rfl
-  have hA11 : s3aList[11]'(by omega) = s3a.pKeptV := by subst s3aList; rfl
-  have hA12 : s3aList[12]'(by omega) = s3a.pKeptE := by subst s3aList; rfl
-  have hC0 : s3bList[0]'(by omega) = s3b.pOCFace := by subst s3bList; rfl
-  have hC1 : s3bList[1]'(by omega) = s3b.pOCNp := by subst s3bList; rfl
-  have hC2 : s3bList[2]'(by omega) = s3b.pOCPF := by subst s3bList; rfl
-  have hC3 : s3bList[3]'(by omega) = s3b.pOCPO := by subst s3bList; rfl
-  have hC4 : s3bList[4]'(by omega) = s3b.pOCVF := by subst s3bList; rfl
-  have hC5 : s3bList[5]'(by omega) = s3b.pOCVO := by subst s3bList; rfl
-  have hC6 : s3bList[6]'(by omega) = s3b.pOCEF := by subst s3bList; rfl
-  have hC7 : s3bList[7]'(by omega) = s3b.pOCEO := by subst s3bList; rfl
-  have hD0 : s3cList[0]'(by omega) = s3c.pXSubB := by subst s3cList; rfl
-  have hD1 : s3cList[1]'(by omega) = s3c.pYSubB := by subst s3cList; rfl
-  have hD3 : s3cList[3]'(by omega) = s3c.pPcropA := by subst s3cList; rfl
-  have hD4 : s3cList[4]'(by omega) = s3c.pPcropB := by subst s3cList; rfl
-  have hD5 : s3cList[5]'(by omega) = s3c.pR0Verts := by subst s3cList; rfl
+  have hB1 : s2List[1]'(by wr_omega) = s2.pOmMask := by subst s2List; exact lhRun_s3c2b_s2_get1 s2 idx _
+  have hB2 : s2List[2]'(by wr_omega) = s2.pB0 := by subst s2List; exact lhRun_s3c2b_s2_get2 s2 idx _
+  have hB5 : s2List[5]'(by wr_omega) = s2.pOmG := by subst s2List; exact lhRun_s2_get5 s2 idx _
+  have hB6 : s2List[6]'(by wr_omega) = s2.pVMask := by subst s2List; exact lhRun_s2_get6 s2 idx _
+  have hB7 : s2List[7]'(by wr_omega) = s2.pEMask := by subst s2List; exact lhRun_s2_get7 s2 idx _
+  have hA2 : s3aList[2]'(by wr_omega) = s3a.pOutT0 := by subst s3aList; rfl
+  have hA3 : s3aList[3]'(by wr_omega) = s3a.pOutT1 := by subst s3aList; rfl
+  have hA4 : s3aList[4]'(by wr_omega) = s3a.pOutT2 := by subst s3aList; rfl
+  have hA5 : s3aList[5]'(by wr_omega) = s3a.pOutLb := by subst s3aList; rfl
+  have hA6 : s3aList[6]'(by wr_omega) = s3a.pSgG := by subst s3aList; rfl
+  have hA7 : s3aList[7]'(by wr_omega) = s3a.pSgSites := by subst s3aList; rfl
+  have hA8 : s3aList[8]'(by wr_omega) = s3a.pXSubA := by subst s3aList; rfl
+  have hA9 : s3aList[9]'(by wr_omega) = s3a.pYSubA := by subst s3aList; rfl
+  have hA10 : s3aList[10]'(by wr_omega) = s3a.pMCI0 := by subst s3aList; rfl
+  have hA11 : s3aList[11]'(by wr_omega) = s3a.pKeptV := by subst s3aList; rfl
+  have hA12 : s3aList[12]'(by wr_omega) = s3a.pKeptE := by subst s3aList; rfl
+  have hC0 : s3bList[0]'(by wr_omega) = s3b.pOCFace := by subst s3bList; rfl
+  have hC1 : s3bList[1]'(by wr_omega) = s3b.pOCNp := by subst s3bList; rfl
+  have hC2 : s3bList[2]'(by wr_omega) = s3b.pOCPF := by subst s3bList; rfl
+  have hC3 : s3bList[3]'(by wr_omega) = s3b.pOCPO := by subst s3bList; rfl
+  have hC4 : s3bList[4]'(by wr_omega) = s3b.pOCVF := by subst s3bList; rfl
+  have hC5 : s3bList[5]'(by wr_omega) = s3b.pOCVO := by subst s3bList; rfl
+  have hC6 : s3bList[6]'(by wr_omega) = s3b.pOCEF := by subst s3bList; rfl
+  have hC7 : s3bList[7]'(by wr_omega) = s3b.pOCEO := by subst s3bList; rfl
+  have hD0 : s3cList[0]'(by wr_omega) = s3c.pXSubB := by subst s3cList; rfl
+  have hD1 : s3cList[1]'(by wr_omega) = s3c.pYSubB := by subst s3cList; rfl
+  have hD3 : s3cList[3]'(by wr_omega) = s3c.pPcropA := by subst s3cList; rfl
+  have hD4 : s3cList[4]'(by wr_omega) = s3c.pPcropB := by subst s3cList; rfl
+  have hD5 : s3cList[5]'(by wr_omega) = s3c.pR0Verts := by subst s3cList; rfl
   -- Read all 29 output pointers
   sep_step; rw [hA2]
   sep_step; rw [hA3]
@@ -238,7 +238,7 @@ public theorem lhRunCropStage3C2B_meets {w : ℕ} {p : Program}
   clear hWP
   sep_step from ()
   clear hWP'
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,
     Expr.size, lhRunCropDescPtrs, lhRunCropPtrsOf]
   sep_exists pDesc, pS2, pS3A, pS3B, pS3C

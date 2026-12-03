@@ -120,7 +120,7 @@ def ml44AS (k s E : ℕ) : ℕ :=
 /-- The arrays end at `sc + 44 + ml44AS k s E`. -/
 lemma ml44Wd_end (k s E sc : ℕ) : (ml44Wd k s E sc).om2P + 2 = sc + 44 + ml44AS k s E := by
   simp only [ml44Wd, ml44AS]
-  omega
+  wr_omega
 
 /-! ## Zero words fill the arrays -/
 
@@ -147,24 +147,24 @@ set_option maxHeartbeats 2000000 in
 `sc + 44` on hold the arrays of `ml44Wd k s E sc`. -/
 lemma ml44_areas (k s E sc : ℕ) :
     Assn.free (sc + 44) (ml44AS k s E) ≤ (ml44Wd k s E sc).areas E := by
-  set wd := ml44Wd k s E sc with hwd
-  set L := ml44L k with hL
-  set T := ml44T k s with hT
-  set LT := ml44LT k s with hLT
-  set AM := ml44AM k s with hAM
-  set nrS := ml44nrS k s with hnrS
-  set niS := ml44niS k s with hniS
-  set nvS := ml44nvS k s with hnvS
-  set noS := ml44noS k s with hnoS
+  wr_set wd := ml44Wd k s E sc with hwd
+  wr_set L := ml44L k with hL
+  wr_set T := ml44T k s with hT
+  wr_set LT := ml44LT k s with hLT
+  wr_set AM := ml44AM k s with hAM
+  wr_set nrS := ml44nrS k s with hnrS
+  wr_set niS := ml44niS k s with hniS
+  wr_set nvS := ml44nvS k s with hnvS
+  wr_set noS := ml44noS k s with hnoS
   have hs1 : wd.s1 = upBound s k := rfl
   have e : ml44AS k s E = 1 + ((LT + T) + (nrS + (nrS + (nrS + (nrS + (E + (niS + (E + (nvS + (nvS + (2 + ((T + 1)
       + ((wd.s1 + 1) + (4 + ((T + 1) + (noS + (1 + (T + (2 + (L + ((2 + LT) + (T + (T + (T +
       (4 + (L + (nvS + (2 * nvS + (AM + (AM + (2 + (2 + (2))))))))))))))))))))))))))))))))) := by
-    unfold ml44AS; rw [hs1]; omega
+    unfold ml44AS; rw [hs1]; wr_omega
   rw [e]
   rw [show sc + 44 = wd.aP from rfl]
   rw [ml44_free_next wd.aP 1 _ (wd.aP + 1) rfl,
-    ml44_free_next (wd.aP + 1) (LT + T) _ wd.bdAP (by simp only [hwd, ml44Wd]; omega),
+    ml44_free_next (wd.aP + 1) (LT + T) _ wd.bdAP (by simp only [hwd, ml44Wd]; wr_omega),
     ml44_free_next wd.bdAP nrS _ wd.dP rfl, ml44_free_next wd.dP nrS _ wd.xsP rfl,
     ml44_free_next wd.xsP nrS _ wd.zP rfl, ml44_free_next wd.zP nrS _ wd.emAP rfl,
     ml44_free_next wd.emAP E _ wd.iP rfl, ml44_free_next wd.iP niS _ wd.emP rfl,
@@ -364,24 +364,24 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   have dAS := ml44Wd_end k s E sc
   have hL1 : 1 ≤ ml44L k := Nat.one_le_two_pow
   have hb1 : 23 * ml44sI k s + 6 * ml44sQ k s + 10 ≤ ml44bsz k s := by
-    rw [dbsz]; exact Nat.le_mul_of_pos_left _ (by omega)
+    rw [dbsz]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
   have hb2 : 2 * ml44L k ≤ ml44bsz k s := by
-    rw [dbsz]; exact Nat.le_mul_of_pos_right _ (by omega)
+    rw [dbsz]; exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hb3 : ml44bsz k s ≤ ml44tk k s := by
-    rw [dtk]; exact Nat.le_mul_of_pos_left _ (by omega)
-  have hch0 : 1 ≤ Nat.choose (upBound s k + k + 1) (k + 1) := Nat.choose_pos (by omega)
+    rw [dtk]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hch0 : 1 ≤ Nat.choose (upBound s k + k + 1) (k + 1) := Nat.choose_pos (by wr_omega)
   have hch2 : 2 * Nat.choose (upBound s k + k + 1) (k + 1) ≤
       (upBound s k + k + 1 + 1) * Nat.choose (upBound s k + k + 1) (k + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have hno1 : 2 * Nat.choose (upBound s k + k + 1) (k + 1) - 1 ≤ ml44noS k s := by
-    rw [dnoS]; exact Nat.le_mul_of_pos_right _ (by omega)
+    rw [dnoS]; exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hno2 : ml44T k s + 1 ≤ ml44noS k s := by
-    rw [dnoS]; exact Nat.le_mul_of_pos_left _ (by omega)
+    rw [dnoS]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
   have hku : 2 * k ≤ upBound s k := by
-    rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by omega); omega
+    rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by wr_omega); wr_omega
   have hLw : 1 <<< (2 * k) < 2 ^ w := by
     rw [Nat.shiftLeft_eq, one_mul]
-    exact lt_of_le_of_lt (show ml44L k ≤ ml44Big k s by rw [dBig]; omega) (by omega)
+    exact lt_of_le_of_lt (show ml44L k ≤ ml44Big k s by rw [dBig]; wr_omega) (by wr_omega)
   sep_step
   have eL : L = ml44L k := by rw [hL, Nat.shiftLeft_eq, one_mul]; rfl
   subst eL
@@ -391,8 +391,8 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   subst hs1
   rw [show s + 2 * k * (ml44L k + 1) = upBound s k from rfl]
   have hT0 : 3 * upBound s k ^ (2 * k) ≤ ml44Big k s := by
-    rw [dBig, show 3 * upBound s k ^ (2 * k) = ml44T k s from rfl]; omega
-  have hs0 : 1 ≤ upBound s k := by rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by omega); omega
+    rw [dBig, show 3 * upBound s k ^ (2 * k) = ml44T k s from rfl]; wr_omega
+  have hs0 : 1 ≤ upBound s k := by rw [dUp]; have := Nat.le_mul_of_pos_right (2 * k) (show 0 < ml44L k + 1 by wr_omega); wr_omega
   sep_step from ((3, upBound s k, 2 * k) : ℕ × ℕ × ℕ)
   have fT : 3 * upBound s k ^ (2 * k) = ml44T k s := rfl
   have fsI : 2 * k * ml44T k s = ml44sI k s := rfl
@@ -417,7 +417,7 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
   simp only [fnoS]
   have dAS' := dAS
   simp only [ml44Wd] at dAS'
-  have hL2 : ml44L k + 2 < 2 ^ w := by omega
+  have hL2 : ml44L k + 2 < 2 ^ w := by wr_omega
   clear dBig dUp dAM dLT dnrS dniS dnvS dsI dsQ dbsz dtk dnoS hb1 hb2 hb3 hch0 hch2 hno1 hno2
     fT fsI fsQ fbsz ftk fLT fAM fnrS fniS fnvS fnoS hT0 hs0 hL1 hL hpow hch hbig htk hch1 dAS
     hLw hku
@@ -426,9 +426,9 @@ theorem ml44Lay_meets {w : ℕ} {p : Program} {f powP chooseP : ℕ}
     rw [UpWd.desc_eq]
     simp only [ml44Wd]
     refine le_trans (le_of_eq (mul_comm _ _)) ?_
-    refine le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))) (le_of_eq ?_)
+    refine le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))) (le_of_eq ?_)
     simp only [mul_assoc]
   all_goals (try subst_vars); (try simp only [fsI, fsQ, fbsz, fLT, fAM, fnrS, fniS,
-    fnvS]); omega
+    fnvS]); wr_omega
 
 end MinorDecomp

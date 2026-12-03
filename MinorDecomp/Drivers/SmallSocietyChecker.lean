@@ -110,7 +110,7 @@ private theorem checkedListEndOffset_bounds {xs : List ℕ} {i : ℕ}
     simp only [hc.1, hc.2, true_and, ↓reduceIte]
     have := hc.1
     have := hc.2
-    omega
+    wr_omega
   · contradiction
 
 /-- The path layout check advances past both fields exactly when their lengths fit. -/
@@ -150,7 +150,7 @@ theorem checkedListEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
       let payload := (xs.drop (i + 1)).take (xs.getD i 0)
       have hp : payload.length = xs.getD i 0 := by
         simp only [payload, List.length_take, List.length_drop, Nat.min_eq_left hc.2]
-      refine ⟨payload, (xs.drop (i + 1)).drop payload.length, ?_, by omega⟩
+      refine ⟨payload, (xs.drop (i + 1)).drop payload.length, ?_, by wr_omega⟩
       rw [List.drop_eq_getElem_cons hc.1, encList, List.cons_append]
       apply congrArg₂ List.cons
       · exact (List.getD_eq_getElem _ _ hc.1).symm.trans hp.symm
@@ -160,12 +160,12 @@ theorem checkedListEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
   · rintro ⟨payload, suffix, hdrop, rfl⟩
     have hlen := congrArg List.length hdrop
     simp only [List.length_drop, List.length_append, encList, List.length_cons] at hlen
-    have hi : i < xs.length := by omega
+    have hi : i < xs.length := by wr_omega
     have hhead : xs.getD i 0 = payload.length := by
       rw [List.getD_eq_getElem _ _ hi]
       rw [List.drop_eq_getElem_cons hi, encList, List.cons_append] at hdrop
       exact (List.cons.inj hdrop).1
-    have hb : payload.length ≤ xs.length - (i + 1) := by omega
+    have hb : payload.length ≤ xs.length - (i + 1) := by wr_omega
     simp only [checkedListEndOffset, hi, hhead, hb, and_self, ↓reduceIte]
 
 private theorem drop_of_encoded_list {xs payload suffix : List ℕ} {i : ℕ}
@@ -173,7 +173,7 @@ private theorem drop_of_encoded_list {xs payload suffix : List ℕ} {i : ℕ}
     xs.drop (i + 1 + payload.length) = suffix := by
   have he : i + 1 + payload.length = i + (encList payload).length := by
     simp only [encList, List.length_cons]
-    omega
+    wr_omega
   rw [he, ← List.drop_drop, h]
   simp
 
@@ -182,8 +182,8 @@ theorem checkedPathEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
     checkedPathEndOffset xs i = e ↔
       ∃ P : Path, ∃ suffix : List ℕ, xs.drop i = P.encode ++ suffix ∧
         P.edges.length + 1 = P.verts.length ∧ e = i + P.encode.length := by
-  set mid := checkedListEndOffset xs i
-  set endPos := checkedListEndOffset xs mid
+  wr_set mid := checkedListEndOffset xs i
+  wr_set endPos := checkedListEndOffset xs mid
   change (if mid ≠ 0 ∧ endPos ≠ 0 ∧ mid - i = endPos - mid + 1
     then endPos else 0) = e ↔ _
   constructor
@@ -198,24 +198,24 @@ theorem checkedPathEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
       have hcompat := hc.2.2
       exact ⟨⟨verts, edges⟩, suffix,
         by rw [hverts, ← hrest]; simp [Path.encode, List.append_assoc],
-        by change edges.length + 1 = verts.length; omega, by simp only [Path.encode, encList, List.length_append, List.length_cons]; omega⟩
+        by change edges.length + 1 = verts.length; wr_omega, by simp only [Path.encode, encList, List.length_append, List.length_cons]; wr_omega⟩
     · exact False.elim (he h.symm)
   · rintro ⟨P, suffix, hp, hcompat, hlen⟩
     have hverts : xs.drop i = encList P.verts ++ (encList P.edges ++ suffix) := by
       simpa only [Path.encode, List.append_assoc] using hp
     have hm : mid = i + 1 + P.verts.length :=
-      (checkedListEndOffset_eq_iff (by omega)).mpr
+      (checkedListEndOffset_eq_iff (by wr_omega)).mpr
         ⟨P.verts, encList P.edges ++ suffix, hverts, rfl⟩
     have hedges : xs.drop mid = encList P.edges ++ suffix := by
       rw [hm]
       exact drop_of_encoded_list hverts
     have hend : endPos = mid + 1 + P.edges.length :=
-      (checkedListEndOffset_eq_iff (by omega)).mpr ⟨P.edges, suffix, hedges, rfl⟩
+      (checkedListEndOffset_eq_iff (by wr_omega)).mpr ⟨P.edges, suffix, hedges, rfl⟩
     have hc : mid ≠ 0 ∧ endPos ≠ 0 ∧ mid - i = endPos - mid + 1 := by
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     split
     · simp only [Path.encode, encList, List.length_append, List.length_cons] at hlen
-      omega
+      wr_omega
     · contradiction
 
 /-- Test whether edge number `j` exists and joins `u` and `v`. The edge array
@@ -251,10 +251,10 @@ theorem checkedEdgeJoins_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨G, j, u, v⟩
   sep_step
   · have hl : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
-    have hx : (edgeCells G.edges)[j + j]'(by omega) = (G.edge ⟨j, hcond⟩).1 := by
+    have hx : (edgeCells G.edges)[j + j]'(by wr_omega) = (G.edge ⟨j, hcond⟩).1 := by
       rw [edgeCells_getElem_fst hcond, List.getD_eq_getElem _ _ hcond]
       rfl
-    have hy : (edgeCells G.edges)[j + j + 1]'(by omega) = (G.edge ⟨j, hcond⟩).2 := by
+    have hy : (edgeCells G.edges)[j + j + 1]'(by wr_omega) = (G.edge ⟨j, hcond⟩).2 := by
       rw [edgeCells_getElem_snd hcond, List.getD_eq_getElem _ _ hcond]
       rfl
     sep_run
@@ -305,8 +305,8 @@ theorem checkedPathEdges_meets {w : ℕ} {p : Program} {f edgeJoins : ℕ}
     140 * (P.edges.length - i) + 5,
     [Assn.list a (edgeCells G.edges), Assn.list b P.verts, Assn.list c P.edges]⟩)
     with ⟨oldJ, oldU, oldV, oldOk⟩
-  · have hi : i < P.verts.length := by omega
-    have hi' : i + 1 < P.verts.length := by omega
+  · have hi : i < P.verts.length := by wr_omega
+    have hi' : i + 1 < P.verts.length := by wr_omega
     sep_step
     sep_step
     sep_step
@@ -315,13 +315,13 @@ theorem checkedPathEdges_meets {w : ℕ} {p : Program} {f edgeJoins : ℕ}
       simpa only [Path.EdgeStepValid, List.getD_eq_getElem _ _ hhi,
         List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hi'] using hcorrect
     sep_run
-    · exact ⟨fun hEq => by omega, fun hall => by have := hstep.mpr (hall i hhi); omega⟩
+    · exact ⟨fun hEq => by wr_omega, fun hall => by have := hstep.mpr (hall i hhi); wr_omega⟩
     · intro t ht
-      rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with ht' | rfl
+      rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with ht' | rfl
       · exact hinv_1 t ht'
-      · exact hstep.mp (by omega)
+      · exact hstep.mp (by wr_omega)
   · sep_run
-    exact ⟨fun _ i hi => hinv_1 i (by omega), fun _ => rfl⟩
+    exact ⟨fun _ i hi => hinv_1 i (by wr_omega), fun _ => rfl⟩
 
 /-- Check that an array of vertex identifiers is in range and has no repetitions. -/
 wram_def checkedVertices (findWord : ℕ) (a, n, cap) {
@@ -368,31 +368,35 @@ theorem checkedVertices_meets {w : ℕ} {p : Program} {f findWord : ℕ}
       sep_step
       · sep_run
         intro t ht
-        rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with ht' | rfl
+        rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with ht' | rfl
         · exact hinv_1 t ht'
-        · exact ⟨hg ▸ hcond, fun s hs => hg ▸ hbefore s (by omega)⟩
+        · exact ⟨hg ▸ hcond, fun s hs => hg ▸ hbefore s (by wr_omega)⟩
       · sep_run
-        · have hd : (1 : ℤ) ≤ (xs.length : ℤ) - i := by omega
+        · have hd : (1 : ℤ) ≤ (xs.length : ℤ) - i := by wr_omega
           have hm := mul_le_mul_of_nonneg_left hd
             (show (0 : ℤ) ≤ 20 * xs.length + 80 by positivity)
           push_cast
-          linarith only [hm]
-        refine ⟨fun hEq => by omega, fun hall => False.elim ?_⟩
-        have hlt : first < i := by omega
+          wr_linarith only [hm]
+        refine ⟨fun hEq => by wr_omega, fun hall => False.elim ?_⟩
+        have hlt : first < i := by wr_omega
         have hn := (List.pairwise_iff_getElem.mp hall.1) first i
           (lt_trans hlt hhi) hhi hlt
         exact hn ((List.getD_eq_getElem xs 0 (lt_trans hlt hhi)).symm.trans
           (hat (lt_trans hlt hhi)))
     · sep_run
-      exact ⟨fun hEq => by omega, fun hall => False.elim ((Nat.not_lt.mpr hcond) (hall.2 _ (List.getElem_mem hhi)))⟩
+      · have hd : (1 : ℤ) ≤ (xs.length : ℤ) - i := by wr_omega
+        have hm := mul_le_mul_of_nonneg_left hd
+          (show (0 : ℤ) ≤ 20 * xs.length + 80 by positivity)
+        wr_linarith only [hm]
+      exact ⟨fun hEq => by wr_omega, fun hall => False.elim ((Nat.not_lt.mpr hcond) (hall.2 _ (List.getElem_mem hhi)))⟩
   · sep_run
     refine ⟨fun _ => ⟨?_, ?_⟩, fun _ => rfl⟩
     · refine List.pairwise_iff_getElem.mpr fun i j hi hj hij => ?_
       simpa only [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] using
-        (hinv_1 j (by omega)).2 i hij
+        (hinv_1 j (by wr_omega)).2 i hij
     · intro x hx
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
-      simpa only [List.getD_eq_getElem _ _ hi] using (hinv_1 i (by omega)).1
+      simpa only [List.getD_eq_getElem _ _ hi] using (hinv_1 i (by wr_omega)).1
 
 /-- Check a decoded path in the full graph. Its two array lengths have already
 been checked by the path layout reader. -/
@@ -449,12 +453,12 @@ theorem checkedGraphPath_meets {w : ℕ} {p : Program} {f vt et : ℕ}
   sep_step
   · sep_run
     rw [isPathIn_full_iff hlen]
-    exact ⟨fun hEq => by omega, fun hgood => by have := hvSpec.mpr hgood.1; omega⟩
+    exact ⟨fun hEq => by wr_omega, fun hgood => by have := hvSpec.mpr hgood.1; wr_omega⟩
   · sep_step
     sep_step from (G, P) with he heSpec
     sep_run
     rw [isPathIn_full_iff hlen, heSpec]
-    exact ⟨fun h => ⟨hvSpec.mp (by omega), h⟩, And.right⟩
+    exact ⟨fun h => ⟨hvSpec.mp (by wr_omega), h⟩, And.right⟩
 
 /-- Check that no internal vertex of a path belongs to the given society vertex array. -/
 wram_def checkedPathInterior (findWord : ℕ) (a, n, b, k) {
@@ -480,10 +484,10 @@ def checkedPathInteriorSpec (w : ℕ) : Spec (Path × List ℕ) where
 
 private theorem inner_length (P : Path) : P.inner.length = P.verts.length - 2 := by
   simp [Path.inner, List.length_dropLast, List.length_tail]
-  omega
+  wr_omega
 
 private theorem inner_get (P : Path) (i : ℕ) (hi : i < P.inner.length) :
-    P.inner[i] = P.verts[i + 1]'(by rw [inner_length] at hi; omega) := by
+    P.inner[i] = P.verts[i + 1]'(by rw [inner_length] at hi; wr_omega) := by
   simp [Path.inner, List.getElem_dropLast, List.getElem_tail]
 
 /-- The properness check excludes precisely the society vertices in the path interior. -/
@@ -500,36 +504,37 @@ theorem checkedPathInterior_meets {w : ℕ} {p : Program} {f findWord : ℕ}
       i ≤ P.inner.length ∧ (∀ t < i, P.inner.getD t 0 ∉ Ω),
       (20 * Ω.length + 80) * (P.inner.length - i) + 5,
       [Assn.list a P.verts, Assn.list b Ω]⟩) with ⟨oldX, oldSite⟩
-  · have hi : i < P.inner.length := by omega
-    have hv : i + 1 < P.verts.length := by rw [inner_length] at hi; omega
+  · have hi : i < P.inner.length := by wr_omega
+    have hv : i + 1 < P.verts.length := by rw [inner_length] at hi; wr_omega
     have hg := (List.getD_eq_getElem P.inner 0 hi).trans (inner_get P i hi)
     sep_step
     sep_step from (Ω, P.verts[i + 1]) with _ hsite hbefore hat
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (P.inner.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (P.inner.length : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ 20 * Ω.length + 80 by positivity)
         push_cast
-        linarith only [hm]
-      refine ⟨fun hEq => by omega, fun hall => False.elim ?_⟩
+        wr_linarith only [hm]
+      refine ⟨fun hEq => by wr_omega, fun hall => False.elim ?_⟩
       have hmem : Ω[atSite] ∈ Ω := List.getElem_mem hcond
       have he := (List.getD_eq_getElem Ω 0 hcond).symm.trans (hat hcond)
       rw [he, ← inner_get P i hi] at hmem
       exact hall _ (List.getElem_mem hi) hmem
     · sep_run
       intro t ht
-      rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with ht' | rfl
+      rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with ht' | rfl
       · exact hinv_1 t ht'
       · intro hx
         obtain ⟨j, hj, he⟩ := List.mem_iff_getElem.mp hx
-        exact hbefore j (by omega) ((List.getD_eq_getElem Ω 0 hj).trans (he.trans hg))
+        exact hbefore j (by wr_omega) ((List.getD_eq_getElem Ω 0 hj).trans (he.trans hg))
   · sep_run
+    · simp [hcount]
     refine ⟨fun _ v hv => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by omega)
+    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by wr_omega)
   all_goals
-    have hn : P.inner.length ≤ P.verts.length := by rw [inner_length]; omega
+    have hn : P.inner.length ≤ P.verts.length := by rw [inner_length]; wr_omega
     have hp := Nat.mul_le_mul_left (20 * Ω.length + 80) hn
     have hpi : ((20 * Ω.length + 80) * P.inner.length : ℕ) ≤
         (20 * Ω.length + 80) * P.verts.length := hp
@@ -538,6 +543,6 @@ theorem checkedPathInterior_meets {w : ℕ} {p : Program} {f findWord : ℕ}
     have hni : (P.inner.length : ℤ) ≤ P.verts.length := by exact_mod_cast hn
     simp only [hcount, Nat.sub_zero]
     push_cast
-    nlinarith only [hm, hni, show (0 : ℤ) ≤ P.verts.length by positivity]
+    wr_nlinarith only [hm, hni, show (0 : ℤ) ≤ P.verts.length by positivity]
 
 end MinorDecomp

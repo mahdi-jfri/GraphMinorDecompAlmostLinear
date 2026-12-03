@@ -71,12 +71,12 @@ theorem l108_path_adj {P : Path} {E : Set ℕ} (hP : P.IsPathIn G V E) {t : ℕ}
     (ht : t + 1 < P.verts.length) :
     G.adj.Adj (P.verts.getD t 0) (P.verts.getD (t + 1) 0) := by
   obtain ⟨_, hnd, hlen, _, hstep⟩ := hP
-  have hte : t < P.edges.length := by omega
+  have hte : t < P.edges.length := by wr_omega
   obtain ⟨hm, _, hj⟩ := hstep ⟨t, hte⟩
   refine ⟨fun h => ?_, _, List.getElem_mem hm, hj⟩
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ ht] at h
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ ht] at h
   have := (List.Nodup.getElem_inj_iff hnd).mp h
-  omega
+  wr_omega
 
 /-- A walk along a path that misses `S'` keeps the vertices joined to a source off `S'`. -/
 theorem l108_off_along {P : Path} {E : Set ℕ} (hP : P.IsPathIn G V E) {i : ℕ} :
@@ -88,9 +88,9 @@ theorem l108_off_along {P : Path} {E : Set ℕ} (hP : P.IsPathIn G V E) {i : ℕ
   | zero => intro _ h _; exact h
   | succ d ih =>
     intro hd h hmiss
-    have h' := ih (by omega) h fun t h1 h2 => hmiss t h1 (by omega)
+    have h' := ih (by wr_omega) h fun t h1 h2 => hmiss t h1 (by wr_omega)
     have hlt : i + (d + 1) < P.verts.length := hd
-    refine L108Off.step h' (hP.2.2.2.1 _ ?_) (hmiss _ (by omega) le_rfl) (l108_path_adj hP hd)
+    refine L108Off.step h' (hP.2.2.2.1 _ ?_) (hmiss _ (by wr_omega) le_rfl) (l108_path_adj hP hd)
     rw [List.getD_eq_getElem _ _ hlt]
     exact List.getElem_mem hlt
 
@@ -125,7 +125,7 @@ theorem l108_trace_next (f : FlowState) :
           rw [hn, l108_traceVerts_head]
       | succ i =>
         simp only [List.getD_cons_succ]
-        exact ih w i (by omega)
+        exact ih w i (by wr_omega)
 
 theorem l108_iterNext_used {f : FlowState} (hf : IsUnitFlow G V A B f) {a : ℕ}
     (ha : f.used a = true) : ∀ i v, iterNext f i a = some v → f.used v = true := by
@@ -170,16 +170,16 @@ theorem l108_hits {ps : List Path} (hps : IsDisjointABPaths G V A B ps) {S'' : F
   have hone : ∀ i, (H i).card = 1 := by
     intro i
     by_contra hi
-    have h2 : 2 ≤ (H i).card := by have := hne i; omega
+    have h2 : 2 ≤ (H i).card := by have := hne i; wr_omega
     have hsplit := Finset.add_sum_erase Finset.univ (fun j => (H j).card) (Finset.mem_univ i)
     have h3 : (Finset.univ.erase i).card ≤ ∑ j ∈ Finset.univ.erase i, (H j).card := by
       rw [Finset.card_eq_sum_ones]
       exact Finset.sum_le_sum fun j _ => hne j
     rw [Finset.card_erase_of_mem (Finset.mem_univ _), Finset.card_univ, Fintype.card_fin] at h3
     have : 0 < ps.length := Fin.pos i
-    omega
+    wr_omega
   have hEq : Finset.univ.biUnion H = S'' :=
-    Finset.eq_of_subset_of_card_le hU (by omega)
+    Finset.eq_of_subset_of_card_le hU (by wr_omega)
   refine ⟨fun P hP u hu v hv huS hvS => ?_, fun s hs => ?_⟩
   · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hP
     have h1 : u ∈ H ⟨i, hi⟩ := Finset.mem_filter.mpr ⟨huS, hu⟩
@@ -280,23 +280,23 @@ theorem l108_resReach_C {f : FlowState} (hf : IsUnitFlow G V A B f) {n : ℕ}
           have hlast : (tracePath n f a).verts.getD ((tracePath n f a).verts.length - 1) 0 ∈ B := by
             have := hAB.2.2.1
             rw [path_last_eq_getElem hne] at this
-            rw [List.getD_eq_getElem _ _ (by omega)]
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]
             exact this
           have hi1 : i + 1 < (tracePath n f a).verts.length := by
             by_contra hc
-            have : i = (tracePath n f a).verts.length - 1 := by omega
+            have : i = (tracePath n f a).verts.length - 1 := by wr_omega
             rw [← this, e] at hlast
             exact hf.not_mem_B_of_nextV hnext hlast
           have hn := l108_tracePath_next f n a i hi1
           rw [e, hnext, Option.some_inj] at hn
           have hoff := l108_off_along (A := A) (S' := (S'' : Set ℕ)) (i := i + 1) hAB.1
-            ((tracePath n f a).verts.length - 1 - (i + 1)) (by omega) (hn ▸ hv)
+            ((tracePath n f a).verts.length - 1 - (i + 1)) (by wr_omega) (hn ▸ hv)
             (fun t h1 h2 htS => by
-              have := l108_trace_uniq hf hV hS hcard ha haU haA (t := t) (i := i) (by omega) hi
+              have := l108_trace_uniq hf hV hS hcard ha haU haA (t := t) (i := i) (by wr_omega) hi
                 htS (e ▸ huS)
-              omega)
+              wr_omega)
           rw [show i + 1 + ((tracePath n f a).verts.length - 1 - (i + 1)) =
-            (tracePath n f a).verts.length - 1 by omega] at hoff
+            (tracePath n f a).verts.length - 1 by wr_omega] at hoff
           exact l108_off_not_sink hS hoff hlast
         · exact L108Off.step hv huV huS hadj.symm
       · obtain ⟨a, ha, haU, haA, i, hi, e⟩ := l108_on_path hf hV hS hcard hvS
@@ -310,7 +310,7 @@ theorem l108_resReach_C {f : FlowState} (hf : IsUnitFlow G V A B f) {n : ℕ}
           rintro rfl
           rw [h0] at e
           exact hf.not_mem_A_of_prevV hprev (e ▸ haA)
-        obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+        obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by wr_omega⟩
         have hn := l108_tracePath_next f n a i' hi
         rw [e] at hn
         have hu : (tracePath n f a).verts.getD i' 0 = u := by
@@ -320,14 +320,14 @@ theorem l108_resReach_C {f : FlowState} (hf : IsUnitFlow G V A B f) {n : ℕ}
         have hmiss : ∀ t, 0 ≤ t → t ≤ 0 + i' →
             (tracePath n f a).verts.getD t 0 ∉ (S'' : Set ℕ) := by
           intro t _ h2 htS
-          have := l108_trace_uniq hf hV hS hcard ha haU haA (t := t) (i := i' + 1) (by omega) hi
+          have := l108_trace_uniq hf hV hS hcard ha haU haA (t := t) (i := i' + 1) (by wr_omega) hi
             htS (e ▸ hvS)
-          omega
+          wr_omega
         have hstart : L108Off G V A (S'' : Set ℕ) ((tracePath n f a).verts.getD 0 0) := by
           refine L108Off.start ?_ ?_ (hmiss 0 le_rfl (Nat.zero_le _))
           · rw [h0]; exact hf.used_mem_V a haU
           · rw [h0]; exact haA
-        have hoff := l108_off_along (A := A) (S' := (S'' : Set ℕ)) (i := 0) hAB.1 i' (by omega)
+        have hoff := l108_off_along (A := A) (S' := (S'' : Set ℕ)) (i := 0) hAB.1 i' (by wr_omega)
           hstart hmiss
         rw [Nat.zero_add, hu] at hoff
         exact hoff
@@ -351,7 +351,7 @@ theorem l108_bfs_resReach {f : FlowState} {n hd : ℕ} {Qs vis par parE : List �
         simp [SplitNode.ofNat, hV a haV]
       rw [this]
       exact ResReach.start haV haA
-    · exact ResReach.step (ih j hji (by omega)) hstep
+    · exact ResReach.step (ih j hji (by wr_omega)) hstep
 
 /-- **The side of a search that finds no sink is closest to the sources** (`L108Closest`). -/
 theorem l108_closest_of_bfs {f : FlowState} (hf : IsUnitFlow G V A B f) {n : ℕ}
@@ -368,11 +368,11 @@ theorem l108_closest_of_bfs {f : FlowState} (hf : IsUnitFlow G V A B f) {n : ℕ
     exact hvS ⟨hvV, hvin, h⟩
   have hvn := hV v hvV
   obtain ⟨-, hvis⟩ := hout
-  have hmem : v + n ∈ Qs := (hinv.vis_iff (v + n) (by omega)).mpr hvis
+  have hmem : v + n ∈ Qs := (hinv.vis_iff (v + n) (by wr_omega)).mpr hvis
   obtain ⟨i, hi, e⟩ := List.mem_iff_getElem.mp hmem
   have hr := l108_bfs_resReach hinv hV i hi
   rw [e, show SplitNode.ofNat n (v + n) = .outNode v by
-    simp [SplitNode.ofNat, show ¬ v + n < n by omega]] at hr
+    simp [SplitNode.ofNat, show ¬ v + n < n by wr_omega]] at hr
   exact l108_resReach_C hf hV hS (hval ▸ hcard) hr
 
 end MinorDecomp.Flow

@@ -253,7 +253,7 @@ public theorem l131Stage3BHi_meets {w : ℕ} {p : Program} {f sphVP sphEmitP : �
       u.sE.se.pVO + u.sE.se.nC + 1 < 2 ^ w ∧ u.sE.se.pVD + start u.sE.se.fV u.sE.se.nC < 2 ^ w :=
     ⟨by rw [hL.hEr]; exact hpR, by rw [hL.hEt]; exact hpTr, by rw [hL.hEp1]; exact hpP1,
      by rw [hL.hEb]; exact hp3B1,
-     by rw [hL.hVOut]; omega,
+     by rw [hL.hVOut]; wr_omega,
      by rw [hL.hEpOm, hL.hEcP]; exact hpOm, by rw [hL.hEpK, hL.hEi]; exact hpK,
      by rw [hL.hEpVO, hL.hEnC]; exact hpVO, by rw [hL.hEpVD, hL.hEfV, hL.hEnC]; exact hpVD⟩
   sep_step from u.sE
@@ -478,19 +478,19 @@ private lemma l131Stage3B_core {w : ℕ} {p : Program} {calcCapRP sphPEP hiP : �
         Assn.list pRsph sE.se.fullEnc) := by
   apply e3b_hide_post; intro Q' hQ'
   obtain ⟨hmL, hm1, hm2, hp2L, hp2_1, hptrL, hrefL, hoaL, holL, hobL⟩ := hMeta
-  have hm1' : sPE.metaW[1]'(by omega) = sPE.G.n := by rw [← List.getD_eq_getElem]; exact hm1
-  have hm2' : sPE.metaW[2]'(by omega) = sPE.G.m := by rw [← List.getD_eq_getElem]; exact hm2
-  have hp2_1' : sPE.p2W[1]'(by omega) = rLen := by rw [← List.getD_eq_getElem]; exact hp2_1
+  have hm1' : sPE.metaW[1]'(by wr_omega) = sPE.G.n := by rw [← List.getD_eq_getElem]; exact hm1
+  have hm2' : sPE.metaW[2]'(by wr_omega) = sPE.G.m := by rw [← List.getD_eq_getElem]; exact hm2
+  have hp2_1' : sPE.p2W[1]'(by wr_omega) = rLen := by rw [← List.getD_eq_getElem]; exact hp2_1
   have hVinZ_len : uHi.sV.sv.inZ.length = sPE.G.n := by rw [hS.hVinZ]; exact hPE_ok.hzL
   have h3BE : uHi.sE.pBuf = uHi.sV.pBuf + l131RunPhase3SphVSpace sPE.G.n := by rw [← hVinZ_len]; exact hHiL.h3BE
   have hB1 : pBuf + 4 < 2 ^ w ∧ sPE.pMeta + 33 < 2 ^ w ∧ pS2 + 4 < 2 ^ w ∧ pS3A + 3 < 2 ^ w :=
-    ⟨by dsimp only [l131Stage3BSpace] at hpBuf; omega,
-     by have := hPE_ok.hpP2; rw [hS.hP2] at this; omega, hpS2, hpS3A⟩
+    ⟨by dsimp only [l131Stage3BSpace] at hpBuf; wr_omega,
+     by have := hPE_ok.hpP2; rw [hS.hP2] at this; wr_omega, hpS2, hpS3A⟩
   have hB2 : sPE.pBuf + l131RunPhase3SphPESpace sPE.post1.ge.length sPE.post1.gw.length sPE.post1.shrunk.length sPE.G.m < 2 ^ w ∧
       l131CapR rLen sPE.G.n sPE.G.m < 2 ^ w := by
     have h3B1 := hS.h3B1; have hVnC := hS.hVnC
     dsimp only [l131Stage3BSpace, l131RunPhase3SphEmitSpace, l131CapR] at hpBuf ⊢
-    exact ⟨by rw [h3B1, ← hVnC]; omega, by omega⟩
+    exact ⟨by rw [h3B1, ← hVnC]; wr_omega, by wr_omega⟩
   clear hpS2 hpS3A hm1 hm2 hp2_1
   sep_apply (show Assn.free pBuf (l131Stage3BSpace sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.n sPE.G.m rLen) =
       Assn.free pBuf 4 *
@@ -500,7 +500,7 @@ private lemma l131Stage3B_core {w : ℕ} {p : Program} {calcCapRP sphPEP hiP : �
     rw [show l131Stage3BSpace sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.n sPE.G.m rLen =
       4 + (l131RunPhase3SphPESpace sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.m +
         (l131RunPhase3SphVSpace sPE.G.n + l131RunPhase3SphEmitSpace (l131CapR rLen sPE.G.n sPE.G.m))) by
-      dsimp only [l131Stage3BSpace]; omega]
+      dsimp only [l131Stage3BSpace]; wr_omega]
     simp only [free_split_e3b, hS.h3B1, hS.h3BV, h3BE, hS.hVnC, hVinZ_len, hS.hCapR, mul_assoc])
   sep_apply (show l131SphPEDescAssn sPE.pMeta sPE.pP2Ptr sPE.pP2 sPE.pRef12 sPE.pP3Tr sPE.pP3P1
       sPE.metaW sPE.ptrW sPE.p2W sPE.refW sPE.outA sPE.outL sPE.outB1 =
@@ -550,7 +550,7 @@ private lemma l131Stage3B_core {w : ℕ} {p : Program} {calcCapRP sphPEP hiP : �
   sep_apply (core_rearr_end sPE uHi pBuf rLen hS hHiL)
   have hret_eq : uHi.sE.pBuf + l131RunPhase3SphEmitSpace uHi.sE.se.capR =
       pBuf + l131Stage3BSpace sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.n sPE.G.m rLen := by
-    rw [h3BE, hS.h3BV, hS.h3B1, hS.hCapR, ← hS.hVnC]; dsimp only [l131Stage3BSpace]; omega
+    rw [h3BE, hS.h3BV, hS.h3B1, hS.hCapR, ← hS.hVnC]; dsimp only [l131Stage3BSpace]; wr_omega
   rw [hS.hpBuf, hS.hVb, hret_eq, hVinZ_len]
   have hcost : l131Stage3BCost sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.m rLen sPE.G.n
         uHi.sE.se.M_sph.F uHi.sV.sv.kept.length
@@ -564,10 +564,10 @@ private lemma l131Stage3B_core {w : ℕ} {p : Program} {calcCapRP sphPEP hiP : �
        l131RunPhase3SphEmitCost uHi.sE.se.capR uHi.sE.se.idxs.length + 220) + 180 := by
     rw [hS.hVnC, ← hS.hVk, hS.hVomE, List.length_map, ← hHiL.hEsL, nodeMapLabTable_length,
       hVinZ_len, hS.hCapR, hHiL.hEi]
-    dsimp only [l131Stage3BCost, l131Stage3BHiCost]; omega
+    dsimp only [l131Stage3BCost, l131Stage3BHiCost]; wr_omega
   subst hQ'
   sep_step
-  · rw [hS.hVnC, hVinZ_len] at hcost; omega
+  · rw [hS.hVnC, hVinZ_len] at hcost; wr_omega
 
 private lemma e3b_pre_rearr (aG aZ1 aZ2 aZ3 aZ4 aZ5 aD aS2 aMeta aPtr aP2 aInZ aCTG aRef aPO aVO aEO aS3A
     aOutA aOutL aTrScr aOutB1 aOutF1 aSph aLab aSh aGe aGw aSide aOTN aFree : Assn) :
@@ -608,27 +608,27 @@ public theorem l131Stage3B_meets {w : ℕ} {p : Program} {f calcCapRP sphPEP hiP
   have hR0_len' : u.R0.cells.length = u.s₀.R.cells.length := List.length_map _
   have hsh_len : (cShrunkPref u.M₀ u.R0.cells u.iCore u.R0.cells.length).length = u.s₀.R.cells.length := by
     rw [cShrunkPref_length, hR0_len']
-  set rLen := u.s₀.R.encode.length; set capF := 4 * rLen; set oeLen := u.origE.length
-  set nC := u.s₀.R.cells.length; set h := 6 * u.σ + 21; set F := o.T.map.F
-  set lenE := o.Γ_e.length; set lenW := o.Γ_w.length
-  set pWD := u.pBuf + 4; set pP2A := u.pBuf + 17
-  set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
-  set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
-  set pPrep := pP2A + 33; set pInZ := pPrep; set pCTG := pInZ + u.G.n + u.G.m
-  set pGTC := pCTG + oeLen; set pT0 := pGTC + u.G.m; set pT1 := pT0 + capF
-  set pT2 := pT1 + capF; set pLab := pT2 + capF; set pIsN := pLab + capF
-  set pP2Ptr := pP2A + 11; set pP2 := pP2A + 21; set pRefBuf := pP2B + 20
-  set pPO := pRefBuf; set pPD := pPO + (nC + 1); set pVO := pPD + rLen; set pVD := pVO + (nC + 1)
-  set pEO := pVD + rLen; set pED := pEO + (nC + 1); set pSh := pED + rLen + nC + oeLen + nC
-  set pP3Tr := pS3A + 3; set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
-  set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
-  set pTrBuf := pP3Tr + 12; set capV := u.G.n + 1
-  set pGe := pTrBuf + 4 + 8 * h + 8 * h + capV + capV + capV + capV; set pGw := pGe + capV
-  set pMid1 := pP3P1 + 18; set pTank1 := pMid1 + F; set pOTN1 := pTank1 + (F + F) + capV + F
-  set pST0 := pOTN1 + F; set pST1 := pST0 + F; set pST2 := pST1 + F; set pSLab := pST2 + F
-  set p3B1 := pS3B + 4; set pPEBuf := p3B1 + 29
-  set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
-  set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n; set capR := l131CapR rLen u.G.n u.G.m
+  wr_set rLen := u.s₀.R.encode.length; wr_set capF := 4 * rLen; wr_set oeLen := u.origE.length
+  wr_set nC := u.s₀.R.cells.length; wr_set h := 6 * u.σ + 21; wr_set F := o.T.map.F
+  wr_set lenE := o.Γ_e.length; wr_set lenW := o.Γ_w.length
+  wr_set pWD := u.pBuf + 4; wr_set pP2A := u.pBuf + 17
+  wr_set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
+  wr_set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
+  wr_set pPrep := pP2A + 33; wr_set pInZ := pPrep; wr_set pCTG := pInZ + u.G.n + u.G.m
+  wr_set pGTC := pCTG + oeLen; wr_set pT0 := pGTC + u.G.m; wr_set pT1 := pT0 + capF
+  wr_set pT2 := pT1 + capF; wr_set pLab := pT2 + capF; wr_set pIsN := pLab + capF
+  wr_set pP2Ptr := pP2A + 11; wr_set pP2 := pP2A + 21; wr_set pRefBuf := pP2B + 20
+  wr_set pPO := pRefBuf; wr_set pPD := pPO + (nC + 1); wr_set pVO := pPD + rLen; wr_set pVD := pVO + (nC + 1)
+  wr_set pEO := pVD + rLen; wr_set pED := pEO + (nC + 1); wr_set pSh := pED + rLen + nC + oeLen + nC
+  wr_set pP3Tr := pS3A + 3; wr_set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
+  wr_set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
+  wr_set pTrBuf := pP3Tr + 12; wr_set capV := u.G.n + 1
+  wr_set pGe := pTrBuf + 4 + 8 * h + 8 * h + capV + capV + capV + capV; wr_set pGw := pGe + capV
+  wr_set pMid1 := pP3P1 + 18; wr_set pTank1 := pMid1 + F; wr_set pOTN1 := pTank1 + (F + F) + capV + F
+  wr_set pST0 := pOTN1 + F; wr_set pST1 := pST0 + F; wr_set pST2 := pST1 + F; wr_set pSLab := pST2 + F
+  wr_set p3B1 := pS3B + 4; wr_set pPEBuf := p3B1 + 29
+  wr_set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
+  wr_set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n; wr_set capR := l131CapR rLen u.G.n u.G.m
   let inZ := markSliceFold u.zList 0 1 (List.replicate u.G.n 0) u.zCnt
   let ctg := u.origE.map fun d => (delEdgeToG u.G u.Z).getD d 0
   let fP := fun i => (u.R0.cells.getD i emptyCell).ports
@@ -664,19 +664,19 @@ public theorem l131Stage3B_meets {w : ℕ} {p : Program} {f calcCapRP sphPEP hiP
     refW, outL, outB1, outF1, pePtrs, res3B, [pOmM, pCeV, o.c_e.verts.length, p3BE]⟩
   let uHi : L131Stage3BHiInput := ⟨sV, sE, pS3B⟩
   have hp2A_lt : pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen < 2 ^ w := by
-    dsimp only [pP2A, l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf ⊢; omega
+    dsimp only [pP2A, l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf ⊢; wr_omega
   have hp2B_lt : pP2B + l131RunPhase2BSpace nC rLen oeLen < 2 ^ w := by
-    dsimp only [pP2B, pP2A, l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf ⊢; omega
+    dsimp only [pP2B, pP2A, l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf ⊢; wr_omega
   have hp3Tr_lt : pP3Tr + l131RunPhase3TraceSpace u.G.n h < 2 ^ w := by
-    dsimp only [pP3Tr, l131Stage3ASpace, h, F] at hpS3ABuf ⊢; omega
+    dsimp only [pP3Tr, l131Stage3ASpace, h, F] at hpS3ABuf ⊢; wr_omega
   have hp3P1_lt : pP3P1 + l131RunPhase3Peel1Space u.G.n F < 2 ^ w := by
-    dsimp only [pP3P1, pP3Tr, l131Stage3ASpace, h, F] at hpS3ABuf ⊢; omega
+    dsimp only [pP3P1, pP3Tr, l131Stage3ASpace, h, F] at hpS3ABuf ⊢; wr_omega
   have hp3B1_lt : p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m < 2 ^ w := by
-    dsimp only [p3B1, l131Stage3BSpace, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; omega
+    dsimp only [p3B1, l131Stage3BSpace, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; wr_omega
   have hp3BV_lt : p3BV + l131RunPhase3SphVSpace u.G.n < 2 ^ w := by
-    dsimp only [p3BV, p3B1, l131Stage3BSpace, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; omega
+    dsimp only [p3BV, p3B1, l131Stage3BSpace, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; wr_omega
   have hp3BE_lt : p3BE + l131RunPhase3SphEmitSpace capR < 2 ^ w := by
-    dsimp only [p3BE, p3BV, p3B1, l131Stage3BSpace, capR, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; omega
+    dsimp only [p3BE, p3BV, p3B1, l131Stage3BSpace, capR, rLen, nC, lenE, lenW] at hpS3BBuf ⊢; wr_omega
   have hkept_s : filterCellsPref sPE.post1.shrunk sPE.post1.side sPE.post1.shrunk.length = o.keptSphIdxs.map Fin.val := by
     dsimp only [sPE, post1]; rw [cShrunkPref_length]; exact hM.hkept_eq
   have hLink : S3B_CoreLink sPE uHi pS3B rLen :=
@@ -731,36 +731,36 @@ public theorem l131Stage3B_meets {w : ℕ} {p : Program} {f calcCapRP sphPEP hiP
        rw [hkept_s] at hi; rcases List.mem_map.mp hi with ⟨j, _, rfl⟩
        rw [hsh_len, ← hR0_len']; exact j.2,
      by rw [hkept_s, List.length_map]; have := hM.hk_le_nC
-        dsimp only [l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt; omega,
+        dsimp only [l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt; wr_omega,
      fun i hi j hj => by
        rw [hkept_s] at hi; rcases List.mem_map.mp hi with ⟨k, _, rfl⟩
        dsimp only [sPE, fE] at hj; rw [List.getD_eq_getElem _ _ k.2] at hj; exact hM.hcell_e_lt k j hj,
-     by dsimp only [sPE, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega,
-     by dsimp only [sPE, pP2Ptr, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega,
-     by dsimp only [sPE, pP2, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega,
-     by dsimp only [sPE, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
-     by dsimp only [sPE, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; omega,
-     by dsimp only [sPE, pP3P1, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+     by dsimp only [sPE, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega,
+     by dsimp only [sPE, pP2Ptr, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega,
+     by dsimp only [sPE, pP2, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega,
+     by dsimp only [sPE, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
+     by dsimp only [sPE, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; wr_omega,
+     by dsimp only [sPE, pP3P1, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [nodeMapLabTable_length]; have := hM.hF_le_capF
-        dsimp only [pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, rLen, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega,
+        dsimp only [pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, rLen, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [List.length_map]; have := hM.hGe_le
-        dsimp only [pGe, pTrBuf, capV, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; omega,
+        dsimp only [pGe, pTrBuf, capV, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [List.length_map]; have := hM.hGw_le
-        dsimp only [pGw, pGe, pTrBuf, capV, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; omega,
+        dsimp only [pGw, pGe, pTrBuf, capV, pP3Tr, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt ⊢; wr_omega,
      by dsimp only [sPE, post1, oldToNewTable]; rw [oldToNewPrefix_length]
-        dsimp only [pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [o.hside₁_len]
-        dsimp only [pTank1, pMid1, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [pTank1, pMid1, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [hsh_len]
-        dsimp only [pSh, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [pSh, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      hpG_lt,
-     by dsimp only [sPE, pInZ, pPrep, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega,
+     by dsimp only [sPE, pInZ, pPrep, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [hsh_len]
-        dsimp only [pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by dsimp only [sPE, post1]; rw [hsh_len]; have := hM.hE_le
-        dsimp only [fE, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [fE, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by dsimp only [sPE]; rw [show ctg.length = oeLen from List.length_map _]
-        dsimp only [pCTG, pInZ, pPrep, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega⟩
+        dsimp only [pCTG, pInZ, pPrep, pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega⟩
   have hHiP : uHi.PreOk w :=
     ⟨hw1, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
      by dsimp only [L131RunPhase3SphVInput.ArgsMatch, L131SphVertsInput.argWords, uHi, sV, sv, inZ,
@@ -780,65 +780,65 @@ public theorem l131Stage3B_meets {w : ℕ} {p : Program} {f calcCapRP sphPEP hiP
      by dsimp only [uHi, sV, sv, inZ]; rw [hM.hinZ_len]; exact hM.hfV_lt,
      fun z => by
        obtain ⟨v, hv, hzv⟩ := hM.hMs_some z
-       have hn_lt : u.G.n + 1 < 2 ^ w := by dsimp only [l131RunPhase3SphVSpace] at hp3BV_lt; omega
-       exact ⟨v, hzv, by omega⟩,
+       have hn_lt : u.G.n + 1 < 2 ^ w := by dsimp only [l131RunPhase3SphVSpace] at hp3BV_lt; wr_omega
+       exact ⟨v, hzv, by wr_omega⟩,
      by dsimp only [uHi, sE, se]; rw [List.length_map]; have := hM.hk_le_nC
-        dsimp only [l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt; omega,
+        dsimp only [l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt; wr_omega,
      by change o.f_e.1 < 2 ^ w; have := o.f_e.2; have := hM.hMsF_le_F
-        dsimp only [l131RunPhase3Peel1Space, l131PeelBufSpace, F] at hp3P1_lt ⊢; omega,
+        dsimp only [l131RunPhase3Peel1Space, l131PeelBufSpace, F] at hp3P1_lt ⊢; wr_omega,
      by dsimp only [uHi, sE, se, mapFacesPref]; rw [List.length_map, List.length_range],
      fun i hi => by
        dsimp only [uHi, sE, se]; rcases List.mem_map.mp hi with ⟨j, _, rfl⟩; rw [← hR0_len']; exact j.2,
      by change se.fullEnc.length ≤ capR; rw [hfe]; exact hM.hRsph_len,
-     by dsimp only [uHi, l131Stage3BSpace] at hpS3BBuf ⊢; omega,
+     by dsimp only [uHi, l131Stage3BSpace] at hpS3BBuf ⊢; wr_omega,
      hPE_ok.hpMeta, hPE_ok.hpP2Ptr, hPE_ok.hpRef, hPE_ok.hpTr, hPE_ok.hpP1,
-     by dsimp only [uHi, sV, l131RunPhase3SphPESpace] at hp3B1_lt ⊢; omega,
+     by dsimp only [uHi, sV, l131RunPhase3SphPESpace] at hp3B1_lt ⊢; wr_omega,
      by dsimp only [uHi, sV, sv, inZ]; rw [hM.hinZ_len]; exact hp3BV_lt,
      hp3BE_lt,
      by dsimp only [uHi, sV, sv, inZ]; rw [hM.hinZ_len]; exact hPE_ok.hpInZ,
      by dsimp only [uHi, sV, sv, pOmE, pPEBuf]; rw [hM.hOmL]
-        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace, lenE] at hp3B1_lt ⊢; omega,
+        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace, lenE] at hp3B1_lt ⊢; wr_omega,
      by dsimp only [uHi, sV, sv]; rw [nodeMapLabTable_length]; have := hM.hMsF_le_F
         dsimp only [pSLab, pST2, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F,
-          l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+          l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by dsimp only [uHi, sV, sv, pKept, pGws, pOmE, pPEBuf]; rw [List.length_map]; have := hM.hk_le_nC
-        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; omega,
-     by dsimp only [uHi, sV, sv, pVO, pPD, pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; wr_omega,
+     by dsimp only [uHi, sV, sv, pVO, pPD, pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by have := hM.hV_le
-        dsimp only [uHi, sV, sv, fV, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [uHi, sV, sv, fV, pVD, pVO, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by have := hM.hMsF_le_F
-        dsimp only [uHi, sE, se, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [uHi, sE, se, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by have := hM.hMsF_le_F
-        dsimp only [uHi, sE, se, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [uHi, sE, se, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by have := hM.hMsF_le_F
-        dsimp only [uHi, sE, se, pST2, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [uHi, sE, se, pST2, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by have := hM.hMsF_le_F
-        dsimp only [uHi, sE, se, pSLab, pST2, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; omega,
+        dsimp only [uHi, sE, se, pSLab, pST2, pST1, pST0, pOTN1, pTank1, pMid1, capV, pP3P1, F, l131RunPhase3Peel1Space, l131PeelBufSpace] at hp3P1_lt ⊢; wr_omega,
      by have hceV_le : o.c_e.verts.length ≤ u.G.n := by
           rw [← hM.hceV_eq]; simpa [centerVertsPref] using List.length_filter_le _ (List.range u.G.n)
-        dsimp only [uHi, sE, se, pCeV, pOmM, l131RunPhase3SphVSpace] at hp3BV_lt ⊢; omega,
+        dsimp only [uHi, sE, se, pCeV, pOmM, l131RunPhase3SphVSpace] at hp3BV_lt ⊢; wr_omega,
      by have hceE_le : o.c_e.edges.length ≤ u.G.m := by
           rw [← hM.hceE_eq]; simpa [centerEdgesPref] using List.length_filter_le _ (List.range u.G.m)
         dsimp only [uHi, sE, se, pCeE, pBDat, pBOff, pCF1, pKept, pGws, pOmE, pPEBuf,
-          l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; omega,
-     by dsimp only [uHi, sE, se, pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+          l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; wr_omega,
+     by dsimp only [uHi, sE, se, pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by have := hM.hP_le
-        dsimp only [uHi, sE, se, fP, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega,
+        dsimp only [uHi, sE, se, fP, pPD, pPO, pRefBuf, pP2B, nC, rLen, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega,
      by dsimp only [uHi, sE, se, pBOff, pCF1, pKept, pGws, pOmE, pPEBuf]; rw [List.length_map]; have := hM.hk_le_nC
-        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; omega,
+        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; wr_omega,
      by have hst_le : start (bucketList ow u.G.m) o.keptSphIdxs.length ≤ u.G.m := start_bucketList_le _ _ _
         dsimp only [uHi, sE, se, pBDat, pBOff, pCF1, pKept, pGws, pOmE, pPEBuf]; rw [List.length_map]
-        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; omega,
+        dsimp only [l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; wr_omega,
      by dsimp only [uHi, sE, se, pCF1, pKept, pGws, pOmE, pPEBuf,
-          l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; omega⟩
+          l131RunPhase3SphPESpace, l131Phase3SphPESpace] at hp3B1_lt ⊢; wr_omega⟩
   let F_frame : Assn :=
     (Assn.list u.pZList u.zList * Assn.list u.pMz u.mz *
       (u.pCAHp ↦ u.zCnt) * (u.pCAHp + 1 ↦ u.pZList) * (u.pCAHp + 2 ↦ u.pMz)) *
     u.d.assn pWD * l131TraceScratchAssn pTrBuf u.G.n h
   have hcore := l131Stage3B_core hCap hPE hHi sPE uHi u.pBuf pS3A pS3B pWD pNext2 pNext3A rLen F_frame
     hLink hHiL hPE_ok hHiP ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-    (by dsimp only [l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf; omega)
-    (by dsimp only [l131Stage3ASpace, h, F] at hpS3ABuf; omega)
+    (by dsimp only [l131Stage2Space, l131Stage2ASpace, rLen, oeLen, nC] at hpS2Buf; wr_omega)
+    (by dsimp only [l131Stage3ASpace, h, F] at hpS3ABuf; wr_omega)
     (by dsimp only [sPE, post1, uHi, sV, sv]; simp only [List.length_map]; exact hpS3BBuf)
   have hCostEq : l131Stage3BCost sPE.post1.ge.length sPE.post1.gw.length uHi.sV.sv.nC sPE.G.m rLen sPE.G.n
       uHi.sE.se.M_sph.F uHi.sV.sv.kept.length
@@ -907,7 +907,7 @@ public theorem l131Stage3B_meets {w : ℕ} {p : Program} {f calcCapRP sphPEP hiP
       dsimp only [uHi, sE]; rw [hfe]
       have hNext3B : pS3B + l131Stage3BSpace lenE lenW nC u.G.n u.G.m rLen =
           p3BE + l131RunPhase3SphEmitSpace capR := by
-        dsimp only [p3BE, p3BV, p3B1, l131Stage3BSpace, capR]; omega
+        dsimp only [p3BE, p3BV, p3B1, l131Stage3BSpace, capR]; wr_omega
       have hOmM_eq : sphereOmMark ⟨o.Ω_e, nodeMapLabTable o.M_sph, o.keptSphIdxs.map Fin.val, nC, u.G.n, fV⟩ = o.omM := by
         dsimp only [L131Stage3AOut.omM, fV]; congr 1; congr 1; exact hR0_len'.symm
       simp only [F_frame, sPE, post1, sV, sv, se, hM.hGws_eq, hOmM_eq, List.length_map,

@@ -34,7 +34,7 @@ def renditionArraysBudget (S : Society) (n d : ℕ) : ℕ :=
 private theorem emptyCells_wordLength (n : ℕ) :
     ((List.replicate n (⟨[], [], [], 0⟩ : Cell)).flatMap Cell.encode).length = 4 * n := by
   simp [List.length_flatMap, Cell.encode, encList]
-  omega
+  wr_omega
 
 /-- Reserving room for longer candidates only increases the credit budget. -/
 theorem renditionArraysBudget_mono (S : Society) {n m d : ℕ} (h : n ≤ m) :
@@ -54,16 +54,16 @@ theorem renditionArraysCost_le (S : Society) (x : RenditionWords) (n d : ℕ)
   let y : RenditionWords := ⟨n, [], [], [], [], 0, List.replicate n c, 0⟩
   have hl : (x.cells.flatMap Cell.encode).length ≤ n := by
     simp only [RenditionWords.encode, List.length_append] at h
-    omega
+    wr_omega
   have hk : x.cells.length ≤ n := (cells_length_le_words x.cells).trans hl
   have hF : x.flags ≤ n := by
     have hx0 := hx.1
     simp only [RenditionWords.encode, List.length_append, hx0] at h
-    omega
+    wr_omega
   have hY : (y.cells.flatMap Cell.encode).length = 4 * n := emptyCells_wordLength n
   apply renditionArraysCost_mono S x y d hF (by simpa [y] using hk)
   rw [hY]
-  omega
+  wr_omega
 
 /-- Bound the reusable map block, society vertex-code array, face array, and cell workspace. -/
 def taggedRenditionSpace (S : Society) (n : ℕ) : ℕ :=

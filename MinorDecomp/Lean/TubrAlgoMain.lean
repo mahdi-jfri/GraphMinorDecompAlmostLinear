@@ -397,25 +397,25 @@ private lemma tubrPhaseSmallCost_mono {mE i k r : ℕ} (hi : 1 ≤ i) (hik : i �
     unfold lcChipBound
     have hp : (chipH i + 2) ^ ((i - 1 + 1 - 0) + max r k + 2) ≤
         (chipH k + 2) ^ ((k - 1 + 1 - 0) + max r k + 2) :=
-      (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
+      (Nat.pow_le_pow_left (by wr_omega) _).trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
     have h1 := Nat.mul_le_mul (Nat.mul_le_mul_right ((max r k + 1) ^ 2) (Nat.mul_le_mul_left (3 + 1) hp))
-      (show i - 1 + 1 ≤ k - 1 + 1 by omega)
+      (show i - 1 + 1 ≤ k - 1 + 1 by wr_omega)
     exact Nat.add_le_add_left h1 _
   have hflt : tubrFilterStepCost i (max r k) (tubrEnumT (chipH i) (max r k)) ≤
       tubrFilterStepCost k (max r k) (tubrEnumT (chipH k) (max r k)) := by
     unfold tubrFilterStepCost
     have h1 := Nat.mul_le_mul (Nat.mul_le_mul_left 60 hik) hik
     have h2 := Nat.mul_le_mul_left (700 * (max r k + 1)) hT
-    linarith
+    wr_linarith
   have henum : tubrEnumStepCost (chipH i) i (max r k) ≤ tubrEnumStepCost (chipH k) k (max r k) := by
     unfold tubrEnumStepCost
     have h1 := Nat.mul_le_mul_left 30000 hlc
     have h2 := Nat.mul_le_mul hflt hB
-    linarith
+    wr_linarith
   have hpack : tubrPackRunStepCost (max r k) (tubrEnumT (chipH i) (max r k)) ≤
       tubrPackRunStepCost (max r k) (tubrEnumT (chipH k) (max r k)) := by
     unfold tubrPackRunStepCost
-    have := Nat.mul_le_mul_left (160 * max r k + 300) hT; linarith
+    have := Nat.mul_le_mul_left (160 * max r k + 300) hT; wr_linarith
   have hm1 : (150 * tubrEnumEdgeBound (chipH i) i + 600) * (i + 1) ≤
       (150 * tubrEnumEdgeBound (chipH k) k + 600) * (k + 1) :=
     Nat.mul_le_mul (Nat.add_le_add_right (Nat.mul_le_mul_left 150 hB) 600) (Nat.add_le_add_right hik 1)
@@ -431,8 +431,8 @@ private lemma tubrPhaseSmallCost_mono {mE i k r : ℕ} (hi : 1 ≤ i) (hik : i �
       tubrEnumStepCost (chipH k) k (max r k) +
       (150 * tubrEnumEdgeBound (chipH k) k + 600) * (k + 1) +
       (tubrPackRunStepCost (max r k) (tubrEnumT (chipH k) (max r k)) + 90 * k + 400) *
-        tubrEnumEdgeBound (chipH k) k + 1800 * (max r k + 1) + 25000 := by linarith
-  linarith [Nat.mul_le_mul_right (3 * (max r k + 1) * mE) hunit]
+        tubrEnumEdgeBound (chipH k) k + 1800 * (max r k + 1) + 25000 := by wr_linarith
+  wr_linarith [Nat.mul_le_mul_right (3 * (max r k + 1) * mE) hunit]
 
 private lemma tubrPhaseBigCost_mono {mE i k r : ℕ} (hi : 1 ≤ i) (hik : i ≤ k) :
     tubrPhaseBigCost mE i k r ≤ tubrPhaseBigCost mE k k r := by
@@ -445,14 +445,14 @@ private lemma tubrPhaseBigCost_mono {mE i k r : ℕ} (hi : 1 ≤ i) (hik : i ≤
     unfold lcChipBound
     have hp : (chipH i + 2) ^ ((i - 1 + 1 - 0) + max r k + 2) ≤
         (chipH k + 2) ^ ((k - 1 + 1 - 0) + max r k + 2) :=
-      (Nat.pow_le_pow_left (by omega) _).trans (Nat.pow_le_pow_right (by omega) (by omega))
+      (Nat.pow_le_pow_left (by wr_omega) _).trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
     have h1 := Nat.mul_le_mul (Nat.mul_le_mul_right ((max r k + 1) ^ 2) (Nat.mul_le_mul_left (3 + 1) hp))
-      (show i - 1 + 1 ≤ k - 1 + 1 by omega)
+      (show i - 1 + 1 ≤ k - 1 + 1 by wr_omega)
     exact Nat.add_le_add_left h1 _
   have hsc : tubrBigScanStepCost (max r k) (tubrEnumT (chipH i) (max r k)) ≤
       tubrBigScanStepCost (max r k) (tubrEnumT (chipH k) (max r k)) := by
     unfold tubrBigScanStepCost
-    have := Nat.mul_le_mul_left (700 * (max r k + 1)) hT; linarith
+    have := Nat.mul_le_mul_left (700 * (max r k + 1)) hT; wr_linarith
   have h1 := Nat.mul_le_mul_left 30000 hlc
   have h2 := Nat.mul_le_mul hsc hB
   have hunit : 3 * (30000 * lcChipBound 1 0 (chipH i) (i - 1) (max r k) 3 +
@@ -460,8 +460,8 @@ private lemma tubrPhaseBigCost_mono {mE i k r : ℕ} (hi : 1 ≤ i) (hik : i ≤
       45 * max r k + 350 + 250 * i + 5000) + 2500 * k + 1800 * (max r k + 1) + 25000 ≤
       3 * (30000 * lcChipBound 1 0 (chipH k) (k - 1) (max r k) 3 +
       tubrBigScanStepCost (max r k) (tubrEnumT (chipH k) (max r k)) * tubrEnumEdgeBound (chipH k) k +
-      45 * max r k + 350 + 250 * k + 5000) + 2500 * k + 1800 * (max r k + 1) + 25000 := by linarith
-  linarith [Nat.mul_le_mul_right (3 * (max r k + 1) * mE) hunit]
+      45 * max r k + 350 + 250 * k + 5000) + 2500 * k + 1800 * (max r k + 1) + 25000 := by wr_linarith
+  wr_linarith [Nat.mul_le_mul_right (3 * (max r k + 1) * mE) hunit]
 
 private lemma mainPoolInv_step {I : TubrMainIn} {s hPtrC hPtr' : ℕ} {SC S' : SBDState}
     (hp : MainPoolInv I s SC hPtrC) (hs1 : s + 1 ≤ 3 * I.k)
@@ -472,19 +472,19 @@ private lemma mainPoolInv_step {I : TubrMainIn} {s hPtrC hPtr' : ℕ} {SC S' : S
     ⟨hP.caps.1.trans hp.caps.1, hP.caps.2.1.trans hp.caps.2.1, hP.caps.2.2.1.trans hp.caps.2.2.1,
      hP.caps.2.2.2.1.trans hp.caps.2.2.2.1, hP.caps.2.2.2.2.1.trans hp.caps.2.2.2.2.1,
      hP.caps.2.2.2.2.2.1.trans hp.caps.2.2.2.2.2.1, hP.caps.2.2.2.2.2.2.trans hp.caps.2.2.2.2.2.2⟩,
-    by have := hP.nodeNext_le; have := hp.nodeNext; rw [← hm]; omega,
-    by have := hP.teNext_le; have := hp.teNext; rw [← hm]; omega,
-    by have := hP.adhNext_le; have := hp.adhNext; rw [← hm]; omega,
-    by have := hP.vNext_le; have := hp.vNext; rw [← hm]; omega,
-    by have := hP.edgeNext_le; have := hp.edgeNext; rw [← hm]; omega,
-    by have := hP.incNext_le; have := hp.incNext; rw [← hm]; omega,
-    by have := hP.numEdges_le; have := hp.numEdges; rw [← hm]; omega,
-    by have := hP.totalInc_le; have := hp.totalInc; rw [← hm]; omega,
+    by have := hP.nodeNext_le; have := hp.nodeNext; rw [← hm]; wr_omega,
+    by have := hP.teNext_le; have := hp.teNext; rw [← hm]; wr_omega,
+    by have := hP.adhNext_le; have := hp.adhNext; rw [← hm]; wr_omega,
+    by have := hP.vNext_le; have := hp.vNext; rw [← hm]; wr_omega,
+    by have := hP.edgeNext_le; have := hp.edgeNext; rw [← hm]; wr_omega,
+    by have := hP.incNext_le; have := hp.incNext; rw [← hm]; wr_omega,
+    by have := hP.numEdges_le; have := hp.numEdges; rw [← hm]; wr_omega,
+    by have := hP.totalInc_le; have := hp.totalInc; rw [← hm]; wr_omega,
     fun lv hlv => by
       have := hP.vDeg_le lv (hp.caps.2.2.2.2.1.symm ▸ hlv)
-      have := hp.vDeg lv hlv; rw [← hm]; omega,
+      have := hp.vDeg lv hlv; rw [← hm]; wr_omega,
     hp.hPtr_ge.trans hP.hPtr_ge,
-    by have := hP.hPtr_le; have := hp.hPtr_le; rw [← hm]; omega⟩
+    by have := hP.hPtr_le; have := hp.hPtr_le; rw [← hm]; wr_omega⟩
 
 private lemma mainPoolInv_to_sweepCaps {w : ℕ} {I : TubrMainIn} {s hPtrC : ℕ} {SC : SBDState}
     (hOk : I.Ok w) (hp : MainPoolInv I s SC hPtrC) (hs1 : s + 1 ≤ 3 * I.k) :
@@ -495,31 +495,31 @@ private lemma mainPoolInv_to_sweepCaps {w : ℕ} {I : TubrMainIn} {s hPtrC : ℕ
   have h27k : 3 * I.k * (9 * I.k * I.G.edges.card) = 27 * I.k * I.k * I.G.edges.card := by ring
   have h81 : 3 * I.k * (27 * I.G.edges.card) = 81 * I.k * I.G.edges.card := by ring
   have h54 : 3 * I.k * (18 * I.G.edges.card) = 54 * I.k * I.G.edges.card := by ring
-  refine ⟨by rw [hp.caps.1]; have := hp.nodeNext; have := hOk.capN; have := hm (9 * I.G.edges.card); omega,
-    by rw [hp.caps.2.1]; have := hp.teNext; have := hOk.capTE; have := hm (9 * I.G.edges.card); omega,
-    by rw [hp.caps.2.2.1]; have := hp.adhNext; have := hOk.capA; have := hm (9 * I.k * I.G.edges.card); omega,
+  refine ⟨by rw [hp.caps.1]; have := hp.nodeNext; have := hOk.capN; have := hm (9 * I.G.edges.card); wr_omega,
+    by rw [hp.caps.2.1]; have := hp.teNext; have := hOk.capTE; have := hm (9 * I.G.edges.card); wr_omega,
+    by rw [hp.caps.2.2.1]; have := hp.adhNext; have := hOk.capA; have := hm (9 * I.k * I.G.edges.card); wr_omega,
     by rw [hp.caps.2.2.2.2.1]; have := hp.vNext; have := hOk.capV
-       have := hm (9 * (max I.r I.k + 1) * I.G.edges.card + 6 * I.k * I.G.edges.card); omega,
-    by rw [hp.caps.2.2.2.2.2.1]; have := hp.edgeNext; have := hOk.capE; have := hm (27 * I.G.edges.card); omega,
+       have := hm (9 * (max I.r I.k + 1) * I.G.edges.card + 6 * I.k * I.G.edges.card); wr_omega,
+    by rw [hp.caps.2.2.2.2.2.1]; have := hp.edgeNext; have := hOk.capE; have := hm (27 * I.G.edges.card); wr_omega,
     by rw [hp.caps.2.2.2.2.2.2]; have := hp.incNext; have := hOk.capI
-       have := hm (18 * I.k * I.G.edges.card + 3 * (max I.r I.k + 1) * I.G.edges.card); omega,
+       have := hm (18 * I.k * I.G.edges.card + 3 * (max I.r I.k + 1) * I.G.edges.card); wr_omega,
     by have := hp.hPtr_ge; have := hp.hPtr_le; have := hOk.tank
-       have := hm (450 * (max I.r I.k + 1) * I.G.edges.card + 750 * I.k * I.G.edges.card); omega,
+       have := hm (450 * (max I.r I.k + 1) * I.G.edges.card + 750 * I.k * I.G.edges.card); wr_omega,
     by have := hp.hPtr_ge; have := hp.hPtr_le; have := hOk.tank; have := hOk.wTank
-       have := hm (450 * (max I.r I.k + 1) * I.G.edges.card + 750 * I.k * I.G.edges.card); omega,
+       have := hm (450 * (max I.r I.k + 1) * I.G.edges.card + 750 * I.k * I.G.edges.card); wr_omega,
     by rw [hp.caps.1]; exact hOk.wN,
     by rw [hp.caps.2.1]; exact hOk.wTE,
     by rw [hp.caps.2.2.1]; exact hOk.wA,
     by rw [hp.caps.2.2.2.2.1]; exact hOk.wV,
     by rw [hp.caps.2.2.2.2.2.1]; exact hOk.wE,
     by rw [hp.caps.2.2.2.2.2.2]; exact hOk.wI,
-    by have := hp.numEdges; have := hOk.wNum; have := hm (18 * I.G.edges.card); omega,
+    by have := hp.numEdges; have := hOk.wNum; have := hm (18 * I.G.edges.card); wr_omega,
     by have := hp.totalInc; have := hOk.wTot
-       have := hm (18 * I.k * I.G.edges.card + 3 * (max I.r I.k + 1) * I.G.edges.card); omega,
+       have := hm (18 * I.k * I.G.edges.card + 3 * (max I.r I.k + 1) * I.G.edges.card); wr_omega,
     fun lv hlv => by
       have h1 := hp.vDeg lv (hp.caps.2.2.2.2.1 ▸ hlv)
       have h2 := hOk.wDeg lv (hp.caps.2.2.2.2.1 ▸ hlv)
-      have := hm (27 * I.G.edges.card); omega,
+      have := hm (27 * I.G.edges.card); wr_omega,
     hOk.wH6, hOk.wTankSz⟩
 
 /-! ## Spatial splitting lemmas between `tubrMainScrAssn` and Phases A, B, C -/
@@ -662,17 +662,17 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     hiP hxP hvOP hbdOP hhdrP hcntLcP hmP hqLcP hemP houtP
     hkeysP hpvP hpoffP hpeP hmPosP hordP htmpP hcntP husedP hvlP haccP hoffP hedgesP hnpP heligP
     hnoP hgbdP htcP hmoP hohP ho2P hom2P hcBufP hresP hh0ToSP hqArrP hcBufSP hvOSP hbdOSP
-  have h1W : 1 < 2 ^ w := by have := hOk.w28; omega
-  have hchW : chipH I.k < 2 ^ w := by have := hOk.wH6; omega
+  have h1W : 1 < 2 ^ w := by have := hOk.w28; wr_omega
+  have hchW : chipH I.k < 2 ^ w := by have := hOk.wH6; wr_omega
   have hk_le_ch : I.k ≤ chipH I.k := by
-    unfold chipH chipU; simp only [show I.k ≠ 0 by have := hOk.hk; omega, ↓reduceIte]
+    unfold chipH chipU; simp only [show I.k ≠ 0 by have := hOk.hk; wr_omega, ↓reduceIte]
     have : I.k ≤ I.k ^ (2 * I.k) := by
       calc I.k = I.k ^ 1 := (pow_one I.k).symm
-        _ ≤ I.k ^ (2 * I.k) := Nat.pow_le_pow_right hOk.hk (by have := hOk.hk; omega)
-    omega
+        _ ≤ I.k ^ (2 * I.k) := Nat.pow_le_pow_right hOk.hk (by have := hOk.hk; wr_omega)
+    wr_omega
   have hk1 := hOk.hk
-  have h2kW : 2 * I.k < 2 ^ w := by have := hOk.wH6; omega
-  have hk1W : I.k + 1 < 2 ^ w := by omega
+  have h2kW : 2 * I.k < 2 ^ w := by have := hOk.wH6; wr_omega
+  have hk1W : I.k + 1 < 2 ^ w := by wr_omega
   sep_step from I.k -- hK := chipHP(k)
   subst hhK
   sep_step from (I.r, I.k) -- rEff := maxP(r, k)
@@ -757,9 +757,9 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
       hLq, hLl2a, hLei, hLlv, hLnm, hLqb, hLiB, hLxB, hLvO, hLbdO, hLcb, hLmb, hLqLc, hLout,
       hLkeys, hLpv, hLpoff, hLpe, hLord, hLtmp, hLcnt, hLvl, hLacc, hLoff, hLed, hLelig,
       hLno, hLgbd, hLtc, hLmo, hLcB, hLh0ToS, hLqArr, hLcBS, hLvOS, hLbdOS⟩ := hinv.val
-    have hik : i ≤ I.k := by omega
+    have hik : i ≤ I.k := by wr_omega
     have hB_ge1 : 1 ≤ tubrEnumEdgeBound (chipH I.k) I.k := by
-      unfold tubrEnumEdgeBound; have := Nat.one_le_pow (I.k + 1) (chipH I.k + 2) (by omega); omega
+      unfold tubrEnumEdgeBound; have := Nat.one_le_pow (I.k + 1) (chipH I.k + 2) (by wr_omega); wr_omega
     -- Step 1: Phase A (`tubrPhaseMult`)
     sep_apply (mainScr_split_mult qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
@@ -774,7 +774,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
       qC, l2aC, eiC, lvC, nmC, qbC, keysC, eligC, ordC, tmpC, cntC, offC, edC, noC, vOC, bdOC, gbdC, tcC, moC⟩
     have hPmOk : pmIn.Ok w :=
       ⟨hOk.hk, hi1, hik, hOk.hnorm, hOk.hmult, hOk.hrk, hOk.hr3, hStage, hAdC,
-       mainPoolInv_to_sweepCaps hOk hPool (by omega),
+       mainPoolInv_to_sweepCaps hOk hPool (by wr_omega),
        by rw [hLq, hPool.caps.1]; exact hOk.hqL, by rw [hLl2a]; exact hOk.hl2aL,
        by rw [hLei]; exact hOk.heiL, by rw [hLlv]; exact hOk.hlvL,
        by rw [hLnm]; exact hOk.hnmL, by rw [hLqb]; exact hOk.hqbL,
@@ -794,21 +794,21 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
             _ ≤ I.tmp.length := hOk.htmpL,
        by dsimp only [pmIn]; rw [hLcnt]
           have h1 : 3 * (max I.r I.k + 1) * I.G.edges.card ≤ 9 * (max I.r I.k + 1) * I.G.edges.card :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-          have := hOk.hcntL; omega,
+            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
+          have := hOk.hcntL; wr_omega,
        by rw [hLoff]; exact hOk.hoffL, by rw [hLed]; exact hOk.hedgesL,
        by rw [hLno]; exact hOk.hnoL, by rw [hLvO]; exact hOk.hvO_sf,
-       by rw [hLbdO]; exact hOk.hbO_sf, by dsimp only [pmIn]; rw [hLgbd]; have := hOk.hgbdL; omega,
-       by dsimp only [pmIn]; rw [hLtc]; have := hOk.htcL; omega,
+       by rw [hLbdO]; exact hOk.hbO_sf, by dsimp only [pmIn]; rw [hLgbd]; have := hOk.hgbdL; wr_omega,
+       by dsimp only [pmIn]; rw [hLtc]; have := hOk.htcL; wr_omega,
        by rw [hLmo]; exact (le_max_left _ _).trans hOk.hmoL,
        by dsimp only [pmIn]
           have h1 : 3 * I.G.edges.card * I.k ≤ 18 * I.G.edges.card * I.k :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-          have := hOk.wSZ; omega,
+            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
+          have := hOk.wSZ; wr_omega,
        by dsimp only [pmIn]
           have h1 : 12 * (max I.r I.k + 1) * I.G.edges.card ≤ 18 * (max I.r I.k + 1) * I.G.edges.card :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-          have := hOk.wSZ; omega, hOk.w28⟩
+            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
+          have := hOk.wSZ; wr_omega, hOk.w28⟩
     sep_apply (congrArg (fun c => tubrPhaseMultScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       keysP eligP ordP tmpP cntP offP edgesP nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P c
       qC l2aC eiC lvC nmC qbC keysC eligC ordC tmpC cntC offC edC noC vOC bdOC gbdC tcC moC
@@ -834,22 +834,22 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have _ : tcP + pmIn.touched.length < 2 ^ w := hLtc ▸ htcP
     have _ : moP + pmIn.mapOut.length < 2 ^ w := hLmo ▸ hmoP
     sep_step from pmIn
-    set hPtr1 := hPtr; set S1 := S'
-    set q1 := q'; set l2a1 := l2a'; set ei1 := edgeIds'; set lv1 := lvBuf'; set nm1 := nodeMap'; set qb1 := qBuf'
-    set keys1 := keys'; set elig1 := elig'; set ord1 := ord'; set tmp1 := ordTmp'; set cnt1 := cnt'
-    set off1 := off'; set ed1 := edges'; set no1 := nodeOut'; set vO1 := vOut'; set bdO1 := bdOut'
-    set gbd1 := gBdOut'; set tc1 := touched'; set mo1 := mapOut'
-    set b01 := a0'; set b11 := a1'; set c01 := b0'; set c11 := b1'; set d01 := c0'; set d11 := c1'
+    wr_set hPtr1 := hPtr; wr_set S1 := S'
+    wr_set q1 := q'; wr_set l2a1 := l2a'; wr_set ei1 := edgeIds'; wr_set lv1 := lvBuf'; wr_set nm1 := nodeMap'; wr_set qb1 := qBuf'
+    wr_set keys1 := keys'; wr_set elig1 := elig'; wr_set ord1 := ord'; wr_set tmp1 := ordTmp'; wr_set cnt1 := cnt'
+    wr_set off1 := off'; wr_set ed1 := edges'; wr_set no1 := nodeOut'; wr_set vO1 := vOut'; wr_set bdO1 := bdOut'
+    wr_set gbd1 := gBdOut'; wr_set tc1 := touched'; wr_set mo1 := mapOut'
+    wr_set b01 := a0'; wr_set b11 := a1'; wr_set c01 := b0'; wr_set c11 := b1'; wr_set d01 := c0'; wr_set d11 := c1'
     have hAfterM : TubrAfterMultInv I.G I.k i S1 := by assumption
     have hPoolP1 : TubrSweepPoolPost I.G I.k I.r SC S1 hPtrC hPtr1 := by assumption
     have hAd1 : I.L.AddrsOk S1 w := by assumption
-    have hPool1 : MainPoolInv I (3 * (i - 1) + 1) S1 hPtr1 := mainPoolInv_step hPool (by omega) hPoolP1
+    have hPool1 : MainPoolInv I (3 * (i - 1) + 1) S1 hPtr1 := mainPoolInv_step hPool (by wr_omega) hPoolP1
     sep_apply (congrArg (fun c => tubrPhaseMultScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       keysP eligP ordP tmpP cntP offP edgesP nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P c
       q1 l2a1 ei1 lv1 nm1 qb1 keys1 elig1 ord1 tmp1 cnt1 off1 ed1 no1 vO1 bdO1 gbd1 tc1 mo1
       b01 b11 c01 c11 d01 d11) hPool.caps.2.2.2.2.1)
     have htank_m : I.tankRem - (hPtrC - I.hPtr) - (hPtr1 - hPtrC) = I.tankRem - (hPtr1 - I.hPtr) := by
-      have := hPool.hPtr_ge; have := hPoolP1.hPtr_ge; omega
+      have := hPool.hPtr_ge; have := hPoolP1.hPtr_ge; wr_omega
     rw [htank_m]
     sep_apply (mainScr_split_mult qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
@@ -861,9 +861,9 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
       no1 gbd1 tc1 mo1 cBC h0ToSC qArrC cBSC vOSC bdOSC
       a0C a1C zC m0C m1C n0C n1C r0C r1C r2C b01 b11 c01 c11 d01 d11).symm
     -- Step 2: compute `sI := chipS i`, `hI := chipH i`!
-    have hcsI_w : chipS i < 2 ^ w := lt_of_le_of_lt (chipS_mono hi1 hik) (by have := hOk.wRT; omega)
+    have hcsI_w : chipS i < 2 ^ w := lt_of_le_of_lt (chipS_mono hi1 hik) (by have := hOk.wRT; wr_omega)
     have hchI_w : chipH i < 2 ^ w := lt_of_le_of_lt (chipH_mono hi1 hik) hchW
-    have h2i_w : 2 * i < 2 ^ w := by omega
+    have h2i_w : 2 * i < 2 ^ w := by wr_omega
     sep_step from i
     sep_step from i
     -- Step 3: Phase B (`tubrPhaseSmall`)
@@ -900,7 +900,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have hLmo1 : mo1.length = I.mapOut.length := (by assumption : mo1.length = moC.length).trans hLmo
     have hPsOk : psIn.Ok w :=
       ⟨hOk.hk, hi1, hik, hOk.hnorm, hOk.hrk, hOk.hr3, hAfterM, hAd1,
-       mainPoolInv_to_sweepCaps hOk hPool1 (by omega),
+       mainPoolInv_to_sweepCaps hOk hPool1 (by wr_omega),
        by rw [hLq1, hPool1.caps.1]; exact hOk.hqL, by rw [hLl2a1]; exact hOk.hl2aL,
        by rw [hLei1]; exact hOk.heiL, by rw [hLlv1]; exact hOk.hlvL,
        by rw [hLnm1]; exact hOk.hnmL, by rw [hLqb1]; exact hOk.hqbL,
@@ -914,13 +914,13 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
        by rw [hLtmp1]; exact hOk.htmpL, by rw [hLcnt1]; exact hOk.hcntL,
        by rw [hLvl]; exact hOk.hvlL, by rw [hLacc]; exact hOk.haccL,
        by rw [hLoff1]; exact hOk.hoffL, by rw [hLed1]; exact hOk.hedgesL,
-       by rw [hLno1]; exact hOk.hnoL, by dsimp only [psIn]; rw [hLgbd1]; have := hOk.hgbdL; omega,
-       by dsimp only [psIn]; rw [hLtc1]; have := hOk.htcL; omega,
+       by rw [hLno1]; exact hOk.hnoL, by dsimp only [psIn]; rw [hLgbd1]; have := hOk.hgbdL; wr_omega,
+       by dsimp only [psIn]; rw [hLtc1]; have := hOk.htcL; wr_omega,
        by rw [hLmo1]; exact (le_max_left _ _).trans hOk.hmoL,
        by dsimp only [psIn]
           have h1 : 12 * (max I.r I.k + 1) * I.G.edges.card ≤ 18 * (max I.r I.k + 1) * I.G.edges.card :=
-            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-          have := hOk.wSZ; omega, by rw [hLiB]; exact hOk.wIBuf,
+            Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
+          have := hOk.wSZ; wr_omega, by rw [hLiB]; exact hOk.wIBuf,
        by rw [hLout]; exact hOk.wOut, hOk.wRT, hOk.wM, hOk.wMk, hOk.wP, hOk.w28⟩
     sep_apply (congrArg (fun c => tubrPhaseSmallScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
@@ -958,19 +958,19 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have _ : tcP + psIn.touched.length < 2 ^ w := hLtc1 ▸ htcP
     have _ : moP + psIn.mapOut.length < 2 ^ w := hLmo1 ▸ hmoP
     sep_step from psIn
-    set hPtr2 := hPtr_1; set S2 := S'_1
-    set q2 := q'_1; set l2a2 := l2a'_1; set ei2 := edgeIds'_1; set lv2 := lvBuf'_1; set nm2 := nodeMap'_1; set qb2 := qBuf'_1
-    set iB2 := iBuf'; set xB2 := xBuf'; set vO2 := vOut'_1; set bdO2 := bdOut'_1
-    set cb2 := cb'; set mb2 := mb'; set qLc2 := qb'; set out2 := out'
-    set keys2 := keys'_1; set pv2 := pVerts'; set poff2 := pOff'; set pe2 := pEdges'
-    set ord2 := ord'_1; set tmp2 := tmp'; set cnt2 := cnt'_1; set vl2 := vList'; set acc2 := accBuf'
-    set off2 := off'_1; set ed2 := edges'_1; set no2 := nodeOut'_1; set gbd2 := gBdOut'_1; set tc2 := touched'_1; set mo2 := mapOut'_1
-    set a02 := a0'_1; set a12 := a1'_1; set z2 := z'; set m02 := m0'; set m12 := m1'; set n02 := n0'; set n12 := n1'
-    set b02 := b0'_1; set b12 := b1'_1; set c02 := c0'_1; set c12 := c1'_1; set d02 := d0'; set d12 := d1'
+    wr_set hPtr2 := hPtr_1; wr_set S2 := S'_1
+    wr_set q2 := q'_1; wr_set l2a2 := l2a'_1; wr_set ei2 := edgeIds'_1; wr_set lv2 := lvBuf'_1; wr_set nm2 := nodeMap'_1; wr_set qb2 := qBuf'_1
+    wr_set iB2 := iBuf'; wr_set xB2 := xBuf'; wr_set vO2 := vOut'_1; wr_set bdO2 := bdOut'_1
+    wr_set cb2 := cb'; wr_set mb2 := mb'; wr_set qLc2 := qb'; wr_set out2 := out'
+    wr_set keys2 := keys'_1; wr_set pv2 := pVerts'; wr_set poff2 := pOff'; wr_set pe2 := pEdges'
+    wr_set ord2 := ord'_1; wr_set tmp2 := tmp'; wr_set cnt2 := cnt'_1; wr_set vl2 := vList'; wr_set acc2 := accBuf'
+    wr_set off2 := off'_1; wr_set ed2 := edges'_1; wr_set no2 := nodeOut'_1; wr_set gbd2 := gBdOut'_1; wr_set tc2 := touched'_1; wr_set mo2 := mapOut'_1
+    wr_set a02 := a0'_1; wr_set a12 := a1'_1; wr_set z2 := z'; wr_set m02 := m0'; wr_set m12 := m1'; wr_set n02 := n0'; wr_set n12 := n1'
+    wr_set b02 := b0'_1; wr_set b12 := b1'_1; wr_set c02 := c0'_1; wr_set c12 := c1'_1; wr_set d02 := d0'; wr_set d12 := d1'
     have hAfterS : TubrAfterSmallInv I.G I.k i S2 := by assumption
     have hPoolP2 : TubrSweepPoolPost I.G I.k I.r S1 S2 hPtr1 hPtr2 := by assumption
     have hAd2 : I.L.AddrsOk S2 w := by assumption
-    have hPool2 : MainPoolInv I (3 * (i - 1) + 2) S2 hPtr2 := mainPoolInv_step hPool1 (by omega) hPoolP2
+    have hPool2 : MainPoolInv I (3 * (i - 1) + 2) S2 hPtr2 := mainPoolInv_step hPool1 (by wr_omega) hPoolP2
     sep_apply (congrArg (fun c => tubrPhaseSmallScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
       keysP pVertsP pOffP pEdgesP mPosP ordP tmpP cntP usedP vListP accBufP offP edgesP npP
@@ -979,7 +979,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
       keys2 pv2 poff2 pe2 ord2 tmp2 cnt2 vl2 acc2 off2 ed2
       no2 gbd2 tc2 mo2 a02 a12 z2 m02 m12 n02 n12 b02 b12 c02 c12 d02 d12) hPool1.caps.2.2.2.2.1)
     have htank_s : I.tankRem - (hPtr1 - I.hPtr) - (hPtr2 - hPtr1) = I.tankRem - (hPtr2 - I.hPtr) := by
-      have := hPool1.hPtr_ge; have := hPoolP2.hPtr_ge; omega
+      have := hPool1.hPtr_ge; have := hPoolP2.hPtr_ge; wr_omega
     rw [htank_s]
     sep_apply (mainScr_split_small qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
@@ -1034,7 +1034,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have hLmo2 : mo2.length = I.mapOut.length := (by assumption : mo2.length = mo1.length).trans hLmo1
     have hPbOk : pbIn.Ok w :=
       ⟨hOk.hk, hi1, hik, hOk.hnorm, hOk.hrk, hOk.hr3, hAfterS, hAd2,
-       mainPoolInv_to_sweepCaps hOk hPool2 (by omega),
+       mainPoolInv_to_sweepCaps hOk hPool2 (by wr_omega),
        by rw [hLq2, hPool2.caps.1]; exact hOk.hqL, by rw [hLl2a2]; exact hOk.hl2aL,
        by rw [hLei2]; exact hOk.heiL, by rw [hLlv2]; exact hOk.hlvL,
        by rw [hLnm2]; exact hOk.hnmL, by rw [hLqb2]; exact hOk.hqbL,
@@ -1047,7 +1047,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
        by rw [hLbdOS]; exact hOk.hbOSL, by rw [hLgbd2]; exact hOk.hgbdL,
        by rw [hLtc2]; exact hOk.htcL, by rw [hLmo2]; exact (le_max_right _ _).trans hOk.hmoL,
        hOk.wSZ, by rw [hLiB2]; exact hOk.wIBuf, by rw [hLout2]; exact hOk.wOut,
-       by dsimp only [pbIn]; have := hOk.wRT; omega, hOk.wDS, hOk.w28⟩
+       by dsimp only [pbIn]; have := hOk.wRT; wr_omega, hOk.wDS, hOk.w28⟩
     sep_apply (congrArg (fun c => tubrPhaseBigScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP cBufP resP
       h0ToSP qArrP cBufSP vOutSP bdOutSP gBdOutP tcP moP ohP o2P om2P c I.G.edges.card I.k
@@ -1076,27 +1076,27 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have _ : tcP + pbIn.touched.length < 2 ^ w := hLtc2 ▸ htcP
     have _ : moP + pbIn.mapOut.length < 2 ^ w := hLmo2 ▸ hmoP
     sep_step from pbIn
-    set hPtr3 := hPtr_2; set S3 := S'_2
-    set q3 := q'_2; set l2a3 := l2a'_2; set ei3 := edgeIds'_2; set lv3 := lvBuf'_2; set nm3 := nodeMap'_2; set qb3 := qBuf'_2
-    set iB3 := iBuf'_1; set xB3 := xBuf'_1; set vO3 := vOut'_2; set bdO3 := bdOut'_2
-    set cb3 := cb'_1; set mb3 := mb'_1; set qLc3 := qb'_1; set out3 := out'_1; set cB3 := cBuf'
-    set h0ToS3 := h0ToS'; set qArr3 := qArr'; set cBS3 := cBufS'; set vOS3 := vOutS'; set bdOS3 := bdOutS'
-    set gbd3 := gBdOut'_2; set tc3 := touched'_2; set mo3 := mapOut'_2
-    set a03 := a0'_2; set a13 := a1'_2; set z3 := z'_1; set r03 := r0'; set r13 := r1'; set r23 := r2'
-    set b03 := b0'_2; set b13 := b1'_2; set c03 := c0'_2; set c13 := c1'_2; set d03 := d0'_1; set d13 := d1'_1
+    wr_set hPtr3 := hPtr_2; wr_set S3 := S'_2
+    wr_set q3 := q'_2; wr_set l2a3 := l2a'_2; wr_set ei3 := edgeIds'_2; wr_set lv3 := lvBuf'_2; wr_set nm3 := nodeMap'_2; wr_set qb3 := qBuf'_2
+    wr_set iB3 := iBuf'_1; wr_set xB3 := xBuf'_1; wr_set vO3 := vOut'_2; wr_set bdO3 := bdOut'_2
+    wr_set cb3 := cb'_1; wr_set mb3 := mb'_1; wr_set qLc3 := qb'_1; wr_set out3 := out'_1; wr_set cB3 := cBuf'
+    wr_set h0ToS3 := h0ToS'; wr_set qArr3 := qArr'; wr_set cBS3 := cBufS'; wr_set vOS3 := vOutS'; wr_set bdOS3 := bdOutS'
+    wr_set gbd3 := gBdOut'_2; wr_set tc3 := touched'_2; wr_set mo3 := mapOut'_2
+    wr_set a03 := a0'_2; wr_set a13 := a1'_2; wr_set z3 := z'_1; wr_set r03 := r0'; wr_set r13 := r1'; wr_set r23 := r2'
+    wr_set b03 := b0'_2; wr_set b13 := b1'_2; wr_set c03 := c0'_2; wr_set c13 := c1'_2; wr_set d03 := d0'_1; wr_set d13 := d1'_1
     have hStage3 : TubrStageInv I.G I.k i S3 := by assumption
     have hPoolP3 : TubrSweepPoolPost I.G I.k I.r S2 S3 hPtr2 hPtr3 := by assumption
     have hAd3 : I.L.AddrsOk S3 w := by assumption
     have hPool3 : MainPoolInv I (3 * (i + 1 - 1)) S3 hPtr3 := by
-      rw [show 3 * (i + 1 - 1) = (3 * (i - 1) + 2) + 1 by omega]
-      exact mainPoolInv_step hPool2 (by omega) hPoolP3
+      rw [show 3 * (i + 1 - 1) = (3 * (i - 1) + 2) + 1 by wr_omega]
+      exact mainPoolInv_step hPool2 (by wr_omega) hPoolP3
     sep_apply (congrArg (fun c => tubrPhaseBigScrAssn qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP cBufP resP
       h0ToSP qArrP cBufSP vOutSP bdOutSP gBdOutP tcP moP ohP o2P om2P c I.G.edges.card I.k
       q3 l2a3 ei3 lv3 nm3 qb3 iB3 xB3 vO3 bdO3 cb3 mb3 qLc3 out3 cB3
       h0ToS3 qArr3 cBS3 vOS3 bdOS3 gbd3 tc3 mo3 a03 a13 z3 r03 r13 r23 b03 b13 c03 c13 d03 d13) hPool2.caps.2.2.2.2.1)
     have htank_b : I.tankRem - (hPtr2 - I.hPtr) - (hPtr3 - hPtr2) = I.tankRem - (hPtr3 - I.hPtr) := by
-      have := hPool2.hPtr_ge; have := hPoolP3.hPtr_ge; omega
+      have := hPool2.hPtr_ge; have := hPoolP3.hPtr_ge; wr_omega
     rw [htank_b]
     sep_apply (mainScr_split_big qP l2aP edgeIdsP lvBufP gMarkBufP nodeMapP qBufP
       iP xP vOutP bdOutP hdrP cP cntLcP mP qLcP emP outP posP
@@ -1107,7 +1107,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
       keys2 pv2 poff2 pe2 ord2 tmp2 cnt2 vl2 acc2 off2 ed2 elig1
       no2 gbd3 tc3 mo3 cB3 h0ToS3 qArr3 cBS3 vOS3 bdOS3
       a03 a13 z3 m02 m12 n02 n12 r03 r13 r23 b03 b13 c03 c13 d03 d13).symm
-    have hi1W : i + 1 < 2 ^ w := by omega
+    have hi1W : i + 1 < 2 ^ w := by wr_omega
     sep_step -- i := i + 1
     · have hsm := tubrPhaseSmallCost_mono (mE := I.G.edges.card) (r := I.r) hi1 hik
       have hbg := tubrPhaseBigCost_mono (mE := I.G.edges.card) (r := I.r) hi1 hik
@@ -1116,9 +1116,9 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
           tubrPhaseSmallCost I.G.edges.card I.k I.k I.r +
           tubrPhaseBigCost I.G.edges.card I.k I.k I.r + 100 * I.k + 300 := rfl
       dsimp only [pmIn, psIn, pbIn]
-      have h1 : (I.k + 1 - i : ℕ) = (I.k + 1 - (i + 1) : ℕ) + 1 := by omega
-      have h2 : ((I.k + 1 - i : ℕ) : ℤ) = (I.k : ℤ) + 1 - (i : ℤ) := by omega
-      have h3 : ((I.k + 1 - (i + 1) : ℕ) : ℤ) = (I.k : ℤ) + 1 - ((i : ℤ) + 1) := by omega
+      have h1 : (I.k + 1 - i : ℕ) = (I.k + 1 - (i + 1) : ℕ) + 1 := by wr_omega
+      have h2 : ((I.k + 1 - i : ℕ) : ℤ) = (I.k : ℤ) + 1 - (i : ℤ) := by wr_omega
+      have h3 : ((I.k + 1 - (i + 1) : ℕ) : ℤ) = (I.k : ℤ) + 1 - ((i : ℤ) + 1) := by wr_omega
       have hmulZ : ((I.k + 1 - i : ℕ) : ℤ) * (tubrMainIterCost I.G.edges.card I.k I.r : ℤ) =
           ((I.k + 1 - (i + 1) : ℕ) : ℤ) * (tubrMainIterCost I.G.edges.card I.k I.r : ℤ) +
           (tubrMainIterCost I.G.edges.card I.k I.r : ℤ) := by
@@ -1137,8 +1137,8 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
           (tubrPhaseBigCost I.G.edges.card I.k I.k I.r : ℤ) := by exact_mod_cast hbg
       have hikZ : (i : ℤ) ≤ (I.k : ℤ) := by exact_mod_cast hik
       push_cast
-      linarith
-    · refine ⟨⟨by omega, by omega, by simpa using hStage3, hAd3, hPool3,
+      wr_linarith
+    · refine ⟨⟨by wr_omega, by wr_omega, by simpa using hStage3, hAd3, hPool3,
         (by assumption : q3.length = q2.length).trans hLq2,
         (by assumption : l2a3.length = l2a2.length).trans hLl2a2,
         (by assumption : ei3.length = ei2.length).trans hLei2,
@@ -1166,7 +1166,7 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
         (by assumption : bdOS3.length = bdOSC.length).trans hLbdOS⟩⟩
   · -- Loop exit (`i = k + 1`): apply `tubrStageK_to_done`!
     obtain ⟨hi1, hi_le, hStage, hAdC, hPool, _⟩ := hinv.val
-    have hik1 : i = I.k + 1 := by omega
+    have hik1 : i = I.k + 1 := by wr_omega
     subst hik1
     have hDone : TubrDone I.G I.k SC := tubrStageK_to_done hOk.hk (by simpa using hStage)
     have hPoolDone : MainPoolInv I (3 * I.k) SC hPtrC := by simpa using hPool
@@ -1174,8 +1174,8 @@ theorem tubrMain_meets {w : ℕ} {p : Program}
     have hhPtr_le : hPtrC ≤ I.hPtr + 3 * I.k * (450 * (max I.r I.k + 1) * I.G.edges.card + 750 * I.k * I.G.edges.card) := by
       simpa using hPool.hPtr_le
     sep_run
-  · unfold tubrMainCost; push_cast; linarith
-  · refine ⟨⟨le_rfl, by have := hOk.hk; omega, tubrPre_to_stage0 hOk.hPre, hOk.hAd,
+  · unfold tubrMainCost; push_cast; wr_linarith
+  · refine ⟨⟨le_rfl, by have := hOk.hk; wr_omega, tubrPre_to_stage0 hOk.hPre, hOk.hAd,
       ⟨Nat.zero_le _, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
        by simp, by simp, by simp, by simp, by simp, by simp, by simp, by simp,
        fun _ _ => by simp, le_rfl, by simp⟩,
@@ -1196,43 +1196,43 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
     tubrMainCost mE k r ≤ 10 ^ 7 * tubrMainFactor k r * (mE + 1) := by
   rcases Nat.eq_zero_or_pos k with rfl | hk
   · unfold tubrMainCost tubrMainFactor
-    have h1 : 1 ≤ (chipH 0 + 2) ^ (2 * 0 + 4 * max r 0 + 6) := Nat.one_le_pow _ _ (by omega)
+    have h1 : 1 ≤ (chipH 0 + 2) ^ (2 * 0 + 4 * max r 0 + 6) := Nat.one_le_pow _ _ (by wr_omega)
     have h2 : 10 ^ 7 * 1 * 1 ≤ 10 ^ 7 * (chipH 0 + 2) ^ (2 * 0 + 4 * max r 0 + 6) * (mE + 1) :=
       Nat.mul_le_mul (Nat.mul_le_mul_left _ h1) (Nat.succ_pos mE)
-    omega
-  set h := chipH k
-  set rE := max r k
+    wr_omega
+  wr_set h := chipH k
+  wr_set rE := max r k
   have hh2 : 2 ≤ h := by
-    dsimp only [h]; unfold chipH chipU; simp only [show k ≠ 0 by omega, ↓reduceIte]
-    have := Nat.one_le_pow (2 * k) k hk; omega
+    dsimp only [h]; unfold chipH chipU; simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
+    have := Nat.one_le_pow (2 * k) k hk; wr_omega
   have hkh : k ≤ h + 2 := by
     have h1 : k ≤ k ^ (2 * k) := by
       calc k = k ^ 1 := (pow_one k).symm
-        _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by omega)
-    dsimp only [h]; unfold chipH chipU; simp only [show k ≠ 0 by omega, ↓reduceIte]; omega
-  have hpow_ge1 : ∀ e, 1 ≤ (h + 2) ^ e := fun e => Nat.one_le_pow e (h + 2) (by omega)
+        _ ≤ k ^ (2 * k) := Nat.pow_le_pow_right hk (by wr_omega)
+    dsimp only [h]; unfold chipH chipU; simp only [show k ≠ 0 by wr_omega, ↓reduceIte]; wr_omega
+  have hpow_ge1 : ∀ e, 1 ≤ (h + 2) ^ e := fun e => Nat.one_le_pow e (h + 2) (by wr_omega)
   have hpow_mono : ∀ {a b}, a ≤ b → (h + 2) ^ a ≤ (h + 2) ^ b := fun hab =>
-    Nat.pow_le_pow_right (by omega) hab
+    Nat.pow_le_pow_right (by wr_omega) hab
   have hrE_le : rE + 1 ≤ (h + 2) ^ rE := by
     have hpow : ∀ n, n + 1 ≤ 4 ^ n := fun n => by
-      induction n with | zero => simp | succ n ih => rw [pow_succ]; omega
-    exact (hpow rE).trans (Nat.pow_le_pow_left (by omega) rE)
+      induction n with | zero => simp | succ n ih => rw [pow_succ]; wr_omega
+    exact (hpow rE).trans (Nat.pow_le_pow_left (by wr_omega) rE)
   have hB_le : tubrEnumEdgeBound h k ≤ 2 * (h + 2) ^ (k + 1) := le_rfl
   have hT_le : tubrEnumT h rE ≤ 3 * (h + 2) ^ rE :=
-    Nat.mul_le_mul_left 3 (Nat.pow_le_pow_left (by omega) rE)
-  set U := (h + 2) ^ (k + 3 * rE + 4)
+    Nat.mul_le_mul_left 3 (Nat.pow_le_pow_left (by wr_omega) rE)
+  wr_set U := (h + 2) ^ (k + 3 * rE + 4)
   have hU1 : 1 ≤ U := hpow_ge1 _
   have hlc_le : lcChipBound 1 0 h (k - 1) rE 3 ≤ 6 * U := by
     unfold lcChipBound
-    have hexp : (k - 1 + 1 - 0) + rE + 2 = k + rE + 2 := by omega
+    have hexp : (k - 1 + 1 - 0) + rE + 2 = k + rE + 2 := by wr_omega
     rw [hexp]
     have h1 : (1 + 1) * (rE + 1) ≤ 2 * U := by
       calc (1 + 1) * (rE + 1) ≤ 2 * (h + 2) ^ rE := Nat.mul_le_mul_left 2 hrE_le
-        _ ≤ 2 * U := Nat.mul_le_mul_left 2 (hpow_mono (by omega))
+        _ ≤ 2 * U := Nat.mul_le_mul_left 2 (hpow_mono (by wr_omega))
     have h2 : (rE + 1) ^ 2 * (k - 1 + 1) ≤ (h + 2) ^ (2 * rE + 1) := by
       have ha : (rE + 1) ^ 2 ≤ ((h + 2) ^ rE) ^ 2 := Nat.pow_le_pow_left hrE_le 2
       have hb : ((h + 2) ^ rE) ^ 2 = (h + 2) ^ (2 * rE) := by rw [← pow_mul, Nat.mul_comm]
-      have hc : k - 1 + 1 ≤ h + 2 := by omega
+      have hc : k - 1 + 1 ≤ h + 2 := by wr_omega
       calc (rE + 1) ^ 2 * (k - 1 + 1)
           ≤ (h + 2) ^ (2 * rE) * (h + 2) := Nat.mul_le_mul (hb ▸ ha) hc
         _ = (h + 2) ^ (2 * rE + 1) := (pow_succ _ _).symm
@@ -1241,9 +1241,9 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
           = 4 * ((h + 2) ^ (k + rE + 2) * ((rE + 1) ^ 2 * (k - 1 + 1))) := by ring
         _ ≤ 4 * ((h + 2) ^ (k + rE + 2) * (h + 2) ^ (2 * rE + 1)) :=
             Nat.mul_le_mul_left 4 (Nat.mul_le_mul_left _ h2)
-        _ = 4 * (h + 2) ^ (k + 3 * rE + 3) := by rw [← pow_add]; congr 2; omega
-        _ ≤ 4 * U := Nat.mul_le_mul_left 4 (hpow_mono (by omega))
-    omega
+        _ = 4 * (h + 2) ^ (k + 3 * rE + 3) := by rw [← pow_add]; congr 2; wr_omega
+        _ ≤ 4 * U := Nat.mul_le_mul_left 4 (hpow_mono (by wr_omega))
+    wr_omega
   have hk2_le : k * k ≤ (h + 2) ^ 2 := by
     rw [pow_two]; exact Nat.mul_le_mul hkh hkh
   have hrT_le : (rE + 1) * tubrEnumT h rE ≤ 3 * (h + 2) ^ (2 * rE) := by
@@ -1257,42 +1257,42 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
       have h1 : 60 * k * k ≤ 60 * (h + 2) ^ (2 * rE + 2) := by
         calc 60 * k * k = 60 * (k * k) := by ring
           _ ≤ 60 * (h + 2) ^ 2 := Nat.mul_le_mul_left 60 hk2_le
-          _ ≤ 60 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 60 (hpow_mono (by omega))
+          _ ≤ 60 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 60 (hpow_mono (by wr_omega))
       have h2 : 150 * k ≤ 150 * (h + 2) ^ (2 * rE + 2) := by
         calc 150 * k ≤ 150 * (h + 2) ^ 1 := by rw [pow_one]; exact Nat.mul_le_mul_left 150 hkh
-          _ ≤ 150 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 150 (hpow_mono (by omega))
+          _ ≤ 150 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 150 (hpow_mono (by wr_omega))
       have h3 : 700 * (rE + 1) * tubrEnumT h rE ≤ 2100 * (h + 2) ^ (2 * rE + 2) := by
         calc 700 * (rE + 1) * tubrEnumT h rE = 700 * ((rE + 1) * tubrEnumT h rE) := by ring
           _ ≤ 700 * (3 * (h + 2) ^ (2 * rE)) := Nat.mul_le_mul_left 700 hrT_le
           _ = 2100 * (h + 2) ^ (2 * rE) := by ring
-          _ ≤ 2100 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 2100 (hpow_mono (by omega))
+          _ ≤ 2100 * (h + 2) ^ (2 * rE + 2) := Nat.mul_le_mul_left 2100 (hpow_mono (by wr_omega))
       have h4 := hpow_ge1 (2 * rE + 2)
-      omega
+      wr_omega
     calc tubrFilterStepCost k rE (tubrEnumT h rE) * tubrEnumEdgeBound h k
         ≤ (4000 * (h + 2) ^ (2 * rE + 2)) * (2 * (h + 2) ^ (k + 1)) := Nat.mul_le_mul hflt hB_le
       _ = 8000 * ((h + 2) ^ (2 * rE + 2) * (h + 2) ^ (k + 1)) := by ring
-      _ = 8000 * (h + 2) ^ (k + 2 * rE + 3) := by rw [← pow_add]; congr 2; omega
-      _ ≤ 8000 * U := Nat.mul_le_mul_left 8000 (hpow_mono (by omega))
+      _ = 8000 * (h + 2) ^ (k + 2 * rE + 3) := by rw [← pow_add]; congr 2; wr_omega
+      _ ≤ 8000 * U := Nat.mul_le_mul_left 8000 (hpow_mono (by wr_omega))
   have hpackB_le : (tubrPackRunStepCost rE (tubrEnumT h rE) + 90 * k + 400) * tubrEnumEdgeBound h k ≤ 5000 * U := by
     have hp1 : tubrPackRunStepCost rE (tubrEnumT h rE) + 90 * k + 400 ≤ 2500 * (h + 2) ^ (2 * rE + 1) := by
       unfold tubrPackRunStepCost
       have ha : (160 * rE + 300) * tubrEnumT h rE ≤ 900 * (h + 2) ^ (2 * rE + 1) := by
         calc (160 * rE + 300) * tubrEnumT h rE
-            ≤ (300 * (rE + 1)) * tubrEnumT h rE := Nat.mul_le_mul_right _ (by omega)
+            ≤ (300 * (rE + 1)) * tubrEnumT h rE := Nat.mul_le_mul_right _ (by wr_omega)
           _ = 300 * ((rE + 1) * tubrEnumT h rE) := by ring
           _ ≤ 300 * (3 * (h + 2) ^ (2 * rE)) := Nat.mul_le_mul_left 300 hrT_le
           _ = 900 * (h + 2) ^ (2 * rE) := by ring
-          _ ≤ 900 * (h + 2) ^ (2 * rE + 1) := Nat.mul_le_mul_left 900 (hpow_mono (by omega))
+          _ ≤ 900 * (h + 2) ^ (2 * rE + 1) := Nat.mul_le_mul_left 900 (hpow_mono (by wr_omega))
       have hb : 90 * k ≤ 90 * (h + 2) ^ (2 * rE + 1) := by
         calc 90 * k ≤ 90 * (h + 2) ^ 1 := by rw [pow_one]; exact Nat.mul_le_mul_left 90 hkh
-          _ ≤ 90 * (h + 2) ^ (2 * rE + 1) := Nat.mul_le_mul_left 90 (hpow_mono (by omega))
+          _ ≤ 90 * (h + 2) ^ (2 * rE + 1) := Nat.mul_le_mul_left 90 (hpow_mono (by wr_omega))
       have hc := hpow_ge1 (2 * rE + 1)
-      omega
+      wr_omega
     calc (tubrPackRunStepCost rE (tubrEnumT h rE) + 90 * k + 400) * tubrEnumEdgeBound h k
         ≤ (2500 * (h + 2) ^ (2 * rE + 1)) * (2 * (h + 2) ^ (k + 1)) := Nat.mul_le_mul hp1 hB_le
       _ = 5000 * ((h + 2) ^ (2 * rE + 1) * (h + 2) ^ (k + 1)) := by ring
-      _ = 5000 * (h + 2) ^ (k + 2 * rE + 2) := by rw [← pow_add]; congr 2; omega
-      _ ≤ 5000 * U := Nat.mul_le_mul_left 5000 (hpow_mono (by omega))
+      _ = 5000 * (h + 2) ^ (k + 2 * rE + 2) := by rw [← pow_add]; congr 2; wr_omega
+      _ ≤ 5000 * U := Nat.mul_le_mul_left 5000 (hpow_mono (by wr_omega))
   have hscB_le : tubrBigScanStepCost rE (tubrEnumT h rE) * tubrEnumEdgeBound h k ≤ 8000 * U := by
     have hsc : tubrBigScanStepCost rE (tubrEnumT h rE) ≤ 4000 * (h + 2) ^ (2 * rE) := by
       unfold tubrBigScanStepCost
@@ -1301,42 +1301,42 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
           _ ≤ 700 * (3 * (h + 2) ^ (2 * rE)) := Nat.mul_le_mul_left 700 hrT_le
           _ = 2100 * (h + 2) ^ (2 * rE) := by ring
       have hb := hpow_ge1 (2 * rE)
-      omega
+      wr_omega
     calc tubrBigScanStepCost rE (tubrEnumT h rE) * tubrEnumEdgeBound h k
         ≤ (4000 * (h + 2) ^ (2 * rE)) * (2 * (h + 2) ^ (k + 1)) := Nat.mul_le_mul hsc hB_le
       _ = 8000 * ((h + 2) ^ (2 * rE) * (h + 2) ^ (k + 1)) := by ring
-      _ = 8000 * (h + 2) ^ (k + 2 * rE + 1) := by rw [← pow_add]; congr 2; omega
-      _ ≤ 8000 * U := Nat.mul_le_mul_left 8000 (hpow_mono (by omega))
+      _ = 8000 * (h + 2) ^ (k + 2 * rE + 1) := by rw [← pow_add]; congr 2; wr_omega
+      _ ≤ 8000 * U := Nat.mul_le_mul_left 8000 (hpow_mono (by wr_omega))
   have hB1_le : (150 * tubrEnumEdgeBound h k + 600) * (k + 1) ≤ 2000 * U := by
     have h1 : 150 * tubrEnumEdgeBound h k + 600 ≤ 900 * (h + 2) ^ (k + 1) := by
-      have := hpow_ge1 (k + 1); omega
-    have h2 : k + 1 ≤ 2 * (h + 2) := by omega
+      have := hpow_ge1 (k + 1); wr_omega
+    have h2 : k + 1 ≤ 2 * (h + 2) := by wr_omega
     calc (150 * tubrEnumEdgeBound h k + 600) * (k + 1)
         ≤ (900 * (h + 2) ^ (k + 1)) * (2 * (h + 2)) := Nat.mul_le_mul h1 h2
       _ = 1800 * ((h + 2) ^ (k + 1) * (h + 2)) := by ring
       _ = 1800 * (h + 2) ^ (k + 2) := by rw [← pow_succ]
-      _ ≤ 2000 * U := Nat.mul_le_mul (by omega) (hpow_mono (by omega))
-  have hrE_U : rE + 1 ≤ U := hrE_le.trans (hpow_mono (by omega))
-  have hk_U : k ≤ U := hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ k + 3 * rE + 4 by omega))
-  have hk2_U : k * k ≤ U := hk2_le.trans (hpow_mono (by omega))
+      _ ≤ 2000 * U := Nat.mul_le_mul (by wr_omega) (hpow_mono (by wr_omega))
+  have hrE_U : rE + 1 ≤ U := hrE_le.trans (hpow_mono (by wr_omega))
+  have hk_U : k ≤ U := hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ k + 3 * rE + 4 by wr_omega))
+  have hk2_U : k * k ≤ U := hk2_le.trans (hpow_mono (by wr_omega))
   have hMultU : tubrPhaseMultUnit k r ≤ 30000 * U := by
-    unfold tubrPhaseMultUnit; dsimp only [rE] at hrE_U hk_U hk2_U ⊢; linarith
+    unfold tubrPhaseMultUnit; dsimp only [rE] at hrE_U hk_U hk2_U ⊢; wr_linarith
   have hSmallU : tubrPhaseSmallUnit k k r ≤ 230000 * U := by
     unfold tubrPhaseSmallUnit tubrEnumStepCost
     dsimp only [h, rE] at hlc_le hfltB_le hB1_le hpackB_le hrE_U hk_U ⊢
-    linarith
+    wr_linarith
   have hBigU : tubrPhaseBigUnit k k r ≤ 620000 * U := by
     unfold tubrPhaseBigUnit tubrBigStepCost tubrBigFindCost
     dsimp only [h, rE] at hlc_le hscB_le hrE_U hk_U ⊢
-    linarith
+    wr_linarith
   have h3rE_U : U * (3 * (rE + 1)) ≤ 3 * (h + 2) ^ (k + 4 * rE + 4) := by
     calc U * (3 * (rE + 1)) = 3 * (U * (rE + 1)) := by ring
       _ ≤ 3 * ((h + 2) ^ (k + 3 * rE + 4) * (h + 2) ^ rE) := Nat.mul_le_mul_left 3 (Nat.mul_le_mul_left U hrE_le)
-      _ = 3 * (h + 2) ^ (k + 4 * rE + 4) := by rw [← pow_add]; congr 2; omega
+      _ = 3 * (h + 2) ^ (k + 4 * rE + 4) := by rw [← pow_add]; congr 2; wr_omega
   have hIter : tubrMainIterCost mE k r ≤ 3 * 10 ^ 6 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) := by
     unfold tubrMainIterCost tubrPhaseMultCost tubrPhaseSmallCost tubrPhaseBigCost
-    set S := tubrPhaseMultUnit k r + tubrPhaseSmallUnit k k r + tubrPhaseBigUnit k k r
-    have hS : S ≤ 880000 * U := by dsimp only [S]; linarith
+    wr_set S := tubrPhaseMultUnit k r + tubrPhaseSmallUnit k k r + tubrPhaseBigUnit k k r
+    have hS : S ≤ 880000 * U := by dsimp only [S]; wr_linarith
     have hsum : tubrPhaseMultUnit k r * (3 * (rE + 1) * mE) +
         tubrPhaseSmallUnit k k r * (3 * (rE + 1) * mE) +
         tubrPhaseBigUnit k k r * (3 * (rE + 1) * mE) = S * (3 * (rE + 1) * mE) := by
@@ -1350,9 +1350,9 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
         _ = 2640000 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) := by ring
     have hP1 : 1 ≤ (h + 2) ^ (k + 4 * rE + 4) := hpow_ge1 _
     have hkP : k ≤ (h + 2) ^ (k + 4 * rE + 4) :=
-      hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ k + 4 * rE + 4 by omega))
+      hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ k + 4 * rE + 4 by wr_omega))
     have hrem : 3600 * mE + 100 * k + 1800 ≤ 6000 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) := by
-      have ha : 3600 * mE + 1800 ≤ 3600 * (mE + 1) := by linarith
+      have ha : 3600 * mE + 1800 ≤ 3600 * (mE + 1) := by wr_linarith
       have hb : 3600 * (mE + 1) ≤ 3600 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) := by
         calc 3600 * (mE + 1) = 3600 * 1 * (mE + 1) := by ring
           _ ≤ 3600 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) :=
@@ -1361,12 +1361,12 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
         calc 100 * k = 100 * k * 1 := by ring
           _ ≤ 100 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1) :=
               Nat.mul_le_mul (Nat.mul_le_mul_left 100 hkP) (Nat.succ_pos mE)
-      linarith
+      wr_linarith
     dsimp only [rE] at hsum hmain hrem ⊢
-    linarith
+    wr_linarith
   unfold tubrMainCost tubrMainFactor
   have hF1 : (h + 2) ^ (k + 4 * rE + 4) * (h + 2) ≤ (h + 2) ^ (2 * k + 4 * rE + 6) := by
-    rw [← pow_succ]; exact hpow_mono (by omega)
+    rw [← pow_succ]; exact hpow_mono (by wr_omega)
   have hmul : k * tubrMainIterCost mE k r ≤ 3 * 10 ^ 6 * (h + 2) ^ (2 * k + 4 * rE + 6) * (mE + 1) := by
     calc k * tubrMainIterCost mE k r
         ≤ (h + 2) * (3 * 10 ^ 6 * (h + 2) ^ (k + 4 * rE + 4) * (mE + 1)) := Nat.mul_le_mul hkh hIter
@@ -1375,12 +1375,12 @@ theorem tubrMainCost_le_factor {mE k r : ℕ} :
           Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ hF1)
   have htail : 100 * k + 300 ≤ 400 * (h + 2) ^ (2 * k + 4 * rE + 6) * (mE + 1) := by
     have hkF : k ≤ (h + 2) ^ (2 * k + 4 * rE + 6) :=
-      hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ 2 * k + 4 * rE + 6 by omega))
+      hkh.trans (by simpa only [pow_one] using hpow_mono (show 1 ≤ 2 * k + 4 * rE + 6 by wr_omega))
     have h1F := hpow_ge1 (2 * k + 4 * rE + 6)
-    calc 100 * k + 300 ≤ 400 * (h + 2) ^ (2 * k + 4 * rE + 6) := by linarith
+    calc 100 * k + 300 ≤ 400 * (h + 2) ^ (2 * k + 4 * rE + 6) := by wr_linarith
       _ = 400 * (h + 2) ^ (2 * k + 4 * rE + 6) * 1 := by ring
-      _ ≤ 400 * (h + 2) ^ (2 * k + 4 * rE + 6) * (mE + 1) := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ 400 * (h + 2) ^ (2 * k + 4 * rE + 6) * (mE + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   dsimp only [h, rE] at hmul htail ⊢
-  linarith
+  wr_linarith
 
 end MinorDecomp

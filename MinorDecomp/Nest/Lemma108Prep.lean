@@ -64,7 +64,7 @@ theorem lemma108M_ge (D : ℕ → ℕ) {p B : ℕ} (hp : 5 ≤ p) :
   generalize (2 * B - 1) * (2 * B - 1) = q
   generalize max (D p) p = d at *
   simp only [max_le_iff]
-  omega
+  wr_omega
 
 /-! ## Unions of paths that agree with their radial paths -/
 
@@ -155,26 +155,26 @@ structure SplitInput (p B x M : ℕ) where
   hKp : ¬ (completeGraph p).HasMinor S.graph
   cyl : BankedCylinder S (M * x)
   hnoB : ¬ HasDisjointCrossingPairs S cyl.allRadials
-    (cyl.outerAt ⟨M * x - 1, by have := lemma108_mul_ge (x := x) hM128; omega⟩) B
+    (cyl.outerAt ⟨M * x - 1, by have := lemma108_mul_ge (x := x) hM128; wr_omega⟩) B
   Q : Transaction
   π : Equiv.Perm (Fin (M * x / 32))
   hQ : Q.IsTransaction S
   hcrook : Q.IsCrooked S.sites
   hlen : Q.paths.length = M * x / 32
-  hπ0 : π ⟨0, by have := lemma108_mul_ge (x := x) hM128; omega⟩ ≠
-    ⟨M * x / 32 - 1, by have := lemma108_mul_ge (x := x) hM128; omega⟩
+  hπ0 : π ⟨0, by have := lemma108_mul_ge (x := x) hM128; wr_omega⟩ ≠
+    ⟨M * x / 32 - 1, by have := lemma108_mul_ge (x := x) hM128; wr_omega⟩
   hpairs : (Q.paths.map fun P => (P.first, P.last)) =
     bijectionPairs
       (fun i : Fin (M * x / 32) => (cyl.red ⟨x + i.1, by
-        have := lemma108_mul_ge (x := x) hM128; omega⟩).first)
+        have := lemma108_mul_ge (x := x) hM128; wr_omega⟩).first)
       (fun j : Fin (M * x / 32) => (cyl.blue ⟨x + j.1, by
-        have := lemma108_mul_ge (x := x) hM128; omega⟩).first) π
+        have := lemma108_mul_ge (x := x) hM128; wr_omega⟩).first) π
   hcot : IsCoterminal Q.paths
     (List.ofFn (fun i : Fin (M * x / 32) => cyl.red ⟨x + i.1, by
-        have := lemma108_mul_ge (x := x) hM128; omega⟩) ++
+        have := lemma108_mul_ge (x := x) hM128; wr_omega⟩) ++
      List.ofFn (fun j : Fin (M * x / 32) => cyl.blue ⟨x + j.1, by
-        have := lemma108_mul_ge (x := x) hM128; omega⟩))
-    (cyl.outerAt ⟨6 * (M * x / 32) + 12, by have := lemma108_mul_ge (x := x) hM128; omega⟩)
+        have := lemma108_mul_ge (x := x) hM128; wr_omega⟩))
+    (cyl.outerAt ⟨6 * (M * x / 32) + 12, by have := lemma108_mul_ge (x := x) hM128; wr_omega⟩)
 
 namespace SplitInput
 
@@ -194,17 +194,17 @@ theorem t_ge : 128 * x ≤ I.t := lemma108_mul_ge I.hM128
 
 theorem x_ge (I : SplitInput p B x M) : 128 ≤ x := le_trans I.hM128 I.hxM
 
-theorem u_ge : 4 * x ≤ I.u := by have := I.t_ge; simp only [SplitInput.t, SplitInput.u] at *; omega
+theorem u_ge : 4 * x ≤ I.u := by have := I.t_ge; simp only [SplitInput.t, SplitInput.u] at *; wr_omega
 
 theorem t_eq : I.t = 32 * I.u := by
   obtain ⟨c, hc⟩ := I.hM32
   simp only [SplitInput.t, SplitInput.u, hc]
   rw [Nat.mul_assoc, Nat.mul_div_cancel_left _ (by norm_num)]
 
-theorem half_eq : I.t / 2 = 16 * I.u := by rw [I.t_eq]; omega
+theorem half_eq : I.t / 2 = 16 * I.u := by rw [I.t_eq]; wr_omega
 
 theorem bank_lt (i : ℕ) (hi : i < I.u) : x + i < I.t / 2 := by
-  have := I.u_ge; rw [I.half_eq]; omega
+  have := I.u_ge; rw [I.half_eq]; wr_omega
 
 /-- The red radial path `x + i` of the red boundary. -/
 def bankRed (i : Fin I.u) : Path := I.cyl.red ⟨x + i.1, I.bank_lt i.1 i.2⟩
@@ -233,17 +233,17 @@ theorem allRadials_isRays :
 /-- The index in `allRadials` of the `k`th radial path of `Q`: the red radial path `x + k` for
 `k < u`, then the blue radial path `x + k - u`. -/
 def qRayIdx (k : Fin (I.u + I.u)) : Fin I.t :=
-  if h : k.1 < I.u then ⟨x + k.1, by have := I.bank_lt k.1 h; have := I.t_def; omega⟩
+  if h : k.1 < I.u then ⟨x + k.1, by have := I.bank_lt k.1 h; have := I.t_def; wr_omega⟩
   else ⟨I.t / 2 + x + (k.1 - I.u), by
-    have := I.bank_lt (k.1 - I.u) (by omega); have := I.t_def; omega⟩
+    have := I.bank_lt (k.1 - I.u) (by wr_omega); have := I.t_def; wr_omega⟩
 
 theorem qRayIdx_strictMono : StrictMono I.qRayIdx := by
   intro a b hab
   have hab' : a.1 < b.1 := hab
-  have h1 := I.bank_lt 0 (by have := I.u_ge; have := I.x_ge; omega)
+  have h1 := I.bank_lt 0 (by have := I.u_ge; have := I.x_ge; wr_omega)
   have h3 := I.half_eq
   unfold qRayIdx
-  split_ifs with ha hb hb <;> simp only [Fin.mk_lt_mk] <;> omega
+  split_ifs with ha hb hb <;> simp only [Fin.mk_lt_mk] <;> wr_omega
 
 /-- The `k`th radial path of `Q`. -/
 def qRay (k : Fin (I.u + I.u)) : Path := I.cyl.allRadials (I.qRayIdx k)
@@ -264,7 +264,7 @@ theorem qRayIdx_natAdd (j : Fin I.u) :
 theorem qRay_red (i : Fin I.u) : I.qRay (Fin.castAdd I.u i) = I.bankRed i := by
   have hi : (i : ℕ) < I.u := i.2
   have hlt : x + i.1 < M * x / 2 := I.bank_lt i.1 i.2
-  have hidx : I.qRayIdx (Fin.castAdd I.u i) = ⟨x + i.1, by have := I.t_def; omega⟩ := by
+  have hidx : I.qRayIdx (Fin.castAdd I.u i) = ⟨x + i.1, by have := I.t_def; wr_omega⟩ := by
     unfold qRayIdx; simp [hi]
   rw [qRay, hidx]
   unfold BankedCylinder.allRadials bankRed
@@ -272,15 +272,15 @@ theorem qRay_red (i : Fin I.u) : I.qRay (Fin.castAdd I.u i) = I.bankRed i := by
 
 theorem qRay_blue (j : Fin I.u) : I.qRay (Fin.natAdd I.u j) = I.bankBlue j := by
   have hlt : x + j.1 < M * x / 2 := I.bank_lt j.1 j.2
-  have hidx : I.qRayIdx (Fin.natAdd I.u j) = ⟨M * x / 2 + x + j.1, by have := I.t_def; omega⟩ := by
+  have hidx : I.qRayIdx (Fin.natAdd I.u j) = ⟨M * x / 2 + x + j.1, by have := I.t_def; wr_omega⟩ := by
     unfold qRayIdx; simp
   rw [qRay, hidx]
   unfold BankedCylinder.allRadials bankBlue
-  rw [dite_eq_right (show ¬ (M * x / 2 + x + j.1 < M * x / 2) by omega)]
+  rw [dite_eq_right (show ¬ (M * x / 2 + x + j.1 < M * x / 2) by wr_omega)]
   congr 1
   apply Fin.ext
   show M * x / 2 + x + j.1 - M * x / 2 = x + j.1
-  omega
+  wr_omega
 
 theorem ofFn_qRay : List.ofFn I.qRay =
     (List.ofFn fun i : Fin I.u => I.bankRed i) ++ List.ofFn fun j : Fin I.u => I.bankBlue j := by
@@ -292,9 +292,9 @@ theorem ofFn_qRay : List.ofFn I.qRay =
   · rw [dite_eq_left (by simpa using hk), List.getElem_ofFn]
     exact I.qRay_red ⟨k, hk⟩
   · rw [dite_eq_right (by simpa using hk), List.getElem_ofFn]
-    have := I.qRay_blue ⟨k - I.u, by omega⟩
+    have := I.qRay_blue ⟨k - I.u, by wr_omega⟩
     convert this using 2 <;> apply Fin.ext <;> simp
-    omega
+    wr_omega
 
 theorem qRay_isRays :
     I.cyl.T.IsRays I.cyl.hR I.cyl.arcChoice I.cyl.hN I.cyl.ht_pos I.qRay :=
@@ -315,7 +315,7 @@ theorem qPairs_matching : IsPartialMatching (I.u + I.u) I.qPairs := by
     have := (I.π i).2
     have hu : I.u = M * x / 32 := rfl
     have := i.2
-    refine ⟨by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
   · rw [qPairs, List.nodup_flatMap]
     refine ⟨fun q hq => ?_, ?_⟩
     · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hq
@@ -323,7 +323,7 @@ theorem qPairs_matching : IsPartialMatching (I.u + I.u) I.qPairs := by
       have := i.2
       simp only [List.nodup_cons, List.mem_singleton, List.not_mem_nil, not_false_eq_true,
         List.nodup_nil, and_true]
-      omega
+      wr_omega
     · rw [List.pairwise_ofFn]
       intro i j hij a ha hb
       have hne : I.π i ≠ I.π j := fun h => (ne_of_lt hij) (I.π.injective h)
@@ -333,23 +333,23 @@ theorem qPairs_matching : IsPartialMatching (I.u + I.u) I.qPairs := by
       have := i.2
       have := j.2
       simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
-      omega
+      wr_omega
 
 theorem qPairs_cover : ∀ k < I.u + I.u, ∃ q ∈ I.qPairs, q.1 = k ∨ q.2 = k := by
   intro k hk
   by_cases hku : k < I.u
   · exact ⟨_, List.mem_ofFn.mpr ⟨⟨k, hku⟩, rfl⟩, Or.inl rfl⟩
   · have hu : I.u = M * x / 32 := rfl
-    refine ⟨_, List.mem_ofFn.mpr ⟨I.π.symm ⟨k - I.u, by omega⟩, rfl⟩, Or.inr ?_⟩
+    refine ⟨_, List.mem_ofFn.mpr ⟨I.π.symm ⟨k - I.u, by wr_omega⟩, rfl⟩, Or.inr ?_⟩
     simp only [Equiv.apply_symm_apply]
-    omega
+    wr_omega
 
 theorem qPairs_lt : ∀ q ∈ I.qPairs, q.1 < I.u + I.u ∧ q.2 < I.u + I.u := fun q hq =>
   ⟨(I.qPairs_matching.1 q hq).1, (I.qPairs_matching.1 q hq).2.1⟩
 
 /-- The restriction cycle `6u + 12` of the input (`C_{6u+13}`). -/
 def crop0 : Fin I.t :=
-  ⟨6 * I.u + 12, by have := I.t_eq; have := I.u_ge; have := I.x_ge; omega⟩
+  ⟨6 * I.u + 12, by have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega⟩
 
 /-- **`Q` is a linkage on its radial paths** that agrees with them outside the restriction cycle
 `6u + 12`. -/
@@ -373,9 +373,9 @@ theorem linkage : IsRayLinkage I.S I.qRay I.qPairs I.Q.paths
     obtain ⟨hpath, hprop⟩ := I.hQ.1 _ (hQmem k hk)
     obtain ⟨hf, hl⟩ := I.qPath_ends ⟨k, hk⟩
     refine ⟨hpath, ?_, ?_, fun w hw hwX => hprop w hw (hXsites w hwX)⟩
-    · rw [hX k (by omega), hf]
+    · rw [hX k (by wr_omega), hf]
       exact congrArg Path.first (I.qRay_red ⟨k, hk⟩).symm
-    · rw [hX _ (by have := (I.π ⟨k, hk⟩).2; have := I.u_def; omega), hl]
+    · rw [hX _ (by have := (I.π ⟨k, hk⟩).2; have := I.u_def; wr_omega), hl]
       exact congrArg Path.first (I.qRay_blue (I.π ⟨k, hk⟩)).symm
   · rw [I.qPairs_length] at hk₁ hk₂
     rw [hQget k₁ hk₁, hQget k₂ hk₂, Set.disjoint_left]
@@ -429,9 +429,9 @@ theorem qRay_castAdd (k : Fin (I.u + I.u)) (hk : k.1 < I.u) :
   rw [← I.qRay_red ⟨k.1, hk⟩]; rfl
 
 theorem qRay_natAdd (k : Fin (I.u + I.u)) (hk : I.u ≤ k.1) :
-    I.qRay k = I.bankBlue ⟨k.1 - I.u, by have := k.2; omega⟩ := by
-  rw [← I.qRay_blue ⟨k.1 - I.u, by have := k.2; omega⟩]
-  congr 1; apply Fin.ext; simp; omega
+    I.qRay k = I.bankBlue ⟨k.1 - I.u, by have := k.2; wr_omega⟩ := by
+  rw [← I.qRay_blue ⟨k.1 - I.u, by have := k.2; wr_omega⟩]
+  congr 1; apply Fin.ext; simp; wr_omega
 
 /-- The ends of the paths of `Q` are the society ends of its radial paths. -/
 theorem mem_ends_iff (z : ℕ) : z ∈ I.Q.ends ↔ z ∈ List.ofFn fun k => (I.qRay k).first := by
@@ -450,37 +450,37 @@ theorem mem_ends_iff (z : ℕ) : z ∈ I.Q.ends ↔ z ∈ List.ofFn fun k => (I.
     by_cases hk : k.1 < I.u
     · refine ⟨I.qPath ⟨k.1, hk⟩, I.qPath_mem _, Or.inl ?_⟩
       rw [(I.qPath_ends ⟨k.1, hk⟩).1, I.qRay_castAdd k hk]
-    · have hk' : k.1 - I.u < I.u := by omega
+    · have hk' : k.1 - I.u < I.u := by wr_omega
       refine ⟨I.qPath (I.π.symm ⟨k.1 - I.u, hk'⟩), I.qPath_mem _, Or.inr ?_⟩
-      rw [(I.qPath_ends _).2, Equiv.apply_symm_apply, I.qRay_natAdd k (by omega)]
+      rw [(I.qPath_ends _).2, Equiv.apply_symm_apply, I.qRay_natAdd k (by wr_omega)]
 
 /-- **The last red end is not matched to the first blue end** (crookedness): else
 these two ends would be consecutive among the ends of `Q`. -/
 theorem pi_last_ne :
-    I.π ⟨I.u - 1, by have := I.u_ge; have := I.x_ge; have := I.u_def; omega⟩ ≠
-      ⟨0, by have := I.u_ge; have := I.x_ge; have := I.u_def; omega⟩ := by
+    I.π ⟨I.u - 1, by have := I.u_ge; have := I.x_ge; have := I.u_def; wr_omega⟩ ≠
+      ⟨0, by have := I.u_ge; have := I.x_ge; have := I.u_def; wr_omega⟩ := by
   intro h
-  have hu : 2 ≤ I.u := by have := I.u_ge; have := I.x_ge; omega
-  set xs := List.ofFn fun k => (I.qRay k).first with hxs_def
+  have hu : 2 ≤ I.u := by have := I.u_ge; have := I.x_ge; wr_omega
+  wr_set xs := List.ofFn fun k => (I.qRay k).first with hxs_def
   have hxs : xs.Nodup := I.qRay_order.nodup I.sites_nodup
-  let i₀ : Fin I.u := ⟨I.u - 1, by omega⟩
+  let i₀ : Fin I.u := ⟨I.u - 1, by wr_omega⟩
   apply I.hcrook (I.qPath i₀) (I.qPath_mem i₀)
   obtain ⟨hf, hl⟩ := I.qPath_ends i₀
   have hlen : xs.length = I.u + I.u := by simp [xs]
-  have ha : (I.qPath i₀).first = xs[I.u - 1]'(by omega) := by
+  have ha : (I.qPath i₀).first = xs[I.u - 1]'(by wr_omega) := by
     rw [hf]; simp only [xs, List.getElem_ofFn]
-    rw [I.qRay_castAdd _ (by simp; omega)]
-  have hb : (I.qPath i₀).last = xs[I.u]'(by omega) := by
+    rw [I.qRay_castAdd _ (by simp; wr_omega)]
+  have hb : (I.qPath i₀).last = xs[I.u]'(by wr_omega) := by
     rw [hl, h]; simp only [xs, List.getElem_ofFn]
     rw [I.qRay_natAdd _ (by simp)]
     congr 2; apply Fin.ext; simp
   rw [ha, hb, CyclicSublist.consecutiveIn_iff I.sites_nodup I.qRay_order I.mem_ends_iff
     (List.getElem_mem _) (List.getElem_mem _),
     consecutiveIn_self_iff hxs (List.getElem_mem _) (List.getElem_mem _)
-      (fun e => by have := (List.Nodup.getElem_inj_iff hxs).mp e; omega)]
+      (fun e => by have := (List.Nodup.getElem_inj_iff hxs).mp e; wr_omega)]
   left
   rw [List.Nodup.idxOf_getElem hxs, List.Nodup.idxOf_getElem hxs, hlen]
-  rw [Nat.sub_add_cancel (by omega), Nat.mod_eq_of_lt (by omega)]
+  rw [Nat.sub_add_cancel (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
 
 /-- The index of the `k`th radial path of the paths at the boundary positions `idx`: the red radial
 path of `idx i` for `c = 0`, and its blue mate for `c = 1`. -/
@@ -503,9 +503,9 @@ theorem pairRay_injective {n : ℕ} {idx : Fin n → Fin I.u} (hidx : Function.I
   rcases hc with rfl | rfl <;> rcases hc' with rfl | rfl <;>
     simp only [Fin.isValue, ↓reduceIte, Fin.val_castAdd, Fin.val_natAdd, one_ne_zero] at hv
   · rw [hidx (Fin.ext hv)]
-  · have := (I.π (idx i')).2; omega
-  · have := (I.π (idx i)).2; omega
-  · have := I.π.injective (Fin.ext (show (I.π (idx i)).1 = (I.π (idx i')).1 by omega))
+  · have := (I.π (idx i')).2; wr_omega
+  · have := (I.π (idx i)).2; wr_omega
+  · have := I.π.injective (Fin.ext (show (I.π (idx i)).1 = (I.π (idx i')).1 by wr_omega))
     rw [hidx this]
 
 /-- A path of `Q` agrees with its two radial paths outside every cycle beyond the restricted graph.
@@ -518,7 +518,7 @@ theorem qPath_agrees (j : Fin I.t) (hj : I.crop0 < j) (i : Fin I.u) :
   have h := (I.path_linkage j hj i).2.2.2
   unfold IsCoterminal selectedRays at h
   have hlt : i.1 < I.u + I.u ∧ I.u + (I.π i).1 < I.u + I.u := by
-    have := i.2; have := (I.π i).2; have := I.u_def; omega
+    have := i.2; have := (I.π i).2; have := I.u_def; wr_omega
   simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, dite_eq_left hlt] at h
   have e : unionPaths [I.qPath i] = (I.qPath i).toSubgraph := by
     unfold unionPaths Path.toSubgraph; simp
@@ -567,10 +567,10 @@ theorem no_perm_crosses : ¬ PermHasDisjointCrosses I.π B := by
   have hB4 : (B + B) * 2 = 4 * B := by ring
   let sel : Fin (4 * B) → Fin I.t := fun k =>
     I.pairRay idx (finProdFinEquiv.symm (Fin.cast hB4.symm k))
-  have hjlt : M * x - 1 < M * x := by have := I.t_ge; have := I.x_ge; have := I.t_def; omega
+  have hjlt : M * x - 1 < M * x := by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega
   have hcrop : I.crop0 < ⟨M * x - 1, hjlt⟩ := by
     show 6 * I.u + 12 < M * x - 1
-    have := I.t_eq; have := I.u_ge; have := I.x_ge; simp only [SplitInput.t] at *; omega
+    have := I.t_eq; have := I.u_ge; have := I.x_ge; simp only [SplitInput.t] at *; wr_omega
   refine ⟨fun j => I.qPath (a j), fun j => I.qPath (b j), sel, ?_, ?_, ?_, ?_⟩
   · intro k k' h
     have := I.pairRay_injective hidx h

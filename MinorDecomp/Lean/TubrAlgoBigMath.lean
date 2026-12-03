@@ -60,7 +60,7 @@ theorem bigStepInv_init {Gc : HGraph ℕ ℕ} {nV d k r₀ : ℕ} {edgeIds Q : L
     BigStepInv Gc k r₀ St0 Q 0 d Gc.verts.card := by
   obtain ⟨hVA0, hdeg2_iff, hno_int_sep, hIsoTriv⟩ := trivSBDInv_validAdh hTriv
   have ht0_act : 0 < St0.capN ∧ St0.nActive.getD 0 0 = 1 ∧ St0.nIsLeaf.getD 0 0 = 0 := by
-    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; omega
+    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; wr_omega
     exact ⟨h0lt, by rw [hTriv.nActive_eq 0 h0lt]; simp, by rw [hTriv.nIsLeaf_eq 0 (Nat.zero_le _)]; simp⟩
   let t0 : St0.ActiveNode := ⟨0, ht0_act.1, ht0_act.2.1⟩
   have ht0_deg : 2 ≤ St0.activeTree.degree t0 := (hdeg2_iff t0).mpr rfl
@@ -77,10 +77,10 @@ theorem bigStepInv_init {Gc : HGraph ℕ ℕ} {nV d k r₀ : ℕ} {edgeIds Q : L
       rw [hrootPerm.mem_iff, List.mem_map] at hh
       obtain ⟨j, hj, rfl⟩ := hh
       rw [(hTriv.half_root j (List.mem_range.mp hj)).2.2.2]
-      have := List.mem_range.mp hj; omega
+      have := List.mem_range.mp hj; wr_omega
     · intro he
-      exact ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr (by omega), rfl⟩),
-        (hTriv.half_root e (by omega)).2.2.2⟩
+      exact ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr (by wr_omega), rfl⟩),
+        (hTriv.half_root e (by wr_omega)).2.2.2⟩
   refine ⟨hVA0, ht0_act, ht0_deg,
     fun x y hxy hx hy => (hno_int_sep hVA0 x y hxy ⟨hx, hy⟩).elim,
     fun z hz hz0 => (hz0 ((hdeg2_iff z).mp hz)).elim,
@@ -109,11 +109,11 @@ lemma bigStepInv_pop_inactive {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S : SBDState
     BigStepInv Gc k r₀ S Q (head + 1) tail curV := by
   refine ⟨hinv.validAdh, hinv.t0_act, hinv.t0_deg, hinv.seps, hinv.other_le,
     hinv.rank_le, hinv.curV_eq, hinv.root_tubr, hinv.root_noChipLt, hinv.root_noSmall,
-    hinv.root_noMultNe, ⟨by omega, hinv.q_bounds.2⟩, fun D hD => ?_⟩
+    hinv.root_noMultNe, ⟨by wr_omega, hinv.q_bounds.2⟩, fun D hD => ?_⟩
   obtain ⟨idx, hlo, hhi, hmem⟩ := hinv.q_cover D hD
   refine ⟨idx, ?_, hhi, hmem⟩
   by_contra hlt'
-  have heq : idx = head := by omega
+  have heq : idx = head := by wr_omega
   subst heq
   exact hinact (hD.1 hmem)
 
@@ -125,11 +125,11 @@ lemma bigStepInv_pop_noBigChip {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S : SBDStat
     BigStepInv Gc k r₀ S Q (head + 1) tail curV := by
   refine ⟨hinv.validAdh, hinv.t0_act, hinv.t0_deg, hinv.seps, hinv.other_le,
     hinv.rank_le, hinv.curV_eq, hinv.root_tubr, hinv.root_noChipLt, hinv.root_noSmall,
-    hinv.root_noMultNe, ⟨by omega, hinv.q_bounds.2⟩, fun D hD => ?_⟩
+    hinv.root_noMultNe, ⟨by wr_omega, hinv.q_bounds.2⟩, fun D hD => ?_⟩
   obtain ⟨idx, hlo, hhi, hmem⟩ := hinv.q_cover D hD
   refine ⟨idx, ?_, hhi, hmem⟩
   by_contra hlt'
-  have heq : idx = head := by omega
+  have heq : idx = head := by wr_omega
   subst heq
   exact hnone D hD hmem
 
@@ -157,7 +157,7 @@ theorem bigStepInv_split {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S0 S1 : SBDState}
   obtain ⟨hCsubF, hCdtwl, hC2, hCc2, hClam, hVCc, hrk', htubr', hnoLt', hnoSm', hnoM3'⟩ :=
     hCchip.step hnorm0 hk hinv.root_tubr hV0_big hinv.root_noChipLt hinv.root_noSmall hinv.root_noMultNe
   have hCsub : ∀ e ∈ C, e ∈ S0.torsoEdgeSet 0 := fun e he => hCsubF (List.mem_toFinset.mpr he)
-  have hClam_lt : (S0.torsoHGraph 0).lam C.toFinset < k := by omega
+  have hClam_lt : (S0.torsoHGraph 0).lam C.toFinset < k := by wr_omega
   -- Internal separations of `S1`!
   have hseps1 := isSplitState_preserves_dtwl_lt hVA0 hSp hinv.seps hClam_lt hCdtwl hVA1
   -- Extract `isSplitState_valid` and torso isomorphisms!
@@ -165,7 +165,7 @@ theorem bigStepInv_split {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S0 S1 : SBDState}
   have hV1_eq : hV1_raw = hV1 := Subsingleton.elim _ _
   subst hV1_eq
   have h0_ne_nN : 0 ≠ S0.nodeNext := by
-    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; omega
+    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; wr_omega
   have ht0_act1 : 0 < S1.capN ∧ S1.nActive.getD 0 0 = 1 ∧ S1.nIsLeaf.getD 0 0 = 0 :=
     ⟨hSp.capN_eq.symm ▸ hinv.t0_act.1,
      by rw [hSp.nActive_other 0 h0_ne_nN]; exact hinv.t0_act.2.1,
@@ -252,14 +252,14 @@ theorem bigStepInv_split {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S0 S1 : SBDState}
       Finset.card_le_card ((S0.torsoHGraph 0).edgeVerts_subset_verts hCsubF)
     have hcur := hinv.curV_eq
     unfold HGraph.lam at *
-    omega
+    wr_omega
   refine ⟨hVA1, ht0_act1, ht0_deg1, hseps1, ?_,
     by rw [← φ1.rank_eq, hIso_comp.rank_eq]; exact le_trans hrk' hinv.rank_le,
     hcardV1.symm,
     (φ1.isTangleUnbreakable_iff).mp ((hIso_comp.isTangleUnbreakable_iff).mpr htubr'),
     fun p hp1 hpk => (φ1.no_chip_iff).mp ((hIso_comp.no_chip_iff).mpr (hnoLt' p hp1 hpk)),
     (φ1.no_smallChip_iff).mp ((hIso_comp.no_smallChip_iff).mpr hnoSm'),
-    ?_, ⟨by have := hinv.q_bounds.1; omega, by rw [List.length_set]; omega⟩, ?_⟩
+    ?_, ⟨by have := hinv.q_bounds.1; wr_omega, by rw [List.length_set]; wr_omega⟩, ?_⟩
   · -- Non-root torsos have `≤ chipH k` vertices.
     intro z hz hz0
     by_cases hzc : z = tCN1
@@ -363,8 +363,8 @@ theorem bigStepInv_split {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S0 S1 : SBDState}
           (isSplitState_unsplit_edge hVA0 hSp htCN1 htN1 hπ hSO hQ_in0 hQ_notC).1
         have := φ1.injE (hD.1 he'D) hQ_in1 heq'
         exact this ▸ he'D
-      refine ⟨idx, hlo, by omega, ?_⟩
-      rw [hg_getD_set_ne (by omega)]; exact hQ_inD
+      refine ⟨idx, hlo, by wr_omega, ?_⟩
+      rw [hg_getD_set_ne (by wr_omega)]; exact hQ_inD
 
 /-- Final **Korhonen, Lemma 13.11 (`lem:tubrtoubralgremovebigchipsalg`)** conclusion when
 `BigStepInv` terminates with `curV ≤ 6 * chipH k` or `head = tail`. -/
@@ -398,8 +398,8 @@ theorem bigStepInv_done {Gc : HGraph ℕ ℕ} {k r₀ : ℕ} {S : SBDState} {Q :
         · exact (φ.no_smallChip_iff).mpr hinv.root_noSmall D hsm
         · have hnoBig : ∀ B : Finset ℕ, ¬ (S.torsoHGraph 0).IsBigChip (chipH p) p B := fun B hB => by
             obtain ⟨idx, hlo, hhi, _⟩ := hinv.q_cover B hB
-            omega
+            wr_omega
           exact (φ.no_bigChip_iff).mpr hnoBig D hbg
-  · left; have := hinv.other_le z hz hz0; omega
+  · left; have := hinv.other_le z hz hz0; wr_omega
 
 end MinorDecomp

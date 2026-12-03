@@ -114,8 +114,8 @@ theorem slLayer_meets {w : ℕ} {p : Program} {f rw : ℕ} (hp : p.procs[f]? = s
     sep_step
     · rcases h_2 with ⟨-, a, b, ha, hrs', hd, hwit⟩ | ⟨h0, -⟩
       swap
-      · omega
-      have h1 : (1 : ℤ) ≤ ↑D.k - ↑t1 := by omega
+      · wr_omega
+      have h1 : (1 : ℤ) ≤ ↑D.k - ↑t1 := by wr_omega
       have h2 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℤ) ≤ ↑W + 45)
       sep_run
       exact Or.inl ⟨rfl, a, b, by rw [hrs', ha], hd, hwit⟩

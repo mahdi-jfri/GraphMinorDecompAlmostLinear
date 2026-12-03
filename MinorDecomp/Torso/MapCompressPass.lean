@@ -71,7 +71,7 @@ private lemma getD_set_ne' {l : List ℕ} {i j v : ℕ} (hne : j ≠ i) :
     (l.set i v).getD j 0 = l.getD j 0 := by
   by_cases hj : j < l.length
   · rw [getD_eq_getElem' (by simp [hj]), getD_eq_getElem' hj, List.getElem_set_ne (Ne.symm hne)]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Contracting a non-loop edge preserves orientability on any closed surface. -/
 theorem conEdge_isOrientable_iff {M : Map} (hM : M.IsClosed) (x : Fin M.F)
@@ -83,7 +83,7 @@ theorem conEdge_isOrientable_iff {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       card_quot_eq_of_cls (Quot.mk M.eStep) Quot.exists_rep
         (fun _ _ h => Map.dual_sameEdge_iff.mp (Quot.sound h))
         (fun _ _ h => Map.sameEdge_iff_eqvGen.mp (Map.dual_sameEdge_iff.mpr h))
-    omega
+    wr_omega
   have hdual_nf : ¬ M.dual.SameFace x (M.dual.t2 x) := fun h => hnl (Map.dual_sameFace_iff.mp h)
   obtain ⟨_, _, _, _, _, hor⟩ := Map.deleteEdge_of_not_sameFace hdual_M x hdual_E2 hdual_nf
   calc (M.contractEdge x).IsOrientable
@@ -130,10 +130,10 @@ theorem delEdge_merged_face_survives {M : Map} (hM : M.IsClosed) (x : Fin M.F)
       (fun a b hab => by simp [hcl a b hab]) (hM.connected x w)
     simpa [M.sameEdge_refl x] using h.symm
   have hE1 : Nat.card (Quot M.eStep) = 1 :=
-    card_quot_fin_eq (fun _ : Fin M.F => (⟨0, by omega⟩ : Fin 1))
+    card_quot_fin_eq (fun _ : Fin M.F => (⟨0, by wr_omega⟩ : Fin 1))
       (fun _ => ⟨x, Subsingleton.elim _ _⟩) (fun _ _ _ => rfl)
       (fun a b _ => Map.sameEdge_iff_eqvGen.mp ((hall_se a).symm.trans (hall_se b)))
-  omega
+  wr_omega
 
 /-- Deleting an edge between two distinct faces preserves `AppearsAround` of any `Nodup` list `ω`
 around the `x`-face, for ANY surviving representative `f₀` of the merged face (including the
@@ -181,7 +181,7 @@ theorem delEdge_appearsAround_merged_any {M : NodeMap} (hM : M.IsValid) (x : Fin
       have hfp : M.faceStep x = x := ht1t0
       have hper : Function.IsPeriodicPt M.faceStep 1 x := by
         show M.faceStep x = x; exact hfp
-      exact le_antisymm (Function.IsPeriodicPt.minimalPeriod_le (by omega) hper)
+      exact le_antisymm (Function.IsPeriodicPt.minimalPeriod_le (by wr_omega) hper)
         (hM.1.faceLength_pos x)
     obtain ⟨y, hfy, pos, hmono, hlt, hlab⟩ := ha
     have hylen : M.faceLength y = 1 := hflen1 y hfy
@@ -197,11 +197,11 @@ theorem delEdge_appearsAround_merged_any {M : NodeMap} (hM : M.IsValid) (x : Fin
           have h0 : pos ⟨0, by simp⟩ < pos ⟨1, by simp⟩ :=
             hmono (show (⟨0, _⟩ : Fin (u :: v :: vs).length) < ⟨1, _⟩ by simp)
           have h1 : pos ⟨1, by simp⟩ < 1 := by simpa [hylen] using hlt ⟨1, by simp⟩
-          omega
+          wr_omega
       subst hus
       -- Since `x`'s face is a 1-gon (`M.t1 (M.t0 x) = x`), `M.SameVertex x y` and `M.lab x = some u`.
       have hp0 : pos ⟨0, by simp⟩ = 0 := by
-        have := hlt ⟨0, by simp⟩; omega
+        have := hlt ⟨0, by simp⟩; wr_omega
       have hlab_y : M.lab y = some u := by
         have h0 := hlab ⟨0, by simp⟩
         rw [hp0] at h0; simpa using h0
@@ -216,7 +216,7 @@ theorem delEdge_appearsAround_merged_any {M : NodeMap} (hM : M.IsValid) (x : Fin
       have hlab_x : M.lab x = some u :=
         (nodeMap_lab_eq_of_sameVertex hM hxy_v).trans hlab_y
       -- `w := M.t1 (M.t2 x)` is a surviving flag at vertex `u` on face `M.t2 x`!
-      set w := M.t1 (M.t2 x)
+      wr_set w := M.t1 (M.t2 x)
       have hw_ns : ¬ M.SameEdge x w := by
         intro hse
         rcases (M.toMap.sameEdge_iff hM.1).mp hse with h | h | h | h
@@ -250,10 +250,10 @@ theorem delEdge_appearsAround_merged_any {M : NodeMap} (hM : M.IsValid) (x : Fin
               (fun a b hab => by simp [hcl4 a b hab]) (hM.1.connected x z)
             simpa [M.toMap.sameEdge_refl x] using hh.symm
           have hE1 : Nat.card (Quot M.eStep) = 1 :=
-            card_quot_fin_eq (fun _ : Fin M.F => (⟨0, by omega⟩ : Fin 1))
+            card_quot_fin_eq (fun _ : Fin M.F => (⟨0, by wr_omega⟩ : Fin 1))
               (fun _ => ⟨x, Subsingleton.elim _ _⟩) (fun _ _ _ => rfl)
               (fun a b _ => Map.sameEdge_iff_eqvGen.mp ((hall_se a).symm.trans (hall_se b)))
-          omega
+          wr_omega
       let z : Fin (M.delEdge x).F := e.symm ⟨w, hw_ns⟩
       have hz_coe : (e z).1 = w := by simp [z, e]
       have hz_sf : (M.delEdge x).SameFace f₀ z := by
@@ -269,10 +269,10 @@ theorem delEdge_appearsAround_merged_any {M : NodeMap} (hM : M.IsValid) (x : Fin
       refine ⟨z, hz_sf, fun _ => 0, fun i j hij => by
           have hi := i.isLt; have hj := j.isLt
           have hlt_ij : i.1 < j.1 := hij
-          simp only [List.length_singleton] at hi hj; omega,
+          simp only [List.length_singleton] at hi hj; wr_omega,
         fun _ => hM'_cl.faceLength_pos z, fun i => ?_⟩
       cases i with | mk k hk =>
-        have hk0 : k = 0 := by simp at hk; omega
+        have hk0 : k = 0 := by simp at hk; wr_omega
         subst hk0; simpa using hz_lab
 
 /-- `SameOrb` along `(t1, t2)` coincides with `Map.SameVertex`. -/
@@ -391,7 +391,7 @@ lemma forestPrefix_eq_lo {F : ℕ} {tA tB tCross real : List ℕ} {tl0 : ℕ}
     (hf : ForestData F tA tB tCross real tl0 q eList orbLo orbHi eCnt) {k : ℕ} (hk : k < eCnt) :
     forestPrefix tl0 orbHi k = orbLo.getD k 0 := by
   cases k with
-  | zero => exact (hf.slice_first (by omega)).symm
+  | zero => exact (hf.slice_first (by wr_omega)).symm
   | succ k => exact (hf.slice_chain k hk).symm
 
 lemma forestPrefix_mono {F : ℕ} {tA tB tCross real : List ℕ} {tl0 : ℕ}
@@ -402,14 +402,14 @@ lemma forestPrefix_mono {F : ℕ} {tA tB tCross real : List ℕ} {tl0 : ℕ}
 
 lemma q_take_split_slice {q : List ℕ} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ q.length) :
     q.take b = q.take a ++ (q.drop a).take (b - a) := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i hi1 hi2
   by_cases hi : i < a
-  · rw [List.getElem_take, List.getElem_append_left (by simp; omega), List.getElem_take]
-  · rw [List.getElem_take, List.getElem_append_right (by simp; omega),
+  · rw [List.getElem_take, List.getElem_append_left (by simp; wr_omega), List.getElem_take]
+  · rw [List.getElem_take, List.getElem_append_right (by simp; wr_omega),
       List.getElem_take, List.getElem_drop]
-    simp only [List.length_take, Nat.min_eq_left (by omega : a ≤ q.length)]
-    congr 1; omega
+    simp only [List.length_take, Nat.min_eq_left (by wr_omega : a ≤ q.length)]
+    congr 1; wr_omega
 
 lemma q_disjoint_prefix_slice {q : List ℕ} {a b x : ℕ} (hnd : q.Nodup)
     (hab : a ≤ b) (hb : b ≤ q.length)
@@ -499,7 +499,7 @@ lemma spliceT1_lt {F : ℕ} {t0 t1 t2 dead : List ℕ} {mode zx : ℕ}
     · simp only [hd, ↓reduceIte]
       refine ⟨by simp [ha], fun i hi => ?_⟩
       by_cases hiu : i = u
-      · subst hiu; rw [getD_set_self' (by omega)]; exact skipDead_lt_of_lt hu htA_lt
+      · subst hiu; rw [getD_set_self' (by wr_omega)]; exact skipDead_lt_of_lt hu htA_lt
       · rw [getD_set_ne' hiu]; exact hlt_a i hi
     · simp only [hd, ↓reduceIte]
       exact ⟨ha, hlt_a⟩
@@ -523,14 +523,14 @@ lemma forest_prefix_closed {F : ℕ} {tA tB tCross real : List ℕ} {tl0 : ℕ}
   induction j with
   | zero => exact hseed_closed u v huv
   | succ j ihj =>
-    have hj_lt : j < eCnt := by omega
+    have hj_lt : j < eCnt := by wr_omega
     have hlo_j := forestPrefix_eq_lo hf hj_lt
     have hbd := hf.slice_bounds j hj_lt
     have hspj := q_take_split_slice (q := q) (a := orbLo.getD j 0) (b := orbHi.getD j 0)
-      hbd.1.le (by rw [hf.q_len]; omega)
+      hbd.1.le (by rw [hf.q_len]; wr_omega)
     change u.1 ∈ q.take (orbHi.getD j 0) ↔ v.1 ∈ q.take (orbHi.getD j 0)
     have hpref_iff : u.1 ∈ q.take (orbLo.getD j 0) ↔ v.1 ∈ q.take (orbLo.getD j 0) :=
-      hlo_j ▸ ihj (by omega)
+      hlo_j ▸ ihj (by wr_omega)
     rw [hspj, List.mem_append, List.mem_append, hpref_iff]
     have hyj_lt : tCross.getD (eList.getD j 0) 0 < F := by
       have hmemj := hf.edge_in_prev j hj_lt
@@ -538,8 +538,8 @@ lemma forest_prefix_closed {F : ℕ} {tA tB tCross real : List ℕ} {tl0 : ℕ}
       simp only [List.length_take, hf.q_len] at hidx
       rw [List.getElem_take] at heq
       have hltj : eList.getD j 0 < F := by
-        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; omega)]
-        exact hf.q_lt idx (by omega)
+        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+        exact hf.q_lt idx (by wr_omega)
       exact htCross_lt _ hltj
     rw [hf.slice_is_orb j hj_lt u hyj_lt, hf.slice_is_orb j hj_lt v hyj_lt]
     exact or_congr_right ⟨fun h => Relation.EqvGen.trans _ _ _ h huv,
@@ -619,7 +619,7 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
       fun a ha => hseed_unlab a ha,
       fun _ => hseed_kind⟩
   | succ k ih =>
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     rcases hst : applyForestState t0 t1 t2 dead0 lab0 q eList orbLo orbHi 0 M.F k with ⟨t1k, dk, vk, ak⟩
     rw [hst] at hih
     obtain ⟨Mk, lg, hMk, hMkF, hχ, hor, hnode, hadj, ht1_lt, hval_len, hlab_eq, hdead_out,
@@ -629,28 +629,28 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
     · rw [applyForestState_succ_pos hst hal]
       dsimp only
       have hE2 : 2 ≤ Nat.card (Quot Mk.eStep) := by
-        have := Mk.toMap.F_eq_four_mul_edges hMk.1.1; omega
-      set lo := orbLo.getD k 0
-      set hi := orbHi.getD k 0
-      have hlo_eq : forestPrefix tl0 orbHi k = lo := forestPrefix_eq_lo hf (by omega)
+        have := Mk.toMap.F_eq_four_mul_edges hMk.1.1; wr_omega
+      wr_set lo := orbLo.getD k 0
+      wr_set hi := orbHi.getD k 0
+      have hlo_eq : forestPrefix tl0 orbHi k = lo := forestPrefix_eq_lo hf (by wr_omega)
       have hhi_eq : forestPrefix tl0 orbHi (k + 1) = hi := rfl
-      have hlo_lt_hi : lo < hi := (hf.slice_bounds k (by omega)).1
-      have hhi_le : hi ≤ M.F := (hf.slice_bounds k (by omega)).2
+      have hlo_lt_hi : lo < hi := (hf.slice_bounds k (by wr_omega)).1
+      have hhi_le : hi ≤ M.F := (hf.slice_bounds k (by wr_omega)).2
       have hlo_closed : ∀ u v : Fin M.F, M.SameVertex u v → (u.1 ∈ q.take lo ↔ v.1 ∈ q.take lo) :=
-        hlo_eq ▸ hpref_closed k (by omega)
-      have hzx_in_prev : eList.getD k 0 ∈ q.take lo := hf.edge_in_prev k (by omega)
+        hlo_eq ▸ hpref_closed k (by wr_omega)
+      have hzx_in_prev : eList.getD k 0 ∈ q.take lo := hf.edge_in_prev k (by wr_omega)
       have hzx_lt : eList.getD k 0 < M.F := by
         obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
         simp only [List.length_take, hf.q_len] at hidx
         rw [List.getElem_take] at heq
-        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; omega)]
-        exact hf.q_lt idx (by omega)
-      set zy := t0.getD (eList.getD k 0) 0
+        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+        exact hf.q_lt idx (by wr_omega)
+      wr_set zy := t0.getD (eList.getD k 0) 0
       have hzy_lt : zy < M.F := (hlt_base (eList.getD k 0) hzx_lt).1
       have hzy_in_slice : zy ∈ (q.drop lo).take (hi - lo) :=
-        (hf.slice_is_orb k (by omega) ⟨zy, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
+        (hf.slice_is_orb k (by wr_omega) ⟨zy, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
       have hzy_not_prev : zy ∉ q.take lo := fun h =>
-        q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) h hzy_in_slice
+        q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) h hzy_in_slice
       have hzy_alive : dk.getD zy 0 = 0 := hdead_out ⟨zy, hzy_lt⟩ (hlo_eq.symm ▸ hzy_not_prev)
       let yk : Fin Mk.F := lg.equiv.symm ⟨⟨zy, hzy_lt⟩, hzy_alive⟩
       have hyk_eq : (lg.equiv yk).1.1 = zy := by simp [yk]
@@ -668,14 +668,14 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
           have h1 := (hsv_out yk xk (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mp hsv.symm
           rwa [hyk_fin, hxk_fin] at h1
         have hzx_slice : eList.getD k 0 ∈ (q.drop lo).take (hi - lo) :=
-          (hf.slice_is_orb k (by omega) ⟨eList.getD k 0, hzx_lt⟩ hzy_lt).mpr
+          (hf.slice_is_orb k (by wr_omega) ⟨eList.getD k 0, hzx_lt⟩ hzy_lt).mpr
             ((sameOrb_vertex_iff M.toMap ⟨zy, hzy_lt⟩ ⟨eList.getD k 0, hzx_lt⟩).mpr hmv)
-        exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) hzx_in_prev hzx_slice
+        exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hzx_in_prev hzx_slice
       have hunlab : Mk.lab (Mk.t0 xk) = none := by
         rw [hxk_t0]; exact hlab_out yk (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)
       have hnonreal : Mk.real xk = false := by
         have hr := lg.map_real xk
-        rw [hxk_eq, hf.edge_nonreal k (by omega)] at hr
+        rw [hxk_eq, hf.edge_nonreal k (by wr_omega)] at hr
         cases h : Mk.real xk <;> simp [h] at hr ⊢
       have hlt_all : ∀ i < M.F, t0.getD i 0 < M.F ∧ t1k.getD i 0 < M.F ∧ t2.getD i 0 < M.F :=
         fun i hi => ⟨(hlt_base i hi).1, ht1_lt i hi, (hlt_base i hi).2⟩
@@ -694,14 +694,14 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
           Map.deleteEdge_F_add_four (Map.dual_isClosed_iff.mpr hMk.1.1) xk
         change (Mk.toMap.dual.deleteEdge xk).F = ak - 4
         change (Mk.toMap.dual.deleteEdge xk).F + 4 = Mk.F at h1
-        omega
+        wr_omega
       have hlt_next := spliceT1_lt (dead := dk) (mode := 0) lg.len_t1 hlt_all (hxk_eq ▸ hzx_lt)
       have hslice_iff_yk : ∀ a : Fin Mk.F,
           (lg.equiv a).1.1 ∈ (q.drop lo).take (hi - lo) ↔ Mk.SameVertex yk a := by
         intro a
         constructor
         · intro ha
-          have horb := (hf.slice_is_orb k (by omega) (lg.equiv a).1 hzy_lt).mp ha
+          have horb := (hf.slice_is_orb k (by wr_omega) (lg.equiv a).1 hzy_lt).mp ha
           have hmv : M.SameVertex ⟨zy, hzy_lt⟩ (lg.equiv a).1 :=
             (sameOrb_vertex_iff M.toMap ⟨zy, hzy_lt⟩ (lg.equiv a).1).mp horb
           exact (hsv_out yk a (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mpr
@@ -710,11 +710,11 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
           have hmv : M.SameVertex ⟨zy, hzy_lt⟩ (lg.equiv a).1 := by
             have h1 := (hsv_out yk a (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mp hsv
             rwa [hyk_fin] at h1
-          exact (hf.slice_is_orb k (by omega) (lg.equiv a).1 hzy_lt).mpr
+          exact (hf.slice_is_orb k (by wr_omega) (lg.equiv a).1 hzy_lt).mpr
             ((sameOrb_vertex_iff M.toMap ⟨zy, hzy_lt⟩ (lg.equiv a).1).mpr hmv)
       have hse_in_hi : ∀ w : Fin Mk.F, Mk.SameEdge xk w → (lg.equiv w).1.1 ∈ q.take hi := by
         intro w hw
-        rw [q_take_split_slice (q := q) hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append]
+        rw [q_take_split_slice (q := q) hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append]
         rcases (Mk.toMap.sameEdge_iff hMk.1.1).mp hw with rfl | rfl | rfl | rfl
         · exact Or.inl (hxk_eq ▸ hzx_in_prev)
         · exact Or.inr ((hslice_iff_yk (Mk.t0 xk)).mpr (hxk_t0 ▸ Mk.toMap.sameVertex_refl yk))
@@ -753,7 +753,7 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
       · intro z hz
         rw [hhi_eq] at hz
         have hnot_lo : z.1 ∉ q.take lo := fun h => by
-          apply hz; rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply hz; rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_left _ h
         have hdz : dk.getD z.1 0 = 0 := hdead_out z (hlo_eq.symm ▸ hnot_lo)
         have hspec := (markEdgeDead_spec hMk.1.1 lg xk).2.1 z
@@ -774,10 +774,10 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
         have hb_eq : (lg'.equiv b).1 = (lg.equiv (eCon b).1).1 := Fin.ext (hlg'_eq b)
         rw [ha_eq, hb_eq]
         have ha_not_lo : (lg.equiv (eCon a).1).1.1 ∉ q.take lo := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_left _ h
         have ha_not_slice : (lg.equiv (eCon a).1).1.1 ∉ (q.drop lo).take (hi - lo) := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_right _ h
         have ha_not_yk : ¬ Mk.SameVertex yk (eCon a).1 := fun h => ha_not_slice ((hslice_iff_yk _).mpr h)
         have ha_not_xk : ¬ Mk.SameVertex xk (eCon a).1 := fun h => by
@@ -797,10 +797,10 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
         rw [hhi_eq] at ha_out
         have ha_eq : (lg'.equiv a).1.1 = (lg.equiv (eCon a).1).1.1 := hlg'_eq a
         have ha_not_lo : (lg.equiv (eCon a).1).1.1 ∉ q.take lo := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_left _ h
         have ha_not_slice : (lg.equiv (eCon a).1).1.1 ∉ (q.drop lo).take (hi - lo) := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_right _ h
         have ha_not_yk : ¬ Mk.SameVertex (Mk.t0 xk) (eCon a).1 := by
           rw [hxk_t0]; exact fun h => ha_not_slice ((hslice_iff_yk _).mpr h)
@@ -813,7 +813,7 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
         rcases hcol_in hal with hlab_all | hsame_all
         · left
           intro a ha_in
-          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at ha_in
+          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at ha_in
           classical
           change (if (Classical.propDecidable (Mk.SameVertex (Mk.t0 xk) (eCon a).1)).decide
             then Mk.lab xk else Mk.lab (eCon a).1) ≠ none
@@ -824,8 +824,8 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
             · exfalso; apply h; rw [decide_eq_true (hxk_t0.symm ▸ (hslice_iff_yk (eCon a).1).mp hsl_a)]
         · right
           intro a b ha_in hb_in
-          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at ha_in
-          rw [hhi_eq, hlg'_eq b, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at hb_in
+          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at ha_in
+          rw [hhi_eq, hlg'_eq b, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at hb_in
           rw [hsv_con a b, hxk_t0]
           rcases ha_in with ha_lo | ha_sl <;> rcases hb_in with hb_lo | hb_sl
           · exact Or.inl (hsame_all (eCon a).1 (eCon b).1 (hlo_eq.symm ▸ ha_lo) (hlo_eq.symm ▸ hb_lo))
@@ -836,12 +836,12 @@ theorem pass1_forest_ind {M : BaseMap} (hM : M.IsValid) {tl0 : ℕ}
           · exact Or.inl (((hslice_iff_yk (eCon a).1).mp ha_sl).symm.trans ((hslice_iff_yk (eCon b).1).mp hb_sl))
     · rw [applyForestState_succ_neg hst hal]
       dsimp only
-      have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf (by omega)
+      have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf (by wr_omega)
       have hhi_eq : forestPrefix tl0 orbHi (k + 1) = orbHi.getD k 0 := rfl
-      have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k (by omega)).1
-      have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k (by omega)).2
+      have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k (by wr_omega)).1
+      have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k (by wr_omega)).2
       have hnot_hi_to_lo : ∀ z : Fin M.F, z.1 ∉ q.take (orbHi.getD k 0) → z.1 ∉ q.take (orbLo.getD k 0) :=
-        fun z hz h => hz (by rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]; exact List.mem_append_left _ h)
+        fun z hz h => hz (by rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]; exact List.mem_append_left _ h)
       exact ⟨Mk, lg, hMk, hMkF, hχ, hor, hnode, hadj, ht1_lt, hval_len, hlab_eq,
         fun z hz => hdead_out z (hlo_eq.symm ▸ hnot_hi_to_lo z (hhi_eq ▸ hz)),
         hsf_eq, hFcard, happ,
@@ -943,7 +943,7 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
       · exact Or.inr hw
     · exact Or.inr hB
   | succ k ih =>
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     rcases hst : applyForestState t0 t1 t2 dead0 faceId q eList orbLo orbHi 1 M.F k with ⟨t1k, dk, vk, ak⟩
     rw [hst] at hih
     obtain ⟨Mk, lg, hMk, hMkF, hχ, hor, hnode, hadj, hVcard, hall_lab, hlab_pres, ht1_lt,
@@ -953,28 +953,28 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
     · rw [applyForestState_succ_pos hst hal]
       dsimp only
       have hE2 : 2 ≤ Nat.card (Quot Mk.eStep) := by
-        have := Mk.toMap.F_eq_four_mul_edges hMk.1.1; omega
-      set lo := orbLo.getD k 0
-      set hi := orbHi.getD k 0
-      have hlo_eq : forestPrefix tl0 orbHi k = lo := forestPrefix_eq_lo hf (by omega)
+        have := Mk.toMap.F_eq_four_mul_edges hMk.1.1; wr_omega
+      wr_set lo := orbLo.getD k 0
+      wr_set hi := orbHi.getD k 0
+      have hlo_eq : forestPrefix tl0 orbHi k = lo := forestPrefix_eq_lo hf (by wr_omega)
       have hhi_eq : forestPrefix tl0 orbHi (k + 1) = hi := rfl
-      have hlo_lt_hi : lo < hi := (hf.slice_bounds k (by omega)).1
-      have hhi_le : hi ≤ M.F := (hf.slice_bounds k (by omega)).2
+      have hlo_lt_hi : lo < hi := (hf.slice_bounds k (by wr_omega)).1
+      have hhi_le : hi ≤ M.F := (hf.slice_bounds k (by wr_omega)).2
       have hlo_closed : ∀ u v : Fin M.F, M.SameFace u v → (u.1 ∈ q.take lo ↔ v.1 ∈ q.take lo) :=
-        hlo_eq ▸ hpref_closed k (by omega)
-      have hzx_in_prev : eList.getD k 0 ∈ q.take lo := hf.edge_in_prev k (by omega)
+        hlo_eq ▸ hpref_closed k (by wr_omega)
+      have hzx_in_prev : eList.getD k 0 ∈ q.take lo := hf.edge_in_prev k (by wr_omega)
       have hzx_lt : eList.getD k 0 < M.F := by
         obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
         simp only [List.length_take, hf.q_len] at hidx
         rw [List.getElem_take] at heq
-        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; omega)]
-        exact hf.q_lt idx (by omega)
-      set zy := t2.getD (eList.getD k 0) 0
+        rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+        exact hf.q_lt idx (by wr_omega)
+      wr_set zy := t2.getD (eList.getD k 0) 0
       have hzy_lt : zy < M.F := (hlt_base (eList.getD k 0) hzx_lt).2
       have hzy_in_slice : zy ∈ (q.drop lo).take (hi - lo) :=
-        (hf.slice_is_orb k (by omega) ⟨zy, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
+        (hf.slice_is_orb k (by wr_omega) ⟨zy, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
       have hzy_not_prev : zy ∉ q.take lo := fun h =>
-        q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) h hzy_in_slice
+        q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) h hzy_in_slice
       have hzy_alive : dk.getD zy 0 = 0 := hdead_out ⟨zy, hzy_lt⟩ (hlo_eq.symm ▸ hzy_not_prev)
       let yk : Fin Mk.F := lg.equiv.symm ⟨⟨zy, hzy_lt⟩, hzy_alive⟩
       have hyk_eq : (lg.equiv yk).1.1 = zy := by simp [yk]
@@ -992,12 +992,12 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
           have h1 := (hsf_out yk xk (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mp hsf.symm
           rwa [hyk_fin, hxk_fin] at h1
         have hzx_slice : eList.getD k 0 ∈ (q.drop lo).take (hi - lo) :=
-          (hf.slice_is_orb k (by omega) ⟨eList.getD k 0, hzx_lt⟩ hzy_lt).mpr
+          (hf.slice_is_orb k (by wr_omega) ⟨eList.getD k 0, hzx_lt⟩ hzy_lt).mpr
             ((sameOrb_face_iff M.toMap ⟨zy, hzy_lt⟩ ⟨eList.getD k 0, hzx_lt⟩).mpr hmf)
-        exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) hzx_in_prev hzx_slice
+        exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hzx_in_prev hzx_slice
       have hnonreal : Mk.real xk = false := by
         have hr := lg.map_real xk
-        rw [hxk_eq, hf.edge_nonreal k (by omega)] at hr
+        rw [hxk_eq, hf.edge_nonreal k (by wr_omega)] at hr
         cases h : Mk.real xk <;> simp [h] at hr ⊢
       have hlt_all : ∀ i < M.F, t0.getD i 0 < M.F ∧ t1k.getD i 0 < M.F ∧ t2.getD i 0 < M.F :=
         fun i hi => ⟨(hlt_base i hi).1, ht1_lt i hi, (hlt_base i hi).2⟩
@@ -1015,14 +1015,14 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
       have hMk'_F : (Mk.delEdge xk).F = ak - 4 := by
         have h1 : (Mk.toMap.deleteEdge xk).F + 4 = Mk.F := Map.deleteEdge_F_add_four hMk.1.1 xk
         change (Mk.toMap.deleteEdge xk).F = ak - 4
-        omega
+        wr_omega
       have hlt_next := spliceT1_lt (dead := dk) (mode := 1) lg.len_t1 hlt_all (hxk_eq ▸ hzx_lt)
       have hslice_iff_yk : ∀ a : Fin Mk.F,
           (lg.equiv a).1.1 ∈ (q.drop lo).take (hi - lo) ↔ Mk.SameFace yk a := by
         intro a
         constructor
         · intro ha
-          have horb := (hf.slice_is_orb k (by omega) (lg.equiv a).1 hzy_lt).mp ha
+          have horb := (hf.slice_is_orb k (by wr_omega) (lg.equiv a).1 hzy_lt).mp ha
           have hmf : M.SameFace ⟨zy, hzy_lt⟩ (lg.equiv a).1 :=
             (sameOrb_face_iff M.toMap ⟨zy, hzy_lt⟩ (lg.equiv a).1).mp horb
           exact (hsf_out yk a (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mpr
@@ -1031,11 +1031,11 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
           have hmf : M.SameFace ⟨zy, hzy_lt⟩ (lg.equiv a).1 := by
             have h1 := (hsf_out yk a (by rw [hlo_eq, hyk_eq]; exact hzy_not_prev)).mp hsf
             rwa [hyk_fin] at h1
-          exact (hf.slice_is_orb k (by omega) (lg.equiv a).1 hzy_lt).mpr
+          exact (hf.slice_is_orb k (by wr_omega) (lg.equiv a).1 hzy_lt).mpr
             ((sameOrb_face_iff M.toMap ⟨zy, hzy_lt⟩ (lg.equiv a).1).mpr hmf)
       have hse_in_hi : ∀ w : Fin Mk.F, Mk.SameEdge xk w → (lg.equiv w).1.1 ∈ q.take hi := by
         intro w hw
-        rw [q_take_split_slice (q := q) hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append]
+        rw [q_take_split_slice (q := q) hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append]
         rcases (Mk.toMap.sameEdge_iff hMk.1.1).mp hw with rfl | rfl | rfl | rfl
         · exact Or.inl (hxk_eq ▸ hzx_in_prev)
         · by_cases hmem : (lg.equiv (Mk.t0 xk)).1.1 ∈ q.take lo
@@ -1055,10 +1055,10 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
           | zero => intro _; exact le_refl _
           | succ j ihj =>
             intro hj
-            have h1 := forestPrefix_mono hf (by omega : j < eCnt)
-            have h2 := ihj (by omega)
-            omega
-        rw [← hlo_eq]; exact hstep_le k (by omega)
+            have h1 := forestPrefix_mono hf (by wr_omega : j < eCnt)
+            have h2 := ihj (by wr_omega)
+            wr_omega
+        rw [← hlo_eq]; exact hstep_le k (by wr_omega)
       classical
       have hval_eval : ∀ a : Fin (Mk.delEdge xk).F,
           (fillSlice vk q lo hi (vk.getD (lg.equiv xk).1.1 0)).getD (lg'.equiv a).1.1 0 =
@@ -1093,27 +1093,27 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
                       induction b with
                       | zero =>
                         intro a hab _
-                        have ha0 : a = 0 := by omega
+                        have ha0 : a = 0 := by wr_omega
                         subst ha0; exact le_refl _
                       | succ b ihb =>
                         intro a hab hb
                         by_cases h' : a = b + 1
                         · subst h'; exact le_refl _
-                        · exact (ihb a (by omega) (by omega)).trans (forestPrefix_mono hf (by omega)).le
-                    exact hmono_le k (j + 1) (by omega) (by omega)
-                  have hbdj := hf.slice_bounds j (by omega)
+                        · exact (ihb a (by wr_omega) (by wr_omega)).trans (forestPrefix_mono hf (by wr_omega)).le
+                    exact hmono_le k (j + 1) (by wr_omega) (by wr_omega)
+                  have hbdj := hf.slice_bounds j (by wr_omega)
                   have h1 : zy ∈ q.take (orbHi.getD j 0) := by
-                    rw [q_take_split_slice hbdj.1.le (by rw [hf.q_len]; omega)]; exact List.mem_append_right _ hm
-                  rw [q_take_split_slice hj_le (by rw [hf.q_len]; omega)]; exact List.mem_append_left _ h1
-                rw [fillSlice_getD_not_mem hnot_sl]; exact ihj (by omega)
-              · exact ihj (by omega)
+                    rw [q_take_split_slice hbdj.1.le (by rw [hf.q_len]; wr_omega)]; exact List.mem_append_right _ hm
+                  rw [q_take_split_slice hj_le (by rw [hf.q_len]; wr_omega)]; exact List.mem_append_left _ h1
+                rw [fillSlice_getD_not_mem hnot_sl]; exact ihj (by wr_omega)
+              · exact ihj (by wr_omega)
           have h := hsub k (le_refl k)
           rw [hst] at h; exact h
         rw [hyk_eq, hval_zy] at heq
         have hmf : M.SameFace ⟨zy, hzy_lt⟩ (faces i) := (hfaceId_iff ⟨zy, hzy_lt⟩ (faces i)).mp heq
         have hzy_tl0 : zy ∈ q.take tl0 := (hseed_closed ⟨zy, hzy_lt⟩ (faces i) hmf).mpr (hseed_faces i)
         apply hzy_not_prev
-        rw [q_take_split_slice htl0_le_lo (by rw [hf.q_len]; omega)]
+        rw [q_take_split_slice htl0_le_lo (by rw [hf.q_len]; wr_omega)]
         exact List.mem_append_left _ hzy_tl0
       refine ⟨Mk.delEdge xk, lg', hMk'_val, hMk'_F,
         hχ_del.trans hχ, hor_del.trans hor,
@@ -1133,8 +1133,8 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
       · intro z hz
         have hnot_sl : z.1 ∉ (q.drop lo).take (hi - lo) := fun hm => by
           have hz_lo : z.1 ∈ q.take lo := by
-            rw [q_take_split_slice htl0_le_lo (by rw [hf.q_len]; omega)]; exact List.mem_append_left _ hz
-          exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) hz_lo hm
+            rw [q_take_split_slice htl0_le_lo (by rw [hf.q_len]; wr_omega)]; exact List.mem_append_left _ hz
+          exact q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hz_lo hm
         rw [fillSlice_getD_not_mem hnot_sl]; exact hval_tl0 z hz
       · intro a b
         rw [hval_eval a, hval_eval b, hsf_del a b, hxk_t2]
@@ -1164,7 +1164,7 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
       · intro z hz
         rw [hhi_eq] at hz
         have hnot_lo : z.1 ∉ q.take lo := fun h => by
-          apply hz; rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply hz; rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_left _ h
         have hdz : dk.getD z.1 0 = 0 := hdead_out z (hlo_eq.symm ▸ hnot_lo)
         have hspec := (markEdgeDead_spec hMk.1.1 lg xk).2.1 z
@@ -1176,10 +1176,10 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
         have hb_eq : (lg'.equiv b).1 = (lg.equiv (eDel b).1).1 := Fin.ext (hlg'_eq b)
         rw [ha_eq, hb_eq]
         have ha_not_lo : (lg.equiv (eDel a).1).1.1 ∉ q.take lo := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_left _ h
         have ha_not_slice : (lg.equiv (eDel a).1).1.1 ∉ (q.drop lo).take (hi - lo) := fun h => by
-          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]
+          apply ha_out; rw [ha_eq, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]
           exact List.mem_append_right _ h
         have ha_not_yk : ¬ Mk.SameFace yk (eDel a).1 := fun h => ha_not_slice ((hslice_iff_yk _).mpr h)
         have ha_not_xk : ¬ Mk.SameFace xk (eDel a).1 := fun h => by
@@ -1241,7 +1241,7 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
         rcases hcol_in hal with hA | hB
         · left
           intro a ha_in
-          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at ha_in
+          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at ha_in
           have hreal_not_se : ∀ w : Fin Mk.F, Mk.real w = true → ¬ Mk.SameEdge xk w := fun w hrw hse => by
             rcases (Mk.toMap.sameEdge_iff hMk.1.1).mp hse with rfl | rfl | rfl | rfl
             · rw [hnonreal] at hrw; cases hrw
@@ -1250,7 +1250,7 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
             · rw [(hMk.2.1 _).1, (hMk.2.1 xk).2, hnonreal] at hrw; cases hrw
           rcases ha_in with ha_lo | ha_sl
           · have hny : ¬ Mk.SameFace yk (eDel a).1 := fun h =>
-              q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) ha_lo ((hslice_iff_yk _).mpr h)
+              q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) ha_lo ((hslice_iff_yk _).mpr h)
             rcases hA (eDel a).1 (hlo_eq.symm ▸ ha_lo) with ⟨i, hi_eq⟩ | ⟨w, haw, hrw⟩
             · left; refine ⟨i, ?_⟩; rw [hval_eval a]; simp only [hny, ↓reduceIte]; exact hi_eq
             · right
@@ -1268,8 +1268,8 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
               change Mk.real (eDel w').1 = true; rw [hw'_coe]; exact hrw
         · right
           intro a b ha_in hb_in
-          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at ha_in
-          rw [hhi_eq, hlg'_eq b, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega), List.mem_append] at hb_in
+          rw [hhi_eq, hlg'_eq a, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at ha_in
+          rw [hhi_eq, hlg'_eq b, q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega), List.mem_append] at hb_in
           rw [hsf_del a b, hxk_t2]
           rcases ha_in with ha_lo | ha_sl <;> rcases hb_in with hb_lo | hb_sl
           · exact Or.inl (hB (eDel a).1 (eDel b).1 (hlo_eq.symm ▸ ha_lo) (hlo_eq.symm ▸ hb_lo))
@@ -1280,12 +1280,12 @@ theorem pass2_forest_ind {M : BaseMap} (hM : M.IsValid) {b tl0 : ℕ}
           · exact Or.inl (((hslice_iff_yk (eDel a).1).mp ha_sl).symm.trans ((hslice_iff_yk (eDel b).1).mp hb_sl))
     · rw [applyForestState_succ_neg hst hal]
       dsimp only
-      have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf (by omega)
+      have hlo_eq : forestPrefix tl0 orbHi k = orbLo.getD k 0 := forestPrefix_eq_lo hf (by wr_omega)
       have hhi_eq : forestPrefix tl0 orbHi (k + 1) = orbHi.getD k 0 := rfl
-      have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k (by omega)).1
-      have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k (by omega)).2
+      have hlo_lt_hi : orbLo.getD k 0 < orbHi.getD k 0 := (hf.slice_bounds k (by wr_omega)).1
+      have hhi_le : orbHi.getD k 0 ≤ M.F := (hf.slice_bounds k (by wr_omega)).2
       have hnot_hi_to_lo : ∀ z : Fin M.F, z.1 ∉ q.take (orbHi.getD k 0) → z.1 ∉ q.take (orbLo.getD k 0) :=
-        fun z hz h => hz (by rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; omega)]; exact List.mem_append_left _ h)
+        fun z hz h => hz (by rw [q_take_split_slice hlo_lt_hi.le (by rw [hf.q_len]; wr_omega)]; exact List.mem_append_left _ h)
       exact ⟨Mk, lg, hMk, hMkF, hχ, hor, hnode, hadj, hVcard, hall_lab, hlab_pres, ht1_lt,
         hval_len, hval_lt, hval_tl0, hval_sf,
         fun z hz => hdead_out z (hlo_eq.symm ▸ hnot_hi_to_lo z (hhi_eq ▸ hz)),

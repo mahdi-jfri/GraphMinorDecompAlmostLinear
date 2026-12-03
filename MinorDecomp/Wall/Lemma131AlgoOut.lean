@@ -167,11 +167,11 @@ private lemma c1e_cells_le (R : SurfaceRendition) : R.cells.length ≤ R.encode.
   have h : R.cells.length ≤ (R.cells.flatMap Cell.encode).length := by
     rw [List.length_flatMap]
     have : ∀ c ∈ R.cells, 1 ≤ c.encode.length := fun c _ => by
-      rw [c1e_cell_encode_length]; omega
+      rw [c1e_cell_encode_length]; wr_omega
     calc R.cells.length = (R.cells.map fun _ => 1).sum := by simp
       _ ≤ (R.cells.map fun c => c.encode.length).sum :=
         List.sum_le_sum (by simpa using this)
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `c1eOut` meets `c1eOutSpec`, given the collapse, the cylinder words and `c1eEmit`. -/
@@ -183,7 +183,7 @@ public theorem c1eOut_meets {w : ℕ} {p : Program} {f collP cylP emitP : ℕ}
     Meets w p f (c1eOutSpec w) := by
   sep_enter ⟨x, r, pZList, pMz, pRsph, pGws, pSwork, pRwork, pVsW, pEW, pCwork, pPwork, pRows,
     rem⟩ with hzw hzl hRw hGw hSw hWw hVw hEw hCw hPw hHw hh0 hfit
-  set Y : C1eOutIn := ⟨x, r, pZList, pMz, pRsph, pGws, pSwork, pRwork, pVsW, pEW, pCwork, pPwork,
+  wr_set Y : C1eOutIn := ⟨x, r, pZList, pMz, pRsph, pGws, pSwork, pRwork, pVsW, pEW, pCwork, pPwork,
     pRows, rem⟩ with hY
   obtain ⟨hlab, hvs, hes, hR, hCyl, hall⟩ := r.hOut
   obtain ⟨T0⟩ := exists_tracedMap hR hCyl
@@ -202,7 +202,7 @@ public theorem c1eOut_meets {w : ℕ} {p : Program} {f collP cylP emitP : ℕ}
   rw [show c1eOutSpace Y + rem = l131CollapseSpace ⟨x.G, r.Z, r.R_sph, r.Γ_work_sph, r.f_e, r.f_ext,
       r.vs_work, r.edges_work, c1eOutCyl Y + (c1eOutWords Y + rem)⟩ +
       (c1eOutCyl Y + (c1eOutWords Y + rem)) by
-    simp only [c1eOutSpace]; omega]
+    simp only [c1eOutSpace]; wr_omega]
   have hcc : c1eOutCost Y = l131CollapseCost ⟨x.G, r.Z, r.R_sph, r.Γ_work_sph, r.f_e, r.f_ext,
       r.vs_work, r.edges_work, c1eOutCyl Y + (c1eOutWords Y + rem)⟩ +
       100000 * (x.σ + 1) * (Y.cylLen + 1) + 100 * c1eOutWords Y + 1000 := rfl
@@ -225,17 +225,17 @@ public theorem c1eOut_meets {w : ℕ} {p : Program} {f collP cylP emitP : ℕ}
   have hEl : (r.edges_work.map Fin.val).length = r.edges_work.length := List.length_map _
   have hWl := c1e_words_length (r.zList.take r.zCnt) i₀.1 r.vs_work (r.edges_work.map Fin.val)
     out R_coll
-  have hzt : (r.zList.take r.zCnt).length = r.zCnt := by simp only [List.length_take]; omega
+  have hzt : (r.zList.take r.zCnt).length = r.zCnt := by simp only [List.length_take]; wr_omega
   have hnc := c1e_cells_le R_coll
   have eSp : c1eOutSpace Y = c1eOutColl Y + (c1eOutCyl Y + c1eOutWords Y) := rfl
   have eW : c1eOutWords Y = 2 * c1eOutColl Y + 8 + r.zCnt + r.vs_work.length +
       r.edges_work.length + c1eOutCyl Y := rfl
   have hWle : (lemma131Words (r.zList.take r.zCnt) i₀.1 r.vs_work (r.edges_work.map Fin.val) out
-      R_coll).length ≤ c1eOutWords Y := by omega
+      R_coll).length ≤ c1eOutWords Y := by wr_omega
   rw [show c1eOutWords Y + rem = (lemma131Words (r.zList.take r.zCnt) i₀.1 r.vs_work
       (r.edges_work.map Fin.val) out R_coll).length + (rem + (c1eOutWords Y -
       (lemma131Words (r.zList.take r.zCnt) i₀.1 r.vs_work (r.edges_work.map Fin.val) out
-        R_coll).length)) by omega]
+        R_coll).length)) by wr_omega]
   have eWl : (⟨r.zList, r.zCnt, i₀.1, r.vs_work, r.edges_work.map Fin.val, out, R_coll,
       rem + (c1eOutWords Y - (lemma131Words (r.zList.take r.zCnt) i₀.1 r.vs_work
         (r.edges_work.map Fin.val) out R_coll).length)⟩ : C1eEmitIn).words.length =
@@ -259,11 +259,11 @@ public theorem c1eOut_meets {w : ℕ} {p : Program} {f collP cylP emitP : ℕ}
     simp only [c1eOutCost, c1eOutWords, c1eOutColl, c1eOutCyl, l131CollapseCost, l131CollapseSpace,
       l131CollapseInLen, l131CylCost, l131CylLen, c1eEmitCost, C1eEmitIn.words, C1eOutIn.coll,
       C1eOutIn.cylLen, L131TopRes.encC, L131TopRes.encP] at hWle ⊢
-    omega
+    wr_omega
   · rw [hT]
     exact c1e_answer r _ hzl hpost hN (fun T => (hall T).snd) T
   all_goals
     have eSp : c1eOutSpace Y = c1eOutColl Y + (c1eOutCyl Y + c1eOutWords Y) := rfl
-    omega
+    wr_omega
 
 end MinorDecomp.Wall

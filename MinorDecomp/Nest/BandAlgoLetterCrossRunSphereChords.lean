@@ -266,7 +266,7 @@ private lemma free_peel (q a b : ℕ) :
 
 private lemma free_shrink {q n cap : ℕ} (h : n ≤ cap) :
     Assn.free q cap ≤ Assn.free q n * Assn.gc := by
-  rw [show cap = n + (cap - n) by omega, free_peel]
+  rw [show cap = n + (cap - n) by wr_omega, free_peel]
   exact Assn.mul_le_mul_gc (Assn.noDebt_free _ _)
 
 private lemma list_pad_drop (q : ℕ) (xs : List ℕ) (cap : ℕ) :
@@ -308,7 +308,7 @@ private lemma peel_work_8 (pWork S : ℕ) :
   intro blk
   have h1 : lcRunChordsWorkSpace S = (10 * S + 11) + ((21 * S + 4) + (2 * S +
       (blk + (blk + (blk + (blk + (20 * S + 37))))))) := by
-    unfold lcRunChordsWorkSpace blk lcRunChordPieceBlockSpace; omega
+    unfold lcRunChordsWorkSpace blk lcRunChordPieceBlockSpace; wr_omega
   rw [h1,
     free_peel pWork (10 * S + 11),
     free_peel (pWork + (10 * S + 11)) (21 * S + 4),
@@ -317,14 +317,14 @@ private lemma peel_work_8 (pWork S : ℕ) :
     free_peel (pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk) blk,
     free_peel (pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk) blk,
     free_peel (pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk + blk) blk]
-  have e1 : pWork + (10 * S + 11) = pWork + 10 * S + 11 := by omega
-  have e2 : pWork + (10 * S + 11) + (21 * S + 4) = pWork + 31 * S + 15 := by omega
-  have e3 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S = pWork + 33 * S + 15 := by omega
-  have e4 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk = pWork + 33 * S + 15 + blk := by omega
-  have e5 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk = pWork + 33 * S + 15 + 2 * blk := by omega
-  have e6 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk + blk = pWork + 33 * S + 15 + 3 * blk := by omega
+  have e1 : pWork + (10 * S + 11) = pWork + 10 * S + 11 := by wr_omega
+  have e2 : pWork + (10 * S + 11) + (21 * S + 4) = pWork + 31 * S + 15 := by wr_omega
+  have e3 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S = pWork + 33 * S + 15 := by wr_omega
+  have e4 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk = pWork + 33 * S + 15 + blk := by wr_omega
+  have e5 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk = pWork + 33 * S + 15 + 2 * blk := by wr_omega
+  have e6 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk + blk = pWork + 33 * S + 15 + 3 * blk := by wr_omega
   have e7 : pWork + (10 * S + 11) + (21 * S + 4) + 2 * S + blk + blk + blk + blk = pWork + 181 * S + 87 := by
-    dsimp only [blk, lcRunChordPieceBlockSpace]; omega
+    dsimp only [blk, lcRunChordPieceBlockSpace]; wr_omega
   rw [e7, e6, e5, e4, e3, e2, e1]; ac_rfl
 
 private lemma pack_banks (x : CrossBanksInput) (pBanks pWork S : ℕ) (bp : BanksBufPtrs)
@@ -339,7 +339,7 @@ private lemma pack_banks (x : CrossBanksInput) (pBanks pWork S : ℕ) (bp : Bank
       Assn.list bp.pInR x.inR * Assn.list bp.pInL x.inL *
       Assn.free pWork (10 * S + 11) ≤
       lcBanksOwnPre x pBanks bp * Assn.gc := by
-  have h1 : 10 * S + 11 = S + ((S + 2) + ((S + 2) + (S + (S + (S + ((4 * S + 4) + 3)))))) := by omega
+  have h1 : 10 * S + 11 = S + ((S + 2) + ((S + 2) + (S + (S + (S + ((4 * S + 4) + 3)))))) := by wr_omega
   have hF : Assn.free pWork (10 * S + 11) =
       Assn.free bp.pLOm S * Assn.free bp.pXb (S + 2) * Assn.free bp.pYb (S + 2) *
       Assn.free bp.pInG1 S * Assn.free bp.pInG2 S * Assn.free bp.pOmC S *
@@ -349,22 +349,22 @@ private lemma pack_banks (x : CrossBanksInput) (pBanks pWork S : ℕ) (bp : Bank
       free_peel (pWork + S + (S + 2) + (S + 2) + S) S,
       free_peel (pWork + S + (S + 2) + (S + 2) + S + S) S,
       free_peel (pWork + S + (S + 2) + (S + 2) + S + S + S) (4 * S + 4)]
-    rw [← hbp.1, show bp.pLOm + S = bp.pXb by omega, show bp.pXb + (S + 2) = bp.pYb by omega,
-      show bp.pYb + (S + 2) = bp.pInG1 by omega, show bp.pInG1 + S = bp.pInG2 by omega,
-      show bp.pInG2 + S = bp.pOmC by omega, show bp.pOmC + S = bp.pLam by omega,
-      show bp.pLam + (4 * S + 4) = bp.pBMeta by omega]; ac_rfl
+    rw [← hbp.1, show bp.pLOm + S = bp.pXb by wr_omega, show bp.pXb + (S + 2) = bp.pYb by wr_omega,
+      show bp.pYb + (S + 2) = bp.pInG1 by wr_omega, show bp.pInG1 + S = bp.pInG2 by wr_omega,
+      show bp.pInG2 + S = bp.pOmC by wr_omega, show bp.pOmC + S = bp.pLam by wr_omega,
+      show bp.pLam + (4 * S + 4) = bp.pBMeta by wr_omega]; ac_rfl
   rw [hF]; unfold lcBanksOwnPre
   have hmul := gc_absorb_r (B := Assn.free bp.pBMeta 3) <|
     gc_absorb (gc_absorb (gc_absorb (gc_absorb (gc_absorb (gc_absorb
       (free_shrink (q := bp.pLOm) hOm)
-      (free_shrink (q := bp.pXb) (n := x.inX.length + 2) (cap := S + 2) (by omega)))
-      (free_shrink (q := bp.pYb) (n := x.inY.length + 2) (cap := S + 2) (by omega)))
+      (free_shrink (q := bp.pXb) (n := x.inX.length + 2) (cap := S + 2) (by wr_omega)))
+      (free_shrink (q := bp.pYb) (n := x.inY.length + 2) (cap := S + 2) (by wr_omega)))
       (free_shrink (q := bp.pInG1) hOm))
       (free_shrink (q := bp.pInG2) hOm))
       (free_shrink (q := bp.pOmC) hOm))
       (free_shrink (q := bp.pLam)
         (n := x.inX.length + 2 + x.inR.length + (x.inY.length + 2) + x.inL.length)
-        (cap := 4 * S + 4) (by omega))
+        (cap := 4 * S + 4) (by wr_omega))
   exact (gc_absorb_l hmul).trans_eq (by ac_rfl)
 
 private lemma pack_paths (x : CrossChordPathsInput) (pPaths pWork S : ℕ) (pp : PathsBufPtrs)
@@ -383,31 +383,31 @@ private lemma pack_paths (x : CrossChordPathsInput) (pPaths pWork S : ℕ) (pp :
       Assn.list pp.pRYbV x.radYb.verts * Assn.list pp.pRYbE x.radYb.edges *
       Assn.free (pWork + 10 * S + 11) (21 * S + 4) ≤
       lcPathsOwnPre x pPaths pp * Assn.gc := by
-  have h1 : 21 * S + 4 = S + ((S + 1) + (S + ((S + 1) + (S + (4 * S + (4 * S + (4 * S + (4 * S + 2)))))))) := by omega
+  have h1 : 21 * S + 4 = S + ((S + 1) + (S + ((S + 1) + (S + (4 * S + (4 * S + (4 * S + (4 * S + 2)))))))) := by wr_omega
   have hF : Assn.free (pWork + 10 * S + 11) (21 * S + 4) =
       (Assn.free pp.pRingM S * Assn.free pp.pArcGV (S + 1) * Assn.free pp.pArcGE S *
       Assn.free pp.pArcWV (S + 1) * Assn.free pp.pArcWE S) *
       (Assn.free pp.pW1V x.capW1V * Assn.free pp.pW1E x.capW1E *
       Assn.free pp.pW2V x.capW2V * Assn.free pp.pW2E x.capW2E * Assn.free pp.pPLen 2) := by
     rw [h1, ← hpp.1, free_peel pp.pRingM S,
-      show pp.pRingM + S = pp.pArcGV by omega, free_peel pp.pArcGV (S + 1),
-      show pp.pArcGV + (S + 1) = pp.pArcGE by omega, free_peel pp.pArcGE S,
-      show pp.pArcGE + S = pp.pArcWV by omega, free_peel pp.pArcWV (S + 1),
-      show pp.pArcWV + (S + 1) = pp.pArcWE by omega, free_peel pp.pArcWE S,
-      show pp.pArcWE + S = pp.pW1V by omega, free_peel pp.pW1V (4 * S),
-      show pp.pW1V + 4 * S = pp.pW1E by omega, free_peel pp.pW1E (4 * S),
-      show pp.pW1E + 4 * S = pp.pW2V by omega, free_peel pp.pW2V (4 * S),
-      show pp.pW2V + 4 * S = pp.pW2E by omega, free_peel pp.pW2E (4 * S),
-      show pp.pW2E + 4 * S = pp.pPLen by omega, hcaps.1, hcaps.2.1, hcaps.2.2.1, hcaps.2.2.2]
+      show pp.pRingM + S = pp.pArcGV by wr_omega, free_peel pp.pArcGV (S + 1),
+      show pp.pArcGV + (S + 1) = pp.pArcGE by wr_omega, free_peel pp.pArcGE S,
+      show pp.pArcGE + S = pp.pArcWV by wr_omega, free_peel pp.pArcWV (S + 1),
+      show pp.pArcWV + (S + 1) = pp.pArcWE by wr_omega, free_peel pp.pArcWE S,
+      show pp.pArcWE + S = pp.pW1V by wr_omega, free_peel pp.pW1V (4 * S),
+      show pp.pW1V + 4 * S = pp.pW1E by wr_omega, free_peel pp.pW1E (4 * S),
+      show pp.pW1E + 4 * S = pp.pW2V by wr_omega, free_peel pp.pW2V (4 * S),
+      show pp.pW2V + 4 * S = pp.pW2E by wr_omega, free_peel pp.pW2E (4 * S),
+      show pp.pW2E + 4 * S = pp.pPLen by wr_omega, hcaps.1, hcaps.2.1, hcaps.2.2.1, hcaps.2.2.2]
     ac_rfl
   rw [hF]; unfold lcPathsOwnPre
   have hmul := gc_absorb_r (B := Assn.free pp.pW1V x.capW1V * Assn.free pp.pW1E x.capW1E *
       Assn.free pp.pW2V x.capW2V * Assn.free pp.pW2E x.capW2E * Assn.free pp.pPLen 2) <|
     gc_absorb (gc_absorb (gc_absorb (gc_absorb
       (free_shrink (q := pp.pRingM) hnG)
-      (free_shrink (q := pp.pArcGV) (n := x.Ci.verts.length + 1) (cap := S + 1) (by omega)))
+      (free_shrink (q := pp.pArcGV) (n := x.Ci.verts.length + 1) (cap := S + 1) (by wr_omega)))
       (free_shrink (q := pp.pArcGE) hCi))
-      (free_shrink (q := pp.pArcWV) (n := x.Ci.verts.length + 1) (cap := S + 1) (by omega)))
+      (free_shrink (q := pp.pArcWV) (n := x.Ci.verts.length + 1) (cap := S + 1) (by wr_omega)))
       (free_shrink (q := pp.pArcWE) hCi)
   exact (gc_absorb_l hmul).trans_eq (by ac_rfl)
 
@@ -419,8 +419,8 @@ private lemma pack_rails (railA railB : Path) (fRect pRails pWork S : ℕ) (rp :
       Assn.list rp.pRbV railB.verts * Assn.list rp.pRbE railB.edges *
       Assn.free (pWork + 31 * S + 15) (2 * S) ≤
       lcRailsOwnPre railA railB fRect pRails rp * Assn.gc := by
-  rw [show 2 * S = S + S by omega, free_peel (pWork + 31 * S + 15) S S,
-    ← hrp.1, show rp.pRbRV + S = rp.pRbRE by omega]
+  rw [show 2 * S = S + S by wr_omega, free_peel (pWork + 31 * S + 15) S S,
+    ← hrp.1, show rp.pRbRV + S = rp.pRbRE by wr_omega]
   unfold lcRailsOwnPre
   have hmul := gc_absorb (free_shrink (q := rp.pRbRV) hV) (free_shrink (q := rp.pRbRE) hE)
   exact (gc_absorb_l hmul).trans_eq (by ac_rfl)
@@ -434,11 +434,11 @@ private lemma pack_piece (x : TracePeelChordInput) (pDesc base S : ℕ)
       Assn.free base (lcRunChordPieceBlockSpace S) ≤
       lcPieceBufOwnPre x pDesc b * Assn.gc * $ (-(2 * x.M.F : ℤ)) := by
   intro b
-  set tr := tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
+  wr_set tr := tracePathDet x.P (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
     (fun e => x.edgeCellTab.getD e 0) (chordLookup10 x.chordTab)
-  set i1 := x.Ω.idxOf (tr.2.getD 0 0)
-  set i2 := x.Ω.idxOf (tr.2.getLastD 0)
-  set cycLen := tr.1.length + (i1 + x.Ω.length - i2) % x.Ω.length
+  wr_set i1 := x.Ω.idxOf (tr.2.getD 0 0)
+  wr_set i2 := x.Ω.idxOf (tr.2.getLastD 0)
+  wr_set cycLen := tr.1.length + (i1 + x.Ω.length - i2) % x.Ω.length
   have hPhiLe : tr.1.length ≤ x.P.verts.length := by
     simp only [tr, tracePathDet, List.length_map, List.length_range]
     exact Nat.le_trans (Nat.sub_le _ _) ((List.length_filter_le _ _).trans (by simp))
@@ -446,12 +446,12 @@ private lemma pack_piece (x : TracePeelChordInput) (pDesc base S : ℕ)
     by_cases h0 : x.Ω.length = 0
     · have hnil : x.Ω = [] := List.eq_nil_of_length_eq_zero h0
       simp [i1, i2, hnil]
-    · exact Nat.le_of_lt (Nat.mod_lt _ (by omega))
-  have hCycLe : cycLen ≤ 8 * S + 4 := by dsimp only [cycLen]; omega
+    · exact Nat.le_of_lt (Nat.mod_lt _ (by wr_omega))
+  have hCycLe : cycLen ≤ 8 * S + 4 := by dsimp only [cycLen]; wr_omega
   have hBlk : lcRunChordPieceBlockSpace S =
       4 * S + (4 * S + ((4 * S + 4) + ((8 * S + 4) + (S + (2 * S + ((8 * S + 4) +
         (S + (S + (S + (S + (S + (S + 6)))))))))))) := by
-    unfold lcRunChordPieceBlockSpace; omega
+    unfold lcRunChordPieceBlockSpace; wr_omega
   have hFreeEq : Assn.free base (lcRunChordPieceBlockSpace S) =
       Assn.free b.pPhi (4 * S) * Assn.free b.pNds (4 * S) * Assn.free b.pRing (4 * S + 4) *
       Assn.free b.pCyc (8 * S + 4) * Assn.free b.pOnC S * Assn.free b.pTank (2 * S) *
@@ -465,26 +465,26 @@ private lemma pack_piece (x : TracePeelChordInput) (pDesc base S : ℕ)
         b.pNT0 = base + 33 * S + 12 ∧ b.pNT1 = base + 34 * S + 12 ∧
         b.pNT2 = base + 35 * S + 12 ∧ b.pNLab = base + 36 * S + 12 ∧
         b.pMeta = base + 37 * S + 12 := by
-      dsimp only [b, lcRunChordPieceBufPtrs]; omega
+      dsimp only [b, lcRunChordPieceBufPtrs]; wr_omega
     rw [hBlk, ← hb.1, free_peel b.pPhi (4 * S),
-      show b.pPhi + 4 * S = b.pNds by omega, free_peel b.pNds (4 * S),
-      show b.pNds + 4 * S = b.pRing by omega, free_peel b.pRing (4 * S + 4),
-      show b.pRing + (4 * S + 4) = b.pCyc by omega, free_peel b.pCyc (8 * S + 4),
-      show b.pCyc + (8 * S + 4) = b.pOnC by omega, free_peel b.pOnC S,
-      show b.pOnC + S = b.pTank by omega, free_peel b.pTank (2 * S),
-      show b.pTank + 2 * S = b.pCycA by omega, free_peel b.pCycA (8 * S + 4),
-      show b.pCycA + (8 * S + 4) = b.pKept by omega, free_peel b.pKept S,
-      show b.pKept + S = b.pOTN by omega, free_peel b.pOTN S,
-      show b.pOTN + S = b.pNT0 by omega, free_peel b.pNT0 S,
-      show b.pNT0 + S = b.pNT1 by omega, free_peel b.pNT1 S,
-      show b.pNT1 + S = b.pNT2 by omega, free_peel b.pNT2 S,
-      show b.pNT2 + S = b.pNLab by omega, free_peel b.pNLab S,
-      show b.pNLab + S = b.pMeta by omega]
+      show b.pPhi + 4 * S = b.pNds by wr_omega, free_peel b.pNds (4 * S),
+      show b.pNds + 4 * S = b.pRing by wr_omega, free_peel b.pRing (4 * S + 4),
+      show b.pRing + (4 * S + 4) = b.pCyc by wr_omega, free_peel b.pCyc (8 * S + 4),
+      show b.pCyc + (8 * S + 4) = b.pOnC by wr_omega, free_peel b.pOnC S,
+      show b.pOnC + S = b.pTank by wr_omega, free_peel b.pTank (2 * S),
+      show b.pTank + 2 * S = b.pCycA by wr_omega, free_peel b.pCycA (8 * S + 4),
+      show b.pCycA + (8 * S + 4) = b.pKept by wr_omega, free_peel b.pKept S,
+      show b.pKept + S = b.pOTN by wr_omega, free_peel b.pOTN S,
+      show b.pOTN + S = b.pNT0 by wr_omega, free_peel b.pNT0 S,
+      show b.pNT0 + S = b.pNT1 by wr_omega, free_peel b.pNT1 S,
+      show b.pNT1 + S = b.pNT2 by wr_omega, free_peel b.pNT2 S,
+      show b.pNT2 + S = b.pNLab by wr_omega, free_peel b.pNLab S,
+      show b.pNLab + S = b.pMeta by wr_omega]
     ac_rfl
   have hTank : Assn.free b.pTank (2 * S) ≤
       (Assn.tank b.pTank (x.M.F + x.M.F + x.rTank) * $ (-(2 * x.M.F : ℤ))) * Assn.gc := by
-    rw [hr, show x.M.F + x.M.F = 2 * x.M.F by omega]
-    have h1 := free_shrink (q := b.pTank) (n := 2 * x.M.F) (cap := 2 * S) (by omega)
+    rw [hr, show x.M.F + x.M.F = 2 * x.M.F by wr_omega]
+    have h1 := free_shrink (q := b.pTank) (n := 2 * x.M.F) (cap := 2 * S) (by wr_omega)
     rw [free_to_tank_neg b.pTank (2 * x.M.F)] at h1
     refine h1.trans_eq ?_; push_cast; ac_rfl
   rw [hFreeEq]; dsimp only [lcPieceBufOwnPre]
@@ -509,12 +509,12 @@ private lemma pack_ro (capFlat pRingOut pWork S : ℕ) (ro : RingOutBufPtrs)
       Assn.free (pWork + 181 * S + 87) (20 * S + 37) =
       lcRingOutOwnPre capFlat pRingOut ro := by
   unfold lcRingOutOwnPre
-  rw [← hro.1, show 20 * S + 37 = 12 + (8 + (13 + (20 * S + 4))) by omega,
+  rw [← hro.1, show 20 * S + 37 = 12 + (8 + (13 + (20 * S + 4))) by wr_omega,
     free_peel ro.pIdx12 12,
-    show ro.pIdx12 + 12 = ro.pCorners by omega, free_peel ro.pCorners 8,
-    show ro.pCorners + 8 = ro.pOffs by omega, free_peel ro.pOffs 13,
-    show ro.pOffs + 13 = ro.pFlat by omega, free_peel ro.pFlat (20 * S),
-    show ro.pFlat + 20 * S = ro.pGlue by omega, hcap]
+    show ro.pIdx12 + 12 = ro.pCorners by wr_omega, free_peel ro.pCorners 8,
+    show ro.pCorners + 8 = ro.pOffs by wr_omega, free_peel ro.pOffs 13,
+    show ro.pOffs + 13 = ro.pFlat by wr_omega, free_peel ro.pFlat (20 * S),
+    show ro.pFlat + 20 * S = ro.pGlue by wr_omega, hcap]
   ac_rfl
 
 private lemma copy_slots_extract (u : LcRunSphereChordsInput) (pBuf : ℕ)
@@ -685,9 +685,9 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
   dsimp only [lcRunSphereChordsSpace, lcRunSphereChordsCopySpace, lcRunChordsWorkSpace] at hpBuf
   have gCr : ∀ i (hi : i < u.dCrop.length), u.dCrop[i]! = u.dCrop[i] := fun i hi => getElem!_pos _ i hi
   have gRc : ∀ i (hi : i < u.dRect.length), u.dRect[i]! = u.dRect[i] := fun i hi => getElem!_pos _ i hi
-  have hCr26' : u.dCrop[26]'(by omega) = u.g := by rw [← gCr 26 (by omega)]; exact hCr26
-  have hRc2' : u.dRect[2]'(by omega) = pSelAll := by rw [← gRc 2 (by omega)]; exact hRc2
-  have hRc3' : u.dRect[3]'(by omega) = pRailsS := by rw [← gRc 3 (by omega)]; exact hRc3
+  have hCr26' : u.dCrop[26]'(by wr_omega) = u.g := by rw [← gCr 26 (by wr_omega)]; exact hCr26
+  have hRc2' : u.dRect[2]'(by wr_omega) = pSelAll := by rw [← gRc 2 (by wr_omega)]; exact hRc2
+  have hRc3' : u.dRect[3]'(by wr_omega) = pRailsS := by rw [← gRc 3 (by wr_omega)]; exact hRc3
   unfold lcRunSphereChordsRO
   sep_apply (show Assn.free pBuf (lcRunSphereChordsSpace u.S) =
       Assn.free pBuf (lcRunSphereChordsCopySpace u.S) *
@@ -696,12 +696,12 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
       Assn.free (pBuf + 24 + 14 * u.S + 137) (lcRunChordsWorkSpace u.S) by
     unfold lcRunSphereChordsSpace lcRunSphereChordsCopySpace
     rw [show 24 + 14 * u.S + 137 + lcRunChordsWorkSpace u.S =
-        (24 + 14 * u.S) + (51 + (86 + lcRunChordsWorkSpace u.S)) by omega,
+        (24 + 14 * u.S) + (51 + (86 + lcRunChordsWorkSpace u.S)) by wr_omega,
       free_peel pBuf (24 + 14 * u.S),
-      show pBuf + (24 + 14 * u.S) = pBuf + 24 + 14 * u.S by omega,
+      show pBuf + (24 + 14 * u.S) = pBuf + 24 + 14 * u.S by wr_omega,
       free_peel (pBuf + 24 + 14 * u.S) 51,
       free_peel (pBuf + 24 + 14 * u.S + 51) 86,
-      show pBuf + 24 + 14 * u.S + 51 + 86 = pBuf + 24 + 14 * u.S + 137 by omega]
+      show pBuf + 24 + 14 * u.S + 51 + 86 = pBuf + 24 + 14 * u.S + 137 by wr_omega]
     ac_rfl)
   -- Read g, pSelAll, pRailsS and compute buffer addresses
   sep_step; rw [hCr26'] at hg; subst g
@@ -712,9 +712,9 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
   sep_step; subst pDescBuf
   sep_step; subst pWork
   have hpCpBuf : pBuf + lcRunSphereChordsCopySpace u.S < 2 ^ w := by
-    unfold lcRunSphereChordsCopySpace; omega
+    unfold lcRunSphereChordsCopySpace; wr_omega
   have hpWkBuf : pBuf + 24 + 14 * u.S + 137 + lcRunChordsWorkSpace u.S < 2 ^ w := by
-    unfold lcRunChordsWorkSpace; omega
+    unfold lcRunChordsWorkSpace; wr_omega
   have hRAv' : (u.rails_S.getD (2 + (3 * u.n + 2)) ⟨[], []⟩).verts.length ≤ u.S := by
     rw [hRA]; exact hRAv
   have hRAe' : (u.rails_S.getD (2 + (3 * u.n + 2)) ⟨[], []⟩).edges.length ≤ u.S := by
@@ -725,7 +725,7 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
     rw [hRB]; exact hRBe
   -- Call 1: lcRunSphereChordsCopy
   sep_step from u.toCopy
-  set copyMeta := lcRunChordsCopyMeta u.toCopy
+  wr_set copyMeta := lcRunChordsCopyMeta u.toCopy
   have hCmL : copyMeta.length = 24 := by
     simp [copyMeta, lcRunChordsCopyMeta, lcRunChordsPartIdxs]
   have hCm10 : copyMeta[10]! = u.x.paths.Ci.verts.length := by
@@ -762,9 +762,9 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
     hpCyl hpCr hpRc hpRf hpPrep hpSel hpRlS hpBuf h8n hw181 hSelL hRlL hn10
   -- Pack the 10 `lc*OwnPre` bundles for Call 4 (`lcBuildChordPieces`)
   unfold lcRunChordsDescBOut
-  set pDB := pBuf + 24 + 14 * u.S
-  set pWk := pDB + 137
-  set ptrs := lcRunChordsBuildPtrs
+  wr_set pDB := pBuf + 24 + 14 * u.S
+  wr_set pWk := pDB + 137
+  wr_set ptrs := lcRunChordsBuildPtrs
     pOmG pInX pInY pInR pInL pAT0 pAT1 pAT2 pALb pChA pRT0 pRT1 pRT2 pRLb pChR
     pPrepBuf pBuf pWk u.nG u.mG u.S
   have hPaVal : lcPathsValid w u.x.paths (pDB + 24) ptrs.pp := hBCPVal.2.1
@@ -781,15 +781,15 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
     show (([u.x.banks.x1] ++ u.x.banks.inX ++ [u.x.banks.xR]) ++ _ ++
       ([u.x.banks.y1] ++ u.x.banks.inY.reverse ++ [u.x.banks.yR]) ++ _).length ≤ 4 * u.S + 4
     simp only [List.length_append, List.length_reverse, List.length_singleton] at hG1 hG2 ⊢
-    omega
+    wr_omega
   have hLamLen : (twoPiecesRDerived (buildChordPiecesTwoR u.x)).2.1.Ω.length ≤ 4 * u.S + 4 := by
     show (([u.x.banks.x1] ++ u.x.banks.inX ++ [u.x.banks.xR]) ++ u.x.banks.inR ++
       ([u.x.banks.y1] ++ u.x.banks.inY.reverse ++ [u.x.banks.yR]).reverse ++ u.x.banks.inL).length ≤
       4 * u.S + 4
-    simp only [List.length_append, List.length_reverse, List.length_singleton]; omega
+    simp only [List.length_append, List.length_reverse, List.length_singleton]; wr_omega
   have hS2V : (twoPiecesRDerived (buildChordPiecesTwoR u.x)).2.2.P.verts.length ≤ 4 * u.S := by
     show u.x.railB.reverse.verts.length ≤ 4 * u.S
-    simp only [Path.reverse, List.length_reverse]; omega
+    simp only [Path.reverse, List.length_reverse]; wr_omega
   -- Box untouched RO atoms during Call 4
   sep_apply (lcSepBox_eq (Assn.list pCyl (encParts u.ls) *
     Assn.list pCropDesc u.dCrop * Assn.list pRectDesc u.dRect * Assn.list pRefDesc u.dRef *
@@ -857,7 +857,7 @@ public theorem lcRunSphereChords_meets {w : ℕ} {p : Program}
     (pDB + 76) (pWk + 33 * u.S + 15) u.S hrW1 hW12.1 hOmC_len hMAS
   sep_apply pack_piece (twoPiecesRDerived (buildChordPiecesTwoR u.x)).2.1
     (pDB + 90) (pWk + 33 * u.S + 15 + lcRunChordPieceBlockSpace u.S) u.S
-    hrS1 (by show u.x.railA.verts.length ≤ 4 * u.S; omega) hLamLen hMRS
+    hrS1 (by show u.x.railA.verts.length ≤ 4 * u.S; wr_omega) hLamLen hMRS
   sep_apply pack_piece (twoPiecesADerived (buildChordPiecesTwoA u.x)).2.2.2.2.2
     (pDB + 104) (pWk + 33 * u.S + 15 + 2 * lcRunChordPieceBlockSpace u.S) u.S
     hrW2 hW12.2 hOmC_len hMAS

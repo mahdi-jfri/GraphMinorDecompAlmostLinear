@@ -30,7 +30,7 @@ section ClCoreProcs
 
 private lemma block_prefix_split_cl (p a b : ℕ) (h : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega, Assn.block_add]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega, Assn.block_add]
 
 private lemma block_zero_cl (p : ℕ) : Assn.block p 0 = 1 := by
   simp only [Assn.block]
@@ -43,7 +43,7 @@ private lemma block_zero_cl (p : ℕ) : Assn.block p 0 = 1 := by
 
 private lemma block_pop_one_cl (p n : ℕ) (h : 0 < n) :
     Assn.block p n = (⨆ w0 : ℕ, Assn.list p [w0]) * Assn.block (p + 1) (n - 1) := by
-  have h1 : n = 1 + (n - 1) := by omega
+  have h1 : n = 1 + (n - 1) := by wr_omega
   conv_lhs => rw [h1, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -63,15 +63,15 @@ private lemma block_pop_one_cl (p n : ℕ) (h : 0 < n) :
 private lemma idxOf_eq_length_iff_not_mem {xs : List ℕ} {x : ℕ} :
     xs.idxOf x = xs.length ↔ x ∉ xs := by
   constructor
-  · intro heq hmem; have := List.idxOf_lt_length_iff.mpr hmem; omega
+  · intro heq hmem; have := List.idxOf_lt_length_iff.mpr hmem; wr_omega
   · intro hnot
     have hle := List.idxOf_le_length (l := xs) (a := x)
     have hnotlt : ¬ xs.idxOf x < xs.length := fun h => hnot (List.idxOf_lt_length_iff.mp h)
-    omega
+    wr_omega
 
 private lemma more_zero_iff {a b la lb : ℕ} (ha : a ≤ la) (hb : b ≤ lb) :
     (if a < la then 1 else 0) + (if b < lb then 1 else 0) = 0 ↔ a = la ∧ b = lb := by
-  by_cases h1 : a < la <;> by_cases h2 : b < lb <;> simp [h1, h2] <;> omega
+  by_cases h1 : a < la <;> by_cases h2 : b < lb <;> simp [h1, h2] <;> wr_omega
 
 private lemma bool_nat_eq_iff {p q : Prop} [Decidable p] [Decidable q]
     (h : (if p then (1 : ℕ) else 0) = if q then 1 else 0) : p ↔ q := by
@@ -92,8 +92,8 @@ private lemma idxOf_le_of_getElem_cl {l : List ℕ} {i : ℕ} {x : ℕ}
       by_cases hax : a = x
       · subst hax; simp [List.idxOf_cons_self]
       · rw [List.idxOf_cons_ne t (by exact fun he => hax he)]
-        have := ih (by omega) h
-        omega
+        have := ih (by wr_omega) h
+        wr_omega
 
 lemma assn_encodeClEntry_split {c ell : ℕ} {q : ℕ × FinGraph} (p : ℕ)
     (hcard : q.2.verts.card ≤ clMaxVerts c ell) :
@@ -107,10 +107,10 @@ lemma assn_encodeClEntry_split {c ell : ℕ} {q : ℕ × FinGraph} (p : ℕ)
   have hlen_s : (q.2.verts.sort (· ≤ ·)).length = q.2.verts.card := Finset.length_sort _
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_replicate,
     Nat.zero_add, hlen_s]
-  have hadd1 : p + (1 + 1) = p + 2 := by omega
-  have hadd2 : p + (1 + 1) + q.2.verts.card = p + 2 + q.2.verts.card := by omega
+  have hadd1 : p + (1 + 1) = p + 2 := by wr_omega
+  have hadd2 : p + (1 + 1) + q.2.verts.card = p + 2 + q.2.verts.card := by wr_omega
   have hadd3 : p + (1 + 1 + (q.2.verts.card + (clMaxVerts c ell - q.2.verts.card))) =
-      p + 2 + clMaxVerts c ell := by omega
+      p + 2 + clMaxVerts c ell := by wr_omega
   rw [hadd1, hadd2, hadd3]
   ac_rfl
 
@@ -152,10 +152,10 @@ theorem clIdxOf_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (fun st => xs.length - st.1)
     from (0, 0)
     with ⟨i, v0⟩
-  · have hi_lt : i < xs.length := by omega
+  · have hi_lt : i < xs.length := by wr_omega
     have hpa_i : pa + i < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_lt : i + 1 < 2 ^ ws := by omega
+      have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
     sep_step -- v := mem[pa + i]
     sep_step -- if v == x
     · have hget : xs[i]'hi_lt = x := hcond_1
@@ -164,11 +164,11 @@ theorem clIdxOf_meets {ws : ℕ} {prog : Program} {f : ℕ}
         have hlt_idx : xs.idxOf x < xs.length := List.idxOf_lt_length_iff.mpr hmem
         have hge : i ≤ xs.idxOf x := by
           by_contra hlt
-          have hne := hinv_1 (xs.idxOf x) (by omega)
+          have hne := hinv_1 (xs.idxOf x) (by wr_omega)
           rw [List.getD_eq_getElem _ 0 hlt_idx, List.getElem_idxOf hlt_idx] at hne
           exact hne rfl
         have hle : xs.idxOf x ≤ i := idxOf_le_of_getElem_cl hi_lt hget
-        omega
+        wr_omega
       sep_step -- return i
     · have hne_i : xs.getD i 0 ≠ x := by rw [List.getD_eq_getElem _ 0 hi_lt]; exact hcond_1
       sep_step -- skip
@@ -176,12 +176,12 @@ theorem clIdxOf_meets {ws : ℕ} {prog : Program} {f : ℕ}
       intro j hj
       by_cases hji : j = i
       · subst hji; exact hne_i
-      · exact hinv_1 j (by omega)
-  · have hi_eq : i = xs.length := by omega
+      · exact hinv_1 j (by wr_omega)
+  · have hi_eq : i = xs.length := by wr_omega
     have hnot_mem : x ∉ xs := by
       intro hmem
       obtain ⟨j, hj, hget⟩ := List.getElem_of_mem hmem
-      have hne := hinv_1 j (by omega)
+      have hne := hinv_1 j (by wr_omega)
       rw [List.getD_eq_getElem _ 0 hj] at hne
       exact hne hget
     have hidx : xs.length = xs.idxOf x := (idxOf_eq_length_iff_not_mem.mpr hnot_mem).symm
@@ -232,7 +232,7 @@ theorem clSortedDiff_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
   sep_apply (show Assn.block pout cap = ⨆ initO : List ℕ, ⌜initO.length = cap⌝ * Assn.list pout initO from rfl)
   sep_words
   have hcap_end : cap > 0 → pout + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pout) h)
   sep_apply (show Assn.block pout cap = Assn.list pout ([] : List ℕ) * Assn.block (pout + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
   sep_step -- out := 0
@@ -249,20 +249,20 @@ theorem clSortedDiff_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
     with ⟨i, acc, v0, idx0⟩
   · rw [ClSortedDiffInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_lt : i < as.length := by omega
+    have hi_lt : i < as.length := by wr_omega
     have hacc_le : acc.length ≤ i := by
       rw [hacc_eq]; exact le_trans (List.length_filter_le _ _) (by simp)
     have hpa_i : pa + i < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_lt : i + 1 < 2 ^ ws := by omega
+      have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
     have htake : as.take (i + 1) = as.take i ++ [as[i]'hi_lt] := List.take_succ_eq_append_getElem hi_lt
     sep_step -- v := mem[pa + i]
     sep_step from (bs, as[i]'hi_lt) -- idx := idxOfP(pb, lb, v)
     sep_step -- if idx == lb
     · have hnot_bs : as[i]'hi_lt ∉ bs := idxOf_eq_length_iff_not_mem.mp (by rw [← hidx_1]; exact hcond_1)
-      have hrem_pos : 0 < cap - acc.length := by omega
-      have hpout_lt : pout + acc.length < 2 ^ ws := by have := hcap_end (by omega); omega
-      have hacc1_lt : acc.length + 1 < 2 ^ ws := by omega
+      have hrem_pos : 0 < cap - acc.length := by wr_omega
+      have hpout_lt : pout + acc.length < 2 ^ ws := by have := hcap_end (by wr_omega); wr_omega
+      have hacc1_lt : acc.length + 1 < 2 ^ ws := by wr_omega
       sep_apply (block_pop_one_cl (pout + acc.length) (cap - acc.length) hrem_pos)
       sep_step -- seq_assoc
       sep_step -- mem[pout + out] := v
@@ -274,7 +274,7 @@ theorem clSortedDiff_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       sep_step -- out := out + 1
       have hinv_next : ClSortedDiffInv as bs (i + 1) (acc ++ [as[i]'hi_lt]) := by
         rw [ClSortedDiffInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rw [htake, List.filter_append, ← hacc_eq]
         simp [hnot_bs]
       have hsc_eq : (stepC : ℤ) = Tidx bs.length + 60 := by rw [← hsc_def]; push_cast; ring
@@ -284,14 +284,14 @@ theorem clSortedDiff_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       sep_step -- skip
       have hinv_next : ClSortedDiffInv as bs (i + 1) acc := by
         rw [ClSortedDiffInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rw [htake, List.filter_append, ← hacc_eq]
         simp [hmem_bs]
       have hsc_eq : (stepC : ℤ) = Tidx bs.length + 60 := by rw [← hsc_def]; push_cast; ring
       sep_step -- i := i + 1
   · rw [ClSortedDiffInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_eq : i = as.length := by omega
+    have hi_eq : i = as.length := by wr_omega
     rw [hi_eq, List.take_length] at hacc_eq
     subst acc
     sep_step -- return out
@@ -376,7 +376,7 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_apply (show Assn.block pout cap = ⨆ initO : List ℕ, ⌜initO.length = cap⌝ * Assn.list pout initO from rfl)
   sep_words
   have hcap_end : cap > 0 → pout + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pout) h)
   sep_apply (show Assn.block pout cap = Assn.list pout ([] : List ℕ) * Assn.block (pout + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
   sep_step -- i := 0
@@ -386,7 +386,7 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_step -- m2 := 0 < lb
   subst m1; subst m2
   have hm0_lt : (if 0 < as.length then 1 else 0) + (if 0 < bs.length then 1 else 0) < 2 ^ ws := by
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   sep_step -- more := m1 + m2
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ × ℕ × ℕ × ℕ =>
     (⟨[pa, as.length, pb, bs.length, pout, st.1, st.2.1, st.2.2.2.2.2.1.length,
@@ -404,15 +404,15 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rw [ClSortedUnion2Inv_def] at hinv
     rcases hinv with ⟨hi_le, hj_le, hmore_le, hacc_le, hmore_iff, hmerge_eq⟩
     have hnot_done : ¬ (i = as.length ∧ j = bs.length) := by
-      intro h; have := hmore_iff.mpr h; omega
-    have hrem_cap : 0 < cap - acc.length := by omega
-    have hpout_lt : pout + acc.length < 2 ^ ws := by have := hcap_end (by omega); omega
-    have hacc1_lt : acc.length + 1 < 2 ^ ws := by omega
+      intro h; have := hmore_iff.mpr h; wr_omega
+    have hrem_cap : 0 < cap - acc.length := by wr_omega
+    have hpout_lt : pout + acc.length < 2 ^ ws := by have := hcap_end (by wr_omega); wr_omega
+    have hacc1_lt : acc.length + 1 < 2 ^ ws := by wr_omega
     sep_step -- if i == la
-    · have hj_lt : j < bs.length := by omega
-      have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-      have hj1_lt : j + 1 < 2 ^ ws := by omega
-      have hdrop_a : as.drop i = [] := List.drop_eq_nil_iff.mpr (by omega)
+    · have hj_lt : j < bs.length := by wr_omega
+      have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hj1_lt : j + 1 < 2 ^ ws := by wr_omega
+      have hdrop_a : as.drop i = [] := List.drop_eq_nil_iff.mpr (by wr_omega)
       have hdrop_b : bs.drop j = bs[j]'hj_lt :: bs.drop (j + 1) := List.drop_eq_getElem_cons hj_lt
       sep_apply (block_pop_one_cl (pout + acc.length) (cap - acc.length) hrem_cap)
       sep_step -- seq_assoc
@@ -434,19 +434,19 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- m2 := j + 1 < lb
       subst m1; subst m2
       have hm_lt : (if i < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0) < 2 ^ ws := by
-        split_ifs <;> omega
+        split_ifs <;> wr_omega
       have hinv' : ClSortedUnion2Inv as bs i (j + 1) ((if i < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0))
           (acc ++ [bs[j]'hj_lt]) := by
         rw [ClSortedUnion2Inv_def]
-        exact ⟨by omega, by omega, by split_ifs <;> omega, by simp; omega,
-          more_zero_iff (by omega) (by omega), hmerge_next⟩
+        exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp; wr_omega,
+          more_zero_iff (by wr_omega) (by wr_omega), hmerge_next⟩
       sep_step -- more := m1 + m2
-    · have hi_lt : i < as.length := by omega
-      have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-      have hi1_lt : i + 1 < 2 ^ ws := by omega
+    · have hi_lt : i < as.length := by wr_omega
+      have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
       have hdrop_a : as.drop i = as[i]'hi_lt :: as.drop (i + 1) := List.drop_eq_getElem_cons hi_lt
       sep_step -- if j == lb
-      · have hdrop_b : bs.drop j = [] := List.drop_eq_nil_iff.mpr (by omega)
+      · have hdrop_b : bs.drop j = [] := List.drop_eq_nil_iff.mpr (by wr_omega)
         sep_apply (block_pop_one_cl (pout + acc.length) (cap - acc.length) hrem_cap)
         sep_step -- seq_assoc
         sep_step -- v := mem[pa + i]
@@ -467,16 +467,16 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- m2 := j < lb
         subst m1; subst m2
         have hm_lt : (if i + 1 < as.length then 1 else 0) + (if j < bs.length then 1 else 0) < 2 ^ ws := by
-          split_ifs <;> omega
+          split_ifs <;> wr_omega
         have hinv' : ClSortedUnion2Inv as bs (i + 1) j ((if i + 1 < as.length then 1 else 0) + (if j < bs.length then 1 else 0))
             (acc ++ [as[i]'hi_lt]) := by
           rw [ClSortedUnion2Inv_def]
-          exact ⟨by omega, by omega, by split_ifs <;> omega, by simp; omega,
-            more_zero_iff (by omega) (by omega), hmerge_next⟩
+          exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp; wr_omega,
+            more_zero_iff (by wr_omega) (by wr_omega), hmerge_next⟩
         sep_step -- more := m1 + m2
-      · have hj_lt : j < bs.length := by omega
-        have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-        have hj1_lt : j + 1 < 2 ^ ws := by omega
+      · have hj_lt : j < bs.length := by wr_omega
+        have hpb_j : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+        have hj1_lt : j + 1 < 2 ^ ws := by wr_omega
         have hdrop_b : bs.drop j = bs[j]'hj_lt :: bs.drop (j + 1) := List.drop_eq_getElem_cons hj_lt
         sep_step -- seq_assoc
         sep_step -- va := mem[pa + i]
@@ -501,12 +501,12 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_step -- m2 := j < lb
           subst m1; subst m2
           have hm_lt : (if i + 1 < as.length then 1 else 0) + (if j < bs.length then 1 else 0) < 2 ^ ws := by
-            split_ifs <;> omega
+            split_ifs <;> wr_omega
           have hinv' : ClSortedUnion2Inv as bs (i + 1) j ((if i + 1 < as.length then 1 else 0) + (if j < bs.length then 1 else 0))
               (acc ++ [as[i]'hi_lt]) := by
             rw [ClSortedUnion2Inv_def]
-            exact ⟨by omega, by omega, by split_ifs <;> omega, by simp; omega,
-              more_zero_iff (by omega) (by omega), hmerge_next⟩
+            exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp; wr_omega,
+              more_zero_iff (by wr_omega) (by wr_omega), hmerge_next⟩
           sep_step -- more := m1 + m2
         · sep_step -- if vb < va
           · sep_step -- seq_assoc
@@ -519,7 +519,7 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_step -- seq_assoc
             sep_step -- out := out + 1
             sep_step -- j := j + 1
-            have hnot_lt : ¬ as[i]'hi_lt < bs[j]'hj_lt := by omega
+            have hnot_lt : ¬ as[i]'hi_lt < bs[j]'hj_lt := by wr_omega
             have hmerge_next : (acc ++ [bs[j]'hj_lt]) ++ sortedMerge (as.drop i) (bs.drop (j + 1)) = sortedMerge as bs := by
               rw [← hmerge_eq, hdrop_a, hdrop_b, sortedMerge_cons_cons]
               simp only [hnot_lt, hcond_4, ↓reduceIte, List.append_assoc, List.singleton_append]
@@ -527,12 +527,12 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_step -- m2 := j + 1 < lb
             subst m1; subst m2
             have hm_lt : (if i < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0) < 2 ^ ws := by
-              split_ifs <;> omega
+              split_ifs <;> wr_omega
             have hinv' : ClSortedUnion2Inv as bs i (j + 1) ((if i < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0))
                 (acc ++ [bs[j]'hj_lt]) := by
               rw [ClSortedUnion2Inv_def]
-              exact ⟨by omega, by omega, by split_ifs <;> omega, by simp; omega,
-                more_zero_iff (by omega) (by omega), hmerge_next⟩
+              exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp; wr_omega,
+                more_zero_iff (by wr_omega) (by wr_omega), hmerge_next⟩
             sep_step -- more := m1 + m2
           · sep_step -- seq_assoc
             sep_step -- mem[pout + out] := va
@@ -546,8 +546,8 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_step -- seq_assoc
             sep_step -- i := i + 1
             sep_step -- j := j + 1
-            have hnot_lt1 : ¬ as[i]'hi_lt < bs[j]'hj_lt := by omega
-            have hnot_lt2 : ¬ bs[j]'hj_lt < as[i]'hi_lt := by omega
+            have hnot_lt1 : ¬ as[i]'hi_lt < bs[j]'hj_lt := by wr_omega
+            have hnot_lt2 : ¬ bs[j]'hj_lt < as[i]'hi_lt := by wr_omega
             have hmerge_next : (acc ++ [as[i]'hi_lt]) ++ sortedMerge (as.drop (i + 1)) (bs.drop (j + 1)) = sortedMerge as bs := by
               rw [← hmerge_eq, hdrop_a, hdrop_b, sortedMerge_cons_cons]
               simp only [hnot_lt1, hnot_lt2, ↓reduceIte, List.append_assoc, List.singleton_append]
@@ -555,12 +555,12 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_step -- m2 := j + 1 < lb
             subst m1; subst m2
             have hm_lt : (if i + 1 < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0) < 2 ^ ws := by
-              split_ifs <;> omega
+              split_ifs <;> wr_omega
             have hinv' : ClSortedUnion2Inv as bs (i + 1) (j + 1) ((if i + 1 < as.length then 1 else 0) + (if j + 1 < bs.length then 1 else 0))
                 (acc ++ [as[i]'hi_lt]) := by
               rw [ClSortedUnion2Inv_def]
-              exact ⟨by omega, by omega, by split_ifs <;> omega, by simp; omega,
-                more_zero_iff (by omega) (by omega), hmerge_next⟩
+              exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp; wr_omega,
+                more_zero_iff (by wr_omega) (by wr_omega), hmerge_next⟩
             sep_step -- more := m1 + m2
   · rw [ClSortedUnion2Inv_def] at hinv
     rcases hinv with ⟨_, _, _, _, hmore_iff, hmerge_eq⟩
@@ -569,8 +569,8 @@ theorem clSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
     subst acc
     sep_step -- return out
   · rw [ClSortedUnion2Inv_def]
-    exact ⟨by omega, by omega, by split_ifs <;> omega, by simp,
-      more_zero_iff (by omega) (by omega), by simp⟩
+    exact ⟨by wr_omega, by wr_omega, by split_ifs <;> wr_omega, by simp,
+      more_zero_iff (by wr_omega) (by wr_omega), by simp⟩
 
 /-! ### 4. `clListLexLe`: lexicographic comparison of two lists -/
 
@@ -626,20 +626,20 @@ theorem clListLexLe_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, va0, vb0⟩
   · rw [ClListLexLeInv_def] at hinv
     rcases hinv with ⟨hi_a_le, hi_b_le, hpre⟩
-    have hi_a : i < as.length := by omega
+    have hi_a : i < as.length := by wr_omega
     sep_step -- if i == lb
     · have hfalse : ¬ (as = bs ∨ List.Lex (· < ·) as bs) := by
         rw [listLexLe_iff_common_prefix]
         rintro (⟨k, hka, hkb, _, hltk⟩ | ⟨_, hle⟩)
-        · have := hpre k (by omega); omega
-        · omega
+        · have := hpre k (by wr_omega); wr_omega
+        · wr_omega
       have hret : (0 : ℕ) = if (as = bs ∨ List.Lex (· < ·) as bs) then 1 else 0 := by simp only [hfalse, ↓reduceIte]
       sep_step -- return 0
     · sep_step -- skip
-      have hi_b : i < bs.length := by omega
-      have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-      have hpb_i : pb + i < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-      have hi1_lt : i + 1 < 2 ^ ws := by omega
+      have hi_b : i < bs.length := by wr_omega
+      have hpa_i : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hpb_i : pb + i < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
       have hget_a : as.getD i 0 = as[i]'hi_a := List.getD_eq_getElem _ 0 hi_a
       have hget_b : bs.getD i 0 = bs[i]'hi_b := List.getD_eq_getElem _ 0 hi_b
       sep_step -- va := mem[pa + i]
@@ -655,26 +655,26 @@ theorem clListLexLe_meets {ws : ℕ} {prog : Program} {f : ℕ}
             rw [listLexLe_iff_common_prefix]
             rintro (⟨k, _, _, hpk, hltk⟩ | ⟨hpm, _⟩)
             · rcases lt_trichotomy k i with hki | rfl | hik
-              · have := hpre k hki; omega
-              · rw [hget_a, hget_b] at hltk; omega
-              · have := hpk i hik; rw [hget_a, hget_b] at this; omega
-            · have := hpm i (by omega); rw [hget_a, hget_b] at this; omega
+              · have := hpre k hki; wr_omega
+              · rw [hget_a, hget_b] at hltk; wr_omega
+              · have := hpk i hik; rw [hget_a, hget_b] at this; wr_omega
+            · have := hpm i (by wr_omega); rw [hget_a, hget_b] at this; wr_omega
           have hret : (0 : ℕ) = if (as = bs ∨ List.Lex (· < ·) as bs) then 1 else 0 := by simp only [hfalse, ↓reduceIte]
           sep_step -- return 0
         · sep_step -- skip
-          have heq_i : as.getD i 0 = bs.getD i 0 := by rw [hget_a, hget_b]; omega
+          have heq_i : as.getD i 0 = bs.getD i 0 := by rw [hget_a, hget_b]; wr_omega
           have hinv' : ClListLexLeInv as bs (i + 1) := by
             rw [ClListLexLeInv_def]
-            refine ⟨by omega, by omega, fun j hj => ?_⟩
+            refine ⟨by wr_omega, by wr_omega, fun j hj => ?_⟩
             by_cases hji : j = i
             · subst hji; exact heq_i
-            · exact hpre j (by omega)
+            · exact hpre j (by wr_omega)
           sep_step -- i := i + 1
   · rw [ClListLexLeInv_def] at hinv
     rcases hinv with ⟨hi_a_le, hi_b_le, hpre⟩
-    have hi_eq : i = as.length := by omega
+    have hi_eq : i = as.length := by wr_omega
     have htrue : as = bs ∨ List.Lex (· < ·) as bs :=
-      (listLexLe_iff_common_prefix as bs).mpr (Or.inr ⟨fun j hj => hpre j (by omega), by omega⟩)
+      (listLexLe_iff_common_prefix as bs).mpr (Or.inr ⟨fun j hj => hpre j (by wr_omega), by wr_omega⟩)
     have hret : (1 : ℕ) = if (as = bs ∨ List.Lex (· < ·) as bs) then 1 else 0 := by simp only [htrue, ↓reduceIte]
     sep_step -- return 1
 
@@ -748,22 +748,22 @@ theorem clCandLe_meets {ws : ℕ} {prog : Program} {f diffP lexP : ℕ}
   have hlen1 : (encodeClEntry c ell q1).length = clEntryWords c ell := encodeClEntry_length hcard1
   have hlen2 : (encodeClEntry c ell q2).length = clEntryWords c ell := encodeClEntry_length hcard2
   have hp1_end : p1 + clEntryWords c ell ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hlen1]; exact clEntryWords_pos c ell)); omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hlen1]; exact clEntryWords_pos c ell)); wr_omega
   have hp2_end : p2 + clEntryWords c ell ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen2]; exact clEntryWords_pos c ell)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen2]; exact clEntryWords_pos c ell)); wr_omega
   have hscr_end : pscr + 2 * M ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by unfold clCandLeScrWords at h; omega))
-    unfold clCandLeScrWords at h; omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by unfold clCandLeScrWords at h; wr_omega))
+    unfold clCandLeScrWords at h; wr_omega
   have hlen1_gt : 1 < (encodeClEntry c ell q1).length := by
-    rw [hlen1]; unfold clEntryWords; dsimp only; omega
+    rw [hlen1]; unfold clEntryWords; dsimp only; wr_omega
   have hlen2_gt : 1 < (encodeClEntry c ell q2).length := by
-    rw [hlen2]; unfold clEntryWords; dsimp only; omega
+    rw [hlen2]; unfold clEntryWords; dsimp only; wr_omega
   sep_apply (Assn.list_le_block (a := pscr) h)
-  have hp1_1 : p1 + 1 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; omega
-  have hp2_1 : p2 + 1 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; omega
-  have hp1_2 : p1 + 2 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; omega
-  have hp2_2 : p2 + 2 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; omega
-  have hpscr_M : pscr + M < 2 ^ ws := by omega
+  have hp1_1 : p1 + 1 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; wr_omega
+  have hp2_1 : p2 + 1 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; wr_omega
+  have hp1_2 : p1 + 2 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; wr_omega
+  have hp2_2 : p2 + 2 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; wr_omega
+  have hpscr_M : pscr + M < 2 ^ ws := by wr_omega
   sep_step -- d1 := mem[p1]
   sep_step -- d2 := mem[p2]
   have hd1' : d1 = q1.1 := by rw [hd1]; unfold encodeClEntry; simp
@@ -777,11 +777,11 @@ theorem clCandLe_meets {ws : ℕ} {prog : Program} {f diffP lexP : ℕ}
   · sep_step -- skip
     sep_step -- if d2 < d1
     · have hret : (0 : ℕ) = if candLe X q1 q2 then 1 else 0 := by
-        have hfalse : ¬ candLe X q1 q2 := by unfold candLe; omega
+        have hfalse : ¬ candLe X q1 q2 := by unfold candLe; wr_omega
         simp only [hfalse, ↓reduceIte]
       sep_step -- return 0
     · sep_step -- skip
-      have hd_eq : q1.1 = q2.1 := by omega
+      have hd_eq : q1.1 = q2.1 := by wr_omega
       sep_step -- k1 := mem[p1 + 1]
       sep_step -- k2 := mem[p2 + 1]
       have hk1' : k1 = q1.2.verts.card := by rw [hk1]; unfold encodeClEntry; simp
@@ -794,14 +794,14 @@ theorem clCandLe_meets {ws : ℕ} {prog : Program} {f diffP lexP : ℕ}
       sep_apply (assn_encodeClEntry_split p1 hcard1)
       sep_apply (assn_encodeClEntry_split p2 hcard2)
       sep_apply (show Assn.block pscr (clCandLeScrWords M) = Assn.block pscr M * Assn.block (pscr + M) M from by
-        unfold clCandLeScrWords; rw [show 2 * M = M + M by omega, Assn.block_add])
+        unfold clCandLeScrWords; rw [show 2 * M = M + M by wr_omega, Assn.block_add])
       have hlen_x : (X.sort (· ≤ ·)).length = X.card := Finset.length_sort _
       have hlen_v1 : (q1.2.verts.sort (· ≤ ·)).length = q1.2.verts.card := Finset.length_sort _
       have hlen_v2 : (q2.2.verts.sort (· ≤ ·)).length = q2.2.verts.card := Finset.length_sort _
       sep_step from (q1.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), M) -- ly1 := diffP(...)
       sep_step from (q2.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), M) -- ly2 := diffP(...)
-      set y1 := (q1.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
-      set y2 := (q2.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
+      wr_set y1 := (q1.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
+      wr_set y2 := (q2.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
       have hy1_eq : y1 = (q1.2.verts \ X).sort (· ≤ ·) := by
         simp only [y1]; rw [finset_sdiff_sort_eq_filter]; congr 1; ext a; simp
       have hy2_eq : y2 = (q2.2.verts \ X).sort (· ≤ ·) := by
@@ -818,7 +818,7 @@ theorem clCandLe_meets {ws : ℕ} {prog : Program} {f diffP lexP : ℕ}
       sep_apply (show Assn.block (pscr + M) y2.length * Assn.block (pscr + M + y2.length) (M - y2.length) = Assn.block (pscr + M) M from by
         rw [← Assn.block_add, Nat.add_sub_cancel' hy2_le])
       sep_apply (show Assn.block pscr M * Assn.block (pscr + M) M = Assn.block pscr (clCandLeScrWords M) from by
-        unfold clCandLeScrWords; rw [show 2 * M = M + M by omega, Assn.block_add])
+        unfold clCandLeScrWords; rw [show 2 * M = M + M by wr_omega, Assn.block_add])
       sep_apply (assn_encodeClEntry_split p1 hcard1).symm
       sep_apply (assn_encodeClEntry_split p2 hcard2).symm
       have hiff : (y1 = y2 ∨ List.Lex (· < ·) y1 y2) ↔ candLe X q1 q2 := by
@@ -841,7 +841,7 @@ theorem clCandLe_meets {ws : ℕ} {prog : Program} {f diffP lexP : ℕ}
       sep_step -- return res
       dsimp only [M] at hd1z hd2z hlz
       simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-      linarith
+      wr_linarith
 
 /-! ### 6. `clBuildPos`, `clCheckNodup`, `clCheckIsoRow`, `clCheckIsoPerm`, `clFixBndIso` -/
 
@@ -889,7 +889,7 @@ theorem clBuildPos_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
     ⨆ initP : List ℕ, ⌜initP.length = xs.length + ys.length⌝ * Assn.list ppos initP from rfl)
   sep_words
   have hpos_end : 0 < xs.length + ys.length → ppos + (xs.length + ys.length) ≤ 2 ^ ws := fun hp => by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := ppos) h)
   sep_apply (show Assn.block ppos (xs.length + ys.length) =
     Assn.list ppos ([] : List ℕ) * Assn.block (ppos + ([] : List ℕ).length) (xs.length + ys.length - ([] : List ℕ).length) from by simp)
@@ -907,20 +907,20 @@ theorem clBuildPos_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
     with ⟨i, acc, u0, p0⟩
   · rw [ClBuildPosInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_lt : i < xs.length + ys.length := by omega
-    have hacc_len : acc.length = i := by rw [hacc_eq]; simp; omega
-    have hppos_i : ppos + i < 2 ^ ws := by have := hpos_end (by omega); omega
-    have hi1_lt : i + 1 < 2 ^ ws := by omega
-    have htake : (xs ++ ys).take (i + 1) = (xs ++ ys).take i ++ [(xs ++ ys)[i]'(by simp; omega)] :=
-      List.take_succ_eq_append_getElem (by simp; omega)
+    have hi_lt : i < xs.length + ys.length := by wr_omega
+    have hacc_len : acc.length = i := by rw [hacc_eq]; simp; wr_omega
+    have hppos_i : ppos + i < 2 ^ ws := by have := hpos_end (by wr_omega); wr_omega
+    have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
+    have htake : (xs ++ ys).take (i + 1) = (xs ++ ys).take i ++ [(xs ++ ys)[i]'(by simp; wr_omega)] :=
+      List.take_succ_eq_append_getElem (by simp; wr_omega)
     have hsc_eq : (stepC : ℤ) = Tidx vs.length + 65 := by rw [← hsc_def]; push_cast; ring
     sep_step -- if i < lx
-    · have hpx_i : px + i < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-      have hget : xs[i]'hcond_1 = (xs ++ ys)[i]'(by simp; omega) := (List.getElem_append_left hcond_1).symm
+    · have hpx_i : px + i < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hget : xs[i]'hcond_1 = (xs ++ ys)[i]'(by simp; wr_omega) := (List.getElem_append_left hcond_1).symm
       sep_step -- u := mem[px + i]
       sep_step from (vs, xs[i]'hcond_1) -- p := idxOfP(...)
       subst p
-      sep_apply (block_pop_one_cl (ppos + acc.length) (xs.length + ys.length - acc.length) (by omega))
+      sep_apply (block_pop_one_cl (ppos + acc.length) (xs.length + ys.length - acc.length) (by wr_omega))
       sep_step -- mem[ppos + i] := p
       sep_apply (show Assn.list ppos acc * Assn.list (ppos + acc.length) [vs.idxOf (xs[i]'hcond_1)] =
         Assn.list ppos (acc ++ [vs.idxOf (xs[i]'hcond_1)]) from by rw [Assn.list_append])
@@ -929,16 +929,16 @@ theorem clBuildPos_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
           (xs.length + ys.length - (acc ++ [vs.idxOf (xs[i]'hcond_1)]).length) from by
         simp [Nat.add_assoc, Nat.sub_sub])
       have hinv' : ClBuildPosInv vs xs ys (i + 1) (acc ++ [vs.idxOf (xs[i]'hcond_1)]) := by
-        rw [ClBuildPosInv_def]; refine ⟨by omega, ?_⟩
+        rw [ClBuildPosInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [htake, List.map_append, ← hacc_eq, hget]; simp
       sep_step -- i := i + 1
-    · have hj_lt : i - xs.length < ys.length := by omega
-      have hpy_j : py + (i - xs.length) < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-      have hget : ys[i - xs.length]'hj_lt = (xs ++ ys)[i]'(by simp; omega) := (List.getElem_append_right (by omega)).symm
+    · have hj_lt : i - xs.length < ys.length := by wr_omega
+      have hpy_j : py + (i - xs.length) < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hget : ys[i - xs.length]'hj_lt = (xs ++ ys)[i]'(by simp; wr_omega) := (List.getElem_append_right (by wr_omega)).symm
       sep_step -- u := mem[py + (i - lx)]
       sep_step from (vs, ys[i - xs.length]'hj_lt) -- p := idxOfP(...)
       subst p
-      sep_apply (block_pop_one_cl (ppos + acc.length) (xs.length + ys.length - acc.length) (by omega))
+      sep_apply (block_pop_one_cl (ppos + acc.length) (xs.length + ys.length - acc.length) (by wr_omega))
       sep_step -- mem[ppos + i] := p
       sep_apply (show Assn.list ppos acc * Assn.list (ppos + acc.length) [vs.idxOf (ys[i - xs.length]'hj_lt)] =
         Assn.list ppos (acc ++ [vs.idxOf (ys[i - xs.length]'hj_lt)]) from by rw [Assn.list_append])
@@ -947,12 +947,12 @@ theorem clBuildPos_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
           (xs.length + ys.length - (acc ++ [vs.idxOf (ys[i - xs.length]'hj_lt)]).length) from by
         simp [Nat.add_assoc, Nat.sub_sub])
       have hinv' : ClBuildPosInv vs xs ys (i + 1) (acc ++ [vs.idxOf (ys[i - xs.length]'hj_lt)]) := by
-        rw [ClBuildPosInv_def]; refine ⟨by omega, ?_⟩
+        rw [ClBuildPosInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [htake, List.map_append, ← hacc_eq, hget]; simp
       sep_step -- i := i + 1
   · rw [ClBuildPosInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_eq : i = xs.length + ys.length := by omega
+    have hi_eq : i = xs.length + ys.length := by wr_omega
     rw [hi_eq, show xs.length + ys.length = (xs ++ ys).length by simp, List.take_length] at hacc_eq
     subst acc
     sep_apply (show Assn.block (ppos + ((xs ++ ys).map fun u => vs.idxOf u).length)
@@ -999,12 +999,12 @@ theorem clCheckNodup_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
     (fun st => xs.length - st.1)
     from (0, 0, 0)
     with ⟨i, v0, idx0⟩
-  · have hi_lt : i < xs.length := by omega
-    have hppi_i : ppi + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_lt : i + 1 < 2 ^ ws := by omega
+  · have hi_lt : i < xs.length := by wr_omega
+    have hppi_i : ppi + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_lt : i + 1 < 2 ^ ws := by wr_omega
     have hsplit : xs = xs.take i ++ xs.drop i := (List.take_append_drop i xs).symm
-    have htake_len : (xs.take i).length = i := List.length_take_of_le (by omega)
-    have htake_ws : (xs.take i).length + 2 < 2 ^ ws := by omega
+    have htake_len : (xs.take i).length = i := List.length_take_of_le (by wr_omega)
+    have htake_ws : (xs.take i).length + 2 < 2 ^ ws := by wr_omega
     sep_step -- v := mem[ppi + i]
     sep_apply (show Assn.list ppi xs = Assn.list ppi (xs.take i) * Assn.list (ppi + i) (xs.drop i) from by
       conv_lhs => rw [hsplit, Assn.list_append, htake_len])
@@ -1013,12 +1013,12 @@ theorem clCheckNodup_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       conv_rhs => rw [hsplit, Assn.list_append, htake_len])
     have htake_succ : xs.take (i + 1) = xs.take i ++ [xs[i]'hi_lt] :=
       List.take_succ_eq_append_getElem hi_lt
-    have hTle : (Tidx (xs.take i).length : ℤ) ≤ Tidx xs.length := Nat.cast_le.mpr (hidx_mono _ _ (by omega))
+    have hTle : (Tidx (xs.take i).length : ℤ) ≤ Tidx xs.length := Nat.cast_le.mpr (hidx_mono _ _ (by wr_omega))
     have hsc_eq : (stepC : ℤ) = Tidx xs.length + 50 := by rw [← hsc_def]; push_cast; ring
     have hmul : ((xs.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((xs.length : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) := by ring
     have hrem_nn : (0 : ℤ) ≤ ((xs.length : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) := by
-      have : (0 : ℤ) ≤ (xs.length : ℤ) - ((i : ℤ) + 1) := by omega
+      have : (0 : ℤ) ≤ (xs.length : ℤ) - ((i : ℤ) + 1) := by wr_omega
       positivity
     sep_step -- if idx < i
     · have hmem_pre : xs[i]'hi_lt ∈ xs.take i :=
@@ -1032,12 +1032,12 @@ theorem clCheckNodup_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
       sep_step -- return 0
     · sep_step -- skip
       have hnot_pre : xs[i]'hi_lt ∉ xs.take i := by
-        intro hmem; have := List.idxOf_lt_length_iff.mpr hmem; rw [htake_len, ← hidx_1] at this; omega
+        intro hmem; have := List.idxOf_lt_length_iff.mpr hmem; rw [htake_len, ← hidx_1] at this; wr_omega
       have hnd_next : (xs.take (i + 1)).Nodup := by
         rw [htake_succ, List.nodup_append]
         exact ⟨hinv_1, by simp, fun a ha b hb heq => by rw [List.mem_singleton.mp hb] at heq; exact hnot_pre (heq ▸ ha)⟩
       sep_step -- i := i + 1
-  · have hi_eq : i = xs.length := by omega
+  · have hi_eq : i = xs.length := by wr_omega
     rw [hi_eq, List.take_length] at hinv_1
     have hret : (1 : ℕ) = if xs.Nodup then 1 else 0 := by simp only [hinv_1, ↓reduceIte]
     sep_step -- return 1
@@ -1123,22 +1123,22 @@ private lemma pos_idx_lt_and_getElem {X : Finset ℕ} {H : FinGraph} (hb : X ⊆
   intro xList y pos
   have hxy_len : (xList ++ y).length = H.verts.card := by
     simp only [xList, y, List.length_append, Finset.length_sort]
-    have := Finset.card_sdiff_add_card_eq_card hb; omega
+    have := Finset.card_sdiff_add_card_eq_card hb; wr_omega
   have hpos_len : pos.length = H.verts.card := by
     simp only [pos, List.length_map, hxy_len]
   have hmem_u : (xList ++ y).getD a 0 ∈ H.verts.sort (· ≤ ·) := by
-    rw [List.getD_eq_getElem _ 0 (by omega), Finset.mem_sort]
-    have hm := List.getElem_mem (l := xList ++ y) (n := a) (by omega)
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), Finset.mem_sort]
+    have hm := List.getElem_mem (l := xList ++ y) (n := a) (by wr_omega)
     rcases List.mem_append.mp hm with h1 | h2
     · exact hb ((Finset.mem_sort _).mp h1)
     · exact (Finset.mem_sdiff.mp ((Finset.mem_sort _).mp h2)).1
   have hpos_get : pos.getD a 0 = (H.verts.sort (· ≤ ·)).idxOf ((xList ++ y).getD a 0) := by
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega)]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)]
     simp only [pos, List.getElem_map]
   have hidx_lt : (H.verts.sort (· ≤ ·)).idxOf ((xList ++ y).getD a 0) < (H.verts.sort (· ≤ ·)).length :=
     List.idxOf_lt_length_iff.mpr hmem_u
   have hsort_len : (H.verts.sort (· ≤ ·)).length = H.verts.card := Finset.length_sort _
-  refine ⟨hpos_len, by omega, ?_⟩
+  refine ⟨hpos_len, by wr_omega, ?_⟩
   rw [hpos_get, List.getD_eq_getElem _ 0 hidx_lt]
   exact List.getElem_idxOf hidx_lt
 
@@ -1170,22 +1170,22 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hk1_le : H1.verts.card ≤ M := clEntryValid_card_le hX hv1
   have hk2_le : H2.verts.card ≤ M := clEntryValid_card_le hX hv2
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
-  have hM_lt : M < 2 ^ ws := by omega
+  have hM_lt : M < 2 ^ ws := by wr_omega
   have hy1_len : y1.length = (H1.verts \ X).card := Finset.length_sort _
   have hpi_len : π.length = y1.length := by have := hpi_val.1; rw [List.length_replicate] at this; exact this
   have hpi_lt : ∀ t (ht : t < y1.length), π.getD t 0 < y1.length := fun t ht => by
-    rw [List.getD_eq_getElem _ 0 (by omega)]
-    have := hpi_val.2 t (by omega); rw [List.getElem_replicate] at this; exact this
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]
+    have := hpi_val.2 t (by wr_omega); rw [List.getElem_replicate] at this; exact this
   have hb1 : X ⊆ H1.verts := hv1.2.1
   have hb2 : X ⊆ H2.verts := hv2.2.1
   have hX_add_y1 : X.card + y1.length = H1.verts.card := by
-    rw [hy1_len]; have := Finset.card_sdiff_add_card_eq_card hb1; omega
+    rw [hy1_len]; have := Finset.card_sdiff_add_card_eq_card hb1; wr_omega
   have hmap_lt : ∀ t < H1.verts.card, (if t < X.card then t else X.card + π.getD (t - X.card) 0) < H2.verts.card := by
     intro t ht; split_ifs with hlt
-    · omega
-    · have := hpi_lt (t - X.card) (by omega); omega
+    · wr_omega
+    · have := hpi_lt (t - X.card) (by wr_omega); wr_omega
   have hpos1_len : pos1.length = H1.verts.card := (pos_idx_lt_and_getElem hb1 ha).1
-  have hpos2_len : pos2.length = H2.verts.card := (pos_idx_lt_and_getElem (a := a) hb2 (by omega)).1
+  have hpos2_len : pos2.length = H2.verts.card := (pos_idx_lt_and_getElem (a := a) hb2 (by wr_omega)).1
   have hadj1_end : padj1 + M * M ≤ 2 ^ ws := by
     have := hwords (List.ne_nil_of_length_pos (by rw [encodeClAdj_length]; exact Nat.mul_pos hM_pos hM_pos))
     rwa [encodeClAdj_length] at this
@@ -1193,27 +1193,27 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have := hwords_2 (List.ne_nil_of_length_pos (by rw [encodeClAdj_length]; exact Nat.mul_pos hM_pos hM_pos))
     rwa [encodeClAdj_length] at this
   have hppos1_end : ppos1 + H1.verts.card ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hpos1_len]; omega)); rwa [hpos1_len] at this
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hpos1_len]; wr_omega)); rwa [hpos1_len] at this
   have hppos2_end : ppos2 + H2.verts.card ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hpos2_len]; omega)); rwa [hpos2_len] at this
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hpos2_len]; wr_omega)); rwa [hpos2_len] at this
   have hppi_end : 0 < π.length → ppi + π.length ≤ 2 ^ ws := fun hp =>
     hwords_5 (List.ne_nil_of_length_pos hp)
   have hu1_spec := pos_idx_lt_and_getElem hb1 ha
-  set ma0 := if a < X.card then a else X.card + π.getD (a - X.card) 0
+  wr_set ma0 := if a < X.card then a else X.card + π.getD (a - X.card) 0
   have hma0_lt : ma0 < H2.verts.card := hmap_lt a ha
   have hu2_spec := pos_idx_lt_and_getElem hb2 hma0_lt
-  have ha_pos1 : a < pos1.length := by omega
-  have hma0_pos2 : ma0 < pos2.length := by omega
+  have ha_pos1 : a < pos1.length := by wr_omega
+  have hma0_pos2 : ma0 < pos2.length := by wr_omega
   have hu1_get : pos1[a]'ha_pos1 = pos1.getD a 0 := (List.getD_eq_getElem _ 0 ha_pos1).symm
   have hu2_get : pos2[ma0]'hma0_pos2 = pos2.getD ma0 0 := (List.getD_eq_getElem _ 0 hma0_pos2).symm
   have hu1_lt_M : pos1.getD a 0 < M := lt_of_lt_of_le hu1_spec.2.1 hk1_le
   have hu2_lt_M : pos2.getD ma0 0 < M := lt_of_lt_of_le hu2_spec.2.1 hk2_le
   have hu1_M : pos1.getD a 0 * M < M * M := Nat.mul_lt_mul_of_pos_right hu1_lt_M hM_pos
   have hu2_M : pos2.getD ma0 0 * M < M * M := Nat.mul_lt_mul_of_pos_right hu2_lt_M hM_pos
-  have hu1_M_ws : pos1.getD a 0 * clMaxVerts c ell < 2 ^ ws := by dsimp only [M] at hu1_M; omega
-  have hu2_M_ws : pos2.getD ma0 0 * clMaxVerts c ell < 2 ^ ws := by dsimp only [M] at hu2_M; omega
-  have hrow1_lt : padj1 + pos1.getD a 0 * M < 2 ^ ws := by omega
-  have hrow2_lt : padj2 + pos2.getD ma0 0 * M < 2 ^ ws := by omega
+  have hu1_M_ws : pos1.getD a 0 * clMaxVerts c ell < 2 ^ ws := by dsimp only [M] at hu1_M; wr_omega
+  have hu2_M_ws : pos2.getD ma0 0 * clMaxVerts c ell < 2 ^ ws := by dsimp only [M] at hu2_M; wr_omega
+  have hrow1_lt : padj1 + pos1.getD a 0 * M < 2 ^ ws := by wr_omega
+  have hrow2_lt : padj2 + pos2.getD ma0 0 * M < 2 ^ ws := by wr_omega
   sep_step -- u1 := mem[ppos1 + a]
   sep_step -- u2 := mem[ppos2 + ma]
   rw [hu1_get] at hu1
@@ -1236,20 +1236,20 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨b, v1_0, mb_0, pb_0, v2_0, e1_0, e2_0⟩
   · rw [ClCheckIsoRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hpre⟩
-    have hb_lt : b < H1.verts.card := by omega
-    have hb1_lt : b + 1 < 2 ^ ws := by omega
+    have hb_lt : b < H1.verts.card := by wr_omega
+    have hb1_lt : b + 1 < 2 ^ ws := by wr_omega
     have hv1_spec := pos_idx_lt_and_getElem hb1 hb_lt
-    set mb_v := if b < X.card then b else X.card + π.getD (b - X.card) 0
+    wr_set mb_v := if b < X.card then b else X.card + π.getD (b - X.card) 0
     have hmb_lt : mb_v < H2.verts.card := hmap_lt b hb_lt
     have hv2_spec := pos_idx_lt_and_getElem hb2 hmb_lt
-    have hb_pos1 : b < pos1.length := by omega
-    have hmb_pos2 : mb_v < pos2.length := by omega
+    have hb_pos1 : b < pos1.length := by wr_omega
+    have hmb_pos2 : mb_v < pos2.length := by wr_omega
     have hv1_get : pos1[b]'hb_pos1 = pos1.getD b 0 := (List.getD_eq_getElem _ 0 hb_pos1).symm
     have hv2_get : pos2[mb_v]'hmb_pos2 = pos2.getD mb_v 0 := (List.getD_eq_getElem _ 0 hmb_pos2).symm
     have hv1_lt_M : pos1.getD b 0 < M := lt_of_lt_of_le hv1_spec.2.1 hk1_le
     have hv2_lt_M : pos2.getD mb_v 0 < M := lt_of_lt_of_le hv2_spec.2.1 hk2_le
-    have hidx1_lt : pos1.getD a 0 * M + pos1.getD b 0 < M * M := by nlinarith
-    have hidx2_lt : pos2.getD ma0 0 * M + pos2.getD mb_v 0 < M * M := by nlinarith
+    have hidx1_lt : pos1.getD a 0 * M + pos1.getD b 0 < M * M := by wr_nlinarith
+    have hidx2_lt : pos2.getD ma0 0 * M + pos2.getD mb_v 0 < M * M := by wr_nlinarith
     have hidx1_len : pos1.getD a 0 * M + pos1.getD b 0 < (encodeClAdj M H1).length := by
       rw [encodeClAdj_length]; exact hidx1_lt
     have hidx2_len : pos2.getD ma0 0 * M + pos2.getD mb_v 0 < (encodeClAdj M H2).length := by
@@ -1265,12 +1265,12 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- v1 := mem[ppos1 + b]
     sep_step -- if b < lx
     · have hmb_eq : b = mb_v := by simp [mb_v, hcond_1]
-      have hv2_get' : pos2[b]'(by omega) = pos2.getD mb_v 0 := by
-        rw [← List.getD_eq_getElem _ 0 (by omega), hmb_eq]
+      have hv2_get' : pos2[b]'(by wr_omega) = pos2.getD mb_v 0 := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega), hmb_eq]
       sep_step -- mb := b
       sep_step -- v2 := mem[ppos2 + mb]
-      have hr1_lt : padj1 + pos1.getD a 0 * M + pos1[b]'hb_pos1 < 2 ^ ws := by rw [hv1_get]; omega
-      have hr2_lt : padj2 + pos2.getD ma0 0 * M + pos2[b]'(by omega) < 2 ^ ws := by rw [hv2_get']; omega
+      have hr1_lt : padj1 + pos1.getD a 0 * M + pos1[b]'hb_pos1 < 2 ^ ws := by rw [hv1_get]; wr_omega
+      have hr2_lt : padj2 + pos2.getD ma0 0 * M + pos2[b]'(by wr_omega) < 2 ^ ws := by rw [hv2_get']; wr_omega
       sep_step -- e1 := mem[row1 + v1]
       sep_step -- e2 := mem[row2 + v2]
       subst e1; subst e2
@@ -1284,10 +1284,10 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
           exact bool_nat_eq_iff h12
         have hinv' : ClCheckIsoRowInv X H1 H2 π a (b + 1) := by
           rw [ClCheckIsoRowInv_def]
-          refine ⟨by omega, fun j hj => ?_⟩
+          refine ⟨by wr_omega, fun j hj => ?_⟩
           by_cases hjb : j = b
           · subst hjb; exact hiff_b
-          · exact hpre j (by omega)
+          · exact hpre j (by wr_omega)
         sep_step -- b := b + 1
       · have hnot : ¬ (∀ j < H1.verts.card,
             H1.toSimpleGraph.Adj ((xList ++ y1).getD a 0) ((xList ++ y1).getD j 0) ↔
@@ -1307,11 +1307,11 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
               ((xList ++ y2).getD (if j < X.card then j else X.card + π.getD (j - X.card) 0) 0)) then 1 else 0 := by
           simp only [hnot, ↓reduceIte]
         sep_step -- return 0
-    · have hpi_b : b - X.card < π.length := by omega
-      have hppi_b : ppi + (b - X.card) < 2 ^ ws := by have := hppi_end (by omega); omega
+    · have hpi_b : b - X.card < π.length := by wr_omega
+      have hppi_b : ppi + (b - X.card) < 2 ^ ws := by have := hppi_end (by wr_omega); wr_omega
       have hpi_get : π[b - X.card]'hpi_b = π.getD (b - X.card) 0 := (List.getD_eq_getElem _ 0 hpi_b).symm
       have hmb_eq : X.card + π[b - X.card]'hpi_b = mb_v := by rw [hpi_get]; simp [mb_v, hcond_1]
-      have hmb_ws : X.card + π[b - X.card]'hpi_b < 2 ^ ws := by rw [hmb_eq]; omega
+      have hmb_ws : X.card + π[b - X.card]'hpi_b < 2 ^ ws := by rw [hmb_eq]; wr_omega
       sep_step -- seq_assoc
       sep_step -- pb_v := mem[ppi + (b - lx)]
       subst pb_v
@@ -1319,8 +1319,8 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
       rw [hmb_eq] at hmb
       subst mb
       sep_step -- v2 := mem[ppos2 + mb]
-      have hr1_lt : padj1 + pos1.getD a 0 * M + pos1[b]'hb_pos1 < 2 ^ ws := by rw [hv1_get]; omega
-      have hr2_lt : padj2 + pos2.getD ma0 0 * M + pos2[mb_v]'hmb_pos2 < 2 ^ ws := by rw [hv2_get]; omega
+      have hr1_lt : padj1 + pos1.getD a 0 * M + pos1[b]'hb_pos1 < 2 ^ ws := by rw [hv1_get]; wr_omega
+      have hr2_lt : padj2 + pos2.getD ma0 0 * M + pos2[mb_v]'hmb_pos2 < 2 ^ ws := by rw [hv2_get]; wr_omega
       sep_step -- e1 := mem[row1 + v1]
       sep_step -- e2 := mem[row2 + v2]
       subst e1; subst e2
@@ -1334,10 +1334,10 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
           exact bool_nat_eq_iff h12
         have hinv' : ClCheckIsoRowInv X H1 H2 π a (b + 1) := by
           rw [ClCheckIsoRowInv_def]
-          refine ⟨by omega, fun j hj => ?_⟩
+          refine ⟨by wr_omega, fun j hj => ?_⟩
           by_cases hjb : j = b
           · subst hjb; exact hiff_b
-          · exact hpre j (by omega)
+          · exact hpre j (by wr_omega)
         sep_step -- b := b + 1
       · have hnot : ¬ (∀ j < H1.verts.card,
             H1.toSimpleGraph.Adj ((xList ++ y1).getD a 0) ((xList ++ y1).getD j 0) ↔
@@ -1359,7 +1359,7 @@ theorem clCheckIsoRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- return 0
   · rw [ClCheckIsoRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hpre⟩
-    have hb_eq : b = H1.verts.card := by omega
+    have hb_eq : b = H1.verts.card := by wr_omega
     subst hb_eq
     have hpre' : ∀ j < H1.verts.card,
         H1.toSimpleGraph.Adj ((xList ++ y1).getD a 0) ((xList ++ y1).getD j 0) ↔
@@ -1460,13 +1460,13 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
   have hpi_len : π.length = ((H1.verts \ X).sort (· ≤ ·)).length := by
     have := hpi_val.1; rw [List.length_replicate] at this; exact this
   have hk_eq : X.card + ((H1.verts \ X).sort (· ≤ ·)).length = H1.verts.card := by
-    rw [hy1_len]; have h := Finset.card_sdiff_add_card_eq_card hv1.2.1; dsimp only at h; omega
+    rw [hy1_len]; have h := Finset.card_sdiff_add_card_eq_card hv1.2.1; dsimp only at h; wr_omega
   have hlen_x : (X.sort (· ≤ ·)).length = X.card := Finset.length_sort _
-  have hpi_lt_ws : π.length + 2 < 2 ^ ws := by omega
+  have hpi_lt_ws : π.length + 2 < 2 ^ ws := by wr_omega
   have hppi_end : 0 < π.length → ppi + π.length ≤ 2 ^ ws := fun hp =>
     hwords_5 (List.ne_nil_of_length_pos hp)
   have hpi_lt : ∀ t (ht : t < π.length), π[t]'ht < π.length := fun t ht => by
-    have := hpi_val.2 t (by omega); rw [List.getElem_replicate] at this; omega
+    have := hpi_val.2 t (by wr_omega); rw [List.getElem_replicate] at this; wr_omega
   sep_step from π -- nd := nodupP(ppi, r)
   subst nd
   sep_step -- if nd == 0
@@ -1477,8 +1477,8 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
     sep_step -- return 0
     rw [hpi_len, hy1_len]; push_cast
     have : (0 : ℤ) ≤ (H1.verts.card : ℤ) * ((Trow H1.verts.card : ℤ) + 90) :=
-      mul_nonneg (Nat.cast_nonneg _) (by linarith [Nat.cast_nonneg (α := ℤ) (Trow H1.verts.card)])
-    linarith
+      mul_nonneg (Nat.cast_nonneg _) (by wr_linarith [Nat.cast_nonneg (α := ℤ) (Trow H1.verts.card)])
+    wr_linarith
   · sep_step -- skip
     have hpi_nd : π.Nodup := by by_contra h; simp [h] at hcond
     sep_step -- k := lx + r
@@ -1499,13 +1499,13 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
       with ⟨a, ok0, pav0, ma0⟩
     · rw [ClCheckIsoPermInv_def] at hinv
       rcases hinv with ⟨ha_le, hpre⟩
-      have ha_lt : a < H1.verts.card := by omega
-      have ha1_lt : a + 1 < 2 ^ ws := by omega
+      have ha_lt : a < H1.verts.card := by wr_omega
+      have ha1_lt : a + 1 < 2 ^ ws := by wr_omega
       have hsc_eq : (stepC : ℤ) = Trow H1.verts.card + 90 := by rw [← hsc_def]; push_cast; ring
       have hmul_a : ((H1.verts.card : ℤ) - (a : ℤ)) * (stepC : ℤ) =
           (stepC : ℤ) + ((H1.verts.card : ℤ) - ((a : ℤ) + 1)) * (stepC : ℤ) := by ring
       have hrem_nn : (0 : ℤ) ≤ ((H1.verts.card : ℤ) - ((a : ℤ) + 1)) * (stepC : ℤ) := by
-        have : (0 : ℤ) ≤ (H1.verts.card : ℤ) - ((a : ℤ) + 1) := by omega
+        have : (0 : ℤ) ≤ (H1.verts.card : ℤ) - ((a : ℤ) + 1) := by wr_omega
         positivity
       sep_step -- if a < lx
       · have hma_eq : a = if a < X.card then a else X.card + π.getD (a - X.card) 0 := by
@@ -1521,10 +1521,10 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
                   (if a < X.card then a else X.card + π.getD (a - X.card) 0) 0)
                 (((X.sort (· ≤ ·)) ++ (H2.verts \ X).sort (· ≤ ·)).getD
                   (if b < X.card then b else X.card + π.getD (b - X.card) 0) 0)) := by
-            intro hall; simp only [eq_true hall, ↓reduceIte] at hcond_3; omega
+            intro hall; simp only [eq_true hall, ↓reduceIte] at hcond_3; wr_omega
           have hnot_iso : ¬ IsIsoPerm X H1 H2 π := by
             intro hiso; apply hnot_row; intro b hb
-            have := hiso.2.2 a b (by omega) (by omega)
+            have := hiso.2.2 a b (by wr_omega) (by wr_omega)
             simpa [hlen_x] using this
           have hret : (0 : ℕ) = if IsIsoPerm X H1 H2 π then 1 else 0 := by simp only [hnot_iso, ↓reduceIte]
           sep_step -- return 0
@@ -1540,15 +1540,15 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
             by_contra hall; simp only [hall, ↓reduceIte] at hcond_3; exact hcond_3 rfl
           have hinv' : ClCheckIsoPermInv X H1 H2 π (a + 1) := by
             rw [ClCheckIsoPermInv_def]
-            refine ⟨by omega, fun i hi j hj => ?_⟩
+            refine ⟨by wr_omega, fun i hi j hj => ?_⟩
             by_cases hia : i = a
             · subst hia; exact hrow_ok j hj
-            · exact hpre i (by omega) j hj
+            · exact hpre i (by wr_omega) j hj
           sep_step -- a := a + 1
-      · have hpi_a : a - X.card < π.length := by omega
-        have hppi_a : ppi + (a - X.card) < 2 ^ ws := by have := hppi_end (by omega); omega
-        have hma_lt_ws : X.card + π[a - X.card]'hpi_a < 2 ^ ws := by have := hpi_lt _ hpi_a; omega
-        have hnot_lt_x : ¬ a < X.card := by omega
+      · have hpi_a : a - X.card < π.length := by wr_omega
+        have hppi_a : ppi + (a - X.card) < 2 ^ ws := by have := hppi_end (by wr_omega); wr_omega
+        have hma_lt_ws : X.card + π[a - X.card]'hpi_a < 2 ^ ws := by have := hpi_lt _ hpi_a; wr_omega
+        have hnot_lt_x : ¬ a < X.card := by wr_omega
         have hma_eq : X.card + π[a - X.card]'hpi_a =
             if a < X.card then a else X.card + π.getD (a - X.card) 0 := by
           simp only [hnot_lt_x, ↓reduceIte, List.getD_eq_getElem _ 0 hpi_a]
@@ -1569,10 +1569,10 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
                   (if a < X.card then a else X.card + π.getD (a - X.card) 0) 0)
                 (((X.sort (· ≤ ·)) ++ (H2.verts \ X).sort (· ≤ ·)).getD
                   (if b < X.card then b else X.card + π.getD (b - X.card) 0) 0)) := by
-            intro hall; simp only [eq_true hall, ↓reduceIte] at hcond_3; omega
+            intro hall; simp only [eq_true hall, ↓reduceIte] at hcond_3; wr_omega
           have hnot_iso : ¬ IsIsoPerm X H1 H2 π := by
             intro hiso; apply hnot_row; intro b hb
-            have := hiso.2.2 a b (by omega) (by omega)
+            have := hiso.2.2 a b (by wr_omega) (by wr_omega)
             simpa [hlen_x] using this
           have hret : (0 : ℕ) = if IsIsoPerm X H1 H2 π then 1 else 0 := by simp only [hnot_iso, ↓reduceIte]
           sep_step -- return 0
@@ -1588,21 +1588,21 @@ theorem clCheckIsoPerm_meets {ws : ℕ} {prog : Program} {f nodupP rowP : ℕ}
             by_contra hall; simp only [hall, ↓reduceIte] at hcond_3; exact hcond_3 rfl
           have hinv' : ClCheckIsoPermInv X H1 H2 π (a + 1) := by
             rw [ClCheckIsoPermInv_def]
-            refine ⟨by omega, fun i hi j hj => ?_⟩
+            refine ⟨by wr_omega, fun i hi j hj => ?_⟩
             by_cases hia : i = a
             · subst hia; exact hrow_ok j hj
-            · exact hpre i (by omega) j hj
+            · exact hpre i (by wr_omega) j hj
           sep_step -- a := a + 1
     · rw [ClCheckIsoPermInv_def] at hinv
       rcases hinv with ⟨ha_le, hpre⟩
-      have ha_eq : a = H1.verts.card := by omega
+      have ha_eq : a = H1.verts.card := by wr_omega
       subst ha_eq
       have hiso : IsIsoPerm X H1 H2 π := by
         refine ⟨hpi_val, hpi_nd, fun i j hi hj => ?_⟩
-        simpa [hlen_x] using hpre i (by omega) j (by omega)
+        simpa [hlen_x] using hpre i (by wr_omega) j (by wr_omega)
       have hret : (1 : ℕ) = if IsIsoPerm X H1 H2 π then 1 else 0 := by simp only [hiso, ↓reduceIte]
       sep_step -- return 1
-    · rw [← hsc_def, hpi_len, hy1_len]; push_cast; linarith
+    · rw [← hsc_def, hpi_len, hy1_len]; push_cast; wr_linarith
 
 /-- Scratch words needed by `clFixBndIso`: `6 * M` words holding
 `y1[M]`, `y2[M]`, `pos1[M]`, `pos2[M]`, `bounds[M]`, `pi[M]`. -/
@@ -1714,19 +1714,19 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
   have hlen1 : (encodeClEntry c ell q1).length = clEntryWords c ell := encodeClEntry_length hcard1
   have hlen2 : (encodeClEntry c ell q2).length = clEntryWords c ell := encodeClEntry_length hcard2
   have hp1_end : p1 + clEntryWords c ell ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hlen1]; exact clEntryWords_pos c ell)); omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hlen1]; exact clEntryWords_pos c ell)); wr_omega
   have hp2_end : p2 + clEntryWords c ell ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen2]; exact clEntryWords_pos c ell)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen2]; exact clEntryWords_pos c ell)); wr_omega
   have hscr_end : pscr + 6 * M ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by unfold clFixBndIsoScrWords at h; omega))
-    unfold clFixBndIsoScrWords at h; omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by unfold clFixBndIsoScrWords at h; wr_omega))
+    unfold clFixBndIsoScrWords at h; wr_omega
   have hlen1_gt : 1 < (encodeClEntry c ell q1).length := by
-    rw [hlen1]; unfold clEntryWords; dsimp only; omega
+    rw [hlen1]; unfold clEntryWords; dsimp only; wr_omega
   have hlen2_gt : 1 < (encodeClEntry c ell q2).length := by
-    rw [hlen2]; unfold clEntryWords; dsimp only; omega
+    rw [hlen2]; unfold clEntryWords; dsimp only; wr_omega
   sep_apply (Assn.list_le_block (a := pscr) h)
-  have hp1_1 : p1 + 1 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; omega
-  have hp2_1 : p2 + 1 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; omega
+  have hp1_1 : p1 + 1 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; wr_omega
+  have hp2_1 : p2 + 1 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; wr_omega
   sep_step -- k1 := mem[p1 + 1]
   sep_step -- k2 := mem[p2 + 1]
   have hk1' : k1 = q1.2.verts.card := by rw [hk1]; unfold encodeClEntry; simp
@@ -1736,15 +1736,15 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
   · sep_step -- _r := 0
     have hcard_eq : q1.2.verts.card = q2.2.verts.card := hcond
     have hM2_pos : 0 < clMaxVerts c ell * clMaxVerts c ell := Nat.mul_pos hM_pos hM_pos
-    have hp1_2 : p1 + 2 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; omega
-    have hp2_2 : p2 + 2 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; omega
-    have hpadj1_lt : p1 + 2 + M < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only [M] at hp1_end ⊢; omega
-    have hpadj2_lt : p2 + 2 + M < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only [M] at hp2_end ⊢; omega
-    have hpscr1 : pscr + M < 2 ^ ws := by omega
-    have hpscr2 : pscr + M + M < 2 ^ ws := by omega
-    have hpscr3 : pscr + M + M + M < 2 ^ ws := by omega
-    have hpscr4 : pscr + M + M + M + M < 2 ^ ws := by omega
-    have hpscr5 : pscr + M + M + M + M + M < 2 ^ ws := by omega
+    have hp1_2 : p1 + 2 < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only at hp1_end; wr_omega
+    have hp2_2 : p2 + 2 < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only at hp2_end; wr_omega
+    have hpadj1_lt : p1 + 2 + M < 2 ^ ws := by unfold clEntryWords at hp1_end; dsimp only [M] at hp1_end ⊢; wr_omega
+    have hpadj2_lt : p2 + 2 + M < 2 ^ ws := by unfold clEntryWords at hp2_end; dsimp only [M] at hp2_end ⊢; wr_omega
+    have hpscr1 : pscr + M < 2 ^ ws := by wr_omega
+    have hpscr2 : pscr + M + M < 2 ^ ws := by wr_omega
+    have hpscr3 : pscr + M + M + M < 2 ^ ws := by wr_omega
+    have hpscr4 : pscr + M + M + M + M < 2 ^ ws := by wr_omega
+    have hpscr5 : pscr + M + M + M + M + M < 2 ^ ws := by wr_omega
     sep_step -- pv1 := p1 + 2
     sep_step -- pv2 := p2 + 2
     sep_step -- padj1 := pv1 + M
@@ -1760,7 +1760,7 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
         Assn.block (pscr + M + M) M * Assn.block (pscr + M + M + M) M *
         Assn.block (pscr + M + M + M + M) M * Assn.block (pscr + M + M + M + M + M) M := by
       unfold clFixBndIsoScrWords
-      have htot : 6 * M = M + (M + (M + (M + (M + M)))) := by omega
+      have htot : 6 * M = M + (M + (M + (M + (M + M)))) := by wr_omega
       conv_lhs => rw [htot, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
       simp only [Nat.add_assoc]; ac_rfl
     sep_apply hsplit_scr
@@ -1771,24 +1771,24 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
     have hlen_v2 : (q2.2.verts.sort (· ≤ ·)).length = q2.2.verts.card := Finset.length_sort _
     sep_step from (q1.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), M) -- r := diffP(pv1, k1, px, lx, py1)
     sep_step from (q2.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), M) -- _r := diffP(pv2, k2, px, lx, py2)
-    set y1 := (q1.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
-    set y2 := (q2.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
+    wr_set y1 := (q1.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
+    wr_set y2 := (q2.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·)))
     have hy1_eq : y1 = (q1.2.verts \ X).sort (· ≤ ·) := by
       simp only [y1]; rw [finset_sdiff_sort_eq_filter]; congr 1; ext a; simp
     have hy2_eq : y2 = (q2.2.verts \ X).sort (· ≤ ·) := by
       simp only [y2]; rw [finset_sdiff_sort_eq_filter]; congr 1; ext a; simp
     have hr_le_c : y1.length ≤ c := by rw [hy1_eq, Finset.length_sort]; exact hv1.2.2
-    have hr_le_M : y1.length ≤ M := by unfold M clMaxVerts; omega
+    have hr_le_M : y1.length ≤ M := by unfold M clMaxVerts; wr_omega
     have hy2_len_eq : y2.length = y1.length := by
       rw [hy1_eq, hy2_eq, Finset.length_sort, Finset.length_sort]
       have h1 := Finset.card_sdiff_add_card_eq_card hv1.2.1
       have h2 := Finset.card_sdiff_add_card_eq_card hv2.2.1
-      omega
+      wr_omega
     have hk_sum1 : (X.sort (· ≤ ·)).length + y1.length = q1.2.verts.card := by
-      rw [hlen_x, hy1_eq, Finset.length_sort]; have := Finset.card_sdiff_add_card_eq_card hv1.2.1; omega
-    have hk_sum2 : (X.sort (· ≤ ·)).length + y2.length = q2.2.verts.card := by omega
-    sep_apply (block_prefix_split_cl (pscr + M + M) ((X.sort (· ≤ ·)).length + y1.length) M (by omega))
-    sep_apply (block_prefix_split_cl (pscr + M + M + M) ((X.sort (· ≤ ·)).length + y2.length) M (by omega))
+      rw [hlen_x, hy1_eq, Finset.length_sort]; have := Finset.card_sdiff_add_card_eq_card hv1.2.1; wr_omega
+    have hk_sum2 : (X.sort (· ≤ ·)).length + y2.length = q2.2.verts.card := by wr_omega
+    sep_apply (block_prefix_split_cl (pscr + M + M) ((X.sort (· ≤ ·)).length + y1.length) M (by wr_omega))
+    sep_apply (block_prefix_split_cl (pscr + M + M + M) ((X.sort (· ≤ ·)).length + y2.length) M (by wr_omega))
     sep_step from (q1.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), y1) -- _r := buildPosP(...)
     sep_step from (q2.2.verts.sort (· ≤ ·), X.sort (· ≤ ·), y2) -- _r := buildPosP(...)
     sep_apply (block_prefix_split_cl (pscr + M + M + M + M) y1.length M hr_le_M)
@@ -1812,15 +1812,15 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
     have hbs_pos : ∀ x ∈ bs, 0 < x := by
       rw [← hbs_def]; intro x hx
       rw [List.mem_replicate] at hx
-      rcases hx with ⟨hne, rfl⟩; omega
+      rcases hx with ⟨hne, rfl⟩; wr_omega
     have hprod_pos : 0 < bs.prod := odoProd_pos hbs_pos
     have hprod_le : bs.prod ≤ (c + 1) ^ c := by
       rw [← hbs_def, List.prod_replicate]
-      calc y1.length ^ y1.length ≤ (c + 1) ^ y1.length := Nat.pow_le_pow_left (by omega) _
-        _ ≤ (c + 1) ^ c := Nat.pow_le_pow_right (by omega) hr_le_c
+      calc y1.length ^ y1.length ≤ (c + 1) ^ y1.length := Nat.pow_le_pow_left (by wr_omega) _
+        _ ≤ (c + 1) ^ c := Nat.pow_le_pow_right (by wr_omega) hr_le_c
     generalize hsc_def : Tcp M + Todo M + 80 = stepC
-    set pos1 := ((X.sort (· ≤ ·)) ++ y1).map fun u => (q1.2.verts.sort (· ≤ ·)).idxOf u
-    set pos2 := ((X.sort (· ≤ ·)) ++ y2).map fun u => (q2.2.verts.sort (· ≤ ·)).idxOf u
+    wr_set pos1 := ((X.sort (· ≤ ·)) ++ y1).map fun u => (q1.2.verts.sort (· ≤ ·)).idxOf u
+    wr_set pos2 := ((X.sort (· ≤ ·)) ++ y2).map fun u => (q2.2.verts.sort (· ≤ ·)).idxOf u
     have hpos1_eq : pos1 = ((X.sort (· ≤ ·)) ++ (q1.2.verts \ X).sort (· ≤ ·)).map fun u => (q1.2.verts.sort (· ≤ ·)).idxOf u := by
       simp only [pos1, hy1_eq]
     have hpos2_eq : pos2 = ((X.sort (· ≤ ·)) ++ (q2.2.verts \ X).sort (· ≤ ·)).map fun u => (q2.2.verts.sort (· ≤ ·)).idxOf u := by
@@ -1869,10 +1869,10 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
       with ⟨more, found, cur, ok0⟩
     · rw [ClFixBndIsoInv_def] at hinv
       rcases hinv with ⟨hmore_le, hfound_le, hcur_val, hf1, hf0_1, _⟩
-      have hmore1 : more = 1 := by omega
+      have hmore1 : more = 1 := by wr_omega
       have hfound0 : found = 0 := by
-        by_contra hne; have hf : found = 1 := by omega
-        have := (hf1 hf).1; omega
+        by_contra hne; have hf : found = 1 := by wr_omega
+        have := (hf1 hf).1; wr_omega
       have hpre := hf0_1 hfound0 hmore1
       have hcur_len : cur.length = y1.length := by rw [hcur_val.1, hbs_len]
       have hval_lt : odoVal cur bs < bs.prod := odoVal_lt_prod hcur_val
@@ -1881,7 +1881,7 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
       have hsc_eq : (stepC : ℤ) = Tcp M + Todo M + 80 := by rw [← hsc_def]; push_cast; ring
       have hstep_mul : ((bs.prod - odoVal cur bs : ℕ) : ℤ) * (stepC : ℤ) =
           (stepC : ℤ) + ((bs.prod - odoVal cur bs - 1 : ℕ) : ℤ) * (stepC : ℤ) := by
-        have : bs.prod - odoVal cur bs = 1 + (bs.prod - odoVal cur bs - 1) := by omega
+        have : bs.prod - odoVal cur bs = 1 + (bs.prod - odoVal cur bs - 1) := by wr_omega
         conv_lhs => rw [this]
         simp only [Nat.cast_add, Nat.cast_one]; ring
       sep_apply (show Assn.list (pscr + M + M) pos1 =
@@ -1898,39 +1898,39 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
         Assn.list (pscr + M + M + M) pos2 from congrArg _ hpos2_eq.symm)
       sep_step -- if ok == 1
       · have hiso_cur : IsIsoPerm X q1.2 q2.2 cur := by
-          by_contra h; simp only [h, ↓reduceIte] at hcond_2; omega
+          by_contra h; simp only [h, ↓reduceIte] at hcond_2; wr_omega
         sep_step -- found := 1
         have hinv' : ClFixBndIsoInv X q1.2 q2.2 bs 0 1 cur := by
           rw [ClFixBndIsoInv_def]
-          exact ⟨by omega, by omega, hcur_val, fun _ => ⟨rfl, cur, hiso_cur⟩, fun h => by omega, fun h => by omega⟩
+          exact ⟨by wr_omega, by wr_omega, hcur_val, fun _ => ⟨rfl, cur, hiso_cur⟩, fun h => by wr_omega, fun h => by wr_omega⟩
         sep_step -- more := 0
         · rw [hmore1]; simp only [Nat.zero_ne_one, ↓reduceIte, Nat.cast_zero, zero_mul]
           have hpos_rem : (0 : ℤ) ≤ ((bs.prod - odoVal cur bs - 1 : ℕ) : ℤ) * (stepC : ℤ) := by positivity
           have htodo_nn : (0 : ℤ) ≤ Todo M := Nat.cast_nonneg _
-          linarith
-        · rw [hmore1]; simp only [Nat.zero_ne_one, ↓reduceIte]; omega
+          wr_linarith
+        · rw [hmore1]; simp only [Nat.zero_ne_one, ↓reduceIte]; wr_omega
       · have hnot_cur : ¬ IsIsoPerm X q1.2 q2.2 cur := by
           by_contra h; simp only [h, ↓reduceIte] at hcond_2; exact hcond_2 rfl
         have hstep_spec := odoNextModel_spec hcur_val
         have hmeas_dec : (if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0) <
             (if more = 1 then bs.prod - odoVal cur bs else 0) := by
           cases hm_b : (odoNextModel cur bs).1 with
-          | true => have hv_eq := hstep_spec.2.2.1 hm_b; simp only [↓reduceIte, hmore1, hv_eq]; omega
-          | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, hmore1]; omega
+          | true => have hv_eq := hstep_spec.2.2.1 hm_b; simp only [↓reduceIte, hmore1, hv_eq]; wr_omega
+          | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, hmore1]; wr_omega
         have hcred_dec : (if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0) * stepC ≤
             (bs.prod - odoVal cur bs - 1) * stepC := by
           cases hm_b : (odoNextModel cur bs).1 with
           | true =>
             have hv_eq := hstep_spec.2.2.1 hm_b
             simp only [↓reduceIte, hv_eq]
-            have : bs.prod - (odoVal cur bs + 1) = bs.prod - odoVal cur bs - 1 := by omega
+            have : bs.prod - (odoVal cur bs + 1) = bs.prod - odoVal cur bs - 1 := by wr_omega
             rw [this]
           | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, Nat.zero_mul]; exact Nat.zero_le _
         have hcred_dec' : ((if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0 : ℕ) : ℤ) * (stepC : ℤ) ≤
             ((bs.prod - odoVal cur bs - 1 : ℕ) : ℤ) * (stepC : ℤ) := by exact_mod_cast hcred_dec
         have hinv_next : ClFixBndIsoInv X q1.2 q2.2 bs (if (odoNextModel cur bs).1 then 1 else 0) found (odoNextModel cur bs).2 := by
           rw [ClFixBndIsoInv_def]
-          refine ⟨by split_ifs <;> omega, hfound_le, hstep_spec.1, fun hf => by omega, fun _ h1 => ?_, fun _ h0 => ?_⟩
+          refine ⟨by split_ifs <;> wr_omega, hfound_le, hstep_spec.1, fun hf => by wr_omega, fun _ h1 => ?_, fun _ h0 => ?_⟩
           · have htrue : (odoNextModel cur bs).1 = true := by
               cases hm_b : (odoNextModel cur bs).1 <;> simp [hm_b] at h1 ⊢
             rw [hstep_spec.2.2.1 htrue]
@@ -1950,7 +1950,7 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
         sep_step -- more := odoP(ppi, pbounds, r)
         subst more_1
         rw [hcur_len, hmore1]; simp only [↓reduceIte]
-        linarith
+        wr_linarith
     · rw [ClFixBndIsoInv_def] at hinv
       rcases hinv with ⟨_, hfound_le, hcur_val, hf1, _, hf0_0⟩
       have hcur_len : cur.length = y1.length := by rw [hcur_val.1, hbs_len]
@@ -1963,9 +1963,9 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
       sep_apply (Assn.list_le_block (a := pscr + M + M + M + M) hbs_len)
       sep_apply (Assn.list_le_block (a := pscr + M + M + M + M + M) hcur_len)
       sep_apply (block_prefix_split_cl pscr y1.length M hr_le_M).symm
-      sep_apply (block_prefix_split_cl (pscr + M) y2.length M (by omega)).symm
-      sep_apply (block_prefix_split_cl (pscr + M + M) ((X.sort (· ≤ ·)).length + y1.length) M (by omega)).symm
-      sep_apply (block_prefix_split_cl (pscr + M + M + M) ((X.sort (· ≤ ·)).length + y2.length) M (by omega)).symm
+      sep_apply (block_prefix_split_cl (pscr + M) y2.length M (by wr_omega)).symm
+      sep_apply (block_prefix_split_cl (pscr + M + M) ((X.sort (· ≤ ·)).length + y1.length) M (by wr_omega)).symm
+      sep_apply (block_prefix_split_cl (pscr + M + M + M) ((X.sort (· ≤ ·)).length + y2.length) M (by wr_omega)).symm
       sep_apply (block_prefix_split_cl (pscr + M + M + M + M) y1.length M hr_le_M).symm
       sep_apply (block_prefix_split_cl (pscr + M + M + M + M + M) y1.length M hr_le_M).symm
       sep_apply hsplit_scr.symm
@@ -1977,7 +1977,7 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
         · obtain ⟨_, π, hπ⟩ := hf1 hf
           have hex : q1.2.verts.card = q2.2.verts.card ∧ ∃ π, IsIsoPerm X q1.2 q2.2 π := ⟨hcard_eq, π, hπ⟩
           simp [hf, hex]
-        · have hf0 : found = 0 := by omega
+        · have hf0 : found = 0 := by wr_omega
           have hno : ¬ (q1.2.verts.card = q2.2.verts.card ∧ ∃ π, IsIsoPerm X q1.2 q2.2 π) := by
             rintro ⟨_, π, hπ⟩
             have hval_bs : OdoValid π bs := by rw [← hbs_def, hy1_eq]; exact hπ.1
@@ -1991,13 +1991,13 @@ theorem clFixBndIso_meets {ws : ℕ} {prog : Program}
       rw [← hsc_def] at hmul ⊢
       dsimp only [M] at hTdiff1 hTdiff2 hTbp1 hTbp2 hTfill1 hTfill2 hmul ⊢
       simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat] at hmul ⊢
-      linarith
+      wr_linarith
     · rw [ClFixBndIsoInv_def]
-      refine ⟨by omega, by omega,
+      refine ⟨by wr_omega, by wr_omega,
         ⟨by simp [hbs_len], fun k hk => by simp [hbs_pos _ (List.getElem_mem (by rw [hbs_len]; simpa using hk))]⟩,
-        fun hf => by omega, fun _ _ π _ hlt => ?_, fun _ h0 => by omega⟩
+        fun hf => by wr_omega, fun _ _ π _ hlt => ?_, fun _ h0 => by wr_omega⟩
       rw [show List.replicate y1.length 0 = List.replicate bs.length 0 by rw [hbs_len], odoVal_replicate_zero] at hlt
-      omega
+      wr_omega
   · have hnot : ¬ FixBndIso X q1.2 q2.2 := fun h => hcond (fixBndIso_card_verts h)
     have hret : (0 : ℕ) = if FixBndIso X q1.2 q2.2 then 1 else 0 := by simp [hnot]
     sep_step -- return 0

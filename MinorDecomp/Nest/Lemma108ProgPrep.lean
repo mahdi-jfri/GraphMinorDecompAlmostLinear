@@ -52,13 +52,13 @@ theorem l108Parts_length : cyl.l108Parts.length = 9 + 5 * t + cyl.R.cells.length
 
 /-- Radial path `i` of the first `t / 2` is red radial path `i`. -/
 theorem allRadials_red (i : Fin (t / 2)) :
-    cyl.allRadials ⟨i.1, by have := i.2; omega⟩ = cyl.red i := by
+    cyl.allRadials ⟨i.1, by have := i.2; wr_omega⟩ = cyl.red i := by
   simp [allRadials, i.2]
 
 /-- Radial path `t / 2 + j` is blue radial path `j`. -/
 theorem allRadials_blue (j : Fin (t / 2)) :
-    cyl.allRadials ⟨t / 2 + j.1, by have := j.2; have := cyl.ht_even; omega⟩ = cyl.blue j := by
-  simp only [allRadials, show ¬ (t / 2 + j.1 < t / 2) by omega, dite_false]
+    cyl.allRadials ⟨t / 2 + j.1, by have := j.2; have := cyl.ht_even; wr_omega⟩ = cyl.blue j := by
+  simp only [allRadials, show ¬ (t / 2 + j.1 < t / 2) by wr_omega, dite_false]
   congr 1
   ext
   simp
@@ -76,22 +76,22 @@ end BankedCylinder
 /-- The edges of the red radial paths `x, …, x + u - 1`, one after another. -/
 noncomputable def l108RedEdges {S : Society} {t : ℕ} (cyl : BankedCylinder S t) (x u : ℕ)
     (h : x + u ≤ t / 2) : List ℕ :=
-  (List.ofFn fun i : Fin u => (cyl.red ⟨x + i.1, by omega⟩).edges).flatten
+  (List.ofFn fun i : Fin u => (cyl.red ⟨x + i.1, by wr_omega⟩).edges).flatten
 
 /-- The edges of the blue radial paths `x, …, x + u - 1`, one after another. -/
 noncomputable def l108BlueEdges {S : Society} {t : ℕ} (cyl : BankedCylinder S t) (x u : ℕ)
     (h : x + u ≤ t / 2) : List ℕ :=
-  (List.ofFn fun j : Fin u => (cyl.blue ⟨x + j.1, by omega⟩).edges).flatten
+  (List.ofFn fun j : Fin u => (cyl.blue ⟨x + j.1, by wr_omega⟩).edges).flatten
 
 /-- The first vertices of the red radial paths `x, …, x + u - 1`. -/
 noncomputable def l108RedEnds {S : Society} {t : ℕ} (cyl : BankedCylinder S t) (x u : ℕ)
     (h : x + u ≤ t / 2) : List ℕ :=
-  List.ofFn fun i : Fin u => (cyl.red ⟨x + i.1, by omega⟩).first
+  List.ofFn fun i : Fin u => (cyl.red ⟨x + i.1, by wr_omega⟩).first
 
 /-- The first vertices of the blue radial paths `x, …, x + u - 1`. -/
 noncomputable def l108BlueEnds {S : Society} {t : ℕ} (cyl : BankedCylinder S t) (x u : ℕ)
     (h : x + u ≤ t / 2) : List ℕ :=
-  List.ofFn fun j : Fin u => (cyl.blue ⟨x + j.1, by omega⟩).first
+  List.ofFn fun j : Fin u => (cyl.blue ⟨x + j.1, by wr_omega⟩).first
 
 section Parts
 
@@ -106,15 +106,15 @@ theorem l108_red_slice {x u : ℕ} (h : x + u ≤ t / 2) :
   unfold l108RedEdges
   congr 1
   apply List.ext_getElem
-  · simp [BankedCylinder.l108Parts_length]; omega
+  · simp [BankedCylinder.l108Parts_length]; wr_omega
   · intro i h1 h2
     have hi : i < u := by simpa using h2
     simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
     rw [← List.getD_eq_getElem _ []]
     have hk := cylParts_getD_rayEdges cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-      ⟨x + i, by omega⟩
+      ⟨x + i, by wr_omega⟩
     rw [show 9 + 2 * t + t + (x + i) = 9 + 3 * t + x + i by ring] at hk
-    rw [hk, cyl.allRadials_red ⟨x + i, by omega⟩]
+    rw [hk, cyl.allRadials_red ⟨x + i, by wr_omega⟩]
 
 /-- The parts `9 + 3t + t / 2 + x, …` of the encoding are the edges of the blue radial paths from
 `x` on. -/
@@ -124,15 +124,15 @@ theorem l108_blue_slice {x u : ℕ} (h : x + u ≤ t / 2) :
   have hte := cyl.ht_even
   congr 1
   apply List.ext_getElem
-  · simp [BankedCylinder.l108Parts_length]; omega
+  · simp [BankedCylinder.l108Parts_length]; wr_omega
   · intro j h1 h2
     have hj : j < u := by simpa using h2
     simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
     rw [← List.getD_eq_getElem _ []]
     have hk := cylParts_getD_rayEdges cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-      ⟨t / 2 + (x + j), by omega⟩
+      ⟨t / 2 + (x + j), by wr_omega⟩
     rw [show 9 + 2 * t + t + (t / 2 + (x + j)) = 9 + 3 * t + t / 2 + x + j by ring] at hk
-    rw [hk, cyl.allRadials_blue ⟨x + j, by omega⟩]
+    rw [hk, cyl.allRadials_blue ⟨x + j, by wr_omega⟩]
 
 /-- The ends of the red radial paths from `x` on, read through the starts of their vertex parts. -/
 theorem l108_red_ends {x u : ℕ} (h : x + u ≤ t / 2) :
@@ -142,15 +142,15 @@ theorem l108_red_ends {x u : ℕ} (h : x + u ≤ t / 2) :
   · intro j h1 h2
     have hj : j < u := by simpa [endsWords] using h1
     have hv := cylParts_getD_rayVerts cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-      ⟨x + j, by omega⟩
-    rw [cyl.allRadials_red ⟨x + j, by omega⟩] at hv
-    have hne : (cyl.red ⟨x + j, by omega⟩).verts ≠ [] := (cyl.red_isPath _).1
+      ⟨x + j, by wr_omega⟩
+    rw [cyl.allRadials_red ⟨x + j, by wr_omega⟩] at hv
+    have hne : (cyl.red ⟨x + j, by wr_omega⟩).verts ≠ [] := (cyl.red_isPath _).1
     simp only [endsWords, l108RedEnds, List.getElem_ofFn]
     rw [show 10 + 2 * t + x + j = (9 + 2 * t + (x + j)) + 1 by ring]
     unfold encodeBankedCylinder
-    rw [encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by omega),
+    rw [encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by wr_omega),
       ← Nat.add_zero (partStart _ (9 + 2 * t + (x + j))),
-      encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by omega)
+      encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by wr_omega)
         (by rw [hv]; exact List.length_pos_iff.mpr hne), hv, Path.first, headD_eq_getD']
 
 /-- The ends of the blue radial paths from `x` on, read through the starts of their vertex parts. -/
@@ -162,15 +162,15 @@ theorem l108_blue_ends {x u : ℕ} (h : x + u ≤ t / 2) :
   · intro j h1 h2
     have hj : j < u := by simpa [endsWords] using h1
     have hv := cylParts_getD_rayVerts cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-      ⟨t / 2 + (x + j), by omega⟩
-    rw [cyl.allRadials_blue ⟨x + j, by omega⟩] at hv
-    have hne : (cyl.blue ⟨x + j, by omega⟩).verts ≠ [] := (cyl.blue_isPath _).1
+      ⟨t / 2 + (x + j), by wr_omega⟩
+    rw [cyl.allRadials_blue ⟨x + j, by wr_omega⟩] at hv
+    have hne : (cyl.blue ⟨x + j, by wr_omega⟩).verts ≠ [] := (cyl.blue_isPath _).1
     simp only [endsWords, l108BlueEnds, List.getElem_ofFn]
     rw [show 10 + 2 * t + t / 2 + x + j = (9 + 2 * t + (t / 2 + (x + j))) + 1 by ring]
     unfold encodeBankedCylinder
-    rw [encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by omega),
+    rw [encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by wr_omega),
       ← Nat.add_zero (partStart _ (9 + 2 * t + (t / 2 + (x + j)))),
-      encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by omega)
+      encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by wr_omega)
         (by rw [hv]; exact List.length_pos_iff.mpr hne), hv, Path.first, headD_eq_getD']
 
 end Parts
@@ -186,9 +186,9 @@ theorem l108_edge_mem_verts {G : Graph} {V E : Set ℕ} {P : Path} (hP : P.IsPat
   refine ⟨hlt, ?_⟩
   rcases hJ with ⟨h1, _⟩ | ⟨h1, _⟩
   · have h1' : (G.edge ⟨P.edges[i], hlt⟩).1 = P.verts.getD i 0 := h1
-    rw [h1', List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [h1', List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   · have h1' : (G.edge ⟨P.edges[i], hlt⟩).1 = P.verts.getD (i + 1) 0 := h1
-    rw [h1', List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [h1', List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
 
 /-- Two paths with no common vertex have no common edge. -/
 theorem l108_edges_disjoint {G : Graph} {V E : Set ℕ} {P₁ P₂ : Path} (h₁ : P₁.IsPathIn G V E)
@@ -227,14 +227,14 @@ theorem l108_rayEdges_nodup {x u : ℕ} (h : x + u ≤ t / 2) :
       exact path_edges_nodup (cyl.red_isPath _)
     · refine List.pairwise_ofFn.mpr fun i j hij e he₁ he₂ => ?_
       exact l108_edges_disjoint (cyl.red_isPath _) (cyl.red_isPath _)
-        (cyl.hred_disj _ _ (by intro heq; simp [Fin.ext_iff] at heq; omega)) he₁ he₂
+        (cyl.hred_disj _ _ (by intro heq; simp [Fin.ext_iff] at heq; wr_omega)) he₁ he₂
   · refine List.nodup_flatten.mpr ⟨?_, ?_⟩
     · intro l hl
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hl
       exact path_edges_nodup (cyl.blue_isPath _)
     · refine List.pairwise_ofFn.mpr fun i j hij e he₁ he₂ => ?_
       exact l108_edges_disjoint (cyl.blue_isPath _) (cyl.blue_isPath _)
-        (cyl.hblue_disj _ _ (by intro heq; simp [Fin.ext_iff] at heq; omega)) he₁ he₂
+        (cyl.hblue_disj _ _ (by intro heq; simp [Fin.ext_iff] at heq; wr_omega)) he₁ he₂
   · intro a ha b hb hab
     subst hab
     obtain ⟨l₁, hl₁, ha₁⟩ := List.mem_flatten.mp ha
@@ -250,7 +250,7 @@ radial paths, and these ends form the restriction input of `prepEntrySpec`. -/
 theorem l108_cropInput (_hS : S.IsValid) {x u : ℕ} (hxu : x + u ≤ t / 2) (h6u : 6 * u + 13 ≤ t) :
     IsNodeCropInput cyl x u hxu h6u
       (cyl.T.innerMask cyl.arcChoice (cyl.T.fullTrace cyl.hR
-        (cyl.hN.grounded ⟨6 * u + 10, by omega⟩) (cyl.hN.avoids_center ⟨6 * u + 10, by omega⟩)))
+        (cyl.hN.grounded ⟨6 * u + 10, by wr_omega⟩) (cyl.hN.avoids_center ⟨6 * u + 10, by wr_omega⟩)))
       (l108RedEdges cyl x u hxu ++ l108BlueEdges cyl x u hxu)
       (delWords S.graph.n S.sites (l108RedEnds cyl x u hxu ++ l108BlueEnds cyl x u hxu))
       (l108RedEnds cyl x u hxu ++ l108BlueEnds cyl x u hxu) := by
@@ -325,14 +325,14 @@ theorem l108Slice_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hpj : partStart ls j ≤ (encParts ls).length := (partStart_length ls) ▸ partStart_mono ls hj
   have hpij := partStart_mono ls hij
   have hlen : partStart ls j - partStart ls i = ((ls.drop i).take (j - i)).flatten.length := by
-    rw [← hslice, List.length_take, List.length_drop]; omega
-  have hls2 : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; omega
+    rw [← hslice, List.length_take, List.length_drop]; wr_omega
+  have hls2 : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; wr_omega
   sep_step
-  have e1 := ha.trans (l108_getElem_of_getD (encParts_getD_start ls (i := i) (by omega))
-    (by omega))
+  have e1 := ha.trans (l108_getElem_of_getD (encParts_getD_start ls (i := i) (by wr_omega))
+    (by wr_omega))
   subst e1
   sep_step
-  have e2 := hb.trans (l108_getElem_of_getD (encParts_getD_start ls (i := j) hj) (by omega))
+  have e2 := hb.trans (l108_getElem_of_getD (encParts_getD_start ls (i := j) hj) (by wr_omega))
   subst e2
   sep_apply (show Assn.free dst ((ls.drop i).take (j - i)).flatten.length =
       Assn.list dst (List.replicate (partStart ls j - partStart ls i) 0) by rw [hlen]; rfl)
@@ -354,7 +354,7 @@ theorem l108_slice_one {ls : List (List ℕ)} {i : ℕ} (hi : i < ls.length) :
 theorem l108_slice_le (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) :
     ((ls.drop i).take (j - i)).flatten.length ≤ (encParts ls).length := by
   rw [← encParts_slice ls hij, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 private theorem l108_free_nine (h : ℕ) : Assn.free h 9 = (h ↦ 0) * ((h + 1 ↦ 0) * ((h + 2 ↦ 0) *
     ((h + 3 ↦ 0) * ((h + 4 ↦ 0) * ((h + 5 ↦ 0) * ((h + 6 ↦ 0) * ((h + 7 ↦ 0) *
@@ -395,8 +395,8 @@ theorem l108SocGraph_meets {w : ℕ} {prog : Program} {f sliceP : ℕ}
     Meets w prog f ((l108SocGraphSpec w).withCost fun x _ =>
       42 * x.2.1.length + 21 * x.2.2.length + 200) := by
   sep_enter ⟨ls, G, Si⟩ with hw hls hG hSi hst hsP
-  have henc : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; omega
-  have hw4 : 4 < 2 ^ w := by omega
+  have henc : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   rw [Assn.free_add', Assn.free_add', Assn.free_add', l108_free_one]
   sep_step from (ls, 1, 2, G) with he1
   subst he1
@@ -441,7 +441,7 @@ theorem l108MaskRays_meets {w : ℕ} {prog : Program} {f sliceP : ℕ}
       21 * x.2.2.2.2.2.1.length + 21 * x.2.2.2.2.2.2.1.length + 21 * x.2.2.2.2.2.2.2.length +
         200) := by
   sep_enter ⟨ls, mi, ri, bi, u, M, RE, BE⟩ with hw hmi hri hbi hM hRE hBE hst hdst
-  have henc : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; omega
+  have henc : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; wr_omega
   rw [Assn.free_add', Assn.free_add']
   sep_step from (ls, mi, mi + 1, M) with he4
   subst he4
@@ -514,16 +514,16 @@ theorem l108_red_ends_ok {x u : ℕ} (h : x + u ≤ t / 2) :
   intro j hj
   have hlsl := cyl.l108Parts_length
   have henc : cyl.l108Parts.length + 2 ≤ (encParts cyl.l108Parts).length := by
-    rw [encParts_length]; omega
+    rw [encParts_length]; wr_omega
   have hv := cylParts_getD_rayVerts cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    ⟨x + j, by omega⟩
-  rw [cyl.allRadials_red ⟨x + j, by omega⟩] at hv
-  have hne : (cyl.red ⟨x + j, by omega⟩).verts ≠ [] := (cyl.red_isPath _).1
-  refine ⟨by omega, ?_⟩
+    ⟨x + j, by wr_omega⟩
+  rw [cyl.allRadials_red ⟨x + j, by wr_omega⟩] at hv
+  have hne : (cyl.red ⟨x + j, by wr_omega⟩).verts ≠ [] := (cyl.red_isPath _).1
+  refine ⟨by wr_omega, ?_⟩
   have h1 := encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    (i := 9 + 2 * t + (x + j)) (by omega)
+    (i := 9 + 2 * t + (x + j)) (by wr_omega)
   have h2 := encodeCylinder_start_lt cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    (i := 9 + 2 * t + (x + j)) (by omega) (by rw [hv]; exact hne)
+    (i := 9 + 2 * t + (x + j)) (by wr_omega) (by rw [hv]; exact hne)
   show (encodeCylinder cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials).getD
     (10 + 2 * t + x + j) 0 <
       (encodeCylinder cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials).length
@@ -540,16 +540,16 @@ theorem l108_blue_ends_ok {x u : ℕ} (h : x + u ≤ t / 2) :
   have hte := cyl.ht_even
   have hlsl := cyl.l108Parts_length
   have henc : cyl.l108Parts.length + 2 ≤ (encParts cyl.l108Parts).length := by
-    rw [encParts_length]; omega
+    rw [encParts_length]; wr_omega
   have hv := cylParts_getD_rayVerts cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    ⟨t / 2 + (x + j), by omega⟩
-  rw [cyl.allRadials_blue ⟨x + j, by omega⟩] at hv
-  have hne : (cyl.blue ⟨x + j, by omega⟩).verts ≠ [] := (cyl.blue_isPath _).1
-  refine ⟨by omega, ?_⟩
+    ⟨t / 2 + (x + j), by wr_omega⟩
+  rw [cyl.allRadials_blue ⟨x + j, by wr_omega⟩] at hv
+  have hne : (cyl.blue ⟨x + j, by wr_omega⟩).verts ≠ [] := (cyl.blue_isPath _).1
+  refine ⟨by wr_omega, ?_⟩
   have h1 := encodeCylinder_start cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    (i := 9 + 2 * t + (t / 2 + (x + j))) (by omega)
+    (i := 9 + 2 * t + (t / 2 + (x + j))) (by wr_omega)
   have h2 := encodeCylinder_start_lt cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-    (i := 9 + 2 * t + (t / 2 + (x + j))) (by omega) (by rw [hv]; exact hne)
+    (i := 9 + 2 * t + (t / 2 + (x + j))) (by wr_omega) (by rw [hv]; exact hne)
   show (encodeCylinder cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials).getD
     (10 + 2 * t + t / 2 + x + j) 0 <
       (encodeCylinder cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials).length
@@ -563,10 +563,10 @@ theorem l108_sites_read :
   intro i hi
   have hlsl := cyl.l108Parts_length
   have hs := cylParts_getD_sites cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-  have hle := partStart_add_le cyl.l108Parts (i := 2) (by omega)
-  refine ⟨by rw [hs] at hle; omega, ?_⟩
+  have hle := partStart_add_le cyl.l108Parts (i := 2) (by wr_omega)
+  refine ⟨by rw [hs] at hle; wr_omega, ?_⟩
   rw [← hs]
-  exact encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by omega)
+  exact encodeCylinder_word cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials (by wr_omega)
     (by rw [hs]; exact hi)
 
 /-- Words `3` and `4` of the encoding are where the society vertices start and end. -/
@@ -574,8 +574,8 @@ theorem l108_sites_starts :
     (encParts cyl.l108Parts).getD 3 0 = partStart cyl.l108Parts 2 ∧
       (encParts cyl.l108Parts).getD 4 0 = partStart cyl.l108Parts 2 + S.sites.length := by
   have hlsl := cyl.l108Parts_length
-  refine ⟨encParts_getD_start _ (by omega), ?_⟩
-  rw [encParts_getD_start _ (i := 3) (by omega), partStart_succ _ (by omega),
+  refine ⟨encParts_getD_start _ (by wr_omega), ?_⟩
+  rw [encParts_getD_start _ (i := 3) (by wr_omega), partStart_succ _ (by wr_omega),
     cylParts_getD_sites]
 
 /-- The ends of the radial paths are vertices. -/
@@ -609,16 +609,16 @@ theorem l108_prep_facts (hS : S.IsValid) {x : ℕ} (hx2u : x + 2 * (t / 32) ≤ 
       ∃ (hxu : x + t / 32 ≤ t / 2) (h6u' : 6 * (t / 32) + 13 ≤ t),
         IsNodeCropInput cyl x (t / 32) hxu h6u' M (RE ++ BE)
           (delWords S.graph.n S.sites (RX ++ BX)) (RX ++ BX) := by
-  have hxu : x + t / 32 ≤ t / 2 := by omega
+  have hxu : x + t / 32 ≤ t / 2 := by wr_omega
   have hlsl := cyl.l108Parts_length
   have hcrop := l108_cropInput cyl hS hxu h6u
   refine ⟨_, _, _, _, _, ?_, (by rw [Nat.add_sub_cancel_left]; exact l108_red_slice cyl hxu),
     (by rw [Nat.add_sub_cancel_left]; exact l108_blue_slice cyl hxu), l108_red_ends cyl hxu,
     l108_blue_ends cyl hxu, TracedMap.innerMask_length _ _ _, ?_, by simp [l108RedEnds],
     by simp [l108BlueEnds], l108_ends_lt cyl hxu hS, hxu, h6u, hcrop⟩
-  · rw [l108_slice_one (by omega)]
+  · rw [l108_slice_one (by wr_omega)]
     have h := cylParts_getD_mask cyl.T cyl.hR cyl.arcChoice cyl.hN cyl.allRadials
-      ⟨6 * (t / 32) + 10, by omega⟩
+      ⟨6 * (t / 32) + 10, by wr_omega⟩
     rw [show 9 + 2 * t + 2 * t + (6 * (t / 32) + 10) = 9 + 4 * t + (6 * (t / 32) + 10) by ring]
       at h
     exact h
@@ -636,7 +636,7 @@ def lemma108Tprep (_pb : ℕ × ℕ) (s : ℕ) : ℕ :=
 
 /-- The time of `prepEntry` is linear. -/
 theorem lemma108Tprep_linear : LinearCost lemma108Tprep :=
-  ⟨fun _ => 500, Computable.const 500, fun _ s => by show 300 * s + 500 ≤ 500 * (s + 1); omega⟩
+  ⟨fun _ => 500, Computable.const 500, fun _ s => by show 300 * s + 500 ≤ 500 * (s + 1); wr_omega⟩
 
 private theorem l108_free_cut (a n r b : ℕ) (hb : a + n = b) :
     Assn.free a (n + r) = Assn.free a n * Assn.free b r := by
@@ -650,9 +650,9 @@ private theorem l108_prep_split (hp g s m r b n u R : ℕ) :
       (Assn.free (hp + 9 + g + 1 + s + g + m + (r + b) + n) (u + u) *
        Assn.free (hp + 9 + g + 1 + s + g + m + (r + b) + n + (u + u)) R)))) := by
   rw [l108_free_cut hp 9 _ (hp + 9) rfl,
-    l108_free_cut (hp + 9) (g + (1 + (s + g))) _ (hp + 9 + g + 1 + s + g) (by omega),
+    l108_free_cut (hp + 9) (g + (1 + (s + g))) _ (hp + 9 + g + 1 + s + g) (by wr_omega),
     l108_free_cut (hp + 9 + g + 1 + s + g) (m + (r + b)) _
-      (hp + 9 + g + 1 + s + g + m + (r + b)) (by omega),
+      (hp + 9 + g + 1 + s + g + m + (r + b)) (by wr_omega),
     l108_free_cut (hp + 9 + g + 1 + s + g + m + (r + b)) n _
       (hp + 9 + g + 1 + s + g + m + (r + b) + n) rfl,
     l108_free_cut (hp + 9 + g + 1 + s + g + m + (r + b) + n) (u + u) _
@@ -719,27 +719,27 @@ theorem l108Prep_meets {w : ℕ} {prog : Program} {f sgP mrP edP : ℕ}
   obtain ⟨h3, h4⟩ := l108_sites_starts cyl
   have hlsl := cyl.l108Parts_length
   have henc : cyl.l108Parts.length + 2 ≤ (encParts cyl.l108Parts).length := by
-    rw [encParts_length]; omega
+    rw [encParts_length]; wr_omega
   have hG : ((cyl.l108Parts.drop 1).take (2 - 1)).flatten = S.graph.encode :=
-    (l108_slice_one (i := 1) (by omega)).trans (cylParts_getD_graph _ _ _ _ _)
+    (l108_slice_one (i := 1) (by wr_omega)).trans (cylParts_getD_graph _ _ _ _ _)
   have hSi : ((cyl.l108Parts.drop 2).take (3 - 2)).flatten = S.sites :=
-    (l108_slice_one (i := 2) (by omega)).trans (cylParts_getD_sites _ _ _ _ _)
+    (l108_slice_one (i := 2) (by wr_omega)).trans (cylParts_getD_sites _ _ _ _ _)
   have hGle : S.graph.encode.length ≤ (encParts cyl.l108Parts).length :=
-    hG ▸ l108_slice_le cyl.l108Parts (by omega)
+    hG ▸ l108_slice_le cyl.l108Parts (by wr_omega)
   have hSle : S.sites.length ≤ (encParts cyl.l108Parts).length :=
-    hSi ▸ l108_slice_le cyl.l108Parts (by omega)
+    hSi ▸ l108_slice_le cyl.l108Parts (by wr_omega)
   have hGl : S.graph.encode.length = 2 + 2 * S.graph.m := graph_encode_length _
   have hsize : S.size = S.graph.n + S.graph.m := rfl
   have hT : lemma108Tprep (p, B) (S.size + (encParts cyl.l108Parts).length) =
       300 * (S.size + (encParts cyl.l108Parts).length) + 500 := rfl
-  have hw5 : 5 < 2 ^ w := by omega
+  have hw5 : 5 < 2 ^ w := by wr_omega
   rw [hT, show 300 * (S.size + (encParts cyl.l108Parts).length) + 500 + rem =
     9 + ((S.graph.encode.length + (1 + (S.sites.length + S.graph.encode.length))) +
       ((M.length + (RE.length + BE.length)) + (S.graph.n + ((t / 32 + t / 32) +
       (rem + (300 * (S.size + (encParts cyl.l108Parts).length) + 500 -
         (9 + (S.graph.encode.length + (1 + (S.sites.length + S.graph.encode.length))) +
           (M.length + (RE.length + BE.length)) + S.graph.n + (t / 32 + t / 32)))))))) by
-    omega, l108_prep_split]
+    wr_omega, l108_prep_split]
   rw [l108_free_nine]
   sep_step
   sep_step
@@ -764,11 +764,11 @@ theorem l108Prep_meets {w : ℕ} {prog : Program} {f sgP mrP edP : ℕ}
     partStart cyl.l108Parts 2, S.sites, S.graph.n, RX, BX)
   subst hxP
   have hSencl : S.encode.length = S.graph.encode.length + 1 + S.sites.length := by
-    simp [Society.encode, encList]; omega
+    simp [Society.encode, encList]; wr_omega
   sep_step
   obtain rfl : gl = S.graph.encode.length := by rw [hgl, hGl]
   sep_step
-  obtain rfl : sl = S.sites.length := by rw [hsl]; omega
+  obtain rfl : sl = S.sites.length := by rw [hsl]; wr_omega
   sep_step
   obtain rfl : el = S.encode.length := by rw [hel, hSencl]
   sep_step
@@ -779,9 +779,9 @@ theorem l108Prep_meets {w : ℕ} {prog : Program} {f sgP mrP edP : ℕ}
   obtain rfl : rP = hp + 9 + S.encode.length + S.graph.encode.length + M.length := by
     rw [hrP, hMl]
   sep_step
-  obtain rfl : rl = (RE ++ BE).length := by rw [hrl, List.length_append]; omega
+  obtain rfl : rl = (RE ++ BE).length := by rw [hrl, List.length_append]; wr_omega
   rw [show hp + 9 + S.graph.encode.length + 1 + S.sites.length = hp + 9 + S.encode.length by
-    omega, show RE.length + BE.length = (RE ++ BE).length from (List.length_append ..).symm,
+    wr_omega, show RE.length + BE.length = (RE ++ BE).length from (List.length_append ..).symm,
     show S.graph.encode ++ S.sites.length :: S.sites = S.encode from rfl, Assn.free_add']
   sep_step
   sep_step
@@ -792,10 +792,10 @@ theorem l108Prep_meets {w : ℕ} {prog : Program} {f sgP mrP edP : ℕ}
   sep_step
   sep_step
   sep_step
-  rw [show t / 32 + t / 32 = 2 * (t / 32) by omega]
+  rw [show t / 32 + t / 32 = 2 * (t / 32) by wr_omega]
   sep_step
   have hdl : (delWords S.graph.n S.sites (RX ++ BX)).length = S.graph.n := by simp [delWords]
-  have hXl : (RX ++ BX).length = 2 * (t / 32) := by rw [List.length_append, hRXl, hBXl]; omega
+  have hXl : (RX ++ BX).length = 2 * (t / 32) := by rw [List.length_append, hRXl, hBXl]; wr_omega
   sep_exists stPtr, hp, M, RE ++ BE, delWords S.graph.n S.sites (RX ++ BX), RX ++ BX
   · rw [hdl, hXl, Nat.sub_self, Assn.block_zero]
     sep_entail

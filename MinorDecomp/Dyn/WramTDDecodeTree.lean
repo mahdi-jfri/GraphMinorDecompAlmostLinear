@@ -34,7 +34,7 @@ lemma dupPairs_length (es : List (ℕ × ℕ)) : (dupPairs es).length = 2 * es.l
   | nil => simp [dupPairs]
   | cons e tl ih =>
     simp only [dupPairs, List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 lemma dupPairs_append (es fs : List (ℕ × ℕ)) :
     dupPairs (es ++ fs) = dupPairs es ++ dupPairs fs := by
@@ -45,8 +45,8 @@ lemma edgeCells_dupPairs_length (es : List (ℕ × ℕ)) :
   have h1 : ∀ ps : List (ℕ × ℕ), (edgeCells ps).length = 2 * ps.length := by
     intro ps; induction ps with
     | nil => simp [edgeCells]
-    | cons p tl ih => simp [edgeCells] at ih ⊢; omega
-  rw [h1, dupPairs_length]; omega
+    | cons p tl ih => simp [edgeCells] at ih ⊢; wr_omega
+  rw [h1, dupPairs_length]; wr_omega
 
 lemma mem_adjOf_dupPairs_iff (es : List (ℕ × ℕ)) (u v : ℕ) :
     v ∈ adjOf (dupPairs es) u ↔ ∃ e ∈ es, Joins e u v := by
@@ -126,13 +126,13 @@ lemma binAttachOne_lengths {u mCap B0 v rem cur : ℕ} {st : BinTreeState}
     res.2.nextId ≤ st.nextId + 1 := by
   unfold binAttachOne
   split_ifs
-  · exact ⟨hbl, hbag, by simp [hp], by simp [hl], hr, by dsimp only; omega⟩
-  · exact ⟨hbl, hbag, by simp [hp], hl, by simp [hr], by dsimp only; omega⟩
+  · exact ⟨hbl, hbag, by simp [hp], by simp [hl], hr, by dsimp only; wr_omega⟩
+  · exact ⟨hbl, hbag, by simp [hp], hl, by simp [hr], by dsimp only; wr_omega⟩
   · have hrow_len : (flatRow st.topBag B0 u).length = B0 := by
       unfold flatRow; rw [List.length_take, List.length_drop, hbag]
-      have : (u + 1) * B0 ≤ mCap * B0 := Nat.mul_le_mul_right B0 (by omega)
+      have : (u + 1) * B0 ≤ mCap * B0 := Nat.mul_le_mul_right B0 (by wr_omega)
       have : u * B0 + B0 = (u + 1) * B0 := by ring
-      omega
+      wr_omega
     exact ⟨by simp [hbl], flatSetRow_length hbag hrow_len hz, by simp [hp], by simp [hl], by simp [hr], le_rfl⟩
 
 end DecodeTreeMath
@@ -145,7 +145,7 @@ private lemma block_four_pop_dt (p cap : ℕ) (h : 4 ≤ cap) :
     Assn.block p cap =
       (⨆ a : ℕ, ⨆ b : ℕ, ⨆ c : ℕ, ⨆ d : ℕ, Assn.list p [a, b, c, d]) *
       Assn.block (p + 4) (cap - 4) := by
-  have hc : cap = 4 + (cap - 4) := by omega
+  have hc : cap = 4 + (cap - 4) := by wr_omega
   conv_lhs => rw [hc, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -199,18 +199,18 @@ theorem tdDupEdges_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((tdDupEdgesSpec ws).withCost fun es _ => 90 * es.length + 40) := by
   sep_enter es with hpE_ws hpO_ws hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
   have he_len : (encPairs es).length = 1 + 2 * es.length := by
     unfold encPairs; simp only [List.length_cons]
     have : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = 2 * ps.length := by
       intro ps; induction ps with
       | nil => simp
-      | cons p tl ih => simp [ih]; omega
-    rw [this]; omega
-  have he_0 : (encPairs es)[0]'(by omega) = es.length := rfl
+      | cons p tl ih => simp [ih]; wr_omega
+    rw [this]; wr_omega
+  have he_0 : (encPairs es)[0]'(by wr_omega) = es.length := rfl
   sep_step -- E := mem[pEdgesEnc]
   subst hE; rw [he_0]
   sep_step -- i := 0
@@ -232,77 +232,77 @@ theorem tdDupEdges_meets {ws : ℕ} {prog : Program} {f : ℕ}
         (encPairs ps)[1 + 2 * j]'(by
           unfold encPairs; simp only [List.length_cons]
           have hfl : ∀ qs : List (ℕ × ℕ), (qs.flatMap fun p => [p.1, p.2]).length = 2 * qs.length := by
-            intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; omega
-          rw [hfl]; omega) = (ps[j]'hj).1 ∧
+            intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+          rw [hfl]; wr_omega) = (ps[j]'hj).1 ∧
         (encPairs ps)[2 + 2 * j]'(by
           unfold encPairs; simp only [List.length_cons]
           have hfl : ∀ qs : List (ℕ × ℕ), (qs.flatMap fun p => [p.1, p.2]).length = 2 * qs.length := by
-            intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; omega
-          rw [hfl]; omega) = (ps[j]'hj).2 := by
+            intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+          rw [hfl]; wr_omega) = (ps[j]'hj).2 := by
       have hfl_get : ∀ (ps : List (ℕ × ℕ)) (j : ℕ) (hj : j < ps.length),
           (ps.flatMap fun p => [p.1, p.2])[2 * j]'(by
             have hfl : ∀ qs : List (ℕ × ℕ), (qs.flatMap fun p => [p.1, p.2]).length = 2 * qs.length := by
-              intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; omega
-            rw [hfl]; omega) = (ps[j]'hj).1 ∧
+              intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+            rw [hfl]; wr_omega) = (ps[j]'hj).1 ∧
           (ps.flatMap fun p => [p.1, p.2])[2 * j + 1]'(by
             have hfl : ∀ qs : List (ℕ × ℕ), (qs.flatMap fun p => [p.1, p.2]).length = 2 * qs.length := by
-              intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; omega
-            rw [hfl]; omega) = (ps[j]'hj).2 := by
+              intro qs; induction qs with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+            rw [hfl]; wr_omega) = (ps[j]'hj).2 := by
         intro ps; induction ps with
         | nil => intro j hj; simp at hj
         | cons p tl ih =>
           intro j hj; cases j with
           | zero => simp
           | succ j' =>
-            have h1 := ih j' (by simp at hj; omega)
+            have h1 := ih j' (by simp at hj; wr_omega)
             simp only [List.flatMap_cons, List.cons_append, List.nil_append,
-              show 2 * (j' + 1) = (2 * j') + 2 by omega,
-              show 2 * (j' + 1) + 1 = (2 * j' + 1) + 2 by omega, List.getElem_cons_succ]
+              show 2 * (j' + 1) = (2 * j') + 2 by wr_omega,
+              show 2 * (j' + 1) + 1 = (2 * j' + 1) + 2 by wr_omega, List.getElem_cons_succ]
             exact h1
       intro ps j hj
       unfold encPairs
-      simp only [show 1 + 2 * j = (2 * j) + 1 by omega, show 2 + 2 * j = (2 * j + 1) + 1 by omega,
+      simp only [show 1 + 2 * j = (2 * j) + 1 by wr_omega, show 2 + 2 * j = (2 * j + 1) + 1 by wr_omega,
         List.getElem_cons_succ]
       exact hfl_get ps j hj
-    have h2i_ws : 2 * i < 2 ^ ws := by omega
-    have h4i_ws : 4 * i < 2 ^ ws := by omega
-    have hpE_1 : pEdgesEnc + 1 + 2 * i < 2 ^ ws := by omega
-    have hpE_2 : pEdgesEnc + 2 + 2 * i < 2 ^ ws := by omega
-    have hpO_0 : pOut + 4 * i < 2 ^ ws := by omega
-    have hpO_1 : pOut + 4 * i + 1 < 2 ^ ws := by omega
-    have hpO_2 : pOut + 4 * i + 2 < 2 ^ ws := by omega
-    have hpO_3 : pOut + 4 * i + 3 < 2 ^ ws := by omega
+    have h2i_ws : 2 * i < 2 ^ ws := by wr_omega
+    have h4i_ws : 4 * i < 2 ^ ws := by wr_omega
+    have hpE_1 : pEdgesEnc + 1 + 2 * i < 2 ^ ws := by wr_omega
+    have hpE_2 : pEdgesEnc + 2 + 2 * i < 2 ^ ws := by wr_omega
+    have hpO_0 : pOut + 4 * i < 2 ^ ws := by wr_omega
+    have hpO_1 : pOut + 4 * i + 1 < 2 ^ ws := by wr_omega
+    have hpO_2 : pOut + 4 * i + 2 < 2 ^ ws := by wr_omega
+    have hpO_3 : pOut + 4 * i + 3 < 2 ^ ws := by wr_omega
     sep_step -- u := mem[pEdgesEnc + 1 + 2 * i]
     subst hu
     sep_step -- v := mem[pEdgesEnc + 2 + 2 * i]
     subst hv
     sep_step -- off := 4 * i
-    sep_apply (block_four_pop_dt (pOut + 4 * i) (4 * (es.length - i)) (by omega))
+    sep_apply (block_four_pop_dt (pOut + 4 * i) (4 * (es.length - i)) (by wr_omega))
     sep_step -- mem[pOut + off] := u
     sep_step -- mem[pOut + off + 1] := v
     sep_step -- mem[pOut + off + 2] := v
     sep_step -- mem[pOut + off + 3] := u
-    have hgu : (encPairs es)[2 * i + 1]'(by omega) = (es[i]'hi_lt).1 := by
+    have hgu : (encPairs es)[2 * i + 1]'(by wr_omega) = (es[i]'hi_lt).1 := by
       have h := (hget_pair es i hi_lt).1
-      rw [← h]; congr 1; omega
-    have hgv : (encPairs es)[2 * i + 2]'(by omega) = (es[i]'hi_lt).2 := by
+      rw [← h]; congr 1; wr_omega
+    have hgv : (encPairs es)[2 * i + 2]'(by wr_omega) = (es[i]'hi_lt).2 := by
       have h := (hget_pair es i hi_lt).2
-      rw [← h]; congr 1; omega
+      rw [← h]; congr 1; wr_omega
     sep_apply (show Assn.list pOut (edgeCells (dupPairs (es.take i))) *
         Assn.list (pOut + 4 * i)
-          (((([a, b, c, d].set 0 ((encPairs es)[2 * i + 1]'(by omega))).set 1 ((encPairs es)[2 * i + 2]'(by omega))).set 2 ((encPairs es)[2 * i + 2]'(by omega))).set 3 ((encPairs es)[2 * i + 1]'(by omega))) =
+          (((([a, b, c, d].set 0 ((encPairs es)[2 * i + 1]'(by wr_omega))).set 1 ((encPairs es)[2 * i + 2]'(by wr_omega))).set 2 ((encPairs es)[2 * i + 2]'(by wr_omega))).set 3 ((encPairs es)[2 * i + 1]'(by wr_omega))) =
         Assn.list pOut (edgeCells (dupPairs (es.take (i + 1)))) by
       have hlen_pre : (edgeCells (dupPairs (es.take i))).length = 4 * i := by
-        rw [edgeCells_dupPairs_length, List.length_take, Nat.min_eq_left (by omega)]
+        rw [edgeCells_dupPairs_length, List.length_take, Nat.min_eq_left (by wr_omega)]
       have hcell : edgeCells (dupPairs (es.take (i + 1))) =
           edgeCells (dupPairs (es.take i)) ++ [(es[i]'hi_lt).1, (es[i]'hi_lt).2, (es[i]'hi_lt).2, (es[i]'hi_lt).1] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some, dupPairs_append]
         simp [edgeCells, dupPairs]
       rw [hgu, hgv, hcell, Assn.list_append, hlen_pre]; rfl)
     sep_apply (show Assn.block (pOut + 4 * i + 4) (4 * (es.length - i) - 4) =
-        Assn.block (pOut + 4 * (i + 1)) (4 * (es.length - (i + 1))) by congr 1 <;> omega)
+        Assn.block (pOut + 4 * (i + 1)) (4 * (es.length - (i + 1))) by congr 1 <;> wr_omega)
     sep_step -- i := i + 1
-  · have hi_eq : i = es.length := by omega
+  · have hi_eq : i = es.length := by wr_omega
     subst hi_eq
     sep_apply (show Assn.block (pOut + 4 * es.length) (4 * (es.length - es.length)) = 1 by
       rw [Nat.sub_self, Nat.mul_zero]; exact Assn.block_zero _)
@@ -359,16 +359,16 @@ theorem tdCountChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter d with hu_K hdlen hG_lt hpO_ws hpA_ws hpD_ws hws
   unfold Assn.adj
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hoff_len : (offsets d.K d.G).length = d.K + 1 := length_offsets d.K d.G
   have htgt_len : (targets d.K d.G).length = start d.G d.K := length_targets d.K d.G
-  have hstart_le : start d.G (d.u + 1) ≤ start d.G d.K := start_mono d.G (by omega)
+  have hstart_le : start d.G (d.u + 1) ≤ start d.G d.K := start_mono d.G (by wr_omega)
   have hstart_succ : start d.G (d.u + 1) = start d.G d.u + (d.G d.u).length := start_succ d.G d.u
-  have hdu_get : d.dist[d.u]'(by omega) = d.dist.getD d.u 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hoff_u : (offsets d.K d.G)[d.u]'(by omega) = start d.G d.u := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD d.G (by omega)
-  have hoff_u1 : (offsets d.K d.G)[d.u + 1]'(by omega) = start d.G (d.u + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD d.G (by omega)
+  have hdu_get : d.dist[d.u]'(by wr_omega) = d.dist.getD d.u 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hoff_u : (offsets d.K d.G)[d.u]'(by wr_omega) = start d.G d.u := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD d.G (by wr_omega)
+  have hoff_u1 : (offsets d.K d.G)[d.u + 1]'(by wr_omega) = start d.G (d.u + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD d.G (by wr_omega)
   sep_step -- du := mem[pDist + u]
   subst hdu; rw [hdu_get]
   sep_step -- p := mem[pOff + u]
@@ -387,22 +387,22 @@ theorem tdCountChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨pCur, cnt, v0, dv0⟩
   · rw [CntChInv_def] at hinv_1
     rcases hinv_1 with ⟨hr_le, hcnt_eq⟩
-    set r := pCur - start d.G d.u
-    have hpCur_eq : pCur = start d.G d.u + r := by omega
-    have hr_lt : r < (d.G d.u).length := by omega
+    wr_set r := pCur - start d.G d.u
+    have hpCur_eq : pCur = start d.G d.u + r := by wr_omega
+    have hr_lt : r < (d.G d.u).length := by wr_omega
     have hcnt_le : cnt ≤ r := by
       rw [hcnt_eq]; exact le_trans (List.length_filter_le _ _) (by simp [hr_le])
-    have hcnt1_ws : cnt + 1 < 2 ^ ws := by omega
-    have hp_lt_tgt : pCur < (targets d.K d.G).length := by omega
+    have hcnt1_ws : cnt + 1 < 2 ^ ws := by wr_omega
+    have hp_lt_tgt : pCur < (targets d.K d.G).length := by wr_omega
     have hv_get : (targets d.K d.G)[pCur]'hp_lt_tgt = (d.G d.u)[r]'hr_lt := by
       rw [← List.getD_eq_getElem _ 0 hp_lt_tgt, hpCur_eq, targets_getD hu_K hr_lt,
         List.getD_eq_getElem _ 0 hr_lt]
     have hv_K : (d.G d.u)[r]'hr_lt < d.K := hG_lt _ (List.getElem_mem hr_lt)
-    have hdv_get : d.dist[(d.G d.u)[r]'hr_lt]'(by omega) = d.dist.getD ((d.G d.u)[r]'hr_lt) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hpA_p : pAdj + pCur < 2 ^ ws := by omega
-    have hpD_v : pDist + (d.G d.u)[r]'hr_lt < 2 ^ ws := by omega
-    have hr1_eq : pCur + 1 - start d.G d.u = r + 1 := by omega
+    have hdv_get : d.dist[(d.G d.u)[r]'hr_lt]'(by wr_omega) = d.dist.getD ((d.G d.u)[r]'hr_lt) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hpA_p : pAdj + pCur < 2 ^ ws := by wr_omega
+    have hpD_v : pDist + (d.G d.u)[r]'hr_lt < 2 ^ ws := by wr_omega
+    have hr1_eq : pCur + 1 - start d.G d.u = r + 1 := by wr_omega
     sep_step -- v := mem[pAdj + p]
     subst hv; rw [hv_get]
     sep_step -- dv := mem[pDist + v]
@@ -410,17 +410,17 @@ theorem tdCountChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- if du < dv
     · have hlt : d.dist.getD d.u 0 < d.dist.getD ((d.G d.u)[r]'hr_lt) 0 := hcond_1
       have hinv' : start d.G d.u ≤ pCur + 1 ∧ CntChInv d (pCur + 1 - start d.G d.u) (cnt + 1) := by
-        refine ⟨by omega, ?_⟩
-        rw [hr1_eq, CntChInv_def]; refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
+        rw [hr1_eq, CntChInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some, List.filter_append,
           List.filter_cons, decide_eq_true hlt]; simp [hcnt_eq]
       sep_step -- cnt := cnt + 1
       sep_step -- p := p + 1
       exact hinv'.2
-    · have hge : ¬ d.dist.getD d.u 0 < d.dist.getD ((d.G d.u)[r]'hr_lt) 0 := by omega
+    · have hge : ¬ d.dist.getD d.u 0 < d.dist.getD ((d.G d.u)[r]'hr_lt) 0 := by wr_omega
       have hinv' : start d.G d.u ≤ pCur + 1 ∧ CntChInv d (pCur + 1 - start d.G d.u) cnt := by
-        refine ⟨by omega, ?_⟩
-        rw [hr1_eq, CntChInv_def]; refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
+        rw [hr1_eq, CntChInv_def]; refine ⟨by wr_omega, ?_⟩
         rw [List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some, List.filter_append,
           List.filter_cons, decide_eq_false hge]; simp [hcnt_eq]
       sep_step -- skip
@@ -428,7 +428,7 @@ theorem tdCountChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
       exact hinv'.2
   · rw [CntChInv_def] at hinv_1
     rcases hinv_1 with ⟨hr_le, hcnt_eq⟩
-    have hr_eq : pCur - start d.G d.u = (d.G d.u).length := by omega
+    have hr_eq : pCur - start d.G d.u = (d.G d.u).length := by wr_omega
     rw [hr_eq, List.take_length] at hcnt_eq
     subst hcnt_eq
     sep_apply (show Assn.list pOff (offsets d.K d.G) * Assn.list pAdj (targets d.K d.G) =

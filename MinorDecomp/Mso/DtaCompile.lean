@@ -23,23 +23,23 @@ namespace MinorDecomp.Mso
 /-! ## 1. Helper lemmas for `rpnToWords` indexing and `evalRpn` prefixes -/
 
 theorem rpnToWords_getElem (prog : List RpnInstr) {pc : ℕ} (hpc : pc < prog.length) :
-    (rpnToWords prog)[4 * pc]'(by rw [length_rpnToWords]; omega) = prog[pc].op ∧
-    (rpnToWords prog)[4 * pc + 1]'(by rw [length_rpnToWords]; omega) = prog[pc].a1 ∧
-    (rpnToWords prog)[4 * pc + 2]'(by rw [length_rpnToWords]; omega) = prog[pc].a2 ∧
-    (rpnToWords prog)[4 * pc + 3]'(by rw [length_rpnToWords]; omega) = prog[pc].a3 := by
+    (rpnToWords prog)[4 * pc]'(by rw [length_rpnToWords]; wr_omega) = prog[pc].op ∧
+    (rpnToWords prog)[4 * pc + 1]'(by rw [length_rpnToWords]; wr_omega) = prog[pc].a1 ∧
+    (rpnToWords prog)[4 * pc + 2]'(by rw [length_rpnToWords]; wr_omega) = prog[pc].a2 ∧
+    (rpnToWords prog)[4 * pc + 3]'(by rw [length_rpnToWords]; wr_omega) = prog[pc].a3 := by
   induction prog generalizing pc with
   | nil => simp at hpc
   | cons i rest ih =>
     cases pc with
     | zero => simp [rpnToWords, RpnInstr.toWords]
     | succ pc' =>
-      have hpc' : pc' < rest.length := by simp at hpc; omega
+      have hpc' : pc' < rest.length := by simp at hpc; wr_omega
       have hrec := ih hpc'
       simp only [rpnToWords, List.flatMap_cons, RpnInstr.toWords] at hrec ⊢
-      have h0 : 4 * (pc' + 1) = 4 * pc' + 4 := by omega
-      have h1 : 4 * (pc' + 1) + 1 = (4 * pc' + 1) + 4 := by omega
-      have h2 : 4 * (pc' + 1) + 2 = (4 * pc' + 2) + 4 := by omega
-      have h3 : 4 * (pc' + 1) + 3 = (4 * pc' + 3) + 4 := by omega
+      have h0 : 4 * (pc' + 1) = 4 * pc' + 4 := by wr_omega
+      have h1 : 4 * (pc' + 1) + 1 = (4 * pc' + 1) + 4 := by wr_omega
+      have h2 : 4 * (pc' + 1) + 2 = (4 * pc' + 2) + 4 := by wr_omega
+      have h3 : 4 * (pc' + 1) + 3 = (4 * pc' + 3) + 4 := by wr_omega
       refine ⟨?_, ?_, ?_, ?_⟩
       · simpa only [h0, List.cons_append, List.nil_append, List.getElem_cons_succ] using hrec.1
       · simpa only [h1, List.cons_append, List.nil_append, List.getElem_cons_succ] using hrec.2.1
@@ -63,11 +63,11 @@ theorem free_5cap_dtaStkBufs (stkBase cap : ℕ) :
         ⟨List.replicate cap 0, List.replicate cap 0, List.replicate cap 0,
          List.replicate cap 0, List.replicate cap 0⟩ * Assn.gc := by
   unfold dtaStkBufsAssn
-  have h5 : 5 * cap = cap + (cap + (cap + (cap + cap))) := by omega
+  have h5 : 5 * cap = cap + (cap + (cap + (cap + cap))) := by wr_omega
   rw [h5, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
-  have h2 : stkBase + cap + cap = stkBase + 2 * cap := by omega
-  have h3 : stkBase + 2 * cap + cap = stkBase + 3 * cap := by omega
-  have h4 : stkBase + 3 * cap + cap = stkBase + 4 * cap := by omega
+  have h2 : stkBase + cap + cap = stkBase + 2 * cap := by wr_omega
+  have h3 : stkBase + 2 * cap + cap = stkBase + 3 * cap := by wr_omega
+  have h4 : stkBase + 3 * cap + cap = stkBase + 4 * cap := by wr_omega
   rw [h2, h3, h4]
   change Assn.list stkBase (List.replicate cap 0) *
     (Assn.list (stkBase + cap) (List.replicate cap 0) *
@@ -230,9 +230,9 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
     with ⟨slots, bufs, pBuf, bump, base0, op0, a1_0, a2_0, a3_0, u0⟩
   · -- loop body (`pc < prog.length`)
     obtain ⟨hg0, hg1, hg2, hg3⟩ := rpnToWords_getElem prog hhi
-    set ins := prog[pc]'hhi
+    wr_set ins := prog[pc]'hhi
     have hvalid : ins.Valid k lv le maxNv := hwt.valid_instrs ins (List.getElem_mem hhi)
-    obtain ⟨stkNext, hevNext, hlenNext, hbdNext⟩ := hwt.prefix_bounds [] (pc + 1) (by omega)
+    obtain ⟨stkNext, hevNext, hlenNext, hbdNext⟩ := hwt.prefix_bounds [] (pc + 1) (by wr_omega)
     simp only [List.append_nil] at hevNext
     have hstep_eq : evalRpnStep k lv le ins (slots.map LiveSlot.entry) = some stkNext := by
       have h1 := evalRpn_take_succ k lv le prog hhi []
@@ -241,9 +241,9 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
     have hrem_cap : bump + dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv ≤ arenaCap := by
       have h1 : (pc + 1) * dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv ≤
           prog.length * dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       rw [Nat.add_mul, Nat.one_mul] at h1
-      omega
+      wr_omega
     sep_step -- base := 4 * pc
     sep_step; rw [hg0] at hop; subst op
     sep_step; rw [hg1] at ha1; subst a1
@@ -253,7 +253,7 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
     · -- op < 5: push
       have hex_e : ∃ eNew, stkNext = eNew :: slots.map LiveSlot.entry := by
         rcases hvalid with ⟨h0, _, _, _⟩ | ⟨h1, _, hx, hy⟩ | ⟨h2, _, hx, _⟩ |
-          ⟨h3 | h4, _, hx, hy⟩ | ⟨h567, _, _, _⟩ | ⟨h10, _, _, _, _⟩ <;> try omega
+          ⟨h3 | h4, _, hx, hy⟩ | ⟨h567, _, _, _⟩ | ⟨h10, _, _, _, _⟩ <;> try wr_omega
         · simp [evalRpnStep, h0] at hstep_eq; exact ⟨_, hstep_eq.symm⟩
         · simp [evalRpnStep, h1, hx, hy] at hstep_eq; exact ⟨_, hstep_eq.symm⟩
         · simp [evalRpnStep, h2, hx] at hstep_eq; exact ⟨_, hstep_eq.symm⟩
@@ -261,7 +261,7 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
         · simp [evalRpnStep, h4, hx, hy] at hstep_eq; exact ⟨_, hstep_eq.symm⟩
       obtain ⟨eNew, hstkNext_eq⟩ := hex_e
       have hsp_lt : slots.length < maxDepth := by
-        have := congrArg List.length hstkNext_eq; simp at this; omega
+        have := congrArg List.length hstkNext_eq; simp at this; wr_omega
       have hstep_push : evalRpnStep k lv le ins (slots.map LiveSlot.entry) =
           some (eNew :: slots.map LiveSlot.entry) := by rwa [← hstkNext_eq]
       sep_step from ⟨k, lv, le,
@@ -272,9 +272,9 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
       · exact hinv_3 s hs
     · sep_step -- if op < 8
       · -- 5 ≤ op < 8: comb
-        have hop567 : ins.op = 5 ∨ ins.op = 6 ∨ ins.op = 7 := by omega
+        have hop567 : ins.op = 5 ∨ ins.op = 6 ∨ ins.op = 7 := by wr_omega
         have hins_zero : ins = ⟨ins.op, 0, 0, 0⟩ := by
-          rcases hvalid with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, h1, h2, h3⟩ | ⟨h, _⟩ <;> try omega
+          rcases hvalid with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, h1, h2, h3⟩ | ⟨h, _⟩ <;> try wr_omega
           have hmk : ins = ⟨ins.op, ins.a1, ins.a2, ins.a3⟩ := rfl
           rw [h1, h2, h3] at hmk
           exact hmk
@@ -283,23 +283,23 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
         sep_step from ⟨k, lv, le,
           ⟨ins.op, slots, bufs, bump, maxQ, maxNv, maxDepth, arenaCap, stkNext⟩⟩
         · have hmap_eq : slots'.map LiveSlot.entry = stkNext := by assumption
-          have := congrArg List.length hmap_eq; simp at this; omega
+          have := congrArg List.length hmap_eq; simp at this; wr_omega
         · have hmap_eq : slots'.map LiveSlot.entry = stkNext := by assumption
           intro s hs; exact hbdNext s.entry (by rw [← hmap_eq]; exact List.mem_map_of_mem hs)
       · -- 10 ≤ op < 20: labPred (push)
         have h10 : 10 ≤ ins.op ∧ ins.op < 20 ∧ ins.a3 < ins.a1 := by
-          rcases hvalid with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h1, h2, _, h3, _⟩ <;> omega
+          rcases hvalid with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h1, h2, _, h3, _⟩ <;> wr_omega
         have hex_e : ∃ eNew, stkNext = eNew :: slots.map LiveSlot.entry := by
           unfold evalRpnStep at hstep_eq
           match hop : ins.op with
-          | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => omega
+          | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => wr_omega
           | n + 8 =>
-            simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by omega, and_self, ↓reduceIte,
+            simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by wr_omega, and_self, ↓reduceIte,
               h10.2.2, ↓reduceDIte, Option.some.injEq] at hstep_eq
             exact ⟨_, hstep_eq.symm⟩
         obtain ⟨eNew, hstkNext_eq⟩ := hex_e
         have hsp_lt : slots.length < maxDepth := by
-          have := congrArg List.length hstkNext_eq; simp at this; omega
+          have := congrArg List.length hstkNext_eq; simp at this; wr_omega
         have hstep_push : evalRpnStep k lv le ins (slots.map LiveSlot.entry) =
             some (eNew :: slots.map LiveSlot.entry) := by rwa [← hstkNext_eq]
         sep_step from ⟨k, lv, le,
@@ -323,11 +323,11 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
       rcases hinv_5 with ⟨htbl_ge, htbl_end, _⟩
       dsimp only [dtaSize, dtaDeltaLen] at htbl_ge htbl_end
       have hbump_le : bump ≤ arenaCap := le_trans hinv_7 hcap_prog
-      have hdl_w : treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) < 2 ^ w := by omega
+      have hdl_w : treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) < 2 ^ w := by wr_omega
       have htot_w : 2 ^ nv * A.numStates * A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_left (2 ^ nv * A.numStates * A.numStates) hσ_pos; omega
+        have := Nat.le_mul_of_pos_left (2 ^ nv * A.numStates * A.numStates) hσ_pos; wr_omega
       have hvq_w : 2 ^ nv * A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_right (2 ^ nv * A.numStates) A.init.pos; omega
+        have := Nat.le_mul_of_pos_right (2 ^ nv * A.numStates) A.init.pos; wr_omega
       have hlen_stk : bufs.nvB.length = maxDepth ∧ bufs.vB.length = maxDepth ∧
           bufs.qB.length = maxDepth ∧ bufs.initB.length = maxDepth ∧ bufs.ptrB.length = maxDepth :=
         ⟨hinv_4.nv_len, hinv_4.v_len, hinv_4.q_len, hinv_4.init_len, hinv_4.ptr_len⟩
@@ -340,10 +340,10 @@ theorem evalRpnWram_meets {w : ℕ} {p : Program} {f pushP combP : ℕ}
           Assn.gc by
         simp only [stkArenaAssn, dtaSlotAssn, dtaDeltaLen, dtaSize, Nat.add_assoc]
         exact (Assn.le_mul_gc _).trans (le_of_eq (by ac_rfl)))
-      sep_step; rw [hv0 (by omega)] at hV; subst V
-      sep_step; rw [hq0 (by omega)] at hQ; subst Q
-      sep_step; rw [hinit0 (by omega)] at hinitQ; subst initQ
-      sep_step; rw [hptr0 (by omega)] at htblPtr_1; subst tblPtr_1
+      sep_step; rw [hv0 (by wr_omega)] at hV; subst V
+      sep_step; rw [hq0 (by wr_omega)] at hQ; subst Q
+      sep_step; rw [hinit0 (by wr_omega)] at hinitQ; subst initQ
+      sep_step; rw [hptr0 (by wr_omega)] at htblPtr_1; subst tblPtr_1
       sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hbump_1; subst bump_1
       sep_step -- tot := 2 ^ nv * Q * Q
       sep_step -- deltaLen := σ * tot

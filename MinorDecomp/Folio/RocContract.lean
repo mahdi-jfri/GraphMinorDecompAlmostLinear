@@ -52,7 +52,7 @@ private theorem rocStore5_meets_45 {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocStore5Spec w).withCost fun _ _ => 45) := by
   sep_enter ⟨ptr, a0, a1, a2, a3, a4, xs⟩ with hlen hpW hw5
   rcases xs with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨x4, _ | ⟨_, _⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   have hsp : Assn.list ptr [x0, x1, x2, x3, x4] =
       (ptr ↦ x0) * (ptr + 1 ↦ x1) * (ptr + 2 ↦ x2) * (ptr + 3 ↦ x3) * (ptr + 4 ↦ x4) := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]
@@ -68,7 +68,7 @@ private theorem rocStore7_meets_60 {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocStore7Spec w).withCost fun _ _ => 60) := by
   sep_enter ⟨ptr, a0, a1, a2, a3, a4, a5, a6, xs⟩ with hlen hpW hw7
   rcases xs with _ | ⟨x0, _ | ⟨x1, _ | ⟨x2, _ | ⟨x3, _ | ⟨x4, _ | ⟨x5, _ | ⟨x6, _ | ⟨_, _⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-    simp only [List.length_nil, List.length_cons] at hlen <;> try omega
+    simp only [List.length_nil, List.length_cons] at hlen <;> try wr_omega
   have hsp : Assn.list ptr [x0, x1, x2, x3, x4, x5, x6] =
       (ptr ↦ x0) * (ptr + 1 ↦ x1) * (ptr + 2 ↦ x2) * (ptr + 3 ↦ x3) *
       (ptr + 4 ↦ x4) * (ptr + 5 ↦ x5) * (ptr + 6 ↦ x6) := by
@@ -94,7 +94,7 @@ private theorem rocSpec_vacuous_of_le_one {w : ℕ} {p : Program} {f : ℕ} {bod
       refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp0 => ?_
       simp only [mul_assoc]
       exact Assn.pure_mul_le.mpr fun hcond => by
-        exfalso; have h1 := hT (h, X.length, d) G.size; have := hcond.2.2.2.2.2.2.2; omega
+        exfalso; have h1 := hT (h, X.length, d) G.size; have := hcond.2.2.2.2.2.2.2; wr_omega
     intro ρ _ c _ s hc _
     have hbot' : ⌜ρ.regs = argRegs args⌝ * (rowsOrCliqueSpec w T).pre (G, X, d, h, r) args ≤ ⊥ := by
       calc _ ≤ ⌜ρ.regs = argRegs args⌝ * ⊥ := by gcongr
@@ -106,7 +106,7 @@ private theorem rocSpec_vacuous_of_le_one {w : ℕ} {p : Program} {f : ℕ} {bod
       refine iSup_le fun g => iSup_le fun xPtr => iSup_le fun hp0 => ?_
       simp only [mul_assoc]
       exact Assn.pure_mul_le.mpr fun hcond => by
-        exfalso; have h1 := hT (h, X.length, d) G.size; have := hcond.2.2.2.2.2.2.2; omega
+        exfalso; have h1 := hT (h, X.length, d) G.size; have := hcond.2.2.2.2.2.2.2; wr_omega
     intro ρ _ c _ s hc _
     have hbot' : ⌜ρ.regs = argRegs args⌝ * (rowsOrCliqueValSpec w T).pre (G, X, d, h, r) args ≤ ⊥ := by
       calc _ ≤ ⌜ρ.regs = argRegs args⌝ * ⊥ := by gcongr
@@ -235,7 +235,7 @@ private lemma rocPref_inj (p : String) : Function.Injective (p ++ ·) := fun a b
 
 private lemma rocPref3_take (p s : String) (hp : p.toList.length = 3) :
     (p ++ s).toList.take 3 = p.toList := by
-  rw [String.toList_append, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+  rw [String.toList_append, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
 
 private lemma rocRename_nodup_cons {p : String} {m : Module String} {rest : List String}
     (hp3 : p.toList.length = 3)
@@ -260,7 +260,7 @@ private lemma rocBaseNames_not_take3 {p : String} (hp3 : p.toList.length = 3)
   have hlen : 2 < (s.toList.take 3).length := by rw [hEq, hp3]; decide
   rw [List.getD_eq_getElem _ _ hlen, List.getElem_take] at h1
   have hslen : 2 < s.toList.length := by
-    rw [List.length_take] at hlen; omega
+    rw [List.length_take] at hlen; wr_omega
   have h2 := rocBaseNames_noDotPrefix s hs
   rw [List.getD_eq_getElem _ _ hslen] at h2
   exact h2 h1
@@ -425,7 +425,7 @@ private theorem rocPostorder_of_placed {w : ℕ} {prog : Program} {idx : String 
   have hcs := copySlice_meets (w := w) (arrayMod_get harr (n := "copySlice") (s := copySlice) (by simp [arrayMod]))
   have hfill20 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
     (fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))).withCost_mono
-      (fun _ _ => by omega)
+      (fun _ _ => by wr_omega)
   have hnadj := rocBuildNamedAdj_meets (w := w)
     (hbhM.get (n := "rocBuildNamedAdj") (b := fun i => rocBuildNamedAdj (i "fill")) (by simp [rocBagHelpersMod]))
     hfill20
@@ -629,7 +629,7 @@ private theorem rocEarlyClique_of_placed {w : ℕ} {prog : Program} {idx : Strin
   have hcopy := copy_meets (w := w) (arrayMod_get harr (n := "copy") (s := copy) (by simp [arrayMod]))
   have hfill20 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
     (fill_meets (w := w) (arrayMod_get harr (n := "fill") (s := fill) (by simp [arrayMod]))).withCost_mono
-      (fun _ _ => by omega)
+      (fun _ _ => by wr_omega)
   have hind : 1 < 2 ^ w → Meets w prog (idx "inducedSubgraph")
       ((Wram.inducedSubgraphSpec w).withCost fun x _ => Wram.inducedSubgraphCost x.1.n x.1.m) :=
     fun hw1 => Wram.inducedSubgraph_meets hw1
@@ -918,9 +918,9 @@ theorem rowsOrCliqueContract_of_contracts
           (by simp [rocMainTopMod]))
         hmod_Tp hrec
       have hval_T : Meets w prog (idx "rocPassVal") (rowsOrCliqueValSpec w T) :=
-        rowsOrCliqueValSpec_mono (fun q N => by unfold T rocMainModelBud; omega) hval_Tp
+        rowsOrCliqueValSpec_mono (fun q N => by unfold T rocMainModelBud; wr_omega) hval_Tp
       exact ⟨hmain, hval_T, hfits⟩
-    · have hTge1 : ∀ q N, 1 ≤ T q N := fun q N => by unfold T rocMainModelBud; omega
+    · have hTge1 : ∀ q N, 1 ≤ T q N := fun q N => by unfold T rocMainModelBud; wr_omega
       have h1 := (rocSpec_vacuous_of_le_one
         (hpl_main.get (n := "rocMainModel")
           (b := fun i => rocMainModel (i "rocPassModel") (i "rocRecoverEarlyClique"))

@@ -46,7 +46,7 @@ private theorem ray_at_ring (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice
     (x : Fin K) (k : Fin s) :
     ∃ a₀, ∃ ha : a₀ < (P x).verts.length,
       (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ ∧
-      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
+      (∀ j (_hj : j ≤ a₀), (P x).verts[j]'(by wr_omega) ∈ (T.ringOuter hR arcChoice hN k).verts) ∧
       (∀ j (_hj : j < a₀) (hj' : j < (P x).edges.length),
         (P x).edges[j] ∈ (T.ringOuter hR arcChoice hN k).edges) ∧
       (∀ j (hj : j < (P x).verts.length), a₀ < j →
@@ -63,21 +63,21 @@ private theorem ray_at_ring (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice
       (T.trackNodes_fullTrace_subset hR (hN.grounded k) (hN.avoids_center k))
       (hP.1 x).1.1 (hP.1 x).1.2.1 hlast ((hP.1 x).2 k)
   have hfind : (P x).verts.findIdx (fun v => decide (v ∈ (C k).verts)) = a₀ := by
-    rw [List.findIdx_eq (by omega)]
-    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
+    rw [List.findIdx_eq (by wr_omega)]
+    refine ⟨decide_eq_true ((hV_iff ⟨a₀, by wr_omega⟩).mpr ⟨le_refl _, ha01⟩), fun j hj => ?_⟩
     refine decide_eq_false fun hmem => ?_
-    have := (hV_iff ⟨j, by omega⟩).mp hmem
+    have := (hV_iff ⟨j, by wr_omega⟩).mp hmem
     dsimp only at this
-    omega
-  refine ⟨a₀, by omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
+    wr_omega
+  refine ⟨a₀, by wr_omega, hfind, fun j hj => hprefV j hj, fun j hj hj' => hprefE j hj, ?_, ?_⟩
   · intro j hj hlt
     by_cases hle : j ≤ a₁
-    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; omega, hle⟩)
-    · exact Or.inl (hsufV j hj (by omega))
+    · exact Or.inr ((hV_iff ⟨j, hj⟩).mpr ⟨by dsimp only; wr_omega, hle⟩)
+    · exact Or.inl (hsufV j hj (by wr_omega))
   · intro j hj hle
     by_cases hlt : j < a₁
     · exact Or.inr ((hE_iff ⟨j, hj⟩).mpr ⟨hle, hlt⟩)
-    · exact Or.inl (hsufE j hj (by omega))
+    · exact Or.inl (hsufE j hj (by wr_omega))
 
 /-- **Support at a cycle** (Lemma 10.1): a linkage on radial paths that agrees with its
 radial paths outside cycle `i` is supported at every cycle `k ≥ i`. -/
@@ -94,7 +94,7 @@ theorem IsRayLinkage.supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcCho
   have hLpath : ∀ Q ∈ L, Q.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := by
     intro Q hQ
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hQ
-    have := (hpath j (by omega)).1
+    have := (hpath j (by wr_omega)).1
     rwa [List.getD_eq_getElem _ _ hj] at this
   -- A vertex or edge of `L` outside the closed inner graph is outside cycle `k`.
   have hvO : ∀ v ∈ (unionPaths L).verts, v ∉ (T.ringClosedInner hR arcChoice hN k).verts →
@@ -142,10 +142,10 @@ theorem IsRayLinkage.supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcCho
       refine ⟨_, List.mem_map_of_mem hQ, ?_⟩
       have hjle : j ≤ a₀ := by
         by_contra hgt
-        exact hI (hin j hj (by omega))
+        exact hI (hin j hj (by wr_omega))
       change _ ∈ List.take _ _
       rw [hfind]
-      exact List.mem_take_iff_getElem.mpr ⟨j, by omega, rfl⟩
+      exact List.mem_take_iff_getElem.mpr ⟨j, by wr_omega, rfl⟩
   · by_cases hI : e ∈ (T.ringClosedInner hR arcChoice hN k).edges
     · exact Or.inl hI
     · right
@@ -156,10 +156,10 @@ theorem IsRayLinkage.supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcCho
       refine ⟨_, List.mem_map_of_mem hQ, ?_⟩
       have hjlt : j < a₀ := by
         by_contra hge
-        exact hI (hin j hj (by omega))
+        exact hI (hin j hj (by wr_omega))
       change _ ∈ List.take _ _
       rw [hfind]
-      exact List.mem_take_iff_getElem.mpr ⟨j, by omega, rfl⟩
+      exact List.mem_take_iff_getElem.mpr ⟨j, by wr_omega, rfl⟩
   · rintro v ⟨Q', hQ', hvQ'⟩
     obtain ⟨Q, hQ, rfl⟩ := List.mem_map.mp hQ'
     obtain ⟨x, rfl⟩ := mem_selectedRays hQ
@@ -169,7 +169,7 @@ theorem IsRayLinkage.supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcCho
     obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp hvQ'
     have hmem : (P x).verts[j] ∈ (unionPaths (selectedRays P pairs)).verts ∩
         (T.ringOuter hR arcChoice hN k).verts :=
-      ⟨⟨P x, hQ, List.getElem_mem _⟩, hout j (by omega)⟩
+      ⟨⟨P x, hQ, List.getElem_mem _⟩, hout j (by wr_omega)⟩
     rw [← hcot.1] at hmem
     exact hmem.1
   · rintro e ⟨Q', hQ', heQ'⟩
@@ -181,7 +181,7 @@ theorem IsRayLinkage.supported (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcCho
     obtain ⟨j, hj, rfl⟩ := List.mem_take_iff_getElem.mp heQ'
     have hmem : (P x).edges[j] ∈ (unionPaths (selectedRays P pairs)).edges ∩
         (T.ringOuter hR arcChoice hN k).edges :=
-      ⟨⟨P x, hQ, List.getElem_mem _⟩, hout j (by omega) _⟩
+      ⟨⟨P x, hQ, List.getElem_mem _⟩, hout j (by wr_omega) _⟩
     rw [← hcot.2] at hmem
     exact hmem.1
 
@@ -293,13 +293,13 @@ theorem IsRayLinkage.sub (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN
     intro k hk
     rw [List.getD_eq_getElem _ _ (by simpa using hk), List.getElem_map]
   have hLmem : ∀ a < pairs.length, L.getD a ⟨[], []⟩ ∈ L := fun a ha => by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   -- The graph `H` of `L`.
   let H := unionPaths L
   have hLpath : ∀ Q ∈ L, Q.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} := by
     intro Q hQ
     obtain ⟨a, ha, rfl⟩ := List.mem_iff_getElem.mp hQ
-    have := (hpath a (by omega)).1
+    have := (hpath a (by wr_omega)).1
     rwa [List.getD_eq_getElem _ _ ha] at this
   have hH_sub : H.IsSubgraphOf S.graph := by
     refine ⟨fun v hv => ?_, fun e he => ?_⟩
@@ -309,8 +309,8 @@ theorem IsRayLinkage.sub (hCyl : R.IsCylindrical) (hP : T.IsRays hR arcChoice hN
       rcases List.mem_iff_getElem.mp heQ with ⟨a, ha, rfl⟩
       obtain ⟨hlt, _, hJ⟩ := hpin.2.2.2.2 ⟨a, ha⟩
       have hEL := hpin.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega : a < Q.verts.length),
-          List.getD_eq_getElem _ _ (by omega : a + 1 < Q.verts.length)] at hJ
+      rw [List.getD_eq_getElem _ _ (by wr_omega : a < Q.verts.length),
+          List.getD_eq_getElem _ _ (by wr_omega : a + 1 < Q.verts.length)] at hJ
       refine ⟨hlt, ?_, ?_⟩
       · rcases hJ with ⟨h1, _⟩ | ⟨h1, _⟩
         · exact ⟨Q, hQ, h1 ▸ List.getElem_mem _⟩

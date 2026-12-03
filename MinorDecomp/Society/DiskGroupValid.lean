@@ -38,16 +38,16 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
     (∀ p ∈ plan.cells3,
       p.1.ports.length = 3 ∧ p.1.ports.Nodup ∧
       ∃ hz : p.2 < 2 * P_0.m,
-        let f_T : Fin P_0.toMap.F := ⟨2 * p.2, by dsimp [PosRot.toMap]; omega⟩
+        let f_T : Fin P_0.toMap.F := ⟨2 * p.2, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_out0 : Fin P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by have := ctx.hd_0; dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by have := ctx.hd_0; dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by have := ctx.hd_0; dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by have := ctx.hd_0; dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_T = 3 ∧ ¬ P_0.toMap.SameFace f_out0 f_T ∧
         ∀ k : Fin 3, vOld (P_0.origin ((P_0.toMap.faceStep^[k.1] f_T).1 / 2)) = p.1.ports.getD k.1 0) ∧
     (∀ i j : Fin plan.cells3.length, i ≠ j →
       ∀ (hi : plan.cells3[i.1].2 < 2 * P_0.m) (hj : plan.cells3[j.1].2 < 2 * P_0.m),
-        ¬ P_0.toMap.SameFace ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩
-                              ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; omega⟩) ∧
+        ¬ P_0.toMap.SameFace ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩
+                              ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; wr_omega⟩) ∧
     (∀ p ∈ plan.cells2,
       p.1.ports.length = 2 ∧ p.1.ports.Nodup ∧ p.2 < 2 * P_0.m ∧
       vOld (P_0.origin p.2) = p.1.ports.getD 0 0 ∧ vOld (P_0.target p.2) = p.1.ports.getD 1 0) ∧
@@ -65,15 +65,15 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
   have hc3_match : ∀ p ∈ plan.cells3,
       p.1.ports.length = 3 ∧ p.1.ports.Nodup ∧
       ∃ hz : p.2 < 2 * P_0.m,
-        let f_T : Fin P_0.toMap.F := ⟨2 * p.2, by dsimp [PosRot.toMap]; omega⟩
+        let f_T : Fin P_0.toMap.F := ⟨2 * p.2, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_out0 : Fin P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_T = 3 ∧ ¬ P_0.toMap.SameFace f_out0 f_T ∧
         ∀ k : Fin 3, vOld (P_0.origin ((P_0.toMap.faceStep^[k.1] f_T).1 / 2)) = p.1.ports.getD k.1 0 := by
     intro p hp
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hp
-    obtain ⟨⟨rf, hrf_m, _, _, _, hrf_t⟩, hps, _, _⟩ := hc3_get idx hidx (by omega)
+    obtain ⟨⟨rf, hrf_m, _, _, _, hrf_t⟩, hps, _, _⟩ := hc3_get idx hidx (by wr_omega)
     obtain ⟨hz, hfl3, hno, _⟩ := hdec3_ev rf hrf_m _ hrf_t
     obtain ⟨hne01, hne12, hne20⟩ := htri_corners_nd _ hz hfl3
     have ho0 : P_0.origin plan.cells3[idx].2 < nB := by dsimp only [nB]; rw [← hP0_n]; exact P_0.origin_lt hP0 hz
@@ -96,55 +96,55 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
       dsimp only [vOld] at hv01 hv12 hv20
       exact ⟨⟨hv01, hv20.symm⟩, hv12⟩
     · rw [toMap_faceStep_iterate_even hP0 hz k.1]; dsimp only
-      rw [show 2 * (evenFaceNext P_0)^[k.1] plan.cells3[idx].2 / 2 = (evenFaceNext P_0)^[k.1] plan.cells3[idx].2 by omega, hps]
+      rw [show 2 * (evenFaceNext P_0)^[k.1] plan.cells3[idx].2 / 2 = (evenFaceNext P_0)^[k.1] plan.cells3[idx].2 by wr_omega, hps]
       fin_cases k <;> rfl
   -- (2) `hc3_disj`
   have hc3_disj : ∀ i j : Fin plan.cells3.length, i ≠ j →
       ¬ P_0.toMap.SameFace
-        ⟨2 * plan.cells3[i].2, by dsimp [PosRot.toMap]; have := (hc3_match _ (List.getElem_mem i.2)).2.2.choose; omega⟩
-        ⟨2 * plan.cells3[j].2, by dsimp [PosRot.toMap]; have := (hc3_match _ (List.getElem_mem j.2)).2.2.choose; omega⟩ := by
+        ⟨2 * plan.cells3[i].2, by dsimp [PosRot.toMap]; have := (hc3_match _ (List.getElem_mem i.2)).2.2.choose; wr_omega⟩
+        ⟨2 * plan.cells3[j].2, by dsimp [PosRot.toMap]; have := (hc3_match _ (List.getElem_mem j.2)).2.2.choose; wr_omega⟩ := by
     intro i j hij hsf
     simp only [Fin.getElem_fin] at hsf ⊢
-    obtain ⟨⟨rfi, hrfi_m, hrfi0, hrfi1, hrfi2, hrfi_t⟩, _⟩ := hc3_get i.1 i.2 (by omega)
-    obtain ⟨⟨rfj, hrfj_m, hrfj0, hrfj1, hrfj2, hrfj_t⟩, _⟩ := hc3_get j.1 j.2 (by omega)
+    obtain ⟨⟨rfi, hrfi_m, hrfi0, hrfi1, hrfi2, hrfi_t⟩, _⟩ := hc3_get i.1 i.2 (by wr_omega)
+    obtain ⟨⟨rfj, hrfj_m, hrfj0, hrfj1, hrfj2, hrfj_t⟩, _⟩ := hc3_get j.1 j.2 (by wr_omega)
     obtain ⟨hzi, hfli, _, hsi⟩ := hdec3_ev rfi hrfi_m _ hrfi_t
     obtain ⟨hzj, hflj, _, hsj⟩ := hdec3_ev rfj hrfj_m _ hrfj_t
     -- Same face in `P_0.toMap` -> same set of 3 corner origins -> same `sort3` -> same key in `scanKeys3`, contradicting `hk3_nd`!
-    have hex_k : ∃ k, P_0.toMap.faceStep^[k] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩ =
-        ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; omega⟩ := by
-      rcases (hCl0.sameFace_iff_orbits (x := ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩)
-        (y := ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; omega⟩)).mp hsf with ⟨k, hk⟩ | ⟨k, hk⟩
+    have hex_k : ∃ k, P_0.toMap.faceStep^[k] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ =
+        ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ := by
+      rcases (hCl0.sameFace_iff_orbits (x := ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩)
+        (y := ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; wr_omega⟩)).mp hsf with ⟨k, hk⟩ | ⟨k, hk⟩
       · exact ⟨k, hk⟩
       · exfalso
         have ht0 := P_0.toMap_t0_even plan.cells3[i.1].2 hzi
-        have hodd : ∀ m, (P_0.toMap.faceStep^[m] (P_0.toMap.t0 ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩)).1 % 2 = 1 := by
+        have hodd : ∀ m, (P_0.toMap.faceStep^[m] (P_0.toMap.t0 ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩)).1 % 2 = 1 := by
           intro m; induction m with
-          | zero => rw [Function.iterate_zero_apply, ht0]; dsimp; omega
+          | zero => rw [Function.iterate_zero_apply, ht0]; dsimp; wr_omega
           | succ m ihm =>
             rw [Function.iterate_succ_apply']
-            set w := P_0.toMap.faceStep^[m] (P_0.toMap.t0 ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩)
-            have hw_lt : w.1 / 2 < 2 * P_0.m := by have := w.2; dsimp [PosRot.toMap] at this; omega
-            have hw_eq : w = ⟨2 * (w.1 / 2) + 1, by dsimp [PosRot.toMap]; omega⟩ := Fin.ext (by dsimp; omega)
-            rw [hw_eq, P_0.toMap_faceStep_odd hP0 _ hw_lt]; dsimp; omega
-        have := hodd k; rw [hk] at this; dsimp at this; omega
+            wr_set w := P_0.toMap.faceStep^[m] (P_0.toMap.t0 ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩)
+            have hw_lt : w.1 / 2 < 2 * P_0.m := by have := w.2; dsimp [PosRot.toMap] at this; wr_omega
+            have hw_eq : w = ⟨2 * (w.1 / 2) + 1, by dsimp [PosRot.toMap]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+            rw [hw_eq, P_0.toMap_faceStep_odd hP0 _ hw_lt]; dsimp; wr_omega
+        have := hodd k; rw [hk] at this; dsimp at this; wr_omega
     obtain ⟨k, hk_eq⟩ := hex_k
-    have hk_mod : P_0.toMap.faceStep^[k % 3] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩ =
-        ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; omega⟩ := by
+    have hk_mod : P_0.toMap.faceStep^[k % 3] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ =
+        ⟨2 * plan.cells3[j.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ := by
       rw [← hfli, P_0.toMap.faceStep_iterate_mod_faceLength]; exact hk_eq
     have hrot_eq : (evenFaceNext P_0)^[k % 3] plan.cells3[i.1].2 = plan.cells3[j.1].2 := by
       rw [toMap_faceStep_iterate_even hP0 hzi (k % 3)] at hk_mod
-      have := congrArg Fin.val hk_mod; dsimp at this; omega
+      have := congrArg Fin.val hk_mod; dsimp at this; wr_omega
     have h3i : (evenFaceNext P_0)^[3] plan.cells3[i.1].2 = plan.cells3[i.1].2 := by
-      have hfix : P_0.toMap.faceStep^[3] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩ =
-          ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; omega⟩ := by rw [← hfli]; exact Function.iterate_minimalPeriod
+      have hfix : P_0.toMap.faceStep^[3] ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ =
+          ⟨2 * plan.cells3[i.1].2, by dsimp [PosRot.toMap]; wr_omega⟩ := by rw [← hfli]; exact Function.iterate_minimalPeriod
       rw [toMap_faceStep_iterate_even hP0 hzi 3] at hfix
       have hval := congrArg Fin.val hfix
-      change 2 * (evenFaceNext P_0)^[3] plan.cells3[i.1].2 = 2 * plan.cells3[i.1].2 at hval; omega
+      change 2 * (evenFaceNext P_0)^[3] plan.cells3[i.1].2 = 2 * plan.cells3[i.1].2 at hval; wr_omega
     have hset_eq : ({P_0.origin plan.cells3[i.1].2, P_0.origin (evenFaceNext P_0 plan.cells3[i.1].2),
         P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 plan.cells3[i.1].2))} : Finset ℕ) =
         {P_0.origin plan.cells3[j.1].2, P_0.origin (evenFaceNext P_0 plan.cells3[j.1].2),
         P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 plan.cells3[j.1].2))} := by
-      have hm : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by omega
+      have hm : k % 3 = 0 ∨ k % 3 = 1 ∨ k % 3 = 2 := by wr_omega
       rcases hm with h0 | h1 | h2
       · rw [h0, Function.iterate_zero_apply] at hrot_eq; rw [hrot_eq]
       · rw [h1, Function.iterate_one] at hrot_eq; rw [← hrot_eq]
@@ -164,9 +164,9 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
     have hsort_ij := (sort3_eq_iff_toFinset a1 a2 a3 b1 b2 b3).mpr hset_eq
     rw [hsi, hsj] at hsort_ij
     injection hsort_ij with h0 htl; injection htl with h1 htl; injection htl with h2 _
-    have hkeq : k3S[i.1]'(by omega) =
-        k3S[j.1]'(by omega) :=
-      Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+    have hkeq : k3S[i.1]'(by wr_omega) =
+        k3S[j.1]'(by wr_omega) :=
+      Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
     exact hij (Fin.ext ((List.Nodup.getElem_inj_iff hk3_nd).mp hkeq))
   -- (3) `hc2_match`
   have hc2_match : ∀ p ∈ plan.cells2,
@@ -174,12 +174,12 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
       vOld (P_0.origin p.2) = p.1.ports.getD 0 0 ∧ vOld (P_0.target p.2) = p.1.ports.getD 1 0 := by
     intro p hp
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hp
-    obtain ⟨_, ⟨rd, hrd_m, hrd0, hrd1, hrd_t⟩, hps, _, _⟩ := hc2_get idx hidx (by omega)
+    obtain ⟨_, ⟨rd, hrd_m, hrd0, hrd1, hrd_t⟩, hps, _, _⟩ := hc2_get idx hidx (by wr_omega)
     obtain ⟨hd, hdo, hdt, hlt⟩ := hdec2_0 rd hrd_m _ hrd_t
     have ha_lt : rd.getD 0 0 < nB := by dsimp only [nB]; rw [← hP0_n, ← hdo]; exact P_0.origin_lt hP0 hd
     have hb_lt : rd.getD 1 0 < nB := by dsimp only [nB]; rw [← hP0_n, ← hdt]; exact P_0.origin_lt hP0 (twin_lt hd)
     have hne : vOld (rd.getD 0 0) ≠ vOld (rd.getD 1 0) := fun h => by
-      have := congrArg vNew h; rw [hvNew_vOld _ ha_lt, hvNew_vOld _ hb_lt] at this; omega
+      have := congrArg vNew h; rw [hvNew_vOld _ ha_lt, hvNew_vOld _ hb_lt] at this; wr_omega
     refine ⟨by rw [hps]; rfl, ?_, hd,
       by rw [hps, hdo, hrd0]; rfl, by rw [hps, hdt, hrd1]; rfl⟩
     rw [hps, ← hrd0, ← hrd1]
@@ -191,14 +191,14 @@ private theorem dgs_hc_match {S : Society} {B : Finset ℕ} {numC : ℕ} {L : Li
       p.1.ports.length ≤ 1 ∧ p.1.ports.Nodup ∧ p.2 < nB ∧ ∀ x ∈ p.1.ports, vOld p.2 = x := by
     intro p hp
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hp
-    obtain ⟨hp2, h0, h1, h2⟩ := hc10_get idx hidx (by omega)
-    set k := k10S[idx]'(by omega)
+    obtain ⟨hp2, h0, h1, h2⟩ := hc10_get idx hidx (by wr_omega)
+    wr_set k := k10S[idx]'(by wr_omega)
     have hk_in : k ∈ k10S := List.getElem_mem _
     obtain ⟨t, _, ht, ht0, ht1⟩ := (hk10_mem k).mp hk_in
     have hr_m : r10S.getD t [] ∈ r10S := by
       rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht
     have hu_lt : k.1 < nB := ht0 ▸ hrecs10_keys _ (hrecs10_perm.mem_iff.mp hr_m)
-    have hkd : k.2 = 0 ∨ k.2 = 1 ∨ k.2 = 2 := by omega
+    have hkd : k.2 = 0 ∨ k.2 = 1 ∨ k.2 = 2 := by wr_omega
     rcases hkd with hkd0 | hkd1 | hkd2
     · obtain ⟨hp0, _, _⟩ := h0 hkd0
       exact ⟨by rw [hp0]; simp, by rw [hp0]; simp, hp2 ▸ hu_lt, by simp [hp0]⟩
@@ -233,7 +233,7 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
   have hc3_len := ctx.hc3_len; have hk3_mem := ctx.hk3_mem; have hc3_get := ctx.hc3_get
   have hdec3_odd := ctx.hdec3_odd; have hdec3_ev := ctx.hdec3_ev
   have hnotB : ∀ v < S.graph.n, ∀ c < numC, L.getD v 0 = c → v ∉ B :=
-    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; omega
+    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; wr_omega
   have hown1 : ∀ j (hj : j < S.graph.m), (S.graph.edge ⟨j, hj⟩).1 ∉ B →
       edgeOwner S.graph L numC j = L.getD (S.graph.edge ⟨j, hj⟩).1 0 := fun j hj h1B => by
     have he_lt := hS.1 _ (List.getElem_mem hj)
@@ -257,13 +257,13 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
           (SimpleGraph.Adj.reachable ⟨heq, S.graph.edge ⟨j, hj⟩, List.getElem_mem hj, Or.inl ⟨rfl, rfl⟩⟩)
     · rw [ite_neg' h1lt, ite_pos' hc]
   have hcell3_cg : ∀ idx : Fin plan.cells3.length,
-      let k := k3S[idx.1]'(by omega)
+      let k := k3S[idx.1]'(by wr_omega)
       let N_k : Finset ℕ := {vOld k.1, vOld k.2.1, vOld k.2.2}
       (∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = N_k) ∧
       IsCompGroupCell S B N_k plan.cells3[idx].1 := by
     intro idx k N_k
     simp only [Fin.getElem_fin]
-    obtain ⟨⟨rf, hrf_m, hrf0, hrf1, hrf2, hrf_t⟩, hps, hverts, hedges⟩ := hc3_get idx.1 idx.2 (by omega)
+    obtain ⟨⟨rf, hrf_m, hrf0, hrf1, hrf2, hrf_t⟩, hps, hverts, hedges⟩ := hc3_get idx.1 idx.2 (by wr_omega)
     obtain ⟨hz, hfl3, _, hsort_rf⟩ := hdec3_ev rf hrf_m _ hrf_t
     have hk_in : k ∈ k3S := List.getElem_mem _
     obtain ⟨t, _, ht, ht0, ht1, ht2, ht3⟩ := (hk3_mem k).mp hk_in
@@ -275,20 +275,20 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
         (sort3 (vNew ((N c).getD 0 0)) (vNew ((N c).getD 1 0)) (vNew ((N c).getD 2 0)) = [k.1, k.2.1, k.2.2] ↔
           (N c).toFinset = N_k) := by
       intro c hc h3c
-      have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-      have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-      have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+      have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+      have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
       have h0B := hNc_sub_B c hc _ hm0; have h1B := hNc_sub_B c hc _ hm1; have h2B := hNc_sub_B c hc _ hm2
       have hnd := (hComp.2.2.2.2.2.2.2 c hc).1
       have h01 : (N c).getD 0 0 ≠ (N c).getD 1 0 := fun h => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-        have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+        have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
       have h12 : (N c).getD 1 0 ≠ (N c).getD 2 0 := fun h => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-        have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+        have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
       have h20 : (N c).getD 2 0 ≠ (N c).getD 0 0 := fun h => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-        have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+        have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
       have hNc_fin : (N c).toFinset = {(N c).getD 0 0, (N c).getD 1 0, (N c).getD 2 0} := by
         cases hNc : N c with
         | nil => simp [hNc] at h3c
@@ -297,7 +297,7 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
           cases l3 with | nil => ext x; simp | cons _ _ => simp [hNc] at h3c
       obtain ⟨hne01, hne12, hne20⟩ := htri_corners_nd _ hz hfl3
       have hrf_lt : k.1 < nB ∧ k.2.1 < nB ∧ k.2.2 < nB := by
-        have := hrecs3_keys _ (hrecs3_perm.mem_iff.mp hrt_m); exact ⟨by omega, by omega, by omega⟩
+        have := hrecs3_keys _ (hrecs3_perm.mem_iff.mp hrt_m); exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
       have hsort_k : sort3 k.1 k.2.1 k.2.2 = [k.1, k.2.1, k.2.2] := by
         obtain ⟨s0, s1, s2, hs3, hle01, hle12, _⟩ := sort3_spec (P_0.origin plan.cells3[idx.1].2)
           (P_0.origin (evenFaceNext P_0 plan.cells3[idx.1].2))
@@ -318,13 +318,13 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
         refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
         · have : ({k.1, k.2.1, k.2.2} : Finset ℕ).card ≤ 2 := by
             rw [h, Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-          omega
+          wr_omega
         · have : ({k.1, k.2.1, k.2.2} : Finset ℕ).card ≤ 2 := by
             rw [h, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-          omega
+          wr_omega
         · have : ({k.1, k.2.1, k.2.2} : Finset ℕ).card ≤ 2 := by
             rw [h, Finset.insert_comm, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-          omega
+          wr_omega
       have hvn01 : vNew ((N c).getD 0 0) ≠ vNew ((N c).getD 1 0) := fun h => h01 (by rw [← (hvOld_vNew _ h0B).2, ← (hvOld_vNew _ h1B).2, h])
       have hvn12 : vNew ((N c).getD 1 0) ≠ vNew ((N c).getD 2 0) := fun h => h12 (by rw [← (hvOld_vNew _ h1B).2, ← (hvOld_vNew _ h2B).2, h])
       have hvn20 : vNew ((N c).getD 2 0) ≠ vNew ((N c).getD 0 0) := fun h => h20 (by rw [← (hvOld_vNew _ h2B).2, ← (hvOld_vNew _ h0B).2, h])
@@ -377,22 +377,22 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
       · rintro (h | ⟨hv_lt, hvB, hN_eq⟩)
         · exact Or.inl h
         · right
-          set c := L.getD v 0
+          wr_set c := L.getD v 0
           have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
           have hN_fin : (N c).toFinset = N_k := (omittedCompNbrs_eq_N_toFinset hS.1 hComp hv_lt hvB).symm.trans hN_eq
           have h3c : (N c).length = 3 := by
             rw [← List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1, hN_fin, hcard_Nk]
           have hsc := (hNc_eq_Nk c hc h3c).mpr hN_fin
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨[k.1, k.2.1, k.2.2, 2 * c + 1], hrecs3_perm.mem_iff.mpr (List.mem_append_right _ ?_), rfl, rfl, rfl,
-            by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
+            by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
           · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range]
             refine ⟨c, hc, ?_⟩
             rw [ite_pos' h3c, hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1),
               hembR_eq _ (hNc_sub_B c hc _ hm2), hsc]; simp
-          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceVerts_iff L S.graph.n numC hc).mpr ⟨hv_lt, rfl⟩
     · intro j; rw [hedges]
       constructor
@@ -417,36 +417,36 @@ private theorem dgs_hcell3_cg {S : Society} {B : Finset ℕ} {numC : ℕ} {L : L
           exact ⟨h2B, by rw [omittedCompNbrs_eq_N_toFinset hS.1 hComp h2_lt h2B, hL2, hN_fin]⟩
       · rintro ⟨hj_lt, ⟨h1B, hN1⟩ | ⟨h2B, hN2⟩⟩
         · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-          set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0
+          wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0
           have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
           have hN_fin : (N c).toFinset = N_k := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.1 h1B).symm.trans hN1
           have h3c : (N c).length = 3 := by rw [← List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1, hN_fin, hcard_Nk]
           have hsc := (hNc_eq_Nk c hc h3c).mpr hN_fin
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨[k.1, k.2.1, k.2.2, 2 * c + 1], hrecs3_perm.mem_iff.mpr (List.mem_append_right _ ?_), rfl, rfl, rfl,
-            by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
+            by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
           · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨c, hc, ?_⟩
             rw [ite_pos' h3c, hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1),
               hembR_eq _ (hNc_sub_B c hc _ hm2), hsc]; simp
-          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown1 j hj_lt h1B⟩
         · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-          set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0
+          wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0
           have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
           have hN_fin : (N c).toFinset = N_k := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.2 h2B).symm.trans hN2
           have h3c : (N c).length = 3 := by rw [← List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1, hN_fin, hcard_Nk]
           have hsc := (hNc_eq_Nk c hc h3c).mpr hN_fin
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨[k.1, k.2.1, k.2.2, 2 * c + 1], hrecs3_perm.mem_iff.mpr (List.mem_append_right _ ?_), rfl, rfl, rfl,
-            by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
+            by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
           · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨c, hc, ?_⟩
             rw [ite_pos' h3c, hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1),
               hembR_eq _ (hNc_sub_B c hc _ hm2), hsc]; simp
-          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+          · rw [show ([k.1, k.2.1, k.2.2, 2 * c + 1]).getD 3 0 / 2 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown2 j hj_lt h2B⟩
   exact hcell3_cg
 
@@ -481,7 +481,7 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
   have hdec2_1 : ∀ r ∈ r2S, r.getD 2 0 % 3 = 1 → let c := r.getD 2 0 / 3; c < numC ∧ (N c).length = 2 ∧ (N c).toFinset = {vOld (r.getD 0 0), vOld (r.getD 1 0)} := ctx.hdec2_1
   have hdec2_2 : ∀ r ∈ r2S, r.getD 2 0 % 3 = 2 → let j := r.getD 2 0 / 3; j < C_B.m ∧ ∃ hjOrig : origE.getD j 0 < S.graph.m, s((S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1, (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2) = s(vOld (r.getD 0 0), vOld (r.getD 1 0)) := ctx.hdec2_2
   have hnotB : ∀ v < S.graph.n, ∀ c < numC, L.getD v 0 = c → v ∉ B :=
-    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; omega
+    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; wr_omega
   have hown1 : ∀ j (hj : j < S.graph.m), (S.graph.edge ⟨j, hj⟩).1 ∉ B →
       edgeOwner S.graph L numC j = L.getD (S.graph.edge ⟨j, hj⟩).1 0 := fun j hj h1B => by
     have he_lt := hS.1 _ (List.getElem_mem hj)
@@ -505,7 +505,7 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
           (SimpleGraph.Adj.reachable ⟨heq, S.graph.edge ⟨j, hj⟩, List.getElem_mem hj, Or.inl ⟨rfl, rfl⟩⟩)
     · rw [ite_neg' h1lt, ite_pos' hc]
   have hcell2_cls : ∀ idx : Fin plan.cells2.length,
-      let k := k2S[idx.1]'(by omega)
+      let k := k2S[idx.1]'(by wr_omega)
       (k.2.2 = 1 →
         (∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = {vOld k.1, vOld k.2.1}) ∧
         IsCompGroupCell S B {vOld k.1, vOld k.2.1} plan.cells2[idx].1) ∧
@@ -515,7 +515,7 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
         IsTrueAdjCell S s(vOld k.1, vOld k.2.1) plan.cells2[idx].1) := by
     intro idx k
     simp only [Fin.getElem_fin]
-    obtain ⟨hkd12, ⟨rd, hrd_m, hrd0, hrd1, hrd_t⟩, hps, hcase1, hcase2⟩ := hc2_get idx.1 idx.2 (by omega)
+    obtain ⟨hkd12, ⟨rd, hrd_m, hrd0, hrd1, hrd_t⟩, hps, hcase1, hcase2⟩ := hc2_get idx.1 idx.2 (by wr_omega)
     obtain ⟨hd, hdo, hdt, hlt_ab⟩ := hdec2_0 rd hrd_m _ hrd_t
     have hk_in : k ∈ k2S := List.getElem_mem _
     obtain ⟨_, t, _, ht, ht0, ht1, ht2⟩ := (hk2_mem k).mp hk_in
@@ -525,11 +525,11 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
     have hkb : k.2.1 < nB := by dsimp only [nB]; rw [← hP0_n, ← hrd1, ← hdt]; exact P_0.origin_lt hP0 (twin_lt hd)
     have hkab : k.1 < k.2.1 := by rw [← hrd0, ← hrd1]; exact hlt_ab
     have hvne : vOld k.1 ≠ vOld k.2.1 := fun h => by
-      have := congrArg vNew h; rw [hvNew_vOld _ hka, hvNew_vOld _ hkb] at this; omega
+      have := congrArg vNew h; rw [hvNew_vOld _ hka, hvNew_vOld _ hkb] at this; wr_omega
     constructor
     · intro hkd1
       obtain ⟨hverts, hedges⟩ := hcase1 hkd1
-      obtain ⟨hc_t, h2_t, hNt_fin⟩ := hdec2_1 _ hrt_m (by omega)
+      obtain ⟨hc_t, h2_t, hNt_fin⟩ := hdec2_1 _ hrt_m (by wr_omega)
       rw [ht0, ht1] at hNt_fin
       obtain ⟨wt, hwt, hwtB, hLwt⟩ := hComp.2.2.2.2.2.1 _ hc_t
       have hex_w : ∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = {vOld k.1, vOld k.2.1} :=
@@ -542,13 +542,13 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
           [k.1, k.2.1, 3 * c + 1] ∈ r2S := by
         intro c hc hN_fin
         have h2c : (N c).length = 2 := by rw [← List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1, hN_fin, hcard2]
-        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have h0B := hNc_sub_B c hc _ hm0; have h1B := hNc_sub_B c hc _ hm1
         have hnd := (hComp.2.2.2.2.2.2.2 c hc).1
         have hne01 : (N c).getD 0 0 ≠ (N c).getD 1 0 := fun h => by
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-          have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+          have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
         have hmem0 : (N c).getD 0 0 ∈ ({vOld k.1, vOld k.2.1} : Finset ℕ) := hN_fin ▸ List.mem_toFinset.mpr hm0
         have hmem1 : (N c).getD 1 0 ∈ ({vOld k.1, vOld k.2.1} : Finset ℕ) := hN_fin ▸ List.mem_toFinset.mpr hm1
         simp only [Finset.mem_insert, Finset.mem_singleton] at hmem0 hmem1
@@ -557,7 +557,7 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
         rw [ite_pos' h2c, hembR_eq _ h0B, hembR_eq _ h1B]
         rcases hmem0 with h0a | h0b <;> rcases hmem1 with h1a | h1b
         · exact absurd (h0a.trans h1a.symm) hne01
-        · rw [h0a, h1b, hvNew_vOld _ hka, hvNew_vOld _ hkb, ite_neg' (by omega)]; simp
+        · rw [h0a, h1b, hvNew_vOld _ hka, hvNew_vOld _ hkb, ite_neg' (by wr_omega)]; simp
         · rw [h0b, h1a, hvNew_vOld _ hka, hvNew_vOld _ hkb, ite_pos' hkab]; simp
         · exact absurd (h0b.trans h1b.symm) hne01
       refine ⟨hex_w, hports_fin, ?_, ?_⟩
@@ -575,11 +575,11 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
         · rintro (h | ⟨hv_lt, hvB, hN_eq⟩)
           · exact Or.inl h
           · right
-            set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
+            wr_set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
             have hN_fin : (N c).toFinset = {vOld k.1, vOld k.2.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp hv_lt hvB).symm.trans hN_eq
             refine ⟨[k.1, k.2.1, 3 * c + 1], hmk_c2 c hc hN_fin, rfl, rfl,
-              by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+              by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceVerts_iff L S.graph.n numC hc).mpr ⟨hv_lt, rfl⟩
       · intro j; rw [hedges]
         constructor
@@ -601,22 +601,22 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
             exact ⟨h2B, by rw [omittedCompNbrs_eq_N_toFinset hS.1 hComp h2_lt h2B, hL2, hNc_f, h0, h1]⟩
         · rintro ⟨hj_lt, ⟨h1B, hN1⟩ | ⟨h2B, hN2⟩⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
             have hN_fin : (N c).toFinset = {vOld k.1, vOld k.2.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.1 h1B).symm.trans hN1
             refine ⟨[k.1, k.2.1, 3 * c + 1], hmk_c2 c hc hN_fin, rfl, rfl,
-              by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+              by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown1 j hj_lt h1B⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
             have hN_fin : (N c).toFinset = {vOld k.1, vOld k.2.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.2 h2B).symm.trans hN2
             refine ⟨[k.1, k.2.1, 3 * c + 1], hmk_c2 c hc hN_fin, rfl, rfl,
-              by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+              by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, k.2.1, 3 * c + 1]).getD 2 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown2 j hj_lt h2B⟩
     · intro hkd2
       obtain ⟨hverts, hedges⟩ := hcase2 hkd2
-      obtain ⟨hj_t, hjOrig_t, hsym_t⟩ := hdec2_2 _ hrt_m (by omega)
+      obtain ⟨hj_t, hjOrig_t, hsym_t⟩ := hdec2_2 _ hrt_m (by wr_omega)
       rw [ht0, ht1] at hsym_t
       obtain ⟨_, h1B_t, h2B_t, _, _⟩ := hCB_edge_spec _ hj_t
       refine ⟨⟨⟨origE.getD ((r2S.getD t []).getD 2 0 / 3) 0, hjOrig_t⟩, h1B_t, h2B_t, hsym_t⟩,
@@ -631,25 +631,25 @@ private theorem dgs_hcell2_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : 
         have h12 : ((S.graph.edge ⟨j, hj_lt⟩).1 = vOld k.1 ∧ (S.graph.edge ⟨j, hj_lt⟩).2 = vOld k.2.1) ∨
                    ((S.graph.edge ⟨j, hj_lt⟩).1 = vOld k.2.1 ∧ (S.graph.edge ⟨j, hj_lt⟩).2 = vOld k.1) :=
           Sym2.eq_iff.mp hsym
-        have h1B : (S.graph.edge ⟨j, hj_lt⟩).1 ∈ B := by rcases h12 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact hvOld_mem _ (by omega)
-        have h2B : (S.graph.edge ⟨j, hj_lt⟩).2 ∈ B := by rcases h12 with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> exact hvOld_mem _ (by omega)
+        have h1B : (S.graph.edge ⟨j, hj_lt⟩).1 ∈ B := by rcases h12 with ⟨h, _⟩ | ⟨h, _⟩ <;> rw [h] <;> exact hvOld_mem _ (by wr_omega)
+        have h2B : (S.graph.edge ⟨j, hj_lt⟩).2 ∈ B := by rcases h12 with ⟨_, h⟩ | ⟨_, h⟩ <;> rw [h] <;> exact hvOld_mem _ (by wr_omega)
         have hj_mem : j ∈ origE := hmem_origE j hj_lt h1B h2B
         obtain ⟨ji, hji, hji_eq⟩ := List.mem_iff_getElem.mp hj_mem
         have hji_CB : ji < C_B.m := hCB_m ▸ hji
         obtain ⟨hjOrig_i, _, _, hei1, hei2⟩ := hCB_edge_spec ji hji_CB
         have hjOrig_eq : origE.getD ji 0 = j := by rw [List.getD_eq_getElem _ _ hji, hji_eq]
         refine ⟨[k.1, k.2.1, 3 * ji + 2], hrecs2_perm.mem_iff.mpr (List.mem_append_right _ ?_), rfl, rfl,
-          by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
+          by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
         · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨ji, hji_CB, ?_⟩
           have hfe : (⟨origE.getD ji 0, hjOrig_i⟩ : Fin S.graph.m) = ⟨j, hj_lt⟩ := Fin.ext hjOrig_eq
           have h1' : (C_B.edges.getD ji (0, 0)).1 = vNew (S.graph.edge ⟨j, hj_lt⟩).1 := by rw [hei1, hfe]
           have h2' : (C_B.edges.getD ji (0, 0)).2 = vNew (S.graph.edge ⟨j, hj_lt⟩).2 := by rw [hei2, hfe]
           rcases h12 with ⟨ha, hb⟩ | ⟨ha, hb⟩
           · rw [ha] at h1'; rw [hb] at h2'; rw [hvNew_vOld _ hka] at h1'; rw [hvNew_vOld _ hkb] at h2'
-            rw [h1', h2', ite_neg' (by omega), ite_neg' (by omega)]; simp
+            rw [h1', h2', ite_neg' (by wr_omega), ite_neg' (by wr_omega)]; simp
           · rw [ha] at h1'; rw [hb] at h2'; rw [hvNew_vOld _ hkb] at h1'; rw [hvNew_vOld _ hka] at h2'
-            rw [h1', h2', ite_neg' (by omega), ite_pos' hkab]; simp
-        · rw [show ([k.1, k.2.1, 3 * ji + 2]).getD 2 0 / 3 = ji by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, hjOrig_eq]
+            rw [h1', h2', ite_neg' (by wr_omega), ite_pos' hkab]; simp
+        · rw [show ([k.1, k.2.1, 3 * ji + 2]).getD 2 0 / 3 = ji by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, hjOrig_eq]
   exact hcell2_cls
 
 private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L : List ℕ}
@@ -686,7 +686,7 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
   have hdec10_1 : ∀ r ∈ r10S, r.getD 1 0 % 3 = 1 → let c := r.getD 1 0 / 3; c < numC ∧ (N c).length = 1 ∧ (N c).toFinset = {vOld (r.getD 0 0)} := ctx.hdec10_1
   have hdec10_2 : ∀ r ∈ r10S, r.getD 1 0 % 3 = 2 → let j := r.getD 1 0 / 3; j < C_B.m ∧ ∃ hjOrig : origE.getD j 0 < S.graph.m, s((S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1, (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2) = s(vOld (r.getD 0 0), vOld (r.getD 0 0)) := ctx.hdec10_2
   have hnotB : ∀ v < S.graph.n, ∀ c < numC, L.getD v 0 = c → v ∉ B :=
-    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; omega
+    fun v hv c hc hLv hB' => by have := hComp.2.1; have := hComp.2.2.1 v hv hB'; wr_omega
   have hown1 : ∀ j (hj : j < S.graph.m), (S.graph.edge ⟨j, hj⟩).1 ∉ B →
       edgeOwner S.graph L numC j = L.getD (S.graph.edge ⟨j, hj⟩).1 0 := fun j hj h1B => by
     have he_lt := hS.1 _ (List.getElem_mem hj)
@@ -710,7 +710,7 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
           (SimpleGraph.Adj.reachable ⟨heq, S.graph.edge ⟨j, hj⟩, List.getElem_mem hj, Or.inl ⟨rfl, rfl⟩⟩)
     · rw [ite_neg' h1lt, ite_pos' hc]
   have hcell10_cls : ∀ idx : Fin plan.cells10.length,
-      let k := k10S[idx.1]'(by omega)
+      let k := k10S[idx.1]'(by wr_omega)
       (k.2 = 0 →
         (∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = ∅) ∧
         IsCompGroupCell S B ∅ plan.cells10[idx].1) ∧
@@ -723,7 +723,7 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
         IsTrueAdjCell S s(vOld k.1, vOld k.1) plan.cells10[idx].1) := by
     intro idx k
     simp only [Fin.getElem_fin]
-    obtain ⟨hp2, h0, h1, h2⟩ := hc10_get idx.1 idx.2 (by omega)
+    obtain ⟨hp2, h0, h1, h2⟩ := hc10_get idx.1 idx.2 (by wr_omega)
     have hk_in : k ∈ k10S := List.getElem_mem _
     obtain ⟨t, _, ht, ht0, ht1⟩ := (hk10_mem k).mp hk_in
     have hrt_m : r10S.getD t [] ∈ r10S := by
@@ -732,7 +732,7 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
     refine ⟨?_, ?_, ?_⟩
     · intro hkd0
       obtain ⟨hp0, hverts, hedges⟩ := h0 hkd0
-      obtain ⟨hc_t, h0_t, hk1_0⟩ := hdec10_0 _ hrt_m (by omega)
+      obtain ⟨hc_t, h0_t, hk1_0⟩ := hdec10_0 _ hrt_m (by wr_omega)
       rw [ht0] at hk1_0
       obtain ⟨wt, hwt, hwtB, hLwt⟩ := hComp.2.2.2.2.2.1 _ hc_t
       have hNt_e : (N ((r10S.getD t []).getD 1 0 / 3)).toFinset = ∅ := by
@@ -757,10 +757,10 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
           have hvB : v ∉ B := hnotB v hv_lt _ hc hLv
           exact ⟨hv_lt, hvB, by rw [omittedCompNbrs_eq_N_toFinset hS.1 hComp hv_lt hvB, hLv, List.length_eq_zero_iff.mp hl0]; rfl⟩
         · rintro ⟨hv_lt, hvB, hNe⟩
-          set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
+          wr_set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
           have hN_fin : (N c).toFinset = ∅ := (omittedCompNbrs_eq_N_toFinset hS.1 hComp hv_lt hvB).symm.trans hNe
-          refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-          rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+          refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+          rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
           exact (mem_pieceVerts_iff L S.graph.n numC hc).mpr ⟨hv_lt, rfl⟩
       · intro j; rw [hedges]
         constructor
@@ -782,26 +782,26 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
             exact ⟨h2B, by rw [omittedCompNbrs_eq_N_toFinset hS.1 hComp h2_lt h2B, hL2, List.length_eq_zero_iff.mp hl0]; rfl⟩
         · rintro ⟨hj_lt, ⟨h1B, hN1⟩ | ⟨h2B, hN2⟩⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
             have hN_fin : (N c).toFinset = ∅ := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.1 h1B).symm.trans hN1
-            refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+            refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown1 j hj_lt h1B⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
             have hN_fin : (N c).toFinset = ∅ := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.2 h2B).symm.trans hN2
-            refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+            refine ⟨[k.1, 3 * c], hmk_c0 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, 3 * c]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown2 j hj_lt h2B⟩
     · intro hkd1
       obtain ⟨hp1, hverts, hedges⟩ := h1 hkd1
-      obtain ⟨hc_t, _, hNt_fin⟩ := hdec10_1 _ hrt_m (by omega)
+      obtain ⟨hc_t, _, hNt_fin⟩ := hdec10_1 _ hrt_m (by wr_omega)
       rw [ht0] at hNt_fin
       obtain ⟨wt, hwt, hwtB, hLwt⟩ := hComp.2.2.2.2.2.1 _ hc_t
       have hmk_c1 : ∀ c < numC, (N c).toFinset = {vOld k.1} →
           [k.1, 3 * c + 1] ∈ r10S := fun c hc hN1 => by
         have hl1 : (N c).length = 1 := by rw [← List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1, hN1]; simp
-        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have heq0 : (N c).getD 0 0 = vOld k.1 := Finset.mem_singleton.mp (hN1 ▸ List.mem_toFinset.mpr hm0)
         rw [hrecs10_perm.mem_iff]; apply List.mem_append_left; apply List.mem_append_right
         simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨c, hc, ?_⟩
@@ -819,10 +819,10 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
         · rintro (rfl | ⟨hv_lt, hvB, hN_eq⟩)
           · exact Or.inl rfl
           · right
-            set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
+            wr_set c := L.getD v 0; have hc : c < numC := hComp.2.2.2.1 v hv_lt hvB
             have hN_fin : (N c).toFinset = {vOld k.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp hv_lt hvB).symm.trans hN_eq
-            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceVerts_iff L S.graph.n numC hc).mpr ⟨hv_lt, rfl⟩
       · intro j; rw [hedges]
         constructor
@@ -844,20 +844,20 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
             exact ⟨h2B, by rw [omittedCompNbrs_eq_N_toFinset hS.1 hComp h2_lt h2B, hL2, hNc_f, h0r]⟩
         · rintro ⟨hj_lt, ⟨h1B, hN1⟩ | ⟨h2B, hN2⟩⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).1 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.1 h1B
             have hN_fin : (N c).toFinset = {vOld k.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.1 h1B).symm.trans hN1
-            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown1 j hj_lt h1B⟩
           · have he_lt := hS.1 _ (List.getElem_mem hj_lt)
-            set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
+            wr_set c := L.getD (S.graph.edge ⟨j, hj_lt⟩).2 0; have hc : c < numC := hComp.2.2.2.1 _ he_lt.2 h2B
             have hN_fin : (N c).toFinset = {vOld k.1} := (omittedCompNbrs_eq_N_toFinset hS.1 hComp he_lt.2 h2B).symm.trans hN2
-            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
-            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega]
+            refine ⟨[k.1, 3 * c + 1], hmk_c1 c hc hN_fin, rfl, by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
+            rw [show ([k.1, 3 * c + 1]).getD 1 0 / 3 = c by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega]
             exact (mem_pieceEdgeIds_iff S.graph L numC hc).mpr ⟨hj_lt, hown2 j hj_lt h2B⟩
     · intro hkd2
       obtain ⟨hp1, hverts, hedges⟩ := h2 hkd2
-      obtain ⟨hj_t, hjOrig_t, hsym_t⟩ := hdec10_2 _ hrt_m (by omega)
+      obtain ⟨hj_t, hjOrig_t, hsym_t⟩ := hdec10_2 _ hrt_m (by wr_omega)
       rw [ht0] at hsym_t
       obtain ⟨_, h1B_t, h2B_t, _, _⟩ := hCB_edge_spec _ hj_t
       refine ⟨⟨⟨origE.getD ((r10S.getD t []).getD 1 0 / 3) 0, hjOrig_t⟩, h1B_t, h2B_t, hsym_t⟩,
@@ -879,13 +879,13 @@ private theorem dgs_hcell10_cls {S : Society} {B : Finset ℕ} {numC : ℕ} {L :
         obtain ⟨hjOrig_i, _, _, hei1, hei2⟩ := hCB_edge_spec ji hji_CB
         have hjOrig_eq : origE.getD ji 0 = j := by rw [List.getD_eq_getElem _ _ hji, hji_eq]
         refine ⟨[k.1, 3 * ji + 2], hrecs10_perm.mem_iff.mpr (List.mem_append_right _ ?_), rfl,
-          by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, ?_⟩
+          by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, ?_⟩
         · simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨ji, hji_CB, ?_⟩
           have hfe : (⟨origE.getD ji 0, hjOrig_i⟩ : Fin S.graph.m) = ⟨j, hj_lt⟩ := Fin.ext hjOrig_eq
           have h1' : (C_B.edges.getD ji (0, 0)).1 = k.1 := by rw [hei1, hfe, h12.1, hvNew_vOld _ hku]
           have h2' : (C_B.edges.getD ji (0, 0)).2 = k.1 := by rw [hei2, hfe, h12.2, hvNew_vOld _ hku]
           rw [h1', h2', ite_pos' rfl]; simp
-        · rw [show ([k.1, 3 * ji + 2]).getD 1 0 / 3 = ji by simp only [List.getD_cons_zero, List.getD_cons_succ]; omega, hjOrig_eq]
+        · rw [show ([k.1, 3 * ji + 2]).getD 1 0 / 3 = ji by simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega, hjOrig_eq]
   exact hcell10_cls
 
 set_option maxHeartbeats 600000 in
@@ -945,16 +945,16 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
     by_cases h1 : i.1 < (plan.cells3.map Prod.fst).length
     · left; have hi3 : i.1 < plan.cells3.length := by simpa using h1
       refine ⟨⟨i.1, hi3⟩, rfl, ?_⟩
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left h1, List.getElem_map]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left h1, List.getElem_map]
     · by_cases h2 : i.1 < (plan.cells3.map Prod.fst ++ plan.cells2.map Prod.fst).length
-      · right; left; have hi2 : i.1 - plan.cells3.length < plan.cells2.length := by simp at h1 h2; omega
-        refine ⟨⟨i.1 - plan.cells3.length, hi2⟩, by dsimp only; simp only [List.length_map] at h1; omega, ?_⟩
-        rw [List.getElem_append_left h2, List.getElem_append_right (by omega), List.getElem_map]; simp
+      · right; left; have hi2 : i.1 - plan.cells3.length < plan.cells2.length := by simp at h1 h2; wr_omega
+        refine ⟨⟨i.1 - plan.cells3.length, hi2⟩, by dsimp only; simp only [List.length_map] at h1; wr_omega, ?_⟩
+        rw [List.getElem_append_left h2, List.getElem_append_right (by wr_omega), List.getElem_map]; simp
       · right; right
         have hi10 : i.1 - (plan.cells3.length + plan.cells2.length) < plan.cells10.length := by
-          have := i.2; simp only [rawCells, List.length_append, List.length_map] at h1 h2 this; omega
-        refine ⟨⟨i.1 - (plan.cells3.length + plan.cells2.length), hi10⟩, by dsimp only; simp only [List.length_append, List.length_map] at h2; omega, ?_⟩
-        rw [List.getElem_append_right (by omega), List.getElem_map]; simp [List.length_append]
+          have := i.2; simp only [rawCells, List.length_append, List.length_map] at h1 h2 this; wr_omega
+        refine ⟨⟨i.1 - (plan.cells3.length + plan.cells2.length), hi10⟩, by dsimp only; simp only [List.length_append, List.length_map] at h2; wr_omega, ?_⟩
+        rw [List.getElem_append_right (by wr_omega), List.getElem_map]; simp [List.length_append]
   have hraw_cls : ∀ c ∈ rawCells,
       (∃ N_set : Finset ℕ, (∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = N_set) ∧
         IsCompGroupCell S B N_set c) ∨
@@ -965,14 +965,14 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
     rcases hraw_tag ⟨i, hi⟩ with ⟨i3, _, hEq⟩ | ⟨i2, _, hEq⟩ | ⟨i10, _, hEq⟩
     · simp only [Fin.getElem_fin] at hEq; rw [hEq]; exact Or.inl ⟨_, hcell3_cg i3⟩
     · simp only [Fin.getElem_fin] at hEq; rw [hEq]
-      rcases (hc2_get i2.1 i2.2 (by omega)).1 with h1 | h2
+      rcases (hc2_get i2.1 i2.2 (by wr_omega)).1 with h1 | h2
       · exact Or.inl ⟨_, (hcell2_cls i2).1 h1⟩
       · exact Or.inr ⟨_, (hcell2_cls i2).2 h2⟩
     · simp only [Fin.getElem_fin] at hEq; rw [hEq]
-      set k := k10S[i10.1]'(by omega)
+      wr_set k := k10S[i10.1]'(by wr_omega)
       have hk_in : k ∈ k10S := List.getElem_mem _
       obtain ⟨_, _, _, _, ht1⟩ := (hk10_mem k).mp hk_in
-      have hkd : k.2 = 0 ∨ k.2 = 1 ∨ k.2 = 2 := by omega
+      have hkd : k.2 = 0 ∨ k.2 = 1 ∨ k.2 = 2 := by wr_omega
       rcases hkd with h0 | h1 | h2
       · exact Or.inl ⟨_, (hcell10_cls i10).1 h0⟩
       · exact Or.inl ⟨_, (hcell10_cls i10).2.1 h1⟩
@@ -991,7 +991,7 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
   have hraw_comp : ∀ N_s : Finset ℕ, (∃ w < S.graph.n, w ∉ B ∧ omittedCompNbrs S.graph B w = N_s) →
       ∃! i : Fin rawCells.length, IsCompGroupCell S B N_s rawCells[i] := by
     intro N_s ⟨w, hw, hwB, hNw⟩
-    set c0 := L.getD w 0
+    wr_set c0 := L.getD w 0
     have hc0 : c0 < numC := hComp.2.2.2.1 w hw hwB
     have hNc0 : (N c0).toFinset = N_s := (omittedCompNbrs_eq_N_toFinset hS.1 hComp hw hwB).symm.trans hNw
     have hcard : N_s.card = (N c0).length := by rw [← hNc0, List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c0 hc0).1]
@@ -1013,11 +1013,11 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
       · -- Both in `cells3`: same `N_s` -> same `sort3` key -> `i3 = j3` by `hk3_nd`!
         have hp_i := (hcell3_cg i3).2.1; have hp_j := (hcell3_cg j3).2.1
         rw [← hci, hi_cg.1] at hp_i; rw [← hcj, hj_cg.1] at hp_j
-        set ki := k3S[i3.1]'(by omega)
-        set kj := k3S[j3.1]'(by omega)
+        wr_set ki := k3S[i3.1]'(by wr_omega)
+        wr_set kj := k3S[j3.1]'(by wr_omega)
         -- Both `ki` and `kj` are sorted triples of `{vNew x | x ∈ N_s}`, hence `ki = kj`!
-        obtain ⟨⟨rfi, hrfi_m, hrfi0, hrfi1, hrfi2, hrfi_t⟩, _⟩ := hc3_get i3.1 i3.2 (by omega)
-        obtain ⟨⟨rfj, hrfj_m, hrfj0, hrfj1, hrfj2, hrfj_t⟩, _⟩ := hc3_get j3.1 j3.2 (by omega)
+        obtain ⟨⟨rfi, hrfi_m, hrfi0, hrfi1, hrfi2, hrfi_t⟩, _⟩ := hc3_get i3.1 i3.2 (by wr_omega)
+        obtain ⟨⟨rfj, hrfj_m, hrfj0, hrfj1, hrfj2, hrfj_t⟩, _⟩ := hc3_get j3.1 j3.2 (by wr_omega)
         obtain ⟨hzi, hfli, _, hsi⟩ := hdec3_ev rfi hrfi_m _ hrfi_t
         obtain ⟨hzj, hflj, _, hsj⟩ := hdec3_ev rfj hrfj_m _ hrfj_t
         obtain ⟨ai1, ai2, ai3⟩ := htri_corners_nd _ hzi hfli
@@ -1044,22 +1044,22 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
               Finset.card_insert_of_notMem (by simp [ai2]), Finset.card_singleton]
           refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
           · have : ({ki.1, ki.2.1, ki.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
           · have : ({ki.1, ki.2.1, ki.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
           · have : ({ki.1, ki.2.1, ki.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_comm, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
         have hkj_nd : kj.1 ≠ kj.2.1 ∧ kj.2.1 ≠ kj.2.2 ∧ kj.2.2 ≠ kj.1 := by
           have hcard3 : ({kj.1, kj.2.1, kj.2.2} : Finset ℕ).card = 3 := by
             rw [hsj_set, Finset.card_insert_of_notMem (by simp [aj1, aj3.symm]),
               Finset.card_insert_of_notMem (by simp [aj2]), Finset.card_singleton]
           refine ⟨fun h => ?_, fun h => ?_, fun h => ?_⟩
           · have : ({kj.1, kj.2.1, kj.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
           · have : ({kj.1, kj.2.1, kj.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
           · have : ({kj.1, kj.2.1, kj.2.2} : Finset ℕ).card ≤ 2 := by rw [h, Finset.insert_comm, Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-            omega
+            wr_omega
         have hset_ij : ({ki.1, ki.2.1, ki.2.2} : Finset ℕ) = {kj.1, kj.2.1, kj.2.2} := by
           have hEqN : ({vOld ki.1, vOld ki.2.1, vOld ki.2.2} : Finset ℕ) = {vOld kj.1, vOld kj.2.1, vOld kj.2.2} :=
             hp_i.symm.trans hp_j
@@ -1075,26 +1075,26 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         injection heq_l with h0 htl; injection htl with h1 htl; injection htl with h2 _
         have hkeq : ki = kj := Prod.ext h0 (Prod.ext h1 h2)
         have := (List.Nodup.getElem_inj_iff hk3_nd).mp hkeq
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
       · exfalso; have := (hc3_match _ (List.getElem_mem i3.2)).1; have := (hc2_match _ (List.getElem_mem j2.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · exfalso; have := (hc3_match _ (List.getElem_mem i3.2)).1; have := (hc10_match _ (List.getElem_mem j10.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · exfalso; have := (hc2_match _ (List.getElem_mem i2.2)).1; have := (hc3_match _ (List.getElem_mem j3.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · -- Both in `cells2`: must both have `kd = 1`, same `{vOld a, vOld b}` with `a < b`, so same key -> `i2 = j2`!
-        set ki := k2S[i2.1]'(by omega)
-        set kj := k2S[j2.1]'(by omega)
+        wr_set ki := k2S[i2.1]'(by wr_omega)
+        wr_set kj := k2S[j2.1]'(by wr_omega)
         have hki1 : ki.2.2 = 1 := by
-          rcases (hc2_get i2.1 i2.2 (by omega)).1 with h1 | h2
+          rcases (hc2_get i2.1 i2.2 (by wr_omega)).1 with h1 | h2
           · exact h1
           · exact (hcg_ne_ta _ _ _ ⟨w, hw, hwB, hNw⟩ ((hcell2_cls i2).2 h2).1 (hci ▸ hi_cg) ((hcell2_cls i2).2 h2).2).elim
         have hkj1 : kj.2.2 = 1 := by
-          rcases (hc2_get j2.1 j2.2 (by omega)).1 with h1 | h2
+          rcases (hc2_get j2.1 j2.2 (by wr_omega)).1 with h1 | h2
           · exact h1
           · exact (hcg_ne_ta _ _ _ ⟨w, hw, hwB, hNw⟩ ((hcell2_cls j2).2 h2).1 (hcj ▸ hj_cg) ((hcell2_cls j2).2 h2).2).elim
-        obtain ⟨_, ⟨rdi, hrdi_m, hrdi0, hrdi1, hrdi_t⟩, _⟩ := hc2_get i2.1 i2.2 (by omega)
-        obtain ⟨_, ⟨rdj, hrdj_m, hrdj0, hrdj1, hrdj_t⟩, _⟩ := hc2_get j2.1 j2.2 (by omega)
+        obtain ⟨_, ⟨rdi, hrdi_m, hrdi0, hrdi1, hrdi_t⟩, _⟩ := hc2_get i2.1 i2.2 (by wr_omega)
+        obtain ⟨_, ⟨rdj, hrdj_m, hrdj0, hrdj1, hrdj_t⟩, _⟩ := hc2_get j2.1 j2.2 (by wr_omega)
         obtain ⟨hdi, hdoi, hdti, hlti⟩ := hdec2_0 rdi hrdi_m _ hrdi_t
         obtain ⟨hdj, hdoj, hdtj, hltj⟩ := hdec2_0 rdj hrdj_m _ hrdj_t
         rw [hrdi0, hrdi1] at hlti; rw [hrdj0, hrdj1] at hltj; change ki.1 < ki.2.1 at hlti; change kj.1 < kj.2.1 at hltj
@@ -1115,27 +1115,27 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           rcases hm1 with h1 | h1 <;> rcases hm2 with h2 | h2
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hja] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hja] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hja] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hjb] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hjb] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hja] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hjb] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hjb] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
         have := (List.Nodup.getElem_inj_iff hk2_nd).mp hkeq
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
       · exfalso; have := (hc2_match _ (List.getElem_mem i2.2)).1; have := (hc10_match _ (List.getElem_mem j10.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · exfalso; have := (hc10_match _ (List.getElem_mem i10.2)).1; have := (hc3_match _ (List.getElem_mem j3.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · exfalso; have := (hc10_match _ (List.getElem_mem i10.2)).1; have := (hc2_match _ (List.getElem_mem j2.2)).1
-        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; omega
+        simp only [Fin.getElem_fin] at hci hcj hlen_i hlen_j; rw [hci] at hlen_i; rw [hcj] at hlen_j; wr_omega
       · -- Both in `cells10`: same `N_s` -> same `(u, kd)` -> `i10 = j10`!
-        set ki := k10S[i10.1]'(by omega)
-        set kj := k10S[j10.1]'(by omega)
+        wr_set ki := k10S[i10.1]'(by wr_omega)
+        wr_set kj := k10S[j10.1]'(by wr_omega)
         have hki_in : ki ∈ k10S := List.getElem_mem _
         have hkj_in : kj ∈ k10S := List.getElem_mem _
         obtain ⟨ti, _, hti, hti0, hti1⟩ := (hk10_mem ki).mp hki_in
@@ -1151,10 +1151,10 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         have hkj_ne2 : kj.2 ≠ 2 := fun h2 =>
           hcg_ne_ta _ _ _ ⟨w, hw, hwB, hNw⟩ ((hcell10_cls j10).2.2 h2).1 (hcj ▸ hj_cg) ((hcell10_cls j10).2.2 h2).2
         have hkeq : ki = kj := by
-          rcases (show ki.2 = 0 ∨ ki.2 = 1 by omega) with hi0 | hi1 <;>
-          rcases (show kj.2 = 0 ∨ kj.2 = 1 by omega) with hj0 | hj1
-          · have h1 := (hdec10_0 _ hrti (by omega)).2.2; have h2 := (hdec10_0 _ hrtj (by omega)).2.2
-            exact Prod.ext (by omega) (by omega)
+          rcases (show ki.2 = 0 ∨ ki.2 = 1 by wr_omega) with hi0 | hi1 <;>
+          rcases (show kj.2 = 0 ∨ kj.2 = 1 by wr_omega) with hj0 | hj1
+          · have h1 := (hdec10_0 _ hrti (by wr_omega)).2.2; have h2 := (hdec10_0 _ hrtj (by wr_omega)).2.2
+            exact Prod.ext (by wr_omega) (by wr_omega)
           · exfalso; have h1 := ((hcell10_cls i10).1 hi0).2.1; have h2 := ((hcell10_cls j10).2.1 hj1).2.1
             rw [← hci, hi_cg.1] at h1; rw [← hcj, hj_cg.1] at h2
             have := h1.symm.trans h2; simp at this
@@ -1165,9 +1165,9 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
             rw [← hci, hi_cg.1] at h1; rw [← hcj, hj_cg.1] at h2
             have heq_v : vOld ki.1 = vOld kj.1 := Finset.singleton_injective (h1.symm.trans h2)
             have := congrArg vNew heq_v; rw [hvNew_vOld _ hki_lt, hvNew_vOld _ hkj_lt] at this
-            exact Prod.ext this (by omega)
+            exact Prod.ext this (by wr_omega)
         have := (List.Nodup.getElem_inj_iff hk10_nd).mp hkeq
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
     -- Existence by case split on `(N c0).length ∈ {0, 1, 2, 3}`!
     have hex : ∃ i : Fin rawCells.length, IsCompGroupCell S B N_s rawCells[i] := by
       interval_cases hlen : (N c0).length
@@ -1179,19 +1179,19 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           (hk10_mem (0, 0)).mpr ⟨t, Nat.zero_le _, ht, by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
             by rw [List.getD_eq_getElem _ _ ht, hrt]; simp⟩
         obtain ⟨i10, hi10, hki10⟩ := List.mem_iff_getElem.mp hk_m
-        have hi10' : i10 < plan.cells10.length := by omega
+        have hi10' : i10 < plan.cells10.length := by wr_omega
         have hcg := ((hcell10_cls ⟨i10, hi10'⟩).1 (by dsimp only; rw [hki10])).2
         have hNe : N_s = ∅ := by rw [← hNc0, List.length_eq_zero_iff.mp hlen]; rfl
-        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]; rw [hNe]
-        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; omega) =
+        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; wr_omega) =
             plan.cells10[i10].1 := by
           simp only [rawCells]; rw [List.getElem_append_right (by simp), List.getElem_map]
           simp [List.length_append]
         rw [hget]; exact hcg
-      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have h0B := hNc_sub_B c0 hc0 _ hm0
-        set u := vNew ((N c0).getD 0 0)
+        wr_set u := vNew ((N c0).getD 0 0)
         have hr_m : [u, 3 * c0 + 1] ∈ r10S := by
           rw [hrecs10_perm.mem_iff]; apply List.mem_append_left; apply List.mem_append_right
           simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range]
@@ -1199,27 +1199,27 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         obtain ⟨t, ht, hrt⟩ := List.mem_iff_getElem.mp hr_m
         have hk_m : (u, 1) ∈ k10S :=
           (hk10_mem (u, 1)).mpr ⟨t, Nat.zero_le _, ht, by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
-            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega⟩
+            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega⟩
         obtain ⟨i10, hi10, hki10⟩ := List.mem_iff_getElem.mp hk_m
-        have hi10' : i10 < plan.cells10.length := by omega
+        have hi10' : i10 < plan.cells10.length := by wr_omega
         have hcg := ((hcell10_cls ⟨i10, hi10'⟩).2.1 (by dsimp only; rw [hki10])).2
         have hNe : N_s = {vOld u} := by
           rw [← hNc0, (hvOld_vNew _ h0B).2]
           cases hN : N c0 with
           | nil => simp [hN] at hlen
           | cons a tl => cases tl with | nil => simp | cons _ _ => simp [hN] at hlen
-        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]
-        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; omega) =
+        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; wr_omega) =
             plan.cells10[i10].1 := by
           simp only [rawCells]; rw [List.getElem_append_right (by simp), List.getElem_map]
           simp [List.length_append]
         rw [hget, hNe]; dsimp only at hcg; rw [hki10] at hcg; exact hcg
-      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm1 : (N c0).getD 1 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm1 : (N c0).getD 1 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have h0B := hNc_sub_B c0 hc0 _ hm0; have h1B := hNc_sub_B c0 hc0 _ hm1
-        set u0 := vNew ((N c0).getD 0 0); set u1 := vNew ((N c0).getD 1 0)
-        set lo := if u1 < u0 then u1 else u0; set hi := if u1 < u0 then u0 else u1
+        wr_set u0 := vNew ((N c0).getD 0 0); wr_set u1 := vNew ((N c0).getD 1 0)
+        wr_set lo := if u1 < u0 then u1 else u0; wr_set hi := if u1 < u0 then u0 else u1
         have hr_m : [lo, hi, 3 * c0 + 1] ∈ r2S := by
           rw [hrecs2_perm.mem_iff]; apply List.mem_append_left; apply List.mem_append_right
           simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨c0, hc0, ?_⟩
@@ -1230,9 +1230,9 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           (hk2_mem (lo, hi, 1)).mpr ⟨Nat.one_ne_zero, t, Nat.zero_le _, ht,
             by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
             by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
-            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega⟩
+            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega⟩
         obtain ⟨i2, hi2, hki2⟩ := List.mem_iff_getElem.mp hk_m
-        have hi2' : i2 < plan.cells2.length := by omega
+        have hi2' : i2 < plan.cells2.length := by wr_omega
         have hcg := ((hcell2_cls ⟨i2, hi2'⟩).1 (by dsimp only; rw [hki2])).2
         have hNe : N_s = {vOld lo, vOld hi} := by
           rw [← hNc0]
@@ -1245,17 +1245,17 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           | nil => simp [hN] at hlen
           | cons a l1 => cases l1 with | nil => simp [hN] at hlen | cons b l2 =>
             cases l2 with | nil => ext x; simp | cons _ _ => simp [hN] at hlen
-        refine ⟨⟨plan.cells3.length + i2, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨plan.cells3.length + i2, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]
-        have hget : rawCells[plan.cells3.length + i2]'(by simp [rawCells]; omega) = plan.cells2[i2].1 := by
+        have hget : rawCells[plan.cells3.length + i2]'(by simp [rawCells]; wr_omega) = plan.cells2[i2].1 := by
           simp only [rawCells]
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp), List.getElem_map]; simp
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp), List.getElem_map]; simp
         rw [hget, hNe]; dsimp only at hcg; rw [hki2] at hcg; exact hcg
-      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm1 : (N c0).getD 1 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm2 : (N c0).getD 2 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      · have hm0 : (N c0).getD 0 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm1 : (N c0).getD 1 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm2 : (N c0).getD 2 0 ∈ N c0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have h0B := hNc_sub_B c0 hc0 _ hm0; have h1B := hNc_sub_B c0 hc0 _ hm1; have h2B := hNc_sub_B c0 hc0 _ hm2
-        set s := sort3 (vNew ((N c0).getD 0 0)) (vNew ((N c0).getD 1 0)) (vNew ((N c0).getD 2 0))
+        wr_set s := sort3 (vNew ((N c0).getD 0 0)) (vNew ((N c0).getD 1 0)) (vNew ((N c0).getD 2 0))
         have hsl : s.length = 3 := length_sort3 ..
         have hr_m : s ++ [2 * c0 + 1] ∈ r3S := by
           rw [hrecs3_perm.mem_iff]; apply List.mem_append_right
@@ -1264,12 +1264,12 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         obtain ⟨t, ht, hrt⟩ := List.mem_iff_getElem.mp hr_m
         have hk_m : (s.getD 0 0, s.getD 1 0, s.getD 2 0) ∈ k3S := by
           refine (hk3_mem _).mpr ⟨t, Nat.zero_le _, ht, ?_, ?_, ?_, ?_⟩
-          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by omega)]
-          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by omega)]
-          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by omega)]
-          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append_right _ _ _ _ (by omega), hsl, Nat.sub_self, List.getD_cons_zero]; omega
+          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by wr_omega)]
+          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by wr_omega)]
+          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append _ _ _ _ (by wr_omega)]
+          · rw [List.getD_eq_getElem _ _ ht, hrt, List.getD_append_right _ _ _ _ (by wr_omega), hsl, Nat.sub_self, List.getD_cons_zero]; wr_omega
         obtain ⟨i3, hi3, hki3⟩ := List.mem_iff_getElem.mp hk_m
-        have hi3' : i3 < plan.cells3.length := by omega
+        have hi3' : i3 < plan.cells3.length := by wr_omega
         have hcg := (hcell3_cg ⟨i3, hi3'⟩).2
         have hNe : N_s = {vOld (s.getD 0 0), vOld (s.getD 1 0), vOld (s.getD 2 0)} := by
           rw [← hNc0]
@@ -1289,11 +1289,11 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           simp only [Finset.image_insert, Finset.image_singleton,
             (hvOld_vNew _ h0B).2, (hvOld_vNew _ h1B).2, (hvOld_vNew _ h2B).2] at himg
           exact himg
-        refine ⟨⟨i3, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨i3, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]
-        have hget : rawCells[i3]'(by simp [rawCells]; omega) = plan.cells3[i3].1 := by
+        have hget : rawCells[i3]'(by simp [rawCells]; wr_omega) = plan.cells3[i3].1 := by
           simp only [rawCells]
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega), List.getElem_map]
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega), List.getElem_map]
         rw [hget, hNe]; dsimp only at hcg; rw [hki3] at hcg; exact hcg
     obtain ⟨i, hi⟩ := hex
     exact ⟨i, hi, fun j hj => huniq j i hj hi⟩
@@ -1312,18 +1312,18 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
       · exact (hcg_ne_ta _ _ _ (hcell3_cg i3).1 ⟨j0, h1B, h2B, he_eq⟩ (hcell3_cg i3).2 (hci ▸ hi_ta)).elim
       · exact (hcg_ne_ta _ _ _ (hcell3_cg j3).1 ⟨j0, h1B, h2B, he_eq⟩ (hcell3_cg j3).2 (hcj ▸ hj_ta)).elim
       · -- Both in `cells2` with `kd = 2`: same `e` -> same sorted pair `(a, b)` -> `i2 = j2`!
-        set ki := k2S[i2.1]'(by omega)
-        set kj := k2S[j2.1]'(by omega)
+        wr_set ki := k2S[i2.1]'(by wr_omega)
+        wr_set kj := k2S[j2.1]'(by wr_omega)
         have hki2 : ki.2.2 = 2 := by
-          rcases (hc2_get i2.1 i2.2 (by omega)).1 with h1 | h2
+          rcases (hc2_get i2.1 i2.2 (by wr_omega)).1 with h1 | h2
           · exact (hcg_ne_ta _ _ _ ((hcell2_cls i2).1 h1).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell2_cls i2).1 h1).2 (hci ▸ hi_ta)).elim
           · exact h2
         have hkj2 : kj.2.2 = 2 := by
-          rcases (hc2_get j2.1 j2.2 (by omega)).1 with h1 | h2
+          rcases (hc2_get j2.1 j2.2 (by wr_omega)).1 with h1 | h2
           · exact (hcg_ne_ta _ _ _ ((hcell2_cls j2).1 h1).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell2_cls j2).1 h1).2 (hcj ▸ hj_ta)).elim
           · exact h2
-        obtain ⟨_, ⟨rdi, hrdi_m, hrdi0, hrdi1, hrdi_t⟩, _⟩ := hc2_get i2.1 i2.2 (by omega)
-        obtain ⟨_, ⟨rdj, hrdj_m, hrdj0, hrdj1, hrdj_t⟩, _⟩ := hc2_get j2.1 j2.2 (by omega)
+        obtain ⟨_, ⟨rdi, hrdi_m, hrdi0, hrdi1, hrdi_t⟩, _⟩ := hc2_get i2.1 i2.2 (by wr_omega)
+        obtain ⟨_, ⟨rdj, hrdj_m, hrdj0, hrdj1, hrdj_t⟩, _⟩ := hc2_get j2.1 j2.2 (by wr_omega)
         obtain ⟨hdi, hdoi, hdti, hlti⟩ := hdec2_0 rdi hrdi_m _ hrdi_t
         obtain ⟨hdj, hdoj, hdtj, hltj⟩ := hdec2_0 rdj hrdj_m _ hrdj_t
         rw [hrdi0, hrdi1] at hlti; rw [hrdj0, hrdj1] at hltj; change ki.1 < ki.2.1 at hlti; change kj.1 < kj.2.1 at hltj
@@ -1340,18 +1340,18 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           rcases hm1 with h1 | h1 <;> rcases hm2 with h2 | h2
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hja] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hja] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hja] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hjb] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hjb] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hja] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
           · have e1 := congrArg vNew h1; have e2 := congrArg vNew h2
             rw [hvNew_vOld _ hia, hvNew_vOld _ hjb] at e1; rw [hvNew_vOld _ hib, hvNew_vOld _ hjb] at e2
-            exact Prod.ext (by omega) (Prod.ext (by omega) (by omega))
+            exact Prod.ext (by wr_omega) (Prod.ext (by wr_omega) (by wr_omega))
         have := (List.Nodup.getElem_inj_iff hk2_nd).mp hkeq
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
       · exfalso
         simp only [Fin.getElem_fin] at hci hcj hi_ta hj_ta
         have h1 : ∀ x, x ∈ plan.cells2[i2.1].1.ports ↔ x ∈ plan.cells10[j10.1].1.ports := fun x => by
@@ -1361,7 +1361,7 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         have hcard2 : plan.cells10[j10.1].1.ports.toFinset.card ≤ 1 := by rw [List.toFinset_card_of_nodup hp10.2]; exact hp10.1
         have hfin : plan.cells2[i2.1].1.ports.toFinset = plan.cells10[j10.1].1.ports.toFinset := by
           ext x; simp only [List.mem_toFinset]; exact h1 x
-        rw [hfin] at hcard1; omega
+        rw [hfin] at hcard1; wr_omega
       · exact (hcg_ne_ta _ _ _ (hcell3_cg j3).1 ⟨j0, h1B, h2B, he_eq⟩ (hcell3_cg j3).2 (hcj ▸ hj_ta)).elim
       · exfalso
         simp only [Fin.getElem_fin] at hci hcj hi_ta hj_ta
@@ -1372,10 +1372,10 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         have hcard2 : plan.cells10[i10.1].1.ports.toFinset.card ≤ 1 := by rw [List.toFinset_card_of_nodup hp10.2]; exact hp10.1
         have hfin : plan.cells10[i10.1].1.ports.toFinset = plan.cells2[j2.1].1.ports.toFinset := by
           ext x; simp only [List.mem_toFinset]; exact h1 x
-        rw [hfin] at hcard2; omega
+        rw [hfin] at hcard2; wr_omega
       · -- Both in `cells10` with `kd = 2` (loops): same `e` -> same vertex `u` -> `i10 = j10`!
-        set ki := k10S[i10.1]'(by omega)
-        set kj := k10S[j10.1]'(by omega)
+        wr_set ki := k10S[i10.1]'(by wr_omega)
+        wr_set kj := k10S[j10.1]'(by wr_omega)
         have hki_in : ki ∈ k10S := List.getElem_mem _
         have hkj_in : kj ∈ k10S := List.getElem_mem _
         obtain ⟨ti, _, hti, hti0, hti1⟩ := (hk10_mem ki).mp hki_in
@@ -1387,12 +1387,12 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
         have hki_lt : ki.1 < nB := hti0 ▸ hrecs10_keys _ (hrecs10_perm.mem_iff.mp hrti)
         have hkj_lt : kj.1 < nB := htj0 ▸ hrecs10_keys _ (hrecs10_perm.mem_iff.mp hrtj)
         have hki2 : ki.2 = 2 := by
-          rcases (show ki.2 = 0 ∨ ki.2 = 1 ∨ ki.2 = 2 by omega) with h0 | h1 | h2
+          rcases (show ki.2 = 0 ∨ ki.2 = 1 ∨ ki.2 = 2 by wr_omega) with h0 | h1 | h2
           · exact (hcg_ne_ta _ _ _ ((hcell10_cls i10).1 h0).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell10_cls i10).1 h0).2 (hci ▸ hi_ta)).elim
           · exact (hcg_ne_ta _ _ _ ((hcell10_cls i10).2.1 h1).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell10_cls i10).2.1 h1).2 (hci ▸ hi_ta)).elim
           · exact h2
         have hkj2 : kj.2 = 2 := by
-          rcases (show kj.2 = 0 ∨ kj.2 = 1 ∨ kj.2 = 2 by omega) with h0 | h1 | h2
+          rcases (show kj.2 = 0 ∨ kj.2 = 1 ∨ kj.2 = 2 by wr_omega) with h0 | h1 | h2
           · exact (hcg_ne_ta _ _ _ ((hcell10_cls j10).1 h0).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell10_cls j10).1 h0).2 (hcj ▸ hj_ta)).elim
           · exact (hcg_ne_ta _ _ _ ((hcell10_cls j10).2.1 h1).1 ⟨j0, h1B, h2B, he_eq⟩ ((hcell10_cls j10).2.1 h1).2 (hcj ▸ hj_ta)).elim
           · exact h2
@@ -1401,9 +1401,9 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           rw [← hta_j.1, ← hcj, hj_ta.1, ← hi_ta.1, hci, hta_i.1]; exact Sym2.mem_mk_left _ _
         have heq_v : vOld ki.1 = vOld kj.1 := by simpa [Sym2.mem_iff] using hmem_ij
         have := congrArg vNew heq_v; rw [hvNew_vOld _ hki_lt, hvNew_vOld _ hkj_lt] at this
-        have hkeq : ki = kj := Prod.ext this (by omega)
+        have hkeq : ki = kj := Prod.ext this (by wr_omega)
         have := (List.Nodup.getElem_inj_iff hk10_nd).mp hkeq
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
     -- Existence from `j0 ∈ origE`!
     have hj0_mem : j0.1 ∈ origE := hmem_origE j0.1 j0.2 h1B h2B
     obtain ⟨ji, hji, hji_eq⟩ := List.mem_iff_getElem.mp hj0_mem
@@ -1415,30 +1415,30 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
     have h2' : (C_B.edges.getD ji (0, 0)).2 = vNew (S.graph.edge j0).2 := by rw [hei2, hfe0]
     have hex : ∃ i : Fin rawCells.length, IsTrueAdjCell S e rawCells[i] := by
       by_cases hloop : (C_B.edges.getD ji (0, 0)).1 = (C_B.edges.getD ji (0, 0)).2
-      · set u := (C_B.edges.getD ji (0, 0)).1
+      · wr_set u := (C_B.edges.getD ji (0, 0)).1
         have hr_m : [u, 3 * ji + 2] ∈ r10S := by
           rw [hrecs10_perm.mem_iff]; apply List.mem_append_right
           simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range]; exact ⟨ji, hji_CB, by rw [ite_pos' hloop]; simp [u]⟩
         obtain ⟨t, ht, hrt⟩ := List.mem_iff_getElem.mp hr_m
         have hk_m : (u, 2) ∈ k10S :=
           (hk10_mem (u, 2)).mpr ⟨t, Nat.zero_le _, ht, by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
-            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega⟩
+            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega⟩
         obtain ⟨i10, hi10, hki10⟩ := List.mem_iff_getElem.mp hk_m
-        have hi10' : i10 < plan.cells10.length := by omega
+        have hi10' : i10 < plan.cells10.length := by wr_omega
         have hta := ((hcell10_cls ⟨i10, hi10'⟩).2.2 (by dsimp only; rw [hki10])).2
         have he_eq' : e = s(vOld u, vOld u) := by
           rw [← he_eq, h1', (hvOld_vNew _ h1B).2]
           have h12 : (S.graph.edge j0).1 = (S.graph.edge j0).2 := by
             rw [← (hvOld_vNew _ h1B).2, ← (hvOld_vNew _ h2B).2, ← h1', ← h2', hloop]
           rw [h12]
-        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨plan.cells3.length + plan.cells2.length + i10, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]
-        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; omega) =
+        have hget : rawCells[plan.cells3.length + plan.cells2.length + i10]'(by simp [rawCells]; wr_omega) =
             plan.cells10[i10].1 := by
           simp only [rawCells]; rw [List.getElem_append_right (by simp), List.getElem_map]; simp [List.length_append]
         rw [hget, he_eq']; dsimp only at hta; rw [hki10] at hta; exact hta
-      · set u := (C_B.edges.getD ji (0, 0)).1; set v := (C_B.edges.getD ji (0, 0)).2
-        set lo := if v < u then v else u; set hi := if v < u then u else v
+      · wr_set u := (C_B.edges.getD ji (0, 0)).1; wr_set v := (C_B.edges.getD ji (0, 0)).2
+        wr_set lo := if v < u then v else u; wr_set hi := if v < u then u else v
         have hr_m : [lo, hi, 3 * ji + 2] ∈ r2S := by
           rw [hrecs2_perm.mem_iff]; apply List.mem_append_right
           simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range]; refine ⟨ji, hji_CB, ?_⟩
@@ -1448,19 +1448,19 @@ private theorem dgs_raw_cells_ok {S : Society} {B : Finset ℕ} {numC : ℕ} {L 
           (hk2_mem (lo, hi, 2)).mpr ⟨Nat.succ_ne_zero 1, t, Nat.zero_le _, ht,
             by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
             by rw [List.getD_eq_getElem _ _ ht, hrt]; rfl,
-            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega⟩
+            by rw [List.getD_eq_getElem _ _ ht, hrt]; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega⟩
         obtain ⟨i2, hi2, hki2⟩ := List.mem_iff_getElem.mp hk_m
-        have hi2' : i2 < plan.cells2.length := by omega
+        have hi2' : i2 < plan.cells2.length := by wr_omega
         have hta := ((hcell2_cls ⟨i2, hi2'⟩).2 (by dsimp only; rw [hki2])).2
         have he_eq' : e = s(vOld lo, vOld hi) := by
           rw [← he_eq]; dsimp only [lo, hi]; split_ifs
           · rw [h1', h2', (hvOld_vNew _ h1B).2, (hvOld_vNew _ h2B).2, Sym2.eq_swap]
           · rw [h1', h2', (hvOld_vNew _ h1B).2, (hvOld_vNew _ h2B).2]
-        refine ⟨⟨plan.cells3.length + i2, by simp [rawCells]; omega⟩, ?_⟩
+        refine ⟨⟨plan.cells3.length + i2, by simp [rawCells]; wr_omega⟩, ?_⟩
         simp only [Fin.getElem_fin]
-        have hget : rawCells[plan.cells3.length + i2]'(by simp [rawCells]; omega) = plan.cells2[i2].1 := by
+        have hget : rawCells[plan.cells3.length + i2]'(by simp [rawCells]; wr_omega) = plan.cells2[i2].1 := by
           simp only [rawCells]
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp), List.getElem_map]; simp
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp), List.getElem_map]; simp
         rw [hget, he_eq']; dsimp only at hta; rw [hki2] at hta; exact hta
     obtain ⟨i, hi⟩ := hex
     exact ⟨i, hi, fun j hj => huniq j i hj hi⟩
@@ -1498,8 +1498,8 @@ theorem diskGroupPlan_valid {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites
     {isEven : Bool} {d_0 : ℕ} (hd_0 : d_0 < 2 * P_0.m)
     (hf_out0 :
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_out0 = S.sites.length ∧
       ∀ i : Fin S.sites.length,
         origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i]) :

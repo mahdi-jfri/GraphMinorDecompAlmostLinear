@@ -80,20 +80,20 @@ theorem rfBags_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
       Assn.list (B + a * x.G.n) (List.replicate ((x.ord.length - a) * x.G.n) 0)]⟩
   · have ha : a < x.ord.length := hhi
     have hlo' : a < (rfPad x.ord (x.D.k + x.D.k + 1)).length := by
-      rw [length_rfPad hLN]; omega
+      rw [length_rfPad hLN]; wr_omega
     have eq : (rfPad x.ord (x.D.k + x.D.k + 1))[a] = x.ord[a] := by
       simp [rfPad, List.getElem_append_left ha]
     have hd : B + a * x.G.n < 2 ^ w := by
       have : a * x.G.n ≤ x.ord.length * x.G.n := Nat.mul_le_mul_right _ ha.le
-      omega
+      wr_omega
     have h1 : (W + 70) * (x.ord.length - a) = (W + 70) * (x.ord.length - (a + 1)) + (W + 70) := by
-      rw [show x.ord.length - a = x.ord.length - (a + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.ord.length - a = x.ord.length - (a + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_apply (show Assn.list (B + a * x.G.n) (List.replicate ((x.ord.length - a) * x.G.n) 0) =
         Assn.list (B + a * x.G.n) (wsMarks x.G.n ∅) *
           Assn.list (B + (a + 1) * x.G.n)
             (List.replicate ((x.ord.length - (a + 1)) * x.G.n) 0) by
       rw [show (x.ord.length - a) * x.G.n = x.G.n + (x.ord.length - (a + 1)) * x.G.n by
-          rw [show x.ord.length - a = x.ord.length - (a + 1) + 1 by omega]; ring,
+          rw [show x.ord.length - a = x.ord.length - (a + 1) + 1 by wr_omega]; ring,
         List.replicate_add, Assn.list_append, wsMarks_empty, List.length_replicate,
         show B + a * x.G.n + x.G.n = B + (a + 1) * x.G.n by ring])
     sep_step
@@ -109,7 +109,7 @@ theorem rfBags_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
         Assn.list_append, RfData.length_bagsPre])
     sep_step
     sep_run
-    rw [hW]; push_cast; ring_nf; omega
+    rw [hW]; push_cast; ring_nf; wr_omega
   · rw [x.bagsPre_full hsep]
     sep_run
 
@@ -179,11 +179,11 @@ theorem rfStep_meets {w : ℕ} {p : Program} {f ka ro bg ds : ℕ}
     unfold rfDistCost
     have : x.ord.length * (320 * (x.D.k + x.D.k + 1) + 50 * x.ord.length + 160) ≤
         (x.D.k + x.D.k + 1) * (320 * (x.D.k + x.D.k + 1) + 50 * (x.D.k + x.D.k + 1) + 160) :=
-      Nat.mul_le_mul hLN (by omega)
-    nlinarith
+      Nat.mul_le_mul hLN (by wr_omega)
+    wr_nlinarith
   have hBL : B + x.ord.length * x.G.n < 2 ^ w := by
     have : x.ord.length * x.G.n ≤ (x.D.k + x.D.k + 1) * x.G.n := Nat.mul_le_mul_right _ hLN
-    omega
+    wr_omega
   obtain ⟨A1, hA1⟩ : ∃ A, (x.D.k + x.D.k + 1) * (x.G.n * (60 * x.D.k + 200) + 80) = A :=
     ⟨_, rfl⟩
   obtain ⟨A2, hA2⟩ : ∃ A, (x.D.k + 1) * (120 * (x.D.k + x.D.k + 1) + 70) = A := ⟨_, rfl⟩
@@ -209,7 +209,7 @@ theorem rfStep_meets {w : ℕ} {p : Program} {f ka ro bg ds : ℕ}
           (List.replicate ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) -
             x.ord.length * x.ord.length) 0) by
     conv_lhs => rw [show (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) = x.ord.length * x.ord.length +
-      ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) - x.ord.length * x.ord.length) by omega]
+      ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) - x.ord.length * x.ord.length) by wr_omega]
     rw [List.replicate_add, Assn.list_append, List.length_replicate])
   sep_step from x
   sep_step from x

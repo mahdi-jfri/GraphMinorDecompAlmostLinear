@@ -58,10 +58,10 @@ theorem writeMaskedEdge_meets {w : ℕ} {p : Program} {f findWord : ℕ}
   have hcall := find_meets (w := w) hFind
   sep_enter ⟨G, c, i⟩ with hi ha hb hd
   have hl : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
-  have hU : (edgeCells G.edges)[i + i]'(by omega) = (G.edge ⟨i, hi⟩).1 := by
+  have hU : (edgeCells G.edges)[i + i]'(by wr_omega) = (G.edge ⟨i, hi⟩).1 := by
     rw [edgeCells_getElem_fst hi, List.getD_eq_getElem _ _ hi]
     rfl
-  have hV : (edgeCells G.edges)[i + i + 1]'(by omega) = (G.edge ⟨i, hi⟩).2 := by
+  have hV : (edgeCells G.edges)[i + i + 1]'(by wr_omega) = (G.edge ⟨i, hi⟩).2 := by
     rw [edgeCells_getElem_snd hi, List.getD_eq_getElem _ _ hi]
     rfl
   sep_step from (c.edges, i) with _ hBefore hHit
@@ -114,8 +114,8 @@ private theorem take_edgeCells_succ {es : List (ℕ × ℕ)} {i : ℕ} (hi : i <
     (edgeCells es).take (i + 1 + (i + 1)) =
       (edgeCells es).take (i + i) ++ [(es.getD i (0, 0)).1, (es.getD i (0, 0)).2] := by
   have hl := length_edgeCells es
-  rw [show i + 1 + (i + 1) = i + i + 1 + 1 by omega,
-    List.take_succ_eq_append_getElem (by omega), List.take_succ_eq_append_getElem (by omega),
+  rw [show i + 1 + (i + 1) = i + i + 1 + 1 by wr_omega,
+    List.take_succ_eq_append_getElem (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega),
     edgeCells_getElem_fst hi, edgeCells_getElem_snd hi]
   simp
 
@@ -140,29 +140,29 @@ theorem buildMaskedEdges_meets {w : ℕ} {p : Program} {f writeOne : ℕ}
         Assn.list d ((edgeCells es).take (j + j) ++ List.replicate (G.m + G.m - (j + j)) 0) =
           Assn.list d ((edgeCells es).take (j + j)) *
             Assn.list (d + (j + j)) (List.replicate (G.m + G.m - (j + j)) 0) := by
-      rw [Assn.list_append, List.length_take, hl, Nat.min_eq_left (by omega)]
-    sep_apply hsplitArray i (by omega)
+      rw [Assn.list_append, List.length_take, hl, Nat.min_eq_left (by wr_omega)]
+    sep_apply hsplitArray i (by wr_omega)
     have hsplit : List.replicate (G.m + G.m - (i + i)) (0 : ℕ) =
         0 :: 0 :: List.replicate (G.m + G.m - (i + 1 + (i + 1))) 0 := by
       rw [show G.m + G.m - (i + i) =
-          (G.m + G.m - (i + 1 + (i + 1))) + 1 + 1 by omega,
+          (G.m + G.m - (i + 1 + (i + 1))) + 1 + 1 by wr_omega,
         List.replicate_succ, List.replicate_succ]
     sep_apply congrArg (Assn.list (d + (i + i))) hsplit
     sep_apply pair_suffix (d + (i + i)) 0 0 _
     sep_step from (G, c, i)
     let e := es.getD i (0, 0)
-    have ht := take_edgeCells_succ (es := es) (i := i) (by omega)
+    have ht := take_edgeCells_succ (es := es) (i := i) (by wr_omega)
     have hpLen : ((edgeCells es).take (i + i)).length = i + i := by
-      rw [List.length_take, hl, Nat.min_eq_left (by omega)]
+      rw [List.length_take, hl, Nat.min_eq_left (by wr_omega)]
     have hjoin : Assn.list d ((edgeCells es).take (i + 1 + (i + 1))) =
         Assn.list d ((edgeCells es).take (i + i)) *
           ((d + (i + i)) ↦ e.1) * ((d + (i + i) + 1) ↦ e.2) := by
       rw [ht, Assn.list_append, hpLen]
       simp only [e, Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]
     sep_apply hjoin.symm
-    have haddr : d + (i + i) + 1 + 1 = d + (i + 1 + (i + 1)) := by omega
+    have haddr : d + (i + i) + 1 + 1 = d + (i + 1 + (i + 1)) := by wr_omega
     sep_apply congrArg (fun j => Assn.list j (List.replicate (G.m + G.m - (i + 1 + (i + 1))) 0)) haddr
-    sep_apply (hsplitArray (i + 1) (by omega)).symm
+    sep_apply (hsplitArray (i + 1) (by wr_omega)).symm
     sep_run
   · have ht : (edgeCells es).take (G.m + G.m) ++ List.replicate (G.m + G.m - (G.m + G.m)) 0 = edgeCells es := by
       have hh := hl.symm

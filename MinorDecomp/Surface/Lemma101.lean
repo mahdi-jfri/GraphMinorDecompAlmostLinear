@@ -53,7 +53,7 @@ theorem SurfaceWord.eulerGenus_le (w : SurfaceWord) : w.eulerGenus ≤ 2 * w.len
   | cons ℓ rest ih =>
     simp only [SurfaceWord.eulerGenus, SurfaceWord.numHandles, SurfaceWord.numCrosscaps,
       List.count_cons, List.length_cons] at ih ⊢
-    cases ℓ <;> simp <;> omega
+    cases ℓ <;> simp <;> wr_omega
 
 /-- The two definitions of the complete graph agree. -/
 theorem completeGraph_eq_wallCompleteGraph (m : ℕ) : completeGraph m = Wall.completeGraph m := by
@@ -66,11 +66,11 @@ theorem completeGraph_eq_wallCompleteGraph (m : ℕ) : completeGraph m = Wall.co
     | succ k ih =>
       rw [List.range_succ, List.filterMap_append, ih]
       by_cases h : u < k
-      · have hsub : k + 1 - (u + 1) = (k - (u + 1)) + 1 := by omega
+      · have hsub : k + 1 - (u + 1) = (k - (u + 1)) + 1 := by wr_omega
         rw [hsub, List.range_succ, List.map_append]
         simp [h]
-      · have hsub : k + 1 - (u + 1) = 0 := by omega
-        have hsub0 : k - (u + 1) = 0 := by omega
+      · have hsub : k + 1 - (u + 1) = 0 := by wr_omega
+        have hsub0 : k - (u + 1) = 0 := by wr_omega
         rw [hsub, hsub0]; simp [h]
   unfold completeGraph Wall.completeGraph
   congr 1
@@ -105,10 +105,10 @@ theorem five_le_n_of_not_planar {H : Graph} (hHs : H.IsSimple) (hnp : ¬ H.Embed
   refine wagnerStatement H hHs (fun hK => ?_) (fun hK => ?_)
   · have := hasMinor_le_n hK
     simp only [completeGraph] at this
-    omega
+    wr_omega
   · have := hasMinor_le_n hK
     simp only [completeBipartite] at this
-    omega
+    wr_omega
 
 /-- A graph without an `H` minor has no `K_p` minor, for `p = |V(H)|` and `H` simple. -/
 theorem not_completeGraph_hasMinor {H G : Graph} (hHs : H.IsSimple) (hHG : ¬ H.HasMinor G) :
@@ -138,11 +138,11 @@ theorem outWith_of_fill {H : Graph} (hHs : H.IsSimple) (hnp : ¬ H.EmbedsIn 2 Tr
   obtain ⟨hA, hAcard, hRen, hdepth, hbr, hχ, hor, hdisj, hkeep⟩ := hfill
   have hgen := SurfaceWord.eulerGenus_le St.w
   rw [St.hw] at hgen
-  refine ⟨hA, by omega, hRen, fun c hc => (hdepth c hc).trans hTσ, by omega, ?_, hdisj, ?_, hkeep⟩
+  refine ⟨hA, by wr_omega, hRen, fun c hc => (hdepth c hc).trans hTσ, by wr_omega, ?_, hdisj, ?_, hkeep⟩
   · rw [hχ, SurfaceWord.eulerChar]
-    have : (St.w.eulerGenus : ℤ) ≤ (σ : ℤ) := by exact_mod_cast (show _ ≤ σ by omega)
-    omega
-  · have hne := St.not_embeds hHs hnp hHG hWG hM (by omega) ht0
+    have : (St.w.eulerGenus : ℤ) ≤ (σ : ℤ) := by exact_mod_cast (show _ ≤ σ by wr_omega)
+    wr_omega
+  · have hne := St.not_embeds hHs hnp hHG hWG hM (by wr_omega) ht0
     rwa [hχ, show R.map.IsOrientable = (SurfaceWord.isOrientable St.w = true) from propext hor]
 
 end Stage

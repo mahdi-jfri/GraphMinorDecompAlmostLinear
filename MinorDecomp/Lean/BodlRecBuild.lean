@@ -26,7 +26,7 @@ namespace MinorDecomp
 lemma rb_split2 (a r : ℕ) :
     Assn.list a (List.replicate (2 + r) 0) =
       (a ↦ 0) * (a + 1 ↦ 0) * Assn.list (a + 2) (List.replicate r 0) := by
-  rw [show 2 + r = 1 + (1 + r) by omega, List.replicate_add, Assn.list_append,
+  rw [show 2 + r = 1 + (1 + r) by wr_omega, List.replicate_add, Assn.list_append,
     List.replicate_add, Assn.list_append]
   simp [mul_assoc, Nat.add_assoc]
 
@@ -78,11 +78,11 @@ theorem cmBuild_meets {w : ℕ} {p : Program} {f cpi ced : ℕ}
   sep_step
   sep_step
   sep_step from ((G.n, vl) : ℕ × List ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   sep_step
   sep_step
   sep_step from ((G, cmPiL G.n vl) : Graph × List ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hG
   all_goals try exact length_cmPiL G.n vl
   rw [cmGraph_edges_eq hG vl]
@@ -91,7 +91,7 @@ theorem cmBuild_meets {w : ℕ} {p : Program} {f cpi ced : ℕ}
       Assn.list (out + 2) (edgeCells (cmGraph G vl).edges) = Assn.list out (cmGraph G vl).encode by
     rw [list_encode_two out (cmGraph G vl), cmGraph_m]; rfl)
   sep_run
-  all_goals first | omega | skip
+  all_goals first | wr_omega | skip
 
 /-! ## `G * I'` -/
 
@@ -153,7 +153,7 @@ theorem elBuild_meets {w : ℕ} {p : Program} {f mark phi gsb : ℕ}
     (hgsb : Meets w p gsb ((gsBuildSpec w).withCost fun x _ => gsBuildCost x.G x.vl x.k)) :
     Meets w p f ((elBuildSpec w).withCost fun x _ => elBuildCost x.1 x.2.1 x.2.2) := by
   sep_enter ⟨G, l, k⟩ with hG hl hind hdeg hZw hnw hmw hkw hgew
-  have hk4 : 4 * k + 4 < 2 ^ w := by omega
+  have hk4 : 4 * k + 4 < 2 ^ w := by wr_omega
   have hlen := length_elPhi (n := G.n) (l := l)
   have hcnt : elCnt l G.n = (elPhi G.n l).length := rfl
   have hcov := el_hcov hG hind
@@ -171,28 +171,28 @@ theorem elBuild_meets {w : ℕ} {p : Program} {f mark phi gsb : ℕ}
   sep_step
   sep_apply (list_encode_two ge G).symm
   sep_step from ((G.n, l) : ℕ × List ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hl
   sep_step from ((G.n, l) : ℕ × List ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   sep_apply (show Assn.list (Z + (G.n + G.n + G.n + G.n)) (List.replicate
       (8 * k * G.m + 8 * k * G.m + (G.m + G.m) + 2) 0) =
     Assn.list (Z + G.n + G.n + G.n + G.n) (List.replicate
       (8 * k * G.m + 8 * k * G.m + (G.m + G.m) + 2) 0) by
-    rw [show Z + (G.n + G.n + G.n + G.n) = Z + G.n + G.n + G.n + G.n by omega])
+    rw [show Z + (G.n + G.n + G.n + G.n) = Z + G.n + G.n + G.n + G.n by wr_omega])
   sep_apply (show Assn.list (Z + (G.n + G.n + G.n + G.n + (8 * k * G.m + 8 * k * G.m +
       (G.m + G.m) + 2))) (List.replicate (8 * k * G.m) 0) =
     Assn.list (Z + G.n + G.n + G.n + G.n + 2 + (8 * k * G.m + 8 * k * G.m + (G.m + G.m)))
       (List.replicate (8 * k * G.m) 0) by
     rw [show Z + (G.n + G.n + G.n + G.n + (8 * k * G.m + 8 * k * G.m + (G.m + G.m) + 2)) =
-      Z + G.n + G.n + G.n + G.n + 2 + (8 * k * G.m + 8 * k * G.m + (G.m + G.m)) by omega])
+      Z + G.n + G.n + G.n + G.n + 2 + (8 * k * G.m + 8 * k * G.m + (G.m + G.m)) by wr_omega])
   sep_step from (⟨G, elPhi G.n l, k, 8 * k * G.m, 8 * k * G.m + 8 * k * G.m + (G.m + G.m)⟩ :
     GsBuildArg)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hG.1
   all_goals try exact hcov
   sep_apply Assn.list_append (Z + G.n + G.n + G.n + G.n) (gsGraph G (elPhi G.n l) k).encode
   sep_run
-  simp only [elBuildCost]; push_cast; omega
+  simp only [elBuildCost]; push_cast; wr_omega
 
 end MinorDecomp

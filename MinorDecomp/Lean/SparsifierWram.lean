@@ -61,18 +61,18 @@ private theorem dirIncidences_projNbr_nodup {G : Graph} (hG : G.IsSimple) :
     rw [← h1]
     by_cases hev : i % 2 = 0
     · rw [ite_eq_left hev]
-      have hdiv : i = i / 2 + i / 2 := by omega
+      have hdiv : i = i / 2 + i / 2 := by wr_omega
       conv_lhs => rw [hdiv]
-      exact dirIncidences_getD_even G (by omega)
+      exact dirIncidences_getD_even G (by wr_omega)
     · rw [ite_eq_right hev]
-      have hdiv : i = i / 2 + i / 2 + 1 := by omega
+      have hdiv : i = i / 2 + i / 2 + 1 := by wr_omega
       conv_lhs => rw [hdiv]
-      exact dirIncidences_getD_odd G (by omega)
+      exact dirIncidences_getD_odd G (by wr_omega)
   have hga := hget a ha
   have hgb := hget b hb
   rw [hga, hgb] at heq
-  have hja : a / 2 < G.m := by omega
-  have hjb : b / 2 < G.m := by omega
+  have hja : a / 2 < G.m := by wr_omega
+  have hjb : b / 2 < G.m := by wr_omega
   have hea_eq : G.edges.getD (a / 2) (0, 0) = G.edges[a / 2]'hja :=
     List.getD_eq_getElem _ _ hja
   have heb_eq : G.edges.getD (b / 2) (0, 0) = G.edges[b / 2]'hjb :=
@@ -97,10 +97,10 @@ private theorem dirIncidences_projNbr_nodup {G : Graph} (hG : G.IsSimple) :
   apply Fin.ext; dsimp only
   by_cases h1 : a % 2 = 0 <;> by_cases h2 : b % 2 = 0 <;>
     simp only [h1, h2, ↓reduceIte, Prod.mk.injEq] at heq
-  · omega
+  · wr_omega
   · exact (hloop heq.1).elim
   · exact (hloop heq.1.symm).elim
-  · omega
+  · wr_omega
 
 private theorem incNbrList_nodup_of_isSimple {G : Graph} (hG : G.IsSimple) (u : ℕ) :
     (incNbrList G u).Nodup := by
@@ -127,8 +127,8 @@ private theorem mem_incNbrList_iff_adj_of_isSimple {G : Graph} (hG : G.IsSimple)
   intro heq; subst heq
   obtain ⟨e, he, hje⟩ := mem_incNbrList_iff.mp hv
   rcases hje with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact hG.2.1 e he (by omega)
-  · exact hG.2.1 e he (by omega)
+  · exact hG.2.1 e he (by wr_omega)
+  · exact hG.2.1 e he (by wr_omega)
 
 /-! ## Pure doubly-linked bucket queue model and operations -/
 
@@ -143,7 +143,7 @@ structure BucketInv (n : ℕ) (head prev next : List ℕ) (bkt : ℕ → List �
   bkt_disj : ∀ c₁ < n, ∀ c₂ < n, c₁ ≠ c₂ → ∀ v, v ∈ bkt c₁ → v ∉ bkt c₂
   head_eq : ∀ c < n, head.getD c 0 = (bkt c).headD n
   prev_eq : ∀ c < n, ∀ (i : ℕ) (hi : i < (bkt c).length),
-    prev.getD ((bkt c)[i]'hi) 0 = if _ : i = 0 then n else (bkt c)[i - 1]'(by omega)
+    prev.getD ((bkt c)[i]'hi) 0 = if _ : i = 0 then n else (bkt c)[i - 1]'(by wr_omega)
   next_eq : ∀ c < n, ∀ (i : ℕ) (hi : i < (bkt c).length),
     next.getD ((bkt c)[i]'hi) 0 = if h1 : i + 1 < (bkt c).length then (bkt c)[i + 1]'h1 else n
 
@@ -156,7 +156,7 @@ private lemma list_getD_set_ne {xs : List ℕ} {i j v : ℕ} (hne : i ≠ j) :
   by_cases hj : j < xs.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj,
       List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Initial `head` array after `i` steps of `niInit` (`n ≥ 1`). -/
 def niInitHead (n i : ℕ) : List ℕ :=
@@ -196,9 +196,9 @@ private lemma niInitHead_set {n i : ℕ} (_hi : i < n) :
   · subst h; simp
   · rw [ite_eq_right h]
     by_cases hlt : j < i
-    · have : j < i + 1 := by omega
+    · have : j < i + 1 := by wr_omega
       simp [hlt, this]
-    · have : ¬ j < i + 1 := by omega
+    · have : ¬ j < i + 1 := by wr_omega
       simp [hlt, this]
 
 private lemma niInitPrev_set {n i : ℕ} (_hi : i < n) :
@@ -210,9 +210,9 @@ private lemma niInitPrev_set {n i : ℕ} (_hi : i < n) :
   · subst h; simp
   · rw [ite_eq_right h]
     by_cases hlt : j < i
-    · have : j < i + 1 := by omega
+    · have : j < i + 1 := by wr_omega
       simp [hlt, this]
-    · have : ¬ j < i + 1 := by omega
+    · have : ¬ j < i + 1 := by wr_omega
       simp [hlt, this]
 
 private lemma niInitNext_set {n i : ℕ} (_hi : i < n) :
@@ -224,9 +224,9 @@ private lemma niInitNext_set {n i : ℕ} (_hi : i < n) :
   · subst h; simp
   · rw [ite_eq_right h]
     by_cases hlt : j < i
-    · have : j < i + 1 := by omega
+    · have : j < i + 1 := by wr_omega
       simp [hlt, this]
-    · have : ¬ j < i + 1 := by omega
+    · have : ¬ j < i + 1 := by wr_omega
       simp [hlt, this]
 
 private theorem bucketInv_init {n : ℕ} (hn : 0 < n) :
@@ -252,7 +252,7 @@ private theorem bucketInv_init {n : ℕ} (hn : 0 < n) :
     by_cases h0 : c = 0
     · subst h0; simp only [↓reduceIte]
       cases n with
-      | zero => omega
+      | zero => wr_omega
       | succ m =>
         have : List.range (m + 1) = 0 :: (List.range m).map (· + 1) := List.range_succ_eq_map
         rw [this]; rfl
@@ -352,16 +352,16 @@ private theorem bucketInv_pop {n c u : ℕ} {rest : List ℕ} {head prev next : 
             have hnd' := List.nodup_cons.mp (List.nodup_cons.mp hnd_c).2
             have : (a :: l)[i]'hi ∈ l := by
               cases i with
-              | zero => omega
+              | zero => wr_omega
               | succ j => exact List.getElem_mem _
             exact hnd'.1 (heq ▸ this)
           rw [list_getD_set_ne hne_a]
-          have hi1 : i + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons] at hi ⊢; omega
+          have hi1 : i + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons] at hi ⊢; wr_omega
           have hprev := hinv.prev_eq d hd (i + 1) hi1
           have hget1 : (bkt d)[i + 1]'hi1 = (a :: l)[i]'hi := by simp [hbkt]
-          have hget2 : (bkt d)[i]'(by omega) = (a :: l)[i - 1]'(by omega) := by
+          have hget2 : (bkt d)[i]'(by wr_omega) = (a :: l)[i - 1]'(by wr_omega) := by
             cases i with
-            | zero => omega
+            | zero => wr_omega
             | succ j => simp [hbkt]
           rw [hget1] at hprev
           simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceDIte, Nat.add_sub_cancel] at hprev
@@ -382,16 +382,16 @@ private theorem bucketInv_pop {n c u : ℕ} {rest : List ℕ} {head prev next : 
   · intro d hd i hi
     by_cases hdc : d = c
     · subst hdc; simp only [↓reduceIte] at hi ⊢
-      have hi1 : i + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; omega
+      have hi1 : i + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; wr_omega
       have hnext := hinv.next_eq d hd (i + 1) hi1
       have hget1 : (bkt d)[i + 1]'hi1 = rest[i]'hi := by simp [hbkt]
       rw [hget1] at hnext
       rw [hnext]
       by_cases h1 : i + 1 < rest.length
-      · have h2 : i + 1 + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; omega
+      · have h2 : i + 1 + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; wr_omega
         have hget2 : (bkt d)[i + 1 + 1]'h2 = rest[i + 1]'h1 := by simp [hbkt]
         simp only [h1, h2, ↓reduceDIte, hget2]
-      · have h2 : ¬ i + 1 + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; omega
+      · have h2 : ¬ i + 1 + 1 < (bkt d).length := by rw [hbkt]; simp only [List.length_cons]; wr_omega
         simp only [h1, h2, ↓reduceDIte]
     · simp only [ite_eq_right hdc] at hi ⊢; exact hinv.next_eq d hd i hi
 
@@ -411,7 +411,7 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
   have hnd_c := hinv.bkt_nodup c hc
   obtain ⟨k, hk, hvk⟩ := List.getElem_of_mem hv
   have hv_lt : v < n := hinv.bkt_lt c hc v hv
-  have hpv_eq : prev.getD v 0 = if _ : k = 0 then n else (bkt c)[k - 1]'(by omega) := by
+  have hpv_eq : prev.getD v 0 = if _ : k = 0 then n else (bkt c)[k - 1]'(by wr_omega) := by
     rw [← hvk]; exact hinv.prev_eq c hc k hk
   have hnv_eq : next.getD v 0 = if h1 : k + 1 < (bkt c).length then (bkt c)[k + 1]'h1 else n := by
     rw [← hvk]; exact hinv.next_eq c hc k hk
@@ -423,7 +423,7 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
     have h2 : (bkt c).drop k = v :: L₂ := by
       rw [← hvk, List.drop_eq_getElem_cons hk]
     rw [← h2]; exact h1.symm
-  have hL1_len : L₁.length = k := List.length_take_of_le (by omega)
+  have hL1_len : L₁.length = k := List.length_take_of_le (by wr_omega)
   have hL2_len : L₂.length = (bkt c).length - (k + 1) := List.length_drop
   have hv_not_L1 : v ∉ L₁ := by
     intro hmem
@@ -452,25 +452,25 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
     · simp only [ite_eq_right hdc]; exact hinv.bkt_disj c hc d hd (Ne.symm hdc) v hv
   refine ⟨hv_not_bkt', fun w => by simp [hmem_erase], ?_⟩
   have hlen_er : ((bkt c).erase v).length = (bkt c).length - 1 := by
-    rw [herase_eq, List.length_append, hL1_len, hL2_len]; omega
+    rw [herase_eq, List.length_append, hL1_len, hL2_len]; wr_omega
   have hget_er_lt : ∀ (i : ℕ) (hi : i < k),
-      ((bkt c).erase v)[i]'(by omega) = (bkt c)[i]'(by omega) := by
+      ((bkt c).erase v)[i]'(by wr_omega) = (bkt c)[i]'(by wr_omega) := by
     intro i hi
-    have h1 : (L₁ ++ L₂)[i]'(by rw [List.length_append, hL1_len, hL2_len]; omega) = L₁[i]'(by omega) :=
-      List.getElem_append_left (by omega)
+    have h1 : (L₁ ++ L₂)[i]'(by rw [List.length_append, hL1_len, hL2_len]; wr_omega) = L₁[i]'(by wr_omega) :=
+      List.getElem_append_left (by wr_omega)
     simpa [herase_eq, L₁] using h1
   have hget_er_ge : ∀ (i : ℕ) (hi : k ≤ i) (hi2 : i < ((bkt c).erase v).length),
-      ((bkt c).erase v)[i]'hi2 = (bkt c)[i + 1]'(by omega) := by
+      ((bkt c).erase v)[i]'hi2 = (bkt c)[i + 1]'(by wr_omega) := by
     intro i hi hi2
-    have h1 : (L₁ ++ L₂)[i]'(by simpa [herase_eq] using hi2) = L₂[i - k]'(by rw [hL2_len]; omega) := by
+    have h1 : (L₁ ++ L₂)[i]'(by simpa [herase_eq] using hi2) = L₂[i - k]'(by rw [hL2_len]; wr_omega) := by
       have h1' : (L₁ ++ L₂)[i]'(by simpa [herase_eq] using hi2) =
-          L₂[i - L₁.length]'(by rw [hL1_len, hL2_len]; omega) :=
+          L₂[i - L₁.length]'(by rw [hL1_len, hL2_len]; wr_omega) :=
         List.getElem_append_right (by rw [hL1_len]; exact hi)
       simpa [hL1_len] using h1'
-    have h2 : L₂[i - k]'(by rw [hL2_len]; omega) = (bkt c)[k + 1 + (i - k)]'(by omega) :=
+    have h2 : L₂[i - k]'(by rw [hL2_len]; wr_omega) = (bkt c)[k + 1 + (i - k)]'(by wr_omega) :=
       List.getElem_drop
-    have h3 : (bkt c)[k + 1 + (i - k)]'(by omega) = (bkt c)[i + 1]'(by omega) := by
-      congr 1; omega
+    have h3 : (bkt c)[k + 1 + (i - k)]'(by wr_omega) = (bkt c)[i + 1]'(by wr_omega) := by
+      congr 1; wr_omega
     simpa [herase_eq] using h1.trans (h2.trans h3)
   have hnd_inj := List.nodup_iff_injective_getElem.mp hnd_c
   -- Case properties of `pv` and `nv`:
@@ -529,7 +529,7 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
             List.drop_eq_getElem_cons hk1
           rw [hL2_ne]; rfl
         · simp only [hk1, ↓reduceDIte]
-          have hL2_nil : L₂ = [] := List.eq_nil_of_length_eq_zero (by rw [hL2_len]; omega)
+          have hL2_nil : L₂ = [] := List.eq_nil_of_length_eq_zero (by rw [hL2_len]; wr_omega)
           rw [hL2_nil]; rfl
       · simp only [ite_eq_right hdc]
         rw [list_getD_set_ne (Ne.symm hdc), hinv.head_eq d hd]
@@ -539,57 +539,57 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
     · subst hdc; simp only [↓reduceIte] at hi ⊢
       by_cases hlt : i < k
       · rw [hget_er_lt i hlt]
-        have hne_nv : next.getD v 0 ≠ (bkt d)[i]'(by omega) := by
+        have hne_nv : next.getD v 0 ≠ (bkt d)[i]'(by wr_omega) := by
           rw [hnv_eq]
           by_cases hk1 : k + 1 < (bkt d).length
           · simp only [hk1, ↓reduceDIte]
             intro heq
-            have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k + 1, hk1⟩) (a₂ := ⟨i, by omega⟩) heq)
-            dsimp only at h; omega
+            have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k + 1, hk1⟩) (a₂ := ⟨i, by wr_omega⟩) heq)
+            dsimp only at h; wr_omega
           · simp only [hk1, ↓reduceDIte]
             exact Ne.symm (Nat.ne_of_lt (hinv.bkt_lt d hd _ (List.getElem_mem _)))
         have hprev_eq' : (if next.getD v 0 < n then prev.set (next.getD v 0) (prev.getD v 0) else prev).getD
-            ((bkt d)[i]'(by omega)) 0 = prev.getD ((bkt d)[i]'(by omega)) 0 := by
+            ((bkt d)[i]'(by wr_omega)) 0 = prev.getD ((bkt d)[i]'(by wr_omega)) 0 := by
           split_ifs
           · exact list_getD_set_ne hne_nv
           · rfl
-        rw [hprev_eq', hinv.prev_eq d hd i (by omega)]
+        rw [hprev_eq', hinv.prev_eq d hd i (by wr_omega)]
         by_cases hi0 : i = 0
         · simp [hi0]
-        · simp only [dite_eq_right hi0]; exact (hget_er_lt (i - 1) (by omega)).symm
-      · have hge : k ≤ i := by omega
+        · simp only [dite_eq_right hi0]; exact (hget_er_lt (i - 1) (by wr_omega)).symm
+      · have hge : k ≤ i := by wr_omega
         rw [hget_er_ge i hge hi]
         by_cases hik : i = k
         · subst hik
-          have hk1 : i + 1 < (bkt d).length := by omega
+          have hk1 : i + 1 < (bkt d).length := by wr_omega
           have hnv_val : next.getD v 0 = (bkt d)[i + 1]'hk1 := by rw [hnv_eq, dite_eq_left hk1]
           have hnv_lt : next.getD v 0 < n := hnv_lt_iff.mpr hk1
           rw [ite_eq_left hnv_lt, hnv_val,
             list_getD_set_eq (by rw [hinv.prev_len]; exact hinv.bkt_lt d hd _ (List.getElem_mem _)), hpv_eq]
           by_cases hi0 : i = 0
           · simp [hi0]
-          · simp only [dite_eq_right hi0]; exact (hget_er_lt (i - 1) (by omega)).symm
-        · have hgt : k < i := by omega
-          have hne_nv : next.getD v 0 ≠ (bkt d)[i + 1]'(by omega) := by
+          · simp only [dite_eq_right hi0]; exact (hget_er_lt (i - 1) (by wr_omega)).symm
+        · have hgt : k < i := by wr_omega
+          have hne_nv : next.getD v 0 ≠ (bkt d)[i + 1]'(by wr_omega) := by
             rw [hnv_eq]
             by_cases hk1 : k + 1 < (bkt d).length
             · simp only [hk1, ↓reduceDIte]
               intro heq
-              have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k + 1, hk1⟩) (a₂ := ⟨i + 1, by omega⟩) heq)
-              dsimp only at h; omega
-            · omega
+              have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k + 1, hk1⟩) (a₂ := ⟨i + 1, by wr_omega⟩) heq)
+              dsimp only at h; wr_omega
+            · wr_omega
           have hprev_eq' : (if next.getD v 0 < n then prev.set (next.getD v 0) (prev.getD v 0) else prev).getD
-              ((bkt d)[i + 1]'(by omega)) 0 = prev.getD ((bkt d)[i + 1]'(by omega)) 0 := by
+              ((bkt d)[i + 1]'(by wr_omega)) 0 = prev.getD ((bkt d)[i + 1]'(by wr_omega)) 0 := by
             split_ifs
             · exact list_getD_set_ne hne_nv
             · rfl
-          rw [hprev_eq', hinv.prev_eq d hd (i + 1) (by omega)]
-          have hi0 : i ≠ 0 := by omega
-          have hi10 : i + 1 ≠ 0 := by omega
+          rw [hprev_eq', hinv.prev_eq d hd (i + 1) (by wr_omega)]
+          have hi0 : i ≠ 0 := by wr_omega
+          have hi10 : i + 1 ≠ 0 := by wr_omega
           simp only [dite_eq_right hi0, dite_eq_right hi10, Nat.add_sub_cancel]
-          have hge1 : k ≤ i - 1 := by omega
-          rw [hget_er_ge (i - 1) hge1 (by omega)]
-          congr 1; omega
+          have hge1 : k ≤ i - 1 := by wr_omega
+          rw [hget_er_ge (i - 1) hge1 (by wr_omega)]
+          congr 1; wr_omega
     · simp only [ite_eq_right hdc] at hi ⊢
       by_cases hnv : next.getD v 0 < n
       · rw [ite_eq_left hnv]
@@ -607,60 +607,60 @@ private theorem bucketInv_erase {n c v : ℕ} {head prev next : List ℕ}
       by_cases hlt : i < k
       · rw [hget_er_lt i hlt]
         by_cases hik : i + 1 = k
-        · have hk0 : k ≠ 0 := by omega
+        · have hk0 : k ≠ 0 := by wr_omega
           have hpv_lt : prev.getD v 0 < n := hpv_lt_iff.mpr hk0
-          have hpv_val : prev.getD v 0 = (bkt d)[i]'(by omega) := by
-            rw [hpv_eq, dite_eq_right hk0]; congr 1; omega
+          have hpv_val : prev.getD v 0 = (bkt d)[i]'(by wr_omega) := by
+            rw [hpv_eq, dite_eq_right hk0]; congr 1; wr_omega
           rw [ite_eq_left hpv_lt, hpv_val,
             list_getD_set_eq (by rw [hinv.next_len]; exact hinv.bkt_lt d hd _ (List.getElem_mem _)), hnv_eq]
           by_cases hk1 : k + 1 < (bkt d).length
-          · have hi1 : i + 1 < ((bkt d).erase v).length := by omega
+          · have hi1 : i + 1 < ((bkt d).erase v).length := by wr_omega
             simp only [hk1, hi1, ↓reduceDIte]
-            rw [hget_er_ge (i + 1) (by omega) hi1]
-            congr 1; omega
-          · have hi1 : ¬ i + 1 < ((bkt d).erase v).length := by omega
+            rw [hget_er_ge (i + 1) (by wr_omega) hi1]
+            congr 1; wr_omega
+          · have hi1 : ¬ i + 1 < ((bkt d).erase v).length := by wr_omega
             simp only [hk1, hi1, ↓reduceDIte]
-        · have hlt1 : i + 1 < k := by omega
-          have hne_pv : prev.getD v 0 ≠ (bkt d)[i]'(by omega) := by
+        · have hlt1 : i + 1 < k := by wr_omega
+          have hne_pv : prev.getD v 0 ≠ (bkt d)[i]'(by wr_omega) := by
             rw [hpv_eq]
             by_cases hk0 : k = 0
-            · omega
+            · wr_omega
             · simp only [dite_eq_right hk0]
               intro heq
-              have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k - 1, by omega⟩) (a₂ := ⟨i, by omega⟩) heq)
-              dsimp only at h; omega
+              have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k - 1, by wr_omega⟩) (a₂ := ⟨i, by wr_omega⟩) heq)
+              dsimp only at h; wr_omega
           have hnext_eq' : (if prev.getD v 0 < n then next.set (prev.getD v 0) (next.getD v 0) else next).getD
-              ((bkt d)[i]'(by omega)) 0 = next.getD ((bkt d)[i]'(by omega)) 0 := by
+              ((bkt d)[i]'(by wr_omega)) 0 = next.getD ((bkt d)[i]'(by wr_omega)) 0 := by
             split_ifs
             · exact list_getD_set_ne hne_pv
             · rfl
-          rw [hnext_eq', hinv.next_eq d hd i (by omega)]
-          have hi1 : i + 1 < ((bkt d).erase v).length := by omega
-          have hi1' : i + 1 < (bkt d).length := by omega
+          rw [hnext_eq', hinv.next_eq d hd i (by wr_omega)]
+          have hi1 : i + 1 < ((bkt d).erase v).length := by wr_omega
+          have hi1' : i + 1 < (bkt d).length := by wr_omega
           simp only [hi1, hi1', ↓reduceDIte]
           exact (hget_er_lt (i + 1) hlt1).symm
-      · have hge : k ≤ i := by omega
+      · have hge : k ≤ i := by wr_omega
         rw [hget_er_ge i hge hi]
-        have hne_pv : prev.getD v 0 ≠ (bkt d)[i + 1]'(by omega) := by
+        have hne_pv : prev.getD v 0 ≠ (bkt d)[i + 1]'(by wr_omega) := by
           rw [hpv_eq]
           by_cases hk0 : k = 0
           · simp only [hk0, ↓reduceDIte]
             exact Ne.symm (Nat.ne_of_lt (hinv.bkt_lt d hd _ (List.getElem_mem _)))
           · simp only [dite_eq_right hk0]
             intro heq
-            have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k - 1, by omega⟩) (a₂ := ⟨i + 1, by omega⟩) heq)
-            dsimp only at h; omega
+            have h := congrArg Fin.val (hnd_inj (a₁ := ⟨k - 1, by wr_omega⟩) (a₂ := ⟨i + 1, by wr_omega⟩) heq)
+            dsimp only at h; wr_omega
         have hnext_eq' : (if prev.getD v 0 < n then next.set (prev.getD v 0) (next.getD v 0) else next).getD
-            ((bkt d)[i + 1]'(by omega)) 0 = next.getD ((bkt d)[i + 1]'(by omega)) 0 := by
+            ((bkt d)[i + 1]'(by wr_omega)) 0 = next.getD ((bkt d)[i + 1]'(by wr_omega)) 0 := by
           split_ifs
           · exact list_getD_set_ne hne_pv
           · rfl
-        rw [hnext_eq', hinv.next_eq d hd (i + 1) (by omega)]
+        rw [hnext_eq', hinv.next_eq d hd (i + 1) (by wr_omega)]
         by_cases hi1 : i + 1 < ((bkt d).erase v).length
-        · have hi2 : i + 1 + 1 < (bkt d).length := by omega
+        · have hi2 : i + 1 + 1 < (bkt d).length := by wr_omega
           simp only [hi1, hi2, ↓reduceDIte]
-          exact (hget_er_ge (i + 1) (by omega) hi1).symm
-        · have hi2 : ¬ i + 1 + 1 < (bkt d).length := by omega
+          exact (hget_er_ge (i + 1) (by wr_omega) hi1).symm
+        · have hi2 : ¬ i + 1 + 1 < (bkt d).length := by wr_omega
           simp only [hi1, hi2, ↓reduceDIte]
     · simp only [ite_eq_right hdc] at hi ⊢
       by_cases hpv : prev.getD v 0 < n
@@ -736,7 +736,7 @@ private theorem bucketInv_push {n c1 v : ℕ} {head prev next : List ℕ}
       | succ j =>
         simp only [List.getElem_cons_succ, Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceDIte,
           Nat.add_sub_cancel]
-        have hj : j < (bkt d).length := by simp only [List.length_cons] at hi; omega
+        have hj : j < (bkt d).length := by simp only [List.length_cons] at hi; wr_omega
         cases j with
         | zero =>
           simp only [List.getElem_cons_zero]
@@ -756,7 +756,7 @@ private theorem bucketInv_push {n c1 v : ℕ} {head prev next : List ℕ}
             hv_not d hd (heq ▸ List.getElem_mem hj)
           have hne_old : head.getD d 0 ≠ (bkt d)[j' + 1]'hj := by
             rw [hold_eq]
-            have h0_lt : 0 < (bkt d).length := by omega
+            have h0_lt : 0 < (bkt d).length := by wr_omega
             have hhead_eq0 : (bkt d).headD n = (bkt d)[0]'h0_lt := by
               generalize hL : bkt d = L at h0_lt ⊢
               cases L with
@@ -766,7 +766,7 @@ private theorem bucketInv_push {n c1 v : ℕ} {head prev next : List ℕ}
             have hnd := List.nodup_iff_injective_getElem.mp (hinv.bkt_nodup d hd)
             intro heq
             have h := congrArg Fin.val (hnd (a₁ := ⟨0, h0_lt⟩) (a₂ := ⟨j' + 1, hj⟩) heq)
-            dsimp only at h; omega
+            dsimp only at h; wr_omega
           have hprev' : (if head.getD d 0 < n then (prev.set v n).set (head.getD d 0) v else prev.set v n).getD
               ((bkt d)[j' + 1]'hj) 0 = prev.getD ((bkt d)[j' + 1]'hj) 0 := by
             split_ifs
@@ -801,13 +801,13 @@ private theorem bucketInv_push {n c1 v : ℕ} {head prev next : List ℕ}
         | cons a l => simp
       | succ j =>
         simp only [List.getElem_cons_succ]
-        have hj : j < (bkt d).length := by simp only [List.length_cons] at hi; omega
+        have hj : j < (bkt d).length := by simp only [List.length_cons] at hi; wr_omega
         have hne_v : v ≠ (bkt d)[j]'hj := fun heq => hv_not d hd (heq ▸ List.getElem_mem hj)
         rw [list_getD_set_ne hne_v, hinv.next_eq d hd j hj]
         by_cases hj1 : j + 1 < (bkt d).length
-        · have hi1 : j + 1 + 1 < (v :: bkt d).length := by simp only [List.length_cons]; omega
+        · have hi1 : j + 1 + 1 < (v :: bkt d).length := by simp only [List.length_cons]; wr_omega
           simp only [hj1, hi1, ↓reduceDIte]
-        · have hi1 : ¬ j + 1 + 1 < (v :: bkt d).length := by simp only [List.length_cons]; omega
+        · have hi1 : ¬ j + 1 + 1 < (v :: bkt d).length := by simp only [List.length_cons]; wr_omega
           simp only [hj1, hi1, ↓reduceDIte]
     · simp only [ite_eq_right hdc] at hi ⊢
       have hne_v : v ≠ (bkt d)[i]'hi := fun heq => hv_not d hd (heq ▸ List.getElem_mem hi)
@@ -944,7 +944,7 @@ private theorem moveBucketState_spec {n v c : ℕ} {head prev next : List ℕ} {
     BucketInv n res.1 res.2.1 res.2.2.1 res.2.2.2 ∧
     (∀ d < n, ∀ w < n, w ∈ res.2.2.2 d ↔
       (w = v ∧ d = c + 1) ∨ (w ≠ v ∧ w ∈ bkt d)) := by
-  have hc : c < n := by omega
+  have hc : c < n := by wr_omega
   have hv_lt : v < n := hinv.bkt_lt c hc v hv
   obtain ⟨hnot, hmem_c, hinv1⟩ := bucketInv_erase hinv hc hv
   simp only [↓reduceIte] at hmem_c
@@ -953,7 +953,7 @@ private theorem moveBucketState_spec {n v c : ℕ} {head prev next : List ℕ} {
   simp only [moveBucketState]
   by_cases hd1 : d = c + 1
   · subst hd1
-    have hne : c + 1 ≠ c := by omega
+    have hne : c + 1 ≠ c := by wr_omega
     simp only [↓reduceIte, ite_eq_right hne, List.mem_cons]
     constructor
     · rintro (rfl | hw1)
@@ -1003,14 +1003,14 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some niMoveBucket) :
     Meets w p f ((niMoveBucketSpec w).withCost fun _ _ => 75) := by
   sep_enter x with hinv hc1 hv_mem hnw
-  have hc : x.c < x.n := by omega
+  have hc : x.c < x.n := by wr_omega
   have hv_lt : x.v < x.n := hinv.bkt_lt x.c hc x.v hv_mem
   have hlH := hinv.head_len
   have hlP := hinv.prev_len
   have hlN := hinv.next_len
   obtain ⟨_, _, hinv1⟩ := bucketInv_erase hinv hc hv_mem
-  have hpv_get : x.prev[x.v]'(by omega) = x.prev.getD x.v 0 := (List.getD_eq_getElem _ _ _).symm
-  have hnv_get : x.next[x.v]'(by omega) = x.next.getD x.v 0 := (List.getD_eq_getElem _ _ _).symm
+  have hpv_get : x.prev[x.v]'(by wr_omega) = x.prev.getD x.v 0 := (List.getD_eq_getElem _ _ _).symm
+  have hnv_get : x.next[x.v]'(by wr_omega) = x.next.getD x.v 0 := (List.getD_eq_getElem _ _ _).symm
   sep_step -- pv := mem[prev + v]
   rw [hpv_get] at hpv; subst hpv
   sep_step -- nv := mem[next + v]
@@ -1028,8 +1028,8 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     split_ifs
     · exact Nat.le_of_lt (hinv.bkt_lt x.c hc _ (List.getElem_mem _))
     · exact le_rfl
-  set pv0 := x.prev.getD x.v 0
-  set nv0 := x.next.getD x.v 0
+  wr_set pv0 := x.prev.getD x.v 0
+  wr_set nv0 := x.next.getD x.v 0
   let head1 := if pv0 < x.n then x.head else x.head.set x.c nv0
   let next1 := if pv0 < x.n then x.next.set pv0 nv0 else x.next
   let prev1 := if nv0 < x.n then x.prev.set nv0 pv0 else x.prev
@@ -1055,7 +1055,7 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- c1 := c + 1
       subst hc1_1
       sep_step -- old := mem[head + c1]
-      have hold_get : head1[x.c + 1]'(by omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
+      have hold_get : head1[x.c + 1]'(by wr_omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
       rw [hold_get] at hold; subst hold
       sep_step -- mem[prev + v] := n
       sep_step -- mem[next + v] := old
@@ -1077,7 +1077,7 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- c1 := c + 1
       subst hc1_1
       sep_step -- old := mem[head + c1]
-      have hold_get : head1[x.c + 1]'(by omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
+      have hold_get : head1[x.c + 1]'(by wr_omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
       rw [hold_get] at hold; subst hold
       sep_step -- mem[prev + v] := n
       sep_step -- mem[next + v] := old
@@ -1104,7 +1104,7 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- c1 := c + 1
       subst hc1_1
       sep_step -- old := mem[head + c1]
-      have hold_get : head1[x.c + 1]'(by omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
+      have hold_get : head1[x.c + 1]'(by wr_omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
       rw [hold_get] at hold; subst hold
       sep_step -- mem[prev + v] := n
       sep_step -- mem[next + v] := old
@@ -1126,7 +1126,7 @@ theorem niMoveBucket_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- c1 := c + 1
       subst hc1_1
       sep_step -- old := mem[head + c1]
-      have hold_get : head1[x.c + 1]'(by omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
+      have hold_get : head1[x.c + 1]'(by wr_omega) = head1.getD (x.c + 1) 0 := (List.getD_eq_getElem _ _ _).symm
       rw [hold_get] at hold; subst hold
       sep_step -- mem[prev + v] := n
       sep_step -- mem[next + v] := old
@@ -1286,7 +1286,7 @@ private theorem mao_es_length_lt_m_of_new {G : Graph} (hG : G.IsValid) {es : Lis
     rw [List.mem_singleton] at hy; subst hy; subst heq; exact hnot hx
   have hle := mao_es_length_le_m hval' hnd'
   simp only [List.length_append, List.length_singleton] at hle
-  omega
+  wr_omega
 
 private theorem niScanStep_inv {G : Graph} (hG : G.IsSimple) {k u v : ℕ}
     {popped done : List ℕ} {st : MaoState}
@@ -1301,10 +1301,10 @@ private theorem niScanStep_inv {G : Graph} (hG : G.IsSimple) {k u v : ℕ}
       intro hm
       have h1 := hinv.vis_iff v hv_lt
       rw [ite_eq_left hm] at h1
-      omega
+      wr_omega
     have hv_not_p : v ∉ popped := fun h => hv_not_pop (List.mem_append_left _ h)
     have hv_ne_u : v ≠ u := fun h => hv_not_pop (List.mem_append_right _ (List.mem_singleton.mpr h))
-    set c := st.key.getD v 0
+    wr_set c := st.key.getD v 0
     have hc_eq : c = (popped.filter fun w => adjBool G w v).length := by
       have h := hinv.key_eq v hv_lt hv_not_pop
       rwa [ite_eq_right hv_not_done, Nat.add_zero] at h
@@ -1326,8 +1326,8 @@ private theorem niScanStep_inv {G : Graph} (hG : G.IsSimple) {k u v : ℕ}
       have hcard2 := Finset.card_erase_add_one hv_in
       have hle := Finset.card_le_card hsub
       rw [Finset.card_range] at hcard1
-      omega
-    have hv_bkt : v ∈ st.bkt c := (hinv.bkt_iff c (by omega) v hv_lt).mpr ⟨hv_not_pop, rfl⟩
+      wr_omega
+    have hv_bkt : v ∈ st.bkt c := (hinv.bkt_iff c (by wr_omega) v hv_lt).mpr ⟨hv_not_pop, rfl⟩
     obtain ⟨hbkt', hbkt'_iff⟩ := moveBucketState_spec hinv.bkt_inv hc1_lt hv_bkt
     have hnot_sym2 : s(u, v) ∉ st.es.map fun e => s(e.1, e.2) := by
       rw [List.mem_map]
@@ -1339,10 +1339,10 @@ private theorem niScanStep_inv {G : Graph} (hG : G.IsSimple) {k u v : ℕ}
         · exact hv_not_p (h1 ▸ he1_pop)
       · rcases Sym2.eq_iff.mp hsym with ⟨_, h2⟩ | ⟨h1, _⟩
         · exact hv_not_done (h2 ▸ he2_done)
-        · exact hv_ne_u (by omega)
+        · exact hv_ne_u (by wr_omega)
     have hmk_le : (if st.maxK < c + 1 then c + 1 else st.maxK) ≤ st.maxK + 1 := by
       have hle := hinv.mk_ge v hv_lt hv_not_pop
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     refine ⟨?_, by simp only [niScanStep, ite_eq_left hvis]; exact hmk_le⟩
     simp only [niScanStep, ite_eq_left hvis]
     refine ⟨hinv.u_lt, hinv.u_not_mem, hinv.nodup, hinv.popped_lt,
@@ -1378,10 +1378,10 @@ private theorem niScanStep_inv {G : Graph} (hG : G.IsSimple) {k u v : ℕ}
       by_cases hwv : w = v
       · subst hwv
         rw [list_getD_set_eq (by rw [hinv.key_len]; exact hw)]
-        split_ifs <;> omega
+        split_ifs <;> wr_omega
       · rw [list_getD_set_ne (Ne.symm hwv)]
         have := hinv.mk_ge w hw hw_not
-        split_ifs <;> omega
+        split_ifs <;> wr_omega
     · -- `edges_valid`
       intro e he
       dsimp only at he
@@ -1465,8 +1465,8 @@ private theorem niScanList_take_inv {G : Graph} (hG : G.IsSimple) {k u : ℕ}
   | zero => intro _; exact ⟨by simpa [niScanList] using hinv0, by simp [niScanList]⟩
   | succ r ih =>
     intro hr
-    obtain ⟨hinv_r, hmk_r⟩ := ih (by omega)
-    have hr_lt : r < (incNbrList G u).length := by omega
+    obtain ⟨hinv_r, hmk_r⟩ := ih (by wr_omega)
+    have hr_lt : r < (incNbrList G u).length := by wr_omega
     rw [niScanList_take_succ G.n k u st hr_lt, List.take_add_one,
       List.getElem?_eq_getElem hr_lt, Option.toList_some, ← List.getD_eq_getElem _ 0 hr_lt]
     have hmem : (incNbrList G u).getD r 0 ∈ incNbrList G u := by
@@ -1477,14 +1477,14 @@ private theorem niScanList_take_inv {G : Graph} (hG : G.IsSimple) {k u : ℕ}
       intro hmem_take
       obtain ⟨j, hj, hj_eq⟩ := List.getElem_of_mem hmem_take
       have hj_lt : j < r := by
-        have := List.length_take_of_le (le_of_lt hr_lt); omega
+        have := List.length_take_of_le (le_of_lt hr_lt); wr_omega
       rw [List.getElem_take] at hj_eq
       rw [List.getD_eq_getElem _ _ hr_lt] at hj_eq
       have hnd := List.nodup_iff_injective_getElem.mp (incNbrList_nodup_of_isSimple hG u)
-      have h := congrArg Fin.val (hnd (a₁ := ⟨j, by omega⟩) (a₂ := ⟨r, hr_lt⟩) hj_eq)
-      dsimp only at h; omega
+      have h := congrArg Fin.val (hnd (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨r, hr_lt⟩) hj_eq)
+      dsimp only at h; wr_omega
     obtain ⟨hinv', hmk'⟩ := niScanStep_inv hG hinv_r hadj hnot_done
-    exact ⟨hinv', by omega⟩
+    exact ⟨hinv', by wr_omega⟩
 
 /-- Scan all neighbours of popped vertex `u` in `G`, updating `key`, bucket queue, `out`, and
 `ctrl = (outM, maxKey)`. -/
@@ -1556,11 +1556,11 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
   have hu : x.u < x.G.n := hinv0.u_lt
   sep_apply assn_adj_eq o nb x.G.n (incNbrList x.G)
   have hlo := length_offsets x.G.n (incNbrList x.G)
-  have hO0 : (offsets x.G.n (incNbrList x.G))[x.u]'(by omega) = start (incNbrList x.G) x.u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets x.G.n (incNbrList x.G))[x.u + 1]'(by omega) =
+  have hO0 : (offsets x.G.n (incNbrList x.G))[x.u]'(by wr_omega) = start (incNbrList x.G) x.u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets x.G.n (incNbrList x.G))[x.u + 1]'(by wr_omega) =
       start (incNbrList x.G) x.u + (incNbrList x.G x.u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step -- lo := mem[o + u]
   sep_step -- hi := mem[o + u + 1]
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -1591,21 +1591,21 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
        ctrl ↦ S.es.length, ctrl + 1 ↦ S.maxK]⟩)
     with ⟨v_t, c_t, me_t, c1_t, x_t⟩
   · obtain ⟨r, rfl⟩ : ∃ r, j = start (incNbrList x.G) x.u + r :=
-      ⟨j - start (incNbrList x.G) x.u, by omega⟩
-    have hr : r < (incNbrList x.G x.u).length := by omega
+      ⟨j - start (incNbrList x.G) x.u, by wr_omega⟩
+    have hr : r < (incNbrList x.G x.u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start (incNbrList x.G) x.u + r + 1 - start (incNbrList x.G) x.u = r + 1 by omega,
+    rw [show start (incNbrList x.G) x.u + r + 1 - start (incNbrList x.G) x.u = r + 1 by wr_omega,
       niScanList_take_succ x.G.n x.k x.u x.st hr]
     obtain ⟨hinvS, _⟩ := niScanList_take_inv hG hinv0 r (le_of_lt hr)
     generalize niScanList x.G.n x.k x.u x.st ((incNbrList x.G x.u).take r) = S at hinvS ⊢
     have hlnb : (targets x.G.n (incNbrList x.G)).length = start (incNbrList x.G) x.G.n :=
       length_targets _ _
     have hsu := start_succ (incNbrList x.G) x.u
-    have hsn := start_mono (incNbrList x.G) (show x.u + 1 ≤ x.G.n by omega)
-    have hNB : (targets x.G.n (incNbrList x.G))[start (incNbrList x.G) x.u + r]'(by omega) =
+    have hsn := start_mono (incNbrList x.G) (show x.u + 1 ≤ x.G.n by wr_omega)
+    have hNB : (targets x.G.n (incNbrList x.G))[start (incNbrList x.G) x.u + r]'(by wr_omega) =
         (incNbrList x.G x.u).getD r 0 :=
       (List.getD_eq_getElem _ 0 _).symm.trans (targets_getD hu hr)
-    set v0 := (incNbrList x.G x.u).getD r 0
+    wr_set v0 := (incNbrList x.G x.u).getD r 0
     have hv_mem : v0 ∈ incNbrList x.G x.u := by
       rw [show v0 = (incNbrList x.G x.u).getD r 0 from rfl, List.getD_eq_getElem _ _ hr]
       exact List.getElem_mem hr
@@ -1614,12 +1614,12 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
     have hnot_done : v0 ∉ (incNbrList x.G x.u).take r := by
       intro hmt
       obtain ⟨i, hi, hi_eq⟩ := List.getElem_of_mem hmt
-      have hi_lt : i < r := by have := List.length_take_of_le (le_of_lt hr); omega
+      have hi_lt : i < r := by have := List.length_take_of_le (le_of_lt hr); wr_omega
       rw [List.getElem_take] at hi_eq
       have hnd := List.nodup_iff_injective_getElem.mp (incNbrList_nodup_of_isSimple hG x.u)
-      have h := congrArg Fin.val (hnd (a₁ := ⟨i, by omega⟩) (a₂ := ⟨r, hr⟩)
+      have h := congrArg Fin.val (hnd (a₁ := ⟨i, by wr_omega⟩) (a₂ := ⟨r, hr⟩)
         (hi_eq.trans (List.getD_eq_getElem _ _ hr)))
-      dsimp only at h; omega
+      dsimp only at h; wr_omega
     have hlV := hinvS.vis_len
     have hlK := hinvS.key_len
     have hlH := hinvS.bkt_inv.head_len
@@ -1627,19 +1627,19 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
     have hlN := hinvS.bkt_inv.next_len
     have hles_le : S.es.length ≤ x.G.m := mao_es_length_le_m hinvS.edges_valid hinvS.edges_nodup
     have hpadE : (padList (x.cap + x.cap) (edgeCells S.es)).length = x.cap + x.cap :=
-      length_padList (by rw [length_edgeCells]; omega)
+      length_padList (by rw [length_edgeCells]; wr_omega)
     sep_step -- v := mem[nb + j]
     rw [hNB] at hv; subst hv
-    have hvis_get : S.vis[v0]'(by omega) = S.vis.getD v0 0 := (List.getD_eq_getElem _ _ _).symm
+    have hvis_get : S.vis[v0]'(by wr_omega) = S.vis.getD v0 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[vis + v] == 0
     · have hvis0 : S.vis.getD v0 0 = 0 := hvis_get ▸ hcond
-      have hkey_get : S.key[v0]'(by omega) = S.key.getD v0 0 := (List.getD_eq_getElem _ _ _).symm
+      have hkey_get : S.key[v0]'(by wr_omega) = S.key.getD v0 0 := (List.getD_eq_getElem _ _ _).symm
       -- Deduce `c + 1 < x.G.n`, `v0 ∈ S.bkt c`, and `S.es.length < x.G.m`!
       have hv_not_pop : v0 ∉ x.popped ++ [x.u] := by
-        intro hm; have := hinvS.vis_iff v0 hv_lt; rw [ite_eq_left hm] at this; omega
+        intro hm; have := hinvS.vis_iff v0 hv_lt; rw [ite_eq_left hm] at this; wr_omega
       have hv_not_p : v0 ∉ x.popped := fun h => hv_not_pop (List.mem_append_left _ h)
       have hv_ne_u : v0 ≠ x.u := fun h => hv_not_pop (List.mem_append_right _ (List.mem_singleton.mpr h))
-      set c0 := S.key.getD v0 0
+      wr_set c0 := S.key.getD v0 0
       have hc_eq : c0 = (x.popped.filter fun w => adjBool x.G w v0).length := by
         have h := hinvS.key_eq v0 hv_lt hv_not_pop
         rwa [ite_eq_right hnot_done, Nat.add_zero] at h
@@ -1658,8 +1658,8 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
         have hcard2 := Finset.card_erase_add_one (Finset.mem_erase.mpr ⟨hv_ne_u, Finset.mem_range.mpr hv_lt⟩)
         have hle := Finset.card_le_card hsub
         rw [Finset.card_range] at hcard1
-        omega
-      have hv_bkt : v0 ∈ S.bkt c0 := (hinvS.bkt_iff c0 (by omega) v0 hv_lt).mpr ⟨hv_not_pop, rfl⟩
+        wr_omega
+      have hv_bkt : v0 ∈ S.bkt c0 := (hinvS.bkt_iff c0 (by wr_omega) v0 hv_lt).mpr ⟨hv_not_pop, rfl⟩
       have hnot_sym2 : s(x.u, v0) ∉ S.es.map fun e => s(e.1, e.2) := by
         rw [List.mem_map]
         rintro ⟨e, he, hsym⟩
@@ -1670,7 +1670,7 @@ theorem niScan_meets {w : ℕ} {p : Program} {f moveP : ℕ} (hw : 1 < 2 ^ w)
           · exact hv_not_p (h1 ▸ he1_pop)
         · rcases Sym2.eq_iff.mp hsym with ⟨_, h2⟩ | ⟨h1, _⟩
           · exact hnot_done (h2 ▸ he2_done)
-          · exact hv_ne_u (by omega)
+          · exact hv_ne_u (by wr_omega)
       have hles_lt : S.es.length < x.cap :=
         lt_of_lt_of_le (mao_es_length_lt_m_of_new hG.1 hinvS.edges_valid hinvS.edges_nodup hadj hnot_sym2) hcap
       have hmk_lt := hinvS.mk_lt
@@ -1788,7 +1788,7 @@ private theorem maoOuterInv_dec_mk {G : Graph} {k : ℕ} {popped : List ℕ} {st
     | cons a l =>
       rw [hL, List.headD_cons] at h
       have := hinv.bkt_inv.bkt_lt st.maxK hinv.mk_lt a (by rw [hL]; exact List.mem_cons_self)
-      omega
+      wr_omega
   -- There exists an unvisited vertex `v₀ < G.n`, so `key[v₀] < mk`, hence `1 ≤ mk`.
   have hex_unvis : ∃ v₀ < G.n, v₀ ∉ popped := by
     classical
@@ -1797,15 +1797,15 @@ private theorem maoOuterInv_dec_mk {G : Graph} {k : ℕ} {popped : List ℕ} {st
       List.mem_toFinset.mpr (hall v (Finset.mem_range.mp hv))
     have hle := Finset.card_le_card hsub
     rw [Finset.card_range, List.toFinset_card_of_nodup hinv.nodup] at hle
-    omega
+    wr_omega
   obtain ⟨v₀, hv₀_lt, hv₀_not⟩ := hex_unvis
   have hv₀_le : st.key.getD v₀ 0 ≤ st.maxK := hinv.mk_ge v₀ hv₀_lt hv₀_not
   have hv₀_ne : st.key.getD v₀ 0 ≠ st.maxK := by
     intro heq
     have hm : v₀ ∈ st.bkt st.maxK := (hinv.bkt_iff st.maxK hinv.mk_lt v₀ hv₀_lt).mpr ⟨hv₀_not, heq⟩
     rw [hbkt_nil] at hm; cases hm
-  have hmk1 : 1 ≤ st.maxK := by omega
-  have hmk_lt' : st.maxK - 1 < G.n := by have := hinv.mk_lt; omega
+  have hmk1 : 1 ≤ st.maxK := by wr_omega
+  have hmk_lt' : st.maxK - 1 < G.n := by have := hinv.mk_lt; wr_omega
   refine ⟨hmk1, ⟨hinv.len_le, hinv.nodup, hinv.popped_lt, hinv.key_len, hinv.vis_len, hmk_lt',
     hinv.bkt_inv, hinv.vis_iff, hinv.key_eq, hinv.bkt_iff, ?_, hinv.mao_prefix, hinv.edges_valid,
     hinv.edges_nodup, hinv.edges_sound, hinv.edges_complete⟩⟩
@@ -1815,7 +1815,7 @@ private theorem maoOuterInv_dec_mk {G : Graph} {k : ℕ} {popped : List ℕ} {st
     intro heq
     have hm : v ∈ st.bkt st.maxK := (hinv.bkt_iff st.maxK hinv.mk_lt v hv).mpr ⟨hv_not, heq⟩
     rw [hbkt_nil] at hm; cases hm
-  dsimp only; omega
+  dsimp only; wr_omega
 
 /-- Popping the head `u` of nonempty bucket `mk` transitions from `MaoOuterInv` to `MaoScanInv`
 (with `done = []`) and establishes the MAO maximality property for `u`. -/
@@ -1937,10 +1937,10 @@ private theorem maoScanInv_to_outer {G : Graph} (hG : G.IsSimple) {k u : ℕ}
     simp only [List.length_append, List.length_singleton] at hi
     by_cases hilt : i < popped.length
     · have htake : (popped ++ [u]).take i = popped.take i := List.take_append_of_le_length (le_of_lt hilt)
-      have hget : (popped ++ [u])[i]'(by simp; omega) = popped[i]'hilt := List.getElem_append_left hilt
+      have hget : (popped ++ [u])[i]'(by simp; wr_omega) = popped[i]'hilt := List.getElem_append_left hilt
       rw [htake, hget]
       exact hmao_prev i hilt v hv (htake ▸ hv_not)
-    · have hieq : i = popped.length := by omega
+    · have hieq : i = popped.length := by wr_omega
       subst hieq
       have htake : (popped ++ [u]).take popped.length = popped := by
         rw [List.take_append_of_le_length le_rfl, List.take_length]
@@ -1950,9 +1950,9 @@ private theorem maoScanInv_to_outer {G : Graph} (hG : G.IsSimple) {k u : ℕ}
   · -- `edges_sound`
     intro e he
     rcases hinv.edges_sound e he with ⟨i, hi, he1, he2_not, hlt_k⟩ | ⟨he1, he2_done, he2_not, hlt_k⟩
-    · refine ⟨i, by simp; omega, ?_, ?_, ?_⟩
+    · refine ⟨i, by simp; wr_omega, ?_, ?_, ?_⟩
       · rw [List.getElem_append_left hi]; exact he1
-      · rwa [List.take_append_of_le_length (by omega)]
+      · rwa [List.take_append_of_le_length (by wr_omega)]
       · rwa [List.take_append_of_le_length (le_of_lt hi)]
     · refine ⟨popped.length, by simp, ?_, ?_, ?_⟩
       · simp [he1]
@@ -1962,14 +1962,14 @@ private theorem maoScanInv_to_outer {G : Graph} (hG : G.IsSimple) {k u : ℕ}
     intro i hi v hv hv_not hadj hlt_k
     simp only [List.length_append, List.length_singleton] at hi
     by_cases hilt : i < popped.length
-    · have hget : (popped ++ [u])[i]'(by simp; omega) = popped[i]'hilt := List.getElem_append_left hilt
+    · have hget : (popped ++ [u])[i]'(by simp; wr_omega) = popped[i]'hilt := List.getElem_append_left hilt
       have htake1 : (popped ++ [u]).take (i + 1) = popped.take (i + 1) :=
-        List.take_append_of_le_length (by omega)
+        List.take_append_of_le_length (by wr_omega)
       have htake0 : (popped ++ [u]).take i = popped.take i :=
         List.take_append_of_le_length (le_of_lt hilt)
       rw [hget] at hadj ⊢; rw [htake1] at hv_not; rw [htake0] at hlt_k
       exact hinv.edges_old_complete i hilt v hv hv_not hadj hlt_k
-    · have hieq : i = popped.length := by omega
+    · have hieq : i = popped.length := by wr_omega
       subst hieq
       have hget : (popped ++ [u])[popped.length]'(by simp) = u := by simp
       have htake1 : (popped ++ [u]).take (popped.length + 1) = popped ++ [u] := by
@@ -1999,12 +1999,12 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
     · exact hadj.symm
   -- Build the MAO bijection `ord : Fin G.n ≃ Fin G.n` from `popped`.
   let toF : Fin G.n → Fin G.n := fun i =>
-    ⟨popped[i.1]'(by omega), hinv.popped_lt _ (List.getElem_mem _)⟩
+    ⟨popped[i.1]'(by wr_omega), hinv.popped_lt _ (List.getElem_mem _)⟩
   have htoF_inj : Function.Injective toF := by
     intro i j heq
-    have hval : popped[i.1]'(by omega) = popped[j.1]'(by omega) := congrArg Fin.val heq
+    have hval : popped[i.1]'(by wr_omega) = popped[j.1]'(by wr_omega) := congrArg Fin.val heq
     have hnd := List.nodup_iff_injective_getElem.mp hinv.nodup
-    have := congrArg Fin.val (hnd (a₁ := ⟨i.1, by omega⟩) (a₂ := ⟨j.1, by omega⟩) hval)
+    have := congrArg Fin.val (hnd (a₁ := ⟨i.1, by wr_omega⟩) (a₂ := ⟨j.1, by wr_omega⟩) hval)
     exact Fin.ext this
   let ord : Fin G.n ≃ Fin G.n := Equiv.ofBijective toF (Finite.injective_iff_bijective.mp htoF_inj)
   -- Helper: relate `Finset.filter` on `Fin G.n` with `List.filter` on `popped.take a.1`.
@@ -2020,8 +2020,8 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
       rw [List.mem_toFinset, List.mem_filter, adjBool_eq_true_iff]
       refine ⟨?_, hadj⟩
       have hlt : j.1 < a.1 := Fin.lt_def.mp hja
-      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by omega)
-      have hget : (popped.take a.1)[j.1]'(by omega) = (ord j).1 := by
+      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by wr_omega)
+      have hget : (popped.take a.1)[j.1]'(by wr_omega) = (ord j).1 := by
         simp only [List.getElem_take]; rfl
       rw [← hget]; exact List.getElem_mem _
     · intro j₁ _ j₂ _ heq
@@ -2030,10 +2030,10 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
       rw [List.mem_toFinset, List.mem_filter, adjBool_eq_true_iff] at hw
       obtain ⟨hw_take, hadj⟩ := hw
       obtain ⟨j, hj, hj_eq⟩ := List.getElem_of_mem hw_take
-      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by omega)
-      have hj_lt : j < a.1 := by omega
+      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by wr_omega)
+      have hj_lt : j < a.1 := by wr_omega
       rw [List.getElem_take] at hj_eq
-      refine ⟨⟨j, by omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.lt_def.mpr hj_lt, ?_⟩, ?_⟩
+      refine ⟨⟨j, by wr_omega⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, Fin.lt_def.mpr hj_lt, ?_⟩, ?_⟩
       · simpa [ord, toF, hj_eq] using hadj
       · simpa [ord, toF] using hj_eq
   -- Verify `G.IsMAO ord`.
@@ -2048,15 +2048,15 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
     have hx_not : (ord x).1 ∉ popped.take a.1 := by
       intro hm
       obtain ⟨j, hj, hj_eq⟩ := List.getElem_of_mem hm
-      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by omega)
+      have hlen : (popped.take a.1).length = a.1 := List.length_take_of_le (by wr_omega)
       rw [List.getElem_take] at hj_eq
       have hnd := List.nodup_iff_injective_getElem.mp hinv.nodup
-      have hjx := congrArg Fin.val (hnd (a₁ := ⟨j, by omega⟩) (a₂ := ⟨x.1, by omega⟩) hj_eq)
+      have hjx := congrArg Fin.val (hnd (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨x.1, by wr_omega⟩) hj_eq)
       dsimp only at hjx
       have hxa : a ≤ x := hnot
       have := Fin.le_def.mp hxa
-      omega
-    exact hinv.mao_prefix a.1 (by omega) (ord x).1 (ord x).2 hx_not
+      wr_omega
+    exact hinv.mao_prefix a.1 (by wr_omega) (ord x).1 (ord x).2 hx_not
   -- Verify every MAO edge with `maoRank < k` is in `G'`.
   have hkeep : ∀ a b : Fin G.n, a < b → G.adj.Adj (ord a).1 (ord b).1 →
       G.maoRank ord a b < k → G'.adj.Adj (ord a).1 (ord b).1 := by
@@ -2064,16 +2064,16 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
     have hb_not : (ord b).1 ∉ popped.take (a.1 + 1) := by
       intro hm
       obtain ⟨j, hj, hj_eq⟩ := List.getElem_of_mem hm
-      have hlen : (popped.take (a.1 + 1)).length = a.1 + 1 := List.length_take_of_le (by omega)
+      have hlen : (popped.take (a.1 + 1)).length = a.1 + 1 := List.length_take_of_le (by wr_omega)
       rw [List.getElem_take] at hj_eq
       have hnd := List.nodup_iff_injective_getElem.mp hinv.nodup
-      have hjb := congrArg Fin.val (hnd (a₁ := ⟨j, by omega⟩) (a₂ := ⟨b.1, by omega⟩) hj_eq)
+      have hjb := congrArg Fin.val (hnd (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨b.1, by wr_omega⟩) hj_eq)
       dsimp only at hjb
       have := Fin.lt_def.mp hab
-      omega
+      wr_omega
     have hrk' : ((popped.take a.1).filter fun w => adjBool G w (ord b).1).length < k := by
       rw [← hcount_eq a (ord b).1]; exact hrk
-    have hmem := hinv.edges_complete a.1 (by omega) (ord b).1 (ord b).2 hb_not hadj hrk'
+    have hmem := hinv.edges_complete a.1 (by wr_omega) (ord b).1 (ord b).2 hb_not hadj hrk'
     exact ⟨hadj.ne, ((ord a).1, (ord b).1), hmem, Or.inl ⟨rfl, rfl⟩⟩
   have hsp : G.IsSparsifier k G' := Graph.isSparsifier_of_isMAO hG.1 hsub hMAO hkeep
   -- Edge count `G'.m ≤ k * G.n` via `Graph.maoSparsifier_m_le`.
@@ -2084,16 +2084,16 @@ private theorem maoOuterInv_finish {G : Graph} (hG : G.IsSimple) {k : ℕ}
       have he' := List.mem_toFinset.mp he
       obtain ⟨i, hi, he1, he2_not, hrk'⟩ := hinv.edges_sound e he'
       have ⟨_, he2_lt, hadj⟩ := hinv.edges_valid e he'
-      let a : Fin G.n := ⟨i, by omega⟩
+      let a : Fin G.n := ⟨i, by wr_omega⟩
       let b : Fin G.n := ord.symm ⟨e.2, he2_lt⟩
       have ha_eq : (ord a).1 = e.1 := he1.symm
       have hb_eq : (ord b).1 = e.2 := congrArg Fin.val (ord.apply_symm_apply ⟨e.2, he2_lt⟩)
       have hab : a < b := by
         by_contra hle; push Not at hle
-        have hba : b.1 < a.1 + 1 := by have := Fin.le_def.mp hle; omega
-        have hlen : (popped.take (a.1 + 1)).length = a.1 + 1 := List.length_take_of_le (by omega)
+        have hba : b.1 < a.1 + 1 := by have := Fin.le_def.mp hle; wr_omega
+        have hlen : (popped.take (a.1 + 1)).length = a.1 + 1 := List.length_take_of_le (by wr_omega)
         have hm : (ord b).1 ∈ popped.take (a.1 + 1) := by
-          have hget : (popped.take (a.1 + 1))[b.1]'(by omega) = (ord b).1 := by
+          have hget : (popped.take (a.1 + 1))[b.1]'(by wr_omega) = (ord b).1 := by
             simp only [List.getElem_take]; rfl
           rw [← hget]; exact List.getElem_mem _
         exact he2_not (hb_eq ▸ hm)
@@ -2164,7 +2164,7 @@ private theorem sparsifierOutAssn_intro {out cap k : ℕ} {G G' : Graph}
   refine le_trans ?_ (Assn.le_iSup_of G' le_rfl)
   rw [Assn.pure_of_holds ⟨hsimp, hsp, hm_kn, hm_m⟩, one_mul, list_encode_eq out G']
   have h1 := list_padList_le (out + 1 + 1) (cap + cap) (xs := edgeCells G'.edges)
-    (by simp only [Graph.m] at hm_m hcap; rw [length_edgeCells]; omega)
+    (by simp only [Graph.m] at hm_m hcap; rw [length_edgeCells]; wr_omega)
   rw [length_edgeCells] at h1
   refine le_trans (Assn.mul_le_mul_of_le le_rfl h1) (le_of_eq (by ac_rfl))
 
@@ -2205,7 +2205,7 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
     have hm0 : G.m = 0 := by
       cases hE : G.edges with
       | nil => simp [Graph.m, hE]
-      | cons e l => exfalso; have := (hG.1 e (by rw [hE]; exact List.mem_cons_self)).1; omega
+      | cons e l => exfalso; have := (hG.1 e (by rw [hE]; exact List.mem_cons_self)).1; wr_omega
     sep_step -- seq_assoc
     sep_step -- seq_assoc
     sep_step -- mem[out] := 0
@@ -2215,7 +2215,7 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
     have hG0_sp : G.IsSparsifier k ⟨0, []⟩ := by
       refine ⟨⟨hcond.symm, hG0_simp.1, fun u v h => by simp [Graph.adj] at h⟩, fun A B hAB _ => ?_⟩
       refine ⟨by rw [hAB.1, hcond], fun u hu _ _ hadj => ?_⟩
-      have := (hG.1.adj_lt hadj).1; omega
+      have := (hG.1.adj_lt hadj).1; wr_omega
     have h0m : (out + 1 ↦ 0) = (out + 1 ↦ ({ n := 0, edges := [] } : Graph).m) := rfl
     sep_apply h0m
     sep_apply (congrArg (Assn.list (out + 1 + 1)) (padList_nil (cap + cap))).symm
@@ -2224,7 +2224,7 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
     sep_apply Assn.list_le_block (a := s) (l := List.replicate (G.n + G.n + G.n + G.n + G.n + 1 + 1) 0)
       List.length_replicate
     sep_run
-    · simp only [niMainCost]; omega
+    · simp only [niMainCost]; wr_omega
   · -- Nonempty graph `G.n > 0`.
     have hn_pos : 0 < G.n := Nat.pos_of_ne_zero hcond
     sep_apply list_replicate_split s (G.n + G.n + G.n + G.n + G.n + 1) 1
@@ -2291,10 +2291,12 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
         (fun mk_cur => mk_cur) from st.maxK with mk_cur
       · have hhead_len := hinv_1.bkt_inv.head_len
         have hmk_lt := hinv_1.mk_lt
-        have hget : st.head[mk_cur]'(by omega) = st.head.getD mk_cur 0 :=
+        have hget : st.head[mk_cur]'(by wr_omega) = st.head.getD mk_cur 0 :=
           (List.getD_eq_getElem _ _ _).symm
         have hempty : st.head.getD mk_cur 0 = G.n := hget ▸ hcond_2
         obtain ⟨hmk1, hinv_dec⟩ := maoOuterInv_dec_mk hinv_1 hcond_1 hempty
+        -- expose `1 ≤ mk_cur` from the struct update
+        dsimp only at hmk1
         sep_step -- mk := mk - 1
       · -- Inner `while` exited: `head[mk_cur] ≠ n`.
         have hhead_len : st.head.length = G.n := hinv_1.bkt_inv.head_len
@@ -2302,13 +2304,13 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
         have hnext_len : st.next.length = G.n := hinv_1.bkt_inv.next_len
         have Hvis_len : st.vis.length = G.n := hinv_1.vis_len
         have hmk_lt : mk_cur < G.n := hinv_1.mk_lt
-        have hget : st.head[mk_cur]'(by omega) = st.head.getD mk_cur 0 :=
+        have hget : st.head[mk_cur]'(by wr_omega) = st.head.getD mk_cur 0 :=
           (List.getD_eq_getElem _ _ _).symm
         have hne_n : st.head.getD mk_cur 0 ≠ G.n := hget ▸ hcond_2
         obtain ⟨hu_lt, hu_not, hnx_le, hmax_u, hscan_inv⟩ := maoOuterInv_pop_to_scan hinv_1 hne_n
-        set u0 := st.head.getD mk_cur 0
-        set nx0 := st.next.getD u0 0
-        have hget_nx : st.next[u0]'(by omega) = nx0 := (List.getD_eq_getElem _ _ _).symm
+        wr_set u0 := st.head.getD mk_cur 0
+        wr_set nx0 := st.next.getD u0 0
+        have hget_nx : st.next[u0]'(by wr_omega) = nx0 := (List.getD_eq_getElem _ _ _).symm
         sep_step -- mem[ctrl + 1] := mk
         sep_step -- u := mem[head + mk]
         rw [hget] at hu; subst hu
@@ -2339,7 +2341,7 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
         have hlen_next : (popped ++ [u0]).length = popped.length + 1 := by simp
         obtain ⟨st2, hst2_eq⟩ : ∃ st2, niScanList G.n k u0 st1 (incNbrList G u0) = st2 := ⟨_, rfl⟩
         rw [hst2_eq] at houter_next hmk_end
-        have hdeg_le : (incNbrList G u0).length ≤ remDeg G popped := by omega
+        have hdeg_le : (incNbrList G u0).length ≤ remDeg G popped := by wr_omega
         let scArg : NiScanArg :=
           { G := G, k := k, cap := cap, u := u0, popped := popped, st := st1 }
         have hsc_G : scArg.G.IsSimple := hG
@@ -2367,7 +2369,7 @@ theorem niMain_meets {w : ℕ} {p : Program} {f initP scanP : ℕ} (hw : 1 < 2 ^
           sep_step -- step := step + 1
           sep_exists (popped ++ [u0], st2, 0, mk_cur, u0, nx0)
     · -- Outer `while` exited: `popped.length = G.n`.
-      have hfull : popped.length = G.n := by have := hinv.len_le; omega
+      have hfull : popped.length = G.n := by have := hinv.len_le; wr_omega
       obtain ⟨hsimp, hsp, hm_kn, hm_m⟩ := maoOuterInv_finish hG hinv hfull
       sep_step -- mem[out] := n
       sep_step -- mem[out + 1] := mem[ctrl]
@@ -2507,7 +2509,7 @@ theorem niSparsifier_meets {w : ℕ} {p : Program} {f incP shadP mainP : ℕ} (h
       (G.n + G.n + G.n + G.n + G.n + 1 + 1) + r =
       (G_s.n + 1 + (G_s.m + G_s.m) + (G_s.m + G_s.m)) +
       ((G_s.n + G_s.n + G_s.n + G_s.n + G_s.n + 1 + 1) +
-       ((G.m + G.m + (G.m + G.m)) - (G_s.m + G_s.m + (G_s.m + G_s.m))) + r) := by omega
+       ((G.m + G.m + (G.m + G.m)) - (G_s.m + G_s.m + (G_s.m + G_s.m))) + r) := by wr_omega
   sep_step from (G_s, (G_s.n + G_s.n + G_s.n + G_s.n + G_s.n + 1 + 1) +
       ((G.m + G.m + (G.m + G.m)) - (G_s.m + G_s.m + (G_s.m + G_s.m))) + r)
   -- Carve `5 * G_s.n + 2` zero scratch cells at `h4` for `niMain`, leaving extra slack + `r`.
@@ -2594,9 +2596,9 @@ theorem niSparsifier_meets {w : ℕ} {p : Program} {f incP shadP mainP : ℕ} (h
         Assn.block (h + 1 + 1 + (G'.m + G'.m)) (niSparsifierTank G.n G.m - (1 + 1 + (G'.m + G'.m))) := by
       have hjoin : ∀ a b c d, b = a + c → Assn.block a c * Assn.block b d = Assn.block a (c + d) := by
         intro a b c d hb; subst hb; exact (Assn.block_add a c d).symm
-      repeat' (rw [hjoin _ _ _ _ (by omega)])
+      repeat' (rw [hjoin _ _ _ _ (by wr_omega)])
       refine le_of_eq (congrArg (Assn.block _) ?_)
-      simp only [niSparsifierTank]; omega
+      simp only [niSparsifierTank]; wr_omega
     have hgoal : Assn.list h G'.encode *
         Assn.block (h + 1 + 1 + (G'.m + G'.m)) (niSparsifierTank G.n G.m - (1 + 1 + (G'.m + G'.m))) ≤
         niSparsifierAssn h k G := by
@@ -2605,7 +2607,7 @@ theorem niSparsifier_meets {w : ℕ} {p : Program} {f incP shadP mainP : ℕ} (h
     sep_apply hmerge
     sep_apply hgoal
     sep_entail
-    simp only [niSparsifierCost, incBuildCost, simpleShadowCost, niMainCost]; omega
+    simp only [niSparsifierCost, incBuildCost, simpleShadowCost, niMainCost]; wr_omega
 
 /-! ## Module and non-vacuity linking theorem -/
 

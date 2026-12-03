@@ -48,18 +48,18 @@ private lemma ord_incAssn_le_block (o : ℕ) {G : Graph} (hG : G.IsValid) :
     have ha := Assn.list_le_block (a := o) (length_offsets G.n (Wram.incNbrList G))
     have hb : Assn.list (o + G.n + 1) (targets G.n (Wram.incNbrList G)) ≤
         Assn.block (o + (G.n + 1)) (G.m + G.m) := by
-      rw [show o + (G.n + 1) = o + G.n + 1 by omega]
+      rw [show o + (G.n + 1) = o + G.n + 1 by wr_omega]
       exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hG])
     exact le_trans (Assn.mul_le_mul_of_le ha hb) (le_of_eq (Assn.block_add o (G.n + 1) (G.m + G.m)).symm)
   have h2 : Assn.list (o + G.n + 1 + (G.m + G.m)) (targets G.n (Wram.incEidList G)) ≤
       Assn.block (o + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show o + (G.n + 1 + (G.m + G.m)) = o + G.n + 1 + (G.m + G.m) by omega]
+    rw [show o + (G.n + 1 + (G.m + G.m)) = o + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   exact le_trans (Assn.mul_le_mul_of_le h1 h2)
     (le_of_eq (Assn.block_add o (G.n + 1 + (G.m + G.m)) (G.m + G.m)).symm)
 
 private lemma ord_graph_encode_len (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; omega
+  unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; wr_omega
 
 /-! ## Shared recursive input structure and invariants -/
 
@@ -129,7 +129,7 @@ private lemma list_of_cons_sep_out (h : ℕ) (S A_side : List ℕ) :
 private lemma list_getD_replicate_zero (n u : ℕ) : (List.replicate n 0).getD u 0 = 0 := by
   by_cases h : u < n
   · rw [List.getD_eq_getElem _ _ (by simp [h]), List.getElem_replicate]
-  · rw [List.getD_eq_default _ _ (by simp; omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
 
 private lemma list_cells_5 (a : ℕ) :
     Assn.list a (List.replicate 5 0) =
@@ -228,7 +228,7 @@ theorem ordLeafStep_meets {w : ℕ} {p : Program} {f markP leafPr : ℕ}
   have hmR : ∀ v ∈ x.R, v < (markListRun (markListRun (List.replicate x.H.n 0) x.Y) x.L).length := by
     rw [hm2_len]; exact hval.2.2.2.2.2.2.2.2.2.2.2.1
   sep_step from (x.R, markListRun (markListRun (List.replicate x.H.n 0) x.Y) x.L) -- markP(rp, rl, h)
-  set mD := markListRun (markListRun (markListRun (List.replicate x.H.n 0) x.Y) x.L) x.R
+  wr_set mD := markListRun (markListRun (markListRun (List.replicate x.H.n 0) x.Y) x.L) x.R
   have hmD_len : mD.length = x.H.n := by rw [length_markListRun, hm2_len]
   have hleaf_tot := length_leafD_add_leafP x.origV mD x.H.n
   have hleaf_res : OrdResult x.d x.H x.origV x.Y x.L x.R
@@ -237,8 +237,8 @@ theorem ordLeafStep_meets {w : ℕ} {p : Program} {f markP leafPr : ℕ}
       hval.2.2.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.2.2.2.2.1
     intro u hu
     simp only [mD]
-    rw [markListRun_getD_ne_zero _ x.R (by omega),
-      markListRun_getD_ne_zero _ x.L (by omega),
+    rw [markListRun_getD_ne_zero _ x.R (by wr_omega),
+      markListRun_getD_ne_zero _ x.L (by wr_omega),
       markListRun_getD_ne_zero _ x.Y (by simp [hu]),
       list_getD_replicate_zero]
     have hYmem : u ∈ x.Y ↔ u = x.Y.getD 0 0 := by
@@ -334,17 +334,17 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
   have hYle := hval.len_Y_le
   have hLle := hval.len_L_le
   have hRle := hval.len_R_le
-  have h1w : 1 < 2 ^ w := by omega
-  set n := x.H.n
-  set m := x.H.m
-  set t := x.Y.length
-  set k := t / 2
+  have h1w : 1 < 2 ^ w := by wr_omega
+  wr_set n := x.H.n
+  wr_set m := x.H.m
+  wr_set t := x.Y.length
+  wr_set k := t / 2
   have hk_le : k ≤ x.Y.length := Nat.div_le_self x.Y.length 2
   have hI_len : (x.Y.take k).length = k := by rw [List.length_take, Nat.min_eq_left hk_le]
   have hJ_len : (x.Y.drop k).length = t - k := by simp [List.length_drop, t]
   have hspace_eq : ordRunCutFlowSpace n m + x.r =
       (n + 1 + (m + m) + (m + m)) + ((n + n + n) + (flowSpace n + x.r)) := by
-    unfold ordRunCutFlowSpace flowSpace; omega
+    unfold ordRunCutFlowSpace flowSpace; wr_omega
   rw [hspace_eq]
   sep_apply list_encode_eq g x.H
   sep_step -- n := mem[g]
@@ -382,16 +382,16 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
   sep_step from (x.R, markListRun (List.replicate n 0) (x.Y.drop k)) -- markP(rp, rl, mB)
   sep_apply list_join ys (xs := x.Y.take k) (ys := x.Y.drop k) (h := k) hI_len
   rw [List.take_append_drop]
-  set markA_fl := markListRun (markListRun (List.replicate n 0) x.L) (x.Y.take k)
-  set markB_fl := markListRun (markListRun (List.replicate n 0) (x.Y.drop k)) x.R
-  set markV_fl := List.replicate n 1
+  wr_set markA_fl := markListRun (markListRun (List.replicate n 0) x.L) (x.Y.take k)
+  wr_set markB_fl := markListRun (markListRun (List.replicate n 0) (x.Y.drop k)) x.R
+  wr_set markV_fl := List.replicate n 1
   have hmA_len : markA_fl.length = n := by rw [length_markListRun, length_markListRun, List.length_replicate]
   have hmB_len : markB_fl.length = n := by rw [length_markListRun, length_markListRun, List.length_replicate]
   have hmV_len : markV_fl.length = n := List.length_replicate
   sep_step -- flowH := mV + n
   subst hflowH
   have hflow_fit : h1 + n + n + n + flowSpace n < 2 ^ w := by
-    unfold ordRunCutFlowSpace at hfit; unfold flowSpace; omega
+    unfold ordRunCutFlowSpace at hfit; unfold flowSpace; wr_omega
   sep_step from (⟨x.H, markA_fl, markB_fl, markV_fl, x.d + 1, x.r⟩ : FlowInput)
     with hout_le hout_ans hh2
   have hmV_set : markSet markV_fl = (Finset.range n : Set ℕ) := markSet_replicate_one n
@@ -446,12 +446,12 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
   have hcut_le : x.H.minCut (x.L.toFinset ∪ (x.Y.take k).toFinset)
       ((x.Y.drop k).toFinset ∪ x.R.toFinset) ≤ x.d :=
     hval.2.2.2.2.2.2.2.2.2.2.2.2 (x.Y.take k) (x.Y.drop k)
-      (List.length_pos_iff.mp (by omega)) (List.length_pos_iff.mp (by omega))
+      (List.length_pos_iff.mp (by wr_omega)) (List.length_pos_iff.mp (by wr_omega))
       (List.take_append_drop k x.Y)
-  have hsep_branch := hord_ans.resolve_left fun h => by omega
+  have hsep_branch := hord_ans.resolve_left fun h => by wr_omega
   rcases hsep_branch with ⟨S_list, A_side, hS_nd, hA_nd, hS_lt_d1, _, _, _, hsplit, hAB_inter, hout_eq⟩
   have hS_len_d : S_list.length ≤ x.d := by
-    rw [← List.toFinset_card_of_nodup hS_nd]; omega
+    rw [← List.toFinset_card_of_nodup hS_nd]; wr_omega
   have hA_sub : A_side.toFinset ⊆ Finset.range n := by
     rw [← hsplit.1]; exact Finset.subset_union_left
   have hS_sub : S_list.toFinset ⊆ Finset.range n :=
@@ -465,16 +465,16 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
   rw [hout_eq]
   have hh1_eq : h1 = h + n + 1 + (m + m) + (m + m) := hh1
   have hh2_eq : h2 = h + ordRunCutFlowSpace n m := by
-    unfold ordRunCutFlowSpace flowSpace at *; omega
+    unfold ordRunCutFlowSpace flowSpace at *; wr_omega
   have hflowH_eq : h1 + x.H.n + x.H.n + x.H.n =
-      h + n + 1 + (m + m) + (m + m) + n + n + n := by omega
+      h + n + 1 + (m + m) + (m + m) + n + n + n := by wr_omega
   have htank_end : h1 + x.H.n + x.H.n + x.H.n + flowSpace x.H.n =
       h + ordRunCutFlowSpace x.H.n x.H.m := by
-    unfold ordRunCutFlowSpace flowSpace; omega
+    unfold ordRunCutFlowSpace flowSpace; wr_omega
   rw [htank_end, hflowH_eq, hh2_eq]
   sep_apply list_of_cons_sep_out (h + n + 1 + (m + m) + (m + m) + n + n + n) S_list A_side
-  set flowH := h + n + 1 + (m + m) + (m + m) + n + n + n
-  set remFl : Assn :=
+  wr_set flowH := h + n + 1 + (m + m) + (m + m) + n + n + n
+  wr_set remFl : Assn :=
     Wram.incAssn h (h + n + 1) (h + n + 1 + (m + m)) x.H *
     Assn.list h1 markA_fl * Assn.list (h1 + n) markB_fl * Assn.list (h1 + n + n) markV_fl *
     (flowH ↦ 1) *
@@ -486,9 +486,9 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
         Assn.list (flowH + 1 + 1 + S_list.length + 1) A_side) * remFl ≤
         Assn.block h (ordRunCutFlowSpace n m) := by
     have hlen_out : (1 :: encList S_list ++ encList A_side).length =
-        1 + 1 + S_list.length + 1 + A_side.length := by simp [encList]; omega
+        1 + 1 + S_list.length + 1 + A_side.length := by simp [encList]; wr_omega
     have hlen_le_fs : (1 :: encList S_list ++ encList A_side).length ≤ flowSpace n := by
-      unfold flowSpace; omega
+      unfold flowSpace; wr_omega
     have hinc_b := ord_incAssn_le_block h hHvalid
     have hmA_b := Assn.list_le_block (a := h1) hmA_len
     have hmB_b := Assn.list_le_block (a := h1 + n) hmB_len
@@ -527,16 +527,16 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
           Assn.block (flowH + (1 :: encList S_list ++ encList A_side).length)
             (flowSpace n - (1 :: encList S_list ++ encList A_side).length) := hle9
       _ = Assn.block h (ordRunCutFlowSpace n m) := by
-          rw [ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; omega),
-            ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; omega),
-            ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega),
-            ord_block_add_eq (by dsimp only [flowH]; omega)]
-          congr 1; unfold ordRunCutFlowSpace flowSpace; omega
+          rw [ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; wr_omega),
+            ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; wr_omega),
+            ord_block_add_eq (by dsimp only [n, m] at hh1_eq ⊢; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega),
+            ord_block_add_eq (by dsimp only [flowH]; wr_omega)]
+          congr 1; unfold ordRunCutFlowSpace flowSpace; wr_omega
   dsimp only [remFl, flowH] at hremFl_le
   refine se_ret_reg (v := h + ordRunCutFlowSpace n m) rfl ?_
   dsimp only [Spec.withCost, ordRunCutFlowSpec]
@@ -550,7 +550,7 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
         (flowSpace n - (1 :: encList S_list ++ encList A_side).length))
   simp only [disjointPathsCostShape, Graph.size]
   have hmul_le : (x.d + 1) * (n + m) + 1 ≤ (x.d + 1) * (n + m + 1) := by
-    rw [Nat.mul_add (x.d + 1) (n + m) 1, Nat.mul_one]; omega
+    rw [Nat.mul_add (x.d + 1) (n + m) 1, Nat.mul_one]; wr_omega
   have hKfl : Kfl * ((x.d + 1) * (n + m) + 1) ≤ Kfl * ((x.d + 1) * (n + m + 1)) :=
     Nat.mul_le_mul_left Kfl hmul_le
   have hnm_le : n + m + 1 ≤ (x.d + 1) * (n + m + 1) :=
@@ -563,7 +563,7 @@ theorem ordRunCutFlow_meets {w : ℕ} {p : Program}
       Kinc * ((x.d + 1) * (n + m + 1)) + Kfl * ((x.d + 1) * (n + m + 1)) +
       350 * ((x.d + 1) * (n + m + 1)) := by ring
   dsimp only [n, m] at *
-  omega
+  wr_omega
 
 wram_def ordRunCutMark (markP markBP : ℕ) (n, flowH, h2, outInfo) {
   sLen := mem[flowH + 1]
@@ -639,8 +639,8 @@ theorem ordRunCutMark_meets {w : ℕ} {p : Program} {f markP markBP : ℕ}
     simp only [List.length_replicate]; exact hAlt
   sep_step from (S_list, List.replicate n 0) -- markP(sPtr, sLen, mS)
   sep_step from (A_side, List.replicate n 0) -- markP(aPtr, aLen, mAS)
-  set markS := markListRun (List.replicate n 0) S_list
-  set markAS := markListRun (List.replicate n 0) A_side
+  wr_set markS := markListRun (List.replicate n 0) S_list
+  wr_set markAS := markListRun (List.replicate n 0) A_side
   have hmS_len : markS.length = n := by rw [length_markListRun, List.length_replicate]
   have hmAS_len : markAS.length = n := by rw [length_markListRun, List.length_replicate]
   sep_step from (markAS, markS, List.replicate n 0) -- markBP(mAS, mS, mBS, n)
@@ -656,7 +656,7 @@ theorem ordRunCutMark_meets {w : ℕ} {p : Program} {f markP markBP : ℕ}
     intro u hu; rw [markListRun_getD_ne_zero _ _ (by simp [hu]), list_getD_replicate_zero]; simp
   sep_step -- ret := h2 + n + n + n
   subst hret
-  have hret_assoc : h2 + n + n + n = h2 + (n + n + n) := by omega
+  have hret_assoc : h2 + n + n + n = h2 + (n + n + n) := by wr_omega
   rw [hret_assoc]
   refine se_ret_reg (v := h2 + (n + n + n)) rfl ?_
   dsimp only [Spec.withCost, ordRunCutMarkSpec]
@@ -724,14 +724,14 @@ theorem ordRunCut_meets {w : ℕ} {p : Program}
     Meets w p f ((ordRunCutSpec w).withCost fun x _ =>
       (KflRun + 300) * ((x.d + 1) * (x.H.n + x.H.m + 1))) := by
   sep_enter x with hval hY2 hgfit hd1fit hfit hw
-  set n := x.H.n
-  set m := x.H.m
-  have h1w : 1 < 2 ^ w := by omega
+  wr_set n := x.H.n
+  wr_set m := x.H.m
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hsp_eq : ordRunCutSpace n m + x.r = ordRunCutFlowSpace n m + (n + n + n + x.r) := by
-    unfold ordRunCutSpace ordRunCutFlowSpace; omega
+    unfold ordRunCutSpace ordRunCutFlowSpace; wr_omega
   have hfl_fit : h + ordRunCutFlowSpace x.H.n x.H.m < 2 ^ w := by
     change h + ordRunCutFlowSpace n m < 2 ^ w
-    unfold ordRunCutSpace at hfit; unfold ordRunCutFlowSpace; omega
+    unfold ordRunCutSpace at hfit; unfold ordRunCutFlowSpace; wr_omega
   rw [hsp_eq]
   sep_apply list_encode_eq g x.H
   sep_step -- n := mem[g]
@@ -741,12 +741,12 @@ theorem ordRunCut_meets {w : ℕ} {p : Program}
     with hS_nd hS_d hS_n hS_lt hA_lt hA_n hA_eq hsplit hAB_inter hrem_fl hh2
   sep_step -- flowH := ...
   have hflowH_eq : h + n + 1 + m + m + m + m + n + n + n =
-      h + n + 1 + (m + m) + (m + m) + n + n + n := by omega
+      h + n + 1 + (m + m) + (m + m) + n + n + n := by wr_omega
   have hflFit : h + n + 1 + m + m + m + m + n + n + n + 1 + 1 + S_list.length + 1 < 2 ^ w := by
-    unfold ordRunCutSpace at hfit; omega
+    unfold ordRunCutSpace at hfit; wr_omega
   have hmark_fit : h2 + (n + n + n) < 2 ^ w := by
     change h2 = h + ordRunCutFlowSpace n m at hh2
-    unfold ordRunCutSpace at hfit; unfold ordRunCutFlowSpace at hh2; omega
+    unfold ordRunCutSpace at hfit; unfold ordRunCutFlowSpace at hh2; wr_omega
   sep_step from (n, S_list, A_side, x.r)
     with hret hmS_len hmAS_len hmAS_iff_side hmS_iff
   have hmAS_iff : ∀ u < x.H.n, markAS.getD u 0 ≠ 0 ↔ u ∈ A := by
@@ -754,11 +754,11 @@ theorem ordRunCut_meets {w : ℕ} {p : Program}
   have hret_eq : ret = h + ordRunCutSpace x.H.n x.H.m := by
     change h2 = h + ordRunCutFlowSpace n m at hh2
     change ret = h + ordRunCutSpace n m
-    unfold ordRunCutFlowSpace at hh2; unfold ordRunCutSpace; omega
-  have htank_eq : h2 + (n + n + n) = h + ordRunCutSpace x.H.n x.H.m := by omega
+    unfold ordRunCutFlowSpace at hh2; unfold ordRunCutSpace; wr_omega
+  have htank_eq : h2 + (n + n + n) = h + ordRunCutSpace x.H.n x.H.m := by wr_omega
   rw [htank_eq]
-  set flH := h + n + 1 + m + m + m + m + n + n + n
-  set remCut : Assn :=
+  wr_set flH := h + n + 1 + m + m + m + m + n + n + n
+  wr_set remCut : Assn :=
     (flH + 1 ↦ S_list.length) * (flH + 1 + 1 + S_list.length ↦ A_side.length) *
     Assn.list (flH + 1 + 1 + S_list.length + 1) A_side * rem
   have hremCut_le :
@@ -786,8 +786,8 @@ theorem ordRunCut_meets {w : ℕ} {p : Program}
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hfl_sub hm1) hm2) hm3
       _ = Assn.block h (ordRunCutSpace x.H.n x.H.m) := by
           change h2 = h + ordRunCutFlowSpace n m at hh2
-          rw [ord_block_add_eq (by omega), ord_block_add_eq (by omega), ord_block_add_eq (by omega)]
-          congr 1; unfold ordRunCutSpace ordRunCutFlowSpace; dsimp only [n, m]; omega
+          rw [ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega)]
+          congr 1; unfold ordRunCutSpace ordRunCutFlowSpace; dsimp only [n, m]; wr_omega
   refine se_ret_reg (v := ret) rfl ?_
   dsimp only [Spec.withCost, ordRunCutSpec]
   sep_exists g, ys, lp, rp, outInfo, h,
@@ -803,7 +803,7 @@ theorem ordRunCut_meets {w : ℕ} {p : Program}
   have hsum : (KflRun + 300) * ((x.d + 1) * (n + m + 1)) =
       KflRun * ((x.d + 1) * (n + m + 1)) + 300 * ((x.d + 1) * (n + m + 1)) := by ring
   dsimp only [n, m] at *
-  omega
+  wr_omega
 
 /-! ## Step 3: `ordBuildGraphs`, `ordBuildMaps`, and `ordBuildChildren` -/
 
@@ -865,7 +865,7 @@ theorem ordBuildRenum_meets {w : ℕ} {p : Program} {f renumP : ℕ}
     (hrenum : Meets w p renumP ((ordRenumberSpec w).withCost fun z _ => 60 * z.1.length + 35)) :
     Meets w p f ((ordBuildRenumSpec w).withCost fun z _ => 130 * z.1.length + 140) := by
   sep_enter ⟨origV, markAS, markBS⟩ with hmAS hmBS hfit hw
-  set n := origV.length
+  wr_set n := origV.length
   sep_apply rep_split h (n + n + n) n
   sep_apply rep_split h (n + n) n
   sep_apply rep_split h n n
@@ -966,63 +966,66 @@ theorem ordBuildGraphs_meets {w : ℕ} {p : Program} {f buildRenP cntP wrP : ℕ
     Meets w p f ((ordBuildGraphsSpec w).withCost fun y _ =>
       150 * y.x.H.n + 280 * y.x.H.m + 450) := by
   sep_enter y with hval hY2 hSnd hS_d hS_n hS_lt hmS_len hmAS_len hsplit hAB_inter hmAS_iff hmS_iff hgfit hfit hw
-  set x := y.x
-  set n := x.H.n
-  set m := x.H.m
-  set mB := ordMarkB y.markAS y.markS n
-  set HA := ordChildGraphA x.H y.markAS y.markS
-  set HB := ordChildGraphB x.H y.markAS y.markS
+  wr_set x := y.x
+  wr_set n := x.H.n
+  wr_set m := x.H.m
+  wr_set mB := ordMarkB y.markAS y.markS n
+  wr_set HA := ordChildGraphA x.H y.markAS y.markS
+  wr_set HB := ordChildGraphB x.H y.markAS y.markS
   have hov_len : x.origV.length = n := hval.2.1
   have hmB_len : mB.length = n := length_ordMarkB ..
   have hm_sum : HA.m + HB.m ≤ m := ordChildGraph_m_sum x.H y.markAS y.markS
-  set usedG := 4 * n + (1 + 1 + (HA.m + HA.m)) + (1 + 1 + (HB.m + HB.m))
-  have husedG_le : usedG ≤ 4 * n + 2 * m + 4 := by dsimp only [usedG]; omega
-  have husedG_sp : usedG ≤ ordBuildSpace n m := by unfold ordBuildSpace; omega
-  have htank_eq : ordBuildSpace n m + x.r = usedG + (ordBuildSpace n m - usedG + x.r) := by omega
+  wr_set usedG := 4 * n + (1 + 1 + (HA.m + HA.m)) + (1 + 1 + (HB.m + HB.m))
+  have husedG_le : usedG ≤ 4 * n + 2 * m + 4 := by dsimp only [usedG]; wr_omega
+  have husedG_sp : usedG ≤ ordBuildSpace n m := by unfold ordBuildSpace; wr_omega
+  have htank_eq : ordBuildSpace n m + x.r = usedG + (ordBuildSpace n m - usedG + x.r) := by wr_omega
   rw [htank_eq]
   sep_apply Assn.tank_take h usedG (ordBuildSpace n m - usedG + x.r)
   have hused_split : usedG = (n + n + n + n) + ((1 + 1 + (HA.m + HA.m)) + (1 + 1 + (HB.m + HB.m))) := by
-    dsimp only [usedG]; omega
+    dsimp only [usedG]; wr_omega
   rw [hused_split]
-  set gA := h + n + n + n + n
-  set gB := gA + 1 + 1 + HA.m + HA.m
-  sep_apply rep_split_at (a := h) (a' := gA) (m := n + n + n + n) (by dsimp only [gA]; omega)
+  wr_set gA := h + n + n + n + n
+  wr_set gB := gA + 1 + 1 + HA.m + HA.m
+  sep_apply rep_split_at (a := h) (a' := gA) (m := n + n + n + n) (by dsimp only [gA]; wr_omega)
   sep_apply rep_split desc 11 2
   sep_apply list_cells_2 (desc + 11)
   sep_apply list_encode_eq g x.H
   sep_step -- n := mem[g]
   subst hn_1
   sep_apply (list_encode_eq g x.H).symm
-  have h1w : 1 < 2 ^ w := by omega
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hren_fit : h + (x.origV.length + x.origV.length + x.origV.length + x.origV.length) < 2 ^ w := by
-    unfold ordBuildSpace at hfit; omega
+    unfold ordBuildSpace at hfit; wr_omega
   sep_step from (x.origV, y.markAS, mB) -- buildRenP
   rw [hov_len]
   have hHvalid : x.H.IsValid := hval.1
   have hgA_m1 : gA + 1 + 1 + (ordChildGraphA x.H y.markAS y.markS).m < 2 ^ w := by
-    unfold ordBuildSpace at hfit; dsimp only [gA, HA] at *; omega
+    unfold ordBuildSpace at hfit; dsimp only [gA, HA] at *; wr_omega
   have hgA_m2 : gA + 1 + 1 + (ordChildGraphA x.H y.markAS y.markS).m +
       (ordChildGraphA x.H y.markAS y.markS).m < 2 ^ w := by
-    unfold ordBuildSpace at hfit; dsimp only [gA, HA] at *; omega
+    unfold ordBuildSpace at hfit; dsimp only [gA, HA] at *; wr_omega
   have hgB_m1 : gB + 1 + 1 + (ordChildGraphB x.H y.markAS y.markS).m < 2 ^ w := by
-    unfold ordBuildSpace at hfit; dsimp only [gB, gA, HA, HB] at *; omega
+    unfold ordBuildSpace at hfit; dsimp only [gB, gA, HA, HB] at *; wr_omega
   have hgB_m2 : gB + 1 + 1 + (ordChildGraphB x.H y.markAS y.markS).m +
       (ordChildGraphB x.H y.markAS y.markS).m < 2 ^ w := by
-    unfold ordBuildSpace at hfit; dsimp only [gB, gA, HA, HB] at *; omega
+    unfold ordBuildSpace at hfit; dsimp only [gB, gA, HA, HB] at *; wr_omega
   sep_step -- nA := mem[desc]
   sep_step -- nB := mem[desc + 6]
+  -- match loaded child vertex counts to the child graphs
+  have hnA_eq : nA = (ordChildGraphA x.H y.markAS y.markS).n := hnA
+  have hnB_eq : nB = (ordChildGraphB x.H y.markAS y.markS).n := hnB
   sep_step from (x.H, y.markAS, y.markS) -- cntP
   sep_step -- mA := mem[desc + 11]
   subst hmA
   sep_step -- mB := mem[desc + 12]
   subst hmB_1
   sep_step -- gA := h + n + n + n + n
-  have hgA_eq : gA_1 = gA := by dsimp only [gA, n, x] at *; omega
+  have hgA_eq : gA_1 = gA := by dsimp only [gA, n, x] at *; wr_omega
   rw [hgA_eq]
   sep_step -- gB := gA + 1 + 1 + mA + mA
-  have hgB_eq : gB_1 = gB := by dsimp only [gB, gA, HA, n, m, x] at *; omega
+  have hgB_eq : gB_1 = gB := by dsimp only [gB, gA, HA, n, m, x] at *; wr_omega
   rw [hgB_eq]
-  sep_apply rep_split_at (a := gA) (a' := gB) (m := 1 + 1 + (HA.m + HA.m)) (by dsimp only [gB]; omega)
+  sep_apply rep_split_at (a := gA) (a' := gB) (m := 1 + 1 + (HA.m + HA.m)) (by dsimp only [gB]; wr_omega)
   have hB_eq : y.B = (Finset.range n \ y.A) ∪ y.S_list.toFinset := by
     ext v
     simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_range]
@@ -1043,13 +1046,13 @@ theorem ordBuildGraphs_meets {w : ℕ} {p : Program} {f buildRenP cntP wrP : ℕ
     have hB' := (ordEdgePredB_iff_of_isCutSplit hval.1 hsplit hAB_inter hmAS_iff hmS_iff he).mp hQ
     exact ⟨markPred_eq_true_iff.mpr ((hmB_iff _ (hval.1 e he).1).mpr hB'.1),
       markPred_eq_true_iff.mpr ((hmB_iff _ (hval.1 e he).2).mpr hB'.2.1)⟩
-  have hgAfit : gA + 1 + 1 < 2 ^ w := by unfold ordBuildSpace at hfit; dsimp only [gA]; omega
-  have hgBfit : gB + 1 + 1 < 2 ^ w := by unfold ordBuildSpace at hfit; dsimp only [gB, gA]; omega
+  have hgAfit : gA + 1 + 1 < 2 ^ w := by unfold ordBuildSpace at hfit; dsimp only [gA]; wr_omega
+  have hgBfit : gB + 1 + 1 < 2 ^ w := by unfold ordBuildSpace at hfit; dsimp only [gB, gA]; wr_omega
   sep_step from (x.H, y.markAS, y.markS) -- wrP
   sep_step -- mem[desc] := gA
   sep_step -- mem[desc + 6] := gB
   sep_step -- ret := gB + 1 + 1 + mB + mB
-  have hret_eq : ret = h + usedG := by dsimp only [usedG, gB, gA, HA, HB, n, m, x] at *; omega
+  have hret_eq : ret = h + usedG := by dsimp only [usedG, gB, gA, HA, HB, n, m, x] at *; wr_omega
   rw [← hused_split]
   refine se_ret_reg (v := ret) rfl ?_
   dsimp only [Spec.withCost, ordBuildGraphsSpec]
@@ -1096,9 +1099,9 @@ theorem ordBuildMapsSide_meets {w : ℕ} {p : Program} {f mapP : ℕ}
     Meets w p f ((ordBuildMapsSideSpec w).withCost fun z _ =>
       40 * (z.1.length + z.2.1.length + z.2.2.1.length) + 150) := by
   sep_enter ⟨xs1, xs2, xs3, nid, r⟩ with h1 h2 h3 hfit hw
-  set usedS := xs1.length + xs2.length + xs3.length
+  wr_set usedS := xs1.length + xs2.length + xs3.length
   sep_apply Assn.tank_take h0 usedS r
-  have hsp : usedS = xs1.length + (xs2.length + xs3.length) := by dsimp only [usedS]; omega
+  have hsp : usedS = xs1.length + (xs2.length + xs3.length) := by dsimp only [usedS]; wr_omega
   rw [hsp]
   sep_apply rep_split h0 xs1.length (xs2.length + xs3.length)
   sep_apply rep_split (h0 + xs1.length) xs2.length xs3.length
@@ -1193,15 +1196,15 @@ theorem ordBuildMaps_meets {w : ℕ} {p : Program} {f mapSideP : ℕ}
     Meets w p f ((ordBuildMapsSpec w).withCost fun z _ =>
       40 * (z.Y.length + z.L.length + z.R.length + 2 * z.S.length) + 400) := by
   sep_enter z with hIlt hLlt hSAlt hJlt hSBlt hRlt hfit hw
-  set t := z.Y.length
-  set k := t / 2
+  wr_set t := z.Y.length
+  wr_set k := t / 2
   have hk_le : k ≤ z.Y.length := Nat.div_le_self z.Y.length 2
   have hI_len : (z.Y.take k).length = k := by rw [List.length_take, Nat.min_eq_left hk_le]
   have hJ_len : (z.Y.drop k).length = t - k := by simp [List.length_drop, t]
-  set uA := k + z.L.length + z.S.length
-  set uB := (t - k) + z.S.length + z.R.length
+  wr_set uA := k + z.L.length + z.S.length
+  wr_set uB := (t - k) + z.S.length + z.R.length
   have hsp : k + z.L.length + z.S.length + (t - k) + z.S.length + z.R.length + z.r =
-      uA + (uB + z.r) := by dsimp only [uA, uB]; omega
+      uA + (uB + z.r) := by dsimp only [uA, uB]; wr_omega
   rw [hsp]
   sep_step -- k := t / 2
   sep_step -- ysA := h1
@@ -1210,14 +1213,14 @@ theorem ordBuildMaps_meets {w : ℕ} {p : Program} {f mapSideP : ℕ}
   subst hspA
   sep_apply list_split ys (xs := z.Y) (h := k) hk_le
   have hfitA : h1 + ((z.Y.take k).length + z.L.length + z.S.length) < 2 ^ w := by
-    rw [hI_len]; dsimp only [uA, uB, t, k] at *; omega
+    rw [hI_len]; dsimp only [uA, uB, t, k] at *; wr_omega
   sep_step from (z.Y.take k, z.L, z.S, z.nidA, uB + z.r) with hysB
   sep_step -- spB := ysB + (t - k)
   sep_step -- rpB := spB + sLen
   subst hrpB
   have hfitB : ysB + ((z.Y.drop k).length + z.S.length + z.R.length) < 2 ^ w := by
-    rw [hJ_len]; rw [hI_len] at hysB; dsimp only [uA, uB, t, k] at *; omega
-  have htankB : h1 + ((z.Y.take k).length + z.L.length + z.S.length) = ysB := by omega
+    rw [hJ_len]; rw [hI_len] at hysB; dsimp only [uA, uB, t, k] at *; wr_omega
+  have htankB : h1 + ((z.Y.take k).length + z.L.length + z.S.length) = ysB := by wr_omega
   have htankB_sz : uB + z.r = ((z.Y.drop k).length + z.S.length + z.R.length) + z.r := by
     rw [hJ_len]
   rw [htankB, htankB_sz]
@@ -1233,15 +1236,13 @@ theorem ordBuildMaps_meets {w : ℕ} {p : Program} {f mapSideP : ℕ}
   sep_step -- mem[desc + 10] := rpB
   have haddr_end : ysB + ((z.Y.drop k).length + z.S.length + z.R.length) =
       h1 + (k + z.L.length + z.S.length + (t - k) + z.S.length + z.R.length) := by
-    rw [hI_len] at hysB; rw [hJ_len]; omega
+    rw [hI_len] at hysB; rw [hJ_len]; wr_omega
   rw [hI_len, hJ_len] at *
   rw [haddr_end]
   refine se_ret_reg (v := ret) rfl ?_
   dsimp only [Spec.withCost, ordBuildMapsSpec]
   sep_exists ys, lp, rp, sPtr, nidAp, nidBp, desc, h1,
     h1, (h1 + k), (h1 + k + z.L.length), ysB, (ysB + (t - k)), (ysB + (t - k) + z.S.length)
-  dsimp only [t, k] at *
-  omega
 
 wram_def ordBuildChildren (buildGrP buildMpP : ℕ)
     (g, ov, ys, t, lp, ll, rp, rl, sPtr, sLen, mS, mAS, mBS, desc, h) {
@@ -1325,35 +1326,35 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
     Meets w p f ((ordBuildChildrenSpec w).withCost fun y _ =>
       500 * y.x.H.n + 300 * y.x.H.m + 950) := by
   sep_enter y with hval hY2 hSnd hS_d hS_n hS_lt hmS_len hmAS_len hsplit hAB_inter hmAS_iff hmS_iff hgfit hfit hw
-  set x := y.x
-  set n := x.H.n
-  set m := x.H.m
-  set t := x.Y.length
-  set k := t / 2
-  set mB := ordMarkB y.markAS y.markS n
-  set HA := ordChildGraphA x.H y.markAS y.markS
-  set HB := ordChildGraphB x.H y.markAS y.markS
+  wr_set x := y.x
+  wr_set n := x.H.n
+  wr_set m := x.H.m
+  wr_set t := x.Y.length
+  wr_set k := t / 2
+  wr_set mB := ordMarkB y.markAS y.markS n
+  wr_set HA := ordChildGraphA x.H y.markAS y.markS
+  wr_set HB := ordChildGraphB x.H y.markAS y.markS
   have hYle := hval.len_Y_le
   have hLle := hval.len_L_le
   have hRle := hval.len_R_le
-  have h1w : 1 < 2 ^ w := by omega
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hm_sum : HA.m + HB.m ≤ m := ordChildGraph_m_sum x.H y.markAS y.markS
   sep_apply list_encode_eq g x.H
   sep_step -- n := mem[g]
   subst hn_1
   sep_apply (list_encode_eq g x.H).symm
   sep_step from y with husedG_le hgA_eq hgB_eq hgAfit hgBfit hh1
-  set usedG := 4 * n + (1 + 1 + (HA.m + HA.m)) + (1 + 1 + (HB.m + HB.m))
-  set usedM := k + x.L.length + y.S_list.length + (t - k) + y.S_list.length + x.R.length
-  set used := usedG + usedM
+  wr_set usedG := 4 * n + (1 + 1 + (HA.m + HA.m)) + (1 + 1 + (HB.m + HB.m))
+  wr_set usedM := k + x.L.length + y.S_list.length + (t - k) + y.S_list.length + x.R.length
+  wr_set used := usedG + usedM
   have hused_le : used ≤ ordBuildSpace n m := by
-    unfold ordBuildSpace; dsimp only [used, usedG, usedM, t, k, n, m, x] at *; omega
+    unfold ordBuildSpace; dsimp only [used, usedG, usedM, t, k, n, m, x] at *; wr_omega
   have htank_split : ordBuildSpace n m - usedG + x.r = usedM + (ordBuildSpace n m - used + x.r) := by
-    dsimp only [used]; omega
+    dsimp only [used]; wr_omega
   have htank_split' : ordBuildSpace x.H.n x.H.m - usedG + x.r =
       usedM + (ordBuildSpace n m - used + x.r) := htank_split
   rw [htank_split']
-  set zM : OrdMapsInput := ⟨x.Y, x.L, x.R, y.S_list,
+  wr_set zM : OrdMapsInput := ⟨x.Y, x.L, x.R, y.S_list,
     newIdList n (markPred y.markAS) n, newIdList n (markPred mB) n,
     ordBuildSpace n m - used + x.r⟩
   have hnidA_len : zM.nidA.length = n := length_newIdList ..
@@ -1369,7 +1370,7 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
   have hR_lt : ∀ u ∈ x.R, u < zM.nidB.length := fun u hu =>
     hnidB_len ▸ hval.2.2.2.2.2.2.2.2.2.2.2.1 u hu
   have hm_fit : h1 + usedM < 2 ^ w := by
-    change h1 = h + usedG at hh1; omega
+    change h1 = h + usedG at hh1; wr_omega
   sep_step from zM with hysAp_eq hlpAp_eq hspAp_eq hysBp_eq hspBp_eq hrpBp_eq hret
   -- Rewrite the 6 mapped lists to `ordMapIds`
   have hB_eq : y.B = (Finset.range n \ y.A) ∪ y.S_list.toFinset := by
@@ -1418,14 +1419,14 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
       ⟨hl, markPred_eq_true_iff.mpr ((hmB_iff u hl).mpr (hRB (List.mem_toFinset.mpr hu)))⟩
   have hret_eq : ret = h + used := by
     change h1 = h + usedG at hh1
-    dsimp only [zM, used, usedG, usedM, t, k, n, m, x] at *; omega
+    dsimp only [zM, used, usedG, usedM, t, k, n, m, x] at *; wr_omega
   have haddr_eq : h1 + usedM = h + used := by
     change h1 = h + usedG at hh1
-    dsimp only [zM, used, usedG, usedM, t, k, n, m, x] at *; omega
+    dsimp only [zM, used, usedG, usedM, t, k, n, m, x] at *; wr_omega
   rw [hm1, hm2, hm3, hm4, hm5, hm6, haddr_eq]
-  set ovA := ordChildOrigV x.origV y.markAS n
-  set ovB := ordChildOrigV x.origV mB n
-  set remB : Assn :=
+  wr_set ovA := ordChildOrigV x.origV y.markAS n
+  wr_set ovB := ordChildOrigV x.origV mB n
+  wr_set remB : Assn :=
     Assn.list h zM.nidA * Assn.list (h + n + n) zM.nidB *
     Assn.block (h + n + ovA.length) (n - ovA.length) *
     Assn.block (h + n + n + n + ovB.length) (n - ovB.length)
@@ -1448,7 +1449,7 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
     have b4 := Assn.list_le_block (a := h + n + n + n) (l := ovB) rfl
     have b5 := Assn.list_le_block (a := gA) (ord_graph_encode_len HA)
     have b6 := Assn.list_le_block (a := gB) (ord_graph_encode_len HB)
-    have b7 := Assn.list_le_block (a := ysAp) (show (ordMapIds y.markAS (x.Y.take k)).length = k by simp [ordMapIds_length]; omega)
+    have b7 := Assn.list_le_block (a := ysAp) (show (ordMapIds y.markAS (x.Y.take k)).length = k by simp [ordMapIds_length]; wr_omega)
     have b8 := Assn.list_le_block (a := lpAp) (ordMapIds_length y.markAS x.L)
     have b9 := Assn.list_le_block (a := spAp) (ordMapIds_length y.markAS y.S_list)
     have b10 := Assn.list_le_block (a := ysBp) (show (ordMapIds mB (x.Y.drop k)).length = t - k by simp [ordMapIds_length, t])
@@ -1503,14 +1504,14 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
           have hysB' : ysBp = h1 + k + x.L.length + y.S_list.length := hysBp_eq
           have hspB' : spBp = ysBp + (t - k) := hspBp_eq
           have hrpB' : rpBp = spBp + y.S_list.length := hrpBp_eq
-          rw [ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega), ord_block_add_eq (by omega),
-            ord_block_add_eq (by omega)]
-          congr 1; dsimp only [used, usedG, usedM, t, k, n, m, x] at *; omega
+          rw [ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega),
+            ord_block_add_eq (by wr_omega)]
+          congr 1; dsimp only [used, usedG, usedM, t, k, n, m, x] at *; wr_omega
   refine se_ret_reg (v := ret) rfl ?_
   dsimp only [Spec.withCost, ordBuildChildrenSpec]
   sep_exists g, ov, ys, lp, rp, sPtr, mS, mAS, mBS, desc, h,
@@ -1518,7 +1519,7 @@ theorem ordBuildChildren_meets {w : ℕ} {p : Program}
     (Assn.list h zM.nidA * Assn.list (h + n + n) zM.nidB *
       Assn.block (h + n + ovA.length) (n - ovA.length) *
       Assn.block (h + n + n + n + ovB.length) (n - ovB.length))
-  dsimp only [zM, x, n, m, t, k, used, usedG, usedM] at *; omega
+  dsimp only [zM, x, n, m, t, k, used, usedG, usedM] at *; wr_omega
 
 /-! ## Step 4: `ordSplitStep` -/
 
@@ -1597,20 +1598,20 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
     Meets w p f ((ordSplitStepSpec w).withCost fun x _ =>
       (Kcut + 1050) * ((x.d + 1) * (x.H.n + x.H.m + 1))) := by
   sep_enter x with hval hY2 hgfit hd1fit hfit hw
-  set n := x.H.n
-  set m := x.H.m
-  set rem := 40 * (n + m + 1) - (18 + ordRunCutSpace n m + ordBuildSpace n m)
+  wr_set n := x.H.n
+  wr_set m := x.H.m
+  wr_set rem := 40 * (n + m + 1) - (18 + ordRunCutSpace n m + ordBuildSpace n m)
   have hbud : 18 + ordRunCutSpace n m + ordBuildSpace n m ≤ 40 * (n + m + 1) := by
-    unfold ordRunCutSpace ordBuildSpace; omega
+    unfold ordRunCutSpace ordBuildSpace; wr_omega
   have htank_eq : 40 * (n + m + 1) + x.r =
-      18 + (ordRunCutSpace n m + (ordBuildSpace n m + (rem + x.r))) := by omega
+      18 + (ordRunCutSpace n m + (ordBuildSpace n m + (rem + x.r))) := by wr_omega
   rw [htank_eq]
   sep_apply Assn.tank_take h 18 (ordRunCutSpace n m + (ordBuildSpace n m + (rem + x.r)))
   sep_apply rep_split h 13 5
   sep_step -- desc := h
   sep_step -- outInfo := h + 13
   have hcut_fit : h + 18 + ordRunCutSpace x.H.n x.H.m < 2 ^ w := by
-    change h + 18 + ordRunCutSpace n m < 2 ^ w; omega
+    change h + 18 + ordRunCutSpace n m < 2 ^ w; wr_omega
   -- Call `ordRunCut`
   sep_step from { x with r := ordBuildSpace n m + (rem + x.r) }
     with hSnd hS_d hS_n hS_lt hmS_len hmAS_len hsplit hAB_inter hmAS_iff hmS_iff hrem_cut hh1
@@ -1620,21 +1621,21 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
   sep_step -- mAS
   sep_step -- mBS
   -- Call `ordBuildChildren`
-  set yB : OrdBuildInput := ⟨{ x with r := rem + x.r }, S_list, markS, markAS, A, B⟩
+  wr_set yB : OrdBuildInput := ⟨{ x with r := rem + x.r }, S_list, markS, markAS, A, B⟩
   have hbuild_fit : h1 + ordBuildSpace yB.x.H.n yB.x.H.m < 2 ^ w := by
     change h1 = h + 18 + ordRunCutSpace n m at hh1
-    change h1 + ordBuildSpace n m < 2 ^ w; omega
+    change h1 + ordBuildSpace n m < 2 ^ w; wr_omega
   sep_step from yB with hused_le hgAfit hgBfit hrem_build
   change used ≤ ordBuildSpace n m at hused_le
   change h1 = h + 18 + ordRunCutSpace n m at hh1
   -- Construct `xL` and `xR` and verify all invariants
-  set mB := ordMarkB markAS markS n
-  set HA := ordChildGraphA x.H markAS markS
-  set HB := ordChildGraphB x.H markAS markS
-  set xL : OrdRecInput := ⟨x.d, HA, ordChildOrigV x.origV markAS n,
+  wr_set mB := ordMarkB markAS markS n
+  wr_set HA := ordChildGraphA x.H markAS markS
+  wr_set HB := ordChildGraphB x.H markAS markS
+  wr_set xL : OrdRecInput := ⟨x.d, HA, ordChildOrigV x.origV markAS n,
     ordMapIds markAS (x.Y.take (x.Y.length / 2)),
     ordMapIds markAS x.L, ordMapIds markAS S_list, 0⟩
-  set xR : OrdRecInput := ⟨x.d, HB, ordChildOrigV x.origV mB n,
+  wr_set xR : OrdRecInput := ⟨x.d, HB, ordChildOrigV x.origV mB n,
     ordMapIds mB (x.Y.drop (x.Y.length / 2)),
     ordMapIds mB S_list, ordMapIds mB x.R, 0⟩
   have hB_eq : B = (Finset.range n \ A) ∪ S_list.toFinset := by
@@ -1678,7 +1679,7 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
   have hvalL : OrdRecValid xL :=
     ⟨ordChildGraphA_isValid hval.1 markAS markS,
       ordChildOrigV_length .., ordChildOrigV_nodup hval.2.1 hval.2.2.1,
-      List.length_pos_iff.mp (by rw [ordMapIds_length, List.length_take]; omega),
+      List.length_pos_iff.mp (by rw [ordMapIds_length, List.length_take]; wr_omega),
       ordMapIds_nodup (hval.2.2.2.2.1.sublist (List.take_sublist _ _)) hI_in,
       ordMapIds_lt hI_in,
       ordMapIds_nodup hval.2.2.2.2.2.2.1 hL_in,
@@ -1692,7 +1693,7 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
   have hvalR : OrdRecValid xR :=
     ⟨ordChildGraphB_isValid hval.1 hsplit hAB_inter hmAS_iff hmS_iff,
       ordChildOrigV_length .., ordChildOrigV_nodup hval.2.1 hval.2.2.1,
-      List.length_pos_iff.mp (by rw [ordMapIds_length, List.length_drop]; omega),
+      List.length_pos_iff.mp (by rw [ordMapIds_length, List.length_drop]; wr_omega),
       ordMapIds_nodup (hval.2.2.2.2.1.sublist (List.drop_sublist _ _)) hJ_in,
       ordMapIds_lt hJ_in,
       ordMapIds_nodup hSnd hSB_in,
@@ -1707,7 +1708,7 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
     have h1 := ordChildGraph_n_sum hsplit hAB_inter hmAS_iff hmS_iff
     have h2 : S_list.toFinset.card ≤ x.d := by rw [List.toFinset_card_of_nodup hSnd]; exact hS_d
     change (ordChildGraphA x.H markAS markS).n + (ordChildGraphB x.H markAS markS).n ≤ x.H.n + x.d
-    omega
+    wr_omega
   have hm_sum : xL.H.m + xR.H.m ≤ x.H.m := ordChildGraph_m_sum x.H markAS markS
   have hcomb : ∀ DsL PsL DsR PsR,
       OrdResult xL.d xL.H xL.origV xL.Y xL.L xL.R DsL PsL →
@@ -1717,21 +1718,21 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
       ordResult_combine hval.1 hval.2.1 hval.2.2.1 hY2 hval.2.2.2.2.2.1
         hval.2.2.2.2.2.2.2.2.1 hval.2.2.2.2.2.2.2.2.2.2.2.1 hsplit hAB_inter
         (by rw [List.toFinset_card_of_nodup hSnd]; exact hS_d) hmAS_iff hmS_iff hL hR
-  set totUsed := 18 + ordRunCutSpace n m + used
-  have htotUsed_le : totUsed ≤ 40 * (n + m + 1) := by dsimp only [totUsed]; omega
+  wr_set totUsed := 18 + ordRunCutSpace n m + used
+  have htotUsed_le : totUsed ≤ 40 * (n + m + 1) := by dsimp only [totUsed]; wr_omega
   have htank_rem : ordBuildSpace n m - used + (rem + x.r) =
-      40 * (n + m + 1) - totUsed + x.r := by dsimp only [totUsed, rem]; omega
+      40 * (n + m + 1) - totUsed + x.r := by dsimp only [totUsed, rem]; wr_omega
   have hxLR_len : yB.S_list.length = xL.R.length := (ordMapIds_length ..).symm
-  have haddr_tot : h1 + used = h + totUsed := by dsimp only [totUsed]; omega
+  have haddr_tot : h1 + used = h + totUsed := by dsimp only [totUsed]; wr_omega
   have htank_rem' : ordBuildSpace yB.x.H.n yB.x.H.m - used + yB.x.r =
       40 * (x.H.n + x.H.m + 1) - totUsed + x.r := htank_rem
-  have hxLY : xL.Y.length = x.Y.length / 2 := by simp [xL, ordMapIds_length]; omega
+  have hxLY : xL.Y.length = x.Y.length / 2 := by simp [xL, ordMapIds_length]; wr_omega
   have hxRY : xR.Y.length = x.Y.length - x.Y.length / 2 := by simp [xR, ordMapIds_length]
   have hxLL : xL.L.length = x.L.length := by simp [xL, ordMapIds_length]
   have hxLRL : xL.R.length = xR.L.length := by simp [xL, xR, ordMapIds_length]
   have hxRR : xR.R.length = x.R.length := by simp [xR, ordMapIds_length]
   rw [hxLR_len, haddr_tot, htank_rem']
-  set remSp : Assn :=
+  wr_set remSp : Assn :=
     (h + 11 ↦ HA.m) * (h + 12 ↦ HB.m) *
     (h + 13 ↦ sPtr) * (h + 13 + 1 ↦ xL.R.length) *
     (h + 13 + 2 ↦ mS) * (h + 13 + 3 ↦ mAS) * (h + 13 + 4 ↦ mBS) *
@@ -1761,7 +1762,7 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
             repeat' apply Assn.mul_le_mul_of_le
             all_goals exact ord_pt_le_block _ _
         _ = Assn.block h 18 := by
-            repeat rw [ord_block_add_eq (by omega)]
+            repeat rw [ord_block_add_eq (by wr_omega)]
     calc _ = ((h ↦ gA) * (h + 1 ↦ ovAp) * (h + 2 ↦ ysAp) * (h + 3 ↦ lpAp) *
               (h + 4 ↦ spAp) * (h + 5 ↦ xL.R.length) *
               (h + 6 ↦ gB) * (h + 7 ↦ ovBp) * (h + 8 ↦ ysBp) * (h + 9 ↦ spBp) *
@@ -1777,7 +1778,7 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
       _ ≤ Assn.block h 18 * Assn.block (h + 18) (ordRunCutSpace n m) * Assn.block h1 used :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h18 hrem_cut) hrem_build
       _ = Assn.block h totUsed := by
-          rw [ord_block_add_eq (by omega), ord_block_add_eq (by omega)]
+          rw [ord_block_add_eq (by wr_omega), ord_block_add_eq (by wr_omega)]
   dsimp only [remSp] at hremSp_le
   refine se_ret_reg rfl ?_
   dsimp only [Spec.withCost, ordSplitStepSpec]
@@ -1795,6 +1796,6 @@ theorem ordSplitStep_meets {w : ℕ} {p : Program}
   have hsum : (Kcut + 1050) * ((x.d + 1) * (n + m + 1)) =
       Kcut * ((x.d + 1) * (n + m + 1)) + 1050 * ((x.d + 1) * (n + m + 1)) := by ring
   dsimp only [yB, n, m] at *
-  omega
+  wr_omega
 
 end MinorDecomp

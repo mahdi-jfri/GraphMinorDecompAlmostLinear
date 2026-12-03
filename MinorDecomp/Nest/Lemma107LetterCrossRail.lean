@@ -74,7 +74,7 @@ theorem letterSubpath_zero_first {P : Path} {hi : ℕ} (hhi : hi < P.verts.lengt
     (P.subpath 0 hi).first = P.first := by
   rw [Path.subpath_first (Nat.zero_le _) hhi]
   unfold Path.first
-  rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+  rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]
   rfl
 
 /-- The two ends of an edge of a path are vertices of the path. -/
@@ -84,7 +84,7 @@ theorem letterEdge_ends {G : Graph} {V E : Set ℕ} {P : Path} (hP : P.IsPathIn 
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp he
   obtain ⟨h', -, hj⟩ := hP.2.2.2.2 ⟨i, hi⟩
   have hlen := hP.2.2.1
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hj
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hj
   have m1 : P.verts[i] ∈ P.verts := List.getElem_mem _
   have m2 : P.verts[i + 1] ∈ P.verts := List.getElem_mem _
   rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -166,16 +166,16 @@ theorem letterCrossRail : LetterCrossRailStatement := by
     ch X sph hM hfo hft hcells hrefs hD hports hsites t
   obtain ⟨⟨I⟩, -, hmidV⟩ := letterCrossInput T hR arcChoice hn hs hN hc_room _ _ _ _ _ su ch X sph
     hM hfo hft hcells hrefs hD hports hsites
-  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by omega⟩
-  have hk1 : 2 ≤ k.1 := by simp only [k]; omega
-  have hk2 : k.1 ≤ 8 * n - 3 := by simp only [k]; have := t.2; omega
+  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by wr_omega⟩
+  have hk1 : 2 ≤ k.1 := by simp only [k]; wr_omega
+  have hk2 : k.1 ≤ 8 * n - 3 := by simp only [k]; have := t.2; wr_omega
   -- The vertices of the full path miss the deletions, the top cycle and `Vout`.
   have hZ : ∀ v ∈ (P_paths (su.ext.sel k)).verts, v ∉ su.Zs := su.prep.hfull_miss_Z1 k
   have hDt : ∀ v ∈ (P_paths (su.ext.sel k)).verts, v ∉ (sph.D (BandSphere.top n)).verts := by
     intro v hv hvD
     rw [hD] at hvD
-    exact su.D_P_off ⟨3 * n + 1, by omega⟩ (k := k) (by simp only [letterRailA, k]; omega)
-      (by simp only [letterRailB, k]; have := t.2; omega) hvD hv
+    exact su.D_P_off ⟨3 * n + 1, by wr_omega⟩ (k := k) (by simp only [letterRailA, k]; wr_omega)
+      (by simp only [letterRailB, k]; have := t.2; wr_omega) hvD hv
   have hV : ∀ v ∈ (P_paths (su.ext.sel k)).verts, v ∉ su.Vout := hmidV t
   -- A part of the full path that starts outside stays outside.
   have hpart : ∀ {V E : Set ℕ} {Q : Path}, Q.IsPathIn S.graph V E →

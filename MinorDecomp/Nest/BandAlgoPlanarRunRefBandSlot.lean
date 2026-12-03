@@ -59,10 +59,10 @@ theorem lpRefine3_u_mem {F0 : ℕ} {M' : NodeMap} {cs : List Cell}
       lcRefineChordFn F0 M' cs cs.length k.1 a b = ((refs k).chord a b).1)
     (k : Fin cs.length) (hnd : cs[k].ports.Nodup) (hc3 : cs[k].ports.length = 3) :
     M'.labN (lcRefineCellBase F0 cs cs.length k.1 + 2) - 1 ∈ cs[k].ports := by
-  set base := lcRefineCellBase F0 cs cs.length k.1
-  set u := M'.labN (base + 2) - 1
-  set v := M'.labN (base + 6) - 1
-  set w := M'.labN (base + 10) - 1
+  wr_set base := lcRefineCellBase F0 cs cs.length k.1
+  wr_set u := M'.labN (base + 2) - 1
+  wr_set v := M'.labN (base + 6) - 1
+  wr_set w := M'.labN (base + 10) - 1
   have hev : ∀ a ∈ cs[k].ports, ∀ b ∈ cs[k].ports, a ≠ b →
       ((refs k).chord a b).1 =
         (if a = u then if b = v then base + 2 else base + 11
@@ -123,12 +123,12 @@ public theorem lpRefineChordTab_slot_le {F0 : ℕ} {M' : NodeMap} {cs : List Cel
     (lcRefineChordTabDet F0 M' cs cs.length).getD (10 * k + s) 0 ≤
       (lcRefineFaceAs F0 M' cs cs.length).getD k 0 := by
   rw [lcRefineChordTabDet_slot F0 M' cs cs.length hk hs10]
-  have hne : decide (k = cs.length) = false := by simp; omega
+  have hne : decide (k = cs.length) = false := by simp; wr_omega
   have hfa : (lcRefineFaceAs F0 M' cs cs.length).getD k 0 =
       (lcCellRefMeta M' (cs.getD k emptyCell) (lcRefineCellBase F0 cs cs.length k)).1 := by
     unfold lcRefineFaceAs
     rw [List.getD_eq_getElem _ _ (by simp [hk]), List.getElem_map, List.getElem_range]
-    simp only [show ¬ (k = cs.length) by omega, ↓reduceIte]
+    simp only [show ¬ (k = cs.length) by wr_omega, ↓reduceIte]
   have hcf : ∀ a b, lcRefineChordFn F0 M' cs cs.length k a b =
       (lcCellRefMeta M' (cs.getD k emptyCell) (lcRefineCellBase F0 cs cs.length k)).2.2 a b :=
     fun _ _ => rfl
@@ -136,8 +136,8 @@ public theorem lpRefineChordTab_slot_le {F0 : ℕ} {M' : NodeMap} {cs : List Cel
   simp only [hcf]
   have hget : cs.getD k emptyCell = cs[k] := List.getD_eq_getElem _ _ hk
   rw [hget]
-  set c := cs[k] with hc
-  set base := lcRefineCellBase F0 cs cs.length k
+  wr_set c := cs[k] with hc
+  wr_set base := lcRefineCellBase F0 cs cs.length k
   have hndc : c.ports.Nodup := hnd c (List.getElem_mem hk)
   by_cases hc2 : c.ports.length = 2
   · rcases List.length_eq_two.mp hc2 with ⟨p0, p1, hp⟩
@@ -170,7 +170,7 @@ public theorem lpRefineChordTab_slot_le {F0 : ℕ} {M' : NodeMap} {cs : List Cel
         obtain ⟨⟨h01, h02⟩, ⟨h12, _⟩⟩ := hnd'
         rw [hp]
         simp only [List.mem_cons, List.not_mem_nil, or_false, exists_eq_or_imp, exists_eq_left]
-        omega
+        wr_omega
       have hval : (lcCellRefMeta M' c base).2.2 (M'.labN (base + 2) - 1) b = base + 11 := by
         unfold lcCellRefMeta; simp [hc3, hbv]
       have hrow : lcRefineChordRow M' c false base =

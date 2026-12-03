@@ -53,7 +53,7 @@ theorem connChipViolatorPair_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     List.mem_toFinset.mpr (List.mem_of_mem_take (List.mem_toFinset.mp he))
   obtain ⟨hCE, _, hco, hdwl, hlam⟩ := HGraph.multViolator_pair_chip hviol hsub hpaircard
   sep_step from (mb, dst, 0, 0, 2)
-  have hdrop : dst.drop 2 = [] := List.drop_eq_nil_of_le (by omega)
+  have hdrop : dst.drop 2 = [] := List.drop_eq_nil_of_le (by wr_omega)
   simp only [List.take_zero, List.drop_zero, List.nil_append, hdrop, List.append_nil]
   sep_run
 

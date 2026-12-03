@@ -109,7 +109,7 @@ theorem flatFindExtension_meets {w : ℕ} {p : Program} {f fillP graftP disjoint
       5000 * x.1.n + 5000 * x.1.m + 7000) := by
   sep_enter ⟨G, x⟩ with hG hparents hkids hactive hlabels hsource htarget hbarrier hcols
     hcap hdegree hdisj hcolfit hm ho hnb hsrc htgt hblk hwork hout hspace hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let S := flatWriteMaskPrefix (flatAvailableVertexBit x.labels x.columns) x.source G.n
   let T := flatWriteMaskPrefix (flatAttachmentVertexBit G.n x.parents x.kids x.active) x.target G.n
   let B := flatWriteMaskPrefix (flatBarrierVertexBit x.active x.labels) x.barrier G.n
@@ -125,7 +125,7 @@ theorem flatFindExtension_meets {w : ℕ} {p : Program} {f fillP graftP disjoint
   · sep_apply Assn.block_succ kind 0
     simp only [Assn.block_zero]
     sep_run
-    exact fun _ => Or.inl ⟨rfl, h_4 hcond⟩
+    exact fun hne => Or.inl ⟨rfl, h_4 hne⟩
   · have hnoGraft := h_3 hcond
     sep_step
     sep_apply (Assn.list_le_block (a := out) (length_padList h_2))

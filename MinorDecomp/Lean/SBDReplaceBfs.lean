@@ -282,7 +282,7 @@ private lemma take_set_append {l : List ℕ} {k y : ℕ} (hk : k < l.length) :
     · subst hik
       rw [ite_eq_left rfl, List.getElem_append_right (by simp [Nat.min_eq_left (Nat.le_of_lt hk)])]
       simp [Nat.min_eq_left (Nat.le_of_lt hk)]
-    · have hi : i < k := by simp [Nat.min_eq_left (Nat.succ_le_of_lt hk)] at h1; omega
+    · have hi : i < k := by simp [Nat.min_eq_left (Nat.succ_le_of_lt hk)] at h1; wr_omega
       rw [ite_eq_right (Ne.symm hik), List.getElem_append_left (by simp [Nat.min_eq_left (Nat.le_of_lt hk)]; exact hi)]
       simp
 
@@ -316,7 +316,7 @@ private lemma bfsInner_step_push {I : RecompParIn} {qHead x qTail : ℕ}
       · exact hBfs.vis_rng z hz
   have hqt_lt_q : qTail < qBuf.length := by
     rw [List.length_cons, List.length_take, hBfs.len_q] at hlen_le
-    rw [hBfs.len_q]; omega
+    rw [hBfs.len_q]; wr_omega
   have htake_eq : (qBuf.set qTail y).take (qTail + 1) = qBuf.take qTail ++ [y] :=
     take_set_append hqt_lt_q
   have hsll_tail : ValidSLL (rest.headD 0) I.S.hNext (2 * I.S.teNext) rest := by
@@ -324,32 +324,32 @@ private lemma bfsInner_step_push {I : RecompParIn} {qHead x qTail : ℕ}
   have htake_len : (qBuf.take qTail).length = qTail := by
     rw [List.length_take]; exact Nat.min_eq_left (Nat.le_of_lt hqt_lt_q)
   refine ⟨hqt_lt_q, ⟨by rw [List.append_assoc, List.singleton_append]; exact hBfs.split,
-    hsll_tail, by have := hBfs.le_hd; omega, by rw [← hBfs.len_q]; omega,
+    hsll_tail, by have := hBfs.le_hd; wr_omega, by rw [← hBfs.len_q]; wr_omega,
     by simp [hBfs.len_par], by simp [hBfs.len_q],
     by rw [htake_eq, List.nodup_append]; exact ⟨hBfs.nd_vis, List.nodup_singleton y,
       fun a ha b hb heq => by simp at hb; subst hb; subst heq; exact hy_not_vis ha⟩,
     by rw [htake_eq]; cases htk : qBuf.take qTail with
        | nil => have : qTail = 0 := by rw [← htake_len, htk]; rfl
-                have := hBfs.le_hd; omega
+                have := hBfs.le_hd; wr_omega
        | cons a as => have := hBfs.head_r; rw [htk] at this; simpa using this,
-    by rw [hg_getD_set_ne (by have := hBfs.le_hd; omega)]; exact hBfs.x_at,
+    by rw [hg_getD_set_ne (by have := hBfs.le_hd; wr_omega)]; exact hBfs.x_at,
     fun z hz => by
       rw [htake_eq, List.mem_append, List.mem_singleton] at hz
       rcases hz with hz | rfl
       · exact hBfs.vis_rng z hz
       · exact ⟨hy_lo, hy_lt⟩,
-    fun z hz => by rw [hg_getD_set_ne (by omega)]; exact hBfs.par_other z hz,
+    fun z hz => by rw [hg_getD_set_ne (by wr_omega)]; exact hBfs.par_other z hz,
     by rw [hg_getD_set_ne hy_ne]; exact hBfs.par_root,
     fun z hz1 hz2 hzne => by
       rw [htake_eq, List.mem_append, List.mem_singleton]
       by_cases hzy : z = y
       · subst hzy
         rw [hg_getD_set_self (by rw [hBfs.len_par]; exact hy_cap)]
-        exact ⟨fun _ => Or.inr rfl, fun _ => by omega⟩
+        exact ⟨fun _ => Or.inr rfl, fun _ => by wr_omega⟩
       · rw [hg_getD_set_ne (Ne.symm hzy)]
         exact (hBfs.par_zero_iff z hz1 hz2 hzne).trans ⟨Or.inl, fun hr => hr.elim id (fun h => (hzy h).elim)⟩,
     fun i hi h' hh' hy' => by
-      rw [hg_getD_set_ne (by have := hBfs.le_hd; omega)] at hh'
+      rw [hg_getD_set_ne (by have := hBfs.le_hd; wr_omega)] at hh'
       rw [htake_eq, List.mem_append]
       exact Or.inl (hBfs.closed_prev i hi h' hh' hy'),
     fun h' hh' hy' => by
@@ -364,14 +364,14 @@ private lemma bfsInner_step_push {I : RecompParIn} {qHead x qTail : ℕ}
         have hz_eq : ((qBuf.set qTail y).take (qTail + 1))[qTail]'hi = y := by
           simp [htake_eq, List.getElem_append_right (by rw [htake_len]), htake_len]
         dsimp only; rw [hz_eq, hg_getD_set_self (by rw [hBfs.len_par]; exact hy_cap)]
-        refine ⟨hhb.1, hhb.2.1, qHead, by have := hBfs.le_hd; omega, h, ?_, rfl, rfl⟩
-        have hqj_eq : ((qBuf.set qTail y).take (qTail + 1))[qHead]'(by have := hBfs.le_hd; omega) = x := by
+        refine ⟨hhb.1, hhb.2.1, qHead, by have := hBfs.le_hd; wr_omega, h, ?_, rfl, rfl⟩
+        have hqj_eq : ((qBuf.set qTail y).take (qTail + 1))[qHead]'(by have := hBfs.le_hd; wr_omega) = x := by
           simp only [List.getElem_take, List.getElem_set]
-          rw [ite_eq_right (by have := hBfs.le_hd; omega)]
+          rw [ite_eq_right (by have := hBfs.le_hd; wr_omega)]
           have hx_g := hBfs.x_at
-          rwa [List.getD_eq_getElem qBuf 0 (by have := hBfs.le_hd; omega)] at hx_g
+          rwa [List.getD_eq_getElem qBuf 0 (by have := hBfs.le_hd; wr_omega)] at hx_g
         rw [hqj_eq]; exact hh_in
-      · have hi_lt : i < qTail := by omega
+      · have hi_lt : i < qTail := by wr_omega
         have hi_tk : i < (qBuf.take qTail).length := by rw [htake_len]; exact hi_lt
         have hz_eq : ((qBuf.set qTail y).take (qTail + 1))[i]'hi = (qBuf.take qTail)[i]'hi_tk := by
           simp only [List.getElem_take, List.getElem_set, ite_eq_right (Ne.symm hiq)]
@@ -382,7 +382,7 @@ private lemma bfsInner_step_push {I : RecompParIn} {qHead x qTail : ℕ}
         refine ⟨ht1, ht2, j, hj, h', ?_, he', hn'⟩
         have hqj_eq : ((qBuf.set qTail y).take (qTail + 1))[j]'(Nat.lt_trans hj hi) =
             (qBuf.take qTail)[j]'(Nat.lt_trans hj hi_tk) := by
-          simp only [List.getElem_take, List.getElem_set, ite_eq_right (by omega : qTail ≠ j)]
+          simp only [List.getElem_take, List.getElem_set, ite_eq_right (by wr_omega : qTail ≠ j)]
         rw [hqj_eq]; exact hh'⟩⟩
 
 private lemma bfsInner_step_skip {I : RecompParIn} {qHead x qTail : ℕ}
@@ -440,8 +440,8 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
       100 * sumDegRange x.1.S x.1.nodeNext0 x.1.S.nodeNext + 60) := by
   sep_enter ⟨I, par0, nHead1⟩ with hS ht_lt hnn_lt hqLen hr_lo hr_hi hpar0_len hnH1_eq
     hpar0_o hpar0_r hpar0_z hslots h1W hAdS hqP
-  have hq0_pos : 0 < I.qBuf0.length := by omega
-  have hr_W : recompRoot I < 2 ^ w := by have := hAdS.nParEdgeP; have := hS.nodeNext_le; omega
+  have hq0_pos : 0 < I.qBuf0.length := by wr_omega
+  have hr_W : recompRoot I < 2 ^ w := by have := hAdS.nParEdgeP; have := hS.nodeNext_le; wr_omega
   sep_step -- mem[qBufP] := rNew
   sep_step -- qHead := 0
   sep_step -- qTail := 1
@@ -463,25 +463,25 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hqTail_le : qTail ≤ I.S.nodeNext - I.nodeNext0 := by
       have h1 := nodup_range_length_le hinv.nd_vis hinv.vis_rng
       rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len] at h1; exact h1
-    have hqH_lt_q : qHead < qBuf.length := by rw [hinv.len_q]; have := hinv.le_len; omega
+    have hqH_lt_q : qHead < qBuf.length := by rw [hinv.len_q]; have := hinv.le_len; wr_omega
     have hx_mem : qBuf[qHead]'hqH_lt_q ∈ qBuf.take qTail := by
-      have h1 : qHead < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; omega
+      have h1 : qHead < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; wr_omega
       have h2 : (qBuf.take qTail)[qHead]'h1 = qBuf[qHead]'hqH_lt_q := List.getElem_take
       rw [← h2]; exact List.getElem_mem h1
     have hx_rng := hinv.vis_rng _ hx_mem
-    set x := qBuf[qHead]'hqH_lt_q
+    wr_set x := qBuf[qHead]'hqH_lt_q
     have hx_not_pop : x ∉ qBuf.take qHead := by
       intro hm
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-      have hj_lt : j < qHead := by rw [List.length_take] at hj; omega
-      have hj_tk : j < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; omega
-      have hqH_tk : qHead < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; omega
+      have hj_lt : j < qHead := by rw [List.length_take] at hj; wr_omega
+      have hj_tk : j < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; wr_omega
+      have hqH_tk : qHead < (qBuf.take qTail).length := by rw [List.length_take, hinv.len_q, Nat.min_eq_left hinv.le_len]; wr_omega
       have heq_tk : (qBuf.take qTail)[j]'hj_tk = (qBuf.take qTail)[qHead]'hqH_tk := by
         simp only [List.getElem_take] at hjeq ⊢; exact hjeq
       have hfin : (⟨j, hj_tk⟩ : Fin (qBuf.take qTail).length) = ⟨qHead, hqH_tk⟩ :=
         List.nodup_iff_injective_getElem.mp hinv.nd_vis heq_tk
       have hjeq_nat : j = qHead := congrArg Fin.val hfin
-      omega
+      wr_omega
     have hpop_step : qBuf.take (qHead + 1) = qBuf.take qHead ++ [x] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hqH_lt_q, Option.toList_some]
     have hwork_drop : remBfsWork I.S I.nodeNext0 I.S.nodeNext (qBuf.take qHead) =
@@ -492,11 +492,11 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
     have hx_nH1 : x < nHead1.length := by rw [hnH1_eq, List.length_set, hS.len_nEdgeHead]; exact hx_cap
     have hnH1_x : nHead1[x]'hx_nH1 = (I.nodeSlots x).headD 0 := by
       rw [← hxs.1.head_eq, ← List.getD_eq_getElem nHead1 0 hx_nH1, hnH1_eq,
-        hg_getD_set_ne (by omega : I.t ≠ x)]
+        hg_getD_set_ne (by wr_omega : I.t ≠ x)]
     have hA_qB : qBufP + qBuf.length < 2 ^ w := by rw [hinv.len_q]; exact hqP
     have hA_nH1 : I.L.nEdgeHeadP + nHead1.length < 2 ^ w := by
       rw [hnH1_eq, List.length_set, hS.len_nEdgeHead]; exact hAdS.nEdgeHeadP
-    have hqH1_W : qHead + 1 < 2 ^ w := by omega
+    have hqH1_W : qHead + 1 < 2 ^ w := by wr_omega
     sep_step -- x := mem[qBufP + qHead]
     sep_step -- qHead := qHead + 1
     sep_apply (sbdBfsStaticAssn_unfold I.L I.S nHead1)
@@ -523,14 +523,14 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
         have hs_in : hs ∈ I.nodeSlots x := by rw [hI.split]; simp
         have hs_b := hxs.1.bounds hs hs_in
         have hs_e := hxs.2.2 hs hs_in
-        have hs_cap : hs < 2 * I.S.capTE := by have := hS.teNext_le; omega
+        have hs_cap : hs < 2 * I.S.capTE := by have := hS.teNext_le; wr_omega
         have hs_ho : hs < I.S.hOpp.length := by rw [hS.len_hOpp]; exact hs_cap
         have hs_he : hs < I.S.hEdge.length := by rw [hS.len_hEdge]; exact hs_cap
         have hs_hx : hs < I.S.hNext.length := by rw [hS.len_hNext]; exact hs_cap
-        set hoV := I.S.hOpp.getD hs 0
-        set yV := I.S.hNode.getD hoV 0
-        set teV := I.S.hEdge.getD hs 0
-        have hho_hn : hoV < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; omega
+        wr_set hoV := I.S.hOpp.getD hs 0
+        wr_set yV := I.S.hNode.getD hoV 0
+        wr_set teV := I.S.hEdge.getD hs 0
+        have hho_hn : hoV < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; wr_omega
         have hho_g : I.S.hOpp[hs]'hs_ho = hoV := (List.getD_eq_getElem I.S.hOpp 0 hs_ho).symm
         have hy_g : I.S.hNode[hoV]'hho_hn = yV := (List.getD_eq_getElem I.S.hNode 0 hho_hn).symm
         have hte_g : I.S.hEdge[hs]'hs_he = teV := (List.getD_eq_getElem I.S.hEdge 0 hs_he).symm
@@ -551,22 +551,22 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step; rw [hte_g] at *; try subst te
         sep_step -- if y < nodeNext0
         · -- `y < nodeNext0`
-          have hy_lt0 : ¬ I.nodeNext0 ≤ yV := by omega
+          have hy_lt0 : ¬ I.nodeNext0 ≤ yV := by wr_omega
           have hI' := bfsInner_step_skip hI hxs.2.2 (fun h => (hy_lt0 h).elim)
           sep_step; sep_step; rw [hnx_g] at *
           sep_apply (sbdBfsStaticAssn_unfold I.L I.S nHead1).symm
           sep_exists (done ++ [hs], rest, rTail, rPar, rBuf, hoV, yV, teV, rpy)
         · -- `nodeNext0 ≤ y`
-          have hy_lo : I.nodeNext0 ≤ yV := by omega
+          have hy_lo : I.nodeNext0 ≤ yV := by wr_omega
           sep_step -- if y == rNew
           · -- `y = rNew`
-            have hy_eq : yV = recompRoot I := by omega
+            have hy_eq : yV = recompRoot I := by wr_omega
             have hy_vis : yV ∈ rBuf.take rTail := by
               rw [hy_eq, ← hI.head_r]
               cases htk : rBuf.take rTail with
               | nil =>
                 have hlen : (rBuf.take rTail).length = 0 := by rw [htk]; rfl
-                rw [List.length_take] at hlen; have := hI.le_hd; have := hI.len_q; omega
+                rw [List.length_take] at hlen; have := hI.le_hd; have := hI.len_q; wr_omega
               | cons a as => simp
             have hI' := bfsInner_step_skip hI hxs.2.2 (fun _ => hy_vis)
             sep_step; sep_step; rw [hnx_g] at *
@@ -582,16 +582,16 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
             sep_step -- if py == 0
             · have hpy0 : rPar.getD yV 0 = 0 := by assumption
               obtain ⟨hrt_lt, hI'⟩ := bfsInner_step_push hS hI hxs.2.2 hqLen hy_lo hy_ne hpy0
-              have hte_W : teV < 2 ^ w := by have := hAdS.teActiveP; have := hS.teNext_le; omega
-              have hy_W : yV < 2 ^ w := by have := hAdS.nParEdgeP; omega
-              have hrt1_W : rTail + 1 < 2 ^ w := by omega
+              have hte_W : teV < 2 ^ w := by have := hAdS.teActiveP; have := hS.teNext_le; wr_omega
+              have hy_W : yV < 2 ^ w := by have := hAdS.nParEdgeP; wr_omega
+              have hrt1_W : rTail + 1 < 2 ^ w := by wr_omega
               have htk' : (rBuf.set rTail yV).take (qHead + 1) = qBuf.take (qHead + 1) := by
                 rw [← htk_eq]
                 apply List.ext_getElem
-                · simp [Nat.min_eq_left (by have := hI.le_hd; omega : qHead + 1 ≤ rBuf.length)]
+                · simp [Nat.min_eq_left (by have := hI.le_hd; wr_omega : qHead + 1 ≤ rBuf.length)]
                 · intro i h1 h2
                   simp only [List.getElem_take, List.getElem_set]
-                  rw [ite_eq_right (by simp at h1; have := hI.le_hd; omega)]
+                  rw [ite_eq_right (by simp at h1; have := hI.le_hd; wr_omega)]
               sep_step; sep_step -- assoc + mem[nParP + y] := te
               sep_step; sep_step -- assoc + mem[qBufP + qTail] := y
               sep_step -- qTail := qTail + 1
@@ -607,31 +607,31 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
               sep_apply (sbdBfsStaticAssn_unfold I.L I.S nHead1).symm
               sep_exists (done ++ [hs], rest, rTail, rPar, rBuf, hoV, yV, teV, rPar.getD yV 0)
     · -- Inner loop entry invariant
-      refine ⟨rfl, hxs.1.head_eq ▸ hxs.1.toValidSLL, by omega, hinv.le_len, hinv.len_par, hinv.len_q, hinv.nd_vis, hinv.head_r,
+      refine ⟨rfl, hxs.1.head_eq ▸ hxs.1.toValidSLL, by wr_omega, hinv.le_len, hinv.len_par, hinv.len_q, hinv.nd_vis, hinv.head_r,
         List.getD_eq_getElem qBuf 0 hqH_lt_q, hinv.vis_rng, hinv.par_other, hinv.par_root,
         hinv.par_zero_iff, hinv.closed, fun _ hm => (List.not_mem_nil hm).elim, hinv.parent_pred⟩
     · -- Inner loop exit credit
-      simp only [Expr.size]; rw [hinv_1_1]; omega
+      simp only [Expr.size]; rw [hinv_1_1]; wr_omega
     · -- Inner loop exit → outer measure decrease
-      rw [hinv_1_1, hwork_drop]; omega
+      rw [hinv_1_1, hwork_drop]; wr_omega
     · -- Inner loop exit → outer invariant
       cases rem with
       | cons hs rest =>
         have hpos := (hinv_1.sll.bounds hs (List.mem_cons_self ..)).1
-        simp only [List.headD_cons] at hcond_1; omega
+        simp only [List.headD_cons] at hcond_1; wr_omega
       | nil =>
         have hI := hinv_1
         have hdone_eq : done = I.nodeSlots x := by have := hI.split; simp at this; exact this.symm
-        exact ⟨hI.le_hd, by have := hI.le_hd; omega, hI.le_len, hI.len_par, hI.len_q, hI.nd_vis, hI.head_r,
+        exact ⟨hI.le_hd, by have := hI.le_hd; wr_omega, hI.le_len, hI.len_par, hI.len_q, hI.nd_vis, hI.head_r,
           hI.vis_rng, hI.par_other, hI.par_root, hI.par_zero_iff,
           fun i hi h' hh' hy' => by
             by_cases hiq : i = qHead
             · subst hiq; rw [hI.x_at] at hh'; rw [← hdone_eq] at hh'
               exact hI.closed_done h' hh' hy'
-            · exact hI.closed_prev i (by omega) h' hh' hy',
+            · exact hI.closed_prev i (by wr_omega) h' hh' hy',
           hI.parent_pred⟩
   · -- Outer loop exit: `qHead = qTail`
-    have hEq : qHead = qTail := by have := hinv.le_hd; omega
+    have hEq : qHead = qTail := by have := hinv.le_hd; wr_omega
     subst hEq
     sep_step -- return 0
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of qBufP
@@ -642,7 +642,7 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
         propext (iff_true_intro ⟨trivial, trivial, hinv⟩), Assn.pure_true]
     rw [hpure, one_mul]
     have hcr : $ (100 * ↑(remBfsWork I.S I.nodeNext0 I.S.nodeNext (List.take qHead qBuf)) + 20 - 6 : ℤ) ≤ Assn.gc :=
-      Assn.credits_le_gc (by omega)
+      Assn.credits_le_gc (by wr_omega)
     calc $ (100 * ↑(remBfsWork I.S I.nodeNext0 I.S.nodeNext (List.take qHead qBuf)) + 20 - 6 : ℤ) *
           (Assn.list I.L.nParEdgeP qPar * (Assn.list qBufP qBuf * sbdBfsStaticAssn I.L I.S nHead1))
         = Assn.list I.L.nParEdgeP qPar * (Assn.list qBufP qBuf * sbdBfsStaticAssn I.L I.S nHead1) *
@@ -651,19 +651,19 @@ theorem sbdSubtreeBfs_meets {w : ℕ} {p : Program} {f : ℕ}
           Assn.mul_le_mul_of_le le_rfl hcr
       _ = Assn.list I.L.nParEdgeP qPar * (Assn.list qBufP qBuf * (sbdBfsStaticAssn I.L I.S nHead1 * Assn.gc)) := by ac_rfl
   · -- Outer loop entry credit
-    simp [remBfsWork_nil]; omega
+    simp [remBfsWork_nil]; wr_omega
   · -- Outer loop entry invariant
     have htake1 : (I.qBuf0.set 0 (recompRoot I)).take 1 = [recompRoot I] := by
       have := take_set_append (l := I.qBuf0) (k := 0) (y := recompRoot I) hq0_pos
       simpa using this
-    refine ⟨by omega, le_rfl, by omega, hpar0_len, by simp, by rw [htake1]; exact List.nodup_singleton _,
+    refine ⟨by wr_omega, le_rfl, by wr_omega, hpar0_len, by simp, by rw [htake1]; exact List.nodup_singleton _,
       by rw [htake1]; rfl,
       fun z hz => by rw [htake1, List.mem_singleton] at hz; subst hz; exact ⟨hr_lo, hr_hi⟩,
       hpar0_o, hpar0_r,
       fun y hy1 hy2 hyne => by
         rw [htake1, List.mem_singleton, hpar0_z y hy1 hy2 hyne]; simp [hyne],
       fun _ h => (Nat.not_lt_zero _ h).elim,
-      fun i hi hi1 => by rw [htake1] at hi; simp at hi; omega⟩
+      fun i hi hi1 => by rw [htake1] at hi; simp at hi; wr_omega⟩
 
 private lemma mk_recompParPost {I : RecompParIn} {qTail : ℕ} {par' qBuf' : List ℕ}
     (hS : I.S.StructValid) (hB : BfsOuterInv I qTail qTail par' qBuf') :
@@ -686,12 +686,12 @@ private lemma mk_recompParPost {I : RecompParIn} {qTail : ℕ} {par' qBuf' : Lis
   refine ⟨hSV', ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl, rfl, rfl, rfl⟩, ⟨rfl, rfl⟩,
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩,
     hB.par_other, hB.par_root,
-    ⟨qBuf'.take qTail, hB.nd_vis, by rw [List.length_take]; have := hB.pos_tl; omega,
+    ⟨qBuf'.take qTail, hB.nd_vis, by rw [List.length_take]; have := hB.pos_tl; wr_omega,
      hB.head_r, hB.vis_rng, fun x hx h hh hy => by
        obtain ⟨i, hi, hieq⟩ := List.getElem_of_mem hx
-       have hi_q : i < qTail := by rw [List.length_take] at hi; omega
+       have hi_q : i < qTail := by rw [List.length_take] at hi; wr_omega
        have hxi : qBuf'.getD i 0 = x := by
-         rw [List.getD_eq_getElem qBuf' 0 (by omega)]; rw [← hieq]; simp
+         rw [List.getD_eq_getElem qBuf' 0 (by wr_omega)]; rw [← hieq]; simp
        exact hB.closed i hi_q h (hxi.symm ▸ hh) hy,
      hB.parent_pred⟩⟩
 
@@ -725,7 +725,7 @@ theorem sbdDeactPickRoot_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some sbdDeactPickRoot) :
     Meets w p f ((sbdDeactPickRootSpec w).withCost fun _ _ => 110) := by
   sep_enter I with hS ht_lt hnn_lt hparT hAdS
-  have ht_cap : I.t < I.S.capN := lt_of_lt_of_le (by omega) hS.nodeNext_le
+  have ht_cap : I.t < I.S.capN := lt_of_lt_of_le (by wr_omega) hS.nodeNext_le
   have ht_nA : I.t < I.S.nActive.length := by rw [hS.len_nActive]; exact ht_cap
   have ht_nH : I.t < I.S.nEdgeHead.length := by rw [hS.len_nEdgeHead]; exact ht_cap
   have ht_nP : I.t < I.S.nParEdge.length := by rw [hS.len_nParEdge]; exact ht_cap
@@ -749,11 +749,11 @@ theorem sbdDeactPickRoot_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hrt : I.S.root = I.t := by assumption
     have hrr : recompRoot I = I.nodeNext0 := by unfold recompRoot; rw [ite_eq_left hrt]
     have hnn0_nP : I.nodeNext0 < I.S.nParEdge.length := by rw [hS.len_nParEdge]; exact lt_of_lt_of_le hnn_lt hS.nodeNext_le
-    have hnn0_W : I.nodeNext0 < 2 ^ w := by have := hAdS.nActiveP; have := hS.nodeNext_le; omega
+    have hnn0_W : I.nodeNext0 < 2 ^ w := by have := hAdS.nActiveP; have := hS.nodeNext_le; wr_omega
     sep_step; sep_step
     sep_step; sep_step
     sep_step
-    set S1 : SBDState :=
+    wr_set S1 : SBDState :=
       { I.S with
         root := if I.S.root = I.t then recompRoot I else I.S.root
         nActive := I.S.nActive.set I.t 0
@@ -771,14 +771,14 @@ theorem sbdDeactPickRoot_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_run
   · have hrt_ne : I.S.root ≠ I.t := by assumption
     have hpt := hparT hrt_ne
-    set pTe := I.S.nParEdge.getD I.t 0
+    wr_set pTe := I.S.nParEdge.getD I.t 0
     have hpTe_g : I.S.nParEdge[I.t]'ht_nP = pTe := (List.getD_eq_getElem I.S.nParEdge 0 ht_nP).symm
-    have h2p_hN : pTe + pTe < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; omega
-    have h2p1_hN : pTe + pTe + 1 < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; omega
+    have h2p_hN : pTe + pTe < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; wr_omega
+    have h2p1_hN : pTe + pTe + 1 < I.S.hNode.length := by rw [hS.len_hNode]; have := hS.teNext_le; wr_omega
     have hu0_g : I.S.hNode[pTe + pTe]'h2p_hN = I.S.hNode.getD (2 * pTe) 0 := by
-      rw [← List.getD_eq_getElem I.S.hNode 0 h2p_hN]; congr 1; omega
+      rw [← List.getD_eq_getElem I.S.hNode 0 h2p_hN]; congr 1; wr_omega
     have hu1_g : I.S.hNode[pTe + pTe + 1]'h2p1_hN = I.S.hNode.getD (2 * pTe + 1) 0 := by
-      rw [← List.getD_eq_getElem I.S.hNode 0 h2p1_hN]; congr 1; omega
+      rw [← List.getD_eq_getElem I.S.hNode 0 h2p1_hN]; congr 1; wr_omega
     have hrr_eq : recompRoot I =
         if I.nodeNext0 ≤ I.S.hNode.getD (2 * pTe) 0 then I.S.hNode.getD (2 * pTe) 0
         else I.S.hNode.getD (2 * pTe + 1) 0 := by unfold recompRoot; rw [ite_eq_right hrt_ne]
@@ -788,17 +788,17 @@ theorem sbdDeactPickRoot_meets {w : ℕ} {p : Program} {f : ℕ}
       · exact hpt.2.2.2 h0
     have hrr_nP : recompRoot I < I.S.nParEdge.length := by
       rw [hS.len_nParEdge]; exact lt_of_lt_of_le hrr_rng.2 hS.nodeNext_le
-    have hpTe_W : pTe < 2 ^ w := by have := hAdS.teActiveP; have := hS.teNext_le; omega
+    have hpTe_W : pTe < 2 ^ w := by have := hAdS.teActiveP; have := hS.teNext_le; wr_omega
     sep_apply (sbdEdgeAssn_unfold I.L I.S)
     sep_step; sep_step; rw [hpTe_g] at *; try subst pTe_1
     sep_step; sep_step; rw [hu0_g] at *; try subst u0
     sep_step; sep_step
-    · have hu0_nlo : ¬ I.nodeNext0 ≤ I.S.hNode.getD (2 * pTe) 0 := by omega
+    · have hu0_nlo : ¬ I.nodeNext0 ≤ I.S.hNode.getD (2 * pTe) 0 := by wr_omega
       have hrr1 : recompRoot I = I.S.hNode.getD (2 * pTe + 1) 0 := by rw [hrr_eq, ite_eq_right hu0_nlo]
       sep_step; rw [hu1_g] at *; try subst rNew
       rw [← hrr1]
       sep_step
-      set S1 : SBDState :=
+      wr_set S1 : SBDState :=
         { I.S with
           root := if I.S.root = I.t then recompRoot I else I.S.root
           nActive := I.S.nActive.set I.t 0
@@ -814,12 +814,12 @@ theorem sbdDeactPickRoot_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_apply (sbdEdgeAssn_unfold I.L S1).symm
       sep_apply (sbdAssn_unfold I.L S1).symm
       sep_run
-    · have hu0_lo : I.nodeNext0 ≤ I.S.hNode.getD (2 * pTe) 0 := by omega
+    · have hu0_lo : I.nodeNext0 ≤ I.S.hNode.getD (2 * pTe) 0 := by wr_omega
       have hrr0 : recompRoot I = I.S.hNode.getD (2 * pTe) 0 := by rw [hrr_eq, ite_eq_left hu0_lo]
       sep_step; try subst rNew
       rw [← hrr0]
       sep_step
-      set S1 : SBDState :=
+      wr_set S1 : SBDState :=
         { I.S with
           root := if I.S.root = I.t then recompRoot I else I.S.root
           nActive := I.S.nActive.set I.t 0
@@ -848,8 +848,8 @@ theorem sbdRecomputeSubtreePar_meets {w : ℕ} {p : Program} {f pickP bfsP : ℕ
   sep_step from I
   have hrr_lo : I.nodeNext0 ≤ recompRoot I := by assumption
   have hrr_hi : recompRoot I < I.S.nodeNext := by assumption
-  set par0 := I.S.nParEdge.set (recompRoot I) (if I.S.root = I.t then 0 else I.S.nParEdge.getD I.t 0)
-  set S1 : SBDState :=
+  wr_set par0 := I.S.nParEdge.set (recompRoot I) (if I.S.root = I.t then 0 else I.S.nParEdge.getD I.t 0)
+  wr_set S1 : SBDState :=
     { I.S with
       root := if I.S.root = I.t then recompRoot I else I.S.root
       nActive := I.S.nActive.set I.t 0
@@ -872,7 +872,7 @@ theorem sbdRecomputeSubtreePar_meets {w : ℕ} {p : Program} {f pickP bfsP : ℕ
     rw [hS.len_nParEdge]; exact lt_of_lt_of_le hrr_hi hS.nodeNext_le
   have hpar0_l : par0.length = I.S.capN := by simp [par0, hS.len_nParEdge]
   have hpar0_o : ∀ y < I.nodeNext0, par0.getD y 0 = I.S.nParEdge.getD y 0 :=
-    fun y hy => hg_getD_set_ne (by omega)
+    fun y hy => hg_getD_set_ne (by wr_omega)
   have hpar0_r : par0.getD (recompRoot I) 0 =
       if I.S.root = I.t then 0 else I.S.nParEdge.getD I.t 0 :=
     hg_getD_set_self hrr_nP
@@ -887,7 +887,7 @@ theorem sbdRecomputeSubtreePar_meets {w : ℕ} {p : Program} {f pickP bfsP : ℕ
     fun x h1 h2 => (hslots x h1 h2).2
   sep_step from (I, par0, I.S.nEdgeHead.set I.t 0)
   sep_apply (sbdBfsStaticAssn_unfold I.L I.S (I.S.nEdgeHead.set I.t 0))
-  set S' : SBDState := { S1 with nParEdge := par' }
+  wr_set S' : SBDState := { S1 with nParEdge := par' }
   rw [show [S1.nodeNext, S1.teNext, S1.adhNext, S1.vNext, S1.root] =
         [S'.nodeNext, S'.teNext, S'.adhNext, S'.vNext, S'.root] from rfl,
       show sbdAdhAssn I.L S1 = sbdAdhAssn I.L S' from rfl,

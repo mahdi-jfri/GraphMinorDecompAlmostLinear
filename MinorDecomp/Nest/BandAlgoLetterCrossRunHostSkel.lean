@@ -159,7 +159,7 @@ end
 
 private lemma csrListOffs_getD_eq (es : List (List ℕ)) {i : ℕ} (hi : i ≤ es.length) :
     (csrListOffs es).getD i 0 = (es.take i).flatten.length := by
-  rw [← glue_tab_csrListOffs, List.getD_eq_getElem _ _ (by simp [tab]; omega)]
+  rw [← glue_tab_csrListOffs, List.getD_eq_getElem _ _ (by simp [tab]; wr_omega)]
   simp [tab]
 
 private lemma csrEdgeLists_csrListOffs (es : List (List ℕ)) :
@@ -192,14 +192,14 @@ private lemma ybCap_build (inY : List ℕ) (yR y1 : ℕ) :
       ((List.replicate (inY.length + 2) 0).set 0 yR).drop (1 + inY.length)).set (inY.length + 1) y1 =
     [yR] ++ inY ++ [y1] := by
   have h1 : ((List.replicate (inY.length + 2) 0).set 0 yR).take 1 = [yR] := by
-    have : inY.length + 2 = (inY.length + 1) + 1 := by omega
+    have : inY.length + 2 = (inY.length + 1) + 1 := by wr_omega
     rw [this, List.replicate_succ]; simp
   have h2 : ((List.replicate (inY.length + 2) 0).set 0 yR).drop (1 + inY.length) = [0] := by
-    apply List.ext_getElem (by simp; omega)
+    apply List.ext_getElem (by simp; wr_omega)
     intro k hk1 hk2
-    have hk : k = 0 := by simp at hk2; omega
+    have hk : k = 0 := by simp at hk2; wr_omega
     subst hk
-    simp only [List.getElem_drop, List.getElem_set_ne (show 0 ≠ 1 + inY.length + 0 by omega),
+    simp only [List.getElem_drop, List.getElem_set_ne (show 0 ≠ 1 + inY.length + 0 by wr_omega),
       List.getElem_replicate, List.getElem_singleton]
   rw [h1, h2, List.drop_zero, List.take_length]
   apply List.ext_getElem (by simp)
@@ -209,7 +209,7 @@ private lemma ybCap_build (inY : List ℕ) (yR y1 : ℕ) :
     rw [List.getElem_set_self]
     simp [List.getElem_append_right]
   · rw [List.getElem_set_ne (Ne.symm hlast)]
-    have hk : k < ([yR] ++ inY).length := by simp at hk2 ⊢; omega
+    have hk : k < ([yR] ++ inY).length := by simp at hk2 ⊢; wr_omega
     rw [List.getElem_append_left hk, List.getElem_append_left hk]
 
 set_option maxHeartbeats 2400000 in
@@ -230,11 +230,11 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
   rcases x with ⟨inX, inY, yR, y1, Xb, w1Nds, w2Nds, s1Nds, s2Nds, capFlat, capF⟩
   dsimp only [LcRunHostSkelIn.toListsIn, LcRunHostSkelIn.B, lcRunHostSkelScrSize,
     lcRunHostSkelCost] at *
-  set lx : CrossHostListsInput :=
+  wr_set lx : CrossHostListsInput :=
     { inX := inX, inY := inY, Xb := Xb, Yb_cap := [yR] ++ inY ++ [y1]
       w1Nds := w1Nds, w2Nds := w2Nds, s1Nds := s1Nds, s2Nds := s2Nds, cap := capFlat }
-  set cs := lcCrossHostCorners lx
-  set edges := lcCrossHostEdgeLists lx
+  wr_set cs := lcCrossHostCorners lx
+  wr_set edges := lcCrossHostEdgeLists lx
   have hedgesL : edges.length = 6 := by simp [edges, lcCrossHostEdgeLists]
   have hcsL : cs.length = 4 := by simp [cs, lcCrossHostCorners]
   have hB_eq : mkBandSkelDet crosscapBaseMap crosscapBaseVCls cs edges
@@ -250,7 +250,7 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
   have hBEncL : (mkBandSkelDet crosscapBaseMap crosscapBaseVCls cs edges
       (by simp [edges, lcCrossHostEdgeLists])).encode.length =
       1 + 4 * (24 + 4 * edges.flatten.length) := by
-    rw [← hBF]; simp [NodeMap.encode, Map.encode]; omega
+    rw [← hBF]; simp [NodeMap.encode, Map.encode]; wr_omega
   -- Split scratch `Assn.free pScr (inY.length + 4 * capF + 52)` into its 8 sub-buffers
   sep_apply (show Assn.free pScr (inY.length + 4 * capF + 52) =
       Assn.free pScr (inY.length + 2) *
@@ -262,7 +262,7 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
       Assn.free (pScr + (inY.length + 2) + 2 + 24 + 24 + capF + capF) capF *
       Assn.free (pScr + (inY.length + 2) + 2 + 24 + 24 + capF + capF + capF) capF by
     have hsz : inY.length + 4 * capF + 52 =
-        (inY.length + 2) + 2 + 24 + 24 + capF + capF + capF + capF := by omega
+        (inY.length + 2) + 2 + 24 + 24 + capF + capF + capF + capF := by wr_omega
     rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate, Nat.add_assoc]
     ac_rfl)
@@ -272,7 +272,7 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
       Assn.free (pBOut + (1 + 4 * (24 + 4 * edges.flatten.length)))
         (1 + 4 * capF - (1 + 4 * (24 + 4 * edges.flatten.length))) by
     have hsz : 1 + 4 * capF = (1 + 4 * (24 + 4 * edges.flatten.length)) +
-        (1 + 4 * capF - (1 + 4 * (24 + 4 * edges.flatten.length))) := by omega
+        (1 + 4 * capF - (1 + 4 * (24 + 4 * edges.flatten.length))) := by wr_omega
     conv_lhs => rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate,
       List.length_append])
@@ -304,12 +304,12 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
   have hoff0 : (csrListOffs edges).getD 0 0 = 0 := by
     rw [csrListOffs_getD_eq edges (Nat.zero_le _)]; simp
   have hoff6 : (csrListOffs edges).getD 6 0 = edges.flatten.length := by
-    rw [csrListOffs_getD_eq edges (by omega), show 6 = edges.length from hedgesL.symm, List.take_length]
+    rw [csrListOffs_getD_eq edges (by wr_omega), show 6 = edges.length from hedgesL.symm, List.take_length]
   have hmono : ∀ e < 6, (csrListOffs edges).getD e 0 ≤ (csrListOffs edges).getD (e + 1) 0 := by
     intro e he
-    rw [csrListOffs_getD_eq edges (by omega), csrListOffs_getD_eq edges (by omega),
-      List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.length_append]
-    omega
+    rw [csrListOffs_getD_eq edges (by wr_omega), csrListOffs_getD_eq edges (by wr_omega),
+      List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.length_append]
+    wr_omega
   have hcan := crosscapBaseMap_canonical
   have ht1eq := crosscapBaseT1_eq
   have ht1len : crosscapBaseT1.length = 24 := by decide
@@ -320,7 +320,7 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
     csrListOffs edges, edges.flatten)
   rcases h with ⟨hB, hbEnc⟩
   have hB_cond : 4 * (csrEdgeLists 6 (csrListOffs edges) edges.flatten).length ≤ 24 := hB
-  set B := mkBandSkelDet crosscapBaseMap crosscapBaseVCls cs edges
+  wr_set B := mkBandSkelDet crosscapBaseMap crosscapBaseVCls cs edges
       (by simp [edges, lcCrossHostEdgeLists])
   have hB_eq' : mkBandSkelDet crosscapBaseMap crosscapBaseVCls cs
       (csrEdgeLists 6 (csrListOffs edges) edges.flatten) hB_cond = B := hB_eq.symm
@@ -375,7 +375,7 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
       Nat.add_assoc pScr _ capF, ← Assn.block_add pScr _ capF,
       Nat.add_assoc pScr _ capF, ← Assn.block_add pScr _ capF,
       Nat.add_assoc pScr _ capF, ← Assn.block_add pScr _ capF]
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.free (pBOut + (1 + 4 * (24 + 4 * edges.flatten.length)))
         (1 + 4 * capF - (1 + 4 * (24 + 4 * edges.flatten.length))) ≤
       Assn.block (pBOut + B.encode.length) (1 + 4 * capF - B.encode.length) by
@@ -384,9 +384,9 @@ public theorem lcRunHostSkel_meets {w : ℕ} {p : Program}
   have hCostAux : lcCrossHostListsCost lx + lcRunWriteCrossBaseCost ≤
       600 * inX.length + 2300 * inY.length + 1700 * Xb.length +
         150 * (w1Nds.length + w2Nds.length + s1Nds.length + s2Nds.length) + 8000 := by
-    simp [lcCrossHostListsCost, lcRunWriteCrossBaseCost, lx]; omega
+    simp [lcCrossHostListsCost, lcRunWriteCrossBaseCost, lx]; wr_omega
   dsimp only [lcRunHostSkelSpec, LcRunHostSkelIn.B, LcRunHostSkelIn.toListsIn, lcRunHostSkelScrSize]
   sep_run
-  change B.encode.length ≤ 1 + 4 * capF; omega
+  change B.encode.length ≤ 1 + 4 * capF; wr_omega
 
 end MinorDecomp

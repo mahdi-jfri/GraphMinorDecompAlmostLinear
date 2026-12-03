@@ -46,7 +46,7 @@ theorem l108_scan_first {P R : List ℕ} {r : ℕ} (h : L108ScanAns P R [] 0 r) 
     · exact (hit _).mp hh
     · rw [List.getD_eq_getElem _ _ hj]
     · have h1 := hmin i hi
-      rw [hit, List.getD_eq_getElem P 0 (show i < P.length by omega)] at h1
+      rw [hit, List.getD_eq_getElem P 0 (show i < P.length by wr_omega)] at h1
       simpa using h1
 
 /-- Walk forward along the `L` words from word `off` of the list at `pv`. Return `v + 1` for the
@@ -83,18 +83,18 @@ theorem l108Scan1_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     j ≤ L ∧ ∀ i < j, ¬ l108Hit RX [] 0 ((l108Win W off L).getD i 0),
     40 * (L - j) + 5, [Assn.list pv W, Assn.list rx RX]⟩)
     with ⟨v0, a0⟩
-  · have hm0 : W[off + j]'(by omega) ∈ l108Win W off L := by
-      rw [← l108Win_getD hhi hoff, List.getD_eq_getElem _ _ (by omega)]
+  · have hm0 : W[off + j]'(by wr_omega) ∈ l108Win W off L := by
+      rw [← l108Win_getD hhi hoff, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     have hr0 := hP _ hm0
-    have e : (l108Win W off L).getD j 0 = W[off + j]'(by omega) := l108Win_getD hhi hoff
+    have e : (l108Win W off L).getD j 0 = W[off + j]'(by wr_omega) := l108Win_getD hhi hoff
     have hx := List.getD_eq_getElem RX 0 hr0
     sep_run
     all_goals subst hv
     all_goals first
       | exact l108_scan_hit (by rw [hPl]; exact hhi) hinv_1
-          (by unfold l108Hit; rw [e, hx]; exact ⟨by omega, by simp⟩) (by rw [e])
-      | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx]; exact fun h => h.1 (by omega))
+          (by unfold l108Hit; rw [e, hx]; exact ⟨by wr_omega, by simp⟩) (by rw [e])
+      | exact l108_scan_miss hinv_1 (by unfold l108Hit; rw [e, hx]; exact fun h => h.1 (by wr_omega))
   · sep_run
     exact Or.inl ⟨rfl, by rw [hPl]; exact hinv_1⟩
 
@@ -178,8 +178,8 @@ theorem cost_mono {k l : ℕ} (h : k ≤ l) : a.cost k ≤ a.cost l := by
   | zero => rw [Nat.le_zero.mp h]
   | succ l ih =>
     rcases Nat.lt_or_ge k (l + 1) with hk | hk
-    · rw [cost_succ]; have := ih (by omega); omega
-    · rw [show k = l + 1 by omega]
+    · rw [cost_succ]; have := ih (by wr_omega); wr_omega
+    · rw [show k = l + 1 by wr_omega]
 
 end L108RedArg
 
@@ -232,7 +232,7 @@ theorem l108RedLegs_meets {w : ℕ} {p : Program} {f segP scanP : ℕ}
     Meets w p f ((l108RedLegsSpec w).withCost fun a _ => a.cost a.nk + 9 * a.nk + 20) := by
   sep_enter ⟨IW, DW, g0, c0, cy, bv, be, nk, t, lo, xx, R2, ME, MT⟩
     with hw ht ht' hlo hiw hdw hr2 hmkE hmT hMT hok
-  set a : L108RedArg := ⟨IW, DW, g0, c0, cy, bv, be, nk, t, lo, xx, R2, ME, MT⟩ with ha
+  wr_set a : L108RedArg := ⟨IW, DW, g0, c0, cy, bv, be, nk, t, lo, xx, R2, ME, MT⟩ with ha
   sep_apply (show Assn.list mkE ME = Assn.list mkE
       (l108Put ME ((List.range 0).flatMap a.redE) 1) by simp [l108Put_nil])
   sep_apply (show Assn.list mT MT = Assn.list mT
@@ -247,7 +247,7 @@ theorem l108RedLegs_meets {w : ℕ} {p : Program} {f segP scanP : ℕ}
     with ⟨g1, a1, c1, es1, z1, vs1, v1⟩
   · obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hok k hhi
     have hcs : a.cost (k + 1) = a.cost k + (100 * DW.getD (c0 + k) 0 + 250) := a.cost_succ k
-    have hmo := a.cost_mono (show k + 1 ≤ nk by omega)
+    have hmo := a.cost_mono (show k + 1 ≤ nk by wr_omega)
     have hEl : ∀ i < DW.getD (c0 + k) 0, IW.getD (cy + IW.getD (be + IW.getD (g0 + k) 0) 0 + i) 0
         < (l108Put ME ((List.range k).flatMap a.redE) 1).length := by
       rw [l108Put_length]; exact h8
@@ -271,7 +271,7 @@ theorem l108RedLegs_meets {w : ℕ} {p : Program} {f segP scanP : ℕ}
     have hat : a_1 < t := by rw [ha_1]; exact Nat.mod_lt _ ht
     sep_step
     · sep_step
-      · have hr : a.red k := hred.mpr ⟨by omega, by omega⟩
+      · have hr : a.red k := hred.mpr ⟨by wr_omega, by wr_omega⟩
         sep_step
         sep_step
         simp only [← List.getD_eq_getElem _ 0] at hc hes
@@ -287,7 +287,7 @@ theorem l108RedLegs_meets {w : ℕ} {p : Program} {f segP scanP : ℕ}
           intro hv0
           rw [l108Put_length, hMT]
           rcases h with ⟨rfl, _⟩ | ⟨j, hj, -, -, rfl⟩
-          · omega
+          · wr_omega
           · rw [Nat.add_sub_cancel, List.getD_eq_getElem _ _ hj]
             exact hsl _ (List.getElem_mem _)
         have eE : a.redE k = (IW.drop (cy + IW.getD (be + IW.getD (g0 + k) 0) 0)).take
@@ -296,20 +296,20 @@ theorem l108RedLegs_meets {w : ℕ} {p : Program} {f segP scanP : ℕ}
         sep_step
         · have := hvb (by assumption)
           have eT : a.redT k = [v - 1] := by
-            unfold L108RedArg.redT; rw [ite_eq_left ⟨hr, by omega⟩, ← hvh]
+            unfold L108RedArg.redT; rw [ite_eq_left ⟨hr, by wr_omega⟩, ← hvh]
           sep_run
           · rw [l108Put_put, a.flatE_succ, eE]
           · rw [a.flatT_succ, eT, ← l108Put_snoc]
         · have eT : a.redT k = [] := by
-            unfold L108RedArg.redT; rw [ite_eq_right (fun h => h.2 (by omega))]
+            unfold L108RedArg.redT; rw [ite_eq_right (fun h => h.2 (by wr_omega))]
           sep_run
           · rw [l108Put_put, a.flatE_succ, eE]
           · rw [a.flatT_succ, eT, List.append_nil]
-      · have hr : ¬ a.red k := fun h => by have := hred.mp h; omega
+      · have hr : ¬ a.red k := fun h => by have := hred.mp h; wr_omega
         sep_run
         · rw [a.flatE_succ, hEn hr, List.append_nil]
         · rw [a.flatT_succ, hTn hr, List.append_nil]
-    · have hr : ¬ a.red k := fun h => by have := hred.mp h; omega
+    · have hr : ¬ a.red k := fun h => by have := hred.mp h; wr_omega
       sep_run
       · rw [a.flatE_succ, hEn hr, List.append_nil]
       · rw [a.flatT_succ, hTn hr, List.append_nil]

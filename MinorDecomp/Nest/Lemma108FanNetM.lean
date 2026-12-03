@@ -43,7 +43,7 @@ theorem shift_add_x_le : dr.pc.shift + x ≤ I.t / 2 := by
   have := I.u_ge; have := I.half_eq; have := I.t_eq; have := I.u_def
   have := dr.pc.sel0_lt
   unfold SplitInput.PlanarChoice.shift
-  omega
+  wr_omega
 
 /-- The number of the red leg `i` of gap `o` in the rotated cylinder. -/
 theorem gap_red_val (o : Fin BandKind.planar.openings) (i : Fin x) :
@@ -55,11 +55,11 @@ theorem gap_red_val (o : Fin BandKind.planar.openings) (i : Fin x) :
   · rw [show (opL : Fin BandKind.planar.openings).1 = 0 from rfl, dr.pc.redLeg_rot_val0]
     unfold l108RedLo
     simp only [↓reduceIte]
-    omega
+    wr_omega
   · rw [show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, dr.pc.redLeg_rot_val1]
     unfold l108RedLo
     simp only [one_ne_zero, ↓reduceIte]
-    omega
+    wr_omega
 
 /-- **A gap radial path of `o` is a red leg** exactly when its number lies in `[lo, lo + x)`. -/
 theorem red_range_iff (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o)) :
@@ -67,15 +67,15 @@ theorem red_range_iff (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o)) 
       (dr.pc.gap o k).1 < l108RedLo I.t x dr.pc.shift o.1 + x) ↔ ∃ i, dr.redK o i = k := by
   constructor
   · rintro ⟨h1, h2⟩
-    refine ⟨⟨(dr.pc.gap o k).1 - l108RedLo I.t x dr.pc.shift o.1, by omega⟩, ?_⟩
+    refine ⟨⟨(dr.pc.gap o k).1 - l108RedLo I.t x dr.pc.shift o.1, by wr_omega⟩, ?_⟩
     apply (dr.pc.gap_strictMono o).injective
     apply Fin.ext
     rw [gap_red_val]
     simp only
-    omega
+    wr_omega
   · rintro ⟨i, rfl⟩
     rw [gap_red_val]
-    exact ⟨Nat.le_add_right _ _, by have := i.2; omega⟩
+    exact ⟨Nat.le_add_right _ _, by have := i.2; wr_omega⟩
 
 theorem l108_mem_take_iff {L : List ℕ} {c e : ℕ} (hc : c ≤ L.length) :
     e ∈ L.take c ↔ ∃ j < c, L.getD j 0 = e := by
@@ -83,9 +83,9 @@ theorem l108_mem_take_iff {L : List ℕ} {c e : ℕ} (hc : c ≤ L.length) :
   constructor
   · rintro ⟨j, hj, rfl⟩
     rw [List.length_take] at hj
-    exact ⟨j, by omega, by rw [List.getElem_take, List.getD_eq_getElem]⟩
+    exact ⟨j, by wr_omega, by rw [List.getElem_take, List.getD_eq_getElem]⟩
   · rintro ⟨j, hj, rfl⟩
-    exact ⟨j, by rw [List.length_take]; omega, by rw [List.getElem_take, List.getD_eq_getElem]⟩
+    exact ⟨j, by rw [List.length_take]; wr_omega, by rw [List.getElem_take, List.getD_eq_getElem]⟩
 
 variable (d : dr.pc.in107.Drawing D) {hs : 0 < dr.pc.in107.s}
   (hP : dr.pc.in107.T.IsRays dr.pc.in107.hR dr.pc.in107.arcChoice dr.pc.in107.hN hs dr.pc.in107.P)
@@ -147,7 +147,7 @@ theorem mem_fanE (hpic : dr.pic = d.toPicture hP) {e : ℕ} :
         ← fan_cut d hP hpic] at he
       have hlt := cut_lt_rray (dr := dr) o i
       have hlen := (rray_path (dr := dr) o i).2.2.1
-      obtain ⟨j, hj, rfl⟩ := (l108_mem_take_iff (by unfold rray at hlen hlt; omega)).mp he
+      obtain ⟨j, hj, rfl⟩ := (l108_mem_take_iff (by unfold rray at hlen hlt; wr_omega)).mp he
       exact ⟨i, j, hj, rfl⟩
     · exact absurd he List.not_mem_nil
   · rintro ⟨i, j, hj, rfl⟩
@@ -158,19 +158,19 @@ theorem mem_fanE (hpic : dr.pic = d.toPicture hP) {e : ℕ} :
     rw [ite_eq_left hr, fan_legE d hP, ← fan_cut d hP hpic]
     have hlt := cut_lt_rray (dr := dr) o i
     have hlen := (rray_path (dr := dr) o i).2.2.1
-    exact (l108_mem_take_iff (by unfold rray at hlen hlt; omega)).mpr ⟨j, hj, rfl⟩
+    exact (l108_mem_take_iff (by unfold rray at hlen hlt; wr_omega)).mpr ⟨j, hj, rfl⟩
 
 include hP in
 theorem reg2VW_eq :
     l108Reg2VW d.parts I.S.graph.n x = setMask I.S.graph.n ((d.toPicture hP).regionV (2 * x)) := by
   have hx := I.x_pos
   have h := Lemma107PlanarInput.regionV_mask d hP (i := 2 * x - 1)
-    (show 2 * x - 1 < 3 * x + 2 by omega)
-  rw [show 2 * x - 1 + 1 = 2 * x by omega] at h
+    (show 2 * x - 1 < 3 * x + 2 by wr_omega)
+  rw [show 2 * x - 1 + 1 = 2 * x by wr_omega] at h
   unfold l108Reg2VW
-  rw [show 12 + 2 * x = 13 + (2 * x - 1) by omega,
+  rw [show 12 + 2 * x = 13 + (2 * x - 1) by wr_omega,
     show 14 + 5 * x = 13 + (3 * dr.pc.in107.n + 2) + (2 * x - 1) by
-      show 14 + 5 * x = 13 + (3 * x + 2) + (2 * x - 1); omega]
+      show 14 + 5 * x = 13 + (3 * x + 2) + (2 * x - 1); wr_omega]
   exact h
 
 include hP in
@@ -178,13 +178,13 @@ theorem reg2EW_eq :
     l108Reg2EW d.parts I.S.graph.m x = setMask I.S.graph.m ((d.toPicture hP).regionE (2 * x)) := by
   have hx := I.x_pos
   have h := Lemma107PlanarInput.regionE_mask d hP (i := 2 * x - 1)
-    (show 2 * x - 1 < 3 * x + 2 by omega)
-  rw [show 2 * x - 1 + 1 = 2 * x by omega] at h
+    (show 2 * x - 1 < 3 * x + 2 by wr_omega)
+  rw [show 2 * x - 1 + 1 = 2 * x by wr_omega] at h
   unfold l108Reg2EW
   rw [show 16 + 8 * x = 13 + 2 * (3 * dr.pc.in107.n + 2) + (2 * x - 1) by
-      show 16 + 8 * x = 13 + 2 * (3 * x + 2) + (2 * x - 1); omega,
+      show 16 + 8 * x = 13 + 2 * (3 * x + 2) + (2 * x - 1); wr_omega,
     show 18 + 11 * x = 13 + 3 * (3 * dr.pc.in107.n + 2) + (2 * x - 1) by
-      show 18 + 11 * x = 13 + 3 * (3 * x + 2) + (2 * x - 1); omega]
+      show 18 + 11 * x = 13 + 3 * (3 * x + 2) + (2 * x - 1); wr_omega]
   exact h
 
 open Classical in
@@ -212,11 +212,11 @@ theorem first_red (i : Fin x) :
       ((dr.rray o i).verts.take (dr.pic.cut o (dr.redK o i) + 1)).getD j 0 =
         (dr.rray o i).verts.getD j 0 := by
     intro j hj
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; omega), List.getElem_take,
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; wr_omega), List.getElem_take,
       List.getD_eq_getElem]
   have hmem : ∀ j ≤ dr.pic.cut o (dr.redK o i), (dr.rray o i).verts.getD j 0 < I.S.graph.n :=
     fun j hj => by
-      have h1 : j < (dr.rray o i).verts.length := by omega
+      have h1 : j < (dr.rray o i).verts.length := by wr_omega
       rw [List.getD_eq_getElem _ _ h1]
       exact hV _ (List.getElem_mem _)
   have hhit : ∀ j ≤ dr.pic.cut o (dr.redK o i), (l108Hit (setMask I.S.graph.n
@@ -229,12 +229,12 @@ theorem first_red (i : Fin x) :
   have h := l108_scan_first (P := (dr.rray o i).verts.take (dr.pic.cut o (dr.redK o i) + 1))
     (R := setMask I.S.graph.n (dr.pic.regionV (2 * x)))
     (r := ((dr.rray o i).verts.take (dr.pic.cut o (dr.redK o i) + 1)).getD (dr.e2 o i) 0 + 1)
-    (Or.inr ⟨dr.e2 o i, by rw [List.length_take]; omega, ?_, ?_, rfl⟩)
+    (Or.inr ⟨dr.e2 o i, by rw [List.length_take]; wr_omega, ?_, ?_, rfl⟩)
   · rw [← h, hPg _ hle]; rfl
   · rw [hPg _ hle, hhit _ hle]
     exact (mem_regionV_2x).mpr (Or.inr ⟨o, dr.pic.Dcyc_sub_inside hD⟩)
   · intro j hj
-    have hj' : j ≤ dr.pic.cut o (dr.redK o i) := by omega
+    have hj' : j ≤ dr.pic.cut o (dr.redK o i) := by wr_omega
     rw [hPg _ hj', hhit _ hj']
     intro hR
     rcases (mem_regionV_2x).mp hR with h1 | ⟨o', h1⟩
@@ -264,7 +264,7 @@ theorem mem_fanT (hpic : dr.pic = d.toPicture hP) {v : ℕ} :
     · obtain ⟨i, hi⟩ := (fan_red_iff d sp Zl o z T ⟨k, hk⟩).mp hr.1
       rw [show k = (dr.redK o i).1 by rw [hi], hit_red d hP sp Zl o z T hpic,
         List.mem_singleton] at hv
-      exact ⟨i, by omega⟩
+      exact ⟨i, by wr_omega⟩
     · exact absurd hv List.not_mem_nil
   · rintro ⟨i, rfl⟩
     refine ⟨(dr.redK o i).1, List.mem_range.mpr (dr.redK o i).2, ?_⟩
@@ -272,7 +272,7 @@ theorem mem_fanT (hpic : dr.pic = d.toPicture hP) {v : ℕ} :
       (fan_red_iff d sp Zl o z T (dr.redK o i)).mpr ⟨i, rfl⟩
     have hh := hit_red d hP sp Zl o z T hpic i
     unfold L108RedArg.redT
-    rw [ite_eq_left ⟨hr, by omega⟩, hh, List.mem_singleton]
+    rw [ite_eq_left ⟨hr, by wr_omega⟩, hh, List.mem_singleton]
     rfl
 
 include hP in
@@ -472,8 +472,8 @@ theorem fanPre (hpic : dr.pic = d.toPicture hP) (hZ : ∀ v, v ∈ Zl ↔ v ∈ 
     exact List.length_replicate
   · rw [hVH]; exact z_mem_VH sp hzH
   · rw [hVH, hMT]; exact Tg_sub_VH sp hz
-  · omega
-  · rw [hMT, card_Tg]; omega
+  · wr_omega
+  · rw [hMT, card_Tg]; wr_omega
   · rw [hVH, hGH]; exact VH_conn sp hzH
 
 end SplitInput.Drawn

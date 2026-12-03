@@ -55,9 +55,9 @@ theorem connChipChild_incidence_labels {G K H : HGraph ℕ ℕ} {S S' : SBDState
       ∀ e ∈ H.edges, (H.inc e).image vm' =
         (S'.hg.toHGraph.inc (forward.getD e 0)).image (fun v => S'.vGlob.getD v 0) := by
   dsimp only
-  set n := (K.edgeVerts C_loc.toFinset).card
-  set c := S'.hTorsoE.getD (2 * S.teNext + 1) 0
-  set forward := (mapOut.take C_ar.length ++ D.drop C_ar.length).set C_ar.length c
+  wr_set n := (K.edgeVerts C_loc.toFinset).card
+  wr_set c := S'.hTorsoE.getD (2 * S.teNext + 1) 0
+  wr_set forward := (mapOut.take C_ar.length ++ D.drop C_ar.length).set C_ar.length c
   have hCar_len : C_ar.length = C_loc.length := by rw [hC_map, List.length_map]
   have hCar_finset : C_loc.toFinset.image (fun e => F.getD e 0) = C_ar.toFinset := by
     ext x; simp [hC_map]
@@ -108,7 +108,7 @@ theorem connChipChild_incidence_labels {G K H : HGraph ℕ ℕ} {S S' : SBDState
       have heK : C_loc[e]'hlt ∈ K.edges := hC_sub (List.mem_toFinset.mpr (List.getElem_mem hlt))
       rw [hH_inc_old e hlt, hf_eq, hInc _ heK, ← hCar_get]
       exact (connChipSplit_child_incidence hVA.1 hSp hlt_ar).symm
-    · have he_eq : e = C_loc.length := by omega
+    · have he_eq : e = C_loc.length := by wr_omega
       subst he_eq
       rw [hH_inc_bd]
       have hf_eq : forward.getD C_loc.length 0 = c := by
@@ -136,8 +136,8 @@ theorem connChipParent_reverse_labels {G K T : HGraph ℕ ℕ} {S S' : SBDState}
     let reverse' := ((connChipSplitInversePrefix R mapOut C.length).set p eNew).set c C.length
     ∀ e ∈ T.edges, reverse'.getD (forward'.getD e 0) 0 = e := by
   dsimp only
-  set p := S'.hTorsoE.getD (2 * S.teNext) 0
-  set c := S'.hTorsoE.getD (2 * S.teNext + 1) 0
+  wr_set p := S'.hTorsoE.getD (2 * S.teNext) 0
+  wr_set c := S'.hTorsoE.getD (2 * S.teNext + 1) 0
   have hb := connChipSplit_boundary_labels hSp
   intro e he
   rw [hT] at he
@@ -182,14 +182,14 @@ theorem connChipSplit_other_labels {G : HGraph ℕ ℕ} {S S' : SBDState}
     exact List.map_congr_left fun h hh => (harena_u h hh).1
   have hu_deg : 2 ≤ S.activeTree.degree ⟨u, hu_lt, hu_act⟩ := by
     by_contra hlt
-    have hl := (hV.leaf_flag ⟨u, hu_lt, hu_act⟩).1.mpr (by omega)
-    change S.nIsLeaf.getD u 0 = 1 at hl; omega
+    have hl := (hV.leaf_flag ⟨u, hu_lt, hu_act⟩).1.mpr (by wr_omega)
+    change S.nIsLeaf.getD u 0 = 1 at hl; wr_omega
   have hInc_eq : ∀ e ∈ S.torsoEdgeSet u,
       (S'.hg.toHGraph.inc e).image (fun v => S'.vGlob.getD v 0) =
         (S.hg.toHGraph.inc e).image (fun v => S.vGlob.getD v 0) := by
     intro e he
     have hOld := connChipTorso_half hV hu_lt hu_act hu_int he
-    set h := S.eToH.getD e 0
+    wr_set h := S.eToH.getD e 0
     have ha := harena_u h hOld.1
     rw [hOld.2.2] at ha
     have hinc_e : S'.hg.toHGraph.inc e = S.hg.toHGraph.inc e := ha.1 ▸ ha.2.2.2
@@ -206,7 +206,7 @@ theorem connChipSplit_other_labels {G : HGraph ℕ ℕ} {S S' : SBDState}
         (S'.hTorsoE.getD (2 * S.teNext + 1) 0) C.length).getD e 0 = R.getD e 0 := by
     intro e he
     have hOld := connChipTorso_half hV hu_lt hu_act hu_int he
-    set h := S.eToH.getD e 0
+    wr_set h := S.eToH.getD e 0
     have ha := harena_u h hOld.1
     rw [hOld.2.2] at ha
     have he2h : S'.eToH.getD e 0 = h := by rw [← ha.1]; exact ha.2.2.1
@@ -215,12 +215,12 @@ theorem connChipSplit_other_labels {G : HGraph ℕ ℕ} {S S' : SBDState}
       intro heq
       have hinv := congrArg (fun x => S'.eToH.getD x 0) heq
       rw [hb.2.2.2.1, he2h] at hinv
-      have := hOld.2.1; omega
+      have := hOld.2.1; wr_omega
     have hne_c : S'.hTorsoE.getD (2 * S.teNext + 1) 0 ≠ e := by
       intro heq
       have hinv := congrArg (fun x => S'.eToH.getD x 0) heq
       rw [hb.2.2.2.2, he2h] at hinv
-      have := hOld.2.1; omega
+      have := hOld.2.1; wr_omega
     have hnot_moved : e ∉ mapOut.take C.length := by
       intro hm
       obtain ⟨i, hi, heq⟩ := List.mem_iff_getElem.mp hm

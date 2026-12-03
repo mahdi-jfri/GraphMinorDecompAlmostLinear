@@ -126,10 +126,10 @@ theorem checkedFlagDistances_meets {w : ℕ} {p : Program} {f findWord : ℕ}
     constructor
     · intro he hm
       obtain ⟨i, hi, hv⟩ := List.mem_iff_getElem.mp hm
-      exact hbefore i (by omega) ((List.getD_eq_getElem _ _ hi).trans hv)
+      exact hbefore i (by wr_omega) ((List.getD_eq_getElem _ _ hi).trans hv)
     · intro hm
       by_contra! he
-      have hi : atFlag < D.length := by omega
+      have hi : atFlag < D.length := by wr_omega
       apply hm
       have hv := hat hi
       rw [List.getD_eq_getElem _ _ hi] at hv
@@ -137,7 +137,7 @@ theorem checkedFlagDistances_meets {w : ℕ} {p : Program} {f findWord : ℕ}
       exact List.getElem_mem hi
   sep_run
   all_goals rw [← hcorrect]
-  all_goals omega
+  all_goals wr_omega
 
 /-- Write the offset and target arrays for breadth-first search of the flag graph. -/
 wram_def buildFlagAdjacency (a, b, c, n, o, e) {
@@ -173,15 +173,15 @@ theorem flagNeighbors_start_eq (M : Map) {i : ℕ} (hi : i ≤ M.F) :
   induction i with
   | zero => rfl
   | succ i ih =>
-    have hb : i < M.F := by omega
-    rw [start_succ, ih (by omega)]
+    have hb : i < M.F := by wr_omega
+    rw [start_succ, ih (by wr_omega)]
     simp [Map.flagNeighbors, hb]
-    omega
+    wr_omega
 
 private theorem flagOffsets_succ (M : Map) {i : ℕ} (hi : i < M.F) :
     offsets (i + 1) M.flagNeighbors = offsets i M.flagNeighbors ++ [3 * (i + 1)] := by
   simp only [offsets, List.range_succ (n := i + 1), List.map_append, List.map_cons, List.map_nil]
-  rw [flagNeighbors_start_eq M (by omega)]
+  rw [flagNeighbors_start_eq M (by wr_omega)]
 
 private theorem offset_layout_step (o i m : ℕ) (pref : List ℕ) (v : ℕ)
     (hp : pref.length = i + 1) :
@@ -201,9 +201,9 @@ private theorem targets_layout_step (e i m : ℕ) (pref : List ℕ) (x y z : ℕ
         Assn.list (e + 3 * (i + 1)) (List.replicate (3 * (m - (i + 1))) 0) := by
   rw [Assn.list_append, hp]
   simp only [Assn.list_cons, Assn.list_nil, mul_one]
-  have h1 : e + 3 * i + 1 = e + (3 * i + 1) := by omega
-  have h2 : e + 3 * i + 1 + 1 = e + (3 * i + 2) := by omega
-  have h3 : e + (3 * i + 2) + 1 = e + 3 * (i + 1) := by omega
+  have h1 : e + 3 * i + 1 = e + (3 * i + 1) := by wr_omega
+  have h2 : e + 3 * i + 1 + 1 = e + (3 * i + 2) := by wr_omega
+  have h3 : e + (3 * i + 2) + 1 = e + 3 * (i + 1) := by wr_omega
   rw [h1, ← h1, h2, h3]
   ac_rfl
 
@@ -225,8 +225,8 @@ theorem buildFlagAdjacency_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list o (offsets i M.flagNeighbors),
         Assn.list (o + (i + 1)) (List.replicate (M.F - i) 0),
         Assn.list e (targets i M.flagNeighbors ++ List.replicate (3 * (M.F - i)) 0)]⟩)
-  · have eO : M.F - i = (M.F - (i + 1)) + 1 := by omega
-    have eE : 3 * (M.F - i) = ((3 * (M.F - (i + 1)) + 1) + 1) + 1 := by omega
+  · have eO : M.F - i = (M.F - (i + 1)) + 1 := by wr_omega
+    have eE : 3 * (M.F - i) = ((3 * (M.F - (i + 1)) + 1) + 1) + 1 := by wr_omega
     have offSplit : List.replicate (M.F - i) (0 : ℕ) = 0 :: List.replicate (M.F - (i + 1)) 0 := by
       rw [eO, List.replicate_succ]
     have tgtSplit : List.replicate (3 * (M.F - i)) (0 : ℕ) =
@@ -235,7 +235,7 @@ theorem buildFlagAdjacency_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_apply congrArg (Assn.list (o + (i + 1))) offSplit
     sep_apply Assn.list_cons (o + (i + 1)) 0 _
     have ht : (targets i M.flagNeighbors).length = 3 * i :=
-      (length_targets _ _).trans (flagNeighbors_start_eq M (by omega))
+      (length_targets _ _).trans (flagNeighbors_start_eq M (by wr_omega))
     have hsplit : Assn.list e
         (targets i M.flagNeighbors ++ List.replicate (3 * (M.F - i)) 0) =
         Assn.list e (targets i M.flagNeighbors) *
@@ -250,19 +250,19 @@ theorem buildFlagAdjacency_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     sep_step
     sep_step
-    have x : as[i]'(by omega) = (M.t0 ⟨i, hhi⟩).val := by simp [as]
-    have y : bs[i]'(by omega) = (M.t1 ⟨i, hhi⟩).val := by simp [bs]
-    have z : cs[i]'(by omega) = (M.t2 ⟨i, hhi⟩).val := by simp [cs]
+    have x : as[i]'(by wr_omega) = (M.t0 ⟨i, hhi⟩).val := by simp [as]
+    have y : bs[i]'(by wr_omega) = (M.t1 ⟨i, hhi⟩).val := by simp [bs]
+    have z : cs[i]'(by wr_omega) = (M.t2 ⟨i, hhi⟩).val := by simp [cs]
     sep_apply offset_layout_step o i M.F (offsets i M.flagNeighbors) (3 * (i + 1))
       (length_offsets _ _)
     sep_apply targets_layout_step e i M.F (targets i M.flagNeighbors) as[i] bs[i] cs[i] ht
     have htargets : targets (i + 1) M.flagNeighbors =
-        targets i M.flagNeighbors ++ [as[i]'(by omega), bs[i]'(by omega), cs[i]'(by omega)] := by
+        targets i M.flagNeighbors ++ [as[i]'(by wr_omega), bs[i]'(by wr_omega), cs[i]'(by wr_omega)] := by
       rw [targets_succ, x, y, z]
       simp [Map.flagNeighbors, hhi]
     have hofs := flagOffsets_succ M hhi
     have ht' : (targets (i + 1) M.flagNeighbors).length = 3 * (i + 1) :=
-      (length_targets _ _).trans (flagNeighbors_start_eq M (by omega))
+      (length_targets _ _).trans (flagNeighbors_start_eq M (by wr_omega))
     have hjoin : Assn.list e (targets i M.flagNeighbors ++ [as[i], bs[i], cs[i]]) *
         Assn.list (e + 3 * (i + 1)) (List.replicate (3 * (M.F - (i + 1))) 0) =
         Assn.list e (targets (i + 1) M.flagNeighbors ++
@@ -322,7 +322,7 @@ theorem checkedFlagConnectivity_meets {w : ℕ} {p : Program} {f adjP bfsP distP
   have hStart := flagNeighbors_start_eq M (i := M.F) le_rfl
   have hCost : bfsCost M.F (start M.flagNeighbors M.F) = 235 * M.F + 65 := by
     rw [bfsCost, hStart]
-    omega
+    wr_omega
   sep_step from M
   unfold Spec.withCost at hBfs
   sep_step from (M.F, M.flagNeighbors, 0, 0)

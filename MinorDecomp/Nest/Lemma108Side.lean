@@ -36,7 +36,7 @@ namespace SplitInput
 
 variable {p B x M : ℕ} {I : SplitInput p B x M} {D : ℕ → ℕ}
 
-theorem lv2_lt (_I : SplitInput p B x M) : 2 * x - 1 < 3 * x + 2 := by omega
+theorem lv2_lt (_I : SplitInput p B x M) : 2 * x - 1 < 3 * x + 2 := by wr_omega
 
 /-- The level of the boundary cycle `D_{2x}`. -/
 def lv2 (I : SplitInput p B x M) : Fin (3 * x + 2) := ⟨2 * x - 1, I.lv2_lt⟩
@@ -178,8 +178,8 @@ theorem levelSide_edge {e : ℕ} (he : e ∈ dr.pic.regionE x) (h : e < I.S.grap
     (h1 : (I.S.graph.edge ⟨e, h⟩).1 ∉ sp.Z) (h2 : (I.S.graph.edge ⟨e, h⟩).2 ∉ sp.Z) :
     levelSide sp (I.S.graph.edge ⟨e, h⟩).1 = levelSide sp (I.S.graph.edge ⟨e, h⟩).2 := by
   obtain ⟨h', r1, r2⟩ := dr.pic.regionE_ends he
-  set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
-  set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
+  wr_set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
+  wr_set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
   by_cases hab : a = b
   · rw [hab]
   have hadj : dr.Gx.Adj a b :=
@@ -201,20 +201,20 @@ theorem levelSide_edge {e : ℕ} (he : e ∈ dr.pic.regionE x) (h : e < I.S.grap
 theorem lvx_lt_lv2 : I.lvx < I.lv2 := by
   show x - 1 < 2 * x - 1
   have := I.x_pos
-  omega
+  wr_omega
 
 theorem lv2_succ : I.lv2.1 + 1 = 2 * x := by
   have := I.x_pos
   simp only [lv2]
-  omega
+  wr_omega
 
 theorem mem_regionV_2x {v : ℕ} :
     v ∈ dr.pic.regionV (2 * x) ↔ v ∈ dr.pic.Vout ∨ ∃ o, v ∈ (dr.pic.inside o I.lv2).verts :=
-  dr.pic.mem_regionV (m := 2 * x) (by have := I.x_pos; omega) I.lv2_lt
+  dr.pic.mem_regionV (m := 2 * x) (by have := I.x_pos; wr_omega) I.lv2_lt
 
 theorem mem_regionE_2x {e : ℕ} :
     e ∈ dr.pic.regionE (2 * x) ↔ e ∈ dr.pic.Eout ∨ ∃ o, e ∈ (dr.pic.inside o I.lv2).edges :=
-  dr.pic.mem_regionE (m := 2 * x) (by have := I.x_pos; omega) I.lv2_lt
+  dr.pic.mem_regionE (m := 2 * x) (by have := I.x_pos; wr_omega) I.lv2_lt
 
 variable (dr) in
 /-- The annulus of `o` between `D_x` and `D_{2x}`: its closed level-`2x` inside outside the inner
@@ -287,8 +287,8 @@ theorem preSide_edge {e : ℕ} (he : e ∈ dr.pic.regionE (2 * x)) (h : e < I.S.
     rw [preSide_of_regionV sp r1, preSide_of_regionV sp r2]
     exact levelSide_edge sp hx h h1 h2
   obtain ⟨h', i1, i2⟩ := (dr.pic.inside_sub o I.lv2).1.2 e hE
-  set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
-  set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
+  wr_set a := (I.S.graph.edge ⟨e, h⟩).1 with ha
+  wr_set b := (I.S.graph.edge ⟨e, h⟩).2 with hb
   have i1' : a ∈ (dr.pic.inside o I.lv2).verts := i1
   have i2' : b ∈ (dr.pic.inside o I.lv2).verts := i2
   have hJ : Joins (I.S.graph.edge ⟨e, h⟩) a b := Or.inl ⟨rfl, rfl⟩

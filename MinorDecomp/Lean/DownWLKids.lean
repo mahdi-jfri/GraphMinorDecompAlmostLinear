@@ -161,7 +161,7 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       have hlenB' := hinv_3
       have hh_in : h ∈ S.nodeHalfEdges y := by rw [← hsplit]; simp
       have hh_b := hsll.bounds h (List.mem_cons_self ..)
-      have hh_cap : h < 2 * S.capTE := by omega
+      have hh_cap : h < 2 * S.capTE := by wr_omega
       have hnx : S.hNext.getD h 0 = rest.headD 0 := hsll.tail.head_eq
       have hsll' : ValidSLL (rest.headD 0) S.hNext (2 * S.teNext) rest := by
         have := hsll.tail; rwa [hnx] at this
@@ -176,11 +176,11 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         · have h1 : S.hOpp.getD (2 * S.hEdge.getD h 0) 0 = 2 * S.hEdge.getD h 0 + 1 :=
             hv.2.2.2.2.2.1
           have h2 : S.hNode.getD (2 * S.hEdge.getD h 0 + 1) 0 < S.nodeNext := hv.2.2.1
-          rw [he, h1]; exact ⟨by omega, by omega⟩
+          rw [he, h1]; exact ⟨by wr_omega, by wr_omega⟩
         · have h1 : S.hOpp.getD (2 * S.hEdge.getD h 0 + 1) 0 = 2 * S.hEdge.getD h 0 :=
             hv.2.2.2.2.2.2.1
           have h2 : S.hNode.getD (2 * S.hEdge.getD h 0) 0 < S.nodeNext := hv.1
-          rw [he, h1]; exact ⟨by omega, by omega⟩
+          rw [he, h1]; exact ⟨by wr_omega, by wr_omega⟩
       have hopp_lt := hoc.1
       have hc_lt := hoc.2
       have he_g : S.hEdge[h]'(by rw [hV.len_hEdge]; exact hh_cap) = S.hEdge.getD h 0 :=
@@ -211,7 +211,7 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       have hdone_len : done.length + (rest.length + 1) = (S.nodeHalfEdges y).length := by
         rw [← hsplit]; simp
       have hsel_le := S.length_psSel_le y ps done
-      have hm_lt : (S.psSel y ps done).length < B.length := by omega
+      have hm_lt : (S.psSel y ps done).length < B.length := by wr_omega
       have hsplit' : (done ++ [h]) ++ rest = S.nodeHalfEdges y := by rw [← hsplit]; simp
       sep_apply (bfsAssn_unfold L S)
       sep_step; simp only [List.headD_cons] at *; rw [he_g] at *
@@ -228,7 +228,7 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
           | exact hsll'
           | (rw [hskip]; exact hsel)
           | exact hlenB'
-          | omega
+          | wr_omega
       · -- Another half-edge: read its other end and its flag.
         subst hte
         have hne : S.hEdge.getD h 0 ≠ S.nParEdge.getD y 0 := by assumption
@@ -243,7 +243,7 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
           have hflag : ps.getD (S.hNode.getD (S.hOpp.getD h 0) 0) 0 = 1 := by assumption
           have htake := S.psSel_append_yes y ps done hne hflag
           have hA_b : bufP + B.length < 2 ^ w := by rw [hlenB']; exact hbufP
-          have hm_W : (S.psSel y ps done).length + 1 < 2 ^ w := by omega
+          have hm_W : (S.psSel y ps done).length + 1 < 2 ^ w := by wr_omega
           have hset : (B.set (S.psSel y ps done).length h).take
               (S.psSel y ps done).length.succ = S.psSel y ps (done ++ [h]) := by
             rw [Nat.succ_eq_add_one, take_set_succ' hm_lt, hsel, htake]
@@ -262,7 +262,7 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
             | exact hsll'
             | (rw [hlen_sel]; exact hset)
             | (rw [List.length_set]; exact hlenB')
-            | omega
+            | wr_omega
         · -- Another child: nothing is written.
           have hskip := S.psSel_append_no y ps done (h := h)
             (fun h' => (by assumption : ¬ ps.getD (S.hNode.getD (S.hOpp.getD h 0) 0) 0 = 1) h'.2)
@@ -276,19 +276,19 @@ theorem dwPsKids_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
             | exact hsll'
             | (rw [hskip]; exact hsel)
             | exact hlenB'
-            | omega
+            | wr_omega
   · -- The exit.
     cases rem with
     | cons h rest =>
       have hpos := (hinv_1.bounds h (List.mem_cons_self ..)).1
-      simp only [List.headD_cons] at hcond; omega
+      simp only [List.headD_cons] at hcond; wr_omega
     | nil =>
       have hdone : done = S.nodeHalfEdges y := by simpa using hinv
       subst hdone
       sep_step -- return m
-      all_goals first | rfl | exact hinv_2 | exact hinv_3 | omega
+      all_goals first | rfl | exact hinv_2 | exact hinv_3 | wr_omega
   all_goals first
-    | omega
+    | wr_omega
     | rfl
     | (simp; done)
     | (have h1 := hdll.1.toValidSLL; rwa [hdll.1.head_eq] at h1)

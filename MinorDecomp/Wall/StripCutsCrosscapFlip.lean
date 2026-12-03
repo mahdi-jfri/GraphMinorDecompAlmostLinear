@@ -41,10 +41,10 @@ lemma ccStrip_idxOf_reverse {l : List ℕ} (hnd : l.Nodup) {v : ℕ} (hv : v ∈
   have hlt : l.idxOf v < l.length := List.idxOf_lt_length_iff.mpr hv
   have hrev_nd : l.reverse.Nodup := List.nodup_reverse.mpr hnd
   have hpos : l.length - 1 - l.idxOf v < l.reverse.length := by
-    rw [List.length_reverse]; omega
+    rw [List.length_reverse]; wr_omega
   have hget : l.reverse[l.length - 1 - l.idxOf v]'hpos = v := by
     rw [List.getElem_reverse]
-    have hidx : l.length - 1 - (l.length - 1 - l.idxOf v) = l.idxOf v := by omega
+    have hidx : l.length - 1 - (l.length - 1 - l.idxOf v) = l.idxOf v := by wr_omega
     simp only [hidx, List.getElem_idxOf hlt]
   have hlt2 : l.reverse.idxOf v < l.reverse.length :=
     List.idxOf_lt_length_iff.mpr (List.mem_reverse.mpr hv)
@@ -55,17 +55,17 @@ lemma ccStrip_subSlice_reverse {l : List ℕ} {lo hi : ℕ} (hlo : lo ≤ hi) (h
     subSlice l.reverse (l.length - 1 - hi) (l.length - 1 - lo) = (subSlice l lo hi).reverse := by
   have hlen1 : (subSlice l.reverse (l.length - 1 - hi) (l.length - 1 - lo)).length = hi - lo + 1 := by
     simp only [subSlice, List.length_take, List.length_drop, List.length_reverse]
-    omega
+    wr_omega
   have hlen2 : (subSlice l lo hi).reverse.length = hi - lo + 1 := by
     simp only [List.length_reverse, subSlice, List.length_take, List.length_drop]
-    omega
+    wr_omega
   refine List.ext_getElem (hlen1.trans hlen2.symm) fun k hk1 hk2 => ?_
   have hk : k < hi - lo + 1 := hlen1 ▸ hk1
   simp only [subSlice, List.getElem_reverse, List.getElem_take, List.getElem_drop]
   have hlen3 : ((l.drop lo).take (hi - lo + 1)).length = hi - lo + 1 := by
-    simp only [List.length_take, List.length_drop]; omega
+    simp only [List.length_take, List.length_drop]; wr_omega
   congr 1
-  omega
+  wr_omega
 
 lemma ccStrip_letterFlipSites_length {Ω X Y : List ℕ}
     (hΩ : Ω.Nodup) (hX_nd : X.Nodup) (hY_nd : Y.Nodup)
@@ -105,7 +105,7 @@ private lemma ccStrip_isSegment_of_isSegmentList {Ω L : List ℕ} (h : IsSegmen
   obtain ⟨r, ⟨suf, hrot⟩⟩ := h
   have hlen : L.length ≤ Ω.length := by
     have := congrArg List.length hrot
-    rw [List.length_append, List.length_rotate] at this; omega
+    rw [List.length_append, List.length_rotate] at this; wr_omega
   refine ⟨r, L.length, hlen, ?_⟩
   ext v
   simp only [Set.mem_ofPred_eq]
@@ -113,23 +113,23 @@ private lemma ccStrip_isSegment_of_isSegmentList {Ω L : List ℕ} (h : IsSegmen
   · intro hv
     rcases List.mem_iff_getElem.mp hv with ⟨j, hj, rfl⟩
     refine ⟨j, hj, ?_⟩
-    have hpos : (r + j) % Ω.length < Ω.length := Nat.mod_lt _ (by omega)
+    have hpos : (r + j) % Ω.length < Ω.length := Nat.mod_lt _ (by wr_omega)
     rw [List.getD_eq_getElem _ _ hpos]
-    have hget : (Ω.rotate r)[j]'(by rw [List.length_rotate]; omega) = Ω[(r + j) % Ω.length]'hpos := by
+    have hget : (Ω.rotate r)[j]'(by rw [List.length_rotate]; wr_omega) = Ω[(r + j) % Ω.length]'hpos := by
       rw [List.getElem_rotate]; congr 1; rw [Nat.add_comm]
     rw [← hget]
-    have hpref : (L ++ suf)[j]'(by simp; omega) = L[j]'hj := List.getElem_append_left hj
+    have hpref : (L ++ suf)[j]'(by simp; wr_omega) = L[j]'hj := List.getElem_append_left hj
     rw [← hpref]
     congr 1
     exact hrot.symm
   · rintro ⟨j, hj, rfl⟩
-    have hpos : (r + j) % Ω.length < Ω.length := Nat.mod_lt _ (by omega)
+    have hpos : (r + j) % Ω.length < Ω.length := Nat.mod_lt _ (by wr_omega)
     rw [List.getD_eq_getElem _ _ hpos]
-    have hget : (Ω.rotate r)[j]'(by rw [List.length_rotate]; omega) = Ω[(r + j) % Ω.length]'hpos := by
+    have hget : (Ω.rotate r)[j]'(by rw [List.length_rotate]; wr_omega) = Ω[(r + j) % Ω.length]'hpos := by
       rw [List.getElem_rotate]; congr 1; rw [Nat.add_comm]
     rw [← hget]
-    have hpref : (L ++ suf)[j]'(by simp; omega) = L[j]'hj := List.getElem_append_left hj
-    have hmem : (Ω.rotate r)[j]'(by rw [List.length_rotate]; omega) = L[j]'hj := by
+    have hpref : (L ++ suf)[j]'(by simp; wr_omega) = L[j]'hj := List.getElem_append_left hj
+    have hmem : (Ω.rotate r)[j]'(by rw [List.length_rotate]; wr_omega) = L[j]'hj := by
       rw [← hpref]; congr 1; exact hrot.symm
     rw [hmem]
     exact List.getElem_mem hj
@@ -262,26 +262,26 @@ theorem ccStrip_canonicalLiftTx_block
     {Z : Finset ℕ} {L R_idx : Fin w} (hLR : L < R_idx)
     (hnoZ : ∀ j : Fin w, L ≤ j → j ≤ R_idx → ∀ v ∈ (D.pO j).verts, v ∉ Z) :
     let m := R_idx.1 - L.1 + 1
-    let Q_orig : Transaction := ⟨List.ofFn fun t : Fin m => D.pO ⟨L.1 + t.1, by have := R_idx.2; omega⟩⟩
+    let Q_orig : Transaction := ⟨List.ofFn fun t : Fin m => D.pO ⟨L.1 + t.1, by have := R_idx.2; wr_omega⟩⟩
     let Q := canonicalLiftTx S.graph Z Q_orig
     Q.paths.length = m ∧
     (∀ t : Fin Q.paths.length,
-      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩).verts ∧
-      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩ ∧
-      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩) ∧
+      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩).verts ∧
+      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩ ∧
+      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩) ∧
     IsCrosscapWithSegments (deleteVertsSociety S Z) Q (D.subBankX L R_idx) (D.subBankY L R_idx) := by
   intro m Q_orig Q
   obtain ⟨Q', hQ'len, hQ'props, hQ'cc⟩ := D.block_subtransaction hS hC hLR
     (fun j h1 h2 => hnoZ j (Fin.mk_le_mk.mpr h1) (Fin.mk_le_mk.mpr h2))
   have hQlen : Q.paths.length = m := by simp [Q, canonicalLiftTx, Q_orig, m]
   have hQget : ∀ t : Fin Q.paths.length,
-      Q.paths[t] = canonicalLiftPath S.graph Z (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩) := by
+      Q.paths[t] = canonicalLiftPath S.graph Z (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩) := by
     intro ⟨t, ht⟩
     simp only [Q, canonicalLiftTx, Q_orig, Fin.getElem_fin, List.getElem_map, List.getElem_ofFn]
   have hQprops : ∀ t : Fin Q.paths.length,
-      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩).verts ∧
-      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩ ∧
-      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩ := by
+      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩).verts ∧
+      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩ ∧
+      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩ := by
     intro t
     rw [hQget t]
     exact ⟨rfl, D.hpO_first _, D.hpO_last _⟩
@@ -293,20 +293,20 @@ theorem ccStrip_canonicalLiftTx_block
       have hqt := hQget ⟨t, ht⟩
       simp only [Fin.getElem_fin] at hqt
       rw [hqt]
-      let col : Fin w := ⟨L.1 + t, by have := R_idx.2; omega⟩
+      let col : Fin w := ⟨L.1 + t, by have := R_idx.2; wr_omega⟩
       have hcol_noZ : ∀ v ∈ (D.pO col).verts, v ∉ Z :=
-        hnoZ col (Fin.mk_le_mk.mpr (by omega)) (Fin.mk_le_mk.mpr (by dsimp [m] at hQlen; omega))
+        hnoZ col (Fin.mk_le_mk.mpr (by wr_omega)) (Fin.mk_le_mk.mpr (by dsimp [m] at hQlen; wr_omega))
       exact ⟨canonicalLiftPath_isPathIn (D.hpO_path col).1 hcol_noZ, (D.hpO_path col).2⟩
     · intro i j hne v hvi hvj
       rw [(hQprops i).1] at hvi
       rw [(hQprops j).1] at hvj
       exact Set.disjoint_left.mp
-        (D.hpO_disj _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega))))
+        (D.hpO_disj _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; wr_omega))))
         hvi hvj
     · obtain ⟨A, B, hA, hB, hAB, hends⟩ := hQ'cc.1.2.2
       refine ⟨A, B, hA, hB, hAB, fun q hq => ?_⟩
       rcases List.mem_iff_getElem.mp hq with ⟨t, ht, rfl⟩
-      have ht' : t < Q'.paths.length := by omega
+      have ht' : t < Q'.paths.length := by wr_omega
       have hp1 := hQprops ⟨t, ht⟩
       have hp2 := hQ'props ⟨t, ht'⟩
       simp only [Fin.getElem_fin] at hp1 hp2
@@ -315,9 +315,9 @@ theorem ccStrip_canonicalLiftTx_block
       rw [hfeq, hleq]
       exact hends (Q'.paths[t]'ht') (List.getElem_mem ht')
   obtain ⟨xs, ys, hxs_len, hys_len, hends', hxs_sub, hys_sub⟩ := hQ'cc.2.2.2.2.2.2
-  refine ⟨htx, by omega, hQ'cc.2.2.1, hQ'cc.2.2.2.1, hQ'cc.2.2.2.2.1, hQ'cc.2.2.2.2.2.1,
-    xs, ys, hxs_len.trans (by omega), hys_len.trans (by omega), fun i => ?_, hxs_sub, hys_sub⟩
-  have hi' : i.1 < Q'.paths.length := by omega
+  refine ⟨htx, by wr_omega, hQ'cc.2.2.1, hQ'cc.2.2.2.1, hQ'cc.2.2.2.2.1, hQ'cc.2.2.2.2.2.1,
+    xs, ys, hxs_len.trans (by wr_omega), hys_len.trans (by wr_omega), fun i => ?_, hxs_sub, hys_sub⟩
+  have hi' : i.1 < Q'.paths.length := by wr_omega
   have hp1 := hQprops i
   have hp2 := hQ'props ⟨i.1, hi'⟩
   simp only [Fin.getElem_fin] at hp1 hp2
@@ -457,11 +457,11 @@ theorem ccStripAppendUnmarked_meets {w : ℕ} {p : Program} {f : ℕ}
       have hle_next : ((sites.take (i + 1)).filter pred).length ≤ kept.length :=
         filter_take_len_le sites pred (i + 1)
       have hlt_cur : ((sites.take i).filter pred).length < kept.length := by
-        rw [hcur_next, List.length_append, List.length_singleton] at hle_next; omega
+        rw [hcur_next, List.length_append, List.length_singleton] at hle_next; wr_omega
       have hlen' : old.length = kept.length := hlen
       have hlen_buf : (((sites.take i).filter pred) ++ old.drop ((sites.take i).filter pred).length).length =
           kept.length := by
-        rw [List.length_append, List.length_drop, hlen']; omega
+        rw [List.length_append, List.length_drop, hlen']; wr_omega
       have hset_eq : (((sites.take i).filter pred) ++ old.drop ((sites.take i).filter pred).length).set
           ((sites.take i).filter pred).length (sites[i]'hhi) =
           ((sites.take (i + 1)).filter pred) ++ old.drop ((sites.take (i + 1)).filter pred).length := by
@@ -482,7 +482,7 @@ theorem ccStripAppendUnmarked_meets {w : ℕ} {p : Program} {f : ℕ}
     have hdone : (sites.take sites.length).filter pred = kept := by
       rw [List.take_length]
     sep_run
-    · rw [hdone, show old.drop kept.length = [] from List.drop_eq_nil_of_le (by dsimp [kept, pred]; omega),
+    · rw [hdone, show old.drop kept.length = [] from List.drop_eq_nil_of_le (by dsimp [kept, pred]; wr_omega),
         List.append_nil]
     · rw [hdone]
 
@@ -502,18 +502,18 @@ theorem ccStripBuildFlipSites_meets {w : ℕ} {p : Program}
   have hXY_len : X.length + Y.length ≤ sites.length := by
     have h1 := hflip_len
     simp only [letterFlipSites, List.length_append, List.length_reverse] at h1
-    omega
+    wr_omega
   have hrest_len : (sites.filter fun v => decide (v ∉ X ∧ v ∉ Y)).length =
       sites.length - X.length - Y.length := by
     have h1 := hflip_len
     simp only [letterFlipSites, List.length_append, List.length_reverse] at h1
-    omega
+    wr_omega
   have hblk_eq : ∀ (a k : ℕ), Assn.block a k = ⨆ xs : List ℕ, ⌜xs.length = k⌝ * Assn.list a xs :=
     fun _ _ => rfl
   have hsp_split : Assn.block spFlip sites.length =
       Assn.block spFlip X.length * Assn.block (spFlip + X.length) Y.length *
       Assn.block (spFlip + X.length + Y.length) (sites.length - X.length - Y.length) := by
-    conv_lhs => rw [show sites.length = X.length + (Y.length + (sites.length - X.length - Y.length)) by omega]
+    conv_lhs => rw [show sites.length = X.length + (Y.length + (sites.length - X.length - Y.length)) by wr_omega]
     rw [Assn.block_add, Assn.block_add, Nat.add_assoc, mul_assoc]
   sep_apply hsp_split
   sep_apply hblk_eq yRev Y.length
@@ -588,7 +588,7 @@ theorem ccStripBuildFlipSites_meets {w : ℕ} {p : Program}
   have hsites_m2 : ∀ v ∈ sites, v < m2.length := fun v hv => hm2_len.symm ▸ hvn v hv
   have hxs3_len : xs_3.length = (sites.filter fun v => decide (m2.getD v 0 = 0)).length := by
     rw [hfilt_eq, hrest_len, h_3]
-  have hdst_lt : spFlip + X.length + Y.length + xs_3.length < 2 ^ w := by omega
+  have hdst_lt : spFlip + X.length + Y.length + xs_3.length < 2 ^ w := by wr_omega
   sep_step from (sites, m2, xs_3)
   have hsp_reasm : Assn.list spFlip X * Assn.list (spFlip + X.length) Y.reverse *
       Assn.list (spFlip + X.length + Y.length) (sites.filter fun v => decide (m2.getD v 0 = 0)) =

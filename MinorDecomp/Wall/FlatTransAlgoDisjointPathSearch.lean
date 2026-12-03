@@ -116,6 +116,8 @@ theorem flatFindDisjointPath_meets {w : ℕ} {p : Program} {f fillP searchP pair
     sep_run
     sep_exists ep, o, nb, mx, labelPtr, blockPtr, h, lp, hp, lv, hv, pair, cp,
       src, tgt, work, out, a, b, ([] : List ℕ)
+    -- the `found = 0` branch returns the absence certificate
+    exact fun _ => h_3 hcond
 
 /-- One uniform module returns the selected disjoint extension as a stored path. -/
 def flatDisjointPathMod : Module String :=

@@ -237,7 +237,7 @@ theorem rayEnd_zero {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs P) (hm : 0 �
     have hin' : (P (gap o k)).verts.getD (d.rayEnd hP hm o k) 0 ∈ (d.sph o).ports := by
       simpa [rimS] using hin
     exact (d.cut_opening o k).2.2 _ hlt o hin'
-  · omega
+  · wr_omega
 
 /-- **The segment of a gap radial path at level `0`** runs from its join to its cut. -/
 theorem seg_zero {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs P) (hm : 0 ≤ 3 * n)
@@ -266,11 +266,11 @@ theorem letterChildCylDet_tab_eq {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
     (hch : ∀ k : Fin (d.sph o).cells.length, ∀ a ∈ (d.sph o).cells[k].ports,
       ∀ b ∈ (d.sph o).cells[k].ports, a ≠ b → chord k.1 a b = (((d.sph o).refs k).chord a b).1)
     {Ds : List Cycle}
-    (hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by omega⟩)
+    (hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by wr_omega⟩)
     {coreE : List (List ℕ)}
     (hcoreE : ∀ i : Fin (3 * n), ∀ e < S.graph.m, (coreE.getD i.1 []).getD e 0 = 1 ↔
       ∃ k : Fin (d.sph o).cells.length, onChosenSide (d.sph o).M.toMap
-        ((d.sph o).Γ ⟨i.1, by omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
+        ((d.sph o).Γ ⟨i.1, by wr_omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
         e ∈ (d.sph o).cells[k].edges)
     {holeVMask holeEMask : List ℕ}
     (hhV : ∀ v < S.graph.n, holeVMask.getD v 0 ≠ 0 ↔ v ∈ d.holeV 0 Z₂ side o)

@@ -43,8 +43,8 @@ lemma alFill_set {nn : ℕ} (f : ℕ → ℕ) {i : ℕ} :
   · subst hj; simp
   · simp only [hj, ↓reduceIte]
     by_cases hj' : j < i
-    · simp [hj', show j < i + 1 by omega]
-    · simp [hj', show ¬ j < i + 1 by omega]
+    · simp [hj', show j < i + 1 by wr_omega]
+    · simp [hj', show ¬ j < i + 1 by wr_omega]
 
 lemma alFill_set' {nn : ℕ} (f : ℕ → ℕ) {i c : ℕ} (hc : f i = c) :
     (alFill nn f i).set i c = alFill nn f (i + 1) := by
@@ -61,10 +61,10 @@ lemma alFill_skip {nn : ℕ} {f : ℕ → ℕ} {i : ℕ} (hf : f i = 0) :
   unfold alFill
   refine List.map_congr_left fun j _ => ?_
   by_cases hj : j < i
-  · simp [hj, show j < i + 1 by omega]
+  · simp [hj, show j < i + 1 by wr_omega]
   · by_cases hj' : j = i
     · subst hj'; simp [hf]
-    · simp [hj, show ¬ j < i + 1 by omega]
+    · simp [hj, show ¬ j < i + 1 by wr_omega]
 
 lemma alFill_full (nn : ℕ) (f : ℕ → ℕ) : alFill nn f nn = (List.range nn).map f := by
   unfold alFill
@@ -91,8 +91,8 @@ lemma wsMarks_alZH (L : List ℕ) (r : ℕ) :
   unfold wsMarks
   refine List.map_congr_left fun j hj => ?_
   by_cases h : j < r
-  · simp [alZH, alFB, h, show ¬ r ≤ j by omega]
-  · simp [alZH, alFB, List.mem_range.mp hj, h, show r ≤ j by omega]
+  · simp [alZH, alFB, h, show ¬ r ≤ j by wr_omega]
+  · simp [alZH, alFB, List.mem_range.mp hj, h, show r ≤ j by wr_omega]
 
 /-- The set of a mark array of `X ⊆ {0, …, n - 1}` is `X`. -/
 lemma markSet_wsMarks {n : ℕ} {X : Finset ℕ} (hX : X ⊆ Finset.range n) :
@@ -150,25 +150,25 @@ theorem alMarks_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [Assn.list xm (wsMarks n X₀), Assn.list vl (L ++ vr), Assn.list mA (alFill L.length (alFA L X₀) i),
       Assn.list mB (alFill L.length (alFB r) i), Assn.list mV (alFill L.length alFV i)]⟩
   · have hi : i < L.length := hhi
-    have hget : (L ++ vr)[i]'(by simp; omega) = L.getD i 0 := by
+    have hget : (L ++ vr)[i]'(by simp; wr_omega) = L.getD i 0 := by
       rw [List.getElem_append_left hi, List.getD_eq_getElem _ _ hi]
     have hxn : L.getD i 0 < n := hLn _ (alGetD_mem hi)
     have hxm : (wsMarks n X₀)[L.getD i 0]'(by simp [wsMarks]; exact hxn) = (alFA L X₀) i := by
       rw [getElem_wsMarks]; rfl
-    have hxm' : (L ++ vr)[i]'(by simp; omega) < (wsMarks n X₀).length := by
+    have hxm' : (L ++ vr)[i]'(by simp; wr_omega) < (wsMarks n X₀).length := by
       rw [hget]; simp [wsMarks]; exact hxn
-    have hlA : i < (alFill L.length (alFA L X₀) i).length := by simp; omega
-    have hlB : i < (alFill L.length (alFB r) i).length := by simp; omega
-    have hlV : i < (alFill L.length alFV i).length := by simp; omega
+    have hlA : i < (alFill L.length (alFA L X₀) i).length := by simp; wr_omega
+    have hlB : i < (alFill L.length (alFB r) i).length := by simp; wr_omega
+    have hlV : i < (alFill L.length alFV i).length := by simp; wr_omega
     sep_step
     simp only [hget, hxm, alFill_set (alFA L X₀)]
     sep_step
-    · have h1 : (alFB r) i = 0 := by simp only [alFB]; simp; omega
+    · have h1 : (alFB r) i = 0 := by simp only [alFB]; simp; wr_omega
       rw [alFill_skip h1]
       sep_step
       sep_step
       rw [alFill_set' (c := 1) alFV rfl]
-    · have h1 : (alFB r) i = 1 := by simp only [alFB]; simp; omega
+    · have h1 : (alFB r) i = 1 := by simp only [alFB]; simp; wr_omega
       sep_step
       rw [alFill_set' (alFB r) h1]
       sep_step
@@ -187,26 +187,26 @@ theorem alMarks_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
 
 lemma alAns_length (S As : List ℕ) :
     (1 :: encList S ++ encList As).length = S.length + As.length + 3 := by
-  simp [encList]; omega
+  simp [encList]; wr_omega
 
 lemma alAns_get_S {S As : List ℕ} {i : ℕ} (hi : i < S.length) :
-    (1 :: encList S ++ encList As)[i + 2]'(by rw [alAns_length]; omega) = S[i] := by
-  rw [List.getElem_eq_iff, show i + 2 = i + 1 + 1 by omega]
+    (1 :: encList S ++ encList As)[i + 2]'(by rw [alAns_length]; wr_omega) = S[i] := by
+  rw [List.getElem_eq_iff, show i + 2 = i + 1 + 1 by wr_omega]
   simp only [encList, List.cons_append, List.getElem?_cons_succ]
   rw [List.getElem?_append_left hi, List.getElem?_eq_getElem hi]
 
 lemma alAns_get_len {S As : List ℕ} :
-    (1 :: encList S ++ encList As)[S.length + 2]'(by rw [alAns_length]; omega) = As.length := by
-  rw [List.getElem_eq_iff, show S.length + 2 = S.length + 1 + 1 by omega]
+    (1 :: encList S ++ encList As)[S.length + 2]'(by rw [alAns_length]; wr_omega) = As.length := by
+  rw [List.getElem_eq_iff, show S.length + 2 = S.length + 1 + 1 by wr_omega]
   simp only [encList, List.cons_append, List.getElem?_cons_succ]
   rw [List.getElem?_append_right (le_refl _), Nat.sub_self]
   rfl
 
 lemma alAns_get_A {S As : List ℕ} {j : ℕ} (hj : j < As.length) :
-    (1 :: encList S ++ encList As)[S.length + j + 3]'(by rw [alAns_length]; omega) = As[j] := by
-  rw [List.getElem_eq_iff, show S.length + j + 3 = S.length + j + 1 + 1 + 1 by omega]
+    (1 :: encList S ++ encList As)[S.length + j + 3]'(by rw [alAns_length]; wr_omega) = As[j] := by
+  rw [List.getElem_eq_iff, show S.length + j + 3 = S.length + j + 1 + 1 + 1 by wr_omega]
   simp only [encList, List.cons_append, List.getElem?_cons_succ]
-  rw [List.getElem?_append_right (by omega), show S.length + j + 1 - S.length = j + 1 by omega,
+  rw [List.getElem?_append_right (by wr_omega), show S.length + j + 1 - S.length = j + 1 by wr_omega,
     List.getElem?_cons_succ, List.getElem?_eq_getElem hj]
 
 /-- Read the answer `1 :: encList S ++ encList A_side` of the flow at `fo`: write `|S|` and the
@@ -242,16 +242,16 @@ theorem alOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some a
     Meets w p f ((alOutSpec w).withCost fun x _ =>
       30 * x.2.2.1.length + 30 * x.2.2.2.1.length + 45) := by
   sep_enter ⟨L, vr, S, As, xb, sb⟩ with hS hA hsb hxb hw
-  set g : ℕ → ℕ := fun i => L.getD i 0 with hg
+  wr_set g : ℕ → ℕ := fun i => L.getD i 0 with hg
   have hout1 : (1 :: encList S ++ encList As)[1]'(by simp [encList]) = S.length := by
     simp [encList]
-  have hl1 : 1 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; omega
-  have hlS : S.length + 2 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; omega
+  have hl1 : 1 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; wr_omega
+  have hlS : S.length + 2 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; wr_omega
   sep_step
   rw [hout1] at hsl
   subst hsl
   sep_step
-  rw [alSet_head (by omega), List.map_id]
+  rw [alSet_head (by wr_omega), List.map_id]
   sep_for fun i => ⟨[vl, fo, xo, so, S.length, i, 0, 0], i ≤ S.length, 15 * (S.length - i) +
       (30 * As.length + 25),
     [Assn.list vl (L ++ vr), Assn.list fo (1 :: encList S ++ encList As), Assn.list xo xb,
@@ -259,18 +259,18 @@ theorem alOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some a
   · have hi : i < S.length := hhi
     have hSi : S[i] < L.length := hS _ (List.getElem_mem hi)
     have hfo := alAns_get_S (As := As) hi
-    have hli : i + 2 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; omega
-    have hvl : (L ++ vr)[S[i]]'(by simp; omega) = g S[i] := by
+    have hli : i + 2 < (1 :: encList S ++ encList As).length := by rw [alAns_length]; wr_omega
+    have hvl : (L ++ vr)[S[i]]'(by simp; wr_omega) = g S[i] := by
       rw [List.getElem_append_left hSi]; exact (List.getD_eq_getElem _ _ hSi).symm
     have htk : (S.take (i + 1)).map g = (S.take i).map g ++ [g S[i]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some, List.map_append,
         List.map_singleton]
-    have hlen : (S.length :: (S.take i).map g).length = i + 1 := by simp; omega
-    have hvl' : (1 :: encList S ++ encList As)[i + 2]'(by rw [alAns_length]; omega) <
-        (L ++ vr).length := by rw [hfo]; simp; omega
+    have hlen : (S.length :: (S.take i).map g).length = i + 1 := by simp; wr_omega
+    have hvl' : (1 :: encList S ++ encList As)[i + 2]'(by rw [alAns_length]; wr_omega) <
+        (L ++ vr).length := by rw [hfo]; simp; wr_omega
     sep_step
     simp only [hfo, hvl]
-    have := alPad_set (L := S.length :: (S.take i).map g) (vb := sb) (by rw [hlen]; omega) (g S[i])
+    have := alPad_set (L := S.length :: (S.take i).map g) (vb := sb) (by rw [hlen]; wr_omega) (g S[i])
     rw [hlen] at this
     rw [this, htk, List.cons_append]
   · sep_step
@@ -287,18 +287,18 @@ theorem alOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some a
       have hAj : As[j] < L.length := hA _ (List.getElem_mem hj)
       have hfo := alAns_get_A (S := S) hj
       have hlj : S.length + j + 3 < (1 :: encList S ++ encList As).length := by
-        rw [alAns_length]; omega
-      have hvl : (L ++ vr)[As[j]]'(by simp; omega) = g As[j] := by
+        rw [alAns_length]; wr_omega
+      have hvl : (L ++ vr)[As[j]]'(by simp; wr_omega) = g As[j] := by
         rw [List.getElem_append_left hAj]; exact (List.getD_eq_getElem _ _ hAj).symm
       have htk : (As.take (j + 1)).map g = (As.take j).map g ++ [g As[j]] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hj, Option.toList_some, List.map_append,
           List.map_singleton]
-      have hlen : ((As.take j).map g).length = j := by simp; omega
-      have hvl' : (1 :: encList S ++ encList As)[S.length + j + 3]'(by rw [alAns_length]; omega) <
-          (L ++ vr).length := by rw [hfo]; simp; omega
+      have hlen : ((As.take j).map g).length = j := by simp; wr_omega
+      have hvl' : (1 :: encList S ++ encList As)[S.length + j + 3]'(by rw [alAns_length]; wr_omega) <
+          (L ++ vr).length := by rw [hfo]; simp; wr_omega
       sep_step
       simp only [hfo, hvl]
-      have := alPad_set (L := (As.take j).map g) (vb := xb) (by rw [hlen]; omega) (g As[j])
+      have := alPad_set (L := (As.take j).map g) (vb := xb) (by rw [hlen]; wr_omega) (g As[j])
       rw [hlen] at this
       rw [this, htk]
     · rw [List.take_length]
@@ -328,8 +328,8 @@ theorem alClear_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_for fun i => ⟨[nm, vl, L.length, i], i ≤ L.length, 10 * (L.length - i) + 3,
     [Assn.list nm (alIdx n L i), Assn.list vl (L ++ vr)]⟩
   · have hi : i < L.length := hhi
-    have hget : (L ++ vr)[i]'(by simp; omega) = L[i] := List.getElem_append_left hi
-    have hx : (L ++ vr)[i]'(by simp; omega) < (alIdx n L i).length := by
+    have hget : (L ++ vr)[i]'(by simp; wr_omega) = L[i] := List.getElem_append_left hi
+    have hx : (L ++ vr)[i]'(by simp; wr_omega) < (alIdx n L i).length := by
       rw [hget, length_alIdx]; exact hLn _ (List.getElem_mem hi)
     sep_step
     rw [hget, alIdx_set_clear hL hi]

@@ -91,17 +91,17 @@ theorem gfGenRowTableRN_meets {w : ℕ} {prog : Program}
       gfGenRowTableStepCost inp.k inp.δ)) :
     Meets w prog f ((gfGenRowTableRNSpec w).withCost fun x _ => gfGenRowTableRNCost x.1 x.2.1) := by
   sep_enter ⟨k, δ, rN⟩ with hrN_le htblW hassW hcbW hpUW hpVW hebW htmW homW hnrW hKW
-  set K := k + δ
-  set rTbl := rowTable k δ
-  set specsP := rowSpecsPrefix k δ rN
-  set wordsP := specsP.flatMap RowSpec.encodeFlat
-  have h1w : 1 < 2 ^ w := by omega
+  wr_set K := k + δ
+  wr_set rTbl := rowTable k δ
+  wr_set specsP := rowSpecsPrefix k δ rN
+  wr_set wordsP := specsP.flatMap RowSpec.encodeFlat
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hps_le : (allPairs rN).length ≤ K * K := le_trans (allPairs_length_le rN) (Nat.mul_le_mul hrN_le hrN_le)
-  set allAs := allLists (rN + 1) k
+  wr_set allAs := allLists (rN + 1) k
   have hallAs_len : allAs.length = (rN + 1) ^ k := allLists_length (rN + 1) k
   have hallAs_pos : 0 < allAs.length := by rw [hallAs_len]; exact Nat.pos_of_ne_zero (by positivity)
   have hheadA : allAs[0]'hallAs_pos = List.replicate k 0 := by
-    have hh := allLists_head (base := rN + 1) (len := k) (by omega)
+    have hh := allLists_head (base := rN + 1) (len := k) (by wr_omega)
     rw [head?_eq_getElem?_zero, List.getElem?_eq_getElem hallAs_pos] at hh
     exact Option.some.inj hh
   sep_step from (rN, K * K) -- E := fillPairsP(rN, pairsU, pairsV)
@@ -138,19 +138,19 @@ theorem gfGenRowTableRN_meets {w : ℕ} {prog : Program}
     (fun st => if st.2.1 = 1 then allAs.length - st.1 + 1 else 0)
     from (0, 1, List.replicate k 0)
     with ⟨aIdx, hasA, aL⟩
-  · obtain ⟨ha_lt, ha_eq⟩ := (by assumption : hasA = 1 → ∃ hi : aIdx < allAs.length, aL = allAs[aIdx]'hi) (by omega)
+  · obtain ⟨ha_lt, ha_eq⟩ := (by assumption : hasA = 1 → ∃ hi : aIdx < allAs.length, aL = allAs[aIdx]'hi) (by wr_omega)
     subst ha_eq
     sep_step from (⟨k, δ, rN, aIdx, hrN_le, ha_lt⟩ : RowStepInput)
     · rcases (by assumption : (hasA_1 = 1 ∧ _) ∨ (hasA_1 = 0 ∧ _)) with ⟨rfl, hi, rfl⟩ | ⟨rfl, heq, rfl⟩
-      · simp [show hasA = 1 by omega]; dsimp only [allAs] at hi ⊢; omega
-      · simp [show hasA = 1 by omega]
+      · simp [show hasA = 1 by wr_omega]; dsimp only [allAs] at hi ⊢; wr_omega
+      · simp [show hasA = 1 by wr_omega]
     · rcases (by assumption : (hasA_1 = 1 ∧ _) ∨ (hasA_1 = 0 ∧ _)) with ⟨rfl, hi, rfl⟩ | ⟨rfl, heq, rfl⟩
       · exact fun _ => ⟨hi, rfl⟩
-      · intro h; omega
+      · intro h; wr_omega
     · rcases (by assumption : (hasA_1 = 1 ∧ _) ∨ (hasA_1 = 0 ∧ _)) with ⟨rfl, hi, rfl⟩ | ⟨rfl, heq, rfl⟩
       · intro h; exact absurd rfl h
       · intro _; exact ⟨heq, (allLists_mem_info (List.getElem_mem ha_lt)).1⟩
-  have ⟨ha_eq, ha_len⟩ := (by assumption : hasA ≠ 1 → aIdx = allAs.length ∧ aL.length = k) (by omega)
+  have ⟨ha_eq, ha_len⟩ := (by assumption : hasA ≠ 1 → aIdx = allAs.length ∧ aL.length = k) (by wr_omega)
   subst aIdx
   have hspecs_next : specsP ++ (allAs.take allAs.length).flatMap (rowSpecsForAssign k δ rN hrN_le) =
       rowSpecsPrefix k δ (rN + 1) := by
@@ -173,23 +173,23 @@ theorem gfGenRowTableRN_meets {w : ℕ} {prog : Program}
   · simp [wordsP]
   · simp [specsP, wordsP]
   · unfold gfGenRowTableRNCost gfGenRowTableStepCost
-    have hpow : allAs.length ≤ (K + 1) ^ k := by rw [hallAs_len]; exact Nat.pow_le_pow_left (by omega) k
+    have hpow : allAs.length ≤ (K + 1) ^ k := by rw [hallAs_len]; exact Nat.pow_le_pow_left (by wr_omega) k
     have hfp : gfFillPairsCost rN ≤ gfFillPairsCost K := by
       unfold gfFillPairsCost
       have hsq : rN * rN ≤ K * K := Nat.mul_le_mul hrN_le hrN_le
-      have h40 : 40 * rN * rN ≤ 40 * K * K := by nlinarith
-      omega
+      have h40 : 40 * rN * rN ≤ 40 * K * K := by wr_nlinarith
+      wr_omega
     have hmul : allAs.length * (gfBuildConstBufCost k δ + gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) + gfOdomNextCost k + 90 + 30) ≤
         (K + 1) ^ k * (gfBuildConstBufCost k δ + gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) + gfOdomNextCost k + 120) := by
       have : gfBuildConstBufCost k δ + gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) + gfOdomNextCost k + 90 + 30 =
-          gfBuildConstBufCost k δ + gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) + gfOdomNextCost k + 120 := by omega
+          gfBuildConstBufCost k δ + gfEmitEdgeSubsetsCost (K * K) (2 * K + 2) + gfOdomNextCost k + 120 := by wr_omega
       rw [this]; exact Nat.mul_le_mul_right _ hpow
     dsimp only [K] at hfp hmul ⊢
     have hmulZ : (allAs.length : ℤ) * ((gfBuildConstBufCost k δ : ℤ) + (gfEmitEdgeSubsetsCost ((k + δ) * (k + δ)) (2 * (k + δ) + 2) : ℤ) + (gfOdomNextCost k : ℤ) + 90 + 30) ≤
         ((k + δ + 1 : ℕ) : ℤ) ^ k * ((gfBuildConstBufCost k δ : ℤ) + (gfEmitEdgeSubsetsCost ((k + δ) * (k + δ)) (2 * (k + δ) + 2) : ℤ) + (gfOdomNextCost k : ℤ) + 120) := by
       exact_mod_cast hmul
     have hfpZ : (gfFillPairsCost rN : ℤ) ≤ (gfFillPairsCost (k + δ) : ℤ) := by exact_mod_cast hfp
-    push_cast at hmulZ ⊢; linarith
+    push_cast at hmulZ ⊢; wr_linarith
   · exact fun _ => ⟨hallAs_pos, hheadA.symm⟩
   · exact Nat.mul_le_mul hrN_le hrN_le
 

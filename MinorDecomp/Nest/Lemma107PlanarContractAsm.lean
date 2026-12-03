@@ -92,13 +92,13 @@ theorem planarPictureSpec_mono {w : ℕ} {p : Program} {f : ℕ} {D : ℕ → �
     rw [Assn.iSup_mul]; refine le_iSup_of_le hp ?_
     simp only [mul_assoc]
     refine Assn.pure_mul_le.mpr fun ⟨hargs, hpre, hin, hhp⟩ => ?_
-    have hhp' : hp + planarPictureCost c I + (rem + δ) < 2 ^ w := by omega
+    have hhp' : hp + planarPictureCost c I + (rem + δ) < 2 ^ w := by wr_omega
     refine Assn.le_pure_mul ⟨hargs, hpre, hin, hhp'⟩ ?_
     simp only [← mul_assoc]
-    have hrem : planarPictureCost c' I + rem = planarPictureCost c I + (rem + δ) := by omega
+    have hrem : planarPictureCost c' I + rem = planarPictureCost c I + (rem + δ) := by wr_omega
     rw [hrem, mul_assoc _ ($ (planarPictureCost c I : ℤ)) Assn.gc]
     refine Assn.mul_le_mul_of_le le_rfl ?_
-    have hcz : (planarPictureCost c' I : ℤ) = (planarPictureCost c I : ℤ) + (δ : ℤ) := by omega
+    have hcz : (planarPictureCost c' I : ℤ) = (planarPictureCost c I : ℤ) + (δ : ℤ) := by wr_omega
     rw [hcz, Assn.credits_add]
     exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (Nat.cast_nonneg δ))
   · simp only [planarPictureSpec]
@@ -143,13 +143,13 @@ theorem planarChildrenSpec_mono {w : ℕ} {p : Program} {f : ℕ} {D : ℕ → �
     rw [Assn.iSup_mul]; refine le_iSup_of_le hp ?_
     simp only [mul_assoc]
     refine Assn.pure_mul_le.mpr fun ⟨hargs, hpre, hin, hdr, hasg, hhp⟩ => ?_
-    have hhp' : hp + idx.cost c + (idx.rem + δ) < 2 ^ w := by omega
+    have hhp' : hp + idx.cost c + (idx.rem + δ) < 2 ^ w := by wr_omega
     refine Assn.le_pure_mul ⟨hargs, hpre, hin, hdr, hasg, hhp'⟩ ?_
     simp only [← mul_assoc]
-    have hrem : idx.cost c' + idx.rem = idx.cost c + (idx.rem + δ) := by omega
+    have hrem : idx.cost c' + idx.rem = idx.cost c + (idx.rem + δ) := by wr_omega
     rw [hrem, mul_assoc _ ($ (idx.cost c : ℤ)) Assn.gc]
     refine Assn.mul_le_mul_of_le le_rfl ?_
-    have hcz : (idx.cost c' : ℤ) = (idx.cost c : ℤ) + (δ : ℤ) := by omega
+    have hcz : (idx.cost c' : ℤ) = (idx.cost c : ℤ) + (δ : ℤ) := by wr_omega
     rw [hcz, Assn.credits_add]
     exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (Nat.cast_nonneg δ))
   · simp only [planarChildrenSpec, planarChildrenIdx_withRem_drEnc,

@@ -53,12 +53,12 @@ theorem folioPreserverBound_mono_left {k₁ k₂ : ℕ} (hle : k₁ ≤ k₂) (�
     folioPreserverBound k₁ δ ≤ folioPreserverBound k₂ δ := by
   induction k₂ with
   | zero =>
-    have h0 : k₁ = 0 := by omega
+    have h0 : k₁ = 0 := by wr_omega
     subst h0; exact le_rfl
   | succ m ih =>
     by_cases hlt : k₁ ≤ m
     · exact le_trans (ih hlt) (le_max_left _ _)
-    · have heq : k₁ = m + 1 := by omega
+    · have heq : k₁ = m + 1 := by wr_omega
       subst heq; exact le_rfl
 
 theorem computable_folioPreserverBound :
@@ -120,11 +120,11 @@ private lemma completeGraph_eq_wallCompleteGraph (m : ℕ) :
     | succ k ih =>
       rw [List.range_succ, List.filterMap_append, ih]
       by_cases h : u < k
-      · have hsub : k + 1 - (u + 1) = (k - (u + 1)) + 1 := by omega
+      · have hsub : k + 1 - (u + 1) = (k - (u + 1)) + 1 := by wr_omega
         rw [hsub, List.range_succ, List.map_append]
         simp [h]
-      · have hsub : k + 1 - (u + 1) = 0 := by omega
-        have hsub0 : k - (u + 1) = 0 := by omega
+      · have hsub : k + 1 - (u + 1) = 0 := by wr_omega
+        have hsub0 : k - (u + 1) = 0 := by wr_omega
         rw [hsub, hsub0]; simp [h]
   unfold completeGraph Wall.completeGraph
   congr 1
@@ -177,7 +177,7 @@ private lemma folioVia_idxOf_of_folio_range {G H : Graph} {X : List ℕ} (hnd : 
   have hR_rng_det : R_rng.detail ≤ δ := by
     have heq : R_rng.detail = R.detail := by
       unfold Row.detail; congr 1; ext u; simp [R_rng]
-    omega
+    wr_omega
   have h1 := hfol R_rng hR_rng_det
   rw [Row.map_id_hasModel_iff] at h1
   have hleft : (R.map (fun v => X.idxOf v) (injOn_idxOf_toFinset hnd)).HasModel H ↔
@@ -302,7 +302,7 @@ theorem kps_lemma_6_13 {G : Graph} (hG : G.IsValid) {X : List ℕ} (hnd : X.Nodu
           obtain ⟨D, hD, hw⟩ :=
             minimalPreserver_exists_treeDecomp
               (h := max (folioPreserverBound m δ + 1) (3 * (m + 1) + δ))
-              (le_trans (by omega) (le_max_right _ _)) hmin hnoKh
+              (le_trans (by wr_omega) (le_max_right _ _)) hmin hnoKh
           exact le_trans (minimalPreserver_card_le_of_treeDecomp hmin hD hw)
             (le_trans (le_max_right _ _) (le_max_right _ _))
       have hfol_rng : folio H (Finset.range (m + 1)) δ =

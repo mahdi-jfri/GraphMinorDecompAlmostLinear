@@ -70,12 +70,12 @@ lemma odoVal_lt_prod {xs bs : List ℕ} (hv : OdoValid xs bs) : odoVal xs bs < b
       have hlen' : xs.length = bs.length := by simpa using hlen
       have hsub : odoVal xs bs < bs.prod :=
         ih hlen' (fun i hi => by
-          have := hlt (i + 1) (by simp; omega)
+          have := hlt (i + 1) (by simp; wr_omega)
           exact this)
       simp only [odoVal, List.prod_cons]
       have h1 : (x + 1) * bs.prod ≤ b * bs.prod := Nat.mul_le_mul_right bs.prod hx
       rw [Nat.add_mul, Nat.one_mul] at h1
-      omega
+      wr_omega
 
 lemma odoVal_injective {xs ys bs : List ℕ} (hx : OdoValid xs bs) (hy : OdoValid ys bs)
     (heq : odoVal xs bs = odoVal ys bs) : xs = ys := by
@@ -98,12 +98,12 @@ lemma odoVal_injective {xs ys bs : List ℕ} (hx : OdoValid xs bs) (hy : OdoVali
         have hlx' : xs.length = bs.length := by simpa using hlx
         have hly' : ys.length = bs.length := by simpa using hly
         have hbx' : ∀ i (hi : i < xs.length), xs[i]'hi < bs[i]'(hlx' ▸ hi) := fun i hi => by
-          have := hbx (i + 1) (by simp; omega); exact this
+          have := hbx (i + 1) (by simp; wr_omega); exact this
         have hby' : ∀ i (hi : i < ys.length), ys[i]'hi < bs[i]'(hly' ▸ hi) := fun i hi => by
-          have := hby (i + 1) (by simp; omega); exact this
+          have := hby (i + 1) (by simp; wr_omega); exact this
         have hrx : odoVal xs bs < bs.prod := odoVal_lt_prod ⟨hlx', hbx'⟩
         have hry : odoVal ys bs < bs.prod := odoVal_lt_prod ⟨hly', hby'⟩
-        have hbp : 0 < bs.prod := by omega
+        have hbp : 0 < bs.prod := by wr_omega
         simp only [odoVal] at heq
         have hxy : x = y := by
           have hdiv1 : (x * bs.prod + odoVal xs bs) / bs.prod = x := by
@@ -112,7 +112,7 @@ lemma odoVal_injective {xs ys bs : List ℕ} (hx : OdoValid xs bs) (hy : OdoVali
             rw [Nat.mul_comm, Nat.mul_add_div hbp, Nat.div_eq_of_lt hry, Nat.add_zero]
           rw [← hdiv1, heq, hdiv2]
         subst hxy
-        have htail : odoVal xs bs = odoVal ys bs := by omega
+        have htail : odoVal xs bs = odoVal ys bs := by wr_omega
         congr 1
         exact ih ⟨hlx', hbx'⟩ ⟨hly', hby'⟩ htail
 
@@ -140,7 +140,7 @@ lemma odoDecode_valid {bs : List ℕ} (hbs : ∀ b ∈ bs, 0 < b) {v : ℕ} (hv 
 lemma odoVal_odoDecode {bs : List ℕ} (hbs : ∀ b ∈ bs, 0 < b) {v : ℕ} (hv : v < bs.prod) :
     odoVal (odoDecode v bs) bs = v := by
   induction bs generalizing v with
-  | nil => simp [odoDecode, odoVal] at hv ⊢; omega
+  | nil => simp [odoDecode, odoVal] at hv ⊢; wr_omega
   | cons b bs ih =>
     have hprod : 0 < bs.prod := odoProd_pos fun x hx => hbs x (List.mem_cons_of_mem _ hx)
     have hlt : v % bs.prod < bs.prod := Nat.mod_lt v hprod
@@ -223,7 +223,7 @@ lemma odoStepFrom_spec {xs bs : List ℕ} (hv : OdoValid xs bs) :
   | succ i ih =>
     intro hi hzero
     simp only [odoStepFrom]
-    have hi_lt : i < xs.length := by omega
+    have hi_lt : i < xs.length := by wr_omega
     have hbi_lt : i < bs.length := hv.1 ▸ hi_lt
     rw [List.getD_eq_getElem _ _ hi_lt, List.getD_eq_getElem _ _ hbi_lt]
     by_cases hlt : xs[i]'hi_lt + 1 < bs[i]'hbi_lt
@@ -237,23 +237,23 @@ lemma odoStepFrom_spec {xs bs : List ℕ} (hv : OdoValid xs bs) :
         apply List.ext_getElem (by simp)
         intro j hj _
         simp only [List.getElem_drop, List.getElem_replicate]
-        exact hzero (i + 1 + j) (by simp at hj; omega) (by omega)
+        exact hzero (i + 1 + j) (by simp at hj; wr_omega) (by wr_omega)
       refine ⟨hvalid, fun _ => odoVal_set_inc hv.1 hi_lt hdrop, fun h => by cases h⟩
     · simp only [hlt, ↓reduceIte]
       have hmax : xs[i]'hi_lt + 1 = bs[i]'hbi_lt := by
-        have := hv.2 i hi_lt; omega
+        have := hv.2 i hi_lt; wr_omega
       have hvalid' : OdoValid (xs.set i 0) bs := by
         refine ⟨by simp [hv.1], fun j hj => ?_⟩
         by_cases hji : j = i
-        · subst hji; simp only [List.getElem_set_self]; have := hv.2 j hi_lt; omega
+        · subst hji; simp only [List.getElem_set_self]; have := hv.2 j hi_lt; wr_omega
         · rw [List.getElem_set_ne (Ne.symm hji)]; exact hv.2 j (by simpa using hj)
       have hzero' : ∀ j (hj : j < (xs.set i 0).length), i ≤ j → (xs.set i 0)[j]'hj = 0 := by
         intro j hj hji_le
         by_cases hji : j = i
         · subst hji; simp
         · rw [List.getElem_set_ne (Ne.symm hji)]
-          exact hzero j (by simpa using hj) (by omega)
-      have hih := ih hvalid' (by simp; omega) hzero'
+          exact hzero j (by simpa using hj) (by wr_omega)
+      have hih := ih hvalid' (by simp; wr_omega) hzero'
       have hdrop_prod : (bs.drop i).prod = bs[i]'hbi_lt * (bs.drop (i + 1)).prod := by
         rw [List.drop_eq_getElem_cons hbi_lt, List.prod_cons]
       have hval_rel : odoVal (xs.set i 0) bs + (bs.drop i).prod =
@@ -276,7 +276,7 @@ lemma odoStepFrom_spec {xs bs : List ℕ} (hv : OdoValid xs bs) :
         have h1 : (xs[i]'hi_lt + 1) * (bs.drop (i + 1)).prod = bs[i]'hbi_lt * (bs.drop (i + 1)).prod :=
           congrArg (· * _) hmax
         rw [Nat.add_mul, Nat.one_mul] at h1
-        linarith
+        wr_linarith
       refine ⟨hih.1, fun ht => by rw [hih.2.1 ht, hval_rel], fun hf => ?_⟩
       obtain ⟨hrep, hprod⟩ := hih.2.2 hf
       exact ⟨by simpa using hrep, by rw [← hval_rel, hprod]⟩
@@ -287,7 +287,7 @@ theorem odoNextModel_spec {xs bs : List ℕ} (hv : OdoValid xs bs) :
     (r.1 = true ↔ odoVal xs bs + 1 < bs.prod) ∧
     (r.1 = true → odoVal r.2 bs = odoVal xs bs + 1) ∧
     (r.1 = false → r.2 = List.replicate xs.length 0 ∧ odoVal xs bs + 1 = bs.prod) := by
-  have h := odoStepFrom_spec hv xs.length le_rfl (fun _ h1 h2 => by omega)
+  have h := odoStepFrom_spec hv xs.length le_rfl (fun _ h1 h2 => by wr_omega)
   have hdrop : (bs.drop xs.length).prod = 1 := by
     rw [hv.1, List.drop_length, List.prod_nil]
   rw [hdrop] at h
@@ -302,7 +302,7 @@ theorem odoNextModel_spec {xs bs : List ℕ} (hv : OdoValid xs bs) :
   | false =>
     simp only [Bool.false_eq_true, false_iff, not_lt]
     have := (h.2.2 hr).2
-    omega
+    wr_omega
 
 /-- Word-RAM mixed-radix odometer increment: increments `arr[0..n-1]` under `bounds[0..n-1]`,
 returning `1` if a next tuple exists or `0` on wrap-around to all zeros. -/
@@ -341,34 +341,34 @@ theorem odoNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       (∀ j < q.1, q.2.1.getD j 0 < bs.getD j 0),
       28 * q.1 + 6, [Assn.list a q.2.1, Assn.list b bs]⟩ : SInv))
     (fun q => q.1) from (xs.length, xs, 0) with ⟨i, cur, v⟩
-  · have hi : i - 1 < cur.length := by omega
-    have hbi : i - 1 < bs.length := by have := h.1; omega
+  · have hi : i - 1 < cur.length := by wr_omega
+    have hbi : i - 1 < bs.length := by have := h.1; wr_omega
     have hlt_cur : cur[i - 1]'hi < bs[i - 1]'hbi := by
-      have := hinv_3 (i - 1) (by omega)
+      have := hinv_3 (i - 1) (by wr_omega)
       rwa [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hbi] at this
     have hbs_w : bs[i - 1]'hbi < 2 ^ w := hwords_2_1 _ (List.getElem_mem hbi)
-    have hv_w : cur[i - 1]'hi + 1 < 2 ^ w := by omega
+    have hv_w : cur[i - 1]'hi + 1 < 2 ^ w := by wr_omega
     have hstep_eq : odoStepFrom cur bs i =
         if cur[i - 1]'hi + 1 < bs[i - 1]'hbi then (true, cur.set (i - 1) (cur[i - 1]'hi + 1))
         else odoStepFrom (cur.set (i - 1) 0) bs (i - 1) := by
-      obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
+      obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by wr_omega⟩
       simp only [Nat.add_sub_cancel, odoStepFrom]
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     sep_run
     · -- Branch `v < mem[bounds + i - 1]`: returns `1` (list equality + return value)!
-      have hcond' : cur[i - 1]'hi + 1 < bs[i - 1]'hbi := by omega
+      have hcond' : cur[i - 1]'hi + 1 < bs[i - 1]'hbi := by wr_omega
       rw [← hinv_2, hstep_eq, if_pos hcond']
       simp [hv_1]
-    · have hcond' : cur[i - 1]'hi + 1 < bs[i - 1]'hbi := by omega
+    · have hcond' : cur[i - 1]'hi + 1 < bs[i - 1]'hbi := by wr_omega
       rw [← hinv_2, hstep_eq, if_pos hcond']; rfl
     · -- Branch `v ≥ mem[bounds + i - 1]`: sets cell `i - 1` to `0` and continues!
-      have hcond' : ¬ (cur[i - 1]'hi + 1 < bs[i - 1]'hbi) := by omega
+      have hcond' : ¬ (cur[i - 1]'hi + 1 < bs[i - 1]'hbi) := by wr_omega
       rw [← hinv_2, hstep_eq, if_neg hcond']
     · intro j hj
-      have hne : i - 1 ≠ j := by omega
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_ne hne,
-        ← List.getD_eq_getElem _ _ (by omega)]
-      exact hinv_3 j (by omega)
+      have hne : i - 1 ≠ j := by wr_omega
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_set_ne hne,
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
+      exact hinv_3 j (by wr_omega)
   · -- Loop exits at `i = 0`: returns `0`!
     sep_run
     · have h0 : odoNextModel xs bs = (false, cur) := hinv_2.symm
@@ -406,7 +406,7 @@ private lemma isExtension_append_last {l e : List ℕ} {x : ℕ}
       subst he0
       simp only [List.append_nil]
       rw [show List.replicate _ x ++ [x] = List.replicate (_ + 1) x by rw [List.replicate_succ']]
-      exact isExtension_singleton (by omega)
+      exact isExtension_singleton (by wr_omega)
   | cons a as ih =>
     simp only [List.cons_append] at h ⊢
     cases h with
@@ -444,11 +444,11 @@ private lemma extLe_snoc_append_right {a b : List ℕ} {x y : ℕ}
     by simp [hlen], fun t ht => ?_⟩
   simp only [List.length_append, List.length_singleton] at ht
   by_cases htl : t < a'.length
-  · rw [List.getElem_append_left htl, List.getElem_append_left (by omega)]
+  · rw [List.getElem_append_left htl, List.getElem_append_left (by wr_omega)]
     exact hpw t htl
-  · have ht_eq : t = a'.length := by omega
+  · have ht_eq : t = a'.length := by wr_omega
     subst ht_eq
-    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by wr_omega)]
     simp [hlen, hle]
 
 private lemma extLe_snoc_append_left {a b : List ℕ} {x y : ℕ}
@@ -458,11 +458,11 @@ private lemma extLe_snoc_append_left {a b : List ℕ} {x y : ℕ}
     by simp [hlen], fun t ht => ?_⟩
   simp only [List.length_append, List.length_singleton] at ht
   by_cases htl : t < a'.length
-  · rw [List.getElem_append_left htl, List.getElem_append_left (by omega)]
+  · rw [List.getElem_append_left htl, List.getElem_append_left (by wr_omega)]
     exact hpw t htl
-  · have ht_eq : t = a'.length := by omega
+  · have ht_eq : t = a'.length := by wr_omega
     subst ht_eq
-    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by wr_omega)]
     simp [hlen, hle]
 
 private lemma extLe_snoc_append_both {a b : List ℕ} {x y : ℕ}
@@ -472,11 +472,11 @@ private lemma extLe_snoc_append_both {a b : List ℕ} {x y : ℕ}
     by simp [hlen], fun t ht => ?_⟩
   simp only [List.length_append, List.length_singleton] at ht
   by_cases htl : t < a'.length
-  · rw [List.getElem_append_left htl, List.getElem_append_left (by omega)]
+  · rw [List.getElem_append_left htl, List.getElem_append_left (by wr_omega)]
     exact hpw t htl
-  · have ht_eq : t = a'.length := by omega
+  · have ht_eq : t = a'.length := by wr_omega
     subst ht_eq
-    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right le_rfl, List.getElem_append_right (by wr_omega)]
     simp [hlen, hle]
 
 /-- Exact characterization: `extLeDP a b i j = true ↔ ExtLe (a.take (i + 1)) (b.take (j + 1))`. -/
@@ -504,7 +504,7 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
         · intro hle
           exact ⟨[a.getD 0 0], [b.getD 0 0], isExtension_refl _, isExtension_refl _, rfl,
             fun t ht => by
-              have ht0 : t = 0 := by simp at ht; omega
+              have ht0 : t = 0 := by simp at ht; wr_omega
               subst ht0; exact hle⟩
         · intro hext
           obtain ⟨a', b', ha', hb', hlen, hpw⟩ := hext
@@ -516,7 +516,7 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
           simpa using hpw 0 (by simp [hk₁])
       | succ j' =>
         simp only [extLeDP, Bool.and_eq_true, decide_eq_true_eq]
-        rw [ih (0 + j') (by omega) 0 j' rfl hi (by omega)]
+        rw [ih (0 + j') (by wr_omega) 0 j' rfl hi (by wr_omega)]
         constructor
         · rintro ⟨hle, hprev⟩
           rw [ha_take, List.take_zero, List.nil_append] at hprev ⊢
@@ -532,21 +532,21 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
           simp only [List.nil_append, List.length_replicate, List.length_append] at hlen
           have he2_pos : 0 < e₂.length := by
             by_contra h0
-            have hnil : e₂ = [] := List.eq_nil_of_length_eq_zero (by omega)
+            have hnil : e₂ = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
             have htb : b.take (j' + 1) = [] := isExtension_nil_right (hnil ▸ h2ext)
             have hlen_tb := congrArg List.length htb
-            simp only [List.length_take, List.length_nil, Nat.min_eq_left (by omega : j' + 1 ≤ b.length)] at hlen_tb
-            omega
+            simp only [List.length_take, List.length_nil, Nat.min_eq_left (by wr_omega : j' + 1 ≤ b.length)] at hlen_tb
+            wr_omega
           have hle : a.getD 0 0 ≤ b.getD (j' + 1) 0 := by
-            have h1 := hpw (e₂.length + k₂ - 1) (by simp [hlen]; omega)
+            have h1 := hpw (e₂.length + k₂ - 1) (by simp [hlen]; wr_omega)
             simp only [List.nil_append, List.getElem_replicate,
-              List.getElem_append_right (by omega : e₂.length ≤ e₂.length + k₂ - 1)] at h1
+              List.getElem_append_right (by wr_omega : e₂.length ≤ e₂.length + k₂ - 1)] at h1
             exact h1
           refine ⟨hle, List.replicate e₂.length (a.getD 0 0), e₂, ?_, h2ext, by simp, fun t ht => ?_⟩
           · rw [ha_take, List.take_zero, List.nil_append]
             exact isExtension_singleton he2_pos
           · have ht2 : t < e₂.length := by simpa using ht
-            have h1 := hpw t (by simp; omega)
+            have h1 := hpw t (by simp; wr_omega)
             simp only [List.nil_append, List.getElem_replicate,
               List.getElem_append_left ht2] at h1
             simpa using h1
@@ -554,7 +554,7 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
       cases j with
       | zero =>
         simp only [extLeDP, Bool.and_eq_true, decide_eq_true_eq]
-        rw [ih (i' + 0) (by omega) i' 0 rfl (by omega) hj]
+        rw [ih (i' + 0) (by wr_omega) i' 0 rfl (by wr_omega) hj]
         constructor
         · rintro ⟨hle, hprev⟩
           rw [hb_take, List.take_zero, List.nil_append] at hprev ⊢
@@ -570,28 +570,28 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
           simp only [List.nil_append, List.length_replicate, List.length_append] at hlen
           have he1_pos : 0 < e₁.length := by
             by_contra h0
-            have hnil : e₁ = [] := List.eq_nil_of_length_eq_zero (by omega)
+            have hnil : e₁ = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
             have hta : a.take (i' + 1) = [] := isExtension_nil_right (hnil ▸ h1ext)
             have hlen_ta := congrArg List.length hta
-            simp only [List.length_take, List.length_nil, Nat.min_eq_left (by omega : i' + 1 ≤ a.length)] at hlen_ta
-            omega
+            simp only [List.length_take, List.length_nil, Nat.min_eq_left (by wr_omega : i' + 1 ≤ a.length)] at hlen_ta
+            wr_omega
           have hle : a.getD (i' + 1) 0 ≤ b.getD 0 0 := by
-            have h1 := hpw (e₁.length + k₁ - 1) (by simp [hlen]; omega)
+            have h1 := hpw (e₁.length + k₁ - 1) (by simp [hlen]; wr_omega)
             simp only [List.nil_append, List.getElem_replicate,
-              List.getElem_append_right (by omega : e₁.length ≤ e₁.length + k₁ - 1)] at h1
+              List.getElem_append_right (by wr_omega : e₁.length ≤ e₁.length + k₁ - 1)] at h1
             exact h1
           refine ⟨hle, e₁, List.replicate e₁.length (b.getD 0 0), h1ext, ?_, by simp, fun t ht => ?_⟩
           · rw [hb_take, List.take_zero, List.nil_append]
             exact isExtension_singleton he1_pos
-          · have h1 := hpw t (by simp; omega)
+          · have h1 := hpw t (by simp; wr_omega)
             simp only [List.nil_append, List.getElem_replicate,
               List.getElem_append_left ht] at h1
             simpa using h1
       | succ j' =>
         simp only [extLeDP, Bool.and_eq_true, Bool.or_eq_true, decide_eq_true_eq]
-        rw [ih (i' + (j' + 1)) (by omega) i' (j' + 1) rfl (by omega) hj,
-            ih ((i' + 1) + j') (by omega) (i' + 1) j' rfl hi (by omega),
-            ih (i' + j') (by omega) i' j' rfl (by omega) (by omega)]
+        rw [ih (i' + (j' + 1)) (by wr_omega) i' (j' + 1) rfl (by wr_omega) hj,
+            ih ((i' + 1) + j') (by wr_omega) (i' + 1) j' rfl hi (by wr_omega),
+            ih (i' + j') (by wr_omega) i' j' rfl (by wr_omega) (by wr_omega)]
         constructor
         · rintro ⟨hle, (hup | hleft) | hdiag⟩
           · rw [ha_take, hb_take]; rw [hb_take] at hup
@@ -607,37 +607,37 @@ theorem extLeDP_iff_extLe (a b : List ℕ) :
           obtain ⟨e₂, k₂, hk₂, h2ext, rfl⟩ := isExtension_snoc_elim hb'
           simp only [List.length_append, List.length_replicate] at hlen
           have hle : a.getD (i' + 1) 0 ≤ b.getD (j' + 1) 0 := by
-            have := hpw (e₁.length + k₁ - 1) (by simp; omega)
-            rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega),
+            have := hpw (e₁.length + k₁ - 1) (by simp; wr_omega)
+            rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega),
               List.getElem_replicate, List.getElem_replicate] at this
             exact this
           refine ⟨hle, ?_⟩
           rcases lt_trichotomy k₁ k₂ with hlt | heq | hgt
           · left; left
             refine ⟨e₁, e₂ ++ List.replicate (k₂ - k₁) (b.getD (j' + 1) 0), h1ext, ?_,
-              by simp; omega, fun t ht => ?_⟩
+              by simp; wr_omega, fun t ht => ?_⟩
             · rw [hb_take]
-              exact isExtension_append h2ext (isExtension_singleton (show 0 < k₂ - k₁ by omega))
-            · have h1 := hpw t (by simp; omega)
+              exact isExtension_append h2ext (isExtension_singleton (show 0 < k₂ - k₁ by wr_omega))
+            · have h1 := hpw t (by simp; wr_omega)
               rw [List.getElem_append_left ht] at h1
               by_cases ht2 : t < e₂.length
               · rw [List.getElem_append_left ht2] at h1 ⊢; exact h1
-              · rw [List.getElem_append_right (by omega), List.getElem_replicate] at h1 ⊢; exact h1
+              · rw [List.getElem_append_right (by wr_omega), List.getElem_replicate] at h1 ⊢; exact h1
           · right
-            refine ⟨e₁, e₂, h1ext, h2ext, by omega, fun t ht => ?_⟩
-            have h1 := hpw t (by simp; omega)
-            rwa [List.getElem_append_left ht, List.getElem_append_left (by omega)] at h1
+            refine ⟨e₁, e₂, h1ext, h2ext, by wr_omega, fun t ht => ?_⟩
+            have h1 := hpw t (by simp; wr_omega)
+            rwa [List.getElem_append_left ht, List.getElem_append_left (by wr_omega)] at h1
           · left; right
             refine ⟨e₁ ++ List.replicate (k₁ - k₂) (a.getD (i' + 1) 0), e₂, ?_, h2ext,
-              by simp; omega, fun t ht => ?_⟩
+              by simp; wr_omega, fun t ht => ?_⟩
             · rw [ha_take]
-              exact isExtension_append h1ext (isExtension_singleton (show 0 < k₁ - k₂ by omega))
+              exact isExtension_append h1ext (isExtension_singleton (show 0 < k₁ - k₂ by wr_omega))
             · have ht_len : t < e₁.length + (k₁ - k₂) := by simpa using ht
-              have h1 := hpw t (by simp; omega)
-              rw [List.getElem_append_left (by omega : t < e₂.length)] at h1
+              have h1 := hpw t (by simp; wr_omega)
+              rw [List.getElem_append_left (by wr_omega : t < e₂.length)] at h1
               by_cases ht1 : t < e₁.length
               · rw [List.getElem_append_left ht1] at h1 ⊢; exact h1
-              · rw [List.getElem_append_right (by omega), List.getElem_replicate] at h1 ⊢; exact h1
+              · rw [List.getElem_append_right (by wr_omega), List.getElem_replicate] at h1 ⊢; exact h1
 
 /-- Pure flat DP table for `extLe` after filling the first `r` rows (`0 ≤ r ≤ a.length`)
 and the first `c` entries of row `r` (`0 ≤ c ≤ b.length`). -/
@@ -666,9 +666,9 @@ lemma extLeTable_getElem_filled {a b dp0 : List ℕ} {r c i j : ℕ}
     (extLeTable a b dp0 r c)[i * b.length + j]'(by
       rw [extLeTable_length, hlen]
       have h1 : (i + 1) * b.length ≤ a.length * b.length := Nat.mul_le_mul_right _ hi
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega) =
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega) =
       if extLeDP a b i j then 1 else 0 := by
-  have hb : 0 < b.length := by omega
+  have hb : 0 < b.length := by wr_omega
   have hdiv : (i * b.length + j) / b.length = i := by
     rw [Nat.mul_comm, Nat.mul_add_div hb, Nat.div_eq_of_lt hj, Nat.add_zero]
   have hmod : (i * b.length + j) % b.length = j := by
@@ -683,25 +683,25 @@ lemma extLeTable_row_end (a b dp0 : List ℕ) (r : ℕ) (hb : 0 < b.length) :
   have hm : idx % b.length < b.length := Nat.mod_lt idx hb
   have hiff : (idx / b.length < r ∨ (idx / b.length = r ∧ idx % b.length < b.length)) ↔
       (idx / b.length < r + 1 ∨ (idx / b.length = r + 1 ∧ idx % b.length < 0)) := by
-    omega
+    wr_omega
   simp only [hiff]
 
 lemma extLeTable_set_step {a b dp0 : List ℕ} {r j : ℕ}
     (hlen : dp0.length = a.length * b.length) (hr : r < a.length) (hj : j < b.length) :
     (extLeTable a b dp0 r j).set (r * b.length + j) (if extLeDP a b r j then 1 else 0) =
       extLeTable a b dp0 r (j + 1) := by
-  have hb : 0 < b.length := by omega
+  have hb : 0 < b.length := by wr_omega
   have hpos : r * b.length + j < dp0.length := by
     rw [hlen]
     have h1 : (r + 1) * b.length ≤ a.length * b.length := Nat.mul_le_mul_right _ hr
-    rw [Nat.add_mul, Nat.one_mul] at h1; omega
+    rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
   apply List.ext_getElem (by simp [extLeTable_length])
   intro idx hidx _
   have hidx_dp : idx < dp0.length := by simpa [extLeTable_length] using hidx
   by_cases hEq : idx = r * b.length + j
   · subst hEq
     rw [List.getElem_set_self]
-    exact (extLeTable_getElem_filled hlen hr hj (Or.inr ⟨rfl, by omega⟩)).symm
+    exact (extLeTable_getElem_filled hlen hr hj (Or.inr ⟨rfl, by wr_omega⟩)).symm
   · rw [List.getElem_set_ne (Ne.symm hEq)]
     simp only [extLeTable, List.getElem_map, List.getElem_range]
     have hneq_pair : ¬ (idx / b.length = r ∧ idx % b.length = j) := by
@@ -714,10 +714,10 @@ lemma extLeTable_set_step {a b dp0 : List ℕ} {r j : ℕ}
       constructor
       · rintro (h1 | ⟨h1, h2⟩)
         · exact Or.inl h1
-        · exact Or.inr ⟨h1, by omega⟩
+        · exact Or.inr ⟨h1, by wr_omega⟩
       · rintro (h1 | ⟨h1, h2⟩)
         · exact Or.inl h1
-        · exact Or.inr ⟨h1, by omega⟩
+        · exact Or.inr ⟨h1, by wr_omega⟩
     simp only [hiff]
 
 /-- Inner row fill of `extLe`: fills row `i` (`0 ≤ i < la`) of `dp[0 .. la * lb - 1]`. -/
@@ -770,13 +770,13 @@ theorem extLeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   have hmul_le : (i + 1) * b.length ≤ dp0.length := by
     rw [h]; exact Nat.mul_le_mul_right _ h_1
   have hrow_lt : i * b.length < dp0.length := by
-    rw [Nat.add_mul, Nat.one_mul] at hmul_le; omega
+    rw [Nat.add_mul, Nat.one_mul] at hmul_le; wr_omega
   have hdp_len : (extLeTable a b dp0 i 0).length = dp0.length := extLeTable_length ..
-  have hdp_ne : extLeTable a b dp0 i 0 ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hdp_ne : extLeTable a b dp0 i 0 ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
   have hpdp_end : pdp + dp0.length ≤ 2 ^ w := by
     rw [← hdp_len]
     exact (by assumption : extLeTable a b dp0 i 0 ≠ [] → _) hdp_ne
-  have hrow_w : i * b.length < 2 ^ w := by omega
+  have hrow_w : i * b.length < 2 ^ w := by wr_omega
   sep_run
   sep_for (fun j (t : ℕ × ℕ × ℕ × ℕ) =>
       ⟨[pa, pb, b.length, pdp, i, a[i]'h_1, i * b.length, j, t.1, t.2.1, t.2.2.1, t.2.2.2],
@@ -786,7 +786,7 @@ theorem extLeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   · -- Single cell `(i, j)`:
     have hdp_j : (extLeTable a b dp0 i j).length = dp0.length := extLeTable_length ..
     have hj_pos : i * b.length + j < dp0.length := by
-      rw [Nat.add_mul, Nat.one_mul] at hmul_le; omega
+      rw [Nat.add_mul, Nat.one_mul] at hmul_le; wr_omega
     have hstep_val : ∀ ok : ℕ,
         ok = (if extLeDP a b i j then 1 else 0) →
         (extLeTable a b dp0 i j).set (i * b.length + j) ok = extLeTable a b dp0 i (j + 1) := by
@@ -795,7 +795,7 @@ theorem extLeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     · -- `b[j] < a[i]`: `extLeDP a b i j = false`, `ok = 0`!
       refine hstep_val 0 ?_
       have hnot : ¬ (a.getD i 0 ≤ b.getD j 0) := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
       have hff : extLeDP a b i j = false := by
         cases i <;> cases j <;> simp only [extLeDP, decide_eq_false hnot, Bool.false_and]
       simp [hff]
@@ -803,48 +803,48 @@ theorem extLeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       subst hcond_1 hcond_2
       refine hstep_val 1 ?_
       have hle : a.getD 0 0 ≤ b.getD 0 0 := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
       simp only [extLeDP, hle, decide_true, ↓reduceIte]
     · -- `a[i] ≤ b[j]`, `i = 0`, `j > 0`: `ok = dp[j - 1]`!
       subst hcond_1
-      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
       have hg := extLeTable_getElem_filled (a := a) (b := b) (dp0 := dp0) (r := 0) (c := j' + 1)
-        (i := 0) (j := j') h h_1 (by omega) (Or.inr ⟨rfl, by omega⟩)
+        (i := 0) (j := j') h h_1 (by wr_omega) (Or.inr ⟨rfl, by wr_omega⟩)
       simp only [Nat.zero_mul, Nat.zero_add] at hg
       refine hstep_val _ ?_
       have hle : a.getD 0 0 ≤ b.getD (j' + 1) 0 := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
       rw [hok]
       simp only [extLeDP, hle, decide_true, Bool.true_and, Nat.add_sub_cancel, hg]
     · -- `a[i] ≤ b[j]`, `i > 0`, `j = 0`: `ok = dp[(i - 1) * lb]`!
       subst hcond_2
-      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
+      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by wr_omega⟩
       have hg := extLeTable_getElem_filled (a := a) (b := b) (dp0 := dp0) (r := i' + 1) (c := 0)
-        (i := i') (j := 0) h (by omega) hhi (Or.inl (by omega))
+        (i := i') (j := 0) h (by wr_omega) hhi (Or.inl (by wr_omega))
       have hsub : (i' + 1) * b.length - b.length = i' * b.length := by
         rw [Nat.add_mul, Nat.one_mul, Nat.add_sub_cancel]
       simp only [Nat.add_zero] at hg
       refine hstep_val _ ?_
       have hle : a.getD (i' + 1) 0 ≤ b.getD 0 0 := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
       rw [hok]
       simp only [extLeDP, hle, decide_true, Bool.true_and, hsub, hg]
     · -- `a[i] ≤ b[j]`, `i > 0`, `j > 0`, `u ||| l ||| d ≠ 0`: `ok = 1`!
-      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by wr_omega⟩
+      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
       have hsub : (i' + 1) * b.length - b.length = i' * b.length := by
         rw [Nat.add_mul, Nat.one_mul, Nat.add_sub_cancel]
       have hu_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i') (j := j' + 1) h (by omega) hhi (Or.inl (by omega))
+        (i := i') (j := j' + 1) h (by wr_omega) hhi (Or.inl (by wr_omega))
       have hl_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i' + 1) (j := j') h h_1 (by omega) (Or.inr ⟨rfl, by omega⟩)
+        (i := i' + 1) (j := j') h h_1 (by wr_omega) (Or.inr ⟨rfl, by wr_omega⟩)
       have hd_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i') (j := j') h (by omega) (by omega) (Or.inl (by omega))
+        (i := i') (j := j') h (by wr_omega) (by wr_omega) (Or.inl (by wr_omega))
       refine hstep_val 1 ?_
       have hle : a.getD (i' + 1) 0 ≤ b.getD (j' + 1) 0 := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
-      have hidx_l : (i' + 1) * b.length + (j' + 1) - 1 = (i' + 1) * b.length + j' := by omega
-      have hidx_d : i' * b.length + (j' + 1) - 1 = i' * b.length + j' := by omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
+      have hidx_l : (i' + 1) * b.length + (j' + 1) - 1 = (i' + 1) * b.length + j' := by wr_omega
+      have hidx_d : i' * b.length + (j' + 1) - 1 = i' * b.length + j' := by wr_omega
       rw [hu, hl, hd] at hcond_3
       simp only [hsub, hidx_l, hidx_d] at hcond_3
       rw [hu_v, hl_v, hd_v] at hcond_3
@@ -853,21 +853,21 @@ theorem extLeRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         (simp only [h1, h2, h3, Bool.false_or, Bool.true_or, Bool.false_eq_true, ↓reduceIte] at hcond_3 ⊢;
           try exact absurd hcond_3 (by decide))
     · -- `a[i] ≤ b[j]`, `i > 0`, `j > 0`, `u ||| l ||| d = 0`: `ok = 0`!
-      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by omega⟩
-      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+      obtain ⟨i', rfl⟩ : ∃ i', i = i' + 1 := ⟨i - 1, by wr_omega⟩
+      obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
       have hsub : (i' + 1) * b.length - b.length = i' * b.length := by
         rw [Nat.add_mul, Nat.one_mul, Nat.add_sub_cancel]
       have hu_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i') (j := j' + 1) h (by omega) hhi (Or.inl (by omega))
+        (i := i') (j := j' + 1) h (by wr_omega) hhi (Or.inl (by wr_omega))
       have hl_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i' + 1) (j := j') h h_1 (by omega) (Or.inr ⟨rfl, by omega⟩)
+        (i := i' + 1) (j := j') h h_1 (by wr_omega) (Or.inr ⟨rfl, by wr_omega⟩)
       have hd_v := extLeTable_getElem_filled (dp0 := dp0) (r := i' + 1) (c := j' + 1)
-        (i := i') (j := j') h (by omega) (by omega) (Or.inl (by omega))
+        (i := i') (j := j') h (by wr_omega) (by wr_omega) (Or.inl (by wr_omega))
       refine hstep_val 0 ?_
       have hle : a.getD (i' + 1) 0 ≤ b.getD (j' + 1) 0 := by
-        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; omega
-      have hidx_l : (i' + 1) * b.length + (j' + 1) - 1 = (i' + 1) * b.length + j' := by omega
-      have hidx_d : i' * b.length + (j' + 1) - 1 = i' * b.length + j' := by omega
+        rw [List.getD_eq_getElem _ _ h_1, List.getD_eq_getElem _ _ hhi]; wr_omega
+      have hidx_l : (i' + 1) * b.length + (j' + 1) - 1 = (i' + 1) * b.length + j' := by wr_omega
+      have hidx_d : i' * b.length + (j' + 1) - 1 = i' * b.length + j' := by wr_omega
       rw [hu, hl, hd] at hcond_3
       simp only [hsub, hidx_l, hidx_d] at hcond_3
       rw [hu_v, hl_v, hd_v] at hcond_3
@@ -921,7 +921,7 @@ theorem extLe_meets {w : ℕ} {p : Program} {f rowP : ℕ} {Trow : ℕ → ℕ}
       subst hdp_nil
       sep_run
       · simp only [List.length_nil, Nat.zero_mul, Assn.block_zero, Assn.list_nil, mul_one, one_mul]
-        refine Assn.credits_le_gc ?_; omega
+        refine Assn.credits_le_gc ?_; wr_omega
       · simp [extLe_refl]
     · have ha0 : a = [] := List.eq_nil_of_length_eq_zero hcond
       subst ha0
@@ -929,7 +929,7 @@ theorem extLe_meets {w : ℕ} {p : Program} {f rowP : ℕ} {Trow : ℕ → ℕ}
       subst hdp_nil
       sep_run
       · simp only [List.length_nil, Nat.zero_mul, Assn.block_zero, Assn.list_nil, mul_one, one_mul]
-        refine Assn.credits_le_gc ?_; omega
+        refine Assn.credits_le_gc ?_; wr_omega
       · have hnot : ¬ ExtLe [] b := by
           rintro ⟨a', b', ha', hb', hlen, _⟩
           have ha'0 : a' = [] := isExtension_nil_left ha'
@@ -944,7 +944,7 @@ theorem extLe_meets {w : ℕ} {p : Program} {f rowP : ℕ} {Trow : ℕ → ℕ}
       subst hdp_nil
       sep_run
       · simp only [List.length_nil, Nat.mul_zero, Assn.block_zero, Assn.list_nil, mul_one, one_mul]
-        refine Assn.credits_le_gc ?_; omega
+        refine Assn.credits_le_gc ?_; wr_omega
       · have hnot : ¬ ExtLe a [] := by
           rintro ⟨a', b', ha', hb', hlen, _⟩
           have hb'0 : b' = [] := isExtension_nil_left hb'
@@ -961,28 +961,28 @@ theorem extLe_meets {w : ℕ} {p : Program} {f rowP : ℕ} {Trow : ℕ → ℕ}
           [Assn.list pa a, Assn.list pb b, Assn.list pdp (extLeTable a b dp0 i 0)]⟩
       · have hmul : (a.length - i) * (Trow b.length + 12) =
             (Trow b.length + 12) + (a.length - (i + 1)) * (Trow b.length + 12) := by
-          conv_lhs => rw [show a.length - i = 1 + (a.length - (i + 1)) by omega]
+          conv_lhs => rw [show a.length - i = 1 + (a.length - (i + 1)) by wr_omega]
           rw [Nat.add_mul, Nat.one_mul]
         sep_run
       · have hlast_idx : (a.length - 1) * b.length + (b.length - 1) = a.length * b.length - 1 := by
           have h1 : (a.length - 1) * b.length + b.length = a.length * b.length := by
-            conv_rhs => rw [show a.length = (a.length - 1) + 1 by omega]
+            conv_rhs => rw [show a.length = (a.length - 1) + 1 by wr_omega]
             rw [Nat.add_mul, Nat.one_mul]
-          omega
+          wr_omega
         have hdp_len : (extLeTable a b dp0 a.length 0).length = a.length * b.length := by
           rw [extLeTable_length, h]
-        have hget : (extLeTable a b dp0 a.length 0)[a.length * b.length - 1]'(by omega) =
+        have hget : (extLeTable a b dp0 a.length 0)[a.length * b.length - 1]'(by wr_omega) =
             if extLeDP a b (a.length - 1) (b.length - 1) then 1 else 0 := by
           have hg := extLeTable_getElem_filled (a := a) (b := b) (dp0 := dp0)
             (r := a.length) (c := 0) (i := a.length - 1) (j := b.length - 1)
-            h (by omega) (by omega) (Or.inl (by omega))
+            h (by wr_omega) (by wr_omega) (Or.inl (by wr_omega))
           simpa only [hlast_idx] using hg
-        have hiff := extLeDP_iff_extLe a b (i := a.length - 1) (j := b.length - 1) (by omega) (by omega)
-        rw [show a.length - 1 + 1 = a.length by omega, show b.length - 1 + 1 = b.length by omega,
+        have hiff := extLeDP_iff_extLe a b (i := a.length - 1) (j := b.length - 1) (by wr_omega) (by wr_omega)
+        rw [show a.length - 1 + 1 = a.length by wr_omega, show b.length - 1 + 1 = b.length by wr_omega,
           List.take_length, List.take_length] at hiff
         sep_run
         · refine le_trans (Assn.mul_le_mul_of_le (le_refl _) (Assn.list_le_block hdp_len)) ?_
-          rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+          rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
         · rw [hget]
           by_cases hE : ExtLe a b
           · simp [hE, hiff.mpr hE]
@@ -1103,39 +1103,39 @@ private lemma splitAtFirst_length_eq {xs : List ℕ} {x r : ℕ} (hr : r < xs.le
       simp only [List.getD_cons_zero] at hget
       simp [splitAtFirst, hget]
     | succ r' =>
-      have hne : y ≠ x := by simpa using hpre 0 (by omega)
+      have hne : y ≠ x := by simpa using hpre 0 (by wr_omega)
       simp only [splitAtFirst, hne, ↓reduceIte, List.length_cons]
-      have hrec := ih (r := r') (by simp at hr; omega) (by simpa using hget)
-        (fun j hj => by simpa using hpre (j + 1) (by omega))
-      omega
+      have hrec := ih (r := r') (by simp at hr; wr_omega) (by simpa using hget)
+        (fun j hj => by simpa using hpre (j + 1) (by wr_omega))
+      wr_omega
 
 private lemma splitAtLast_drop_eq {xs : List ℕ} {x r : ℕ} (hr : r < xs.length)
     (hget : xs.getD r 0 = x) (hsuf : ∀ j, r < j → j < xs.length → xs.getD j 0 ≠ x) :
     xs.drop (r + 1) = (splitAtLast x xs).2 := by
   dsimp only [splitAtLast]
-  have hrev_idx : xs.length - 1 - r < xs.reverse.length := by simp; omega
+  have hrev_idx : xs.length - 1 - r < xs.reverse.length := by simp; wr_omega
   have hrev_get : xs.reverse.getD (xs.length - 1 - r) 0 = x := by
     rw [List.getD_eq_getElem _ _ hrev_idx, List.getElem_reverse]
-    have hidx : xs.length - 1 - (xs.length - 1 - r) = r := by omega
+    have hidx : xs.length - 1 - (xs.length - 1 - r) = r := by wr_omega
     simp only [hidx]
     rwa [← List.getD_eq_getElem _ _ hr]
   have hrev_pre : ∀ j < xs.length - 1 - r, xs.reverse.getD j 0 ≠ x := by
     intro j hj
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_reverse,
-      ← List.getD_eq_getElem _ _ (by omega)]
-    exact hsuf (xs.length - 1 - j) (by omega) (by omega)
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_reverse,
+      ← List.getD_eq_getElem _ _ (by wr_omega)]
+    exact hsuf (xs.length - 1 - j) (by wr_omega) (by wr_omega)
   have hlen_eq : xs.length - 1 - r = (splitAtFirst x xs.reverse).1.length :=
     splitAtFirst_length_eq hrev_idx hrev_get hrev_pre
   have hmem : x ∈ xs.reverse := List.mem_reverse.mpr (by rw [← hget, List.getD_eq_getElem _ _ hr]; exact List.getElem_mem hr)
   have hspec := splitAtFirst_spec hmem
   have htake : (splitAtFirst x xs.reverse).1 = xs.reverse.take (xs.length - 1 - r) := by
     conv_rhs => rw [hspec.1]
-    rw [List.append_assoc, List.take_append_of_le_length (by omega), hlen_eq, List.take_length]
-  rw [htake, List.take_reverse, List.reverse_reverse, show xs.length - (xs.length - 1 - r) = r + 1 by omega]
+    rw [List.append_assoc, List.take_append_of_le_length (by wr_omega), hlen_eq, List.take_length]
+  rw [htake, List.take_reverse, List.reverse_reverse, show xs.length - (xs.length - 1 - r) = r + 1 by wr_omega]
 
 private lemma eq_seqMin_of_bounds {xs : List ℕ} {r : ℕ} (hr : r < xs.length)
     (hle : ∀ j < xs.length, xs.getD r 0 ≤ xs.getD j 0) : xs.getD r 0 = seqMin xs := by
-  have hne : xs ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hne : xs ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
   apply le_antisymm
   · obtain ⟨j, hj, hgj⟩ := List.getElem_of_mem (seqMin_mem hne)
     rw [← hgj, ← List.getD_eq_getElem _ _ hj]
@@ -1144,7 +1144,7 @@ private lemma eq_seqMin_of_bounds {xs : List ℕ} {r : ℕ} (hr : r < xs.length)
 
 private lemma eq_seqMax_of_bounds {xs : List ℕ} {r : ℕ} (hr : r < xs.length)
     (hge : ∀ j < xs.length, xs.getD j 0 ≤ xs.getD r 0) : xs.getD r 0 = seqMax xs := by
-  have hne : xs ≠ [] := List.ne_nil_of_length_pos (by omega)
+  have hne : xs ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
   apply le_antisymm
   · exact le_seqMax_of_mem (by rw [List.getD_eq_getElem _ _ hr]; exact List.getElem_mem hr)
   · obtain ⟨j, hj, hgj⟩ := List.getElem_of_mem (seqMax_mem hne)
@@ -1154,7 +1154,7 @@ private lemma eq_seqMax_of_bounds {xs : List ℕ} {r : ℕ} (hr : r < xs.length)
 theorem firstMin_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some firstMin) :
     Meets w p f ((firstMinSpec w).withCost fun x _ => 25 * x.2 + 18) := by
   sep_enter ⟨xs, n⟩
-  have hn_lt : 0 < xs.length := by omega
+  have hn_lt : 0 < xs.length := by wr_omega
   sep_run
   sep_for (fun i (q : ℕ × ℕ × ℕ) =>
       ⟨[a, n, q.1, q.2.1, i, q.2.2],
@@ -1165,39 +1165,39 @@ theorem firstMin_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact le_trans (le_of_lt hcond) (hinv_4 j hji)
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ (by omega)]
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]
     · intro j hj
       exact lt_of_lt_of_le hcond (hinv_4 j hj)
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_4 j hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ (by omega)]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
   · sep_run
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmin_take : (xs.take n).getD best 0 = seqMin (xs.take n) :=
-        eq_seqMin_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMin_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       rwa [hget_take best hinv_2] at hmin_take
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmin_take : (xs.take n).getD best 0 = seqMin (xs.take n) :=
-        eq_seqMin_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMin_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       have hmin : xs.getD best 0 = seqMin (xs.take n) := by rwa [hget_take best hinv_2] at hmin_take
       intro j hj; rw [← hmin, ← hinv_3]; exact hinv_5 j hj
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmin_take : (xs.take n).getD best 0 = seqMin (xs.take n) :=
-        eq_seqMin_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMin_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       have hmin : xs.getD best 0 = seqMin (xs.take n) := by rwa [hget_take best hinv_2] at hmin_take
-      exact splitAtFirst_length_eq (xs := xs.take n) (by omega) hmin_take
-        fun j hj => by rw [hget_take j (by omega), ← hmin, ← hinv_3]; exact ne_of_gt (hinv_5 j hj)
-  · intro j hj; rw [show j = 0 by omega, List.getD_eq_getElem _ _ hn_lt]
+      exact splitAtFirst_length_eq (xs := xs.take n) (by wr_omega) hmin_take
+        fun j hj => by rw [hget_take j (by wr_omega), ← hmin, ← hinv_3]; exact ne_of_gt (hinv_5 j hj)
+  · intro j hj; rw [show j = 0 by wr_omega, List.getD_eq_getElem _ _ hn_lt]
 
 theorem lastMin_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some lastMin) :
     Meets w p f ((lastMinSpec w).withCost fun xs _ => 25 * xs.length + 18) := by
@@ -1212,15 +1212,15 @@ theorem lastMin_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_4 j hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]; wr_omega
     · intro j hj1 hj2
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_5 j hj1 hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]; wr_omega
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
-      · exact le_trans (by omega) (hinv_4 j hji)
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]
+      · exact le_trans (by wr_omega) (hinv_4 j hji)
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]
   · sep_run
     · exact eq_seqMin_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
     · have hmin : xs.getD best 0 = seqMin xs := eq_seqMin_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
@@ -1228,12 +1228,12 @@ theorem lastMin_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     · have hmin : xs.getD best 0 = seqMin xs := eq_seqMin_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
       exact splitAtLast_drop_eq hinv_2 hmin fun j h1 h2 => by
         rw [← hmin, ← hinv_3]; exact ne_of_gt (hinv_5 j h1 h2)
-  · intro j hj; rw [show j = 0 by omega, List.getD_eq_getElem _ _ h]
+  · intro j hj; rw [show j = 0 by wr_omega, List.getD_eq_getElem _ _ h]
 
 theorem firstMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some firstMax) :
     Meets w p f ((firstMaxSpec w).withCost fun x _ => 25 * x.2 + 18) := by
   sep_enter ⟨xs, n⟩
-  have hn_lt : 0 < xs.length := by omega
+  have hn_lt : 0 < xs.length := by wr_omega
   sep_run
   sep_for (fun i (q : ℕ × ℕ × ℕ) =>
       ⟨[a, n, q.1, q.2.1, i, q.2.2],
@@ -1244,39 +1244,39 @@ theorem firstMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact le_trans (hinv_4 j hji) (le_of_lt hcond)
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ (by omega)]
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]
     · intro j hj
       exact lt_of_le_of_lt (hinv_4 j hj) hcond
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_4 j hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ (by omega)]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
   · sep_run
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmax_take : (xs.take n).getD best 0 = seqMax (xs.take n) :=
-        eq_seqMax_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMax_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       rwa [hget_take best hinv_2] at hmax_take
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmax_take : (xs.take n).getD best 0 = seqMax (xs.take n) :=
-        eq_seqMax_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMax_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       have hmax : xs.getD best 0 = seqMax (xs.take n) := by rwa [hget_take best hinv_2] at hmax_take
       intro j hj; rw [← hmax, ← hinv_3]; exact hinv_5 j hj
     · have htl : (xs.take n).length = n := by simp [h_1]
       have hget_take : ∀ j < n, (xs.take n).getD j 0 = xs.getD j 0 := fun j hj => by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hmax_take : (xs.take n).getD best 0 = seqMax (xs.take n) :=
-        eq_seqMax_of_bounds (by omega) fun j hj => by
-          rw [hget_take best hinv_2, hget_take j (by omega), ← hinv_3]; exact hinv_4 j (by omega)
+        eq_seqMax_of_bounds (by wr_omega) fun j hj => by
+          rw [hget_take best hinv_2, hget_take j (by wr_omega), ← hinv_3]; exact hinv_4 j (by wr_omega)
       have hmax : xs.getD best 0 = seqMax (xs.take n) := by rwa [hget_take best hinv_2] at hmax_take
-      exact splitAtFirst_length_eq (xs := xs.take n) (by omega) hmax_take
-        fun j hj => by rw [hget_take j (by omega), ← hmax, ← hinv_3]; exact ne_of_lt (hinv_5 j hj)
-  · intro j hj; rw [show j = 0 by omega, List.getD_eq_getElem _ _ hn_lt]
+      exact splitAtFirst_length_eq (xs := xs.take n) (by wr_omega) hmax_take
+        fun j hj => by rw [hget_take j (by wr_omega), ← hmax, ← hinv_3]; exact ne_of_lt (hinv_5 j hj)
+  · intro j hj; rw [show j = 0 by wr_omega, List.getD_eq_getElem _ _ hn_lt]
 
 theorem lastMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some lastMax) :
     Meets w p f ((lastMaxSpec w).withCost fun xs _ => 25 * xs.length + 18) := by
@@ -1291,15 +1291,15 @@ theorem lastMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_4 j hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]; wr_omega
     · intro j hj1 hj2
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv_5 j hj1 hji
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]; omega
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]; wr_omega
     · intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
-      · exact le_trans (hinv_4 j hji) (by omega)
-      · rw [show j = i by omega, List.getD_eq_getElem _ _ hhi]
+      · exact le_trans (hinv_4 j hji) (by wr_omega)
+      · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ hhi]
   · sep_run
     · exact eq_seqMax_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
     · have hmax : xs.getD best 0 = seqMax xs := eq_seqMax_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
@@ -1307,7 +1307,7 @@ theorem lastMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     · have hmax : xs.getD best 0 = seqMax xs := eq_seqMax_of_bounds hinv_2 (by simpa [hinv_3] using hinv_4)
       exact splitAtLast_drop_eq hinv_2 hmax fun j h1 h2 => by
         rw [← hmax, ← hinv_3]; exact ne_of_lt (hinv_5 j h1 h2)
-  · intro j hj; rw [show j = 0 by omega, List.getD_eq_getElem _ _ h]
+  · intro j hj; rw [show j = 0 by wr_omega, List.getD_eq_getElem _ _ h]
 
 end ExtremaScans
 
@@ -1332,7 +1332,7 @@ lemma typLeftTarget_length_le (xs : List ℕ) (endVal mode : ℕ) :
   induction n with
   | zero =>
     intro l e m hl
-    have h0 : l = [] := List.eq_nil_of_length_eq_zero (by omega)
+    have h0 : l = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     subst h0; simp [typLeftTarget_nil]
   | succ n ih =>
     intro l e m hl
@@ -1345,18 +1345,18 @@ lemma typLeftTarget_length_le (xs : List ℕ) (endVal mode : ℕ) :
         split_ifs
         · simp
         · have hlt := splitAtFirst_fst_length_lt (seqMax_mem (List.cons_ne_nil a rest))
-          have hsub := ih (splitAtFirst (seqMax (a :: rest)) (a :: rest)).1 (seqMax (a :: rest)) 1 (by omega)
-          simp only [typLeftTarget, show (1 : ℕ) ≠ 0 by omega, ↓reduceIte] at hsub
+          have hsub := ih (splitAtFirst (seqMax (a :: rest)) (a :: rest)).1 (seqMax (a :: rest)) 1 (by wr_omega)
+          simp only [typLeftTarget, show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte] at hsub
           simp only [List.length_append, List.length_singleton]
-          omega
+          wr_omega
       · simp only [hm, ↓reduceIte, typicalLeftMax]
         split_ifs
         · simp
         · have hlt := splitAtFirst_fst_length_lt (seqMin_mem (List.cons_ne_nil a rest))
-          have hsub := ih (splitAtFirst (seqMin (a :: rest)) (a :: rest)).1 (seqMin (a :: rest)) 0 (by omega)
+          have hsub := ih (splitAtFirst (seqMin (a :: rest)) (a :: rest)).1 (seqMin (a :: rest)) 0 (by wr_omega)
           simp only [typLeftTarget, ↓reduceIte] at hsub
           simp only [List.length_append, List.length_singleton]
-          omega
+          wr_omega
 
 /-- Helper: `splitAtFirst v l` has `.1 = l.take (splitAtFirst v l).1.length`. -/
 private lemma splitAtFirst_fst_eq_take {v : ℕ} {l : List ℕ} (hv : v ∈ l) :
@@ -1439,12 +1439,12 @@ theorem typLeft_meets {w : ℕ} {p : Program} {f fMin fMax rev : ℕ} {Tscan Tre
         [Assn.list pa xs, Assn.list po q.2.2.2.2.1]⟩ : SInv))
     (fun q => q.1) from (len0, end0, mode0, 0, out0, 0, 0) with ⟨curLen, curEnd, curMode, k, outCur, idx, v⟩
   · have hcur_pos : 0 < curLen := Nat.pos_of_ne_zero hcond
-    have hcur_le : curLen ≤ xs.length := by omega
+    have hcur_le : curLen ≤ xs.length := by wr_omega
     have htake_ne : xs.take curLen ≠ [] := List.ne_nil_of_length_pos (by simp [hcur_le, hcur_pos])
     have hscan_le : Tscan curLen ≤ Tscan len0 := hscan_mono curLen len0 hinv
     have hmul_step : curLen * (Tscan len0 + 50) =
         (Tscan len0 + 50) + (curLen - 1) * (Tscan len0 + 50) := by
-      conv_lhs => rw [show curLen = 1 + (curLen - 1) by omega]
+      conv_lhs => rw [show curLen = 1 + (curLen - 1) by wr_omega]
       rw [Nat.add_mul, Nat.one_mul]
     have hmul_step_z : (curLen : ℤ) * ((Tscan len0 : ℤ) + 50) =
         ((Tscan len0 : ℤ) + 50) + ((curLen - 1 : ℕ) : ℤ) * ((Tscan len0 : ℤ) + 50) := by
@@ -1454,84 +1454,84 @@ theorem typLeft_meets {w : ℕ} {p : Program} {f fMin fMax rev : ℕ} {Tscan Tre
     · sep_step -- idx := fMax(a, len)
       sep_step -- v := mem[a + idx]
       sep_step -- if endVal < v
-      · have hv_eq : xs[idx_1]'(by omega) = seqMax (xs.take curLen) := by
-          rw [← List.getD_eq_getElem _ _ (by omega), hidx_1]; exact h_6
+      · have hv_eq : xs[idx_1]'(by wr_omega) = seqMax (xs.take curLen) := by
+          rw [← List.getD_eq_getElem _ _ (by wr_omega), hidx_1]; exact h_6
         have hmul_dec_z : (idx_1 : ℤ) * ((Tscan len0 : ℤ) + 50) ≤
             ((curLen - 1 : ℕ) : ℤ) * ((Tscan len0 : ℤ) + 50) := by
-          exact_mod_cast Nat.mul_le_mul_right (Tscan len0 + 50) (show idx_1 ≤ curLen - 1 by omega)
+          exact_mod_cast Nat.mul_le_mul_right (Tscan len0 + 50) (show idx_1 ≤ curLen - 1 by wr_omega)
         obtain ⟨a₀, rest₀, htr⟩ := List.exists_cons_of_ne_nil htake_ne
         have hstep_eq : typLeftTarget (xs.take curLen) curEnd 0 =
-            typLeftTarget (xs.take idx_1) (xs[idx_1]'(by omega)) 1 ++ [curEnd] := by
-          simp only [typLeftTarget, ↓reduceIte, show (1 : ℕ) ≠ 0 by omega, htr, typicalLeftMin]
-          rw [← htr, ← hv_eq, ite_eq_right (by omega)]
+            typLeftTarget (xs.take idx_1) (xs[idx_1]'(by wr_omega)) 1 ++ [curEnd] := by
+          simp only [typLeftTarget, ↓reduceIte, show (1 : ℕ) ≠ 0 by wr_omega, htr, typicalLeftMin]
+          rw [← htr, ← hv_eq, ite_eq_right (by wr_omega)]
           have hfst : (splitAtFirst (seqMax (xs.take curLen)) (xs.take curLen)).1 = xs.take idx_1 := by
             rw [splitAtFirst_fst_eq_take (seqMax_mem htake_ne), ← hidx_1, List.take_take,
-              Nat.min_eq_left (by omega)]
+              Nat.min_eq_left (by wr_omega)]
           rw [hv_eq, hfst]
         have hset_take : ((outCur.set k curEnd).take (k + 1)).reverse = curEnd :: (outCur.take k).reverse := by
-          rw [List.take_add_one, List.getElem?_eq_getElem (by simp; omega), List.getElem_set_self,
+          rw [List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega), List.getElem_set_self,
             List.take_set_of_le (le_refl k)]
           simp
         sep_run
         rw [hset_take, ← List.singleton_append, ← List.append_assoc, ← hstep_eq, ← hcond_1, hinv_3]
-      · have hv_eq : xs[idx_1]'(by omega) = seqMax (xs.take curLen) := by
-          rw [← List.getD_eq_getElem _ _ (by omega), hidx_1]; exact h_6
+      · have hv_eq : xs[idx_1]'(by wr_omega) = seqMax (xs.take curLen) := by
+          rw [← List.getD_eq_getElem _ _ (by wr_omega), hidx_1]; exact h_6
         have hnonneg_z : (0 : ℤ) ≤ ((curLen - 1 : ℕ) : ℤ) * ((Tscan len0 : ℤ) + 50) := by positivity
         obtain ⟨a₀, rest₀, htr⟩ := List.exists_cons_of_ne_nil htake_ne
         have hstep_eq : typLeftTarget (xs.take curLen) curEnd 0 = typLeftTarget (xs.take 0) curEnd 0 := by
           simp only [typLeftTarget, ↓reduceIte, List.take_zero, typicalLeftMin, htr]
-          rw [← htr, ← hv_eq, ite_eq_left (by omega)]
+          rw [← htr, ← hv_eq, ite_eq_left (by wr_omega)]
         sep_run
         rw [hcond_1] at hinv_3 ⊢
         rwa [← hstep_eq]
     · sep_step -- idx := fMin(a, len)
       sep_step -- v := mem[a + idx]
       sep_step -- if v < endVal
-      · have hv_eq : xs[idx_1]'(by omega) = seqMin (xs.take curLen) := by
-          rw [← List.getD_eq_getElem _ _ (by omega), hidx_1]; exact h_6
+      · have hv_eq : xs[idx_1]'(by wr_omega) = seqMin (xs.take curLen) := by
+          rw [← List.getD_eq_getElem _ _ (by wr_omega), hidx_1]; exact h_6
         have hmul_dec_z : (idx_1 : ℤ) * ((Tscan len0 : ℤ) + 50) ≤
             ((curLen - 1 : ℕ) : ℤ) * ((Tscan len0 : ℤ) + 50) := by
-          exact_mod_cast Nat.mul_le_mul_right (Tscan len0 + 50) (show idx_1 ≤ curLen - 1 by omega)
+          exact_mod_cast Nat.mul_le_mul_right (Tscan len0 + 50) (show idx_1 ≤ curLen - 1 by wr_omega)
         obtain ⟨a₀, rest₀, htr⟩ := List.exists_cons_of_ne_nil htake_ne
         have hstep_eq : typLeftTarget (xs.take curLen) curEnd curMode =
-            typLeftTarget (xs.take idx_1) (xs[idx_1]'(by omega)) 0 ++ [curEnd] := by
+            typLeftTarget (xs.take idx_1) (xs[idx_1]'(by wr_omega)) 0 ++ [curEnd] := by
           simp only [typLeftTarget, hcond_1, ↓reduceIte, htr, typicalLeftMax]
-          rw [← htr, ← hv_eq, ite_eq_right (by omega)]
+          rw [← htr, ← hv_eq, ite_eq_right (by wr_omega)]
           have hfst : (splitAtFirst (seqMin (xs.take curLen)) (xs.take curLen)).1 = xs.take idx_1 := by
             rw [splitAtFirst_fst_eq_take (seqMin_mem htake_ne), ← hidx_1, List.take_take,
-              Nat.min_eq_left (by omega)]
+              Nat.min_eq_left (by wr_omega)]
           rw [hv_eq, hfst]
         have hset_take : ((outCur.set k curEnd).take (k + 1)).reverse = curEnd :: (outCur.take k).reverse := by
-          rw [List.take_add_one, List.getElem?_eq_getElem (by simp; omega), List.getElem_set_self,
+          rw [List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega), List.getElem_set_self,
             List.take_set_of_le (le_refl k)]
           simp
         sep_run
         rw [hset_take, ← List.singleton_append, ← List.append_assoc, ← hstep_eq, hinv_3]
-      · have hv_eq : xs[idx_1]'(by omega) = seqMin (xs.take curLen) := by
-          rw [← List.getD_eq_getElem _ _ (by omega), hidx_1]; exact h_6
+      · have hv_eq : xs[idx_1]'(by wr_omega) = seqMin (xs.take curLen) := by
+          rw [← List.getD_eq_getElem _ _ (by wr_omega), hidx_1]; exact h_6
         have hnonneg_z : (0 : ℤ) ≤ ((curLen - 1 : ℕ) : ℤ) * ((Tscan len0 : ℤ) + 50) := by positivity
         obtain ⟨a₀, rest₀, htr⟩ := List.exists_cons_of_ne_nil htake_ne
         have hstep_eq : typLeftTarget (xs.take curLen) curEnd curMode =
             typLeftTarget (xs.take 0) curEnd curMode := by
           simp only [typLeftTarget, hcond_1, ↓reduceIte, List.take_zero, typicalLeftMax, htr]
-          rw [← htr, ← hv_eq, ite_eq_left (by omega)]
+          rw [← htr, ← hv_eq, ite_eq_left (by wr_omega)]
         sep_run
         rwa [← hstep_eq]
   · -- Loop exit (`curLen = 0`): push `curEnd`, reverse `out[0..k]`, return `k + 1`!
-    have hk_le : k ≤ len0 := by omega
-    have hk1_w : k + 1 < 2 ^ w := by omega
+    have hk_le : k ≤ len0 := by wr_omega
+    have hk1_w : k + 1 < 2 ^ w := by wr_omega
     have hset_take : ((outCur.set k curEnd).take (k + 1)).reverse = target := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by simp; omega), List.getElem_set_self,
+      rw [List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega), List.getElem_set_self,
         List.take_set_of_le (le_refl k)]
       simp only [Option.toList_some, List.reverse_append, List.reverse_singleton, List.singleton_append]
       rw [List.take_zero, typLeftTarget_nil, List.singleton_append] at hinv_3
       exact hinv_3
     have htake_len : ((outCur.set k curEnd).take (k + 1)).length = k + 1 := by
-      rw [List.length_take, List.length_set, hinv_2]; omega
+      rw [List.length_take, List.length_set, hinv_2]; wr_omega
     have htarget_len : k + 1 = target.length := by
       rw [← hset_take, List.length_reverse, htake_len]
     have hrev_le : Trev ((outCur.set k curEnd).take (k + 1)).length ≤ Trev (len0 + 1) := by
-      rw [htake_len]; exact hrev_mono (k + 1) (len0 + 1) (by omega)
+      rw [htake_len]; exact hrev_mono (k + 1) (len0 + 1) (by wr_omega)
     sep_step
     sep_step
     have hsplit : Assn.list po (outCur.set k curEnd) =
@@ -1544,7 +1544,7 @@ theorem typLeft_meets {w : ℕ} {p : Program} {f fMin fMax rev : ℕ} {Tscan Tre
     refine le_trans (Assn.mul_le_mul_of_le (le_refl _)
       (Assn.list_le_block (show ((outCur.set k curEnd).drop (k + 1)).length = outCap - (k + 1) by
         simp [hinv_2]))) ?_
-    rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+    rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
   · simp [target]
 
 /-- Unified target of `typRight`: `mode = 0` computes `typicalRightMin`, `mode ≠ 0` computes
@@ -1633,11 +1633,11 @@ private theorem typRight_meets_list {w : ℕ} {p : Program} {f copySliceP revP t
     Meets w p f ((typRightSpecList w).withCost fun x _ =>
       Tcs x.2.2.1 + Trev x.2.2.1 + Ttl x.2.2.1 + Trev (x.2.2.1 + 1) + 40) := by
   sep_enter ⟨xs, start, len, endVal, mode, tmpCap, outCap⟩
-  have hslice_len : ((xs.drop start).take len).length = len := by simp; omega
+  have hslice_len : ((xs.drop start).take len).length = len := by simp; wr_omega
   have htmp_split : Assn.list ptmp tmp0 =
       Assn.list ptmp (tmp0.take len) * Assn.list (ptmp + len) (tmp0.drop len) := by
     conv_lhs => rw [← List.take_append_drop len tmp0]
-    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
   sep_apply htmp_split
   sep_step -- copySlice(a, start, tmp, 0, len)
   have htmp_eq : (tmp0.take len).take 0 ++ ((xs.drop start).take len ++ (tmp0.take len).drop (0 + len)) =
@@ -1662,14 +1662,14 @@ private theorem typRight_meets_list {w : ℕ} {p : Program} {f copySliceP revP t
       Assn.list (ptmp + len) (tmp0.drop len) ≤ Assn.block ptmp tmpCap := by
     rw [show ptmp + len = ptmp + ((xs.drop start).take len).reverse.length by simp [hslice_len],
       ← Assn.list_append]
-    exact Assn.list_le_block (by simp [hslice_len]; omega)
+    exact Assn.list_le_block (by simp [hslice_len]; wr_omega)
   sep_step -- _r := rev(out, k)
   sep_apply (show Assn.list po (typLeftTarget (((xs.drop start).take len).reverse.take len) endVal mode).reverse =
       Assn.list po (typRightTarget ((xs.drop start).take len) endVal mode) by rw [hres_eq])
   sep_run
   · rw [mul_comm]
     exact Assn.mul_le_mul_of_le (le_trans (le_of_eq (mul_comm _ _)) htmp_bl)
-      (Assn.credits_le_gc (by rw [hslice_len]; omega))
+      (Assn.credits_le_gc (by rw [hslice_len]; wr_omega))
   · rw [← hres_eq, List.length_reverse]; exact hk
 
 theorem typRight_meets {w : ℕ} {p : Program} {f copySliceP revP typLeftP : ℕ}
@@ -1772,7 +1772,7 @@ private lemma drop_eq_take_drop {xs : List ℕ} {s : ℕ} :
 /-- Helper: `Assn.block p (n + 1)` splits into a first cell `p ↦ y` and `Assn.block (p + 1) n`. -/
 private lemma block_split_first {p k : ℕ} (hk : 0 < k) :
     Assn.block p k = ⨆ y : ℕ, (p ↦ y) * Assn.block (p + 1) (k - 1) := by
-  conv_lhs => rw [show k = (k - 1) + 1 by omega]
+  conv_lhs => rw [show k = (k - 1) + 1 by wr_omega]
   exact Assn.block_succ p (k - 1)
 
 /-- Helper: `typicalSeq xs` is never longer than `xs`. -/
@@ -1783,7 +1783,7 @@ private lemma typicalSeq_length_le_self (xs : List ℕ) : (typicalSeq xs).length
     | dup pre suf x => simp
     | mid pre mid suf x y hne _ =>
       have hpos : 0 < mid.length := List.length_pos_iff.mpr hne
-      simp; omega
+      simp; wr_omega
   have hred : ∀ {a b : List ℕ}, TypicalReduces a b → b.length ≤ a.length := by
     intro a b hr
     induction hr with
@@ -1835,18 +1835,18 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
   have htlB := typLeft_block_meets htl
   sep_enter ⟨xs, tmpCap, outCap⟩
   sep_words
-  have hout0_ne : out0 ≠ [] := by intro h0; subst h0; simp at *; omega
+  have hout0_ne : out0 ≠ [] := by intro h0; subst h0; simp at *; wr_omega
   have hpo_end : po + outCap ≤ 2 ^ w := by
     have h1 : out0 ≠ [] → po + out0.length ≤ 2 ^ w := by assumption
     have := h1 hout0_ne
-    omega
+    wr_omega
   sep_apply (Assn.list_le_block (show out0.length = outCap by assumption))
   sep_step -- if n == 0
   · have hxs0 : xs = [] := List.eq_nil_of_length_eq_zero hcond
     subst hxs0
     sep_run
     simp only [typicalSeq, List.length_nil, Assn.list_nil, one_mul]
-    refine Assn.credits_le_gc ?_; omega
+    refine Assn.credits_le_gc ?_; wr_omega
   · have hpos : 0 < xs.length := Nat.pos_of_ne_zero hcond
     have htake_all : xs.take xs.length = xs := List.take_length
     sep_step -- iMin := fMin(a, n)
@@ -1865,7 +1865,7 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
     · -- Constant sequence: `typicalSeq xs = [seqMin xs]`.
       have hts : typicalSeq xs = [xs[iMin]'hiMin_lt] := by
         rw [typicalSeq_of_pos hpos, ← hm_eq, ← hM_eq, ite_eq_left hcond_1]
-      sep_apply (block_split_first (p := po) (k := outCap) (by omega))
+      sep_apply (block_split_first (p := po) (k := outCap) (by wr_omega))
       sep_step -- mem[out] := m
       sep_apply (show (po ↦ xs[iMin]'hiMin_lt) = Assn.list po (typicalSeq xs) by rw [hts, Assn.list_singleton])
       sep_run
@@ -1873,14 +1873,14 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
       sep_step -- jMax := lMax(a, n)
       have hjMin_ge : iMin ≤ jMin := by
         by_contra hlt
-        have := h_7 jMin (by rw [htake_all, ← hiMin_eq]; omega)
+        have := h_7 jMin (by rw [htake_all, ← hiMin_eq]; wr_omega)
         rw [htake_all, h_12] at this
-        omega
+        wr_omega
       have hjMax_ge : iMax ≤ jMax := by
         by_contra hlt
-        have := h_10 jMax (by rw [htake_all, ← hiMax_eq]; omega)
+        have := h_10 jMax (by rw [htake_all, ← hiMax_eq]; wr_omega)
         rw [htake_all, h_16] at this
-        omega
+        wr_omega
       have hLm : (splitAtFirst (seqMin xs) xs).1 = xs.take iMin := by
         rw [hiMin_eq]; exact splitAtFirst_fst_eq_take (seqMin_mem (List.ne_nil_of_length_pos hpos))
       have hLM : (splitAtFirst (seqMax xs) xs).1 = xs.take iMax := by
@@ -1893,10 +1893,10 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
         rw [← h_14]; simp
       have hRM_len : (splitAtLast (seqMax xs) xs).2.length = xs.length - (jMax + 1) := by
         rw [← h_18]; simp
-      have htl_iMin : Ttl iMin ≤ Ttl xs.length := htl_mono _ _ (by omega)
-      have htl_iMax : Ttl iMax ≤ Ttl xs.length := htl_mono _ _ (by omega)
-      have htr_rMin : Ttr (xs.length - (jMin + 1)) ≤ Ttr xs.length := htr_mono _ _ (by omega)
-      have htr_rMax : Ttr (xs.length - (jMax + 1)) ≤ Ttr xs.length := htr_mono _ _ (by omega)
+      have htl_iMin : Ttl iMin ≤ Ttl xs.length := htl_mono _ _ (by wr_omega)
+      have htl_iMax : Ttl iMax ≤ Ttl xs.length := htl_mono _ _ (by wr_omega)
+      have htr_rMin : Ttr (xs.length - (jMin + 1)) ≤ Ttr xs.length := htr_mono _ _ (by wr_omega)
+      have htr_rMax : Ttr (xs.length - (jMax + 1)) ≤ Ttr xs.length := htr_mono _ _ (by wr_omega)
       have hts_len : (typicalSeq xs).length ≤ xs.length := typicalSeq_length_le_self xs
       sep_step; sep_step; sep_step; sep_step
       subst hrMinLen; subst hrMaxLen
@@ -1910,11 +1910,11 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             dsimp only
             rw [ite_eq_right (by rw [← hm_eq, ← hM_eq]; exact hcond_1),
               ite_eq_left (by rw [← hiMin_eq, ← hiMax_eq]; exact hcond_2),
-              ite_eq_left (by rw [hRM_len, hRm_len]; omega),
+              ite_eq_left (by rw [hRM_len, hRm_len]; wr_omega),
               hLm, hRM, ← hm_eq, ← hM_eq]
             simp [typLeftTarget, typRightTarget]
           sep_step -- k1 := typLeftP(a, iMin, m, 0, out)
-          have hpo_k1 : po + k1 < 2 ^ w := by omega
+          have hpo_k1 : po + k1 < 2 ^ w := by wr_omega
           sep_step -- k2 := typRightP(a, rMaxStart, rMaxLen, M, 1, tmp, out + k1)
           have hsum_eq : k1 + k2 = (typicalSeq xs).length := by
             rw [hts, List.length_append, ← hk1, ← hk2]
@@ -1923,8 +1923,8 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
               Assn.list po (typicalSeq xs) by rw [hts, Assn.list_append, ← hk1])
           sep_apply (show Assn.block (po + k1 + k2) (outCap - k1 - k2) =
               Assn.block (po + (typicalSeq xs).length) (outCap - (typicalSeq xs).length) by
-            rw [show po + k1 + k2 = po + (typicalSeq xs).length by omega,
-              show outCap - k1 - k2 = outCap - (typicalSeq xs).length by omega])
+            rw [show po + k1 + k2 = po + (typicalSeq xs).length by wr_omega,
+              show outCap - k1 - k2 = outCap - (typicalSeq xs).length by wr_omega])
           sep_run
         · -- Case 2: `typicalLeftMin Lm m ++ [M] ++ typicalRightMin m Rm`
           have hts : typicalSeq xs =
@@ -1935,16 +1935,16 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             dsimp only
             rw [ite_eq_right (by rw [← hm_eq, ← hM_eq]; exact hcond_1),
               ite_eq_left (by rw [← hiMin_eq, ← hiMax_eq]; exact hcond_2),
-              ite_eq_right (by rw [hRM_len, hRm_len]; omega),
+              ite_eq_right (by rw [hRM_len, hRm_len]; wr_omega),
               hLm, hRm, ← hm_eq, ← hM_eq]
             simp [typLeftTarget, typRightTarget]
           sep_step -- k1 := typLeftP(a, iMin, m, 0, out)
-          have hpo_k1 : po + k1 + 1 < 2 ^ w := by omega
-          sep_apply (block_split_first (p := po + k1) (k := outCap - k1) (by omega))
+          have hpo_k1 : po + k1 + 1 < 2 ^ w := by wr_omega
+          sep_apply (block_split_first (p := po + k1) (k := outCap - k1) (by wr_omega))
           sep_step -- mem[out + k1] := M
           sep_step -- k2 := typRightP(a, rMinStart, rMinLen, m, 0, tmp, out + k1 + 1)
           have hsum_eq : k1 + 1 + k2 = (typicalSeq xs).length := by
-            rw [hts]; simp [List.length_append, ← hk1, ← hk2]; omega
+            rw [hts]; simp [List.length_append, ← hk1, ← hk2]; wr_omega
           sep_apply (show Assn.list po (typLeftTarget (xs.take iMin) (xs[iMin]'hiMin_lt) 0) *
               (po + k1 ↦ xs[iMax]'hiMax_lt) =
               Assn.list po (typLeftTarget (xs.take iMin) (xs[iMin]'hiMin_lt) 0 ++ [xs[iMax]'hiMax_lt]) by
@@ -1955,8 +1955,8 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             conv_rhs => rw [hts, Assn.list_append, List.length_append, List.length_singleton, ← hk1, ← Nat.add_assoc])
           sep_apply (show Assn.block (po + k1 + 1 + k2) (outCap - k1 - 1 - k2) =
               Assn.block (po + (typicalSeq xs).length) (outCap - (typicalSeq xs).length) by
-            rw [show po + k1 + 1 + k2 = po + (typicalSeq xs).length by omega,
-              show outCap - k1 - 1 - k2 = outCap - (typicalSeq xs).length by omega])
+            rw [show po + k1 + 1 + k2 = po + (typicalSeq xs).length by wr_omega,
+              show outCap - k1 - 1 - k2 = outCap - (typicalSeq xs).length by wr_omega])
           sep_run
       · sep_step -- if rMinLen < rMaxLen
         · -- Case 3: `typicalLeftMax LM M ++ typicalRightMin m Rm`
@@ -1966,12 +1966,12 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             rw [typicalSeq_of_pos hpos]
             dsimp only
             rw [ite_eq_right (by rw [← hm_eq, ← hM_eq]; exact hcond_1),
-              ite_eq_right (by rw [← hiMin_eq, ← hiMax_eq]; omega),
-              ite_eq_left (by rw [hRM_len, hRm_len]; omega),
+              ite_eq_right (by rw [← hiMin_eq, ← hiMax_eq]; wr_omega),
+              ite_eq_left (by rw [hRM_len, hRm_len]; wr_omega),
               hLM, hRm, ← hm_eq, ← hM_eq]
             simp [typLeftTarget, typRightTarget]
           sep_step -- k1 := typLeftP(a, iMax, M, 1, out)
-          have hpo_k1 : po + k1 < 2 ^ w := by omega
+          have hpo_k1 : po + k1 < 2 ^ w := by wr_omega
           sep_step -- k2 := typRightP(a, rMinStart, rMinLen, m, 0, tmp, out + k1)
           have hsum_eq : k1 + k2 = (typicalSeq xs).length := by
             rw [hts, List.length_append, ← hk1, ← hk2]
@@ -1980,8 +1980,8 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
               Assn.list po (typicalSeq xs) by rw [hts, Assn.list_append, ← hk1])
           sep_apply (show Assn.block (po + k1 + k2) (outCap - k1 - k2) =
               Assn.block (po + (typicalSeq xs).length) (outCap - (typicalSeq xs).length) by
-            rw [show po + k1 + k2 = po + (typicalSeq xs).length by omega,
-              show outCap - k1 - k2 = outCap - (typicalSeq xs).length by omega])
+            rw [show po + k1 + k2 = po + (typicalSeq xs).length by wr_omega,
+              show outCap - k1 - k2 = outCap - (typicalSeq xs).length by wr_omega])
           sep_run
         · -- Case 4: `typicalLeftMax LM M ++ [m] ++ typicalRightMax M RM`
           have hts : typicalSeq xs =
@@ -1991,17 +1991,17 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             rw [typicalSeq_of_pos hpos]
             dsimp only
             rw [ite_eq_right (by rw [← hm_eq, ← hM_eq]; exact hcond_1),
-              ite_eq_right (by rw [← hiMin_eq, ← hiMax_eq]; omega),
-              ite_eq_right (by rw [hRM_len, hRm_len]; omega),
+              ite_eq_right (by rw [← hiMin_eq, ← hiMax_eq]; wr_omega),
+              ite_eq_right (by rw [hRM_len, hRm_len]; wr_omega),
               hLM, hRM, ← hm_eq, ← hM_eq]
             simp [typLeftTarget, typRightTarget]
           sep_step -- k1 := typLeftP(a, iMax, M, 1, out)
-          have hpo_k1 : po + k1 + 1 < 2 ^ w := by omega
-          sep_apply (block_split_first (p := po + k1) (k := outCap - k1) (by omega))
+          have hpo_k1 : po + k1 + 1 < 2 ^ w := by wr_omega
+          sep_apply (block_split_first (p := po + k1) (k := outCap - k1) (by wr_omega))
           sep_step -- mem[out + k1] := m
           sep_step -- k2 := typRightP(a, rMaxStart, rMaxLen, M, 1, tmp, out + k1 + 1)
           have hsum_eq : k1 + 1 + k2 = (typicalSeq xs).length := by
-            rw [hts]; simp [List.length_append, ← hk1, ← hk2]; omega
+            rw [hts]; simp [List.length_append, ← hk1, ← hk2]; wr_omega
           sep_apply (show Assn.list po (typLeftTarget (xs.take iMax) (xs[iMax]'hiMax_lt) 1) *
               (po + k1 ↦ xs[iMin]'hiMin_lt) =
               Assn.list po (typLeftTarget (xs.take iMax) (xs[iMax]'hiMax_lt) 1 ++ [xs[iMin]'hiMin_lt]) by
@@ -2012,8 +2012,8 @@ private theorem typSeq_meets_list {w : ℕ} {p : Program} {f fMin lMin fMax lMax
             conv_rhs => rw [hts, Assn.list_append, List.length_append, List.length_singleton, ← hk1, ← Nat.add_assoc])
           sep_apply (show Assn.block (po + k1 + 1 + k2) (outCap - k1 - 1 - k2) =
               Assn.block (po + (typicalSeq xs).length) (outCap - (typicalSeq xs).length) by
-            rw [show po + k1 + 1 + k2 = po + (typicalSeq xs).length by omega,
-              show outCap - k1 - 1 - k2 = outCap - (typicalSeq xs).length by omega])
+            rw [show po + k1 + 1 + k2 = po + (typicalSeq xs).length by wr_omega,
+              show outCap - k1 - 1 - k2 = outCap - (typicalSeq xs).length by wr_omega])
           sep_run
 
 theorem typSeq_meets {w : ℕ} {p : Program} {f fMin lMin fMax lMax typLeftP typRightP : ℕ}
@@ -2097,9 +2097,9 @@ lemma simSumPathAux_length_le {s t : List ℕ} {bound i j : ℕ} {steps tail : L
     simp only [simSumPathAux] at h
     split_ifs at h <;> try cases h
     · simp
-    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; omega
-    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; omega
-    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; omega
+    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; wr_omega
+    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; wr_omega
+    · simp only [Option.map_eq_some_iff] at h; rcases h with ⟨t', ht', rfl⟩; have := ih ht'; simp; wr_omega
 
 lemma simSumPathModel_length_le {s t steps c : List ℕ} {bound : ℕ}
     (h : simSumPathModel s t steps bound = some c) :
@@ -2109,7 +2109,7 @@ lemma simSumPathModel_length_le {s t steps c : List ℕ} {bound : ℕ}
   · simp only [Option.map_eq_some_iff] at h
     rcases h with ⟨tail, htail, rfl⟩
     have := simSumPathAux_length_le htail
-    simp; omega
+    simp; wr_omega
 
 lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
     ∀ {steps i j tail}, i < s.length → j < t.length →
@@ -2125,9 +2125,9 @@ lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
     split_ifs at h with hend
     · simp only [Option.some.injEq] at h; subst h
       have hs : s.drop i = [s[i]'hi] := by
-        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by wr_omega)]
       have ht : t.drop j = [t[j]'hj] := by
-        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by wr_omega)]
       rw [hs, ht, rawSeqSums, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
       simp
   | cons d rest ih =>
@@ -2137,9 +2137,9 @@ lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
     · simp only [hend, and_self, ↓reduceIte, Option.some.injEq] at h
       subst h
       have hs : s.drop i = [s[i]'hi] := by
-        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by wr_omega)]
       have ht : t.drop j = [t[j]'hj] := by
-        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by wr_omega)]
       rw [hs, ht, rawSeqSums, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
       simp
     · simp only [hend, ↓reduceIte] at h
@@ -2156,7 +2156,7 @@ lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
           · rw [hs_cons, ht_cons]
             cases hs1 : s.drop (i + 1) with
             | nil =>
-              have := congrArg List.length hs1; simp at this; omega
+              have := congrArg List.length hs1; simp at this; wr_omega
             | cons x' xs' =>
               rw [hs1] at hmem
               cases ht1 : t.drop (j + 1) with
@@ -2181,7 +2181,7 @@ lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
             · rw [hs_cons, ht_cons]
               cases ht1 : t.drop (j + 1) with
               | nil =>
-                have := congrArg List.length ht1; simp at this; omega
+                have := congrArg List.length ht1; simp at this; wr_omega
               | cons y' ys' =>
                 rw [ht1] at hmem
                 cases hs1 : s.drop (i + 1) with
@@ -2203,10 +2203,10 @@ lemma simSumPathAux_sound {s t : List ℕ} {bound : ℕ} :
             refine ⟨?_, fun x hx => ?_⟩
             · rw [hs_cons, ht_cons]
               cases hs1 : s.drop (i + 1) with
-              | nil => have := congrArg List.length hs1; simp at this; omega
+              | nil => have := congrArg List.length hs1; simp at this; wr_omega
               | cons x' xs' =>
                 cases ht1 : t.drop (j + 1) with
-                | nil => have := congrArg List.length ht1; simp at this; omega
+                | nil => have := congrArg List.length ht1; simp at this; wr_omega
                 | cons y' ys' =>
                   rw [hs1, ht1] at hmem
                   rw [rawSeqSums]
@@ -2243,11 +2243,11 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
   induction n with
   | zero =>
     intro i j c hn hi hj hmem hbd
-    have hend : i + 1 = s.length ∧ j + 1 = t.length := by omega
+    have hend : i + 1 = s.length ∧ j + 1 = t.length := by wr_omega
     have hs : s.drop i = [s[i]'hi] := by
-      rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by omega)]
+      rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by wr_omega)]
     have ht : t.drop j = [t[j]'hj] := by
-      rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by omega)]
+      rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by wr_omega)]
     rw [hs, ht, rawSeqSums, List.mem_singleton] at hmem
     refine ⟨[], [], ?_, rfl, fun _ h => absurd h List.not_mem_nil, ?_⟩
     · rw [hmem, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
@@ -2256,12 +2256,12 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
     intro i j c hn hi hj hmem hbd
     by_cases hend : i + 1 = s.length ∧ j + 1 = t.length
     · have hs : s.drop i = [s[i]'hi] := by
-        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hi, List.drop_eq_nil_of_le (by wr_omega)]
       have ht : t.drop j = [t[j]'hj] := by
-        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by omega)]
+        rw [List.drop_eq_getElem_cons hj, List.drop_eq_nil_of_le (by wr_omega)]
       rw [hs, ht, rawSeqSums, List.mem_singleton] at hmem
       · refine ⟨[], List.replicate (n + 1) 0, ?_, by simp, fun d hd => by
-          simp only [List.mem_replicate] at hd; omega, ?_⟩
+          simp only [List.mem_replicate] at hd; wr_omega, ?_⟩
         · rw [hmem, List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
         · rw [List.replicate_succ]; simp [simSumPathAux, hend]
     · have hs_cons : s.drop i = s[i]'hi :: s.drop (i + 1) := List.drop_eq_getElem_cons hi
@@ -2270,10 +2270,10 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
       cases hs1 : s.drop (i + 1) with
       | nil =>
         have hi_end : i + 1 = s.length := by
-          have := congrArg List.length hs1; simp at this; omega
-        have hj_lt : j + 1 < t.length := by omega
+          have := congrArg List.length hs1; simp at this; wr_omega
+        have hj_lt : j + 1 < t.length := by wr_omega
         cases ht1 : t.drop (j + 1) with
-        | nil => have := congrArg List.length ht1; simp at this; omega
+        | nil => have := congrArg List.length ht1; simp at this; wr_omega
         | cons y' ys' =>
           rw [hs1, ht1, rawSeqSums, List.mem_map] at hmem
           rcases hmem with ⟨c', hc', rfl⟩
@@ -2281,43 +2281,43 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
             rw [hs_cons, hs1, ht1]; exact hc'
           have hbd' : ∀ x ∈ c', x ≤ bound := fun x hx => hbd x (List.mem_cons_of_mem _ hx)
           obtain ⟨tail', steps', hc'_eq, hlen', hd', haux'⟩ :=
-            ih i (j + 1) c' (by omega) hi hj_lt hc'_in hbd'
+            ih i (j + 1) c' (by wr_omega) hi hj_lt hc'_in hbd'
           have hstep_bd : s.getD i 0 + t.getD (j + 1) 0 ≤ bound :=
             hbd' _ (hc'_eq ▸ List.mem_cons_self)
           refine ⟨c', 1 :: steps', ?_, by simp [hlen'], ?_, ?_⟩
           · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
           · intro d hd
             rcases List.mem_cons.mp hd with rfl | hd0
-            · omega
+            · wr_omega
             · exact hd' d hd0
-          · simp only [simSumPathAux, hend, ↓reduceIte, show (1 : ℕ) ≠ 0 by omega, hj_lt, hstep_bd, and_self,
+          · simp only [simSumPathAux, hend, ↓reduceIte, show (1 : ℕ) ≠ 0 by wr_omega, hj_lt, hstep_bd, and_self,
               haux', Option.map_some, hc'_eq]
       | cons x' xs' =>
         have hi_lt : i + 1 < s.length := by
-          have := congrArg List.length hs1; simp at this; omega
+          have := congrArg List.length hs1; simp at this; wr_omega
         cases ht1 : t.drop (j + 1) with
         | nil =>
           have hj_end : j + 1 = t.length := by
-            have := congrArg List.length ht1; simp at this; omega
+            have := congrArg List.length ht1; simp at this; wr_omega
           rw [hs1, ht1, rawSeqSums, List.mem_map] at hmem
           rcases hmem with ⟨c', hc', rfl⟩
           have hc'_in : c' ∈ rawSeqSums (s.drop (i + 1)) (t.drop j) := by
             rw [hs1, ht_cons, ht1]; exact hc'
           have hbd' : ∀ x ∈ c', x ≤ bound := fun x hx => hbd x (List.mem_cons_of_mem _ hx)
           obtain ⟨tail', steps', hc'_eq, hlen', hd', haux'⟩ :=
-            ih (i + 1) j c' (by omega) hi_lt hj hc'_in hbd'
+            ih (i + 1) j c' (by wr_omega) hi_lt hj hc'_in hbd'
           have hstep_bd : s.getD (i + 1) 0 + t.getD j 0 ≤ bound :=
             hbd' _ (hc'_eq ▸ List.mem_cons_self)
           refine ⟨c', 0 :: steps', ?_, by simp [hlen'], ?_, ?_⟩
           · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
           · intro d hd
             rcases List.mem_cons.mp hd with rfl | hd0
-            · omega
+            · wr_omega
             · exact hd' d hd0
           · simp only [simSumPathAux, hend, ↓reduceIte, hi_lt, hstep_bd, and_self, haux', Option.map_some, hc'_eq]
         | cons y' ys' =>
           have hj_lt : j + 1 < t.length := by
-            have := congrArg List.length ht1; simp at this; omega
+            have := congrArg List.length ht1; simp at this; wr_omega
           rw [hs1, ht1, rawSeqSums] at hmem
           simp only [List.mem_append, List.mem_map] at hmem
           rcases hmem with (⟨c', hc', rfl⟩ | ⟨c', hc', rfl⟩) | ⟨c', hc', rfl⟩
@@ -2326,14 +2326,14 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
               rw [hs1, ht_cons, ht1]; exact hc'
             have hbd' : ∀ x ∈ c', x ≤ bound := fun x hx => hbd x (List.mem_cons_of_mem _ hx)
             obtain ⟨tail', steps', hc'_eq, hlen', hd', haux'⟩ :=
-              ih (i + 1) j c' (by omega) hi_lt hj hc'_in hbd'
+              ih (i + 1) j c' (by wr_omega) hi_lt hj hc'_in hbd'
             have hstep_bd : s.getD (i + 1) 0 + t.getD j 0 ≤ bound :=
               hbd' _ (hc'_eq ▸ List.mem_cons_self)
             refine ⟨c', 0 :: steps', ?_, by simp [hlen'], ?_, ?_⟩
             · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
             · intro d hd
               rcases List.mem_cons.mp hd with rfl | hd0
-              · omega
+              · wr_omega
               · exact hd' d hd0
             · simp only [simSumPathAux, hend, ↓reduceIte, hi_lt, hstep_bd, and_self, haux', Option.map_some, hc'_eq]
           · -- Step `d = 1`: advance `j`.
@@ -2341,32 +2341,32 @@ lemma simSumPathAux_complete {s t : List ℕ} {bound : ℕ} :
               rw [hs_cons, hs1, ht1]; exact hc'
             have hbd' : ∀ x ∈ c', x ≤ bound := fun x hx => hbd x (List.mem_cons_of_mem _ hx)
             obtain ⟨tail', steps', hc'_eq, hlen', hd', haux'⟩ :=
-              ih i (j + 1) c' (by omega) hi hj_lt hc'_in hbd'
+              ih i (j + 1) c' (by wr_omega) hi hj_lt hc'_in hbd'
             have hstep_bd : s.getD i 0 + t.getD (j + 1) 0 ≤ bound :=
               hbd' _ (hc'_eq ▸ List.mem_cons_self)
             refine ⟨c', 1 :: steps', ?_, by simp [hlen'], ?_, ?_⟩
             · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
             · intro d hd
               rcases List.mem_cons.mp hd with rfl | hd0
-              · omega
+              · wr_omega
               · exact hd' d hd0
-            · simp only [simSumPathAux, hend, ↓reduceIte, show (1 : ℕ) ≠ 0 by omega, hj_lt, hstep_bd, and_self,
+            · simp only [simSumPathAux, hend, ↓reduceIte, show (1 : ℕ) ≠ 0 by wr_omega, hj_lt, hstep_bd, and_self,
                 haux', Option.map_some, hc'_eq]
           · -- Step `d = 2`: advance both `i` and `j`.
             have hc'_in : c' ∈ rawSeqSums (s.drop (i + 1)) (t.drop (j + 1)) := by
               rw [hs1, ht1]; exact hc'
             have hbd' : ∀ x ∈ c', x ≤ bound := fun x hx => hbd x (List.mem_cons_of_mem _ hx)
             obtain ⟨tail', steps', hc'_eq, hlen', hd', haux'⟩ :=
-              ih (i + 1) (j + 1) c' (by omega) hi_lt hj_lt hc'_in hbd'
+              ih (i + 1) (j + 1) c' (by wr_omega) hi_lt hj_lt hc'_in hbd'
             have hstep_bd : s.getD (i + 1) 0 + t.getD (j + 1) 0 ≤ bound :=
               hbd' _ (hc'_eq ▸ List.mem_cons_self)
             refine ⟨c', 2 :: steps', ?_, by simp [hlen'], ?_, ?_⟩
             · rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj]
             · intro d hd
               rcases List.mem_cons.mp hd with rfl | hd0
-              · omega
+              · wr_omega
               · exact hd' d hd0
-            · simp only [simSumPathAux, hend, ↓reduceIte, show (2 : ℕ) ≠ 0 by omega, show (2 : ℕ) ≠ 1 by omega,
+            · simp only [simSumPathAux, hend, ↓reduceIte, show (2 : ℕ) ≠ 0 by wr_omega, show (2 : ℕ) ≠ 1 by wr_omega,
                 hi_lt, hj_lt, hstep_bd, and_self, haux', Option.map_some, hc'_eq]
 
 theorem simSumPathModel_complete {s t c : List ℕ} {bound : ℕ}
@@ -2376,7 +2376,7 @@ theorem simSumPathModel_complete {s t c : List ℕ} {bound : ℕ}
       simSumPathModel s t steps bound = some c := by
   have hmem0 : c ∈ rawSeqSums (s.drop 0) (t.drop 0) := by simpa using hmem
   obtain ⟨tail, steps, hc_eq, hlen, hd, haux⟩ :=
-    simSumPathAux_complete (s.length + t.length - 2) 0 0 c (by omega) hs ht hmem0 hbd
+    simSumPathAux_complete (s.length + t.length - 2) 0 0 c (by wr_omega) hs ht hmem0 hbd
   have hbd0 : s.getD 0 0 + t.getD 0 0 ≤ bound := hbd _ (hc_eq ▸ List.mem_cons_self)
   refine ⟨steps, ⟨by simp [hlen], fun i hi => by
     simp only [List.getElem_replicate]
@@ -2480,8 +2480,8 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
         | none => Assn.block po outCap) * Assn.gc := by
     intro z k xs hz hkle hx hsome
     rw [hsome]; dsimp only
-    have htk : (xs.take k).length = k := by simp; omega
-    have hdp : (xs.drop k).length = outCap - k := by simp; omega
+    have htk : (xs.take k).length = k := by simp; wr_omega
+    have hdp : (xs.drop k).length = outCap - k := by simp; wr_omega
     rw [htk, mul_comm]
     exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hdp))
       (Assn.credits_le_gc hz)
@@ -2491,11 +2491,11 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
   · have hnone : simSumPathModel s t steps bound = none := by
       unfold simSumPathModel
       rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h_1]
-      simp [show ¬ (s[0]'h + t[0]'h_1 ≤ bound) by omega]
+      simp [show ¬ (s[0]'h + t[0]'h_1 ≤ bound) by wr_omega]
     sep_run
-    exact hret_none _ out0 (by omega) h_6 hnone
+    exact hret_none _ out0 (by wr_omega) h_6 hnone
   · have hbd0 : s.getD 0 0 + t.getD 0 0 ≤ bound := by
-      rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h_1]; omega
+      rw [List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h_1]; wr_omega
     sep_run
     sep_for (fun step (q : ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ) =>
         ⟨[ps, s.length, pt, t.length, psteps, steps.length, bound, po,
@@ -2512,7 +2512,7 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
         List.drop_eq_getElem_cons hhi
       have htake_set : ∀ x : ℕ,
           (outCur.set (step + 1) x).take (step + 2) = outCur.take (step + 1) ++ [x] := fun x => by
-        rw [List.take_add_one, List.getElem?_eq_getElem (by simp; omega), List.getElem_set_self,
+        rw [List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega), List.getElem_set_self,
           List.take_set_of_le (le_refl _)]
         simp
       have hfinish_some : ∀ (h1 : iCur + 1 = s.length) (h2 : jCur + 1 = t.length),
@@ -2525,27 +2525,27 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
       have hout_split : Assn.list po outCur =
           Assn.list po (outCur.take (step + 1)) * Assn.list (po + (step + 1)) (outCur.drop (step + 1)) := by
         conv_lhs => rw [← List.take_append_drop (step + 1) outCur]
-        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+        rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
       sep_step -- if i + 1 == ls
       · sep_step -- if j + 1 == lt
         · have hsome := hfinish_some hcond_1 hcond_2
           sep_apply hout_split
           sep_run
-          · exact hret_some _ (step + 1) outCur (by omega) (by omega) hinv_4 hsome
-          · rw [hsome, hinv_1]; simp [hinv_4]; omega
+          · exact hret_some _ (step + 1) outCur (by wr_omega) (by wr_omega) hinv_4 hsome
+          · rw [hsome, hinv_1]; simp [hinv_4]; wr_omega
         · -- `i + 1 = ls`, `j + 1 < lt`: only `d = 1` can succeed
           have hnotend : ¬ (iCur + 1 = s.length ∧ jCur + 1 = t.length) := fun hh => hcond_2 hh.2
           sep_step -- skip
           sep_step -- d := mem[steps + step]
           sep_step -- if d == 0
           · have hno : simSumPathModel s t steps bound = none := hnone_of (by
-              rw [hdrop_cons]; simp [simSumPathAux, hnotend, show steps[step]'hhi = 0 by omega,
-                show ¬ (iCur + 1 < s.length) by omega])
+              rw [hdrop_cons]; simp [simSumPathAux, hnotend, show steps[step]'hhi = 0 by wr_omega,
+                show ¬ (iCur + 1 < s.length) by wr_omega])
             sep_run
-            · exact hret_none _ outCur (by omega) hinv_4 hno
+            · exact hret_none _ outCur (by wr_omega) hinv_4 hno
             · rw [hno]; rfl
           · sep_step -- if d == 1
-            · have hj_lt : jCur + 1 < t.length := by omega
+            · have hj_lt : jCur + 1 < t.length := by wr_omega
               have hv_w : s[iCur]'hinv_2 + t[jCur + 1]'hj_lt < 2 ^ w :=
                 h_4 _ (List.getElem_mem hinv_2) _ (List.getElem_mem hj_lt)
               sep_step -- if j + 1 < lt (true; false branch closed automatically)
@@ -2554,28 +2554,28 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
               sep_step -- if bound < v
               · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                   rw [hdrop_cons]; simp only [simSumPathAux, hnotend,
-                    show steps[step]'hhi = 1 by omega, Nat.one_ne_zero, ↓reduceIte,
+                    show steps[step]'hhi = 1 by wr_omega, Nat.one_ne_zero, ↓reduceIte,
                     List.getD_eq_getElem _ _ hinv_2, List.getD_eq_getElem _ _ hj_lt,
-                    show ¬ (s[iCur]'hinv_2 + t[jCur + 1]'hj_lt ≤ bound) by omega, and_false])
+                    show ¬ (s[iCur]'hinv_2 + t[jCur + 1]'hj_lt ≤ bound) by wr_omega, and_false])
                 sep_run
-                · exact hret_none _ outCur (by omega) hinv_4 hno
+                · exact hret_none _ outCur (by wr_omega) hinv_4 hno
                 · rw [hno]; rfl
               · sep_run
                 rw [hinv_5, hdrop_cons, hinv_1, htake_set]
                 simp only [simSumPathAux, hnotend,
-                  show steps[step]'hhi = 1 by omega, Nat.one_ne_zero, ↓reduceIte, hj_lt,
+                  show steps[step]'hhi = 1 by wr_omega, Nat.one_ne_zero, ↓reduceIte, hj_lt,
                   List.getD_eq_getElem _ _ hinv_2, List.getD_eq_getElem _ _ hj_lt,
-                  show s[iCur]'hinv_2 + t[jCur + 1]'hj_lt ≤ bound by omega, and_self, Option.map_map]
+                  show s[iCur]'hinv_2 + t[jCur + 1]'hj_lt ≤ bound by wr_omega, and_self, Option.map_map]
                 congr 1; funext tl; simp [List.append_assoc, hv_1]
             · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                 rw [hdrop_cons]; simp [simSumPathAux, hnotend,
-                  show steps[step]'hhi ≠ 0 by omega, show steps[step]'hhi ≠ 1 by omega,
-                  show ¬ (iCur + 1 < s.length) by omega])
+                  show steps[step]'hhi ≠ 0 by wr_omega, show steps[step]'hhi ≠ 1 by wr_omega,
+                  show ¬ (iCur + 1 < s.length) by wr_omega])
               sep_run
-              · exact hret_none _ outCur (by omega) hinv_4 hno
+              · exact hret_none _ outCur (by wr_omega) hinv_4 hno
               · rw [hno]; rfl
       · -- `i + 1 < ls`:
-        have hi_lt : iCur + 1 < s.length := by omega
+        have hi_lt : iCur + 1 < s.length := by wr_omega
         have hnotend : ¬ (iCur + 1 = s.length ∧ jCur + 1 = t.length) := fun hh => hcond_1 hh.1
         sep_step -- skip
         sep_step -- d := mem[steps + step]
@@ -2588,18 +2588,18 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
           sep_step -- if bound < v
           · have hno : simSumPathModel s t steps bound = none := hnone_of (by
               rw [hdrop_cons]; simp only [simSumPathAux, hnotend,
-                show steps[step]'hhi = 0 by omega, ↓reduceIte,
+                show steps[step]'hhi = 0 by wr_omega, ↓reduceIte,
                 List.getD_eq_getElem _ _ hi_lt, List.getD_eq_getElem _ _ hinv_3,
-                show ¬ (s[iCur + 1]'hi_lt + t[jCur]'hinv_3 ≤ bound) by omega, and_false])
+                show ¬ (s[iCur + 1]'hi_lt + t[jCur]'hinv_3 ≤ bound) by wr_omega, and_false])
             sep_run
-            · exact hret_none _ outCur (by omega) hinv_4 hno
+            · exact hret_none _ outCur (by wr_omega) hinv_4 hno
             · rw [hno]; rfl
           · sep_run
             rw [hinv_5, hdrop_cons, hinv_1, htake_set]
             simp only [simSumPathAux, hnotend,
-              show steps[step]'hhi = 0 by omega, ↓reduceIte, hi_lt,
+              show steps[step]'hhi = 0 by wr_omega, ↓reduceIte, hi_lt,
               List.getD_eq_getElem _ _ hi_lt, List.getD_eq_getElem _ _ hinv_3,
-              show s[iCur + 1]'hi_lt + t[jCur]'hinv_3 ≤ bound by omega, and_self, Option.map_map]
+              show s[iCur + 1]'hi_lt + t[jCur]'hinv_3 ≤ bound by wr_omega, and_self, Option.map_map]
             congr 1; funext tl; simp [List.append_assoc, hv_1]
         · sep_step -- if d == 1
           · sep_step -- if j + 1 < lt
@@ -2610,25 +2610,25 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
               sep_step -- if bound < v
               · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                   rw [hdrop_cons]; simp only [simSumPathAux, hnotend,
-                    show steps[step]'hhi = 1 by omega, Nat.one_ne_zero, ↓reduceIte,
+                    show steps[step]'hhi = 1 by wr_omega, Nat.one_ne_zero, ↓reduceIte,
                     List.getD_eq_getElem _ _ hinv_2, List.getD_eq_getElem _ _ hcond_4,
-                    show ¬ (s[iCur]'hinv_2 + t[jCur + 1]'hcond_4 ≤ bound) by omega, and_false])
+                    show ¬ (s[iCur]'hinv_2 + t[jCur + 1]'hcond_4 ≤ bound) by wr_omega, and_false])
                 sep_run
-                · exact hret_none _ outCur (by omega) hinv_4 hno
+                · exact hret_none _ outCur (by wr_omega) hinv_4 hno
                 · rw [hno]; rfl
               · sep_run
                 rw [hinv_5, hdrop_cons, hinv_1, htake_set]
                 simp only [simSumPathAux, hnotend,
-                  show steps[step]'hhi = 1 by omega, Nat.one_ne_zero, ↓reduceIte, hcond_4,
+                  show steps[step]'hhi = 1 by wr_omega, Nat.one_ne_zero, ↓reduceIte, hcond_4,
                   List.getD_eq_getElem _ _ hinv_2, List.getD_eq_getElem _ _ hcond_4,
-                  show s[iCur]'hinv_2 + t[jCur + 1]'hcond_4 ≤ bound by omega, and_self, Option.map_map]
+                  show s[iCur]'hinv_2 + t[jCur + 1]'hcond_4 ≤ bound by wr_omega, and_self, Option.map_map]
                 congr 1; funext tl; simp [List.append_assoc, hv_1]
             · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                 rw [hdrop_cons]; simp [simSumPathAux, hnotend,
-                  show steps[step]'hhi = 1 by omega,
-                  show ¬ (jCur + 1 < t.length) by omega])
+                  show steps[step]'hhi = 1 by wr_omega,
+                  show ¬ (jCur + 1 < t.length) by wr_omega])
               sep_run
-              · exact hret_none _ outCur (by omega) hinv_4 hno
+              · exact hret_none _ outCur (by wr_omega) hinv_4 hno
               · rw [hno]; rfl
           · sep_step -- if i + 1 < ls (true; false branch closed automatically)
             sep_step -- if j + 1 < lt
@@ -2641,26 +2641,26 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
               sep_step -- if bound < v
               · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                   rw [hdrop_cons]; simp only [simSumPathAux, hnotend,
-                    show steps[step]'hhi ≠ 0 by omega, show steps[step]'hhi ≠ 1 by omega, ↓reduceIte,
+                    show steps[step]'hhi ≠ 0 by wr_omega, show steps[step]'hhi ≠ 1 by wr_omega, ↓reduceIte,
                     List.getD_eq_getElem _ _ hi_lt, List.getD_eq_getElem _ _ hcond_5,
-                    show ¬ (s[iCur + 1]'hi_lt + t[jCur + 1]'hcond_5 ≤ bound) by omega, and_false])
+                    show ¬ (s[iCur + 1]'hi_lt + t[jCur + 1]'hcond_5 ≤ bound) by wr_omega, and_false])
                 sep_run
-                · exact hret_none _ outCur (by omega) hinv_4 hno
+                · exact hret_none _ outCur (by wr_omega) hinv_4 hno
                 · rw [hno]; rfl
               · sep_run
                 rw [hinv_5, hdrop_cons, hinv_1, htake_set]
                 simp only [simSumPathAux, hnotend,
-                  show steps[step]'hhi ≠ 0 by omega, show steps[step]'hhi ≠ 1 by omega, ↓reduceIte,
+                  show steps[step]'hhi ≠ 0 by wr_omega, show steps[step]'hhi ≠ 1 by wr_omega, ↓reduceIte,
                   hi_lt, hcond_5,
                   List.getD_eq_getElem _ _ hi_lt, List.getD_eq_getElem _ _ hcond_5,
-                  show s[iCur + 1]'hi_lt + t[jCur + 1]'hcond_5 ≤ bound by omega, and_self, Option.map_map]
+                  show s[iCur + 1]'hi_lt + t[jCur + 1]'hcond_5 ≤ bound by wr_omega, and_self, Option.map_map]
                 congr 1; funext tl; simp [List.append_assoc, hv_1]
             · have hno : simSumPathModel s t steps bound = none := hnone_of (by
                 rw [hdrop_cons]; simp [simSumPathAux, hnotend,
-                  show steps[step]'hhi ≠ 0 by omega, show steps[step]'hhi ≠ 1 by omega,
-                  show ¬ (jCur + 1 < t.length) by omega])
+                  show steps[step]'hhi ≠ 0 by wr_omega, show steps[step]'hhi ≠ 1 by wr_omega,
+                  show ¬ (jCur + 1 < t.length) by wr_omega])
               sep_run
-              · exact hret_none _ outCur (by omega) hinv_4 hno
+              · exact hret_none _ outCur (by wr_omega) hinv_4 hno
               · rw [hno]; rfl
     · -- Loop exit (`step = steps.length`): check if `(iCur + 1 == ls ∧ jCur + 1 == lt)`!
       rw [List.drop_length] at hinv_5
@@ -2672,26 +2672,26 @@ private theorem simSumPath_meets_list {w : ℕ} {p : Program} {f : ℕ} (hp : p.
               Assn.list po (outCur.take (steps.length + 1)) *
               Assn.list (po + (steps.length + 1)) (outCur.drop (steps.length + 1)) := by
             conv_lhs => rw [← List.take_append_drop (steps.length + 1) outCur]
-            rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+            rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
           sep_apply hout_split
           sep_run
-          · exact hret_some _ (steps.length + 1) outCur (by omega) (by omega) hinv_4 hsome
-          · rw [hsome, hinv_1]; simp [hinv_4]; omega
+          · exact hret_some _ (steps.length + 1) outCur (by wr_omega) (by wr_omega) hinv_4 hsome
+          · rw [hsome, hinv_1]; simp [hinv_4]; wr_omega
         · have hno : simSumPathModel s t steps bound = none := by
             rw [hinv_5]; simp [simSumPathAux, hcond_2]
           sep_run
-          · exact hret_none _ outCur (by omega) hinv_4 hno
+          · exact hret_none _ outCur (by wr_omega) hinv_4 hno
           · rw [hno]; rfl
       · have hno : simSumPathModel s t steps bound = none := by
           rw [hinv_5]; simp [simSumPathAux, hcond_1]
         sep_run
-        · exact hret_none _ outCur (by omega) hinv_4 hno
+        · exact hret_none _ outCur (by wr_omega) hinv_4 hno
         · rw [hno]; rfl
     · -- Loop entry invariant:
       unfold simSumPathModel
       simp only [h, h_1, hbd0, and_self, ↓reduceIte, List.drop_zero]
       have htk1 : (out0.set 0 (s[0]'h + t[0]'h_1)).take 1 = [s.getD 0 0 + t.getD 0 0] := by
-        rw [List.take_one, List.head?_eq_getElem?, List.getElem?_eq_getElem (by simp; omega),
+        rw [List.take_one, List.head?_eq_getElem?, List.getElem?_eq_getElem (by simp; wr_omega),
           List.getElem_set_self, Option.toList_some,
           List.getD_eq_getElem _ _ h, List.getD_eq_getElem _ _ h_1]
       rw [hv, htk1]
@@ -2790,7 +2790,7 @@ private lemma list_join_block {p n : ℕ} {xs : List ℕ} {k : ℕ} (hk : xs.len
   rw [mul_left_comm, Assn.pure_mul_le]
   intro hrest
   rw [← hk, ← Assn.list_append]
-  exact Assn.list_le_block (by simp [hk, hrest]; omega)
+  exact Assn.list_le_block (by simp [hk, hrest]; wr_omega)
 
 private lemma fill_block_meets {w : ℕ} {p : Program} {f : ℕ} {T : ℕ → ℕ}
     (hf : Meets w p f ((fillSpec w).withCost fun x _ => T x.1.length)) :
@@ -2865,7 +2865,7 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
       have ht_pos : 0 < t.length := Nat.pos_of_ne_zero hcond_1
       let bs := List.replicate N 3
       have hbs_prod : bs.prod = 3 ^ N := List.prod_replicate N 3
-      have hbs_pos : ∀ b ∈ bs, 0 < b := fun b hb => by simp [bs] at hb; omega
+      have hbs_pos : ∀ b ∈ bs, 0 < b := fun b hb => by simp [bs] at hb; wr_omega
       have h0_valid : OdoValid (List.replicate N 0) bs :=
         ⟨by simp [bs], fun i hi => by simp [bs]⟩
       have h0_val : odoVal (List.replicate N 0) bs = 0 := by
@@ -2891,14 +2891,14 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
               Assn.block praw (N + 1), Assn.block ptmp (N + 1), Assn.block ptyp (N + 3)]⟩ : SInv))
         (fun q => if q.1 = 1 then 3 ^ N - odoVal q.2.1 bs else 0)
         from (1, List.replicate N 0, 0, 0, 0) with ⟨running, curSteps, kCur, mCur, eqCur⟩
-      · have hrun1 : running = 1 := by omega
+      · have hrun1 : running = 1 := by wr_omega
         subst hrun1
         have hv_lt : odoVal curSteps bs < 3 ^ N := hbs_prod ▸ odoVal_lt_prod hinv
         have hcur_len : curSteps.length = N := by simpa [bs] using hinv.1
         have hmul_step : (3 ^ N - odoVal curSteps bs) * stepCost =
             stepCost + (3 ^ N - (odoVal curSteps bs + 1)) * stepCost := by
           conv_lhs => rw [show 3 ^ N - odoVal curSteps bs =
-            1 + (3 ^ N - (odoVal curSteps bs + 1)) by omega]
+            1 + (3 ^ N - (odoVal curSteps bs + 1)) by wr_omega]
           rw [Nat.add_mul, Nat.one_mul]
         have hmul_step_z : ((3 ^ N - odoVal curSteps bs : ℕ) : ℤ) * (stepCost : ℤ) =
             (stepCost : ℤ) + ((3 ^ N - (odoVal curSteps bs + 1) : ℕ) : ℤ) * (stepCost : ℤ) := by
@@ -2920,7 +2920,7 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
             have hrun1 : running = 1 := by simpa [hr] using hrun
             have hval_inc : odoVal (odoNextModel curSteps bs).2 bs = odoVal curSteps bs + 1 :=
               hodo_spec.2.2.1 hr
-            refine ⟨Or.inr hrun1, ?_, by simp [hrun1], by simp [hrun1, hval_inc]; omega⟩
+            refine ⟨Or.inr hrun1, ?_, by simp [hrun1], by simp [hrun1, hval_inc]; wr_omega⟩
             intro _ v' hv' c' hc'
             rw [hval_inc] at hv'
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hv') with hlt | rfl
@@ -2934,9 +2934,9 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
             have hrun0 : running = 0 := by simpa [hr] using hrun
             have hval_end : odoVal curSteps bs + 1 = 3 ^ N := by
               rw [← hbs_prod]; exact (hodo_spec.2.2.2 hr).2
-            refine ⟨Or.inl hrun0, by simp [hrun0], ?_, by simp [hrun0]; omega⟩
+            refine ⟨Or.inl hrun0, by simp [hrun0], ?_, by simp [hrun0]; wr_omega⟩
             intro _ v' hv' c' hc'
-            rcases Nat.lt_or_eq_of_le (show v' ≤ odoVal curSteps bs by omega) with hlt | rfl
+            rcases Nat.lt_or_eq_of_le (show v' ≤ odoVal curSteps bs by wr_omega) with hlt | rfl
             · exact hinv_2 rfl v' hlt c' hc'
             · have hdec : odoDecode (odoVal curSteps bs) bs = curSteps := by
                 have hd := odoDecode_valid hbs_pos (hbs_prod ▸ hv_lt)
@@ -2971,7 +2971,7 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
             | (have hcr := hodo_cred running (by assumption)
                rw [hcur_len]
                simp only [↓reduceIte, stepCost] at hmul_step_z hcr ⊢
-               push_cast at hmul_step_z hcr ⊢; linarith)
+               push_cast at hmul_step_z hcr ⊢; wr_linarith)
             | exact (odoNextModel_spec hinv).1
             | exact (hodo_inv running (by assumption) hcur_ne).1
             | exact (hodo_inv running (by assumption) hcur_ne).2.1
@@ -2981,16 +2981,16 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
           simp only [hsim_res] at hk ⊢
           simp only [Option.elim] at hk
           have ⟨hc_pos, hc_le'⟩ := simSumPathModel_length_le hsim_res
-          have hc_le : c.length ≤ N + 1 := by omega
+          have hc_le : c.length ≤ N + 1 := by wr_omega
           have htyp_le : Ttyp c.length ≤ Ttyp (N + 1) := htyp_mono _ _ hc_le
           have htyp_z : (Ttyp c.length : ℤ) ≤ (Ttyp (N + 1) : ℤ) := by exact_mod_cast htyp_le
           have hts_len : (typicalSeq c).length ≤ c.length := typicalSeq_length_le_self c
-          have hts_le : (typicalSeq c).length ≤ N + 1 := by omega
+          have hts_le : (typicalSeq c).length ≤ N + 1 := by wr_omega
           have hbl_raw : Assn.list praw c * Assn.block (praw + c.length) (N + 1 - c.length) ≤
               Assn.block praw (N + 1) := list_join_block rfl hc_le
           have hbl_typ : Assn.list ptyp (typicalSeq c) *
               Assn.block (ptyp + (typicalSeq c).length) (N + 3 - (typicalSeq c).length) ≤
-              Assn.block ptyp (N + 3) := list_join_block rfl (by omega)
+              Assn.block ptyp (N + 3) := list_join_block rfl (by wr_omega)
           have hbl_rt : (Assn.block (praw + c.length) (N + 1 - c.length) *
                 (Assn.list praw c *
                   (Assn.block (ptyp + (typicalSeq c).length) (N + 3 - (typicalSeq c).length) *
@@ -3038,31 +3038,31 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
                   (le_of_eq (by ac_rfl)))
             sep_run
             all_goals first
-              | omega
+              | wr_omega
               | (rw [mul_comm]
                  exact Assn.mul_le_mul_of_le hbl_all (Assn.credits_le_gc (by
                    have hpos_rem : (0 : ℤ) ≤ ((3 ^ N - (odoVal curSteps bs + 1) : ℕ) : ℤ) * (stepCost : ℤ) := by positivity
                    rw [hcur_len]
                    simp only [↓reduceIte, stepCost] at hmul_step_z hpos_rem ⊢
-                   push_cast at hmul_step_z hpos_rem ⊢; linarith)))
+                   push_cast at hmul_step_z hpos_rem ⊢; wr_linarith)))
           · have hcur_ne : ∀ c', simSumPathModel s t curSteps bound = some c' → typicalSeq c' ≠ u := by
               intro c' hc'; rw [hsim_res] at hc'; cases hc'; exact hts_eq_u
             have hite0 : (if typicalSeq c = u then 1 else 0) = 0 := by simp [hts_eq_u]
             sep_run
             all_goals first
-              | omega
+              | wr_omega
               | (rw [mul_comm]
                  exact Assn.mul_le_mul_of_le hbl_rt (Assn.credits_le_gc (by
                    have hcr := hodo_cred running (by assumption)
                    rw [hcur_len]
                    simp only [↓reduceIte, stepCost] at hmul_step_z hcr ⊢
-                   push_cast at hmul_step_z hcr ⊢; linarith)))
+                   push_cast at hmul_step_z hcr ⊢; wr_linarith)))
               | (rw [mul_comm]
                  exact Assn.mul_le_mul_of_le hbl_rt2 (Assn.credits_le_gc (by
                    have hcr := hodo_cred running (by assumption)
                    rw [hcur_len]
                    simp only [↓reduceIte, stepCost] at hmul_step_z hcr ⊢
-                   push_cast at hmul_step_z hcr ⊢; linarith)))
+                   push_cast at hmul_step_z hcr ⊢; wr_linarith)))
               | exact (odoNextModel_spec hinv).1
               | exact (hodo_inv running (by assumption) hcur_ne).1
               | exact (hodo_inv running (by assumption) hcur_ne).2.1
@@ -3090,8 +3090,8 @@ theorem inTypSums_meets {w : ℕ} {p : Program} {f fillP odoNextP simP typSeqP e
         sep_run
         rw [mul_comm]
         exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hbl_steps hbl_bs)
-          (Assn.credits_le_gc (by omega))
-      · simp only [h0_val, Nat.sub_zero, ↓reduceIte, stepCost, N]; push_cast; linarith
+          (Assn.credits_le_gc (by wr_omega))
+      · simp only [h0_val, Nat.sub_zero, ↓reduceIte, stepCost, N]; push_cast; wr_linarith
 
 end WramTypicalSums
 

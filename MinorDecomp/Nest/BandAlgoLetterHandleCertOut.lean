@@ -74,7 +74,7 @@ private theorem bandEoutMaskDet_bit' (G : Graph) (innerEMask z1Mask rectEMask : 
 
 /-- A 0/1 mask entry is `1` when it is not `0`. -/
 private theorem eq_one_iff_ne_zero_of_bit {x : ℕ} (h : x = 0 ∨ x = 1) : x = 1 ↔ x ≠ 0 := by
-  omega
+  wr_omega
 
 /-! ## 2. The handle band -/
 
@@ -134,7 +134,7 @@ private theorem lh_InR_of_Λ {φ : Fin 2} {v : ℕ} (hv : v ∈ (lhSetup hrun).�
 opening nodes are not deleted (`hZp`). See the module docstring for the proof. -/
 theorem lhVoutMask_eq (hZp : ∀ v ∈ (lhSetup hrun).openPorts, v ∉ (lhSetup hrun).Zs) :
     (lhOutD idx st).voutMask = setMask idx.S.graph.n (lhSetup hrun).Vout := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hout : (lhOutD idx st).voutMask = bandVoutMaskDet idx.S.graph.n
       (letterHandleCropDet idx).ring.vMask_g (markListMask idx.S.graph.n (lhRcD idx st 0).Zl)
       (orMasks idx.S.graph.n (lhRcD idx st 0).rectVMask (lhRcD idx st 1).rectVMask)
@@ -194,7 +194,7 @@ theorem lhVoutMask_eq (hZp : ∀ v ∈ (lhSetup hrun).openPorts, v ∉ (lhSetup 
 docstring for the proof. -/
 theorem lhEoutMask_eq :
     (lhOutD idx st).eoutMask = setMask idx.S.graph.m (lhSetup hrun).Eout := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hout : (lhOutD idx st).eoutMask = bandEoutMaskDet idx.S.graph
       (letterHandleCropDet idx).ring.eMask_g (markListMask idx.S.graph.n (lhRcD idx st 0).Zl)
       (orMasks idx.S.graph.m (lhRcD idx st 0).rectEMask (lhRcD idx st 1).rectEMask) := rfl

@@ -308,7 +308,7 @@ private lemma lhRunSphMidAt_lens (x : LhRunSphFourMidsInput) (j : ℕ)
     (lhRunSphMidAt x j).edges.length = lhRunSphMidEdgeLen x j ∧
     (lhRunSphMidAt x j).verts.length = lhRunSphMidEdgeLen x j + 1 := by
   simp [lhRunSphMidAt, lhRunSphMidEdgeLen, lcMidPath, Path.append, Path.reverse, Path.subpath] at hRL ⊢
-  omega
+  wr_omega
 
 /-- Collapse all 4 tightly packed mid-path vertex and edge arrays plus trailing free tail into a
 single `Assn.block pBuf x.cap`. -/
@@ -323,24 +323,24 @@ public lemma lhRunSphFourMids_le_block (x : LhRunSphFourMidsInput) (pBuf : ℕ)
       lhRunListArrAssn (lhRunSphMidEPtrs x pBuf) ((lhRunSphFourMidsOut x).map Path.edges) *
       Assn.free (pBuf + lhRunSphMidOff x 4) (x.cap - lhRunSphMidOff x 4) ≤
     Assn.block pBuf x.cap := by
-  have hL0 := lhRunSphMidAt_lens x 0 (hAB 0 (by omega)) (hAB 4 (by omega)) (hRL 0 (by omega))
-  have hL1 := lhRunSphMidAt_lens x 1 (hAB 1 (by omega)) (hAB 5 (by omega)) (hRL 1 (by omega))
-  have hL2 := lhRunSphMidAt_lens x 2 (hAB 2 (by omega)) (hAB 6 (by omega)) (hRL 2 (by omega))
-  have hL3 := lhRunSphMidAt_lens x 3 (hAB 3 (by omega)) (hAB 7 (by omega)) (hRL 3 (by omega))
-  set l0 := lhRunSphMidEdgeLen x 0; set l1 := lhRunSphMidEdgeLen x 1
-  set l2 := lhRunSphMidEdgeLen x 2; set l3 := lhRunSphMidEdgeLen x 3
+  have hL0 := lhRunSphMidAt_lens x 0 (hAB 0 (by wr_omega)) (hAB 4 (by wr_omega)) (hRL 0 (by wr_omega))
+  have hL1 := lhRunSphMidAt_lens x 1 (hAB 1 (by wr_omega)) (hAB 5 (by wr_omega)) (hRL 1 (by wr_omega))
+  have hL2 := lhRunSphMidAt_lens x 2 (hAB 2 (by wr_omega)) (hAB 6 (by wr_omega)) (hRL 2 (by wr_omega))
+  have hL3 := lhRunSphMidAt_lens x 3 (hAB 3 (by wr_omega)) (hAB 7 (by wr_omega)) (hRL 3 (by wr_omega))
+  wr_set l0 := lhRunSphMidEdgeLen x 0; wr_set l1 := lhRunSphMidEdgeLen x 1
+  wr_set l2 := lhRunSphMidEdgeLen x 2; wr_set l3 := lhRunSphMidEdgeLen x 3
   have hOff1 : lhRunSphMidOff x 1 = 2 * l0 + 1 := by simp [lhRunSphMidOff, l0]
   have hOff2 : lhRunSphMidOff x 2 = (2 * l0 + 1) + (2 * l1 + 1) := by
     simp [lhRunSphMidOff, List.range_succ, l0, l1]
   have hOff3 : lhRunSphMidOff x 3 = (2 * l0 + 1) + (2 * l1 + 1) + (2 * l2 + 1) := by
-    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2]; omega
+    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2]; wr_omega
   have hOff4 : lhRunSphMidOff x 4 = (2 * l0 + 1) + (2 * l1 + 1) + (2 * l2 + 1) + (2 * l3 + 1) := by
-    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2, l3]; omega
+    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2, l3]; wr_omega
   have h01 : Assn.list pBuf (lhRunSphMidAt x 0).verts *
       Assn.list (pBuf + l0 + 1) (lhRunSphMidAt x 0).edges ≤ Assn.block pBuf (2 * l0 + 1) := by
     calc _ ≤ Assn.block pBuf (l0 + 1) * Assn.block (pBuf + (l0 + 1)) l0 := by
             rw [Nat.add_assoc]; exact mul_le_mul' (Assn.list_le_block hL0.2) (Assn.list_le_block hL0.1)
-      _ = Assn.block pBuf (2 * l0 + 1) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block pBuf (2 * l0 + 1) := by rw [← Assn.block_add]; congr 1; wr_omega
   have h12 : Assn.list (pBuf + lhRunSphMidOff x 1) (lhRunSphMidAt x 1).verts *
       Assn.list (pBuf + lhRunSphMidOff x 1 + l1 + 1) (lhRunSphMidAt x 1).edges ≤
       Assn.block (pBuf + lhRunSphMidOff x 1) (2 * l1 + 1) := by
@@ -348,7 +348,7 @@ public lemma lhRunSphFourMids_le_block (x : LhRunSphFourMidsInput) (pBuf : ℕ)
              Assn.block (pBuf + lhRunSphMidOff x 1 + (l1 + 1)) l1 := by
             rw [Nat.add_assoc]; exact mul_le_mul' (Assn.list_le_block hL1.2) (Assn.list_le_block hL1.1)
       _ = Assn.block (pBuf + lhRunSphMidOff x 1) (2 * l1 + 1) := by
-            rw [← Assn.block_add]; congr 1; omega
+            rw [← Assn.block_add]; congr 1; wr_omega
   have h23 : Assn.list (pBuf + lhRunSphMidOff x 2) (lhRunSphMidAt x 2).verts *
       Assn.list (pBuf + lhRunSphMidOff x 2 + l2 + 1) (lhRunSphMidAt x 2).edges ≤
       Assn.block (pBuf + lhRunSphMidOff x 2) (2 * l2 + 1) := by
@@ -356,7 +356,7 @@ public lemma lhRunSphFourMids_le_block (x : LhRunSphFourMidsInput) (pBuf : ℕ)
              Assn.block (pBuf + lhRunSphMidOff x 2 + (l2 + 1)) l2 := by
             rw [Nat.add_assoc]; exact mul_le_mul' (Assn.list_le_block hL2.2) (Assn.list_le_block hL2.1)
       _ = Assn.block (pBuf + lhRunSphMidOff x 2) (2 * l2 + 1) := by
-            rw [← Assn.block_add]; congr 1; omega
+            rw [← Assn.block_add]; congr 1; wr_omega
   have h34 : Assn.list (pBuf + lhRunSphMidOff x 3) (lhRunSphMidAt x 3).verts *
       Assn.list (pBuf + lhRunSphMidOff x 3 + l3 + 1) (lhRunSphMidAt x 3).edges ≤
       Assn.block (pBuf + lhRunSphMidOff x 3) (2 * l3 + 1) := by
@@ -364,7 +364,7 @@ public lemma lhRunSphFourMids_le_block (x : LhRunSphFourMidsInput) (pBuf : ℕ)
              Assn.block (pBuf + lhRunSphMidOff x 3 + (l3 + 1)) l3 := by
             rw [Nat.add_assoc]; exact mul_le_mul' (Assn.list_le_block hL3.2) (Assn.list_le_block hL3.1)
       _ = Assn.block (pBuf + lhRunSphMidOff x 3) (2 * l3 + 1) := by
-            rw [← Assn.block_add]; congr 1; omega
+            rw [← Assn.block_add]; congr 1; wr_omega
   have hReord :
       lhRunListArrAssn (lhRunSphMidVPtrs x pBuf) ((lhRunSphFourMidsOut x).map Path.verts) *
         lhRunListArrAssn (lhRunSphMidEPtrs x pBuf) ((lhRunSphFourMidsOut x).map Path.edges) =
@@ -393,7 +393,7 @@ public lemma lhRunSphFourMids_le_block (x : LhRunSphFourMidsInput) (pBuf : ℕ)
     _ = Assn.block pBuf x.cap := by
         rw [hOff1, hOff2, hOff3, hOff4]
         repeat rw [← Assn.block_add]
-        congr 1; omega
+        congr 1; wr_omega
 
 set_option maxHeartbeats 800000 in
 /-- Verification of `lhRunSphOneMid`. -/
@@ -408,24 +408,24 @@ public theorem lhRunSphOneMid_meets {w : ℕ} {p : Program} {fn midPathP : ℕ}
     hRadXVF, hRadXEF, hRadYVF, hRadYEF, hRailVF, hRailEF, hPosFit,
     hpMidVP, hpMidEP, hpMidLen, hw1⟩ := hVal
   dsimp only [lhRunSphOneMidCost] at *
-  set lenE := lhRunSphOneMidLen x
-  have hgRVPx : x.radVPtrs[x.j]'(by omega) = x.radVPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgREPx : x.radEPtrs[x.j]'(by omega) = x.radEPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgIx : x.idxs[x.j]'(by omega) = x.idxs.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgBx : x.bVals[x.j]'(by omega) = x.bVals.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgMVP : x.railVPtrs[x.j]'(by omega) = x.railVPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgMEP : x.railEPtrs[x.j]'(by omega) = x.railEPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgML : x.railLens[x.j]'(by omega) = x.rail.edges.length := by
-    rw [← hRLj]; exact (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgRVPy : x.radVPtrs[x.j + 4]'(by omega) = x.radVPtrs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgREPy : x.radEPtrs[x.j + 4]'(by omega) = x.radEPtrs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgIy : x.idxs[x.j + 4]'(by omega) = x.idxs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgBy : x.bVals[x.j + 4]'(by omega) = x.bVals.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  wr_set lenE := lhRunSphOneMidLen x
+  have hgRVPx : x.radVPtrs[x.j]'(by wr_omega) = x.radVPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgREPx : x.radEPtrs[x.j]'(by wr_omega) = x.radEPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgIx : x.idxs[x.j]'(by wr_omega) = x.idxs.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgBx : x.bVals[x.j]'(by wr_omega) = x.bVals.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgMVP : x.railVPtrs[x.j]'(by wr_omega) = x.railVPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgMEP : x.railEPtrs[x.j]'(by wr_omega) = x.railEPtrs.getD x.j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgML : x.railLens[x.j]'(by wr_omega) = x.rail.edges.length := by
+    rw [← hRLj]; exact (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgRVPy : x.radVPtrs[x.j + 4]'(by wr_omega) = x.radVPtrs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgREPy : x.radEPtrs[x.j + 4]'(by wr_omega) = x.radEPtrs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgIy : x.idxs[x.j + 4]'(by wr_omega) = x.idxs.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgBy : x.bVals[x.j + 4]'(by wr_omega) = x.bVals.getD (x.j + 4) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_apply (show Assn.free pos (2 * lenE + 1) =
       Assn.free pos (lenE + 1) *
       Assn.free (pos + ((x.bVals.getD x.j 0 - x.idxs.getD x.j 0) + x.rail.edges.length +
         (x.bVals.getD (x.j + 4) 0 - x.idxs.getD (x.j + 4) 0)) + 1) lenE by
-    rw [show 2 * lenE + 1 = (lenE + 1) + lenE by omega, lhRunSph_free_peel pos (lenE + 1) lenE,
+    rw [show 2 * lenE + 1 = (lenE + 1) + lenE by wr_omega, lhRunSph_free_peel pos (lenE + 1) lenE,
       Nat.add_assoc]; rfl)
   sep_apply (show Assn.free (pMidVP + x.j) 1 = Assn.list (pMidVP + x.j) [0] by rfl)
   sep_apply (show Assn.free (pMidEP + x.j) 1 = Assn.list (pMidEP + x.j) [0] by rfl)
@@ -435,10 +435,10 @@ public theorem lhRunSphOneMid_meets {w : ℕ} {p : Program} {fn midPathP : ℕ}
   subst_vars
   have hLenLt : (x.bVals.getD x.j 0 - x.idxs.getD x.j 0) + x.rail.edges.length +
       (x.bVals.getD (x.j + 4) 0 - x.idxs.getD (x.j + 4) 0) < 2 ^ w := by
-    dsimp only [lenE, lhRunSphOneMidLen] at *; omega
+    dsimp only [lenE, lhRunSphOneMidLen] at *; wr_omega
   have hPosLenLt : pos + ((x.bVals.getD x.j 0 - x.idxs.getD x.j 0) + x.rail.edges.length +
       (x.bVals.getD (x.j + 4) 0 - x.idxs.getD (x.j + 4) 0)) + 1 < 2 ^ w := by
-    dsimp only [lenE, lhRunSphOneMidLen] at *; omega
+    dsimp only [lenE, lhRunSphOneMidLen] at *; wr_omega
   iterate 3 sep_step
   subst_vars
   rcases hABx with ⟨hABx1, hABx2, hABx3⟩
@@ -447,15 +447,15 @@ public theorem lhRunSphOneMid_meets {w : ℕ} {p : Program} {fn midPathP : ℕ}
     ⟨x.radX, x.idxs.getD x.j 0, x.bVals.getD x.j 0, x.rail,
      x.radY, x.idxs.getD (x.j + 4) 0, x.bVals.getD (x.j + 4) 0, lenE + 1, lenE⟩
   have hMidCapV : pos + midIn.capV < 2 ^ w := by
-    dsimp only [midIn, lenE, lhRunSphOneMidLen] at *; omega
+    dsimp only [midIn, lenE, lhRunSphOneMidLen] at *; wr_omega
   have hMidCapE : pos + ((x.bVals.getD x.j 0 - x.idxs.getD x.j 0) + x.rail.edges.length +
       (x.bVals.getD (x.j + 4) 0 - x.idxs.getD (x.j + 4) 0)) + 1 + midIn.capE < 2 ^ w := by
-    dsimp only [midIn, lenE, lhRunSphOneMidLen] at *; omega
+    dsimp only [midIn, lenE, lhRunSphOneMidLen] at *; wr_omega
   sep_step from midIn
   let Pmid := lcMidPath x.radX (x.idxs.getD x.j 0) (x.bVals.getD x.j 0) x.rail
     x.radY (x.idxs.getD (x.j + 4) 0) (x.bVals.getD (x.j + 4) 0)
-  have hPmidEL : Pmid.edges.length = lenE := by dsimp only [Pmid, midIn, lenE, lhRunSphOneMidLen] at *; omega
-  have hPmidVL : Pmid.verts.length = lenE + 1 := by dsimp only [Pmid, midIn, lenE, lhRunSphOneMidLen] at *; omega
+  have hPmidEL : Pmid.edges.length = lenE := by dsimp only [Pmid, midIn, lenE, lhRunSphOneMidLen] at *; wr_omega
+  have hPmidVL : Pmid.verts.length = lenE + 1 := by dsimp only [Pmid, midIn, lenE, lhRunSphOneMidLen] at *; wr_omega
   sep_apply (show Assn.free (pos + Pmid.verts.length) (lenE + 1 - Pmid.verts.length) = Assn.emp by
     rw [hPmidVL, Nat.sub_self]; rfl)
   sep_apply (show Assn.free (pos + ((x.bVals.getD x.j 0 - x.idxs.getD x.j 0) + x.rail.edges.length +
@@ -470,11 +470,11 @@ public theorem lhRunSphOneMid_meets {w : ℕ} {p : Program} {fn midPathP : ℕ}
   sep_apply (show Assn.list (pMidEP + x.j) _ = Assn.list (pMidEP + x.j) [pos + lenE + 1] by rfl)
   sep_apply (show Assn.list (pMidLen + x.j) _ = Assn.list (pMidLen + x.j) [lenE] by rfl)
   sep_step
-  all_goals (dsimp only [lhRunMidPathCost, midIn, lenE, lhRunSphOneMidLen] at *; omega)
+  all_goals (dsimp only [lhRunMidPathCost, midIn, lenE, lhRunSphOneMidLen] at *; wr_omega)
 
 private lemma lhRun_free4_split (p : ℕ) :
     Assn.free p 4 = Assn.free (p + 0) 1 * Assn.free (p + 1) 1 * Assn.free (p + 2) 1 * Assn.free (p + 3) 1 := by
-  rw [show (4 : ℕ) = 1 + (1 + (1 + 1)) by omega,
+  rw [show (4 : ℕ) = 1 + (1 + (1 + 1)) by wr_omega,
     lhRunSph_free_peel p 1, lhRunSph_free_peel (p + 1) 1,
     lhRunSph_free_peel (p + 1 + 1) 1, Nat.add_zero]
   ac_rfl
@@ -526,15 +526,15 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
     hpRadVP, hpRadEP, hpIdx, hpBVals, hpRailVP, hpRailEP, hpRailLen,
     hRadVFit, hRadEFit, hRailVFit, hRailEFit, hpBuf, hpMidVP, hpMidEP, hpMidLen, hw1⟩ := hVal
   dsimp only [lhRunSphFourMidsCost] at *
-  set l0 := lhRunSphMidEdgeLen x 0; set l1 := lhRunSphMidEdgeLen x 1
-  set l2 := lhRunSphMidEdgeLen x 2; set l3 := lhRunSphMidEdgeLen x 3
+  wr_set l0 := lhRunSphMidEdgeLen x 0; wr_set l1 := lhRunSphMidEdgeLen x 1
+  wr_set l2 := lhRunSphMidEdgeLen x 2; wr_set l3 := lhRunSphMidEdgeLen x 3
   have hOff1 : lhRunSphMidOff x 1 = 2 * l0 + 1 := by simp [lhRunSphMidOff, l0]
   have hOff2 : lhRunSphMidOff x 2 = (2 * l0 + 1) + (2 * l1 + 1) := by
     simp [lhRunSphMidOff, List.range_succ, l0, l1]
   have hOff3 : lhRunSphMidOff x 3 = (2 * l0 + 1) + (2 * l1 + 1) + (2 * l2 + 1) := by
-    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2]; omega
+    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2]; wr_omega
   have hOff4 : lhRunSphMidOff x 4 = (2 * l0 + 1) + (2 * l1 + 1) + (2 * l2 + 1) + (2 * l3 + 1) := by
-    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2, l3]; omega
+    simp [lhRunSphMidOff, List.range_succ, l0, l1, l2, l3]; wr_omega
   have hBufSp : Assn.free pBuf x.cap =
       Assn.free pBuf (2 * l0 + 1) *
       Assn.free (pBuf + lhRunSphMidOff x 1) (2 * l1 + 1) *
@@ -543,7 +543,7 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
       Assn.free (pBuf + lhRunSphMidOff x 4) (x.cap - lhRunSphMidOff x 4) := by
     conv_lhs =>
       rw [show x.cap = (2 * l0 + 1) + ((2 * l1 + 1) + ((2 * l2 + 1) +
-        ((2 * l3 + 1) + (x.cap - lhRunSphMidOff x 4)))) by omega]
+        ((2 * l3 + 1) + (x.cap - lhRunSphMidOff x 4)))) by wr_omega]
     rw [lhRunSph_free_peel pBuf (2 * l0 + 1),
       lhRunSph_free_peel (pBuf + (2 * l0 + 1)) (2 * l1 + 1),
       lhRunSph_free_peel (pBuf + (2 * l0 + 1) + (2 * l1 + 1)) (2 * l2 + 1),
@@ -558,23 +558,23 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
   have hMVExp := lhRun_arr4_expand x.railVPtrs (x.rails.map Path.verts) hMVP4 (by simp [hM4])
   have hMEExp := lhRun_arr4_expand x.railEPtrs (x.rails.map Path.edges) hMEP4 (by simp [hM4])
   have hgetRV : ∀ j < 8, (x.rads.map Path.verts).getD j [] = (x.rads.getD j ⟨[], []⟩).verts := fun j hj => by
-    rw [List.getD_eq_getElem _ _ (by simp [hR8]; omega),
-      List.getD_eq_getElem _ _ (by omega : j < x.rads.length), List.getElem_map]
+    rw [List.getD_eq_getElem _ _ (by simp [hR8]; wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega : j < x.rads.length), List.getElem_map]
   have hgetRE : ∀ j < 8, (x.rads.map Path.edges).getD j [] = (x.rads.getD j ⟨[], []⟩).edges := fun j hj => by
-    rw [List.getD_eq_getElem _ _ (by simp [hR8]; omega),
-      List.getD_eq_getElem _ _ (by omega : j < x.rads.length), List.getElem_map]
+    rw [List.getD_eq_getElem _ _ (by simp [hR8]; wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega : j < x.rads.length), List.getElem_map]
   have hgetMV : ∀ j < 4, (x.rails.map Path.verts).getD j [] = (x.rails.getD j ⟨[], []⟩).verts := fun j hj => by
-    rw [List.getD_eq_getElem _ _ (by simp [hM4]; omega),
-      List.getD_eq_getElem _ _ (by omega : j < x.rails.length), List.getElem_map]
+    rw [List.getD_eq_getElem _ _ (by simp [hM4]; wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega : j < x.rails.length), List.getElem_map]
   have hgetME : ∀ j < 4, (x.rails.map Path.edges).getD j [] = (x.rails.getD j ⟨[], []⟩).edges := fun j hj => by
-    rw [List.getD_eq_getElem _ _ (by simp [hM4]; omega),
-      List.getD_eq_getElem _ _ (by omega : j < x.rails.length), List.getElem_map]
-  simp only [hgetRV 0 (by omega), hgetRV 1 (by omega), hgetRV 2 (by omega), hgetRV 3 (by omega),
-    hgetRV 4 (by omega), hgetRV 5 (by omega), hgetRV 6 (by omega), hgetRV 7 (by omega)] at hRVExp
-  simp only [hgetRE 0 (by omega), hgetRE 1 (by omega), hgetRE 2 (by omega), hgetRE 3 (by omega),
-    hgetRE 4 (by omega), hgetRE 5 (by omega), hgetRE 6 (by omega), hgetRE 7 (by omega)] at hREExp
-  simp only [hgetMV 0 (by omega), hgetMV 1 (by omega), hgetMV 2 (by omega), hgetMV 3 (by omega)] at hMVExp
-  simp only [hgetME 0 (by omega), hgetME 1 (by omega), hgetME 2 (by omega), hgetME 3 (by omega)] at hMEExp
+    rw [List.getD_eq_getElem _ _ (by simp [hM4]; wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega : j < x.rails.length), List.getElem_map]
+  simp only [hgetRV 0 (by wr_omega), hgetRV 1 (by wr_omega), hgetRV 2 (by wr_omega), hgetRV 3 (by wr_omega),
+    hgetRV 4 (by wr_omega), hgetRV 5 (by wr_omega), hgetRV 6 (by wr_omega), hgetRV 7 (by wr_omega)] at hRVExp
+  simp only [hgetRE 0 (by wr_omega), hgetRE 1 (by wr_omega), hgetRE 2 (by wr_omega), hgetRE 3 (by wr_omega),
+    hgetRE 4 (by wr_omega), hgetRE 5 (by wr_omega), hgetRE 6 (by wr_omega), hgetRE 7 (by wr_omega)] at hREExp
+  simp only [hgetMV 0 (by wr_omega), hgetMV 1 (by wr_omega), hgetMV 2 (by wr_omega), hgetMV 3 (by wr_omega)] at hMVExp
+  simp only [hgetME 0 (by wr_omega), hgetME 1 (by wr_omega), hgetME 2 (by wr_omega), hgetME 3 (by wr_omega)] at hMEExp
   sep_apply hRVExp; sep_apply hREExp; sep_apply hMVExp; sep_apply hMEExp
   let mkIn (j : ℕ) : LhRunSphOneMidInput :=
     ⟨x.radVPtrs, x.radEPtrs, x.idxs, x.bVals, x.railVPtrs, x.railEPtrs,
@@ -589,32 +589,32 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
       hMVP4 := hMVP4, hMEP4 := hMEP4, hML4 := by simp [mkIn, hM4]
       hRLj := by
         dsimp only [mkIn]
-        rw [List.getD_eq_getElem _ _ (by simp [hM4]; omega),
-          List.getD_eq_getElem _ _ (by omega : j < x.rails.length), List.getElem_map]
-      hABx := hAB j (by omega)
-      hABy := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hAB (4 + j) (by omega)
+        rw [List.getD_eq_getElem _ _ (by simp [hM4]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega : j < x.rails.length), List.getElem_map]
+      hABx := hAB j (by wr_omega)
+      hABy := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hAB (4 + j) (by wr_omega)
       hRailEL := hRailEL j hj
       hpRadVP := hpRadVP, hpRadEP := hpRadEP, hpIdx := hpIdx, hpBVals := hpBVals
       hpRailVP := hpRailVP, hpRailEP := hpRailEP, hpRailLen := hpRailLen
-      hRadXVF := hRadVFit j (by omega), hRadXEF := hRadEFit j (by omega)
-      hRadYVF := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hRadVFit (4 + j) (by omega)
-      hRadYEF := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hRadEFit (4 + j) (by omega)
+      hRadXVF := hRadVFit j (by wr_omega), hRadXEF := hRadEFit j (by wr_omega)
+      hRadYVF := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hRadVFit (4 + j) (by wr_omega)
+      hRadYEF := by dsimp only [mkIn]; rw [Nat.add_comm j 4]; exact hRadEFit (4 + j) (by wr_omega)
       hRailVF := hRailVFit j hj, hRailEF := hRailEFit j hj
       hPosFit := by
         rw [hMkLen j hj]
-        rcases j with _ | _ | _ | _ | j <;> (try omega)
-        · have h0 : lhRunSphMidOff x 0 = 0 := rfl; rw [h0]; omega
-        · change pBuf + lhRunSphMidOff x 1 + (2 * l1 + 1) < 2 ^ w; rw [hOff1]; omega
-        · change pBuf + lhRunSphMidOff x 2 + (2 * l2 + 1) < 2 ^ w; rw [hOff2]; omega
-        · change pBuf + lhRunSphMidOff x 3 + (2 * l3 + 1) < 2 ^ w; rw [hOff3]; omega
+        rcases j with _ | _ | _ | _ | j <;> (try wr_omega)
+        · have h0 : lhRunSphMidOff x 0 = 0 := rfl; rw [h0]; wr_omega
+        · change pBuf + lhRunSphMidOff x 1 + (2 * l1 + 1) < 2 ^ w; rw [hOff1]; wr_omega
+        · change pBuf + lhRunSphMidOff x 2 + (2 * l2 + 1) < 2 ^ w; rw [hOff2]; wr_omega
+        · change pBuf + lhRunSphMidOff x 3 + (2 * l3 + 1) < 2 ^ w; rw [hOff3]; wr_omega
       hpMidVP := hpMidVP, hpMidEP := hpMidEP, hpMidLen := hpMidLen, hw1 := hw1 }
-  have hV0 := hMkVal 0 (by omega); have hV1 := hMkVal 1 (by omega)
-  have hV2 := hMkVal 2 (by omega); have hV3 := hMkVal 3 (by omega)
+  have hV0 := hMkVal 0 (by wr_omega); have hV1 := hMkVal 1 (by wr_omega)
+  have hV2 := hMkVal 2 (by wr_omega); have hV3 := hMkVal 3 (by wr_omega)
   simp only [lhRunSphMidOff, List.range_zero, List.map_nil, List.sum_nil, Nat.add_zero] at hV0
-  have hL0eq : lhRunSphOneMidLen (mkIn 0) = l0 := hMkLen 0 (by omega)
-  have hL1eq : lhRunSphOneMidLen (mkIn 1) = l1 := hMkLen 1 (by omega)
-  have hL2eq : lhRunSphOneMidLen (mkIn 2) = l2 := hMkLen 2 (by omega)
-  have hL3eq : lhRunSphOneMidLen (mkIn 3) = l3 := hMkLen 3 (by omega)
+  have hL0eq : lhRunSphOneMidLen (mkIn 0) = l0 := hMkLen 0 (by wr_omega)
+  have hL1eq : lhRunSphOneMidLen (mkIn 1) = l1 := hMkLen 1 (by wr_omega)
+  have hL2eq : lhRunSphOneMidLen (mkIn 2) = l2 := hMkLen 2 (by wr_omega)
+  have hL3eq : lhRunSphOneMidLen (mkIn 3) = l3 := hMkLen 3 (by wr_omega)
   sep_apply (show Assn.free pBuf (2 * l0 + 1) = Assn.free pBuf (2 * lhRunSphOneMidLen (mkIn 0) + 1) by rw [hL0eq])
   sep_step from (mkIn 0)
   rw [hL0eq, show pBuf + (2 * l0 + 1) = pBuf + lhRunSphMidOff x 1 by rw [hOff1]] at hpos
@@ -622,17 +622,17 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
   sep_apply (show Assn.free (pBuf + lhRunSphMidOff x 1) (2 * l1 + 1) =
       Assn.free (pBuf + lhRunSphMidOff x 1) (2 * lhRunSphOneMidLen (mkIn 1) + 1) by rw [hL1eq])
   sep_step from (mkIn 1)
-  rw [hL1eq, show pBuf + lhRunSphMidOff x 1 + (2 * l1 + 1) = pBuf + lhRunSphMidOff x 2 by omega] at hpos
+  rw [hL1eq, show pBuf + lhRunSphMidOff x 1 + (2 * l1 + 1) = pBuf + lhRunSphMidOff x 2 by wr_omega] at hpos
   subst hpos
   sep_apply (show Assn.free (pBuf + lhRunSphMidOff x 2) (2 * l2 + 1) =
       Assn.free (pBuf + lhRunSphMidOff x 2) (2 * lhRunSphOneMidLen (mkIn 2) + 1) by rw [hL2eq])
   sep_step from (mkIn 2)
-  rw [hL2eq, show pBuf + lhRunSphMidOff x 2 + (2 * l2 + 1) = pBuf + lhRunSphMidOff x 3 by omega] at hpos
+  rw [hL2eq, show pBuf + lhRunSphMidOff x 2 + (2 * l2 + 1) = pBuf + lhRunSphMidOff x 3 by wr_omega] at hpos
   subst hpos
   sep_apply (show Assn.free (pBuf + lhRunSphMidOff x 3) (2 * l3 + 1) =
       Assn.free (pBuf + lhRunSphMidOff x 3) (2 * lhRunSphOneMidLen (mkIn 3) + 1) by rw [hL3eq])
   sep_step from (mkIn 3)
-  rw [hL3eq, show pBuf + lhRunSphMidOff x 3 + (2 * l3 + 1) = pBuf + lhRunSphMidOff x 4 by omega] at hpos
+  rw [hL3eq, show pBuf + lhRunSphMidOff x 3 + (2 * l3 + 1) = pBuf + lhRunSphMidOff x 4 by wr_omega] at hpos
   subst hpos
   sep_apply hRVExp.symm; sep_apply hREExp.symm; sep_apply hMVExp.symm; sep_apply hMEExp.symm
   sep_apply (show Assn.list (pMidEP + 0) [pBuf + lhRunSphOneMidLen (mkIn 0) + 1] =
@@ -662,10 +662,10 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
     simp [lhRunSphMidEPtrs, hr4, lhRunSphMidOff, l0, l1, l2, l3]
   have hMidLeq : [l0, l1, l2, l3] = (lhRunSphFourMidsOut x).map fun P => P.edges.length := by
     simp only [lhRunSphFourMidsOut, hr4, List.map, List.cons.injEq, and_true]
-    exact ⟨(lhRunSphMidAt_lens x 0 (hAB 0 (by omega)) (hAB 4 (by omega)) (hRailEL 0 (by omega))).1.symm,
-      (lhRunSphMidAt_lens x 1 (hAB 1 (by omega)) (hAB 5 (by omega)) (hRailEL 1 (by omega))).1.symm,
-      (lhRunSphMidAt_lens x 2 (hAB 2 (by omega)) (hAB 6 (by omega)) (hRailEL 2 (by omega))).1.symm,
-      (lhRunSphMidAt_lens x 3 (hAB 3 (by omega)) (hAB 7 (by omega)) (hRailEL 3 (by omega))).1.symm⟩
+    exact ⟨(lhRunSphMidAt_lens x 0 (hAB 0 (by wr_omega)) (hAB 4 (by wr_omega)) (hRailEL 0 (by wr_omega))).1.symm,
+      (lhRunSphMidAt_lens x 1 (hAB 1 (by wr_omega)) (hAB 5 (by wr_omega)) (hRailEL 1 (by wr_omega))).1.symm,
+      (lhRunSphMidAt_lens x 2 (hAB 2 (by wr_omega)) (hAB 6 (by wr_omega)) (hRailEL 2 (by wr_omega))).1.symm,
+      (lhRunSphMidAt_lens x 3 (hAB 3 (by wr_omega)) (hAB 7 (by wr_omega)) (hRailEL 3 (by wr_omega))).1.symm⟩
   have hMidVArr : Assn.list pBuf (lhRunSphMidAt x 0).verts *
       Assn.list (pBuf + lhRunSphMidOff x 1) (lhRunSphMidAt x 1).verts *
       Assn.list (pBuf + lhRunSphMidOff x 2) (lhRunSphMidAt x 2).verts *
@@ -693,12 +693,12 @@ public theorem lhRunSphFourMids_meets {w : ℕ} {p : Program} {fn oneMidP : ℕ}
   sep_step
   · dsimp only [lhRunSphOneMidCost] at *
     simp only [hr4, List.map, List.sum_cons, List.sum_nil, hL0eq, hL1eq, hL2eq, hL3eq]
-    omega
+    wr_omega
   · intro j hj
-    have hL := lhRunSphMidAt_lens x j (hAB j (by omega)) (hAB (4 + j) (by omega)) (hRailEL j hj)
+    have hL := lhRunSphMidAt_lens x j (hAB j (by wr_omega)) (hAB (4 + j) (by wr_omega)) (hRailEL j hj)
     have hEq : (lhRunSphFourMidsOut x).getD j ⟨[], []⟩ = lhRunSphMidAt x j := by
-      rw [List.getD_eq_getElem _ _ (by simp [lhRunSphFourMidsOut]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [lhRunSphFourMidsOut]; wr_omega)]
       simp [lhRunSphFourMidsOut]
-    rw [hEq]; exact ⟨hL.1, by omega⟩
+    rw [hEq]; exact ⟨hL.1, by wr_omega⟩
 
 end MinorDecomp

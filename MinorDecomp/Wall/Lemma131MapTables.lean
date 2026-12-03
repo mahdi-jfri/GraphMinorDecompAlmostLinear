@@ -109,7 +109,7 @@ lemma map_addEdge_faceLength_untouched {M : Map} (hM : M.IsClosed) {x y : Fin M.
     Function.IsPeriodicPt.minimalPeriod_le hpos2 ((hret_eq (M.faceLength u)).mpr (M.faceStep_iterate_faceLength u))
   have hle2 : M.faceLength u ≤ (M.addEdge x y).faceLength (M.oldFlag u) :=
     Function.IsPeriodicPt.minimalPeriod_le hpos1 ((hret_eq ((M.addEdge x y).faceLength (M.oldFlag u))).mp ((M.addEdge x y).faceStep_iterate_faceLength _))
-  omega
+  wr_omega
 
 lemma baseMap_addEdge_lab_in_set {M : BaseMap} (x y : Fin M.F) (P : ℕ → Prop)
     (h : ∀ z : Fin M.F, ∃ v, P v ∧ M.lab z = some v) :
@@ -165,10 +165,10 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
       | zero => intro _; exact Nat.zero_le _
       | succ k ih =>
         intro hi
-        have hk : k < ports.length := by omega
+        have hk : k < ports.length := by wr_omega
         have h1 := ih hk
-        have hlt' : pos ⟨k, hk⟩ < pos ⟨k + 1, hi⟩ := hmono (Fin.mk_lt_mk.mpr (by omega))
-        omega
+        have hlt' : pos ⟨k, hk⟩ < pos ⟨k + 1, hi⟩ := hmono (Fin.mk_lt_mk.mpr (by wr_omega))
+        wr_omega
     have hle : ∀ i (hi : i < ports.length), pos ⟨i, hi⟩ ≤ i := by
       intro i hi
       have hdesc : ∀ d, (hd : i + d < ports.length) → pos ⟨i, hi⟩ + d ≤ pos ⟨i + d, hd⟩ := by
@@ -177,14 +177,14 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
         | zero => intro _; simp
         | succ d ih =>
           intro hd
-          have h1 := ih (by omega)
-          have h2 : pos ⟨i + d, by omega⟩ < pos ⟨i + (d + 1), hd⟩ :=
-            hmono (Fin.mk_lt_mk.mpr (by omega))
-          omega
-      have hlast := hdesc (ports.length - 1 - i) (by omega)
-      have htop : pos ⟨i + (ports.length - 1 - i), by omega⟩ < ports.length :=
+          have h1 := ih (by wr_omega)
+          have h2 : pos ⟨i + d, by wr_omega⟩ < pos ⟨i + (d + 1), hd⟩ :=
+            hmono (Fin.mk_lt_mk.mpr (by wr_omega))
+          wr_omega
+      have hlast := hdesc (ports.length - 1 - i) (by wr_omega)
+      have htop : pos ⟨i + (ports.length - 1 - i), by wr_omega⟩ < ports.length :=
         lt_of_lt_of_eq (hlt _) hflx
-      omega
+      wr_omega
     intro ⟨i, hi⟩; exact Nat.le_antisymm (hle i hi) (hge i hi)
   have hxlab : ∀ k : Fin ports.length, M.lab (M.faceStep^[k.1] x) = some ports[k] := by
     intro k
@@ -203,26 +203,26 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
             dsimp only
             have hk := k.2
             by_cases h : r + k.1 < ports.length
-            · rw [Nat.mod_eq_of_lt h, show r + k.1 + ports.length - r = k.1 + ports.length by omega,
+            · rw [Nat.mod_eq_of_lt h, show r + k.1 + ports.length - r = k.1 + ports.length by wr_omega,
                 Nat.add_mod_right, Nat.mod_eq_of_lt hk]
             · have hm1 : (r + k.1) % ports.length = r + k.1 - ports.length :=
                 calc (r + k.1) % ports.length
-                    = ((r + k.1 - ports.length) + ports.length) % ports.length := by congr 1; omega
+                    = ((r + k.1 - ports.length) + ports.length) % ports.length := by congr 1; wr_omega
                   _ = (r + k.1 - ports.length) % ports.length := Nat.add_mod_right _ _
-                  _ = r + k.1 - ports.length := Nat.mod_eq_of_lt (by omega)
-              rw [hm1, show r + k.1 - ports.length + ports.length - r = k.1 by omega,
+                  _ = r + k.1 - ports.length := Nat.mod_eq_of_lt (by wr_omega)
+              rw [hm1, show r + k.1 - ports.length + ports.length - r = k.1 by wr_omega,
                 Nat.mod_eq_of_lt hk])
           right_inv := fun j => Fin.ext (by
             dsimp only
             have hj := j.2
             by_cases h : r ≤ j.1
             · have hm1 : (j.1 + ports.length - r) % ports.length = j.1 - r := by
-                rw [show j.1 + ports.length - r = (j.1 - r) + ports.length by omega,
-                  Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-              rw [hm1, show r + (j.1 - r) = j.1 by omega, Nat.mod_eq_of_lt hj]
+                rw [show j.1 + ports.length - r = (j.1 - r) + ports.length by wr_omega,
+                  Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+              rw [hm1, show r + (j.1 - r) = j.1 by wr_omega, Nat.mod_eq_of_lt hj]
             · have hm1 : (j.1 + ports.length - r) % ports.length = j.1 + ports.length - r :=
-                Nat.mod_eq_of_lt (by omega)
-              rw [hm1, show r + (j.1 + ports.length - r) = j.1 + ports.length by omega,
+                Nat.mod_eq_of_lt (by wr_omega)
+              rw [hm1, show r + (j.1 + ports.length - r) = j.1 + ports.length by wr_omega,
                 Nat.add_mod_right, Nat.mod_eq_of_lt hj]) }
       refine ⟨σ, fun k => ?_⟩
       rw [← hrf, ← Function.iterate_add_apply, add_comm k.1 r,
@@ -240,7 +240,7 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
             ← M.toMap.faceStep_iterate_mod_faceLength x (m + (r + ports.length - m) % ports.length), hflx]
           have hmod : (m + (r + ports.length - m) % ports.length) % ports.length = r := by
             rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod,
-              show m + (r + ports.length - m) = r + ports.length by omega,
+              show m + (r + ports.length - m) = r + ports.length by wr_omega,
               Nat.add_mod_right, Nat.mod_eq_of_lt hr]
           rw [hmod]
         have hinj : Function.Injective (M.faceStep^[m]) :=
@@ -253,47 +253,47 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
             dsimp only
             have hk := k.2
             by_cases h1 : r + 1 < k.1
-            · rw [Nat.mod_eq_of_lt (by omega : r + 1 + ports.length - k.1 < ports.length),
-                show r + 1 + ports.length - (r + 1 + ports.length - k.1) = k.1 by omega,
+            · rw [Nat.mod_eq_of_lt (by wr_omega : r + 1 + ports.length - k.1 < ports.length),
+                show r + 1 + ports.length - (r + 1 + ports.length - k.1) = k.1 by wr_omega,
                 Nat.mod_eq_of_lt hk]
             · by_cases h2 : r + 1 = k.1
-              · rw [show r + 1 + ports.length - k.1 = ports.length by omega, Nat.mod_self,
-                  Nat.sub_zero, show r + 1 + ports.length = (r + 1) + ports.length by omega,
+              · rw [show r + 1 + ports.length - k.1 = ports.length by wr_omega, Nat.mod_self,
+                  Nat.sub_zero, show r + 1 + ports.length = (r + 1) + ports.length by wr_omega,
                   Nat.add_mod_right, h2, Nat.mod_eq_of_lt hk]
               · by_cases h3 : r + 1 - k.1 = ports.length
-                · have hk0 : k.1 = 0 := by omega
-                  have hr1 : r + 1 = ports.length := by omega
+                · have hk0 : k.1 = 0 := by wr_omega
+                  have hr1 : r + 1 = ports.length := by wr_omega
                   rw [hk0, hr1, Nat.sub_zero, Nat.add_mod_right, Nat.mod_self, Nat.sub_zero,
                     Nat.add_mod_right, Nat.mod_self]
                 · have hm1 : (r + 1 + ports.length - k.1) % ports.length = r + 1 - k.1 := by
                     calc (r + 1 + ports.length - k.1) % ports.length
-                        = ((r + 1 - k.1) + ports.length) % ports.length := by congr 1; omega
+                        = ((r + 1 - k.1) + ports.length) % ports.length := by congr 1; wr_omega
                       _ = (r + 1 - k.1) % ports.length := Nat.add_mod_right _ _
-                      _ = r + 1 - k.1 := Nat.mod_eq_of_lt (by omega)
-                  rw [hm1, show r + 1 + ports.length - (r + 1 - k.1) = k.1 + ports.length by omega,
+                      _ = r + 1 - k.1 := Nat.mod_eq_of_lt (by wr_omega)
+                  rw [hm1, show r + 1 + ports.length - (r + 1 - k.1) = k.1 + ports.length by wr_omega,
                     Nat.add_mod_right, Nat.mod_eq_of_lt hk])
           right_inv := fun j => Fin.ext (by
             dsimp only
             have hj := j.2
             by_cases h1 : r + 1 < j.1
-            · rw [Nat.mod_eq_of_lt (by omega : r + 1 + ports.length - j.1 < ports.length),
-                show r + 1 + ports.length - (r + 1 + ports.length - j.1) = j.1 by omega,
+            · rw [Nat.mod_eq_of_lt (by wr_omega : r + 1 + ports.length - j.1 < ports.length),
+                show r + 1 + ports.length - (r + 1 + ports.length - j.1) = j.1 by wr_omega,
                 Nat.mod_eq_of_lt hj]
             · by_cases h2 : r + 1 = j.1
-              · rw [show r + 1 + ports.length - j.1 = ports.length by omega, Nat.mod_self,
-                  Nat.sub_zero, show r + 1 + ports.length = (r + 1) + ports.length by omega,
+              · rw [show r + 1 + ports.length - j.1 = ports.length by wr_omega, Nat.mod_self,
+                  Nat.sub_zero, show r + 1 + ports.length = (r + 1) + ports.length by wr_omega,
                   Nat.add_mod_right, h2, Nat.mod_eq_of_lt hj]
               · by_cases h3 : r + 1 - j.1 = ports.length
-                · have hj0 : j.1 = 0 := by omega
-                  have hr1 : r + 1 = ports.length := by omega
+                · have hj0 : j.1 = 0 := by wr_omega
+                  have hr1 : r + 1 = ports.length := by wr_omega
                   rw [hj0, hr1, Nat.sub_zero, Nat.add_mod_right, Nat.mod_self, Nat.sub_zero,
                     Nat.add_mod_right, Nat.mod_self]
                 · have hm1 : (r + 1 + ports.length - j.1) % ports.length = r + 1 - j.1 := by
                     calc (r + 1 + ports.length - j.1) % ports.length
-                        = ((r + 1 - j.1) + ports.length) % ports.length := by congr 1; omega
+                        = ((r + 1 - j.1) + ports.length) % ports.length := by congr 1; wr_omega
                       _ = (r + 1 - j.1) % ports.length := Nat.add_mod_right _ _
-                      _ = r + 1 - j.1 := Nat.mod_eq_of_lt (by omega)
-                  rw [hm1, show r + 1 + ports.length - (r + 1 - j.1) = j.1 + ports.length by omega,
+                      _ = r + 1 - j.1 := Nat.mod_eq_of_lt (by wr_omega)
+                  rw [hm1, show r + 1 + ports.length - (r + 1 - j.1) = j.1 + ports.length by wr_omega,
                     Nat.add_mod_right, Nat.mod_eq_of_lt hj]) }
       refine ⟨σ, fun k => ?_⟩
       cases hk0 : k.1 with
@@ -302,20 +302,20 @@ public lemma faceOrbit_exact_ports {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} 
         have hret : M.faceStep^[ports.length] f = f := by rw [← hfl]; exact M.toMap.faceStep_iterate_faceLength f
         have hstep : M.lab f = M.lab (M.t0 (M.faceStep^[ports.length - 1] f)) := by
           conv_lhs => rw [← hret]
-          rw [show ports.length = (ports.length - 1) + 1 by omega]
+          rw [show ports.length = (ports.length - 1) + 1 by wr_omega]
           exact nodeMap_faceStep_lab_t0_orbit hM f (ports.length - 1)
-        rw [hstep, ht0_eq (ports.length - 1) (by omega)]
+        rw [hstep, ht0_eq (ports.length - 1) (by wr_omega)]
         have hidx : (r + ports.length - (ports.length - 1)) % ports.length = (σ k).1 := by
           simp only [σ, Equiv.coe_fn_mk, hk0, Nat.sub_zero]
-          have : r + ports.length - (ports.length - 1) = r + 1 := by omega
-          rw [this, show r + 1 + ports.length = (r + 1) + ports.length by omega, Nat.add_mod_right]
+          have : r + ports.length - (ports.length - 1) = r + 1 := by wr_omega
+          rw [this, show r + 1 + ports.length = (r + 1) + ports.length by wr_omega, Nat.add_mod_right]
         rw [hidx]
         exact hxlab (σ k)
       | succ m =>
-        rw [nodeMap_faceStep_lab_t0_orbit hM f m, ht0_eq m (by omega)]
+        rw [nodeMap_faceStep_lab_t0_orbit hM f m, ht0_eq m (by wr_omega)]
         have hidx : (r + ports.length - m) % ports.length = (σ k).1 := by
           simp only [σ, Equiv.coe_fn_mk, hk0]
-          congr 1; omega
+          congr 1; wr_omega
         rw [hidx]
         exact hxlab (σ k)
   obtain ⟨σ, hσ⟩ := hlab_shift
@@ -389,7 +389,7 @@ public lemma map_addEdge_not_sameEdge_new_old' {M : Map} (x y : Fin M.F)
       · rw [show M'.t2 M.newFlag2 = M.newFlag0 from M.extT2_new2]; simp [Map.newFlag0, Map.newFlag2]
       · rw [show M'.t2 M.newFlag3 = M.newFlag1 from M.extT2_new3]; simp [Map.newFlag1, Map.newFlag3]
   have heq := eqvGen_cls_eq (fun a : Fin M'.F => decide (a.1 < M.F)) hinv (Map.sameEdge_iff_eqvGen.mp h)
-  have hz' : ¬ z.1 < M.F := by omega
+  have hz' : ¬ z.1 < M.F := by wr_omega
   simp [hz', Map.oldFlag, u.2] at heq
 
 public lemma map_addEdge_sameFace_untouched_mem' {M : Map} (hM : M.IsClosed) {x y : Fin M.F}
@@ -546,9 +546,9 @@ public lemma diskRefineCell_F_le (M : BaseMap) (c : Cell) :
     M.F ≤ (diskRefineCell M c).F ∧ (diskRefineCell M c).F ≤ M.F + 12 := by
   unfold diskRefineCell
   split_ifs
-  · dsimp [BaseMap.addEdge, Map.addEdge]; omega
-  · dsimp [BaseMap.addEdge, Map.addEdge]; omega
-  · omega
+  · dsimp [BaseMap.addEdge, Map.addEdge]; wr_omega
+  · dsimp [BaseMap.addEdge, Map.addEdge]; wr_omega
+  · wr_omega
 
 public lemma diskRefineFold_F_le (M₀ : BaseMap) (cells : List Cell) (center k : ℕ) :
     M₀.F ≤ (diskRefineFold M₀ cells center k).F ∧
@@ -559,10 +559,10 @@ public lemma diskRefineFold_F_le (M₀ : BaseMap) (cells : List Cell) (center k 
     unfold diskRefineFold
     dsimp only
     split_ifs
-    · exact ⟨ih.1, by omega⟩
+    · exact ⟨ih.1, by wr_omega⟩
     · have h := diskRefineCell_F_le (diskRefineFold M₀ cells center k) (cells[k]'(by assumption))
-      exact ⟨le_trans ih.1 h.1, by omega⟩
-    · exact ⟨ih.1, by omega⟩
+      exact ⟨le_trans ih.1 h.1, by wr_omega⟩
+    · exact ⟨ih.1, by wr_omega⟩
 
 public lemma diskRefineFold_F_mono (M₀ : BaseMap) (cells : List Cell) (center : ℕ)
     {a b : ℕ} (hab : a ≤ b) :

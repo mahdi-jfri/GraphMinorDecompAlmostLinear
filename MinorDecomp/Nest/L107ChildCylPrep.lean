@@ -109,8 +109,8 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
   let mW := L107PeelInput.mCycWords ⟨G, n, B, m, hm⟩
   have hplen := B.sphParts_length
   have hF_le : 4 * F + 1 ≤ B.words.length := B.sph_F_le_words
-  have hp0_lt : 0 < B.parts.length := by omega
-  have hp1_lt : 1 < B.parts.length := by omega
+  have hp0_lt : 0 < B.parts.length := by wr_omega
+  have hp1_lt : 1 < B.parts.length := by wr_omega
   have hps0 : B.words.getD 1 0 = partStart B.parts 0 :=
     encParts_getD_start B.parts (Nat.le_of_lt hp0_lt)
   have hps1 : B.words.getD 2 0 = partStart B.parts 1 :=
@@ -119,7 +119,7 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     have h := partStart_add_le B.parts hp0_lt
     rw [B.sphParts_getD_map, nodeMap_encode_eq_tables] at h
     simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length] at h
-    change partStart B.parts 0 + (4 * F + 1) ≤ (encParts B.parts).length; omega
+    change partStart B.parts 0 + (4 * F + 1) ≤ (encParts B.parts).length; wr_omega
   have hp1_add : partStart B.parts 1 + 3 ≤ B.words.length := by
     have h := partStart_add_le B.parts hp1_lt
     rw [B.sphParts_getD_hdr] at h
@@ -140,13 +140,13 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     rw [show B.words = encParts B.parts from rfl, h, B.sphParts_getD_hdr]; rfl
   have htopPart : B.parts.getD (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) [] = topW := by
     simpa [BandSphere.top, topW] using B.sphParts_getD_Γ (BandSphere.top n)
-  have htopIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) < B.parts.length := by omega
+  have htopIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) < B.parts.length := by wr_omega
   have htopS_get : B.words.getD ((3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) + 1) 0 =
       partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) :=
     encParts_getD_start B.parts (Nat.le_of_lt htopIdx)
   have htopE_get : B.words.getD ((3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) + 2) 0 =
       partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) + 1) := by
-    have h := encParts_getD_start B.parts (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) + 1) (by omega)
+    have h := encParts_getD_start B.parts (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) + 1) (by wr_omega)
     exact h
   have htopSub : partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) + 1) -
       partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) = topW.length := by
@@ -155,7 +155,7 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
       topW.length ≤ B.words.length := by
     have h := partStart_add_le B.parts htopIdx
     rw [htopPart] at h; exact h
-  have htop_le : topW.length ≤ B.words.length := by omega
+  have htop_le : topW.length ≤ B.words.length := by wr_omega
   have hparts_le : B.parts.length + 2 ≤ B.words.length := by
     unfold BandSphere.words encParts; simp [partStarts_length]
   have hget : ∀ (i : ℕ) (hi : i < B.words.length), B.words[i]'hi = B.words.getD i 0 :=
@@ -182,11 +182,11 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
   sep_step; subst topIdx
   sep_step
   have htopS' : topS = partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)) := by
-    rw [htopS, hget, ← htopS_get]; congr 1; omega
+    rw [htopS, hget, ← htopS_get]; congr 1; wr_omega
   subst htopS'
   sep_step
   have htopE' : topE = partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1) + 1) := by
-    rw [htopE, hget, ← htopE_get]; congr 1; omega
+    rw [htopE, hget, ← htopE_get]; congr 1; wr_omega
   subst htopE'
   sep_step; rw [htopSub] at htopLen; subst htopLen
   sep_step from (⟨B.words, partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (3 * n + 1)),
@@ -204,7 +204,7 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     simp only [Assn.list_cons, Assn.list_nil, mul_one, ← mul_assoc]
   sep_step
   · -- m = 0
-    have hm0 : m = 0 := by omega
+    have hm0 : m = 0 := by wr_omega
     have hmW_nil : mW = [] := by simp [mW, L107PeelInput.mCycWords, hm0]
     sep_step
     sep_apply (hmeta_join 0)
@@ -214,31 +214,31 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     sep_apply (show Assn.free pMCyc mW.length = Assn.list pMCyc mW by simp [hmW_nil])
     sep_step
   · -- m > 0
-    have hmpos : 0 < m := by omega
-    have hmIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) < B.parts.length := by omega
-    have hmW_eq : mW = (B.Γ ⟨m - 1, by omega⟩).map Fin.val := by
+    have hmpos : 0 < m := by wr_omega
+    have hmIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) < B.parts.length := by wr_omega
+    have hmW_eq : mW = (B.Γ ⟨m - 1, by wr_omega⟩).map Fin.val := by
       simp [mW, L107PeelInput.mCycWords, Nat.ne_of_gt hmpos]
     have hmS_get : B.words.getD ((3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) + 1) 0 =
         partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) :=
       encParts_getD_start B.parts (Nat.le_of_lt hmIdx)
     have hmE_get : B.words.getD ((3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) + 2) 0 =
         partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) + 1) := by
-      have h := encParts_getD_start B.parts (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) + 1) (by omega)
+      have h := encParts_getD_start B.parts (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) + 1) (by wr_omega)
       exact h
     have hmSub : partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) + 1) -
         partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) = mW.length := by
-      rw [encParts_partStart_sub B.parts hmIdx, B.sphParts_getD_Γ ⟨m - 1, by omega⟩, hmW_eq]
+      rw [encParts_partStart_sub B.parts hmIdx, B.sphParts_getD_Γ ⟨m - 1, by wr_omega⟩, hmW_eq]
     have hmAdd : partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) +
         mW.length ≤ B.words.length := by
       have h := partStart_add_le B.parts hmIdx
-      rwa [B.sphParts_getD_Γ ⟨m - 1, by omega⟩, ← hmW_eq] at h
-    have hmLen_le : mW.length ≤ B.words.length := by omega
+      rwa [B.sphParts_getD_Γ ⟨m - 1, by wr_omega⟩, ← hmW_eq] at h
+    have hmLen_le : mW.length ≤ B.words.length := by wr_omega
     -- Bound topW.length + mW.length ≤ B.words.length since top ≠ m - 1
     have htop_m_sum : topW.length + mW.length ≤ B.words.length := by
-      have hne : (BandSphere.top n : Fin (3 * n + 2)) ≠ ⟨m - 1, by omega⟩ := fun h => by
-        have := congrArg Fin.val h; simp [BandSphere.top] at this; omega
+      have hne : (BandSphere.top n : Fin (3 * n + 2)) ≠ ⟨m - 1, by wr_omega⟩ := fun h => by
+        have := congrArg Fin.val h; simp [BandSphere.top] at this; wr_omega
       have hsub := sum_ofFn_inj_le (fun i : Fin (3 * n + 2) => ((B.Γ i).map Fin.val).length)
-        (fun b : Fin 2 => if b.1 = 0 then BandSphere.top n else ⟨m - 1, by omega⟩)
+        (fun b : Fin 2 => if b.1 = 0 then BandSphere.top n else ⟨m - 1, by wr_omega⟩)
         (fun a b hab => by
           fin_cases a <;> fin_cases b
           · rfl
@@ -254,11 +254,11 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     sep_step; subst mIdx
     sep_step
     have hmS' : mS = partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)) := by
-      rw [hmS, hget, ← hmS_get]; congr 1; omega
+      rw [hmS, hget, ← hmS_get]; congr 1; wr_omega
     subst hmS'
     sep_step
     have hmE' : mE = partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) + 1) := by
-      rw [hmE, hget, ← hmE_get]; congr 1; omega
+      rw [hmE, hget, ← hmE_get]; congr 1; wr_omega
     subst hmE'
     sep_step; rw [hmSub] at hmLen; subst hmLen
     sep_step from (⟨B.words, partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)),
@@ -266,7 +266,7 @@ public theorem l107LoadPeelSlices_meets {w : ℕ} {p : Program} {f copySliceP : 
     have hmSlice : (B.words.drop (partStart B.parts (3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)))).take
         mW.length = mW := by
       have h := l107_sph_slice_part B hmIdx
-      rwa [B.sphParts_getD_Γ ⟨m - 1, by omega⟩, ← hmW_eq] at h
+      rwa [B.sphParts_getD_Γ ⟨m - 1, by wr_omega⟩, ← hmW_eq] at h
     rw [hmSlice]
     sep_step
     sep_apply (hmeta_join mW.length)
@@ -438,27 +438,27 @@ private lemma tab_eq_table_append_zero (cap : ℕ) (M : NodeMap) (hcap : M.F ≤
     tab cap M.t2N = mapT2Table M.toMap ++ List.replicate (cap - M.F) 0 ∧
     tab cap M.labN = nodeMapLabEnc M ++ List.replicate (cap - M.F) 0 := by
   have haux : ∀ (f : ℕ → ℕ) (xs : List ℕ) (hxs : xs.length = M.F),
-      (∀ i (hi : i < M.F), xs[i]'(by omega) = f i) → (∀ i, M.F ≤ i → f i = 0) →
+      (∀ i (hi : i < M.F), xs[i]'(by wr_omega) = f i) → (∀ i, M.F ≤ i → f i = 0) →
       tab cap f = xs ++ List.replicate (cap - M.F) 0 := by
     intro f xs hxs hlt hge
-    apply List.ext_getElem (by simp [tab, hxs]; omega)
+    apply List.ext_getElem (by simp [tab, hxs]; wr_omega)
     intro i h1 _
     simp only [tab, List.getElem_map, List.getElem_range]
     by_cases hi : i < M.F
-    · rw [List.getElem_append_left (by omega)]; exact (hlt i hi).symm
-    · rw [List.getElem_append_right (by omega), List.getElem_replicate]; exact hge i (by omega)
+    · rw [List.getElem_append_left (by wr_omega)]; exact (hlt i hi).symm
+    · rw [List.getElem_append_right (by wr_omega), List.getElem_replicate]; exact hge i (by wr_omega)
   refine ⟨haux M.t0N (mapT0Table M.toMap) (mapT0Table_length _)
       (fun i hi => by simp [mapT0Table, Map.t0N, hi])
-      (fun i hi => by simp [Map.t0N, show ¬ i < M.F by omega]),
+      (fun i hi => by simp [Map.t0N, show ¬ i < M.F by wr_omega]),
     haux M.t1N (mapT1Table M.toMap) (mapT1Table_length _)
       (fun i hi => by simp [mapT1Table, Map.t1N, hi])
-      (fun i hi => by simp [Map.t1N, show ¬ i < M.F by omega]),
+      (fun i hi => by simp [Map.t1N, show ¬ i < M.F by wr_omega]),
     haux M.t2N (mapT2Table M.toMap) (mapT2Table_length _)
       (fun i hi => by simp [mapT2Table, Map.t2N, hi])
-      (fun i hi => by simp [Map.t2N, show ¬ i < M.F by omega]),
+      (fun i hi => by simp [Map.t2N, show ¬ i < M.F by wr_omega]),
     haux M.labN (nodeMapLabEnc M) (nodeMapLabEnc_length _)
       (fun i hi => by simp [nodeMapLabEnc, tab])
-      (fun i hi => by simp [NodeMap.labN, show ¬ i < M.F by omega])⟩
+      (fun i hi => by simp [NodeMap.labN, show ¬ i < M.F by wr_omega])⟩
 
 set_option maxHeartbeats 1200000 in
 public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
@@ -490,7 +490,7 @@ public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
   have hMtrF : M_tr.F = Fc + 4 * bdryCells.length := l107ChildRefineList_F R_c_map bdryCells bdryFaces
   have hsplit_tr : ∀ a, Assn.free a cap =
       Assn.list a (List.replicate Fc 0) * Assn.free (a + Fc) (cap - Fc) := fun a => by
-    rw [l107_free_split_sub a Fc cap (by omega)]; rfl
+    rw [l107_free_split_sub a Fc cap (by wr_omega)]; rfl
   sep_apply (hsplit_tr trT0P)
   sep_apply (hsplit_tr trT1P)
   sep_apply (hsplit_tr trT2P)
@@ -512,7 +512,7 @@ public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
   sep_step from (mapT2Table R_c_map.toMap, List.replicate Fc 0)
   sep_step from (nodeMapLabEnc R_c_map, List.replicate Fc 0)
   -- Join into `tab cap R_c_map.*`
-  obtain ⟨htab0, htab1, htab2, htabL⟩ := tab_eq_table_append_zero cap R_c_map (by omega)
+  obtain ⟨htab0, htab1, htab2, htabL⟩ := tab_eq_table_append_zero cap R_c_map (by wr_omega)
   sep_apply (show Assn.list trT0P (mapT0Table R_c_map.toMap) * Assn.free (trT0P + Fc) (cap - Fc) =
       Assn.list trT0P (tab cap R_c_map.t0N) by rw [htab0, Assn.list_append, ht0L]; rfl)
   sep_apply (show Assn.list trT1P (mapT1Table R_c_map.toMap) * Assn.free (trT1P + Fc) (cap - Fc) =
@@ -532,7 +532,7 @@ public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
   -- 5. Refine boundary cells in place
   sep_step from (⟨R_c_map, cap, bdryCells, bdryFaces⟩ : L107RefineBdryInput)
   -- Split `tab cap M_tr.*` back into `table ++ free (cap - M_tr.F)`
-  obtain ⟨htr0, htr1, htr2, htrL⟩ := tab_eq_table_append_zero cap M_tr (by omega)
+  obtain ⟨htr0, htr1, htr2, htrL⟩ := tab_eq_table_append_zero cap M_tr (by wr_omega)
   sep_apply (show Assn.list trT0P (tab cap M_tr.t0N) =
       Assn.list trT0P (mapT0Table M_tr.toMap) * Assn.free (trT0P + M_tr.F) (cap - M_tr.F) by
     rw [htr0, Assn.list_append, mapT0Table_length]; rfl)
@@ -551,19 +551,19 @@ public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
         Assn.block a nSurv := fun a xs hxs => by
     calc _ ≤ Assn.block a xs.length * Assn.block (a + xs.length) (nSurv - xs.length) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.free_le_block _ _)
-      _ = Assn.block a nSurv := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block a nSurv := by rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply (hmerge_b pFaces facesL (by simpa [facesL] using hbdryLe))
   sep_apply (hmerge_b pU uL (by simpa [uL] using hbdryLe))
   sep_apply (hmerge_b pV vL (by simpa [vL] using hbdryLe))
   sep_step
   -- 6. Branch on m == 0 for ctrPorts
   sep_step
-  · have hm0 : m = 0 := by omega
+  · have hm0 : m = 0 := by wr_omega
     obtain ⟨h4lt, hg3, hg4, hadd, hslice⟩ := hm0D hm0
-    have hg3' : sphW[3]'(by omega) = portsStart := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hg3
-    have hg4' : sphW[4]'(by omega) = portsStart + ports.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hg4
+    have hg3' : sphW[3]'(by wr_omega) = portsStart := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hg3
+    have hg4' : sphW[4]'(by wr_omega) = portsStart + ports.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hg4
     simp only [hm0, ↓reduceIte] at hctrBufP ⊢
     sep_step; rw [hg3']
     sep_step; rw [hg4']
@@ -575,7 +575,7 @@ public theorem l107ChildCylBuildMaps_meets {w : ℕ} {p : Program}
         Assn.list res2P [ports.length, M_tr.F] by
       simp only [Assn.list_cons, Assn.list_nil, mul_one])
     sep_step
-  · have hmne : m ≠ 0 := by omega
+  · have hmne : m ≠ 0 := by wr_omega
     have hmCycD := hmPosD hmne
     simp only [hmne, ↓reduceIte] at hctrBufP ⊢
     sep_step from (mCyc, lab)

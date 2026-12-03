@@ -95,13 +95,13 @@ theorem absorbDead_map_ptr {σ : ℕ} (slots : List (LiveSlot σ)) (d : ℕ) :
 
 theorem treeAlphabetSize_pos_eval (k lv le : ℕ) : 0 < treeAlphabetSize k lv le := by
   unfold treeAlphabetSize
-  have : 0 < 3 ^ (k + 1) := Nat.pow_pos (by omega)
-  omega
+  have : 0 < 3 ^ (k + 1) := Nat.pow_pos (by wr_omega)
+  wr_omega
 
 theorem stkArenaOk_push {σ arenaAddr bump : ℕ} {slots : List (LiveSlot σ)}
     (hok : StkArenaOk σ arenaAddr slots bump) (e : DtaEntry σ) :
     StkArenaOk σ arenaAddr (⟨e, arenaAddr + bump, 0⟩ :: slots) (bump + dtaSize σ e) := by
-  refine ⟨by dsimp only; omega, by dsimp only; omega, ?_⟩
+  refine ⟨by dsimp only; wr_omega, by dsimp only; wr_omega, ?_⟩
   simpa [Nat.add_sub_cancel_left] using hok
 
 theorem stkArenaAssn_push (σ arenaAddr bump : ℕ) (slots : List (LiveSlot σ)) (e : DtaEntry σ) :
@@ -117,7 +117,7 @@ theorem stkArenaOk_absorbDead {σ arenaAddr b d : ℕ} {slots : List (LiveSlot �
   | nil => trivial
   | cons s rest =>
     rcases hok with ⟨hge, heq, hrest⟩
-    exact ⟨hge, by dsimp only; omega, hrest⟩
+    exact ⟨hge, by dsimp only; wr_omega, hrest⟩
 
 theorem stkArenaAssn_absorbDead {σ arenaAddr b d : ℕ} {slots : List (LiveSlot σ)}
     (hok : StkArenaOk σ arenaAddr slots b) :
@@ -150,8 +150,8 @@ theorem stkArenaAssn_pop1_push {σ arenaAddr bump : ℕ} {s : LiveSlot σ} {rest
     calc _ ≤ Assn.block s.ptr (dtaSize σ s.entry) * Assn.block (s.ptr + dtaSize σ s.entry) s.deadAfter :=
           Assn.mul_le_mul_of_le (dtaSlotAssn_le_block σ s.ptr s.entry) le_rfl
       _ = Assn.block s.ptr (dtaSize σ s.entry + s.deadAfter) := (Assn.block_add ..).symm
-  have hsptr : arenaAddr + (s.ptr - arenaAddr) = s.ptr := by omega
-  have hsum : s.ptr - arenaAddr + (dtaSize σ s.entry + s.deadAfter) = bump := by omega
+  have hsptr : arenaAddr + (s.ptr - arenaAddr) = s.ptr := by wr_omega
+  have hsum : s.ptr - arenaAddr + (dtaSize σ s.entry + s.deadAfter) = bump := by wr_omega
   have habs := stkArenaAssn_absorbDead (d := dtaSize σ s.entry + s.deadAfter) hrest
   rw [hsptr, hsum] at habs
   have h1 : stkArenaAssn σ arenaAddr rest (s.ptr - arenaAddr) *
@@ -179,7 +179,7 @@ theorem stkArenaOk_pop1_push {σ arenaAddr bump : ℕ} {s : LiveSlot σ} {rest :
       (⟨eNew, arenaAddr + bump, 0⟩ :: absorbDead rest (dtaSize σ s.entry + s.deadAfter))
       (bump + dtaSize σ eNew) := by
   rcases hok with ⟨hge, heq, hrest⟩
-  have hsum : s.ptr - arenaAddr + (dtaSize σ s.entry + s.deadAfter) = bump := by omega
+  have hsum : s.ptr - arenaAddr + (dtaSize σ s.entry + s.deadAfter) = bump := by wr_omega
   have habs := stkArenaOk_absorbDead (d := dtaSize σ s.entry + s.deadAfter) hrest
   rw [hsum] at habs
   exact stkArenaOk_push habs eNew
@@ -208,13 +208,13 @@ theorem stkArenaAssn_pop2_push {σ arenaAddr bump : ℕ} {sB sA : LiveSlot σ}
     calc _ ≤ Assn.block sB.ptr (dtaSize σ sB.entry) * Assn.block (sB.ptr + dtaSize σ sB.entry) sB.deadAfter :=
           Assn.mul_le_mul_of_le (dtaSlotAssn_le_block σ sB.ptr sB.entry) le_rfl
       _ = Assn.block sB.ptr (dtaSize σ sB.entry + sB.deadAfter) := (Assn.block_add ..).symm
-  have hsB_eq : sA.ptr + (dtaSize σ sA.entry + sA.deadAfter) = sB.ptr := by omega
+  have hsB_eq : sA.ptr + (dtaSize σ sA.entry + sA.deadAfter) = sB.ptr := by wr_omega
   have hkillAB : Assn.block sA.ptr (dtaSize σ sA.entry + sA.deadAfter) *
       Assn.block sB.ptr (dtaSize σ sB.entry + sB.deadAfter) =
       Assn.block sA.ptr (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) := by
-    rw [← hsB_eq, ← Assn.block_add]; congr 1; omega
-  have hsptr : arenaAddr + (sA.ptr - arenaAddr) = sA.ptr := by omega
-  have hsum : sA.ptr - arenaAddr + (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) = bump := by omega
+    rw [← hsB_eq, ← Assn.block_add]; congr 1; wr_omega
+  have hsptr : arenaAddr + (sA.ptr - arenaAddr) = sA.ptr := by wr_omega
+  have hsum : sA.ptr - arenaAddr + (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) = bump := by wr_omega
   have habs := stkArenaAssn_absorbDead
     (d := dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) hrest
   rw [hsptr, hsum] at habs
@@ -259,7 +259,7 @@ theorem stkArenaOk_pop2_push {σ arenaAddr bump : ℕ} {sB sA : LiveSlot σ}
         absorbDead rest (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter))
       (bump + dtaSize σ eNew) := by
   rcases hok with ⟨hgeB, heqB, hgeA, heqA, hrest⟩
-  have hsum : sA.ptr - arenaAddr + (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) = bump := by omega
+  have hsum : sA.ptr - arenaAddr + (dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) = bump := by wr_omega
   have habs := stkArenaOk_absorbDead
     (d := dtaSize σ sA.entry + sA.deadAfter + dtaSize σ sB.entry + sB.deadAfter) hrest
   rw [hsum] at habs
@@ -301,16 +301,16 @@ theorem dtaStkBufs_list_take_set {buf xs : List ℕ} {val : ℕ}
     (htake : buf.take xs.length = xs) (hlen : xs.length < buf.length) :
     (buf.set xs.length val).take (xs.length + 1) = xs ++ [val] := by
   apply List.ext_getElem
-  · simp [List.length_take]; omega
+  · simp [List.length_take]; wr_omega
   · intro i h1 h2
     simp only [List.getElem_take]
     by_cases hi : i < xs.length
-    · rw [List.getElem_set_ne (by omega), List.getElem_append_left hi]
+    · rw [List.getElem_set_ne (by wr_omega), List.getElem_append_left hi]
       have h := congrArg (fun l => l[i]?) htake
-      simp only [List.getElem?_take_of_lt hi, List.getElem?_eq_getElem (by omega : i < buf.length),
+      simp only [List.getElem?_take_of_lt hi, List.getElem?_eq_getElem (by wr_omega : i < buf.length),
         List.getElem?_eq_getElem hi, Option.some.injEq] at h
       exact h
-    · have hieq : i = xs.length := by simp [List.length_take] at h1; omega
+    · have hieq : i = xs.length := by simp [List.length_take] at h1; wr_omega
       subst hieq
       rw [List.getElem_set_self, List.getElem_append_right le_rfl]
       simp
@@ -344,7 +344,7 @@ theorem dtaStkBufs_ok_push {σ cap : ℕ} {slots : List (LiveSlot σ)} {b : DtaS
       (by rw [hrl]; exact htake) (by rw [hrl, hlen]; exact hsp)
     simpa only [hrl, List.length_cons, List.reverse_cons, List.map_append, List.map_singleton] using h1
   exact ⟨by simp [hok.nv_len], by simp [hok.v_len], by simp [hok.q_len],
-    by simp [hok.init_len], by simp [hok.ptr_len], by simp; omega,
+    by simp [hok.init_len], by simp [hok.ptr_len], by simp; wr_omega,
     push_one _ (fun x => x.entry.1) hok.nv_len hok.nv_take,
     push_one _ (fun x => 2 ^ x.entry.1) hok.v_len hok.v_take,
     push_one _ (fun x => x.entry.2.numStates) hok.q_len hok.q_take,
@@ -366,7 +366,7 @@ theorem dtaStkBufs_ok_absorbDead {σ cap d : ℕ} {slots : List (LiveSlot σ)} {
     simpa [List.map_map, Function.comp_def] using congrArg (List.map fun e : DtaEntry σ => e.2.numStates) hrev_entry
   have hinit : ((absorbDead slots d).reverse.map fun s => s.entry.2.init.1) = slots.reverse.map fun s => s.entry.2.init.1 := by
     simpa [List.map_map, Function.comp_def] using congrArg (List.map fun e : DtaEntry σ => e.2.init.1) hrev_entry
-  exact ⟨hok.nv_len, hok.v_len, hok.q_len, hok.init_len, hok.ptr_len, by have := hok.sp_le; omega,
+  exact ⟨hok.nv_len, hok.v_len, hok.q_len, hok.init_len, hok.ptr_len, by have := hok.sp_le; wr_omega,
     by rw [hlen, hnv]; exact hok.nv_take,
     by rw [hlen, hv]; exact hok.v_take,
     by rw [hlen, hq]; exact hok.q_take,
@@ -384,7 +384,7 @@ theorem dtaStkBufs_ok_pop {σ cap : ℕ} {s : LiveSlot σ} {rest : List (LiveSlo
       simpa only [hrl, List.length_cons, List.reverse_cons, List.map_append, List.map_singleton] using htake
     simpa only [hrl] using (dtaStkBufs_get_last h1).2
   exact ⟨hok.nv_len, hok.v_len, hok.q_len, hok.init_len, hok.ptr_len,
-    by have := hok.sp_le; simp at this; omega,
+    by have := hok.sp_le; simp at this; wr_omega,
     pop_one _ (fun x => x.entry.1) hok.nv_take,
     pop_one _ (fun x => 2 ^ x.entry.1) hok.v_take,
     pop_one _ (fun x => x.entry.2.numStates) hok.q_take,
@@ -426,10 +426,10 @@ theorem dtaStkBufs_to_block (stkBase cap : ℕ) (b : DtaStkBufs)
   have hblk : Assn.block stkBase cap * Assn.block (stkBase + cap) cap *
       Assn.block (stkBase + 2 * cap) cap * Assn.block (stkBase + 3 * cap) cap *
       Assn.block (stkBase + 4 * cap) cap = Assn.block stkBase (5 * cap) := by
-    rw [← Assn.block_add, show cap + cap = 2 * cap by omega,
-      ← Assn.block_add, show 2 * cap + cap = 3 * cap by omega,
-      ← Assn.block_add, show 3 * cap + cap = 4 * cap by omega,
-      ← Assn.block_add, show 4 * cap + cap = 5 * cap by omega]
+    rw [← Assn.block_add, show cap + cap = 2 * cap by wr_omega,
+      ← Assn.block_add, show 2 * cap + cap = 3 * cap by wr_omega,
+      ← Assn.block_add, show 3 * cap + cap = 4 * cap by wr_omega,
+      ← Assn.block_add, show 4 * cap + cap = 5 * cap by wr_omega]
   calc _ ≤ Assn.block stkBase cap * Assn.block (stkBase + cap) cap *
         Assn.block (stkBase + 2 * cap) cap * Assn.block (stkBase + 3 * cap) cap *
         Assn.block (stkBase + 4 * cap) cap :=
@@ -439,7 +439,7 @@ theorem dtaStkBufs_to_block (stkBase cap : ℕ) (b : DtaStkBufs)
 
 theorem free_arena_split (addr sz rem : ℕ) (h : sz ≤ rem) :
     Assn.free addr rem ≤ Assn.free addr sz * Assn.free (addr + sz) (rem - sz) * Assn.gc := by
-  conv_lhs => rw [show rem = sz + (rem - sz) by omega]
+  conv_lhs => rw [show rem = sz + (rem - sz) by wr_omega]
   rw [Assn.free_add']
   exact Assn.le_mul_gc _
 
@@ -459,12 +459,12 @@ theorem dtaSize_le_maxCell {σ maxQ maxNv : ℕ} (e : DtaEntry σ)
     (hnv : e.1 ≤ maxNv) (hQ : e.2.numStates ≤ maxQ) :
     dtaSize σ e ≤ dtaMaxCell σ maxQ maxNv := by
   unfold dtaSize dtaDeltaLen dtaMaxCell
-  have h1 : 2 ^ e.1 ≤ 2 ^ maxNv := Nat.pow_le_pow_right (by omega) hnv
+  have h1 : 2 ^ e.1 ≤ 2 ^ maxNv := Nat.pow_le_pow_right (by wr_omega) hnv
   have h2 : 2 ^ e.1 * e.2.numStates ≤ 2 ^ maxNv * maxQ := Nat.mul_le_mul h1 hQ
   have h3 : 2 ^ e.1 * e.2.numStates * e.2.numStates ≤ 2 ^ maxNv * maxQ * maxQ := Nat.mul_le_mul h2 hQ
   have h4 : σ * (2 ^ e.1 * e.2.numStates * e.2.numStates) ≤ σ * (2 ^ maxNv * maxQ * maxQ) :=
     Nat.mul_le_mul_left σ h3
-  omega
+  wr_omega
 
 /-! ## 4. Atomic DTA allocator (`allocAtomDtaWram`) and push step (`evalRpnPushWram`) -/
 
@@ -554,26 +554,26 @@ private theorem push_valid_eNew_bounds {k lv le maxQ maxNv : ℕ}
   rcases hval with ⟨h0, ha1, _, _⟩ | ⟨h1, ha1, hx, hy⟩ | ⟨h2, ha1, hx, _⟩ |
     ⟨h34, ha1, hx, hy⟩ | ⟨h567, _, _, _⟩ | ⟨h10, h20, ha1, hx, _⟩
   · simp [evalRpnStep, h0] at hstep; subst hstep
-    exact ⟨rfl, ha1, by simp [DTA.bot]; omega, rfl, by simp [evalRpnStep, h0]⟩
+    exact ⟨rfl, ha1, by simp [DTA.bot]; wr_omega, rfl, by simp [evalRpnStep, h0]⟩
   · simp [evalRpnStep, h1, hx, hy] at hstep; subst hstep
-    exact ⟨rfl, ha1, by simp [DTA.sub]; omega, rfl, by simp [evalRpnStep, h1, hx, hy]⟩
+    exact ⟨rfl, ha1, by simp [DTA.sub]; wr_omega, rfl, by simp [evalRpnStep, h1, hx, hy]⟩
   · simp [evalRpnStep, h2, hx] at hstep; subst hstep
-    exact ⟨rfl, ha1, by simp [DTA.isSingleton]; omega, rfl, by simp [evalRpnStep, h2, hx]⟩
+    exact ⟨rfl, ha1, by simp [DTA.isSingleton]; wr_omega, rfl, by simp [evalRpnStep, h2, hx]⟩
   · rcases h34 with h3 | h4
     · simp [evalRpnStep, h3, hx, hy] at hstep; subst hstep
-      exact ⟨rfl, ha1, by simp [DTA.childRel]; omega, rfl, by simp [evalRpnStep, h3, hx, hy]⟩
+      exact ⟨rfl, ha1, by simp [DTA.childRel]; wr_omega, rfl, by simp [evalRpnStep, h3, hx, hy]⟩
     · simp [evalRpnStep, h4, hx, hy] at hstep; subst hstep
-      exact ⟨rfl, ha1, by simp [DTA.childRel]; omega, rfl, by simp [evalRpnStep, h4, hx, hy]⟩
-  · omega
+      exact ⟨rfl, ha1, by simp [DTA.childRel]; wr_omega, rfl, by simp [evalRpnStep, h4, hx, hy]⟩
+  · wr_omega
   · unfold evalRpnStep at hstep
     match hop : ins.op with
-    | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => omega
+    | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => wr_omega
     | n + 8 =>
-      simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by omega, and_self, ↓reduceIte, hx, ↓reduceDIte,
+      simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by wr_omega, and_self, ↓reduceIte, hx, ↓reduceDIte,
         Option.some.injEq, List.cons.injEq, and_true] at hstep
       subst hstep
-      refine ⟨rfl, ha1, by simp [DTA.labPred]; omega, rfl, ?_⟩
-      simp [evalRpnStep, hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by omega, hx]
+      refine ⟨rfl, ha1, by simp [DTA.labPred]; wr_omega, rfl, ?_⟩
+      simp [evalRpnStep, hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by wr_omega, hx]
 
 private theorem k_sq_lt_three_pow_succ_eval (k : ℕ) : (k + 1) * (k + 1) < 3 ^ (k + 1) := by
   match k with
@@ -581,8 +581,8 @@ private theorem k_sq_lt_three_pow_succ_eval (k : ℕ) : (k + 1) * (k + 1) < 3 ^ 
   | 1 => decide
   | k + 2 =>
     have ih := k_sq_lt_three_pow_succ_eval (k + 1)
-    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by nlinarith
-    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by omega)
+    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by wr_nlinarith
+    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by wr_omega)
     have h3 : 3 ^ (k + 3) = 3 * 3 ^ (k + 2) := by rw [Nat.pow_succ, Nat.mul_comm]
     calc (k + 2 + 1) * (k + 2 + 1) = (k + 3) * (k + 3) := rfl
       _ ≤ 3 * ((k + 2) * (k + 2)) := h1
@@ -604,106 +604,106 @@ theorem allocAtomDtaWram_meets {w : ℕ} {p : Program}
   dsimp only [allocAtomDtaSpec] at *
   have hσ_pos : 0 < treeAlphabetSize k lv le := treeAlphabetSize_pos_eval k lv le
   obtain ⟨he1, he1_le, _, _, _⟩ := push_valid_eNew_bounds hval hpush hstep hQ4
-  have h2nv_le : 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2nv_le : 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hmul_le : ∀ q ≤ d.maxQ,
       treeAlphabetSize k lv le * (2 ^ d.ins.a1 * q * q) ≤
       treeAlphabetSize k lv le * (2 ^ d.maxNv * d.maxQ * d.maxQ) := fun q hq =>
     Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul h2nv_le hq) hq)
   sep_words
   sep_step -- if op == 0
-  · have h0 : d.ins.op = 0 := by omega
+  · have h0 : d.ins.op = 0 := by wr_omega
     have he_eq : d.eNew = ⟨d.ins.a1, DTA.bot _⟩ := by simp [evalRpnStep, h0] at hstep; exact hstep.symm
-    have hdl_le := hmul_le 1 (by omega)
+    have hdl_le := hmul_le 1 (by wr_omega)
     rw [he_eq] at hout_w ⊢
     simp only [dtaSize, dtaDeltaLen, dtaSlotAssn, DTA.bot] at hout_w ⊢
     sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1⟩
     sep_run
-    unfold allocAtomCost; omega
+    unfold allocAtomCost; wr_omega
   · sep_step -- if op == 1
-    · have h1 : d.ins.op = 1 := by omega
+    · have h1 : d.ins.op = 1 := by wr_omega
       have hxy : d.ins.a2 < d.ins.a1 ∧ d.ins.a3 < d.ins.a1 := by
-        rcases hval with ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+        rcases hval with ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
       have he_eq : d.eNew = ⟨d.ins.a1, DTA.sub (treeAlphabetSize k lv le) d.ins.a1 ⟨d.ins.a2, hxy.1⟩ ⟨d.ins.a3, hxy.2⟩⟩ := by
         simp [evalRpnStep, h1, hxy.1, hxy.2] at hstep; exact hstep.symm
-      have hdl_le := hmul_le 2 (by omega)
+      have hdl_le := hmul_le 2 (by wr_omega)
       rw [he_eq] at hout_w ⊢
       simp only [dtaSize, dtaDeltaLen, dtaSlotAssn, DTA.sub] at hout_w ⊢
       sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1, ⟨d.ins.a2, hxy.1⟩, ⟨d.ins.a3, hxy.2⟩⟩
       sep_run
-      unfold allocAtomCost; omega
+      unfold allocAtomCost; wr_omega
     · sep_step -- if op == 2
-      · have h2 : d.ins.op = 2 := by omega
+      · have h2 : d.ins.op = 2 := by wr_omega
         have hx : d.ins.a2 < d.ins.a1 := by
-          rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+          rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
         have he_eq : d.eNew = ⟨d.ins.a1, DTA.isSingleton (treeAlphabetSize k lv le) d.ins.a1 ⟨d.ins.a2, hx⟩⟩ := by
           simp [evalRpnStep, h2, hx] at hstep; exact hstep.symm
-        have hdl_le := hmul_le 3 (by omega)
+        have hdl_le := hmul_le 3 (by wr_omega)
         rw [he_eq] at hout_w ⊢
         simp only [dtaSize, dtaDeltaLen, dtaSlotAssn, DTA.isSingleton] at hout_w ⊢
         sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1, ⟨d.ins.a2, hx⟩⟩
         sep_run
-        unfold allocAtomCost; omega
+        unfold allocAtomCost; wr_omega
       · sep_step -- if op == 3
-        · have h3 : d.ins.op = 3 := by omega
+        · have h3 : d.ins.op = 3 := by wr_omega
           have hxy : d.ins.a2 < d.ins.a1 ∧ d.ins.a3 < d.ins.a1 := by
-            rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+            rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
           have he_eq : d.eNew = ⟨d.ins.a1, DTA.childRel (treeAlphabetSize k lv le) d.ins.a1 false ⟨d.ins.a2, hxy.1⟩ ⟨d.ins.a3, hxy.2⟩⟩ := by
             simp [evalRpnStep, h3, hxy.1, hxy.2] at hstep; exact hstep.symm
-          have hdl_le := hmul_le 4 (by omega)
+          have hdl_le := hmul_le 4 (by wr_omega)
           rw [he_eq] at hout_w ⊢
           simp only [dtaSize, dtaDeltaLen, dtaSlotAssn, DTA.childRel] at hout_w ⊢
           sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1, false, ⟨d.ins.a2, hxy.1⟩, ⟨d.ins.a3, hxy.2⟩⟩
           sep_run
-          unfold allocAtomCost; omega
+          unfold allocAtomCost; wr_omega
         · sep_step -- if op == 4
-          · have h4 : d.ins.op = 4 := by omega
+          · have h4 : d.ins.op = 4 := by wr_omega
             have hxy : d.ins.a2 < d.ins.a1 ∧ d.ins.a3 < d.ins.a1 := by
-              rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+              rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨_, _, hx, hy⟩ | ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
             have he_eq : d.eNew = ⟨d.ins.a1, DTA.childRel (treeAlphabetSize k lv le) d.ins.a1 true ⟨d.ins.a2, hxy.1⟩ ⟨d.ins.a3, hxy.2⟩⟩ := by
               simp [evalRpnStep, h4, hxy.1, hxy.2] at hstep; exact hstep.symm
-            have hdl_le := hmul_le 4 (by omega)
+            have hdl_le := hmul_le 4 (by wr_omega)
             rw [he_eq] at hout_w ⊢
             simp only [dtaSize, dtaDeltaLen, dtaSlotAssn, DTA.childRel] at hout_w ⊢
             sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1, true, ⟨d.ins.a2, hxy.1⟩, ⟨d.ins.a3, hxy.2⟩⟩
             sep_run
-            unfold allocAtomCost; omega
+            unfold allocAtomCost; wr_omega
           · have hlab_v : 10 ≤ d.ins.op ∧ d.ins.op < 20 ∧ d.ins.a3 < d.ins.a1 ∧
                 PredParamOk k lv le (d.ins.op - 10) d.ins.a2 ∧ d.ins.a2 < treeAlphabetSize k lv le := by
-              rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h10, h20, _, hx, hpar⟩ <;> try omega
+              rcases hval with ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h, _⟩ | ⟨h10, h20, _, hx, hpar⟩ <;> try wr_omega
               have hsig_def : treeAlphabetSize k lv le = 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le := rfl
               have hk1_sq := k_sq_lt_three_pow_succ_eval k
               have ha2_lt : d.ins.a2 < treeAlphabetSize k lv le := by
                 rcases hpar with ⟨_, h0⟩ | ⟨_, hlt⟩ | ⟨_, hlt⟩ | ⟨_, hlt⟩
-                · omega
-                · have : k + 1 ≤ (k + 1) * (k + 1) := Nat.le_mul_self (k + 1); omega
-                · have : lv ≤ (k + 1) * lv := Nat.le_mul_of_pos_left lv (by omega); omega
-                · have : le ≤ (k + 1) * (k + 1) * le := Nat.le_mul_of_pos_left le (by positivity); omega
-              refine ⟨h10, h20, hx, ⟨by omega, ?_, ?_, ?_⟩, ha2_lt⟩
+                · wr_omega
+                · have : k + 1 ≤ (k + 1) * (k + 1) := Nat.le_mul_self (k + 1); wr_omega
+                · have : lv ≤ (k + 1) * lv := Nat.le_mul_of_pos_left lv (by wr_omega); wr_omega
+                · have : le ≤ (k + 1) * (k + 1) * le := Nat.le_mul_of_pos_left le (by positivity); wr_omega
+              refine ⟨h10, h20, hx, ⟨by wr_omega, ?_, ?_, ?_⟩, ha2_lt⟩
               · intro h168
-                rcases hpar with ⟨h0, _⟩ | ⟨_, hlt⟩ | ⟨h7, _⟩ | ⟨h9, _⟩ <;> omega
+                rcases hpar with ⟨h0, _⟩ | ⟨_, hlt⟩ | ⟨h7, _⟩ | ⟨h9, _⟩ <;> wr_omega
               · intro h7
-                rcases hpar with ⟨h0, _⟩ | ⟨h1, _⟩ | ⟨_, hlt⟩ | ⟨h9, _⟩ <;> omega
+                rcases hpar with ⟨h0, _⟩ | ⟨h1, _⟩ | ⟨_, hlt⟩ | ⟨h9, _⟩ <;> wr_omega
               · intro h9
-                rcases hpar with ⟨h0, _⟩ | ⟨h1, _⟩ | ⟨h7, _⟩ | ⟨_, hlt⟩ <;> omega
+                rcases hpar with ⟨h0, _⟩ | ⟨h1, _⟩ | ⟨h7, _⟩ | ⟨_, hlt⟩ <;> wr_omega
             obtain ⟨h10, h20, hx, hparam, ha2_lt⟩ := hlab_v
             have he_eq : d.eNew = ⟨d.ins.a1, DTA.labPred (treeAlphabetSize k lv le) d.ins.a1
                 (evalPred k lv le (d.ins.op - 10) d.ins.a2) ⟨d.ins.a3, hx⟩⟩ := by
               unfold evalRpnStep at hstep
               match hop : d.ins.op with
-              | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => omega
+              | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 => wr_omega
               | n + 8 =>
-                simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by omega, and_self, ↓reduceIte, hx, ↓reduceDIte,
+                simp only [hop, show 10 ≤ n + 8 ∧ n + 8 < 20 by wr_omega, and_self, ↓reduceIte, hx, ↓reduceDIte,
                   Option.some.injEq, List.cons.injEq, and_true] at hstep
                 exact hstep.symm
-            have hdl_le := hmul_le 2 (by omega)
+            have hdl_le := hmul_le 2 (by wr_omega)
             have hsig_def : treeAlphabetSize k lv le = 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le := rfl
             have hk1_sq := k_sq_lt_three_pow_succ_eval k
             have hk_lt_sig : k < treeAlphabetSize k lv le := by
-              have : k + 1 ≤ (k + 1) * (k + 1) := Nat.le_mul_self (k + 1); omega
-            have hk1_sq_w : (k + 1) * (k + 1) < 2 ^ w := by omega
-            have hk1_lv_w : (k + 1) * lv < 2 ^ w := by omega
-            have hk1_sq_le_w : (k + 1) * (k + 1) * le < 2 ^ w := by omega
-            have hglue_eq : treeAlphabetSize k lv le - 1 - (k + 1) * lv - (k + 1) * (k + 1) * le = 3 ^ (k + 1) := by omega
+              have : k + 1 ≤ (k + 1) * (k + 1) := Nat.le_mul_self (k + 1); wr_omega
+            have hk1_sq_w : (k + 1) * (k + 1) < 2 ^ w := by wr_omega
+            have hk1_lv_w : (k + 1) * lv < 2 ^ w := by wr_omega
+            have hk1_sq_le_w : (k + 1) * (k + 1) * le < 2 ^ w := by wr_omega
+            have hglue_eq : treeAlphabetSize k lv le - 1 - (k + 1) * lv - (k + 1) * (k + 1) * le = 3 ^ (k + 1) := by wr_omega
             have hQ_lab : (DTA.labPred (treeAlphabetSize k lv le) d.ins.a1
                 (evalPred k lv le (d.ins.op - 10) d.ins.a2) ⟨d.ins.a3, hx⟩).numStates = 2 := rfl
             rw [he_eq] at hout_w ⊢
@@ -714,7 +714,7 @@ theorem allocAtomDtaWram_meets {w : ℕ} {p : Program}
             sep_step from (k, lv, le, d.ins.op - 10, d.ins.a2, d.pBuf) -- fillP
             sep_step from ⟨treeAlphabetSize k lv le, d.ins.a1, evalPred k lv le (d.ins.op - 10) d.ins.a2, ⟨d.ins.a3, hx⟩⟩ -- labP
             sep_run
-            unfold allocAtomCost; omega
+            unfold allocAtomCost; wr_omega
 
 /-- Execute one atomic push RPN instruction (`op ∈ {0, 1, 2, 3, 4}` or `10 ≤ op < 20`),
 allocating the new DTA at `arenaAddr + bump` and pushing it onto the stack. -/
@@ -822,26 +822,26 @@ theorem evalRpnPushWram_meets {w : ℕ} {p : Program} {f pow2P allocP : ℕ}
   have hsz_le : dtaSize (treeAlphabetSize k lv le) d.eNew ≤
       dtaMaxCell (treeAlphabetSize k lv le) d.maxQ d.maxNv :=
     dtaSize_le_maxCell d.eNew he1_le heQ_le
-  have h2nv_le : 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2nv_le : 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h2a1_lt : 2 ^ d.ins.a1 < 2 ^ w := by
-    have hq : 1 ≤ d.maxQ * d.maxQ := Nat.mul_pos (by omega) (by omega)
+    have hq : 1 ≤ d.maxQ * d.maxQ := Nat.mul_pos (by wr_omega) (by wr_omega)
     have h1 : 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv * d.maxQ * d.maxQ := by
       calc 2 ^ d.ins.a1 ≤ 2 ^ d.maxNv := h2nv_le
         _ ≤ 2 ^ d.maxNv * (d.maxQ * d.maxQ) := Nat.le_mul_of_pos_right _ hq
         _ = 2 ^ d.maxNv * d.maxQ * d.maxQ := by ring
     have h2 : 2 ^ d.maxNv * d.maxQ * d.maxQ ≤ dtaMaxCell (treeAlphabetSize k lv le) d.maxQ d.maxNv := by
-      unfold dtaMaxCell; have := Nat.le_mul_of_pos_left (2 ^ d.maxNv * d.maxQ * d.maxQ) hσ_pos; omega
-    omega
+      unfold dtaMaxCell; have := Nat.le_mul_of_pos_left (2 ^ d.maxNv * d.maxQ * d.maxQ) hσ_pos; wr_omega
+    wr_omega
   have hsz_eq : treeAlphabetSize k lv le * (2 ^ d.ins.a1 * d.eNew.2.numStates * d.eNew.2.numStates) +
       d.eNew.2.numStates = dtaSize (treeAlphabetSize k lv le) d.eNew := by
     simp only [dtaSize, dtaDeltaLen, he1]
   have hvqq_w : 2 ^ d.ins.a1 * d.eNew.2.numStates * d.eNew.2.numStates < 2 ^ w := by
     have h1 := Nat.le_mul_of_pos_left (2 ^ d.ins.a1 * d.eNew.2.numStates * d.eNew.2.numStates) hσ_pos
-    omega
+    wr_omega
   have hvq_w : 2 ^ d.ins.a1 * d.eNew.2.numStates < 2 ^ w := by
     have h1 := Nat.le_mul_of_pos_right (2 ^ d.ins.a1 * d.eNew.2.numStates) d.eNew.2.init.pos
-    omega
-  have hdl_w : treeAlphabetSize k lv le * (2 ^ d.ins.a1 * d.eNew.2.numStates * d.eNew.2.numStates) < 2 ^ w := by omega
+    wr_omega
+  have hdl_w : treeAlphabetSize k lv le * (2 ^ d.ins.a1 * d.eNew.2.numStates * d.eNew.2.numStates) < 2 ^ w := by wr_omega
   have hstk_len : d.bufs.nvB.length = d.maxDepth ∧ d.bufs.vB.length = d.maxDepth ∧
       d.bufs.qB.length = d.maxDepth ∧ d.bufs.initB.length = d.maxDepth ∧
       d.bufs.ptrB.length = d.maxDepth :=
@@ -862,7 +862,7 @@ theorem evalRpnPushWram_meets {w : ℕ} {p : Program} {f pow2P allocP : ℕ}
           (d.arenaCap - (d.bump + dtaSize (treeAlphabetSize k lv le) d.eNew)) *
         Assn.gc := by
     simpa only [Nat.add_assoc, Nat.sub_sub] using
-      free_arena_split (arenaAddr + d.bump) (dtaSize (treeAlphabetSize k lv le) d.eNew) (d.arenaCap - d.bump) (by omega)
+      free_arena_split (arenaAddr + d.bump) (dtaSize (treeAlphabetSize k lv le) d.eNew) (d.arenaCap - d.bump) (by wr_omega)
   sep_apply unpack_dtaStkBufs stkBase d.maxDepth d.bufs
   sep_words
   sep_step; simp only [List.getElem_cons_zero] at hsp; subst sp
@@ -886,8 +886,8 @@ theorem evalRpnPushWram_meets {w : ℕ} {p : Program} {f pow2P allocP : ℕ}
   sep_run
   · have hle : 200 * (treeAlphabetSize k lv le * (2 ^ d.maxNv * d.maxQ * d.maxQ)) ≤
         (150 * (d.maxQ * d.maxQ) + 320) * (treeAlphabetSize k lv le * (2 ^ d.maxNv * d.maxQ * d.maxQ)) :=
-      Nat.mul_le_mul_right _ (by omega)
-    unfold evalStepCost allocAtomCost; omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    unfold evalStepCost allocAtomCost; wr_omega
   · simpa only [bufs', he1, heInit] using hstk_ok_push
 
 end MinorDecomp.Mso

@@ -76,11 +76,11 @@ theorem connChipCurrent_meets {w : ℕ} {prog : Program} {f : ℕ}
         S.hNode.getD (S.eToH.getD e 0) 0 = t) := by
     constructor
     · rintro ⟨ht, ha, hl, hmem⟩
-      obtain ⟨hm, ho⟩ := (hV.mem_torsoEdgeSet_iff_active_owner (by omega) ha hl).mp hmem
+      obtain ⟨hm, ho⟩ := (hV.mem_torsoEdgeSet_iff_active_owner (by wr_omega) ha hl).mp hmem
       exact ⟨ht, ha, hl, (hV.hg_valid.mem_edges_iff.mp hm).1,
         (hV.hg_valid.mem_edges_iff.mp hm).2, ho⟩
     · rintro ⟨ht, ha, hl, he, hea, ho⟩
-      exact ⟨ht, ha, hl, (hV.mem_torsoEdgeSet_iff_active_owner (by omega) ha hl).mpr
+      exact ⟨ht, ha, hl, (hV.mem_torsoEdgeSet_iff_active_owner (by wr_omega) ha hl).mpr
         ⟨hV.hg_valid.mem_edges_iff.mpr ⟨he, hea⟩, ho⟩⟩
   have hnot (hbad : ¬ (t < S.nodeNext ∧ S.nActive.getD t 0 = 1 ∧
       S.nIsLeaf.getD t 0 = 0 ∧ e < S.hg.edgeNext ∧ S.hg.eActive.getD e 0 = 1 ∧
@@ -101,7 +101,7 @@ theorem connChipCurrent_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step
           rw [List.getElem_eq_getD 0] at hlive
           sep_step
-          · have heMem : e ∈ S.hg.toHGraph.edges := hV.hg_valid.mem_edges_iff.mpr ⟨hcond_3, by omega⟩
+          · have heMem : e ∈ S.hg.toHGraph.edges := hV.hg_valid.mem_edges_iff.mpr ⟨hcond_3, by wr_omega⟩
             have hh := hV.eToH_lt heMem
             sep_step
             sep_step
@@ -112,23 +112,23 @@ theorem connChipCurrent_meets {w : ℕ} {prog : Program} {f : ℕ}
             sep_step
             · have hyes : t < S.nodeNext ∧ S.nActive.getD t 0 = 1 ∧
                   S.nIsLeaf.getD t 0 = 0 ∧ e ∈ S.torsoEdgeSet t :=
-                hiff.mpr ⟨hcond, by omega, by omega, hcond_3, by omega, by omega⟩
+                hiff.mpr ⟨hcond, by wr_omega, by wr_omega, hcond_3, by wr_omega, by wr_omega⟩
               sep_run
               all_goals exact ⟨fun _ => hyes, fun _ => rfl⟩
-            · have hno := hnot (by rintro ⟨_, _, _, _, _, howner⟩; omega)
+            · have hno := hnot (by rintro ⟨_, _, _, _, _, howner⟩; wr_omega)
               sep_run
               all_goals exact ⟨fun h => (Nat.zero_ne_one h).elim, fun h => (hno h).elim⟩
-          · have hno := hnot (by rintro ⟨_, _, _, _, he, _⟩; omega)
+          · have hno := hnot (by rintro ⟨_, _, _, _, he, _⟩; wr_omega)
             sep_run
             all_goals exact ⟨fun h => (Nat.zero_ne_one h).elim, fun h => (hno h).elim⟩
-        · have hno := hnot (by rintro ⟨_, _, _, he, _⟩; omega)
+        · have hno := hnot (by rintro ⟨_, _, _, he, _⟩; wr_omega)
           sep_run
           all_goals exact ⟨fun h => (Nat.zero_ne_one h).elim, fun h => (hno h).elim⟩
-      · have hno := hnot (by rintro ⟨_, _, hl, _⟩; omega)
+      · have hno := hnot (by rintro ⟨_, _, hl, _⟩; wr_omega)
         sep_run
-    · have hno := hnot (by rintro ⟨_, ha, _⟩; omega)
+    · have hno := hnot (by rintro ⟨_, ha, _⟩; wr_omega)
       sep_run
-  · have hno := hnot (by rintro ⟨ht, _⟩; omega)
+  · have hno := hnot (by rintro ⟨ht, _⟩; wr_omega)
     sep_run
 
 end MinorDecomp

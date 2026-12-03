@@ -222,21 +222,21 @@ private lemma free_split_p1 (scrBase jN jM deg : ℕ) :
   have hlen : rocPhase1ScrSize jN jM deg =
       jN + (jM + (jM + (jM + (jN + (deg + (deg + (2 * jM + (2 * jM +
         (csrSz + (csrSz + (1 + (1 + 1)))))))))))) := by
-    unfold rocPhase1ScrSize; omega
+    unfold rocPhase1ScrSize; wr_omega
   rw [hlen]
-  rw [roc_free_split_eq (b := scrBase + jN) (by omega),
-      roc_free_split_eq (b := scrBase + jN + jM) (by omega),
-      roc_free_split_eq (b := scrBase + jN + 2 * jM) (by omega),
-      roc_free_split_eq (b := scrBase + jN + 3 * jM) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM + deg) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM + 2 * deg) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 5 * jM + 2 * deg) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 7 * jM + 2 * deg) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 8 * jM + 3 * deg + 1) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 2) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 3) (by omega),
-      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 4) (by omega)]
+  rw [roc_free_split_eq (b := scrBase + jN) (by wr_omega),
+      roc_free_split_eq (b := scrBase + jN + jM) (by wr_omega),
+      roc_free_split_eq (b := scrBase + jN + 2 * jM) (by wr_omega),
+      roc_free_split_eq (b := scrBase + jN + 3 * jM) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM + deg) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 3 * jM + 2 * deg) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 5 * jM + 2 * deg) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 7 * jM + 2 * deg) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 8 * jM + 3 * deg + 1) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 2) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 3) (by wr_omega),
+      roc_free_split_eq (b := scrBase + 2 * jN + 9 * jM + 4 * deg + 4) (by wr_omega)]
   have h1 : ∀ a n, Assn.free a n ≤ Assn.block a n := fun a n => Assn.list_le_block List.length_replicate
   have h1c : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free, Assn.list]
   have hfree_eq : ∀ a n, Assn.free a n = Assn.list a (List.replicate n 0) := fun _ _ => rfl
@@ -271,30 +271,30 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
       rocLiftBagPhase1Cost x.V.J.n x.V.J.m x.V.chSeps.length x.W_J.encode.length) := by
   sep_enter x with hchPtrLen hR hbrLen hjnLen hWJ hBW hOEW hbrIdsW hjnIdsW houtCap
     hbW hoeW hscW hbaseW hchAW hchGW hbiW hjiW hwjW hscrW houtW hjNW h2jMW hdegMW hrNW hrMW hwjLW hnbW hnjW
-  set V := x.V
-  set deg := V.chSeps.length
-  set jN := V.J.n
-  set jM := V.J.m
-  set rN := x.req.row.graph.n
-  set rM := x.req.row.graph.m
+  wr_set V := x.V
+  wr_set deg := V.chSeps.length
+  wr_set jN := V.J.n
+  wr_set jM := V.J.m
+  wr_set rN := x.req.row.graph.n
+  wr_set rM := x.req.row.graph.m
   have hdeg_eq : V.chSeps.length = deg := rfl
   have hjN_eq : V.J.n = jN := rfl
   have hjM_eq : V.J.m = jM := rfl
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbLen_le : V.B.length ≤ jN := V.hJ_n
   have hoeLen_le : V.ownedE.length ≤ jM := by
-    rw [show jM = V.J.m from rfl, rocBag_J_m_eq V]; unfold rocBagChEdgeOff; omega
+    rw [show jM = V.J.m from rfl, rocBag_J_m_eq V]; unfold rocBagChEdgeOff; wr_omega
   -- Pure Phase 1 bridge gives all capacity bounds, CSR bounds, and `RocBagScannedData`
   have hp1 := rocBag_phase1_scannedData V (numBr := x.numBr) (numJn := x.numJn) hR hbrLen hjnLen hWJ
   dsimp only at hp1
   obtain ⟨hcapV, hcapE, hcapTr, hcapJ, hcapJn, htrPairs_len, htrPairs_lt, hjnPairs_len, hjnPairs_lt, hScan⟩ := hp1
-  set vOwner := rocBagVOwnerList V
-  set eSup := rocBagESupList V
-  set resV := rocScanAllVertsFold x.numBr V.B.length x.req.brIds V.B vOwner x.W_J.branches x.W_J.branches.length
+  wr_set vOwner := rocBagVOwnerList V
+  wr_set eSup := rocBagESupList V
+  wr_set resV := rocScanAllVertsFold x.numBr V.B.length x.req.brIds V.B vOwner x.W_J.branches x.W_J.branches.length
     (List.replicate jN rN, List.replicate deg 0, [], [])
-  set resT := rocScanAllTreesFold x.numBr x.req.brIds V.ownedE eSup x.W_J.branchTrees x.W_J.branchTrees.length
+  wr_set resT := rocScanAllTreesFold x.numBr x.req.brIds V.ownedE eSup x.W_J.branchTrees x.W_J.branchTrees.length
     (resV.2.1, resV.2.2.1, [], [])
-  set resJ := rocScanJoinsFold x.numJn x.req.jnIds V.ownedE eSup x.W_J.joinEdges x.W_J.joinEdges.length
+  wr_set resJ := rocScanJoinsFold x.numJn x.req.jnIds V.ownedE eSup x.W_J.joinEdges x.W_J.joinEdges.length
     (resT.1, resT.2.1, [], [])
   -- Basic length and property helpers
   have hWJ_brLen : x.W_J.branches.length = rN := hWJ.1
@@ -315,7 +315,7 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
     rw [rocBagVOwnerList_getD V hv]
     obtain ⟨i, hi_cg, h1, h2⟩ := rocBag_exists_priv_interval V hge hv
     have hvo_i := (rocBagVOwner_priv V hi_cg h1 h2).1
-    have := V.hchLen; omega
+    have := V.hchLen; wr_omega
   have heSup_0 : ∀ eid < jM, eSup.getD eid 0 = 0 → eid < V.ownedE.length := by
     intro eid heid h0
     rw [rocBagESupList_getD V heid] at h0
@@ -325,18 +325,18 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
     rw [rocBagESupList_getD V heid] at hne ⊢
     by_cases hoe : eid < V.ownedE.length
     · exact absurd (rocBagESup_ctx V hoe) hne
-    · obtain ⟨i, hi_cg, h1, h2⟩ := rocBag_exists_edge_interval V (by omega) heid
+    · obtain ⟨i, hi_cg, h1, h2⟩ := rocBag_exists_edge_interval V (by wr_omega) heid
       have hs := (rocBagESup_piece V hi_cg h1 h2).1
-      have := V.hchLen; omega
+      have := V.hchLen; wr_omega
   have hbr_lt : ∀ u < x.W_J.branches.length, ∀ v ∈ x.W_J.branches.getD u [], v < jN :=
-    fun u hu v hv => (hWJ.2.2.2.1 u (by omega)).2.1 v (List.mem_toFinset.mpr hv)
+    fun u hu v hv => (hWJ.2.2.2.1 u (by wr_omega)).2.1 v (List.mem_toFinset.mpr hv)
   have hbr_disj : ∀ u₁ < x.W_J.branches.length, ∀ u₂ < x.W_J.branches.length, u₁ ≠ u₂ →
       Disjoint (x.W_J.branches.getD u₁ []).toFinset (x.W_J.branches.getD u₂ []).toFinset :=
-    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by omega) u₂ (by omega) hne
+    fun u₁ hu₁ u₂ hu₂ hne => hWJ.2.2.2.2.1 u₁ (by wr_omega) u₂ (by wr_omega) hne
   have htr_lt : ∀ u < x.W_J.branchTrees.length, ∀ eid ∈ x.W_J.branchTrees.getD u [], eid < jM :=
-    fun u hu eid heid => ((hWJ.2.2.2.1 u (by omega)).2.2.2.2.1 eid heid).1
+    fun u hu eid heid => ((hWJ.2.2.2.1 u (by wr_omega)).2.2.2.2.1 eid heid).1
   have hje_lt : ∀ e < x.W_J.joinEdges.length, x.W_J.joinEdges.getD e 0 < jM :=
-    fun e he => (hWJ.2.2.2.2.2 ⟨e, by omega⟩).1
+    fun e he => (hWJ.2.2.2.2.2 ⟨e, by wr_omega⟩).1
   -- Fold preservation for `UsedStateValid` across the 3 scans
   have hvPres := rocScanAllVertsFold_preserves (numBr := x.numBr) (bLen := V.B.length)
     (brIds := x.req.brIds) (bArr := V.B) hvOwn_priv hbr_lt hbr_disj
@@ -355,7 +355,7 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
   sep_apply (show Assn.free x.outPtr x.outCap ≤
       (x.outPtr ↦ 0) * Assn.block (x.outPtr + 1) (2 * V.B.length) *
       Assn.block (x.outPtr + 1 + 2 * V.B.length) (x.outCap - (1 + 2 * V.B.length)) by
-    conv_lhs => rw [show x.outCap = 1 + (2 * V.B.length + (x.outCap - (1 + 2 * V.B.length))) by omega]
+    conv_lhs => rw [show x.outCap = 1 + (2 * V.B.length + (x.outCap - (1 + 2 * V.B.length))) by wr_omega]
     rw [roc_free_split_eq (b := x.outPtr + 1) rfl, roc_free_split_eq (b := x.outPtr + 1 + 2 * V.B.length) rfl]
     have h1c : Assn.free x.outPtr 1 = (x.outPtr ↦ 0) := by simp [Assn.free, Assn.list]
     rw [h1c, ← mul_assoc]
@@ -377,15 +377,15 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
   sep_step -- usedCntCell := jnCSRPtr + deg + 1 + jM
   sep_step -- trCntCell := usedCntCell + 1
   sep_step -- jnCntCell := trCntCell + 1
-  have heSup_eq : eSupPtr = x.scrBase + jN := by omega
-  have heLocV_eq : eLocVPtr = x.scrBase + jN + 2 * jM := by omega
-  have hum_eq : usedMarkPtr = x.scrBase + 2 * jN + 3 * jM := by omega
-  have htrP_eq : trPairsPtr = x.scrBase + 2 * jN + 3 * jM + 2 * deg := by omega
-  have hjnP_eq : jnPairsPtr = x.scrBase + 2 * jN + 5 * jM + 2 * deg := by omega
-  have htrC_eq : trCSRPtr = x.scrBase + 2 * jN + 7 * jM + 2 * deg := by omega
-  have hjnC_eq : jnCSRPtr = x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 := by omega
-  have huC_eq : usedCntCell = x.scrBase + 2 * jN + 9 * jM + 4 * deg + 2 := by omega
-  have hjC_eq : jnCntCell = x.scrBase + 2 * jN + 9 * jM + 4 * deg + 4 := by omega
+  have heSup_eq : eSupPtr = x.scrBase + jN := by wr_omega
+  have heLocV_eq : eLocVPtr = x.scrBase + jN + 2 * jM := by wr_omega
+  have hum_eq : usedMarkPtr = x.scrBase + 2 * jN + 3 * jM := by wr_omega
+  have htrP_eq : trPairsPtr = x.scrBase + 2 * jN + 3 * jM + 2 * deg := by wr_omega
+  have hjnP_eq : jnPairsPtr = x.scrBase + 2 * jN + 5 * jM + 2 * deg := by wr_omega
+  have htrC_eq : trCSRPtr = x.scrBase + 2 * jN + 7 * jM + 2 * deg := by wr_omega
+  have hjnC_eq : jnCSRPtr = x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 := by wr_omega
+  have huC_eq : usedCntCell = x.scrBase + 2 * jN + 9 * jM + 4 * deg + 2 := by wr_omega
+  have hjC_eq : jnCntCell = x.scrBase + 2 * jN + 9 * jM + 4 * deg + 4 := by wr_omega
   subst heSup_eq heLocV_eq hum_eq htrP_eq hjnP_eq htrC_eq hjnC_eq huC_eq hjC_eq
   -- 1. Build vOwner
   let voIn : RocBuildVOwnerInput :=
@@ -442,7 +442,7 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
   subst hctxVLen_eq
   sep_step -- pE := outPtr + 1 + ctxVLen + ctxVLen
   have hpE_eq : pE = x.outPtr + (rocEncPairs resV.2.2.2).length := by
-    rw [rocEncPairs_length]; omega
+    rw [rocEncPairs_length]; wr_omega
   subst hpE_eq
   -- Merge ctxV list and split outPtr tail for ctxE
   sep_apply (assn_list_rocEncPairs x.outPtr resV.2.2.2)
@@ -453,8 +453,8 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
       Assn.block (x.outPtr + (rocEncPairs resV.2.2.2).length + 1 + 2 * V.ownedE.length)
         (x.outCap - (rocEncPairs resV.2.2.2).length - (1 + 2 * V.ownedE.length)) by
     have hr := rocEncPairs_length resV.2.2.2
-    rw [roc_block_add_eq (by omega), roc_block_add_eq (by omega), roc_block_add_eq (by omega)]
-    congr 1 <;> omega)
+    rw [roc_block_add_eq (by wr_omega), roc_block_add_eq (by wr_omega), roc_block_add_eq (by wr_omega)]
+    congr 1 <;> wr_omega)
   refine roc_se_unpack_block1 (a := x.outPtr + (rocEncPairs resV.2.2.2).length)
     (by repeat first | exact RocHasBlock1.head _ | apply RocHasBlock1.tail) fun vE => ?_
   sep_step -- mem[pE] := 0
@@ -494,7 +494,7 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
   subst hctxELen_eq
   sep_step -- pJ := pE + 1 + ctxELen + ctxELen
   have hpJ_eq : pJ = x.outPtr + (rocEncPairs resV.2.2.2).length + (rocEncPairs resT.2.2.1).length := by
-    rw [rocEncPairs_length resT.2.2.1]; omega
+    rw [rocEncPairs_length resT.2.2.1]; wr_omega
   subst hpJ_eq
   -- Merge ctxE list and split tail for ctxJ
   sep_apply (assn_list_rocEncPairs (x.outPtr + (rocEncPairs resV.2.2.2).length) resT.2.2.1)
@@ -512,8 +512,8 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
         (x.outCap - (rocEncPairs resV.2.2.2).length - (rocEncPairs resT.2.2.1).length - (1 + 2 * V.ownedE.length)) by
     have hrV := rocEncPairs_length resV.2.2.2
     have hrE := rocEncPairs_length resT.2.2.1
-    rw [roc_block_add_eq (by omega), roc_block_add_eq (by omega), roc_block_add_eq (by omega)]
-    congr 1 <;> omega)
+    rw [roc_block_add_eq (by wr_omega), roc_block_add_eq (by wr_omega), roc_block_add_eq (by wr_omega)]
+    congr 1 <;> wr_omega)
   refine roc_se_unpack_block1 (a := x.outPtr + (rocEncPairs resV.2.2.2).length + (rocEncPairs resT.2.2.1).length)
     (by repeat first | exact RocHasBlock1.head _ | apply RocHasBlock1.tail) fun vJ => ?_
   sep_step -- mem[pJ] := 0
@@ -565,12 +565,12 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
   have hstart_tr : start (adjOf resT.2.2.2) deg = resT.2.2.2.length := WordRAM.Std.start_adjOf_eq htrPairs_lt
   have hstart_jn : start (adjOf resJ.2.2.2) deg = resJ.2.2.2.length := WordRAM.Std.start_adjOf_eq hjnPairs_lt
   have hused_le : resJ.2.1.length ≤ deg := usedList_length_le_deg hScan.used_nd hScan.used_lt
-  set ctxEnc := rocEncPairs resV.2.2.2 ++ rocEncPairs resT.2.2.1 ++ rocEncPairs resJ.2.2.1
+  wr_set ctxEnc := rocEncPairs resV.2.2.2 ++ rocEncPairs resT.2.2.1 ++ rocEncPairs resJ.2.2.1
   have hctxEnc_len : ctxEnc.length = (rocEncPairs resV.2.2.2).length + (rocEncPairs resT.2.2.1).length +
       (rocEncPairs resJ.2.2.1).length := by
     simp only [ctxEnc, List.length_append]
   have hctxEnc_le : ctxEnc.length ≤ (1 + 2 * V.B.length) + (1 + 2 * V.ownedE.length) + (1 + 2 * V.ownedE.length) := by
-    omega
+    wr_omega
   sep_apply hwj_split.symm
   sep_apply (assn_list_rocEncPairs (x.outPtr + (rocEncPairs resV.2.2.2).length + (rocEncPairs resT.2.2.1).length) resJ.2.2.1)
   sep_apply (show Assn.list x.outPtr (rocEncPairs resV.2.2.2 ++ rocEncPairs resT.2.2.1) *
@@ -584,8 +584,8 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
       Assn.block (x.outPtr + (rocEncPairs resV.2.2.2).length + (rocEncPairs resT.2.2.1).length + 1 + 2 * V.ownedE.length)
         (x.outCap - (rocEncPairs resV.2.2.2).length - (rocEncPairs resT.2.2.1).length - (1 + 2 * V.ownedE.length)) =
       Assn.block (x.outPtr + ctxEnc.length) (x.outCap - ctxEnc.length) by
-    rw [roc_block_add_eq (by omega)]
-    congr 1 <;> omega)
+    rw [roc_block_add_eq (by wr_omega)]
+    congr 1 <;> wr_omega)
   -- Collapse dead scratch into blocks
   sep_apply (show Assn.list x.scrBase vOwner * Assn.list (x.scrBase + jN) eSup ≤ Assn.block x.scrBase (jN + jM) by
     calc _ ≤ Assn.block x.scrBase jN * Assn.block (x.scrBase + jN) jM :=
@@ -607,29 +607,29 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
           Assn.block (x.scrBase + 2 * jN + 5 * jM + 2 * deg) (2 * resJ.2.2.2.length) *
           Assn.block (x.scrBase + 2 * jN + 5 * jM + 2 * deg + 2 * resJ.2.2.2.length) (2 * jM - 2 * resJ.2.2.2.length) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
-          (Assn.list_le_block (by rw [length_edgeCells]; omega))) le_rfl)
-          (Assn.list_le_block (by rw [length_edgeCells]; omega))) le_rfl
+          (Assn.list_le_block (by rw [length_edgeCells]; wr_omega))) le_rfl)
+          (Assn.list_le_block (by rw [length_edgeCells]; wr_omega))) le_rfl
       _ = _ := by
-        repeat rw [roc_block_add_eq (by omega)]
-        congr 1; omega)
+        repeat rw [roc_block_add_eq (by wr_omega)]
+        congr 1; wr_omega)
   sep_apply (show (x.scrBase + 2 * jN + 9 * jM + 4 * deg + 4 ↦ resJ.2.2.2.length) ≤
       Assn.block (x.scrBase + 2 * jN + 9 * jM + 4 * deg + 4) 1 from roc_pts_le_block _ _)
   sep_apply (show Assn.adj (x.scrBase + 2 * jN + 7 * jM + 2 * deg)
         (x.scrBase + 2 * jN + 7 * jM + 2 * deg + deg + 1) deg (adjOf resT.2.2.2) =
       Assn.adj (x.scrBase + 2 * jN + 7 * jM + 2 * deg)
         (x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1) deg (adjOf resT.2.2.2) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.block (x.scrBase + 2 * jN + 7 * jM + 2 * deg + deg + 1 + resT.2.2.2.length) (jM - resT.2.2.2.length) =
       Assn.block (x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1 + start (adjOf resT.2.2.2) deg) (jM - start (adjOf resT.2.2.2) deg) by
-    rw [hstart_tr]; congr 1; omega)
+    rw [hstart_tr]; congr 1; wr_omega)
   sep_apply (show Assn.adj (x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1)
         (x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 + deg + 1) deg (adjOf resJ.2.2.2) =
       Assn.adj (x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1)
         (x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2) deg (adjOf resJ.2.2.2) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.block (x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 + deg + 1 + resJ.2.2.2.length) (jM - resJ.2.2.2.length) =
       Assn.block (x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2 + start (adjOf resJ.2.2.2) deg) (jM - start (adjOf resJ.2.2.2) deg) by
-    rw [hstart_jn]; congr 1; omega)
+    rw [hstart_jn]; congr 1; wr_omega)
   have hp1_pack :
       Assn.block x.scrBase (jN + jM) *
       Assn.list (x.scrBase + jN + jM) (rocBagELocUList V) *
@@ -663,8 +663,8 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
       buildCSRFromBlockCost adjBuildCost markUsedCost pushPairCost
     have hmax : max 50 60 = 60 := by decide
     rw [hmax]
-    have hje_enc : (encList x.W_J.joinEdges).length = 1 + x.W_J.joinEdges.length := by simp [encList]; omega
-    omega
+    have hje_enc : (encList x.W_J.joinEdges).length = 1 + x.W_J.joinEdges.length := by simp [encList]; wr_omega
+    wr_omega
   sep_step -- return tasksHdr
   all_goals
     try dsimp only [voIn]
@@ -673,7 +673,7 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
     try dsimp only [stIn]
     try dsimp only [sjIn]
     try dsimp only [rocPhase1ScrSize]
-    try omega
+    try wr_omega
     try exact List.length_replicate
     try exact hScan
     try exact hvOwn_priv
@@ -688,11 +688,11 @@ theorem rocLiftBagPhase1_meets {w : ℕ} {prog : Program}
     try exact htrPairs_lt
     try exact hjnPairs_lt
     try exact usedStateValid_nil deg
-    try (simp only [List.length_nil, List.length_replicate, List.length_append, Nat.zero_add]; omega)
-    try (rw [hstart_tr]; omega)
-    try (rw [hstart_jn]; omega)
-    try (have : (encList x.W_J.joinEdges).length = 1 + x.W_J.joinEdges.length := by simp [encList]; omega
-         omega)
-    try (simp only [List.length_replicate, hdeg_eq, hjN_eq, hjM_eq]; push_cast; omega)
+    try (simp only [List.length_nil, List.length_replicate, List.length_append, Nat.zero_add]; wr_omega)
+    try (rw [hstart_tr]; wr_omega)
+    try (rw [hstart_jn]; wr_omega)
+    try (have : (encList x.W_J.joinEdges).length = 1 + x.W_J.joinEdges.length := by simp [encList]; wr_omega
+         wr_omega)
+    try (simp only [List.length_replicate, hdeg_eq, hjN_eq, hjM_eq]; push_cast; wr_omega)
 
 end MinorDecomp

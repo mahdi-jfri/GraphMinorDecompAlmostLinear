@@ -31,7 +31,7 @@ theorem growChildBits_private (b u v : ℕ) (hv : v < b + u) :
   by_cases h : v < b
   · simp [List.getElem_append_left (show v < (List.replicate b (0 : ℕ)).length by simpa),
       Nat.not_le_of_lt h]
-  · have hh : (List.replicate b (0 : ℕ)).length ≤ v := by simp; omega
+  · have hh : (List.replicate b (0 : ℕ)).length ≤ v := by simp; wr_omega
     rw [List.getElem_append_right hh]
     simp [Nat.le_of_not_lt h]
 
@@ -57,7 +57,7 @@ theorem growChild_partition {J : Graph} {P : Finset ℕ} {L : List ℕ}
     constructor
     · rintro ⟨hv, hnot, _⟩
       by_contra hh
-      exact hnot (Finset.mem_Ico.mpr ⟨by omega, hv⟩)
+      exact hnot (Finset.mem_Ico.mpr ⟨by wr_omega, hv⟩)
     · intro hv
       obtain ⟨w, hw, hadj⟩ := heach v hv
       exact ⟨lt_of_lt_of_le hv hn, fun hu => Nat.not_le_of_lt hv (Finset.mem_Ico.mp hu).1,
@@ -65,7 +65,7 @@ theorem growChild_partition {J : Graph} {P : Finset ℕ} {L : List ℕ}
   · ext v
     change v ∈ Finset.Ico (N c).length child.n ∪ Finset.range (N c).length ↔ v ∈ Finset.range child.n
     simp only [Finset.mem_union, Finset.mem_Ico, Finset.mem_range]
-    omega
+    wr_omega
   · rw [Finset.disjoint_left]
     intro v hv hu
     exact Nat.not_le_of_lt (Finset.mem_range.mp hu) (Finset.mem_Ico.mp hv).1
@@ -151,7 +151,7 @@ theorem growChild_bucketLocalIds {J : Graph} {P : Finset ℕ} {L lid : List ℕ}
     have hvP := (hN.2 v).mp hnv |>.2.1
     have hn := h.2.2.1 v hvn hvP
     have hcount := h.2.1
-    omega
+    wr_omega
   · intro v hm
     exact hlid.symm ▸ ((hN.2 v).mp hm).1
   · intro v hm

@@ -70,8 +70,8 @@ theorem growSplit_meets {w : ℕ} {p : Program} {f weightsP splitP : ℕ}
   have hlen : W.length = J.n := by simp [W, growWeightWords, hmarks]
   have hJlen : 0 < J.encode.length := by simp [Graph.encode]
   have hJfirst : J.encode[0]'hJlen = J.n := rfl
-  have hmfit : ms + marks.length < 2 ^ w := by omega
-  have hOut : h + marks.length < 2 ^ w := by omega
+  have hmfit : ms + marks.length < 2 ^ w := by wr_omega
+  have hOut : h + marks.length < 2 ^ w := by wr_omega
   sep_apply Assn.free_add h J.n (B + r)
   sep_step
   have hn' : n = marks.length := by exact hn.trans (hJfirst.trans hmarks.symm)
@@ -81,7 +81,7 @@ theorem growSplit_meets {w : ℕ} {p : Program} {f weightsP splitP : ℕ}
   sep_step
   sep_step from (H, J, X, W, r)
   rw [hsplitHeap] at h_1 h_3 ⊢
-  have hvFit : v < 2 ^ w := by omega
+  have hvFit : v < 2 ^ w := by wr_omega
   sep_run
 
 end MinorDecomp

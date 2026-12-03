@@ -38,7 +38,7 @@ lemma remapSentinel_getD {mCap m i : ℕ} {xs : List ℕ} (hm : m ≤ xs.length)
   have hi_l : i < (remapSentinel mCap m xs).length := by rw [remapSentinel_length hm]; exact hi
   rw [List.getD_eq_getElem _ _ hi_l]
   simp only [remapSentinel, List.getElem_map, List.getElem_take]
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-- In `adjOf (dupPairs D.treeEdges)`, edges match `D.tree.Adj` and every adjacency list is `Nodup`. -/
 lemma td_adjOf_dupPairs_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G) :
@@ -138,7 +138,7 @@ lemma td_adjOf_dupPairs_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecompos
         rcases hmem with rfl | rfl
         · exact Nat.ne_of_lt (hvalid e he).1
         · exact Nat.ne_of_lt (hvalid e he).2.1
-      omega
+      wr_omega
     rw [hstart_eq, hsum, dupPairs_length]
   exact ⟨hlt, hadj, hnodup, hstart⟩
 
@@ -171,9 +171,9 @@ theorem bfs_eq_rootedTree_depth {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecom
       cases hp : R.tree.parent u with
       | none =>
         have hur := R.tree.parent_eq_none_iff.mp hp
-        rw [hur, R.tree.depth_root] at hu; omega
+        rw [hur, R.tree.depth_root] at hu; wr_omega
       | some p =>
-        have hdp : R.tree.depth p = d := by have := hdep_par u p hp; omega
+        have hdp : R.tree.depth p = d := by have := hdep_par u p hp; wr_omega
         have hpu_adj : D.tree.Adj p u := by rw [← hsg]; exact Or.inr hp
         exact .step (ih p hdp) ((hadj p u).mpr hpu_adj)
   -- Every `WordRAM.Std.Path Ga 0 u k` satisfies `R.tree.depth u ≤ k`!
@@ -203,8 +203,8 @@ theorem bfs_eq_rootedTree_depth {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecom
         have hadj_au : D.tree.Adj ⟨a, ha_lt⟩ u := (hadj ⟨a, ha_lt⟩ u).mp (hu_eq ▸ hau)
         rw [← hsg] at hadj_au
         rcases hadj_au with hpar_a | hpar_u
-        · have := hdep_par ⟨a, ha_lt⟩ u hpar_a; omega
-        · have := hdep_par u ⟨a, ha_lt⟩ hpar_u; omega
+        · have := hdep_par ⟨a, ha_lt⟩ u hpar_a; wr_omega
+        · have := hdep_par u ⟨a, ha_lt⟩ hpar_u; wr_omega
   have hdist_eq : ∀ u : Fin D.k, dist.getD u.1 0 = R.tree.depth u := by
     intro u
     have hp0 := hpath_dep (R.tree.depth u) u rfl
@@ -213,16 +213,16 @@ theorem bfs_eq_rootedTree_depth {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecom
     · have h1 : dist.getD u.1 0 ≤ R.tree.depth u := by
         by_contra hgt; push Not at hgt; exact hisd.2 _ hgt hp0
       have h2 : R.tree.depth u ≤ dist.getD u.1 0 := hdep_le_path _ u hisd.1
-      omega
+      wr_omega
   refine ⟨hdist_eq, fun u v => ?_⟩
   simp only [treeChildren, List.mem_filter, decide_eq_true_eq, hdist_eq u, hdist_eq v]
   rw [hadj u v, ← hsg]
   constructor
   · rintro ⟨hpar_u | hpar_v, hlt_d⟩
-    · have := hdep_par u v hpar_u; omega
+    · have := hdep_par u v hpar_u; wr_omega
     · exact hpar_v
   · intro hpar_v
-    exact ⟨Or.inr hpar_v, by have := hdep_par v u hpar_v; omega⟩
+    exact ⟨Or.inr hpar_v, by have := hdep_par v u hpar_v; wr_omega⟩
 
 end TreeBfsBridge
 

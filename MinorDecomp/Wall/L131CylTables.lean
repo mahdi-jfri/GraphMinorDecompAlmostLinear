@@ -250,7 +250,7 @@ private lemma l131CylTables_used_le {S : Society} {R : Rendition}
   have hSlen := society_encode_length S
   have hnle := rendition_n_le hR
   dsimp only [l131CylTabPtrs, l131CylCapF, l131CylCapP, l131CylTablesSpace]
-  omega
+  wr_omega
 
 private lemma block_merge_at (a b n₁ n₂ : ℕ) {P Q : Assn}
     (heq : a + n₁ = b) (h1 : P ≤ Assn.block a n₁) (h2 : Q ≤ Assn.block b n₂) :
@@ -263,7 +263,7 @@ private lemma list_free_le_block (a : ℕ) (xs : List ℕ) (cap : ℕ) (h : xs.l
     Assn.list a xs * Assn.free (a + xs.length) (cap - xs.length) ≤ Assn.block a cap := by
   have h1 := block_merge_at a (a + xs.length) xs.length (cap - xs.length) rfl
     (Assn.list_le_block rfl) (Assn.free_le_block _ _)
-  rwa [show xs.length + (cap - xs.length) = cap by omega] at h1
+  rwa [show xs.length + (cap - xs.length) = cap by wr_omega] at h1
 
 /-- Reclaim the descriptor, all 11 live tables, and `l131CylTablesRest` into a single contiguous
 `Assn.block buf (l131CylTablesSpace R S)`. -/
@@ -365,33 +365,33 @@ public lemma l131CylTables_reclaim_block {S : Society} {R : Rendition}
   rw [hrearr]
   have h1 := block_merge_at buf pt.pT0 12 (l131CylCapF R) rfl hbDesc hbT0
   have h2 := block_merge_at buf pt.pT1 (12 + l131CylCapF R) (l131CylCapF R)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h1 hbT1
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h1 hbT1
   have h3 := block_merge_at buf pt.pT2 _ (l131CylCapF R)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h2 hbT2
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h2 hbT2
   have h4 := block_merge_at buf pt.pLabC _ (l131CylCapF R)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h3 hbLC
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h3 hbLC
   have h5 := block_merge_at buf pt.pLab _ (l131CylCapF R)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h4 hbL
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h4 hbL
   have h6 := block_merge_at buf pt.pPO _ (nC + 1)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h5 hbPO
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h5 hbPO
   have h7 := block_merge_at buf pt.pPD _ (l131CylCapP R S)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h6 hbPD
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h6 hbPD
   have h8 := block_merge_at buf pt.pFace _ nC
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h7 hbFace
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h7 hbFace
   have h9 := block_merge_at buf pt.pBase _ nC
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h8 hbBase
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h8 hbBase
   have h10 := block_merge_at buf pt.pEC _ S.graph.m
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h9 hbEC
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h9 hbEC
   have h11 := block_merge_at buf pt.pIsN _ S.graph.n
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h10 hbIsN
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h10 hbIsN
   have h12 := block_merge_at buf pt.pNP _ (7 * nC)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h11 (le_refl _)
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h11 (le_refl _)
   have h13 := block_merge_at buf pt.pEnd _ (buf + l131CylTablesSpace R S - pt.pEnd)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) h12 hbEnd
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) h12 hbEnd
   have htot : 12 + l131CylCapF R + l131CylCapF R + l131CylCapF R + l131CylCapF R + l131CylCapF R +
       (nC + 1) + l131CylCapP R S + nC + nC + S.graph.m + S.graph.n + 7 * nC +
       (buf + l131CylTablesSpace R S - pt.pEnd) = l131CylTablesSpace R S := by
-    dsimp only [pt, l131CylTabPtrs] at hend_le ⊢; omega
+    dsimp only [pt, l131CylTabPtrs] at hend_le ⊢; wr_omega
   rwa [htot] at h13
 
 private lemma l131CylTables_free_split {S : Society} {R : Rendition}
@@ -419,15 +419,15 @@ private lemma l131CylTables_free_split {S : Society} {R : Rendition}
   rw [hrem_split]
   congr 1
   have h1 : l131CylTablesSpace R S = (pt.pEnd - buf) + (buf + l131CylTablesSpace R S - pt.pEnd) := by
-    dsimp only [pt, l131CylTabPtrs] at hend_le ⊢; omega
+    dsimp only [pt, l131CylTabPtrs] at hend_le ⊢; wr_omega
   have h2 : buf + (pt.pEnd - buf) = pt.pEnd := by
-    dsimp only [pt, l131CylTabPtrs]; omega
+    dsimp only [pt, l131CylTabPtrs]; wr_omega
   conv_lhs => rw [h1, Assn.free_add', h2]
   congr 1
   have h3 : pt.pEnd - buf =
       12 + cap + cap + cap + cap + cap + (nC + 1) + capP + nC + nC +
       S.graph.m + S.graph.n + nC + nC + nC + nC + 3 * nC := by
-    dsimp only [pt, l131CylTabPtrs, cap, nC, capP]; omega
+    dsimp only [pt, l131CylTabPtrs, cap, nC, capP]; wr_omega
   rw [h3]
   repeat rw [Assn.free_add']
   dsimp only [pt, l131CylTabPtrs, cap, nC, capP]
@@ -453,12 +453,12 @@ private lemma l131CylTables_scratch_merge (R : Rendition) (S : Society) (buf : �
     Assn.list_le_block (by simp [nC])
   have m1 := block_merge_at pt.pNP pt.pP0 nC nC rfl h1 h2
   have m2 := block_merge_at pt.pNP pt.pP1 (nC + nC) nC
-    (by dsimp only [pt, l131CylTabPtrs]; omega) m1 h3
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) m1 h3
   have m3 := block_merge_at pt.pNP pt.pP2 (nC + nC + nC) nC
-    (by dsimp only [pt, l131CylTabPtrs]; omega) m2 h4
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) m2 h4
   have m4 := block_merge_at pt.pNP pt.pTmp (nC + nC + nC + nC) (3 * nC)
-    (by dsimp only [pt, l131CylTabPtrs]; omega) m3 (le_refl _)
-  rwa [show nC + nC + nC + nC + 3 * nC = 7 * nC by omega] at m4
+    (by dsimp only [pt, l131CylTabPtrs]; wr_omega) m3 (le_refl _)
+  rwa [show nC + nC + nC + nC + 3 * nC = 7 * nC by wr_omega] at m4
 
 private structure L131Fit (w : ℕ) (S : Society) (R : Rendition) (buf : ℕ) : Prop where
   fits : (l131CylTabPtrs R S buf).Fits R S w
@@ -506,7 +506,7 @@ private lemma l131CylTables_fit {w : ℕ} {S : Society} {R : Rendition}
   have hend_le : pt.pEnd ≤ buf + l131CylTablesSpace R S := l131CylTables_used_le hR buf
   have hF'_le : (l131PinMap R).F ≤ cap := l131PinMap_F_le R
   have hP_le : (R.cells.flatMap Cell.ports).length ≤ capP := rendition_ports_total_le hR hCyl
-  have hsp_ge : 100 ≤ l131CylTablesSpace R S := by dsimp only [l131CylTablesSpace]; omega
+  have hsp_ge : 100 ≤ l131CylTablesSpace R S := by dsimp only [l131CylTablesSpace]; wr_omega
   have hportsW : ∀ c ∈ R.cells, ∀ u ∈ c.ports, u + 1 < 2 ^ w := by
     intro c hc u hu
     obtain ⟨_, hpv, hvn, _⟩ := hR.2.2.2.2.1 c hc
@@ -515,8 +515,8 @@ private lemma l131CylTables_fit {w : ℕ} {S : Society} {R : Rendition}
       have h1 := rendition_n_le hR
       have h2 := rendition_encode_length R
       have h3 := rendition_cells_encode_length R
-      omega
-    dsimp only [l131CylTablesSpace] at hbuf; omega
+      wr_omega
+    dsimp only [l131CylTablesSpace] at hbuf; wr_omega
   have h0 : pt.pT0 = buf + 12 := rfl
   have h1 : pt.pT1 = pt.pT0 + cap := rfl
   have h2 : pt.pT2 = pt.pT1 + cap := rfl
@@ -536,25 +536,25 @@ private lemma l131CylTables_fit {w : ℕ} {S : Society} {R : Rendition}
   have h16 : pt.pEnd = pt.pTmp + 3 * nC := rfl
   have hcap_def : cap = R.map.F + 12 * nC := rfl
   have hcapP_def : capP = 3 * nC + S.graph.n := rfl
-  have hend : pt.pEnd < 2 ^ w := by omega
-  have hpTmp : pt.pTmp + 3 * nC < 2 ^ w := by omega
-  have hpP2 : pt.pP2 + nC < 2 ^ w := by omega
-  have hpP1 : pt.pP1 + nC < 2 ^ w := by omega
-  have hpP0 : pt.pP0 + nC < 2 ^ w := by omega
-  have hpNP : pt.pNP + nC < 2 ^ w := by omega
-  have hpIsN : pt.pIsN + S.graph.n < 2 ^ w := by omega
-  have hpEC : pt.pEC + S.graph.m < 2 ^ w := by omega
-  have hpBase : pt.pBase + nC < 2 ^ w := by omega
-  have hpFace : pt.pFace + nC < 2 ^ w := by omega
-  have hpPD : pt.pPD + capP < 2 ^ w := by omega
-  have hpPO : pt.pPO + nC + 1 < 2 ^ w := by omega
-  have hpLab : pt.pLab + cap < 2 ^ w := by omega
-  have hpLabC : pt.pLabC + cap < 2 ^ w := by omega
-  have hpT2 : pt.pT2 + cap < 2 ^ w := by omega
-  have hpT1 : pt.pT1 + cap < 2 ^ w := by omega
-  have hpT0 : pt.pT0 + cap < 2 ^ w := by omega
-  have hbuf12 : buf + 12 < 2 ^ w := by omega
-  have hcap4 : cap + 4 < 2 ^ w := by omega
+  have hend : pt.pEnd < 2 ^ w := by wr_omega
+  have hpTmp : pt.pTmp + 3 * nC < 2 ^ w := by wr_omega
+  have hpP2 : pt.pP2 + nC < 2 ^ w := by wr_omega
+  have hpP1 : pt.pP1 + nC < 2 ^ w := by wr_omega
+  have hpP0 : pt.pP0 + nC < 2 ^ w := by wr_omega
+  have hpNP : pt.pNP + nC < 2 ^ w := by wr_omega
+  have hpIsN : pt.pIsN + S.graph.n < 2 ^ w := by wr_omega
+  have hpEC : pt.pEC + S.graph.m < 2 ^ w := by wr_omega
+  have hpBase : pt.pBase + nC < 2 ^ w := by wr_omega
+  have hpFace : pt.pFace + nC < 2 ^ w := by wr_omega
+  have hpPD : pt.pPD + capP < 2 ^ w := by wr_omega
+  have hpPO : pt.pPO + nC + 1 < 2 ^ w := by wr_omega
+  have hpLab : pt.pLab + cap < 2 ^ w := by wr_omega
+  have hpLabC : pt.pLabC + cap < 2 ^ w := by wr_omega
+  have hpT2 : pt.pT2 + cap < 2 ^ w := by wr_omega
+  have hpT1 : pt.pT1 + cap < 2 ^ w := by wr_omega
+  have hpT0 : pt.pT0 + cap < 2 ^ w := by wr_omega
+  have hbuf12 : buf + 12 < 2 ^ w := by wr_omega
+  have hcap4 : cap + 4 < 2 ^ w := by wr_omega
   clear h0 h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 hend_le
   exact
     { fits := by
@@ -565,10 +565,10 @@ private lemma l131CylTables_fit {w : ℕ} {S : Society} {R : Rendition}
           pt.pPD + (R.cells.flatMap Cell.ports).length < 2 ^ w ∧
           pt.pFace + nC < 2 ^ w ∧ pt.pBase + nC < 2 ^ w ∧
           pt.pEC + S.graph.m < 2 ^ w ∧ pt.pIsN + S.graph.n < 2 ^ w
-        exact ⟨by omega, by omega, by omega, by omega, by omega, hpPO, by omega, hpFace, hpBase, hpEC, hpIsN⟩
-      buf12 := hbuf12, w4 := by omega, w1 := by omega, w12 := by omega, cap4 := hcap4
-      f0w := by omega, nCw := by omega, nC12w := by omega, nC3w := by omega
-      nw := by omega, mw := by omega, capw := by omega, capPw := by omega
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hpPO, by wr_omega, hpFace, hpBase, hpEC, hpIsN⟩
+      buf12 := hbuf12, w4 := by wr_omega, w1 := by wr_omega, w12 := by wr_omega, cap4 := hcap4
+      f0w := by wr_omega, nCw := by wr_omega, nC12w := by wr_omega, nC3w := by wr_omega
+      nw := by wr_omega, mw := by wr_omega, capw := by wr_omega, capPw := by wr_omega
       pT0 := hpT0, pT1 := hpT1, pT2 := hpT2, pLabC := hpLabC, pLab := hpLab
       pPO := hpPO, pPD := hpPD, pFace := hpFace, pBase := hpBase, pEC := hpEC, pIsN := hpIsN
       pNP := hpNP, pP0 := hpP0, pP1 := hpP1, pP2 := hpP2, pTmp := hpTmp
@@ -582,13 +582,13 @@ private lemma l131CylTables_cost_le (R : Rendition) (S : Society) :
   have hClen := rendition_cells_encode_length R
   have hF'_le := l131PinMap_F_le R
   dsimp only [l131UnpackMapCost, l131UnpackCellsCost, l131RefineWithBaseCost, l131CylTablesCost]
-  omega
+  wr_omega
 
 private lemma c1_list_set_pref_at' {D pref : List ℕ} {i v : ℕ}
     (hi : pref.length = i) (hlt : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
   subst hi
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
@@ -831,7 +831,7 @@ private lemma l131CylTables_free_tail (p : ℕ) (M' : NodeMap) (cap : ℕ) (h : 
     Assn.free p cap =
       Assn.list p ((nodeMapLabTable M').take 0 ++ (List.replicate M'.F 0).drop 0) *
       Assn.free (p + M'.F) (cap - M'.F) := by
-  have h1 : cap = M'.F + (cap - M'.F) := by omega
+  have h1 : cap = M'.F + (cap - M'.F) := by wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   simp [Assn.free]
 
@@ -857,21 +857,21 @@ public theorem l131CylTables_meets {w : ℕ} {p : Program} {fn unpackMapP unpack
       l131RefineWithBaseCost R.map.F R.cells.length + 40 * (l131PinMap R).F + 400 ≤
       l131CylTablesCost R S := l131CylTables_cost_le R S
   -- Step 1: read sizes and compute all bump pointers with a tiny context (only 3 live atoms)
-  have hRpos0 : 0 < R.encode.length := by have := rendition_encode_length R; omega
-  have hRpos4 : 4 * R.map.F + 2 < R.encode.length := by have := rendition_encode_length R; omega
-  have hSpos0 : 0 < S.encode.length := by have := society_encode_length S; omega
-  have hSpos1 : 1 < S.encode.length := by have := society_encode_length S; omega
+  have hRpos0 : 0 < R.encode.length := by have := rendition_encode_length R; wr_omega
+  have hRpos4 : 4 * R.map.F + 2 < R.encode.length := by have := rendition_encode_length R; wr_omega
+  have hSpos0 : 0 < S.encode.length := by have := society_encode_length S; wr_omega
+  have hSpos1 : 1 < S.encode.length := by have := society_encode_length S; wr_omega
   have hnC_get' : R.encode[4 * R.map.F + 2]'hRpos4 = R.cells.length := by
-    have := (rendition_encode_map_getElem R).2.2.2.2.1; convert this using 2; omega
+    have := (rendition_encode_map_getElem R).2.2.2.2.1; convert this using 2; wr_omega
   have hw1 := hF.w1; have hw4 := hF.w4; have hw12 := hF.w12
   have h12nC : 12 * R.cells.length < 2 ^ w := hF.nC12w
   have h3nC : 3 * R.cells.length < 2 ^ w := hF.nC3w
   have hcap_w : R.map.F + 12 * R.cells.length < 2 ^ w := by rw [ptr_cap]; exact hF.capw
   have hcapP_w : 3 * R.cells.length + S.graph.n < 2 ^ w := by rw [ptr_capP]; exact hF.capPw
   have hbuf12 := hF.buf12
-  have h4F0 : 4 * R.map.F < 2 ^ w := by omega
-  have h14F0 : 1 + 4 * R.map.F < 2 ^ w := by omega
-  have h14F01 : 1 + 4 * R.map.F + 1 < 2 ^ w := by omega
+  have h4F0 : 4 * R.map.F < 2 ^ w := by wr_omega
+  have h14F0 : 1 + 4 * R.map.F < 2 ^ w := by wr_omega
+  have h14F01 : 1 + 4 * R.map.F + 1 < 2 ^ w := by wr_omega
   sep_step; subst f0; rw [(rendition_encode_map_getElem R).2.1]
   sep_step; subst nC; rw [hnC_get']
   sep_step; subst n; rw [society_encode_getElem_zero S]
@@ -884,7 +884,7 @@ public theorem l131CylTables_meets {w : ℕ} {p : Program} {fn unpackMapP unpack
     have h := hF.pT2; sep_step; (try subst pLabC); rw [ptr_pLabC R S buf]; clear h
     have h := hF.pLabC; sep_step; (try subst pLab); rw [ptr_pLab R S buf]; clear h
     have h := hF.pLab; sep_step; (try subst pPO); rw [ptr_pPO R S buf]; clear h
-    have h := hF.pPO; have h' : (l131CylTabPtrs R S buf).pPO + R.cells.length < 2 ^ w := by omega
+    have h := hF.pPO; have h' : (l131CylTabPtrs R S buf).pPO + R.cells.length < 2 ^ w := by wr_omega
     sep_step; (try subst pPD); rw [ptr_pPD R S buf]; clear h h'
     have h := hF.pPD; sep_step; (try subst pFace); rw [ptr_pFace R S buf]; clear h
     have h := hF.pFace; sep_step; (try subst pBase); rw [ptr_pBase R S buf]; clear h
@@ -898,7 +898,7 @@ public theorem l131CylTables_meets {w : ℕ} {p : Program} {fn unpackMapP unpack
     clear hRpos0 hRpos4 hSpos0 hSpos1 hnC_get' hw12 h12nC h3nC hcap_w hcapP_w h4F0 h14F0 h14F01
     -- Step 2: split buffer into 3 groups and call unpackMapP
     sep_apply (l131CylTables_free_group hR buf rem)
-    have hF0_cap : R.map.F ≤ l131CylCapF R := by rw [← ptr_cap R]; omega
+    have hF0_cap : R.map.F ≤ l131CylCapF R := by rw [← ptr_cap R]; wr_omega
     have hNodeLt : ∀ v, R.map.IsNode v → v < S.graph.n := hR.2.2.1
     have hpT0 := hF.pT0; have hpT1 := hF.pT1; have hpT2 := hF.pT2
     have hpLC := hF.pLabC; have hpIsN := hF.pIsN
@@ -953,9 +953,9 @@ public theorem l131CylTables_meets {w : ℕ} {p : Program} {fn unpackMapP unpack
        [l131FrameA R S pR pS buf rem,
         Assn.list pt.pLabC (nodeMapLabCodeTable (l131PinMap R)),
         Assn.list pt.pLab ((nodeMapLabTable (l131PinMap R)).take z ++ DL.drop z)]⟩) with c_z
-    · have hz : z < (l131PinMap R).F := by omega
+    · have hz : z < (l131PinMap R).F := by wr_omega
       have hcur_l : ((nodeMapLabTable (l131PinMap R)).take z ++ DL.drop z).length = (l131PinMap R).F := by
-        simp [DL, hL_len]; omega
+        simp [DL, hL_len]; wr_omega
       have hgetC : (nodeMapLabCodeTable (l131PinMap R))[z]'(by rw [hLC_len]; exact hz) =
           labCode ((l131PinMap R).lab ⟨z, hz⟩) := by simp [nodeMapLabCodeTable]
       have hgetL : (nodeMapLabTable (l131PinMap R))[z]'(by rw [hL_len]; exact hz) =
@@ -966,7 +966,7 @@ public theorem l131CylTables_meets {w : ℕ} {p : Program} {fn unpackMapP unpack
           (nodeMapLabTable (l131PinMap R)).take (z + 1) ++ DL.drop (z + 1) := by
         have h1 := c1_list_set_pref_at' (D := DL) (pref := (nodeMapLabTable (l131PinMap R)).take z)
           (i := z) (v := labCode ((l131PinMap R).lab ⟨z, hz⟩) - 1)
-          (by simp [hL_len]; omega) (by simp [DL]; omega)
+          (by simp [hL_len]; wr_omega) (by simp [DL]; wr_omega)
         rw [h1]; congr 1; rw [← hgetL, List.take_succ_eq_append_getElem]
       sep_step; subst c; rw [hgetC]
       sep_step

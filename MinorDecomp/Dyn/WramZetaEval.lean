@@ -103,9 +103,9 @@ theorem zetaPrepOne_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
       Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) +
       (d.W + 1) * ((d.W + 1) * 120 + 130) + 200) := by
   sep_enter d with hcan hXB hYB hWy hBB hBW hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hXleB : d.X.card ≤ B := le_trans (Finset.card_le_card hXB) hBB
   have hYleB : d.Y.card ≤ B := le_trans (Finset.card_le_card hYB) hBB
@@ -116,9 +116,9 @@ theorem zetaPrepOne_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
   sep_apply (show Assn.block pJ (kB * kB) = ⨆ initJ : List ℕ, ⌜initJ.length = kB * kB⌝ * Assn.list pJ initJ from rfl)
   sep_apply (show Assn.block pSubZ w1 = ⨆ initZ : List ℕ, ⌜initZ.length = w1⌝ * Assn.list pSubZ initZ from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   have hBB_le : B * B ≤ w1 * w1 := Nat.mul_le_mul hBW hBW
   have hw1_le_w1w1 : w1 ≤ w1 * w1 := Nat.le_mul_self w1
   have hkB2_le : kB * kB ≤ w1 * w1 := Nat.mul_le_mul hkBW hkBW
@@ -146,11 +146,11 @@ theorem zetaPrepOne_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
   have hpreW : ZetaAddAdjPre ws d.Y d.X ∅ d.Wy B B false
       (subIndicator d.W d.HB.verts d.X) (edgeRel d.Y d.Wy) := by
     refine ⟨hYleB, hXleB, edgeRel_src_ok _ _, (fun h => by cases h), ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Y, d.X, ∅, d.Wy, B, B, false,
     subIndicator d.W d.HB.verts d.X, edgeRel d.Y d.Wy, edgeRel d.X ∅⟩ : ZetaAddAdjMatIn)
   have hws_cpy : B * B + (subIndicator d.W d.HB.verts d.X).length + 64 < 2 ^ ws := by
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   have hforb_false : false = true → kB ≤ (subIndicator d.W d.HB.verts d.X).length ∧
       ∀ i < kB, (subIndicator d.W d.HB.verts d.X).getD i 0 ≤ 1 := fun h => by cases h
   sep_step from (⟨B, kB, false, subIndicator d.W d.HB.verts d.X,
@@ -167,7 +167,7 @@ theorem zetaPrepOne_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
   have hpreJ2 : ZetaAddAdjPre ws d.Y d.HB.verts d.X d.Wy B kB true
       (subIndicator d.W d.HB.verts d.X) (edgeRel d.Y d.Wy) := by
     refine ⟨hYleB, le_rfl, edgeRel_src_ok _ _, fun _ => subIndicator_forb_ok hkBW, ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Y, d.HB.verts, d.X, d.Wy, B, kB, true,
     subIndicator d.W d.HB.verts d.X, edgeRel d.Y d.Wy, edgeRel d.HB.verts d.HB.edges⟩ : ZetaAddAdjMatIn)
   sep_apply (show Assn.list pEdges (encodeBoolMat B (edgeRel d.HB.verts d.HB.edges)) =
@@ -210,43 +210,43 @@ theorem zetaPrepOne_meets {ws : ℕ} {prog : Program} {f fillP subIndP addAdjP c
       Kadd * (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) ≤ _
     have hf1 : Kfill * (B * B + 1) + Kfill * (kB * kB + 1) + Kfill * (w1 + 1) ≤
         Kfill * (B * B + w1 * w1 + w1 + 3) := by
-      have : (B * B + 1) + (kB * kB + 1) + (w1 + 1) ≤ B * B + w1 * w1 + w1 + 3 := by omega
+      have : (B * B + 1) + (kB * kB + 1) + (w1 + 1) ≤ B * B + w1 * w1 + w1 + 3 := by wr_omega
       have hmul := Nat.mul_le_mul_left Kfill this
       have hring : Kfill * ((B * B + 1) + (kB * kB + 1) + (w1 + 1)) =
           Kfill * (B * B + 1) + Kfill * (kB * kB + 1) + Kfill * (w1 + 1) := by ring
-      omega
+      wr_omega
     have hs1 : Ksub * (d.W + kB * (d.X.card + 1) + 1) + Ksub * (d.W + kB * (d.Y.card + 1) + 1) ≤
         Ksub * (2 * d.W + 2 * w1 * (d.W + 2) + 2) := by
-      have h1 : kB * (d.X.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-      have h2 : kB * (d.Y.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
+      have h1 : kB * (d.X.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+      have h2 : kB * (d.Y.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
       have hsum : (d.W + kB * (d.X.card + 1) + 1) + (d.W + kB * (d.Y.card + 1) + 1) ≤
           2 * d.W + 2 * w1 * (d.W + 2) + 2 := by
         have : 2 * w1 * (d.W + 2) = w1 * (d.W + 2) + w1 * (d.W + 2) := by ring
-        omega
+        wr_omega
       have hmul := Nat.mul_le_mul_left Ksub hsum
       have hring : Ksub * ((d.W + kB * (d.X.card + 1) + 1) + (d.W + kB * (d.Y.card + 1) + 1)) =
           Ksub * (d.W + kB * (d.X.card + 1) + 1) + Ksub * (d.W + kB * (d.Y.card + 1) + 1) := by ring
-      omega
-    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by omega)) hkb1
-    have ha1 : d.Y.card * (d.Y.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by omega)
-    have ha3 : d.Y.card * (d.Y.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by omega)
+      wr_omega
+    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by wr_omega)) hkb1
+    have ha1 : d.Y.card * (d.Y.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by wr_omega)
+    have ha3 : d.Y.card * (d.Y.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by wr_omega)
     have ha_tot : Kadd * (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
         Kadd * (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) ≤
         Kadd * (2 * w1 * (d.W + 2) * (d.W + 2) + 2) := by
-      set U := w1 * (d.W + 2) * (d.W + 2)
+      wr_set U := w1 * (d.W + 2) * (d.W + 2)
       have h2 : 2 * w1 * (d.W + 2) * (d.W + 2) = U + U := by dsimp only [U]; ring
       have hsum : (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
           (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) ≤
-          2 * w1 * (d.W + 2) * (d.W + 2) + 2 := by dsimp only [U] at h2; omega
+          2 * w1 * (d.W + 2) * (d.W + 2) + 2 := by dsimp only [U] at h2; wr_omega
       have hmul := Nat.mul_le_mul_left Kadd hsum
       have hring : Kadd * ((d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
           (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1)) =
           Kadd * (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
           Kadd * (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) := by ring
-      omega
-    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by omega)
-    omega
+      wr_omega
+    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by wr_omega)
+    wr_omega
   sep_step -- return 0
 
 /-- Evaluates one child DP entry `(W_y, q_y)` at a 1-child prefix node `(B_u, E_u, X, Y)`. -/
@@ -327,22 +327,22 @@ theorem zetaEvalOneCand_meets {ws : ℕ} {prog : Program} {f prepP bkEvalP : ℕ
     Meets ws prog f ((zetaEvalOneCandSpec ws).withCost fun d _ =>
       Tprep ⟨d.W, d.ell, d.HB, d.X, d.Y, d.Wy⟩ + Tbk d.tw d.W (d.W + 1) 1 1 + 80) := by
   sep_enter d with hcan hXB hYB hWy hBB hBW hcap hws
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   sep_apply (unpack_eval_scr pScr d.tw d.W kB hkBW)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hscr_def : zetaEvalScrWords d.tw d.W = (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + bkEvalScrWords d.tw d.W := rfl
   have hbk_pos : 0 < bkEvalScrWords d.tw d.W := bkEvalScrWords_pos d.tw d.W
   have hpScr_end : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) < 2 ^ ws := by
     have hle : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws :=
       ‹initB ≠ [] → pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by omega))
-    omega
+        (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   have hw1_le_w1w1 : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_self (d.W + 1)
   have hws_prep : (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_apply (Assn.list_le_block (a := pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1))
     (n := bkEvalScrWords d.tw d.W) ‹initB.length = bkEvalScrWords d.tw d.W›)
   sep_step -- w1 := W + 1
@@ -454,9 +454,9 @@ theorem zetaPrepTwoSubs_meets {ws : ℕ} {prog : Program} {f fillP subIndP : ℕ
       Kfill * ((d.ell + 1) * (d.ell + 1) + (d.W + 1) * (d.W + 1) + 2) +
       Ksub * (3 * d.W + 3 * (d.W + 1) * (d.W + 2) + 3) + 120) := by
   sep_enter d with hXB hYB hZB hBB hBW hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kB := d.B_v.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kB := d.B_v.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hXlekB : d.X.card ≤ kB := Finset.card_le_card hXB
   have hYlekB : d.Y.card ≤ kB := Finset.card_le_card hYB
@@ -464,10 +464,10 @@ theorem zetaPrepTwoSubs_meets {ws : ℕ} {prog : Program} {f fillP subIndP : ℕ
   sep_apply (show Assn.block pWOut (B * B) = ⨆ initW : List ℕ, ⌜initW.length = B * B⌝ * Assn.list pWOut initW from rfl)
   sep_apply (show Assn.block pJ (kB * kB) = ⨆ initJ : List ℕ, ⌜initJ.length = kB * kB⌝ * Assn.list pJ initJ from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hkB2_le : kB * kB ≤ w1 * w1 := Nat.mul_le_mul hkBW hkBW
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   sep_step -- B := ell + 1
   have hB_eq : B_1 = B := hB_1; subst B_1
   sep_step from (initW, 0) -- fillP pWOut
@@ -491,26 +491,26 @@ theorem zetaPrepTwoSubs_meets {ws : ℕ} {prog : Program} {f fillP subIndP : ℕ
       Ksub * (d.W + kB * (d.X.card + 1) + 1) + Ksub * (d.W + kB * (d.Y.card + 1) + 1) +
       Ksub * (d.W + kB * (d.Z.card + 1) + 1) ≤ _
     have hf1 : Kfill * (B * B + 1) + Kfill * (kB * kB + 1) ≤ Kfill * (B * B + w1 * w1 + 2) := by
-      have : (B * B + 1) + (kB * kB + 1) ≤ B * B + w1 * w1 + 2 := by omega
+      have : (B * B + 1) + (kB * kB + 1) ≤ B * B + w1 * w1 + 2 := by wr_omega
       have hmul := Nat.mul_le_mul_left Kfill this
       have hring : Kfill * ((B * B + 1) + (kB * kB + 1)) = Kfill * (B * B + 1) + Kfill * (kB * kB + 1) := by ring
-      omega
+      wr_omega
     have hs1 : Ksub * (d.W + kB * (d.X.card + 1) + 1) + Ksub * (d.W + kB * (d.Y.card + 1) + 1) +
         Ksub * (d.W + kB * (d.Z.card + 1) + 1) ≤ Ksub * (3 * d.W + 3 * w1 * (d.W + 2) + 3) := by
-      have h1 : kB * (d.X.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-      have h2 : kB * (d.Y.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-      have h3 : kB * (d.Z.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
+      have h1 : kB * (d.X.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+      have h2 : kB * (d.Y.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+      have h3 : kB * (d.Z.card + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
       have hsum : (d.W + kB * (d.X.card + 1) + 1) + (d.W + kB * (d.Y.card + 1) + 1) +
           (d.W + kB * (d.Z.card + 1) + 1) ≤ 3 * d.W + 3 * w1 * (d.W + 2) + 3 := by
         have : 3 * w1 * (d.W + 2) = w1 * (d.W + 2) + w1 * (d.W + 2) + w1 * (d.W + 2) := by ring
-        omega
+        wr_omega
       have hmul := Nat.mul_le_mul_left Ksub hsum
       have hring : Ksub * ((d.W + kB * (d.X.card + 1) + 1) + (d.W + kB * (d.Y.card + 1) + 1) +
           (d.W + kB * (d.Z.card + 1) + 1)) =
           Ksub * (d.W + kB * (d.X.card + 1) + 1) + Ksub * (d.W + kB * (d.Y.card + 1) + 1) +
           Ksub * (d.W + kB * (d.Z.card + 1) + 1) := by ring
-      omega
-    omega
+      wr_omega
+    wr_omega
   sep_step -- return 0
 
 /-- Step 2a of 2-child candidate prep: fills `pWOut` with `(W_y ∪ W_z) ∩ pairFinset X`. -/
@@ -568,9 +568,9 @@ theorem zetaPrepTwoW_meets {ws : ℕ} {prog : Program} {f addAdjP Kadd : ℕ}
     Meets ws prog f ((zetaPrepTwoWSpec ws).withCost fun d _ =>
       Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) + 80) := by
   sep_enter d with hXB hYB hZB hWy hWz hBB hBW hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kB := d.B_v.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kB := d.B_v.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hXleB : d.X.card ≤ B := le_trans (Finset.card_le_card hXB) hBB
   have hYleB : d.Y.card ≤ B := le_trans (Finset.card_le_card hYB) hBB
@@ -579,9 +579,9 @@ theorem zetaPrepTwoW_meets {ws : ℕ} {prog : Program} {f addAdjP Kadd : ℕ}
   have hYlekB : d.Y.card ≤ kB := Finset.card_le_card hYB
   have hZlekB : d.Z.card ≤ kB := Finset.card_le_card hZB
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   have hBB_le : B * B ≤ w1 * w1 := Nat.mul_le_mul hBW hBW
   sep_step -- B := ell + 1
   have hB_eq : B_1 = B := hB_1; subst B_1
@@ -594,7 +594,7 @@ theorem zetaPrepTwoW_meets {ws : ℕ} {prog : Program} {f addAdjP Kadd : ℕ}
   have hpreWy : ZetaAddAdjPre ws d.Y d.X ∅ d.Wy B B false
       (subIndicator d.W d.B_v d.X) (edgeRel d.Y d.Wy) := by
     refine ⟨hYleB, hXleB, edgeRel_src_ok _ _, (fun h => by cases h), ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Y, d.X, ∅, d.Wy, B, B, false,
     subIndicator d.W d.B_v d.X, edgeRel d.Y d.Wy, edgeRel d.X ∅⟩ : ZetaAddAdjMatIn)
   sep_apply (show Assn.list pWOut (encodeBoolMat B (addAdjMatRel d.Y d.X ∅ d.Wy false (edgeRel d.X ∅) d.Y.card)) =
@@ -603,7 +603,7 @@ theorem zetaPrepTwoW_meets {ws : ℕ} {prog : Program} {f addAdjP Kadd : ℕ}
   have hpreWz : ZetaAddAdjPre ws d.Z d.X ∅ d.Wz B B false
       (subIndicator d.W d.B_v d.X) (edgeRel d.Z d.Wz) := by
     refine ⟨hZleB, hXleB, edgeRel_src_ok _ _, (fun h => by cases h), ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Z, d.X, ∅, d.Wz, B, B, false,
     subIndicator d.W d.B_v d.X, edgeRel d.Z d.Wz, edgeRel d.X (d.Wy ∩ pairFinset d.X)⟩ : ZetaAddAdjMatIn)
   sep_apply (show Assn.list pWy (encodeBoolMat B (edgeRel d.Y d.Wy)) =
@@ -623,22 +623,22 @@ theorem zetaPrepTwoW_meets {ws : ℕ} {prog : Program} {f addAdjP Kadd : ℕ}
       Kadd * (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
       Kadd * (d.Z.card * (d.Z.card + 1) * (d.X.card + 1) + 1) ≤
       Kadd * (2 * w1 * (d.W + 2) * (d.W + 2) + 2) := by
-    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by omega)) hkb1
-    have ha_z : d.Z.card * (d.Z.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hZlekB (by omega)) hkb1
-    have ha1 : d.Y.card * (d.Y.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by omega)
-    have ha2 : d.Z.card * (d.Z.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_z (by omega)
-    set U := w1 * (d.W + 2) * (d.W + 2)
+    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by wr_omega)) hkb1
+    have ha_z : d.Z.card * (d.Z.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hZlekB (by wr_omega)) hkb1
+    have ha1 : d.Y.card * (d.Y.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by wr_omega)
+    have ha2 : d.Z.card * (d.Z.card + 1) * (d.X.card + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_z (by wr_omega)
+    wr_set U := w1 * (d.W + 2) * (d.W + 2)
     have h2 : 2 * w1 * (d.W + 2) * (d.W + 2) = U + U := by dsimp only [U]; ring
     have hsum : (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
         (d.Z.card * (d.Z.card + 1) * (d.X.card + 1) + 1) ≤ 2 * w1 * (d.W + 2) * (d.W + 2) + 2 := by
-      dsimp only [U] at h2; omega
+      dsimp only [U] at h2; wr_omega
     have hmul := Nat.mul_le_mul_left Kadd hsum
     have hring : Kadd * ((d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
         (d.Z.card * (d.Z.card + 1) * (d.X.card + 1) + 1)) =
         Kadd * (d.Y.card * (d.Y.card + 1) * (d.X.card + 1) + 1) +
         Kadd * (d.Z.card * (d.Z.card + 1) * (d.X.card + 1) + 1) := by ring
-    omega
+    wr_omega
   sep_step -- return 0
 
 /-- Step 2b of 2-child candidate prep: fills `pJ` with `E_u ∪ ((W_y ∪ W_z) \ pairFinset X)`. -/
@@ -701,9 +701,9 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
       Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) +
       (d.W + 1) * ((d.W + 1) * 120 + 130) + 120) := by
   sep_enter d with hcan hXB hYB hZB hWy hWz hBB hBW hws
-  set B := d.ell + 1
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set B := d.ell + 1
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   have hYleB : d.Y.card ≤ B := le_trans (Finset.card_le_card hYB) hBB
   have hZleB : d.Z.card ≤ B := le_trans (Finset.card_le_card hZB) hBB
@@ -712,9 +712,9 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
   have hWyB : d.Wy ⊆ pairFinset d.HB.verts := Finset.Subset.trans hWy (pairFinset_mono hYB)
   have hWzB : d.Wz ⊆ pairFinset d.HB.verts := Finset.Subset.trans hWz (pairFinset_mono hZB)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
-  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; omega
+  have hBB_ws : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by dsimp only [B] at hws; wr_omega
   have hBB_le : B * B ≤ w1 * w1 := Nat.mul_le_mul hBW hBW
   have hkB2_le : kB * kB ≤ w1 * w1 := Nat.mul_le_mul hkBW hkBW
   sep_step -- B := ell + 1
@@ -729,7 +729,7 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
     Assn.list pWz (encodeBoolMat B (edgeRel d.Z d.Wz)) from
     congrArg (Assn.list pWz) (encodeClAdj_eq_edgeRel (H := ⟨d.Z, d.Wz⟩) hZleB))
   have hws_cpy : B * B + (subIndicator d.W d.HB.verts d.X).length + 64 < 2 ^ ws := by
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   have hforb_false : false = true → kB ≤ (subIndicator d.W d.HB.verts d.X).length ∧
       ∀ i < kB, (subIndicator d.W d.HB.verts d.X).getD i 0 ≤ 1 := fun h => by cases h
   sep_step from (⟨B, kB, false, subIndicator d.W d.HB.verts d.X,
@@ -746,7 +746,7 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
   have hpreJ2 : ZetaAddAdjPre ws d.Y d.HB.verts d.X d.Wy B kB true
       (subIndicator d.W d.HB.verts d.X) (edgeRel d.Y d.Wy) := by
     refine ⟨hYleB, le_rfl, edgeRel_src_ok _ _, fun _ => subIndicator_forb_ok hkBW, ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Y, d.HB.verts, d.X, d.Wy, B, kB, true,
     subIndicator d.W d.HB.verts d.X, edgeRel d.Y d.Wy, edgeRel d.HB.verts d.HB.edges⟩ : ZetaAddAdjMatIn)
   sep_apply (show Assn.list pJ (encodeBoolMat kB (addAdjMatRel d.Y d.HB.verts d.X d.Wy true (edgeRel d.HB.verts d.HB.edges) d.Y.card)) =
@@ -755,7 +755,7 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
   have hpreJ3 : ZetaAddAdjPre ws d.Z d.HB.verts d.X d.Wz B kB true
       (subIndicator d.W d.HB.verts d.X) (edgeRel d.Z d.Wz) := by
     refine ⟨hZleB, le_rfl, edgeRel_src_ok _ _, fun _ => subIndicator_forb_ok hkBW, ?_⟩
-    rw [subIndicator_length]; omega
+    rw [subIndicator_length]; wr_omega
   sep_step from (⟨d.Z, d.HB.verts, d.X, d.Wz, B, kB, true,
     subIndicator d.W d.HB.verts d.X, edgeRel d.Z d.Wz,
     edgeRel d.HB.verts (d.HB.edges ∪ (d.Wy \ pairFinset d.X))⟩ : ZetaAddAdjMatIn)
@@ -785,23 +785,23 @@ theorem zetaPrepTwoJ_meets {ws : ℕ} {prog : Program} {f addAdjP copySubP Kadd 
     change (kB * (kB * 120 + 130) + 40) +
       Kadd * (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) +
       Kadd * (d.Z.card * (d.Z.card + 1) * (kB + 1) + 1) ≤ _
-    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by omega)
-    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by omega)) hkb1
-    have ha_z : d.Z.card * (d.Z.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hZlekB (by omega)) hkb1
-    have ha4 : d.Y.card * (d.Y.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by omega)
-    have ha5 : d.Z.card * (d.Z.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_z (by omega)
-    set U := w1 * (d.W + 2) * (d.W + 2)
+    have hkb1 : kB * (kB + 1) ≤ w1 * (d.W + 2) := Nat.mul_le_mul hkBW (by wr_omega)
+    have ha_y : d.Y.card * (d.Y.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hYlekB (by wr_omega)) hkb1
+    have ha_z : d.Z.card * (d.Z.card + 1) ≤ w1 * (d.W + 2) := le_trans (Nat.mul_le_mul hZlekB (by wr_omega)) hkb1
+    have ha4 : d.Y.card * (d.Y.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_y (by wr_omega)
+    have ha5 : d.Z.card * (d.Z.card + 1) * (kB + 1) ≤ w1 * (d.W + 2) * (d.W + 2) := Nat.mul_le_mul ha_z (by wr_omega)
+    wr_set U := w1 * (d.W + 2) * (d.W + 2)
     have h2 : 2 * w1 * (d.W + 2) * (d.W + 2) = U + U := by dsimp only [U]; ring
     have hsum : (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) +
         (d.Z.card * (d.Z.card + 1) * (kB + 1) + 1) ≤ 2 * w1 * (d.W + 2) * (d.W + 2) + 2 := by
-      dsimp only [U] at h2; omega
+      dsimp only [U] at h2; wr_omega
     have hmul := Nat.mul_le_mul_left Kadd hsum
     have hring : Kadd * ((d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) +
         (d.Z.card * (d.Z.card + 1) * (kB + 1) + 1)) =
         Kadd * (d.Y.card * (d.Y.card + 1) * (kB + 1) + 1) +
         Kadd * (d.Z.card * (d.Z.card + 1) * (kB + 1) + 1) := by ring
-    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by omega)
-    linarith [hmul, hring, hcp]
+    have hcp : kB * (kB * 120 + 130) ≤ w1 * (w1 * 120 + 130) := Nat.mul_le_mul hkBW (by wr_omega)
+    wr_linarith [hmul, hring, hcp]
   sep_step -- return 0
 
 /-- Combined 2-child prep calling `zetaPrepTwoSubs`, `zetaPrepTwoW`, and `zetaPrepTwoJ`. -/
@@ -965,22 +965,22 @@ theorem zetaEvalTwoCand_meets {ws : ℕ} {prog : Program} {f prepP bkEvalP : ℕ
       Tprep ⟨d.W, d.ell, d.HB, d.X, d.Y, d.Z, d.Wy, d.Wz⟩ +
       Tbk d.tw d.W (d.W + 1) 1 1 + 80) := by
   sep_enter d with hcan hXB hYB hZB hWy hWz hBB hBW hcap hws
-  set w1 := d.W + 1
-  set kB := d.HB.verts.card
+  wr_set w1 := d.W + 1
+  wr_set kB := d.HB.verts.card
   have hkBW : kB ≤ w1 := le_trans hBB hBW
   sep_apply (unpack_eval_scr pScr d.tw d.W kB hkBW)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hscr_def : zetaEvalScrWords d.tw d.W = (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + bkEvalScrWords d.tw d.W := rfl
   have hbk_pos : 0 < bkEvalScrWords d.tw d.W := bkEvalScrWords_pos d.tw d.W
   have hpScr_end : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) < 2 ^ ws := by
     have hle : pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws :=
       ‹initB ≠ [] → pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1) + initB.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by omega))
-    omega
+        (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   have hw1_le_w1w1 : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_self (d.W + 1)
   have hws_prep : (d.W + 1) * (d.W + 1) + 3 * (d.W + 1) + (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_apply (Assn.list_le_block (a := pScr + (d.W + 1) * (d.W + 1) + (d.W + 1) + (d.W + 1) + (d.W + 1))
     (n := bkEvalScrWords d.tw d.W) ‹initB.length = bkEvalScrWords d.tw d.W›)
   sep_step -- w1 := W + 1

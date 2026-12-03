@@ -21,7 +21,7 @@ private noncomputable def s3SetsRest (s : L107CylCoreInput) (bSets : ℕ) : Assn
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -84,7 +84,7 @@ private lemma s3_split_ray_exact (s : L107CylCoreInput) (bRay : ℕ) :
       Assn.free (bRay + s.q * eList.length) ((3 * s.n - s.m) * nE - s.q * eList.length) *
       Assn.free (bRay + (3 * s.n - s.m) * nE) (l107ChildRayInnerScratch sphLen nE) := by
   intro B sphLen nE eList
-  have hq : s.q = 3 * s.n - s.m := by have := s.hmq; omega
+  have hq : s.q = 3 * s.n - s.m := by have := s.hmq; wr_omega
   have heList_le : eList.length ≤ nE := (List.length_filter_le _ _).trans (by simp)
   have hle : s.q * eList.length ≤ (3 * s.n - s.m) * nE := by
     rw [hq]; exact Nat.mul_le_mul_left _ heList_le
@@ -106,14 +106,14 @@ private lemma s3_split_out_exact (s : L107CylCoreInput) (hp : ℕ) :
   have hv_le : vList.length ≤ nV := (List.length_filter_le _ _).trans (by simp)
   have he_le : eList.length ≤ nE := (List.length_filter_le _ _).trans (by simp)
   have hle : nG ≤ outReg - (vList.length + eList.length) := by
-    dsimp only [outReg, L107CylCoreInput.outReg, nV, nE, nG]; omega
+    dsimp only [outReg, L107CylCoreInput.outReg, nV, nE, nG]; wr_omega
   rw [l107_free_split_sub _ nG _ hle, Nat.sub_sub]
 
 private lemma s3Ray_fold (s : L107CylCoreInput) (bRay : ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
     let nE := s.S.graph.m
-    let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; omega
+    let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; wr_omega
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let masksFlat := (List.ofFn fun i : Fin s.q =>
@@ -162,25 +162,25 @@ public theorem l107ChildCylStage3_meets {w : ℕ} {p : Program} {f rayInnerP : �
   -- Pre-prove arithmetic bounds for all 13 setup statements
   have hsets_exp : bSets + 4 * s.S.graph.n + 4 * s.S.graph.m + 2 * (s.d.sph s.o).words.length + 5 +
       32 * (s.S.graph.n + s.S.graph.m + (s.d.sph s.o).words.length + 1) < 2 ^ w := by
-    unfold l107CylSzSets l107ChildBuildSetsScratch at hbSets; omega
+    unfold l107CylSzSets l107ChildBuildSetsScratch at hbSets; wr_omega
   have hray_exp : bRay + (3 * s.n - s.m) * s.S.graph.m +
       l107ChildRayInnerScratch (s.d.sph s.o).words.length s.S.graph.m < 2 ^ w := by
-    unfold l107CylSzRay at hbRay; omega
-  have hq_eq : 3 * s.n - s.m = s.q := by have := s.hmq; omega
-  have hm_le : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    unfold l107CylSzRay at hbRay; wr_omega
+  have hq_eq : 3 * s.n - s.m = s.q := by have := s.hmq; wr_omega
+  have hm_le : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   have hv_le : (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o)).length ≤ s.S.graph.n :=
     (List.length_filter_le _ _).trans (by simp)
   have he_le : (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length ≤ s.S.graph.m :=
     (List.length_filter_le _ _).trans (by simp)
   have hout_ge : s.S.graph.n + s.S.graph.m + s.nG s.o ≤ s.outReg := by
-    unfold L107CylCoreInput.outReg; dsimp only; omega
+    unfold L107CylCoreInput.outReg; dsimp only; wr_omega
   have hsurv_le : ((s.d.sph s.o).l107PeelSurvKs s.m).length ≤ (s.d.sph s.o).words.length := by
     have h1 : ((s.d.sph s.o).l107PeelSurvKs s.m).length ≤ (s.d.sph s.o).cells.length := by
       unfold BandSphere.l107PeelSurvKs
       exact (List.length_filter_le _ _).trans (by simp)
     have h2 : 2 * (s.d.sph s.o).cells.length ≤ (s.d.sph s.o).words.length :=
       (s.d.sph s.o).sph_cells_le_words
-    omega
+    wr_omega
   -- Step through the 13 setup statements (heap has only 2 atoms!)
   sep_step; rw [hq_eq] at hq; subst q
   sep_step; subst eListP
@@ -194,8 +194,8 @@ public theorem l107ChildCylStage3_meets {w : ℕ} {p : Program} {f rayInnerP : �
   sep_step; dsimp only [List.getElem_cons_zero, List.getElem_cons_succ] at hnSurv; subst nSurv
   sep_step; subst rayEndP
   sep_step
-  have hqnE_lt : s.q * s.S.graph.m < 2 ^ w := by rw [← hq_eq]; omega
-  have hbRay_qnE : bRay + s.q * s.S.graph.m < 2 ^ w := by rw [← hq_eq]; omega
+  have hqnE_lt : s.q * s.S.graph.m < 2 ^ w := by rw [← hq_eq]; wr_omega
+  have hbRay_qnE : bRay + s.q * s.S.graph.m < 2 ^ w := by rw [← hq_eq]; wr_omega
   sep_step; subst rayScrP
   -- Unwrap hidden pre atoms and split bSets, bRay, and output free region
   sep_apply (show s3HidePre s cylP sphP gapP cutP bSets bRay hp_1 =
@@ -218,22 +218,22 @@ public theorem l107ChildCylStage3_meets {w : ℕ} {p : Program} {f rayInnerP : �
       Assn.free (bRay + s.q * s.S.graph.m)
         (l107ChildRayInnerScratch (s.d.sph s.o).words.length s.S.graph.m) by rw [hq_eq])
   -- Pre-prove all side conditions of `l107ChildRayEndsAndInnerSpec`
-  have hsc_rim : bSets + 3 * s.S.graph.n + 4 * s.S.graph.m + s.S.graph.n < 2 ^ w := by omega
+  have hsc_rim : bSets + 3 * s.S.graph.n + 4 * s.S.graph.m + s.S.graph.n < 2 ^ w := by wr_omega
   have hsc_surv : bSets + 4 * s.S.graph.n + 4 * s.S.graph.m +
-      ((s.d.sph s.o).l107PeelSurvKs s.m).length < 2 ^ w := by omega
-  have hsc_eCtr : bSets + 3 * s.S.graph.n + 3 * s.S.graph.m + s.S.graph.m < 2 ^ w := by omega
+      ((s.d.sph s.o).l107PeelSurvKs s.m).length < 2 ^ w := by wr_omega
+  have hsc_eCtr : bSets + 3 * s.S.graph.n + 3 * s.S.graph.m + s.S.graph.m < 2 ^ w := by wr_omega
   have hsc_eList : bSets + s.S.graph.n +
-      (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length < 2 ^ w := by omega
-  have hsc_eInv : bSets + 3 * s.S.graph.n + 2 * s.S.graph.m + s.S.graph.m < 2 ^ w := by omega
+      (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length < 2 ^ w := by wr_omega
+  have hsc_eInv : bSets + 3 * s.S.graph.n + 2 * s.S.graph.m + s.S.graph.m < 2 ^ w := by wr_omega
   have hsc_rayEnd : hp_1 + 8 +
       (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o)).length +
-      (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length + s.nG s.o < 2 ^ w := by omega
+      (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length + s.nG s.o < 2 ^ w := by wr_omega
   have hsc_masks : bRay + s.q *
       (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length < 2 ^ w := by
     have : s.q * (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o)).length ≤
         (3 * s.n - s.m) * s.S.graph.m := by
       rw [hq_eq]; exact Nat.mul_le_mul_left _ he_le
-    omega
+    wr_omega
   have hsc_scr : bRay + s.q * s.S.graph.m +
       l107ChildRayInnerScratch (s.d.sph s.o).words.length s.S.graph.m < 2 ^ w := by
     rw [← hq_eq]; exact hray_exp

@@ -86,8 +86,8 @@ theorem msoToDyn_renameVS :
       refine Fin.cases ?_ (fun Y => ?_) X
       · simp [liftFinVS, h0]
       · simp only [liftFinVS, Fin.cases_succ, Fin.val_succ]
-        have h1 : nV₁ + 1 - 1 - (Y.1 + 1) = nV₁ - 1 - Y.1 := by omega
-        have h2 : nV₂ + 1 - 1 - ((σ Y).1 + 1) = nV₂ - 1 - (σ Y).1 := by omega
+        have h1 : nV₁ + 1 - 1 - (Y.1 + 1) = nV₁ - 1 - Y.1 := by wr_omega
+        have h2 : nV₂ + 1 - 1 - ((σ Y).1 + 1) = nV₂ - 1 - (σ Y).1 := by wr_omega
         rw [h1, h2, hσ Y]
   | _, _, _, _, _, σ, g, .exES φ, hσ, hsh => by
       simp only [Mso.Formula.renameVS, msoToDyn, dynMapVS, msoToDyn_renameVS σ g φ hσ hsh]
@@ -154,7 +154,7 @@ def protoC9to11 : Mso.Formula 2 1 0 0 5 1 :=
     Mso.Formula.isCompOff 1 2,
     Mso.Formula.vSubset 3 1,
     .allV (.iff (.vMem 0 0) (.or (.vMem 0 1) (.vMem 0 2))),
-    .allV (.imp (.vMem 0 0) (.neg (.vLab ⟨1, by omega⟩ 0))),
+    .allV (.imp (.vMem 0 0) (.neg (.vLab ⟨1, by wr_omega⟩ 0))),
     Mso.Formula.noK5NoK33In 0,
     Mso.Formula.vSingleton 4,
     Mso.Formula.vSubset 4 3 ]
@@ -218,8 +218,8 @@ private lemma renameVS_exVSN {lv le nv ne nE : ℕ} :
       (φ : Mso.Formula lv le nv ne (nV₁ + k) nE),
       (Mso.Formula.exVSN k φ).renameVS σ =
         Mso.Formula.exVSN k (φ.renameVS (fun x : Fin (nV₁ + k) =>
-          if h : x.1 < k then ⟨x.1, by omega⟩
-          else ⟨k + (σ ⟨x.1 - k, by omega⟩).1, by omega⟩))
+          if h : x.1 < k then ⟨x.1, by wr_omega⟩
+          else ⟨k + (σ ⟨x.1 - k, by wr_omega⟩).1, by wr_omega⟩))
   | 0, nV₁, nV₂, σ, φ => by
     simp only [Mso.Formula.exVSN]
     congr 1; funext x
@@ -235,18 +235,18 @@ private lemma renameVS_exVSN {lv le nv ne nE : ℕ} :
     · have hx : x = 0 := Fin.ext hx0
       subst hx
       simp [liftFinVS]
-    · have hpred : x = (⟨x.1 - 1, by omega⟩ : Fin (nV₁ + k)).succ := Fin.ext (by simp; omega)
+    · have hpred : x = (⟨x.1 - 1, by wr_omega⟩ : Fin (nV₁ + k)).succ := Fin.ext (by simp; wr_omega)
       rw [hpred]
       simp only [liftFinVS, Fin.cases_succ, Fin.val_succ]
       by_cases hlt : x.1 - 1 < k
-      · simp only [hlt, ↓reduceDIte, show x.1 - 1 + 1 < k + 1 by omega]
+      · simp only [hlt, ↓reduceDIte, show x.1 - 1 + 1 < k + 1 by wr_omega]
         exact Fin.ext (by simp)
-      · simp only [hlt, ↓reduceDIte, show ¬ x.1 - 1 + 1 < k + 1 by omega]
+      · simp only [hlt, ↓reduceDIte, show ¬ x.1 - 1 + 1 < k + 1 by wr_omega]
         apply Fin.ext
         simp only [Fin.val_succ]
-        have heq : x.1 - 1 - k = x.1 - 1 + 1 - (k + 1) := by omega
-        have hfin : (⟨x.1 - 1 - k, by omega⟩ : Fin nV₁) = ⟨x.1 - 1 + 1 - (k + 1), by omega⟩ := Fin.ext heq
-        rw [hfin]; omega
+        have heq : x.1 - 1 - k = x.1 - 1 + 1 - (k + 1) := by wr_omega
+        have hfin : (⟨x.1 - 1 - k, by wr_omega⟩ : Fin nV₁) = ⟨x.1 - 1 + 1 - (k + 1), by wr_omega⟩ := Fin.ext heq
+        rw [hfin]; wr_omega
 
 private lemma renameVS_hasMinorIn {lv le nv ne nV₁ nV₂ nE : ℕ} (σ : Fin nV₁ → Fin nV₂)
     (H : Graph) (U : Fin nV₁) :
@@ -261,15 +261,15 @@ private lemma renameVS_hasMinorIn {lv le nv ne nV₁ nV₂ nE : ℕ} (σ : Fin n
     refine List.map_congr_left fun i _ => ?_
     simp only [Function.comp_apply, Mso.Formula.renameVS, renameVS_vSubset, renameVS_vConnected]
     have h1 : (if h : (Mso.Formula.boundVS (nV := nV₁) i).1 < H.n then
-        (⟨(Mso.Formula.boundVS (nV := nV₁) i).1, by omega⟩ : Fin (nV₂ + H.n))
-        else ⟨H.n + (σ ⟨(Mso.Formula.boundVS (nV := nV₁) i).1 - H.n, by omega⟩).1, by omega⟩) =
+        (⟨(Mso.Formula.boundVS (nV := nV₁) i).1, by wr_omega⟩ : Fin (nV₂ + H.n))
+        else ⟨H.n + (σ ⟨(Mso.Formula.boundVS (nV := nV₁) i).1 - H.n, by wr_omega⟩).1, by wr_omega⟩) =
         Mso.Formula.boundVS i := by
       simp [Mso.Formula.boundVS, i.2]
     have h2 : (if h : (Mso.Formula.shiftVS H.n U).1 < H.n then
-        (⟨(Mso.Formula.shiftVS H.n U).1, by omega⟩ : Fin (nV₂ + H.n))
-        else ⟨H.n + (σ ⟨(Mso.Formula.shiftVS H.n U).1 - H.n, by omega⟩).1, by omega⟩) =
+        (⟨(Mso.Formula.shiftVS H.n U).1, by wr_omega⟩ : Fin (nV₂ + H.n))
+        else ⟨H.n + (σ ⟨(Mso.Formula.shiftVS H.n U).1 - H.n, by wr_omega⟩).1, by wr_omega⟩) =
         Mso.Formula.shiftVS H.n (σ U) := by
-      simp only [Mso.Formula.shiftVS, show ¬ H.n + U.1 < H.n by omega, ↓reduceDIte,
+      simp only [Mso.Formula.shiftVS, show ¬ H.n + U.1 < H.n by wr_omega, ↓reduceDIte,
         Nat.add_sub_cancel_left, Fin.eta]
     rw [h1, h2]
   · congr 1
@@ -391,8 +391,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
       sqC9to11Words N cIdx := by
   intro h N L cIdx
   have hh5 : 5 ≤ h := hParam_ge_five p
-  have hL8 : 8 ≤ L := ringLen_pos (by omega)
-  have hc_lt : gridCenterRow p < h := by have := hParam_eq p; omega
+  have hL8 : 8 ≤ L := ringLen_pos (by wr_omega)
+  have hc_lt : gridCenterRow p < h := by have := hParam_eq p; wr_omega
   have hcIdx_lt : cIdx < N := gridVertex_lt hc_lt hc_lt
   unfold squareGridDynFormula squareGridQuery
   simp only [MSO2Formula.encode]
@@ -406,25 +406,25 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
       sqHdr ++ ((List.range (N + 3)).flatMap fun i => [11, 1 + i]) ++ [12, 0] ++ rest := by
     intro rest
     have hr : List.range (N + 3) = List.range N ++ [N, N + 1, N + 2] := by
-      rw [show N + 3 = N + 1 + 1 + 1 by omega, List.range_succ, List.range_succ, List.range_succ]
+      rw [show N + 3 = N + 1 + 1 + 1 by wr_omega, List.range_succ, List.range_succ, List.range_succ]
       simp [List.append_assoc]
     rw [hr, List.flatMap_append]
     simp only [sqHdr, List.flatMap_cons, List.flatMap_nil, List.append_nil, List.cons_append,
       List.nil_append, List.append_assoc]
-    have h1 : 1 + N + 1 = 1 + (N + 1) := by omega
-    have h2 : 1 + (N + 1) + 1 = 1 + (N + 2) := by omega
+    have h1 : 1 + N + 1 = 1 + (N + 1) := by wr_omega
+    have h2 : 1 + (N + 1) + 1 = 1 + (N + 2) := by wr_omega
     rw [h1, h2]
   rw [hpref]
   simp only [List.append_assoc]
   congr 1; congr 1; congr 1
   -- Now compare the 16-clause `conj`!
   -- Split off the last 7 clauses as `protoC9to11.renameVS σ9`!
-  let iPkt : Fin (1 + N + 3) := ⟨0, by omega⟩
-  let iB   : Fin (1 + N + 3) := ⟨1, by omega⟩
-  let iVL  : Fin (1 + N + 3) := ⟨2, by omega⟩
-  let iBr  (g : Fin N) : Fin (1 + N + 3) := ⟨3 + g.1, by omega⟩
-  let iX   : Fin (1 + N + 3) := ⟨3 + N, by omega⟩
-  let gRing (k : Fin L) : Fin N := ⟨ringVert h 0 k.1, ringVert_lt (by omega) k.2⟩
+  let iPkt : Fin (1 + N + 3) := ⟨0, by wr_omega⟩
+  let iB   : Fin (1 + N + 3) := ⟨1, by wr_omega⟩
+  let iVL  : Fin (1 + N + 3) := ⟨2, by wr_omega⟩
+  let iBr  (g : Fin N) : Fin (1 + N + 3) := ⟨3 + g.1, by wr_omega⟩
+  let iX   : Fin (1 + N + 3) := ⟨3 + N, by wr_omega⟩
+  let gRing (k : Fin L) : Fin N := ⟨ringVert h 0 k.1, ringVert_lt (by wr_omega) k.2⟩
   let gCtr : Fin N := ⟨cIdx, hcIdx_lt⟩
   -- Rewrite the `conj` list as 9 head clauses ++ 7 tail clauses!
   have htail_eq :
@@ -432,7 +432,7 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
         Mso.Formula.isCompOff iB iVL,
         Mso.Formula.vSubset (iBr gCtr) iB,
         .allV (.iff (.vMem 0 iPkt) (.or (.vMem 0 iB) (.vMem 0 iVL))),
-        .allV (.imp (.vMem 0 iPkt) (.neg (.vLab ⟨1, by omega⟩ 0))),
+        .allV (.imp (.vMem 0 iPkt) (.neg (.vLab ⟨1, by wr_omega⟩ 0))),
         Mso.Formula.noK5NoK33In iPkt,
         Mso.Formula.vSingleton iX,
         Mso.Formula.vSubset iX (iBr gCtr) ] =
@@ -450,8 +450,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
         protoVConn.renameVS (fun _ => iBr g) := rfl
     rw [hren, msoToDyn_renameVS _ (fun k => (fVSVConn k).eval (N - g.1) 0 (N + 4)) protoVConn]
     · simp only [tplVConnC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; simp [fVSVConn, EmitAtom.eval, iBr]; omega
-    · intro k; rw [Nat.add_comm 1 k]; simp [fVSVConn, EmitAtom.eval]; omega
+    · intro X; simp [fVSVConn, EmitAtom.eval, iBr]; wr_omega
+    · intro k; rw [Nat.add_comm 1 k]; simp [fVSVConn, EmitAtom.eval]; wr_omega
   have hvdisj : ∀ g₁ g₂ : Fin N,
       8 :: (msoToDyn (Mso.Formula.vDisjoint (iBr g₁) (iBr g₂) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode =
         tplVDisjC.map (EmitAtom.eval (N - g₁.1) (N - g₂.1) 0) := by
@@ -463,8 +463,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
           tplVDisjC.map (EmitAtom.eval (N - g₁.1) (N - g₂.1) 0) :=
         map_eval_noCAdd tplVDisjC (by decide) _ _ _ _
       rw [← hnoC]; simp only [tplVDisjC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr] <;> omega
-    · intro k; rw [Nat.add_comm 2 k]; simp [fVS2, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr] <;> wr_omega
+    · intro k; rw [Nat.add_comm 2 k]; simp [fVS2, EmitAtom.eval]; wr_omega
   have hedge : ∀ g₁ g₂ : Fin N,
       8 :: (msoToDyn (.exV (.exV (.and (.vMem 1 (iBr g₁)) (.and (.vMem 0 (iBr g₂))
           (Mso.Formula.adj 1 0)))) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode =
@@ -478,8 +478,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
           tplEdgeBetwC.map (EmitAtom.eval (N - g₁.1) (N - g₂.1) 0) :=
         map_eval_noCAdd tplEdgeBetwC (by decide) _ _ _ _
       rw [← hnoC]; simp only [tplEdgeBetwC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr] <;> omega
-    · intro k; rw [Nat.add_comm 2 k]; simp [fVS2, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr] <;> wr_omega
+    · intro k; rw [Nat.add_comm 2 k]; simp [fVS2, EmitAtom.eval]; wr_omega
   have hseg : ∀ k : Fin L,
       8 :: (msoToDyn (Mso.Formula.segConnectedInE iVL (iBr (gRing k)) 0 :
           Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode =
@@ -490,8 +490,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
         protoSegConn.renameVS (fun x : Fin 2 => if x.1 = 1 then iVL else iBr (gRing k)) := rfl
     rw [hren, msoToDyn_renameVS _ (fun j => (fVS2 j).eval (N + 1) (N - ringVert h 0 k.1) (N + 4)) protoSegConn]
     · simp only [tplSegConnC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iVL, iBr, gRing] <;> omega
-    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iVL, iBr, gRing] <;> wr_omega
+    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; wr_omega
   have huniq : ∀ k : Fin L,
       8 :: (msoToDyn (Mso.Formula.uniqueEdgeBetweenInE (iBr (gRing k))
           (iBr (gRing ⟨(k.1 + 1) % L, Nat.mod_lt _ (Fin.pos k)⟩)) 0 :
@@ -507,8 +507,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
           tplUniqEdgeC.map (EmitAtom.eval (N - ringVert h 0 k.1) (N - ringVert h 0 k'.1) 0) :=
         map_eval_noCAdd tplUniqEdgeC (by decide) _ _ _ _
       rw [← hnoC]; simp only [tplUniqEdgeC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr, gRing, k'] <;> omega
-    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr, gRing, k'] <;> wr_omega
+    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; wr_omega
   have hnoedg : ∀ k₁ k₂ : Fin L,
       8 :: (msoToDyn (Mso.Formula.noEdgeBetweenInE (iBr (gRing k₁)) (iBr (gRing k₂)) 0 :
           Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode =
@@ -522,8 +522,8 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
           tplNoEdgeC.map (EmitAtom.eval (N - ringVert h 0 k₁.1) (N - ringVert h 0 k₂.1) 0) :=
         map_eval_noCAdd tplNoEdgeC (by decide) _ _ _ _
       rw [← hnoC]; simp only [tplNoEdgeC, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr, gRing] <;> omega
-    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS2, EmitAtom.eval, iBr, gRing] <;> wr_omega
+    · intro j; rw [Nat.add_comm 2 j]; simp [fVS2, EmitAtom.eval]; wr_omega
   have hc56 :
       8 :: (msoToDyn (protoC5.renameVS (fun _ => iVL) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode ++
       8 :: (msoToDyn (protoC6.renameVS (fun _ => iVL) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode =
@@ -535,18 +535,18 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
         map_eval_noCAdd tplC56 (by decide) _ _ _ _
       unfold sqC56Words; rw [← hnoC]
       simp only [tplC56, List.map_append, List.map_cons, EmitAtom.eval, eval_compileDynVS]
-    · intro X; simp [fVS1, EmitAtom.eval, iVL]; omega
-    · intro j; rw [Nat.add_comm 1 j]; simp [fVS1, EmitAtom.eval]; omega
-    · intro X; simp [fVS1, EmitAtom.eval, iVL]; omega
-    · intro j; rw [Nat.add_comm 1 j]; simp [fVS1, EmitAtom.eval]; omega
+    · intro X; simp [fVS1, EmitAtom.eval, iVL]; wr_omega
+    · intro j; rw [Nat.add_comm 1 j]; simp [fVS1, EmitAtom.eval]; wr_omega
+    · intro X; simp [fVS1, EmitAtom.eval, iVL]; wr_omega
+    · intro j; rw [Nat.add_comm 1 j]; simp [fVS1, EmitAtom.eval]; wr_omega
   have hc9to11 :
       (msoToDyn (protoC9to11.renameVS (fun x : Fin 5 => match x.1 with
         | 0 => iPkt | 1 => iB | 2 => iVL | 3 => iBr gCtr | _ => iX))).encode =
         sqC9to11Words N cIdx := by
     rw [msoToDyn_renameVS _ (fun j => (fVS9to11 j).eval (N + 1) (N - cIdx) (N + 4)) protoC9to11]
     · simp only [sqC9to11Words, tplC9to11, eval_compileDynVS]
-    · intro X; fin_cases X <;> simp [fVS9to11, EmitAtom.eval, iPkt, iB, iVL, iBr, iX, gCtr] <;> omega
-    · intro j; rw [Nat.add_comm 5 j]; simp [fVS9to11, EmitAtom.eval]; omega
+    · intro X; fin_cases X <;> simp [fVS9to11, EmitAtom.eval, iPkt, iB, iVL, iBr, iX, gCtr] <;> wr_omega
+    · intro j; rw [Nat.add_comm 5 j]; simp [fVS9to11, EmitAtom.eval]; wr_omega
   -- Match each of the first 9 clauses and the 7-clause tail cleanly!
   have h1 : 8 :: (msoToDyn (Mso.Formula.conj ((List.finRange N).map fun g =>
       Mso.Formula.vConnected (iBr g)) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode = sqC1Words N := by
@@ -604,13 +604,13 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
     simp only [List.map_cons, List.map_nil, EmitAtom.eval, Nat.add_zero, Nat.zero_add,
       Fin.val_zero, Nat.sub_zero, List.cons_append, List.nil_append, msoToDyn,
       MSO2Formula.encode, iVL, iBr, gRing]
-    have hsub1 : 1 + N + 3 - 1 - 2 = N + 1 := by omega
+    have hsub1 : 1 + N + 3 - 1 - 2 = N + 1 := by wr_omega
     rw [hsub1]
     have hmap : (List.finRange L).flatMap (fun k => [7, 8, 7, 4, 1, 1 + N + 3 - 1 - (3 + ringVert h 0 k.1), 7]) =
         (List.range L).flatMap (fun k => [7, 8, 7, 4, 1, N - ringVert h 0 k, 7]) := by
       rw [← flatMap_finRange_eq]
       refine List.flatMap_congr fun k _ => ?_
-      have : 1 + N + 3 - 1 - (3 + ringVert h 0 k.1) = N - ringVert h 0 k.1 := by omega
+      have : 1 + N + 3 - 1 - (3 + ringVert h 0 k.1) = N - ringVert h 0 k.1 := by wr_omega
       rw [this]
     have h4' : 8 :: 7 :: 9 :: 1 :: 7 :: 7 :: 8 :: (7 :: 7 :: 4 :: 1 :: (N + 1) ::
         (7 :: ((List.finRange L).flatMap (fun k => [7, 8, 7, 4, 1, 1 + N + 3 - 1 - (3 + ringVert h 0 k.1), 7]) ++ [0]))) =
@@ -665,33 +665,33 @@ theorem squareGridDynFormula_encode_eq (p : ℕ) :
   dsimp only [iPkt, iB, iVL, iBr, iX, gRing, gCtr] at h1 h2 h3 h4 h5_eq h6_eq h7 h8a h8b htail_eq
   have hgoal :
       (8 :: (msoToDyn (Mso.Formula.conj ((List.finRange N).map fun g =>
-          Mso.Formula.vConnected ⟨3 + g.1, by omega⟩) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
+          Mso.Formula.vConnected ⟨3 + g.1, by wr_omega⟩) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       ((8 :: (msoToDyn (Mso.Formula.conj ((List.finRange N).flatMap fun g₁ =>
           (List.finRange N).filterMap fun g₂ =>
-            if g₁.1 < g₂.1 then some (Mso.Formula.vDisjoint ⟨3 + g₁.1, by omega⟩ ⟨3 + g₂.1, by omega⟩)
+            if g₁.1 < g₂.1 then some (Mso.Formula.vDisjoint ⟨3 + g₁.1, by wr_omega⟩ ⟨3 + g₂.1, by wr_omega⟩)
             else none) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       ((8 :: (msoToDyn (Mso.Formula.conj ((grid h h).edges.filterMap fun e =>
           if he : e.1 < N ∧ e.2 < N then
-            some (.exV (.exV (.and (.vMem 1 ⟨3 + e.1, by omega⟩)
-              (.and (.vMem 0 ⟨3 + e.2, by omega⟩) (Mso.Formula.adj 1 0)))))
+            some (.exV (.exV (.and (.vMem 1 ⟨3 + e.1, by wr_omega⟩)
+              (.and (.vMem 0 ⟨3 + e.2, by wr_omega⟩) (Mso.Formula.adj 1 0)))))
           else none) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
-      ((8 :: (msoToDyn (.allV (.imp (.vMem 0 ⟨2, by omega⟩)
-          (Mso.Formula.disj ((List.finRange L).map fun k => .vMem 0 ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by omega) k.2; omega⟩))) :
+      ((8 :: (msoToDyn (.allV (.imp (.vMem 0 ⟨2, by wr_omega⟩)
+          (Mso.Formula.disj ((List.finRange L).map fun k => .vMem 0 ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by wr_omega) k.2; wr_omega⟩))) :
             Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       ((8 :: (msoToDyn (protoC5.renameVS (fun _ => iVL))).encode) ++
       ((8 :: (msoToDyn (protoC6.renameVS (fun _ => iVL))).encode) ++
       ((8 :: (msoToDyn (Mso.Formula.conj ((List.finRange L).map fun k =>
-          Mso.Formula.segConnectedInE ⟨2, by omega⟩ ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by omega) k.2; omega⟩ 0) :
+          Mso.Formula.segConnectedInE ⟨2, by wr_omega⟩ ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by wr_omega) k.2; wr_omega⟩ 0) :
             Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       ((8 :: (msoToDyn (Mso.Formula.conj ((List.finRange L).map fun k =>
-          Mso.Formula.uniqueEdgeBetweenInE ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by omega) k.2; omega⟩
-            ⟨3 + ringVert h 0 ((k.1 + 1) % L), by have : ringVert h 0 ((k.1 + 1) % L) < N := ringVert_lt (by omega) (Nat.mod_lt (k.1 + 1) (Fin.pos k)); omega⟩ 0) :
+          Mso.Formula.uniqueEdgeBetweenInE ⟨3 + ringVert h 0 k.1, by have : ringVert h 0 k.1 < N := ringVert_lt (by wr_omega) k.2; wr_omega⟩
+            ⟨3 + ringVert h 0 ((k.1 + 1) % L), by have : ringVert h 0 ((k.1 + 1) % L) < N := ringVert_lt (by wr_omega) (Nat.mod_lt (k.1 + 1) (Fin.pos k)); wr_omega⟩ 0) :
             Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       ((8 :: (msoToDyn (Mso.Formula.conj ((List.finRange L).flatMap fun k₁ =>
           (List.finRange L).filterMap fun k₂ =>
             if k₁.1 < k₂.1 ∧ k₂.1 ≠ (k₁.1 + 1) % L ∧ k₁.1 ≠ (k₂.1 + 1) % L then
-              some (Mso.Formula.noEdgeBetweenInE ⟨3 + ringVert h 0 k₁.1, by have : ringVert h 0 k₁.1 < N := ringVert_lt (by omega) k₁.2; omega⟩
-                ⟨3 + ringVert h 0 k₂.1, by have : ringVert h 0 k₂.1 < N := ringVert_lt (by omega) k₂.2; omega⟩ 0)
+              some (Mso.Formula.noEdgeBetweenInE ⟨3 + ringVert h 0 k₁.1, by have : ringVert h 0 k₁.1 < N := ringVert_lt (by wr_omega) k₁.2; wr_omega⟩
+                ⟨3 + ringVert h 0 k₂.1, by have : ringVert h 0 k₂.1 < N := ringVert_lt (by wr_omega) k₂.2; wr_omega⟩ 0)
             else none) : Mso.Formula 2 1 0 0 (1 + N + 3) 1)).encode) ++
       (msoToDyn (protoC9to11.renameVS (fun x : Fin 5 => match x.1 with
         | 0 => iPkt | 1 => iB | 2 => iVL | 3 => iBr gCtr | _ => iX))).encode)))))))) =

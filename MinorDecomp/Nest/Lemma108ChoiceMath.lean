@@ -36,12 +36,12 @@ theorem mem_l108Pairs {u : ℕ} {q : ℕ × ℕ} (h : q ∈ l108Pairs u) : q.1 <
   simp only [l108Pairs, l108Row, List.mem_flatMap, List.mem_range, List.mem_map,
     List.mem_range'_1] at h
   obtain ⟨a, ha, b, hb, rfl⟩ := h
-  exact ⟨by simp; omega, by simp; omega⟩
+  exact ⟨by simp; wr_omega, by simp; wr_omega⟩
 
 theorem mem_l108Pairs_of {u a b : ℕ} (hab : a < b) (hb : b < u) : (a, b) ∈ l108Pairs u := by
   simp only [l108Pairs, l108Row, List.mem_flatMap, List.mem_range, List.mem_map,
     List.mem_range'_1]
-  exact ⟨a, by omega, b, ⟨by omega, by omega⟩, rfl⟩
+  exact ⟨a, by wr_omega, b, ⟨by wr_omega, by wr_omega⟩, rfl⟩
 
 /-- One step of the greedy family: mark `a` and `b` when both are unmarked and cross. -/
 def l108GrStep (πw : List ℕ) (us : List ℕ) (q : ℕ × ℕ) : List ℕ :=
@@ -77,7 +77,7 @@ theorem l108GrStep_mono {πw us : List ℕ} {q : ℕ × ℕ} {v : ℕ} (h : us.g
   unfold l108GrStep
   split_ifs
   · have hv : v < us.length := by
-      by_contra hv; rw [List.getD_eq_default _ _ (by omega)] at h; exact h rfl
+      by_contra hv; rw [List.getD_eq_default _ _ (by wr_omega)] at h; exact h rfl
     simp only [List.getD_eq_getElem?_getD, List.getElem?_set] at h ⊢
     split_ifs <;> simp_all
   · exact h
@@ -150,7 +150,7 @@ theorem l108GrStep_inv {πw : List ℕ} {u : ℕ} {us : List ℕ} {prs : List (�
   unfold l108GrStep
   split_ifs with hfire
   · obtain ⟨h1, h2, h3⟩ := hfire
-    have n1 : q.1 ∉ l108Ends prs := (hiff q.1 (by omega)).mp h1
+    have n1 : q.1 ∉ l108Ends prs := (hiff q.1 (by wr_omega)).mp h1
     have n2 : q.2 ∉ l108Ends prs := (hiff q.2 hq.2).mp h2
     refine ⟨q :: prs, by simp [hl], ?_, ?_, ?_⟩
     · intro q' hq'
@@ -160,9 +160,9 @@ theorem l108GrStep_inv {πw : List ℕ} {u : ℕ} {us : List ℕ} {prs : List (�
     · rw [l108Ends_cons]
       refine List.nodup_cons.mpr ⟨?_, List.nodup_cons.mpr ⟨n2, hnd⟩⟩
       simp only [List.mem_cons, not_or]
-      exact ⟨by omega, n1⟩
+      exact ⟨by wr_omega, n1⟩
     · intro v hv
-      rw [l108_getD_set_set (by omega) (by omega), l108Ends_cons]
+      rw [l108_getD_set_set (by wr_omega) (by wr_omega), l108Ends_cons]
       simp only [List.mem_cons, not_or]
       split_ifs with hab
       · simp only [false_iff, not_and, not_not]
@@ -209,13 +209,13 @@ theorem l108_crosses_of_inv {u : ℕ} {π : Equiv.Perm (Fin u)} {πw us : List �
   obtain ⟨-, hc, hnd, -⟩ := h
   have hq : ∀ i : Fin prs.length, prs[i].1 < prs[i].2 ∧ prs[i].2 < u ∧
       πw.getD prs[i].1 0 < πw.getD prs[i].2 0 := fun i => hc _ (List.getElem_mem _)
-  refine ⟨fun i => ⟨prs[i].1, by have := hq i; omega⟩, fun i => ⟨prs[i].2, (hq i).2.1⟩,
+  refine ⟨fun i => ⟨prs[i].1, by have := hq i; wr_omega⟩, fun i => ⟨prs[i].2, (hq i).2.1⟩,
     fun i => ⟨Fin.mk_lt_mk.mpr (hq i).1, ?_⟩, fun i j hij => ?_⟩
   · have h3 := (hq i).2.2
-    have e1 := hπ prs[i].1 (by have := hq i; omega)
+    have e1 := hπ prs[i].1 (by have := hq i; wr_omega)
     have e2 := hπ prs[i].2 (hq i).2.1
     simp only [Fin.lt_def]
-    omega
+    wr_omega
   · rw [l108Ends, List.nodup_flatMap] at hnd
     have hpw := hnd.2
     have key : ∀ i j : Fin prs.length, i.1 < j.1 →
@@ -253,7 +253,7 @@ theorem l108Rs_length {u B : ℕ} {π : Equiv.Perm (Fin u)} {πw : List ℕ}
     by_contra hge
     apply hnoB
     obtain ⟨a, b, hcr, hdj⟩ := l108_crosses_of_inv hπ hinv
-    have hle : B ≤ prs.length := by omega
+    have hle : B ≤ prs.length := by wr_omega
     exact ⟨fun i => a (Fin.castLE hle i), fun i => b (Fin.castLE hle i), fun i => hcr _,
       fun i j hij => hdj _ _ (fun e => hij (Fin.castLE_injective hle e))⟩
   have hsplit := List.length_eq_length_filter_add (l := List.range u)
@@ -276,7 +276,7 @@ theorem l108Rs_length {u B : ℕ} {π : Equiv.Perm (Fin u)} {πw : List ℕ}
     | cons q l ih => rw [l108Ends_cons]; simp only [List.length_cons, ih]; ring
   have := hends prs
   unfold l108Rs
-  omega
+  wr_omega
 
 /-! ## The nine blocks and the good block -/
 
@@ -306,13 +306,13 @@ theorem l108_place_lt (h9 : 9 * r ≤ rs.length) {c j : ℕ} (hc : c < 9) (hj : 
     c * r + j < rs.length := by
   have : (c + 1) * r ≤ 9 * r := Nat.mul_le_mul_right r hc
   rw [Nat.add_mul, Nat.one_mul] at this
-  omega
+  wr_omega
 
 theorem l108_place_lt_place {c c' j j' : ℕ} (hcc : c < c') (hj : j < r) :
     c * r + j < c' * r + j' := by
   have : (c + 1) * r ≤ c' * r := Nat.mul_le_mul_right r hcc
   rw [Nat.add_mul, Nat.one_mul] at this
-  omega
+  wr_omega
 
 variable (hmono : ∀ i j, i < j → j < rs.length → rs.getD i 0 < rs.getD j 0)
   (hanti : ∀ i j, i < j → j < rs.length →
@@ -332,13 +332,13 @@ private theorem l108Bad_unique {c c' m : ℕ} {col : Bool} (hc : c < 9) (hc' : c
   by_contra hne
   have key : ∀ a b, a < b → b < 9 → l108Bad πw rs r a m col → l108Bad πw rs r b m col → False := by
     intro a b hab hb ha hb'
-    have hp := l108_place_lt_place (r := r) (j := r - 1) (j' := 0) hab (by omega)
-    have hlt : b * r + 0 < rs.length := l108_place_lt h9 hb (by omega)
+    have hp := l108_place_lt_place (r := r) (j := r - 1) (j' := 0) hab (by wr_omega)
+    have hlt : b * r + 0 < rs.length := l108_place_lt h9 hb (by wr_omega)
     have h1 := hmono _ _ hp hlt
     have h2 := hanti _ _ hp hlt
     unfold l108Bad l108Lo l108Hi at ha hb'
     simp only [Nat.add_zero] at h1 h2
-    cases col <;> simp only [Bool.false_eq_true, ite_false, ite_true] at ha hb' <;> omega
+    cases col <;> simp only [Bool.false_eq_true, ite_false, ite_true] at ha hb' <;> wr_omega
   rcases lt_or_gt_of_ne hne with hlt | hlt
   · exact key c c' hlt hc' h h'
   · exact key c' c hlt hc h' h
@@ -359,7 +359,7 @@ theorem l108_exists_good (ms : Fin 4 → ℕ) :
       unfold l108Bad
       simp only [ite_true]
       unfold L108Miss at hk
-      omega
+      wr_omega
   choose g hg using hbad
   have hinj : Function.Injective g := by
     intro c c' e
@@ -391,22 +391,22 @@ theorem l108_fallback {πw : List ℕ} {u j0 ju lo hi : ℕ}
       hi < j0 ∧ j0 < u - 1 ∧ πw.getD j0 0 < πw.getD (u - 1) 0 ∧
       πw.getD (u - 1) 0 < πw.getD hi 0 := by
   obtain ⟨⟨g0r, g0b⟩, ⟨gur, gub⟩, ⟨gj0r, gj0b⟩, ⟨gjur, gjub⟩⟩ := hg
-  have n0 := hns 0 (by omega)
-  have nu := hns (u - 1) (by omega)
+  have n0 := hns 0 (by wr_omega)
+  have nu := hns (u - 1) (by wr_omega)
   have nj0 := hns j0 hj0
   have nju := hns ju hju
   have vhi := hv hi hhi
   have h1 : 0 < lo := by
     rcases g0r with h | h
     · exact h
-    · omega
+    · wr_omega
   have h2 : πw.getD lo 0 < πw.getD 0 0 := by
     rcases g0b with h | h
     · exact absurd (Or.inl ⟨h1, h⟩) n0
     · exact h
   have h3 : hi < u - 1 := by
     rcases gur with h | h
-    · omega
+    · wr_omega
     · exact h
   have h4 : πw.getD (u - 1) 0 < πw.getD hi 0 := by
     rcases gub with h | h
@@ -414,7 +414,7 @@ theorem l108_fallback {πw : List ℕ} {u j0 ju lo hi : ℕ}
     · exact absurd (Or.inr ⟨h3, h⟩) nu
   have h5 : πw.getD lo 0 < u - 1 := by
     rcases gjub with h | h
-    · rw [hπju] at h; omega
+    · rw [hπju] at h; wr_omega
     · rwa [hπju] at h
   have h6 : ju < lo := by
     rcases gjur with h | h
@@ -423,19 +423,19 @@ theorem l108_fallback {πw : List ℕ} {u j0 ju lo hi : ℕ}
   have h7 : 0 < πw.getD hi 0 := by
     rcases gj0b with h | h
     · rwa [hπj0] at h
-    · rw [hπj0] at h; omega
+    · rw [hπj0] at h; wr_omega
   have h8 : hi < j0 := by
     rcases gj0r with h | h
     · exact absurd (Or.inl ⟨h, by rw [hπj0]; exact h7⟩) nj0
     · exact h
   have hne0 : ju ≠ 0 := fun e => hcr0 (by subst e; exact hπju)
   have hneu : j0 ≠ u - 1 := fun e => hcr1 (by rw [← e]; exact hπj0)
-  refine ⟨by omega, h6, h2, ?_, h8, by omega, ?_, h4⟩
+  refine ⟨by wr_omega, h6, h2, ?_, h8, by wr_omega, ?_, h4⟩
   · rw [hπju]
-    have := hv 0 (by omega)
-    omega
+    have := hv 0 (by wr_omega)
+    wr_omega
   · rw [hπj0]
-    omega
+    wr_omega
 
 /-! ## The choice -/
 
@@ -460,7 +460,7 @@ def l108GuardWords (πw : List ℕ) (u lo hi : ℕ) : List ℕ :=
 
 theorem l108PiWords_getD {u : ℕ} (π : Equiv.Perm (Fin u)) (i : ℕ) (hi : i < u) :
     (l108PiWords π).getD i 0 = (π ⟨i, hi⟩).1 := by
-  rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; wr_omega)]
   simp [l108PiWords]
 
 theorem l108PiWords_nodup {u : ℕ} (π : Equiv.Perm (Fin u)) : (l108PiWords π).Nodup :=
@@ -488,26 +488,26 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
         (l108Lo (l108Rs (l108PiWords I.π) I.u) r c) (l108Hi (l108Rs (l108PiWords I.π) I.u) r c) := by
   classical
   have hU : I.u = M * x / 32 := rfl
-  set πw := l108PiWords I.π with hπw_def
-  set u := I.u with hu_def
-  set rs := l108Rs πw u with hrs_def
+  wr_set πw := l108PiWords I.π with hπw_def
+  wr_set u := I.u with hu_def
+  wr_set rs := l108Rs πw u with hrs_def
   have hπ : ∀ i (hi : i < u), πw.getD i 0 = (I.π ⟨i, hi⟩).1 := l108PiWords_getD I.π
   have hv : ∀ m < u, πw.getD m 0 < u := fun m hm => by rw [hπ m hm]; exact (I.π _).2
   have hB2 := I.hB
-  have hu2 : 2 ≤ u := by omega
+  have hu2 : 2 ≤ u := by wr_omega
   have hrsl : u + 2 ≤ rs.length + 2 * B := l108Rs_length hπ I.no_perm_crosses
-  have h9 : 9 * r ≤ rs.length := by omega
+  have h9 : 9 * r ≤ rs.length := by wr_omega
   have hrs_mem : ∀ i < rs.length, rs.getD i 0 < u ∧ (l108Used πw u).getD (rs.getD i 0) 0 = 0 :=
     fun i hi => mem_l108Rs.mp (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem _)
   have hsorted : rs.Pairwise (· < ·) := (List.pairwise_lt_range).filter _
   have hmono : ∀ i j, i < j → j < rs.length → rs.getD i 0 < rs.getD j 0 := by
     intro i j hij hj
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj]
-    exact List.pairwise_iff_getElem.mp hsorted i j (by omega) hj hij
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj]
+    exact List.pairwise_iff_getElem.mp hsorted i j (by wr_omega) hj hij
   have hanti : ∀ i j, i < j → j < rs.length →
       πw.getD (rs.getD j 0) 0 < πw.getD (rs.getD i 0) 0 := by
     intro i j hij hj
-    have hi' := hrs_mem i (by omega)
+    have hi' := hrs_mem i (by wr_omega)
     have hj' := hrs_mem j hj
     have hlt := hmono i j hij hj
     have hn := l108Used_max hlt hj'.1 hi'.2 hj'.2
@@ -516,23 +516,23 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
       intro e
       have := congrArg Fin.val (I.π.injective (Fin.ext e))
       simp only at this
-      omega
-    omega
+      wr_omega
+    wr_omega
   -- the marked paths
   have hj0 : πw.idxOf 0 < u := by
-    rw [l108PiWords_idxOf I.π 0 (by omega)]; exact (I.π.symm _).2
+    rw [l108PiWords_idxOf I.π 0 (by wr_omega)]; exact (I.π.symm _).2
   have hju : πw.idxOf (u - 1) < u := by
-    rw [l108PiWords_idxOf I.π (u - 1) (by omega)]; exact (I.π.symm _).2
+    rw [l108PiWords_idxOf I.π (u - 1) (by wr_omega)]; exact (I.π.symm _).2
   have hπj0 : πw.getD (πw.idxOf 0) 0 = 0 := by
-    rw [hπ _ hj0]; simp [πw, l108PiWords_idxOf I.π 0 (by omega)]
+    rw [hπ _ hj0]; simp [πw, l108PiWords_idxOf I.π 0 (by wr_omega)]
   have hπju : πw.getD (πw.idxOf (u - 1)) 0 = u - 1 := by
-    rw [hπ _ hju]; simp [πw, l108PiWords_idxOf I.π (u - 1) (by omega)]
+    rw [hπ _ hju]; simp [πw, l108PiWords_idxOf I.π (u - 1) (by wr_omega)]
   have hcr0 : πw.getD 0 0 ≠ u - 1 := by
-    rw [hπ 0 (by omega)]
+    rw [hπ 0 (by wr_omega)]
     intro e
     exact I.hπ0 (Fin.ext e)
   have hcr1 : πw.getD (u - 1) 0 ≠ 0 := by
-    rw [hπ (u - 1) (by omega)]
+    rw [hπ (u - 1) (by wr_omega)]
     intro e
     exact I.pi_last_ne (Fin.ext e)
   -- the good block
@@ -555,15 +555,15 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
   have hplace : ∀ j < r, c * r + j < rs.length := fun j hj => l108_place_lt h9 hc9 hj
   let sel : Fin r → Fin u := fun j => ⟨rs.getD (c * r + j) 0, (hrs_mem _ (hplace j j.2)).1⟩
   have hsel : ∀ j : Fin r, (sel j).1 = rs.getD (c * r + j) 0 := fun _ => rfl
-  have hlo : (sel ⟨0, by omega⟩).1 = l108Lo rs r c := by simp [hsel, l108Lo]
-  have hhi : (sel ⟨r - 1, by omega⟩).1 = l108Hi rs r c := by simp [hsel, l108Hi]
+  have hlo : (sel ⟨0, by wr_omega⟩).1 = l108Lo rs r c := by simp [hsel, l108Lo]
+  have hhi : (sel ⟨r - 1, by wr_omega⟩).1 = l108Hi rs r c := by simp [hsel, l108Hi]
   have hlohi : l108Lo rs r c ≤ l108Hi rs r c := by
     unfold l108Lo l108Hi
     rcases Nat.eq_zero_or_pos (r - 1) with h | h
     · rw [h, Nat.add_zero]
-    · exact le_of_lt (hmono _ _ (by omega) (hplace _ (by omega)))
+    · exact le_of_lt (hmono _ _ (by wr_omega) (hplace _ (by wr_omega)))
   have hhiu : l108Hi rs r c < u := by rw [← hhi]; exact (sel _).2
-  have hlou : l108Lo rs r c < u := by omega
+  have hlou : l108Lo rs r c < u := by wr_omega
   have hvlo := hv _ hlou
   have hvhi := hv _ hhiu
   have hπsel : ∀ j : Fin r, (I.π (sel j)).1 = πw.getD (sel j).1 0 := fun j => (hπ _ _).symm
@@ -571,19 +571,19 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
   obtain ⟨g0, gu, gj0, gju⟩ := hgood
   have p1 : StrictMono sel := by
     intro i j hij
-    exact Fin.mk_lt_mk.mpr (hmono _ _ (by have : i.1 < j.1 := hij; omega) (hplace _ j.2))
+    exact Fin.mk_lt_mk.mpr (hmono _ _ (by have : i.1 < j.1 := hij; wr_omega) (hplace _ j.2))
   have p2 : StrictAnti fun i => I.π (sel i) := by
     intro i j hij
     rw [Fin.lt_def, hπsel, hπsel, hsel, hsel]
-    exact hanti _ _ (by have : i.1 < j.1 := hij; omega) (hplace _ j.2)
-  have p3 : 0 < (sel ⟨0, by omega⟩).1 := by
-    rw [hlo]; obtain ⟨h, -⟩ := g0; omega
-  have p4 : (sel ⟨r - 1, by omega⟩).1 < u - 1 := by
-    rw [hhi]; obtain ⟨h, -⟩ := gu; omega
-  have p5 : 0 < (I.π (sel ⟨r - 1, by omega⟩)).1 := by
-    rw [hπsel, hhi]; obtain ⟨-, h⟩ := gj0; rw [hπj0] at h; omega
-  have p6 : (I.π (sel ⟨0, by omega⟩)).1 < u - 1 := by
-    rw [hπsel, hlo]; obtain ⟨-, h⟩ := gju; rw [hπju] at h; omega
+    exact hanti _ _ (by have : i.1 < j.1 := hij; wr_omega) (hplace _ j.2)
+  have p3 : 0 < (sel ⟨0, by wr_omega⟩).1 := by
+    rw [hlo]; obtain ⟨h, -⟩ := g0; wr_omega
+  have p4 : (sel ⟨r - 1, by wr_omega⟩).1 < u - 1 := by
+    rw [hhi]; obtain ⟨h, -⟩ := gu; wr_omega
+  have p5 : 0 < (I.π (sel ⟨r - 1, by wr_omega⟩)).1 := by
+    rw [hπsel, hhi]; obtain ⟨-, h⟩ := gj0; rw [hπj0] at h; wr_omega
+  have p6 : (I.π (sel ⟨0, by wr_omega⟩)).1 < u - 1 := by
+    rw [hπsel, hlo]; obtain ⟨-, h⟩ := gju; rw [hπju] at h; wr_omega
   rcases hs : l108SoleM πw u (l108Lo rs r c) (l108Hi rs r c) with _ | m
   · -- no sole guard: the four extreme paths
     have hns : ∀ m < u, ¬ L108Sole πw (l108Lo rs r c) (l108Hi rs r c) m := by
@@ -592,8 +592,8 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
       exact hs m (List.mem_range.mpr hm) (decide_eq_true hsole)
     obtain ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩ := l108_fallback hlohi hhiu hu2 hv hj0 hju hπj0 hπju
       hcr0 hcr1 ⟨g0, gu, gj0, gju⟩ hns
-    refine ⟨⟨by omega, sel, p1, p2, p3, p4, p5, p6,
-      [⟨0, by omega⟩, ⟨πw.idxOf (u - 1), hju⟩, ⟨πw.idxOf 0, hj0⟩, ⟨u - 1, by omega⟩],
+    refine ⟨⟨by wr_omega, sel, p1, p2, p3, p4, p5, p6,
+      [⟨0, by wr_omega⟩, ⟨πw.idxOf (u - 1), hju⟩, ⟨πw.idxOf 0, hj0⟩, ⟨u - 1, by wr_omega⟩],
       Or.inr ⟨_, _, _, _, rfl, ?_⟩⟩, c, hc, rfl, ?_⟩
     · simp only [Fin.lt_def, hπfin, hlo, hhi]
       exact ⟨f1, f2, f3, f4, f5, f6, f7, f8⟩
@@ -607,7 +607,7 @@ theorem exists_choice_words {r : ℕ} (hr : 1 ≤ r) (hu : 9 * r + 2 * B ≤ I.u
       have h1 := List.find?_some hs'
       simp only [decide_eq_true_eq] at h1
       exact h1
-    refine ⟨⟨by omega, sel, p1, p2, p3, p4, p5, p6, [⟨m, hm⟩], Or.inl ⟨_, rfl, ?_⟩⟩, c, hc, rfl,
+    refine ⟨⟨by wr_omega, sel, p1, p2, p3, p4, p5, p6, [⟨m, hm⟩], Or.inl ⟨_, rfl, ?_⟩⟩, c, hc, rfl,
       ?_⟩
     · simp only [Fin.lt_def, hπfin, hlo, hhi]
       exact hsole

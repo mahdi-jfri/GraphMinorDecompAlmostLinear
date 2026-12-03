@@ -96,9 +96,9 @@ private theorem l108OutMatchArr_unchanged (I : L108OutMatchIdx) {k : ℕ}
     simp only [l108OutMatchArr, List.getElem_ofFn]
     have hne := hmiss ⟨j, by simpa [l108OutMatchArr] using h1⟩
     by_cases hlt : (I.tgt ⟨j, by simpa [l108OutMatchArr] using h1⟩).1 < k
-    · have hlt2 : (I.tgt ⟨j, by simpa [l108OutMatchArr] using h1⟩).1 < k + 1 := by omega
+    · have hlt2 : (I.tgt ⟨j, by simpa [l108OutMatchArr] using h1⟩).1 < k + 1 := by wr_omega
       simp only [hlt, hlt2, ↓reduceIte]
-    · have hlt2 : ¬ (I.tgt ⟨j, by simpa [l108OutMatchArr] using h1⟩).1 < k + 1 := by omega
+    · have hlt2 : ¬ (I.tgt ⟨j, by simpa [l108OutMatchArr] using h1⟩).1 < k + 1 := by wr_omega
       simp only [hlt, hlt2, ↓reduceIte]
 
 private theorem l108OutMatchArr_hit (I : L108OutMatchIdx) {k d : ℕ}
@@ -117,9 +117,9 @@ private theorem l108OutMatchArr_hit (I : L108OutMatchIdx) {k d : ℕ}
       simp only [l108OutMatchArr, List.getElem_ofFn]
       have hne : (I.tgt ⟨j, hj⟩).1 ≠ k := fun h => hjd (huniq ⟨j, hj⟩ h)
       by_cases hlt : (I.tgt ⟨j, hj⟩).1 < k
-      · have hlt2 : (I.tgt ⟨j, hj⟩).1 < k + 1 := by omega
+      · have hlt2 : (I.tgt ⟨j, hj⟩).1 < k + 1 := by wr_omega
         simp only [hlt, hlt2, ↓reduceIte]
-      · have hlt2 : ¬ (I.tgt ⟨j, hj⟩).1 < k + 1 := by omega
+      · have hlt2 : ¬ (I.tgt ⟨j, hj⟩).1 < k + 1 := by wr_omega
         simp only [hlt, hlt2, ↓reduceIte]
 
 /-- `l108OutMatchRange` meets `l108OutMatchRangeSpec` in time `65 * I.G.length + 30`. -/
@@ -142,24 +142,24 @@ theorem l108OutMatchRange_meets {w : ℕ} {p : Program} {f : ℕ}
         intro j hjk
         have h1 := hhit j
         simp only [hjk] at h1
-        omega
+        wr_omega
       rw [l108OutMatchArr_unchanged I hmiss]
       sep_step
     · sep_step
-      · have hdlt : I.G[k]'(by omega) - I.lo < I.cnt := by omega
-        have heq : (I.tgt ⟨I.G[k]'(by omega) - I.lo, hdlt⟩).1 = k := by
-          have h1 := hhit ⟨I.G[k]'(by omega) - I.lo, hdlt⟩
+      · have hdlt : I.G[k]'(by wr_omega) - I.lo < I.cnt := by wr_omega
+        have heq : (I.tgt ⟨I.G[k]'(by wr_omega) - I.lo, hdlt⟩).1 = k := by
+          have h1 := hhit ⟨I.G[k]'(by wr_omega) - I.lo, hdlt⟩
           dsimp only [] at h1
-          have h2 : I.G[(I.tgt ⟨I.G[k]'(by omega) - I.lo, hdlt⟩).1]'(I.tgt _).2 =
-              I.G[k]'(by omega) := by omega
-          exact congrArg Fin.val (hinj _ ⟨k, by omega⟩ h2)
-        have huniq : ∀ j : Fin I.cnt, (I.tgt j).1 = k → j.1 = I.G[k]'(by omega) - I.lo := by
+          have h2 : I.G[(I.tgt ⟨I.G[k]'(by wr_omega) - I.lo, hdlt⟩).1]'(I.tgt _).2 =
+              I.G[k]'(by wr_omega) := by wr_omega
+          exact congrArg Fin.val (hinj _ ⟨k, by wr_omega⟩ h2)
+        have huniq : ∀ j : Fin I.cnt, (I.tgt j).1 = k → j.1 = I.G[k]'(by wr_omega) - I.lo := by
           intro j hjk
           have h1 := hhit j
           simp only [hjk] at h1
-          omega
+          wr_omega
         sep_step
-        obtain rfl : d = I.G[k]'(by omega) - I.lo := by rw [hd, hv]
+        obtain rfl : d = I.G[k]'(by wr_omega) - I.lo := by rw [hd, hv]
         sep_step
         rw [l108OutMatchArr_hit I hdlt heq huniq]
       · have hmiss : ∀ j : Fin I.cnt, (I.tgt j).1 ≠ k := by
@@ -167,7 +167,7 @@ theorem l108OutMatchRange_meets {w : ℕ} {p : Program} {f : ℕ}
           have h1 := hhit j
           have h2 := j.2
           simp only [hjk] at h1
-          omega
+          wr_omega
         rw [l108OutMatchArr_unchanged I hmiss]
         sep_step
   · rw [l108OutMatchArr_end I]
@@ -255,7 +255,7 @@ private theorem l108OutZl_mono_len {k n : ℕ} (hk : k ≤ n) (Z₁ : Finset ℕ
   | @step m hm ih =>
     rw [l108OutZl_succ]
     split_ifs
-    · simp; omega
+    · simp; wr_omega
     · exact ih
 
 /-- `l108OutCollectMask` meets `l108OutCollectMaskSpec` in time `60 * n + 25`. -/
@@ -277,16 +277,16 @@ theorem l108OutCollectMask_meets {w : ℕ} {p : Program} {f : ℕ}
           Assn.free (dst + (l108OutZl v Z₁ Z₂l).length) (total - (l108OutZl v Z₁ Z₂l).length)]⟩)
     with b0
   · have hmlen : (l108OutMask n Z₁ Z₂l).length = n := l108OutMask_length n Z₁ Z₂l
-    have hmelem : (l108OutMask n Z₁ Z₂l)[v]'(by omega) = if v ∈ Z₁ ∨ v ∈ Z₂l then 1 else 0 :=
+    have hmelem : (l108OutMask n Z₁ Z₂l)[v]'(by wr_omega) = if v ∈ Z₁ ∨ v ∈ Z₂l then 1 else 0 :=
       l108OutMask_getElem hhi
-    have hle1 := l108OutZl_mono_len (show v + 1 ≤ n by omega) Z₁ Z₂l
+    have hle1 := l108OutZl_mono_len (show v + 1 ≤ n by wr_omega) Z₁ Z₂l
     have hsucc := l108OutZl_succ v Z₁ Z₂l
     sep_step
     sep_step
     · have hvmem : v ∈ Z₁ ∨ v ∈ Z₂l := by
         by_contra hnot
         simp only [hmelem, hnot, ↓reduceIte] at *
-        omega
+        wr_omega
       have hZsucc : l108OutZl (v + 1) Z₁ Z₂l = l108OutZl v Z₁ Z₂l ++ [v] := by
         simp only [hsucc, hvmem, ↓reduceIte]
       have hlenSucc : (l108OutZl (v + 1) Z₁ Z₂l).length = (l108OutZl v Z₁ Z₂l).length + 1 := by
@@ -297,7 +297,7 @@ theorem l108OutCollectMask_meets {w : ℕ} {p : Program} {f : ℕ}
             Assn.free (dst + (l108OutZl (v + 1) Z₁ Z₂l).length)
               (total - (l108OutZl (v + 1) Z₁ Z₂l).length) by
         rw [show total - (l108OutZl v Z₁ Z₂l).length =
-            1 + (total - (l108OutZl (v + 1) Z₁ Z₂l).length) by omega,
+            1 + (total - (l108OutZl (v + 1) Z₁ Z₂l).length) by wr_omega,
           Assn.free_add', show Assn.free (dst + (l108OutZl v Z₁ Z₂l).length) 1 =
             (dst + (l108OutZl v Z₁ Z₂l).length ↦ 0) by simp [Assn.free], hlenSucc, Nat.add_assoc])
       sep_step
@@ -309,7 +309,7 @@ theorem l108OutCollectMask_meets {w : ℕ} {p : Program} {f : ℕ}
     · have hnot : ¬ (v ∈ Z₁ ∨ v ∈ Z₂l) := by
         intro hmem
         simp only [hmelem, hmem, ↓reduceIte] at *
-        omega
+        wr_omega
       have hZsucc : l108OutZl (v + 1) Z₁ Z₂l = l108OutZl v Z₁ Z₂l := by
         simp only [hsucc, hnot, ↓reduceIte]
       rw [← hZsucc]
@@ -347,12 +347,13 @@ theorem l108OutFindHole_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((l108OutFindHoleSpec w).withCost fun ⟨_, h⟩ _ => 70 * h + 25) := by
   sep_enter ⟨R, h⟩ with hw hlt hbP
   sep_step
+  have hco0 : l108OutCellOff R.cells 0 = 0 := by simp [l108OutCellOff]
   sep_for (fun k (st : ℕ × ℕ × ℕ) =>
       ⟨[bP, 3 + 4 * R.map.F, h, 3 + 4 * R.map.F + l108OutCellOff R.cells k, k, st.1, st.2.1, st.2.2],
         k ≤ h, 55 * (h - k) + 2,
         [Assn.list bP R.encode]⟩)
     with ⟨pL0, vL0, eL0⟩
-  · have hkR : k < R.cells.length := by omega
+  · have hkR : k < R.cells.length := by wr_omega
     have hfields := l108Out_rend_cell_fields R hkR
     have hclen := l108Out_cell_encode_length (R.cells[k]'hkR)
     have hsucc := l108OutCellOff_succ R.cells hkR
@@ -362,10 +363,10 @@ theorem l108OutFindHole_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [hpL]; exact hfields.2.1
     sep_step
     obtain rfl : vL = (R.cells[k]'hkR).verts.length := by
-      rw [hvL]; convert hfields.2.2.2.1 using 2; omega
+      rw [hvL]; convert hfields.2.2.2.1 using 2; wr_omega
     sep_step
     obtain rfl : eL = (R.cells[k]'hkR).edges.length := by
-      rw [heL]; convert hfields.2.2.2.2.1 using 2; omega
+      rw [heL]; convert hfields.2.2.2.2.1 using 2; wr_omega
     sep_step
   · sep_step
 
@@ -424,11 +425,11 @@ private theorem l108OutOrdPref_append_suff (cells : List Cell) (h0 h1 : ℕ) {k 
   rw [← List.flatMap_append, ← List.map_append, ← List.filter_append]
   have hr : List.range k ++ List.range' k (cells.length - k) = List.range cells.length := by
     apply List.ext_getElem
-    · simp; omega
+    · simp; wr_omega
     · intro i h1 h2
       by_cases hi : i < k
-      · rw [List.getElem_append_left (by simp; omega)]; simp
-      · rw [List.getElem_append_right (by simp; omega)]; simp; omega
+      · rw [List.getElem_append_left (by simp; wr_omega)]; simp
+      · rw [List.getElem_append_right (by simp; wr_omega)]; simp; wr_omega
   rw [hr]
 
 private theorem l108OutOrdPref_succ (cells : List Cell) (h0 h1 : ℕ) {k : ℕ} (hk : k < cells.length) :
@@ -449,7 +450,7 @@ private theorem l108OutOrdSuff_step (cells : List Cell) (h0 h1 : ℕ) {k : ℕ} 
       else l108OutOrdSuff cells h0 h1 (k + 1) := by
   unfold l108OutOrdSuff
   have hr : List.range' k (cells.length - k) = k :: List.range' (k + 1) (cells.length - (k + 1)) := by
-    rw [show cells.length - k = (cells.length - (k + 1)) + 1 by omega, List.range'_succ]
+    rw [show cells.length - k = (cells.length - (k + 1)) + 1 by wr_omega, List.range'_succ]
   rw [hr, List.filter_cons]
   by_cases h : k ≠ h0 ∧ k ≠ h1
   · rw [decide_eq_true h]
@@ -477,6 +478,7 @@ theorem l108OutCopyOrdCells_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     rw [h0eq]; simp [l108OutOrdPref])
   sep_step
   sep_step
+  have hco0 : l108OutCellOff R.cells 0 = 0 := by simp [l108OutCellOff]
   sep_for (fun k (st : ℕ × ℕ × ℕ × ℕ × ℕ) =>
       ⟨[bP, 3 + 4 * R.map.F, R.cells.length, h0, h1, dst,
           3 + 4 * R.map.F + l108OutCellOff R.cells k,
@@ -501,14 +503,14 @@ theorem l108OutCopyOrdCells_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     obtain rfl : pL = (R.cells[k]'hhi).ports.length := by rw [hpL]; exact hfields.2.1
     sep_step
     obtain rfl : vL = (R.cells[k]'hhi).verts.length := by
-      rw [hvL]; convert hfields.2.2.2.1 using 2; omega
+      rw [hvL]; convert hfields.2.2.2.1 using 2; wr_omega
     sep_step
     obtain rfl : eL = (R.cells[k]'hhi).edges.length := by
-      rw [heL]; convert hfields.2.2.2.2.1 using 2; omega
+      rw [heL]; convert hfields.2.2.2.2.1 using 2; wr_omega
     sep_step
-    obtain rfl : cL = (R.cells[k]'hhi).encode.length := by rw [hcL]; omega
+    obtain rfl : cL = (R.cells[k]'hhi).encode.length := by rw [hcL]; wr_omega
     sep_step
-    · have hnot : ¬ (k ≠ h0 ∧ k ≠ h1) := by omega
+    · have hnot : ¬ (k ≠ h0 ∧ k ≠ h1) := by wr_omega
       have hPeq : l108OutOrdPref R.cells h0 h1 (k + 1) = l108OutOrdPref R.cells h0 h1 k := by
         simp only [l108OutOrdPref_succ R.cells h0 h1 hhi, hnot, ↓reduceIte]
       have hSeq : l108OutOrdSuff R.cells h0 h1 k = l108OutOrdSuff R.cells h0 h1 (k + 1) := by
@@ -516,14 +518,14 @@ theorem l108OutCopyOrdCells_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       rw [hPeq, hSeq]
       sep_step
     · sep_step
-      · have hnot : ¬ (k ≠ h0 ∧ k ≠ h1) := by omega
+      · have hnot : ¬ (k ≠ h0 ∧ k ≠ h1) := by wr_omega
         have hPeq : l108OutOrdPref R.cells h0 h1 (k + 1) = l108OutOrdPref R.cells h0 h1 k := by
           simp only [l108OutOrdPref_succ R.cells h0 h1 hhi, hnot, ↓reduceIte]
         have hSeq : l108OutOrdSuff R.cells h0 h1 k = l108OutOrdSuff R.cells h0 h1 (k + 1) := by
           simp only [l108OutOrdSuff_step R.cells h0 h1 hhi, hnot, ↓reduceIte]
         rw [hPeq, hSeq]
         sep_step
-      · have hkeep : k ≠ h0 ∧ k ≠ h1 := ⟨by omega, by omega⟩
+      · have hkeep : k ≠ h0 ∧ k ≠ h1 := ⟨by wr_omega, by wr_omega⟩
         have hPsucc : l108OutOrdPref R.cells h0 h1 (k + 1) =
             l108OutOrdPref R.cells h0 h1 k ++ (R.cells[k]'hhi).encode := by
           rw [l108OutOrdPref_succ R.cells h0 h1 hhi]; simp [hkeep]
@@ -568,7 +570,7 @@ theorem l108OutCopyOrdCells_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       simp [l108OutOrdSuff]
     rw [hendP, hendS, List.length_nil, Assn.free_zero]
     sep_step
-  · dsimp only [ordFlat] at h0eq; rw [h0eq]; omega
+  · dsimp only [ordFlat] at h0eq; rw [h0eq]; wr_omega
 
 /-! ## Writing the outer cell and hole cells -/
 
@@ -605,7 +607,7 @@ theorem l108OutWriteOuterCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hlen : (l108OuterCell sites outerF).encode.length = 4 + sites.length + sites.length := by
     rw [l108Out_cell_encode_length]
     simp only [l108OuterCell, List.length_nil]
-    omega
+    wr_omega
   have e1 : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free]
   sep_apply (show Assn.free dst (l108OuterCell sites outerF).encode.length =
       (dst ↦ 0) * Assn.list (dst + 1) (List.replicate sites.length 0) *
@@ -614,15 +616,15 @@ theorem l108OutWriteOuterCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       (dst + 2 + sites.length + sites.length ↦ 0) *
       (dst + 3 + sites.length + sites.length ↦ 0) by
     rw [hlen, show 4 + sites.length + sites.length =
-        1 + sites.length + 1 + sites.length + 1 + 1 by omega,
+        1 + sites.length + 1 + sites.length + 1 + 1 by wr_omega,
       Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
       e1, e1, e1, e1, Assn.free, Assn.free]
-    simp only [show dst + (1 + sites.length) = dst + 1 + sites.length by omega,
-      show dst + (1 + sites.length + 1) = dst + 2 + sites.length by omega,
+    simp only [show dst + (1 + sites.length) = dst + 1 + sites.length by wr_omega,
+      show dst + (1 + sites.length + 1) = dst + 2 + sites.length by wr_omega,
       show dst + (1 + sites.length + 1 + sites.length) =
-        dst + 2 + sites.length + sites.length by omega,
+        dst + 2 + sites.length + sites.length by wr_omega,
       show dst + (1 + sites.length + 1 + sites.length + 1) =
-        dst + 3 + sites.length + sites.length by omega])
+        dst + 3 + sites.length + sites.length by wr_omega])
   sep_step
   sep_step from (sites, List.replicate sites.length 0, 0, 0, sites.length)
   rw [List.take_zero, List.nil_append, List.drop_zero, Nat.zero_add, List.drop_replicate,
@@ -640,9 +642,9 @@ theorem l108OutWriteOuterCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.list dst (l108OuterCell sites outerF).encode by
     simp only [l108OuterCell, Cell.encode, encList, List.cons_append, List.nil_append,
       List.append_assoc, Assn.list_cons, Assn.list_append, Assn.list_nil, mul_one,
-      show dst + 1 + sites.length + 1 = dst + 2 + sites.length by omega,
+      show dst + 1 + sites.length + 1 = dst + 2 + sites.length by wr_omega,
       show dst + 2 + sites.length + sites.length + 1 =
-        dst + 3 + sites.length + sites.length by omega]
+        dst + 3 + sites.length + sites.length by wr_omega]
     ac_rfl)
   sep_step
 
@@ -714,17 +716,17 @@ theorem l108OutWriteHoleCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.list (dst + 3 + c.ports.length + I.vl.length) (List.replicate I.el.length 0) *
       (dst + 3 + c.ports.length + I.vl.length + I.el.length ↦ 0) by
     rw [hnewLen, show 4 + c.ports.length + I.vl.length + I.el.length =
-        1 + c.ports.length + 1 + I.vl.length + 1 + I.el.length + 1 by omega,
+        1 + c.ports.length + 1 + I.vl.length + 1 + I.el.length + 1 by wr_omega,
       Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
       Assn.free_add', e1, e1, e1, e1, Assn.free, Assn.free, Assn.free]
-    simp only [show dst + (1 + c.ports.length) = dst + 1 + c.ports.length by omega,
-      show dst + (1 + c.ports.length + 1) = dst + 2 + c.ports.length by omega,
+    simp only [show dst + (1 + c.ports.length) = dst + 1 + c.ports.length by wr_omega,
+      show dst + (1 + c.ports.length + 1) = dst + 2 + c.ports.length by wr_omega,
       show dst + (1 + c.ports.length + 1 + I.vl.length) =
-        dst + 2 + c.ports.length + I.vl.length by omega,
+        dst + 2 + c.ports.length + I.vl.length by wr_omega,
       show dst + (1 + c.ports.length + 1 + I.vl.length + 1) =
-        dst + 3 + c.ports.length + I.vl.length by omega,
+        dst + 3 + c.ports.length + I.vl.length by wr_omega,
       show dst + (1 + c.ports.length + 1 + I.vl.length + 1 + I.el.length) =
-        dst + 3 + c.ports.length + I.vl.length + I.el.length by omega])
+        dst + 3 + c.ports.length + I.vl.length + I.el.length by wr_omega])
   sep_step
   obtain rfl : pL = c.ports.length := by rw [hpL]; exact hfields.2.1
   sep_step
@@ -746,13 +748,13 @@ theorem l108OutWriteHoleCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     Nat.sub_self, List.replicate_zero, List.append_nil, List.take_length]
   sep_step
   obtain rfl : hVL = c.verts.length := by
-    rw [hhVL]; convert hfields.2.2.2.1 using 2; dsimp only [c]; omega
+    rw [hhVL]; convert hfields.2.2.2.1 using 2; dsimp only [c]; wr_omega
   sep_step
   obtain rfl : hEL = c.edges.length := by
-    rw [hhEL]; convert hfields.2.2.2.2.1 using 2; dsimp only [c]; omega
+    rw [hhEL]; convert hfields.2.2.2.2.1 using 2; dsimp only [c]; wr_omega
   sep_step
   obtain rfl : face = c.face := by
-    rw [hface]; convert hfields.2.2.2.2.2 using 2; dsimp only [c]; omega
+    rw [hface]; convert hfields.2.2.2.2.2 using 2; dsimp only [c]; wr_omega
   sep_step
   sep_apply (show (dst ↦ c.ports.length) * Assn.list (dst + 1) c.ports *
       (dst + 1 + c.ports.length ↦ I.vl.length) * Assn.list (dst + 2 + c.ports.length) I.vl *
@@ -764,9 +766,9 @@ theorem l108OutWriteHoleCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     simp only [Cell.encode, encList, List.cons_append, List.append_assoc, Assn.list_cons,
       Assn.list_append, Assn.list_nil, mul_one]
     have ea1 : dst + 1 + (I.R.cells[I.h]'I.hh).ports.length + 1 =
-        dst + 2 + (I.R.cells[I.h]'I.hh).ports.length := by omega
+        dst + 2 + (I.R.cells[I.h]'I.hh).ports.length := by wr_omega
     have ea2 : dst + 2 + (I.R.cells[I.h]'I.hh).ports.length + I.vl.length + 1 =
-        dst + 3 + (I.R.cells[I.h]'I.hh).ports.length + I.vl.length := by omega
+        dst + 3 + (I.R.cells[I.h]'I.hh).ports.length + I.vl.length := by wr_omega
     rw [ea1, ea2]
     ac_rfl)
   sep_step

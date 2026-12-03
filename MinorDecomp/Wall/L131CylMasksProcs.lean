@@ -162,8 +162,8 @@ private lemma l131MaskRow_set_pref (R : Rendition) (m : ℕ) (side : List ℕ) {
               then 1 else 0) :
     (l131MaskRowPref R m side e ++ List.replicate (m - e) 0).set e v =
       l131MaskRowPref R m side (e + 1) ++ List.replicate (m - (e + 1)) 0 := by
-  rw [List.set_append, ite_eq_right (by rw [l131MaskRowPref_length]; omega), l131MaskRowPref_length,
-    Nat.sub_self, show m - e = (m - (e + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+  rw [List.set_append, ite_eq_right (by rw [l131MaskRowPref_length]; wr_omega), l131MaskRowPref_length,
+    Nat.sub_self, show m - e = (m - (e + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
     l131MaskRowPref_succ, ← hv, List.append_assoc, List.singleton_append]
 
 /-- `l131RingStarts` meets `l131RingStartsSpec` in time `20 * ((encodeCycles Cs).length + 1)`. -/
@@ -185,12 +185,12 @@ public theorem l131RingStarts_meets {w : ℕ} {p : Program} {f : ℕ}
      [Assn.list pC (encodeCycles Cs),
       Assn.list dst ((List.range i).map (l131RingStart Cs)),
       Assn.free (dst + i) (Cs.length - i)]⟩) with st
-  · have hi : i < Cs.length := by omega
+  · have hi : i < Cs.length := by wr_omega
     have hst_next := l131RingStart_succ Cs hi
     have hst_le : l131RingStart Cs (i + 1) ≤ (encodeCycles Cs).length := by
-      rw [← l131RingStart_end]; exact l131RingStart_mono Cs (by omega)
-    have hst_lt : l131RingStart Cs i < (encodeCycles Cs).length := by omega
-    have hv_lt : l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length < (encodeCycles Cs).length := by omega
+      rw [← l131RingStart_end]; exact l131RingStart_mono Cs (by wr_omega)
+    have hst_lt : l131RingStart Cs i < (encodeCycles Cs).length := by wr_omega
+    have hv_lt : l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length < (encodeCycles Cs).length := by wr_omega
     have hv_eq : (encodeCycles Cs)[l131RingStart Cs i]'hst_lt = (Cs[i]'hi).verts.length := by
       rw [← List.getD_eq_getElem _ _ hst_lt]; exact encodeCycles_getD_vLen Cs hi
     have he_eq : (encodeCycles Cs)[l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length]'hv_lt =
@@ -198,7 +198,7 @@ public theorem l131RingStarts_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [← List.getD_eq_getElem _ _ hv_lt]; exact encodeCycles_getD_eLen Cs hi
     have hfree_step : Assn.free (dst + i) (Cs.length - i) =
         (dst + i ↦ 0) * Assn.free (dst + i + 1) (Cs.length - (i + 1)) := by
-      rw [show Cs.length - i = 1 + (Cs.length - (i + 1)) by omega, free_split_cm]
+      rw [show Cs.length - i = 1 + (Cs.length - (i + 1)) by wr_omega, free_split_cm]
       simp [Assn.free]
     sep_apply hfree_step
     sep_step
@@ -211,17 +211,17 @@ public theorem l131RingStarts_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_apply hmerge
     sep_step
     rw [hv_eq] at hvLen; subst vLen
-    have hpos1 : l131RingStart Cs i + (Cs[i]'hi).verts.length < 2 ^ w := by omega
-    have hpos2 : l131RingStart Cs i + (Cs[i]'hi).verts.length + 1 < 2 ^ w := by omega
+    have hpos1 : l131RingStart Cs i + (Cs[i]'hi).verts.length < 2 ^ w := by wr_omega
+    have hpos2 : l131RingStart Cs i + (Cs[i]'hi).verts.length + 1 < 2 ^ w := by wr_omega
     sep_step; subst pos
     have hcomm1 : l131RingStart Cs i + (Cs[i]'hi).verts.length + 1 =
-        l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length := by omega
+        l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length := by wr_omega
     rw [hcomm1]
     sep_step
     rw [he_eq] at heLen; subst eLen
-    have hpos3 : l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length + (Cs[i]'hi).edges.length < 2 ^ w := by omega
+    have hpos3 : l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length + (Cs[i]'hi).edges.length < 2 ^ w := by wr_omega
     have hpos4 : l131RingStart Cs i + 1 + (Cs[i]'hi).verts.length + (Cs[i]'hi).edges.length + 1 =
-        l131RingStart Cs (i + 1) := by omega
+        l131RingStart Cs (i + 1) := by wr_omega
     sep_step
   · rw [l131RingStart_end, Nat.sub_self]
     sep_apply (show Assn.free (dst + Cs.length) 0 = (1 : Assn) by simp)
@@ -232,10 +232,10 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131MaskRowP) :
     Meets w p f ((l131MaskRowSpec w).withCost fun x _ => l131MaskRowCost x.S.graph.m) := by
   sep_enter x with hpTab hpPO hpFace hpBase hpEC hpSide hpOut
-  set M' := l131PinMap x.R
-  set nC := x.R.cells.length
-  set m := x.S.graph.m
-  set fP : ℕ → List ℕ := fun k => (x.R.cells.getD k emptyCell).ports
+  wr_set M' := l131PinMap x.R
+  wr_set nC := x.R.cells.length
+  wr_set m := x.S.graph.m
+  wr_set fP : ℕ → List ℕ := fun k => (x.R.cells.getD k emptyCell).ports
   dsimp only [l131MaskRowCost]
   have hPO_len : (offsets nC fP).length = nC + 1 := by simp [offsets]
   have hFace_len : (x.R.cells.map Cell.face).length = nC := by simp [nC]
@@ -266,11 +266,11 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list x.pEC (edgeToCellPrefix x.R.cells m nC),
       Assn.list x.pSide x.side,
       Assn.list x.pOut (l131MaskRowPref x.R m x.side e ++ List.replicate (m - e) 0)]⟩) with st
-  · have he : e < m := by omega
+  · have he : e < m := by wr_omega
     have hout_len : (l131MaskRowPref x.R m x.side e ++ List.replicate (m - e) 0).length = m := by
-      simp [l131MaskRowPref_length]; omega
+      simp [l131MaskRowPref_length]; wr_omega
     obtain ⟨hci, _⟩ := l131EdgeToCell_spec x.hR he
-    set ci := (edgeToCellPrefix x.R.cells m nC).getD e 0
+    wr_set ci := (edgeToCellPrefix x.R.cells m nC).getD e 0
     have hci_lt : ci < nC := hci
     have hci_eq : (edgeToCellPrefix x.R.cells m nC)[e]'(by rw [hEC_len]; exact he) = ci :=
       (List.getD_eq_getElem _ _ (by rw [hEC_len]; exact he)).symm
@@ -289,13 +289,13 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
     have hbase_eq : ((List.range nC).map (l131PinBase x.R))[ci]'(by rw [hBase_len]; exact hci_lt) =
         ((List.range nC).map (l131PinBase x.R)).getD ci 0 :=
       (List.getD_eq_getElem _ _ (by rw [hBase_len]; exact hci_lt)).symm
-    have hp0_eq : (offsets nC fP)[ci]'(by rw [hPO_len]; omega) = (offsets nC fP).getD ci 0 :=
-      (List.getD_eq_getElem _ _ (by rw [hPO_len]; omega)).symm
-    have hp1_eq : (offsets nC fP)[ci + 1]'(by rw [hPO_len]; omega) = (offsets nC fP).getD (ci + 1) 0 :=
-      (List.getD_eq_getElem _ _ (by rw [hPO_len]; omega)).symm
+    have hp0_eq : (offsets nC fP)[ci]'(by rw [hPO_len]; wr_omega) = (offsets nC fP).getD ci 0 :=
+      (List.getD_eq_getElem _ _ (by rw [hPO_len]; wr_omega)).symm
+    have hp1_eq : (offsets nC fP)[ci + 1]'(by rw [hPO_len]; wr_omega) = (offsets nC fP).getD (ci + 1) 0 :=
+      (List.getD_eq_getElem _ _ (by rw [hPO_len]; wr_omega)).symm
     have hp0_le_p1 : (offsets nC fP).getD ci 0 ≤ (offsets nC fP).getD (ci + 1) 0 := by
-      rw [offsets_getD fP (by omega : ci ≤ nC), offsets_getD fP (by omega : ci + 1 ≤ nC), start_succ]
-      omega
+      rw [offsets_getD fP (by wr_omega : ci ≤ nC), offsets_getD fP (by wr_omega : ci + 1 ≤ nC), start_succ]
+      wr_omega
     have hv_eq : x.side[l131PinShrunk x.R false ci]'(by rw [hSide_len]; exact hsf_lt) =
         x.side.getD (l131PinShrunk x.R false ci) 0 :=
       (List.getD_eq_getElem _ _ (by rw [hSide_len]; exact hsf_lt)).symm
@@ -324,7 +324,7 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
       · -- `np = 2`
         have hsf_eq : ((List.range nC).map (l131PinBase x.R)).getD ci 0 = l131PinShrunk x.R false ci := by
           rw [ite_eq_right hcond] at hsf_tbl
-          split_ifs at hsf_tbl <;> first | exact hsf_tbl | omega
+          split_ifs at hsf_tbl <;> first | exact hsf_tbl | wr_omega
         sep_step; rw [hbase_eq, hsf_eq] at hsf; subst sf
         sep_step; rw [hv_eq] at hv; subst v
         sep_step
@@ -337,9 +337,9 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
         · -- `np = 3`
           have hsf_eq : ((List.range nC).map (l131PinBase x.R)).getD ci 0 + 2 = l131PinShrunk x.R false ci := by
             rw [ite_eq_right hcond] at hsf_tbl
-            split_ifs at hsf_tbl <;> first | exact hsf_tbl | omega
+            split_ifs at hsf_tbl <;> first | exact hsf_tbl | wr_omega
           have hbase_lt2w : ((List.range nC).map (l131PinBase x.R)).getD ci 0 + 2 < 2 ^ w := by
-            rw [hsf_eq]; omega
+            rw [hsf_eq]; wr_omega
           sep_step; rw [hbase_eq, hsf_eq] at hsf; subst sf
           sep_step; rw [hv_eq] at hv; subst v
           sep_step
@@ -350,7 +350,7 @@ public theorem l131MaskRowP_meets {w : ℕ} {p : Program} {f : ℕ}
         · -- `np ≠ 3`
           have hsf_eq : (x.R.cells.map Cell.face).getD ci 0 = l131PinShrunk x.R false ci := by
             rw [ite_eq_right hcond] at hsf_tbl
-            split_ifs at hsf_tbl <;> first | exact hsf_tbl | omega
+            split_ifs at hsf_tbl <;> first | exact hsf_tbl | wr_omega
           sep_step; rw [hface_eq, hsf_eq] at hsf; subst sf
           sep_step; rw [hv_eq] at hv; subst v
           sep_step

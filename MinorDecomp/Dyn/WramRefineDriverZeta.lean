@@ -282,7 +282,7 @@ theorem refZetaStage_meets {ws : ℕ} {prog : Program} {f dpP traceP : ℕ} {Kdp
     d.dp.ctx.hpref d.dp.ctx.hne hrepR' hY
   have hidx_lt : idx < esRoot.length := by
     by_contra hcon
-    exact hidx_first j hj (by omega) hjacc
+    exact hidx_first j hj (by wr_omega) hjacc
   have hacc := hidx_acc hidx_lt
   obtain ⟨esOf, qsOf, hesR, htcV⟩ := refZeta_traceCtx hV htabsF hlensF hdone hlenR hcapR hrowR
     hrepR hv_pref hv_app hws_n
@@ -308,11 +308,11 @@ lemma refZetaStage_cost_le (Kdp Ktr L A B T : ℕ) :
     Kdp * (L * A + T + 1) + Ktr * (L * B + 1) + 40 ≤
       (Kdp + Ktr + 40) * (L * (A + B) + T + 1) := by
   have h1 : Kdp * (L * A + T + 1) ≤ Kdp * (L * (A + B) + T + 1) :=
-    Nat.mul_le_mul_left Kdp (by nlinarith)
+    Nat.mul_le_mul_left Kdp (by wr_nlinarith)
   have h2 : Ktr * (L * B + 1) ≤ Ktr * (L * (A + B) + T + 1) :=
-    Nat.mul_le_mul_left Ktr (by nlinarith)
-  have h3 : 40 ≤ 40 * (L * (A + B) + T + 1) := by nlinarith
-  nlinarith
+    Nat.mul_le_mul_left Ktr (by wr_nlinarith)
+  have h3 : 40 ≤ 40 * (L * (A + B) + T + 1) := by wr_nlinarith
+  wr_nlinarith
 
 universe u
 

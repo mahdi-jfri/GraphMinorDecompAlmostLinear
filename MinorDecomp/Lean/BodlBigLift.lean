@@ -35,18 +35,18 @@ lemma length_bigLiftTD_bgEx_le (phl Il T : List ℕ) (D : TreeDecomp)
   rw [List.take_length] at hLFl
   have hst : start (incEidList (bgH T D.k)) D.bags.length ≤ T.length + T.length := by
     have h1 := start_mono (incEidList (bgH T D.k)) (show D.bags.length ≤ D.k + 1 by
-      rw [show D.k = D.bags.length from rfl]; omega)
+      rw [show D.k = D.bags.length from rfl]; wr_omega)
     have h2 : start (incEidList (bgH T D.k)) (D.k + 1) = T.length + T.length := by
       rw [start_incEidList_eq, show D.k + 1 = (bgH T D.k).n from rfl,
         start_incNbrList_eq hHv, bgH_m]
-    omega
+    wr_omega
   have hEl : D.encode.length = (encLists D.bags).length + (encPairs D.treeEdges).length := by
     rw [show D.encode = encLists D.bags ++ encPairs D.treeEdges from rfl, List.length_append]
   have hEl2 : (encLists D.bags).length = 1 + (D.bags.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   rw [bigLiftTD_encode]
   simp only [List.length_append, List.length_singleton]
-  omega
+  wr_omega
 
 /-- The size of the work area of `bgLift`. -/
 def bgLiftZ (G : Graph) (D : TreeDecomp) (n' KI : ℕ) : ℕ := lfPrepZ G D n' KI + bgOutZ D.k KI
@@ -137,7 +137,7 @@ private lemma bl_join (W a b : ℕ) (G : Graph) (hG : G.IsValid)
     simp only [Nat.add_assoc]
   rw [e, Assn.block_add W (_ + b + T.length), Assn.block_add W (_ + b), Assn.block_add W _ b,
     show W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b + T.length) =
-      W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b) + T.length by omega]
+      W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b) + T.length by wr_omega]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.list_le_block (by simp only [List.length_append, h1, h2, h3])) le_rfl)
     (Assn.list_le_block rfl)) le_rfl
@@ -161,7 +161,7 @@ theorem bgLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
   sep_step from (⟨x.G, x.G', x.D, x.psl, x.Il⟩ : LfPrepArg)
   subst htw
   -- the decomposition that `bgOut` writes, and its properties
-  have hTk : ∀ i < T.length, T.getD i 0 < x.D.k := fun i hi => (h_2 i (by omega)).1
+  have hTk : ∀ i < T.length, T.getD i 0 < x.D.k := fun i hi => (h_2 i (by wr_omega)).1
   have hpar : ∀ v ∈ x.Il, T.getD (x.Il.idxOf v) 0 < x.D.k ∧
       x.G.nbrFinset v ⊆ (x.D.bag (T.getD (x.Il.idxOf v) 0)).image fun y => x.phl.getD y 0 := by
     intro v hv
@@ -181,7 +181,7 @@ theorem bgLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
   have hbl : ∀ b ∈ x.D.bags, ∀ y ∈ b, y < x.phl.length := fun b hb y hy => by
     rw [hok.len_phl]; exact TreeDecomp.bags_lt hok.lean.1 b hb y hy
   rw [show W + lfPrepZ x.G x.D x.G'.n x.Il.length = W + lfPrepB x.G x.D x.G'.n + x.Il.length by
-    unfold lfPrepZ; omega]
+    unfold lfPrepZ; wr_omega]
   have hZ : lfPrepB x.G x.D x.G'.n = x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) +
       ((x.G.m + x.G.m) + tdLoadZ x.D x.G'.n) := rfl
   have hKe : x.D.k ≤ x.D.encode.length := by
@@ -190,7 +190,7 @@ theorem bgLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
     rw [h2, List.length_append]
     simp only [encLists, List.length_cons]
     rw [show x.D.k = x.D.bags.length from rfl]
-    omega
+    wr_omega
   sep_step from (⟨x.phl, x.Il, x.D, T, x.L⟩ : BgOutArg)
   rw [hZ]
   sep_apply bl_join W (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m))
@@ -208,8 +208,8 @@ theorem bgLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
     | exact hok.len_psl
     | exact hok.lean.1
     | exact hok.nodup
-    | omega
-    | (unfold lfPrepZ at hW; omega)
-    | (unfold bgOutCost bgLiftCost lfPrepCost tdLoadCost incBuildCost; push_cast; omega)
+    | wr_omega
+    | (unfold lfPrepZ at hW; wr_omega)
+    | (unfold bgOutCost bgLiftCost lfPrepCost tdLoadCost incBuildCost; push_cast; wr_omega)
 
 end MinorDecomp

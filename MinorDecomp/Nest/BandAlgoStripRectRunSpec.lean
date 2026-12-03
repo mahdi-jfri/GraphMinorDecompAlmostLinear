@@ -61,7 +61,7 @@ abbrev BandStripRectInput.Z (x : BandStripRectInput) : Finset ℕ :=
   (Finset.range x.Sg.graph.n).filter fun v => x.M_Z.getD v 0 ≠ 0
 
 /-- A strip with `8 n` paths has at least two paths. -/
-theorem bandStrip_two_le {n : ℕ} (h : 1 ≤ n) : 2 ≤ 8 * n := by omega
+theorem bandStrip_two_le {n : ℕ} (h : 1 ≤ n) : 2 ≤ 8 * n := by wr_omega
 
 /-- **The drawn strip of the input.** The drawn strip `st` has the paths of the strip program,
 turned to start on the boundary `XQ` (`stripRail`), the boundaries `XQ` and `YQd`, the vertices

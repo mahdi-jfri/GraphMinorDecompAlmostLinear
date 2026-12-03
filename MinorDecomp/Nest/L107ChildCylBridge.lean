@@ -50,7 +50,7 @@ theorem nodeMapLabEnc_dom (M : NodeMap) (N : ℕ)
   | some v =>
     right
     have hv := hdom ⟨i, hi'⟩ v hl
-    simp [labCode]; omega
+    simp [labCode]; wr_omega
 
 theorem traceLabels_eq_map (M : NodeMap) (cyc : List (Fin M.F))
     (hsome : ∀ z ∈ cyc, (M.lab z).isSome) :
@@ -140,7 +140,7 @@ private lemma idxOf_bdry_eq_filter_count {N : ℕ} (isInt : Fin N → Bool)
     exact (haux _ j).symm
   rw [hidx_map, hval]
   have hsplit : List.range N = List.range j.1 ++ j.1 :: (List.range (N - j.1 - 1)).map (fun t => j.1 + 1 + t) := by
-    have hN : N = j.1 + (1 + (N - j.1 - 1)) := by omega
+    have hN : N = j.1 + (1 + (N - j.1 - 1)) := by wr_omega
     conv_lhs => rw [hN, List.range_add, List.range_add]
     simp [List.range_one, List.map_map, Function.comp_def, Nat.add_assoc]
   have hb_j : ((List.ofFn fun t : Fin N => (isInt t).toNat).getD j.1 0 != 1) = true := by
@@ -148,7 +148,7 @@ private lemma idxOf_bdry_eq_filter_count {N : ℕ} (isInt : Fin N → Bool)
   rw [hsplit, List.filter_append, List.filter_cons, hb_j, ite_eq_left rfl]
   have hnot : j.1 ∉ (List.range j.1).filter fun i =>
       (List.ofFn fun t : Fin N => (isInt t).toNat).getD i 0 != 1 := by
-    intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); omega
+    intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); wr_omega
   rw [List.idxOf_append_of_notMem hnot, List.idxOf_cons_self, Nat.add_zero]
 
 private lemma filter_range_isInt_eq {N : ℕ} (isInt : Fin N → Bool) :
@@ -192,10 +192,10 @@ private lemma flatMap_map_getD (xs ys : List ℕ) (f : ℕ → ℕ → ℕ) (r' 
         List.getD_eq_getElem _ 0 hc']
     | succ r' =>
       simp only [List.getD_cons_succ]
-      rw [List.getD_append_right _ _ _ _ (by simp [Nat.succ_mul]; omega)]
+      rw [List.getD_append_right _ _ _ _ (by simp [Nat.succ_mul]; wr_omega)]
       simp only [List.length_map]
       rw [show (r' + 1) * ys.length + c' - ys.length = r' * ys.length + c' by
-        rw [Nat.succ_mul]; omega]
+        rw [Nat.succ_mul]; wr_omega]
       exact ih r' (by simpa using hr')
 
 private lemma l107Child_intChord_eq {G : Graph} {n m : ℕ} (B : BandSphere G n)
@@ -233,7 +233,7 @@ private lemma l107Child_intChord_eq {G : Graph} {n m : ℕ} (B : BandSphere G n)
     have href_get : (B.refWords k).getD (2 + rr * B.cells[k].ports.length + cc) 0 =
         ((B.refs k).chord (B.cells[k].ports.getD rr 0) (B.cells[k].ports.getD cc 0)).1 := by
       unfold BandSphere.refWords
-      rw [show 2 + rr * B.cells[k].ports.length + cc = 2 + (rr * B.cells[k].ports.length + cc) by omega,
+      rw [show 2 + rr * B.cells[k].ports.length + cc = 2 + (rr * B.cells[k].ports.length + cc) by wr_omega,
         List.getD_append_right _ _ _ _ (by simp)]
       simp only [List.length_cons, List.length_nil, Nat.reduceAdd, Nat.add_sub_cancel_left]
       exact flatMap_map_getD B.cells[k].ports B.cells[k].ports
@@ -258,23 +258,23 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
     (_hgap : ∀ o, StrictMono (gap o))
     {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (hA : d.IsAssign m Z₂ side) (o : Fin κ.openings)
-    (chData : (d.sph o).L107SphereChildData m q (by omega)
+    (chData : (d.sph o).L107SphereChildData m q (by wr_omega)
       (setList S.graph.n (d.ctrV m Z₂ side o)) (setList S.graph.m (d.ctrE m Z₂ side o))
       (d.rev o) (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
       (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
       (l107ChildTracedMap (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
         (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
-        ((d.sph o).l107PeelMap m (by omega)) ((d.sph o).l107PeelOuterF m (by omega)).1
-        ⟨(d.sph o).l107PeelCtrPorts m (by omega),
+        ((d.sph o).l107PeelMap m (by wr_omega)) ((d.sph o).l107PeelOuterF m (by wr_omega)).1
+        ⟨(d.sph o).l107PeelCtrPorts m (by wr_omega),
           setList S.graph.n (d.ctrV m Z₂ side o),
           setList S.graph.m (d.ctrE m Z₂ side o),
-          ((d.sph o).l107PeelCenterF m (by omega)).1⟩
-        ((d.sph o).l107PeelOrdCells m (by omega)) ((d.sph o).l107PeelIsInt m (by omega))
-        ((d.sph o).l107PeelOrdCells_face_lt m (by omega))))
+          ((d.sph o).l107PeelCenterF m (by wr_omega)).1⟩
+        ((d.sph o).l107PeelOrdCells m (by wr_omega)) ((d.sph o).l107PeelIsInt m (by wr_omega))
+        ((d.sph o).l107PeelOrdCells_face_lt m (by wr_omega))))
     {otn : List ℕ}
-    (hotn : L107PeelOtnValid ⟨S.graph, n, d.sph o, m, by omega⟩ otn) :
+    (hotn : L107PeelOtnValid ⟨S.graph, n, d.sph o, m, by wr_omega⟩ otn) :
     let B := d.sph o
-    let hm : m ≤ 3 * n := by omega
+    let hm : m ≤ 3 * n := by wr_omega
     let vList := l107ChildSetList S.graph.n (d.holeV m Z₂ side o)
     let eList := l107ChildSetList S.graph.m (d.holeE m Z₂ side o)
     let V_ctr := setList S.graph.n (d.ctrV m Z₂ side o)
@@ -311,7 +311,7 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
       (List.ofFn fun k => (gap o k).1) (List.ofFn fun k => d.join o k) rayEnds 1 vInv
     let raysE := l107RaySlicesParts (cylParts T hR arcChoice hN P) (9 + 2 * s + K)
       (List.ofFn fun k => (gap o k).1) (List.ofFn fun k => d.join o k) rayEnds 0 eInv
-    let masks := List.ofFn fun i : Fin q => l107ChildInnerMask B m q (by omega) E_ctr eList i
+    let masks := List.ofFn fun i : Fin q => l107ChildInnerMask B m q (by wr_omega) E_ctr eList i
     let chords := l107ChordPartsList B.parts B.cells.length survKs isIntW otn M_c.F
     ([p0, p1, p2, p3, p4, p5, sf.1, sf.2, p8] ++ ringsV ++ ringsE ++ raysV ++ raysE ++
       masks ++ chords) =
@@ -395,7 +395,7 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
           exact B.nodes_lt _ ⟨_, hlab ⟨i, hi⟩⟩
         · rw [List.mem_map] at hv
           obtain ⟨z, hz, rfl⟩ := hv
-          obtain ⟨⟨u, huD, hzu⟩, _⟩ := B.Γ_lab ⟨m - 1, by omega⟩ z hz
+          obtain ⟨⟨u, huD, hzu⟩, _⟩ := B.Γ_lab ⟨m - 1, by wr_omega⟩ z hz
           rw [hzu]; simp only [Option.getD_some]
           exact B.nodes_lt u ⟨z, hzu⟩
       · apply l107_map_getD_vInv; intro v hv; exact d.ctrV_lt v ((mem_setList d.ctrV_lt).mp hv)
@@ -435,7 +435,7 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
   have hsf : sf.1 = List.ofFn (fun i => (chData.ch.T_c.shrunkFace (fun _ => false) i).1) ∧
       sf.2 = List.ofFn (fun i => (chData.ch.T_c.shrunkFace (fun _ => true) i).1) := by
     have hsf_len : sf.1.length = 1 + survKs.length ∧ sf.2.length = 1 + survKs.length := by
-      simp [sf, l107ShrunkFacesLists]; omega
+      simp [sf, l107ShrunkFacesLists]; wr_omega
     have hordL : (B.l107PeelOrdCells m hm).length = (B.l107PeelSurvKs m).length :=
       B.l107PeelOrdCells_length m hm
     have hrefW_get : ∀ (j : ℕ) (hj : j < (B.l107PeelSurvKs m).length),
@@ -444,8 +444,8 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
         B.words.getD (partStart B.parts (3 + B.cells.length + k.1)) 0 = (B.refs k).faceA.1 ∧
         B.words.getD (partStart B.parts (3 + B.cells.length + k.1) + 1) 0 = (B.refs k).faceB.1 := by
       intro j hj k
-      have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [B.sphParts_length]; omega
-      have h1 : 4 + B.cells.length + k.1 = (3 + B.cells.length + k.1) + 1 := by omega
+      have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [B.sphParts_length]; wr_omega
+      have h1 : 4 + B.cells.length + k.1 = (3 + B.cells.length + k.1) + 1 := by wr_omega
       have href := B.sphParts_getD_ref k
       refine ⟨h1 ▸ encParts_getD_start B.parts (Nat.le_of_lt hlt), ?_, ?_⟩
       · have h0 := encParts_getD_part B.parts hlt (j := 0) (by rw [href]; simp [BandSphere.refWords])
@@ -459,10 +459,10 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
       cases idx with
       | zero =>
         simp only [sf, l107ShrunkFacesLists, List.getElem_cons_zero]
-        exact (chData.hshrunk_zero false (by omega)).symm
+        exact (chData.hshrunk_zero false (by wr_omega)).symm
       | succ j =>
         have hj : j < (B.l107PeelOrdCells m hm).length := by
-          rw [hordL, ← hsurv_len]; simp [sf, l107ShrunkFacesLists] at h1; omega
+          rw [hordL, ← hsurv_len]; simp [sf, l107ShrunkFacesLists] at h1; wr_omega
         have hjS : j < (B.l107PeelSurvKs m).length := by rw [← hordL]; exact hj
         let jF : Fin (B.l107PeelOrdCells m hm).length := ⟨j, hj⟩
         simp only [sf, l107ShrunkFacesLists, List.getElem_cons_succ, List.getElem_map, List.getElem_range]
@@ -489,10 +489,10 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
       cases idx with
       | zero =>
         simp only [sf, l107ShrunkFacesLists, List.getElem_cons_zero]
-        exact (chData.hshrunk_zero true (by omega)).symm
+        exact (chData.hshrunk_zero true (by wr_omega)).symm
       | succ j =>
         have hj : j < (B.l107PeelOrdCells m hm).length := by
-          rw [hordL, ← hsurv_len]; simp [sf, l107ShrunkFacesLists] at h1; omega
+          rw [hordL, ← hsurv_len]; simp [sf, l107ShrunkFacesLists] at h1; wr_omega
         have hjS : j < (B.l107PeelSurvKs m).length := by rw [← hordL]; exact hj
         let jF : Fin (B.l107PeelOrdCells m hm).length := ⟨j, hj⟩
         simp only [sf, l107ShrunkFacesLists, List.getElem_cons_succ, List.getElem_map, List.getElem_range]
@@ -528,8 +528,8 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
     simp only [ringsV, l107MappedRangeParts, List.getElem_ofFn]
     have hi : i < q := by simpa using h2
     rw [chData.ch.hCc_eq ⟨i, hi⟩, pullCycle, chData.hvInv]
-    have hidx : 3 + 2 * B.cells.length + m + i = 3 + 2 * B.cells.length + (⟨m + i, by omega⟩ : Fin (3 * n + 2)).1 := by
-      dsimp; omega
+    have hidx : 3 + 2 * B.cells.length + m + i = 3 + 2 * B.cells.length + (⟨m + i, by wr_omega⟩ : Fin (3 * n + 2)).1 := by
+      dsimp; wr_omega
     rw [hidx, B.sphParts_getD_Dverts]
     exact l107_map_getD_vInv vList S.graph.n _ (fun v hv => (B.D_cyc _).2.2.2.2.1 v hv)
   have hringsE : ringsE = List.ofFn (fun i : Fin q => (chData.ch.C_c i).edges) := by
@@ -539,8 +539,8 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
     have hi : i < q := by simpa using h2
     rw [chData.ch.hCc_eq ⟨i, hi⟩, pullCycle, chData.heInv]
     have hidx : 3 + 2 * B.cells.length + (3 * n + 2) + m + i =
-        3 + 2 * B.cells.length + (3 * n + 2) + (⟨m + i, by omega⟩ : Fin (3 * n + 2)).1 := by
-      dsimp; omega
+        3 + 2 * B.cells.length + (3 * n + 2) + (⟨m + i, by wr_omega⟩ : Fin (3 * n + 2)).1 := by
+      dsimp; wr_omega
     rw [hidx, B.sphParts_getD_Dedges]
     exact l107_map_getD_eInv eList S.graph.m _ (fun e he => by
       obtain ⟨k, hk⟩ := B.D_cov _ e he
@@ -563,16 +563,16 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
         (List.range (d.rayEnd (m := m) hP hm o ⟨k, hk⟩ - d.join o ⟨k, hk⟩ + 1)).map
           fun j => (P (gap o ⟨k, hk⟩)).verts.getD (d.join o ⟨k, hk⟩ + j) 0 := by
       apply List.ext_getElem
-      · simp [List.length_take, List.length_drop]; omega
+      · simp [List.length_take, List.length_drop]; wr_omega
       · intro j hj1 hj2
         rw [List.getElem_take, List.getElem_drop, List.getElem_map, List.getElem_range]
-        exact (List.getD_eq_getElem _ 0 (by simp at hj2; omega)).symm
+        exact (List.getD_eq_getElem _ 0 (by simp at hj2; wr_omega)).symm
     rw [hslice, List.map_map]
     apply List.map_congr_left
     intro j hj
     simp only [Function.comp_def]
     have hj_lt : d.join o ⟨k, hk⟩ + j < (P (gap o ⟨k, hk⟩)).verts.length := by
-      rw [List.mem_range] at hj; omega
+      rw [List.mem_range] at hj; wr_omega
     have hv_lt : (P (gap o ⟨k, hk⟩)).verts.getD (d.join o ⟨k, hk⟩ + j) 0 < S.graph.n := by
       rw [List.getD_eq_getElem _ 0 hj_lt]
       exact (hP.1 (gap o ⟨k, hk⟩)).1.1.2.2.2.1 _ (List.getElem_mem hj_lt)
@@ -598,16 +598,16 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
         (List.range (d.rayEnd (m := m) hP hm o ⟨k, hk⟩ - d.join o ⟨k, hk⟩)).map
           fun j => (P (gap o ⟨k, hk⟩)).edges.getD (d.join o ⟨k, hk⟩ + j) 0 := by
       apply List.ext_getElem
-      · simp [List.length_take, List.length_drop]; omega
+      · simp [List.length_take, List.length_drop]; wr_omega
       · intro j hj1 hj2
         rw [List.getElem_take, List.getElem_drop, List.getElem_map, List.getElem_range]
-        exact (List.getD_eq_getElem _ 0 (by simp at hj2; omega)).symm
+        exact (List.getD_eq_getElem _ 0 (by simp at hj2; wr_omega)).symm
     rw [hslice, List.map_map]
     apply List.map_congr_left
     intro j hj
     simp only [Function.comp_def]
     have hj_lt : d.join o ⟨k, hk⟩ + j < (P (gap o ⟨k, hk⟩)).edges.length := by
-      rw [List.mem_range] at hj; omega
+      rw [List.mem_range] at hj; wr_omega
     have he_lt : (P (gap o ⟨k, hk⟩)).edges.getD (d.join o ⟨k, hk⟩ + j) 0 < S.graph.m := by
       rw [List.getD_eq_getElem _ 0 hj_lt]
       exact ((hP.1 (gap o ⟨k, hk⟩)).1.1.2.2.2.2 ⟨_, hj_lt⟩).1
@@ -629,16 +629,16 @@ theorem l107ChildCyl_emit_bridge {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
   have hchords : chords = List.ofFn chData.ch.T_c.chordWords := by
     have hordL : (B.l107PeelOrdCells m hm).length = (B.l107PeelSurvKs m).length :=
       B.l107PeelOrdCells_length m hm
-    apply List.ext_getElem (by simp [chords, l107ChordPartsList, hRc_len]; omega)
+    apply List.ext_getElem (by simp [chords, l107ChordPartsList, hRc_len]; wr_omega)
     intro idx h1 h2
     rw [List.getElem_ofFn]
     cases idx with
     | zero =>
       simp only [chords, l107ChordPartsList, List.getElem_cons_zero]
-      exact (chData.hchord_zero (by omega)).symm
+      exact (chData.hchord_zero (by wr_omega)).symm
     | succ j =>
       have hj : j < (B.l107PeelOrdCells m hm).length := by
-        rw [hordL, ← hsurv_len]; simp [chords, l107ChordPartsList] at h1; omega
+        rw [hordL, ← hsurv_len]; simp [chords, l107ChordPartsList] at h1; wr_omega
       have hjS : j < (B.l107PeelSurvKs m).length := by rw [← hordL]; exact hj
       let jF : Fin (B.l107PeelOrdCells m hm).length := ⟨j, hj⟩
       simp only [chords, l107ChordPartsList, List.getElem_cons_succ, List.getElem_ofFn]
@@ -673,23 +673,23 @@ all five `l107ChildRefineBdrySpec` preconditions hold on `(R_c.map, bdryCells, b
 that `l107ChildRefineList R_c.map bdryCells bdryFaces = chData.ch.T_c.map`. -/
 theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (hA : d.IsAssign m Z₂ side) (o : Fin κ.openings)
-    (chData : (d.sph o).L107SphereChildData m q (by omega)
+    (chData : (d.sph o).L107SphereChildData m q (by wr_omega)
       (setList S.graph.n (d.ctrV m Z₂ side o)) (setList S.graph.m (d.ctrE m Z₂ side o))
       (d.rev o) (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
       (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
       (l107ChildTracedMap (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
         (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
-        ((d.sph o).l107PeelMap m (by omega)) ((d.sph o).l107PeelOuterF m (by omega)).1
-        ⟨(d.sph o).l107PeelCtrPorts m (by omega),
+        ((d.sph o).l107PeelMap m (by wr_omega)) ((d.sph o).l107PeelOuterF m (by wr_omega)).1
+        ⟨(d.sph o).l107PeelCtrPorts m (by wr_omega),
           setList S.graph.n (d.ctrV m Z₂ side o),
           setList S.graph.m (d.ctrE m Z₂ side o),
-          ((d.sph o).l107PeelCenterF m (by omega)).1⟩
-        ((d.sph o).l107PeelOrdCells m (by omega)) ((d.sph o).l107PeelIsInt m (by omega))
-        ((d.sph o).l107PeelOrdCells_face_lt m (by omega))))
+          ((d.sph o).l107PeelCenterF m (by wr_omega)).1⟩
+        ((d.sph o).l107PeelOrdCells m (by wr_omega)) ((d.sph o).l107PeelIsInt m (by wr_omega))
+        ((d.sph o).l107PeelOrdCells_face_lt m (by wr_omega))))
     {otn : List ℕ}
-    (hotn : L107PeelOtnValid ⟨S.graph, n, d.sph o, m, by omega⟩ otn) :
+    (hotn : L107PeelOtnValid ⟨S.graph, n, d.sph o, m, by wr_omega⟩ otn) :
     let B := d.sph o
-    let hm : m ≤ 3 * n := by omega
+    let hm : m ≤ 3 * n := by wr_omega
     let vList := l107ChildSetList S.graph.n (d.holeV m Z₂ side o)
     let vInv := List.ofFn fun v : Fin S.graph.n => l107ChildVInv vList v.1
     let survKs := (B.l107PeelSurvKs m).map Fin.val
@@ -698,7 +698,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
     let R_c := chData.ch.R_c
     let bdryKs := l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)
     let bdryCells := bdryKs.map fun j =>
-      R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; omega)
+      R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; wr_omega)
     let bdryFaces : Fin bdryCells.length → Fin R_c.map.F := fun p =>
       let j := bdryKs[p.1]'(by simpa [bdryCells] using p.2)
       ⟨(B.l107PeelOrdCells m hm)[j].face, by
@@ -730,7 +730,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
     fun v => mem_setList d.ctrV_lt
   have hE_iff : ∀ e, e ∈ setList S.graph.m (d.ctrE m Z₂ side o) ↔ e ∈ d.ctrE m Z₂ side o :=
     fun e => mem_setList d.ctrE_lt
-  obtain ⟨ph⟩ := B.l107PeelHost (q := q) (by omega)
+  obtain ⟨ph⟩ := B.l107PeelHost (q := q) (by wr_omega)
     (setList S.graph.n (d.ctrV m Z₂ side o)) (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)
     (fun v hv => (hV_iff v).mpr (c1' v hv))
     (fun v hv => d.ctrV_lt v ((hV_iff v).mp hv))
@@ -741,7 +741,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
   -- Helper: R_c.cells[j.1 + 1]
   have hRc_cell : ∀ j : Fin (B.l107PeelOrdCells m hm).length,
       let c := (B.l107PeelOrdCells m hm)[j]
-      R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← hordL]; omega) =
+      R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← hordL]; wr_omega) =
         ⟨c.ports.map (l107ChildVInv vList), c.verts.map (l107ChildVInv vList),
           c.edges.map (l107ChildEInv (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))), c.face⟩ := by
     intro j
@@ -768,7 +768,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
   have hRc_valid := chData.ch.hR_c
   have hbdry_idx_lt : ∀ i : Fin bdryCells.length,
       (bdryKs[i.1]'(by simpa [bdryCells] using i.2)).1 + 1 < R_c.cells.length := fun i => by
-    rw [chData.hRc_len, ← hordL]; omega
+    rw [chData.hRc_len, ← hordL]; wr_omega
   have hbdry_cell_eq : ∀ i : Fin bdryCells.length,
       bdryCells[i] = R_c.cells[(bdryKs[i.1]'(by simpa [bdryCells] using i.2)).1 + 1]'(hbdry_idx_lt i) := fun i => by
     simp [bdryCells]
@@ -794,10 +794,10 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
       dsimp only [survKs]; rw [List.getD_eq_getElem _ 0 (by simp [hjS]), List.getElem_map]
     rw [hsk]
     have hp_lt : 3 + B.cells.length + k.1 < B.parts.length := by
-      rw [B.sphParts_length]; omega
+      rw [B.sphParts_length]; wr_omega
     have hstart : B.words.getD (4 + B.cells.length + k.1) 0 = partStart B.parts (3 + B.cells.length + k.1) := by
       have hhd := encParts_getD_start B.parts (Nat.le_of_lt hp_lt)
-      rw [show 4 + B.cells.length + k.1 = 3 + B.cells.length + k.1 + 1 by omega]
+      rw [show 4 + B.cells.length + k.1 = 3 + B.cells.length + k.1 + 1 by wr_omega]
       exact hhd
     have href0 : B.words.getD (B.words.getD (4 + B.cells.length + k.1) 0) 0 = (B.refs k).faceA.1 := by
       rw [hstart, ← Nat.add_zero (partStart B.parts (3 + B.cells.length + k.1))]
@@ -815,33 +815,33 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
         (bdryCells[i]'(by simpa [bdryCells] using hi)).ports.getD idx 0 := by
     intro i hi idx hidx j k
     have hjS : j.1 < (B.l107PeelSurvKs m).length := by rw [← hordL]; exact j.2
-    have hp_lt : 3 + k.1 < B.parts.length := by rw [B.sphParts_length]; omega
+    have hp_lt : 3 + k.1 < B.parts.length := by rw [B.sphParts_length]; wr_omega
     have hstart : B.words.getD (4 + k.1) 0 = partStart B.parts (3 + k.1) := by
       have hhd := encParts_getD_start B.parts (Nat.le_of_lt hp_lt)
-      rw [show 4 + k.1 = 3 + k.1 + 1 by omega]
+      rw [show 4 + k.1 = 3 + k.1 + 1 by wr_omega]
       exact hhd
     have hpl2 : B.cells[k].ports.length = 2 := by
       have h2 := ph.hbdry_two j (hbdry_false j (List.getElem_mem hi))
       rwa [congrArg Cell.ports (B.l107PeelOrdCells_get_eq m hm j)] at h2
     have hcell_get : B.words.getD (B.words.getD (4 + k.1) 0 + (idx + 1)) 0 =
-        B.cells[k].ports[idx]'(by omega) := by
+        B.cells[k].ports[idx]'(by wr_omega) := by
       rw [hstart]
       have hb := encParts_getD_part B.parts hp_lt (j := idx + 1)
-        (by rw [B.sphParts_getD_cell k]; simp [Cell.encode, encList]; omega)
+        (by rw [B.sphParts_getD_cell k]; simp [Cell.encode, encList]; wr_omega)
       rw [show B.words = encParts B.parts from rfl, hb, B.sphParts_getD_cell k]
       simp only [Cell.encode, encList, List.append_assoc, List.cons_append, List.getD_cons_succ]
-      rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)]
     rw [hcell_get]
-    have hv_lt : B.cells[k].ports[idx]'(by omega) < S.graph.n :=
+    have hv_lt : B.cells[k].ports[idx]'(by wr_omega) < S.graph.n :=
       (B.cell_nd _ (List.getElem_mem k.2)).2.2 _
         ((B.cell_nd _ (List.getElem_mem k.2)).2.1 _ (List.getElem_mem _))
-    have hv_inv : vInv.getD (B.cells[k].ports[idx]'(by omega)) 0 =
-        l107ChildVInv vList (B.cells[k].ports[idx]'(by omega)) := by
+    have hv_inv : vInv.getD (B.cells[k].ports[idx]'(by wr_omega)) 0 =
+        l107ChildVInv vList (B.cells[k].ports[idx]'(by wr_omega)) := by
       dsimp only [vInv]; rw [List.getD_eq_getElem _ 0 (by rw [List.length_ofFn]; exact hv_lt), List.getElem_ofFn]
     rw [hv_inv]
     simp only [bdryCells, List.getElem_map]
     rw [hRc_cell j, congrArg Cell.ports (B.l107PeelOrdCells_get_eq m hm j)]
-    rw [List.getD_eq_getElem _ 0 (by rw [List.length_map]; change idx < B.cells[k].ports.length; omega),
+    rw [List.getD_eq_getElem _ 0 (by rw [List.length_map]; change idx < B.cells[k].ports.length; wr_omega),
       List.getElem_map]
   have hout21 : out.2.1 = bdryCells.map fun c => c.ports.getD 0 0 := by
     dsimp only [out, l107PrepRefineLists]
@@ -855,7 +855,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
       dsimp only [survKs]; rw [List.getD_eq_getElem _ 0 (by simp [hjS]), List.getElem_map]
     simp only [List.getElem_map, Function.comp_def]
     rw [hsk]
-    simpa using hport_get i hi 0 (by omega)
+    simpa using hport_get i hi 0 (by wr_omega)
   have hout22 : out.2.2 = bdryCells.map fun c => c.ports.getD 1 0 := by
     dsimp only [out, l107PrepRefineLists]
     rw [hjs, List.map_map]
@@ -868,7 +868,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
       dsimp only [survKs]; rw [List.getD_eq_getElem _ 0 (by simp [hjS]), List.getElem_map]
     simp only [List.getElem_map, Function.comp_def]
     rw [hsk]
-    simpa using hport_get i hi 1 (by omega)
+    simpa using hport_get i hi 1 (by wr_omega)
   refine ⟨hout1, hout21, hout22, hRc_valid.1, hlen2, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
     have h := hRc_valid.2.2.2.2.1 bdryCells[i] (by rw [hbdry_cell_eq i]; exact List.getElem_mem _)
@@ -882,7 +882,7 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
     have hi : i.1 < bdryKs.length := by simpa [bdryCells] using i.2
     have hj : j.1 < bdryKs.length := by simpa [bdryCells] using j.2
     have hne_idx : (bdryKs[i.1]'hi).1 + 1 ≠ (bdryKs[j.1]'hj).1 + 1 := fun h => by
-      have hfin : bdryKs[i.1]'hi = bdryKs[j.1]'hj := Fin.ext (by omega)
+      have hfin : bdryKs[i.1]'hi = bdryKs[j.1]'hj := Fin.ext (by wr_omega)
       exact hij (Fin.ext ((List.Nodup.getElem_inj_iff hbdry_nodup).mp hfin))
     have hfi_lt : (R_c.cells[(bdryKs[i.1]'hi).1 + 1]'(hbdry_idx_lt i)).face < R_c.map.F := by
       rw [← hbdry_cell_eq i, ← hbdry_face_eq i]; exact (bdryFaces i).2
@@ -919,11 +919,11 @@ theorem l107ChildPrepRefine_bridge {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Fin
     have h2 := hlen2 i
     have hcell_sub := hRc_valid.2.2.2.2.1 bdryCells[i] (by rw [hbdry_cell_eq i]; exact List.getElem_mem _)
     have hports_v : ∀ idx < 2, bdryCells[i].ports.getD idx 0 < chData.ch.S_c.graph.n := fun idx hidx => by
-      rw [List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)]
       exact hcell_sub.2.2.1 _ (hcell_sub.2.1 _ (List.getElem_mem _))
     have hgn : chData.ch.S_c.graph.n = vList.length := by rw [chData.hS_eq]; rfl
     rw [← hgn]
-    exact ⟨hports_v 0 (by omega), hports_v 1 (by omega)⟩
+    exact ⟨hports_v 0 (by wr_omega), hports_v 1 (by wr_omega)⟩
 
 end BandSphereData
 

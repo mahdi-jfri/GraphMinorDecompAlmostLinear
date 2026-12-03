@@ -54,7 +54,7 @@ theorem flatOrientTransaction_meets {w : ℕ} {p : Program} {f orientP : ℕ}
   let Ps := P.paths
   have henc : P.encode.length = 1 + (Ps.flatMap Path.encode).length := by
     simp only [Transaction.encode, List.length_cons, Ps]
-    omega
+    wr_omega
   have hmem : Assn.list tx P.encode =
       (tx ↦ Ps.length) * Assn.list (tx + 1) (Ps.flatMap Path.encode) := by
     simp [Transaction.encode, Ps, Assn.list_cons]
@@ -64,7 +64,7 @@ theorem flatOrientTransaction_meets {w : ℕ} {p : Program} {f orientP : ℕ}
     | cons Q qs ih =>
       have hQpos : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
       simp only [List.length_cons, List.flatMap_cons, List.length_append]
-      omega
+      wr_omega
   have hcountsize := count_size Ps
   sep_apply hmem
   sep_step
@@ -91,7 +91,7 @@ theorem flatOrientTransaction_meets {w : ℕ} {p : Program} {f orientP : ℕ}
     have hQ := hpaths Q (List.getElem_mem hhi)
     have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
       simp [Path.encode, encList]
-      omega
+      wr_omega
     have htotal : ((Ps.take i).flatMap Path.encode).length +
         ((Ps.drop i).flatMap Path.encode).length = (Ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -132,7 +132,7 @@ theorem flatOrientTransaction_meets {w : ℕ} {p : Program} {f orientP : ℕ}
     simp only [List.take_length, List.drop_length, List.flatMap_nil]
     sep_run
   · simp only [List.drop_zero]
-    omega
+    wr_omega
 
 /-- One module supplies the whole transaction-orientation pass for all inputs. -/
 def flatOrientTransactionMod : Module String :=

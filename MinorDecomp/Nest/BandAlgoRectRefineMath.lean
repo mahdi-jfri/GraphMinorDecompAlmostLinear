@@ -108,7 +108,7 @@ private lemma facePeriodAux_eq {M : Map} (f : Fin M.F) :
       facePeriodAux M f fuel (M.faceStep^[steps] f) steps = M.faceLength f := by
   intro fuel
   induction fuel with
-  | zero => intro steps hlt hle; omega
+  | zero => intro steps hlt hle; wr_omega
   | succ fuel ih =>
     intro steps hlt hle
     unfold facePeriodAux
@@ -117,14 +117,14 @@ private lemma facePeriodAux_eq {M : Map} (f : Fin M.F) :
     rw [hnxt]
     by_cases heq : steps + 1 = M.faceLength f
     · rw [heq, M.faceStep_iterate_faceLength f, ite_eq_left rfl]
-    · have hlt' : steps + 1 < M.faceLength f := by omega
+    · have hlt' : steps + 1 < M.faceLength f := by wr_omega
       have hne : M.faceStep^[steps + 1] f ≠ f := by
         intro h
         have hle_p : M.faceLength f ≤ steps + 1 :=
           Function.IsPeriodicPt.minimalPeriod_le (Nat.succ_pos steps) h
-        omega
+        wr_omega
       rw [ite_eq_right hne]
-      exact ih (steps + 1) hlt' (by omega)
+      exact ih (steps + 1) hlt' (by wr_omega)
 
 /-- `facePeriodDet M f` equals `M.faceLength f` for every flag `f` of a closed map `M`. -/
 theorem facePeriodDet_eq {M : Map} (hM : M.IsClosed) (f : Fin M.F) :
@@ -133,7 +133,7 @@ theorem facePeriodDet_eq {M : Map} (hM : M.IsClosed) (f : Fin M.F) :
     classical
     rw [← hM.card_faceOrbit_eq_faceLength f, Nat.card_eq_fintype_card]
     simpa [Fintype.card_fin] using Fintype.card_subtype_le (fun y : Fin M.F => M.SameFaceOrbit f y)
-  exact facePeriodAux_eq f M.F 0 (hM.faceLength_pos f) (by omega)
+  exact facePeriodAux_eq f M.F 0 (hM.faceLength_pos f) (by wr_omega)
 
 /-- Every label appearing anywhere in the face of `f` appears in the `f`-orbit
 `{M.faceStep^[k] f | k < M.faceLength f}`. -/
@@ -177,7 +177,7 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
     · intro t ht
       rw [scanFaceOrbitAux, List.mem_reverse] at ht
       obtain ⟨h1, h2, h3, h4⟩ := hacc t ht
-      exact ⟨by omega, h2, h3, hsub _ h4⟩
+      exact ⟨by wr_omega, h2, h3, hsub _ h4⟩
     · simp only [scanFaceOrbitAux, List.map_reverse, hmap]
       exact List.nodup_reverse.mpr hnd
     · simp only [scanFaceOrbitAux, List.map_reverse]
@@ -185,7 +185,7 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
     · intro p _ hp
       rcases hp with hseen | ⟨j, hkj, hjlt, _⟩
       · simp only [scanFaceOrbitAux, List.map_reverse, List.mem_reverse, hmap]; exact hseen
-      · omega
+      · wr_omega
   | succ rem ih =>
     intro k seen acc hnd hsub hacc hmap hpw
     have hstep : M.faceStep (M.faceStep^[k] f) = M.faceStep^[k + 1] f :=
@@ -195,14 +195,14 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
     cases hlab : M.lab (M.faceStep^[k] f) with
     | none =>
       have hrec := ih (k + 1) seen acc hnd hsub
-        (fun t ht => let ⟨h1, h2, h3, h4⟩ := hacc t ht; ⟨by omega, h2, h3, h4⟩) hmap hpw
-      refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by omega, h2, h3, h4⟩,
+        (fun t ht => let ⟨h1, h2, h3, h4⟩ := hacc t ht; ⟨by wr_omega, h2, h3, h4⟩) hmap hpw
+      refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by wr_omega, h2, h3, h4⟩,
         hrec.2.1, hrec.2.2.1, fun p hp hpre => hrec.2.2.2 p hp ?_⟩
       rcases hpre with hs | ⟨j, hkj, hjlt, hjlab⟩
       · exact Or.inl hs
       · by_cases hjk : j = k
         · subst hjk; rw [hlab] at hjlab; cases hjlab
-        · exact Or.inr ⟨j, by omega, by omega, hjlab⟩
+        · exact Or.inr ⟨j, by wr_omega, by wr_omega, hjlab⟩
     | some q =>
       dsimp only
       by_cases hcond : q ∈ ports ∧ q ∉ seen
@@ -218,7 +218,7 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
           rcases List.mem_cons.mp ht with rfl | ht'
           · exact ⟨Nat.lt_succ_self k, rfl, hlab, List.mem_cons_self ..⟩
           · obtain ⟨h1, h2, h3, h4⟩ := hacc t ht'
-            exact ⟨by omega, h2, h3, List.mem_cons_of_mem _ h4⟩
+            exact ⟨by wr_omega, h2, h3, List.mem_cons_of_mem _ h4⟩
         have hmap' : (((k, M.faceStep^[k] f, q) :: acc).map fun t => t.2.2) = q :: seen := by
           simp [hmap]
         have hpw' : (((k, M.faceStep^[k] f, q) :: acc).map fun t => t.1).Pairwise (· > ·) := by
@@ -227,17 +227,17 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
           obtain ⟨t, ht, rfl⟩ := List.mem_map.mp ha
           exact (hacc t ht).1
         have hrec := ih (k + 1) (q :: seen) ((k, M.faceStep^[k] f, q) :: acc) hnd' hsub' hacc' hmap' hpw'
-        refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by omega, h2, h3, h4⟩,
+        refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by wr_omega, h2, h3, h4⟩,
           hrec.2.1, hrec.2.2.1, fun p hp hpre => hrec.2.2.2 p hp ?_⟩
         rcases hpre with hs | ⟨j, hkj, hjlt, hjlab⟩
         · exact Or.inl (List.mem_cons_of_mem _ hs)
         · by_cases hjk : j = k
           · subst hjk; rw [hlab] at hjlab; cases hjlab; exact Or.inl (List.mem_cons_self ..)
-          · exact Or.inr ⟨j, by omega, by omega, hjlab⟩
+          · exact Or.inr ⟨j, by wr_omega, by wr_omega, hjlab⟩
       · rw [ite_eq_right hcond]
         have hrec := ih (k + 1) seen acc hnd hsub
-          (fun t ht => let ⟨h1, h2, h3, h4⟩ := hacc t ht; ⟨by omega, h2, h3, h4⟩) hmap hpw
-        refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by omega, h2, h3, h4⟩,
+          (fun t ht => let ⟨h1, h2, h3, h4⟩ := hacc t ht; ⟨by wr_omega, h2, h3, h4⟩) hmap hpw
+        refine ⟨fun t ht => let ⟨h1, h2, h3, h4⟩ := hrec.1 t ht; ⟨by wr_omega, h2, h3, h4⟩,
           hrec.2.1, hrec.2.2.1, fun p hp hpre => hrec.2.2.2 p hp ?_⟩
         rcases hpre with hs | ⟨j, hkj, hjlt, hjlab⟩
         · exact Or.inl hs
@@ -246,7 +246,7 @@ private lemma scanFaceOrbitAux_inv (M : NodeMap) (f : Fin M.F) (ports : List ℕ
             have hq_seen : q ∈ seen := by
               by_contra hns; exact hcond ⟨hp, hns⟩
             exact Or.inl hq_seen
-          · exact Or.inr ⟨j, by omega, by omega, hjlab⟩
+          · exact Or.inr ⟨j, by wr_omega, by wr_omega, hjlab⟩
 
 /-- **Specification of `scanFaceCornersDet`:** whenever `ports.Nodup` and `M.AppearsAround f ports`,
 `scanFaceCornersDet M f ports` returns `ports.length` triples `(k, flag, port)` with strictly
@@ -282,7 +282,7 @@ theorem scanFaceCornersDet_spec {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} {po
         hfx.trans (M.toMap.sameFace_faceStep_iterate x _)
       obtain ⟨k, hk, hklab⟩ := exists_orbit_lab_of_sameFace hM hsf_p
       have hlabp : M.lab (M.faceStep^[k] f) = some ports[idx] := hklab.trans (hlab ⟨idx, hidx⟩)
-      exact hinv.2.2.2 ports[idx] (List.getElem_mem hidx) (Or.inr ⟨k, Nat.zero_le k, by omega, hlabp⟩)
+      exact hinv.2.2.2 ports[idx] (List.getElem_mem hidx) (Or.inr ⟨k, Nat.zero_le k, by wr_omega, hlabp⟩)
   have hlen : (scanFaceOrbitAux M ports (M.faceLength f) (M.faceStep^[0] f) 0 [] []).length = ports.length := by
     have hperm : ((scanFaceOrbitAux M ports (M.faceLength f) (M.faceStep^[0] f) 0 [] []).map (fun t => t.2.2)).Perm ports :=
       (List.perm_ext_iff_of_nodup hinv.2.1 hnd).mpr hmem_iff
@@ -290,7 +290,7 @@ theorem scanFaceCornersDet_spec {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} {po
     simpa using this
   refine ⟨hlen, fun t ht => ?_, hinv.2.1, hmem_iff, hinv.2.2.1⟩
   obtain ⟨h1, h2, h3, h4⟩ := hinv.1 t ht
-  exact ⟨by omega, h2, h3, h4⟩
+  exact ⟨by wr_omega, h2, h3, h4⟩
 
 end
 
@@ -443,11 +443,11 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
               rw [show M.toMap.newFlag1 = M₁.t0 M.toMap.newFlag0 from M.toMap.extT0_new0.symm]
               exact (M₁.toMap.sameEdge_t0 _).symm
             · simp [ch, huv.symm, M₁.toMap.sameEdge_refl]
-          tri_boundary := fun h => by omega
-          tri_t2_ne := fun h => by omega }
+          tri_boundary := fun h => by wr_omega
+          tri_t2_ne := fun h => by wr_omega }
         dsimp only
         rw [hdef, ← hM₁_def]
-        refine ⟨by dsimp [M₁, BM₁, BM, BaseMap.addEdge, Map.addEdge]; omega, ref,
+        refine ⟨by dsimp [M₁, BM₁, BM, BaseMap.addEdge, Map.addEdge]; wr_omega, ref,
           hV₁, Map.eulerChar_addEdge hC hx₀x₁ hne₀₁,
           Map.isOrientable_addEdge_iff hC hx₀x₁ hne₀₁,
           BaseMap.addEdge_isNode_iff BM x₀ x₁,
@@ -463,7 +463,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
             fun ω hω => BaseMap.addEdge_appearsAround_untouched (M := BM) hC hx₀x₁ (fun h => hu (hfx₀.trans h)) hω,
             (map_addEdge_not_sameFace_new_untouched' hC hx₀x₁ hne₀₁ (fun h => hu (hfx₀.trans h))).1,
             (map_addEdge_not_sameFace_new_untouched' hC hx₀x₁ hne₀₁ (fun h => hu (hfx₀.trans h))).2⟩,
-          ⟨fun _ => ⟨rfl, rfl⟩, fun h => by omega, fun h _ => (h h2).elim, fun a _ b _ _ => by
+          ⟨fun _ => ⟨rfl, rfl⟩, fun h => by wr_omega, fun h _ => (h h2).elim, fun a _ b _ _ => by
             have htab0 : (nodeMapLabTable M₁).getD M.F 0 = t0.2.2 := by
               have h := nodeMapLabTable_getD M₁ M.toMap.newFlag0
               rw [hlab0] at h; exact h
@@ -503,11 +503,11 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         let k₁ := t1.1 - t0.1
         let k₂ := t2.1 - t1.1
         let k₃ := M.faceLength x₀ - (t2.1 - t0.1)
-        have hk₁_lt : k₁ < M.faceLength x₀ := by dsimp only [k₁]; omega
+        have hk₁_lt : k₁ < M.faceLength x₀ := by dsimp only [k₁]; wr_omega
         have hk₁_eq : M.faceStep^[k₁] x₀ = x₁ := by
           dsimp only [k₁]; rw [hx₀, hx₁, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hp01)]
         have hk₁₂_eq : M.faceStep^[k₁ + k₂] x₀ = x₂ := by
-          dsimp only [k₁, k₂]; rw [hx₀, hx₂, ← Function.iterate_add_apply]; congr 1; omega
+          dsimp only [k₁, k₂]; rw [hx₀, hx₂, ← Function.iterate_add_apply]; congr 1; wr_omega
         have hx₀x₁ : M.SameFaceOrbit x₀ x₁ := ⟨k₁, hk₁_eq⟩
         have hne₀₁ : x₀ ≠ x₁ := fun h => huv (Option.some.inj (hlab₀.symm.trans (h ▸ hlab₁)))
         let BM₁ := BM.addEdge x₀ x₁
@@ -522,16 +522,16 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         have hfl1 : M₁.faceLength y₁ = M.faceLength x₀ - k₁ + 1 :=
           (Map.faceLength_addEdge hC hx₀x₁ hne₀₁ hk₁_lt hk₁_eq).2
         have hy₁_to_y₂ : M₁.faceStep^[k₂] y₁ = y₂ := by
-          have h := hright1.1 k₂ (by dsimp only [k₁, k₂]; omega); simpa only [M₁, BM₁, BM, y₁, y₂, hk₁₂_eq] using h
+          have h := hright1.1 k₂ (by dsimp only [k₁, k₂]; wr_omega); simpa only [M₁, BM₁, BM, y₁, y₂, hk₁₂_eq] using h
         have hy₁_to_y₀ : M₁.faceStep^[k₂ + k₃] y₁ = y₀ := by
-          have heq : k₂ + k₃ = M.faceLength x₀ - k₁ := by dsimp only [k₁, k₂, k₃]; omega
+          have heq : k₂ + k₃ = M.faceLength x₀ - k₁ := by dsimp only [k₁, k₂, k₃]; wr_omega
           rw [heq]; exact hright1.2
         have hlab1_y₁ : M₁.lab y₁ = some v := (nodeMap_addEdge_lab_old M x₀ x₁ x₁).trans hlab₁
         have hlab1_y₂ : M₁.lab y₂ = some w := (nodeMap_addEdge_lab_old M x₀ x₁ x₂).trans hlab₂
         have hlab1_y₀ : M₁.lab y₀ = some u := (nodeMap_addEdge_lab_new2 M x₀ x₁).trans hlab₀
         have hy₁y₂ : M₁.SameFaceOrbit y₁ y₂ := ⟨k₂, hy₁_to_y₂⟩
         have hne1_y₁y₂ : y₁ ≠ y₂ := fun h => hvw (Option.some.inj (hlab1_y₁.symm.trans (h ▸ hlab1_y₂)))
-        have hk₂_lt1 : k₂ < M₁.faceLength y₁ := by rw [hfl1]; dsimp only [k₁, k₂]; omega
+        have hk₂_lt1 : k₂ < M₁.faceLength y₁ := by rw [hfl1]; dsimp only [k₁, k₂]; wr_omega
         let BM₂ := BM₁.addEdge y₁ y₂
         have hBM₂ : BM₂.IsValid := BaseMap.addEdge_isValid hBM₁ hy₁y₂ hne1_y₁y₂
         let M₂ := BM₂.toNodeMap
@@ -543,16 +543,16 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         have hfl2 : M₂.faceLength z₂ = M₁.faceLength y₁ - k₂ + 1 :=
           (Map.faceLength_addEdge hC₁ hy₁y₂ hne1_y₁y₂ hk₂_lt1 hy₁_to_y₂).2
         have hz₂_to_z₀ : M₂.faceStep^[k₃] z₂ = z₀ := by
-          have h := hright2.1 k₃ (by rw [hfl1]; dsimp only [k₁, k₂, k₃]; omega)
+          have h := hright2.1 k₃ (by rw [hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega)
           simpa only [M₂, BM₂, z₂, z₀, hy₁_to_y₀] using h
         have hz₂_to_n2 : M₂.faceStep^[k₃ + 1] z₂ = M₁.toMap.newFlag2 := by
-          have heq : k₃ + 1 = M₁.faceLength y₁ - k₂ := by rw [hfl1]; dsimp only [k₁, k₂, k₃]; omega
+          have heq : k₃ + 1 = M₁.faceLength y₁ - k₂ := by rw [hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega
           rw [heq]; exact hright2.2
         have hlab2_z₂ : M₂.lab z₂ = some w := (nodeMap_addEdge_lab_old M₁ y₁ y₂ y₂).trans hlab1_y₂
         have hlab2_z₀ : M₂.lab z₀ = some u := (nodeMap_addEdge_lab_old M₁ y₁ y₂ y₀).trans hlab1_y₀
         have hz₂z₀ : M₂.SameFaceOrbit z₂ z₀ := ⟨k₃, hz₂_to_z₀⟩
         have hne2_z₂z₀ : z₂ ≠ z₀ := fun h => huw.symm (Option.some.inj (hlab2_z₂.symm.trans (h ▸ hlab2_z₀)))
-        have hk₃_lt2 : k₃ < M₂.faceLength z₂ := by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; omega
+        have hk₃_lt2 : k₃ < M₂.faceLength z₂ := by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega
         let BM₃ := BM₂.addEdge z₂ z₀
         have hBM₃ : BM₃.IsValid := BaseMap.addEdge_isValid hBM₂ hz₂z₀ hne2_z₂z₀
         let M₃ := BM₃.toNodeMap
@@ -567,15 +567,15 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         have hfl3 : M₃.faceLength (M₂.toMap.oldFlag z₀) = 3 := by
           have h := (Map.faceLength_addEdge hC₂ hz₂z₀ hne2_z₂z₀ hk₃_lt2 hz₂_to_z₀).2
           change M₃.faceLength (M₂.toMap.oldFlag z₀) = M₂.faceLength z₂ - k₃ + 1 at h
-          rw [hfl2, hfl1] at h; dsimp only [k₁, k₂, k₃] at h ⊢; omega
+          rw [hfl2, hfl1] at h; dsimp only [k₁, k₂, k₃] at h ⊢; wr_omega
         let t_uv : Fin M₃.F := M₂.toMap.oldFlag z₀
         let t_vw : Fin M₃.F := M₂.toMap.oldFlag M₁.toMap.newFlag2
         let t_wu : Fin M₃.F := M₂.toMap.newFlag2
         have htri_step1 : M₃.faceStep^[1] t_uv = t_vw := by
-          have h := hright3.1 1 (by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; omega)
+          have h := hright3.1 1 (by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega)
           simpa only [M₃, BM₃, t_uv, t_vw, hz₂_to_n2] using h
         have htri_step2 : M₃.faceStep^[2] t_uv = t_wu := by
-          have heq : 2 = M₂.faceLength z₂ - k₃ := by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; omega
+          have heq : 2 = M₂.faceLength z₂ - k₃ := by rw [hfl2, hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega
           rw [heq]; exact hright3.2
         have hsf_vw : M₃.SameFace t_vw t_uv := by rw [← htri_step1]; exact (M₃.toMap.sameFace_faceStep_iterate t_uv 1).symm
         have hsf_wu : M₃.SameFace t_wu t_uv := by rw [← htri_step2]; exact (M₃.toMap.sameFace_faceStep_iterate t_uv 2).symm
@@ -643,7 +643,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
           rcases hC₃.sameFace_iff_orbits.mp hz.symm with horb | horb
           · obtain ⟨r, hr, rfl⟩ := hC₃.exists_lt_faceLength_of_sameFaceOrbit horb
             rw [hfl3] at hr
-            have : r = 0 ∨ r = 1 ∨ r = 2 := by omega
+            have : r = 0 ∨ r = 1 ∨ r = 2 := by wr_omega
             rcases this with rfl | rfl | rfl
             · exact Or.inl (M₃.toMap.sameEdge_refl _)
             · rw [htri_step1]; exact Or.inr (Or.inl (M₃.toMap.sameEdge_refl _))
@@ -653,7 +653,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
             rw [hfl3] at hr
             have hzeq : z = M₃.t0 (M₃.faceStep^[r] t_uv) := by rw [hreq, hC₃.t0_t0]
             rw [hzeq]
-            have : r = 0 ∨ r = 1 ∨ r = 2 := by omega
+            have : r = 0 ∨ r = 1 ∨ r = 2 := by wr_omega
             rcases this with rfl | rfl | rfl
             · exact Or.inl (M₃.toMap.sameEdge_t0 _).symm
             · rw [htri_step1]; exact Or.inr (Or.inl (M₃.toMap.sameEdge_t0 _).symm)
@@ -662,7 +662,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
           if a = u then if b = v then t_uv else M₃.t0 t_wu
           else if a = v then if b = w then t_vw else M₃.t0 t_uv
           else if b = u then t_wu else M₃.t0 t_vw
-        have hF3 : M.F ≤ M₃.F := by dsimp [M₃, M₂, M₁, BM₃, BM₂, BM₁, BM, BaseMap.addEdge, Map.addEdge]; omega
+        have hF3 : M.F ≤ M₃.F := by dsimp [M₃, M₂, M₁, BM₃, BM₂, BM₁, BM, BaseMap.addEdge, Map.addEdge]; wr_omega
         have hcast : ∀ z : Fin M.F, M₂.toMap.oldFlag (M₁.toMap.oldFlag (M.toMap.oldFlag z)) =
             ⟨z.1, Nat.lt_of_lt_of_le z.2 hF3⟩ := fun _ => rfl
         have hunt_step : ∀ z : Fin M.F, ¬ M.SameFace f z →
@@ -680,7 +680,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         let ref : CellRefinement M₃ c := {
           faceA := t_uv, faceB := t_uv, chord := ch
           faceB_eq_of_ne_two := fun _ => rfl
-          faceA_ne_faceB_of_two := fun h => by omega
+          faceA_ne_faceB_of_two := fun h => by wr_omega
           port_in_faceA := fun p hp => by
             rcases hmem3' p hp with rfl | rfl | rfl
             · exact ⟨t_uv, M₃.toMap.sameFace_refl _, hlab_tuv⟩
@@ -713,7 +713,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
             · simp [ch, huv'.symm]; exact hsf_vw
             · simp [ch, huw'.symm, hvw'.symm]; exact hsf_wu
             · simp [ch, huw'.symm, hvw'.symm, huv'.symm]; exact (M₃.toMap.sameFace_t0 t_vw).symm.trans hsf_vw
-          chord_t2_faceB_of_two := fun h => by omega
+          chord_t2_faceB_of_two := fun h => by wr_omega
           chord_sameEdge_iff := fun a ha b hb hab a' ha' b' hb' hab' =>
             threeChord_sameEdge_iff' t_uv t_vw t_wu hne_uv_vw hne_uv_wu hne_vw_wu
               huv' huw' hvw' (hmem3' a ha) (hmem3' b hb) hab (hmem3' a' ha') (hmem3' b' hb') hab'
@@ -801,7 +801,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
                   (BaseMap.addEdge_appearsAround_untouched (M := BM₁) hC₁ hy₁y₂ h1
                     (BaseMap.addEdge_appearsAround_untouched (M := BM) hC hx₀x₁ h0 hω)),
               hne_unt, hne_unt⟩,
-          ⟨fun h => by omega, fun _ => rfl, fun _ h => (h h3).elim, fun a _ b _ _ => by
+          ⟨fun h => by wr_omega, fun _ => rfl, fun _ h => (h h3).elim, fun a _ b _ _ => by
             have htuv_val : t_uv.1 = M.F + 2 := rfl
             have htvw_val : t_vw.1 = M.F + 6 := rfl
             have htwu_val : t_wu.1 = M.F + 10 := rfl
@@ -835,14 +835,14 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
             split_ifs <;> simp only [htuv_val, htvw_val, htwu_val, htuv0_val, htvw0_val, htwu0_val]⟩⟩
       · simp [hres_eq] at hres_len
   · -- 0 or 1 terminal: unchanged map.
-    have hle1 : c.ports.length ≤ 1 := by omega
+    have hle1 : c.ports.length ≤ 1 := by wr_omega
     have hdef : refineCellDet M c = M := by
       unfold refineCellDet
       rw [dite_eq_right (fun h => h23 h.2)]
     let ref : CellRefinement M c := {
       faceA := f, faceB := f, chord := fun _ _ => f
       faceB_eq_of_ne_two := fun _ => rfl
-      faceA_ne_faceB_of_two := fun h => by omega
+      faceA_ne_faceB_of_two := fun h => by wr_omega
       port_in_faceA := fun p hp => by
         obtain ⟨x, hfx, pos, _, _, hlab⟩ := happ
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
@@ -862,14 +862,14 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         · simp [hc] at ha hb; exact (hab (ha.trans hb.symm)).elim
         · simp [hc] at hle1
       chord_sameFace_faceA := fun _ _ _ _ _ => M.toMap.sameFace_refl f
-      chord_t2_faceB_of_two := fun h => by omega
+      chord_t2_faceB_of_two := fun h => by wr_omega
       chord_sameEdge_iff := fun a ha b hb hab => by
         rcases hc : c.ports with _ | ⟨x, _ | _⟩
         · simp [hc] at ha
         · simp [hc] at ha hb; exact (hab (ha.trans hb.symm)).elim
         · simp [hc] at hle1
-      tri_boundary := fun h => by omega
-      tri_t2_ne := fun h => by omega }
+      tri_boundary := fun h => by wr_omega
+      tri_t2_ne := fun h => by wr_omega }
     dsimp only
     rw [hdef]
     refine ⟨le_rfl, ref, hM, rfl, Iff.rfl, fun _ => Iff.rfl, fun _ => rfl, fun _ => rfl, fun _ => rfl,
@@ -880,7 +880,7 @@ theorem refineCellDet_closed {M : NodeMap} (hM : M.IsValid) {c : Cell}
         · simp [hc] at ha hb; exact (hab (ha.trans hb.symm)).elim
         · simp [hc] at hle1,
       fun u hu => ⟨fun _ => Iff.rfl, rfl, fun z hz => ⟨z, rfl, hz⟩, fun _ h => h, hu, hu⟩,
-      ⟨fun h => by omega, fun h => by omega, fun _ _ => rfl, fun a ha b hb hab => by
+      ⟨fun h => by wr_omega, fun h => by wr_omega, fun _ _ => rfl, fun a ha b hb hab => by
         rcases hc : c.ports with _ | ⟨x, _ | _⟩
         · simp [hc] at ha
         · simp [hc] at ha hb; exact (hab (ha.trans hb.symm)).elim
@@ -949,7 +949,7 @@ private lemma diskRefineChord_congr_lab {M₁ M₂ : NodeMap} (hF : M₁.F ≤ M
     · have hlt := h3 hc3
       have h32 : (3 = 2) = False := by decide
       simp only [hc3, h32, ↓reduceIte,
-        hget (b + 2) (by omega), hget (b + 6) (by omega), hget (b + 10) (by omega)]
+        hget (b + 2) (by wr_omega), hget (b + 6) (by wr_omega), hget (b + 10) (by wr_omega)]
     · simp only [hc2, hc3, ↓reduceIte]
 
 private lemma refineCellDet_F_ge {M : NodeMap} (hM : M.IsValid) {c : Cell}
@@ -1136,8 +1136,8 @@ theorem refineCellsListDet_closed {M : NodeMap} (hM : M.IsValid) (cs : List Cell
           diskRefineChord (refineCellsListDet M₁ rest) [c] (fun _ => M.F) 0 a b
         rw [hclosed1.2.2.2 a ha b hb hab, ← hs2_eq]
         exact diskRefineChord_congr_lab (M₁ := M₁) s2.hF s2.lab_old c M.F a b
-          (fun h2 => by have := hM₁_F.1 h2; dsimp only [M₁]; omega)
-          (fun h3 => by have := hM₁_F.2 h3; dsimp only [M₁]; omega))
+          (fun h2 => by have := hM₁_F.1 h2; dsimp only [M₁]; wr_omega)
+          (fun h3 => by have := hM₁_F.2 h3; dsimp only [M₁]; wr_omega))
         (fun k' => hs2_closed k') k⟩
 
 /-- **Deterministic multi-cell refinement theorem:** folding `refineCellDet` over `cs` produces

@@ -53,7 +53,7 @@ lemma refReach_card_le {V : Type*} [Fintype V] [DecidableEq V] {G : SimpleGraph 
   have h2 : (exploration G VG D T X).card ≤ (exploration G VG D T X \ T).card + T.card :=
     Finset.card_le_card_sdiff_add_card
   have h3 := Finset.card_union_le (exploration G VG D T X \ T) (blockages G VG D T X)
-  omega
+  wr_omega
 
 /-- The lists `EV` and `BV` of the graft, and the set of the nodes that the search reaches, have
 at most `2 |F'| + |W| + 1`, `|F'| + |W| + 1` and `2 |F'| + |W| + 1` elements, for the explored part
@@ -80,7 +80,7 @@ lemma refGraftPre_card_le {g : RefGraftIn} (hp : RefGraftPre g) :
     exact hp.BV_mem y
   rw [← List.toFinset_card_of_nodup hp.EV_nodup, ← List.toFinset_card_of_nodup hp.BV_nodup, hEV,
     hBV, refDfsReach_eq]
-  omega
+  wr_omega
 
 /-! ## The work of one node -/
 
@@ -107,7 +107,7 @@ lemma refSizeFactor_parts_le (M k Q : ℕ) :
       1 ≤ refRefineNodeWork k Q ∧ refRefineNodeWork k Q ≤
         refRefineSizeFactor M k * refRefineNodeWork k Q ∧
       1 ≤ refRefineSizeFactor M k * refRefineNodeWork k Q := by
-  have hN : 1 ≤ refRefineNodeWork k Q := by unfold refRefineNodeWork; dsimp only; omega
+  have hN : 1 ≤ refRefineNodeWork k Q := by unfold refRefineNodeWork; dsimp only; wr_omega
   have hS : 1 ≤ refRefineSizeFactor M k := by
     unfold refRefineSizeFactor
     exact Nat.one_le_iff_ne_zero.mpr (by positivity)
@@ -122,7 +122,7 @@ each node of `W`. -/
 lemma refFront_closure_arith (w a b c t p e f : ℕ) :
     w * (a + b) + c + t + 1 ≤ (a + b + c + t + p + e + f + 1) * (w + 1) := by
   ring_nf
-  omega
+  wr_omega
 
 /-- The front costs at most `32` times the work of one node, for each node of `W` and one more. -/
 lemma refFrontCost_le (dF : RefClosurePhaseIn) (Q : ℕ) :
@@ -132,7 +132,7 @@ lemma refFrontCost_le (dF : RefClosurePhaseIn) (Q : ℕ) :
   have hcl : refClosurePhaseCost dF ≤ refRefineNodeWork dF.k Q * (dF.Wl.length + 1) := by
     unfold refClosurePhaseCost refRefineNodeWork
     exact refFront_closure_arith _ _ _ _ _ _ _ _
-  have hL1 : 1 ≤ dynEllAut dF.k := by unfold dynEllAut; omega
+  have hL1 : 1 ≤ dynEllAut dF.k := by unfold dynEllAut; wr_omega
   have htor : refFrontTorsoCost dF.M dF.k dF.Wl.length ≤ 28 * ((dF.M + 1) *
       (refFrontMv dF.k + 1) ^ 2 * (dynEllAut dF.k + 2) ^ 2 * dynEllAut dF.k ^ 2 *
         (dF.Wl.length + 1)) := by
@@ -147,13 +147,13 @@ lemma refFrontCost_le (dF : RefClosurePhaseIn) (Q : ℕ) :
     generalize dynEllAut dF.k = L at hL1 hT ⊢
     generalize dF.Wl.length = w at hT ⊢
     generalize dF.M = M at hT ⊢
-    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
+    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
     have h2 : 3 * w * (Mv * Mv + 1) + (M + 1) * (8 * ((L0 + 1) * (L0 + 1))) *
         (3 * w * (Mv * Mv) + 3 * w * Mv + 2) + 1 ≤
         28 * ((M + 1) * (Mv + 1) ^ 2 * (L0 + 1 + 2) ^ 2 * (L0 + 1) ^ 2 * (w + 1)) := by
       ring_nf
-      omega
-    omega
+      wr_omega
+    wr_omega
   have hpref : refFrontPrefCost dF.k dF.Wl.length ≤ 3 * ((dF.M + 1) *
       (refFrontMv dF.k + 1) ^ 2 * (dynEllAut dF.k + 2) ^ 2 * dynEllAut dF.k ^ 2 *
         (dF.Wl.length + 1)) := by
@@ -163,13 +163,13 @@ lemma refFrontCost_le (dF : RefClosurePhaseIn) (Q : ℕ) :
     generalize dynEllAut dF.k = L at hL1 ⊢
     generalize dF.Wl.length = w
     generalize dF.M = M
-    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
+    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
     ring_nf
-    omega
+    wr_omega
   have e1 := Nat.mul_le_mul_right (dF.Wl.length + 1) hX
   have e2 := Nat.mul_le_mul_right (dF.Wl.length + 1) hN
   unfold refFrontCost
-  omega
+  wr_omega
 
 /-! ## The middle -/
 
@@ -177,11 +177,11 @@ lemma refFrontCost_le (dF : RefClosurePhaseIn) (Q : ℕ) :
 `|X| ≤ 3 |W| Mv`, so at most `42 (M + 1) (Mv + 1) (|W| + 1)`. -/
 lemma refMs_le_unit {M Mv ms w x : ℕ} (hms : ms ≤ 14 * M * (x + 1)) (hx : x ≤ 3 * w * Mv) :
     ms ≤ 42 * ((M + 1) * (Mv + 1) * (w + 1)) := by
-  have h1 : 14 * M * (x + 1) ≤ 14 * M * (3 * w * Mv + 1) := Nat.mul_le_mul_left _ (by omega)
+  have h1 : 14 * M * (x + 1) ≤ 14 * M * (3 * w * Mv + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   have h2 : 14 * M * (3 * w * Mv + 1) ≤ 42 * ((M + 1) * (Mv + 1) * (w + 1)) := by
     ring_nf
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-- An arithmetic step of `refMidCost_le`: the expansion works on `2 ^ B` nodes of `D_X` for each
 of the `ms ≤ 42 A t` nodes of the lean decomposition, with `A = (M + 1) (Mv + 1)`. -/
@@ -193,23 +193,23 @@ lemma refMid_expand_arith {M Mv L P P1 t ms : ℕ} (hL : 1 ≤ L) (hP : 1 ≤ P)
     (M + 1) * (Mv + 1) * (Mv + 1) * (L + 2) ^ 2 * L ^ 2 by ring]
   have hA : 1 ≤ (M + 1) * (Mv + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
   generalize (M + 1) * (Mv + 1) = A at hA hms ⊢
-  have ha : 1 ≤ Mv + 1 := by omega
+  have ha : 1 ≤ Mv + 1 := by wr_omega
   generalize Mv + 1 = a at ha ⊢
   have h1 : ms * (L * L + 1) + ms * (P1 * (L + 1) + 1) ≤
       42 * (A * t) * (L * L + 1) + 42 * (A * t) * (P * (L + 1) + 1) := by
     gcongr
-  obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
-  obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by omega⟩
-  obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by omega⟩
-  obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by omega⟩
-  obtain ⟨t0, rfl⟩ : ∃ t0, t = t0 + 1 := ⟨t - 1, by omega⟩
+  obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
+  obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by wr_omega⟩
+  obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by wr_omega⟩
+  obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by wr_omega⟩
+  obtain ⟨t0, rfl⟩ : ∃ t0, t = t0 + 1 := ⟨t - 1, by wr_omega⟩
   have h2 : 42 * ((A0 + 1) * (t0 + 1)) * ((L0 + 1) * (L0 + 1) + 1) +
         42 * ((A0 + 1) * (t0 + 1)) * ((P0 + 1) * (L0 + 1 + 1) + 1) ≤
       11 * (4 * (P0 + 1) * ((A0 + 1) * (a0 + 1) * (L0 + 1 + 2) ^ 2 * (L0 + 1) ^ 2) *
         (t0 + 1)) := by
     ring_nf
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-- The middle costs at most `17` times the work of one node, for each node of `W` and of the
 explored part `F'` and one more. -/
@@ -225,13 +225,13 @@ lemma refMidCost_le (dM : RefMidIn) (Q : ℕ) {w F x : ℕ} (hbs : dM.bs = dynEl
       refRefineNodeWork dM.d.k Q := by
     unfold refRefineNodeWork
     dsimp only
-    omega
+    wr_omega
   -- The expansion: each node of the lean decomposition has `2 ^ B` nodes in `D_X`.
   have hexp : refMidExpandCost dM ≤
       11 * (refRefineSizeFactor dM.d.M dM.d.k * (w + 1)) + 1 := by
     unfold refMidExpandCost
     rw [hbs, refSizeFactor_eq, show dynBagCap dM.d.k = dynEllAut dM.d.k + 1 from rfl]
-    exact refMid_expand_arith (by unfold dynEllAut; omega) Nat.one_le_two_pow (by omega)
+    exact refMid_expand_arith (by unfold dynEllAut; wr_omega) Nat.one_le_two_pow (by wr_omega)
       (Nat.sub_le _ _) (refMs_le_unit hms hx)
   -- The search: the work of one node for each node that it reaches, and the appendices.
   have hdfs : refMidDfsCost dM ≤ 2 * (refRefineNodeWork dM.d.k Q * (F + w + 1)) + 3 * w + 1 := by
@@ -241,17 +241,17 @@ lemma refMidCost_le (dM : RefMidIn) (Q : ℕ) {w F x : ℕ} (hbs : dM.bs = dynEl
         2 * (refRefineNodeWork dM.d.k Q * (F + w + 1)) := by
       rw [show 2 * (refRefineNodeWork dM.d.k Q * (F + w + 1)) =
         (2 * F + 2 * w + 2) * refRefineNodeWork dM.d.k Q by ring]
-      exact Nat.mul_le_mul_right _ (by omega)
-    omega
+      exact Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   -- The two parts together.
   generalize refRefineSizeFactor dM.d.M dM.d.k = S at hN hU1 hexp ⊢
   generalize refRefineNodeWork dM.d.k Q = N at hN1 hN hU1 hdfs ⊢
   have e1 : S * (w + 1) ≤ S * N * (F + w + 1) :=
-    Nat.mul_le_mul (Nat.le_mul_of_pos_right _ hN1) (by omega)
+    Nat.mul_le_mul (Nat.le_mul_of_pos_right _ hN1) (by wr_omega)
   have e2 : N * (F + w + 1) ≤ S * N * (F + w + 1) := Nat.mul_le_mul_right _ hN
   have e3 : F + w + 1 ≤ S * N * (F + w + 1) := Nat.le_mul_of_pos_left _ hU1
   unfold refMidCost
-  omega
+  wr_omega
 
 /-! ## The back -/
 
@@ -265,30 +265,30 @@ lemma refBack_graft_arith {M Mv L P w F e mX ms : ℕ} (hL : 1 ≤ L) (hP : 1 �
   rw [show (M + 1) * (Mv + 1) ^ 2 * (L + 2) ^ 2 * L ^ 2 =
     (M + 1) * (Mv + 1) * (Mv + 1) * (L + 2) ^ 2 * L ^ 2 by ring]
   have hms' : ms ≤ 42 * ((M + 1) * (Mv + 1) * (F + w + 1)) :=
-    le_trans hms (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega)))
-  have hwe : w + e ≤ 2 * (F + w + 1) := by omega
-  have hT : 1 ≤ F + w + 1 := by omega
+    le_trans hms (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by wr_omega)))
+  have hwe : w + e ≤ 2 * (F + w + 1) := by wr_omega
+  have hT : 1 ≤ F + w + 1 := by wr_omega
   have hA : 1 ≤ (M + 1) * (Mv + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
   generalize (M + 1) * (Mv + 1) = A at hA hms' ⊢
-  have ha : 1 ≤ Mv + 1 := by omega
+  have ha : 1 ≤ Mv + 1 := by wr_omega
   generalize Mv + 1 = a at ha ⊢
   generalize F + w + 1 = T at hms' hwe hT ⊢
   have h1 : (w + e + mX) * ((L + 1 + 1) * ((L + 1) * (L + 1) + 1)) + 1 ≤
       (2 * T + (P + 1) * (42 * (A * T))) * ((L + 1 + 1) * ((L + 1) * (L + 1) + 1)) + 1 := by
     have h := le_trans hmX (Nat.mul_le_mul_left (P + 1) hms')
-    exact Nat.add_le_add_right (Nat.mul_le_mul_right _ (by omega)) 1
-  obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
-  obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by omega⟩
-  obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by omega⟩
-  obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by omega⟩
-  obtain ⟨T0, rfl⟩ : ∃ T0, T = T0 + 1 := ⟨T - 1, by omega⟩
+    exact Nat.add_le_add_right (Nat.mul_le_mul_right _ (by wr_omega)) 1
+  obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
+  obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by wr_omega⟩
+  obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by wr_omega⟩
+  obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by wr_omega⟩
+  obtain ⟨T0, rfl⟩ : ∃ T0, T = T0 + 1 := ⟨T - 1, by wr_omega⟩
   have h2 : (2 * (T0 + 1) + (P0 + 1 + 1) * (42 * ((A0 + 1) * (T0 + 1)))) *
         ((L0 + 1 + 1 + 1) * ((L0 + 1 + 1) * (L0 + 1 + 1) + 1)) + 1 ≤
       40 * (4 * (P0 + 1) * ((A0 + 1) * (a0 + 1) * (L0 + 1 + 2) ^ 2 * (L0 + 1) ^ 2) *
         (T0 + 1)) := by
     ring_nf
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-- An arithmetic step of `refBackCost_le`: a rebuild works on at most `refBackLen` nodes, with
 at most `N + L + 2` steps for each, for the work `N ≥ 1` of one node. -/
@@ -300,12 +300,12 @@ lemma refBack_rebuild_arith {M Mv L P N w F e mX ms c : ℕ} (hL : 1 ≤ L) (hP 
   rw [show (M + 1) * (Mv + 1) ^ 2 * (L + 2) ^ 2 * L ^ 2 =
     (M + 1) * (Mv + 1) * (Mv + 1) * (L + 2) ^ 2 * L ^ 2 by ring]
   have hms' : ms ≤ 42 * ((M + 1) * (Mv + 1) * (F + w + 1)) :=
-    le_trans hms (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega)))
-  have hwe : w + e ≤ 2 * (F + w + 1) := by omega
-  have hT : 1 ≤ F + w + 1 := by omega
+    le_trans hms (Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by wr_omega)))
+  have hwe : w + e ≤ 2 * (F + w + 1) := by wr_omega
+  have hT : 1 ≤ F + w + 1 := by wr_omega
   have hA : 1 ≤ (M + 1) * (Mv + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
   generalize (M + 1) * (Mv + 1) = A at hA hms' ⊢
-  have ha : 1 ≤ Mv + 1 := by omega
+  have ha : 1 ≤ Mv + 1 := by wr_omega
   generalize Mv + 1 = a at ha ⊢
   generalize w + e = u at hwe ⊢
   generalize F + w + 1 = T at hms' hwe hT ⊢
@@ -319,19 +319,19 @@ lemma refBack_rebuild_arith {M Mv L P N w F e mX ms c : ℕ} (hL : 1 ≤ L) (hP 
     have h4 : ((P + 1) * (42 * A) + (2 * (L + 1) + 2) * 2 + 2) * T =
         (P + 1) * (42 * A) * T + (2 * (L + 1) + 2) * (2 * T) + 2 * T := by ring
     rw [h4]
-    omega
+    wr_omega
   have hpoly : ((P + 1) * (42 * A) + (2 * (L + 1) + 2) * 2 + 2) * (N + L + 2) + 1 ≤
       23 * (4 * P * (A * a * (L + 2) ^ 2 * L ^ 2) * N) := by
-    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
-    obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by omega⟩
-    obtain ⟨N0, rfl⟩ : ∃ N0, N = N0 + 1 := ⟨N - 1, by omega⟩
-    obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by omega⟩
-    obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by omega⟩
+    obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
+    obtain ⟨P0, rfl⟩ : ∃ P0, P = P0 + 1 := ⟨P - 1, by wr_omega⟩
+    obtain ⟨N0, rfl⟩ : ∃ N0, N = N0 + 1 := ⟨N - 1, by wr_omega⟩
+    obtain ⟨A0, rfl⟩ : ∃ A0, A = A0 + 1 := ⟨A - 1, by wr_omega⟩
+    obtain ⟨a0, rfl⟩ : ∃ a0, a = a0 + 1 := ⟨a - 1, by wr_omega⟩
     ring_nf
-    omega
+    wr_omega
   calc (mX + (2 * (L + 1) + 2) * u + 2) * (c + L + 2) + 1
       ≤ ((P + 1) * (42 * A) + (2 * (L + 1) + 2) * 2 + 2) * T * (N + L + 2) + T :=
-        Nat.add_le_add (Nat.mul_le_mul e1 (by omega)) hT
+        Nat.add_le_add (Nat.mul_le_mul e1 (by wr_omega)) hT
     _ = T * (((P + 1) * (42 * A) + (2 * (L + 1) + 2) * 2 + 2) * (N + L + 2) + 1) := by ring
     _ ≤ T * (23 * (4 * P * (A * a * (L + 2) ^ 2 * L ^ 2) * N)) := Nat.mul_le_mul_left _ hpoly
     _ = 23 * (4 * P * (A * a * (L + 2) ^ 2 * L ^ 2) * N * T) := by ring
@@ -350,20 +350,20 @@ lemma refBackCost_le (dB : RefBackIn) (Kg K₁ K₂ : ℕ) {M w F x ms : ℕ}
   obtain ⟨hX, hN1, hN, hU1⟩ := refSizeFactor_parts_le M dB.g.k
     (witnessDTA (dynEllAut dB.g.k) dB.numColors dB.φ).numStates
   have hms' := refMs_le_unit hms hx
-  have hL1 : 1 ≤ dynEllAut dB.g.k := by unfold dynEllAut; omega
+  have hL1 : 1 ≤ dynEllAut dB.g.k := by unfold dynEllAut; wr_omega
   have hP : 1 ≤ 2 ^ dynBagCap dB.g.k := Nat.one_le_two_pow
   have hmX' : dB.g.mX ≤ (2 ^ dynBagCap dB.g.k + 1) * ms := by rwa [refExpandCap_eq] at hmX
   have hcl : clEvalCost (leanSmallClosureC dB.g.k) (dynEllAut dB.g.k) ≤
       refRefineNodeWork dB.g.k (witnessDTA (dynEllAut dB.g.k) dB.numColors dB.φ).numStates := by
     unfold refRefineNodeWork
     dsimp only
-    omega
+    wr_omega
   have hwit : witEvalCost (dynEllAut dB.g.k)
       (witnessDTA (dynEllAut dB.g.k) dB.numColors dB.φ).numStates ≤
       refRefineNodeWork dB.g.k (witnessDTA (dynEllAut dB.g.k) dB.numColors dB.φ).numStates := by
     unfold refRefineNodeWork
     dsimp only
-    omega
+    wr_omega
   have hgr := refBack_graft_arith hL1 hP hEV hmX' hms'
   have hr1 := refBack_rebuild_arith hL1 hP hN1 hcl hEV hmX' hms'
   have hr2 := refBack_rebuild_arith hL1 hP hN1 hwit hEV hmX' hms'
@@ -375,11 +375,11 @@ lemma refBackCost_le (dB : RefBackIn) (Kg K₁ K₂ : ℕ) {M w F x ms : ℕ}
         (dynEllAut dB.g.k + 2) ^ 2 * dynEllAut dB.g.k ^ 2 * (F + w + 1)) := by
       generalize refFrontMv dB.g.k = Mv
       generalize dynEllAut dB.g.k = L at hL1 ⊢
-      obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by omega⟩
+      obtain ⟨L0, rfl⟩ : ∃ L0, L = L0 + 1 := ⟨L - 1, by wr_omega⟩
       ring_nf
-      omega
+      wr_omega
     have h2 := Nat.mul_le_mul_right (F + w + 1) hX
-    omega
+    wr_omega
   unfold refBackCost refGraftCost RefGraftIn.size refBackLen
   rw [hW, hxv]
   generalize refRefineSizeFactor M dB.g.k = S at hU1 hgr hr1 hr2 hxS ⊢
@@ -401,7 +401,7 @@ lemma refBackCost_le (dB : RefBackIn) (Kg K₁ K₂ : ℕ) {M w F x ms : ℕ}
   rw [r2] at g2
   rw [r3] at g3
   rw [r4]
-  omega
+  wr_omega
 
 /-! ## The credits -/
 
@@ -453,13 +453,13 @@ theorem refCore_cost_le {K Kf Km Kg K₁ K₂ : ℕ} (hK : refCoreK Kf Km Kg K�
       K * (U * (tdPotential (leanDynWidth d.k) d.D.toRootedTD +
         (refPotSlack d.M d.k d.D.toRootedTD d.W.toFinset + d.W.length + 1))) := by
     rw [← Nat.mul_add, ← Nat.mul_add]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by omega))
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by wr_omega))
   have hwV : U * (d.W.length + 1) ≤ U * (F + d.W.length + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hTV : F + d.W.length + 1 ≤ U * (F + d.W.length + 1) := Nat.le_mul_of_pos_left _ hU1
   generalize U * (F + d.W.length + 1) = V at hc hf hm hb hwV hTV ⊢
   have f1 : Kf * refFrontCost dF ≤ 32 * (Kf * V) := by
-    calc Kf * refFrontCost dF ≤ Kf * (32 * V) := Nat.mul_le_mul_left _ (by omega)
+    calc Kf * refFrontCost dF ≤ Kf * (32 * V) := Nat.mul_le_mul_left _ (by wr_omega)
       _ = 32 * (Kf * V) := by ring
   have f2 : Km * refMidCost dM ≤ 17 * (Km * V) := by
     calc Km * refMidCost dM ≤ Km * (17 * V) := Nat.mul_le_mul_left _ hm
@@ -473,7 +473,7 @@ theorem refCore_cost_le {K Kf Km Kg K₁ K₂ : ℕ} (hK : refCoreK Kf Km Kg K�
       40 * (K₁ * V) + 40 * (K₂ * V) + 2000 * V := by
     unfold refCoreK
     ring
-  omega
+  wr_omega
 
 end RefCoreCost
 

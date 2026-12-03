@@ -32,7 +32,7 @@ open HGraph
 private lemma kwSelL_mem {B D : List ℕ} {t v : ℕ} (hD : D.length ≤ B.length) (hv : v ∈ kwSelL B D t) :
     v ∈ B := by
   obtain ⟨i, hi, -, rfl⟩ := mem_kwSelN.mp hv
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact List.getElem_mem _
 
 /-- A key `B` contains `inc(X) \ A`, so a part `Q` of it has at most `s - 1` vertices. -/
@@ -40,7 +40,7 @@ private lemma kwKey_verts {G : HGraph ℕ ℕ} {s k : ℕ} {A X Z B : Finset ℕ
     {Q : List ℕ} (hQ : Q.toFinset ⊆ kwInc G X A) : (G.edgeVerts Q.toFinset).card ≤ s - 1 := by
   have h1 := Finset.card_le_card (G.edgeVerts_mono (hQ.trans h.inc))
   have h2 := h.cand.2
-  omega
+  wr_omega
 
 /-- The two ends of one guess: `0`, with the best value at most `kwSum(B) + 1` for every key `B`
 of the guess, or `1`, with a multiplicity-`p`-violator. -/
@@ -263,10 +263,10 @@ theorem kwGuess_meetsOn {w : ℕ} {p : Program} {f selP collectP violP runP : �
   simp only at *
   have hA' := hA
   obtain ⟨hA1, hA2, hA3, hA4, hA5, hA6, hA7, hA8, hA9⟩ := hA'
-  have hDb : D.length ≤ bdl.length := by omega
-  have hDx : D.length ≤ xbuf.length := by omega
-  have hDz : D.length ≤ zbuf.length := by omega
-  have hDw : D.length + 4 < 2 ^ w := by omega
+  have hDb : D.length ≤ bdl.length := by wr_omega
+  have hDx : D.length ≤ xbuf.length := by wr_omega
+  have hDz : D.length ≤ zbuf.length := by wr_omega
+  have hDw : D.length + 4 < 2 ^ w := by wr_omega
   have hAc : ∀ e ∈ A, e < S.capE := fun e he => hV.lt_capE (hAE e he)
   -- the guess `X`
   sep_step from (bdl, D, xbuf, 2)
@@ -278,14 +278,14 @@ theorem kwGuess_meetsOn {w : ℕ} {p : Program} {f selP collectP violP runP : �
   have hZn : (kwSelL bdl D 1).Nodup := kwSelN_nodup hbn hDb
   -- `I = inc(X) \ A`
   sep_apply (Assn.list_append xsP (kwSelL bdl D 2) (xbuf.drop (kwSelL bdl D 2).length))
-  have hXw : (kwSelL bdl D 2).length + 1 < 2 ^ w := by omega
-  have hXp : xsP + (kwSelL bdl D 2).length < 2 ^ w := by omega
-  have hAT : A.length + T + 2 < 2 ^ w := by omega
-  have hIw : ibuf.length + 1 < 2 ^ w := by omega
+  have hXw : (kwSelL bdl D 2).length + 1 < 2 ^ w := by wr_omega
+  have hXp : xsP + (kwSelL bdl D 2).length < 2 ^ w := by wr_omega
+  have hAT : A.length + T + 2 < 2 ^ w := by wr_omega
+  have hIw : ibuf.length + 1 < 2 ^ w := by wr_omega
   sep_step from (L, S, A, kwSelL bdl D 2, ibuf, T)
   have hcoll : KwColl S.toHGraph A (kwSelL bdl D 2) T I := by assumption
   sep_apply (Assn.list_append xsP (kwSelL bdl D 2) (xbuf.drop (kwSelL bdl D 2).length)).symm
-  have hIl : I.length ≤ ibuf.length := by have := hcoll.len; omega
+  have hIl : I.length ≤ ibuf.length := by have := hcoll.len; wr_omega
   have hIinc : I.toFinset ⊆ kwInc S.toHGraph (kwSelL bdl D 2).toFinset A.toFinset := hcoll.sub
   have hIE : ∀ e ∈ I, e ∈ S.toHGraph.edges := fun e he =>
     kwInc_subset_edges _ _ _ (hIinc (List.mem_toFinset.mpr he))
@@ -302,37 +302,37 @@ theorem kwGuess_meetsOn {w : ℕ} {p : Program} {f selP collectP violP runP : �
     have := Nat.mul_le_mul_right (90 * (A.length + T + 1) + 150) hXl
     exact Nat.add_le_add_right (Nat.add_le_add_right this _) _
   have hxl : (kwSelL bdl D 2 ++ xbuf.drop (kwSelL bdl D 2).length).length = xbuf.length := by
-    simp; omega
+    simp; wr_omega
   have hzl : (kwSelL bdl D 1 ++ zbuf.drop (kwSelL bdl D 1).length).length = zbuf.length := by
-    simp; omega
-  have hil : (I ++ ibuf.drop I.length).length = ibuf.length := by simp; omega
+    simp; wr_omega
+  have hil : (I ++ ibuf.drop I.length).length = ibuf.length := by simp; wr_omega
   sep_step
   · -- `|I| > T`: a violator in the first `T + 1` hyperedges of `I`, or no key.
     have hTI : T < I.length := by assumption
     sep_step
     sep_step
     obtain ⟨Q, hQ⟩ : ∃ Q, Q = I.take (T + 1) := ⟨_, rfl⟩
-    have hQl : Q.length = T + 1 := by rw [hQ]; simp; omega
+    have hQl : Q.length = T + 1 := by rw [hQ]; simp; wr_omega
     have hQsub : Q.Sublist I := hQ ▸ List.take_sublist _ _
     have hQnd : Q.Nodup := hQsub.nodup hcoll.nodup
     have hQE : ∀ e ∈ Q, e ∈ S.toHGraph.edges := fun e he => hIE e (hQsub.subset he)
     have hQr : ∀ e ∈ Q, (S.toHGraph.inc e).card ≤ r := fun e he => hrI e (hQsub.subset he)
-    have hQbig : p * (s1 + 1) ^ r < Q.length := by rw [← hT, hQl]; omega
+    have hQbig : p * (s1 + 1) ^ r < Q.length := by rw [← hT, hQl]; wr_omega
     have hQsum : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ r * ibuf.length := by
       refine (sum_card_le_of_rank hQr).trans ?_
-      rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
+      rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by wr_omega)
     have hQinc : Q.toFinset ⊆ kwInc S.toHGraph (kwSelL bdl D 2).toFinset A.toFinset :=
       fun e he => hIinc (List.mem_toFinset.mpr (hQsub.subset (List.mem_toFinset.mp he)))
     have hQeq : (I ++ ibuf.drop I.length).take (T + 1) = I.take (T + 1) :=
-      List.take_append_of_le_length (by omega)
+      List.take_append_of_le_length (by wr_omega)
     have hsplitI : Assn.list iP (I ++ ibuf.drop I.length) = Assn.list iP Q *
         Assn.list (iP + Q.length) ((I ++ ibuf.drop I.length).drop Q.length) := by
-      rw [hQl, hQ, ← hQeq]; exact list_split iP (by simp; omega)
+      rw [hQl, hQ, ← hQeq]; exact list_split iP (by simp; wr_omega)
     sep_apply hsplitI
-    have hQp : iP + Q.length < 2 ^ w := by rw [hQl]; omega
-    have hQw : Q.length + 1 < 2 ^ w := by rw [hQl]; omega
-    have hQcb : Q.length ≤ cb.length := by rw [hQl]; omega
-    have hs2 : s1 + 2 < 2 ^ w := by omega
+    have hQp : iP + Q.length < 2 ^ w := by rw [hQl]; wr_omega
+    have hQw : Q.length + 1 < 2 ^ w := by rw [hQl]; wr_omega
+    have hQcb : Q.length ≤ cb.length := by rw [hQl]; wr_omega
+    have hs2 : s1 + 2 < 2 ^ w := by wr_omega
     rw [← hQl]
     sep_step
     sep_step from (L, S, Q, vOut, bdOut, cb, mb, s1, r, p)
@@ -340,31 +340,31 @@ theorem kwGuess_meetsOn {w : ℕ} {p : Program} {f selP collectP violP runP : �
     sep_apply hsplitI.symm
     have hfin : KwGuessOut S.toHGraph (s1 + 1) k p A bdl D v mb' bv := by
       rcases hvout with ⟨hv0, hbig⟩ | ⟨hv1, hnd, -, hM⟩
-      · exact Or.inl ⟨hv0, fun B hB => absurd (kwKey_verts hB hQinc) (by omega)⟩
+      · exact Or.inl ⟨hv0, fun B hB => absurd (kwKey_verts hB hQinc) (by wr_omega)⟩
       · exact Or.inr ⟨hv1, hnd, hM⟩
     have hvc := lcViolCost_le (s := s1) (p := p) hQr hQl
     have hvR : v = 1 → ∀ e ∈ mb', e ∈ R := by
       intro _ e he
       rcases hvout with ⟨hv0, -⟩ | ⟨-, -, hMQ, -⟩
-      · omega
+      · wr_omega
       · exact hIR e (hQsub.subset (hMQ e he))
     sep_run
-    all_goals unfold kwGuessCost; omega
+    all_goals unfold kwGuessCost; wr_omega
   · -- `|I| ≤ T`: the recursion of Lemma 7.3 on `I` and the seed `Z`, and the tests.
-    have hIT : I.length ≤ T := by omega
+    have hIT : I.length ≤ T := by wr_omega
     have hIf : I.toFinset = kwInc S.toHGraph (kwSelL bdl D 2).toFinset A.toFinset := hcoll.full hIT
     sep_step
     have hrOk : (KwRunIn.mk L S A arest I (ibuf.drop I.length) (kwSelL bdl D 1)
         (zbuf.drop (kwSelL bdl D 1).length) vOut bdOut cb mb qb out best bv bl s1 k r p).Ok w := by
       refine ⟨hV, hAn, hAE, hcoll.nodup, hIE, hZn, hrk, hk, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
         hmb, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hbest, hA⟩ <;> dsimp only [KwRunIn.T] <;>
-        (try rw [← hT]) <;> try (first | omega | (simp; omega))
+        (try rw [← hT]) <;> try (first | wr_omega | (simp; wr_omega))
       · rw [List.length_drop, Nat.add_sub_cancel' hIl]; exact hvO
       · rw [List.length_drop, Nat.add_sub_cancel' hIl]; exact hbO
-    have hqP' : qP + (p * (s1 + 1) ^ r + 1) < 2 ^ w := by rw [← hT]; omega
-    have hIp : iP + (I.length + (ibuf.drop I.length).length) < 2 ^ w := by simp; omega
+    have hqP' : qP + (p * (s1 + 1) ^ r + 1) < 2 ^ w := by rw [← hT]; wr_omega
+    have hIp : iP + (I.length + (ibuf.drop I.length).length) < 2 ^ w := by simp; wr_omega
     have hZp : zP + ((kwSelL bdl D 1).length + (zbuf.drop (kwSelL bdl D 1).length).length) <
-        2 ^ w := by simp; omega
+        2 ^ w := by simp; wr_omega
     have hAp : aP + (A.length + arest.length) < 2 ^ w := haP
     sep_step from (KwRunIn.mk L S A arest I (ibuf.drop I.length) (kwSelL bdl D 1)
         (zbuf.drop (kwSelL bdl D 1).length) vOut bdOut cb mb qb out best bv bl s1 k r p)
@@ -372,15 +372,15 @@ theorem kwGuess_meetsOn {w : ℕ} {p : Program} {f selP collectP violP runP : �
     have hir : irest'.length = (ibuf.drop I.length).length := by assumption
     have hzr : zrest'.length = (zbuf.drop (kwSelL bdl D 1).length).length := by assumption
     rw [List.length_drop] at hir hzr
-    have hil' : (I ++ irest').length = ibuf.length := by simp; omega
-    have hzl' : (kwSelL bdl D 1 ++ zrest').length = zbuf.length := by simp; omega
+    have hil' : (I ++ irest').length = ibuf.length := by simp; wr_omega
+    have hzl' : (kwSelL bdl D 1 ++ zrest').length = zbuf.length := by simp; wr_omega
     have hfin := kwGuessOut_of_run hZn hIf hro
     have hrc : kwRunCost A.length (kwSelL bdl D 1).length s1 k r p (p * (s1 + 1) ^ r) ≤
         kwRunCost A.length D.length s1 k r p T := by rw [← hT]; exact kwRunCost_mono hZl
     sep_run
     dsimp only [KwRunIn.T] at *
     unfold kwGuessCost
-    omega
+    wr_omega
 
 theorem kwGuess_meets {w : ℕ} {p : Program} {f selP collectP violP runP : ℕ}
     (hp : p.procs[f]? = some (kwGuess selP collectP violP runP))

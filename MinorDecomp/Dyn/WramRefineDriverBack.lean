@@ -288,7 +288,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
         (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates *
         (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates := by
     simp [witCtxList, encodeWitDelta_length]
-    omega
+    wr_omega
   have hwsR : d.g.h.cap * (dynBagCap d.g.k * dynBagCap d.g.k) + d.g.h.cap * dynScl d.g.k +
       (8 + d.s.n + treeAlphabetSize (dynEllAut d.g.k) (2 ^ d.numColors) 1 * 2 *
         (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates *
@@ -301,15 +301,15 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
         d.g.h.cap * dynSwit d.g.k (witnessDTA (dynEllAut d.g.k) d.numColors d.φ).numStates := hwL
     rw [h1, h2] at hsum
     unfold refDXWords at hscr
-    omega
+    wr_omega
   -- The graft.
   have hroom := hp.room
   have hWE : d.g.W.length + d.g.EV.length ≤
       (2 * dynBagCap d.g.k + 2) * (d.g.W.length + d.g.EV.length) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hscrG : refGraftScrWords d.g ≤ refBackGraftScr d.g.h.cap d.g.k := by
     unfold refGraftScrWords refBackGraftScr RefGraftIn.size
-    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
+    exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by wr_omega))
   sep_apply (refRebuild_block_split (a := pScrG) hscrG)
   sep_apply (show Assn.list d.g.h.pPar d.g.a.par * Assn.list d.g.h.pLeft d.g.a.left *
       Assn.list d.g.h.pRight d.g.a.right * Assn.list d.g.h.pBagLen d.g.a.bagLen *
@@ -328,7 +328,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
   rw [hG, hn] at hrep' hAT'
   -- The list of the new nodes.
   obtain ⟨ord, hordD⟩ : ∃ ord, ord = List.take kNew ordF := ⟨_, rfl⟩
-  have hordLen : ord.length = kNew := by rw [hordD, List.length_take]; omega
+  have hordLen : ord.length = kNew := by rw [hordD, List.length_take]; wr_omega
   sep_apply (show Assn.list pOrderOut ordF = Assn.list pOrderOut ord *
       Assn.list (pOrderOut + ord.length) (ordF.drop kNew) by
     rw [hordD, ← Assn.list_append, List.take_append_drop])
@@ -347,7 +347,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
       refDXWords d.g.ms (dynEllAut d.g.k) + d.rest := by
     unfold refBackScrNeed at hscr
     rw [hell]
-    omega
+    wr_omega
   sep_apply (refRebuild_block_split (a := d.g.hpX) hscR)
   -- The rebuild.
   unfold refGraftActive
@@ -398,7 +398,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
     have h1 := hmark.1
     have h2 := markSetRep_le_n hmark
     unfold refBackScrNeed at hwsR
-    omega
+    wr_omega
   sep_step from ((d.xToV, d.g.inX, 0) : List ℕ × List ℕ × ℕ)
   rw [markSetRep_setMarks_zero hmark]
   -- The memory of the post.
@@ -448,7 +448,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
   have hpost : RefBackOut d h' ⟨a'.par, a'.left, a'.right, a'.bagLen, a'.bag, a'.edges, a'.dep,
       hL, sL, cL, a'.top, stCl, stWit, a'.freeStack⟩ D' nid' := ⟨hfix, hcore, hdropS, hexpl⟩
   -- The credits.
-  have hlen : ord.length ≤ refBackLen d := by unfold refBackLen; omega
+  have hlen : ord.length ≤ refBackLen d := by unfold refBackLen; wr_omega
   have hc1 : K₁ * (ord.length * (clEvalCost (leanSmallClosureC d.g.k) d.g.h.ell_aut +
       d.g.h.ell_aut + 2) + 1) ≤ K₁ * (refBackLen d * (clEvalCost (leanSmallClosureC d.g.k)
         (dynEllAut d.g.k) + dynEllAut d.g.k + 2) + 1) := by
@@ -467,7 +467,7 @@ theorem refRefineBack_meets {ws : ℕ} {prog : Program}
     (⟨a'.par, a'.left, a'.right, a'.bagLen, a'.bag, a'.edges, a'.dep, hL, sL, cL, a'.top, stCl,
       stWit, a'.freeStack⟩ : DynTDArrays), m', D', nid'
   unfold refBackCost
-  omega
+  wr_omega
 
 end RefBack
 

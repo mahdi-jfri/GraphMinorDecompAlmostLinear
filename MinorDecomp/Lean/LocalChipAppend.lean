@@ -27,7 +27,7 @@ lemma lcDrop_cons {P t : List ℕ} {n a : ℕ} (h : P.drop n = a :: t) :
     n < P.length ∧ P.getD n 0 = a ∧ P.drop (n + 1) = t := by
   have h1 : n < P.length := by
     by_contra hc
-    rw [List.drop_eq_nil_of_le (by omega)] at h
+    rw [List.drop_eq_nil_of_le (by wr_omega)] at h
     exact List.cons_ne_nil _ _ h.symm
   rw [List.drop_eq_getElem_cons h1] at h
   obtain ⟨ha, ht⟩ := List.cons.inj h
@@ -100,7 +100,7 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
   have hslen : (S.vSlots v).length = (S.vEdges v).length := by simp [HGState.vEdges]
   have hPlen : P.length = I.length + N.length := by rw [hP, List.length_append]
   have hYlen : Y.length = I.length + rest.length := by rw [hY, List.length_append]
-  have hPY : P.length ≤ Y.length := by omega
+  have hPY : P.length ≤ Y.length := by wr_omega
   have hNlt : ∀ e ∈ N, e < S.capE := fun e he => by
     rw [hN] at he; exact hV.vEdges_lt hv (List.mem_filter.mp he).1
   have hPlt : ∀ e ∈ P, e < S.capE := fun e he => by
@@ -109,7 +109,7 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
     · exact hIE e h
     · exact hNlt e h
   have htI : (I ++ rest).take I.length = I := List.take_left' rfl
-  set em1 := lcMarks (List.replicate S.capE 0) I 1 with hem1
+  wr_set em1 := lcMarks (List.replicate S.capE 0) I 1 with hem1
   have hem1l : em1.length = S.capE := by rw [hem1, length_lcMarks, List.length_replicate]
   have hem1g : ∀ e, em1.getD e 0 = if e ∈ I then 1 else 0 := by
     intro e
@@ -122,8 +122,8 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
   · intro e he; rw [htI] at he; simpa using hIE e he
   try rw [htI]
   rw [← hem1]
-  have hvH_g : S.vIncHead[v]'(by omega) = S.vIncHead.getD v 0 := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+  have hvH_g : S.vIncHead[v]'(by wr_omega) = S.vIncHead.getD v 0 := by
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
   unfold hgAssn HGLayout.descList
   rw [hg_list_thirteen]
   sep_step; sep_step; sep_step; sep_step
@@ -136,7 +136,7 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
     rw [hP, hY, List.take_left' rfl, List.drop_left' rfl])
   have hinit : LcWalkInv S v I P (S.vSlots v) I.length :=
     ⟨hsll.head_eq ▸ hsll, fun s hs => hs, by rw [hP, List.drop_left' rfl, hN]; rfl, le_rfl,
-      by omega⟩
+      by wr_omega⟩
   -- Registers: [descP, v, emP, iP, iLen, x, vIncHeadP, incEP, viNextP, cur, len, e]
   sep_while (fun (q : List ℕ × ℕ × ℕ) =>
     (⟨[L.descP, v, emP, iP, I.length, 0, L.vIncHeadP, L.incEP, L.viNextP,
@@ -157,14 +157,14 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
       have hsS : s ∈ S.vSlots v := hsub s (List.mem_cons_self ..)
       have he_lt : S.incE.getD s 0 < S.capE :=
         lt_of_lt_of_le (hV.eActive_lt_edgeNext (hprops s hsS).2) hV.edgeNext_le
-      have hiE_g : S.incE[s]'(by omega) = S.incE.getD s 0 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
-      have hem_g : em1[S.incE.getD s 0]'(by omega) = if S.incE.getD s 0 ∈ I then 1 else 0 := by
+      have hiE_g : S.incE[s]'(by wr_omega) = S.incE.getD s 0 := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hem_g : em1[S.incE.getD s 0]'(by wr_omega) = if S.incE.getD s 0 ∈ I then 1 else 0 := by
         have h := hem1g (S.incE.getD s 0)
-        rw [List.getD_eq_getElem _ _ (by omega)] at h
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at h
         exact h
-      have hviN_g : S.viNext[s]'(by omega) = S.viNext.getD s 0 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
+      have hviN_g : S.viNext[s]'(by wr_omega) = S.viNext.getD s 0 := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
       have htail : ValidSLL (S.viNext.getD s 0) S.viNext S.incNext rest' := hsl.tail
       have hsub' : ∀ x ∈ rest', x ∈ S.vSlots v := fun x hx => hsub x (List.mem_cons_of_mem s hx)
       rw [List.map_cons, List.filter_cons] at hdrop
@@ -180,7 +180,7 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
             P.take (len + 1) ++ Y.drop (len + 1) := by
           rw [← hget]; exact lcEmit_step hlt hPY
         have hlenA : (P.take len ++ Y.drop len).length = Y.length := by
-          simp only [List.length_append, List.length_take, List.length_drop]; omega
+          simp only [List.length_append, List.length_take, List.length_drop]; wr_omega
         sep_step
         sep_step
         rw [hset]
@@ -189,7 +189,7 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
         rw [hgOps_assn_unfold]
         sep_entail
         · rw [hviN_g, htail.head_eq]; rfl
-        · exact ⟨htail.head_eq ▸ htail, hsub', hdrop', by omega, by omega⟩
+        · exact ⟨htail.head_eq ▸ htail, hsub', hdrop', by wr_omega, by wr_omega⟩
       · sep_step; sep_step
         rw [hem_g] at hcond_1
         have heI : S.incE.getD s 0 ∈ I := by
@@ -206,15 +206,15 @@ theorem lcAppendInc_meets {w : ℕ} {p : Program} {f markP : ℕ}
       | nil => rfl
       | cons s _ =>
         have h1 := (hsl.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hlen : len = P.length := by
       have h1 : P.length ≤ len := List.drop_eq_nil_iff.mp (by simpa using hdrop)
-      omega
+      wr_omega
     subst hlen
     have harr : P.take P.length ++ Y.drop P.length = P ++ rest.drop N.length := by
-      rw [List.take_length, hY, hPlen, List.drop_append, List.drop_eq_nil_of_le (by omega),
-        List.nil_append, show I.length + N.length - I.length = N.length by omega]
+      rw [List.take_length, hY, hPlen, List.drop_append, List.drop_eq_nil_of_le (by wr_omega),
+        List.nil_append, show I.length + N.length - I.length = N.length by wr_omega]
     sep_apply (show Assn.list iP (P.take P.length ++ Y.drop P.length) =
       Assn.list iP (P ++ rest.drop N.length) by rw [harr])
     have htP : (P ++ rest.drop N.length).take P.length = P := List.take_left' rfl

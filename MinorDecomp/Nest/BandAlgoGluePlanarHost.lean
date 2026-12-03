@@ -272,7 +272,7 @@ private lemma peelMapSideCost_mono_F {F1 F2 len : ℕ} (h : F1 ≤ F2) :
   unfold peelMapSideCost peelMapScanCost peelMapBuildCost
     markCycleFlagsCost alignCycleBySideCost rewirePeelT1Cost
     traceSideScanCost collectKeptFlagsCost copyPeeledTablesCost
-  omega
+  wr_omega
 
 private lemma lcPeelDet_bdry_lt {M : NodeMap} {C : List (Fin M.F)} {f_side : Fin M.F}
     (hM : M.IsValid) (hχ : M.eulerChar = 2) (hC : M.toMap.IsCycle C) :
@@ -312,16 +312,16 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     pOnC2, pTank2, pCycA2, pKept2, pOTN2, pNT0_2, pNT1_2, pNT2_2, pNLab_2, pBdry2,
     pFA, pPF, pPO, pVF, pVO, pEF, pEO, pTop0, pTop1, pCount, pHole, pRev⟩
   dsimp only [lpPeelHostCost] at *
-  set M := rb.M_ref with hMdef
-  set F := M.F with hFdef
-  set nc := rb.surfCells.length with hnc
-  set topIdx := 3 * I.n + 1 with htopIdx
-  set Γ1Top := cyc.Γ1.getD topIdx [] with hG1def
-  set Γ2Top := cyc.Γ2.getD topIdx [] with hG2def
-  set C1 := lcFlagsFin M Γ1Top with hC1def
+  wr_set M := rb.M_ref with hMdef
+  wr_set F := M.F with hFdef
+  wr_set nc := rb.surfCells.length with hnc
+  wr_set topIdx := 3 * I.n + 1 with htopIdx
+  wr_set Γ1Top := cyc.Γ1.getD topIdx [] with hG1def
+  wr_set Γ2Top := cyc.Γ2.getD topIdx [] with hG2def
+  wr_set C1 := lcFlagsFin M Γ1Top with hC1def
   have hC1val : C1.map Fin.val = Γ1Top := glue_lcFlagsFin_map_val M Γ1Top hG1F
   have hC1len : C1.length = Γ1Top.length := glue_lcFlagsFin_length M Γ1Top hG1F
-  set pl1 := lcPeelDet M C1 ⟨rb.outer_ref, hout⟩ with hpl1
+  wr_set pl1 := lcPeelDet M C1 ⟨rb.outer_ref, hout⟩ with hpl1
   have hotn1L : (lcPeelDet M C1 ⟨rb.outer_ref, hout⟩).2.2.1.length = M.F :=
     oldToNewPrefix_length M.toMap _ M.F
   have hotn1L_pl : pl1.2.2.1.length = F := hotn1L
@@ -334,14 +334,14 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     exact le_trans (List.length_filter_le _ _) (by simp)
   have hout1 : pl1.2.2.1.getD rb.outer_ref 0 < pl1.1.F := hotn1Lt rb.outer_ref
   have hhf1Lt : pl1.2.2.2 < pl1.1.F := lcPeelDet_bdry_lt hM hχ hC1
-  set Γ2_h1 := Γ2Top.map fun z => pl1.2.2.1.getD z 0 with hG2h1def
+  wr_set Γ2_h1 := Γ2Top.map fun z => pl1.2.2.1.getD z 0 with hG2h1def
   have hG2h1F : ∀ z ∈ Γ2_h1, z < pl1.1.F := by
     intro z hz; rcases List.mem_map.mp hz with ⟨w0, _, rfl⟩; exact hotn1Lt w0
-  set C2 := lcFlagsFin pl1.1 Γ2_h1 with hC2def
+  wr_set C2 := lcFlagsFin pl1.1 Γ2_h1 with hC2def
   have hC2val : C2.map Fin.val = Γ2_h1 := glue_lcFlagsFin_map_val pl1.1 Γ2_h1 hG2h1F
   have hC2len : C2.length = Γ2Top.length := by
     rw [glue_lcFlagsFin_length pl1.1 Γ2_h1 hG2h1F]; simp [Γ2_h1]
-  set pl2 := lcPeelDet pl1.1 C2 ⟨pl1.2.2.1.getD rb.outer_ref 0, hout1⟩ with hpl2
+  wr_set pl2 := lcPeelDet pl1.1 C2 ⟨pl1.2.2.1.getD rb.outer_ref 0, hout1⟩ with hpl2
   have hotn2L : (lcPeelDet pl1.1 C2 ⟨pl1.2.2.1.getD rb.outer_ref 0, hout1⟩).2.2.1.length =
       pl1.1.F := oldToNewPrefix_length pl1.1.toMap _ pl1.1.F
   have hotn2L_pl : pl2.2.2.1.length = pl1.1.F := hotn2L
@@ -369,7 +369,7 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   subst hF1eq
   sep_step
   have hout1' : outer1 = pl1.2.2.1.getD rb.outer_ref 0 := by
-    rw [houter1, List.getD_eq_getElem _ _ (by omega)]
+    rw [houter1, List.getD_eq_getElem _ _ (by wr_omega)]
   subst hout1'
   sep_step
   have hhf1' : hf1 = pl1.2.2.2 := by assumption
@@ -397,12 +397,12 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   sep_step
   have hout2' : outer2 = pl2.2.2.1.getD (pl1.2.2.1.getD rb.outer_ref 0) 0 := by
     rw [houter2]
-    exact (List.getD_eq_getElem pl2.2.2.1 0 (by omega)).symm
+    exact (List.getD_eq_getElem pl2.2.2.1 0 (by wr_omega)).symm
   subst hout2'
   sep_step
   have hhf1'' : hf1' = pl2.2.2.1.getD pl1.2.2.2 0 := by
     rw [hhf1']
-    exact (List.getD_eq_getElem pl2.2.2.1 0 (by omega)).symm
+    exact (List.getD_eq_getElem pl2.2.2.1 0 (by wr_omega)).symm
   subst hhf1''
   sep_step
   have hhf2' : hf2 = pl2.2.2.2 := by assumption
@@ -415,10 +415,10 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
     rw [← List.getD_eq_getElem _ _ hidx]
     exact hotn1Lt idx
   have houter2W : pl2.2.2.1.getD (pl1.2.2.1.getD rb.outer_ref 0) 0 < 2 ^ w := by
-    have := hotn2Lt (pl1.2.2.1.getD rb.outer_ref 0); omega
+    have := hotn2Lt (pl1.2.2.1.getD rb.outer_ref 0); wr_omega
   have hhf1'W : pl2.2.2.1.getD pl1.2.2.2 0 < 2 ^ w := by
-    have := hotn2Lt pl1.2.2.2; omega
-  have hhf2W : pl2.2.2.2 < 2 ^ w := by omega
+    have := hotn2Lt pl1.2.2.2; wr_omega
+  have hhf2W : pl2.2.2.2 < 2 ^ w := by wr_omega
   have hpOut' : pOut + (1 + 4 * pl2.1.F + 2 + mCellsOut + 1) < 2 ^ w := by
     rw [← hshMap]; exact hpOut
   sep_apply (show Assn.free pOut (1 + 4 * (planarSpheresHostDet I rc2 rb cyc).host.map.F + 2 +
@@ -432,7 +432,7 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   have hcost2 : lcPeelCycleCost pl1.1.F C2.length ≤ lcPeelCycleCost rb.M_ref.F Γ2Top.length := by
     rw [hC2len]; unfold lcPeelCycleCost
     have := peelMapSideCost_mono_F (len := Γ2Top.length) (show pl1.1.F ≤ rb.M_ref.F from hF1le)
-    omega
+    wr_omega
   have hcost1 : lcPeelCycleCost M.F Γ1Top.length = lcPeelCycleCost rb.M_ref.F Γ1Top.length := rfl
   have hshFLe : (planarSpheresHostDet I rc2 rb cyc).host.map.F ≤ rb.M_ref.F := by
     rw [hshMap]; exact le_trans hF2le hF1le
@@ -442,7 +442,7 @@ public theorem lpPeelHost_meets {w : ℕ} {p : Program}
   dsimp only [lpEmitHostRendCost]
   rw [hC1len]
   sep_run
-  refine (Assn.noDebt_credits (by omega)).mul ?_
+  refine (Assn.noDebt_credits (by wr_omega)).mul ?_
   repeat' apply Assn.NoDebt.mul
   all_goals first | exact Assn.noDebt_list _ _ |
     exact Assn.noDebt_block _ _ | exact Assn.noDebt_pointsTo _ _ |

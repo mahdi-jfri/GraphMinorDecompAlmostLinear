@@ -76,12 +76,12 @@ lemma ml_flatten_length_le {Xs : List (List ℕ)} {s n : ℕ}
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hX
     have := hsz i hi
     rw [List.getD_eq_getElem _ _ hi] at this
-    omega
+    wr_omega
   have := List.sum_le_length_nsmul _ _ h
   rw [List.length_map, smul_eq_mul] at this
   have h2 : Xs.length * s ≤ n * s := Nat.mul_le_mul_right _ hn
   rw [Nat.mul_comm s n]
-  omega
+  wr_omega
 
 /-- A block next to a list makes a longer block. -/
 lemma ml_block_join_list {a n₁ n : ℕ} {l : List ℕ} (hl : n₁ + l.length = n) :
@@ -95,7 +95,7 @@ lemma ml_bags_join (ob K : ℕ) (r cells : List ℕ) (z : ℕ) :
       Assn.list (ob + r.length + 2) (cells ++ List.replicate z 0) =
     Assn.list ob (K :: (encList r ++ cells) ++ List.replicate z 0) := by
   rw [show ob + r.length + 2 = ob + 1 + (encList r).length by
-      simp only [encList, List.length_cons]; omega,
+      simp only [encList, List.length_cons]; wr_omega,
     show K :: (encList r ++ cells) ++ List.replicate z 0 =
       [K] ++ (encList r ++ (cells ++ List.replicate z 0)) by simp,
     Assn.list_append ob [K], Assn.list_append (ob + [K].length) (encList r), mul_assoc]
@@ -253,21 +253,21 @@ theorem mlBigCore_meets {w : ℕ} {p : Program} {f lpm rt lvs : ℕ}
       x.Xs.length * (mlLeafRunCost x.s x.k x.P + 80) + 60)) :
     Meets w p f ((mlBigCoreSpec w).withCost fun x _ => mlBigCoreCost x.G.n x.s x.k x.P) := by
   sep_enter x with hG hN hunbr hbig hk hks hP hLb hLe hMW hW hob hoe hnP
-  have hn1 : 1 ≤ x.G.n := le_trans (Nat.one_le_pow _ _ (by omega)) hbig
-  have hlwle : x.s * (x.s + x.s) ≤ lpW x.s := by unfold lpW alW; omega
+  have hn1 : 1 ≤ x.G.n := le_trans (Nat.one_le_pow _ _ (by wr_omega)) hbig
+  have hlwle : x.s * (x.s + x.s) ≤ lpW x.s := by unfold lpW alW; wr_omega
   have hlw : lpW x.s ≤ x.G.n * lpW x.s := Nat.le_mul_of_pos_left _ hn1
   unfold mlCoreZ at hW
   have hW' : W + x.G.n + x.G.n + x.G.n + x.s + x.s + 2 * x.s + x.s + (x.s * x.G.n + x.s) +
       (x.G.n + 1) + x.G.n + (x.G.n + x.s * x.G.n) + x.s + x.s + (2 * (x.s * x.s) + 2) + 4 +
-      x.G.n * lpW x.s + mlZ x.s (x.s * x.s) x.P x.s x.k < 2 ^ w := by omega
+      x.G.n * lpW x.s + mlZ x.s (x.s * x.s) x.P x.s x.k < 2 ^ w := by wr_omega
   clear hW
   have hW'' := hW'
   unfold lpW alW at hW''
   have hb2 : 6 * (x.s * (x.s + x.s)) + 18 * (x.s + x.s) + 8 < 2 ^ w := by
-    unfold lpW alW at hlw hW'; omega
+    unfold lpW alW at hlw hW'; wr_omega
   have hb3 : x.G.n * (6 * (x.s * (x.s + x.s)) + 18 * (x.s + x.s) + 8) < 2 ^ w := by
-    unfold lpW alW at hW'; omega
-  have hb1 : x.s * (x.s + x.s) < 2 ^ w := by omega
+    unfold lpW alW at hW'; wr_omega
+  have hb1 : x.s * (x.s + x.s) < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step
@@ -298,13 +298,13 @@ theorem mlBigCore_meets {w : ℕ} {p : Program} {f lpm rt lvs : ℕ}
   have hXPe : Xs.length * (2 * (x.P * x.P) + 2) ≤ x.G.n * (2 * (x.P * x.P) + 2) :=
     Nat.mul_le_mul_right _ h_7
   have hXP : Xs.length * x.P ≤ x.G.n * x.P := Nat.mul_le_mul_right _ h_7
-  sep_apply assn_list_replicate_split ob 1 _ (x.Lb - 1) 0 (by omega)
-  sep_apply assn_list_replicate_split oe 1 _ (x.Le - 1) 0 (by omega)
+  sep_apply assn_list_replicate_split ob 1 _ (x.Lb - 1) 0 (by wr_omega)
+  sep_apply assn_list_replicate_split oe 1 _ (x.Le - 1) 0 (by wr_omega)
   sep_step from ((x.G.n, R, x.Lb - 1) : ℕ × Finset ℕ × ℕ)
   sep_apply (Assn.list_append (ob + 1) (encList (lpRoot x.G.n R))
     (List.replicate (x.Lb - 1 - ((lpRoot x.G.n R).length + 1)) 0))
   rw [show ob + 1 + (encList (lpRoot x.G.n R)).length = ob + (lpRoot x.G.n R).length + 2 by
-    simp only [encList, List.length_cons]; omega]
+    simp only [encList, List.length_cons]; wr_omega]
   sep_step from (⟨x.G, x.N, x.s, x.k, x.P, R, Xs, rem,
     (List.replicate (x.s * x.G.n + x.s) 0).drop Xs.flatten.length,
     (List.replicate (x.G.n + 1) 0).drop (Xs.length + 1),
@@ -321,31 +321,31 @@ theorem mlBigCore_meets {w : ℕ} {p : Program} {f lpm rt lvs : ℕ}
   have hX : (encPairs (mergeTD (lpRoot x.G.n R) Ls).treeEdges).length =
       1 + 2 * (mergeEdges Ls 1).length := by
     show ((mergeEdges Ls 1).length :: edgeCells (mergeEdges Ls 1)).length = _
-    rw [List.length_cons, length_edgeCells]; omega
+    rw [List.length_cons, length_edgeCells]; wr_omega
   have hY : (encLists (mergeTD (lpRoot x.G.n R) Ls).bags).length =
       (lpRoot x.G.n R).length + 2 + (mlBagCells Ls).length := by
-    rw [encLists_mergeTD]; simp only [encList, List.length_cons, List.length_append]; omega
+    rw [encLists_mergeTD]; simp only [encList, List.length_cons, List.length_append]; wr_omega
   have je : Assn.list oe ((List.replicate 1 0).set 0 (mergeEdges Ls 1).length) *
       Assn.list (oe + 1) (edgeCells (mergeEdges Ls 1) ++
         List.replicate (x.Le - 1 - 2 * (mergeEdges Ls 1).length) 0) =
       Assn.list oe (encPairs (mergeTD (lpRoot x.G.n R) Ls).treeEdges ++
         List.replicate (x.Le - (encPairs (mergeTD (lpRoot x.G.n R) Ls).treeEdges).length) 0) := by
     rw [hX, show x.Le - (1 + 2 * (mergeEdges Ls 1).length) =
-      x.Le - 1 - 2 * (mergeEdges Ls 1).length by omega]
+      x.Le - 1 - 2 * (mergeEdges Ls 1).length by wr_omega]
     exact (Assn.list_append oe [(mergeEdges Ls 1).length] _).symm
   sep_apply je
   rw [show x.Lb - 1 - ((lpRoot x.G.n R).length + 1) - (mlBagCells Ls).length =
-    x.Lb - (encLists (mergeTD (lpRoot x.G.n R) Ls).bags).length by rw [hY]; omega]
+    x.Lb - (encLists (mergeTD (lpRoot x.G.n R) Ls).bags).length by rw [hY]; wr_omega]
   -- the work area
   have hXl : Xs.length * lpW x.s ≤ x.G.n * lpW x.s := Nat.mul_le_mul_right _ h_7
   sep_apply ml_tank_le_free_gc (rv + 4 + Xs.length * lpW x.s)
     (x.G.n * lpW x.s - Xs.length * lpW x.s)
   sep_apply (ml_block_join_list (a := rv + 4) (n₁ := Xs.length * lpW x.s) (n := x.G.n * lpW x.s)
-    (l := List.replicate (x.G.n * lpW x.s - Xs.length * lpW x.s) 0) (by simp; omega))
+    (l := List.replicate (x.G.n * lpW x.s - Xs.length * lpW x.s) 0) (by simp; wr_omega))
   sep_apply (mlCoreZ_join (k := x.k) (P := x.P) hzA hzB hdP hobP hvl hso hst hofs hrm hqs hys ham
     hge hrv hW2 (length_wsMarks _ _) (length_wsMarks _ _) (length_wsMarks _ _) h_8 h_9 h_10 h_11
-    (by rw [List.length_append, List.length_drop, List.length_replicate]; omega)
-    (by rw [List.length_append, List.length_drop, List.length_replicate, length_lpOfs]; omega) h_6 (by rw [h_12]; simp) (List.length_replicate (n := x.s))
+    (by rw [List.length_append, List.length_drop, List.length_replicate]; wr_omega)
+    (by rw [List.length_append, List.length_drop, List.length_replicate, length_lpOfs]; wr_omega) h_6 (by rw [h_12]; simp) (List.length_replicate (n := x.s))
     (List.length_replicate (n := x.s)) List.length_replicate rfl)
   have hOK := mlMerge_isLean hks hk hunbr hbig hN h_2 h_1 h_3 h_4 Ls h h_13
   have hcL : Xs.length * (mlLeafRunCost x.s x.k x.P + 80) ≤
@@ -353,7 +353,7 @@ theorem mlBigCore_meets {w : ℕ} {p : Program} {f lpm rt lvs : ℕ}
   sep_step
   all_goals first
     | exact (mergeTD_k _ _).symm
-    | (rw [mergeTD_k]; omega)
-    | (simp only [mlBigCoreCost, lpMainCost]; zify at hcL; push_cast; linarith)
+    | (rw [mergeTD_k]; wr_omega)
+    | (simp only [mlBigCoreCost, lpMainCost]; zify at hcL; push_cast; wr_linarith)
 
 end MinorDecomp

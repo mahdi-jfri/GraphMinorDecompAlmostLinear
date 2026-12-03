@@ -62,7 +62,7 @@ theorem AlmostEmbedding.IsAlmostEmbedding.labelsFit {E : AlmostEmbedding}
 private theorem base_length (M : BaseMap) : M.encode.length = 1 + 5 * M.F := by
   simp only [BaseMap.encode, NodeMap.encode, Map.encode,
     List.length_cons, List.length_append, List.length_ofFn]
-  omega
+  wr_omega
 
 /-- Restore an entire encoded drawing in place with linear credits. -/
 theorem restoreGrowDrawing_meets {w : ℕ} {p : Program} {f recordP baseP listP : ℕ}
@@ -83,32 +83,32 @@ theorem restoreGrowDrawing_meets {w : ℕ} {p : Program} {f recordP baseP listP 
   have hMlen : M.length = 1 + 5 * E.map.F := base_length E.map
   have hlen : E.encode.length = A.length + M.length + 1 + V.length := by
     rw [hwhole, List.length_append, List.length_append, List.length_cons]
-    omega
-  have hw1 : 1 < 2 ^ w := by omega
-  have hAfit : b + 1 + E.apex.length < 2 ^ w := by omega
-  have hMfit : b + A.length + M.length < 2 ^ w := by omega
-  have hVfit : b + (A.length + M.length) + 1 + V.length < 2 ^ w := by omega
+    wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hAfit : b + 1 + E.apex.length < 2 ^ w := by wr_omega
+  have hMfit : b + A.length + M.length < 2 ^ w := by wr_omega
+  have hVfit : b + (A.length + M.length) + 1 + V.length < 2 ^ w := by wr_omega
   rw [hwhole]
   sep_apply Assn.list_append b (A ++ M) (E.vortices.length :: V)
   sep_apply Assn.list_append b A M
   simp only [List.length_append]
   sep_apply Assn.list_cons (b + (A.length + M.length)) E.vortices.length V
   sep_step from (labels, E.apex, E.apex.length, 1)
-  have hbase' : base = b + A.length := by omega
+  have hbase' : base = b + A.length := by wr_omega
   rw [hbase']
-  have hpos : 0 < M.length := by omega
+  have hpos : 0 < M.length := by wr_omega
   have hfirst : M[0]'hpos = E.map.F := rfl
   sep_step
   rw [hfirst]
   sep_step from (labels, E.map)
   sep_step
-  have hcursor : countPtr = b + (A.length + M.length) := by omega
+  have hcursor : countPtr = b + (A.length + M.length) := by wr_omega
   rw [hcursor]
   sep_step
   sep_step from (labels, E.vortices)
   change finish = b + (A.length + M.length) + 1 + V.length at hfinish
-  have hfinal : finish = b + E.encode.length := by omega
-  have hfinalFit : finish < 2 ^ w := by omega
+  have hfinal : finish = b + E.encode.length := by wr_omega
+  have hfinalFit : finish < 2 ^ w := by wr_omega
   let g := fun v => labels.getD v 0
   have hmerge : Assn.list b (E.relabel g).encode =
       Assn.list b (E.apex.length :: E.apex.map g) *
@@ -128,6 +128,6 @@ theorem restoreGrowDrawing_meets {w : ℕ} {p : Program} {f recordP baseP listP 
   change (0 : ℤ) ≤ ((410 * (A.length + M.length + (V.length + 1)) + 250 : ℕ) : ℤ) -
     ((45 * E.apex.length + 65 : ℕ) : ℤ) - 9 - ((65 * E.map.F + 90 : ℕ) : ℤ) - 23 -
     ((410 * V.length + 20 : ℕ) : ℤ) - 9
-  omega
+  wr_omega
 
 end MinorDecomp

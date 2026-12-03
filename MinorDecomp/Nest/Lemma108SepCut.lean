@@ -161,8 +161,8 @@ theorem l108_inc_le_block (o : ℕ) {G : Graph} (hG : G.IsValid) :
         Assn.block (o + G.n + 1) (G.m + G.m) *
         Assn.block (o + G.n + 1 + (G.m + G.m)) (G.m + G.m) := by gcongr
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [show o + G.n + 1 = o + (G.n + 1) by omega, ← Assn.block_add,
-          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by omega,
+        rw [show o + G.n + 1 = o + (G.n + 1) by wr_omega, ← Assn.block_add,
+          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by wr_omega,
           ← Assn.block_add]
 
 theorem l108_join {a b : ℕ} (n m : ℕ) (hb : b = a + n) :
@@ -171,9 +171,9 @@ theorem l108_join {a b : ℕ} (n m : ℕ) (hb : b = a + n) :
 
 theorem l108_cut_free_join (a : ℕ) {z s : ℕ} (k : ℕ) (hz : z ≤ s) (hs : s ≤ k) :
     Assn.free (a + z) (s - z) * Assn.free (a + s) (k - s) = Assn.free (a + z) (k - z) := by
-  rw [show k - z = (s - z) + (k - s) by omega, Assn.free_add']
+  rw [show k - z = (s - z) + (k - s) by wr_omega, Assn.free_add']
   congr 2
-  omega
+  wr_omega
 
 /-- The work area of `l108Cut`, as one block. -/
 theorem l108_cut_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.n = n)
@@ -194,9 +194,9 @@ theorem l108_cut_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.n
       EA.length + (Flow.flowSpace G'.n - (1 :: encList S ++ EA).length) + n + n + n) := by
   have hel : G'.encode.length = 2 + (G'.m + G'.m) := by
     simp only [Wram.encode_eq_cons, List.length_cons, length_edgeCells, Graph.m]
-    omega
+    wr_omega
   have hol : (1 :: encList S ++ EA).length = 2 + S.length + EA.length := by
-    simp [encList]; omega
+    simp [encList]; wr_omega
   have hinc := l108_inc_le_block (h + 2 + m + m) hG
   rw [hn] at hinc
   calc
@@ -233,8 +233,8 @@ theorem l108_cut_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.n
         l108_join (a := h) (b := e + n + n + 14 * n + 5 + n) _ _ _,
         l108_join (a := h) (b := e + n + n + 14 * n + 5 + n + n) _ _ _]
       · congr 1
-        omega
-      all_goals (try unfold Flow.flowSpace); unfold Flow.flowSpace at hout; omega
+        wr_omega
+      all_goals (try unfold Flow.flowSpace); unfold Flow.flowSpace at hout; wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `l108Cut` meets `l108CutSpec` in time `l108CutCost`. -/
@@ -260,26 +260,26 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
   have hDl := encParts_length lsD
   -- the network as a graph, at `h`
   sep_apply (show Assn.tank h T = Assn.tank h ((2 + (G.m + G.m)) + (T - (2 + (G.m + G.m)))) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (Assn.tank_take h (2 + (G.m + G.m)) (T - (2 + (G.m + G.m))))
   sep_apply (show Assn.list h (List.replicate (2 + (G.m + G.m)) 0) =
     Assn.free h (2 + (G.m + G.m)) from rfl)
   sep_step from (G, ME)
   subst hc
   -- its incidence arrays, at `h + 2 + m + m`
-  set G' := l108Keep G ME with hG'
+  wr_set G' := l108Keep G ME with hG'
   have hG'n : G'.n = G.n := rfl
-  set R1 := T - (2 + (G.m + G.m)) - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hR1
+  wr_set R1 := T - (2 + (G.m + G.m)) - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hR1
   sep_apply (show Assn.tank (h + (2 + (G.m + G.m))) (T - (2 + (G.m + G.m))) =
       Assn.tank (h + 2 + G.m + G.m) (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + R1) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_step from (G', R1)
   subst he
   -- the marks of the blue ends
-  set e := h + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) with he
-  set R2 := R1 - (G.n + G.n) with hR2
+  wr_set e := h + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) with he
+  wr_set R2 := R1 - (G.n + G.n) with hR2
   sep_apply (show Assn.tank (h + 2 + G.m + G.m + (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) R1 =
-      Assn.tank e (G.n + (G.n + R2)) by congr 1 <;> omega)
+      Assn.tank e (G.n + (G.n + R2)) by congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take e G.n (G.n + R2))
   sep_apply (Assn.tank_take (e + G.n) G.n R2)
   unfold L108EndsOk l108BB0 at hE0
@@ -291,22 +291,22 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
   sep_step
   subst hhf
   -- the flow
-  set R3 := R2 - Flow.flowSpace G.n with hR3
+  wr_set R3 := R2 - Flow.flowSpace G.n with hR3
   sep_apply (show Assn.tank (e + G.n + G.n) R2 = Assn.tank (e + G.n + G.n)
-      (Flow.flowSpace G'.n + R3) by rw [hG'n]; congr 1; unfold Flow.flowSpace at hR3 ⊢; omega)
+      (Flow.flowSpace G'.n + R3) by rw [hG'n]; congr 1; unfold Flow.flowSpace at hR3 ⊢; wr_omega)
   sep_step from (Flow.FlowInput.mk G' (l108EndMask G.n ST (10 + 2 * t + t / 2) x)
     (l108EndMask G.n ST (10 + 2 * t + t / 2 + (t / 2 - x)) x) MV k R3)
   all_goals try (simp only [l108EndMask, l108Put_length, List.length_replicate]; rfl)
-  all_goals try (unfold Flow.flowSpace at hR3 ⊢; omega)
+  all_goals try (unfold Flow.flowSpace at hR3 ⊢; wr_omega)
   have hans := ‹Flow.IsDisjointPathsAnswer G' _ _ _ _ _›
   rcases hans with ⟨ps, hps, hlen, -⟩ | ⟨S, A, hSnd, hAnd, hSk, hSep, -, -, hout⟩
   · exact (hnop ⟨ps, hps, hlen⟩).elim
   subst hout
   -- the masks of the region and of the boundary cycles
-  set R4 := R3 - (G.n + G.n + G.n) with hR4
+  wr_set R4 := R3 - (G.n + G.n + G.n) with hR4
   sep_apply (show Assn.tank (e + G.n + G.n + Flow.flowSpace G'.n) R3 =
       Assn.tank (e + G.n + G.n + 14 * G.n + 5) (G.n + (G.n + (G.n + R4))) by
-    rw [hG'n]; unfold Flow.flowSpace at hR3 ⊢; congr 1; omega)
+    rw [hG'n]; unfold Flow.flowSpace at hR3 ⊢; congr 1; wr_omega)
   sep_apply (Assn.tank_take (e + G.n + G.n + 14 * G.n + 5) G.n (G.n + (G.n + R4)))
   sep_apply (Assn.tank_take (e + G.n + G.n + 14 * G.n + 5 + G.n) G.n (G.n + R4))
   sep_apply (Assn.tank_take (e + G.n + G.n + 14 * G.n + 5 + G.n + G.n) G.n R4)
@@ -327,13 +327,13 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
         Assn.list (e + G.n + G.n + 2 + S.length) (encList A) by
     have a1 : e + G.n + G.n + [1, S.length].length = e + G.n + G.n + 2 := rfl
     have a2 : e + G.n + G.n + ([1, S.length] ++ S).length = e + G.n + G.n + 2 + S.length := by
-      simp only [List.length_append, List.length_cons, List.length_nil]; omega
+      simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
     rw [show 1 :: encList S ++ encList A = [1, S.length] ++ S ++ encList A from rfl,
       Assn.list_append, Assn.list_append, a1, a2])
   sep_step
   obtain rfl : sl = S.length := by rw [hsl]; rfl
   sep_apply (show Assn.free zo k = Assn.free zo S.length * Assn.free (zo + S.length) (k - S.length)
-    by rw [← Assn.free_add']; congr 1; omega)
+    by rw [← Assn.free_add']; congr 1; wr_omega)
   sep_apply (show Assn.list (e + G.n + G.n + 14 * G.n + 5) (l108Or3W (encParts lsD)
       (partStart lsD 2) (partStart lsD (12 + x)) (partStart lsD (14 + 4 * x)) G.n) =
     Assn.list (e + G.n + G.n + 14 * G.n + 5) (l108RegVW lsD G.n x) from rfl)
@@ -346,7 +346,7 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
     from rfl)
   have h2 := ‹(1 :: encList S ++ encList A).length ≤ 3 * G'.n + 3›
   have hol : (1 :: encList S ++ encList A).length = 2 + S.length + (encList A).length := by
-    simp only [encList, List.length_cons, List.length_append]; omega
+    simp only [encList, List.length_cons, List.length_append]; wr_omega
   have hSlen : ∀ v ∈ S, v < (l108RegVW lsD G.n x).length ∧
       v < (l108RimMask G.n (encParts lsD) 0 x).length ∧
       v < (l108RimMask G.n (encParts lsD) 1 x).length := fun v hv => by
@@ -366,7 +366,7 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
     (by simp only [l108RegVW, l108Or3W_length])
     (by simp only [l108RimMask, l108Put_length, List.length_replicate])
     (by simp only [l108RimMask, l108Put_length, List.length_replicate])
-    (by unfold Flow.flowSpace; omega))
+    (by unfold Flow.flowSpace; wr_omega))
   sep_apply (show Assn.tank (e + G.n + G.n + 14 * G.n + 5 + G.n + G.n + G.n) R4 =
       Assn.tank (h + (2 + (G.m + G.m) + (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + G.n + G.n +
         2 + S.length + (encList A).length +
@@ -376,14 +376,14 @@ theorem l108Cut_meets {w : ℕ} {p : Program} {f keepP incP endsP flowP or3P rim
         (Flow.flowSpace G'.n - (1 :: encList S ++ encList A).length) + G.n + G.n + G.n)) by
     unfold Flow.flowSpace at hR3 ⊢
     congr 1
-    all_goals omega)
+    all_goals wr_omega)
   sep_step
   all_goals try first
     | (simp only [l108RegVW, l108RimMask, l108Or3W_length, l108Put_length, List.length_replicate]
-       omega)
-    | (unfold Flow.flowSpace; omega)
-    | (simp only [l108CutRoom, Flow.flowSpace]; omega)
-    | (rw [hG'n]; omega)
+       wr_omega)
+    | (unfold Flow.flowSpace; wr_omega)
+    | (simp only [l108CutRoom, Flow.flowSpace]; wr_omega)
+    | (rw [hG'n]; wr_omega)
 
 end
 

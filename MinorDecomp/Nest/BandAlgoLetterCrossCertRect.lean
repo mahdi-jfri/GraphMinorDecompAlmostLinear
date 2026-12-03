@@ -53,7 +53,7 @@ theorem letterCrossRect_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have h1 := hgap_ge k; rw [hℓ] at h1
     have hi : i.1 < 2 * idx.r := by simpa [letterCross_blocks] using i.2
     simp [SurfaceWord.blockCount, SurfaceWord.numHandles, SurfaceWord.numCrosscaps] at h1
-    change i.1 < (idx.gap k).1; omega
+    change i.1 < (idx.gap k).1; wr_omega
   let cr := letterCrossCropDet idx
   let rc2 := letterCrossRectDet idx cr st
   -- 1. Transport `sc.ext.rc` to `cc.rc` via `sc.hrc`.
@@ -130,7 +130,7 @@ theorem letterCrossRect_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
   have hS_st_len4 : 4 ≤ S_st.sites.length := by
     have hXlen : 8 * idx.n ≤ sc.ext.st.X'.length := by have := sc.ext.st.hX'_sub.length_le; simpa using this
     have hYlen : 8 * idx.n ≤ sc.ext.st.Y'.length := by have := sc.ext.st.hY'_sub.length_le; simpa using this
-    simp only [S_st, stripRenumberedSociety, List.length_map, List.length_append, ← sc.hX', ← sc.hY']; omega
+    simp only [S_st, stripRenumberedSociety, List.length_map, List.length_append, ← sc.hX', ← sc.hY']; wr_omega
   obtain ⟨_, hftr, rim, _, _, _, hMrim_eq, hr_rim_val, _, _⟩ :=
     stripTracedRimDet_closed hS_st_val (hS_st_eq ▸ hR_rend) hValid.hR_ord hS_st_len4
   -- 5. Connect `rc2` to `out` via `letterCrossRectDet_eq_lift`, then replace `keptV`/`keptE` by `emb.vEmb`/`emb.eEmb`.
@@ -145,8 +145,8 @@ theorem letterCrossRect_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
       stripRectDet cr.S_g.graph st.M_V st.M_E st.XQ st.YQ.reverse st.R_st
         (rc2.rails_g.getD 1 (Path.mk [] [])) (rc2.rails_g.getD (8 * idx.n - 2) (Path.mk [] [])) =
       stripRectDet sc.ext.rc.S_g.graph st.M_V st.M_E sc.ext.st.X' sc.ext.st.Y' st.R_st
-        (sc.ext.st.rails ⟨1, by omega⟩) (sc.ext.st.rails ⟨8 * idx.n - 2, by omega⟩) := by
-    rw [hcr_Sg, sc.hX', sc.hY', sc.hrails_g ⟨1, by omega⟩, sc.hrails_g ⟨8 * idx.n - 2, by omega⟩]
+        (sc.ext.st.rails ⟨1, by wr_omega⟩) (sc.ext.st.rails ⟨8 * idx.n - 2, by wr_omega⟩) := by
+    rw [hcr_Sg, sc.hX', sc.hY', sc.hrails_g ⟨1, by wr_omega⟩, sc.hrails_g ⟨8 * idx.n - 2, by wr_omega⟩]
   dsimp only at hlift_all
   rw [hout_eq] at hlift_all
   obtain ⟨hl_M, hl_f, hl_cells, hl_VM, hl_EM, hl_inR, hl_inL, hl_inX, hl_inY, hl_railsS⟩ := hlift_all
@@ -230,18 +230,18 @@ theorem letterCrossRect_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have hpos : 0 < (sc.ext.st.rails k).verts.length := List.length_pos_of_ne_nil hne
     unfold SocietyEmbed.pushPath Path.last
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-        List.getElem?_eq_getElem (by simp; omega),
+        List.getElem?_eq_getElem (by simp; wr_omega),
         List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-        List.getElem?_eq_getElem (by omega : (sc.ext.st.rails k).verts.length - 1 < (sc.ext.st.rails k).verts.length)]
+        List.getElem?_eq_getElem (by wr_omega : (sc.ext.st.rails k).verts.length - 1 < (sc.ext.st.rails k).verts.length)]
     simp
   have hx1_eq : rc2.x1 = sc.ext.rc.emb.vEmb rect.x1 := by
-    rw [hrc2_corners.1, hrails_S ⟨1, by omega⟩, hpush_first ⟨1, by omega⟩, rect.hx1]
+    rw [hrc2_corners.1, hrails_S ⟨1, by wr_omega⟩, hpush_first ⟨1, by wr_omega⟩, rect.hx1]
   have hxR_eq : rc2.xR = sc.ext.rc.emb.vEmb rect.xR := by
-    rw [hrc2_corners.2.1, hrails_S ⟨8 * idx.n - 2, by omega⟩, hpush_first ⟨8 * idx.n - 2, by omega⟩, rect.hxR]
+    rw [hrc2_corners.2.1, hrails_S ⟨8 * idx.n - 2, by wr_omega⟩, hpush_first ⟨8 * idx.n - 2, by wr_omega⟩, rect.hxR]
   have hyR_eq : rc2.yR = sc.ext.rc.emb.vEmb rect.yR := by
-    rw [hrc2_corners.2.2.1, hrails_S ⟨8 * idx.n - 2, by omega⟩, hpush_last ⟨8 * idx.n - 2, by omega⟩, rect.hyR]
+    rw [hrc2_corners.2.2.1, hrails_S ⟨8 * idx.n - 2, by wr_omega⟩, hpush_last ⟨8 * idx.n - 2, by wr_omega⟩, rect.hyR]
   have hy1_eq : rc2.y1 = sc.ext.rc.emb.vEmb rect.y1 := by
-    rw [hrc2_corners.2.2.2, hrails_S ⟨1, by omega⟩, hpush_last ⟨1, by omega⟩, rect.hy1]
+    rw [hrc2_corners.2.2.2, hrails_S ⟨1, by wr_omega⟩, hpush_last ⟨1, by wr_omega⟩, rect.hy1]
   have hinX_eq : rc2.inX = rect.inX.map sc.ext.rc.emb.vEmb := by
     rw [hl_inX, ← hinX_r]
     exact List.map_congr_left fun u hu => hkeptV u (sc.ext.rc.hS_g.2.2 u (Wall.isSegmentList_subset sc.ext.st.hX'_seg u (rect.hX_sub u hu)))
@@ -252,12 +252,12 @@ theorem letterCrossRect_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
         (fun h => Wall.isSegmentList_subset h u (List.mem_reverse.mpr (rect.hY_sub u hu)))))
   have hinR_eq : rc2.inR = rect.inR.map sc.ext.rc.emb.vEmb := by
     rw [hl_inR, ← hinR_r]
-    exact List.map_congr_left fun u hu => hkeptV u ((sc.ext.hst_paths ⟨8 * idx.n - 2, by omega⟩).2.2.2.1 u
-      ((Path.mem_inner_iff (sc.ext.hst_paths ⟨8 * idx.n - 2, by omega⟩).2.1 (sc.ext.hst_paths ⟨8 * idx.n - 2, by omega⟩).1 u).mp (rect.hR_sub u hu)).1)
+    exact List.map_congr_left fun u hu => hkeptV u ((sc.ext.hst_paths ⟨8 * idx.n - 2, by wr_omega⟩).2.2.2.1 u
+      ((Path.mem_inner_iff (sc.ext.hst_paths ⟨8 * idx.n - 2, by wr_omega⟩).2.1 (sc.ext.hst_paths ⟨8 * idx.n - 2, by wr_omega⟩).1 u).mp (rect.hR_sub u hu)).1)
   have hinL_eq : rc2.inL = rect.inL.map sc.ext.rc.emb.vEmb := by
     rw [hl_inL, ← hinL_r]
-    exact List.map_congr_left fun u hu => hkeptV u ((sc.ext.hst_paths ⟨1, by omega⟩).2.2.2.1 u
-      ((Path.mem_inner_iff (sc.ext.hst_paths ⟨1, by omega⟩).2.1 (sc.ext.hst_paths ⟨1, by omega⟩).1 u).mp (rect.hL_sub u hu)).1)
+    exact List.map_congr_left fun u hu => hkeptV u ((sc.ext.hst_paths ⟨1, by wr_omega⟩).2.2.2.1 u
+      ((Path.mem_inner_iff (sc.ext.hst_paths ⟨1, by wr_omega⟩).2.1 (sc.ext.hst_paths ⟨1, by wr_omega⟩).1 u).mp (rect.hL_sub u hu)).1)
   exact ⟨{
     prep := prep
     hM_rect := hprep_rect.symm ▸ hM_rect_eq

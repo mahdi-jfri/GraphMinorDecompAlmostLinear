@@ -105,7 +105,7 @@ lemma rocBagStepsRemBud_step (T_fa : ℕ × ℕ × ℕ → ℕ → ℕ) (b T_b C
       rocBagStepBud T_fa b T_b C_rq C_ag h p a d' (a + i) N +
         rocBagStepsRemBud T_fa b T_b C_rq C_ag h p a d' t (i + 1) N := by
   unfold rocBagStepsRemBud
-  have hsub : t - i = (t - (i + 1)) + 1 := by omega
+  have hsub : t - i = (t - (i + 1)) + 1 := by wr_omega
   rw [hsub, List.range_succ_eq_map, List.map_cons, List.sum_cons, List.map_map]
   simp only [Nat.add_zero]
   congr 1
@@ -113,7 +113,7 @@ lemma rocBagStepsRemBud_step (T_fa : ℕ × ℕ × ℕ → ℕ → ℕ) (b T_b C
   apply List.map_congr_left
   intro j _
   simp only [Function.comp_def]
-  have : a + (i + (j + 1)) = a + (i + 1 + j) := by omega
+  have : a + (i + (j + 1)) = a + (i + 1 + j) := by wr_omega
   rw [this]
 
 /-- Explicit time/space budget of `rocProcessBag` on a bag graph of size `N`. -/
@@ -146,7 +146,7 @@ theorem almostLinear_range_sum {α β : Type} [Primcodable α] [Primcodable β]
         (Computable.snd.comp Computable.fst)
     exact computable_sum_range (hL.comp Computable.fst) hF
   · intro x N k
-    set R : ℝ := ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
+    wr_set R : ℝ := ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
     suffices ∀ n : ℕ,
         ((((List.range n).map fun i => T (g (x, i)) N).sum : ℕ) : ℝ) ≤
         ((((List.range n).map fun i => C (g (x, i)) k).sum : ℕ) : ℝ) * R from this (L x)
@@ -157,7 +157,7 @@ theorem almostLinear_range_sum {α β : Type} [Primcodable α] [Primcodable β]
       simp only [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
         List.sum_singleton, Nat.cast_add]
       have hstep := hbound (g (x, n)) N k
-      linarith
+      wr_linarith
 
 private lemma comp_add {α : Type} [Primcodable α] {f g : α → ℕ}
     (hf : Computable f) (hg : Computable g) : Computable (fun x => f x + g x) :=
@@ -173,10 +173,10 @@ private lemma comp_sub {α : Type} [Primcodable α] {f g : α → ℕ}
 
 private lemma rpow_ge_add_two (N k : ℕ) :
     ((N : ℝ) + 2) ≤ ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
-  have h1 : (1 : ℝ) ≤ (N : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) N]
+  have h1 : (1 : ℝ) ≤ (N : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) N]
   have hexp : (1 : ℝ) ≤ 1 + 1 / ((k : ℝ) + 1) := by
     have : (0 : ℝ) ≤ 1 / ((k : ℝ) + 1) := by positivity
-    linarith
+    wr_linarith
   calc ((N : ℝ) + 2) = ((N : ℝ) + 2) ^ (1 : ℝ) := (Real.rpow_one _).symm
     _ ≤ ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := Real.rpow_le_rpow_of_exponent_le h1 hexp
 
@@ -227,39 +227,39 @@ theorem almostLinear_rocBagStepBud {T_fa : ℕ × ℕ × ℕ → ℕ → ℕ} {b
     have ht4 := comp_mul (Computable.const 250) (comp_add (comp_add (comp_add h5 hkk) heLen) (Computable.const 11))
     exact comp_add (comp_add (comp_add (comp_add ht1 ht2) ht3) ht4) (Computable.const 200)
   refine ⟨fC, hfC, fun x N k => ?_⟩
-  set R : ℝ := ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
+  wr_set R : ℝ := ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
   have hR_ge : (N : ℝ) + 2 ≤ R := rpow_ge_add_two N k
-  have hR1 : (1 : ℝ) ≤ R := by linarith [Nat.cast_nonneg (α := ℝ) N]
-  have hR_N1 : (N : ℝ) + 1 ≤ R := by linarith
-  set q := apexGridOrder x.1 x.2.1
-  set fa := T_fa (q, x.2.2.2.2, x.2.2.2.1) N
-  set cfa := C_fa (q, x.2.2.2.2, x.2.2.2.1) k
-  set bVal := b (q, x.2.2.2.2, x.2.2.2.1)
-  set bBud := T_b (q, x.2.2.2.2, x.2.2.2.1)
-  set crq := C_rq (bVal, x.2.2.1, x.2.2.2.1)
-  set cag := C_ag (x.1, x.2.1)
-  set tail := x.2.2.2.2 + (q * q + 1) + (2 * (q * (q - 1)) + q * q) + 10
+  have hR1 : (1 : ℝ) ≤ R := by wr_linarith [Nat.cast_nonneg (α := ℝ) N]
+  have hR_N1 : (N : ℝ) + 1 ≤ R := by wr_linarith
+  wr_set q := apexGridOrder x.1 x.2.1
+  wr_set fa := T_fa (q, x.2.2.2.2, x.2.2.2.1) N
+  wr_set cfa := C_fa (q, x.2.2.2.2, x.2.2.2.1) k
+  wr_set bVal := b (q, x.2.2.2.2, x.2.2.2.1)
+  wr_set bBud := T_b (q, x.2.2.2.2, x.2.2.2.1)
+  wr_set crq := C_rq (bVal, x.2.2.1, x.2.2.2.1)
+  wr_set cag := C_ag (x.1, x.2.1)
+  wr_set tail := x.2.2.2.2 + (q * q + 1) + (2 * (q * (q - 1)) + q * q) + 10
   have hfa : (fa : ℝ) ≤ (cfa : ℝ) * R := hbfa (q, x.2.2.2.2, x.2.2.2.1) N k
   have hstep_le : rocBagStepBud T_fa b T_b C_rq C_ag x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 N ≤
       fa + bBud + bVal + crq * (N + fa + 1) + cag * (N + 1) + 95 * fa + 250 * (N + tail) + 200 := by
     unfold rocBagStepBud rocTryApexBud
-    dsimp only [q, fa, bVal, bBud, crq, cag, tail]; omega
+    dsimp only [q, fa, bVal, bBud, crq, cag, tail]; wr_omega
   have h1 : (fa : ℝ) ≤ (cfa : ℝ) * R := hfa
   have h2 : (bBud : ℝ) ≤ (bBud : ℝ) * R := le_mul_of_one_le_right (Nat.cast_nonneg _) hR1
   have h3 : (bVal : ℝ) ≤ (bVal : ℝ) * R := le_mul_of_one_le_right (Nat.cast_nonneg _) hR1
   have h4 : (crq : ℝ) * ((N : ℝ) + (fa : ℝ) + 1) ≤ (crq : ℝ) * ((cfa : ℝ) + 1) * R := by
-    have : (N : ℝ) + (fa : ℝ) + 1 ≤ ((cfa : ℝ) + 1) * R := by linarith
+    have : (N : ℝ) + (fa : ℝ) + 1 ≤ ((cfa : ℝ) + 1) * R := by wr_linarith
     have := mul_le_mul_of_nonneg_left this (Nat.cast_nonneg (α := ℝ) crq)
-    linarith
+    wr_linarith
   have h5 : (cag : ℝ) * ((N : ℝ) + 1) ≤ (cag : ℝ) * R := by
     have := mul_le_mul_of_nonneg_left hR_N1 (Nat.cast_nonneg (α := ℝ) cag)
-    linarith
+    wr_linarith
   have h6 : (250 : ℝ) * ((N : ℝ) + (tail : ℝ)) ≤ (250 : ℝ) * ((tail : ℝ) + 1) * R := by
     have htail0 : (0 : ℝ) ≤ (tail : ℝ) := Nat.cast_nonneg _
-    have hN : (N : ℝ) ≤ R := by linarith
+    have hN : (N : ℝ) ≤ R := by wr_linarith
     have hT : (tail : ℝ) ≤ (tail : ℝ) * R := le_mul_of_one_le_right htail0 hR1
-    linarith
-  have h7 : (200 : ℝ) ≤ (200 : ℝ) * R := by linarith
+    wr_linarith
+  have h7 : (200 : ℝ) ≤ (200 : ℝ) * R := by wr_linarith
   have hcast : (rocBagStepBud T_fa b T_b C_rq C_ag x.1 x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2 N : ℝ) ≤
       (fa : ℝ) + (bBud : ℝ) + (bVal : ℝ) + (crq : ℝ) * ((N : ℝ) + (fa : ℝ) + 1) +
       (cag : ℝ) * ((N : ℝ) + 1) + 95 * (fa : ℝ) + 250 * ((N : ℝ) + (tail : ℝ)) + 200 := by
@@ -271,7 +271,7 @@ theorem almostLinear_rocBagStepBud {T_fa : ℕ × ℕ × ℕ → ℕ → ℕ} {b
     dsimp only [fC, q, cfa, bVal, bBud, crq, cag]
     rw [htail1]; push_cast; rfl
   rw [hfC_eq]
-  linarith
+  wr_linarith
 
 private lemma computable_rocProcessBag_hg :
     Computable (fun q : (ℕ × ℕ × ℕ × ℕ × ℕ) × ℕ =>
@@ -292,7 +292,7 @@ private lemma computable_rocProcessBag_hg :
     computable_rowsOrCliqueT.comp h1
   have hmax : Computable (fun q : (ℕ × ℕ × ℕ × ℕ × ℕ) × ℕ => max q.1.2.1 (q.1.2.2.1 + 1)) := by
     have heq : (fun q : (ℕ × ℕ × ℕ × ℕ × ℕ) × ℕ => max q.1.2.1 (q.1.2.2.1 + 1)) =
-        fun q => q.1.2.1 + ((q.1.2.2.1 + 1) - q.1.2.1) := by funext q; omega
+        fun q => q.1.2.1 + ((q.1.2.2.1 + 1) - q.1.2.1) := by funext q; wr_omega
     rw [heq]; exact comp_add h2 (comp_sub (comp_add h3 (Computable.const 1)) h2)
   have hp : Computable (fun q : (ℕ × ℕ × ℕ × ℕ × ℕ) × ℕ =>
       rowsOrCliqueT q.1.1 * rowsOrCliqueT q.1.1 * max q.1.2.1 (q.1.2.2.1 + 1)) :=
@@ -319,7 +319,7 @@ theorem almostLinear_rocProcessBagBud {T_fa : ℕ × ℕ × ℕ → ℕ → ℕ}
   refine AlmostLinear.of_le (fun x N => ?_) (hsum.add htail)
   unfold rocProcessBagBud rocBagStepsRemBud
   simp only [Nat.sub_zero]
-  omega
+  wr_omega
 
 /-! ## Section 2: Single peeling iteration (`rocBagStep`) -/
 
@@ -538,8 +538,8 @@ private lemma rocStep_fa_blk {cur0 faOut cur1 hd : ℕ} {tl : List ℕ}
         Assn.block (faOut + (hd :: tl).length) (cur1 - (faOut + (hd :: tl).length)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h2 le_rfl) ho) le_rfl
     _ = Assn.block cur0 (cur1 - cur0) := by
-        rw [block_chain rfl rfl, block_chain (by omega) rfl, block_chain (by omega) rfl]
-        congr 1; omega
+        rw [block_chain rfl rfl, block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl]
+        congr 1; wr_omega
 
 /-- Collapse the prefix `[cur0, rqOut)` on branch `faTag == 0`. -/
 private lemma rocStep_folio_prefix_blk {cur0 cur1 cur2 rqOut bVal rqLen : ℕ}
@@ -566,9 +566,9 @@ private lemma rocStep_folio_prefix_blk {cur0 cur1 cur2 rqOut bVal rqLen : ℕ}
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le le_rfl hb1) le_rfl) hb2) le_rfl
     _ = Assn.block cur0 (rqOut - cur0) := by
-        rw [block_chain (by omega) rfl, block_chain (by omega) rfl,
-          block_chain (by omega) rfl, block_chain (by omega) rfl]
-        congr 1; omega
+        rw [block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl,
+          block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl]
+        congr 1; wr_omega
 
 /-- Collapse `[cur0, endHp)` on branch `faTag ≠ 0`. -/
 private lemma rocStep_apex_blk {cur0 cur1 endHp taTag taVal : ℕ}
@@ -588,8 +588,8 @@ private lemma rocStep_apex_blk {cur0 cur1 endHp taTag taVal : ℕ}
         Assn.block cur1 2 * Assn.block (cur1 + 2) (endHp - (cur1 + 2)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h2) le_rfl
     _ = Assn.block cur0 (endHp - cur0) := by
-        rw [block_chain (by omega) rfl, block_chain (by omega) rfl]
-        congr 1; omega
+        rw [block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl]
+        congr 1; wr_omega
 
 private lemma rocStep_budget_split {T_fa : ℕ × ℕ × ℕ → ℕ → ℕ} {b T_b C_rq : ℕ × ℕ × ℕ → ℕ}
     {C_ag : ℕ × ℕ → ℕ} {h p a d' yLen N : ℕ} :
@@ -603,7 +603,7 @@ private lemma rocStep_budget_split {T_fa : ℕ × ℕ × ℕ → ℕ → ℕ} {b
     3 + faBud + max (bBud + rqBudMax + bVal) taBudMax + 150 ≤ bud := by
   intro q bud faBud bVal bBud rqBudMax taBudMax
   dsimp only [bud, rocBagStepBud, faBud, bVal, bBud, rqBudMax, taBudMax, q]
-  omega
+  wr_omega
 
 theorem rocBagStep_meets {w : ℕ} {prog : Program}
     {f faMainP faBoundP rqFolioP tryApexP : ℕ}
@@ -620,29 +620,29 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
   sep_enter ⟨mode, h, p, d', J, S, Y, r⟩
     with hJ hSnd hYnd hYlt hSY hjW hsW hyW hmodeW hhW hpW hdW hhpW
   rw [← rocStepQOp_eq h p]
-  set q := rocStepQOp h p
-  set a := S.length
-  set bud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' Y.length J.size
-  set faBud := T_fa (q, Y.length, d') J.size
-  set bVal := b (q, Y.length, d')
-  set bBud := T_b (q, Y.length, d')
-  set rqBudMax := C_rq (bVal, a, d') * (J.size + faBud + 1)
-  set taBudMax := rocTryApexBudOp C_ag h p J.size Y.length faBud
+  wr_set q := rocStepQOp h p
+  wr_set a := S.length
+  wr_set bud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' Y.length J.size
+  wr_set faBud := T_fa (q, Y.length, d') J.size
+  wr_set bVal := b (q, Y.length, d')
+  wr_set bBud := T_b (q, Y.length, d')
+  wr_set rqBudMax := C_rq (bVal, a, d') * (J.size + faBud + 1)
+  wr_set taBudMax := rocTryApexBudOp C_ag h p J.size Y.length faBud
   have hbud_ge : 3 + faBud + max (bBud + rqBudMax + bVal) taBudMax + 150 ≤ bud := by
     have hb := rocStep_budget_split (T_fa := T_fa) (b := b) (T_b := T_b) (C_rq := C_rq)
       (C_ag := C_ag) (h := h) (p := p) (a := a) (d' := d') (yLen := Y.length) (N := J.size)
     simpa [bud, rocBagStepBudOp_eq, faBud, bVal, bBud, rqBudMax, taBudMax,
       rocTryApexBudOp_eq, q, rocStepQOp_eq] using hb
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hq2 : 2 ≤ q := by rw [show q = apexGridOrder h p from rocStepQOp_eq h p]; exact two_le_apexGridOrder h p
   -- Split `Assn.free hp (bud + r)` into 3-word header + `faBud` + `restBud + r`
-  set pCur0 := hp + 3
-  set restBud := bud - (3 + faBud)
+  wr_set pCur0 := hp + 3
+  wr_set restBud := bud - (3 + faBud)
   have hfree_split : Assn.free hp (bud + r) =
       (hp ↦ 0) * ((hp + 1) ↦ 0) * ((hp + 2) ↦ 0) *
       Assn.free pCur0 (faBud + (restBud + r)) := by
-    have hsum : bud + r = 3 + (faBud + (restBud + r)) := by dsimp only [restBud]; omega
+    have hsum : bud + r = 3 + (faBud + (restBud + r)) := by dsimp only [restBud]; wr_omega
     rw [hsum, Assn.free_add']
     have h3 : Assn.free hp 3 = (hp ↦ 0) * ((hp + 1) ↦ 0) * ((hp + 2) ↦ 0) := by
       simp only [show (3 : ℕ) = 0 + 1 + 1 + 1 from rfl, Assn.free_succ, Assn.free_succ, Assn.free_succ,
@@ -651,7 +651,7 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
   sep_apply hfree_split
   clear hfree_split
   sep_step -- cur0 := hp + 3
-  have hfa_w : pCur0 + faBud + (restBud + r) < 2 ^ w := by dsimp only [pCur0, restBud]; omega
+  have hfa_w : pCur0 + faBud + (restBud + r) < 2 ^ w := by dsimp only [pCur0, restBud]; wr_omega
   sep_step from (J, Y, d', q, restBud + r)
     with hfaLo hfaHi hcur1Hi hfaAns -- cur1 := faMainP(...)
   clear hfa_w
@@ -666,7 +666,7 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
     sep_apply (Assn.list_cons outPtr hd tl)
     sep_step -- faTag := mem[faOut]
     have htl_le_faBud : tl.length ≤ faBud := by
-      simp only [List.length_cons] at hfaHi; omega
+      simp only [List.length_cons] at hfaHi; wr_omega
     sep_step -- if faTag == 0
     · -- Branch `faTag == 0`: bounded-width induced subgraph `(U, D)` → `faBoundP` + `rqFolioP`
       have hUD_ex : ∃ (U : List ℕ) (D : TreeDecomp),
@@ -676,24 +676,24 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
           folioOn J U.toFinset Y.toFinset d' = folio J Y.toFinset d' := by
         rcases hfaAns with ⟨U, D, hEq, hUnd, hUlt, hYU, hD, hDw, hfol⟩ | ⟨M, hEq, _⟩
         · exact ⟨U, D, (List.cons.inj hEq).1, (List.cons.inj hEq).2, hUnd, hUlt, hYU, hD, hDw, hfol⟩
-        · have := congrArg List.head? hEq; simp at this; omega
+        · have := congrArg List.head? hEq; simp at this; wr_omega
       obtain ⟨U, D, rfl, rfl, hUnd, hUlt, hYU, hD, hDw, hfolY⟩ := hUD_ex
-      set ud := encList U ++ D.encode
-      set rqBud := rocStepRqBudOp C_rq bVal a d' (J.size + ud.length + 1)
+      wr_set ud := encList U ++ D.encode
+      wr_set rqBud := rocStepRqBudOp C_rq bVal a d' (J.size + ud.length + 1)
       have hrqBud_le : rqBud ≤ rqBudMax := by
         dsimp only [rqBud, rqBudMax]
         rw [rocStepRqBudOp_eq]
-        exact Nat.mul_le_mul_left _ (by omega)
-      have hrest_ge : bBud + rqBud + bVal ≤ restBud := by dsimp only [restBud]; omega
-      set slack0 := restBud - (bBud + rqBud)
+        exact Nat.mul_le_mul_left _ (by wr_omega)
+      have hrest_ge : bBud + rqBud + bVal ≤ restBud := by dsimp only [restBud]; wr_omega
+      wr_set slack0 := restBud - (bBud + rqBud)
       have hfree_b : Assn.free cur1 (restBud + r) =
           Assn.free cur1 (bBud + (rqBud + (slack0 + r))) := by
-        congr 1; dsimp only [slack0]; omega
+        congr 1; dsimp only [slack0]; wr_omega
       sep_apply hfree_b
       clear hfree_b
-      have hbVal_w : bVal < 2 ^ w := by omega
+      have hbVal_w : bVal < 2 ^ w := by wr_omega
       have hcur1_w : cur1 + bBud + (rqBud + (slack0 + r)) < 2 ^ w := by
-        dsimp only [pCur0, restBud, slack0] at *; omega
+        dsimp only [pCur0, restBud, slack0] at *; wr_omega
       sep_step from (q, Y.length, d', rqBud + (slack0 + r))
         with hcur2Lo hcur2Hi -- cur2 := faBoundP(...)
       clear hbVal_w hcur1_w
@@ -705,10 +705,10 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
       have hSU : S.toFinset ⊆ U.toFinset := hSY.trans hYU
       have hud_w : outPtr + 1 + ud.length < 2 ^ w := by
         simp only [List.length_cons] at hfaHi
-        dsimp only [pCur0, restBud] at *; omega
-      have hb_w : bVal < 2 ^ w := by omega
+        dsimp only [pCur0, restBud] at *; wr_omega
+      have hb_w : bVal < 2 ^ w := by wr_omega
       have hrq_w : cur2 + rqBud + (slack0 + r) < 2 ^ w := by
-        dsimp only [pCur0, restBud, slack0] at *; omega
+        dsimp only [pCur0, restBud, slack0] at *; wr_omega
       have hfaLen_sub : (0 :: ud).length - 1 = ud.length := by simp
       sep_step from (⟨mode, bVal, d', J, S, U, D, slack0 + r⟩ : RocQueryFolioInput)
         with _ hrqLo hrqHi hendHi hrqOut_ok -- endHp := rqFolioP(...)
@@ -719,48 +719,48 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
       sep_step -- mem[hp + 1] := rqOut
       sep_step -- mem[hp + 2] := rqLen
       sep_apply (rocStep_fa_blk hfaLo hfaHi)
-      sep_apply (rocStep_folio_prefix_blk (by omega) hcur2Lo hrqLo)
+      sep_apply (rocStep_folio_prefix_blk (by wr_omega) hcur2Lo hrqLo)
       have hfree_end : Assn.free endHp (slack0 + r) ≤ Assn.free endHp r * Assn.gc := by
-        rw [show slack0 + r = r + slack0 by omega, Assn.free_add']
+        rw [show slack0 + r = r + slack0 by wr_omega, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_list _ _).le_gc
       sep_apply hfree_end
       dsimp only [q]; rw [rocStepQOp_eq]
       sep_step -- return endHp
       · dsimp only [q, a, ud, faBud, bVal, bBud, rqBud, restBud, pCur0] at hbud_ge hrqBud_le ⊢
-        rw [rocStepQOp_eq] at hbud_ge hrqBud_le ⊢; omega
-      · dsimp only [pCur0, restBud, bud, a, ud, rqBud] at *; omega
+        rw [rocStepQOp_eq] at hbud_ge hrqBud_le ⊢; wr_omega
+      · dsimp only [pCur0, restBud, bud, a, ud, rqBud] at *; wr_omega
     · -- Branch `faTag ≠ 0`: `apexGrid q`-minor model `M` off `Y` → `tryApexP`
       have hM_ex : ∃ M : MinorModel,
           hd = 1 ∧ tl = M.encode ∧ M.IsModel (apexGrid q) J ∧
           ∀ x < (apexGrid q).n, Disjoint (M.branchSet x) (Y.toFinset : Set ℕ) := by
         rcases hfaAns with ⟨_, _, hEq, _⟩ | ⟨M, hEq, hMmod, hMdisj⟩
-        · have := congrArg List.head? hEq; simp at this; omega
+        · have := congrArg List.head? hEq; simp at this; wr_omega
         · exact ⟨M, (List.cons.inj hEq).1, (List.cons.inj hEq).2, hMmod, hMdisj⟩
       obtain ⟨M, rfl, rfl, hMmod, hMdisj⟩ := hM_ex
-      set taBud := rocTryApexBudOp C_ag h p J.size Y.length M.encode.length
+      wr_set taBud := rocTryApexBudOp C_ag h p J.size Y.length M.encode.length
       have htaBud_le : taBud ≤ taBudMax := by
         dsimp only [taBud, taBudMax]
         rw [rocTryApexBudOp_eq, rocTryApexBudOp_eq]
-        unfold rocTryApexBud; dsimp only; omega
-      have hrest_ge : taBud ≤ restBud := by dsimp only [restBud]; omega
-      set slack1 := restBud - taBud
+        unfold rocTryApexBud; dsimp only; wr_omega
+      have hrest_ge : taBud ≤ restBud := by dsimp only [restBud]; wr_omega
+      wr_set slack1 := restBud - taBud
       have hfree_ta : Assn.free cur1 (restBud + r) =
           Assn.free cur1 (taBud + (slack1 + r)) := by
-        congr 1; dsimp only [slack1]; omega
+        congr 1; dsimp only [slack1]; wr_omega
       sep_apply hfree_ta
       clear hfree_ta
       have hm_w : outPtr + 1 + M.encode.length < 2 ^ w := by
         simp only [List.length_cons] at hfaHi
-        dsimp only [pCur0, restBud] at *; omega
+        dsimp only [pCur0, restBud] at *; wr_omega
       have hta_w : cur1 + taBud + (slack1 + r) < 2 ^ w := by
-        dsimp only [pCur0, restBud, slack1] at *; omega
+        dsimp only [pCur0, restBud, slack1] at *; wr_omega
       sep_step from (⟨h, p, J, Y, M, slack1 + r⟩ : RocBagTryApexInput)
         with htaLo htaHi htaRes -- endHp := tryApexP(...)
       clear hm_w hta_w
       sep_step -- taTag := mem[cur1]
       sep_step -- taVal := mem[cur1 + 1]
       have hfree_end : Assn.free endHp (slack1 + r) ≤ Assn.free endHp r * Assn.gc := by
-        rw [show slack1 + r = r + slack1 by omega, Assn.free_add']
+        rw [show slack1 + r = r + slack1 by wr_omega, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_list _ _).le_gc
       have hnil_blk : Assn.block pCur0 (endHp - pCur0) =
           Assn.block pCur0 (pCur0 - pCur0) * Assn.list pCur0 [] * Assn.block (pCur0 + ([] : List ℕ).length) (endHp - (pCur0 + ([] : List ℕ).length)) := by
@@ -770,38 +770,38 @@ theorem rocBagStep_meets {w : ℕ} {prog : Program}
         have hKh : (completeGraph h).HasMinor J := by
           rcases htaRes with ⟨_, hKh⟩ | ⟨hEq, _⟩
           · exact hKh
-          · omega
+          · wr_omega
         sep_step -- mem[hp] := 1
         sep_step -- mem[hp + 1] := cur0
         sep_step -- mem[hp + 2] := 0
         sep_apply (show ((hp + 2) ↦ 0) = ((hp + 2) ↦ ([] : List ℕ).length) from rfl)
         sep_apply (rocStep_fa_blk hfaLo hfaHi)
-        sep_apply (rocStep_apex_blk (by omega) htaLo)
+        sep_apply (rocStep_apex_blk (by wr_omega) htaLo)
         sep_apply hnil_blk
         sep_apply hfree_end
         dsimp only [q]; rw [rocStepQOp_eq]
         sep_step -- return endHp
         · dsimp only [q, a, faBud, taBud, restBud, pCur0] at hbud_ge htaBud_le ⊢
-          rw [rocStepQOp_eq] at hbud_ge; omega
-        · dsimp only [pCur0, restBud, bud, a, taBud] at *; omega
+          rw [rocStepQOp_eq] at hbud_ge; wr_omega
+        · dsimp only [pCur0, restBud, bud, a, taBud] at *; wr_omega
       · -- Subbranch `taTag ≠ 0`: new top-apex `u`
         have hu_ok : u < J.n ∧ u ∉ Y ∧ ∃ M' : MinorModel, IsTopApexGrid J p u M' := by
           rcases htaRes with ⟨hEq, _⟩ | ⟨_, h1, h2, h3⟩
-          · omega
+          · wr_omega
           · exact ⟨h1, h2, h3⟩
         sep_step -- mem[hp] := 2
         sep_step -- mem[hp + 1] := taVal
         sep_step -- mem[hp + 2] := 0
         sep_apply (show ((hp + 2) ↦ 0) = ((hp + 2) ↦ ([] : List ℕ).length) from rfl)
         sep_apply (rocStep_fa_blk hfaLo hfaHi)
-        sep_apply (rocStep_apex_blk (by omega) htaLo)
+        sep_apply (rocStep_apex_blk (by wr_omega) htaLo)
         sep_apply hnil_blk
         sep_apply hfree_end
         dsimp only [q]; rw [rocStepQOp_eq]
         sep_step -- return endHp
         · dsimp only [q, a, faBud, taBud, restBud, pCur0] at hbud_ge htaBud_le ⊢
-          rw [rocStepQOp_eq] at hbud_ge; omega
-        · dsimp only [pCur0, restBud, bud, a, taBud] at *; omega
+          rw [rocStepQOp_eq] at hbud_ge; wr_omega
+        · dsimp only [pCur0, restBud, bud, a, taBud] at *; wr_omega
 
 /-! ## Section 3: Loop iteration (`rocProcessBagIter`) and peeling loop (`rocProcessBag`) -/
 
@@ -963,9 +963,9 @@ private lemma completeGraph_hasMinor_of_peeled {h m e : ℕ} {J : Graph} {B : Fi
     have h1 := Finset.card_sdiff_add_card_inter Y.toFinset S.toFinset
     rw [Finset.inter_eq_right.mpr hSY, List.toFinset_card_of_nodup hYnd,
       List.toFinset_card_of_nodup hSnd] at h1
-    omega
+    wr_omega
   have hAt := rowsOrCliqueA_lt_T h
-  omega
+  wr_omega
 
 /-- Opaque wrapper for `rocBagStepsRemBud` inside `rocProcessBagIter_meets` and `rocProcessBag_meets`. -/
 @[irreducible] private def rocRemBudOp (T_fa : ℕ × ℕ × ℕ → ℕ → ℕ) (b T_b C_rq : ℕ × ℕ × ℕ → ℕ)
@@ -1058,7 +1058,7 @@ private lemma rocLoop_merge_prefix {baseCur cur outPtr s0 v1 v2 : ℕ}
         Assn.block (cur + 3) (outPtr - (cur + 3)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h3) le_rfl
     _ = Assn.block baseCur (outPtr - baseCur) := by
-        rw [block_chain (by omega) rfl, block_chain (by omega) rfl]; congr 1; omega
+        rw [block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl]; congr 1; wr_omega
 
 /-- Merge `[baseCur, cur)` + 3-word header at `cur` + `[cur + 3, outPtr)` + `[]` + `[outPtr, nextCur)`
 into `Assn.block baseCur (nextCur - baseCur)`. -/
@@ -1078,7 +1078,7 @@ private lemma rocLoop_merge_all {baseCur cur outPtr nextCur s0 v1 : ℕ}
     _ ≤ Assn.block baseCur (outPtr - baseCur) * Assn.block outPtr (nextCur - outPtr) :=
         Assn.mul_le_mul_of_le (rocLoop_merge_prefix hbc hco) le_rfl
     _ = Assn.block baseCur (nextCur - baseCur) := by
-        rw [block_chain (by omega) rfl]; congr 1; omega
+        rw [block_chain (by wr_omega) rfl]; congr 1; wr_omega
 
 /-- Named input for `rocProcessBagIterSpec`. -/
 private structure RocIterInput where
@@ -1195,13 +1195,13 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
   sep_enter ⟨mode, h, m, e, d', J, B, S, i, jPtr, sPtr, yBuf, stPtr, baseCur, maxCur, tailR, st⟩
     with hi hJ hSnd hcond hinv hjW hsW hyBufW hstW hmodeW hhW hpW hdW hmaxW hw2
   obtain ⟨_, hout_lo, hout_hi, hcur_hi, hYnd, hYlt, hSY, hYle, hAp, hs0, hs1, hs2, hstat_cases⟩ := hinv
-  set t := rocBagTOp h
-  set p := rocBagPOp h m e
-  set q := rocStepQOp h p
-  set a := S.length
-  set remBud := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t i J.size
-  set remNext := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t (i + 1) J.size
-  set stepBud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' (a + i) J.size
+  wr_set t := rocBagTOp h
+  wr_set p := rocBagPOp h m e
+  wr_set q := rocStepQOp h p
+  wr_set a := S.length
+  wr_set remBud := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t i J.size
+  wr_set remNext := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t (i + 1) J.size
+  wr_set stepBud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' (a + i) J.size
   have hrem_split : remBud = stepBud + remNext :=
     rocRemBudOp_step T_fa b T_b C_rq C_ag h p a d' t i J.size hi
   have ht2 : 2 ≤ t := by dsimp only [t]; rw [rocBagTOp_eq]; exact two_le_rowsOrCliqueT h
@@ -1213,7 +1213,7 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
   sep_step -- status := mem[stPtr + 2]
   sep_step -- if status == 2
   · -- Active iteration (`st.status = 2`): call `stepP`
-    obtain ⟨htbl_nil, hout_cur, hYlen_eq⟩ := hs2 (by omega)
+    obtain ⟨htbl_nil, hout_cur, hYlen_eq⟩ := hs2 (by wr_omega)
     have hwork_eq : rocLoopWork baseCur st = Assn.block baseCur (st.cur - baseCur) := by
       rw [rocLoopWork_eq, htbl_nil, hout_cur]; simp [Assn.block_zero]
     sep_apply hwork_eq
@@ -1227,7 +1227,7 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
     sep_apply hst_split.symm
     have hst_pad_eq : Assn.list stPtr [st.Y.length, st.cur, st.status, st.outPtr, st.tbl.length] =
         Assn.list stPtr [st.Y.length, st.cur, 2, st.cur, 0] := by
-      rw [show st.status = 2 by omega, hout_cur, htbl_nil]; rfl
+      rw [show st.status = 2 by wr_omega, hout_cur, htbl_nil]; rfl
     sep_apply hst_pad_eq
     sep_apply (rocIterStepPad_eq yBuf a t st.Y.length baseCur st.cur stPtr).symm
     have hstepBud_eq : rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' st.Y.length J.size = stepBud := by
@@ -1235,11 +1235,11 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
     have hfree_step : Assn.free st.cur (remBud + tailR) =
         Assn.free st.cur (rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' st.Y.length J.size +
           (remNext + tailR)) := by
-      congr 1; rw [hstepBud_eq]; omega
+      congr 1; rw [hstepBud_eq]; wr_omega
     sep_apply hfree_step
-    have hy_w : yBuf + st.Y.length < 2 ^ w := by omega
+    have hy_w : yBuf + st.Y.length < 2 ^ w := by wr_omega
     have hcur_step_w : st.cur + rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' st.Y.length J.size +
-        (remNext + tailR) < 2 ^ w := by rw [hstepBud_eq]; omega
+        (remNext + tailR) < 2 ^ w := by rw [hstepBud_eq]; wr_omega
     sep_step from (⟨mode, h, p, d', J, S, st.Y, remNext + tailR⟩ : RocBagStepInput)
       with _ hstLo hstHi hnextHi hst0 hstRes -- nextCur := stepP(...)
     clear hy_w hcur_step_w
@@ -1260,11 +1260,11 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
       have hnew_ok : tbl = [] ∧ val1 < J.n ∧ val1 ∉ st.Y ∧
           ∃ M' : MinorModel, IsTopApexGrid J p val1 M' := by
         rcases hstRes with ⟨hEq, _⟩ | ⟨hEq, _⟩ | ⟨_, h1, h2, h3, h4⟩
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · exact ⟨h1, h2, h3, h4⟩
       obtain ⟨rfl, hu_lt, hu_notY, M_top, htop⟩ := hnew_ok
-      have hremY_pos : a + t - st.Y.length = (a + t - (st.Y.length + 1)) + 1 := by omega
+      have hremY_pos : a + t - st.Y.length = (a + t - (st.Y.length + 1)) + 1 := by wr_omega
       have hrep_cons : Assn.list (yBuf + st.Y.length) (List.replicate (a + t - st.Y.length) 0) =
           ((yBuf + st.Y.length) ↦ 0) *
           Assn.list (yBuf + st.Y.length + 1) (List.replicate (a + t - (st.Y.length + 1)) 0) := by
@@ -1280,7 +1280,7 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
           Assn.list_singleton, List.length_append, List.length_singleton, Nat.add_assoc, mul_assoc]
       sep_apply hy_rejoin
       sep_apply (show ((st.cur + 2) ↦ ([] : List ℕ).length) = ((st.cur + 2) ↦ 0) from rfl)
-      sep_apply (rocLoop_merge_all (by omega) hstLo (by simpa using hstHi))
+      sep_apply (rocLoop_merge_all (by wr_omega) hstLo (by simpa using hstHi))
       have hst'_work : Assn.block baseCur (nextCur - baseCur) =
           rocLoopWork baseCur { cur := nextCur, status := 2, outPtr := nextCur, tbl := [], Y := st.Y ++ [val1] } := by
         rw [rocLoopWork_eq]; simp
@@ -1294,12 +1294,12 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
       have hbig : IsBigGridApex J B t m val1 := by
         have htop' : IsTopApexGrid J (t * t * max m (e + 1)) val1 M_top := by
           simpa only [p, t, rocBagPOp_eq, rocBagTOp_eq] using htop
-        exact isBigGridApex_of_topApexGrid (by omega) hcond.2.2.2.2.2.1 htop'
+        exact isBigGridApex_of_topApexGrid (by wr_omega) hcond.2.2.2.2.2.1 htop'
       sep_step -- return 0
-      · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; omega
+      · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; wr_omega
       · dsimp only [RocLoopInv, t, p, a, remBud, remNext, stepBud] at *
-        refine ⟨by omega, by omega, by simp, by omega, ?_, ?_, ?_, ?_, ?_,
-          fun h0 => by omega, fun h1 => by omega, fun _ => ⟨rfl, rfl, by simp; omega⟩,
+        refine ⟨by wr_omega, by wr_omega, by simp, by wr_omega, ?_, ?_, ?_, ?_, ?_,
+          fun h0 => by wr_omega, fun h1 => by wr_omega, fun _ => ⟨rfl, rfl, by simp; wr_omega⟩,
           Or.inr (Or.inr rfl)⟩
         · exact List.nodup_append.mpr ⟨hYnd, List.nodup_singleton _, fun x hx y hy hEq => by
             rw [List.mem_singleton] at hy; subst hy; subst hEq; exact hu_notY hx⟩
@@ -1308,7 +1308,7 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
           · exact hYlt v hv
           · rw [List.mem_singleton] at hv; subst hv; exact hu_lt
         · intro v hv; rw [List.toFinset_append, Finset.mem_union]; exact Or.inl (hSY hv)
-        · simp; omega
+        · simp; wr_omega
         · intro u hu
           simp only [Finset.mem_sdiff, List.mem_toFinset, List.mem_append, List.mem_singleton] at hu
           rcases hu.1 with huY | rfl
@@ -1318,15 +1318,15 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
       sep_apply hY_split.symm
       sep_step -- if nStat == 0
       · -- Folio found (`status = 0`)
-        have hval1_eq : val1 = outPtr := hst0 (by omega)
+        have hval1_eq : val1 = outPtr := hst0 (by wr_omega)
         have hfol_ok : IsRocQueryOutput mode J S d' tbl := by
           rcases hstRes with ⟨_, hok⟩ | ⟨hEq, _⟩ | ⟨hEq, _⟩
           · exact hok
-          · omega
-          · omega
+          · wr_omega
+          · wr_omega
         sep_step -- mem[stPtr + 3] := v1
         sep_step -- mem[stPtr + 4] := v2
-        sep_apply (rocLoop_merge_prefix (by omega) hstLo)
+        sep_apply (rocLoop_merge_prefix (by wr_omega) hstLo)
         have hst'_work : Assn.block baseCur (outPtr - baseCur) * Assn.list outPtr tbl *
             Assn.block (outPtr + tbl.length) (nextCur - (outPtr + tbl.length)) =
             rocLoopWork baseCur { cur := nextCur, status := 0, outPtr := outPtr, tbl := tbl, Y := st.Y } := by
@@ -1339,20 +1339,20 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
           simp only [Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc, mul_assoc]
         sep_apply hst_fold
         sep_step -- return 0
-        · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; omega
+        · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; wr_omega
         · dsimp only [RocLoopInv, t, p, a, remBud, remNext, stepBud] at *
-          exact ⟨by omega, by omega, by omega, by omega, hYnd, hYlt, hSY, by omega, hAp,
-            fun _ => hfol_ok, fun h1 => by omega, fun h2 => by omega, Or.inl rfl⟩
+          exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hYnd, hYlt, hSY, by wr_omega, hAp,
+            fun _ => hfol_ok, fun h1 => by wr_omega, fun h2 => by wr_omega, Or.inl rfl⟩
       · -- Clique found (`status = 1`)
         have hcliq_ok : status = 1 ∧ tbl = [] ∧ (completeGraph h).HasMinor J := by
           rcases hstRes with ⟨hEq, _⟩ | ⟨h1, h2, h3⟩ | ⟨hEq, _⟩
-          · omega
+          · wr_omega
           · exact ⟨h1, h2, h3⟩
-          · omega
+          · wr_omega
         obtain ⟨rfl, rfl, hKh⟩ := hcliq_ok
         sep_step -- mem[stPtr + 3] := nextCur
         sep_apply (show ((st.cur + 2) ↦ ([] : List ℕ).length) = ((st.cur + 2) ↦ 0) from rfl)
-        sep_apply (rocLoop_merge_all (by omega) hstLo (by simpa using hstHi))
+        sep_apply (rocLoop_merge_all (by wr_omega) hstLo (by simpa using hstHi))
         have hst'_work : Assn.block baseCur (nextCur - baseCur) =
             rocLoopWork baseCur { cur := nextCur, status := 1, outPtr := nextCur, tbl := [], Y := st.Y } := by
           rw [rocLoopWork_eq]; simp
@@ -1363,21 +1363,21 @@ private theorem rocProcessBagIter_meets {w : ℕ} {prog : Program} {f stepP : �
           simp only [List.length_nil, Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc, mul_assoc]
         sep_apply hst_fold
         sep_step -- return 0
-        · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; omega
+        · dsimp only [stepBud, t, p, a] at *; rw [hstepBud_eq]; wr_omega
         · dsimp only [RocLoopInv, t, p, a, remBud, remNext, stepBud] at *
-          exact ⟨by omega, by omega, by simp, by omega, hYnd, hYlt, hSY, by omega, hAp,
-            fun h0 => by omega, fun _ => ⟨rfl, rfl, hKh⟩, fun h2 => by omega, Or.inr (Or.inl rfl)⟩
+          exact ⟨by wr_omega, by wr_omega, by simp, by wr_omega, hYnd, hYlt, hSY, by wr_omega, hAp,
+            fun h0 => by wr_omega, fun _ => ⟨rfl, rfl, hKh⟩, fun h2 => by wr_omega, Or.inr (Or.inl rfl)⟩
   · -- Inactive iteration (`st.status ≠ 2`): discard `stepBud` free cells and return 0
     sep_apply hst_split.symm
     have hfree_drop : Assn.free st.cur (remBud + tailR) ≤
         Assn.free st.cur (remNext + tailR) * Assn.gc := by
-      rw [show remBud + tailR = (remNext + tailR) + stepBud by omega, Assn.free_add']
+      rw [show remBud + tailR = (remNext + tailR) + stepBud by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_list _ _).le_gc
     sep_apply hfree_drop
     sep_step -- return 0
     dsimp only [t, p, a, remBud, remNext, stepBud] at *
-    exact ⟨by omega, hout_lo, hout_hi, by omega, hYnd, hYlt, hSY, by omega, hAp, hs0, hs1,
-      fun h2 => by omega, hstat_cases⟩
+    exact ⟨by wr_omega, hout_lo, hout_hi, by wr_omega, hYnd, hYlt, hSY, by wr_omega, hAp, hs0, hs1,
+      fun h2 => by wr_omega, hstat_cases⟩
 
 private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
     {f copyP iterP : ℕ}
@@ -1392,32 +1392,32 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
   rw [← rocBagPOp_eq h m e] at hpW ⊢
   rw [← rocBagTOp_eq h] at ⊢
   rw [← rocStepQOp_eq h (rocBagPOp h m e)]
-  set t := rocBagTOp h
-  set p := rocBagPOp h m e
-  set q := rocStepQOp h p
-  set a := S.length
-  set bud := rocProcessBagBudOp T_fa b T_b C_rq C_ag h m e a d' J.size
-  set allSteps := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t 0 J.size
+  wr_set t := rocBagTOp h
+  wr_set p := rocBagPOp h m e
+  wr_set q := rocStepQOp h p
+  wr_set a := S.length
+  wr_set bud := rocProcessBagBudOp T_fa b T_b C_rq C_ag h m e a d' J.size
+  wr_set allSteps := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t 0 J.size
   have hbud_eq : bud = allSteps + 160 * (a + t) + 350 := by
     rw [show bud = rocProcessBagBud T_fa b T_b C_rq C_ag h m e a d' J.size from rocProcessBagBudOp_eq ..,
       show allSteps = rocBagStepsRemBud T_fa b T_b C_rq C_ag h p a d' t 0 J.size from rocRemBudOp_eq ..]
     dsimp only [t, p]; rw [rocBagPOp_eq, rocBagTOp_eq]; rfl
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have ht2 : 2 ≤ t := by dsimp only [t]; rw [rocBagTOp_eq]; exact two_le_rowsOrCliqueT h
   have hSlt : ∀ v ∈ S, v < J.n := fun v hv =>
     Finset.mem_range.mp (hcond.2.1 (hcond.2.2.1 (List.mem_toFinset.mpr hv)))
-  set pSt := hp + 3
-  set pYBuf := hp + 8
-  set baseCur := pYBuf + a + t
-  set maxCur := baseCur + allSteps
-  set slack := bud - (8 + a + t + allSteps)
+  wr_set pSt := hp + 3
+  wr_set pYBuf := hp + 8
+  wr_set baseCur := pYBuf + a + t
+  wr_set maxCur := baseCur + allSteps
+  wr_set slack := bud - (8 + a + t + allSteps)
   have hfree_split : Assn.free hp (bud + r) =
       Assn.free hp 3 *
       ((pSt ↦ 0) * ((pSt + 1) ↦ 0) * ((pSt + 2) ↦ 0) * ((pSt + 3) ↦ 0) * ((pSt + 4) ↦ 0)) *
       Assn.list pYBuf (List.replicate a 0) *
       Assn.list (pYBuf + a) (List.replicate t 0) *
       Assn.free baseCur (allSteps + (slack + r)) := by
-    have hsum : bud + r = 3 + (5 + (a + (t + (allSteps + (slack + r))))) := by dsimp only [slack]; omega
+    have hsum : bud + r = 3 + (5 + (a + (t + (allSteps + (slack + r))))) := by dsimp only [slack]; wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
     have h5 : Assn.free pSt 5 =
         (pSt ↦ 0) * ((pSt + 1) ↦ 0) * ((pSt + 2) ↦ 0) * ((pSt + 3) ↦ 0) * ((pSt + 4) ↦ 0) := by
@@ -1437,7 +1437,7 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
   sep_step from (S, List.replicate a 0) -- copyP(sPtr, yBuf, a)
   sep_apply (show Assn.list pYBuf S * Assn.list (pYBuf + a) (List.replicate t 0) =
       Assn.list pYBuf (S ++ List.replicate (a + t - S.length) 0) by
-    rw [Assn.list_append, show a + t - S.length = t by dsimp only [a]; omega])
+    rw [Assn.list_append, show a + t - S.length = t by dsimp only [a]; wr_omega])
   sep_step -- baseCur := yBuf + a + t
   sep_step -- mem[stPtr] := a
   sep_step -- mem[stPtr + 1] := baseCur
@@ -1466,19 +1466,19 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
       Assn.list pSt [st.Y.length, st.cur, st.status, st.outPtr, st.tbl.length],
       Assn.free st.cur (remBud + (slack + r))]⟩) with st
   · -- Loop body: just call `iterP`!
-    set remBud := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t i J.size
-    set remNext := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t (i + 1) J.size
-    set stepBud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' (a + i) J.size
+    wr_set remBud := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t i J.size
+    wr_set remNext := rocRemBudOp T_fa b T_b C_rq C_ag h p a d' t (i + 1) J.size
+    wr_set stepBud := rocBagStepBudOp T_fa b T_b C_rq C_ag h p a d' (a + i) J.size
     have hrem_split : remBud = stepBud + remNext :=
       rocRemBudOp_step T_fa b T_b C_rq C_ag h p a d' t i J.size hhi
-    have hyW : pYBuf + a + t < 2 ^ w := by dsimp only [pYBuf, pSt]; omega
-    have hstW : pSt + 5 < 2 ^ w := by dsimp only [pSt]; omega
-    have hmaxW : maxCur + (slack + r) < 2 ^ w := by dsimp only [maxCur, baseCur, pYBuf, slack]; omega
+    have hyW : pYBuf + a + t < 2 ^ w := by dsimp only [pYBuf, pSt]; wr_omega
+    have hstW : pSt + 5 < 2 ^ w := by dsimp only [pSt]; wr_omega
+    have hmaxW : maxCur + (slack + r) < 2 ^ w := by dsimp only [maxCur, baseCur, pYBuf, slack]; wr_omega
     sep_step from (⟨mode, h, m, e, d', J, B, S, i, jPtr, sPtr, pYBuf, pSt, baseCur, maxCur,
       slack + r, st⟩ : RocIterInput) with _ hr0 hinv' -- ign := iterP(...)
     clear hyW hstW hmaxW
     dsimp only [remBud, remNext, stepBud, t, p, a] at *
-    omega
+    wr_omega
   · -- Post-loop (`i = t`)
     obtain ⟨_, hout_lo, hout_hi, hcur_hi, hYnd, hYlt, hSY, hYle, hAp, hs0, hs1, hs2, hstat_cases⟩ := hinv
     rw [rocRemBudOp_end] at *
@@ -1497,21 +1497,21 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
     sep_step -- outLen := mem[stPtr + 4]
     sep_apply hst_split.symm
     have hfree_end : Assn.free st.cur (0 + (slack + r)) ≤ Assn.free st.cur r * Assn.gc := by
-      rw [show 0 + (slack + r) = r + slack by omega, Assn.free_add']
+      rw [show 0 + (slack + r) = r + slack by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_list _ _).le_gc
     have hpre_blk : Assn.list pSt [st.Y.length, st.cur, st.status, st.outPtr, st.tbl.length] *
         Assn.list pYBuf (st.Y ++ List.replicate (a + t - st.Y.length) 0) *
         Assn.block baseCur (st.outPtr - baseCur) ≤
         Assn.block (hp + 3) (st.outPtr - (hp + 3)) := by
-      have hlen : (st.Y ++ List.replicate (a + t - st.Y.length) 0).length = a + t := by simp; omega
+      have hlen : (st.Y ++ List.replicate (a + t - st.Y.length) 0).length = a + t := by simp; wr_omega
       calc _ ≤ Assn.block pSt 5 * Assn.block pYBuf (a + t) * Assn.block baseCur (st.outPtr - baseCur) :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (list_le_block_of_len rfl) (list_le_block_of_len hlen)) le_rfl
         _ = Assn.block (hp + 3) (st.outPtr - (hp + 3)) := by
           dsimp only [baseCur, pYBuf, pSt]
-          rw [block_chain (by omega) rfl, block_chain (by omega) rfl]; congr 1; omega
+          rw [block_chain (by wr_omega) rfl, block_chain (by wr_omega) rfl]; congr 1; wr_omega
     sep_step -- if status == 0
     · -- Folio branch (`status == 0`)
-      have hfol_ok := hs0 (by omega)
+      have hfol_ok := hs0 (by wr_omega)
       sep_step -- mem[hp] := 0
       sep_step -- mem[hp + 1] := outPtr
       sep_step -- mem[hp + 2] := outLen
@@ -1519,11 +1519,11 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
       sep_apply hfree_end
       dsimp only [q, p, t]; rw [rocStepQOp_eq, rocBagPOp_eq, rocBagTOp_eq]
       sep_step -- return cur
-      · dsimp only [maxCur, baseCur, pYBuf, pSt, slack, bud, allSteps, a] at *; omega
+      · dsimp only [maxCur, baseCur, pYBuf, pSt, slack, bud, allSteps, a] at *; wr_omega
     · -- Clique branch (`status == 1` or `status == 2` at `i = t`)
       have hKh_and_nil : st.tbl = [] ∧ st.outPtr = st.cur ∧ (completeGraph h).HasMinor J := by
         rcases hstat_cases with h0 | h1 | h2
-        · omega
+        · wr_omega
         · exact hs1 h1
         · obtain ⟨htbl, hout, hYlen⟩ := hs2 h2
           have hYlen' : st.Y.length = S.length + rowsOrCliqueT h := by
@@ -1542,12 +1542,12 @@ private theorem rocProcessBag_meets {w : ℕ} {prog : Program}
       sep_apply hfree_end
       dsimp only [q, p, t]; rw [rocStepQOp_eq, rocBagPOp_eq, rocBagTOp_eq]
       sep_step -- return cur
-      · dsimp only [maxCur, baseCur, pYBuf, pSt, slack, bud, allSteps, a] at *; omega
+      · dsimp only [maxCur, baseCur, pYBuf, pSt, slack, bud, allSteps, a] at *; wr_omega
   · -- Loop entry invariant (`i = 0`)
     dsimp only [RocLoopInv]
     exact ⟨Nat.zero_le _, le_rfl, by simp, le_rfl, hSnd, hSlt, Finset.Subset.rfl,
-      by omega, fun _ h => by simp at h, fun h0 => by omega,
-      fun h1 => by omega, fun _ => ⟨rfl, rfl, by simp⟩, Or.inr (Or.inr rfl)⟩
+      by wr_omega, fun _ h => by simp at h, fun h0 => by wr_omega,
+      fun h1 => by wr_omega, fun _ => ⟨rfl, rfl, by simp⟩, Or.inr (Or.inr rfl)⟩
 
 /-! ## Section 4: Linked deterministic module `rocProcessBag_of_contracts` -/
 
@@ -1625,7 +1625,7 @@ theorem rocProcessBag_of_contracts (hFA : FolioApexContract) (hBQ : Mso.BagQuery
     exact String.ext this
   have hpref3 : ∀ (p : String) (s : String), p.toList.length = 3 → (p ++ s).toList.take 3 = p.toList := by
     intro p s hp
-    rw [String.toList_append, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+    rw [String.toList_append, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
   have hbaseNoFa : ∀ s ∈ baseMod.names, s.toList.take 3 ≠ "fa.".toList := by
     rw [hbaseNames]; decide
   have hbaseNoRq : ∀ s ∈ baseMod.names, s.toList.take 3 ≠ "rq.".toList := by
@@ -1699,7 +1699,7 @@ theorem rocProcessBag_of_contracts (hFA : FolioApexContract) (hBQ : Mso.BagQuery
       copy_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "copy") (s := WordRAM.Std.copy) (by simp [WordRAM.Std.arrayMod]))
     have hfill_m : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 20 * x.1.length + 20) :=
       (fill_meets (WordRAM.Std.arrayMod_get hpl_arr (n := "fill") (s := WordRAM.Std.fill) (by simp [WordRAM.Std.arrayMod]))).withCost_mono
-        (fun x _ => by omega)
+        (fun x _ => by wr_omega)
     have hmark_m := rocMarkVal_meets (w := w) (hpl_rp.get (n := "rocMarkVal") (b := fun _ => rocMarkVal) (by simp [rocRowPrepMod]))
     have hmap_m := rocMapCopy_meets (w := w) (hpl_rp.get (n := "rocMapCopy") (b := fun _ => rocMapCopy) (by simp [rocRowPrepMod]))
     have hnid_m := rocBuildNewId_meets (w := w) (hpl_rp.get (n := "rocBuildNewId") (b := fun _ => rocBuildNewId) (by simp [rocRowPrepMod]))

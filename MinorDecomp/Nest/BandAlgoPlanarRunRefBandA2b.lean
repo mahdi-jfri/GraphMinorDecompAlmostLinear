@@ -104,7 +104,7 @@ private lemma refBandA2b_pasteHyp {c : LpRunRefBandCoreIn} {w : ℕ}
   have hF := hV.hF
   rw [hrb]
   refine ⟨hF.hOuterLt, ?_, hF.hMA_cl, hF.hB_cl, ?_, ?_⟩
-  · dsimp only [lpRunRefBandPasteInputAt]; have := hF.hB_F; omega
+  · dsimp only [lpRunRefBandPasteInputAt]; have := hF.hB_F; wr_omega
   · dsimp only [lpRunRefBandPasteInputAt]; exact hF.hPaste1
   · dsimp only [lpRunRefBandPasteInputAt]; exact hF.hPaste2
 
@@ -133,7 +133,7 @@ private lemma refBandA2b_bounds {c : LpRunRefBandCoreIn} {w : ℕ}
   have hB_F := hV.hF.hB_F; rw [← hV.hrb] at hB_F
   have hSp := hV.hSpaceW
   dsimp only [lpRunRefBandSpaceAt, lpRunRefBandSpaceA] at hSp
-  set xS := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
+  wr_set xS := lpRunRefBandSkelInputAt c.cr c.rc2 c.rb
   have hxS_sh : xS.shift = c.rb.shift := hsh.symm
   have hxS_rot : xS.rotΩ = c.cr.Ω_g.rotate c.rb.shift := by
     dsimp only [LpRunRefBandSkelInput.rotΩ]; rw [hxS_sh]; rfl
@@ -162,9 +162,9 @@ private lemma refBandA2b_bounds {c : LpRunRefBandCoreIn} {w : ℕ}
       12 * c.xP.M_A.F + 7 * c.xP.B.F + 12 * c.xP.M_R.F + 7 * c.xP.p1.1.F +
       4 * c.xP.M_ref.F + 8 := rfl
   clear hD hPF hV
-  refine ⟨by omega, by omega, by omega, by omega, by omega,
-    by rw [hxS_G1, hxS_G2, hxS_BF] at hsS; omega,
-    by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by rw [hxS_G1, hxS_G2, hxS_BF] at hsS; wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Verification of `lpRunRefBandA2b`. -/
 public theorem lpRunRefBandA2b_meets {w : ℕ} {p : Program} {fn callPasteP : ℕ}
@@ -263,7 +263,7 @@ public theorem lpRunRefBandA2b_meets {w : ℕ} {p : Program} {fn callPasteP : �
     ⟨hRefT0W, hRefT1W, hRefT2W, hRefLbW, hMapAW, hMapRW⟩
   have hRetEq : c.hp + 47 + sA + sR + sS + lpRunRefBandPasteSpace c.xP =
       c.hp + 28 + lpRunRefBandSpaceA c.G c.cr c.rc2 c.rb c.xP := by
-    rw [← hsA, ← hsR, ← hsS]; dsimp only [lpRunRefBandSpaceA]; omega
+    rw [← hsA, ← hsR, ← hsS]; dsimp only [lpRunRefBandSpaceA]; wr_omega
   refine SE.ret ((EvalsTo.reg 9).congr_val (by
     change c.hp + 47 + sA + sR + sS + lpRunRefBandPasteSpace c.xP =
       c.hp + 28 + lpRunRefBandSpaceA c.G c.cr c.rc2 c.rb c.xP
@@ -275,6 +275,6 @@ public theorem lpRunRefBandA2b_meets {w : ℕ} {p : Program} {fn callPasteP : �
   dsimp only [List.foldr, lpRunRefBandA2bOut, lpRunRefBandPasteMeta]
   rw [← hannD, ← hrectRefD, ← hsM, ← hsA]
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

@@ -82,24 +82,24 @@ lemma compHitPrefix_getD_ne_zero_iff (n : ℕ) (L M_in : List ℕ) (i k : ℕ) (
       · rw [heq, List.getD_eq_getElem _ _ (by simp [hlen, hk]), List.getElem_set_self]
         simp only [ne_eq, one_ne_zero, not_false_eq_true, true_iff]
         exact ⟨i, Nat.lt_succ_self i, hmin, heq⟩
-      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hk]), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega), ih]
+      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hk]), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega), ih]
         constructor
-        · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by omega, hm, hl⟩
+        · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by wr_omega, hm, hl⟩
         · rintro ⟨u, hu, hm, hl⟩
           rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt' | rfl
           · exact ⟨u, hlt', hm, hl⟩
           · exact (heq hl).elim
     · rw [ih]
       constructor
-      · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by omega, hm, hl⟩
+      · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by wr_omega, hm, hl⟩
       · rintro ⟨u, hu, hm, hl⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt' | rfl
         · exact ⟨u, hlt', hm, hl⟩
-        · omega
+        · wr_omega
     · rw [ih]
       constructor
-      · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by omega, hm, hl⟩
+      · rintro ⟨u, hu, hm, hl⟩; exact ⟨u, by wr_omega, hm, hl⟩
       · rintro ⟨u, hu, hm, hl⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt' | rfl
         · exact ⟨u, hlt', hm, hl⟩
@@ -148,19 +148,19 @@ lemma compassMarkPrefix_getD_ne_zero_iff (n : ℕ) (L M_per hit : List ℕ) (i v
       · subst hvi
         rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_self]
         exact ⟨fun _ => ⟨Nat.lt_succ_self v, Or.inl hm⟩, fun _ => one_ne_zero⟩
-      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega), ih]
-        constructor <;> rintro ⟨hlt, hcond⟩ <;> exact ⟨by omega, hcond⟩
+      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega), ih]
+        constructor <;> rintro ⟨hlt, hcond⟩ <;> exact ⟨by wr_omega, hcond⟩
     · by_cases hvi : v = i
       · subst hvi
         rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_self]
         exact ⟨fun _ => ⟨Nat.lt_succ_self v, Or.inr hkh⟩, fun _ => one_ne_zero⟩
-      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega), ih]
-        constructor <;> rintro ⟨hlt, hcond⟩ <;> exact ⟨by omega, hcond⟩
+      · rw [List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega), ih]
+        constructor <;> rintro ⟨hlt, hcond⟩ <;> exact ⟨by wr_omega, hcond⟩
     · rw [ih]
       constructor
-      · rintro ⟨hlt, hcond⟩; exact ⟨by omega, hcond⟩
+      · rintro ⟨hlt, hcond⟩; exact ⟨by wr_omega, hcond⟩
       · rintro ⟨hlt, hcond⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hlt with hlt' | rfl
         · exact ⟨hlt', hcond⟩
@@ -202,8 +202,8 @@ theorem markSet_compassMarkList {G : Graph} {h r c : ℕ} (hh : 2 ≤ h) (hr : 2
     (hPer : markSet M_per = W.perimeterVerts) (hIn : markSet M_in = W.insideVerts)
     (hCO : IsCompOff G (markSet M_per) c L N) :
     markSet (compassMarkList G.n L M_per (compHitList G.n L M_in)) = W.compassVerts := by
-  set hit := compHitList G.n L M_in
-  set M_comp := compassMarkList G.n L M_per hit
+  wr_set hit := compHitList G.n L M_in
+  wr_set M_comp := compassMarkList G.n L M_per hit
   have hMlen : M_comp.length = G.n := length_compassMarkList G.n L M_per hit
   rw [hPer] at hCO
   obtain ⟨_, hc_le, _, hL_out, hL_iff, _, _, _⟩ := hCO
@@ -260,7 +260,7 @@ lemma compassInducedSociety_size_le {G : Graph} {h r : ℕ} (W : Wall G h r) (M_
   have hm : (inducedGraph G M_comp).m ≤ G.m := by
     rw [inducedGraph, subGraph_m]; exact subOrigE_length_le G (inducedEdgePred M_comp)
   simp only [Society.size, compassInducedSociety, Graph.size]
-  omega
+  wr_omega
 
 private lemma corner_mem_markSet {G : Graph} {h r : ℕ} (hh : 2 ≤ h) (hr : 2 ≤ r)
     (W : Wall G h r) {M_comp : List ℕ} (hM : markSet M_comp = W.compassVerts) (k : Fin 4) :
@@ -345,11 +345,11 @@ private lemma path_induced_to_compass {G : Graph} (hG : G.IsValid) {h r : ℕ}
     have hlt_e : P.edges[i]'hi < G.m := hpe ▸ hback.1
     refine ⟨hlt_e, hlt_e, ?_⟩
     have hv1 : P.verts.getD i 0 = origV.getD (Q.verts.getD i 0) 0 := by
-      have hiV : i < Q.verts.length := by have := hQ.2.2.1; omega
+      have hiV : i < Q.verts.length := by have := hQ.2.2.1; wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [P, hiV]), List.getD_eq_getElem _ _ hiV]
       simp [P]
     have hv2 : P.verts.getD (i + 1) 0 = origV.getD (Q.verts.getD (i + 1) 0) 0 := by
-      have hiV : i + 1 < Q.verts.length := by have := hQ.2.2.1; omega
+      have hiV : i + 1 < Q.verts.length := by have := hQ.2.2.1; wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [P, hiV]), List.getD_eq_getElem _ _ hiV]
       simp [P]
     have hedge_eq : G.edge ⟨P.edges[i]'hi, hlt_e⟩ =
@@ -407,8 +407,8 @@ private lemma path_compass_to_induced {G : Graph} {h r : ℕ} (hh : 2 ≤ h)
           (subNewId (markPred M_comp) (P.verts.getD (i + 1) 0)) := by
     intro i
     obtain ⟨hm, _, hjoins⟩ := hP.2.2.2.2 i
-    have hi1 : i.1 < P.verts.length := by have := hP.2.2.1; omega
-    have hi2 : i.1 + 1 < P.verts.length := by have := hP.2.2.1; omega
+    have hi1 : i.1 < P.verts.length := by have := hP.2.2.1; wr_omega
+    have hi2 : i.1 + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
     have hv1 := hv_mem (P.verts.getD i.1 0) (by rw [List.getD_eq_getElem _ _ hi1]; exact List.getElem_mem hi1)
     have hv2 := hv_mem (P.verts.getD (i.1 + 1) 0) (by rw [List.getD_eq_getElem _ _ hi2]; exact List.getElem_mem hi2)
     have hQpred : inducedEdgePred M_comp (G.edges.getD P.edges[i] (0, 0)) = true := by
@@ -465,11 +465,11 @@ private lemma path_compass_to_induced {G : Graph} {h r : ℕ} (hh : 2 ≤ h)
     have hlt_i : Q.edges[i]'hi < (inducedGraph G M_comp).m := hidx ▸ hef_lt ⟨i, hi'⟩
     refine ⟨hlt_i, hlt_i, ?_⟩
     have hv1 : Q.verts.getD i 0 = subNewId (markPred M_comp) (P.verts.getD i 0) := by
-      have hiV : i < P.verts.length := by have := hP.2.2.1; omega
+      have hiV : i < P.verts.length := by have := hP.2.2.1; wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [Q, hiV]), List.getD_eq_getElem _ _ hiV]
       simp [Q]
     have hv2 : Q.verts.getD (i + 1) 0 = subNewId (markPred M_comp) (P.verts.getD (i + 1) 0) := by
-      have hiV : i + 1 < P.verts.length := by have := hP.2.2.1; omega
+      have hiV : i + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [Q, hiV]), List.getD_eq_getElem _ _ hiV]
       simp [Q]
     have hed : (inducedGraph G M_comp).edge ⟨Q.edges[i]'hi, hlt_i⟩ =
@@ -658,19 +658,19 @@ lemma scanIdxPrefix_eq_of_nodup_getD {origV : List ℕ} (hnd : origV.Nodup) {tar
     ∀ i, idx < i → i ≤ origV.length → scanIdxPrefix origV target i = idx := by
   intro i hlt hle
   induction i with
-  | zero => omega
+  | zero => wr_omega
   | succ i ih =>
     simp only [scanIdxPrefix]
     by_cases heq : i = idx
     · subst heq; exact ite_eq_left_iff.mpr (fun h => (h hget).elim)
     · have hne : origV.getD i 0 ≠ target := by
         intro h1
-        have hi : i < origV.length := by omega
+        have hi : i < origV.length := by wr_omega
         rw [List.getD_eq_getElem _ _ hi] at h1
         rw [List.getD_eq_getElem _ _ hidx] at hget
         exact heq ((List.Nodup.getElem_inj_iff hnd).mp (h1.trans hget.symm))
       rw [ite_eq_right_iff.mpr (fun h => (hne h).elim)]
-      exact ih (by omega) (by omega)
+      exact ih (by wr_omega) (by wr_omega)
 
 lemma scanIdxPrefix_subOrigV {n v : ℕ} {P : ℕ → Bool} (hv : v < n) (hP : P v = true) :
     scanIdxPrefix (subOrigV n P) v (subOrigV n P).length = subNewId P v :=

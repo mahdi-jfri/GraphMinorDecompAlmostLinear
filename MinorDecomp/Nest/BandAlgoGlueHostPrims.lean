@@ -45,7 +45,7 @@ theorem lcBankSeg_length_eq (bank : List ℕ) {u v : ℕ}
       if bank.idxOf v < bank.idxOf u then bank.idxOf u - bank.idxOf v
       else bank.idxOf v - bank.idxOf u := by
   unfold lcBankSeg; dsimp only
-  split_ifs <;> simp <;> omega
+  split_ifs <;> simp <;> wr_omega
 
 theorem reverse_dropLast_eq_drop_one_reverse (l : List ℕ) :
     l.reverse.dropLast = (l.drop 1).reverse := by
@@ -54,9 +54,9 @@ theorem reverse_dropLast_eq_drop_one_reverse (l : List ℕ) :
   | cons a as => simp
 
 theorem getLastD_eq_getElem_sub_one {l : List ℕ} (hl : 0 < l.length) :
-    l.getLastD 0 = l[l.length - 1]'(by omega) := by
+    l.getLastD 0 = l[l.length - 1]'(by wr_omega) := by
   rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?]
-  simp [List.getElem?_eq_getElem (show l.length - 1 < l.length by omega)]
+  simp [List.getElem?_eq_getElem (show l.length - 1 < l.length by wr_omega)]
 
 theorem labN_eq_succ_iff (M : NodeMap) (z : Fin M.F) (v : ℕ) :
     M.labN z.1 = v + 1 ↔ M.lab z = some v := by
@@ -73,7 +73,7 @@ theorem lcFindFaceRot_le (M : NodeMap) (f : Fin M.F) (len target : ℕ) :
   | some r =>
     have hr := List.mem_of_find?_eq_some h
     rw [List.mem_range] at hr
-    simp; omega
+    simp; wr_omega
 
 /-- Helper definition for the side list of a host skeleton edge. -/
 @[expose] def lcHostSide (bank1 : List ℕ) (u : ℕ) (nds : List ℕ) (bank2 : List ℕ) (v : ℕ) :
@@ -87,7 +87,7 @@ theorem lcHostSide_length_le (bank1 : List ℕ) (u : ℕ) (nds : List ℕ) (bank
         (lcBankSeg bank2 (nds.getD 0 0) v).length := by
   unfold lcHostSide
   rw [reverse_dropLast_eq_drop_one_reverse]
-  simp; omega
+  simp; wr_omega
 
 end
 
@@ -130,26 +130,26 @@ public theorem lcCopyRevOff_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcCopyRevOffSpec w).withCost fun x _ => lcCopyRevOffCost x.2.2.1) := by
   sep_enter ⟨S, srcOff, len, D, dstOff⟩ with hsL hdL hpS hpD hw1
   dsimp only [lcCopyRevOffCost]
-  set X := ((S.drop srcOff).take len).reverse with hX
-  have hXL : X.length = len := by simp [X]; omega
+  wr_set X := ((S.drop srcOff).take len).reverse with hX
+  have hXL : X.length = len := by simp [X]; wr_omega
   sep_apply (show Assn.list dst D =
       Assn.list dst (D.take dstOff ++ X.take 0 ++ D.drop (dstOff + 0)) by simp)
   sep_for (fun i (st : ℕ × ℕ) =>
     ⟨[src, srcOff, dst, dstOff, len, i, st.1, st.2], i ≤ len, 45 * (len - i) + 4,
      [Assn.list src S, Assn.list dst (D.take dstOff ++ X.take i ++ D.drop (dstOff + i))]⟩)
     with ⟨j0, v0⟩
-  · have hi : i < len := by omega
-    have hXi : X[i]'(by omega) = S[srcOff + (len - 1 - i)]'(by omega) := by
+  · have hi : i < len := by wr_omega
+    have hXi : X[i]'(by wr_omega) = S[srcOff + (len - 1 - i)]'(by wr_omega) := by
       simp only [X, List.getElem_reverse, List.getElem_take, List.getElem_drop,
         List.length_take, List.length_drop]
-      congr 1; omega
-    have hset := glue_window_set D X (o := dstOff) (i := i) (by omega) (by omega)
+      congr 1; wr_omega
+    have hset := glue_window_set D X (o := dstOff) (i := i) (by wr_omega) (by wr_omega)
     rw [hXi] at hset
     sep_step
     subst hj
     sep_step
     sep_step
-  · have hXtake : X.take len = X := List.take_of_length_le (by omega)
+  · have hXtake : X.take len = X := List.take_of_length_le (by wr_omega)
     rw [hXtake]
     sep_run
 
@@ -219,24 +219,24 @@ public theorem lcWriteBankSeg_meets {w : ℕ} {p : Program} {fn findIdxP copyOff
   sep_step
   · have hseg : lcBankSeg bank u v =
         ((bank.drop (bank.idxOf v + 1)).take (bank.idxOf u - bank.idxOf v)).reverse := by
-      unfold lcBankSeg; simp [show ¬ bank.idxOf u ≤ bank.idxOf v by omega]
+      unfold lcBankSeg; simp [show ¬ bank.idxOf u ≤ bank.idxOf v by wr_omega]
     have hlen : (lcBankSeg bank u v).length = bank.idxOf u - bank.idxOf v := by
       rw [hsegL]; simp [hcond]
     sep_step; subst hlen_1
     sep_step from (bank, bank.idxOf v + 1, bank.idxOf u - bank.idxOf v, dst, dOff)
     rw [← hseg, ← hlen]
     sep_run
-    dsimp only [cropFindIdxCost, lcCopyRevOffCost]; omega
+    dsimp only [cropFindIdxCost, lcCopyRevOffCost]; wr_omega
   · have hseg : lcBankSeg bank u v =
         (bank.drop (bank.idxOf u)).take (bank.idxOf v - bank.idxOf u) := by
-      unfold lcBankSeg; simp [show bank.idxOf u ≤ bank.idxOf v by omega]
+      unfold lcBankSeg; simp [show bank.idxOf u ≤ bank.idxOf v by wr_omega]
     have hlen : (lcBankSeg bank u v).length = bank.idxOf v - bank.idxOf u := by
-      rw [hsegL]; simp [show ¬ bank.idxOf v < bank.idxOf u by omega]
+      rw [hsegL]; simp [show ¬ bank.idxOf v < bank.idxOf u by wr_omega]
     sep_step; subst hlen_1
     sep_step from (bank, bank.idxOf u, bank.idxOf v - bank.idxOf u, dst, dOff)
     rw [← hseg, ← hlen]
     sep_run
-    dsimp only [cropFindIdxCost]; omega
+    dsimp only [cropFindIdxCost]; wr_omega
 
 /-! ## 3. `lcWriteHostSide`: write a host skeleton side edge list -/
 
@@ -244,27 +244,27 @@ private theorem shift_tail_step (pref X : List ℕ) (m : ℕ) {j : ℕ}
     (hj : j < X.length - 1) :
     let dOff := pref.length
     let cur := pref ++ (X.tail.take j ++ X.drop j) ++ List.replicate m 0
-    cur.set (dOff + j) (cur[dOff + j + 1]'(by simp [cur]; omega)) =
+    cur.set (dOff + j) (cur[dOff + j + 1]'(by simp [cur]; wr_omega)) =
       pref ++ (X.tail.take (j + 1) ++ X.drop (j + 1)) ++ List.replicate m 0 := by
   intro dOff cur
-  have hL1 : (X.tail.take j).length = j := by simp; omega
-  have hXpos : 0 < X.length := by omega
+  have hL1 : (X.tail.take j).length = j := by simp; wr_omega
+  have hXpos : 0 < X.length := by wr_omega
   have hXtl : X.tail.length = X.length - 1 := by simp
-  have hget : cur[dOff + j + 1]'(by simp [cur]; omega) = X.tail[j]'(by omega) := by
+  have hget : cur[dOff + j + 1]'(by simp [cur]; wr_omega) = X.tail[j]'(by wr_omega) := by
     simp only [cur, dOff]
-    rw [List.getElem_append_left (by simp; omega)]
-    rw [List.getElem_append_right (by omega)]
-    simp only [show pref.length + j + 1 - pref.length = j + 1 by omega]
-    rw [List.getElem_append_right (by omega)]
-    simp only [hL1, show j + 1 - j = 1 by omega, List.getElem_drop, List.getElem_tail]
+    rw [List.getElem_append_left (by simp; wr_omega)]
+    rw [List.getElem_append_right (by wr_omega)]
+    simp only [show pref.length + j + 1 - pref.length = j + 1 by wr_omega]
+    rw [List.getElem_append_right (by wr_omega)]
+    simp only [hL1, show j + 1 - j = 1 by wr_omega, List.getElem_drop, List.getElem_tail]
   rw [hget]
   simp only [cur, dOff]
-  rw [List.append_assoc, List.set_append_right _ _ (by omega),
-    show pref.length + j - pref.length = j by omega]
-  rw [List.set_append_left _ _ (by simp; omega)]
-  rw [List.set_append_right _ _ (by omega), hL1, Nat.sub_self]
-  rw [List.drop_eq_getElem_cons (by omega), List.set_cons_zero,
-    List.take_succ_eq_append_getElem (by omega)]
+  rw [List.append_assoc, List.set_append_right _ _ (by wr_omega),
+    show pref.length + j - pref.length = j by wr_omega]
+  rw [List.set_append_left _ _ (by simp; wr_omega)]
+  rw [List.set_append_right _ _ (by wr_omega), hL1, Nat.sub_self]
+  rw [List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero,
+    List.take_succ_eq_append_getElem (by wr_omega)]
   simp only [List.append_assoc, List.singleton_append]
 
 private theorem shift_tail_clear_last (pref X : List ℕ) (m : ℕ) (hX : 0 < X.length) :
@@ -272,11 +272,11 @@ private theorem shift_tail_clear_last (pref X : List ℕ) (m : ℕ) (hX : 0 < X.
         (pref.length + (X.length - 1)) 0 =
       pref ++ X.tail ++ List.replicate (m + 1) 0 := by
   have htl : X.tail.take (X.length - 1) = X.tail := List.take_of_length_le (by simp)
-  have hdr : X.drop (X.length - 1) = [X[X.length - 1]'(by omega)] := by
-    rw [List.drop_eq_getElem_cons (by omega), show X.length - 1 + 1 = X.length by omega,
+  have hdr : X.drop (X.length - 1) = [X[X.length - 1]'(by wr_omega)] := by
+    rw [List.drop_eq_getElem_cons (by wr_omega), show X.length - 1 + 1 = X.length by wr_omega,
       List.drop_length]
-  rw [htl, hdr, List.append_assoc, List.set_append_right _ _ (by omega),
-    show pref.length + (X.length - 1) - pref.length = X.length - 1 by omega]
+  rw [htl, hdr, List.append_assoc, List.set_append_right _ _ (by wr_omega),
+    show pref.length + (X.length - 1) - pref.length = X.length - 1 by wr_omega]
   rw [List.append_assoc, List.set_append_right _ _ (by simp)]
   simp only [List.length_tail, Nat.sub_self, List.cons_append, List.nil_append, List.set_cons_zero,
     ← List.append_assoc]
@@ -364,11 +364,11 @@ public theorem lcWriteHostSide_meets {w : ℕ} {p : Program} {fn bankSegP copyRe
   sep_enter x with hnds hu1 he1 hs2 hv2 hroom hpB1 hpN hpB2 hpD huW hvW hw1
   rcases x with ⟨b1, u, nds, b2, v, pref, mF⟩
   dsimp only [lcWriteHostSideCost] at *
-  have hst : nds[0]'(by omega) = nds.getD 0 0 := (List.getD_eq_getElem nds 0 (by omega)).symm
-  have hen : nds[nds.length - 1]'(by omega) = nds.getLastD 0 := (getLastD_eq_getElem_sub_one hnds).symm
-  set A := lcBankSeg b1 u (nds.getLastD 0) with hA
-  set B := nds.reverse.dropLast with hB
-  set C := lcBankSeg b2 (nds.getD 0 0) v with hC
+  have hst : nds[0]'(by wr_omega) = nds.getD 0 0 := (List.getD_eq_getElem nds 0 (by wr_omega)).symm
+  have hen : nds[nds.length - 1]'(by wr_omega) = nds.getLastD 0 := (getLastD_eq_getElem_sub_one hnds).symm
+  wr_set A := lcBankSeg b1 u (nds.getLastD 0) with hA
+  wr_set B := nds.reverse.dropLast with hB
+  wr_set C := lcBankSeg b2 (nds.getD 0 0) v with hC
   have hBrev : B = ((nds.drop 1).take (nds.length - 1)).reverse := by
     rw [hB, reverse_dropLast_eq_drop_one_reverse, List.take_of_length_le (by simp)]
   have hBL : B.length = nds.length - 1 := by rw [hB, reverse_dropLast_eq_drop_one_reverse]; simp
@@ -377,32 +377,32 @@ public theorem lcWriteHostSide_meets {w : ℕ} {p : Program} {fn bankSegP copyRe
   sep_step
   sep_step
   have hnE : nEnd = nds.getLastD 0 := by
-    have : nds[nds.length - 1]'(by omega) = nds.getLastD 0 := hen
+    have : nds[nds.length - 1]'(by wr_omega) = nds.getLastD 0 := hen
     rw [← this]; exact hnEnd
-  have hnS : nds[0]'(by omega) = nds.getD 0 0 := hst
+  have hnS : nds[0]'(by wr_omega) = nds.getD 0 0 := hst
   have hrm1 : pref.length + (lcBankSeg b1 u (nds.getLastD 0)).length ≤
-      (pref ++ List.replicate mF 0).length := by rw [← hA]; simp; omega
+      (pref ++ List.replicate mF 0).length := by rw [← hA]; simp; wr_omega
   sep_step from ⟨b1, u, nds.getLastD 0, pref ++ List.replicate mF 0, pref.length⟩
   rw [← hA] at hl1; subst hl1
   rw [glue_copy_after_of pref A rfl rfl]
-  have hl2_fit : pref.length + A.length < 2 ^ w := by omega
+  have hl2_fit : pref.length + A.length < 2 ^ w := by wr_omega
   have hrm2 : pref.length + A.length + (nds.length - 1) ≤
-      ((pref ++ A) ++ List.replicate (mF - A.length) 0).length := by simp; omega
+      ((pref ++ A) ++ List.replicate (mF - A.length) 0).length := by simp; wr_omega
   sep_step
   sep_step from (nds, 1, nds.length - 1, (pref ++ A) ++ List.replicate (mF - A.length) 0,
     pref.length + A.length)
   rw [← hBrev, glue_copy_after_of (pref ++ A) B (by simp) hBL.symm]
   rw [Nat.sub_sub]
-  have hl3_fit : pref.length + A.length + (nds.length - 1) < 2 ^ w := by omega
+  have hl3_fit : pref.length + A.length + (nds.length - 1) < 2 ^ w := by wr_omega
   have hrm3 : pref.length + A.length + B.length + (lcBankSeg b2 (nds.getD 0 0) v).length ≤
       (((pref ++ A) ++ B) ++ List.replicate (mF - (A.length + B.length)) 0).length := by
-    rw [← hC]; simp; omega
+    rw [← hC]; simp; wr_omega
   sep_step from ⟨b2, nds.getD 0 0, v, ((pref ++ A) ++ B) ++ List.replicate (mF - (A.length + B.length)) 0,
     pref.length + A.length + B.length⟩
   rw [← hC] at hl3; subst hl3
-  rw [glue_copy_after_of ((pref ++ A) ++ B) C (by simp; omega) rfl, Nat.sub_sub]
-  set X := A ++ B ++ C with hX
-  have hXL : X.length = A.length + B.length + C.length := by simp [X]; omega
+  rw [glue_copy_after_of ((pref ++ A) ++ B) C (by simp; wr_omega) rfl, Nat.sub_sub]
+  wr_set X := A ++ B ++ C with hX
+  have hXL : X.length = A.length + B.length + C.length := by simp [X]; wr_omega
   have hbuf : ((pref ++ A) ++ B) ++ C = pref ++ X := by simp [X, List.append_assoc]
   rw [hbuf, ← hXL]
   sep_step; subst htot
@@ -413,30 +413,30 @@ public theorem lcWriteHostSide_meets {w : ℕ} {p : Program} {fn bankSegP copyRe
       simp)
     sep_for (fun j (x0 : ℕ) =>
       ⟨[pB1, b1.length, u, pNds, nds.length, pB2, b2.length, v, pDst, pref.length,
-        nds[0]'(by omega), nEnd, A.length, B.length, 0, C.length, X.length, X.length - 1, j, x0],
+        nds[0]'(by wr_omega), nEnd, A.length, B.length, 0, C.length, X.length, X.length - 1, j, x0],
        j ≤ X.length - 1, 55 * (X.length - 1 - j) + 20,
        [Assn.list pB1 b1, Assn.list pNds nds, Assn.list pB2 b2,
         Assn.list pDst (pref ++ (X.tail.take j ++ X.drop j) ++ List.replicate (mF - X.length) 0)]⟩)
       with x0
-    · have hj : j < X.length - 1 := by omega
+    · have hj : j < X.length - 1 := by wr_omega
       have hcurL : (pref ++ (X.tail.take j ++ X.drop j) ++ List.replicate (mF - X.length) 0).length =
-          pref.length + mF := by simp; omega
+          pref.length + mF := by simp; wr_omega
       have hstStep := shift_tail_step pref X (mF - X.length) hj
       sep_step
       sep_step
-    · have hteq : A.length + l2 + C.length = X.length := by omega
+    · have hteq : A.length + l2 + C.length = X.length := by wr_omega
       rw [hteq]
       have hlastL : (pref ++ (X.tail.take (X.length - 1) ++ X.drop (X.length - 1)) ++
-          List.replicate (mF - X.length) 0).length = pref.length + mF := by simp; omega
+          List.replicate (mF - X.length) 0).length = pref.length + mF := by simp; wr_omega
       sep_step
-      rw [shift_tail_clear_last pref X (mF - X.length) (by omega)]
-      have hsub : mF - X.length + 1 = mF - X.tail.length := by simp; omega
+      rw [shift_tail_clear_last pref X (mF - X.length) (by wr_omega)]
+      have hsub : mF - X.length + 1 = mF - X.tail.length := by simp; wr_omega
       have hret : X.length - 1 = (lcHostSide b1 u nds b2 v).length := by
         simp [lcHostSide, X, hA, hB, hC]
       rw [hsub]
       sep_run
-    · dsimp only [lcWriteBankSegCost, lcCopyRevOffCost]; omega
-  · have hXnil : X = [] := List.eq_nil_of_length_eq_zero (by omega)
+    · dsimp only [lcWriteBankSegCost, lcCopyRevOffCost]; wr_omega
+  · have hXnil : X = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     have hside : lcHostSide b1 u nds b2 v = [] := by
       unfold lcHostSide; rw [← hA, ← hB, ← hC, ← hX, hXnil]; rfl
     have hret0 : (0 : ℕ) = (lcHostSide b1 u nds b2 v).length := by rw [hside]; rfl
@@ -493,13 +493,13 @@ public theorem lcFaceStepPow_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (t0 : ℕ) =>
     ⟨[pT0, pT1, f.1, k, (M.faceStep^[i] f).1, i, t0], i ≤ k, 35 * (k - i) + 4,
      [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N)]⟩) with t0
-  · have hi : i < k := by omega
+  · have hi : i < k := by wr_omega
     have hcurF : (M.faceStep^[i] f).1 < M.F := (M.faceStep^[i] f).2
-    have hget0 : (tab cap M.t0N)[(M.faceStep^[i] f).1]'(by simp; omega) =
+    have hget0 : (tab cap M.t0N)[(M.faceStep^[i] f).1]'(by simp; wr_omega) =
         M.t0N (M.faceStep^[i] f).1 := by simp
     have ht0lt : M.t0N (M.faceStep^[i] f).1 < M.F := by
       simp [Map.t0N, hcurF]
-    have hget1 : (tab cap M.t1N)[M.t0N (M.faceStep^[i] f).1]'(by simp; omega) =
+    have hget1 : (tab cap M.t1N)[M.t0N (M.faceStep^[i] f).1]'(by simp; wr_omega) =
         M.t1N (M.t0N (M.faceStep^[i] f).1) := by simp
     sep_step; rw [hget0] at ht; subst ht
     sep_step
@@ -592,14 +592,14 @@ public theorem lcFindFaceRotProc_meets {w : ℕ} {p : Program} {fn : ℕ}
      r ≤ len, 75 * (len - r) + 4,
      [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N),
       Assn.list pLb (tab cap M.labN)]⟩) with ⟨lb0, t0⟩
-  · have hr : r < len := by omega
+  · have hr : r < len := by wr_omega
     have hcurF : (M.faceStep^[r] f).1 < M.F := (M.faceStep^[r] f).2
-    have hgetL : (tab cap M.labN)[(M.faceStep^[r] f).1]'(by simp; omega) =
+    have hgetL : (tab cap M.labN)[(M.faceStep^[r] f).1]'(by simp; wr_omega) =
         M.labN (M.faceStep^[r] f).1 := by simp
-    have hget0 : (tab cap M.t0N)[(M.faceStep^[r] f).1]'(by simp; omega) =
+    have hget0 : (tab cap M.t0N)[(M.faceStep^[r] f).1]'(by simp; wr_omega) =
         M.t0N (M.faceStep^[r] f).1 := by simp
     have ht0lt : M.t0N (M.faceStep^[r] f).1 < M.F := by simp [Map.t0N, hcurF]
-    have hget1 : (tab cap M.t1N)[M.t0N (M.faceStep^[r] f).1]'(by simp; omega) =
+    have hget1 : (tab cap M.t1N)[M.t0N (M.faceStep^[r] f).1]'(by simp; wr_omega) =
         M.t1N (M.t0N (M.faceStep^[r] f).1) := by simp
     have hstepF : M.t1N (M.t0N (M.faceStep^[r] f).1) = (M.faceStep^[r + 1] f).1 := by
       rw [faceStep_val_eq, ← Function.iterate_succ_apply' M.faceStep r f]
@@ -690,14 +690,14 @@ public theorem lcAlignFlagProc_meets {w : ℕ} {p : Program} {fn findRotP facePo
   sep_step from ⟨M, cap, z, M.F, a⟩
   sep_step from ⟨M, cap, z, lcFindFaceRot M z M.F a⟩
   subst hy
-  set yF : Fin M.F := M.faceStep^[lcFindFaceRot M z M.F a] z with hyF
-  have hget0 : (tab cap M.t0N)[yF.1]'(by simp; have := yF.2; omega) = M.t0N yF.1 := by simp
+  wr_set yF : Fin M.F := M.faceStep^[lcFindFaceRot M z M.F a] z with hyF
+  have hget0 : (tab cap M.t0N)[yF.1]'(by simp; have := yF.2; wr_omega) = M.t0N yF.1 := by simp
   have ht0lt : M.t0N yF.1 < M.F := by simp [Map.t0N, yF.2]
-  have hget1 : (tab cap M.t1N)[M.t0N yF.1]'(by simp; omega) = (M.faceStep yF).1 := by
+  have hget1 : (tab cap M.t1N)[M.t0N yF.1]'(by simp; wr_omega) = (M.faceStep yF).1 := by
     simp [faceStep_val_eq]
-  have hgetL : (tab cap M.labN)[(M.faceStep yF).1]'(by simp; have := (M.faceStep yF).2; omega) =
+  have hgetL : (tab cap M.labN)[(M.faceStep yF).1]'(by simp; have := (M.faceStep yF).2; wr_omega) =
       M.labN (M.faceStep yF).1 := by simp
-  have hgetT1 : (tab cap M.t1N)[yF.1]'(by simp; have := yF.2; omega) = (M.t1 yF).1 := by
+  have hgetT1 : (tab cap M.t1N)[yF.1]'(by simp; have := yF.2; wr_omega) = (M.t1 yF).1 := by
     simp [Map.t1N, yF.2]
   sep_step; rw [hget0] at ht; subst ht
   sep_step; rw [hget1] at hny; subst hny
@@ -706,12 +706,12 @@ public theorem lcAlignFlagProc_meets {w : ℕ} {p : Program} {fn findRotP facePo
   · have hlab : M.lab (M.faceStep yF) = some b := (labN_eq_succ_iff M _ b).mp hcond
     have hret : yF.1 = lcAlignFlag M z a b := by simp [lcAlignFlag, ← hyF, hlab]
     sep_run
-    dsimp only [lcFindFaceRotProcCost, lcFaceStepPowCost]; omega
+    dsimp only [lcFindFaceRotProcCost, lcFaceStepPowCost]; wr_omega
   · have hlab : M.lab (M.faceStep yF) ≠ some b :=
       fun h => hcond ((labN_eq_succ_iff M _ b).mpr h)
     have hret : (M.t1 yF).1 = lcAlignFlag M z a b := by simp [lcAlignFlag, ← hyF, hlab]
     sep_step; rw [hgetT1] at hty; subst hty
     sep_run
-    dsimp only [lcFindFaceRotProcCost, lcFaceStepPowCost]; omega
+    dsimp only [lcFindFaceRotProcCost, lcFaceStepPowCost]; wr_omega
 
 end MinorDecomp

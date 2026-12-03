@@ -119,7 +119,7 @@ def lcRunSphereSkelRO (u : LcRunSphereSkelInput) (pWork : ℕ) : Assn :=
 /-- The 4-gon prism skeleton `mkBandSkelDet` on `(corners, edges)` for `edges.length = 12`. -/
 def lcRunRing4B4 (corners : List ℕ) (edges : List (List ℕ)) (hEL : edges.length = 12) : NodeMap :=
   mkBandSkelDet letterRing4BaseMap letterRing4BaseVCls corners edges (by
-    show 4 * edges.length ≤ 48; omega)
+    show 4 * edges.length ≤ 48; wr_omega)
 
 /-- Output encoded maps produced inside `pSkelBuf` by `lcRunSphereSkel`. -/
 def lcRunSphereSkelOut (u : LcRunSphereSkelInput) (pSkelBuf : ℕ) (hEL : u.edges.length = 12) :
@@ -163,7 +163,7 @@ private lemma free_peel (q a b : ℕ) :
 
 private lemma free_shrink {q n cap : ℕ} (h : n ≤ cap) :
     Assn.free q cap ≤ Assn.free q n * Assn.gc := by
-  rw [show cap = n + (cap - n) by omega, free_peel]
+  rw [show cap = n + (cap - n) by wr_omega, free_peel]
   exact Assn.mul_le_mul_gc (Assn.noDebt_free _ _)
 
 private lemma tab_eq_mapT0 (p : ℕ) (M : Map) :
@@ -227,14 +227,14 @@ private lemma skel_ro_unfold (u : LcRunSphereSkelInput) (pWork : ℕ) :
   unfold lcRunSphereSkelRO
   dsimp only [lcRunChordPieceBlockSpace, lcRunChordPieceBufPtrs]
   simp only [show pWork + 33 * u.S + 15 + 2 * (37 * u.S + 18) =
-      pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18) by omega,
+      pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18) by wr_omega,
     show pWork + 33 * u.S + 15 + 3 * (37 * u.S + 18) =
-      pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18) + (37 * u.S + 18) by omega]
+      pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18) + (37 * u.S + 18) by wr_omega]
   ac_rfl
 
 private lemma csrListOffs_getD_eq (edges : List (List ℕ)) (k : ℕ) (hk : k ≤ edges.length) :
     (csrListOffs edges).getD k 0 = (edges.take k).flatten.length := by
-  have hlt : k < (csrListOffs edges).length := by simp [csrListOffs]; omega
+  have hlt : k < (csrListOffs edges).length := by simp [csrListOffs]; wr_omega
   rw [List.getD_eq_getElem _ _ hlt]
   simp only [csrListOffs, List.getElem_ofFn]
 
@@ -244,8 +244,8 @@ private lemma csrEdgeLists_csrListOffs {E0 : ℕ} (edges : List (List ℕ)) (hL 
   · simp [csrEdgeLists, hL]
   · intro i hi1 hi2
     simp only [csrEdgeLists, List.getElem_ofFn]
-    have hi : i < edges.length := by omega
-    rw [csrListOffs_getD_eq edges i (by omega), csrListOffs_getD_eq edges (i + 1) (by omega)]
+    have hi : i < edges.length := by wr_omega
+    rw [csrListOffs_getD_eq edges i (by wr_omega), csrListOffs_getD_eq edges (i + 1) (by wr_omega)]
     have hsplit : edges = edges.take i ++ [edges[i]'hi] ++ edges.drop (i + 1) := by
       have h1 := (List.take_append_drop (i + 1) edges).symm
       rw [List.take_succ_eq_append_getElem hi] at h1; exact h1
@@ -253,7 +253,7 @@ private lemma csrEdgeLists_csrListOffs {E0 : ℕ} (edges : List (List ℕ)) (hL 
       List.take_succ_eq_append_getElem hi
     have hlen : (edges.take (i + 1)).flatten.length - (edges.take i).flatten.length =
         (edges[i]'hi).length := by
-      rw [htake, List.flatten_append, List.length_append, List.flatten_singleton]; omega
+      rw [htake, List.flatten_append, List.length_append, List.flatten_singleton]; wr_omega
     have hfl : edges.flatten = (edges.take i).flatten ++ edges[i]'hi ++ (edges.drop (i + 1)).flatten := by
       conv_lhs => rw [hsplit]
       simp only [List.flatten_append, List.flatten_singleton]
@@ -277,32 +277,32 @@ private lemma peel_skel_buf (pSkelBuf S : ℕ) :
   have h1 : lcRunSphereSkelSpace S = 48 + (48 + ((80 * S + 48) + ((80 * S + 48) +
       ((80 * S + 48) + ((80 * S + 48) + ((320 * S + 193) +
       ((4 * S + 1) + ((4 * S + 1) + ((4 * S + 1) + (4 * S + 1)))))))))) := by
-    unfold lcRunSphereSkelSpace; omega
+    unfold lcRunSphereSkelSpace; wr_omega
   rw [h1,
     free_peel pSkelBuf 48,
     free_peel (pSkelBuf + 48) 48,
-    show pSkelBuf + 48 + 48 = pSkelBuf + 96 by omega,
+    show pSkelBuf + 48 + 48 = pSkelBuf + 96 by wr_omega,
     free_peel (pSkelBuf + 96) (80 * S + 48),
-    show pSkelBuf + 96 + (80 * S + 48) = pSkelBuf + 144 + 80 * S by omega,
+    show pSkelBuf + 96 + (80 * S + 48) = pSkelBuf + 144 + 80 * S by wr_omega,
     free_peel (pSkelBuf + 144 + 80 * S) (80 * S + 48),
-    show pSkelBuf + 144 + 80 * S + (80 * S + 48) = pSkelBuf + 192 + 160 * S by omega,
+    show pSkelBuf + 144 + 80 * S + (80 * S + 48) = pSkelBuf + 192 + 160 * S by wr_omega,
     free_peel (pSkelBuf + 192 + 160 * S) (80 * S + 48),
-    show pSkelBuf + 192 + 160 * S + (80 * S + 48) = pSkelBuf + 240 + 240 * S by omega,
+    show pSkelBuf + 192 + 160 * S + (80 * S + 48) = pSkelBuf + 240 + 240 * S by wr_omega,
     free_peel (pSkelBuf + 240 + 240 * S) (80 * S + 48),
     show pSkelBuf + 240 + 240 * S + (80 * S + 48) = pSkelBuf + lcRunSkelB4Off S by
-      unfold lcRunSkelB4Off; omega,
+      unfold lcRunSkelB4Off; wr_omega,
     free_peel (pSkelBuf + lcRunSkelB4Off S) (320 * S + 193),
     show pSkelBuf + lcRunSkelB4Off S + (320 * S + 193) = pSkelBuf + lcRunSkelPieceOff S 0 by
-      unfold lcRunSkelB4Off lcRunSkelPieceOff; omega,
+      unfold lcRunSkelB4Off lcRunSkelPieceOff; wr_omega,
     free_peel (pSkelBuf + lcRunSkelPieceOff S 0) (4 * S + 1),
     show pSkelBuf + lcRunSkelPieceOff S 0 + (4 * S + 1) = pSkelBuf + lcRunSkelPieceOff S 1 by
-      unfold lcRunSkelPieceOff; omega,
+      unfold lcRunSkelPieceOff; wr_omega,
     free_peel (pSkelBuf + lcRunSkelPieceOff S 1) (4 * S + 1),
     show pSkelBuf + lcRunSkelPieceOff S 1 + (4 * S + 1) = pSkelBuf + lcRunSkelPieceOff S 2 by
-      unfold lcRunSkelPieceOff; omega,
+      unfold lcRunSkelPieceOff; wr_omega,
     free_peel (pSkelBuf + lcRunSkelPieceOff S 2) (4 * S + 1),
     show pSkelBuf + lcRunSkelPieceOff S 2 + (4 * S + 1) = pSkelBuf + lcRunSkelPieceOff S 3 by
-      unfold lcRunSkelPieceOff; omega]
+      unfold lcRunSkelPieceOff; wr_omega]
   ac_rfl
 
 private lemma mkBandSkel_eq_ring4 (corners : List ℕ) (edges : List (List ℕ)) (hEL : edges.length = 12)
@@ -341,10 +341,10 @@ public theorem lcRunSphereSkel_meets {w : ℕ} {p : Program}
   have : 644 < 2 ^ w := lt_trans (by decide) hw656
   have : 648 < 2 ^ w := lt_trans (by decide) hw656
   have : 652 < 2 ^ w := lt_trans (by decide) hw656
-  have hM0_2 : u.meta0[2]'(by omega) = u.M0.F := by rw [← getElem!_pos u.meta0 2 (by omega)]; exact hm0
-  have hM1_2 : u.meta1[2]'(by omega) = u.M1.F := by rw [← getElem!_pos u.meta1 2 (by omega)]; exact hm1
-  have hM2_2 : u.meta2[2]'(by omega) = u.M2.F := by rw [← getElem!_pos u.meta2 2 (by omega)]; exact hm2
-  have hM3_2 : u.meta3[2]'(by omega) = u.M3.F := by rw [← getElem!_pos u.meta3 2 (by omega)]; exact hm3
+  have hM0_2 : u.meta0[2]'(by wr_omega) = u.M0.F := by rw [← getElem!_pos u.meta0 2 (by wr_omega)]; exact hm0
+  have hM1_2 : u.meta1[2]'(by wr_omega) = u.M1.F := by rw [← getElem!_pos u.meta1 2 (by wr_omega)]; exact hm1
+  have hM2_2 : u.meta2[2]'(by wr_omega) = u.M2.F := by rw [← getElem!_pos u.meta2 2 (by wr_omega)]; exact hm2
+  have hM3_2 : u.meta3[2]'(by wr_omega) = u.M3.F := by rw [← getElem!_pos u.meta3 2 (by wr_omega)]; exact hm3
   sep_apply skel_ro_unfold u pWork
   sep_apply peel_skel_buf pSkelBuf u.S
   -- Call 1: lcRunWriteRing4Base
@@ -368,14 +368,14 @@ public theorem lcRunSphereSkel_meets {w : ℕ} {p : Program}
   sep_step; subst pB4
   have hOffL : (csrListOffs u.edges).length = 12 + 1 := by simp [csrListOffs, hEL]
   have hOff0 : (csrListOffs u.edges).getD 0 0 = 0 := by
-    rw [csrListOffs_getD_eq u.edges 0 (by omega)]; simp
+    rw [csrListOffs_getD_eq u.edges 0 (by wr_omega)]; simp
   have hOffE : (csrListOffs u.edges).getD 12 0 = u.edges.flatten.length := by
-    rw [csrListOffs_getD_eq u.edges 12 (by omega), ← hEL, List.take_length]
+    rw [csrListOffs_getD_eq u.edges 12 (by wr_omega), ← hEL, List.take_length]
   have hOffMono : ∀ e < 12, (csrListOffs u.edges).getD e 0 ≤ (csrListOffs u.edges).getD (e + 1) 0 := by
     intro e he
-    rw [csrListOffs_getD_eq u.edges e (by omega), csrListOffs_getD_eq u.edges (e + 1) (by omega),
-      List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.length_append]
-    omega
+    rw [csrListOffs_getD_eq u.edges e (by wr_omega), csrListOffs_getD_eq u.edges (e + 1) (by wr_omega),
+      List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.length_append]
+    wr_omega
   have hM_val : ∃ M : Map, M = letterRing4BaseMap := ⟨letterRing4BaseMap, rfl⟩
   rcases hM_val with ⟨M, hM_eq⟩
   have hMF : M.F = 48 := hM_eq ▸ rfl
@@ -386,10 +386,10 @@ public theorem lcRunSphereSkel_meets {w : ℕ} {p : Program}
   have hVLt : ∀ z < 48, vClsL.getD z 0 < u.corners.length := by
     rw [hvc_eq, hCL]; exact letterRing4BaseVCls_lt
   have hB4Off : pSkelBuf + 288 + 320 * u.S = pSkelBuf + lcRunSkelB4Off u.S := by
-    unfold lcRunSkelB4Off; omega
+    unfold lcRunSkelB4Off; wr_omega
   have hB4Free : Assn.free (pSkelBuf + lcRunSkelB4Off u.S) (320 * u.S + 193) ≤
       Assn.free (pSkelBuf + lcRunSkelB4Off u.S) (1 + 4 * (4 * 12 + 4 * u.edges.flatten.length)) *
-      Assn.gc := free_shrink (by omega)
+      Assn.gc := free_shrink (by wr_omega)
   sep_apply hB4Free
   sep_step from (M, 12, 80 * u.S + 48, t1L, vClsL,
     u.corners, csrListOffs u.edges, u.edges.flatten)
@@ -448,19 +448,19 @@ public theorem lcRunSphereSkel_meets {w : ℕ} {p : Program}
   sep_apply piece_tabs_to_tab (pWork + 33 * u.S + 15 + (37 * u.S + 18)) u.S u.M1
   sep_apply piece_tabs_to_tab (pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18)) u.S u.M2
   sep_apply piece_tabs_to_tab (pWork + 33 * u.S + 15 + (37 * u.S + 18) + (37 * u.S + 18) + (37 * u.S + 18)) u.S u.M3
-  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 0) (n := 1 + 4 * u.M0.F) (cap := 4 * u.S + 1) (by omega)
-  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 1) (n := 1 + 4 * u.M1.F) (cap := 4 * u.S + 1) (by omega)
-  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 2) (n := 1 + 4 * u.M2.F) (cap := 4 * u.S + 1) (by omega)
-  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 3) (n := 1 + 4 * u.M3.F) (cap := 4 * u.S + 1) (by omega)
+  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 0) (n := 1 + 4 * u.M0.F) (cap := 4 * u.S + 1) (by wr_omega)
+  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 1) (n := 1 + 4 * u.M1.F) (cap := 4 * u.S + 1) (by wr_omega)
+  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 2) (n := 1 + 4 * u.M2.F) (cap := 4 * u.S + 1) (by wr_omega)
+  sep_apply free_shrink (q := pSkelBuf + lcRunSkelPieceOff u.S 3) (n := 1 + 4 * u.M3.F) (cap := 4 * u.S + 1) (by wr_omega)
   -- Calls 3–6: 4 × bandEmitEncodedMap
   have hE0 : pSkelBuf + 481 + 640 * u.S = pSkelBuf + lcRunSkelPieceOff u.S 0 := by
-    unfold lcRunSkelPieceOff; omega
+    unfold lcRunSkelPieceOff; wr_omega
   have hE1 : pSkelBuf + 482 + 644 * u.S = pSkelBuf + lcRunSkelPieceOff u.S 1 := by
-    unfold lcRunSkelPieceOff; omega
+    unfold lcRunSkelPieceOff; wr_omega
   have hE2 : pSkelBuf + 483 + 648 * u.S = pSkelBuf + lcRunSkelPieceOff u.S 2 := by
-    unfold lcRunSkelPieceOff; omega
+    unfold lcRunSkelPieceOff; wr_omega
   have hE3 : pSkelBuf + 484 + 652 * u.S = pSkelBuf + lcRunSkelPieceOff u.S 3 := by
-    unfold lcRunSkelPieceOff; omega
+    unfold lcRunSkelPieceOff; wr_omega
   sep_step; subst blk
   sep_step; subst pB0
   sep_step

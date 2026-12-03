@@ -157,13 +157,13 @@ private theorem bandRefine_cellBase_le (F0 : ℕ) (cells : List Cell) (center : 
     ∀ k, lcRefineCellBase F0 cells center k ≤ F0 + 12 * k := by
   intro k
   induction k with
-  | zero => rw [lcRefineCellBase_zero]; omega
+  | zero => rw [lcRefineCellBase_zero]; wr_omega
   | succ k ih =>
     rw [lcRefineCellBase_succ]
     split_ifs
-    · omega
+    · wr_omega
     · simp only []
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 /-- Cut the first `a` words off a free block that ends at `e`. -/
 private theorem bandRM_split {p e : ℕ} (a q : ℕ) (hq : q = p + a) (he : q ≤ e) :
@@ -171,7 +171,7 @@ private theorem bandRM_split {p e : ℕ} (a q : ℕ) (hq : q = p + a) (he : q �
   subst hq
   rw [← Assn.free_add']
   congr 1
-  omega
+  wr_omega
 
 /-- A copy of the whole list `S` over zeros is `S`. -/
 private theorem bandRM_copy_eq (S : List ℕ) {n : ℕ} (h : S.length = n) :
@@ -221,35 +221,35 @@ public theorem bandRefineMap_meets {w : ℕ} {p : Program}
   -- The layout of the words from `hp`.
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have hFc : M.F ≤ cap := by omega
+  have hFc : M.F ≤ cap := by wr_omega
   sep_apply (show Assn.free hp (bandRefineMapSpace ⟨G, M, cells⟩) =
-      Assn.free hp (hp + bandRefineMapSpace ⟨G, M, cells⟩ - hp) by congr 1; omega)
-  sep_apply (bandRM_split (p := hp) 11 (hp + 11) (by omega) (by omega))
-  sep_apply (bandRM_split (p := (hp + 11)) M.F ((hp + 11) + M.F) rfl (by omega))
-  sep_apply (bandRM_split (p := (hp + 11) + M.F) (cap - M.F) qT1 (by omega) (by omega))
-  sep_apply (bandRM_split (p := qT1) M.F (qT1 + M.F) rfl (by omega))
-  sep_apply (bandRM_split (p := qT1 + M.F) (cap - M.F) (qT1 + cap) (by omega) (by omega))
-  sep_apply (bandRM_split (p := (qT1 + cap)) M.F ((qT1 + cap) + M.F) rfl (by omega))
-  sep_apply (bandRM_split (p := (qT1 + cap) + M.F) (cap - M.F) qLb (by omega) (by omega))
-  sep_apply (bandRM_split (p := qLb) M.F (qLb + M.F) rfl (by omega))
-  sep_apply (bandRM_split (p := qLb + M.F) (cap - M.F) (qLb + cap) (by omega) (by omega))
-  sep_apply (bandRM_split (p := (qLb + cap)) cells.length qFB (by omega) (by omega))
-  sep_apply (bandRM_split (p := qFB) cells.length qCh (by omega) (by omega))
-  sep_apply (bandRM_split (p := qCh) (10 * cells.length) qNode (by omega) (by omega))
-  sep_apply (bandRM_split (p := qNode) G.n qEC (by omega) (by omega))
-  sep_apply (bandRM_split (p := qEC) G.m qC0 (by omega) (by omega))
-  sep_apply (bandRM_split (p := qC0) cells.length qC1 (by omega) (by omega))
-  sep_apply (bandRM_split (p := qC1) cells.length qC2 (by omega) (by omega))
-  sep_apply (bandRM_split (p := qC2) cells.length qTmp (by omega) (by omega))
+      Assn.free hp (hp + bandRefineMapSpace ⟨G, M, cells⟩ - hp) by congr 1; wr_omega)
+  sep_apply (bandRM_split (p := hp) 11 (hp + 11) (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := (hp + 11)) M.F ((hp + 11) + M.F) rfl (by wr_omega))
+  sep_apply (bandRM_split (p := (hp + 11) + M.F) (cap - M.F) qT1 (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qT1) M.F (qT1 + M.F) rfl (by wr_omega))
+  sep_apply (bandRM_split (p := qT1 + M.F) (cap - M.F) (qT1 + cap) (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := (qT1 + cap)) M.F ((qT1 + cap) + M.F) rfl (by wr_omega))
+  sep_apply (bandRM_split (p := (qT1 + cap) + M.F) (cap - M.F) qLb (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qLb) M.F (qLb + M.F) rfl (by wr_omega))
+  sep_apply (bandRM_split (p := qLb + M.F) (cap - M.F) (qLb + cap) (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := (qLb + cap)) cells.length qFB (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qFB) cells.length qCh (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qCh) (10 * cells.length) qNode (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qNode) G.n qEC (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qEC) G.m qC0 (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qC0) cells.length qC1 (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qC1) cells.length qC2 (by wr_omega) (by wr_omega))
+  sep_apply (bandRM_split (p := qC2) cells.length qTmp (by wr_omega) (by wr_omega))
   sep_apply (show Assn.free qTmp (hp + bandRefineMapSpace ⟨G, M, cells⟩ - qTmp) =
-      Assn.free qTmp (3 * cells.length) by congr 1; omega)
+      Assn.free qTmp (3 * cells.length) by congr 1; wr_omega)
   -- The four copies of the tables of `M`.
   have hl0 := mapT0Table_length M.toMap
   have hl1 := mapT1Table_length M.toMap
   have hl2 := mapT2Table_length M.toMap
   have hlL := nodeMapLabEnc_length M
   have hrep : (List.replicate M.F 0).length = M.F := List.length_replicate
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.free (hp + 11) M.F = Assn.list (hp + 11) (List.replicate M.F 0) from rfl)
   sep_step from ((mapT0Table M.toMap, 0, M.F, List.replicate M.F 0, 0) :
     List ℕ × ℕ × ℕ × List ℕ × ℕ)
@@ -276,7 +276,7 @@ public theorem bandRefineMap_meets {w : ℕ} {p : Program}
     obtain ⟨l, hl, hal⟩ := List.mem_flatten.mp ha
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hl
     have := hports c hc a hal
-    omega
+    wr_omega
   have hpad : Assn.list pPF (cells.map Cell.ports).flatten =
       Assn.list pPF ((cells.map Cell.ports).flatten ++ List.replicate
         ((cells.map Cell.ports).flatten.length - (cells.map Cell.ports).flatten.length) 0) := by
@@ -296,17 +296,17 @@ public theorem bandRefineMap_meets {w : ℕ} {p : Program}
       ∀ (hi : cells[i].face < M.F) (hj : cells[j].face < M.F),
         ¬ M.SameFace ⟨cells[i].face, hi⟩ ⟨cells[j].face, hj⟩ :=
     fun i j hij _ _ => hdisj i j hij
-  have hcapF : M.F + 12 * cells.length ≤ cap := by omega
+  have hcapF : M.F + 12 * cells.length ≤ cap := by wr_omega
   sep_step from (⟨M, cap, cells, cells.length⟩ : RectRefineOrdCellsInput)
-  set M' := refineOrdCellsDet M cells cells.length with hM'
+  wr_set M' := refineOrdCellsDet M cells cells.length with hM'
   -- The faces and chords of the cells.
   have hbEnd : lcRefineCellBase M.F cells cells.length cells.length ≤ cap :=
     le_trans (bandRefine_cellBase_le M.F cells cells.length cells.length) hcapF
-  have hM'cap : M'.F ≤ cap := by omega
+  have hM'cap : M'.F ≤ cap := by wr_omega
   sep_step from (⟨M.F, M', cap, cells, cells.length⟩ : RefineTabsInput)
   -- The mask of the nodes and the cell of each edge.
   sep_step from ((M', cap, G.n) : NodeMap × ℕ × ℕ)
-  have hncw : cells.length < 2 ^ w := by omega
+  have hncw : cells.length < 2 ^ w := by wr_omega
   sep_step from ((cells, G.m) : List Cell × ℕ)
   -- The descriptor.
   sep_apply (show Assn.free hp 11 = Assn.list hp (List.replicate 11 0) from rfl)
@@ -330,14 +330,11 @@ public theorem bandRefineMap_meets {w : ℕ} {p : Program}
       Assn.list qEC (lcEdgeCellTabDet cells G.m) =
       lhRunRefOneTabs G M cells ⟨hp, (hp + 11), qT1, (qT1 + cap), qLb, (qLb + cap), qFB, qCh, qNode, qEC⟩ by
     rw [bandRM_tabs_eq]; rfl)
+  -- refined map face count matches `F2`
+  have hF2r : F2 = (letterRefineDet M cells).M.F := hF2
   sep_step
-  · simp only [lcPortCodesCost, rectRefineOrdCellsCost, lcRefineTabsCost, lcNodeMaskCost,
-      lcEdgeCellTabCost]
-    omega
-  · have hFr : (letterRefineDet M cells).M.F = M'.F := rfl
-    unfold LhRunRefOnePtrs.Fits
-    dsimp only
-    rw [hFr]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  simp only [lcPortCodesCost, rectRefineOrdCellsCost, lcRefineTabsCost, lcNodeMaskCost,
+    lcEdgeCellTabCost]
+  wr_omega
 
 end MinorDecomp

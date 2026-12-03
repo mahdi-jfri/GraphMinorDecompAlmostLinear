@@ -44,13 +44,13 @@ lemma deltaTableList_eq_encodeWitDelta {σ : ℕ} (A : Mso.DTA (Fin σ × (Fin 1
     rw [encodeWitDelta_length] at hi2; exact hi2
   have hQpos : 0 < A.numStates := A.init.pos
   have hQ2pos : 0 < A.numStates * A.numStates := Nat.mul_pos hQpos hQpos
-  set Q := A.numStates
-  set qr := i % Q
-  set t1 := i / Q
-  set ql := t1 % Q
-  set t2 := t1 / Q
-  set bit := t2 % 2
-  set code := t2 / 2
+  wr_set Q := A.numStates
+  wr_set qr := i % Q
+  wr_set t1 := i / Q
+  wr_set ql := t1 % Q
+  wr_set t2 := t1 / Q
+  wr_set bit := t2 % 2
+  wr_set code := t2 / 2
   have hqr : qr < Q := Nat.mod_lt i hQpos
   have hql : ql < Q := Nat.mod_lt t1 hQpos
   have hbit : bit < 2 := Nat.mod_lt t2 (by decide)
@@ -64,23 +64,23 @@ lemma deltaTableList_eq_encodeWitDelta {σ : ℕ} (A : Mso.DTA (Fin σ × (Fin 1
   have hi_eq : i = dtaDeltaIdx Q code bit ql qr := by
     unfold dtaDeltaIdx
     have h1 : t2 = code * 2 + bit := by
-      have := Nat.div_add_mod t2 2; omega
+      have := Nat.div_add_mod t2 2; wr_omega
     have h2 : t1 = t2 * Q + ql := by
-      have := Nat.div_add_mod t1 Q; dsimp only [t2, ql]; rw [Nat.mul_comm]; omega
+      have := Nat.div_add_mod t1 Q; dsimp only [t2, ql]; rw [Nat.mul_comm]; wr_omega
     have h3 : i = t1 * Q + qr := by
-      have := Nat.div_add_mod i Q; dsimp only [t1, qr]; rw [Nat.mul_comm]; omega
+      have := Nat.div_add_mod i Q; dsimp only [t1, qr]; rw [Nat.mul_comm]; wr_omega
     rw [h3, h2, h1]
   have hrhs := encodeWitDelta_getElem A ⟨code, hcode⟩ (decide (bit = 1)) ⟨ql, hql⟩ ⟨qr, hqr⟩
   have hbit_ite : (if decide (bit = 1) = true then 1 else 0) = bit := by
-    have : bit = 0 ∨ bit = 1 := by omega
+    have : bit = 0 ∨ bit = 1 := by wr_omega
     rcases this with h0 | h1
     · simp [h0]
     · simp [h1]
   have hdec : decodeBits 1 ⟨bit, hbit⟩ = fun _ : Fin 1 => decide (bit = 1) := by
     funext j
-    have hj : j = ⟨0, by omega⟩ := Fin.ext (by omega)
+    have hj : j = ⟨0, by wr_omega⟩ := Fin.ext (by wr_omega)
     subst hj
-    have : bit = 0 ∨ bit = 1 := by omega
+    have : bit = 0 ∨ bit = 1 := by wr_omega
     rcases this with h0 | h1
     · simp [decodeBits, h0]
     · simp [decodeBits, h1]
@@ -102,85 +102,85 @@ lemma deltaTableList_eq_encodeWitDelta {σ : ℕ} (A : Mso.DTA (Fin σ × (Fin 1
 lemma msoMaxPush_le_encode_length {numColors : ℕ} (φ : MSO2Formula numColors) :
     msoMaxPush φ ≤ φ.encode.length := by
   induction φ with
-  | neg φ ih => simp [msoMaxPush, MSO2Formula.encode]; omega
-  | and φ₁ φ₂ ih₁ ih₂ => simp [msoMaxPush, MSO2Formula.encode]; omega
+  | neg φ ih => simp [msoMaxPush, MSO2Formula.encode]; wr_omega
+  | and φ₁ φ₂ ih₁ ih₂ => simp [msoMaxPush, MSO2Formula.encode]; wr_omega
   | existsV _ φ ih | existsE _ φ ih | existsVS _ φ ih | existsES _ φ ih =>
-    simp [msoMaxPush, MSO2Formula.encode]; omega
+    simp [msoMaxPush, MSO2Formula.encode]; wr_omega
   | _ => simp [msoMaxPush]
 
 lemma msoToTaggedTF_encode_length_le {ℓ numColors : ℕ} (φ : MSO2Formula numColors) :
     ∀ stk : List (ℕ × ℕ),
       (msoToTaggedTF ℓ numColors stk φ).encode.length ≤
         φ.encode.length * (230 * (ℓ + 1) + 8 * 2 ^ numColors + 20) := by
-  set M := 230 * (ℓ + 1) + 8 * 2 ^ numColors + 20
-  have hM : 20 ≤ M := by omega
+  wr_set M := 230 * (ℓ + 1) + 8 * 2 ^ numColors + 20
+  have hM : 20 ≤ M := by wr_omega
   induction φ with
-  | bot => intro _; simp [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode]; omega
+  | bot => intro _; simp [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode]; wr_omega
   | vEq x y =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
-    cases stkLookup stk 0 x <;> cases stkLookup stk 0 y <;> simp [TaggedTF.encode] <;> omega
+    cases stkLookup stk 0 x <;> cases stkLookup stk 0 y <;> simp [TaggedTF.encode] <;> wr_omega
   | eEq e₁ e₂ =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
-    cases stkLookup stk 1 e₁ <;> cases stkLookup stk 1 e₂ <;> simp [TaggedTF.encode] <;> omega
+    cases stkLookup stk 1 e₁ <;> cases stkLookup stk 1 e₂ <;> simp [TaggedTF.encode] <;> wr_omega
   | vMem x X =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
-    cases stkLookup stk 0 x <;> cases stkLookup stk 2 X <;> simp [TaggedTF.encode] <;> omega
+    cases stkLookup stk 0 x <;> cases stkLookup stk 2 X <;> simp [TaggedTF.encode] <;> wr_omega
   | eMem e Y =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
-    cases stkLookup stk 1 e <;> cases stkLookup stk 3 Y <;> simp [TaggedTF.encode] <;> omega
+    cases stkLookup stk 1 e <;> cases stkLookup stk 3 Y <;> simp [TaggedTF.encode] <;> wr_omega
   | inc x e =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
     cases stkLookup stk 0 x with
-    | none => simp [TaggedTF.encode]; omega
+    | none => simp [TaggedTF.encode]; wr_omega
     | some ix =>
       cases stkLookup stk 1 e with
-      | none => simp [TaggedTF.encode]; omega
+      | none => simp [TaggedTF.encode]; wr_omega
       | some ie =>
-        rw [encode_inc_eq_incPrefix]; simp [incPrefix_length]; omega
+        rw [encode_inc_eq_incPrefix]; simp [incPrefix_length]; wr_omega
   | col c x =>
     intro stk; dsimp only [msoToTaggedTF, MSO2Formula.encode]
     cases stkLookup stk 0 x with
-    | none => simp [TaggedTF.encode]; omega
+    | none => simp [TaggedTF.encode]; wr_omega
     | some ix =>
       rw [encode_col_eq_colPrefix]; simp only [List.length_append, List.length_singleton]
       have := colPrefix_length_le c.1 ix (2 ^ numColors)
       simp only [List.length_cons, List.length_nil]
-      omega
+      wr_omega
   | neg φ ih =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons]
-    have := ih stk; rw [Nat.add_mul]; omega
+    have := ih stk; rw [Nat.add_mul]; wr_omega
   | and φ₁ φ₂ ih₁ ih₂ =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons, List.length_append]
     have h1 := ih₁ stk; have h2 := ih₂ stk
     have : (φ₁.encode.length + φ₂.encode.length + 1) * M =
         φ₁.encode.length * M + φ₂.encode.length * M + M := by ring
-    omega
+    wr_omega
   | existsV x φ ih =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons, List.length_append, List.length_nil]
     have h1 := ih ((0, x) :: stk)
     have : (φ.encode.length + 1 + 1) * M = φ.encode.length * M + 2 * M := by ring
-    omega
+    wr_omega
   | existsE x φ ih =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons, List.length_append, List.length_nil]
     have h1 := ih ((1, x) :: stk)
     have : (φ.encode.length + 1 + 1) * M = φ.encode.length * M + 2 * M := by ring
-    omega
+    wr_omega
   | existsVS x φ ih =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons, List.length_append, List.length_nil]
     have h1 := ih ((2, x) :: stk)
     have : (φ.encode.length + 1 + 1) * M = φ.encode.length * M + 2 * M := by ring
-    omega
+    wr_omega
   | existsES x φ ih =>
     intro stk
     simp only [msoToTaggedTF, TaggedTF.encode, MSO2Formula.encode, List.length_cons, List.length_append, List.length_nil]
     have h1 := ih ((3, x) :: stk)
     have : (φ.encode.length + 1 + 1) * M = φ.encode.length * M + 2 * M := by ring
-    omega
+    wr_omega
 
 /-- Fixed 47-word bytecode prefix of `queryToTaggedTF ℓ numColors φ`. -/
 def queryHeader : List ℕ :=
@@ -202,7 +202,7 @@ lemma queryToTaggedTF_encode_length_le (ℓ numColors : ℕ) (φ : MSO2Formula n
   rw [encode_queryToTaggedTF, List.length_append]
   have h1 := msoToTaggedTF_encode_length_le (ℓ := ℓ) φ [(0, 0), (4, 0)]
   have hq : queryHeader.length = 47 := rfl
-  omega
+  wr_omega
 
 end CompileHelpers
 
@@ -309,7 +309,7 @@ private lemma block_two_pts_rec (p : ℕ) :
   exact iSup_comm
 
 private lemma getElem_pre_mid_suf_rec {pre mid suf : List ℕ} {i : ℕ} (hi : i < mid.length) :
-    (pre ++ mid ++ suf)[pre.length + i]'(by simp; omega) = mid[i]'hi := by
+    (pre ++ mid ++ suf)[pre.length + i]'(by simp; wr_omega) = mid[i]'hi := by
   simp only [List.append_assoc, List.getElem_append_right (Nat.le_add_right pre.length i),
     Nat.add_sub_cancel_left, List.getElem_append_left hi]
 
@@ -330,17 +330,17 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
   rcases d with ⟨ℓ, numColors, φ, preF, sufF, preBuf, stk, extraStk, rBuf⟩
   dsimp only at hmeas hpush hws hstk_ws hflen hwords hwords_1 ⊢
   have h64 : 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h7 : 7 < 2 ^ ws := by omega
-  have h8 : 8 < 2 ^ ws := by omega
-  have h11 : 11 < 2 ^ ws := by omega
+    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h7 : 7 < 2 ^ ws := by wr_omega
+  have h8 : 8 < 2 ^ ws := by wr_omega
+  have h11 : 11 < 2 ^ ws := by wr_omega
   have hne : φ.encode ≠ [] := mso_encode_ne_nil φ
   have hfull_ne : preF ++ φ.encode ++ sufF ≠ [] := by simp [hne]
   have hpF_end : pF + (preF ++ φ.encode ++ sufF).length ≤ 2 ^ ws := hwords hfull_ne
   have hpos_lt : preF.length < (preF ++ φ.encode ++ sufF).length := by
-    have := List.length_pos_of_ne_nil hne; simp; omega
+    have := List.length_pos_of_ne_nil hne; simp; wr_omega
   have hget0 : (preF ++ φ.encode ++ sufF)[preF.length]'hpos_lt = φ.encode.headD 0 := by
     have h0 := getElem_pre_mid_suf_rec (pre := preF) (mid := φ.encode) (suf := sufF)
       (i := 0) (List.length_pos_of_ne_nil hne)
@@ -358,10 +358,10 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
     | neg ψ =>
       dsimp only [msoSize, msoMaxPush, msoEmitCost, MSO2Formula.encode, msoToTaggedTF,
         TaggedTF.encode, List.headD] at hmeas hpush hws hflen hget0 hwords_1 ⊢
-      set code := (msoToTaggedTF ℓ numColors stk ψ).encode
+      wr_set code := (msoToTaggedTF ℓ numColors stk ψ).encode
       have hsplitF : preF ++ (7 :: ψ.encode) ++ sufF = (preF ++ [7]) ++ ψ.encode ++ sufF := by
         simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [7]
+      wr_set preF1 : List ℕ := preF ++ [7]
       have hpreF1 : preF1.length = preF.length + 1 := by simp [preF1]
       have hlenF1 : (preF1 ++ ψ.encode ++ sufF).length = (preF ++ (7 :: ψ.encode) ++ sufF).length := by
         rw [← hsplitF]
@@ -372,11 +372,11 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         simpa [hcode_def, List.length_cons] using hws
       have hws_neg_buf : pBuf + preBuf.length + (code.length + 1) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       repeat sep_step
       sep_apply (show Assn.block (pBuf + preBuf.length) ((6 :: code).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (1 + (code.length + rBuf)) by
-        congr 1; simp; omega)
+        congr 1; simp; wr_omega)
       sep_step from (preBuf, 6, code.length + rBuf)
       sep_apply (show Assn.list pF (preF ++ (7 :: ψ.encode) ++ sufF) =
           Assn.list pF (preF1 ++ ψ.encode ++ sufF) by rw [hsplitF])
@@ -386,7 +386,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply (show Assn.list pF (preF1 ++ ψ.encode ++ sufF) =
           Assn.list pF (preF ++ (7 :: ψ.encode) ++ sufF) by rw [hsplitF])
       sep_apply (show (pFCur ↦ preF1.length + ψ.encode.length) =
-          (pFCur ↦ preF.length + (7 :: ψ.encode).length) by congr 1; simp [preF1]; omega)
+          (pFCur ↦ preF.length + (7 :: ψ.encode).length) by congr 1; simp [preF1]; wr_omega)
       sep_apply (show Assn.list pBuf ((preBuf ++ [6]) ++ code) =
           Assn.list pBuf (preBuf ++ (6 :: code)) by simp [List.append_assoc])
       have hblk_neg : Assn.block (pBuf + ((preBuf ++ [6]) ++ code).length) rBuf =
@@ -396,14 +396,14 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
     | and ψ₁ ψ₂ =>
       dsimp only [msoSize, msoMaxPush, msoEmitCost, MSO2Formula.encode, msoToTaggedTF,
         TaggedTF.encode, List.headD] at hmeas hpush hws hflen hget0 hwords_1 ⊢
-      set c1 := (msoToTaggedTF ℓ numColors stk ψ₁).encode
-      set c2 := (msoToTaggedTF ℓ numColors stk ψ₂).encode
+      wr_set c1 := (msoToTaggedTF ℓ numColors stk ψ₁).encode
+      wr_set c2 := (msoToTaggedTF ℓ numColors stk ψ₂).encode
       have hsplit1 : preF ++ (8 :: (ψ₁.encode ++ ψ₂.encode)) ++ sufF =
           (preF ++ [8]) ++ ψ₁.encode ++ (ψ₂.encode ++ sufF) := by simp [List.append_assoc]
       have hsplit2 : (preF ++ [8]) ++ ψ₁.encode ++ (ψ₂.encode ++ sufF) =
           (preF ++ [8] ++ ψ₁.encode) ++ ψ₂.encode ++ sufF := by simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [8]
-      set preF2 : List ℕ := preF1 ++ ψ₁.encode
+      wr_set preF1 : List ℕ := preF ++ [8]
+      wr_set preF2 : List ℕ := preF1 ++ ψ₁.encode
       have hpreF1 : preF1.length = preF.length + 1 := by simp [preF1]
       have hpreF2 : preF2.length = preF1.length + ψ₁.encode.length := by simp [preF2]
       have hlenF1 : (preF1 ++ ψ₁.encode ++ (ψ₂.encode ++ sufF)).length =
@@ -414,21 +414,21 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hc2_def : (msoToTaggedTF ℓ numColors stk ψ₂).encode.length = c2.length := rfl
       have hc12_len : (c1 ++ c2).length = c1.length + c2.length := List.length_append
       have hlen_and0 : (preBuf ++ [7]).length = preBuf.length + 1 := by simp
-      have hlen_and1 : ((preBuf ++ [7]) ++ c1).length = preBuf.length + 1 + c1.length := by simp; omega
-      have hlen_and2 : (7 :: (c1 ++ c2)).length = 1 + c1.length + c2.length := by simp; omega
+      have hlen_and1 : ((preBuf ++ [7]) ++ c1).length = preBuf.length + 1 + c1.length := by simp; wr_omega
+      have hlen_and2 : (7 :: (c1 ++ c2)).length = 1 + c1.length + c2.length := by simp; wr_omega
       have hws_and : pBuf + preBuf.length + (1 + c1.length + c2.length) + rBuf +
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         have hlen7 : (7 :: ((msoToTaggedTF ℓ numColors stk ψ₁).encode ++ (msoToTaggedTF ℓ numColors stk ψ₂).encode)).length =
-            1 + c1.length + c2.length := by simp [hc1_def, hc2_def]; omega
+            1 + c1.length + c2.length := by simp [hc1_def, hc2_def]; wr_omega
         rwa [hlen7] at hws
       have hws_and_buf : pBuf + preBuf.length + (1 + c1.length + c2.length) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       have hpush1 : msoMaxPush ψ₁ ≤ extraStk := le_trans (le_max_left _ _) hpush
       have hpush2 : msoMaxPush ψ₂ ≤ extraStk := le_trans (le_max_right _ _) hpush
       repeat sep_step
       sep_apply (show Assn.block (pBuf + preBuf.length) ((7 :: (c1 ++ c2)).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (1 + (c1.length + (c2.length + rBuf))) by
-        congr 1; simp; omega)
+        congr 1; simp; wr_omega)
       sep_step from (preBuf, 7, c1.length + (c2.length + rBuf))
       sep_apply (show Assn.list pF (preF ++ (8 :: (ψ₁.encode ++ ψ₂.encode)) ++ sufF) =
           Assn.list pF (preF1 ++ ψ₁.encode ++ (ψ₂.encode ++ sufF)) by rw [hsplit1])
@@ -445,7 +445,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
         rw [← hsplit2, ← hsplit1])
       sep_apply (show (pFCur ↦ preF2.length + ψ₂.encode.length) =
           (pFCur ↦ preF.length + (8 :: (ψ₁.encode ++ ψ₂.encode)).length) by
-        congr 1; simp [preF2, preF1]; omega)
+        congr 1; simp [preF2, preF1]; wr_omega)
       sep_apply (show Assn.list pBuf (((preBuf ++ [7]) ++ c1) ++ c2) =
           Assn.list pBuf (preBuf ++ (7 :: (c1 ++ c2))) by simp [List.append_assoc])
       have hblk_and : Assn.block (pBuf + (((preBuf ++ [7]) ++ c1) ++ c2).length) rBuf =
@@ -453,7 +453,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply hblk_and
       sep_step
     | existsV x ψ =>
-      set code := (msoToTaggedTF ℓ numColors ((0, x) :: stk) ψ).encode
+      wr_set code := (msoToTaggedTF ℓ numColors ((0, x) :: stk) ψ).encode
       have henc : (msoToTaggedTF ℓ numColors stk (MSO2Formula.existsV x ψ)).encode =
           [8, 7, 3, 0, 7, 2, 3, 0, 0] ++ code := by
         simp [msoToTaggedTF, TaggedTF.encode, code]
@@ -464,7 +464,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hx_ws : x < 2 ^ ws := hwords_1 x (by simp)
       have hsplitF : preF ++ (9 :: x :: ψ.encode) ++ sufF = (preF ++ [9, x]) ++ ψ.encode ++ sufF := by
         simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [9, x]
+      wr_set preF1 : List ℕ := preF ++ [9, x]
       have hpreF1 : preF1.length = preF.length + 2 := by simp [preF1]
       have hlenF1 : (preF1 ++ ψ.encode ++ sufF).length = (preF ++ (9 :: x :: ψ.encode) ++ sufF).length := by
         rw [← hsplitF]
@@ -472,28 +472,28 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hlen_ev0 : (preBuf ++ [8, 7, 3, 0]).length = preBuf.length + 4 := by simp
       have hlen_ev0b : ((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 3, 0]).length = preBuf.length + 8 := by simp
       have hlen_ev1 : (((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 3, 0]) ++ [0]).length = preBuf.length + 9 := by simp
-      have hlen_ev2 : ([8, 7, 3, 0, 7, 2, 3, 0, 0] ++ code).length = 9 + code.length := by simp; omega
+      have hlen_ev2 : ([8, 7, 3, 0, 7, 2, 3, 0, 0] ++ code).length = 9 + code.length := by simp; wr_omega
       have hws_ev : pBuf + preBuf.length + (9 + code.length) + rBuf +
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         rwa [hlen_ev2] at hws
       have hws_ev_buf : pBuf + preBuf.length + (9 + code.length) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       have hstk_split : Assn.block (pStk + 2 * stk.length) (2 * extraStk) =
           Assn.block (pStk + 2 * stk.length) 2 *
           Assn.block (pStk + 2 * (stk.length + 1)) (2 * (extraStk - 1)) := by
-        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by omega, Assn.block_add,
-          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by omega]
+        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by wr_omega, Assn.block_add,
+          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by wr_omega]
       sep_apply hstk_split
       sep_apply (block_two_pts_rec (pStk + 2 * stk.length))
       repeat sep_step
       have hblk_ev0 : Assn.block (pBuf + preBuf.length) (([8, 7, 3, 0, 7, 2, 3, 0, 0] ++ code).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (4 + (5 + (code.length + rBuf))) := by
-        congr 1; simp; omega
+        congr 1; simp; wr_omega
       sep_apply hblk_ev0
       sep_step from (preBuf, 8, 7, 3, 0, 5 + (code.length + rBuf))
       have hblk_ev1 : Assn.block (pBuf + (preBuf ++ [8, 7, 3, 0]).length) (5 + (code.length + rBuf)) =
           Assn.block (pBuf + (preBuf ++ [8, 7, 3, 0]).length) (4 + (1 + (code.length + rBuf))) := by
-        congr 1; omega
+        congr 1; wr_omega
       sep_apply hblk_ev1
       sep_step -- seq_assoc
       sep_step from (preBuf ++ [8, 7, 3, 0], 7, 2, 3, 0, 1 + (code.length + rBuf))
@@ -517,7 +517,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply (show Assn.list pF (preF1 ++ ψ.encode ++ sufF) =
           Assn.list pF (preF ++ (9 :: x :: ψ.encode) ++ sufF) by rw [hsplitF])
       sep_apply (show (pFCur ↦ preF1.length + ψ.encode.length) =
-          (pFCur ↦ preF.length + (9 :: x :: ψ.encode).length) by congr 1; simp [preF1]; omega)
+          (pFCur ↦ preF.length + (9 :: x :: ψ.encode).length) by congr 1; simp [preF1]; wr_omega)
       have hlist_ev : Assn.list pBuf ((((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 3, 0]) ++ [0]) ++ code) =
           Assn.list pBuf (preBuf ++ ([8, 7, 3, 0, 7, 2, 3, 0, 0] ++ code)) := by
         simp [List.append_assoc]
@@ -528,7 +528,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply hblk_ev2
       sep_step
     | existsE e ψ =>
-      set code := (msoToTaggedTF ℓ numColors ((1, e) :: stk) ψ).encode
+      wr_set code := (msoToTaggedTF ℓ numColors ((1, e) :: stk) ψ).encode
       have henc : (msoToTaggedTF ℓ numColors stk (MSO2Formula.existsE e ψ)).encode =
           [8, 7, 3, 0, 7, 2, 4, 0, 0] ++ code := by
         simp [msoToTaggedTF, TaggedTF.encode, code]
@@ -539,7 +539,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have he_ws : e < 2 ^ ws := hwords_1 e (by simp)
       have hsplitF : preF ++ (10 :: e :: ψ.encode) ++ sufF = (preF ++ [10, e]) ++ ψ.encode ++ sufF := by
         simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [10, e]
+      wr_set preF1 : List ℕ := preF ++ [10, e]
       have hpreF1 : preF1.length = preF.length + 2 := by simp [preF1]
       have hlenF1 : (preF1 ++ ψ.encode ++ sufF).length = (preF ++ (10 :: e :: ψ.encode) ++ sufF).length := by
         rw [← hsplitF]
@@ -547,28 +547,28 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hlen_ee0 : (preBuf ++ [8, 7, 3, 0]).length = preBuf.length + 4 := by simp
       have hlen_ee0b : ((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 4, 0]).length = preBuf.length + 8 := by simp
       have hlen_ee1 : (((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 4, 0]) ++ [0]).length = preBuf.length + 9 := by simp
-      have hlen_ee2 : ([8, 7, 3, 0, 7, 2, 4, 0, 0] ++ code).length = 9 + code.length := by simp; omega
+      have hlen_ee2 : ([8, 7, 3, 0, 7, 2, 4, 0, 0] ++ code).length = 9 + code.length := by simp; wr_omega
       have hws_ee : pBuf + preBuf.length + (9 + code.length) + rBuf +
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         rwa [hlen_ee2] at hws
       have hws_ee_buf : pBuf + preBuf.length + (9 + code.length) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       have hstk_split : Assn.block (pStk + 2 * stk.length) (2 * extraStk) =
           Assn.block (pStk + 2 * stk.length) 2 *
           Assn.block (pStk + 2 * (stk.length + 1)) (2 * (extraStk - 1)) := by
-        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by omega, Assn.block_add,
-          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by omega]
+        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by wr_omega, Assn.block_add,
+          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by wr_omega]
       sep_apply hstk_split
       sep_apply (block_two_pts_rec (pStk + 2 * stk.length))
       repeat sep_step
       have hblk_ee0 : Assn.block (pBuf + preBuf.length) (([8, 7, 3, 0, 7, 2, 4, 0, 0] ++ code).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (4 + (5 + (code.length + rBuf))) := by
-        congr 1; simp; omega
+        congr 1; simp; wr_omega
       sep_apply hblk_ee0
       sep_step from (preBuf, 8, 7, 3, 0, 5 + (code.length + rBuf))
       have hblk_ee1 : Assn.block (pBuf + (preBuf ++ [8, 7, 3, 0]).length) (5 + (code.length + rBuf)) =
           Assn.block (pBuf + (preBuf ++ [8, 7, 3, 0]).length) (4 + (1 + (code.length + rBuf))) := by
-        congr 1; omega
+        congr 1; wr_omega
       sep_apply hblk_ee1
       sep_step -- seq_assoc
       sep_step from (preBuf ++ [8, 7, 3, 0], 7, 2, 4, 0, 1 + (code.length + rBuf))
@@ -592,7 +592,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply (show Assn.list pF (preF1 ++ ψ.encode ++ sufF) =
           Assn.list pF (preF ++ (10 :: e :: ψ.encode) ++ sufF) by rw [hsplitF])
       sep_apply (show (pFCur ↦ preF1.length + ψ.encode.length) =
-          (pFCur ↦ preF.length + (10 :: e :: ψ.encode).length) by congr 1; simp [preF1]; omega)
+          (pFCur ↦ preF.length + (10 :: e :: ψ.encode).length) by congr 1; simp [preF1]; wr_omega)
       have hlist_ee : Assn.list pBuf ((((preBuf ++ [8, 7, 3, 0]) ++ [7, 2, 4, 0]) ++ [0]) ++ code) =
           Assn.list pBuf (preBuf ++ ([8, 7, 3, 0, 7, 2, 4, 0, 0] ++ code)) := by
         simp [List.append_assoc]
@@ -603,7 +603,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply hblk_ee2
       sep_step
     | existsVS X ψ =>
-      set code := (msoToTaggedTF ℓ numColors ((2, X) :: stk) ψ).encode
+      wr_set code := (msoToTaggedTF ℓ numColors ((2, X) :: stk) ψ).encode
       have henc : (msoToTaggedTF ℓ numColors stk (MSO2Formula.existsVS X ψ)).encode =
           [8, 7, 2, 3, 0, 0] ++ code := by
         simp [msoToTaggedTF, TaggedTF.encode, code]
@@ -614,30 +614,30 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hX_ws : X < 2 ^ ws := hwords_1 X (by simp)
       have hsplitF : preF ++ (11 :: X :: ψ.encode) ++ sufF = (preF ++ [11, X]) ++ ψ.encode ++ sufF := by
         simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [11, X]
+      wr_set preF1 : List ℕ := preF ++ [11, X]
       have hpreF1 : preF1.length = preF.length + 2 := by simp [preF1]
       have hlenF1 : (preF1 ++ ψ.encode ++ sufF).length = (preF ++ (11 :: X :: ψ.encode) ++ sufF).length := by
         rw [← hsplitF]
       have hcode_def : (msoToTaggedTF ℓ numColors ((2, X) :: stk) ψ).encode.length = code.length := rfl
       have hlen_vs0 : (preBuf ++ [8, 7, 2, 3]).length = preBuf.length + 4 := by simp
       have hlen_vs1 : ((preBuf ++ [8, 7, 2, 3]) ++ [0, 0]).length = preBuf.length + 6 := by simp
-      have hlen_vs2 : ([8, 7, 2, 3, 0, 0] ++ code).length = 6 + code.length := by simp; omega
+      have hlen_vs2 : ([8, 7, 2, 3, 0, 0] ++ code).length = 6 + code.length := by simp; wr_omega
       have hws_vs : pBuf + preBuf.length + (6 + code.length) + rBuf +
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         rwa [hlen_vs2] at hws
       have hws_vs_buf : pBuf + preBuf.length + (6 + code.length) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       have hstk_split : Assn.block (pStk + 2 * stk.length) (2 * extraStk) =
           Assn.block (pStk + 2 * stk.length) 2 *
           Assn.block (pStk + 2 * (stk.length + 1)) (2 * (extraStk - 1)) := by
-        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by omega, Assn.block_add,
-          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by omega]
+        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by wr_omega, Assn.block_add,
+          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by wr_omega]
       sep_apply hstk_split
       sep_apply (block_two_pts_rec (pStk + 2 * stk.length))
       repeat sep_step
       have hblk_vs0 : Assn.block (pBuf + preBuf.length) (([8, 7, 2, 3, 0, 0] ++ code).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (4 + (2 + (code.length + rBuf))) := by
-        congr 1; simp; omega
+        congr 1; simp; wr_omega
       sep_apply hblk_vs0
       sep_step from (preBuf, 8, 7, 2, 3, 2 + (code.length + rBuf))
       sep_step from (preBuf ++ [8, 7, 2, 3], 0, 0, code.length + rBuf)
@@ -660,7 +660,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply (show Assn.list pF (preF1 ++ ψ.encode ++ sufF) =
           Assn.list pF (preF ++ (11 :: X :: ψ.encode) ++ sufF) by rw [hsplitF])
       sep_apply (show (pFCur ↦ preF1.length + ψ.encode.length) =
-          (pFCur ↦ preF.length + (11 :: X :: ψ.encode).length) by congr 1; simp [preF1]; omega)
+          (pFCur ↦ preF.length + (11 :: X :: ψ.encode).length) by congr 1; simp [preF1]; wr_omega)
       have hlist_vs : Assn.list pBuf (((preBuf ++ [8, 7, 2, 3]) ++ [0, 0]) ++ code) =
           Assn.list pBuf (preBuf ++ ([8, 7, 2, 3, 0, 0] ++ code)) := by
         simp [List.append_assoc]
@@ -671,7 +671,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply hblk_vs2
       sep_step
     | existsES Y ψ =>
-      set code := (msoToTaggedTF ℓ numColors ((3, Y) :: stk) ψ).encode
+      wr_set code := (msoToTaggedTF ℓ numColors ((3, Y) :: stk) ψ).encode
       have henc : (msoToTaggedTF ℓ numColors stk (MSO2Formula.existsES Y ψ)).encode =
           [8, 7, 2, 4, 0, 0] ++ code := by
         simp [msoToTaggedTF, TaggedTF.encode, code]
@@ -682,30 +682,30 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       have hY_ws : Y < 2 ^ ws := hwords_1 Y (by simp)
       have hsplitF : preF ++ (12 :: Y :: ψ.encode) ++ sufF = (preF ++ [12, Y]) ++ ψ.encode ++ sufF := by
         simp [List.append_assoc]
-      set preF1 : List ℕ := preF ++ [12, Y]
+      wr_set preF1 : List ℕ := preF ++ [12, Y]
       have hpreF1 : preF1.length = preF.length + 2 := by simp [preF1]
       have hlenF1 : (preF1 ++ ψ.encode ++ sufF).length = (preF ++ (12 :: Y :: ψ.encode) ++ sufF).length := by
         rw [← hsplitF]
       have hcode_def : (msoToTaggedTF ℓ numColors ((3, Y) :: stk) ψ).encode.length = code.length := rfl
       have hlen_es0 : (preBuf ++ [8, 7, 2, 4]).length = preBuf.length + 4 := by simp
       have hlen_es1 : ((preBuf ++ [8, 7, 2, 4]) ++ [0, 0]).length = preBuf.length + 6 := by simp
-      have hlen_es2 : ([8, 7, 2, 4, 0, 0] ++ code).length = 6 + code.length := by simp; omega
+      have hlen_es2 : ([8, 7, 2, 4, 0, 0] ++ code).length = 6 + code.length := by simp; wr_omega
       have hws_es : pBuf + preBuf.length + (6 + code.length) + rBuf +
           3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (stk.length + extraStk) + 64 < 2 ^ ws := by
         rwa [hlen_es2] at hws
       have hws_es_buf : pBuf + preBuf.length + (6 + code.length) + rBuf + 64 < 2 ^ ws := by
-        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+        have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
       have hstk_split : Assn.block (pStk + 2 * stk.length) (2 * extraStk) =
           Assn.block (pStk + 2 * stk.length) 2 *
           Assn.block (pStk + 2 * (stk.length + 1)) (2 * (extraStk - 1)) := by
-        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by omega, Assn.block_add,
-          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by omega]
+        rw [show 2 * extraStk = 2 + 2 * (extraStk - 1) by wr_omega, Assn.block_add,
+          show pStk + 2 * stk.length + 2 = pStk + 2 * (stk.length + 1) by wr_omega]
       sep_apply hstk_split
       sep_apply (block_two_pts_rec (pStk + 2 * stk.length))
       repeat sep_step
       have hblk_es0 : Assn.block (pBuf + preBuf.length) (([8, 7, 2, 4, 0, 0] ++ code).length + rBuf) =
           Assn.block (pBuf + preBuf.length) (4 + (2 + (code.length + rBuf))) := by
-        congr 1; simp; omega
+        congr 1; simp; wr_omega
       sep_apply hblk_es0
       sep_step from (preBuf, 8, 7, 2, 4, 2 + (code.length + rBuf))
       sep_step from (preBuf ++ [8, 7, 2, 4], 0, 0, code.length + rBuf)
@@ -728,7 +728,7 @@ theorem emitMSO2Rec_meets {ws : ℕ} {prog : Program} {f atomP e1 e2 e4 : ℕ}
       sep_apply (show Assn.list pF (preF1 ++ ψ.encode ++ sufF) =
           Assn.list pF (preF ++ (12 :: Y :: ψ.encode) ++ sufF) by rw [hsplitF])
       sep_apply (show (pFCur ↦ preF1.length + ψ.encode.length) =
-          (pFCur ↦ preF.length + (12 :: Y :: ψ.encode).length) by congr 1; simp [preF1]; omega)
+          (pFCur ↦ preF.length + (12 :: Y :: ψ.encode).length) by congr 1; simp [preF1]; wr_omega)
       have hlist_es : Assn.list pBuf (((preBuf ++ [8, 7, 2, 4]) ++ [0, 0]) ++ code) =
           Assn.list pBuf (preBuf ++ ([8, 7, 2, 4, 0, 0] ++ code)) := by
         simp [List.append_assoc]
@@ -810,7 +810,7 @@ theorem emitQuery_meets {ws : ℕ} {prog : Program} {f e3 e4 recP : ℕ}
   sep_enter ⟨numColors, ℓ, φ, extraStk, rBuf⟩ with hpush hws hstk_ws hflen
   rw [encode_queryToTaggedTF] at hws ⊢
   sep_words
-  set body := (msoToTaggedTF ℓ numColors [(0, 0), (4, 0)] φ).encode
+  wr_set body := (msoToTaggedTF ℓ numColors [(0, 0), (4, 0)] φ).encode
   have hqh : queryHeader.length = 47 := rfl
   have hq_len : (queryHeader ++ body).length = 47 + body.length := by simp [hqh]
   have hbody_def : (msoToTaggedTF ℓ numColors [(0, 0), (4, 0)] φ).encode.length = body.length := rfl
@@ -820,19 +820,19 @@ theorem emitQuery_meets {ws : ℕ} {prog : Program} {f e3 e4 recP : ℕ}
       3 ^ (ℓ + 1) + 2 ^ numColors + numColors + (2 + extraStk) + 64 < 2 ^ ws := by
     rwa [hq_len] at hws
   have hws_buf : pBuf + (47 + body.length) + rBuf + 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
+    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
   have h64 : 64 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); linarith
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
-  have h4 : 4 < 2 ^ ws := by omega
-  have h6 : 6 < 2 ^ ws := by omega
-  have h7 : 7 < 2 ^ ws := by omega
-  have h8 : 8 < 2 ^ ws := by omega
+    have := Nat.zero_le (3 ^ (ℓ + 1)); have := Nat.zero_le (2 ^ numColors); wr_linarith
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
+  have h4 : 4 < 2 ^ ws := by wr_omega
+  have h6 : 6 < 2 ^ ws := by wr_omega
+  have h7 : 7 < 2 ^ ws := by wr_omega
+  have h8 : 8 < 2 ^ ws := by wr_omega
   have hstk_split : Assn.block pStk (2 * (2 + extraStk)) =
       Assn.block pStk 4 * Assn.block (pStk + 4) (2 * extraStk) := by
-    rw [show 2 * (2 + extraStk) = 4 + 2 * extraStk by omega, Assn.block_add]
+    rw [show 2 * (2 + extraStk) = 4 + 2 * extraStk by wr_omega, Assn.block_add]
   have hcur_pts : Assn.block pFCur 1 = ⨆ v : ℕ, (pFCur ↦ v) := by
     simp only [Assn.block]; apply le_antisymm
     · rw [iSup_le_iff]; intro l
@@ -868,31 +868,31 @@ theorem emitQuery_meets {ws : ℕ} {prog : Program} {f e3 e4 recP : ℕ}
       Assn.block (pBuf + (queryHeader.take 0).length) (4 + (43 + (body.length + rBuf))) := by
     simp only [List.take_zero, Assn.list_nil, one_mul, List.length_nil, Nat.add_zero,
       List.length_append, hqh]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hbuf0
-  have _ := htk 0 (by omega); sep_step from (queryHeader.take 0, 7, 7, 2, 3, 43 + (body.length + rBuf))
-  sep_apply (step4 0 4 7 7 2 3 rfl (43 + (body.length + rBuf)) (39 + (body.length + rBuf)) (by omega))
-  have _ := htk 4 (by omega); sep_step from (queryHeader.take 4, 0, 0, 6, 0, 39 + (body.length + rBuf))
-  sep_apply (step4 4 8 0 0 6 0 rfl (39 + (body.length + rBuf)) (35 + (body.length + rBuf)) (by omega))
-  have _ := htk 8 (by omega); sep_step from (queryHeader.take 8, 7, 6, 0, 8, 35 + (body.length + rBuf))
-  sep_apply (step4 8 12 7 6 0 8 rfl (35 + (body.length + rBuf)) (31 + (body.length + rBuf)) (by omega))
-  have _ := htk 12 (by omega); sep_step from (queryHeader.take 12, 7, 3, 0, 7, 31 + (body.length + rBuf))
-  sep_apply (step4 12 16 7 3 0 7 rfl (31 + (body.length + rBuf)) (27 + (body.length + rBuf)) (by omega))
-  have _ := htk 16 (by omega); sep_step from (queryHeader.take 16, 2, 3, 0, 0, 27 + (body.length + rBuf))
-  sep_apply (step4 16 20 2 3 0 0 rfl (27 + (body.length + rBuf)) (23 + (body.length + rBuf)) (by omega))
-  have _ := htk 20 (by omega); sep_step from (queryHeader.take 20, 7, 7, 1, 0, 23 + (body.length + rBuf))
-  sep_apply (step4 20 24 7 7 1 0 rfl (23 + (body.length + rBuf)) (19 + (body.length + rBuf)) (by omega))
-  have _ := htk 24 (by omega); sep_step from (queryHeader.take 24, 1, 6, 8, 7, 19 + (body.length + rBuf))
-  sep_apply (step4 24 28 1 6 8 7 rfl (19 + (body.length + rBuf)) (15 + (body.length + rBuf)) (by omega))
-  have _ := htk 28 (by omega); sep_step from (queryHeader.take 28, 3, 0, 7, 2, 15 + (body.length + rBuf))
-  sep_apply (step4 28 32 3 0 7 2 rfl (15 + (body.length + rBuf)) (11 + (body.length + rBuf)) (by omega))
-  have _ := htk 32 (by omega); sep_step from (queryHeader.take 32, 3, 0, 0, 6, 11 + (body.length + rBuf))
-  sep_apply (step4 32 36 3 0 0 6 rfl (11 + (body.length + rBuf)) (7 + (body.length + rBuf)) (by omega))
-  have _ := htk 36 (by omega); sep_step from (queryHeader.take 36, 6, 7, 6, 6, 7 + (body.length + rBuf))
-  sep_apply (step4 36 40 6 7 6 6 rfl (7 + (body.length + rBuf)) (3 + (body.length + rBuf)) (by omega))
-  have _ := htk 40 (by omega); sep_step from (queryHeader.take 40, 1, 0, 2, 6, 3 + (body.length + rBuf))
-  sep_apply (step3 40 44 1 0 2 6 rfl (3 + (body.length + rBuf)) (body.length + rBuf) (by omega))
-  have _ := htk 44 (by omega); sep_step from (queryHeader.take 44, 1, 0, 1, body.length + rBuf)
+  have _ := htk 0 (by wr_omega); sep_step from (queryHeader.take 0, 7, 7, 2, 3, 43 + (body.length + rBuf))
+  sep_apply (step4 0 4 7 7 2 3 rfl (43 + (body.length + rBuf)) (39 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 4 (by wr_omega); sep_step from (queryHeader.take 4, 0, 0, 6, 0, 39 + (body.length + rBuf))
+  sep_apply (step4 4 8 0 0 6 0 rfl (39 + (body.length + rBuf)) (35 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 8 (by wr_omega); sep_step from (queryHeader.take 8, 7, 6, 0, 8, 35 + (body.length + rBuf))
+  sep_apply (step4 8 12 7 6 0 8 rfl (35 + (body.length + rBuf)) (31 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 12 (by wr_omega); sep_step from (queryHeader.take 12, 7, 3, 0, 7, 31 + (body.length + rBuf))
+  sep_apply (step4 12 16 7 3 0 7 rfl (31 + (body.length + rBuf)) (27 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 16 (by wr_omega); sep_step from (queryHeader.take 16, 2, 3, 0, 0, 27 + (body.length + rBuf))
+  sep_apply (step4 16 20 2 3 0 0 rfl (27 + (body.length + rBuf)) (23 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 20 (by wr_omega); sep_step from (queryHeader.take 20, 7, 7, 1, 0, 23 + (body.length + rBuf))
+  sep_apply (step4 20 24 7 7 1 0 rfl (23 + (body.length + rBuf)) (19 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 24 (by wr_omega); sep_step from (queryHeader.take 24, 1, 6, 8, 7, 19 + (body.length + rBuf))
+  sep_apply (step4 24 28 1 6 8 7 rfl (19 + (body.length + rBuf)) (15 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 28 (by wr_omega); sep_step from (queryHeader.take 28, 3, 0, 7, 2, 15 + (body.length + rBuf))
+  sep_apply (step4 28 32 3 0 7 2 rfl (15 + (body.length + rBuf)) (11 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 32 (by wr_omega); sep_step from (queryHeader.take 32, 3, 0, 0, 6, 11 + (body.length + rBuf))
+  sep_apply (step4 32 36 3 0 0 6 rfl (11 + (body.length + rBuf)) (7 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 36 (by wr_omega); sep_step from (queryHeader.take 36, 6, 7, 6, 6, 7 + (body.length + rBuf))
+  sep_apply (step4 36 40 6 7 6 6 rfl (7 + (body.length + rBuf)) (3 + (body.length + rBuf)) (by wr_omega))
+  have _ := htk 40 (by wr_omega); sep_step from (queryHeader.take 40, 1, 0, 2, 6, 3 + (body.length + rBuf))
+  sep_apply (step3 40 44 1 0 2 6 rfl (3 + (body.length + rBuf)) (body.length + rBuf) (by wr_omega))
+  have _ := htk 44 (by wr_omega); sep_step from (queryHeader.take 44, 1, 0, 1, body.length + rBuf)
   have hhdr_eq : queryHeader.take 44 ++ [1, 0, 1] = queryHeader := rfl
   sep_apply (congrArg (Assn.list pBuf) hhdr_eq)
   sep_apply (congrArg (fun l => Assn.block (pBuf + l.length) (body.length + rBuf)) hhdr_eq)
@@ -1053,34 +1053,34 @@ theorem compileWitPrep_meets {ws : ℕ} {prog : Program} {f emitQP : ℕ}
   unfold compileWitPrepWords at hws ⊢
   dsimp only at hws ⊢
   sep_words
-  set B := ℓ + 1
-  set pow2C := 2 ^ numColors
-  set stkWords := 2 * (2 + φ.encode.length)
-  set bufCap := 47 + φ.encode.length * (230 * B + 8 * pow2C + 20)
+  wr_set B := ℓ + 1
+  wr_set pow2C := 2 ^ numColors
+  wr_set stkWords := 2 * (2 + φ.encode.length)
+  wr_set bufCap := 47 + φ.encode.length * (230 * B + 8 * pow2C + 20)
   have hcode_le : (queryToTaggedTF ℓ numColors φ).encode.length ≤ bufCap :=
     queryToTaggedTF_encode_length_le ℓ numColors φ
-  set rBuf := bufCap - (queryToTaggedTF ℓ numColors φ).encode.length
-  have hbuf_eq : (queryToTaggedTF ℓ numColors φ).encode.length + rBuf = bufCap := by omega
+  wr_set rBuf := bufCap - (queryToTaggedTF ℓ numColors φ).encode.length
+  have hbuf_eq : (queryToTaggedTF ℓ numColors φ).encode.length + rBuf = bufCap := by wr_omega
   have hpush_le : msoMaxPush φ ≤ φ.encode.length := msoMaxPush_le_encode_length φ
   have h128 : 128 < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; linarith
+    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; wr_linarith
   have h230 : 230 * B + 8 * pow2C + 20 < 2 ^ ws := by
     have hlen_pos : 1 ≤ φ.encode.length := List.length_pos_of_ne_nil (mso_encode_ne_nil φ)
     have hmul : 230 * B + 8 * pow2C + 20 ≤ φ.encode.length * (230 * B + 8 * pow2C + 20) :=
       Nat.le_mul_of_pos_left _ hlen_pos
     have hbc : 47 + φ.encode.length * (230 * B + 8 * pow2C + 20) = bufCap := rfl
     have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C
-    linarith
+    wr_linarith
   have hbufCap_ws : 47 + φ.encode.length * (230 * B + 8 * pow2C + 20) < 2 ^ ws := by
     change bufCap < 2 ^ ws
-    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; linarith
-  have hbufMul_ws : φ.encode.length * (230 * B + 8 * pow2C + 20) < 2 ^ ws := by omega
-  have h230a_ws : 230 * B + 8 * pow2C < 2 ^ ws := by omega
-  have h230b_ws : 230 * B < 2 ^ ws := by omega
-  have h8p_ws : 8 * pow2C < 2 ^ ws := by omega
+    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; wr_linarith
+  have hbufMul_ws : φ.encode.length * (230 * B + 8 * pow2C + 20) < 2 ^ ws := by wr_omega
+  have h230a_ws : 230 * B + 8 * pow2C < 2 ^ ws := by wr_omega
+  have h230b_ws : 230 * B < 2 ^ ws := by wr_omega
+  have h8p_ws : 8 * pow2C < 2 ^ ws := by wr_omega
   have hsplit_hp : Assn.free hp (1 + stkWords + bufCap) =
       Assn.free hp 1 * Assn.free (hp + 1) stkWords * Assn.free (hp + 1 + stkWords) bufCap := by
-    rw [show 1 + stkWords + bufCap = 1 + (stkWords + bufCap) by omega,
+    rw [show 1 + stkWords + bufCap = 1 + (stkWords + bufCap) by wr_omega,
       free_split_compile, free_split_compile]
     simp only [Nat.add_assoc, mul_assoc]
   sep_apply hsplit_hp
@@ -1092,11 +1092,11 @@ theorem compileWitPrep_meets {ws : ℕ} {prog : Program} {f emitQP : ℕ}
   sep_step -- pFCur
   sep_step -- pStk
   sep_step -- pBuf
-  have hpBuf_eq : pBuf = hp + 1 + stkWords := by dsimp only [stkWords]; omega
-  have hbufC_eq : bufCap_1 = bufCap := by dsimp only [bufCap, B, pow2C]; omega
+  have hpBuf_eq : pBuf = hp + 1 + stkWords := by dsimp only [stkWords]; wr_omega
+  have hbufC_eq : bufCap_1 = bufCap := by dsimp only [bufCap, B, pow2C]; wr_omega
   subst hpBuf_eq; subst hbufC_eq
   have hhp1_ws : hp + 1 + stkWords + bufCap < 2 ^ ws := by
-    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; linarith
+    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; wr_linarith
   sep_step -- hp1
   subst hhp1
   have heq_ws : hp + 1 + stkWords + (queryToTaggedTF ℓ numColors φ).encode.length + rBuf +
@@ -1104,10 +1104,10 @@ theorem compileWitPrep_meets {ws : ℕ} {prog : Program} {f emitQP : ℕ}
     have h1' : (queryToTaggedTF ℓ numColors φ).encode.length + rBuf = bufCap := hbuf_eq
     have h2' : (3 ^ (ℓ + 1) : ℕ) = 3 ^ B := rfl
     have h3' : (2 ^ numColors : ℕ) = pow2C := rfl
-    linarith
+    wr_linarith
   have hstk_emit_ws : hp + 1 + 2 * (2 + φ.encode.length) + 16 < 2 ^ ws := by
     have h1' : 2 * (2 + φ.encode.length) = stkWords := rfl
-    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; linarith
+    have := Nat.zero_le (3 ^ B); have := Nat.zero_le pow2C; wr_linarith
   have hcEQ : cEmitQ ⟨numColors, ℓ, φ, φ.encode.length, rBuf⟩ = msoEmitCost ℓ numColors 2 φ + 1200 := rfl
   sep_apply (show Assn.block (hp + 1 + stkWords) bufCap =
       Assn.block (hp + 1 + stkWords) ((queryToTaggedTF ℓ numColors φ).encode.length + rBuf) by rw [hbuf_eq])
@@ -1115,7 +1115,7 @@ theorem compileWitPrep_meets {ws : ℕ} {prog : Program} {f emitQP : ℕ}
   sep_apply (block_one_pts_compile hp)
   sep_step -- mem[pFCur] := 0
   have hprep_eq : hp + 1 + stkWords + bufCap = hp + compileWitPrepWords ℓ numColors φ := by
-    unfold compileWitPrepWords; dsimp only [stkWords, bufCap, B, pow2C]; omega
+    unfold compileWitPrepWords; dsimp only [stkWords, bufCap, B, pow2C]; wr_omega
   sep_step -- return hp1
 
 private structure CompileWitGenIn where
@@ -1161,7 +1161,7 @@ private lemma lt_of_witGen_ws {a b c d e f g h i j M : ℕ}
     (hws : a + (b + c) + d + (e + f + g + h + i + j + 256) < M) :
     256 < M ∧ h + i + 16 < M ∧ f < M ∧
     a + b + g + h + i + j + 128 < M ∧ a + b + c + d + e < M ∧ b + 16 < M ∧
-    a + b < M ∧ g + f + 16 < M := by omega
+    a + b < M ∧ g + f + 16 < M := by wr_omega
 
 set_option maxHeartbeats 1200000 in
 private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP prepP tfCompP : ℕ}
@@ -1194,9 +1194,9 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
   have hbuf_eq : t.encode.length + rBuf = bufCap := Nat.add_sub_of_le hcode_le
   obtain ⟨h256, hpow2C_ws, hsig_lt_ws, hprep_ws, htf_ws, hwPrep16, hhp_wPrep, hpow3sig⟩ :=
     lt_of_witGen_ws hws
-  have h1 : 1 < 2 ^ ws := by omega
-  have h2 : 2 < 2 ^ ws := by omega
-  have h3 : 3 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
+  have h2 : 2 < 2 ^ ws := by wr_omega
+  have h3 : 3 < 2 ^ ws := by wr_omega
   have hB_le_sig : B ≤ σ := by
     rw [← hsig_eq]
     have h1' : 1 ≤ pow2C := Nat.two_pow_pos numColors
@@ -1218,7 +1218,7 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
     lt_of_le_of_lt (Nat.le_add_left _ _) hsig_sum_ws
   have hsplit_hp : Assn.free hp (wPrep + wTF + r) =
       Assn.free hp wPrep * Assn.free (hp + wPrep) (wTF + r) := by
-    rw [show wPrep + wTF + r = wPrep + (wTF + r) by omega, free_split_compile]
+    rw [show wPrep + wTF + r = wPrep + (wTF + r) by wr_omega, free_split_compile]
   sep_apply hsplit_hp
   sep_step -- B := ell + 1
   sep_step from (2, numColors)
@@ -1229,14 +1229,14 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
   have hcPrep : cWitPrep ⟨numColors, ℓ, φ⟩ = msoEmitCost ℓ numColors 2 φ + 1350 := rfl
   sep_step from ⟨numColors, ℓ, φ⟩
   have hpBuf_ws : hp + 1 + stkWords < 2 ^ ws :=
-    lt_of_le_of_lt (by change hp + 1 + stkWords ≤ hp + (1 + stkWords + bufCap); omega) hhp_wPrep
+    lt_of_le_of_lt (by change hp + 1 + stkWords ≤ hp + (1 + stkWords + bufCap); wr_omega) hhp_wPrep
   sep_step -- pBuf := hp + 1 + 2 * (2 + lenF)
   subst hhp1
   have ht_enc_ws : (t.encode ++ []).length + 16 < 2 ^ ws := by
     simp only [List.append_nil]
     have h1' : t.encode.length ≤ wPrep :=
       le_trans hcode_le (by rw [hwPrep_eq]; exact Nat.le_add_left _ _)
-    omega
+    wr_omega
   sep_apply (show (hp ↦ 0) = (hp ↦ ([] : List ℕ).length) from rfl)
   sep_apply (show Assn.list (hp + 1 + stkWords) (queryToTaggedTF ℓ numColors φ).encode =
       Assn.list (hp + 1 + stkWords) ([] ++ t.encode ++ []) by rw [← ht_enc]; simp)
@@ -1266,7 +1266,7 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
       rw [← Assn.block_add]
     have h3 : Assn.block hp (1 + stkWords) * Assn.block (hp + 1 + stkWords) bufCap =
         Assn.block hp wPrep := by
-      rw [show hp + 1 + stkWords = hp + (1 + stkWords) by omega, ← Assn.block_add, hwPrep_eq]
+      rw [show hp + 1 + stkWords = hp + (1 + stkWords) by wr_omega, ← Assn.block_add, hwPrep_eq]
     calc Assn.block hp 1 * Assn.block (hp + 1) stkWords *
           Assn.block (hp + 1 + stkWords) t.encode.length *
           Assn.block (hp + 1 + stkWords + t.encode.length) rBuf *
@@ -1279,7 +1279,7 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
           Assn.block (hp + wPrep) (pAccOut - (hp + wPrep)) := by rw [h1, h2]
       _ = Assn.block hp wPrep * Assn.block (hp + wPrep) (pAccOut - (hp + wPrep)) := by rw [h3]
       _ = Assn.block hp (wPrep + (pAccOut - (hp + wPrep))) := by rw [← Assn.block_add]
-      _ = Assn.block hp (pAccOut - hp) := by congr 1; omega
+      _ = Assn.block hp (pAccOut - hp) := by congr 1; wr_omega
   sep_apply hcollapse
   sep_apply (show Assn.list pOut [(t.toDTA ℓ pow2C).numStates, (t.toDTA ℓ pow2C).init.1,
         pAccOut, pAccOut + (t.toDTA ℓ pow2C).numStates] =
@@ -1292,7 +1292,7 @@ private theorem compileWitnessDTA_gen_meets {ws : ℕ} {prog : Program} {f powP 
   have hQeq : (t.toDTA ℓ pow2C).numStates = A.numStates :=
     congrArg Mso.DTA.numStates hDTA_eq
   have hhp2_eq : hp2 = hp + (wPrep + wTF) := by
-    rw [hhp2, h_2]; omega
+    rw [hhp2, h_2]; wr_omega
   rw [hQeq] at hhp2
   sep_apply (show Assn.free (pAccOut + dtaTableWords (treeAlphabetSize ℓ pow2C 1) 1 (t.toDTA ℓ pow2C).numStates) r =
       Assn.free hp2 r by rw [hQeq, ← hhp2])

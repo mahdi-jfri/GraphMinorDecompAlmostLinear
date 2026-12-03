@@ -64,7 +64,7 @@ theorem ends_nodup {L : List Path} (hne : ∀ P ∈ L, P.first ≠ P.last)
   refine ⟨fun P hP => by simpa using hne P hP, ?_⟩
   rw [List.pairwise_iff_getElem]
   intro i j hi hj hij
-  have hd := hdisj ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by simp [Fin.ext_iff] at h; omega)
+  have hd := hdisj ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by simp [Fin.ext_iff] at h; wr_omega)
   intro v hv hv'
   have hvi : v ∈ L[i].verts := by
     rcases List.mem_pair.mp hv with rfl | rfl
@@ -139,7 +139,7 @@ def ChildLinkage (c : Fin 2) (pairs : List (ℕ × ℕ)) (L : List Path) : Prop 
 theorem lift_linkage (c : Fin 2) {pairs : List (ℕ × ℕ)} {L : List Path}
     (h : out.ChildLinkage c pairs L) :
     IsRayLinkage S cyl.allRadials (out.liftPairs c pairs) (out.liftPaths c pairs L)
-      (cyl.outerAt ⟨t - 2, by omega⟩) := by
+      (cyl.outerAt ⟨t - 2, by wr_omega⟩) := by
   classical
   have hnil : ∀ c' : Fin 2, IsPartialMatching x ([] : List (ℕ × ℕ)) ∧
       RealizesMatching (out.Sc c').graph
@@ -147,7 +147,7 @@ theorem lift_linkage (c : Fin 2) {pairs : List (ℕ × ℕ)} {L : List Path}
       (∀ j < ([] : List (ℕ × ℕ)).length, ∀ v ∈ (([] : List Path).getD j ⟨[], []⟩).inner,
         v ∉ (out.Sc c').sites) ∧
       IsSupportedAt [] (selectedRays (out.cylc c').allRadials [])
-        ((out.cylc c').closedInnerAt ⟨x - 1, by omega⟩) ((out.cylc c').C ⟨x - 1, by omega⟩) := by
+        ((out.cylc c').closedInnerAt ⟨x - 1, by wr_omega⟩) ((out.cylc c').C ⟨x - 1, by wr_omega⟩) := by
     intro c'
     refine ⟨⟨by simp, by simp⟩, ⟨rfl, by simp, by simp⟩, by simp, ?_⟩
     simp [IsSupportedAt, selectedRays, unionPaths]
@@ -175,10 +175,10 @@ theorem cfl_idxOf (c : Fin 2) (i : Fin x) : (out.cfl c).idxOf (out.cfirst c i) =
 theorem liftPaths_getD (c : Fin 2) {pairs : List (ℕ × ℕ)} {L : List Path}
     (hlen : L.length = pairs.length) (k : ℕ) (hk : k < pairs.length) :
     (out.liftPaths c pairs L).getD k ⟨[], []⟩ =
-      legExtend (legAt (out.legs c)) (out.emb c).vEmb (out.emb c).eEmb (L[k]'(by omega))
+      legExtend (legAt (out.legs c)) (out.emb c).vEmb (out.emb c).eEmb (L[k]'(by wr_omega))
         pairs[k] := by
   unfold liftPaths
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_zipWith]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_zipWith]
 
 theorem liftPaths_length (c : Fin 2) {pairs : List (ℕ × ℕ)} {L : List Path}
     (hlen : L.length = pairs.length) : (out.liftPaths c pairs L).length = pairs.length := by
@@ -248,7 +248,7 @@ theorem liftPaths_sub (c : Fin 2) {pairs : List (ℕ × ℕ)} {L : List Path}
       out.liftV c {w | w ∈ (L.getD k ⟨[], []⟩).verts} := by
   obtain ⟨i, j, hi, hj, hfi, hlj, -, -⟩ := out.liftPaths_ends c h k hk
   have hlen := h.2.1.1
-  have hkL : k < L.length := by omega
+  have hkL : k < L.length := by wr_omega
   have hpath := (h.2.1.2.1 k hk).1
   rw [List.getD_eq_getElem _ _ hkL] at hfi hlj hpath ⊢
   rw [out.liftPaths_getD c hlen k hk]
@@ -275,7 +275,7 @@ path is a society vertex outside the last cycle, so it lies on the transaction, 
 theorem tx_childLinkage (hx2 : 2 ≤ x) (c : Fin 2) {L : List Path} {m : ℕ} (sel : Fin m → Fin x)
     (htx : (Transaction.mk L).IsTransaction (out.Sc c))
     (hcot : IsCoterminal L (List.ofFn fun i : Fin m => (out.cylc c).allRadials (sel i))
-      ((out.cylc c).outerAt ⟨x - 1, by omega⟩)) :
+      ((out.cylc c).outerAt ⟨x - 1, by wr_omega⟩)) :
     out.ChildLinkage c (out.endPairs c L) L ∧
       ∀ n : ℕ, (∃ p ∈ out.endPairs c L, n = p.1 ∨ n = p.2) ↔ ∃ i, n = (sel i).1 := by
   classical
@@ -329,13 +329,13 @@ theorem tx_childLinkage (hx2 : 2 ≤ x) (c : Fin 2) {L : List Path} {m : ℕ} (s
     · rintro ⟨i, rfl⟩
       have hsite : out.cfirst c (sel i) ∈ (out.Sc c).sites :=
         (out.cfl_order c).subset _ (out.cfirst_mem c _)
-      have hO := (out.cylc c).site_outer ⟨x - 1, by omega⟩ hsite
+      have hO := (out.cylc c).site_outer ⟨x - 1, by wr_omega⟩ hsite
       have hR : out.cfirst c (sel i) ∈
           (unionPaths (List.ofFn fun i : Fin m => (out.cylc c).allRadials (sel i))).verts :=
         ⟨_, List.mem_ofFn.mpr ⟨i, rfl⟩, Path.first_mem_verts (out.crad_path c _).1⟩
       have hmem : out.cfirst c (sel i) ∈
           (unionPaths (List.ofFn fun i : Fin m => (out.cylc c).allRadials (sel i))).verts ∩
-            ((out.cylc c).outerAt ⟨x - 1, by omega⟩).verts := ⟨hR, hO⟩
+            ((out.cylc c).outerAt ⟨x - 1, by wr_omega⟩).verts := ⟨hR, hO⟩
       rw [← hcot.1] at hmem
       obtain ⟨P, hP, hvP⟩ := hmem.1
       have hv : out.cfirst c (sel i) = P.first ∨ out.cfirst c (sel i) = P.last := by
@@ -400,7 +400,7 @@ theorem tx_childLinkage (hx2 : 2 ≤ x) (c : Fin 2) {L : List Path} {m : ℕ} (s
   refine ⟨⟨hPM, hRM, hin, ?_⟩, hix⟩
   -- Support at the last cycle, from the agreement outside it.
   have hcot' : IsCoterminal L (selectedRays (out.cylc c).allRadials (out.endPairs c L))
-      ((out.cylc c).outerAt ⟨x - 1, by omega⟩) := by
+      ((out.cylc c).outerAt ⟨x - 1, by wr_omega⟩) := by
     unfold IsCoterminal
     rw [unionPaths_congr (l₁ := selectedRays (out.cylc c).allRadials (out.endPairs c L))
       (l₂ := List.ofFn fun i : Fin m => (out.cylc c).allRadials (sel i))
@@ -410,7 +410,7 @@ theorem tx_childLinkage (hx2 : 2 ≤ x) (c : Fin 2) {L : List Path} {m : ℕ} (s
         exact ⟨fun ⟨i, h⟩ => ⟨i, h.symm⟩, fun ⟨i, h⟩ => ⟨i, h.symm⟩⟩)]
     exact hcot
   exact TracedMap.IsRayLinkage.supported (out.cylc c).hCyl (out.cylc c).isRays
-    (i := ⟨x - 1, by omega⟩) (k := lastIdx hx) ⟨hPM, hRM, hin, hcot'⟩ le_rfl
+    (i := ⟨x - 1, by wr_omega⟩) (k := lastIdx hx) ⟨hPM, hRM, hin, hcot'⟩ le_rfl
 
 /-- **A transaction of a child lifts to a transaction of the parent with the same crossings**. Its
 paths lie in the lifts of the child paths, and it agrees outside `O_{t-1}` with the parent radial
@@ -422,7 +422,7 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
       (Q₂ j).last)
     (hcot : IsCoterminal (List.ofFn Q₁ ++ List.ofFn Q₂)
       (List.ofFn fun i : Fin (4 * q) => (out.cylc c).allRadials (sel i))
-      ((out.cylc c).outerAt ⟨x - 1, by omega⟩)) :
+      ((out.cylc c).outerAt ⟨x - 1, by wr_omega⟩)) :
     ∃ (Q₁' Q₂' : Fin q → Path),
       (Transaction.mk (List.ofFn Q₁' ++ List.ofFn Q₂')).IsTransaction S ∧
       (∀ j : Fin q, {v | v ∈ (Q₁' j).verts} ⊆ out.liftV c {v | v ∈ (Q₁ j).verts} ∧
@@ -430,28 +430,28 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
       (∀ j : Fin q, Crosses S.sites (Q₁' j).first (Q₁' j).last (Q₂' j).first (Q₂' j).last) ∧
       IsCoterminal (List.ofFn Q₁' ++ List.ofFn Q₂')
         (List.ofFn fun i : Fin (4 * q) => cyl.allRadials (out.pray c (sel i)))
-        (cyl.outerAt ⟨t - 2, by omega⟩) := by
+        (cyl.outerAt ⟨t - 2, by wr_omega⟩) := by
   classical
   have htx0 := htx
   obtain ⟨-, -, A, B', hA, hB, hAB, hsp⟩ := htx0
-  set L := List.ofFn Q₁ ++ List.ofFn Q₂ with hL
+  wr_set L := List.ofFn Q₁ ++ List.ofFn Q₂ with hL
   have hsp' : ∀ P ∈ L, (P.first ∈ A ∧ P.last ∈ B') ∨ (P.first ∈ B' ∧ P.last ∈ A) := hsp
   have hLlen : L.length = q + q := by simp [hL]
   obtain ⟨hCL, hix⟩ := out.tx_childLinkage hx2 c sel htx hcot
-  set pairs := out.endPairs c L with hpairs
+  wr_set pairs := out.endPairs c L with hpairs
   have hplen : pairs.length = q + q := by simp [hpairs, endPairs, hLlen]
   have hRL := out.lift_linkage c hCL
-  set L' := out.liftPaths c pairs L with hL'
+  wr_set L' := out.liftPaths c pairs L with hL'
   have hL'len : L'.length = q + q := by rw [hL', out.liftPaths_length c hCL.2.1.1, hplen]
   have hlp : (out.liftPairs c pairs).length = q + q := by simp [liftPairs, hplen]
   have hQ₁ : ∀ j : Fin q, L.getD j.1 ⟨[], []⟩ = Q₁ j := by
     intro j
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [hL]
     rw [List.getElem_append_left (by simp), List.getElem_ofFn]
   have hQ₂ : ∀ j : Fin q, L.getD (q + j.1) ⟨[], []⟩ = Q₂ j := by
     intro j
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [hL]
     rw [List.getElem_append_right (by simp), List.getElem_ofFn]
     congr 1
@@ -465,10 +465,10 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
     · rw [List.getElem_append_left (by simpa using hn), List.getElem_ofFn,
         List.getD_eq_getElem _ _ h2]
     · rw [List.getElem_append_right (by simpa using hn), List.getElem_ofFn,
-        List.getD_eq_getElem _ _ (by simp at h1; omega)]
+        List.getD_eq_getElem _ _ (by simp at h1; wr_omega)]
       congr 1
       simp at h1 ⊢
-      omega
+      wr_omega
   refine ⟨fun j => L'.getD j.1 ⟨[], []⟩, fun j => L'.getD (q + j.1) ⟨[], []⟩, ?_⟩
   rw [hL'eq]
   have hpl : (Transaction.mk L').paths.length = q + q := hL'len
@@ -476,14 +476,14 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
   obtain ⟨-, hrm', hin', hcot'⟩ := hRL
   refine ⟨⟨fun P hP => ?_, ?_, ?_⟩, fun j => ⟨?_, ?_⟩, fun j => ?_, ?_⟩
   · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hP
-    have hk' : k < (out.liftPairs c pairs).length := by omega
+    have hk' : k < (out.liftPairs c pairs).length := by wr_omega
     have h1 := (hrm'.2.1 k hk').1
     rw [List.getD_eq_getElem _ _ hk] at h1
     refine ⟨h1, fun v hv => ?_⟩
     exact hin' k hk' v (by rw [List.getD_eq_getElem _ _ hk]; exact hv)
   · intro i j hij v hvi hvj
-    have hi : i.1 < (out.liftPairs c pairs).length := by have := i.2; simp at this; omega
-    have hj : j.1 < (out.liftPairs c pairs).length := by have := j.2; simp at this; omega
+    have hi : i.1 < (out.liftPairs c pairs).length := by have := i.2; simp at this; wr_omega
+    have hj : j.1 < (out.liftPairs c pairs).length := by have := j.2; simp at this; wr_omega
     have h := hrm'.2.2 i.1 hi j.1 hj (fun h => hij (Fin.ext h))
     rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ j.2] at h
     exact Set.disjoint_left.mp h hvi hvj
@@ -504,7 +504,7 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
       intro v hv
       obtain ⟨P, hP, hv'⟩ := List.mem_flatMap.mp (List.mem_toFinset.mp hv)
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hP
-      obtain ⟨i, j, -, -, hfi, hlj, -, -⟩ := hends k (by omega)
+      obtain ⟨i, j, -, -, hfi, hlj, -, -⟩ := hends k (by wr_omega)
       rw [List.getD_eq_getElem _ _ hk] at hfi hlj
       rcases List.mem_pair.mp hv' with rfl | rfl
       · rw [hfi]; exact out.cfirst_mem c i
@@ -519,8 +519,8 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
     obtain ⟨A', B'', hA', hB'', hAB', hasA, hbsB⟩ := out.seg_transfer hS c hab'
     refine ⟨A', B'', hA', hB'', hAB', fun P hP => ?_⟩
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hP
-    have hkL : k < L.length := by omega
-    obtain ⟨i, j, -, -, hfi, hlj, hfi', hlj'⟩ := hends k (by omega)
+    have hkL : k < L.length := by wr_omega
+    obtain ⟨i, j, -, -, hfi, hlj, hfi', hlj'⟩ := hends k (by wr_omega)
     rw [List.getD_eq_getElem _ _ hk] at hfi' hlj'
     rw [List.getD_eq_getElem _ _ hkL] at hfi hlj
     rw [hfi', hlj', ← out.phi_cfirst c i, ← out.phi_cfirst c j, ← hfi, ← hlj]
@@ -529,18 +529,18 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
         hbsB _ ((hbs _).mpr ⟨hmemS k hkL _ (Or.inr rfl), h2⟩)⟩
     · exact Or.inr ⟨hbsB _ ((hbs _).mpr ⟨hmemS k hkL _ (Or.inl rfl), h1⟩),
         hasA _ ((has _).mpr ⟨hmemS k hkL _ (Or.inr rfl), h2⟩)⟩
-  · have h := out.liftPaths_sub c hCL j.1 (by omega)
+  · have h := out.liftPaths_sub c hCL j.1 (by wr_omega)
     rwa [hQ₁ j] at h
-  · have h := out.liftPaths_sub c hCL (q + j.1) (by omega)
+  · have h := out.liftPaths_sub c hCL (q + j.1) (by wr_omega)
     rwa [hQ₂ j] at h
-  · obtain ⟨i₁, j₁, he1, he2, hf1, hl1, hf1', hl1'⟩ := hends j.1 (by omega)
-    obtain ⟨i₂, j₂, -, -, hf2, hl2, hf2', hl2'⟩ := hends (q + j.1) (by omega)
+  · obtain ⟨i₁, j₁, he1, he2, hf1, hl1, hf1', hl1'⟩ := hends j.1 (by wr_omega)
+    obtain ⟨i₂, j₂, -, -, hf2, hl2, hf2', hl2'⟩ := hends (q + j.1) (by wr_omega)
     rw [hQ₁ j] at hf1 hl1
     rw [hQ₂ j] at hf2 hl2
     dsimp only
     rw [hf1', hl1', hf2', hl2']
     have hij : i₁ ≠ j₁ := fun h =>
-      (hCL.1.1 _ (List.getElem_mem (by omega : j.1 < pairs.length))).2.2 (by rw [he1, he2, h])
+      (hCL.1.1 _ (List.getElem_mem (by wr_omega : j.1 < pairs.length))).2.2 (by rw [he1, he2, h])
     refine (out.cross_transfer hS c i₁ j₁ i₂ j₂ hij).mp ?_
     rw [← hf1, ← hl1, ← hf2, ← hl2]
     exact hcr j
@@ -556,13 +556,13 @@ theorem lift_tx (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2) (q : ℕ) (Q₁
 /-! ## Crosses -/
 
 theorem prad_red (c : Fin 2) (i : Fin (x / 2)) :
-    cyl.allRadials (out.pray c ⟨i.1, by have := i.2; omega⟩) = cyl.red (out.rMap c i) := by
+    cyl.allRadials (out.pray c ⟨i.1, by have := i.2; wr_omega⟩) = cyl.red (out.rMap c i) := by
   rw [out.pray_red c i]
   exact cyl.allRadials_red _
 
 theorem prad_blue (c : Fin 2) (j : Fin (x / 2)) :
     cyl.allRadials (out.pray c ⟨x / 2 + j.1, by
-      have := j.2; have := (out.cylc c).ht_even; omega⟩) = cyl.blue (out.bMap c j) := by
+      have := j.2; have := (out.cylc c).ht_even; wr_omega⟩) = cyl.blue (out.bMap c j) := by
   rw [out.pray_blue c j]
   exact cyl.allRadials_blue _
 
@@ -589,24 +589,24 @@ theorem lift_cross (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2)
   have hr2 := cw.r₂.2
   have hb1 := cw.b₁.2
   have hb2 := cw.b₂.2
-  set pairs : List (ℕ × ℕ) := [(cw.r₁.1, x / 2 + cw.b₁.1), (cw.r₂.1, x / 2 + cw.b₂.1)]
+  wr_set pairs : List (ℕ × ℕ) := [(cw.r₁.1, x / 2 + cw.b₁.1), (cw.r₂.1, x / 2 + cw.b₂.1)]
     with hpairs
-  set L : List Path := [cw.P₁, cw.P₂] with hL
+  wr_set L : List Path := [cw.P₁, cw.P₂] with hL
   have hrne : cw.r₁.1 ≠ cw.r₂.1 := fun h => cw.hr_ne (Fin.ext h)
   have hbne : cw.b₁.1 ≠ cw.b₂.1 := fun h => cw.hb_ne (Fin.ext h)
   have hPM : IsPartialMatching x pairs := by
     refine ⟨fun p hp => ?_, ?_⟩
     · simp only [hpairs, List.mem_cons] at hp
       rcases hp with rfl | rfl | hp
-      · exact ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega⟩
-      · exact ⟨by dsimp only; omega, by dsimp only; omega, by dsimp only; omega⟩
+      · exact ⟨by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega⟩
+      · exact ⟨by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega⟩
       · simp at hp
     · simp [hpairs]
-      omega
-  have hcfr : ∀ i : Fin (x / 2), out.cfirst c ⟨i.1, by omega⟩ = ((out.cylc c).red i).first :=
+      wr_omega
+  have hcfr : ∀ i : Fin (x / 2), out.cfirst c ⟨i.1, by wr_omega⟩ = ((out.cylc c).red i).first :=
     fun i => by unfold cfirst; rw [(out.cylc c).allRadials_red i]
   have hcfb : ∀ j : Fin (x / 2),
-      out.cfirst c ⟨x / 2 + j.1, by omega⟩ = ((out.cylc c).blue j).first :=
+      out.cfirst c ⟨x / 2 + j.1, by wr_omega⟩ = ((out.cylc c).blue j).first :=
     fun j => by unfold cfirst; rw [(out.cylc c).allRadials_blue j]
   have hRM : RealizesMatching (out.Sc c).graph (out.cfl c) pairs L := by
     refine ⟨rfl, fun k hk => ?_, fun k₁ hk₁ k₂ hk₂ hne => ?_⟩
@@ -615,15 +615,15 @@ theorem lift_cross (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2)
       · refine ⟨cw.hP₁, ?_, ?_, fun w hw hwX => cw.hP₁_proper w hw
           ((out.cfl_order c).subset _ hwX)⟩
         · show cw.P₁.first = (out.cfl c).getD cw.r₁.1 0
-          rw [out.cfl_getD c ⟨cw.r₁.1, by omega⟩, hcfr cw.r₁, cw.hP₁_ends.1]
+          rw [out.cfl_getD c ⟨cw.r₁.1, by wr_omega⟩, hcfr cw.r₁, cw.hP₁_ends.1]
         · show cw.P₁.last = (out.cfl c).getD (x / 2 + cw.b₁.1) 0
-          rw [out.cfl_getD c ⟨x / 2 + cw.b₁.1, by omega⟩, hcfb cw.b₁, cw.hP₁_ends.2]
+          rw [out.cfl_getD c ⟨x / 2 + cw.b₁.1, by wr_omega⟩, hcfb cw.b₁, cw.hP₁_ends.2]
       · refine ⟨cw.hP₂, ?_, ?_, fun w hw hwX => cw.hP₂_proper w hw
           ((out.cfl_order c).subset _ hwX)⟩
         · show cw.P₂.first = (out.cfl c).getD cw.r₂.1 0
-          rw [out.cfl_getD c ⟨cw.r₂.1, by omega⟩, hcfr cw.r₂, cw.hP₂_ends.1]
+          rw [out.cfl_getD c ⟨cw.r₂.1, by wr_omega⟩, hcfr cw.r₂, cw.hP₂_ends.1]
         · show cw.P₂.last = (out.cfl c).getD (x / 2 + cw.b₂.1) 0
-          rw [out.cfl_getD c ⟨x / 2 + cw.b₂.1, by omega⟩, hcfb cw.b₂, cw.hP₂_ends.2]
+          rw [out.cfl_getD c ⟨x / 2 + cw.b₂.1, by wr_omega⟩, hcfb cw.b₂, cw.hP₂_ends.2]
     · have h1 : k₁ < 2 := hk₁
       have h2 : k₂ < 2 := hk₂
       interval_cases k₁ <;> interval_cases k₂
@@ -639,17 +639,17 @@ theorem lift_cross (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2)
     · exact cw.hP₂_proper
   have hsel : selectedRays (out.cylc c).allRadials pairs = [(out.cylc c).red cw.r₁,
       (out.cylc c).blue cw.b₁, (out.cylc c).red cw.r₂, (out.cylc c).blue cw.b₂] := by
-    have h1 : cw.r₁.1 < x ∧ x / 2 + cw.b₁.1 < x := ⟨by omega, by omega⟩
-    have h2 : cw.r₂.1 < x ∧ x / 2 + cw.b₂.1 < x := ⟨by omega, by omega⟩
+    have h1 : cw.r₁.1 < x ∧ x / 2 + cw.b₁.1 < x := ⟨by wr_omega, by wr_omega⟩
+    have h2 : cw.r₂.1 < x ∧ x / 2 + cw.b₂.1 < x := ⟨by wr_omega, by wr_omega⟩
     simp only [hpairs, selectedRays, List.flatMap_cons, List.flatMap_nil, h1, h2, and_self,
       ↓reduceDIte, List.cons_append, List.nil_append, List.append_nil,
       (out.cylc c).allRadials_red, (out.cylc c).allRadials_blue]
   have hRL : IsRayLinkage (out.Sc c) (out.cylc c).allRadials pairs L
-      ((out.cylc c).outerAt ⟨x - 2, by omega⟩) :=
+      ((out.cylc c).outerAt ⟨x - 2, by wr_omega⟩) :=
     ⟨hPM, hRM, hin, by rw [hsel]; exact cw.hcot hx2⟩
   have hsupp := TracedMap.IsRayLinkage.supported (out.cylc c).hCyl (out.cylc c).isRays
-    (i := ⟨x - 2, by omega⟩) (k := lastIdx hx) hRL
-    (Fin.mk_le_mk.mpr (by omega) : (⟨x - 2, by omega⟩ : Fin x) ≤ ⟨x - 1, by omega⟩)
+    (i := ⟨x - 2, by wr_omega⟩) (k := lastIdx hx) hRL
+    (Fin.mk_le_mk.mpr (by wr_omega) : (⟨x - 2, by wr_omega⟩ : Fin x) ≤ ⟨x - 1, by wr_omega⟩)
   have hCL : out.ChildLinkage c pairs L := ⟨hPM, hRM, hin, hsupp⟩
   obtain ⟨-, hrm', hin', hcot'⟩ := out.lift_linkage c hCL
   have hlp : (out.liftPairs c pairs).length = 2 := rfl
@@ -657,29 +657,29 @@ theorem lift_cross (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (c : Fin 2)
     out.liftPaths_ends c hCL 0 (by show 0 < 2; decide)
   obtain ⟨i₂, j₂, hi₂, hj₂, hf₂, hl₂, hf₂', hl₂'⟩ :=
     out.liftPaths_ends c hCL 1 (by show 1 < 2; decide)
-  have ei₁ : i₁ = ⟨cw.r₁.1, by omega⟩ := Fin.ext (hi₁.symm.trans rfl)
-  have ej₁ : j₁ = ⟨x / 2 + cw.b₁.1, by omega⟩ := Fin.ext (hj₁.symm.trans rfl)
-  have ei₂ : i₂ = ⟨cw.r₂.1, by omega⟩ := Fin.ext (hi₂.symm.trans rfl)
-  have ej₂ : j₂ = ⟨x / 2 + cw.b₂.1, by omega⟩ := Fin.ext (hj₂.symm.trans rfl)
-  have hpr : ∀ i : Fin (x / 2), out.pfirst c ⟨i.1, by omega⟩ = (cyl.red (out.rMap c i)).first :=
+  have ei₁ : i₁ = ⟨cw.r₁.1, by wr_omega⟩ := Fin.ext (hi₁.symm.trans rfl)
+  have ej₁ : j₁ = ⟨x / 2 + cw.b₁.1, by wr_omega⟩ := Fin.ext (hj₁.symm.trans rfl)
+  have ei₂ : i₂ = ⟨cw.r₂.1, by wr_omega⟩ := Fin.ext (hi₂.symm.trans rfl)
+  have ej₂ : j₂ = ⟨x / 2 + cw.b₂.1, by wr_omega⟩ := Fin.ext (hj₂.symm.trans rfl)
+  have hpr : ∀ i : Fin (x / 2), out.pfirst c ⟨i.1, by wr_omega⟩ = (cyl.red (out.rMap c i)).first :=
     fun i => by unfold pfirst; rw [out.prad_red c i]
   have hpb : ∀ j : Fin (x / 2),
-      out.pfirst c ⟨x / 2 + j.1, by omega⟩ = (cyl.blue (out.bMap c j)).first :=
+      out.pfirst c ⟨x / 2 + j.1, by wr_omega⟩ = (cyl.blue (out.bMap c j)).first :=
     fun j => by unfold pfirst; rw [out.prad_blue c j]
   have hij : i₁ ≠ j₁ := by
     rw [ei₁, ej₁]
     intro h
     have := congrArg Fin.val h
     simp at this
-    omega
+    wr_omega
   have hg : ∀ k (hk : k < x), gapIndex (out.pray c) k = (out.pray c ⟨k, hk⟩).1 :=
     fun k hk => by simp only [gapIndex, hk, ↓reduceDIte]
   have hselP : selectedRays cyl.allRadials (out.liftPairs c pairs) =
       [cyl.red (out.rMap c cw.r₁), cyl.blue (out.bMap c cw.b₁), cyl.red (out.rMap c cw.r₂),
         cyl.blue (out.bMap c cw.b₂)] := by
     simp only [liftPairs, hpairs, List.map_cons, List.map_nil,
-      hg _ (show cw.r₁.1 < x by omega), hg _ (show x / 2 + cw.b₁.1 < x by omega),
-      hg _ (show cw.r₂.1 < x by omega), hg _ (show x / 2 + cw.b₂.1 < x by omega),
+      hg _ (show cw.r₁.1 < x by wr_omega), hg _ (show x / 2 + cw.b₁.1 < x by wr_omega),
+      hg _ (show cw.r₂.1 < x by wr_omega), hg _ (show x / 2 + cw.b₂.1 < x by wr_omega),
       selectedRays, List.flatMap_cons, List.flatMap_nil, Fin.is_lt, and_self, ↓reduceDIte,
       Fin.eta, List.cons_append, List.nil_append, List.append_nil]
     rw [out.prad_red c cw.r₁, out.prad_blue c cw.b₁, out.prad_red c cw.r₂,

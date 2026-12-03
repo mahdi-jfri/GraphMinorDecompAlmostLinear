@@ -98,11 +98,11 @@ theorem tdsHasE_meets {w : ℕ} {p : Program} {f fillP : ℕ}
   rw [hlen, ← hasEL_zero G]
   sep_for (fun j (s : ℕ × ℕ) => ⟨[eP, G.m, G.n, hP, 0, j, s.1, s.2], j ≤ G.m,
     30 * (G.m - j) + 2, [Assn.list eP (edgeWords G), Assn.list hP (hasEL G j)]⟩) with s
-  · obtain ⟨h1, h2⟩ := edgeWords_getD (G := G) (j := j) (by omega)
-    have hl1 : j + j < (edgeWords G).length := by omega
-    have hl2 : j + j + 1 < (edgeWords G).length := by omega
+  · obtain ⟨h1, h2⟩ := edgeWords_getD (G := G) (j := j) (by wr_omega)
+    have hl1 : j + j < (edgeWords G).length := by wr_omega
+    have hl2 : j + j + 1 < (edgeWords G).length := by wr_omega
     have hmem : G.edges.getD j (0, 0) ∈ G.edges := by
-      rw [List.getD_eq_getElem _ _ (by unfold Graph.m at hhi; omega)]
+      rw [List.getD_eq_getElem _ _ (by unfold Graph.m at hhi; wr_omega)]
       exact List.getElem_mem _
     have hu := (hG _ hmem).1
     have hv := (hG _ hmem).2
@@ -113,7 +113,7 @@ theorem tdsHasE_meets {w : ℕ} {p : Program} {f fillP : ℕ}
     have hlh := length_hasEL G j
     have hlh' : ((hasEL G j).set (G.edges.getD j (0, 0)).1 1).length = G.n := by
       rw [List.length_set, hlh]
-    rw [← hasEL_succ (by omega)]
+    rw [← hasEL_succ (by wr_omega)]
     sep_run
   · sep_run
 
@@ -126,7 +126,7 @@ lemma bdSum_le (G : Graph) (e : ℕ) : bdSum G e ≤ 2 * e := by
   unfold bdSum
   induction e with
   | zero => simp
-  | succ e ih => rw [Finset.sum_range_succ]; have := starBdList_length_le G e; omega
+  | succ e ih => rw [Finset.sum_range_succ]; have := starBdList_length_le G e; wr_omega
 
 /-- The length that `tdsStarHGLoop` uses for hyperedge `e`. -/
 @[expose] def starLen (G : Graph) (e : ℕ) : ℕ :=
@@ -146,7 +146,7 @@ private lemma take_attWords (G : Graph) (e : ℕ) : (attWords G e).take (starLen
 
 private lemma starLen_eq (G : Graph) (e : ℕ) : starLen G e = (starBdList G e).length := by
   rw [← take_attWords, List.length_take, length_attWords]
-  unfold starLen; split_ifs <;> omega
+  unfold starLen; split_ifs <;> wr_omega
 
 /-- What `tdsStarHGLoop` leaves: the arena of the center and the adhesion lists. -/
 structure StarHGOut (G : Graph) (hg hg' : HGState) (aH aL aV aN : List ℕ) (cap : ℕ) : Prop where
@@ -206,15 +206,15 @@ theorem tdsWrite2L_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   sep_step
   sep_step
   · have hen : e < G.n := hcond
-    have hh : (hasEL G G.m)[e]'(by omega) = starLen G e := by
+    have hh : (hasEL G G.m)[e]'(by wr_omega) = starLen G e := by
       rw [← List.getD_eq_getElem _ 0, getD_hasEL hen]; simp [starLen, hen]
     sep_run
     simp [attWords, hen]
   · have hen : ¬ e < G.n := Nat.not_lt.mpr hcond
-    have hj : e - G.n < G.m := by omega
+    have hj : e - G.n < G.m := by wr_omega
     obtain ⟨h1, h2⟩ := edgeWords_getD hj
-    have hl1 : e - G.n + (e - G.n) < (edgeWords G).length := by omega
-    have hl2 : e - G.n + (e - G.n) + 1 < (edgeWords G).length := by omega
+    have hl1 : e - G.n + (e - G.n) < (edgeWords G).length := by wr_omega
+    have hl2 : e - G.n + (e - G.n) + 1 < (edgeWords G).length := by wr_omega
     have hg1 : (edgeWords G)[e - G.n + (e - G.n)]'hl1 = (G.edges.getD (e - G.n) (0, 0)).1 := by
       rw [← h1, List.getD_eq_getElem _ _ hl1]
     have hg2 : (edgeWords G)[e - G.n + (e - G.n) + 1]'hl2 = (G.edges.getD (e - G.n) (0, 0)).2 := by
@@ -333,14 +333,14 @@ private lemma starHGInv_step {G : Graph} {S : SBDState} {q : StarHGState} (hI : 
   refine ⟨?e_le, ?adh_eq, hv', hcV.trans hI.capV, hcE.trans hI.capE, hcI.trans hI.capI,
     ?edgeNext, ?numEdges, ?incNext, ?totalInc, ?edges, ?inc, ?lenH, ?lenL,
     hlV.trans hI.lenV, hlN.trans hI.lenN, ?adh, ?adhLen, hlb⟩
-  case e_le => show q.e + 1 ≤ _; omega
-  case adh_eq => show q.adh + starLen G q.e = 1 + bdSum G (q.e + 1); rw [hI.adh_eq, bdSum_succ]; omega
+  case e_le => show q.e + 1 ≤ _; wr_omega
+  case adh_eq => show q.adh + starLen G q.e = 1 + bdSum G (q.e + 1); rw [hI.adh_eq, bdSum_succ]; wr_omega
   case edgeNext => show hg'.edgeNext = q.e + 1; rw [heN, hI.edgeNext]
   case numEdges =>
     show hg'.numEdges = q.e + 1
     rw [hv'.numEdges_eq, hedges, hI.edges, ← Finset.range_add_one, Finset.card_range]
   case incNext =>
-    show hg'.incNext = S.hg.incNext + bdSum G (q.e + 1); rw [hiN, hI.incNext, bdSum_succ]; omega
+    show hg'.incNext = S.hg.incNext + bdSum G (q.e + 1); rw [hiN, hI.incNext, bdSum_succ]; wr_omega
   case totalInc => show hg'.totalInc = bdSum G (q.e + 1); rw [htI, hI.totalInc, bdSum_succ]
   case edges =>
     show hg'.toHGraph.edges = Finset.range (q.e + 1); rw [hedges, hI.edges, Finset.range_add_one]
@@ -349,7 +349,7 @@ private lemma starHGInv_step {G : Graph} {S : SBDState} {q : StarHGState} (hI : 
     change e' < q.e + 1 at he'
     by_cases h : e' = q.e
     · subst h; exact hinc_e
-    · rw [hinc_o e' h]; exact hI.inc e' (by omega)
+    · rw [hinc_o e' h]; exact hI.inc e' (by wr_omega)
   case lenH => show (q.aH.set _ _).length = _; rw [List.length_set]; exact hI.lenH
   case lenL => show (q.aL.set _ _).length = _; rw [List.length_set]; exact hI.lenL
   case adh =>
@@ -360,15 +360,15 @@ private lemma starHGInv_step {G : Graph} {S : SBDState} {q : StarHGState} (hI : 
     by_cases h : e' = q.e
     · subst h
       refine ⟨slots, ?_, hmap⟩
-      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hI.lenH]; omega),
+      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hI.lenH]; wr_omega),
         Option.getD_some]
       exact hsll
-    · obtain ⟨sl, hs1, hs2⟩ := hI.adh e' (by omega)
+    · obtain ⟨sl, hs1, hs2⟩ := hI.adh e' (by wr_omega)
       have hlt : ∀ s ∈ sl, s < q.adh := fun s hs => (hs1.bounds s hs).2
       refine ⟨sl, ?_, ?_⟩
-      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+      · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by wr_omega),
           ← List.getD_eq_getElem?_getD]
-        exact (hs1.congr_nxt fun s hs => (hold s (hlt s hs)).2).mono_cap (by omega)
+        exact (hs1.congr_nxt fun s hs => (hold s (hlt s hs)).2).mono_cap (by wr_omega)
       · rw [← hs2]
         exact List.map_congr_left fun s hs => (hold s (hlt s hs)).1
   case adhLen =>
@@ -377,11 +377,11 @@ private lemma starHGInv_step {G : Graph} {S : SBDState} {q : StarHGState} (hI : 
     show (q.aL.set (q.e + 1) (starLen G q.e)).getD (e' + 1) 0 = _
     by_cases h : e' = q.e
     · subst h
-      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hI.lenL]; omega), Option.getD_some,
+      rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [hI.lenL]; wr_omega), Option.getD_some,
         starLen_eq]
-    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by omega),
+    · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (by wr_omega),
         ← List.getD_eq_getElem?_getD]
-      exact hI.adhLen e' (by omega)
+      exact hI.adhLen e' (by wr_omega)
 
 theorem tdsStarHGLoop_meets {w : ℕ} {p : Program} {f writeP addEdgeP addIncListP addAdhP : ℕ}
     (hp : p.procs[f]? = some (tdsStarHGLoop writeP addEdgeP addIncListP addAdhP))
@@ -444,14 +444,14 @@ theorem tdsStarHGLoop_meets {w : ℕ} {p : Program} {f writeP addEdgeP addIncLis
     have htk := take_attWords G qe
     have hnd : ((attWords G qe).take (starLen G qe)).Nodup := by rw [htk]; exact starBdList_nodup hGs hlt
     have hvlt : ∀ v ∈ (attWords G qe).take (starLen G qe), v < qhg.addEdge.capV := fun v hv => by
-      rw [htk] at hv; have := starBdList_lt hGs.1 hlt v hv; omega
+      rw [htk] at hv; have := starBdList_lt hGs.1 hlt v hv; wr_omega
     have hdeg : ∀ v < qhg.addEdge.capV, qhg.addEdge.vDeg.getD v 0 + 1 < 2 ^ w := fun v hv => by
       rw [hAV.vDeg_eq_card_incEdges hv]
       have h1 : (qhg.addEdge.toHGraph.incEdges v).card ≤ qhg.addEdge.toHGraph.edges.card :=
         Finset.card_filter_le _ _
       have h2 : qhg.addEdge.toHGraph.edges.card = qe + 1 := by
         rw [hAE, hqed, ← Finset.range_add_one, Finset.card_range]
-      omega
+      wr_omega
     have hlw := length_attWords G qe
     have b1 := hA.hgVDegP; have b2 := hA.hgVIncHeadP; have b3 := hA.hgESizeP
     have b4 := hA.hgEIncHeadP; have b5 := hA.hgIncVP; have b6 := hA.hgIncEP
@@ -467,8 +467,8 @@ theorem tdsStarHGLoop_meets {w : ℕ} {p : Program} {f writeP addEdgeP addIncLis
     clear c1 c2 c3 c4
     subst hadh
     rw [htk] at h_6
-    have hlH1 : G.n + G.m + 1 < S.teAdhHead.length := by omega
-    have hlL1 : G.n + G.m + 1 < S.teAdhLen.length := by omega
+    have hlH1 : G.n + G.m + 1 < S.teAdhHead.length := by wr_omega
+    have hlL1 : G.n + G.m + 1 < S.teAdhLen.length := by wr_omega
     have hed' : S'.toHGraph.edges = insert qe qhg.toHGraph.edges := hIed.trans hAE
     have hio' : ∀ e' ≠ qe, S'.toHGraph.inc e' = qhg.toHGraph.inc e' :=
       fun e' he' => (hIo e' he').trans (hAO e' he')
@@ -480,13 +480,16 @@ theorem tdsStarHGLoop_meets {w : ℕ} {p : Program} {f writeP addEdgeP addIncLis
         (length_attWords G qe)
     clear hinv hI h_1 h_2 h_3 h_4 h_5 h_6 h_7 hIV hIcV hIcE hIcI hIeN hIiN hItI hed' hIinc hio' hIo
       hAV hAE hAI hAO hIed hdeg hvlt hnd
-    sep_step
+    refine SE.assign (v := qe + 1) (n := 4) (c' := _)
+      (EvalsTo.add (EvalsTo.reg_eq rfl) (EvalsTo.const (by wr_omega)) (by wr_omega))
+      (by simp) rfl rfl rfl ?_
+    simp only [List.prod_cons, List.prod_nil, mul_one]
     sep_exists ⟨qadh + starLen G qe, qe + 1, starLen G qe, 0, S',
       qaH.set (qe + 1) (slots.headD 0), qaL.set (qe + 1) (starLen G qe), aVert', aNext',
       attWords G qe⟩
   · have hI : StarHGInv G S ⟨qadh, qe, qlen, qz, qhg, qaH, qaL, qaV, qaN, qbuf⟩ := hinv
     have hqe : qe = G.n + G.m := by
-      have h1 : qe ≤ G.n + G.m := hI.e_le; have h2 : G.n + G.m ≤ qe := hcond; omega
+      have h1 : qe ≤ G.n + G.m := hI.e_le; have h2 : G.n + G.m ≤ qe := hcond; wr_omega
     have hadh : qadh = 1 + bdSum G (G.n + G.m) := hqe ▸ hI.adh_eq
     have hout : StarHGOut G S.hg qhg qaH qaL qaV qaN qadh :=
       ⟨hI.valid, hI.capV, hI.capE, hI.capI, hqe ▸ hI.edgeNext, hqe ▸ hI.incNext,

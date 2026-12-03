@@ -238,14 +238,14 @@ public theorem lpRunStrip_bound {w : ℕ} {p : Program} {f : ℕ} {C : ℕ → �
     obtain ⟨hAB, _hC, _cAB, _cC, -, -, -, ⟨_hA, hB, _cA, _cB, -, -, -, -, hhB⟩, -⟩ := hqReord
     exact disjoint_of_owns (owns_list rPtr stOut.R_st.encode) (lcOwns_free newHp rem) hhB
   have hNewGe : 0 < rem → hp ≤ newHp := fun hrem => by
-    have hm := hTsub (a := newHp) (by simp only [Set.mem_Ico]; omega)
-    simp only [Set.mem_Ico] at hm; omega
+    have hm := hTsub (a := newHp) (by simp only [Set.mem_Ico]; wr_omega)
+    simp only [Set.mem_Ico] at hm; wr_omega
   have hR_le : stOut.R_st.encode.length ≤ lpRunStripSpace C I := by
-    have := lcFinset_Ico_card_disj2 hRsub hTsub hDisj; omega
+    have := lcFinset_Ico_card_disj2 hRsub hTsub hDisj; wr_omega
   have hR_fit : rPtr + stOut.R_st.encode.length < 2 ^ w := by
     have hpos := lcRend_encode_pos stOut.R_st
-    have hmem := hRsub (a := rPtr + stOut.R_st.encode.length - 1) (by simp only [Set.mem_Ico]; omega)
-    simp only [Set.mem_Ico] at hmem; omega
+    have hmem := hRsub (a := rPtr + stOut.R_st.encode.length - 1) (by simp only [Set.mem_Ico]; wr_omega)
+    simp only [Set.mem_Ico] at hmem; wr_omega
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
   refine ⟨h1, h2, c1, c2, hd12, rfl, rfl, ?_, hgc⟩
   dsimp only [Spec.withCost, lpRunStripBoundSpec]
@@ -319,7 +319,7 @@ public theorem lpRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
     Assn.pure_mul_apply.mp hpre3
   have hob0F' : outBuf0 + 8 + 2 * (planarCropDet I).S_g.sites.length +
       (planarCropDet I).S_g.graph.n + (planarCropDet I).S_g.graph.m < 2 ^ w := by
-    dsimp only [flatBlockOutSpace] at hob0F; omega
+    dsimp only [flatBlockOutSpace] at hob0F; wr_omega
   have hP' : (⌜st.regs = argRegs args⌝ *
       ((lpRunRectSpec w).withCost fun x _ => lpRunRectCost x.1 x.2).pre (I, stOut) args)
       (hpre0.union Heap.empty) (cpre0 + lpRunRectCost I stOut) := by
@@ -378,7 +378,7 @@ public theorem lpRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
     (lpHeapCard_stripHitMem outBuf newHp (planarCropDet I).S_g stOut rPtr))
     (lpHeapCard_rectTabs I stOut ptRect)
   have hLe := lcHeapCard_le_of_sub hCardPost hCardPre hqBody hpreA hsub1
-  have hrcBound : lpRectTabsCard I stOut ≤ lpRunRectSpace I stOut := by omega
+  have hrcBound : lpRectTabsCard I stOut ≤ lpRunRectSpace I stOut := by wr_omega
   obtain ⟨cc0, rem0, hst0⟩ := hspost
   have hsf := lpRunRectStripFacts_of_post cc0 hst0
   have hMVL : stOut.M_V.length = (planarCropDet I).S_g.graph.n := hsf.hMV_len
@@ -389,10 +389,10 @@ public theorem lpRunRect_bound {w : ℕ} {p : Program} {f : ℕ}
     repeat apply lcAddrLt_mul
     all_goals
       first
-      | (apply lcAddrLt_pointsTo; omega)
+      | (apply lcAddrLt_pointsTo; wr_omega)
       | (apply lcAddrLt_list; exact hr0F)
-      | (apply lcAddrLt_list; (try rw [hMVL]); (try rw [hMEL]); omega)
-      | (apply lcAddrLt_block; omega)
+      | (apply lcAddrLt_list; (try rw [hMVL]); (try rw [hMEL]); wr_omega)
+      | (apply lcAddrLt_block; wr_omega)
   have hAddrPre := lcAddrLt_mul (lcAddrLt_mul (lcAddrLt_mul (lcAddrLt_mul
     (lpAddrLt_cropTabs hpt0F) (lcAddrLt_list hmz0F)) (lcAddrLt_list hq0F)) hAddrHit)
     (lcAddrLt_free hhp0F)
@@ -472,7 +472,7 @@ public theorem lpRunRefBand_bound {w : ℕ} {p : Program} {f : ℕ}
   have hCardPost := lcHeapCard_mul (lcHeapCard_mul (lpHeapCard_cropTabs I ptCrop)
     (lpHeapCard_rectTabs I stOut ptRect)) (lpHeapCard_refBandTabs I stOut ptRef surfCh)
   have hLe := lcHeapCard_le_of_sub hCardPost hCardPre hqBody hpreA hsub1
-  have hrbBound : lpRefBandTabsCard I stOut surfCh ≤ lpRunRefBandSpace I stOut := by omega
+  have hrbBound : lpRefBandTabsCard I stOut surfCh ≤ lpRunRefBandSpace I stOut := by wr_omega
   obtain ⟨cc0, rem0, hst0⟩ := hspost
   have hrm := (lpRect_len_facts I stOut hst0).2
   have hAddrPre := lcAddrLt_mul (lcAddrLt_mul (lpAddrLt_cropTabs hptC0)

@@ -119,7 +119,7 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
     Meets w p fn ((bandStripRectMapSpec w).withCost fun x _ => bandStripRectMapCost x) := by
   sep_enter x with h hpR hb
   dsimp only [bandStripRectMapCost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have cf := cutFacts_of h
   have g := cf.g
   have hR := h.hR
@@ -129,16 +129,16 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
   have hsl := Sst_sites_length (x := x)
   have hnSt := Sst_n_le (x := x)
   have hmSt := Sst_m_le (x := x)
-  have h0 : 0 < x.sp.R_st.encode.length := by omega
+  have h0 : 0 < x.sp.R_st.encode.length := by wr_omega
   sep_step
   rw [bandRect_rend_get_zero _ h0] at hF
   subst hF
-  have h1 : 1 + 4 * x.sp.R_st.map.F < x.sp.R_st.encode.length := by omega
-  have h2 : 2 + 4 * x.sp.R_st.map.F < x.sp.R_st.encode.length := by omega
+  have h1 : 1 + 4 * x.sp.R_st.map.F < x.sp.R_st.encode.length := by wr_omega
+  have h2 : 2 + 4 * x.sp.R_st.map.F < x.sp.R_st.encode.length := by wr_omega
   sep_step
   sep_step
-  rw [bandRect_rend_get_outer _ (by omega)] at houter
-  rw [bandRect_rend_get_nc _ (by omega)] at hnc
+  rw [bandRect_rend_get_outer _ (by wr_omega)] at houter
+  rw [bandRect_rend_get_nc _ (by wr_omega)] at hnc
   subst houter hnc
   -- The slots.
   have hsplit : Assn.free (b + 25 * S) (18 * S) =
@@ -154,7 +154,7 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
       bandRect_free_slots, bandRect_free_slots, bandRect_free_slots, bandRect_free_slots]
     simp only [Nat.reduceAdd, mul_assoc]
   sep_apply hsplit
-  have hF4 : x.sp.R_st.map.F + 4 * x.Sst.sites.length ≤ S := by omega
+  have hF4 : x.sp.R_st.map.F + 4 * x.Sst.sites.length ≤ S := by wr_omega
   -- Unpack the map of the drawing.
   sep_apply (bandRect_rend_list_split pR x.sp.R_st)
   have hlM := glueNodeMap_encode_length x.sp.R_st.map
@@ -167,22 +167,22 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
     intro v hv
     simp only [List.drop_zero, List.take_length] at hv
     have := cf.hSst.2.2 v hv
-    omega
-  sep_apply (bandRect_free_take (b + 29 * S) S (x.Sst.graph.n + 2) (by omega))
+    wr_omega
+  sep_apply (bandRect_free_take (b + 29 * S) S (x.Sst.graph.n + 2) (by wr_omega))
   sep_step from (x.Sst.sites, 0, x.Sst.sites.length, x.Sst.graph.n + 2)
-  obtain rfl : base = b + 24 * S := by omega
+  obtain rfl : base = b + 24 * S := by wr_omega
   rw [show (x.Sst.sites.drop 0).take x.Sst.sites.length = x.Sst.sites by simp]
   -- The corners of the society vertices.
   have hcl : x.sp.R_st.map.IsClosed := hR.1.1
   have happ : x.sp.R_st.map.AppearsAround ⟨x.sp.R_st.outer, g.hOut⟩ x.Sst.sites := hR.2.2.2.1.2
   have hsz2 : ∀ v ∈ x.Sst.sites, v + 2 ≤ x.Sst.graph.n + 2 := fun v hv => by
     have := cf.hSst.2.2 v hv
-    omega
+    wr_omega
   have hnd2 : x.Sst.sites.Nodup := cf.hSst.2.1
-  have hpos : 0 < x.Sst.sites.length := by have := cf.hsites4; omega
+  have hpos : 0 < x.Sst.sites.length := by have := cf.hsites4; wr_omega
   sep_apply (bandRect_free_take (b + 30 * S) S (4 * x.Sst.sites.length + 8 * x.sp.R_st.map.F)
-    (by omega))
-  sep_apply (bandRect_free_take (b + 31 * S) S x.Sst.sites.length (by omega))
+    (by wr_omega))
+  sep_apply (bandRect_free_take (b + 31 * S) S x.Sst.sites.length (by wr_omega))
   sep_step from (⟨x.sp.R_st.map, S, ⟨x.sp.R_st.outer, g.hOut⟩, x.Sst.sites, x.Sst.graph.n + 2⟩ :
     (M : NodeMap) × ℕ × Fin M.F × List ℕ × ℕ)
   have hcsl : csL.length = x.Sst.sites.length := by
@@ -193,16 +193,16 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
   sep_step from (x.sp.R_st.map, S, x.cs1G g.hOut)
   have hM1F := rim_F h g
   -- Read the cells, one place after the dummy cell.
-  have hnc1 : x.sp.R_st.cells.length + 2 ≤ S := by omega
-  sep_apply (bandRect_free_take (b + 32 * S) S 1 (by omega))
-  sep_apply (bandRect_free_take (b + 32 * S + 1) (S - 1) x.sp.R_st.cells.length (by omega))
-  sep_apply (bandRect_free_take (b + 33 * S) S 1 (by omega))
-  sep_apply (bandRect_free_take (b + 33 * S + 1) (S - 1) x.sp.R_st.cells.length (by omega))
-  sep_apply (bandRect_free_take (b + 35 * S) S 1 (by omega))
-  sep_apply (bandRect_free_take (b + 35 * S + 1) (S - 1) (x.sp.R_st.cells.length + 1) (by omega))
-  sep_apply (bandRect_free_take (b + 37 * S) S (x.sp.R_st.cells.length + 1) (by omega))
-  sep_apply (bandRect_free_take (b + 39 * S) S 1 (by omega))
-  sep_apply (bandRect_free_take (b + 39 * S + 1) (S - 1) (x.sp.R_st.cells.length + 1) (by omega))
+  have hnc1 : x.sp.R_st.cells.length + 2 ≤ S := by wr_omega
+  sep_apply (bandRect_free_take (b + 32 * S) S 1 (by wr_omega))
+  sep_apply (bandRect_free_take (b + 32 * S + 1) (S - 1) x.sp.R_st.cells.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 33 * S) S 1 (by wr_omega))
+  sep_apply (bandRect_free_take (b + 33 * S + 1) (S - 1) x.sp.R_st.cells.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 35 * S) S 1 (by wr_omega))
+  sep_apply (bandRect_free_take (b + 35 * S + 1) (S - 1) (x.sp.R_st.cells.length + 1) (by wr_omega))
+  sep_apply (bandRect_free_take (b + 37 * S) S (x.sp.R_st.cells.length + 1) (by wr_omega))
+  sep_apply (bandRect_free_take (b + 39 * S) S 1 (by wr_omega))
+  sep_apply (bandRect_free_take (b + 39 * S + 1) (S - 1) (x.sp.R_st.cells.length + 1) (by wr_omega))
   have hpre := bandRect_rend_cells_prefix x.sp.R_st
   sep_step from (⟨x.sp.R_st.encode, 3 + 4 * x.sp.R_st.map.F, x.sp.R_st.cells, S⟩ : ReadCellsInput)
   -- The dummy cell: its face is across the first boundary cycle flag.
@@ -216,7 +216,7 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
       ⟨x.sp.R_st.map.F + 2, g.hf1⟩).1 := by
     rw [hfd]; simp [tab, Map.t2N, g.hf1]
   -- The arrays of the cells with the dummy cell in front.
-  have hS1 : (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F ≤ S := by omega
+  have hS1 : (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F ≤ S := by wr_omega
   sep_apply (show Assn.list (b + 32 * S) ((List.replicate 1 0).set 0 fd) *
       Assn.list (b + 32 * S + 1) (x.sp.R_st.cells.map Cell.face) =
       Assn.list (b + 32 * S) ((BandStripRectInput.cellsTrG g).map Cell.face) by
@@ -262,7 +262,7 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
       BandStripRectInput.cellsTrG g⟩ ≤ 3 * S := by
     show 4 * (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F + 66 * (x.sp.R_st.cells.length + 1) +
       x.Sst.graph.n + x.Sst.graph.m + 11 ≤ 3 * S
-    omega
+    wr_omega
   sep_apply (bandRect_free_take (b + 40 * S) (3 * S) (bandRefineMapSpace ⟨x.Sst.graph,
     x.sp.R_st.map.rimFold (x.cs1G g.hOut), BandStripRectInput.cellsTrG g⟩) hsp)
   have hcl1 : (BandStripRectInput.cellsTrG g).length = x.sp.R_st.cells.length + 1 := rfl
@@ -270,8 +270,8 @@ public theorem bandStripRectMap_meets {w : ℕ} {p : Program}
       (x.sp.R_st.cells.map Cell.ports).flatten.length := rfl
   have hce : ((BandStripRectInput.cellsTrG g).map Cell.edges).flatten.length =
       (x.sp.R_st.cells.map Cell.edges).flatten.length := rfl
-  have hpF : (x.sp.R_st.cells.map Cell.ports).flatten.length ≤ S := by omega
-  have heF : (x.sp.R_st.cells.map Cell.edges).flatten.length ≤ S := by omega
+  have hpF : (x.sp.R_st.cells.map Cell.ports).flatten.length ≤ S := by wr_omega
+  have heF : (x.sp.R_st.cells.map Cell.edges).flatten.length ≤ S := by wr_omega
   sep_step from (⟨x.Sst.graph, x.sp.R_st.map.rimFold (x.cs1G g.hOut),
     BandStripRectInput.cellsTrG g⟩ : BandRefineMapInput)
   rw [refine_M g] at hF2

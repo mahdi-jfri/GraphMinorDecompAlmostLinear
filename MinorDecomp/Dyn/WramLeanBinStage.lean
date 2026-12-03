@@ -77,7 +77,7 @@ lemma block_one_lb (p : ℕ) : Assn.block p 1 = ⨆ v, (p ↦ v) := by
     · simp only [List.length_nil, Nat.zero_ne_one, Assn.pure_false_mul]; exact bot_le
     · simp only [List.length_cons, List.length_nil, Assn.pure_true, one_mul, Assn.list_cons,
         Assn.list_nil, mul_one]; exact le_iSup (fun v' => p ↦ v') v
-    · simp only [List.length_cons, show tl.length + 1 + 1 ≠ 1 by omega, Assn.pure_false_mul]; exact bot_le
+    · simp only [List.length_cons, show tl.length + 1 + 1 ≠ 1 by wr_omega, Assn.pure_false_mul]; exact bot_le
   · rw [iSup_le_iff]; intro v
     exact le_trans (by simp [Assn.list]) (le_iSup (fun l : List ℕ => ⌜l.length = 1⌝ * Assn.list p l) [v])
 
@@ -93,7 +93,7 @@ lemma block_eight_split_lb (p : ℕ) :
 lemma td_treeEdges_length {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G) :
     D.treeEdges.length = D.k - 1 := by
   have hspec := td_adjOf_dupPairs_spec hD
-  set Ga := adjOf (dupPairs D.treeEdges)
+  wr_set Ga := adjOf (dupPairs D.treeEdges)
   have hcard : D.tree.edgeFinset.card + 1 = D.k := by
     have htr := hD.2.2.1.card_edgeFinset
     simpa [Fintype.card_fin] using htr
@@ -121,15 +121,15 @@ lemma td_treeEdges_length {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecompositi
   have h2 : 2 * D.treeEdges.length = 2 * D.tree.edgeFinset.card := by
     rw [← hspec.2.2.2, hstart_sum, hbij, ← hsum_deg]
     exact Finset.sum_congr rfl fun u _ => hdeg_eq u
-  omega
+  wr_omega
 
 private lemma flatRow_append_left {xs ys : List ℕ} {B0 i : ℕ}
     (hlen : (i + 1) * B0 ≤ xs.length) :
     flatRow (xs ++ ys) B0 i = flatRow xs B0 i := by
   unfold flatRow
-  have h1 : i * B0 ≤ xs.length := le_trans (by nlinarith) hlen
+  have h1 : i * B0 ≤ xs.length := le_trans (by wr_nlinarith) hlen
   have h2 : i * B0 + B0 = (i + 1) * B0 := by ring
-  rw [List.drop_append_of_le_length h1, List.take_append_of_le_length (by rw [List.length_drop]; omega)]
+  rw [List.drop_append_of_le_length h1, List.take_append_of_le_length (by rw [List.length_drop]; wr_omega)]
 
 private lemma flatRow_flatMap_encodeBagRow {bags : List (List ℕ)} {B0 : ℕ}
     (hcards : ∀ b ∈ bags, b.toFinset.card ≤ B0) {i : ℕ} (hi : i < bags.length) :
@@ -152,7 +152,7 @@ private lemma flatRow_flatMap_encodeBagRow {bags : List (List ℕ)} {B0 : ℕ}
       have hmul : (i + 1) * B0 = B0 + i * B0 := by ring
       rw [hmul, List.drop_append, List.drop_eq_nil_of_le (by rw [hblen]; exact Nat.le_add_right _ _),
         List.nil_append, hblen, Nat.add_sub_cancel_left]
-      exact ih (fun x hx => hcards x (by simp [hx])) (by simp at hi; omega)
+      exact ih (fun x hx => hcards x (by simp [hx])) (by simp at hi; wr_omega)
 
 private lemma reclaim_lean_part {hp outPtr hp1 : ℕ} {D : TreeDecomp}
     (h1 : hp + 2 ≤ outPtr) (h2 : outPtr + D.encode.length ≤ hp1) :
@@ -180,13 +180,13 @@ private lemma reclaim_lean_part {hp outPtr hp1 : ℕ} {D : TreeDecomp}
       Assn.block (outPtr + D.encode.length) (hp1 - (outPtr + D.encode.length)) :=
     mul_le_mul' (mul_le_mul' (mul_le_mul' ha le_rfl) hb) le_rfl
   refine le_trans (le_of_eq (by ac_rfl)) (le_trans hstep (le_of_eq ?_))
-  rw [← Assn.block_add, show 2 + (outPtr - (hp + 2)) = outPtr - hp by omega]
-  have hout : outPtr = hp + (outPtr - hp) := by omega
+  rw [← Assn.block_add, show 2 + (outPtr - (hp + 2)) = outPtr - hp by wr_omega]
+  have hout : outPtr = hp + (outPtr - hp) := by wr_omega
   conv_lhs => arg 1; arg 2; rw [hout]
   rw [← Assn.block_add]
-  have hout2 : outPtr + D.encode.length = hp + (outPtr - hp + D.encode.length) := by omega
+  have hout2 : outPtr + D.encode.length = hp + (outPtr - hp + D.encode.length) := by wr_omega
   rw [hout2, ← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma reclaim_bfs_part {hp2 K : ℕ} {es : List (ℕ × ℕ)} {dist : List ℕ}
     (hstart : start (adjOf (dupPairs es)) K = 2 * es.length)
@@ -211,15 +211,15 @@ private lemma reclaim_bfs_part {hp2 K : ℕ} {es : List (ℕ × ℕ)} {dist : Li
   have hstep := mul_le_mul' (mul_le_mul' (mul_le_mul' h1 h2) h3) h4
   refine le_trans hstep (le_of_eq ?_)
   rw [← mul_assoc (Assn.block hp2 _), ← Assn.block_add,
-    show hp2 + 4 * es.length + K + 1 = hp2 + (4 * es.length + (K + 1)) by omega,
+    show hp2 + 4 * es.length + K + 1 = hp2 + (4 * es.length + (K + 1)) by wr_omega,
     ← Assn.block_add,
     show hp2 + 4 * es.length + (K + 1 + (dupPairs es).length) =
-      hp2 + (4 * es.length + (K + 1) + 2 * es.length) by omega,
+      hp2 + (4 * es.length + (K + 1) + 2 * es.length) by wr_omega,
     ← Assn.block_add,
     show hp2 + (4 * es.length + (K + 1) + 2 * es.length) + K =
-      hp2 + (4 * es.length + (K + 1) + 2 * es.length + K) by omega,
+      hp2 + (4 * es.length + (K + 1) + 2 * es.length + K) by wr_omega,
     ← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 end LeanBinStageHelpers
 
@@ -385,14 +385,14 @@ lemma binInitState_props {D : TreeDecomp} {B0 : ℕ} (hW : ∀ t : Fin D.k, (D.b
         exact encodeBagRow_length (hcards_mem _ (List.getElem_mem _))
     rw [hmap, List.sum_replicate, smul_eq_mul]
   have hmCapB : 3 * D.k * B0 = D.k * B0 + (3 * D.k - D.k) * B0 := by
-    rw [← Nat.add_mul, show D.k + (3 * D.k - D.k) = 3 * D.k by omega]
-  refine ⟨rfl, by simp [binInitState, hbags_len]; omega, ?_, rfl, rfl, rfl, fun u => ?_⟩
+    rw [← Nat.add_mul, show D.k + (3 * D.k - D.k) = 3 * D.k by wr_omega]
+  refine ⟨rfl, by simp [binInitState, hbags_len]; wr_omega, ?_, rfl, rfl, rfl, fun u => ?_⟩
   · simp only [binInitState, List.length_append, hflat_len, List.length_replicate, ← hmCapB]
   · have hbag_u : D.bag u.1 = (D.bags[u.1]'u.2).toFinset := by
       unfold TreeDecomp.bag; simp [List.getElem?_eq_getElem u.2]
     constructor
     · dsimp only [binInitState]
-      rw [List.getD_eq_getElem _ _ (by simp [hbags_len]; omega),
+      rw [List.getD_eq_getElem _ _ (by simp [hbags_len]; wr_omega),
         List.getElem_append_left (by simp [hbags_len, u.2]), List.getElem_map, hbag_u]
       rfl
     · dsimp only [binInitState]
@@ -442,13 +442,13 @@ private lemma callDecode_credit {B B0 K encL Kdec Kfill : ℕ}
     (hK : K ≤ B) (henc : encL ≤ B) :
     B + Kdec * (encL * (B0 + 1) + 1) + (3 * (Kfill * (3 * K + 1)) + 30) + 60 + 140 ≤
       (1 + Kdec + 9 * Kfill + 240) * ((B + 1) * (B0 + 1)) := by
-  have h1 : encL * (B0 + 1) + 1 ≤ (B + 1) * (B0 + 1) := by nlinarith
-  have h2 : 3 * K + 1 ≤ 3 * ((B + 1) * (B0 + 1)) := by nlinarith
+  have h1 : encL * (B0 + 1) + 1 ≤ (B + 1) * (B0 + 1) := by wr_nlinarith
+  have h2 : 3 * K + 1 ≤ 3 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
   have h3 : Kdec * (encL * (B0 + 1) + 1) ≤ Kdec * ((B + 1) * (B0 + 1)) := Nat.mul_le_mul_left _ h1
   have h4 : Kfill * (3 * K + 1) ≤ Kfill * (3 * ((B + 1) * (B0 + 1))) := Nat.mul_le_mul_left _ h2
-  have h5 : 1 ≤ (B + 1) * (B0 + 1) := by nlinarith
-  have h6 : B ≤ (B + 1) * (B0 + 1) := by nlinarith
-  linarith
+  have h5 : 1 ≤ (B + 1) * (B0 + 1) := by wr_nlinarith
+  have h6 : B ≤ (B + 1) * (B0 + 1) := by wr_nlinarith
+  wr_linarith
 
 private lemma callDecode_carve_free (hp1 mCap B0 K slack r : ℕ) (hK : K ≤ mCap) :
     Assn.free hp1 (mCap + (mCap * B0 + (mCap + (mCap + (mCap + (2 + (slack + r))))))) ≤
@@ -459,7 +459,7 @@ private lemma callDecode_carve_free (hp1 mCap B0 K slack r : ℕ) (hK : K ≤ mC
       Assn.free (hp1 + mCap + mCap * B0 + mCap + mCap) mCap *
       Assn.block (hp1 + mCap + mCap * B0 + mCap + mCap + mCap) 2 *
       Assn.free (hp1 + mCap + mCap * B0 + mCap + mCap + mCap + 2) r * Assn.gc := by
-  have hmCap_split : mCap = K + (mCap - K) := by omega
+  have hmCap_split : mCap = K + (mCap - K) := by wr_omega
   have hmCapB_split : mCap * B0 = K * B0 + (mCap - K) * B0 := by
     rw [← Nat.add_mul, ← hmCap_split]
   rw [free_split_le hp1 mCap, free_split_le (hp1 + mCap) (mCap * B0),
@@ -562,12 +562,12 @@ theorem tdAllocBinArrays_meets {ws : ℕ} {prog : Program}
         3 * (Kfill * (3 * d.D.k + 1)) + 200) := by
   sep_enter d with hbags_le hout_ws hpDec_ws hhp1_ws hsp_ws
   sep_words
-  set mCap := 3 * d.D.k
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hDB_le : d.D.k * d.B0 ≤ mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega)
+  wr_set mCap := 3 * d.D.k
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hDB_le : d.D.k * d.B0 ≤ mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega)
   have hDB_le' : d.D.bags.length * d.B0 ≤ mCap * d.B0 := hDB_le
   have h_all_ws : hp1 + mCap + mCap * d.B0 + mCap + mCap + mCap + 2 + d.slack + d.r + 64 < 2 ^ ws := by
-    omega
+    wr_omega
   have h_all_ws' : hp1 + 3 * d.D.k + 3 * d.D.k * d.B0 + 3 * d.D.k + 3 * d.D.k + 3 * d.D.k + 2 + d.slack + d.r + 64 < 2 ^ ws :=
     h_all_ws
   have h_sp_ws' : (encLists d.D.bags).length + mCap * d.B0 + mCap + d.B0 + 64 < 2 ^ ws := hsp_ws
@@ -587,9 +587,9 @@ theorem tdAllocBinArrays_meets {ws : ℕ} {prog : Program}
   sep_step -- hp2 := pRes2 + 2
   try subst hhp2
   have hcarve : 4 * mCap + mCap * d.B0 + 2 + d.slack + d.r =
-      mCap + (mCap * d.B0 + (mCap + (mCap + (mCap + (2 + (d.slack + d.r)))))) := by omega
+      mCap + (mCap * d.B0 + (mCap + (mCap + (mCap + (2 + (d.slack + d.r)))))) := by wr_omega
   rw [hcarve]
-  sep_apply callDecode_carve_free hp1 mCap d.B0 d.D.k d.slack d.r (by omega)
+  sep_apply callDecode_carve_free hp1 mCap d.B0 d.D.k d.slack d.r (by wr_omega)
   have hcards_mem : ∀ b ∈ d.D.bags, b.toFinset.card ≤ d.B0 := fun b hb => by
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hb
     have hbag_eq : d.D.bag i = (d.D.bags[i]'hi).toFinset := by
@@ -597,7 +597,7 @@ theorem tdAllocBinArrays_meets {ws : ℕ} {prog : Program}
     rw [← hbag_eq]; exact hbags_le ⟨i, hi⟩
   have hbags_len : d.D.bags.length = d.D.k := rfl
   have hdec_ws : (encLists d.D.bags).length + d.D.bags.length * d.B0 + d.D.bags.length + d.B0 + 64 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_apply (show Assn.block hp1 d.D.k = Assn.block hp1 d.D.bags.length from rfl)
   sep_apply (show Assn.block (hp1 + mCap) (d.D.k * d.B0) = Assn.block (hp1 + 3 * d.D.k) (d.D.bags.length * d.B0) from rfl)
   sep_step from (⟨d.D.bags, d.B0⟩ : DecodeBagsIn)
@@ -620,10 +620,10 @@ theorem tdLeanCallDecode_meets {ws : ℕ} {prog : Program}
       (1 + Kdec + 9 * Kfill + 260) * ((leanBudget (C (d.w + 2)) C' d.G + 1) * (3 * d.w + 4))) := by
   sep_enter d with hsimp htw hpG hpDec hhp hsp_ws
   sep_words
-  set B := leanBudget (C (d.w + 2)) C' d.G
-  set B0 := 3 * d.w + 3
+  wr_set B := leanBudget (C (d.w + 2)) C' d.G
+  wr_set B0 := 3 * d.w + 3
   have hsp_eq : leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G = B + (3 * B) * (B0 + 4) + 8 := rfl
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have h3B_exp : (3 * B) * (B0 + 4) = (3 * B) * B0 + 12 * B := by ring
   sep_step -- h := w + 2
   try subst hh
@@ -631,17 +631,17 @@ theorem tdLeanCallDecode_meets {ws : ℕ} {prog : Program}
   try subst hB0_1
   have hvalid : d.G.IsValid := hsimp.1
   have hfree1 : leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G + d.r =
-      B + ((3 * B) * (B0 + 4) + 8 + d.r) := by omega
+      B + ((3 * B) * (B0 + 4) + 8 + d.r) := by wr_omega
   rw [hfree1]
   sep_step from (d.w + 2, d.G, (3 * B) * (B0 + 4) + 8 + d.r)
   have hDlean : D.IsLean d.G (d.w + 2) := by assumption
   have hbags_le : ∀ t : Fin D.k, (D.bag t.1).card ≤ B0 := (leanTD_to_shallow_binary hDlean htw).1
   have hDenc_pos : 0 < D.encode.length := by unfold TreeDecomp.encode encLists; simp
-  have hDenc_le : D.encode.length ≤ B := by omega
+  have hDenc_le : D.encode.length ≤ B := by wr_omega
   have hK_le_B : D.k ≤ B := le_trans (treeDecomp_k_le_encode_length D) hDenc_le
   have hDenc_split : D.encode = encLists D.bags ++ encPairs D.treeEdges := rfl
   have hencL_le : (encLists D.bags).length ≤ D.encode.length := by
-    rw [hDenc_split, List.length_append]; omega
+    rw [hDenc_split, List.length_append]; wr_omega
   have hDenc_head : ∀ h, D.encode[0]'h = D.k := fun _ => rfl
   sep_step -- outPtr := mem[hp]
   sep_step -- K := mem[outPtr]
@@ -650,35 +650,35 @@ theorem tdLeanCallDecode_meets {ws : ℕ} {prog : Program}
       Assn.list outPtr (encLists D.bags) *
       Assn.list (outPtr + (encLists D.bags).length) (encPairs D.treeEdges) by
     rw [hDenc_split, Assn.list_append])
-  set mCap := 3 * D.k
-  have hmCap_B : mCap * B0 ≤ (3 * B) * B0 := Nat.mul_le_mul_right B0 (by omega)
+  wr_set mCap := 3 * D.k
+  have hmCap_B : mCap * B0 ≤ (3 * B) * B0 := Nat.mul_le_mul_right B0 (by wr_omega)
   have hmCap_B' : 3 * D.k * (3 * d.w + 3) ≤ (3 * B) * B0 := hmCap_B
-  set slack := (3 * B) * (B0 + 4) + 8 - (4 * mCap + mCap * B0 + 2)
-  have hneed_eq : (3 * B) * (B0 + 4) + 8 + d.r = (4 * mCap + mCap * B0 + 2) + slack + d.r := by omega
-  have halloc_ws1 : hp1 + (4 * mCap + mCap * B0 + 2) + slack + d.r + 64 < 2 ^ ws := by omega
-  have halloc_ws2 : (encLists D.bags).length + mCap * B0 + mCap + B0 + 64 < 2 ^ ws := by omega
+  wr_set slack := (3 * B) * (B0 + 4) + 8 - (4 * mCap + mCap * B0 + 2)
+  have hneed_eq : (3 * B) * (B0 + 4) + 8 + d.r = (4 * mCap + mCap * B0 + 2) + slack + d.r := by wr_omega
+  have halloc_ws1 : hp1 + (4 * mCap + mCap * B0 + 2) + slack + d.r + 64 < 2 ^ ws := by wr_omega
+  have halloc_ws2 : (encLists D.bags).length + mCap * B0 + mCap + B0 + 64 < 2 ^ ws := by wr_omega
   rw [hneed_eq]
   sep_step from (⟨D, B0, slack, d.r⟩ : AllocBinIn)
   have hhp2_le : hp2 ≤ hp + leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G := by
-    dsimp only [mCap] at hmCap_B; omega
+    dsimp only [mCap] at hmCap_B; wr_omega
   sep_step -- return hp2
   have hcred : B + Kdec * ((encLists D.bags).length * (B0 + 1) + 1) + 3 * (Kfill * (3 * D.k + 1)) + 200 + 50 ≤
       (1 + Kdec + 9 * Kfill + 260) * ((B + 1) * (3 * d.w + 4)) := by
     have h1 := callDecode_credit (B := B) (B0 := B0) (K := D.k) (encL := (encLists D.bags).length)
-      (Kdec := Kdec) (Kfill := Kfill) hK_le_B (by omega)
-    have hpos : 20 ≤ 20 * ((B + 1) * (3 * d.w + 4)) := Nat.le_mul_of_pos_right 20 (Nat.mul_pos (by omega) (by omega))
+      (Kdec := Kdec) (Kfill := Kfill) hK_le_B (by wr_omega)
+    have hpos : 20 ≤ 20 * ((B + 1) * (3 * d.w + 4)) := Nat.le_mul_of_pos_right 20 (Nat.mul_pos (by wr_omega) (by wr_omega))
     have hdist : (1 + Kdec + 9 * Kfill + 260) * ((B + 1) * (3 * d.w + 4)) =
         (1 + Kdec + 9 * Kfill + 240) * ((B + 1) * (3 * d.w + 4)) + 20 * ((B + 1) * (3 * d.w + 4)) := by ring
-    have hB01 : B0 + 1 = 3 * d.w + 4 := by omega
+    have hB01 : B0 + 1 = 3 * d.w + 4 := by wr_omega
     rw [hB01] at h1 ⊢
-    omega
+    wr_omega
   have hZ : ((B + (Kdec * ((encLists D.bags).length * (B0 + 1) + 1) + 3 * (Kfill * (3 * D.k + 1)) + 200) + 50 : ℕ) : ℤ) ≤
       (((1 + Kdec + 9 * Kfill + 260) * ((B + 1) * (3 * d.w + 4)) : ℕ) : ℤ) := by
-    exact_mod_cast (by omega : B + (Kdec * ((encLists D.bags).length * (B0 + 1) + 1) +
+    exact_mod_cast (by wr_omega : B + (Kdec * ((encLists D.bags).length * (B0 + 1) + 1) +
       3 * (Kfill * (3 * D.k + 1)) + 200) + 50 ≤ (1 + Kdec + 9 * Kfill + 260) * ((B + 1) * (3 * d.w + 4)))
   dsimp only [B, B0] at hZ ⊢; push_cast at hZ ⊢
   rw [show (3 * (d.w : ℤ) + 3 + 1) = 3 * (d.w : ℤ) + 4 by ring] at hZ ⊢
-  linarith
+  wr_linarith
 
 end LeanCallDecode
 
@@ -766,17 +766,17 @@ private lemma bfsBin_credit {B B0 K E Kdup Kadj Kbfs Kbin : ℕ}
     (K + 1 + 2 * E + 2 * K) + Kdup * (E + 1) + Kadj * (K + 2 * E + 1) +
       Kbfs * (K + 2 * E + 1) + Kbin * (2 * E * (B0 + 1) + K + 1) + 60 + 180 ≤
       (Kdup + 3 * Kadj + 3 * Kbfs + 3 * Kbin + 250) * ((B + 1) * (B0 + 1)) := by
-  have h0 : 1 ≤ (B + 1) * (B0 + 1) := by nlinarith
-  have h1 : K + 1 + 2 * E + 2 * K ≤ 5 * ((B + 1) * (B0 + 1)) := by nlinarith
+  have h0 : 1 ≤ (B + 1) * (B0 + 1) := by wr_nlinarith
+  have h1 : K + 1 + 2 * E + 2 * K ≤ 5 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
   have h2 : Kdup * (E + 1) ≤ Kdup * ((B + 1) * (B0 + 1)) :=
-    Nat.mul_le_mul_left _ (by nlinarith)
+    Nat.mul_le_mul_left _ (by wr_nlinarith)
   have h3 : Kadj * (K + 2 * E + 1) ≤ Kadj * (3 * ((B + 1) * (B0 + 1))) :=
-    Nat.mul_le_mul_left _ (by nlinarith)
+    Nat.mul_le_mul_left _ (by wr_nlinarith)
   have h4 : Kbfs * (K + 2 * E + 1) ≤ Kbfs * (3 * ((B + 1) * (B0 + 1))) :=
-    Nat.mul_le_mul_left _ (by nlinarith)
+    Nat.mul_le_mul_left _ (by wr_nlinarith)
   have h5 : Kbin * (2 * E * (B0 + 1) + K + 1) ≤ Kbin * (3 * ((B + 1) * (B0 + 1))) :=
-    Nat.mul_le_mul_left _ (by nlinarith)
-  linarith
+    Nat.mul_le_mul_left _ (by wr_nlinarith)
+  wr_linarith
 
 private lemma binTreeModel_nextId_le_lb (Ga : ℕ → List ℕ) (dist : List ℕ) (mCap B0 : ℕ)
     (st0 : BinTreeState) (t : ℕ) :
@@ -793,13 +793,13 @@ private lemma binTreeModel_nextId_le_lb (Ga : ℕ → List ℕ) (dist : List ℕ
       rcases p with ⟨rem1, cur1, st1⟩
       dsimp only at h1 ⊢
       split_ifs
-      · unfold binAttachOne; split_ifs <;> dsimp only <;> omega
-      · dsimp only; omega
+      · unfold binAttachOne; split_ifs <;> dsimp only <;> wr_omega
+      · dsimp only; wr_omega
   induction t with
   | zero => simp [binTreeModel, start]
   | succ t ih =>
     simp only [binTreeModel, binNodeModel, start_succ]
-    exact le_trans (hfold t (Ga t).length _ t (binTreeModel Ga dist mCap B0 st0 t)) (by omega)
+    exact le_trans (hfold t (Ga t).length _ t (binTreeModel Ga dist mCap B0 st0 t)) (by wr_omega)
 
 theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
     {f dupEdgesP adjBuildP bfsP binTreeP writeHdr8P : ℕ} {Kdup Kadj Kbfs Kbin : ℕ}
@@ -819,10 +819,10 @@ theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
     obtain ⟨t⟩ := hD.2.2.1.1.nonempty; exact Nat.lt_of_le_of_lt (Nat.zero_le t.1) t.2
   have hE_len : d.D.treeEdges.length = d.D.k - 1 := td_treeEdges_length hD
   have hspec := td_adjOf_dupPairs_spec hD
-  set Ga := adjOf (dupPairs d.D.treeEdges)
+  wr_set Ga := adjOf (dupPairs d.D.treeEdges)
   have hstart_eq : start Ga d.D.k = 2 * d.D.treeEdges.length := hspec.2.2.2
   have hdup_len : (dupPairs d.D.treeEdges).length = 2 * d.D.treeEdges.length := dupPairs_length _
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hsp_lb : leanBfsBinSpace d.B = 12 * d.B + 16 := rfl
   have hencP_pos : 0 < (encPairs d.D.treeEdges).length := by unfold encPairs; simp
   have hencP_head : ∀ h, (encPairs d.D.treeEdges)[0]'h = d.D.treeEdges.length := fun _ => rfl
@@ -835,18 +835,18 @@ theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpCLeft; subst hpCLeft
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpCRight; subst hpCRight
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpRes2; subst hpRes2
-  set mCap := 3 * d.D.k
+  wr_set mCap := 3 * d.D.k
   sep_step -- mCap := 3 * K
   try subst hmCap_1
   sep_step -- mTree := mem[pEdgesEnc]
   rw [hencP_head] at hmTree; subst hmTree
   sep_step -- pDup := hp2
   sep_step -- hp3 := pDup + 4 * mTree
-  set tankN := d.D.k + 1 + (dupPairs d.D.treeEdges).length + (d.D.k + d.D.k)
-  set slack := leanBfsBinSpace d.B - (4 * d.D.treeEdges.length + tankN)
+  wr_set tankN := d.D.k + 1 + (dupPairs d.D.treeEdges).length + (d.D.k + d.D.k)
+  wr_set slack := leanBfsBinSpace d.B - (4 * d.D.treeEdges.length + tankN)
   have hcarve : leanBfsBinSpace d.B + d.r =
       4 * d.D.treeEdges.length + (tankN + (slack + d.r)) := by
-    dsimp only [tankN, slack]; rw [hsp_lb, hdup_len]; omega
+    dsimp only [tankN, slack]; rw [hsp_lb, hdup_len]; wr_omega
   rw [hcarve]
   sep_apply free_split_le hp2 (4 * d.D.treeEdges.length) _
   sep_apply free_split_le (hp2 + 4 * d.D.treeEdges.length) tankN _
@@ -868,6 +868,7 @@ theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
   subst hhp4
   sep_step -- pDist := hp4
   try subst hpDist
+  have hGa_lt : ∀ u < d.D.k, ∀ v ∈ Ga u, v < d.D.k := hspec.1
   sep_step from (d.D.k, Ga, 0, 0)
   subst hhp5
   sep_apply tank_zero_eq_one_lb (hp2 + 4 * d.D.treeEdges.length + (d.D.k + 1 + (dupPairs d.D.treeEdges).length) + (d.D.k + d.D.k))
@@ -876,24 +877,23 @@ theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
         Assn.list (hp2 + 4 * d.D.treeEdges.length + (d.D.k + 1 + (dupPairs d.D.treeEdges).length)) dist from rfl)
   have hbfs_dist : BfsDist d.D.k Ga 0 dist := by assumption
   have hdist_len : dist.length = d.D.k := hbfs_dist.1
-  have hGa_lt : ∀ u < d.D.k, ∀ v ∈ Ga u, v < d.D.k := hspec.1
   sep_apply (binArraysAssn_def d.pTopBL d.pTopBag d.pCPar d.pCLeft d.pCRight d.pRes2 d.st0)
   sep_step from (⟨d.D.k, Ga, dist, mCap, d.B0, d.st0⟩ : BinTreeIn)
   subst hmBin
-  set stF := binTreeModel Ga dist mCap d.B0 d.st0 d.D.k
+  wr_set stF := binTreeModel Ga dist mCap d.B0 d.st0 d.D.k
   have hstF_next_lt : stF.nextId < 2 ^ ws := by
     have hle : stF.nextId ≤ d.st0.nextId + start Ga d.D.k := binTreeModel_nextId_le_lb Ga dist mCap d.B0 d.st0 d.D.k
-    omega
+    wr_omega
   sep_step from (⟨d.D.k, stF.nextId, d.pTopBL, d.pTopBag, d.pCPar, d.pCLeft, d.pCRight, d.pRes2⟩ : WriteHdr8In)
   sep_apply (binArraysAssn_def d.pTopBL d.pTopBag d.pCPar d.pCLeft d.pCRight d.pRes2 stF).symm
   sep_apply reclaim_bfs_part (hp2 := hp2) (K := d.D.k) (es := d.D.treeEdges) (dist := dist) hstart_eq hbfs_dist.1
-  set hp5v := hp2 + 4 * d.D.treeEdges.length + (d.D.k + 1 + (dupPairs d.D.treeEdges).length) + d.D.k + d.D.k
+  wr_set hp5v := hp2 + 4 * d.D.treeEdges.length + (d.D.k + 1 + (dupPairs d.D.treeEdges).length) + d.D.k + d.D.k
   sep_apply (show Assn.free (hp2 + 4 * d.D.treeEdges.length + tankN) (slack + d.r) =
-      Assn.free hp5v (slack + d.r) by congr 1; omega)
+      Assn.free hp5v (slack + d.r) by congr 1; wr_omega)
   sep_apply free_drop_tail hp5v slack d.r
   sep_step -- return hp5
   have hcred := bfsBin_credit (B := d.B) (B0 := d.B0) (K := d.D.k) (E := d.D.treeEdges.length)
-    (Kdup := Kdup) (Kadj := Kadj) (Kbfs := Kbfs) (Kbin := Kbin) hK_le (by omega)
+    (Kdup := Kdup) (Kadj := Kadj) (Kbfs := Kbfs) (Kbin := Kbin) hK_le (by wr_omega)
   have hZ : (((d.D.k + 1 + 2 * d.D.treeEdges.length + 2 * d.D.k) + Kdup * (d.D.treeEdges.length + 1) +
       Kadj * (d.D.k + 2 * d.D.treeEdges.length + 1) + Kbfs * (d.D.k + 2 * d.D.treeEdges.length + 1) +
       Kbin * (2 * d.D.treeEdges.length * (d.B0 + 1) + d.D.k + 1) + 60 + 180 : ℕ) : ℤ) ≤
@@ -903,7 +903,7 @@ theorem tdLeanBfsBin_meets {ws : ℕ} {prog : Program}
     dsimp only [tankN]; rw [hdup_len]
   rw [hdup_len, hstart_eq] at *
   try rw [htank]
-  push_cast at hZ ⊢; linarith
+  push_cast at hZ ⊢; wr_linarith
 
 end LeanBfsBin
 
@@ -969,18 +969,18 @@ theorem tdLeanBinStage_meets {ws : ℕ} {prog : Program} {f callDecP bfsBinP : �
       (K1 + K2 + 60) * ((leanBudget (C (d.w + 2)) C' d.G + 1) * (3 * d.w + 4))) := by
   sep_enter d with hsimp htw hpG hpMid hhp hsp_ws
   sep_words
-  set B := leanBudget (C (d.w + 2)) C' d.G
-  set B0 := 3 * d.w + 3
+  wr_set B := leanBudget (C (d.w + 2)) C' d.G
+  wr_set B0 := 3 * d.w + 3
   have hsp_def : leanBinStageSpace (C (d.w + 2)) C' d.w d.G =
       8 + leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G + leanBfsBinSpace B := rfl
   have hcd_def : leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G = B + (3 * B) * (B0 + 4) + 8 := rfl
   have hbb_def : leanBfsBinSpace B = 12 * B + 16 := rfl
   have h3B_exp : (3 * B) * (B0 + 4) = (3 * B) * B0 + 12 * B := by ring
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- pDecHdr := hp
   sep_step -- hp0 := hp + 8
   have hcarve : leanBinStageSpace (C (d.w + 2)) C' d.w d.G + d.r =
-      8 + (leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G + (leanBfsBinSpace B + d.r)) := by omega
+      8 + (leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G + (leanBfsBinSpace B + d.r)) := by wr_omega
   rw [hcarve]
   sep_apply free_split_le hp 8 _
   sep_apply free_le_block_lb hp 8
@@ -995,17 +995,17 @@ theorem tdLeanBinStage_meets {ws : ℕ} {prog : Program} {f callDecP bfsBinP : �
   have hp0 : st0.cPar.length = 3 * D.k := by rw [hp0_eq, List.length_replicate]
   have hl0 : st0.cLeft.length = 3 * D.k := by rw [hl0_eq, List.length_replicate]
   have hr0 : st0.cRight.length = 3 * D.k := by rw [hr0_eq, List.length_replicate]
-  have hmCapB : 3 * D.k * B0 ≤ (3 * B) * B0 := Nat.mul_le_mul_right B0 (by omega)
+  have hmCapB : 3 * D.k * B0 ≤ (3 * B) * B0 := Nat.mul_le_mul_right B0 (by wr_omega)
   have hmCapB' : 3 * D.k * (3 * d.w + 3) ≤ (3 * B) * B0 := hmCapB
   have hhp2_eq : hp2 = hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k + 2 := by assumption
-  have hhp2_le : hp2 ≤ hp + 8 + leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G := by omega
-  have h_pTopBL_lt : hp1 + 3 * D.k < 2 ^ ws := by omega
-  have h_pTopBag_lt : hp1 + 3 * D.k + 3 * D.k * B0 < 2 ^ ws := by omega
-  have h_pCPar_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k < 2 ^ ws := by omega
-  have h_pCLeft_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k < 2 ^ ws := by omega
-  have h_pCRight_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k < 2 ^ ws := by omega
-  have h_pRes2_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k + 2 < 2 ^ ws := by omega
-  have h_bfs_sp_lt : leanBfsBinSpace B + 3 * D.k * B0 + 3 * D.k + B0 + 128 < 2 ^ ws := by omega
+  have hhp2_le : hp2 ≤ hp + 8 + leanCallDecodeSpace (C (d.w + 2)) C' d.w d.G := by wr_omega
+  have h_pTopBL_lt : hp1 + 3 * D.k < 2 ^ ws := by wr_omega
+  have h_pTopBag_lt : hp1 + 3 * D.k + 3 * D.k * B0 < 2 ^ ws := by wr_omega
+  have h_pCPar_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k < 2 ^ ws := by wr_omega
+  have h_pCLeft_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k < 2 ^ ws := by wr_omega
+  have h_pCRight_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k < 2 ^ ws := by wr_omega
+  have h_pRes2_lt : hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k + 2 < 2 ^ ws := by wr_omega
+  have h_bfs_sp_lt : leanBfsBinSpace B + 3 * D.k * B0 + 3 * D.k + B0 + 128 < 2 ^ ws := by wr_omega
   sep_step -- B0 := 3 * w + 3
   try subst hB0_1
   have hDenc_edges : outPtr + (encLists D.bags).length + 1 + 2 * D.treeEdges.length ≤ outPtr + D.encode.length := by
@@ -1013,10 +1013,10 @@ theorem tdLeanBinStage_meets {ws : ℕ} {prog : Program} {f callDecP bfsBinP : �
     have h2 : (encPairs D.treeEdges).length = 1 + 2 * D.treeEdges.length := by
       unfold encPairs; simp only [List.length_cons]
       have : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = 2 * ps.length := by
-        intro ps; induction ps with | nil => simp | cons p tl ih => simp [ih]; omega
-      rw [this]; omega
-    rw [h1, List.length_append, h2]; omega
-  set mCap := 3 * D.k
+        intro ps; induction ps with | nil => simp | cons p tl ih => simp [ih]; wr_omega
+      rw [this]; wr_omega
+    rw [h1, List.length_append, h2]; wr_omega
+  wr_set mCap := 3 * D.k
   sep_step from (⟨d.G, D, st0, B, B0, d.r, outPtr + (encLists D.bags).length,
     hp1, hp1 + mCap, hp1 + mCap + mCap * B0, hp1 + mCap + mCap * B0 + mCap,
     hp1 + mCap + mCap * B0 + mCap + mCap, hp1 + mCap + mCap * B0 + mCap + mCap + mCap⟩ : LeanBfsBinIn)
@@ -1025,9 +1025,9 @@ theorem tdLeanBinStage_meets {ws : ℕ} {prog : Program} {f callDecP bfsBinP : �
       hp1, hp1 + mCap, hp1 + mCap + mCap * B0, hp1 + mCap + mCap * B0 + mCap,
       hp1 + mCap + mCap * B0 + mCap + mCap, hp1 + mCap + mCap * B0 + mCap + mCap + mCap] ≤
       Assn.block hp 8 from list_le_block_lb hp _)
-  sep_apply reclaim_lean_part (hp := hp + 8) (outPtr := outPtr) (hp1 := hp1) (D := D) (by omega) (by omega)
+  sep_apply reclaim_lean_part (hp := hp + 8) (outPtr := outPtr) (hp1 := hp1) (D := D) (by wr_omega) (by wr_omega)
   sep_apply (show Assn.block hp 8 * Assn.block (hp + 8) (hp1 - (hp + 8)) = Assn.block hp (hp1 - hp) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   have hstF_bin : stF = binTreeModel (adjOf (dupPairs D.treeEdges)) dist (3 * D.k) B0 (binInitState D B0) D.k := by
     rwa [← hst0_eq]
   sep_step -- return hp5
@@ -1041,27 +1041,27 @@ theorem tdLeanBinStage_meets {ws : ℕ} {prog : Program} {f callDecP bfsBinP : �
       D.k ≤ B ∧ BfsDist D.k (adjOf (dupPairs D.treeEdges)) 0 dist ∧
       hp + 8 ≤ hp1 ∧ hp1 + 3 * D.k + 3 * D.k * B0 + 3 * D.k + 3 * D.k + 3 * D.k + 2 ≤ hp5 ∧
       hp5 ≤ hp + leanBinStageSpace (C (d.w + 2)) C' d.w d.G :=
-    ⟨rfl, rfl, hstF_bin, hDlean, hbags_le, by assumption, by assumption, by omega,
-      by dsimp only [mCap] at hhp2_eq; omega, by omega⟩
+    ⟨rfl, rfl, hstF_bin, hDlean, hbags_le, by assumption, by assumption, by wr_omega,
+      by dsimp only [mCap] at hhp2_eq; wr_omega, by wr_omega⟩
   rw [eq_true hpure, Assn.pure_true, one_mul]
   have hcr : (0 : ℤ) ≤
       ↑((K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4))) - 8 -
       ↑(K1 * ((leanBudget (C (d.w + 2)) C' d.G + 1) * (3 * d.w + 4))) - 14 -
       ↑(K2 * ((B + 1) * (B0 + 1))) - 8 := by
-    have hB01 : B0 + 1 = 3 * d.w + 4 := by omega
+    have hB01 : B0 + 1 = 3 * d.w + 4 := by wr_omega
     have hsum : K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (B0 + 1)) + 60 ≤
         (K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) := by
       rw [hB01]
       have h60 : 60 ≤ 60 * ((B + 1) * (3 * d.w + 4)) :=
-        Nat.le_mul_of_pos_right 60 (Nat.mul_pos (by omega) (by omega))
+        Nat.le_mul_of_pos_right 60 (Nat.mul_pos (by wr_omega) (by wr_omega))
       have hdist : (K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) =
           K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (3 * d.w + 4)) + 60 * ((B + 1) * (3 * d.w + 4)) := by ring
-      omega
+      wr_omega
     have hZ : ((K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (B0 + 1)) + 60 : ℕ) : ℤ) ≤
         (((K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) : ℕ) : ℤ) := by exact_mod_cast hsum
     dsimp only [B, B0] at hZ ⊢; push_cast at hZ ⊢
     rw [show (3 * (d.w : ℤ) + 3 + 1) = 3 * (d.w : ℤ) + 4 by ring] at hZ ⊢
-    linarith
+    wr_linarith
   refine le_trans (le_of_eq (by rw [hhp2_eq]; simp only [List.prod_cons, List.prod_nil, mul_one, mCap]; ac_rfl))
     (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc hcr))
 

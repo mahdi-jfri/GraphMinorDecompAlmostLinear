@@ -52,7 +52,7 @@ private lemma depth_eq_of_step_iter {V : Type*} [Fintype V] [DecidableEq V]
       rw [show T.step (some x) = some p from hp] at h
       have := T.depth_eq_succ_of_parent hp
       have := depth_eq_of_step_iter T j p y h
-      omega
+      wr_omega
 
 /-- On a rooted tree, every proper ancestor has strictly smaller depth than its descendant. -/
 lemma depth_lt_of_proper_ancestor {V : Type*} [Fintype V] [DecidableEq V]
@@ -63,7 +63,7 @@ lemma depth_lt_of_proper_ancestor {V : Type*} [Fintype V] [DecidableEq V]
   | zero => exact absurd (Option.some.inj hk).symm hne
   | succ k' =>
     have := depth_eq_of_step_iter T (k' + 1) b a hk
-    omega
+    wr_omega
 
 /-- On a rooted tree, every proper ancestor has strictly larger height than its descendant. -/
 lemma height_lt_of_proper_ancestor {V : Type*} [Fintype V] [DecidableEq V]
@@ -78,7 +78,7 @@ lemma height_lt_of_proper_ancestor {V : Type*} [Fintype V] [DecidableEq V]
   have hq_a : q ∈ T.subtree a := (T.mem_subtree_iff).mpr (T.ancestor_trans hanc hanc_bq)
   have hdq := T.depth_le_of_ancestor hanc_bq
   have hle_sup := Finset.le_sup (f := fun q => T.depth q - T.depth a + 1) hq_a
-  omega
+  wr_omega
 
 /-- Places a single undirected edge `(u, v)` into `edgeMat[x]` where `x` is the deeper of
 `top[u]` and `top[v]` (selected by smaller `height`: `if height[tv] < height[tu] then tv else tu`),
@@ -159,81 +159,81 @@ theorem tdPlaceEdgeH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
   sep_enter d with hu hv huv htlen hhlen hbllen hbaglen hedgelen htu_cap htv_cap
     hHcan hHcard huH hvH hblx hbagx hedgex hws
   sep_words
-  set tu := d.topList.getD d.u 0
-  set tv := d.topList.getD d.v 0
-  set x := tdPlaceEdgeHNode d
-  have htu_get : d.topList[d.u]'(by omega) = tu := (List.getD_eq_getElem _ _ (by omega)).symm
-  have htv_get : d.topList[d.v]'(by omega) = tv := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hhu_get : d.heightList[tu]'(by omega) = d.heightList.getD tu 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hhv_get : d.heightList[tv]'(by omega) = d.heightList.getD tv 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  wr_set tu := d.topList.getD d.u 0
+  wr_set tv := d.topList.getD d.v 0
+  wr_set x := tdPlaceEdgeHNode d
+  have htu_get : d.topList[d.u]'(by wr_omega) = tu := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have htv_get : d.topList[d.v]'(by wr_omega) = tv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hhu_get : d.heightList[tu]'(by wr_omega) = d.heightList.getD tu 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hhv_get : d.heightList[tv]'(by wr_omega) = d.heightList.getD tv 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hx_cap : x < d.cap := by dsimp only [x, tdPlaceEdgeHNode]; split_ifs <;> assumption
   have hB_pos : 0 < d.B := by
-    have : 0 < d.H.verts.card := Finset.card_pos.mpr ⟨d.u, huH⟩; omega
+    have : 0 < d.H.verts.card := Finset.card_pos.mpr ⟨d.u, huH⟩; wr_omega
   have hB_le_BB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
   have hcapB_le : d.cap * d.B ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_left d.cap hB_le_BB
   have hcap_le_capBB : d.cap ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_right _ (Nat.mul_pos hB_pos hB_pos)
-  have hBB_le_capBB : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by omega)
-  have hpT_u : pTop + d.u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hpT_v : pTop + d.v < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hpH_u : pHeight + tu < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpH_v : pHeight + tv < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpBL_x : pBagLen + x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hxB_ws : x * d.B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx_cap hB_pos; omega
-  have hBB_ws : d.B * d.B < 2 ^ ws := by omega
+  have hBB_le_capBB : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hpT_u : pTop + d.u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpT_v : pTop + d.v < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpH_u : pHeight + tu < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpH_v : pHeight + tv < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpBL_x : pBagLen + x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hxB_ws : x * d.B < 2 ^ ws := by have := Nat.mul_lt_mul_of_pos_right hx_cap hB_pos; wr_omega
+  have hBB_ws : d.B * d.B < 2 ^ ws := by wr_omega
   have hxBB_ws : x * (d.B * d.B) < 2 ^ ws := by
-    have := Nat.mul_lt_mul_of_pos_right hx_cap (Nat.mul_pos hB_pos hB_pos); omega
+    have := Nat.mul_lt_mul_of_pos_right hx_cap (Nat.mul_pos hB_pos hB_pos); wr_omega
   have hpx_ws : pBag + x * d.B < 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by omega) hB_pos))
-    have : x * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right hx_cap hB_pos; omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos (by wr_omega) hB_pos))
+    have : x * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right hx_cap hB_pos; wr_omega
   have hpe_end : pEdges + x * (d.B * d.B) + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos)))
+    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos)))
     have : (x + 1) * (d.B * d.B) ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_right _ hx_cap
     have : x * (d.B * d.B) + d.B * d.B = (x + 1) * (d.B * d.B) := by ring
-    omega
-  set vs := d.H.verts.sort (· ≤ ·)
-  set i := vs.idxOf d.u
-  set j := vs.idxOf d.v
+    wr_omega
+  wr_set vs := d.H.verts.sort (· ≤ ·)
+  wr_set i := vs.idxOf d.u
+  wr_set j := vs.idxOf d.v
   have hi_lt : i < vs.length := List.idxOf_lt_length_iff.mpr ((Finset.mem_sort _).mpr huH)
   have hj_lt : j < vs.length := List.idxOf_lt_length_iff.mpr ((Finset.mem_sort _).mpr hvH)
   have hvs_len : vs.length = d.H.verts.card := Finset.length_sort _
   have hvs_len' : d.H.verts.card = vs.length := hvs_len.symm
-  have hvs_ws : vs.length + 2 < 2 ^ ws := by omega
-  have hi_B : i < d.B := by omega
-  have hj_B : j < d.B := by omega
+  have hvs_ws : vs.length + 2 < 2 ^ ws := by wr_omega
+  have hi_B : i < d.B := by wr_omega
+  have hj_B : j < d.B := by wr_omega
   have hiB_lt : i * d.B + j < d.B * d.B := by
     have : (i + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B hi_B
     have : i * d.B + d.B = (i + 1) * d.B := by ring
-    omega
+    wr_omega
   have hjB_lt : j * d.B + i < d.B * d.B := by
     have : (j + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B hj_B
     have : j * d.B + d.B = (j + 1) * d.B := by ring
-    omega
-  have hTidx_le : (Tidx vs.length : ℤ) ≤ Tidx d.B := Nat.cast_le.mpr (hidx_mono _ _ (by omega))
+    wr_omega
+  have hTidx_le : (Tidx vs.length : ℤ) ≤ Tidx d.B := Nat.cast_le.mpr (hidx_mono _ _ (by wr_omega))
   have hset_eq : setSymAdj d.B (encodeClAdj d.B d.H) i j =
       encodeClAdj d.B ⟨d.H.verts, insert s(d.u, d.v) d.H.edges⟩ :=
     setSymAdj_encodeClAdj hHcan hHcard huH hvH huv
   have hlen_adj : (encodeClAdj d.B d.H).length = d.B * d.B := encodeClAdj_length d.B d.H
-  have hiB_len : i * d.B + j < (encodeClAdj d.B d.H).length := by omega
-  have hjB_len : j * d.B + i < ((encodeClAdj d.B d.H).set (i * d.B + j) 1).length := by rw [List.length_set]; omega
-  have hiB_ws : i * d.B < 2 ^ ws := by omega
-  have hjB_ws : j * d.B < 2 ^ ws := by omega
-  have hpe1_ws : pEdges + x * (d.B * d.B) + i * d.B < 2 ^ ws := by omega
-  have hpe2_ws : pEdges + x * (d.B * d.B) + i * d.B + j < 2 ^ ws := by omega
-  have hpe3_ws : pEdges + x * (d.B * d.B) + j * d.B < 2 ^ ws := by omega
-  have hpe4_ws : pEdges + x * (d.B * d.B) + j * d.B + i < 2 ^ ws := by omega
-  set cVal := if d.heightList.getD tv 0 < d.heightList.getD tu 0 then 1 else 0
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hc_le : cVal ≤ 1 := by dsimp only [cVal]; split_ifs <;> omega
-  have h1c_ws : 1 - cVal < 2 ^ ws := by omega
+  have hiB_len : i * d.B + j < (encodeClAdj d.B d.H).length := by wr_omega
+  have hjB_len : j * d.B + i < ((encodeClAdj d.B d.H).set (i * d.B + j) 1).length := by rw [List.length_set]; wr_omega
+  have hiB_ws : i * d.B < 2 ^ ws := by wr_omega
+  have hjB_ws : j * d.B < 2 ^ ws := by wr_omega
+  have hpe1_ws : pEdges + x * (d.B * d.B) + i * d.B < 2 ^ ws := by wr_omega
+  have hpe2_ws : pEdges + x * (d.B * d.B) + i * d.B + j < 2 ^ ws := by wr_omega
+  have hpe3_ws : pEdges + x * (d.B * d.B) + j * d.B < 2 ^ ws := by wr_omega
+  have hpe4_ws : pEdges + x * (d.B * d.B) + j * d.B + i < 2 ^ ws := by wr_omega
+  wr_set cVal := if d.heightList.getD tv 0 < d.heightList.getD tu 0 then 1 else 0
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hc_le : cVal ≤ 1 := by dsimp only [cVal]; split_ifs <;> wr_omega
+  have h1c_ws : 1 - cVal < 2 ^ ws := by wr_omega
   have hsel_eq : cVal * tv + (1 - cVal) * tu = x := by
     dsimp only [cVal, x, tdPlaceEdgeHNode]
     change (if d.heightList.getD tv 0 < d.heightList.getD tu 0 then 1 else 0) * tv +
       (1 - if d.heightList.getD tv 0 < d.heightList.getD tu 0 then 1 else 0) * tu =
       if d.heightList.getD tv 0 < d.heightList.getD tu 0 then tv else tu
     split_ifs <;> simp
-  have hctv_ws : cVal * tv < 2 ^ ws := by dsimp only [cVal]; split_ifs <;> (simp; try omega)
-  have h1ctu_ws : (1 - cVal) * tu < 2 ^ ws := by dsimp only [cVal]; split_ifs <;> (simp; try omega)
-  have hsel_ws : cVal * tv + (1 - cVal) * tu < 2 ^ ws := by rw [hsel_eq]; omega
+  have hctv_ws : cVal * tv < 2 ^ ws := by dsimp only [cVal]; split_ifs <;> (simp; try wr_omega)
+  have h1ctu_ws : (1 - cVal) * tu < 2 ^ ws := by dsimp only [cVal]; split_ifs <;> (simp; try wr_omega)
+  have hsel_ws : cVal * tv + (1 - cVal) * tu < 2 ^ ws := by rw [hsel_eq]; wr_omega
   sep_step -- tu := mem[pTop + u]
   have htu1 : tu_1 = tu := by rw [htu_1, htu_get]
   subst htu1
@@ -254,7 +254,7 @@ theorem tdPlaceEdgeH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ}
   subst hx1
   sep_step -- lx := mem[pBagLen + x]
   have hlx' : lx = d.H.verts.card := by
-    rw [hlx, ← List.getD_eq_getElem _ 0 (by omega)]; exact hblx
+    rw [hlx, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblx
   subst hlx'
   sep_step -- px := pBag + x * B
   subst px

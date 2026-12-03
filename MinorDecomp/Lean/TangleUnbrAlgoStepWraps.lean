@@ -123,12 +123,12 @@ theorem connChipFrontWrap_meets {w : ℕ} {prog : Program} {f frontCurP : ℕ}
   sep_apply sbdAssn_open_front L S
   sep_apply sbd_desc_front L
   sep_apply hg_desc_front L.hgL
-  have h1 : L.descP + 1 < 2 ^ w := by have := hAd.descP; omega
-  have h2 : L.descP + 2 < 2 ^ w := by have := hAd.descP; omega
-  have h3 : L.descP + 3 < 2 ^ w := by have := hAd.descP; omega
-  have h12 : L.descP + 12 < 2 ^ w := by have := hAd.descP; omega
-  have h21 : L.descP + 21 < 2 ^ w := by have := hAd.descP; omega
-  have hhg4 : L.hgL.descP + 4 < 2 ^ w := by have := hAd.hgDescP; omega
+  have h1 : L.descP + 1 < 2 ^ w := by have := hAd.descP; wr_omega
+  have h2 : L.descP + 2 < 2 ^ w := by have := hAd.descP; wr_omega
+  have h3 : L.descP + 3 < 2 ^ w := by have := hAd.descP; wr_omega
+  have h12 : L.descP + 12 < 2 ^ w := by have := hAd.descP; wr_omega
+  have h21 : L.descP + 21 < 2 ^ w := by have := hAd.descP; wr_omega
+  have hhg4 : L.hgL.descP + 4 < 2 ^ w := by have := hAd.hgDescP; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
   have hna : L.nActiveP + S.capN < 2 ^ w := hAd.nActiveP
@@ -244,17 +244,17 @@ lemma connChipSeed_tank_split (base s kB r : ℕ) :
       Assn.list (base + 10 * slotW) (List.replicate outLen 0) *
       Assn.tank (base + 10 * slotW + outLen) workLen * Assn.gc := by
   dsimp only
-  set slotW := connChipSeedSlotWidth s kB r
-  set outLen := connChipSeedOutLen s kB r
-  set workLen := connChipSeedWorkLen s kB r
-  set T := 3 * (s + 1) ^ r
+  wr_set slotW := connChipSeedSlotWidth s kB r
+  wr_set outLen := connChipSeedOutLen s kB r
+  wr_set workLen := connChipSeedWorkLen s kB r
+  wr_set T := 3 * (s + 1) ^ r
   have h1 : 2 * T + 1 ≤ slotW := by
-    have hmul : 2 * T + 1 ≤ (r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by omega)
+    have hmul : 2 * T + 1 ≤ (r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
     dsimp only [T] at hmul
-    unfold slotW connChipSeedSlotWidth; omega
-  have h2 : kB + 1 ≤ slotW := by unfold slotW connChipSeedSlotWidth; omega
-  have h3 : 4 ≤ slotW := by unfold slotW connChipSeedSlotWidth; omega
-  have h4 : T + 1 ≤ slotW := by omega
+    unfold slotW connChipSeedSlotWidth; wr_omega
+  have h2 : kB + 1 ≤ slotW := by unfold slotW connChipSeedSlotWidth; wr_omega
+  have h3 : 4 ≤ slotW := by unfold slotW connChipSeedSlotWidth; wr_omega
+  have h4 : T + 1 ≤ slotW := by wr_omega
   have h10_eq : Assn.tank base (10 * slotW) =
       Assn.tank base slotW *
       Assn.tank (base + slotW) slotW *
@@ -303,12 +303,12 @@ lemma connChipSeed_tank_split (base s kB r : ℕ) :
   have b1 := tank_to_list_gc (base + slotW) (kB + 1) slotW h2
   have b2 := tank_to_list_gc (base + 2 * slotW) slotW slotW le_rfl
   have b3 := tank_to_list_gc (base + 3 * slotW) slotW slotW le_rfl
-  have b4 := tank_two_le_gc (base + 4 * slotW) slotW (by omega)
+  have b4 := tank_two_le_gc (base + 4 * slotW) slotW (by wr_omega)
   have b5 := tank_to_list_gc (base + 5 * slotW) slotW slotW le_rfl
   have b6 := tank_to_list_gc (base + 6 * slotW) 4 slotW h3
   have b7 := tank_to_list_gc (base + 7 * slotW) (T + 1) slotW h4
-  have b8 := tank_one_le_gc (base + 8 * slotW) slotW (by omega)
-  have b9 := tank_to_list_gc (base + 9 * slotW) 2 slotW (by omega)
+  have b8 := tank_one_le_gc (base + 8 * slotW) slotW (by wr_omega)
+  have b9 := tank_to_list_gc (base + 9 * slotW) 2 slotW (by wr_omega)
   have b10 := tank_to_list_gc (base + 10 * slotW) outLen outLen le_rfl
   have hmul :
       Assn.tank base slotW * Assn.tank (base + slotW) slotW * Assn.tank (base + 2 * slotW) slotW *
@@ -368,15 +368,15 @@ theorem connChipSeedWrap_meets {w : ℕ} {prog : Program} {f seedP : ℕ}
     Meets w prog f ((connChipSeedWrapSpec w).withCost fun x _ =>
       connChipSeedCost x.toSeedIn + 200) := by
   sep_enter x with hV hSeedE hRank hks hUnbr hEmLe hAddrs hBaseW hCntW hOutW hStrW
-  set slotW := connChipSeedSlotWidth x.s x.kB x.r
-  set outLen := connChipSeedOutLen x.s x.kB x.r
-  set workW := connChipSeedWorkW x.s x.kB x.r
-  set workLen := connChipSeedWorkLen x.s x.kB x.r
-  set stride := connChipSeedStride x.s x.kB x.r
-  set T := 3 * (x.s + 1) ^ x.r
+  wr_set slotW := connChipSeedSlotWidth x.s x.kB x.r
+  wr_set outLen := connChipSeedOutLen x.s x.kB x.r
+  wr_set workW := connChipSeedWorkW x.s x.kB x.r
+  wr_set workLen := connChipSeedWorkLen x.s x.kB x.r
+  wr_set stride := connChipSeedStride x.s x.kB x.r
+  wr_set T := 3 * (x.s + 1) ^ x.r
   -- Open `hgAssn` just enough to read `hdr := mem[descP]` and `total := mem[hdr + 2]`.
   sep_apply hgAssn_open_numEdges x.L x.S
-  have hhdr2 : x.L.hdrP + 2 < 2 ^ w := by have := hAddrs.2.1; omega
+  have hhdr2 : x.L.hdrP + 2 < 2 ^ w := by have := hAddrs.2.1; wr_omega
   sep_step -- hdr := mem[descP]
   sep_step -- total := mem[hdr + 2]
   sep_apply (hgAssn_open_numEdges x.L x.S).symm
@@ -396,17 +396,17 @@ theorem connChipSeedWrap_meets {w : ℕ} {prog : Program} {f seedP : ℕ}
   sep_apply hemA_eq
   -- Advance pointer arithmetic (12 pure steps + 1 store `mem[iP] := seed`).
   have hstr_eq : stride = 10 * slotW + outLen + workLen := rfl
-  have hfit1 : base + slotW < 2 ^ w := by omega
-  have hfit2 : base + slotW + slotW < 2 ^ w := by omega
-  have hfit3 : base + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit4 : base + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit5 : base + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit6 : base + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit7 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit8 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit9 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit10 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by omega
-  have hfit11 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + outLen < 2 ^ w := by omega
+  have hfit1 : base + slotW < 2 ^ w := by wr_omega
+  have hfit2 : base + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit3 : base + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit4 : base + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit5 : base + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit6 : base + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit7 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit8 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit9 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit10 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW < 2 ^ w := by wr_omega
+  have hfit11 : base + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + slotW + outLen < 2 ^ w := by wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step -- mem[iP] := seed
@@ -418,15 +418,15 @@ theorem connChipSeedWrap_meets {w : ℕ} {prog : Program} {f seedP : ℕ}
   -- Verify `x.toSeedIn.enum.toRec.Ok w`.
   have hRecOk : x.toSeedIn.enum.toRec.Ok w := by
     have h2T1 : 2 * T + 1 ≤ slotW := by
-      have hmul : 2 * T + 1 ≤ (x.r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by omega)
+      have hmul : 2 * T + 1 ≤ (x.r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
       dsimp only [T] at hmul
-      unfold slotW connChipSeedSlotWidth; omega
+      unfold slotW connChipSeedSlotWidth; wr_omega
     have hr2T : x.r * (1 + 2 * (3 * (x.s + 1) ^ x.r)) ≤ connChipSeedSlotWidth x.s x.kB x.r := by
       have hmul : x.r * (2 * (3 * (x.s + 1) ^ x.r) + 1) ≤ (x.r + 1) * (2 * (3 * (x.s + 1) ^ x.r) + 1) :=
         Nat.mul_le_mul_right _ (Nat.le_succ _)
       unfold connChipSeedSlotWidth
-      have hcomm : 1 + 2 * (3 * (x.s + 1) ^ x.r) = 2 * (3 * (x.s + 1) ^ x.r) + 1 := by omega
-      rw [hcomm]; omega
+      have hcomm : 1 + 2 * (3 * (x.s + 1) ^ x.r) = 2 * (3 * (x.s + 1) ^ x.r) + 1 := by wr_omega
+      rw [hcomm]; wr_omega
     have hlc := lcBound_le_pow x.S.toHGraph x.s x.kB [x.seed] []
     simp only [List.length_nil, Nat.sub_zero] at hlc
     have hlc_mul : lcBound x.S.toHGraph x.s x.kB [x.seed] [] * (T + 1) ≤ outLen :=
@@ -438,43 +438,43 @@ theorem connChipSeedWrap_meets {w : ℕ} {prog : Program} {f seedP : ℕ}
       hAddrs.toLcAddrs⟩
     all_goals simp only [ConnChipSeedWrapIn.toSeedIn, LcChipIn.toRec,
       List.length_singleton, List.length_nil, List.length_replicate, Nat.zero_add]
-    all_goals first | exact hr2T | exact hlc_mul | omega
+    all_goals first | exact hr2T | exact hlc_mul | wr_omega
   have h2T1 : 2 * T + 1 ≤ slotW := by
-    have hmul : 2 * T + 1 ≤ (x.r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by omega)
+    have hmul : 2 * T + 1 ≤ (x.r + 1) * (2 * T + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
     dsimp only [T] at hmul
-    unfold slotW connChipSeedSlotWidth; omega
-  have ha2 : base + 2 * slotW = vOutP := by omega
-  have ha3 : base + 3 * slotW = vOutP + slotW := by omega
-  have ha4 : base + 4 * slotW = hdrP := by omega
-  have ha5 : base + 5 * slotW = hdrP + slotW := by omega
-  have ha6 : base + 6 * slotW = mP := by omega
-  have ha7 : base + 7 * slotW = mP + slotW := by omega
-  have ha8 : base + 8 * slotW = posP := by omega
-  have ha9 : base + 9 * slotW = posP + slotW := by omega
-  have ha10 : base + 10 * slotW = outP := by omega
+    unfold slotW connChipSeedSlotWidth; wr_omega
+  have ha2 : base + 2 * slotW = vOutP := by wr_omega
+  have ha3 : base + 3 * slotW = vOutP + slotW := by wr_omega
+  have ha4 : base + 4 * slotW = hdrP := by wr_omega
+  have ha5 : base + 5 * slotW = hdrP + slotW := by wr_omega
+  have ha6 : base + 6 * slotW = mP := by wr_omega
+  have ha7 : base + 7 * slotW = mP + slotW := by wr_omega
+  have ha8 : base + 8 * slotW = posP := by wr_omega
+  have ha9 : base + 9 * slotW = posP + slotW := by wr_omega
+  have ha10 : base + 10 * slotW = outP := by wr_omega
   have hwork_eq : Assn.tank (base + 10 * slotW + outLen) workLen =
       Assn.tank (outP + outLen)
         (24 * x.toSeedIn.W * chipTreeMaxNodes (x.toSeedIn.enum.s + 1) (x.toSeedIn.enum.kB + 1)) := by
-    congr 1; omega
+    congr 1; wr_omega
   have hsf1 : outP + outLen +
       24 * x.toSeedIn.W * chipTreeMaxNodes (x.toSeedIn.enum.s + 1) (x.toSeedIn.enum.kB + 1) + 2 < 2 ^ w := by
-    change outP + outLen + workLen + 2 < 2 ^ w; omega
+    change outP + outLen + workLen + 2 < 2 ^ w; wr_omega
   have hsf2 : outP + x.toSeedIn.enum.orest.length < 2 ^ w := by
-    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; omega
+    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; wr_omega
   have hsf3 : base + (x.toSeedIn.enum.I.length + x.toSeedIn.enum.irest.length) < 2 ^ w := by
     simp only [ConnChipSeedWrapIn.toSeedIn, List.length_singleton, List.length_replicate]
-    change base + (1 + 2 * T) < 2 ^ w; omega
+    change base + (1 + 2 * T) < 2 ^ w; wr_omega
   have hsf4 : base + slotW + (x.toSeedIn.enum.X.length + x.toSeedIn.enum.xrest.length) < 2 ^ w := by
     simp only [ConnChipSeedWrapIn.toSeedIn, List.length_nil, List.length_replicate]
-    have : x.kB + 1 ≤ slotW := by unfold slotW connChipSeedSlotWidth; omega
-    omega
+    have : x.kB + 1 ≤ slotW := by unfold slotW connChipSeedSlotWidth; wr_omega
+    wr_omega
   have hsf5 : vOutP + x.toSeedIn.enum.vOut.length < 2 ^ w := by
-    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; omega
+    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; wr_omega
   have hsf6 : vOutP + slotW + x.toSeedIn.enum.bdOut.length < 2 ^ w := by
-    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; omega
+    simp only [ConnChipSeedWrapIn.toSeedIn, List.length_replicate]; wr_omega
   have hsf7 : mP + slotW + (x.toSeedIn.enum.p * (x.toSeedIn.enum.s + 1) ^ x.toSeedIn.enum.r + 1) < 2 ^ w := by
     simp only [ConnChipSeedWrapIn.toSeedIn]
-    change mP + slotW + (T + 1) < 2 ^ w; omega
+    change mP + slotW + (T + 1) < 2 ^ w; wr_omega
   sep_apply (congrArg (fun p => Assn.list p (List.replicate slotW 0)) ha2)
   sep_apply (congrArg (fun p => Assn.list p (List.replicate slotW 0)) ha3)
   sep_apply (congrArg (fun p => (p ↦ 0) * (p + 1 ↦ 0)) ha4)
@@ -485,6 +485,10 @@ theorem connChipSeedWrap_meets {w : ℕ} {prog : Program} {f seedP : ℕ}
   sep_apply (congrArg (fun p => Assn.list p (List.replicate 2 0)) ha9)
   sep_apply (congrArg (fun p => Assn.list p (List.replicate outLen 0)) ha10)
   sep_apply hwork_eq
+  -- facts needed for the `seedP` call under `toSeedIn`
+  have htot_seed : total = x.toSeedIn.enum.S.numEdges := by assumption
+  have hks_seed : x.toSeedIn.enum.kB + 1 ≤ x.toSeedIn.enum.s := hks
+  have hcnt_seed : cntP + (x.toSeedIn.enum.s + 1 + 1) < 2 ^ w := hCntW
   sep_step from x.toSeedIn with h_emA h_em h_cnt h_out hbit hno hyes
   try simp only [List.getElem!_eq_getElem?_getD, List.getElem?_cons_succ,
     List.getElem?_cons_zero, Option.getD_some] at h_emA h_em h_cnt h_out

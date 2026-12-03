@@ -39,27 +39,27 @@ chords of the kept cells as moved by the peel. -/
 theorem letterChildCyl_encode_eq {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs P)
     (hmq : 0 + 3 * n = 3 * n) {Z₂ : Finset ℕ} {side : ℕ → Option (Fin κ.openings)}
     (o : Fin κ.openings)
-    (X Y : (d.sph o).L107SphereChildData 0 (3 * n) (by omega)
+    (X Y : (d.sph o).L107SphereChildData 0 (3 * n) (by wr_omega)
       (setList S.graph.n (d.ctrV 0 Z₂ side o)) (setList S.graph.m (d.ctrE 0 Z₂ side o)) (d.rev o)
       (l107ChildSetList S.graph.n (d.holeV 0 Z₂ side o))
       (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o))
       (l107ChildTracedMap (l107ChildSetList S.graph.n (d.holeV 0 Z₂ side o))
-        (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o)) ((d.sph o).l107PeelMap 0 (by omega))
-        ((d.sph o).l107PeelOuterF 0 (by omega)).1
-        ⟨(d.sph o).l107PeelCtrPorts 0 (by omega), setList S.graph.n (d.ctrV 0 Z₂ side o),
-          setList S.graph.m (d.ctrE 0 Z₂ side o), ((d.sph o).l107PeelCenterF 0 (by omega)).1⟩
-        ((d.sph o).l107PeelOrdCells 0 (by omega)) ((d.sph o).l107PeelIsInt 0 (by omega))
-        ((d.sph o).l107PeelOrdCells_face_lt 0 (by omega)))) :
+        (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o)) ((d.sph o).l107PeelMap 0 (by wr_omega))
+        ((d.sph o).l107PeelOuterF 0 (by wr_omega)).1
+        ⟨(d.sph o).l107PeelCtrPorts 0 (by wr_omega), setList S.graph.n (d.ctrV 0 Z₂ side o),
+          setList S.graph.m (d.ctrE 0 Z₂ side o), ((d.sph o).l107PeelCenterF 0 (by wr_omega)).1⟩
+        ((d.sph o).l107PeelOrdCells 0 (by wr_omega)) ((d.sph o).l107PeelIsInt 0 (by wr_omega))
+        ((d.sph o).l107PeelOrdCells_face_lt 0 (by wr_omega)))) :
     encodeCylinder X.ch.T_c X.ch.hR_c X.ch.arcChoice_c X.ch.hN_c (d.childRay hP hmq X.ch) =
       encodeCylinder Y.ch.T_c Y.ch.hR_c Y.ch.arcChoice_c Y.ch.hN_c (d.childRay hP hmq Y.ch) := by
   classical
   have hm0 : 0 ≤ 3 * n := Nat.zero_le _
   let survKs := (d.sph o).l107PeelSurvKs 0
-  let Ds : List Cycle := List.ofFn fun i : Fin (3 * n) => (d.sph o).D ⟨i.1, by omega⟩
+  let Ds : List Cycle := List.ofFn fun i : Fin (3 * n) => (d.sph o).D ⟨i.1, by wr_omega⟩
   let coreE : List (List ℕ) := List.ofFn fun i : Fin (3 * n) =>
     List.ofFn fun e : Fin S.graph.m =>
       if ∃ k : Fin (d.sph o).cells.length, onChosenSide (d.sph o).M.toMap
-          ((d.sph o).Γ ⟨i.1, by omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
+          ((d.sph o).Γ ⟨i.1, by wr_omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
           e.1 ∈ (d.sph o).cells[k].edges then 1 else 0
   let ordFaceAs : List ℕ := List.ofFn fun j : Fin survKs.length =>
     ((d.sph o).l107PeelOtn 0 hm0 ((d.sph o).refs survKs[j]).faceA).1
@@ -69,13 +69,13 @@ theorem letterChildCyl_encode_eq {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs 
     if h : j < survKs.length then
       ((d.sph o).l107PeelOtn 0 hm0 (((d.sph o).refs survKs[j]).chord a b)).1
     else 0
-  have hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by omega⟩ := by
+  have hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by wr_omega⟩ := by
     intro i
     rw [List.getD_eq_getElem _ _ (by simp [Ds])]
     simp only [Ds, List.getElem_ofFn]
   have hcoreE : ∀ i : Fin (3 * n), ∀ e < S.graph.m, (coreE.getD i.1 []).getD e 0 = 1 ↔
       ∃ k : Fin (d.sph o).cells.length, onChosenSide (d.sph o).M.toMap
-        ((d.sph o).Γ ⟨i.1, by omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
+        ((d.sph o).Γ ⟨i.1, by wr_omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
         e ∈ (d.sph o).cells[k].edges := by
     intro i e he
     rw [List.getD_eq_getElem coreE [] (by simp [coreE])]

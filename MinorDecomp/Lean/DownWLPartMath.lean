@@ -55,7 +55,7 @@ lemma pwFlag_append_perm {p F : List ℕ} (hF : F.length = p.length) :
     congr 1
   rw [h2]
   have h3 := h.map Prod.fst
-  rwa [List.map_fst_zip (by omega)] at h3
+  rwa [List.map_fst_zip (by wr_omega)] at h3
 
 private lemma mem_map_fst_filter {p F : List ℕ} (hF : F.length = p.length)
     (P : ℕ → Prop) [DecidablePred P] (x : ℕ) :
@@ -65,13 +65,13 @@ private lemma mem_map_fst_filter {p F : List ℕ} (hF : F.length = p.length)
   constructor
   · rintro ⟨⟨a, b⟩, ⟨hab, hP⟩, rfl⟩
     obtain ⟨i, hi, hq⟩ := List.getElem_of_mem hab
-    have hi' : i < p.length := by rw [List.length_zip] at hi; omega
+    have hi' : i < p.length := by rw [List.length_zip] at hi; wr_omega
     refine ⟨i, hi', ?_, ?_⟩
     · have := congrArg Prod.fst hq; simpa using this
     · have := congrArg Prod.snd hq; simp at this; rw [this]; exact hP
   · rintro ⟨i, hi, rfl, hP⟩
     refine ⟨(p[i], F[i]'(hF ▸ hi)), ⟨?_, hP⟩, rfl⟩
-    have hi2 : i < (p.zip F).length := by rw [List.length_zip]; omega
+    have hi2 : i < (p.zip F).length := by rw [List.length_zip]; wr_omega
     have : (p.zip F)[i]'hi2 = (p[i], F[i]'(hF ▸ hi)) := by simp
     rw [← this]; exact List.getElem_mem _
 
@@ -96,10 +96,10 @@ lemma pwUnflag_toFinset {p F : List ℕ} (hF : F.length = p.length) (hnd : p.Nod
 
 /-- `2^a + 2^b ≤ 2^c` when `a < c` and `b < c`. -/
 lemma two_pow_add_le {a b c : ℕ} (ha : a < c) (hb : b < c) : 2 ^ a + 2 ^ b ≤ 2 ^ c := by
-  obtain ⟨d, rfl⟩ : ∃ d, c = d + 1 := ⟨c - 1, by omega⟩
-  have h1 : 2 ^ a ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by omega)
-  have h2 : 2 ^ b ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by omega)
-  rw [pow_succ]; omega
+  obtain ⟨d, rfl⟩ : ∃ d, c = d + 1 := ⟨c - 1, by wr_omega⟩
+  have h1 : 2 ^ a ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+  have h2 : 2 ^ b ≤ 2 ^ d := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+  rw [pow_succ]; wr_omega
 
 /-- The weight `∑ 2^{λ(C)}` of a list of parts. -/
 @[expose] def pwWeight (G : HGraph ℕ ℕ) (Q : List (List ℕ)) : ℕ :=
@@ -120,7 +120,7 @@ lemma length_le_pwWeight (Q : List (List ℕ)) : Q.length ≤ pwWeight G Q := by
   | cons C Q ih =>
     rw [pwWeight_cons, List.length_cons]
     have := Nat.one_le_two_pow (n := G.lam C.toFinset)
-    omega
+    wr_omega
 
 /-- The number of parts of order at least `kk`. -/
 @[expose] def pwBig (G : HGraph ℕ ℕ) (kk : ℕ) (Q : List (List ℕ)) : ℕ :=
@@ -134,7 +134,7 @@ lemma pwBig_cons (kk : ℕ) (C : List ℕ) (Q : List (List ℕ)) :
     pwBig G kk (C :: Q) = (if kk ≤ G.lam C.toFinset then 1 else 0) + pwBig G kk Q := by
   unfold pwBig
   by_cases h : kk ≤ G.lam C.toFinset
-  · simp [h]; omega
+  · simp [h]; wr_omega
   · simp [h]
 
 /-- **The invariant of Lemma 9.6.** The parts `D` (found `kk`-well-linked) and `P` (still to
@@ -198,10 +198,10 @@ lemma PwInv.split {kk : ℕ} {A C B₁ B₂ : List ℕ} {D P : List (List ℕ)}
       rintro B rfl hp (rfl | rfl)
       · have : B₂.toFinset = C.toFinset := by
           ext x; simpa using hp.mem_iff (a := x)
-        rw [this] at h₂; omega
+        rw [this] at h₂; wr_omega
       · have : B₁.toFinset = C.toFinset := by
           ext x; simpa using hp.mem_iff (a := x)
-        rw [this] at h₁; omega
+        rw [this] at h₁; wr_omega
     rcases List.mem_append.mp hX with h | h
     · exact hI.ne X (List.mem_append_left _ h)
     · rcases List.mem_cons.mp h with rfl | h
@@ -215,7 +215,7 @@ lemma PwInv.split {kk : ℕ} {A C B₁ B₂ : List ℕ} {D P : List (List ℕ)}
     rw [pwWeight_append, pwWeight_cons] at h
     rw [pwWeight_append, pwWeight_cons, pwWeight_cons]
     have := two_pow_add_le h₁ h₂
-    omega
+    wr_omega
   link := by
     have hC := hI.link C (by simp)
     intro X hX
@@ -230,7 +230,7 @@ lemma PwInv.split {kk : ℕ} {A C B₁ B₂ : List ℕ} {D P : List (List ℕ)}
     have h := hI.one
     rw [pwBig_append, pwBig_cons] at h
     rw [pwBig_append, pwBig_cons, pwBig_cons]
-    split_ifs at h ⊢ <;> omega
+    split_ifs at h ⊢ <;> wr_omega
 
 /-- The number of tests left: each test moves a part to `D` or splits one, and both lower it. -/
 def pwMeasure (G : HGraph ℕ ℕ) (A : List ℕ) (D P : List (List ℕ)) : ℕ :=
@@ -243,7 +243,7 @@ lemma PwInv.measure_done {kk : ℕ} {A C : List ℕ} {D P : List (List ℕ)}
   simp only [List.length_append, List.length_cons] at this
   unfold pwMeasure
   simp only [List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 lemma PwInv.measure_split {kk : ℕ} {A C B₁ B₂ : List ℕ} {D P : List (List ℕ)}
     (hI' : PwInv G kk A D (B₁ :: B₂ :: P)) :
@@ -252,7 +252,7 @@ lemma PwInv.measure_split {kk : ℕ} {A C B₁ B₂ : List ℕ} {D P : List (Lis
   simp only [List.length_append, List.length_cons] at this
   unfold pwMeasure
   simp only [List.length_cons]
-  omega
+  wr_omega
 
 /-- While a part is left to test, the measure is positive. -/
 lemma PwInv.measure_pos {kk : ℕ} {A C : List ℕ} {D P : List (List ℕ)}
@@ -262,7 +262,7 @@ lemma PwInv.measure_pos {kk : ℕ} {A C : List ℕ} {D P : List (List ℕ)}
   simp only [List.length_append, List.length_cons] at this
   unfold pwMeasure
   simp only [List.length_cons]
-  omega
+  wr_omega
 
 /-- At the start, at most `2^{λ(A)+1}` tests are left. -/
 lemma pwMeasure_init (A : List ℕ) : pwMeasure G A [] [A] < 2 * 2 ^ G.lam A.toFinset := by

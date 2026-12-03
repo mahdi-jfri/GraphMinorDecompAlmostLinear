@@ -93,9 +93,9 @@ lemma IsClosedSet.isKWellLinked_of_union_out {G : HGraph V E} {R : Set E}
   have e1 := hR.lam_union_out hX
   have e2 := hR.lam_union_out hB₁
   rcases h _ _ hu' hd' with h1 | h1 | ⟨h1, h2⟩
-  · left; omega
-  · right; left; omega
-  · right; right; exact ⟨by omega, h2⟩
+  · left; wr_omega
+  · right; left; wr_omega
+  · right; right; exact ⟨by wr_omega, h2⟩
 
 /-- A linked set stays linked into any set between its two ends. -/
 lemma IsLinkedInto.mono_inner {G : HGraph V E} {A B Y : Finset E} (h : G.IsLinkedInto B A)
@@ -119,7 +119,7 @@ lemma IsClosedSet.linkedInto_compl_inter {G : HGraph V E} {R : Set E} (hR : G.Is
   have h2 := hR.lam_inter_le X
   have h3 := hR.lam_inter_le Y
   rw [lam_compl] at h1 ⊢
-  omega
+  wr_omega
 
 end HGraph
 
@@ -199,7 +199,7 @@ lemma KpInv.init (hR : G.IsClosedSet R) {s k M : ℕ} {A : List ℕ} (hAn : A.No
     simpa [kpLast] using h
   one := by
     simp only [pwBig, List.filter_nil, List.length_nil, zero_add]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- **Case 1 of Lemma 10.1**. Lemma 7.4 on `A' = A ∪ C₁ ∪ … ∪ C_h` returns a
 set `B` (`KwSplit`), and `B'` lists the hyperedges of `B` in `R`, with at most `M` of them. Then
@@ -210,7 +210,7 @@ theorem KpInv.split (hR : G.IsClosedSet R) {s k M : ℕ} {A : List ℕ} {Cs : Li
     (hB' : B'.toFinset = B ∩ G.edgesIn R) (hM : B'.length ≤ M) :
     KpInv G R s k M A (Cs ++ [B']) := by
   obtain ⟨hBc, hBV, hl1, hl2, hlk, hL1, hL2⟩ := hB
-  set A' := (A ++ Cs.flatten).toFinset with hA'
+  wr_set A' := (A ++ Cs.flatten).toFinset with hA'
   have hA'R : A' ⊆ G.edgesIn R := kp_sub hA hI.sub
   have hlast := kpLast_lam hR hA hI.sub
   -- the new class and the new last class
@@ -247,13 +247,13 @@ theorem KpInv.split (hR : G.IsClosedSet R) {s k M : ℕ} {A : List ℕ} {Cs : Li
     rintro rfl
     have : kpLast G R A (Cs ++ [[]]) = kpLast G R A Cs := by
       rw [hlastsplit]; simp
-    rw [this] at hl2'; omega
+    rw [this] at hl2'; wr_omega
   have hnewne : (kpLast G R A (Cs ++ [B'])).Nonempty := by
     rw [nonempty_iff_ne_empty]
     intro h0
     rw [hlastsplit, sdiff_eq_empty_iff_subset] at h0
     have : kpLast G R A Cs = B'.toFinset := Subset.antisymm h0 hB'last
-    rw [this] at hlastC; omega
+    rw [this] at hlastC; wr_omega
   -- the complement of the old last class sits between `A'` and the complements
   have hA'G : A' ⊆ G.edges := hA'R.trans (edgesIn_subset _ _)
   have hcl := compl_kpLast (G := G) (R := R) hA hI.sub
@@ -298,7 +298,7 @@ theorem KpInv.split (hR : G.IsClosedSet R) {s k M : ℕ} {A : List ℕ} {Cs : Li
     rw [h2]
     have := two_pow_add_le hl1' hl2'
     rw [← hlastC] at this
-    omega
+    wr_omega
   · -- link
     intro C hC
     rcases List.mem_append.mp hC with h | h
@@ -319,7 +319,7 @@ theorem KpInv.split (hR : G.IsClosedSet R) {s k M : ℕ} {A : List ℕ} {Cs : Li
     have hk1 : G.lam B'.toFinset ≤ G.lam B := by rw [hB']; exact hR.lam_inter_le B
     have hk2 : G.lam (kpLast G R A (Cs ++ [B'])) ≤ G.lam (G.compl A' \ B) := by
       rw [hnewLast]; exact hR.lam_inter_le _
-    split_ifs at h ⊢ <;> omega
+    split_ifs at h ⊢ <;> wr_omega
 
 /-- **The end of Case 1**: when Lemma 7.4 finds the complement of `A ∪ C₁ ∪ … ∪ C_h`
 `k`-well-linked, the last class is `k`-well-linked. -/
@@ -393,7 +393,7 @@ theorem KpInv.refine {s k M : ℕ} {A : List ℕ} {Es Cs Ds : List (List ℕ)} {
     rw [hlast]
     rw [pwWeight_append, pwWeight_cons] at h
     rw [pwWeight_append, pwWeight_append]
-    omega
+    wr_omega
   · intro X hX
     rcases hmem X hX with h | h
     · exact hI.link X h
@@ -410,13 +410,13 @@ theorem KpInv.refine {s k M : ℕ} {A : List ℕ} {Es Cs Ds : List (List ℕ)} {
       intro D hD
       have := hlam D hD
       simp only [decide_eq_true_eq, not_le]
-      omega
+      wr_omega
     by_cases hC : k ≤ G.lam C.toFinset
     · rw [ite_eq_left hC] at h
-      split_ifs at h ⊢ <;> omega
-    · have := hsmall (by omega)
+      split_ifs at h ⊢ <;> wr_omega
+    · have := hsmall (by wr_omega)
       rw [ite_eq_right hC] at h
-      split_ifs at h ⊢ <;> omega
+      split_ifs at h ⊢ <;> wr_omega
 
 /-- A list of non-empty lists has at most as many lists as entries. -/
 lemma kp_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C ≠ []) :
@@ -427,6 +427,6 @@ lemma kp_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C ≠ []) :
     simp only [List.length_cons, List.flatten_cons, List.length_append]
     have h1 : 0 < C.length := List.length_pos_iff.mpr (hne C (List.mem_cons_self ..))
     have h2 := ih fun C' hC' => hne C' (List.mem_cons_of_mem _ hC')
-    omega
+    wr_omega
 
 end MinorDecomp

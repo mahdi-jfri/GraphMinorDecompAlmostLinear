@@ -140,9 +140,9 @@ theorem bagQueryExecAuto_meets {w lv le nV nE k : ℕ} (φ : Formula lv le 0 0 n
   sep_enter x with hnT_pos hvn_len hen_len htop hvert_pos hedge_pos
     htbl_fit hdp_fit htgt_fit hval_fit hvn_fit hen_fit hout_fit
     hσ_w hdt_w hQ_w hnTQ_w hnT_w hn_w hm_w hnvne_w hwb_w hw55
-  set σ := treeAlphabetSize k lv le
-  set A := queryDTA k φ
-  set deltaLen := σ * (2 ^ (nV + nE) * A.numStates * A.numStates)
+  wr_set σ := treeAlphabetSize k lv le
+  wr_set A := queryDTA k φ
+  wr_set deltaLen := σ * (2 ^ (nV + nE) * A.numStates * A.numStates)
   have hQ_pos : 0 < A.numStates := Fin.pos A.init
   have hdt_len : (deltaTableList A).length = deltaLen := length_deltaTableList A
   have hacc_len : (acceptTableList A).length = A.numStates := length_acceptTableList A
@@ -150,7 +150,7 @@ theorem bagQueryExecAuto_meets {w lv le nV nE k : ℕ} (φ : Formula lv le 0 0 n
   have hdp_valid : DpTableValid A x.AT dpS := by assumption
   have hdpS_len : dpS.length = (x.nT + 1) * A.numStates := hdp_valid.1
   have hQ_le_dpS : A.numStates ≤ dpS.length := by
-    rw [hdpS_len]; exact Nat.le_mul_of_pos_left _ (by omega)
+    rw [hdpS_len]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
   sep_step from (dpS, acceptTableList A) -- findP
   have hqAcc_le : qAcc ≤ A.numStates := by assumption
   have hqAcc_hit : qAcc < A.numStates → 0 < dpS.getD qAcc 0 ∧ 0 < (acceptTableList A).getD qAcc 0 := by assumption
@@ -164,7 +164,7 @@ theorem bagQueryExecAuto_meets {w lv le nV nE k : ℕ} (φ : Formula lv le 0 0 n
     exact h1.trans (Assn.le_mul_gc _)
   sep_step -- if qAcc < Q
   · -- Hit branch (`qAcc < Q`)
-    have hqAcc_lt : qAcc < A.numStates := by omega
+    have hqAcc_lt : qAcc < A.numStates := by wr_omega
     obtain ⟨hdp_reach, hacc_pos⟩ := hqAcc_hit hqAcc_lt
     sep_step from (⟨x.nT, qAcc, x.tLabel, x.tLeft, x.tRight, x.tOrder, dpS, x.B.tree, x.AT⟩ : RecoverTopDownInput A) -- recP
     have hct_len : target.length = x.nT := by assumption
@@ -219,11 +219,11 @@ theorem bagQueryExecAuto_meets {w lv le nV nE k : ℕ} (φ : Formula lv le 0 0 n
       unfold bagQueryExecAutoCost; dsimp only [A]; push_cast; ring
     sep_run
   · -- Miss branch (`qAcc = Q`)
-    have hqAcc_eq : qAcc = A.numStates := by omega
+    have hqAcc_eq : qAcc = A.numStates := by wr_omega
     have hmiss : ¬ ∃ A_wit : Assignment nV nE, φ.Satisfies x.L A_wit := by
       intro hex
       obtain ⟨W, hacc⟩ := (queryDTA_exists_iff x.B.toValidTreeEncoding φ).mpr hex
-      set q := A.run (x.B.tree.tag W)
+      wr_set q := A.run (x.B.tree.tag W)
       have hacc_q : 0 < (acceptTableList A).getD q.1 0 := by
         rw [List.getD_eq_getElem _ _ (by rw [length_acceptTableList]; exact q.2),
           getElem_acceptTableList A q]
@@ -255,7 +255,7 @@ theorem bagQueryExecAuto_meets {w lv le nV nE k : ℕ} (φ : Formula lv le 0 0 n
           ((90 * (2 ^ (nV + nE) * A.numStates * A.numStates) + 140) * x.nT + 60) +
           (70 * A.numStates + 40) +
           ((130 * (2 ^ (nV + nE) * A.numStates * A.numStates) + 150) * x.nT + 60) +
-          decodeSetsCost nV nE x.L.graph.n x.L.graph.m + 50 := by omega
+          decodeSetsCost nV nE x.L.graph.n x.L.graph.m + 50 := by wr_omega
       exact_mod_cast hnat
     sep_run
 

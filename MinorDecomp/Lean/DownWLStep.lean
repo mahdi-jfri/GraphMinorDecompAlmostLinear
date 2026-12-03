@@ -192,12 +192,12 @@ theorem dwStep_meets {w : ℕ} {p : Program} {f psKidsP kidsP case3P : ℕ}
     have hint' : S.nIsLeaf.getD (q.getD i 0) 0 = 0 := by assumption
     have hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0 := by rw [← hyl]; exact hint'
     have hTs := hI.turnSizes hP hi hint
-    have hKC := hI.kidsCtx hP hC hR hi hint (tcLen := tc.length) (by omega)
+    have hKC := hI.kidsCtx hP hC hR hi hint (tcLen := tc.length) (by wr_omega)
     have hpsl : ps.length = S.capN := by rw [hI.ps_len, hI.capN]
     have hpsP' : psP + S.capN < 2 ^ w := by rw [hI.capN]; exact hpsP
     have hdegB : (S.nodeHalfEdges (q.getD i 0)).length ≤ B.length := by
       have := hTs.deg; have := hC.budget hi; have := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
-      have := le_dwE k (saF S0 (q.getD i 0)); omega
+      have := le_dwE k (saF S0 (q.getD i 0)); wr_omega
     sep_apply (sbdAssn_unfold L S)
     sep_apply (sbdNodeAssn_unfold L S)
     sep_apply (sbdEdgeAssn_unfold L S)
@@ -212,8 +212,8 @@ theorem dwStep_meets {w : ℕ} {p : Program} {f psKidsP kidsP case3P : ℕ}
     have hkB : (S.psKids (q.getD i 0) ps).length ≤ B_1.length := by
       have := hTs.kids_len; have := hC.budget hi
       have := dwE_le_dwStepCost k (saF S0 (q.getD i 0)); have := le_dwE k (saF S0 (q.getD i 0))
-      omega
-    have hbufP1 : bufP + B_1.length < 2 ^ w := by omega
+      wr_omega
+    have hbufP1 : bufP + B_1.length < 2 ^ w := by wr_omega
     have htcP1 : tcP + tc.length < 2 ^ w := htcP
     sep_step
     sep_step from (⟨G, L, S, q.getD i 0, S.psKids (q.getD i 0) ps, tc, B_1⟩ : DwKidsLoopIn)
@@ -251,13 +251,13 @@ theorem dwStep_meets {w : ℕ} {p : Program} {f psKidsP kidsP case3P : ℕ}
         rw [← dwSum_take S0 k hi]; exact hTk
       have hpsl1 : ps.length = S'.capN := by rw [hI.ps_len, hM.capN]
       have hbw : dwBlkWords (2 * 2 ^ (2 * k)) (2 * k) (dwE k (saF S0 (q.getD i 0))) ≤ R := by
-        unfold dwBlkWords; omega
+        unfold dwBlkWords; wr_omega
       have hwE : dwE k (saF S0 (q.getD i 0)) +
           dwBlkWords (2 * 2 ^ (2 * k)) (2 * k) (dwE k (saF S0 (q.getD i 0))) + 23 < 2 ^ w := by
-        unfold dwBlkWords; have := hC.wM; omega
+        unfold dwBlkWords; have := hC.wM; wr_omega
       have n1 := hZ.n_le; have n2 := hZ.e_le; have n3 := hZ.deg_le
       have htc1' : 2 * lsSumInc S'.hg.toHGraph (S'.childArena (q.getD i 0)) ≤ tc'.length := by
-        rw [htc1]; omega
+        rw [htc1]; wr_omega
       have hpsP1 : psP + S'.capN < 2 ^ w := by rw [hM.capN]; exact hpsP
       have htcP2 : tcP + tc'.length < 2 ^ w := by rw [htc1]; exact htcP
       have hadh1 : ∀ hV : S'.Valid G, hV.toSBD.adhSize ≤ 2 * k := hM.adh
@@ -279,7 +279,7 @@ theorem dwStep_meets {w : ℕ} {p : Program} {f psKidsP kidsP case3P : ℕ}
         ‹2 ≤ D.length → _ = _› ‹D.length ≤ 1 → _ = _›
       have hpsl' : ps'.length = ps.length := by
         rcases Nat.lt_or_ge D.length 2 with h2 | h2
-        · rw [‹D.length ≤ 1 → ps' = ps› (by omega)]
+        · rw [‹D.length ≤ 1 → ps' = ps› (by wr_omega)]
         · rw [‹2 ≤ D.length → ps' = _› h2, List.length_set]
       sep_run
       all_goals exact fun _ => hInv

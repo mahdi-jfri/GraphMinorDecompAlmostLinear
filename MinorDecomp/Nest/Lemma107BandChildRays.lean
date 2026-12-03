@@ -53,7 +53,7 @@ variable {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Rendition} {T : Traced
 /-- The child cylinder of opening `o` for an assignment (`BandSphereData.childOf`). -/
 abbrev ChildOf {m q : ℕ} (hmq : m + q = 3 * n) (Z₂ : Finset ℕ)
     (side : ℕ → Option (Fin κ.openings)) (o : Fin κ.openings) :=
-  (d.sph o).SphereChild m q (by omega) (setList S.graph.n (d.ctrV m Z₂ side o))
+  (d.sph o).SphereChild m q (by wr_omega) (setList S.graph.n (d.ctrV m Z₂ side o))
     (setList S.graph.m (d.ctrE m Z₂ side o)) (d.rev o)
 
 /-- The nodes where the gap radial paths of `o` leave the top cycle are terminals of the vortex
@@ -66,8 +66,8 @@ theorem join_ports (o : Fin κ.openings) :
   obtain ⟨h1, h2⟩ := d.join_lt_cut o k
   have he := d.enter_le o k
   refine ⟨?_, (d.join_last o k).1, (d.join_last o k).2.2.1⟩
-  rw [Path.mem_subpath_verts_iff (by omega) h2]
-  exact ⟨d.join o k, he, h1.le, by omega, (List.getD_eq_getElem _ _ (by omega)).symm⟩
+  rw [Path.mem_subpath_verts_iff (by wr_omega) h2]
+  exact ⟨d.join o k, he, h1.le, by wr_omega, (List.getD_eq_getElem _ _ (by wr_omega)).symm⟩
 
 section Child
 
@@ -99,15 +99,15 @@ theorem site_topList {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) {u :
 include hA in
 /-- **The child cycles are the level cycles `D_{m+1}, …, D_{3n}`** (`BandChildren.rings`). -/
 theorem child_rings {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin q) :
-    (∀ w, w ∈ ((d.sph o).D ⟨m + k.1, by have := k.2; omega⟩).verts ↔
+    (∀ w, w ∈ ((d.sph o).D ⟨m + k.1, by have := k.2; wr_omega⟩).verts ↔
       ∃ v ∈ (ch.C_c k).verts, ch.emb.vEmb v = w) ∧
-    ∀ e, e ∈ ((d.sph o).D ⟨m + k.1, by have := k.2; omega⟩).edges ↔
+    ∀ e, e ∈ ((d.sph o).D ⟨m + k.1, by have := k.2; wr_omega⟩).edges ↔
       ∃ j ∈ (ch.C_c k).edges, ch.emb.eEmb j = e := by
-  have hl : (⟨m + k.1, by have := k.2; omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
+  have hl : (⟨m + k.1, by have := k.2; wr_omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
     show m + k.1 < 3 * n + 1
     have := k.2
-    omega
-  have hml : m ≤ (⟨m + k.1, by have := k.2; omega⟩ : Fin (3 * n + 2)).1 := Nat.le_add_right _ _
+    wr_omega
+  have hml : m ≤ (⟨m + k.1, by have := k.2; wr_omega⟩ : Fin (3 * n + 2)).1 := Nat.le_add_right _ _
   rw [ch.hCc_eq k]
   refine ⟨fun w => ⟨fun hw => ?_, ?_⟩, fun e => ⟨fun he => ?_, ?_⟩⟩
   · have hH := (d.childOf_verts hmq hA ch w).mpr (d.D_holeV hml hl hw)
@@ -129,28 +129,28 @@ include hA in
 /-- **The closed inner graph of the last child cycle lies in the closed inside of level `3n - 1`
 or in the region** (`BandChildren.inner_enclose`). -/
 theorem child_enclose (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) :
-    (∀ v ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩).verts,
-      ch.emb.vEmb v ∈ (d.sph o).insideV ⟨3 * n - 1, by omega⟩ ∪ d.regV m) ∧
-    ∀ e ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩).edges,
-      ch.emb.eEmb e ∈ (d.sph o).insideE ⟨3 * n - 1, by omega⟩ ∪ d.regE m := by
-  have hidx : (⟨m + (⟨q - 1, by omega⟩ : Fin q).1, by omega⟩ : Fin (3 * n + 2)) =
-      ⟨3 * n - 1, by omega⟩ := Fin.ext (by simp only; omega)
-  have hl : (⟨3 * n - 1, by omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
+    (∀ v ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩).verts,
+      ch.emb.vEmb v ∈ (d.sph o).insideV ⟨3 * n - 1, by wr_omega⟩ ∪ d.regV m) ∧
+    ∀ e ∈ (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩).edges,
+      ch.emb.eEmb e ∈ (d.sph o).insideE ⟨3 * n - 1, by wr_omega⟩ ∪ d.regE m := by
+  have hidx : (⟨m + (⟨q - 1, by wr_omega⟩ : Fin q).1, by wr_omega⟩ : Fin (3 * n + 2)) =
+      ⟨3 * n - 1, by wr_omega⟩ := Fin.ext (by simp only; wr_omega)
+  have hl : (⟨3 * n - 1, by wr_omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
     show 3 * n - 1 < 3 * n + 1
-    omega
-  have hml : m ≤ (⟨3 * n - 1, by omega⟩ : Fin (3 * n + 2)).1 := by
+    wr_omega
+  have hml : m ≤ (⟨3 * n - 1, by wr_omega⟩ : Fin (3 * n + 2)).1 := by
     show m ≤ 3 * n - 1
-    omega
-  have hΓ := ch.T_c.fullTrace_isCycle ch.hR_c (ch.hN_c.grounded ⟨q - 1, by omega⟩)
-    (ch.hN_c.avoids_center ⟨q - 1, by omega⟩)
+    wr_omega
+  have hΓ := ch.T_c.fullTrace_isCycle ch.hR_c (ch.hN_c.grounded ⟨q - 1, by wr_omega⟩)
+    (ch.hN_c.avoids_center ⟨q - 1, by wr_omega⟩)
   have hpart := ch.T_c.inner_outer_partition ch.hR_c ch.hCyl_c ch.arcChoice_c hΓ
-    (ch.hN_c.separates ⟨q - 1, by omega⟩)
-  have hCc := ch.hCc_eq ⟨q - 1, by omega⟩
+    (ch.hN_c.separates ⟨q - 1, by wr_omega⟩)
+  have hCc := ch.hCc_eq ⟨q - 1, by wr_omega⟩
   rw [hidx] at hCc
   refine ⟨fun v hv => ?_, fun e he => ?_⟩
   · rcases hv with hv | hv
     · have hlt : v < ch.S_c.graph.n := hpart.1.1 v hv
-      rcases (ch.hIV_M ⟨q - 1, by omega⟩ v hlt).mp hv with ⟨hD, _⟩ | hc | ⟨k, _, _, hk, hvk⟩ |
+      rcases (ch.hIV_M ⟨q - 1, by wr_omega⟩ v hlt).mp hv with ⟨hD, _⟩ | hc | ⟨k, _, _, hk, hvk⟩ |
           ⟨z, _, _, hz, hzs⟩
       · rw [hidx] at hD
         exact Or.inl ((d.sph o).mem_insideV_of_D hD)
@@ -159,7 +159,7 @@ theorem child_enclose (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z�
         exact Or.inl (Or.inr (Or.inl ⟨k, hk, hvk⟩))
       · rw [hidx] at hzs
         exact Or.inl (Or.inl ⟨z, hzs, hz⟩)
-    · have hv' : v ∈ (ch.C_c ⟨q - 1, by omega⟩).verts := hv
+    · have hv' : v ∈ (ch.C_c ⟨q - 1, by wr_omega⟩).verts := hv
       rw [hCc] at hv'
       obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hv'
       have hH := (d.childOf_verts hmq hA ch y).mpr (d.D_holeV hml hl hy)
@@ -167,11 +167,11 @@ theorem child_enclose (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z�
       exact Or.inl ((d.sph o).mem_insideV_of_D hy)
   · rcases he with he | he
     · obtain ⟨hlt, -⟩ := hpart.1.2 e he
-      rcases (ch.hIE_M ⟨q - 1, by omega⟩ e hlt).mp he with hc | ⟨k, _, _, hk, hek⟩
+      rcases (ch.hIE_M ⟨q - 1, by wr_omega⟩ e hlt).mp he with hc | ⟨k, _, _, hk, hek⟩
       · exact Or.inr ((mem_setList d.ctrE_lt).mp hc).1
       · rw [hidx] at hk
         exact Or.inl (Or.inl ⟨k, hk, hek⟩)
-    · have he' : e ∈ (ch.C_c ⟨q - 1, by omega⟩).edges := he
+    · have he' : e ∈ (ch.C_c ⟨q - 1, by wr_omega⟩).edges := he
       rw [hCc] at he'
       obtain ⟨y, hy, rfl⟩ := List.mem_map.mp he'
       have hH := (d.childOf_edges hmq hA ch y).mpr (d.D_holeE hml hl hy)
@@ -195,7 +195,7 @@ theorem seg_bounds {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (
   have h1 := d.join_lt_rayEnd hP hm o k
   have h2 := (d.rayEnd_spec hP hm o k).1
   have h3 := (d.join_lt_cut o k).2
-  omega
+  wr_omega
 
 /-- **A gap radial path meets the cycle of a child cycle only between `join` and `rayEnd`.** -/
 theorem contact_window {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o))
@@ -214,7 +214,7 @@ theorem contact_window {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : F
     by_contra hle
     push Not at hle
     exact (d.sph o).insideV_off hl (hafter _ hle (le_of_lt hjc)) hjoin.1
-  refine ⟨by omega, ?_⟩
+  refine ⟨by wr_omega, ?_⟩
   by_contra hge
   push Not at hge
   obtain ⟨hle, hrim, _⟩ := d.rayEnd_spec hP hm o k
@@ -224,9 +224,9 @@ theorem contact_window {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : F
     rcases eq_or_lt_of_le hge with heq | hlt
     · rw [heq] at hrim
       exact (d.sph o).ports_off_D hrim l hD
-    · exact (d.cut_opening o k).2.2 _ (by omega) o hrim
-  · have hin := (d.rayEnd_level hP hm (by omega) o k).1 j hge hj
-    exact (d.sph o).insideV_off (i := ⟨m - 1, by omega⟩) (Fin.mk_lt_mk.mpr (by omega)) hin hD
+    · exact (d.cut_opening o k).2.2 _ (by wr_omega) o hrim
+  · have hin := (d.rayEnd_level hP hm (by wr_omega) o k).1 j hge hj
+    exact (d.sph o).insideV_off (i := ⟨m - 1, by wr_omega⟩) (Fin.mk_lt_mk.mpr (by wr_omega)) hin hD
 
 /-- **The segment is orthogonal to the cycle of each child cycle.** -/
 theorem seg_orth {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o))
@@ -242,20 +242,20 @@ theorem seg_orth {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG
       ((P (gap o k)).subpath (d.enter o k) (d.cut o k)).verts.length := by
     rw [Path.subpath_verts_length, Path.subpath_edges_length]
   have hsub := isOrthogonalToCycle_subpath hWlen hW
-    (a := d.join o k - d.enter o k) (b := d.rayEnd hP hm o k - d.enter o k) (by omega)
-    (by rw [Path.subpath_verts_length]; omega) (fun t ht => by
+    (a := d.join o k - d.enter o k) (b := d.rayEnd hP hm o k - d.enter o k) (by wr_omega)
+    (by rw [Path.subpath_verts_length]; wr_omega) (fun t ht => by
       have htl : t.1 < d.cut o k - d.enter o k + 1 :=
         lt_of_lt_of_eq t.2 (Path.subpath_verts_length _ _ _)
       have hget := Path.subpath_verts_getElem (P := P (gap o k)) (lo := d.enter o k)
-        (hi := d.cut o k) (d := t.1) htl (by omega)
+        (hi := d.cut o k) (d := t.1) htl (by wr_omega)
       have hD : (P (gap o k)).verts.getD (d.enter o k + t.1) 0 ∈ ((d.sph o).D l).verts := by
-        rw [List.getD_eq_getElem _ _ (by omega), ← hget]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), ← hget]
         exact ht
-      have := d.contact_window hP hm o k hml hl (d.enter o k + t.1) (by omega) hD
-      omega)
-  rw [Path.subpath_subpath _ (by omega) (by omega)] at hsub
-  have e1 : d.enter o k + (d.join o k - d.enter o k) = d.join o k := by omega
-  have e2 : d.enter o k + (d.rayEnd hP hm o k - d.enter o k) = d.rayEnd hP hm o k := by omega
+      have := d.contact_window hP hm o k hml hl (d.enter o k + t.1) (by wr_omega) hD
+      wr_omega)
+  rw [Path.subpath_subpath _ (by wr_omega) (by wr_omega)] at hsub
+  have e1 : d.enter o k + (d.join o k - d.enter o k) = d.join o k := by wr_omega
+  have e2 : d.enter o k + (d.rayEnd hP hm o k - d.enter o k) = d.rayEnd hP hm o k := by wr_omega
   rw [e1, e2] at hsub
   exact hsub
 
@@ -269,7 +269,7 @@ theorem seg_verts {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (n
   · rintro ⟨j, hj1, hj2, hj, rfl⟩
     exact ⟨j, hj1, hj2, List.getD_eq_getElem _ _ hj⟩
   · rintro ⟨j, hj1, hj2, rfl⟩
-    exact ⟨j, hj1, hj2, by omega, (List.getD_eq_getElem _ _ (by omega)).symm⟩
+    exact ⟨j, hj1, hj2, by wr_omega, (List.getD_eq_getElem _ _ (by wr_omega)).symm⟩
 
 theorem seg_edges {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o)) (e : ℕ) :
     e ∈ (d.seg hP hm o k).edges → ∃ j, d.join o k ≤ j ∧ j < d.rayEnd hP hm o k ∧
@@ -278,7 +278,7 @@ theorem seg_edges {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (n
   have hQ := (hP.1 (gap o k)).1.1
   have hlen := hQ.2.2.1
   unfold seg
-  rw [Path.mem_subpath_edges_iff h1 (by omega)]
+  rw [Path.mem_subpath_edges_iff h1 (by wr_omega)]
   rintro ⟨j, hj1, hj2, hj, rfl⟩
   exact ⟨j, hj1, hj2, List.getD_eq_getElem _ _ hj⟩
 
@@ -286,7 +286,7 @@ theorem seg_first {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (n
     (d.seg hP hm o k).first = (P (gap o k)).verts.getD (d.join o k) 0 := by
   obtain ⟨h1, h2⟩ := d.seg_bounds hP hm o k
   unfold seg
-  rw [Path.subpath_first h1 h2, List.getD_eq_getElem _ _ (by omega)]
+  rw [Path.subpath_first h1 h2, List.getD_eq_getElem _ _ (by wr_omega)]
 
 theorem seg_last {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o)) :
     (d.seg hP hm o k).last = (P (gap o k)).verts.getD (d.rayEnd hP hm o k) 0 := by
@@ -307,34 +307,34 @@ variable {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ} {side : ℕ → O
 /-- Child radial path `k` of opening `o`: the segment pulled back to the child. -/
 @[expose] noncomputable def childRay {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o)
     (k : Fin (nG o)) : Path :=
-  pullPath ch.vInv ch.eInv (d.seg (m := m) hP (by omega) o k)
+  pullPath ch.vInv ch.eInv (d.seg (m := m) hP (by wr_omega) o k)
 
 include hA in
 theorem seg_hole {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o)) :
-    (∀ v ∈ (d.seg (m := m) hP (by omega) o k).verts, v ∈ ch.H_c.verts) ∧
-    ∀ e ∈ (d.seg (m := m) hP (by omega) o k).edges, e ∈ ch.H_c.edges := by
+    (∀ v ∈ (d.seg (m := m) hP (by wr_omega) o k).verts, v ∈ ch.H_c.verts) ∧
+    ∀ e ∈ (d.seg (m := m) hP (by wr_omega) o k).edges, e ∈ ch.H_c.edges := by
   refine ⟨fun v hv => ?_, fun e he => ?_⟩
-  · obtain ⟨j, hj1, hj2, rfl⟩ := (d.seg_verts hP (by omega) o k v).mp hv
-    exact (d.childOf_verts hmq hA ch _).mpr (d.ray_holeV hP (by omega) hA o k j hj1 hj2)
-  · obtain ⟨j, hj1, hj2, rfl⟩ := d.seg_edges hP (by omega) o k e he
-    exact (d.childOf_edges hmq hA ch _).mpr (d.ray_holeE hP (by omega) o k j hj1 hj2)
+  · obtain ⟨j, hj1, hj2, rfl⟩ := (d.seg_verts hP (by wr_omega) o k v).mp hv
+    exact (d.childOf_verts hmq hA ch _).mpr (d.ray_holeV hP (by wr_omega) hA o k j hj1 hj2)
+  · obtain ⟨j, hj1, hj2, rfl⟩ := d.seg_edges hP (by wr_omega) o k e he
+    exact (d.childOf_edges hmq hA ch _).mpr (d.ray_holeE hP (by wr_omega) o k j hj1 hj2)
 
 include hA in
 /-- The child radial path pushes forward to the segment (`BandChildren.rays`). -/
 theorem childRay_embed {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o)) :
     (d.childRay (hP := hP) (hmq := hmq) ch k).embed ch.emb.vEmb ch.emb.eEmb =
-      d.seg (m := m) hP (by omega) o k := by
+      d.seg (m := m) hP (by wr_omega) o k := by
   obtain ⟨hV, hE⟩ := d.seg_hole hP hmq hA ch k
   unfold childRay Path.embed pullPath
-  have hv : ((d.seg (m := m) hP (by omega) o k).verts.map ch.vInv).map ch.emb.vEmb =
-      (d.seg (m := m) hP (by omega) o k).verts := by
+  have hv : ((d.seg (m := m) hP (by wr_omega) o k).verts.map ch.vInv).map ch.emb.vEmb =
+      (d.seg (m := m) hP (by wr_omega) o k).verts := by
     rw [List.map_map]
-    conv_rhs => rw [← List.map_id (d.seg (m := m) hP (by omega) o k).verts]
+    conv_rhs => rw [← List.map_id (d.seg (m := m) hP (by wr_omega) o k).verts]
     exact List.map_congr_left fun v hv' => (ch.hv_right v (hV v hv')).1
-  have he : ((d.seg (m := m) hP (by omega) o k).edges.map ch.eInv).map ch.emb.eEmb =
-      (d.seg (m := m) hP (by omega) o k).edges := by
+  have he : ((d.seg (m := m) hP (by wr_omega) o k).edges.map ch.eInv).map ch.emb.eEmb =
+      (d.seg (m := m) hP (by wr_omega) o k).edges := by
     rw [List.map_map]
-    conv_rhs => rw [← List.map_id (d.seg (m := m) hP (by omega) o k).edges]
+    conv_rhs => rw [← List.map_id (d.seg (m := m) hP (by wr_omega) o k).edges]
     exact List.map_congr_left fun e he' => (ch.he_right e (hE e he')).1
   simp only [hv, he]
 
@@ -342,14 +342,14 @@ theorem seg_sub {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG 
     (hv : v ∈ (d.seg hP hm o k).verts) : v ∈ (P (gap o k)).verts := by
   obtain ⟨j, _, hj, rfl⟩ := (d.seg_verts hP hm o k v).mp hv
   have h2 := (d.seg_bounds hP hm o k).2
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact List.getElem_mem _
 
 theorem childRay_first {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o)) :
     (d.childRay (hP := hP) (hmq := hmq) ch k).first =
       ch.vInv ((P (gap o k)).verts.getD (d.join o k) 0) := by
   unfold childRay
-  rw [pullPath_first _ _ (d.seg_isPathIn hP (m := m) (by omega) o k).1, d.seg_first]
+  rw [pullPath_first _ _ (d.seg_isPathIn hP (m := m) (by wr_omega) o k).1, d.seg_first]
 
 include hA in
 /-- A child radial path ends in the inner graph of the first child cycle: its last vertex is on the
@@ -359,7 +359,7 @@ theorem childRay_last {o : Fin κ.openings} (hq : 0 < q) (ch : d.ChildOf hmq Z�
     (d.childRay (hP := hP) (hmq := hmq) ch k).last ∈ (ch.T_c.innerSubgraph ch.arcChoice_c
       (ch.T_c.fullTrace ch.hR_c (ch.hN_c.grounded ⟨0, hq⟩)
         (ch.hN_c.avoids_center ⟨0, hq⟩))).verts := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   obtain ⟨hV, _⟩ := d.seg_hole hP hmq hA ch k
   have hne := (d.seg_isPathIn hP hm o k).1
   have hxS : (P (gap o k)).verts.getD (d.rayEnd hP hm o k) 0 ∈ (d.seg hP hm o k).verts :=
@@ -400,14 +400,14 @@ theorem childRay_last {o : Fin κ.openings} (hq : 0 < q) (ch : d.ChildOf hmq Z�
     subst hkk
     refine Or.inr (Or.inr (Or.inl ⟨k', hout, ?_, ?_, hxk⟩))
     · exact (d.sph o).cells_in_face (lt_top_of_le hm h) he hek
-    · exact (d.sph o).cells_in_face (j := ⟨m, by omega⟩) (Fin.mk_lt_mk.mpr (by omega)) he hek
+    · exact (d.sph o).cells_in_face (j := ⟨m, by wr_omega⟩) (Fin.mk_lt_mk.mpr (by wr_omega)) he hek
 
 include hA in
 /-- The inner vertices of a child radial path are not society vertices of the child: after `join`
 the gap radial path has no node of the sphere on the top cycle (`BandSphereData.join_last`). -/
 theorem childRay_inner {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k : Fin (nG o)) :
     ∀ u ∈ (d.childRay (hP := hP) (hmq := hmq) ch k).inner, u ∉ ch.S_c.sites := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   obtain ⟨hV, _⟩ := d.seg_hole hP hmq hA ch k
   have hQ := d.seg_isPathIn hP hm o k
   intro u hu hus
@@ -426,7 +426,7 @@ theorem childRay_inner {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ side o) (k
   have htop := d.site_topList hmq ch hus
   rw [(ch.hv_right _ (hV _ hyv)).1] at htop
   have hrc := (d.rayEnd_spec hP hm o k).1
-  exact ((d.join_last o k).2.2.2 j (by omega) (by omega)
+  exact ((d.join_last o k).2.2.2 j (by wr_omega) (by wr_omega)
     ((d.sph o).mem_D_of_mem_topList htop)).2 ((d.sph o).node_of_mem_topList htop)
 
 include hA in
@@ -434,7 +434,7 @@ include hA in
 theorem childRay_isRays (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q) {o : Fin κ.openings}
     (ch : d.ChildOf hmq Z₂ side o) :
     ch.T_c.IsRays ch.hR_c ch.arcChoice_c ch.hN_c hq (d.childRay (hP := hP) (hmq := hmq) ch) := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hinjV : ∀ a ∈ ch.H_c.verts, ∀ b ∈ ch.H_c.verts, ch.vInv a = ch.vInv b → a = b := by
     intro a ha b hb h
     rw [← (ch.hv_right a ha).1, ← (ch.hv_right b hb).1, h]
@@ -449,11 +449,11 @@ theorem childRay_isRays (hgap : ∀ o, StrictMono (gap o)) (hq : 0 < q) {o : Fin
   · rw [d.childRay_first]
     exact (d.port_site hmq ch ((d.join_ports o).subset (List.mem_ofFn.mpr ⟨k, rfl⟩))).1
   · obtain ⟨hV, hE⟩ := d.seg_hole hP hmq hA ch k
-    have hl : (⟨m + i.1, by have := i.2; omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
+    have hl : (⟨m + i.1, by have := i.2; wr_omega⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
       show m + i.1 < 3 * n + 1
       have := i.2
-      omega
-    have hml : m ≤ (⟨m + i.1, by have := i.2; omega⟩ : Fin (3 * n + 2)).1 :=
+      wr_omega
+    have hml : m ≤ (⟨m + i.1, by have := i.2; wr_omega⟩ : Fin (3 * n + 2)).1 :=
       Nat.le_add_right _ _
     rw [ch.hCc_eq i]
     exact orth_pull hinjV hinjE hV hE

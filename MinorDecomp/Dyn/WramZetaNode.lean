@@ -279,7 +279,7 @@ private lemma zetaNodeDone_of_app_post {V : Type*} [Fintype V] [DecidableEq V]
       (lens.set (ctx.nid v) es.length) v := by
   subst htw; subst hW; subst hc; subst hell; subst hZeq; subst hX_eq
   refine ⟨es, ?_, hes_cap, ?_, ?_⟩
-  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
   · rw [flatRow_flatSetRow_self htablen hrowU_len hu]; exact hrowU_take
   · rw [hdep_eq] at hrep_es
     rwa [zetaStepAppFn_eq_zetaDPIso hv_app hqs_rep] at hrep_es
@@ -303,7 +303,7 @@ private lemma zetaNodeDone_of_leaf_post {V : Type*} [Fintype V] [DecidableEq V]
   subst htw; subst hW; subst hell; subst hZeq; subst hX_eq
   have hXsub : ctx.AT.adhesion v ⊆ ctx.AT.bag v := ctx.AT.adhesion_subset_bag v
   refine ⟨es, ?_, hes_cap, ?_, ?_⟩
-  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
   · rw [flatRow_flatSetRow_self htablen hrowU_len hu]; exact hrowU_take
   · have hrep_es := hrep_leaf hXsub
     rwa [zetaStepLeafFn_eq_zetaDPIso ctx.hAT hv_napp hc0] at hrep_es
@@ -349,7 +349,7 @@ private lemma zetaNodeDone_of_one_post {V : Type*} [Fintype V] [DecidableEq V]
       (lens.set (ctx.nid v) es.length) v := by
   subst htw; subst hW; subst hell; subst hZeq; subst hX_eq; subst hY_eq
   refine ⟨es, ?_, hes_cap, ?_, ?_⟩
-  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
   · rw [flatRow_flatSetRow_self htablen hrowU_len hu]; exact hrowU_take
   · rwa [zetaStepOneFn_eq_zetaDPIso hv_napp hc1 (hrepY rfl rfl)] at hrep_es
 
@@ -378,7 +378,7 @@ private lemma zetaNodeDone_of_two_post {V : Type*} [Fintype V] [DecidableEq V]
       (lens.set (ctx.nid v) es.length) v := by
   subst htw; subst hW; subst hell; subst hZeq; subst hX_eq; subst hY_eq; subst hZ_eq
   refine ⟨es, ?_, hes_cap, ?_, ?_⟩
-  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+  · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
   · rw [flatRow_flatSetRow_self htablen hrowU_len hu]; exact hrowU_take
   · rwa [zetaStepTwoFn_eq_zetaDPIso hv_napp hyz_ne hc2 (hrepY rfl rfl) (hrepZ rfl rfl)] at hrep_es
 
@@ -406,10 +406,10 @@ private lemma zetaTwo_sum_ws {V : Type*} [Fintype V] [DecidableEq V]
   have hby := hval_bd y hy_dp ey.2.2.2 ey.2.2.1 ey.1 ey.2.1 ((hrepY rfl rfl).2.1 ey hey).2
   have hbz := hval_bd z hz_dp ez.2.2.2 ez.2.2.1 ez.1 ez.2.1 ((hrepZ rfl rfl).2.1 ez hez).2
   have hdiv : (ey.2.1 + ez.2.1) / (ctx.cfg.cap + 1) ≤ 2 * ctx.maxD / (ctx.cfg.cap + 1) :=
-    Nat.div_le_div_right (by omega)
-  have hmy := Nat.mod_lt ey.2.1 (by omega : 0 < ctx.cfg.cap + 1)
-  have hmz := Nat.mod_lt ez.2.1 (by omega : 0 < ctx.cfg.cap + 1)
-  exact ⟨by omega, by omega, by omega⟩
+    Nat.div_le_div_right (by wr_omega)
+  have hmy := Nat.mod_lt ey.2.1 (by wr_omega : 0 < ctx.cfg.cap + 1)
+  have hmz := Nat.mod_lt ez.2.1 (by wr_omega : 0 < ctx.cfg.cap + 1)
+  exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- The base `ctx.cfg.cap + 1` of the two digits fits twice in a word: the word bound of
 `ZetaTDCtx.Valid` counts `ctx.cfg.cap * ctx.cfg.clRowW`, and a row has at least two words. -/
@@ -419,7 +419,7 @@ lemma ZetaTDCtx.Valid.cap_ws {V : Type*} [Fintype V] [DecidableEq V]
     hws⟩
   have h2 : 2 * ctx.cfg.cap ≤ ctx.cfg.cap * ctx.cfg.clRowW := by
     rw [hdims.2.2.2.1, Nat.mul_comm 2]; exact Nat.mul_le_mul_left _ (clStateRowWords_ge_two _ _)
-  omega
+  wr_omega
 
 noncomputable def zetaNodeStepLSpec {V : Type*} [Fintype V] [DecidableEq V] (ws : ℕ) :
     Spec (ZetaNodeStepConcreteIn V) where
@@ -507,9 +507,9 @@ private lemma zetaNodeStep_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     (if ctx.parList.getD u ctx.cfg.cap = ctx.cfg.cap then (∅ : Finset ℕ) else ctx.AT.bag v ∩ bp) =
       ctx.AT.adhesion v := by
   rcases hV with ⟨_, _, _, _, _, hnid_inj, hnid_lt, _, _, _, _, _, _, _, _, _, hpar_eq, _, hbag_eq, _⟩
-  set u := ctx.nid v
-  set B := ctx.ell + 1
-  set bp : Finset ℕ := match ctx.AT.tree.parent v with | none => ∅ | some p => ctx.AT.bag p
+  wr_set u := ctx.nid v
+  wr_set B := ctx.ell + 1
+  wr_set bp : Finset ℕ := match ctx.AT.tree.parent v with | none => ∅ | some p => ctx.AT.bag p
   refine ⟨?_, ?_, ?_⟩
   · rw [hpar_eq v]; cases ctx.AT.tree.parent v with
     | none => exact le_refl _
@@ -518,11 +518,11 @@ private lemma zetaNodeStep_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     cases hp : ctx.AT.tree.parent v with
     | none =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.cfg.cap := by simpa [hp, u] using hpar_eq v
-      omega
+      wr_omega
     | some p =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.nid p := by simpa [hp, u] using hpar_eq v
       have hne_pv : p ≠ v := fun heq => by
-        have hd := ctx.AT.tree.depth_eq_succ_of_parent hp; rw [heq] at hd; omega
+        have hd := ctx.AT.tree.depth_eq_succ_of_parent hp; rw [heq] at hd; wr_omega
       have hbp_eq : bp = ctx.AT.bag p := by simp [bp, hp]
       rw [hpu, hbp_eq]
       exact ⟨fun h => hne_pv (hnid_inj h), (hbag_eq p).1, ctx.hW p, (hbag_eq p).2.1⟩
@@ -534,7 +534,7 @@ private lemma zetaNodeStep_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     | some p =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.nid p := by simpa [hp, u] using hpar_eq v
       have hlt : ctx.nid p < ctx.cfg.cap := hnid_lt p
-      have hne : ctx.parList.getD u ctx.cfg.cap ≠ ctx.cfg.cap := by rw [hpu]; omega
+      have hne : ctx.parList.getD u ctx.cfg.cap ≠ ctx.cfg.cap := by rw [hpu]; wr_omega
       rw [ite_eq_right_iff.mpr fun h => absurd h hne]; simp [bp, hp]
 
 theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
@@ -554,17 +554,17 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.ctx.nid d.v
-  set B := d.ctx.ell + 1
-  set Z := d.ctx.cfg.Z
-  set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
+  wr_set u := d.ctx.nid d.v
+  wr_set B := d.ctx.ell + 1
+  wr_set Z := d.ctx.cfg.Z
+  wr_set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
   have hu : u < d.ctx.cfg.cap := hnid_lt d.v
   have hbu_card : (d.ctx.AT.bag d.v).card ≤ B := d.ctx.hW d.v
-  have hBW : d.ctx.cfg.ell + 1 ≤ d.ctx.cfg.W + 1 := by rw [hell, hW]; omega
+  have hBW : d.ctx.cfg.ell + 1 ≤ d.ctx.cfg.W + 1 := by rw [hell, hW]; wr_omega
   have hws_nonapp : d.ctx.cfg.cap * (d.ctx.cfg.tabCap * d.ctx.cfg.Z) +
       d.ctx.cfg.cap * ((d.ctx.cfg.ell + 1) * (d.ctx.cfg.ell + 1)) +
       zetaCfgScrWords d.ctx.cfg + 512 < 2 ^ ws := by
-    rw [hell]; dsimp only [B, Z] at hws; omega
+    rw [hell]; dsimp only [B, Z] at hws; wr_omega
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.ctx.cfg) *
       Assn.list d.ctx.cfg.pPar d.ctx.parList *
       Assn.list d.ctx.cfg.pLeft d.ctx.leftList *
@@ -577,13 +577,13 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       Assn.list d.ctx.cfg.pIsApp d.ctx.isAppList = d.ctx.heap pCfg := rfl
   obtain ⟨_, _, _, hch0, hch1, hch2⟩ := hch_eq d.v
   rcases isBinary_children_cases d.ctx.hbin d.v with hc0 | ⟨y, hc1⟩ | ⟨y, z, hyz_ne, hc2⟩
-  · obtain ⟨hl_cap, _⟩ := hch0 hc0; dsimp only [u] at *; omega
+  · obtain ⟨hl_cap, _⟩ := hch0 hc0; dsimp only [u] at *; wr_omega
   · rcases hch1 y hc1 with ⟨hl_y, hr_cap⟩ | ⟨hl_cap, _⟩
-    · have hr_nc : ¬ d.ctx.rightList.getD u d.ctx.cfg.cap < d.ctx.cfg.cap := by rw [hr_cap]; omega
+    · have hr_nc : ¬ d.ctx.rightList.getD u d.ctx.cfg.cap < d.ctx.cfg.cap := by rw [hr_cap]; wr_omega
       have hy_mem : y ∈ d.ctx.AT.tree.children d.v := by rw [hc1]; exact Finset.mem_singleton_self y
       have hpar_y_tree : d.ctx.AT.tree.parent y = some d.v := (d.ctx.AT.tree.mem_children_iff).mp hy_mem
       have hne_vy : d.v ≠ y := fun heq => by
-        have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+        have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
       have huy : u ≠ d.ctx.nid y := fun h => hne_vy (hnid_inj h)
       have hpar_y_flat : d.ctx.parList.getD (d.ctx.nid y) d.ctx.cfg.cap = u := by
         simpa [hpar_y_tree] using hpar_eq y
@@ -626,8 +626,8 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hlens'_len : (d.lens.set u es.length).length = d.ctx.cfg.cap := by rw [List.length_set]; exact hlenslen
       sep_apply hheap_pack
       sep_step -- return 0
-      dsimp only [dOne]; omega
-    · dsimp only [u] at *; omega
+      dsimp only [dOne]; wr_omega
+    · dsimp only [u] at *; wr_omega
   · have hsub_ch : ∀ w ∈ d.ctx.AT.tree.children d.v, w ∈ dpNodes d.ctx.AT.tree d.ctx.Tpref := by
       intro w hw
       have hpw : d.ctx.AT.tree.parent w = some d.v := (d.ctx.AT.tree.mem_children_iff).mp hw
@@ -643,9 +643,9 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
     have hpar_y_tree : d.ctx.AT.tree.parent y = some d.v := (d.ctx.AT.tree.mem_children_iff).mp hy_mem
     have hpar_z_tree : d.ctx.AT.tree.parent z = some d.v := (d.ctx.AT.tree.mem_children_iff).mp hz_mem
     have hne_vy : d.v ≠ y := fun heq => by
-      have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+      have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
     have hne_vz : d.v ≠ z := fun heq => by
-      have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_z_tree; rw [heq] at hd; omega
+      have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_z_tree; rw [heq] at hd; wr_omega
     have huy : u ≠ d.ctx.nid y := fun h => hne_vy (hnid_inj h)
     have huz : u ≠ d.ctx.nid z := fun h => hne_vz (hnid_inj h)
     have hyz_id : d.ctx.nid y ≠ d.ctx.nid z := fun h => hyz_ne (hnid_inj h)
@@ -708,7 +708,7 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hlens'_len : (d.lens.set u es.length).length = d.ctx.cfg.cap := by rw [List.length_set]; exact hlenslen
       sep_apply hheap_pack
       sep_step -- return 0
-      dsimp only [dTwo]; omega
+      dsimp only [dTwo]; wr_omega
     · have hr_lt : d.ctx.rightList.getD u d.ctx.cfg.cap < d.ctx.cfg.cap := by rw [hr_y]; exact hnid_lt y
       have hc2_swap : d.ctx.AT.tree.children d.v = {z, y} := by rw [hc2, Finset.pair_comm]
       have hsum_zy : ∀ ez ∈ esZ, ∀ ey ∈ esY, ez.1 + ey.1 < 2 ^ ws ∧
@@ -716,7 +716,7 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
           ez.2.1 % (d.ctx.cfg.cap + 1) + ey.2.1 % (d.ctx.cfg.cap + 1) < 2 ^ ws :=
         fun ez hez ey hey => by
           obtain ⟨h1, h2, h3⟩ := hsum_yz ey hey ez hez
-          exact ⟨by omega, by rwa [Nat.add_comm ez.2.1], by omega⟩
+          exact ⟨by wr_omega, by rwa [Nat.add_comm ez.2.1], by wr_omega⟩
       sep_step -- if r < cap (true)
       let dTwo : ZetaNodeTwoIn :=
         ⟨d.ctx.cfg, u, d.ctx.nid z, d.ctx.nid y, d.ctx.parList, d.ctx.blList, d.ctx.bagFlat, d.ctx.edgesFlat,
@@ -753,7 +753,7 @@ theorem zetaNodeStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hlens'_len : (d.lens.set u es.length).length = d.ctx.cfg.cap := by rw [List.length_set]; exact hlenslen
       sep_apply hheap_pack
       sep_step -- return 0
-      dsimp only [dTwo]; omega
+      dsimp only [dTwo]; wr_omega
 
 theorem zetaNodeStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
     {ws : ℕ} {prog : Program} {f leafP oneP : ℕ}
@@ -771,17 +771,17 @@ theorem zetaNodeStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.ctx.nid d.v
-  set B := d.ctx.ell + 1
-  set Z := d.ctx.cfg.Z
-  set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
+  wr_set u := d.ctx.nid d.v
+  wr_set B := d.ctx.ell + 1
+  wr_set Z := d.ctx.cfg.Z
+  wr_set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
   have hu : u < d.ctx.cfg.cap := hnid_lt d.v
   have hbu_card : (d.ctx.AT.bag d.v).card ≤ B := d.ctx.hW d.v
-  have hBW : d.ctx.cfg.ell + 1 ≤ d.ctx.cfg.W + 1 := by rw [hell, hW]; omega
+  have hBW : d.ctx.cfg.ell + 1 ≤ d.ctx.cfg.W + 1 := by rw [hell, hW]; wr_omega
   have hws_nonapp : d.ctx.cfg.cap * (d.ctx.cfg.tabCap * d.ctx.cfg.Z) +
       d.ctx.cfg.cap * ((d.ctx.cfg.ell + 1) * (d.ctx.cfg.ell + 1)) +
       zetaCfgScrWords d.ctx.cfg + 512 < 2 ^ ws := by
-    rw [hell]; dsimp only [B, Z] at hws; omega
+    rw [hell]; dsimp only [B, Z] at hws; wr_omega
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.ctx.cfg) *
       Assn.list d.ctx.cfg.pPar d.ctx.parList *
       Assn.list d.ctx.cfg.pLeft d.ctx.leftList *
@@ -795,7 +795,7 @@ theorem zetaNodeStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
   obtain ⟨_, _, _, hch0, hch1, hch2⟩ := hch_eq d.v
   rcases isBinary_children_cases d.ctx.hbin d.v with hc0 | ⟨y, hc1⟩ | ⟨y, z, hyz_ne, hc2⟩
   · obtain ⟨_, hr_cap⟩ := hch0 hc0
-    have hr_nc : ¬ d.ctx.rightList.getD u d.ctx.cfg.cap < d.ctx.cfg.cap := by rw [hr_cap]; omega
+    have hr_nc : ¬ d.ctx.rightList.getD u d.ctx.cfg.cap < d.ctx.cfg.cap := by rw [hr_cap]; wr_omega
     sep_step -- if r < cap (false)
     have hpre_leaf : (⟨d.ctx.cfg, u, d.ctx.parList, d.ctx.blList, d.ctx.bagFlat, d.ctx.edgesFlat,
         d.tabsFlat, d.lens, ⟨d.ctx.AT.bag d.v, d.ctx.AT.edges d.v⟩, bp⟩ : ZetaNodeLeafIn).Pre ws := by
@@ -832,7 +832,7 @@ theorem zetaNodeStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hy_mem : y ∈ d.ctx.AT.tree.children d.v := by rw [hc1]; exact Finset.mem_singleton_self y
       have hpar_y_tree : d.ctx.AT.tree.parent y = some d.v := (d.ctx.AT.tree.mem_children_iff).mp hy_mem
       have hne_vy : d.v ≠ y := fun heq => by
-        have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+        have hd := d.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
       have huy : u ≠ d.ctx.nid y := fun h => hne_vy (hnid_inj h)
       have hpar_y_flat : d.ctx.parList.getD (d.ctx.nid y) d.ctx.cfg.cap = u := by
         simpa [hpar_y_tree] using hpar_eq y
@@ -875,7 +875,7 @@ theorem zetaNodeStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hlens'_len : (d.lens.set u es.length).length = d.ctx.cfg.cap := by rw [List.length_set]; exact hlenslen
       sep_apply hheap_pack
       sep_step -- return 0
-      dsimp only [dOne]; omega
+      dsimp only [dOne]; wr_omega
   · rcases hch2 y z hyz_ne hc2 with ⟨hl_y, _⟩ | ⟨hl_z, _⟩
     · exact absurd (hl_y ▸ hnid_lt y) hl_nc
     · exact absurd (hl_z ▸ hnid_lt z) hl_nc
@@ -900,26 +900,26 @@ theorem zetaNodeStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.ctx.nid d.v
-  set B := d.ctx.ell + 1
-  set Z := d.ctx.cfg.Z
-  set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
+  wr_set u := d.ctx.nid d.v
+  wr_set B := d.ctx.ell + 1
+  wr_set Z := d.ctx.cfg.Z
+  wr_set bp : Finset ℕ := match d.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.ctx.AT.bag p
   have hu : u < d.ctx.cfg.cap := hnid_lt d.v
   have hcfg_len : (encodeZetaCfg d.ctx.cfg).length = 22 := encodeZetaCfg_length d.ctx.cfg
   have hcfg_end : pCfg + 22 ≤ 2 ^ ws := by
     have := ‹encodeZetaCfg d.ctx.cfg ≠ [] → pCfg + (encodeZetaCfg d.ctx.cfg).length ≤ 2 ^ ws›
       (by simp [encodeZetaCfg])
     simpa [hcfg_len] using this
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpLeft_u : d.ctx.cfg.pLeft + u < 2 ^ ws := by
     have := ‹d.ctx.leftList ≠ [] → d.ctx.cfg.pLeft + d.ctx.leftList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpRight_u : d.ctx.cfg.pRight + u < 2 ^ ws := by
     have := ‹d.ctx.rightList ≠ [] → d.ctx.cfg.pRight + d.ctx.rightList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpIsApp_u : d.ctx.cfg.pIsApp + u < 2 ^ ws := by
     have := ‹d.ctx.isAppList ≠ [] → d.ctx.cfg.pIsApp + d.ctx.isAppList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hbu_card : (d.ctx.AT.bag d.v).card ≤ B := d.ctx.hW d.v
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.ctx.cfg) *
       Assn.list d.ctx.cfg.pPar d.ctx.parList *
@@ -939,10 +939,10 @@ theorem zetaNodeStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   subst cap; subst pLeft; subst pRight; subst pIsApp
   sep_step -- ia := mem[pIsApp + u]
   have hia_eq : ia = if d.v ∈ d.ctx.AT.tree.appendices d.ctx.Tpref then 1 else 0 := by
-    rw [hia, ← List.getD_eq_getElem _ 0 (by omega)]; exact hisapp_eq d.v hv_dp
+    rw [hia, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hisapp_eq d.v hv_dp
   sep_step -- if ia == 1
   · have hv_app : d.v ∈ d.ctx.AT.tree.appendices d.ctx.Tpref := by
-      by_contra hnot; simp [hnot] at hia_eq; omega
+      by_contra hnot; simp [hnot] at hia_eq; wr_omega
     obtain ⟨hcl_rep_v, hdep_ws_v⟩ := hcl_app d.v hv_app
     have hpre_app : (⟨d.ctx.cfg, u, d.ctx.parList, d.ctx.blList, d.ctx.bagFlat, d.ctx.depList,
         d.ctx.clStateFlat, d.tabsFlat, d.lens, d.ctx.AT.bag d.v, bp, d.ctx.repMap d.v⟩ : ZetaNodeAppIn).Pre ws := by
@@ -951,7 +951,7 @@ theorem zetaNodeStep_meets {V : Type*} [Fintype V] [DecidableEq V]
       · intro hlt
         obtain ⟨h1, h2, h3, h4⟩ := hpar_data_u hlt
         rw [hell]; exact ⟨h1, (hbag_eq d.v).1, hbu_card, (hbag_eq d.v).2.1, h2, h3, h4⟩
-      · rw [hc, hell, hW]; unfold clMaxVerts; omega
+      · rw [hc, hell, hW]; unfold clMaxVerts; wr_omega
       · rw [hc, hell, hX_eq]; exact hcl_rep_v
       · rw [hX_eq, hdep_eq d.v hv_dp]; exact hdep_ws_v
       · rw [hc, hell]; dsimp only [B, Z] at hws; exact hws
@@ -978,20 +978,20 @@ theorem zetaNodeStep_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_apply hheap_pack
     sep_step -- return 0
   · have hv_napp : d.v ∉ d.ctx.AT.tree.appendices d.ctx.Tpref := by
-      intro h; simp [h] at hia_eq; omega
+      intro h; simp [h] at hia_eq; wr_omega
     sep_step -- l := mem[pLeft + u]
     sep_step -- r := mem[pRight + u]
     have hl_eq : l = d.ctx.leftList.getD u d.ctx.cfg.cap := by
-      rw [hl, ← List.getD_eq_getElem _ d.ctx.cfg.cap (by omega)]
+      rw [hl, ← List.getD_eq_getElem _ d.ctx.cfg.cap (by wr_omega)]
     have hr_eq : r = d.ctx.rightList.getD u d.ctx.cfg.cap := by
-      rw [hr, ← List.getD_eq_getElem _ d.ctx.cfg.cap (by omega)]
+      rw [hr, ← List.getD_eq_getElem _ d.ctx.cfg.cap (by wr_omega)]
     subst hl_eq; subst hr_eq
     sep_apply hheap_pack
     sep_step -- if l < cap
     · sep_step from d
       sep_step -- return 0
     · have hl_nc : ¬ d.ctx.leftList.getD (d.ctx.nid d.v) d.ctx.cfg.cap < d.ctx.cfg.cap := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; dsimp only [u] at *; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; dsimp only [u] at *; wr_omega
       sep_step from d
       sep_step -- return 0
 
@@ -1077,9 +1077,9 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
         Troot d.ctx.cfg.tabCap + 120) := by
   sep_enter d with hV hord htabs0 hlens0 hord_ws
   sep_words
-  set Z := d.ctx.cfg.Z
-  set qOff := 3 + (d.ctx.cfg.ell + 1) * (d.ctx.cfg.ell + 1)
-  set root := d.ctx.nid d.ctx.AT.tree.root
+  wr_set Z := d.ctx.cfg.Z
+  wr_set qOff := 3 + (d.ctx.cfg.ell + 1) * (d.ctx.cfg.ell + 1)
+  wr_set root := d.ctx.nid d.ctx.AT.tree.root
   generalize hsc : Tnode d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell d.ctx.cfg.tabCap + 60 = stepC
   have hdims : d.ctx.cfg.DimsValid := hV.1
   have hhtw : d.ctx.cfg.tw = 2 * d.ctx.k + 1 := hV.2.1
@@ -1092,12 +1092,12 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
       zetaCfgScrWords d.ctx.cfg +
       (d.ctx.c + d.ctx.ell + 1) * (d.ctx.c + d.ctx.ell + 1) + 512 < 2 ^ ws :=
     hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpO_end : 0 < d.ordV.length → pOrder + d.ordV.length ≤ 2 ^ ws := fun h => by
     have := ‹d.ordV.map d.ctx.nid ≠ [] → pOrder + (d.ordV.map d.ctx.nid).length ≤ 2 ^ ws›
       (List.ne_nil_of_length_pos (by simp; exact h))
     simpa using this
-  have hZ_pos : 0 < Z := by dsimp only [Z]; rw [hdims.1]; unfold zetaEntryWords; omega
+  have hZ_pos : 0 < Z := by dsimp only [Z]; rw [hdims.1]; unfold zetaEntryWords; wr_omega
   have hcapTab_pos : 1 ≤ d.ctx.cfg.tabCap := le_trans (by
     unfold zetaMaxEntries
     exact Nat.mul_pos (Nat.pos_of_ne_zero (by positivity)) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
@@ -1115,15 +1115,15 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
     with ⟨i, tabs, lens, u0, r0⟩
   · rw [ZetaDPOnTDInv_def] at hinv
     rcases hinv with ⟨hi_le, htl, hll, hdone_i⟩
-    have hi_lt : i < d.ordV.length := by omega
+    have hi_lt : i < d.ordV.length := by wr_omega
     have hi_map : i < (d.ordV.map d.ctx.nid).length := by simp [hi_lt]
-    set vi := d.ordV[i]'hi_lt
+    wr_set vi := d.ordV[i]'hi_lt
     have hvi_dp : vi ∈ dpNodes d.ctx.AT.tree d.ctx.Tpref :=
       (hord.2.1 vi).mp (List.getElem_mem hi_lt)
     have hch_done : vi ∉ d.ctx.AT.tree.appendices d.ctx.Tpref →
         ∀ ch ∈ d.ctx.AT.tree.children vi, ZetaNodeDone d.ctx tabs lens ch :=
       fun hn ch hch => hdone_i ch (hord.2.2 i hi_lt hn ch hch)
-    have hpO_i : pOrder + i < 2 ^ ws := by have := hpO_end (by omega); omega
+    have hpO_i : pOrder + i < 2 ^ ws := by have := hpO_end (by wr_omega); wr_omega
     have hstep_split : ((d.ordV.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.ordV.length : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
@@ -1142,11 +1142,11 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
           exact zetaNodeDone_preserve hdims.1 hhtw hhW hhell hrow hlen (hdone_i w hw_prev)
       · exact ‹ZetaNodeDone d.ctx tabs' lens' vi›
     have hinv' : ZetaDPOnTDInv d (i + 1) tabs' lens' := by
-      rw [ZetaDPOnTDInv_def]; exact ⟨by omega, ‹tabs'.length = _›, ‹lens'.length = _›, hdone_next⟩
+      rw [ZetaDPOnTDInv_def]; exact ⟨by wr_omega, ‹tabs'.length = _›, ‹lens'.length = _›, hdone_next⟩
     sep_step -- i := i + 1
   · rw [ZetaDPOnTDInv_def] at hinv
     rcases hinv with ⟨hi_le, htl, hll, hdone_all⟩
-    have hi_eq : i = d.ordV.length := by omega
+    have hi_eq : i = d.ordV.length := by wr_omega
     subst hi_eq
     rw [List.take_length] at hdone_all
     have hdone_dp : ∀ v ∈ dpNodes d.ctx.AT.tree d.ctx.Tpref, ZetaNodeDone d.ctx tabs lens v :=
@@ -1163,19 +1163,19 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
       simpa [hcfg_len] using this
     have hpLens_r : pLens + root < 2 ^ ws := by
       have := ‹lens ≠ [] → pLens + lens.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by omega)); omega
+        (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hstr_ws : d.ctx.cfg.tabCap * Z < 2 ^ ws := by
       have : 1 * (d.ctx.cfg.tabCap * Z) ≤ d.ctx.cfg.cap * (d.ctx.cfg.tabCap * Z) :=
-        Nat.mul_le_mul_right _ (by omega)
-      omega
+        Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega
     have hrstr_lt : root * (d.ctx.cfg.tabCap * Z) < d.ctx.cfg.cap * (d.ctx.cfg.tabCap * Z) :=
       Nat.mul_lt_mul_of_pos_right hroot_lt (Nat.mul_pos hcapTab_pos hZ_pos)
     have hrstr_ws : root * (d.ctx.cfg.tabCap * d.ctx.cfg.Z) < 2 ^ ws := by
-      dsimp only [Z] at hrstr_lt hws_big; omega
+      dsimp only [Z] at hrstr_lt hws_big; wr_omega
     have hpTab_r : pTabs + root * (d.ctx.cfg.tabCap * Z) < 2 ^ ws := by
       have h1 := ‹tabs ≠ [] → pTabs + tabs.length ≤ 2 ^ ws›
-        (List.ne_nil_of_length_pos (by rw [htl]; exact Nat.mul_pos (by omega) (Nat.mul_pos hcapTab_pos hZ_pos)))
-      rw [htl] at h1; dsimp only [Z] at hrstr_lt ⊢; omega
+        (List.ne_nil_of_length_pos (by rw [htl]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hcapTab_pos hZ_pos)))
+      rw [htl] at h1; dsimp only [Z] at hrstr_lt ⊢; wr_omega
     have hZ_eq : zetaEntryWords (2 * d.ctx.k + 1) (d.ctx.c + d.ctx.ell) d.ctx.ell = Z := by
       dsimp only [Z]; rw [hdims.1, hhtw, hhW, hhell]
     sep_step -- tabCap := mem[pCfg + 5]
@@ -1183,8 +1183,8 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_step -- qOff := mem[pCfg + 7]
     simp only [encodeZetaCfg, List.getElem_cons_zero, List.getElem_cons_succ] at htabCap hZ_1 hqOff_1
     subst tabCap; subst Z_1; subst qOff_1
-    have hrlen_get : lens[root]'(by omega) = esRoot.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hrlen
+    have hrlen_get : lens[root]'(by wr_omega) = esRoot.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hrlen
     sep_step -- rLen := mem[pLens + root]
     sep_step -- pRootTab := pTabs + root * (tabCap * Z)
     subst pRootTab
@@ -1210,10 +1210,10 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
       rw [hZ_eq]
       have : esRoot.length * Z ≤ d.ctx.cfg.tabCap * Z := Nat.mul_le_mul_right Z hes_cap
       have : 1 * (d.ctx.cfg.tabCap * Z) ≤ d.ctx.cfg.cap * (d.ctx.cfg.tabCap * Z) :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       have : Z ≤ zetaCfgScrWords d.ctx.cfg := by
-        unfold zetaCfgScrWords; dsimp only [Z]; omega
-      omega
+        unfold zetaCfgScrWords; dsimp only [Z]; wr_omega
+      wr_omega
     have hqOff_eq : 3 + (d.ctx.ell + 1) * (d.ctx.ell + 1) = qOff := by rw [← hhell]
     sep_step from (⟨2 * d.ctx.k + 1, d.ctx.c + d.ctx.ell, d.ctx.ell, d.ctx.cfg.cap + 1,
       d.ctx.AT.adhesion d.ctx.AT.tree.root, esRoot⟩ :
@@ -1255,7 +1255,7 @@ theorem zetaDPOnTD_meets {V : Type*} [Fintype V] [DecidableEq V]
       ⟨rfl, htl, hll, hdone_dp, hrlen, hes_cap, hrowR_take, hrep_r, ‹idx ≤ esRoot.length›,
        ‹∀ j (hj : j < esRoot.length), j < idx → _›, ‹∀ hlt : idx < esRoot.length, _›⟩
     have hcr : (0 : ℤ) ≤ ((d.ordV.length : ℤ) - (d.ordV.length : ℤ)) * (stepC : ℤ) +
-        (Troot d.ctx.cfg.tabCap : ℤ) + 85 - 37 - (Troot esRoot.length : ℤ) - 8 := by omega
+        (Troot d.ctx.cfg.tabCap : ℤ) + 85 - 37 - (Troot esRoot.length : ℤ) - 8 := by wr_omega
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc hcr) le_rfl) ?_
     simp only [List.prod_cons, List.prod_nil, mul_one]
     have hrew : (⌜True ∧
@@ -1305,70 +1305,70 @@ theorem zetaNodeMod_noRand : zetaNodeMod.NoRand := by
 private lemma node_cost_app (Ka K : ℕ) (tw W c ell capTab : ℕ) :
     Ka * (ell + 1 + 1) + K * (clMaxStates c ell * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1) + 300 ≤
       (3 * Ka + K + 450) * zetaNodeStepCost tw W c ell capTab := by
-  set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
+  wr_set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
   have h1 : ell + 1 + 1 ≤ 2 * zetaNodeStepCost tw W c ell capTab := by
-    unfold zetaNodeStepCost; dsimp only; omega
+    unfold zetaNodeStepCost; dsimp only; wr_omega
   have h2 : clMaxStates c ell * cStep + 1 ≤ zetaNodeStepCost tw W c ell capTab := by
     unfold zetaNodeStepCost; dsimp only
     have hmul : clMaxStates c ell * cStep ≤ (clMaxStates c ell + capTab * capTab + 1) * (cStep + 1) :=
-      Nat.mul_le_mul (by omega) (by omega)
-    dsimp only [cStep] at hmul ⊢; omega
+      Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    dsimp only [cStep] at hmul ⊢; wr_omega
   have h3 : 1 ≤ zetaNodeStepCost tw W c ell capTab := zetaNodeStepCost_pos _ _ _ _ _
   have hm1 := Nat.mul_le_mul_left Ka h1
   have hm2 := Nat.mul_le_mul_left K h2
-  nlinarith
+  wr_nlinarith
 
 private lemma node_cost_leaf (Ka K : ℕ) (tw W c ell capTab : ℕ) :
     Ka * (ell + 1 + 1) + K * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab + 1) + 320 ≤
       (3 * Ka + K + 450) * zetaNodeStepCost tw W c ell capTab := by
-  set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
+  wr_set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
   have h1 : ell + 1 + 1 ≤ 2 * zetaNodeStepCost tw W c ell capTab := by
-    unfold zetaNodeStepCost; dsimp only; omega
+    unfold zetaNodeStepCost; dsimp only; wr_omega
   have h2 : cStep + 1 ≤ zetaNodeStepCost tw W c ell capTab := by
     unfold zetaNodeStepCost; dsimp only
     have hmul : 1 * (cStep + 1) ≤ (clMaxStates c ell + capTab * capTab + 1) * (cStep + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
-    dsimp only [cStep] at hmul ⊢; omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    dsimp only [cStep] at hmul ⊢; wr_omega
   have h3 : 1 ≤ zetaNodeStepCost tw W c ell capTab := zetaNodeStepCost_pos _ _ _ _ _
   have hm1 := Nat.mul_le_mul_left Ka h1
   have hm2 := Nat.mul_le_mul_left K h2
-  nlinarith
+  wr_nlinarith
 
 private lemma node_cost_one (Ka K : ℕ) (tw W c ell capTab ly : ℕ) (hly : ly ≤ capTab) :
     2 * (Ka * (ell + 1 + 1)) + K * (ly * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1) + 360 ≤
       (4 * Ka + K + 450) * zetaNodeStepCost tw W c ell capTab := by
-  set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
+  wr_set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
   have h1 : ell + 1 + 1 ≤ 2 * zetaNodeStepCost tw W c ell capTab := by
-    unfold zetaNodeStepCost; dsimp only; omega
+    unfold zetaNodeStepCost; dsimp only; wr_omega
   have hly_sq : ly ≤ capTab * capTab := le_trans hly (Nat.le_mul_self capTab)
   have h2 : ly * cStep + 1 ≤ zetaNodeStepCost tw W c ell capTab := by
     unfold zetaNodeStepCost; dsimp only
     have hmul : ly * cStep ≤ (clMaxStates c ell + capTab * capTab + 1) * (cStep + 1) :=
-      Nat.mul_le_mul (by omega) (by omega)
-    dsimp only [cStep] at hmul ⊢; omega
+      Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    dsimp only [cStep] at hmul ⊢; wr_omega
   have h3 : 1 ≤ zetaNodeStepCost tw W c ell capTab := zetaNodeStepCost_pos _ _ _ _ _
   have hm1 := Nat.mul_le_mul_left Ka h1
   have hm2 := Nat.mul_le_mul_left K h2
-  nlinarith
+  wr_nlinarith
 
 private lemma node_cost_two (Ka K : ℕ) (tw W c ell capTab : ℕ) :
     3 * (Ka * (ell + 1 + 1)) + K * (capTab * (capTab * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1) + 1) + 400 ≤
       (6 * Ka + 2 * K + 450) * zetaNodeStepCost tw W c ell capTab := by
-  set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
+  wr_set cStep := zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab
   have h1 : ell + 1 + 1 ≤ 2 * zetaNodeStepCost tw W c ell capTab := by
-    unfold zetaNodeStepCost; dsimp only; omega
+    unfold zetaNodeStepCost; dsimp only; wr_omega
   have h2 : capTab * (capTab * cStep + 1) + 1 ≤ 2 * zetaNodeStepCost tw W c ell capTab := by
     unfold zetaNodeStepCost; dsimp only
     have heq : capTab * (capTab * cStep + 1) = (capTab * capTab) * cStep + capTab := by ring
     have hcap_le : capTab ≤ capTab * capTab := Nat.le_mul_self capTab
     have hmul : (capTab * capTab) * (cStep + 1) ≤ (clMaxStates c ell + capTab * capTab + 1) * (cStep + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have hmul' : (capTab * capTab) * cStep + capTab * capTab = (capTab * capTab) * (cStep + 1) := by ring
-    dsimp only [cStep] at heq hmul hmul' ⊢; omega
+    dsimp only [cStep] at heq hmul hmul' ⊢; wr_omega
   have h3 : 1 ≤ zetaNodeStepCost tw W c ell capTab := zetaNodeStepCost_pos _ _ _ _ _
   have hm1 := Nat.mul_le_mul_left Ka h1
   have hm2 := Nat.mul_le_mul_left K h2
-  nlinarith
+  wr_nlinarith
 
 universe u
 
@@ -1424,8 +1424,8 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
         (by simp [zetaNodeMod])) hna0).withCost_mono fun d _ => by
       have hle : Kapp ≤ Kmax := le_trans (le_max_left _ _) (le_max_left _ _)
       have h1 := node_cost_app Ka Kapp d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      have h2 : (3 * Ka + Kapp + 450) ≤ Kstep := by omega
-      exact le_trans (by omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
+      have h2 : (3 * Ka + Kapp + 450) ≤ Kstep := by wr_omega
+      exact le_trans (by wr_omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
   have hnl0 := zetaNodeLeaf_meets (Tadh := fun B => Ka * (B + 1))
     (Tleaf := fun tw W ell capTab =>
       Kleaf * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab + 1))
@@ -1439,8 +1439,8 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
         (by simp [zetaNodeMod])) hnl0).withCost_mono fun d _ => by
       have hle : Kleaf ≤ Kmax := le_trans (le_max_right _ _) (le_max_left _ _)
       have h1 := node_cost_leaf Ka Kleaf d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      have h2 : (3 * Ka + Kleaf + 450) ≤ Kstep := by omega
-      exact le_trans (by omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
+      have h2 : (3 * Ka + Kleaf + 450) ≤ Kstep := by wr_omega
+      exact le_trans (by wr_omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
   have hno0 := zetaNodeOne_meets
     (Tone := fun tw W ell capTab ly =>
       Kone * (ly * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1))
@@ -1457,8 +1457,8 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
       have hle : Kone ≤ Kmax := le_trans (le_max_left _ _) (le_max_right _ _)
       have h1 := node_cost_one Ka Kone d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
         d.cfg.tabCap le_rfl
-      have h2 : (4 * Ka + Kone + 450) ≤ Kstep := by omega
-      exact le_trans (by omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
+      have h2 : (4 * Ka + Kone + 450) ≤ Kstep := by wr_omega
+      exact le_trans (by wr_omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
   have hnt0 := zetaNodeTwo_meets
     (Ttwo := fun tw W ell capTab ly lz =>
       Ktwo * (ly * (lz * (zetaEvalCost tw W ell + zetaInsBatCostCap tw W ell capTab) + 1) + 1))
@@ -1475,8 +1475,8 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
       hKa hnt0).withCost_mono fun d _ => by
       have hle : Ktwo ≤ Kmax := le_trans (le_max_right _ _) (le_max_right _ _)
       have h1 := node_cost_two Ka Ktwo d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      have h2 : (6 * Ka + 2 * Ktwo + 450) ≤ Kstep := by omega
-      exact le_trans (by omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
+      have h2 : (6 * Ka + 2 * Ktwo + 450) ≤ Kstep := by wr_omega
+      exact le_trans (by wr_omega) (le_trans h1 (Nat.mul_le_mul_right _ h2))
   -- The constants are now fixed. The rest holds for every `V`.
   have hns := fun (V : Type u) [Fintype V] [DecidableEq V] => zetaNodeStep_meets (V := V)
     (Tstep := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab)
@@ -1498,28 +1498,28 @@ theorem zetaNodeMod_meetsO (Ka : ℕ) :
   refine ⟨fun V _ _ => (hns V).withCost_mono fun d _ => ?_, fun V _ _ => ?_⟩
   · have h1 := zetaNodeStepCost_pos d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell
       d.ctx.cfg.tabCap
-    nlinarith
+    wr_nlinarith
   have hdp := zetaDPOnTD_meets (V := V)
     (Tnode := fun tw W c ell capTab => Kstep * zetaNodeStepCost tw W c ell capTab + 120)
     (Troot := fun len => Kfr * (len + 1))
     (hzn "zetaDPOnTD" (fun i => zetaDPOnTD (i "zetaNodeStep") (i "zetaFindRoot"))
       (by simp [zetaNodeMod]))
-    (hns V) hKfr fun _ _ hle => Nat.mul_le_mul_left _ (by omega)
+    (hns V) hKfr fun _ _ hle => Nat.mul_le_mul_left _ (by wr_omega)
   refine hdp.withCost_mono fun d _ => ?_
-  set S := zetaNodeStepCost d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell d.ctx.cfg.tabCap
-  set L := d.ordV.length
-  set T := d.ctx.cfg.tabCap
+  wr_set S := zetaNodeStepCost d.ctx.cfg.tw d.ctx.cfg.W d.ctx.cfg.c d.ctx.cfg.ell d.ctx.cfg.tabCap
+  wr_set L := d.ordV.length
+  wr_set T := d.ctx.cfg.tabCap
   have hS : 1 ≤ S := zetaNodeStepCost_pos _ _ _ _ _
-  have h1 : Kstep * S + 120 + 60 ≤ (Kstep + 180) * S := by nlinarith
+  have h1 : Kstep * S + 120 + 60 ≤ (Kstep + 180) * S := by wr_nlinarith
   have h2 := Nat.mul_le_mul_left L h1
   have h3 : L * ((Kstep + 180) * S) = (Kstep + 180) * (L * S) := by ring
-  have h4 : Kfr * (T + 1) ≤ (Kfr + 120) * (T + 1) := Nat.mul_le_mul_right _ (by omega)
+  have h4 : Kfr * (T + 1) ≤ (Kfr + 120) * (T + 1) := Nat.mul_le_mul_right _ (by wr_omega)
   have h5 : (Kstep + Kfr + 300) * (L * S + T + 1) =
       (Kstep + Kfr + 300) * (L * S) + (Kstep + Kfr + 300) * (T + 1) := by ring
   have h6 : (Kstep + 180) * (L * S) ≤ (Kstep + Kfr + 300) * (L * S) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have h7 : Kfr * (T + 1) + 120 ≤ (Kstep + Kfr + 300) * (T + 1) := by nlinarith
-  omega
+    Nat.mul_le_mul_right _ (by wr_omega)
+  have h7 : Kfr * (T + 1) + 120 ≤ (Kstep + Kfr + 300) * (T + 1) := by wr_nlinarith
+  wr_omega
 
 
 end ZetaNodeDriver

@@ -107,7 +107,7 @@ lemma HGState.delLoopInv_step {S₀ S : HGState} (hV : S₀.Valid) {e s : ℕ}
     exact fun hd => hnd.2.2 s hd s (List.mem_cons_self ..) rfl
   have hs_b := hsll0.bounds s hs_in0
   have ⟨he_s, hv_lt⟩ := heprops0 s hs_in0
-  set v := S₀.incV.getD s 0
+  wr_set v := S₀.incV.getD s 0
   have hv_eq : S.incV.getD s 0 = v := by rw [hInv.same_incV]
   have hs_in_v0 : s ∈ S₀.vSlots v :=
     (hV.duality s hs_b.1 hs_b.2).mpr ⟨he_s.symm ▸ hs_in0, he_s.symm ▸ ha⟩
@@ -119,9 +119,9 @@ lemma HGState.delLoopInv_step {S₀ S : HGState} (hV : S₀.Valid) {e s : ℕ}
     have hle1 : (S₀.toHGraph.inc e).card ≤ S₀.totalInc := by
       rw [hV.totalInc_eq]; exact Finset.single_le_sum (f := fun x => (S₀.toHGraph.inc x).card) (fun _ _ => Nat.zero_le _) he
     have hle2 : done.length + 1 ≤ (S₀.eSlots e).length := by
-      rw [hInv.split, List.length_append, List.length_cons]; omega
+      rw [hInv.split, List.length_append, List.length_cons]; wr_omega
     have hle3 := ((hV.eSLL e he_cap).1 ha).2.1
-    omega
+    wr_omega
   have hdll_v' : ValidDLL ((S.unlinkSlot s).vIncHead.getD v 0) (S.unlinkSlot s).viPrev
       (S.unlinkSlot s).viNext S₀.incNext ((S.vSlots v).erase s) := by
     have her := hdll_v.erase hs_in_v (by rw [hInv.len_viPrev]; exact hV.incNext_le)
@@ -163,23 +163,23 @@ lemma HGState.delLoopInv_step {S₀ S : HGState} (hV : S₀.Valid) {e s : ℕ}
       obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hs_in_v
       by_cases hk0 : k = 0
       · subst hk0
-        have hne_s : S.vSlots v ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne_s : S.vSlots v ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         have hhd_s : (S.vSlots v).head hne_s = (S.vSlots v)[0] := List.head_eq_getElem_zero hne_s
         rw [← hkeq, ← hhd_s] at hp0
         exact (hp0 (hdll_v.first_prv hne_s)).elim
-      · have hst := hdll_v.step_prv (k - 1) (by omega)
-        have hget : (S.vSlots v)[k - 1 + 1]'(by omega) = (S.vSlots v)[k]'hk := by congr 1; omega
+      · have hst := hdll_v.step_prv (k - 1) (by wr_omega)
+        have hget : (S.vSlots v)[k - 1 + 1]'(by wr_omega) = (S.vSlots v)[k]'hk := by congr 1; wr_omega
         rw [hget, hkeq] at hst
-        rw [hst]; exact List.getElem_mem (by omega)
+        rw [hst]; exact List.getElem_mem (by wr_omega)
     have hq_in : S.viNext.getD s 0 ≠ 0 → S.viNext.getD s 0 ∈ S.vSlots v := by
       intro hq0
       obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hs_in_v
       by_cases hkl : k + 1 < (S.vSlots v).length
       · have hst := hdll_v.step k hkl; rw [hkeq] at hst
         rw [hst]; exact List.getElem_mem hkl
-      · have hne_s : S.vSlots v ≠ [] := List.ne_nil_of_length_pos (by omega)
+      · have hne_s : S.vSlots v ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         have hlast : (S.vSlots v).getLast hne_s = (S.vSlots v)[k] := by
-          rw [List.getLast_eq_getElem]; congr 1; omega
+          rw [List.getLast_eq_getElem]; congr 1; wr_omega
         rw [← hkeq, ← hlast] at hq0
         exact (hq0 (hdll_v.last_zero hne_s)).elim
     have hdll_res : ValidDLL ((S.unlinkSlot s).vIncHead.getD v' 0) (S.unlinkSlot s).viPrev
@@ -210,7 +210,7 @@ lemma HGState.delLoopInv_step {S₀ S : HGState} (hV : S₀.Valid) {e s : ℕ}
     by dsimp only [HGState.unlinkSlot]; split_ifs <;> simp [hInv.len_vIncHead],
     by dsimp only [HGState.unlinkSlot]; split_ifs <;> simp [hInv.len_viPrev],
     by dsimp only [HGState.unlinkSlot]; split_ifs <;> simp [hInv.len_viNext],
-    by dsimp only [HGState.unlinkSlot]; have := hInv.totalInc_eq; simp; omega,
+    by dsimp only [HGState.unlinkSlot]; have := hInv.totalInc_eq; simp; wr_omega,
     fun v' hv' => ?_⟩
   by_cases heqv : v' = v
   · subst v'
@@ -248,7 +248,7 @@ lemma HGState.delEdge_valid {S : HGState} (hV : S.Valid) {e : ℕ}
       simpa only [HGState.unlinkSlots, List.append_assoc, List.singleton_append] using h'
   have hInv : S.DelLoopInv (S.unlinkSlots (S.eSlots e)) e (S.eSlots e) [] := by
     simpa only [List.nil_append] using hloop [] (S.eSlots e) S (S.delLoopInv_init hV e)
-  set S1 := S.unlinkSlots (S.eSlots e)
+  wr_set S1 := S.unlinkSlots (S.eSlots e)
   have he_ltA : e < S1.eActive.length := by rw [hInv.same_eActive, hV.len_eActive]; exact he_cap
   have he_ltS : e < S1.eSize.length := by rw [hInv.same_eSize, hV.len_eSize]; exact he_cap
   have he_ltH : e < S1.eIncHead.length := by rw [hInv.same_eIncHead, hV.len_eIncHead]; exact he_cap
@@ -313,7 +313,7 @@ lemma HGState.delEdge_valid {S : HGState} (hV : S.Valid) {e : ℕ}
     have hsz_e := hV.eSize_eq_card_inc he
     have htot1 := hInv.totalInc_eq
     change S1.totalInc = _
-    omega
+    wr_omega
   · intro v hv; dsimp only [HGState.delEdge] at hv
     rw [hInv.same_capV] at hv
     obtain ⟨hdll, hlen, hiff⟩ := hInv.vDLL v hv
@@ -332,7 +332,7 @@ lemma HGState.delEdge_valid {S : HGState} (hV : S.Valid) {e : ℕ}
     by_cases h : e' = e
     · subst h
       constructor
-      · intro h1; dsimp only [HGState.delEdge] at h1; rw [hg_getD_set_self he_ltA] at h1; omega
+      · intro h1; dsimp only [HGState.delEdge] at h1; rw [hg_getD_set_self he_ltA] at h1; wr_omega
       · intro _; dsimp only [HGState.delEdge]
         exact ⟨hg_getD_set_self he_ltS, hg_getD_set_self he_ltH⟩
     · rw [heSlots_other e' h]; dsimp only [HGState.delEdge]
@@ -360,12 +360,12 @@ lemma HGState.delEdge_valid {S : HGState} (hV : S.Valid) {e : ℕ}
         simp [hnot]
     · have hnot1 : s ∉ S1.vSlots (S.incV.getD s 0) := by
         have h0 : S1.vDeg.getD (S.incV.getD s 0) 0 = 0 := by
-          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hInv.len_vDeg]; omega)]; rfl
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hInv.len_vDeg]; wr_omega)]; rfl
         have hnil : S1.vSlots (S.incV.getD s 0) = [] := by unfold HGState.vSlots; rw [h0]; rfl
         rw [hnil]; simp
       have hnot0 : s ∉ S.vSlots (S.incV.getD s 0) := by
         have h0 : S.vDeg.getD (S.incV.getD s 0) 0 = 0 := by
-          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hV.len_vDeg]; omega)]; rfl
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [hV.len_vDeg]; wr_omega)]; rfl
         have hnil : S.vSlots (S.incV.getD s 0) = [] := by unfold HGState.vSlots; rw [h0]; rfl
         rw [hnil]; simp
       have hnot2 : ¬ (s ∈ S.eSlots (S.incE.getD s 0) ∧ S.eActive.getD (S.incE.getD s 0) 0 = 1) := by
@@ -442,34 +442,34 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hs_in_v
     by_cases hk0 : k = 0
     · subst hk0
-      have hne : S.vSlots (S.incV.getD s 0) ≠ [] := List.ne_nil_of_length_pos (by omega)
+      have hne : S.vSlots (S.incV.getD s 0) ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       have h0 := hdll_v.first_prv hne
-      rw [List.head_eq_getElem_zero hne, hkeq] at h0; omega
-    · have hst := hdll_v.step_prv (k - 1) (by omega)
-      have hget : (S.vSlots (S.incV.getD s 0))[k - 1 + 1]'(by omega) =
-          (S.vSlots (S.incV.getD s 0))[k]'hk := by congr 1; omega
+      rw [List.head_eq_getElem_zero hne, hkeq] at h0; wr_omega
+    · have hst := hdll_v.step_prv (k - 1) (by wr_omega)
+      have hget : (S.vSlots (S.incV.getD s 0))[k - 1 + 1]'(by wr_omega) =
+          (S.vSlots (S.incV.getD s 0))[k]'hk := by congr 1; wr_omega
       rw [hget, hkeq] at hst
-      rw [hst]; exact lt_of_lt_of_le (hdll_v.bounds _ (List.getElem_mem (by omega))).2 hV0.incNext_le
+      rw [hst]; exact lt_of_lt_of_le (hdll_v.bounds _ (List.getElem_mem (by wr_omega))).2 hV0.incNext_le
   have hnxt_lt : S.viNext.getD s 0 < S₀.capI := by
     obtain ⟨k, hk, hkeq⟩ := List.getElem_of_mem hs_in_v
     by_cases hkl : k + 1 < (S.vSlots (S.incV.getD s 0)).length
     · have hst := hdll_v.step k hkl; rw [hkeq] at hst
       rw [hst]; exact lt_of_lt_of_le (hdll_v.bounds _ (List.getElem_mem hkl)).2 hV0.incNext_le
-    · have hne : S.vSlots (S.incV.getD s 0) ≠ [] := List.ne_nil_of_length_pos (by omega)
+    · have hne : S.vSlots (S.incV.getD s 0) ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       have h0 := hdll_v.last_zero hne
       rw [List.getLast_eq_getElem] at h0
-      have hget : (S.vSlots (S.incV.getD s 0))[(S.vSlots (S.incV.getD s 0)).length - 1]'(by omega) =
-          (S.vSlots (S.incV.getD s 0))[k]'hk := by congr 1; omega
-      rw [hget, hkeq] at h0; omega
+      have hget : (S.vSlots (S.incV.getD s 0))[(S.vSlots (S.incV.getD s 0)).length - 1]'(by wr_omega) =
+          (S.vSlots (S.incV.getD s 0))[k]'hk := by congr 1; wr_omega
+      rw [hget, hkeq] at h0; wr_omega
   have hlen_vD := hInv.len_vDeg
   have hlen_vH := hInv.len_vIncHead
   have hlen_iV : S.incV.length = S₀.capI := by rw [hInv.same_incV]; exact hV0.len_incV
   have hlen_viP := hInv.len_viPrev
   have hlen_viN := hInv.len_viNext
-  have hlt_iV : s < S.incV.length := by omega
-  have hlt_viP : s < S.viPrev.length := by omega
-  have hlt_viN : s < S.viNext.length := by omega
-  have hlt_vD : S.incV.getD s 0 < S.vDeg.length := by omega
+  have hlt_iV : s < S.incV.length := by wr_omega
+  have hlt_viP : s < S.viPrev.length := by wr_omega
+  have hlt_viN : s < S.viNext.length := by wr_omega
+  have hlt_vD : S.incV.getD s 0 < S.vDeg.length := by wr_omega
   have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_iV]; rfl
   have hviP_g : S.viPrev[s]'hlt_viP = S.viPrev.getD s 0 := by
@@ -483,7 +483,7 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     rw [← (hInv.vDLL _ hv_lt).2.1]; exact List.length_pos_of_mem hs_in_v
   have htot_pos : 1 ≤ S.totalInc := by
     have := hstep.totalInc_eq; dsimp only [HGState.unlinkSlot] at this
-    have := hInv.totalInc_eq; simp at *; omega
+    have := hInv.totalInc_eq; simp at *; wr_omega
   have hreasm : Assn.list L.descP L.descList *
       Assn.list L.hdrP [(S.unlinkSlot s).edgeNext, (S.unlinkSlot s).incNext,
         (S.unlinkSlot s).numEdges, (S.unlinkSlot s).totalInc] *
@@ -515,7 +515,7 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       have h2 : S.viNext = (S.unlinkSlot s).viNext := by
         dsimp only [HGState.unlinkSlot]; rw [ite_eq_left hcond]
       have h3 : S.viPrev.set (S.viNext.getD s 0) (S.viPrev.getD s 0) = (S.unlinkSlot s).viPrev := by
-        dsimp only [HGState.unlinkSlot]; rw [ite_eq_right (by omega : S.viNext.getD s 0 ≠ 0)]
+        dsimp only [HGState.unlinkSlot]; rw [ite_eq_right (by wr_omega : S.viNext.getD s 0 ≠ 0)]
       sep_apply (congrArg (Assn.list L.vIncHeadP) h1)
       sep_apply (congrArg (Assn.list L.viNextP) h2)
       sep_apply (congrArg (Assn.list L.viPrevP) h3)
@@ -530,7 +530,7 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       have h2 : S.viNext = (S.unlinkSlot s).viNext := by
         dsimp only [HGState.unlinkSlot]; rw [ite_eq_left hcond]
       have h3 : S.viPrev = (S.unlinkSlot s).viPrev := by
-        dsimp only [HGState.unlinkSlot]; rw [ite_eq_left (by omega : S.viNext.getD s 0 = 0)]
+        dsimp only [HGState.unlinkSlot]; rw [ite_eq_left (by wr_omega : S.viNext.getD s 0 = 0)]
       sep_apply (congrArg (Assn.list L.vIncHeadP) h1)
       sep_apply (congrArg (Assn.list L.viNextP) h2)
       sep_apply (congrArg (Assn.list L.viPrevP) h3)
@@ -546,7 +546,7 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       have h2 : S.viNext.set (S.viPrev.getD s 0) (S.viNext.getD s 0) = (S.unlinkSlot s).viNext := by
         dsimp only [HGState.unlinkSlot]; rw [ite_eq_right hcond]
       have h3 : S.viPrev.set (S.viNext.getD s 0) (S.viPrev.getD s 0) = (S.unlinkSlot s).viPrev := by
-        dsimp only [HGState.unlinkSlot]; rw [ite_eq_right (by omega : S.viNext.getD s 0 ≠ 0)]
+        dsimp only [HGState.unlinkSlot]; rw [ite_eq_right (by wr_omega : S.viNext.getD s 0 ≠ 0)]
       sep_apply (congrArg (Assn.list L.vIncHeadP) h1)
       sep_apply (congrArg (Assn.list L.viNextP) h2)
       sep_apply (congrArg (Assn.list L.viPrevP) h3)
@@ -561,7 +561,7 @@ theorem hgUnlinkSlot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       have h2 : S.viNext.set (S.viPrev.getD s 0) (S.viNext.getD s 0) = (S.unlinkSlot s).viNext := by
         dsimp only [HGState.unlinkSlot]; rw [ite_eq_right hcond]
       have h3 : S.viPrev = (S.unlinkSlot s).viPrev := by
-        dsimp only [HGState.unlinkSlot]; rw [ite_eq_left (by omega : S.viNext.getD s 0 = 0)]
+        dsimp only [HGState.unlinkSlot]; rw [ite_eq_left (by wr_omega : S.viNext.getD s 0 = 0)]
       sep_apply (congrArg (Assn.list L.vIncHeadP) h1)
       sep_apply (congrArg (Assn.list L.viNextP) h2)
       sep_apply (congrArg (Assn.list L.viPrevP) h3)
@@ -639,8 +639,8 @@ theorem hgDelEdge_meets {w : ℕ} {p : Program} {f unlinkP : ℕ}
   have hlen_eS := hV.len_eSize
   have hlen_eH := hV.len_eIncHead
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   unfold hgAssn HGLayout.descList
   rw [hg_list_thirteen]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -673,8 +673,8 @@ theorem hgDelEdge_meets {w : ℕ} {p : Program} {f unlinkP : ℕ}
       dsimp only [List.headD] at *
       have hs_lt : s < S.capI := lt_of_lt_of_le (hsll_rem.bounds s (List.mem_cons_self ..)).2 hV.incNext_le
       have hlen_eiN1 : S₁.eiNext.length = S.capI := by rw [hInv.same_eiNext]; exact hlen_eiN
-      have heiN_g : S₁.eiNext[s]'(by omega) = S₁.eiNext.getD s 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      have heiN_g : S₁.eiNext[s]'(by wr_omega) = S₁.eiNext.getD s 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
       sep_apply (hgAssn_eq L S₁)
       sep_step; rw [heiN_g] at hnxt; subst hnxt
       sep_apply (hgAssn_eq L S₁).symm
@@ -693,7 +693,7 @@ theorem hgDelEdge_meets {w : ℕ} {p : Program} {f unlinkP : ℕ}
       | nil => rfl
       | cons s rest =>
         have h1 := (hsll_rem.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hrem_nil
     have hS1_eq : S₁ = S.unlinkSlots (S.eSlots e) := htot_eq
     subst hS1_eq
@@ -771,14 +771,14 @@ lemma markEdgeStep_spec {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
     | cons s rest ih =>
       intro vm vo vl hnd_s hlt_s hlm hnd_o hiff_o hcap_o
       simp only [List.map_cons, List.nodup_cons] at hnd_s
-      set v := S.incV.getD s 0
+      wr_set v := S.incV.getD s 0
       have hv_lt : v < S.capV := hlt_s s (List.mem_cons_self ..)
-      have hv_lm : v < vm.length := by omega
-      have hvl_lt : vl < vo.length := by simp at hcap_o; omega
-      set c := vm.getD v 0
-      set vm1 := vm.set v (c + 1)
-      set vo1 := if c = 0 then vo.set vl v else vo
-      set vl1 := if c = 0 then vl + 1 else vl
+      have hv_lm : v < vm.length := by wr_omega
+      have hvl_lt : vl < vo.length := by simp at hcap_o; wr_omega
+      wr_set c := vm.getD v 0
+      wr_set vm1 := vm.set v (c + 1)
+      wr_set vo1 := if c = 0 then vo.set vl v else vo
+      wr_set vl1 := if c = 0 then vl + 1 else vl
       have htake1 : vo1.take vl1 = if c = 0 then vo.take vl ++ [v] else vo.take vl := by
         by_cases hc0 : c = 0
         · simp only [vo1, vl1, hc0, ↓reduceIte]
@@ -791,7 +791,7 @@ lemma markEdgeStep_spec {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
         · rw [List.nodup_append]
           refine ⟨hnd_o, List.nodup_singleton v, fun x hx y hy heq => ?_⟩
           rw [List.mem_singleton.mp hy] at heq; subst heq
-          have := ((hiff_o v).mp hx).2; omega
+          have := ((hiff_o v).mp hx).2; wr_omega
         · exact hnd_o
       have hiff1 : ∀ u, u ∈ vo1.take vl1 ↔ u < S.capV ∧ 0 < vm1.getD u 0 := by
         intro u
@@ -802,7 +802,7 @@ lemma markEdgeStep_spec {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
           rw [hg1]
           split_ifs with hc0
           · simp [hv_lt]
-          · simp [hv_lt, (hiff_o v).mpr ⟨hv_lt, by omega⟩]
+          · simp [hv_lt, (hiff_o v).mpr ⟨hv_lt, by wr_omega⟩]
         · have hg1 : vm1.getD u 0 = vm.getD u 0 := hg_getD_set_ne (Ne.symm huv)
           rw [hg1]
           split_ifs with hc0
@@ -811,9 +811,9 @@ lemma markEdgeStep_spec {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
       have hvo1_len : vo1.length = vo.length := by
         dsimp only [vo1]; split_ifs <;> simp
       have hvl1_le : vl1 ≤ vl + 1 := by
-        dsimp only [vl1]; split_ifs <;> omega
+        dsimp only [vl1]; split_ifs <;> wr_omega
       have hstep := ih vm1 vo1 vl1 hnd_s.2 (fun x hx => hlt_s x (List.mem_cons_of_mem s hx))
-        (by simp [vm1, hlm]) hnd1 hiff1 (by rw [hvo1_len]; simp at hcap_o; omega)
+        (by simp [vm1, hlm]) hnd1 hiff1 (by rw [hvo1_len]; simp at hcap_o; wr_omega)
       change (markEdgeStep S.incV rest vm1 vo1 vl1).1.length = S.capV ∧
         (markEdgeStep S.incV rest vm1 vo1 vl1).2.1.length = vo.length ∧
         (markEdgeStep S.incV rest vm1 vo1 vl1).2.2 ≤ vl + (s :: rest).length ∧
@@ -824,7 +824,7 @@ lemma markEdgeStep_spec {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
         (∀ u, u ∈ (markEdgeStep S.incV rest vm1 vo1 vl1).2.1.take
           (markEdgeStep S.incV rest vm1 vo1 vl1).2.2 ↔
           u < S.capV ∧ 0 < (markEdgeStep S.incV rest vm1 vo1 vl1).1.getD u 0)
-      refine ⟨hstep.1, hstep.2.1.trans hvo1_len, by have := hstep.2.2.1; simp; omega,
+      refine ⟨hstep.1, hstep.2.1.trans hvo1_len, by have := hstep.2.2.1; simp; wr_omega,
         fun u hu => ?_, hstep.2.2.2.2.1, hstep.2.2.2.2.2⟩
       rw [hstep.2.2.2.1 u hu]
       by_cases huv : u = v
@@ -904,8 +904,8 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   unfold hgAssn HGLayout.descList
   rw [hg_list_thirteen]
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -939,9 +939,9 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := hlt s (List.mem_cons_self ..)
       have hfit_s : vm.getD (S.incV.getD s 0) 0 + 1 < 2 ^ w := hfit_r s (List.mem_cons_self ..)
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vm : S.incV.getD s 0 < vm.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vm : S.incV.getD s 0 < vm.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := by
         conv_rhs => rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_iV]
         rfl
@@ -964,7 +964,7 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
         sep_entail
         · rw [heiN_g, htail.head_eq]; rfl
         · refine ⟨htail.head_eq ▸ htail, hnd.2, fun x hx => hlt x (List.mem_cons_of_mem s hx),
-            by simp [hlm], by simp [hlo], by simp at hcap; omega, ?_, ?_⟩
+            by simp [hlm], by simp [hlo], by simp at hcap; wr_omega, ?_, ?_⟩
           · intro x hx
             have hne : S.incV.getD x 0 ≠ S.incV.getD s 0 := fun heq =>
               hnd.1 (heq ▸ List.mem_map.mpr ⟨x, hx, rfl⟩)
@@ -972,6 +972,8 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
             exact hfit_r x (List.mem_cons_of_mem s hx)
           · dsimp only [markEdgeStep, List.foldl_cons] at hmeq ⊢
             rw [ite_eq_left hcond_1, ite_eq_left hcond_1] at hmeq; exact hmeq
+        -- the new length `vl + 1` fits in a word
+        simp only [sep_len] at * <;> wr_omega
       · sep_step; sep_step; sep_step
         sep_exists (rest, vm.set (S.incV.getD s 0) (vm.getD (S.incV.getD s 0) 0 + 1),
           vo, vl, S.incV.getD s 0, vm.getD (S.incV.getD s 0) 0)
@@ -979,7 +981,7 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
         sep_entail
         · rw [heiN_g, htail.head_eq]; rfl
         · refine ⟨htail.head_eq ▸ htail, hnd.2, fun x hx => hlt x (List.mem_cons_of_mem s hx),
-            by simp [hlm], hlo, by simp at hcap; omega, ?_, ?_⟩
+            by simp [hlm], hlo, by simp at hcap; wr_omega, ?_, ?_⟩
           · intro x hx
             have hne : S.incV.getD x 0 ≠ S.incV.getD s 0 := fun heq =>
               hnd.1 (heq ▸ List.mem_map.mpr ⟨x, hx, rfl⟩)
@@ -993,7 +995,7 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       | nil => rfl
       | cons s _ =>
         have h1 := (hsll.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     simp only [markEdgeStep, List.foldl_nil] at hmeq
     have h1 : vm = (markEdgeStep S.incV (S.eSlots e) vMark vOut vLen).1 := congrArg Prod.fst hmeq
@@ -1005,7 +1007,7 @@ theorem hgMarkEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
     sep_run
   · rw [hsll0.head_eq]
   · exact ⟨hsll0.head_eq ▸ hsll0, hnd_v, fun s hs => (hprops0 s hs).2, hlenM, rfl,
-      by omega, fun s hs => hfit _ (hprops0 s hs).2, rfl⟩
+      by wr_omega, fun s hs => hfit _ (hprops0 s hs).2, rfl⟩
 
 /-- Helper procedure: scan `vOut[0..vLen-1]`, append `v` to `bdOut` whenever `vMark[v] < vDeg[v]`,
 and reset `vMark[v] := 0`, returning `bdLen`. Runs in `O(vLen + 1)`. -/
@@ -1089,29 +1091,29 @@ theorem hgCollectBd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     with ⟨i, vm, bo, v_r, c_r, d_r⟩
   · obtain ⟨hi, hlm, hlo, hbo, hvm⟩ := hinv
     have hi_vo : i < vOut.length := lt_of_lt_of_le hcond hleV
-    set v₀ := vOut[i]'hi_vo
+    wr_set v₀ := vOut[i]'hi_vo
     have hv_in : v₀ ∈ vOut.take vLen := by
-      have : i < (vOut.take vLen).length := by rw [List.length_take]; omega
+      have : i < (vOut.take vLen).length := by rw [List.length_take]; wr_omega
       have hget : (vOut.take vLen)[i] = v₀ := List.getElem_take
       exact hget ▸ List.getElem_mem this
     have hv_lt : v₀ < S.capV := ((hiffV v₀).mp hv_in).1
     have hv_not_prev : v₀ ∉ vOut.take i := by
       intro hm
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-      have hj_i : j < i := by rw [List.length_take] at hj; omega
+      have hj_i : j < i := by rw [List.length_take] at hj; wr_omega
       rw [List.getElem_take] at hjeq
       have hinj := List.nodup_iff_injective_getElem.mp hndV
-      have h1 : j < (vOut.take vLen).length := by rw [List.length_take]; omega
-      have h2 : i < (vOut.take vLen).length := by rw [List.length_take]; omega
+      have h1 : j < (vOut.take vLen).length := by rw [List.length_take]; wr_omega
+      have h2 : i < (vOut.take vLen).length := by rw [List.length_take]; wr_omega
       have heq := hinj (a₁ := ⟨j, h1⟩) (a₂ := ⟨i, h2⟩) (by simpa [v₀] using hjeq)
-      have : j = i := congrArg Fin.val heq; omega
+      have : j = i := congrArg Fin.val heq; wr_omega
     have hvm_v : vm.getD v₀ 0 = vMark.getD v₀ 0 := by rw [hvm v₀ hv_lt, ite_eq_right hv_not_prev]
-    have hvm_g : vm[v₀]'(by omega) = vm.getD v₀ 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-    have hvD_g : S.vDeg[v₀]'(by omega) = S.vDeg.getD v₀ 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+    have hvm_g : vm[v₀]'(by wr_omega) = vm.getD v₀ 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+    have hvD_g : S.vDeg[v₀]'(by wr_omega) = S.vDeg.getD v₀ 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
     have hbd_le : ((vOut.take i).filter fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)).length ≤ i :=
-      (List.length_filter_le _ _).trans (by rw [List.length_take]; omega)
+      (List.length_filter_le _ _).trans (by rw [List.length_take]; wr_omega)
     have htake_succ : vOut.take (i + 1) = vOut.take i ++ [v₀] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_vo, Option.toList_some]
     sep_apply (hgAssn_eq L { S with vMark := vm })
@@ -1122,42 +1124,42 @@ theorem hgCollectBd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     · have hlt_cd : vMark.getD v₀ 0 < S.vDeg.getD v₀ 0 := by rw [← hvm_v]; exact hcond_1
       sep_step; sep_step; sep_step; sep_step
       sep_apply (hgAssn_eq L { S with vMark := vm.set v₀ 0 }).symm
-      set bdP := (vOut.take i).filter fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)
+      wr_set bdP := (vOut.take i).filter fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)
       have hfilt : (vOut.take (i + 1)).filter (fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)) =
           bdP ++ [v₀] := by
         simp only [htake_succ, List.filter_append, List.filter_cons, decide_eq_true hlt_cd,
           List.filter_nil, ↓reduceIte]; rfl
       sep_step
       · rw [hfilt]; simp [hbdLen]
-      · refine ⟨by omega, by simp [hlm], by simp [hlo], ?_, fun u hu => ?_⟩
+      · refine ⟨by wr_omega, by simp [hlm], by simp [hlo], ?_, fun u hu => ?_⟩
         · rw [hfilt, List.length_append, List.length_singleton, List.take_add_one,
-            List.take_set_of_le (le_refl _), hbo, List.getElem?_set_self (by omega), Option.toList_some]
+            List.take_set_of_le (le_refl _), hbo, List.getElem?_set_self (by wr_omega), Option.toList_some]
         · simp only [htake_succ, List.mem_append, List.mem_singleton]
           by_cases huv : u = v₀
-          · subst u; rw [hg_getD_set_self (by omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
+          · subst u; rw [hg_getD_set_self (by wr_omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
           · rw [hg_getD_set_ne (Ne.symm huv), hvm u hu]
             by_cases hm : u ∈ vOut.take i
             · rw [ite_eq_left hm, ite_eq_left (Or.inl hm)]
             · rw [ite_eq_right hm, ite_eq_right (by tauto)]
-    · have hge_cd : ¬ vMark.getD v₀ 0 < S.vDeg.getD v₀ 0 := by rw [← hvm_v]; omega
+    · have hge_cd : ¬ vMark.getD v₀ 0 < S.vDeg.getD v₀ 0 := by rw [← hvm_v]; wr_omega
       sep_step; sep_step
       sep_apply (hgAssn_eq L { S with vMark := vm.set v₀ 0 }).symm
-      set bdP := (vOut.take i).filter fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)
+      wr_set bdP := (vOut.take i).filter fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)
       have hfilt : (vOut.take (i + 1)).filter (fun u => decide (vMark.getD u 0 < S.vDeg.getD u 0)) = bdP := by
         simp only [htake_succ, List.filter_append, List.filter_cons, decide_eq_false hge_cd,
           Bool.false_eq_true, ↓reduceIte, List.filter_nil, List.append_nil]; rfl
       sep_step
       · rw [hfilt]
-      · refine ⟨by omega, by simp [hlm], hlo, by rw [hfilt]; exact hbo, fun u hu => ?_⟩
+      · refine ⟨by wr_omega, by simp [hlm], hlo, by rw [hfilt]; exact hbo, fun u hu => ?_⟩
         · simp only [htake_succ, List.mem_append, List.mem_singleton]
           by_cases huv : u = v₀
-          · subst u; rw [hg_getD_set_self (by omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
+          · subst u; rw [hg_getD_set_self (by wr_omega : v₀ < vm.length), ite_eq_left (Or.inr rfl)]
           · rw [hg_getD_set_ne (Ne.symm huv), hvm u hu]
             by_cases hm : u ∈ vOut.take i
             · rw [ite_eq_left hm, ite_eq_left (Or.inl hm)]
             · rw [ite_eq_right hm, ite_eq_right (by tauto)]
   · obtain ⟨hi, hlm, hlo, hbo, hvm⟩ := hinv
-    have hieq : i = vLen := by omega
+    have hieq : i = vLen := by wr_omega
     subst hieq
     have hvm_zero : vm = S.vMark := by
       rw [hV.vMark_zero]
@@ -1166,11 +1168,11 @@ theorem hgCollectBd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
       rw [List.getElem_replicate]
       have hg : vm[u] = vm.getD u 0 := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hu]; rfl
-      rw [hg, hvm u (by omega)]
+      rw [hg, hvm u (by wr_omega)]
       split_ifs with hm
       · rfl
       · by_contra hnz
-        exact hm ((hiffV u).mpr ⟨by omega, Nat.pos_of_ne_zero hnz⟩)
+        exact hm ((hiffV u).mpr ⟨by wr_omega, Nat.pos_of_ne_zero hnz⟩)
     rw [hvm_zero]
     sep_run
   · exact ⟨Nat.zero_le _, hlenM, rfl, by simp, fun _ _ => by simp⟩
@@ -1209,12 +1211,12 @@ lemma edgeSetWork_le_rank (G : HGraph ℕ ℕ) (C : List ℕ) (hC : ∀ e ∈ C,
       have hr : (G.inc e).card ≤ G.rank :=
         Finset.le_sup (f := fun x => (G.inc x).card) (hC e (List.mem_cons_self ..))
       have ih' := ih fun x hx => hC x (List.mem_cons_of_mem e hx)
-      omega
+      wr_omega
   have hconst : (C.map fun _ => G.rank + 1).sum = C.length * (G.rank + 1) := by
     induction C with
     | nil => simp
     | cons _ rest ih => simp [List.map_cons, List.sum_cons]; ring
-  omega
+  wr_omega
 
 def hgComputeBdSpec (w : ℕ) : Spec (HGLayout × HGState × List ℕ × List ℕ × List ℕ) where
   pre := fun (L, S, C, vOut, bdOut) args =>
@@ -1277,40 +1279,40 @@ theorem hgComputeBd_meets {w : ℕ} {p : Program} {f markP collectP : ℕ}
     from (0, S.vMark, vOut, 0, 0, 0)
     with ⟨i, vm, vo, vl, e_r, bd_r⟩
   · obtain ⟨hi, hlm, hlo, hvl, hvm, hndO, hiffO⟩ := hinv
-    set e₀ := C[i]'hcond
+    wr_set e₀ := C[i]'hcond
     have he : e₀ ∈ S.toHGraph.edges := hCsub e₀ (List.getElem_mem hcond)
     have hdrop_eq : C.drop i = e₀ :: C.drop (i + 1) := List.drop_eq_getElem_cons hcond
     have htake_eq : C.take (i + 1) = C.take i ++ [e₀] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hcond, Option.toList_some]
     have hvl_cap : vl + (S.toHGraph.inc e₀).card ≤ vo.length := by
       have hs := hsum_split i (le_of_lt hcond)
-      rw [hdrop_eq, List.map_cons, List.sum_cons] at hs; omega
+      rw [hdrop_eq, List.map_cons, List.sum_cons] at hs; wr_omega
     have hfit_vm : ∀ u < S.capV, vm.getD u 0 + 1 < 2 ^ w := fun u hu => by
       rw [hvm u hu]
       have hle : edgeCountIn S (C.take i) u ≤ (C.take i).length := List.countP_le_length
       have hlt : (C.take i).length ≤ C.length := (List.length_take_le i C).trans hi
-      omega
+      wr_omega
     sep_step
     sep_step from (L, S, e₀, vm, vo, vl)
     subst hvLen
     have hms := markEdgeStep_spec hV he hlm ⟨hndO, hiffO⟩ hvl_cap
-    set res := markEdgeStep S.incV (S.eSlots e₀) vm vo vl
+    wr_set res := markEdgeStep S.incV (S.eSlots e₀) vm vo vl
     have hcard_e : (S.eSlots e₀).length = (S.toHGraph.inc e₀).card := by
       have ⟨he_lt, ha⟩ := hV.mem_edges_iff.mp he
       rw [((hV.eSLL e₀ (lt_of_lt_of_le he_lt hV.edgeNext_le)).1 ha).2.1, hV.eSize_eq_card_inc he]
     sep_run
-    · rw [hdrop_eq, List.map_cons, List.sum_cons]; omega
-    · refine ⟨by omega, hms.1, by rw [hms.2.1, hlo], ?_, fun u hu => ?_, hms.2.2.2.2.1, hms.2.2.2.2.2⟩
+    · rw [hdrop_eq, List.map_cons, List.sum_cons]; wr_omega
+    · refine ⟨by wr_omega, hms.1, by rw [hms.2.1, hlo], ?_, fun u hu => ?_, hms.2.2.2.2.1, hms.2.2.2.2.2⟩
       · rw [htake_eq, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-        have := hms.2.2.1; omega
+        have := hms.2.2.1; wr_omega
       · rw [hms.2.2.2.1 u hu, hvm u hu, htake_eq]; simp [edgeCountIn, List.countP_append]
   · obtain ⟨hi, hlm, hlo, hvl, hvm, hndO, hiffO⟩ := hinv
-    have hieq : i = C.length := by omega
+    have hieq : i = C.length := by wr_omega
     subst hieq
     have htake_all : C.take C.length = C := List.take_length
     rw [htake_all] at hvl hvm
-    have hvl_le_vo : vl ≤ vo.length := by omega
-    have hvl_le_bo : vl ≤ bdOut.length := by omega
+    have hvl_le_vo : vl ≤ vo.length := by wr_omega
+    have hvl_le_bo : vl ≤ bdOut.length := by wr_omega
     sep_step from (L, S, vm, vo, vl, bdOut)
     sep_step; sep_step
     have hV_set : (vo.take vl).toFinset = S.toHGraph.edgeVerts C.toFinset := by
@@ -1349,7 +1351,7 @@ theorem hgComputeBd_meets {w : ℕ} {p : Program} {f markP collectP : ℕ}
         have hsub_f : C.toFinset.filter (fun e => u ∈ S.toHGraph.inc e) ⊆ S.toHGraph.incEdges u :=
           fun e he => Finset.mem_filter.mpr ⟨hCfin_sub (Finset.mem_filter.mp he).1, (Finset.mem_filter.mp he).2⟩
         have hnot_sub : ¬ S.toHGraph.incEdges u ⊆ C.toFinset.filter (fun e => u ∈ S.toHGraph.inc e) :=
-          fun h => by have := Finset.card_le_card h; omega
+          fun h => by have := Finset.card_le_card h; wr_omega
         obtain ⟨e₂, he₂, he₂not⟩ := Finset.not_subset.mp hnot_sub
         rw [HGraph.incEdges, Finset.mem_filter] at he₂
         have he₂notC : e₂ ∉ C.toFinset := fun h => he₂not (Finset.mem_filter.mpr ⟨h, he₂.2⟩)
@@ -1374,7 +1376,7 @@ theorem hgComputeBd_meets {w : ℕ} {p : Program} {f markP collectP : ℕ}
         refine ⟨e₂, Finset.mem_filter.mpr ⟨(HGraph.mem_compl.mp he₂c).1, hu₂⟩, fun hm =>
           (HGraph.mem_compl.mp he₂c).2 (Finset.mem_filter.mp hm).1⟩
     have hbd_le : (collectBdList S.vDeg vm vo vl).length ≤ bdOut.length :=
-      (List.length_filter_le _ _).trans (by rw [List.length_take]; omega)
+      (List.length_filter_le _ _).trans (by rw [List.length_take]; wr_omega)
     sep_run
     · rw [hbdLen, HGraph.lam, ← hbd_set, List.toFinset_card_of_nodup hbd_nd]
     · rw [hbdLen, h_2]; exact hbd_nd
@@ -1383,16 +1385,16 @@ theorem hgComputeBd_meets {w : ℕ} {p : Program} {f markP collectP : ℕ}
         (C.map fun e => (S.toHGraph.inc e).card + 1).sum := by
       induction C with
       | nil => simp
-      | cons _ _ ih => simp [List.map_cons, List.sum_cons]; omega
-    simp only [edgeSetWork, List.drop_zero]; omega
+      | cons _ _ ih => simp [List.map_cons, List.sum_cons]; wr_omega
+    simp only [edgeSetWork, List.drop_zero]; wr_omega
   · refine ⟨Nat.zero_le _, hV.len_vMark, rfl, by simp, fun u _ => ?_, by simp, fun u => ?_⟩
     · rw [hV.vMark_zero]; by_cases hu : u < S.capV
       · simp [edgeCountIn, List.getD_eq_getElem?_getD, hu]
-      · have hle : (List.replicate S.capV 0).length ≤ u := by simp; omega
+      · have hle : (List.replicate S.capV 0).length ≤ u := by simp; wr_omega
         simp [edgeCountIn, List.getD_eq_getElem?_getD, List.getElem?_eq_none hle]
     · rw [hV.vMark_zero]; by_cases hu : u < S.capV
       · simp [List.getD_eq_getElem?_getD, hu]
-      · have hle : (List.replicate S.capV 0).length ≤ u := by simp; omega
+      · have hle : (List.replicate S.capV 0).length ≤ u := by simp; wr_omega
         simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none hle]
 
 end MinorDecomp

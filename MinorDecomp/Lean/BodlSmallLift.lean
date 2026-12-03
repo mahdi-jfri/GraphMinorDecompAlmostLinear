@@ -101,7 +101,7 @@ lemma length_smCells (F : ℕ → List ℕ) (Il : List ℕ) :
   | cons a l ih =>
     simp only [smCells, List.map_cons, List.flatMap_cons, List.length_append, List.sum_cons,
       List.length_cons, encList] at ih ⊢
-    omega
+    wr_omega
 
 /-- The neighbour lists of a simple graph are its neighbourhoods. -/
 lemma toFinset_incNbrList {G : Graph} (hG : G.IsSimple) {w : ℕ} (hw : w < G.n) :
@@ -135,7 +135,7 @@ private lemma sl_join (W a b : ℕ) (G : Graph) (hG : G.IsValid)
     simp only [Nat.add_assoc]
   rw [e, Assn.block_add W (_ + b + T.length), Assn.block_add W (_ + b), Assn.block_add W _ b,
     show W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b + T.length) =
-      W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b) + T.length by omega]
+      W + (G.n + 1 + (G.m + G.m) + (G.m + G.m) + b) + T.length by wr_omega]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.list_le_block (by simp only [List.length_append, h1, h2, h3])) le_rfl)
     (Assn.list_le_block rfl)) (Assn.list_le_block rfl)
@@ -184,7 +184,7 @@ theorem smLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
       x.D.treeEdges.length + x.D.treeEdges.length := by
     have := length_encPairs x.D.treeEdges
     simp only [encPairs, List.length_cons] at this
-    omega
+    wr_omega
   have hsc := length_smCells (incNbrList x.G) x.Il
   have hlen : (smallLiftTD x.phl (incNbrList x.G) x.Il T x.D).encode.length =
       x.D.encode.length + (smCells (incNbrList x.G) x.Il).length + (x.Il.length + x.Il.length) := by
@@ -195,12 +195,12 @@ theorem smLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
     have hP := length_encPairs x.D.treeEdges
     rw [hEnc, ← hLFe]
     simp only [List.length_append, List.length_singleton, hcl, length_smEdgeCells]
-    omega
+    wr_omega
   have hbl : ∀ b ∈ x.D.bags, ∀ y ∈ b, y < x.phl.length := fun b hb y hy => by
     rw [hok.len_phl]; exact TreeDecomp.bags_lt hok.lean.1 b hb y hy
   sep_apply incAssn_eq W (W + x.G.n + 1) (W + x.G.n + 1 + (x.G.m + x.G.m)) x.G
   rw [show W + lfPrepZ x.G x.D x.G'.n x.Il.length = W + lfPrepB x.G x.D x.G'.n + x.Il.length by
-    unfold lfPrepZ; omega]
+    unfold lfPrepZ; wr_omega]
   have hst := start_incNbrList_eq hG
   have hZ : lfPrepB x.G x.D x.G'.n = x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) +
       ((x.G.m + x.G.m) + tdLoadZ x.D x.G'.n) := rfl
@@ -219,9 +219,11 @@ theorem smLift_meets {w : ℕ} {p : Program} {f prep out : ℕ}
   all_goals first
     | exact hspec.1
     | exact hspec.2.1
+    -- adhesion bound from `smallLiftTD_spec`
+    | exact hspec.2.2
     | exact hok.len_psl
     | exact hok.lean.1
     | exact hok.nodup
-    | (unfold smOutCost smLiftCost lfPrepCost tdLoadCost incBuildCost; rw [hsc]; push_cast; omega)
+    | (unfold smOutCost smLiftCost lfPrepCost tdLoadCost incBuildCost; rw [hsc]; push_cast; wr_omega)
 
 end MinorDecomp

@@ -29,7 +29,7 @@ theorem OrthTransData.flatTwoContacts_bounds {S : Society} {R : Rendition}
     D.xLo i r < D.xHi i r + 1 ∧ D.xHi i r + 1 < D.yLo i r ∧
       D.yLo i r < D.yHi i r + 1 ∧ D.yHi i r + 1 ≤ (D.pO i).verts.length := by
   have h := D.hxy_ord i r
-  omega
+  wr_omega
 
 /-- Testing the first boundary computes the same orientation as `OrthTransData.build`.
 The mark-array conditions are exactly those needed by `flatOrientPathSpec`. -/
@@ -39,12 +39,12 @@ theorem OrthTransData.flatOrientedPath_eq {S : Society} {R : Rendition}
     {P : Transaction} {X Y : List ℕ} {w : ℕ}
     (D : OrthTransData T hR arcChoice hs hN P X Y w) (i : Fin w)
     (marks : List ℕ) (hplanar : IsPlanarWithSegments S P X Y)
-    (hfirst : (P.paths[i.1]'(by have := D.hw; omega)).first < marks.length)
+    (hfirst : (P.paths[i.1]'(by have := D.hw; wr_omega)).first < marks.length)
     (hmarks : ∀ v < marks.length, marks.getD v 0 ≠ 0 ↔ v ∈ X) :
-    flatOrientedPath (P.paths[i.1]'(by have := D.hw; omega)) marks = D.pO i := by
-  let Q := P.paths[i.1]'(by have := D.hw; omega)
+    flatOrientedPath (P.paths[i.1]'(by have := D.hw; wr_omega)) marks = D.pO i := by
+  let Q := P.paths[i.1]'(by have := D.hw; wr_omega)
   have hne : Q.verts ≠ [] :=
-    (hplanar.1.1 Q (List.getElem_mem (by have := D.hw; omega))).1.1
+    (hplanar.1.1 Q (List.getElem_mem (by have := D.hw; wr_omega))).1.1
   have hx : D.xs i ∈ X := D.hxs_sub.subset (List.mem_ofFn.mpr ⟨i, rfl⟩)
   have hy : D.ys i ∈ Y := D.hys_sub.subset
     (List.mem_reverse.mpr (List.mem_ofFn.mpr ⟨i, rfl⟩))

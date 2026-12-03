@@ -32,7 +32,7 @@ private theorem flatMap_pair_getD_even (ps : List (ℕ × ℕ)) {j : ℕ} (hj : 
     | zero => simp
     | succ j' =>
       simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-      rw [show 2 * (j' + 1) = (2 * j' + 1) + 1 by omega, List.getD_cons_succ, List.getD_cons_succ,
+      rw [show 2 * (j' + 1) = (2 * j' + 1) + 1 by wr_omega, List.getD_cons_succ, List.getD_cons_succ,
         List.getD_cons_succ]
       exact ih (by simpa using hj)
 
@@ -45,7 +45,7 @@ private theorem flatMap_pair_getD_odd (ps : List (ℕ × ℕ)) {j : ℕ} (hj : j
     | zero => simp
     | succ j' =>
       simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-      rw [show 2 * (j' + 1) + 1 = (2 * j' + 1 + 1) + 1 by omega, List.getD_cons_succ,
+      rw [show 2 * (j' + 1) + 1 = (2 * j' + 1 + 1) + 1 by wr_omega, List.getD_cons_succ,
         List.getD_cons_succ, List.getD_cons_succ]
       exact ih (by simpa using hj)
 
@@ -184,11 +184,11 @@ private theorem lpCropRayBounds_corner_read {cylPs : List (List ℕ)} {base k b 
     (encParts cylPs)[partStart cylPs (base + k) + b]'(by
       have := partStart_add_le cylPs hk
       have := encParts_length cylPs
-      omega) = (cylPs.getD (base + k) []).getD b 0 := by
+      wr_omega) = (cylPs.getD (base + k) []).getD b 0 := by
   have hdt := encParts_drop_take cylPs hk
   have h1 : (encParts cylPs)[partStart cylPs (base + k) + b]'(by
       have := partStart_add_le cylPs hk
-      have := encParts_length cylPs; omega) =
+      have := encParts_length cylPs; wr_omega) =
       (((encParts cylPs).drop (partStart cylPs (base + k))).take
         (cylPs.getD (base + k) []).length)[b]'(by
       rw [hdt]; exact hb) := by
@@ -207,24 +207,24 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
   rcases x with ⟨cylPs, s, K, blk, r, gpairs, omMask⟩
   dsimp only at *
   dsimp only [lpCropRayBoundsCost]
-  set base := 9 + 2 * s with hbase_def
-  set fRay : ℕ → ℕ := fun k => lastIdxInMask omMask (cylPs.getD (base + k) []) with hfRay
-  set bRay := (List.range K).map fRay with hbRay
+  wr_set base := 9 + 2 * s with hbase_def
+  wr_set fRay : ℕ → ℕ := fun k => lastIdxInMask omMask (cylPs.getD (base + k) []) with hfRay
+  wr_set bRay := (List.range K).map fRay with hbRay
   have hbRay_eq : bRay = tab K fRay := rfl
   have hbRayL : bRay.length = K := by simp [bRay]
   have hbRay_getD : ∀ k < K, bRay.getD k 0 = fRay k := fun k hk => by
     rw [List.getD_eq_getElem _ _ (by rw [hbRayL]; exact hk)]; simp [bRay]
-  set fX0 : ℕ → ℕ := fun j => bRay.getD (blk.getD j 0) 0 with hfX0
-  set fY0 : ℕ → ℕ := fun j => bRay.getD (blk.getD (2 * r - 1 - j) 0) 0 with hfY0
-  set fGdA : ℕ → ℕ := fun j => bRay.getD (gpairs.getD j (0, 0)).1 0 with hfGdA
-  set fGdB : ℕ → ℕ := fun j => bRay.getD (gpairs.getD j (0, 0)).2 0 with hfGdB
+  wr_set fX0 : ℕ → ℕ := fun j => bRay.getD (blk.getD j 0) 0 with hfX0
+  wr_set fY0 : ℕ → ℕ := fun j => bRay.getD (blk.getD (2 * r - 1 - j) 0) 0 with hfY0
+  wr_set fGdA : ℕ → ℕ := fun j => bRay.getD (gpairs.getD j (0, 0)).1 0 with hfGdA
+  wr_set fGdB : ℕ → ℕ := fun j => bRay.getD (gpairs.getD j (0, 0)).2 0 with hfGdB
   have hencL := encParts_length cylPs
-  set gpFlat := gpairs.flatMap fun pr => [pr.1, pr.2] with hgpFlat
+  wr_set gpFlat := gpairs.flatMap fun pr => [pr.1, pr.2] with hgpFlat
   have hgpEncL : gpFlat.length = 2 * gpairs.length := by
-    simp [gpFlat, List.length_flatMap]; omega
+    simp [gpFlat, List.length_flatMap]; wr_omega
   have hbase_lt : base + K < 2 ^ w := by
-    have : 2 + cylPs.length ≤ (encParts cylPs).length := by rw [hencL]; omega
-    omega
+    have : 2 + cylPs.length ≤ (encParts cylPs).length := by rw [hencL]; wr_omega
+    wr_omega
   sep_apply (show Assn.free pBRay K = Assn.list pBRay (glueTabPref K 0 fRay) by
     rw [glueTabPref_zero]; rfl)
   sep_apply (show Assn.free pBX0 r = Assn.list pBX0 (glueTabPref r 0 fX0) by
@@ -250,10 +250,10 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
       Assn.list pBGdA (glueTabPref gpairs.length 0 fGdA),
       Assn.list pBGdB (glueTabPref gpairs.length 0 fGdB), Assn.free pPts 4]⟩)
     with ⟨idx0, st0, en0, b0⟩
-  · have hk : k < K := by omega
-    have hbk : base + k < cylPs.length := by omega
-    have hS0 := encParts_getD_start cylPs (i := base + k) (by omega)
-    have hE0 := encParts_getD_start cylPs (i := base + k + 1) (by omega)
+  · have hk : k < K := by wr_omega
+    have hbk : base + k < cylPs.length := by wr_omega
+    have hS0 := encParts_getD_start cylPs (i := base + k) (by wr_omega)
+    have hE0 := encParts_getD_start cylPs (i := base + k + 1) (by wr_omega)
     have hsucc := partStart_succ cylPs hbk
     have hle := partStart_add_le cylPs hbk
     have hsum := sum_range_drop_succ (fun i => (cylPs.getD (base + i) []).length) hk
@@ -267,14 +267,15 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
       rw [hen, ← List.getD_eq_getElem _ 0]; exact hE0
     subst hen'
     have hsub : partStart cylPs (base + k + 1) - partStart cylPs (base + k) =
-        (cylPs.getD (base + k) []).length := by rw [hsucc]; omega
+        (cylPs.getD (base + k) []).length := by rw [hsucc]; wr_omega
     sep_apply (lp_encParts_focus pCyl cylPs hbk)
+    have hrayVk : ∀ v ∈ cylPs.getD (base + k) [], v < omMask.length := hrayV k hk
     sep_step from (omMask, cylPs.getD (base + k) [])
     sep_apply (lp_encParts_focus pCyl cylPs hbk).symm
     subst hb
     have hset := glueTabPref_set_of fRay hk (v := fRay k) rfl
     sep_step
-    · dsimp only [cropLastInMaskCost]; omega
+    · dsimp only [cropLastInMaskCost]; wr_omega
   · rw [glueTabPref_self, ← hbRay_eq]
     sep_step
     -- Loop 2: `bX0`, `bY0`
@@ -288,15 +289,15 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
         Assn.list pBGdA (glueTabPref gpairs.length 0 fGdA),
         Assn.list pBGdB (glueTabPref gpairs.length 0 fGdB), Assn.free pPts 4]⟩)
       with ⟨a1, b1⟩
-    · have hk : k < r := by omega
-      have ha1_lt : blk[k]'(by omega) < K := by
-        rw [← List.getD_eq_getElem blk 0 (by omega)]; exact hblkLt k (by omega)
-      have ha2_lt : blk[2 * r - 1 - k]'(by omega) < K := by
-        rw [← List.getD_eq_getElem blk 0 (by omega)]; exact hblkLt (2 * r - 1 - k) (by omega)
-      have hb1_eq : bRay[blk[k]'(by omega)]'(by omega) = fX0 k := by
-        rw [← List.getD_eq_getElem bRay 0 (by omega), ← List.getD_eq_getElem blk 0 (by omega)]
-      have hb2_eq : bRay[blk[2 * r - 1 - k]'(by omega)]'(by omega) = fY0 k := by
-        rw [← List.getD_eq_getElem bRay 0 (by omega), ← List.getD_eq_getElem blk 0 (by omega)]
+    · have hk : k < r := by wr_omega
+      have ha1_lt : blk[k]'(by wr_omega) < K := by
+        rw [← List.getD_eq_getElem blk 0 (by wr_omega)]; exact hblkLt k (by wr_omega)
+      have ha2_lt : blk[2 * r - 1 - k]'(by wr_omega) < K := by
+        rw [← List.getD_eq_getElem blk 0 (by wr_omega)]; exact hblkLt (2 * r - 1 - k) (by wr_omega)
+      have hb1_eq : bRay[blk[k]'(by wr_omega)]'(by wr_omega) = fX0 k := by
+        rw [← List.getD_eq_getElem bRay 0 (by wr_omega), ← List.getD_eq_getElem blk 0 (by wr_omega)]
+      have hb2_eq : bRay[blk[2 * r - 1 - k]'(by wr_omega)]'(by wr_omega) = fY0 k := by
+        rw [← List.getD_eq_getElem bRay 0 (by wr_omega), ← List.getD_eq_getElem blk 0 (by wr_omega)]
       have hsX := glueTabPref_set_of fX0 hk (v := fX0 k) rfl
       have hsY := glueTabPref_set_of fY0 hk (v := fY0 k) rfl
       sep_step
@@ -311,26 +312,26 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
       sep_step
     · rw [glueTabPref_self, glueTabPref_self]
       -- Four corner vertices `[pt 0, pt (r-1), pt r, pt (2*r-1)]`
-      have hk0 : blk.getD 0 0 < K := hblkLt 0 (by omega)
-      have hk1 : blk.getD (r - 1) 0 < K := hblkLt (r - 1) (by omega)
-      have hk2 : blk.getD r 0 < K := hblkLt r (by omega)
-      have hk3 : blk.getD (2 * r - 1) 0 < K := hblkLt (2 * r - 1) (by omega)
+      have hk0 : blk.getD 0 0 < K := hblkLt 0 (by wr_omega)
+      have hk1 : blk.getD (r - 1) 0 < K := hblkLt (r - 1) (by wr_omega)
+      have hk2 : blk.getD r 0 < K := hblkLt r (by wr_omega)
+      have hk3 : blk.getD (2 * r - 1) 0 < K := hblkLt (2 * r - 1) (by wr_omega)
       have hc0 := hcorLt 0 (by simp)
       have hc1 := hcorLt (r - 1) (by simp)
       have hc2 := hcorLt r (by simp)
       have hc3 := hcorLt (2 * r - 1) (by simp)
-      have hS0 := encParts_getD_start cylPs (i := base + blk.getD 0 0) (by omega)
-      have hS1 := encParts_getD_start cylPs (i := base + blk.getD (r - 1) 0) (by omega)
-      have hS2 := encParts_getD_start cylPs (i := base + blk.getD r 0) (by omega)
-      have hS3 := encParts_getD_start cylPs (i := base + blk.getD (2 * r - 1) 0) (by omega)
-      have hl0 := partStart_add_le cylPs (i := base + blk.getD 0 0) (by omega)
-      have hl1 := partStart_add_le cylPs (i := base + blk.getD (r - 1) 0) (by omega)
-      have hl2 := partStart_add_le cylPs (i := base + blk.getD r 0) (by omega)
-      have hl3 := partStart_add_le cylPs (i := base + blk.getD (2 * r - 1) 0) (by omega)
-      have hblk0 : blk[0]'(by omega) = blk.getD 0 0 := (List.getD_eq_getElem blk 0 (by omega)).symm
-      have hblk1 : blk[r - 1]'(by omega) = blk.getD (r - 1) 0 := (List.getD_eq_getElem blk 0 (by omega)).symm
-      have hblk2 : blk[r]'(by omega) = blk.getD r 0 := (List.getD_eq_getElem blk 0 (by omega)).symm
-      have hblk3 : blk[2 * r - 1]'(by omega) = blk.getD (2 * r - 1) 0 := (List.getD_eq_getElem blk 0 (by omega)).symm
+      have hS0 := encParts_getD_start cylPs (i := base + blk.getD 0 0) (by wr_omega)
+      have hS1 := encParts_getD_start cylPs (i := base + blk.getD (r - 1) 0) (by wr_omega)
+      have hS2 := encParts_getD_start cylPs (i := base + blk.getD r 0) (by wr_omega)
+      have hS3 := encParts_getD_start cylPs (i := base + blk.getD (2 * r - 1) 0) (by wr_omega)
+      have hl0 := partStart_add_le cylPs (i := base + blk.getD 0 0) (by wr_omega)
+      have hl1 := partStart_add_le cylPs (i := base + blk.getD (r - 1) 0) (by wr_omega)
+      have hl2 := partStart_add_le cylPs (i := base + blk.getD r 0) (by wr_omega)
+      have hl3 := partStart_add_le cylPs (i := base + blk.getD (2 * r - 1) 0) (by wr_omega)
+      have hblk0 : blk[0]'(by wr_omega) = blk.getD 0 0 := (List.getD_eq_getElem blk 0 (by wr_omega)).symm
+      have hblk1 : blk[r - 1]'(by wr_omega) = blk.getD (r - 1) 0 := (List.getD_eq_getElem blk 0 (by wr_omega)).symm
+      have hblk2 : blk[r]'(by wr_omega) = blk.getD r 0 := (List.getD_eq_getElem blk 0 (by wr_omega)).symm
+      have hblk3 : blk[2 * r - 1]'(by wr_omega) = blk.getD (2 * r - 1) 0 := (List.getD_eq_getElem blk 0 (by wr_omega)).symm
       have hb0_lt : bRay.getD (blk.getD 0 0) 0 < (cylPs.getD (base + blk.getD 0 0) []).length := by
         rw [hbRay_getD _ hk0]; exact hc0
       have hb1_lt : bRay.getD (blk.getD (r - 1) 0) 0 < (cylPs.getD (base + blk.getD (r - 1) 0) []).length := by
@@ -339,26 +340,26 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
         rw [hbRay_getD _ hk2]; exact hc2
       have hb3_lt : bRay.getD (blk.getD (2 * r - 1) 0) 0 < (cylPs.getD (base + blk.getD (2 * r - 1) 0) []).length := by
         rw [hbRay_getD _ hk3]; exact hc3
-      have hst0_eq : (encParts cylPs)[base + blk.getD 0 0 + 1]'(by omega) =
+      have hst0_eq : (encParts cylPs)[base + blk.getD 0 0 + 1]'(by wr_omega) =
           partStart cylPs (base + blk.getD 0 0) := by rw [← List.getD_eq_getElem _ 0, hS0]
-      have hst1_eq : (encParts cylPs)[base + blk.getD (r - 1) 0 + 1]'(by omega) =
+      have hst1_eq : (encParts cylPs)[base + blk.getD (r - 1) 0 + 1]'(by wr_omega) =
           partStart cylPs (base + blk.getD (r - 1) 0) := by rw [← List.getD_eq_getElem _ 0, hS1]
-      have hst2_eq : (encParts cylPs)[base + blk.getD r 0 + 1]'(by omega) =
+      have hst2_eq : (encParts cylPs)[base + blk.getD r 0 + 1]'(by wr_omega) =
           partStart cylPs (base + blk.getD r 0) := by rw [← List.getD_eq_getElem _ 0, hS2]
-      have hst3_eq : (encParts cylPs)[base + blk.getD (2 * r - 1) 0 + 1]'(by omega) =
+      have hst3_eq : (encParts cylPs)[base + blk.getD (2 * r - 1) 0 + 1]'(by wr_omega) =
           partStart cylPs (base + blk.getD (2 * r - 1) 0) := by rw [← List.getD_eq_getElem _ 0, hS3]
-      have hbr0_eq : bRay[blk.getD 0 0]'(by omega) = bRay.getD (blk.getD 0 0) 0 :=
-        (List.getD_eq_getElem bRay 0 (by omega)).symm
-      have hbr1_eq : bRay[blk.getD (r - 1) 0]'(by omega) = bRay.getD (blk.getD (r - 1) 0) 0 :=
-        (List.getD_eq_getElem bRay 0 (by omega)).symm
-      have hbr2_eq : bRay[blk.getD r 0]'(by omega) = bRay.getD (blk.getD r 0) 0 :=
-        (List.getD_eq_getElem bRay 0 (by omega)).symm
-      have hbr3_eq : bRay[blk.getD (2 * r - 1) 0]'(by omega) = bRay.getD (blk.getD (2 * r - 1) 0) 0 :=
-        (List.getD_eq_getElem bRay 0 (by omega)).symm
-      have hv0_eq := lpCropRayBounds_corner_read (k := blk.getD 0 0) (b := bRay.getD (blk.getD 0 0) 0) (by omega) hb0_lt
-      have hv1_eq := lpCropRayBounds_corner_read (k := blk.getD (r - 1) 0) (b := bRay.getD (blk.getD (r - 1) 0) 0) (by omega) hb1_lt
-      have hv2_eq := lpCropRayBounds_corner_read (k := blk.getD r 0) (b := bRay.getD (blk.getD r 0) 0) (by omega) hb2_lt
-      have hv3_eq := lpCropRayBounds_corner_read (k := blk.getD (2 * r - 1) 0) (b := bRay.getD (blk.getD (2 * r - 1) 0) 0) (by omega) hb3_lt
+      have hbr0_eq : bRay[blk.getD 0 0]'(by wr_omega) = bRay.getD (blk.getD 0 0) 0 :=
+        (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
+      have hbr1_eq : bRay[blk.getD (r - 1) 0]'(by wr_omega) = bRay.getD (blk.getD (r - 1) 0) 0 :=
+        (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
+      have hbr2_eq : bRay[blk.getD r 0]'(by wr_omega) = bRay.getD (blk.getD r 0) 0 :=
+        (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
+      have hbr3_eq : bRay[blk.getD (2 * r - 1) 0]'(by wr_omega) = bRay.getD (blk.getD (2 * r - 1) 0) 0 :=
+        (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
+      have hv0_eq := lpCropRayBounds_corner_read (k := blk.getD 0 0) (b := bRay.getD (blk.getD 0 0) 0) (by wr_omega) hb0_lt
+      have hv1_eq := lpCropRayBounds_corner_read (k := blk.getD (r - 1) 0) (b := bRay.getD (blk.getD (r - 1) 0) 0) (by wr_omega) hb1_lt
+      have hv2_eq := lpCropRayBounds_corner_read (k := blk.getD r 0) (b := bRay.getD (blk.getD r 0) 0) (by wr_omega) hb2_lt
+      have hv3_eq := lpCropRayBounds_corner_read (k := blk.getD (2 * r - 1) 0) (b := bRay.getD (blk.getD (2 * r - 1) 0) 0) (by wr_omega) hb3_lt
       -- Corner 0..3
       sep_step; rw [hblk0]; sep_step; rw [hst0_eq] at hst; subst hst; sep_step; rw [hbr0_eq] at hb; subst hb; sep_step; rw [hv0_eq] at hidx; subst hidx; sep_step
       sep_step; rw [hblk1] at ha; subst ha; sep_step; rw [hst1_eq] at hst; subst hst; sep_step; rw [hbr1_eq] at hb; subst hb; sep_step; rw [hv1_eq] at hidx; subst hidx; sep_step
@@ -380,16 +381,16 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
              (cylPs.getD (base + blk.getD r 0) []).getD (bRay.getD (blk.getD r 0) 0) 0,
              (cylPs.getD (base + blk.getD (2 * r - 1) 0) []).getD (bRay.getD (blk.getD (2 * r - 1) 0) 0) 0]]⟩)
         with ⟨pa0, pidx0, pst0, pb0⟩
-      · have hk : k < gpairs.length := by omega
+      · have hk : k < gpairs.length := by wr_omega
         obtain ⟨hpa_lt, hpb_lt⟩ := hgpLt k hk
-        have hpa_eq : gpFlat[2 * k]'(by omega) = (gpairs.getD k (0, 0)).1 := by
+        have hpa_eq : gpFlat[2 * k]'(by wr_omega) = (gpairs.getD k (0, 0)).1 := by
           rw [← List.getD_eq_getElem _ 0, flatMap_pair_getD_even gpairs hk]
-        have hpb_eq : gpFlat[2 * k + 1]'(by omega) = (gpairs.getD k (0, 0)).2 := by
+        have hpb_eq : gpFlat[2 * k + 1]'(by wr_omega) = (gpairs.getD k (0, 0)).2 := by
           rw [← List.getD_eq_getElem _ 0, flatMap_pair_getD_odd gpairs hk]
-        have hba_eq : bRay[(gpairs.getD k (0, 0)).1]'(by omega) = fGdA k :=
-          (List.getD_eq_getElem bRay 0 (by omega)).symm
-        have hbb_eq : bRay[(gpairs.getD k (0, 0)).2]'(by omega) = fGdB k :=
-          (List.getD_eq_getElem bRay 0 (by omega)).symm
+        have hba_eq : bRay[(gpairs.getD k (0, 0)).1]'(by wr_omega) = fGdA k :=
+          (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
+        have hbb_eq : bRay[(gpairs.getD k (0, 0)).2]'(by wr_omega) = fGdB k :=
+          (List.getD_eq_getElem bRay 0 (by wr_omega)).symm
         have hsA := glueTabPref_set_of fGdA hk (v := fGdA k) rfl
         have hsB := glueTabPref_set_of fGdB hk (v := fGdB k) rfl
         sep_step; rw [hpa_eq] at ha; subst ha
@@ -399,6 +400,6 @@ public theorem lpCropRayBounds_meets {w : ℕ} {p : Program} {fn lastInMaskP : �
         sep_step; rw [hsA]; sep_step
       · rw [glueTabPref_self, glueTabPref_self]
         sep_run
-  · simp; omega
+  · simp; wr_omega
 
 end MinorDecomp

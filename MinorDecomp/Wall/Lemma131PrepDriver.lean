@@ -172,13 +172,16 @@ public theorem sliceWallHoriz_meets {w : ℕ} {p : Program} {f sliceGridP sliceB
   have hle1 : Q * (2 * H - 1) ≤ H * (2 * H - 1) := Nat.mul_le_mul_right _ hQH
   have hfit1 : Q * (2 * H - 1) + (2 * H - 1) < 2 ^ w := by
     have : Q * (2 * H - 1) ≤ H * (2 * H) :=
-      le_trans hle1 (Nat.mul_le_mul_left H (by omega))
-    omega
-  have h2H : H + H - 1 = 2 * H - 1 := by omega
-  have h2Q : Q + Q - 1 = 2 * Q - 1 := by omega
+      le_trans hle1 (Nat.mul_le_mul_left H (by wr_omega))
+    wr_omega
+  have h2H : H + H - 1 = 2 * H - 1 := by wr_omega
+  have h2Q : Q + Q - 1 = 2 * Q - 1 := by wr_omega
   sep_step; (try subst sCol); rw [h2H]
   sep_step; (try subst dCol); rw [h2Q]
   sep_step; try subst s0; sep_step; try subst s1; sep_step; try subst d0; sep_step; try subst d1
+  -- unfold capacity bounds for sliceGridCsr calls
+  have hcHV' : start (sliceGridFn gHV Q (2 * H - 1) (2 * Q - 1) 1 1) (Q * (2 * Q - 1)) ≤ capHV := hcHV
+  have hcHE' : start (sliceGridFn gHE Q (2 * H - 1) (2 * Q - 1) 1 1) (Q * (2 * Q - 1)) ≤ capHE := hcHE
   sep_step from (gHV, H * (2 * H - 1), Q, 2 * H - 1, 2 * Q - 1, 1, 1, capHV)
   sep_step; try subst s2; sep_step; try subst s3; sep_step; try subst d2; sep_step; try subst d3
   sep_step from (gHE, H * (2 * H - 1), Q, 2 * H - 1, 2 * Q - 1, 1, 1, capHE)
@@ -201,14 +204,17 @@ public theorem sliceWallVert_meets {w : ℕ} {p : Program} {f sliceGridP : ℕ}
   sep_enter s with hQ2 hQH hcVV hcVE hHfit hpS hpD hs0 hs1 hs2 hs3 hd0 hd1 hd2 hd3
   rcases s with ⟨gVV, gVE, H, Q, capVV, capVE, sOV, sVV, sOVE, sVE, dOV, dVV, dOVE, dVE⟩
   dsimp only [sliceWallVertCost] at *
-  have hle1 : (Q - 1) * (2 * H) ≤ (H - 1) * (2 * H) := Nat.mul_le_mul_right _ (by omega)
+  have hle1 : (Q - 1) * (2 * H) ≤ (H - 1) * (2 * H) := Nat.mul_le_mul_right _ (by wr_omega)
   have hfit1 : (Q - 1) * (2 * H) + 2 * H < 2 ^ w := by
-    have : (Q - 1) * (2 * H) ≤ H * (2 * H) := Nat.mul_le_mul_right _ (by omega)
-    omega
-  sep_step; rw [show H + H = 2 * H by omega]
-  sep_step; rw [show Q + Q = 2 * Q by omega]
+    have : (Q - 1) * (2 * H) ≤ H * (2 * H) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
+  sep_step; rw [show H + H = 2 * H by wr_omega]
+  sep_step; rw [show Q + Q = 2 * Q by wr_omega]
   sep_step
   sep_step; try subst s0; sep_step; try subst s1; sep_step; try subst d0; sep_step; try subst d1
+  -- unfold capacity bounds for sliceGridCsr calls
+  have hcVV' : start (sliceGridFn gVV (Q - 1) (2 * H) (2 * Q) 0 0) ((Q - 1) * (2 * Q)) ≤ capVV := hcVV
+  have hcVE' : start (sliceGridFn gVE (Q - 1) (2 * H) (2 * Q) 0 0) ((Q - 1) * (2 * Q)) ≤ capVE := hcVE
   sep_step from (gVV, (H - 1) * (2 * H), Q - 1, 2 * H, 2 * Q, 0, 0, capVV)
   sep_step; try subst s2; sep_step; try subst s3; sep_step; try subst d2; sep_step; try subst d3
   sep_step from (gVE, (H - 1) * (2 * H), Q - 1, 2 * H, 2 * Q, 0, 0, capVE)
@@ -344,7 +350,7 @@ public theorem readCoreFromDesc_meets {w : ℕ} {p : Program} {f readCoreP : ℕ
   dsimp only [readCoreFromDescCost] at *
   let d0 : WallDesc := ⟨pOH, pVH, pOHE, pHE, pOV, pVV, pOVE, pVE, pBT, Q, rInt, jInt, h, gHV, gHE, gVV, gVE, bt⟩
   have h2Q_lt : 2 * Q < 2 ^ w := by
-    have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2; omega
+    have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2; wr_omega
   have hunp : d0.assn pWD =
       Assn.list pWD [pOH, pVH, pOHE, pHE, pOV, pVV, pOVE, pVE, pBT, Q, rInt, jInt, h] *
       Assn.adj pOH pVH (Q * (2 * Q - 1)) gHV * Assn.adj pOHE pHE (Q * (2 * Q - 1)) gHE *
@@ -358,7 +364,7 @@ public theorem readCoreFromDesc_meets {w : ℕ} {p : Program} {f readCoreP : ℕ
   sep_step; try subst rInt_1; sep_step; try subst jInt_1
   sep_step
   sep_step; (try subst colOff)
-  rw [show (sigma + 7) + (sigma + 7) + (sigma + 7) % 2 = 2 * (sigma + 7) + (sigma + 7) % 2 by omega]
+  rw [show (sigma + 7) + (sigma + 7) + (sigma + 7) % 2 = 2 * (sigma + 7) + (sigma + 7) % 2 by wr_omega]
   sep_step from (gHV, gHE, bt, Q, rInt + (sigma + 7), jInt + (2 * (sigma + 7) + (sigma + 7) % 2), gToComp, eToCell)
   try subst res
   sep_apply hunp.symm
@@ -570,7 +576,7 @@ public theorem traceBoundaryTrack_meets {w : ℕ} {p : Program}
   have hcs_def : elemWallLayerCoords d.h ell = layerCoords d.h ell := (layerCoords_def d.h ell).symm
   have hcs_len : (layerCoords d.h ell).length = 8 * (d.h - 1 - 2 * ell) - 2 := by
     rw [layerCoords_def]; exact elemWallLayerCoords_length hll
-  have hcs_le : (layerCoords d.h ell).length ≤ capC := by omega
+  have hcs_le : (layerCoords d.h ell).length ≤ capC := by wr_omega
   have hcs_l : ((layerCoords d.h ell).map Prod.fst).length = (layerCoords d.h ell).length := List.length_map ..
   have hcs_r : ((layerCoords d.h ell).map Prod.snd).length = (layerCoords d.h ell).length := List.length_map ..
   have hvs_eq : wallCoordCycleV d.gHV d.gVV d.bt d.Q d.rInt d.jInt
@@ -584,7 +590,7 @@ public theorem traceBoundaryTrack_meets {w : ℕ} {p : Program}
   have hwd_unp : d.assn pWD = Assn.list pWD d.words *
       wallReadAssn d.pOH d.pVH d.pOHE d.pHE d.pOV d.pVV d.pOVE d.pVE d.pBT d.Q d.gHV d.gHE d.gVV d.gVE d.bt := rfl
   have hwd_len : d.words.length = 13 := rfl
-  have hwd_12 : d.words[12]'(by omega) = d.h := rfl
+  have hwd_12 : d.words[12]'(by wr_omega) = d.h := rfl
   sep_apply hwd_unp
   sep_step; (try subst h); rw [hwd_12]
   sep_apply hwd_unp.symm
@@ -593,7 +599,7 @@ public theorem traceBoundaryTrack_meets {w : ℕ} {p : Program}
   sep_step from (d.h, ell, capC)
   try subst cLen
   rw [hcs_def]
-  have hLfit : ((layerCoords d.h ell).map Prod.fst).length + 1 < 2 ^ w := by rw [hcs_l]; omega
+  have hLfit : ((layerCoords d.h ell).map Prod.fst).length + 1 < 2 ^ w := by rw [hcs_l]; wr_omega
   have hcapV_es : (wallCoordCycleE d.gHV d.gHE d.gVV d.gVE d.bt gToComp d.Q d.rInt d.jInt
       ((layerCoords d.h ell).map Prod.fst) ((layerCoords d.h ell).map Prod.snd)
       ((layerCoords d.h ell).map Prod.fst).length).length ≤ capV := by rw [hes_eq]; exact hcapV
@@ -603,10 +609,10 @@ public theorem traceBoundaryTrack_meets {w : ℕ} {p : Program}
   rw [hvs_eq, hes_eq, ← hrawV_len]
   have hspPos : Assn.free pPos capV =
       Assn.free pPos (layerRawVs d ell).length * Assn.free (pPos + (layerRawVs d ell).length) (capV - (layerRawVs d ell).length) := by
-    rw [← Assn.free_add', Nat.add_sub_of_le (by omega)]
+    rw [← Assn.free_add', Nat.add_sub_of_le (by wr_omega)]
   have hspOut : Assn.free pOut capV =
       Assn.free pOut (layerRawVs d ell).length * Assn.free (pOut + (layerRawVs d ell).length) (capV - (layerRawVs d ell).length) := by
-    rw [← Assn.free_add', Nat.add_sub_of_le (by omega)]
+    rw [← Assn.free_add', Nat.add_sub_of_le (by wr_omega)]
   sep_apply hspPos; sep_apply hspOut
   sep_step from (⟨pTD, td, layerRawVs d ell, layerRawEs d gToComp ell⟩ : TraceGndDescInput)
   try subst trLen
@@ -631,23 +637,23 @@ public theorem traceBoundaryTrack_meets {w : ℕ} {p : Program}
       Assn.free (pOut + (layerRawEs d gToComp ell).length) (capV - (layerRawEs d gToComp ell).length) =
       Assn.free (pOut + (layerTrackPos d td ell).length) (capV - (layerTrackPos d td ell).length) := by
     rw [show pOut + (layerRawEs d gToComp ell).length = pOut + (layerTrackPos d td ell).length +
-        ((layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length) by omega, ← Assn.free_add']
-    congr 1; omega
+        ((layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length) by wr_omega, ← Assn.free_add']
+    congr 1; wr_omega
   have hblkPos : Assn.list pPos (layerTrackPos d td ell) *
       Assn.free (pPos + (layerTrackPos d td ell).length) ((layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length) *
       Assn.free (pPos + (layerRawEs d gToComp ell).length) (capV - (layerRawEs d gToComp ell).length) ≤
       Assn.block pPos capV := by
     rw [show pPos + (layerRawEs d gToComp ell).length = pPos + (layerTrackPos d td ell).length +
-        ((layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length) by omega,
+        ((layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length) by wr_omega,
         mul_assoc, ← Assn.free_add',
         show (layerRawEs d gToComp ell).length - (layerTrackPos d td ell).length + (capV - (layerRawEs d gToComp ell).length) =
-          capV - (layerTrackPos d td ell).length by omega]
+          capV - (layerTrackPos d td ell).length by wr_omega]
     exact (Assn.list_append pPos (layerTrackPos d td ell) (List.replicate (capV - (layerTrackPos d td ell).length) 0)).symm ▸
-      Assn.list_le_block (by simp; omega)
+      Assn.list_le_block (by simp; wr_omega)
   sep_apply hjoinCR; sep_apply hjoinCC; sep_apply hjoinDV; sep_apply hjoinDE
   sep_apply hjoinOut; sep_apply hblkPos
   sep_step
   · dsimp only [traceFromWallDescCost, traceWallCoordCycleCost, zeroFourCost]
-    clear * - hcs_len hll; omega
+    clear * - hcs_len hll; wr_omega
 
 end MinorDecomp.Wall

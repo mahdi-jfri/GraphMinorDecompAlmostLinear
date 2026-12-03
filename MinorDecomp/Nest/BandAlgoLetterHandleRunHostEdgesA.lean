@@ -204,19 +204,20 @@ theorem lhRunHostEdgePairIdx_meets {w : ℕ} {p : Program} {fn edgePair : ℕ}
   sep_enter x with hio hcu hcv hi0 hi1 hnd hu1 hne1 hns2 hv2 hmF hmO
     hpIn hpB1 hpN hpB2 hpId hpCo hpF hpO hw1
   dsimp only [lhRunHostEdgePairIdxCost]
-  have hg0 : x.idxs[x.idxOff]'(by omega) = x.idxs.getD x.idxOff 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hg1 : x.idxs[x.idxOff + 1]'(by omega) = x.idxs.getD (x.idxOff + 1) 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgu : x.corners[x.cu]'(by omega) = x.corners.getD x.cu 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgv : x.corners[x.cv]'(by omega) = x.corners.getD x.cv 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
+  have hg0 : x.idxs[x.idxOff]'(by wr_omega) = x.idxs.getD x.idxOff 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hg1 : x.idxs[x.idxOff + 1]'(by wr_omega) = x.idxs.getD (x.idxOff + 1) 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgu : x.corners[x.cu]'(by wr_omega) = x.corners.getD x.cu 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgv : x.corners[x.cv]'(by wr_omega) = x.corners.getD x.cv 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step; sep_step; sep_step; sep_step
   rw [hg0] at hi0_1; rw [hg1] at hi1_1; rw [hgu] at hu; rw [hgv] at hv
   subst hi0_1 hi1_1 hu hv
   sep_step from x.toPair
   sep_run
+  all_goals (dsimp only [LhRunHostEdgePairIdxIn.toPair] at *; first | assumption | wr_omega)
 
 theorem lhRunHostSidePairIdx_meets {w : ℕ} {p : Program} {fn sidePair : ℕ}
     (hp : p.procs[fn]? = some (lhRunHostSidePairIdx sidePair))
@@ -227,19 +228,20 @@ theorem lhRunHostSidePairIdx_meets {w : ℕ} {p : Program} {fn sidePair : ℕ}
   sep_enter x with hcu1 hcv1 hcu2 hcv2 hnd1 hnd2 hu1 hne1 hns1 hv1 hu2 hne2 hns2 hv2
     hmF hmO hpB1 hpB2 hpN1 hpN2 hpCo hpF hpO hw1
   dsimp only [lhRunHostSidePairIdxCost]
-  have hg1 : x.corners[x.cu1]'(by omega) = x.corners.getD x.cu1 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hg2 : x.corners[x.cv1]'(by omega) = x.corners.getD x.cv1 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hg3 : x.corners[x.cu2]'(by omega) = x.corners.getD x.cu2 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hg4 : x.corners[x.cv2]'(by omega) = x.corners.getD x.cv2 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
+  have hg1 : x.corners[x.cu1]'(by wr_omega) = x.corners.getD x.cu1 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hg2 : x.corners[x.cv1]'(by wr_omega) = x.corners.getD x.cv1 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hg3 : x.corners[x.cu2]'(by wr_omega) = x.corners.getD x.cu2 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hg4 : x.corners[x.cv2]'(by wr_omega) = x.corners.getD x.cv2 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step; sep_step; sep_step; sep_step
   rw [hg1] at hu1_1; rw [hg2] at hv1_1; rw [hg3] at hu2_1; rw [hg4] at hv2_1
   subst hu1_1 hv1_1 hu2_1 hv2_1
   sep_step from x.toPair
   sep_run
+  all_goals (dsimp only [LhRunHostSidePairIdxIn.toPair] at *; first | assumption | wr_omega)
 
 end
 

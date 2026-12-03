@@ -372,7 +372,7 @@ private lemma bucketList_start_le_n (ewOw : List ℕ) (n k : ℕ) :
       change 0 = _
       symm
       rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
-      intro x _; simp only [decide_eq_true_eq]; omega
+      intro x _; simp only [decide_eq_true_eq]; wr_omega
     | succ m ih =>
       rw [start_succ, ih]
       unfold bucketList
@@ -385,16 +385,16 @@ private lemma bucketList_start_le_n (ewOw : List ℕ) (n k : ℕ) :
         | cons x xs ihl =>
           simp only [List.filter_cons]
           by_cases h1 : 1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m
-          · have h2 : (ewOw.getD x 0 == m + 1) = false := beq_false_of_ne (by omega)
-            have h3 : 1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1 := by omega
+          · have h2 : (ewOw.getD x 0 == m + 1) = false := beq_false_of_ne (by wr_omega)
+            have h3 : 1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1 := by wr_omega
             rw [decide_eq_true h1, h2, decide_eq_true h3]
-            simp only [↓reduceIte, Bool.false_eq_true, List.length_cons]; omega
+            simp only [↓reduceIte, Bool.false_eq_true, List.length_cons]; wr_omega
           · by_cases h2 : ewOw.getD x 0 = m + 1
-            · have h3 : 1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1 := by omega
+            · have h3 : 1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1 := by wr_omega
               rw [decide_eq_false h1, decide_eq_true h3, h2, beq_self_eq_true]
-              simp only [↓reduceIte, Bool.false_eq_true, List.length_cons]; omega
+              simp only [↓reduceIte, Bool.false_eq_true, List.length_cons]; wr_omega
             · have h2f : (ewOw.getD x 0 == m + 1) = false := beq_false_of_ne h2
-              have h3 : ¬ (1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1) := by omega
+              have h3 : ¬ (1 ≤ ewOw.getD x 0 ∧ ewOw.getD x 0 ≤ m + 1) := by wr_omega
               rw [decide_eq_false h1, h2f, decide_eq_false h3]
               simp only [Bool.false_eq_true, ↓reduceIte]; exact ihl
       exact hpart (List.range n)
@@ -454,7 +454,7 @@ private lemma rend_work_mem_facts {G : Graph} (M_work0 : NodeMap) (f_work f_e_wo
     exact List.idxOf_lt_length_iff.mp (hSw_n ▸ hCen_ok.2.2.1 _ hv1)
   · intro i hi
     rcases List.mem_iff_getElem.mp hi with ⟨t, ht, rfl⟩
-    have ht1 : t + 1 < Rw.cells.length := by simp [Rw, concreteWorkRend]; omega
+    have ht1 : t + 1 < Rw.cells.length := by simp [Rw, concreteWorkRend]; wr_omega
     have hck := hR.2.2.2.2.1 _ (List.getElem_mem ht1)
     constructor
     · intro v hv
@@ -472,10 +472,10 @@ private lemma s4b_rend_ok (s : L131Stage3BInput) (o4 : L131Stage4AOut s) :
     o4.R_work.IsRendition o4.S_work := by
   classical
   let u := s.u; let o := s.o
-  let B := candSubwallInterior (by have := u.hσ; omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀
+  let B := candSubwallInterior (by have := u.hσ; wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀
   let B_Z := B.toDeleteVerts u.hdisjZ
   obtain ⟨_, _, edgeToG, hctg_eq, hctg_inj, hctg_edge, hctg_surj, _⟩ :=
-    invEdgeTable_compEdgeToG_inv u.hG (by have := u.hσ; omega : 2 ≤ 6 * u.σ + 21) B u.hdisjZ u.hFT.1 u.hFT.2.1
+    invEdgeTable_compEdgeToG_inv u.hG (by have := u.hσ; wr_omega : 2 ≤ 6 * u.σ + 21) B u.hdisjZ u.hFT.1 u.hFT.2.1
   have hcompEdge_lt : ∀ j : Fin B_Z.compassGraph.m, (compEdgeToG u.G u.Z u.s₀.M_comp).getD j.1 0 < u.G.m :=
     fun j => by rw [← hctg_eq j]; exact (edgeToG j).2
   have hcompEdge_inj : Function.Injective fun j : Fin B_Z.compassGraph.m =>
@@ -497,9 +497,9 @@ private lemma s4b_rend_ok (s : L131Stage3BInput) (o4 : L131Stage4AOut s) :
     buildWallSphereDataConcrete u.hσ B u.hdisjZ o.hR0_len o.hR0_ports o.hR0_verts o.hR0_edges hRcyl_pcomp
       o.hR_cyl o.hOrd o.hCyl o.T o.hT_lab_comp (compEdgeToG u.G u.Z u.s₀.M_comp)
       hcompEdge_lt hcompEdge_inj hcompEdge_eq hcompEdge_surj
-      (o.hC_all 2 (by omega) (by have := u.hσ; omega)).1
-      (o.hC_all 2 (by omega) (by have := u.hσ; omega)).2.1
-      (o.hC_all (u.σ + 5) (by omega) (by dsimp only [u]; omega)).1
+      (o.hC_all 2 (by wr_omega) (by have := u.hσ; wr_omega)).1
+      (o.hC_all 2 (by wr_omega) (by have := u.hσ; wr_omega)).2.1
+      (o.hC_all (u.σ + 5) (by wr_omega) (by dsimp only [u]; wr_omega)).1
       o.hGe o.hAve o.hGw o.hAvw o.hsep_e o.hper_e o.hsep_w o.hCw_in_e
       o.side₁ o.hside₁ o.hf_e_lt o.hf_ext_lt o4.side₂ o4.hside₂ o4.hf_work_lt o4.hf_e_work_lt
   have hDS' : D.S_work = o4.S_work := hDS
@@ -523,10 +523,10 @@ public lemma s4b_math_facts (s : L131Stage3BInput) (o4 : L131Stage4AOut s)
   have hR0_len : u.R0.cells.length = u.s₀.R.cells.length := List.length_map _
   obtain ⟨_, hcomp_len, _, _, _, _, _, _, _, _, _, _, _, _, _⟩ :=
     l131Stage2_slot0_facts u.hG u.hσ u.W₀ u.a₀ u.hdisjZ u.hFT u.d rfl rfl rfl rfl rfl rfl rfl rfl rfl
-  let B := candSubwallInterior (by have := u.hσ; omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀
+  let B := candSubwallInterior (by have := u.hσ; wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀
   let B_Z := B.toDeleteVerts u.hdisjZ
   obtain ⟨_, _, edgeToG, hctg_eq, hctg_inj, _, _, _⟩ :=
-    invEdgeTable_compEdgeToG_inv u.hG (by have := u.hσ; omega : 2 ≤ 6 * u.σ + 21) B u.hdisjZ u.hFT.1 u.hFT.2.1
+    invEdgeTable_compEdgeToG_inv u.hG (by have := u.hσ; wr_omega : 2 ≤ 6 * u.σ + 21) B u.hdisjZ u.hFT.1 u.hFT.2.1
   have hRwork_rend : o4.R_work.IsRendition o4.S_work := s4b_rend_ok s o4
   have hvs_lt : ∀ v ∈ o4.vs_work, v < u.G.n := fun v hv =>
     List.mem_range.mp (List.mem_of_mem_filter hv)
@@ -657,12 +657,12 @@ public lemma s4b_math_facts (s : L131Stage3BInput) (o4 : L131Stage4AOut s)
     have h1 : o4.Ω_work.length ≤ o.Γ_work_sph.length := List.length_filterMap_le _ _
     have h2 : o.Γ_work_sph.length = o.Γ_w.length := List.length_map _
     have h3 := hM3.hGw_le
-    omega
+    wr_omega
   have hSw_len : o4.S_work.encode.length = 2 + 2 * o4.edges_work.length + o4.Ω_work.length + 1 := by
     have hgl := graph_encode_length o4.S_work.graph
     rw [Society.encode, List.length_append, hgl, hSw_m]
     simp only [encList, List.length_cons, L131Stage4AOut.S_work, concreteWorkSociety, List.length_map]
-    omega
+    wr_omega
   have hRwork_le : o4.R_work.encode.length ≤ l131CapR u.s₀.R.encode.length u.G.n u.G.m := by
     have hF_le : o4.M_work0.F ≤ 4 * u.s₀.R.encode.length :=
       le_trans hM4.hMwF_le (le_trans hM3.hMsF_le_F hM3.hF_le_capF)
@@ -682,7 +682,7 @@ public lemma s4b_math_facts (s : L131Stage3BInput) (o4 : L131Stage4AOut s)
         o4.annIdxs o4.cellFace₂ o4.vs_work o4.edges_work hAnn_nd hF_le hOmE_le hM4.hCeV_le hEW_len_le hdisj_w
   refine ⟨fun e he => List.mem_range.mp (List.mem_of_mem_filter he), ?_, hWE_eq, hETW_len, hETW_eq,
     hVTW_len, hVTW_eq, hEW_ends, hOmW_vs, hSw_len,
-    by dsimp only [u] at hEW_len_le hOmW_len_le; dsimp only [l131CapS]; omega,
+    by dsimp only [u] at hEW_len_le hOmW_len_le; dsimp only [l131CapS]; wr_omega,
     hMwork_vs, fun v hv => hvs_lt v (hOmE_vs v hv), hM4.hCeV_lt, ?_,
     mapSubFacesFold_len _ _ _ _ _, ?_, hRwork_eq, hRwork_le,
     le_trans (bucketList_start_le_n _ _ _) hEW_len_le, hEW_len_le,

@@ -63,18 +63,18 @@ lemma refGraft_exists_frame_flat_two_set (p : ℕ) {xs : List ℕ} {cap stride x
       have htake_eq : (flatSetRow xs stride x row).take (x * stride) = xs.take (x * stride) := by
         unfold flatSetRow
         have ht1 : (xs.take (x * stride)).length = x * stride := by
-          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); omega
-        rw [List.append_assoc, List.take_append_of_le_length (by omega), List.take_take, Nat.min_self]
+          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); wr_omega
+        rw [List.append_assoc, List.take_append_of_le_length (by wr_omega), List.take_take, Nat.min_self]
       have hdrop_eq : (flatSetRow xs stride x row).drop ((x + 1) * stride) = xs.drop ((x + 1) * stride) := by
         unfold flatSetRow
         have ht1 : (xs.take (x * stride)).length = x * stride := by
-          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); omega
+          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); wr_omega
         have ht2 : (xs.take (x * stride) ++ row).length = (x + 1) * stride := by
           rw [List.length_append, ht1, hrow]; ring
-        rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append]
+        rw [List.drop_append_of_le_length (by wr_omega), List.drop_eq_nil_of_le (by wr_omega), List.nil_append]
       have hdrop_y : (flatSetRow xs stride x row).drop ((y + 1) * stride) = xs.drop ((y + 1) * stride) := by
         have h1 : (y + 1) * stride = (x + 1) * stride + (y - x) * stride := by
-          rw [← Nat.add_mul]; congr 1; omega
+          rw [← Nat.add_mul]; congr 1; wr_omega
         rw [h1, ← List.drop_drop, hdrop_eq, List.drop_drop]
       rw [htake_eq, hdrop_eq, hdrop_y]; ac_rfl
   · refine ⟨Assn.list p (xs.take (y * stride)) *
@@ -87,8 +87,8 @@ lemma refGraft_exists_frame_flat_two_set (p : ℕ) {xs : List ℕ} {cap stride x
       have htake_x : (flatSetRow xs stride x row).take (x * stride) = xs.take (x * stride) := by
         unfold flatSetRow
         have ht1 : (xs.take (x * stride)).length = x * stride := by
-          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); omega
-        rw [List.append_assoc, List.take_append_of_le_length (by omega), List.take_take, Nat.min_self]
+          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); wr_omega
+        rw [List.append_assoc, List.take_append_of_le_length (by wr_omega), List.take_take, Nat.min_self]
       have htake_y : (flatSetRow xs stride x row).take (y * stride) = xs.take (y * stride) := by
         have hle : y * stride ≤ x * stride := Nat.mul_le_mul_right stride (le_of_lt hgt)
         have h1 := congrArg (List.take (y * stride)) htake_x
@@ -99,10 +99,10 @@ lemma refGraft_exists_frame_flat_two_set (p : ℕ) {xs : List ℕ} {cap stride x
       have hdrop_x : (flatSetRow xs stride x row).drop ((x + 1) * stride) = xs.drop ((x + 1) * stride) := by
         unfold flatSetRow
         have ht1 : (xs.take (x * stride)).length = x * stride := by
-          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); omega
+          rw [List.length_take, hlen]; have := Nat.mul_le_mul_right stride (le_of_lt hx); wr_omega
         have ht2 : (xs.take (x * stride) ++ row).length = (x + 1) * stride := by
           rw [List.length_append, ht1, hrow]; ring
-        rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append]
+        rw [List.drop_append_of_le_length (by wr_omega), List.drop_eq_nil_of_le (by wr_omega), List.nil_append]
       rw [htake_y, hmid, hdrop_x]; ac_rfl
 
 /-- 24-word read-only context block for Phase 2b-2 component-tree construction. -/
@@ -204,12 +204,12 @@ lemma refGraftUnmarkCNModel_after_mark (cnNode cnNext : List ℕ) (mX head cnt :
         simp only [refGraftMarkCNModel]
         have hlen := refGraftMarkCNModel_length cnNode cnNext mX head j inF
         have hne : cnNode.getD (refGraftChainAt cnNext head j) 0 ≠ x :=
-          fun heq => hex ⟨j, by omega, heq⟩
+          fun heq => hex ⟨j, by wr_omega, heq⟩
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hx),
-          List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by omega)]
-        have ih' := ih (by omega) x hx
+          List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by wr_omega)]
+        have ih' := ih (by wr_omega) x hx
         have hnot : ¬ ∃ k < j, cnNode.getD (refGraftChainAt cnNext head k) 0 = x :=
-          fun ⟨k, hk, hkx⟩ => hex ⟨k, by omega, hkx⟩
+          fun ⟨k, hk, hkx⟩ => hex ⟨k, by wr_omega, hkx⟩
         rwa [ite_eq_right_iff.mpr fun h => absurd h hnot] at ih'
   have hget_unmark : ∀ j ≤ cnt, ∀ x < inF.length,
       (refGraftUnmarkCNModel cnNode cnNext head j (refGraftMarkCNModel cnNode cnNext mX head cnt inF)).getD x 0 =
@@ -225,17 +225,17 @@ lemma refGraftUnmarkCNModel_after_mark (cnNode cnNext : List ℕ) (mX head cnt :
           inF.length := by rw [refGraftUnmarkCNModel_length, refGraftMarkCNModel_length]
       by_cases heq : cnNode.getD (refGraftChainAt cnNext head j) 0 = x
       · rw [heq, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hx), List.getElem_set_self]
-        rw [ite_eq_left_iff.mpr fun h => absurd ⟨j, by omega, heq⟩ h]
+        rw [ite_eq_left_iff.mpr fun h => absurd ⟨j, by wr_omega, heq⟩ h]
       · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hx),
-          List.getElem_set_ne heq, ← List.getD_eq_getElem _ _ (by omega), ih (by omega) x hx]
+          List.getElem_set_ne heq, ← List.getD_eq_getElem _ _ (by wr_omega), ih (by wr_omega) x hx]
         by_cases hex : ∃ k < j, cnNode.getD (refGraftChainAt cnNext head k) 0 = x
         · obtain ⟨k, hk, hkx⟩ := hex
           rw [ite_eq_left_iff.mpr fun h => absurd ⟨k, hk, hkx⟩ h,
-            ite_eq_left_iff.mpr fun h => absurd ⟨k, by omega, hkx⟩ h]
+            ite_eq_left_iff.mpr fun h => absurd ⟨k, by wr_omega, hkx⟩ h]
         · have hex' : ¬ ∃ k < j + 1, cnNode.getD (refGraftChainAt cnNext head k) 0 = x := by
             rintro ⟨k, hk, hkx⟩; by_cases hkj : k = j
             · subst hkj; exact heq hkx
-            · exact hex ⟨k, by omega, hkx⟩
+            · exact hex ⟨k, by wr_omega, hkx⟩
           rw [ite_eq_right_iff.mpr fun h => absurd h hex,
             ite_eq_right_iff.mpr fun h => absurd h hex']
   apply List.ext_getElem
@@ -325,18 +325,18 @@ theorem refGraftMarkCompNodes_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨step, e, inFCur, t0⟩
   · rw [RefGraftMarkCNInv_def] at hinv
     rcases hinv with ⟨hs_le, he_eq, hinF_eq⟩
-    have hs_lt : step < d.cnt := by omega
+    have hs_lt : step < d.cnt := by wr_omega
     obtain ⟨he_lt, ht_lt⟩ := hchain step hs_lt
     rw [← he_eq] at he_lt ht_lt
     have hinF_len : inFCur.length = d.inF0.length := by rw [hinF_eq, refGraftMarkCNModel_length]
-    set tVal := d.cnNode[e]'he_lt
+    wr_set tVal := d.cnNode[e]'he_lt
     have ht_get : d.cnNode.getD e 0 = tVal := List.getD_eq_getElem _ _ he_lt
     rw [ht_get] at ht_lt
-    set eNxt := d.cnNext[e]'(by omega)
-    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by omega)
-    have hpNode_e : pCnNode + e < 2 ^ ws := by have := hpNode_end (by omega); omega
-    have hpNext_e : pCnNext + e < 2 ^ ws := by have := hpNext_end (by omega); omega
-    have hpF_t : pInF + tVal < 2 ^ ws := by have := hpF_end (by omega); omega
+    wr_set eNxt := d.cnNext[e]'(by wr_omega)
+    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpNode_e : pCnNode + e < 2 ^ ws := by have := hpNode_end (by wr_omega); wr_omega
+    have hpNext_e : pCnNext + e < 2 ^ ws := by have := hpNext_end (by wr_omega); wr_omega
+    have hpF_t : pInF + tVal < 2 ^ ws := by have := hpF_end (by wr_omega); wr_omega
     sep_step -- t := mem[pCnNode + e]
     have ht1 : t = tVal := ht; subst ht1
     sep_step -- mem[pInF + t] := mX + e + 2
@@ -344,11 +344,11 @@ theorem refGraftMarkCompNodes_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hinv' : RefGraftMarkCNInv d (step + 1) eNxt (inFCur.set tVal (d.mX + e + 2)) := by
       rw [RefGraftMarkCNInv_def]; dsimp only [refGraftChainAt, refGraftMarkCNModel]
       rw [← he_eq, heNxt_get, ht_get, ← hinF_eq]
-      exact ⟨by omega, rfl, rfl⟩
+      exact ⟨by wr_omega, rfl, rfl⟩
     sep_step -- step := step + 1
   · rw [RefGraftMarkCNInv_def] at hinv
     rcases hinv with ⟨hs_le, _, hinF_eq⟩
-    have hs_eq : step = d.cnt := by omega
+    have hs_eq : step = d.cnt := by wr_omega
     subst hs_eq; subst hinF_eq
     sep_step -- return 0
   · rw [RefGraftMarkCNInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩
@@ -404,18 +404,18 @@ theorem refGraftUnmarkCompNodes_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨step, e, inFCur, t0⟩
   · rw [RefGraftUnmarkCNInv_def] at hinv
     rcases hinv with ⟨hs_le, he_eq, hinF_eq⟩
-    have hs_lt : step < d.cnt := by omega
+    have hs_lt : step < d.cnt := by wr_omega
     obtain ⟨he_lt, ht_lt⟩ := hchain step hs_lt
     rw [← he_eq] at he_lt ht_lt
     have hinF_len : inFCur.length = d.inF0.length := by rw [hinF_eq, refGraftUnmarkCNModel_length]
-    set tVal := d.cnNode[e]'he_lt
+    wr_set tVal := d.cnNode[e]'he_lt
     have ht_get : d.cnNode.getD e 0 = tVal := List.getD_eq_getElem _ _ he_lt
     rw [ht_get] at ht_lt
-    set eNxt := d.cnNext[e]'(by omega)
-    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by omega)
-    have hpNode_e : pCnNode + e < 2 ^ ws := by have := hpNode_end (by omega); omega
-    have hpNext_e : pCnNext + e < 2 ^ ws := by have := hpNext_end (by omega); omega
-    have hpF_t : pInF + tVal < 2 ^ ws := by have := hpF_end (by omega); omega
+    wr_set eNxt := d.cnNext[e]'(by wr_omega)
+    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpNode_e : pCnNode + e < 2 ^ ws := by have := hpNode_end (by wr_omega); wr_omega
+    have hpNext_e : pCnNext + e < 2 ^ ws := by have := hpNext_end (by wr_omega); wr_omega
+    have hpF_t : pInF + tVal < 2 ^ ws := by have := hpF_end (by wr_omega); wr_omega
     sep_step -- t := mem[pCnNode + e]
     have ht1 : t = tVal := ht; subst ht1
     sep_step -- mem[pInF + t] := 1
@@ -423,11 +423,11 @@ theorem refGraftUnmarkCompNodes_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hinv' : RefGraftUnmarkCNInv d (step + 1) eNxt (inFCur.set tVal 1) := by
       rw [RefGraftUnmarkCNInv_def]; dsimp only [refGraftChainAt, refGraftUnmarkCNModel]
       rw [← he_eq, heNxt_get, ht_get, ← hinF_eq]
-      exact ⟨by omega, rfl, rfl⟩
+      exact ⟨by wr_omega, rfl, rfl⟩
     sep_step -- step := step + 1
   · rw [RefGraftUnmarkCNInv_def] at hinv
     rcases hinv with ⟨hs_le, _, hinF_eq⟩
-    have hs_eq : step = d.cnt := by omega
+    have hs_eq : step = d.cnt := by wr_omega
     subst hs_eq; subst hinF_eq
     sep_step -- return 0
   · rw [RefGraftUnmarkCNInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩
@@ -570,23 +570,23 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := hwords (by simp [RefGraftCompCtx.toList])
   have hpF_end : 0 < d.ctx.cap → pInF + d.ctx.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBlk_end : 0 < d.ctx.cap → d.ctx.pInBlk + d.ctx.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpC_end : 0 < d.compId.length → d.ctx.pCompId + d.compId.length ≤ 2 ^ ws := fun h =>
     hwords_4 (List.ne_nil_of_length_pos h)
   have hpXL_end : 0 < d.maxNodes → pXBagLen + d.maxNodes ≤ 2 ^ ws := fun h => by
-    have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpXF_end : 0 < d.maxNodes * d.ctx.B → pXBag + d.maxNodes * d.ctx.B ≤ 2 ^ ws := fun h => by
-    have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- cap := mem[pCtx + 0]
   have hcap1 : cap = d.ctx.cap := hcap; subst hcap1
   sep_step -- resLen := xLen
   sep_step -- if ch < cap
   · have hch_lt : d.ch < d.ctx.cap := hcond
-    have hpF_ch : pInF + d.ch < 2 ^ ws := by have := hpF_end (by omega); omega
-    set fVal := d.inF[d.ch]'(by omega)
-    have hf_get : d.inF.getD d.ch 0 = fVal := List.getD_eq_getElem _ _ (by omega)
+    have hpF_ch : pInF + d.ch < 2 ^ ws := by have := hpF_end (by wr_omega); wr_omega
+    wr_set fVal := d.inF[d.ch]'(by wr_omega)
+    have hf_get : d.inF.getD d.ch 0 = fVal := List.getD_eq_getElem _ _ (by wr_omega)
     sep_step -- seq_assoc
     sep_step -- fVal := mem[pInF + ch]
     have hf1 : fVal_1 = fVal := hfVal_1; subst hf1
@@ -594,37 +594,37 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
     · have hf_gt : 1 < d.inF.getD d.ch 0 := by rw [hf_get]; exact hcond_1
       obtain ⟨hmX_le, hchU_lt, hchE_lt, hchE_ne, hchXL_le, hcard_mg⟩ := hbranchF hch_lt hf_gt
       rw [hf_get] at hmX_le hchU_lt hchE_lt hchE_ne hchXL_le hcard_mg
-      set chUVal := fVal - 2
-      set chEVal := chUVal - d.ctx.mX
-      set chXLVal := d.xBagLen[chEVal]'(by omega)
-      have hchXL_get : d.xBagLen.getD chEVal 0 = chXLVal := List.getD_eq_getElem _ _ (by omega)
+      wr_set chUVal := fVal - 2
+      wr_set chEVal := chUVal - d.ctx.mX
+      wr_set chXLVal := d.xBagLen[chEVal]'(by wr_omega)
+      have hchXL_get : d.xBagLen.getD chEVal 0 = chXLVal := List.getD_eq_getElem _ _ (by wr_omega)
       rw [hchXL_get] at hchXL_le hcard_mg
-      have hpXL_c : pXBagLen + chEVal < 2 ^ ws := by have := hpXL_end (by omega); omega
+      have hpXL_c : pXBagLen + chEVal < 2 ^ ws := by have := hpXL_end (by wr_omega); wr_omega
       have hchOff_le : chEVal * d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.mul_le_mul_right d.ctx.B (le_of_lt hchE_lt)
       have heOff_le : d.e * d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.mul_le_mul_right d.ctx.B (le_of_lt he_lt)
       have hpX_ch : pXBag + chEVal * d.ctx.B < 2 ^ ws := by
         by_cases hB0 : d.ctx.B = 0
         · rw [hB0]; simp; assumption
-        · have := hpXF_end (Nat.mul_pos (by omega) (by omega))
+        · have := hpXF_end (Nat.mul_pos (by wr_omega) (by wr_omega))
           have h1 : (chEVal + 1) * d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.mul_le_mul_right d.ctx.B hchE_lt
           have h2 : chEVal * d.ctx.B + d.ctx.B = (chEVal + 1) * d.ctx.B := by ring
-          omega
+          wr_omega
       have hpX_e : pXBag + d.e * d.ctx.B < 2 ^ ws := by
         by_cases hB0 : d.ctx.B = 0
         · rw [hB0]; simp; assumption
-        · have := hpXF_end (Nat.mul_pos (by omega) (by omega))
+        · have := hpXF_end (Nat.mul_pos (by wr_omega) (by wr_omega))
           have h1 : (d.e + 1) * d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.mul_le_mul_right d.ctx.B he_lt
           have h2 : d.e * d.ctx.B + d.ctx.B = (d.e + 1) * d.ctx.B := by ring
-          omega
+          wr_omega
       have hrowE_len : (flatRow d.xBag d.ctx.B d.e).length = d.ctx.B := flatRow_length hXF he_lt
       have hrowC_len : (flatRow d.xBag d.ctx.B chEVal).length = d.ctx.B := flatRow_length hXF hchE_lt
       obtain ⟨F, hsplit, hset⟩ := refGraft_exists_frame_flat_two_set pXBag hXF he_lt hchE_lt hchE_ne.symm
       have hmg_props := refGraftMergeRowModel_props (flatRow d.xBag d.ctx.B chEVal) chXLVal d.xLen d.ctx.B
-        (flatRow d.xBag d.ctx.B d.e) (by omega) hrowE_len hxLen_le hsort hpad hcard_mg chXLVal le_rfl
+        (flatRow d.xBag d.ctx.B d.e) (by wr_omega) hrowE_len hxLen_le hsort hpad hcard_mg chXLVal le_rfl
       have hws_mg : (flatRow d.xBag d.ctx.B chEVal).length + (flatRow d.xBag d.ctx.B d.e).length + 64 < 2 ^ ws := by
         rw [hrowC_len, hrowE_len]
-        have : d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.le_mul_of_pos_left _ (by omega)
-        omega
+        have : d.ctx.B ≤ d.maxNodes * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
+        wr_omega
       have hpad_mg : (flatRow d.xBag d.ctx.B d.e).drop d.xLen =
           List.replicate ((flatRow d.xBag d.ctx.B d.e).length - d.xLen) 0 := by
         rw [hrowE_len]; exact hpad
@@ -670,11 +670,11 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
       · rw [hrowE_len]
         have h1 : chXLVal * (110 * d.ctx.B + 190) ≤ d.ctx.B * (110 * d.ctx.B + 190) := Nat.mul_le_mul_right _ hchXL_le
         have h2 : d.ctx.B * (110 * d.ctx.B + 190) = 110 * (d.ctx.B * d.ctx.B) + 190 * d.ctx.B := by ring
-        omega
-    · have hf_le : ¬ (1 < d.inF.getD d.ch 0) := by rw [hf_get]; omega
-      have hpBlk_ch : d.ctx.pInBlk + d.ch < 2 ^ ws := by have := hpBlk_end (by omega); omega
-      set bVal := d.inBlk[d.ch]'(by omega)
-      have hb_get : d.inBlk.getD d.ch 0 = bVal := List.getD_eq_getElem _ _ (by omega)
+        wr_omega
+    · have hf_le : ¬ (1 < d.inF.getD d.ch 0) := by rw [hf_get]; wr_omega
+      have hpBlk_ch : d.ctx.pInBlk + d.ch < 2 ^ ws := by have := hpBlk_end (by wr_omega); wr_omega
+      wr_set bVal := d.inBlk[d.ch]'(by wr_omega)
+      have hb_get : d.inBlk.getD d.ch 0 = bVal := List.getD_eq_getElem _ _ (by wr_omega)
       sep_step -- seq_assoc
       sep_step -- pInBlk := mem[pCtx + 12]
       have hpB1 : pInBlk = d.ctx.pInBlk := hpInBlk; subst hpB1
@@ -685,8 +685,8 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
       · have hb_pos : 0 < d.inBlk.getD d.ch 0 := by rw [hb_get]; exact hcond_2
         obtain ⟨hidx_lt, hsent_lt⟩ := hbranchB hch_lt hf_le hb_pos
         rw [hb_get] at hidx_lt hsent_lt
-        have hpC_idx : d.ctx.pCompId + (d.ctx.numV + (bVal - 1)) < 2 ^ ws := by have := hpC_end (by omega); omega
-        set cVal := d.compId[d.ctx.numV + (bVal - 1)]'hidx_lt
+        have hpC_idx : d.ctx.pCompId + (d.ctx.numV + (bVal - 1)) < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
+        wr_set cVal := d.compId[d.ctx.numV + (bVal - 1)]'hidx_lt
         have hc_get : d.compId.getD (d.ctx.numV + (bVal - 1)) 0 = cVal := List.getD_eq_getElem _ _ hidx_lt
         sep_step -- seq_assoc
         sep_step -- numV := mem[pCtx + 5]
@@ -711,7 +711,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
               (d.xLen, att.1, att.2.1, att.2.2, d.xBag) := by
             unfold refGraftProcessChildModel
             rw [ite_eq_left_iff.mpr fun h => absurd hch_lt h, hf_get,
-              ite_eq_right_iff.mpr fun h => by omega, hb_get,
+              ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_2 h, hc_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_3 h]
           rw [hmod]
@@ -722,7 +722,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
               (d.xLen, d.locPar, d.locLeft, d.locRight, d.xBag) := by
             unfold refGraftProcessChildModel
             rw [ite_eq_left_iff.mpr fun h => absurd hch_lt h, hf_get,
-              ite_eq_right_iff.mpr fun h => by omega, hb_get,
+              ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
               ite_eq_left_iff.mpr fun h => absurd hcond_2 h, hc_get,
               ite_eq_right_iff.mpr fun h => absurd h hcond_3]
           rw [hmod]
@@ -733,8 +733,8 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
             (d.xLen, d.locPar, d.locLeft, d.locRight, d.xBag) := by
           unfold refGraftProcessChildModel
           rw [ite_eq_left_iff.mpr fun h => absurd hch_lt h, hf_get,
-            ite_eq_right_iff.mpr fun h => by omega, hb_get,
-            ite_eq_right_iff.mpr fun h => by omega]
+            ite_eq_right_iff.mpr fun h => by wr_omega, hb_get,
+            ite_eq_right_iff.mpr fun h => by wr_omega]
         rw [hmod]
         sep_step -- return resLen
   · sep_step -- skip
@@ -742,7 +742,7 @@ theorem refGraftProcessChild_meets {ws : ℕ} {prog : Program} {f attachP mergeP
         d.ch d.cid d.u d.e d.xLen d.inF d.inBlk d.compId d.locPar d.locLeft d.locRight d.xBagLen d.xBag =
         (d.xLen, d.locPar, d.locLeft, d.locRight, d.xBag) := by
       unfold refGraftProcessChildModel
-      rw [ite_eq_right_iff.mpr fun h => by omega]
+      rw [ite_eq_right_iff.mpr fun h => by wr_omega]
     rw [hmod]
     sep_step -- return resLen
 
@@ -999,26 +999,26 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
   unfold RefGraftOneNodeValid at hvalid
   rcases hvalid with ⟨he_lt, hu_lt, ht_lt, hcid_lt, hbLen_le, hiLen_le,
     hPL, hLL, hRL, hBL, hBF, hXL, hXF, hxZero, huZero, hvOk, hinter_le, hchs, hcard_all⟩
-  set t := d.cnNode.getD d.e 0
-  set u := d.ctx.mX + d.e
-  set bLen := d.bagLen.getD t 0
-  set iLen := d.ifaceLen.getD d.cid 0
-  set bagRow := flatRow d.bagFlat d.ctx.B t
-  set ifaceRow := flatRow d.ifaceFlat d.ctx.B d.cid
-  set S_L := if d.leftL.getD t d.ctx.cap < d.ctx.cap ∧ 1 < d.inF.getD (d.leftL.getD t d.ctx.cap) 0 then
+  wr_set t := d.cnNode.getD d.e 0
+  wr_set u := d.ctx.mX + d.e
+  wr_set bLen := d.bagLen.getD t 0
+  wr_set iLen := d.ifaceLen.getD d.cid 0
+  wr_set bagRow := flatRow d.bagFlat d.ctx.B t
+  wr_set ifaceRow := flatRow d.ifaceFlat d.ctx.B d.cid
+  wr_set S_L := if d.leftL.getD t d.ctx.cap < d.ctx.cap ∧ 1 < d.inF.getD (d.leftL.getD t d.ctx.cap) 0 then
     let chE := (d.inF.getD (d.leftL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
     ((flatRow d.st.2.2.2.2.2.2 d.ctx.B chE).take (d.st.2.2.2.2.2.1.getD chE 0)).toFinset else ∅
-  set S_R := if d.rightL.getD t d.ctx.cap < d.ctx.cap ∧ 1 < d.inF.getD (d.rightL.getD t d.ctx.cap) 0 then
+  wr_set S_R := if d.rightL.getD t d.ctx.cap < d.ctx.cap ∧ 1 < d.inF.getD (d.rightL.getD t d.ctx.cap) 0 then
     let chE := (d.inF.getD (d.rightL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
     ((flatRow d.st.2.2.2.2.2.2 d.ctx.B chE).take (d.st.2.2.2.2.2.1.getD chE 0)).toFinset else ∅
-  set S_0 := refGraftInterSet bagRow ifaceRow bLen iLen
+  wr_set S_0 := refGraftInterSet bagRow ifaceRow bLen iLen
   have hbagRow_len : bagRow.length = d.ctx.B := flatRow_length hbfL ht_lt
   have hr0_p := refGraftInterRowModel_props bagRow ifaceRow bLen iLen 0 d.ctx.B (flatRow d.st.2.2.2.2.2.2 d.ctx.B d.e)
-    (by omega) (by rw [hxZero, List.length_replicate]) (Nat.zero_le _) List.Pairwise.nil
+    (by wr_omega) (by rw [hxZero, List.length_replicate]) (Nat.zero_le _) List.Pairwise.nil
     (by rw [List.drop_zero, Nat.sub_zero]; exact hxZero) (by simpa using hinter_le) bLen le_rfl
-  set r0 := refGraftInterRowModel bagRow ifaceRow iLen bLen 0 (flatRow d.st.2.2.2.2.2.2 d.ctx.B d.e)
+  wr_set r0 := refGraftInterRowModel bagRow ifaceRow iLen bLen 0 (flatRow d.st.2.2.2.2.2.2 d.ctx.B d.e)
   rcases hr0_p with ⟨hr0_rlen, hr0_len, hr0_sort, hr0_pad, hr0_mem, _⟩
-  set xBag0 := flatSetRow d.st.2.2.2.2.2.2 d.ctx.B d.e r0.2
+  wr_set xBag0 := flatSetRow d.st.2.2.2.2.2.2 d.ctx.B d.e r0.2
   have hxBag0_len : xBag0.length = d.maxNodes * d.ctx.B := flatSetRow_length hXF hr0_rlen he_lt
   have hxBag0_e : flatRow xBag0 d.ctx.B d.e = r0.2 := flatRow_flatSetRow_self hXF hr0_rlen he_lt
   have hr0_fin : (r0.2.take r0.1).toFinset = S_0 := by
@@ -1040,7 +1040,7 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
     rw [← hSL]
     exact le_trans (Finset.card_le_card (Finset.Subset.trans Finset.subset_union_left Finset.subset_union_left)) hcard_all
   -- Properties of `r1`
-  set r1 := refGraftProcessChildModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
+  wr_set r1 := refGraftProcessChildModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
     (d.leftL.getD t d.ctx.cap) d.cid u d.e r0.1 d.inF d.inBlk d.compId
     d.st.1 d.st.2.1 d.st.2.2.1 d.st.2.2.2.2.2.1 xBag0
   have hr1_all : r1.2.1.length = d.ctx.localCap ∧ r1.2.2.1.length = d.ctx.localCap ∧
@@ -1055,12 +1055,12 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
       by_cases h2 : 1 < d.inF.getD (d.leftL.getD t d.ctx.cap) 0
       · rw [ite_eq_left_iff.mpr fun h => absurd h2 h]
         obtain ⟨_, _, hchE_lt, hchE_ne, hchXL_le⟩ := hL_ch.1 h1 h2
-        set chE := (d.inF.getD (d.leftL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
+        wr_set chE := (d.inF.getD (d.leftL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
         have hchRow_len : (flatRow xBag0 d.ctx.B chE).length = d.ctx.B := flatRow_length hxBag0_len hchE_lt
         have hmg := refGraftMergeRowModel_props (flatRow xBag0 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0)
-          r0.1 d.ctx.B (flatRow xBag0 d.ctx.B d.e) (by omega) (by rw [hxBag0_e]; exact hr0_rlen) hr0_len
+          r0.1 d.ctx.B (flatRow xBag0 d.ctx.B d.e) (by wr_omega) (by rw [hxBag0_e]; exact hr0_rlen) hr0_len
           (by rw [hxBag0_e]; exact hr0_sort) (by rw [hxBag0_e]; exact hr0_pad) (hcard_L h1 h2) _ le_rfl
-        set mg := refGraftMergeRowModel (flatRow xBag0 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0) r0.1 (flatRow xBag0 d.ctx.B d.e)
+        wr_set mg := refGraftMergeRowModel (flatRow xBag0 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0) r0.1 (flatRow xBag0 d.ctx.B d.e)
         rcases hmg with ⟨hmg_rlen, hmg_len, hmg_sort, hmg_pad, hmg_mem, _⟩
         dsimp only [refGraftAttachModel]
         have hatt_l : (if d.st.2.1.getD u d.ctx.localCap = d.ctx.localCap then
@@ -1118,7 +1118,7 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
       dsimp only [S_R]; rw [ite_eq_left_iff.mpr fun h => absurd ⟨h1, h2⟩ h]
     rw [← hSR]
     exact le_trans (Finset.card_le_card Finset.subset_union_left) hcard_all
-  set r2 := refGraftProcessChildModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
+  wr_set r2 := refGraftProcessChildModel d.ctx.cap d.ctx.mX d.ctx.S_base d.ctx.localCap d.ctx.B d.ctx.numV
     (d.rightL.getD t d.ctx.cap) d.cid u d.e r1.1 d.inF d.inBlk d.compId
     r1.2.1 r1.2.2.1 r1.2.2.2.1 d.st.2.2.2.2.2.1 r1.2.2.2.2
   have hr2_all : r2.2.1.length = d.ctx.localCap ∧ r2.2.2.1.length = d.ctx.localCap ∧
@@ -1130,13 +1130,13 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
       by_cases h2 : 1 < d.inF.getD (d.rightL.getD t d.ctx.cap) 0
       · rw [ite_eq_left_iff.mpr fun h => absurd h2 h]
         obtain ⟨_, _, hchE_lt, hchE_ne, hchXL_le⟩ := hR_ch.1 h1 h2
-        set chE := (d.inF.getD (d.rightL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
+        wr_set chE := (d.inF.getD (d.rightL.getD t d.ctx.cap) 0 - 2) - d.ctx.mX
         have hchRow_len : (flatRow r1.2.2.2.2 d.ctx.B chE).length = d.ctx.B := flatRow_length hr1_XF hchE_lt
         have heRow_len : (flatRow r1.2.2.2.2 d.ctx.B d.e).length = d.ctx.B := flatRow_length hr1_XF he_lt
         have hmg := refGraftMergeRowModel_props (flatRow r1.2.2.2.2 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0)
-          r1.1 d.ctx.B (flatRow r1.2.2.2.2 d.ctx.B d.e) (by omega) heRow_len hr1_len
+          r1.1 d.ctx.B (flatRow r1.2.2.2.2 d.ctx.B d.e) (by wr_omega) heRow_len hr1_len
           hr1_sort hr1_pad (hcard_R h1 h2) _ le_rfl
-        set mg := refGraftMergeRowModel (flatRow r1.2.2.2.2 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0) r1.1 (flatRow r1.2.2.2.2 d.ctx.B d.e)
+        wr_set mg := refGraftMergeRowModel (flatRow r1.2.2.2.2 d.ctx.B chE) (d.st.2.2.2.2.2.1.getD chE 0) r1.1 (flatRow r1.2.2.2.2 d.ctx.B d.e)
         rcases hmg with ⟨hmg_rlen, hmg_len, _, _, hmg_mem, _⟩
         dsimp only [refGraftAttachModel]
         refine ⟨by rw [List.length_set, hr1_P], by split_ifs <;> simp [hr1_L], by split_ifs <;> simp [hr1_R],
@@ -1171,7 +1171,7 @@ lemma refGraftBuildOneNodeModel_step_props (d : RefGraftBuildOneNodeIn)
     (flatRow d.st.2.2.2.2.1 d.ctx.B u) (by rw [flatRow_length hr2_XF he_lt]; exact hr2_len)
     (by rw [huZero, List.length_replicate]) (Nat.zero_le _) List.Pairwise.nil
     (by rw [List.drop_zero, Nat.sub_zero]; exact huZero) (by simpa using hcard_m1) r2.1 le_rfl
-  set m1 := refGraftMergeRowModel (flatRow r2.2.2.2.2 d.ctx.B d.e) r2.1 0 (flatRow d.st.2.2.2.2.1 d.ctx.B u)
+  wr_set m1 := refGraftMergeRowModel (flatRow r2.2.2.2.2 d.ctx.B d.e) r2.1 0 (flatRow d.st.2.2.2.2.1 d.ctx.B u)
   rcases hm1 with ⟨hm1_rlen, hm1_len, hm1_sort, hm1_pad, hm1_mem, _⟩
   have hm1_fin : (m1.2.take m1.1).toFinset = S_0 ∪ S_L ∪ S_R := by
     rw [← hr2_fin]; ext x; rw [List.mem_toFinset, hm1_mem x, List.mem_toFinset]; simp
@@ -1343,12 +1343,12 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
       375 * (d.ctx.B * d.ctx.B) + 610 * d.ctx.B + 560) := by
   sep_enter d with hcnL hLL_d hRL_d hblL hbfL hFL hBL_d hIL hIFL hvalid hws
   sep_words
-  set tVal := d.cnNode.getD d.e 0
-  set uVal := d.ctx.mX + d.e
-  set bLenVal := d.bagLen.getD tVal 0
-  set iLenVal := d.ifaceLen.getD d.cid 0
-  set chLVal := d.leftL.getD tVal d.ctx.cap
-  set chRVal := d.rightL.getD tVal d.ctx.cap
+  wr_set tVal := d.cnNode.getD d.e 0
+  wr_set uVal := d.ctx.mX + d.e
+  wr_set bLenVal := d.bagLen.getD tVal 0
+  wr_set iLenVal := d.ifaceLen.getD d.cid 0
+  wr_set chLVal := d.leftL.getD tVal d.ctx.cap
+  wr_set chRVal := d.rightL.getD tVal d.ctx.cap
   unfold RefGraftBuildNodeXBagValid at hvalid
   rcases hvalid with ⟨he_lt, hu_lt, ht_lt, hcid_lt, hbLen_le, hiLen_le,
     hPL, hLL, hRL, hXL, hXF, hxZero, hinter_le, hchs, hcard_L, hcard_R⟩
@@ -1407,7 +1407,7 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
           flatRow_length hxBag0_len hchE_lt
         have hmg := refGraftMergeRowModel_props (flatRow xBag0 d.ctx.B ((d.inF.getD chLVal 0 - 2) - d.ctx.mX))
           (d.xBagLen.getD ((d.inF.getD chLVal 0 - 2) - d.ctx.mX) 0) r0.1 d.ctx.B (flatRow xBag0 d.ctx.B d.e)
-          (by omega) (flatRow_length hxBag0_len he_lt) hr0_len (by rw [hxBag0_e]; exact hr0_sort)
+          (by wr_omega) (flatRow_length hxBag0_len he_lt) hr0_len (by rw [hxBag0_e]; exact hr0_sort)
           (by rw [hxBag0_e]; exact hr0_pad) (hcl h1 h2) _ le_rfl
         have hfl := flatSetRow_length hxBag0_len hmg.1 he_lt
         have hfe := flatRow_flatSetRow_self hxBag0_len hmg.1 he_lt
@@ -1423,46 +1423,46 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
       exact ⟨hPL, hLL, hRL, hxBag0_len, hr0_len,
         by rw [hxBag0_e]; exact hr0_sort, by rw [hxBag0_e]; exact hr0_pad⟩
   rcases hr1_p with ⟨hr1_P, hr1_L, hr1_R, hr1_XF, hr1_len, hr1_sort, hr1_pad⟩
-  have ht_get : d.cnNode[d.e]'(by omega) = tVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hbLen_get : d.bagLen[tVal]'(by omega) = bLenVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hiLen_get : d.ifaceLen[d.cid]'(by omega) = iLenVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hchL_get : d.leftL[tVal]'(by omega) = chLVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hchR_get : d.rightL[tVal]'(by omega) = chRVal := (List.getD_eq_getElem _ _ (by omega)).symm
+  have ht_get : d.cnNode[d.e]'(by wr_omega) = tVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hbLen_get : d.bagLen[tVal]'(by wr_omega) = bLenVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hiLen_get : d.ifaceLen[d.cid]'(by wr_omega) = iLenVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hchL_get : d.leftL[tVal]'(by wr_omega) = chLVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hchR_get : d.rightL[tVal]'(by wr_omega) = chRVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := by
     have hw : d.ctx.toList ≠ [] → pCtx + d.ctx.toList.length ≤ 2 ^ ws := by assumption
-    have := hw (by simp [RefGraftCompCtx.toList]); omega
+    have := hw (by simp [RefGraftCompCtx.toList]); wr_omega
   have hpCn_e : d.ctx.pCnNode + d.e < 2 ^ ws := by
     have hw : d.cnNode ≠ [] → d.ctx.pCnNode + d.cnNode.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBL_t : d.ctx.pBagLen + tVal < 2 ^ ws := by
     have hw : d.bagLen ≠ [] → d.ctx.pBagLen + d.bagLen.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpIL_c : d.ctx.pIfaceLen + d.cid < 2 ^ ws := by
     have hw : d.ifaceLen ≠ [] → d.ctx.pIfaceLen + d.ifaceLen.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hflat_off_lt : ∀ (p idx cap : ℕ) (xs : List ℕ),
       (xs ≠ [] → p + xs.length ≤ 2 ^ ws) → p < 2 ^ ws →
       xs.length = cap * d.ctx.B → idx < cap → p + idx * d.ctx.B < 2 ^ ws := fun p idx cap xs hw hp hlen hidx => by
     by_cases hB0 : d.ctx.B = 0
     · rw [hB0]; simp; exact hp
-    · have := hw (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos (by omega) (by omega)))
+    · have := hw (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
       have h1 : (idx + 1) * d.ctx.B ≤ cap * d.ctx.B := Nat.mul_le_mul_right d.ctx.B hidx
       have h2 : idx * d.ctx.B + d.ctx.B = (idx + 1) * d.ctx.B := by ring
-      omega
+      wr_omega
   have hctx_w : ∀ x ∈ d.ctx.toList, x < 2 ^ ws := by assumption
   have hpBag_ws : d.ctx.pBag < 2 ^ ws := hctx_w _ (by simp [RefGraftCompCtx.toList])
   have hpIface_ws : d.ctx.pIface < 2 ^ ws := hctx_w _ (by simp [RefGraftCompCtx.toList])
   have htOff_lt : d.ctx.pBag + tVal * d.ctx.B < 2 ^ ws := hflat_off_lt _ tVal d.ctx.cap d.bagFlat (by assumption) hpBag_ws hbfL ht_lt
   have hcOff_lt : d.ctx.pIface + d.cid * d.ctx.B < 2 ^ ws := hflat_off_lt _ d.cid d.numComps d.ifaceFlat (by assumption) hpIface_ws hIFL hcid_lt
   have heOff_lt : pXBag + d.e * d.ctx.B < 2 ^ ws := hflat_off_lt _ d.e d.maxNodes d.xBag (by assumption) (by assumption) hXF he_lt
-  have htOff_ws : tVal * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt ht_lt); omega
-  have hcOff_ws : d.cid * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt hcid_lt); omega
-  have heOff_ws : d.e * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt he_lt); omega
+  have htOff_ws : tVal * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt ht_lt); wr_omega
+  have hcOff_ws : d.cid * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt hcid_lt); wr_omega
+  have heOff_ws : d.e * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt he_lt); wr_omega
   have hB_le_ws : 3 * d.ctx.B + 64 < 2 ^ ws := by
-    have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by omega)
-    have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by omega)
-    omega
+    have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
+    have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   sep_step -- mX := mem[pCtx + 1]
   have hmX1 : mX = d.ctx.mX := hmX; subst hmX1
   sep_step -- B := mem[pCtx + 4]
@@ -1517,13 +1517,13 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
   sep_words
   have hpL_t : d.ctx.pLeft + tVal < 2 ^ ws := by
     have hw : d.leftL ≠ [] → d.ctx.pLeft + d.leftL.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpR_t : d.ctx.pRight + tVal < 2 ^ ws := by
     have hw : d.rightL ≠ [] → d.ctx.pRight + d.rightL.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpXL_e : pXBagLen + d.e < 2 ^ ws := by
     have hw : d.xBagLen ≠ [] → pXBagLen + d.xBagLen.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   -- Call 2: procChildP on chL
   sep_step -- pLeft := mem[pCtx + 6]
   have hpL1 : pLeft = d.ctx.pLeft := hpLeft; subst hpL1
@@ -1575,15 +1575,11 @@ theorem refGraftBuildNodeXBag_meets {ws : ℕ} {prog : Program} {f interP procCh
   sep_step -- return xLen
   · rw [hxRow_len]
     have h1 : bLenVal * (45 * iLenVal + 110 * d.ctx.B + 230) ≤ d.ctx.B * (45 * d.ctx.B + 110 * d.ctx.B + 230) :=
-      Nat.mul_le_mul hbLen_le (by omega)
+      Nat.mul_le_mul hbLen_le (by wr_omega)
     have h4 : d.ctx.B * (45 * d.ctx.B + 110 * d.ctx.B + 230) = 155 * (d.ctx.B * d.ctx.B) + 230 * d.ctx.B := by ring
-    omega
-  · intro h1 h2; obtain ⟨a, b, c, d1, e1⟩ := hR_ok.1 h1 h2; exact ⟨a, b, c, d1, e1, hcard_R h1 h2⟩
-  · exact hR_ok.2
+    wr_omega
   · rw [hxBag0_e]; exact hr0_sort
   · rw [hxBag0_e]; exact hr0_pad
-  · intro h1 h2; obtain ⟨a, b, c, d1, e1⟩ := hL_ok.1 h1 h2; exact ⟨a, b, c, d1, e1, hcard_L h1 h2⟩
-  · exact hL_ok.2
   · rw [hbagRow_len]; exact hbLen_le
   · exact List.Pairwise.nil
 
@@ -1655,9 +1651,9 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
       220 * (d.ctx.B * d.ctx.B) + 420 * d.ctx.B + 180) := by
   sep_enter d with hcnL hblL hbfL hML hvalid hws
   sep_words
-  set tVal := d.cnNode.getD d.e 0
-  set uVal := d.ctx.mX + d.e
-  set bLenVal := d.bagLen.getD tVal 0
+  wr_set tVal := d.cnNode.getD d.e 0
+  wr_set uVal := d.ctx.mX + d.e
+  wr_set bLenVal := d.bagLen.getD tVal 0
   unfold RefGraftBuildNodeBagValid at hvalid
   rcases hvalid with ⟨he_lt, hu_lt, ht_lt, hbLen_le, hxLen_le, hBL, hBF, hXF, huZero, hvOk, hcard_m2⟩
   have hbagRow_len : (flatRow d.bagFlat d.ctx.B tVal).length = d.ctx.B := flatRow_length hbfL ht_lt
@@ -1672,12 +1668,12 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
     simp only [List.take_zero, List.toFinset_nil, Finset.empty_union]
     have hle1 : ((flatRow d.xBag d.ctx.B d.e).take d.xLen).toFinset.card ≤
         ((flatRow d.xBag d.ctx.B d.e).take d.xLen).length := List.toFinset_card_le _
-    rw [List.length_take, hxRow_len] at hle1; omega
+    rw [List.length_take, hxRow_len] at hle1; wr_omega
   have hm1_p : m1.2.length = d.ctx.B ∧ m1.1 ≤ d.ctx.B ∧
       (m1.2.take m1.1).Pairwise (· < ·) ∧ m1.2.drop m1.1 = List.replicate (d.ctx.B - m1.1) 0 := by
     rw [hm1_def]
     have h := refGraftMergeRowModel_props (flatRow d.xBag d.ctx.B d.e) d.xLen 0 d.ctx.B
-      (flatRow d.locBag d.ctx.B uVal) (by omega) huRow_len (Nat.zero_le _) List.Pairwise.nil
+      (flatRow d.locBag d.ctx.B uVal) (by wr_omega) huRow_len (Nat.zero_le _) List.Pairwise.nil
       (by rw [List.drop_zero, Nat.sub_zero]; exact huZero) hcard_m1_aux d.xLen le_rfl
     exact ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1⟩
   rcases hm1_p with ⟨hm1_rlen, hm1_len, hm1_sort, hm1_pad⟩
@@ -1689,43 +1685,43 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
     exact (refGraftFilterCompRowModel_props (flatRow d.bagFlat d.ctx.B tVal) d.inX d.mapV d.compId
       bLenVal d.cid m1.1 d.ctx.B m1.2 hm1_rlen hm1_len hm1_sort hm1_pad (hcard_m2_box trivial) bLenVal le_rfl).1
   clear hcard_m2 hcard_m1_aux
-  have ht_get : d.cnNode[d.e]'(by omega) = tVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hbLen_get : d.bagLen[tVal]'(by omega) = bLenVal := (List.getD_eq_getElem _ _ (by omega)).symm
+  have ht_get : d.cnNode[d.e]'(by wr_omega) = tVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hbLen_get : d.bagLen[tVal]'(by wr_omega) = bLenVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := by
     have hw : d.ctx.toList ≠ [] → pCtx + d.ctx.toList.length ≤ 2 ^ ws := by assumption
-    have := hw (by simp [RefGraftCompCtx.toList]); omega
+    have := hw (by simp [RefGraftCompCtx.toList]); wr_omega
   have hpCn_e : d.ctx.pCnNode + d.e < 2 ^ ws := by
     have hw : d.cnNode ≠ [] → d.ctx.pCnNode + d.cnNode.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBL_t : d.ctx.pBagLen + tVal < 2 ^ ws := by
     have hw : d.bagLen ≠ [] → d.ctx.pBagLen + d.bagLen.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLocBL_u : pLocBL + uVal < 2 ^ ws := by
     have hw : d.locBL ≠ [] → pLocBL + d.locBL.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hflat_off_lt : ∀ (p idx cap : ℕ) (xs : List ℕ),
       (xs ≠ [] → p + xs.length ≤ 2 ^ ws) → p < 2 ^ ws →
       xs.length = cap * d.ctx.B → idx < cap → p + idx * d.ctx.B < 2 ^ ws := fun p idx cap xs hw hp hlen hidx => by
     by_cases hB0 : d.ctx.B = 0
     · rw [hB0]; simp; exact hp
-    · have := hw (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos (by omega) (by omega)))
+    · have := hw (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
       have h1 : (idx + 1) * d.ctx.B ≤ cap * d.ctx.B := Nat.mul_le_mul_right d.ctx.B hidx
       have h2 : idx * d.ctx.B + d.ctx.B = (idx + 1) * d.ctx.B := by ring
-      omega
+      wr_omega
   have hctx_w : ∀ x ∈ d.ctx.toList, x < 2 ^ ws := by assumption
   have hpBag_ws : d.ctx.pBag < 2 ^ ws := hctx_w _ (by simp [RefGraftCompCtx.toList])
   have htOff_lt : d.ctx.pBag + tVal * d.ctx.B < 2 ^ ws := hflat_off_lt _ tVal d.ctx.cap d.bagFlat (by assumption) hpBag_ws hbfL ht_lt
   have heOff_lt : pXBag + d.e * d.ctx.B < 2 ^ ws := hflat_off_lt _ d.e d.maxNodes d.xBag (by assumption) (by assumption) hXF he_lt
   have huOff_lt : pLocBag + uVal * d.ctx.B < 2 ^ ws := hflat_off_lt _ uVal d.ctx.localCap d.locBag (by assumption) (by assumption) hBF hu_lt
-  have htOff_ws : tVal * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt ht_lt); omega
-  have heOff_ws : d.e * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt he_lt); omega
+  have htOff_ws : tVal * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt ht_lt); wr_omega
+  have heOff_ws : d.e * d.ctx.B < 2 ^ ws := by have := Nat.mul_le_mul_right d.ctx.B (le_of_lt he_lt); wr_omega
   have huOff_ws : uVal * d.ctx.B < 2 ^ ws := by
-    have := Nat.mul_le_mul_right d.ctx.B (show uVal ≤ d.ctx.localCap from le_of_lt hu_lt); omega
+    have := Nat.mul_le_mul_right d.ctx.B (show uVal ≤ d.ctx.localCap from le_of_lt hu_lt); wr_omega
   have hB_le_ws : 3 * d.ctx.B + 64 < 2 ^ ws := by
-    have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by omega)
-    have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by omega)
-    omega
+    have h1 : d.ctx.B ≤ d.ctx.cap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
+    have h2 : d.ctx.B ≤ d.ctx.localCap * d.ctx.B := Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   sep_step -- mX := mem[pCtx + 1]
   have hmX1 : mX = d.ctx.mX := hmX; subst hmX1
   sep_step -- B := mem[pCtx + 4]
@@ -1757,7 +1753,7 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
     rw [huRow_len]; simp only [List.take_zero, List.toFinset_nil, Finset.empty_union]
     have hle1 : ((flatRow d.xBag d.ctx.B d.e).take d.xLen).toFinset.card ≤
         ((flatRow d.xBag d.ctx.B d.e).take d.xLen).length := List.toFinset_card_le _
-    rw [List.length_take, hxRow_len] at hle1; omega
+    rw [List.length_take, hxRow_len] at hle1; wr_omega
   sep_apply (assn_flat_split_row pXBag hXF he_lt)
   sep_apply (assn_flat_split_row pLocBag hBF hu_lt)
   sep_step from (RefGraftMergeRowIn.mk d.xLen 0 (flatRow d.xBag d.ctx.B d.e) (flatRow d.locBag d.ctx.B uVal))
@@ -1798,7 +1794,7 @@ theorem refGraftBuildNodeBag_meets {ws : ℕ} {prog : Program} {f mergeP filterP
       Nat.mul_le_mul_right _ hbLen_le
     have h5 : d.ctx.B * (110 * d.ctx.B + 190) = 110 * (d.ctx.B * d.ctx.B) + 190 * d.ctx.B := by ring
     have h6 : d.ctx.B * (110 * d.ctx.B + 230) = 110 * (d.ctx.B * d.ctx.B) + 230 * d.ctx.B := by ring
-    omega
+    wr_omega
   · rw [hbagRow_len]; exact hbLen_le
   · rw [hm1_rlen]; exact hm1_pad
   · exact List.Pairwise.nil
@@ -1871,12 +1867,12 @@ theorem refGraftBuildOneCompNode_meets {ws : ℕ} {prog : Program} {f xBagP bagP
     Meets ws prog f ((refGraftBuildOneNodeSpec ws).withCost fun d _ =>
       595 * (d.ctx.B * d.ctx.B) + 1220 * d.ctx.B + 800) := by
   sep_enter d with hcnL hLL_d hRL_d hblL hbfL hFL hBL_d hML hIL hIFL hvalid hws
-  set tVal := d.cnNode.getD d.e 0
-  set uVal := d.ctx.mX + d.e
-  set bLenVal := d.bagLen.getD tVal 0
-  set iLenVal := d.ifaceLen.getD d.cid 0
-  set chLVal := d.leftL.getD tVal d.ctx.cap
-  set chRVal := d.rightL.getD tVal d.ctx.cap
+  wr_set tVal := d.cnNode.getD d.e 0
+  wr_set uVal := d.ctx.mX + d.e
+  wr_set bLenVal := d.bagLen.getD tVal 0
+  wr_set iLenVal := d.ifaceLen.getD d.cid 0
+  wr_set chLVal := d.leftL.getD tVal d.ctx.cap
+  wr_set chRVal := d.rightL.getD tVal d.ctx.cap
   obtain ⟨r0, hr0_def⟩ : ∃ v, v = refGraftInterRowModel (flatRow d.bagFlat d.ctx.B tVal)
       (flatRow d.ifaceFlat d.ctx.B d.cid) iLenVal bLenVal 0 (flatRow d.st.2.2.2.2.2.2 d.ctx.B d.e) := ⟨_, rfl⟩
   obtain ⟨xBag0, hxBag0_def⟩ : ∃ v, v = flatSetRow d.st.2.2.2.2.2.2 d.ctx.B d.e r0.2 := ⟨_, rfl⟩
@@ -2057,7 +2053,7 @@ theorem refGraftBuildOneCompTree_meets {ws : ℕ} {prog : Program} {f oneNodeP :
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := hwords (by simp [RefGraftCompCtx.toList])
   have hpNext_end : 0 < d.maxNodes → d.ctx.pCnNext + d.maxNodes ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- pCnNext := mem[pCtx + 16]
   have hpNx1 : pCnNext = d.ctx.pCnNext := hpCnNext; subst hpNx1
   sep_step -- e := head
@@ -2078,13 +2074,13 @@ theorem refGraftBuildOneCompTree_meets {ws : ℕ} {prog : Program} {f oneNodeP :
     with ⟨step, e, lastE, stCur, r0⟩
   · rw [RefGraftBuildOneTreeInv_def] at hinv
     rcases hinv with ⟨hs_le, he_eq, hlast_eq, hst_eq⟩
-    have hs_lt : step < d.cnt := by omega
+    have hs_lt : step < d.cnt := by wr_omega
     have hval_k := hvalAll step hs_lt
     rw [← he_eq, ← hst_eq] at hval_k
     have he_lt : e < d.maxNodes := hval_k.1
-    set eNxt := d.cnNext[e]'(by omega)
-    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by omega)
-    have hpNext_e : d.ctx.pCnNext + e < 2 ^ ws := by have := hpNext_end (by omega); omega
+    wr_set eNxt := d.cnNext[e]'(by wr_omega)
+    have heNxt_get : d.cnNext.getD e 0 = eNxt := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpNext_e : d.ctx.pCnNext + e < 2 ^ ws := by have := hpNext_end (by wr_omega); wr_omega
     sep_step -- lastE := e
     sep_step from (RefGraftBuildOneNodeIn.mk d.ctx d.maxNodes d.numComps e d.cid
       d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inX d.inF d.inBlk d.mapV d.compId
@@ -2096,11 +2092,11 @@ theorem refGraftBuildOneCompTree_meets {ws : ℕ} {prog : Program} {f oneNodeP :
           d.ifaceLen d.ifaceFlat stCur) := by
       rw [RefGraftBuildOneTreeInv_def]; dsimp only [refGraftChainAt, refGraftBuildOneTreeModel]
       rw [← he_eq, heNxt_get, ← hst_eq]
-      exact ⟨by omega, rfl, rfl, rfl⟩
+      exact ⟨by wr_omega, rfl, rfl, rfl⟩
     sep_step -- step := step + 1
   · rw [RefGraftBuildOneTreeInv_def] at hinv
     rcases hinv with ⟨hs_le, _, hlast_eq, hst_eq⟩
-    have hs_eq : step = d.cnt := by omega
+    have hs_eq : step = d.cnt := by wr_omega
     subst hs_eq; subst hlast_eq; subst hst_eq
     sep_step -- return lastE
   · rw [RefGraftBuildOneTreeInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩

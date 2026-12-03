@@ -48,8 +48,8 @@ private lemma collapse_hp_block {hp hPtr hLen hpNext : ℕ} {xs : List ℕ}
             Assn.block (hPtr + hLen) (hpNext - (hPtr + hLen)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hlen)) le_rfl
     _ = Assn.block hp (hpNext - hp) := by
-        rw [block_merge_eq' (by omega), block_merge_eq' (by omega)]
-        exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq' (by wr_omega), block_merge_eq' (by wr_omega)]
+        exact congrArg (Assn.block hp) (by wr_omega)
 
 /-- Read-only input arrays shared across all components of the model-mode loop. -/
 def rmModReadOnlyMem (A : RmModArrs) (G : Graph) (numC : ℕ) (L : List ℕ) (N : ℕ → List ℕ)
@@ -219,10 +219,10 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
     vOwnerPref, eSupPref, eLocUPref, eLocVPref, repNPref, repPrivOffPref,
     portsPref, origVOffPref, origVDataPref, tblOffPref, tblDataPref,
     capV, capE, portsCap, origVCap, tblCap, hp, eMax, r, A⟩ with hpre
-  set eBound := rmModMaxBound f a d
-  set T_sub := rmModSubBudget T_full a d
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
+  wr_set eBound := rmModMaxBound f a d
+  wr_set T_sub := rmModSubBudget T_full a d
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
   have hgaM := hga eBound
   have hgbM := hgb eBound
   rcases hpre with ⟨hG, hComp, hc, hsa, hlidLen, hNemb, hvoCap,
@@ -255,15 +255,15 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
       Assn.list A.origVData (Wram.padList origVCap origVDataPref) *
       Assn.list A.tblOff (Wram.padList (numC + 1) tblOffPref) *
       Assn.list A.tblData (Wram.padList tblCap tblDataPref) from rfl)
-  set spRec := 2 + 2 * P.size + a + T_sub P.size
-  set spReal := rmModRealSpaceBase a d eBound + P.size
+  wr_set spRec := 2 + 2 * P.size + a + T_sub P.size
+  wr_set spReal := rmModRealSpaceBase a d eBound + P.size
   have hsp_eq : rmModOneSpace T_sub a d eBound P.size + r = spRec + (spReal + r) := by
-    unfold rmModOneSpace; dsimp only [spRec, spReal]; omega
+    unfold rmModOneSpace; dsimp only [spRec, spReal]; wr_omega
   sep_apply (congrArg (Assn.free hp) hsp_eq)
   have hrecPre : RmModOneRecPre w a T_full G R numC d L N lid c hp tblOffPref tblDataPref tblCap
       (spReal + r) arrs A :=
     ⟨hG, hComp, hc, hsa, hlidLen, htoLen, htdCap, harrsW, htoW, htdW,
-     hGnW, haW, htcW, by unfold rmModOneSpace at hhpW; dsimp only [spRec, spReal, P, T_sub, eBound] at hhpW ⊢; omega, hw2⟩
+     hGnW, haW, htcW, by unfold rmModOneSpace at hhpW; dsimp only [spRec, spReal, P, T_sub, eBound] at hhpW ⊢; wr_omega, hw2⟩
   sep_step from (G, R, numC, d, L, N, lid, c, hp, tblOffPref, tblDataPref, tblCap, spReal + r, A)
     -- hpAfterRec := recP(arrs, d, c)
   clear hrecPre
@@ -283,9 +283,9 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
     exact ⟨H₀, hs0, hge0, le_trans hle0 (le_rmModMaxBound hsa), hm0⟩
   have hsW := hAllsW s hsa
   have hrealPre : RmModOneRealPre w a f G R numC d L N c hp tblPtr hpAfterRec r arrs A entries :=
-    ⟨hG, hComp, hc, hsa, by omega, by omega, ⟨List.nodup_range, hft_c⟩, hex_H0,
-     harrsW, by unfold rmModOneSpace at hhpW; dsimp only [spRec, spReal, P, T_sub, eBound] at hhpAfter_le hhpW ⊢; omega,
-     h2mW, hGnW, by omega, hK2aW, hsW.1, hsW.2.1, hsW.2.2⟩
+    ⟨hG, hComp, hc, hsa, by wr_omega, by wr_omega, ⟨List.nodup_range, hft_c⟩, hex_H0,
+     harrsW, by unfold rmModOneSpace at hhpW; dsimp only [spRec, spReal, P, T_sub, eBound] at hhpAfter_le hhpW ⊢; wr_omega,
+     h2mW, hGnW, by wr_omega, hK2aW, hsW.1, hsW.2.1, hsW.2.2⟩
   sep_step from (G, R, numC, d, L, N, c, hp, tblPtr, hpAfterRec, r, A, entries)
     -- hPtr := realP(arrs, d, c, hpAfterRec)
   clear hrealPre hex_H0 hsW
@@ -295,24 +295,24 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
   have hH_enc : H.encode.length = 2 + 2 * H.m := graph_encode_length H
   have hhpNext_le : hpNext ≤ hp + rmModOneSpace T_sub a d eBound P.size := by
     unfold rmModOneSpace
-    dsimp only [spRec, spReal, P, T_sub, eBound] at hhpAfter_le ⊢; omega
+    dsimp only [spRec, spReal, P, T_sub, eBound] at hhpAfter_le ⊢; wr_omega
   have hglueAPre : RmModOneGlueAPre w eBound numC N embRList c H es
       vOwnerPref eSupPref eLocUPref eLocVPref repNPref repPrivOffPref capV capE arrs hPtr A :=
-    ⟨hc, ‹H.IsSimple›, ‹s ≤ H.n›, ‹H.n ≤ eBound›, hNemb, by dsimp only [eBound] at *; omega,
+    ⟨hc, ‹H.IsSimple›, ‹s ≤ H.n›, ‹H.n ≤ eBound›, hNemb, by dsimp only [eBound] at *; wr_omega,
      heSupLen, heLocULen, heLocVLen,
-     by dsimp only [eBound] at *; omega, hrnLen, hrpoLen, harrsW,
-     by dsimp only [P, T_sub, eBound] at hhpNext_le hhpW ⊢; omega,
+     by dsimp only [eBound] at *; wr_omega, hrnLen, hrpoLen, harrsW,
+     by dsimp only [P, T_sub, eBound] at hhpNext_le hhpW ⊢; wr_omega,
      hvoW, heSupW, heLocUW, heLocVW, hrnW, hrpoW,
-     by dsimp only [eBound] at *; omega, hcapEW, hnumCW,
-     by dsimp only [eBound] at *; omega, hw2⟩
+     by dsimp only [eBound] at *; wr_omega, hcapEW, hnumCW,
+     by dsimp only [eBound] at *; wr_omega, hw2⟩
   sep_step from (numC, N, embRList, c, H, es, vOwnerPref, eSupPref, eLocUPref, eLocVPref,
       repNPref, repPrivOffPref, capV, capE, A) -- x := glueAP(arrs, c, hPtr)
   clear hglueAPre
   have hglueBPre : RmModOneGlueBPre w a eBound G numC L N embRList c H
       portsPref origVOffPref origVDataPref portsCap origVCap eMax arrs hPtr A :=
     ⟨hc, hsa, ‹H.n ≤ eBound›, heMaxLe, hNemb, hpLen, hpCap, hovoLen, hovCap,
-     harrsW, by dsimp only [P, T_sub, eBound] at hhpNext_le hhpW ⊢; omega, hnlW, hvlW, hembW,
-     hpdW, hovoW, hovdW, haW, by dsimp only [eBound] at heB_le_sq heB2W ⊢; omega, hovcW, hw2⟩
+     harrsW, by dsimp only [P, T_sub, eBound] at hhpNext_le hhpW ⊢; wr_omega, hnlW, hvlW, hembW,
+     hpdW, hovoW, hovdW, haW, by dsimp only [eBound] at heB_le_sq heB2W ⊢; wr_omega, hovcW, hw2⟩
   sep_step from (G, numC, L, N, embRList, c, H, portsPref, origVOffPref, origVDataPref,
       portsCap, origVCap, eMax, A) -- x := glueBP(arrs, c, hPtr)
   clear hglueBPre
@@ -321,8 +321,8 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
   have hcr : (rmModOneRecCost T_sub a d P.size : ℤ) + (rmModOneRealCost a d eBound P.size : ℤ) +
       (rmModOneGlueACost eBound : ℤ) + (rmModOneGlueBCost a P.size : ℤ) + 80 ≤
       (rmModOneCost T_sub a d eBound P.size : ℤ) := by
-    unfold rmModOneCost; push_cast; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    unfold rmModOneCost; push_cast; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   simp only [Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ lid') le_rfl)
@@ -340,10 +340,10 @@ theorem rmModOne_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × ℕ
       hp ≤ hpNext ∧ hpNext ≤ hp + rmModOneSpace T_sub a d eBound P.size :=
     ⟨rfl, rfl, ‹lid'.length = G.n›, ‹H.IsSimple›, ‹s ≤ H.n›, ‹H.n ≤ eBound›,
      ‹folio H (Finset.range s) d = folio P (Finset.range s) d›, hft_c, htblLen_le, htblEnc_le,
-     by omega, hhpNext_le⟩
+     by wr_omega, hhpNext_le⟩
   rw [pure_eq_one_m hret_pure, one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size]; dsimp only [P, T_sub, eBound] at hcr ⊢; omega)) le_rfl) ?_
+    simp only [Expr.size]; dsimp only [P, T_sub, eBound] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one, rmModReadOnlyMem, rmModLoopStateMem,
@@ -450,7 +450,7 @@ lemma rmModLoopRemSpace_zero_le (T_sub : ℕ → ℕ) (a d eBound : ℕ)
       ((List.range numC).map fun i => T_sub (bucketPieceGraph G L N numC i).size).sum := by
   unfold rmModLoopRemSpace
   simp only [List.drop_zero]
-  set C := 2 + a + rmModRealSpaceBase a d eBound
+  wr_set C := 2 + a + rmModRealSpaceBase a d eBound
   have haux : ∀ (l : List ℕ),
       l.foldr (fun i acc => rmModOneSpace T_sub a d eBound (bucketPieceGraph G L N numC i).size + acc) 0 ≤
         l.length * C +
@@ -465,7 +465,7 @@ lemma rmModLoopRemSpace_zero_le (T_sub : ℕ → ℕ) (a d eBound : ℕ)
             T_sub (bucketPieceGraph G L N numC x).size := by
         unfold rmModOneSpace; dsimp only [C]; ring
       have hmul : (xs.length + 1) * C = xs.length * C + C := by ring
-      rw [h1, hmul]; omega
+      rw [h1, hmul]; wr_omega
   simpa only [List.length_range] using haux (List.range numC)
 
 lemma rmModLoopRemCost_zero_le (T_sub : ℕ → ℕ) (a d eBound : ℕ)
@@ -477,7 +477,7 @@ lemma rmModLoopRemCost_zero_le (T_sub : ℕ → ℕ) (a d eBound : ℕ)
       ((List.range numC).map fun i => T_sub (bucketPieceGraph G L N numC i).size).sum := by
   unfold rmModLoopRemCost
   simp only [List.drop_zero]
-  set K := rmModRealCostBase a d eBound + 170 * (eBound * eBound) + 14 * eBound + 90 * a + 1460
+  wr_set K := rmModRealCostBase a d eBound + 170 * (eBound * eBound) + 14 * eBound + 90 * a + 1460
   have haux : ∀ (l : List ℕ),
       l.foldr (fun i acc => rmModOneCost T_sub a d eBound (bucketPieceGraph G L N numC i).size + acc) 0 ≤
         l.length * K +
@@ -495,7 +495,7 @@ lemma rmModLoopRemCost_zero_le (T_sub : ℕ → ℕ) (a d eBound : ℕ)
         unfold rmModOneCost rmModOneRecCost rmModOneRealCost rmModOneGlueACost rmModOneGlueBCost
         dsimp only [K]; ring
       have hmul : (xs.length + 1) * K = xs.length * K + K := by ring
-      omega
+      wr_omega
   simpa only [List.length_range] using haux (List.range numC)
 
 /-! ### Pure prefix lists for the model-mode component loop -/
@@ -525,7 +525,7 @@ private lemma privOff_congr_lt_m {H₁ H₂ : ℕ → Graph} {N : ℕ → List �
     (h : ∀ i < c, H₁ i = H₂ i) : privOff H₁ N base c = privOff H₂ N base c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [privOff, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [privOff, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma compactEdgesPrefix_congr_lt_m {C_R : Graph} {N : ℕ → List ℕ} {embR : ℕ → ℕ}
     {H₁ H₂ : ℕ → Graph} {c : ℕ} (h : ∀ i < c, H₁ i = H₂ i) :
@@ -539,25 +539,25 @@ private lemma vOwnerPrefix_congr_lt {C_R : Graph} {N : ℕ → List ℕ} {H₁ H
     (h : ∀ i < c, H₁ i = H₂ i) : vOwnerPrefix C_R N H₁ c = vOwnerPrefix C_R N H₂ c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [vOwnerPrefix, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [vOwnerPrefix, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma eSupPrefix_congr_lt {C_R : Graph} {H₁ H₂ : ℕ → Graph} {c : ℕ}
     (h : ∀ i < c, H₁ i = H₂ i) : eSupPrefix C_R H₁ c = eSupPrefix C_R H₂ c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [eSupPrefix, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [eSupPrefix, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma eLocUPrefix_congr_lt {C_R : Graph} {H₁ H₂ : ℕ → Graph} {c : ℕ}
     (h : ∀ i < c, H₁ i = H₂ i) : eLocUPrefix C_R H₁ c = eLocUPrefix C_R H₂ c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [eLocUPrefix, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [eLocUPrefix, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma eLocVPrefix_congr_lt {C_R : Graph} {H₁ H₂ : ℕ → Graph} {c : ℕ}
     (h : ∀ i < c, H₁ i = H₂ i) : eLocVPrefix C_R H₁ c = eLocVPrefix C_R H₂ c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [eLocVPrefix, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [eLocVPrefix, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma repNPrefix_succ (H_rep : ℕ → Graph) (c : ℕ) :
     repNPrefix H_rep (c + 1) = repNPrefix H_rep c ++ [(H_rep c).n] := by
@@ -585,7 +585,7 @@ private lemma start_congr_lt {F₁ F₂ : ℕ → List ℕ} {c : ℕ} (h : ∀ i
     start F₁ c = start F₂ c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [start_succ, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [start_succ, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma targets_congr_lt {F₁ F₂ : ℕ → List ℕ} {c : ℕ} (h : ∀ i < c, F₁ i = F₂ i) :
     targets c F₁ = targets c F₂ := by
@@ -665,8 +665,8 @@ theorem rmModLoopFinish_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((rmModLoopFinishSpec w).withCost fun _ _ => 80) := by
   sep_enter ⟨numC, ovEnd, tblEnd, ovoPref, toPref, A⟩ with hovoLen htoLen harrsW hovoW htoW hnumCW hw2
   have hALen : A.toList.length = 22 := A.toList_length
-  have hovo_pad : (Wram.padList (numC + 1) ovoPref).length = numC + 1 := Wram.length_padList (by omega)
-  have hto_pad : (Wram.padList (numC + 1) toPref).length = numC + 1 := Wram.length_padList (by omega)
+  have hovo_pad : (Wram.padList (numC + 1) ovoPref).length = numC + 1 := Wram.length_padList (by wr_omega)
+  have hto_pad : (Wram.padList (numC + 1) toPref).length = numC + 1 := Wram.length_padList (by wr_omega)
   sep_step -- stPtr
   sep_step -- origVOff
   sep_step -- tblOff
@@ -677,10 +677,10 @@ theorem rmModLoopFinish_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_step -- mem[origVOff + numC] := ovEnd
   sep_step -- mem[tblOff + numC] := tblEnd
   have h1 : (Wram.padList (numC + 1) ovoPref).set numC ovEnd = ovoPref ++ [ovEnd] := by
-    rw [← hovoLen, Wram.padList_set_append (by omega)]
+    rw [← hovoLen, Wram.padList_set_append (by wr_omega)]
     simp [Wram.padList, hovoLen]
   have h2 : (Wram.padList (numC + 1) toPref).set numC tblEnd = toPref ++ [tblEnd] := by
-    rw [← htoLen, Wram.padList_set_append (by omega)]
+    rw [← htoLen, Wram.padList_set_append (by wr_omega)]
     simp [Wram.padList, htoLen]
   sep_apply (congrArg (Assn.list A.origVOff) h1)
   sep_apply (congrArg (Assn.list A.tblOff) h2)
@@ -817,13 +817,13 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
     (hfin : Meets w prog finishP ((rmModLoopFinishSpec w).withCost fun _ _ => 80)) :
     Meets w prog fIdx (rmModLoopSpec w a f T_full) := by
   sep_enter ⟨G, C_R, R, numC, d, L, N, lid, embRList, capV, capE, portsCap, origVCap, tblCap, hp0, r, A⟩ with hpre
-  set eBound := rmModMaxBound f a d
-  set T_sub := rmModSubBudget T_full a d
-  set V := adjOf (vertPairs L G.n numC)
-  set embRfn := fun x => embRList.getD x 0
-  set sp0 := rmModLoopRemSpace T_sub a d eBound G L N numC 0
-  set H0 : ℕ → Graph := fun _ => Graph.mk 0 []
-  set ent0 : ℕ → List (ConcreteRow × RowWitness) := fun _ => []
+  wr_set eBound := rmModMaxBound f a d
+  wr_set T_sub := rmModSubBudget T_full a d
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set embRfn := fun x => embRList.getD x 0
+  wr_set sp0 := rmModLoopRemSpace T_sub a d eBound G L N numC 0
+  wr_set H0 : ℕ → Graph := fun _ => Graph.mk 0 []
+  wr_set ent0 : ℕ → List (ConcreteRow × RowWitness) := fun _ => []
   have hlidLen : lid.length = G.n := hpre.2.2.2.2.2.1
   have hnumCW : numC + 2 < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hw2 : 2 < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
@@ -882,7 +882,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       have h1 := privOff_le_add_mul (H_rep := H_rep) (N := N) (base := C_R.n) (M := eBound) (c := c)
         (fun i hi => (hH_le_lt i hi).2)
       have h2 : (c + 1) * eBound ≤ numC * eBound := Nat.mul_le_mul_right eBound hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hes_eq : ∀ k, (compactEdgesPrefix C_R N embRfn H_rep k).length = glueEdgeOff C_R H_rep k := fun k => by
       induction k with
       | zero => simp [compactEdgesPrefix_zero, glueEdgeOff, Graph.m]
@@ -894,20 +894,20 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       have h1 := compactEdgesPrefix_length_le (C_R := C_R) (N := N) (embR := embRfn) (H_rep := H_rep)
         (M := eBound) (c := c) hH_le_lt
       have h2 : (c + 1) * (eBound * eBound) ≤ numC * (eBound * eBound) := Nat.mul_le_mul_right _ hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hports_len : (portsPrefix N embRfn c).length = start N c := by
       unfold portsPrefix; rw [length_targets, start_map_eq]
     have hports_cap_c : (portsPrefix N embRfn c).length + (N c).length ≤ portsCap := by
       rw [hports_len, hportsCap]
-      have h1 := start_mono N (show c + 1 ≤ numC by omega)
+      have h1 := start_mono N (show c + 1 ≤ numC by wr_omega)
       rw [start_succ] at h1; exact h1
     have hov_cap_c : (origVDataPrefix G L N numC c).length + ((N c).length + (V c).length) ≤ origVCap := by
       unfold origVDataPrefix; rw [length_targets, horigVCap]
-      have h1 := start_mono (fun k => N k ++ V k) (show c + 1 ≤ numC by omega)
+      have h1 := start_mono (fun k => N k ++ V k) (show c + 1 ≤ numC by wr_omega)
       rw [start_succ, List.length_append] at h1; exact h1
     have hsp_assoc : rmModLoopRemSpace T_sub a d eBound G L N numC c + r =
         rmModOneSpace T_sub a d eBound (bucketPieceGraph G L N numC c).size +
-          (rmModLoopRemSpace T_sub a d eBound G L N numC (c + 1) + r) := by omega
+          (rmModLoopRemSpace T_sub a d eBound G L N numC (c + 1) + r) := by wr_omega
     sep_apply (congrArg (Assn.free hpCur) hsp_assoc)
     have honePre : RmModOnePre w a f T_full G R numC d L N lidCur embRList c
         (compactEdgesPrefix C_R N embRfn H_rep c)
@@ -928,10 +928,10 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
        by rw [eLocVPrefix_length, hes_eq_c], hcurM_le,
        by simp [repNPrefix], by simp [repPrivOffPrefix], hports_len, hports_cap_c,
        by simp [origVOffPrefix], hov_cap_c, by simp [tblOffPrefix],
-       by omega,
-       hinv_7, harrsW, by dsimp only [T_sub, eBound, sp0] at hsp_succ hinv_3 hhp0W ⊢; omega,
+       by wr_omega,
+       hinv_7, harrsW, by dsimp only [T_sub, eBound, sp0] at hsp_succ hinv_3 hhp0W ⊢; wr_omega,
        hvoW, heSupW, heLocUW, heLocVW, hrnW, hrpoW, hnlW, hvlW, hembW,
-       hpdW, hovoW, hovdW, htoW, htdW, h2mW, hGnW, by dsimp only [eBound] at hvo_cap_c ⊢; omega, hcapEW,
+       hpdW, hovoW, hovdW, htoW, htdW, h2mW, hGnW, by dsimp only [eBound] at hvo_cap_c ⊢; wr_omega, hcapEW,
        hovcW, htcW, hnumCW, haW, heB2W, hK2aW, hAllsW, hw2⟩
     sep_step from (G, R, numC, d, L, N, lidCur, embRList, c,
         compactEdgesPrefix C_R N embRfn H_rep c,
@@ -997,7 +997,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       rw [← htd, List.length_append]
     have hblk_merge : Assn.block hp0 (hpCur - hp0) * Assn.block hpCur (hpNext - hpCur) =
         Assn.block hp0 (hpNext - hp0) := by
-      rw [block_merge_eq' (by omega)]; exact congrArg (Assn.block hp0) (by omega)
+      rw [block_merge_eq' (by wr_omega)]; exact congrArg (Assn.block hp0) (by wr_omega)
     have hprop_next : ∀ i < c + 1, (H_next i).IsSimple ∧ (N i).length ≤ (H_next i).n ∧ (H_next i).n ≤ eBound ∧
         folio (H_next i) (Finset.range (N i).length) d =
           folio (bucketPieceGraph G L N numC i) (Finset.range (N i).length) d ∧
@@ -1006,7 +1006,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       intro i hi
       by_cases hic : i < c
       · simp only [H_next, ent_next, Nat.ne_of_lt hic, ↓reduceIte]; exact hinv_5 i hic
-      · have hEq : i = c := by omega
+      · have hEq : i = c := by wr_omega
         subst i; simp only [H_next, ent_next, ↓reduceIte]
         exact ⟨‹H.IsSimple›, ‹(N c).length ≤ H.n›, ‹H.n ≤ eBound›,
           ‹folio H (Finset.range (N c).length) d = _›, ‹IsFolioTable _ _ _ _ entries›,
@@ -1015,13 +1015,13 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       intro i hi
       by_cases hic : i < c
       · simp only [H_next, Nat.ne_of_lt hic, ↓reduceIte]; exact le_trans (hinv_6 i hic) (Nat.le_max_left _ _)
-      · have hEq : i = c := by omega
+      · have hEq : i = c := by wr_omega
         subst i; simp only [H_next, ↓reduceIte]; exact Nat.le_max_right _ _
-    have heMax_next2 : max eMaxCur H.n ≤ eBound := by omega
+    have heMax_next2 : max eMaxCur H.n ≤ eBound := by wr_omega
     sep_apply hst_next
     sep_apply hblk_merge
     sep_step -- x := 0
-    all_goals (dsimp only [T_sub, eBound] at *; omega)
+    all_goals (dsimp only [T_sub, eBound] at *; wr_omega)
   · rw [rmModLoopRemSpace_end, Nat.add_zero] at hinv_3
     rw [rmModLoopRemSpace_end, Nat.zero_add, rmModLoopRemCost_end]
     rw [rmModLoopTblRem_end, Nat.add_zero] at hinv_4
@@ -1034,7 +1034,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
     have htoW : A.tblOff + (numC + 1) < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     clear hpre
     -- Extract the 4 cells needed by `finishP`, call `finishP`, then re-bundle into `rmModLoopPostStateMem`
-    set J := compactGraph C_R numC N embRfn H_rep
+    wr_set J := compactGraph C_R numC N embRfn H_rep
     have hJn_eq : (vOwnerPrefix C_R N H_rep numC).length = J.n := vOwnerPrefix_length C_R N H_rep numC
     have hJm_eq : (compactEdgesPrefix C_R N embRfn H_rep numC).length = J.m := rfl
     have hovd_len_eq : (origVDataPrefix G L N numC numC).length = origVCap := by
@@ -1088,7 +1088,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       simp only [rmModLoopPostStateMem, rmModRestMem, hovo_eq, hto_eq]
       ac_rfl
     sep_apply hjoin_post
-    refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
     simp only [Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ H_rep) le_rfl)
@@ -1111,7 +1111,7 @@ theorem rmModLoop_meets {w a : ℕ} {f : ℕ × ℕ → ℕ} {T_full : ℕ × �
       ⟨rfl, rfl, hinv_1, hinv_5, hinv_6, hinv_7, hJn_le, hJm_le, hinv_4, hinv_2, hinv_3⟩
     rw [pure_eq_one_m hret_pure, one_mul]
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-      simp only [Expr.size]; omega)) le_rfl) ?_
+      simp only [Expr.size]; wr_omega)) le_rfl) ?_
     rw [mul_comm Assn.gc]
     apply Assn.mul_le_mul_of_le _ le_rfl
     simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1180,11 +1180,11 @@ def mkGlueLayoutOfCompModel
           simpa [CG, concreteGlueOfCompact, compactGraph_m] using heid
         obtain ⟨c, hc, h1, h2⟩ := exists_edgeInterval (C_R := C_R) (numC := numC) (H_rep := H_rep) hge h'
         have := glueESup_piece (C_R := C_R) (numC := numC) (H_rep := H_rep) hc h1 h2
-        change glueESup C_R numC H_rep eid = 0 at h0; omega
+        change glueESup C_R numC H_rep eid = 0 at h0; wr_omega
       have h1 : (Wram.inducedOrigE G M).length = C_R.m := by
         simp only [C_R, Wram.inducedGraph, Wram.subGraph, Graph.m, Wram.subEdges, Wram.inducedOrigE, List.length_map]
       unfold Wram.padList
-      rw [List.getD_append _ _ _ _ (by omega)]; rfl
+      rw [List.getD_append _ _ _ _ (by wr_omega)]; rfl
     eLocU_len := by rw [eLocUPrefix_length]; exact (compactGraph_m C_R numC N embR H_rep).symm
     eLocV_len := by rw [eLocVPrefix_length]; exact (compactGraph_m C_R numC N embR H_rep).symm
     eLoc_spec := fun eid heid i hsup => by
@@ -1193,14 +1193,14 @@ def mkGlueLayoutOfCompModel
       have hge : C_R.m ≤ eid := by
         by_contra hlt; push Not at hlt
         have := glueESup_ctx (C_R := C_R) (numC := numC) (H_rep := H_rep) hlt
-        change glueESup C_R numC H_rep eid = i.1 + 1 at hsup; omega
+        change glueESup C_R numC H_rep eid = i.1 + 1 at hsup; wr_omega
       obtain ⟨c, hc, h1, h2⟩ := exists_edgeInterval (C_R := C_R) (numC := numC) (H_rep := H_rep) hge h'
       have hs := glueESup_piece (C_R := C_R) (numC := numC) (H_rep := H_rep) hc h1 h2
-      have hci : c = i.1 := by change glueESup C_R numC H_rep eid = i.1 + 1 at hsup; omega
+      have hci : c = i.1 := by change glueESup C_R numC H_rep eid = i.1 + 1 at hsup; wr_omega
       subst hci
-      set t := eid - glueEdgeOff C_R H_rep i.1
-      have ht : t < (H_rep i.1).m := by simp only [glueEdgeOff] at h2; omega
-      have heid_eq : eid = glueEdgeOff C_R H_rep i.1 + t := by omega
+      wr_set t := eid - glueEdgeOff C_R H_rep i.1
+      have ht : t < (H_rep i.1).m := by simp only [glueEdgeOff] at h2; wr_omega
+      have heid_eq : eid = glueEdgeOff C_R H_rep i.1 + t := by wr_omega
       rw [heid_eq]
       obtain ⟨hu, hv⟩ := eLocPrefix_getD_piece C_R numC H_rep i.2 ht
       rw [hu, hv]
@@ -1256,12 +1256,12 @@ def mkGlueLayoutOfCompModel
               ((entries i.1).map (fun p => (p.1.encode ++ p.2.encode).length)) :=
             List.mem_map.mpr ⟨e, he, rfl⟩
           exact List.le_sum_of_mem h2
-        simp only [List.length_cons, List.length_append] at hsum ⊢; omega
+        simp only [List.length_cons, List.length_append] at hsum ⊢; wr_omega
       have h2 : (encodeFolioTable (entries i.1)).length ≤ (tblDataPrefix entries numC).length := by
         unfold tblDataPrefix; rw [length_targets]
         have hm := start_mono (fun k => encodeFolioTable (entries k)) (show i.1 + 1 ≤ numC by exact i.2)
-        rw [start_succ] at hm; omega
-      omega }
+        rw [start_succ] at hm; wr_omega
+      wr_omega }
 
 /-! ### Heap-layout equalities linking `rmModLoopSpec.post` to `liftGlueMem` -/
 
@@ -1335,7 +1335,7 @@ lemma adj_origEFn_split_of_compModel (gl : GlueLayout) (G : Graph) (L : List ℕ
       (eoff + (numC + 1) ↦ start (adjOf (edgePairs G L numC)) (numC + 1)) *
       Assn.list (elist + start (adjOf (edgePairs G L numC)) numC) (adjOf (edgePairs G L numC) numC) := by
   subst hc
-  set E := adjOf (edgePairs G L gl.c)
+  wr_set E := adjOf (edgePairs G L gl.c)
   rw [← adj_eq, ← adj_eq]
   have hoff_split : offsets (gl.c + 1) E = offsets gl.c E ++ [start E (gl.c + 1)] := by
     unfold offsets; rw [List.range_succ, List.map_append, List.map_singleton]

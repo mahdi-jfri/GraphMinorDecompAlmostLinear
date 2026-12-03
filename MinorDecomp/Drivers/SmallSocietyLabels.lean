@@ -64,7 +64,7 @@ theorem localRenditionLabel_iff (M : NodeMap) (cap : ℕ) :
     refine ⟨fun v ⟨x, hx⟩ => ?_, fun x => (h x).2⟩
     have hr := (h x).1
     rw [hx, labCode] at hr
-    omega
+    wr_omega
   · rintro ⟨hr, hs⟩ x
     refine ⟨?_, (hs x).1, (hs x).2⟩
     cases he : M.lab x with
@@ -72,7 +72,7 @@ theorem localRenditionLabel_iff (M : NodeMap) (cap : ℕ) :
     | some v =>
       have hv := hr v ⟨x, he⟩
       simp [labCode]
-      omega
+      wr_omega
 
 /-- The scan verifies all local label conditions. -/
 theorem checkedLocalLabels_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -95,35 +95,35 @@ theorem checkedLocalLabels_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨oldL, oldX, oldY⟩
   · let x : Fin M.F := ⟨i, hhi⟩
     have hx : x.val = i := rfl
-    have gl : ls[i]'(by omega) = labCode (M.lab x) := getL x
-    have ga : as[i]'(by omega) = (M.t1 x).val := getA x
-    have gb : bs[i]'(by omega) = (M.t2 x).val := getB x
-    have h1 : as[i]'(by omega) < ls.length := by rw [ga, hls]; exact (M.t1 x).isLt
-    have h2 : bs[i]'(by omega) < ls.length := by rw [gb, hls]; exact (M.t2 x).isLt
-    have gl1 : ls[as[i]'(by omega)]'h1 = labCode (M.lab (M.t1 x)) := by
+    have gl : ls[i]'(by wr_omega) = labCode (M.lab x) := getL x
+    have ga : as[i]'(by wr_omega) = (M.t1 x).val := getA x
+    have gb : bs[i]'(by wr_omega) = (M.t2 x).val := getB x
+    have h1 : as[i]'(by wr_omega) < ls.length := by rw [ga, hls]; exact (M.t1 x).isLt
+    have h2 : bs[i]'(by wr_omega) < ls.length := by rw [gb, hls]; exact (M.t2 x).isLt
+    have gl1 : ls[as[i]'(by wr_omega)]'h1 = labCode (M.lab (M.t1 x)) := by
       rw [← List.getD_eq_getElem ls 0 h1, ga,
         List.getD_eq_getElem _ _ (by rw [hls]; exact (M.t1 x).isLt)]
       exact getL _
-    have gl2 : ls[bs[i]'(by omega)]'h2 = labCode (M.lab (M.t2 x)) := by
+    have gl2 : ls[bs[i]'(by wr_omega)]'h2 = labCode (M.lab (M.t2 x)) := by
       rw [← List.getD_eq_getElem ls 0 h2, gb,
         List.getD_eq_getElem _ _ (by rw [hls]; exact (M.t2 x).isLt)]
       exact getL _
     sep_step
     sep_step
     · sep_run
-      refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+      refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
       have hle := (hall x).1
-      omega
+      wr_omega
     · sep_run
       all_goals simp only [gl1, gl2, gl] at *
       all_goals first
         | (intro t ht
-           rcases Nat.lt_or_eq_of_le (show t.val ≤ i by omega) with hlt | he
+           rcases Nat.lt_or_eq_of_le (show t.val ≤ i by wr_omega) with hlt | he
            · exact hinv_1 t hlt
            · have h : t = x := Fin.ext he
              rw [h]
              exact ⟨hcond, labCode_injective hcond_1, labCode_injective hcond_2⟩)
-        | (refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+        | (refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
            have h := hall x
            first
            | exact hcond_1 (congrArg labCode h.2.1)
@@ -174,7 +174,7 @@ theorem checkedLabelPair_meets {w : ℕ} {p : Program} {f orbit : ℕ}
     refine ⟨fun _ v hxv _ => False.elim ?_, fun _ => rfl⟩
     have he : labCode (M.lab x) = 0 := by simpa using hcond
     rw [hxv, labCode] at he
-    omega
+    wr_omega
   · sep_step
     sep_step
     · sep_step
@@ -239,20 +239,20 @@ theorem checkedLabelRow_meets {w : ℕ} {p : Program} {f pair : ℕ}
     sep_step from (⟨M, x, y⟩ : Σ M : NodeMap, Fin M.F × Fin M.F) with hv hcorrect
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (M.F : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (M.F : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd (show (0 : ℤ) ≤ 95 * M.F + 220 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by have := hcorrect.mpr (hall y); omega⟩
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by have := hcorrect.mpr (hall y); wr_omega⟩
     · sep_run
       intro z hz v hx hzv
-      rcases Nat.lt_or_eq_of_le (show z.val ≤ i by omega) with hlt | he
+      rcases Nat.lt_or_eq_of_le (show z.val ≤ i by wr_omega) with hlt | he
       · exact hinv_1 z hlt v hx hzv
       · have : z = y := Fin.ext he
         subst z
-        exact hcorrect.mp (by omega) v hx hzv
+        exact hcorrect.mp (by wr_omega) v hx hzv
   · sep_run
-    exact ⟨fun _ y => hinv_1 y (by have := y.isLt; omega), fun _ => rfl⟩
+    exact ⟨fun _ y => hinv_1 y (by have := y.isLt; wr_omega), fun _ => rfl⟩
 
 /-- Check every flag label against all other occurrences of that label. -/
 wram_def checkedUniqueLabels (row : ℕ) (a, b, c, n) {
@@ -298,20 +298,20 @@ theorem checkedUniqueLabels_meets {w : ℕ} {p : Program} {f row : ℕ}
     sep_step from (⟨M, x⟩ : Σ M : NodeMap, Fin M.F) with hv hcorrect
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (M.F : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (M.F : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ (95 * M.F + 240) * M.F + 110 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by have := hcorrect.mpr (hall x); omega⟩
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by have := hcorrect.mpr (hall x); wr_omega⟩
     · sep_run
       intro z hz y v hx hy
-      rcases Nat.lt_or_eq_of_le (show z.val ≤ i by omega) with hlt | he
+      rcases Nat.lt_or_eq_of_le (show z.val ≤ i by wr_omega) with hlt | he
       · exact hinv_1 z hlt y v hx hy
       · have : z = x := Fin.ext he
         subst z
-        exact hcorrect.mp (by omega) y v hx hy
+        exact hcorrect.mp (by wr_omega) y v hx hy
   · sep_run
-    exact ⟨fun _ x => hinv_1 x (by have := x.isLt; omega), fun _ => rfl⟩
+    exact ⟨fun _ x => hinv_1 x (by have := x.isLt; wr_omega), fun _ => rfl⟩
 
 end MinorDecomp

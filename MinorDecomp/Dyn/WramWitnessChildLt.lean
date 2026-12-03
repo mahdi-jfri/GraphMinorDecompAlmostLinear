@@ -71,12 +71,12 @@ private lemma decodeSuffix_pred (B idx : ℕ) {r : ℕ} (hr : 1 ≤ r) (hrB : r 
     decodeSuffix B idx (r - 1) =
       ((idx / B ^ (B - r)) % B) :: decodeSuffix B idx r := by
   unfold decodeSuffix
-  have hsub : B - (r - 1) = (B - r) + 1 := by omega
+  have hsub : B - (r - 1) = (B - r) + 1 := by wr_omega
   rw [hsub, List.range_succ_eq_map, List.map_cons, List.map_map]
   congr 1
-  · congr 3; omega
+  · congr 3; wr_omega
   · apply List.map_congr_left
-    intro j _; simp only [Function.comp_apply]; congr 3; omega
+    intro j _; simp only [Function.comp_apply]; congr 3; wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem witDecodePi_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -85,15 +85,15 @@ theorem witDecodePi_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨ℓ, idx⟩ with hidx hlc_ws
   sep_apply (show Assn.block pPi (ℓ + 1) = ⨆ initPi : List ℕ, ⌜initPi.length = ℓ + 1⌝ * Assn.list pPi initPi from rfl)
   sep_words
-  set B := ℓ + 1
-  have hpPi_end : pPi + B ≤ 2 ^ ws := hwords (List.ne_nil_of_length_pos (by omega)) |>.trans_eq rfl |> fun h' => by omega
+  wr_set B := ℓ + 1
+  have hpPi_end : pPi + B ≤ 2 ^ ws := hwords (List.ne_nil_of_length_pos (by wr_omega)) |>.trans_eq rfl |> fun h' => by wr_omega
   sep_apply (Assn.list_le_block (a := pPi) h)
   have hB_pos : 0 < B := Nat.succ_pos ℓ
   have hB_le_lc : B ≤ localColCount ℓ := by
     unfold localColCount
     calc B = B ^ 1 := (Nat.pow_one B).symm
-      _ ≤ B ^ B := Nat.pow_le_pow_right hB_pos (by omega)
-  have h1 : 1 < 2 ^ ws := by omega
+      _ ≤ B ^ B := Nat.pow_le_pow_right hB_pos (by wr_omega)
+  have h1 : 1 < 2 ^ ws := by wr_omega
   sep_step -- t := idx
   sep_step -- i := B
   sep_apply (show Assn.block pPi B = Assn.block pPi B * Assn.list (pPi + B) (decodeSuffix B idx B) by
@@ -105,9 +105,9 @@ theorem witDecodePi_meets {ws : ℕ} {prog : Program} {f : ℕ}
       [Assn.block pPi r, Assn.list (pPi + r) (decodeSuffix B idx r)]⟩ : SInv))
     (fun r => r)
     from B with r
-  · have hr_pos : 1 ≤ r := by omega
+  · have hr_pos : 1 ≤ r := by wr_omega
     have hblk_split : Assn.block pPi r = Assn.block pPi (r - 1) * Assn.block (pPi + (r - 1)) 1 := by
-      rw [← Assn.block_add]; congr 1; omega
+      rw [← Assn.block_add]; congr 1; wr_omega
     have hpts1 : Assn.block (pPi + (r - 1)) 1 = ⨆ v : ℕ, ((pPi + (r - 1)) ↦ v) := by
       simp only [Assn.block]; apply le_antisymm
       · rw [iSup_le_iff]; intro l
@@ -125,14 +125,14 @@ theorem witDecodePi_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- i := i - 1
     sep_step -- mem[pPi + i] := t % B
     have hdiv_eq : (idx / B ^ (B - r)) / B = idx / B ^ (B - (r - 1)) := by
-      rw [Nat.div_div_eq_div_mul, ← Nat.pow_succ]; congr 2; omega
+      rw [Nat.div_div_eq_div_mul, ← Nat.pow_succ]; congr 2; wr_omega
     sep_apply (show ((pPi + (r - 1)) ↦ (idx / B ^ (B - r)) % B) *
         Assn.list (pPi + r) (decodeSuffix B idx r) =
         Assn.list (pPi + (r - 1)) (decodeSuffix B idx (r - 1)) by
       rw [decodeSuffix_pred B idx hr_pos hinv, Assn.list_cons]
-      congr 2; omega)
+      congr 2; wr_omega)
     sep_step -- t := t / B
-  · have hr0 : r = 0 := by omega
+  · have hr0 : r = 0 := by wr_omega
     subst hr0
     sep_apply (Assn.block_zero pPi)
     sep_apply (show Assn.list (pPi + 0) (decodeSuffix B idx 0) =
@@ -171,27 +171,27 @@ def witIdxInSortedSpec (ws : ℕ) : Spec (List ℕ × ℕ) where
       Assn.list pArr xs
 
 private lemma natIdxOf_drop_eq (v : ℕ) (xs : List ℕ) :
-    ∀ k (hk : k ≤ xs.length), (∀ j (hj : j < k), xs[j]'(by omega) ≠ v) →
+    ∀ k (hk : k ≤ xs.length), (∀ j (hj : j < k), xs[j]'(by wr_omega) ≠ v) →
       (if v ∈ xs then natIdxOf v xs else xs.length) =
         k + if v ∈ xs.drop k then natIdxOf v (xs.drop k) else (xs.drop k).length := by
   induction xs with
   | nil =>
     intro k hk _
-    have : k = 0 := by simp at hk; omega
+    have : k = 0 := by simp at hk; wr_omega
     subst this; simp
   | cons a as ih =>
     intro k hk hno
     cases k with
     | zero => simp
     | succ k' =>
-      have ha : a ≠ v := hno 0 (by omega)
+      have ha : a ≠ v := hno 0 (by wr_omega)
       have hne : v ≠ a := ha.symm
-      have hsub := ih k' (by simp at hk; omega) (fun j hj => hno (j + 1) (by omega))
+      have hsub := ih k' (by simp at hk; wr_omega) (fun j hj => hno (j + 1) (by wr_omega))
       simp only [List.mem_cons, hne, false_or, natIdxOf, ↓reduceIte, List.length_cons,
         List.drop_succ_cons]
       by_cases hmem : v ∈ as
-      · simp only [hmem, ↓reduceIte] at hsub ⊢; omega
-      · simp only [hmem, ↓reduceIte] at hsub ⊢; omega
+      · simp only [hmem, ↓reduceIte] at hsub ⊢; wr_omega
+      · simp only [hmem, ↓reduceIte] at hsub ⊢; wr_omega
 
 private def NotFoundBefore (xs : List ℕ) (v k : ℕ) : Prop :=
   k ≤ xs.length ∧ ∀ j, j < k → xs.getD j 0 ≠ v
@@ -203,7 +203,7 @@ theorem witIdxInSorted_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_words
   have hpA_end : 0 < xs.length → pArr + xs.length ≤ 2 ^ ws := fun hpos =>
     hwords (List.ne_nil_of_length_pos hpos)
-  have h1 : 1 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
     let k := st.1
@@ -216,29 +216,29 @@ theorem witIdxInSorted_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
     obtain ⟨hk_le, hno⟩ := hinv
-    have hk_lt : k < xs.length := by omega
-    have hpA_k : pArr + k < 2 ^ ws := by have := hpA_end (by omega); omega
+    have hk_lt : k < xs.length := by wr_omega
+    have hpA_k : pArr + k < 2 ^ ws := by have := hpA_end (by wr_omega); wr_omega
     sep_step -- x := mem[pArr + i]
     sep_step -- if x == v
     · have hdrop : xs.drop k = xs[k]'hk_lt :: xs.drop (k + 1) := List.drop_eq_getElem_cons hk_lt
-      have hno' : ∀ j (hj : j < k), xs[j]'(by omega) ≠ v := fun j hj => by
-        have := hno j hj; rwa [List.getD_eq_getElem _ _ (by omega)] at this
+      have hno' : ∀ j (hj : j < k), xs[j]'(by wr_omega) ≠ v := fun j hj => by
+        have := hno j hj; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
       have hres : (if v ∈ xs then natIdxOf v xs else xs.length) = k := by
-        rw [natIdxOf_drop_eq v xs k (by omega) hno', hdrop]
-        simp only [List.mem_cons, show v = xs[k]'hk_lt by omega, true_or, ↓reduceIte, natIdxOf,
+        rw [natIdxOf_drop_eq v xs k (by wr_omega) hno', hdrop]
+        simp only [List.mem_cons, show v = xs[k]'hk_lt by wr_omega, true_or, ↓reduceIte, natIdxOf,
           Nat.add_zero]
       sep_step -- return i
     · have hno' : NotFoundBefore xs v (k + 1) := by
-        refine ⟨by omega, fun j hj => ?_⟩
+        refine ⟨by wr_omega, fun j hj => ?_⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
         · exact hno j hjk
-        · rw [List.getD_eq_getElem _ _ hk_lt]; omega
+        · rw [List.getD_eq_getElem _ _ hk_lt]; wr_omega
       sep_step -- skip
       sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
     obtain ⟨hk_le, hno⟩ := hinv
-    have hk_eq : k = xs.length := by omega
+    have hk_eq : k = xs.length := by wr_omega
     subst hk_eq
     have hno' : ∀ j (hj : j < xs.length), xs[j]'hj ≠ v := fun j hj => by
       have := hno j hj; rwa [List.getD_eq_getElem _ _ hj] at this
@@ -325,7 +325,7 @@ private lemma listNatLt_append_of_eq_len {a₁ a₂ b₁ b₂ : List ℕ} (hlen 
       · simp [hxy, Nat.ne_of_lt hxy]
       · by_cases hyx : y < x
         · simp [hxy, hyx, Nat.ne_of_gt hyx]
-        · have heq : x = y := by omega
+        · have heq : x = y := by wr_omega
           subst heq
           simp only [lt_irrefl, ↓reduceIte, true_and]
           exact ih (by simp at hlen; exact hlen)
@@ -336,7 +336,7 @@ private lemma listNatLt_drop_eq {xs ys : List ℕ} (hlen : xs.length = ys.length
   induction xs generalizing ys with
   | nil =>
     intro k hk _
-    have : k = 0 := by simp at hk; omega
+    have : k = 0 := by simp at hk; wr_omega
     subst this; cases ys <;> simp at hlen ⊢
   | cons a as ih =>
     cases ys with
@@ -346,11 +346,11 @@ private lemma listNatLt_drop_eq {xs ys : List ℕ} (hlen : xs.length = ys.length
       cases k with
       | zero => rfl
       | succ k' =>
-        have hab : a = b := by simpa [List.getD] using heq 0 (by omega)
+        have hab : a = b := by simpa [List.getD] using heq 0 (by wr_omega)
         subst hab
         simp only [listNatLt, lt_irrefl, ↓reduceIte, List.drop_succ_cons]
-        exact ih (by simp at hlen; exact hlen) k' (by simp at hk; omega)
-          (fun j hj => by simpa [List.getD] using heq (j + 1) (by omega))
+        exact ih (by simp at hlen; exact hlen) k' (by simp at hk; wr_omega)
+          (fun j hj => by simpa [List.getD] using heq (j + 1) (by wr_omega))
 
 private lemma optNatKey_lt_iff {n : ℕ} {x y : Option ℕ}
     (hx : ∀ a, x = some a → a < n) (hy : ∀ b, y = some b → b < n) :
@@ -377,15 +377,15 @@ private lemma optNatKey_lt_iff {n : ℕ} {x y : Option ℕ}
       · subst hab; simp
       · by_cases hlt : a < b
         · simp [hab, hlt]
-        · have hgt : b < a := by omega
+        · have hgt : b < a := by wr_omega
           simp [hab, hlt, hgt]
 
 private lemma encodeOptWit_eq_iff {n : ℕ} {x y : Option ℕ}
     (hx : ∀ a, x = some a → a < n) (hy : ∀ b, y = some b → b < n) :
     encodeOptWit n x = encodeOptWit n y ↔ x = y := by
   cases x <;> cases y <;> simp [encodeOptWit]
-  · intro h; have := hy _ rfl; omega
-  · intro h; have := hx _ rfl; omega
+  · intro h; have := hy _ rfl; wr_omega
+  · intro h; have := hx _ rfl; wr_omega
 
 /-- Flat witness-slice comparison matching the fourth segment of `hornerChildKey`. -/
 private lemma witSlice_listNatLt_iff {ℓ n Q : ℕ}
@@ -535,48 +535,48 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_words
   rcases d with ⟨ℓ, n, Q, Z, Y, qZ, qY⟩
   dsimp only at hqZ hqY hws_all ⊢
-  set P := localColCount ℓ
-  set zL := Z.sort (· ≤ ·)
-  set yL := Y.sort (· ≤ ·)
-  set bZ := (hornerLocalCols ℓ).map fun π => (qZ.base π).1
-  set bY := (hornerLocalCols ℓ).map fun π => (qY.base π).1
-  set wZ := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit n (qZ.wit π s)
-  set wY := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit n (qY.wit π s)
-  have h1 : 1 < 2 ^ ws := by omega
+  wr_set P := localColCount ℓ
+  wr_set zL := Z.sort (· ≤ ·)
+  wr_set yL := Y.sort (· ≤ ·)
+  wr_set bZ := (hornerLocalCols ℓ).map fun π => (qZ.base π).1
+  wr_set bY := (hornerLocalCols ℓ).map fun π => (qY.base π).1
+  wr_set wZ := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit n (qZ.wit π s)
+  wr_set wY := (hornerLocalCols ℓ).flatMap fun π => (List.finRange Q).map fun s => encodeOptWit n (qY.wit π s)
+  have h1 : 1 < 2 ^ ws := by wr_omega
   have hzL_len : zL.length = Z.card := Finset.length_sort _
   have hyL_len : yL.length = Y.card := Finset.length_sort _
   have hbZ_len : bZ.length = P := by simp [bZ, hornerLocalCols, P]
   have hbY_len : bY.length = P := by simp [bY, hornerLocalCols, P]
   have hP_pos : 0 < P := Nat.pow_pos (Nat.succ_pos ℓ)
   have hpZ_end : 0 < Z.card → pAdhZ + Z.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpY_end : 0 < Y.card → pAdhY + Y.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hsZ_end : pStateZ + P * (1 + Q) ≤ 2 ^ ws := by
     have hlen := encodeWitState_length ℓ n Q qZ
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hP_pos (by omega)))
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hP_pos (by wr_omega)))
     rw [hlen] at this; exact this
   have hsY_end : pStateY + P * (1 + Q) ≤ 2 ^ ws := by
     have hlen := encodeWitState_length ℓ n Q qY
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hP_pos (by omega)))
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos hP_pos (by wr_omega)))
     rw [hlen] at this; exact this
-  have hP_le : P ≤ P * (1 + Q) := Nat.le_mul_of_pos_right P (by omega)
+  have hP_le : P ≤ P * (1 + Q) := Nat.le_mul_of_pos_right P (by wr_omega)
   have hPQ_eq : P + P * Q = P * (1 + Q) := by ring
   have hwZ_len : wZ.length = P * Q := by
     have := encodeWitState_length ℓ n Q qZ
     unfold encodeWitState at this
     rw [List.length_append] at this
     change bZ.length + wZ.length = P * (1 + Q) at this
-    rw [hbZ_len] at this; nlinarith
+    rw [hbZ_len] at this; wr_nlinarith
   have hwY_len : wY.length = P * Q := by
     have := encodeWitState_length ℓ n Q qY
     unfold encodeWitState at this
     rw [List.length_append] at this
     change bY.length + wY.length = P * (1 + Q) at this
-    rw [hbY_len] at this; nlinarith
+    rw [hbY_len] at this; wr_nlinarith
   have hPQ_ws : P * Q < 2 ^ ws := by
-    have : P * Q ≤ P * (1 + Q) := Nat.mul_le_mul_left P (by omega)
-    omega
+    have : P * Q ≤ P * (1 + Q) := Nat.mul_le_mul_left P (by wr_omega)
+    wr_omega
   sep_step -- if kZ < kY
   · have hlt : hornerChildLt (Z, qZ) (Y, qY) = true := by
       unfold hornerChildLt hornerChildKey
@@ -586,10 +586,10 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- if kY < kZ
     · have hgt : hornerChildLt (Z, qZ) (Y, qY) = false := by
         unfold hornerChildLt hornerChildKey
-        simp [listNatLt, show ¬ Z.card < Y.card by omega, hcond_1]
+        simp [listNatLt, show ¬ Z.card < Y.card by wr_omega, hcond_1]
       sep_step -- return 0
     · sep_step -- skip
-      have hcard_eq : Z.card = Y.card := by omega
+      have hcard_eq : Z.card = Y.card := by wr_omega
       have hkey_tail : hornerChildLt (Z, qZ) (Y, qY) =
           if zL = yL then
             if bZ = bY then
@@ -601,11 +601,11 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
         unfold hornerChildLt hornerChildKey
         simp only [List.append_assoc, List.cons_append, List.nil_append, listNatLt, hcard_eq,
           lt_irrefl, ↓reduceIte]
-        rw [listNatLt_append_of_eq_len (by change zL.length = yL.length; omega)]
+        rw [listNatLt_append_of_eq_len (by change zL.length = yL.length; wr_omega)]
         change (if zL = yL then listNatLt (bZ ++ _) (bY ++ _) else listNatLt zL yL) = _
         by_cases hzy : zL = yL
         · simp only [hzy, ↓reduceIte]
-          rw [listNatLt_append_of_eq_len (by omega)]
+          rw [listNatLt_append_of_eq_len (by wr_omega)]
         · simp [hzy]
       sep_step -- i := 0
       -- Loop 1: compare zL vs yL
@@ -621,18 +621,18 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
       · rcases st with ⟨k, _, _⟩
         dsimp only at hinv hcond_2 ⊢
         obtain ⟨hk_le, heq_pre⟩ := hinv
-        have hk_lt : k < Z.card := by omega
+        have hk_lt : k < Z.card := by wr_omega
         sep_step -- a
         sep_step -- b
         sep_step -- if a < b
         · have hne : zL ≠ yL := fun h => by
             have := congrArg (fun l => l.getD k 0) h
-            simp [show k < zL.length by omega, show k < yL.length by omega] at this
-            omega
-          have hdz : zL.drop k = zL[k]'(by omega) :: zL.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
-          have hdy : yL.drop k = yL[k]'(by omega) :: yL.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
+            simp [show k < zL.length by wr_omega, show k < yL.length by wr_omega] at this
+            wr_omega
+          have hdz : zL.drop k = zL[k]'(by wr_omega) :: zL.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
+          have hdy : yL.drop k = yL[k]'(by wr_omega) :: yL.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
           have hlt_zy : listNatLt zL yL = true := by
-            rw [listNatLt_drop_eq (by omega) k (by omega) heq_pre, hdz, hdy]
+            rw [listNatLt_drop_eq (by wr_omega) k (by wr_omega) heq_pre, hdz, hdy]
             simp [listNatLt, hcond_3]
           have hres : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 1 := by
             rw [hkey_tail]; simp [hne, hlt_zy]
@@ -641,30 +641,30 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_step -- if b < a
           · have hne : zL ≠ yL := fun h => by
               have := congrArg (fun l => l.getD k 0) h
-              simp [show k < zL.length by omega, show k < yL.length by omega] at this
-              omega
-            have hdz : zL.drop k = zL[k]'(by omega) :: zL.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
-            have hdy : yL.drop k = yL[k]'(by omega) :: yL.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
+              simp [show k < zL.length by wr_omega, show k < yL.length by wr_omega] at this
+              wr_omega
+            have hdz : zL.drop k = zL[k]'(by wr_omega) :: zL.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
+            have hdy : yL.drop k = yL[k]'(by wr_omega) :: yL.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
             have hgt_zy : listNatLt zL yL = false := by
-              rw [listNatLt_drop_eq (by omega) k (by omega) heq_pre, hdz, hdy]
-              simp [listNatLt, show ¬ zL[k]'(by omega) < yL[k]'(by omega) by omega, hcond_4]
+              rw [listNatLt_drop_eq (by wr_omega) k (by wr_omega) heq_pre, hdz, hdy]
+              simp [listNatLt, show ¬ zL[k]'(by wr_omega) < yL[k]'(by wr_omega) by wr_omega, hcond_4]
             have hres : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 0 := by
               rw [hkey_tail]; simp [hne, hgt_zy]
             sep_step -- return 0
           · sep_step -- skip
             have heq_pre' : PrefixEq zL yL Z.card (k + 1) := by
-              refine ⟨by omega, fun j hj => ?_⟩
+              refine ⟨by wr_omega, fun j hj => ?_⟩
               rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
               · exact heq_pre j hjk
-              · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; omega
+              · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
             sep_step -- i := i + 1
       · rcases st with ⟨k, _, _⟩
         dsimp only at hinv hcond_2 ⊢
         obtain ⟨hk_le, heq_zy⟩ := hinv
-        have hk_eq : k = Z.card := by omega
+        have hk_eq : k = Z.card := by wr_omega
         subst hk_eq
-        have hzy_eq : zL = yL := List.ext_getElem (by omega) fun j hj1 hj2 => by
-          have := heq_zy j (by omega)
+        have hzy_eq : zL = yL := List.ext_getElem (by wr_omega) fun j hj1 hj2 => by
+          have := heq_zy j (by wr_omega)
           rwa [List.getD_eq_getElem _ _ hj1, List.getD_eq_getElem _ _ hj2] at this
         -- Split `encodeWitState` into `bZ ++ wZ` and `bY ++ wY`!
         sep_apply (show Assn.list pStateZ (encodeWitState ℓ n Q qZ) =
@@ -688,18 +688,18 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
         · rcases st2 with ⟨k, _, _⟩
           dsimp only at hinv hcond_3 ⊢
           obtain ⟨hk_le, heq_pre⟩ := hinv
-          have hk_lt : k < P := by omega
+          have hk_lt : k < P := by wr_omega
           sep_step -- a
           sep_step -- b
           sep_step -- if a < b
           · have hne : bZ ≠ bY := fun h => by
               have := congrArg (fun l => l.getD k 0) h
-              simp [show k < bZ.length by omega, show k < bY.length by omega] at this
-              omega
-            have hdz : bZ.drop k = bZ[k]'(by omega) :: bZ.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
-            have hdy : bY.drop k = bY[k]'(by omega) :: bY.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
+              simp [show k < bZ.length by wr_omega, show k < bY.length by wr_omega] at this
+              wr_omega
+            have hdz : bZ.drop k = bZ[k]'(by wr_omega) :: bZ.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
+            have hdy : bY.drop k = bY[k]'(by wr_omega) :: bY.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
             have hlt_b : listNatLt bZ bY = true := by
-              rw [listNatLt_drop_eq (by omega) k (by omega) heq_pre, hdz, hdy]
+              rw [listNatLt_drop_eq (by wr_omega) k (by wr_omega) heq_pre, hdz, hdy]
               simp [listNatLt, hcond_4]
             have hres : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 1 := by
               rw [hkey_tail]; simp [hzy_eq, hne, hlt_b]
@@ -714,13 +714,13 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_step -- if b < a
             · have hne : bZ ≠ bY := fun h => by
                 have := congrArg (fun l => l.getD k 0) h
-                simp [show k < bZ.length by omega, show k < bY.length by omega] at this
-                omega
-              have hdz : bZ.drop k = bZ[k]'(by omega) :: bZ.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
-              have hdy : bY.drop k = bY[k]'(by omega) :: bY.drop (k + 1) := List.drop_eq_getElem_cons (by omega)
+                simp [show k < bZ.length by wr_omega, show k < bY.length by wr_omega] at this
+                wr_omega
+              have hdz : bZ.drop k = bZ[k]'(by wr_omega) :: bZ.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
+              have hdy : bY.drop k = bY[k]'(by wr_omega) :: bY.drop (k + 1) := List.drop_eq_getElem_cons (by wr_omega)
               have hgt_b : listNatLt bZ bY = false := by
-                rw [listNatLt_drop_eq (by omega) k (by omega) heq_pre, hdz, hdy]
-                simp [listNatLt, show ¬ bZ[k]'(by omega) < bY[k]'(by omega) by omega, hcond_5]
+                rw [listNatLt_drop_eq (by wr_omega) k (by wr_omega) heq_pre, hdz, hdy]
+                simp [listNatLt, show ¬ bZ[k]'(by wr_omega) < bY[k]'(by wr_omega) by wr_omega, hcond_5]
               have hres : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 0 := by
                 rw [hkey_tail]; simp [hzy_eq, hne, hgt_b]
               sep_apply (show Assn.list pStateZ bZ * Assn.list (pStateZ + P) wZ =
@@ -732,18 +732,18 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
               sep_step -- return 0
             · sep_step -- skip
               have heq_pre' : PrefixEq bZ bY P (k + 1) := by
-                refine ⟨by omega, fun j hj => ?_⟩
+                refine ⟨by wr_omega, fun j hj => ?_⟩
                 rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
                 · exact heq_pre j hjk
-                · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; omega
+                · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
               sep_step -- i := i + 1
         · rcases st2 with ⟨k, _, _⟩
           dsimp only at hinv hcond_3 ⊢
           obtain ⟨hk_le, heq_b⟩ := hinv
-          have hk_eq : k = P := by omega
+          have hk_eq : k = P := by wr_omega
           subst hk_eq
-          have hb_eq : bZ = bY := List.ext_getElem (by omega) fun j hj1 hj2 => by
-            have := heq_b j (by omega)
+          have hb_eq : bZ = bY := List.ext_getElem (by wr_omega) fun j hj1 hj2 => by
+            have := heq_b j (by wr_omega)
             rwa [List.getD_eq_getElem _ _ hj1, List.getD_eq_getElem _ _ hj2] at this
           have hws_lt := witSlice_listNatLt_iff qZ qY hqZ hqY
           sep_step -- tot := P * Q
@@ -762,36 +762,36 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
           · rcases st3 with ⟨k, _, _⟩
             dsimp only at hinv hcond_4 ⊢
             obtain ⟨hk_le, heq_pre⟩ := hinv
-            have hk_lt : k < P * Q := by omega
+            have hk_lt : k < P * Q := by wr_omega
             sep_step -- a := mem[pStateZ + P + i]
             sep_step -- b := mem[pStateY + P + i]
             sep_step -- if a == b
             · have heq_pre' : PrefixEq wZ wY (P * Q) (k + 1) := by
-                refine ⟨by omega, fun j hj => ?_⟩
+                refine ⟨by wr_omega, fun j hj => ?_⟩
                 rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
                 · exact heq_pre j hjk
-                · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; omega
+                · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
               sep_step -- i := i + 1
             · have hfind_k : (List.range wZ.length).find? (fun i => decide (wZ.getD i 0 ≠ wY.getD i 0)) = some k := by
                 rw [List.find?_eq_some_iff_append]
-                refine ⟨by simp [show k < wZ.length by omega, show k < wY.length by omega]; omega,
+                refine ⟨by simp [show k < wZ.length by wr_omega, show k < wY.length by wr_omega]; wr_omega,
                   List.range k, (List.range (wZ.length - (k + 1))).map (· + (k + 1)), ?_, ?_⟩
-                · conv_lhs => rw [show wZ.length = k + (1 + (wZ.length - (k + 1))) by omega]
+                · conv_lhs => rw [show wZ.length = k + (1 + (wZ.length - (k + 1))) by wr_omega]
                   rw [List.range_add, List.range_add]
                   simp [List.range_one, List.map_map]
-                  intro a _; omega
+                  intro a _; wr_omega
                 · intro j hj
                   have hj_lt : j < k := List.mem_range.mp hj
                   rw [heq_pre j hj_lt]; simp
               have hres_eq : hornerChildLt (Z, qZ) (Y, qY) =
-                  let a := wZ[k]'(by omega)
-                  let b := wY[k]'(by omega)
+                  let a := wZ[k]'(by wr_omega)
+                  let b := wY[k]'(by wr_omega)
                   if a = n then true else if b = n then false else decide (a < b) := by
                 rw [hkey_tail, hzy_eq, hb_eq, hws_lt, hfind_k]
                 simp only [↓reduceIte]
                 change (if wZ.getD k 0 = n then true else if wY.getD k 0 = n then false else decide (wZ.getD k 0 < wY.getD k 0)) = _
-                rw [List.getD_eq_getElem _ _ (show k < wZ.length by omega),
-                  List.getD_eq_getElem _ _ (show k < wY.length by omega)]
+                rw [List.getD_eq_getElem _ _ (show k < wZ.length by wr_omega),
+                  List.getD_eq_getElem _ _ (show k < wY.length by wr_omega)]
               sep_apply (show Assn.list pStateZ bZ * Assn.list (pStateZ + P) wZ =
                   Assn.list pStateZ (encodeWitState ℓ n Q qZ) by
                 unfold encodeWitState; rw [Assn.list_append, show (List.map _ _).length = P from hbZ_len])
@@ -805,24 +805,24 @@ theorem witChildLt_meets {ws : ℕ} {prog : Program} {f : ℕ}
               · sep_step -- skip
                 sep_step -- if b == n
                 · have : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 0 := by
-                    rw [hres_eq]; simp [show wZ[k]'(by omega) ≠ n by omega, hcond_7]
+                    rw [hres_eq]; simp [show wZ[k]'(by wr_omega) ≠ n by wr_omega, hcond_7]
                   sep_step
                 · sep_step -- skip
                   sep_step -- if a < b
                   · have : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 1 := by
-                      rw [hres_eq]; simp [show wZ[k]'(by omega) ≠ n by omega,
-                        show wY[k]'(by omega) ≠ n by omega, hcond_8]
+                      rw [hres_eq]; simp [show wZ[k]'(by wr_omega) ≠ n by wr_omega,
+                        show wY[k]'(by wr_omega) ≠ n by wr_omega, hcond_8]
                     sep_step
                   · have : (if hornerChildLt (Z, qZ) (Y, qY) = true then 1 else 0) = 0 := by
-                      rw [hres_eq]; simp [show wZ[k]'(by omega) ≠ n by omega,
-                        show wY[k]'(by omega) ≠ n by omega,
-                        show ¬ wZ[k]'(by omega) < wY[k]'(by omega) by omega]
+                      rw [hres_eq]; simp [show wZ[k]'(by wr_omega) ≠ n by wr_omega,
+                        show wY[k]'(by wr_omega) ≠ n by wr_omega,
+                        show ¬ wZ[k]'(by wr_omega) < wY[k]'(by wr_omega) by wr_omega]
                     sep_step -- skip
                     sep_step -- return 0
           · rcases st3 with ⟨k, _, _⟩
             dsimp only at hinv hcond_4 ⊢
             obtain ⟨hk_le, heq_w⟩ := hinv
-            have hk_eq : k = P * Q := by omega
+            have hk_eq : k = P * Q := by wr_omega
             subst hk_eq
             have hfind_none : (List.range wZ.length).find? (fun i => decide (wZ.getD i 0 ≠ wY.getD i 0)) = none := by
               rw [List.find?_eq_none]

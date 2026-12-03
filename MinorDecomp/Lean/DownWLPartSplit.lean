@@ -29,7 +29,7 @@ private lemma pw_take_succ {p F : List ℕ} {i : ℕ} (hi : i < p.length) (hF : 
         (if P (F[i]'(hF ▸ hi)) then [(p[i], F[i]'(hF ▸ hi))] else []) := by
   rw [List.take_add_one, List.take_add_one, List.getElem?_eq_getElem hi,
     List.getElem?_eq_getElem (hF ▸ hi), Option.toList_some, Option.toList_some,
-    List.zip_append (by simp; omega), List.filter_append]
+    List.zip_append (by simp; wr_omega), List.filter_append]
   congr 1
   simp only [List.zip_cons_cons, List.zip_nil_right, List.filter_cons, List.filter_nil]
   split_ifs with h1 h2 h2 <;> simp_all
@@ -71,10 +71,10 @@ lemma length_pwUnflag_take_le {p F : List ℕ} (hF : F.length = p.length) {j : �
     | base => intro _; exact le_rfl
     | succ m hjm ih =>
       intro hm
-      rw [pwUnflag_take_succ (by omega) hF, List.length_append]
-      exact (ih (by omega)).trans (Nat.le_add_right _ _)
+      rw [pwUnflag_take_succ (by wr_omega) hF, List.length_append]
+      exact (ih (by wr_omega)).trans (Nat.le_add_right _ _)
   have := key p.length hj le_rfl
-  rwa [List.take_length, List.take_of_length_le (by omega : F.length ≤ p.length)] at this
+  rwa [List.take_length, List.take_of_length_le (by wr_omega : F.length ≤ p.length)] at this
 
 /-- Writing `x` just after the prefix `B` of `B ++ T.drop |B|`. -/
 private lemma set_append_drop {B T : List ℕ} (h : B.length < T.length) (x : ℕ) :
@@ -82,7 +82,7 @@ private lemma set_append_drop {B T : List ℕ} (h : B.length < T.length) (x : �
   rw [List.set_append_right _ _ (le_refl _), Nat.sub_self]
   obtain ⟨y, ys, hys⟩ : ∃ y ys, T.drop B.length = y :: ys := by
     rcases hT : T.drop B.length with _ | ⟨y, ys⟩
-    · have := congrArg List.length hT; simp at this; omega
+    · have := congrArg List.length hT; simp at this; wr_omega
     · exact ⟨y, ys, rfl⟩
   have hd : T.drop (B.length + 1) = ys := by rw [← List.drop_drop, hys]; rfl
   rw [hys, List.set_cons_zero, hd]
@@ -138,7 +138,7 @@ theorem pwSplit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_enter ⟨q, F, T⟩ with hF hT h1w haP hfP htP
   sep_step
   have htq : q.take q.length = q := List.take_length
-  have htF : F.take q.length = F := List.take_of_length_le (by omega)
+  have htF : F.take q.length = F := List.take_of_length_le (by wr_omega)
   have hsum := length_pwFlag_add hF
   sep_for fun i => ⟨[aP, q.length, fP, tP, (pwFlag (q.take i) (F.take i)).length, i, 0, 0, 0],
     i ≤ q.length, 20 * (q.length - i) + 50 * q.length + 80,
@@ -149,7 +149,7 @@ theorem pwSplit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     simp only [List.length_take] at hle
     sep_step
     · sep_run
-      rw [hs]; simp only [hcond, ↓reduceIte]; rw [set_append_drop (by omega)]; simp
+      rw [hs]; simp only [hcond, ↓reduceIte]; rw [set_append_drop (by wr_omega)]; simp
     · sep_run
   · rw [htq, htF]
     sep_step
@@ -163,7 +163,7 @@ theorem pwSplit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     · have hs := pwUnflag_take_succ hhi hF
       have hle := length_pw_le (q.take j) (F.take j) (fun b => b ≠ 1)
       simp only [List.length_take] at hle
-      have hmono := length_pwUnflag_take_le hF (j := j + 1) (by omega)
+      have hmono := length_pwUnflag_take_le hF (j := j + 1) (by wr_omega)
       rw [hs] at hmono
       sep_step
       · sep_run
@@ -171,10 +171,10 @@ theorem pwSplit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         sep_run
         all_goals rw [hs]; simp only [hcond, ↓reduceIte]
         all_goals first
-          | (simp only [List.length_append, List.length_singleton]; omega)
+          | (simp only [List.length_append, List.length_singleton]; wr_omega)
           | (have e : (pwFlag q F).length + (pwUnflag (List.take j q) (List.take j F)).length =
                 (pwFlag q F ++ pwUnflag (List.take j q) (List.take j F)).length := by simp
-             rw [e, set_append_drop (by rw [← e]; omega)]
+             rw [e, set_append_drop (by rw [← e]; wr_omega)]
              simp only [List.length_append, List.length_singleton, List.append_assoc,
                List.cons_append]
              rw [Nat.add_assoc])

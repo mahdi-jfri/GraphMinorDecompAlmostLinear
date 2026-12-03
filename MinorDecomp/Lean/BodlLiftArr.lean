@@ -58,13 +58,13 @@ lemma start_bagFn_take (ls : List (List ℕ)) {t : ℕ} (ht : t ≤ ls.length) :
   induction t with
   | zero => simp [start_zero]
   | succ t ih =>
-    rw [start_succ, length_flatMap_encList_take_succ ls (by omega), bagFn_eq (by omega),
-      ← ih (by omega)]
-    omega
+    rw [start_succ, length_flatMap_encList_take_succ ls (by wr_omega), bagFn_eq (by wr_omega),
+      ← ih (by wr_omega)]
+    wr_omega
 
 private lemma tb_getElem_last (a : ℕ) (P : List ℕ) (l : ℕ)
     (h : 1 + P.length < (a :: (P ++ [l])).length) : (a :: (P ++ [l]))[1 + P.length] = l := by
-  simp [show 1 + P.length = P.length + 1 by omega]
+  simp [show 1 + P.length = P.length + 1 by wr_omega]
 
 /-- The store of the bags, cut around bag `t`, as three atoms. -/
 lemma tb_split3 (dd : ℕ) (P b R : List ℕ) (c : ℕ) (hc : P.length = c + 1) :
@@ -85,7 +85,7 @@ theorem tdBagArr_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
     Meets w p f ((tdBagArrSpec w).withCost fun x _ => 60 * (encLists x.1).length + 30) := by
   sep_enter ⟨ls, E⟩ with hdd hbo hbb hw1
   have hEl : (encLists ls).length = 1 + (ls.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hSK := start_bagFn_take ls (le_refl ls.length)
   rw [List.take_length] at hSK
   sep_apply (show Assn.list bo (List.replicate (ls.length + 1) 0) =
@@ -106,7 +106,7 @@ theorem tdBagArr_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
         List.replicate (ls.length + 1 - t) 0),
       Assn.list bb (targets t (bagFn ls) ++
         List.replicate (start (bagFn ls) ls.length - start (bagFn ls) t) 0)]⟩
-  · have ht : t < ls.length := by omega
+  · have ht : t < ls.length := by wr_omega
     have hsplit := encLists_split ls ht E
     have hPs := length_flatMap_encList_take_succ ls ht
     have hPle := length_flatMap_encList_take_le ls (t + 1)
@@ -114,19 +114,19 @@ theorem tdBagArr_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
     have hst1 := start_bagFn_take ls (Nat.succ_le_of_lt ht)
     have hsu := start_succ (bagFn ls) t
     have hbf := bagFn_eq ht
-    have hsm := start_mono (bagFn ls) (show t + 1 ≤ ls.length by omega)
+    have hsm := start_mono (bagFn ls) (show t + 1 ≤ ls.length by wr_omega)
     have hread : ((ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])) ++ ls[t] ++
           ((ls.drop (t + 1)).flatMap encList ++ E))[1 +
-            ((ls.take t).flatMap encList).length]'(by simp; omega) = ls[t].length := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+            ((ls.take t).flatMap encList).length]'(by simp; wr_omega) = ls[t].length := by
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       exact tb_getElem_last _ _ _ _
     rw [hsplit]
     sep_step
     rw [hread] at hl
     subst hl
     sep_step
-    rw [tb_offsets_succ _ _ _ (by omega), show ls.length + 1 - t - 1 = ls.length + 1 - (t + 1) by
-      omega]
+    rw [tb_offsets_succ _ _ _ (by wr_omega), show ls.length + 1 - t - 1 = ls.length + 1 - (t + 1) by
+      wr_omega]
     rw [hbf] at hsu
     sep_apply (show Assn.list bb (targets t (bagFn ls) ++
         List.replicate (start (bagFn ls) ls.length - start (bagFn ls) t) 0) =
@@ -135,11 +135,11 @@ theorem tdBagArr_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
         Assn.list (bb + start (bagFn ls) t + ls[t].length)
           (List.replicate (start (bagFn ls) ls.length - start (bagFn ls) (t + 1)) 0) by
       rw [show start (bagFn ls) ls.length - start (bagFn ls) t =
-          ls[t].length + (start (bagFn ls) ls.length - start (bagFn ls) (t + 1)) by omega,
+          ls[t].length + (start (bagFn ls) ls.length - start (bagFn ls) (t + 1)) by wr_omega,
         List.replicate_add, Assn.list_append, Assn.list_append, length_targets,
         List.length_replicate, mul_assoc])
     have hP : (ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])).length =
-        (1 + ((ls.take t).flatMap encList).length) + 1 := by simp; omega
+        (1 + ((ls.take t).flatMap encList).length) + 1 := by simp; wr_omega
     sep_apply tb_split3 dd (ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])) ls[t]
       ((ls.drop (t + 1)).flatMap encList ++ E) _ hP
     sep_step from ((ls[t], List.replicate ls[t].length 0) : List ℕ × List ℕ)
@@ -159,8 +159,8 @@ theorem tdBagArr_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
     sep_step
   · rw [List.take_length]
     sep_step
-    rw [show ls.length + 1 - ls.length = 1 by omega,
-      lf_set_append_zeros' _ _ _ _ (by simp) (by omega), Nat.sub_self, List.replicate_zero,
+    rw [show ls.length + 1 - ls.length = 1 by wr_omega,
+      lf_set_append_zeros' _ _ _ _ (by simp) (by wr_omega), Nat.sub_self, List.replicate_zero,
       List.append_nil, Nat.sub_self, List.replicate_zero, List.append_nil]
     have e : (List.range ls.length).map (start (bagFn ls)) ++ [start (bagFn ls) ls.length] =
         offsets ls.length (bagFn ls) := by

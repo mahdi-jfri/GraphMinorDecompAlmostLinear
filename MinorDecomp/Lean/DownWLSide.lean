@@ -122,7 +122,7 @@ theorem wl_biUnion_sides (hVA : S.ValidAdh G) (tN : S.ActiveNode)
     G.IsWellLinked (C.biUnion fun e => sideOf G S (S.nbrOf e) tN.1) := by
   classical
   have hV := hVA.1
-  set f := arenaEdgeNbr hV tN ht with hf
+  wr_set f := arenaEdgeNbr hV tN ht with hf
   have hsubN : C.image f ⊆ hV.toSBD.tree.neighborFinset tN := by
     intro s hs
     obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hs

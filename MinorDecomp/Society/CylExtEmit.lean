@@ -67,7 +67,7 @@ private lemma block_merge_ce {a b n m : ℕ} (h : a + n = b) :
   subst h; exact (Assn.block_add a n m).symm
 
 private lemma edgeCells_get_fst_ce {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j]'(by rw [length_edgeCells]; omega) = (es.getD j (0, 0)).1 := by
+    (edgeCells es)[j + j]'(by rw [length_edgeCells]; wr_omega) = (es.getD j (0, 0)).1 := by
   rw [List.getD_eq_getElem _ _ hj]
   induction es generalizing j with
   | nil => simp at hj
@@ -81,7 +81,7 @@ private lemma edgeCells_get_fst_ce {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < 
       exact ih hk
 
 private lemma edgeCells_get_snd_ce {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; omega) = (es.getD j (0, 0)).2 := by
+    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; wr_omega) = (es.getD j (0, 0)).2 := by
   rw [List.getD_eq_getElem _ _ hj]
   induction es generalizing j with
   | nil => simp at hj
@@ -99,7 +99,7 @@ private lemma padList_set_one_ce {cap : ℕ} {xs : List ℕ} (h : xs.length < ca
   unfold Wram.padList
   have hne : ¬ xs.length < xs.length := Nat.lt_irrefl _
   rw [List.set_append, ite_neg' hne, Nat.sub_self,
-    show cap - xs.length = (cap - (xs.length + 1)) + 1 by omega,
+    show cap - xs.length = (cap - (xs.length + 1)) + 1 by wr_omega,
     List.replicate_succ, List.set_cons_zero, List.length_append, List.length_singleton,
     List.append_assoc, List.singleton_append]
 
@@ -126,11 +126,11 @@ private lemma parEnter_lt_two_mPar_ce {m0 : ℕ} {ds : List ℕ} (hds : ∀ d �
     unfold PosRot.parEnter
     have hd_lt : d < 2 * m0 := hds d List.mem_cons_self
     have htl : ∀ x ∈ tl, x < 2 * (m0 + 1) := fun x hx => by
-      have := hds x (List.mem_cons_of_mem _ hx); omega
+      have := hds x (List.mem_cons_of_mem _ hx); wr_omega
     have h1 : (if z = twin d then 2 * m0 + 1 else z) < 2 * (m0 + 1) := by
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     have := ih htl h1
-    simp only [List.length_cons]; omega
+    simp only [List.length_cons]; wr_omega
 
 /-! ## Section 1: Pure exterior expansion plan and validity -/
 
@@ -200,12 +200,12 @@ theorem cylExtNonLoopGraph_edge_eq (T : Graph) (ehMark vNew : List ℕ)
             simp only [hstep2]; rw [List.getElem_append_left (hlen ▸ hilt)]
           dsimp only; rw [heq1, heq2]; exact ih hilt
         · have hieq : i = (cylExtNonLoopIds T ehMark k).length := by
-            rw [hstep1, List.length_append, List.length_singleton] at hi; omega
+            rw [hstep1, List.length_append, List.length_singleton] at hi; wr_omega
           have heq1 : (cylExtNonLoopIds T ehMark (k + 1))[i]'hi = k := by
-            simp only [hstep1]; rw [List.getElem_append_right (by omega)]; simp [hieq]
+            simp only [hstep1]; rw [List.getElem_append_right (by wr_omega)]; simp [hieq]
           have heq2 : (extNonLoopEdgesPrefix T ehMark vNew (k + 1))[i]'(by rw [← length_cylExtNonLoopIds_eq]; exact hi) =
               (vNew.getD (T.edges.getD k (0, 0)).1 0, vNew.getD (T.edges.getD k (0, 0)).2 0) := by
-            simp only [hstep2]; rw [List.getElem_append_right (by omega)]; simp [hieq, hlen]
+            simp only [hstep2]; rw [List.getElem_append_right (by wr_omega)]; simp [hieq, hlen]
           dsimp only; rw [heq1, heq2]
       · rw [ite_pos' hm, ite_neg' hne, List.append_nil] at hstep1 hstep2
         have hi' : i < (cylExtNonLoopIds T ehMark k).length := hstep1 ▸ hi
@@ -244,7 +244,7 @@ theorem cylExtNonLoopIds_nodup (T : Graph) (ehMark : List ℕ) (k : ℕ) :
       simp only [List.mem_singleton] at hy; subst hy
       simp only [cylExtNonLoopIds, List.mem_filterMap, List.mem_range] at hx
       obtain ⟨j, hj, hsome⟩ := hx
-      split_ifs at hsome; injection hsome with hEq; omega
+      split_ifs at hsome; injection hsome with hEq; wr_omega
     · rw [List.append_nil]; exact ih
     · rw [List.append_nil]; exact ih
 
@@ -323,10 +323,10 @@ theorem cylScanDartsPrefix_full_aux (recs : List (List ℕ)) (k : ℕ) (hk : k �
   induction k with
   | zero => simp [cylScanDartsPrefix]
   | succ k ih =>
-    have hk' : k < recs.length := by omega
+    have hk' : k < recs.length := by wr_omega
     have hdrop : recs.drop k = recs[k]'hk' :: recs.drop (k + 1) := List.drop_eq_getElem_cons hk'
     have hget : recs.getD k [] = recs[k]'hk' := List.getD_eq_getElem _ _ hk'
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     rw [hdrop, cylScanDarts] at hih
     simp only [cylScanDartsPrefix, hget]
     split_ifs at hih ⊢ with h0
@@ -362,7 +362,7 @@ theorem cylScanDartsPrefix_length_le (recs : List (List ℕ)) (k : ℕ) :
   | zero => simp [cylScanDartsPrefix]
   | succ k ih =>
     simp only [cylScanDartsPrefix]
-    split_ifs <;> simp only [List.length_append, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_append, List.length_singleton] <;> wr_omega
 
 theorem cylScanCells2_length (vOld origE : List ℕ) (recs : List (List ℕ)) (curD : ℕ) :
     (cylScanCells2 vOld origE recs curD).length = (cylScanDarts recs curD).length := by
@@ -375,7 +375,7 @@ theorem cylScanLoops_length_le (T : Graph) (ehMark vNew : List ℕ) (k : ℕ) :
   | succ k ih =>
     simp only [cylScanLoops, List.range_succ, List.filterMap_append, List.filterMap_cons,
       List.filterMap_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 /-- Every non-loop exterior edge `e < C_ext.m` produces exactly one kind-2 record in `edge2RecsPrefix`. -/
 private theorem edge2RecsPrefix_cylExt_props {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
@@ -411,7 +411,7 @@ private theorem edge2RecsPrefix_cylExt_props {T : Graph} {Ω_T : List ℕ} {d : 
     have he' : e < (cylExtNonLoopIds T ehMark T.m).length := by
       rw [length_cylExtNonLoopIds_eq T ehMark vNew T.m]; exact he
     have hget := cylExtNonLoopGraph_edge_eq T ehMark vNew he'
-    set j := (cylExtNonLoopIds T ehMark T.m)[e]'he'
+    wr_set j := (cylExtNonLoopIds T ehMark T.m)[e]'he'
     have hj_mem : j ∈ cylExtNonLoopIds T ehMark T.m := List.getElem_mem he'
     obtain ⟨hj_lt, hmk0, hne_T⟩ := (mem_cylExtNonLoopIds_iff T ehMark T.m j).mp hj_mem
     have ⟨h1e, h2e⟩ := hedge_ext j hj_lt ((hehMark j hj_lt).mp hmk0)
@@ -428,7 +428,7 @@ private theorem edge2RecsPrefix_cylExt_props {T : Graph} {Ω_T : List ℕ} {d : 
     induction k with
     | zero => simp [edge2RecsPrefix]
     | succ k ih =>
-      have hne := (hC_ne_lt k (by omega)).1
+      have hne := (hC_ne_lt k (by wr_omega)).1
       have hstep : edge2RecsPrefix C_ext (k + 1) = edge2RecsPrefix C_ext k ++
           (if (C_ext.edges.getD k (0, 0)).2 < (C_ext.edges.getD k (0, 0)).1 then
             [[(C_ext.edges.getD k (0, 0)).2, (C_ext.edges.getD k (0, 0)).1, 3 * k + 2]]
@@ -436,8 +436,8 @@ private theorem edge2RecsPrefix_cylExt_props {T : Graph} {Ω_T : List ℕ} {d : 
         unfold edge2RecsPrefix
         rw [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
         dsimp only; rw [ite_neg' hne]
-      rw [hstep, List.map_append, ih (by omega), List.range_succ]
-      have hdiv : (3 * k + 2) / 3 = k := by omega
+      rw [hstep, List.map_append, ih (by wr_omega), List.range_succ]
+      have hdiv : (3 * k + 2) / 3 = k := by wr_omega
       split_ifs <;> simp only [List.map_singleton, List.getD_cons_succ, List.getD_cons_zero, hdiv]
   refine ⟨by have h := congrArg List.length (hmap C_ext.m (le_refl _)); simpa using h, ?_,
     hmap C_ext.m (le_refl _)⟩
@@ -447,14 +447,14 @@ private theorem edge2RecsPrefix_cylExt_props {T : Graph} {Ω_T : List ℕ} {d : 
   have ⟨hne, h1lt, h2lt⟩ := hC_ne_lt e he
   rw [ite_neg' hne] at hr'
   split_ifs at hr' with hlt <;> simp only [List.mem_singleton] at hr' <;> subst hr'
-  · exact ⟨by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega⟩
-  · exact ⟨by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega,
-      by simp only [List.getD_cons_succ, List.getD_cons_zero]; omega⟩
+  · exact ⟨by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega⟩
+  · exact ⟨by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega,
+      by simp only [List.getD_cons_succ, List.getD_cons_zero]; wr_omega⟩
 
 /-- Key invariant of `cylScanCells2` on a sorted list where every kind-2 record is preceded by a
 matching kind-0 record with the same `(r[0], r[1])`. -/
@@ -493,8 +493,8 @@ private theorem cylScanCells2_props {vOld origE : List ℕ} {P_0 : PosRot}
         intro b hb; rw [hd_o, hd_t]
         rcases ha_tl b hb with h1 | ⟨h1, h2 | ⟨h2, _⟩⟩
         · exact Or.inl h1
-        · exact Or.inr ⟨h1, by omega⟩
-        · exact Or.inr ⟨h1, by omega⟩
+        · exact Or.inr ⟨h1, by wr_omega⟩
+        · exact Or.inr ⟨h1, by wr_omega⟩
       have hsub := ih (a.getD 2 0 / 3)
         (fun r hr hr_ne => by
           rcases hcur r (List.mem_cons_of_mem _ hr) hr_ne with ⟨r0, hr0_m, hr0_0, hr0_k0, hr0_k1⟩ | ⟨_, hco, hct, hle_all⟩
@@ -503,8 +503,8 @@ private theorem cylScanCells2_props {vOld origE : List ℕ} {P_0 : PosRot}
             · exact Or.inl ⟨r0, hr0_tl, hr0_0, hr0_k0, hr0_k1⟩
           · have ha_r := ha_tl r hr
             have hc_a := hle_all a List.mem_cons_self
-            have hk0 : a.getD 0 0 = r.getD 0 0 := by omega
-            have hk1 : a.getD 1 0 = r.getD 1 0 := by omega
+            have hk0 : a.getD 0 0 = r.getD 0 0 := by wr_omega
+            have hk1 : a.getD 1 0 = r.getD 1 0 := by wr_omega
             exact Or.inr ⟨hd_lt, hd_o.trans hk0, hd_t.trans hk1, hle_tl⟩)
         htl_s
         (fun r hr => h0_ok r (List.mem_cons_of_mem _ hr))
@@ -518,8 +518,8 @@ private theorem cylScanCells2_props {vOld origE : List ℕ} {P_0 : PosRot}
           rcases List.mem_cons.mp hr0_m with rfl | hr0_tl
           · exact ha0 hr0_0
           · rcases ha_tl r0 hr0_tl with h1 | ⟨_, h2 | ⟨_, h3 | h3⟩⟩
-            · omega
-            · omega
+            · wr_omega
+            · wr_omega
             · exact ha0 h3
             · exact h3 hr0_0
         · exact ⟨hok.1, hok.2.1, hok.2.2.1⟩
@@ -565,24 +565,24 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     {isEven_out : Bool} {d_out : ℕ} (hd_out : d_out < 2 * P_0.m)
     (hf_out0 :
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_out0 = Ω_T.length ∧
       ∀ i : Fin Ω_T.length, vOldArr.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = Ω_T[i])
     {isEven_in : Bool} {d_in : ℕ} (hd_in : d_in < 2 * P_0.m)
     (hf_in0 :
       let f_in0 : Fin P_0.toMap.F :=
-        if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_in0 = A.rim.length ∧
       ∀ i : Fin A.rim.length, vOldArr.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_in0).1 / 2)) 0 = A.rim[i])
     (hf_ne0 :
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven_out then ⟨2 * d_out, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_out + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       let f_in0 : Fin P_0.toMap.F :=
-        if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven_in then ⟨2 * d_in, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_in + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       ¬ P_0.toMap.SameFace f_out0 f_in0) :
     let plan := cylPlan T ehMark vOldArr vNewArr nExt P_0
     let R := cylOutputRendition nExt (fun i => vOldArr.getD i 0) P_0 plan isEven_out d_out isEven_in d_in A
@@ -598,10 +598,10 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
       A.rim.length + A.insideVerts.length + A.insideEdges.length + 10 := by
   intro plan R
   obtain ⟨hP0, hCl0, hχ0, hP0_n, hP0_ll, hP0_adj, _⟩ := hP0_props
-  set C_ext := cylExtNonLoopGraph T ehMark vNewArr nExt
-  set origE := cylExtNonLoopIds T ehMark T.m
-  set raw := cylRecs2Raw P_0 C_ext
-  set recs2S := cylRecs2Sorted nExt P_0 C_ext
+  wr_set C_ext := cylExtNonLoopGraph T ehMark vNewArr nExt
+  wr_set origE := cylExtNonLoopIds T ehMark T.m
+  wr_set raw := cylRecs2Raw P_0 C_ext
+  wr_set recs2S := cylRecs2Sorted nExt P_0 C_ext
   have horigE_len : origE.length = C_ext.m := length_cylExtNonLoopIds_eq T ehMark vNewArr T.m
   have hedge_ext : ∀ j (hj : j < T.m), j ∉ A.insideEdges →
       (T.edges.getD j (0, 0)).1 ∈ cylExtVerts T A ∧ (T.edges.getD j (0, 0)).2 ∈ cylExtVerts T A := by
@@ -629,13 +629,13 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     · simp only [List.mem_singleton] at hr'; subst hr'
       have ho : P_0.origin d0 < nExt := hP0_n ▸ P_0.origin_lt hP0 hd0
       have ht : P_0.target d0 < nExt := hP0_n ▸ P_0.origin_lt hP0 (twin_lt hd0)
-      refine ⟨by simp, by simp; omega, by simp, by simp, by simpa using ho, by simpa using ht⟩
+      refine ⟨by simp, by simp; wr_omega, by simp, by simp, by simpa using ho, by simpa using ht⟩
     · simp at hr'
   have hraw_keys : ∀ r ∈ raw, r.getD 0 0 < nExt ∧ r.getD 1 0 < nExt := by
     intro r hr
     rcases List.mem_append.mp hr with hr1 | hr2
     · exact ⟨(hd2_ok r hr1).2.2.2.2.1, (hd2_ok r hr1).2.2.2.2.2⟩
-    · have h := he2_ok r hr2; exact ⟨by omega, h.2.2.2⟩
+    · have h := he2_ok r hr2; exact ⟨by wr_omega, h.2.2.2⟩
   have hperm1 : (countSortList nExt 1 raw).Perm raw :=
     countSortList_perm (fun r hr => (hraw_keys r hr).2)
   have hperm2 : recs2S.Perm raw :=
@@ -644,7 +644,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     unfold raw cylRecs2Raw
     rw [List.pairwise_append]
     refine ⟨List.pairwise_iff_getElem.mpr (fun _ _ hi _ _ => Or.inl (hd2_ok _ (List.getElem_mem hi)).1),
-            List.pairwise_iff_getElem.mpr (fun _ _ _ hj _ => Or.inr (by have := (he2_ok _ (List.getElem_mem hj)).1; omega)),
+            List.pairwise_iff_getElem.mpr (fun _ _ _ hj _ => Or.inr (by have := (he2_ok _ (List.getElem_mem hj)).1; wr_omega)),
             fun a ha _ _ => Or.inl (hd2_ok a ha).1⟩
   have hrecs_sorted := countSortList_stable (B := nExt) (kf := 0)
     (countSortList_stable (B := nExt) (kf := 1) hraw_pw)
@@ -654,7 +654,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     intro r hr h0
     rcases List.mem_append.mp (hperm2.subset hr) with hr1 | hr2
     · exact ⟨(hd2_ok r hr1).2.1, (hd2_ok r hr1).2.2.1, (hd2_ok r hr1).2.2.2.1⟩
-    · have := (he2_ok r hr2).1; omega
+    · have := (he2_ok r hr2).1; wr_omega
   have hrec2_decode : ∀ r ∈ edge2RecsPrefix C_ext C_ext.m,
       let e := r.getD 2 0 / 3
       ∃ he : e < origE.length,
@@ -668,7 +668,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     obtain ⟨e, he, hr'⟩ := hr
     have he' : e < origE.length := horigE_len ▸ he
     have hget := cylExtNonLoopGraph_edge_eq T ehMark vNewArr he'
-    set j := origE[e]'he'
+    wr_set j := origE[e]'he'
     obtain ⟨hj_lt, hmk0, hne_T⟩ := (mem_cylExtNonLoopIds_iff T ehMark T.m j).mp (List.getElem_mem he')
     have hj_not := (hehMark j hj_lt).mp hmk0
     have ⟨h1e, h2e⟩ := hedge_ext j hj_lt hj_not
@@ -682,16 +682,16 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     rw [ite_neg' hne_c] at hr'
     have hTe : T.edge ⟨j, hj_lt⟩ = T.edges.getD j (0, 0) := (List.getD_eq_getElem _ _ hj_lt).symm
     split_ifs at hr' with hlt <;> simp only [List.mem_singleton] at hr' <;> subst hr'
-    · have hdiv : (3 * e + 2) / 3 = e := by omega
+    · have hdiv : (3 * e + 2) / 3 = e := by wr_omega
       refine ⟨by simpa [hdiv] using he', ?_⟩
       simp only [List.getD_cons_zero, List.getD_cons_succ, hdiv]
-      refine ⟨hj_lt, hj_not, by omega, by rw [hCget]; exact h1.1, ?_, by rw [hCget, h1.2, h2.2]; exact hne_T.symm⟩
+      refine ⟨hj_lt, hj_not, by wr_omega, by rw [hCget]; exact h1.1, ?_, by rw [hCget, h1.2, h2.2]; exact hne_T.symm⟩
       change Joins (T.edge ⟨j, hj_lt⟩) _ _
       rw [hCget, h1.2, h2.2, hTe]; exact Or.inr ⟨rfl, rfl⟩
-    · have hdiv : (3 * e + 2) / 3 = e := by omega
+    · have hdiv : (3 * e + 2) / 3 = e := by wr_omega
       refine ⟨by simpa [hdiv] using he', ?_⟩
       simp only [List.getD_cons_zero, List.getD_cons_succ, hdiv]
-      refine ⟨hj_lt, hj_not, by omega, by rw [hCget]; exact h2.1, ?_, by rw [hCget, h1.2, h2.2]; exact hne_T⟩
+      refine ⟨hj_lt, hj_not, by wr_omega, by rw [hCget]; exact h2.1, ?_, by rw [hCget, h1.2, h2.2]; exact hne_T⟩
       change Joins (T.edge ⟨j, hj_lt⟩) _ _
       rw [hCget, h1.2, h2.2, hTe]; exact Or.inl ⟨rfl, rfl⟩
   have hcur_ex : ∀ r ∈ recs2S, r.getD 2 0 % 3 ≠ 0 →
@@ -704,7 +704,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     obtain ⟨he, hj_lt, hj_not, hlt, h1lt, hjoin, hne_v⟩ := hrec2_decode r hr2
     have hadj : ExtEdgeAdj T A (vOldArr.getD (r.getD 0 0) 0) (vOldArr.getD (r.getD 1 0) 0) :=
       ⟨hne_v, ⟨origE[r.getD 2 0 / 3]'he, hj_lt⟩, fun h => hj_not (List.mem_toFinset.mp h), hjoin⟩
-    obtain ⟨d0, hd0, ho0, ht0⟩ := hP0_adj _ (by omega) _ h1lt (Or.inl hadj)
+    obtain ⟨d0, hd0, ho0, ht0⟩ := hP0_adj _ (by wr_omega) _ h1lt (Or.inl hadj)
     have hr0_raw : [r.getD 0 0, r.getD 1 0, 3 * d0] ∈ raw := by
       apply List.mem_append_left
       simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range]
@@ -758,7 +758,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
         rw [List.filter_eq_nil_iff]; intro r hr; exact (by rw [decide_eq_true_eq]; exact not_not.mpr (hd2_ok r hr).1)
       have he1 : (edge2RecsPrefix C_ext C_ext.m).filter (fun r => decide (r.getD 2 0 % 3 ≠ 0)) =
           edge2RecsPrefix C_ext C_ext.m := by
-        rw [List.filter_eq_self]; intro r hr; have h := (he2_ok r hr).1; exact decide_eq_true (by omega)
+        rw [List.filter_eq_self]; intro r hr; have h := (he2_ok r hr).1; exact decide_eq_true (by wr_omega)
       rw [hd0, he1, List.nil_append]
     refine (hfilt_perm.map _).trans ?_
     have heq_map : (edge2RecsPrefix C_ext C_ext.m).map (fun r => [origE.getD (r.getD 2 0 / 3) 0]) =
@@ -801,14 +801,14 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
           simp only [List.mem_map, cylScanLoops, List.mem_filterMap, List.mem_range] at hx
           obtain ⟨p, ⟨j, hj, hsome⟩, hpe⟩ := hx
           split_ifs at hsome; injection hsome with hEq; subst hEq
-          simp only [List.cons.injEq, and_true] at hpe; omega
+          simp only [List.cons.injEq, and_true] at hpe; wr_omega
         · rw [List.map_nil, List.append_nil]; exact ih
         · rw [List.map_nil, List.append_nil]; exact ih
     exact haux T.m
   have hedges_part : ∀ j < T.m, j ∉ A.insideEdges.toFinset →
       ∃! i : Fin (plan.cells2.length + plan.cells10.length),
         if h : i.1 < plan.cells2.length then j ∈ (plan.cells2[i.1]'h).1.edges
-        else j ∈ (plan.cells10[i.1 - plan.cells2.length]'(by omega)).1.edges := by
+        else j ∈ (plan.cells10[i.1 - plan.cells2.length]'(by wr_omega)).1.edges := by
     intro j hj hj_not
     have hmk0 : ehMark.getD j 0 = 0 := (hehMark j hj).mpr (fun h => hj_not (List.mem_toFinset.mpr h))
     by_cases hne : (T.edges.getD j (0, 0)).1 ≠ (T.edges.getD j (0, 0)).2
@@ -818,7 +818,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
       obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hj_map
       have hidx2 : idx < plan.cells2.length := by simpa using hidx
       have hedge_eq : (plan.cells2[idx]'hidx2).1.edges = [j] := by simpa using hget
-      refine ⟨⟨idx, by omega⟩, by simp [hidx2, hedge_eq], fun i' hi' => ?_⟩
+      refine ⟨⟨idx, by wr_omega⟩, by simp [hidx2, hedge_eq], fun i' hi' => ?_⟩
       by_cases hi2 : i'.1 < plan.cells2.length
       · simp only [hi2, ↓reduceDIte] at hi'
         obtain ⟨_, _, _, _, _, j0, hj0_eq, _, _⟩ := hc2_ok _ (List.getElem_mem hi2)
@@ -839,8 +839,8 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
         exact ⟨j, hj, by rw [ite_pos' hmk0, ite_pos' hne]⟩
       obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hp_mem
       have hedge_eq : (plan.cells10[idx]'hidx).1.edges = [j] := by rw [hget]
-      refine ⟨⟨plan.cells2.length + idx, by omega⟩, ?_, fun i' hi' => ?_⟩
-      · have hnotlt : ¬ plan.cells2.length + idx < plan.cells2.length := by omega
+      refine ⟨⟨plan.cells2.length + idx, by wr_omega⟩, ?_, fun i' hi' => ?_⟩
+      · have hnotlt : ¬ plan.cells2.length + idx < plan.cells2.length := by wr_omega
         simp only [hnotlt, ↓reduceDIte, Nat.add_sub_cancel_left, hedge_eq, List.mem_singleton]
       · by_cases hi2 : i'.1 < plan.cells2.length
         · exfalso
@@ -856,10 +856,10 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
         · simp only [hi2, ↓reduceDIte] at hi'
           obtain ⟨_, _, _, j0, hj0_eq, _, _⟩ := hc10_ok _ (List.getElem_mem _)
           rw [hj0_eq, List.mem_singleton] at hi'; subst hi'
-          have hEq_el : (plan.cells10.map fun p => p.1.edges)[i'.1 - plan.cells2.length]'(by simp; omega) =
+          have hEq_el : (plan.cells10.map fun p => p.1.edges)[i'.1 - plan.cells2.length]'(by simp; wr_omega) =
               (plan.cells10.map fun p => p.1.edges)[idx]'(by simp [hidx]) := by simp [hj0_eq, hedge_eq]
           have hidx_eq := (List.Nodup.getElem_inj_iff hc10_edges_nd).mp hEq_el
-          exact Fin.ext (by dsimp only; omega)
+          exact Fin.ext (by dsimp only; wr_omega)
   have hvalid := cylOutputRendition_valid hS hΩ4 hA hvOld_mem hvNew_vOld hvOld_vNew
     hP0 hCl0 hχ0 hP0_n hP0_ll hd_out hf_out0 hd_in hf_in0 hf_ne0 rfl hc2_ok hc10_ok hedges_part
   have hfin := diskFinalRot_basic hP0 hCl0 hP0_n hP0_ll
@@ -908,7 +908,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
       have h1 := hf a List.mem_cons_self
       have h2 := ih (fun x hx => hf x (List.mem_cons_of_mem _ hx))
-      rw [Nat.mul_succ]; omega
+      rw [Nat.mul_succ]; wr_omega
   have hc2_flat := hflat_le
     (plan.cells2.zipIdx.map fun p => Cell.mk p.1.1.ports p.1.1.verts p.1.1.edges (4 * (P_0.m + p.2)))
     9 (fun c hc => le_of_eq (hcell2_enc c hc))
@@ -930,7 +930,7 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
     have hcH_len : (Cell.mk A.rim A.insideVerts A.insideEdges
         (diskOuterFlag P_0 nExt plan isEven_in d_in)).encode.length =
         4 + A.rim.length + A.insideVerts.length + A.insideEdges.length := by
-      simp [Cell.encode, encList]; omega
+      simp [Cell.encode, encList]; wr_omega
     rw [hcH_len]
     simp only [List.length_map, List.length_zipIdx] at hc2_flat hc10_flat
     have htot_e : plan.cells2.length + plan.cells10.length ≤ T.m := by
@@ -941,9 +941,9 @@ theorem cylPlan_valid {T : Graph} {Ω_T : List ℕ} {d : ℕ} {A : RimAnswer}
         | succ k ih =>
           simp only [cylExtNonLoopIds, cylScanLoops, List.range_succ, List.filterMap_append,
             List.filterMap_cons, List.filterMap_nil, List.length_append] at ih ⊢
-          split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+          split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
       rw [hc2_len_eq]; exact hdisj T.m
-    omega
+    wr_omega
   exact ⟨hvalid.1, hvalid.2.1, hvalid.2.2, hds_lt, hls_lt,
     hfin.1, hfin.2.2.2.1, hfin.2.2.2.2.1, hfin.2.2.2.2.2.2, hR_enc⟩
 
@@ -1005,12 +1005,12 @@ theorem cylBuildExtNonLoops_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((cylBuildExtNonLoopsSpec w).withCost fun x _ => 125 * x.1.m + 55) := by
   sep_enter ⟨T, ehMark, vNew, nExt⟩ with hT hehL hvnL htFit hehFit hvnFit houtG houtOE hnExt hw2
   sep_apply Wram.list_encode_eq tPtr T
-  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by omega
+  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by wr_omega
   rw [ht2]
   have houtG_sp : Assn.free outG (2 + 2 * T.m) =
       (outG ↦ 0) * (outG + 1 ↦ 0) * Assn.free (outG + 2) (T.m + T.m) := by
     rw [free_split_ce, show Assn.free outG 2 = (outG ↦ 0) * (outG + 1 ↦ 0) by simp [Assn.free, Assn.list],
-      show 2 * T.m = T.m + T.m by omega]
+      show 2 * T.m = T.m + T.m by wr_omega]
   sep_apply houtG_sp
   sep_apply (show Assn.free (outG + 2) (T.m + T.m) =
       Assn.list (outG + 2) (Wram.padList (T.m + T.m) (edgeCells (extNonLoopEdgesPrefix T ehMark vNew 0))) by
@@ -1033,18 +1033,18 @@ theorem cylBuildExtNonLoops_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlen_id := length_cylExtNonLoopIds_eq T ehMark vNew j
     have hpadE_len : (Wram.padList (T.m + T.m)
         (edgeCells (extNonLoopEdgesPrefix T ehMark vNew j))).length = T.m + T.m :=
-      Wram.length_padList (by rw [length_edgeCells]; omega)
+      Wram.length_padList (by rw [length_edgeCells]; wr_omega)
     have hpadO_len : (Wram.padList T.m (cylExtNonLoopIds T ehMark j)).length = T.m :=
-      Wram.length_padList (by omega)
+      Wram.length_padList (by wr_omega)
     have htE_len : (edgeCells T.edges).length = T.m + T.m := length_edgeCells _
-    have hget1 : (edgeCells T.edges)[j + j]'(by omega) = (T.edges.getD j (0, 0)).1 :=
+    have hget1 : (edgeCells T.edges)[j + j]'(by wr_omega) = (T.edges.getD j (0, 0)).1 :=
       edgeCells_get_fst_ce hhi
-    have hget2 : (edgeCells T.edges)[j + j + 1]'(by omega) = (T.edges.getD j (0, 0)).2 :=
+    have hget2 : (edgeCells T.edges)[j + j + 1]'(by wr_omega) = (T.edges.getD j (0, 0)).2 :=
       edgeCells_get_snd_ce hhi
     have he_lt := hT _ (List.getElem_mem hhi)
     have he1_lt : (T.edges.getD j (0, 0)).1 < T.n := by rw [List.getD_eq_getElem _ _ hhi]; exact he_lt.1
     have he2_lt : (T.edges.getD j (0, 0)).2 < T.n := by rw [List.getD_eq_getElem _ _ hhi]; exact he_lt.2
-    have hmk_get : ehMark[j]'(by omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by omega)).symm
+    have hmk_get : ehMark[j]'(by wr_omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by wr_omega)).symm
     sep_step -- mk
     sep_step -- if mk == 0
     · have hmk0 : ehMark.getD j 0 = 0 := by rw [← hmk_get]; exact hcond
@@ -1079,10 +1079,10 @@ theorem cylBuildExtNonLoops_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil,
             ite_pos' hmk0, ite_pos' hcond_1]
         sep_step; sep_step; sep_step; sep_step; sep_run
-        · exact (padList_set_two_ce (by omega) _ _).trans
+        · exact (padList_set_two_ce (by wr_omega) _ _).trans
             (congrArg (fun ps => Wram.padList (T.m + T.m) (edgeCells ps)) hstepE.symm)
         · rw [← hlen_id]
-          exact (padList_set_one_ce (by omega) j).trans
+          exact (padList_set_one_ce (by wr_omega) j).trans
             (congrArg (Wram.padList T.m) hstepO.symm)
     · have hmk_ne : ehMark.getD j 0 ≠ 0 := by rw [← hmk_get]; exact hcond
       have hstepE : extNonLoopEdgesPrefix T ehMark vNew (j + 1) = extNonLoopEdgesPrefix T ehMark vNew j := by
@@ -1098,8 +1098,8 @@ theorem cylBuildExtNonLoops_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list tPtr T.encode by rw [Wram.list_encode_eq tPtr T, ht2])
     sep_step -- mem[outG] := nExt
     sep_step -- mem[outG + 1] := cnt
-    set C_ext := cylExtNonLoopGraph T ehMark vNew nExt
-    set origE := cylExtNonLoopIds T ehMark T.m
+    wr_set C_ext := cylExtNonLoopGraph T ehMark vNew nExt
+    wr_set origE := cylExtNonLoopIds T ehMark T.m
     have hCm_le : C_ext.m ≤ T.m := extNonLoopEdgesPrefix_length_le T ehMark vNew T.m
     have horigE_len : origE.length = C_ext.m := length_cylExtNonLoopIds_eq T ehMark vNew T.m
     have hCenc_len : C_ext.encode.length = 2 + 2 * C_ext.m := graph_encode_length C_ext
@@ -1111,11 +1111,11 @@ theorem cylBuildExtNonLoops_meets {w : ℕ} {p : Program} {f : ℕ}
       change (outG ↦ nExt) * (outG + 1 ↦ C_ext.m) *
         Assn.list (outG + 2) (Wram.padList (T.m + T.m) (edgeCells C_ext.edges)) = _
       rw [Wram.padList, Assn.list_append, length_edgeCells, Wram.list_encode_eq outG C_ext,
-        show outG + 1 + 1 = outG + 2 by omega, hCenc_len]
+        show outG + 1 + 1 = outG + 2 by wr_omega, hCenc_len]
       have h1 : outG + 2 + (C_ext.edges.length + C_ext.edges.length) = outG + (2 + 2 * C_ext.m) := by
-        change outG + 2 + (C_ext.m + C_ext.m) = _; omega
+        change outG + 2 + (C_ext.m + C_ext.m) = _; wr_omega
       have h2 : T.m + T.m - (C_ext.edges.length + C_ext.edges.length) = 2 * T.m - 2 * C_ext.m := by
-        change T.m + T.m - (C_ext.m + C_ext.m) = _; omega
+        change T.m + T.m - (C_ext.m + C_ext.m) = _; wr_omega
       rw [h1, h2]; change _ = _ * Assn.list _ _; ac_rfl
     have hO_sp : Assn.list outOE (Wram.padList T.m origE) =
         Assn.list outOE origE * Assn.free (outOE + C_ext.m) (T.m - C_ext.m) := by
@@ -1166,20 +1166,20 @@ private lemma flatten_getElem_three {L : List (List ℕ)} (hU : Uniform 3 L)
     cases i with
     | zero =>
       simp only [Nat.mul_zero, Nat.zero_add, List.flatten_cons, List.getD_cons_zero]
-      rw [List.getElem_append_left (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getElem_append_left (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     | succ k =>
       have hk : k < tl.length := by simpa using hi
       simp only [List.flatten_cons, List.getD_cons_succ]
-      rw [List.getElem_append_right (by omega)]
-      have hidx : 3 * (k + 1) + j - a.length = 3 * k + j := by omega
+      rw [List.getElem_append_right (by wr_omega)]
+      have hidx : 3 * (k + 1) + j - a.length = 3 * k + j := by wr_omega
       simp only [hidx]
-      exact ih htl hk (by simp only [List.flatten_cons, List.length_append] at h; omega)
+      exact ih htl hk (by simp only [List.flatten_cons, List.length_append] at h; wr_omega)
 
 theorem cylExtractC2Darts_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some cylExtractC2Darts) :
     Meets w p f ((cylExtractC2DartsSpec w).withCost fun recs _ => 80 * recs.length + 35) := by
   sep_enter recs with hU hrp hdst hw3
-  have hfl : recs.flatten.length = 3 * recs.length := by have := hU.length_flatten; omega
+  have hfl : recs.flatten.length = 3 * recs.length := by have := hU.length_flatten; wr_omega
   sep_apply (show Assn.free dst recs.length =
       Assn.list dst (Wram.padList recs.length (cylScanDartsPrefix recs 0).1) by
     simp [Assn.free, Wram.padList, cylScanDartsPrefix])
@@ -1192,10 +1192,10 @@ theorem cylExtractC2Darts_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list dst (Wram.padList recs.length (cylScanDartsPrefix recs i).1)]⟩
   · have hle := cylScanDartsPrefix_length_le recs i
     have hpad_len : (Wram.padList recs.length (cylScanDartsPrefix recs i).1).length = recs.length :=
-      Wram.length_padList (by omega)
-    have hget : recs.flatten[i + i + i + 2]'(by omega) = (recs.getD i []).getD 2 0 := by
-      have h1 := flatten_getElem_three hU hhi (j := 2) (by omega) (by omega)
-      simpa only [show 3 * i + 2 = i + i + i + 2 by omega] using h1
+      Wram.length_padList (by wr_omega)
+    have hget : recs.flatten[i + i + i + 2]'(by wr_omega) = (recs.getD i []).getD 2 0 := by
+      have h1 := flatten_getElem_three hU hhi (j := 2) (by wr_omega) (by wr_omega)
+      simpa only [show 3 * i + 2 = i + i + i + 2 by wr_omega] using h1
     sep_step; rw [hget] at htag; subst htag
     sep_step -- if tag % 3 == 0
     · have hstep : cylScanDartsPrefix recs (i + 1) =
@@ -1207,7 +1207,7 @@ theorem cylExtractC2Darts_meets {w : ℕ} {p : Program} {f : ℕ}
            (cylScanDartsPrefix recs i).2) := by
         rw [cylScanDartsPrefix]; dsimp only; rw [ite_neg' hcond]
       sep_step; sep_step; sep_run
-      · rw [hstep]; exact padList_set_one_ce (by omega) _
+      · rw [hstep]; exact padList_set_one_ce (by wr_omega) _
   · rw [cylScanDartsPrefix_full]
     have hle := cylScanDarts_length_le recs 0
     sep_apply (show Assn.list dst (Wram.padList recs.length (cylScanDarts recs 0)) =
@@ -1268,7 +1268,7 @@ theorem cylExtractLoopDarts_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((cylExtractLoopDartsSpec w).withCost fun x _ => 125 * x.1.m + 45) := by
   sep_enter ⟨T, ehMark, vNew, P_0⟩ with hT hehL hvnL hP0 hloop_lt htFit hehFit hvnFit hpO hpR hdst hw2
   sep_apply Wram.list_encode_eq tPtr T
-  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by omega
+  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by wr_omega
   rw [ht2]
   have hlo : (posRotOffsets P_0).length = P_0.n + 1 := by rw [posRotOffsets, length_offsets]
   have hlt : P_0.rot.flatten.length = 2 * P_0.m := by rw [hP0.rot_perm.length_eq, List.length_range]
@@ -1287,15 +1287,15 @@ theorem cylExtractLoopDarts_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list p0Off (posRotOffsets P_0), Assn.list p0Rot P_0.rot.flatten,
       Assn.list dst (Wram.padList T.m (pref j))]⟩
   · have hle : (pref j).length ≤ j := by simp only [pref, List.length_map]; exact cylScanLoops_length_le ..
-    have hpad_len : (Wram.padList T.m (pref j)).length = T.m := Wram.length_padList (by omega)
+    have hpad_len : (Wram.padList T.m (pref j)).length = T.m := Wram.length_padList (by wr_omega)
     have htE_len : (edgeCells T.edges).length = T.m + T.m := length_edgeCells _
-    have hget1 : (edgeCells T.edges)[j + j]'(by omega) = (T.edges.getD j (0, 0)).1 :=
+    have hget1 : (edgeCells T.edges)[j + j]'(by wr_omega) = (T.edges.getD j (0, 0)).1 :=
       edgeCells_get_fst_ce hhi
-    have hget2 : (edgeCells T.edges)[j + j + 1]'(by omega) = (T.edges.getD j (0, 0)).2 :=
+    have hget2 : (edgeCells T.edges)[j + j + 1]'(by wr_omega) = (T.edges.getD j (0, 0)).2 :=
       edgeCells_get_snd_ce hhi
     have he_lt := hT _ (List.getElem_mem hhi)
     have he1_lt : (T.edges.getD j (0, 0)).1 < T.n := by rw [List.getD_eq_getElem _ _ hhi]; exact he_lt.1
-    have hmk_get : ehMark[j]'(by omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by omega)).symm
+    have hmk_get : ehMark[j]'(by wr_omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by wr_omega)).symm
     sep_step -- mk
     sep_step -- if mk == 0
     · have hmk0 : ehMark.getD j 0 = 0 := by rw [← hmk_get]; exact hcond
@@ -1303,16 +1303,16 @@ theorem cylExtractLoopDarts_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step; rw [hget2] at hv; subst hv
       sep_step -- if u == v
       · have hnu_lt : vNew.getD (T.edges.getD j (0, 0)).1 0 < P_0.n := hloop_lt j hhi hmk0 hcond_1
-        have hnu_get : vNew[(T.edges.getD j (0, 0)).1]'(by omega) =
-            vNew.getD (T.edges.getD j (0, 0)).1 0 := (List.getD_eq_getElem vNew 0 (by omega)).symm
-        set nuv := vNew.getD (T.edges.getD j (0, 0)).1 0
-        have hoff_get : (posRotOffsets P_0)[nuv]'(by omega) = start (fun v => P_0.rot.getD v []) nuv := by
-          rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by omega)
+        have hnu_get : vNew[(T.edges.getD j (0, 0)).1]'(by wr_omega) =
+            vNew.getD (T.edges.getD j (0, 0)).1 0 := (List.getD_eq_getElem vNew 0 (by wr_omega)).symm
+        wr_set nuv := vNew.getD (T.edges.getD j (0, 0)).1 0
+        have hoff_get : (posRotOffsets P_0)[nuv]'(by wr_omega) = start (fun v => P_0.rot.getD v []) nuv := by
+          rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by wr_omega)
         have hpos_deg : 0 < (P_0.rot.getD nuv []).length := hP0.deg_pos nuv hnu_lt
         have hoff_lt : start (fun v => P_0.rot.getD v []) nuv < 2 * P_0.m := by
           have h1 : start (fun v => P_0.rot.getD v []) nuv + (P_0.rot.getD nuv []).length ≤ 2 * P_0.m := by
-            rw [← start_succ, ← hstart_tot]; exact start_mono _ (by omega)
-          omega
+            rw [← start_succ, ← hstart_tot]; exact start_mono _ (by wr_omega)
+          wr_omega
         have hd_get : P_0.rot.flatten[start (fun v => P_0.rot.getD v []) nuv]'
             (by rw [hlt]; exact hoff_lt) = bufDart P_0 nuv := by
           have h1 : P_0.rot.flatten.getD (start (fun v => P_0.rot.getD v []) nuv + 0) 0 =
@@ -1328,7 +1328,7 @@ theorem cylExtractLoopDarts_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step; rw [hoff_get] at hoff; subst hoff
         sep_step; rw [hd_get] at hd; subst hd
         sep_step; sep_step; sep_run
-        exact (padList_set_one_ce (by omega) _).trans (congrArg (Wram.padList T.m) hstep.symm)
+        exact (padList_set_one_ce (by wr_omega) _).trans (congrArg (Wram.padList T.m) hstep.symm)
       · have hstep : pref (j + 1) = pref j := by
           simp only [pref, cylScanLoops, List.range_succ, List.filterMap_append, List.filterMap_cons,
             List.filterMap_nil, ite_pos' hmk0, ite_neg' hcond_1, List.append_nil]
@@ -1392,25 +1392,25 @@ theorem cylComputeFlag_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step -- if isEven == 1
   · have htr : isEven = true := by cases isEven; simp at hcond; rfl
     subst htr
-    have hpe_get : ((List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds))[d0]'(by omega) =
+    have hpe_get : ((List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds))[d0]'(by wr_omega) =
         PosRot.parEnter P_0.m ds d0 := by simp
     have hpe_lt : PosRot.parEnter P_0.m ds d0 < 2 * (P_0.m + ds.length) :=
       parEnter_lt_two_mPar_ce hds hd0
     sep_step; rw [hpe_get] at hpe; subst hpe
     sep_step -- return pe + pe
-    simp only [↓reduceIte]; omega
+    simp only [↓reduceIte]; wr_omega
   · have hfl : isEven = false := by cases isEven; rfl; simp at hcond
     subst hfl
-    have hdn_get : (posRotNextList P_0)[d0]'(by omega) = P_0.nextDart d0 := by simp [posRotNextList]
+    have hdn_get : (posRotNextList P_0)[d0]'(by wr_omega) = P_0.nextDart d0 := by simp [posRotNextList]
     have hdn_lt : P_0.nextDart d0 < 2 * P_0.m := P_0.nextDart_lt hP0 hd0
-    have hpe_get : ((List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds))[P_0.nextDart d0]'(by omega) =
+    have hpe_get : ((List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds))[P_0.nextDart d0]'(by wr_omega) =
         PosRot.parEnter P_0.m ds (P_0.nextDart d0) := by simp
     have hpe_lt : PosRot.parEnter P_0.m ds (P_0.nextDart d0) < 2 * (P_0.m + ds.length) :=
       parEnter_lt_two_mPar_ce hds hdn_lt
-    have hpr_get : (posRotPrevList P_fin)[PosRot.parEnter P_0.m ds (P_0.nextDart d0)]'(by omega) =
+    have hpr_get : (posRotPrevList P_fin)[PosRot.parEnter P_0.m ds (P_0.nextDart d0)]'(by wr_omega) =
         P_fin.prevDart (PosRot.parEnter P_0.m ds (P_0.nextDart d0)) := by simp [posRotPrevList]
     have hpr_lt : P_fin.prevDart (PosRot.parEnter P_0.m ds (P_0.nextDart d0)) < 2 * P_fin.m :=
-      P_fin.prevDart_lt hPfin (by omega)
+      P_fin.prevDart_lt hPfin (by wr_omega)
     sep_step; rw [hdn_get] at hdn; subst hdn
     sep_step; rw [hpe_get] at hpe; subst hpe
     sep_step; rw [hpr_get] at hpr; subst hpr
@@ -1475,7 +1475,7 @@ theorem cylEmitMapAndFlags_meets {w : ℕ} {p : Program} {f emitMapP flagP : ℕ
       1 + 16 * P_fin.m := posRot_toNodeMap_encode_length ..
   have hout_split : Assn.free outPtr (2 + 16 * P_fin.m) =
       Assn.free outPtr (1 + 16 * P_fin.m) * (outPtr + (1 + 16 * P_fin.m) ↦ 0) := by
-    rw [show 2 + 16 * P_fin.m = (1 + 16 * P_fin.m) + 1 by omega, free_split_ce, free_split_1ce]
+    rw [show 2 + 16 * P_fin.m = (1 + 16 * P_fin.m) + 1 by wr_omega, free_split_ce, free_split_1ce]
   sep_apply hout_split
   sep_step from (P_fin, origV) -- pOut := emitMapP(...)
   subst pOut
@@ -1554,15 +1554,15 @@ theorem cylExpandRotCore_meets {w : ℕ} {p : Program} {f expRotP bldP : ℕ}
     (fun (o : Outcome) (_ : Regs) =>
       (cylExpandRotCoreSpec w).post (P_0, ds, ls, P_fin)
         [p0Off, p0Rot, P_0.n, P_0.m, ds.length, ls.length, bO, lO, aO, pFO] o.value) = postFn
-  set mPar := P_0.m + ds.length
-  set mFin := mPar + ls.length
+  wr_set mPar := P_0.m + ds.length
+  wr_set mFin := mPar + ls.length
   sep_step; subst hmPar_1
   sep_step; subst hmFin_1
-  sep_step; have hm02_eq : m02 = 2 * P_0.m := by omega
-  sep_step; have hpFR_eq : pFinRot = pFO + (P_0.n + 1) := by omega
-  sep_step; have hpFN_eq : pFinNext = pFO + (P_0.n + 1) + 2 * mFin := by omega
-  sep_step; have hpFP_eq : pFinPrev = pFO + (P_0.n + 1) + 2 * mFin + 2 * mFin := by omega
-  sep_step; have hpFG_eq : pFinOrig = pFO + (P_0.n + 1) + 2 * mFin + 2 * mFin + 2 * mFin := by omega
+  sep_step; have hm02_eq : m02 = 2 * P_0.m := by wr_omega
+  sep_step; have hpFR_eq : pFinRot = pFO + (P_0.n + 1) := by wr_omega
+  sep_step; have hpFN_eq : pFinNext = pFO + (P_0.n + 1) + 2 * mFin := by wr_omega
+  sep_step; have hpFP_eq : pFinPrev = pFO + (P_0.n + 1) + 2 * mFin + 2 * mFin := by wr_omega
+  sep_step; have hpFG_eq : pFinOrig = pFO + (P_0.n + 1) + 2 * mFin + 2 * mFin + 2 * mFin := by wr_omega
   rw [hpFR_eq, hpFN_eq, hpFP_eq, hpFG_eq]
   sep_apply (show Assn.free pFO (P_0.n + 1) = Assn.free pFO (P_fin.n + 1) by rw [hPn_fin])
   sep_apply (show Assn.free (pFO + (P_0.n + 1)) (2 * mFin) = Assn.free (pFO + (P_0.n + 1)) (2 * P_fin.m) by rw [hPm_fin])
@@ -1644,12 +1644,12 @@ private lemma cylExpandRot_collapse_adj {P_0 : PosRot} {ds ls : List ℕ} {scr b
   have haft_keys : ∀ x ∈ parAfterPairs P_0.m ds ds.length, x.1 < 2 * P_0.m := by
     intro x hx; simp only [parAfterPairs, List.mem_map, List.mem_range] at hx
     obtain ⟨t, ht, rfl⟩ := hx; dsimp only
-    have hi : ds.length - 1 - t < ds.length := by omega
+    have hi : ds.length - 1 - t < ds.length := by wr_omega
     rw [List.getD_eq_getElem _ _ hi]; exact hds _ (List.getElem_mem hi)
   have hlp_keys : ∀ x ∈ loopAfterPairs ls ls.length, x.1 < 2 * P_0.m := by
     intro x hx; simp only [loopAfterPairs, List.mem_map, List.mem_range] at hx
     obtain ⟨t, ht, rfl⟩ := hx; dsimp only
-    have hi : ls.length - 1 - t < ls.length := by omega
+    have hi : ls.length - 1 - t < ls.length := by wr_omega
     rw [List.getD_eq_getElem _ _ hi]; exact hls _ (List.getElem_mem hi)
   have hadj_blk : ∀ (o n tot : ℕ) (G : ℕ → List ℕ), start G n = tot →
       Assn.adj o (o + n + 1) n G ≤ Assn.block o (n + 1 + tot) := fun o n tot G hst => by
@@ -1658,7 +1658,7 @@ private lemma cylExpandRot_collapse_adj {P_0 : PosRot} {ds ls : List ℕ} {scr b
         ≤ Assn.block o (n + 1) * Assn.block (o + n + 1) tot :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets n G))
             (Assn.list_le_block (by rw [length_targets, hst]))
-      _ = Assn.block o (n + 1 + tot) := block_merge_ce (by omega)
+      _ = Assn.block o (n + 1 + tot) := block_merge_ce (by wr_omega)
   have hb1 := hadj_blk bOV (2 * P_0.m) ds.length (adjOf (parBeforePairs P_0.m ds ds.length))
     (by rw [start_adjOf_eq hbef_keys, hbef_len])
   have hb2 := hadj_blk lOV (2 * P_0.m) ls.length (adjOf (loopAfterPairs ls ls.length))
@@ -1671,8 +1671,8 @@ private lemma cylExpandRot_collapse_adj {P_0 : PosRot} {ds ls : List ℕ} {scr b
       Assn.block aOV (2 * P_0.m + 1 + ds.length) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hb1) hb2) hb3
     _ = Assn.block scr (diskExpAdjSpace P_0.m ds.length ls.length) := by
-        rw [block_merge_ce (by omega), block_merge_ce (by omega), block_merge_ce (by omega)]
-        congr 1; unfold diskExpAdjSpace; omega
+        rw [block_merge_ce (by wr_omega), block_merge_ce (by wr_omega), block_merge_ce (by wr_omega)]
+        congr 1; unfold diskExpAdjSpace; wr_omega
 
 theorem cylExpandRot_meets {w : ℕ} {p : Program} {f expAdjP coreP : ℕ}
     (hproc : p.procs[f]? = some (cylExpandRot expAdjP coreP))
@@ -1688,13 +1688,13 @@ theorem cylExpandRot_meets {w : ℕ} {p : Program} {f expAdjP coreP : ℕ}
     (fun (o : Outcome) (_ : Regs) =>
       (cylExpandRotSpec w).post (P_0, ds, ls, P_fin)
         [p0Off, p0Rot, P_0.n, P_0.m, dsPtr, ds.length, lsPtr, ls.length, scr] o.value) = postFn
-  set mPar := P_0.m + ds.length
-  set mFin := mPar + ls.length
+  wr_set mPar := P_0.m + ds.length
+  wr_set mFin := mPar + ls.length
   have hscr' : scr + (P_0.n + 14 * P_0.m + 14 * ds.length + 11 * ls.length + 4) < 2 ^ w := hscr
-  set bOV := scr + 4 * ds.length + 2 * ls.length
-  set lOV := bOV + (2 * P_0.m + 1 + ds.length)
-  set aOV := lOV + (2 * P_0.m + 1 + ls.length)
-  set pFOV := scr + diskExpAdjSpace P_0.m ds.length ls.length
+  wr_set bOV := scr + 4 * ds.length + 2 * ls.length
+  wr_set lOV := bOV + (2 * P_0.m + 1 + ds.length)
+  wr_set aOV := lOV + (2 * P_0.m + 1 + ls.length)
+  wr_set pFOV := scr + diskExpAdjSpace P_0.m ds.length ls.length
   have hscr_split : Assn.free scr (diskExpandSpace P_0.n P_0.m ds.length ls.length) =
       Assn.free scr (diskExpAdjSpace P_0.m ds.length ls.length) *
       Assn.free pFOV (P_0.n + 1) *
@@ -1705,21 +1705,21 @@ theorem cylExpandRot_meets {w : ℕ} {p : Program} {f expAdjP coreP : ℕ}
     have hsp : diskExpandSpace P_0.n P_0.m ds.length ls.length =
         diskExpAdjSpace P_0.m ds.length ls.length +
         ((P_0.n + 1) + (2 * mFin + (2 * mFin + (2 * mFin + 2 * mFin)))) := by
-      unfold diskExpandSpace diskExpAdjSpace; dsimp only [mFin, mPar]; omega
+      unfold diskExpandSpace diskExpAdjSpace; dsimp only [mFin, mPar]; wr_omega
     rw [hsp]; repeat rw [free_split_ce]
     simp only [pFOV]; ac_rfl
   have hscr_adj : scr + diskExpAdjSpace P_0.m ds.length ls.length < 2 ^ w := by
-    unfold diskExpAdjSpace; omega
-  have hscr_b : bOV + 2 * P_0.m + 1 + ds.length < 2 ^ w := by dsimp only [bOV]; omega
-  have hscr_l : lOV + 2 * P_0.m + 1 + ls.length < 2 ^ w := by dsimp only [lOV, bOV]; omega
-  have hscr_a : aOV + 2 * P_0.m + 1 + ds.length < 2 ^ w := by dsimp only [aOV, lOV, bOV]; omega
+    unfold diskExpAdjSpace; wr_omega
+  have hscr_b : bOV + 2 * P_0.m + 1 + ds.length < 2 ^ w := by dsimp only [bOV]; wr_omega
+  have hscr_l : lOV + 2 * P_0.m + 1 + ls.length < 2 ^ w := by dsimp only [lOV, bOV]; wr_omega
+  have hscr_a : aOV + 2 * P_0.m + 1 + ds.length < 2 ^ w := by dsimp only [aOV, lOV, bOV]; wr_omega
   have hscr_end : pFOV + (P_0.n + 1) + 2 * mFin + 2 * mFin + 2 * mFin + 2 * mFin < 2 ^ w := by
-    dsimp only [pFOV, mFin, mPar]; unfold diskExpAdjSpace; omega
+    dsimp only [pFOV, mFin, mPar]; unfold diskExpAdjSpace; wr_omega
   sep_apply hscr_split
-  sep_step; have hm02_eq : m02 = 2 * P_0.m := by omega
-  sep_step; have hbO_eq : bO = bOV := by omega
-  sep_step; have hlO_eq : lO = lOV := by omega
-  sep_step; have haO_eq : aO = aOV := by omega
+  sep_step; have hm02_eq : m02 = 2 * P_0.m := by wr_omega
+  sep_step; have hbO_eq : bO = bOV := by wr_omega
+  sep_step; have hlO_eq : lO = lOV := by wr_omega
+  sep_step; have haO_eq : aO = aOV := by wr_omega
   sep_step from (P_0.m, ds, ls) -- pFinOff := expAdjP(...)
   subst pFinOff
   rw [hbO_eq, hlO_eq, haO_eq]
@@ -1819,8 +1819,8 @@ private lemma cylExpandAndMap_collapse {P_0 P_fin : PosRot} {ds ls : List ℕ} {
     Assn.list pFG (posRotOrigList P_fin) ≤
     Assn.block scr (diskExpandSpace P_0.n P_0.m ds.length ls.length) := by
   dsimp only
-  set pFO := scr + diskExpAdjSpace P_0.m ds.length ls.length
-  set mFin := P_0.m + ds.length + ls.length
+  wr_set pFO := scr + diskExpAdjSpace P_0.m ds.length ls.length
+  wr_set mFin := P_0.m + ds.length + ls.length
   have hb4 := Assn.list_le_block (a := pFO) (l := posRotOffsets P_fin) (n := P_0.n + 1)
     (by rw [posRotOffsets, length_offsets, hPn_fin])
   have hb5 := Assn.list_le_block (a := pFO + (P_0.n + 1)) (l := P_fin.rot.flatten) (n := 2 * mFin)
@@ -1834,9 +1834,9 @@ private lemma cylExpandAndMap_collapse {P_0 P_fin : PosRot} {ds ls : List ℕ} {
   calc _ ≤ _ := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
         (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hb4) hb5) hb6) hb7) hb8
     _ = _ := by
-      rw [block_merge_ce (by omega), block_merge_ce (by omega), block_merge_ce (by omega),
-        block_merge_ce (by omega), block_merge_ce (by omega)]
-      congr 1; unfold diskExpandSpace diskExpAdjSpace; dsimp only [mFin]; omega
+      rw [block_merge_ce (by wr_omega), block_merge_ce (by wr_omega), block_merge_ce (by wr_omega),
+        block_merge_ce (by wr_omega), block_merge_ce (by wr_omega)]
+      congr 1; unfold diskExpandSpace diskExpAdjSpace; dsimp only [mFin]; wr_omega
 
 theorem cylExpandAndMap_meets {w : ℕ} {p : Program} {f expWrapP emitFlagsP : ℕ}
     (hproc : p.procs[f]? = some (cylExpandAndMap expWrapP emitFlagsP))
@@ -1854,11 +1854,11 @@ theorem cylExpandAndMap_meets {w : ℕ} {p : Program} {f expWrapP emitFlagsP : �
       (cylExpandAndMapSpec w).post x
         [p0Off, p0Rot, p0Next, x.P_0.n, x.P_0.m, x.dOut, x.evOut.toNat, x.dIn, x.evIn.toNat, ovPtr,
          dsPtr, x.ds.length, lsPtr, x.ls.length, parEnt, scr, outPtr, finSlot] o.value) = postFn
-  set mFin := x.P_0.m + x.ds.length + x.ls.length
+  wr_set mFin := x.P_0.m + x.ds.length + x.ls.length
   have hscr' : scr + (x.P_0.n + 14 * x.P_0.m + 14 * x.ds.length + 11 * x.ls.length + 4) < 2 ^ w := hscr
   have hscr_end : scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) +
       2 * mFin + 2 * mFin + 2 * mFin + 2 * mFin < 2 ^ w := by
-    unfold diskExpAdjSpace; dsimp only [mFin]; omega
+    unfold diskExpAdjSpace; dsimp only [mFin]; wr_omega
   sep_step; subst hmFin_1 -- mFin
   sep_apply (show cylExpRoA p0Off p0Rot dsPtr lsPtr x.P_0 x.ds x.ls =
       Assn.list p0Off (posRotOffsets x.P_0) * Assn.list p0Rot x.P_0.rot.flatten *
@@ -1869,15 +1869,15 @@ theorem cylExpandAndMap_meets {w : ℕ} {p : Program} {f expWrapP emitFlagsP : �
       Assn.list dsPtr x.ds * Assn.list lsPtr x.ls =
       cylExpRoA p0Off p0Rot dsPtr lsPtr x.P_0 x.ds x.ls from rfl)
   sep_step; sep_step; sep_step -- pFinNext, pFinPrev, pFinOrig
-  have hfn : pFinNext = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin := by omega
-  have hfp : pFinPrev = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin + 2 * mFin := by omega
-  have hfg : pFinOrig = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin + 2 * mFin + 2 * mFin := by omega
+  have hfn : pFinNext = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin := by wr_omega
+  have hfp : pFinPrev = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin + 2 * mFin := by wr_omega
+  have hfg : pFinOrig = scr + diskExpAdjSpace x.P_0.m x.ds.length x.ls.length + (x.P_0.n + 1) + 2 * mFin + 2 * mFin + 2 * mFin := by wr_omega
   rw [hfn, hfp, hfg]
   sep_apply (show cylExpRoB p0Next ovPtr parEnt x.P_0 x.origV x.ds =
       Assn.list p0Next (posRotNextList x.P_0) * Assn.list ovPtr x.origV *
       Assn.list parEnt ((List.range (2 * x.P_0.m)).map (PosRot.parEnter x.P_0.m x.ds)) from rfl)
   sep_apply (show Assn.free outPtr (2 + 16 * mFin) = Assn.free outPtr (2 + 16 * x.P_fin.m) by rw [hPm_fin])
-  have hpar_le : x.P_0.m + x.ds.length ≤ x.P_fin.m := by omega
+  have hpar_le : x.P_0.m + x.ds.length ≤ x.P_fin.m := by wr_omega
   sep_step from (x.P_0, x.ds, x.P_fin, x.origV, x.dOut, x.evOut, x.dIn, x.evIn) -- r := emitFlagsP(...)
   sep_apply (show Assn.list p0Next (posRotNextList x.P_0) * Assn.list ovPtr x.origV *
       Assn.list parEnt ((List.range (2 * x.P_0.m)).map (PosRot.parEnter x.P_0.m x.ds)) =
@@ -1935,7 +1935,7 @@ theorem cylDigonEncPrefix_len (vOld origE : List ℕ) (m0 : ℕ) (recs : List (L
     simp only [cylDigonEncPrefix]
     split_ifs
     · exact ih
-    · simp only [List.length_append, List.length_cons, List.length_nil]; omega
+    · simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
 
 theorem cylDigonEncPrefix_full_aux (vOld origE : List ℕ) (m0 : ℕ) (recs : List (List ℕ))
     (k : ℕ) (hk : k ≤ recs.length) :
@@ -1945,10 +1945,10 @@ theorem cylDigonEncPrefix_full_aux (vOld origE : List ℕ) (m0 : ℕ) (recs : Li
   induction k with
   | zero => simp [cylDigonEncPrefix]
   | succ k ih =>
-    have hk' : k < recs.length := by omega
+    have hk' : k < recs.length := by wr_omega
     have hdrop : recs.drop k = recs[k]'hk' :: recs.drop (k + 1) := List.drop_eq_getElem_cons hk'
     have hget : recs.getD k [] = recs[k]'hk' := List.getD_eq_getElem _ _ hk'
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     rw [hdrop, cylDigonCellsEnc] at hih
     simp only [cylDigonEncPrefix, hget]
     split_ifs at hih ⊢
@@ -2018,13 +2018,13 @@ theorem cylEmitDigonCells_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some cylEmitDigonCells) :
     Meets w p f ((cylEmitDigonCellsSpec w).withCost fun x _ => 220 * x.1.length + 40) := by
   sep_enter ⟨recs, origV, origE, m0⟩ with hU hkeys htagE hrp hov hoe hout h4m hw9
-  have hfl : recs.flatten.length = 3 * recs.length := by have := hU.length_flatten; omega
-  set outFull := cylDigonCellsEnc origV origE m0 recs 0
+  have hfl : recs.flatten.length = 3 * recs.length := by have := hU.length_flatten; wr_omega
+  wr_set outFull := cylDigonCellsEnc origV origE m0 recs 0
   have hfull_eq := cylDigonEncPrefix_full origV origE m0 recs
   have hmono : ∀ k ≤ recs.length, (cylDigonEncPrefix origV origE m0 recs k).1.length ≤ outFull.length := by
     intro k hk
     have h := congrArg List.length (cylDigonEncPrefix_full_aux origV origE m0 recs k hk)
-    rw [List.length_append] at h; dsimp only [outFull]; omega
+    rw [List.length_append] at h; dsimp only [outFull]; wr_omega
   sep_apply (show Assn.free outPtr outFull.length =
       Assn.list outPtr (cylDigonEncPrefix origV origE m0 recs 0).1 *
       Assn.free (outPtr + (cylDigonEncPrefix origV origE m0 recs 0).1.length)
@@ -2042,21 +2042,21 @@ theorem cylEmitDigonCells_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.free (outPtr + (cylDigonEncPrefix origV origE m0 recs i).1.length)
         (outFull.length - (cylDigonEncPrefix origV origE m0 recs i).1.length)]⟩
   · have hlen_i := cylDigonEncPrefix_len origV origE m0 recs i
-    have hle_i := hmono i (by omega)
-    have hle_s := hmono (i + 1) (by omega)
+    have hle_i := hmono i (by wr_omega)
+    have hle_s := hmono (i + 1) (by wr_omega)
     have hq_le : (cylDigonEncPrefix origV origE m0 recs i).2 ≤ i := by
       rw [cylDigonEncPrefix_cnt_eq]; exact cylScanDartsPrefix_length_le recs i
     have hri_mem : recs.getD i [] ∈ recs := by
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
-    have hget0 : recs.flatten[i + i + i]'(by omega) = (recs.getD i []).getD 0 0 := by
-      have h1 := flatten_getElem_three hU hhi (j := 0) (by omega) (by omega)
-      simpa only [show 3 * i + 0 = i + i + i by omega] using h1
-    have hget1 : recs.flatten[i + i + i + 1]'(by omega) = (recs.getD i []).getD 1 0 := by
-      have h1 := flatten_getElem_three hU hhi (j := 1) (by omega) (by omega)
-      simpa only [show 3 * i + 1 = i + i + i + 1 by omega] using h1
-    have hget2 : recs.flatten[i + i + i + 2]'(by omega) = (recs.getD i []).getD 2 0 := by
-      have h1 := flatten_getElem_three hU hhi (j := 2) (by omega) (by omega)
-      simpa only [show 3 * i + 2 = i + i + i + 2 by omega] using h1
+    have hget0 : recs.flatten[i + i + i]'(by wr_omega) = (recs.getD i []).getD 0 0 := by
+      have h1 := flatten_getElem_three hU hhi (j := 0) (by wr_omega) (by wr_omega)
+      simpa only [show 3 * i + 0 = i + i + i by wr_omega] using h1
+    have hget1 : recs.flatten[i + i + i + 1]'(by wr_omega) = (recs.getD i []).getD 1 0 := by
+      have h1 := flatten_getElem_three hU hhi (j := 1) (by wr_omega) (by wr_omega)
+      simpa only [show 3 * i + 1 = i + i + i + 1 by wr_omega] using h1
+    have hget2 : recs.flatten[i + i + i + 2]'(by wr_omega) = (recs.getD i []).getD 2 0 := by
+      have h1 := flatten_getElem_three hU hhi (j := 2) (by wr_omega) (by wr_omega)
+      simpa only [show 3 * i + 2 = i + i + i + 2 by wr_omega] using h1
     sep_step; rw [hget2] at htag; subst htag
     sep_step -- if tag % 3 == 0
     · have hstep : cylDigonEncPrefix origV origE m0 recs (i + 1) =
@@ -2082,13 +2082,13 @@ theorem cylEmitDigonCells_meets {w : ℕ} {p : Program} {f : ℕ}
       have hlen_s : (cylDigonEncPrefix origV origE m0 recs (i + 1)).1.length =
           (cylDigonEncPrefix origV origE m0 recs i).1.length + 9 := by
         rw [hstep]; simp
-      set base := outPtr + (cylDigonEncPrefix origV origE m0 recs i).1.length
+      wr_set base := outPtr + (cylDigonEncPrefix origV origE m0 recs i).1.length
       have hsp9 : Assn.free base (outFull.length - (cylDigonEncPrefix origV origE m0 recs i).1.length) =
           (base ↦ 0) * (base + 1 ↦ 0) * (base + 2 ↦ 0) * (base + 3 ↦ 0) * (base + 4 ↦ 0) *
           (base + 5 ↦ 0) * (base + 6 ↦ 0) * (base + 7 ↦ 0) * (base + 8 ↦ 0) *
           Assn.free (base + 9) (outFull.length - ((cylDigonEncPrefix origV origE m0 recs i).1.length + 9)) := by
         have hrem : outFull.length - (cylDigonEncPrefix origV origE m0 recs i).1.length =
-            9 + (outFull.length - ((cylDigonEncPrefix origV origE m0 recs i).1.length + 9)) := by omega
+            9 + (outFull.length - ((cylDigonEncPrefix origV origE m0 recs i).1.length + 9)) := by wr_omega
         rw [hrem, free_split_ce]
         have h9 : Assn.free base 9 =
             (base ↦ 0) * (base + 1 ↦ 0) * (base + 2 ↦ 0) * (base + 3 ↦ 0) * (base + 4 ↦ 0) *
@@ -2096,10 +2096,10 @@ theorem cylEmitDigonCells_meets {w : ℕ} {p : Program} {f : ℕ}
           simp [Assn.free, Assn.list]; ac_rfl
         rw [h9]
       sep_apply hsp9
-      have hu_eq : origV[recs.flatten[i + i + i]'(by omega)]'(by rw [hget0]; exact hk01.1) =
+      have hu_eq : origV[recs.flatten[i + i + i]'(by wr_omega)]'(by rw [hget0]; exact hk01.1) =
           origV.getD ((recs.getD i []).getD 0 0) 0 := by
         rw [← List.getD_eq_getElem _ 0, hget0]
-      have hv_eq : origV[recs.flatten[i + i + i + 1]'(by omega)]'(by rw [hget1]; exact hk01.2) =
+      have hv_eq : origV[recs.flatten[i + i + i + 1]'(by wr_omega)]'(by rw [hget1]; exact hk01.2) =
           origV.getD ((recs.getD i []).getD 1 0) 0 := by
         rw [← List.getD_eq_getElem _ 0, hget1]
       have he_eq : origE[(recs.getD i []).getD 2 0 / 3]'hke =
@@ -2121,7 +2121,7 @@ theorem cylEmitDigonCells_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [Assn.list, base, Nat.add_assoc]; ac_rfl
       sep_apply hmerge9
       have hbase9 : base + 9 = outPtr + (cylDigonEncPrefix origV origE m0 recs (i + 1)).1.length := by
-        rw [hlen_s]; omega
+        rw [hlen_s]; wr_omega
       sep_apply (show Assn.free (base + 9) (outFull.length - ((cylDigonEncPrefix origV origE m0 recs i).1.length + 9)) =
           Assn.free (outPtr + (cylDigonEncPrefix origV origE m0 recs (i + 1)).1.length)
             (outFull.length - (cylDigonEncPrefix origV origE m0 recs (i + 1)).1.length) by
@@ -2228,20 +2228,20 @@ theorem cylEmitLoopCells_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((cylEmitLoopCellsSpec w).withCost fun x _ => 210 * x.1.m + 45) := by
   sep_enter ⟨T, ehMark, mPar⟩ with hT hehL htFit hehFit hout h4m hw7
   sep_apply Wram.list_encode_eq tPtr T
-  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by omega
+  have ht2 : tPtr + 1 + 1 = tPtr + 2 := by wr_omega
   rw [ht2]
-  set outFull := (cylLoopCellsEnc T ehMark mPar T.m).1
+  wr_set outFull := (cylLoopCellsEnc T ehMark mPar T.m).1
   have hmono : ∀ a b, a ≤ b → (cylLoopCellsEnc T ehMark mPar a).1.length ≤ (cylLoopCellsEnc T ehMark mPar b).1.length := by
     intro a b hab; induction b with
     | zero =>
-      have h0 : a = 0 := by omega
+      have h0 : a = 0 := by wr_omega
       rw [h0]
     | succ b ih =>
       by_cases hle : a ≤ b
       · refine le_trans (ih hle) ?_
         rw [cylLoopCellsEnc]; dsimp only
-        split_ifs <;> simp only [List.length_append, List.length_cons, List.length_nil] <;> omega
-      · have heq : a = b + 1 := by omega
+        split_ifs <;> simp only [List.length_append, List.length_cons, List.length_nil] <;> wr_omega
+      · have heq : a = b + 1 := by wr_omega
         rw [heq]
   sep_apply (show Assn.free outPtr outFull.length =
       Assn.list outPtr (cylLoopCellsEnc T ehMark mPar 0).1 *
@@ -2261,16 +2261,16 @@ theorem cylEmitLoopCells_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list outPtr (cylLoopCellsEnc T ehMark mPar j).1,
       Assn.free (outPtr + (cylLoopCellsEnc T ehMark mPar j).1.length)
         (outFull.length - (cylLoopCellsEnc T ehMark mPar j).1.length)]⟩
-  · have hle_j : (cylLoopCellsEnc T ehMark mPar j).1.length ≤ outFull.length := hmono j T.m (by omega)
-    have hle_s : (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length ≤ outFull.length := hmono (j + 1) T.m (by omega)
+  · have hle_j : (cylLoopCellsEnc T ehMark mPar j).1.length ≤ outFull.length := hmono j T.m (by wr_omega)
+    have hle_s : (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length ≤ outFull.length := hmono (j + 1) T.m (by wr_omega)
     have hq_le : (cylLoopCellsEnc T ehMark mPar j).2 ≤ j := by
       rw [cylLoopCellsEnc_cnt_eq T ehMark [] mPar j]; exact cylScanLoops_length_le ..
     have htE_len : (edgeCells T.edges).length = T.m + T.m := length_edgeCells _
-    have hget1 : (edgeCells T.edges)[j + j]'(by omega) = (T.edges.getD j (0, 0)).1 :=
+    have hget1 : (edgeCells T.edges)[j + j]'(by wr_omega) = (T.edges.getD j (0, 0)).1 :=
       edgeCells_get_fst_ce hhi
-    have hget2 : (edgeCells T.edges)[j + j + 1]'(by omega) = (T.edges.getD j (0, 0)).2 :=
+    have hget2 : (edgeCells T.edges)[j + j + 1]'(by wr_omega) = (T.edges.getD j (0, 0)).2 :=
       edgeCells_get_snd_ce hhi
-    have hmk_get : ehMark[j]'(by omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by omega)).symm
+    have hmk_get : ehMark[j]'(by wr_omega) = ehMark.getD j 0 := (List.getD_eq_getElem ehMark 0 (by wr_omega)).symm
     sep_step -- mk
     sep_step -- if mk == 0
     · have hmk0 : ehMark.getD j 0 = 0 := by rw [← hmk_get]; exact hcond
@@ -2285,13 +2285,13 @@ theorem cylEmitLoopCells_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [cylLoopCellsEnc]; dsimp only; rw [ite_pos' hmk0, ite_pos' hcond_1]
         have hlen_s : (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length =
             (cylLoopCellsEnc T ehMark mPar j).1.length + 7 := by rw [hstep]; simp
-        set base := outPtr + (cylLoopCellsEnc T ehMark mPar j).1.length
+        wr_set base := outPtr + (cylLoopCellsEnc T ehMark mPar j).1.length
         have hsp7 : Assn.free base (outFull.length - (cylLoopCellsEnc T ehMark mPar j).1.length) =
             (base ↦ 0) * (base + 1 ↦ 0) * (base + 2 ↦ 0) * (base + 3 ↦ 0) * (base + 4 ↦ 0) *
             (base + 5 ↦ 0) * (base + 6 ↦ 0) *
             Assn.free (base + 7) (outFull.length - ((cylLoopCellsEnc T ehMark mPar j).1.length + 7)) := by
           have hrem : outFull.length - (cylLoopCellsEnc T ehMark mPar j).1.length =
-              7 + (outFull.length - ((cylLoopCellsEnc T ehMark mPar j).1.length + 7)) := by omega
+              7 + (outFull.length - ((cylLoopCellsEnc T ehMark mPar j).1.length + 7)) := by wr_omega
           rw [hrem, free_split_ce]
           have h7 : Assn.free base 7 =
               (base ↦ 0) * (base + 1 ↦ 0) * (base + 2 ↦ 0) * (base + 3 ↦ 0) *
@@ -2311,7 +2311,7 @@ theorem cylEmitLoopCells_meets {w : ℕ} {p : Program} {f : ℕ}
           simp only [Assn.list, base, Nat.add_assoc]; ac_rfl
         sep_apply hmerge7
         have hbase7 : base + 7 = outPtr + (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length := by
-          rw [hlen_s]; omega
+          rw [hlen_s]; wr_omega
         sep_apply (show Assn.free (base + 7) (outFull.length - ((cylLoopCellsEnc T ehMark mPar j).1.length + 7)) =
             Assn.free (outPtr + (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length)
               (outFull.length - (cylLoopCellsEnc T ehMark mPar (j + 1)).1.length) by
@@ -2385,16 +2385,16 @@ theorem cylEmitVortexCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       let (A_pad, ehFilt, _) := x
       40 * (A_pad.rim.length + A_pad.insideVerts.length + ehFilt.length) + 180) := by
   sep_enter ⟨A_pad, ehFilt, fIn⟩ with haFit hehFFit hdstFit hfIn hw2
-  set cH : Cell := { ports := A_pad.rim, verts := A_pad.insideVerts, edges := ehFilt, face := fIn }
+  wr_set cH : Cell := { ports := A_pad.rim, verts := A_pad.insideVerts, edges := ehFilt, face := fIn }
   have hcH_enc : cH.encode = encList A_pad.rim ++ encList A_pad.insideVerts ++ (ehFilt.length :: ehFilt) ++ [fIn] := by
     simp [cH, Cell.encode, encList]
   have hcH_len : cH.encode.length =
       (A_pad.rim.length + 1) + (A_pad.insideVerts.length + 1) + 1 + ehFilt.length + 1 := by
-    rw [hcH_enc]; simp [encList]; omega
+    rw [hcH_enc]; simp [encList]; wr_omega
   have hA_len : A_pad.encode.length =
       (A_pad.rim.length + 1) + (A_pad.rimEdges.length + 1) +
       (A_pad.insideVerts.length + 1) + (A_pad.insideEdges.length + 1) := by
-    simp [RimAnswer.encode, encList]; omega
+    simp [RimAnswer.encode, encList]; wr_omega
   have hA_split : Assn.list aPtr A_pad.encode =
       Assn.list aPtr (encList A_pad.rim) *
       Assn.list (aPtr + 1 + A_pad.rim.length) (encList A_pad.rimEdges) *
@@ -2404,11 +2404,11 @@ theorem cylEmitVortexCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     unfold RimAnswer.encode
     rw [Assn.list_append, Assn.list_append, Assn.list_append]
     simp only [List.length_append, encList, List.length_cons]
-    have h1 : aPtr + (A_pad.rim.length + 1) = aPtr + 1 + A_pad.rim.length := by omega
+    have h1 : aPtr + (A_pad.rim.length + 1) = aPtr + 1 + A_pad.rim.length := by wr_omega
     have h2 : aPtr + (A_pad.rim.length + 1 + (A_pad.rimEdges.length + 1)) =
-        aPtr + 1 + A_pad.rim.length + 1 + A_pad.rimEdges.length := by omega
+        aPtr + 1 + A_pad.rim.length + 1 + A_pad.rimEdges.length := by wr_omega
     have h3 : aPtr + (A_pad.rim.length + 1 + (A_pad.rimEdges.length + 1) + (A_pad.insideVerts.length + 1)) =
-        aPtr + 1 + A_pad.rim.length + 1 + A_pad.rimEdges.length + 1 + A_pad.insideVerts.length := by omega
+        aPtr + 1 + A_pad.rim.length + 1 + A_pad.rimEdges.length + 1 + A_pad.insideVerts.length := by wr_omega
     rw [h1, h2, h3]
   obtain ⟨p2, hp2⟩ : ∃ x, x = dst + (A_pad.rim.length + 1) := ⟨_, rfl⟩
   obtain ⟨p3, hp3⟩ : ∃ x, x = p2 + (A_pad.insideVerts.length + 1) := ⟨_, rfl⟩
@@ -2420,7 +2420,7 @@ theorem cylEmitVortexCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.free (p3 + 1) ehFilt.length *
       (p4 ↦ 0) := by
     have hbl : cH.encode.length =
-        (A_pad.rim.length + 1) + ((A_pad.insideVerts.length + 1) + (1 + (ehFilt.length + 1))) := by omega
+        (A_pad.rim.length + 1) + ((A_pad.insideVerts.length + 1) + (1 + (ehFilt.length + 1))) := by wr_omega
     rw [hbl]; repeat rw [free_split_ce]
     repeat rw [free_split_1ce]
     rw [hp2.symm, hp3.symm, show p3 + 1 + ehFilt.length = p4 from hp4.symm]; ac_rfl
@@ -2455,12 +2455,12 @@ theorem cylEmitVortexCell_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       (p4 ↦ fIn) = Assn.list dst cH.encode := by
     rw [hcH_enc]
     simp only [Assn.list, Assn.list_append, List.length_append, List.length_cons, hl_rim, hl_w]
-    rw [hp2.symm, show dst + (A_pad.rim.length + 1 + (A_pad.insideVerts.length + 1)) = p3 by omega,
-      show dst + (A_pad.rim.length + 1 + (A_pad.insideVerts.length + 1) + (ehFilt.length + 1)) = p4 by omega]
+    rw [hp2.symm, show dst + (A_pad.rim.length + 1 + (A_pad.insideVerts.length + 1)) = p3 by wr_omega,
+      show dst + (A_pad.rim.length + 1 + (A_pad.insideVerts.length + 1) + (ehFilt.length + 1)) = p4 by wr_omega]
     ac_rfl
   sep_apply hmerge_cH
   sep_step -- return p + 1
-  rw [hcH_len]; omega
+  rw [hcH_len]; wr_omega
 
 /-- Emit all 2-terminal digons, all 1-terminal monogons, and the trailing `center := 0` word at
 `dst`, returning `dst + d2Out.length + d10Out.length + 1`. -/
@@ -2513,12 +2513,12 @@ theorem cylEmitDigLoop_meets {w : ℕ} {p : Program} {f digP loopP : ℕ}
     (fun (o : Outcome) (_ : Regs) =>
       (cylEmitDigLoopSpec w).post (recs2, origV, origE, T, ehMark, m0, mPar)
         [rp2, recs2.length, ovPtr, oePtr, tPtr, ehPtr, m0, mPar, dst] o.value) = postFn
-  set d2Out := cylDigonCellsEnc origV origE m0 recs2 0
-  set d10Out := (cylLoopCellsEnc T ehMark mPar T.m).1
+  wr_set d2Out := cylDigonCellsEnc origV origE m0 recs2 0
+  wr_set d10Out := (cylLoopCellsEnc T ehMark mPar T.m).1
   have hlen_t : (d2Out ++ d10Out ++ [0]).length = d2Out.length + (d10Out.length + 1) := by
-    simp only [List.length_append, List.length_singleton]; omega
-  have hd2_fit : dst + d2Out.length + 1 < 2 ^ w := by rw [hlen_t] at hdstFit; omega
-  have hd10_fit : dst + d2Out.length + d10Out.length + 1 < 2 ^ w := by rw [hlen_t] at hdstFit; omega
+    simp only [List.length_append, List.length_singleton]; wr_omega
+  have hd2_fit : dst + d2Out.length + 1 < 2 ^ w := by rw [hlen_t] at hdstFit; wr_omega
+  have hd10_fit : dst + d2Out.length + d10Out.length + 1 < 2 ^ w := by rw [hlen_t] at hdstFit; wr_omega
   dsimp only [d2Out, d10Out] at hd2_fit hd10_fit
   sep_apply (show cylDigLoopRoAssn rp2 ovPtr oePtr tPtr ehPtr recs2 origV origE T ehMark =
       Assn.list rp2 recs2.flatten * Assn.list ovPtr origV * Assn.list oePtr origE *
@@ -2539,7 +2539,7 @@ theorem cylEmitDigLoop_meets {w : ℕ} {p : Program} {f digP loopP : ℕ}
   sep_apply (show Assn.list dst d2Out * Assn.list (dst + d2Out.length) d10Out *
       (dst + d2Out.length + d10Out.length ↦ 0) = Assn.list dst (d2Out ++ d10Out ++ [0]) by
     rw [Assn.list_append, Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one, List.length_append]
-    rw [show dst + (d2Out.length + d10Out.length) = dst + d2Out.length + d10Out.length by omega])
+    rw [show dst + (d2Out.length + d10Out.length) = dst + d2Out.length + d10Out.length by wr_omega])
   subst hPost
   sep_step -- return dst + d2 + d10 + 1
 
@@ -2625,14 +2625,14 @@ theorem cylEmitAllCells_meets {w : ℕ} {p : Program} {f vortP digLoopP : ℕ}
         [aPtr, ehFPtr, x.ehFilt.length, x.fIn, rp2, x.recs2.length, ovPtr, oePtr, tPtr, ehPtr,
          x.m0, x.mPar, (cylScanDarts x.recs2 0).length, (cylLoopCellsEnc x.T x.ehMark x.mPar x.T.m).2, cntPtr]
         o.value) = postFn
-  set cH : Cell := Cell.mk x.A_pad.rim x.A_pad.insideVerts x.ehFilt x.fIn
-  set tail := cylDigonCellsEnc x.origV x.origE x.m0 x.recs2 0 ++
+  wr_set cH : Cell := Cell.mk x.A_pad.rim x.A_pad.insideVerts x.ehFilt x.fIn
+  wr_set tail := cylDigonCellsEnc x.origV x.origE x.m0 x.recs2 0 ++
     (cylLoopCellsEnc x.T x.ehMark x.mPar x.T.m).1 ++ [0]
   have hbl : 2 + (cylEmitCellsBody x).length = 1 + (cH.encode.length + tail.length) := by
-    simp [cylEmitCellsBody, cH, tail]; omega
-  have htail_pos : 1 ≤ tail.length := by simp only [tail, List.length_append, List.length_singleton]; omega
-  have hcH_fit : cntPtr + 1 + cH.encode.length + 1 < 2 ^ w := by omega
-  have htail_fit : cntPtr + 1 + cH.encode.length + tail.length + 1 < 2 ^ w := by omega
+    simp [cylEmitCellsBody, cH, tail]; wr_omega
+  have htail_pos : 1 ≤ tail.length := by simp only [tail, List.length_append, List.length_singleton]; wr_omega
+  have hcH_fit : cntPtr + 1 + cH.encode.length + 1 < 2 ^ w := by wr_omega
+  have htail_fit : cntPtr + 1 + cH.encode.length + tail.length + 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.free cntPtr (2 + (cylEmitCellsBody x).length) =
       (cntPtr ↦ 0) * Assn.free (cntPtr + 1) cH.encode.length *
       Assn.free (cntPtr + 1 + cH.encode.length) tail.length by
@@ -2654,7 +2654,7 @@ theorem cylEmitAllCells_meets {w : ℕ} {p : Program} {f vortP digLoopP : ℕ}
     ac_rfl)
   subst hPost
   sep_step -- return endP
-  dsimp only [cH, tail] at hbl; omega
+  dsimp only [cH, tail] at hbl; wr_omega
 
 end
 

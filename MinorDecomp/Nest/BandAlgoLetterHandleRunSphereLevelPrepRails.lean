@@ -32,7 +32,7 @@ private lemma lhRunSphPrepRails_el (x : LhRunSphPrepRailsInput)
     (x.rails0.getD b ⟨[], []⟩).edges.length + 1 = (x.rails0.getD b ⟨[], []⟩).verts.length ∧
     (x.rails1.getD a ⟨[], []⟩).edges.length + 1 = (x.rails1.getD a ⟨[], []⟩).verts.length ∧
     (x.rails1.getD b ⟨[], []⟩).edges.length + 1 = (x.rails1.getD b ⟨[], []⟩).verts.length :=
-  ⟨hEL 0 (by omega), hEL 1 (by omega), hEL 2 (by omega), hEL 3 (by omega)⟩
+  ⟨hEL 0 (by wr_omega), hEL 1 (by wr_omega), hEL 2 (by wr_omega), hEL 3 (by wr_omega)⟩
 
 private lemma lhRunSphPrepRails_used_eq (x : LhRunSphPrepRailsInput) :
     let a := 2 + x.i; let b := 8 * x.n - 3 - x.i
@@ -43,7 +43,7 @@ private lemma lhRunSphPrepRails_used_eq (x : LhRunSphPrepRailsInput) :
       (r2.verts.length + r2.edges.length) + (r3.verts.length + r3.edges.length) := by
   simp only [lhRunSphPrepRailOff, lhRunSphPrepRailsList, List.take, List.map,
     List.sum_cons, List.sum_nil]
-  omega
+  wr_omega
 
 private lemma lhRunSphPrepRails_vptrs_eq (x : LhRunSphPrepRailsInput) (pBuf : ℕ)
     (hEL : ∀ k < 4, ((lhRunSphPrepRailsList x).getD k ⟨[], []⟩).edges.length + 1 =
@@ -59,7 +59,7 @@ private lemma lhRunSphPrepRails_vptrs_eq (x : LhRunSphPrepRailsInput) (pBuf : �
   simp only [lhRunSphPrepRailVPtrs, lhRunSphPrepRailOff, lhRunSphPrepRailsList,
     List.range, List.range.loop, List.map, List.take, List.sum_cons, List.sum_nil,
     List.cons.injEq, and_true]
-  exact ⟨by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma lhRunSphPrepRails_eptrs_eq (x : LhRunSphPrepRailsInput) (pBuf : ℕ)
     (hEL : ∀ k < 4, ((lhRunSphPrepRailsList x).getD k ⟨[], []⟩).edges.length + 1 =
@@ -78,7 +78,7 @@ private lemma lhRunSphPrepRails_eptrs_eq (x : LhRunSphPrepRailsInput) (pBuf : �
     List.range, List.range.loop, List.map, List.take, List.sum_cons, List.sum_nil, List.getD,
     List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
     List.cons.injEq, and_true]
-  exact ⟨by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma lhRunSphPrepRails_lens_eq (x : LhRunSphPrepRailsInput) :
     let a := 2 + x.i; let b := 8 * x.n - 3 - x.i
@@ -121,17 +121,17 @@ private lemma lhRunSphPrepRails_arrE_eq (x : LhRunSphPrepRailsInput) (pBuf : ℕ
   dsimp only [lhRunListArrAssn, lhRunSphPrepRailsList, List.map]
   simp only [hemp, mul_one]
   rw [show pBuf + (x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length =
-        pBuf + (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 by omega,
+        pBuf + (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 by wr_omega,
       show pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
           (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).verts.length =
         pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
-          (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 by omega,
+          (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 by wr_omega,
       show pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 +
           (x.rails1.getD (2 + x.i) ⟨[], []⟩).verts.length =
         pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 +
-          (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 by omega,
+          (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 by wr_omega,
       show pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
@@ -139,7 +139,7 @@ private lemma lhRunSphPrepRails_arrE_eq (x : LhRunSphPrepRailsInput) (pBuf : ℕ
         pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 +
           2 * (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length + 1 +
-          (x.rails1.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 by omega]
+          (x.rails1.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length + 1 by wr_omega]
   ac_rfl
 
 private lemma lhRunSphPrepRails_cost_sum (x : LhRunSphPrepRailsInput) :
@@ -150,7 +150,7 @@ private lemma lhRunSphPrepRails_cost_sum (x : LhRunSphPrepRailsInput) :
              (x.rails1.getD a ⟨[], []⟩).edges.length +
              (x.rails1.getD b ⟨[], []⟩).edges.length) + 1800 := by
   simp only [lhRunSphPrepRailsCost, lhRunSphPrepRailsList, List.map, List.sum_cons, List.sum_nil]
-  omega
+  wr_omega
 
 private lemma lhRun_set4 (v0 v1 v2 v3 : ℕ) :
     (((([0, 0, 0, 0].set 0 v0).set 1 v1).set 2 v2).set 3 v3) = [v0, v1, v2, v3] := rfl
@@ -175,7 +175,7 @@ public theorem lhRunSphPrepRails_meets {w : ℕ} {p : Program} {fn copyTxP : ℕ
   sep_apply (show Assn.free pOut 12 =
       Assn.list pOut [0, 0, 0, 0] * Assn.list (pOut + 4) [0, 0, 0, 0] *
       Assn.list (pOut + 8) [0, 0, 0, 0] by
-    rw [show (12 : ℕ) = 4 + (4 + 4) by omega, lhRunSph_free_peel_rails pOut 4,
+    rw [show (12 : ℕ) = 4 + (4 + 4) by wr_omega, lhRunSph_free_peel_rails pOut 4,
       lhRunSph_free_peel_rails (pOut + 4) 4, ← mul_assoc]; rfl)
   iterate 3 sep_step
   subst_vars
@@ -189,7 +189,7 @@ public theorem lhRunSphPrepRails_meets {w : ℕ} {p : Program} {fn copyTxP : ℕ
         (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length)) =
     Assn.free (pBuf + 2 * (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length + 1)
       (x.cap - ((x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length +
-        (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length)) by congr 1; omega)
+        (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length)) by congr 1; wr_omega)
   -- Call 1
   sep_step from (⟨x.rails0, 8 * x.n - 3 - x.i,
     x.cap - ((x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length +
@@ -208,7 +208,7 @@ public theorem lhRunSphPrepRails_meets {w : ℕ} {p : Program} {fn copyTxP : ℕ
       (x.cap - ((x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length +
         (x.rails0.getD (2 + x.i) ⟨[], []⟩).edges.length) -
        ((x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).verts.length +
-        (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length)) by congr 1; omega)
+        (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length)) by congr 1; wr_omega)
   -- Call 2
   sep_step from (⟨x.rails1, 2 + x.i,
     x.cap - ((x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length +
@@ -235,7 +235,7 @@ public theorem lhRunSphPrepRails_meets {w : ℕ} {p : Program} {fn copyTxP : ℕ
        ((x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).verts.length +
         (x.rails0.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length) -
        ((x.rails1.getD (2 + x.i) ⟨[], []⟩).verts.length +
-        (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length)) by congr 1; omega)
+        (x.rails1.getD (2 + x.i) ⟨[], []⟩).edges.length)) by congr 1; wr_omega)
   -- Call 3
   sep_step from (⟨x.rails1, 8 * x.n - 3 - x.i,
     x.cap - ((x.rails0.getD (2 + x.i) ⟨[], []⟩).verts.length +
@@ -269,9 +269,9 @@ public theorem lhRunSphPrepRails_meets {w : ℕ} {p : Program} {fn copyTxP : ℕ
         (x.rails1.getD (8 * x.n - 3 - x.i) ⟨[], []⟩).edges.length)) =
     Assn.free (pBuf + lhRunSphPrepRailOff (lhRunSphPrepRailsList x) 4)
       (x.cap - lhRunSphPrepRailOff (lhRunSphPrepRailsList x) 4) by
-    rw [hUsedEq]; congr 1 <;> omega)
+    rw [hUsedEq]; congr 1 <;> wr_omega)
   sep_step
-  dsimp only [lhRunCopyTxPathCost] at *; omega
+  dsimp only [lhRunCopyTxPathCost] at *; wr_omega
 
 end PrepRailsProof
 

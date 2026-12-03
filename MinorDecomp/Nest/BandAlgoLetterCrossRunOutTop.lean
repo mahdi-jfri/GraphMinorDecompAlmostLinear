@@ -118,7 +118,7 @@ private lemma csrListOffs_len (xss : List (List ℕ)) :
   simp [csrListOffs]
 
 private lemma csrListOffs_getElem (xss : List (List ℕ)) {k : ℕ} (hk : k ≤ xss.length) :
-    (csrListOffs xss)[k]'(by rw [csrListOffs_len]; omega) = (xss.take k).flatten.length := by
+    (csrListOffs xss)[k]'(by rw [csrListOffs_len]; wr_omega) = (xss.take k).flatten.length := by
   simp only [csrListOffs, List.getElem_ofFn]
 
 private lemma csr_take_succ_len (xss : List (List ℕ)) {k : ℕ} (hk : k < xss.length) :
@@ -136,7 +136,7 @@ private lemma csr_flatten_getElem (xss : List (List ℕ)) {k i : ℕ} (hk : k < 
       have h2 := congrArg (fun l => l.flatten.length) h1
       simp only [List.flatten_append, List.flatten_singleton, List.length_append] at h2
       rw [List.getD_eq_getElem _ _ hk] at hi
-      omega) = (xss.getD k [])[i]'hi := by
+      wr_omega) = (xss.getD k [])[i]'hi := by
   have hsplit : xss.flatten =
       (xss.take k).flatten ++ (xss.getD k []) ++ (xss.drop (k + 1)).flatten := by
     have h1 : xss = xss.take k ++ [xss[k]'hk] ++ xss.drop (k + 1) := by
@@ -147,12 +147,12 @@ private lemma csr_flatten_getElem (xss : List (List ℕ)) {k i : ℕ} (hk : k < 
     rw [List.getD_eq_getElem _ _ hk]
     simp only [List.flatten_append, List.flatten_singleton, List.append_assoc] at h2 ⊢
     exact h2
-  set lhs := (xss.take k).flatten ++ (xss.getD k []) ++ (xss.drop (k + 1)).flatten
+  wr_set lhs := (xss.take k).flatten ++ (xss.getD k []) ++ (xss.drop (k + 1)).flatten
   have hget : lhs[(xss.take k).flatten.length + i]'(by
-      simp only [lhs, List.length_append]; omega) = (xss.getD k [])[i]'hi := by
+      simp only [lhs, List.length_append]; wr_omega) = (xss.getD k [])[i]'hi := by
     simp only [lhs]
-    rw [List.getElem_append_left (by simp only [List.length_append]; omega),
-      List.getElem_append_right (by omega)]
+    rw [List.getElem_append_left (by simp only [List.length_append]; wr_omega),
+      List.getElem_append_right (by wr_omega)]
     simp
   simpa only [hsplit] using hget
 
@@ -160,7 +160,7 @@ private lemma csr_take_le_flatten (xss : List (List ℕ)) (k : ℕ) :
     (xss.take k).flatten.length ≤ xss.flatten.length := by
   have h := congrArg (fun l => l.flatten.length) (List.take_append_drop k xss)
   simp only [List.flatten_append, List.length_append] at h
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1000000 in
 public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -172,29 +172,29 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hSL hs31 hs32 hs35 hs36 hs17 hDL hGL hDLt hGLt
     hpSW hpDVFW hpDVOW hpGFW hpGOW hpLbW hpTDW hpTNW hw4
   dsimp only [lcRunOutTopMasksCost]
-  set top := 3 * x.n + 1
-  set dTop := x.dvs.getD top []
-  set gTop := x.gam.getD top []
-  set gNodes := gTop.map fun f => x.sphLb.getD f 0 - 1
-  have hgetS : ∀ k (hk : k < 75), x.spDesc[k]'(by omega) = x.spDesc.getD k 0 := fun k hk =>
-    (List.getD_eq_getElem _ 0 (by omega)).symm
+  wr_set top := 3 * x.n + 1
+  wr_set dTop := x.dvs.getD top []
+  wr_set gTop := x.gam.getD top []
+  wr_set gNodes := gTop.map fun f => x.sphLb.getD f 0 - 1
+  have hgetS : ∀ k (hk : k < 75), x.spDesc[k]'(by wr_omega) = x.spDesc.getD k 0 := fun k hk =>
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have hDVOlen : (csrListOffs x.dvs).length = 3 * x.n + 3 := by rw [csrListOffs_len, hDL]
   have hGOlen : (csrListOffs x.gam).length = 3 * x.n + 3 := by rw [csrListOffs_len, hGL]
-  have hdLoEq : (csrListOffs x.dvs)[top]'(by omega) =
-      (x.dvs.take top).flatten.length := csrListOffs_getElem x.dvs (by omega)
-  have hdHiEq : (csrListOffs x.dvs)[top + 1]'(by rw [csrListOffs_len]; omega) =
+  have hdLoEq : (csrListOffs x.dvs)[top]'(by wr_omega) =
+      (x.dvs.take top).flatten.length := csrListOffs_getElem x.dvs (by wr_omega)
+  have hdHiEq : (csrListOffs x.dvs)[top + 1]'(by rw [csrListOffs_len]; wr_omega) =
       (x.dvs.take top).flatten.length + dTop.length := by
-    rw [csrListOffs_getElem x.dvs (by omega), csr_take_succ_len x.dvs (by omega)]
-  have hgLoEq : (csrListOffs x.gam)[top]'(by rw [csrListOffs_len]; omega) =
-      (x.gam.take top).flatten.length := csrListOffs_getElem x.gam (by omega)
-  have hgHiEq : (csrListOffs x.gam)[top + 1]'(by rw [csrListOffs_len]; omega) =
+    rw [csrListOffs_getElem x.dvs (by wr_omega), csr_take_succ_len x.dvs (by wr_omega)]
+  have hgLoEq : (csrListOffs x.gam)[top]'(by rw [csrListOffs_len]; wr_omega) =
+      (x.gam.take top).flatten.length := csrListOffs_getElem x.gam (by wr_omega)
+  have hgHiEq : (csrListOffs x.gam)[top + 1]'(by rw [csrListOffs_len]; wr_omega) =
       (x.gam.take top).flatten.length + gTop.length := by
-    rw [csrListOffs_getElem x.gam (by omega), csr_take_succ_len x.gam (by omega)]
+    rw [csrListOffs_getElem x.gam (by wr_omega), csr_take_succ_len x.gam (by wr_omega)]
   have hdHiLe : (x.dvs.take top).flatten.length + dTop.length ≤ x.dvs.flatten.length := by
-    rw [← csr_take_succ_len x.dvs (by omega)]
+    rw [← csr_take_succ_len x.dvs (by wr_omega)]
     exact csr_take_le_flatten x.dvs (top + 1)
   have hgHiLe : (x.gam.take top).flatten.length + gTop.length ≤ x.gam.flatten.length := by
-    rw [← csr_take_succ_len x.gam (by omega)]
+    rw [← csr_take_succ_len x.gam (by wr_omega)]
     exact csr_take_le_flatten x.gam (top + 1)
   -- Zero pTopD
   sep_apply (show Assn.free pTopD x.nVerts = Assn.list pTopD (List.replicate x.nVerts 0) by rfl)
@@ -226,14 +226,14 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
     · sep_step
     · -- Read top, descriptor fields, and dLo/dHi/dLen
       sep_step; obtain rfl : top_1 = top := htop_1
-      sep_step; obtain rfl : pDVF = pDVFlat := Eq.symm (by rw [hpDVFlat, hgetS 31 (by omega), hs31])
-      sep_step; obtain rfl : pDVO = pDVOffs := Eq.symm (by rw [hpDVOffs, hgetS 32 (by omega), hs32])
-      sep_step; obtain rfl : pGF = pGamFlat := Eq.symm (by rw [hpGamFlat, hgetS 35 (by omega), hs35])
-      sep_step; obtain rfl : pGO = pGamOffs := Eq.symm (by rw [hpGamOffs, hgetS 36 (by omega), hs36])
-      sep_step; obtain rfl : pLb = pSphLb := Eq.symm (by rw [hpSphLb, hgetS 17 (by omega), hs17])
+      sep_step; obtain rfl : pDVF = pDVFlat := Eq.symm (by rw [hpDVFlat, hgetS 31 (by wr_omega), hs31])
+      sep_step; obtain rfl : pDVO = pDVOffs := Eq.symm (by rw [hpDVOffs, hgetS 32 (by wr_omega), hs32])
+      sep_step; obtain rfl : pGF = pGamFlat := Eq.symm (by rw [hpGamFlat, hgetS 35 (by wr_omega), hs35])
+      sep_step; obtain rfl : pGO = pGamOffs := Eq.symm (by rw [hpGamOffs, hgetS 36 (by wr_omega), hs36])
+      sep_step; obtain rfl : pLb = pSphLb := Eq.symm (by rw [hpSphLb, hgetS 17 (by wr_omega), hs17])
       sep_step; obtain rfl : dLo = (x.dvs.take top).flatten.length := hdLo.trans hdLoEq
       sep_step; obtain rfl : dHi = (x.dvs.take top).flatten.length + dTop.length := hdHi.trans hdHiEq
-      sep_step; obtain rfl : dLen = dTop.length := by omega
+      sep_step; obtain rfl : dLen = dTop.length := by wr_omega
       -- Mark topDMask
       sep_apply (show Assn.list pTopD (List.replicate x.nVerts 0) =
           Assn.list pTopD (markListMask x.nVerts (dTop.take 0)) by
@@ -251,9 +251,9 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
           Assn.list pLb x.sphLb,
           Assn.list pTopD (markListMask x.nVerts (dTop.take i)),
           Assn.list pTopNode (List.replicate x.nVerts 0)]⟩) with v0
-      · have hi : i < dTop.length := by omega
-        have hvEq : x.dvs.flatten[(x.dvs.take top).flatten.length + i]'(by omega) = dTop[i]'hi :=
-          csr_flatten_getElem x.dvs (by omega) hi
+      · have hi : i < dTop.length := by wr_omega
+        have hvEq : x.dvs.flatten[(x.dvs.take top).flatten.length + i]'(by wr_omega) = dTop[i]'hi :=
+          csr_flatten_getElem x.dvs (by wr_omega) hi
         have hvLt : dTop[i]'hi < x.nVerts := hDLt _ (List.getElem_mem hi)
         have hML : (markListMask x.nVerts (dTop.take i)).length = x.nVerts := by simp [markListMask]
         sep_step
@@ -264,7 +264,7 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
         -- Read gLo/gHi/gLen and mark topNodeMask
         sep_step; obtain rfl : gLo = (x.gam.take top).flatten.length := hgLo.trans hgLoEq
         sep_step; obtain rfl : gHi = (x.gam.take top).flatten.length + gTop.length := hgHi.trans hgHiEq
-        sep_step; obtain rfl : gLen = gTop.length := by omega
+        sep_step; obtain rfl : gLen = gTop.length := by wr_omega
         sep_apply (show Assn.list pTopNode (List.replicate x.nVerts 0) =
             Assn.list pTopNode (markListMask x.nVerts (gNodes.take 0)) by
           simp [lcRunOut_markListMask_zero])
@@ -283,14 +283,14 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
             Assn.list pLb x.sphLb,
             Assn.list pTopD (markListMask x.nVerts dTop),
             Assn.list pTopNode (markListMask x.nVerts (gNodes.take i))]⟩) with ⟨v0, f0, l0⟩
-        · have hi : i < gTop.length := by omega
-          have hfEq : x.gam.flatten[(x.gam.take top).flatten.length + i]'(by omega) = gTop[i]'hi :=
-            csr_flatten_getElem x.gam (by omega) hi
+        · have hi : i < gTop.length := by wr_omega
+          have hfEq : x.gam.flatten[(x.gam.take top).flatten.length + i]'(by wr_omega) = gTop[i]'hi :=
+            csr_flatten_getElem x.gam (by wr_omega) hi
           have ⟨hfLt, hvLt⟩ := hGLt (gTop[i]'hi) (List.getElem_mem hi)
           have hlEq : x.sphLb[gTop[i]'hi]'hfLt = x.sphLb.getD (gTop[i]'hi) 0 :=
             (List.getD_eq_getElem _ 0 hfLt).symm
           have hGNLen : gNodes.length = gTop.length := by simp [gNodes]
-          have hGNGet : gNodes[i]'(by omega) = x.sphLb.getD (gTop[i]'hi) 0 - 1 := by
+          have hGNGet : gNodes[i]'(by wr_omega) = x.sphLb.getD (gTop[i]'hi) 0 - 1 := by
             simp [gNodes]
           have hML : (markListMask x.nVerts (gNodes.take i)).length = x.nVerts := by
             simp [markListMask]
@@ -302,13 +302,13 @@ public theorem lcRunOutTopMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
             sep_step
             rw [hv, ← hGNGet, lcRunOut_markListMask_append_singleton x.nVerts (gNodes.take i)
                 (hGNGet ▸ hvLt),
-              ← List.take_succ_eq_append_getElem (by omega)]
-          · have hzero : (0 : ℕ) = gNodes[i]'(by omega) := by rw [hGNGet]; omega
+              ← List.take_succ_eq_append_getElem (by wr_omega)]
+          · have hzero : (0 : ℕ) = gNodes[i]'(by wr_omega) := by rw [hGNGet]; wr_omega
             sep_step
             sep_step
             rw [hzero,
               lcRunOut_markListMask_append_singleton x.nVerts (gNodes.take i) (hGNGet ▸ hvLt),
-              ← List.take_succ_eq_append_getElem (by omega)]
+              ← List.take_succ_eq_append_getElem (by wr_omega)]
         · rw [show gNodes.take gTop.length = gNodes by
               rw [← show gNodes.length = gTop.length by simp [gNodes], List.take_length]]
           sep_run

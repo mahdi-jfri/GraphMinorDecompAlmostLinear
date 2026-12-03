@@ -57,7 +57,7 @@ private lemma contractLoop_finish {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
   have hv_cap : v < S.capN := lt_of_lt_of_le hv_lt hV.nodeNext_le
   let vNd : S.ActiveNode := ⟨v, hv_cap, hv_act⟩
   have hv_deg2 : 2 ≤ S.activeTree.degree vNd := by
-    by_contra h; have := (hV.leaf_flag vNd).1.mpr (by omega); dsimp only [vNd] at this; omega
+    by_contra h; have := (hV.leaf_flag vNd).1.mpr (by wr_omega); dsimp only [vNd] at this; wr_omega
   have hdll_u := hV.node_dll u hu_cap hu_act
   have hdll_v := hV.node_dll v hv_cap hv_act
   have hhu_e : S.hEdge.getD hu 0 = te := by rcases huv_h with ⟨rfl, _⟩ | ⟨rfl, _⟩; exact hteV.2.2.2.2.2.2.2.1; exact hteV.2.2.2.2.2.2.2.2
@@ -68,7 +68,7 @@ private lemma contractLoop_finish {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
   have hvN_le : vN ≤ S.vNext + S.nSize.getD u 0 := by have := hinv.vN_hi; simp [remWork] at this; exact this
   have hmvd_eq : ∀ h, h ∈ mvd ↔ h ∈ (S.nodeHalfEdges u).erase hu := fun h =>
     ⟨hinv.moved_sub h, fun hm => by by_contra hnm; exact List.not_mem_nil ((hinv.uSlots_sub h).mpr ⟨hm, hnm⟩)⟩
-  have hcapH_le : 2 * S.teNext ≤ 2 * S.capTE := by have := hV.teNext_le; omega
+  have hcapH_le : 2 * S.teNext ≤ 2 * S.capTE := by have := hV.teNext_le; wr_omega
   have hstruct' : S'.StructValid :=
     ⟨by simp [S', hV.len_nActive], hV.len_nIsLeaf, hV.len_nLeafEdge,
      by simp [S', hV.len_nDeg], by simp [S', hV.len_nSize], hnPar_len, hinv.len_nEH,
@@ -77,11 +77,11 @@ private lemma contractLoop_finish {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
      hV.len_aVert, hV.len_aNext,
      by rw [hinv.len_vG, hinv.hg_capV], by rw [hinv.len_eH, hinv.hg_capE],
      by simp [S'], hV.nodeNext_le, hV.teNext_pos, hV.teNext_le,
-     hV.adhNext_pos, hV.adhNext_le, by dsimp only [S']; rw [hinv.hg_capV]; omega, hinv.hg_valid, rfl⟩
+     hV.adhNext_pos, hV.adhNext_le, by dsimp only [S']; rw [hinv.hg_capV]; wr_omega, hinv.hg_valid, rfl⟩
   have hte'_iff : ∀ te', S'.isActiveTE te' ↔ S.isActiveTE te' ∧ te' ≠ te := fun te' => by
     dsimp only [SBDState.isActiveTE, S']
     by_cases heq : te' = te
-    · subst heq; rw [hg_getD_set_self (by have := hte.2.1; have := hV.teNext_le; rw [hV.len_teActive]; omega)]; simp
+    · subst heq; rw [hg_getD_set_self (by have := hte.2.1; have := hV.teNext_le; rw [hV.len_teActive]; wr_omega)]; simp
     · rw [hg_getD_set_ne (Ne.symm heq)]; simp [heq]
   have hhN_te' : ∀ te', S'.isActiveTE te' → ∀ h ∈ [2 * te', 2 * te' + 1],
       S'.hNode.getD h 0 = if S.hNode.getD h 0 = u then v else S.hNode.getD h 0 := by
@@ -130,7 +130,7 @@ private lemma contractLoop_finish {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
       by dsimp only [S']; exact hg_getD_set_self (by rw [hV.len_nSize]; exact hv_cap),
       fun t _ htv => by dsimp only [S']; exact hg_getD_set_ne htv.symm,
       hroot', hnPar_v, hnPar_oth,
-      by dsimp only [S']; exact hg_getD_set_self (by rw [hV.len_teActive]; have := hte.2.1; have := hV.teNext_le; omega),
+      by dsimp only [S']; exact hg_getD_set_self (by rw [hV.len_teActive]; have := hte.2.1; have := hV.teNext_le; wr_omega),
       fun te' hne => by dsimp only [S']; exact hg_getD_set_ne hne.symm,
       fun _ _ => ⟨rfl, rfl⟩, fun _ _ => ⟨rfl, rfl⟩, fun _ _ => rfl, fun _ _ => rfl,
       hhN_te', hnodeHE_oth, ?_, ?_, ?_, ?_, hinv.vG_old, hinv.arena_verts_lt, ?_, ?_⟩
@@ -214,15 +214,15 @@ private lemma contractLoop_finish {G : HGraph ℕ ℕ} {S : SBDState} {te u v hu
         have hinvG := hinv.gM_inv (vG.getD lv₂ 0) (heq ▸ hgx_lt) (h2gm.symm ▸ Nat.succ_pos lv₂)
         rw [h2gm, Nat.add_sub_cancel] at hinvG
         rcases hinvG.2.2 with hhv_m | ⟨_, hnot_v⟩
-        · have := (hV.arena_verts_lt _ hheV.1 lv₂ hhv_m).1; omega
+        · have := (hV.arena_verts_lt _ hheV.1 lv₂ hhv_m).1; wr_omega
         · exact hnot_v lv₁ h1v (by rw [← hinv.vG_old lv₁ (hv_lt_S lv₁ h1v), heq])
       · exfalso; dsimp only [S'] at heq
         have hinvG := hinv.gM_inv (vG.getD lv₁ 0) hgx_lt (h1gm.symm ▸ Nat.succ_pos lv₁)
         rw [h1gm, Nat.add_sub_cancel] at hinvG
         rcases hinvG.2.2 with hhv_m | ⟨_, hnot_v⟩
-        · have := (hV.arena_verts_lt _ hheV.1 lv₁ hhv_m).1; omega
+        · have := (hV.arena_verts_lt _ hheV.1 lv₁ hhv_m).1; wr_omega
         · exact hnot_v lv₂ h2v (by rw [← hinv.vG_old lv₂ (hv_lt_S lv₂ h2v), ← heq])
-      · dsimp only [S'] at heq; rw [heq] at h1gm; omega
+      · dsimp only [S'] at heq; rw [heq] at h1gm; wr_omega
   exact ⟨hIC, (isContractedState_valid hVA hIC hu_int hv_int).choose_spec.choose_spec.choose_spec.2.2.1⟩
 
 set_option maxHeartbeats 800000 in
@@ -251,8 +251,8 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
   have hv_cap : v < S.capN := lt_of_lt_of_le hv_lt hV.nodeNext_le
   let uN : S.ActiveNode := ⟨u, hu_cap, hu_act⟩
   let vN_node : S.ActiveNode := ⟨v, hv_cap, hv_act⟩
-  have hu_deg2 : 2 ≤ S.activeTree.degree uN := by by_contra h; have := (hV.leaf_flag uN).1.mpr (by omega); dsimp only [uN] at this; omega
-  have hv_deg2 : 2 ≤ S.activeTree.degree vN_node := by by_contra h; have := (hV.leaf_flag vN_node).1.mpr (by omega); dsimp only [vN_node] at this; omega
+  have hu_deg2 : 2 ≤ S.activeTree.degree uN := by by_contra h; have := (hV.leaf_flag uN).1.mpr (by wr_omega); dsimp only [uN] at this; wr_omega
+  have hv_deg2 : 2 ≤ S.activeTree.degree vN_node := by by_contra h; have := (hV.leaf_flag vN_node).1.mpr (by wr_omega); dsimp only [vN_node] at this; wr_omega
   have hhu_e : S.hEdge.getD hu 0 = te := by rcases huv_h with ⟨rfl, _⟩ | ⟨rfl, _⟩; exact hteV.2.2.2.2.2.2.2.1; exact hteV.2.2.2.2.2.2.2.2
   have hhv_e : S.hEdge.getD hv 0 = te := by rcases huv_h with ⟨_, rfl⟩ | ⟨_, rfl⟩; exact hteV.2.2.2.2.2.2.2.2; exact hteV.2.2.2.2.2.2.2.1
   have hdll_u := hV.node_dll u hu_cap hu_act
@@ -263,12 +263,12 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
     ⟨⟨by rw [hhv_e]; exact hte, by rcases huv_h with ⟨_, rfl⟩ | ⟨_, rfl⟩ <;> [exact Or.inr (by rw [hhv_e]); exact Or.inl (by rw [hhv_e])]⟩, hhv_n⟩
   have hhu_not_v : hu ∉ S.nodeHalfEdges v := fun hm => huv_ne (hhu_n.symm.trans ((hdll_v.2.2.1 hu).mp hm).2)
   have hhv_not_u : hv ∉ S.nodeHalfEdges u := fun hm => huv_ne (((hdll_u.2.2.1 hv).mp hm).2.symm.trans hhv_n)
-  have hhu_ltH : hu < 2 * S.capTE := by have := hte.2.1; have := hV.teNext_le; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
-  have hhv_ltH : hv < 2 * S.capTE := by have := hte.2.1; have := hV.teNext_le; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+  have hhu_ltH : hu < 2 * S.capTE := by have := hte.2.1; have := hV.teNext_le; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
+  have hhv_ltH : hv < 2 * S.capTE := by have := hte.2.1; have := hV.teNext_le; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
   have hheU := hV.arena_edge_of_half uN hu_deg2 hu hhu_in
   have hheV := hV.arena_edge_of_half vN_node hv_deg2 hv hhv_in
   have hheUV_ne : S.hTorsoE.getD hu 0 ≠ S.hTorsoE.getD hv 0 := fun heq => by
-    have h1 := hheU.2.1; rw [heq, hheV.2.1] at h1; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+    have h1 := hheU.2.1; rw [heq, hheV.2.1] at h1; rcases huv_h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
   have hcard_heU : (S.hg.toHGraph.inc (S.hTorsoE.getD hu 0)).card = S.teAdhLen.getD te 0 := by
     rw [SBDState.arena_inc_card_eq_adhLen hV hu_deg2 hhu_in, hhu_e]
   have hcard_heV : (S.hg.toHGraph.inc (S.hTorsoE.getD hv 0)).card = S.teAdhLen.getD te 0 := by
@@ -292,8 +292,8 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
       rw [hcongr]; clear hcongr hsum_er hszu
       induction (S.nodeHalfEdges u) with
       | nil => simp
-      | cons x xs ih => simp [List.map_cons, List.sum_cons]; omega
-    omega
+      | cons x xs ih => simp [List.map_cons, List.sum_cons]; wr_omega
+    wr_omega
   have hlen_nA := hV.len_nActive; have hlen_nD := hV.len_nDeg; have hlen_nS := hV.len_nSize
   have hlen_nP := hV.len_nParEdge; have hlen_nEH := hV.len_nEdgeHead
   have hlen_teA := hV.len_teActive; have hlen_teL := hV.len_teAdhLen
@@ -315,8 +315,8 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
   have hH5 := hAddrs.hdrP; have hTE_a := hAddrs.hTorsoEP
   sep_step
   sep_apply (sbd_list_five_eq L.hdrP S.nodeNext S.teNext S.adhNext S.vNext S.root).symm
-  have hheU_g : S.hTorsoE[hu]'(by omega) = S.hTorsoE.getD hu 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-  have hheV_g : S.hTorsoE[hv]'(by omega) = S.hTorsoE.getD hv 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hheU_g : S.hTorsoE[hu]'(by wr_omega) = S.hTorsoE.getD hu 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+  have hheV_g : S.hTorsoE[hv]'(by wr_omega) = S.hTorsoE.getD hv 0 := by rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_step; rw [hheU_g] at hheU_1; subst hheU_1
   sep_step; rw [hheV_g] at hheV_1; subst hheV_1
   clear hH5 hTE_a hheU_g hheV_g
@@ -328,7 +328,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
     hV.arena_vGlob_inj vN_node hv_deg2 lv₁ (HGraph.mem_edgeVerts.mpr ⟨_, List.mem_toFinset.mpr (List.mem_map.mpr ⟨hv, hhv_in, rfl⟩), h1⟩)
       lv₂ (HGraph.mem_edgeVerts.mpr ⟨_, List.mem_toFinset.mpr (List.mem_map.mpr ⟨hv, hhv_in, rfl⟩), h2⟩)
   have hmk_lvW : ∀ lv ∈ S.hg.toHGraph.inc (S.hTorsoE.getD hv 0), lv + 1 < 2 ^ w := fun lv hlv => by
-    have := (hV.arena_verts_lt _ hheV.1 lv hlv).1; omega
+    have := (hV.arena_verts_lt _ hheV.1 lv hlv).1; wr_omega
   have hmk1 := hAddrs.hgDescP; have hmk2 := hAddrs.hgEIncHeadP; have hmk3 := hAddrs.hgIncVP
   have hmk4 := hAddrs.hgEiNextP; have hmk5 := hAddrs.vGlobP; have hmk6 := hAddrs.gMarkP
   have hhg_V := hV.hg_valid
@@ -337,7 +337,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
   sep_step from (L.hgL, S.hg, S.vGlob, S.gMark, touched, S.hTorsoE.getD hv 0, 0)
   clear hmk_vgB hmk_vgInj hmk_lvW hmk1 hmk2 hmk3 hmk4 hmk5 hmk6
   -- Unlink `hu` and `hv`
-  have hcapH_le : 2 * S.teNext ≤ 2 * S.capTE := by have := hV.teNext_le; omega
+  have hcapH_le : 2 * S.teNext ≤ 2 * S.capTE := by have := hV.teNext_le; wr_omega
   have huA1 := hAddrs.nEdgeHeadP; have huA2 := hAddrs.hNodeP; have huA3 := hAddrs.hPrevP; have huA4 := hAddrs.hNextP
   have hdll_u0 : ValidDLL (S.nEdgeHead.getD (S.hNode.getD hu 0) 0) S.hPrev S.hNext (2 * S.teNext) (S.nodeHalfEdges u) := by
     rw [hhu_n]; exact hdll_u.1
@@ -405,14 +405,14 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
       rw [hhg0_inc0 e' h2, hhg0a_inc e' h1]
     have hv_dll0 : ValidDLL (nEdgeHead'_1.getD v 0) hPrev'_1 hNext'_1 (2 * S.teNext) ((S.nodeHalfEdges v).erase hv) := by
       have h0 := ‹ValidDLL (nEdgeHead'_1.getD (S.hNode.getD hv 0) 0) hPrev'_1 hNext'_1 (2 * S.teNext) ((S.nodeHalfEdges v).erase hv)›; rwa [hhv_n] at h0
-    refine ⟨by omega, hlen_hN, by omega, by omega, hlen_hTE, hlen_vG, hlen_eH, by omega, by omega,
-      hhg0_V, by omega, by omega, by omega,
+    refine ⟨by wr_omega, hlen_hN, by wr_omega, by wr_omega, hlen_hTE, hlen_vG, hlen_eH, by wr_omega, by wr_omega,
+      hhg0_V, by wr_omega, by wr_omega, by wr_omega,
       by rw [hfDelV.2.2.2.1, hfDelU.2.2.2.1]; simp,
-      by rw [hfDelV.2.2.2.2.1, hfDelU.2.2.2.2.1]; omega,
-      by rw [hfDelV.2.2.2.2.2.1, hfDelU.2.2.2.2.2.1]; omega,
+      by rw [hfDelV.2.2.2.2.1, hfDelU.2.2.2.2.1]; wr_omega,
+      by rw [hfDelV.2.2.2.2.2.1, hfDelU.2.2.2.2.2.1]; wr_omega,
       le_trans hfDelV.2.2.2.2.2.2.2.1 hfDelU.2.2.2.2.2.2.2.1,
-      fun lv hlv => by simp only [List.length_nil, Nat.add_zero]; exact le_trans (hfDelV.2.2.2.2.2.2.2.2 lv (by omega)) (hfDelU.2.2.2.2.2.2.2.2 lv hlv),
-      le_refl _, by omega, by rw [hcard_heV]; omega,
+      fun lv hlv => by simp only [List.length_nil, Nat.add_zero]; exact le_trans (hfDelV.2.2.2.2.2.2.2.2 lv (by wr_omega)) (hfDelU.2.2.2.2.2.2.2.2 lv hlv),
+      le_refl _, by wr_omega, by rw [hcard_heV]; wr_omega,
       hdll_u2, hv_dll0,
       fun t htu htv => by
         rw [‹∀ t' ≠ S.hNode.getD hv 0, nEdgeHead'_1.getD t' 0 = nEdgeHead'.getD t' 0› t (by rw [hhv_n]; exact htv),
@@ -424,7 +424,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
       fun h => by simp, fun _ h => (List.not_mem_nil h).elim, List.nodup_nil,
       by rw [List.length_erase_of_mem hhu_in, List.length_nil, hdll_u.2.1]
          have : 1 ≤ S.nDeg.getD u 0 := by rw [← hdll_u.2.1]; exact Nat.succ_le_of_lt (List.length_pos_of_mem hhu_in)
-         omega,
+         wr_omega,
       fun h => by simp, fun _ h => (List.not_mem_nil h).elim, fun _ _ => rfl, fun _ _ => rfl,
       ?_, ?_, ?_, ?_, fun _ _ => rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro h hh
@@ -436,7 +436,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
       exact ⟨by rw [hhg0_edges, Finset.mem_erase, Finset.mem_erase]; exact ⟨hneV, hneU, h1.1⟩, h1.2.1, hhg0_inc _ hneU hneV⟩
     · intro t ht ha hl htu htv h hh
       let tN : S.ActiveNode := ⟨t, ht, ha⟩
-      have htdeg : 2 ≤ S.activeTree.degree tN := by by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by omega); dsimp only [tN] at this; omega
+      have htdeg : 2 ≤ S.activeTree.degree tN := by by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by wr_omega); dsimp only [tN] at this; wr_omega
       have h1 := hV.arena_edge_of_half tN htdeg h hh
       have hneU : S.hTorsoE.getD h 0 ≠ S.hTorsoE.getD hu 0 := fun heq => htu (by have ha1 := h1.2.1; rw [heq, hheU.2.1] at ha1; exact ((((hV.node_dll t ht ha).2.2.1 h).mp hh).2.symm.trans (ha1 ▸ hhu_n)))
       have hneV : S.hTorsoE.getD h 0 ≠ S.hTorsoE.getD hv 0 := fun heq => htv (by have ha1 := h1.2.1; rw [heq, hheV.2.1] at ha1; exact ((((hV.node_dll t ht ha).2.2.1 h).mp hh).2.symm.trans (ha1 ▸ hhv_n)))
@@ -457,7 +457,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
       · by_cases hxu : x.1 = u
         · right; left; rw [hxu] at hmem; exact ⟨(List.Nodup.mem_erase_iff hdll_u.1.nodup).mpr ⟨fun h => hneU (by rw [← hteq, h]), hmem⟩, hteq⟩
         · right; right
-          have hxl0 : S.nIsLeaf.getD x.1 0 = 0 := by rcases (hV.leaf_flag x).2 with h0 | h1; exact h0; have := (hV.leaf_flag x).1.mp h1; omega
+          have hxl0 : S.nIsLeaf.getD x.1 0 = 0 := by rcases (hV.leaf_flag x).2 with h0 | h1; exact h0; have := (hV.leaf_flag x).1.mp h1; wr_omega
           exact ⟨x.1, x.2.1, x.2.2, hxl0, hxu, hxv, hmem, hteq⟩
     · intro he hhe lv hlv
       rw [hhg0_edges, Finset.mem_erase, Finset.mem_erase] at hhe
@@ -476,7 +476,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
         intro hall
         have h0 := ‹∀ gx, (∀ lv ∈ S.hg.toHGraph.inc (S.hTorsoE.getD hv 0), S.vGlob.getD lv 0 ≠ gx) → _› gx hall
         have hz : S.gMark.getD gx 0 = 0 := by rw [hV.gMark_zero, List.getD_eq_getElem?_getD, List.getElem?_replicate, ite_eq_left hgx]; rfl
-        rw [hz] at h0; omega
+        rw [hz] at h0; wr_omega
       push Not at hnot_all
       obtain ⟨lv, hlv_in, hlv_gx⟩ := hnot_all
       have hmk1 := ‹∀ lv ∈ S.hg.toHGraph.inc (S.hTorsoE.getD hv 0), gMark'.getD (S.vGlob.getD lv 0) 0 = lv + 1› lv hlv_in
@@ -560,7 +560,7 @@ theorem sbdContractInto_meets {w : ℕ} {p : Program}
     (by dsimp only [nPar']; split_ifs <;> simp [hlen_nP])
     (by dsimp only [nPar']; split_ifs <;> first | exact hg_getD_set_self (hlen_nP.symm ▸ hv_cap) | rfl)
     (fun t _ htv => by dsimp only [nPar']; split_ifs <;> first | exact hg_getD_set_ne htv.symm | rfl)
-  set S' : SBDState :=
+  wr_set S' : SBDState :=
     { capN := S.capN, capTE := S.capTE, capA := S.capA, capVG := S.capVG
       nodeNext := S.nodeNext, teNext := S.teNext, adhNext := S.adhNext, vNext := vN', root := root'
       nActive := S.nActive.set u 0, nIsLeaf := S.nIsLeaf, nLeafEdge := S.nLeafEdge

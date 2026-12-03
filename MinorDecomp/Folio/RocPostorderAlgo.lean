@@ -66,7 +66,7 @@ private lemma rocSuperAdd_bddAbove (T : ℕ → ℕ) (S : ℕ) :
       simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, Nat.one_mul]
       have ha := hstep a List.mem_cons_self
       have htl := ih fun x hx => hstep x (List.mem_cons_of_mem _ hx)
-      omega
+      wr_omega
   exact le_trans h1 (Nat.mul_le_mul_right _ hlen)
 
 theorem le_rocSuperAdd (T : ℕ → ℕ) {ns : List ℕ} {S : ℕ}
@@ -82,7 +82,7 @@ theorem almostLinear_rocSuperAdd {α : Type*} [Primcodable α] {T : α → ℕ �
     fun p S k => ?_⟩
   have hne : ({ v : ℕ | ∃ ns : List ℕ, ns.sum ≤ S ∧ ns.length ≤ S ∧ v = (ns.map (T p)).sum }).Nonempty :=
     ⟨0, [], by simp, by simp, by simp⟩
-  set B : ℝ := ((3 * C p k : ℕ) : ℝ) * ((S : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
+  wr_set B : ℝ := ((3 * C p k : ℕ) : ℝ) * ((S : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1))
   have hle_floor : rocSuperAdd (T p) S ≤ Nat.floor B := by
     apply csSup_le hne
     rintro v ⟨ns, hsum, hlen, rfl⟩
@@ -134,7 +134,7 @@ private lemma comp_pa_pair_fst_snd1 {f : ℕ × ℕ → ℕ} (hf : Computable f)
 
 private lemma comp_pa_d' : Computable (fun x : ℕ × ℕ × ℕ => rowsOrCliqueD' x.2.2 x.1) := by
   have heq : (fun x : ℕ × ℕ × ℕ => rowsOrCliqueD' x.2.2 x.1) =
-      fun x => x.2.2 + (x.1 - x.2.2) := by funext x; unfold rowsOrCliqueD'; omega
+      fun x => x.2.2 + (x.1 - x.2.2) := by funext x; unfold rowsOrCliqueD'; wr_omega
   rw [heq]
   have hfst : Computable (fun x : ℕ × ℕ × ℕ => x.1) := Computable.fst
   have hd : Computable (fun x : ℕ × ℕ × ℕ => x.2.2) := Computable.snd.comp Computable.snd
@@ -217,9 +217,9 @@ theorem almostLinear_rocTBagMono {eBound : ℕ × ℕ → ℕ}
       comp_pa_m.comp Computable.fst
     exact pa_comp_pair_id (f := fun x n => ((List.range n).map fun s => g (x, s)).sum) hsum hm_pair
   refine ⟨C_sum, hC_sum, fun p N k => ?_⟩
-  set d' := rowsOrCliqueD' p.2.2 p.1
-  set m := rowsOrCliqueM p.1 p.2.1
-  set eMax := rocEMaxOf eBound m d'
+  wr_set d' := rowsOrCliqueD' p.2.2 p.1
+  wr_set m := rowsOrCliqueM p.1 p.2.1
+  wr_set eMax := rocEMaxOf eBound m d'
   have h1 : ∀ n ∈ Finset.range (N + 1),
       (rocTBagMax eBound T_bag p n : ℝ) ≤ (C_sum p k : ℝ) * ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
     intro n hn
@@ -298,7 +298,7 @@ theorem rocPostRemBud_step (eBound C_tg : ℕ × ℕ → ℕ) (T_bag : ℕ × �
       rocPostRemBud eBound C_tg T_bag out h d (idx + 1) := by
   have hlen : (postorderList out.D.k out.dist).length = out.D.k :=
     postorderList_length (Fin.pos out.r) out.dist
-  have hidx' : idx < (postorderList out.D.k out.dist).length := by omega
+  have hidx' : idx < (postorderList out.D.k out.dist).length := by wr_omega
   unfold rocPostRemBud
   rw [List.drop_eq_getElem_cons hidx', List.map_cons, List.sum_cons,
     List.getD_eq_getElem _ _ hidx']
@@ -309,7 +309,7 @@ theorem rocPostRemBud_end (eBound C_tg : ℕ × ℕ → ℕ) (T_bag : ℕ × ℕ
   have hlen : (postorderList out.D.k out.dist).length = out.D.k :=
     postorderList_length (Fin.pos out.r) out.dist
   unfold rocPostRemBud
-  rw [List.drop_eq_nil_of_le (by omega)]; simp
+  rw [List.drop_eq_nil_of_le (by wr_omega)]; simp
 
 /-- Total postorder loop budget as a pure function of `(h, a, d)` and `G.size`, independent of the
 tree decomposition `D`. -/
@@ -409,27 +409,27 @@ private lemma rocStaticBagBud_le_500 (m ctg tb bL oL sL dg tS jB : ℕ)
      ctg * (tb + m * m + 1) + 300) + 600 ≤
       (ctg + 250) * tb +
       (500 * (ctg + 1) * (m * m + m + 1) + 1200) * (bL + oL + dg + jB + 1) := by
-  have h1 : tS ≤ (m * m + m + 1) * dg := by nlinarith
+  have h1 : tS ≤ (m * m + m + 1) * dg := by wr_nlinarith
   have h2 : ctg * (tb + m * m + 1) = ctg * tb + ctg * (m * m + 1) := by ring
-  have h3 : ctg * (m * m + 1) ≤ (ctg + 1) * (m * m + m + 1) := by nlinarith
-  have h5 : m * m ≤ (ctg + 1) * (m * m + m + 1) := by nlinarith
-  have h6 : m ≤ (ctg + 1) * (m * m + m + 1) := by nlinarith
-  have h7 : 3 ≤ (ctg + 1) * (m * m + m + 1) := by nlinarith
+  have h3 : ctg * (m * m + 1) ≤ (ctg + 1) * (m * m + m + 1) := by wr_nlinarith
+  have h5 : m * m ≤ (ctg + 1) * (m * m + m + 1) := by wr_nlinarith
+  have h6 : m ≤ (ctg + 1) * (m * m + m + 1) := by wr_nlinarith
+  have h7 : 3 ≤ (ctg + 1) * (m * m + m + 1) := by wr_nlinarith
   have ht : (ctg + 250) * tb = ctg * tb + 250 * tb := by ring
   have hu : (500 * (ctg + 1) * (m * m + m + 1) + 1200) * (bL + oL + dg + jB + 1) =
       500 * ((ctg + 1) * (m * m + m + 1) * bL) + 500 * ((ctg + 1) * (m * m + m + 1) * oL) +
       500 * ((ctg + 1) * (m * m + m + 1) * dg) + 500 * ((ctg + 1) * (m * m + m + 1) * jB) +
       500 * ((ctg + 1) * (m * m + m + 1)) + 1200 * (bL + oL + dg + jB + 1) := by ring
-  have h9 : (m * m + m + 1) * dg ≤ (ctg + 1) * (m * m + m + 1) * dg := by nlinarith
-  omega
+  have h9 : (m * m + m + 1) * dg ≤ (ctg + 1) * (m * m + m + 1) * dg := by wr_nlinarith
+  wr_omega
 
 private lemma rocLoopLinCmp (ctg m S L Gsize Gn k : ℕ)
     (h4 : 1 ≤ m) (hGn : Gn ≤ Gsize) (hk : k ≤ L) :
     (500 * (ctg + 1) * (m * m + m + 1) + 1200) * (3 * (S + L + Gsize)) +
       Gn + 2 * k + 200 * k + 500 ≤
       (3000 * (ctg + 1) * (m * m + m + 1) + 5000) * (S + L + Gsize + 1) + 5000 := by
-  have h1 : 1 ≤ (ctg + 1) * (m * m + m + 1) := by nlinarith
-  nlinarith
+  have h1 : 1 ≤ (ctg + 1) * (m * m + m + 1) := by wr_nlinarith
+  wr_nlinarith
 
 theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
     {eBound C_tg : ℕ × ℕ → ℕ} {T_bag : ℕ × ℕ × ℕ × ℕ × ℕ → ℕ → ℕ}
@@ -525,12 +525,12 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
       | succ n ih =>
         simp only [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
           List.sum_singleton, rocBagJBound, Nat.add_mul] at ih ⊢
-        omega
+        wr_omega
     rw [h1, hsum_B, hsum_OE, hsum_C]
-    have hGm : G.m ≤ G.size := by unfold Graph.size; omega
+    have hGm : G.m ≤ G.size := by unfold Graph.size; wr_omega
     have hmul : (out.D.k - 1) * (eMax + eMax * eMax) ≤ L * (eMax + eMax * eMax + 1) :=
-      Nat.mul_le_mul (by omega) (by omega)
-    dsimp only [S]; omega
+      Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    dsimp only [S]; wr_omega
   -- Apply `le_rocSuperAdd` to the `T_bag` sum
   have hTsum_le : ((List.range out.D.k).map fun u =>
         rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax u)).sum ≤
@@ -544,11 +544,11 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
     apply le_rocSuperAdd
     · exact hsum_JB
     · simp only [List.length_map, List.length_range]
-      dsimp only [S]; omega
+      dsimp only [S]; wr_omega
   rw [hrem0]
   unfold rocPostLoopBud; dsimp only
-  have hGn : G.n ≤ G.size := by unfold Graph.size; omega
-  have hGm : G.m ≤ G.size := by unfold Graph.size; omega
+  have hGn : G.n ≤ G.size := by unfold Graph.size; wr_omega
+  have hGm : G.m ≤ G.size := by unfold Graph.size; wr_omega
   have h1 : (ctg + 250) * ((List.range out.D.k).map fun u =>
         rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax u)).sum ≤
       (ctg + 250) * rocSuperAdd (rocTBagMono eBound T_bag (h, X.length, d)) S :=
@@ -565,18 +565,18 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
     have htot : start (fun i => sf ((childrenFun out.par out.r.1 out.D.k u).getD i 0))
         (childrenFun out.par out.r.1 out.D.k u).length ≤
         (childrenFun out.par out.r.1 out.D.k u).length * m := by
-      set C := childrenFun out.par out.r.1 out.D.k u
+      wr_set C := childrenFun out.par out.r.1 out.D.k u
       suffices ∀ j ≤ C.length, start (fun i => sf (C.getD i 0)) j ≤ j * m from this C.length le_rfl
       intro j hj; induction j with
       | zero => simp [start]
       | succ j ih =>
         rw [start_succ, Nat.add_mul, Nat.one_mul]
         have hcm : C.getD j 0 ∈ C := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have hc_lt : C.getD j 0 < out.D.k := (mem_childrenFun_iff.mp hcm).1
         have hsc : (sf (C.getD j 0)).length < m :=
           sepFun_length_lt out.hLean out.r out.hpar out.hhigh_lean hXnd hXm out.hBnd ⟨_, hc_lt⟩
-        have := ih (by omega); omega
+        have := ih (by wr_omega); wr_omega
     unfold rocBagBudAt rocStaticBagBud rocBagAssembleStageTailSpace rocBagAllocChSpace
       rocBagAssembleStageCost rocBagAllocChCost rocSumChildSepLensCost
       rocCopyChildSepsCost rocComputeChBasesCost rocAssembleBagCost
@@ -589,7 +589,7 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
       (start (fun i => sf ((childrenFun out.par out.r.1 out.D.k u).getD i 0))
         (childrenFun out.par out.r.1 out.D.k u).length)
       (rocBagJBound out eMax u)
-      (one_le_rowsOrCliqueM h X.length) (by omega) htot
+      (one_le_rowsOrCliqueM h X.length) (by wr_omega) htot
   have hsum_all' :
       ((List.range out.D.k).map (rocBagBudAt eBound C_tg T_bag out h d)).sum ≤
         (ctg + 250) * ((List.range out.D.k).map fun u =>
@@ -612,8 +612,8 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
     | succ n ih =>
       simp only [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
         List.sum_singleton]
-      have h1' := ih (by omega); have h2' := hper' n (by omega)
-      set A := 500 * (ctg + 1) * (m * m + m + 1) + 1200
+      have h1' := ih (by wr_omega); have h2' := hper' n (by wr_omega)
+      wr_set A := 500 * (ctg + 1) * (m * m + m + 1) + 1200
       have hm1 : (ctg + 250) * (((List.range n).map fun u =>
             rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax u)).sum +
             rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax n)) =
@@ -633,15 +633,15 @@ theorem rocPostRemBud_zero_le_loopBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
             ((List.range n).map (rocBagJBound out eMax)).sum + n) +
           A * ((bagFun out.D n).length + (ownedEdgeIdsFun G out.dist out.high n).length +
             (childrenFun out.par out.r.1 out.D.k n).length + rocBagJBound out eMax n + 1) := by ring
-      rw [hm1, hm2]; omega
+      rw [hm1, hm2]; wr_omega
   have htot_le : totalBagSize out.D + G.m + (out.D.k - 1) +
       ((List.range out.D.k).map (rocBagJBound out eMax)).sum + out.D.k ≤
-      3 * (S + L + G.size) := by omega
+      3 * (S + L + G.size) := by wr_omega
   have hlin_cmp := rocLoopLinCmp ctg m S L G.size G.n out.D.k
     (one_le_rowsOrCliqueM h X.length) hGn hk_le'
   have h2 := Nat.mul_le_mul_left (500 * (ctg + 1) * (m * m + m + 1) + 1200) htot_le
   dsimp only [S, L, ctg, m, d', eMax] at h1 h2 hlin_cmp hsum_all' ⊢
-  omega
+  wr_omega
 
 /-! ## Section 2: Bag records, `BagAssemblyView`, and postorder heap algebra -/
 
@@ -649,12 +649,12 @@ private lemma block_merge_pa {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     Assn.block a (b - a) * Assn.block b (c - b) = Assn.block a (c - a) := by
   have h1 : Assn.block a (b - a) * Assn.block (a + (b - a)) (c - b) =
       Assn.block a ((b - a) + (c - b)) := (Assn.block_add a (b - a) (c - b)).symm
-  rw [show a + (b - a) = b by omega, show (b - a) + (c - b) = c - a by omega] at h1
+  rw [show a + (b - a) = b by wr_omega, show (b - a) + (c - b) = c - a by wr_omega] at h1
   exact h1
 
 private lemma list_le_block_sub_pa {a b : ℕ} {l : List ℕ} (hl : a + l.length = b) :
     Assn.list a l ≤ Assn.block a (b - a) :=
-  Assn.list_le_block (by omega)
+  Assn.list_le_block (by wr_omega)
 
 private lemma pure_eq_one_pa {P : Prop} (h : P) : (⌜P⌝ : Assn) = 1 := by
   rw [show P = True from propext (iff_true_intro h), Assn.pure_true]
@@ -793,31 +793,31 @@ theorem rocBagCoreAssn_to_block {G : Graph} {X : List ℕ} {m : ℕ}
     rocBagCoreAssn G out u rec *
       (if u = out.r.1 then (1 : Assn) else Assn.list rec.hPtr rec.H.encode) ≤
       Assn.block rec.bagStart (rec.hpEnd - rec.bagStart) := by
-  set B := bagFun out.D u
-  set OE := ownedEdgeIdsFun G out.dist out.high u
-  set sf := sepFun X out.r.1 out.high (bagFun out.D)
-  set S := sf u
-  set C := childrenFun out.par out.r.1 out.D.k u
-  set chSeps := C.map sf
-  set totSc := start (fun i => sf (C.getD i 0)) C.length
-  set J := rocAssembledGraph G B OE chSeps rec.chGraphs
-  set descPtr := rec.bagStart + S.length
-  set scOff := descPtr + 13
-  set scVal := scOff + C.length + 1
-  set basePtr := scVal + totSc
-  set chGPtrArr := basePtr + C.length
-  set st2 := chGPtrArr + C.length
-  set sRenPtr := st2 + 2
-  set jPtr := sRenPtr + S.length
+  wr_set B := bagFun out.D u
+  wr_set OE := ownedEdgeIdsFun G out.dist out.high u
+  wr_set sf := sepFun X out.r.1 out.high (bagFun out.D)
+  wr_set S := sf u
+  wr_set C := childrenFun out.par out.r.1 out.D.k u
+  wr_set chSeps := C.map sf
+  wr_set totSc := start (fun i => sf (C.getD i 0)) C.length
+  wr_set J := rocAssembledGraph G B OE chSeps rec.chGraphs
+  wr_set descPtr := rec.bagStart + S.length
+  wr_set scOff := descPtr + 13
+  wr_set scVal := scOff + C.length + 1
+  wr_set basePtr := scVal + totSc
+  wr_set chGPtrArr := basePtr + C.length
+  wr_set st2 := chGPtrArr + C.length
+  wr_set sRenPtr := st2 + 2
+  wr_set jPtr := sRenPtr + S.length
   have hscStart : start (fun i => (chSeps.getD i []).map B.idxOf) C.length = totSc := by
     suffices ∀ n ≤ C.length, start (fun i => (chSeps.getD i []).map B.idxOf) n = start (fun i => sf (C.getD i 0)) n from
       this C.length le_rfl
     intro n hn; induction n with
     | zero => rfl
     | succ n ih =>
-      rw [start_succ, start_succ, ih (by omega), List.length_map]
+      rw [start_succ, start_succ, ih (by wr_omega), List.length_map]
       dsimp only [chSeps]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getD_eq_getElem _ _ (by wr_omega)]
   have hsc_b : Assn.list rec.bagStart S ≤ Assn.block rec.bagStart (descPtr - rec.bagStart) :=
     list_le_block_sub_pa rfl
   have hdesc_b : Assn.list descPtr [B.length, out.bvPtr + start (bagFun out.D) u,
@@ -833,19 +833,19 @@ theorem rocBagCoreAssn_to_block {G : Graph} {X : List ℕ} {m : ℕ}
     rw [hscStart] at h2
     calc _ ≤ Assn.block scOff (C.length + 1) * Assn.block scVal totSc := Assn.mul_le_mul_of_le h1 h2
       _ = Assn.block scOff (basePtr - scOff) := by
-            rw [show scVal = scOff + (C.length + 1) by dsimp only [scVal]; omega, ← Assn.block_add]
-            congr 1; dsimp only [basePtr, scVal]; omega
+            rw [show scVal = scOff + (C.length + 1) by dsimp only [scVal]; wr_omega, ← Assn.block_add]
+            congr 1; dsimp only [basePtr, scVal]; wr_omega
   have hbase_b : Assn.list basePtr (rocChBases B.length chSeps rec.chGraphs) ≤
       Assn.block basePtr (chGPtrArr - basePtr) :=
     list_le_block_sub_pa (by simp [rocChBases, hcgLen, chGPtrArr])
   have hcgp_b : Assn.list chGPtrArr rec.chGPtrs ≤ Assn.block chGPtrArr (st2 - chGPtrArr) :=
     list_le_block_sub_pa (by simp [hcpLen, st2])
   have hst2_b : Assn.block st2 2 = Assn.block st2 (sRenPtr - st2) := by
-    congr 1; dsimp only [sRenPtr]; omega
+    congr 1; dsimp only [sRenPtr]; wr_omega
   have hsren_b : Assn.list sRenPtr (S.map fun v => B.idxOf v) ≤ Assn.block sRenPtr (jPtr - sRenPtr) :=
     list_le_block_sub_pa (by simp [jPtr])
   have hj_b : Assn.list jPtr J.encode ≤ Assn.block jPtr (rec.hp1 - jPtr) :=
-    list_le_block_sub_pa (by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; omega)
+    list_le_block_sub_pa (by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; wr_omega)
   have htbl_b : Assn.list rec.tblPtr rec.tbl ≤
       Assn.block rec.tblPtr ((rec.tblPtr + rec.tbl.length) - rec.tblPtr) :=
     list_le_block_sub_pa rfl
@@ -864,14 +864,14 @@ theorem rocBagCoreAssn_to_block {G : Graph} {X : List ℕ} {m : ℕ}
       Assn.list rec.tblPtr rec.tbl *
       Assn.block (rec.tblPtr + rec.tbl.length) (rec.hp2 - (rec.tblPtr + rec.tbl.length)) ≤
       Assn.block rec.bagStart (rec.hp2 - rec.bagStart) := by
-    have hle0 : rec.bagStart ≤ descPtr := by dsimp only [descPtr]; omega
-    have hle1 : descPtr ≤ scOff := by dsimp only [scOff]; omega
-    have hle2 : scOff ≤ basePtr := by dsimp only [basePtr, scVal]; omega
-    have hle3 : basePtr ≤ chGPtrArr := by dsimp only [chGPtrArr]; omega
-    have hle4 : chGPtrArr ≤ st2 := by dsimp only [st2]; omega
-    have hle5 : st2 ≤ sRenPtr := by dsimp only [sRenPtr]; omega
-    have hle6 : sRenPtr ≤ jPtr := by dsimp only [jPtr]; omega
-    have hle7 : jPtr ≤ rec.hp1 := by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; omega
+    have hle0 : rec.bagStart ≤ descPtr := by dsimp only [descPtr]; wr_omega
+    have hle1 : descPtr ≤ scOff := by dsimp only [scOff]; wr_omega
+    have hle2 : scOff ≤ basePtr := by dsimp only [basePtr, scVal]; wr_omega
+    have hle3 : basePtr ≤ chGPtrArr := by dsimp only [chGPtrArr]; wr_omega
+    have hle4 : chGPtrArr ≤ st2 := by dsimp only [st2]; wr_omega
+    have hle5 : st2 ≤ sRenPtr := by dsimp only [sRenPtr]; wr_omega
+    have hle6 : sRenPtr ≤ jPtr := by dsimp only [jPtr]; wr_omega
+    have hle7 : jPtr ≤ rec.hp1 := by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; wr_omega
     calc _ ≤ Assn.block rec.bagStart (descPtr - rec.bagStart) *
           Assn.block descPtr (scOff - descPtr) *
           Assn.block scOff (basePtr - scOff) *
@@ -886,15 +886,15 @@ theorem rocBagCoreAssn_to_block {G : Graph} {X : List ℕ} {m : ℕ}
             rw [hst2_b]; gcongr
       _ = Assn.block rec.bagStart (rec.hp2 - rec.bagStart) := by
             rw [block_merge_pa hle0 hle1,
-                block_merge_pa (by omega) hle2,
-                block_merge_pa (by omega) hle3,
-                block_merge_pa (by omega) hle4,
-                block_merge_pa (by omega) hle5,
-                block_merge_pa (by omega) hle6,
-                block_merge_pa (by omega) hle7,
-                block_merge_pa (by omega) (by omega),
-                block_merge_pa (by omega) (by omega),
-                block_merge_pa (by omega) htbl_hi]
+                block_merge_pa (by wr_omega) hle2,
+                block_merge_pa (by wr_omega) hle3,
+                block_merge_pa (by wr_omega) hle4,
+                block_merge_pa (by wr_omega) hle5,
+                block_merge_pa (by wr_omega) hle6,
+                block_merge_pa (by wr_omega) hle7,
+                block_merge_pa (by wr_omega) (by wr_omega),
+                block_merge_pa (by wr_omega) (by wr_omega),
+                block_merge_pa (by wr_omega) htbl_hi]
   unfold rocBagCoreAssn; dsimp only
   by_cases hur : u = out.r.1
   · simp only [show (u = out.r.1) ↔ True from iff_true_intro hur, ↓reduceIte, mul_one] at hsend ⊢
@@ -913,13 +913,13 @@ theorem rocBagCoreAssn_to_block {G : Graph} {X : List ℕ} {m : ℕ}
             Assn.block (rec.hPtr + rec.H.encode.length) (rec.hpEnd - (rec.hPtr + rec.H.encode.length)) := by
               gcongr
         _ = Assn.block rec.hp2 (rec.hpEnd - rec.hp2) := by
-              rw [block_merge_pa hsend.1 (by omega), block_merge_pa (by omega) hsend.2]
+              rw [block_merge_pa hsend.1 (by wr_omega), block_merge_pa (by wr_omega) hsend.2]
     have hle_d : rec.bagStart ≤ rec.hp2 := by
-      dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; omega
+      dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scVal, scOff, descPtr] at hhp1 ⊢; wr_omega
     calc _ ≤ Assn.block rec.bagStart (rec.hp2 - rec.bagStart) * Assn.block rec.hp2 (rec.hpEnd - rec.hp2) :=
           Assn.mul_le_mul_of_le hpart1 hpart2
       _ = Assn.block rec.bagStart (rec.hpEnd - rec.bagStart) :=
-          block_merge_pa hle_d (by omega)
+          block_merge_pa hle_d (by wr_omega)
 
 /-- Pending-child graph pool over a list `L` of processed bags: product of `Assn.list (hPtr v) (H_v.encode)`
 over all non-root bags `v ∈ L`. -/
@@ -1055,16 +1055,16 @@ theorem rocPostLoopWork_active_to_block {eBound C_tg : ℕ × ℕ → ℕ}
   rw [rocPostLoopWork_eq_active out baseCur idx st h0]
   obtain ⟨hidx_le, _, hbase_cur, _, _, _, hact, _⟩ := hinv
   obtain ⟨hrecs, hzero, hpos⟩ := hact h0
-  set postOrd := postorderList out.D.k out.dist
+  wr_set postOrd := postorderList out.D.k out.dist
   have hpo_len : postOrd.length = out.D.k := postorderList_length (Fin.pos out.r) out.dist
   have hprev_ge_all : ∀ j < idx, baseCur ≤ (st.recs (postOrd.getD j 0)).bagStart := by
     intro j hj; induction j with
     | zero =>
-      have := (hrecs 0 hj).1; simp only [↓reduceIte] at this; omega
+      have := (hrecs 0 hj).1; simp only [↓reduceIte] at this; wr_omega
     | succ m ihm =>
-      have hm_rec := hrecs m (by omega)
+      have hm_rec := hrecs m (by wr_omega)
       have hsucc_rec := hrecs (m + 1) hj
-      have h1 := ihm (by omega)
+      have h1 := ihm (by wr_omega)
       have h2 := hsucc_rec.1
       simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel] at h2
       rw [h2]; exact le_trans h1 hm_rec.2.1
@@ -1084,9 +1084,9 @@ theorem rocPostLoopWork_active_to_block {eBound C_tg : ℕ × ℕ → ℕ}
   induction n with
   | zero => simp [rocPendingPool]
   | succ n ih =>
-    have hn_lt : n < idx := by omega
-    have hn_po : n < postOrd.length := by omega
-    set u := postOrd.getD n 0
+    have hn_lt : n < idx := by wr_omega
+    have hn_po : n < postOrd.length := by wr_omega
+    wr_set u := postOrd.getD n 0
     have htake : postOrd.take (n + 1) = postOrd.take n ++ [u] := by
       rw [List.take_succ_eq_append_getElem hn_po]
       dsimp only [u]; rw [List.getD_eq_getElem _ _ hn_po]
@@ -1111,7 +1111,7 @@ theorem rocPostLoopWork_active_to_block {eBound C_tg : ℕ × ℕ → ℕ}
         ((postOrd.take n).map fun v => rocBagCoreAssn G out v (st.recs v)).prod *
         rocBagCoreAssn G out u (st.recs u) := by
       rw [htake, List.map_append, List.prod_append, List.map_singleton, List.prod_singleton]
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     dsimp only at hih ⊢
     simp only [Nat.succ_pos, ↓reduceDIte, Nat.add_sub_cancel]
     have hprev_eq : (if h : 0 < n then (st.recs (postOrd.getD (n - 1) 0)).hpEnd else baseCur) =
@@ -1229,7 +1229,7 @@ private lemma start_mono_pa (f : ℕ → List ℕ) {a b : ℕ} (hab : a ≤ b) :
     start f a ≤ start f b := by
   induction hab with
   | refl => exact le_rfl
-  | @step m _ ih => rw [start_succ]; omega
+  | @step m _ ih => rw [start_succ]; wr_omega
 
 theorem rocPostInitDesc_meets {w : ℕ} {p : Program} {f copyP store6P : ℕ}
     (hp : p.procs[f]? = some (rocPostInitDesc copyP store6P))
@@ -1237,12 +1237,12 @@ theorem rocPostInitDesc_meets {w : ℕ} {p : Program} {f copyP store6P : ℕ}
     (hst6 : Meets w p store6P ((rocStore6Spec w).withCost fun _ _ => 55)) :
     Meets w p f (rocPostInitDescSpec w) := by
   sep_enter inp with hu hdpLen hhdrW hboW hbvW hoeOffW hoeValW hsepOffW hsepValW hdpArrW hbagW hw12
-  set k := inp.out.D.k
-  set bf := bagFun inp.out.D
-  set oef := ownedEdgeIdsFun inp.G inp.out.dist inp.out.high
-  set sf := sepFun inp.X inp.out.r.1 inp.out.high (bagFun inp.out.D)
-  set S := sf inp.u
-  set descPtr := inp.bagStart + S.length
+  wr_set k := inp.out.D.k
+  wr_set bf := bagFun inp.out.D
+  wr_set oef := ownedEdgeIdsFun inp.G inp.out.dist inp.out.high
+  wr_set sf := sepFun inp.X inp.out.r.1 inp.out.high (bagFun inp.out.D)
+  wr_set S := sf inp.u
+  wr_set descPtr := inp.bagStart + S.length
   have hb_lo_le : start bf inp.u + (bf inp.u).length ≤ totalBagSize inp.out.D := by
     rw [← start_succ]; exact start_mono_pa bf hu
   have hoe_lo_le : start oef inp.u + (oef inp.u).length ≤ start oef k := by
@@ -1295,7 +1295,7 @@ theorem rocPostInitDesc_meets {w : ℕ} {p : Program} {f copyP store6P : ℕ}
   have hsHi_e : sHi = start sf inp.u + S.length := by rw [hsHi, ← start_succ]; simp [offsets]
   subst hbLo_e hbHi_e hoeLo_e hoeHi_e hsLo_e hsHi_e
   sep_step -- sLen := sHi - sLo
-  have hsLen_e : sLen = S.length := by omega
+  have hsLen_e : sLen = S.length := by wr_omega
   subst hsLen_e
   have hhdr_op :
       Assn.list inp.hdrPtr (rocPrepHdr0 inp.out) *
@@ -1307,15 +1307,15 @@ theorem rocPostInitDesc_meets {w : ℕ} {p : Program} {f copyP store6P : ℕ}
         Assn.list inp.out.boPtr (offsets k bf) *
         Assn.list inp.out.oeOff (offsets k oef)) := paOpaque_eq _
   sep_apply hhdr_op
-  have hsep_srcW : inp.out.sepVal + start sf inp.u < 2 ^ w := by dsimp only [k] at hs_lo_le; omega
+  have hsep_srcW : inp.out.sepVal + start sf inp.u < 2 ^ w := by dsimp only [k] at hs_lo_le; wr_omega
   sep_step from (S, List.replicate S.length 0) -- copyP
   sep_apply hsep_fac.symm
   sep_step -- descPtr := bagStart + sLen
   have hdp_e : descPtr_1 = descPtr := hdescPtr_1
   subst hdp_e
   sep_step -- mem[descPtrArr + u] := descPtr
-  have hb_diff : start bf inp.u + (bf inp.u).length - start bf inp.u = (bf inp.u).length := by omega
-  have hoe_diff : start oef inp.u + (oef inp.u).length - start oef inp.u = (oef inp.u).length := by omega
+  have hb_diff : start bf inp.u + (bf inp.u).length - start bf inp.u = (bf inp.u).length := by wr_omega
+  have hoe_diff : start oef inp.u + (oef inp.u).length - start oef inp.u = (oef inp.u).length := by wr_omega
   sep_step from (descPtr, (bf inp.u).length, inp.out.bvPtr + start bf inp.u,
     (oef inp.u).length, inp.out.oeVal + start oef inp.u, S.length, inp.bagStart,
     List.replicate 6 0) -- store6P
@@ -1332,7 +1332,7 @@ theorem rocPostInitDesc_meets {w : ℕ} {p : Program} {f copyP store6P : ℕ}
     [inp.hdrPtr, inp.u, inp.bagStart, inp.descPtrArr] = [inp.hdrPtr, inp.u, inp.bagStart, inp.descPtrArr] ∧
     descPtr = inp.bagStart + S.length), one_mul]
   refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc
-    (by unfold rocPostInitDescCost; omega)) le_rfl).trans (le_of_eq ?_)
+    (by unfold rocPostInitDescCost; wr_omega)) le_rfl).trans (le_of_eq ?_)
   simp only [List.prod_cons, List.prod_nil, mul_one]
   dsimp only [descPtr, S, bf, oef, sf, k]
   ac_rfl
@@ -1507,32 +1507,32 @@ theorem rocPostRunAB_meets {w : ℕ} {p : Program} {f asmStageP procStageP : ℕ
   sep_enter inp with hcgLen halLen hClt hBlt hSsub hOE hscSub hchVal hscLe hchGW
     hJval hpeel hjnW htmW hcfgW hgW hbW hoeW hsW hcW hsoW hsvW halW hpW hstW
     hmodeW hhW hpValW hd'W hdescW hw13
-  set deg := inp.C.length
+  wr_set deg := inp.C.length
   let chF : ℕ → List ℕ := fun i => inp.seps (inp.C.getD i 0)
-  set chSeps := inp.C.map inp.seps
-  set totSc := start chF deg
-  set chGPtrs := inp.C.map fun c => inp.allHPtrs.getD c 0
-  set J := rocAssembledGraph inp.G inp.B inp.ownedE chSeps inp.chGraphs
-  set totChM := rocChEdgeSum inp.chGraphs deg
-  set t := rowsOrCliqueT inp.h
-  set pVal := t * t * max inp.m (inp.eMax + 1)
-  set qVal := apexGridOrder inp.h pVal
-  set scOffPtr := inp.descPtr + 13
-  set scValPtr := scOffPtr + deg + 1
-  set basePtr := scValPtr + totSc
-  set chGPtrArr := basePtr + deg
-  set st2 := chGPtrArr + deg
-  set sRenPtr := st2 + 2
-  set jPtr := sRenPtr + inp.S.length
-  set hp1_v := jPtr + J.encode.length
-  set tailSp := rocBagAssembleStageTailSpace deg totSc inp.S.length J.encode.length
-  set bagBud := T_bag (inp.h, inp.m, inp.eMax, inp.S.length, inp.d') J.size
+  wr_set chSeps := inp.C.map inp.seps
+  wr_set totSc := start chF deg
+  wr_set chGPtrs := inp.C.map fun c => inp.allHPtrs.getD c 0
+  wr_set J := rocAssembledGraph inp.G inp.B inp.ownedE chSeps inp.chGraphs
+  wr_set totChM := rocChEdgeSum inp.chGraphs deg
+  wr_set t := rowsOrCliqueT inp.h
+  wr_set pVal := t * t * max inp.m (inp.eMax + 1)
+  wr_set qVal := apexGridOrder inp.h pVal
+  wr_set scOffPtr := inp.descPtr + 13
+  wr_set scValPtr := scOffPtr + deg + 1
+  wr_set basePtr := scValPtr + totSc
+  wr_set chGPtrArr := basePtr + deg
+  wr_set st2 := chGPtrArr + deg
+  wr_set sRenPtr := st2 + 2
+  wr_set jPtr := sRenPtr + inp.S.length
+  wr_set hp1_v := jPtr + J.encode.length
+  wr_set tailSp := rocBagAssembleStageTailSpace deg totSc inp.S.length J.encode.length
+  wr_set bagBud := T_bag (inp.h, inp.m, inp.eMax, inp.S.length, inp.d') J.size
   have hhp1_eq : inp.descPtr + 6 + tailSp = hp1_v := by
     unfold tailSp rocBagAssembleStageTailSpace rocBagAllocChSpace
-    dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr]; omega
+    dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr]; wr_omega
   have hfree_sp : Assn.free (inp.descPtr + 6) (tailSp + bagBud + inp.r) =
       Assn.free (inp.descPtr + 6) tailSp * Assn.free hp1_v (bagBud + inp.r) := by
-    rw [show tailSp + bagBud + inp.r = tailSp + (bagBud + inp.r) by omega,
+    rw [show tailSp + bagBud + inp.r = tailSp + (bagBud + inp.r) by wr_omega,
       Assn.free_add' (inp.descPtr + 6) tailSp _, hhp1_eq]
   have hcfg_op :
       Assn.list inp.cfgPtr [inp.mode, inp.h, inp.a, inp.d, inp.d'] *
@@ -1551,7 +1551,7 @@ theorem rocPostRunAB_meets {w : ℕ} {p : Program} {f asmStageP procStageP : ℕ
   · have hhp1_var : hp1 = hp1_v := ‹_›
     subst hhp1_var
     -- Unpack `rocBagStageABody` to expose `descPtr`, `sRenPtr`, `jPtr` while keeping the rest opaque
-    set descHead : List ℕ :=
+    wr_set descHead : List ℕ :=
       [inp.B.length, inp.bPtr, inp.ownedE.length, inp.oePtr, inp.S.length, inp.sPtr,
         inp.chGraphs.length, scOffPtr, scValPtr, basePtr, chGPtrArr, jPtr]
     have hbody_split : ∀ tbl0,
@@ -1588,7 +1588,7 @@ theorem rocPostRunAB_meets {w : ℕ} {p : Program} {f asmStageP procStageP : ℕ
     simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hjPtr_1 hsLen
     subst jPtr_1 sLen
     sep_step -- sRenPtr := jPtr - sLen
-    have hsren_e : sRenPtr_1 = sRenPtr := by dsimp only [jPtr] at hsRenPtr_1 ⊢; omega
+    have hsren_e : sRenPtr_1 = sRenPtr := by dsimp only [jPtr] at hsRenPtr_1 ⊢; wr_omega
     subst hsren_e
     have hSren_nd : (inp.S.map fun v => inp.B.idxOf v).Nodup := by
       refine inp.hS_nd.map_on fun x hx y hy hEq => ?_
@@ -1631,17 +1631,17 @@ theorem rocPostRunAB_meets {w : ℕ} {p : Program} {f asmStageP procStageP : ℕ
             inp.B.length inp.ownedE.length inp.S.length deg totSc totChM J.encode.length J.size : ℤ) -
           (rocBagAssembleStageCost inp.B.length inp.ownedE.length inp.S.length deg totSc totChM : ℤ) -
           (bagBud + 160 : ℤ) - 60 := by
-        unfold rocPostRunABBud; dsimp only [bagBud]; omega
+        unfold rocPostRunABBud; dsimp only [bagBud]; wr_omega
       refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
         dsimp only [deg, chSeps, totSc, chF, totChM, J, bagBud] at hcred ⊢
-        simp only [List.length_map] at *; omega)) le_rfl).trans (le_of_eq ?_)
+        simp only [List.length_map] at *; wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       exact rocRunAB_re _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
     all_goals
       simp only [descHead, List.getD_eq_getElem?_getD,
         List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some, List.length_map]
   · dsimp only [tailSp, deg, chSeps, totSc, chF, J] at hdescW ⊢
-    omega
+    wr_omega
 
 /-- Run Stage C (`sendUpP`) on bag `u` when `flag == 0` and `u ≠ root`, returning `hpEnd`. -/
 wram_def rocPostRunC (sendUpP : ℕ)
@@ -1773,9 +1773,9 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
   sep_enter inp with hpre
   rcases hpre with ⟨hmode01, hflag01, hu, hallLen, hJ, hSlt, hqout, hdLen, hd4, hd11, hj_sren,
     hcfgW, hdescW, hsRenW, hjW, htblW, hstW, hallW, hhpW, hw13⟩
-  set a := inp.S.length
-  set suBud := rocBagSendUpBud C_tg a inp.d' inp.J.n inp.J.m inp.tbl.length
-  set bud := rocPostRunCBud C_tg a inp.d' inp.J.n inp.J.m inp.tbl.length
+  wr_set a := inp.S.length
+  wr_set suBud := rocBagSendUpBud C_tg a inp.d' inp.J.n inp.J.m inp.tbl.length
+  wr_set bud := rocPostRunCBud C_tg a inp.d' inp.J.n inp.J.m inp.tbl.length
   have hbud_eq : bud = suBud + 100 := rfl
   have hst_un : Assn.list inp.statePtr
         (if inp.flag = 0 then [0, inp.tblPtr, inp.tbl.length] else [1, inp.st1, inp.st2]) =
@@ -1806,7 +1806,7 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
       refine Assn.le_iSup_of 0 (Assn.le_iSup_of ⟨0, []⟩ ?_)
       simp only [hfl0, hur, ne_eq, not_true_eq_false, and_false, ↓reduceIte, mul_one]
       rw [pure_eq_one_pa (⟨trivial, trivial⟩ : True ∧ True), one_mul]
-      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold bud rocPostRunCBud; omega)) le_rfl).trans (le_of_eq ?_)
+      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold bud rocPostRunCBud; wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       exact rocRunC_re_skip _ _ _ _ _ _ _ _ _
     · -- `flag = 0 ∧ u ≠ root`: call `sendUpP`
@@ -1818,16 +1818,16 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
       sep_step -- jPtr
       sep_step -- sLen
       have hjPtr_e : jPtr = inp.jPtr := by
-        have : inp.descList[11]'(by omega) = inp.jPtr := by
-          rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd11
-        omega
+        have : inp.descList[11]'(by wr_omega) = inp.jPtr := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd11
+        wr_omega
       have hsLen_e : sLen = a := by
-        have : inp.descList[4]'(by omega) = a := by
-          rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd4
-        omega
+        have : inp.descList[4]'(by wr_omega) = a := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd4
+        wr_omega
       subst hjPtr_e hsLen_e
       sep_step -- sRenPtr := jPtr - sLen
-      have hsRen_e : sRenPtr = inp.sRenPtr := by omega
+      have hsRen_e : sRenPtr = inp.sRenPtr := by wr_omega
       subst hsRen_e
       sep_step -- tblPtr
       sep_step -- tblLen
@@ -1835,7 +1835,7 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
       subst tblPtr tblLen
       have hfree_su : Assn.free inp.hp2 (bud + inp.r) =
           Assn.free inp.hp2 (suBud + (100 + inp.r)) :=
-        congrArg (Assn.free inp.hp2) (by omega)
+        congrArg (Assn.free inp.hp2) (by wr_omega)
       sep_apply hfree_su
       sep_step from ⟨inp.mode, inp.d', inp.u, inp.k, inp.J, inp.S, inp.hS_nd, inp.tbl,
         inp.descList, inp.allHPtrs, inp.descPtr, inp.sRenPtr, inp.jPtr, inp.tblPtr,
@@ -1853,7 +1853,7 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
         simp only [hfl0, hne_r, ne_eq, not_false_eq_true, and_self, ↓reduceIte]
         have hhp5_bud : hp5 ≤ inp.hp2 + rocPostRunCBud C_tg inp.S.length inp.d' inp.J.n inp.J.m inp.tbl.length := by
           have : hp5 ≤ inp.hp2 + rocBagSendUpBud C_tg inp.S.length inp.d' inp.J.n inp.J.m inp.tbl.length := ‹_›
-          unfold rocPostRunCBud; omega
+          unfold rocPostRunCBud; wr_omega
         rw [pure_eq_one_pa (⟨trivial, ‹_›, ‹_›, hhp5_bud, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›⟩ :
             True ∧ inp.hp2 ≤ hPtr ∧ hPtr + H.encode.length ≤ hp5 ∧
             hp5 ≤ inp.hp2 + rocPostRunCBud C_tg inp.S.length inp.d' inp.J.n inp.J.m inp.tbl.length ∧
@@ -1862,11 +1862,11 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
             folioVia H inp.S.toFinset (fun u => inp.S.idxOf u) (injOn_idxOf_toFinset inp.hS_nd) inp.d' =
               folio inp.J inp.S.toFinset inp.d'), one_mul]
         refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc
-          (by dsimp only [a, suBud] at hbud_eq ⊢; omega)) le_rfl).trans (le_of_eq ?_)
+          (by dsimp only [a, suBud] at hbud_eq ⊢; wr_omega)) le_rfl).trans (le_of_eq ?_)
         simp only [List.prod_cons, List.prod_nil, mul_one]
         ac_rfl
       · exact hqout hfl0
-      · dsimp only [a, suBud] at hbud_eq hhpW ⊢; omega
+      · dsimp only [a, suBud] at hbud_eq hhpW ⊢; wr_omega
   · -- `flag ≠ 0` (`flag = 1`): return `hp2`
     have hdrop : Assn.free inp.hp2 (bud + inp.r) ≤ Assn.free inp.hp2 inp.r * Assn.gc := by
       rw [Nat.add_comm bud inp.r, Assn.free_add']
@@ -1880,7 +1880,7 @@ theorem rocPostRunC_meets {w : ℕ} {p : Program} {f sendUpP : ℕ}
     refine Assn.le_iSup_of 0 (Assn.le_iSup_of ⟨0, []⟩ ?_)
     simp only [hfl0, false_and, ↓reduceIte, mul_one]
     rw [pure_eq_one_pa (⟨trivial, trivial⟩ : True ∧ True), one_mul]
-    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold bud rocPostRunCBud; omega)) le_rfl).trans (le_of_eq ?_)
+    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by unfold bud rocPostRunCBud; wr_omega)) le_rfl).trans (le_of_eq ?_)
     simp only [List.prod_cons, List.prod_nil, mul_one]
     exact rocRunC_re_skip _ _ _ _ _ _ _ _ _
 
@@ -2092,7 +2092,7 @@ private lemma tree_dist_lt_k {D : TreeDecomp} (hT : D.tree.IsTree) (r t : Fin D.
   rw [← hlen]
   have hle : p.support.length ≤ Fintype.card (Fin D.k) := hp.support_nodup.length_le_card
   simp only [SimpleGraph.Walk.length_support, Fintype.card_fin] at hle
-  omega
+  wr_omega
 
 /-- Pure mathematical helper for one active postorder bag `u = postOrd[idx]` (`st.flag = 0`):
 extracts child graph validity/folio properties from `RocPostLoopInv`, applies `rocBagStep_props`,
@@ -2149,7 +2149,7 @@ private theorem rocActiveBag_math {eBound C_tg : ℕ × ℕ → ℕ}
   have hpo_perm : postOrd.Perm (List.range out.D.k) := postorderList_perm hk_pos out.dist
   have hpo_nd : postOrd.Nodup := postorderList_nodup hk_pos out.dist
   have hu_mem : u ∈ postOrd := by
-    dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hu_lt : u < out.D.k := List.mem_range.mp (hpo_perm.subset hu_mem)
   have hdist_lt : ∀ t < out.D.k, out.dist.getD t 0 < out.D.k := fun t ht => by
     rw [out.hdist ⟨t, ht⟩]; exact tree_dist_lt_k out.hD_G.2.2.1 out.r ⟨t, ht⟩
@@ -2164,14 +2164,14 @@ private theorem rocActiveBag_math {eBound C_tg : ℕ × ℕ → ℕ}
           ⟨u, hu_lt⟩ := Fin.ext hpar_c
       rw [hpu] at hadj
       exact hadj.2.symm
-    have hbef := postorderList_child_before_parent hk_pos hdist_lt hc_lt hu_lt (by omega)
+    have hbef := postorderList_child_before_parent hk_pos hdist_lt hc_lt hu_lt (by wr_omega)
     have hu_idx : postOrd.idxOf u = idx := by
-      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.Nodup.idxOf_getElem hpo_nd idx (by omega)
+      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.Nodup.idxOf_getElem hpo_nd idx (by wr_omega)
     have hc_idx : postOrd.idxOf c < idx := hu_idx ▸ hbef
     have hc_mem_po : c ∈ postOrd := hpo_perm.symm.subset (List.mem_range.mpr hc_lt)
     have hc_take : c ∈ postOrd.take idx := by
-      have hget : (postOrd.take idx)[postOrd.idxOf c]'(by simp [hpo_len]; omega) = c := by
+      have hget : (postOrd.take idx)[postOrd.idxOf c]'(by simp [hpo_len]; wr_omega) = c := by
         rw [List.getElem_take, List.getElem_idxOf (List.idxOf_lt_length_of_mem hc_mem_po)]
       exact hget ▸ List.getElem_mem _
     exact ⟨hc_take, hc_ne, hc_lt⟩
@@ -2183,8 +2183,8 @@ private theorem rocActiveBag_math {eBound C_tg : ℕ × ℕ → ℕ}
     intro c hc
     obtain ⟨hc_take, hc_ne, _⟩ := hC_info c hc
     obtain ⟨j, hj_len, hj_eq⟩ := List.getElem_of_mem hc_take
-    have hj_lt : j < idx := by simp [hpo_len] at hj_len; omega
-    have hj_po : j < postOrd.length := by omega
+    have hj_lt : j < idx := by simp [hpo_len] at hj_len; wr_omega
+    have hj_po : j < postOrd.length := by wr_omega
     have hcj : postOrd.getD j 0 = c := by
       rw [List.getD_eq_getElem _ _ hj_po, ← List.getElem_take (h := hj_len)]
       exact hj_eq
@@ -2272,12 +2272,12 @@ private theorem rocActiveBag_math {eBound C_tg : ℕ × ℕ → ℕ}
   have htb_le : T_bag (h, m, eMax, S.length, d') J.size ≤ rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax u) :=
     le_rocTBagMono eBound T_bag hSlt_m hJsize
   have hctg_le : C_tg (S.length, d') ≤ rocCtgMax C_tg m d' := le_rocCtgMax C_tg hSlt_m
-  have hJn : J.n ≤ rocBagJBound out eMax u := le_trans (by unfold Graph.size; omega) hJsize
-  have hJm : J.m ≤ rocBagJBound out eMax u := le_trans (by unfold Graph.size; omega) hJsize
+  have hJn : J.n ≤ rocBagJBound out eMax u := le_trans (by unfold Graph.size; wr_omega) hJsize
+  have hJm : J.m ≤ rocBagJBound out eMax u := le_trans (by unfold Graph.size; wr_omega) hJsize
   have hJenc : J.encode.length ≤ 2 + 2 * rocBagJBound out eMax u := by
     have : J.encode.length = 2 + 2 * J.m := by
-      unfold Graph.encode encPairs Graph.m; simp [List.length_flatMap]; omega
-    omega
+      unfold Graph.encode encPairs Graph.m; simp [List.length_flatMap]; wr_omega
+    wr_omega
   have htotChM : rocChEdgeSum chGraphs C.length ≤ rocBagJBound out eMax u := by
     have hcm_le : rocChEdgeSum chGraphs C.length ≤ J.m := by
       dsimp only [J, rocAssembledGraph, Graph.m]
@@ -2293,18 +2293,18 @@ private theorem rocActiveBag_math {eBound C_tg : ℕ × ℕ → ℕ}
         | succ n ih =>
           rw [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_singleton,
             rocChOneEdges, List.length_map, ih, rocChEdgeSum_succ]; rfl
-      omega
-    omega
+      wr_omega
+    wr_omega
   unfold rocBagBudAt rocStaticBagBud rocPostInitDescCost rocPostRunABBud rocPostRunCBud
     rocBagSendUpBud rocBagAssembleStageTailSpace rocBagAssembleStageCost rocAssembleBagCost
     rocBuildNamedAdjCost rocStripWitnessesCost
   dsimp only
-  have hS_m : S.length * S.length ≤ m * m := Nat.mul_le_mul (by omega) (by omega)
+  have hS_m : S.length * S.length ≤ m * m := Nat.mul_le_mul (by wr_omega) (by wr_omega)
   have hmul_tg : C_tg (S.length, d') * (tblLen + S.length * S.length + 1) ≤
       rocCtgMax C_tg m d' * (rocTBagMono eBound T_bag (h, X.length, d) (rocBagJBound out eMax u) + m * m + 1) :=
-    Nat.mul_le_mul hctg_le (by omega)
+    Nat.mul_le_mul hctg_le (by wr_omega)
   dsimp only [S, B, OE, C, totSc, m, d', eMax, sf, u] at htb_le hJn hJm hJenc htotChM hS_m hmul_tg hSlt_m htblLen ⊢
-  omega
+  wr_omega
 
 /-- Specification of `rocPostActiveBag`. -/
 def rocPostActiveBagSpec (w : ℕ) (eBound C_tg : ℕ × ℕ → ℕ)
@@ -2414,15 +2414,15 @@ private lemma rocPostActiveBag_tag0_work {G : Graph} {X : List ℕ} {m : ℕ}
   have hu_not_in : u ∉ postOrd.take idx := by
     intro hm
     obtain ⟨j, hj_len, hj_eq⟩ := List.getElem_of_mem hm
-    have hj_lt : j < idx := by simp [hpo_len] at hj_len; omega
+    have hj_lt : j < idx := by simp [hpo_len] at hj_len; wr_omega
     rw [List.getElem_take] at hj_eq
-    have hu_eq : postOrd[idx]'(by omega) = u := (List.getD_eq_getElem _ _ (by omega)).symm
-    have := (List.Nodup.getElem_inj_iff hpo_nd).mp (hj_eq.trans hu_eq.symm); omega
+    have hu_eq : postOrd[idx]'(by wr_omega) = u := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have := (List.Nodup.getElem_inj_iff hpo_nd).mp (hj_eq.trans hu_eq.symm); wr_omega
   rw [rocPostLoopWork_eq_active out baseCur idx st hfl0,
       rocPostLoopWork_eq_active out baseCur (idx + 1) st' rfl]
   have htake1 : postOrd.take (idx + 1) = postOrd.take idx ++ [u] := by
-    rw [List.take_succ_eq_append_getElem (by omega)]
-    dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.take_succ_eq_append_getElem (by wr_omega)]
+    dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]
   have hcore_prev : (postOrd.take idx).map (fun v => rocBagCoreAssn G out v (st'.recs v)) =
       (postOrd.take idx).map (fun v => rocBagCoreAssn G out v (st.recs v)) := by
     apply List.map_congr_left; intro v hv
@@ -2551,18 +2551,18 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
         fun v => if v = u then newRec else st.recs v⟩
     RocPostLoopInv eBound C_tg T_bag out mode h d baseCur maxCur (idx + 1) st' := by
   intro postOrd u S C newRec st'
-  set k := out.D.k
-  set d' := rowsOrCliqueD' d h
+  wr_set k := out.D.k
+  wr_set d' := rowsOrCliqueD' d h
   have hpo_len : postOrd.length = k := postorderList_length (Fin.pos out.r) out.dist
   have hpo_perm : postOrd.Perm (List.range k) := postorderList_perm (Fin.pos out.r) out.dist
   have hpo_nd : postOrd.Nodup := postorderList_nodup (Fin.pos out.r) out.dist
-  have hu_lt : u < k := List.mem_range.mp (hpo_perm.subset (by dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _))
+  have hu_lt : u < k := List.mem_range.mp (hpo_perm.subset (by dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _))
   have hu_not_in : u ∉ postOrd.take idx := by
     intro hm; obtain ⟨j, hj_len, hj_eq⟩ := List.getElem_of_mem hm
-    have hj_lt : j < idx := by simp [hpo_len] at hj_len; omega
+    have hj_lt : j < idx := by simp [hpo_len] at hj_len; wr_omega
     rw [List.getElem_take] at hj_eq
-    have hu_eq : postOrd[idx]'(by omega) = u := (List.getD_eq_getElem _ _ (by omega)).symm
-    have := (List.Nodup.getElem_inj_iff hpo_nd).mp (hj_eq.trans hu_eq.symm); omega
+    have hu_eq : postOrd[idx]'(by wr_omega) = u := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have := (List.Nodup.getElem_inj_iff hpo_nd).mp (hj_eq.trans hu_eq.symm); wr_omega
   have hrem_split := rocPostRemBud_step eBound C_tg T_bag out h d idx hidx
   obtain ⟨_, _, hbase_cur, hcur_rem, hallLen, hdpLen, hact, _⟩ := hinv
   have hrc' : if u ≠ out.r.1 then
@@ -2578,20 +2578,20 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
       else hpEnd = hp2 := by
     simpa only [true_and] using hrc
   have hcur_le_end : st.curHp ≤ hpEnd := by
-    have h1 : st.curHp ≤ hp2 := by omega
+    have h1 : st.curHp ≤ hp2 := by wr_omega
     by_cases hur : u = out.r.1
     · have heq : hpEnd = hp2 := by rw [ite_eq_right_iff.mpr (fun h => absurd hur h)] at hrc'; exact hrc'
-      omega
-    · have hrc1 := hrc'; rw [ite_eq_left_iff.mpr (fun h => absurd hur h)] at hrc1; omega
+      wr_omega
+    · have hrc1 := hrc'; rw [ite_eq_left_iff.mpr (fun h => absurd hur h)] at hrc1; wr_omega
   have hrec_u_valid : RocBagRecValid eBound out mode h d' u newRec := by
     refine ⟨hhp1_def, htbl_lo, htbl_hi, ?_,
       by simp only [newRec, List.length_map]; rfl, by simp only [newRec, List.length_map]; rfl,
       hchProps_all, hJval, hfol_u, hq_ok, ?_, ?_⟩
     · by_cases hur : u = out.r.1
       · have heq : hpEnd = hp2 := by rw [ite_eq_right_iff.mpr (fun h => absurd hur h)] at hrc'; exact hrc'
-        dsimp only [newRec]; omega
+        dsimp only [newRec]; wr_omega
       · have hrc1 := hrc'; rw [ite_eq_left_iff.mpr (fun h => absurd hur h)] at hrc1
-        dsimp only [newRec]; omega
+        dsimp only [newRec]; wr_omega
     · intro hur
       have hrc1 := hrc'; rw [ite_eq_left_iff.mpr (fun h => absurd hur h)] at hrc1
       refine ⟨hrc1.1, hrc1.2.1, hrc1.2.2.2.1, by simpa using hrc1.2.2.2.2.1,
@@ -2609,10 +2609,10 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
         exact rocSendUp_child_folio_eq out.hLean.1.2.2.1 out.r ⟨u, hu'⟩ hSnd' hSsub
           hSren_nd hrc1.2.2.2.2.2.2.2 (hfol_u hu') hinj'
     · intro hur; rw [ite_eq_right_iff.mpr (fun h => absurd hur h)] at hrc'; exact hrc'
-  refine ⟨by omega, Or.inl rfl, le_trans hbase_cur hcur_le_end,
-    by dsimp only [st', k] at hhpEnd_le_step hrem_split hcur_rem ⊢; omega,
+  refine ⟨by wr_omega, Or.inl rfl, le_trans hbase_cur hcur_le_end,
+    by dsimp only [st', k] at hhpEnd_le_step hrem_split hcur_rem ⊢; wr_omega,
     by dsimp only [st']; split_ifs <;> simp [hallLen], by simp [st', hdpLen],
-    fun _ => ⟨?_, fun h => by omega, fun _ => ?_⟩, fun h => by dsimp only [st'] at h; omega⟩
+    fun _ => ⟨?_, fun h => by wr_omega, fun _ => ?_⟩, fun h => by dsimp only [st'] at h; wr_omega⟩
   · intro j hj
     by_cases hju : j = idx
     · subst j
@@ -2621,9 +2621,9 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
         · simp [hiz, (hact hfl0).2.1 hiz]
         · have hne_prev : postOrd.getD (idx - 1) 0 ≠ u := by
             intro hEq
-            have h1 : postOrd[idx - 1]'(by omega) = postOrd[idx]'(by omega) := by
-              rw [← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hEq
-            have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; omega
+            have h1 : postOrd[idx - 1]'(by wr_omega) = postOrd[idx]'(by wr_omega) := by
+              rw [← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hEq
+            have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; wr_omega
           simp only [hiz, ↓reduceIte, st', hne_prev]
           exact ((hact hfl0).2.2 (Nat.pos_of_ne_zero hiz)).1.symm
       have hst_u : st'.recs u = newRec := by dsimp only [st']; rw [ite_eq_left_iff.mpr (fun h => absurd rfl h)]
@@ -2647,12 +2647,12 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
       rw [hst_u, hst_c]
       refine ⟨by dsimp only [newRec]; rw [List.getD_eq_getElem _ _ (by simp only [List.length_map]; exact hi), List.getElem_map, List.getD_eq_getElem _ _ hi],
         hchGPtrs_eq i hi⟩
-    · have hj_lt : j < idx := by omega
+    · have hj_lt : j < idx := by wr_omega
       have hne_vu : postOrd.getD j 0 ≠ u := by
         intro hEq
-        have h1 : postOrd[j]'(by omega) = postOrd[idx]'(by omega) := by
-          rw [← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hEq
-        have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; omega
+        have h1 : postOrd[j]'(by wr_omega) = postOrd[idx]'(by wr_omega) := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hEq
+        have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; wr_omega
       have hr := (hact hfl0).1 j hj_lt
       have hprev_eq : (if j = 0 then baseCur else (st'.recs (postOrd.getD (j - 1) 0)).hpEnd) =
           (if j = 0 then baseCur else (st.recs (postOrd.getD (j - 1) 0)).hpEnd) := by
@@ -2660,26 +2660,26 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
         · simp [hjz]
         · have hne_p : postOrd.getD (j - 1) 0 ≠ u := by
             intro hEq
-            have h1 : postOrd[j - 1]'(by omega) = postOrd[idx]'(by omega) := by
-              rw [← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hEq
-            have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; omega
+            have h1 : postOrd[j - 1]'(by wr_omega) = postOrd[idx]'(by wr_omega) := by
+              rw [← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hEq
+            have := (List.Nodup.getElem_inj_iff hpo_nd).mp h1; wr_omega
           have hst_p : st'.recs (postOrd.getD (j - 1) 0) = st.recs (postOrd.getD (j - 1) 0) := by
             dsimp only [st']; rw [ite_eq_right_iff.mpr (fun h => absurd h hne_p)]
           simp only [hjz, ↓reduceIte, hst_p]
       have hv_lt : postOrd.getD j 0 < k := by
         have hm : postOrd.getD j 0 ∈ postOrd := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         exact List.mem_range.mp (hpo_perm.subset hm)
       have hst_v : st'.recs (postOrd.getD j 0) = st.recs (postOrd.getD j 0) := by
         dsimp only [st']; rw [ite_eq_right_iff.mpr (fun h => absurd h hne_vu)]
       refine ⟨by rw [hst_v, hprev_eq]; exact hr.1, by rw [hst_v]; exact hr.2.1,
         by dsimp only [st']; rw [List.getD_eq_getElem _ _ (by simp [hdpLen]; exact hv_lt), List.getElem_set_ne (Ne.symm hne_vu),
-            ← List.getD_eq_getElem _ _ (by omega), ite_eq_right_iff.mpr (fun h => absurd h hne_vu)]; exact hr.2.2.1,
+            ← List.getD_eq_getElem _ _ (by wr_omega), ite_eq_right_iff.mpr (fun h => absurd h hne_vu)]; exact hr.2.2.1,
         fun hne_r => by
           dsimp only [st']; rw [ite_eq_right_iff.mpr (fun h => absurd h hne_vu)]
           split_ifs
           · rw [List.getD_eq_getElem _ _ (by simp [hallLen]; exact hv_lt), List.getElem_set_ne (Ne.symm hne_vu),
-              ← List.getD_eq_getElem _ _ (by omega)]; exact hr.2.2.2.1 hne_r
+              ← List.getD_eq_getElem _ _ (by wr_omega)]; exact hr.2.2.2.1 hne_r
           · exact hr.2.2.2.1 hne_r,
         by rw [hst_v]; exact hr.2.2.2.2.1, fun i hi => ?_⟩
       have hc_mem : (childrenFun out.par out.r.1 k (postOrd.getD j 0)).getD i 0 ∈
@@ -2693,16 +2693,16 @@ private lemma rocPostActiveBag_tag0_inv {eBound C_tg : ℕ × ℕ → ℕ}
             ⟨postOrd.getD j 0, hv_lt⟩ := Fin.ext hpar_c
         rw [hpu] at hadj
         have hd_gt : out.dist.getD u 0 > out.dist.getD (postOrd.getD j 0) 0 := by
-          rw [← hEq, out.hdist ⟨_, hc_lt⟩, out.hdist ⟨postOrd.getD j 0, hv_lt⟩, ← hadj.2]; omega
+          rw [← hEq, out.hdist ⟨_, hc_lt⟩, out.hdist ⟨postOrd.getD j 0, hv_lt⟩, ← hadj.2]; wr_omega
         have hbef := postorderList_child_before_parent (Fin.pos out.r)
           (fun t' ht' => by rw [out.hdist ⟨t', ht'⟩]; exact tree_dist_lt_k out.hD_G.2.2.1 out.r ⟨t', ht'⟩)
-          hu_lt hv_lt (by omega)
+          hu_lt hv_lt (by wr_omega)
         have hpo_len' : (postorderList out.D.k out.dist).length = out.D.k := hpo_len
         have hu_i : (postorderList out.D.k out.dist).idxOf u = idx := by
-          dsimp only [u, postOrd]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.Nodup.idxOf_getElem hpo_nd idx (by omega)
+          dsimp only [u, postOrd]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.Nodup.idxOf_getElem hpo_nd idx (by wr_omega)
         have hv_i : (postorderList out.D.k out.dist).idxOf (postOrd.getD j 0) = j := by
-          dsimp only [postOrd]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.Nodup.idxOf_getElem hpo_nd j (by omega)
-        omega
+          dsimp only [postOrd]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.Nodup.idxOf_getElem hpo_nd j (by wr_omega)
+        wr_omega
       have hst_c : st'.recs ((childrenFun out.par out.r.1 out.D.k (postOrd.getD j 0)).getD i 0) =
           st.recs ((childrenFun out.par out.r.1 out.D.k (postOrd.getD j 0)).getD i 0) := by
         dsimp only [st']; rw [ite_eq_right_iff.mpr (fun h => absurd h hc_ne_u)]
@@ -2798,8 +2798,8 @@ private lemma rocPostActiveBag_tag1_blk {eBound C_tg : ℕ × ℕ → ℕ}
       intro n hn; induction n with
       | zero => rfl
       | succ n ih =>
-        rw [start_succ, start_succ, ih (by omega), List.length_map]
-        dsimp only [chSeps]; rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getD_eq_getElem _ _ (by omega)]
+        rw [start_succ, start_succ, ih (by wr_omega), List.length_map]
+        dsimp only [chSeps]; rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getD_eq_getElem _ _ (by wr_omega)]
     have hsc_b : Assn.list st.curHp S ≤ Assn.block st.curHp (descPtr - st.curHp) := list_le_block_sub_pa rfl
     have hdesc_b : Assn.list descPtr [B.length, out.bvPtr + start (bagFun out.D) u,
         OE.length, out.oeVal + start (ownedEdgeIdsFun G out.dist out.high) u, S.length, st.curHp,
@@ -2812,27 +2812,27 @@ private lemma rocPostActiveBag_tag1_blk {eBound C_tg : ℕ × ℕ → ℕ}
       rw [hscStart] at ha2
       calc _ ≤ Assn.block scOffPtr (C.length + 1) * Assn.block scValPtr totSc := Assn.mul_le_mul_of_le ha1 ha2
         _ = Assn.block scOffPtr (basePtr - scOffPtr) := by
-              rw [show scValPtr = scOffPtr + (C.length + 1) by dsimp only [scValPtr]; omega, ← Assn.block_add]
-              congr 1; dsimp only [basePtr, scValPtr]; omega
+              rw [show scValPtr = scOffPtr + (C.length + 1) by dsimp only [scValPtr]; wr_omega, ← Assn.block_add]
+              congr 1; dsimp only [basePtr, scValPtr]; wr_omega
     have hbase_b : Assn.list basePtr (rocChBases B.length chSeps chGraphs) ≤ Assn.block basePtr (chGPtrArr - basePtr) :=
       list_le_block_sub_pa (by simp [rocChBases, chGraphs, chGPtrArr])
     have hcgp_b : Assn.list chGPtrArr chGPtrs ≤ Assn.block chGPtrArr (st2 - chGPtrArr) :=
       list_le_block_sub_pa (by simp [chGPtrs, st2])
-    have hst2_b : Assn.block st2 2 = Assn.block st2 (sRenPtr - st2) := by congr 1; dsimp only [sRenPtr]; omega
+    have hst2_b : Assn.block st2 2 = Assn.block st2 (sRenPtr - st2) := by congr 1; dsimp only [sRenPtr]; wr_omega
     have hsren_b : Assn.list sRenPtr (S.map fun v => B.idxOf v) ≤ Assn.block sRenPtr (jPtr - sRenPtr) :=
       list_le_block_sub_pa (by simp [jPtr])
     have hj_b : Assn.list jPtr J.encode ≤ Assn.block jPtr (hp1 - jPtr) :=
-      list_le_block_sub_pa (by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr, totSc, J, chSeps, chGraphs, S, B, OE, sf, C, u, postOrd] at hhp1_def ⊢; omega)
+      list_le_block_sub_pa (by dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr, totSc, J, chSeps, chGraphs, S, B, OE, sf, C, u, postOrd] at hhp1_def ⊢; wr_omega)
     have htbl_b : Assn.list tblPtr tbl ≤ Assn.block tblPtr ((tblPtr + tbl.length) - tblPtr) := list_le_block_sub_pa rfl
-    have hle0 : st.curHp ≤ descPtr := by omega
-    have hle1 : descPtr ≤ scOffPtr := by omega
-    have hle2 : scOffPtr ≤ basePtr := by omega
-    have hle3 : basePtr ≤ chGPtrArr := by omega
-    have hle4 : chGPtrArr ≤ st2 := by omega
-    have hle5 : st2 ≤ sRenPtr := by omega
-    have hle6 : sRenPtr ≤ jPtr := by omega
+    have hle0 : st.curHp ≤ descPtr := by wr_omega
+    have hle1 : descPtr ≤ scOffPtr := by wr_omega
+    have hle2 : scOffPtr ≤ basePtr := by wr_omega
+    have hle3 : basePtr ≤ chGPtrArr := by wr_omega
+    have hle4 : chGPtrArr ≤ st2 := by wr_omega
+    have hle5 : st2 ≤ sRenPtr := by wr_omega
+    have hle6 : sRenPtr ≤ jPtr := by wr_omega
     have hle7 : jPtr ≤ hp1 := by
-      dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr, totSc, J, chSeps, chGraphs, S, B, OE, sf, C, u, postOrd] at hhp1_def ⊢; omega
+      dsimp only [jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr, totSc, J, chSeps, chGraphs, S, B, OE, sf, C, u, postOrd] at hhp1_def ⊢; wr_omega
     have hre : ∀ A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 : Assn,
         A1 * A2 * (A3 * A4 * A5 * A6) * A7 * A8 * A9 * A10 * A11 =
         A1 * A2 * A3 * A4 * A5 * A6 * A7 * A8 * A9 * A10 * A11 := by intros; ac_rfl
@@ -2850,21 +2850,21 @@ private lemma rocPostActiveBag_tag1_blk {eBound C_tg : ℕ × ℕ → ℕ}
           Assn.block (tblPtr + tbl.length) (hp2 - (tblPtr + tbl.length)) := by rw [hst2_b]; gcongr
       _ = Assn.block st.curHp (hp2 - st.curHp) := by
           rw [block_merge_pa hle0 hle1,
-              block_merge_pa (by omega) hle2,
-              block_merge_pa (by omega) hle3,
-              block_merge_pa (by omega) hle4,
-              block_merge_pa (by omega) hle5,
-              block_merge_pa (by omega) hle6,
-              block_merge_pa (by omega) hle7,
-              block_merge_pa (by omega) (by omega),
-              block_merge_pa (by omega) (by omega),
-              block_merge_pa (by omega) htbl_hi]
+              block_merge_pa (by wr_omega) hle2,
+              block_merge_pa (by wr_omega) hle3,
+              block_merge_pa (by wr_omega) hle4,
+              block_merge_pa (by wr_omega) hle5,
+              block_merge_pa (by wr_omega) hle6,
+              block_merge_pa (by wr_omega) hle7,
+              block_merge_pa (by wr_omega) (by wr_omega),
+              block_merge_pa (by wr_omega) (by wr_omega),
+              block_merge_pa (by wr_omega) htbl_hi]
   simp only [one_ne_zero, false_and, ↓reduceIte, mul_one]
   rw [rocPostLoopWork_eq_clique out baseCur (idx + 1) st' (by simp [st'])]
   dsimp only [st']; rw [hhpEnd_eq]
   calc _ ≤ Assn.block baseCur (st.curHp - baseCur) * Assn.block st.curHp (hp2 - st.curHp) :=
         Assn.mul_le_mul_of_le hwork_prev hcur_blk
-    _ = Assn.block baseCur (hp2 - baseCur) := block_merge_pa hbase_cur (by omega)
+    _ = Assn.block baseCur (hp2 - baseCur) := block_merge_pa hbase_cur (by wr_omega)
 
 private lemma rocBody_un_re (A1 A2 A3 A4 A5 A6 A7 A8 : Assn) :
     A1 * A2 * A3 * A4 * A5 * A6 * A7 * A8 = A1 * A7 * A8 * A5 * (A2 * A3 * A4 * A6) := by ac_rfl
@@ -2886,16 +2886,16 @@ private lemma rocPostActiveBag_chGW {eBound C_tg : ℕ × ℕ → ℕ}
     let chGPtrs := C.map fun c => st.allHPtrs.getD c 0
     ∀ i < C.length, chGPtrs.getD i 0 + (chGraphs.getD i ⟨0, []⟩).encode.length < 2 ^ w := by
   intro C chGraphs chGPtrs i hi
-  set postOrd := postorderList out.D.k out.dist
+  wr_set postOrd := postorderList out.D.k out.dist
   have hpo_len : postOrd.length = out.D.k := postorderList_length (Fin.pos out.r) out.dist
   obtain ⟨_, _, _, _, _, _, hact, _⟩ := hinv
   have hrecs := (hact hfl0).1
   have hcm : C[i]'hi ∈ C := List.getElem_mem hi
   obtain ⟨hc_take, hc_ne, _⟩ := hC_info _ hcm
   obtain ⟨j, hj_len, hj_eq⟩ := List.getElem_of_mem hc_take
-  have hj_lt : j < idx := by simp [hpo_len] at hj_len; omega
+  have hj_lt : j < idx := by simp [hpo_len] at hj_len; wr_omega
   have hcj : postOrd.getD j 0 = C[i]'hi := by
-    rw [List.getD_eq_getElem _ _ (by omega), ← List.getElem_take (h := hj_len)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), ← List.getElem_take (h := hj_len)]
     exact hj_eq
   have hr := hrecs j hj_lt
   rw [hcj] at hr
@@ -2907,7 +2907,7 @@ private lemma rocPostActiveBag_chGW {eBound C_tg : ℕ × ℕ → ℕ}
     rw [List.getD_eq_getElem _ _ hi] at h
     exact h
   have hhpEnd_le : (st.recs (C[i]'hi)).hpEnd ≤ st.curHp := by
-    have hpos_idx : 0 < idx := by omega
+    have hpos_idx : 0 < idx := by wr_omega
     have hlast := ((hact hfl0).2.2 hpos_idx).1
     rw [hlast]
     have hmono_j : ∀ a b, a ≤ b → b < idx →
@@ -2919,10 +2919,10 @@ private lemma rocPostActiveBag_chGW {eBound C_tg : ℕ × ℕ → ℕ}
         have hn_rec := hrecs (n + 1) hb
         have hprev : (st.recs (postOrd.getD (n + 1) 0)).bagStart = (st.recs (postOrd.getD n 0)).hpEnd := by
           simpa using hn_rec.1
-        exact le_trans (ih (by omega)) (hprev ▸ hn_rec.2.1)
-    have h1 := hmono_j j (idx - 1) (by omega) (by omega)
+        exact le_trans (ih (by wr_omega)) (hprev ▸ hn_rec.2.1)
+    have h1 := hmono_j j (idx - 1) (by wr_omega) (by wr_omega)
     rwa [hcj] at h1
-  rw [hgp_eq, hH_eq]; omega
+  rw [hgp_eq, hH_eq]; wr_omega
 
 /-- Bundled post-frame assertion for `rocPostPrepAB` (keeps `SE.ret` atom count tiny). -/
 private def rocPostPrepABFrame (eBound : ℕ × ℕ → ℕ) (inp : RocPostStepInput)
@@ -3403,8 +3403,8 @@ private theorem rocPostChildRunAB_meets {w : ℕ} {p : Program} {f runABP : ℕ}
   subst hcLo_e hcHi_e
   sep_step -- deg := cHi - cLo
   sep_step -- cPtr := chVal + cLo
-  have hdeg_e : deg = ab.C.length := by omega
-  have hcPtr_e : cPtr = ab.cPtr := by dsimp only [ab] at *; omega
+  have hdeg_e : deg = ab.C.length := by wr_omega
+  have hcPtr_e : cPtr = ab.cPtr := by dsimp only [ab] at *; wr_omega
   subst hdeg_e hcPtr_e
   sep_apply hrest_op.symm
   have hhdr_op :
@@ -3459,7 +3459,7 @@ private theorem rocPostChildRunAB_meets {w : ℕ} {p : Program} {f runABP : ℕ}
   refine Assn.le_iSup_of tag (Assn.le_iSup_of tblPtr (Assn.le_iSup_of tbl ?_))
   rw [pure_eq_one_pa (⟨trivial, ‹_›, ‹_›, ‹_›, ‹_›, ‹_›⟩ :
       True ∧ (tag = 0 ∨ tag = 1) ∧ _ ∧ _ ∧ _ ∧ _), one_mul]
-  refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [ab] at *; omega)) le_rfl).trans (le_of_eq ?_)
+  refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by dsimp only [ab] at *; wr_omega)) le_rfl).trans (le_of_eq ?_)
   simp only [List.prod_cons, List.prod_nil, mul_one]
   dsimp only [ab]
   ac_rfl
@@ -3472,7 +3472,7 @@ private lemma rocChEdgeSum_le_J_m (G : Graph) (B OE : List ℕ) (chSeps : List (
   suffices ∀ n, ((List.range n).flatMap (rocChOneEdges B chSeps chGraphs B.length)).length =
       rocChEdgeSum chGraphs n by
     have := this chGraphs.length
-    unfold rocChRemapEdges; omega
+    unfold rocChRemapEdges; wr_omega
   intro n; induction n with
   | zero => simp [rocChEdgeSum]
   | succ n ih =>
@@ -3541,48 +3541,48 @@ private lemma rocPostPrepAB_crabPre {w : ℕ} {eBound C_tg : ℕ × ℕ → ℕ}
         (rocChEdgeSum chGraphs C.length) J.encode.length J.size +
       rocPostRunCBud C_tg S.length d' J.n J.m 0 + 140 ≤ stepBud :=
     hbud_ineq 0 (Nat.zero_le _)
-  have hchGW_ab := rocPostActiveBag_chGW (w := w) inp.out hidx hfl0 hinv (by omega) hC_info hchGPtrs_eq
+  have hchGW_ab := rocPostActiveBag_chGW (w := w) inp.out hidx hfl0 hinv (by wr_omega) hC_info hchGPtrs_eq
   have hb_hi := start_mono_pa (bagFun inp.out.D) hu_lt; rw [start_succ] at hb_hi
   have hoe_hi := start_mono_pa oef hu_lt; rw [start_succ] at hoe_hi
   have hc_hi := start_mono_pa (childrenFun inp.out.par inp.out.r.1 k) hu_lt; rw [start_succ] at hc_hi
   have hJnm : J.n + J.m ≤ rocBagJBound inp.out eMax u := by
-    dsimp only [J, rocAssembledGraph] at hJsize ⊢; unfold Graph.size at hJsize; omega
+    dsimp only [J, rocAssembledGraph] at hJsize ⊢; unfold Graph.size at hJsize; wr_omega
   have hJbound_le : rocBagJBound inp.out eMax u ≤ stepBud := by
     unfold stepBud rocBagBudAt rocStaticBagBud rocBagAssembleStageTailSpace rocBagAllocChSpace
-    dsimp only [m, d', eMax, u, k]; omega
+    dsimp only [m, d', eMax, u, k]; wr_omega
   have hbud_sp : S.length + 6 + tailSp + bagBud ≤ stepBud := by
     unfold rocPostRunABBud at hbud0
     have : tailSp = rocBagAssembleStageTailSpace C.length totSc S.length J.encode.length := rfl
     have : bagBud = T_bag (inp.h, m, eMax, S.length, d') J.size := rfl
-    omega
+    wr_omega
   have hbv_lt : inp.out.bvPtr + start (bagFun inp.out.D) u + B.length < 2 ^ w := by
-    dsimp only [B, u, k, totalBagSize] at hb_hi hbv_po hpo_ch hch_v hch_sep hsep_v hsep_oe hoe_v hoe_tr htrW ⊢; omega
+    dsimp only [B, u, k, totalBagSize] at hb_hi hbv_po hpo_ch hch_v hch_sep hsep_v hsep_oe hoe_v hoe_tr htrW ⊢; wr_omega
   have hoe_lt : inp.out.oeVal + start oef u + OE.length < 2 ^ w := by
-    dsimp only [OE, u, k] at hoe_hi hoe_start hoe_tr htrW ⊢; omega
+    dsimp only [OE, u, k] at hoe_hi hoe_start hoe_tr htrW ⊢; wr_omega
   have hc_lt : inp.out.chVal + start (childrenFun inp.out.par inp.out.r.1 k) u + C.length < 2 ^ w := by
-    dsimp only [C, u, k] at hc_hi hch_start hch_v hch_sep hsep_v hsep_oe hoe_v hoe_tr htrW ⊢; omega
+    dsimp only [C, u, k] at hc_hi hch_start hch_v hch_sep hsep_v hsep_oe hoe_v hoe_tr htrW ⊢; wr_omega
   have hdesc_lt : descPtr + 6 + tailSp + bagBud +
       (stepBud - (S.length + 6 + tailSp + bagBud) + remNext + inp.tailR) < 2 ^ w := by
-    dsimp only [descPtr, tailSp, bagBud] at hbud_sp ⊢; omega
+    dsimp only [descPtr, tailSp, bagBud] at hbud_sp ⊢; wr_omega
   have htotChM_le : rocChEdgeSum chGraphs C.length ≤ J.m := by
     have hcgL : chGraphs.length = C.length := by simp [chGraphs]
     rw [← hcgL]; exact rocChEdgeSum_le_J_m inp.G B OE chSeps chGraphs
   have hsv_lt : inp.out.sepVal + start sf k < 2 ^ w := by
-    dsimp only [sf, k] at hsep_oe hoe_v hoe_tr htrW ⊢; omega
+    dsimp only [sf, k] at hsep_oe hoe_v hoe_tr htrW ⊢; wr_omega
   rw [hrem_split] at hcur_rem
   dsimp only [RocPostChildRunABPre, abInp]
-  refine ⟨hu_lt, rfl, rfl, by omega, by omega, by omega,
+  refine ⟨hu_lt, rfl, rfl, by wr_omega, by wr_omega, by wr_omega,
     by simp [chGraphs], hallLen,
     fun c hc => (hC_info c hc).2.2,
     hBlt, hSsub, hOE, hscSub,
     fun i hi => (hchProps_all i hi).1.1,
     fun i hi => (hchProps_all i hi).2.1,
     hchGW_ab, hJval, hpeel,
-    by dsimp only [J, chSeps] at hJnm; omega,
-    by dsimp only [J, chSeps] at hJnm htotChM_le; omega,
+    by dsimp only [J, chSeps] at hJnm; wr_omega,
+    by dsimp only [J, chSeps] at hJnm htotChM_le; wr_omega,
     hcfgW, hgW, hbv_lt, hoe_lt,
-    by omega, hc_lt,
-    by omega, hsv_lt, by omega, by omega, by omega,
+    by wr_omega, hc_lt,
+    by wr_omega, hsv_lt, by wr_omega, by wr_omega, by wr_omega,
     hmodeW, hhW, hpValW, hd'W, hdesc_lt, hw13⟩
 
 private lemma rocPrepAB_eq_re
@@ -3748,7 +3748,7 @@ private lemma rocPostPrepAB_unpack {eBound C_tg : ℕ × ℕ → ℕ}
   have hsp_le : S.length + 6 + tailSp + bagBud ≤ stepBud := by
     unfold rocPostRunABBud at hbud0
     dsimp only [stepBud, tailSp, bagBud, m, d', eMax, S, J, C, B, OE, oef, sf, chSeps, chGraphs, totSc, u, k] at hbud0 ⊢
-    omega
+    wr_omega
   obtain ⟨bRest, hb_fac⟩ := adj_factor_slice (oPtr := inp.out.boPtr) (vPtr := inp.out.bvPtr) (k := k) (f := bagFun inp.out.D) hu_lt
   obtain ⟨oeRest, hoe_fac⟩ := adj_factor_slice (oPtr := inp.out.oeOff) (vPtr := inp.out.oeVal) (k := k) (f := oef) hu_lt
   obtain ⟨cRest, hc_fac⟩ := adj_factor_slice (oPtr := inp.out.chOff) (vPtr := inp.out.chVal) (k := k) (f := childrenFun inp.out.par inp.out.r.1 k) hu_lt
@@ -3775,7 +3775,7 @@ private lemma rocPostPrepAB_unpack {eBound C_tg : ℕ × ℕ → ℕ}
     paOpaque (((postorderList k inp.out.dist).take inp.idx |>.map fun v => rocBagCoreAssn inp.G inp.out v (inp.st.recs v)).prod * pendRest),
     hu_lt, hSnd, ?_, ?_, ?_, hsp_le⟩
   · have hsum : remBud + inp.tailR =
-        (S.length + 6) + (tailSp + bagBud + (stepBud - (S.length + 6 + tailSp + bagBud) + remNext + inp.tailR)) := by omega
+        (S.length + 6) + (tailSp + bagBud + (stepBud - (S.length + 6 + tailSp + bagBud) + remNext + inp.tailR)) := by wr_omega
     rw [hsum, Assn.free_add' inp.st.curHp (S.length + 6) _, ← Nat.add_assoc]
   · unfold rocPrepTreeAssn rocPrepHdr1; rw [hb_fac, hoe_fac, hc_fac, ← paOpaque_eq]; ac_rfl
   · rw [rocPostLoopWork_eq_active inp.out baseCur inp.idx inp.st hfl0, hpend_fac, hchProd_eq, ← paOpaque_eq]; ac_rfl
@@ -3890,7 +3890,7 @@ private theorem rocPostPrepAB_meets {w : ℕ} {p : Program} {f initDescP childRu
           IsRocBagOutput inp.mode inp.h J (S.map fun v => B.idxOf v) d' tag tbl), one_mul]
       refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
         dsimp only [abInp, u, postOrd, k, S, B, OE, oef, sf, C, chSeps, chGraphs, J, totSc, m, d', eMax]
-        omega)) le_rfl).trans (le_of_eq ?_)
+        wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       have hfold := rocPostPrepAB_fold (eBound := eBound) (C_tg := C_tg) (T_bag := T_bag)
         inp tag tblPtr hp2 tbl hu_lt hSnd prepR workR hprep_un hwork_un
@@ -3900,7 +3900,7 @@ private theorem rocPostPrepAB_meets {w : ℕ} {p : Program} {f initDescP childRu
     dsimp only [k, descPtr, S, sf, stepBud, remBud, remNext, baseCur, u, postOrd] at *
     try rw [hoe_start]
     try rw [hrem_split] at hcur_rem
-    omega
+    wr_omega
 
 private lemma rocActiveBag_fin_re (G cfg5 cfg5b prep pos allH dPtrs st3 work S desc op sRen J blk1 tbl blk2 sendUp fr : Assn) :
     (cfg5 * cfg5b) * G * prep * (pos * allH * dPtrs * st3) *
@@ -4078,23 +4078,23 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
   have ⟨_, _, hbase_le, _, hallLen, hdpLen, _, _⟩ := hinv
   have htbl_le_bag : tbl.length ≤ bagBud := by
     dsimp only [bagBud, m, d', eMax, S, J, C, B, OE, oef, sf, chSeps, chGraphs, u, k] at htbl_lo' htbl_hi' hhp2_l ⊢
-    omega
+    wr_omega
   have hbud_actual := hbud_ineq tbl.length htbl_le_bag
   have hsp_le : S.length + 6 + tailSp + bagBud ≤ stepBud := by
     unfold rocPostRunABBud at hbud_actual
     dsimp only [stepBud, tailSp, bagBud, m, d', eMax, S, J, C, B, OE, oef, sf, chSeps, chGraphs, totSc, u, k] at hbud_actual ⊢
-    omega
+    wr_omega
   have hrcBud_le : rcBud ≤ stepBud - (S.length + 6 + tailSp + bagBud) := by
     unfold rocPostRunABBud at hbud_actual
     dsimp only [stepBud, rcBud, tailSp, bagBud, m, d', eMax, S, J, C, B, OE, oef, sf, chSeps, chGraphs, totSc, u, k] at hbud_actual ⊢
-    omega
+    wr_omega
   have hrc_map : rcBud = rocPostRunCBud C_tg (S.map fun v => B.idxOf v).length d' J.n J.m tbl.length := by
     simp [rcBud]
   have hdrop_free :
       Assn.free hpEnd (stepBud - (S.length + 6 + tailSp + bagBud) - rcBud + remNext + inp.tailR) ≤
       Assn.free hpEnd (remNext + inp.tailR) * Assn.gc := by
     rw [show stepBud - (S.length + 6 + tailSp + bagBud) - rcBud + remNext + inp.tailR =
-      (remNext + inp.tailR) + (stepBud - (S.length + 6 + tailSp + bagBud) - rcBud) by omega,
+      (remNext + inp.tailR) + (stepBud - (S.length + 6 + tailSp + bagBud) - rcBud) by wr_omega,
       Assn.free_add']
     exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
   rw [← paOpaque_eq (Assn.list (inp.cfgPtr + 5) [m, t, eMax, pVal, qVal] *
@@ -4113,7 +4113,7 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
     have hq_ok : IsRocQueryOutput inp.mode J (S.map fun v => B.idxOf v) d' tbl := by
       rcases hbag_out with ⟨_, hq⟩ | ⟨h1, _⟩
       · exact hq
-      · omega
+      · wr_omega
     let newRec : RocBagRec :=
       ⟨inp.st.curHp, hp1_v, hp2, hpEnd, tblPtr, tbl, chGraphs, chGPtrs, hPtr, H⟩
     let st' : RocPostLoopState :=
@@ -4124,7 +4124,7 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
     have hhpEnd_le_step : hpEnd ≤ inp.st.curHp + stepBud := by
       have hhp1_l : hp1_v = inp.st.curHp + S.length + 6 + tailSp := by
         unfold tailSp rocBagAssembleStageTailSpace rocBagAllocChSpace
-        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; omega
+        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; wr_omega
       have hhp2_le' : hp2 ≤ hp1_v + bagBud := hhp2_l
       have hrc_u : if 0 = 0 ∧ u ≠ inp.out.r.1 then
           let Sren := S.map fun v => B.idxOf v
@@ -4139,10 +4139,10 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
       · have heq : hpEnd = hp2 := by
           simp only [show (u ≠ inp.out.r.1) ↔ False from iff_false_intro (not_not.mpr hur), and_false, ↓reduceIte] at hrc_u
           exact hrc_u
-        omega
+        wr_omega
       · simp only [show (u ≠ inp.out.r.1) ↔ True from iff_true_intro hur, and_true, ↓reduceIte] at hrc_u
         have : hpEnd ≤ hp2 + rcBud := by rw [hrc_map]; exact hrc_u.2.2.1
-        omega
+        wr_omega
     have hinv' := rocPostActiveBag_tag0_inv inp.out (baseCur := baseCur) (hp1 := hp1_v)
       (hp2 := hp2) (hpEnd := hpEnd) (tblPtr := tblPtr) (hPtr := hPtr) (tbl := tbl) (H := H)
       hidx hfl0 hinv hSsub hSnd hC_info hchGPtrs_eq hchProps_all hJval hfol_u hq_ok
@@ -4203,11 +4203,11 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
             rocPostStateArrays inp.G.n inp.hpLoop k st' * rocPostLoopWork inp.out baseCur (inp.idx + 1) st' *
             Assn.free st'.curHp (remNext + inp.tailR) * (Assn.gc * Assn.gc) := by dsimp only [st']; ac_rfl
       _ ≤ _ := by rw [Assn.gc_mul_gc]
-  · have htag1 : tag = 1 := by omega
+  · have htag1 : tag = 1 := by wr_omega
     subst htag1
     have hKh_J : (completeGraph inp.h).HasMinor J := by
       rcases hbag_out with ⟨h0, _⟩ | ⟨_, _, hKh⟩
-      · omega
+      · wr_omega
       · exact hKh
     have hKh_G : (completeGraph inp.h).HasMinor inp.G := hKh_u hKh_J
     have hhpEnd_eq : hpEnd = hp2 := by simpa using hrc_c
@@ -4217,14 +4217,14 @@ private lemma rocPostActiveBag_finish {eBound C_tg : ℕ × ℕ → ℕ}
     have hinv' : RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur inp.maxCur (inp.idx + 1) st' := by
       have hhp1_l : hp1_v = inp.st.curHp + S.length + 6 + tailSp := by
         unfold tailSp rocBagAssembleStageTailSpace rocBagAllocChSpace
-        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; omega
+        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; wr_omega
       have hhp2_le' : hp2 ≤ hp1_v + bagBud := hhp2_l
       have htbl_lo'' : hp1_v + 3 ≤ tblPtr := htbl_lo'
       have hrem_sp : inp.st.curHp + stepBud + remNext ≤ inp.maxCur := by
         have := hinv.2.2.2.1
         rw [rocPostRemBud_step eBound C_tg T_bag inp.out inp.h inp.d inp.idx hidx] at this
-        dsimp only [stepBud, remNext, u, k] at *; omega
-      refine ⟨by omega, Or.inr rfl, by dsimp only [st']; omega, by dsimp only [st']; omega, hallLen, by simp [st', hdpLen],
+        dsimp only [stepBud, remNext, u, k] at *; wr_omega
+      refine ⟨by wr_omega, Or.inr rfl, by dsimp only [st']; wr_omega, by dsimp only [st']; wr_omega, hallLen, by simp [st', hdpLen],
         fun h => by simp [st'] at h, fun _ => hKh_G⟩
     have hwork_clq :
         rocPostLoopWork inp.out baseCur inp.idx inp.st *
@@ -4292,40 +4292,40 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
     Meets w p f (rocPostActiveBagSpec w eBound C_tg T_bag) := by
   sep_enter inp with hmode01 hh2 hG hXnd hXlt hidx hfl0 hinv hhdr_bo hoe_tr
     hcfgW hgW htrW hmodeW hhW hpValW hd'W hmaxW hw13
-  set k := inp.out.D.k
-  set m := rowsOrCliqueM inp.h inp.X.length
-  set d' := rowsOrCliqueD' inp.d inp.h
-  set eMax := rocEMaxOf eBound m d'
-  set t := rowsOrCliqueT inp.h
-  set pVal := t * t * max m (eMax + 1)
-  set qVal := apexGridOrder inp.h pVal
-  set baseCur := inp.hpLoop + inp.G.n + k + k + 3
-  set postOrd := postorderList k inp.out.dist
-  set u := postOrd.getD inp.idx 0
-  set B := bagFun inp.out.D u
-  set oef := ownedEdgeIdsFun inp.G inp.out.dist inp.out.high
-  set OE := oef u
-  set sf := sepFun inp.X inp.out.r.1 inp.out.high (bagFun inp.out.D)
-  set S := sf u
-  set C := childrenFun inp.out.par inp.out.r.1 k u
-  set chSeps := C.map sf
-  set chGraphs := C.map fun c => (inp.st.recs c).H
-  set chGPtrs := C.map fun c => inp.st.allHPtrs.getD c 0
-  set J := rocAssembledGraph inp.G B OE chSeps chGraphs
-  set totSc := start (fun i => sf (C.getD i 0)) C.length
-  set stepBud := rocBagBudAt eBound C_tg T_bag inp.out inp.h inp.d u
-  set remNext := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d (inp.idx + 1)
-  set descPtr := inp.st.curHp + S.length
-  set scOffPtr := descPtr + 13
-  set scValPtr := scOffPtr + C.length + 1
-  set basePtr := scValPtr + totSc
-  set chGPtrArr := basePtr + C.length
-  set st2 := chGPtrArr + C.length
-  set sRenPtr := st2 + 2
-  set jPtr := sRenPtr + S.length
-  set hp1_v := jPtr + J.encode.length
-  set tailSp := rocBagAssembleStageTailSpace C.length totSc S.length J.encode.length
-  set bagBud := T_bag (inp.h, m, eMax, S.length, d') J.size
+  wr_set k := inp.out.D.k
+  wr_set m := rowsOrCliqueM inp.h inp.X.length
+  wr_set d' := rowsOrCliqueD' inp.d inp.h
+  wr_set eMax := rocEMaxOf eBound m d'
+  wr_set t := rowsOrCliqueT inp.h
+  wr_set pVal := t * t * max m (eMax + 1)
+  wr_set qVal := apexGridOrder inp.h pVal
+  wr_set baseCur := inp.hpLoop + inp.G.n + k + k + 3
+  wr_set postOrd := postorderList k inp.out.dist
+  wr_set u := postOrd.getD inp.idx 0
+  wr_set B := bagFun inp.out.D u
+  wr_set oef := ownedEdgeIdsFun inp.G inp.out.dist inp.out.high
+  wr_set OE := oef u
+  wr_set sf := sepFun inp.X inp.out.r.1 inp.out.high (bagFun inp.out.D)
+  wr_set S := sf u
+  wr_set C := childrenFun inp.out.par inp.out.r.1 k u
+  wr_set chSeps := C.map sf
+  wr_set chGraphs := C.map fun c => (inp.st.recs c).H
+  wr_set chGPtrs := C.map fun c => inp.st.allHPtrs.getD c 0
+  wr_set J := rocAssembledGraph inp.G B OE chSeps chGraphs
+  wr_set totSc := start (fun i => sf (C.getD i 0)) C.length
+  wr_set stepBud := rocBagBudAt eBound C_tg T_bag inp.out inp.h inp.d u
+  wr_set remNext := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d (inp.idx + 1)
+  wr_set descPtr := inp.st.curHp + S.length
+  wr_set scOffPtr := descPtr + 13
+  wr_set scValPtr := scOffPtr + C.length + 1
+  wr_set basePtr := scValPtr + totSc
+  wr_set chGPtrArr := basePtr + C.length
+  wr_set st2 := chGPtrArr + C.length
+  wr_set sRenPtr := st2 + 2
+  wr_set jPtr := sRenPtr + S.length
+  wr_set hp1_v := jPtr + J.encode.length
+  wr_set tailSp := rocBagAssembleStageTailSpace C.length totSc S.length J.encode.length
+  wr_set bagBud := T_bag (inp.h, m, eMax, S.length, d') J.size
   obtain ⟨hu_lt, _, hC_info, hchGPtrs_eq, hchProps_all, _, hSsub, hSnd, _,
     _, _, hJval, _, hfol_u, hKh_u, _, hbud_ineq⟩ :=
     rocActiveBag_math hG hXnd hXlt hh2 inp.out hidx hinv hfl0
@@ -4340,8 +4340,8 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
     have htbl_hi' : tblPtr + tbl.length ≤ hp2 := ‹_›
     have htbl_lo' : hp1_v + 3 ≤ tblPtr := ‹_›
     have htag_cases : tag = 0 ∨ tag = 1 := ‹_›
-    set tblPtr_v := if tag = 0 then tblPtr else 0
-    set descList : List ℕ :=
+    wr_set tblPtr_v := if tag = 0 then tblPtr else 0
+    wr_set descList : List ℕ :=
       [B.length, inp.out.bvPtr + start (bagFun inp.out.D) u,
         OE.length, inp.out.oeVal + start oef u, S.length, inp.st.curHp,
         C.length, scOffPtr, scValPtr, basePtr, chGPtrArr, jPtr, tblPtr_v]
@@ -4392,13 +4392,13 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
     have hdp_e : descPtr_1 = descPtr := by
       rw [hdescPtr_1, List.getElem_set_self]
     subst hdp_e
-    have htbl_le_bag : tbl.length ≤ bagBud := by omega
+    have htbl_le_bag : tbl.length ≤ bagBud := by wr_omega
     have hbud_actual : S.length + 6 + rocPostInitDescCost S.length +
         rocPostRunABBud T_bag inp.h m eMax d' B.length OE.length S.length C.length totSc
           (rocChEdgeSum chGraphs C.length) J.encode.length J.size +
         rocPostRunCBud C_tg S.length d' J.n J.m tbl.length + 140 ≤ stepBud :=
       hbud_ineq tbl.length htbl_le_bag
-    set rcBud := rocPostRunCBud C_tg S.length d' J.n J.m tbl.length
+    wr_set rcBud := rocPostRunCBud C_tg S.length d' J.n J.m tbl.length
     have hrc_map : rcBud = rocPostRunCBud C_tg (S.map fun v => B.idxOf v).length d' J.n J.m tbl.length := by
       simp [rcBud]
     have hrcBud_le : rcBud ≤ stepBud - (S.length + 6 + tailSp + bagBud) := by
@@ -4406,7 +4406,7 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
       have : tailSp = rocBagAssembleStageTailSpace C.length totSc S.length J.encode.length := rfl
       have : bagBud = T_bag (inp.h, m, eMax, S.length, d') J.size := rfl
       have : rcBud = rocPostRunCBud C_tg S.length d' J.n J.m tbl.length := rfl
-      omega
+      wr_omega
     have hcfg_un : rocCfgAssn eBound inp.cfgPtr inp.mode inp.h inp.X.length inp.d =
         Assn.list inp.cfgPtr [inp.mode, inp.h, inp.X.length, inp.d, d'] *
         Assn.list (inp.cfgPtr + 5) [m, t, eMax, pVal, qVal] := rfl
@@ -4414,7 +4414,7 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
         Assn.free hp2 (stepBud - (S.length + 6 + tailSp + bagBud) + remNext + inp.tailR) =
         Assn.free hp2 (rocPostRunCBud C_tg (S.map fun v => B.idxOf v).length d' J.n J.m tbl.length +
           (stepBud - (S.length + 6 + tailSp + bagBud) - rcBud + remNext + inp.tailR)) :=
-      congrArg (Assn.free hp2) (by rw [← hrc_map]; omega)
+      congrArg (Assn.free hp2) (by rw [← hrc_map]; wr_omega)
     have hkeep_op :
         Assn.list (inp.cfgPtr + 5) [m, t, eMax, pVal, qVal] *
         Assn.list inp.gPtr inp.G.encode *
@@ -4449,7 +4449,7 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
       unfold rocPostRunABBud at hbud_actual
       have : tailSp = rocBagAssembleStageTailSpace C.length totSc S.length J.encode.length := rfl
       have : bagBud = T_bag (inp.h, m, eMax, S.length, d') J.size := rfl
-      omega
+      wr_omega
     have hrc_pre : RocPostRunCPre w C_tg ⟨inp.mode, inp.h, inp.X.length, inp.d, d', u, inp.out.r.1, k,
         J, S.map fun v => B.idxOf v, hSren_nd, tag, tbl, descList, inp.st.allHPtrs,
         inp.cfgPtr, descPtr, sRenPtr, jPtr, inp.hpLoop + inp.G.n + k + k, tblPtr,
@@ -4457,40 +4457,40 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
         stepBud - (S.length + 6 + tailSp + bagBud) - rcBud + remNext + inp.tailR⟩ := by
       have hhp1_l : hp1_v = inp.st.curHp + S.length + 6 + tailSp := by
         unfold tailSp rocBagAssembleStageTailSpace rocBagAllocChSpace
-        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; omega
+        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; wr_omega
       have hrem_sp : inp.st.curHp + stepBud + remNext ≤ inp.maxCur := by
         have := hinv.2.2.2.1
         rw [rocPostRemBud_step eBound C_tg T_bag inp.out inp.h inp.d inp.idx hidx] at this
-        dsimp only [stepBud, remNext, u, postOrd, k] at *; omega
+        dsimp only [stepBud, remNext, u, postOrd, k] at *; wr_omega
       have hbase_le : baseCur ≤ inp.st.curHp := hinv.2.2.1
-      have hhp1_max : hp1_v + bagBud + remNext ≤ inp.maxCur := by omega
-      have hhp2_max : hp2 + (stepBud - (S.length + 6 + tailSp + bagBud)) + remNext ≤ inp.maxCur := by omega
-      have hcfg5W : inp.cfgPtr + 5 < 2 ^ w := by omega
+      have hhp1_max : hp1_v + bagBud + remNext ≤ inp.maxCur := by wr_omega
+      have hhp2_max : hp2 + (stepBud - (S.length + 6 + tailSp + bagBud)) + remNext ≤ inp.maxCur := by wr_omega
+      have hcfg5W : inp.cfgPtr + 5 < 2 ^ w := by wr_omega
       have hbaseW : inp.hpLoop + inp.G.n + k + k + 3 ≤ inp.maxCur := by
-        dsimp only [baseCur] at hbase_le; omega
+        dsimp only [baseCur] at hbase_le; wr_omega
       have hdesc13W : descPtr + 13 ≤ hp1_v := by
-        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; omega
+        dsimp only [hp1_v, jPtr, sRenPtr, st2, chGPtrArr, basePtr, scValPtr, scOffPtr, descPtr]; wr_omega
       have hsRenW : sRenPtr + S.length ≤ hp1_v := by
-        dsimp only [hp1_v, jPtr, sRenPtr]; omega
+        dsimp only [hp1_v, jPtr, sRenPtr]; wr_omega
       have hjW : jPtr + J.encode.length = hp1_v := rfl
       dsimp only [RocPostRunCPre]
       refine ⟨hmode01, htag_cases, hu_lt, hallLen, hJval, hSren_lt,
         fun h0 => by
           rcases hbag_out with ⟨_, hq⟩ | ⟨ht1, _⟩
           · exact hq
-          · omega,
+          · wr_omega,
         by simp [descList],
         by simp [descList],
         by simp [descList],
         by simp [jPtr, sRenPtr],
         hcfg5W,
-        by omega,
-        by simp only [List.length_map]; omega,
-        by omega,
-        by omega,
-        by omega,
-        by omega,
-        by rw [← hrc_map]; omega,
+        by wr_omega,
+        by simp only [List.length_map]; wr_omega,
+        by wr_omega,
+        by wr_omega,
+        by wr_omega,
+        by wr_omega,
+        by rw [← hrc_map]; wr_omega,
         hw13⟩
     sep_step from ⟨inp.mode, inp.h, inp.X.length, inp.d, d', u, inp.out.r.1, k,
       J, S.map fun v => B.idxOf v, hSren_nd, tag, tbl, descList, inp.st.allHPtrs,
@@ -4514,7 +4514,7 @@ private theorem rocPostActiveBag_meets {w : ℕ} {p : Program} {f prepABP runCP 
       refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
         rw [← hrc_map]
         dsimp only [stepBud, rcBud, u, postOrd, k, S, B, OE, oef, sf, C, chSeps, chGraphs, J, totSc, m, d', eMax] at hbud_actual ⊢
-        omega)) le_rfl).trans ?_
+        wr_omega)) le_rfl).trans ?_
       simp only [List.prod_cons, List.prod_nil, mul_one]
       rw [rocActiveBag_11_re]
       exact rocPostActiveBag_finish inp tag tblPtr hp2 hPtr hpEnd tbl H
@@ -4530,13 +4530,13 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
     Meets w p f (rocPostorderStepSpec w eBound C_tg T_bag) := by
   sep_enter inp with hmode01 hh2 hG hXnd hXlt hidx hinv hhdr_bo hoe_tr
     hcfgW hgW htrW hmodeW hhW hpValW hd'W hmaxW hw13
-  set k := inp.out.D.k
-  set baseCur := inp.hpLoop + inp.G.n + k + k + 3
-  set postOrd := postorderList k inp.out.dist
-  set u := postOrd.getD inp.idx 0
-  set stepBud := rocBagBudAt eBound C_tg T_bag inp.out inp.h inp.d u
-  set remBud := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d inp.idx
-  set remNext := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d (inp.idx + 1)
+  wr_set k := inp.out.D.k
+  wr_set baseCur := inp.hpLoop + inp.G.n + k + k + 3
+  wr_set postOrd := postorderList k inp.out.dist
+  wr_set u := postOrd.getD inp.idx 0
+  wr_set stepBud := rocBagBudAt eBound C_tg T_bag inp.out inp.h inp.d u
+  wr_set remBud := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d inp.idx
+  wr_set remNext := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d (inp.idx + 1)
   have hrem_split : remBud = stepBud + remNext :=
     rocPostRemBud_step eBound C_tg T_bag inp.out inp.h inp.d inp.idx hidx
   have hpo_len : postOrd.length = k := postorderList_length (Fin.pos inp.out.r) inp.out.dist
@@ -4578,7 +4578,7 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
     subst postPtr
     sep_step -- u := mem[postPtr + idx]
     have hu_eq : u_1 = u := by
-      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]; exact hu_1
+      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hu_1
     subst hu_eq
     sep_apply hprep_un.symm
     sep_apply hkeep_op.symm
@@ -4598,7 +4598,7 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
         st'.curHp = st'.curHp ∧
         RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur inp.maxCur (inp.idx + 1) st'), one_mul]
     refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-      dsimp only [stepBud, u, postOrd, k] at *; omega)) le_rfl).trans (le_of_eq ?_)
+      dsimp only [stepBud, u, postOrd, k] at *; wr_omega)) le_rfl).trans (le_of_eq ?_)
     simp only [List.prod_cons, List.prod_nil, mul_one]
     exact rocActiveBag_re _ _ _ _ _ _ _
   · -- Early-exit branch (`flag ≠ 0`, i.e., `flag = 1`): drop `stepBud` free words and return `curHp`
@@ -4609,7 +4609,7 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
       · exact h1
     have hdrop : Assn.free inp.st.curHp (remBud + inp.tailR) ≤
         Assn.free inp.st.curHp (remNext + inp.tailR) * Assn.gc := by
-      rw [hrem_split, show stepBud + remNext + inp.tailR = (remNext + inp.tailR) + stepBud by omega,
+      rw [hrem_split, show stepBud + remNext + inp.tailR = (remNext + inp.tailR) + stepBud by wr_omega,
         Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
     sep_apply hdrop
@@ -4621,7 +4621,7 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
     sep_apply hwork_eq
     have hinv' : RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur inp.maxCur (inp.idx + 1) inp.st := by
       obtain ⟨_, h01, hbc, hcm, hall, hdp, _, hclq⟩ := hinv
-      refine ⟨by omega, h01, hbc, by omega, hall, hdp, fun h0 => absurd h0 hfl_ne, hclq⟩
+      refine ⟨by wr_omega, h01, hbc, by wr_omega, hall, hdp, fun h0 => absurd h0 hfl_ne, hclq⟩
     refine SE.ret (EvalsTo.reg _) rfl rfl ?_
     dsimp only [argRegs, Outcome.value, rocPostorderStepSpec, Expr.size]
     rw [show [inp.cfgPtr, inp.hdrPtr, inp.gPtr, inp.idx, inp.st.curHp,
@@ -4637,7 +4637,7 @@ theorem rocPostorderStep_meets {w : ℕ} {p : Program} {f activeBagP : ℕ}
         inp.st.curHp = inp.st.curHp ∧
         RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur inp.maxCur (inp.idx + 1) inp.st), one_mul]
     refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-      dsimp only [stepBud, u, postOrd, k] at *; omega)) le_rfl).trans (le_of_eq ?_)
+      dsimp only [stepBud, u, postOrd, k] at *; wr_omega)) le_rfl).trans (le_of_eq ?_)
     simp only [List.prod_cons, List.prod_nil, mul_one]
     exact rocStep_re_clq _ _ _ _ _ _ _
 
@@ -4649,22 +4649,22 @@ theorem rocPostorderLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     Meets w p f (rocPostorderLoopSpec w C_lean C'_lean eBound C_tg T_bag) := by
   sep_enter inp with hmode01 hh2 hG hXnd hXlt hk_le hb_le hhdr_bo hoe_tr
     hcfgW hgW htrW hmodeW hhW hpValW hd'W hloopW hw13
-  set k := inp.out.D.k
-  set bud := rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (inp.h, inp.X.length, inp.d) inp.G.size
-  set allH := inp.hpLoop + inp.G.n
-  set descA := allH + k
-  set stP := descA + k
-  set baseCur := stP + 3
-  set rem0 := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d 0
+  wr_set k := inp.out.D.k
+  wr_set bud := rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (inp.h, inp.X.length, inp.d) inp.G.size
+  wr_set allH := inp.hpLoop + inp.G.n
+  wr_set descA := allH + k
+  wr_set stP := descA + k
+  wr_set baseCur := stP + 3
+  wr_set rem0 := rocPostRemBud eBound C_tg T_bag inp.out inp.h inp.d 0
   have hbud_ge := rocPostRemBud_zero_le_loopBud (C_lean := C_lean) (C'_lean := C'_lean)
     (eBound := eBound) (C_tg := C_tg) (T_bag := T_bag) (d := inp.d) hG hXnd inp.out hk_le hb_le
-  set slack := bud - (inp.G.n + k + k + 3 + rem0)
+  wr_set slack := bud - (inp.G.n + k + k + 3 + rem0)
   have hfree_split : Assn.free inp.hpLoop (bud + inp.r) =
       rocPostStateArrays inp.G.n inp.hpLoop k
         ⟨baseCur, 0, 0, 0, List.replicate k 0, List.replicate k 0, fun _ => RocBagRec.empty⟩ *
       Assn.free baseCur (rem0 + (slack + inp.r)) := by
     have hsp : bud + inp.r = inp.G.n + (k + (k + (3 + (rem0 + (slack + inp.r))))) := by
-      dsimp only [slack, rem0, k]; omega
+      dsimp only [slack, rem0, k]; wr_omega
     rw [hsp, Assn.free_add' inp.hpLoop inp.G.n _,
       Assn.free_add' (inp.hpLoop + inp.G.n) k _,
       Assn.free_add' (inp.hpLoop + inp.G.n + k) k _,
@@ -4739,22 +4739,22 @@ theorem rocPostorderLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     have hbc_le : baseCur ≤ st.curHp := hinv.2.2.1
     have hcur_le : st.curHp ≤ inp.hpLoop + bud := by
       have := hinv.2.2.2.1; rw [rocPostRemBud_end] at this
-      dsimp only [baseCur, stP, descA, allH, rem0, k] at this hbud_ge ⊢; omega
+      dsimp only [baseCur, stP, descA, allH, rem0, k] at this hbud_ge ⊢; wr_omega
     have hinv_bud : RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur (inp.hpLoop + bud) k st := by
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hinv
       refine ⟨h1, h2, h3, ?_, h5, h6, h7, h8⟩
       rw [rocPostRemBud_end] at h4 ⊢
-      dsimp only [baseCur, stP, descA, allH, rem0, k] at h4 hbud_ge ⊢; omega
+      dsimp only [baseCur, stP, descA, allH, rem0, k] at h4 hbud_ge ⊢; wr_omega
     rw [pure_eq_one_pa (⟨rfl, rfl, hbc_le, hcur_le, hinv_bud⟩ :
         [inp.cfgPtr, inp.hdrPtr, inp.gPtr, inp.hpLoop] = [inp.cfgPtr, inp.hdrPtr, inp.gPtr, inp.hpLoop] ∧
         st.curHp = st.curHp ∧ baseCur ≤ st.curHp ∧ st.curHp ≤ inp.hpLoop + bud ∧
         RocPostLoopInv eBound C_tg T_bag inp.out inp.mode inp.h inp.d baseCur (inp.hpLoop + bud) k st), one_mul]
-    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) le_rfl).trans (le_of_eq ?_)
+    refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) le_rfl).trans (le_of_eq ?_)
     simp only [List.prod_cons, List.prod_nil, mul_one]
     exact rocActiveBag_re _ _ _ _ _ _ _
   · -- Loop entry (`idx = 0`): invariant at 0
     refine ⟨Nat.zero_le _, Or.inl rfl, le_rfl, le_rfl,
-      by simp [k], by simp [k], fun _ => ⟨fun j hj => by omega, fun _ => rfl, fun h => by omega⟩,
+      by simp [k], by simp [k], fun _ => ⟨fun j hj => by wr_omega, fun _ => rfl, fun h => by wr_omega⟩,
       fun h => by simp at h⟩
 
 /-! ## Section 5: Linkable module `rocPostorderAlgoTopMod` -/

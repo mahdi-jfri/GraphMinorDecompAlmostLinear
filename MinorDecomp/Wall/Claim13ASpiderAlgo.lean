@@ -125,13 +125,13 @@ private lemma getD_prepSrcPrefix {inId M_src : List ℕ} {tag k v : ℕ}
     (hv : v < k) (hk : k ≤ M_src.length) :
     (prepSrcPrefix inId M_src tag k).getD v 0 = if inId.getD v 0 = tag then 1 else 0 := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     have hlen := length_prepSrcPrefix inId M_src tag k
     simp only [prepSrcPrefix]
     by_cases hvk : v = k
-    · subst hvk; rw [getD_set_self (by omega)]
-    · rw [getD_set_ne hvk]; exact ih (by omega) (by omega)
+    · subst hvk; rw [getD_set_self (by wr_omega)]
+    · rw [getD_set_ne hvk]; exact ih (by wr_omega) (by wr_omega)
 
 private lemma getD_prepTgtPrefix {subId M_W M_F M_tgt : List ℕ} {tag k v : ℕ}
     (hv : v < k) (hk : k ≤ M_tgt.length) :
@@ -139,26 +139,26 @@ private lemma getD_prepTgtPrefix {subId M_W M_F M_tgt : List ℕ} {tag k v : ℕ
       (if M_F.getD v 0 = 0 then 0 else 1) +
         (if M_W.getD v 0 = 0 then 0 else 1) * (if subId.getD v 0 = tag then 0 else 1) := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     have hlen := length_prepTgtPrefix subId M_W M_F M_tgt tag k
     simp only [prepTgtPrefix]
     by_cases hvk : v = k
-    · subst hvk; rw [getD_set_self (by omega)]
-    · rw [getD_set_ne hvk]; exact ih (by omega) (by omega)
+    · subst hvk; rw [getD_set_self (by wr_omega)]
+    · rw [getD_set_ne hvk]; exact ih (by wr_omega) (by wr_omega)
 
 private lemma getD_prepBlkPrefix {M_W M_F M_blk : List ℕ} {k v : ℕ}
     (hv : v < k) (hk : k ≤ M_blk.length) :
     (prepBlkPrefix M_W M_F M_blk k).getD v 0 =
       (if M_F.getD v 0 = 0 then 0 else 1) + (if M_W.getD v 0 = 0 then 0 else 1) := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     have hlen := length_prepBlkPrefix M_W M_F M_blk k
     simp only [prepBlkPrefix]
     by_cases hvk : v = k
-    · subst hvk; rw [getD_set_self (by omega)]
-    · rw [getD_set_ne hvk]; exact ih (by omega) (by omega)
+    · subst hvk; rw [getD_set_self (by wr_omega)]
+    · rw [getD_set_ne hvk]; exact ih (by wr_omega) (by wr_omega)
 
 lemma markSet_prepSrcPrefix {n tag : ℕ} {inId M_src : List ℕ} (hSrc : M_src.length = n) :
     markSet (prepSrcPrefix inId M_src tag n) = {v | v < n ∧ inId.getD v 0 = tag} := by
@@ -166,14 +166,14 @@ lemma markSet_prepSrcPrefix {n tag : ℕ} {inId M_src : List ℕ} (hSrc : M_src.
   simp only [markSet, Set.mem_ofPred_eq, length_prepSrcPrefix, hSrc]
   constructor
   · rintro ⟨hv, hne⟩
-    rw [getD_prepSrcPrefix hv (by omega)] at hne
+    rw [getD_prepSrcPrefix hv (by wr_omega)] at hne
     refine ⟨hv, ?_⟩
     by_contra h
     rw [ite_eq_right_iff.mpr (fun heq => (h heq).elim)] at hne
     exact hne rfl
   · rintro ⟨hv, heq⟩
     refine ⟨hv, ?_⟩
-    rw [getD_prepSrcPrefix hv (by omega), ite_eq_left_iff.mpr (fun h => (h heq).elim)]
+    rw [getD_prepSrcPrefix hv (by wr_omega), ite_eq_left_iff.mpr (fun h => (h heq).elim)]
     exact one_ne_zero
 
 lemma markSet_prepTgtPrefix {n tag : ℕ} {subId M_W M_F M_tgt : List ℕ}
@@ -185,21 +185,21 @@ lemma markSet_prepTgtPrefix {n tag : ℕ} {subId M_W M_F M_tgt : List ℕ}
     length_prepTgtPrefix, hW, hF, hTgt]
   constructor
   · rintro ⟨hv, hne⟩
-    rw [getD_prepTgtPrefix hv (by omega)] at hne
+    rw [getD_prepTgtPrefix hv (by wr_omega)] at hne
     by_cases hFv : M_F.getD v 0 = 0
     · left
       refine ⟨⟨hv, ?_⟩, fun ⟨_, hsub⟩ => ?_⟩
-      · intro hWv; split_ifs at hne <;> omega
-      · split_ifs at hne <;> omega
+      · intro hWv; split_ifs at hne <;> wr_omega
+      · split_ifs at hne <;> wr_omega
     · exact Or.inr ⟨hv, hFv⟩
   · rintro (⟨⟨hv, hWv⟩, hnotSub⟩ | ⟨hv, hFv⟩)
     · refine ⟨hv, ?_⟩
-      rw [getD_prepTgtPrefix hv (by omega)]
+      rw [getD_prepTgtPrefix hv (by wr_omega)]
       have hsub : subId.getD v 0 ≠ tag := fun h => hnotSub ⟨hv, h⟩
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     · refine ⟨hv, ?_⟩
-      rw [getD_prepTgtPrefix hv (by omega)]
-      split_ifs <;> omega
+      rw [getD_prepTgtPrefix hv (by wr_omega)]
+      split_ifs <;> wr_omega
 
 lemma markSet_prepBlkPrefix {n : ℕ} {M_W M_F M_blk : List ℕ}
     (hW : M_W.length = n) (hF : M_F.length = n) (hBlk : M_blk.length = n) :
@@ -208,13 +208,13 @@ lemma markSet_prepBlkPrefix {n : ℕ} {M_W M_F M_blk : List ℕ}
   simp only [markSet, Set.mem_union, Set.mem_ofPred_eq, length_prepBlkPrefix, hW, hF, hBlk]
   constructor
   · rintro ⟨hv, hne⟩
-    rw [getD_prepBlkPrefix hv (by omega)] at hne
+    rw [getD_prepBlkPrefix hv (by wr_omega)] at hne
     by_cases hFv : M_F.getD v 0 = 0
-    · left; refine ⟨hv, fun hWv => ?_⟩; split_ifs at hne; omega
+    · left; refine ⟨hv, fun hWv => ?_⟩; split_ifs at hne; wr_omega
     · exact Or.inr ⟨hv, hFv⟩
   · rintro (⟨hv, hWv⟩ | ⟨hv, hFv⟩)
-    · refine ⟨hv, ?_⟩; rw [getD_prepBlkPrefix hv (by omega)]; split_ifs <;> omega
-    · refine ⟨hv, ?_⟩; rw [getD_prepBlkPrefix hv (by omega)]; split_ifs <;> omega
+    · refine ⟨hv, ?_⟩; rw [getD_prepBlkPrefix hv (by wr_omega)]; split_ifs <;> wr_omega
+    · refine ⟨hv, ?_⟩; rw [getD_prepBlkPrefix hv (by wr_omega)]; split_ifs <;> wr_omega
 
 def spiderPrepareMasksCost (n : ℕ) : ℕ :=
   190 * n + 65
@@ -262,26 +262,26 @@ theorem spiderPrepareMasks_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hlenS := length_prepSrcPrefix inId M_src tag v
     have hlenT := length_prepTgtPrefix subId M_W M_F M_tgt tag v
     have hlenB := length_prepBlkPrefix M_W M_F M_blk v
-    have hgetIn : inId[v]'(by omega) = inId.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetSub : subId[v]'(by omega) = subId.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetW : M_W[v]'(by omega) = M_W.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetF : M_F[v]'(by omega) = M_F.getD v 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    set s_v : ℕ := if inId.getD v 0 = tag then 1 else 0
-    set inF_v : ℕ := if M_F.getD v 0 = 0 then 0 else 1
-    set inW_v : ℕ := if M_W.getD v 0 = 0 then 0 else 1
-    set notSub_v : ℕ := if subId.getD v 0 = tag then 0 else 1
+    have hgetIn : inId[v]'(by wr_omega) = inId.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetSub : subId[v]'(by wr_omega) = subId.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetW : M_W[v]'(by wr_omega) = M_W.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetF : M_F[v]'(by wr_omega) = M_F.getD v 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    wr_set s_v : ℕ := if inId.getD v 0 = tag then 1 else 0
+    wr_set inF_v : ℕ := if M_F.getD v 0 = 0 then 0 else 1
+    wr_set inW_v : ℕ := if M_W.getD v 0 = 0 then 0 else 1
+    wr_set notSub_v : ℕ := if subId.getD v 0 = tag then 0 else 1
     have heqF : (if (if M_F.getD v 0 = 0 then 1 else 0) = 0 then 1 else 0) = inF_v := by
-      dsimp only [inF_v]; split_ifs <;> omega
+      dsimp only [inF_v]; split_ifs <;> wr_omega
     have heqW : (if (if M_W.getD v 0 = 0 then 1 else 0) = 0 then 1 else 0) = inW_v := by
-      dsimp only [inW_v]; split_ifs <;> omega
+      dsimp only [inW_v]; split_ifs <;> wr_omega
     have heqSub : (if (if subId.getD v 0 = tag then 1 else 0) = 0 then 1 else 0) = notSub_v := by
-      dsimp only [notSub_v]; split_ifs <;> omega
-    have hs_le : s_v ≤ 1 := by dsimp only [s_v]; split_ifs <;> omega
-    have hinF_le : inF_v ≤ 1 := by dsimp only [inF_v]; split_ifs <;> omega
-    have hinW_le : inW_v ≤ 1 := by dsimp only [inW_v]; split_ifs <;> omega
-    have hnotSub_le : notSub_v ≤ 1 := by dsimp only [notSub_v]; split_ifs <;> omega
+      dsimp only [notSub_v]; split_ifs <;> wr_omega
+    have hs_le : s_v ≤ 1 := by dsimp only [s_v]; split_ifs <;> wr_omega
+    have hinF_le : inF_v ≤ 1 := by dsimp only [inF_v]; split_ifs <;> wr_omega
+    have hinW_le : inW_v ≤ 1 := by dsimp only [inW_v]; split_ifs <;> wr_omega
+    have hnotSub_le : notSub_v ≤ 1 := by dsimp only [notSub_v]; split_ifs <;> wr_omega
     have hmul_le : inW_v * notSub_v ≤ 1 := by
-      have := Nat.mul_le_mul hinW_le hnotSub_le; omega
+      have := Nat.mul_le_mul hinW_le hnotSub_le; wr_omega
     have hnextS : (prepSrcPrefix inId M_src tag v).set v s_v = prepSrcPrefix inId M_src tag (v + 1) := rfl
     have hnextT : (prepTgtPrefix subId M_W M_F M_tgt tag v).set v (inF_v + inW_v * notSub_v) =
         prepTgtPrefix subId M_W M_F M_tgt tag (v + 1) := rfl
@@ -305,7 +305,7 @@ theorem spiderPrepareMasks_meets {w : ℕ} {prog : Program} {f : ℕ}
     · exact markSet_prepSrcPrefix hSlen
     · exact markSet_prepTgtPrefix hWlen hFlen hTlen
     · exact markSet_prepBlkPrefix hWlen hFlen hBlen
-  · simp only [spiderPrepareMasksCost]; omega
+  · simp only [spiderPrepareMasksCost]; wr_omega
 
 /-! ## 3. High-Degree Center / Shared-Leaf Apex Scanner -/
 
@@ -323,7 +323,7 @@ private lemma leafOccPrefix_le (F : List RawSpider) (v j : ℕ) :
     leafOccPrefix F v j ≤ j := by
   induction j with
   | zero => simp [leafOccPrefix]
-  | succ j ih => simp only [leafOccPrefix]; split_ifs <;> omega
+  | succ j ih => simp only [leafOccPrefix]; split_ifs <;> wr_omega
 
 private lemma leafOccPrefix_eq_take (F : List RawSpider) (v : ℕ) :
     ∀ k ≤ F.length,
@@ -335,12 +335,12 @@ private lemma leafOccPrefix_eq_take (F : List RawSpider) (v : ℕ) :
   | zero => intro _; simp [leafOccPrefix]
   | succ k ih =>
     intro hk
-    have hlt : k < (List.finRange F.length).length := by simp; omega
+    have hlt : k < (List.finRange F.length).length := by simp; wr_omega
     rw [List.take_succ_eq_append_getElem hlt, List.filter_append, List.length_append,
-      ← ih (by omega), leafOccPrefix]
-    have hfin : (List.finRange F.length)[k]'hlt = ⟨k, by omega⟩ := List.getElem_finRange hlt
+      ← ih (by wr_omega), leafOccPrefix]
+    have hfin : (List.finRange F.length)[k]'hlt = ⟨k, by wr_omega⟩ := List.getElem_finRange hlt
     rw [hfin]
-    have hk' : k < F.length := by omega
+    have hk' : k < F.length := by wr_omega
     simp only [hk', ↓reduceDIte, List.filter_cons, List.filter_nil]
     by_cases hmem : v ∈ (F[k]'hk').leaves
     · simp [hmem]
@@ -361,12 +361,12 @@ lemma SpiderMem.leafTbl_mem_iff {n k cap maxSlots : ℕ}
   have hlc := hMem.leafCnt_eq hj
   constructor
   · rintro ⟨q, hq, hqv⟩
-    have hq' : q < (F[j]'hj).leaves.length := by omega
+    have hq' : q < (F[j]'hj).leaves.length := by wr_omega
     rw [hMem.leafTbl_eq hj hq'] at hqv
     rw [← hqv]; exact List.getElem_mem hq'
   · intro hv
     rcases List.mem_iff_getElem.mp hv with ⟨q, hq, rfl⟩
-    refine ⟨q, by omega, hMem.leafTbl_eq hj hq⟩
+    refine ⟨q, by wr_omega, hMem.leafTbl_eq hj hq⟩
 
 lemma SpiderMem.sCenter_eq_center {n k cap maxSlots : ℕ}
     {fMeta sKind sCenter sDeg sSlot leafCnt leafTbl rayLen rayBuf : List ℕ} {F : List RawSpider}
@@ -426,8 +426,8 @@ theorem spiderCountLeafOcc_meets {w : ℕ} {prog : Program} {f findP : ℕ}
   have hsc_le := hMem.sCount_le
   have hLClen := hMem.leafCnt_len
   have hLTlen := hMem.leafTbl_len
-  have hgetSc : fMeta[0]'(by omega) = F.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hsc_eq
+  have hgetSc : fMeta[0]'(by wr_omega) = F.length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hsc_eq
   sep_step -- sc := mem[fMeta + 0]
   simp only [hgetSc]
   sep_step -- cnt := 0
@@ -437,18 +437,18 @@ theorem spiderCountLeafOcc_meets {w : ℕ} {prog : Program} {f findP : ℕ}
     ⟨[cap, pMeta, pLCnt, pLTbl, v, F.length, leafOccPrefix F v j, g.1, g.2, j],
       j ≤ F.length, (((F.length - j) * (60 * cap + 85) + 15 : ℕ) : ℤ),
       [Assn.list pMeta fMeta, Assn.list pLCnt leafCnt, Assn.list pLTbl leafTbl]⟩) with ⟨deg_t, pos_t⟩
-  · have hj : j < F.length := by omega
+  · have hj : j < F.length := by wr_omega
     have hlc_le := hMem.leafCnt_le_cap hj
-    set d0 := leafCnt.getD j 0
-    have hgetD : leafCnt[j]'(by omega) = d0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    wr_set d0 := leafCnt.getD j 0
+    have hgetD : leafCnt[j]'(by wr_omega) = d0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     have hrow_le : j * cap + d0 ≤ k * cap := by
-      have h1 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega
-    have hrow_fit : j * cap < 2 ^ w := by omega
+      have h1 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
+    have hrow_fit : j * cap < 2 ^ w := by wr_omega
     have hcnt_le : leafOccPrefix F v j ≤ j := leafOccPrefix_le F v j
     have h1 : (F.length - j) * (60 * cap + 85) =
         (F.length - (j + 1)) * (60 * cap + 85) + (60 * cap + 85) := by
-      rw [show F.length - j = F.length - (j + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show F.length - j = F.length - (j + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     have h2 : 60 * d0 ≤ 60 * cap := Nat.mul_le_mul_left 60 hlc_le
     sep_step -- deg := mem[leafCnt + j]
     simp only [hgetD]
@@ -462,7 +462,7 @@ theorem spiderCountLeafOcc_meets {w : ℕ} {prog : Program} {f findP : ℕ}
     · have hv_nmem : v ∉ (F[j]'hj).leaves := by
         intro hmem
         obtain ⟨q, hq, hqv⟩ := (hMem.leafTbl_mem_iff hj v).mpr hmem
-        exact hpos_miss (by omega) q hq hqv
+        exact hpos_miss (by wr_omega) q hq hqv
       have hnext : leafOccPrefix F v (j + 1) = leafOccPrefix F v j := by
         simp only [leafOccPrefix, hj, ↓reduceDIte, hv_nmem, ↓reduceIte, Nat.add_zero]
       rw [hnext]; sep_run
@@ -470,10 +470,10 @@ theorem spiderCountLeafOcc_meets {w : ℕ} {prog : Program} {f findP : ℕ}
   · simp only [spiderCountLeafOccCost, Nat.sub_zero]
     have h1 : F.length * (60 * cap + 85) + F.length * 9 ≤ F.length * (60 * cap + 100) := by
       have : F.length * (60 * cap + 85) + F.length * 9 = F.length * (60 * cap + 94) := by ring
-      rw [this]; exact Nat.mul_le_mul_left F.length (by omega)
+      rw [this]; exact Nat.mul_le_mul_left F.length (by wr_omega)
     have h2 : F.length * (60 * cap + 100) ≤ k * (60 * cap + 100) :=
       Nat.mul_le_mul_right _ hsc_le
-    omega
+    wr_omega
 
 /-- Scan all leaves of spider `j`; if any leaf `v` appears in `≥ l` spiders, record `(1, v)` in
 `hitBuf`. -/
@@ -535,11 +535,11 @@ theorem spiderScanRowHighDeg_meets {w : ℕ} {prog : Program} {f countOccP : ℕ
   have hLTlen := hMem.leafTbl_len
   have hlc_eq := hMem.leafCnt_eq hj
   have hlc_le := hMem.leafCnt_le_cap hj
-  set d0 := leafCnt.getD j 0
-  have hgetD : leafCnt[j]'(by omega) = d0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+  wr_set d0 := leafCnt.getD j 0
+  have hgetD : leafCnt[j]'(by wr_omega) = d0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have hrow_fit : j * cap < 2 ^ w := by
-    have h1 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by omega)
-    rw [Nat.add_mul, Nat.one_mul] at h1; omega
+    have h1 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by wr_omega)
+    rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
   sep_step -- deg := mem[leafCnt + j]
   simp only [hgetD]
   sep_step -- rowOff := j * cap
@@ -559,20 +559,20 @@ theorem spiderScanRowHighDeg_meets {w : ℕ} {prog : Program} {f countOccP : ℕ
     have hHt_eq1 := hinv_3
     have hHt_hit := hinv_4
     have hHt_miss := hinv_5
-    have hgetH0 : Ht[0]'(by omega) = Ht.getD 0 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hgetH0 : Ht[0]'(by wr_omega) = Ht.getD 0 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     have h1 : (d0 - q) * (spiderCountLeafOccCost k cap + 80) =
         (d0 - (q + 1)) * (spiderCountLeafOccCost k cap + 80) + (spiderCountLeafOccCost k cap + 80) := by
-      rw [show d0 - q = d0 - (q + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show d0 - q = d0 - (q + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_step -- if mem[hitBuf + 0] == 0
     · have hHt0 : Ht.getD 0 0 = 0 := by rw [← hgetH0]; exact hcond
       have hH0 : H.getD 0 0 = 0 := by
-        rcases hH01 with h0 | h1'; exact h0; rw [hHt_eq1 h1'] at hHt0; omega
+        rcases hH01 with h0 | h1'; exact h0; rw [hHt_eq1 h1'] at hHt0; wr_omega
       have hrow_q_lt : j * cap + q < k * cap := by
-        have h2 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by omega)
-        rw [Nat.add_mul, Nat.one_mul] at h2; omega
-      set v0 := leafTbl.getD (j * cap + q) 0
-      have hv0_lt : v0 < n := hMem.leafTbl_lt hj (by omega)
-      have hgetV : leafTbl[j * cap + q]'(by omega) = v0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+        have h2 : (j + 1) * cap ≤ k * cap := Nat.mul_le_mul_right cap (by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at h2; wr_omega
+      wr_set v0 := leafTbl.getD (j * cap + q) 0
+      have hv0_lt : v0 < n := hMem.leafTbl_lt hj (by wr_omega)
+      have hgetV : leafTbl[j * cap + q]'(by wr_omega) = v0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- v := mem[leafTbl + rowOff + q]
       rw [hgetV] at hv; subst hv
       sep_step from (n, k, cap, maxSlots, fMeta, sKind, sCenter, sDeg, sSlot, leafCnt, leafTbl,
@@ -585,26 +585,26 @@ theorem spiderScanRowHighDeg_meets {w : ℕ} {prog : Program} {f countOccP : ℕ
         · exact hcond_1
       · sep_step -- mem[hitBuf + 0] := 1
         sep_step -- mem[hitBuf + 1] := v
-        · right; rw [getD_set_ne (by omega), getD_set_self (by omega)]
+        · right; rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)]
         · intro _
           have h1 : ((Ht.set 0 1).set 1 v0).getD 0 0 = 1 := by
-            rw [getD_set_ne (by omega), getD_set_self (by omega)]
-          omega
+            rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)]
+          wr_omega
     · sep_step -- skip
   · sep_run
     intro h0 _ v hv
     rcases List.mem_iff_getElem.mp hv with ⟨t, ht, rfl⟩
     rw [← hMem.leafTbl_eq hj ht]
-    exact hinv_5 h0 t (by omega)
+    exact hinv_5 h0 t (by wr_omega)
   · simp only [spiderScanRowHighDegCost, Nat.sub_zero]
     have h1 : d0 * (spiderCountLeafOccCost k cap + 80) + d0 * 9 ≤
         d0 * (spiderCountLeafOccCost k cap + 100) := by
       have : d0 * (spiderCountLeafOccCost k cap + 80) + d0 * 9 =
           d0 * (spiderCountLeafOccCost k cap + 89) := by ring
-      rw [this]; exact Nat.mul_le_mul_left d0 (by omega)
+      rw [this]; exact Nat.mul_le_mul_left d0 (by wr_omega)
     have h2 : d0 * (spiderCountLeafOccCost k cap + 100) ≤
         cap * (spiderCountLeafOccCost k cap + 100) := Nat.mul_le_mul_right _ hlc_le
-    omega
+    wr_omega
 
 /-- Find either a spider center of degree `≥ l` or a leaf appearing in `≥ l` spiders; records
 `(found, ans)` in `hitBuf[0 .. 1]` and returns `ans`. -/
@@ -679,13 +679,13 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
   have hsc_le := hMem.sCount_le
   have hClen := hMem.sCenter_len
   have hLClen := hMem.leafCnt_len
-  have hgetSc : fMeta[0]'(by omega) = F.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hsc_eq
+  have hgetSc : fMeta[0]'(by wr_omega) = F.length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hsc_eq
   sep_step -- mem[hitBuf + 0] := 0
   sep_step -- mem[hitBuf + 1] := 0
-  set H0 := (H.set 0 0).set 1 0
+  wr_set H0 := (H.set 0 0).set 1 0
   have hH0_len : H0.length = 4 := by simp [H0, hHlen]
-  have hH0_0 : H0.getD 0 0 = 0 := by rw [getD_set_ne (by omega), getD_set_self (by omega)]
+  have hH0_0 : H0.getD 0 0 = 0 := by rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)]
   sep_step -- sc := mem[fMeta + 0]
   simp only [hgetSc]
   sep_step -- deg := 0
@@ -702,12 +702,12 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
     have hH1_01 : H1.getD 0 0 = 0 ∨ H1.getD 0 0 = 1 := hinv_2
     have hH1_hit := hinv_3
     have hH1_miss := hinv_4
-    have hgetH0 : H1[0]'(by omega) = H1.getD 0 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hj : j < F.length := by omega
+    have hgetH0 : H1[0]'(by wr_omega) = H1.getD 0 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hj : j < F.length := by wr_omega
     have hlc_eq := hMem.leafCnt_eq hj
-    set d0 := leafCnt.getD j 0
-    have hgetD : leafCnt[j]'(by omega) = d0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hgetC : sCenter[j]'(by omega) = sCenter.getD j 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    wr_set d0 := leafCnt.getD j 0
+    have hgetD : leafCnt[j]'(by wr_omega) = d0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hgetC : sCenter[j]'(by wr_omega) = sCenter.getD j 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- if mem[hitBuf + 0] == 0
     · sep_step -- deg := mem[leafCnt + j]
       simp only [hgetD]
@@ -716,15 +716,15 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
         intro h0 q hq hqj
         rcases Nat.lt_succ_iff_lt_or_eq.mp hqj with hq' | rfl
         · exact hH1_miss h0 q hq hq'
-        · omega
-      · have hlj : l ≤ (F[j]'hj).leaves.length := by omega
-        have hcen_eq := hMem.sCenter_eq_center hj (by omega)
+        · wr_omega
+      · have hlj : l ≤ (F[j]'hj).leaves.length := by wr_omega
+        have hcen_eq := hMem.sCenter_eq_center hj (by wr_omega)
         sep_step -- mem[hitBuf + 0] := 1
         sep_step -- mem[hitBuf + 1] := mem[sCenter + j]
-        · right; rw [getD_set_ne (by omega), getD_set_self (by omega)]
+        · right; rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)]
         · intro _; refine ⟨j, hj, hlj, ?_⟩
           rw [getD_set_self (by simp [hH1_len]), hgetC, hcen_eq]
-        · intro h0; rw [getD_set_ne (by omega), getD_set_self (by omega)] at h0; omega
+        · intro h0; rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)] at h0; wr_omega
     · sep_step -- skip
   · have hH1_len : H1.length = 4 := hinv_1
     have hH1_01 : H1.getD 0 0 = 0 ∨ H1.getD 0 0 = 1 := hinv_2
@@ -748,11 +748,11 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
       have hH2_01 : H2.getD 0 0 = 0 ∨ H2.getD 0 0 = 1 := hinv_2
       have hH2_hit := hinv_3
       have hH2_miss := hinv_4
-      have hgetH0 : H2[0]'(by omega) = H2.getD 0 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+      have hgetH0 : H2[0]'(by wr_omega) = H2.getD 0 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       have h1 : (F.length - j) * (spiderScanRowHighDegCost k cap + 45) =
           (F.length - (j + 1)) * (spiderScanRowHighDegCost k cap + 45) +
             (spiderScanRowHighDegCost k cap + 45) := by
-        rw [show F.length - j = F.length - (j + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+        rw [show F.length - j = F.length - (j + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
       sep_step -- if mem[hitBuf + 0] == 0
       · have hH20 : H2.getD 0 0 = 0 := by rw [← hgetH0]; exact hcond
         sep_step from (n, k, cap, maxSlots, fMeta, sKind, sCenter, sDeg, sSlot, leafCnt, leafTbl,
@@ -766,7 +766,7 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
         · exact hH3miss h0' hq v hv
       · sep_step -- skip
     · have hH2_len : H2.length = 4 := hinv_1
-      have hgetH1 : H2[1]'(by omega) = H2.getD 1 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+      have hgetH1 : H2[1]'(by wr_omega) = H2.getD 1 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- ans := mem[hitBuf + 1]
       simp only [hgetH1]
       sep_run
@@ -780,17 +780,17 @@ theorem spiderFindHighDeg_meets {w : ℕ} {prog : Program} {f scanRowP : ℕ}
           rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
           intro q _ hmem
           exact hex ⟨q.1, q.2, of_decide_eq_true hmem⟩
-        omega
+        wr_omega
     · intro h1; exact Or.inl (hH1_hit h1)
   · simp only [spiderFindHighDegCost, Nat.sub_zero]
     have h1 : F.length * 65 + F.length * (spiderScanRowHighDegCost k cap + 55) + F.length * 9 ≤
         F.length * (spiderScanRowHighDegCost k cap + 130) := by
       have : F.length * 65 + F.length * (spiderScanRowHighDegCost k cap + 55) + F.length * 9 =
           F.length * (spiderScanRowHighDegCost k cap + 129) := by ring
-      rw [this]; exact Nat.mul_le_mul_left F.length (by omega)
+      rw [this]; exact Nat.mul_le_mul_left F.length (by wr_omega)
     have h2 : F.length * (spiderScanRowHighDegCost k cap + 130) ≤
         k * (spiderScanRowHighDegCost k cap + 130) := Nat.mul_le_mul_right _ hsc_le
-    omega
+    wr_omega
 
 /-! ## 4. Pure Bridge Lemmas for One Outer Step -/
 
@@ -842,17 +842,17 @@ lemma spiderPruneCost_mono {n k cap m₁ m₂ pb₁ pb₂ : ℕ} (hm : m₁ ≤ 
     simp only [spiderFindRedLeafCost]
     exact Nat.add_le_add_right (Nat.mul_le_mul_left k (Nat.add_le_add_right h3 _)) _
   have h5 : spiderPruneStepCost n k cap m₁ ≤ spiderPruneStepCost n k cap m₂ := by
-    simp only [spiderPruneStepCost]; omega
+    simp only [spiderPruneStepCost]; wr_omega
   simp only [spiderPruneCost]
   have h6 : (pb₁ + 1) * (spiderPruneStepCost n k cap m₁ + 45) ≤
       (pb₂ + 1) * (spiderPruneStepCost n k cap m₂ + 45) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  omega
+    Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  wr_omega
 
 private lemma getD_padList {n : ℕ} {vs : List ℕ} {t : ℕ} (ht : t < vs.length) :
     (padList n vs).getD t 0 = vs[t]'ht := by
   simp only [padList]
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left ht]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left ht]
 
 private lemma spiderMem_empty {n k cap maxSlots : ℕ}
     {fMeta sKind sCenter sDeg sSlot leafCnt leafTbl rayLen rayBuf : List ℕ}
@@ -865,7 +865,7 @@ private lemma spiderMem_empty {n k cap maxSlots : ℕ}
       leafCnt leafTbl rayLen rayBuf [] := by
   refine ⟨hcap, by simp [hmlen], hKlen, hClen, hDlen, hSlen, hLClen, hLTlen, hRLlen, hRBlen,
     ?_, by simp, ?_, fun j hj => by simp at hj⟩
-  · rw [getD_set_ne (by omega), getD_set_self (by omega)]; rfl
+  · rw [getD_set_ne (by wr_omega), getD_set_self (by wr_omega)]; rfl
   · rw [getD_set_self (by simp [hmlen])]; exact Nat.zero_le _
 
 /-! ## 5. `spiderProcessOneStep`: One Outer Iteration of `[RS95, (9.4)]` -/
@@ -1039,14 +1039,14 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
   have hfit' := hfit
   rcases hfit with ⟨hmfit, hkfit, hcenfit, hdfit, hsfit', hlcfit, hltfit, hrlfit, hrbfit,
     hn_w, hk_w, hcap_w, hms_w, hw1⟩
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hmlen := hMem.meta_len
   have hsc_eq := hMem.sCount_eq
   have hsc_le := hMem.sCount_le
   have hInLen : inId.length = n := hLab.1
   have hSubLen : subId.length = n := hLab.2.1
-  have hgetSc : fMeta[0]'(by omega) = F.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hsc_eq
+  have hgetSc : fMeta[0]'(by wr_omega) = F.length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hsc_eq
   sep_step -- sc := mem[fMeta + 0]
   simp only [hgetSc]
   sep_step from (n, k, cap, maxSlots, inId, subId, fMeta, sKind, sCenter, sDeg, sSlot,
@@ -1054,10 +1054,10 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
     with hcov01 hcov_iff -- cov := isCovP(...)
   sep_step -- if cov
   · -- Already covered: keep `F`!
-    have hcov1 : cov = 1 := by omega
+    have hcov1 : cov = 1 := by wr_omega
     have hcov_m : ∃ (j : ℕ) (hj : j < F.length), (F[j]'hj).Covers (H_sub ⟨m, hmk⟩) := by
       rcases hcov_iff.mp hcov1 with ⟨j, hj, _, hrow⟩
-      rw [ite_eq_right_iff.mpr (fun h => by omega)] at hrow
+      rw [ite_eq_right_iff.mpr (fun h => by wr_omega)] at hrow
       exact ⟨j, hj, (hMem.rowCoversSkip_noSkip_iff hLab hj ⟨m, hmk⟩).mp hrow⟩
     have hValid' : RawForestValid G_off W_V H_sub (m + 1) F :=
       ⟨hValid.spiders_valid, hValid.pairwise_disj, fun i hi => by
@@ -1066,16 +1066,16 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
         · have hi_m : i = ⟨m, hmk⟩ := Fin.ext hi_eq
           subst hi_m; exact hcov_m⟩
     sep_run
-    · simp only [spiderProcessOneStepCost]; omega
-    · exact ⟨F, hMem, hValid', hloc.mono (by omega), by omega⟩
+    · simp only [spiderProcessOneStepCost]; wr_omega
+    · exact ⟨F, hMem, hValid', hloc.mono (by wr_omega), by wr_omega⟩
   · -- Uncovered: rebuild `mF`, prepare masks, run `escapeBfs`, extend, prune!
     have huncov : ∀ j (hj : j < F.length), ¬ (F[j]'hj).Covers (H_sub ⟨m, hmk⟩) := by
       intro j hj hcov_j
       have hfc : ForestCoversSkip inId subId leafCnt leafTbl cap F.length F.length F.length 0 m := by
-        refine ⟨j, hj, by omega, ?_⟩
-        rw [ite_eq_right_iff.mpr (fun h => by omega)]
+        refine ⟨j, hj, by wr_omega, ?_⟩
+        rw [ite_eq_right_iff.mpr (fun h => by wr_omega)]
         exact (hMem.rowCoversSkip_noSkip_iff hLab hj ⟨m, hmk⟩).mpr hcov_j
-      have := hcov_iff.mpr hfc; omega
+      have := hcov_iff.mpr hfc; wr_omega
     sep_step from (n, k, cap, maxSlots, M_W, M_F, fMeta, sKind, sCenter, sDeg, sSlot,
         leafCnt, leafTbl, rayLen, rayBuf, F)
       with hMF1_len hMF1_set -- tmp := rebuildMFP(...)
@@ -1109,7 +1109,7 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
       rintro v hv (⟨_, hvNotSub⟩ | ⟨_, _, _, hvNotW⟩)
       · exact hvNotSub ((H_sub ⟨m, hmk⟩).insideVerts_subset hv)
       · exact hvNotW (hsubV ⟨m, hmk⟩ ((H_sub ⟨m, hmk⟩).insideVerts_subset hv))
-    have hnn_fit : pWork + (n + n) < 2 ^ w := by omega
+    have hnn_fit : pWork + (n + n) < 2 ^ w := by wr_omega
     sep_step from (n + n) -- tmp := zeroP(work, n + n)
     clear hzeroBlk
     sep_step from (n, pathBuf) -- tmp := zeroP(pathBuf, n)
@@ -1134,12 +1134,12 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
       have hPB_vs : ∀ t (ht : t < vs.length), (padList G_off.n vs).getD t 0 = vs[t]'ht :=
         fun t ht => getD_padList ht
       have hF_lt_k : F.length < k := by
-        have := hloc.length_le (by omega) hValid; omega
+        have := hloc.length_le (by wr_omega) hValid; wr_omega
       have hleaves_lt : ∀ j (hj : j < F.length), (F[j]'hj).leaves.length < cap := by
         intro j hj
-        have h1 := hloc.leaves_le (by omega) hdisj hValid j hj
-        have := hMem.cap_eq; omega
-      have hns_room : fMeta.getD 1 0 + 3 ≤ maxSlots := by omega
+        have h1 := hloc.leaves_le (by wr_omega) hdisj hValid j hj
+        have := hMem.cap_eq; wr_omega
+      have hns_room : fMeta.getD 1 0 + 3 ≤ maxSlots := by wr_omega
       have hcase2_int : ∀ (j : ℕ) (hj : j < F.length) (L : List ℕ) (pos : ℕ) (hpos : pos < L.length),
           vs.headD 0 ∉ W_V → F[j]'hj = RawSpider.two L → vs.headD 0 = L[pos]'hpos →
           0 < pos ∧ pos + 1 < L.length := by
@@ -1147,13 +1147,13 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
         have hS := hFj ▸ hValid.spiders_valid _ (List.getElem_mem hj)
         rcases hS with ⟨hP, hheadW, hlastW, _⟩
         constructor
-        · by_contra h0; have hp0 : pos = 0 := by omega
+        · by_contra h0; have hp0 : pos = 0 := by wr_omega
           subst hp0
-          rw [← list_headD_eq_getElem0 (by have := hP.1; omega)] at hy_eq
+          rw [← list_headD_eq_getElem0 (by have := hP.1; wr_omega)] at hy_eq
           exact hy_notW (hy_eq ▸ hheadW)
         · by_contra h1
           have hl : L[pos]'hpos = L.getLastD 0 := by
-            rw [list_getLastD_eq_getElem (by have := hP.1; omega)]; congr 1; omega
+            rw [list_getLastD_eq_getElem (by have := hP.1; wr_omega)]; congr 1; wr_omega
           rw [hl] at hy_eq; exact hy_notW (hy_eq ▸ hlastW)
       have hdem_safe : ∀ (j : ℕ) (hj : j < F.length) (c : ℕ) (rs : List (List ℕ)) (r : ℕ)
           (hr : r < rs.length), F[j]'hj = RawSpider.many c rs → rs.length = 3 →
@@ -1169,7 +1169,7 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
         intro j hj c rs r hr pos hpos hy_notW hFj hy_eq hy_ne
         have hV4 := rawForestCase4_valid hsubV hdisj hmk hValid hloc huncov hvs_esc
           hj hFj hr hpos hy_eq hy_ne hy_notW
-        set Lnew := ((rs.getD r []).drop pos).reverse ++ vs.tail
+        wr_set Lnew := ((rs.getD r []).drop pos).reverse ++ vs.tail
         have hmem_new : RawSpider.two Lnew ∈ rawForestCase4 F j c r pos rs vs := by
           simp [rawForestCase4, Lnew]
         have hPnew := (hV4.spiders_valid _ hmem_new).1
@@ -1185,10 +1185,10 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
         rcases hEx1 with ⟨F1, hMem1, hres1, hpot1⟩
         have hValid1 : RawForestValid G_off W_V H_sub (m + 1) F1 :=
           rawForestValid_of_spiderExtendResult hsubV hdisj hmk hValid hloc huncov hvs_esc hres1
-        have hpot1_le : fMeta'.getD 1 0 + totalLeaves F1 ≤ 5 * (m + 1) := by omega
+        have hpot1_le : fMeta'.getD 1 0 + totalLeaves F1 ≤ 5 * (m + 1) := by wr_omega
         have hprune_cost : spiderPruneCost n k cap (m + 1) (5 * (m + 1)) ≤
             spiderPruneCost n k cap k (5 * k) :=
-          spiderPruneCost_mono (by omega) (by omega)
+          spiderPruneCost_mono (by wr_omega) (by wr_omega)
         sep_step from (⟨n, k, cap, maxSlots, m + 1, G_off, W_V, H_sub, inId, subId, H',
             fMeta', sKind', sCenter', sDeg', sSlot', leafCnt', leafTbl', rayLen', rayBuf',
             F1, 5 * (m + 1)⟩ : PruneArg)
@@ -1203,8 +1203,7 @@ theorem spiderProcessOneStep_meets {w : ℕ} {prog : Program}
             (spiderPruneCost n k cap k (5 * k) : ℤ) + 350 := by
           unfold spiderProcessOneStepCost; push_cast; ring
         rw [htot, hGn]
-        linarith
-    · omega
+        wr_linarith
 
 /-! ## 6. `spiderFindApex`: Full Spider-Forest Apex Finder (`[RS95, (9.4), (9.6)]`) -/
 
@@ -1357,8 +1356,8 @@ theorem spiderFindApex_meets {w : ℕ} {prog : Program} {f stepP findHighDegP : 
     (hsub i).graph_le'.vertexSet_mono
   have hr_pos : 0 < GM13.theorem_9_2_boundR l mStar p := by
     have h1 : 64 ≤ GM13.theorem_9_2_boundR l mStar p :=
-      le_trans (by omega) ((le_max_right _ _).trans (le_max_right _ _))
-    omega
+      le_trans (by wr_omega) ((le_max_right _ _).trans (le_max_right _ _))
+    wr_omega
   have hdisj : Pairwise (fun i₁ i₂ : Fin k => Disjoint V((H_sub i₁).graph) V((H_sub i₂).graph)) :=
     fun i₁ i₂ hne => GM13.disjoint_of_pos_wallSubgraphDist (lt_of_lt_of_le hr_pos (hdist i₁ i₂ hne))
   have hstepfit' := hstepfit
@@ -1368,12 +1367,12 @@ theorem spiderFindApex_meets {w : ℕ} {prog : Program} {f stepP findHighDegP : 
     hn_w, hk_w, hcap_w, hms_w, hw1⟩
   sep_step -- mem[fMeta + 0] := 0
   sep_step -- mem[fMeta + 1] := 0
-  set fMeta0 := (fMeta.set 0 0).set 1 0
+  wr_set fMeta0 := (fMeta.set 0 0).set 1 0
   have hMem0 : SpiderMem G.n k cap maxSlots fMeta0 sKind sCenter sDeg sSlot
       leafCnt leafTbl rayLen rayBuf [] :=
     spiderMem_empty hcap_eq hmlen hKlen hClen hDlen hSlen' hLClen hLTlen hRLlen hRBlen
   have hValid0 : RawForestValid G_off V(H_drawn.graph) H_sub 0 [] :=
-    ⟨fun _ h => by simp at h, fun _ _ hi => by simp at hi, fun _ hi => by omega⟩
+    ⟨fun _ h => by simp at h, fun _ _ hi => by simp at hi, fun _ hi => by wr_omega⟩
   have hloc0 : RawForestLocalMin H_sub 0 [] :=
     ⟨fun _ h => by simp at h, fun _ h => by simp at h⟩
   have hpot0 : fMeta0.getD 1 0 + totalLeaves [] ≤ 5 * 0 := by
@@ -1418,7 +1417,7 @@ theorem spiderFindApex_meets {w : ℕ} {prog : Program} {f stepP findHighDegP : 
     have h1 : (k - m) * (spiderProcessOneStepCost G.n G_off.m k cap + 55) =
         (k - (m + 1)) * (spiderProcessOneStepCost G.n G_off.m k cap + 55) +
           (spiderProcessOneStepCost G.n G_off.m k cap + 55) := by
-      rw [show k - m = k - (m + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show k - m = k - (m + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_step from (⟨G.n, k, cap, maxSlots, m, G_off, V(H_drawn.graph), H_sub,
         inId, subId, M_W, M_Fm, M_srcm, M_tgtm, M_blkm, pathBufm, Hm,
         fMetam, sKindm, sCenterm, sDegm, sSlotm, leafCntm, leafTblm, rayLenm, rayBufm, Fm⟩ : SpiderStepArg)
@@ -1447,8 +1446,8 @@ theorem spiderFindApex_meets {w : ℕ} {prog : Program} {f stepP findHighDegP : 
         · exfalso
           obtain ⟨hmiss_cen, hmiss_leaf⟩ := hH'miss h0
           rcases hcomp hnoKp with ⟨j, hj, hlj⟩ | ⟨u, hlu⟩
-          · have := hmiss_cen j hj; omega
-          · have := hmiss_leaf u; unfold leafOccCount at this; omega
+          · have := hmiss_cen j hj; wr_omega
+          · have := hmiss_leaf u; unfold leafOccCount at this; wr_omega
         · exact h1
       exact ⟨h1, hsound h1⟩
     sep_run
@@ -1466,9 +1465,9 @@ theorem spiderFindApex_meets {w : ℕ} {prog : Program} {f stepP findHighDegP : 
         k * (spiderProcessOneStepCost G.n G_off.m k cap + 65) := by
       have : k * (spiderProcessOneStepCost G.n G_off.m k cap + 55) + k * 9 =
           k * (spiderProcessOneStepCost G.n G_off.m k cap + 64) := by ring
-      rw [this]; exact Nat.mul_le_mul_left k (by omega)
+      rw [this]; exact Nat.mul_le_mul_left k (by wr_omega)
     dsimp only [k, G_off] at h1 ⊢
-    omega
+    wr_omega
   · exact ⟨[], hMem0, hValid0, hloc0, hpot0⟩
 
 end MinorDecomp.Wall

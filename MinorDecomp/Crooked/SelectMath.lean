@@ -72,7 +72,7 @@ public theorem insertSorted_sorted (x : ℕ) {l : List ℕ} (hl : l.Pairwise (·
       refine ⟨fun y hy => ?_, ih hl.2⟩
       have hy' := (insertSorted_perm x as).subset hy
       rcases List.mem_cons.mp hy' with rfl | hy''
-      · omega
+      · wr_omega
       · exact hl.1 y hy''
 
 public theorem insertionSort_sorted (l : List ℕ) : (insertionSort l).Pairwise (· ≤ ·) := by
@@ -87,7 +87,7 @@ private theorem pairwise_lt_of_le_nodup {l : List ℕ}
   have h1 := List.pairwise_iff_getElem.mp hle i j hi hj hij
   have h2 : l[i]'hi ≠ l[j]'hj := fun heq =>
     Nat.ne_of_lt hij ((List.Nodup.getElem_inj_iff hnd).mp heq)
-  omega
+  wr_omega
 
 public theorem insertionSort_nodup_lt {l : List ℕ} (hnd : l.Nodup) :
     (insertionSort l).Pairwise (· < ·) :=
@@ -134,15 +134,15 @@ private theorem findCrookedSplitIdx_go_spec (u : ℕ) (E : List ℕ) (idxPairs :
       · cases h : isCrookedSplitAt u E idxPairs s
         · rfl
         · exact absurd h hok
-      · exact hnone t (by omega) ht2
-  · exact Or.inr ⟨rfl, fun t ht1 ht2 => by omega⟩
+      · exact hnone t (by wr_omega) ht2
+  · exact Or.inr ⟨rfl, fun t ht1 ht2 => by wr_omega⟩
 termination_by u - s
 
 public theorem findCrookedSplitIdx_le (idxPairs : List (ℕ × ℕ)) :
     findCrookedSplitIdx idxPairs ≤ idxPairs.length := by
   unfold findCrookedSplitIdx
   rcases findCrookedSplitIdx_go_spec idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs 0
-    with ⟨hlt, _⟩ | ⟨heq, _⟩ <;> omega
+    with ⟨hlt, _⟩ | ⟨heq, _⟩ <;> wr_omega
 
 public theorem findCrookedSplitIdx_lt_iff_exists (idxPairs : List (ℕ × ℕ)) :
     findCrookedSplitIdx idxPairs < idxPairs.length ↔
@@ -152,7 +152,7 @@ public theorem findCrookedSplitIdx_lt_iff_exists (idxPairs : List (ℕ × ℕ)) 
   rcases findCrookedSplitIdx_go_spec idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs 0
     with ⟨hlt, hok⟩ | ⟨heq, hnone⟩
   · exact ⟨fun _ => ⟨_, hlt, hok⟩, fun _ => hlt⟩
-  · refine ⟨fun h => by omega, fun ⟨s, hs, hok⟩ => ?_⟩
+  · refine ⟨fun h => by wr_omega, fun ⟨s, hs, hok⟩ => ?_⟩
     have := hnone s (Nat.zero_le _) hs
     rw [hok] at this; exact absurd this (by decide)
 
@@ -164,7 +164,7 @@ public theorem findCrookedSplitIdx_valid {idxPairs : List (ℕ × ℕ)}
   rcases findCrookedSplitIdx_go_spec idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs 0
     with ⟨_, hok⟩ | ⟨heq, _⟩
   · exact hok
-  · omega
+  · wr_omega
 
 /-- Helper: a strictly increasing list of natural numbers `< N` is a sublist of `List.range N`. -/
 public theorem sublist_range_of_pairwise_lt {l : List ℕ} {N : ℕ}
@@ -185,14 +185,14 @@ public theorem sublist_range_of_pairwise_lt {l : List ℕ} {N : ℕ}
         | cons y ys =>
           have h1 := (List.pairwise_cons.mp (List.pairwise_append.mp hpw).2.1).1 y List.mem_cons_self
           have h2 := hlt y (by simp)
-          omega
+          wr_omega
       subst hl2_nil
       have hl1_lt : ∀ x ∈ l1, x < N := fun x hx =>
         (List.pairwise_append.mp hpw).2.2 x hx N (by simp)
       have hl1_pw : l1.Pairwise (· < ·) := (List.pairwise_append.mp hpw).1
       exact (ih hl1_pw hl1_lt).append (List.Sublist.refl [N])
     · have hlt' : ∀ x ∈ l, x < N := fun x hx => by
-        have := hlt x hx; have : x ≠ N := fun h => hmem (h ▸ hx); omega
+        have := hlt x hx; have : x ≠ N := fun h => hmem (h ▸ hx); wr_omega
       exact (ih hpw hlt').trans (List.sublist_append_left _ _)
 
 /-- Helper: in a strictly increasing list `E`, `E[j]` lies in `[E[s], E[s + u - 1]]` iff
@@ -200,19 +200,19 @@ public theorem sublist_range_of_pairwise_lt {l : List ℕ} {N : ℕ}
 private theorem mem_range_iff_getElem_between {E : List ℕ} (hE : E.Pairwise (· < ·))
     {s u j : ℕ} (hu : 1 ≤ u) (hsu : s + u ≤ E.length) (hj : j < E.length) :
     (E.getD s 0 ≤ E[j]'hj ∧ E[j]'hj ≤ E.getD (s + u - 1) 0) ↔ (s ≤ j ∧ j < s + u) := by
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hmono : ∀ a b, (ha : a < E.length) → (hb : b < E.length) → (E[a]'ha ≤ E[b]'hb ↔ a ≤ b) := by
     intro a b ha hb
     constructor
     · intro hle; by_contra hgt
-      have := List.pairwise_iff_getElem.mp hE b a hb ha (by omega)
-      omega
+      have := List.pairwise_iff_getElem.mp hE b a hb ha (by wr_omega)
+      wr_omega
     · intro hle
       rcases eq_or_lt_of_le hle with rfl | hlt
       · exact le_rfl
       · exact le_of_lt (List.pairwise_iff_getElem.mp hE a b ha hb hlt)
-  rw [hmono s j (by omega) hj, hmono j (s + u - 1) hj (by omega)]
-  omega
+  rw [hmono s j (by wr_omega) hj, hmono j (s + u - 1) hj (by wr_omega)]
+  wr_omega
 
 /-- Helper: mapping society vertex indices `idxPairs` into `Ω` via `Ω.getD · 0`. -/
 @[expose] public def mapSitePairs (Ω : List ℕ) (idxPairs : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
@@ -246,16 +246,16 @@ public theorem isCrookedPairing_of_isCrookedSplitAt {Ω : List ℕ} (hΩ : Ω.No
     (hok : isCrookedSplitAt idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs s = true) :
     IsCrookedPairing Ω (mapSitePairs Ω idxPairs) := by
   classical
-  set u := idxPairs.length
-  set E := insertionSort (pairEnds idxPairs)
+  wr_set u := idxPairs.length
+  wr_set E := insertionSort (pairEnds idxPairs)
   have hE_perm : E.Perm (pairEnds idxPairs) := insertionSort_perm _
   have hE_len : E.length = 2 * u := by rw [hE_perm.length_eq, length_pairEnds]
   have hE_lt : E.Pairwise (· < ·) := insertionSort_nodup_lt hnd
   have hE_nd : E.Nodup := hE_perm.nodup_iff.mpr hnd
   have hE_bnd : ∀ x ∈ E, x < Ω.length := fun x hx => hlt x (hE_perm.subset hx)
   -- Define consecutive ordered boundaries `a, b : Fin u → ℕ` from `E.rotate s`.
-  let aIdx : Fin u → ℕ := fun i => E[(s + i.1) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega))
-  let bIdx : Fin u → ℕ := fun j => E[(s + u + j.1) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega))
+  let aIdx : Fin u → ℕ := fun i => E[(s + i.1) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega))
+  let bIdx : Fin u → ℕ := fun j => E[(s + u + j.1) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega))
   let a : Fin u → ℕ := fun i => Ω.getD (aIdx i) 0
   let b : Fin u → ℕ := fun j => Ω.getD (bIdx j) 0
   have hord : CyclicSublist (List.ofFn a ++ List.ofFn b) Ω := by
@@ -268,15 +268,15 @@ public theorem isCrookedPairing_of_isCrookedSplitAt {Ω : List ℕ} (hΩ : Ω.No
       conv_rhs => rw [← hrange]
       exact hE_sub.map _
     have hrot_eq : List.ofFn a ++ List.ofFn b = (E.map (fun c => Ω.getD c 0)).rotate s := by
-      apply List.ext_getElem (by simp [hE_len]; omega)
+      apply List.ext_getElem (by simp [hE_len]; wr_omega)
       intro k hk _
       rw [List.getElem_rotate, List.getElem_map]
       simp only [List.length_map, hE_len]
       by_cases hku : k < u
       · rw [List.getElem_append_left (by simp [hku]), List.getElem_ofFn]
         dsimp only [a, aIdx]; congr 2; rw [Nat.add_comm]
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
-        simp only [List.length_ofFn, b, bIdx]; congr 2; congr 1; omega
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn]
+        simp only [List.length_ofFn, b, bIdx]; congr 2; congr 1; wr_omega
     rw [hrot_eq]
     exact (CyclicSublist.of_sublist hmapE_sub).rotate s
   -- Unpack `hok` for every pair in `idxPairs`.
@@ -287,39 +287,39 @@ public theorem isCrookedPairing_of_isCrookedSplitAt {Ω : List ℕ} (hΩ : Ω.No
     intro v hv
     have hvE : v ∈ E := hE_perm.symm.subset hv
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hvE
-    rw [mem_range_iff_getElem_between hE_lt (by omega) (by omega) hj]
+    rw [mem_range_iff_getElem_between hE_lt (by wr_omega) (by wr_omega) hj]
     constructor
     · rintro ⟨h1, h2⟩
-      refine ⟨⟨j - s, by omega⟩, ?_⟩
-      simp only [aIdx, show s + (j - s) = j by omega, Nat.mod_eq_of_lt (show j < 2 * u by omega)]
+      refine ⟨⟨j - s, by wr_omega⟩, ?_⟩
+      simp only [aIdx, show s + (j - s) = j by wr_omega, Nat.mod_eq_of_lt (show j < 2 * u by wr_omega)]
     · rintro ⟨i, hi⟩
       have hidx : (s + i.1) % (2 * u) = j := (List.Nodup.getElem_inj_iff hE_nd).mp hi
-      rw [Nat.mod_eq_of_lt (show s + i.1 < 2 * u by omega)] at hidx
-      omega
+      rw [Nat.mod_eq_of_lt (show s + i.1 < 2 * u by wr_omega)] at hidx
+      wr_omega
   have hE_inB : ∀ v ∈ pairEnds idxPairs,
       ¬ (E.getD s 0 ≤ v ∧ v ≤ E.getD (s + u - 1) 0) ↔ ∃ j : Fin u, bIdx j = v := by
     intro v hv
     have hvE : v ∈ E := hE_perm.symm.subset hv
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hvE
-    rw [mem_range_iff_getElem_between hE_lt (by omega) (by omega) hidx]
+    rw [mem_range_iff_getElem_between hE_lt (by wr_omega) (by wr_omega) hidx]
     constructor
     · intro hnot
       by_cases hge : s + u ≤ idx
-      · refine ⟨⟨idx - (s + u), by omega⟩, ?_⟩
-        simp only [bIdx, show s + u + (idx - (s + u)) = idx by omega,
-          Nat.mod_eq_of_lt (show idx < 2 * u by omega)]
-      · refine ⟨⟨idx + 2 * u - (s + u), by omega⟩, ?_⟩
-        have hadd : s + u + (idx + 2 * u - (s + u)) = idx + 2 * u := by omega
-        simp only [bIdx, hadd, Nat.add_mod_right, Nat.mod_eq_of_lt (show idx < 2 * u by omega)]
+      · refine ⟨⟨idx - (s + u), by wr_omega⟩, ?_⟩
+        simp only [bIdx, show s + u + (idx - (s + u)) = idx by wr_omega,
+          Nat.mod_eq_of_lt (show idx < 2 * u by wr_omega)]
+      · refine ⟨⟨idx + 2 * u - (s + u), by wr_omega⟩, ?_⟩
+        have hadd : s + u + (idx + 2 * u - (s + u)) = idx + 2 * u := by wr_omega
+        simp only [bIdx, hadd, Nat.add_mod_right, Nat.mod_eq_of_lt (show idx < 2 * u by wr_omega)]
     · rintro ⟨j, hj⟩
       have hEq : (s + u + j.1) % (2 * u) = idx := (List.Nodup.getElem_inj_iff hE_nd).mp hj
       by_cases hlt' : s + u + j.1 < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt'] at hEq; omega
+      · rw [Nat.mod_eq_of_lt hlt'] at hEq; wr_omega
       · have : (s + u + j.1) % (2 * u) = s + u + j.1 - 2 * u := by
-          have h1 : s + u + j.1 = (s + u + j.1 - 2 * u) + 2 * u := by omega
+          have h1 : s + u + j.1 = (s + u + j.1 - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [h1]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [this] at hEq; omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [this] at hEq; wr_omega
   -- Construct `IsTwoBankPairing Ω (mapSitePairs Ω idxPairs)` using `IsSegment` from `hord`!
   have htb : IsTwoBankPairing Ω (mapSitePairs Ω idxPairs) := by
     obtain ⟨A, B, hA, hB, hAB_disj, hsubA, hsubB⟩ :=
@@ -445,39 +445,39 @@ public theorem isCrookedPairing_of_isCrookedSplitAt {Ω : List ℕ} (hΩ : Ω.No
       simpa [List.mem_toFinset] using Finset.ext_iff.mp hfinset.symm x)
   rw [IsCrookedPairing.of_unordered_perm hperm_sym2, isCrookedPairing_bijection_iff hu hΩ a b hord π]
   -- Check `π 0 ≠ u - 1` and `π (u - 1) ≠ 0` from the two excluded gap pairs in `hok`!
-  have ha0 : aIdx ⟨0, by omega⟩ = E.getD s 0 := by
-    simp only [aIdx, Nat.add_zero, Nat.mod_eq_of_lt (show s < 2 * u by omega)]
-    exact (List.getD_eq_getElem E 0 (by omega)).symm
-  have haL : aIdx ⟨u - 1, by omega⟩ = E.getD (s + u - 1) 0 := by
-    simp only [aIdx, show s + (u - 1) = s + u - 1 by omega,
-      Nat.mod_eq_of_lt (show s + u - 1 < 2 * u by omega)]
-    exact (List.getD_eq_getElem E 0 (by omega)).symm
-  have hb0 : bIdx ⟨0, by omega⟩ = E.getD (s + u) 0 := by
-    simp only [bIdx, Nat.add_zero, Nat.mod_eq_of_lt (show s + u < 2 * u by omega)]
-    exact (List.getD_eq_getElem E 0 (by omega)).symm
-  have hbL : bIdx ⟨u - 1, by omega⟩ = E.getD (if s = 0 then 2 * u - 1 else s - 1) 0 := by
+  have ha0 : aIdx ⟨0, by wr_omega⟩ = E.getD s 0 := by
+    simp only [aIdx, Nat.add_zero, Nat.mod_eq_of_lt (show s < 2 * u by wr_omega)]
+    exact (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have haL : aIdx ⟨u - 1, by wr_omega⟩ = E.getD (s + u - 1) 0 := by
+    simp only [aIdx, show s + (u - 1) = s + u - 1 by wr_omega,
+      Nat.mod_eq_of_lt (show s + u - 1 < 2 * u by wr_omega)]
+    exact (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have hb0 : bIdx ⟨0, by wr_omega⟩ = E.getD (s + u) 0 := by
+    simp only [bIdx, Nat.add_zero, Nat.mod_eq_of_lt (show s + u < 2 * u by wr_omega)]
+    exact (List.getD_eq_getElem E 0 (by wr_omega)).symm
+  have hbL : bIdx ⟨u - 1, by wr_omega⟩ = E.getD (if s = 0 then 2 * u - 1 else s - 1) 0 := by
     have hidx : (s + u + (u - 1)) % (2 * u) = if s = 0 then 2 * u - 1 else s - 1 := by
       split_ifs with hs0
-      · subst hs0; simp [show u + (u - 1) = 2 * u - 1 by omega]
-      · have h1 : s + u + (u - 1) = (s - 1) + 2 * u := by omega
-        rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      · subst hs0; simp [show u + (u - 1) = 2 * u - 1 by wr_omega]
+      · have h1 : s + u + (u - 1) = (s - 1) + 2 * u := by wr_omega
+        rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     simp only [bIdx, hidx]
-    exact (List.getD_eq_getElem E 0 (by split_ifs <;> omega)).symm
+    exact (List.getD_eq_getElem E 0 (by split_ifs <;> wr_omega)).symm
   have hΩ_inj : ∀ c₁ c₂, c₁ < Ω.length → c₂ < Ω.length → Ω.getD c₁ 0 = Ω.getD c₂ 0 → c₁ = c₂ := by
     intro c₁ c₂ h1 h2 heq
     rw [List.getD_eq_getElem _ _ h1, List.getD_eq_getElem _ _ h2] at heq
     exact (List.Nodup.getElem_inj_iff hΩ).mp heq
   constructor
   · intro h0
-    have hmem := hπFun ⟨0, by omega⟩
-    have hπ0 : πFun ⟨0, by omega⟩ = ⟨u - 1, by omega⟩ := h0
+    have hmem := hπFun ⟨0, by wr_omega⟩
+    have hπ0 : πFun ⟨0, by wr_omega⟩ = ⟨u - 1, by wr_omega⟩ := h0
     rw [hπ0] at hmem
     obtain ⟨_, hp_map, hsym⟩ := List.mem_map.mp hmem
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hp_map
     have hp1_lt := hlt p.1 (mem_pairEnds_iff.mpr ⟨p, hp, Or.inl rfl⟩)
     have hp2_lt := hlt p.2 (mem_pairEnds_iff.mpr ⟨p, hp, Or.inr rfl⟩)
-    have ha0_lt : aIdx ⟨0, by omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
-    have hbL_lt : bIdx ⟨u - 1, by omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
+    have ha0_lt : aIdx ⟨0, by wr_omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
+    have hbL_lt : bIdx ⟨u - 1, by wr_omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
     rw [Sym2.eq_iff] at hsym
     rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · have hc1 := hΩ_inj _ _ hp1_lt ha0_lt h1
@@ -489,15 +489,15 @@ public theorem isCrookedPairing_of_isCrookedSplitAt {Ω : List ℕ} (hΩ : Ω.No
       rw [hbL] at hc1; rw [ha0] at hc2
       exact (hok p hp).1.2.2.resolve_left (not_not.mpr hc1) hc2
   · intro hL
-    have hmem := hπFun ⟨u - 1, by omega⟩
-    have hπL : πFun ⟨u - 1, by omega⟩ = ⟨0, by omega⟩ := hL
+    have hmem := hπFun ⟨u - 1, by wr_omega⟩
+    have hπL : πFun ⟨u - 1, by wr_omega⟩ = ⟨0, by wr_omega⟩ := hL
     rw [hπL] at hmem
     obtain ⟨_, hp_map, hsym⟩ := List.mem_map.mp hmem
     obtain ⟨p, hp, rfl⟩ := List.mem_map.mp hp_map
     have hp1_lt := hlt p.1 (mem_pairEnds_iff.mpr ⟨p, hp, Or.inl rfl⟩)
     have hp2_lt := hlt p.2 (mem_pairEnds_iff.mpr ⟨p, hp, Or.inr rfl⟩)
-    have haL_lt : aIdx ⟨u - 1, by omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
-    have hb0_lt : bIdx ⟨0, by omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
+    have haL_lt : aIdx ⟨u - 1, by wr_omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
+    have hb0_lt : bIdx ⟨0, by wr_omega⟩ < Ω.length := hE_bnd _ (List.getElem_mem _)
     rw [Sym2.eq_iff] at hsym
     rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · have hc1 := hΩ_inj _ _ hp1_lt haL_lt h1
@@ -518,8 +518,8 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
     ∃ s < idxPairs.length,
       isCrookedSplitAt idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs s = true := by
   classical
-  set u := idxPairs.length
-  set E := insertionSort (pairEnds idxPairs)
+  wr_set u := idxPairs.length
+  wr_set E := insertionSort (pairEnds idxPairs)
   have hE_perm : E.Perm (pairEnds idxPairs) := insertionSort_perm _
   have hE_len : E.length = 2 * u := by rw [hE_perm.length_eq, length_pairEnds]
   have hE_lt : E.Pairwise (· < ·) := insertionSort_nodup_lt hnd
@@ -529,8 +529,8 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
   -- `mapSitePairs Ω idxPairs`.
   obtain ⟨a, b, π, e, hord, hmatch⟩ := hcr.1.exists_banks_perm hΩ
   have hlen_m : (mapSitePairs Ω idxPairs).length = u := by simp [mapSitePairs, u]
-  let a' : Fin u → ℕ := fun i => a ⟨i.1, by omega⟩
-  let b' : Fin u → ℕ := fun j => b ⟨j.1, by omega⟩
+  let a' : Fin u → ℕ := fun i => a ⟨i.1, by wr_omega⟩
+  let b' : Fin u → ℕ := fun j => b ⟨j.1, by wr_omega⟩
   have hord' : CyclicSublist (List.ofFn a' ++ List.ofFn b') Ω := by
     have h1 : List.ofFn a' = List.ofFn a := List.ext_getElem (by simp [hlen_m]) (fun i hi _ => by simp [a'])
     have h2 : List.ofFn b' = List.ofFn b := List.ext_getElem (by simp [hlen_m]) (fun i hi _ => by simp [b'])
@@ -541,17 +541,17 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
     intro v hv
     rcases List.mem_append.mp hv with ha | hb
     · obtain ⟨i, rfl⟩ := List.mem_ofFn.mp ha
-      let k := e.symm ⟨i.1, by omega⟩
+      let k := e.symm ⟨i.1, by wr_omega⟩
       have hmk := hmatch k
-      have hek : e k = ⟨i.1, by omega⟩ := Equiv.apply_symm_apply e _
+      have hek : e k = ⟨i.1, by wr_omega⟩ := Equiv.apply_symm_apply e _
       rw [hek] at hmk
       rcases hmk with ⟨h1, _⟩ | ⟨_, h2⟩
       · exact mem_pairEnds_iff.mpr ⟨_, List.getElem_mem k.2, Or.inl h1.symm⟩
       · exact mem_pairEnds_iff.mpr ⟨_, List.getElem_mem k.2, Or.inr h2.symm⟩
     · obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hb
-      let k := e.symm (π.symm ⟨j.1, by omega⟩)
+      let k := e.symm (π.symm ⟨j.1, by wr_omega⟩)
       have hmk := hmatch k
-      have hek : π (e k) = ⟨j.1, by omega⟩ := by simp [k]
+      have hek : π (e k) = ⟨j.1, by wr_omega⟩ := by simp [k]
       rw [hek] at hmk
       rcases hmk with ⟨_, h2⟩ | ⟨h1, _⟩
       · exact mem_pairEnds_iff.mpr ⟨_, List.getElem_mem k.2, Or.inr h2.symm⟩
@@ -572,7 +572,7 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
       have hc'lt := hlt c' hc'
       rw [List.getD_eq_getElem _ _ hc'lt, List.Nodup.idxOf_getElem hΩ _ hc'lt]
       exact hE_perm.symm.subset hc'
-    have hlen : abIdx.length = E.length := by simp [abIdx, hE_len]; omega
+    have hlen : abIdx.length = E.length := by simp [abIdx, hE_len]; wr_omega
     have hfs := Finset.eq_of_subset_of_card_le
       (fun x hx => List.mem_toFinset.mpr (hsub x (List.mem_toFinset.mp hx)))
       (by rw [List.toFinset_card_of_nodup hnd_abIdx, List.toFinset_card_of_nodup hE_nd, hlen])
@@ -581,22 +581,22 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
   -- Since `List.ofFn a' ++ List.ofFn b'` is a cyclic sublist of `Ω`, `abIdx` is a cyclic rotation of `E`!
   obtain ⟨r, hsub_rot⟩ := hord'
   have habIdx_eq_rot : ∃ d < 2 * u, abIdx = E.rotate d := by
-    have hd_mem : abIdx[0]'(by simp [abIdx]; omega) ∈ E := hab_perm_E.subset (List.getElem_mem _)
-    let d := E.idxOf (abIdx[0]'(by simp [abIdx]; omega))
+    have hd_mem : abIdx[0]'(by simp [abIdx]; wr_omega) ∈ E := hab_perm_E.subset (List.getElem_mem _)
+    let d := E.idxOf (abIdx[0]'(by simp [abIdx]; wr_omega))
     have hd_lt : d < 2 * u := by
-      have := List.idxOf_lt_length_of_mem hd_mem; omega
+      have := List.idxOf_lt_length_of_mem hd_mem; wr_omega
     refine ⟨d, hd_lt, ?_⟩
     -- Both `abIdx` and `E.rotate d` are permutations of `E` starting at `E[d]` and strictly increasing
     -- in `(Ω.rotate r).idxOf (Ω[·])`!
     have hcyc_ab : ∀ i j, (hi : i < 2 * u) → (hj : j < 2 * u) → i < j →
-        (Ω.rotate r).idxOf (Ω.getD (abIdx[i]'(by simp [abIdx]; omega)) 0) <
-        (Ω.rotate r).idxOf (Ω.getD (abIdx[j]'(by simp [abIdx]; omega)) 0) := by
+        (Ω.rotate r).idxOf (Ω.getD (abIdx[i]'(by simp [abIdx]; wr_omega)) 0) <
+        (Ω.rotate r).idxOf (Ω.getD (abIdx[j]'(by simp [abIdx]; wr_omega)) 0) := by
       intro i j hi hj hij
       have hget : ∀ t (ht : t < 2 * u),
-          Ω.getD (abIdx[t]'(by simp [abIdx]; omega)) 0 = (List.ofFn a' ++ List.ofFn b')[t]'(by simp; omega) := by
+          Ω.getD (abIdx[t]'(by simp [abIdx]; wr_omega)) 0 = (List.ofFn a' ++ List.ofFn b')[t]'(by simp; wr_omega) := by
         intro t ht
         simp only [abIdx, List.getElem_map]
-        have hmem := hab_inΩ _ (List.getElem_mem (show t < (List.ofFn a' ++ List.ofFn b').length by simp; omega))
+        have hmem := hab_inΩ _ (List.getElem_mem (show t < (List.ofFn a' ++ List.ofFn b').length by simp; wr_omega))
         rw [List.getD_eq_getElem _ _ (List.idxOf_lt_length_of_mem hmem), List.getElem_idxOf]
       rw [hget i hi, hget j hj]
       have hpw_rot : (Ω.rotate r).Pairwise (fun x y => (Ω.rotate r).idxOf x < (Ω.rotate r).idxOf y) := by
@@ -605,7 +605,7 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
         rw [List.Nodup.idxOf_getElem (List.nodup_rotate.mpr hΩ) x hx,
           List.Nodup.idxOf_getElem (List.nodup_rotate.mpr hΩ) y hy]
         exact hxy
-      exact List.pairwise_iff_getElem.mp (hpw_rot.sublist hsub_rot) i j (by simp; omega) (by simp; omega) hij
+      exact List.pairwise_iff_getElem.mp (hpw_rot.sublist hsub_rot) i j (by simp; wr_omega) (by simp; wr_omega) hij
     -- Prove by induction / cyclic-order uniqueness: `abIdx` is a rotation of `E`!
     -- Specifically, `E.rotate d` has the SAME strict cyclic order as `E` (and `abIdx`), and starts at `E[d] = abIdx[0]`.
     -- In fact, in `E.rotate d`, every `0 < t < 2*u` has `CyclicBetween (E[d]) (E.rotate d [t]) ...` matching `Ω.rotate r`!
@@ -617,23 +617,23 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
       intro c hc
       rw [List.getD_eq_getElem _ _ hc, CyclicSublist.idxOf_rotate hΩ r (List.getElem_mem hc),
         List.Nodup.idxOf_getElem hΩ c hc]
-      have hrm : r % Ω.length < Ω.length := Nat.mod_lt r (by omega)
-      have h1 : c + (Ω.length - r % Ω.length) = c + Ω.length - r % Ω.length := by omega
+      have hrm : r % Ω.length < Ω.length := Nat.mod_lt r (by wr_omega)
+      have h1 : c + (Ω.length - r % Ω.length) = c + Ω.length - r % Ω.length := by wr_omega
       rw [h1]
     -- Find the unique cyclic shift `d₀` of `E` where `E.rotate d₀` is strictly increasing under `f c := (c + Ω.length - r % Ω.length) % Ω.length`.
     let f : ℕ → ℕ := fun c => (c + Ω.length - r % Ω.length) % Ω.length
     have hf_ab : abIdx.Pairwise (fun x y => f x < f y) := by
       rw [List.pairwise_iff_getElem]
       intro i j hi hj hij
-      have hi' : i < 2 * u := by simp [abIdx] at hi; omega
-      have hj' : j < 2 * u := by simp [abIdx] at hj; omega
+      have hi' : i < 2 * u := by simp [abIdx] at hi; wr_omega
+      have hj' : j < 2 * u := by simp [abIdx] at hj; wr_omega
       have hci : abIdx[i]'hi < Ω.length := hE_bnd _ (hab_perm_E.subset (List.getElem_mem hi))
       have hcj : abIdx[j]'hj < Ω.length := hE_bnd _ (hab_perm_E.subset (List.getElem_mem hj))
       simpa only [f, ← hidx_rot _ hci, ← hidx_rot _ hcj] using hcyc_ab i j hi' hj' hij
     -- Let `d₀` be the number of elements in `E` strictly less than `r % Ω.length`.
     let d₀ := (E.filter fun c => decide (c < r % Ω.length)).length
     have hd0_le : d₀ ≤ 2 * u := by
-      have := List.length_filter_le (fun c => decide (c < r % Ω.length)) E; omega
+      have := List.length_filter_le (fun c => decide (c < r % Ω.length)) E; wr_omega
     have hE_split : ∀ t (ht : t < E.length), E[t]'ht < r % Ω.length ↔ t < d₀ := by
       have hcount : ∀ (l : List ℕ) (M : ℕ), l.Pairwise (· < ·) →
           ∀ t (ht : t < l.length), l[t]'ht < M ↔ t < (l.filter fun c => decide (c < M)).length := by
@@ -652,17 +652,17 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
               exact ih hpw.2 t' (by simpa using ht)
           · have hnone : xs.filter (fun c => decide (c < M)) = [] := by
               rw [List.filter_eq_nil_iff]
-              intro y hy; simp only [decide_eq_true_eq]; have := hpw.1 y hy; omega
+              intro y hy; simp only [decide_eq_true_eq]; have := hpw.1 y hy; wr_omega
             simp only [List.filter_cons, hx, decide_false, Bool.false_eq_true, ↓reduceIte, hnone,
               List.length_nil, Nat.not_lt_zero, iff_false]
             cases t with
             | zero => exact hx
             | succ t' =>
               have := hpw.1 (xs[t']'(by simpa using ht)) (List.getElem_mem _)
-              simp only [List.getElem_cons_succ]; omega
+              simp only [List.getElem_cons_succ]; wr_omega
       exact hcount E (r % Ω.length) hE_lt
     have hΩpos : 0 < Ω.length := by
-      have := hE_bnd _ (List.getElem_mem (show 0 < E.length by omega)); omega
+      have := hE_bnd _ (List.getElem_mem (show 0 < E.length by wr_omega)); wr_omega
     have hf_rot : (E.rotate d₀).Pairwise (fun x y => f x < f y) := by
       rw [List.pairwise_iff_getElem]
       intro i j hi hj hij
@@ -671,40 +671,40 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
       simp only [hE_len]
       have hrm : r % Ω.length < Ω.length := Nat.mod_lt r hΩpos
       have hval : ∀ t (ht : t < 2 * u),
-          f (E[(t + d₀) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega))) =
-            if hlt' : t + d₀ < 2 * u then E[t + d₀]'(by rw [hE_len]; omega) - r % Ω.length
-            else E[t + d₀ - 2 * u]'(by rw [hE_len]; omega) + Ω.length - r % Ω.length := by
+          f (E[(t + d₀) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega))) =
+            if hlt' : t + d₀ < 2 * u then E[t + d₀]'(by rw [hE_len]; wr_omega) - r % Ω.length
+            else E[t + d₀ - 2 * u]'(by rw [hE_len]; wr_omega) + Ω.length - r % Ω.length := by
         intro t ht
         split_ifs with hlt'
         · have hidx : (t + d₀) % (2 * u) = t + d₀ := Nat.mod_eq_of_lt hlt'
           have hge : ¬ E[t + d₀]'(by rw [hE_len]; exact hlt') < r % Ω.length := by
-            rw [hE_split _ (by rw [hE_len]; exact hlt')]; omega
+            rw [hE_split _ (by rw [hE_len]; exact hlt')]; wr_omega
           have hltΩ := hE_bnd _ (List.getElem_mem (show t + d₀ < E.length by rw [hE_len]; exact hlt'))
           simp only [hidx, f]
           have h1 : E[t + d₀]'(by rw [hE_len]; exact hlt') + Ω.length - r % Ω.length =
-              (E[t + d₀]'(by rw [hE_len]; exact hlt') - r % Ω.length) + Ω.length := by omega
-          rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              (E[t + d₀]'(by rw [hE_len]; exact hlt') - r % Ω.length) + Ω.length := by wr_omega
+          rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
         · have hidx : (t + d₀) % (2 * u) = t + d₀ - 2 * u := by
-            have h1 : t + d₀ = (t + d₀ - 2 * u) + 2 * u := by omega
+            have h1 : t + d₀ = (t + d₀ - 2 * u) + 2 * u := by wr_omega
             conv_lhs => rw [h1]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-          have hltM : E[t + d₀ - 2 * u]'(by rw [hE_len]; omega) < r % Ω.length := by
-            rw [hE_split _ (by rw [hE_len]; omega)]; omega
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+          have hltM : E[t + d₀ - 2 * u]'(by rw [hE_len]; wr_omega) < r % Ω.length := by
+            rw [hE_split _ (by rw [hE_len]; wr_omega)]; wr_omega
           simp only [hidx, f]
-          rw [Nat.mod_eq_of_lt (by omega)]
+          rw [Nat.mod_eq_of_lt (by wr_omega)]
       rw [hval i hi, hval j hj]
       split_ifs with h1 h2 h2
       · have hltE := List.pairwise_iff_getElem.mp hE_lt (i + d₀) (j + d₀)
-          (by rw [hE_len]; omega) (by rw [hE_len]; omega) (by omega)
-        have hge : ¬ E[i + d₀]'(by rw [hE_len]; omega) < r % Ω.length := by
-          rw [hE_split _ (by rw [hE_len]; omega)]; omega
-        omega
-      · have hltΩ := hE_bnd _ (List.getElem_mem (show i + d₀ < E.length by rw [hE_len]; omega))
-        omega
-      · omega
+          (by rw [hE_len]; wr_omega) (by rw [hE_len]; wr_omega) (by wr_omega)
+        have hge : ¬ E[i + d₀]'(by rw [hE_len]; wr_omega) < r % Ω.length := by
+          rw [hE_split _ (by rw [hE_len]; wr_omega)]; wr_omega
+        wr_omega
+      · have hltΩ := hE_bnd _ (List.getElem_mem (show i + d₀ < E.length by rw [hE_len]; wr_omega))
+        wr_omega
+      · wr_omega
       · have hltE := List.pairwise_iff_getElem.mp hE_lt (i + d₀ - 2 * u) (j + d₀ - 2 * u)
-          (by rw [hE_len]; omega) (by rw [hE_len]; omega) (by omega)
-        omega
+          (by rw [hE_len]; wr_omega) (by rw [hE_len]; wr_omega) (by wr_omega)
+        wr_omega
     -- Two permutations of the same list that are both strictly increasing under `f` are EQUAL!
     have heq_ab_rot : abIdx = E.rotate d₀ := by
       have hperm_both : abIdx.Perm (E.rotate d₀) := hab_perm_E.trans (List.rotate_perm E d₀).symm
@@ -726,16 +726,16 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
               · rfl
               · rcases List.mem_cons.mp hy_in with rfl | hy_xs
                 · rfl
-                · have := h1.1 y hy_xs; have := h2.1 x hx_ys; omega
+                · have := h1.1 y hy_xs; have := h2.1 x hx_ys; wr_omega
             subst hxy
             exact congrArg (x :: ·) (ih ys ((List.perm_cons x).mp hp) h1.2 h2.2)
       exact huniq abIdx (E.rotate d₀) hperm_both hf_ab hf_rot
     -- Now `abIdx[0] = (E.rotate d₀)[0] = E[d₀ % (2 * u)]`, so `d = d₀ % (2 * u)`!
     have hd_eq : d = d₀ % (2 * u) := by
-      have h0 : abIdx[0]'(by simp [abIdx]; omega) = E[d₀ % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) := by
+      have h0 : abIdx[0]'(by simp [abIdx]; wr_omega) = E[d₀ % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) := by
         have := congrArg (fun l => l.getD 0 0) heq_ab_rot
-        rw [List.getD_eq_getElem _ _ (by simp [abIdx]; omega),
-          List.getD_eq_getElem _ _ (by rw [List.length_rotate, hE_len]; omega),
+        rw [List.getD_eq_getElem _ _ (by simp [abIdx]; wr_omega),
+          List.getD_eq_getElem _ _ (by rw [List.length_rotate, hE_len]; wr_omega),
           List.getElem_rotate] at this
         simpa [hE_len] using this
       simp only [d, h0, List.Nodup.idxOf_getElem hE_nd]
@@ -744,26 +744,26 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
   -- if `u ≤ d < 2*u`, `b` is `E[d-u .. d-1]` and `a` is the complement (same boundaries, swapped!).
   obtain ⟨d, hd_lt, hab_rot⟩ := habIdx_eq_rot
   let s := d % u
-  have hs_lt : s < u := Nat.mod_lt d (by omega)
+  have hs_lt : s < u := Nat.mod_lt d (by wr_omega)
   refine ⟨s, hs_lt, ?_⟩
   -- Express `aIdx` and `bIdx` in terms of `E.rotate d`!
   have hab_get : ∀ t (ht : t < 2 * u),
-      abIdx[t]'(by simp [abIdx]; omega) = E[(t + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) := by
+      abIdx[t]'(by simp [abIdx]; wr_omega) = E[(t + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) := by
     intro t ht
     have h := congrArg (fun l => l.getD t 0) hab_rot
-    rw [List.getD_eq_getElem _ _ (by simp [abIdx]; omega),
-      List.getD_eq_getElem _ _ (by rw [List.length_rotate, hE_len]; omega),
+    rw [List.getD_eq_getElem _ _ (by simp [abIdx]; wr_omega),
+      List.getD_eq_getElem _ _ (by rw [List.length_rotate, hE_len]; wr_omega),
       List.getElem_rotate] at h
     simpa [hE_len] using h
-  have ha_idx : ∀ i : Fin u, Ω.idxOf (a ⟨i.1, by omega⟩) =
-      E[(i.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) := by
+  have ha_idx : ∀ i : Fin u, Ω.idxOf (a ⟨i.1, by wr_omega⟩) =
+      E[(i.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) := by
     intro i
-    have := hab_get i.1 (by omega)
+    have := hab_get i.1 (by wr_omega)
     simpa [abIdx, List.getElem_append_left (show i.1 < (List.ofFn a').length by simp), a'] using this
-  have hb_idx : ∀ j : Fin u, Ω.idxOf (b ⟨j.1, by omega⟩) =
-      E[(u + j.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) := by
+  have hb_idx : ∀ j : Fin u, Ω.idxOf (b ⟨j.1, by wr_omega⟩) =
+      E[(u + j.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) := by
     intro j
-    have := hab_get (u + j.1) (by omega)
+    have := hab_get (u + j.1) (by wr_omega)
     simpa [abIdx, List.getElem_append_right (show (List.ofFn a').length ≤ u + j.1 by simp), b'] using this
   -- Use `isCrookedPairing_bijection_iff` to get `π 0 ≠ u - 1` and `π (u - 1) ≠ 0`!
   have hperm_bp : ((mapSitePairs Ω idxPairs).map (fun p => s(p.1, p.2))).Perm
@@ -816,7 +816,7 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
     exact (List.perm_ext_iff_of_nodup hnd1 hnd2).mpr hsym_iff
   have hcr_bp : IsCrookedPairing Ω (bijectionPairs a b π) :=
     (IsCrookedPairing.of_unordered_perm hperm_bp).mp hcr
-  have ⟨hπ0, hπL⟩ := (isCrookedPairing_bijection_iff (by omega) hΩ a b hord π).mp hcr_bp
+  have ⟨hπ0, hπL⟩ := (isCrookedPairing_bijection_iff (by wr_omega) hΩ a b hord π).mp hcr_bp
   -- Now verify `isCrookedSplitAt u E idxPairs s = true`!
   simp only [isCrookedSplitAt, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
     Bool.or_eq_false_iff, Bool.and_eq_false_iff, bne_iff_ne,
@@ -827,12 +827,12 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
   have hp2_lt := hlt idxPairs[k].2 (mem_pairEnds_iff.mpr ⟨idxPairs[k], List.getElem_mem hk, Or.inr rfl⟩)
   have hmk := hmatch ⟨k, by rw [hlen_m]; exact hk⟩
   simp only [mapSitePairs] at hmk
-  let i0 : Fin u := ⟨(e ⟨k, by rw [hlen_m]; exact hk⟩).1, by have := (e ⟨k, by rw [hlen_m]; exact hk⟩).2; omega⟩
-  let j0 : Fin u := ⟨(π (e ⟨k, by rw [hlen_m]; exact hk⟩)).1, by have := (π (e ⟨k, by rw [hlen_m]; exact hk⟩)).2; omega⟩
-  have hpair_pos : (idxPairs[k].1 = E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-                    idxPairs[k].2 = E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega))) ∨
-                   (idxPairs[k].1 = E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-                    idxPairs[k].2 = E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega))) := by
+  let i0 : Fin u := ⟨(e ⟨k, by rw [hlen_m]; exact hk⟩).1, by have := (e ⟨k, by rw [hlen_m]; exact hk⟩).2; wr_omega⟩
+  let j0 : Fin u := ⟨(π (e ⟨k, by rw [hlen_m]; exact hk⟩)).1, by have := (π (e ⟨k, by rw [hlen_m]; exact hk⟩)).2; wr_omega⟩
+  have hpair_pos : (idxPairs[k].1 = E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+                    idxPairs[k].2 = E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega))) ∨
+                   (idxPairs[k].1 = E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+                    idxPairs[k].2 = E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega))) := by
     have hidx_get : ∀ c (hc : c < Ω.length), Ω.idxOf (Ω.getD c 0) = c := fun c hc => by
       rw [List.getD_eq_getElem _ _ hc, List.Nodup.idxOf_getElem hΩ c hc]
     rcases hmk with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -849,161 +849,161 @@ public theorem exists_isCrookedSplitAt_of_isCrookedPairing {Ω : List ℕ} (hΩ 
   -- For `d < u`: `s = d`, `i0 + d ∈ [s, s + u)` and `(u + j0 + d) % (2*u) ∉ [s, s + u)`.
   -- For `u ≤ d`: `s = d - u`, `(u + j0 + d) % (2*u) = j0 + s ∈ [s, s + u)` and `(i0 + d) % (2*u) ∉ [s, s + u)`.
   have hmem_s : ∀ t (ht : t < 2 * u),
-      (E.getD s 0 ≤ E[t]'(by omega) ∧ E[t]'(by omega) ≤ E.getD (s + u - 1) 0) ↔ (s ≤ t ∧ t < s + u) :=
-    fun t ht => mem_range_iff_getElem_between hE_lt (by omega) (by omega) (by omega)
-  have he0 : E.getD s 0 = E[s]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  have he1 : E.getD (s + u - 1) 0 = E[s + u - 1]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  have he2 : E.getD (s + u) 0 = E[s + u]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+      (E.getD s 0 ≤ E[t]'(by wr_omega) ∧ E[t]'(by wr_omega) ≤ E.getD (s + u - 1) 0) ↔ (s ≤ t ∧ t < s + u) :=
+    fun t ht => mem_range_iff_getElem_between hE_lt (by wr_omega) (by wr_omega) (by wr_omega)
+  have he0 : E.getD s 0 = E[s]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+  have he1 : E.getD (s + u - 1) 0 = E[s + u - 1]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+  have he2 : E.getD (s + u) 0 = E[s + u]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
   have he3 : E.getD (if s = 0 then 2 * u - 1 else s - 1) 0 =
-      E[if s = 0 then 2 * u - 1 else s - 1]'(by split_ifs <;> omega) :=
-    List.getD_eq_getElem _ _ (by split_ifs <;> omega)
+      E[if s = 0 then 2 * u - 1 else s - 1]'(by split_ifs <;> wr_omega) :=
+    List.getD_eq_getElem _ _ (by split_ifs <;> wr_omega)
   have hgap_ne : ¬ (i0.1 = 0 ∧ j0.1 = u - 1) ∧ ¬ (i0.1 = u - 1 ∧ j0.1 = 0) := by
     constructor
     · rintro ⟨h1, h2⟩
-      have he0' : e ⟨k, by rw [hlen_m]; exact hk⟩ = ⟨0, by omega⟩ := Fin.ext h1
-      have hπ' : π ⟨0, by omega⟩ = ⟨u - 1, by omega⟩ := by rw [← he0']; exact Fin.ext h2
+      have he0' : e ⟨k, by rw [hlen_m]; exact hk⟩ = ⟨0, by wr_omega⟩ := Fin.ext h1
+      have hπ' : π ⟨0, by wr_omega⟩ = ⟨u - 1, by wr_omega⟩ := by rw [← he0']; exact Fin.ext h2
       exact hπ0 (by simpa [hlen_m] using hπ')
     · rintro ⟨h1, h2⟩
-      have heL' : e ⟨k, by rw [hlen_m]; exact hk⟩ = ⟨u - 1, by omega⟩ := Fin.ext h1
-      have hπ' : π ⟨u - 1, by omega⟩ = ⟨0, by omega⟩ := by rw [← heL']; exact Fin.ext h2
+      have heL' : e ⟨k, by rw [hlen_m]; exact hk⟩ = ⟨u - 1, by wr_omega⟩ := Fin.ext h1
+      have hπ' : π ⟨u - 1, by wr_omega⟩ = ⟨0, by wr_omega⟩ := by rw [← heL']; exact Fin.ext h2
       exact hπL (by simpa [hlen_m] using hπ')
   by_cases hdu : d < u
   · have hs_eq : s = d := Nat.mod_eq_of_lt hdu
-    have hidxA : (i0.1 + d) % (2 * u) = s + i0.1 := by rw [Nat.mod_eq_of_lt (by omega)]; omega
+    have hidxA : (i0.1 + d) % (2 * u) = s + i0.1 := by rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
     have hidxB_not : ¬ (s ≤ (u + j0.1 + d) % (2 * u) ∧ (u + j0.1 + d) % (2 * u) < s + u) := by
       by_cases hlt' : u + j0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt']; omega
+      · rw [Nat.mod_eq_of_lt hlt']; wr_omega
       · have h1 : (u + j0.1 + d) % (2 * u) = u + j0.1 + d - 2 * u := by
-          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1]; omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1]; wr_omega
     have hB_eq_e3 : (u + j0.1 + d) % (2 * u) = (if s = 0 then 2 * u - 1 else s - 1) → j0.1 = u - 1 := by
       intro heq
       by_cases hlt' : u + j0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt'] at heq; split_ifs at heq <;> omega
+      · rw [Nat.mod_eq_of_lt hlt'] at heq; split_ifs at heq <;> wr_omega
       · have h1 : (u + j0.1 + d) % (2 * u) = u + j0.1 + d - 2 * u := by
-          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1] at heq; split_ifs at heq <;> omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1] at heq; split_ifs at heq <;> wr_omega
     have hB_eq_e2 : (u + j0.1 + d) % (2 * u) = s + u → j0.1 = 0 := by
       intro heq
       by_cases hlt' : u + j0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt'] at heq; omega
+      · rw [Nat.mod_eq_of_lt hlt'] at heq; wr_omega
       · have h1 : (u + j0.1 + d) % (2 * u) = u + j0.1 + d - 2 * u := by
-          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : u + j0.1 + d = (u + j0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1] at heq; omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1] at heq; wr_omega
     rcases hpair_pos with ⟨hp1, hp2⟩ | ⟨hp1, hp2⟩
     · simp only [hp1, hp2, he0, he1, he2, he3]
-      have hA_in : E[s]'(by omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega) := by
-        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by omega))).mpr (by omega)
-      have hB_not : ¬ (E[s]'(by omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega)) := by
-        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by omega))]; exact hidxB_not
+      have hA_in : E[s]'(by wr_omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega) := by
+        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by wr_omega))).mpr (by wr_omega)
+      have hB_not : ¬ (E[s]'(by wr_omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega)) := by
+        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by wr_omega))]; exact hidxB_not
       refine ⟨⟨by rw [decide_eq_true hA_in, decide_eq_false hB_not]; decide, ⟨?_, ?_⟩⟩, ⟨?_, ?_⟩⟩
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.1 ⟨by omega, hB_eq_e3 h2⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; split_ifs at this <;> omega
+        exact hgap_ne.1 ⟨by wr_omega, hB_eq_e3 h2⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; split_ifs at this <;> wr_omega
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.2 ⟨by omega, hB_eq_e2 h2⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; omega
+        exact hgap_ne.2 ⟨by wr_omega, hB_eq_e2 h2⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; wr_omega
     · simp only [hp1, hp2, he0, he1, he2, he3]
-      have hA_in : E[s]'(by omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega) := by
-        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by omega))).mpr (by omega)
-      have hB_not : ¬ (E[s]'(by omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega)) := by
-        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by omega))]; exact hidxB_not
+      have hA_in : E[s]'(by wr_omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega) := by
+        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by wr_omega))).mpr (by wr_omega)
+      have hB_not : ¬ (E[s]'(by wr_omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega)) := by
+        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by wr_omega))]; exact hidxB_not
       refine ⟨⟨by rw [decide_eq_false hB_not, decide_eq_true hA_in]; decide, ⟨?_, ?_⟩⟩, ⟨?_, ?_⟩⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxB_not (by omega)
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxB_not (by wr_omega)
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.1 ⟨by omega, hB_eq_e3 h1⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxB_not (by omega)
+        exact hgap_ne.1 ⟨by wr_omega, hB_eq_e3 h1⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxB_not (by wr_omega)
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.2 ⟨by omega, hB_eq_e2 h1⟩
+        exact hgap_ne.2 ⟨by wr_omega, hB_eq_e2 h1⟩
   · have hs_eq : s = d - u := by
-      have hd_eq' : d = (d - u) + u := by omega
+      have hd_eq' : d = (d - u) + u := by wr_omega
       dsimp only [s]; conv_lhs => rw [hd_eq']
-      rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     have hidxB : (u + j0.1 + d) % (2 * u) = s + j0.1 := by
-      have hadd : u + j0.1 + d = (s + j0.1) + 2 * u := by omega
+      have hadd : u + j0.1 + d = (s + j0.1) + 2 * u := by wr_omega
       conv_lhs => rw [hadd]
-      rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     have hidxA_not : ¬ (s ≤ (i0.1 + d) % (2 * u) ∧ (i0.1 + d) % (2 * u) < s + u) := by
       by_cases hlt' : i0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt']; omega
+      · rw [Nat.mod_eq_of_lt hlt']; wr_omega
       · have h1 : (i0.1 + d) % (2 * u) = i0.1 + d - 2 * u := by
-          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1]; omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1]; wr_omega
     have hA_eq_e3 : (i0.1 + d) % (2 * u) = (if s = 0 then 2 * u - 1 else s - 1) → i0.1 = u - 1 := by
       intro heq
       by_cases hlt' : i0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt'] at heq; split_ifs at heq <;> omega
+      · rw [Nat.mod_eq_of_lt hlt'] at heq; split_ifs at heq <;> wr_omega
       · have h1 : (i0.1 + d) % (2 * u) = i0.1 + d - 2 * u := by
-          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1] at heq; split_ifs at heq <;> omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1] at heq; split_ifs at heq <;> wr_omega
     have hA_eq_e2 : (i0.1 + d) % (2 * u) = s + u → i0.1 = 0 := by
       intro heq
       by_cases hlt' : i0.1 + d < 2 * u
-      · rw [Nat.mod_eq_of_lt hlt'] at heq; omega
+      · rw [Nat.mod_eq_of_lt hlt'] at heq; wr_omega
       · have h1 : (i0.1 + d) % (2 * u) = i0.1 + d - 2 * u := by
-          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by omega
+          have hadd : i0.1 + d = (i0.1 + d - 2 * u) + 2 * u := by wr_omega
           conv_lhs => rw [hadd]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [h1] at heq; omega
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [h1] at heq; wr_omega
     rcases hpair_pos with ⟨hp1, hp2⟩ | ⟨hp1, hp2⟩
     · simp only [hp1, hp2, he0, he1, he2, he3]
-      have hB_in : E[s]'(by omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega) := by
-        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by omega))).mpr (by omega)
-      have hA_not : ¬ (E[s]'(by omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega)) := by
-        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by omega))]; exact hidxA_not
+      have hB_in : E[s]'(by wr_omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega) := by
+        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by wr_omega))).mpr (by wr_omega)
+      have hA_not : ¬ (E[s]'(by wr_omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega)) := by
+        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by wr_omega))]; exact hidxA_not
       refine ⟨⟨by rw [decide_eq_false hA_not, decide_eq_true hB_in]; decide, ⟨?_, ?_⟩⟩, ⟨?_, ?_⟩⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxA_not (by omega)
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxA_not (by wr_omega)
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.2 ⟨hA_eq_e3 h1, by omega⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxA_not (by omega)
+        exact hgap_ne.2 ⟨hA_eq_e3 h1, by wr_omega⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; exact hidxA_not (by wr_omega)
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.1 ⟨hA_eq_e2 h1, by omega⟩
+        exact hgap_ne.1 ⟨hA_eq_e2 h1, by wr_omega⟩
     · simp only [hp1, hp2, he0, he1, he2, he3]
-      have hB_in : E[s]'(by omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega) := by
-        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by omega))).mpr (by omega)
-      have hA_not : ¬ (E[s]'(by omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ∧
-          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by omega)) ≤ E[s + u - 1]'(by omega)) := by
-        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by omega))]; exact hidxA_not
+      have hB_in : E[s]'(by wr_omega) ≤ E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(u + j0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega) := by
+        rw [← he0, ← he1]; exact (hmem_s _ (Nat.mod_lt _ (by wr_omega))).mpr (by wr_omega)
+      have hA_not : ¬ (E[s]'(by wr_omega) ≤ E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ∧
+          E[(i0.1 + d) % (2 * u)]'(by rw [hE_len]; exact Nat.mod_lt _ (by wr_omega)) ≤ E[s + u - 1]'(by wr_omega)) := by
+        rw [← he0, ← he1, hmem_s _ (Nat.mod_lt _ (by wr_omega))]; exact hidxA_not
       refine ⟨⟨by rw [decide_eq_true hB_in, decide_eq_false hA_not]; decide, ⟨?_, ?_⟩⟩, ⟨?_, ?_⟩⟩
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.2 ⟨hA_eq_e3 h2, by omega⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; split_ifs at this <;> omega
+        exact hgap_ne.2 ⟨hA_eq_e3 h2, by wr_omega⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; split_ifs at this <;> wr_omega
       · by_contra h; push Not at h
         have h1 := (List.Nodup.getElem_inj_iff hE_nd).mp h.1
         have h2 := (List.Nodup.getElem_inj_iff hE_nd).mp h.2
-        exact hgap_ne.1 ⟨hA_eq_e2 h2, by omega⟩
-      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; omega
+        exact hgap_ne.1 ⟨hA_eq_e2 h2, by wr_omega⟩
+      · left; intro h; have := (List.Nodup.getElem_inj_iff hE_nd).mp h; wr_omega
 
 /-- Complete iff specification of `findCrookedSplitIdx`: it returns `< idxPairs.length` iff
 `mapSitePairs Ω idxPairs` is a crooked pairing on `Ω`. -/
@@ -1030,11 +1030,11 @@ private theorem insertionSort_replace_same_gap {l : List ℕ} (hnd : l.Nodup)
     intro a ha b hb hab
     dsimp only [f]
     split_ifs with h1 h2 h2
-    · omega
+    · wr_omega
     · subst h1; have hyb : y ≠ b := fun h => hy (h ▸ hb)
-      have := hgap b hb (by omega); simp only [min_def, max_def] at this; split_ifs at this <;> omega
+      have := hgap b hb (by wr_omega); simp only [min_def, max_def] at this; split_ifs at this <;> wr_omega
     · subst h2; have hya : y ≠ a := fun h => hy (h ▸ ha)
-      have := hgap a ha (by omega); simp only [min_def, max_def] at this; split_ifs at this <;> omega
+      have := hgap a ha (by wr_omega); simp only [min_def, max_def] at this; split_ifs at this <;> wr_omega
     · exact hab
   have hsorted : ((insertionSort l).map f).Pairwise (· < ·) := by
     have hE := insertionSort_nodup_lt hnd
@@ -1068,7 +1068,7 @@ private theorem insertionSort_replace_same_gap {l : List ℕ} (hnd : l.Nodup)
           · rfl
           · rcases List.mem_cons.mp (hp.symm.subset List.mem_cons_self) with rfl | hb_as
             · rfl
-            · have := h1.1 b hb_as; have := h2.1 a ha_bs; omega
+            · have := h1.1 b hb_as; have := h2.1 a ha_bs; wr_omega
         subst hab
         exact congrArg (a :: ·) (ih bs ((List.perm_cons a).mp hp) h1.2 h2.2)
   exact huniq _ _ hperm hsorted_lhs hsorted
@@ -1096,18 +1096,18 @@ private theorem isCrookedSplitAt_replace_same_gap {idxPairs : List (ℕ × ℕ)}
   have hE' : insertionSort (pairEnds idxPairs') = (insertionSort (pairEnds idxPairs)).map f := by
     rw [hpe_eq]
     exact insertionSort_replace_same_gap hnd hy hgap
-  set E := insertionSort (pairEnds idxPairs)
+  wr_set E := insertionSort (pairEnds idxPairs)
   have hE_perm : E.Perm (pairEnds idxPairs) := insertionSort_perm _
   have hE_len : E.length = 2 * idxPairs.length := by rw [hE_perm.length_eq, length_pairEnds]
   have hf_le : ∀ a ∈ pairEnds idxPairs, ∀ b ∈ pairEnds idxPairs, (f a ≤ f b ↔ a ≤ b) := by
     intro a ha b hb
     dsimp only [f]
     split_ifs with h1 h2 h2
-    · omega
+    · wr_omega
     · subst h1; have hyb : y ≠ b := fun h => hy (h ▸ hb)
-      have := hgap b hb (by omega); simp only [min_def, max_def] at this; split_ifs at this <;> omega
+      have := hgap b hb (by wr_omega); simp only [min_def, max_def] at this; split_ifs at this <;> wr_omega
     · subst h2; have hya : y ≠ a := fun h => hy (h ▸ ha)
-      have := hgap a ha (by omega); simp only [min_def, max_def] at this; split_ifs at this <;> omega
+      have := hgap a ha (by wr_omega); simp only [min_def, max_def] at this; split_ifs at this <;> wr_omega
     · exact Iff.rfl
   have hf_eq : ∀ a ∈ pairEnds idxPairs, ∀ b ∈ pairEnds idxPairs, (f a = f b ↔ a = b) := by
     intro a ha b hb
@@ -1123,9 +1123,9 @@ private theorem isCrookedSplitAt_replace_same_gap {idxPairs : List (ℕ × ℕ)}
     rw [List.getD_eq_getElem _ _ ht]; exact hE_perm.subset (List.getElem_mem ht)
   rw [hE']
   simp only [isCrookedSplitAt, idxPairs', List.all_map]
-  rw [hgetD_map s (by omega), hgetD_map (s + idxPairs.length - 1) (by omega),
-    hgetD_map (s + idxPairs.length) (by omega),
-    hgetD_map (if s = 0 then 2 * idxPairs.length - 1 else s - 1) (by split_ifs <;> omega)]
+  rw [hgetD_map s (by wr_omega), hgetD_map (s + idxPairs.length - 1) (by wr_omega),
+    hgetD_map (s + idxPairs.length) (by wr_omega),
+    hgetD_map (if s = 0 then 2 * idxPairs.length - 1 else s - 1) (by split_ifs <;> wr_omega)]
   have hall_ext : ∀ (l : List (ℕ × ℕ)) (p q : ℕ × ℕ → Bool),
       (∀ x ∈ l, p x = q x) → l.all p = l.all q := fun l p q h => by
     induction l with
@@ -1135,10 +1135,10 @@ private theorem isCrookedSplitAt_replace_same_gap {idxPairs : List (ℕ × ℕ)}
   intro p hp
   have hp1 := mem_pairEnds_iff.mpr ⟨p, hp, Or.inl rfl⟩
   have hp2 := mem_pairEnds_iff.mpr ⟨p, hp, Or.inr rfl⟩
-  have he0m := he_mem s (by omega)
-  have he1m := he_mem (s + idxPairs.length - 1) (by omega)
-  have he2m := he_mem (s + idxPairs.length) (by omega)
-  have he3m := he_mem (if s = 0 then 2 * idxPairs.length - 1 else s - 1) (by split_ifs <;> omega)
+  have he0m := he_mem s (by wr_omega)
+  have he1m := he_mem (s + idxPairs.length - 1) (by wr_omega)
+  have he2m := he_mem (s + idxPairs.length) (by wr_omega)
+  have he3m := he_mem (if s = 0 then 2 * idxPairs.length - 1 else s - 1) (by split_ifs <;> wr_omega)
   have hf_beq : ∀ a ∈ pairEnds idxPairs, ∀ b ∈ pairEnds idxPairs, (f a == f b) = (a == b) :=
     fun a ha b hb => by rw [Bool.eq_iff_iff]; simp only [beq_iff_eq]; exact hf_eq a ha b hb
   simp only [Function.comp_def, hf_le _ he0m _ hp1, hf_le _ hp1 _ he1m,
@@ -1177,8 +1177,8 @@ public theorem isCrookedPairing_crop_same_gap {Ω : List ℕ} (hΩ : Ω.Nodup)
         | succ k' =>
           simp only [List.set_cons_succ, pairEnds, List.flatMap_cons, List.cons_append,
             List.nil_append, Fin.val_succ]
-          have h1 : 2 * (k'.1 + 1) = (2 * k'.1) + 2 := by omega
-          have h2 : 2 * (k'.1 + 1) + 1 = (2 * k'.1 + 1) + 2 := by omega
+          have h1 : 2 * (k'.1 + 1) = (2 * k'.1) + 2 := by wr_omega
+          have h2 : 2 * (k'.1 + 1) + 1 = (2 * k'.1 + 1) + 2 := by wr_omega
           rw [h2, h1, List.set_cons_succ, List.set_cons_succ, List.set_cons_succ, List.set_cons_succ]
           congr 2; exact ih k' a b
     have hset_nodup : ∀ (L : List ℕ) (idx val : ℕ), L.Nodup → val ∉ L → (L.set idx val).Nodup := by
@@ -1195,8 +1195,8 @@ public theorem isCrookedPairing_crop_same_gap {Ω : List ℕ} (hΩ : Ω.Nodup)
       · exact hval (hab.symm ▸ List.getElem_mem ha)
       · exact hne (Fin.ext ((List.Nodup.getElem_inj_iff hL).mp hab))
     have hpe_get : ∀ (l : List (ℕ × ℕ)) (k : Fin l.length),
-        (pairEnds l)[2 * k.1]'(by rw [length_pairEnds]; omega) = l[k.1].1 ∧
-        (pairEnds l)[2 * k.1 + 1]'(by rw [length_pairEnds]; omega) = l[k.1].2 := by
+        (pairEnds l)[2 * k.1]'(by rw [length_pairEnds]; wr_omega) = l[k.1].1 ∧
+        (pairEnds l)[2 * k.1 + 1]'(by rw [length_pairEnds]; wr_omega) = l[k.1].2 := by
       intro l
       induction l with
       | nil => intro k; exact Fin.elim0 k
@@ -1206,7 +1206,7 @@ public theorem isCrookedPairing_crop_same_gap {Ω : List ℕ} (hΩ : Ω.Nodup)
         | zero => simp [pairEnds]
         | succ k' =>
           simp only [pairEnds, List.flatMap_cons, List.cons_append, List.nil_append, Fin.val_succ,
-            show 2 * (k'.1 + 1) = 2 * k'.1 + 2 by omega,
+            show 2 * (k'.1 + 1) = 2 * k'.1 + 2 by wr_omega,
             List.getElem_cons_succ]
           exact ih k'
     cases first
@@ -1217,7 +1217,7 @@ public theorem isCrookedPairing_crop_same_gap {Ω : List ℕ} (hΩ : Ω.Nodup)
         intro t ht _
         simp only [List.getElem_set]
         split_ifs with h1 h2
-        · omega
+        · wr_omega
         · subst h1; exact (hpe_get idxPairs i).2.symm
         · rfl
         · rfl
@@ -1414,10 +1414,10 @@ public theorem isCrookedPairing_four_extremes {Ω : List ℕ} (hΩ : Ω.Nodup)
     (he3_mem : (insertionSort (pairEnds idxPairs)).getD
       (if s = 0 then 2 * idxPairs.length - 1 else s - 1) 0 ∈ pairEnds sub) :
     IsCrookedPairing Ω (mapSitePairs Ω sub) := by
-  set u := idxPairs.length
-  set q := sub.length
-  set E := insertionSort (pairEnds idxPairs)
-  set E' := insertionSort (pairEnds sub)
+  wr_set u := idxPairs.length
+  wr_set q := sub.length
+  wr_set E := insertionSort (pairEnds idxPairs)
+  wr_set E' := insertionSort (pairEnds sub)
   have hE_perm : E.Perm (pairEnds idxPairs) := insertionSort_perm _
   have hE_len : E.length = 2 * u := by rw [hE_perm.length_eq, length_pairEnds]
   have hE_lt : E.Pairwise (· < ·) := insertionSort_nodup_lt hnd
@@ -1442,7 +1442,7 @@ public theorem isCrookedPairing_four_extremes {Ω : List ℕ} (hΩ : Ω.Nodup)
   have he2_inE' : e2 ∈ E' := hE'_perm.symm.subset he2_mem
   have he3_inE' : e3 ∈ E' := hE'_perm.symm.subset he3_mem
   let s' := E'.idxOf e0
-  have hs'_lt_len : s' < 2 * q := by have := List.idxOf_lt_length_of_mem he0_inE'; omega
+  have hs'_lt_len : s' < 2 * q := by have := List.idxOf_lt_length_of_mem he0_inE'; wr_omega
   -- Unpack `hok` for `sub`.
   simp only [isCrookedSplitAt, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
     Bool.or_eq_false_iff, Bool.and_eq_false_iff, bne_iff_ne,
@@ -1463,25 +1463,25 @@ public theorem isCrookedPairing_four_extremes {Ω : List ℕ} (hΩ : Ω.Nodup)
         simp only [pairEnds, List.flatMap_cons, List.filter_append, List.filter_cons, List.filter_nil,
           List.length_append, List.length_cons]
         cases h1 : decide (e0 ≤ p.1 ∧ p.1 ≤ e1) <;> cases h2 : decide (e0 ≤ p.2 ∧ p.2 ≤ e1) <;>
-          simp_all [pairEnds] <;> omega
+          simp_all [pairEnds] <;> wr_omega
     exact haux sub (fun p hp => (hok p (hsub_mem p hp)).1.1)
   -- Since `E'` is strictly increasing and contains `e0 ≤ e1`, the elements of `E'` in `[e0, e1]`
   -- form a contiguous interval `[s', s' + q - 1]` with `E'[s'] = e0` and `E'[s' + q - 1] = e1`!
-  have hE'_in_range : ∀ t (ht : t < 2 * q), (e0 ≤ E'[t]'(by omega) ∧ E'[t]'(by omega) ≤ e1) ↔
+  have hE'_in_range : ∀ t (ht : t < 2 * q), (e0 ≤ E'[t]'(by wr_omega) ∧ E'[t]'(by wr_omega) ≤ e1) ↔
       s' ≤ t ∧ t ≤ E'.idxOf e1 := by
     intro t ht
-    have hidx1 : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; omega
+    have hidx1 : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; wr_omega
     have hmono : ∀ a b, (ha : a < 2 * q) → (hb : b < 2 * q) →
-        (E'[a]'(by omega) ≤ E'[b]'(by omega) ↔ a ≤ b) := by
+        (E'[a]'(by wr_omega) ≤ E'[b]'(by wr_omega) ↔ a ≤ b) := by
       intro a b ha hb
       constructor
       · intro hle; by_contra hgt
-        have := List.pairwise_iff_getElem.mp hE'_lt b a (by omega) (by omega) (by omega); omega
+        have := List.pairwise_iff_getElem.mp hE'_lt b a (by wr_omega) (by wr_omega) (by wr_omega); wr_omega
       · intro hle; rcases eq_or_lt_of_le hle with rfl | hlt'
         · exact le_rfl
-        · exact le_of_lt (List.pairwise_iff_getElem.mp hE'_lt a b (by omega) (by omega) hlt')
-    have he0_eq : E'[s']'(by omega) = e0 := List.getElem_idxOf (by omega)
-    have he1_eq : E'[E'.idxOf e1]'(by omega) = e1 := List.getElem_idxOf (by omega)
+        · exact le_of_lt (List.pairwise_iff_getElem.mp hE'_lt a b (by wr_omega) (by wr_omega) hlt')
+    have he0_eq : E'[s']'(by wr_omega) = e0 := List.getElem_idxOf (by wr_omega)
+    have he1_eq : E'[E'.idxOf e1]'(by wr_omega) = e1 := List.getElem_idxOf (by wr_omega)
     conv_lhs => rw [← he0_eq, ← he1_eq]
     rw [hmono s' t hs'_lt_len ht, hmono t (E'.idxOf e1) ht hidx1]
   have hu_ge : 4 ≤ u := by
@@ -1490,17 +1490,17 @@ public theorem isCrookedPairing_four_extremes {Ω : List ℕ} (hΩ : Ω.Nodup)
     have h2 := Finset.card_le_card h1
     rw [List.toFinset_card_of_nodup hsub_nd, List.toFinset_card_of_nodup hnd,
       length_pairEnds, length_pairEnds] at h2
-    omega
+    wr_omega
   have hs'_le_idx1 : s' ≤ E'.idxOf e1 := by
     have h := (hE'_in_range s' hs'_lt_len).mp
-    have he0_eq : E'[s']'(by omega) = e0 := List.getElem_idxOf (by omega)
+    have he0_eq : E'[s']'(by wr_omega) = e0 := List.getElem_idxOf (by wr_omega)
     have he01 : e0 ≤ e1 := by
       dsimp only [e0, e1]
-      rw [List.getD_eq_getElem E 0 (by omega), List.getD_eq_getElem E 0 (by omega)]
-      exact le_of_lt (List.pairwise_iff_getElem.mp hE_lt s (s + u - 1) (by omega) (by omega) (by omega))
+      rw [List.getD_eq_getElem E 0 (by wr_omega), List.getD_eq_getElem E 0 (by wr_omega)]
+      exact le_of_lt (List.pairwise_iff_getElem.mp hE_lt s (s + u - 1) (by wr_omega) (by wr_omega) (by wr_omega))
     exact (h ⟨by rw [he0_eq], by rw [he0_eq]; exact he01⟩).2
   have hidx1_eq : E'.idxOf e1 = s' + q - 1 := by
-    have hidx1_lt : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; omega
+    have hidx1_lt : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; wr_omega
     have hfilt_len : (E'.filter fun v => decide (e0 ≤ v ∧ v ≤ e1)).length = E'.idxOf e1 + 1 - s' := by
       have hsub_fin : (E'.filter fun v => decide (e0 ≤ v ∧ v ≤ e1)).toFinset =
           (Finset.Icc s' (E'.idxOf e1)).image (fun t => E'.getD t 0) := by
@@ -1509,172 +1509,172 @@ public theorem isCrookedPairing_four_extremes {Ω : List ℕ} (hΩ : Ω.Nodup)
         constructor
         · rintro ⟨hv, h1, h2⟩
           obtain ⟨t, ht, rfl⟩ := List.mem_iff_getElem.mp hv
-          have ht' : t < 2 * q := by omega
+          have ht' : t < 2 * q := by wr_omega
           exact ⟨t, (hE'_in_range t ht').mp ⟨h1, h2⟩, List.getD_eq_getElem _ _ ht⟩
         · rintro ⟨t, ⟨ht1, ht2⟩, rfl⟩
-          have ht' : t < 2 * q := by omega
-          rw [List.getD_eq_getElem _ _ (by omega)]
+          have ht' : t < 2 * q := by wr_omega
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]
           exact ⟨List.getElem_mem _, (hE'_in_range t ht').mpr ⟨ht1, ht2⟩⟩
       have hcard := congrArg Finset.card hsub_fin
       rw [List.toFinset_card_of_nodup (hE'_nd.filter _),
         Finset.card_image_of_injOn (fun a ha b hb heq => by
           simp only [Finset.mem_coe, Finset.mem_Icc] at ha hb
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at heq
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at heq
           exact (List.Nodup.getElem_inj_iff hE'_nd).mp heq),
         Nat.card_Icc] at hcard
       exact hcard
-    omega
+    wr_omega
   have he1_lt_e2 : e1 < e2 := by
     dsimp only [e1, e2]
-    rw [List.getD_eq_getElem E 0 (by omega), List.getD_eq_getElem E 0 (by omega)]
-    exact List.pairwise_iff_getElem.mp hE_lt (s + u - 1) (s + u) (by omega) (by omega) (by omega)
+    rw [List.getD_eq_getElem E 0 (by wr_omega), List.getD_eq_getElem E 0 (by wr_omega)]
+    exact List.pairwise_iff_getElem.mp hE_lt (s + u - 1) (s + u) (by wr_omega) (by wr_omega) (by wr_omega)
   have hidx1_lt_idx2 : E'.idxOf e1 < E'.idxOf e2 := by
-    have h1 : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; omega
-    have h2 : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; omega
+    have h1 : E'.idxOf e1 < 2 * q := by have := List.idxOf_lt_length_of_mem he1_inE'; wr_omega
+    have h2 : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; wr_omega
     by_contra hge
-    have hle : E'.idxOf e2 ≤ E'.idxOf e1 := by omega
-    have h1' : E'[E'.idxOf e1]'(by omega) = e1 := List.getElem_idxOf (by omega)
-    have h2' : E'[E'.idxOf e2]'(by omega) = e2 := List.getElem_idxOf (by omega)
+    have hle : E'.idxOf e2 ≤ E'.idxOf e1 := by wr_omega
+    have h1' : E'[E'.idxOf e1]'(by wr_omega) = e1 := List.getElem_idxOf (by wr_omega)
+    have h2' : E'[E'.idxOf e2]'(by wr_omega) = e2 := List.getElem_idxOf (by wr_omega)
     rcases eq_or_lt_of_le hle with heq | hlt'
     · have : e2 = e1 := by rw [← h2', ← h1']; congr 1
-      omega
-    · have := List.pairwise_iff_getElem.mp hE'_lt _ _ (by omega) (by omega) hlt'
-      omega
+      wr_omega
+    · have := List.pairwise_iff_getElem.mp hE'_lt _ _ (by wr_omega) (by wr_omega) hlt'
+      wr_omega
   have hs'_lt_q : s' < q := by
-    have h2 : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; omega
-    omega
+    have h2 : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; wr_omega
+    wr_omega
   have he2_pos : E'.getD (s' + q) 0 = e2 := by
-    have hidx2_lt : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; omega
+    have hidx2_lt : E'.idxOf e2 < 2 * q := by have := List.idxOf_lt_length_of_mem he2_inE'; wr_omega
     have hno_between : ∀ v ∈ E', ¬ (e1 < v ∧ v < e2) := by
       rintro v hv ⟨h1, h2⟩
       have hvE : v ∈ E := hE_perm.symm.subset (hsub_pe v (hE'_perm.subset hv))
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hvE
       dsimp only [e1, e2] at h1 h2
-      rw [List.getD_eq_getElem E 0 (by omega)] at h1
-      rw [List.getD_eq_getElem E 0 (by omega)] at h2
+      rw [List.getD_eq_getElem E 0 (by wr_omega)] at h1
+      rw [List.getD_eq_getElem E 0 (by wr_omega)] at h2
       have hj1 : s + u - 1 < j := by
-        by_contra hle; rcases eq_or_lt_of_le (show j ≤ s + u - 1 by omega) with rfl | hlt'
-        · omega
-        · have := List.pairwise_iff_getElem.mp hE_lt _ _ hj (by omega) hlt'; omega
+        by_contra hle; rcases eq_or_lt_of_le (show j ≤ s + u - 1 by wr_omega) with rfl | hlt'
+        · wr_omega
+        · have := List.pairwise_iff_getElem.mp hE_lt _ _ hj (by wr_omega) hlt'; wr_omega
       have hj2 : j < s + u := by
-        by_contra hle; rcases eq_or_lt_of_le (show s + u ≤ j by omega) with rfl | hlt'
-        · omega
-        · have := List.pairwise_iff_getElem.mp hE_lt _ _ (by omega) hj hlt'; omega
-      omega
+        by_contra hle; rcases eq_or_lt_of_le (show s + u ≤ j by wr_omega) with rfl | hlt'
+        · wr_omega
+        · have := List.pairwise_iff_getElem.mp hE_lt _ _ (by wr_omega) hj hlt'; wr_omega
+      wr_omega
     have hidx2_eq : E'.idxOf e2 = s' + q := by
       by_contra hne
-      have hgt : s' + q < E'.idxOf e2 := by omega
-      have hlt1 : e1 < E'[s' + q]'(by omega) := by
-        have := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e1) (s' + q) (by omega) (by omega) (by omega)
-        rwa [List.getElem_idxOf (by omega)] at this
-      have hlt2 : E'[s' + q]'(by omega) < e2 := by
-        have := List.pairwise_iff_getElem.mp hE'_lt (s' + q) (E'.idxOf e2) (by omega) (by omega) hgt
-        rwa [List.getElem_idxOf (by omega)] at this
+      have hgt : s' + q < E'.idxOf e2 := by wr_omega
+      have hlt1 : e1 < E'[s' + q]'(by wr_omega) := by
+        have := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e1) (s' + q) (by wr_omega) (by wr_omega) (by wr_omega)
+        rwa [List.getElem_idxOf (by wr_omega)] at this
+      have hlt2 : E'[s' + q]'(by wr_omega) < e2 := by
+        have := List.pairwise_iff_getElem.mp hE'_lt (s' + q) (E'.idxOf e2) (by wr_omega) (by wr_omega) hgt
+        rwa [List.getElem_idxOf (by wr_omega)] at this
       exact hno_between _ (List.getElem_mem _) ⟨hlt1, hlt2⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have hget : E'[E'.idxOf e2]'(by omega) = e2 := List.getElem_idxOf (by omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hget : E'[E'.idxOf e2]'(by wr_omega) = e2 := List.getElem_idxOf (by wr_omega)
     rw [← hget]; congr 1; exact hidx2_eq.symm
   have he3_pos : E'.getD (if s' = 0 then 2 * q - 1 else s' - 1) 0 = e3 := by
-    have hidx3_lt : E'.idxOf e3 < 2 * q := by have := List.idxOf_lt_length_of_mem he3_inE'; omega
+    have hidx3_lt : E'.idxOf e3 < 2 * q := by have := List.idxOf_lt_length_of_mem he3_inE'; wr_omega
     split_ifs with hs'0
     · have hs0 : s = 0 := by
         by_contra hsne
         have he3_lt_e0 : e3 < e0 := by
           dsimp only [e3, e0]; simp only [hsne, ↓reduceIte]
-          rw [List.getD_eq_getElem E 0 (by omega), List.getD_eq_getElem E 0 (by omega)]
-          exact List.pairwise_iff_getElem.mp hE_lt (s - 1) s (by omega) (by omega) (by omega)
-        have hle0 : E'[0]'(by omega) ≤ e3 := by
+          rw [List.getD_eq_getElem E 0 (by wr_omega), List.getD_eq_getElem E 0 (by wr_omega)]
+          exact List.pairwise_iff_getElem.mp hE_lt (s - 1) s (by wr_omega) (by wr_omega) (by wr_omega)
+        have hle0 : E'[0]'(by wr_omega) ≤ e3 := by
           rcases Nat.eq_zero_or_pos (E'.idxOf e3) with h0 | hpos
-          · have h3 : E'[E'.idxOf e3]'(by omega) = e3 := List.getElem_idxOf (by omega)
-            have h03 : E'[0]'(by omega) = e3 := by rw [← h3]; congr 1; exact h0.symm
-            omega
-          · have := List.pairwise_iff_getElem.mp hE'_lt 0 (E'.idxOf e3) (by omega) (by omega) hpos
-            rw [List.getElem_idxOf (by omega)] at this; exact le_of_lt this
-        have h0_eq : E'[0]'(by omega) = e0 := by
-          have hs0' : E'[s']'(by omega) = e0 := List.getElem_idxOf (by omega)
+          · have h3 : E'[E'.idxOf e3]'(by wr_omega) = e3 := List.getElem_idxOf (by wr_omega)
+            have h03 : E'[0]'(by wr_omega) = e3 := by rw [← h3]; congr 1; exact h0.symm
+            wr_omega
+          · have := List.pairwise_iff_getElem.mp hE'_lt 0 (E'.idxOf e3) (by wr_omega) (by wr_omega) hpos
+            rw [List.getElem_idxOf (by wr_omega)] at this; exact le_of_lt this
+        have h0_eq : E'[0]'(by wr_omega) = e0 := by
+          have hs0' : E'[s']'(by wr_omega) = e0 := List.getElem_idxOf (by wr_omega)
           rw [← hs0']; congr 1; exact hs'0.symm
-        omega
+        wr_omega
       have hmax : ∀ v ∈ E', v ≤ e3 := by
         intro v hv
         have hvE : v ∈ E := hE_perm.symm.subset (hsub_pe v (hE'_perm.subset hv))
         obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hvE
         dsimp only [e3]; simp only [hs0, ↓reduceIte]
-        rw [List.getD_eq_getElem E 0 (by omega)]
-        rcases eq_or_lt_of_le (show j ≤ 2 * u - 1 by omega) with rfl | hlt'
+        rw [List.getD_eq_getElem E 0 (by wr_omega)]
+        rcases eq_or_lt_of_le (show j ≤ 2 * u - 1 by wr_omega) with rfl | hlt'
         · exact le_rfl
-        · exact le_of_lt (List.pairwise_iff_getElem.mp hE_lt j (2 * u - 1) hj (by omega) hlt')
+        · exact le_of_lt (List.pairwise_iff_getElem.mp hE_lt j (2 * u - 1) hj (by wr_omega) hlt')
       have hidx3_eq : E'.idxOf e3 = 2 * q - 1 := by
         by_contra hne
-        have hlt' := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e3) (2 * q - 1) (by omega) (by omega) (by omega)
-        rw [List.getElem_idxOf (by omega)] at hlt'
-        have := hmax _ (List.getElem_mem (show 2 * q - 1 < E'.length by omega))
-        omega
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have h3 : E'[E'.idxOf e3]'(by omega) = e3 := List.getElem_idxOf (by omega)
+        have hlt' := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e3) (2 * q - 1) (by wr_omega) (by wr_omega) (by wr_omega)
+        rw [List.getElem_idxOf (by wr_omega)] at hlt'
+        have := hmax _ (List.getElem_mem (show 2 * q - 1 < E'.length by wr_omega))
+        wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have h3 : E'[E'.idxOf e3]'(by wr_omega) = e3 := List.getElem_idxOf (by wr_omega)
       rw [← h3]; congr 1; exact hidx3_eq.symm
     · have hsne : s ≠ 0 := by
         intro hs0
-        have h0_lt : E'[0]'(by omega) < e0 := by
-          have := List.pairwise_iff_getElem.mp hE'_lt 0 s' (by omega) (by omega) (by omega)
-          rwa [List.getElem_idxOf (by omega)] at this
-        have hvE : E'[0]'(by omega) ∈ E := hE_perm.symm.subset (hsub_pe _ (hE'_perm.subset (List.getElem_mem _)))
+        have h0_lt : E'[0]'(by wr_omega) < e0 := by
+          have := List.pairwise_iff_getElem.mp hE'_lt 0 s' (by wr_omega) (by wr_omega) (by wr_omega)
+          rwa [List.getElem_idxOf (by wr_omega)] at this
+        have hvE : E'[0]'(by wr_omega) ∈ E := hE_perm.symm.subset (hsub_pe _ (hE'_perm.subset (List.getElem_mem _)))
         obtain ⟨j, hj, hj_eq⟩ := List.mem_iff_getElem.mp hvE
-        have hs0_eq : e0 = E[0]'(by omega) := by
-          dsimp only [e0]; rw [List.getD_eq_getElem E 0 (by omega)]; congr 1
+        have hs0_eq : e0 = E[0]'(by wr_omega) := by
+          dsimp only [e0]; rw [List.getD_eq_getElem E 0 (by wr_omega)]; congr 1
         rw [hs0_eq, ← hj_eq] at h0_lt
         rcases Nat.eq_zero_or_pos j with rfl | hpos
-        · omega
-        · have := List.pairwise_iff_getElem.mp hE_lt 0 j (by omega) hj hpos; omega
+        · wr_omega
+        · have := List.pairwise_iff_getElem.mp hE_lt 0 j (by wr_omega) hj hpos; wr_omega
       have he3_lt_e0 : e3 < e0 := by
         dsimp only [e3, e0]; simp only [hsne, ↓reduceIte]
-        rw [List.getD_eq_getElem E 0 (by omega), List.getD_eq_getElem E 0 (by omega)]
-        exact List.pairwise_iff_getElem.mp hE_lt (s - 1) s (by omega) (by omega) (by omega)
+        rw [List.getD_eq_getElem E 0 (by wr_omega), List.getD_eq_getElem E 0 (by wr_omega)]
+        exact List.pairwise_iff_getElem.mp hE_lt (s - 1) s (by wr_omega) (by wr_omega) (by wr_omega)
       have hno_between : ∀ v ∈ E', ¬ (e3 < v ∧ v < e0) := by
         rintro v hv ⟨h1, h2⟩
         have hvE : v ∈ E := hE_perm.symm.subset (hsub_pe v (hE'_perm.subset hv))
         obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hvE
         dsimp only [e3, e0] at h1 h2; simp only [hsne, ↓reduceIte] at h1
-        rw [List.getD_eq_getElem E 0 (by omega)] at h1
-        rw [List.getD_eq_getElem E 0 (by omega)] at h2
+        rw [List.getD_eq_getElem E 0 (by wr_omega)] at h1
+        rw [List.getD_eq_getElem E 0 (by wr_omega)] at h2
         have hj1 : s - 1 < j := by
-          by_contra hle; rcases eq_or_lt_of_le (show j ≤ s - 1 by omega) with rfl | hlt'
-          · omega
-          · have := List.pairwise_iff_getElem.mp hE_lt _ _ hj (by omega) hlt'; omega
+          by_contra hle; rcases eq_or_lt_of_le (show j ≤ s - 1 by wr_omega) with rfl | hlt'
+          · wr_omega
+          · have := List.pairwise_iff_getElem.mp hE_lt _ _ hj (by wr_omega) hlt'; wr_omega
         have hj2 : j < s := by
-          by_contra hle; rcases eq_or_lt_of_le (show s ≤ j by omega) with rfl | hlt'
-          · omega
-          · have := List.pairwise_iff_getElem.mp hE_lt _ _ (by omega) hj hlt'; omega
-        omega
+          by_contra hle; rcases eq_or_lt_of_le (show s ≤ j by wr_omega) with rfl | hlt'
+          · wr_omega
+          · have := List.pairwise_iff_getElem.mp hE_lt _ _ (by wr_omega) hj hlt'; wr_omega
+        wr_omega
       have hidx3_lt_s' : E'.idxOf e3 < s' := by
-        by_contra hge; rcases eq_or_lt_of_le (show s' ≤ E'.idxOf e3 by omega) with heq | hlt'
-        · have h0 : E'[s']'(by omega) = e0 := List.getElem_idxOf (by omega)
-          have h3 : E'[E'.idxOf e3]'(by omega) = e3 := List.getElem_idxOf (by omega)
+        by_contra hge; rcases eq_or_lt_of_le (show s' ≤ E'.idxOf e3 by wr_omega) with heq | hlt'
+        · have h0 : E'[s']'(by wr_omega) = e0 := List.getElem_idxOf (by wr_omega)
+          have h3 : E'[E'.idxOf e3]'(by wr_omega) = e3 := List.getElem_idxOf (by wr_omega)
           have : e0 = e3 := by rw [← h0, ← h3]; congr 1
-          omega
-        · have := List.pairwise_iff_getElem.mp hE'_lt s' (E'.idxOf e3) (by omega) (by omega) hlt'
-          rw [List.getElem_idxOf (by omega), List.getElem_idxOf (by omega)] at this; omega
+          wr_omega
+        · have := List.pairwise_iff_getElem.mp hE'_lt s' (E'.idxOf e3) (by wr_omega) (by wr_omega) hlt'
+          rw [List.getElem_idxOf (by wr_omega), List.getElem_idxOf (by wr_omega)] at this; wr_omega
       have hidx3_eq : E'.idxOf e3 = s' - 1 := by
         by_contra hne
-        have hlt1 : e3 < E'[s' - 1]'(by omega) := by
-          have := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e3) (s' - 1) (by omega) (by omega) (by omega)
-          rwa [List.getElem_idxOf (by omega)] at this
-        have hlt2 : E'[s' - 1]'(by omega) < e0 := by
-          have := List.pairwise_iff_getElem.mp hE'_lt (s' - 1) s' (by omega) (by omega) (by omega)
-          rwa [List.getElem_idxOf (by omega)] at this
+        have hlt1 : e3 < E'[s' - 1]'(by wr_omega) := by
+          have := List.pairwise_iff_getElem.mp hE'_lt (E'.idxOf e3) (s' - 1) (by wr_omega) (by wr_omega) (by wr_omega)
+          rwa [List.getElem_idxOf (by wr_omega)] at this
+        have hlt2 : E'[s' - 1]'(by wr_omega) < e0 := by
+          have := List.pairwise_iff_getElem.mp hE'_lt (s' - 1) s' (by wr_omega) (by wr_omega) (by wr_omega)
+          rwa [List.getElem_idxOf (by wr_omega)] at this
         exact hno_between _ (List.getElem_mem _) ⟨hlt1, hlt2⟩
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have h3 : E'[E'.idxOf e3]'(by omega) = e3 := List.getElem_idxOf (by omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have h3 : E'[E'.idxOf e3]'(by wr_omega) = e3 := List.getElem_idxOf (by wr_omega)
       rw [← h3]; congr 1; exact hidx3_eq.symm
   -- Apply `isCrookedPairing_of_isCrookedSplitAt` at `s'`!
-  apply isCrookedPairing_of_isCrookedSplitAt hΩ (by omega) hsub_nd hsub_hlt hs'_lt_q
+  apply isCrookedPairing_of_isCrookedSplitAt hΩ (by wr_omega) hsub_nd hsub_hlt hs'_lt_q
   simp only [isCrookedSplitAt, List.all_eq_true, Bool.and_eq_true, Bool.not_eq_true',
     Bool.or_eq_false_iff, Bool.and_eq_false_iff, bne_iff_ne,
     beq_eq_false_iff_ne]
   have he0_pos : E'.getD s' 0 = e0 := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_idxOf (by omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_idxOf (by wr_omega)
   have he1_pos : E'.getD (s' + q - 1) 0 = e1 := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have h1 : E'[E'.idxOf e1]'(by omega) = e1 := List.getElem_idxOf (by omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have h1 : E'[E'.idxOf e1]'(by wr_omega) = e1 := List.getElem_idxOf (by wr_omega)
     rw [← h1]; congr 1; exact hidx1_eq.symm
   rw [he0_pos, he1_pos, he2_pos, he3_pos]
   exact fun p hp => hok p (hsub_mem p hp)
@@ -1711,7 +1711,7 @@ public theorem crossesPos_split_half {a b c d x : ℕ}
   unfold crossesPos at hcr ⊢
   simp only [Bool.or_eq_true, Bool.and_eq_true, betweenPos_eq_true_iff] at hcr ⊢
   unfold CyclicBetween at hcr ⊢
-  split_ifs at hcr ⊢ <;> omega
+  split_ifs at hcr ⊢ <;> wr_omega
 
 /-- Helper: any family consisting of a base chord `(p1, p2)` and `m ≥ 1` chords each crossing
 `(p1, p2)` (with pairwise distinct endpoints `< Ω.length`) is a crooked pairing on `Ω`! -/
@@ -1735,17 +1735,17 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     intro c hc
     rw [List.getD_eq_getElem _ _ hc, CyclicSublist.idxOf_rotate hΩ p1 (List.getElem_mem hc),
       List.Nodup.idxOf_getElem hΩ c hc, Nat.mod_eq_of_lt hp1_lt]
-    congr 1; omega
+    congr 1; wr_omega
   have hp1_idx : Ω'.idxOf (Ω.getD p1 0) = 0 := by
-    rw [hidx_rot p1 hp1_lt, show p1 + Ω.length - p1 = Ω.length by omega, Nat.mod_self]
+    rw [hidx_rot p1 hp1_lt, show p1 + Ω.length - p1 = Ω.length by wr_omega, Nat.mod_self]
   have ht_pos : 0 < t := by
     dsimp only [t]; rw [hidx_rot p2 hp2_lt]
     by_cases h : p1 < p2
-    · have : p2 + Ω.length - p1 = (p2 - p1) + Ω.length := by omega
-      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]; omega
-    · rw [Nat.mod_eq_of_lt (by omega)]; omega
+    · have : p2 + Ω.length - p1 = (p2 - p1) + Ω.length := by wr_omega
+      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
+    · rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
   have ht_lt : t < Ω.length := by
-    dsimp only [t]; rw [hidx_rot p2 hp2_lt]; exact Nat.mod_lt _ (by omega)
+    dsimp only [t]; rw [hidx_rot p2 hp2_lt]; exact Nat.mod_lt _ (by wr_omega)
   have hbetween_lt_t : ∀ c (hc : c < Ω.length),
       CyclicBetween p1 p2 c ↔ 0 < Ω'.idxOf (Ω.getD c 0) ∧ Ω'.idxOf (Ω.getD c 0) < t := by
     intro c hc
@@ -1759,15 +1759,15 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     have hne_c : c ≠ p1 → c ≠ p2 → (CyclicBetween p2 p1 c ↔ ¬ CyclicBetween p1 p2 c) := fun h1 h2 =>
       cyclicBetween_not_symm hp12.symm h2 h1
     by_cases h1 : c = p1
-    · rw [h1]; simp [cyclicBetween_irrefl_right, show p1 + Ω.length - p1 = Ω.length by omega]
+    · rw [h1]; simp [cyclicBetween_irrefl_right, show p1 + Ω.length - p1 = Ω.length by wr_omega]
     · by_cases h2 : c = p2
       · rw [h2]; simp [cyclicBetween_irrefl_left]
       · rw [hne_c h1 h2, cyclicBetween_iff_mod hp1_lt hp2_lt hc hp12]
         have hpos_c : 0 < (c + Ω.length - p1) % Ω.length := by
           by_cases hlt' : p1 < c
-          · have : c + Ω.length - p1 = (c - p1) + Ω.length := by omega
-            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]; omega
-          · rw [Nat.mod_eq_of_lt (by omega)]; omega
+          · have : c + Ω.length - p1 = (c - p1) + Ω.length := by wr_omega
+            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
+          · rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
         have hne_mod : (c + Ω.length - p1) % Ω.length ≠ (p2 + Ω.length - p1) % Ω.length := by
           intro heq
           rw [← hidx_rot c hc, ← hidx_rot p2 hp2_lt] at heq
@@ -1779,9 +1779,9 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
             simp_all
           rw [List.getD_eq_getElem _ _ hc, List.getD_eq_getElem _ _ hp2_lt] at hveq
           exact h2 ((List.Nodup.getElem_inj_iff hΩ).mp hveq)
-        omega
+        wr_omega
   -- Filter `Ω'.take t` and `Ω'.drop t` onto `pairEnds (mapSitePairs Ω ((p1, p2) :: rest))`!
-  set pairs := mapSitePairs Ω ((p1, p2) :: rest)
+  wr_set pairs := mapSitePairs Ω ((p1, p2) :: rest)
   have hpe_nd : (pairEnds pairs).Nodup := pairEnds_mapSitePairs_nodup hΩ hnd hlt
   let L := (Ω'.take t).filter fun v => decide (v ∈ pairEnds pairs)
   let R := (Ω'.drop t).filter fun v => decide (v ∈ pairEnds pairs)
@@ -1805,12 +1805,12 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     · rintro ⟨htake, hcpe⟩
       refine ⟨hcpe, ?_⟩
       obtain ⟨j, hj, hj_eq⟩ := List.mem_iff_getElem.mp htake
-      have hlen_t : (Ω'.take t).length = t := by rw [List.length_take, hlenΩ']; omega
+      have hlen_t : (Ω'.take t).length = t := by rw [List.length_take, hlenΩ']; wr_omega
       rw [List.getElem_take] at hj_eq
-      rw [← hj_eq, List.Nodup.idxOf_getElem hΩ' j (by omega)]; omega
+      rw [← hj_eq, List.Nodup.idxOf_getElem hΩ' j (by wr_omega)]; wr_omega
     · rintro ⟨hcpe, hlt_t⟩
       refine ⟨?_, hcpe⟩
-      have hj : Ω'.idxOf (Ω.getD c 0) < (Ω'.take t).length := by rw [List.length_take, hlenΩ']; omega
+      have hj : Ω'.idxOf (Ω.getD c 0) < (Ω'.take t).length := by rw [List.length_take, hlenΩ']; wr_omega
       have hget : (Ω'.take t)[Ω'.idxOf (Ω.getD c 0)]'hj = Ω.getD c 0 := by
         rw [List.getElem_take, List.getElem_idxOf]
       exact hget ▸ List.getElem_mem hj
@@ -1833,14 +1833,14 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
       obtain ⟨j, hj, hj_eq⟩ := List.mem_iff_getElem.mp hdrop
       rw [List.length_drop, hlenΩ'] at hj
       rw [List.getElem_drop] at hj_eq
-      rw [← hj_eq, List.Nodup.idxOf_getElem hΩ' (t + j) (by omega)]; omega
+      rw [← hj_eq, List.Nodup.idxOf_getElem hΩ' (t + j) (by wr_omega)]; wr_omega
     · rintro ⟨hcpe, hge_t⟩
       refine ⟨?_, hcpe⟩
       have hvi : Ω'.idxOf (Ω.getD c 0) < Ω'.length := List.idxOf_lt_length_of_mem hmemΩ'
-      have hj : Ω'.idxOf (Ω.getD c 0) - t < (Ω'.drop t).length := by rw [List.length_drop]; omega
+      have hj : Ω'.idxOf (Ω.getD c 0) - t < (Ω'.drop t).length := by rw [List.length_drop]; wr_omega
       have hget : (Ω'.drop t)[Ω'.idxOf (Ω.getD c 0) - t]'hj = Ω.getD c 0 := by
         rw [List.getElem_drop]
-        have hidx : t + (Ω'.idxOf (Ω.getD c 0) - t) = Ω'.idxOf (Ω.getD c 0) := by omega
+        have hidx : t + (Ω'.idxOf (Ω.getD c 0) - t) = Ω'.idxOf (Ω.getD c 0) := by wr_omega
         simp only [hidx, List.getElem_idxOf]
       exact hget ▸ List.getElem_mem hj
   -- Every pair in `pairs` has one end in `L` and one end in `R`!
@@ -1849,7 +1849,7 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hq
     rcases List.mem_cons.mp hr with rfl | hr'
     · left
-      exact ⟨(hL_mem p1 hp1_lt).mpr ⟨by simp [pairEnds], by omega⟩,
+      exact ⟨(hL_mem p1 hp1_lt).mpr ⟨by simp [pairEnds], by wr_omega⟩,
         (hR_mem p2 hp2_lt).mpr ⟨by simp [pairEnds], le_rfl⟩⟩
     · have hr1 := hlt r.1 (mem_pairEnds_iff.mpr ⟨r, hr, Or.inl rfl⟩)
       have hr2 := hlt r.2 (mem_pairEnds_iff.mpr ⟨r, hr, Or.inr rfl⟩)
@@ -1868,7 +1868,7 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
           (hL_mem r.2 hr2).mpr ⟨mem_pairEnds_iff.mpr ⟨r, hr, Or.inr rfl⟩, h1'.2⟩⟩
   -- `L[0] = Ω.getD p1 0` and `R[0] = Ω.getD p2 0`!
   have hL0 : ∃ h : 0 < L.length, L[0]'h = Ω.getD p1 0 := by
-    have h0_mem : Ω.getD p1 0 ∈ L := (hL_mem p1 hp1_lt).mpr ⟨by simp [pairEnds], by omega⟩
+    have h0_mem : Ω.getD p1 0 ∈ L := (hL_mem p1 hp1_lt).mpr ⟨by simp [pairEnds], by wr_omega⟩
     have hne : 0 < L.length := List.length_pos_of_mem h0_mem
     refine ⟨hne, ?_⟩
     have hL0_take : L[0]'hne ∈ Ω'.take t := (List.mem_filter.mp (List.getElem_mem hne)).1
@@ -1882,8 +1882,8 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     cases j with
     | zero => exact hj_eq
     | succ j' =>
-      have := List.pairwise_iff_getElem.mp hpw 0 (j' + 1) hne hj (by omega)
-      rw [hj_eq, hp1_idx] at this; omega
+      have := List.pairwise_iff_getElem.mp hpw 0 (j' + 1) hne hj (by wr_omega)
+      rw [hj_eq, hp1_idx] at this; wr_omega
   have hR0 : ∃ h : 0 < R.length, R[0]'h = Ω.getD p2 0 := by
     have h0_mem : Ω.getD p2 0 ∈ R := (hR_mem p2 hp2_lt).mpr ⟨by simp [pairEnds], le_rfl⟩
     have hne : 0 < R.length := List.length_pos_of_mem h0_mem
@@ -1898,15 +1898,15 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     cases j with
     | zero => exact hj_eq
     | succ j' =>
-      have hlt' := List.pairwise_iff_getElem.mp hpw 0 (j' + 1) hne hj (by omega)
+      have hlt' := List.pairwise_iff_getElem.mp hpw 0 (j' + 1) hne hj (by wr_omega)
       rw [hj_eq] at hlt'
       have hge_t : t ≤ Ω'.idxOf (R[0]'hne) := by
         have hdrop := (List.mem_filter.mp (List.getElem_mem hne)).1
         obtain ⟨k, hk, hk_eq⟩ := List.mem_iff_getElem.mp hdrop
         rw [List.length_drop, hlenΩ'] at hk
         rw [List.getElem_drop] at hk_eq
-        rw [← hk_eq, List.Nodup.idxOf_getElem hΩ' (t + k) (by omega)]; omega
-      omega
+        rw [← hk_eq, List.Nodup.idxOf_getElem hΩ' (t + k) (by wr_omega)]; wr_omega
+      wr_omega
   -- Now prove `IsTwoBankPairing` and `IsCrookedPairs` directly!
   obtain ⟨A, B, hA, hB, hAB_disj, hsubA, hsubB⟩ := CyclicSublist.exists_disjoint_segments hΩ hLR_cyc
   have htb : IsTwoBankPairing Ω pairs :=
@@ -1955,15 +1955,15 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
           List.length_append, List.length_cons]
         rcases hq with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · have h2' : q.2 ∉ L := fun h => hdisjLR q.2 h h2
-          simp [h1, h2', pairEnds] at hqs ⊢; omega
+          simp [h1, h2', pairEnds] at hqs ⊢; wr_omega
         · have h1' : q.1 ∉ L := fun h => hdisjLR q.1 h h1
-          simp [h1', h2, pairEnds] at hqs ⊢; omega
+          simp [h1', h2, pairEnds] at hqs ⊢; wr_omega
     have hperm_L : L.Perm ((pairEnds pairs).filter fun v => decide (v ∈ L)) := by
       refine (List.perm_ext_iff_of_nodup (List.nodup_append.mp hLR_nd).1 (hpe_nd.filter _)).mpr fun v => ?_
       simp only [List.mem_filter, decide_eq_true_eq]
       exact ⟨fun hv => ⟨(hLR_eq_pe v).mp (List.mem_append_left _ hv), hv⟩, fun h => h.2⟩
     rw [hperm_L.length_eq, haux pairs hpe_nd hsplit_LR]
-  have hR_len : R.length = pairs.length := by rw [List.length_append] at hLR_len; omega
+  have hR_len : R.length = pairs.length := by rw [List.length_append] at hLR_len; wr_omega
   -- Now prove `IsCrookedPairs Ω pairs`!
   intro q hq hcons
   have hcons_LR : ConsecutiveIn (L ++ R) (L ++ R) q.1 q.2 := by
@@ -1974,53 +1974,53 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
     exact (hLR_cyc.consecutiveIn_iff hΩ (fun _ => Iff.rfl) hq1 hq2).mp h1
   -- In `L ++ R`, two elements from `L` and `R` are consecutive ONLY at the two gaps
   -- `{L[0], R[R.length - 1]}` or `{L[L.length - 1], R[0]}`!
-  have hlen_p : 2 ≤ pairs.length := by simp [pairs, mapSitePairs]; omega
+  have hlen_p : 2 ≤ pairs.length := by simp [pairs, mapSitePairs]; wr_omega
   obtain ⟨hL0_pos, hL0_eq⟩ := hL0
   obtain ⟨hR0_pos, hR0_eq⟩ := hR0
   have hgap_only : ∀ u ∈ L, ∀ v ∈ R, ConsecutiveIn (L ++ R) (L ++ R) u v →
-      (u = L[0]'hL0_pos ∧ v = R[R.length - 1]'(by omega)) ∨
-      (u = L[L.length - 1]'(by omega) ∧ v = R[0]'hR0_pos) := by
+      (u = L[0]'hL0_pos ∧ v = R[R.length - 1]'(by wr_omega)) ∨
+      (u = L[L.length - 1]'(by wr_omega) ∧ v = R[0]'hR0_pos) := by
     intro u hu v hv hc
     obtain ⟨iu, hiu, rfl⟩ := List.mem_iff_getElem.mp hu
     obtain ⟨iv, hiv, rfl⟩ := List.mem_iff_getElem.mp hv
     have hu_idx : (L ++ R).idxOf (L[iu]'hiu) = iu := by
-      have hget : (L ++ R)[iu]'(by rw [List.length_append]; omega) = L[iu]'hiu := List.getElem_append_left hiu
+      have hget : (L ++ R)[iu]'(by rw [List.length_append]; wr_omega) = L[iu]'hiu := List.getElem_append_left hiu
       rw [← hget, List.Nodup.idxOf_getElem hLR_nd]
     have hv_idx : (L ++ R).idxOf (R[iv]'hiv) = L.length + iv := by
-      have hget : (L ++ R)[L.length + iv]'(by rw [List.length_append]; omega) = R[iv]'hiv := by
+      have hget : (L ++ R)[L.length + iv]'(by rw [List.length_append]; wr_omega) = R[iv]'hiv := by
         simp [List.getElem_append_right (Nat.le_add_right _ _)]
       rw [← hget, List.Nodup.idxOf_getElem hLR_nd]
     rcases hc with hc1 | hc2
     · -- No element of `L ++ R` between `iu` and `L.length + iv` → `iu = L.length - 1` and `iv = 0`!
       right
       have hmid : ∀ w, iu < w → w < L.length + iv → False := fun w hw1 hw2 => by
-        have hw_lt : w < (L ++ R).length := by rw [List.length_append]; omega
+        have hw_lt : w < (L ++ R).length := by rw [List.length_append]; wr_omega
         have := hc1 ((L ++ R)[w]'hw_lt) (List.getElem_mem hw_lt)
         rw [hu_idx, hv_idx, List.Nodup.idxOf_getElem hLR_nd] at this
-        unfold CyclicBetween at this; split_ifs at this <;> omega
-      have hiu_eq : iu = L.length - 1 := by by_contra hne; exact hmid (iu + 1) (by omega) (by omega)
-      have hiv_eq : iv = 0 := by by_contra hne; exact hmid L.length (by omega) (by omega)
+        unfold CyclicBetween at this; split_ifs at this <;> wr_omega
+      have hiu_eq : iu = L.length - 1 := by by_contra hne; exact hmid (iu + 1) (by wr_omega) (by wr_omega)
+      have hiv_eq : iv = 0 := by by_contra hne; exact hmid L.length (by wr_omega) (by wr_omega)
       subst hiu_eq; subst hiv_eq; exact ⟨rfl, rfl⟩
     · -- No element of `L ++ R` between `L.length + iv` and `iu` → `iu = 0` and `iv = R.length - 1`!
       left
       have hmid : ∀ w, w < (L ++ R).length → (L.length + iv < w ∨ w < iu) → False := fun w hw hcond => by
         have := hc2 ((L ++ R)[w]'hw) (List.getElem_mem hw)
         rw [hu_idx, hv_idx, List.Nodup.idxOf_getElem hLR_nd] at this
-        unfold CyclicBetween at this; split_ifs at this <;> omega
-      have hiu_eq : iu = 0 := by by_contra hne; exact hmid 0 (by rw [List.length_append]; omega) (Or.inr (by omega))
+        unfold CyclicBetween at this; split_ifs at this <;> wr_omega
+      have hiu_eq : iu = 0 := by by_contra hne; exact hmid 0 (by rw [List.length_append]; wr_omega) (Or.inr (by wr_omega))
       have hiv_eq : iv = R.length - 1 := by
-        by_contra hne; exact hmid (L.length + iv + 1) (by rw [List.length_append]; omega) (Or.inl (by omega))
+        by_contra hne; exact hmid (L.length + iv + 1) (by rw [List.length_append]; wr_omega) (Or.inl (by wr_omega))
       subst hiu_eq; subst hiv_eq; exact ⟨rfl, rfl⟩
   -- Neither gap pair can belong to `pairs`, because `(L[0], R[0]) = (Ω[p1], Ω[p2])` is in `pairs` and
   -- `L[0] ≠ L[L.length - 1]`, `R[0] ≠ R[R.length - 1]`, while `(pairEnds pairs).Nodup`!
-  have hnot_gap : ∀ u v, (u = L[0]'hL0_pos ∧ v = R[R.length - 1]'(by omega)) ∨
-      (u = L[L.length - 1]'(by omega) ∧ v = R[0]'hR0_pos) →
+  have hnot_gap : ∀ u v, (u = L[0]'hL0_pos ∧ v = R[R.length - 1]'(by wr_omega)) ∨
+      (u = L[L.length - 1]'(by wr_omega) ∧ v = R[0]'hR0_pos) →
       (u, v) ∉ pairs ∧ (v, u) ∉ pairs := by
     intro u v hgap
-    have hL_ne : L[0]'hL0_pos ≠ L[L.length - 1]'(by omega) := fun h => by
-      have := (List.Nodup.getElem_inj_iff (List.nodup_append.mp hLR_nd).1).mp h; omega
-    have hR_ne : R[0]'hR0_pos ≠ R[R.length - 1]'(by omega) := fun h => by
-      have := (List.Nodup.getElem_inj_iff (List.nodup_append.mp hLR_nd).2.1).mp h; omega
+    have hL_ne : L[0]'hL0_pos ≠ L[L.length - 1]'(by wr_omega) := fun h => by
+      have := (List.Nodup.getElem_inj_iff (List.nodup_append.mp hLR_nd).1).mp h; wr_omega
+    have hR_ne : R[0]'hR0_pos ≠ R[R.length - 1]'(by wr_omega) := fun h => by
+      have := (List.Nodup.getElem_inj_iff (List.nodup_append.mp hLR_nd).2.1).mp h; wr_omega
     have hLR_disj : ∀ x ∈ L, ∀ y ∈ R, x ≠ y := (List.nodup_append.mp hLR_nd).2.2
     have h0_pair : pairs[0]'(by simp [pairs, mapSitePairs]) = (L[0]'hL0_pos, R[0]'hR0_pos) := by
       simp [pairs, mapSitePairs, hL0_eq, hR0_eq]
@@ -2035,9 +2035,9 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
         · exact hL_ne (congrArg Prod.fst hkeq)
       | succ k' =>
         rcases hgap with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact hpw 0 (k' + 1) (by omega) hk (by omega) (a := L[0]'hL0_pos)
+        · exact hpw 0 (k' + 1) (by wr_omega) hk (by wr_omega) (a := L[0]'hL0_pos)
             (by rw [h0_pair]; simp) (by rw [hkeq]; simp)
-        · exact hpw 0 (k' + 1) (by omega) hk (by omega) (a := R[0]'hR0_pos)
+        · exact hpw 0 (k' + 1) (by wr_omega) hk (by wr_omega) (a := R[0]'hR0_pos)
             (by rw [h0_pair]; simp) (by rw [hkeq]; simp)
     · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hmem
       cases k with
@@ -2048,9 +2048,9 @@ public theorem isCrookedPairing_of_all_cross_base {Ω : List ℕ} (hΩ : Ω.Nodu
         · exact hLR_disj _ (List.getElem_mem hL0_pos) _ (List.getElem_mem _) (congrArg Prod.fst hkeq)
       | succ k' =>
         rcases hgap with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-        · exact hpw 0 (k' + 1) (by omega) hk (by omega) (a := L[0]'hL0_pos)
+        · exact hpw 0 (k' + 1) (by wr_omega) hk (by wr_omega) (a := L[0]'hL0_pos)
             (by rw [h0_pair]; simp) (by rw [hkeq]; simp)
-        · exact hpw 0 (k' + 1) (by omega) hk (by omega) (a := R[0]'hR0_pos)
+        · exact hpw 0 (k' + 1) (by wr_omega) hk (by wr_omega) (a := R[0]'hR0_pos)
             (by rw [h0_pair]; simp) (by rw [hkeq]; simp)
   rcases hsplit_LR q hq with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · exact (hnot_gap q.1 q.2 (hgap_only q.1 h1 q.2 h2 hcons_LR)).1 hq
@@ -2102,7 +2102,7 @@ public theorem isCrookedPairing_crossing_half {Ω : List ℕ} (hΩ : Ω.Nodup)
       IsCrookedPairing Ω (mapSitePairs Ω ((x, b) :: (rightList.take (q - 1)).map fun j => idxPairs.getD j (0, 0)))) := by
   intro a b leftList rightList
   have hlen_m : (mapSitePairs Ω idxPairs).length = idxPairs.length := by simp [mapSitePairs]
-  let i' : Fin (mapSitePairs Ω idxPairs).length := ⟨i.1, by omega⟩
+  let i' : Fin (mapSitePairs Ω idxPairs).length := ⟨i.1, by wr_omega⟩
   have hmap_cf : cropFirst (mapSitePairs Ω idxPairs) i' (Ω.getD x 0) =
       mapSitePairs Ω (cropFirst idxPairs i x) := cropFirst_mapSitePairs Ω idxPairs i x
   have hmap_cs : cropSecond (mapSitePairs Ω idxPairs) i' (Ω.getD x 0) =
@@ -2114,12 +2114,12 @@ public theorem isCrookedPairing_crossing_half {Ω : List ℕ} (hΩ : Ω.Nodup)
     have hc_lt := hlt c hc
     rw [List.getD_eq_getElem _ _ hc_lt, List.getD_eq_getElem _ _ hx_lt] at heq
     exact hx ((List.Nodup.getElem_inj_iff hΩ).mp heq ▸ hc)
-  have hA5 := (lemma_11_5 hΩ (by omega) hcr).1 i' hx_memΩ hx_not_pe (by rwa [hmap_cf]) (by rwa [hmap_cs])
+  have hA5 := (lemma_11_5 hΩ (by wr_omega) hcr).1 i' hx_memΩ hx_not_pe (by rwa [hmap_cf]) (by rwa [hmap_cs])
   -- Every `j ≠ i` in `List.range idxPairs.length` lies in `leftList` or `rightList`!
   have hcover : ∀ j ∈ List.range idxPairs.length, j ≠ i.1 → j ∈ leftList ∨ j ∈ rightList := by
     intro j hj hji
     have hj_lt : j < idxPairs.length := List.mem_range.mp hj
-    have hcr_j := hA5 ⟨j, by omega⟩ (fun h => hji (congrArg Fin.val h))
+    have hcr_j := hA5 ⟨j, by wr_omega⟩ (fun h => hji (congrArg Fin.val h))
     simp only [Fin.getElem_fin, mapSitePairs, List.getElem_map, i'] at hcr_j
     have ha_lt := hlt a (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem i.2, Or.inl rfl⟩)
     have hb_lt := hlt b (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem i.2, Or.inr rfl⟩)
@@ -2235,19 +2235,19 @@ public theorem isCrookedPairing_crossing_half {Ω : List ℕ} (hΩ : Ω.Nodup)
       have := List.mem_filter.mp (List.mem_of_mem_take hj)
       exact ⟨List.mem_range.mp this.1, of_decide_eq_true (Bool.and_eq_true_iff.mp this.2).1⟩
     have ⟨hnd', hlt'⟩ := hbuild_nd a x (leftList.take (q - 1)) (Or.inl ⟨rfl, rfl⟩) hKnd hKmem
-    apply isCrookedPairing_of_all_cross_base hΩ (by simp; omega) hnd' hlt'
+    apply isCrookedPairing_of_all_cross_base hΩ (by simp; wr_omega) hnd' hlt'
     intro r hr
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hr
     exact (Bool.and_eq_true_iff.mp (List.mem_filter.mp (List.mem_of_mem_take hj)).2).2
   · right
-    have hR : q - 1 ≤ rightList.length := by omega
+    have hR : q - 1 ≤ rightList.length := by wr_omega
     refine ⟨hR, ?_⟩
     have hKnd : (rightList.take (q - 1)).Nodup := (List.nodup_range.filter _).sublist (List.take_sublist _ _)
     have hKmem : ∀ j ∈ rightList.take (q - 1), j < idxPairs.length ∧ j ≠ i.1 := fun j hj => by
       have := List.mem_filter.mp (List.mem_of_mem_take hj)
       exact ⟨List.mem_range.mp this.1, of_decide_eq_true (Bool.and_eq_true_iff.mp this.2).1⟩
     have ⟨hnd', hlt'⟩ := hbuild_nd x b (rightList.take (q - 1)) (Or.inr ⟨rfl, rfl⟩) hKnd hKmem
-    apply isCrookedPairing_of_all_cross_base hΩ (by simp; omega) hnd' hlt'
+    apply isCrookedPairing_of_all_cross_base hΩ (by simp; wr_omega) hnd' hlt'
     intro r hr
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hr
     exact (Bool.and_eq_true_iff.mp (List.mem_filter.mp (List.mem_of_mem_take hj)).2).2
@@ -2286,18 +2286,18 @@ restricting (`capPos = S.sites.length`). -/
   -- 1. Every active slice `k` lies inside a single original chain `p`, is nonempty, and its first
   --    and last segments are non-caps.
   (∀ k (hk : k < u), ∃ p : Fin u,
-    let lo := (slices[k]'(by omega)).1
-    let hi := (slices[k]'(by omega)).2
+    let lo := (slices[k]'(by wr_omega)).1
+    let hi := (slices[k]'(by wr_omega)).2
     chainBase p ≤ lo ∧ lo < hi ∧ hi ≤ chainBase p + (F.chains p).length ∧
     (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).isCap = false ∧
     (segs.getD (hi - 1) ⟨0, 0, 0, 0, 0, false⟩).isCap = false) ∧
   -- 2. Distinct active slices on the same chain are strictly separated in index space (so their
   --    underlying `Path` vertex intervals are strictly disjoint!).
   (∀ k₁ (hk₁ : k₁ < u) k₂ (hk₂ : k₂ < u), k₁ ≠ k₂ →
-    (segs.getD (slices[k₁]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-      (segs.getD (slices[k₂]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx →
-    (slices[k₁]'(by omega)).2 < (slices[k₂]'(by omega)).1 ∨
-      (slices[k₂]'(by omega)).2 < (slices[k₁]'(by omega)).1) ∧
+    (segs.getD (slices[k₁]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+      (segs.getD (slices[k₂]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx →
+    (slices[k₁]'(by wr_omega)).2 < (slices[k₂]'(by wr_omega)).1 ∨
+      (slices[k₂]'(by wr_omega)).2 < (slices[k₁]'(by wr_omega)).1) ∧
   -- 3. Current endpoints are pairwise distinct, `< S.sites.length`, and form a crooked pairing.
   (pairEnds (sliceIdxPairs segs slices)).Nodup ∧
   (∀ v ∈ pairEnds (sliceIdxPairs segs slices), v < S.sites.length) ∧
@@ -2312,7 +2312,7 @@ restricting (`capPos = S.sites.length`). -/
     (∃ p : Fin u, ∃ j, ∃ hj : j < (F.chains p).length,
       let c := (F.chains p)[j]'hj
       c.isCap = true ∧ min c.startPos c.endPos < capPos ∧ (v = c.startPos ∨ v = c.endPos))) ∧
-  (∀ k (hk : k < u), ∀ g, (slices[k]'(by omega)).1 ≤ g → g < (slices[k]'(by omega)).2 →
+  (∀ k (hk : k < u), ∀ g, (slices[k]'(by wr_omega)).1 ≤ g → g < (slices[k]'(by wr_omega)).2 →
     (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).isCap = true →
     capPos ≤ min (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).startPos
       (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).endPos)
@@ -2321,65 +2321,65 @@ private theorem flattenChains_go_spec {S : Society} {u : ℕ} {Ps : List Path}
     (F : TrimmedSegFamily S u Ps) (k : ℕ) (hk : k ≤ u)
     (accSegs : List PathSeg) (accSlices : List (ℕ × ℕ)) (hlen : accSlices.length = k)
     (hprev : ∀ i (hi : i < k),
-      let sl := accSlices[i]'(by omega)
-      sl.2 = sl.1 + (F.chains ⟨i, by omega⟩).length ∧ sl.2 ≤ accSegs.length ∧
-      (∀ j (hj : j < (F.chains ⟨i, by omega⟩).length),
-        accSegs.getD (sl.1 + j) ⟨0, 0, 0, 0, 0, false⟩ = (F.chains ⟨i, by omega⟩)[j]'hj))
+      let sl := accSlices[i]'(by wr_omega)
+      sl.2 = sl.1 + (F.chains ⟨i, by wr_omega⟩).length ∧ sl.2 ≤ accSegs.length ∧
+      (∀ j (hj : j < (F.chains ⟨i, by wr_omega⟩).length),
+        accSegs.getD (sl.1 + j) ⟨0, 0, 0, 0, 0, false⟩ = (F.chains ⟨i, by wr_omega⟩)[j]'hj))
     (hord : ∀ i₁ (h1 : i₁ < k) i₂ (h2 : i₂ < k), i₁ < i₂ →
-      (accSlices[i₁]'(by omega)).2 ≤ (accSlices[i₂]'(by omega)).1)
+      (accSlices[i₁]'(by wr_omega)).2 ≤ (accSlices[i₂]'(by wr_omega)).1)
     (hcov : ∀ g < accSegs.length, ∃ i, ∃ hi : i < k, ∃ j,
-      j < (F.chains ⟨i, by omega⟩).length ∧ g = (accSlices[i]'(by omega)).1 + j) :
+      j < (F.chains ⟨i, by wr_omega⟩).length ∧ g = (accSlices[i]'(by wr_omega)).1 + j) :
     let res := flattenChainsGo F k accSegs accSlices
     ∃ hlen' : res.2.length = u,
       (∀ i (hi : i < u),
-        let sl := res.2[i]'(by omega)
+        let sl := res.2[i]'(by wr_omega)
         sl.2 = sl.1 + (F.chains ⟨i, hi⟩).length ∧ sl.2 ≤ res.1.length ∧
         (∀ j (hj : j < (F.chains ⟨i, hi⟩).length),
           res.1.getD (sl.1 + j) ⟨0, 0, 0, 0, 0, false⟩ = (F.chains ⟨i, hi⟩)[j]'hj)) ∧
       (∀ i₁ (h1 : i₁ < u) i₂ (h2 : i₂ < u), i₁ < i₂ →
-        (res.2[i₁]'(by omega)).2 ≤ (res.2[i₂]'(by omega)).1) ∧
+        (res.2[i₁]'(by wr_omega)).2 ≤ (res.2[i₂]'(by wr_omega)).1) ∧
       (∀ g < res.1.length, ∃ i, ∃ hi : i < u, ∃ j,
-        j < (F.chains ⟨i, hi⟩).length ∧ g = (res.2[i]'(by omega)).1 + j) := by
+        j < (F.chains ⟨i, hi⟩).length ∧ g = (res.2[i]'(by wr_omega)).1 + j) := by
   dsimp only
   unfold flattenChainsGo
   split_ifs with hku
-  · apply flattenChains_go_spec F (k + 1) (by omega) _ _ (by simp [hlen])
+  · apply flattenChains_go_spec F (k + 1) (by wr_omega) _ _ (by simp [hlen])
     · intro i hi
       by_cases hik : i < k
-      · have hget : (accSlices ++ [(accSegs.length, accSegs.length + (F.chains ⟨k, hku⟩).length)])[i]'(by simp; omega) =
-            accSlices[i]'(by omega) := List.getElem_append_left (by omega)
+      · have hget : (accSlices ++ [(accSegs.length, accSegs.length + (F.chains ⟨k, hku⟩).length)])[i]'(by simp; wr_omega) =
+            accSlices[i]'(by wr_omega) := List.getElem_append_left (by wr_omega)
         obtain ⟨h1, h2, h3⟩ := hprev i hik
-        refine ⟨by simpa [hget] using h1, by simp [hget]; omega, fun j hj => ?_⟩
-        rw [hget, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-          ← List.getD_eq_getElem _ _ (by omega)]
+        refine ⟨by simpa [hget] using h1, by simp [hget]; wr_omega, fun j hj => ?_⟩
+        rw [hget, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+          ← List.getD_eq_getElem _ _ (by wr_omega)]
         exact h3 j hj
-      · have hieq : i = k := by omega
+      · have hieq : i = k := by wr_omega
         subst hieq
-        have hget : (accSlices ++ [(accSegs.length, accSegs.length + (F.chains ⟨i, hku⟩).length)])[i]'(by simp; omega) =
+        have hget : (accSlices ++ [(accSegs.length, accSegs.length + (F.chains ⟨i, hku⟩).length)])[i]'(by simp; wr_omega) =
             (accSegs.length, accSegs.length + (F.chains ⟨i, hku⟩).length) := by
-          rw [List.getElem_append_right (by omega)]; simp [hlen]
+          rw [List.getElem_append_right (by wr_omega)]; simp [hlen]
         refine ⟨by simp [hget], by simp [hget], fun j hj => ?_⟩
-        rw [hget, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_right (by omega)]
+        rw [hget, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
         simp
     · intro i1 h1 i2 h2 h12
       by_cases hi2k : i2 < k
-      · rw [List.getElem_append_left (by omega), List.getElem_append_left (by omega)]
-        exact hord i1 (by omega) i2 hi2k h12
-      · have hi2eq : i2 = k := by omega
+      · rw [List.getElem_append_left (by wr_omega), List.getElem_append_left (by wr_omega)]
+        exact hord i1 (by wr_omega) i2 hi2k h12
+      · have hi2eq : i2 = k := by wr_omega
         subst hi2eq
-        rw [List.getElem_append_left (by omega), List.getElem_append_right (by omega)]
+        rw [List.getElem_append_left (by wr_omega), List.getElem_append_right (by wr_omega)]
         simp only [hlen, Nat.sub_self, List.getElem_cons_zero]
-        exact (hprev i1 (by omega)).2.1
+        exact (hprev i1 (by wr_omega)).2.1
     · intro g hg
       rw [List.length_append] at hg
       by_cases hgl : g < accSegs.length
       · obtain ⟨i, hi, j, hj, rfl⟩ := hcov g hgl
-        refine ⟨i, by omega, j, hj, ?_⟩
-        rw [List.getElem_append_left (by omega)]
-      · refine ⟨k, by omega, g - accSegs.length, by omega, ?_⟩
-        rw [List.getElem_append_right (by omega)]
-        simp only [hlen, Nat.sub_self, List.getElem_cons_zero]; omega
-  · have hkeq : k = u := by omega
+        refine ⟨i, by wr_omega, j, hj, ?_⟩
+        rw [List.getElem_append_left (by wr_omega)]
+      · refine ⟨k, by wr_omega, g - accSegs.length, by wr_omega, ?_⟩
+        rw [List.getElem_append_right (by wr_omega)]
+        simp only [hlen, Nat.sub_self, List.getElem_cons_zero]; wr_omega
+  · have hkeq : k = u := by wr_omega
     subst hkeq; exact ⟨hlen, hprev, hord, hcov⟩
 termination_by u - k
 
@@ -2389,22 +2389,22 @@ public theorem flattenChains_spec {S : Society} {u : ℕ} {Ps : List Path}
     let res := flattenChains F
     ∃ hlen : res.2.length = u,
     ∃ chainBase : Fin u → ℕ,
-      (∀ p : Fin u, res.2[p.1]'(by omega) = (chainBase p, chainBase p + (F.chains p).length)) ∧
+      (∀ p : Fin u, res.2[p.1]'(by wr_omega) = (chainBase p, chainBase p + (F.chains p).length)) ∧
       (∀ p : Fin u, chainBase p + (F.chains p).length ≤ res.1.length) ∧
       (∀ p : Fin u, ∀ j (hj : j < (F.chains p).length),
         res.1.getD (chainBase p + j) ⟨0, 0, 0, 0, 0, false⟩ = (F.chains p)[j]'hj) ∧
       (∀ p₁ p₂ : Fin u, p₁ < p₂ → chainBase p₁ + (F.chains p₁).length ≤ chainBase p₂) ∧
       (∀ g < res.1.length, ∃ p : Fin u, ∃ j, j < (F.chains p).length ∧ g = chainBase p + j) := by
   have ⟨hlen, h1, h2, h3⟩ := flattenChains_go_spec F 0 (Nat.zero_le _) [] [] rfl
-    (fun _ hi => by omega) (fun _ h1 => by omega) (fun _ hg => by simp at hg)
+    (fun _ hi => by wr_omega) (fun _ h1 => by wr_omega) (fun _ hg => by simp at hg)
   dsimp only [flattenChains]
-  refine ⟨hlen, fun p => ((flattenChainsGo F 0 [] []).2[p.1]'(by omega)).1, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨hlen, fun p => ((flattenChainsGo F 0 [] []).2[p.1]'(by wr_omega)).1, ?_, ?_, ?_, ?_, ?_⟩
   · intro p; exact Prod.ext rfl (h1 p.1 p.2).1
-  · intro p; dsimp only; have hp := h1 p.1 p.2; simp only [Fin.eta] at hp; omega
+  · intro p; dsimp only; have hp := h1 p.1 p.2; simp only [Fin.eta] at hp; wr_omega
   · intro p j hj; exact (h1 p.1 p.2).2.2 j hj
   · intro p1 p2 h12; dsimp only
     have ha := (h1 p1.1 p1.2).1; have hb := h2 p1.1 p1.2 p2.1 p2.2 h12
-    simp only [Fin.eta] at ha hb; omega
+    simp only [Fin.eta] at ha hb; wr_omega
   · intro g hg; obtain ⟨i, hi, j, hj, rfl⟩ := h3 g hg; exact ⟨⟨i, hi⟩, j, hj, rfl⟩
 
 /-- Initial flat slices satisfy `SliceInv` at `capPos = 0`. -/
@@ -2441,7 +2441,7 @@ public theorem initSlices_inv {S : Society} (_hS : S.IsValid) {u : ℕ} {Ps : Li
     have hL := hbase_get ⟨k, hku⟩ ((F.chains ⟨k, hku⟩).length - 1) (Nat.sub_lt hne Nat.one_pos)
     simp only [mapSitePairs, sliceIdxPairs, List.getElem_map, List.getElem_ofFn, hsl]
     rw [h0, show chainBase ⟨k, hku⟩ + (F.chains ⟨k, hku⟩).length - 1 =
-      chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by omega, hL]
+      chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by wr_omega, hL]
   refine ⟨chainBase, hbase_le, hbase_get, hbase_ord, hbase_cov, hlen, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro k hk
     refine ⟨⟨k, hk⟩, ?_⟩
@@ -2449,12 +2449,12 @@ public theorem initSlices_inv {S : Society} (_hS : S.IsValid) {u : ℕ} {Ps : Li
     have hne := F.chains_nonempty ⟨k, hk⟩
     dsimp only
     rw [hsl]
-    refine ⟨le_rfl, by omega, le_rfl, ?_, ?_⟩
+    refine ⟨le_rfl, by wr_omega, le_rfl, ?_, ?_⟩
     · have h0 := hbase_get ⟨k, hk⟩ 0 hne; simp only [Nat.add_zero] at h0
       rw [h0]; exact F.first_not_cap ⟨k, hk⟩
     · have hL := hbase_get ⟨k, hk⟩ ((F.chains ⟨k, hk⟩).length - 1) (Nat.sub_lt hne Nat.one_pos)
       rw [show chainBase ⟨k, hk⟩ + (F.chains ⟨k, hk⟩).length - 1 =
-        chainBase ⟨k, hk⟩ + ((F.chains ⟨k, hk⟩).length - 1) by omega, hL]
+        chainBase ⟨k, hk⟩ + ((F.chains ⟨k, hk⟩).length - 1) by wr_omega, hL]
       exact F.last_not_cap ⟨k, hk⟩
   · intro k1 hk1 k2 hk2 hne hpeq
     exfalso
@@ -2486,7 +2486,7 @@ public theorem initSlices_inv {S : Society} (_hS : S.IsValid) {u : ℕ} {Ps : Li
       have hL := hbase_get ⟨k, hku⟩ ((F.chains ⟨k, hku⟩).length - 1) (Nat.sub_lt hne Nat.one_pos)
       simp only [sliceIdxPairs, List.getElem_map, hsl,
         show chainBase ⟨k, hku⟩ + (F.chains ⟨k, hku⟩).length - 1 =
-          chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by omega, hL]
+          chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by wr_omega, hL]
       exact (F.seg_valid ⟨k, hku⟩ _ (Nat.sub_lt hne Nat.one_pos)).2.2.2.2.1
   · rw [hmap_eq]; exact F.tips_crooked
   · intro v hv
@@ -2506,7 +2506,7 @@ public theorem initSlices_inv {S : Society} (_hS : S.IsValid) {u : ℕ} {Ps : Li
       refine ⟨⟨k, hku⟩, Or.inr ?_⟩
       simp only [sliceIdxPairs, List.getElem_map, hsl,
         show chainBase ⟨k, hku⟩ + (F.chains ⟨k, hku⟩).length - 1 =
-          chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by omega, hL]
+          chainBase ⟨k, hku⟩ + ((F.chains ⟨k, hku⟩).length - 1) by wr_omega, hL]
   · intro _ _ _ _ _ _; exact Nat.zero_le _
 
 /-- Helper: any two indices `g₁ < g₂` within the same original chain have strictly increasing
@@ -2516,14 +2516,14 @@ public theorem chain_site_pos_inj {S : Society} {u : ℕ} {Ps : List Path}
     (hj₁ : j₁ < (F.chains p).length) (hj₂ : j₂ < (F.chains p).length) (hlt : j₁ < j₂) :
     ((F.chains p)[j₁]'hj₁).hi ≤ ((F.chains p)[j₂]'hj₂).lo := by
   induction j₂ with
-  | zero => omega
+  | zero => wr_omega
   | succ j₂ ih =>
-    rcases eq_or_lt_of_le (show j₁ ≤ j₂ by omega) with rfl | hlt'
+    rcases eq_or_lt_of_le (show j₁ ≤ j₂ by wr_omega) with rfl | hlt'
     · exact le_of_eq (F.seg_chain p j₁ hj₂).1
-    · have h1 := ih (by omega) hlt'
-      have h2 := (F.seg_valid p j₂ (by omega)).2.1
+    · have h1 := ih (by wr_omega) hlt'
+      have h2 := (F.seg_valid p j₂ (by wr_omega)).2.1
       have h3 := (F.seg_chain p j₂ hj₂).1
-      omega
+      wr_omega
 
 /-- Post-cap-restricting invariant: all segments in all active slices are non-caps (proper
 `G`-paths), slices are pairwise vertex-disjoint, and current endpoints form a crooked pairing on
@@ -2533,15 +2533,15 @@ public theorem chain_site_pos_inj {S : Society} {u : ℕ} {Ps : List Path}
     (chainBase : Fin u → ℕ) (slices : List (ℕ × ℕ)) : Prop :=
   ∃ hlen : slices.length = u,
   (∀ k (hk : k < u), ∃ p : Fin u,
-    let lo := (slices[k]'(by omega)).1
-    let hi := (slices[k]'(by omega)).2
+    let lo := (slices[k]'(by wr_omega)).1
+    let hi := (slices[k]'(by wr_omega)).2
     chainBase p ≤ lo ∧ lo < hi ∧ hi ≤ chainBase p + (F.chains p).length ∧
     ∀ g, lo ≤ g → g < hi → (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).isCap = false) ∧
   (∀ k₁ (hk₁ : k₁ < u) k₂ (hk₂ : k₂ < u), k₁ ≠ k₂ →
-    (segs.getD (slices[k₁]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-      (segs.getD (slices[k₂]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx →
-    (slices[k₁]'(by omega)).2 < (slices[k₂]'(by omega)).1 ∨
-      (slices[k₂]'(by omega)).2 < (slices[k₁]'(by omega)).1) ∧
+    (segs.getD (slices[k₁]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+      (segs.getD (slices[k₂]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx →
+    (slices[k₁]'(by wr_omega)).2 < (slices[k₂]'(by wr_omega)).1 ∨
+      (slices[k₂]'(by wr_omega)).2 < (slices[k₁]'(by wr_omega)).1) ∧
   (pairEnds (sliceIdxPairs segs slices)).Nodup ∧
   (∀ v ∈ pairEnds (sliceIdxPairs segs slices), v < S.sites.length) ∧
   IsCrookedPairing S.sites (mapSitePairs S.sites (sliceIdxPairs segs slices))
@@ -2567,11 +2567,11 @@ public theorem visitInv_of_sliceInv_end {S : Society} {u : ℕ} {Ps : List Path}
   have hct : (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).isCap = true := by
     cases hc : (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).isCap <;> simp_all
   have hge := hno_old k hk g hg1 hg2 hct
-  have hseg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains p)[g - chainBase p]'(by omega) := by
-    have hb := hbase_get p (g - chainBase p) (by omega)
-    rwa [Nat.add_sub_of_le (by omega)] at hb
-  have hsp := (F.seg_valid p (g - chainBase p) (by omega)).2.2.2.1
-  rw [hseg] at hge; omega
+  have hseg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains p)[g - chainBase p]'(by wr_omega) := by
+    have hb := hbase_get p (g - chainBase p) (by wr_omega)
+    rwa [Nat.add_sub_of_le (by wr_omega)] at hb
+  have hsp := (F.seg_valid p (g - chainBase p) (by wr_omega)).2.2.2.1
+  rw [hseg] at hge; wr_omega
 
 /-- Helper: turning `q` single-segment non-cap slices with crooked endpoints into a proper crooked
 `Transaction` of order `q` in `S`! -/
@@ -2609,7 +2609,7 @@ public theorem transaction_of_unit_slices {S : Society} (_hS : S.IsValid) {u q :
     have hv := F.seg_valid p j hj
     simp only [T, mapSitePairs, List.getElem_map, hsegg, hv.1]
     rw [slicePath_first (le_of_lt hv.2.1) hv.2.2.1, slicePath_last (le_of_lt hv.2.1) hv.2.2.1,
-      ← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 hv.2.2.1,
+      ← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 hv.2.2.1,
       hv.2.2.2.2.2.1, hv.2.2.2.2.2.2]
   have hcr_T : T.IsCrooked S.sites := by
     rw [Transaction.isCrooked_iff_isCrookedPairs, hends_eq]; exact hcr.2
@@ -2638,16 +2638,16 @@ public theorem transaction_of_unit_slices {S : Society} (_hS : S.IsValid) {u q :
     · subst hpp
       have hsep := hdisj a ha' b hb' hne (by rw [hsa, hsb, hva.1, hvb.1])
       rcases hsep with h1 | h2
-      · have hord := chain_site_pos_inj F pa (by omega) hjb (show ja + 1 < jb by omega)
-        have hch := (F.seg_chain pa ja (by omega)).1
-        have hv_mid := (F.seg_valid pa (ja + 1) (by omega)).2.1
+      · have hord := chain_site_pos_inj F pa (by wr_omega) hjb (show ja + 1 < jb by wr_omega)
+        have hch := (F.seg_chain pa ja (by wr_omega)).1
+        have hv_mid := (F.seg_valid pa (ja + 1) (by wr_omega)).2.1
         exact slicePath_disjoint (F.paths_nodup pa) (le_of_lt hva.2.1) (le_of_lt hvb.2.1)
-          (by omega) hvb.2.2.1 v hv1 hv2
-      · have hord := chain_site_pos_inj F pa (by omega) hja (show jb + 1 < ja by omega)
-        have hch := (F.seg_chain pa jb (by omega)).1
-        have hv_mid := (F.seg_valid pa (jb + 1) (by omega)).2.1
+          (by wr_omega) hvb.2.2.1 v hv1 hv2
+      · have hord := chain_site_pos_inj F pa (by wr_omega) hja (show jb + 1 < ja by wr_omega)
+        have hch := (F.seg_chain pa jb (by wr_omega)).1
+        have hv_mid := (F.seg_valid pa (jb + 1) (by wr_omega)).2.1
         exact slicePath_disjoint (F.paths_nodup pa) (le_of_lt hvb.2.1) (le_of_lt hva.2.1)
-          (by omega) hva.2.2.1 v hv2 hv1
+          (by wr_omega) hva.2.2.1 v hv2 hv1
     · obtain ⟨ia, hia, _, _, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hva.2.1) hva.2.2.1).mp hv1
       obtain ⟨ib, hib, _, _, hveq⟩ := (slicePath_mem_verts_iff (le_of_lt hvb.2.1) hvb.2.2.1).mp hv2
       exact F.paths_disj pa pb hpp _ (List.getElem_mem hia) (hveq ▸ List.getElem_mem hib)

@@ -103,7 +103,7 @@ end
 
 public theorem lcSlice_length {l : List ℕ} {lo hi : ℕ} (hlo : lo ≤ l.length) (hhi : hi ≤ l.length) :
     (lcSlice l lo hi).length = hi - lo := by
-  simp only [lcSlice, List.length_take, List.length_drop]; omega
+  simp only [lcSlice, List.length_take, List.length_drop]; wr_omega
 
 public theorem lcCopySlice_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     (hp : p.procs[fn]? = some (lcCopySlice copyRev))
@@ -117,7 +117,7 @@ public theorem lcCopySlice_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     sep_step from (⟨src, lo, hi - lo, dst, dOff, rev⟩ : CopyRevSliceInput)
     dsimp only [lcCopyRevSliceCost]
     sep_run
-  · have hzero : hi - lo = 0 := by omega
+  · have hzero : hi - lo = 0 := by wr_omega
     have hsl : lcSlice src lo hi = [] := by simp [lcSlice, hzero]
     have hX : (if rev = 0 then lcSlice src lo hi else (lcSlice src lo hi).reverse) = [] := by
       simp [hsl]
@@ -131,10 +131,10 @@ public theorem lcMinMax_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lcMinMaxCost] at *
   sep_step
   · sep_step
-    · sep_run; split_ifs; omega
+    · sep_run; split_ifs; wr_omega
     · sep_run
   · sep_step
-    · sep_run; split_ifs <;> omega
+    · sep_run; split_ifs <;> wr_omega
     · sep_run
 
 /-! ## 2. `lcBuildBank`, `lcConcat4`, and `lcCrossBanks` -/
@@ -328,7 +328,7 @@ public theorem lcBuildBank_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     Meets w p fn ((lcBuildBankSpec w).withCost fun x _ => lcBuildBankCost x.2.1.length) := by
   sep_enter ⟨x1, inL, rev, xR⟩ with hpI hpO hx1 hxR hrev hw
   dsimp only [lcBuildBankCost] at *
-  set mid := if rev = 0 then inL else inL.reverse with hmid
+  wr_set mid := if rev = 0 then inL else inL.reverse with hmid
   have hmidL : mid.length = inL.length := by
     simp only [mid]; split_ifs <;> simp
   sep_apply (show Assn.free pOut (inL.length + 2) = Assn.list pOut (List.replicate (inL.length + 2) 0) by
@@ -339,7 +339,7 @@ public theorem lcBuildBank_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     CopyRevSliceInput)
   simp only [List.drop_zero, List.take_length, ← hmid]
   rw [glue_list_patch_prefix [x1] mid 1 inL.length (inL.length + 1) rfl hmidL,
-    show inL.length + 1 - inL.length = 1 by omega]
+    show inL.length + 1 - inL.length = 1 by wr_omega]
   have hprefL : ([x1] ++ mid).length = inL.length + 1 := by simp [hmidL]
   sep_step
   rw [← hprefL, list_set_last_one ([x1] ++ mid) xR]
@@ -353,36 +353,36 @@ public theorem lcConcat4_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_enter x with hpA hpB hpC hpD hpO hrev hw
   rcases x with ⟨A, B, C, revC, D⟩
   dsimp only [lcConcat4Cost] at *
-  set tot := A.length + B.length + C.length + D.length with htot
-  set C' := if revC = 0 then C else C.reverse with hC'
+  wr_set tot := A.length + B.length + C.length + D.length with htot
+  wr_set C' := if revC = 0 then C else C.reverse with hC'
   have hC'L : C'.length = C.length := by simp only [C']; split_ifs <;> simp
   have hrep : (List.replicate tot 0).length = tot := List.length_replicate
   sep_apply (show Assn.free pOut tot = Assn.list pOut (List.replicate tot 0) by simp [Assn.free])
   sep_step from (⟨A, 0, A.length, List.replicate tot 0, 0, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_zero A A.length tot rfl]
-  have hd1 : (A ++ List.replicate (tot - A.length) 0).length = tot := by simp; omega
+  have hd1 : (A ++ List.replicate (tot - A.length) 0).length = tot := by simp; wr_omega
   sep_step from (⟨B, 0, B.length, A ++ List.replicate (tot - A.length) 0, A.length, 0⟩ :
     CopyRevSliceInput)
   simp only [↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_prefix A B A.length B.length _ rfl rfl]
   have hl2 : (A ++ B).length = A.length + B.length := List.length_append
   have hd2 : ((A ++ B) ++ List.replicate (tot - A.length - B.length) 0).length = tot := by
-    simp; omega
+    simp; wr_omega
   sep_step from (⟨C, 0, C.length,
     (A ++ B) ++ List.replicate (tot - A.length - B.length) 0, A.length + B.length, revC⟩ :
     CopyRevSliceInput)
   simp only [List.drop_zero, List.take_length, ← hC']
   rw [glue_list_patch_prefix (A ++ B) C' (A.length + B.length) C.length _ hl2 hC'L]
-  have hl3 : (A ++ B ++ C').length = A.length + B.length + C.length := by simp [hC'L]; omega
+  have hl3 : (A ++ B ++ C').length = A.length + B.length + C.length := by simp [hC'L]; wr_omega
   have hd3 : ((A ++ B ++ C') ++ List.replicate (tot - A.length - B.length - C.length) 0).length =
-      tot := by simp [hC'L]; omega
+      tot := by simp [hC'L]; wr_omega
   sep_step from (⟨D, 0, D.length,
     (A ++ B ++ C') ++ List.replicate (tot - A.length - B.length - C.length) 0,
     A.length + B.length + C.length, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_prefix (A ++ B ++ C') D (A.length + B.length + C.length) D.length _ hl3 rfl,
-    show tot - A.length - B.length - C.length - D.length = 0 by omega,
+    show tot - A.length - B.length - C.length - D.length = 0 by wr_omega,
     List.replicate_zero, List.append_nil]
   sep_run
 
@@ -398,7 +398,7 @@ private lemma lcCrossBanks_credit (nOm nLOm nX nY nR nL nXb nYb nG1 nG2 a0 b0 ix
         ↑(60 * nXb + 25 + (60 * nG1 + 25) + (60 * nYb + 25) + (60 * nG2 + 25) + 140) - 12 -
         ↑(60 * nXb + 25 + (60 * nR + 25) + (60 * nYb + 25) + (60 * nL + 25) + 140) - 12 -
         ↑(120 * nOm + 40) - 5 - ↑(60 * ix1 + 40) - 26 := by
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
@@ -415,37 +415,37 @@ public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
     h2Om hx0 hx1 hxR hy1 hyR hw
   rcases x with ⟨Ω_g, x0, x1, xR, y1, yR, inX, inY, inR, inL, M_A, hole_out, hHole⟩
   dsimp only [lcCrossBanksCost] at *
-  set L_Ω := Ω_g.rotate (Ω_g.idxOf x0) with hLΩ
+  wr_set L_Ω := Ω_g.rotate (Ω_g.idxOf x0) with hLΩ
   have hLΩL : L_Ω.length = Ω_g.length := List.length_rotate Ω_g _
-  set a0 := L_Ω.idxOf x1 with ha0
-  set b0 := L_Ω.idxOf y1 with hb0
-  set Xb := [x1] ++ inX ++ [xR] with hXb
-  set Yb := [y1] ++ inY.reverse ++ [yR] with hYb
+  wr_set a0 := L_Ω.idxOf x1 with ha0
+  wr_set b0 := L_Ω.idxOf y1 with hb0
+  wr_set Xb := [x1] ++ inX ++ [xR] with hXb
+  wr_set Yb := [y1] ++ inY.reverse ++ [yR] with hYb
   have hXbL : Xb.length = inX.length + 2 := by simp [Xb]
   have hYbL : Yb.length = inY.length + 2 := by simp [Yb]
-  set inG1 := (L_Ω.drop (a0 + Xb.length)).take (b0 - (a0 + Xb.length)) with hinG1
-  set inG2 := (L_Ω.drop (b0 + Yb.length)) ++ (L_Ω.take a0) with hinG2
-  have hinG1L : inG1.length = b0 - (a0 + Xb.length) := by simp [inG1, hLΩL]; omega
+  wr_set inG1 := (L_Ω.drop (a0 + Xb.length)).take (b0 - (a0 + Xb.length)) with hinG1
+  wr_set inG2 := (L_Ω.drop (b0 + Yb.length)) ++ (L_Ω.take a0) with hinG2
+  have hinG1L : inG1.length = b0 - (a0 + Xb.length) := by simp [inG1, hLΩL]; wr_omega
   have htail2L : (L_Ω.drop (b0 + Yb.length)).length = Ω_g.length - (b0 + Yb.length) := by
     simp [hLΩL]
-  have htakea0L : (L_Ω.take a0).length = a0 := by simp [hLΩL]; omega
+  have htakea0L : (L_Ω.take a0).length = a0 := by simp [hLΩL]; wr_omega
   have hinG2L : inG2.length = (Ω_g.length - (b0 + Yb.length)) + a0 := by
     simp [inG2, htail2L, htakea0L]
-  set Ωc := Xb ++ inG1 ++ Yb ++ inG2 with hΩc
-  set Λ := Xb ++ inR ++ Yb.reverse ++ inL with hΛ
+  wr_set Ωc := Xb ++ inG1 ++ Yb ++ inG2 with hΩc
+  wr_set Λ := Xb ++ inR ++ Yb.reverse ++ inL with hΛ
   have hΩcL : Ωc.length = Ω_g.length := by
-    simp only [Ωc, List.length_append, hXbL, hYbL, hinG1L, hinG2L]; omega
+    simp only [Ωc, List.length_append, hXbL, hYbL, hinG1L, hinG2L]; wr_omega
   have hΛL : Λ.length = Xb.length + inR.length + Yb.length + inL.length := by
-    simp [Λ, List.length_append]; omega
+    simp [Λ, List.length_append]; wr_omega
   have hix0_le : Ω_g.idxOf x0 ≤ Ω_g.length := List.idxOf_le_length
   have hix1_le : Ω_g.idxOf x1 ≤ Ω_g.length := List.idxOf_le_length
   have hrepOm : (List.replicate Ω_g.length 0).length = Ω_g.length := List.length_replicate
-  have hpXb' : pXb + Xb.length < 2 ^ w := by omega
-  have hpYb' : pYb + Yb.length < 2 ^ w := by omega
-  have hpG1' : pInG1 + inG1.length < 2 ^ w := by omega
-  have hpG2' : pInG2 + inG2.length < 2 ^ w := by omega
-  have hpOC' : pOmC + (Xb.length + inG1.length + Yb.length + inG2.length) < 2 ^ w := by omega
-  have hpLm' : pLam + (Xb.length + inR.length + Yb.length + inL.length) < 2 ^ w := by omega
+  have hpXb' : pXb + Xb.length < 2 ^ w := by wr_omega
+  have hpYb' : pYb + Yb.length < 2 ^ w := by wr_omega
+  have hpG1' : pInG1 + inG1.length < 2 ^ w := by wr_omega
+  have hpG2' : pInG2 + inG2.length < 2 ^ w := by wr_omega
+  have hpOC' : pOmC + (Xb.length + inG1.length + Yb.length + inG2.length) < 2 ^ w := by wr_omega
+  have hpLm' : pLam + (Xb.length + inR.length + Yb.length + inL.length) < 2 ^ w := by wr_omega
   -- Find x0, rotate Ω_g, find a0, b0
   sep_step from (Ω_g, x0)
   sep_step from (Ω_g, Ω_g.idxOf x0)
@@ -454,11 +454,11 @@ public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
   -- Build Xb and Yb
   sep_step from (x1, inX, 0, xR)
   simp only [↓reduceIte, ← hXb]
-  have hlenXb' : lenXb = Xb.length := by omega
+  have hlenXb' : lenXb = Xb.length := by wr_omega
   subst hlenXb'
   sep_step from (y1, inY, 1, yR)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← hYb]
-  have hlenYb' : lenYb = Yb.length := by omega
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← hYb]
+  have hlenYb' : lenYb = Yb.length := by wr_omega
   subst hlenYb'
   -- Build inG1
   sep_step
@@ -493,7 +493,7 @@ public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
   simp only [↓reduceIte, List.drop_zero]
   rw [glue_list_patch_prefix (L_Ω.drop (b0 + Yb.length)) (L_Ω.take a0)
     (Ω_g.length - (b0 + Yb.length)) a0 _ htail2L htakea0L, ← hinG2,
-    show Ω_g.length - (Ω_g.length - (b0 + Yb.length)) - a0 = Ω_g.length - inG2.length by omega]
+    show Ω_g.length - (Ω_g.length - (b0 + Yb.length)) - a0 = Ω_g.length - inG2.length by wr_omega]
   sep_apply (show Assn.list pInG2 (inG2 ++ List.replicate (Ω_g.length - inG2.length) 0) =
     Assn.list pInG2 inG2 * Assn.free (pInG2 + inG2.length) (Ω_g.length - inG2.length) by
     rw [Assn.list_append]; rfl)
@@ -503,14 +503,14 @@ public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
   -- Build Ωc and Λ via concat4
   sep_apply (show Assn.free pOmC Ω_g.length =
     Assn.free pOmC (Xb.length + inG1.length + Yb.length + inG2.length) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (⟨Xb, inG1, Yb, 0, inG2⟩ : Concat4Input)
   simp only [↓reduceIte, ← hΩc]
   sep_apply (show Assn.free pLam (inX.length + 2 + inR.length + (inY.length + 2) + inL.length) =
     Assn.free pLam (Xb.length + inR.length + Yb.length + inL.length) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (⟨Xb, inR, Yb, 1, inL⟩ : Concat4Input)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← hΛ]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← hΛ]
   -- Compute fa and write pMeta
   sep_step from (Ω_g, x1)
   sep_apply (show Assn.list pT0A (mapT0Table M_A.toMap) = Assn.list pT0A (tab M_A.F M_A.t0N) by
@@ -529,9 +529,7 @@ public theorem lcCrossBanks_meets {w : ℕ} {p : Program}
   dsimp only [cropFindIdxCost, cropRotateCopyCost, lcCopyRevSliceCost, lcBuildBankCost,
     lcConcat4Cost, lcWalkFaceCost]
   sep_run
-  exact lcCrossBanks_credit Ω_g.length L_Ω.length inX.length inY.length inR.length inL.length
-    Xb.length Yb.length inG1.length inG2.length a0 b0 (Ω_g.idxOf x1)
-    hLΩL hXbL hYbL hab hbl hinG1L hinG2L hix1_le
+  exact lcCrossBanks_credit _ _ _ _ _ _ _ _ _ _ _ _ _ hLΩL hXbL hYbL hab hbl hinG1L hinG2L hix1_le
 
 /-! ## 3. `lcTraceAndPeelChord` -/
 
@@ -690,11 +688,11 @@ public theorem lcTraceAndPeelChord_meets {w : ℕ} {p : Program}
     hpTk hpCA hpKp hpOT hpNT0 hpNT1 hpNT2 hpNLb hpMt htgt huse hw10
   rcases x with ⟨P, isNodeTab, edgeCellTab, chordTab, M, f, hf, Ω, target, useT1, rTank⟩
   dsimp only [lcTraceAndPeelChordCost] at *
-  set tr := tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
+  wr_set tr := tracePathDet P (fun v => decide (isNodeTab.getD v 0 ≠ 0))
     (fun e => edgeCellTab.getD e 0) (chordLookup10 chordTab) with htrDef
-  set Φ := tr.1 with hΦ
-  set nds := tr.2 with hnds
-  set ch := lcBuildChordPiece M f Ω Φ nds with hch
+  wr_set Φ := tr.1 with hΦ
+  wr_set nds := tr.2 with hnds
+  wr_set ch := lcBuildChordPiece M f Ω Φ nds with hch
   have hPhiLen : Φ.length = nds.length - 1 := tracePathDet_phi_len P _ _ _
   -- Step 1: traceRail
   sep_step from (⟨P, isNodeTab, edgeCellTab, chordTab⟩ : RectTraceRailInput)
@@ -705,11 +703,11 @@ public theorem lcTraceAndPeelChord_meets {w : ℕ} {p : Program}
   -- Step 2: chordPiece
   have hndsLe : nds.length ≤ P.verts.length := h_1
   have hlenNds' : lenNds = nds.length := hlenNds
-  have hlenPhi : lenNds - 1 = Φ.length := by omega
-  have hPhiLe : Φ.length ≤ P.verts.length := by omega
+  have hlenPhi : lenNds - 1 = Φ.length := by wr_omega
+  have hPhiLe : Φ.length ≤ P.verts.length := by wr_omega
   have hpeelMono : peelMapSideCost M.F (Φ.length + Ω.length) ≤
       peelMapSideCost M.F (P.verts.length + Ω.length) :=
-    peelMapSideCost_mono_len (by omega)
+    peelMapSideCost_mono_len (by wr_omega)
   sep_step from (⟨M, f, hf, Ω, Φ, nds, rTank⟩ : ChordPieceInput)
   -- Recombine pMeta into 6 words
   sep_apply (show Assn.list pMeta [ch.i1, ch.i2, ch.piece.F, ch.bdry] * Assn.free (pMeta + 4) 2 =

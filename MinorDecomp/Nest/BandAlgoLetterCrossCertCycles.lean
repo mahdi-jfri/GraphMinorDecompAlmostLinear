@@ -35,7 +35,7 @@ public section
 /-- The cycle of level `i` of a crosscap band: cycle `g + 1 + i`. -/
 abbrev letterCrossLevelRing {s n : ℕ} {g : Fin s} (hg_room : g.1 + 3 * n + 3 < s)
     (i : Fin (3 * n + 3)) : Fin s :=
-  ⟨g.1 + 1 + i.1, by have := i.2; omega⟩
+  ⟨g.1 + 1 + i.1, by have := i.2; wr_omega⟩
 
 namespace LetterCrossCycles
 
@@ -58,11 +58,11 @@ theorem ax_eq (hXorth : ∀ k (r : Fin s), IsOrthogonalToCycle (radX k) (C r))
   have hax := cyc.hax i k
   have hbxk := hbx k
   refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-    (hXorth k _) (hXlen k) (by omega) (cyc.hax_C i k) fun he hC => ?_
+    (hXorth k _) (hXlen k) (by wr_omega) (cyc.hax_C i k) fun he hC => ?_
   refine (cyc.hmid i k).2.2.2.2.2.2 _ ?_ hC
   simp only [letterMid, Path.append, Path.subpath, List.append_assoc, List.mem_append,
     List.mem_map, List.mem_range]
-  refine Or.inl ⟨0, by omega, ?_⟩
+  refine Or.inl ⟨0, by wr_omega, ?_⟩
   rw [Nat.add_zero, List.getD_eq_getElem _ _ he]
 
 /-- The `Y` contact of path `k` with the cycle of level `i` matches `lastIdxInMask`. -/
@@ -74,11 +74,11 @@ theorem ay_eq (hYorth : ∀ k (r : Fin s), IsOrthogonalToCycle (radY k) (C r))
   have hay := cyc.hay i k
   have hbyk := hby k
   refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-    (hYorth k _) (hYlen k) (by omega) (cyc.hay_C i k) fun he hC => ?_
+    (hYorth k _) (hYlen k) (by wr_omega) (cyc.hay_C i k) fun he hC => ?_
   refine (cyc.hmid i k).2.2.2.2.2.2 _ ?_ hC
   simp only [letterMid, Path.append, Path.subpath, Path.reverse, List.append_assoc,
     List.mem_append, List.mem_map, List.mem_range, List.mem_reverse]
-  refine Or.inr (Or.inr ⟨0, by omega, ?_⟩)
+  refine Or.inr (Or.inr ⟨0, by wr_omega, ?_⟩)
   rw [Nat.add_zero, List.getD_eq_getElem _ _ he]
 
 private theorem first_mem {P : Path} (h : P.verts ≠ []) : P.first ∈ P.verts := by
@@ -103,16 +103,16 @@ theorem arcG_eq (i : Fin (3 * n + 3)) :
   obtain ⟨hpG, -, hfG, hlG, hvG, heG⟩ := cyc.harcG i
   obtain ⟨hpW, -, hfW, hlW, hvW, -⟩ := cyc.harcW i
   have huA : uA = (cyc.arcW i).last := by
-    dsimp only [uA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i a; have := hbx a; omega)]
+    dsimp only [uA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i a; have := hbx a; wr_omega)]
     exact hlW.symm
   have hvA : vA = (cyc.arcG i).last := by
-    dsimp only [vA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i a; have := hby a; omega)]
+    dsimp only [vA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i a; have := hby a; wr_omega)]
     exact hlG.symm
   have huB : uB = (cyc.arcG i).first := by
-    dsimp only [uB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i b; have := hbx b; omega)]
+    dsimp only [uB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i b; have := hbx b; wr_omega)]
     exact hfG.symm
   have hvB : vB = (cyc.arcW i).first := by
-    dsimp only [vB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i b; have := hby b; omega)]
+    dsimp only [vB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i b; have := hby b; wr_omega)]
     exact hfW.symm
   rw [huB, hvA]
   refine lcCycleArcAvoiding_eq (hN.grounded _).1 hpG hvG heG ?_ (w := uA) (by simp)
@@ -135,16 +135,16 @@ theorem arcW_eq (i : Fin (3 * n + 3)) :
   obtain ⟨hpG, -, hfG, hlG, hvG, -⟩ := cyc.harcG i
   obtain ⟨hpW, -, hfW, hlW, hvW, heW⟩ := cyc.harcW i
   have huA : uA = (cyc.arcW i).last := by
-    dsimp only [uA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i a; have := hbx a; omega)]
+    dsimp only [uA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i a; have := hbx a; wr_omega)]
     exact hlW.symm
   have hvA : vA = (cyc.arcG i).last := by
-    dsimp only [vA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i a; have := hby a; omega)]
+    dsimp only [vA]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i a; have := hby a; wr_omega)]
     exact hlG.symm
   have huB : uB = (cyc.arcG i).first := by
-    dsimp only [uB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i b; have := hbx b; omega)]
+    dsimp only [uB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hax i b; have := hbx b; wr_omega)]
     exact hfG.symm
   have hvB : vB = (cyc.arcW i).first := by
-    dsimp only [vB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i b; have := hby b; omega)]
+    dsimp only [vB]; rw [List.getD_eq_getElem _ _ (by have := cyc.hay i b; have := hby b; wr_omega)]
     exact hfW.symm
   rw [hvB, huA]
   refine lcCycleArcAvoiding_eq (hN.grounded _).1 hpW hvW heW ?_ (w := uB) (by simp)
@@ -188,7 +188,7 @@ private lemma rotate_split_from_inG2 {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 
     (L.drop (b0 + Yb.length)) ++ (L.take a0) = inG2 := by
   intro L a0 b0 Xb Yb
   have hpos : 0 < Ω.length := by
-    have := congrArg List.length hrot; simp at this; omega
+    have := congrArg List.length hrot; simp at this; wr_omega
   have hget0 : (Ω.rotate shift)[0]'(by rw [List.length_rotate]; exact hpos) = x1 := by
     simp [hrot]
   rw [List.getElem_rotate, Nat.zero_add] at hget0
@@ -199,7 +199,7 @@ private lemma rotate_split_from_inG2 {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 
   obtain ⟨g2a, g2b, hg2⟩ := List.mem_iff_append.mp hx0
   have hS : Ω.rotate shift = (Xb ++ inG1 ++ Yb ++ g2a) ++ (x0 :: g2b) := by
     rw [hrot, hg2]; simp [Xb, Yb, List.append_assoc]
-  set k := (Xb ++ inG1 ++ Yb ++ g2a).length
+  wr_set k := (Xb ++ inG1 ++ Yb ++ g2a).length
   have hSk : Ω.rotate (shift + k) = (x0 :: g2b) ++ (Xb ++ inG1 ++ Yb ++ g2a) := by
     rw [← List.rotate_rotate, hS, List.rotate_append_length_eq]
   have hget_x0 : (Ω.rotate (shift + k))[0]'(by rw [List.length_rotate]; exact hpos) = x0 := by
@@ -229,7 +229,7 @@ private lemma rotate_split_from_inG2 {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 
     have hL2 : L = ((x0 :: g2b) ++ Xb ++ inG1) ++ (y1 :: (Yb_tail ++ g2a)) := by
       rw [hL]; simp [Yb, List.append_assoc]
     have hlen : ((x0 :: g2b) ++ Xb ++ inG1).length = (x0 :: g2b).length + Xb.length + inG1.length := by
-      simp [List.length_append]; omega
+      simp [List.length_append]; wr_omega
     have hlt : ((x0 :: g2b) ++ Xb ++ inG1).length < L.length := by rw [hL2]; simp
     have hget : L[((x0 :: g2b) ++ Xb ++ inG1).length]'hlt = y1 := by
       have h := List.getElem_append_right (as := (x0 :: g2b) ++ Xb ++ inG1)
@@ -240,11 +240,11 @@ private lemma rotate_split_from_inG2 {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 
     rw [hget, hlen] at this
     exact this
   refine ⟨hmod_x1, ?_, ?_⟩
-  · have hsub : b0 - (a0 + Xb.length) = inG1.length := by omega
+  · have hsub : b0 - (a0 + Xb.length) = inG1.length := by wr_omega
     rw [hsub, ha0, hL]
     have hL3 : (x0 :: g2b) ++ Xb ++ inG1 ++ Yb ++ g2a = ((x0 :: g2b) ++ Xb) ++ (inG1 ++ (Yb ++ g2a)) := by
       simp [List.append_assoc]
-    rw [hL3, show (x0 :: g2b).length + Xb.length = ((x0 :: g2b) ++ Xb).length by simp; omega,
+    rw [hL3, show (x0 :: g2b).length + Xb.length = ((x0 :: g2b) ++ Xb).length by simp; wr_omega,
       List.drop_left, List.take_left]
   · rw [hb0, ha0, hL]
     have hL4 : (x0 :: g2b) ++ Xb ++ inG1 ++ Yb ++ g2a =
@@ -252,7 +252,7 @@ private lemma rotate_split_from_inG2 {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 
     have hL5 : (x0 :: g2b) ++ Xb ++ inG1 ++ Yb ++ g2a =
         (x0 :: g2b) ++ (Xb ++ inG1 ++ Yb ++ g2a) := by simp [List.append_assoc]
     rw [hL4, show (x0 :: g2b).length + Xb.length + inG1.length + Yb.length =
-        ((x0 :: g2b) ++ Xb ++ inG1 ++ Yb).length by simp; omega, List.drop_left,
+        ((x0 :: g2b) ++ Xb ++ inG1 ++ Yb).length by simp; wr_omega, List.drop_left,
       ← hL4, hL5, List.take_left, hg2]
 
 /-! ## 3. Stage 4a Certificate (`LetterCrossCyclesCert` and `letterCrossCycles_cert`) -/
@@ -312,7 +312,7 @@ structure LetterCrossCyclesCert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 
       lcBuildChordPiece rfc.msR.M'.toNodeMap rfc.toSetup.fr.1 rfc.toSetup.Λ tr.1 tr.2
   hD_len : (letterCrossStage4 idx st).D.length = 3 * idx.n + 2
   hD : ∀ i : Fin (3 * idx.n + 2),
-    (letterCrossStage4 idx st).D.getD i.1 ⟨[], []⟩ = rfc.toSetup.cyc.D ⟨i.1, by omega⟩
+    (letterCrossStage4 idx st).D.getD i.1 ⟨[], []⟩ = rfc.toSetup.cyc.D ⟨i.1, by wr_omega⟩
 
 private lemma crop_x0_eq (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 < idx.s)
     (hc_room : idx.c + wallBandStepD idx.p * idx.n < idx.s)
@@ -323,7 +323,7 @@ private lemma crop_x0_eq (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 < idx.s
     (letterCrossCropDet idx).x0 =
       (idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) ⟨0, hr0⟩)).verts[
         sc.ext.bX0 ⟨0, hr0⟩]'(Nat.lt_of_succ_lt (sc.ext.hbX0 ⟨0, hr0⟩)) := by
-  have h0K : 0 < idx.K := by have := hK; rw [letterCross_blocks] at this; omega
+  have h0K : 0 < idx.K := by have := hK; rw [letterCross_blocks] at this; wr_omega
   have h1 : (letterCrossCropDet idx).x0 =
       (if h : 0 < idx.K then idx.P ⟨0, h⟩ else ⟨[], []⟩).verts.getD
         ((letterCrossCropDet idx).bX0.getD 0 0) 0 := rfl
@@ -426,7 +426,7 @@ private theorem letterCrossSphereDet_front_of (idx : Lemma107Idx) (hn : 10 ≤ i
         (lcEdgeCellFn (liftRectCells sc.ext.rc rc.prep.rect) idx.S.graph.m) rf.chordR
        lcBuildChordPiece rfc.msR.M'.toNodeMap su.fr.1 su.Λ tr.1 tr.2) ∧
     sp.D.length = 3 * idx.n + 2 ∧
-    ∀ i : Fin (3 * idx.n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by omega⟩ := by
+    ∀ i : Fin (3 * idx.n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by wr_omega⟩ := by
   intro su sp
   let L_Ω := cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)
   let a0 := L_Ω.idxOf rc2.x1; let b0 := L_Ω.idxOf rc2.y1
@@ -486,7 +486,7 @@ private theorem letterCrossSphereDet_front_of (idx : Lemma107Idx) (hn : 10 ≤ i
     have hsel : rc2.selAll.getD k.1 0 = (su.ext.sel k).1 := by
       rw [hselAll, List.getD_eq_getElem _ _ (by simp [k.2]), List.getElem_ofFn]
     have hlt : (su.ext.sel k).1 < idx.K := by
-      have := (su.ext.sel k).2; have := hK; rw [letterCross_blocks] at this; omega
+      have := (su.ext.sel k).2; have := hK; rw [letterCross_blocks] at this; wr_omega
     simp only [hsel, dite_eq_left hlt]; rfl
   have hradY : ∀ k : Fin (8 * idx.n),
       (let j := rc2.selAll.getD k.1 0; if h : idx.r + j < idx.K then idx.P ⟨idx.r + j, h⟩ else ⟨[], []⟩) =
@@ -495,7 +495,7 @@ private theorem letterCrossSphereDet_front_of (idx : Lemma107Idx) (hn : 10 ≤ i
     have hsel : rc2.selAll.getD k.1 0 = (su.ext.sel k).1 := by
       rw [hselAll, List.getD_eq_getElem _ _ (by simp [k.2]), List.getElem_ofFn]
     have hlt : idx.r + (su.ext.sel k).1 < idx.K := by
-      have := (su.ext.sel k).2; have := hK; rw [letterCross_blocks] at this; omega
+      have := (su.ext.sel k).2; have := hK; rw [letterCross_blocks] at this; wr_omega
     simp only [hsel, dite_eq_left hlt]; rfl
   have hbx : ∀ k : Fin (8 * idx.n),
       cr.bX0.getD (rc2.selAll.getD k.1 0) 0 = su.ext.bX0 (su.ext.sel k) := by
@@ -530,8 +530,8 @@ private theorem letterCrossSphereDet_front_of (idx : Lemma107Idx) (hn : 10 ≤ i
         idx.C (su.ring i) := by
     intro i
     have hlt : cr.g + 1 + i.1 < idx.s := by
-      rw [hg_eq]; have := i.2; have := bandStep_g_room hn hc_room; omega
-    rw [dite_eq_left hlt]; congr 1; ext; dsimp only [LetterCrossSetup.ring]; omega
+      rw [hg_eq]; have := i.2; have := bandStep_g_room hn hc_room; wr_omega
+    rw [dite_eq_left hlt]; congr 1; ext; dsimp only [LetterCrossSetup.ring]; wr_omega
   have hax : ∀ (i : Fin (3 * idx.n + 3)) (k : Fin (8 * idx.n)),
       lastIdxInMask (markListMask idx.S.graph.n (idx.C (su.ring i)).verts) (su.radX k).verts =
         su.cyc.ax i k := fun i k =>
@@ -634,7 +634,7 @@ private theorem letterCrossSphereDet_front_of (idx : Lemma107Idx) (hn : 10 ≤ i
     rw [hbS, hrails_S su.bS, hM_R, hrectCells, hf_rect, hΛ_d]; rfl
   · rw [uD]; exact (List.length_map _).trans List.length_range
   · intro i
-    let i' : Fin (3 * idx.n + 3) := ⟨i.1, by omega⟩
+    let i' : Fin (3 * idx.n + 3) := ⟨i.1, by wr_omega⟩
     rw [uD, List.getD_eq_getElem _ _ (by simp [i.2]), List.getElem_map, List.getElem_range]
     have hrA : 2 + i.1 = (letterRailA hn i').1 := rfl
     have hrB : 8 * idx.n - 3 - i.1 = (letterRailB hn i').1 := rfl
@@ -670,7 +670,7 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
     (rfc : LetterCrossRefineCert idx hn hs hc_room hK cc st sc rc) :
     LetterCrossCyclesCert idx hn hs hc_room hK cc st sc rc rfc := by
   let su := rfc.toSetup
-  have hr0 : 0 < idx.r := Nat.lt_of_le_of_lt (Nat.zero_le _) (sc.ext.sel ⟨0, by omega⟩).2
+  have hr0 : 0 < idx.r := Nat.lt_of_le_of_lt (Nat.zero_le _) (sc.ext.sel ⟨0, by wr_omega⟩).2
   -- 1. Show `(letterCrossCropDet idx).x0 ∈ su.prep.inG2`.
   have hx0_eq := crop_x0_eq idx hn hs hc_room hK cc st sc hr0
   have hx0_inG2 : (letterCrossCropDet idx).x0 ∈ su.prep.inG2 := by
@@ -678,33 +678,33 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       hx0_eq ▸ su.ext.hbX0_Ω ⟨0, hr0⟩
     have hx0_Ωc : (letterCrossCropDet idx).x0 ∈ su.Ωc := su.mem_Ωc.mpr hx0_Ω
     have hx0_C : (letterCrossCropDet idx).x0 ∈ (idx.C su.gR).verts := su.pre_C hx0_Ω
-    set x1 := su.cX ⟨1, by omega⟩
-    set yR := su.cY ⟨8 * idx.n - 2, by omega⟩
+    wr_set x1 := su.cX ⟨1, by wr_omega⟩
+    wr_set yR := su.cY ⟨8 * idx.n - 2, by wr_omega⟩
     have hx1_eq : x1 = su.ext.rc.emb.vEmb su.prep.rect.x1 := su.x1_eq.symm
     have hyR_eq : yR = su.ext.rc.emb.vEmb su.prep.rect.yR := su.yR_eq.symm
-    have hsel1 : 0 < (su.ext.sel ⟨1, by omega⟩).1 := by
-      have h01 : su.ext.sel ⟨0, by omega⟩ < su.ext.sel ⟨1, by omega⟩ :=
-        su.ext.hsel_mono (Fin.mk_lt_mk.mpr (by omega))
+    have hsel1 : 0 < (su.ext.sel ⟨1, by wr_omega⟩).1 := by
+      have h01 : su.ext.sel ⟨0, by wr_omega⟩ < su.ext.sel ⟨1, by wr_omega⟩ :=
+        su.ext.hsel_mono (Fin.mk_lt_mk.mpr (by wr_omega))
       exact Nat.lt_of_le_of_lt (Nat.zero_le _) h01
     have hx0_mem_rad : (letterCrossCropDet idx).x0 ∈
         (idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) ⟨0, hr0⟩)).verts :=
       hx0_eq ▸ List.getElem_mem _
     have hx1_mem_rad : x1 ∈ (idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩)
-        (su.ext.sel ⟨1, by omega⟩))).verts := List.getElem_mem _
+        (su.ext.sel ⟨1, by wr_omega⟩))).verts := List.getElem_mem _
     have hyR_mem_rad : yR ∈ (idx.P (letterBlkY (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩)
-        (su.ext.sel ⟨8 * idx.n - 2, by omega⟩))).verts := List.getElem_mem _
+        (su.ext.sel ⟨8 * idx.n - 2, by wr_omega⟩))).verts := List.getElem_mem _
     have hLg1 : su.Lg.idxOf (letterCrossCropDet idx).x0 < su.Lg.idxOf x1 :=
-      su.Lg_lt (t := 0) (t' := (su.ext.sel ⟨1, by omega⟩).1) (by omega) (by omega) hsel1
+      su.Lg_lt (t := 0) (t' := (su.ext.sel ⟨1, by wr_omega⟩).1) (by wr_omega) (by wr_omega) hsel1
         (by rw [letterAllRad_X (i := ⟨0, hr0⟩)]; exact hx0_mem_rad) hx0_C
-        (by rw [letterAllRad_X (i := su.ext.sel ⟨1, by omega⟩)]; exact hx1_mem_rad)
+        (by rw [letterAllRad_X (i := su.ext.sel ⟨1, by wr_omega⟩)]; exact hx1_mem_rad)
         (su.pre_C (su.cX_Ω _))
     have hLg2 : su.Lg.idxOf x1 < su.Lg.idxOf yR :=
-      su.Lg_lt (t := (su.ext.sel ⟨1, by omega⟩).1)
-        (t' := idx.r + 0 + (su.ext.sel ⟨8 * idx.n - 2, by omega⟩).1) (by omega) (by omega)
-        (by omega)
-        (by rw [letterAllRad_X (i := su.ext.sel ⟨1, by omega⟩)]; exact hx1_mem_rad)
+      su.Lg_lt (t := (su.ext.sel ⟨1, by wr_omega⟩).1)
+        (t' := idx.r + 0 + (su.ext.sel ⟨8 * idx.n - 2, by wr_omega⟩).1) (by wr_omega) (by wr_omega)
+        (by wr_omega)
+        (by rw [letterAllRad_X (i := su.ext.sel ⟨1, by wr_omega⟩)]; exact hx1_mem_rad)
         (su.pre_C (su.cX_Ω _))
-        (by rw [letterAllRad_Y (i := su.ext.sel ⟨8 * idx.n - 2, by omega⟩)]; exact hyR_mem_rad)
+        (by rw [letterAllRad_Y (i := su.ext.sel ⟨8 * idx.n - 2, by wr_omega⟩)]; exact hyR_mem_rad)
         (su.pre_C (su.cY_Ω _))
     have hcyc : CyclicSublist su.Ωc su.Lg :=
       (su.ext.rc.hΩ_cyc.to_rotate su.ext.rot_g).rotate su.prep.shift
@@ -715,14 +715,14 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       rw [CyclicSublist.cyclicBetween_iff su.Lg_nodup hcyc hx1_Ωc hyR_Ωc hx0_Ωc]
       unfold CyclicBetween
       rw [ite_eq_left hLg2]
-      omega
+      wr_omega
     have hΩc_split : su.Ωc = (su.Xb ++ su.prep.inG1 ++ su.Yb) ++ su.prep.inG2 := su.Ωc_eq
     have hx0_ne_x1 : (letterCrossCropDet idx).x0 ≠ x1 := fun h =>
-      Set.disjoint_left.mp (su.disj_XX (i := ⟨0, hr0⟩) (j := su.ext.sel ⟨1, by omega⟩)
-        (fun he => by have := congrArg Fin.val he; dsimp at this; omega))
+      Set.disjoint_left.mp (su.disj_XX (i := ⟨0, hr0⟩) (j := su.ext.sel ⟨1, by wr_omega⟩)
+        (fun he => by have := congrArg Fin.val he; dsimp at this; wr_omega))
         hx0_mem_rad (h ▸ hx1_mem_rad)
     have hx0_ne_yR : (letterCrossCropDet idx).x0 ≠ yR := fun h =>
-      Set.disjoint_left.mp (su.disj_XY ⟨0, hr0⟩ (su.ext.sel ⟨8 * idx.n - 2, by omega⟩))
+      Set.disjoint_left.mp (su.disj_XY ⟨0, hr0⟩ (su.ext.sel ⟨8 * idx.n - 2, by wr_omega⟩))
         hx0_mem_rad (h ▸ hyR_mem_rad)
     have hidx_x1 : su.Ωc.idxOf x1 = 0 := by
       have : su.Ωc = x1 :: (su.inX' ++ [su.ext.rc.emb.vEmb su.prep.rect.xR] ++
@@ -737,7 +737,7 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
           (su.Xb ++ su.prep.inG1 ++ [su.ext.rc.emb.vEmb su.prep.rect.y1] ++
             su.prep.rect.inY.reverse.map su.ext.rc.emb.vEmb) ++ [yR] := by
         rw [hyR_last]; simp [List.append_assoc]
-      set pre := su.Xb ++ su.prep.inG1 ++ [su.ext.rc.emb.vEmb su.prep.rect.y1] ++
+      wr_set pre := su.Xb ++ su.prep.inG1 ++ [su.ext.rc.emb.vEmb su.prep.rect.y1] ++
         su.prep.rect.inY.reverse.map su.ext.rc.emb.vEmb
       have hΩc_yR : su.Ωc = pre ++ (yR :: su.prep.inG2) := by
         rw [su.Ωc_eq, hpre_eq]; simp [List.append_assoc]
@@ -750,17 +750,17 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
       rw [hget] at h1
       have hlen : (su.Xb ++ su.prep.inG1 ++ su.Yb).length = pre.length + 1 := by
         rw [hpre_eq]; simp
-      omega
+      wr_omega
     have hx1_lt_yR : su.Ωc.idxOf x1 < su.Ωc.idxOf yR := by
       rw [hidx_x1, hidx_yR]
       have : 2 ≤ su.Xb.length := by simp [LetterCrossSetup.Xb]
       have : 2 ≤ su.Yb.length := by simp [LetterCrossSetup.Yb]
-      simp only [List.length_append]; omega
+      simp only [List.length_append]; wr_omega
     unfold CyclicBetween at hnot_cb
     rw [ite_eq_left hx1_lt_yR] at hnot_cb
     have hx0_pos : 0 < su.Ωc.idxOf (letterCrossCropDet idx).x0 := by
       by_contra h0
-      have h0' : su.Ωc.idxOf (letterCrossCropDet idx).x0 = 0 := by omega
+      have h0' : su.Ωc.idxOf (letterCrossCropDet idx).x0 = 0 := by wr_omega
       have hget0 := List.getElem_idxOf (List.idxOf_lt_length_of_mem hx0_Ωc)
       have hget1 := List.getElem_idxOf (List.idxOf_lt_length_of_mem hx1_Ωc)
       exact hx0_ne_x1 (by rw [← hget0, ← hget1]; congr 1; exact h0'.trans hidx_x1.symm)
@@ -769,13 +769,13 @@ theorem letterCrossCycles_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 <
         have h1 := List.getElem_idxOf (List.idxOf_lt_length_of_mem hx0_Ωc)
         have h2 := List.getElem_idxOf (List.idxOf_lt_length_of_mem hyR_Ωc)
         exact hx0_ne_yR (by rw [← h1, ← h2]; congr 1)
-      omega
+      wr_omega
     rw [hΩc_split, List.mem_append] at hx0_Ωc
     rcases hx0_Ωc with hpre | hin2
     · have hlt_pre : su.Ωc.idxOf (letterCrossCropDet idx).x0 < (su.Xb ++ su.prep.inG1 ++ su.Yb).length := by
         rw [hΩc_split, List.idxOf_append_of_mem hpre]
         exact List.idxOf_lt_length_of_mem hpre
-      omega
+      wr_omega
     · exact hin2
   -- 2. Invoke the FVar-parameterized front-end lemma.
   obtain ⟨hXb, hYb, hinG1, hinG2, hΩc, hΛ, hfa, hW1, hW2, hS1, hS2, hD_len, hD⟩ :=

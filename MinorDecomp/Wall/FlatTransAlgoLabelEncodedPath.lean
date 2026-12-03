@@ -69,7 +69,7 @@ theorem flatLabelEncodedPath_meets {w : ℕ} {p : Program} {f headerP labelP : �
   have hidx : ∀ t < bounds.2.2.2 - bounds.1,
       P.verts.getD (bounds.1 + t) 0 < initial.length := by
     intro t ht
-    have hj : bounds.1 + t < P.verts.length := by omega
+    have hj : bounds.1 + t < P.verts.length := by wr_omega
     rw [List.getD_eq_getElem _ _ hj]
     exact hverts _ (List.getElem_mem hj)
   sep_step from P

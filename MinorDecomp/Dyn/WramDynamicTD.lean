@@ -39,7 +39,7 @@ section WramDynTDHelpers
 
 private lemma block_pop_one_dt (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -62,21 +62,21 @@ private lemma block_pop_one_dt (p k : ℕ) (h : 0 < k) :
 def heapDep (i : ℕ) : ℕ :=
   if h : i = 0 then 0 else heapDep ((i - 1) / 2) + 1
 termination_by i
-decreasing_by omega
+decreasing_by wr_omega
 
 lemma heapDep_zero : heapDep 0 = 0 := by rw [heapDep]; simp
 
 lemma heapDep_succ (i : ℕ) (hi : 0 < i) : heapDep i = heapDep ((i - 1) / 2) + 1 := by
-  rw [heapDep]; simp [show i ≠ 0 by omega]
+  rw [heapDep]; simp [show i ≠ 0 by wr_omega]
 
 lemma heapDep_eq_log (i : ℕ) : heapDep i = Nat.log 2 (i + 1) := by
   induction i using Nat.strongRecOn with
   | ind i ih =>
     by_cases h0 : i = 0
     · subst h0; simp [heapDep_zero]
-    · rw [heapDep_succ i (by omega), ih ((i - 1) / 2) (by omega)]
-      have hdiv : (i + 1) / 2 = (i - 1) / 2 + 1 := by omega
-      rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ i + 1), hdiv]
+    · rw [heapDep_succ i (by wr_omega), ih ((i - 1) / 2) (by wr_omega)]
+      have hdiv : (i + 1) / 2 = (i - 1) / 2 + 1 := by wr_omega
+      rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by wr_omega : 2 ≤ i + 1), hdiv]
 
 /-- Height of node `i` in the 0-indexed complete binary heap on `m` nodes. -/
 def heapHeight (m i : ℕ) : ℕ :=
@@ -85,7 +85,7 @@ def heapHeight (m i : ℕ) : ℕ :=
             (if 2 * i + 2 < m then heapHeight m (2 * i + 2) else 0)
   else 0
 termination_by m - i
-decreasing_by all_goals omega
+decreasing_by all_goals wr_omega
 
 /-- Subtree size of node `i` in the 0-indexed complete binary heap on `m` nodes. -/
 def heapSize (m i : ℕ) : ℕ :=
@@ -94,7 +94,7 @@ def heapSize (m i : ℕ) : ℕ :=
       + (if 2 * i + 2 < m then heapSize m (2 * i + 2) else 0)
   else 0
 termination_by m - i
-decreasing_by all_goals omega
+decreasing_by all_goals wr_omega
 
 /-- Subtree component size of node `i` in the singleton heap tree (`n = 0` gives 0, `n > 0` gives `heapSize`). -/
 def heapCmp (n m i : ℕ) : ℕ :=
@@ -107,7 +107,7 @@ def heapNodes (m i : ℕ) : Finset ℕ :=
               (if 2 * i + 2 < m then heapNodes m (2 * i + 2) else ∅))
   else ∅
 termination_by m - i
-decreasing_by all_goals omega
+decreasing_by all_goals wr_omega
 
 lemma heapNodes_subset_range (m i : ℕ) : heapNodes m i ⊆ Finset.range m := by
   induction d : m - i using Nat.strongRecOn generalizing i with
@@ -121,11 +121,11 @@ lemma heapNodes_subset_range (m i : ℕ) : heapNodes m i ⊆ Finset.range m := b
       · rcases Finset.mem_union.mp hx' with hl | hr
         · by_cases h2 : 2 * i + 1 < m
           · simp only [h2, ↓reduceIte] at hl
-            exact ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl hl
+            exact ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl hl
           · simp only [h2, ↓reduceIte] at hl; exact absurd hl (Finset.notMem_empty _)
         · by_cases h3 : 2 * i + 2 < m
           · simp only [h3, ↓reduceIte] at hr
-            exact ih (m - (2 * i + 2)) (by omega) (2 * i + 2) rfl hr
+            exact ih (m - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl hr
           · simp only [h3, ↓reduceIte] at hr; exact absurd hr (Finset.notMem_empty _)
     · simp only [h1, ↓reduceDIte]; exact Finset.empty_subset _
 
@@ -140,11 +140,11 @@ lemma heapNodes_ge (m i : ℕ) : ∀ x ∈ heapNodes m i, i ≤ x := by
       · rcases Finset.mem_union.mp hx' with hl | hr
         · by_cases h2 : 2 * i + 1 < m
           · simp only [h2, ↓reduceIte] at hl
-            have := ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl x hl; omega
+            have := ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl x hl; wr_omega
           · simp only [h2, ↓reduceIte] at hl; exact absurd hl (Finset.notMem_empty _)
         · by_cases h3 : 2 * i + 2 < m
           · simp only [h3, ↓reduceIte] at hr
-            have := ih (m - (2 * i + 2)) (by omega) (2 * i + 2) rfl x hr; omega
+            have := ih (m - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl x hr; wr_omega
           · simp only [h3, ↓reduceIte] at hr; exact absurd hr (Finset.notMem_empty _)
     · simp only [h1, ↓reduceDIte] at hx; exact absurd hx (Finset.notMem_empty _)
 
@@ -163,24 +163,24 @@ lemma heapNodes_child_disj (m i : ℕ) :
         · rcases Finset.mem_union.mp hx' with hl | hr
           · by_cases h2 : 2 * j + 1 < m
             · simp only [h2, ↓reduceIte] at hl
-              obtain ⟨k, hk⟩ := ih (m - (2 * j + 1)) (by omega) (2 * j + 1) rfl x hl
+              obtain ⟨k, hk⟩ := ih (m - (2 * j + 1)) (by wr_omega) (2 * j + 1) rfl x hl
               refine ⟨k + 1, ?_⟩
-              rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; omega
+              rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; wr_omega
             · simp only [h2, ↓reduceIte] at hl; exact absurd hl (Finset.notMem_empty _)
           · by_cases h3 : 2 * j + 2 < m
             · simp only [h3, ↓reduceIte] at hr
-              obtain ⟨k, hk⟩ := ih (m - (2 * j + 2)) (by omega) (2 * j + 2) rfl x hr
+              obtain ⟨k, hk⟩ := ih (m - (2 * j + 2)) (by wr_omega) (2 * j + 2) rfl x hr
               refine ⟨k + 1, ?_⟩
-              rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; omega
+              rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; wr_omega
             · simp only [h3, ↓reduceIte] at hr; exact absurd hr (Finset.notMem_empty _)
       · simp only [h1, ↓reduceDIte] at hx; exact absurd hx (Finset.notMem_empty _)
   intro x hx1 hx2
   obtain ⟨k1, hk1⟩ := hpref m (2 * i + 1) x hx1
   obtain ⟨k2, hk2⟩ := hpref m (2 * i + 2) x hx2
   have hlog1 : Nat.log 2 (2 * i + 2) = Nat.log 2 (2 * i + 3) := by
-    rw [Nat.log_of_one_lt_of_le (by decide) (by omega : 2 ≤ 2 * i + 2),
-        Nat.log_of_one_lt_of_le (by decide) (by omega : 2 ≤ 2 * i + 3)]
-    have hdiv : (2 * i + 2) / 2 = (2 * i + 3) / 2 := by omega
+    rw [Nat.log_of_one_lt_of_le (by decide) (by wr_omega : 2 ≤ 2 * i + 2),
+        Nat.log_of_one_lt_of_le (by decide) (by wr_omega : 2 ≤ 2 * i + 3)]
+    have hdiv : (2 * i + 2) / 2 = (2 * i + 3) / 2 := by wr_omega
     rw [hdiv]
   have hlog_div : ∀ a k, 0 < a / 2 ^ k → Nat.log 2 (a / 2 ^ k) + k = Nat.log 2 a := by
     intro a k; induction k with
@@ -188,39 +188,39 @@ lemma heapNodes_child_disj (m i : ℕ) :
     | succ k ihk =>
       intro hpos
       rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul] at hpos ⊢
-      have hge2 : 2 ≤ a / 2 ^ k := by omega
-      have h1 := ihk (by omega)
+      have hge2 : 2 ≤ a / 2 ^ k := by wr_omega
+      have h1 := ihk (by wr_omega)
       have h2 := Nat.log_of_one_lt_of_le (by decide : 1 < 2) hge2
-      omega
-  have hl1 := hlog_div (x + 1) k1 (by omega)
-  have hl2 := hlog_div (x + 1) k2 (by omega)
-  have h21 : 2 * i + 1 + 1 = 2 * i + 2 := by omega
-  have h22 : 2 * i + 2 + 1 = 2 * i + 3 := by omega
+      wr_omega
+  have hl1 := hlog_div (x + 1) k1 (by wr_omega)
+  have hl2 := hlog_div (x + 1) k2 (by wr_omega)
+  have h21 : 2 * i + 1 + 1 = 2 * i + 2 := by wr_omega
+  have h22 : 2 * i + 2 + 1 = 2 * i + 3 := by wr_omega
   rw [hk1, h21] at hl1; rw [hk2, h22] at hl2
-  have hk_eq : k1 = k2 := by omega
+  have hk_eq : k1 = k2 := by wr_omega
   subst k1
   have : 2 * i + 1 + 1 = 2 * i + 2 + 1 := hk1.symm.trans hk2
-  omega
+  wr_omega
 
 lemma heapSize_eq_card (m i : ℕ) : heapSize m i = (heapNodes m i).card := by
   induction d : m - i using Nat.strongRecOn generalizing i with
   | ind d ih =>
     rw [heapSize, heapNodes]
     split_ifs with h1 h2 h3
-    · have hl := ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl
-      have hr := ih (m - (2 * i + 2)) (by omega) (2 * i + 2) rfl
+    · have hl := ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl
+      have hr := ih (m - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl
       have hnot_i : i ∉ heapNodes m (2 * i + 1) ∪ heapNodes m (2 * i + 2) := by
         intro hm; rcases Finset.mem_union.mp hm with h | h
-        · have := heapNodes_ge m (2 * i + 1) i h; omega
-        · have := heapNodes_ge m (2 * i + 2) i h; omega
+        · have := heapNodes_ge m (2 * i + 1) i h; wr_omega
+        · have := heapNodes_ge m (2 * i + 2) i h; wr_omega
       have hdisj : Disjoint (heapNodes m (2 * i + 1)) (heapNodes m (2 * i + 2)) :=
         Finset.disjoint_left.mpr (heapNodes_child_disj m i)
-      rw [Finset.card_insert_of_notMem hnot_i, Finset.card_union_of_disjoint hdisj, hl, hr]; omega
-    · have hl := ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl
+      rw [Finset.card_insert_of_notMem hnot_i, Finset.card_union_of_disjoint hdisj, hl, hr]; wr_omega
+    · have hl := ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl
       have hnot_i : i ∉ heapNodes m (2 * i + 1) := fun h => by
-        have := heapNodes_ge m (2 * i + 1) i h; omega
-      rw [Finset.union_empty, Finset.card_insert_of_notMem hnot_i, hl]; omega
-    · omega
+        have := heapNodes_ge m (2 * i + 1) i h; wr_omega
+      rw [Finset.union_empty, Finset.card_insert_of_notMem hnot_i, hl]; wr_omega
+    · wr_omega
     · simp
     · simp
 
@@ -229,12 +229,12 @@ lemma heapHeight_le_size (m i : ℕ) : heapHeight m i ≤ heapSize m i := by
   | ind d ih =>
     rw [heapHeight, heapSize]
     split_ifs with h1 h2 h3
-    · have hl := ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl
-      have hr := ih (m - (2 * i + 2)) (by omega) (2 * i + 2) rfl; omega
-    · have hl := ih (m - (2 * i + 1)) (by omega) (2 * i + 1) rfl; omega
-    · omega
-    · omega
-    · omega
+    · have hl := ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl
+      have hr := ih (m - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl; wr_omega
+    · have hl := ih (m - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl; wr_omega
+    · wr_omega
+    · wr_omega
+    · wr_omega
 
 lemma heapSize_le_m (m i : ℕ) : heapSize m i ≤ m := by
   rw [heapSize_eq_card]
@@ -254,8 +254,8 @@ theorem sharedBag_iff_mem_deeper_top {V : Type*} [Fintype V] [DecidableEq V]
       (if D.tree.depth (D.topNode hD hu) < D.tree.depth (D.topNode hD hv)
        then u ∈ D.bag (D.topNode hD hv)
        else v ∈ D.bag (D.topNode hD hu)) := by
-  set tu := D.topNode hD hu
-  set tv := D.topNode hD hv
+  wr_set tu := D.topNode hD hu
+  wr_set tv := D.topNode hD hv
   constructor
   · rintro ⟨t, hut, hvt⟩
     have hatu : D.tree.Ancestor tu t := D.topNode_ancestor_of_mem_bag hD hu hut
@@ -265,13 +265,13 @@ theorem sharedBag_iff_mem_deeper_top {V : Type*} [Fintype V] [DecidableEq V]
       have huv_anc : D.tree.Ancestor tu tv := by
         rcases D.tree.ancestor_total hatu hatv with h1 | h2
         · exact h1
-        · have := D.tree.depth_le_of_ancestor h2; omega
+        · have := D.tree.depth_le_of_ancestor h2; wr_omega
       exact D.mem_bag_of_ancestor_of_mem_bag hD hu huv_anc hatv hut
     · -- `depth tv ≤ depth tu`, so `tv` is an ancestor of `tu`!
       have hvu_anc : D.tree.Ancestor tv tu := by
         rcases D.tree.ancestor_total hatu hatv with h1 | h2
         · have hd := D.tree.depth_le_of_ancestor h1
-          have heq := D.tree.eq_of_ancestor_of_depth_eq h1 (by omega)
+          have heq := D.tree.eq_of_ancestor_of_depth_eq h1 (by wr_omega)
           rw [heq]; exact D.tree.ancestor_refl _
         · exact h2
       exact D.mem_bag_of_ancestor_of_mem_bag hD hv hvu_anc hatu hvt
@@ -297,14 +297,14 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
   have hj_lt : j < vs.length := List.idxOf_lt_length_iff.mpr ((Finset.mem_sort _).mpr hv)
   have hi_get : vs[i]'hi_lt = u := List.getElem_idxOf hi_lt
   have hj_get : vs[j]'hj_lt = v := List.getElem_idxOf hj_lt
-  have hB_pos : 0 < B := by omega
+  have hB_pos : 0 < B := by wr_omega
   have hnd : vs.Nodup := Finset.sort_nodup (r := (· ≤ ·)) _
   apply List.ext_getElem
   · simp [clearSymAdj, encodeClAdj_length]
   · intro idx h1 h2
     have hidx : idx < B * B := by simpa [encodeClAdj_length] using h2
-    set r := idx / B
-    set c := idx % B
+    wr_set r := idx / B
+    wr_set c := idx % B
     have hr : r < B := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hidx)
     have hc : c < B := Nat.mod_lt idx hB_pos
     have hidx_eq : r * B + c = idx := by
@@ -316,20 +316,20 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
       rw [← List.getD_eq_getElem _ 0 h2, ← hidx_eq, encodeClAdj_getD hr hc]
       by_cases hr_c : r < H.verts.card
       · by_cases hc_c : c < H.verts.card
-        · have hr_v : r < vs.length := by omega
-          have hc_v : c < vs.length := by omega
+        · have hr_v : r < vs.length := by wr_omega
+          have hc_v : c < vs.length := by wr_omega
           have hgr : vs.getD r 0 = vs[r]'hr_v := List.getD_eq_getElem _ _ hr_v
           have hgc : vs.getD c 0 = vs[c]'hc_v := List.getD_eq_getElem _ _ hc_v
           change (match vs[r]?, vs[c]? with
             | some a, some b => if (⟨H.verts, H.edges.erase s(u, v)⟩ : FinGraph).toSimpleGraph.Adj a b then 1 else 0
             | _, _ => 0) = _
           simp only [List.getElem?_eq_getElem hr_v, List.getElem?_eq_getElem hc_v, hgr, hgc, hr_c, hc_c, true_and]
-        · have hc_ge : vs.length ≤ c := by omega
+        · have hc_ge : vs.length ≤ c := by wr_omega
           change (match vs[r]?, vs[c]? with
             | some a, some b => if (⟨H.verts, H.edges.erase s(u, v)⟩ : FinGraph).toSimpleGraph.Adj a b then 1 else 0
             | _, _ => 0) = _
           rw [List.getElem?_eq_none hc_ge]; cases vs[r]? <;> simp [hc_c]
-      · have hr_ge : vs.length ≤ r := by omega
+      · have hr_ge : vs.length ≤ r := by wr_omega
         change (match vs[r]?, vs[c]? with
           | some a, some b => if (⟨H.verts, H.edges.erase s(u, v)⟩ : FinGraph).toSimpleGraph.Adj a b then 1 else 0
           | _, _ => 0) = _
@@ -340,20 +340,20 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
       rw [← List.getD_eq_getElem _ 0 (by rw [encodeClAdj_length]; exact hidx), ← hidx_eq, encodeClAdj_getD hr hc]
       by_cases hr_c : r < H.verts.card
       · by_cases hc_c : c < H.verts.card
-        · have hr_v : r < vs.length := by omega
-          have hc_v : c < vs.length := by omega
+        · have hr_v : r < vs.length := by wr_omega
+          have hc_v : c < vs.length := by wr_omega
           have hgr : vs.getD r 0 = vs[r]'hr_v := List.getD_eq_getElem _ _ hr_v
           have hgc : vs.getD c 0 = vs[c]'hc_v := List.getD_eq_getElem _ _ hc_v
           change (match vs[r]?, vs[c]? with
             | some a, some b => if H.toSimpleGraph.Adj a b then 1 else 0
             | _, _ => 0) = _
           simp only [List.getElem?_eq_getElem hr_v, List.getElem?_eq_getElem hc_v, hgr, hgc, hr_c, hc_c, true_and]
-        · have hc_ge : vs.length ≤ c := by omega
+        · have hc_ge : vs.length ≤ c := by wr_omega
           change (match vs[r]?, vs[c]? with
             | some a, some b => if H.toSimpleGraph.Adj a b then 1 else 0
             | _, _ => 0) = _
           rw [List.getElem?_eq_none hc_ge]; cases vs[r]? <;> simp [hc_c]
-      · have hr_ge : vs.length ≤ r := by omega
+      · have hr_ge : vs.length ≤ r := by wr_omega
         change (match vs[r]?, vs[c]? with
           | some a, some b => if H.toSimpleGraph.Adj a b then 1 else 0
           | _, _ => 0) = _
@@ -363,11 +363,11 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
     by_cases h_ji : j * B + i = idx
     · have hrj : r = j := by
         have := congrArg (· / B) h_ji
-        rw [Nat.mul_comm j B, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by omega : i < B), Nat.add_zero] at this
+        rw [Nat.mul_comm j B, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by wr_omega : i < B), Nat.add_zero] at this
         exact this.symm
       have hci : c = i := by
         have := congrArg (· % B) h_ji
-        rw [Nat.mul_comm j B, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega : i < B)] at this
+        rw [Nat.mul_comm j B, Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega : i < B)] at this
         exact this.symm
       rw [List.getElem_set]; simp only [h_ji, ↓reduceIte]
       have hv_r : vs.getD r 0 = v := by rw [hrj, List.getD_eq_getElem _ 0 hj_lt, hj_get]
@@ -378,11 +378,11 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
       by_cases h_ij : i * B + j = idx
       · have hri : r = i := by
           have := congrArg (· / B) h_ij
-          rw [Nat.mul_comm i B, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by omega : j < B), Nat.add_zero] at this
+          rw [Nat.mul_comm i B, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by wr_omega : j < B), Nat.add_zero] at this
           exact this.symm
         have hcj : c = j := by
           have := congrArg (· % B) h_ij
-          rw [Nat.mul_comm i B, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega : j < B)] at this
+          rw [Nat.mul_comm i B, Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega : j < B)] at this
           exact this.symm
         rw [List.getElem_set]; simp only [h_ij, ↓reduceIte]
         have hv_r : vs.getD r 0 = u := by rw [hri, List.getD_eq_getElem _ 0 hi_lt, hi_get]
@@ -391,8 +391,8 @@ lemma clearSymAdj_encodeClAdj {B : ℕ} {H : FinGraph} (_hcan : H.IsCanonical)
         simp [FinGraph.toSimpleGraph]
       · rw [List.getElem_set]; simp only [h_ij, ↓reduceIte, hget_lhs0]
         by_cases hrc : r < H.verts.card ∧ c < H.verts.card
-        · have hr_v : r < vs.length := by omega
-          have hc_v : c < vs.length := by omega
+        · have hr_v : r < vs.length := by wr_omega
+          have hc_v : c < vs.length := by wr_omega
           have hne_pair : s(vs.getD r 0, vs.getD c 0) ≠ s(u, v) := by
             intro heq
             rw [List.getD_eq_getElem _ 0 hr_v, List.getD_eq_getElem _ 0 hc_v] at heq
@@ -555,24 +555,24 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((tdInitEmptyTreeSpec ws).withCost fun (n, _, _) _ => 120 * n + 80) := by
   sep_enter ⟨n, cap, B⟩ with hB hcap hws
   sep_words
-  have hcap_pos : 0 < cap := by omega
+  have hcap_pos : 0 < cap := by wr_omega
   have hpPar_end : pPar + cap ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpLeft_end : pLeft + cap ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_2 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpRight_end : pRight + cap ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_3 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpBL_end : pBagLen + cap ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_4 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpBag_end : pBag + cap * B ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by simp; exact ⟨hcap_pos, by omega⟩))
+    have := hwords_5 (List.ne_nil_of_length_pos (by simp; exact ⟨hcap_pos, by wr_omega⟩))
     simpa using this
   have hpDep_end : pDep + cap ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_6 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpTop_end : 0 < n → pTop + n ≤ 2 ^ ws := fun hn => by
-    have := hwords_7 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_7 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   sep_step -- if n == 0
-  · have hn0 : n = 0 := by omega
+  · have hn0 : n = 0 := by wr_omega
     subst hn0
     sep_step -- mem[pPar + 0] := cap
     sep_step -- mem[pLeft + 0] := cap
@@ -585,21 +585,21 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         List.getElem_replicate, Nat.zero_max]
       by_cases hj0 : j = 0
       · subst hj0; simp
-      · simp [hj0, show ¬ j < 1 by omega, Ne.symm hj0])
+      · simp [hj0, show ¬ j < 1 by wr_omega, Ne.symm hj0])
     sep_apply (show Assn.list pLeft ((List.replicate cap 0).set 0 cap) = Assn.list pLeft (initLeftList cap 0) from by
       congr 1; apply List.ext_getElem (by simp [initLeftList])
       intro j hj1 hj2; simp only [initLeftList, List.getElem_map, List.getElem_range, List.getElem_set,
         List.getElem_replicate, Nat.zero_max]
       by_cases hj0 : j = 0
       · subst hj0; simp
-      · simp [hj0, show ¬ j < 1 by omega, Ne.symm hj0])
+      · simp [hj0, show ¬ j < 1 by wr_omega, Ne.symm hj0])
     sep_apply (show Assn.list pRight ((List.replicate cap 0).set 0 cap) = Assn.list pRight (initRightList cap 0) from by
       congr 1; apply List.ext_getElem (by simp [initRightList])
       intro j hj1 hj2; simp only [initRightList, List.getElem_map, List.getElem_range, List.getElem_set,
         List.getElem_replicate, Nat.zero_max]
       by_cases hj0 : j = 0
       · subst hj0; simp
-      · simp [hj0, show ¬ j < 1 by omega, Ne.symm hj0])
+      · simp [hj0, show ¬ j < 1 by wr_omega, Ne.symm hj0])
     sep_apply (show Assn.list pBagLen ((List.replicate cap 0).set 0 0) = Assn.list pBagLen (initBLList cap 0) from by
       congr 1; apply List.ext_getElem (by simp [initBLList])
       intro j hj1 hj2; simp [initBLList, List.getElem_set])
@@ -611,10 +611,10 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         List.getElem_replicate, Nat.zero_max]
       by_cases hj0 : j = 0
       · subst hj0; simp [heapDep_zero]
-      · simp [hj0, show ¬ j < 1 by omega, Ne.symm hj0])
+      · simp [hj0, show ¬ j < 1 by wr_omega, Ne.symm hj0])
     sep_step -- return 1
-  · have hn_pos : 0 < n := by omega
-    have hmax_n : max n 1 = n := by omega
+  · have hn_pos : 0 < n := by wr_omega
+    have hmax_n : max n 1 = n := by wr_omega
     sep_apply (show Assn.list pPar (List.replicate cap 0) = Assn.list pPar (initStepPar cap n 0) from by
       congr 1; apply List.ext_getElem (by simp [initStepPar])
       intro j hj1 hj2; simp [initStepPar])
@@ -653,10 +653,10 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
       from (0, 0, 0, 0, 0) with st
     · rcases st with ⟨k, p0, dp0, l0, r0⟩
       dsimp only at hinv hcond ⊢
-      have hk_lt : k < n := by omega
-      have hk_cap : k < cap := by omega
-      have hkB_lt : k * B < cap * B := Nat.mul_lt_mul_of_pos_right hk_cap (by omega)
-      have hpTop_k : pTop + k < 2 ^ ws := by have := hpTop_end hn_pos; omega
+      have hk_lt : k < n := by wr_omega
+      have hk_cap : k < cap := by wr_omega
+      have hkB_lt : k * B < cap * B := Nat.mul_lt_mul_of_pos_right hk_cap (by wr_omega)
+      have hpTop_k : pTop + k < 2 ^ ws := by have := hpTop_end hn_pos; wr_omega
       have hlen_par : (initStepPar cap n k).length = cap := by simp [initStepPar]
       have hlen_left : (initStepLeft cap n k).length = cap := by simp [initStepLeft]
       have hlen_right : (initStepRight cap n k).length = cap := by simp [initStepRight]
@@ -672,7 +672,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       have hdep_upd : (initStepDep cap k).set k (heapDep k) = initStepDep cap (k + 1) := by
         apply List.ext_getElem (by simp [initStepDep])
@@ -680,7 +680,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       have hleft_upd : (initStepLeft cap n k).set k (if 2 * k + 1 < n then 2 * k + 1 else cap) =
           initStepLeft cap n (k + 1) := by
@@ -689,7 +689,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       have hright_upd : (initStepRight cap n k).set k (if 2 * k + 2 < n then 2 * k + 2 else cap) =
           initStepRight cap n (k + 1) := by
@@ -698,7 +698,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       have hbl_upd : (initStepBL cap k).set k 1 = initStepBL cap (k + 1) := by
         apply List.ext_getElem (by simp [initStepBL])
@@ -706,21 +706,21 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       have hbag_upd : (initStepBag cap B k).set (k * B) k = initStepBag cap B (k + 1) := by
         apply List.ext_getElem (by simp [initStepBag])
         intro j hj1 hj2; simp only [initStepBag, List.getElem_set, List.getElem_map, List.getElem_range]
         by_cases hkj : k * B = j
         · subst hkj
-          simp only [↓reduceIte, Nat.mul_div_cancel k (by omega : 0 < B), Nat.mul_mod_left,
+          simp only [↓reduceIte, Nat.mul_div_cancel k (by wr_omega : 0 < B), Nat.mul_mod_left,
             Nat.lt_succ_self, and_self]
         · simp only [hkj, ↓reduceIte]
           by_cases hmod : j % B = 0
           · have hj_eq : j = (j / B) * B := by
               have := Nat.div_add_mod j B; rw [hmod, Nat.add_zero] at this; rw [Nat.mul_comm]; exact this.symm
             have hne_div : j / B ≠ k := fun h => hkj (by rw [← h]; exact hj_eq.symm)
-            have hiff : (j / B < k) ↔ (j / B < k + 1) := by omega
+            have hiff : (j / B < k) ↔ (j / B < k + 1) := by wr_omega
             simp [hmod, hiff]
           · simp [hmod]
       have htop_upd : (initStepTop n k).set k k = initStepTop n (k + 1) := by
@@ -729,10 +729,10 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_cases hkj : k = j
         · subst hkj; simp
         · simp only [hkj, ↓reduceIte]
-          have hiff : (j < k) ↔ (j < k + 1) := by omega
+          have hiff : (j < k) ↔ (j < k + 1) := by wr_omega
           simp [hiff]
       sep_step -- if i == 0
-      · have hk0 : k = 0 := by omega
+      · have hk0 : k = 0 := by wr_omega
         sep_step -- seq_assoc (2 stmts in if-then)
         sep_step -- mem[pPar + i] := cap
         sep_step -- mem[pDep + i] := 0
@@ -743,14 +743,14 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
           rw [show (0 : ℕ) = heapDep k by rw [hk0]; exact heapDep_zero.symm, hdep_upd])
         sep_step -- l := 2 * i + 1
         sep_step -- if l < n
-        · have hl_lt : 2 * k + 1 < n := by omega
+        · have hl_lt : 2 * k + 1 < n := by wr_omega
           sep_step -- mem[pLeft + i] := l
           sep_apply (show Assn.list pLeft ((initStepLeft cap n k).set k (2 * k + 1)) =
             Assn.list pLeft (initStepLeft cap n (k + 1)) from by
             rw [← hleft_upd]; simp [hl_lt])
           sep_step -- r := 2 * i + 2
           sep_step -- if r < n
-          · have hr_lt : 2 * k + 2 < n := by omega
+          · have hr_lt : 2 * k + 2 < n := by wr_omega
             sep_step -- mem[pRight + i] := r
             sep_apply (show Assn.list pRight ((initStepRight cap n k).set k (2 * k + 2)) =
               Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -762,7 +762,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_apply (show Assn.list pBag ((initStepBag cap B k).set (k * B) k) = Assn.list pBag (initStepBag cap B (k + 1)) from by rw [hbag_upd])
             sep_apply (show Assn.list pTop ((initStepTop n k).set k k) = Assn.list pTop (initStepTop n (k + 1)) from by rw [htop_upd])
             sep_step -- i := i + 1
-          · have hr_nlt : ¬ 2 * k + 2 < n := by omega
+          · have hr_nlt : ¬ 2 * k + 2 < n := by wr_omega
             sep_step -- mem[pRight + i] := cap
             sep_apply (show Assn.list pRight ((initStepRight cap n k).set k cap) =
               Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -774,14 +774,14 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_apply (show Assn.list pBag ((initStepBag cap B k).set (k * B) k) = Assn.list pBag (initStepBag cap B (k + 1)) from by rw [hbag_upd])
             sep_apply (show Assn.list pTop ((initStepTop n k).set k k) = Assn.list pTop (initStepTop n (k + 1)) from by rw [htop_upd])
             sep_step -- i := i + 1
-        · have hl_nlt : ¬ 2 * k + 1 < n := by omega
+        · have hl_nlt : ¬ 2 * k + 1 < n := by wr_omega
           sep_step -- mem[pLeft + i] := cap
           sep_apply (show Assn.list pLeft ((initStepLeft cap n k).set k cap) =
             Assn.list pLeft (initStepLeft cap n (k + 1)) from by
             rw [← hleft_upd]; simp [hl_nlt])
           sep_step -- r := 2 * i + 2
           sep_step -- if r < n (prunes impossible then-branch)
-          have hr_nlt : ¬ 2 * k + 2 < n := by omega
+          have hr_nlt : ¬ 2 * k + 2 < n := by wr_omega
           sep_step -- mem[pRight + i] := cap
           sep_apply (show Assn.list pRight ((initStepRight cap n k).set k cap) =
             Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -793,12 +793,12 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_apply (show Assn.list pBag ((initStepBag cap B k).set (k * B) k) = Assn.list pBag (initStepBag cap B (k + 1)) from by rw [hbag_upd])
           sep_apply (show Assn.list pTop ((initStepTop n k).set k k) = Assn.list pTop (initStepTop n (k + 1)) from by rw [htop_upd])
           sep_step -- i := i + 1
-      · have hk_pos : 0 < k := by omega
-        have hp_lt_k : (k - 1) / 2 < k := by omega
-        have hdp_val : (initStepDep cap k)[(k - 1) / 2]'(by rw [hlen_dep]; omega) = heapDep ((k - 1) / 2) := by
+      · have hk_pos : 0 < k := by wr_omega
+        have hp_lt_k : (k - 1) / 2 < k := by wr_omega
+        have hdp_val : (initStepDep cap k)[(k - 1) / 2]'(by rw [hlen_dep]; wr_omega) = heapDep ((k - 1) / 2) := by
           simp [initStepDep, hp_lt_k]
         have hdp_le : heapDep ((k - 1) / 2) ≤ cap := by
-          rw [heapDep_eq_log]; have := Nat.log_le_self 2 ((k - 1) / 2 + 1); omega
+          rw [heapDep_eq_log]; have := Nat.log_le_self 2 ((k - 1) / 2 + 1); wr_omega
         sep_step -- seq_assoc (4 stmts in else)
         sep_step -- p := (i - 1) / 2
         try subst p
@@ -810,20 +810,20 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- mem[pDep + i] := dp + 1
         sep_apply (show Assn.list pPar ((initStepPar cap n k).set k ((k - 1) / 2)) =
           Assn.list pPar (initStepPar cap n (k + 1)) from by
-          rw [hpar_upd _ (by simp [show k ≠ 0 by omega])])
-        sep_apply (show Assn.list pDep ((initStepDep cap k).set k ((initStepDep cap k)[(k - 1) / 2]'(by rw [hlen_dep]; omega) + 1)) =
+          rw [hpar_upd _ (by simp [show k ≠ 0 by wr_omega])])
+        sep_apply (show Assn.list pDep ((initStepDep cap k).set k ((initStepDep cap k)[(k - 1) / 2]'(by rw [hlen_dep]; wr_omega) + 1)) =
           Assn.list pDep (initStepDep cap (k + 1)) from by
           rw [hdp_val, ← heapDep_succ k hk_pos, hdep_upd])
         sep_step -- l := 2 * i + 1
         sep_step -- if l < n
-        · have hl_lt : 2 * k + 1 < n := by omega
+        · have hl_lt : 2 * k + 1 < n := by wr_omega
           sep_step -- mem[pLeft + i] := l
           sep_apply (show Assn.list pLeft ((initStepLeft cap n k).set k (2 * k + 1)) =
             Assn.list pLeft (initStepLeft cap n (k + 1)) from by
             rw [← hleft_upd]; simp [hl_lt])
           sep_step -- r := 2 * i + 2
           sep_step -- if r < n
-          · have hr_lt : 2 * k + 2 < n := by omega
+          · have hr_lt : 2 * k + 2 < n := by wr_omega
             sep_step -- mem[pRight + i] := r
             sep_apply (show Assn.list pRight ((initStepRight cap n k).set k (2 * k + 2)) =
               Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -835,7 +835,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_apply (show Assn.list pBag ((initStepBag cap B k).set (k * B) k) = Assn.list pBag (initStepBag cap B (k + 1)) from by rw [hbag_upd])
             sep_apply (show Assn.list pTop ((initStepTop n k).set k k) = Assn.list pTop (initStepTop n (k + 1)) from by rw [htop_upd])
             sep_step -- i := i + 1
-          · have hr_nlt : ¬ 2 * k + 2 < n := by omega
+          · have hr_nlt : ¬ 2 * k + 2 < n := by wr_omega
             sep_step -- mem[pRight + i] := cap
             sep_apply (show Assn.list pRight ((initStepRight cap n k).set k cap) =
               Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -847,14 +847,14 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
             sep_apply (show Assn.list pBag ((initStepBag cap B k).set (k * B) k) = Assn.list pBag (initStepBag cap B (k + 1)) from by rw [hbag_upd])
             sep_apply (show Assn.list pTop ((initStepTop n k).set k k) = Assn.list pTop (initStepTop n (k + 1)) from by rw [htop_upd])
             sep_step -- i := i + 1
-        · have hl_nlt : ¬ 2 * k + 1 < n := by omega
+        · have hl_nlt : ¬ 2 * k + 1 < n := by wr_omega
           sep_step -- mem[pLeft + i] := cap
           sep_apply (show Assn.list pLeft ((initStepLeft cap n k).set k cap) =
             Assn.list pLeft (initStepLeft cap n (k + 1)) from by
             rw [← hleft_upd]; simp [hl_nlt])
           sep_step -- r := 2 * i + 2
           sep_step -- if r < n (prunes impossible then-branch)
-          have hr_nlt : ¬ 2 * k + 2 < n := by omega
+          have hr_nlt : ¬ 2 * k + 2 < n := by wr_omega
           sep_step -- mem[pRight + i] := cap
           sep_apply (show Assn.list pRight ((initStepRight cap n k).set k cap) =
             Assn.list pRight (initStepRight cap n (k + 1)) from by
@@ -868,7 +868,7 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_step -- i := i + 1
     · rcases st with ⟨k, p0, dp0, l0, r0⟩
       dsimp only at hinv hcond ⊢
-      have hk_eq : k = n := by omega
+      have hk_eq : k = n := by wr_omega
       subst k
       sep_apply (show Assn.list pPar (initStepPar cap n n) = Assn.list pPar (initParList cap n) from by
         simp [initStepPar, initParList, hmax_n])
@@ -877,9 +877,9 @@ theorem tdInitEmptyTree_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_apply (show Assn.list pRight (initStepRight cap n n) = Assn.list pRight (initRightList cap n) from by
         simp [initStepRight, initRightList, hmax_n])
       sep_apply (show Assn.list pBagLen (initStepBL cap n) = Assn.list pBagLen (initBLList cap n) from by
-        simp [initStepBL, initBLList, show n ≠ 0 by omega])
+        simp [initStepBL, initBLList, show n ≠ 0 by wr_omega])
       sep_apply (show Assn.list pBag (initStepBag cap B n) = Assn.list pBag (initBagFlat cap B n) from by
-        simp [initStepBag, initBagFlat, show n ≠ 0 by omega])
+        simp [initStepBag, initBagFlat, show n ≠ 0 by wr_omega])
       sep_apply (show Assn.list pDep (initStepDep cap n) = Assn.list pDep (initDepList cap n) from by
         simp [initStepDep, initDepList, hmax_n])
       sep_apply (show Assn.list pTop (initStepTop n n) = Assn.list pTop (List.range n) from by
@@ -960,36 +960,36 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some tdInitEmptyStats) :
     Meets ws prog f ((tdInitEmptyStatsSpec ws).withCost fun (n, _) _ => 150 * max n 1 + 40) := by
   sep_enter ⟨n, cap⟩ with hm_cap hws
-  set m := max n 1
+  wr_set m := max n 1
   sep_words
   have hm_pos : 1 ≤ m := le_max_right n 1
   have hlen_l : (initLeftList cap n).length = cap := initLeftList_len cap n
   have hlen_r : (initRightList cap n).length = cap := initRightList_len cap n
   have hlen_bl : (initBLList cap n).length = cap := initBLList_len cap n
   have hpLeft_end : pLeft + cap ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hlen_l]; omega)); rw [hlen_l] at this; exact this
+    have := hwords (List.ne_nil_of_length_pos (by rw [hlen_l]; wr_omega)); rw [hlen_l] at this; exact this
   have hpRight_end : pRight + cap ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen_r]; omega)); rw [hlen_r] at this; exact this
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hlen_r]; wr_omega)); rw [hlen_r] at this; exact this
   have hpBL_end : pBagLen + cap ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hlen_bl]; omega)); rw [hlen_bl] at this; exact this
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hlen_bl]; wr_omega)); rw [hlen_bl] at this; exact this
   have hpH_end : pHeight + cap ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_4 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpS_end : pSize + cap ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_5 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   have hpC_end : pCmp + cap ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by simp; omega)); simpa using this
+    have := hwords_6 (List.ne_nil_of_length_pos (by simp; wr_omega)); simpa using this
   sep_apply (show Assn.list pHeight (List.replicate cap 0) = Assn.list pHeight (initStepHeight cap m m) from by
     congr 1; apply List.ext_getElem (by simp [initStepHeight])
     intro j hj1 hj2; simp only [initStepHeight, List.getElem_replicate, List.getElem_map, List.getElem_range]
-    simp [show ¬ (m ≤ j ∧ j < m) by omega])
+    simp [show ¬ (m ≤ j ∧ j < m) by wr_omega])
   sep_apply (show Assn.list pSize (List.replicate cap 0) = Assn.list pSize (initStepSize cap m m) from by
     congr 1; apply List.ext_getElem (by simp [initStepSize])
     intro j hj1 hj2; simp only [initStepSize, List.getElem_replicate, List.getElem_map, List.getElem_range]
-    simp [show ¬ (m ≤ j ∧ j < m) by omega])
+    simp [show ¬ (m ≤ j ∧ j < m) by wr_omega])
   sep_apply (show Assn.list pCmp (List.replicate cap 0) = Assn.list pCmp (initStepCmp cap n m m) from by
     congr 1; apply List.ext_getElem (by simp [initStepCmp])
     intro j hj1 hj2; simp only [initStepCmp, List.getElem_replicate, List.getElem_map, List.getElem_range]
-    simp [show ¬ (m ≤ j ∧ j < m) by omega])
+    simp [show ¬ (m ≤ j ∧ j < m) by wr_omega])
   sep_step -- i := m
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     let k := st.1
@@ -1009,24 +1009,24 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (m, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0) with st
   · rcases st with ⟨k, _, _, _, _, _, _, _, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    set idx := k - 1
-    have hidx_lt : idx < m := by omega
-    have hidx_cap : idx < cap := by omega
+    wr_set idx := k - 1
+    have hidx_lt : idx < m := by wr_omega
+    have hidx_cap : idx < cap := by wr_omega
     have hlen_sh : (initStepHeight cap m k).length = cap := by simp [initStepHeight]
     have hlen_ss : (initStepSize cap m k).length = cap := by simp [initStepSize]
     have hlen_sc : (initStepCmp cap n m k).length = cap := by simp [initStepCmp]
-    have hl_val : (initLeftList cap n)[idx]'(by simp [initLeftList]; omega) =
+    have hl_val : (initLeftList cap n)[idx]'(by simp [initLeftList]; wr_omega) =
         if 2 * idx + 1 < m then 2 * idx + 1 else cap := by
       simp only [initLeftList, List.getElem_map, List.getElem_range]; exact if_pos hidx_lt
-    have hr_val : (initRightList cap n)[idx]'(by simp [initRightList]; omega) =
+    have hr_val : (initRightList cap n)[idx]'(by simp [initRightList]; wr_omega) =
         if 2 * idx + 2 < m then 2 * idx + 2 else cap := by
       simp only [initRightList, List.getElem_map, List.getElem_range]; exact if_pos hidx_lt
-    have hbl_val : (initBLList cap n)[idx]'(by rw [initBLList_len]; omega) =
+    have hbl_val : (initBLList cap n)[idx]'(by rw [initBLList_len]; wr_omega) =
         if n = 0 then 0 else 1 := by
       unfold initBLList
       by_cases hn0 : n = 0
       · simp [hn0]
-      · simp [hn0, show idx < n by omega]
+      · simp [hn0, show idx < n by wr_omega]
     have hh_eq : heapHeight m idx =
         1 + max (if 2 * idx + 1 < m then heapHeight m (2 * idx + 1) else 0)
                 (if 2 * idx + 2 < m then heapHeight m (2 * idx + 2) else 0) := by
@@ -1049,7 +1049,7 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
       by_cases hji : idx = j
       · subst hji; simp [hidx_lt]
       · simp only [hji, ↓reduceIte]
-        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by omega
+        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by wr_omega
         simp [hiff]
     have hs_upd : (initStepSize cap m k).set idx (heapSize m idx) = initStepSize cap m idx := by
       apply List.ext_getElem (by simp [initStepSize])
@@ -1057,7 +1057,7 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
       by_cases hji : idx = j
       · subst hji; simp [hidx_lt]
       · simp only [hji, ↓reduceIte]
-        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by omega
+        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by wr_omega
         simp [hiff]
     have hc_upd : (initStepCmp cap n m k).set idx (heapCmp n m idx) = initStepCmp cap n m idx := by
       apply List.ext_getElem (by simp [initStepCmp])
@@ -1065,7 +1065,7 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
       by_cases hji : idx = j
       · subst hji; simp [hidx_lt]
       · simp only [hji, ↓reduceIte]
-        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by omega
+        have hiff : (k ≤ j ∧ j < m) ↔ (idx ≤ j ∧ j < m) := by wr_omega
         simp [hiff]
     sep_step -- i := i - 1
     sep_step -- l := mem[pLeft + i]
@@ -1077,7 +1077,7 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- lc := 0
     sep_step -- if l < cap
     · have hl_m : 2 * idx + 1 < m := by
-        by_contra hnot; simp only [hnot, ↓reduceIte] at hl'; omega
+        by_contra hnot; simp only [hnot, ↓reduceIte] at hl'; wr_omega
       have hl_eq : l = 2 * idx + 1 := by simp only [hl_m, ↓reduceIte] at hl'; exact hl'
       sep_step -- seq_assoc
       sep_step -- lh := mem[pHeight + l]
@@ -1087,24 +1087,24 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
       try subst ls
       sep_step -- lc := mem[pCmp + l]
       try subst lc
-      have hlh_val : (initStepHeight cap m k)[l]'(by rw [hlen_sh]; omega) = heapHeight m (2 * idx + 1) := by
+      have hlh_val : (initStepHeight cap m k)[l]'(by rw [hlen_sh]; wr_omega) = heapHeight m (2 * idx + 1) := by
         simp only [initStepHeight, List.getElem_map, List.getElem_range]
-        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by omega]
-      have hls_val : (initStepSize cap m k)[l]'(by rw [hlen_ss]; omega) = heapSize m (2 * idx + 1) := by
+        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by wr_omega]
+      have hls_val : (initStepSize cap m k)[l]'(by rw [hlen_ss]; wr_omega) = heapSize m (2 * idx + 1) := by
         simp only [initStepSize, List.getElem_map, List.getElem_range]
-        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by omega]
-      have hlc_val : (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) = heapCmp n m (2 * idx + 1) := by
+        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by wr_omega]
+      have hlc_val : (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) = heapCmp n m (2 * idx + 1) := by
         simp only [initStepCmp, List.getElem_map, List.getElem_range]
-        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by omega]
+        rw [hl_eq]; simp [hl_m, show k ≤ 2 * idx + 1 by wr_omega]
       have hlh_le : heapHeight m (2 * idx + 1) ≤ m := heapHeight_le_m _ _
       have hls_le : heapSize m (2 * idx + 1) ≤ m := heapSize_le_m _ _
-      have hlc_le : heapCmp n m (2 * idx + 1) ≤ m := by unfold heapCmp; split_ifs; omega; exact heapSize_le_m _ _
+      have hlc_le : heapCmp n m (2 * idx + 1) ≤ m := by unfold heapCmp; split_ifs; wr_omega; exact heapSize_le_m _ _
       sep_step -- rh := 0
       sep_step -- rs := 0
       sep_step -- rc := 0
       sep_step -- if r < cap
       · have hr_m : 2 * idx + 2 < m := by
-          by_contra hnot; simp only [hnot, ↓reduceIte] at hr'; omega
+          by_contra hnot; simp only [hnot, ↓reduceIte] at hr'; wr_omega
         have hr_eq : r = 2 * idx + 2 := by simp only [hr_m, ↓reduceIte] at hr'; exact hr'
         sep_step -- seq_assoc
         sep_step -- rh := mem[pHeight + r]
@@ -1114,18 +1114,18 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
         try subst rs
         sep_step -- rc := mem[pCmp + r]
         try subst rc
-        have hrh_val : (initStepHeight cap m k)[r]'(by rw [hlen_sh]; omega) = heapHeight m (2 * idx + 2) := by
+        have hrh_val : (initStepHeight cap m k)[r]'(by rw [hlen_sh]; wr_omega) = heapHeight m (2 * idx + 2) := by
           simp only [initStepHeight, List.getElem_map, List.getElem_range]
-          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by omega]
-        have hrs_val : (initStepSize cap m k)[r]'(by rw [hlen_ss]; omega) = heapSize m (2 * idx + 2) := by
+          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by wr_omega]
+        have hrs_val : (initStepSize cap m k)[r]'(by rw [hlen_ss]; wr_omega) = heapSize m (2 * idx + 2) := by
           simp only [initStepSize, List.getElem_map, List.getElem_range]
-          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by omega]
-        have hrc_val : (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; omega) = heapCmp n m (2 * idx + 2) := by
+          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by wr_omega]
+        have hrc_val : (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; wr_omega) = heapCmp n m (2 * idx + 2) := by
           simp only [initStepCmp, List.getElem_map, List.getElem_range]
-          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by omega]
+          rw [hr_eq]; simp [hr_m, show k ≤ 2 * idx + 2 by wr_omega]
         have hrh_le : heapHeight m (2 * idx + 2) ≤ m := heapHeight_le_m _ _
         have hrs_le : heapSize m (2 * idx + 2) ≤ m := heapSize_le_m _ _
-        have hrc_le : heapCmp n m (2 * idx + 2) ≤ m := by unfold heapCmp; split_ifs; omega; exact heapSize_le_m _ _
+        have hrc_le : heapCmp n m (2 * idx + 2) ≤ m := by unfold heapCmp; split_ifs; wr_omega; exact heapSize_le_m _ _
         have hh_both : heapHeight m idx = 1 + max (heapHeight m (2 * idx + 1)) (heapHeight m (2 * idx + 2)) := by
           rw [hh_eq]; simp [hl_m, hr_m]
         have hs_both : heapSize m idx = 1 + heapSize m (2 * idx + 1) + heapSize m (2 * idx + 2) := by
@@ -1133,14 +1133,14 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
         have hc_both : heapCmp n m idx = (if n = 0 then 0 else 1) + heapCmp n m (2 * idx + 1) + heapCmp n m (2 * idx + 2) := by
           rw [hc_eq]; simp [hl_m, hr_m]
         have h1ls_ws : 1 + heapSize m (2 * idx + 1) + heapSize m (2 * idx + 2) < 2 ^ ws := by
-          have := heapSize_le_m m idx; omega
+          have := heapSize_le_m m idx; wr_omega
         have hblc_ws : (if n = 0 then 0 else 1) + heapCmp n m (2 * idx + 1) + heapCmp n m (2 * idx + 2) < 2 ^ ws := by
-          have : heapCmp n m idx ≤ m := by unfold heapCmp; split_ifs; omega; exact heapSize_le_m _ _
-          omega
-        have hcmp_sum_ws : (initBLList cap n)[k - 1]'(by rw [hlen_bl]; omega) +
-            (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) +
-            (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; omega) < 2 ^ ws := by
-          change (initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + _ + _ < 2 ^ ws
+          have : heapCmp n m idx ≤ m := by unfold heapCmp; split_ifs; wr_omega; exact heapSize_le_m _ _
+          wr_omega
+        have hcmp_sum_ws : (initBLList cap n)[k - 1]'(by rw [hlen_bl]; wr_omega) +
+            (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) +
+            (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; wr_omega) < 2 ^ ws := by
+          change (initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + _ + _ < 2 ^ ws
           rw [hbl_val, hlc_val, hrc_val]; exact hblc_ws
         sep_step -- mh := lh
         try subst mh
@@ -1152,13 +1152,13 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_step -- mem[pHeight + i] := mh + 1
           sep_step -- mem[pSize + i] := 1 + ls + rs
           sep_step -- mem[pCmp + i] := bl + lc + rc
-          sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[r]'(by rw [hlen_sh]; omega) + 1)) =
+          sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[r]'(by rw [hlen_sh]; wr_omega) + 1)) =
             Assn.list pHeight (initStepHeight cap m idx) from by
-            rw [hrh_val, show heapHeight m (2 * idx + 2) + 1 = heapHeight m idx by omega, hh_upd])
-          sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; omega) + (initStepSize cap m k)[r]'(by rw [hlen_ss]; omega))) =
+            rw [hrh_val, show heapHeight m (2 * idx + 2) + 1 = heapHeight m idx by wr_omega, hh_upd])
+          sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; wr_omega) + (initStepSize cap m k)[r]'(by rw [hlen_ss]; wr_omega))) =
             Assn.list pSize (initStepSize cap m idx) from by
             rw [hls_val, hrs_val, ← hs_both, hs_upd])
-          sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) + (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; omega))) =
+          sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) + (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; wr_omega))) =
             Assn.list pCmp (initStepCmp cap n m idx) from by
             rw [hbl_val, hlc_val, hrc_val, ← hc_both, hc_upd])
           sep_step -- bl := 0
@@ -1168,25 +1168,25 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
           sep_step -- mem[pHeight + i] := mh + 1
           sep_step -- mem[pSize + i] := 1 + ls + rs
           sep_step -- mem[pCmp + i] := bl + lc + rc
-          sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[l]'(by rw [hlen_sh]; omega) + 1)) =
+          sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[l]'(by rw [hlen_sh]; wr_omega) + 1)) =
             Assn.list pHeight (initStepHeight cap m idx) from by
-            rw [hlh_val, show heapHeight m (2 * idx + 1) + 1 = heapHeight m idx by omega, hh_upd])
-          sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; omega) + (initStepSize cap m k)[r]'(by rw [hlen_ss]; omega))) =
+            rw [hlh_val, show heapHeight m (2 * idx + 1) + 1 = heapHeight m idx by wr_omega, hh_upd])
+          sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; wr_omega) + (initStepSize cap m k)[r]'(by rw [hlen_ss]; wr_omega))) =
             Assn.list pSize (initStepSize cap m idx) from by
             rw [hls_val, hrs_val, ← hs_both, hs_upd])
-          sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) + (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; omega))) =
+          sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) + (initStepCmp cap n m k)[r]'(by rw [hlen_sc]; wr_omega))) =
             Assn.list pCmp (initStepCmp cap n m idx) from by
             rw [hbl_val, hlc_val, hrc_val, ← hc_both, hc_upd])
           sep_step -- bl := 0
-      · have hr_nm : ¬ 2 * idx + 2 < m := fun h => by simp only [h, ↓reduceIte] at hr'; omega
+      · have hr_nm : ¬ 2 * idx + 2 < m := fun h => by simp only [h, ↓reduceIte] at hr'; wr_omega
         have hh_l : heapHeight m idx = 1 + heapHeight m (2 * idx + 1) := by rw [hh_eq]; simp [hl_m, hr_nm]
         have hs_l : heapSize m idx = 1 + heapSize m (2 * idx + 1) := by rw [hs_eq]; simp [hl_m, hr_nm]
         have hc_l : heapCmp n m idx = (if n = 0 then 0 else 1) + heapCmp n m (2 * idx + 1) := by rw [hc_eq]; simp [hl_m, hr_nm]
-        have hcmp_sum_ws : (initBLList cap n)[k - 1]'(by rw [hlen_bl]; omega) +
-            (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) + 0 < 2 ^ ws := by
-          change (initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + _ + 0 < 2 ^ ws
-          rw [hbl_val, hlc_val]; have : heapCmp n m idx ≤ m := by unfold heapCmp; split_ifs; omega; exact heapSize_le_m _ _
-          omega
+        have hcmp_sum_ws : (initBLList cap n)[k - 1]'(by rw [hlen_bl]; wr_omega) +
+            (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) + 0 < 2 ^ ws := by
+          change (initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + _ + 0 < 2 ^ ws
+          rw [hbl_val, hlc_val]; have : heapCmp n m idx ≤ m := by unfold heapCmp; split_ifs; wr_omega; exact heapSize_le_m _ _
+          wr_omega
         sep_step -- skip
         sep_step -- mh := lh
         try subst mh
@@ -1197,18 +1197,18 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- mem[pHeight + i] := mh + 1
         sep_step -- mem[pSize + i] := 1 + ls + rs
         sep_step -- mem[pCmp + i] := bl + lc + rc
-        sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[l]'(by rw [hlen_sh]; omega) + 1)) =
+        sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx ((initStepHeight cap m k)[l]'(by rw [hlen_sh]; wr_omega) + 1)) =
           Assn.list pHeight (initStepHeight cap m idx) from by
-          rw [hlh_val, show heapHeight m (2 * idx + 1) + 1 = heapHeight m idx by omega, hh_upd])
-        sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; omega) + 0)) =
+          rw [hlh_val, show heapHeight m (2 * idx + 1) + 1 = heapHeight m idx by wr_omega, hh_upd])
+        sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + (initStepSize cap m k)[l]'(by rw [hlen_ss]; wr_omega) + 0)) =
           Assn.list pSize (initStepSize cap m idx) from by
           rw [hls_val, Nat.add_zero, ← hs_l, hs_upd])
-        sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; omega) + 0)) =
+        sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + (initStepCmp cap n m k)[l]'(by rw [hlen_sc]; wr_omega) + 0)) =
           Assn.list pCmp (initStepCmp cap n m idx) from by
           rw [hbl_val, hlc_val, Nat.add_zero, ← hc_l, hc_upd])
         sep_step -- bl := 0
-    · have hl_nm : ¬ 2 * idx + 1 < m := fun h => by simp only [h, ↓reduceIte] at hl'; omega
-      have hr_nm : ¬ 2 * idx + 2 < m := by omega
+    · have hl_nm : ¬ 2 * idx + 1 < m := fun h => by simp only [h, ↓reduceIte] at hl'; wr_omega
+      have hr_nm : ¬ 2 * idx + 2 < m := by wr_omega
       have hh_0 : heapHeight m idx = 1 := by rw [hh_eq]; simp [hl_nm, hr_nm]
       have hs_0 : heapSize m idx = 1 := by rw [hs_eq]; simp [hl_nm, hr_nm]
       have hc_0 : heapCmp n m idx = if n = 0 then 0 else 1 := by rw [hc_eq]; simp [hl_nm, hr_nm]
@@ -1217,7 +1217,7 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- rs := 0
       sep_step -- rc := 0
       sep_step -- if r < cap
-      · exfalso; simp only [hr_nm, ↓reduceIte] at hr'; omega
+      · exfalso; simp only [hr_nm, ↓reduceIte] at hr'; wr_omega
       · sep_step -- skip
         sep_step -- mh := lh
         try subst mh
@@ -1230,17 +1230,17 @@ theorem tdInitEmptyStats_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- mem[pCmp + i] := bl + lc + rc
         sep_apply (show Assn.list pHeight ((initStepHeight cap m k).set idx (0 + 1)) =
           Assn.list pHeight (initStepHeight cap m idx) from by
-          rw [show (0 : ℕ) + 1 = heapHeight m idx by omega, hh_upd])
+          rw [show (0 : ℕ) + 1 = heapHeight m idx by wr_omega, hh_upd])
         sep_apply (show Assn.list pSize ((initStepSize cap m k).set idx (1 + 0 + 0)) =
           Assn.list pSize (initStepSize cap m idx) from by
-          rw [show (1 : ℕ) + 0 + 0 = heapSize m idx by omega, hs_upd])
-        sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; omega) + 0 + 0)) =
+          rw [show (1 : ℕ) + 0 + 0 = heapSize m idx by wr_omega, hs_upd])
+        sep_apply (show Assn.list pCmp ((initStepCmp cap n m k).set idx ((initBLList cap n)[idx]'(by rw [hlen_bl]; wr_omega) + 0 + 0)) =
           Assn.list pCmp (initStepCmp cap n m idx) from by
           rw [hbl_val, Nat.add_zero, ← hc_0, hc_upd])
         sep_step -- bl := 0
   · rcases st with ⟨k, _, _, _, _, _, _, _, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk0 : k = 0 := by omega
+    have hk0 : k = 0 := by wr_omega
     subst hk0
     sep_step -- return 0
 
@@ -1265,20 +1265,20 @@ lemma tdPathModel_congr (cap : ℕ) (parList depList : List ℕ)
     tdPathModel cap parList f1 cur = tdPathModel cap parList f2 cur := by
   induction f1 generalizing f2 cur with
   | zero =>
-    have hnot : ¬ cur < cap := fun h => by have := hf1 h; omega
+    have hnot : ¬ cur < cap := fun h => by have := hf1 h; wr_omega
     cases f2 <;> simp [tdPathModel, hnot]
   | succ f1 ih =>
     cases f2 with
     | zero =>
-      have hnot : ¬ cur < cap := fun h => by have := hf2 h; omega
+      have hnot : ¬ cur < cap := fun h => by have := hf2 h; wr_omega
       simp [tdPathModel, hnot]
     | succ f2 =>
       simp only [tdPathModel]
       split_ifs with hlt
       · congr 1
         refine ih (fun hp => ?_) (fun hp => ?_)
-        · have := hdec cur hlt hp; have := hf1 hlt; omega
-        · have := hdec cur hlt hp; have := hf2 hlt; omega
+        · have := hdec cur hlt hp; have := hf1 hlt; wr_omega
+        · have := hdec cur hlt hp; have := hf2 hlt; wr_omega
       · rfl
 
 /-- Walks `parent` pointers from `u` to root, storing `[u, parent u, ..., root]` in `pOut`. -/
@@ -1335,9 +1335,9 @@ theorem tdPathToRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initO : List ℕ, ⌜initO.length = d.capOut⌝ * Assn.list pOut initO from rfl)
   sep_words
   have hpPar_end : pPar + d.cap ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpOut_end : pOut + d.capOut ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pOut) h)
   sep_apply (show Assn.block pOut d.capOut = Assn.list pOut [] * Assn.block (pOut + ([] : List ℕ).length) (d.capOut - ([] : List ℕ).length) from by simp)
   sep_step -- cur := u
@@ -1357,20 +1357,20 @@ theorem tdPathToRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · rcases st with ⟨cur, acc⟩
     rw [TDPathInv_def] at hinv
     rcases hinv with ⟨hcur_le, hlen_le, hpath_eq⟩
-    have hcur_lt : cur < d.cap := by omega
+    have hcur_lt : cur < d.cap := by wr_omega
     simp only [hcur_lt, ↓reduceIte] at hlen_le hpath_eq ⊢
-    set rem := d.depList.getD cur 0 + 1
-    set nxt := d.parList.getD cur d.cap
+    wr_set rem := d.depList.getD cur 0 + 1
+    wr_set nxt := d.parList.getD cur d.cap
     have hnxt_le : nxt ≤ d.cap := hple cur hcur_lt
-    have hpar_get : d.parList[cur]'(by omega) = nxt := by
-      rw [← List.getD_eq_getElem _ d.cap (by omega)]
+    have hpar_get : d.parList[cur]'(by wr_omega) = nxt := by
+      rw [← List.getD_eq_getElem _ d.cap (by wr_omega)]
     have hnxt_rem : (if nxt < d.cap then d.depList.getD nxt 0 + 1 else 0) < d.depList.getD cur 0 + 1 := by
       split_ifs with hlt
       · have hlt' : d.parList.getD cur d.cap < d.cap := hlt
         have hdep_lt := hdec cur hcur_lt hlt'
-        change d.depList.getD nxt 0 < d.depList.getD cur 0 at hdep_lt; omega
-      · omega
-    sep_apply (block_pop_one_dt (pOut + acc.length) (d.capOut - acc.length) (by omega))
+        change d.depList.getD nxt 0 < d.depList.getD cur 0 at hdep_lt; wr_omega
+      · wr_omega
+    sep_apply (block_pop_one_dt (pOut + acc.length) (d.capOut - acc.length) (by wr_omega))
     sep_step -- mem[pOut + len] := cur
     sep_apply (show Assn.list pOut acc * Assn.list (pOut + acc.length) [cur] =
       Assn.list pOut (acc ++ [cur]) from (Assn.list_append _ _ _).symm)
@@ -1380,7 +1380,7 @@ theorem tdPathToRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- len := len + 1
     have hinv' : TDPathInv d nxt (acc ++ [cur]) := by
       rw [TDPathInv_def]
-      refine ⟨hnxt_le, by simp only [List.length_append, List.length_singleton]; omega, ?_⟩
+      refine ⟨hnxt_le, by simp only [List.length_append, List.length_singleton]; wr_omega, ?_⟩
       have hunf : tdPathModel d.cap d.parList rem cur =
           cur :: tdPathModel d.cap d.parList (rem - 1) nxt := by
         simp only [rem, tdPathModel, hcur_lt, ↓reduceIte, Nat.add_sub_cancel]; rfl
@@ -1393,16 +1393,16 @@ theorem tdPathToRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
             have h' : d.parList.getD cur d.cap < d.cap := h
             have hdep_lt := hdec cur hcur_lt h'
             change d.depList.getD nxt 0 < d.depList.getD cur 0 at hdep_lt
-            dsimp only [rem]; omega)
+            dsimp only [rem]; wr_omega)
       rw [hcongr, List.append_assoc, List.singleton_append, ← hunf]; exact hpath_eq
     sep_step -- cur := mem[pPar + cur]
-    · rw [hpar_get]; dsimp only [rem]; omega
+    · rw [hpar_get]; dsimp only [rem]; wr_omega
     · rw [hpar_get]; simp only [hcur_lt, ↓reduceIte]; exact hnxt_rem
     · rw [hpar_get]; exact hinv'
   · rcases st with ⟨cur, acc⟩
     rw [TDPathInv_def] at hinv
     rcases hinv with ⟨hcur_le, hlen_le, hpath_eq⟩
-    have hcur_nlt : ¬ cur < d.cap := by omega
+    have hcur_nlt : ¬ cur < d.cap := by wr_omega
     simp only [hcur_nlt, ↓reduceIte, tdPathModel, List.append_nil] at hlen_le hpath_eq ⊢
     subst hpath_eq
     sep_step -- return len

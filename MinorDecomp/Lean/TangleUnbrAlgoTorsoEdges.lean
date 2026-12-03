@@ -55,9 +55,9 @@ theorem connChipTorsoEdges_facts {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Val
   let x : S.ActiveNode := ⟨t, ht, ha⟩
   have hd : 2 ≤ S.activeTree.degree x := by
     by_contra h
-    have hl := (hV.leaf_flag x).1.mpr (by omega)
+    have hl := (hV.leaf_flag x).1.mpr (by wr_omega)
     change S.nIsLeaf.getD t 0 = 1 at hl
-    omega
+    wr_omega
   by_cases hroot : t = S.root
   · have hpar : S.nParEdge.getD t 0 = 0 := hroot ▸ hV.par_root
     have hsel : S.childArena t = (S.nodeHalfEdges t).map (fun h => S.hTorsoE.getD h 0) := by
@@ -66,7 +66,7 @@ theorem connChipTorsoEdges_facts {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Val
       apply List.filter_eq_self.mpr
       intro h hh
       have hpos := (((hV.node_dll t ht ha).2.2.1 h).mp hh).1.1.1
-      exact bne_iff_ne.mpr (by omega)
+      exact bne_iff_ne.mpr (by wr_omega)
     have hnd : ((S.nodeHalfEdges t).map fun h => S.hTorsoE.getD h 0).Nodup :=
       List.Nodup.map_on (fun a ha b hb heq => by
         have h1 := (hV.arena_edge_of_half x hd a ha).2.1
@@ -78,7 +78,7 @@ theorem connChipTorsoEdges_facts {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Val
   · obtain ⟨hp, hhp, hpe, hnd, hset, hmem, _, hlen⟩ := hV.childArena_facts x hroot hd
     have hhalf := connChipParentHalf_eq hV ht ha hhp hpe
     have hpos := (hV.par_nonroot x hroot).1.1
-    have hn : S.nParEdge.getD t 0 ≠ 0 := by change 1 ≤ S.nParEdge.getD t 0 at hpos; omega
+    have hn : S.nParEdge.getD t 0 ≠ 0 := by change 1 ≤ S.nParEdge.getD t 0 at hpos; wr_omega
     rw [connChipTorsoEdges, ite_eq_right hn, hhalf]
     have hnot : S.hTorsoE.getD hp 0 ∉ S.childArena t := by
       intro hm

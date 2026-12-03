@@ -63,7 +63,7 @@ private theorem getD_length_le_flatten (Γs : List (List ℕ)) (i : ℕ) :
     | succ i =>
       simp only [List.getD_cons_succ, List.flatten_cons, List.length_append]
       have := ih i
-      omega
+      wr_omega
 
 /-- The values of a list of flags are below the number of flags. -/
 private theorem lt_of_map_val {F : ℕ} {Γ : List (Fin F)} {l : List ℕ}
@@ -91,7 +91,7 @@ private theorem flatMap_encode_length (cs : List Cell) :
   | cons c cs ih =>
     simp only [List.flatMap_cons, List.length_append, ih, Cell.encode, encList,
       List.length_cons, List.map_cons, List.flatten_cons, List.length_nil]
-    omega
+    wr_omega
 
 /-- A cycle given by its list of flags stays a cycle when the map is replaced by an equal map
 and the flags by their numbers. -/
@@ -145,12 +145,12 @@ private theorem rb_facts (bc : PlanarBandCertAt I st cc rc2 rb)
   · rw [← bc.hfopen2]; exact (bc.φ_ref.e _).2
   · intro u hu
     obtain ⟨k, hk', rfl⟩ := List.getElem_of_mem hu
-    have h := bc.hsurfFaceAs ⟨k, hk k (by omega)⟩
+    have h := bc.hsurfFaceAs ⟨k, hk k (by wr_omega)⟩
     rw [List.getD_eq_getElem _ _ hk'] at h
     rw [h]; exact (bc.φ_ref.e _).2
   · intro u hu
     obtain ⟨k, hk', rfl⟩ := List.getElem_of_mem hu
-    have h := bc.hsurfFaceBs ⟨k, hk k (by omega)⟩
+    have h := bc.hsurfFaceBs ⟨k, hk k (by wr_omega)⟩
     rw [List.getD_eq_getElem _ _ hk'] at h
     rw [h]; exact (bc.φ_ref.e _).2
 
@@ -205,7 +205,7 @@ private theorem bandSphere_D_le {G : Graph} {n : ℕ} (B : BandSphere G n) (i : 
   obtain ⟨_, hEV, hnd, _, _, hjoin⟩ := B.D_cyc i
   refine (List.Nodup.subperm hnd fun v hv => ?_).length_le
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hv
-  have hj' : j < (B.D i).edges.length := by omega
+  have hj' : j < (B.D i).edges.length := by wr_omega
   obtain ⟨_, hJ⟩ := hjoin ⟨j, hj'⟩
   obtain ⟨k, hk⟩ := B.D_cov i _ (List.getElem_mem hj')
   obtain ⟨_, h1, h2⟩ := B.cell_edges _ (List.getElem_mem k.2) _ hk
@@ -235,12 +235,12 @@ private theorem peel_ok {G : Graph} {n : ℕ} {rb : PlanarRefBandDet}
     LpRunSphPeelIn.Ok ⟨G, n, rb, hout, f, ports, Ds, Γs, Γo, chTab, S⟩ := by
   have hT := getD_length_le_flatten Γs (3 * n + 1)
   exact ⟨hM, hχ, hC, hGo, hfo, htop, hGs, hfaL, hfbL, hch.hlen.ge, hfaF, hfbF, hch.hslice,
-    (by omega : 19 ≤ S), (by omega : Γo.length ≤ S), (by omega : 2 * rb.M_ref.F ≤ S),
-    (by omega : 10 * rb.surfCells.length + 10 ≤ S),
-    (by omega : (rb.surfCells.map Cell.ports).flatten.length ≤ S),
-    (by omega : (rb.surfCells.map Cell.verts).flatten.length ≤ S),
-    (by omega : (rb.surfCells.map Cell.edges).flatten.length ≤ S),
-    (by omega : Γs.flatten.length ≤ S), (by omega : (Γs.getD (3 * n + 1) []).length ≤ S)⟩
+    (by wr_omega : 19 ≤ S), (by wr_omega : Γo.length ≤ S), (by wr_omega : 2 * rb.M_ref.F ≤ S),
+    (by wr_omega : 10 * rb.surfCells.length + 10 ≤ S),
+    (by wr_omega : (rb.surfCells.map Cell.ports).flatten.length ≤ S),
+    (by wr_omega : (rb.surfCells.map Cell.verts).flatten.length ≤ S),
+    (by wr_omega : (rb.surfCells.map Cell.edges).flatten.length ≤ S),
+    (by wr_omega : Γs.flatten.length ≤ S), (by wr_omega : (Γs.getD (3 * n + 1) []).length ≤ S)⟩
 
 /-- The facts of the build of one opening sphere. The peeled sphere matches a band sphere `B`:
 the same map, opening face, cells, faces of the cells, level cycles and traces. -/
@@ -272,7 +272,7 @@ private theorem sphIn_ok (x : LpRunSphIn) (B : BandSphere x.pl.G x.pl.n) (hpl : 
   have hfaF : ∀ u ∈ x.pl.sp.faceAs, u < x.pl.sp.M.F := by
     intro u hu
     obtain ⟨k, hk, rfl⟩ := List.getElem_of_mem hu
-    have hk' : k < B.cells.length := by rw [hBc]; omega
+    have hk' : k < B.cells.length := by rw [hBc]; wr_omega
     have h := hBfa ⟨k, hk'⟩
     rw [List.getD_eq_getElem _ _ hk] at h
     rw [← h]
@@ -291,11 +291,11 @@ private theorem sphIn_ok (x : LpRunSphIn) (B : BandSphere x.pl.G x.pl.n) (hpl : 
       rw [← hBj.1]
       exact (bandSphere_D_le B _).trans (by rw [hBc]; exact hV)
     have hGj := getD_length_le_flatten x.pl.sp.Γ j
-    exact ⟨hval, hfo, (by omega : j < x.pl.sp.Γ.length), (by omega : j < x.pl.sp.D.length), hG,
-      hD, hfaL, hfaF, (by omega : 2 * x.pl.sp.M.F ≤ x.pl.S),
-      (by omega : (x.pl.sp.Γ.getD j []).length ≤ x.pl.S), hDle.trans hSV, hV.trans hSV,
-      hE.trans hpl.hSE, (by omega : x.pl.sp.cells.length + 1 ≤ x.pl.S)⟩
-  exact ⟨hpl, hports, hΓo, hlv, hfo, hval.1, hΓs, hTo, (by omega : 1 + 4 * x.pl.sp.M.F ≤ x.pl.S),
+    exact ⟨hval, hfo, (by wr_omega : j < x.pl.sp.Γ.length), (by wr_omega : j < x.pl.sp.D.length), hG,
+      hD, hfaL, hfaF, (by wr_omega : 2 * x.pl.sp.M.F ≤ x.pl.S),
+      (by wr_omega : (x.pl.sp.Γ.getD j []).length ≤ x.pl.S), hDle.trans hSV, hV.trans hSV,
+      hE.trans hpl.hSE, (by wr_omega : x.pl.sp.cells.length + 1 ≤ x.pl.S)⟩
+  exact ⟨hpl, hports, hΓo, hlv, hfo, hval.1, hΓs, hTo, (by wr_omega : 1 + 4 * x.pl.sp.M.F ≤ x.pl.S),
     hSO, hSL⟩
 
 /-! ## 4. The two sphere peels -/
@@ -311,11 +311,11 @@ private theorem sph0_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
     (hfbL : z.rb.surfFaceBs.length = z.rb.surfCells.length) (hch : LpSurfChordOk z.rb z.surfCh)
     (hS : lpRunBridgeCap z.I.n z.rc2 z.rb z.cyc ≤ z.S) : (z.sph 0).Ok := by
   obtain ⟨hM, hχ, hfo, -, hfaF, hfbF⟩ := rb_facts bc hfaL hfbL
-  have hn : 3 * z.I.n + 1 < 3 * z.I.n + 2 := by omega
+  have hn : 3 * z.I.n + 1 < 3 * z.I.n + 2 := by wr_omega
   have hl1 := cycc.hΓ1_len
   have hl2 := cycc.hΓ2_len
   have hΓ : ∀ i < z.cyc.Γ1.length, ∀ y ∈ z.cyc.Γ1.getD i [], y < z.rb.M_ref.F := fun i hi =>
-    lt_of_map_val (cycc.hΓ1_spec ⟨i, by omega⟩).1
+    lt_of_map_val (cycc.hΓ1_spec ⟨i, by wr_omega⟩).1
   have hT := cycc.hΓ2_spec ⟨3 * z.I.n + 1, hn⟩
   have hg := getD_length_le_flatten z.cyc.Γ2 (3 * z.I.n + 1)
   unfold lpRunBridgeCap at hS
@@ -323,11 +323,11 @@ private theorem sph0_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
       (z.rb.surfCells.map Cell.ports).flatten.length +
       (z.rb.surfCells.map Cell.verts).flatten.length +
       (z.rb.surfCells.map Cell.edges).flatten.length + 3 * z.cyc.Γ1.flatten.length +
-      (z.cyc.Γ2.getD (3 * z.I.n + 1) []).length + 30 ≤ z.S := by omega
+      (z.cyc.Γ2.getD (3 * z.I.n + 1) []).length + 30 ≤ z.S := by wr_omega
   have hpl : LpRunSphPeelIn.Ok ⟨z.I.S.graph, z.I.n, z.rb, z.hout, z.rb.f_open1,
       bandOpeningDet z.rc2.xR z.rc2.yR z.rc2.inR z.rb.inG1, z.cyc.D1, z.cyc.Γ1,
       z.cyc.Γ2.getD (3 * z.I.n + 1) [], z.surfCh, z.S⟩ :=
-    peel_ok z.hout hM hχ hT.2.1 (lt_of_map_val hT.1) hfo (by omega) (flatten_lt hΓ) hfaL hfbL
+    peel_ok z.hout hM hχ hT.2.1 (lt_of_map_val hT.1) hfo (by wr_omega) (flatten_lt hΓ) hfaL hfbL
       hfaF hfbF hch hSp
   have h0 := lpRunHost_sph0 z.I z.rc2 z.rb z.cyc
   have hBM := shc.hsph0_M
@@ -339,9 +339,9 @@ private theorem sph0_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
   have hΓl := shc.hsph0_Γ_len
   rw [h0] at hBM hBfo hBc hBr hBDΓ hDl hΓl
   rw [LpRunSphStIn.sph, ite_eq_left rfl]
-  exact sphIn_ok _ _ hpl rfl rfl hl1 (by omega : 3 * z.I.n + 1 < z.cyc.Γ2.length) hBM hBfo hBc
-    (fun k => (hBr k).1) hBDΓ hDl hΓl (by omega : 1 + 4 * z.rb.M_ref.F ≤ z.S)
-    (by omega : 2 + z.rc2.inR.length + z.rb.inG1.length ≤ z.S) (by omega : 3 * z.I.n + 3 ≤ z.S)
+  exact sphIn_ok _ _ hpl rfl rfl hl1 (by wr_omega : 3 * z.I.n + 1 < z.cyc.Γ2.length) hBM hBfo hBc
+    (fun k => (hBr k).1) hBDΓ hDl hΓl (by wr_omega : 1 + 4 * z.rb.M_ref.F ≤ z.S)
+    (by wr_omega : 2 + z.rc2.inR.length + z.rb.inG1.length ≤ z.S) (by wr_omega : 3 * z.I.n + 3 ≤ z.S)
 
 /-- **The sphere of opening `1`.** It is peeled from the refined band along the top trace of
 opening `0`. -/
@@ -354,11 +354,11 @@ private theorem sph1_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
     (hfbL : z.rb.surfFaceBs.length = z.rb.surfCells.length) (hch : LpSurfChordOk z.rb z.surfCh)
     (hS : lpRunBridgeCap z.I.n z.rc2 z.rb z.cyc ≤ z.S) : (z.sph 1).Ok := by
   obtain ⟨hM, hχ, -, hfo, hfaF, hfbF⟩ := rb_facts bc hfaL hfbL
-  have hn : 3 * z.I.n + 1 < 3 * z.I.n + 2 := by omega
+  have hn : 3 * z.I.n + 1 < 3 * z.I.n + 2 := by wr_omega
   have hl1 := cycc.hΓ1_len
   have hl2 := cycc.hΓ2_len
   have hΓ : ∀ i < z.cyc.Γ2.length, ∀ y ∈ z.cyc.Γ2.getD i [], y < z.rb.M_ref.F := fun i hi =>
-    lt_of_map_val (cycc.hΓ2_spec ⟨i, by omega⟩).1
+    lt_of_map_val (cycc.hΓ2_spec ⟨i, by wr_omega⟩).1
   have hT := cycc.hΓ1_spec ⟨3 * z.I.n + 1, hn⟩
   have hg := getD_length_le_flatten z.cyc.Γ1 (3 * z.I.n + 1)
   unfold lpRunBridgeCap at hS
@@ -366,11 +366,11 @@ private theorem sph1_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
       (z.rb.surfCells.map Cell.ports).flatten.length +
       (z.rb.surfCells.map Cell.verts).flatten.length +
       (z.rb.surfCells.map Cell.edges).flatten.length + 3 * z.cyc.Γ2.flatten.length +
-      (z.cyc.Γ1.getD (3 * z.I.n + 1) []).length + 30 ≤ z.S := by omega
+      (z.cyc.Γ1.getD (3 * z.I.n + 1) []).length + 30 ≤ z.S := by wr_omega
   have hpl : LpRunSphPeelIn.Ok ⟨z.I.S.graph, z.I.n, z.rb, z.hout, z.rb.f_open2,
       bandOpeningDet z.rc2.y1 z.rc2.x1 z.rc2.inL z.rb.inG2, z.cyc.D2, z.cyc.Γ2,
       z.cyc.Γ1.getD (3 * z.I.n + 1) [], z.surfCh, z.S⟩ :=
-    peel_ok z.hout hM hχ hT.2.1 (lt_of_map_val hT.1) hfo (by omega) (flatten_lt hΓ) hfaL hfbL
+    peel_ok z.hout hM hχ hT.2.1 (lt_of_map_val hT.1) hfo (by wr_omega) (flatten_lt hΓ) hfaL hfbL
       hfaF hfbF hch hSp
   have h1 := lpRunHost_sph1 z.I z.rc2 z.rb z.cyc
   have hBM := shc.hsph1_M
@@ -382,9 +382,9 @@ private theorem sph1_ok (z : LpRunSphStIn) {cc : PlanarCropCert z.I}
   have hΓl := shc.hsph1_Γ_len
   rw [h1] at hBM hBfo hBc hBr hBDΓ hDl hΓl
   rw [LpRunSphStIn.sph, ite_eq_right one_ne_zero]
-  exact sphIn_ok _ _ hpl rfl rfl hl2 (by omega : 3 * z.I.n + 1 < z.cyc.Γ1.length) hBM hBfo hBc
-    (fun k => (hBr k).1) hBDΓ hDl hΓl (by omega : 1 + 4 * z.rb.M_ref.F ≤ z.S)
-    (by omega : 2 + z.rc2.inL.length + z.rb.inG2.length ≤ z.S) (by omega : 3 * z.I.n + 3 ≤ z.S)
+  exact sphIn_ok _ _ hpl rfl rfl hl2 (by wr_omega : 3 * z.I.n + 1 < z.cyc.Γ1.length) hBM hBfo hBc
+    (fun k => (hBr k).1) hBDΓ hDl hΓl (by wr_omega : 1 + 4 * z.rb.M_ref.F ≤ z.S)
+    (by wr_omega : 2 + z.rc2.inL.length + z.rb.inG2.length ≤ z.S) (by wr_omega : 3 * z.I.n + 3 ≤ z.S)
 
 /-! ## 5. The host peel -/
 
@@ -410,7 +410,7 @@ private theorem host_ok (x : LpRunHostIn) {st : PlanarStripOut} {cc : PlanarCrop
     (hfbL : x.rb.surfFaceBs.length = x.rb.surfCells.length)
     (hS : lpRunBridgeCap x.I.n x.rc2 x.rb x.cyc ≤ x.S) : x.Ok := by
   obtain ⟨hM, hχ, -, -, hfaF, -⟩ := rb_facts bc hfaL hfbL
-  have hn : 3 * x.I.n + 1 < 3 * x.I.n + 2 := by omega
+  have hn : 3 * x.I.n + 1 < 3 * x.I.n + 2 := by wr_omega
   have hΓ1 := cycc.hΓ1_spec ⟨3 * x.I.n + 1, hn⟩
   have hΓ2 := cycc.hΓ2_spec ⟨3 * x.I.n + 1, hn⟩
   have h0 := lpRunHost_sph0 x.I x.rc2 x.rb x.cyc
@@ -446,8 +446,8 @@ private theorem host_ok (x : LpRunHostIn) {st : PlanarStripOut} {cc : PlanarCrop
   have htop : x.top = 3 * x.I.n + 1 := rfl
   unfold lpRunBridgeCap at hS
   exact ⟨hM, hχ, hΓ1.2.1, hM1v, hχ1, hC2, lt_of_map_val hΓ1.1, lt_of_map_val hΓ2.1, hfaL, hfaF,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega⟩
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega⟩
 
 /-! ## 6. The facts 2, 3 and 6 -/
 

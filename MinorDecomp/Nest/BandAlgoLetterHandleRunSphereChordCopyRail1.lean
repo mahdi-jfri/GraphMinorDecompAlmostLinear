@@ -86,7 +86,7 @@ private lemma txEncode_split_cr1 (paths : List Path) {k : ℕ} (hk : k < paths.l
     (enc.drop (pos + 1)).take P.verts.length = P.verts ∧
     (enc.drop (pos + 2 + P.verts.length)).take P.edges.length = P.edges := by
   dsimp only
-  set P := paths[k]'hk
+  wr_set P := paths[k]'hk
   have hPeq : paths.getD k ⟨[], []⟩ = P := List.getD_eq_getElem paths ⟨[], []⟩ hk
   rw [hPeq]
   have hsplit : paths = paths.take k ++ P :: paths.drop (k + 1) := by
@@ -95,38 +95,38 @@ private lemma txEncode_split_cr1 (paths : List Path) {k : ℕ} (hk : k < paths.l
       (paths.take k).flatMap Path.encode ++ P.encode ++ (paths.drop (k + 1)).flatMap Path.encode := by
     conv_lhs => rw [hsplit]
     simp [List.flatMap_append, List.flatMap_cons, List.append_assoc]
-  set pref := paths.length :: (paths.take k).flatMap Path.encode
+  wr_set pref := paths.length :: (paths.take k).flatMap Path.encode
   have hprefL : pref.length = lhRunTxOff paths k := by
-    simp [pref, lhRunTxOff]; omega
+    simp [pref, lhRunTxOff]; wr_omega
   have henc : (Transaction.mk paths).encode =
       pref ++ P.encode ++ (paths.drop (k + 1)).flatMap Path.encode := by
     simp [Transaction.encode, hflat, pref, List.cons_append]
   have hPenc : P.encode = (P.verts.length :: P.verts) ++ (P.edges.length :: P.edges) := by
     simp [Path.encode, encList]
   have hPencL : P.encode.length = 2 + P.verts.length + P.edges.length := by
-    rw [hPenc]; simp; omega
+    rw [hPenc]; simp; wr_omega
   have hlenLe : lhRunTxOff paths k + (2 + P.verts.length + P.edges.length) ≤
       (Transaction.mk paths).encode.length := by
-    rw [henc, List.length_append, List.length_append, hprefL, hPencL]; omega
+    rw [henc, List.length_append, List.length_append, hprefL, hPencL]; wr_omega
   have hdropPref : ∀ d, ((Transaction.mk paths).encode).drop (lhRunTxOff paths k + d) =
       (P.encode ++ (paths.drop (k + 1)).flatMap Path.encode).drop d := by
     intro d
     rw [henc, List.append_assoc, List.drop_append,
-      List.drop_of_length_le (by omega : pref.length ≤ lhRunTxOff paths k + d),
+      List.drop_of_length_le (by wr_omega : pref.length ≤ lhRunTxOff paths k + d),
       List.nil_append, hprefL, Nat.add_sub_cancel_left]
   refine ⟨hlenLe, ?_, ?_, ?_, ?_⟩
-  · rw [henc, List.append_assoc, List.getD_append_right _ _ _ _ (by omega), hprefL, Nat.sub_self,
-      List.getD_append _ _ _ _ (by rw [hPencL]; omega), hPenc]
+  · rw [henc, List.append_assoc, List.getD_append_right _ _ _ _ (by wr_omega), hprefL, Nat.sub_self,
+      List.getD_append _ _ _ _ (by rw [hPencL]; wr_omega), hPenc]
     rfl
-  · rw [henc, List.append_assoc, List.getD_append_right _ _ _ _ (by omega), hprefL,
-      show lhRunTxOff paths k + 1 + P.verts.length - lhRunTxOff paths k = 1 + P.verts.length by omega,
-      List.getD_append _ _ _ _ (by rw [hPencL]; omega), hPenc,
+  · rw [henc, List.append_assoc, List.getD_append_right _ _ _ _ (by wr_omega), hprefL,
+      show lhRunTxOff paths k + 1 + P.verts.length - lhRunTxOff paths k = 1 + P.verts.length by wr_omega,
+      List.getD_append _ _ _ _ (by rw [hPencL]; wr_omega), hPenc,
       List.getD_append_right _ _ _ _ (by simp)]
-    simp [show 1 + P.verts.length - (P.verts.length + 1) = 0 by omega]
+    simp [show 1 + P.verts.length - (P.verts.length + 1) = 0 by wr_omega]
   · rw [hdropPref 1, hPenc, List.append_assoc, List.cons_append, List.drop_succ_cons,
       List.drop_zero, List.take_append_of_le_length le_rfl, List.take_length]
   · rw [show lhRunTxOff paths k + 2 + P.verts.length =
-        lhRunTxOff paths k + (1 + P.verts.length + 1) by omega,
+        lhRunTxOff paths k + (1 + P.verts.length + 1) by wr_omega,
       hdropPref (1 + P.verts.length + 1), hPenc, List.append_assoc, List.drop_append,
       List.drop_of_length_le (by simp), List.nil_append,
       show 1 + P.verts.length + 1 - (P.verts.length :: P.verts).length = 1 by simp,
@@ -146,25 +146,25 @@ theorem lhRunSphChordCopyRail1_meets {w : ℕ} {p : Program} {fn txOffP copyRevP
   sep_enter x with hk hEL hcap hrev hpEnc hpBuf hw2
   rcases x with ⟨paths, k, rev, cap⟩
   dsimp only [lhRunSphChordCopyRail1Cost] at *
-  set P := paths.getD k ⟨[], []⟩
-  set enc := (Transaction.mk paths).encode
-  set pos0 := lhRunTxOff paths k
+  wr_set P := paths.getD k ⟨[], []⟩
+  wr_set enc := (Transaction.mk paths).encode
+  wr_set pos0 := lhRunTxOff paths k
   have hTx := txEncode_split_cr1 paths hk
   dsimp only at hTx
-  have hPosLt : pos0 < enc.length := by dsimp only [enc, pos0, P] at *; omega
-  have hLeLt : pos0 + 1 + P.verts.length < enc.length := by dsimp only [enc, pos0, P] at *; omega
+  have hPosLt : pos0 < enc.length := by dsimp only [enc, pos0, P] at *; wr_omega
+  have hLeLt : pos0 + 1 + P.verts.length < enc.length := by dsimp only [enc, pos0, P] at *; wr_omega
   have hEncPos : enc[pos0]'hPosLt = P.verts.length := by
     rw [← List.getD_eq_getElem enc 0 hPosLt]; exact hTx.2.1
   have hEncLe : enc[pos0 + 1 + P.verts.length]'hLeLt = P.edges.length := by
     rw [← List.getD_eq_getElem enc 0 hLeLt]; exact hTx.2.2.1
-  have hEncLe' : enc[pos0 + P.verts.length + 1]'(by omega) = P.edges.length := by
-    convert hEncLe using 2; omega
+  have hEncLe' : enc[pos0 + P.verts.length + 1]'(by wr_omega) = P.edges.length := by
+    convert hEncLe using 2; wr_omega
   have hFreeSp : Assn.free pBuf cap =
       Assn.list pBuf (List.replicate P.verts.length 0) *
       Assn.list (pBuf + P.verts.length) (List.replicate P.edges.length 0) *
       Assn.free (pBuf + (P.verts.length + P.edges.length)) (cap - (P.verts.length + P.edges.length)) := by
     conv_lhs =>
-      rw [show cap = P.verts.length + (P.edges.length + (cap - (P.verts.length + P.edges.length))) by omega]
+      rw [show cap = P.verts.length + (P.edges.length + (cap - (P.verts.length + P.edges.length))) by wr_omega]
     rw [lhRunSph_free_peel pBuf P.verts.length,
       lhRunSph_free_peel (pBuf + P.verts.length) P.edges.length, ← mul_assoc, Nat.add_assoc]
     rfl
@@ -178,12 +178,12 @@ theorem lhRunSphChordCopyRail1_meets {w : ℕ} {p : Program} {fn txOffP copyRevP
   have hlv' : lv = P.verts.length := hlv.trans hEncPos
   rw [hlv']
   have hLeLt' : pos0 + P.verts.length + 1 < (Transaction.mk paths).encode.length := by
-    change pos0 + P.verts.length + 1 < enc.length; omega
+    change pos0 + P.verts.length + 1 < enc.length; wr_omega
   sep_step
   have hle' : le = P.edges.length := hle.trans hEncLe'
   rw [hle']
   have hLenBound : pos0 + 2 + P.verts.length + P.edges.length ≤ enc.length := by
-    have := hTx.1; dsimp only [enc, pos0, P] at *; omega
+    have := hTx.1; dsimp only [enc, pos0, P] at *; wr_omega
   have hSliceV : (enc.drop (pos0 + 1)).take P.verts.length = P.verts := hTx.2.2.2.1
   have hSliceE : (enc.drop (pos0 + 2 + P.verts.length)).take P.edges.length = P.edges := hTx.2.2.2.2
   -- Call 2: copy verts
@@ -197,7 +197,7 @@ theorem lhRunSphChordCopyRail1_meets {w : ℕ} {p : Program} {fn txOffP copyRevP
   simp only [hSliceE, List.take_zero, List.nil_append, Nat.zero_add,
     List.drop_replicate, Nat.sub_self, List.replicate_zero, List.append_nil]
   -- Unify `if rev = 0 then P.verts else P.verts.reverse` with `Q.verts`
-  set Q := lhRunSphChordCopyRail1Out ⟨paths, k, rev, cap⟩
+  wr_set Q := lhRunSphChordCopyRail1Out ⟨paths, k, rev, cap⟩
   have hQV : (if rev = 0 then P.verts else P.verts.reverse) = Q.verts := by
     dsimp only [Q, lhRunSphChordCopyRail1Out, P]; split_ifs <;> rfl
   have hQE : (if rev = 0 then P.edges else P.edges.reverse) = Q.edges := by
@@ -206,7 +206,7 @@ theorem lhRunSphChordCopyRail1_meets {w : ℕ} {p : Program} {fn txOffP copyRevP
   have hQEL : Q.edges.length = P.edges.length := by rw [← hQE]; split_ifs <;> simp
   rw [hQV, hQE, ← hQVL, ← hQEL]
   sep_step
-  dsimp only [lcCopyRevSliceCost] at *; omega
+  dsimp only [lcCopyRevSliceCost] at *; wr_omega
 
 end
 

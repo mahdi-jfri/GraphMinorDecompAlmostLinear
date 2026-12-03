@@ -34,13 +34,13 @@ theorem surf_addEdge_t0N (M : Map) (x y : Fin M.F) (z : ℕ) :
       else if z = M.F + 2 then M.F + 3 else if z = M.F + 3 then M.F + 2 else 0 := by
   unfold Map.t0N
   by_cases hz : z < M.F
-  · simp [hz, show z < M.F + 4 by omega, Map.extT0, Map.oldFlag]
+  · simp [hz, show z < M.F + 4 by wr_omega, Map.extT0, Map.oldFlag]
   · by_cases h4 : z < M.F + 4
     · simp only [hz, h4, Map.extT0, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3,
         dite_true, dite_false, ite_false]
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all <;> wr_omega
     · simp only [hz, h4, dite_false, ite_false]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 theorem surf_addEdge_t2N (M : Map) (x y : Fin M.F) (z : ℕ) :
     (M.addEdge x y).t2N z =
@@ -48,13 +48,13 @@ theorem surf_addEdge_t2N (M : Map) (x y : Fin M.F) (z : ℕ) :
       else if z = M.F + 2 then M.F else if z = M.F + 3 then M.F + 1 else 0 := by
   unfold Map.t2N
   by_cases hz : z < M.F
-  · simp [hz, show z < M.F + 4 by omega, Map.extT2, Map.oldFlag]
+  · simp [hz, show z < M.F + 4 by wr_omega, Map.extT2, Map.oldFlag]
   · by_cases h4 : z < M.F + 4
     · simp only [hz, h4, Map.extT2, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3,
         dite_true, dite_false, ite_false]
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all <;> wr_omega
     · simp only [hz, h4, dite_false, ite_false]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 theorem surf_addEdge_t1N (M : Map) (x y : Fin M.F) (z : ℕ) :
     (M.addEdge x y).t1N z =
@@ -65,14 +65,14 @@ theorem surf_addEdge_t1N (M : Map) (x y : Fin M.F) (z : ℕ) :
       else if z = M.F + 2 then (M.t1 x).1 else if z = M.F + 3 then y.1 else 0 := by
   unfold Map.t1N
   by_cases hz : z < M.F
-  · simp only [hz, show z < M.F + 4 by omega, dite_true, ite_true]
+  · simp only [hz, show z < M.F + 4 by wr_omega, dite_true, ite_true]
     simp only [Fin.ext_iff, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3, Map.oldFlag]
     split_ifs <;> simp_all
   · by_cases h4 : z < M.F + 4
     · simp only [hz, h4, dite_true, dite_false, ite_false, Map.oldFlag]
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all <;> wr_omega
     · simp only [hz, h4, dite_false, ite_false]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 theorem surf_addEdge_labN (M : NodeMap) (x y : Fin M.F) (z : ℕ) :
     (M.addEdge x y).labN z =
@@ -80,25 +80,25 @@ theorem surf_addEdge_labN (M : NodeMap) (x y : Fin M.F) (z : ℕ) :
       else if z = M.F + 2 then M.labN x.1 else if z = M.F + 3 then M.labN y.1 else 0 := by
   unfold NodeMap.labN
   by_cases hz : z < M.F
-  · simp [hz, show z < M.F + 4 by omega]
+  · simp [hz, show z < M.F + 4 by wr_omega]
   · by_cases h4 : z < M.F + 4
     · simp only [hz, h4, dite_true, dite_false, ite_false, x.2, y.2]
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all <;> wr_omega
     · simp only [hz, h4, dite_false, ite_false]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 
 theorem surf_t0N_of_le (M : Map) {z : ℕ} (h : M.F ≤ z) : M.t0N z = 0 := by
-  simp only [Map.t0N]; rw [dite_eq_right_iff]; intro h'; omega
+  simp only [Map.t0N]; rw [dite_eq_right_iff]; intro h'; wr_omega
 
 theorem surf_t1N_of_le (M : Map) {z : ℕ} (h : M.F ≤ z) : M.t1N z = 0 := by
-  simp only [Map.t1N]; rw [dite_eq_right_iff]; intro h'; omega
+  simp only [Map.t1N]; rw [dite_eq_right_iff]; intro h'; wr_omega
 
 theorem surf_t2N_of_le (M : Map) {z : ℕ} (h : M.F ≤ z) : M.t2N z = 0 := by
-  simp only [Map.t2N]; rw [dite_eq_right_iff]; intro h'; omega
+  simp only [Map.t2N]; rw [dite_eq_right_iff]; intro h'; wr_omega
 
 theorem surf_labN_of_le (M : NodeMap) {z : ℕ} (h : M.F ≤ z) : M.labN z = 0 := by
-  simp only [NodeMap.labN]; rw [dite_eq_right_iff]; intro h'; omega
+  simp only [NodeMap.labN]; rw [dite_eq_right_iff]; intro h'; wr_omega
 
 theorem surf_tab_addEdge_t0 (M : Map) (x y : Fin M.F) (cap : ℕ) :
     ((((tab cap M.t0N).set M.F (M.F + 1)).set (M.F + 1) M.F).set (M.F + 2) (M.F + 3)).set
@@ -108,7 +108,7 @@ theorem surf_tab_addEdge_t0 (M : Map) (x y : Fin M.F) (cap : ℕ) :
   intro z _
   rw [surf_addEdge_t0N]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_t0N_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_t0N_of_le _ (by wr_omega)])
 
 theorem surf_tab_addEdge_t2 (M : Map) (x y : Fin M.F) (cap : ℕ) :
     ((((tab cap M.t2N).set M.F (M.F + 2)).set (M.F + 1) (M.F + 3)).set (M.F + 2) M.F).set
@@ -118,7 +118,7 @@ theorem surf_tab_addEdge_t2 (M : Map) (x y : Fin M.F) (cap : ℕ) :
   intro z _
   rw [surf_addEdge_t2N]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_t2N_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_t2N_of_le _ (by wr_omega)])
 
 theorem surf_tab_addEdge_lab (M : NodeMap) (x y : Fin M.F) (cap : ℕ) :
     ((((tab cap M.labN).set M.F (M.labN x.1)).set (M.F + 1) (M.labN y.1)).set (M.F + 2)
@@ -128,7 +128,7 @@ theorem surf_tab_addEdge_lab (M : NodeMap) (x y : Fin M.F) (cap : ℕ) :
   intro z _
   rw [surf_addEdge_labN]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_labN_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_labN_of_le _ (by wr_omega)])
 
 theorem surf_tab_addEdge_t1 (M : Map) (x y : Fin M.F) (cap : ℕ) :
     ((((((((tab cap M.t1N).set (M.t1 y).1 (M.F + 1)).set y.1 (M.F + 3)).set (M.t1 x).1
@@ -145,12 +145,12 @@ theorem surf_tab_addEdge_t1 (M : Map) (x y : Fin M.F) (cap : ℕ) :
   simp only [Function.update_apply]
   by_cases h : z < M.F
   · rw [ite_eq_left h]
-    simp only [show z ≠ M.F + 3 by omega, show z ≠ M.F + 2 by omega, show z ≠ M.F + 1 by omega,
-      show z ≠ M.F by omega, ite_false]
+    simp only [show z ≠ M.F + 3 by wr_omega, show z ≠ M.F + 2 by wr_omega, show z ≠ M.F + 1 by wr_omega,
+      show z ≠ M.F by wr_omega, ite_false]
   · rw [ite_eq_right h]
-    simp only [show z ≠ x.1 by omega, show z ≠ y.1 by omega, show z ≠ (M.t1 x).1 by omega,
-      show z ≠ (M.t1 y).1 by omega, ite_false]
-    split_ifs <;> first | rfl | omega | (rw [surf_t1N_of_le _ (by omega)])
+    simp only [show z ≠ x.1 by wr_omega, show z ≠ y.1 by wr_omega, show z ≠ (M.t1 x).1 by wr_omega,
+      show z ≠ (M.t1 y).1 by wr_omega, ite_false]
+    split_ifs <;> first | rfl | wr_omega | (rw [surf_t1N_of_le _ (by wr_omega)])
 
 /-- Add the edge of `Map.addEdge` between the corners `x` and `y` to the tables of a map with
 `fc` flags, in place. -/
@@ -239,7 +239,7 @@ theorem surf_addEdgeN_F_le (M : NodeMap) (xy : ℕ × ℕ) : (M.addEdgeN xy).F �
   unfold NodeMap.addEdgeN
   split_ifs
   · exact le_rfl
-  · omega
+  · wr_omega
 
 theorem surfRimAt_F_le (M : NodeMap) (cs : List ℕ) (k : ℕ) :
     (surfRimAt M cs k).F ≤ M.F + 4 * k := by
@@ -250,13 +250,13 @@ theorem surfRimAt_F_le (M : NodeMap) (cs : List ℕ) (k : ℕ) :
     · rw [surfRimAt_succ M cs hk]
       have := surf_addEdgeN_F_le (surfRimAt M cs k)
         (cs[k], if k + 1 < cs.length then cs.getD (k + 1) 0 else M.F + 2)
-      omega
+      wr_omega
     · have : surfRimAt M cs (k + 1) = surfRimAt M cs k := by
         unfold surfRimAt
-        rw [List.take_of_length_le (by rw [rimChords_length]; omega),
-          List.take_of_length_le (by rw [rimChords_length]; omega)]
+        rw [List.take_of_length_le (by rw [rimChords_length]; wr_omega),
+          List.take_of_length_le (by rw [rimChords_length]; wr_omega)]
       rw [this]
-      omega
+      wr_omega
 
 /-- Add the chords of the boundary cycle through the corners at `cs` (`rimChords`), one at a time
 (`NodeMap.addEdgeN`), and return the number of flags. -/
@@ -297,14 +297,15 @@ theorem pcRimFold_meets {w : ℕ} {p : Program} {f addEdge : ℕ}
     (hadd : Meets w p addEdge ((pcAddEdgeSpec w).withCost fun _ _ => 200)) :
     Meets w p f ((pcRimFoldSpec w).withCost fun x _ => 260 * x.2.2.length + 20) := by
   sep_enter ⟨M, cap, csL⟩ with hcap hw
-  set m := csL.length with hm
+  wr_set m := csL.length with hm
+  have hF0 : (surfRimAt M csL 0).F = M.F := rfl
   sep_step
   sep_for (fun k (st : ℕ × ℕ × ℕ) => ⟨[t0, t1, t2, lb, M.F, cs, m, (surfRimAt M csL k).F, k,
       st.1, st.2.1, st.2.2], k ≤ m ∧ (surfRimAt M csL k).F ≤ M.F + 4 * k, 250 * (m - k) + 2,
     [Assn.list t0 (tab cap (surfRimAt M csL k).t0N), Assn.list t1 (tab cap (surfRimAt M csL k).t1N),
       Assn.list t2 (tab cap (surfRimAt M csL k).t2N),
       Assn.list lb (tab cap (surfRimAt M csL k).labN), Assn.list cs csL]⟩) with ⟨x0, y0, r0⟩
-  · have hstep := surfRimAt_succ M csL (show k < csL.length by omega)
+  · have hstep := surfRimAt_succ M csL (show k < csL.length by wr_omega)
     have hmF := surfRimAt_F_le M csL (k + 1)
     sep_step
     sep_step
@@ -312,7 +313,7 @@ theorem pcRimFold_meets {w : ℕ} {p : Program} {f addEdge : ℕ}
     · sep_step
       subst hy
       have hyv : (if k + 1 < csL.length then csL.getD (k + 1) 0 else M.F + 2) = csL[k + 1] := by
-        rw [ite_eq_left (by omega), List.getD_eq_getElem]
+        rw [ite_eq_left (by wr_omega), List.getD_eq_getElem]
       rw [hyv] at hstep
       sep_step
       · sep_step
@@ -320,13 +321,13 @@ theorem pcRimFold_meets {w : ℕ} {p : Program} {f addEdge : ℕ}
           sep_run
           all_goals rw [hstep, NodeMap.addEdgeN_eq _ ⟨csL[k], ‹_›⟩ ⟨csL[k + 1], ‹_›⟩ rfl rfl]
         · sep_run
-          all_goals rw [hstep, surf_addEdgeN_of_not _ (by omega)]
+          all_goals rw [hstep, surf_addEdgeN_of_not _ (by wr_omega)]
       · sep_run
-        all_goals rw [hstep, surf_addEdgeN_of_not _ (by omega)]
+        all_goals rw [hstep, surf_addEdgeN_of_not _ (by wr_omega)]
     · sep_step
       subst hy
       have hyv : (if k + 1 < csL.length then csL.getD (k + 1) 0 else M.F + 2) = M.F + 2 :=
-        ite_eq_right (by omega)
+        ite_eq_right (by wr_omega)
       rw [hyv] at hstep
       sep_step
       · sep_step
@@ -334,9 +335,9 @@ theorem pcRimFold_meets {w : ℕ} {p : Program} {f addEdge : ℕ}
           sep_run
           all_goals rw [hstep, NodeMap.addEdgeN_eq _ ⟨csL[k], ‹_›⟩ ⟨M.F + 2, ‹_›⟩ rfl rfl]
         · sep_run
-          all_goals rw [hstep, surf_addEdgeN_of_not _ (by omega)]
+          all_goals rw [hstep, surf_addEdgeN_of_not _ (by wr_omega)]
       · sep_run
-        all_goals rw [hstep, surf_addEdgeN_of_not _ (by omega)]
+        all_goals rw [hstep, surf_addEdgeN_of_not _ (by wr_omega)]
   · have hfin : surfRimAt M csL m = M.rimFold csL := surfRimAt_length M csL
     have hle := surfRimAt_F_le M csL m
     rw [hfin] at hle
@@ -358,9 +359,9 @@ theorem surf_faceAt_even (M : Map) (x : Fin M.F) (i : ℕ) :
 theorem surf_faceAt_odd (M : Map) (x : Fin M.F) (i : ℕ) :
     M.faceAt x (2 * i + 1) = M.t0 (M.faceStep^[i] x) := by
   simp only [Map.faceAt]
-  rw [ite_eq_right (by omega)]
+  rw [ite_eq_right (by wr_omega)]
   congr 3
-  omega
+  wr_omega
 
 /-- The mark of `z` after `i` turns around the face of `x`: one more than its code (`faceCode`)
 when `z` is among the first `2 i` flags of the face (`faceAt`), and `0` otherwise. -/
@@ -379,28 +380,28 @@ theorem surfMarkUpTo_step {M : Map} (hM : M.IsClosed) (x : Fin M.F) {i : ℕ}
   refine surf_tab_congr fun u _ => ?_
   have e0 := surf_faceAt_even M x i
   have e1 := surf_faceAt_odd M x i
-  have c0 := Map.faceCode_faceAt hM x (c := 2 * i) (by omega)
-  have c1 := Map.faceCode_faceAt hM x (c := 2 * i + 1) (by omega)
+  have c0 := Map.faceCode_faceAt hM x (c := 2 * i) (by wr_omega)
+  have c1 := Map.faceCode_faceAt hM x (c := 2 * i + 1) (by wr_omega)
   rw [e0] at c0
   rw [e1] at c1
   simp only [Function.update_apply, surfMarkUpTo]
   by_cases hz : u = (M.t0 (M.faceStep^[i] x)).1
-  · rw [ite_eq_left hz, ite_eq_left ⟨2 * i + 1, by omega, by rw [e1, hz]⟩, hz, c1]
-    omega
+  · rw [ite_eq_left hz, ite_eq_left ⟨2 * i + 1, by wr_omega, by rw [e1, hz]⟩, hz, c1]
+    wr_omega
   · rw [ite_eq_right hz]
     by_cases hy : u = (M.faceStep^[i] x).1
-    · rw [ite_eq_left hy, ite_eq_left ⟨2 * i, by omega, by rw [e0, hy]⟩, hy, c0]
-      omega
+    · rw [ite_eq_left hy, ite_eq_left ⟨2 * i, by wr_omega, by rw [e0, hy]⟩, hy, c0]
+      wr_omega
     · rw [ite_eq_right hy]
       have hiff : (∃ c < 2 * i, (M.faceAt x c).1 = u) ↔
           ∃ c < 2 * (i + 1), (M.faceAt x c).1 = u := by
         constructor
         · rintro ⟨c, hc, h⟩
-          exact ⟨c, by omega, h⟩
+          exact ⟨c, by wr_omega, h⟩
         · rintro ⟨c, hc, h⟩
           refine ⟨c, ?_, h⟩
           by_contra hc'
-          rcases (show c = 2 * i ∨ c = 2 * i + 1 by omega) with rfl | rfl
+          rcases (show c = 2 * i ∨ c = 2 * i + 1 by wr_omega) with rfl | rfl
           · exact hy (by rw [← h, e0])
           · exact hz (by rw [← h, e1])
       by_cases hex : ∃ c < 2 * i, (M.faceAt x c).1 = u
@@ -414,16 +415,16 @@ theorem surfWalkUpTo_step (M : Map) (x : Fin M.F) (i cap : ℕ) :
   refine surf_tab_congr fun c _ => ?_
   simp only [Function.update_apply, surfWalkUpTo]
   by_cases h1 : c = i + i + 1
-  · rw [ite_eq_left h1, ite_eq_left (by omega), h1, show i + i + 1 = 2 * i + 1 by omega,
+  · rw [ite_eq_left h1, ite_eq_left (by wr_omega), h1, show i + i + 1 = 2 * i + 1 by wr_omega,
       surf_faceAt_odd]
   · rw [ite_eq_right h1]
     by_cases h0 : c = i + i
-    · rw [ite_eq_left h0, ite_eq_left (by omega), h0, show i + i = 2 * i by omega,
+    · rw [ite_eq_left h0, ite_eq_left (by wr_omega), h0, show i + i = 2 * i by wr_omega,
         surf_faceAt_even]
     · rw [ite_eq_right h0]
       by_cases h : c < 2 * i
-      · rw [ite_eq_left h, ite_eq_left (by omega)]
-      · rw [ite_eq_right h, ite_eq_right (by omega)]
+      · rw [ite_eq_left h, ite_eq_left (by wr_omega)]
+      · rw [ite_eq_right h, ite_eq_right (by wr_omega)]
 
 /-- Walk `L` times around the face of `x`, writing the mark of each flag (`surfMarkUpTo`) and the
 flag of each code (`surfWalkUpTo`). -/
@@ -455,7 +456,7 @@ def pcMarkSpec (w : ℕ) : Spec ((M : Map) × ℕ × Fin M.F) where
 theorem pcMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcMark) :
     Meets w p f ((pcMarkSpec w).withCost fun x _ => 60 * x.1.faceLength x.2.2 + 20) := by
   sep_enter ⟨M, cap, x⟩ with hM hcap hw
-  set L := M.faceLength x with hL
+  wr_set L := M.faceLength x with hL
   have h2L := surf_two_mul_faceLength_le hM x
   sep_apply (show Assn.free mk cap * Assn.free wl cap =
       Assn.list mk (tab cap (surfMarkUpTo M x 0)) * Assn.list wl (tab cap (surfWalkUpTo M x 0)) by
@@ -467,13 +468,13 @@ theorem pcMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     [Assn.list t0 (tab cap M.t0N), Assn.list t1 (tab cap M.t1N),
       Assn.list mk (tab cap (surfMarkUpTo M x i)), Assn.list wl (tab cap (surfWalkUpTo M x i))]⟩)
     with z0
-  · set y := M.faceStep^[i] x with hy
+  · wr_set y := M.faceStep^[i] x with hy
     have hyF := y.2
     have hy0 := (M.t0 y).2
-    have gt0 : (tab cap M.t0N)[y.1]'(by simp; omega) = (M.t0 y).1 := by simp [Map.t0N_val]
-    have gt1 : (tab cap M.t1N)[(M.t0 y).1]'(by simp; omega) = (M.faceStep^[i + 1] x).1 := by
+    have gt0 : (tab cap M.t0N)[y.1]'(by simp; wr_omega) = (M.t0 y).1 := by simp [Map.t0N_val]
+    have gt1 : (tab cap M.t1N)[(M.t0 y).1]'(by simp; wr_omega) = (M.faceStep^[i + 1] x).1 := by
       simp only [surf_getElem_tab, Map.t1N_val, Function.iterate_succ_apply', hy]; rfl
-    have hmk := surfMarkUpTo_step hM x (i := i) (by omega) cap
+    have hmk := surfMarkUpTo_step hM x (i := i) (by wr_omega) cap
     have hwl := surfWalkUpTo_step M x i cap
     sep_step
     obtain rfl : z = (M.t0 y).1 := hz.trans gt0
@@ -510,12 +511,12 @@ def pcRankSpec (w : ℕ) : Spec ((ℕ → ℕ) × ℕ × ℕ) where
 theorem pcRank_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcRank) :
     Meets w p f ((pcRankSpec w).withCost fun x _ => 40 * x.2.2 + 30) := by
   sep_enter ⟨g, cap, n⟩ with hn hw
-  set c := surfCount (fun u => g u == 0) with hc
+  wr_set c := surfCount (fun u => g u == 0) with hc
   have hcle : ∀ z, c z ≤ z := by
     intro z
     induction z with
     | zero => exact le_rfl
-    | succ z ih => rw [hc, surfCount_succ]; rw [← hc]; split_ifs <;> omega
+    | succ z ih => rw [hc, surfCount_succ]; rw [← hc]; split_ifs <;> wr_omega
   sep_apply (show Assn.free rk (cap + 1) = Assn.list rk (tab (cap + 1) fun z =>
       if z < 0 then c z else 0) by
     simp only [Assn.free, surf_replicate_eq_tab]
@@ -534,15 +535,15 @@ theorem pcRank_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       · subst h; simp
       · rw [ite_eq_right h]
         by_cases h' : u < z
-        · rw [ite_eq_left h', ite_eq_left (by omega)]
-        · rw [ite_eq_right h', ite_eq_right (by omega)]
+        · rw [ite_eq_left h', ite_eq_left (by wr_omega)]
+        · rw [ite_eq_right h', ite_eq_right (by wr_omega)]
     sep_step
     sep_step
     sep_step
     sep_step
     all_goals sep_run
     all_goals first
-      | (have := hcle z; omega)
+      | (have := hcle z; wr_omega)
       | (rw [hc, surfCount_succ, ite_eq_left (by rw [hv] at hcond; simpa using hcond)])
       | (rw [hc, surfCount_succ, ite_eq_right (by rw [hv] at hcond; simpa using hcond)]; rfl)
   · sep_run
@@ -554,8 +555,8 @@ theorem pcRank_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       simp [hc]
     · rw [ite_eq_right h]
       by_cases h' : u < n
-      · rw [ite_eq_left h', ite_eq_left (by omega)]
-      · rw [ite_eq_right h', ite_eq_right (by omega)]
+      · rw [ite_eq_left h', ite_eq_left (by wr_omega)]
+      · rw [ite_eq_right h', ite_eq_right (by wr_omega)]
 
 /-! ## Loading a map into tables -/
 
@@ -621,9 +622,9 @@ theorem pcLoad_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       · subst h; simp [hv]
       · rw [ite_eq_right h]
         by_cases h' : j < i
-        · rw [ite_eq_left h', ite_eq_left (by omega)]
-        · rw [ite_eq_right h', ite_eq_right (by omega)]
-    have hW : W[off + i]'(by omega) = W.getD (off + i) 0 := (List.getD_eq_getElem _ _ _).symm
+        · rw [ite_eq_left h', ite_eq_left (by wr_omega)]
+        · rw [ite_eq_right h', ite_eq_right (by wr_omega)]
+    have hW : W[off + i]'(by wr_omega) = W.getD (off + i) 0 := (List.getD_eq_getElem _ _ _).symm
     sep_run
     all_goals first
       | (rw [he]; exact hvE _ (List.getElem_mem _))
@@ -632,7 +633,7 @@ theorem pcLoad_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       | (apply hset; rw [← hW, ← hc]
          simp [surfLab, hcond, hcond_1, he, List.getElem?_eq_getElem hcond_2]; done)
       | (apply hset; rw [← hW, ← hc]
-         simp [surfLab, hcond, hcond_1, List.getElem?_eq_none (show vE.length ≤ c - 1 by omega)]
+         simp [surfLab, hcond, hcond_1, List.getElem?_eq_none (show vE.length ≤ c - 1 by wr_omega)]
          done)
   · sep_run
 
@@ -652,7 +653,7 @@ theorem surf_load_tab {W vE : List ℕ} {cap F off mode : ℕ} {g : ℕ → ℕ}
   surf_tab_congr fun i _ => by
     by_cases h : i < F
     · rw [ite_eq_left h, hg i h]
-    · rw [ite_eq_right h, hg0 i (by omega)]
+    · rw [ite_eq_right h, hg0 i (by wr_omega)]
 
 theorem NodeMap.IsRimCorners.length_eq {M : NodeMap} {f₀ : Fin M.F} {ω cs : List ℕ}
     (h : M.IsRimCorners f₀ ω cs) : cs.length = ω.length := by
@@ -737,25 +738,25 @@ theorem pcPrep_meets {w : ℕ} {p : Program} {f load corners rimfold mark rank :
   sep_enter ⟨M, W, vE, mode, f0, ω, dsz⟩ with hWM hMv h4 hnd hsz happ hvE haw hwkw hcsw hmkw
     hwlw hrkw hcapw
   obtain ⟨hW0, hWlen, hW⟩ := hWM
-  set K := M.F + 4 * ω.length with hK
+  wr_set K := M.F + 4 * ω.length with hK
   sep_step
-  have hn : W[0]'(by omega) = M.F := by rw [← hW0, List.getD_eq_getElem]
+  have hn : W[0]'(by wr_omega) = M.F := by rw [← hW0, List.getD_eq_getElem]
   sep_apply (show Assn.free a (4 * K) = Assn.free a K * Assn.free (a + K) K *
       Assn.free (a + K + K) K * Assn.free (a + K + K + K) K by
-    rw [show 4 * K = K + (K + (K + K)) by omega, Assn.free_add' a K,
+    rw [show 4 * K = K + (K + (K + K)) by wr_omega, Assn.free_add' a K,
       Assn.free_add' (a + K) K, Assn.free_add' (a + K + K) K]
     simp only [mul_assoc])
   simp only [hn]
   sep_step
   obtain rfl : cap = K := by rw [hcap, hK]
   sep_step from ⟨W, 1, M.F, K, 0, vE⟩
-  obtain rfl : src = base := by omega
+  obtain rfl : src = base := by wr_omega
   sep_step from ⟨W, 1 + M.F, M.F, K, 0, vE⟩
-  obtain rfl : src = base := by omega
+  obtain rfl : src = base := by wr_omega
   sep_step from ⟨W, 1 + M.F + M.F, M.F, K, 0, vE⟩
-  obtain rfl : src = base := by omega
+  obtain rfl : src = base := by wr_omega
   sep_step from ⟨W, 1 + M.F + M.F + M.F, M.F, K, mode, vE⟩
-  obtain rfl : src = base := by omega
+  obtain rfl : src = base := by wr_omega
   sep_apply (show Assn.list a (tab K fun i => if i < M.F then surfLab 0 vE (W.getD (1 + i) 0)
       else 0) = Assn.list a (tab K M.t0N) by
     rw [surf_load_tab (fun i hi => by rw [surfLab, ite_eq_left rfl]; exact (hW i hi).1)
@@ -779,7 +780,7 @@ theorem pcPrep_meets {w : ℕ} {p : Program} {f load corners rimfold mark rank :
   obtain ⟨f₂, idx, hsf, hidx0, hmono, hlt, hlab, hcs⟩ := id hrc
   obtain ⟨hNF, emb, f', -, hf', hNv, -, -, -, -, -, -, hLf', -, -⟩ :=
     NodeMap.rimFold_spec hMv h4 hnd hsf (hidx0 _) hmono hlt hlab hcs
-  have hx : M.F + 2 < (M.rimFold csL).F := by omega
+  have hx : M.F + 2 < (M.rimFold csL).F := by wr_omega
   have hf'x : f' = ⟨M.F + 2, hx⟩ := Fin.ext hf'
   rw [hf'x] at hLf'
   have hmkfun : surfMarkAt (M.rimFold csL).toMap (M.F + 2) ω.length =
@@ -803,6 +804,6 @@ theorem pcPrep_meets {w : ℕ} {p : Program} {f load corners rimfold mark rank :
     | (rw [hmkfun]; done)
     | (rw [hwlfun]; done)
     | (rw [hmkfun]; assumption)
-    | (simp only [pcPrepCost, pcCornersCost]; push_cast; omega)
+    | (simp only [pcPrepCost, pcCornersCost]; push_cast; wr_omega)
 
 end MinorDecomp

@@ -72,19 +72,19 @@ theorem rocChBaseAt_succ (bLen : ℕ) (chSeps : List (List ℕ)) (chGraphs : Lis
       rocChBaseAt bLen chSeps chGraphs i + rocChPriv chSeps chGraphs i := by
   unfold rocChBaseAt
   rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-  omega
+  wr_omega
 
 theorem rocChBaseAt_mono (bLen : ℕ) (chSeps : List (List ℕ)) (chGraphs : List Graph)
     {i j : ℕ} (hij : i ≤ j) :
     rocChBaseAt bLen chSeps chGraphs i ≤ rocChBaseAt bLen chSeps chGraphs j := by
   induction j with
   | zero =>
-    have h0 : i = 0 := by omega
+    have h0 : i = 0 := by wr_omega
     rw [h0]
   | succ k ih =>
     by_cases h : i ≤ k
-    · exact le_trans (ih h) (by rw [rocChBaseAt_succ]; omega)
-    · have hk1 : i = k + 1 := by omega
+    · exact le_trans (ih h) (by rw [rocChBaseAt_succ]; wr_omega)
+    · have hk1 : i = k + 1 := by wr_omega
       rw [hk1]
 
 /-- Vertex embedding of child graph `H_i` into the assembled bag graph `J`:
@@ -149,20 +149,20 @@ theorem rocChVertMap_lt {B : List ℕ} {chSeps : List (List ℕ)} {chGraphs : Li
   unfold rocChVertMap
   split_ifs with hlt
   · have hsc_mem : chSeps.getD i [] ∈ chSeps := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega)
     have hv_mem : (chSeps.getD i []).getD v 0 ∈ B := by
       apply (hchSeps _ hsc_mem).2
       rw [List.getD_eq_getElem _ _ hlt]; exact List.getElem_mem hlt
     have hidx : B.idxOf ((chSeps.getD i []).getD v 0) < B.length := List.idxOf_lt_length_of_mem hv_mem
     have hle : B.length ≤ rocChBaseAt B.length chSeps chGraphs chGraphs.length := by
-      unfold rocChBaseAt; omega
-    omega
+      unfold rocChBaseAt; wr_omega
+    wr_omega
   · have hsucc : rocChBaseAt B.length chSeps chGraphs (i + 1) ≤
         rocChBaseAt B.length chSeps chGraphs chGraphs.length :=
-      rocChBaseAt_mono B.length chSeps chGraphs (by omega)
+      rocChBaseAt_mono B.length chSeps chGraphs (by wr_omega)
     rw [rocChBaseAt_succ] at hsucc
     unfold rocChPriv at hsucc
-    omega
+    wr_omega
 
 theorem rocAssembledGraph_isValid {G : Graph} {B ownedE : List ℕ}
     {chSeps : List (List ℕ)} {chGraphs : List Graph}
@@ -177,7 +177,7 @@ theorem rocAssembledGraph_isValid {G : Graph} {B ownedE : List ℕ}
   rcases he with hctx | hch
   · have h1 := rocBagCtxGraph_isValid hOE e hctx
     have hle : B.length ≤ rocChBaseAt B.length chSeps chGraphs chGraphs.length := by
-      unfold rocChBaseAt; omega
+      unfold rocChBaseAt; wr_omega
     exact ⟨lt_of_lt_of_le h1.1 hle, lt_of_lt_of_le h1.2 hle⟩
   · simp only [rocChRemapEdges, rocChOneEdges, List.mem_flatMap, List.mem_range, List.mem_map] at hch
     obtain ⟨i, hi, e', he', rfl⟩ := hch
@@ -201,10 +201,10 @@ theorem rocAssembledGraph_size_le (G : Graph) (B ownedE : List ℕ)
         (l.map f).sum + (l.map g).sum = (l.map fun i => f i + g i).sum := by
       intro l f g; induction l with
       | nil => simp
-      | cons a tl ih => simp only [List.map_cons, List.sum_cons]; omega
+      | cons a tl ih => simp only [List.map_cons, List.sum_cons]; wr_omega
     rw [hadd]
-    exact List.sum_le_sum fun i _ => by unfold rocChPriv; omega
-  omega
+    exact List.sum_le_sum fun i _ => by unfold rocChPriv; wr_omega
+  wr_omega
 
 /-! ## Section 2: `Assembly` structure and `BagAssemblyView` -/
 
@@ -220,18 +220,18 @@ def rocChPiece (B : List ℕ) (_hB_nd : B.Nodup)
     (hchGraphs : ∀ i (hi : i < chGraphs.length),
       (chGraphs[i]'hi).IsValid ∧ (chSeps.getD i []).length ≤ (chGraphs[i]'hi).n)
     (i : Fin chSeps.length) : Piece (rocChPorts B chSeps i) where
-  graph := chGraphs[i.1]'(by omega)
+  graph := chGraphs[i.1]'(by wr_omega)
   portVert := fun p => (chSeps[i.1]'i.2).idxOf (B.getD p 0)
-  valid := (hchGraphs i.1 (by omega)).1
+  valid := (hchGraphs i.1 (by wr_omega)).1
   portVert_lt := fun p hp => by
     simp only [rocChPorts, List.mem_toFinset, List.mem_map] at hp
     obtain ⟨v, hv, rfl⟩ := hp
     have hvB : v ∈ B := (hchSeps _ (List.getElem_mem i.2)).2 v hv
     rw [getD_idxOf_of_mem hvB]
     have hlt := List.idxOf_lt_length_of_mem hv
-    have hge := (hchGraphs i.1 (by omega)).2
+    have hge := (hchGraphs i.1 (by wr_omega)).2
     rw [List.getD_eq_getElem _ _ i.2] at hge
-    omega
+    wr_omega
   portVert_inj := by
     intro p₁ hp₁ p₂ hp₂ hEq
     simp only [Finset.mem_coe, rocChPorts, List.mem_toFinset, List.mem_map] at hp₁ hp₂
@@ -267,12 +267,12 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
   emb := fun i v =>
     rocChVertMap B (chSeps[i.1]'i.2) (rocChBaseAt B.length chSeps chGraphs i.1) v
   emb_lt := fun i v hv => by
-    have h := rocChVertMap_lt hchSeps hchLen (i := i.1) (by omega)
-      (by rwa [List.getD_eq_getElem _ _ (by omega)])
+    have h := rocChVertMap_lt hchSeps hchLen (i := i.1) (by wr_omega)
+      (by rwa [List.getD_eq_getElem _ _ (by wr_omega)])
     rwa [List.getD_eq_getElem _ _ i.2] at h
   emb_inj := fun i u hu v hv hEq => by
     have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by
-      unfold rocChBaseAt; omega
+      unfold rocChBaseAt; wr_omega
     dsimp only [rocChVertMap] at hEq
     split_ifs at hEq with hu_lt hv_lt hv_lt
     · have hu_mem : (chSeps[i.1]'i.2).getD u 0 ∈ B :=
@@ -285,12 +285,12 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
     · have hu_mem : (chSeps[i.1]'i.2).getD u 0 ∈ B :=
         (hchSeps _ (List.getElem_mem i.2)).2 _ (by rw [List.getD_eq_getElem _ _ hu_lt]; exact List.getElem_mem hu_lt)
       have hidx_lt := List.idxOf_lt_length_of_mem hu_mem
-      omega
+      wr_omega
     · have hv_mem : (chSeps[i.1]'i.2).getD v 0 ∈ B :=
         (hchSeps _ (List.getElem_mem i.2)).2 _ (by rw [List.getD_eq_getElem _ _ hv_lt]; exact List.getElem_mem hv_lt)
       have hidx_lt := List.idxOf_lt_length_of_mem hv_mem
-      omega
-    · omega
+      wr_omega
+    · wr_omega
   emb_port := fun i p hp => by
     simp only [rocChPorts, List.mem_toFinset, List.mem_map] at hp
     obtain ⟨v, hv, rfl⟩ := hp
@@ -301,7 +301,7 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
     simp only [hlt, ↓reduceIte, getD_idxOf_of_mem hv]
   emb_mem_ctx := fun i v hv => by
     have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by
-      unfold rocChBaseAt; omega
+      unfold rocChBaseAt; wr_omega
     simp only [Context.ofGraph, rocBagCtxGraph, Finset.mem_range, rocChVertMap, rocChPiece]
     constructor
     · intro hltB
@@ -314,7 +314,7 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
             (hchSeps _ (List.getElem_mem i.2)).2 _ (by rw [List.getD_eq_getElem _ _ hlt]; exact List.getElem_mem hlt)
           rw [getD_idxOf_of_mem hvB]
           exact idxOf_getD_of_nodup (hchSeps _ (List.getElem_mem i.2)).1 hlt
-      · omega
+      · wr_omega
     · rintro ⟨p, hp, rfl⟩
       simp only [rocChPorts, List.mem_toFinset, List.mem_map] at hp
       obtain ⟨x, hx, rfl⟩ := hp
@@ -324,8 +324,8 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
       simp only [hlt, ↓reduceIte, getD_idxOf_of_mem hx]
       exact List.idxOf_lt_length_of_mem hxB
   private_disjoint := fun i j hij u hu v hv hEq => by
-    have hbi_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by unfold rocChBaseAt; omega
-    have hbj_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs j.1 := by unfold rocChBaseAt; omega
+    have hbi_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by unfold rocChBaseAt; wr_omega
+    have hbj_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs j.1 := by unfold rocChBaseAt; wr_omega
     simp only [Context.ofGraph, rocBagCtxGraph, Finset.mem_range]
     dsimp only [rocChVertMap] at hEq ⊢
     by_cases hu_lt : u < (chSeps[i.1]'i.2).length
@@ -337,23 +337,23 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
         have hvB : (chSeps[j.1]'j.2).getD v 0 ∈ B :=
           (hchSeps _ (List.getElem_mem j.2)).2 _ (by rw [List.getD_eq_getElem _ _ hv_lt]; exact List.getElem_mem hv_lt)
         have hlt := List.idxOf_lt_length_of_mem hvB
-        omega
+        wr_omega
       · simp only [hu_lt, hv_lt, ↓reduceIte] at hEq
         exfalso
         have hne : i.1 ≠ j.1 := Fin.val_ne_of_ne hij
         have hu_lt' : u < (chGraphs.getD i.1 ⟨0, []⟩).n := by
-          rwa [List.getD_eq_getElem _ _ (by omega)]
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)]
         have hv_lt' : v < (chGraphs.getD j.1 ⟨0, []⟩).n := by
-          rwa [List.getD_eq_getElem _ _ (by omega)]
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)]
         have hsci : (chSeps.getD i.1 []).length = (chSeps[i.1]'i.2).length := by
           rw [List.getD_eq_getElem _ _ i.2]
         have hscj : (chSeps.getD j.1 []).length = (chSeps[j.1]'j.2).length := by
           rw [List.getD_eq_getElem _ _ j.2]
         rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-        · have hm := rocChBaseAt_mono B.length chSeps chGraphs (show i.1 + 1 ≤ j.1 by omega)
-          rw [rocChBaseAt_succ, rocChPriv, hsci] at hm; omega
-        · have hm := rocChBaseAt_mono B.length chSeps chGraphs (show j.1 + 1 ≤ i.1 by omega)
-          rw [rocChBaseAt_succ, rocChPriv, hscj] at hm; omega
+        · have hm := rocChBaseAt_mono B.length chSeps chGraphs (show i.1 + 1 ≤ j.1 by wr_omega)
+          rw [rocChBaseAt_succ, rocChPriv, hsci] at hm; wr_omega
+        · have hm := rocChBaseAt_mono B.length chSeps chGraphs (show j.1 + 1 ≤ i.1 by wr_omega)
+          rw [rocChBaseAt_succ, rocChPriv, hscj] at hm; wr_omega
   vert_cover := fun w hw => by
     simp only [Context.ofGraph, rocBagCtxGraph, Finset.mem_range]
     by_cases hwB : w < B.length
@@ -367,23 +367,23 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
             w < rocChBaseAt B.length chSeps chGraphs (i.1 + 1) := by
         intro k
         induction k with
-        | zero => intro _ hlt; rw [rocChBaseAt_zero] at hlt; omega
+        | zero => intro _ hlt; rw [rocChBaseAt_zero] at hlt; wr_omega
         | succ k ih =>
           intro hk hlt
           by_cases hlt' : w < rocChBaseAt B.length chSeps chGraphs k
-          · obtain ⟨i, hi, h1, h2⟩ := ih (by omega) hlt'
-            exact ⟨i, by omega, h1, h2⟩
-          · exact ⟨⟨k, by omega⟩, Nat.lt_succ_self k, by dsimp; omega, hlt⟩
+          · obtain ⟨i, hi, h1, h2⟩ := ih (by wr_omega) hlt'
+            exact ⟨i, by wr_omega, h1, h2⟩
+          · exact ⟨⟨k, by wr_omega⟩, Nat.lt_succ_self k, by dsimp; wr_omega, hlt⟩
       obtain ⟨i, _, hlo, hhi⟩ := hfind chGraphs.length le_rfl hw
-      rw [rocChBaseAt_succ, rocChPriv, List.getD_eq_getElem _ _ (by omega),
+      rw [rocChBaseAt_succ, rocChPriv, List.getD_eq_getElem _ _ (by wr_omega),
         List.getD_eq_getElem _ _ i.2] at hhi
       let v := (chSeps[i.1]'i.2).length + (w - rocChBaseAt B.length chSeps chGraphs i.1)
-      have hv_lt : v < (chGraphs[i.1]'(by omega)).n := by omega
+      have hv_lt : v < (chGraphs[i.1]'(by wr_omega)).n := by wr_omega
       refine ⟨i, v, hv_lt, ?_⟩
       dsimp only [rocChVertMap, v]
       have hnot : ¬ ((chSeps[i.1]'i.2).length + (w - rocChBaseAt B.length chSeps chGraphs i.1) <
-          (chSeps[i.1]'i.2).length) := by omega
-      simp only [hnot, ↓reduceIte]; omega
+          (chSeps[i.1]'i.2).length) := by wr_omega
+      simp only [hnot, ↓reduceIte]; wr_omega
   adj_iff := fun u v => by
     simp only [Context.ofGraph, Graph.adj, rocAssembledGraph, rocBagCtxGraph, List.mem_append]
     constructor
@@ -392,7 +392,7 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
       · right
         simp only [rocChRemapEdges, rocChOneEdges, List.mem_flatMap, List.mem_range, List.mem_map] at hch
         obtain ⟨i, hi, e', he', rfl⟩ := hch
-        have hi' : i < chSeps.length := by omega
+        have hi' : i < chSeps.length := by wr_omega
         have hH : chGraphs.getD i ⟨0, []⟩ = chGraphs[i]'hi := List.getD_eq_getElem _ _ hi
         have hS : chSeps.getD i [] = chSeps[i]'hi' := List.getD_eq_getElem _ _ hi'
         have he'_in : e' ∈ (chGraphs[i]'hi).edges := hH ▸ he'
@@ -405,13 +405,13 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
           exact ⟨⟨i, hi'⟩, e'.2, hlt.2, e'.1, hlt.1, ⟨hne', e', he'_in, Or.inr ⟨rfl, rfl⟩⟩, hu, hv⟩
     · rintro (⟨hne, e, he, hj⟩ | ⟨i, a, ha, b, hb, ⟨hne', e', he', hj'⟩, rfl, rfl⟩)
       · exact ⟨hne, e, Or.inl he, hj⟩
-      · have hi : i.1 < chGraphs.length := by omega
+      · have hi : i.1 < chGraphs.length := by wr_omega
         have hH : chGraphs.getD i.1 ⟨0, []⟩ = chGraphs[i.1]'hi := List.getD_eq_getElem _ _ hi
         have hS : chSeps.getD i.1 [] = chSeps[i.1]'i.2 := List.getD_eq_getElem _ _ i.2
         have hne : rocChVertMap B (chSeps[i.1]'i.2) (rocChBaseAt B.length chSeps chGraphs i.1) a ≠
             rocChVertMap B (chSeps[i.1]'i.2) (rocChBaseAt B.length chSeps chGraphs i.1) b := by
           intro hEq
-          have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by unfold rocChBaseAt; omega
+          have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i.1 := by unfold rocChBaseAt; wr_omega
           dsimp only [rocChVertMap] at hEq
           split_ifs at hEq with ha_lt hb_lt hb_lt
           · have haB : (chSeps[i.1]'i.2).getD a 0 ∈ B :=
@@ -423,11 +423,11 @@ def rocAssembledGraph_assembly {G : Graph} {B ownedE : List ℕ} (hB_nd : B.Nodu
               (Finset.mem_range.mpr ha_lt) (Finset.mem_range.mpr hb_lt) h1)
           · have haB : (chSeps[i.1]'i.2).getD a 0 ∈ B :=
               (hchSeps _ (List.getElem_mem i.2)).2 _ (by rw [List.getD_eq_getElem _ _ ha_lt]; exact List.getElem_mem ha_lt)
-            have := List.idxOf_lt_length_of_mem haB; omega
+            have := List.idxOf_lt_length_of_mem haB; wr_omega
           · have hbB : (chSeps[i.1]'i.2).getD b 0 ∈ B :=
               (hchSeps _ (List.getElem_mem i.2)).2 _ (by rw [List.getD_eq_getElem _ _ hb_lt]; exact List.getElem_mem hb_lt)
-            have := List.idxOf_lt_length_of_mem hbB; omega
-          · omega
+            have := List.idxOf_lt_length_of_mem hbB; wr_omega
+          · wr_omega
         refine ⟨hne, (rocChVertMap B (chSeps[i.1]'i.2) (rocChBaseAt B.length chSeps chGraphs i.1) e'.1,
           rocChVertMap B (chSeps[i.1]'i.2) (rocChBaseAt B.length chSeps chGraphs i.1) e'.2), Or.inr ?_, ?_⟩
         · simp only [rocChRemapEdges, rocChOneEdges, List.mem_flatMap, List.mem_range, List.mem_map]
@@ -483,11 +483,11 @@ def rocAssembledGraph_bagAssemblyView {G : Graph} {d' eMax : ℕ}
   hJ_ch_emb := fun i hi => by
     have hbase_eq : (rocChBases B.length chSeps chGraphs).getD i 0 =
         rocChBaseAt B.length chSeps chGraphs i := rocChBases_getD B.length chSeps chGraphs hi
-    have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i := by unfold rocChBaseAt; omega
+    have hbase_ge : B.length ≤ rocChBaseAt B.length chSeps chGraphs i := by unfold rocChBaseAt; wr_omega
     have hbase_ub : rocChBaseAt B.length chSeps chGraphs i +
         ((chGraphs[i]'hi).n - (chSeps.getD i []).length) ≤
         (rocAssembledGraph G B ownedE chSeps chGraphs).n := by
-      have hm := rocChBaseAt_mono B.length chSeps chGraphs (show i + 1 ≤ chGraphs.length by omega)
+      have hm := rocChBaseAt_mono B.length chSeps chGraphs (show i + 1 ≤ chGraphs.length by wr_omega)
       rw [rocChBaseAt_succ, rocChPriv, List.getD_eq_getElem _ _ hi] at hm
       exact hm
     refine ⟨hbase_eq.symm ▸ hbase_ge, hbase_eq.symm ▸ hbase_ub, ?_⟩
@@ -501,8 +501,8 @@ def rocAssembledGraph_bagAssemblyView {G : Graph} {d' eMax : ℕ}
       rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact he_lt
       · exact ⟨he_lt.2, he_lt.1⟩
-    have hadj := hA.adj_of_piece ⟨i, by omega⟩ hab_lt.1 hab_lt.2 hab
-    have hS_eq : chSeps.getD i [] = chSeps[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hadj := hA.adj_of_piece ⟨i, by wr_omega⟩ hab_lt.1 hab_lt.2 hab
+    have hS_eq : chSeps.getD i [] = chSeps[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     dsimp only [hA, rocAssembledGraph_assembly, rocChVertMap] at hadj
     change (rocAssembledGraph G B ownedE chSeps chGraphs).adj.Adj
       (if a < (chSeps.getD i []).length then B.idxOf ((chSeps.getD i []).getD a 0)
@@ -559,8 +559,8 @@ theorem rocAssembledGraph_comp_card_le {G : Graph} {B ownedE : List ℕ} (hB_nd 
       intro w hw
       obtain ⟨walk⟩ := hC_conn.preconnected ⟨v₀, hv₀⟩ ⟨w, hw⟩
       suffices h : ∀ {a b : (C : Set ℕ)} (_ : (J.adj.induce (C : Set ℕ)).Walk a b),
-          (∃ x < (chGraphs[i₀.1]'(by omega)).n, hA.emb i₀ x = a.1) →
-          ∃ x < (chGraphs[i₀.1]'(by omega)).n, hA.emb i₀ x = b.1 from
+          (∃ x < (chGraphs[i₀.1]'(by wr_omega)).n, hA.emb i₀ x = a.1) →
+          ∃ x < (chGraphs[i₀.1]'(by wr_omega)).n, hA.emb i₀ x = b.1 from
         h walk ⟨x₀, hx₀, hEq₀⟩
       intro a b p
       induction p with
@@ -578,15 +578,15 @@ theorem rocAssembledGraph_comp_card_le {G : Graph} {B ownedE : List ℕ} (hB_nd 
             exact ha₁_notctx (h1 ▸ hA.private_disjoint j i₀ hne y₁ hy₁ x₁ hx₁ (h1.trans hEq₁.symm))
           subst hj_eq
           exact ⟨y₂, hy₂, h2⟩
-    have hsub_img : C ⊆ (Finset.range (chGraphs[i₀.1]'(by omega)).n).image (hA.emb i₀) := by
+    have hsub_img : C ⊆ (Finset.range (chGraphs[i₀.1]'(by wr_omega)).n).image (hA.emb i₀) := by
       intro w hw
       obtain ⟨x, hx, rfl⟩ := hC_in_i0 w hw
       exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hx)
-    calc C.card ≤ ((Finset.range (chGraphs[i₀.1]'(by omega)).n).image (hA.emb i₀)).card :=
+    calc C.card ≤ ((Finset.range (chGraphs[i₀.1]'(by wr_omega)).n).image (hA.emb i₀)).card :=
           Finset.card_le_card hsub_img
-      _ ≤ (Finset.range (chGraphs[i₀.1]'(by omega)).n).card := Finset.card_image_le
-      _ = (chGraphs[i₀.1]'(by omega)).n := Finset.card_range _
-      _ ≤ eMax := (hchGraphs i₀.1 (by omega)).2.2
+      _ ≤ (Finset.range (chGraphs[i₀.1]'(by wr_omega)).n).card := Finset.card_image_le
+      _ = (chGraphs[i₀.1]'(by wr_omega)).n := Finset.card_range _
+      _ ≤ eMax := (hchGraphs i₀.1 (by wr_omega)).2.2
 
 /-- Folio equality between `rocAssembledGraph` and any true assembly `A_true` sharing the same
 bag context `rocBagCtxGraph G B ownedE` and matching detail-`d'` child piece folios
@@ -681,7 +681,7 @@ theorem rocAssembledGraph_linked {G G_true : Graph} (hG_true : G_true.IsValid)
       (addCliqueGraph (rocAssembledGraph G B ownedE chSeps chGraphs)
         (S.map fun v => B.idxOf v).toFinset).HasDisjointPaths Z₁ Z₂ m := by
   intro Z₁ Z₂ hZ₁ hZ₂ hZ₁c hZ₂c
-  set S_ren := (S.map fun v => B.idxOf v).toFinset
+  wr_set S_ren := (S.map fun v => B.idxOf v).toFinset
   have hS_sub_B : S_ren ⊆ Finset.range (rocBagCtxGraph G B ownedE).n := by
     intro p hp
     simp only [S_ren, List.mem_toFinset, List.mem_map] at hp

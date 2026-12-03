@@ -45,21 +45,21 @@ lemma DwCaps.of_res {L : SBDLayout} {w M M0 U : ℕ} {S S' : SBDState} (h : DwCa
   have := hR.edgeNext; have := hR.incNext; have := hR.numEdges; have := hR.totalInc
   have := hR.capN; have := hR.capTE; have := hR.capA; have := hR.capV; have := hR.capE
   have := hR.capI
-  exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Two steps one after the other use at most the sum of their new entries. -/
 lemma DwRes.trans {L : SBDLayout} {w U V : ℕ} {S0 S1 S2 : SBDState} (h1 : DwRes L w S0 U S1)
     (h2 : DwRes L w S1 V S2) : DwRes L w S0 (U + V) S2 :=
   ⟨h2.addrs, h2.capTE.trans h1.capTE, h2.capA.trans h1.capA, h2.capV.trans h1.capV,
-    h2.capE.trans h1.capE, h2.capI.trans h1.capI, by have := h1.nodeNext; have := h2.nodeNext; omega,
-    by have := h1.teNext; have := h2.teNext; omega,
-    by have := h1.adhNext; have := h2.adhNext; omega,
-    by have := h1.vNext; have := h2.vNext; omega,
-    by have := h1.edgeNext; have := h2.edgeNext; omega,
-    by have := h1.incNext; have := h2.incNext; omega,
-    by have := h1.numEdges; have := h2.numEdges; omega,
-    by have := h1.totalInc; have := h2.totalInc; omega, h2.capN.trans h1.capN⟩
+    h2.capE.trans h1.capE, h2.capI.trans h1.capI, by have := h1.nodeNext; have := h2.nodeNext; wr_omega,
+    by have := h1.teNext; have := h2.teNext; wr_omega,
+    by have := h1.adhNext; have := h2.adhNext; wr_omega,
+    by have := h1.vNext; have := h2.vNext; wr_omega,
+    by have := h1.edgeNext; have := h2.edgeNext; wr_omega,
+    by have := h1.incNext; have := h2.incNext; wr_omega,
+    by have := h1.numEdges; have := h2.numEdges; wr_omega,
+    by have := h1.totalInc; have := h2.totalInc; wr_omega, h2.capN.trans h1.capN⟩
 
 /-- The work areas of Lemma 9.2 serve Lemma 9.9: their lengths did not change. -/
 lemma DwAreas.next {w M capN : ℕ} {q0 q : List ℕ}
@@ -79,7 +79,7 @@ lemma DwAreas.next {w M capN : ℕ} {q0 q : List ℕ}
       bufP hp3P aP fP tP stP outP hP nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P := by
   obtain ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12⟩ := hl
   unfold DwAreas at h ⊢
-  omega
+  wr_omega
 
 end SBDState
 
@@ -198,8 +198,8 @@ theorem dwLemma43_meets {w : ℕ} {p : Program} {f rootP scP muP dwP : ℕ}
     hk hSb h3 hcap hMT hMU hAd hMR1 hbR1 hRT2 hbR2 hMR3 hbR3 hq0 hps2 hhp3 hAr hK hsc0
   sep_step from (⟨G, L, k, S⟩ : DwRtIn)
   rename' S' => S0, h => hH0, h_1 => hR0
-  have hcap0 : DwCaps w S0 M := hcap.of_res hR0 (by omega)
-  have hcapA : DwCaps w S0 (3 * M) := hcap.of_res hR0 (by omega)
+  have hcap0 : DwCaps w S0 M := hcap.of_res hR0 (by wr_omega)
+  have hcapA : DwCaps w S0 (3 * M) := hcap.of_res hR0 (by wr_omega)
   have hAd0 : L.AddrsOk S0 w := hR0.addrs
   have hq00 : q0.length = S0.capN := hq0.trans hR0.capN.symm
   have hAr0 := hAr
@@ -207,17 +207,17 @@ theorem dwLemma43_meets {w : ℕ} {p : Program} {f rootP scP muP dwP : ℕ}
   sep_step from (⟨G, L, k, S0, M, b1, R1, q0, B, A0, F, T, stk, o, nodeOut, vOut, bdOut, gBdOut,
     tc, mapOut⟩ : DwMainIn)
   rename' S' => S1, h_1 => hO1, h_2 => hR1, h_4 => hq1, h_5 => hps1
-  have hcap1 : DwCaps w S1 M := hcapA.of_res hR1 (by omega)
-  have hcapB : DwCaps w S1 (2 * M) := hcapA.of_res hR1 (by omega)
+  have hcap1 : DwCaps w S1 M := hcapA.of_res hR1 (by wr_omega)
+  have hcapB : DwCaps w S1 (2 * M) := hcapA.of_res hR1 (by wr_omega)
   have hAd1 : L.AddrsOk S1 w := hR1.addrs
   have hq1' : q.length = S1.capN := hq1.trans hR1.capN.symm
   have hqP1 : qP + S1.capN < 2 ^ w := by
     have := hAr.2.2.2.2.2.2.2.2.2.2.2.2.1
     rw [hR1.capN, hR0.capN, ← hq0]; exact this
-  have hK4 : 4 * k ≤ sc.K := by omega
+  have hK4 : 4 * k ≤ sc.K := by wr_omega
   sep_step from (⟨G, L, k, S1, M, sc, hp2P, b2, R2, q⟩ : MuMainIn)
   rename' S' => S2, h => hH2, h_1 => hcN2, h_2 => hR2, h_18 => hq2
-  have hcap2 : DwCaps w S2 M := hcapB.of_res hR2 (by omega)
+  have hcap2 : DwCaps w S2 M := hcapB.of_res hR2 (by wr_omega)
   have hAd2 : L.AddrsOk S2 w := hR2.addrs
   have hcN : S2.capN = S.capN := hcN2.trans (hR1.capN.trans hR0.capN)
   have hq2' : q_1.length = S2.capN := by rw [hq2, hcN2]
@@ -232,7 +232,7 @@ theorem dwLemma43_meets {w : ℕ} {p : Program} {f rootP scP muP dwP : ℕ}
     bdOut_1, gBdOut_1, tc_1, mapOut_1⟩ : DwMainIn)
   rename' S' => S3, h_1 => hO3, h_2 => hR3
   have hR : DwRes L w S (3 * M) S3 :=
-    ((hR0.trans hR1).trans (hR2.trans hR3)).mono (by omega)
+    ((hR0.trans hR1).trans (hR2.trans hR3)).mono (by wr_omega)
   rw [hK] at *
   sep_apply (MuScr.assn_le_gc sc)
   sep_run

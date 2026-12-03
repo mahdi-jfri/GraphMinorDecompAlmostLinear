@@ -174,15 +174,15 @@ theorem splitLargeStage1B_meets {w : ℕ} {p : Program}
       Kwe * (s.J.n + Q s.H.encode * Q s.H.encode + 1) +
       T_s s.H.encode s.J.size + 40 * s.R_row.encode.length + 250) := by
   sep_enter s with hH hHnp hJ hHnm hq2 hRg hRtop hW haFit hjFit hwrFit hstFit hspFit
-  set q := Q s.H.encode
-  set wCap := wallOutCap s.J.n q
-  set weSp := wallExtractSpace s.J.n q
-  set surfBud := T_s s.H.encode s.J.size
-  set spB := wCap + weSp + surfBud
+  wr_set q := Q s.H.encode
+  wr_set wCap := wallOutCap s.J.n q
+  wr_set weSp := wallExtractSpace s.J.n q
+  wr_set surfBud := T_s s.H.encode s.J.size
+  wr_set spB := wCap + weSp + surfBud
   have hw4 : 4 < 2 ^ w := by
-    have : 4 ≤ weSp := by unfold weSp wallExtractSpace; omega
-    omega
-  have hw1 : 1 < 2 ^ w := by omega
+    have : 4 ≤ weSp := by unfold weSp wallExtractSpace; wr_omega
+    wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have h8q2 : 8 * q * q = 8 * (q * q) := by ring
   have h47q2 : 47 * q * q = 47 * (q * q) := by ring
   have hq_le_q2 : q ≤ q * q := Nat.le_mul_self q
@@ -190,8 +190,8 @@ theorem splitLargeStage1B_meets {w : ℕ} {p : Program}
   have h8q : 8 * q ≤ 8 * (q * q) := Nat.mul_le_mul_left 8 hq_le_q2
   have hwCap_eq : 6 * s.J.n + 8 * q * q + 4 = wCap := rfl
   have hweSp_eq : 23 * s.J.n + 47 * q * q + 4 = weSp := rfl
-  have hwCap_fit : 6 * s.J.n + 8 * q * q + 4 < 2 ^ w := by omega
-  have hweSp_fit : 23 * s.J.n + 47 * q * q + 4 < 2 ^ w := by omega
+  have hwCap_fit : 6 * s.J.n + 8 * q * q + 4 < 2 ^ w := by wr_omega
+  have hweSp_fit : 23 * s.J.n + 47 * q * q + 4 < 2 ^ w := by wr_omega
   -- Read `n`, call `skipRowP`, compute `wOutP, wCap, weWork, weSp, surfHp`
   sep_apply sh_graph_encode_split jPtr s.J
   sep_step -- n := mem[jPtr]
@@ -208,7 +208,7 @@ theorem splitLargeStage1B_meets {w : ℕ} {p : Program}
   sep_step -- surfHp := weWork + weSp
   subst hsurfHp
   -- Split `Assn.free rmEnd (spB + s.r)` for `extractWallP` and `surfP`
-  rw [show spB + s.r = wCap + (weSp + (surfBud + s.r)) by dsimp [spB]; omega]
+  rw [show spB + s.r = wCap + (weSp + (surfBud + s.r)) by dsimp [spB]; wr_omega]
   sep_apply s1_free_split rmEnd wCap (weSp + (surfBud + s.r))
   sep_apply s1_free_le_block rmEnd wCap
   sep_step from (⟨s.J, s.Z, s.R_row, s.W_row, q, surfBud + s.r⟩ : ExtractWallInput)
@@ -231,15 +231,15 @@ theorem splitLargeStage1B_meets {w : ℕ} {p : Program}
   have hmerge_w : Assn.block rmEnd W.encode.length *
       Assn.block (rmEnd + W.encode.length) (wCap - W.encode.length) =
       Assn.block rmEnd wCap := by
-    rw [sh_block_add_eq rfl]; congr 1; omega
+    rw [sh_block_add_eq rfl]; congr 1; wr_omega
   have hmerge_s : Assn.block (rmEnd + wCap + weSp) 1 * Assn.block (rmEnd + wCap + weSp + 1) 1 *
       Assn.block (rmEnd + wCap + weSp + 2) (p_1 - (rmEnd + wCap + weSp + 2)) =
       Assn.block (rmEnd + wCap + weSp) (p_1 - (rmEnd + wCap + weSp)) := by
-    rw [sh_block_add_eq rfl, sh_block_add_eq (by omega)]; congr 1; omega
+    rw [sh_block_add_eq rfl, sh_block_add_eq (by wr_omega)]; congr 1; wr_omega
   have hmerge_all : Assn.block rmEnd wCap * Assn.block (rmEnd + wCap) weSp *
       Assn.block (rmEnd + wCap + weSp) (p_1 - (rmEnd + wCap + weSp)) =
       Assn.block rmEnd (p_1 - rmEnd) := by
-    rw [sh_block_add_eq rfl, sh_block_add_eq (by omega)]; congr 1; omega
+    rw [sh_block_add_eq rfl, sh_block_add_eq (by wr_omega)]; congr 1; wr_omega
   sep_apply hmerge_w
   sep_apply hmerge_s
   sep_apply hmerge_all
@@ -254,8 +254,8 @@ theorem splitLargeStage1B_meets {w : ℕ} {p : Program}
     (Assn.le_iSup_of aPtr (Assn.le_iSup_of jPtr (Assn.le_iSup_of rmOutPtr (Assn.le_iSup_of rmEnd
       (Assn.le_iSup_of stPtr (Assn.le_iSup_of p_1 (Assn.le_iSup_of W (Assn.le_iSup_of A
         (Assn.le_iSup_of R le_rfl))))))))) le_rfl)
-  rw [Assn.pure_of_holds ⟨rfl, by omega, hsr_mid,
-    by dsimp only [wCap, weSp, q] at hsurf_hi; omega,
+  rw [Assn.pure_of_holds ⟨rfl, by wr_omega, hsr_mid,
+    by dsimp only [wCap, weSp, q] at hsurf_hi; wr_omega,
     hW_wall, hrows_disj, hrow_conn, hCol_post, hSurf_res⟩, one_mul]
   sep_entail
 
@@ -345,7 +345,7 @@ def splitLargeStage1Spec (w : ℕ) (σ Q : List ℕ → ℕ)
 
 /-- Helper: `1 ≤ splitR s q`. -/
 private lemma splitR_pos (s q : ℕ) : 1 ≤ splitR s q := by
-  unfold splitR splitH splitRho; omega
+  unfold splitR splitH splitRho; wr_omega
 
 /-- Full verification of `splitLargeStage1`. -/
 theorem splitLargeStage1_meets {w : ℕ} {p : Program}
@@ -363,51 +363,51 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
     Meets w p f ((splitLargeStage1Spec w σ Q T_rm T_s).withCost fun s _ =>
       splitLargeStage1CostOf Kwe T_rm T_s s.R0 (Q s.H.encode) s.H s.J) := by
   sep_enter s with hR0 hH hHnp hJ hHnm hσ10 hQge hlean hBnd hBbag hRlt haFit hjFit hbFit hstFit hspFit
-  set R0 := s.R0
-  set q := Q s.H.encode
-  set g := 2 * q
-  set g2 := g * g
-  set det := g2 - g
-  set base := g2 + 1
-  set tot := base ^ R0
-  set alCap := topRowAllowedCap g R0
-  set alSp := topRowAllowedSpace g R0
-  set rmBud := splitRmBudOf T_rm R0 q s.J
-  set spB := wallOutCap s.J.n q + wallExtractSpace s.J.n q + T_s s.H.encode s.J.size
-  set sp1 := splitLargeStage1SpaceOf T_rm T_s R0 q s.H s.J
+  wr_set R0 := s.R0
+  wr_set q := Q s.H.encode
+  wr_set g := 2 * q
+  wr_set g2 := g * g
+  wr_set det := g2 - g
+  wr_set base := g2 + 1
+  wr_set tot := base ^ R0
+  wr_set alCap := topRowAllowedCap g R0
+  wr_set alSp := topRowAllowedSpace g R0
+  wr_set rmBud := splitRmBudOf T_rm R0 q s.J
+  wr_set spB := wallOutCap s.J.n q + wallExtractSpace s.J.n q + T_s s.H.encode s.J.size
+  wr_set sp1 := splitLargeStage1SpaceOf T_rm T_s R0 q s.H s.J
   have hsp1_eq : sp1 = alCap + alSp + rmBud + spB := by
-    unfold sp1 splitLargeStage1SpaceOf spB alCap alSp; dsimp only [g]; omega
+    unfold sp1 splitLargeStage1SpaceOf spB alCap alSp; dsimp only [g]; wr_omega
   have hR0_pos : 1 ≤ R0 := hR0 ▸ splitR_pos (σ s.H.encode) q
-  have hg_ge : 2 ≤ g := by dsimp [g]; omega
+  have hg_ge : 2 ≤ g := by dsimp [g]; wr_omega
   have hg_le_g2 : g ≤ g2 := Nat.le_mul_self g
-  have hbase_le_tot : base ≤ tot := Nat.le_self_pow (by omega) base
+  have hbase_le_tot : base ≤ tot := Nat.le_self_pow (by wr_omega) base
   have htot_le_alCap : tot ≤ alCap := by
     unfold alCap topRowAllowedCap
-    have hmul : tot ≤ tot * (5 * g * g + R0 + 3) := Nat.le_mul_of_pos_right tot (by omega)
-    change tot ≤ 1 + tot * (5 * g * g + R0 + 3); omega
+    have hmul : tot ≤ tot * (5 * g * g + R0 + 3) := Nat.le_mul_of_pos_right tot (by wr_omega)
+    change tot ≤ 1 + tot * (5 * g * g + R0 + 3); wr_omega
   have h5g2_le_alCap : 5 * g2 + R0 + 3 ≤ alCap := by
     unfold alCap topRowAllowedCap
-    have h1 : 1 ≤ tot := Nat.one_le_pow R0 base (by omega)
+    have h1 : 1 ≤ tot := Nat.one_le_pow R0 base (by wr_omega)
     have h2 : 5 * g * g = 5 * g2 := by dsimp [g2]; ring
     have h3 : 5 * g2 + R0 + 3 ≤ tot * (5 * g2 + R0 + 3) := Nat.le_mul_of_pos_left _ h1
     change 5 * g2 + R0 + 3 ≤ 1 + tot * (5 * g * g + R0 + 3)
-    rw [h2]; omega
+    rw [h2]; wr_omega
   have hw4 : 4 < 2 ^ w := by
-    have : 4 ≤ wallExtractSpace s.J.n q := by unfold wallExtractSpace; omega
-    dsimp [spB] at hsp1_eq; omega
-  have hw1 : 1 < 2 ^ w := by omega
-  have htot_fit : tot < 2 ^ w := by omega
-  have hbase_fit : base < 2 ^ w := by omega
+    have : 4 ≤ wallExtractSpace s.J.n q := by unfold wallExtractSpace; wr_omega
+    dsimp [spB] at hsp1_eq; wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have htot_fit : tot < 2 ^ w := by wr_omega
+  have hbase_fit : base < 2 ^ w := by wr_omega
   have hR0_fit : R0 < 2 ^ w := by
-    have : R0 ≤ alSp := by unfold alSp topRowAllowedSpace; omega
-    omega
-  have hg_eq : q + q = g := by dsimp [g]; omega
+    have : R0 ≤ alSp := by unfold alSp topRowAllowedSpace; wr_omega
+    wr_omega
+  have hg_eq : q + q = g := by dsimp [g]; wr_omega
   have hJ_val : s.J.IsValid := hJ.1
   have halCap_eq : 1 + tot * (5 * g2 + R0 + 3) = alCap := by
     unfold alCap topRowAllowedCap; dsimp [tot, base, g2]; ring
   have halCap_fit : 1 + base ^ R0 * (5 * (g * g) + R0 + 3) < 2 ^ w := by
-    change 1 + tot * (5 * g2 + R0 + 3) < 2 ^ w; rw [halCap_eq]; omega
-  have hprod_fit : base ^ R0 * (5 * (g * g) + R0 + 3) < 2 ^ w := by omega
+    change 1 + tot * (5 * g2 + R0 + 3) < 2 ^ w; rw [halCap_eq]; wr_omega
+  have hprod_fit : base ^ R0 * (5 * (g * g) + R0 + 3) < 2 ^ w := by wr_omega
   have halSp_eq : 2 + 4 * g2 + R0 + g = alSp := by
     unfold alSp topRowAllowedSpace; dsimp [g2]; ring
   -- Step 1: compute sizes & addresses
@@ -430,7 +430,7 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
   subst hrmHp
   -- Step 2: split `Assn.free h (sp1 + s.r)` for `genAllowedP` and `rmQueryP`
   sep_apply (show Assn.free h (sp1 + s.r) = Assn.free h (alCap + (alSp + (rmBud + (spB + s.r)))) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply s1_free_split h alCap (alSp + (rmBud + (spB + s.r)))
   sep_apply s1_free_le_block h alCap
   sep_apply s1_free_split (h + alCap) alSp (rmBud + (spB + s.r))
@@ -441,8 +441,8 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
   subst halLen_eq
   sep_apply (show Assn.tank (h + alCap + alSp) 0 = 1 by simp [Assn.tank, Assn.free])
   -- Step 4: `rmQueryP` on `Z = s.B.take R0`
-  set Z := s.B.take R0
-  have hZ_len : Z.length = R0 := List.length_take_of_le (by omega)
+  wr_set Z := s.B.take R0
+  have hZ_len : Z.length = R0 := List.length_take_of_le (by wr_omega)
   have hZ_nd : Z.Nodup := hBnd.take
   have hZ_sub_bag : Z.toFinset ⊆ s.D_lean.bag s.t₀ := fun v hv => by
     rw [← hBbag]; exact List.mem_toFinset.mpr (List.mem_of_mem_take (List.mem_toFinset.mp hv))
@@ -451,11 +451,11 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
   have hrows_valid : ∀ R ∈ topRowGridAllowed g R0, R.IsValid Z.length ∧ R.detail ≤ det := by
     intro R hR
     rw [hZ_len]
-    have hv := topRowGridAllowed_valid (by omega : 1 ≤ g) hR
+    have hv := topRowGridAllowed_valid (by wr_omega : 1 ≤ g) hR
     exact ⟨hv.1, hv.2.1⟩
   have hrmBud_eq : T_rm (Z.length, det) (s.J.size + (encodeConcreteRows (topRowGridAllowed g R0)).length) = rmBud := by
     rw [hZ_len]; rfl
-  sep_apply s1_list_take_drop bPtr s.B R0 (by omega)
+  sep_apply s1_list_take_drop bPtr s.B R0 (by wr_omega)
   sep_step from (det, s.J, Z, topRowGridAllowed g R0, spB + s.r)
     with _ hrm_lo hrm_mid hrm_hi hrm_res
   -- Rule out `res = none` using `exists_topRowGridAllowed_hit` + `RowWitness.toRowModel`!
@@ -465,7 +465,7 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
     exfalso
     have hhit : ∃ (R : ConcreteRow) (_ : R ∈ topRowGridAllowed (splitG q) Z.length)
         (W : RowWitness), W.IsValid s.J Z R :=
-      exists_topRowGridAllowed_hit hJ.1 (by omega) hlean s.t₀ hZ_nd' hZ_sub_bag (hZ_len.trans hR0)
+      exists_topRowGridAllowed_hit hJ.1 (by wr_omega) hlean s.t₀ hZ_nd' hZ_sub_bag (hZ_len.trans hR0)
     obtain ⟨R_hit, hR_hit_mem, W_hit, hW_hit⟩ := hhit
     have hR_hit_mem' : R_hit ∈ topRowGridAllowed g R0 := by rwa [hZ_len] at hR_hit_mem
     have hR_hit_val : R_hit.IsValid Z.length := (hrows_valid R_hit hR_hit_mem').1
@@ -475,27 +475,27 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
     obtain ⟨hR_mem, hW_val⟩ := hres
     dsimp only [rootedQueryWords] at hrm_mid ⊢
     rw [hrmBud_eq] at hrm_hi
-    sep_apply (s1_list_take_drop bPtr s.B R0 (by omega)).symm
+    sep_apply (s1_list_take_drop bPtr s.B R0 (by wr_omega)).symm
     sep_apply Assn.list_append outPtr R_row.encode W_row.encode
     sep_step -- rmOutPtr := mem[rmHp]
     -- Step 5: call `stage1BP`
-    have hR_val := topRowGridAllowed_valid (by omega : 1 ≤ g) hR_mem
+    have hR_val := topRowGridAllowed_valid (by wr_omega : 1 ≤ g) hR_mem
     have hR_gr : R_row.graph = grid (2 * Q s.H.encode) (2 * Q s.H.encode) := hR_val.2.2.1
     have hR_top : ∀ c < 2 * Q s.H.encode, R_row.labels.getD c [] ≠ [] := hR_val.2.2.2
     have hR_len_le : R_row.encode.length ≤ 20 * (q * q) + R0 + 3 := by
       rcases List.mem_map.mp (List.mem_filter.mp hR_mem).1 with ⟨code, _, rfl⟩
       have h1 := gridRowOfCode_encode_length_le g R0 code
       have h2 : 5 * g * g = 20 * (q * q) := by dsimp [g]; ring
-      omega
+      wr_omega
     have hwr_fit : outPtr + R_row.encode.length + W_row.encode.length < 2 ^ w := by
-      rw [List.length_append] at hrm_mid; omega
+      rw [List.length_append] at hrm_mid; wr_omega
     have hrmEnd_spB : rmEnd + (wallOutCap s.J.n (Q s.H.encode) + wallExtractSpace s.J.n (Q s.H.encode) +
         T_s s.H.encode s.J.size) + s.r < 2 ^ w := by
-      change rmEnd + spB + s.r < 2 ^ w; omega
+      change rmEnd + spB + s.r < 2 ^ w; wr_omega
     sep_step from (⟨s.H, s.J, Z, R_row, W_row, s.r⟩ : SplitLargeStage1BInput)
       with hsr_lo hsr_mid hsurf_hi hW_wall hrows_disj hrow_conn hCol_ex hSurf_res
     change surfEnd ≤ rmEnd + spB at hsurf_hi
-    have hsurf_sp1 : surfEnd ≤ h + sp1 := by omega
+    have hsurf_sp1 : surfEnd ≤ h + sp1 := by wr_omega
     -- Step 6: merge `[h, srPtr)` into `Assn.block h (srPtr - h)` in one shot
     have hmerge_pre :
         Assn.list h (encodeConcreteRows (topRowGridAllowed g R0)) *
@@ -522,18 +522,18 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
           (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 le_rfl) le_rfl)
             h2) h3) le_rfl) h4) h5) le_rfl) le_rfl) (le_of_eq ?_)
       rw [sh_block_add_eq rfl, show (encodeConcreteRows (topRowGridAllowed g R0)).length +
-          (alCap - (encodeConcreteRows (topRowGridAllowed g R0)).length) = alCap by omega,
-        sh_block_add_eq rfl, sh_block_add_eq (by omega), sh_block_add_eq (by omega),
-        sh_block_add_eq (by omega),
-        show alCap + alSp + 1 + 1 + (outPtr - (h + alCap + alSp + 2)) = outPtr - h by omega,
-        sh_block_add_eq (by omega), sh_block_add_eq (by omega),
+          (alCap - (encodeConcreteRows (topRowGridAllowed g R0)).length) = alCap by wr_omega,
+        sh_block_add_eq rfl, sh_block_add_eq (by wr_omega), sh_block_add_eq (by wr_omega),
+        sh_block_add_eq (by wr_omega),
+        show alCap + alSp + 1 + 1 + (outPtr - (h + alCap + alSp + 2)) = outPtr - h by wr_omega,
+        sh_block_add_eq (by wr_omega), sh_block_add_eq (by wr_omega),
         show outPtr - h + R_row.encode.length + W_row.encode.length =
-          outPtr + (R_row.encode ++ W_row.encode).length - h by rw [List.length_append]; omega,
-        sh_block_add_eq (by omega),
+          outPtr + (R_row.encode ++ W_row.encode).length - h by rw [List.length_append]; wr_omega,
+        sh_block_add_eq (by wr_omega),
         show outPtr + (R_row.encode ++ W_row.encode).length - h +
-          (rmEnd - (outPtr + (R_row.encode ++ W_row.encode).length)) = rmEnd - h by omega,
-        sh_block_add_eq (by omega)]
-      congr 1; omega
+          (rmEnd - (outPtr + (R_row.encode ++ W_row.encode).length)) = rmEnd - h by wr_omega,
+        sh_block_add_eq (by wr_omega)]
+      congr 1; wr_omega
     sep_apply hmerge_pre
     obtain ⟨Col, hCol_conn, hCol_disj, hCol_Z, hCol_row⟩ := hCol_ex
     have hCol_B : ∀ j : Fin (2 * q - 2), ∃ z ∈ s.D_lean.bag s.t₀, z ∈ Col j := by
@@ -546,7 +546,7 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
         (∀ j : Fin (2 * q - 2), ∃ z ∈ s.D_lean.bag s.t₀, z ∈ Col j) ∧
         (∀ j : Fin (2 * q - 2), ∀ i < q, ∃ v ∈ Col j, v ∈ W.rowVerts i) :=
       ⟨Col, hCol_conn, hCol_disj, hCol_B, hCol_row⟩
-    have hhal : h ≤ srPtr := by omega
+    have hhal : h ≤ srPtr := by wr_omega
     clear hR0 hlean hCol_B hCol_conn hCol_disj hCol_Z hCol_row hR_val hW_val
       hZ_nd' hZ_nd hZ_sub_bag hZ_lt hrows_valid hmerge_pre
     sep_step
@@ -560,8 +560,8 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
     have halSp_le : alSp ≤ 18 * (q * q) + R0 + 10 := by
       unfold alSp topRowAllowedSpace
       have h1 : 4 * g * g = 16 * (q * q) := by dsimp [g]; ring
-      have h2 : g ≤ 2 * (q * q) := by dsimp [g]; nlinarith only [hQge, hσ10]
-      omega
+      have h2 : g ≤ 2 * (q * q) := by dsimp [g]; wr_nlinarith only [hQge, hσ10]
+      wr_omega
     have h200g2 : 200 * (g * g) = 800 * (q * q) := by dsimp [g]; ring
     unfold splitLargeStage1CostOf
     rw [hrmBud_eq]
@@ -572,6 +572,6 @@ theorem splitLargeStage1_meets {w : ℕ} {p : Program}
     dsimp only [g, g2, det, base, tot, rmBud, q] at h200g2 halSp_le hR_len_le h1 ⊢
     clear * - h200g2 halSp_le hR_len_le
     push_cast at h200g2 halSp_le hR_len_le ⊢
-    linarith
+    wr_linarith
 
 end MinorDecomp

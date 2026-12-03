@@ -146,21 +146,21 @@ private lemma lcFlagsFin_rev_t0_map_val (M : NodeMap) (Φ : List ℕ) (hΦ : ∀
   have hL : (lcFlagsFin M Φ).length = Φ.length := by
     have := congrArg List.length h1; simpa using this
   have hElem : ∀ i (hi : i < Φ.length),
-      ((lcFlagsFin M Φ)[i]'(by omega)).1 = Φ[i] := by
+      ((lcFlagsFin M Φ)[i]'(by wr_omega)).1 = Φ[i] := by
     intro i hi
     have := congrArg (fun l => l[i]?) h1
     simp only [List.getElem?_map, List.getElem?_eq_getElem hi,
-      List.getElem?_eq_getElem (show i < (lcFlagsFin M Φ).length by omega), Option.map_some,
+      List.getElem?_eq_getElem (show i < (lcFlagsFin M Φ).length by wr_omega), Option.map_some,
       Option.some.injEq] at this
     exact this
   apply List.ext_getElem (by simp [hL])
   intro k hk1 hk2
   simp only [List.getElem_map, List.getElem_reverse, List.getElem_ofFn]
   have hk : k < Φ.length := by simpa using hk2
-  have hj : Φ.length - 1 - k < Φ.length := by omega
-  have he : ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - k]'(by omega)).1 =
+  have hj : Φ.length - 1 - k < Φ.length := by wr_omega
+  have he : ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - k]'(by wr_omega)).1 =
       Φ[Φ.length - 1 - k] := by
-    have hidx : (lcFlagsFin M Φ).length - 1 - k = Φ.length - 1 - k := by omega
+    have hidx : (lcFlagsFin M Φ).length - 1 - k = Φ.length - 1 - k := by wr_omega
     simp only [hidx]
     exact hElem _ hj
   have hlt : Φ[Φ.length - 1 - k] < M.F := hΦ _ (List.getElem_mem hj)
@@ -186,10 +186,10 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hlen hs1 he1 hs2 he2 hΦ1 hΦ2 he1w he2w hs1w hs2w hp0 hp1 hp2 hpP1 hpP2 hpR hpC hw
   rcases x with ⟨M, f, hf, len, s1, e1, s2, e2, Φ1, Φ2⟩
   dsimp only [lcRunHostTwoChordCycleCost] at *
-  set f0 : Fin M.F := ⟨f, hf⟩
-  set ring := lcFaceRing M.toMap f0 len with hring
-  set s12 := (e1 + len - s2) % len with hs12
-  set s21 := (e2 + len - s1) % len with hs21
+  wr_set f0 : Fin M.F := ⟨f, hf⟩
+  wr_set ring := lcFaceRing M.toMap f0 len with hring
+  wr_set s12 := (e1 + len - s2) % len with hs12
+  wr_set s21 := (e2 + len - s1) % len with hs21
   have hs12_lt : s12 < len := Nat.mod_lt _ hlen
   have hs21_lt : s21 < len := Nat.mod_lt _ hlen
   have hringL : ring.length = len := lcFaceRing_length M.toMap f0 len
@@ -219,23 +219,23 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.free pCyc s12, Assn.free (pCyc + s12) Φ1.length,
       Assn.free (pCyc + s12 + Φ1.length) s21,
       Assn.free (pCyc + s12 + Φ1.length + s21) Φ2.length]⟩) with a0
-  · have hr : r < len := by omega
+  · have hr : r < len := by wr_omega
     have hPL := glueTabPref_length gr (le_of_lt hr)
     have hcur_lt : (M.toMap.faceStep^[r] f0).1 < M.F := (M.toMap.faceStep^[r] f0).2
     have hset := glueTabPref_set_of gr hr (v := (M.toMap.faceStep^[r] f0).1) (by
       show _ = ring.getD r 0
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact (lcFaceRing_getElem M.toMap f0 hr).symm)
     sep_step
     sep_step
     have ha' : a = (M.toMap.t0 (M.toMap.faceStep^[r] f0)).1 := by
-      rw [ha, mapT0Table_getElem_eq M.toMap _ (by omega)]
+      rw [ha, mapT0Table_getElem_eq M.toMap _ (by wr_omega)]
     subst ha'
     have halt : (M.toMap.t0 (M.toMap.faceStep^[r] f0)).1 < M.F :=
       (M.toMap.t0 (M.toMap.faceStep^[r] f0)).2
-    have hnext : (mapT1Table M.toMap)[(M.toMap.t0 (M.toMap.faceStep^[r] f0)).1]'(by omega) =
+    have hnext : (mapT1Table M.toMap)[(M.toMap.t0 (M.toMap.faceStep^[r] f0)).1]'(by wr_omega) =
         (M.toMap.faceStep^[r + 1] f0).1 := by
-      rw [mapT1Table_getElem_eq M.toMap _ (by omega), Function.iterate_succ_apply']
+      rw [mapT1Table_getElem_eq M.toMap _ (by wr_omega), Function.iterate_succ_apply']
       rfl
     sep_step
   · have hring_fin : glueTabPref len len gr = ring := by
@@ -257,12 +257,12 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.free (pCyc + s12) Φ1.length,
         Assn.free (pCyc + s12 + Φ1.length) s21,
         Assn.free (pCyc + s12 + Φ1.length + s21) Φ2.length]⟩) with st1_0
-    · have hd1 : d1 < s12 := by omega
+    · have hd1 : d1 < s12 := by wr_omega
       have hPL := glueTabPref_length g1 (le_of_lt hd1)
       have hix_lt : (s2 + d1) % len < len := Nat.mod_lt _ hlen
       sep_step
       sep_step
-      have hset := glueTabPref_set_of g1 hd1 (v := ring[(s2 + d1) % len]'(by omega)) (by
+      have hset := glueTabPref_set_of g1 hd1 (v := ring[(s2 + d1) % len]'(by wr_omega)) (by
         exact lcFaceRing_getElem M.toMap f0 hix_lt)
       sep_step
     · -- Loop 3: `rev1`
@@ -285,18 +285,18 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
           Assn.list (pCyc + s12) (glueTabPref Φ1.length k1 gr1),
           Assn.free (pCyc + s12 + Φ1.length) s21,
           Assn.free (pCyc + s12 + Φ1.length + s21) Φ2.length]⟩) with st2_0
-      · have hk1 : k1 < Φ1.length := by omega
+      · have hk1 : k1 < Φ1.length := by wr_omega
         have hPL := glueTabPref_length gr1 (le_of_lt hk1)
-        have hj1 : Φ1.length - 1 - k1 < Φ1.length := by omega
+        have hj1 : Φ1.length - 1 - k1 < Φ1.length := by wr_omega
         sep_step
         sep_step
-        have hu1_lt : Φ1[j1]'(by omega) < M.F := hΦ1 _ (List.getElem_mem _)
+        have hu1_lt : Φ1[j1]'(by wr_omega) < M.F := hΦ1 _ (List.getElem_mem _)
         sep_step
-        have hset := glueTabPref_set_of gr1 hk1 (v := (mapT0Table M.toMap)[Φ1[j1]'(by omega)]'(by omega)) (by
+        have hset := glueTabPref_set_of gr1 hk1 (v := (mapT0Table M.toMap)[Φ1[j1]'(by wr_omega)]'(by wr_omega)) (by
           simp only [gr1, hk1, ↓reduceDIte]
           subst hj1_1
           rw [List.getD_eq_getElem Φ1 0 hj1,
-            List.getD_eq_getElem (mapT0Table M.toMap) 0 (by omega)])
+            List.getD_eq_getElem (mapT0Table M.toMap) 0 (by wr_omega)])
         sep_step
       · -- Loop 4: `arc21`
         let g2 : ℕ → ℕ := fun d => (M.toMap.faceStep^[(s1 + d) % len] f0).1
@@ -317,12 +317,12 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
             Assn.list (pCyc + s12) (glueTabPref Φ1.length Φ1.length gr1),
             Assn.list (pCyc + s12 + Φ1.length) (glueTabPref s21 d2 g2),
             Assn.free (pCyc + s12 + Φ1.length + s21) Φ2.length]⟩) with st3_0
-        · have hd2 : d2 < s21 := by omega
+        · have hd2 : d2 < s21 := by wr_omega
           have hPL := glueTabPref_length g2 (le_of_lt hd2)
           have hix_lt : (s1 + d2) % len < len := Nat.mod_lt _ hlen
           sep_step
           sep_step
-          have hset := glueTabPref_set_of g2 hd2 (v := ring[(s1 + d2) % len]'(by omega)) (by
+          have hset := glueTabPref_set_of g2 hd2 (v := ring[(s1 + d2) % len]'(by wr_omega)) (by
             exact lcFaceRing_getElem M.toMap f0 hix_lt)
           sep_step
         · -- Loop 5: `rev2`
@@ -347,18 +347,18 @@ public theorem lcRunHostTwoChordCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
               Assn.list (pCyc + s12) (glueTabPref Φ1.length Φ1.length gr1),
               Assn.list (pCyc + s12 + Φ1.length) (glueTabPref s21 s21 g2),
               Assn.list (pCyc + s12 + Φ1.length + s21) (glueTabPref Φ2.length k2 gr2)]⟩) with st4_0
-          · have hk2 : k2 < Φ2.length := by omega
+          · have hk2 : k2 < Φ2.length := by wr_omega
             have hPL := glueTabPref_length gr2 (le_of_lt hk2)
-            have hj2 : Φ2.length - 1 - k2 < Φ2.length := by omega
+            have hj2 : Φ2.length - 1 - k2 < Φ2.length := by wr_omega
             sep_step
             sep_step
-            have hu2_lt : Φ2[j2]'(by omega) < M.F := hΦ2 _ (List.getElem_mem _)
+            have hu2_lt : Φ2[j2]'(by wr_omega) < M.F := hΦ2 _ (List.getElem_mem _)
             sep_step
-            have hset := glueTabPref_set_of gr2 hk2 (v := (mapT0Table M.toMap)[Φ2[j2]'(by omega)]'(by omega)) (by
+            have hset := glueTabPref_set_of gr2 hk2 (v := (mapT0Table M.toMap)[Φ2[j2]'(by wr_omega)]'(by wr_omega)) (by
               simp only [gr2, hk2, ↓reduceDIte]
               subst hj2_1
               rw [List.getD_eq_getElem Φ2 0 hj2,
-                List.getD_eq_getElem (mapT0Table M.toMap) 0 (by omega)])
+                List.getD_eq_getElem (mapT0Table M.toMap) 0 (by wr_omega)])
             sep_step
           · -- Read `fSide = M.t2 (M.faceStep^[s2] f0)`
             sep_step

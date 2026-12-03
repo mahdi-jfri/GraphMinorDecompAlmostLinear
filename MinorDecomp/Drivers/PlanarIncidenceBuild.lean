@@ -88,12 +88,14 @@ theorem buildPlanarIncidence_meets {w : ℕ} {p : Program} {f doubleP indicesP a
   have htailB : ∀ x ∈ B, x.1 < G.n := fun _ hx => planarIncidenceStream_tail hG.1 _ hx
   have hfit : h + (4 * G.m + 4 * G.m) + k + k < 2 ^ w := by
     unfold planarIncidenceSpace at hspace
-    omega
+    wr_omega
   clear hspace
-  have h4fit : 4 * G.m < 2 ^ w := by omega
+  have h4fit : 4 * G.m < 2 ^ w := by wr_omega
+  -- 4 * |E| fits in a word with `G.m` unfolded
+  have h4efit : 4 * G.edges.length < 2 ^ w := h4fit
   have hsplit : planarIncidenceSpace G.n G.m + r = 4 * G.m + (4 * G.m + (k + (k + r))) := by
     unfold planarIncidenceSpace
-    omega
+    wr_omega
   rw [hsplit]
   sep_apply Assn.tank_take h (4 * G.m) (4 * G.m + (k + (k + r)))
   sep_apply Assn.tank_take (h + 4 * G.m) (4 * G.m) (k + (k + r))
@@ -119,6 +121,6 @@ theorem buildPlanarIncidence_meets {w : ℕ} {p : Program} {f doubleP indicesP a
     (h + 4 * G.m + 4 * G.m + (G.n + 1 + 2 * G.m))).symm
   sep_run
   simp only [adjBuildCost]
-  omega
+  wr_omega
 
 end MinorDecomp

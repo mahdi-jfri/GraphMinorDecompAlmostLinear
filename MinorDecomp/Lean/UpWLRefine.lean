@@ -40,7 +40,7 @@ lemma kpRefOneCost_mono {β β' r n n' : ℕ} (hb : β ≤ β') (hn : n ≤ n') 
     kpRefOneCost β r n ≤ kpRefOneCost β' r n' := by
   unfold kpRefOneCost
   have := pwPartCost_mono (r := r) hb hn
-  omega
+  wr_omega
 
 /-- The input of `kpRefine`: the store, the closed set `R` and the numbers of the invariant, the
 set `A`, the classes `Cs`, the words after them, the arrays of the ends, the work arrays, the
@@ -180,9 +180,9 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hEsle : Es.length ≤ Es.flatten.length := kp_length_le_flatten fun E hE =>
       hI.ne E (List.mem_append_left _ hE)
     have hCs1 : i + 1 ≤ Cs.length := hhi
-    have hei : en[i]'(by omega) = A.length + (Cs.take (i + 1)).flatten.length := by
+    have hei : en[i]'(by wr_omega) = A.length + (Cs.take (i + 1)).flatten.length := by
       have h1 := pwEnds_getD A.length Cs hhi
-      rw [← hen, List.getD_eq_getElem _ _ (by rw [List.length_take]; omega),
+      rw [← hen, List.getD_eq_getElem _ _ (by rw [List.length_take]; wr_omega),
         List.getElem_take] at h1
       exact h1
     -- the context of Lemma 9.6 on `C`
@@ -199,7 +199,7 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hrM : r * C.length ≤ r * M := Nat.mul_le_mul_left r hCM
     have hrrM : r * r * C.length ≤ r * r * M := Nat.mul_le_mul_left (r * r) hCM
     have hctx : PwCtx w L S C r sI sQ :=
-      ⟨hV, hCnd, hCsub, hCrk, by omega, by omega, by omega, hw2, hdesc, hvD, hvM, heH, hiV,
+      ⟨hV, hCnd, hCsub, hCrk, by wr_omega, by wr_omega, by wr_omega, hw2, hdesc, hvD, hvM, heH, hiV,
         heiN⟩
     have hlamC : S.toHGraph.lam C.toFinset ≤ S.toHGraph.lam A.toFinset := hI2.lam_le hCmem
     have hNBC : 2 * 2 ^ S.toHGraph.lam C.toFinset ≤ NB :=
@@ -213,10 +213,10 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hcr : (Cs.length - i) * kpRefTurn (S.toHGraph.lam A.toFinset) r M =
         (Cs.length - (i + 1)) * kpRefTurn (S.toHGraph.lam A.toFinset) r M +
           kpRefTurn (S.toHGraph.lam A.toFinset) r M := by
-      rw [show Cs.length - i = Cs.length - (i + 1) + 1 by omega, Nat.succ_mul]
+      rw [show Cs.length - i = Cs.length - (i + 1) + 1 by wr_omega, Nat.succ_mul]
     have htk : (Cs.length - i) * (NB * pwBlk sI sQ) =
         NB * pwBlk sI sQ + (Cs.length - (i + 1)) * (NB * pwBlk sI sQ) := by
-      rw [show Cs.length - i = Cs.length - (i + 1) + 1 by omega, Nat.succ_mul, Nat.add_comm]
+      rw [show Cs.length - i = Cs.length - (i + 1) + 1 by wr_omega, Nat.succ_mul, Nat.add_comm]
     have hAl : (A ++ Es.flatten).length = A.length + Es.flatten.length := List.length_append ..
     have hYl : ((Cs.drop (i + 1)).flatten ++ rest).length =
         (Cs.drop (i + 1)).flatten.length + rest.length := List.length_append ..
@@ -230,14 +230,14 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
         Assn.tank (blkP + i * (NB * pwBlk sI sQ)) (NB * pwBlk sI sQ) *
           Assn.tank (blkP + i * (NB * pwBlk sI sQ) + NB * pwBlk sI sQ)
             ((Cs.length - (i + 1)) * (NB * pwBlk sI sQ)) by rw [htk, tank_add])
-    have hnC : n = C.length := by rw [hn, hei]; omega
+    have hnC : n = C.length := by rw [hn, hei]; wr_omega
     subst hnC
     rw [← hAl, show Es.length = (pwEnds A.length Es).length by simp]
-    have hZC : C.length ≤ Z1.length := by omega
+    have hZC : C.length ≤ Z1.length := by wr_omega
     have haP' : aP + ((A ++ Es.flatten).length + C.length +
-        ((Cs.drop (i + 1)).flatten ++ rest).length) < 2 ^ w := by omega
-    have hfoP' : foP + ((pwEnds A.length Es).length + Z1.length) < 2 ^ w := by simp; omega
-    have hb' : blkP + i * (NB * pwBlk sI sQ) + NB * pwBlk sI sQ < 2 ^ w := by omega
+        ((Cs.drop (i + 1)).flatten ++ rest).length) < 2 ^ w := by wr_omega
+    have hfoP' : foP + ((pwEnds A.length Es).length + Z1.length) < 2 ^ w := by simp; wr_omega
+    have hb' : blkP + i * (NB * pwBlk sI sQ) + NB * pwBlk sI sQ < 2 ^ w := by wr_omega
     sep_step from (⟨L, S, A ++ Es.flatten, C, (Cs.drop (i + 1)).flatten ++ rest,
       pwEnds A.length Es, Z1, F1, T1, stk1, r, NB⟩ : KpOneIn)
     sep_apply (show Assn.list aP (A ++ Es.flatten ++ (D.flatten ++ ((Cs.drop (i + 1)).flatten ++
@@ -260,7 +260,7 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
           ((kpRefTurn (S.toHGraph.lam A.toFinset) r M : ℕ) : ℤ) := by push_cast; ring
       have hT : kpRefTurn (S.toHGraph.lam A.toFinset) r M =
           kpRefOneCost (S.toHGraph.lam A.toFinset) r M + 60 := rfl
-      omega
+      wr_omega
     · rw [List.flatten_append, List.length_append, h_1.length_eq, hEsl, ← htakel]
       exact hei
     · exact hI2.refine h_1 h_2 h_4 h_5 h_6 h_7
@@ -283,7 +283,7 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
         Assn.list aP (A ++ (Es.flatten ++ rest)) by simp)
     have hfo' : (pwEnds A.length Es ++ Z1).take Es.length = pwEnds A.length Es :=
       List.take_left' (by simp)
-    have hfol : (pwEnds A.length Es ++ Z1).length = fo.length := by simp; omega
+    have hfol : (pwEnds A.length Es ++ Z1).length = fo.length := by simp; wr_omega
     sep_run
   · have h1 : ((kpRefineCost Cs.length (S.toHGraph.lam A.toFinset) r M : ℕ) : ℤ) =
         (Cs.length : ℤ) * ((kpRefTurn (S.toHGraph.lam A.toFinset) r M : ℕ) : ℤ) +
@@ -292,7 +292,7 @@ theorem kpRefine_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]
     rw [h1]
     push_cast
-    omega
+    wr_omega
   · simp
 
 end MinorDecomp

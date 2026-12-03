@@ -55,11 +55,11 @@ theorem kwDisj_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_for (fun i (t : ℕ) => ⟨[emP, bP, B.length, i, t],
       i ≤ B.length ∧ ∀ j < i, B.getD j 0 ∉ A, 15 * (B.length - i) + 5,
       [Assn.list emP (lcMarks (List.replicate N 0) A 1), Assn.list bP B]⟩) with t
-  · have hiB : B[i] ∈ B := List.getElem_mem (by omega)
+  · have hiB : B[i] ∈ B := List.getElem_mem (by wr_omega)
     have hlt : B[i] < N := hB _ hiB
-    have hm : (lcMarks (List.replicate N 0) A 1)[B[i]]'(by omega) = if B[i] ∈ A then 1 else 0 := by
+    have hm : (lcMarks (List.replicate N 0) A 1)[B[i]]'(by wr_omega) = if B[i] ∈ A then 1 else 0 := by
       have h := hg B[i]
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h
     sep_step
     sep_step
     · rw [hm] at hcond
@@ -70,16 +70,16 @@ theorem kwDisj_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     · rw [hm] at hcond
       have hout : B[i] ∉ A := fun h => by rw [ite_eq_left h] at hcond; exact hcond rfl
       have hnext : i + 1 ≤ B.length ∧ ∀ j < i + 1, B.getD j 0 ∉ A := by
-        refine ⟨by omega, fun j hj => ?_⟩
+        refine ⟨by wr_omega, fun j hj => ?_⟩
         rcases Nat.lt_or_ge j i with h | h
         · exact hinv_1 j h
-        · rw [show j = i by omega, List.getD_eq_getElem _ _ (by omega)]; exact hout
+        · rw [show j = i by wr_omega, List.getD_eq_getElem _ _ (by wr_omega)]; exact hout
       sep_step
       all_goals exact hnext.2
   · sep_run
     refine Or.inl ⟨rfl, fun e he => ?_⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem he
-    have := hinv_1 j (by omega)
+    have := hinv_1 j (by wr_omega)
     rwa [List.getD_eq_getElem _ _ hj] at this
 
 /-! ## The test -/
@@ -180,14 +180,14 @@ theorem kwCheck_meets {w : ℕ} {p : Program} {f disjP bdP : ℕ}
   sep_step
   · sep_apply (Assn.list_append aP A B).symm
     sep_run
-    · unfold kwCheckCost; omega
+    · unfold kwCheckCost; wr_omega
     · rcases hdo with ⟨h1, -⟩ | ⟨-, hm⟩
-      · omega
+      · wr_omega
       · exact Or.inl ⟨rfl, not_kwCand_of_mem hm⟩
   · have hdis : ∀ e ∈ B, e ∉ A := by
       rcases hdo with ⟨-, h⟩ | ⟨h0, -⟩
       · exact h
-      · omega
+      · wr_omega
     sep_step
     sep_step from (L, S, B, vOut, bdOut)
     have hl1 : l1 = S.toHGraph.lam B.toFinset := by assumption
@@ -200,10 +200,10 @@ theorem kwCheck_meets {w : ℕ} {p : Program} {f disjP bdP : ℕ}
     sep_step
     · sep_apply (Assn.list_append aP A B).symm
       sep_run
-      · unfold kwCheckCost; omega
+      · unfold kwCheckCost; wr_omega
       · refine Or.inl ⟨rfl, fun hc => ?_⟩
         have := ((kwCand_list_iff hBE hdis).mp hc).2.2.2
-        omega
+        wr_omega
     · sep_step
       sep_step
       sep_apply (Assn.list_append aP A B).symm
@@ -220,28 +220,28 @@ theorem kwCheck_meets {w : ℕ} {p : Program} {f disjP bdP : ℕ}
       have hsum := kwSum_list S.toHGraph A B
       sep_step
       · sep_run
-        · unfold kwCheckCost; omega
-        · exact Or.inl ⟨rfl, fun hc => by have := (hiff.mp hc).1; omega⟩
+        · unfold kwCheckCost; wr_omega
+        · exact Or.inl ⟨rfl, fun hc => by have := (hiff.mp hc).1; wr_omega⟩
       · sep_step
         sep_step
         · sep_run
-          · unfold kwCheckCost; omega
-          · exact Or.inl ⟨rfl, fun hc => by have := (hiff.mp hc).2.1; omega⟩
+          · unfold kwCheckCost; wr_omega
+          · exact Or.inl ⟨rfl, fun hc => by have := (hiff.mp hc).2.1; wr_omega⟩
         · sep_step
           sep_step
           · sep_run
-            · unfold kwCheckCost; omega
-            · exact Or.inr ⟨by omega, hiff.mpr ⟨by omega, by omega, Or.inl (by omega), by omega⟩⟩
+            · unfold kwCheckCost; wr_omega
+            · exact Or.inr ⟨by wr_omega, hiff.mpr ⟨by wr_omega, by wr_omega, Or.inl (by wr_omega), by wr_omega⟩⟩
           · sep_step
             sep_step
             · sep_run
-              · unfold kwCheckCost; omega
-              · exact Or.inr ⟨by omega, hiff.mpr ⟨by omega, by omega, Or.inr (by omega), by omega⟩⟩
+              · unfold kwCheckCost; wr_omega
+              · exact Or.inr ⟨by wr_omega, hiff.mpr ⟨by wr_omega, by wr_omega, Or.inr (by wr_omega), by wr_omega⟩⟩
             · sep_step
               sep_run
-              · unfold kwCheckCost; omega
+              · unfold kwCheckCost; wr_omega
               · refine Or.inl ⟨rfl, fun hc => ?_⟩
                 have := (hiff.mp hc).2.2.1
-                omega
+                wr_omega
 
 end MinorDecomp

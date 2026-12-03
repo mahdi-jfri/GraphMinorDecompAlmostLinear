@@ -245,9 +245,9 @@ private lemma blockLoL_le_surv_lt_blockHiL (W : Vortex) (markZ : List ℕ) {r : 
   · unfold blockLoL
     by_cases hr0 : r = 0
     · simp [hr0]
-    · have hrm : r - 1 < (survIdxL W markZ).length := by omega
+    · have hrm : r - 1 < (survIdxL W markZ).length := by wr_omega
       simp only [hr0, ↓reduceIte, hrm, ↓reduceDIte]
-      exact Nat.succ_le_of_lt (survIdxL_strict hrm hr (by omega))
+      exact Nat.succ_le_of_lt (survIdxL_strict hrm hr (by wr_omega))
   · unfold blockHiL
     by_cases hr1 : r + 1 < (survIdxL W markZ).length
     · simp only [hr1, ↓reduceDIte]; exact Nat.lt_succ_self _
@@ -269,12 +269,12 @@ private lemma blockHiL_eq_blockLoL_succ (W : Vortex) (markZ : List ℕ) {r : ℕ
 private lemma blockHiL_le_blockLoL_of_lt (W : Vortex) (markZ : List ℕ) {r₁ r₂ : ℕ}
     (h₁ : r₁ < (survIdxL W markZ).length) (h₂ : r₂ < (survIdxL W markZ).length) (hlt : r₁ < r₂) :
     blockHiL W markZ r₁ ≤ blockLoL W markZ r₂ := by
-  have hr₁1 : r₁ + 1 < (survIdxL W markZ).length := by omega
-  have hr₂0 : r₂ ≠ 0 := by omega
-  have hr₂m : r₂ - 1 < (survIdxL W markZ).length := by omega
+  have hr₁1 : r₁ + 1 < (survIdxL W markZ).length := by wr_omega
+  have hr₂0 : r₂ ≠ 0 := by wr_omega
+  have hr₂m : r₂ - 1 < (survIdxL W markZ).length := by wr_omega
   unfold blockHiL blockLoL
   simp only [hr₁1, hr₂0, ↓reduceIte, hr₂m, ↓reduceDIte]
-  have hle : r₁ ≤ r₂ - 1 := by omega
+  have hle : r₁ ≤ r₂ - 1 := by wr_omega
   rcases Nat.eq_or_lt_of_le hle with heq | hstrict
   · simp [heq]
   · exact Nat.succ_le_succ (le_of_lt (survIdxL_strict h₁ hr₂m hstrict))
@@ -286,13 +286,13 @@ private lemma exists_blockL_of_lt (W : Vortex) (markZ : List ℕ)
       ∃ r, r < k ∧ blockLoL W markZ r ≤ j ∧ j < blockHiL W markZ r by
     have hlast : blockHiL W markZ ((survIdxL W markZ).length - 1) = W.sites.length := by
       unfold blockHiL
-      have hnot : ¬ ((survIdxL W markZ).length - 1) + 1 < (survIdxL W markZ).length := by omega
+      have hnot : ¬ ((survIdxL W markZ).length - 1) + 1 < (survIdxL W markZ).length := by wr_omega
       simp [hnot]
     obtain ⟨r, hrk, hlo, hhi⟩ := h (survIdxL W markZ).length hne le_rfl (hlast.symm ▸ hj)
     exact ⟨r, hrk, hlo, hhi⟩
   intro k
   induction k with
-  | zero => intro h0; omega
+  | zero => intro h0; wr_omega
   | succ k ih =>
     intro _ hle hlt
     by_cases hk0 : k = 0
@@ -300,9 +300,9 @@ private lemma exists_blockL_of_lt (W : Vortex) (markZ : List ℕ)
     · by_cases hlo : blockLoL W markZ k ≤ j
       · exact ⟨k, Nat.lt_succ_self k, hlo, hlt⟩
       · have hhi_prev : blockHiL W markZ (k - 1) = blockLoL W markZ k := by
-          have := blockHiL_eq_blockLoL_succ W markZ (r := k - 1) (by omega)
-          rwa [Nat.sub_add_cancel (by omega)] at this
-        obtain ⟨r, hrk, h1, h2⟩ := ih (by omega) (by omega) (by omega)
+          have := blockHiL_eq_blockLoL_succ W markZ (r := k - 1) (by wr_omega)
+          rwa [Nat.sub_add_cancel (by wr_omega)] at this
+        obtain ⟨r, hrk, h1, h2⟩ := ih (by wr_omega) (by wr_omega) (by wr_omega)
         exact ⟨r, Nat.lt_succ_of_lt hrk, h1, h2⟩
 
 private lemma blockL_other_mem_Z {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ}
@@ -322,22 +322,22 @@ private lemma blockL_other_mem_Z {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ
     List.mem_filter.mpr ⟨List.mem_range.mpr hj, decide_eq_true hzero⟩
   rcases List.mem_iff_getElem.mp hmem with ⟨q, hq, hqj⟩
   rcases lt_trichotomy q r with hlt | heq | hgt
-  · have hr0 : r ≠ 0 := by omega
-    have hrm : r - 1 < (survIdxL W markZ).length := by omega
+  · have hr0 : r ≠ 0 := by wr_omega
+    have hrm : r - 1 < (survIdxL W markZ).length := by wr_omega
     unfold blockLoL at hlo
     simp only [hr0, ↓reduceIte, hrm, ↓reduceDIte] at hlo
-    have hq_le : q ≤ r - 1 := by omega
+    have hq_le : q ≤ r - 1 := by wr_omega
     have hval_le : (survIdxL W markZ)[q]'hq ≤ (survIdxL W markZ)[r - 1]'hrm := by
       rcases Nat.eq_or_lt_of_le hq_le with hEq | hLt
       · simp [hEq]
       · exact le_of_lt (survIdxL_strict hq hrm hLt)
-    omega
+    wr_omega
   · subst heq; exact hne hqj.symm
-  · have hr1 : r + 1 < (survIdxL W markZ).length := by omega
+  · have hr1 : r + 1 < (survIdxL W markZ).length := by wr_omega
     unfold blockHiL at hhi
     simp only [hr1, ↓reduceDIte] at hhi
     have hval_lt := survIdxL_strict hr hq hgt
-    omega
+    wr_omega
 
 private lemma blockL_length_le {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ}
     (hnd : W.sites.Nodup) (hZiff : ∀ v ∈ W.sites, markZ.getD v 0 ≠ 0 ↔ v ∈ Z)
@@ -348,7 +348,7 @@ private lemma blockL_length_le {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ}
     Finset.mem_Ico.mpr (blockLoL_le_surv_lt_blockHiL W markZ hr)
   have hScard : S.card + 1 = blockHiL W markZ r - blockLoL W markZ r := by
     rw [Finset.card_erase_of_mem hmem_s, Nat.card_Ico]
-    have := blockLoL_le_surv_lt_blockHiL W markZ hr; omega
+    have := blockLoL_le_surv_lt_blockHiL W markZ hr; wr_omega
   have hS_le : S.card ≤ Z.card := by
     have hmaps : ∀ j ∈ S, W.sites.getD j 0 ∈ Z := by
       intro j hj
@@ -365,7 +365,7 @@ private lemma blockL_length_le {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ}
       exact congrArg Fin.val ((List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j₁, h1⟩) (a₂ := ⟨j₂, h2⟩) heq)
     calc S.card = (S.image fun j => W.sites.getD j 0).card := (Finset.card_image_of_injOn hinj).symm
       _ ≤ Z.card := Finset.card_le_card (Finset.image_subset_iff.mpr hmaps)
-  omega
+  wr_omega
 
 theorem mergedBagL_card_le {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ} {w : ℕ}
     (hpd : W.IsPathDecomposition) (hnd : W.sites.Nodup)
@@ -389,7 +389,7 @@ theorem mergedBagL_card_le {W : Vortex} {markZ : List ℕ} {Z : Finset ℕ} {w :
     exact hbag _ (List.getElem_mem hj_lt)
   rw [Finset.sum_const, Nat.card_Ico, smul_eq_mul] at h3
   have h4 := Nat.mul_le_mul_right w (blockL_length_le hnd hZiff hr)
-  omega
+  wr_omega
 
 /-! ## Concrete surviving vortex specification and linear encoding-size factor -/
 
@@ -422,7 +422,7 @@ theorem almostEmbedding_encode_length (E : AlmostEmbedding) :
   unfold AlmostEmbedding.encode encList BaseMap.encode NodeMap.encode Map.encode
   simp only [List.length_append, List.length_cons, List.length_ofFn, List.length_flatMap,
     List.map_map, Function.comp_def]
-  omega
+  wr_omega
 
 /-- Exact encoding length of `Vortex.encode`. -/
 theorem vortex_encode_length_51 (W : Vortex) :
@@ -433,13 +433,13 @@ theorem vortex_encode_length_51 (W : Vortex) :
   have hp : (W.edges.flatMap fun e => [e.1, e.2]).length = 2 * W.edges.length := by
     induction W.edges with
     | nil => simp
-    | cons e es ih => simp [ih]; omega
+    | cons e es ih => simp [ih]; wr_omega
   have hl : (W.bags.flatMap encList).length = W.bags.length + (W.bags.map List.length).sum := by
     induction W.bags with
     | nil => simp
-    | cons b bs ih => simp [encList, ih]; omega
+    | cons b bs ih => simp [encList, ih]; wr_omega
   simp only [List.length_append, List.length_cons, List.length_nil, hp, hl]
-  omega
+  wr_omega
 
 private lemma deleteSet_torso_addClique_le' {J : Graph} {A K₀ D X : Finset ℕ}
     {L : SimpleGraph ℕ} (hXD : X ⊆ D) (hsub : deleteSet (J.torso K₀) A ≤ L) :
@@ -566,15 +566,15 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
     (∀ W ∈ E'.vortices, ∀ bag ∈ W.bags, bag.toFinset.card ≤ (a + 1) * w) ∧
     E'.encode.length ≤ lemma71LinFactor a b w σ * (P.card + edges.length + 1) := by
   dsimp only
-  set P : Finset ℕ := K₀ ∪ D
-  set Z : Finset ℕ := A ∪ D
-  set a : ℕ := Z.card
-  set F : SimpleGraph ℕ := addClique (J.torso P) X
-  set survFin : List (Fin E₀.vortices.length) :=
+  wr_set P : Finset ℕ := K₀ ∪ D
+  wr_set Z : Finset ℕ := A ∪ D
+  wr_set a : ℕ := Z.card
+  wr_set F : SimpleGraph ℕ := addClique (J.torso P) X
+  wr_set survFin : List (Fin E₀.vortices.length) :=
     (List.finRange E₀.vortices.length).filter fun i => decide (4 ≤ (survIdxL E₀.vortices[i] markZ).length)
-  set discSet : Finset (Fin E₀.vortices.length) :=
+  wr_set discSet : Finset (Fin E₀.vortices.length) :=
     Finset.univ.filter fun i => (survIdxL E₀.vortices[i] markZ).length < 4
-  set E' : AlmostEmbedding := ⟨A', M', vortices'⟩
+  wr_set E' : AlmostEmbedding := ⟨A', M', vortices'⟩
   rcases hAE with ⟨hM₀_valid, _, hM₀_node, hM₀_adj, hV_props, hcov, hedge_cov, hV_disj,
     hV_sites, hV_pd, hV_app, hV_faces⟩
   obtain ⟨faces0, vf0, hfaces0_eq, hcomp⟩ := hM'_comp
@@ -596,7 +596,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
     · exact hvZ hvZ'
     · rcases Finset.mem_biUnion.mp hvDisc with ⟨j, hj, hvj⟩
       have hjlt : (survIdxL E₀.vortices[j] markZ).length < 4 := (Finset.mem_filter.mp hj).2
-      have hij : i ≠ j := fun heq => by subst heq; omega
+      have hij : i ≠ j := fun heq => by subst heq; wr_omega
       exact hV_disj i j hij v hvW (List.mem_toFinset.mp hvj)
   have hsurv_mem_A'_iff : ∀ i : Fin E₀.vortices.length, 4 ≤ (survIdxL E₀.vortices[i] markZ).length →
       ∀ v ∈ E₀.vortices[i].verts, v ∉ A'.toFinset ↔ v ∉ Z := fun i hi v hvW =>
@@ -622,7 +622,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
           E₀.vortices[i].sites.length ≤ 3 + (E₀.vortices[i].sites.toFinset ∩ Z).card := by
         intro i hi
         have hlt4 : (survIdxL E₀.vortices[i] markZ).length ≤ 3 := by
-          have := (Finset.mem_filter.mp hi).2; omega
+          have := (Finset.mem_filter.mp hi).2; wr_omega
         have hnd : E₀.vortices[i].sites.Nodup := (hV_sites _ (List.getElem_mem i.2)).1
         have hsurv_eq : (survIdxL E₀.vortices[i] markZ).length = (E₀.vortices[i].sites.toFinset \ Z).card := by
           have hm := survIdxL_map_eq_filter E₀.vortices[i] markZ
@@ -642,7 +642,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         have htot : E₀.vortices[i].sites.length =
             (E₀.vortices[i].sites.toFinset \ Z).card + (E₀.vortices[i].sites.toFinset ∩ Z).card := by
           rw [← List.toFinset_card_of_nodup hnd, Finset.card_sdiff_add_card_inter]
-        omega
+        wr_omega
       have hdisc_card : discSet.card ≤ b :=
         le_trans (Finset.card_le_univ discSet) (by simpa using hvort)
       calc ∑ i ∈ discSet, E₀.vortices[i].sites.length
@@ -650,7 +650,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         _ = discSet.card * 3 + ∑ i ∈ discSet, (E₀.vortices[i].sites.toFinset ∩ Z).card := by
             rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul]
         _ ≤ b * 3 + a := Nat.add_le_add (Nat.mul_le_mul_right 3 hdisc_card) hvac_sum
-        _ = a + 3 * b := by omega
+        _ = a + 3 * b := by wr_omega
     have hdisc_verts : (discSet.biUnion fun i => E₀.vortices[i].verts.toFinset).card ≤ (a + 3 * b) * w := by
       calc (discSet.biUnion fun i => E₀.vortices[i].verts.toFinset).card
           ≤ ∑ i ∈ discSet, E₀.vortices[i].verts.toFinset.card := Finset.card_biUnion_le
@@ -670,7 +670,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
   have hE'_bag : ∀ W ∈ vortices', ∀ bag ∈ W.bags, bag.toFinset.card ≤ (a + 1) * w := by
     intro W hW bag hbagW
     rcases List.mem_iff_getElem.mp hW with ⟨k, hk, rfl⟩
-    have hks : k < survFin.length := by omega
+    have hks : k < survFin.length := by wr_omega
     have hsp := hsurv_spec ⟨k, hks⟩
     rcases List.mem_iff_getElem.mp hbagW with ⟨r, hr, rfl⟩
     have hr' : r < (survIdxL E₀.vortices[survFin[k]'hks] markZ).length := hsp.2.2.2.2.2.1 ▸ hr
@@ -710,7 +710,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
       rcases List.mem_iff_getElem.mp hW with ⟨k, hk, rfl⟩
       have hks : k < survFin.length := hsurv_len ▸ hk
       have hsp := hsurv_spec ⟨k, hks⟩
-      set i := survFin[k]'hks
+      wr_set i := survFin[k]'hks
       have hiW : E₀.vortices[i] ∈ E₀.vortices := List.getElem_mem i.2
       refine ⟨fun v hv => ?_, fun e he => ?_⟩
       · have hvf : v ∈ E₀.vortices[i].verts.toFinset \ Z := hsp.2.2.1 ▸ List.mem_toFinset.mpr hv
@@ -736,7 +736,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         have hisurv : 4 ≤ (survIdxL E₀.vortices[i] markZ).length := by
           by_contra hlt4
           have hlt4' : (survIdxL E₀.vortices[(⟨i, hi⟩ : Fin E₀.vortices.length)] markZ).length < 4 := by
-            dsimp only [Fin.getElem_fin]; omega
+            dsimp only [Fin.getElem_fin]; wr_omega
           have hmem_disc : (⟨i, hi⟩ : Fin E₀.vortices.length) ∈ discSet :=
             Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt4'⟩
           exact hvA'_fin (hA'_fin ▸ Finset.mem_union_right _ (Finset.mem_biUnion.mpr
@@ -770,7 +770,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         have hisurv : 4 ≤ (survIdxL E₀.vortices[i] markZ).length := by
           by_contra hlt4
           have hlt4' : (survIdxL E₀.vortices[(⟨i, hi⟩ : Fin E₀.vortices.length)] markZ).length < 4 := by
-            dsimp only [Fin.getElem_fin]; omega
+            dsimp only [Fin.getElem_fin]; wr_omega
           have hmem_disc : (⟨i, hi⟩ : Fin E₀.vortices.length) ∈ discSet :=
             Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlt4'⟩
           exact huA'_fin (hA'_fin ▸ Finset.mem_union_right _ (Finset.mem_biUnion.mpr
@@ -810,7 +810,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
       rcases List.mem_iff_getElem.mp hW with ⟨k, hk, rfl⟩
       have hks : k < survFin.length := hsurv_len ▸ hk
       have hsp := hsurv_spec ⟨k, hks⟩; dsimp only at hsp
-      set i := survFin[k]'hks
+      wr_set i := survFin[k]'hks
       have hiW : E₀.vortices[i] ∈ E₀.vortices := List.getElem_mem i.2
       refine ⟨hsp.1 ▸ (hV_sites _ hiW).1.filter _, fun v => ?_⟩
       rw [hsp.1, List.mem_filter, decide_eq_true_eq, hM'_node v, baseMapRestrict_isNode_iff]
@@ -829,8 +829,8 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
       intro W hW
       rcases List.mem_iff_getElem.mp hW with ⟨k, hk, rfl⟩
       have hks : k < survFin.length := hsurv_len ▸ hk
-      set i := survFin[k]'hks
-      set W0 := E₀.vortices[i]
+      wr_set i := survFin[k]'hks
+      wr_set W0 := E₀.vortices[i]
       have hsp := hsurv_spec ⟨k, hks⟩
       change (vortices'[k]'hk).sites = W0.sites.filter (fun v => decide (markZ.getD v 0 = 0)) ∧
         (vortices'[k]'hk).verts.Nodup ∧
@@ -846,7 +846,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
       have hiW : W0 ∈ E₀.vortices := List.getElem_mem i.2
       have hpd0 := hV_pd W0 hiW
       have hge4 : 4 ≤ (survIdxL W0 markZ).length := hsurvFin_ge4 ⟨k, hks⟩
-      have hge4' : 0 < (survIdxL W0 markZ).length := by omega
+      have hge4' : 0 < (survIdxL W0 markZ).length := by wr_omega
       have hslen : (vortices'[k]'hk).sites.length = (survIdxL W0 markZ).length := by
         rw [hsp.1, ← survIdxL_map_eq_filter W0 markZ, List.length_map]
       have hblen : (vortices'[k]'hk).bags.length = (vortices'[k]'hk).sites.length := by
@@ -858,7 +858,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         exact (hsp.2.2.2.2.2.2.1 r hr').2
       refine ⟨hblen, ?_, ?_, ?_, ?_, ?_⟩
       · intro r
-        have hrs : r.1 < (survIdxL W0 markZ).length := by omega
+        have hrs : r.1 < (survIdxL W0 markZ).length := by wr_omega
         rw [← List.mem_toFinset, hbag_fin r.1 hrs]
         have hsite_eq : (vortices'[k]'hk).sites[r] = W0.sites.getD ((survIdxL W0 markZ)[r.1]'hrs) 0 := by
           have hm := survIdxL_map_eq_filter W0 markZ
@@ -918,8 +918,8 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
           rw [List.getD_eq_default _ _ (Nat.le_of_not_lt hge)] at hl₁
           exact List.not_mem_nil hl₁
         have hl_s : l₁ < (survIdxL W0 markZ).length := hsp.2.2.2.2.2.1 ▸ hl_lt
-        have hi_s : i₁ < (survIdxL W0 markZ).length := by omega
-        have hj_s : j₁ < (survIdxL W0 markZ).length := by omega
+        have hi_s : i₁ < (survIdxL W0 markZ).length := by wr_omega
+        have hj_s : j₁ < (survIdxL W0 markZ).length := by wr_omega
         rw [← List.mem_toFinset, hbag_fin i₁ hi_s] at hi₁
         rw [← List.mem_toFinset, hbag_fin l₁ hl_s] at hl₁
         rw [← List.mem_toFinset, hbag_fin j₁ hj_s]
@@ -929,10 +929,10 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         rcases Finset.mem_biUnion.mp hlU with ⟨p₃, hp₃, hvp₃⟩
         rw [List.mem_toFinset] at hvp₁ hvp₃
         have hmid := blockLoL_le_surv_lt_blockHiL W0 markZ hj_s
-        have hle1 := blockHiL_le_blockLoL_of_lt W0 markZ hi_s hj_s (by omega)
-        have hle2 := blockHiL_le_blockLoL_of_lt W0 markZ hj_s hl_s (by omega)
-        have hp₁_le : p₁ ≤ (survIdxL W0 markZ)[j₁]'hj_s := by have := (Finset.mem_Ico.mp hp₁).2; omega
-        have hp₃_ge : (survIdxL W0 markZ)[j₁]'hj_s ≤ p₃ := by have := (Finset.mem_Ico.mp hp₃).1; omega
+        have hle1 := blockHiL_le_blockLoL_of_lt W0 markZ hi_s hj_s (by wr_omega)
+        have hle2 := blockHiL_le_blockLoL_of_lt W0 markZ hj_s hl_s (by wr_omega)
+        have hp₁_le : p₁ ≤ (survIdxL W0 markZ)[j₁]'hj_s := by have := (Finset.mem_Ico.mp hp₁).2; wr_omega
+        have hp₃_ge : (survIdxL W0 markZ)[j₁]'hj_s ≤ p₃ := by have := (Finset.mem_Ico.mp hp₃).1; wr_omega
         have hvmid : v ∈ W0.bags.getD ((survIdxL W0 markZ)[j₁]'hj_s) [] :=
           hpd0.2.2.2.2.2 v p₁ ((survIdxL W0 markZ)[j₁]'hj_s) p₃ hp₁_le hp₃_ge hvp₁ hvp₃
         exact Finset.mem_sdiff.mpr ⟨Finset.mem_biUnion.mpr ⟨(survIdxL W0 markZ)[j₁]'hj_s,
@@ -968,12 +968,12 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
     have hreal_res : ∀ u v, (baseMapRestrict E₀.map A'.toFinset F).BaseAdj u v →
         ∃ e ∈ edges, Joins e u v := fun u v huv =>
       (hedges u v).mp (hM'_adj_F u v ((hM'_adj u v).mpr huv))
-    have hsb : survFin.length ≤ σ := by omega
+    have hsb : survFin.length ≤ σ := by wr_omega
     exact mapCompressed_F_le hcomp_copy hgenus hnodes_res hreal_res hsb
   -- Sum of `|W'.verts|` over `vortices'` ≤ `P.card` (pairwise disjoint subsets of `P`)
   have hsum_verts_le : (vortices'.map fun W => W.verts.length).sum ≤ P.card := by
     have hnd_v : ∀ k : Fin vortices'.length, (vortices'[k]).verts.Nodup := fun k =>
-      (hsurv_spec ⟨k.1, by omega⟩).2.1
+      (hsurv_spec ⟨k.1, by wr_omega⟩).2.1
     have hpw : Set.PairwiseDisjoint ((Finset.univ : Finset (Fin vortices'.length)) : Set (Fin vortices'.length))
         fun k => (vortices'[k]).verts.toFinset := by
       intro k₁ _ k₂ _ hne
@@ -999,8 +999,8 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         (vortices'[k]).encode.length ≤
           5 + (3 + (a + 1) * w) * (vortices'[k]).verts.length + 2 * (vortices'[k]).edges.length := by
       intro k
-      set Wk := vortices'[k]
-      have hsp := hsurv_spec ⟨k.1, by omega⟩; dsimp only at hsp
+      wr_set Wk := vortices'[k]
+      have hsp := hsurv_spec ⟨k.1, by wr_omega⟩; dsimp only at hsp
       have hs_nd := (hE'_ae.2.2.2.2.2.2.2.2.1 Wk (List.getElem_mem k.2)).1
       have hs_sub : Wk.sites.toFinset ⊆ Wk.verts.toFinset := fun v hv =>
         List.mem_toFinset.mpr (((hE'_ae.2.2.2.2.2.2.2.2.1 Wk (List.getElem_mem k.2)).2 v).mp
@@ -1024,7 +1024,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
             simp only [List.map_cons, List.sum_cons, List.length_cons]
             rw [Nat.add_mul, one_mul]
             have h1 := hl x (List.mem_cons_self ..)
-            have h2 := ih fun y hy => hl y (List.mem_cons_of_mem x hy); omega
+            have h2 := ih fun y hy => hl y (List.mem_cons_of_mem x hy); wr_omega
         exact hgen Wk.bags fun x hx => by
           rcases List.mem_iff_getElem.mp hx with ⟨i, hi, rfl⟩; exact haux i hi
       have hbags_le_v : (Wk.bags.map List.length).sum ≤ ((a + 1) * w) * Wk.verts.length := by
@@ -1034,7 +1034,7 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
       rw [vortex_encode_length_51 Wk, hbl_eq]
       have hring : (3 + (a + 1) * w) * Wk.verts.length =
           3 * Wk.verts.length + ((a + 1) * w) * Wk.verts.length := by ring
-      omega
+      wr_omega
     have hsum_gen : ∀ (l : List Vortex),
         (∀ W ∈ l, W.encode.length ≤ 5 + (3 + (a + 1) * w) * W.verts.length + 2 * W.edges.length) →
         (l.map fun W => W.encode.length).sum ≤
@@ -1050,26 +1050,26 @@ theorem lemma71Algo_correct {J : Graph} {A K₀ D X : Finset ℕ} {b w σ : ℕ}
         have hdist : (3 + (a + 1) * w) * (W.verts.length + (ws.map fun x => x.verts.length).sum) =
             (3 + (a + 1) * w) * W.verts.length +
             (3 + (a + 1) * w) * (ws.map fun x => x.verts.length).sum := Nat.mul_add ..
-        omega
+        wr_omega
     have htot := hsum_gen vortices' fun W hW => by
       rcases List.mem_iff_getElem.mp hW with ⟨k, hk, rfl⟩; exact hcell ⟨k, hk⟩
     have hv_mul := Nat.mul_le_mul_left (3 + (a + 1) * w) hsum_verts_le
-    omega
+    wr_omega
   refine ⟨hE'_ae, hM'_chi, hM'_ori, hA'_card, hE'_vort_le, hE'_bag, ?_⟩
   rw [almostEmbedding_encode_length E', List.map_map]
   simp only [E', Function.comp_def]
   have hA'_len : A'.length ≤ a + (a + 3 * b) * w := by
     rw [← List.toFinset_card_of_nodup hA'_nd]; exact hA'_card
-  set C := lemma71LinFactor a b w σ
-  have hM5 : 5 * M'.F ≤ 20 * P.card + 40 * edges.length + 40 * σ + 20 := by omega
+  wr_set C := lemma71LinFactor a b w σ
+  have hM5 : 5 * M'.F ≤ 20 * P.card + 40 * edges.length + 40 * σ + 20 := by wr_omega
   have h1 : (3 + (a + 1) * w) * P.card + 20 * P.card ≤ C * P.card := by
-    have : 3 + (a + 1) * w + 20 ≤ C := by dsimp [C, lemma71LinFactor]; omega
+    have : 3 + (a + 1) * w + 20 ≤ C := by dsimp [C, lemma71LinFactor]; wr_omega
     calc (3 + (a + 1) * w) * P.card + 20 * P.card = (3 + (a + 1) * w + 20) * P.card := by ring
       _ ≤ C * P.card := Nat.mul_le_mul_right P.card this
   have h2 : 42 * edges.length ≤ C * edges.length :=
-    Nat.mul_le_mul_right edges.length (by dsimp [C, lemma71LinFactor]; omega)
-  have h3 : A'.length + 5 * b + 40 * σ + 24 ≤ C * 1 := by dsimp [C, lemma71LinFactor]; omega
+    Nat.mul_le_mul_right edges.length (by dsimp [C, lemma71LinFactor]; wr_omega)
+  have h3 : A'.length + 5 * b + 40 * σ + 24 ≤ C * 1 := by dsimp [C, lemma71LinFactor]; wr_omega
   have h4 : C * P.card + C * edges.length + C * 1 = C * (P.card + edges.length + 1) := by ring
-  omega
+  wr_omega
 
 end MinorDecomp

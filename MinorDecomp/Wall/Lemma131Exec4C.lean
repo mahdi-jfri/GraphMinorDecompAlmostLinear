@@ -87,12 +87,12 @@ public theorem l131CalcCapCP_meets {w : ℕ} {p : Program} {f : ℕ}
     rw [Nat.mul_assoc, Nat.two_mul]
   have hCap' : σ * n + σ * n + 2 * σ + 1 < 2 ^ w := by
     dsimp only [l131CapCwork] at hCap; rw [hmul] at hCap; exact hCap
-  have hsn : σ * n < 2 ^ w := by omega
-  have h2sn : σ * n + σ * n < 2 ^ w := by omega
-  have h1 : σ * n + σ * n + σ < 2 ^ w := by omega
-  have h2 : σ * n + σ * n + σ + σ < 2 ^ w := by omega
+  have hsn : σ * n < 2 ^ w := by wr_omega
+  have h2sn : σ * n + σ * n < 2 ^ w := by wr_omega
+  have h1 : σ * n + σ * n + σ < 2 ^ w := by wr_omega
+  have h2 : σ * n + σ * n + σ + σ < 2 ^ w := by wr_omega
   have h3 : σ * n + σ * n + σ + σ + 1 = l131CapCwork σ n := by
-    dsimp only [l131CapCwork]; rw [hmul]; omega
+    dsimp only [l131CapCwork]; rw [hmul]; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step
   subst hcapC_1; subst hcapC; rw [h3]
   sep_step
@@ -362,8 +362,8 @@ private lemma l131Stage4C_core {w : ℕ} {p : Program} {calcCapCP ringsRadP hiP 
     hsRR_pMeta_lt, hsRR_pP2_lt, hsRR_pTr_lt, hsRR_pVO_lt, hsRR_p4Post_lt, hsRR_p4V_lt, hsRR_p4E_lt,
     hsRR_pTrBuf, hsRR_pCR, hsRR_pCC, hsRR_pDV, hsRR_pDE, hsRR_pBuf_lt,
     huHi_pre, huHi_pCA, huHi_pS3A, huHi_pS3B, huHi_pS4A, huHi_pS4B, huHi_p4RR, huHi_hp, hcost⟩
-  have hm1' : metaW[1]'(by omega) = n := by rw [← List.getD_eq_getElem]; exact hm1
-  have hp24' : p2W[4]'(by omega) = σ := by rw [← List.getD_eq_getElem]; exact hp24
+  have hm1' : metaW[1]'(by wr_omega) = n := by rw [← List.getD_eq_getElem]; exact hm1
+  have hp24' : p2W[4]'(by wr_omega) = σ := by rw [← List.getD_eq_getElem]; exact hp24
   dsimp only [l131Stage4C]
   sep_step; rw [List.getElem_cons_zero] at hpWD_1; subst pWD_1
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpP2A_1; subst pP2A_1
@@ -449,7 +449,7 @@ private lemma l131Stage4C_core {w : ℕ} {p : Program} {calcCapCP ringsRadP hiP 
     have hgc (A : Assn) : Assn.gc * (A * Assn.gc) ≤ A * Assn.gc := by
       rw [show Assn.gc * (A * Assn.gc) = A * Assn.gc * Assn.gc by ac_rfl, Assn.mul_gc_mul_gc]
     refine le_trans ?_ (hgc _)
-    exact Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) (hPost _)
+    exact Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) (hPost _)
 
 public theorem l131Stage4C_meets {w : ℕ} {p : Program} {f calcCapCP ringsRadP hiP : ℕ}
     (hp : p.procs[f]? = some (l131Stage4C calcCapCP ringsRadP hiP))
@@ -461,67 +461,67 @@ public theorem l131Stage4C_meets {w : ℕ} {p : Program} {f calcCapCP ringsRadP 
       l131Stage4CCost x.s.u.G.m x.s.u.σ x.s.u.G.n) := by
   sep_enter x with h1 hdFits hZcard hZmem hZinj hpCA hrInt2 h2s hpG hpBuf hpS3A hpS3B hpS4A hpS4B hp4RR hpHp
   let s := x.s; let u := s.u; let o := s.o; let o4 := x.o4
-  set rLen := u.s₀.R.encode.length; set capF := 4 * rLen
-  set nC := u.s₀.R.cells.length; set oeLen := u.origE.length
-  set h := 6 * u.σ + 21; set F := o.T.map.F
-  set lenE := o.Γ_e.length; set lenW := o.Γ_w.length
-  set kSph := o.keptSphIdxs.length; set fSph := o.M_sph.F
-  set kAnn := o4.annIdxs.length
-  set capR := l131CapR rLen u.G.n u.G.m; set capS := l131CapS u.G.n u.G.m
-  set capC := l131CapCwork u.σ u.G.n; set capP := l131CapP u.σ u.G.n
-  set pWD := u.pBuf + 4; set pP2A := u.pBuf + 17
-  set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
-  set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
-  set pP2 := pP2A + 21; set pPrep := pP2A + 33
-  set pInZ := pPrep; set pCTG := pInZ + u.G.n + u.G.m; set pGTC := pCTG + oeLen
-  set pT0 := pGTC + u.G.m; set pT1 := pT0 + capF; set pT2 := pT1 + capF
-  set pLab := pT2 + capF; set pIsN := pLab + capF
-  set pP3Tr := s.pS3A + 3; set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
-  set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
-  set pTrBuf := pP3Tr + 12
-  set p3B1 := s.pS3B + 4
-  set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
-  set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n
-  set pNext3B := p3BE + l131RunPhase3SphEmitSpace capR
-  set pPEBuf := p3B1 + 29
-  set pOmE := pPEBuf + 4; set pGws := pOmE + lenE
-  set pOmM := p3BV + 14; set pCeV := pOmM + u.G.n + u.G.n; set pRsph := p3BE + 23
-  set p4P2 := x.pS4A + 4
-  set p4Post := p4P2 + l131RunPhase4Peel2Space u.G.n fSph
-  set p4V := p4Post + l131RunPhase4PostSpace lenW u.G.n kSph nC
-  set pNext4A := p4V + l131RunPhase4VertsSpace u.G.n
-  set pPostBuf := p4Post + 15
-  set pOmW := pPostBuf + 4; set pOnW := pOmW + lenW
-  set pVsW := p4V + 14 + u.G.n; set pVTW := pVsW + u.G.n
-  set p4E := x.pS4B + 4
-  set p4Soc := p4E + l131RunPhase4EdgesSpace u.G.m kAnn capS
-  set p4Rend := p4Soc + 9
-  set pNext4B := p4Rend + l131RunPhase4RendSpace capR
-  set pEBuf := p4E + 19
-  set pEW := pEBuf + u.G.m; set pETW := pEW + u.G.m
-  set pWBOff := pETW + u.G.m + u.G.m + 3
-  set pWBDat := pWBOff + (kAnn + 2) + (kAnn + 1)
-  set pSwork := pWBDat + u.G.m
-  set pRwork := p4Rend + 26
-  set pCwork := x.p4RR + 16
-  set pPwork := pCwork + capC + u.G.m + 4
-  set pRows := pPwork + capP
-  set vEnd := x.p4RR + l131Stage4CSpace u.G.m u.σ u.G.n
+  wr_set rLen := u.s₀.R.encode.length; wr_set capF := 4 * rLen
+  wr_set nC := u.s₀.R.cells.length; wr_set oeLen := u.origE.length
+  wr_set h := 6 * u.σ + 21; wr_set F := o.T.map.F
+  wr_set lenE := o.Γ_e.length; wr_set lenW := o.Γ_w.length
+  wr_set kSph := o.keptSphIdxs.length; wr_set fSph := o.M_sph.F
+  wr_set kAnn := o4.annIdxs.length
+  wr_set capR := l131CapR rLen u.G.n u.G.m; wr_set capS := l131CapS u.G.n u.G.m
+  wr_set capC := l131CapCwork u.σ u.G.n; wr_set capP := l131CapP u.σ u.G.n
+  wr_set pWD := u.pBuf + 4; wr_set pP2A := u.pBuf + 17
+  wr_set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
+  wr_set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
+  wr_set pP2 := pP2A + 21; wr_set pPrep := pP2A + 33
+  wr_set pInZ := pPrep; wr_set pCTG := pInZ + u.G.n + u.G.m; wr_set pGTC := pCTG + oeLen
+  wr_set pT0 := pGTC + u.G.m; wr_set pT1 := pT0 + capF; wr_set pT2 := pT1 + capF
+  wr_set pLab := pT2 + capF; wr_set pIsN := pLab + capF
+  wr_set pP3Tr := s.pS3A + 3; wr_set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
+  wr_set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
+  wr_set pTrBuf := pP3Tr + 12
+  wr_set p3B1 := s.pS3B + 4
+  wr_set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
+  wr_set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n
+  wr_set pNext3B := p3BE + l131RunPhase3SphEmitSpace capR
+  wr_set pPEBuf := p3B1 + 29
+  wr_set pOmE := pPEBuf + 4; wr_set pGws := pOmE + lenE
+  wr_set pOmM := p3BV + 14; wr_set pCeV := pOmM + u.G.n + u.G.n; wr_set pRsph := p3BE + 23
+  wr_set p4P2 := x.pS4A + 4
+  wr_set p4Post := p4P2 + l131RunPhase4Peel2Space u.G.n fSph
+  wr_set p4V := p4Post + l131RunPhase4PostSpace lenW u.G.n kSph nC
+  wr_set pNext4A := p4V + l131RunPhase4VertsSpace u.G.n
+  wr_set pPostBuf := p4Post + 15
+  wr_set pOmW := pPostBuf + 4; wr_set pOnW := pOmW + lenW
+  wr_set pVsW := p4V + 14 + u.G.n; wr_set pVTW := pVsW + u.G.n
+  wr_set p4E := x.pS4B + 4
+  wr_set p4Soc := p4E + l131RunPhase4EdgesSpace u.G.m kAnn capS
+  wr_set p4Rend := p4Soc + 9
+  wr_set pNext4B := p4Rend + l131RunPhase4RendSpace capR
+  wr_set pEBuf := p4E + 19
+  wr_set pEW := pEBuf + u.G.m; wr_set pETW := pEW + u.G.m
+  wr_set pWBOff := pETW + u.G.m + u.G.m + 3
+  wr_set pWBDat := pWBOff + (kAnn + 2) + (kAnn + 1)
+  wr_set pSwork := pWBDat + u.G.m
+  wr_set pRwork := p4Rend + 26
+  wr_set pCwork := x.p4RR + 16
+  wr_set pPwork := pCwork + capC + u.G.m + 4
+  wr_set pRows := pPwork + capP
+  wr_set vEnd := x.p4RR + l131Stage4CSpace u.G.m u.σ u.G.n
   have hM4B := s4b_math_facts s o4 hZcard hZmem hZinj
   have hM4C := s4c_math_facts x hZcard hZmem hZinj
-  set p2W : List ℕ :=
+  wr_set p2W : List ℕ :=
     [u.s₀.outPtr, rLen, u.s₀.ovPtr, oeLen, u.σ, pGTC, pT0, pT1, pT2, pLab, pIsN, u.s₀.R.map.F]
-  set outA : List ℕ := l131Phase3TracePtrsA u.G.n h pTrBuf
-  set outL : List ℕ := [lenE, lenW]
-  set outF1 : List ℕ := [fSph, o.f_e.1, o.f_ext.1]
-  set pePtrs : List ℕ := l131Phase3SphPEPtrs lenE lenW nC u.G.m pPEBuf
-  set vOut : List ℕ := [pOmM, pCeV, o.c_e.verts.length, p3BE]
-  set outSph : List ℕ := [pRsph, o.R_sph.encode.length]
-  set postPtrs : List ℕ := l131Phase4PostPtrs lenW u.G.n kSph nC pPostBuf
-  set vOut4 : List ℕ := [pVsW, o4.vs_work.length, pVTW, pNext4A]
-  set ePtrs : List ℕ := l131Phase4WorkEdgesPtrs u.G.m kAnn capS pEBuf
-  set outSoc : List ℕ := [pSwork, o4.S_work.encode.length]
-  set outR : List ℕ := [pRwork, o4.R_work.encode.length]
+  wr_set outA : List ℕ := l131Phase3TracePtrsA u.G.n h pTrBuf
+  wr_set outL : List ℕ := [lenE, lenW]
+  wr_set outF1 : List ℕ := [fSph, o.f_e.1, o.f_ext.1]
+  wr_set pePtrs : List ℕ := l131Phase3SphPEPtrs lenE lenW nC u.G.m pPEBuf
+  wr_set vOut : List ℕ := [pOmM, pCeV, o.c_e.verts.length, p3BE]
+  wr_set outSph : List ℕ := [pRsph, o.R_sph.encode.length]
+  wr_set postPtrs : List ℕ := l131Phase4PostPtrs lenW u.G.n kSph nC pPostBuf
+  wr_set vOut4 : List ℕ := [pVsW, o4.vs_work.length, pVTW, pNext4A]
+  wr_set ePtrs : List ℕ := l131Phase4WorkEdgesPtrs u.G.m kAnn capS pEBuf
+  wr_set outSoc : List ℕ := [pSwork, o4.S_work.encode.length]
+  wr_set outR : List ℕ := [pRwork, o4.R_work.encode.length]
   let rm : RadMaps := ⟨pOnW, pOmM, pVTW, pETW, o4.onW, o.omM, o4.vToWork, o4.eToWork⟩
   let sRR : L131RunPhase4RingsRadInput :=
     ⟨pWD, u.d, u.G.n, u.G.m, u.σ, capC, capP, rm, pTrBuf,
@@ -547,61 +547,61 @@ public theorem l131Stage4C_meets {w : ℕ} {p : Program} {f calcCapCP ringsRadP 
      pP3Tr, pP3P1, pNext3A, p3B1, p3BV, p3BE, pNext3B,
      p4P2, p4Post, p4V, pNext4A, p4E, p4Soc, p4Rend, pNext4B⟩
   have hpS2_lt : u.pBuf + 4 < 2 ^ w := by
-    dsimp only [u, s, l131Stage2Space, l131Stage2ASpace] at hpBuf ⊢; omega
+    dsimp only [u, s, l131Stage2Space, l131Stage2ASpace] at hpBuf ⊢; wr_omega
   have hpWD_lt : pWD + 13 < 2 ^ w := by
-    dsimp only [pWD, u, s, l131Stage2Space, l131Stage2ASpace] at hpBuf ⊢; omega
+    dsimp only [pWD, u, s, l131Stage2Space, l131Stage2ASpace] at hpBuf ⊢; wr_omega
   have hpP2A_lt : pP2A + 33 < 2 ^ w := by
-    dsimp only [pP2A, u, s, l131Stage2Space, l131Stage2ASpace, l131RunPhase2ASpace, l131Phase2PrepSpace] at hpBuf ⊢; omega
-  have hpS3A_lt : s.pS3A + 3 < 2 ^ w := by dsimp only [u, s, l131Stage3ASpace] at hpS3A ⊢; omega
+    dsimp only [pP2A, u, s, l131Stage2Space, l131Stage2ASpace, l131RunPhase2ASpace, l131Phase2PrepSpace] at hpBuf ⊢; wr_omega
+  have hpS3A_lt : s.pS3A + 3 < 2 ^ w := by dsimp only [u, s, l131Stage3ASpace] at hpS3A ⊢; wr_omega
   have hpTr_lt : pP3Tr + 12 < 2 ^ w := by
-    dsimp only [pP3Tr, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; omega
+    dsimp only [pP3Tr, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; wr_omega
   have hpP1_lt : pP3P1 + 18 < 2 ^ w := by
-    dsimp only [pP3P1, pP3Tr, h, u, s, l131Stage3ASpace, l131RunPhase3Peel1Space] at hpS3A ⊢; omega
+    dsimp only [pP3P1, pP3Tr, h, u, s, l131Stage3ASpace, l131RunPhase3Peel1Space] at hpS3A ⊢; wr_omega
   have hpTrBuf_lt : pTrBuf + 4 < 2 ^ w := by
-    dsimp only [pTrBuf, pP3Tr, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; omega
+    dsimp only [pTrBuf, pP3Tr, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; wr_omega
   have hpDE_lt : pTrBuf + 4 + 8 * u.d.h + 8 * u.d.h + (u.G.n + 1) + (u.G.n + 1) < 2 ^ w := by
     have hdh : u.d.h = h := rfl
     rw [hdh]
-    dsimp only [pTrBuf, pP3Tr, h, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; omega
-  have hpS3B_lt : s.pS3B + 4 < 2 ^ w := by dsimp only [u, s, l131Stage3BSpace] at hpS3B ⊢; omega
+    dsimp only [pTrBuf, pP3Tr, h, u, s, l131Stage3ASpace, l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hpS3A ⊢; wr_omega
+  have hpS3B_lt : s.pS3B + 4 < 2 ^ w := by dsimp only [u, s, l131Stage3BSpace] at hpS3B ⊢; wr_omega
   have hp3B1_lt : p3B1 + 27 < 2 ^ w := by
-    dsimp only [p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphPESpace] at hpS3B ⊢; omega
+    dsimp only [p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphPESpace] at hpS3B ⊢; wr_omega
   have hp3BV_lt : p3BV + 14 < 2 ^ w := by
-    dsimp only [p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphVSpace] at hpS3B ⊢; omega
+    dsimp only [p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphVSpace] at hpS3B ⊢; wr_omega
   have hpOmM_lt : pOmM + o.omM.length < 2 ^ w := by
     rw [hM4C.honE_len]
-    dsimp only [pOmM, p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphVSpace] at hpS3B ⊢; omega
+    dsimp only [pOmM, p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphVSpace] at hpS3B ⊢; wr_omega
   have hp3BE_lt : p3BE + 23 < 2 ^ w := by
-    dsimp only [p3BE, p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphEmitSpace] at hpS3B ⊢; omega
-  have hpS4A_lt : x.pS4A + 4 < 2 ^ w := by dsimp only [u, s, l131Stage4ASpace] at hpS4A ⊢; omega
+    dsimp only [p3BE, p3BV, p3B1, u, s, l131Stage3BSpace, l131RunPhase3SphEmitSpace] at hpS3B ⊢; wr_omega
+  have hpS4A_lt : x.pS4A + 4 < 2 ^ w := by dsimp only [u, s, l131Stage4ASpace] at hpS4A ⊢; wr_omega
   have hp4Post_lt : p4Post + 14 < 2 ^ w := by
-    dsimp only [p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4PostSpace] at hpS4A ⊢; omega
+    dsimp only [p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4PostSpace] at hpS4A ⊢; wr_omega
   have hpOnW_lt : pOnW + o4.onW.length < 2 ^ w := by
     rw [hM4C.honW_len]
     dsimp only [pOnW, pOmW, pPostBuf, p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4PostSpace,
-      l131Phase4PostSpace] at hpS4A ⊢; omega
+      l131Phase4PostSpace] at hpS4A ⊢; wr_omega
   have hp4V_lt : p4V + 14 < 2 ^ w := by
-    dsimp only [p4V, p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4VertsSpace] at hpS4A ⊢; omega
+    dsimp only [p4V, p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4VertsSpace] at hpS4A ⊢; wr_omega
   have hpVTW_lt : pVTW + o4.vToWork.length < 2 ^ w := by
     rw [hM4B.hVTW_len]
-    dsimp only [pVTW, pVsW, p4V, p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4VertsSpace] at hpS4A ⊢; omega
-  have hpS4B_lt : x.pS4B + 4 < 2 ^ w := by dsimp only [u, s, l131Stage4BSpace] at hpS4B ⊢; omega
+    dsimp only [pVTW, pVsW, p4V, p4Post, p4P2, u, s, l131Stage4ASpace, l131RunPhase4VertsSpace] at hpS4A ⊢; wr_omega
+  have hpS4B_lt : x.pS4B + 4 < 2 ^ w := by dsimp only [u, s, l131Stage4BSpace] at hpS4B ⊢; wr_omega
   have hp4E_lt : p4E + 19 < 2 ^ w := by
-    dsimp only [p4E, u, s, l131Stage4BSpace, l131RunPhase4EdgesSpace] at hpS4B ⊢; omega
+    dsimp only [p4E, u, s, l131Stage4BSpace, l131RunPhase4EdgesSpace] at hpS4B ⊢; wr_omega
   have hpETW_lt : pETW + o4.eToWork.length < 2 ^ w := by
     rw [hM4B.hETW_len]
     dsimp only [pETW, pEW, pEBuf, p4E, u, s, l131Stage4BSpace, l131RunPhase4EdgesSpace,
-      l131Phase4WorkEdgesSpace] at hpS4B ⊢; omega
+      l131Phase4WorkEdgesSpace] at hpS4B ⊢; wr_omega
   have hpSoc_lt : p4Soc + 9 < 2 ^ w := by
-    dsimp only [p4Soc, p4E, capS, u, s, l131Stage4BSpace] at hpS4B ⊢; omega
+    dsimp only [p4Soc, p4E, capS, u, s, l131Stage4BSpace] at hpS4B ⊢; wr_omega
   have hpRend_lt : p4Rend + 26 < 2 ^ w := by
-    dsimp only [p4Rend, p4Soc, p4E, capS, u, s, l131Stage4BSpace, l131RunPhase4RendSpace] at hpS4B ⊢; omega
+    dsimp only [p4Rend, p4Soc, p4E, capS, u, s, l131Stage4BSpace, l131RunPhase4RendSpace] at hpS4B ⊢; wr_omega
   have hsp4C : l131Stage4CSpace u.G.m u.σ u.G.n = 16 + capC + (u.G.m + 4 + capP + (3 * u.σ + 5)) := rfl
   have hp4RR' : x.p4RR + (16 + capC + (u.G.m + 4 + capP + (3 * u.σ + 5))) < 2 ^ w := by
     rw [← hsp4C]; exact hp4RR
-  have hp4RR_16 : x.p4RR + 16 < 2 ^ w := by omega
-  have hcapC_lt : l131CapCwork u.σ u.G.n < 2 ^ w := by dsimp only [capC] at hp4RR'; omega
-  have hcapP_lt : capP < 2 ^ w := by omega
+  have hp4RR_16 : x.p4RR + 16 < 2 ^ w := by wr_omega
+  have hcapC_lt : l131CapCwork u.σ u.G.n < 2 ^ w := by dsimp only [capC] at hp4RR'; wr_omega
+  have hcapP_lt : capP < 2 ^ w := by wr_omega
   have hsRR_match : sRR.ArgsMatch := by
     dsimp only [L131RunPhase4RingsRadInput.ArgsMatch, sRR, rm, p2W, outA, vOut, postPtrs, vOut4, ePtrs,
       L131Stage2Input.prepIn, L131Phase2PrepInput.metaWords,
@@ -610,10 +610,10 @@ public theorem l131Stage4C_meets {w : ℕ} {p : Program} {f calcCapCP ringsRadP 
     refine ⟨rfl, rfl, rfl, rfl, ?_⟩
     simp only [List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some]
     refine List.cons.injEq .. |>.mpr ⟨rfl, List.cons.injEq .. |>.mpr ⟨rfl,
-      List.cons.injEq .. |>.mpr ⟨rfl, List.cons.injEq .. |>.mpr ⟨by omega,
+      List.cons.injEq .. |>.mpr ⟨rfl, List.cons.injEq .. |>.mpr ⟨by wr_omega,
       List.cons.injEq .. |>.mpr ⟨rfl, List.cons.injEq .. |>.mpr ⟨rfl,
-      List.cons.injEq .. |>.mpr ⟨by omega, List.cons.injEq .. |>.mpr ⟨by omega,
-      List.cons.injEq .. |>.mpr ⟨by omega, rfl⟩⟩⟩⟩⟩⟩⟩⟩⟩
+      List.cons.injEq .. |>.mpr ⟨by wr_omega, List.cons.injEq .. |>.mpr ⟨by wr_omega,
+      List.cons.injEq .. |>.mpr ⟨by wr_omega, rfl⟩⟩⟩⟩⟩⟩⟩⟩⟩
   have huHi_pre : uHi.PreOk w := by
     refine ⟨h1, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
       hpCA, hpS3A_lt, hpS3B_lt, hpS4A_lt, hpS4B_lt,
@@ -621,21 +621,21 @@ public theorem l131Stage4C_meets {w : ℕ} {p : Program} {f calcCapCP ringsRadP 
   have hCoreB : S4C_CoreBnds w sRR uHi u.pCAHp u.pBuf s.pS3A s.pS3B x.pS4A x.pS4B x.p4RR x.hp
       pWD pP2A pP2 pP3Tr p3BV (p3BV + 10) p4Post p4V p4E u.G.n u.σ capC capP
       (l131Stage4CCost u.G.m u.σ u.G.n) u.prepIn.metaWords p2W := by
-    refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hcapC_lt, by dsimp only [capC, capP, l131CapCwork, l131CapP]; omega,
-      hcapP_lt, hpS2_lt, hpS3A_lt, hpS3B_lt, hpS4A_lt, hpS4B_lt, hpP2A_lt, by dsimp only [pP2]; omega, hp3BV_lt,
+    refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, hcapC_lt, by dsimp only [capC, capP, l131CapCwork, l131CapP]; wr_omega,
+      hcapP_lt, hpS2_lt, hpS3A_lt, hpS3B_lt, hpS4A_lt, hpS4B_lt, hpP2A_lt, by dsimp only [pP2]; wr_omega, hp3BV_lt,
       rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
       rfl, rfl, rfl, rfl, rfl, hsRR_match, hdFits, hpWD_lt, ⟨hpOnW_lt, hpOmM_lt, hpVTW_lt, hpETW_lt⟩,
-      by have := u.hσ; show 2 * (u.σ + 4) + 2 < 6 * u.σ + 21; omega, h2s, hrInt2,
+      by have := u.hσ; show 2 * (u.σ + 4) + 2 < 6 * u.σ + 21; wr_omega, h2s, hrInt2,
       hM4C.hRings_pre, hM4C.hRad_pre pWD (x.p4RR + 16 + capC + u.G.m) pOnW pOmM pVTW pETW,
       by rw [hEncCEq]; exact hM4C.hEncC_le, by rw [hEncPEq]; exact hM4C.hEncP_le,
-      by dsimp only [sRR]; omega, by dsimp only [sRR, pP2]; omega, by dsimp only [sRR]; omega,
-      by dsimp only [sRR]; omega, hp4Post_lt, hp4V_lt, by dsimp only [sRR]; omega,
-      hpTrBuf_lt, by dsimp only [sRR]; omega, by dsimp only [sRR]; omega,
-      by dsimp only [sRR]; omega, hpDE_lt, hp4RR,
+      by dsimp only [sRR]; wr_omega, by dsimp only [sRR, pP2]; wr_omega, by dsimp only [sRR]; wr_omega,
+      by dsimp only [sRR]; wr_omega, hp4Post_lt, hp4V_lt, by dsimp only [sRR]; wr_omega,
+      hpTrBuf_lt, by dsimp only [sRR]; wr_omega, by dsimp only [sRR]; wr_omega,
+      by dsimp only [sRR]; wr_omega, hpDE_lt, hp4RR,
       huHi_pre, rfl, rfl, rfl, rfl, rfl, rfl, rfl, ?_⟩
     dsimp only [sRR, l131Stage4CCost]
     have hdh : u.d.h = 6 * u.σ + 21 := rfl
-    rw [hdh]; omega
+    rw [hdh]; wr_omega
   let F_pre : Assn :=
     Assn.list u.pG u.G.encode * Assn.list u.pZList u.zList * Assn.list u.pMz u.mz *
     (u.pCAHp ↦ u.zCnt) * (u.pCAHp + 1 ↦ u.pZList) * (u.pCAHp + 2 ↦ u.pMz) *

@@ -77,17 +77,17 @@ theorem loopCaps_star (hG : G.IsValid) (hD : X.D.IsTreeDecomposition G) (hN : X.
   have hns : (starFin (emptySBDState capN capTE capA capV capE capI capVG) G hg aH aL aV
       aN).nSize.getD 0 0 = G.n + G.m + bdSum G (G.n + G.m) := by
     simp only [starFin, starArr, emptySBDState]
-    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp; have := hcap.capN; omega),
+    rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp; have := hcap.capN; wr_omega),
       Option.getD_some]
   have := hcap.capN; have := hcap.capTE; have := hcap.capA; have := hcap.capV
   have := hcap.capE; have := hcap.capI
   have := hw.wN; have := hw.wTE; have := hw.wA; have := hw.wV; have := hw.wNE; have := hw.wTI
   have := hw.wI; have := hw.wNS
   unfold buildRoom at *
-  refine ⟨by omega, by omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by wr_omega, by wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   all_goals (try rw [hns])
   all_goals (try simp only [starFin, starArr, emptySBDState])
-  all_goals omega
+  all_goals wr_omega
 
 /-- **The work of the split loop** is at most the room, whatever the center. -/
 theorem remW_cost_le (hG : G.IsValid) (hD : X.D.IsTreeDecomposition G) (hN : X.N = G.n + G.m)
@@ -100,7 +100,7 @@ theorem remW_cost_le (hG : G.IsValid) (hD : X.D.IsTreeDecomposition G) (hN : X.N
   have h2 := X.remW_kids_le (c := c)
   unfold buildRoom
   rw [Nat.mul_succ]
-  omega
+  wr_omega
 
 end LeafCtx
 

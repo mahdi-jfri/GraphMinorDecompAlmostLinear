@@ -78,17 +78,17 @@ theorem ml41_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f spar br : ℕ}
     Meets w p f ((ml41Spec w RT).withCost fun x _ => ml41Cost (RT x.k) x.k x.G) := by
   sep_enter x with hG hk hL hgew hWw hobw
   have hT : niSparsifierTank x.G.n x.G.m = 13 * x.G.m + 8 * x.G.n + 8 := by
-    unfold niSparsifierTank; omega
+    unfold niSparsifierTank; wr_omega
   unfold ml41Z at hWw
-  have hk4 : x.k + 4 ≤ (x.k + 4) * (x.G.n + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hk4 : x.k + 4 ≤ (x.k + 4) * (x.G.n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   -- the constant `13` of the program fits in a word, since `2 ^ w > 8`
   have h13 : 13 < 2 ^ w := by
-    have h8 : 8 < 2 ^ w := by omega
+    have h8 : 8 < 2 ^ w := by wr_omega
     rcases Nat.lt_or_ge w 4 with hw4 | hw4
-    · have : 2 ^ w ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by omega)
-      norm_num at this; omega
+    · have : 2 ^ w ≤ 2 ^ 3 := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+      norm_num at this; wr_omega
     · have : 2 ^ 4 ≤ 2 ^ w := Nat.pow_le_pow_right (by norm_num) hw4
-      norm_num at this; omega
+      norm_num at this; wr_omega
   sep_apply rb_rep W (show ml41Z (RT x.k) x.k x.G =
     niSparsifierTank x.G.n x.G.m + brZ (RT x.k) x.k x.G.n from rfl)
   sep_apply rb_split W (niSparsifierTank x.G.n x.G.m) (brZ (RT x.k) x.k x.G.n)
@@ -103,7 +103,7 @@ theorem ml41_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f spar br : ℕ}
     Assn.tank W (niSparsifierTank x.G.n x.G.m + 0) from rfl)
   -- the sparsifier (Lemma 3.7)
   sep_step from ((x.G, x.k, 0) : Graph × ℕ × ℕ)
-  rb_side omega
+  rb_side wr_omega
   rb_side (exact hG)
   clear hspar
   sep_apply tl_tank_zero (W + niSparsifierTank x.G.n x.G.m)
@@ -117,16 +117,16 @@ theorem ml41_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f spar br : ℕ}
   have hGm : G'.m ≤ x.k * G'.n := by rw [hG'n]; exact hG'm
   have hLe : (x.k + 4) * (G'.n + 1) ≤ x.L := by rw [hG'n]; exact hL
   sep_apply rb_at (show W + niSparsifierTank x.G.n x.G.m = W + 13 * x.G.m + 8 * x.G.n + 8 by
-    omega) (List.replicate (brZ (RT x.k) x.k x.G.n) 0)
+    wr_omega) (List.replicate (brZ (RT x.k) x.k x.G.n) 0)
   sep_apply rb_rep (W + 13 * x.G.m + 8 * x.G.n + 8)
     (show brZ (RT x.k) x.k x.G.n = brZ (RT x.k) x.k G'.n by rw [hG'n])
   -- the recursive driver
   sep_step from (⟨G', x.k, x.L⟩ : BrArg)
-  rb_side omega
+  rb_side wr_omega
   rb_side (exact hG's)
   rb_side (exact hGm)
   rb_side (exact hLe)
-  rb_side (rw [hG'n]; omega)
+  rb_side (rw [hG'n]; wr_omega)
   clear hbr
   have hD : D.IsLean G' x.k := by with_reducible assumption
   have hDx : D.IsLean x.G x.k := TreeDecomp.IsLean.of_isSparsifier hG hG'p hD
@@ -135,11 +135,11 @@ theorem ml41_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f spar br : ℕ}
     rw [← hG'n]; exact this
   have hc : niSparsifierTank x.G.n x.G.m + niSparsifierCost x.G.n x.G.m +
       brCost (RT x.k) x.k G'.n + 150 ≤ ml41Cost (RT x.k) x.k x.G := by
-    rw [hG'n]; unfold ml41Cost; omega
+    rw [hG'n]; unfold ml41Cost; wr_omega
   sep_run
   all_goals try sep_entail
   all_goals try (refine ms_le_gc ?_)
-  all_goals omega
+  all_goals wr_omega
 
 /-- The procedures of Main Lemma 4.1 besides those of Lemmas 3.7, 5.4, 5.5, 5.7, 5.8 and 5.11 and
 the step `imp` (`𝒜`). -/

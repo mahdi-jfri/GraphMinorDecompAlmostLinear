@@ -61,9 +61,9 @@ theorem genericToTableInit_meets {w : ℕ} {prog : Program} {f fillP initXP : �
     Meets w prog f ((genericToTableInitSpec w).withCost fun x _ =>
       genericToTableInitCost x.2.1.length x.1) := by
   sep_enter ⟨gn, X, outCap⟩ with hX hcap hxW htblW hscrW haW hgnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.block tblOut outCap = Assn.block tblOut 1 * Assn.block (tblOut + 1) (outCap - 1) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list xPtr X, Assn.block tblOut 1, Assn.block (tblOut + 1) (outCap - 1)])
     (post := []) fun xi0 hxi0 => ?_
@@ -82,7 +82,7 @@ theorem genericToTableInit_meets {w : ℕ} {prog : Program} {f fillP initXP : �
   sep_apply (congrArg (Assn.list tblOut) hth0_eq)
   have hcr : (14 * xi0.length + 10 : ℤ) + (initXIdxCost X.length : ℤ) + 30 ≤
       (genericToTableInitCost X.length gn : ℤ) := by
-    unfold genericToTableInitCost; rw [hxi0]; push_cast; omega
+    unfold genericToTableInitCost; rw [hxi0]; push_cast; wr_omega
   sep_step -- return 0
 
 /-! ## Section 2: `genericToTableAppendProg` -/
@@ -132,10 +132,10 @@ theorem genericToTableAppend_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     Meets w prog f ((genericToTableAppendSpec w).withCost fun x _ =>
       genericToTableAppendCost x.2.1.encode.length x.2.2.1.encode.length) := by
   sep_enter ⟨acc, Rk, Wk, outCap⟩ with hcap htblW hrW hcW hcntW hrLW hwLW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have henc_app : (encodeFolioTable (acc ++ [(Rk, Wk)])).length =
       (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length := by
-    simp [encodeFolioTable, List.flatMap_append]; omega
+    simp [encodeFolioTable, List.flatMap_append]; wr_omega
   have hacc_pos : 0 < (encodeFolioTable acc).length := by simp [encodeFolioTable]
   sep_apply (show Assn.block (tblOut + (encodeFolioTable acc).length) (outCap - (encodeFolioTable acc).length) =
       Assn.block (tblOut + (encodeFolioTable acc).length) Rk.encode.length *
@@ -143,8 +143,8 @@ theorem genericToTableAppend_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
       Assn.block (tblOut + (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length)
         (outCap - (encodeFolioTable (acc ++ [(Rk, Wk)])).length) by
     rw [show tblOut + (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length =
-        (tblOut + (encodeFolioTable acc).length) + (Rk.encode.length + Wk.encode.length) by omega,
-      ← Assn.block_add, ← Assn.block_add]; congr 1; omega)
+        (tblOut + (encodeFolioTable acc).length) + (Rk.encode.length + Wk.encode.length) by wr_omega,
+      ← Assn.block_add, ← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list tblOut (encodeFolioTable acc)])
     (post := [Assn.block (tblOut + (encodeFolioTable acc).length + Rk.encode.length) Wk.encode.length,
@@ -158,8 +158,8 @@ theorem genericToTableAppend_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
         (outCap - (encodeFolioTable (acc ++ [(Rk, Wk)])).length),
       Assn.list rowBuf Rk.encode, Assn.list cPos Wk.encode]) fun dW hdW => ?_
   simp only [List.cons_append, List.nil_append]
-  have hdR_W : tblOut + (encodeFolioTable acc).length + dR.length < 2 ^ w := by omega
-  have hdW_W : tblOut + (encodeFolioTable acc).length + Rk.encode.length + dW.length < 2 ^ w := by omega
+  have hdR_W : tblOut + (encodeFolioTable acc).length + dR.length < 2 ^ w := by wr_omega
+  have hdW_W : tblOut + (encodeFolioTable acc).length + Rk.encode.length + dW.length < 2 ^ w := by wr_omega
   sep_step from (Rk.encode, dR) -- x := copyP(rowBuf, tblPos, rowLen)
   sep_step -- tblPos := tblPos + rowLen
   sep_step from (Wk.encode, dW) -- x := copyP(cPos, tblPos, wLen)
@@ -177,10 +177,10 @@ theorem genericToTableAppend_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
         (outCap - (encodeFolioTable (acc ++ [(Rk, Wk)])).length) =
       Assn.block (tblOut + (encodeFolioTable (acc ++ [(Rk, Wk)])).length)
         (outCap - (encodeFolioTable (acc ++ [(Rk, Wk)])).length) by
-    rw [henc_app]; congr 1; omega)
+    rw [henc_app]; congr 1; wr_omega)
   have hcr : (18 * Rk.encode.length + 12 : ℤ) + (18 * Wk.encode.length + 12 : ℤ) + 40 ≤
       (genericToTableAppendCost Rk.encode.length Wk.encode.length : ℤ) := by
-    unfold genericToTableAppendCost; push_cast; omega
+    unfold genericToTableAppendCost; push_cast; wr_omega
   sep_step -- return tblPos
 
 /-! ## Section 3: `genericToTableDedupAppendProg` -/
@@ -248,12 +248,12 @@ theorem genericToTableDedupAppend_meets {w : ℕ} {prog : Program} {f scanSrcP a
   sep_enter ⟨a, K, acc, Rk, Wk, outCap⟩ with
     hRkV hRkN hsrcV hsrcW hcap hrW hcW htblW hisoW hpermW hcntW hrNW hrMW hrLW hwLW haW
   have hiso_le : rowIsoScratch a Rk.graph.n ≤ rowIsoScratch a K := by
-    unfold rowIsoScratch; have := Nat.mul_le_mul hRkN hRkN; omega
+    unfold rowIsoScratch; have := Nat.mul_le_mul hRkN hRkN; wr_omega
   have hacc_enc_le : (encodeFolioTable acc).length ≤ outCap := by
     have : (encodeFolioTable (acc ++ [(Rk, Wk)])).length =
         (encodeFolioTable acc).length + Rk.encode.length + Wk.encode.length := by
-      simp [encodeFolioTable, List.flatMap_append]; omega
-    omega
+      simp [encodeFolioTable, List.flatMap_append]; wr_omega
+    wr_omega
   sep_apply (show Assn.block isoScr (rowIsoScratch a K) =
       Assn.block isoScr (rowIsoScratch a Rk.graph.n) *
       Assn.block (isoScr + rowIsoScratch a Rk.graph.n) (rowIsoScratch a K - rowIsoScratch a Rk.graph.n) by
@@ -261,11 +261,12 @@ theorem genericToTableDedupAppend_meets {w : ℕ} {prog : Program} {f scanSrcP a
   sep_apply (show Assn.block permBuf K =
       Assn.block permBuf Rk.graph.n * Assn.block (permBuf + Rk.graph.n) (K - Rk.graph.n) by
     rw [← Assn.block_add, Nat.add_sub_cancel' hRkN])
-  have htbl_accW : tblOut + (encodeFolioTable acc).length < 2 ^ w := by omega
-  have hiso_RkW : isoScr + rowIsoScratch a Rk.graph.n < 2 ^ w := by omega
-  have hperm_RkW : permBuf + Rk.graph.n < 2 ^ w := by omega
+  have htbl_accW : tblOut + (encodeFolioTable acc).length < 2 ^ w := by wr_omega
+  have htbl_srcW : tblOut + (rowSrcWords (Sum.inr acc)).length < 2 ^ w := htbl_accW
+  have hiso_RkW : isoScr + rowIsoScratch a Rk.graph.n < 2 ^ w := by wr_omega
+  have hperm_RkW : permBuf + Rk.graph.n < 2 ^ w := by wr_omega
   have hsrc_lenW : (rowSrcRows (.inr acc : List ConcreteRow ⊕ List (ConcreteRow × RowWitness))).length + 2 < 2 ^ w := by
-    simp [rowSrcRows]; omega
+    simp [rowSrcRows]; wr_omega
   sep_step from (a, Rk, (.inr acc : List ConcreteRow ⊕ List (ConcreteRow × RowWitness))) -- dup := scanSrcP(...)
   have hdup_eq : dup = if (rowSrcRows (.inr acc)).any (rowIsoCheck a Rk) then 1 else 0 := ‹_›
   sep_apply (show Assn.list tblOut (rowSrcWords (.inr acc)) = Assn.list tblOut (encodeFolioTable acc) from rfl)
@@ -279,7 +280,7 @@ theorem genericToTableDedupAppend_meets {w : ℕ} {prog : Program} {f scanSrcP a
   have hcr : (scanRowInSrcCost a Rk (.inr acc) : ℤ) +
       (genericToTableAppendCost Rk.encode.length Wk.encode.length : ℤ) + 30 ≤
       (genericToTableDedupAppendCost a acc Rk Wk : ℤ) := by
-    unfold genericToTableDedupAppendCost; push_cast; omega
+    unfold genericToTableDedupAppendCost; push_cast; wr_omega
   sep_step -- if dup == 0
   · have hdupf : (acc.map Prod.fst).any (rowIsoCheck a Rk) = false := by
       cases h : (acc.map Prod.fst).any (rowIsoCheck a Rk)

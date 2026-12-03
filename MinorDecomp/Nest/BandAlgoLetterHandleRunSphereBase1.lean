@@ -170,9 +170,9 @@ private theorem lhRun_csrEdgeLists_eq (edges : List (List ℕ)) :
   simp only [csrEdgeLists, List.getElem_ofFn]
   have hcl : (csrListOffs edges).length = edges.length + 1 := by simp [csrListOffs]
   have hget : ∀ k ≤ edges.length, (csrListOffs edges).getD k 0 = (edges.take k).flatten.length :=
-    fun k hk => by rw [List.getD_eq_getElem _ _ (by omega)]; unfold csrListOffs; rw [List.getElem_ofFn]
-  have ho1 := hget e (by omega)
-  have ho2 := hget (e + 1) (by omega)
+    fun k hk => by rw [List.getD_eq_getElem _ _ (by wr_omega)]; unfold csrListOffs; rw [List.getElem_ofFn]
+  have ho1 := hget e (by wr_omega)
+  have ho2 := hget (e + 1) (by wr_omega)
   have hsum : (edges.take e).flatten.length + (edges[e]'he).length =
       (edges.take (e + 1)).flatten.length := by
     rw [List.take_succ_eq_append_getElem he, List.flatten_append, List.flatten_cons,
@@ -215,7 +215,7 @@ private theorem subdivideEdgeSeq_isNode (M : NodeMap) (x : Fin M.F) (vs : List �
     rcases h with ⟨z, hz⟩ | hmem
     · left
       have hz' : z.1 < (M.subdivideEdge x (some u)).F := by
-        show z.1 < M.F + 4; omega
+        show z.1 < M.F + 4; wr_omega
       refine ⟨⟨z.1, hz'⟩, ?_⟩
       have hlab : labCode ((M.subdivideEdge x (some u)).lab ⟨z.1, hz'⟩) = v + 1 := by
         have h1 : labCode ((M.subdivideEdge x (some u)).lab ⟨z.1, hz'⟩) =
@@ -230,10 +230,10 @@ private theorem subdivideEdgeSeq_isNode (M : NodeMap) (x : Fin M.F) (vs : List �
       | some w =>
         rw [hres] at hlab
         simp only [labCode] at hlab
-        exact congrArg some (by omega)
+        exact congrArg some (by wr_omega)
     · rcases List.mem_cons.mp hmem with rfl | hrest
       · left
-        have hF' : M.F < (M.subdivideEdge x (some v)).F := by show M.F < M.F + 4; omega
+        have hF' : M.F < (M.subdivideEdge x (some v)).F := by show M.F < M.F + 4; wr_omega
         refine ⟨⟨M.F, hF'⟩, ?_⟩
         have hlab : labCode ((M.subdivideEdge x (some v)).lab ⟨M.F, hF'⟩) = v + 1 := by
           have h1 : labCode ((M.subdivideEdge x (some v)).lab ⟨M.F, hF'⟩) =
@@ -245,7 +245,7 @@ private theorem subdivideEdgeSeq_isNode (M : NodeMap) (x : Fin M.F) (vs : List �
         | some w =>
           rw [hres] at hlab
           simp only [labCode] at hlab
-          exact congrArg some (by omega)
+          exact congrArg some (by wr_omega)
       · right; exact hrest
 
 private theorem subEdgesDet_isNode (M0 : NodeMap) (es : List (Fin M0.F × List ℕ)) (v : ℕ)
@@ -275,7 +275,7 @@ private lemma keptFlagsPrefix_len_mono (M : Map) (side : List ℕ) {k1 k2 : ℕ}
       (List.finRange M.F).take k1 ++ ((List.finRange M.F).drop k1).take (k2 - k1) := by
     rw [← List.take_add, Nat.add_sub_of_le h]
   rw [htake, List.filter_append, List.length_append]
-  omega
+  wr_omega
 
 private lemma oldToNewPrefix_mem_le (M : Map) (side : List ℕ) (k : ℕ) (hk : k ≤ M.F) :
     ∀ z ∈ oldToNewPrefix M side k, z ≤ (keptFlagsBySide M side).length := by
@@ -283,7 +283,7 @@ private lemma oldToNewPrefix_mem_le (M : Map) (side : List ℕ) (k : ℕ) (hk : 
   | zero =>
     intro z hz
     simp [oldToNewPrefix] at hz
-    omega
+    wr_omega
   | succ m ih =>
     intro z hz
     unfold oldToNewPrefix at hz
@@ -297,9 +297,9 @@ private lemma oldToNewPrefix_mem_le (M : Map) (side : List ℕ) (k : ℕ) (hk : 
           rw [List.take_of_length_le (by simp)]
         rw [heq]
         exact keptFlagsPrefix_len_mono M side (Nat.le_of_lt hm)
-      · exact ih (by omega) _ (List.getElem_mem (by simpa using hj))
-    · exact ih (by omega) z hz
-    · exact ih (by omega) z hz
+      · exact ih (by wr_omega) _ (List.getElem_mem (by simpa using hj))
+    · exact ih (by wr_omega) z hz
+    · exact ih (by wr_omega) z hz
 
 set_option maxHeartbeats 600000 in
 /-- Derive `LhRunSphPasteFacts idx st` from `idx.ℓ = .handle`, `Lemma107Pre wallBandStepD idx`,
@@ -319,7 +319,7 @@ theorem lhRunSphPasteFacts_of (idx : Lemma107Idx) {st : LetterHandleStripOut} (h
       D.detPieces (fun i => (lhPc8 sp i).piece) pc.ψ := by
     refine letterHandlePastesDet_eq rc sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2 D pc.ψ ?_ ?_
     · intro i
-      have hfs := pc.hfs ⟨i.1 + 2, by omega⟩
+      have hfs := pc.hfs ⟨i.1 + 2, by wr_omega⟩
       fin_cases i <;> exact hfs
     · intro i
       rw [lhCorners_eq hrun pc.ch i]
@@ -329,7 +329,7 @@ theorem lhRunSphPasteFacts_of (idx : Lemma107Idx) {st : LetterHandleStripOut} (h
     rw [← hB_eq, hpcs_eq]
     exact lhRunPasteRingValid_of_ringData D (fun i => (lhPc8 sp i).piece) pc.ψ
   have hsk_raw : lhSkelD idx st = mkBandSkelDet letterRing8BaseMap letterRing8BaseVCls
-      (lhRunSphSkelCorners rc sp) (lhRunSphSkelEdges rc sp) (by show 4 * 24 ≤ 96; omega) := by
+      (lhRunSphSkelCorners rc sp) (lhRunSphSkelEdges rc sp) (by show 4 * 24 ≤ 96; wr_omega) := by
     have h1 := lhRunSphSkel_eq_mkBandSkel rc sp
     have hcsr : csrEdgeLists 24 (csrListOffs (lhRunSphSkelEdges rc sp))
         (lhRunSphSkelEdges rc sp).flatten = lhRunSphSkelEdges rc sp :=
@@ -342,7 +342,7 @@ theorem lhRunSphPasteFacts_of (idx : Lemma107Idx) {st : LetterHandleStripOut} (h
     rw [subEdgesDet_F]
     have hbase : (mkBaseNodeMapDet letterRing8BaseMap letterRing8BaseVCls
         (lhRunSphSkelCorners rc sp)).F = 96 := rfl
-    omega
+    wr_omega
   have hOtn : ∀ i < 8,
       let pcs := letterHandlePieceList sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2
       let srcF := [(lhRfA idx).M.F, (lhRfR idx st 1).M.F, (lhRfA idx).M.F, (lhRfR idx st 0).M.F,
@@ -404,22 +404,22 @@ theorem lhRunSphPasteFacts_of (idx : Lemma107Idx) {st : LetterHandleStripOut} (h
     have hj16 : j < 16 := by simpa [lhRunSphSkelCorners] using hj
     have hrep : ∃ z0 : Fin 96, letterRing8BaseVCls.getD z0.1 0 = j := by
       interval_cases j
-      · exact ⟨⟨0, by omega⟩, rfl⟩
-      · exact ⟨⟨1, by omega⟩, rfl⟩
-      · exact ⟨⟨5, by omega⟩, rfl⟩
-      · exact ⟨⟨9, by omega⟩, rfl⟩
-      · exact ⟨⟨13, by omega⟩, rfl⟩
-      · exact ⟨⟨17, by omega⟩, rfl⟩
-      · exact ⟨⟨21, by omega⟩, rfl⟩
-      · exact ⟨⟨25, by omega⟩, rfl⟩
-      · exact ⟨⟨32, by omega⟩, rfl⟩
-      · exact ⟨⟨33, by omega⟩, rfl⟩
-      · exact ⟨⟨37, by omega⟩, rfl⟩
-      · exact ⟨⟨41, by omega⟩, rfl⟩
-      · exact ⟨⟨45, by omega⟩, rfl⟩
-      · exact ⟨⟨49, by omega⟩, rfl⟩
-      · exact ⟨⟨53, by omega⟩, rfl⟩
-      · exact ⟨⟨57, by omega⟩, rfl⟩
+      · exact ⟨⟨0, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨1, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨5, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨9, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨13, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨17, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨21, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨25, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨32, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨33, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨37, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨41, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨45, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨49, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨53, by wr_omega⟩, rfl⟩
+      · exact ⟨⟨57, by wr_omega⟩, rfl⟩
     rcases hrep with ⟨z0, hz0⟩
     refine ⟨⟨z0.1, z0.2⟩, ?_⟩
     change some ((lhRunSphSkelCorners rc sp).getD (letterRing8BaseVCls.getD z0.1 0) 0) = _
@@ -432,7 +432,7 @@ theorem lhRunSphPasteFacts_of (idx : Lemma107Idx) {st : LetterHandleStripOut} (h
     right
     rcases List.mem_flatten.mp hu with ⟨el, hel, huel⟩
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hel
-    refine ⟨(⟨4 * j, by have : (lhRunSphSkelEdges rc sp).length = 24 := rfl; change 4 * j < 96; omega⟩,
+    refine ⟨(⟨4 * j, by have : (lhRunSphSkelEdges rc sp).length = 24 := rfl; change 4 * j < 96; wr_omega⟩,
         (lhRunSphSkelEdges rc sp)[j]'hj), ?_, huel⟩
     unfold mkEdgeSubList
     rw [List.mem_ofFn]
@@ -558,11 +558,11 @@ public theorem lhRunWriteRing8Base_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[pT1, pVCls, e, st0.1, st0.2.1, st0.2.2],
      e ≤ 8, 320 * (8 - e) + 20,
      [Assn.list pT1 (ring8T1Pref e), Assn.list pVCls (ring8VClsPref e)]⟩) with ⟨prev0, nxt0, z0⟩
-  · have hls := ring8Pref_lens e (by omega)
-    have hT1s := ring8T1_step e (by omega)
-    have hVCs := ring8VCls_step e (by omega)
-    have hprev : (e + 7) % 8 < 8 := Nat.mod_lt _ (by omega)
-    have hnxt : (e + 1) % 8 < 8 := Nat.mod_lt _ (by omega)
+  · have hls := ring8Pref_lens e (by wr_omega)
+    have hT1s := ring8T1_step e (by wr_omega)
+    have hVCs := ring8VCls_step e (by wr_omega)
+    have hprev : (e + 7) % 8 < 8 := Nat.mod_lt _ (by wr_omega)
+    have hnxt : (e + 1) % 8 < 8 := Nat.mod_lt _ (by wr_omega)
     generalize ht1 : ring8T1Pref e = t1 at hls hT1s ⊢
     generalize hvc : ring8VClsPref e = vc at hls hVCs ⊢
     repeat sep_step
@@ -598,7 +598,7 @@ theorem lhRunListArrAssn_split (ptrs : List ℕ) (ls : List (List ℕ)) (i : ℕ
         rw [show Assn.emp = (1 : Assn) from rfl, one_mul]
       | succ j =>
         simp only [List.length_cons] at hi hpl
-        have h1 := ih ls' j (by omega) (by omega)
+        have h1 := ih ls' j (by wr_omega) (by wr_omega)
         simp only [lhRunListArrAssn, List.take_succ_cons, List.drop_succ_cons,
           List.getD_cons_succ, List.getElem_cons_succ]
         rw [h1, ← mul_assoc, ← mul_assoc]

@@ -38,7 +38,7 @@ private lemma l107p_rows_take_len {q L : ℕ} (f : Fin q → List ℕ) (hlen : �
     | cons r tl ih =>
       simp only [List.flatten_cons, List.length_append, List.length_cons,
         hxs r (by simp), ih (fun x hx => hxs x (by simp [hx]))]
-      rw [Nat.add_mul, Nat.one_mul]; omega
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
   rw [haux ((List.ofFn f).take t) (fun r hr => by
     have hmem : r ∈ List.ofFn f := List.mem_of_mem_take hr
     rcases List.mem_ofFn.mp hmem with ⟨i, rfl⟩; exact hlen i)]
@@ -54,11 +54,11 @@ private lemma l107p_rayScr_split (scrP F scrLen : ℕ) (hle : 7 * F ≤ scrLen) 
       Assn.free scrP F * Assn.free (scrP + F) F * Assn.free (scrP + F + F) F *
       Assn.free (scrP + F + F + F) (4 * F) *
       Assn.free (scrP + 7 * F) (scrLen - 7 * F) := by
-  have hlen : scrLen = F + F + F + 4 * F + (scrLen - 7 * F) := by omega
+  have hlen : scrLen = F + F + F + 4 * F + (scrLen - 7 * F) := by wr_omega
   conv_lhs => rw [hlen, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
   refine congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·)
-    (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.free · _) (by omega)))
-    (congrArg (Assn.free · _) (by omega))) (congrArg (Assn.free · _) (by omega))
+    (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.free · _) (by wr_omega)))
+    (congrArg (Assn.free · _) (by wr_omega))) (congrArg (Assn.free · _) (by wr_omega))
 
 private lemma l107p_rayScr_merge (scrP F scrLen : ℕ) (hle : 7 * F ≤ scrLen)
     (t0 t1 t2 : List ℕ) (h0 : t0.length = F) (h1 : t1.length = F) (h2 : t2.length = F) :
@@ -76,11 +76,11 @@ private lemma l107p_rayScr_merge (scrP F scrLen : ℕ) (hle : 7 * F ≤ scrLen)
           (Assn.mul_le_mul_of_le (Assn.list_le_block h0) (Assn.list_le_block h1))
           (Assn.list_le_block h2)) (Assn.free_le_block _ _)) (Assn.free_le_block _ _)
     _ = Assn.block scrP scrLen := by
-        have hlen : scrLen = F + F + F + 4 * F + (scrLen - 7 * F) := by omega
+        have hlen : scrLen = F + F + F + 4 * F + (scrLen - 7 * F) := by wr_omega
         conv_rhs => rw [hlen, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
         refine congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·)
-          (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.block · _) (by omega)))
-          (congrArg (Assn.block · _) (by omega))) (congrArg (Assn.block · _) (by omega))
+          (congrArg₂ (· * ·) rfl rfl) (congrArg (Assn.block · _) (by wr_omega)))
+          (congrArg (Assn.block · _) (by wr_omega))) (congrArg (Assn.block · _) (by wr_omega))
 
 private lemma l107p_rayInner_budget (n q sumCuts F encLen eListLen cylLen sphLen : ℕ)
     (hq : q ≤ 3 * n) (hsum : sumCuts ≤ cylLen) (hF : 4 * F + 1 ≤ sphLen)
@@ -88,18 +88,18 @@ private lemma l107p_rayInner_budget (n q sumCuts F encLen eListLen cylLen sphLen
     (130 * sumCuts + 60) + 3 * (30 * F + 15) + 10 * q +
       q * (492 * F + 100 * encLen + 45 * eListLen + 510) + 200 ≤
       2000 * (n + 1) * (cylLen + sphLen + 1) := by
-  have h1 : 492 * F + 100 * encLen + 45 * eListLen + 510 ≤ 268 * (cylLen + sphLen) + 510 := by omega
+  have h1 : 492 * F + 100 * encLen + 45 * eListLen + 510 ≤ 268 * (cylLen + sphLen) + 510 := by wr_omega
   have h2 : q * (492 * F + 100 * encLen + 45 * eListLen + 510) ≤
       (3 * n) * (268 * (cylLen + sphLen) + 510) := Nat.mul_le_mul hq h1
   have h3 : 196 * n * 11 ≤ 196 * n * (cylLen + sphLen) :=
-    Nat.mul_le_mul_left (196 * n) (by omega)
+    Nat.mul_le_mul_left (196 * n) (by wr_omega)
   have h4 : (3 * n) * (268 * (cylLen + sphLen) + 510) =
       804 * (n * cylLen) + 804 * (n * sphLen) + 1530 * n := by ring
   have h5 : 2000 * (n + 1) * (cylLen + sphLen + 1) =
       2000 * (n * cylLen) + 2000 * cylLen + 2000 * (n * sphLen) +
         2000 * sphLen + 2000 * n + 2000 := by ring
   have h6 : 196 * n * (cylLen + sphLen) = 196 * (n * cylLen) + 196 * (n * sphLen) := by ring
-  omega
+  wr_omega
 
 /-! ## 1. `l107ChildRayEndsAndInner` -/
 
@@ -159,11 +159,11 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
   let eCtrMask := setMask nE (d.ctrE m Z₂ side o)
   let rimS := setMask nV (d.rimS m o)
   let scrLen := 32 * (B.words.length + nE + 1)
-  have hmq_le : m + q ≤ 3 * n := by omega
-  have hm : m ≤ 3 * n := by omega
+  have hmq_le : m + q ≤ 3 * n := by wr_omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
-  have hw4 : 4 < 2 ^ w := by omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   have hF_le_B : 4 * F + 1 ≤ B.words.length := B.sph_F_le_words
   have hwords_eq : B.words.length = (d.sph o).words.length := rfl
   have hsph_le_dr : B.words.length ≤ d.words.length := d.sph_words_le_drWords o
@@ -180,7 +180,7 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
   have hnE_le_cyl : nE ≤ cyl.length := by
     have h := BandSphereData.cylEnc_graph_m_le (T := T) (hR := hR) (arcChoice := arcChoice)
       (hN := hN) (P := P)
-    change 2 + 2 * nE ≤ cyl.length at h; omega
+    change 2 + 2 * nE ≤ cyl.length at h; wr_omega
   have hsumCuts_le : (∑ k : Fin (nG o), (d.cut o k + 1)) ≤ cyl.length := by
     have h1 : (∑ k : Fin (nG o), (d.cut o k + 1)) ≤
         ∑ k : Fin (nG o), (P (gap o k)).verts.length :=
@@ -189,7 +189,7 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
         (List.ofFn fun k : Fin (nG o) => (P (gap o k)).verts.length).sum := List.sum_ofFn.symm
     exact h1.trans (h2 ▸ BandSphereData.cylEnc_sum_rayVerts_le
       (T := T) (hR := hR) (arcChoice := arcChoice) (hN := hN) (P := P) (gap := gap) o (hgap o))
-  have hscr_ge : 7 * F ≤ scrLen := by dsimp only [scrLen]; omega
+  have hscr_ge : 7 * F ≤ scrLen := by dsimp only [scrLen]; wr_omega
   have hpScr' : scrP + scrLen < 2 ^ w := hpScr
   have hrim : L107RimMaskValid nV (d.rimS m o) rimS := l107p_setMask_valid' nV (d.rimS m o)
   have hnd : eList.Nodup := l107ChildSetList_nodup _ _
@@ -214,8 +214,8 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
   have hrowLen : ∀ i : Fin q, (rowFn i).length = eList.length := fun i => by
     dsimp only [rowFn]; rw [← l107InnerMaskPref_full]; exact l107InnerMaskPref_length _ _ _ _ _ _ _ _
   have hmeta := l107p_words_meta_bounds B
-  have h0_lt : partStart B.parts 0 < (d.sph o).words.length := by have := hmeta.1; omega
-  have hp0_g := l107p_words_get_start B (i := 0) (by omega)
+  have h0_lt : partStart B.parts 0 < (d.sph o).words.length := by have := hmeta.1; wr_omega
+  have hp0_g := l107p_words_get_start B (i := 0) (by wr_omega)
   have hF_g := l107p_words_get_F B
   have hF_eq : B.M.F = F := rfl
   sep_apply (l107p_rayScr_split scrP F scrLen hscr_ge)
@@ -250,19 +250,19 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
   let rayEnds := List.ofFn fun k : Fin (nG o) => d.rayEnd hP hm o k
   have hbudget := l107p_rayInner_budget n q (∑ k : Fin (nG o), (d.cut o k + 1))
     F encLen eList.length cyl.length B.words.length
-    (by omega) hsumCuts_le (by omega) (by omega) (by omega) (by omega)
+    (by wr_omega) hsumCuts_le (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
   have hbudget_z : ((130 * (∑ k : Fin (nG o), (d.cut o k + 1)) + 60 : ℕ) : ℤ) +
       3 * ((30 * F + 15 : ℕ) : ℤ) + (((q - 0) * 9 + 8 : ℕ) : ℤ) +
       ((q : ℤ) - ((0 : ℕ) : ℤ)) * (492 * ↑F + 100 * ↑encLen + 45 * ↑eList.length + 510) + 180 ≤
       ((2000 * (n + 1) * ((encodeCylinder T hR arcChoice hN P).length + (d.sph o).words.length + 1) : ℕ) : ℤ) := by
-    have hq0 : ((q : ℤ) - ((0 : ℕ) : ℤ)) = (q : ℤ) := by omega
+    have hq0 : ((q : ℤ) - ((0 : ℕ) : ℤ)) = (q : ℤ) := by wr_omega
     have hmul : (q : ℤ) * (492 * ↑F + 100 * ↑encLen + 45 * ↑eList.length + 510) =
         ((q * (492 * F + 100 * encLen + 45 * eList.length + 510) : ℕ) : ℤ) := by push_cast; rfl
     rw [hq0, hmul, ← hcyl_eq, ← hwords_eq]
     have hb : (130 * (∑ k : Fin (nG o), (d.cut o k + 1)) + 60) +
         3 * (30 * F + 15) + ((q - 0) * 9 + 8) +
         q * (492 * F + 100 * encLen + 45 * eList.length + 510) + 180 ≤
-        2000 * (n + 1) * (cyl.length + B.words.length + 1) := by omega
+        2000 * (n + 1) * (cyl.length + B.words.length + 1) := by wr_omega
     exact_mod_cast hb
   dsimp only [l107FindRayEndsCost, l107CopySliceCost]
   rw [← hsurvL]
@@ -282,28 +282,28 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
       Assn.free (scrP + 7 * F) (scrLen - 7 * F),
       Assn.list masksP ((List.ofFn rowFn).take i).flatten,
       Assn.free (masksP + i * eList.length) ((q - i) * eList.length)]⟩) with st
-  · have hi : i < q := by omega
+  · have hi : i < q := by wr_omega
     let fi : Fin q := ⟨i, hi⟩
     have hi_mul_le : i * eList.length + eList.length ≤ q * eList.length := by
       have : (i + 1) * eList.length ≤ q * eList.length := Nat.mul_le_mul_right _ hi
-      linarith
-    have hrowP_lt : masksP + i * eList.length + eList.length < 2 ^ w := by omega
-    have hscr4F_lt : scrP + F + F + F + 4 * F < 2 ^ w := by omega
+      wr_linarith
+    have hrowP_lt : masksP + i * eList.length + eList.length < 2 ^ w := by wr_omega
+    have hscr4F_lt : scrP + F + F + F + 4 * F < 2 ^ w := by wr_omega
     have hrem_split : Assn.free (masksP + i * eList.length) ((q - i) * eList.length) =
         Assn.free (masksP + i * eList.length) eList.length *
         Assn.free (masksP + (i + 1) * eList.length) ((q - (i + 1)) * eList.length) := by
       have hqeq : (q - i) * eList.length = eList.length + (q - (i + 1)) * eList.length := by
-        rw [show q - i = 1 + (q - (i + 1)) by omega, Nat.add_mul, Nat.one_mul]
+        rw [show q - i = 1 + (q - (i + 1)) by wr_omega, Nat.add_mul, Nat.one_mul]
       rw [hqeq, Assn.free_add']
       exact congrArg₂ (· * ·) rfl
-        (congrArg (Assn.free · _) (by rw [Nat.add_mul, Nat.one_mul]; omega))
+        (congrArg (Assn.free · _) (by rw [Nat.add_mul, Nat.one_mul]; wr_omega))
     sep_apply hrem_split
     sep_step; (try subst rowP)
     have heCtrM_len : eCtrMask.length = nE := by simp [eCtrMask, setMask]
     sep_step from (⟨S.graph, n, B, m, q, hmq_le, E_ctr, eCtrMask, eList, hnd, hsub, hmask, fi⟩ :
       L107OneInnerMaskInput)
     have hpref_len : ((List.ofFn rowFn).take i).flatten.length = i * eList.length :=
-      l107p_rows_take_len rowFn hrowLen (by omega)
+      l107p_rows_take_len rowFn hrowLen (by wr_omega)
     have hmerge_row :
         Assn.list masksP ((List.ofFn rowFn).take i).flatten *
         Assn.list (masksP + i * eList.length) (rowFn fi) =
@@ -314,7 +314,7 @@ public theorem l107ChildRayEndsAndInner_meets {w : ℕ} {p : Program}
     have hq_step : (q - i) * (492 * F + 100 * encLen + 45 * eList.length + 510) =
         (492 * F + 100 * encLen + 45 * eList.length + 510) +
         (q - (i + 1)) * (492 * F + 100 * encLen + 45 * eList.length + 510) := by
-      rw [show q - i = 1 + (q - (i + 1)) by omega, Nat.add_mul, Nat.one_mul]
+      rw [show q - i = 1 + (q - (i + 1)) by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_step
   · rw [List.take_of_length_le (by simp)]
     simp only [Nat.sub_self, Nat.zero_mul, Assn.free_zero]

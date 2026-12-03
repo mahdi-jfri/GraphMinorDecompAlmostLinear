@@ -50,7 +50,7 @@ theorem l108_exists_out {p B x : ℕ} {D : ℕ → ℕ} {I : SplitInput p B x (l
 
 /-- `2 ≤ t` for the split input. -/
 theorem SplitInput.l108_two_le_t {p B x M : ℕ} (I : SplitInput p B x M) : 2 ≤ M * x := by
-  have h1 := I.t_ge; have h2 := I.x_pos; simp only [SplitInput.t] at h1; omega
+  have h1 := I.t_ge; have h2 := I.x_pos; simp only [SplitInput.t] at h1; wr_omega
 
 /-- Phase C with its output as an output of Lemma 10.8: one call of `l108SplitC`. -/
 wram_def l108SplitC2 (cP : ℕ) (p, x, u, r, stP, iw, il, dP, dl, ap, al, t, sh, hc, rec) {

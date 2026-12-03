@@ -205,22 +205,22 @@ lemma RootedTree.mapEquiv_height_root {V W : Type*} [Fintype V] [DecidableEq V] 
 
 private lemma parentAt_binary_left (B : Finset ℕ) (l r : BTree) (c p : Fin l.size)
     (hpc : l.parentAt c = some p) :
-    (BTree.binary B l r).parentAt ⟨c.1 + 1, by simp [BTree.size]; have := c.2; omega⟩ =
-      some ⟨p.1 + 1, by simp [BTree.size]; have := p.2; omega⟩ := by
-  have h0 : ¬ (c.1 + 1 = 0) := by omega
-  have hl : c.1 + 1 - 1 < l.size := by have := c.2; omega
-  have hce : (⟨c.1 + 1 - 1, hl⟩ : Fin l.size) = c := Fin.ext (by dsimp only; omega)
+    (BTree.binary B l r).parentAt ⟨c.1 + 1, by simp [BTree.size]; have := c.2; wr_omega⟩ =
+      some ⟨p.1 + 1, by simp [BTree.size]; have := p.2; wr_omega⟩ := by
+  have h0 : ¬ (c.1 + 1 = 0) := by wr_omega
+  have hl : c.1 + 1 - 1 < l.size := by have := c.2; wr_omega
+  have hce : (⟨c.1 + 1 - 1, hl⟩ : Fin l.size) = c := Fin.ext (by dsimp only; wr_omega)
   unfold BTree.parentAt
   simp only [h0, hl, ↓reduceDIte, hce, hpc]
 
 private lemma parentAt_binary_right (B : Finset ℕ) (l r : BTree) (c p : Fin r.size)
     (hpc : r.parentAt c = some p) :
-    (BTree.binary B l r).parentAt ⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; omega⟩ =
-      some ⟨p.1 + 1 + l.size, by simp [BTree.size]; have := p.2; omega⟩ := by
-  have h0 : ¬ (c.1 + 1 + l.size = 0) := by omega
-  have hl : ¬ (c.1 + 1 + l.size - 1 < l.size) := by omega
-  have hr : c.1 + 1 + l.size - 1 - l.size < r.size := by have := c.2; omega
-  have hce : (⟨c.1 + 1 + l.size - 1 - l.size, hr⟩ : Fin r.size) = c := Fin.ext (by dsimp only; omega)
+    (BTree.binary B l r).parentAt ⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; wr_omega⟩ =
+      some ⟨p.1 + 1 + l.size, by simp [BTree.size]; have := p.2; wr_omega⟩ := by
+  have h0 : ¬ (c.1 + 1 + l.size = 0) := by wr_omega
+  have hl : ¬ (c.1 + 1 + l.size - 1 < l.size) := by wr_omega
+  have hr : c.1 + 1 + l.size - 1 - l.size < r.size := by have := c.2; wr_omega
+  have hce : (⟨c.1 + 1 + l.size - 1 - l.size, hr⟩ : Fin r.size) = c := Fin.ext (by dsimp only; wr_omega)
   unfold BTree.parentAt
   simp only [h0, hl, ↓reduceDIte, hce, hpc]
 
@@ -246,7 +246,7 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
   induction hsub with
   | @leaf x B hx hcard hbl hbag hl hr =>
     refine ⟨fun _ => x, rfl, fun _ => Finset.mem_singleton_self x,
-      fun a b _ => Fin.ext (by have := a.2; have := b.2; simp [BTree.size] at *; omega),
+      fun a b _ => Fin.ext (by have := a.2; have := b.2; simp [BTree.size] at *; wr_omega),
       fun y hy => ⟨⟨0, by simp [BTree.size]⟩, (Finset.mem_singleton.mp hy).symm⟩,
       fun _ => ⟨hbl, hbag⟩,
       fun _ _ hp => by simp [BTree.parentAt] at hp,
@@ -260,14 +260,14 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
     let f : Fin (BTree.binary B l r).size → ℕ := fun i =>
       if h0 : i.1 = 0 then x
       else if hl : i.1 - 1 < l.size then fL ⟨i.1 - 1, hl⟩
-      else fR ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩
+      else fR ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩
     have hf0 : f ⟨0, (BTree.binary B l r).size_pos⟩ = x := by simp [f]
-    have hfL : ∀ j : Fin l.size, f ⟨j.1 + 1, by simp [BTree.size]; omega⟩ = fL j := fun j => by
+    have hfL : ∀ j : Fin l.size, f ⟨j.1 + 1, by simp [BTree.size]; wr_omega⟩ = fL j := fun j => by
       simp [f, j.2]
-    have hfR : ∀ j : Fin r.size, f ⟨j.1 + 1 + l.size, by simp [BTree.size]; omega⟩ = fR j := fun j => by
-      have h1 : j.1 + 1 + l.size ≠ 0 := by omega
-      have h2 : ¬ (j.1 + 1 + l.size - 1 < l.size) := by omega
-      have h3 : j.1 + 1 + l.size - 1 - l.size = j.1 := by omega
+    have hfR : ∀ j : Fin r.size, f ⟨j.1 + 1 + l.size, by simp [BTree.size]; wr_omega⟩ = fR j := fun j => by
+      have h1 : j.1 + 1 + l.size ≠ 0 := by wr_omega
+      have h2 : ¬ (j.1 + 1 + l.size - 1 < l.size) := by wr_omega
+      have h3 : j.1 + 1 + l.size - 1 - l.size = j.1 := by wr_omega
       simp [f, h1, h2, h3]
     refine ⟨f, hf0, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro i; dsimp only [f]
@@ -277,23 +277,23 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
       · exact Finset.mem_insert_of_mem (Finset.mem_union_right _ (hRmem _))
     · intro a b hab; dsimp only [f] at hab
       split_ifs at hab with ha0 hb0 hal hbl_ hal' hbl'
-      · exact Fin.ext (by omega)
+      · exact Fin.ext (by wr_omega)
       · exact absurd (hab ▸ hLmem _) hxL
       · exact absurd (hab ▸ hRmem _) hxR
       · exact absurd (hab.symm ▸ hLmem _) hxL
-      · have := congrArg Fin.val (hLinj hab); exact Fin.ext (by dsimp only at this; omega)
+      · have := congrArg Fin.val (hLinj hab); exact Fin.ext (by dsimp only at this; wr_omega)
       · exact absurd (hab ▸ hLmem _) (Finset.disjoint_left.mp hdisj.symm (hRmem _))
       · exact absurd (hab.symm ▸ hRmem _) hxR
       · exact absurd (hab.symm ▸ hLmem _) (Finset.disjoint_left.mp hdisj.symm (hRmem _))
-      · have := congrArg Fin.val (hRinj hab); exact Fin.ext (by dsimp only at this; omega)
+      · have := congrArg Fin.val (hRinj hab); exact Fin.ext (by dsimp only at this; wr_omega)
     · intro y hy
       rcases Finset.mem_insert.mp hy with rfl | hy'
       · exact ⟨⟨0, by simp [BTree.size]⟩, hf0⟩
       · rcases Finset.mem_union.mp hy' with hyL | hyR
         · obtain ⟨j, hj⟩ := hLsurj y hyL
-          exact ⟨⟨j.1 + 1, by simp [BTree.size]; omega⟩, (hfL j).trans hj⟩
+          exact ⟨⟨j.1 + 1, by simp [BTree.size]; wr_omega⟩, (hfL j).trans hj⟩
         · obtain ⟨j, hj⟩ := hRsurj y hyR
-          exact ⟨⟨j.1 + 1 + l.size, by simp [BTree.size]; omega⟩, (hfR j).trans hj⟩
+          exact ⟨⟨j.1 + 1 + l.size, by simp [BTree.size]; wr_omega⟩, (hfR j).trans hj⟩
     · intro i; dsimp only [f, BTree.bagAt]
       split_ifs with h0 hl
       · exact ⟨hbl, hbag⟩
@@ -317,9 +317,9 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
             rw [hpl_i] at hp; have hpq := Option.some.inj hp; subst hpq
             rw [hfi, hfL q]; exact hLpar _ q hpl_i
         · simp only [hl, ↓reduceDIte] at hp
-          have hfi : f i = fR ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩ := by
+          have hfi : f i = fR ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩ := by
             simp [f, h0, hl]
-          cases hpr_i : r.parentAt ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; omega⟩ with
+          cases hpr_i : r.parentAt ⟨i.1 - 1 - l.size, by have := i.2; simp only [BTree.size] at this; wr_omega⟩ with
           | none =>
             rw [hpr_i] at hp; have hp0 := Option.some.inj hp; subst hp0
             have hi1 : i.1 - 1 - l.size = 0 := (r.parentAt_eq_none_iff _).mp hpr_i
@@ -332,8 +332,8 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
       by_cases h0 : i.1 = 0
       · have hi_eq : i = ⟨0, (BTree.binary B l r).size_pos⟩ := Fin.ext h0
         subst hi_eq; rw [hf0, hlx, hrx]
-        refine ⟨Or.inr ⟨⟨1, by simp [BTree.size]; have := l.size_pos; omega⟩, ?_, ?_, hlx_ne_rx⟩,
-          Or.inr ⟨⟨1 + l.size, by simp [BTree.size]; have := r.size_pos; omega⟩, ?_, ?_⟩⟩
+        refine ⟨Or.inr ⟨⟨1, by simp [BTree.size]; have := l.size_pos; wr_omega⟩, ?_, ?_, hlx_ne_rx⟩,
+          Or.inr ⟨⟨1 + l.size, by simp [BTree.size]; have := r.size_pos; wr_omega⟩, ?_, ?_⟩⟩
         · simpa using (hfL ⟨0, l.size_pos⟩).trans hL0
         · simp [BTree.parentAt, l.size_pos, l.parentAt_zero]
         · simpa using (hfR ⟨0, r.size_pos⟩).trans hR0
@@ -345,17 +345,17 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
           constructor
           · rcases hLc with hL | ⟨c, hfc, hpc, hne⟩
             · exact Or.inl hL
-            · refine Or.inr ⟨⟨c.1 + 1, by simp [BTree.size]; have := c.2; omega⟩, ?_, ?_, hne⟩
+            · refine Or.inr ⟨⟨c.1 + 1, by simp [BTree.size]; have := c.2; wr_omega⟩, ?_, ?_, hne⟩
               · rw [hfL c]; exact hfc
               · exact (parentAt_binary_left B l r c ⟨i.1 - 1, hl⟩ hpc).trans
                   (congrArg some (Fin.ext (Nat.sub_add_cancel (Nat.pos_of_ne_zero h0))))
           · rcases hRc with hR | ⟨c, hfc, hpc⟩
             · exact Or.inl hR
-            · refine Or.inr ⟨⟨c.1 + 1, by simp [BTree.size]; have := c.2; omega⟩, ?_, ?_⟩
+            · refine Or.inr ⟨⟨c.1 + 1, by simp [BTree.size]; have := c.2; wr_omega⟩, ?_, ?_⟩
               · rw [hfL c]; exact hfc
               · exact (parentAt_binary_left B l r c ⟨i.1 - 1, hl⟩ hpc).trans
                   (congrArg some (Fin.ext (Nat.sub_add_cancel (Nat.pos_of_ne_zero h0))))
-        · have hir : i.1 - 1 - l.size < r.size := by have := i.2; simp only [BTree.size] at this; omega
+        · have hir : i.1 - 1 - l.size < r.size := by have := i.2; simp only [BTree.size] at this; wr_omega
           have hfi : f i = fR ⟨i.1 - 1 - l.size, hir⟩ := by simp [f, h0, hl]
           rw [hfi]
           have hiR_eq : i.1 - 1 - l.size + 1 + l.size = i.1 := by
@@ -365,13 +365,13 @@ private lemma flatOutSubtree_bij {out : RcOutTD} {capOut B3 used root : ℕ} {ns
           constructor
           · rcases hLc with hL | ⟨c, hfc, hpc, hne⟩
             · exact Or.inl hL
-            · refine Or.inr ⟨⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; omega⟩, ?_, ?_, hne⟩
+            · refine Or.inr ⟨⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; wr_omega⟩, ?_, ?_, hne⟩
               · rw [hfR c]; exact hfc
               · exact (parentAt_binary_right B l r c ⟨i.1 - 1 - l.size, hir⟩ hpc).trans
                   (congrArg some (Fin.ext hiR_eq))
           · rcases hRc with hR | ⟨c, hfc, hpc⟩
             · exact Or.inl hR
-            · refine Or.inr ⟨⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; omega⟩, ?_, ?_⟩
+            · refine Or.inr ⟨⟨c.1 + 1 + l.size, by simp [BTree.size]; have := c.2; wr_omega⟩, ?_, ?_⟩
               · rw [hfR c]; exact hfc
               · exact (parentAt_binary_right B l r c ⟨i.1 - 1 - l.size, hir⟩ hpc).trans
                   (congrArg some (Fin.ext hiR_eq))
@@ -395,34 +395,34 @@ theorem rcLoopInv_final_flatTD {m capOut B0 alive : ℕ} {G : SimpleGraph ℕ} {
       D.tree.root.1 = st.outNode.getD Dbin.tree.root.1 0 ∧
       FlatOutTDMatches D st.out capOut (3 * B0) := by
   rcases hL with ⟨r, sumLim, hal1, halm, hact_l, hnd, hgeo, hsum_bd, hI⟩
-  have hal_eq : alive = 1 := by omega
+  have hal_eq : alive = 1 := by wr_omega
   subst hal_eq
-  set actSet := (active.take 1).toFinset
+  wr_set actSet := (active.take 1).toFinset
   have hcard1 : actSet.card = 1 := by
-    rw [List.toFinset_card_of_nodup hnd, List.length_take, Nat.min_eq_left (by omega)]
-  have hnext_eq : st.nextOut = 2 * m - 1 := by have := hI.hnext; have := hI.hm_pos; omega
+    rw [List.toFinset_card_of_nodup hnd, List.length_take, Nat.min_eq_left (by wr_omega)]
+  have hnext_eq : st.nextOut = 2 * m - 1 := by have := hI.hnext; have := hI.hm_pos; wr_omega
   have hr_le : r ≤ 4 * Nat.log 2 m + 3 := rc_rounds_le_four_log le_rfl hI.hm_pos hgeo
-  set r0 := Dbin.tree.root
+  wr_set r0 := Dbin.tree.root
   have hr0_a : r0.1 ∈ actSet := hI.hroot_eq.1
   have hact_sing : actSet = {r0.1} := (Finset.card_eq_one.mp hcard1).elim fun a ha => by
     rw [ha, Finset.mem_singleton] at hr0_a; rw [ha, hr0_a]
   have hnoL : st.cLeft.getD r0.1 m = m := by
     have hb := (hI.hTree.bounds r0.1 r0.2).2.1
     by_contra hne
-    have hlt : st.cLeft.getD r0.1 m < m := by omega
+    have hlt : st.cLeft.getD r0.1 m < m := by wr_omega
     have hmem := hI.hTree.left_mem r0.1 hr0_a hlt
     rw [hact_sing, Finset.mem_singleton] at hmem
     exact hI.hTree.par_ne_self hr0_a ((hI.hTree.par_iff_ch r0.1 hr0_a r0.1 hr0_a).mpr (Or.inl hmem))
   have hnoR : st.cRight.getD r0.1 m = m := by
     have hb := (hI.hTree.bounds r0.1 r0.2).2.2
     by_contra hne
-    have hlt : st.cRight.getD r0.1 m < m := by omega
+    have hlt : st.cRight.getD r0.1 m < m := by wr_omega
     have hmem := hI.hTree.right_mem r0.1 hr0_a hlt
     rw [hact_sing, Finset.mem_singleton] at hmem
     exact hI.hTree.par_ne_self hr0_a ((hI.hTree.par_iff_ch r0.1 hr0_a r0.1 hr0_a).mpr (Or.inr hmem))
   have hcov_univ : rcClusterCov Dbin st.cLeft st.cRight r0 = Finset.univ := by
     ext x; simp only [mem_rcClusterCov_iff, Finset.mem_univ, iff_true]
-    exact ⟨Dbin.tree.root_ancestor x, fun hl => by omega, fun hr => by omega⟩
+    exact ⟨Dbin.tree.root_ancestor x, fun hl => by wr_omega, fun hr => by wr_omega⟩
   obtain ⟨bot, outNs, bt, hcl_all, _, hbi_ns, hsum_bt⟩ := hI.hclusters
   have hR0 := hcl_all r0.1 hr0_a
   rcases hR0 with ⟨_, _, _, _, _, hsub0, hconn0, hver0, _, hall0, hex0, hh0⟩
@@ -431,7 +431,7 @@ theorem rcLoopInv_final_flatTD {m capOut B0 alive : ℕ} {G : SimpleGraph ℕ} {
   rw [hns_range, hnext_eq] at hsub0
   have hfin_eq : (⟨r0.1, hI.hTree.sub_m r0.1 hr0_a⟩ : Fin m) = r0 := rfl
   rw [hfin_eq, hcov_univ] at hver0 hex0
-  set t := bt r0.1
+  wr_set t := bt r0.1
   have hvert : ∀ v ∈ VG, v ∈ t.allVerts := fun v hv => by
     obtain ⟨u, huv⟩ := hD.2.1 v hv
     rw [hver0, Finset.mem_biUnion]; exact ⟨u, Finset.mem_univ u, huv⟩
@@ -448,7 +448,7 @@ theorem rcLoopInv_final_flatTD {m capOut B0 alive : ℕ} {G : SimpleGraph ℕ} {
       · exact Or.inl ⟨h hwu, h hwv⟩
       · exact Or.inr (Or.inl (ihl h))
       · exact Or.inr (Or.inr (ihr h))
-  have hms_cap : 2 * m - 1 ≤ capOut := by have := hI.hcap; omega
+  have hms_cap : 2 * m - 1 ≤ capOut := by have := hI.hcap; wr_omega
   obtain ⟨f, hf0, hfmem, hfinj, hfsurj, hfbag, hfpar, hfch⟩ := flatOutSubtree_bij hsub0
   let fFin : Fin t.size → Fin (2 * m - 1) := fun i => ⟨f i, Finset.mem_range.mp (hfmem i)⟩
   have hfFin_bij : Function.Bijective fFin :=
@@ -471,12 +471,12 @@ theorem rcLoopInv_final_flatTD {m capOut B0 alive : ℕ} {G : SimpleGraph ℕ} {
     RootedTree.mapEquiv_isBinary t.toRootedTree_isBinary e,
     fun x => by
       have h1 := (BTree.allBags_bagAt t hall0 (e.symm x)).1
-      change (t.bagAt (e.symm x)).card ≤ 3 * B0 - 1 + 1; omega,
+      change (t.bagAt (e.symm x)).card ≤ 3 * B0 - 1 + 1; wr_omega,
     by
       have hh_eq := t.toRootedTree.mapEquiv_height_root e
       have hh_le := t.toRootedTree_height_le
       change (t.toRootedTree.mapEquiv e).height (t.toRootedTree.mapEquiv e).root ≤ 4 * Nat.log 2 m + 4
-      omega,
+      wr_omega,
     fun ℓ => by
       have hpot_eq : tdPotential ℓ D = t.potential ℓ :=
         (D0.mapEquiv_tdPotential e ℓ).trans ((BTree.toRootedTree_height_eq t).2 ℓ)
@@ -490,13 +490,13 @@ theorem rcLoopInv_final_flatTD {m capOut B0 alive : ℕ} {G : SimpleGraph ℕ} {
       have hsum_t : btreeHeightSum t ≤ 9 * m := by
         have h1 : btreeHeightSum t ≤ sumLim := by
           simpa [hact_sing, t] using hsum_bt
-        omega
+        wr_omega
       calc tdPotential ℓ D = t.potential ℓ := hpot_eq
         _ ≤ gFun ℓ (3 * B0) * btreeHeightSum t := btree_potential_le hall_card
         _ ≤ gFun ℓ (3 * B0) * (9 * m) := Nat.mul_le_mul_left _ hsum_t,
     hf0, hms_cap, hlenOutP, hlenOutL, hlenOutR, hlenOutBL, hlenOutBag, ?_⟩
   intro x
-  set i := e.symm x
+  wr_set i := e.symm x
   have hx_eq : x.1 = f i := by rw [← he_val i]; exact congrArg Fin.val (e.apply_symm_apply x).symm
   refine ⟨by rw [hx_eq]; exact (hfbag i).1, by rw [hx_eq]; exact (hfbag i).2, ?_, ?_, ?_, ?_⟩
   · intro _ p hp

@@ -52,7 +52,7 @@ theorem flatPathHeader_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter P with hptr hout
   have hlen : P.encode.length = 1 + P.verts.length + 1 + P.edges.length := by
     simp [Path.encode, encList]
-    omega
+    wr_omega
   have splitMemory (a : ℕ) : Assn.list a P.encode =
       (a ↦ P.verts.length) * Assn.list (a + 1) P.verts *
       (a + 1 + P.verts.length ↦ P.edges.length) *

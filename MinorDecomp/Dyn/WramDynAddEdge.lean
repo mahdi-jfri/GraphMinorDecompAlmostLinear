@@ -74,7 +74,7 @@ private lemma dynScrZeroWords_add_strengthenScr_le_initScrSize {M k n : ℕ} {h 
   have hlay := dynImprove_scr_layout hM hn hcap hscr
   unfold dynStrengthenScrWords
   rw [← hcap]
-  omega
+  wr_omega
 
 private lemma dynStrengthenWordBound_le_dynWsNeed (M k numColors : ℕ)
     (φ : MSO2Formula numColors) (n : ℕ) :
@@ -84,18 +84,18 @@ private lemma dynStrengthenWordBound_le_dynWsNeed (M k numColors : ℕ)
   have h1 : 8 * dynCap M k n + n ≤ dynInitSpace M k numColors φ n := by
     unfold dynInitSpace dynInitArraysWords
     dsimp only
-    set cap := dynCap M k n
-    set x1 := compileWitHeapNeed (dynEllAut k) numColors φ
-    set x2 := cap * dynBagCap k
-    set x3 := cap * (dynBagCap k * dynBagCap k)
-    set x4 := cap * dynScl k
-    set x5 := cap * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x6 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
+    wr_set cap := dynCap M k n
+    wr_set x1 := compileWitHeapNeed (dynEllAut k) numColors φ
+    wr_set x2 := cap * dynBagCap k
+    wr_set x3 := cap * (dynBagCap k * dynBagCap k)
+    wr_set x4 := cap * dynScl k
+    wr_set x5 := cap * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
+    wr_set x6 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
       (witnessDTA (dynEllAut k) numColors φ).numStates *
       (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x7 := dynInitScrSize M k n
+    wr_set x7 := dynInitScrSize M k n
     clear_value cap x1 x2 x3 x4 x5 x6 x7
-    omega
+    wr_omega
   have h2 : dynCap M k n * (dynBagCap k * dynBagCap k) +
       dynCap M k n * dynScl k +
       dynCap M k n * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
@@ -110,28 +110,28 @@ private lemma dynStrengthenWordBound_le_dynWsNeed (M k numColors : ℕ)
     dsimp only
     have hcCl_le : 2 * leanSmallClosureC k * dynCap M k n ≤
         2 * leanSmallClosureC k * (dynCap M k n + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    set cap := dynCap M k n
-    set x1 := cap * (dynBagCap k * dynBagCap k)
-    set x2 := cap * dynScl k
-    set x3 := cap * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x4 := 2 * leanSmallClosureC k * cap
-    set x5 := 2 * leanSmallClosureC k * (cap + 1)
-    set x6 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_set cap := dynCap M k n
+    wr_set x1 := cap * (dynBagCap k * dynBagCap k)
+    wr_set x2 := cap * dynScl k
+    wr_set x3 := cap * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates
+    wr_set x4 := 2 * leanSmallClosureC k * cap
+    wr_set x5 := 2 * leanSmallClosureC k * (cap + 1)
+    wr_set x6 := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 * 2 *
       (witnessDTA (dynEllAut k) numColors φ).numStates *
       (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x7 := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
-    set x8 := witEvalScrWords (dynEllAut k)
-    set x9 := compileWitWsNeed (dynEllAut k) numColors φ
-    set x10 := 2 ^ numColors
-    set x11 := 3 ^ dynBagCap k
-    set x12 := (witnessDTA (dynEllAut k) numColors φ).numStates
-    set x13 := leanHeightLimitLin M k n
-    set x14 := leanHeightStepCLin M k n
-    set x15 := leanRefinePotConst M k (leanSmallClosureC k)
-    set x16 := dynBagCap k
+    wr_set x7 := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
+    wr_set x8 := witEvalScrWords (dynEllAut k)
+    wr_set x9 := compileWitWsNeed (dynEllAut k) numColors φ
+    wr_set x10 := 2 ^ numColors
+    wr_set x11 := 3 ^ dynBagCap k
+    wr_set x12 := (witnessDTA (dynEllAut k) numColors φ).numStates
+    wr_set x13 := leanHeightLimitLin M k n
+    wr_set x14 := leanHeightStepCLin M k n
+    wr_set x15 := leanRefinePotConst M k (leanSmallClosureC k)
+    wr_set x16 := dynBagCap k
     clear_value cap x1 x2 x3 x4 x5 x6 x7 x8 x9 x10 x11 x12 x13 x14 x15 x16
-    linarith [Nat.zero_le (2 ^ numColors)]
+    wr_linarith [Nat.zero_le (2 ^ numColors)]
   have hexp : dynCap M k n * (dynBagCap k * dynBagCap k + dynScl k +
         dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates +
         2 * leanSmallClosureC k + 8) =
@@ -141,7 +141,7 @@ private lemma dynStrengthenWordBound_le_dynWsNeed (M k numColors : ℕ)
       2 * leanSmallClosureC k * dynCap M k n + 8 * dynCap M k n := by ring
   unfold dynStrengthenWordBound dynWsNeed
   dsimp only
-  linarith
+  wr_linarith
 
 private lemma dynAddEdge_overhead_le_step {M k numColors K_fast K : ℕ}
     (φ : MSO2Formula numColors) (n : ℕ) (hK : 8 * K_fast + 100 ≤ K) :
@@ -153,9 +153,9 @@ private lemma dynAddEdge_overhead_le_step {M k numColors K_fast K : ℕ}
   have hsb1 : 1 ≤ dynAddEdgeStepBound M k n := by
     unfold dynAddEdgeStepBound; dsimp only
     have hH : 1 ≤ leanHeightLimitLin M k n :=
-      le_trans (by omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
-    omega
-  set U := dynAddEdgeUnit M k numColors φ * dynAddEdgeStepBound M k n
+      le_trans (by wr_omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
+    wr_omega
+  wr_set U := dynAddEdgeUnit M k numColors φ * dynAddEdgeStepBound M k n
   have hU1 : 1 ≤ U := Nat.mul_pos hu1 hsb1
   have h1 : K_fast * dynDelEdgeCost M k numColors φ n ≤ 8 * K_fast * U := by
     calc K_fast * dynDelEdgeCost M k numColors φ n
@@ -164,14 +164,14 @@ private lemma dynAddEdge_overhead_le_step {M k numColors K_fast K : ℕ}
   have h2 : 100 ≤ 100 * U := Nat.le_mul_of_pos_right 100 hU1
   have h3 : (8 * K_fast + 100) * U ≤ K * U := Nat.mul_le_mul_right U hK
   have h4 : (8 * K_fast + 100) * U = 8 * K_fast * U + 100 * U := by ring
-  omega
+  wr_omega
 
 private lemma ret_split_credits {H P : Assn} {c_total c_out : ℤ}
     (hH : H * $ c_out ≤ P) (hsurp : c_out ≤ c_total) :
     $ c_total * H ≤ P * Assn.gc := by
   rw [Assn.credits_sub c_total c_out, show ($ c_out * $ (c_total - c_out)) * H =
       (H * $ c_out) * $ (c_total - c_out) by ac_rfl]
-  exact Assn.mul_le_mul_of_le hH (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le hH (Assn.credits_le_gc (by wr_omega))
 
 /-- Specialization of `dynStrengthenSpec` fixing `(b, pScr, a, nid)` in `pre` so `sep_step from`
 matches the exact heap atoms directly without existential guessing. -/
@@ -269,13 +269,13 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
     {K : ℕ} (hK : max K₁ (max K₂ (8 * K_fast + 100)) ≤ K) :
     Meets ws prog f ((dynAddEdgeOpSpec ws M k numColors φ K).withCost fun d _ =>
       K * dynAddEdgeAmortWork M k numColors φ d.s.n) := by
-  have hM1 : 1 ≤ M := by unfold dynLinearFactor at hLean; omega
-  have hLean1 : C (k + 2) + C' * (k + 1) ≤ M := by unfold dynLinearFactor at hLean; omega
-  have hLean2 : C (2 * k + 3) + C' * (2 * k + 2) ≤ M := by unfold dynLinearFactor at hLean; omega
+  have hM1 : 1 ≤ M := by unfold dynLinearFactor at hLean; wr_omega
+  have hLean1 : C (k + 2) + C' * (k + 1) ≤ M := by unfold dynLinearFactor at hLean; wr_omega
+  have hLean2 : C (2 * k + 3) + C' * (2 * k + 2) ≤ M := by unfold dynLinearFactor at hLean; wr_omega
   have hstrK : Meets ws prog strP ((dynStrengthenSpec ws C C' K).withCost
-      fun d _ => K * d.credits) := dynStrengthenSpec_mono hstr (by omega)
+      fun d _ => K * d.credits) := dynStrengthenSpec_mono hstr (by wr_omega)
   have hihK : Meets ws prog ihP ((dynImproveHeightSpec ws C C' K).withCost
-      fun d _ => K * d.credits) := dynImproveHeightSpec_mono hih (by omega)
+      fun d _ => K * d.credits) := dynImproveHeightSpec_mono hih (by wr_omega)
   clear hstr hih
   sep_enter d with hb htw hnotedge htw_add hvalid hm_lt hht_lt hscr hend hws
   have hu : d.u < d.s.n := d.hu
@@ -292,7 +292,7 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
     exact dynScrZeroWords_add_delEdgeScr_le_initScrSize hn hcap
   have hfast_ws : fastIn.hp + dynOpsWsBound M k numColors φ fastIn.s.n < 2 ^ ws := by
     have := dynOpsWsBound_le_dynWsNeed M k numColors φ d.s.n
-    dsimp only [fastIn]; omega
+    dsimp only [fastIn]; wr_omega
   sep_step from fastIn
   clear hfast_scr hfast_ws
   rcases h with ⟨hdone1, -, hfix1, hval1, hD1_eq, hm1_lt, hht1_lt⟩ | ⟨hdone0, -, hh1, ha1, hD1⟩
@@ -302,11 +302,11 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
         ((K_fast * dynDelEdgeCost M k numColors φ d.s.n : ℕ) : ℤ) + 100 ≤
         ((K * dynAddEdgeAmortWork M k numColors φ d.s.n : ℕ) : ℤ) := by
       have h1 := dynAddEdge_overhead_le_step (M := M) (k := k) (K_fast := K_fast) (K := K)
-        φ d.s.n (by omega)
+        φ d.s.n (by wr_omega)
       have h2 : K * (dynAddEdgeUnit M k numColors φ * dynAddEdgeStepBound M k d.s.n) ≤
           K * dynAddEdgeAmortWork M k numColors φ d.s.n := by
         unfold dynAddEdgeAmortWork
-        exact Nat.mul_le_mul_left K (Nat.mul_le_mul_left _ (by omega))
+        exact Nat.mul_le_mul_left K (Nat.mul_le_mul_left _ (by wr_omega))
       exact_mod_cast le_trans h1 h2
     apply SE.ret (EvalsTo.const (Nat.two_pow_pos ws)) rfl rfl
     refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -322,19 +322,19 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
     · rw [hD1_eq]
       dsimp only [fastIn, Expr.size]
       push_cast at hcost_Z ⊢
-      linarith only [hcost_Z]
+      wr_linarith only [hcost_Z]
   · -- Case 2: `dynAddEdgeFast` returned `done = 0` (slow path: `dynStrengthen` + `dynImproveHeight`)
     sep_step
     subst hh1; subst ha1; subst hD1
-    have hdone_ne1 : done ≠ 1 := by omega
+    have hdone_ne1 : done ≠ 1 := by wr_omega
     sep_apply (show DynTDCoreHeap d.b d.h d.a
         (if done = 1 then d.s.addEdge d.hu d.hv d.hne else d.s) φ =
         DynTDCoreHeap d.b d.h d.a d.s φ by rw [hdone0]; simp)
     -- Load `pScr := mem[b + 33]`
     have hb_end : d.b + 36 ≤ 2 ^ ws := by
       have h36 : 36 ≤ dynWsNeed M k numColors φ d.s.n := by
-        unfold dynWsNeed dynInitSpace; dsimp only; omega
-      omega
+        unfold dynWsNeed dynInitSpace; dsimp only; wr_omega
+      wr_omega
     have htoList_len : d.h.toList.length = 36 := d.h.toList_length
     sep_apply (dynAddFastHeap_hdr_split d.b d.h d.a d.s φ)
     sep_step
@@ -353,14 +353,14 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
       dynScrZeroWords_add_strengthenScr_le_initScrSize hM1 hn hcap hscr
     have hstr_pScr_ws : d.h.pScr + strIn.hdr.scrSize < 2 ^ ws := by
       have := dynInitSpace_le_dynWsNeed M k numColors φ d.s.n
-      dsimp only [strIn]; omega
+      dsimp only [strIn]; wr_omega
     have hstr_ref_ws : d.h.pScr + dynScrZeroWords strIn.hdr +
         refRefineWordBound strIn.M strIn.k strIn.s.n < 2 ^ ws :=
       dynRep_refRefine_ws_of_scrSize hM1 hn hcap hscr hws hend
     have hstr_wb : dynStrengthenWordBound strIn.M strIn.k strIn.numColors
         (witnessDTA (dynEllAut strIn.k) strIn.numColors strIn.φ).numStates strIn.s.n < 2 ^ ws := by
       have := dynStrengthenWordBound_le_dynWsNeed M k numColors φ d.s.n
-      dsimp only [strIn]; omega
+      dsimp only [strIn]; wr_omega
     sep_step from (⟨strIn, d.nid⟩ : Σ d' : DynStrengthenIn, Fin d'.m → ℕ)
     clear hstrAt hstr_tw hstr_scr hstr_pScr_ws hstr_ref_ws hstr_wb
     -- Extract post of `dynStrengthen` (`h'`, `a'`, `m'`, `D'`, `nid'`, `h_1`, `h_2`, `h_3`)
@@ -400,7 +400,7 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
         ((K_fast * dynDelEdgeCost M k numColors φ d.s.n : ℕ) : ℤ) + 100 ≤
         ((K * (dynAddEdgeUnit M k numColors φ * dynAddEdgeStepBound M k d.s.n) : ℕ) : ℤ) := by
       exact_mod_cast dynAddEdge_overhead_le_step (M := M) (k := k) (K_fast := K_fast) (K := K)
-        φ d.s.n (by omega)
+        φ d.s.n (by wr_omega)
     apply SE.ret (EvalsTo.const (Nat.two_pow_pos ws)) rfl rfl
     refine le_trans ?_ (Assn.mul_le_mul_of_le
       (Assn.le_iSup_of m'_1 (Assn.le_iSup_of h'_1 (Assn.le_iSup_of a'_1
@@ -415,7 +415,7 @@ theorem dynAddEdge_meets {ws M k numColors : ℕ} {C : ℕ → ℕ} {C' : ℕ}
       rw [hstr_unit, hih_unit]
       dsimp only [fastIn, strIn, ihIn, s', Expr.size]
       push_cast at hcost_Z ⊢
-      linarith only [hcost_Z]
+      wr_linarith only [hcost_Z]
 
 end DynAddEdgeProof
 

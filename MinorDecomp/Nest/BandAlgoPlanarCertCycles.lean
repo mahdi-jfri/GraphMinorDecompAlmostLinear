@@ -181,7 +181,7 @@ private theorem traceCycleDet_refBand {G : Graph} {M M_det : NodeMap}
     have h1 := NodeMap.cycle_length_eq_filter_nodes hM hΓ_cyc hBlab hD.2.2.1 hΓ_nodes
     have h2 := congrArg List.length hmap_nodeIdxs
     simpa [h1] using h2.symm
-  have hKpos : 0 < nodeIdxs.length := by omega
+  have hKpos : 0 < nodeIdxs.length := by wr_omega
   have hidx_mono : ∀ s t : Fin nodeIdxs.length, s < t → (nodeIdxs[s]).1 < (nodeIdxs[t]).1 := by
     have hsort : nodeIdxs.Pairwise (fun a b : Fin D.verts.length => a.1 < b.1) := by
       rw [hnodeIdxs_def]
@@ -202,11 +202,11 @@ private theorem traceCycleDet_refBand {G : Graph} {M M_det : NodeMap}
     simp [chordRb, k.2]
   obtain ⟨Γ_rb, hΓlen, hΓval, hΓcyc_rb, honC_rb, hsfs_rb⟩ :=
     traceCycleDet_core hM refs hcell_chords hcell_edges hcell_edisj hcell_np hcell_sh
-      hD hD_cov (by omega) hΓ_match nodeIdxs hBlen hidx_mono hidx_isNode hidx_comp
+      hD hD_cov (by wr_omega) hΓ_match nodeIdxs hBlen hidx_mono hidx_isNode hidx_comp
       edgeCell chordRb hedgeCell hchordRb
   -- Identify each flag of `Γ_rb` as a chord `(refs k).chord a b`, giving both its `φ.e`-image
   -- matching `out` and its node label `some D.verts[nodeIdxs[t]]`.
-  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by omega) hidx_mono hidx_comp
+  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by wr_omega) hidx_mono hidx_comp
   have hidx_inj : Function.Injective (fun t : Fin nodeIdxs.length => nodeIdxs[t]) := fun s t hij => by
     by_contra hne
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with h | h
@@ -217,8 +217,8 @@ private theorem traceCycleDet_refBand {G : Graph} {M M_det : NodeMap}
   have hne_nxt : ∀ t : Fin nodeIdxs.length, nodeIdxs[t] ≠ nodeIdxs[nxt t] := fun t heq => by
     have h2 : t.1 = (t.1 + 1) % nodeIdxs.length := congrArg Fin.val (hidx_inj heq)
     by_cases ht : t.1 + 1 < nodeIdxs.length
-    · rw [Nat.mod_eq_of_lt ht] at h2; omega
-    · rw [show t.1 + 1 = nodeIdxs.length by omega, Nat.mod_self] at h2; omega
+    · rw [Nat.mod_eq_of_lt ht] at h2; wr_omega
+    · rw [show t.1 + 1 = nodeIdxs.length by wr_omega, Nat.mod_self] at h2; wr_omega
   have hstep_info : ∀ t : Fin nodeIdxs.length,
       (φ.e (Γ_rb[t.1]'(hΓlen.symm ▸ t.2))).1 =
         chordFn (edgeCell (D.edges.getD (nodeIdxs[t]).1 0))
@@ -268,7 +268,7 @@ private theorem traceCycleDet_refBand {G : Graph} {M M_det : NodeMap}
     rw [← hmap_out, lcFlagsFin_map_val]
   dsimp only
   rw [hlc_eq]
-  refine ⟨hmap_out, iso_isCycle φ hΓcyc_rb, by simp [hΓlen]; omega,
+  refine ⟨hmap_out, iso_isCycle φ hΓcyc_rb, by simp [hΓlen]; wr_omega,
     fun z => (iso_onCycle_iff φ Γ_rb z).trans (honC_rb z),
     fun a b => (iso_sameFaceSide_iff φ Γ_rb a b).trans (hsfs_rb a b), ?_⟩
   intro p hp
@@ -286,7 +286,7 @@ private theorem traceCycleDet_refBand {G : Graph} {M M_det : NodeMap}
     have hlab_det : M_det.lab (φ.e (Γ_rb[t]'(hΓlen.symm ▸ htK))) = some D.verts[nodeIdxs[t]'htK] := by
       rw [φ.map_lab]; exact (hstep_info ⟨t, htK⟩).2
     have hsucc := (labN_eq_succ_iff M_det (z := φ.e (Γ_rb[t]'(hΓlen.symm ▸ htK)))).mpr hlab_det
-    omega
+    wr_omega
 
 /-! ## 2. Stage 4 Certificate Structure and Certification Theorem -/
 
@@ -383,8 +383,8 @@ private lemma getD_map_range_eq {β : Type*} (f : ℕ → β) (n : ℕ) (d : β)
 private theorem planarCyclesDet_cert_aux (I : Lemma107PlanarInput) (cc : PlanarCropCert I)
     (cr : PlanarCropDet) (rc2 : PlanarRectDet) (rb_det : PlanarRefBandDet)
     (hg_eq : cr.g = I.c + Wall.lemma106L I.p + 1)
-    (hbX0 : ∀ j : Fin I.r, cr.bX0.getD j.1 0 = cc.bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; omega⟩))
-    (hbY0 : ∀ j : Fin I.r, cr.bY0.getD j.1 0 = cc.bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; omega⟩))
+    (hbX0 : ∀ j : Fin I.r, cr.bX0.getD j.1 0 = cc.bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; wr_omega⟩))
+    (hbY0 : ∀ j : Fin I.r, cr.bY0.getD j.1 0 = cc.bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; wr_omega⟩))
     {st : PlanarStripOut} (bc : PlanarBandCertAt I st cc rc2 rb_det) :
     PlanarCyclesCertAt I st cc rc2 rb_det bc (planarCyclesDet I cr rc2 rb_det) := by
   let cyc := planarCyclesDet I cr rc2 rb_det
@@ -401,24 +401,24 @@ private theorem planarCyclesDet_cert_aux (I : Lemma107PlanarInput) (cc : PlanarC
     unfold lpRing; rw [dite_eq_left hm]
   have hradX_eq : ∀ k : Fin (8 * I.n),
       lpRay I (lpBlk I (rc2.selAll.getD k.1 0)) =
-        I.P (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+        I.P (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     rw [bc.hselAll k, hlpBlk, hlpRay]
   have hradY_eq : ∀ k : Fin (8 * I.n),
       lpRay I (lpBlk I (2 * I.r - 1 - rc2.selAll.getD k.1 0)) =
-        I.P (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+        I.P (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     rw [bc.hselAll k, hlpBlk, hlpRay]
   have hbx_eq : ∀ k : Fin (8 * I.n),
       cr.bX0.getD (rc2.selAll.getD k.1 0) 0 =
-        cc.bRay (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+        cc.bRay (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     rw [bc.hselAll k]; exact hbX0 (bc.sel k)
   have hby_eq : ∀ k : Fin (8 * I.n),
       cr.bY0.getD (rc2.selAll.getD k.1 0) 0 =
-        cc.bRay (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+        cc.bRay (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     rw [bc.hselAll k]; exact hbY0 (bc.sel k)
   have hD1_get : ∀ i : Fin (3 * I.n + 2), cyc.D1.getD i.1 ⟨[], []⟩ = (bc.G.sph ⟨0, by decide⟩).D i := by
     intro i
-    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
-    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
+    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
+    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
     have hCi : lpRing I (cr.g + 1 + i.1) =
         I.C ⟨(I.c + Wall.lemma106L I.p + 1) + 1 + i.1, planarMergeRingLt i.2 (bandStep_g_room cc.hn cc.hc_room)⟩ := by
       rw [hg_eq, hlpRing]
@@ -431,8 +431,8 @@ private theorem planarCyclesDet_cert_aux (I : Lemma107PlanarInput) (cc : PlanarC
     exact (bc.hD_det i).1.symm
   have hD2_get : ∀ i : Fin (3 * I.n + 2), cyc.D2.getD i.1 ⟨[], []⟩ = (bc.G.sph ⟨1, by decide⟩).D i := by
     intro i
-    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
-    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
+    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
+    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
     have hCi : lpRing I (cr.g + 1 + i.1) =
         I.C ⟨(I.c + Wall.lemma106L I.p + 1) + 1 + i.1, planarMergeRingLt i.2 (bandStep_g_room cc.hn cc.hc_room)⟩ := by
       rw [hg_eq, hlpRing]

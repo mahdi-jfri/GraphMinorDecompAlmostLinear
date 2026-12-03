@@ -92,10 +92,10 @@ theorem surf_pair_mem {Q : ℕ} {p : ℕ × ℕ} (hp : p ∈ elemWallEdgePairs Q
   rcases mem_elemWallEdgePairs_iff.mp hp with
     ⟨i, hi, j, hj, hc1, hc2, rfl⟩ | ⟨i, hi, j, hj, _, hc1, hc2, rfl⟩
   · simp only [elemWallVerts, List.mem_toFinset, List.mem_map]
-    exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨hi, by omega, hc1⟩, rfl⟩,
+    exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨hi, by wr_omega, hc1⟩, rfl⟩,
       ⟨(i, j + 1), mem_elemWallCoords_iff.mpr ⟨hi, hj, hc2⟩, rfl⟩⟩
   · simp only [elemWallVerts, List.mem_toFinset, List.mem_map]
-    exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨by omega, hj, hc1⟩, rfl⟩,
+    exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨by wr_omega, hj, hc1⟩, rfl⟩,
       ⟨(i + 1, j), mem_elemWallCoords_iff.mpr ⟨hi, hj, hc2⟩, rfl⟩⟩
 
 /-- **The words of a labelled wall are the words of its wall.** -/
@@ -169,7 +169,7 @@ theorem surf_tri_reclaim {ι : Type*} {w : ℕ} {p : Program} {P : Regs → Assn
   have hon : ∀ a, a ∈ D z o → ((h1.union hB).union h2') a = some (st'.mem a) := fun a ha => by
     simp only [Heap.union_apply, hQn a ha, hB_in a ha]
     rfl
-  refine ⟨o, st', k, (h1.union hB).union h2', c1 + 0 + c2, hrun, ?_, ?_, ?_, ?_, by omega⟩
+  refine ⟨o, st', k, (h1.union hB).union h2', c1 + 0 + c2, hrun, ?_, ?_, ?_, ?_, by wr_omega⟩
   · refine ⟨h1.union hB, h2', c1 + 0, c2, d2, rfl, rfl, (Assn.iSup_apply _ _ _).mpr ⟨z,
       ⟨h1, hB, c1, 0, d1, rfl, rfl, hQ1, ?_⟩⟩, ?_⟩
     · exact (Assn.iSup_apply _ _ _).mpr ⟨st'.mem, rfl, rfl⟩
@@ -216,12 +216,12 @@ theorem surf_cells_two_blocks {a b c d : ℕ} (hbc : b ≤ c) :
   have hdis : Disjoint (Set.Ico a b) (Set.Ico c d) := by
     refine Set.disjoint_left.mpr fun x hx hx' => ?_
     simp only [Set.mem_Ico] at hx hx'
-    omega
+    wr_omega
   rw [Assn.cells_union hdis]
   have hI : ∀ a b : ℕ, Set.Ico a b = Set.Ico a (a + (b - a)) := fun a b => by
     rcases Nat.le_total a b with h | h
     · rw [Nat.add_sub_cancel' h]
-    · rw [Set.Ico_eq_empty_of_le h, Set.Ico_eq_empty_of_le (by omega)]
+    · rw [Set.Ico_eq_empty_of_le h, Set.Ico_eq_empty_of_le (by wr_omega)]
   refine Assn.mul_le_mul_of_le ?_ ?_
   · rw [hI a b]
     exact le_trans (le_iSup (fun m => Assn.cells (Set.Ico a (a + (b - a))) m) m)
@@ -273,7 +273,7 @@ theorem surfaceResult_of_lemma101 {H J : Graph} {W : LabelledWall} {Q σ : ℕ} 
     exact (rows i).2
   · rw [Finset.card_image_of_injective _ fun i j hij => hinj (Fin.ext hij), Finset.card_univ,
       Fintype.card_fin]
-    omega
+    wr_omega
   · intro x hx
     obtain ⟨i, -, rfl⟩ := Finset.mem_image.mp hx
     obtain ⟨c, hc, v, hv, hrow⟩ := hrows i
@@ -294,10 +294,10 @@ theorem surf_almostLinear_maxPrefix {α : Type*} [Primcodable α] {T : α → �
     | succ K ih =>
       intro hK
       simp only [maxPrefix, Nat.cast_max]
-      refine max_le (ih (by omega)) ((hb p K k).trans ?_)
+      refine max_le (ih (by wr_omega)) ((hb p K k).trans ?_)
       refine mul_le_mul_of_nonneg_left ?_ (Nat.cast_nonneg _)
-      have hKN : (K : ℝ) ≤ N := by exact_mod_cast (by omega : K ≤ N)
-      exact Real.rpow_le_rpow (by positivity) (by linarith) (by positivity)
+      have hKN : (K : ℝ) ≤ N := by exact_mod_cast (by wr_omega : K ≤ N)
+      exact Real.rpow_le_rpow (by positivity) (by wr_linarith) (by positivity)
   exact key (N + 1) le_rfl
 
 theorem surfComputable_boundP : Computable boundP := by
@@ -362,8 +362,8 @@ theorem surf_bud_le {F : SurfFns} {T_D : ℕ → ℕ} {c1 : ℕ × ℕ → ℕ} 
   have hs : J.size = J.n + J.m := rfl
   generalize 22 * boundHeight F.m F.D H.encode * boundHeight F.m F.D H.encode = q at *
   have := le_maxPrefix (f := surfMainBudOf F T_D c1) (q := H.encode)
-    (n := J.n + J.encode.length + W.encode.length) (k := 3 * J.size + (q + 5) + 1) (by omega)
-  omega
+    (n := J.n + J.encode.length + W.encode.length) (k := 3 * J.size + (q + 5) + 1) (by wr_omega)
+  wr_omega
 
 /-! ## The entry of `Surface` -/
 
@@ -439,7 +439,7 @@ theorem surf_main_reclaim {w : ℕ} {p : Program} {f : ℕ} {F : SurfFns} {T_D :
       intro b hb
       simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb
       simp only [Set.mem_Ico]
-      omega
+      wr_omega
     have dis : ∀ (s : ℕ) (l : List ℕ) (hl : ∀ b ∈ Set.Ico s (s + l.length), b ∈
         Set.Ico h0 (h0 + (surfMainBud F T_D c1 x.H (x.G.n + x.G.encode.length + x.wallEnc.length) +
           x.rem)) → False), Disjoint (surfGap z v) (Set.Ico s (s + l.length)) :=
@@ -467,17 +467,17 @@ theorem surf_main_reclaim {w : ℕ} {p : Program} {f : ℕ} {F : SurfFns} {T_D :
         (Set.Ico z.y (z.y + (surfaceOutWords z.Al z.R).length)) := by
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
       simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb hb'
-      omega
+      wr_omega
     have dF : Disjoint (surfGap z v) (Set.Ico v (v + (List.replicate x.rem 0).length)) := by
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
       simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb hb'
-      omega
+      wr_omega
     have av := Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul
       (avoids_list _ _ dH) (avoids_list _ _ dJ)) (avoids_list _ _ dW))
       (surf_avoids_pointsTo (a := z.h) (v := z.y) fun hb => by
-        simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb; omega))
+        simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb; wr_omega))
       (surf_avoids_pointsTo (a := z.h + 1) (v := (surfaceOutWords z.Al z.R).length) fun hb => by
-        simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb; omega))
+        simp only [surfGap, Set.mem_union, Set.mem_Ico] at hb; wr_omega))
       (avoids_list _ _ dO)) (avoids_list v (List.replicate x.rem 0) dF)
     intro b hb
     refine ⟨surf_union_ne_none_left (surf_union_ne_none_right (ofr b (hsub hb))), ?_⟩
@@ -503,16 +503,16 @@ theorem surf_pre_le {w : ℕ} {F : SurfFns} {T_D : ℕ → ℕ} {c1 : ℕ × ℕ
     (Assn.le_iSup_of wp (Assn.le_iSup_of h le_rfl)))) le_rfl)
   rw [mul_assoc]
   refine Assn.le_pure_mul ⟨hargs, hHs, hnp, hJs.1, hmin, (boundHeight_eq h5),
-    surf_isWallWords hW, by rw [← boundSigma_eq h5]; omega, by omega, ha, hj, hwp,
-    by omega⟩ ?_
+    surf_isWallWords hW, by rw [← boundSigma_eq h5]; wr_omega, by wr_omega, ha, hj, hwp,
+    by wr_omega⟩ ?_
   rw [show surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length) +
       (surfEntryBud F T_D c1 H.encode J.size -
         surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length) + r) =
-      surfEntryBud F T_D c1 H.encode J.size + r by omega,
+      surfEntryBud F T_D c1 H.encode J.size + r by wr_omega,
     Assn.credits_sub (surfEntryBud F T_D c1 H.encode J.size : ℤ)
       (surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length) : ℤ)]
   simp only [← mul_assoc]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 theorem surf_outWords_eq (A : List ℕ) (R : SurfaceRendition) :
     surfaceOutWords A R = surfaceWords A R := rfl
@@ -533,11 +533,11 @@ theorem surf_post_le {w : ℕ} {F : SurfFns} {T_D : ℕ → ℕ} {c1 : ℕ × �
   refine le_trans (le_of_eq (mul_assoc _ _ _)) ?_
   rw [Assn.pure_mul_le]
   rintro ⟨hargs, hres, hy, hyv, hvB⟩
-  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by omega))) ?_
+  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by wr_omega))) ?_
   rw [show surfEntryBud F T_D c1 H.encode J.size -
       surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length) + r =
       r + (surfEntryBud F T_D c1 H.encode J.size -
-        surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length)) by omega, Assn.free_add']
+        surfMainBud F T_D c1 H (J.n + J.encode.length + W.encode.length)) by wr_omega, Assn.free_add']
   simp only [surf_outWords_eq] at hyv ⊢
   rw [hσ]
   sep_exists z.a, z.j, z.wp, z.h, z.y, z.Al, z.R
@@ -673,8 +673,8 @@ theorem surfaceContract_of_contracts (hC1 : Lemma131Contract) (h107 : Lemma107Hy
     simp only [Assn.iSup_apply, mul_assoc] at hpre
     obtain ⟨_, _, _, _, hX⟩ := hpre
     obtain ⟨⟨-, -, -, -, -, -, -, -, -, hh⟩, -⟩ := Assn.pure_mul_apply.mp hX
-    have : 30 ≤ surfEntryBud F T_D c1 H.encode J.size := by unfold surfEntryBud; omega
-    omega
+    have : 30 ≤ surfEntryBud F T_D c1 H.encode J.size := by unfold surfEntryBud; wr_omega
+    wr_omega
   · by_cases hw : 6 < 2 ^ w
     · exact (hmeets w p _ hw hS).2
     obtain ⟨⟨n, b⟩, hq, hn⟩ := List.mem_map.mp hbnd
@@ -687,6 +687,6 @@ theorem surfaceContract_of_contracts (hC1 : Lemma131Contract) (h107 : Lemma107Hy
     obtain ⟨_, _, hX⟩ := hpre
     obtain ⟨⟨-, -, -, hσ, -⟩, -⟩ := Assn.pure_mul_apply.mp hX
     have : 10 ≤ boundSigma F.m F.D H.encode := ten_le_surfaceSigma _ _ _ _
-    omega
+    wr_omega
 
 end MinorDecomp

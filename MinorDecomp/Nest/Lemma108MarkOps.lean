@@ -91,12 +91,12 @@ theorem l108MarkSeg_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
   sep_for (fun i (b0 : ℕ) => ⟨[wP, off, len, mk, a, i, b0], i ≤ len, 20 * (len - i) + 2,
     [Assn.list wP W, Assn.list mk (l108Put M ((W.drop off).take i) a)]⟩) with b0
   · have hi := hidx i hhi
-    have hg : W.getD (off + i) 0 = W[off + i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hg : W.getD (off + i) 0 = W[off + i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hg] at hi
     sep_step
     subst hb
     sep_step
-    · rw [l108_slice_succ (by omega), hg, ← l108Put_snoc]
+    · rw [l108_slice_succ (by wr_omega), hg, ← l108Put_snoc]
   · sep_run
 
 /-- Put the word `a` at the labels `Lab[W[off]], …, Lab[W[off + len - 1]]` of the mask at
@@ -134,7 +134,7 @@ theorem l108MarkLab_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     [Assn.list wP W, Assn.list lab Lab,
       Assn.list mk (l108Put M (((W.drop off).take i).map (Lab.getD · 0)) a)]⟩) with ⟨b0, c0⟩
   · obtain ⟨hi1, hi2⟩ := hidx i hhi
-    have hg : W.getD (off + i) 0 = W[off + i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hg : W.getD (off + i) 0 = W[off + i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hg] at hi1 hi2
     have hg2 : Lab.getD W[off + i] 0 = Lab[W[off + i]]'hi1 := List.getD_eq_getElem _ _ hi1
     rw [hg2] at hi2
@@ -143,7 +143,7 @@ theorem l108MarkLab_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     sep_step
     subst hc
     sep_step
-    · rw [l108_slice_succ (by omega), hg, List.map_append, List.map_singleton, hg2,
+    · rw [l108_slice_succ (by wr_omega), hg, List.map_append, List.map_singleton, hg2,
         ← l108Put_snoc]
   · sep_run
 
@@ -170,7 +170,7 @@ theorem l108EdgeOffW_getD (G : Graph) (ME MZ : List ℕ) {j : ℕ} (hj : j < G.m
 theorem l108_and3_val (x1 x2 x3 : ℕ) :
     (if 2 < (if 0 < x1 then 1 else 0) + (if x2 < 1 then 1 else 0) + (if x3 < 1 then 1 else 0)
       then 1 else 0) = if 0 < x1 ∧ x2 = 0 ∧ x3 = 0 then 1 else 0 := by
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 /-- Write the mask of the edges of the graph at `g` with a positive word in the mask at `mE` whose
 ends have the word `0` in the mask at `mZ`. -/
@@ -221,8 +221,8 @@ theorem l108EdgeOff_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
       Assn.list mZ MZ,
       Assn.list dst ((l108EdgeOffW G ME MZ).take j ++ (List.replicate G.m 0).drop j)]⟩)
     with ⟨x10, a0, b0, x20, x30, y10, y20, y30, s0, y0⟩
-  · have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by omega)
-    have hV := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by omega)
+  · have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by wr_omega)
+    have hV := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by wr_omega)
     have hjm : j < G.edges.length := hhi
     have hE := hG _ (List.getElem_mem hjm)
     have hgd : G.edges.getD j (0, 0) = G.edges[j] := List.getD_eq_getElem _ _ hjm
@@ -230,16 +230,16 @@ theorem l108EdgeOff_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     have hzb : (G.edges.getD j (0, 0)).2 < MZ.length := by rw [hgd, hMZ]; exact hE.2
     sep_run
     all_goals try first
-      | omega
-      | (rw [hy1, hy2]; split_ifs <;> omega)
-      | (rw [hy1, hy2, hy3]; split_ifs <;> omega)
+      | wr_omega
+      | (rw [hy1, hy2]; split_ifs <;> wr_omega)
+      | (rw [hy1, hy2, hy3]; split_ifs <;> wr_omega)
     subst ha hb
-    apply set_take_append_drop (by rw [l108EdgeOffW_length]; omega)
+    apply set_take_append_drop (by rw [l108EdgeOffW_length]; wr_omega)
       (by rw [l108EdgeOffW_length]; simp)
     rw [← List.getD_eq_getElem _ 0, l108EdgeOffW_getD G ME MZ hhi, hy, hs, hy1, hy2, hy3,
       l108_and3_val]
     simp only [hU, hV, List.getD_eq_getElem _ _ hza, List.getD_eq_getElem _ _ hzb,
-      List.getD_eq_getElem _ _ (show j < ME.length by omega)]
+      List.getD_eq_getElem _ _ (show j < ME.length by wr_omega)]
   · sep_apply (Wram.list_encode_eq g G).symm
     sep_run
     rw [List.take_of_length_le (by rw [l108EdgeOffW_length]), List.drop_eq_nil_of_le (by simp),
@@ -325,7 +325,7 @@ theorem l108FiltL_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   · have hvl := hSl _ (List.getElem_mem hhi)
     have hfl : (l108FiltW (Sl.take i) M1 M2 M3).length ≤ i := by
       have := l108FiltW_length_le (Sl.take i) M1 M2 M3
-      simp at this; omega
+      simp at this; wr_omega
     have hsucc := l108FiltW_take_succ M1 M2 M3 hhi
     sep_step
     sep_step
@@ -336,25 +336,25 @@ theorem l108FiltL_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     sep_step
     sep_step
     all_goals try first
-      | (rw [hy1, hy2]; split_ifs <;> omega)
-      | (rw [hy1, hy2, hy3]; split_ifs <;> omega)
+      | (rw [hy1, hy2]; split_ifs <;> wr_omega)
+      | (rw [hy1, hy2, hy3]; split_ifs <;> wr_omega)
     sep_step
     · have hc : 0 < M1.getD Sl[i] 0 ∧ M2.getD Sl[i] 0 = 0 ∧ M3.getD Sl[i] 0 = 0 := by
         rw [List.getD_eq_getElem _ _ hvl.1, List.getD_eq_getElem _ _ hvl.2.1,
           List.getD_eq_getElem _ _ hvl.2.2]
         rw [hs, hy1, hy2, hy3, hx1, hx2, hx3] at hcond
-        split_ifs at hcond <;> omega
+        split_ifs at hcond <;> wr_omega
       simp only [hsucc, hc, and_self, ↓reduceIte, List.length_append, List.length_singleton]
       sep_step
       sep_step
       · rw [show Sl.length - (l108FiltW (Sl.take i) M1 M2 M3).length =
-          (Sl.length - ((l108FiltW (Sl.take i) M1 M2 M3).length + 1)) + 1 by omega,
+          (Sl.length - ((l108FiltW (Sl.take i) M1 M2 M3).length + 1)) + 1 by wr_omega,
           l108_set_zeros']
     · have hc : ¬ (0 < M1.getD Sl[i] 0 ∧ M2.getD Sl[i] 0 = 0 ∧ M3.getD Sl[i] 0 = 0) := by
         rw [List.getD_eq_getElem _ _ hvl.1, List.getD_eq_getElem _ _ hvl.2.1,
           List.getD_eq_getElem _ _ hvl.2.2]
         rw [hs, hy1, hy2, hy3, hx1, hx2, hx3] at hcond
-        split_ifs at hcond <;> omega
+        split_ifs at hcond <;> wr_omega
       simp only [hsucc, hc, ↓reduceIte, List.append_nil]
       sep_step
   · rw [List.take_of_length_le (le_refl _)]

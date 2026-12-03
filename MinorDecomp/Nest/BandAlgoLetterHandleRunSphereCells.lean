@@ -88,9 +88,9 @@ theorem lhRunSphCellsArrs_split (x : LhRunSphCellsInput) (i : ℕ) (hi : i < 8)
     lhRunListArrAssn x.sidePtrs x.sides * lhRunListArrAssn x.mpPtrs x.mps =
       Assn.list (x.sidePtrs.getD i 0) (x.sides.getD i []) *
         Assn.list (x.mpPtrs.getD i 0) (x.mps.getD i []) * lhRunSphCellsArrRest x i := by
-  rw [lhRunListArrAssn_split x.sidePtrs x.sides i (by omega) (by omega),
-    lhRunListArrAssn_split x.mpPtrs x.mps i (by omega) (by omega),
-    ← List.getD_eq_getElem x.sides [] (by omega), ← List.getD_eq_getElem x.mps [] (by omega)]
+  rw [lhRunListArrAssn_split x.sidePtrs x.sides i (by wr_omega) (by wr_omega),
+    lhRunListArrAssn_split x.mpPtrs x.mps i (by wr_omega) (by wr_omega),
+    ← List.getD_eq_getElem x.sides [] (by wr_omega), ← List.getD_eq_getElem x.mps [] (by wr_omega)]
   unfold lhRunSphCellsArrRest
   ac_rfl
 
@@ -112,7 +112,7 @@ theorem lhRunSph_sum_succ_le (x : LhRunSphCellsInput) (g : LhRunSphSrcCells → 
     ((List.range i).map fun j => g (lhRunSphSrcAt x j)).sum + g (lhRunSphSrcAt x i) ≤
       4 * g x.srcA + 2 * g x.srcR0 + 2 * g x.srcR1 := by
   rw [← lhRunSph_sum8 x g]
-  have h := lhRunSph_sum_range_mono (f := fun j => g (lhRunSphSrcAt x j)) (show i + 1 ≤ 8 by omega)
+  have h := lhRunSph_sum_range_mono (f := fun j => g (lhRunSphSrcAt x j)) (show i + 1 ≤ 8 by wr_omega)
   rw [List.range_succ] at h
   simp only [List.map_append, List.map_singleton, List.sum_append, List.sum_singleton] at h
   exact h
@@ -124,14 +124,14 @@ theorem lhRunSph_cost_step (x : LhRunSphCellsInput) (i : ℕ) (hi : i < 8) :
       lhRunSphCellsOneCost (lhRunSphSrcAt x i) +
         ((List.range (8 - (i + 1))).map fun j =>
           lhRunSphCellsOneCost (lhRunSphSrcAt x (i + 1 + j))).sum := by
-  rw [show 8 - i = 8 - (i + 1) + 1 by omega, List.range_succ_eq_map, List.map_cons,
+  rw [show 8 - i = 8 - (i + 1) + 1 by wr_omega, List.range_succ_eq_map, List.map_cons,
     List.sum_cons, List.map_map]
   congr 1
   apply congrArg List.sum
   apply List.map_congr_left
   intro j _
   simp only [Function.comp_apply]
-  rw [show i + (j + 1) = i + 1 + j by omega]
+  rw [show i + (j + 1) = i + 1 + j by wr_omega]
 
 /-! ## 4. The facts of the calls -/
 
@@ -159,13 +159,13 @@ theorem lhRunSphCells_oneValid {w : ℕ} {x : LhRunSphCellsInput}
   unfold lhRunSphCellsSpace at hhpFit
   obtain ⟨hfAL, hfBL, hchL⟩ := hfA i hi
   refine ⟨lhRunSphCellsRecsPref_chords x i, hfAL, hfBL, hchL, hfB i hi, hchB i hi,
-    ?_, ?_, ?_, ?_, ?_, ?_, ?_, hSideFit i hi, hMpFit i hi, by omega, by omega, hw10⟩
-  · dsimp only; unfold lhRunSphCapN; omega
-  · dsimp only; unfold lhRunSphCapP; omega
-  · dsimp only; unfold lhRunSphCapV; omega
-  · dsimp only; unfold lhRunSphCapE; omega
+    ?_, ?_, ?_, ?_, ?_, ?_, ?_, hSideFit i hi, hMpFit i hi, by wr_omega, by wr_omega, hw10⟩
+  · dsimp only; unfold lhRunSphCapN; wr_omega
+  · dsimp only; unfold lhRunSphCapP; wr_omega
+  · dsimp only; unfold lhRunSphCapV; wr_omega
+  · dsimp only; unfold lhRunSphCapE; wr_omega
   · dsimp only; unfold lhRunSphPtAt lhRunSphSrcAt; split_ifs <;> assumption
-  · dsimp only [LhRunSphQPtrs.Fits, lhRunSphCellsQPtrs]; omega
+  · dsimp only [LhRunSphQPtrs.Fits, lhRunSphCellsQPtrs]; wr_omega
   · unfold lhRunSphPtrAt; split_ifs <;> assumption
 
 /-- The sizes of all kept cells are at most the capacities. -/
@@ -184,7 +184,7 @@ theorem lhRunSphCells_recs_le (x : LhRunSphCellsInput) :
   have hOE := lhRunSphCellsRecsPref_flat_le x Cell.edges 8
   simp only [List.map_map]
   unfold lhRunSphCellsRecs lhRunSphCapN lhRunSphCapP lhRunSphCapV lhRunSphCapE
-  exact ⟨by omega, by simpa [Function.comp_def] using hOP.trans hP.le,
+  exact ⟨by wr_omega, by simpa [Function.comp_def] using hOP.trans hP.le,
     by simpa [Function.comp_def] using hOV.trans hVs.le,
     by simpa [Function.comp_def] using hOE.trans hEs.le⟩
 
@@ -215,8 +215,8 @@ public theorem lhRunSphereCells_meets {w : ℕ} {p : Program} {fn initP cellsOne
     -, -, hhpFit, hpOut, hw10⟩ := hV'
   have hEP : lhRunSphCellsEdgePtr hp (lhRunSphCapN x) (lhRunSphCapP x) (lhRunSphCapV x)
       (lhRunSphCapE x) < 2 ^ w := by
-    unfold lhRunSphCellsSpace at hhpFit; unfold lhRunSphCellsEdgePtr; omega
-  have hhp23 : hp + 23 < 2 ^ w := by unfold lhRunSphCellsSpace at hhpFit; omega
+    unfold lhRunSphCellsSpace at hhpFit; unfold lhRunSphCellsEdgePtr; wr_omega
+  have hhp23 : hp + 23 < 2 ^ w := by unfold lhRunSphCellsSpace at hhpFit; wr_omega
   sep_apply lhRunSphCells_free_split hp (lhRunSphCapN x) (lhRunSphCapP x) (lhRunSphCapV x)
     (lhRunSphCapE x) x.mG x.rem
   have hSrcsEq : Assn.list pSrcA (x.ptA.words x.srcA.cells.length) *
@@ -258,13 +258,13 @@ public theorem lhRunSphereCells_meets {w : ℕ} {p : Program} {fn initP cellsOne
       Assn.free pOut 4, Assn.list hp [pSrcA, pSrcR1, pSrcA, pSrcR0, pSrcA, pSrcR1, pSrcA, pSrcR0],
       Assn.list (hp + 12) (lhRunSphCellsQPtrs hp (lhRunSphCapN x) (lhRunSphCapP x)
         (lhRunSphCapV x) (lhRunSphCapE x)).words]⟩) with ⟨s0, ps0, pm0, d00⟩
-  · have hi8 : i < 8 := by omega
+  · have hi8 : i < 8 := by wr_omega
     sep_step
     sep_step
     sep_step
     rw [lhRunSphPtrAt_eq pSrcA pSrcR0 pSrcR1 i hi8] at hs
-    rw [← List.getD_eq_getElem x.sidePtrs 0 (by omega)] at hpSide
-    rw [← List.getD_eq_getElem x.mpPtrs 0 (by omega)] at hpMp
+    rw [← List.getD_eq_getElem x.sidePtrs 0 (by wr_omega)] at hpSide
+    rw [← List.getD_eq_getElem x.mpPtrs 0 (by wr_omega)] at hpMp
     subst hs hpSide hpMp
     sep_apply lhRunSphCellsSrcs_split x pSrcA pSrcR0 pSrcR1 i
     sep_apply lhRunSphCellsArrs_split x i hi8 hSP8 hMP8 hS8 hM8
@@ -278,12 +278,12 @@ public theorem lhRunSphereCells_meets {w : ℕ} {p : Program} {fn initP cellsOne
     sep_entail
     rw [lhRunSph_cost_step x i hi8]
     push_cast
-    omega
+    wr_omega
   · have h8 : lhRunSphCellsRecsPref x 8 = lhRunSphCellsRecs x := rfl
     have hEP' : lhRunSphCellsEdgePtr hp (lhRunSphCapN x) (lhRunSphCapP x) (lhRunSphCapV x)
         (lhRunSphCapE x) = (lhRunSphCellsQPtrs hp (lhRunSphCapN x) (lhRunSphCapP x)
           (lhRunSphCapV x) (lhRunSphCapE x)).qEO + lhRunSphCapN x + 1 := by
-      simp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; omega
+      simp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; wr_omega
     rw [h8, hEP']
     obtain ⟨hN, hP, hVs, hE⟩ := lhRunSphCells_recs_le x
     have hch : ∀ r ∈ lhRunSphCellsRecs x, r.2.2.2.length = 10 := lhRunSphCellsRecsPref_chords x 8
@@ -292,10 +292,10 @@ public theorem lhRunSphereCells_meets {w : ℕ} {p : Program} {fn initP cellsOne
         LhRunSphCellsFinInput)
     sep_apply hSrcsEq.symm
     sep_step
-  · have hc := lhRunSph_src_cost_sum x 0 (by omega)
+  · have hc := lhRunSph_src_cost_sum x 0 (by wr_omega)
     obtain ⟨hN, -, -, hE⟩ := lhRunSphCells_recs_le x
     simp only [Nat.sub_zero, Nat.zero_add] at hc ⊢
     dsimp only [lhRunSphCellsFinCost, lcEdgeCellTabCost, lhRunSphCellsInitCost, lhRunSphCellsCost]
-    omega
+    wr_omega
 
 end MinorDecomp

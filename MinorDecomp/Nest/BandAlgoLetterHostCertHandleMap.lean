@@ -97,7 +97,7 @@ theorem fOut_simple_orig : sph.M.IsSimpleFace sph.fOut :=
 /-- The opening face has at least the eight corners. -/
 theorem three_le_fOpen : 3 ≤ (fOpenLabs I).length := by
   simp only [fOpenLabs, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 private theorem getD_one_open (a b : ℕ) (l rest : List ℕ) :
     (a :: (l ++ b :: rest)).getD 1 0 = (l ++ [b]).headD 0 := by

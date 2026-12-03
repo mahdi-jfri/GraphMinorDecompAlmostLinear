@@ -52,7 +52,7 @@ theorem length_stackCells (stk : List EvalFrame) :
   | cons f rest ih =>
       simp only [List.reverse_cons, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
         List.append_nil, List.length_append, List.length_cons, List.length_nil, frameCells, ih]
-      omega
+      wr_omega
 
 /-- Stack array invariant: `S` has length `4 * cap` and its first `4 * stk.length` entries equal
 `stackCells stk`. -/
@@ -70,24 +70,24 @@ theorem stackRep_pop {fr : EvalFrame} {rest : List EvalFrame} {cap : ℕ} {S : L
   rw [htake, h.2]
   have hlen_r : (rest.reverse.flatMap frameCells).length = 4 * rest.length := length_stackCells rest
   simp only [stackCells, List.reverse_cons, List.flatMap_append]
-  rw [List.take_append_of_le_length (by omega)]
-  exact List.take_of_length_le (by omega)
+  rw [List.take_append_of_le_length (by wr_omega)]
+  exact List.take_of_length_le (by wr_omega)
 
 theorem stackRep_top_getElem {fr : EvalFrame} {rest : List EvalFrame} {cap : ℕ} {S : List ℕ}
     (h : StackRep (fr :: rest) cap S) (hle : (fr :: rest).length ≤ cap) :
     let base := 4 * rest.length
-    S[base]'(by rw [h.1]; simp at hle; omega) = fr.1 ∧
-    S[base + 1]'(by rw [h.1]; simp at hle; omega) = fr.2.1 ∧
-    S[base + 2]'(by rw [h.1]; simp at hle; omega) = fr.2.2.1 ∧
-    S[base + 3]'(by rw [h.1]; simp at hle; omega) = fr.2.2.2 := by
+    S[base]'(by rw [h.1]; simp at hle; wr_omega) = fr.1 ∧
+    S[base + 1]'(by rw [h.1]; simp at hle; wr_omega) = fr.2.1 ∧
+    S[base + 2]'(by rw [h.1]; simp at hle; wr_omega) = fr.2.2.1 ∧
+    S[base + 3]'(by rw [h.1]; simp at hle; wr_omega) = fr.2.2.2 := by
   have hle' : rest.length + 1 ≤ cap := by simpa using hle
   have hlen_r : (rest.reverse.flatMap frameCells).length = 4 * rest.length := length_stackCells rest
-  have hlen : 4 * (fr :: rest).length ≤ S.length := by rw [h.1]; simp; omega
-  have hget : ∀ (j : ℕ) (hj : j < 4), S[4 * rest.length + j]'(by rw [h.1]; omega) =
-      (frameCells fr)[j]'(by simp [frameCells]; omega) := by
+  have hlen : 4 * (fr :: rest).length ≤ S.length := by rw [h.1]; simp; wr_omega
+  have hget : ∀ (j : ℕ) (hj : j < 4), S[4 * rest.length + j]'(by rw [h.1]; wr_omega) =
+      (frameCells fr)[j]'(by simp [frameCells]; wr_omega) := by
     intro j hj
-    have hlt : 4 * rest.length + j < 4 * (fr :: rest).length := by simp; omega
-    have h1 : S[4 * rest.length + j]'(by rw [h.1]; omega) =
+    have hlt : 4 * rest.length + j < 4 * (fr :: rest).length := by simp; wr_omega
+    have h1 : S[4 * rest.length + j]'(by rw [h.1]; wr_omega) =
         (S.take (4 * (fr :: rest).length))[4 * rest.length + j]'(by
           rw [List.length_take, Nat.min_eq_left hlen]; exact hlt) := by
       rw [List.getElem_take]
@@ -99,13 +99,13 @@ theorem stackRep_top_getElem {fr : EvalFrame} {rest : List EvalFrame} {cap : ℕ
     rw [h2]
     simp only [stackCells, List.reverse_cons, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil]
-    rw [List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right (by wr_omega)]
     simp only [hlen_r, Nat.add_sub_cancel_left]
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simpa [frameCells] using hget 0 (by omega)
-  · simpa [frameCells] using hget 1 (by omega)
-  · simpa [frameCells] using hget 2 (by omega)
-  · simpa [frameCells] using hget 3 (by omega)
+  · simpa [frameCells] using hget 0 (by wr_omega)
+  · simpa [frameCells] using hget 1 (by wr_omega)
+  · simpa [frameCells] using hget 2 (by wr_omega)
+  · simpa [frameCells] using hget 3 (by wr_omega)
 
 /-- Writing 4 words at `4 * stk.length` pushes `fr` onto `stk`. -/
 theorem stackRep_push {stk : List EvalFrame} {cap : ℕ} {S : List ℕ}
@@ -119,44 +119,44 @@ theorem stackRep_push {stk : List EvalFrame} {cap : ℕ} {S : List ℕ}
   refine ⟨hlenS', ?_⟩
   apply List.ext_getElem
   · rw [List.length_take, hlenS', length_stackCells, List.length_cons]
-    exact Nat.min_eq_left (by omega)
+    exact Nat.min_eq_left (by wr_omega)
   · intro i hi1 hi2
     rw [List.getElem_take]
     simp only [stackCells, List.reverse_cons, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil]
     by_cases hlt : i < base
-    · rw [List.getElem_append_left (by omega)]
-      have hne0 : base ≠ i := by omega
-      have hne1 : base + 1 ≠ i := by omega
-      have hne2 : base + 2 ≠ i := by omega
-      have hne3 : base + 3 ≠ i := by omega
+    · rw [List.getElem_append_left (by wr_omega)]
+      have hne0 : base ≠ i := by wr_omega
+      have hne1 : base + 1 ≠ i := by wr_omega
+      have hne2 : base + 2 ≠ i := by wr_omega
+      have hne3 : base + 3 ≠ i := by wr_omega
       simp only [S', List.getElem_set_ne hne3, List.getElem_set_ne hne2,
         List.getElem_set_ne hne1, List.getElem_set_ne hne0]
-      have h3 : S[i]'(by rw [h.1]; omega) = (S.take base)[i]'(by
-          rw [List.length_take, h.1, Nat.min_eq_left (by omega)]; exact hlt) := by
+      have h3 : S[i]'(by rw [h.1]; wr_omega) = (S.take base)[i]'(by
+          rw [List.length_take, h.1, Nat.min_eq_left (by wr_omega)]; exact hlt) := by
         rw [List.getElem_take]
       rw [h3]
       congr 1; exact h.2
-    · rw [List.getElem_append_right (by omega)]
+    · rw [List.getElem_append_right (by wr_omega)]
       simp only [hlen_r]
       have hi_lt : i < base + 4 := by
-        rw [length_stackCells, List.length_cons] at hi2; omega
-      have hd : i - base = 0 ∨ i - base = 1 ∨ i - base = 2 ∨ i - base = 3 := by omega
+        rw [length_stackCells, List.length_cons] at hi2; wr_omega
+      have hd : i - base = 0 ∨ i - base = 1 ∨ i - base = 2 ∨ i - base = 3 := by wr_omega
       rcases hd with hd | hd | hd | hd
-      · have hieq : i = base := by omega
+      · have hieq : i = base := by wr_omega
         subst hieq
         simp only [S', Nat.sub_self, frameCells, List.getElem_cons_zero]
-        rw [List.getElem_set_ne (by omega), List.getElem_set_ne (by omega),
-          List.getElem_set_ne (by omega), List.getElem_set_self]
-      · have hieq : i = base + 1 := by omega
+        rw [List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega),
+          List.getElem_set_ne (by wr_omega), List.getElem_set_self]
+      · have hieq : i = base + 1 := by wr_omega
         subst hieq
         simp only [S', Nat.add_sub_cancel_left, frameCells, List.getElem_cons_succ, List.getElem_cons_zero]
-        rw [List.getElem_set_ne (by omega), List.getElem_set_ne (by omega), List.getElem_set_self]
-      · have hieq : i = base + 2 := by omega
+        rw [List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega), List.getElem_set_self]
+      · have hieq : i = base + 2 := by wr_omega
         subst hieq
         simp only [S', Nat.add_sub_cancel_left, frameCells, List.getElem_cons_succ, List.getElem_cons_zero]
-        rw [List.getElem_set_ne (by omega), List.getElem_set_self]
-      · have hieq : i = base + 3 := by omega
+        rw [List.getElem_set_ne (by wr_omega), List.getElem_set_self]
+      · have hieq : i = base + 3 := by wr_omega
         subst hieq
         simp only [S', Nat.add_sub_cancel_left, frameCells, List.getElem_cons_succ, List.getElem_cons_zero]
         rw [List.getElem_set_self]
@@ -183,16 +183,16 @@ private lemma sqrt_iter_bound (d : ℕ) (hd : 2 ≤ d) :
   · by_cases h1 : d / 2 ≤ 1
     · exact Or.inl h1
     · right
-      have h2 : 2 * (d / 2 - 1) ≤ d - 1 := by omega
+      have h2 : 2 * (d / 2 - 1) ≤ d - 1 := by wr_omega
       have hlog := Nat.log_mono_right (b := 2) h2
-      rw [Nat.mul_comm, Nat.log_mul_base (by omega) (by omega)] at hlog
+      rw [Nat.mul_comm, Nat.log_mul_base (by wr_omega) (by wr_omega)] at hlog
       exact hlog
   · by_cases h2 : d - d / 2 ≤ 1
     · exact Or.inl h2
     · right
-      have hmul : 2 * (d - d / 2 - 1) ≤ d - 1 := by omega
+      have hmul : 2 * (d - d / 2 - 1) ≤ d - 1 := by wr_omega
       have hlog := Nat.log_mono_right (b := 2) hmul
-      rw [Nat.mul_comm, Nat.log_mul_base (by omega) (by omega)] at hlog
+      rw [Nat.mul_comm, Nat.log_mul_base (by wr_omega) (by wr_omega)] at hlog
       exact hlog
 
 /-! ## Section 2: `prSqrt`, `prPairCap`, `prUnpair` -/
@@ -232,9 +232,9 @@ theorem prSqrt_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
   sep_step -- if n == 0
   · subst n
     sep_step -- return 0
-    · unfold prSqrtCost; push_cast; omega
+    · unfold prSqrtCost; push_cast; wr_omega
   · sep_step -- skip else
-    have hn_pos : 1 ≤ n := by omega
+    have hn_pos : 1 ≤ n := by wr_omega
     sep_step -- lo := 1
     sep_step -- hi := n + 1
     sep_while
@@ -247,19 +247,19 @@ theorem prSqrt_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
       (fun st => st.2.1 - st.1)
       from (1, n + 1, 0, 0)
       with ⟨lo, hi, mid_, q_⟩
-    · have hlo_lt_hi : lo + 1 < hi := by omega
-      have hd_ge : 2 ≤ hi - lo := by omega
+    · have hlo_lt_hi : lo + 1 < hi := by wr_omega
+      have hd_ge : 2 ≤ hi - lo := by wr_omega
       have hmid_eq : lo + (hi - lo) >>> 1 = lo + (hi - lo) / 2 := by
         simp [Nat.shiftRight_eq_div_pow]
-      have hmid_lo : lo < lo + (hi - lo) >>> 1 := by rw [hmid_eq]; omega
-      have hmid_hi : lo + (hi - lo) >>> 1 < hi := by rw [hmid_eq]; omega
-      have hmid_w : lo + (hi - lo) >>> 1 < 2 ^ w := by omega
-      have hsub_w : hi - lo < 2 ^ w := by omega
-      have hmid_pos : 0 < lo + (hi - lo) >>> 1 := by omega
+      have hmid_lo : lo < lo + (hi - lo) >>> 1 := by rw [hmid_eq]; wr_omega
+      have hmid_hi : lo + (hi - lo) >>> 1 < hi := by rw [hmid_eq]; wr_omega
+      have hmid_w : lo + (hi - lo) >>> 1 < 2 ^ w := by wr_omega
+      have hsub_w : hi - lo < 2 ^ w := by wr_omega
+      have hmid_pos : 0 < lo + (hi - lo) >>> 1 := by wr_omega
       sep_step -- mid := lo + ((hi - lo) >>> 1)
       subst mid
       have hdiv_w : n / (lo + (hi - lo) >>> 1) < 2 ^ w := by
-        have := Nat.div_le_self n (lo + (hi - lo) >>> 1); omega
+        have := Nat.div_le_self n (lo + (hi - lo) >>> 1); wr_omega
       sep_step -- q := n / mid
       subst q
       have hiter := sqrt_iter_bound (hi - lo) hd_ge
@@ -267,37 +267,37 @@ theorem prSqrt_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? =
       · have hlt_sq : n < (lo + (hi - lo) >>> 1) * (lo + (hi - lo) >>> 1) :=
           (Nat.div_lt_iff_lt_mul hmid_pos).mp hbr
         sep_step -- hi := mid
-        · have hdiff1 : lo + (hi - lo) >>> 1 - lo = (hi - lo) / 2 := by rw [hmid_eq]; omega
+        · have hdiff1 : lo + (hi - lo) >>> 1 - lo = (hi - lo) / 2 := by rw [hmid_eq]; wr_omega
           rcases hiter.1 with hle1 | hlog1
-          · have hnot : ¬ (lo + 1 < lo + (hi - lo) >>> 1) := by rw [hmid_eq]; omega
-            simp only [hlo_lt_hi, ↓reduceIte, hnot]; push_cast; omega
+          · have hnot : ¬ (lo + 1 < lo + (hi - lo) >>> 1) := by rw [hmid_eq]; wr_omega
+            simp only [hlo_lt_hi, ↓reduceIte, hnot]; push_cast; wr_omega
           · by_cases hnext : lo + 1 < lo + (hi - lo) >>> 1
             · have hle_log : Nat.log 2 (lo + (hi - lo) >>> 1 - lo - 1) + 1 ≤ Nat.log 2 (hi - lo - 1) := by
                 rw [hdiff1]; exact hlog1
-              simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; omega
-            · simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; omega
-      · have hq_ge : lo + (hi - lo) >>> 1 ≤ n / (lo + (hi - lo) >>> 1) := by omega
+              simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; wr_omega
+            · simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; wr_omega
+      · have hq_ge : lo + (hi - lo) >>> 1 ≤ n / (lo + (hi - lo) >>> 1) := by wr_omega
         have hle_sq : (lo + (hi - lo) >>> 1) * (lo + (hi - lo) >>> 1) ≤ n :=
           (Nat.le_div_iff_mul_le hmid_pos).mp hq_ge
         sep_step -- lo := mid
-        · have hdiff2 : hi - (lo + (hi - lo) >>> 1) = hi - lo - (hi - lo) / 2 := by rw [hmid_eq]; omega
+        · have hdiff2 : hi - (lo + (hi - lo) >>> 1) = hi - lo - (hi - lo) / 2 := by rw [hmid_eq]; wr_omega
           rcases hiter.2 with hle1 | hlog2
-          · have hnot : ¬ (lo + (hi - lo) >>> 1 + 1 < hi) := by rw [hmid_eq]; omega
-            simp only [hlo_lt_hi, ↓reduceIte, hnot]; push_cast; omega
+          · have hnot : ¬ (lo + (hi - lo) >>> 1 + 1 < hi) := by rw [hmid_eq]; wr_omega
+            simp only [hlo_lt_hi, ↓reduceIte, hnot]; push_cast; wr_omega
           · by_cases hnext : lo + (hi - lo) >>> 1 + 1 < hi
             · have hle_log : Nat.log 2 (hi - (lo + (hi - lo) >>> 1) - 1) + 1 ≤ Nat.log 2 (hi - lo - 1) := by
                 rw [hdiff2]; exact hlog2
-              simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; omega
-            · simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; omega
-    · have hhi_eq : hi = lo + 1 := by omega
+              simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; wr_omega
+            · simp only [hlo_lt_hi, ↓reduceIte, hnext]; push_cast; wr_omega
+    · have hhi_eq : hi = lo + 1 := by wr_omega
       have h1 : lo * lo ≤ n := by assumption
       have h2 : n < (lo + 1) * (lo + 1) := by rw [← hhi_eq]; assumption
       have hsq : lo = Nat.sqrt n := Nat.eq_sqrt.mpr ⟨h1, h2⟩
       sep_step -- return lo
     · have hlog_le : Nat.log 2 (n - 1) ≤ Nat.log 2 (n + 2) :=
-        Nat.log_mono_right (by omega)
+        Nat.log_mono_right (by wr_omega)
       unfold prSqrtCost
-      split_ifs <;> push_cast <;> omega
+      split_ifs <;> push_cast <;> wr_omega
 
 /-- Overflow-safe capped Cantor pairing: returns `Nat.pair a b` if `≤ cap`, else `cap + 1`. -/
 wram_def prPairCap (a, b, cap) {
@@ -337,65 +337,65 @@ theorem prPairCap_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]
   sep_enter ⟨a, b, cap⟩ with ha hb hcapw
   sep_step with hab -- if a < b
   · sep_step -- m := b
-    have hb_pos : 0 < b := by omega
+    have hb_pos : 0 < b := by wr_omega
     sep_step -- if 0 < b
-    · have hdiv_w : cap / b < 2 ^ w := by have := Nat.div_le_self cap b; omega
+    · have hdiv_w : cap / b < 2 ^ w := by have := Nat.div_le_self cap b; wr_omega
       sep_step; sep_step -- q := cap / b
       sep_step with hqb -- if q < b
       · have hgt : cap < b * b := (Nat.div_lt_iff_lt_mul hb_pos).mp hqb
-        have hp_gt : ¬ Nat.pair a b ≤ cap := by simp only [Nat.pair, hab, ↓reduceIte]; omega
+        have hp_gt : ¬ Nat.pair a b ≤ cap := by simp only [Nat.pair, hab, ↓reduceIte]; wr_omega
         sep_step -- return cap + 1
-        unfold prPairCapCost; omega
+        unfold prPairCapCost; wr_omega
       · sep_step -- skip else
-        have hle_sq : b * b ≤ cap := (Nat.le_div_iff_mul_le hb_pos).mp (by omega)
+        have hle_sq : b * b ≤ cap := (Nat.le_div_iff_mul_le hb_pos).mp (by wr_omega)
         have hp_eq : Nat.pair a b = b * b + a := by simp [Nat.pair, hab]
         sep_step -- if a < b
         sep_step -- r := b * b + a
         subst r
         sep_step with hcr -- if cap < r
-        · have hnot : ¬ Nat.pair a b ≤ cap := by rw [hp_eq]; omega
+        · have hnot : ¬ Nat.pair a b ≤ cap := by rw [hp_eq]; wr_omega
           sep_step -- return cap + 1
-          unfold prPairCapCost; omega
+          unfold prPairCapCost; wr_omega
         · sep_step -- skip else
-          have hle : Nat.pair a b ≤ cap := by rw [hp_eq]; omega
+          have hle : Nat.pair a b ≤ cap := by rw [hp_eq]; wr_omega
           sep_step -- return r
-          unfold prPairCapCost; omega
+          unfold prPairCapCost; wr_omega
   · sep_step -- m := a
     sep_step with ha0 -- if 0 < a
-    · have ha_pos : 0 < a := by omega
-      have hdiv_w : cap / a < 2 ^ w := by have := Nat.div_le_self cap a; omega
+    · have ha_pos : 0 < a := by wr_omega
+      have hdiv_w : cap / a < 2 ^ w := by have := Nat.div_le_self cap a; wr_omega
       sep_step; sep_step -- q := cap / a
       sep_step with hqa -- if q < a
       · have hgt : cap < a * a := (Nat.div_lt_iff_lt_mul ha_pos).mp hqa
         have hp_gt : ¬ Nat.pair a b ≤ cap := by
-          simp only [Nat.pair, show ¬ a < b by omega, ↓reduceIte]; omega
+          simp only [Nat.pair, show ¬ a < b by wr_omega, ↓reduceIte]; wr_omega
         sep_step -- return cap + 1
-        unfold prPairCapCost; omega
+        unfold prPairCapCost; wr_omega
       · sep_step -- skip else
-        have hle_sq : a * a ≤ cap := (Nat.le_div_iff_mul_le ha_pos).mp (by omega)
+        have hle_sq : a * a ≤ cap := (Nat.le_div_iff_mul_le ha_pos).mp (by wr_omega)
         have hp_eq : Nat.pair a b = a * a + a + b := by
-          simp [Nat.pair, show ¬ a < b by omega]
+          simp [Nat.pair, show ¬ a < b by wr_omega]
         sep_step -- if a < b
         sep_step -- r := a * a + a + b
         subst r
         sep_step with hcr -- if cap < r
-        · have hnot : ¬ Nat.pair a b ≤ cap := by rw [hp_eq]; omega
+        · have hnot : ¬ Nat.pair a b ≤ cap := by rw [hp_eq]; wr_omega
           sep_step -- return cap + 1
-          unfold prPairCapCost; omega
+          unfold prPairCapCost; wr_omega
         · sep_step -- skip else
-          have hle : Nat.pair a b ≤ cap := by rw [hp_eq]; omega
+          have hle : Nat.pair a b ≤ cap := by rw [hp_eq]; wr_omega
           sep_step -- return r
-          unfold prPairCapCost; omega
+          unfold prPairCapCost; wr_omega
     · sep_step -- skip else (a = 0, b = 0)
-      have ha_eq : a = 0 := by omega
-      have hb_eq : b = 0 := by omega
+      have ha_eq : a = 0 := by wr_omega
+      have hb_eq : b = 0 := by wr_omega
       subst ha_eq; subst hb_eq
       sep_step -- if 0 < 0
       sep_step -- r := 0 * 0 + 0 + 0
       sep_step -- if cap < 0
       sep_step -- skip else
       sep_step -- return 0
-      unfold prPairCapCost; omega
+      unfold prPairCapCost; wr_omega
 
 /-- Cantor unpairing into `outPtr[0..1]`. -/
 wram_def prUnpair (sqrtP : ℕ) (n, outPtr) {
@@ -431,7 +431,7 @@ theorem prUnpair_meets {w : ℕ} {prog : Program} {f sqrtP : ℕ}
   sep_step from n -- s := sqrtP(n)
   have hsq : Nat.sqrt n * Nat.sqrt n ≤ n := Nat.sqrt_le n
   have hs_le : Nat.sqrt n ≤ n := Nat.sqrt_le_self n
-  have hrem_w : n - Nat.sqrt n * Nat.sqrt n < 2 ^ w := by omega
+  have hrem_w : n - Nat.sqrt n * Nat.sqrt n < 2 ^ w := by wr_omega
   sep_step -- rem := n - s * s
   subst rem
   sep_step with hlt -- if rem < s
@@ -443,7 +443,7 @@ theorem prUnpair_meets {w : ℕ} {prog : Program} {f sqrtP : ℕ}
         [(Nat.unpair n).1, (Nat.unpair n).2] := by simp [hunp]
     sep_apply (congrArg (Assn.list outPtr) hl)
     sep_step -- return 0
-    · unfold prUnpairCost; push_cast; omega
+    · unfold prUnpairCost; push_cast; wr_omega
   · have hunp : Nat.unpair n = (Nat.sqrt n, n - Nat.sqrt n * Nat.sqrt n - Nat.sqrt n) := by
       simp [Nat.unpair, hlt]
     sep_step; sep_step -- mem[outPtr] := s
@@ -452,7 +452,7 @@ theorem prUnpair_meets {w : ℕ} {prog : Program} {f sqrtP : ℕ}
         [(Nat.unpair n).1, (Nat.unpair n).2] := by simp [hunp]
     sep_apply (congrArg (Assn.list outPtr) hl)
     sep_step -- return 0
-    · unfold prUnpairCost; push_cast; omega
+    · unfold prUnpairCost; push_cast; wr_omega
 
 /-! ## Section 3: Single-step procedures `prStep0` and `prStep1` -/
 
@@ -772,12 +772,12 @@ private lemma stackRep_push2_top {fr : EvalFrame} {rest : List EvalFrame} {cap :
     let S1 := (S.set (base + 2) ph').set (base + 3) sv'
     let S2 := (((S1.set (base + 4) fr1.1).set (base + 5) fr1.2.1).set (base + 6) fr1.2.2.1).set (base + 7) fr1.2.2.2
     StackRep (fr1 :: (fr.1, fr.2.1, ph', sv') :: rest) cap S2 := by
-  have h1 := stackRep_set2_top h ph' sv' (by omega)
-  have h2 := stackRep_push h1 fr1 (by simp; omega)
-  simpa only [List.length_cons, show 4 * (rest.length + 1) = 4 * rest.length + 4 by omega,
-    show 4 * rest.length + 4 + 1 = 4 * rest.length + 5 by omega,
-    show 4 * rest.length + 4 + 2 = 4 * rest.length + 6 by omega,
-    show 4 * rest.length + 4 + 3 = 4 * rest.length + 7 by omega] using h2
+  have h1 := stackRep_set2_top h ph' sv' (by wr_omega)
+  have h2 := stackRep_push h1 fr1 (by simp; wr_omega)
+  simpa only [List.length_cons, show 4 * (rest.length + 1) = 4 * rest.length + 4 by wr_omega,
+    show 4 * rest.length + 4 + 1 = 4 * rest.length + 5 by wr_omega,
+    show 4 * rest.length + 4 + 2 = 4 * rest.length + 6 by wr_omega,
+    show 4 * rest.length + 4 + 3 = 4 * rest.length + 7 by wr_omega] using h2
 
 private lemma stackRep_fail {stk : List EvalFrame} {cap : ℕ} {S : List ℕ} (h : StackRep stk cap S) :
     StackRep failState.stack cap S :=
@@ -785,8 +785,8 @@ private lemma stackRep_fail {stk : List EvalFrame} {cap : ℕ} {S : List ℕ} (h
 
 private lemma prUnpairCost_mono {a b : ℕ} (h : a ≤ b) : prUnpairCost a ≤ prUnpairCost b := by
   unfold prUnpairCost prSqrtCost
-  have := Nat.log_mono_right (b := 2) (show a + 2 ≤ b + 2 by omega)
-  omega
+  have := Nat.log_mono_right (b := 2) (show a + 2 ≤ b + 2 by wr_omega)
+  wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
@@ -796,7 +796,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
     Meets w prog f ((prStepSpec w 0).withCost fun x _ => prStepCost x.2.1) := by
   sep_enter ⟨tbl, cap, st, S, u0, u1⟩ with hmd htv hbd hS htblW hstW hmW hcapW
   have hsp_le : st.stack.length ≤ cap := hbd.2.2.1
-  have hsp_w : st.stack.length < 2 ^ w := by omega
+  have hsp_w : st.stack.length < 2 ^ w := by wr_omega
   sep_step -- sp := mem[mPtr + 2]
   subst sp
   sep_step with hsp0 -- if sp == 0
@@ -809,7 +809,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
     have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hstep]; exact stackRep_fail hS
     sep_apply (congrArg (Assn.list mPtr) hm_upd)
     sep_step -- return 0
-    · unfold prStepCost; push_cast; omega
+    · unfold prStepCost; push_cast; wr_omega
   · sep_step -- skip else
     cases hstk : st.stack with
     | nil => simp [hstk] at hsp0
@@ -818,7 +818,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
         have hSlen : S.length = 4 * cap := hS.1
         have hfr_bd : FrameBounded tbl cap fr := hbd.2.2.2.2 fr (by rw [hstk]; simp)
         have htop := stackRep_top_getElem hS hsp_le
-        have hbase_w : 4 * rest.length + 4 ≤ 4 * cap := by simp at hsp_le; omega
+        have hbase_w : 4 * rest.length + 4 ≤ 4 * cap := by simp at hsp_le; wr_omega
         have htIdx_lt : 3 * fr.1 + 2 < tbl.length := hfr_bd.1
         have harg_le : fr.2.1 ≤ cap := hfr_bd.2.1
         have hstep_eq : stepEval tbl cap st = stepMode0 tbl cap fr rest := by
@@ -835,7 +835,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
         subst tIdx
         sep_step -- tag
         subst tag
-        have htag_eq : tbl[3 * fr.1]'(by omega) = tbl.getD (3 * fr.1) 0 := list_getElem_of_getD _
+        have htag_eq : tbl[3 * fr.1]'(by wr_omega) = tbl.getD (3 * fr.1) 0 := list_getElem_of_getD _
         -- Case tag == 0
         sep_step with ht0_raw
         · have ht0 : tbl.getD (3 * fr.1) 0 = 0 := by rw [← htag_eq]; exact ht0_raw
@@ -847,14 +847,14 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hSp : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_pop hS
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · unfold prStepCost; push_cast; omega
+          · unfold prStepCost; push_cast; wr_omega
         sep_step -- skip else
         -- Case tag == 1
         sep_step with ht1_raw
         · have ht1 : tbl.getD (3 * fr.1) 0 = 1 := by rw [← htag_eq]; exact ht1_raw
           sep_step -- assoc
           sep_step with h1_raw -- if arg + 1 < cap + 1
-          · have hle : fr.2.1 + 1 ≤ cap := by omega
+          · have hle : fr.2.1 + 1 ≤ cap := by wr_omega
             have hsm : stepEval tbl cap st = ⟨1, fr.2.1 + 1, rest⟩ := by rw [hstep_eq, stepMode0, ht1]; simp [hle]
             sep_step; sep_step; sep_step; sep_step; sep_step
             have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 1).set 1 (fr.2.1 + 1)).set 2 rest.length =
@@ -863,8 +863,8 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSp : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_pop hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
-          · have hgt : ¬ fr.2.1 + 1 ≤ cap := by omega
+            · unfold prStepCost; push_cast; wr_omega
+          · have hgt : ¬ fr.2.1 + 1 ≤ cap := by wr_omega
             have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode0, ht1]; simp [hgt]
             sep_step; sep_step; sep_step; sep_step; sep_step
             have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -873,7 +873,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
+            · unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 2
         sep_step with ht2_raw
@@ -888,7 +888,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hSp : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_pop hS
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 3
         sep_step with ht3_raw
@@ -903,15 +903,15 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hSp : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_pop hS
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 4
         sep_step with ht4_raw
         · have ht4 : tbl.getD (3 * fr.1) 0 = 4 := by rw [← htag_eq]; exact ht4_raw
           sep_step -- assoc
           sep_step with hsp_raw
-          · have hsp2 : rest.length + 2 ≤ cap := by omega
-            have hc1_eq : tbl[3 * fr.1 + 1]'(by omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
+          · have hsp2 : rest.length + 2 ≤ cap := by wr_omega
+            have hc1_eq : tbl[3 * fr.1 + 1]'(by wr_omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
             have hsm : stepEval tbl cap st =
                 ⟨0, 0, (tbl.getD (3 * fr.1 + 1) 0, fr.2.1, 0, 0) :: (fr.1, fr.2.1, 1, 0) :: rest⟩ := by
               rw [hstep_eq, stepMode0, ht4]; simp [hsp2]
@@ -927,8 +927,8 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             simp only [hc1_eq] at *
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
-          · have hsp2 : ¬ rest.length + 2 ≤ cap := by omega
+            · unfold prStepCost; push_cast; wr_omega
+          · have hsp2 : ¬ rest.length + 2 ≤ cap := by wr_omega
             have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode0, ht4]; simp [hsp2]
             sep_step; sep_step; sep_step; sep_step; sep_step
             have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -937,15 +937,15 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
+            · unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 5
         sep_step with ht5_raw
         · have ht5 : tbl.getD (3 * fr.1) 0 = 5 := by rw [← htag_eq]; exact ht5_raw
           sep_step -- assoc
           sep_step with hsp_raw
-          · have hsp2 : rest.length + 2 ≤ cap := by omega
-            have hc2_eq : tbl[3 * fr.1 + 2]'(by omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
+          · have hsp2 : rest.length + 2 ≤ cap := by wr_omega
+            have hc2_eq : tbl[3 * fr.1 + 2]'(by wr_omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
             have hsm : stepEval tbl cap st =
                 ⟨0, 0, (tbl.getD (3 * fr.1 + 2) 0, fr.2.1, 0, 0) :: (fr.1, fr.2.1, 1, 0) :: rest⟩ := by
               rw [hstep_eq, stepMode0, ht5]; simp [hsp2]
@@ -961,8 +961,8 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             simp only [hc2_eq] at *
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
-          · have hsp2 : ¬ rest.length + 2 ≤ cap := by omega
+            · unfold prStepCost; push_cast; wr_omega
+          · have hsp2 : ¬ rest.length + 2 ≤ cap := by wr_omega
             have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode0, ht5]; simp [hsp2]
             sep_step; sep_step; sep_step; sep_step; sep_step
             have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -971,7 +971,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · unfold prStepCost; push_cast; omega
+            · unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 6
         sep_step with ht6_raw
@@ -985,14 +985,14 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hp2_le : (Nat.unpair fr.2.1).2 ≤ cap := le_trans (Nat.unpair_right_le _) harg_le
           sep_step -- assoc
           sep_step with hp20
-          · have hc1_eq : tbl[3 * fr.1 + 1]'(by omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
+          · have hc1_eq : tbl[3 * fr.1 + 1]'(by wr_omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
             have hsm : stepEval tbl cap st =
                 ⟨0, 0, (tbl.getD (3 * fr.1 + 1) 0, (Nat.unpair fr.2.1).1, 0, 0) :: rest⟩ := by
               rw [hstep_eq, stepMode0, ht6]; simp [hp20]
             sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
             sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
             have hS' := stackRep_set4_top hS (tbl.getD (3 * fr.1 + 1) 0, (Nat.unpair fr.2.1).1, 0, 0)
-              (by simp at hsp_le; omega)
+              (by simp at hsp_le; wr_omega)
             rw [show (tbl.getD (3 * fr.1 + 1) 0, (Nat.unpair fr.2.1).1, 0, 0) :: rest =
                 (stepEval tbl cap st).stack by rw [hsm]] at hS'
             have hm_upd : ([st.mode, st.retVal, rest.length + 1].set 0 0).set 1 0 =
@@ -1001,15 +1001,15 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             simp only [hc1_eq] at *
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
           · sep_step -- assoc
             sep_step from ((Nat.unpair fr.2.1).1, (Nat.unpair fr.2.1).2 - 1, cap)
             subst argP
             sep_step with hsp_raw
-            · have hsp2 : rest.length + 2 ≤ cap := by omega
+            · have hsp2 : rest.length + 2 ≤ cap := by wr_omega
               sep_step with hargP_raw
               · have hpair_le : Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 - 1) ≤ cap := by
-                  split_ifs at hargP_raw <;> omega
+                  split_ifs at hargP_raw <;> wr_omega
                 have hargP_eq : (if Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 - 1) ≤ cap
                     then Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 - 1) else cap + 1) =
                     Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 - 1) := ite_eq_left hpair_le
@@ -1030,9 +1030,9 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
                 simp only [hargP_eq] at *
                 sep_apply (congrArg (Assn.list mPtr) hm_upd)
                 sep_step
-                · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+                · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
               · have hpair_gt : ¬ Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 - 1) ≤ cap := by
-                  split_ifs at hargP_raw <;> omega
+                  split_ifs at hargP_raw <;> wr_omega
                 have hsm : stepEval tbl cap st = failState := by
                   rw [hstep_eq, stepMode0, ht6]; simp [hp20, hpair_gt]
                 sep_step; sep_step; sep_step; sep_step; sep_step
@@ -1042,8 +1042,8 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
                 have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
                 sep_apply (congrArg (Assn.list mPtr) hm_upd)
                 sep_step
-                · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
-            · have hsp2 : ¬ rest.length + 2 ≤ cap := by omega
+                · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
+            · have hsp2 : ¬ rest.length + 2 ≤ cap := by wr_omega
               have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode0, ht6]; simp [hp20, hsp2]
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1052,13 +1052,13 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
         sep_step
         have ht7 : tbl.getD (3 * fr.1) 0 = 7 := by
-          have := (htv fr.1 htIdx_lt).2.2; rw [← htag_eq]; omega
+          have := (htv fr.1 htIdx_lt).2.2; rw [← htag_eq]; wr_omega
         sep_step with hsp_raw
-        · have hsp2 : rest.length + 2 ≤ cap := by omega
-          have hc1_eq : tbl[3 * fr.1 + 1]'(by omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
+        · have hsp2 : rest.length + 2 ≤ cap := by wr_omega
+          have hc1_eq : tbl[3 * fr.1 + 1]'(by wr_omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
           have hsm : stepEval tbl cap st =
               ⟨0, 0, (tbl.getD (3 * fr.1 + 1) 0, fr.2.1, 0, 0) :: (fr.1, fr.2.1, 1, 0) :: rest⟩ := by
             rw [hstep_eq, stepMode0, ht7]; simp [hsp2]
@@ -1074,8 +1074,8 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           simp only [hc1_eq] at *
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · unfold prStepCost; push_cast; omega
-        · have hsp2 : ¬ rest.length + 2 ≤ cap := by omega
+          · unfold prStepCost; push_cast; wr_omega
+        · have hsp2 : ¬ rest.length + 2 ≤ cap := by wr_omega
           have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode0, ht7]; simp [hsp2]
           sep_step; sep_step; sep_step; sep_step; sep_step
           have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1084,7 +1084,7 @@ theorem prStep0_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · unfold prStepCost; push_cast; omega
+          · unfold prStepCost; push_cast; wr_omega
 
 set_option maxHeartbeats 1600000 in
 theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
@@ -1109,7 +1109,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
     have hSnil : StackRep (stepEval tbl cap st).stack cap S := by rw [hstep]; exact stackRep_nil cap S hS.1
     sep_apply (congrArg (Assn.list mPtr) hm_upd)
     sep_step
-    · unfold prStepCost; push_cast; omega
+    · unfold prStepCost; push_cast; wr_omega
   · sep_step -- skip else
     cases hstk : st.stack with
     | nil => simp [hstk] at hsp0
@@ -1118,7 +1118,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
         have hSlen : S.length = 4 * cap := hS.1
         have hfr_bd : FrameBounded tbl cap fr := hbd.2.2.2.2 fr (by rw [hstk]; simp)
         have htop := stackRep_top_getElem hS hsp_le
-        have hbase_w : 4 * rest.length + 4 ≤ 4 * cap := by simp at hsp_le; omega
+        have hbase_w : 4 * rest.length + 4 ≤ 4 * cap := by simp at hsp_le; wr_omega
         have htIdx_lt : 3 * fr.1 + 2 < tbl.length := hfr_bd.1
         have harg_le : fr.2.1 ≤ cap := hfr_bd.2.1
         have hsaved_le : fr.2.2.2 ≤ cap := hfr_bd.2.2
@@ -1129,15 +1129,15 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
         sep_step; subst node; sep_step; subst arg; sep_step; subst phase; sep_step; subst saved
         simp only [htop.1, htop.2.1, htop.2.2.1, htop.2.2.2] at *
         sep_step; subst tIdx; sep_step; subst tag
-        have htag_eq : tbl[3 * fr.1]'(by omega) = tbl.getD (3 * fr.1) 0 := list_getElem_of_getD _
+        have htag_eq : tbl[3 * fr.1]'(by wr_omega) = tbl.getD (3 * fr.1) 0 := list_getElem_of_getD _
         -- Case tag == 4
         sep_step with ht4_raw
         · have ht4 : tbl.getD (3 * fr.1) 0 = 4 := by rw [← htag_eq]; exact ht4_raw
           sep_step -- assoc
           sep_step with hph1
           · sep_step with hsp_raw
-            · have hsp2 : rest.length + 2 ≤ cap := by omega
-              have hc2_eq : tbl[3 * fr.1 + 2]'(by omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
+            · have hsp2 : rest.length + 2 ≤ cap := by wr_omega
+              have hc2_eq : tbl[3 * fr.1 + 2]'(by wr_omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
               have hsm : stepEval tbl cap st =
                   ⟨0, 0, (tbl.getD (3 * fr.1 + 2) 0, fr.2.1, 0, 0) :: (fr.1, fr.2.1, 2, st.retVal) :: rest⟩ := by
                 rw [hstep_eq, stepMode1, ht4]; simp [hph1, hsp2]
@@ -1153,8 +1153,8 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               simp only [hc2_eq] at *
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · unfold prStepCost; push_cast; omega
-            · have hsp2 : ¬ rest.length + 2 ≤ cap := by omega
+              · unfold prStepCost; push_cast; wr_omega
+            · have hsp2 : ¬ rest.length + 2 ≤ cap := by wr_omega
               have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode1, ht4]; simp [hph1, hsp2]
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1163,12 +1163,12 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · unfold prStepCost; push_cast; omega
+              · unfold prStepCost; push_cast; wr_omega
           · sep_step -- assoc
             sep_step from (fr.2.2.2, st.retVal, cap)
             subst r
             sep_step with hr_raw
-            · have hle : Nat.pair fr.2.2.2 st.retVal ≤ cap := by split_ifs at hr_raw <;> omega
+            · have hle : Nat.pair fr.2.2.2 st.retVal ≤ cap := by split_ifs at hr_raw <;> wr_omega
               have hr_eq : (if Nat.pair fr.2.2.2 st.retVal ≤ cap then Nat.pair fr.2.2.2 st.retVal else cap + 1) =
                   Nat.pair fr.2.2.2 st.retVal := ite_eq_left hle
               have hsm : stepEval tbl cap st = ⟨1, Nat.pair fr.2.2.2 st.retVal, rest⟩ := by
@@ -1181,8 +1181,8 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               simp only [hr_eq] at *
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · unfold prStepCost; push_cast; omega
-            · have hgt : ¬ Nat.pair fr.2.2.2 st.retVal ≤ cap := by split_ifs at hr_raw <;> omega
+              · unfold prStepCost; push_cast; wr_omega
+            · have hgt : ¬ Nat.pair fr.2.2.2 st.retVal ≤ cap := by split_ifs at hr_raw <;> wr_omega
               have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode1, ht4]; simp [hph1, hgt]
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1191,18 +1191,18 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · unfold prStepCost; push_cast; omega
+              · unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 5
         sep_step with ht5_raw
         · have ht5 : tbl.getD (3 * fr.1) 0 = 5 := by rw [← htag_eq]; exact ht5_raw
-          have hc1_eq : tbl[3 * fr.1 + 1]'(by omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
+          have hc1_eq : tbl[3 * fr.1 + 1]'(by wr_omega) = tbl.getD (3 * fr.1 + 1) 0 := list_getElem_of_getD _
           have hsm : stepEval tbl cap st =
               ⟨0, 0, (tbl.getD (3 * fr.1 + 1) 0, st.retVal, 0, 0) :: rest⟩ := by
             rw [hstep_eq, stepMode1, ht5]; rfl
           sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
           sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-          have hS' := stackRep_set4_top hS (tbl.getD (3 * fr.1 + 1) 0, st.retVal, 0, 0) (by simp at hsp_le; omega)
+          have hS' := stackRep_set4_top hS (tbl.getD (3 * fr.1 + 1) 0, st.retVal, 0, 0) (by simp at hsp_le; wr_omega)
           rw [show (tbl.getD (3 * fr.1 + 1) 0, st.retVal, 0, 0) :: rest =
               (stepEval tbl cap st).stack by rw [hsm]] at hS'
           have hm_upd : ([st.mode, st.retVal, rest.length + 1].set 0 0).set 1 0 =
@@ -1211,7 +1211,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           simp only [hc1_eq] at *
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · unfold prStepCost; push_cast; omega
+          · unfold prStepCost; push_cast; wr_omega
         sep_step
         -- Case tag == 6
         sep_step with ht6_raw
@@ -1229,7 +1229,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           sep_step -- assoc
           sep_step with hq1_raw
           · have hq1_le : Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal ≤ cap := by
-              split_ifs at hq1_raw <;> omega
+              split_ifs at hq1_raw <;> wr_omega
             have hq1_eq : (if Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal ≤ cap
                 then Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal else cap + 1) =
                 Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal := ite_eq_left hq1_le
@@ -1239,11 +1239,11 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             subst q2
             sep_step with hq2_raw
             · have hq2_le : Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal) ≤ cap := by
-                split_ifs at hq2_raw <;> omega
+                split_ifs at hq2_raw <;> wr_omega
               have hq2_eq : (if Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal) ≤ cap
                   then Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal) else cap + 1) =
                   Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal) := ite_eq_left hq2_le
-              have hc2_eq : tbl[3 * fr.1 + 2]'(by omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
+              have hc2_eq : tbl[3 * fr.1 + 2]'(by wr_omega) = tbl.getD (3 * fr.1 + 2) 0 := list_getElem_of_getD _
               have hsm : stepEval tbl cap st =
                   ⟨0, 0, (tbl.getD (3 * fr.1 + 2) 0,
                     Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal), 0, 0) :: rest⟩ := by
@@ -1253,7 +1253,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hS' := stackRep_set4_top hS
                 (tbl.getD (3 * fr.1 + 2) 0,
                   Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal), 0, 0)
-                (by simp at hsp_le; omega)
+                (by simp at hsp_le; wr_omega)
               rw [show (tbl.getD (3 * fr.1 + 2) 0,
                   Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal), 0, 0) :: rest =
                   (stepEval tbl cap st).stack by rw [hsm]] at hS'
@@ -1263,9 +1263,9 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               simp only [hq2_eq, hc2_eq] at *
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
             · have hq2_gt : ¬ Nat.pair (Nat.unpair fr.2.1).1 (Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal) ≤ cap := by
-                split_ifs at hq2_raw <;> omega
+                split_ifs at hq2_raw <;> wr_omega
               have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode1, ht6]; simp [hq2_gt]
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1274,9 +1274,9 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
           · have hq1_gt : ¬ Nat.pair ((Nat.unpair fr.2.1).2 - 1) st.retVal ≤ cap := by
-              split_ifs at hq1_raw <;> omega
+              split_ifs at hq1_raw <;> wr_omega
             have hsm : stepEval tbl cap st = failState := by rw [hstep_eq, stepMode1, ht6]; simp [hq1_gt]
             sep_step; sep_step; sep_step; sep_step; sep_step
             have hm_upd : (([st.mode, st.retVal, rest.length + 1].set 0 3).set 1 0).set 2 0 =
@@ -1285,17 +1285,17 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
         sep_step
         have hne456 : tbl.getD (3 * fr.1) 0 ≠ 4 ∧ tbl.getD (3 * fr.1) 0 ≠ 5 ∧ tbl.getD (3 * fr.1) 0 ≠ 6 := by
-          rw [← htag_eq]; omega
+          rw [← htag_eq]; wr_omega
         have hsm_other : stepMode1 tbl cap st.retVal fr rest =
             let p := Nat.unpair fr.2.1
             if st.retVal = 0 then ⟨1, p.2, rest⟩
             else if p.2 + 1 ≤ cap ∧ Nat.pair p.1 (p.2 + 1) ≤ cap then
               ⟨0, 0, (fr.1, Nat.pair p.1 (p.2 + 1), 0, 0) :: rest⟩
             else failState := by
-          unfold stepMode1; dsimp only; split <;> first | omega | rfl
+          unfold stepMode1; dsimp only; split <;> first | wr_omega | rfl
         sep_step from (fr.2.1, u0, u1)
         sep_step; sep_step
         simp only [List.getElem_cons_zero, List.getElem_cons_succ] at *
@@ -1311,15 +1311,15 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
           have hSp : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_pop hS
           sep_apply (congrArg (Assn.list mPtr) hm_upd)
           sep_step
-          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+          · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
         · sep_step with hm1_raw
-          · have hm1_le : (Nat.unpair fr.2.1).2 + 1 ≤ cap := by omega
+          · have hm1_le : (Nat.unpair fr.2.1).2 + 1 ≤ cap := by wr_omega
             sep_step -- assoc
             sep_step from ((Nat.unpair fr.2.1).1, (Nat.unpair fr.2.1).2 + 1, cap)
             subst np
             sep_step with hnp_raw
             · have hnp_le : Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1) ≤ cap := by
-                split_ifs at hnp_raw <;> omega
+                split_ifs at hnp_raw <;> wr_omega
               have hnp_eq : (if Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1) ≤ cap
                   then Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1) else cap + 1) =
                   Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1) := ite_eq_left hnp_le
@@ -1330,7 +1330,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               sep_step; sep_step; sep_step; sep_step; sep_step
               have hS' := stackRep_set4_top hS
                 (fr.1, Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1), 0, 0)
-                (by simp at hsp_le; omega)
+                (by simp at hsp_le; wr_omega)
               rw [show (fr.1, Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1), 0, 0) :: rest =
                   (stepEval tbl cap st).stack by rw [hsm]] at hS'
               have hm_upd : ([st.mode, st.retVal, rest.length + 1].set 0 0).set 1 0 =
@@ -1339,9 +1339,9 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               simp only [hnp_eq] at *
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
             · have hnp_gt : ¬ Nat.pair (Nat.unpair fr.2.1).1 ((Nat.unpair fr.2.1).2 + 1) ≤ cap := by
-                split_ifs at hnp_raw <;> omega
+                split_ifs at hnp_raw <;> wr_omega
               have hsm : stepEval tbl cap st = failState := by
                 rw [hstep_eq, hsm_other]; simp [hrv0, hnp_gt]
               sep_step; sep_step; sep_step; sep_step; sep_step
@@ -1351,8 +1351,8 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
               have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
               sep_apply (congrArg (Assn.list mPtr) hm_upd)
               sep_step
-              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
-          · have hm1_gt : ¬ (Nat.unpair fr.2.1).2 + 1 ≤ cap := by omega
+              · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
+          · have hm1_gt : ¬ (Nat.unpair fr.2.1).2 + 1 ≤ cap := by wr_omega
             have hsm : stepEval tbl cap st = failState := by
               rw [hstep_eq, hsm_other]; simp [hrv0, hm1_gt]
             sep_step; sep_step; sep_step; sep_step; sep_step
@@ -1362,7 +1362,7 @@ theorem prStep1_meets {w : ℕ} {prog : Program} {f pairP unpairP : ℕ}
             have hSf : StackRep (stepEval tbl cap st).stack cap S := by rw [hsm]; exact stackRep_fail hS
             sep_apply (congrArg (Assn.list mPtr) hm_upd)
             sep_step
-            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; omega
+            · have := prUnpairCost_mono harg_le; unfold prStepCost; push_cast; wr_omega
 
 /-! ## Section 4: Capped runner `prRunCapped` and doubling runner `prRunDoubling` -/
 
@@ -1448,13 +1448,13 @@ theorem prRunCapped_meets {w : ℕ} {prog : Program} {f step0P step1P : ℕ}
     have hret : (0 = 1 ∧ runCode tbl 0 x = some 0) ∨ (0 = 0 ∧ runCode tbl 0 x = Option.none) :=
       Or.inr ⟨rfl, hnone⟩
     sep_step -- return 0
-    · simp only [prRunCappedCost, Nat.zero_add, Nat.one_mul]; push_cast; omega
+    · simp only [prRunCappedCost, Nat.zero_add, Nat.one_mul]; push_cast; wr_omega
   sep_step -- skip else (cap >= 1)
-  have hcap1 : 1 ≤ cap := by omega
+  have hcap1 : 1 ≤ cap := by wr_omega
   sep_step with hcx -- if cap < x
   · have hnone : runCode tbl cap x = Option.none := by
       have hinit : initEvalState cap x = failState := by
-        simp [initEvalState, show ¬ x ≤ cap by omega]
+        simp [initEvalState, show ¬ x ≤ cap by wr_omega]
       rw [runCode, hinit, iterate_stepEval_fail]; simp [failState]
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     have hm_upd : (([m0, m1, m2].set 0 3).set 1 0).set 2 0 = [3, 0, 0] := by simp
@@ -1462,19 +1462,19 @@ theorem prRunCapped_meets {w : ℕ} {prog : Program} {f step0P step1P : ℕ}
     have hret : (0 = 1 ∧ runCode tbl cap x = some 0) ∨ (0 = 0 ∧ runCode tbl cap x = Option.none) :=
       Or.inr ⟨rfl, hnone⟩
     sep_step -- return 0
-    · unfold prRunCappedCost; push_cast; nlinarith
+    · unfold prRunCappedCost; push_cast; wr_nlinarith
   sep_step -- skip else (x <= cap)
-  have hx_le : x ≤ cap := by omega
+  have hx_le : x ≤ cap := by wr_omega
   have hinit_eq : initEvalState cap x = ⟨0, 0, [(0, x, 0, 0)]⟩ := by
     simp [initEvalState, hx_le, hcap1]
   have hinit_bd : StateBounded tbl cap (initEvalState cap x) := by
     rw [hinit_eq]; dsimp only [StateBounded]
-    refine ⟨by omega, Nat.zero_le _, by simp [hcap1], fun _ => List.cons_ne_nil _ _, ?_⟩
+    refine ⟨by wr_omega, Nat.zero_le _, by simp [hcap1], fun _ => List.cons_ne_nil _ _, ?_⟩
     intro f hf; simp at hf; subst hf
-    exact ⟨by omega, hx_le, Nat.zero_le _⟩
+    exact ⟨by wr_omega, hx_le, Nat.zero_le _⟩
   sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
-  set Sinit := (((S.set 0 0).set 1 x).set 2 0).set 3 0
+  wr_set Sinit := (((S.set 0 0).set 1 x).set 2 0).set 3 0
   have hSinit : StackRep (initEvalState cap x).stack cap Sinit := by
     rw [hinit_eq]
     exact stackRep_push (stackRep_nil cap S hSlen) (0, x, 0, 0) (by simp [hcap1])
@@ -1498,8 +1498,8 @@ theorem prRunCapped_meets {w : ℕ} {prog : Program} {f step0P step1P : ℕ}
     (fun stLoop => cap - stLoop.1)
     from (0, 0, 0, Sinit, u0, u1)
     with ⟨i, md_, z_, Si, u0i, u1i⟩
-  · have hi_lt : i < cap := by omega
-    set sti := (stepEval tbl cap)^[i] (initEvalState cap x)
+  · have hi_lt : i < cap := by wr_omega
+    wr_set sti := (stepEval tbl cap)^[i] (initEvalState cap x)
     have hbd_i : StateBounded tbl cap sti := iterate_stepEval_bounded htv hinit_bd i
     sep_step -- md := mem[mPtr]
     subst md
@@ -1527,9 +1527,9 @@ theorem prRunCapped_meets {w : ℕ} {prog : Program} {f step0P step1P : ℕ}
         sep_step -- skip else
         sep_step -- i := i + 1
         · rw [← hsucc]; assumption
-  · have hi_eq : i = cap := by omega
+  · have hi_eq : i = cap := by wr_omega
     subst i
-    set stf := (stepEval tbl cap)^[cap] (initEvalState cap x)
+    wr_set stf := (stepEval tbl cap)^[cap] (initEvalState cap x)
     have hSilen : Si.length = 4 * cap := (by assumption : StackRep stf.stack cap Si).1
     sep_step -- md := mem[mPtr]
     subst md
@@ -1543,7 +1543,7 @@ theorem prRunCapped_meets {w : ℕ} {prog : Program} {f step0P step1P : ℕ}
           (0 = 0 ∧ runCode tbl cap x = Option.none) := Or.inr ⟨rfl, hrun⟩
       sep_step -- skip else
       sep_step -- return 0
-  · unfold prRunCappedCost; push_cast; nlinarith
+  · unfold prRunCappedCost; push_cast; wr_nlinarith
 
 /-- Exponential-doubling runner for any total compiled code table `tbl`. -/
 wram_def prRunDoubling (cappedP : ℕ) (tblPtr, x, hp) {
@@ -1574,8 +1574,8 @@ private lemma prRunCappedCost_mono {a b : ℕ} (h : a ≤ b) : prRunCappedCost a
   have h1 := prUnpairCost_mono h
   have h2 : (a + 1) * (prUnpairCost a + 2 * prPairCapCost + 350 + 80) ≤
       (b + 1) * (prUnpairCost b + 2 * prPairCapCost + 350 + 80) :=
-    Nat.mul_le_mul (by omega) (by omega)
-  nlinarith
+    Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  wr_nlinarith
 
 /-- Specification of `prRunDoubling` for a total code `c` computing `f : ℕ → ℕ`. -/
 def prRunDoublingSpec (w : ℕ) (c : Code) {f : ℕ → ℕ} (hcf : ∀ n, c.eval n = Part.some (f n)) :
@@ -1601,9 +1601,9 @@ def prRunDoublingSpec (w : ℕ) (c : Code) {f : ℕ → ℕ} (hcf : ∀ n, c.eva
 private lemma free_split_1_3_2 (hp n : ℕ) :
     Assn.free hp (6 + n) =
       (hp ↦ 0) * Assn.list (hp + 1) [0, 0, 0] * Assn.list (hp + 4) [0, 0] * Assn.free (hp + 6) n := by
-  rw [show 6 + n = (3 + (2 + n)) + 1 by omega, Assn.free_succ,
-    Assn.free_add, show hp + 1 + 3 = hp + 4 by omega,
-    Assn.free_add, show hp + 4 + 2 = hp + 6 by omega]
+  rw [show 6 + n = (3 + (2 + n)) + 1 by wr_omega, Assn.free_succ,
+    Assn.free_add, show hp + 1 + 3 = hp + 4 by wr_omega,
+    Assn.free_add, show hp + 4 + 2 = hp + 6 by wr_omega]
   simp only [List.replicate_succ, List.replicate_zero, mul_assoc]
 
 set_option maxHeartbeats 1200000 in
@@ -1614,8 +1614,8 @@ theorem prRunDoubling_meets {w : ℕ} {prog : Program} {fP cappedP : ℕ}
     Meets w prog fP ((prRunDoublingSpec w c hcf).withCost fun x _ =>
       prDoublingCost (codeCap c (fun n => ⟨f n, by rw [hcf]; exact Part.mem_some _⟩) x.1)) := by
   sep_enter ⟨x, r⟩ with htblW hhpW hKW
-  set htot : ∀ n, ∃ v, v ∈ c.eval n := fun n => ⟨f n, by rw [hcf]; exact Part.mem_some _⟩
-  set K := codeCap c htot x
+  wr_set htot : ∀ n, ∃ v, v ∈ c.eval n := fun n => ⟨f n, by rw [hcf]; exact Part.mem_some _⟩
+  wr_set K := codeCap c htot x
   have hK1 : 1 ≤ K := codeCap_pos c htot x
   have htbl_val : TableValid (compileCode c) := tableValid_compileCode c
   have htbl_len : 2 < (compileCode c).length := (codeAt_compileCode c).lt_length
@@ -1623,9 +1623,9 @@ theorem prRunDoubling_meets {w : ℕ} {prog : Program} {fP cappedP : ℕ}
       (hp ↦ 0) * Assn.list (hp + 1) [0, 0, 0] * Assn.list (hp + 1 + 3) [0, 0] *
       Assn.list (hp + 6) (List.replicate 4 0) * Assn.free (hp + 10) (8 * K - 4 + r) := by
     unfold prDoublingSpace
-    rw [show 6 + 8 * K + r = 6 + (4 + (8 * K - 4 + r)) by omega,
-      free_split_1_3_2, Assn.free_add, show hp + 6 + 4 = hp + 10 by omega,
-      show hp + 1 + 3 = hp + 4 by omega]
+    rw [show 6 + 8 * K + r = 6 + (4 + (8 * K - 4 + r)) by wr_omega,
+      free_split_1_3_2, Assn.free_add, show hp + 6 + 4 = hp + 10 by wr_omega,
+      show hp + 1 + 3 = hp + 4 by wr_omega]
     ac_rfl
   sep_apply hsp_split
   sep_step -- cap := 1
@@ -1648,70 +1648,70 @@ theorem prRunDoubling_meets {w : ℕ} {prog : Program} {fP cappedP : ℕ}
     from (1, 0, 0, List.replicate 4 0, 0, 0, 0, 0, 0)
     with ⟨cap, done, ok_, S, m0, rv, m2, u0, u1⟩
   · subst done
-    have hcap_le2K : cap ≤ 2 * K := by omega
-    have h3cap : 3 * cap + 10 < 2 ^ w := by omega
-    have hst_w : hp + 6 + 4 * cap < 2 ^ w := by unfold prDoublingSpace at hhpW; omega
-    have hm_w : hp + 1 + 5 < 2 ^ w := by unfold prDoublingSpace at hhpW; omega
+    have hcap_le2K : cap ≤ 2 * K := by wr_omega
+    have h3cap : 3 * cap + 10 < 2 ^ w := by wr_omega
+    have hst_w : hp + 6 + 4 * cap < 2 ^ w := by unfold prDoublingSpace at hhpW; wr_omega
+    have hm_w : hp + 1 + 5 < 2 ^ w := by unfold prDoublingSpace at hhpW; wr_omega
     sep_step from (compileCode c, cap, x, S, m0, rv, m2, u0, u1) -- ok := cappedP(...)
     sep_step with hok1 -- if ok == 1
     · have hsome : runCode (compileCode c) cap x = some v := by
         rcases (by assumption : (ok = 1 ∧ _) ∨ (ok = 0 ∧ _)) with ⟨_, h⟩ | ⟨h0, _⟩
         · exact h
-        · omega
+        · wr_omega
       have hv_eq : v = f x := by
         have hsnd := runCode_sound hsome
         rw [hcf] at hsnd; exact Part.mem_some_iff.mp hsnd
       have hK_le : K ≤ cap := by
         by_contra hlt
-        have hnone := runCode_of_lt_codeCap htot (show cap < K by omega)
+        have hnone := runCode_of_lt_codeCap htot (show cap < K by wr_omega)
         rw [hnone] at hsome; simp at hsome
       sep_step -- done := 1
       · have hcm := prRunCappedCost_mono hcap_le2K
-        have hpos : 1 ≤ Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 cap + 1 := by omega
+        have hpos : 1 ≤ Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 cap + 1 := by wr_omega
         have hmul : prRunCappedCost (2 * K) + 60 ≤
             (Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 cap + 1) * (prRunCappedCost (2 * K) + 60) :=
           Nat.le_mul_of_pos_left _ hpos
         simp only [↓reduceIte, one_ne_zero]
-        omega
+        wr_omega
     · have hnone : runCode (compileCode c) cap x = Option.none := by
         rcases (by assumption : (ok = 1 ∧ _) ∨ (ok = 0 ∧ _)) with ⟨h1, _⟩ | ⟨_, h⟩
-        · omega
+        · wr_omega
         · exact h
       have hcap_ltK : cap < K := by
         by_contra hge
-        have hsome := runCode_of_ge_codeCap hcf (show K ≤ cap by omega)
+        have hsome := runCode_of_ge_codeCap hcf (show K ≤ cap by wr_omega)
         rw [hsome] at hnone; simp at hnone
-      have h2cap_lt : cap + cap < 2 * K := by omega
+      have h2cap_lt : cap + cap < 2 * K := by wr_omega
       have hS'len : S'.length = 4 * cap := by assumption
       have hS_grow_len : (S' ++ List.replicate (4 * cap) 0).length = 4 * (cap + cap) := by
-        simp [hS'len]; omega
+        simp [hS'len]; wr_omega
       have hgrow : Assn.list (hp + 6) S' * Assn.free (hp + 6 + 4 * cap) (8 * K - 4 * cap + r) =
           Assn.list (hp + 6) (S' ++ List.replicate (4 * cap) 0) *
           Assn.free (hp + 6 + 4 * (cap + cap)) (8 * K - 4 * (cap + cap) + r) := by
-        rw [show 8 * K - 4 * cap + r = 4 * cap + (8 * K - 4 * (cap + cap) + r) by omega,
+        rw [show 8 * K - 4 * cap + r = 4 * cap + (8 * K - 4 * (cap + cap) + r) by wr_omega,
           Assn.free_add, ← mul_assoc, Assn.list_append, hS'len,
-          show hp + 6 + 4 * cap + 4 * cap = hp + 6 + 4 * (cap + cap) by omega]
+          show hp + 6 + 4 * cap + 4 * cap = hp + 6 + 4 * (cap + cap) by wr_omega]
       sep_apply hgrow
       sep_step -- cap := cap + cap
       · have hcm := prRunCappedCost_mono hcap_le2K
         have hlog_inc : Nat.log 2 (cap + cap) = Nat.log 2 cap + 1 := by
-          rw [show cap + cap = cap * 2 by omega, Nat.log_mul_base (by omega) (by omega)]
+          rw [show cap + cap = cap * 2 by wr_omega, Nat.log_mul_base (by wr_omega) (by wr_omega)]
         have hlog_le : Nat.log 2 (cap + cap) ≤ Nat.log 2 (2 * K + 2) :=
-          Nat.log_mono_right (by omega)
+          Nat.log_mono_right (by wr_omega)
         have hdiff : Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 cap + 1 =
             (Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 (cap + cap) + 1) + 1 := by
-          rw [hlog_inc]; omega
+          rw [hlog_inc]; wr_omega
         have hmul : (Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 cap + 1) * (prRunCappedCost (2 * K) + 60) =
             (Nat.log 2 (2 * K + 2) + 1 - Nat.log 2 (cap + cap) + 1) * (prRunCappedCost (2 * K) + 60) +
               (prRunCappedCost (2 * K) + 60) := by
           rw [hdiff, Nat.add_mul, Nat.one_mul]
         simp only [↓reduceIte, hmul]
-        push_cast; omega
+        push_cast; wr_omega
   · sep_step -- mem[hp] := mem[hp + 2]
-    have hv_le : hp + 6 + 4 * cap ≤ hp + prDoublingSpace K := by unfold prDoublingSpace; omega
+    have hv_le : hp + 6 + 4 * cap ≤ hp + prDoublingSpace K := by unfold prDoublingSpace; wr_omega
     have hfree_drop : Assn.free (hp + 6 + 4 * cap) (8 * K - 4 * cap + r) ≤
         Assn.free (hp + 6 + 4 * cap) r * Assn.gc := by
-      rw [show 8 * K - 4 * cap + r = r + (8 * K - 4 * cap) by omega, Assn.free_add']
+      rw [show 8 * K - 4 * cap + r = r + (8 * K - 4 * cap) by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
     have hSlen_fin : S.length = 4 * cap := by assumption
     have hblk_merge : Assn.list (hp + 1) [m0, rv, m2] * Assn.list (hp + 1 + 3) [u0, u1] *
@@ -1723,15 +1723,15 @@ theorem prRunDoubling_meets {w : ℕ} {prog : Program} {fP cappedP : ℕ}
               (Assn.list_le_block hSlen_fin)
         _ = Assn.block (hp + 1) (hp + 6 + 4 * cap - (hp + 1)) := by
             rw [← Assn.block_add,
-              show hp + 6 = (hp + 1) + (3 + 2) by omega, ← Assn.block_add,
-              show 3 + 2 + 4 * cap = hp + 6 + 4 * cap - (hp + 1) by omega]
+              show hp + 6 = (hp + 1) + (3 + 2) by wr_omega, ← Assn.block_add,
+              show 3 + 2 + 4 * cap = hp + 6 + 4 * cap - (hp + 1) by wr_omega]
     sep_apply hblk_merge
     sep_apply hfree_drop
     sep_step -- return hp + 6 + 4 * cap
   · unfold prDoublingCost
     have hlog1 : Nat.log 2 1 = 0 := by decide
     simp only [↓reduceIte, hlog1, Nat.sub_zero]
-    push_cast; nlinarith
+    push_cast; wr_nlinarith
 
 /-! ## Section 5: Core module, constant-list emitter, and turnkey factories -/
 
@@ -1800,19 +1800,19 @@ private lemma writeConstListAux_tri {w : ℕ} {prog : Program} (reg : ℕ) (base
       have hxs : ∀ y ∈ xs, y < 2 ^ w := fun y hy => hvals y (List.mem_cons_of_mem _ hy)
       have hsplit : Assn.free (base + off) (xs.length + 1) =
           (base + off ↦ 0) * Assn.free (base + (off + 1)) xs.length := by
-        rw [Assn.free_succ, show base + off + 1 = base + (off + 1) by omega]
+        rw [Assn.free_succ, show base + off + 1 = base + (off + 1) by wr_omega]
       have ha : EvalsTo w ρ ((base + off ↦ 0) * (Assn.free (base + (off + 1)) xs.length * F))
           (.bin .add (.reg reg) (.const off)) (base + off) := by
         have h1 : EvalsTo w ρ ((base + off ↦ 0) * (Assn.free (base + (off + 1)) xs.length * F))
             (.reg reg) base := hreg ▸ EvalsTo.reg reg
         have h2 : EvalsTo w ρ ((base + off ↦ 0) * (Assn.free (base + (off + 1)) xs.length * F))
-            (.const off) off := EvalsTo.const (by omega)
-        exact EvalsTo.bin h1 h2 (by simp [BinOp.eval]; omega)
+            (.const off) off := EvalsTo.const (by wr_omega)
+        exact EvalsTo.bin h1 h2 (by simp [BinOp.eval]; wr_omega)
       have he : EvalsTo w ρ ((base + off ↦ 0) * (Assn.free (base + (off + 1)) xs.length * F))
           (.const x) x := EvalsTo.const hx
       have hstore := Tri.store (w := w) (p := prog) (ρ := ρ) (c := c - 1)
         (H := Assn.free (base + (off + 1)) xs.length * F) ha he
-      have hrec := ih (off + 1) ((base + off ↦ x) * F) (c - 6) (by omega) hxs
+      have hrec := ih (off + 1) ((base + off ↦ x) * F) (c - 6) (by wr_omega) hxs
       have hseq := Tri.seq_normal (s := .store (.bin .add (.reg reg) (.const off)) (.const x))
         (t := writeConstListAux reg (off + 1) xs)
         (R := fun ρ' => ⌜ρ' = ρ⌝ * $ (c - 6) * (Assn.free (base + (off + 1)) xs.length * ((base + off ↦ x) * F)))
@@ -1823,18 +1823,18 @@ private lemma writeConstListAux_tri {w : ℕ} {prog : Program} (reg : ℕ) (base
           rw [Assn.pure_of_holds ho, one_mul, Assn.pure_of_holds hρ', one_mul]
           have hsz : ((Expr.bin .add (.reg reg) (.const off)).size + (Expr.const x).size + 1 : ℤ) = 5 := by
             simp [Expr.size]
-          rw [hsz, show c - 1 - 5 = c - 6 by omega]
+          rw [hsz, show c - 1 - 5 = c - 6 by wr_omega]
           exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _))
         (h₂ := hrec.conseq (fun ρ' => le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _)) fun o ρ' => by
           rw [mul_assoc]
           refine Assn.pure_mul_le.mpr fun h => ?_
           rw [Assn.pure_of_holds h, one_mul, Assn.list_cons,
-            show base + off + 1 = base + (off + 1) by omega,
-            show c - 6 - (6 * (xs.length : ℤ) + 1) = c - (6 * ((xs.length + 1 : ℕ) : ℤ) + 1) by push_cast; omega]
+            show base + off + 1 = base + (off + 1) by wr_omega,
+            show c - 6 - (6 * (xs.length : ℤ) + 1) = c - (6 * ((xs.length + 1 : ℕ) : ℤ) + 1) by push_cast; wr_omega]
           exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _))
       refine hseq.conseq (fun ρ' => ?_) (fun _ _ => Assn.le_mul_gc _)
       rw [hsplit]
-      have hc1 : $ c = $ 1 * $ (c - 1) := by rw [← Assn.credits_add]; congr 1; omega
+      have hc1 : $ c = $ 1 * $ (c - 1) := by rw [← Assn.credits_add]; congr 1; wr_omega
       rw [hc1]
       exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _)
 
@@ -1871,10 +1871,10 @@ theorem partrecEmitConstProc_meets {w : ℕ} {prog : Program} {f : ℕ} {xs : Li
       rw [Assn.pure_of_holds h, one_mul, Assn.pure_of_holds h1, one_mul]
     have hr0 : ρ 0 = dst := by simp [hρ, hargs, argRegs]
     have hw := writeConstListAux_tri (w := w) (prog := prog) 0 dst 0 xs ρ 1
-      ((6 * xs.length + 9 : ℕ) : ℤ) hr0 (by omega) hvals
+      ((6 * xs.length + 9 : ℕ) : ℤ) hr0 (by wr_omega) hvals
     have hret := Tri.ret (w := w) (p := prog) (ρ := ρ)
       (c := ((6 * xs.length + 9 : ℕ) : ℤ) - (6 * xs.length + 1))
-      (H := Assn.list (dst + 0) xs * 1) (EvalsTo.const (by omega) (k := 0))
+      (H := Assn.list (dst + 0) xs * 1) (EvalsTo.const (by wr_omega) (k := 0))
     have hseq := Tri.seq_normal
       (R := fun ρ' => ⌜ρ' = ρ⌝ * $ (((6 * xs.length + 9 : ℕ) : ℤ) - (6 * xs.length + 1)) * (Assn.list (dst + 0) xs * 1))
       (Q := fun _ _ => ⨆ dst, ⌜args = [dst]⌝ * Assn.list dst xs)
@@ -1900,7 +1900,7 @@ theorem partrecEmitConstProc_meets {w : ℕ} {prog : Program} {f : ℕ} {xs : Li
     refine Assn.pure_mul_le.mpr fun hρ' => ?_
     rw [Assn.pure_of_holds hρ', one_mul, Nat.add_zero, mul_one]
     have hc1 : $ ((6 * xs.length + 10 : ℕ) : ℤ) = $ 1 * $ ((6 * xs.length + 9 : ℕ) : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; push_cast; omega
+      rw [← Assn.credits_add]; congr 1; push_cast; wr_omega
     rw [hc1]
     exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _)
   · exact (Tri.pure_pre (φ := False) (P := fun _ => 1) False.elim).mono_pre fun ρ' =>
@@ -1930,7 +1930,7 @@ private lemma shrRepeat_tri {w : ℕ} {prog : Program} (reg : ℕ) (k : ℕ) (ρ
   | succ k ih =>
       simp only [shrRepeat]
       have hdiv_lt : ρ reg >>> 1 < 2 ^ w := by
-        rw [Nat.shiftRight_eq_div_pow]; have := Nat.div_le_self (ρ reg) (2 ^ 1); omega
+        rw [Nat.shiftRight_eq_div_pow]; have := Nat.div_le_self (ρ reg) (2 ^ 1); wr_omega
       have heval : EvalsTo w ρ F (.bin .shiftRight (.reg reg) (.const 1)) (ρ reg >>> 1) :=
         EvalsTo.bin (EvalsTo.reg reg) (EvalsTo.const hw1) (by simp [BinOp.eval, hdiv_lt])
       have ha := Tri.assign (w := w) (p := prog) (r := reg) (ρ := ρ) (c := c - 1) (H := F) heval
@@ -1946,7 +1946,7 @@ private lemma shrRepeat_tri {w : ℕ} {prog : Program} (reg : ℕ) (k : ℕ) (ρ
           rw [Assn.pure_of_holds ho, one_mul, Assn.pure_of_holds hρ', one_mul]
           have hsz : ((Expr.bin .shiftRight (.reg reg) (.const 1)).size + 1 : ℤ) = 4 := by
             simp [Expr.size]
-          rw [hsz, show c - 1 - 4 = c - 5 by omega]
+          rw [hsz, show c - 1 - 4 = c - 5 by wr_omega]
           exact Assn.le_mul_gc _)
         (h₂ := hrec.conseq (fun _ => Assn.le_mul_gc _) fun o ρ' => by
           rw [mul_assoc]
@@ -1956,10 +1956,10 @@ private lemma shrRepeat_tri {w : ℕ} {prog : Program} (reg : ℕ) (k : ℕ) (ρ
               Nat.pow_succ, Nat.mul_comm]
           rw [hdiv, Function.update_idem] at hρ'
           rw [Assn.pure_of_holds ⟨ho, hρ'⟩, one_mul,
-            show c - 5 - (5 * (k : ℤ) + 1) = c - (5 * ((k + 1 : ℕ) : ℤ) + 1) by push_cast; omega]
+            show c - 5 - (5 * (k : ℤ) + 1) = c - (5 * ((k + 1 : ℕ) : ℤ) + 1) by push_cast; wr_omega]
           exact Assn.le_mul_gc _)
       refine hseq.conseq (fun ρ' => ?_) (fun _ _ => Assn.le_mul_gc _)
-      have hc1 : $ c = $ 1 * $ (c - 1) := by rw [← Assn.credits_add]; congr 1; omega
+      have hc1 : $ c = $ 1 * $ (c - 1) := by rw [← Assn.credits_add]; congr 1; wr_omega
       rw [hc1]
       exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _)
 
@@ -2016,7 +2016,7 @@ theorem shrPow2Proc_meets {w : ℕ} {prog : Program} {f : ℕ} (kBits : ℕ)
     refine Assn.pure_mul_le.mpr fun hρ' => ?_
     rw [Assn.pure_of_holds hρ', one_mul, mul_one]
     have hc1 : $ ((5 * kBits + 10 : ℕ) : ℤ) = $ 1 * $ ((5 * kBits + 9 : ℕ) : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; push_cast; omega
+      rw [← Assn.credits_add]; congr 1; push_cast; wr_omega
     rw [hc1]
     exact le_trans (le_of_eq (by ac_rfl)) (Assn.le_mul_gc _)
   · exact (Tri.pure_pre (φ := False) (P := fun _ => 1) False.elim).mono_pre fun ρ' =>
@@ -2104,7 +2104,7 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
   let kRaw := max 10 (max tbl.length (tbl.foldr max 0 + 1))
   let kBits := Nat.log 2 kRaw + 1
   let kPow := 2 ^ kBits
-  have hkRaw_lt : kRaw < kPow := Nat.lt_pow_succ_log_self (by omega) kRaw
+  have hkRaw_lt : kRaw < kPow := Nat.lt_pow_succ_log_self (by wr_omega) kRaw
   have hkPow_ge : 10 < kPow := lt_of_le_of_lt (le_max_left _ _) hkRaw_lt
   have htbl_len_lt : tbl.length < kPow :=
     lt_of_le_of_lt (le_trans (le_max_left _ _) (le_max_right _ _)) hkRaw_lt
@@ -2124,7 +2124,7 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
   have hθ_comp : Computable θ := by
     have hmax {g1 g2 : ℕ × ℕ × ℕ → ℕ} (hg1 : Computable g1) (hg2 : Computable g2) :
         Computable (fun t => max (g1 t) (g2 t)) := by
-      have heq : (fun t => max (g1 t) (g2 t)) = fun t => g1 t + (g2 t - g1 t) := by funext t; omega
+      have heq : (fun t => max (g1 t) (g2 t)) = fun t => g1 t + (g2 t - g1 t) := by funext t; wr_omega
       rw [heq]; exact Primrec.nat_add.to_comp.comp hg1 (Primrec.nat_sub.to_comp.comp hg2 hg1)
     exact hmax (Computable.const kPow)
       (hmax Computable.fst
@@ -2139,11 +2139,11 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
         T_f q N ≤ 1400 * (N + 1) * (Nat.log 2 (N + 2) + 1) + (5 * kBits + 6 * tbl.length + 1400) := by
       intro _ N
       unfold T_f prRunCappedCost prStepCost prUnpairCost prSqrtCost prPairCapCost
-      have h1 : 1 ≤ Nat.log 2 (N + 2) + 1 := by omega
+      have h1 : 1 ≤ Nat.log 2 (N + 2) + 1 := by wr_omega
       have h2 : (N + 1) * (60 * (Nat.log 2 (N + 2) + 1) + 60 + 60 + 2 * 80 + 350 + 80) ≤
-          700 * (N + 1) * (Nat.log 2 (N + 2) + 1) + 700 * (N + 1) := by nlinarith
-      have h3 : 700 * (N + 1) ≤ 700 * (N + 1) * (Nat.log 2 (N + 2) + 1) := by nlinarith
-      nlinarith
+          700 * (N + 1) * (Nat.log 2 (N + 2) + 1) + 700 * (N + 1) := by wr_nlinarith
+      have h3 : 700 * (N + 1) ≤ 700 * (N + 1) * (Nat.log 2 (N + 2) + 1) := by wr_nlinarith
+      wr_nlinarith
     exact AlmostLinear.of_le hle (AlmostLinear.linear_log 1400 (5 * kBits + 6 * tbl.length + 1400))
   let fitsMod : Module String :=
     ⟨partrecCoreMod.procs ++
@@ -2177,21 +2177,21 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
     sep_enter ⟨p, a, d, N, r⟩ with hspW
     have hsp_ge8 : 8 ≤ fitsSpace3 2 p a d N := by
       unfold fitsSpace3
-      have h2 : 2 ≤ p + a + d + N + 2 := by omega
+      have h2 : 2 ≤ p + a + d + N + 2 := by wr_omega
       have : 2 ^ 3 ≤ (p + a + d + N + 2) ^ 3 := Nat.pow_le_pow_left h2 3
-      omega
+      wr_omega
     have hN_lt_sp : N < fitsSpace3 2 p a d N := by
       unfold fitsSpace3
-      have h1 : N + 2 ≤ p + a + d + N + 2 := by omega
+      have h1 : N + 2 ≤ p + a + d + N + 2 := by wr_omega
       have h2 : (N + 2) ^ 1 ≤ (p + a + d + N + 2) ^ (2 + 1) :=
-        le_trans (Nat.pow_le_pow_right (by omega) (by omega)) (Nat.pow_le_pow_left h1 (2 + 1))
-      rw [pow_one] at h2; omega
+        le_trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) (Nat.pow_le_pow_left h1 (2 + 1))
+      rw [pow_one] at h2; wr_omega
     have hhp1_split : Assn.free hp (fitsSpace3 2 p a d N + r) =
         (hp ↦ 0) * Assn.free (hp + 1) (fitsSpace3 2 p a d N - 1 + r) := by
-      rw [show fitsSpace3 2 p a d N + r = (fitsSpace3 2 p a d N - 1 + r) + 1 by omega, Assn.free_succ]
+      rw [show fitsSpace3 2 p a d N + r = (fitsSpace3 2 p a d N - 1 + r) + 1 by wr_omega, Assn.free_succ]
     have hdrop1 : Assn.free (hp + 1) (fitsSpace3 2 p a d N - 1 + r) ≤
         Assn.free (hp + 1) r * Assn.gc := by
-      rw [show fitsSpace3 2 p a d N - 1 + r = r + (fitsSpace3 2 p a d N - 1) by omega, Assn.free_add']
+      rw [show fitsSpace3 2 p a d N - 1 + r = r + (fitsSpace3 2 p a d N - 1) by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
     have hret0_assn : ∀ (hgt : ¬ θ (p, a, d) ≤ N),
         (hp ↦ 0) * Assn.free (hp + 1) (fitsSpace3 2 p a d N - 1 + r) ≤
@@ -2207,73 +2207,73 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
     sep_step with hq0 -- if q == 0
     · have hN_lt_kPow : N < kPow := (Nat.div_eq_zero_iff_lt (Nat.two_pow_pos kBits)).mp hq0
       have hgt : ¬ θ (p, a, d) ≤ N := by
-        have : kPow ≤ θ (p, a, d) := le_max_left _ _; omega
+        have : kPow ≤ θ (p, a, d) := le_max_left _ _; wr_omega
       sep_apply hhp1_split
       sep_step; sep_step
       sep_apply (hret0_assn hgt)
       sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step -- skip else (`kPow ≤ N`)
     have hkPow_le_N : kPow ≤ N := by
-      by_contra hlt; exact hq0 ((Nat.div_eq_zero_iff_lt (Nat.two_pow_pos kBits)).mpr (by omega))
+      by_contra hlt; exact hq0 ((Nat.div_eq_zero_iff_lt (Nat.two_pow_pos kBits)).mpr (by wr_omega))
     have hsp_big : 6 + tbl.length + 4 * N < fitsSpace3 2 p a d N := by
       unfold fitsSpace3
-      have h1 : N + 2 ≤ p + a + d + N + 2 := by omega
+      have h1 : N + 2 ≤ p + a + d + N + 2 := by wr_omega
       have h3 : (N + 2) ^ (2 + 1) ≤ (p + a + d + N + 2) ^ (2 + 1) := Nat.pow_le_pow_left h1 (2 + 1)
-      have hN11 : 11 ≤ N := by omega
+      have hN11 : 11 ≤ N := by wr_omega
       have hcub_eq : (N + 2) ^ (2 + 1) = (N + 2) * (N + 2) * (N + 2) := by ring
-      have hcub : 6 + N + 4 * N < (N + 2) ^ (2 + 1) := by rw [hcub_eq]; nlinarith
-      omega
-    have h3N : 3 * N + 10 < 2 ^ w := by omega
+      have hcub : 6 + N + 4 * N < (N + 2) ^ (2 + 1) := by rw [hcub_eq]; wr_nlinarith
+      wr_omega
+    have h3N : 3 * N + 10 < 2 ^ w := by wr_omega
     sep_step with hNp
     · have hgt : ¬ θ (p, a, d) ≤ N := by
-        have : p ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_max_right _ _); omega
+        have : p ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_max_right _ _); wr_omega
       sep_apply hhp1_split; sep_step; sep_step; sep_apply (hret0_assn hgt); sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
     sep_step with hNa
     · have hgt : ¬ θ (p, a, d) ≤ N := by
-        have : a ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)); omega
+        have : a ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _)); wr_omega
       sep_apply hhp1_split; sep_step; sep_step; sep_apply (hret0_assn hgt); sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
     sep_step with hNd
     · have hgt : ¬ θ (p, a, d) ≤ N := by
         have : d ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
-          (le_trans (le_max_right _ _) (le_max_right _ _))); omega
+          (le_trans (le_max_right _ _) (le_max_right _ _))); wr_omega
       sep_apply hhp1_split; sep_step; sep_step; sep_apply (hret0_assn hgt); sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
     sep_step from (a, d, N) -- ad := pairP(a, d, N)
     subst ad
     sep_step with hNad
-    · have had_gt : ¬ Nat.pair a d ≤ N := by split_ifs at hNad <;> omega
+    · have had_gt : ¬ Nat.pair a d ≤ N := by split_ifs at hNad <;> wr_omega
       have hgt : ¬ θ (p, a, d) ≤ N := by
         have h1 : Nat.pair a d ≤ enc3 (p, a, d) := Nat.right_le_pair p (Nat.pair a d)
         have h2 : enc3 (p, a, d) ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
           (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-        omega
+        wr_omega
       sep_apply hhp1_split; sep_step; sep_step; sep_apply (hret0_assn hgt); sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
-    have had_le : Nat.pair a d ≤ N := by split_ifs at hNad <;> omega
+    have had_le : Nat.pair a d ≤ N := by split_ifs at hNad <;> wr_omega
     have had_eq : (if Nat.pair a d ≤ N then Nat.pair a d else N + 1) = Nat.pair a d := ite_eq_left had_le
     sep_step from (p, Nat.pair a d, N) -- x := pairP(p, ad, N)
     subst x
     sep_step with hNx
-    · have hx_gt : ¬ enc3 (p, a, d) ≤ N := by simp only [enc3]; split_ifs at hNx <;> omega
+    · have hx_gt : ¬ enc3 (p, a, d) ≤ N := by simp only [enc3]; split_ifs at hNx <;> wr_omega
       have hgt : ¬ θ (p, a, d) ≤ N := by
         have h2 : enc3 (p, a, d) ≤ θ (p, a, d) := le_trans (le_max_left _ _) (le_trans (le_max_right _ _)
           (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-        omega
+        wr_omega
       sep_apply hhp1_split; sep_step; sep_step; sep_apply (hret0_assn hgt); sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
-    have hx_le : enc3 (p, a, d) ≤ N := by simp only [enc3]; split_ifs at hNx <;> omega
+    have hx_le : enc3 (p, a, d) ≤ N := by simp only [enc3]; split_ifs at hNx <;> wr_omega
     have hx_eq : (if Nat.pair p (Nat.pair a d) ≤ N then Nat.pair p (Nat.pair a d) else N + 1) =
         enc3 (p, a, d) := ite_eq_left hx_le
     let vEnd := hp + 6 + tbl.length + 4 * N
-    have hvEnd_le : vEnd ≤ hp + fitsSpace3 2 p a d N := by dsimp only [vEnd]; omega
+    have hvEnd_le : vEnd ≤ hp + fitsSpace3 2 p a d N := by dsimp only [vEnd]; wr_omega
     have hsplit_all : Assn.free hp (fitsSpace3 2 p a d N + r) =
         (hp ↦ 0) * Assn.list (hp + 1) [0, 0, 0] * Assn.list (hp + 4) [0, 0] *
         Assn.free (hp + 6) tbl.length *
@@ -2281,16 +2281,16 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
         Assn.free vEnd (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N) + r) := by
       dsimp only [vEnd]
       rw [show fitsSpace3 2 p a d N + r = 6 + (tbl.length + (4 * N +
-            (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N) + r))) by omega,
+            (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N) + r))) by wr_omega,
         free_split_1_3_2, Assn.free_add', Assn.free_add]
       ac_rfl
     have hdrop_end : Assn.free vEnd (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N) + r) ≤
         Assn.free vEnd r * Assn.gc := by
       rw [show fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N) + r =
-            r + (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N)) by omega, Assn.free_add']
+            r + (fitsSpace3 2 p a d N - (6 + tbl.length + 4 * N)) by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
     have htbl_vals_w : ∀ y ∈ tbl, y < 2 ^ w := fun y hy =>
-      lt_of_lt_of_le (htbl_vals_lt y hy) (by omega)
+      lt_of_lt_of_le (htbl_vals_lt y hy) (by wr_omega)
     sep_apply hsplit_all
     sep_step -- tblPtr := hp + 6
     sep_step from () -- z := emitTblP(tblPtr)
@@ -2315,41 +2315,41 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
               (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block rfl))
               (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block hSl))
         _ = Assn.block (hp + 1) (vEnd - (hp + 1)) := by
-            rw [show hp + 4 = (hp + 1) + 3 by omega, ← Assn.block_add,
-              ← Assn.block_add, show hp + 6 = (hp + 1) + (3 + 2) by omega, ← Assn.block_add]
-            congr 1; dsimp only [vEnd]; omega
+            rw [show hp + 4 = (hp + 1) + 3 by wr_omega, ← Assn.block_add,
+              ← Assn.block_add, show hp + 6 = (hp + 1) + (3 + 2) by wr_omega, ← Assn.block_add]
+            congr 1; dsimp only [vEnd]; wr_omega
     sep_step with hok0 -- if ok == 0
     · have hnone : runCode tbl N (enc3 (p, a, d)) = Option.none := by
         rcases (by assumption : (ok = 1 ∧ _) ∨ (ok = 0 ∧ _)) with ⟨h1, _⟩ | ⟨_, h⟩
-        · omega
+        · wr_omega
         · exact h
       have hcap_gt : N < codeCap c htot (enc3 (p, a, d)) := by
         by_contra hge
-        have hsome := runCode_of_ge_codeCap hcf (show codeCap c htot (enc3 (p, a, d)) ≤ N by omega)
+        have hsome := runCode_of_ge_codeCap hcf (show codeCap c htot (enc3 (p, a, d)) ≤ N by wr_omega)
         rw [hsome] at hnone; simp at hnone
       have hgt : ¬ θ (p, a, d) ≤ N := by
         have hle : codeCap c htot (enc3 (p, a, d)) ≤ θ (p, a, d) :=
           le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
             (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))))
-        omega
+        wr_omega
       sep_step; sep_step
       sep_apply (hmerge_blk S' (by assumption) m0' v m2' u0' u1')
       sep_apply hdrop_end
       have h0 : (hp ↦ 0) = (hp ↦ (if θ (p, a, d) ≤ N then 1 else 0)) := by rw [ite_eq_right hgt]
       sep_apply h0
       sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
     sep_step
     have hsome : runCode tbl N (enc3 (p, a, d)) = some v := by
       rcases (by assumption : (ok = 1 ∧ _) ∨ (ok = 0 ∧ _)) with ⟨_, h⟩ | ⟨h0, _⟩
       · exact h
-      · omega
+      · wr_omega
     have hv_eq : v = θ₀ (p, a, d) := by
       have hsnd := runCode_sound hsome
       rw [hcf, hdec_enc] at hsnd; exact Part.mem_some_iff.mp hsnd
     have hcap_le : codeCap c htot (enc3 (p, a, d)) ≤ N := by
       by_contra hlt
-      have hnone := runCode_of_lt_codeCap htot (show N < codeCap c htot (enc3 (p, a, d)) by omega)
+      have hnone := runCode_of_lt_codeCap htot (show N < codeCap c htot (enc3 (p, a, d)) by wr_omega)
       rw [hnone] at hsome; simp at hsome
     sep_step -- v := mem[hp + 2]
     simp only [List.getElem_cons_succ, List.getElem_cons_zero] at *
@@ -2358,22 +2358,22 @@ theorem partrecFits3_of_computable {θ₀ : ℕ × ℕ × ℕ → ℕ} (hθ₀ :
         have hle : θ₀ (p, a, d) ≤ θ (p, a, d) :=
           le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_trans (le_max_right _ _)
             (le_trans (le_max_right _ _) (le_trans (le_max_right _ _) (le_max_right _ _)))))
-        omega
+        wr_omega
       sep_step
       sep_apply (hmerge_blk S' (by assumption) m0' v m2' u0' u1')
       sep_apply hdrop_end
       have h0 : (hp ↦ 0) = (hp ↦ (if θ (p, a, d) ≤ N then 1 else 0)) := by rw [ite_eq_right hgt]
       sep_apply h0
       sep_step
-      · dsimp only [T_f]; push_cast; omega
-    · have hle_θ : θ (p, a, d) ≤ N := by dsimp only [θ]; omega
+      · dsimp only [T_f]; push_cast; wr_omega
+    · have hle_θ : θ (p, a, d) ≤ N := by dsimp only [θ]; wr_omega
       sep_step
       sep_apply (hmerge_blk S' (by assumption) m0' v m2' u0' u1')
       sep_apply hdrop_end
       have h1 : (hp ↦ 1) = (hp ↦ (if θ (p, a, d) ≤ N then 1 else 0)) := by rw [ite_eq_left hle_θ]
       sep_apply h1
       sep_step
-      · dsimp only [T_f]; push_cast; omega
+      · dsimp only [T_f]; push_cast; wr_omega
 
 /-- Runtime evaluator body for a compiled 1-arg code `tbl`: writes `f x` at `hp`.
 Arguments: `[x, hp]`. -/
@@ -2403,23 +2403,23 @@ private lemma computable_nat_log2 : Computable (fun n : ℕ => Nat.log 2 n) := b
       Primrec.eq.comp h1 (Primrec.const 0)
     exact (Primrec.ite hpred (Primrec.const true) (Primrec.const false)).of_eq fun p => by
       by_cases h : p.1 < 2 ^ (p.2 + 1)
-      · simp [h, show p.1 + 1 - 2 ^ (p.2 + 1) = 0 by omega]
-      · simp [h, show p.1 + 1 - 2 ^ (p.2 + 1) ≠ 0 by omega]
+      · simp [h, show p.1 + 1 - 2 ^ (p.2 + 1) = 0 by wr_omega]
+      · simp [h, show p.1 + 1 - 2 ^ (p.2 + 1) ≠ 0 by wr_omega]
   have hrf : Partrec (fun n : ℕ => Nat.rfind fun k => Part.some (decide (n < 2 ^ (k + 1)))) :=
     Partrec.rfind hlt_pr.to_comp
   refine hrf.of_eq fun n => ?_
   show Nat.rfind (fun k => Part.some (decide (n < 2 ^ (k + 1)))) = Part.some (Nat.log 2 n)
   rw [Part.eq_some_iff]
   refine (@Nat.mem_rfind (fun k => Part.some (decide (n < 2 ^ (k + 1)))) (Nat.log 2 n)).mpr ?_
-  refine ⟨Part.mem_some_iff.mpr (decide_eq_true (Nat.lt_pow_succ_log_self (by omega) n)).symm,
+  refine ⟨Part.mem_some_iff.mpr (decide_eq_true (Nat.lt_pow_succ_log_self (by wr_omega) n)).symm,
     fun {m} hm => Part.mem_some_iff.mpr (decide_eq_false (by
-      have : m + 1 ≤ Nat.log 2 n := by omega
-      have h1 : 2 ^ (m + 1) ≤ 2 ^ Nat.log 2 n := Nat.pow_le_pow_right (by omega) this
+      have : m + 1 ≤ Nat.log 2 n := by wr_omega
+      have h1 : 2 ^ (m + 1) ≤ 2 ^ Nat.log 2 n := Nat.pow_le_pow_right (by wr_omega) this
       have h2 : 2 ^ Nat.log 2 n ≤ n := by
         by_cases hn0 : n = 0
         · subst hn0; simp at hm
         · exact Nat.pow_log_le_self 2 hn0
-      omega)).symm⟩
+      wr_omega)).symm⟩
 
 set_option maxHeartbeats 1200000 in
 /-- **Universal 1-argument runtime evaluator (`partrecEval1_of_computable`):**
@@ -2443,7 +2443,7 @@ theorem partrecEval1_of_computable {f : ℕ → ℕ} (hf : Computable f) :
   have hTf_comp : Computable T_f := by
     have hmax {g1 g2 : ℕ → ℕ} (hg1 : Computable g1) (hg2 : Computable g2) :
         Computable (fun x => max (g1 x) (g2 x)) := by
-      have heq : (fun x => max (g1 x) (g2 x)) = fun x => g1 x + (g2 x - g1 x) := by funext x; omega
+      have heq : (fun x => max (g1 x) (g2 x)) = fun x => g1 x + (g2 x - g1 x) := by funext x; wr_omega
       rw [heq]; exact Primrec.nat_add.to_comp.comp hg1 (Primrec.nat_sub.to_comp.comp hg2 hg1)
     have hadd {g1 g2 : ℕ → ℕ} (hg1 : Computable g1) (hg2 : Computable g2) :
         Computable (fun x => g1 x + g2 x) := Primrec.nat_add.to_comp.comp hg1 hg2
@@ -2492,10 +2492,10 @@ theorem partrecEval1_of_computable {f : ℕ → ℕ} (hf : Computable f) :
     have hTf_vals : ∀ y ∈ tbl, y < 2 ^ w := fun y hy => by
       have h1 := list_le_foldr_max tbl y hy
       have h2 : tbl.foldr max 0 + 1 ≤ T_f x := le_max_left _ _
-      omega
+      wr_omega
     have hTf_K : 6 * K x + 10 < 2 ^ w := by
       have : 6 * K x + 20 ≤ T_f x := le_trans (le_max_left _ _) (le_max_right _ _)
-      omega
+      wr_omega
     have hTf_sp : 1 + tbl.length + prDoublingSpace (K x) + prDoublingCost (K x) + 6 * tbl.length + 200 ≤ T_f x :=
       le_trans (le_max_right _ _) (le_max_right _ _)
     let remExtra := T_f x - (1 + tbl.length + prDoublingSpace (K x))
@@ -2504,14 +2504,17 @@ theorem partrecEval1_of_computable {f : ℕ → ℕ} (hf : Computable f) :
         Assn.free (hp + 1 + tbl.length) (prDoublingSpace (K x) + (remExtra + r)) := by
       dsimp only [remExtra]
       rw [show T_f x + r = (tbl.length + (prDoublingSpace (K x) +
-            (T_f x - (1 + tbl.length + prDoublingSpace (K x)) + r))) + 1 by omega,
+            (T_f x - (1 + tbl.length + prDoublingSpace (K x)) + r))) + 1 by wr_omega,
         Assn.free_succ, Assn.free_add', mul_assoc]
     sep_apply hsplit
     sep_step from () -- z := emitTblP(hp + 1)
+    -- table end address fits in a word
+    have htbl_end : hp + 1 + (compileCode c).length < 2 ^ w := by
+      change hp + 1 + tbl.length < 2 ^ w; wr_omega
     sep_step from (x, remExtra + r) -- vEnd := dblP(hp + 1, x, hp + 1 + tblLen)
     · sep_step -- mem[hp] := mem[hp + 1 + tblLen]
       have hdrop : Assn.free vEnd (remExtra + r) ≤ Assn.free vEnd r * Assn.gc := by
-        rw [show remExtra + r = r + remExtra by omega, Assn.free_add']
+        rw [show remExtra + r = r + remExtra by wr_omega, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
       have hmerge : Assn.list (hp + 1) tbl * (hp + 1 + tbl.length ↦ f x) *
           Assn.block (hp + 1 + tbl.length + 1) (vEnd - (hp + 1 + tbl.length + 1)) ≤
@@ -2526,13 +2529,13 @@ theorem partrecEval1_of_computable {f : ℕ → ℕ} (hf : Computable f) :
               Assn.block (hp + 1 + tbl.length + 1) (vEnd - (hp + 1 + tbl.length + 1)) :=
               Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) le_rfl
           _ = Assn.block (hp + 1) (vEnd - (hp + 1)) := by
-              rw [← Assn.block_add, show hp + 1 + tbl.length + 1 = hp + 1 + (tbl.length + 1) by omega,
-                ← Assn.block_add]; congr 1; omega
+              rw [← Assn.block_add, show hp + 1 + tbl.length + 1 = hp + 1 + (tbl.length + 1) by wr_omega,
+                ← Assn.block_add]; congr 1; wr_omega
       sep_apply hmerge
       sep_apply hdrop
       sep_step -- return vEnd
-      all_goals (dsimp only [K, remExtra] at *; push_cast; omega)
-    · dsimp only [K, remExtra] at *; omega
+      all_goals (dsimp only [K, remExtra] at *; push_cast; wr_omega)
+    · dsimp only [K, remExtra] at *; wr_omega
 
 /-- Specification of a runtime evaluator for `f : ℕ × ℕ → ℕ`: given `[a, b, hp]`, writes `f (a, b)` at `hp`. -/
 def partrecEval2Spec (w : ℕ) (f T_f : ℕ × ℕ → ℕ) : Spec (ℕ × ℕ × ℕ) where
@@ -2604,18 +2607,18 @@ theorem partrecEval2_of_computable {f : ℕ × ℕ → ℕ} (hf : Computable f) 
     have he1 := hmeets1 w prog (idx ∘ ("e1_" ++ ·)) (placed_of_renameModule hpl1R)
     have hproc := hpl "prEval2" (fun i => prEval2Body (i ("e1_" ++ ent1))) (by simp [mod2])
     sep_enter ⟨a, b, r⟩ with hhpW
-    have hpair_lt : Nat.pair a b < 2 ^ w := by dsimp only [T_f] at hhpW; omega
+    have hpair_lt : Nat.pair a b < 2 ^ w := by dsimp only [T_f] at hhpW; wr_omega
     let remExtra := Nat.pair a b + 100
     have hsp_split : Assn.free hp (T_f (a, b) + r) =
         Assn.free hp (T1 (Nat.pair a b) + (remExtra + r)) := by
-      congr 1; dsimp only [T_f, remExtra]; omega
+      congr 1; dsimp only [T_f, remExtra]; wr_omega
     have hdrop : ∀ v : ℕ, Assn.free v (remExtra + r) ≤ Assn.free v r * Assn.gc := fun v => by
-      rw [show remExtra + r = r + remExtra by omega, Assn.free_add']
+      rw [show remExtra + r = r + remExtra by wr_omega, Assn.free_add']
       exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
-    have hw1 : 1 < 2 ^ w := by dsimp only [T_f] at hhpW; omega
+    have hw1 : 1 < 2 ^ w := by dsimp only [T_f] at hhpW; wr_omega
     sep_step with hab -- if a < b
     · have hp_eq : Nat.pair a b = b * b + a := by simp [Nat.pair, hab]
-      have hbb_lt : b * b < 2 ^ w := by omega
+      have hbb_lt : b * b < 2 ^ w := by wr_omega
       sep_step -- x := b * b + a
       subst x
       rw [← hp_eq]
@@ -2624,11 +2627,11 @@ theorem partrecEval2_of_computable {f : ℕ × ℕ → ℕ} (hf : Computable f) 
       · rw [Nat.unpair_pair]
         sep_apply (hdrop vEnd)
         sep_step -- return vEnd
-        all_goals (dsimp only [T_f, remExtra] at *; push_cast; omega)
-      · dsimp only [T_f, remExtra] at *; omega
+        all_goals (dsimp only [T_f, remExtra] at *; push_cast; wr_omega)
+      · dsimp only [T_f, remExtra] at *; wr_omega
     · have hp_eq : Nat.pair a b = a * a + a + b := by simp [Nat.pair, hab]
-      have haa_lt : a * a < 2 ^ w := by omega
-      have haaa_lt : a * a + a < 2 ^ w := by omega
+      have haa_lt : a * a < 2 ^ w := by wr_omega
+      have haaa_lt : a * a + a < 2 ^ w := by wr_omega
       sep_step -- x := a * a + a + b
       subst x
       rw [← hp_eq]
@@ -2637,8 +2640,8 @@ theorem partrecEval2_of_computable {f : ℕ × ℕ → ℕ} (hf : Computable f) 
       · rw [Nat.unpair_pair]
         sep_apply (hdrop vEnd)
         sep_step -- return vEnd
-        all_goals (dsimp only [T_f, remExtra] at *; push_cast; omega)
-      · dsimp only [T_f, remExtra] at *; omega
+        all_goals (dsimp only [T_f, remExtra] at *; push_cast; wr_omega)
+      · dsimp only [T_f, remExtra] at *; wr_omega
 
 end
 

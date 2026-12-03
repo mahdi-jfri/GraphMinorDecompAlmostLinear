@@ -190,7 +190,7 @@ public theorem l131CalcCapR_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step; sep_step; (try subst r4); sep_step; (try subst r20)
   sep_step; (try subst capR)
   sep_step
-  · dsimp only [l131CapR]; omega
+  · dsimp only [l131CapR]; wr_omega
 
 public lemma s3b_math_facts (u : L131Stage2Input) (o : L131Stage3AOut u)
     (hZcard : u.Z.card = u.zCnt)
@@ -207,8 +207,8 @@ public lemma s3b_math_facts (u : L131Stage2Input) (o : L131Stage3AOut u)
   obtain ⟨_, hcomp_len, _, _, _, _, hP_le, hV_le, hE_le, _, _, _, _, _, _⟩ :=
     l131Stage2_slot0_facts u.hG u.hσ u.W₀ u.a₀ u.hdisjZ u.hFT u.d rfl rfl rfl rfl rfl rfl rfl rfl rfl
   obtain ⟨_, _, edgeToG, hctg_eq, hctg_inj, _, _, _⟩ :=
-    invEdgeTable_compEdgeToG_inv u.hG (by omega : 2 ≤ 6 * u.σ + 21)
-      (candSubwallInterior (by omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀) u.hdisjZ u.hFT.1 u.hFT.2.1
+    invEdgeTable_compEdgeToG_inv u.hG (by wr_omega : 2 ≤ 6 * u.σ + 21)
+      (candSubwallInterior (by wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀) u.hdisjZ u.hFT.1 u.hFT.2.1
   let shrunk : Fin u.R0.cells.length → Fin o.T.map.F := fun i =>
     o.T.shrunkFace (fun _ => false) ⟨i.1, o.hR0_len.symm ▸ i.2⟩
   have hsh_eq : ∀ i : Fin u.R0.cells.length, (shrunk i).1 = diskRefineShrunk u.M₀ u.R0.cells u.iCore i.1 :=
@@ -290,20 +290,20 @@ public lemma s3b_math_facts (u : L131Stage2Input) (o : L131Stage3AOut u)
     have hcard := Finset.card_le_card hsub
     rwa [List.toFinset_card_of_nodup hc.2.2.1, Finset.card_range] at hcard
   have hGe_le : o.Γ_e.length ≤ u.G.n := by
-    have h1 := hCycLen 2 (by omega) (by have := u.hσ; omega)
+    have h1 := hCycLen 2 (by wr_omega) (by have := u.hσ; wr_omega)
     have h2 : o.Γ_e.length = (Rendition.cycleNodes u.R_cyl ⟨layerRawVs u.d 2, layerRawEs u.d u.gToComp 2⟩).length :=
       o.T.fullTrace_length o.hR_cyl o.hGe o.hAve
     have h3 : (Rendition.cycleNodes u.R_cyl ⟨layerRawVs u.d 2, layerRawEs u.d u.gToComp 2⟩).length ≤
         (layerRawVs u.d 2).length := List.length_filter_le _ _
-    omega
+    wr_omega
   have hGw_le : o.Γ_w.length ≤ u.G.n := by
-    have h1 := hCycLen (u.σ + 5) (by omega) (by omega)
+    have h1 := hCycLen (u.σ + 5) (by wr_omega) (by wr_omega)
     have h2 : o.Γ_w.length =
         (Rendition.cycleNodes u.R_cyl ⟨layerRawVs u.d (u.σ + 5), layerRawEs u.d u.gToComp (u.σ + 5)⟩).length :=
       o.T.fullTrace_length o.hR_cyl o.hGw o.hAvw
     have h3 : (Rendition.cycleNodes u.R_cyl ⟨layerRawVs u.d (u.σ + 5), layerRawEs u.d u.gToComp (u.σ + 5)⟩).length ≤
         (layerRawVs u.d (u.σ + 5)).length := List.length_filter_le _ _
-    omega
+    wr_omega
   have hOmL : o.Ω_e.length = o.Γ_e.length := by
     have := congrArg List.length hOmE_eq
     simp only [List.length_map] at this; exact this.symm
@@ -320,9 +320,9 @@ public lemma s3b_math_facts (u : L131Stage2Input) (o : L131Stage3AOut u)
       rw [← hbuck_eq t₁ h1] at he1; rw [← hbuck_eq t₂ h2] at he2
       have ho1 : ow.getD e 0 = t₁ + 1 := of_decide_eq_true (List.mem_filter.mp he1).2
       have ho2 : ow.getD e 0 = t₂ + 1 := of_decide_eq_true (List.mem_filter.mp he2).2
-      omega
+      wr_omega
     exact Rsph_encode_length_le u.G u.Z o.M_sph o.f_e o.Ω_e u.s₀.R u.origV ctg
-      o.keptSphIdxs o.cellFace₁ hkept_nd (by omega) (by omega) he_disj
+      o.keptSphIdxs o.cellFace₁ hkept_nd (by wr_omega) (by wr_omega) he_disj
   have hOmE_lt : ∀ v ∈ o.Ω_e, v < u.G.n := fun v hv => by
     rcases List.mem_filterMap.mp hv with ⟨c, _, hcv⟩
     obtain ⟨v', hv'_comp, hcv'⟩ := o.hT_lab_comp c

@@ -44,6 +44,9 @@ theorem lhRunSphereBack_meets_of {w : ℕ} {p : Program} {fn cellsP packP levels
   sep_apply (lhRunSphTop_crop_split idx pCr)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
+  -- simplify loaded pSides and mG
+  have hpSides' : pSides = po.pSides := hpSides
+  have hmG' : mG = idx.S.graph.m := hmG
   sep_step from ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩
   sep_step from ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩
   sep_step from ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩
@@ -56,7 +59,7 @@ theorem lhRunSphereBack_meets_of {w : ℕ} {p : Program} {fn cellsP packP levels
     (lhRunSphLevelsOutWords
       (lhRunSphTopLvlIn ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩)
       (hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n +
-        lhRunSphTopCellsSpace idx st)) hok.hpo hok.hw (by omega) (by omega)
+        lhRunSphTopCellsSpace idx st)) hok.hpo hok.hw (by wr_omega) (by wr_omega)
   have hcost : lhRunSphBackCost ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po, pSphEnc, hp, hp2, hp3,
       rem, hfo⟩ = lhRunSphCellsCost (lhRunSphTopCellsIn ⟨idx, st, pIn, pCr, pRc0, pRc1, pRf, po,
         pSphEnc, hp, hp2, hp3, rem, hfo⟩) + lhRunSphPackLvlInCost +

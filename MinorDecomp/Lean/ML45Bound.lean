@@ -40,11 +40,11 @@ lemma ml45_stride_poly {T r kB s B C P U : ℕ} (hT : T ≤ U) (hr : r ≤ U) (h
         unfold connChipWorkWidth; gcongr
     _ ≤ 4096 * U ^ 4 := by
         unfold connChipWorkWidth
-        have h2 : U ≤ U ^ 2 := by nlinarith
-        have h3 : U ^ 2 ≤ U ^ 3 := by nlinarith
-        have h4 : U ^ 3 ≤ U ^ 4 := by nlinarith
+        have h2 : U ≤ U ^ 2 := by wr_nlinarith
+        have h3 : U ^ 2 ≤ U ^ 3 := by wr_nlinarith
+        have h4 : U ^ 3 ≤ U ^ 4 := by wr_nlinarith
         ring_nf
-        nlinarith
+        wr_nlinarith
 
 /-- The sizes of one call of Lemma 11.4 written out, with `T = 3 (s+1)^r` and the stride `St`. -/
 lemma ml45_maxSpace_poly {s kB r m n W : ℕ} (hT : 3 * (s + 1) ^ r + 4 ≤ W) (hr : r + 1 ≤ W)
@@ -56,9 +56,9 @@ lemma ml45_maxSpace_poly {s kB r m n W : ℕ} (hT : 3 * (s + 1) ^ r + 4 ≤ W) (
   dsimp only
   generalize 3 * (s + 1) ^ r = T at *
   generalize connChipSeedStride s kB r = St at *
-  have hr' : r ≤ W := by omega
-  have hT' : T ≤ W := by omega
-  have hW : 1 ≤ W := by omega
+  have hr' : r ≤ W := by wr_omega
+  have hT' : T ≤ W := by wr_omega
+  have hW : 1 ≤ W := by wr_omega
   have e1 : m * r * T ≤ n * W * W := Nat.mul_le_mul (Nat.mul_le_mul hm hr') hT'
   have e2 : m * T * St ≤ n * W * W := Nat.mul_le_mul (Nat.mul_le_mul hm hT') hSt
   have e3 : m * r ≤ n * W := Nat.mul_le_mul hm hr'
@@ -70,49 +70,49 @@ lemma ml45_maxSpace_poly {s kB r m n W : ℕ} (hT : 3 * (s + 1) ^ r + 4 ≤ W) (
   have e9 : W ≤ W * W := Nat.le_mul_of_pos_right _ hW
   have e10 : W ^ 2 = W * W := sq W
   rw [e10]
-  nlinarith
+  wr_nlinarith
 
 /-- **The stride of one seed search** is at most `x^{8(kB+1)+12}` with `x = s + 8`, when
 `kB + 1 ≤ s` and `r ≤ 2 (kB + 1)`. Each factor of the stride is at most `U = x^{2(kB+1)+2}`, and
 the stride is at most `4096 U^4` (`ml45_stride_poly`). -/
 lemma ml45_stride_le {s kB r : ℕ} (hks : kB + 1 ≤ s) (hr : r ≤ 2 * (kB + 1)) :
     connChipSeedStride s kB r ≤ (s + 8) ^ (8 * (kB + 1) + 12) := by
-  have hx1 : 1 ≤ s + 8 := by omega
+  have hx1 : 1 ≤ s + 8 := by wr_omega
   have pm : ∀ {a b : ℕ}, a ≤ b → (s + 8) ^ a ≤ (s + 8) ^ b := fun h => Nat.pow_le_pow_right hx1 h
-  have hU1 : 1 ≤ (s + 8) ^ (2 * (kB + 1) + 2) := Nat.one_le_pow _ _ (by omega)
+  have hU1 : 1 ≤ (s + 8) ^ (2 * (kB + 1) + 2) := Nat.one_le_pow _ _ (by wr_omega)
   have hxU : s + 8 ≤ (s + 8) ^ (2 * (kB + 1) + 2) :=
-    (pow_one (s + 8)).symm.le.trans (pm (by omega))
+    (pow_one (s + 8)).symm.le.trans (pm (by wr_omega))
   have hsr : (s + 1) ^ r ≤ (s + 8) ^ (2 * (kB + 1)) :=
-    (Nat.pow_le_pow_left (by omega) r).trans (pm hr)
+    (Nat.pow_le_pow_left (by wr_omega) r).trans (pm hr)
   have hT : 3 * (s + 1) ^ r ≤ (s + 8) ^ (2 * (kB + 1) + 2) :=
-    calc 3 * (s + 1) ^ r ≤ (s + 8) * (s + 8) ^ (2 * (kB + 1)) := Nat.mul_le_mul (by omega) hsr
+    calc 3 * (s + 1) ^ r ≤ (s + 8) * (s + 8) ^ (2 * (kB + 1)) := Nat.mul_le_mul (by wr_omega) hsr
       _ = (s + 8) ^ (2 * (kB + 1) + 1) := by ring
-      _ ≤ _ := pm (by omega)
+      _ ≤ _ := pm (by wr_omega)
   have hr' : r ≤ (s + 8) ^ (2 * (kB + 1) + 2) := by
-    have : r ≤ (s + 8) * (s + 8) := by nlinarith
+    have : r ≤ (s + 8) * (s + 8) := by wr_nlinarith
     calc r ≤ (s + 8) ^ 2 := by rw [sq]; exact this
-      _ ≤ _ := pm (by omega)
-  have hkB : kB ≤ (s + 8) ^ (2 * (kB + 1) + 2) := by omega
-  have hs : s ≤ (s + 8) ^ (2 * (kB + 1) + 2) := by omega
+      _ ≤ _ := pm (by wr_omega)
+  have hkB : kB ≤ (s + 8) ^ (2 * (kB + 1) + 2) := by wr_omega
+  have hs : s ≤ (s + 8) ^ (2 * (kB + 1) + 2) := by wr_omega
   have hB : chipTreeMaxNodes s (kB + 1) ≤ (s + 8) ^ (2 * (kB + 1) + 2) :=
     calc chipTreeMaxNodes s (kB + 1) ≤ 2 * (s + 1) ^ (kB + 1 + 1) := chipTreeMaxNodes_le_pow _ _
       _ ≤ (s + 8) * (s + 8) ^ (kB + 1 + 1) :=
-          Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) _)
+          Nat.mul_le_mul (by wr_omega) (Nat.pow_le_pow_left (by wr_omega) _)
       _ = (s + 8) ^ (kB + 1 + 2) := by ring
-      _ ≤ _ := pm (by omega)
+      _ ≤ _ := pm (by wr_omega)
   have hC : chipTreeMaxNodes (s + 1) (kB + 1) ≤ (s + 8) ^ (2 * (kB + 1) + 2) :=
     calc chipTreeMaxNodes (s + 1) (kB + 1) ≤ 2 * (s + 1 + 1) ^ (kB + 1 + 1) :=
           chipTreeMaxNodes_le_pow _ _
       _ ≤ (s + 8) * (s + 8) ^ (kB + 1 + 1) :=
-          Nat.mul_le_mul (by omega) (Nat.pow_le_pow_left (by omega) _)
+          Nat.mul_le_mul (by wr_omega) (Nat.pow_le_pow_left (by wr_omega) _)
       _ = (s + 8) ^ (kB + 1 + 2) := by ring
-      _ ≤ _ := pm (by omega)
+      _ ≤ _ := pm (by wr_omega)
   have hP : (s + 2) ^ (kB + 2) ≤ (s + 8) ^ (2 * (kB + 1) + 2) :=
-    (Nat.pow_le_pow_left (by omega) _).trans (pm (by omega))
+    (Nat.pow_le_pow_left (by wr_omega) _).trans (pm (by wr_omega))
   have h := ml45_stride_poly hT hr' hkB hs hB hC hP hU1
   have h8 : 4096 ≤ (s + 8) ^ 4 :=
     calc 4096 = 8 ^ 4 := by norm_num
-      _ ≤ (s + 8) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+      _ ≤ (s + 8) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
   calc connChipSeedStride s kB r ≤ 4096 * ((s + 8) ^ (2 * (kB + 1) + 2)) ^ 4 := h
     _ ≤ (s + 8) ^ 4 * ((s + 8) ^ (2 * (kB + 1) + 2)) ^ 4 := Nat.mul_le_mul_right _ h8
     _ = (s + 8) ^ (8 * (kB + 1) + 12) := by rw [← pow_mul, ← pow_add]; congr 1; ring
@@ -124,27 +124,27 @@ at most `x^{16(kB+1)+28} (n + 1)` with `x = s + 8`. Each factor is at most `W = 
 lemma ml45_maxSpace_le {s kB r m n : ℕ} (hks : kB + 1 ≤ s) (hr : r ≤ 2 * (kB + 1))
     (hm : m ≤ n) :
     connChipDecompMaxSpace s kB r m n ≤ (s + 8) ^ (16 * (kB + 1) + 28) * (n + 1) := by
-  have hx1 : 1 ≤ s + 8 := by omega
+  have hx1 : 1 ≤ s + 8 := by wr_omega
   have pm : ∀ {a b : ℕ}, a ≤ b → (s + 8) ^ a ≤ (s + 8) ^ b := fun h => Nat.pow_le_pow_right hx1 h
-  have hP1 : 1 ≤ (s + 8) ^ (2 * (kB + 1)) := Nat.one_le_pow _ _ (by omega)
+  have hP1 : 1 ≤ (s + 8) ^ (2 * (kB + 1)) := Nat.one_le_pow _ _ (by wr_omega)
   have hsr : (s + 1) ^ r ≤ (s + 8) ^ (2 * (kB + 1)) :=
-    (Nat.pow_le_pow_left (by omega) r).trans (pm hr)
+    (Nat.pow_le_pow_left (by wr_omega) r).trans (pm hr)
   have hT : 3 * (s + 1) ^ r + 4 ≤ (s + 8) ^ (8 * (kB + 1) + 12) :=
-    calc 3 * (s + 1) ^ r + 4 ≤ (s + 8) * (s + 8) ^ (2 * (kB + 1)) := by nlinarith
+    calc 3 * (s + 1) ^ r + 4 ≤ (s + 8) * (s + 8) ^ (2 * (kB + 1)) := by wr_nlinarith
       _ = (s + 8) ^ (2 * (kB + 1) + 1) := by ring
-      _ ≤ _ := pm (by omega)
-  have hx2 : s + 8 ≤ (s + 8) ^ 2 := by nlinarith
+      _ ≤ _ := pm (by wr_omega)
+  have hx2 : s + 8 ≤ (s + 8) ^ 2 := by wr_nlinarith
   have hr' : r + 1 ≤ (s + 8) ^ (8 * (kB + 1) + 12) := by
-    have : r + 1 ≤ (s + 8) * (s + 8) := by nlinarith
+    have : r + 1 ≤ (s + 8) * (s + 8) := by wr_nlinarith
     calc r + 1 ≤ (s + 8) ^ 2 := by rw [sq]; exact this
-      _ ≤ _ := pm (by omega)
+      _ ≤ _ := pm (by wr_omega)
   have hs : s + 2 ≤ (s + 8) ^ (8 * (kB + 1) + 12) :=
-    calc s + 2 ≤ (s + 8) ^ 2 := by omega
-      _ ≤ _ := pm (by omega)
+    calc s + 2 ≤ (s + 8) ^ 2 := by wr_omega
+      _ ≤ _ := pm (by wr_omega)
   have h := ml45_maxSpace_poly (kB := kB) hT hr' hs (ml45_stride_le hks hr) hm
   have h8 : 4096 ≤ (s + 8) ^ 4 :=
     calc 4096 = 8 ^ 4 := by norm_num
-      _ ≤ (s + 8) ^ 4 := Nat.pow_le_pow_left (by omega) 4
+      _ ≤ (s + 8) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
   calc connChipDecompMaxSpace s kB r m n
       ≤ 4096 * ((s + 8) ^ (8 * (kB + 1) + 12)) ^ 2 * (n + 1) := h
     _ ≤ (s + 8) ^ 4 * ((s + 8) ^ (8 * (kB + 1) + 12)) ^ 2 * (n + 1) :=
@@ -181,7 +181,7 @@ lemma ml45_deg_le_size {G : HGraph ℕ ℕ} {S0 : SBDState} (hVA0 : S0.ValidAdh 
       S0.activeTree.degree ⟨t, ht_cap, hm.1⟩ :=
     SimpleGraph.card_neighborFinset_eq_degree (G := S0.activeTree) (v := ⟨t, ht_cap, hm.1⟩)
   have h1 : (S0.torsoHGraph t).edges.card ≤ (S0.torsoHGraph t).size := by
-    unfold HGraph.size; omega
+    unfold HGraph.size; wr_omega
   rw [hcs.1, hTorsoEdges, ← hdegEq] at h1
   exact h1.trans (hszEq ▸ hcs.2)
 
@@ -196,7 +196,7 @@ lemma ml45_sum_size_le {G : HGraph ℕ ℕ} {S0 : SBDState} {k : ℕ} (hVA0 : S0
       10 * k * (G.size + 1) := by
   classical
   have hV0 := hVA0.1
-  set Iset := (Finset.range S0.nodeNext).filter (mainIntMask S0)
+  wr_set Iset := (Finset.range S0.nodeNext).filter (mainIntMask S0)
   let embed : (t : ℕ) → t ∈ Iset → S0.ActiveNode := fun t ht =>
     ⟨t, lt_of_lt_of_le (Finset.mem_range.mp (Finset.mem_filter.mp ht).1) hV0.nodeNext_le,
      (Finset.mem_filter.mp ht).2.1⟩
@@ -232,10 +232,10 @@ lemma ml45_sum_size_le {G : HGraph ℕ ℕ} {S0 : SBDState} {k : ℕ} (hVA0 : S0
           · exfalso
             have hle1' : hV0.toSBD.tree.degree x ≤ 1 := by
               convert hle1 using 1; exact activeTree_degree_inst x _ _
-            omega
+            wr_omega
           · convert hge3 using 1; exact activeTree_degree_inst x _ _
-    omega
-  have hEdgesLe : G.edges.card ≤ G.size := by unfold HGraph.size; omega
+    wr_omega
+  have hEdgesLe : G.edges.card ≤ G.size := by unfold HGraph.size; wr_omega
   calc ∑ t ∈ Iset, (S0.nSize.getD t 0 + 1)
       ≤ ∑ x ∈ hV0.toSBD.internals, ((hV0.toSBD.torso x).size + 1) := heq_img ▸ hle
     _ = (∑ x ∈ hV0.toSBD.internals, (hV0.toSBD.torso x).size) + hV0.toSBD.internals.card := by
@@ -243,8 +243,8 @@ lemma ml45_sum_size_le {G : HGraph ℕ ℕ} {S0 : SBDState} {k : ℕ} (hVA0 : S0
     _ ≤ 3 * (2 * k + 1) * G.edges.card + G.edges.card := by
         have := Nat.mul_le_mul_right G.edges.card
           (Nat.mul_le_mul_left 3 (Nat.add_le_add_right hAdh0 1))
-        omega
-    _ ≤ 10 * k * (G.size + 1) := by nlinarith only [hk1, hEdgesLe]
+        wr_omega
+    _ ≤ 10 * k * (G.size + 1) := by wr_nlinarith only [hk1, hEdgesLe]
 
 /-! ## The tank, the room and the time of the second phase -/
 
@@ -256,7 +256,7 @@ theorem ml45_collectRemSpace_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
     (hAdh0 : hVA0.1.toSBD.adhSize ≤ 2 * k) :
     collectRemSpace S0 s k 0 ≤ (s + 8) ^ (16 * k + 30) * (G.size + 1) := by
   classical
-  have hk : k - 1 + 1 = k := by omega
+  have hk : k - 1 + 1 = k := by wr_omega
   have hEq : collectRemSpace S0 s k 0 =
       ∑ t ∈ (Finset.range S0.nodeNext).filter (mainIntMask S0),
         connChipDecompMaxSpace s (k - 1) (2 * k) (S0.nDeg.getD t 0) (S0.nSize.getD t 0) := by
@@ -268,10 +268,10 @@ theorem ml45_collectRemSpace_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
         (s + 8) ^ (16 * k + 28) * (S0.nSize.getD t 0 + 1) := by
     intro t ht
     rw [Finset.mem_filter, Finset.mem_range] at ht
-    have h := ml45_maxSpace_le (s := s) (kB := k - 1) (r := 2 * k) (by omega) (by omega)
+    have h := ml45_maxSpace_le (s := s) (kB := k - 1) (r := 2 * k) (by wr_omega) (by wr_omega)
       (ml45_deg_le_size hVA0 ht.1 ht.2)
     rwa [hk] at h
-  have hx2 : 10 * k ≤ (s + 8) ^ 2 := by nlinarith
+  have hx2 : 10 * k ≤ (s + 8) ^ 2 := by wr_nlinarith
   rw [hEq]
   calc _ ≤ ∑ t ∈ (Finset.range S0.nodeNext).filter (mainIntMask S0),
         (s + 8) ^ (16 * k + 28) * (S0.nSize.getD t 0 + 1) := Finset.sum_le_sum hItem
@@ -297,9 +297,9 @@ theorem ml45_refineWork_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
     rw [Nat.Ico_zero_eq_range]
     calc 100 * S0.nodeNext = ∑ _t ∈ Finset.range S0.nodeNext, 100 := by
           rw [Finset.sum_const, Finset.card_range, smul_eq_mul, Nat.mul_comm]
-      _ ≤ _ := Finset.sum_le_sum fun t _ => by unfold collectItemWork; split_ifs <;> omega
+      _ ≤ _ := Finset.sum_le_sum fun t _ => by unfold collectItemWork; split_ifs <;> wr_omega
   unfold tangleUnbrMainCost at h
-  omega
+  wr_omega
 
 /-- **The room of the second phase** is at most its time: the room `mainRefCapV`, `mainRefCapN`,
 `mainRefCapA` and the sum of the torso sizes add up to at most `mainRefineWorkBound`, node by
@@ -312,11 +312,11 @@ theorem ml45_refCaps_le (S0 : SBDState) (s k : ℕ) :
   refine Finset.sum_le_sum fun t _ => ?_
   split_ifs
   · have : (2 * S0.nDeg.getD t 0 + 1) * (2 * k) ≤
-        2 * ((2 * k + 1) * S0.nDeg.getD t 0) + 2 * k := by nlinarith
+        2 * ((2 * k + 1) * S0.nDeg.getD t 0) + 2 * k := by wr_nlinarith
     have hd : S0.nDeg.getD t 0 ≤ (2 * k + 1) * S0.nDeg.getD t 0 :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    omega
-  · omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
+  · wr_omega
 
 /-! ## All sizes fit in the time bound of the stage -/
 
@@ -327,9 +327,9 @@ since `6·10^{12} ≤ 2^{43}` and `s + 8 ≤ b^4`. -/
 lemma ml45_sizes_le {s k N : ℕ} (hk1 : 1 ≤ k) (hks : k ≤ s) :
     3 * (2000000000000 * s ^ (67 * k) * (N + 1)) + (s + 8) ^ (16 * k + 30) * (N + 1) + 300 ≤
       (s + 1) ^ (200 * (k + 1)) * (N + 1) := by
-  have hb : 2 ≤ s + 1 := by omega
+  have hb : 2 ≤ s + 1 := by wr_omega
   have pm : ∀ {a c : ℕ}, a ≤ c → (s + 1) ^ a ≤ (s + 1) ^ c :=
-    fun h => Nat.pow_le_pow_right (by omega) h
+    fun h => Nat.pow_le_pow_right (by wr_omega) h
   have h43 : 6000000000000 ≤ (s + 1) ^ 43 :=
     calc 6000000000000 ≤ 2 ^ 43 := by norm_num
       _ ≤ (s + 1) ^ 43 := Nat.pow_le_pow_left hb 43
@@ -340,30 +340,30 @@ lemma ml45_sizes_le {s k N : ℕ} (hk1 : 1 ≤ k) (hks : k ≤ s) :
     have h3 : 8 ≤ (s + 1) ^ 3 :=
       calc 8 = 2 ^ 3 := by norm_num
         _ ≤ (s + 1) ^ 3 := Nat.pow_le_pow_left hb 3
-    calc s + 8 ≤ 8 * (s + 1) := by omega
+    calc s + 8 ≤ 8 * (s + 1) := by wr_omega
       _ ≤ (s + 1) ^ 3 * (s + 1) := Nat.mul_le_mul_right _ h3
       _ = (s + 1) ^ 4 := by ring
   have t1 : 3 * (2000000000000 * s ^ (67 * k)) ≤ (s + 1) ^ (67 * k + 120) :=
     calc 3 * (2000000000000 * s ^ (67 * k)) = 6000000000000 * s ^ (67 * k) := by ring
       _ ≤ (s + 1) ^ 43 * (s + 1) ^ (67 * k) :=
-          Nat.mul_le_mul h43 (Nat.pow_le_pow_left (by omega) _)
+          Nat.mul_le_mul h43 (Nat.pow_le_pow_left (by wr_omega) _)
       _ = (s + 1) ^ (67 * k + 43) := by rw [← pow_add]; congr 1; ring
-      _ ≤ _ := pm (by omega)
+      _ ≤ _ := pm (by wr_omega)
   have t2 : (s + 8) ^ (16 * k + 30) ≤ (s + 1) ^ (67 * k + 120) :=
     calc (s + 8) ^ (16 * k + 30) ≤ ((s + 1) ^ 4) ^ (16 * k + 30) := Nat.pow_le_pow_left hx _
       _ = (s + 1) ^ (64 * k + 120) := by rw [← pow_mul]; congr 1; ring
-      _ ≤ _ := pm (by omega)
-  have t3 : 300 ≤ (s + 1) ^ (67 * k + 120) := h9.trans (pm (by omega))
+      _ ≤ _ := pm (by wr_omega)
+  have t3 : 300 ≤ (s + 1) ^ (67 * k + 120) := h9.trans (pm (by wr_omega))
   have t4 : 3 * (s + 1) ^ (67 * k + 120) ≤ (s + 1) ^ (200 * (k + 1)) :=
     calc 3 * (s + 1) ^ (67 * k + 120) ≤ (s + 1) ^ 2 * (s + 1) ^ (67 * k + 120) :=
-          Nat.mul_le_mul_right _ (by nlinarith)
+          Nat.mul_le_mul_right _ (by wr_nlinarith)
       _ = (s + 1) ^ (67 * k + 122) := by rw [← pow_add]; congr 1; ring
-      _ ≤ _ := pm (by omega)
-  have hN : 300 ≤ 300 * (N + 1) := by omega
+      _ ≤ _ := pm (by wr_omega)
+  have hN : 300 ≤ 300 * (N + 1) := by wr_omega
   calc 3 * (2000000000000 * s ^ (67 * k) * (N + 1)) + (s + 8) ^ (16 * k + 30) * (N + 1) + 300
       ≤ (3 * (2000000000000 * s ^ (67 * k)) + (s + 8) ^ (16 * k + 30) + 300) * (N + 1) := by
-        nlinarith
-    _ ≤ (3 * (s + 1) ^ (67 * k + 120)) * (N + 1) := Nat.mul_le_mul_right _ (by omega)
+        wr_nlinarith
+    _ ≤ (3 * (s + 1) ^ (67 * k + 120)) * (N + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     _ ≤ (s + 1) ^ (200 * (k + 1)) * (N + 1) := Nat.mul_le_mul_right _ t4
 
 end MinorDecomp

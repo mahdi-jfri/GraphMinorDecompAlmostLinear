@@ -312,7 +312,8 @@ public theorem l131Phase4WorkRendTail_meets {w : ℕ} {p : Program} {f emitOrdP 
   sep_step; (try subst pCF2); sep_step; (try subst pVTW)
   have hord_eq : (EmitWorkOrdInput.mk s.idxs s.nC s.fP s.fV s.fE s.cellFace s.vToWork s.pref s.rem).encoded s.idxs.length =
       s.ordEnc := rfl
-  have hord_le : s.ordEnc.length ≤ s.rem := by omega
+  have hord_le : s.ordEnc.length ≤ s.rem := by wr_omega
+  have hord_le' : ((EmitWorkOrdInput.mk s.idxs s.nC s.fP s.fV s.fE s.cellFace s.vToWork s.pref s.rem).encoded s.idxs.length).length ≤ s.rem := hord_le
   sep_step from (⟨s.idxs, s.nC, s.fP, s.fV, s.fE, s.cellFace, s.vToWork, s.pref, s.rem⟩ : EmitWorkOrdInput)
   (try subst pos)
   rw [hord_eq]
@@ -320,14 +321,14 @@ public theorem l131Phase4WorkRendTail_meets {w : ℕ} {p : Program} {f emitOrdP 
       (pRwork + (s.pref.length + s.ordEnc.length) ↦ 0) *
       Assn.free (pRwork + (s.pref.length + s.ordEnc.length + 1)) (s.rem - (s.ordEnc.length + 1)) := by
     have h1 := free_split_p4b (pRwork + (s.pref.length + s.ordEnc.length)) 1 (s.rem - (s.ordEnc.length + 1))
-    rw [show 1 + (s.rem - (s.ordEnc.length + 1)) = s.rem - s.ordEnc.length by omega,
+    rw [show 1 + (s.rem - (s.ordEnc.length + 1)) = s.rem - s.ordEnc.length by wr_omega,
         Assn.free_succ, Assn.free_zero, mul_one,
-        show pRwork + (s.pref.length + s.ordEnc.length) + 1 = pRwork + (s.pref.length + s.ordEnc.length + 1) by omega] at h1
+        show pRwork + (s.pref.length + s.ordEnc.length) + 1 = pRwork + (s.pref.length + s.ordEnc.length + 1) by wr_omega] at h1
     exact h1
   sep_apply hsp1
   sep_step
   sep_step; (try subst pos)
-  have hout_len : ((s.pref ++ s.ordEnc) ++ [0]).length = s.pref.length + s.ordEnc.length + 1 := by simp; omega
+  have hout_len : ((s.pref ++ s.ordEnc) ++ [0]).length = s.pref.length + s.ordEnc.length + 1 := by simp; wr_omega
   sep_apply (show Assn.list pRwork (s.pref ++ s.ordEnc) * (pRwork + (s.pref.length + s.ordEnc.length) ↦ 0) =
       Assn.list pRwork ((s.pref ++ s.ordEnc) ++ [0]) by
     conv_rhs => rw [Assn.list_append, List.length_append, Assn.list_cons, Assn.list_nil, mul_one])
@@ -348,8 +349,8 @@ public theorem l131Phase4WorkRend_meets {w : ℕ} {p : Program} {f emitHeadP wor
   sep_step; (try subst pVTW)
   have hfe0_le : (s.fE 0).length ≤ start s.fE (s.idxs.length + 1) := by
     have h1 : start s.fE 1 = (s.fE 0).length := by simp [start]
-    rw [← h1]; exact start_mono s.fE (by omega)
-  have hpWBD0 : s.pWBD + (s.fE 0).length < 2 ^ w := by omega
+    rw [← h1]; exact start_mono s.fE (by wr_omega)
+  have hpWBD0 : s.pWBD + (s.fE 0).length < 2 ^ w := by wr_omega
   have hadj_sp : Assn.adj s.pWBO s.pWBD (s.idxs.length + 1) s.fE =
       Assn.list s.pWBO (offsets (s.idxs.length + 1) s.fE) *
       Assn.list s.pWBD (s.fE 0) *
@@ -360,10 +361,12 @@ public theorem l131Phase4WorkRend_meets {w : ℕ} {p : Program} {f emitHeadP wor
     rw [mul_assoc]
   sep_apply hadj_sp
   have hfull_len : s.fullEnc.length = s.headIn.headPref.length + s.tailIn.ordEnc.length + 1 := by
-    simp [L131WorkRendInput.fullEnc]; omega
-  have hhead_le : s.headIn.headPref.length ≤ s.capR := by omega
-  have hord_le : s.tailIn.ordEnc.length + 1 ≤ s.capR - s.headIn.headPref.length := by omega
-  have hpR_tail : pRwork + s.headIn.headPref.length + (s.capR - s.headIn.headPref.length) < 2 ^ w := by omega
+    simp [L131WorkRendInput.fullEnc]; wr_omega
+  have hhead_le : s.headIn.headPref.length ≤ s.capR := by wr_omega
+  have hord_le : s.tailIn.ordEnc.length + 1 ≤ s.capR - s.headIn.headPref.length := by wr_omega
+  have hpR_tail : pRwork + s.headIn.headPref.length + (s.capR - s.headIn.headPref.length) < 2 ^ w := by wr_omega
+  have hhead_le' : (WorkEmitHeadInput.mk s.M_work0 s.outerW s.fEW s.idxs.length s.omE s.ceV (s.fE 0)
+      s.vToWork s.pWT0 s.pWT1 s.pWT2 s.pWLab s.pOm s.pCV s.pWBD s.capR).headPref.length ≤ s.capR := hhead_le
   sep_step from (⟨s.M_work0, s.outerW, s.fEW, s.idxs.length, s.omE, s.ceV, s.fE 0, s.vToWork,
     s.pWT0, s.pWT1, s.pWT2, s.pWLab, s.pOm, s.pCV, s.pWBD, s.capR⟩ : WorkEmitHeadInput)
   (try subst pos)
@@ -371,6 +374,9 @@ public theorem l131Phase4WorkRend_meets {w : ℕ} {p : Program} {f emitHeadP wor
       s.fE 0, s.vToWork, s.pWT0, s.pWT1, s.pWT2, s.pWLab, s.pOm, s.pCV, s.pWBD, s.capR⟩ =
       s.headIn.headPref from rfl]
   sep_apply hadj_sp.symm
+  have hord_le' : (L131WorkRendTailInput.mk s.idxs s.cellFace s.vToWork s.headIn.headPref s.nC s.fP s.fV s.fE
+      (s.capR - s.headIn.headPref.length) s.pAnn s.pPO s.pPD s.pVO s.pVD
+      s.pWBO s.pWBD s.pCF2 s.pVTW).ordEnc.length + 1 ≤ s.capR - s.headIn.headPref.length := hord_le
   sep_step from ((⟨s.idxs, s.cellFace, s.vToWork, s.headIn.headPref, s.nC, s.fP, s.fV, s.fE,
     s.capR - s.headIn.headPref.length, s.pAnn, s.pPO, s.pPD, s.pVO, s.pVD,
     s.pWBO, s.pWBD, s.pCF2, s.pVTW⟩ : L131WorkRendTailInput), pOrd10, pRwork)
@@ -382,10 +388,10 @@ public theorem l131Phase4WorkRend_meets {w : ℕ} {p : Program} {f emitHeadP wor
   have hpL : s.headIn.headPref.length = 1 + 4 * s.M_work0.F + 2 + (s.omE.length + s.ceV.length + (s.fE 0).length + 4) := by
     simp only [WorkEmitHeadInput.headPref, List.length_append, List.length_cons, hcL]
     change (s.M_work0.relabelNodes fun v => s.vToWork.getD v 0).encode.length + _ = _
-    rw [hmL]; omega
+    rw [hmL]; wr_omega
   have htail_eq : (s.headIn.headPref ++ s.tailIn.ordEnc) ++ [0] = s.fullEnc := rfl
   have hrem_eq : s.capR - s.headIn.headPref.length - (s.tailIn.ordEnc.length + 1) = s.capR - s.fullEnc.length := by
-    omega
+    wr_omega
   change SE _ _ _ _ _ _ _ _
   rw [show L131WorkRendTailInput.ordEnc ⟨s.idxs, s.cellFace, s.vToWork, s.headIn.headPref, s.nC,
         s.fP, s.fV, s.fE, s.capR - s.headIn.headPref.length, s.pAnn, s.pPO, s.pPD, s.pVO, s.pVD,
@@ -396,12 +402,12 @@ public theorem l131Phase4WorkRend_meets {w : ℕ} {p : Program} {f emitHeadP wor
     dsimp only [l131Phase4WorkRendCost, workEmitRendHeadCost, emitNodeMapRelabelCost,
       emitCellRelabelCost, emitRelabelSliceCost, emitSliceCost, l131Phase4WorkRendTailCost,
       L131WorkRendInput.headIn]
-    omega
+    wr_omega
   sep_step
   · have : workEmitRendHeadCost ⟨s.M_work0, s.outerW, s.fEW, s.idxs.length, s.omE, s.ceV, s.fE 0,
         s.vToWork, s.pWT0, s.pWT1, s.pWT2, s.pWLab, s.pOm, s.pCV, s.pWBD, s.capR⟩ =
         workEmitRendHeadCost s.headIn := rfl
-    rw [this]; omega
+    rw [this]; wr_omega
 
 public theorem l131Phase4Rings_meets {w : ℕ} {p : Program} {f liftRingsP : ℕ}
     (hp : p.procs[f]? = some (l131Phase4Rings liftRingsP))
@@ -412,6 +418,7 @@ public theorem l131Phase4Rings_meets {w : ℕ} {p : Program} {f liftRingsP : ℕ
   sep_enter ⟨s, pScr4, pCwork⟩ with hFits hpWD hsh hcapC hAll hrem hpS4 hpVTW hpETW hpCR hpCC hpDV hpDE hpC
   sep_step; (try subst pCR); sep_step; (try subst pCC)
   sep_step; (try subst pDV); sep_step; (try subst pDE)
+  have hrem' : (encodeCycles ((LiftAllRingsInput.mk s.pWD s.d s.sigma s.vToWork s.eToWork s.capC s.capV s.capCwork).rings s.sigma)).length ≤ s.capCwork := hrem
   sep_step from (⟨s.pWD, s.d, s.sigma, s.vToWork, s.eToWork, s.capC, s.capV, s.capCwork⟩ : LiftAllRingsInput)
   (try subst lenC)
   rw [show (LiftAllRingsInput.mk s.pWD s.d s.sigma s.vToWork s.eToWork s.capC s.capV s.capCwork).rings s.sigma =
@@ -427,14 +434,14 @@ public theorem l131Phase4RadialsRows_meets {w : ℕ} {p : Program} {f fillIdP ra
     Meets w p f ((l131Phase4RadialsRowsSpec w).withCost fun (s, _, _, _) _ =>
       l131Phase4RadialsRowsCost s.mG s.sigma s.capV) := by
   sep_enter ⟨s, pA, pBuf, pOut⟩ with hFits hpWD hrmFits hsigW hrIntW hAll hcapP hpA hpBuf hpOut hpDV hpDE
-  set rowCap := 3 * s.sigma + 5
-  set pIdE := pBuf; set pRM := pIdE + s.mG; set pPwork := pRM + 4; set pRows := pPwork + s.capP
+  wr_set rowCap := 3 * s.sigma + 5
+  wr_set pIdE := pBuf; wr_set pRM := pIdE + s.mG; wr_set pPwork := pRM + 4; wr_set pRows := pPwork + s.capP
   have hsp_eq : pRows + rowCap = pBuf + l131Phase4RadRowsSpace s.mG s.sigma s.capP := by
-    dsimp only [pRows, pPwork, pRM, pIdE, rowCap, l131Phase4RadRowsSpace]; omega
+    dsimp only [pRows, pPwork, pRM, pIdE, rowCap, l131Phase4RadRowsSpace]; wr_omega
   have hsp : Assn.free pBuf (l131Phase4RadRowsSpace s.mG s.sigma s.capP) =
       Assn.free pIdE s.mG * Assn.free pRM 4 * Assn.free pPwork s.capP * Assn.free pRows rowCap := by
     rw [show l131Phase4RadRowsSpace s.mG s.sigma s.capP = s.mG + (4 + (s.capP + rowCap)) by
-      dsimp only [l131Phase4RadRowsSpace, rowCap]; omega,
+      dsimp only [l131Phase4RadRowsSpace, rowCap]; wr_omega,
       free_split_p4b, free_split_p4b, free_split_p4b, ← mul_assoc, ← mul_assoc]
   sep_apply hsp
   have hAW : s.argWords =
@@ -445,7 +452,7 @@ public theorem l131Phase4RadialsRows_meets {w : ℕ} {p : Program} {f fillIdP ra
   sep_step; (try subst pWD); sep_step; (try subst mG); sep_step; (try subst sigma)
   sep_step; (try subst pOnW); sep_step; (try subst pOmM); sep_step; (try subst pVTW); sep_step; (try subst pETW)
   sep_step; (try subst pDV); sep_step; (try subst pDE); sep_step; (try subst capP)
-  sep_step; subst rowCap_1; rw [show s.sigma + s.sigma + s.sigma + 5 = rowCap by dsimp only [rowCap]; omega]
+  sep_step; subst rowCap_1; rw [show s.sigma + s.sigma + s.sigma + 5 = rowCap by dsimp only [rowCap]; wr_omega]
   sep_step; sep_step; (try subst pRM_1); sep_step; (try subst pPwork_1)
   sep_step; (try subst pRows_1); sep_step; (try subst pNext)
   sep_step from s.mG
@@ -457,6 +464,7 @@ public theorem l131Phase4RadialsRows_meets {w : ℕ} {p : Program} {f fillIdP ra
   sep_apply hrm_pack
   have hrm_eq : (BuildAllRadialsInput.mk s.pWD s.d s.sigma (List.range s.mG) pRM s.rm s.capV s.capP).radials s.sigma =
       s.radials := rfl
+  have hcapP' : ({ paths := (BuildAllRadialsInput.mk s.pWD s.d s.sigma (List.range s.mG) pRM s.rm s.capV s.capP).radials s.sigma } : Transaction).encode.length ≤ s.capP := hcapP
   sep_step from (⟨s.pWD, s.d, s.sigma, List.range s.mG, pRM, s.rm, s.capV, s.capP⟩ : BuildAllRadialsInput)
   (try subst lenP)
   sep_apply hrm_pack.symm
@@ -464,7 +472,7 @@ public theorem l131Phase4RadialsRows_meets {w : ℕ} {p : Program} {f fillIdP ra
       wallReadAssn s.d.pOH s.d.pVH s.d.pOHE s.d.pHE s.d.pOV s.d.pVV s.d.pOVE s.d.pVE s.d.pBT s.d.Q
         s.d.gHV s.d.gHE s.d.gVV s.d.gVE s.d.bt := rfl
   have hwd_len : s.d.words.length = 13 := rfl
-  have hwd_10 : s.d.words[10]'(by omega) = s.d.rInt := rfl
+  have hwd_10 : s.d.words[10]'(by wr_omega) = s.d.rInt := rfl
   sep_apply hwd_unp
   sep_step; subst r0; rw [hwd_10]
   sep_apply hwd_unp.symm

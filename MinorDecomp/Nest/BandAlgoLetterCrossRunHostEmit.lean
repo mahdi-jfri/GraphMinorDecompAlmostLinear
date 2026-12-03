@@ -254,6 +254,12 @@ public theorem lcRunHostEmitNear_meets {w : ℕ} {p : Program}
       Assn.list pSphEF ((sphCells.map Cell.edges).flatten ++ []) by simp)
   let ef : LcEmitFarCellsInput :=
     ⟨sphCells, [], [], [], sphFA, sphFA, sideN, otnN, mpN, 0, [], capCells⟩
+  have hefP : pSphPF + ((ef.cells.map Cell.ports).flatten ++ ef.padP).length < 2 ^ w := by
+    simpa [ef] using hpSPF
+  have hefV : pSphVF + ((ef.cells.map Cell.verts).flatten ++ ef.padV).length < 2 ^ w := by
+    simpa [ef] using hpSVF
+  have hefE : pSphEF + ((ef.cells.map Cell.edges).flatten ++ ef.padE).length < 2 ^ w := by
+    simpa [ef] using hpSEF
   sep_step from ef
   sep_apply (show Assn.list pSphPF ((sphCells.map Cell.ports).flatten ++ []) =
       Assn.list pSphPF (sphCells.map Cell.ports).flatten by simp)
@@ -280,13 +286,13 @@ public theorem lcRunHostEmitRend_meets {w : ℕ} {p : Program} {fn buildHostRend
   rcases x with ⟨H_map, mpA, mpN, otnA, outerOut, bdryN, topNodes, rest, capCells, capOut⟩
   dsimp only [LcRunHostEmitRendIn.outerH, LcRunHostEmitRendIn.holeH,
     LcRunHostEmitRendIn.hostRend, lcRunHostEmitRendCost] at *
-  set restEnc := rest.flatMap Cell.encode
-  set outerH := mpA.getD (otnA.getD outerOut 0) 0
-  set holeH := mpN.getD bdryN 0
+  wr_set restEnc := rest.flatMap Cell.encode
+  wr_set outerH := mpA.getD (otnA.getD outerOut 0) 0
+  wr_set holeH := mpN.getD bdryN 0
   have hHML : H_map.encode.length = 1 + 4 * H_map.F := glueNodeMap_encode_length H_map
-  have hHM0 : H_map.encode[0]'(by rw [hHML]; omega) = H_map.F := by
+  have hHM0 : H_map.encode[0]'(by rw [hHML]; wr_omega) = H_map.F := by
     have h0 := glueNodeMap_encode_getD_zero H_map
-    rwa [List.getD_eq_getElem _ _ (by rw [hHML]; omega)] at h0
+    rwa [List.getD_eq_getElem _ _ (by rw [hHML]; wr_omega)] at h0
   have hoIdx_lt : otnA[outerOut]'houtOutB < mpA.length := hotnAB _ (List.getElem_mem houtOutB)
   have houterH_eq : outerH = mpA[otnA[outerOut]'houtOutB]'hoIdx_lt := by
     simp only [outerH, List.getD_eq_getElem _ _ houtOutB, List.getD_eq_getElem _ _ hoIdx_lt]
@@ -308,11 +314,11 @@ public theorem lcRunHostEmitRend_meets {w : ℕ} {p : Program} {fn buildHostRend
   sep_step; subst cellsLen
   simp only [hHM0, ← hHML, ← houterH_eq, ← hholeH_eq]
   have hrestEncW : pCells + (List.flatMap Cell.encode rest).length < 2 ^ w := by
-    change pCells + restEnc.length < 2 ^ w; omega
+    change pCells + restEnc.length < 2 ^ w; wr_omega
   let bh : LcBuildHostRendInput := ⟨H_map, outerH, topNodes, holeH, rest, capOut⟩
   sep_step from bh
   -- Split `pHostEnc` into `H.encode` and trailing block; fold `pTop, pCells, pCur` into blocks
-  set H := (lhHostRend H_map outerH ⟨topNodes, topNodes, [], holeH⟩ rest).H
+  wr_set H := (lhHostRend H_map outerH ⟨topNodes, topNodes, [], holeH⟩ rest).H
   sep_apply (show Assn.list pHostEnc (H.encode ++ List.replicate (capOut - H.encode.length) 0) =
       Assn.list pHostEnc H.encode *
       Assn.list (pHostEnc + H.encode.length) (List.replicate (capOut - H.encode.length) 0) by
@@ -329,7 +335,7 @@ public theorem lcRunHostEmitRend_meets {w : ℕ} {p : Program} {fn buildHostRend
       Assn.block (pCells + restEnc.length) (capCells - restEnc.length) =
       Assn.block pCells capCells by
     rw [← Assn.block_add pCells restEnc.length (capCells - restEnc.length),
-      show restEnc.length + (capCells - restEnc.length) = capCells by omega])
+      show restEnc.length + (capCells - restEnc.length) = capCells by wr_omega])
   sep_apply (Assn.list_le_block (a := pCur) (l := [rest.length, restEnc.length]) (n := 2) rfl)
   dsimp only [bh, lcRunHostEmitRendSpec, LcRunHostEmitRendIn.outerH, LcRunHostEmitRendIn.holeH,
     LcRunHostEmitRendIn.hostRend, lcRunHostEmitRendCost]

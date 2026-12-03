@@ -34,8 +34,8 @@ def letterSlice (l : List ℕ) (a b : ℕ) : List ℕ := (l.drop a).take (b - a)
 theorem letterSlice_append {l : List ℕ} {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     letterSlice l a b ++ letterSlice l b c = letterSlice l a c := by
   unfold letterSlice
-  rw [show c - a = (b - a) + (c - b) by omega, List.take_add, List.drop_drop,
-    show a + (b - a) = b by omega]
+  rw [show c - a = (b - a) + (c - b) by wr_omega, List.take_add, List.drop_drop,
+    show a + (b - a) = b by wr_omega]
 
 theorem letterSlice_single {l : List ℕ} {a : ℕ} (h : a < l.length) :
     letterSlice l a (a + 1) = [l.getD a 0] := by
@@ -49,7 +49,7 @@ theorem letterSlice_zero (l : List ℕ) (b : ℕ) : letterSlice l 0 b = l.take b
 theorem letterSlice_end {l : List ℕ} {a b : ℕ} (h : l.length ≤ b) :
     letterSlice l a b = l.drop a := by
   unfold letterSlice
-  rw [List.take_of_length_le (by simp; omega)]
+  rw [List.take_of_length_le (by simp; wr_omega)]
 
 theorem letterSlice_empty {l : List ℕ} {a b : ℕ} (h : b ≤ a) : letterSlice l a b = [] := by
   simp [letterSlice, Nat.sub_eq_zero_of_le h]
@@ -90,21 +90,21 @@ theorem letterBank_count {l : List ℕ} {e₁ m₁ m₂ e₂ : ℕ} (h1 : 1 ≤ 
       (letterSlice l m₂ e₂).count x + (letterSlice l e₂ (e₂ + 1)).count x +
       (letterSlice l (e₂ + 1) (l.length - 1)).count x +
       (letterSlice l (l.length - 1) l.length).count x ≤ l.count x := by
-  have a1 := letterSlice_count_add (l := l) (show 0 ≤ 1 by omega) h1 x
-  have a2 := letterSlice_count_add (l := l) (show 0 ≤ e₁ by omega) (show e₁ ≤ e₁ + 1 by omega) x
-  have a3 := letterSlice_count_add (l := l) (show 0 ≤ e₁ + 1 by omega)
-    (show e₁ + 1 ≤ m₁ + 1 by omega) x
-  have a4 := letterSlice_count_add (l := l) (show 0 ≤ m₁ + 1 by omega)
-    (show m₁ + 1 ≤ m₂ by omega) x
-  have b1 := letterSlice_count_add (l := l) h4 (show e₂ ≤ e₂ + 1 by omega) x
-  have b2 := letterSlice_count_add (l := l) (show m₂ ≤ e₂ + 1 by omega)
-    (show e₂ + 1 ≤ l.length - 1 by omega) x
-  have b3 := letterSlice_count_add (l := l) (show m₂ ≤ l.length - 1 by omega)
-    (show l.length - 1 ≤ l.length by omega) x
-  have c1 := letterSlice_count_add (l := l) (show 0 ≤ m₂ by omega)
-    (show m₂ ≤ l.length by omega) x
+  have a1 := letterSlice_count_add (l := l) (show 0 ≤ 1 by wr_omega) h1 x
+  have a2 := letterSlice_count_add (l := l) (show 0 ≤ e₁ by wr_omega) (show e₁ ≤ e₁ + 1 by wr_omega) x
+  have a3 := letterSlice_count_add (l := l) (show 0 ≤ e₁ + 1 by wr_omega)
+    (show e₁ + 1 ≤ m₁ + 1 by wr_omega) x
+  have a4 := letterSlice_count_add (l := l) (show 0 ≤ m₁ + 1 by wr_omega)
+    (show m₁ + 1 ≤ m₂ by wr_omega) x
+  have b1 := letterSlice_count_add (l := l) h4 (show e₂ ≤ e₂ + 1 by wr_omega) x
+  have b2 := letterSlice_count_add (l := l) (show m₂ ≤ e₂ + 1 by wr_omega)
+    (show e₂ + 1 ≤ l.length - 1 by wr_omega) x
+  have b3 := letterSlice_count_add (l := l) (show m₂ ≤ l.length - 1 by wr_omega)
+    (show l.length - 1 ≤ l.length by wr_omega) x
+  have c1 := letterSlice_count_add (l := l) (show 0 ≤ m₂ by wr_omega)
+    (show m₂ ≤ l.length by wr_omega) x
   have c2 := letterSlice_count_le l 0 l.length x
-  omega
+  wr_omega
 
 /-- A function on `Fin 4` from its four values. -/
 def letterFin4 {α : Type*} (a b c d : α) : Fin 4 → α
@@ -212,11 +212,11 @@ theorem quad0_eq : ∃ r, ch.labels.quad 0 = ch.W1.ν.rotate r := by
   have ho := su.ends_order
   have hb0 : ch.b0p = max su.pwB su.pcB := rfl
   have hb1 : ch.b1p = min su.qwA su.qcA := rfl
-  set LX := su.Xb.length
-  set LY := su.Yb.length
+  wr_set LX := su.Xb.length
+  wr_set LY := su.Yb.length
   refine ⟨([su.wY su.aS] ++ ch.W1.mid ++ letterSlice su.Xb su.pwB (LX - 1)).length, ?_⟩
   have hXd : su.Xb.drop su.pwB = letterSlice su.Xb su.pwB (LX - 1) ++ [su.xR'] := by
-    rw [← Xb_last, letterSlice_append (by omega) (by omega), letterSlice_end (le_refl _)]
+    rw [← Xb_last, letterSlice_append (by wr_omega) (by wr_omega), letterSlice_end (le_refl _)]
   rw [ch.W1_ν, hXd, show [su.wY su.aS] ++ ch.W1.mid ++
       (letterSlice su.Xb su.pwB (LX - 1) ++ [su.xR'] ++ su.prep.inG1 ++ su.Yb.take su.qwA) =
       ([su.wY su.aS] ++ ch.W1.mid ++ letterSlice su.Xb su.pwB (LX - 1)) ++
@@ -225,15 +225,15 @@ theorem quad0_eq : ∃ r, ch.labels.quad 0 = ch.W1.ν.rotate r := by
   -- The `Y` run and the `X` run, cut at the outer corners.
   have hY : su.Yb.take su.qwA ++ [su.wY su.aS] = [su.y1'] ++ letterSlice su.Yb 1 ch.b1p ++
       [su.Yb.getD ch.b1p 0] ++ letterSlice su.Yb (ch.b1p + 1) (su.qwA + 1) := by
-    rw [← Yb_first, ← letterSlice_single (show ch.b1p < LY by omega),
-      ← su.Yb_get_qwA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.qwA < LY by omega),
-      ← letterSlice_zero, letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega)]
+    rw [← Yb_first, ← letterSlice_single (show ch.b1p < LY by wr_omega),
+      ← su.Yb_get_qwA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.qwA < LY by wr_omega),
+      ← letterSlice_zero, letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega)]
   have hX : letterSlice su.Xb su.pwB (LX - 1) = letterSlice su.Xb su.pwB ch.b0p ++
       [su.Xb.getD ch.b0p 0] ++ letterSlice su.Xb (ch.b0p + 1) (LX - 1) := by
-    rw [← letterSlice_single (show ch.b0p < LX by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega)]
+    rw [← letterSlice_single (show ch.b0p < LX by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega)]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, inO0, List.reverse_reverse]
   rw [hX]
   have hY' := congrArg (· ++ (ch.W1.mid ++ (letterSlice su.Xb su.pwB ch.b0p ++
@@ -247,13 +247,13 @@ theorem quad1_eq : ∃ r, ch.labels.quad 1 = ch.S1.ν.rotate r := by
   have ho := su.ends_order
   have hb1 : ch.b1p = min su.qwA su.qcA := rfl
   have hb2 : ch.b2p = min su.pwA su.pcA := rfl
-  set LX := su.Xb.length
-  set LY := su.Yb.length
+  wr_set LX := su.Xb.length
+  wr_set LY := su.Yb.length
   refine ⟨([su.cX su.aS] ++ ch.S1.mid ++ (letterSlice su.Yb 1 (su.qcA + 1)).reverse).length, ?_⟩
   have hYt : (su.Yb.take (su.qcA + 1)).reverse =
       (letterSlice su.Yb 1 (su.qcA + 1)).reverse ++ [su.y1'] := by
     rw [show ([su.y1'] : List ℕ) = [su.y1'].reverse from rfl, ← Yb_first, ← List.reverse_append,
-      letterSlice_append (by omega) (by omega), letterSlice_zero]
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_zero]
   rw [ch.S1_ν, hYt, show [su.cX su.aS] ++ ch.S1.mid ++
       ((letterSlice su.Yb 1 (su.qcA + 1)).reverse ++ [su.y1'] ++ su.Ls ++ su.Xb.take su.pcA) =
       ([su.cX su.aS] ++ ch.S1.mid ++ (letterSlice su.Yb 1 (su.qcA + 1)).reverse) ++
@@ -261,18 +261,18 @@ theorem quad1_eq : ∃ r, ch.labels.quad 1 = ch.S1.ν.rotate r := by
     List.rotate_append_length_eq]
   have hX : su.Xb.take su.pcA ++ [su.cX su.aS] = [su.x1'] ++ letterSlice su.Xb 1 ch.b2p ++
       [su.Xb.getD ch.b2p 0] ++ letterSlice su.Xb (ch.b2p + 1) (su.pcA + 1) := by
-    rw [← Xb_first, ← letterSlice_single (show ch.b2p < LX by omega),
-      ← su.Xb_get_pcA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.pcA < LX by omega),
-      ← letterSlice_zero, letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega)]
+    rw [← Xb_first, ← letterSlice_single (show ch.b2p < LX by wr_omega),
+      ← su.Xb_get_pcA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.pcA < LX by wr_omega),
+      ← letterSlice_zero, letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega)]
   have hY : (letterSlice su.Yb 1 (su.qcA + 1)).reverse =
       (letterSlice su.Yb (ch.b1p + 1) (su.qcA + 1)).reverse ++ [su.Yb.getD ch.b1p 0] ++
         (letterSlice su.Yb 1 ch.b1p).reverse := by
     rw [show ([su.Yb.getD ch.b1p 0] : List ℕ) = [su.Yb.getD ch.b1p 0].reverse from rfl,
       ← List.reverse_append,
-      ← List.reverse_append, ← letterSlice_single (show ch.b1p < LY by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega)]
+      ← List.reverse_append, ← letterSlice_single (show ch.b1p < LY by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega)]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, inO1, List.reverse_reverse]
   rw [hY]
   have hX' := congrArg (· ++ (ch.S1.mid ++ ((letterSlice su.Yb (ch.b1p + 1) (su.qcA + 1)).reverse
@@ -292,12 +292,12 @@ theorem quad2_eq : ∃ r, ch.labels.quad 2 = ((ch.W2.ν.rotate r).rotate 1).reve
   have ho := su.ends_order
   have hb2 : ch.b2p = min su.pwA su.pcA := rfl
   have hb3 : ch.b3p = max su.qwB su.qcB := rfl
-  set LX := su.Xb.length
-  set LY := su.Yb.length
+  wr_set LX := su.Xb.length
+  wr_set LY := su.Yb.length
   refine ⟨_, letter_rev_of_rotate (r := ([su.wX su.aS] ++ ch.W2.mid ++ su.Yb.drop su.qwB ++
     su.prep.inG2 ++ [su.x1']).length) (by simp) ?_⟩
   have hXt : su.Xb.take su.pwA = [su.x1'] ++ letterSlice su.Xb 1 su.pwA := by
-    rw [← Xb_first, letterSlice_append (by omega) (by omega), letterSlice_zero]
+    rw [← Xb_first, letterSlice_append (by wr_omega) (by wr_omega), letterSlice_zero]
   rw [ch.W2_ν, hXt, show [su.wX su.aS] ++ ch.W2.mid ++
       (su.Yb.drop su.qwB ++ su.prep.inG2 ++ ([su.x1'] ++ letterSlice su.Xb 1 su.pwA)) =
       ([su.wX su.aS] ++ ch.W2.mid ++ su.Yb.drop su.qwB ++ su.prep.inG2 ++ [su.x1']) ++
@@ -305,15 +305,15 @@ theorem quad2_eq : ∃ r, ch.labels.quad 2 = ((ch.W2.ν.rotate r).rotate 1).reve
     List.rotate_append_length_eq]
   have hX : letterSlice su.Xb 1 su.pwA ++ [su.wX su.aS] = letterSlice su.Xb 1 ch.b2p ++
       [su.Xb.getD ch.b2p 0] ++ letterSlice su.Xb (ch.b2p + 1) (su.pwA + 1) := by
-    rw [← letterSlice_single (show ch.b2p < LX by omega),
-      ← su.Xb_get_pwA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.pwA < LX by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega)]
+    rw [← letterSlice_single (show ch.b2p < LX by wr_omega),
+      ← su.Xb_get_pwA, ← List.getD_eq_getElem _ 0, ← letterSlice_single (show su.pwA < LX by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega)]
   have hY : su.Yb.drop su.qwB = letterSlice su.Yb su.qwB ch.b3p ++ [su.Yb.getD ch.b3p 0] ++
       letterSlice su.Yb (ch.b3p + 1) (LY - 1) ++ [su.yR'] := by
-    rw [← Yb_last, ← letterSlice_single (show ch.b3p < LY by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_end (le_refl _)]
+    rw [← Yb_last, ← letterSlice_single (show ch.b3p < LY by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_end (le_refl _)]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, inO2, List.reverse_append,
     List.reverse_reverse, List.reverse_singleton]
   rw [hY]
@@ -329,14 +329,14 @@ theorem quad3_eq : ∃ r, ch.labels.quad 3 = ((ch.S2.ν.rotate r).rotate 1).reve
   have ho := su.ends_order
   have hb0 : ch.b0p = max su.pwB su.pcB := rfl
   have hb3 : ch.b3p = max su.qwB su.qcB := rfl
-  set LX := su.Xb.length
-  set LY := su.Yb.length
+  wr_set LX := su.Xb.length
+  wr_set LY := su.Yb.length
   refine ⟨_, letter_rev_of_rotate (r := ([su.cY su.bS] ++ ch.S2.mid ++ su.Xb.drop su.pcB ++
     su.Rs ++ [su.yR']).length) (by simp) ?_⟩
   have hYd : (su.Yb.drop (su.qcB + 1)).reverse =
       [su.yR'] ++ (letterSlice su.Yb (su.qcB + 1) (LY - 1)).reverse := by
     rw [show ([su.yR'] : List ℕ) = [su.yR'].reverse from rfl, ← Yb_last, ← List.reverse_append,
-      letterSlice_append (by omega) (by omega), letterSlice_end (le_refl _)]
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_end (le_refl _)]
   rw [ch.S2_ν, hYd, show [su.cY su.bS] ++ ch.S2.mid ++
       (su.Xb.drop su.pcB ++ su.Rs ++ ([su.yR'] ++ (letterSlice su.Yb (su.qcB + 1) (LY - 1)).reverse))
       = ([su.cY su.bS] ++ ch.S2.mid ++ su.Xb.drop su.pcB ++ su.Rs ++ [su.yR']) ++
@@ -348,14 +348,14 @@ theorem quad3_eq : ∃ r, ch.labels.quad 3 = ((ch.S2.ν.rotate r).rotate 1).reve
     rw [show ([su.cY su.bS] : List ℕ) = [su.cY su.bS].reverse from rfl, ← List.reverse_append,
       show ([su.Yb.getD ch.b3p 0] : List ℕ) = [su.Yb.getD ch.b3p 0].reverse from rfl,
       ← List.reverse_append, ← List.reverse_append,
-      ← letterSlice_single (show ch.b3p < LY by omega), ← su.Yb_get_qcB, ← List.getD_eq_getElem _ 0,
-      ← letterSlice_single (show su.qcB < LY by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega)]
+      ← letterSlice_single (show ch.b3p < LY by wr_omega), ← su.Yb_get_qcB, ← List.getD_eq_getElem _ 0,
+      ← letterSlice_single (show su.qcB < LY by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega)]
   have hX : su.Xb.drop su.pcB = letterSlice su.Xb su.pcB ch.b0p ++ [su.Xb.getD ch.b0p 0] ++
       letterSlice su.Xb (ch.b0p + 1) (LX - 1) ++ [su.xR'] := by
-    rw [← Xb_last, ← letterSlice_single (show ch.b0p < LX by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_append (by omega) (by omega),
-      letterSlice_append (by omega) (by omega), letterSlice_end (le_refl _)]
+    rw [← Xb_last, ← letterSlice_single (show ch.b0p < LX by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_append (by wr_omega) (by wr_omega),
+      letterSlice_append (by wr_omega) (by wr_omega), letterSlice_end (le_refl _)]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, inO3, List.reverse_append,
     List.reverse_reverse, List.reverse_singleton]
   rw [hX]

@@ -84,7 +84,7 @@ public theorem cropMapIdxSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 <
   dsimp only [cropMapIdxSliceCost]
   let sl := (x.src.drop x.off).take x.len
   let out := sl.map fun v => x.tbl.getD v 0
-  have hslL : sl.length = x.len := by simp [sl]; omega
+  have hslL : sl.length = x.len := by simp [sl]; wr_omega
   have houtL : out.length = x.len := by simp [out, hslL]
   let D := List.replicate x.len 0
   have hDlen : D.length = x.len := List.length_replicate
@@ -96,22 +96,22 @@ public theorem cropMapIdxSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 <
      i ≤ x.len,
      80 * (x.len - i) + 15,
      [Assn.list pSrc x.src, Assn.list pTbl x.tbl, Assn.list pOut (pref i)]⟩) with st
-  · have hi : i < x.len := by omega
-    have hsi : x.off + i < x.src.length := by omega
-    have hsl_get : sl[i]'(by omega) = x.src[x.off + i]'hsi := by
+  · have hi : i < x.len := by wr_omega
+    have hsi : x.off + i < x.src.length := by wr_omega
+    have hsl_get : sl[i]'(by wr_omega) = x.src[x.off + i]'hsi := by
       simp [sl, List.getElem_take, List.getElem_drop]
     have hvlt : x.src[x.off + i]'hsi < x.tbl.length := by
       rw [← hsl_get]; exact hlt _ (List.getElem_mem _)
-    have hprefL : (pref i).length = x.len := by simp [pref, houtL, hDlen]; omega
+    have hprefL : (pref i).length = x.len := by simp [pref, houtL, hDlen]; wr_omega
     have htbl_get : x.tbl[x.src[x.off + i]'hsi]'hvlt = x.tbl.getD (x.src[x.off + i]'hsi) 0 :=
       (List.getD_eq_getElem x.tbl 0 hvlt).symm
     sep_step; subst v
     sep_step; subst nv; rw [htbl_get]
     have hset : (pref i).set i (x.tbl.getD (x.src[x.off + i]'hsi) 0) = pref (i + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := out.take i) (i := i)
-        (v := x.tbl.getD (x.src[x.off + i]'hsi) 0) (by simp [houtL]; omega) (by rw [hDlen]; omega)
+        (v := x.tbl.getD (x.src[x.off + i]'hsi) 0) (by simp [houtL]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show pref i = _ from rfl, h1]; congr 1
-      rw [List.take_succ_eq_append_getElem (by omega)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega)]
       simp [out, hsl_get]
     sep_step
   · have hfin : pref x.len = out := by simp [pref, houtL, D]
@@ -192,11 +192,11 @@ private lemma findIdxPref_succ (L : List ℕ) (target : ℕ) {i : ℕ} (hi : i <
   rw [List.take_succ_eq_append_getElem hi]
   by_cases hfound : (L.take i).idxOf target < i
   · have hmem : target ∈ L.take i := List.idxOf_lt_length_iff.mp (by rw [hle_i]; exact hfound)
-    have hne : (L.take i).idxOf target ≠ L.length := by omega
+    have hne : (L.take i).idxOf target ≠ L.length := by wr_omega
     rw [List.idxOf_append_of_mem hmem]
-    simp [hfound, hne, show (L.take i).idxOf target < i + 1 by omega]
+    simp [hfound, hne, show (L.take i).idxOf target < i + 1 by wr_omega]
   · have hnot : target ∉ L.take i := fun hm => by
-      have h := List.idxOf_lt_length_iff.mpr hm; omega
+      have h := List.idxOf_lt_length_iff.mpr hm; wr_omega
     rw [List.idxOf_append_of_notMem hnot, hle_i]
     simp only [hfound, ↓reduceIte]
     by_cases heq : L[i]'hi = target
@@ -217,7 +217,7 @@ public theorem cropFindIdx_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
      i ≤ L.length,
      100 * (L.length - i) + 15,
      [Assn.list pL L]⟩) with v
-  · have hi : i < L.length := by omega
+  · have hi : i < L.length := by wr_omega
     sep_step
     · sep_step
       sep_step
@@ -284,33 +284,33 @@ public theorem cropRotateCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 
      i ≤ Ω.length,
      110 * (Ω.length - i) + 15,
      [Assn.list pOm Ω, Assn.list pRot (pref i)]⟩) with st
-  · have hi : i < Ω.length := by omega
-    have hprefL : (pref i).length = Ω.length := by simp [pref, houtL, hDlen]; omega
+  · have hi : i < Ω.length := by wr_omega
+    have hprefL : (pref i).length = Ω.length := by simp [pref, houtL, hDlen]; wr_omega
     sep_step
     sep_step
     · have hmod : (i + rot) % Ω.length = i + rot := Nat.mod_eq_of_lt hcond
-      have hgetR : out[i]'(by omega) = Ω[i + rot]'hcond := by
+      have hgetR : out[i]'(by wr_omega) = Ω[i + rot]'hcond := by
         simp [out, List.getElem_rotate, hmod]
       have hset : (pref i).set i (Ω[i + rot]'hcond) = pref (i + 1) := by
         have h1 := list_set_pref_at_emit (D := D) (pref := out.take i) (i := i)
-          (v := Ω[i + rot]'hcond) (by simp [houtL]; omega) (by rw [hDlen]; omega)
+          (v := Ω[i + rot]'hcond) (by simp [houtL]; wr_omega) (by rw [hDlen]; wr_omega)
         rw [show pref i = _ from rfl, h1]; congr 1
-        rw [List.take_succ_eq_append_getElem (by omega), hgetR]
+        rw [List.take_succ_eq_append_getElem (by wr_omega), hgetR]
       sep_step
       sep_step
     · have hge : Ω.length ≤ i + rot := hcond
-      have hsubLt : i + rot - Ω.length < Ω.length := by omega
+      have hsubLt : i + rot - Ω.length < Ω.length := by wr_omega
       have hmod : (i + rot) % Ω.length = i + rot - Ω.length := by
-        have hadd : i + rot = (i + rot - Ω.length) + Ω.length := by omega
+        have hadd : i + rot = (i + rot - Ω.length) + Ω.length := by wr_omega
         conv_lhs => rw [hadd]
         rw [Nat.add_mod_right, Nat.mod_eq_of_lt hsubLt]
-      have hgetR : out[i]'(by omega) = Ω[i + rot - Ω.length]'hsubLt := by
+      have hgetR : out[i]'(by wr_omega) = Ω[i + rot - Ω.length]'hsubLt := by
         simp [out, List.getElem_rotate, hmod]
       have hset : (pref i).set i (Ω[i + rot - Ω.length]'hsubLt) = pref (i + 1) := by
         have h1 := list_set_pref_at_emit (D := D) (pref := out.take i) (i := i)
-          (v := Ω[i + rot - Ω.length]'hsubLt) (by simp [houtL]; omega) (by rw [hDlen]; omega)
+          (v := Ω[i + rot - Ω.length]'hsubLt) (by simp [houtL]; wr_omega) (by rw [hDlen]; wr_omega)
         rw [show pref i = _ from rfl, h1]; congr 1
-        rw [List.take_succ_eq_append_getElem (by omega), hgetR]
+        rw [List.take_succ_eq_append_getElem (by wr_omega), hgetR]
       sep_step
       sep_step
       sep_step
@@ -392,7 +392,7 @@ public theorem cropExtractBanks_meets {w : ℕ} {p : Program} {f findIdxP rotCop
     Meets w p f ((cropExtractBanksSpec w).withCost fun x _ => cropExtractBanksCost x.Ω.length) := by
   sep_enter x with hixL hiyF hiyL hvLt hx0 hxL hyF hyL hpOm hpVInv hpRot h2len hpXg hpYg hpLens
   dsimp only [cropExtractBanksCost]
-  set L := x.Ω.rotate (x.Ω.idxOf x.x0)
+  wr_set L := x.Ω.rotate (x.Ω.idxOf x.x0)
   have hLlen : L.length = x.Ω.length := List.length_rotate x.Ω (x.Ω.idxOf x.x0)
   have hrot_le : x.Ω.idxOf x.x0 ≤ x.Ω.length := List.idxOf_le_length
   have hL_lt : ∀ v ∈ L, v < x.vInv.length := fun v hv => hvLt v (List.mem_rotate.mp hv)
@@ -405,8 +405,8 @@ public theorem cropExtractBanks_meets {w : ℕ} {p : Program} {f findIdxP rotCop
   sep_step from (⟨L, x.yLast⟩ : List ℕ × ℕ)
   sep_step
   sep_step
-  have hxLen_le : L.idxOf x.xLast + 1 ≤ x.Ω.length := by omega
-  have hyLen_le : L.idxOf x.yLast - L.idxOf x.yFirst + 1 ≤ x.Ω.length := by omega
+  have hxLen_le : L.idxOf x.xLast + 1 ≤ x.Ω.length := by wr_omega
+  have hyLen_le : L.idxOf x.yLast - L.idxOf x.yFirst + 1 ≤ x.Ω.length := by wr_omega
   have hsplitX := free_split_le pXgOut (L.idxOf x.xLast + 1) x.Ω.length hxLen_le
   have hsplitY := free_split_le pYgOut (L.idxOf x.yLast - L.idxOf x.yFirst + 1) x.Ω.length hyLen_le
   sep_apply hsplitX; sep_apply hsplitY
@@ -428,10 +428,10 @@ public theorem cropExtractBanks_meets {w : ℕ} {p : Program} {f findIdxP rotCop
     simp [cropBanksDet, L]
   have hXlen : ((cropBanksDet x.Ω x.x0 x.xLast x.yFirst x.yLast).1.map fun v => x.vInv.getD v 0).length =
       L.idxOf x.xLast + 1 := by
-    rw [← hXeq]; simp [hLlen]; omega
+    rw [← hXeq]; simp [hLlen]; wr_omega
   have hYlen : ((cropBanksDet x.Ω x.x0 x.xLast x.yFirst x.yLast).2.map fun v => x.vInv.getD v 0).length =
       L.idxOf x.yLast - L.idxOf x.yFirst + 1 := by
-    rw [← hYeq]; simp [hLlen]; omega
+    rw [← hYeq]; simp [hLlen]; wr_omega
   have hXlen' : (cropBanksDet x.Ω x.x0 x.xLast x.yFirst x.yLast).1.length = L.idxOf x.xLast + 1 := by
     simpa using hXlen
   have hYlen' : (cropBanksDet x.Ω x.x0 x.xLast x.yFirst x.yLast).2.length =
@@ -638,17 +638,17 @@ public theorem bandCropMain_meets {w : ℕ} {p : Program}
   have hBanks' := hBanks hw2
   have hPull' := hPull hw2
   dsimp only [bandCropCost]
-  set keptV := ascCompactList x.G.n x.vMask
-  set keptE := ascCompactList x.G.m x.eMask
+  wr_set keptV := ascCompactList x.G.n x.vMask
+  wr_set keptE := ascCompactList x.G.m x.eMask
   have hKV_le : keptV.length ≤ x.G.n := by
     dsimp only [keptV, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp)
   have hKE_le : keptE.length ≤ x.G.m := by
     dsimp only [keptE, ascCompactList]; exact le_trans (List.length_filter_le _ _) (by simp)
-  have hpGOut_k : pGOut + (2 + 2 * keptE.length) < 2 ^ w := by omega
-  have hpKV_k : pKeptV + keptV.length < 2 ^ w := by omega
-  have hpKE_k : pKeptE + keptE.length < 2 ^ w := by omega
-  have hpMCI_k : pMCI0Out + keptV.length < 2 ^ w := by omega
-  have hsplitGOut := free_split_le pGOut (2 + 2 * keptE.length) (2 + 2 * x.G.m) (by omega)
+  have hpGOut_k : pGOut + (2 + 2 * keptE.length) < 2 ^ w := by wr_omega
+  have hpKV_k : pKeptV + keptV.length < 2 ^ w := by wr_omega
+  have hpKE_k : pKeptE + keptE.length < 2 ^ w := by wr_omega
+  have hpMCI_k : pMCI0Out + keptV.length < 2 ^ w := by wr_omega
+  have hsplitGOut := free_split_le pGOut (2 + 2 * keptE.length) (2 + 2 * x.G.m) (by wr_omega)
   have hsplitMCI := free_split_le pMCI0Out keptV.length x.G.n hKV_le
   have hfreeMeta : Assn.free pMeta 4 = Assn.list pMeta [0, 0, 0, 0] := by simp [Assn.free]
   sep_apply hsplitGOut; sep_apply hsplitMCI; sep_apply hfreeMeta
@@ -665,13 +665,13 @@ public theorem bandCropMain_meets {w : ℕ} {p : Program}
   sep_step from (⟨x.G, x.vMask, x.eMask, inv⟩ : CompactGraphInput)
   have hΩ_lt_inv : ∀ v ∈ (x.Ω.drop 0).take x.Ω.length, v < inv.length := fun v hv => by
     have hv' : v ∈ x.Ω := List.mem_of_mem_drop (List.mem_of_mem_take hv)
-    have := (hΩok v hv').1; omega
+    have := (hΩok v hv').1; wr_omega
   sep_step from (⟨x.Ω, 0, x.Ω.length, inv⟩ : MapIdxSliceInput)
   have hΩ_lt_inv2 : ∀ v ∈ x.Ω, v < inv.length := fun v hv => by
-    have := (hΩok v hv).1; omega
+    have := (hΩok v hv).1; wr_omega
   sep_step from (⟨x.Ω, x.x0, x.xLast, x.yFirst, x.yLast, inv⟩ : CropBanksInput)
   have hKV_lt_mci : ∀ v ∈ keptV, v < x.mCI0Old.length := fun v hv => by
-    have := ((mem_ascCompactList x.G.n x.vMask v).mp hv).1; omega
+    have := ((mem_ascCompactList x.G.n x.vMask v).mp hv).1; wr_omega
   sep_step from (⟨keptV, x.mCI0Old⟩ : List ℕ × List ℕ)
   sep_step
   sep_step
@@ -702,9 +702,9 @@ public theorem bandCropMain_meets {w : ℕ} {p : Program}
   rw [hsites_eq, hbankX_eq, hbankY_eq, hMetaEq]
   have hKE_le' : (ascCompactList x.G.m x.eMask).length ≤ x.G.m := hKE_le
   have hcost_cg : cropCompactGraphCost (ascCompactList x.G.m x.eMask).length ≤ cropCompactGraphCost x.G.m := by
-    dsimp only [cropCompactGraphCost]; omega
+    dsimp only [cropCompactGraphCost]; wr_omega
   have hcost_pm : cropPullVertMaskCost keptV.length ≤ cropPullVertMaskCost x.G.n := by
-    dsimp only [cropPullVertMaskCost]; omega
+    dsimp only [cropPullVertMaskCost]; wr_omega
   sep_step
 
 @[expose] public section
@@ -752,7 +752,7 @@ public theorem bandCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "bandCrop") ((bandCropSpec w).withCost fun x _ => bandCropCost x) := by
   refine bandCropMain_meets (hpl.get (n := "bandCrop") (by simp [bandCropMod]; rfl)) ?_ ?_ ?_ ?_ ?_ ?_
   · intro hw2
-    have hw1 : 1 < 2 ^ w := by omega
+    have hw1 : 1 < 2 ^ w := by wr_omega
     refine peelMapSide_meets (hpl.get (n := "bc.peelMapSide") (by simp [bandCropMod]; rfl)) ?_ ?_
     · refine peelMapScan_meets (hpl.get (n := "bc.peelMapScan") (by simp [bandCropMod]; rfl))
         (markCycleFlags_meets hw2 (hpl.get (n := "bc.markCycleFlags") (by simp [bandCropMod]; rfl)))
@@ -764,18 +764,18 @@ public theorem bandCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
         (copyPeeledTables_meets hw1 (hpl.get (n := "bc.copyPeeledTables") (by simp [bandCropMod]; rfl)))
         (rewirePeelT1_meets hw1 (hpl.get (n := "bc.rewirePeelT1") (by simp [bandCropMod]; rfl)))
   · intro hw2
-    exact cropAscCompact_meets (by omega) (hpl.get (n := "bc.ascCompact") (by simp [bandCropMod]; rfl))
+    exact cropAscCompact_meets (by wr_omega) (hpl.get (n := "bc.ascCompact") (by simp [bandCropMod]; rfl))
   · intro hw2
-    exact cropCompactGraph_meets (by omega) (hpl.get (n := "bc.compactGraph") (by simp [bandCropMod]; rfl))
+    exact cropCompactGraph_meets (by wr_omega) (hpl.get (n := "bc.compactGraph") (by simp [bandCropMod]; rfl))
   · intro hw2
-    exact cropMapIdxSlice_meets (by omega) (hpl.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl))
+    exact cropMapIdxSlice_meets (by wr_omega) (hpl.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl))
   · intro hw2
-    have hw1 : 1 < 2 ^ w := by omega
+    have hw1 : 1 < 2 ^ w := by wr_omega
     exact cropExtractBanks_meets (hpl.get (n := "bc.extractBanks") (by simp [bandCropMod]; rfl))
       (cropFindIdx_meets hw1 (hpl.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))
       (cropRotateCopy_meets hw1 (hpl.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl)))
       (cropMapIdxSlice_meets hw1 (hpl.get (n := "bc.mapIdxSlice") (by simp [bandCropMod]; rfl)))
   · intro hw2
-    exact cropPullVertMask_meets (by omega) (hpl.get (n := "bc.pullVertMask") (by simp [bandCropMod]; rfl))
+    exact cropPullVertMask_meets (by wr_omega) (hpl.get (n := "bc.pullVertMask") (by simp [bandCropMod]; rfl))
 
 end MinorDecomp.Nest

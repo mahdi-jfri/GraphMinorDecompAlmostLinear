@@ -68,19 +68,19 @@ theorem writeGrowWeights_meets {w : ℕ} {p : Program} {f : ℕ}
     have hdrop : 0 < (zeros.drop i).length := by simp [List.length_drop, hzero, Nat.sub_pos_of_lt hhi]
     have hlen' : (weights.take i ++ zeros.drop i).length = marks.length := by
       simp only [List.length_append, htake, List.length_drop, hzero]
-      omega
-    have hiW : i < weights.length := by omega
+      wr_omega
+    have hiW : i < weights.length := by wr_omega
     sep_step
     · have hweight : (if marks[i] = 0 then m else 4 * R) = 4 * R := ite_eq_right hcond
       sep_run
-      apply WordRAM.Std.set_take_append_drop hiW (by omega)
+      apply WordRAM.Std.set_take_append_drop hiW (by wr_omega)
       simpa [weights, growWeightWords] using hweight
     · have hweight : (if marks[i] = 0 then m else 4 * R) = m := ite_eq_left hcond
       sep_run
-      apply WordRAM.Std.set_take_append_drop hiW (by omega)
+      apply WordRAM.Std.set_take_append_drop hiW (by wr_omega)
       simpa [weights, growWeightWords] using hweight
-  · have hTake : weights.take marks.length = weights := List.take_of_length_le (by omega)
-    have hDrop : zeros.drop marks.length = [] := List.drop_of_length_le (by omega)
+  · have hTake : weights.take marks.length = weights := List.take_of_length_le (by wr_omega)
+    have hDrop : zeros.drop marks.length = [] := List.drop_of_length_le (by wr_omega)
     rw [hTake, hDrop, List.append_nil]
     sep_run
 

@@ -73,7 +73,7 @@ lemma combine_adh_exists_bag {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SB
   let tN : S.ActiveNode := ⟨t, ht_cap, ht_act⟩
   have hdll := hV.node_dll t ht_cap ht_act
   have hactH := (hdll.2.2.1 h).mp hh
-  set te := S.hEdge.getD h 0
+  wr_set te := S.hEdge.getD h 0
   have hte_act : S.isActiveTE te := hactH.1.1
   obtain ⟨hu_lt, hu_act, hv_lt, hv_act, huv_ne, hopp0, hopp1, hedge0, hedge1⟩ := hV.te_valid te hte_act
   have hsll := hV.adh_sll te hte_act
@@ -125,7 +125,7 @@ lemma combine_adh_exists_bag {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SB
     rw [← hverts, Finset.mem_image] at hmem_v
     obtain ⟨u, hu, heq⟩ := hmem_v
     exact ⟨u, Finset.mem_range.mp hu, heq⟩
-  set gMark' := markVertsPre (tds t).vMap (List.replicate S.capVG 0) (tds t).vMap.length
+  wr_set gMark' := markVertsPre (tds t).vMap (List.replicate S.capVG 0) (tds t).vMap.length
   have hmark_inv : ∀ s ∈ S.teAdhSlots te,
       gMark'.getD (S.aVert.getD s 0) 0 < (tds t).Pt.n ∧
       (tds t).vMap.getD (gMark'.getD (S.aVert.getD s 0) 0) 0 = S.aVert.getD s 0 := by
@@ -135,7 +135,7 @@ lemma combine_adh_exists_bag {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SB
       rw [← heq]
       exact markVertsPre_getD_mem (hvMap_len.symm ▸ hinj) (by simpa using hvMap_lt) (hvMap_len.symm ▸ hu) le_rfl
     exact ⟨hgm ▸ hu, by rw [hgm, heq]⟩
-  set W := (S.teAdhSlots te).map (fun s => gMark'.getD (S.aVert.getD s 0) 0)
+  wr_set W := (S.teAdhSlots te).map (fun s => gMark'.getD (S.aVert.getD s 0) 0)
   have h2 : ∀ v ∈ W, v < (tds t).Pt.n := by
     intro v hv
     obtain ⟨s, hs, rfl⟩ := List.mem_map.mp hv
@@ -272,9 +272,9 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
     hPre.hTorso x.t ht_mem
   have hdll := hV.node_dll x.t ht_cap ht_act
   have hSLL := hdll.1.toValidSLL
-  set T := x.tds x.t
-  set hs := x.S.nodeHalfEdges x.t
-  set gMark' := markVertsPre T.vMap (List.replicate x.S.capVG 0) T.vMap.length
+  wr_set T := x.tds x.t
+  wr_set hs := x.S.nodeHalfEdges x.t
+  wr_set gMark' := markVertsPre T.vMap (List.replicate x.S.capVG 0) T.vMap.length
   have hgMark_len : gMark'.length = x.S.capVG := by
     simp [gMark', markVertsPre_length]
   have hdrop0 : hs.drop 0 = hs := rfl
@@ -303,14 +303,14 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
     with ⟨i, adhCur, attCur, opp_r, y_r, ylf_r, te_r, head_r, len_r, c_r⟩
   · have hi_lt : i < hs.length := by
       by_contra hge
-      rw [ite_eq_right hge] at hcond; omega
+      rw [ite_eq_right hge] at hcond; wr_omega
     rw [ite_eq_left hi_lt]
-    set h := hs.getD i 0
+    wr_set h := hs.getD i 0
     have hh_mem : h ∈ hs := by
       dsimp only [h]; rw [List.getD_eq_getElem hs 0 hi_lt]; exact List.getElem_mem hi_lt
     have hh_bd := hSLL.bounds h hh_mem
     have hactH := (hdll.2.2.1 h).mp hh_mem
-    set te0 := x.S.hEdge.getD h 0
+    wr_set te0 := x.S.hEdge.getD h 0
     have hte_act : x.S.isActiveTE te0 := hactH.1.1
     obtain ⟨hu_lt, hu_act, hv_lt, hv_act, huv_ne, hopp0, hopp1, hedge0, hedge1⟩ := hV.te_valid te0 hte_act
     have hh_lt2cap : h < 2 * x.S.capTE := lt_of_lt_of_le hh_bd.2 (Nat.mul_le_mul_left 2 hV.teNext_le)
@@ -320,8 +320,8 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
     have hopp_eq : x.S.hOpp[h]'hh_opp_lt = x.S.hOpp.getD h 0 := (List.getD_eq_getElem _ 0 hh_opp_lt).symm
     have hopp_lt2te : x.S.hOpp.getD h 0 < 2 * x.S.teNext := by
       rcases hactH.1.2 with hh0 | hh1
-      · rw [hh0, hopp0]; have := hte_act.2.1; omega
-      · rw [hh1, hopp1]; have := hte_act.2.1; omega
+      · rw [hh0, hopp0]; have := hte_act.2.1; wr_omega
+      · rw [hh1, hopp1]; have := hte_act.2.1; wr_omega
     have hopp_node_lt : x.S.hOpp.getD h 0 < x.S.hNode.length := by
       rw [hSV.len_hNode]
       exact lt_of_lt_of_le hopp_lt2te (Nat.mul_le_mul_left 2 hV.teNext_le)
@@ -343,9 +343,9 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
         have hstep := hSLL.step i hnext
         dsimp only [h]; rw [List.getD_eq_getElem hs 0 hi_lt, List.getD_eq_getElem hs 0 hnext]; exact hstep
       · rw [ite_eq_right hnext]
-        have hne : hs ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne : hs ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         have hlast : hs.getLast hne = h := by
-          rw [List.getLast_eq_getElem]; dsimp only [h]; rw [List.getD_eq_getElem hs 0 hi_lt]; congr 1; omega
+          rw [List.getLast_eq_getElem]; dsimp only [h]; rw [List.getD_eq_getElem hs 0 hi_lt]; congr 1; wr_omega
         rw [← hlast]; exact hSLL.last_zero hne
     have hwork_step := combineNodeHalfWork_drop_succ x.S hs hi_lt
     have htake_succ : hs.take (i + 1) = hs.take i ++ [h] := by
@@ -354,14 +354,14 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
     have hh_not_in_take : h ∉ hs.take i := by
       intro hmem
       obtain ⟨j, hj, hjeq⟩ := List.mem_iff_getElem.mp hmem
-      have hj_lt : j < i := by simp at hj; omega
-      have hget : hs[j]'(by omega) = hs[i]'hi_lt := by
+      have hj_lt : j < i := by simp at hj; wr_omega
+      have hget : hs[j]'(by wr_omega) = hs[i]'hi_lt := by
         rw [List.getElem_take] at hjeq
         rw [hjeq]
         dsimp only [h]; rw [List.getD_eq_getElem hs 0 hi_lt]
       have hinj_nd := List.nodup_iff_injective_getElem.mp hSLL.nodup
-      have hfeq := hinj_nd (a₁ := ⟨j, by omega⟩) (a₂ := ⟨i, hi_lt⟩) hget
-      have := Fin.mk.inj hfeq; omega
+      have hfeq := hinj_nd (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨i, hi_lt⟩) hget
+      have := Fin.mk.inj hfeq; wr_omega
     sep_step -- opp := mem[hOppP + h]
     rw [hopp_eq] at hopp; subst hopp
     sep_step -- y := mem[hNodeP + opp]
@@ -401,7 +401,7 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
       dsimp only [readIn] at hlen_eq hadh_len hadh_take ⊢
       subst hlen_eq
       -- Split `Assn.list adhBufP dst'` at `(x.S.teAdhSlots te0).length` to pass `W` to `cliqQuery`.
-      set W := (x.S.teAdhSlots te0).map (fun s => gMark'.getD (x.S.aVert.getD s 0) 0)
+      wr_set W := (x.S.teAdhSlots te0).map (fun s => gMark'.getD (x.S.aVert.getD s 0) 0)
       have hW_len : W.length = (x.S.teAdhSlots te0).length := List.length_map _
       have hsplit_buf : Assn.list adhBufP dst' =
           Assn.list adhBufP W * Assn.list (adhBufP + W.length) (dst'.drop (x.S.teAdhSlots te0).length) := by
@@ -423,10 +423,10 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
       have hoff_succ := combineOffAt_succ x.S x.tds x.t
       rw [ite_eq_left ht_int] at hoff_succ
       have hoff_mono : combineOffAt x.S x.tds (x.t + 1) ≤ combineOffAt x.S x.tds x.S.nodeNext :=
-        combineIntSum_mono x.S (fun u => (x.tds u).Dt.k) (by omega)
+        combineIntSum_mono x.S (fun u => (x.tds u).Dt.k) (by wr_omega)
       have hc_lt' : c < (x.tds x.t).Dt.k := hc_lt
-      have hoffc_w : combineOffAt x.S x.tds x.t + c < 2 ^ w := by omega
-      have hh_att_lt : h < attCur.length := by omega
+      have hoffc_w : combineOffAt x.S x.tds x.t + c < 2 ^ w := by wr_omega
+      have hh_att_lt : h < attCur.length := by wr_omega
       sep_step -- mem[attHalfP + h] := offT + c
       sep_step -- h := mem[hNextP + h]
       have hrest_eq : ∀ h', h' ∉ hs.take (i + 1) →
@@ -474,19 +474,19 @@ theorem combineQueryHalfLoop_meets {w : ℕ} {p : Program} {f readAdhP cliqQP : 
         te_r, head_r, len_r, c_r)
   · have hi_eq : i = hs.length := by
       by_contra hne
-      have hlt : i < hs.length := by omega
+      have hlt : i < hs.length := by wr_omega
       rw [ite_eq_left hlt] at hcond
       have hmem : hs.getD i 0 ∈ hs := by
         rw [List.getD_eq_getElem hs 0 hlt]; exact List.getElem_mem hlt
       have := (hSLL.bounds _ hmem).1
-      omega
+      wr_omega
     subst hi_eq
     have hrest_full : ∀ h', h' ∉ hs → attCur.getD h' 0 = x.attHalf0.getD h' 0 := by
       simpa [List.take_length] using hinv_3
     have hatt_full : CombineHalfAttOk x.S x.tds x.t hs attCur := by
       simpa [List.take_length] using hinv_4
     sep_run
-  · rw [hdrop0]; omega
+  · rw [hdrop0]; wr_omega
   · have hhead : x.S.nEdgeHead.getD x.t 0 = if 0 < hs.length then hs.getD 0 0 else 0 := by
       have key : ∀ l : List ℕ, l.headD 0 = if 0 < l.length then l.getD 0 0 else 0 := by
         intro l; cases l <;> simp
@@ -616,7 +616,7 @@ theorem combineQueryNode_meets {w : ℕ} {p : Program} {f cliqInitP markP halfLo
   have hSV := hV.toStructValid
   obtain ⟨ht_cap, ht_act, hPt_val, hvMap_len, hverts, hinj, hadj_iso, hDt_lean, hTadj⟩ :=
     hPre.hTorso x.t ht_mem
-  set T := x.tds x.t
+  wr_set T := x.tds x.t
   have hvMap_lt : ∀ u < T.vMap.length, T.vMap.getD u 0 < x.S.capVG := by
     intro u hu
     rw [hvMap_len] at hu
@@ -627,8 +627,8 @@ theorem combineQueryNode_meets {w : ℕ} {p : Program} {f cliqInitP markP halfLo
     rw [← hPre.hPG_verts, Finset.mem_range] at hmG
     exact lt_of_lt_of_le hmG hPre.hcapVG
   have hcliq_eq : T.cliqNeed = T.Dt.k + T.Dt.k + T.Pt.n := rfl
-  have hhp_eq : hp_1 + T.Dt.k + T.Dt.k + T.Pt.n = hp_1 + T.cliqNeed := by omega
-  have htank_eq : T.cliqNeed + x.tankRem = T.Dt.k + T.Dt.k + T.Pt.n + x.tankRem := by omega
+  have hhp_eq : hp_1 + T.Dt.k + T.Dt.k + T.Pt.n = hp_1 + T.cliqNeed := by wr_omega
+  have htank_eq : T.cliqNeed + x.tankRem = T.Dt.k + T.Dt.k + T.Pt.n + x.tankRem := by wr_omega
   sep_apply torsoTDAssn_unfold T
   sep_apply torsoTD_descList_eq T.layout T.Pt.n T.Dt.k T.Dt.treeEdges.length
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -636,7 +636,7 @@ theorem combineQueryNode_meets {w : ℕ} {p : Program} {f cliqInitP markP halfLo
   -- Call `cliqInit`
   rw [htank_eq]
   have hDt_td : T.Dt.IsTreeDecomposition T.Pt := hDt_lean.1
-  have hHp_cliq : hp_1 + T.Dt.k + T.Dt.k + T.Pt.n < 2 ^ w := by omega
+  have hHp_cliq : hp_1 + T.Dt.k + T.Dt.k + T.Pt.n < 2 ^ w := by wr_omega
   let cliqIn : CliqInitIn := { G := T.Pt, D := T.Dt, Tadj := T.Tadj, r := x.tankRem }
   sep_step from cliqIn with hR hCliq
   -- Call `combineMarkVerts`
@@ -659,7 +659,7 @@ theorem combineQueryNode_meets {w : ℕ} {p : Program} {f cliqInitP markP halfLo
     { nLeafP := hAddrs.nLeafP, teHeadP := hAddrs.teHeadP, hOppP := hAddrs.hOppP,
       hEdgeP := hAddrs.hEdgeP, hNodeP := hAddrs.hNodeP, hNextP := hAddrs.hNextP,
       aVertP := hAddrs.aVertP, aNextP := hAddrs.aNextP, gMarkP := hAddrs.gMarkP,
-      topP := by rw [htop_len]; omega, ordP := by rw [hord_len]; omega,
+      topP := by rw [htop_len]; wr_omega, ordP := by rw [hord_len]; wr_omega,
       adhBufP := hAddrs.adhBufP, attHalfP := hAddrs.attHalfP }
   let halfIn : CombineQueryHalfIn :=
     { G := x.G, PG := x.PG, k := x.k, S := x.S, tds := x.tds, t := x.t,
@@ -681,7 +681,7 @@ theorem combineQueryNode_meets {w : ℕ} {p : Program} {f cliqInitP markP halfLo
   have hused_len : (ord ++ par ++ top).length = T.cliqNeed := by
     simp only [List.length_append, hord_len, hpar_len, htop_len, TorsoTDData.cliqNeed]
   sep_run
-  simp only [combineQueryNodeCost, cliqInitCost, TorsoTDData.tdSize]; omega
+  simp only [combineQueryNodeCost, cliqInitCost, TorsoTDData.tdSize]; wr_omega
 
 /-! ## Outer Phase 2 loop over all active internal nodes (`combineAttachLoop`) -/
 
@@ -737,8 +737,8 @@ lemma combineAttOk_of_all_nodes {G : HGraph ℕ ℕ} {S : SBDState} {tds : ℕ �
   have hte' := (mem_combineIntTENums S).mp hte
   have hact : S.isActiveTE te := ⟨hte'.2.1, hte'.1, hte'.2.2.1⟩
   obtain ⟨hu_lt, hu_act, hv_lt, hv_act, huv_ne, hopp0, hopp1, hedge0, hedge1⟩ := hV.te_valid te hact
-  set x := S.hNode.getD (2 * te) 0
-  set y := S.hNode.getD (2 * te + 1) 0
+  wr_set x := S.hNode.getD (2 * te) 0
+  wr_set y := S.hNode.getD (2 * te + 1) 0
   have hx_int : combineIsInt S x = true := (combineIsInt_eq_true S x).mpr ⟨hu_act, hte'.2.2.2.1⟩
   have hy_int : combineIsInt S y = true := (combineIsInt_eq_true S y).mpr ⟨hv_act, hte'.2.2.2.2⟩
   have hx_cap : x < S.capN := lt_of_lt_of_le hu_lt hV.nodeNext_le
@@ -821,9 +821,9 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
   have hVA := hPre.hVA
   have hV := hVA.1
   have hSV := hV.toStructValid
-  set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
-  set totHW := combineIntSum x.S (fun t => combineNodeHalfWork x.S (x.S.nodeHalfEdges t)) x.S.nodeNext
-  set totTank := combineCliqTankNeed x.S x.tds x.S.nodeNext
+  wr_set totTD := combineIntSum x.S (fun t => (x.tds t).tdSize) x.S.nodeNext
+  wr_set totHW := combineIntSum x.S (fun t => combineNodeHalfWork x.S (x.S.nodeHalfEdges t)) x.S.nodeNext
+  wr_set totTank := combineCliqTankNeed x.S x.tds x.S.nodeNext
   sep_step; sep_step
   have htank_nil : Assn.tank tankP (totTank + x.tankRem) =
       Assn.list tankP ([] : List ℕ) * Assn.tank tankP (totTank + x.tankRem) := (one_mul _).symm
@@ -862,7 +862,7 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
     have hact_len : t < x.S.nActive.length := by rw [hSV.len_nActive]; exact ht_cap
     have hlf_len : t < x.S.nIsLeaf.length := by rw [hSV.len_nIsLeaf]; exact ht_cap
     have htd_len : t < (combineTDDescList x.S x.tds).length := by simp [combineTDDescList, hcond]
-    have hoff_l : t < x.nodeOff.length := by omega
+    have hoff_l : t < x.nodeOff.length := by wr_omega
     sep_step -- act := mem[nActP + t]
     rw [← List.getD_eq_getElem x.S.nActive 0 hact_len] at hact; subst hact
     sep_step -- if act == 1
@@ -884,13 +884,13 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
             combineCliqTankNeed x.S x.tds t + (x.tds t).cliqNeed := by
           unfold combineCliqTankNeed; rw [combineIntSum_succ, ite_eq_left hint]
         have hle_td : combineIntSum x.S (fun u => (x.tds u).tdSize) (t + 1) ≤ totTD :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_hw : combineIntSum x.S (fun u => combineNodeHalfWork x.S (x.S.nodeHalfEdges u)) (t + 1) ≤ totHW :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hle_tank : combineCliqTankNeed x.S x.tds (t + 1) ≤ totTank :=
-          combineIntSum_mono x.S _ (by omega)
+          combineIntSum_mono x.S _ (by wr_omega)
         have hrem_eq : totTank - combineCliqTankNeed x.S x.tds t + x.tankRem =
-            (x.tds t).cliqNeed + (totTank - combineCliqTankNeed x.S x.tds (t + 1) + x.tankRem) := by omega
+            (x.tds t).cliqNeed + (totTank - combineCliqTankNeed x.S x.tds (t + 1) + x.tankRem) := by wr_omega
         have hdP_val : (combineTDDescList x.S x.tds)[t]'htd_len = (x.tds t).layout.descP := by
           simp [combineTDDescList]
         have hoff_val : x.nodeOff[t]'hoff_l = combineOffAt x.S x.tds t := by
@@ -904,8 +904,8 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
         have hTAdt : (x.tds t).AddrsOk w := hTAd t hcond hint
         have hadhCap_t : ∀ h ∈ x.S.nodeHalfEdges t, x.S.teAdhLen.getD (x.S.hEdge.getD h 0) 0 ≤ adhCur.length :=
           fun h hh => by rw [hinv_1]; exact hadhCap _ (((hV.node_dll t ht_cap hact1).2.2.1 h).mp hh).1.1
-        have hattCap_t : 2 * x.S.teNext ≤ attCur.length := by omega
-        have hHp_t : tankP + combineCliqTankNeed x.S x.tds t + (x.tds t).cliqNeed < 2 ^ w := by omega
+        have hattCap_t : 2 * x.S.teNext ≤ attCur.length := by wr_omega
+        have hHp_t : tankP + combineCliqTankNeed x.S x.tds t + (x.tds t).cliqNeed < 2 ^ w := by wr_omega
         have hQNAddrs : CombineQueryNodeAddrs x.S adhCur.length attCur.length
             nLeafP nEdgeHeadP teHeadP hOppP hEdgeP hNodeP hNextP aVertP aNextP gMarkP adhBufP attHalfP w :=
           { nLeafP := hAddrs.nLeafP, nEdgeHeadP := hAddrs.nEdgeHeadP, teHeadP := hAddrs.teHeadP,
@@ -927,7 +927,7 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
           rw [Assn.list_append, hinv_3]
         sep_apply hmerge
         have hhp_next : tankP + combineCliqTankNeed x.S x.tds t + (x.tds t).cliqNeed =
-            tankP + combineCliqTankNeed x.S x.tds (t + 1) := by omega
+            tankP + combineCliqTankNeed x.S x.tds (t + 1) := by wr_omega
         rw [hhp_next] at hhp_res ⊢
         subst hhp_res
         have hall_next : ∀ t' < t + 1, combineIsInt x.S t' = true →
@@ -935,20 +935,20 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
           intro t' ht' hint'
           rcases Nat.lt_succ_iff_lt_or_eq.mp ht' with hlt' | rfl
           · intro h hh hlf_opp
-            have ht'_cap : t' < x.S.capN := lt_of_lt_of_le (by omega) hV.nodeNext_le
+            have ht'_cap : t' < x.S.capN := lt_of_lt_of_le (by wr_omega) hV.nodeNext_le
             have ht'_act : x.S.nActive.getD t' 0 = 1 := ((combineIsInt_eq_true x.S t').mp hint').1
             have hh_node_t' : x.S.hNode.getD h 0 = t' :=
               (((hV.node_dll t' ht'_cap ht'_act).2.2.1 h).mp hh).2
             have hh_not_t : h ∉ x.S.nodeHalfEdges t := fun hh_in_t => by
               have := (((hV.node_dll t ht_cap hact1).2.2.1 h).mp hh_in_t).2
-              omega
+              wr_omega
             obtain ⟨c, hc_lt, hc_eq, hc_bag⟩ := hinv_4 t' hlt' hint' h hh hlf_opp
             exact ⟨c, hc_lt, by rw [hrest' h hh_not_t]; exact hc_eq, hc_bag⟩
           · exact hatt_t'
         have hused_len_next : (usedCur ++ used).length = combineCliqTankNeed x.S x.tds (t + 1) := by
           simp [hinv_3, hused_l', hsucc_tank]
         sep_run
-        · simp only [combineQueryNodeCost]; omega
+        · simp only [combineQueryNodeCost]; wr_omega
       · -- Leaf node: skip
         have hlf_ne : x.S.nIsLeaf.getD t 0 ≠ 0 := hcond_2
         have hnint : combineIsInt x.S t ≠ true := by
@@ -989,10 +989,10 @@ theorem combineAttachLoop_meets {w : ℕ} {p : Program} {f queryNodeP : ℕ}
         · exact absurd hint' hnint
       rw [← hsucc_td, ← hsucc_hw, ← hsucc_tank]
       sep_run
-  · have ht_eq : t = x.S.nodeNext := by omega
+  · have ht_eq : t = x.S.nodeNext := by wr_omega
     subst ht_eq
     have hsub0 : totTank - combineCliqTankNeed x.S x.tds x.S.nodeNext + x.tankRem = x.tankRem := by
-      dsimp only [totTank]; omega
+      dsimp only [totTank]; wr_omega
     rw [hsub0]
     sep_run
     exact combineAttOk_of_all_nodes hV hinv_4

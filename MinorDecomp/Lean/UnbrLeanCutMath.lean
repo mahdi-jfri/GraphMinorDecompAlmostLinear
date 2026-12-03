@@ -130,7 +130,7 @@ private lemma alNumList_prefix_add (N : ℕ → List ℕ) (Cl : List ℕ) (i d :
     · exact ih.trans (alNumList_prefix_succ N h)
     · have e : alNumList N Cl (i + (d + 1)) = alNumList N Cl (i + d) := by
         simp only [alNumList]
-        rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
+        rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega)]
       rw [e]; exact ih
 
 lemma alNumList_prefix_final (N : ℕ → List ℕ) {Cl : List ℕ} {i : ℕ} (hi : i ≤ Cl.length) :
@@ -295,7 +295,7 @@ lemma mem_C_iff (h : AlNum G N Cl L) {i : ℕ} (hi : i < L.length) :
     have hjL : j < L.length := lt_of_lt_of_le hj h.pre.length_le
     have e : L[j] = L[i] := by rw [← h.pre.getElem hj, hcj, List.getD_eq_getElem _ _ hi]
     have := (h.nodup.getElem_inj_iff).mp e
-    omega
+    wr_omega
   · intro hr
     rw [h.getD_of_lt hr, List.getD_eq_getElem _ _ hr]
     exact List.getElem_mem hr
@@ -369,9 +369,9 @@ lemma alGraph_adj_iff {G : Graph} (hG : G.IsValid) {N : ℕ → List ℕ} (hN : 
     have hne : a ≠ b := fun e => hadj.ne (by rw [e])
     refine ⟨hne, ?_⟩
     rcases Nat.lt_or_gt_of_ne hne with hab | hab
-    · have ha' : a < Cl.length := hr.elim id fun hb' => by omega
+    · have ha' : a < Cl.length := hr.elim id fun hb' => by wr_omega
       exact ⟨(a, b), hback a b ha' hb hab hadj, Or.inl ⟨rfl, rfl⟩⟩
-    · have hb' : b < Cl.length := hr.elim (fun ha' => by omega) id
+    · have hb' : b < Cl.length := hr.elim (fun ha' => by wr_omega) id
       exact ⟨(b, a), hback b a hb' ha hab hadj.symm, Or.inr ⟨rfl, rfl⟩⟩
 
 lemma alGraph_isValid {G : Graph} (hG : G.IsValid) {N : ℕ → List ℕ} (hN : G.IsAdjList N)
@@ -393,7 +393,7 @@ def alZH (L : List ℕ) (r : ℕ) : Finset ℕ :=
 
 lemma card_alZH (L : List ℕ) (r : ℕ) : (alZH L r).card = L.length - r := by
   have : alZH L r = Finset.Ico r L.length := by
-    ext i; simp only [alZH, Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]; omega
+    ext i; simp only [alZH, Finset.mem_filter, Finset.mem_range, Finset.mem_Ico]; wr_omega
   rw [this, Nat.card_Ico]
 
 /-- A cut of the small graph between the numbers of `X₀` and of `N(C)` gives, through the
@@ -407,8 +407,8 @@ lemma isMinLinkCut_of_cutSplit {G : Graph} (hG : G.IsValid) {N : ℕ → List �
       (A.image fun i => L.getD i 0) ∩ (B.image fun i => L.getD i 0) =
         (A ∩ B).image fun i => L.getD i 0 := by
   obtain ⟨hAB, hXA, hZB, hno, hcard⟩ := hs
-  set f : ℕ → ℕ := fun i => L.getD i 0 with hf
-  set H := alGraph N L Cl.length
+  wr_set f : ℕ → ℕ := fun i => L.getD i 0 with hf
+  wr_set H := alGraph N L Cl.length
   have hHn : H.n = L.length := rfl
   have hHv : H.IsValid := alGraph_isValid hG hN h
   have hAr : A ⊆ Finset.range L.length := hAB ▸ Finset.subset_union_left
@@ -430,7 +430,7 @@ lemma isMinLinkCut_of_cutSplit {G : Graph} (hG : G.IsValid) {N : ℕ → List �
       exact (Finset.mem_sdiff.mp hn).2 ((hfC i hi).mpr hlt)
     · intro hle
       rcases Finset.mem_union.mp hfU with h1 | h1
-      · exact absurd ((hfC i hi).mp h1) (by omega)
+      · exact absurd ((hfC i hi).mp h1) (by wr_omega)
       · exact h1
   refine ⟨⟨⟨?_, ?_⟩, ?_, ?_, ?_⟩, hinter⟩
   · rw [← Finset.image_union, hAB, h.image_range]
@@ -459,8 +459,8 @@ lemma isMinLinkCut_of_cutSplit {G : Graph} (hG : G.IsValid) {N : ℕ → List �
       (hZB (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hi, (hNC i hi).mp hv⟩))
   · intro X' Y' hsep hX' hY'
     obtain ⟨hXY', hno'⟩ := hsep
-    set P := (Finset.range L.length).filter fun i => f i ∈ X' with hP
-    set Q := (Finset.range L.length).filter fun i => f i ∈ Y' with hQ
+    wr_set P := (Finset.range L.length).filter fun i => f i ∈ X' with hP
+    wr_set Q := (Finset.range L.length).filter fun i => f i ∈ Y' with hQ
     have hPQ : H.IsSeparation P Q := by
       refine ⟨?_, fun i hi j hj hadj => ?_⟩
       · ext i
@@ -525,7 +525,7 @@ theorem alCut_answer {G : Graph} (hG : G.IsValid) {N : ℕ → List ℕ} (hN : G
       (∀ i ∈ As, i < L.length) ∧ (∀ i ∈ S, i ∈ As) ∧ S.length ≤ L.length - Cl.length ∧
       ∃ Y, IsMinLinkCut G X₀ Cl.toFinset (As.map fun i => L.getD i 0).toFinset Y ∧
         (As.map fun i => L.getD i 0).toFinset ∩ Y = (S.map fun i => L.getD i 0).toFinset := by
-  set H := alGraph N L Cl.length
+  wr_set H := alGraph N L Cl.length
   have hHv : H.IsValid := alGraph_isValid hG hN h
   have hXr : alXH L X₀ ⊆ Finset.range H.n := Finset.filter_subset _ _
   have hZr : alZH L Cl.length ⊆ Finset.range H.n := Finset.filter_subset _ _
@@ -537,7 +537,7 @@ theorem alCut_answer {G : Graph} (hG : G.IsValid) {N : ℕ → List ℕ} (hN : G
     have h2 := H.minCut_le_of_separatesComponents
       ((H.separatesComponents_iff_isSeparator hHv hXr hZr).mpr hZsep)
     rw [card_alZH] at h2
-    omega
+    wr_omega
   · obtain ⟨hcut, hinter⟩ := isMinLinkCut_of_cutSplit hG hN h hsplit
     have hAr : As.toFinset ⊆ Finset.range L.length := hsplit.1 ▸ Finset.subset_union_left
     refine ⟨S, As, hout', hSn, hAn, fun i hi => Finset.mem_range.mp (hAr (List.mem_toFinset.mpr hi)),
@@ -546,7 +546,7 @@ theorem alCut_answer {G : Graph} (hG : G.IsValid) {N : ℕ → List ℕ} (hN : G
     · have : i ∈ S.toFinset := List.mem_toFinset.mpr hi
       rw [← hAB] at this
       exact List.mem_toFinset.mp (Finset.mem_inter.mp this).1
-    · rw [List.toFinset_card_of_nodup hSn] at hlt; omega
+    · rw [List.toFinset_card_of_nodup hSn] at hlt; wr_omega
     · rw [al_toFinset_map]; exact hcut
     · rw [al_toFinset_map, al_toFinset_map, hinter, hAB]
 

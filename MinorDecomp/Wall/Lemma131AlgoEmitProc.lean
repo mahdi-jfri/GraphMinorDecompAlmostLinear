@@ -179,18 +179,18 @@ public theorem c1eEmit_meets {w : ℕ} {p : Program} {f startsP copyP : ℕ}
   obtain ⟨hF, hN, hRlen, hmenc, hflat, hRget⟩ := c1e_encode_facts R
   have hml := c1e_nodeMap_encode_length R.map
   have hWlen := c1e_words_length (zList.take zc) i0 vs es cyl R
-  have hzt : (zList.take zc).length = zc := by simp; omega
+  have hzt : (zList.take zc).length = zc := by simp; wr_omega
   rw [hzt] at hWlen
   rw [show (lemma131Words (zList.take zc) i0 vs es cyl R).length + rem =
       7 + (R.cells.length + 1) + zc + 1 + vs.length + es.length + cyl.length +
-        (4 * R.map.F + 1) + (R.cells.flatMap Cell.encode).length + rem by omega,
+        (4 * R.map.F + 1) + (R.cells.flatMap Cell.encode).length + rem by wr_omega,
     c1e_emit_free]
-  have hl0 : 0 < R.encode.length := by omega
+  have hl0 : 0 < R.encode.length := by wr_omega
   have hF0 : R.encode[0] = R.map.F := by rw [← List.getD_eq_getElem _ 0 hl0]; exact hF
-  have hl1 : 4 * R.map.F + 1 < R.encode.length := by omega
+  have hl1 : 4 * R.map.F + 1 < R.encode.length := by wr_omega
   have hN0 : R.encode[4 * R.map.F + 1] = R.cells.length := by
     rw [← List.getD_eq_getElem _ 0 hl1]; exact hN
-  have hw4 : 4 < 2 ^ w := by omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   sep_step
   rw [hF0] at hF_1
   subst hF_1
@@ -226,7 +226,7 @@ public theorem c1eEmit_meets {w : ℕ} {p : Program} {f startsP copyP : ℕ}
   sep_step from (R.encode, List.replicate (R.cells.flatMap Cell.encode).length 0,
     4 * R.map.F + 1 + 1, 0, R.encode.length - (4 * R.map.F + 1 + 1))
   have hm' : R.encode.length - (4 * R.map.F + 1 + 1) = (R.cells.flatMap Cell.encode).length := by
-    omega
+    wr_omega
   rw [hm'] at hflat hm
   subst hb hb_1 hb_2 hb_3 hb_4 hb_5 hb_6 hm
   clear h_4
@@ -236,7 +236,6 @@ public theorem c1eEmit_meets {w : ℕ} {p : Program} {f startsP copyP : ℕ}
     List.set_cons_zero, List.set_cons_succ]
   sep_apply c1e_words_join out zc (zList.take zc) i0 vs es cyl R hzt
   sep_run
-  · simp only [C1eEmitIn.words]; omega
-  · simp only [List.length_replicate]; omega
+  · simp only [C1eEmitIn.words]; wr_omega
 
 end MinorDecomp.Wall

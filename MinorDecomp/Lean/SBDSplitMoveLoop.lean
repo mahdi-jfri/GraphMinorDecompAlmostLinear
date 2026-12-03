@@ -96,16 +96,16 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
     from ⟨0, O0, 0, 0, 0, 0, 0, 0⟩
     with ⟨i, O, heSrc_r, h_r, te_r, alen_r, heDst_r, x_r⟩
   · -- Loop body: `i < I.C.length`
-    set heSrc := I.C[i]'hcond
+    wr_set heSrc := I.C[i]'hcond
     have hheSrc_memC : heSrc ∈ I.C := List.getElem_mem hcond
     have hdrop_eq : I.C.drop i = heSrc :: I.C.drop (i + 1) := List.drop_eq_getElem_cons hcond
     have hheSrc_not_prev : heSrc ∉ I.C.take i := fun hm => by
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-      have hji : j < i := by rw [List.length_take] at hj; omega
+      have hji : j < i := by rw [List.length_take] at hj; wr_omega
       rw [List.getElem_take] at hjeq
-      have := (List.nodup_iff_injective_getElem.mp hCnd) (a₁ := ⟨j, by omega⟩) (a₂ := ⟨i, hcond⟩)
+      have := (List.nodup_iff_injective_getElem.mp hCnd) (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨i, hcond⟩)
         (by simpa [heSrc] using hjeq)
-      have : j = i := congrArg Fin.val this; omega
+      have : j = i := congrArg Fin.val this; wr_omega
     have hheSrc_hg0 := hC_hg0 heSrc hheSrc_memC
     have hheSrc_lt_eN0 : heSrc < I.hg0.edgeNext := hheSrc_hg0.2.1
     have hheSrc_in_O : heSrc ∈ O.hg.toHGraph.edges := (hinv.edges_eq heSrc).mpr (Or.inl ⟨hheSrc_hg0.1, hheSrc_not_prev⟩)
@@ -117,30 +117,30 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
       simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at hheSrc_T
       obtain ⟨h', hh', heq⟩ := hheSrc_T
       rw [← heq, (hS0_half h' hh').2.1]; exact ⟨hh', rfl⟩
-    set h := I.S0.eToH.getD heSrc 0
+    wr_set h := I.S0.eToH.getD heSrc 0
     have hh_props := hS0_half h hh_S0.1
     rw [hh_S0.2] at hh_props
     have hh_b := hS0_hb h hh_S0.1
-    have hh_lt_2capTE : h < 2 * I.S0.capTE := by omega
+    have hh_lt_2capTE : h < 2 * I.S0.capTE := by wr_omega
     have hheSrc_capE : heSrc < I.hg0.capE := lt_of_lt_of_le hheSrc_lt_eN0 hhg0V.edgeNext_le
     have hET := hAddrs.eToHP; have hHE := hAddrs.hEdgeP; have hTAL := hAddrs.teAdhLenP
     have hlenET := hinv.lenEToH
     have heToH_O : O.eToH.getD heSrc 0 = h := by
       rw [hinv.eToH_old heSrc hheSrc_lt_eN0, heToH0_C heSrc hheSrc_memC]
-    have heToH_g : O.eToH[heSrc]'(by omega) = h := by
-      rw [← heToH_O, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-    have hte_lt_capTE : I.hEdge0.getD h 0 < I.S0.capTE := by rw [(hh0_t h hh_S0.1).1]; omega
-    have hte_g : I.hEdge0[h]'(by omega) = I.hEdge0.getD h 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-    set te := I.hEdge0.getD h 0
-    have halen_g : I.teAdhLen0[te]'(by omega) = I.teAdhLen0.getD te 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+    have heToH_g : O.eToH[heSrc]'(by wr_omega) = h := by
+      rw [← heToH_O, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+    have hte_lt_capTE : I.hEdge0.getD h 0 < I.S0.capTE := by rw [(hh0_t h hh_S0.1).1]; wr_omega
+    have hte_g : I.hEdge0[h]'(by wr_omega) = I.hEdge0.getD h 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+    wr_set te := I.hEdge0.getD h 0
+    have halen_g : I.teAdhLen0[te]'(by wr_omega) = I.teAdhLen0.getD te 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
     have halen_eq : I.teAdhLen0.getD te 0 = (I.S0.hg.toHGraph.inc heSrc).card := hh_props.2.2.2.1.symm
     have hms_sum : O.movedSum + (I.S0.hg.toHGraph.inc heSrc).card ≤
         (I.C.map fun e => (I.S0.hg.toHGraph.inc e).card).sum := by
       have hs := hsum_split i (le_of_lt hcond)
       rw [hdrop_eq, List.map_cons, List.sum_cons] at hs
-      have := hinv.movedSum_eq; omega
+      have := hinv.movedSum_eq; wr_omega
     sep_step -- heSrc := mem[cPtr + i]
     subst heSrc_1
     sep_step -- h := mem[eToHP + heSrc]
@@ -158,24 +158,24 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
     have hOcapV := hinv.capV; have hOcapE := hinv.capE; have hOcapI := hinv.capI
     have hOeN := hinv.edgeNext; have hOiN := hinv.incNext
     have hOnum := hinv.numEdges; have hOtot := hinv.totalInc
-    have hOeN_lt : O.hg.edgeNext < O.hg.capE := by omega
-    have hOnumW : O.hg.numEdges + 1 < 2 ^ w := by omega
+    have hOeN_lt : O.hg.edgeNext < O.hg.capE := by wr_omega
+    have hOnumW : O.hg.numEdges + 1 < 2 ^ w := by wr_omega
     have hA_d := hAddrs.hgDescP; have hA_h := hAddrs.hgHdrP
     have hA_eA := hAddrs.hgEActiveP; have hA_eS := hAddrs.hgESizeP; have hA_eH := hAddrs.hgEIncHeadP
-    have hA_eA' : I.L.hgL.eActiveP + O.hg.capE < 2 ^ w := by omega
-    have hA_eS' : I.L.hgL.eSizeP + O.hg.capE < 2 ^ w := by omega
-    have hA_eH' : I.L.hgL.eIncHeadP + O.hg.capE < 2 ^ w := by omega
+    have hA_eA' : I.L.hgL.eActiveP + O.hg.capE < 2 ^ w := by wr_omega
+    have hA_eS' : I.L.hgL.eSizeP + O.hg.capE < 2 ^ w := by wr_omega
+    have hA_eH' : I.L.hgL.eIncHeadP + O.hg.capE < 2 ^ w := by wr_omega
     sep_step from (I.L.hgL, O.hg)
     have hdst_r : heDst = O.hg.edgeNext := by assumption
     clear hA_eA hA_eS hA_eH hA_eA' hA_eS' hA_eH'
-    set heDst := O.hg.edgeNext
+    wr_set heDst := O.hg.edgeNext
     have haddF := hg_addEdge_fields O.hg
     have hhg1V : O.hg.addEdge.Valid := by assumption
     have hhg1_edges : O.hg.addEdge.toHGraph.edges = insert heDst O.hg.toHGraph.edges := by assumption
     have hhg1_inc_dst : O.hg.addEdge.toHGraph.inc heDst = ∅ := by assumption
     have hhg1_inc_other : ∀ e' ≠ heDst, O.hg.addEdge.toHGraph.inc e' = O.hg.toHGraph.inc e' := by assumption
     generalize O.hg.addEdge = hg1 at *
-    have hne_SD : heSrc ≠ heDst := by omega
+    have hne_SD : heSrc ≠ heDst := by wr_omega
     have hheSrc_in_1 : heSrc ∈ hg1.toHGraph.edges := by rw [hhg1_edges]; exact Finset.mem_insert_of_mem hheSrc_in_O
     have hheDst_in_1 : heDst ∈ hg1.toHGraph.edges := by rw [hhg1_edges]; exact Finset.mem_insert_self _ _
     have hheSrc_inc_1 : hg1.toHGraph.inc heSrc = I.S0.hg.toHGraph.inc heSrc := by
@@ -184,25 +184,25 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
     -- Preconditions for `copyGlobP`
     have hsum_rem : ((I.C.take i).map fun e => (I.S0.hg.toHGraph.inc e).card).sum +
         (I.S0.hg.toHGraph.inc heSrc).card ≤ (I.C.map fun e => (I.S0.hg.toHGraph.inc e).card).sum := by
-      have := hinv.movedSum_eq; omega
-    have hhg1_capV : hg1.capV = I.S0.hg.capV := by rw [haddF.1]; omega
-    have hhg1_capE : hg1.capE = I.S0.hg.capE := by rw [haddF.2.1]; omega
-    have hhg1_capI : hg1.capI = I.S0.hg.capI := by rw [haddF.2.2.1]; omega
+      have := hinv.movedSum_eq; wr_omega
+    have hhg1_capV : hg1.capV = I.S0.hg.capV := by rw [haddF.1]; wr_omega
+    have hhg1_capE : hg1.capE = I.S0.hg.capE := by rw [haddF.2.1]; wr_omega
+    have hhg1_capI : hg1.capI = I.S0.hg.capI := by rw [haddF.2.2.1]; wr_omega
     have hhg1_incN : hg1.incNext + (hg1.toHGraph.inc heSrc).card ≤ hg1.capI := by
-      rw [haddF.2.2.2.2.1, hheSrc_card_1, hhg1_capI]; omega
+      rw [haddF.2.2.2.2.1, hheSrc_card_1, hhg1_capI]; wr_omega
     have hhg1_totW : hg1.totalInc + (hg1.toHGraph.inc heSrc).card < 2 ^ w := by
-      rw [haddF.2.2.2.2.2.2.1, hheSrc_card_1]; omega
+      rw [haddF.2.2.2.2.2.2.1, hheSrc_card_1]; wr_omega
     have hhg1_degW : ∀ lv < hg1.capV, hg1.vDeg.getD lv 0 + 1 < 2 ^ w := fun lv hlv => by
       rw [haddF.2.2.2.2.2.2.2]
-      have h1 := hinv.vDeg_le lv (by omega); have h2 := hdegW lv (by omega); omega
+      have h1 := hinv.vDeg_le lv (by wr_omega); have h2 := hdegW lv (by wr_omega); wr_omega
     have hvN_cap1 : O.vNext + (hg1.toHGraph.inc heSrc).card ≤ hg1.capV := by
-      rw [hheSrc_card_1, hhg1_capV]; have := hinv.vN_hi; omega
+      rw [hheSrc_card_1, hhg1_capV]; have := hinv.vN_hi; wr_omega
     have htc_cap1 : O.tLen + (hg1.toHGraph.inc heSrc).card ≤ O.touched.length := by
-      rw [hheSrc_card_1, hinv.lenTC]; have := hinv.tL_hi; omega
+      rw [hheSrc_card_1, hinv.lenTC]; have := hinv.tL_hi; wr_omega
     have hvN_w1 : O.vNext + (hg1.toHGraph.inc heSrc).card + 1 < 2 ^ w := by
-      rw [hheSrc_card_1]; have := hinv.vN_hi; omega
+      rw [hheSrc_card_1]; have := hinv.vN_hi; wr_omega
     have htc_w1 : O.tLen + (hg1.toHGraph.inc heSrc).card < 2 ^ w := by
-      rw [hheSrc_card_1]; have := hinv.tL_hi; omega
+      rw [hheSrc_card_1]; have := hinv.tL_hi; wr_omega
     have hlenVG1 : O.vGlob.length = hg1.capV := by rw [hinv.lenVG, hhg1_capV, hcapV0]
     have hSrcB1 : ∀ lu ∈ hg1.toHGraph.inc heSrc, lu < O.vNext ∧ O.vGlob.getD lu 0 < O.gMark.length := by
       intro lu hlu; rw [hheSrc_inc_1] at hlu
@@ -272,15 +272,15 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
     sep_step -- tLen := mem[out2P + 1]
     have hh_in_T : h ∈ O.slotsT := (hinv.slotsT_mem h).mpr (Or.inr ⟨hh_S0.1, by rw [hh_S0.2]; exact hheSrc_not_prev⟩)
     have hh_hNode : O.hNode.getD h 0 = I.t := by
-      rw [hinv.hNode_eq h (by omega), ite_eq_right (fun hc => hheSrc_not_prev (hh_S0.2 ▸ hc.2)), (hh0_t h hh_S0.1).2]
+      rw [hinv.hNode_eq h (by wr_omega), ite_eq_right (fun hc => hheSrc_not_prev (hh_S0.2 ▸ hc.2)), (hh0_t h hh_S0.1).2]
     have hlenNEH := hinv.lenNEH; have hlenHN := hinv.lenHN
     have hlenHP := hinv.lenHP; have hlenHX := hinv.lenHX
     have hA_nEH : I.L.nEdgeHeadP + O.nEdgeHead.length < 2 ^ w := hlenNEH.symm ▸ hAddrs.nEdgeHeadP
     have hA_hN : I.L.hNodeP + O.hNode.length < 2 ^ w := hlenHN.symm ▸ hAddrs.hNodeP
     have hA_hP : I.L.hPrevP + O.hPrev.length < 2 ^ w := hlenHP.symm ▸ hAddrs.hPrevP
     have hA_hX : I.L.hNextP + O.hNext.length < 2 ^ w := hlenHX.symm ▸ hAddrs.hNextP
-    have hcapH_le_P : 2 * (I.teNew + 1) ≤ O.hPrev.length := by omega
-    have hcapH_le_X : 2 * (I.teNew + 1) ≤ O.hNext.length := by omega
+    have hcapH_le_P : 2 * (I.teNew + 1) ≤ O.hPrev.length := by wr_omega
+    have hcapH_le_X : 2 * (I.teNew + 1) ≤ O.hNext.length := by wr_omega
     have hdll_t_unl : ValidDLL (O.nEdgeHead.getD (O.hNode.getD h 0) 0) O.hPrev O.hNext (2 * (I.teNew + 1)) O.slotsT := by
       rw [hh_hNode]; exact hinv.dll_t
     sep_step from (O.nEdgeHead, O.hNode, O.hPrev, O.hNext, 2 * (I.teNew + 1), h, O.slotsT)
@@ -320,7 +320,7 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
     have hpx2_o : ∀ x, x ≠ h → x ∉ O.slotsTC → hPrev'_1.getD x 0 = hPrev'.getD x 0 ∧ hNext'_1.getD x 0 = hNext'.getD x 0 := by assumption
     have hlenHTE := hinv.lenHTE; have hlenMO := hinv.lenMO
     have hA_hTE := hAddrs.hTorsoEP; have hA_eT := hAddrs.eToHP
-    have hheDst_capE : heDst < O.eToH.length := by omega
+    have hheDst_capE : heDst < O.eToH.length := by wr_omega
     sep_step; sep_step; sep_step
     clear hA_hTE hA_eT
     have hheSrc_in_2 : heSrc ∈ S'.toHGraph.edges := hhg2_edges ▸ hheSrc_in_1
@@ -357,7 +357,7 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
         650 * ((I.C.drop i).map fun e => (I.S0.hg.toHGraph.inc e).card + 1).sum + 80 ≥
         650 * ((I.C.drop (i + 1)).map fun e => (I.S0.hg.toHGraph.inc e).card + 1).sum + 80 +
         (320 * (hg1.toHGraph.inc heSrc).card + 180 * (S'.toHGraph.inc heSrc).card + 648) := by
-      rw [hdrop_eq, List.map_cons, List.sum_cons, hheSrc_card_1, hheSrc_card_2]; omega
+      rw [hdrop_eq, List.map_cons, List.sum_cons, hheSrc_card_1, hheSrc_card_2]; wr_omega
     have hms_eq : movedSum = O.movedSum + (I.S0.hg.toHGraph.inc heSrc).card := by assumption
     have hpm_eq : parMoved = if 0 < I.parT ∧ te = I.parT then 1 else O.parMoved := by assumption
     -- A small context keeps the side conditions of the last step fast.
@@ -371,12 +371,12 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
       heSrc, h, te, (I.S0.hg.toHGraph.inc heSrc).card, heDst, 0⟩ ?_
     sep_step
   · -- Loop exit: `i = I.C.length`
-    have hieq : i = I.C.length := by have := hinv.hi; omega
+    have hieq : i = I.C.length := by have := hinv.hi; wr_omega
     subst i
     sep_step; sep_step; sep_step; sep_step
     sep_run
   · -- Initial credit check
-    simp only [edgeSetWork, List.drop_zero]; omega
+    simp only [edgeSetWork, List.drop_zero]; wr_omega
   · -- Initial `SplitLoopInv I 0 O0`
     refine ⟨Nat.zero_le _, hhg0V, rfl, rfl, rfl, by dsimp only [O0]; simp, by dsimp only [O0]; simp, rfl, rfl,
       fun _ _ => by dsimp only [O0]; simp, hlenVG0, hlenGM0, hlenET0, hlenNEH0, hlenHN0, hlenHP0, hlenHX0, hlenHTE0,
@@ -386,7 +386,7 @@ theorem sbdSplitMoveLoop_meets {w : ℕ} {p : Program}
       fun h => by dsimp only [O0]; simp [hslT0], fun h => by dsimp only [O0]; simp [hslTC0],
       fun _ _ _ => rfl, fun _ _ _ => ⟨rfl, rfl⟩, fun h _ => by dsimp only [O0]; simp,
       fun he => by dsimp only [O0]; simp, fun _ _ _ => rfl, fun _ _ => rfl, fun _ _ => rfl,
-      fun j hj => by omega, hNewTC_p⟩
+      fun j hj => by wr_omega, hNewTC_p⟩
 
 
 end MinorDecomp

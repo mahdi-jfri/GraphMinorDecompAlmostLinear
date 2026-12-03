@@ -178,7 +178,7 @@ private lemma lcSetFold_getElem_one (xs mask0 : List ℕ) {i : ℕ} (hi : i < ma
     have hstep : lcSetFold (x :: rest) 1 mask0 =
         lcSetFold rest 1 (if x < mask0.length then mask0.set x 1 else mask0) := rfl
     simp only [hstep]
-    rw [ih _ (by omega)]
+    rw [ih _ (by wr_omega)]
     by_cases hmem : i ∈ rest
     · simp [hmem]
     · simp only [hmem, ↓reduceIte, List.mem_cons, or_false]
@@ -188,7 +188,7 @@ private lemma lcSetFold_getElem_one (xs mask0 : List ℕ) {i : ℕ} (hi : i < ma
         · subst hix; simp
         · simp [List.getElem_set_ne (Ne.symm hix), hix]
       · simp only [hx, ↓reduceIte]
-        have hix : i ≠ x := by omega
+        have hix : i ≠ x := by wr_omega
         simp [hix]
 
 private lemma lcSetFold_eq_markListMask (n : ℕ) (xs : List ℕ) :
@@ -209,11 +209,11 @@ private lemma free_split6 (p n m k : ℕ) :
   have hpeel : ∀ q a b, Assn.free q (a + b) = Assn.free q a * Assn.free (q + a) b := fun q a b => by
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
   have h1 : lcRunSpherePrepSpace n m k = n + (n + (m + (n + (m + k)))) := by
-    unfold lcRunSpherePrepSpace; omega
+    unfold lcRunSpherePrepSpace; wr_omega
   rw [h1, hpeel, hpeel, hpeel, hpeel, hpeel]
-  simp only [show p + n + n = p + 2 * n by omega,
-    show p + 2 * n + m + n = p + 3 * n + m by omega,
-    show p + 3 * n + m + m = p + 3 * n + 2 * m by omega, mul_assoc]
+  simp only [show p + n + n = p + 2 * n by wr_omega,
+    show p + 2 * n + m + n = p + 3 * n + m by wr_omega,
+    show p + 3 * n + m + m = p + 3 * n + 2 * m by wr_omega, mul_assoc]
 
 set_option maxHeartbeats 600000 in
 public theorem lcRunSpherePrep_meets {w : ℕ} {p : Program}
@@ -236,12 +236,12 @@ public theorem lcRunSpherePrep_meets {w : ℕ} {p : Program}
   have gCr : ∀ i (hi : i < x.dCrop.length), x.dCrop[i]! = x.dCrop[i] := fun i hi => getElem!_pos _ i hi
   have gRc : ∀ i (hi : i < x.dRect.length), x.dRect[i]! = x.dRect[i] := fun i hi => getElem!_pos _ i hi
   have gRf : ∀ i (hi : i < x.dRef.length), x.dRef[i]! = x.dRef[i] := fun i hi => getElem!_pos _ i hi
-  rw [gCr 0 (by omega)] at hCr0; rw [gCr 33 (by omega)] at hCr33
-  rw [gCr 13 (by omega)] at hCr13; rw [gCr 14 (by omega)] at hCr14; rw [gCr 35 (by omega)] at hCr35
-  rw [gRc 3 (by omega)] at hRc3; rw [gRc 14 (by omega)] at hRc14
-  rw [gRc 15 (by omega)] at hRc15; rw [gRc 26 (by omega)] at hRc26
-  rw [gRf 3 (by omega)] at hRf3; rw [gRf 10 (by omega)] at hRf10
-  rw [gRf 14 (by omega)] at hRf14; rw [gRf 15 (by omega)] at hRf15
+  rw [gCr 0 (by wr_omega)] at hCr0; rw [gCr 33 (by wr_omega)] at hCr33
+  rw [gCr 13 (by wr_omega)] at hCr13; rw [gCr 14 (by wr_omega)] at hCr14; rw [gCr 35 (by wr_omega)] at hCr35
+  rw [gRc 3 (by wr_omega)] at hRc3; rw [gRc 14 (by wr_omega)] at hRc14
+  rw [gRc 15 (by wr_omega)] at hRc15; rw [gRc 26 (by wr_omega)] at hRc26
+  rw [gRf 3 (by wr_omega)] at hRf3; rw [gRf 10 (by wr_omega)] at hRf10
+  rw [gRf 14 (by wr_omega)] at hRf14; rw [gRf 15 (by wr_omega)] at hRf15
   -- Read all 13 descriptor slots and compute the 6 output buffer addresses
   sep_step; rw [hCr0] at hpOmG_1; subst pOmG_1
   sep_step; rw [hCr33] at homLen; subst omLen
@@ -258,11 +258,11 @@ public theorem lcRunSpherePrep_meets {w : ℕ} {p : Program}
   sep_step; rw [hRf15] at hFR; subst FR
   sep_step
   sep_step; subst pIsNodeA
-  sep_step; rw [show pBuf + x.nG + x.nG = pBuf + 2 * x.nG by omega] at hpEdgeCellA; subst pEdgeCellA
+  sep_step; rw [show pBuf + x.nG + x.nG = pBuf + 2 * x.nG by wr_omega] at hpEdgeCellA; subst pEdgeCellA
   sep_step; subst pIsNodeR
-  sep_step; rw [show pBuf + 2 * x.nG + x.mG + x.nG = pBuf + 3 * x.nG + x.mG by omega] at hpEdgeCellR
+  sep_step; rw [show pBuf + 2 * x.nG + x.mG + x.nG = pBuf + 3 * x.nG + x.mG by wr_omega] at hpEdgeCellR
   subst pEdgeCellR
-  sep_step; rw [show pBuf + 3 * x.nG + x.mG + x.mG = pBuf + 3 * x.nG + 2 * x.mG by omega] at hpRailOffs
+  sep_step; rw [show pBuf + 3 * x.nG + x.mG + x.mG = pBuf + 3 * x.nG + 2 * x.mG by wr_omega] at hpRailOffs
   subst pRailOffs
   -- Split `Assn.free pBuf` into the 6 contiguous output buffers
   sep_apply free_split6 pBuf x.nG x.mG x.rails_S.length

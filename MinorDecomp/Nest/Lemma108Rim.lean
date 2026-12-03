@@ -72,8 +72,8 @@ theorem l108_getElem_getD {W : List ℕ} {i j : ℕ} (h : i < W.length) (e : i =
 
 theorem l108_mem_slice {W : List ℕ} {off len : ℕ} (h : off + len ≤ W.length) {i : ℕ}
     (hi : i < len) : W.getD (off + i) 0 ∈ (W.drop off).take len := by
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact List.mem_iff_getElem.mpr ⟨i, by simp; omega, by simp⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact List.mem_iff_getElem.mpr ⟨i, by simp; wr_omega, by simp⟩
 
 /-- `l108RimSeg` meets `l108RimSegSpec` in time `30 len + 100`, where `len` is the length of the
 boundary cycle. -/
@@ -85,27 +85,27 @@ theorem l108RimSeg_meets {w : ℕ} {p : Program} {f segP : ℕ}
   sep_enter ⟨DW, o, x, M, a⟩ with hw hok hdw hmk ha hin
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hok
   have hlen : (l108RimW DW o x).length = l108RimEnd DW o x - l108RimOff DW o x := by
-    unfold l108RimW; simp; omega
+    unfold l108RimW; simp; wr_omega
   sep_step
-  obtain rfl : so = DW.getD (12 + o) 0 := hso.trans (l108_getElem_getD _ (by omega))
+  obtain rfl : so = DW.getD (12 + o) 0 := hso.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : p1 = DW.getD (DW.getD (12 + o) 0 + 2) 0 := 
-    hp1.trans (l108_getElem_getD _ (by omega))
+    hp1.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : nc = DW.getD (DW.getD (12 + o) 0 + DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 := 
-    hnc.trans (l108_getElem_getD _ (by omega))
+    hnc.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : st = DW.getD (DW.getD (12 + o) 0 + 3 + 2 * DW.getD (DW.getD (12 + o) 0 +
       DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 + x) 0 := 
-    hst.trans (l108_getElem_getD _ (by omega))
+    hst.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : en = DW.getD (DW.getD (12 + o) 0 + 4 + 2 * DW.getD (DW.getD (12 + o) 0 +
       DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 + x) 0 := 
-    hen.trans (l108_getElem_getD _ (by omega))
+    hen.trans (l108_getElem_getD _ (by wr_omega))
   sep_step from (DW, l108RimOff DW o x, l108RimEnd DW o x - l108RimOff DW o x, M, a)
   all_goals try first
-    | (unfold l108RimOff at *; unfold l108RimEnd at *; omega)
-    | exact fun i hi => hin _ (l108_mem_slice (by omega) hi)
+    | (unfold l108RimOff at *; unfold l108RimEnd at *; wr_omega)
+    | exact fun i hi => hin _ (l108_mem_slice (by wr_omega) hi)
   sep_run
 
 /-- Put the word `a` at the labels of the vertices of the boundary cycle of opening `o` in the mask
@@ -142,27 +142,27 @@ theorem l108RimLab_meets {w : ℕ} {p : Program} {f labP : ℕ}
   sep_enter ⟨DW, o, x, Lab, M, a⟩ with hw hok hdw hlb hmk ha hin
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hok
   have hlen : (l108RimW DW o x).length = l108RimEnd DW o x - l108RimOff DW o x := by
-    unfold l108RimW; simp; omega
+    unfold l108RimW; simp; wr_omega
   sep_step
-  obtain rfl : so = DW.getD (12 + o) 0 := hso.trans (l108_getElem_getD _ (by omega))
+  obtain rfl : so = DW.getD (12 + o) 0 := hso.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : p1 = DW.getD (DW.getD (12 + o) 0 + 2) 0 := 
-    hp1.trans (l108_getElem_getD _ (by omega))
+    hp1.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : nc = DW.getD (DW.getD (12 + o) 0 + DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 := 
-    hnc.trans (l108_getElem_getD _ (by omega))
+    hnc.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : st = DW.getD (DW.getD (12 + o) 0 + 3 + 2 * DW.getD (DW.getD (12 + o) 0 +
       DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 + x) 0 := 
-    hst.trans (l108_getElem_getD _ (by omega))
+    hst.trans (l108_getElem_getD _ (by wr_omega))
   sep_step
   obtain rfl : en = DW.getD (DW.getD (12 + o) 0 + 4 + 2 * DW.getD (DW.getD (12 + o) 0 +
       DW.getD (DW.getD (12 + o) 0 + 2) 0 + 2) 0 + x) 0 := 
-    hen.trans (l108_getElem_getD _ (by omega))
+    hen.trans (l108_getElem_getD _ (by wr_omega))
   sep_step from (DW, l108RimOff DW o x, l108RimEnd DW o x - l108RimOff DW o x, Lab, M, a)
   all_goals try first
-    | (unfold l108RimOff at *; unfold l108RimEnd at *; omega)
-    | exact fun i hi => hin _ (l108_mem_slice (by omega) hi)
+    | (unfold l108RimOff at *; unfold l108RimEnd at *; wr_omega)
+    | exact fun i hi => hin _ (l108_mem_slice (by wr_omega) hi)
   sep_run
 
 namespace Lemma107PlanarInput
@@ -175,14 +175,14 @@ theorem d_parts_getD_sph (o : Fin BandKind.planar.openings) :
   simp only [BandKind.openings] at ho
   unfold BandSphereData.parts
   simp only [List.append_assoc, List.cons_append, List.nil_append]
-  rw [show 11 + o.1 = o.1 + 7 + 1 + 1 + 1 + 1 by omega]
+  rw [show 11 + o.1 = o.1 + 7 + 1 + 1 + 1 + 1 by wr_omega]
   simp only [List.getD_cons_succ]
   rw [List.getD_append_right _ _ _ _ (by simp [BandKind.openings]),
     List.getD_append_right _ _ _ _ (by simp [BandKind.openings]),
     List.getD_append_right _ _ _ _ (by simp [BandKind.openings]),
     List.getD_append_right _ _ _ _ (by simp [BandKind.openings, BandKind.families]),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; omega),
-    List.getD_eq_getElem _ _ (by simp [BandKind.openings, BandKind.families]; omega)]
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_omega),
+    List.getD_eq_getElem _ _ (by simp [BandKind.openings, BandKind.families]; wr_omega)]
   simp only [List.getElem_ofFn, List.length_ofFn, BandKind.openings, BandKind.families]
   congr 1
 
@@ -197,21 +197,21 @@ theorem parts_getD_one : B.parts.getD 1 [] = [B.fOpen.1, B.fOut.1, B.cells.lengt
 
 theorem parts_length : B.parts.length = 3 + 2 * B.cells.length + 3 * (3 * n + 2) := by
   simp [parts]
-  omega
+  wr_omega
 
 /-- Part `3 + 2c + i` of a sphere is the vertex list of its cycle of level `i`. -/
 theorem parts_getD_Dverts (i : Fin (3 * n + 2)) :
     B.parts.getD (3 + 2 * B.cells.length + i.1) [] = (B.D i).verts := by
   have hi := i.2
   unfold parts
-  rw [List.getD_append _ _ _ _ (by simp; omega), List.getD_append _ _ _ _ (by simp; omega),
-    List.getD_append_right _ _ _ _ (by simp; omega), List.getD_eq_getElem _ _ (by simp; omega)]
+  rw [List.getD_append _ _ _ _ (by simp; wr_omega), List.getD_append _ _ _ _ (by simp; wr_omega),
+    List.getD_append_right _ _ _ _ (by simp; wr_omega), List.getD_eq_getElem _ _ (by simp; wr_omega)]
   simp only [List.getElem_ofFn, List.length_append, List.length_cons, List.length_nil,
     List.length_ofFn]
   congr 2
   ext
   simp only
-  omega
+  wr_omega
 
 end BandSphere
 
@@ -233,48 +233,48 @@ theorem rimW_eq (o : Fin BandKind.planar.openings) (i : Fin (3 * J.n + 2)) :
   have hdW : d.words = encParts d.parts := rfl
   have hBl := encParts_length (d.sph o).parts
   have hBpl := (d.sph o).parts_length
-  have hle := partStart_add_le d.parts (i := 11 + o.1) (by omega)
+  have hle := partStart_add_le d.parts (i := 11 + o.1) (by wr_omega)
   rw [hsph, hW] at hle
   have hdl := encParts_length d.parts
   have e1 : d.words.getD (12 + o.1) 0 = partStart d.parts (11 + o.1) := by
-    rw [hdW, show 12 + o.1 = 11 + o.1 + 1 by omega]
-    exact encParts_getD_start d.parts (by omega)
+    rw [hdW, show 12 + o.1 = 11 + o.1 + 1 by wr_omega]
+    exact encParts_getD_start d.parts (by wr_omega)
   have rd : ∀ j < (encParts (d.sph o).parts).length,
       d.words.getD (partStart d.parts (11 + o.1) + j) 0 = (encParts (d.sph o).parts).getD j 0 :=
     fun j hj => by
-      have h := encParts_getD_part d.parts (i := 11 + o.1) (j := j) (by omega)
+      have h := encParts_getD_part d.parts (i := 11 + o.1) (j := j) (by wr_omega)
         (by rw [hsph, hW]; exact hj)
       rw [hsph, hW] at h
       rw [hdW]
       exact h
-  have hp1 := partStart_add_le (d.sph o).parts (i := 1) (by omega)
+  have hp1 := partStart_add_le (d.sph o).parts (i := 1) (by wr_omega)
   rw [(d.sph o).parts_getD_one] at hp1
   simp only [List.length_cons, List.length_nil] at hp1
   have hq := partStart_add_le (d.sph o).parts (i := 3 + 2 * (d.sph o).cells.length + i.1)
-    (by omega)
+    (by wr_omega)
   rw [(d.sph o).parts_getD_Dverts i] at hq
   have e2 : d.words.getD (partStart d.parts (11 + o.1) + 2) 0 = partStart (d.sph o).parts 1 := by
-    rw [rd 2 (by omega)]
-    exact encParts_getD_start (d.sph o).parts (i := 1) (by omega)
+    rw [rd 2 (by wr_omega)]
+    exact encParts_getD_start (d.sph o).parts (i := 1) (by wr_omega)
   have e3 : d.words.getD (partStart d.parts (11 + o.1) + partStart (d.sph o).parts 1 + 2) 0 =
       (d.sph o).cells.length := by
-    rw [Nat.add_assoc, rd _ (by omega),
-      encParts_getD_part _ (by omega) (by rw [(d.sph o).parts_getD_one]; simp),
+    rw [Nat.add_assoc, rd _ (by wr_omega),
+      encParts_getD_part _ (by wr_omega) (by rw [(d.sph o).parts_getD_one]; simp),
       (d.sph o).parts_getD_one]
     rfl
   have e4 : d.words.getD (partStart d.parts (11 + o.1) + 3 + 2 * (d.sph o).cells.length +
       (i.1 + 1)) 0 = partStart (d.sph o).parts (3 + 2 * (d.sph o).cells.length + i.1) := by
     rw [show partStart d.parts (11 + o.1) + 3 + 2 * (d.sph o).cells.length + (i.1 + 1) =
-      partStart d.parts (11 + o.1) + ((3 + 2 * (d.sph o).cells.length + i.1) + 1) by omega,
-      rd _ (by omega)]
-    exact encParts_getD_start (d.sph o).parts (by omega)
+      partStart d.parts (11 + o.1) + ((3 + 2 * (d.sph o).cells.length + i.1) + 1) by wr_omega,
+      rd _ (by wr_omega)]
+    exact encParts_getD_start (d.sph o).parts (by wr_omega)
   have e5 : d.words.getD (partStart d.parts (11 + o.1) + 4 + 2 * (d.sph o).cells.length +
       (i.1 + 1)) 0 = partStart (d.sph o).parts (3 + 2 * (d.sph o).cells.length + i.1) +
         ((d.sph o).D i).verts.length := by
     rw [show partStart d.parts (11 + o.1) + 4 + 2 * (d.sph o).cells.length + (i.1 + 1) =
-      partStart d.parts (11 + o.1) + ((3 + 2 * (d.sph o).cells.length + i.1 + 1) + 1) by omega,
-      rd _ (by omega), encParts_getD_start (d.sph o).parts (by omega),
-      partStart_succ _ (by omega), (d.sph o).parts_getD_Dverts i]
+      partStart d.parts (11 + o.1) + ((3 + 2 * (d.sph o).cells.length + i.1 + 1) + 1) by wr_omega,
+      rd _ (by wr_omega), encParts_getD_start (d.sph o).parts (by wr_omega),
+      partStart_succ _ (by wr_omega), (d.sph o).parts_getD_Dverts i]
   have hoff : l108RimOff d.words o.1 (i.1 + 1) = partStart d.parts (11 + o.1) +
       partStart (d.sph o).parts (3 + 2 * (d.sph o).cells.length + i.1) := by
     unfold l108RimOff
@@ -284,22 +284,22 @@ theorem rimW_eq (o : Fin BandKind.planar.openings) (i : Fin (3 * J.n + 2)) :
         ((d.sph o).D i).verts.length := by
     unfold l108RimEnd
     rw [e1, e2, e3, e5]
-    omega
+    wr_omega
   refine ⟨?_, ?_⟩
   · unfold l108RimW
     rw [hoff, hend, Nat.add_sub_cancel_left, hdW,
-      l108_encParts_drop_take _ (by omega) (by rw [hsph, hW]; omega), hsph, hW]
+      l108_encParts_drop_take _ (by wr_omega) (by rw [hsph, hW]; wr_omega), hsph, hW]
     have h := encParts_drop_take (d.sph o).parts (i := 3 + 2 * (d.sph o).cells.length + i.1)
-      (by omega)
+      (by wr_omega)
     rw [(d.sph o).parts_getD_Dverts i] at h
     exact h
   · have hdl' : d.words.length = (encParts d.parts).length := by rw [hdW]
-    refine ⟨by omega, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [e1]; omega
-    · rw [e1, e2]; omega
-    · rw [e1, e2, e3]; omega
-    · rw [hoff, hend]; omega
-    · rw [hend]; omega
+    refine ⟨by wr_omega, ?_, ?_, ?_, ?_, ?_⟩
+    · rw [e1]; wr_omega
+    · rw [e1, e2]; wr_omega
+    · rw [e1, e2, e3]; wr_omega
+    · rw [hoff, hend]; wr_omega
+    · rw [hend]; wr_omega
 
 /-- The vertices of the boundary cycles are vertices of the graph. -/
 theorem rimW_lt {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)

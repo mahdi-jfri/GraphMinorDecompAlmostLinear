@@ -63,7 +63,7 @@ def l108OffsSpec (w : ℕ) : Spec (List Path) where
 
 theorem pathWordOff_length (Ps : List Path) :
     pathWordOff Ps Ps.length = (Transaction.mk Ps).encode.length := by
-  simp [pathWordOff, Transaction.encode]; omega
+  simp [pathWordOff, Transaction.encode]; wr_omega
 
 /-- `l108Offs` meets `l108OffsSpec` in time `60 u + 30`. -/
 theorem l108Offs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l108Offs) :
@@ -83,24 +83,24 @@ theorem l108Offs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     have hVL := tx_encode_getElem_vLen hhi
     have hEL := tx_encode_getElem_eLen hhi
     have hll : ((l108OffWords Ps).take k ++ (List.replicate (Ps.length + 1) 0).drop k).length =
-        Ps.length + 1 := by simp [hLl]; omega
+        Ps.length + 1 := by simp [hLl]; wr_omega
     sep_step
     sep_step
     obtain rfl : vl = (Ps[k]'hhi).verts.length := by rw [hvl]; exact hVL
     sep_step
     obtain rfl : el = (Ps[k]'hhi).edges.length := by
       rw [hel, ← List.getD_eq_getElem _ 0, show pathWordOff Ps k + (Ps[k]'hhi).verts.length + 1 =
-        pathWordOff Ps k + 1 + (Ps[k]'hhi).verts.length by omega,
-        List.getD_eq_getElem _ _ (by omega)]
+        pathWordOff Ps k + 1 + (Ps[k]'hhi).verts.length by wr_omega,
+        List.getD_eq_getElem _ _ (by wr_omega)]
       exact hEL
     sep_step
     all_goals first
-      | omega
-      | (rw [pathWordOff_succ hhi, hl]; omega)
-      | exact set_take_append_drop (by omega) (by simp [hLl]) (l108OffWords_getElem Ps _)
+      | wr_omega
+      | (rw [pathWordOff_succ hhi, hl]; wr_omega)
+      | exact set_take_append_drop (by wr_omega) (by simp [hLl]) (l108OffWords_getElem Ps _)
   · have hlast := pathWordOff_length Ps
     sep_run
-    rw [set_take_append_drop (by omega) (by simp [hLl]) (l108OffWords_getElem Ps _)]
+    rw [set_take_append_drop (by wr_omega) (by simp [hLl]) (l108OffWords_getElem Ps _)]
     rw [show Ps.length + 1 = (l108OffWords Ps).length from hLl.symm, List.take_length]
     simp
 
@@ -126,7 +126,7 @@ theorem l108SubPre_le {Ps : List Path} {idx : List ℕ} {j : ℕ} :
   unfold l108SubPre l108Sub
   conv_rhs => rw [List.take_length, ← List.take_append_drop j idx]
   simp only [List.map_append, List.flatMap_append, List.length_append]
-  omega
+  wr_omega
 
 theorem l108Sub_encode (Ps : List Path) (idx : List ℕ) :
     (Transaction.mk (l108Sub Ps idx)).encode = idx.length :: l108SubPre Ps idx idx.length := by
@@ -138,14 +138,14 @@ theorem l108_tx_slice {Ps : List Path} {a : ℕ} (ha : a < Ps.length) :
       (Ps[a]'ha).encode := by
   have hsp := tx_encode_split_at ha
   have hpre : (Ps.length :: (Ps.take a).flatMap Path.encode).length = pathWordOff Ps a := by
-    simp [pathWordOff]; omega
+    simp [pathWordOff]; wr_omega
   rw [hsp, List.append_assoc, ← hpre, List.drop_left, List.take_left]
 
 theorem l108_copy_step (n : ℕ) (pre X : List ℕ) (R : ℕ) :
     ((n :: pre) ++ List.replicate R 0).take (1 + pre.length) ++
       (X ++ ((n :: pre) ++ List.replicate R 0).drop (1 + pre.length + X.length)) =
     (n :: (pre ++ X)) ++ List.replicate (R - X.length) 0 := by
-  rw [show 1 + pre.length = (n :: pre).length by simp; omega, List.take_left, List.drop_append,
+  rw [show 1 + pre.length = (n :: pre).length by simp; wr_omega, List.take_left, List.drop_append,
     List.drop_replicate]
   simp
 
@@ -188,15 +188,15 @@ theorem l108SubTx_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       25 * (Transaction.mk (l108Sub x.1 x.2)).encode.length + 60 * x.2.length + 30) := by
   sep_enter ⟨Ps, idx⟩ with hw hidx htx hoP hiP hdst
   have hL := l108Sub_encode Ps idx
-  set L := (Transaction.mk (l108Sub Ps idx)).encode.length with hL_def
-  have hLl : L = 1 + (l108SubPre Ps idx idx.length).length := by rw [hL_def, hL]; simp; omega
+  wr_set L := (Transaction.mk (l108Sub Ps idx)).encode.length with hL_def
+  have hLl : L = 1 + (l108SubPre Ps idx idx.length).length := by rw [hL_def, hL]; simp; wr_omega
   sep_apply (show Assn.free dst L = Assn.list dst (List.replicate L 0) from rfl)
   sep_step
   sep_step
   sep_apply (show Assn.list dst ((List.replicate L 0).set 0 idx.length) = Assn.list dst
       ((idx.length :: l108SubPre Ps idx 0) ++
         List.replicate (L - 1 - (l108SubPre Ps idx 0).length) 0) by
-    conv_lhs => rw [show L = (L - 1) + 1 by omega]
+    conv_lhs => rw [show L = (L - 1) + 1 by wr_omega]
     simp [l108SubPre, l108Sub, List.replicate_succ])
   sep_for (fun j (st : ℕ × ℕ × ℕ × ℕ × ℕ) => ⟨[tx, oP, iP, idx.length, dst,
       1 + (l108SubPre Ps idx j).length, j, st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2],
@@ -210,11 +210,11 @@ theorem l108SubTx_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     have hb := pathWordOff_add_le_tx_length hIa
     have hoff := pathWordOff_succ hIa
     have hOl := l108OffWords_length Ps
-    have hO := l108OffWords_getElem Ps (k := idx[j]) (by omega)
-    have hO1 := l108OffWords_getElem Ps (k := idx[j] + 1) (by omega)
+    have hO := l108OffWords_getElem Ps (k := idx[j]) (by wr_omega)
+    have hO1 := l108OffWords_getElem Ps (k := idx[j] + 1) (by wr_omega)
     have hslice := l108_tx_slice hIa
     have hX : (Ps[idx[j]]'hIa).encode.length ≤ L - 1 - (l108SubPre Ps idx j).length := by
-      rw [hsucc, List.length_append] at hle; omega
+      rw [hsucc, List.length_append] at hle; wr_omega
     have hcs := l108_copy_step idx.length (l108SubPre Ps idx j) (Ps[idx[j]]'hIa).encode
       (L - 1 - (l108SubPre Ps idx j).length)
     sep_step
@@ -237,11 +237,11 @@ theorem l108SubTx_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       rw [hslice, hcs, hsucc, List.length_append, Nat.sub_sub])
     sep_run
     all_goals simp only [ho, he, hO, hO1, hoff, hsucc, List.length_append]
-    all_goals omega
+    all_goals wr_omega
   · sep_apply (show Assn.list dst ((idx.length :: l108SubPre Ps idx idx.length) ++
         List.replicate (L - 1 - (l108SubPre Ps idx idx.length).length) 0) =
         Assn.list dst (Transaction.mk (l108Sub Ps idx)).encode by
-      rw [hL, show L - 1 - (l108SubPre Ps idx idx.length).length = 0 by omega]
+      rw [hL, show L - 1 - (l108SubPre Ps idx idx.length).length = 0 by wr_omega]
       simp)
     sep_run
 

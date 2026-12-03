@@ -26,7 +26,7 @@ theorem LcOutOk.seed_count_le {G : HGraph ℕ ℕ} {s k T e : ℕ}
   unfold lcBound
   apply chipTreeMaxNodes_mono (Nat.sub_le _ _)
   simp only [List.length_nil, Nat.sub_zero]
-  omega
+  wr_omega
 
 /-- A work area for the search-tree bound contains the work areas of every
 candidate returned for the seed edge. -/

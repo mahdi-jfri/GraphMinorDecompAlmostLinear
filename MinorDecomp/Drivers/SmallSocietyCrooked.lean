@@ -47,11 +47,11 @@ private theorem findResult_eq_idxOf_of_nodup {xs : List ℕ} {v r : ℕ}
   · have he := hat hr
     rw [List.getD_eq_getElem _ _ hr] at he
     rw [← he, hnd.idxOf_getElem r hr]
-  · have hEq : r = xs.length := by omega
+  · have hEq : r = xs.length := by wr_omega
     have hn : v ∉ xs := by
       intro hm
       obtain ⟨j, hj, hjv⟩ := List.mem_iff_getElem.mp hm
-      exact hbefore j (by omega) ((List.getD_eq_getElem _ _ hj).trans hjv)
+      exact hbefore j (by wr_omega) ((List.getD_eq_getElem _ _ hj).trans hjv)
     exact hEq.trans (List.idxOf_eq_length_iff.mpr hn).symm
 
 /-- The Word-RAM position list agrees with the logical list of indices. -/
@@ -68,19 +68,19 @@ theorem writeEndPositions_meets {w : ℕ} {p : Program} {f findWord : ℕ}
       i ≤ ends.length, (20 * Ω.length + 100) * (ends.length - i) + 5,
       [Assn.list a Ω, Assn.list e ends, Assn.list d (idxs.take i ++ old.drop i)]⟩)
     with ⟨oldV, oldPos⟩
-  · have hid : i < idxs.length := by omega
+  · have hid : i < idxs.length := by wr_omega
     have hbuf : (idxs.take i ++ old.drop i).length = ends.length := by
       simp only [List.length_append, List.length_take, List.length_drop, hi, hlen,
-        Nat.min_eq_left (by omega : i ≤ ends.length)]
-      omega
+        Nat.min_eq_left (by wr_omega : i ≤ ends.length)]
+      wr_omega
     sep_step
     sep_step from (Ω, ends[i]) with hle hbefore hat
     have hpos := findResult_eq_idxOf_of_nodup hnd hle hbefore hat
     sep_run
-    apply set_take_append_drop hid (by omega)
+    apply set_take_append_drop hid (by wr_omega)
     simp [idxs, hpos]
   · have hf : idxs.take ends.length ++ old.drop ends.length = idxs := by
-      rw [List.take_of_length_le (by omega), List.drop_of_length_le (by omega), List.append_nil]
+      rw [List.take_of_length_le (by wr_omega), List.drop_of_length_le (by wr_omega), List.append_nil]
     sep_apply congrArg (Assn.list d) hf
     sep_run
 
@@ -122,9 +122,9 @@ theorem checkedCrookedEnds_meets {w : ℕ} {p : Program} {f separated : ℕ}
         ¬ ConsecutiveIn Ω T.ends T.paths[j].first T.paths[j].last),
       (220 * T.ends.length + 170) * (T.paths.length - i) + 5,
       [Assn.list a idxs]⟩) with ⟨oldU, oldV, oldOk⟩
-  · have hu : idxs[i + i]'(by omega) = Ω.idxOf T.paths[i].first := by
+  · have hu : idxs[i + i]'(by wr_omega) = Ω.idxOf T.paths[i].first := by
       simp only [idxs, List.getElem_map, pathEnds_get_first T.paths hhi]
-    have hv : idxs[i + i + 1]'(by omega) = Ω.idxOf T.paths[i].last := by
+    have hv : idxs[i + i + 1]'(by wr_omega) = Ω.idxOf T.paths[i].last := by
       simp only [idxs, List.getElem_map, pathEnds_get_last T.paths hhi]
     sep_step
     sep_step
@@ -132,22 +132,22 @@ theorem checkedCrookedEnds_meets {w : ℕ} {p : Program} {f separated : ℕ}
     have hOk : ok = 1 ↔ ¬ ConsecutiveIn Ω T.ends T.paths[i].first T.paths[i].last := by assumption
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (T.paths.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (T.paths.length : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ 220 * T.ends.length + 170 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by
         have := hOk.mpr (hall _ (List.getElem_mem hhi))
-        omega⟩
+        wr_omega⟩
     · sep_run
       intro j hj hj'
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 j hlt hj'
-      · exact hOk.mp (by omega)
+      · exact hOk.mp (by wr_omega)
   · sep_run
     refine ⟨fun _ P hP => ?_, fun _ => rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hP
-    exact hinv_1 j (by omega) hj
+    exact hinv_1 j (by wr_omega) hj
 
 end MinorDecomp

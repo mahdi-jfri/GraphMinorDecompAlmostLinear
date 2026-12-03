@@ -44,7 +44,7 @@ noncomputable def minFuelBound (c : Code) (hTotal : ∀ a, ∃ y, y ∈ c.eval a
     obtain ⟨y, hy⟩ := hTotal a
     obtain ⟨F0, hF0⟩ := beval_complete c hy
     refine ⟨max F0 1, le_max_right _ _, ?_⟩
-    rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by omega)]; rfl)
+    rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by wr_omega)]; rfl)
 
 private lemma ceAdd {α : Type} [Primcodable α] {f g : α → ℕ}
     (hf : Computable f) (hg : Computable g) : Computable (fun x => f x + g x) :=
@@ -77,7 +77,7 @@ theorem computable_minFuelBound (c : Code) (hTotal : ∀ a, ∃ y, y ∈ c.eval 
     refine ⟨max F0 1, ?_, fun {_} _ => trivial⟩
     simp only [Part.mem_some_iff, eq_comm (a := true), decide_eq_true_eq]
     refine ⟨le_max_right _ _, ?_⟩
-    rw [encodeOptFuel_eq_fst, hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by omega)]
+    rw [encodeOptFuel_eq_fst, hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by wr_omega)]
     exact Nat.succ_pos _
   refine (Computable.of_eq (f := fun a => (Nat.rfind fun F =>
       Part.some (decide (1 ≤ F ∧ 0 < (encodeOptFuel (beval F (F + 1) c a)).1))).get (hdom a)) ?_ ?_)
@@ -92,14 +92,14 @@ theorem computable_minFuelBound (c : Code) (hTotal : ∀ a, ∃ y, y ∈ c.eval 
     · apply Nat.find_min'
       refine ⟨hmem.1.1, ?_⟩
       cases h : (beval _ _ c a).1 with
-      | none => rw [encodeOptFuel_eq_fst, h] at hmem; dsimp only at hmem; omega
+      | none => rw [encodeOptFuel_eq_fst, h] at hmem; dsimp only at hmem; wr_omega
       | some y => rfl
     · by_contra hlt
       have hspec := Nat.find_spec (show ∃ F, 1 ≤ F ∧ (beval F (F + 1) c a).1.isSome from by
         obtain ⟨y, hy⟩ := hTotal a; obtain ⟨F0, hF0⟩ := beval_complete c hy
         refine ⟨max F0 1, le_max_right _ _, ?_⟩
-        rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by omega)]; rfl)
-      have hbad := @hmem.2 (minFuelBound c hTotal a) (by unfold minFuelBound; omega)
+        rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by wr_omega)]; rfl)
+      have hbad := @hmem.2 (minFuelBound c hTotal a) (by unfold minFuelBound; wr_omega)
       cases h : (beval (minFuelBound c hTotal a) (minFuelBound c hTotal a + 1) c a).1 with
       | none => unfold minFuelBound at h; rw [h] at hspec; simp at hspec
       | some y => exact hbad ⟨hspec.1, by rw [encodeOptFuel_eq_fst, h]; exact Nat.succ_pos _⟩
@@ -133,24 +133,24 @@ theorem ceBoundMain_meets {w : ℕ} {prog : Program} {f evalP : ℕ} {m : ℕ �
     Meets w prog f (rootedBoundSpec w m (boundEvalBudget c (fun a => ⟨m a, by rw [hEval a]; exact Part.mem_some _⟩))) := by
   have hTotal : ∀ a, ∃ y, y ∈ c.eval a := fun a => ⟨m a, by rw [hEval a]; exact Part.mem_some _⟩
   sep_enter ⟨a, r⟩ with hmW hhpW
-  set Fmin := minFuelBound c hTotal a
-  set bud := boundEvalBudget c hTotal a
+  wr_set Fmin := minFuelBound c hTotal a
+  wr_set bud := boundEvalBudget c hTotal a
   have hFmin_spec : 1 ≤ Fmin ∧ (beval Fmin (Fmin + 1) c a).1.isSome :=
     Nat.find_spec (show ∃ F, 1 ≤ F ∧ (beval F (F + 1) c a).1.isSome from by
       obtain ⟨y, hy⟩ := hTotal a; obtain ⟨F0, hF0⟩ := beval_complete c hy
       refine ⟨max F0 1, le_max_right _ _, ?_⟩
-      rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by omega)]; rfl)
+      rw [hF0 (max F0 1) (le_max_left _ _) (max F0 1 + 1) (by wr_omega)]; rfl)
   have hFmin_val : (beval Fmin (Fmin + 1) c a).1 = some (m a) := by
     cases h : (beval Fmin (Fmin + 1) c a).1 with
     | none => rw [h] at hFmin_spec; simp at hFmin_spec
     | some y =>
       have hs := beval_sound c Fmin (Fmin + 1) a y h
       rw [hEval a, Part.mem_some_iff] at hs; subst hs; rfl
-  have hbud_ge : 6 ≤ bud := by unfold bud boundEvalBudget; dsimp only; omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hbud_ge : 6 ≤ bud := by unfold bud boundEvalBudget; dsimp only; wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have ha_lt_Fmin : a < Fmin + 1 := by
     cases hF : Fmin with
-    | zero => omega
+    | zero => wr_omega
     | succ fk =>
       have h1 := hFmin_val; rw [hF] at h1
       unfold beval at h1
@@ -161,11 +161,11 @@ theorem ceBoundMain_meets {w : ℕ} {prog : Program} {f evalP : ℕ} {m : ℕ �
   have hfree_split : Assn.free hp (bud + r) =
       (hp ↦ 0) * Assn.list (hp + 1) [0, 0, 0, 0, 0] *
       Assn.free (hp + 6) r * Assn.free (hp + 6 + r) (bud - 6) := by
-    rw [show bud + r = 1 + (5 + (r + (bud - 6))) by omega,
+    rw [show bud + r = 1 + (5 + (r + (bud - 6))) by wr_omega,
       ce_free_add, ce_free_add, ce_free_add]
     have h1 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list]
     have h5 : Assn.free (hp + 1) 5 = Assn.list (hp + 1) [0, 0, 0, 0, 0] := by simp [Assn.free]
-    rw [h1, h5, show hp + 1 + 5 = hp + 6 by omega]; ac_rfl
+    rw [h1, h5, show hp + 1 + 5 = hp + 6 by wr_omega]; ac_rfl
   sep_apply hfree_split
   sep_step -- st := hp + 1
   sep_step -- F := 1
@@ -186,22 +186,22 @@ theorem ceBoundMain_meets {w : ℕ} {prog : Program} {f evalP : ℕ} {m : ℕ �
     (fun stL => if stL.2.1 = 0 then 2 * Fmin - stL.1 else 0)
     from (1, 0, 0, 0, 0, 0, 0, 0, 0, 0)
     with ⟨F, done, ok_, v_, hpVal, okS, valS, fS, aS, bS⟩
-  · have hdone0 : done = 0 := by omega
+  · have hdone0 : done = 0 := by wr_omega
     have hF_lt : F < 2 * Fmin := ‹done = 0 → F < 2 * Fmin› hdone0
     have hcap_sq : (F + 1 + 2) * (F + 1 + 2) + 16 < 2 ^ w := by
-      unfold bud boundEvalBudget at hhpW; nlinarith
-    have hF_w : F + 16 < 2 ^ w := by unfold bud boundEvalBudget at hhpW; nlinarith
+      unfold bud boundEvalBudget at hhpW; wr_nlinarith
+    have hF_w : F + 16 < 2 ^ w := by unfold bud boundEvalBudget at hhpW; wr_nlinarith
     have ha_w : a < 2 ^ w := by
       unfold bud boundEvalBudget at hhpW; dsimp only [Fmin] at hhpW ha_lt_Fmin ⊢
       have : 2 * minFuelBound c hTotal a + 6 ≤
           (2 * minFuelBound c hTotal a + 6) * (2 * minFuelBound c hTotal a + 6) := Nat.le_mul_self _
-      omega
-    have hst_w : hp + 1 + 5 < 2 ^ w := by omega
+      wr_omega
+    have hst_w : hp + 1 + 5 < 2 ^ w := by wr_omega
     sep_step -- mem[st + 2] := F
     sep_step from (F + 1, a, okS, valS, F, aS, bS) -- evalP(F + 1, a, st)
     sep_step -- if ok == 1
     · rcases ‹((beval _ _ _ _).1 = none ∧ _ = 0) ∨ ((beval _ _ _ _).1 = some _ ∧ _ = 1)› with ⟨_, h0⟩ | ⟨hsome, _⟩
-      · omega
+      · wr_omega
       · have hval_eq : val' = m a := by
           have hs := beval_sound c F (F + 1) a val' hsome
           rw [hEval a, Part.mem_some_iff] at hs; exact hs
@@ -213,67 +213,67 @@ theorem ceBoundMain_meets {w : ℕ} {prog : Program} {f evalP : ℕ} {m : ℕ �
           have hmul : codeCost c * (F - (beval F (F + 1) c a).2) + 200 ≤
               (codeCost c + 200) * (4 * Fmin - F + 2) := by
             have h1 : F - (beval F (F + 1) c a).2 ≤ 4 * Fmin - F + 2 := by
-              dsimp only [Fmin] at hF_lt ⊢; omega
+              dsimp only [Fmin] at hF_lt ⊢; wr_omega
             have h2 : codeCost c * (F - (beval F (F + 1) c a).2) ≤ codeCost c * (4 * Fmin - F + 2) :=
               Nat.mul_le_mul_left _ h1
-            have h3 : 1 ≤ 4 * Fmin - F + 2 := by dsimp only [Fmin] at hF_lt ⊢; omega
+            have h3 : 1 ≤ 4 * Fmin - F + 2 := by dsimp only [Fmin] at hF_lt ⊢; wr_omega
             have h4 : 200 ≤ 200 * (4 * Fmin - F + 2) := by
-              have := Nat.mul_le_mul_left 200 h3; omega
-            rw [Nat.add_mul]; omega
+              have := Nat.mul_le_mul_left 200 h3; wr_omega
+            rw [Nat.add_mul]; wr_omega
           have hmulZ : (↑(codeCost c * (F - (beval F (F + 1) c a).2)) : ℤ) + 200 ≤
               ↑((codeCost c + 200) * (4 * Fmin - F + 2)) := by exact_mod_cast hmul
-          simp only [Nat.cast_mul] at hmulZ ⊢; omega
-        · simp only [hdone0, Nat.one_ne_zero, ↓reduceIte]; omega
-        · have := beval_fuel_le c F (F + 1) a; omega
+          simp only [Nat.cast_mul] at hmulZ ⊢; wr_omega
+        · simp only [hdone0, Nat.one_ne_zero, ↓reduceIte]; wr_omega
+        · have := beval_fuel_le c F (F + 1) a; wr_omega
     · rcases ‹((beval _ _ _ _).1 = none ∧ _ = 0) ∨ ((beval _ _ _ _).1 = some _ ∧ _ = 1)› with ⟨hnone, _⟩ | ⟨_, h1⟩
       · have hF_lt_min : F < Fmin := by
           by_contra hge
           cases h1 : beval Fmin (Fmin + 1) c a with
           | mk o r1 =>
             rw [h1] at hFmin_val; dsimp only at hFmin_val; subst hFmin_val
-            have hm := beval_mono c h1 (by omega : Fmin ≤ F) (by omega : Fmin + 1 ≤ F + 1)
+            have hm := beval_mono c h1 (by wr_omega : Fmin ≤ F) (by wr_omega : Fmin + 1 ≤ F + 1)
             rw [hm] at hnone; simp at hnone
-        have h2F_lt : F + F < 2 * Fmin := by omega
-        have h2F_w : F + F < 2 ^ w := by unfold bud boundEvalBudget at hhpW; dsimp only at hhpW; nlinarith
+        have h2F_lt : F + F < 2 * Fmin := by wr_omega
+        have h2F_w : F + F < 2 ^ w := by unfold bud boundEvalBudget at hhpW; dsimp only at hhpW; wr_nlinarith
         sep_step -- F := F + F
         · have hle := beval_fuel_le c F (F + 1) a
           simp only [hdone0, ↓reduceIte, codeEvalCost]
           have hstep : (codeCost c + 200) * (4 * Fmin - F + 2) =
               (codeCost c + 200) * (4 * Fmin - (F + F) + 2) + (codeCost c + 200) * F := by
-            rw [← Nat.mul_add]; congr 1; omega
+            rw [← Nat.mul_add]; congr 1; wr_omega
           have h1 : codeCost c * (F - (beval F (F + 1) c a).2) + 200 ≤ (codeCost c + 200) * F := by
             have ha1 : codeCost c * (F - (beval F (F + 1) c a).2) ≤ codeCost c * F :=
-              Nat.mul_le_mul_left _ (by omega)
+              Nat.mul_le_mul_left _ (by wr_omega)
             have ha2 : 200 ≤ 200 * F := by
-              have : 1 ≤ F := by omega
-              have := Nat.mul_le_mul_left 200 this; omega
-            rw [Nat.add_mul]; omega
+              have : 1 ≤ F := by wr_omega
+              have := Nat.mul_le_mul_left 200 this; wr_omega
+            rw [Nat.add_mul]; wr_omega
           have hstepZ : (↑((codeCost c + 200) * (4 * Fmin - F + 2)) : ℤ) =
               ↑((codeCost c + 200) * (4 * Fmin - (F + F) + 2)) + ↑((codeCost c + 200) * F) := by
             exact_mod_cast hstep
           have h1Z : (↑(codeCost c * (F - (beval F (F + 1) c a).2)) : ℤ) + 200 ≤
               ↑((codeCost c + 200) * F) := by exact_mod_cast h1
-          simp only [Nat.cast_mul] at hstepZ h1Z ⊢; omega
-        · simp only [hdone0, ↓reduceIte]; omega
+          simp only [Nat.cast_mul] at hstepZ h1Z ⊢; wr_omega
+        · simp only [hdone0, ↓reduceIte]; wr_omega
         · exact ‹∀ x ∈ [ok, val', (beval F (F + 1) c a).2, a', b'], x < 2 ^ w› val' (by simp)
-        · have := beval_fuel_le c F (F + 1) a; omega
-      · omega
-  · have hdone1 : done = 1 := by rcases ‹done = 0 ∨ done = 1› with h | h <;> omega
+        · have := beval_fuel_le c F (F + 1) a; wr_omega
+      · wr_omega
+  · have hdone1 : done = 1 := by rcases ‹done = 0 ∨ done = 1› with h | h <;> wr_omega
     have hhp_eq : hpVal = m a := ‹done = 1 → hpVal = m a› hdone1
     subst hhp_eq
     have hrepack : Assn.list (hp + 1) [okS, valS, fS, aS, bS] ≤ Assn.block (hp + 1) 5 :=
       Assn.list_le_block rfl
     sep_apply hrepack
     sep_step -- return hp + 6
-    all_goals omega
+    all_goals wr_omega
   · simp only [show (0 : ℕ) = 0 from rfl, ↓reduceIte]
     unfold bud boundEvalBudget; dsimp only
     have hle1 : (codeCost c + 200) * (4 * Fmin - 1 + 2) ≤ (codeCost c + 200) * (4 * Fmin + 4) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have hleZ : (↑((codeCost c + 200) * (4 * Fmin - 1 + 2)) : ℤ) ≤
         ↑((codeCost c + 200) * (4 * Fmin + 4)) := by exact_mod_cast hle1
     have : (0 : ℤ) ≤ ↑((2 * Fmin + 6) * (2 * Fmin + 6)) := Nat.cast_nonneg _
-    dsimp only [Fmin] at hleZ this ⊢; push_cast at hleZ this ⊢; omega
+    dsimp only [Fmin] at hleZ this ⊢; push_cast at hleZ this ⊢; wr_omega
 
 /-- **Unconditional `rootedBoundSpec` builder:** for ANY computable `m : ℕ → ℕ`, there exist a
 computable evaluation budget `T_m : ℕ → ℕ` and a deterministic linkable `Module String` with entry
@@ -360,9 +360,9 @@ noncomputable def effThresh2 (c : Code) (θ_raw : ℕ × ℕ → ℕ)
   Nat.find (show ∃ M, max p.1 p.2 ≤ M ∧ ∃ y, (beval M (M + 1) c (Nat.pair p.1 p.2)).1 = some y ∧ y ≤ M from by
     obtain ⟨F0, hF0⟩ := beval_complete c (show θ_raw p ∈ c.eval (Nat.pair p.1 p.2) by
       rw [hEval p.1 p.2]; exact Part.mem_some _)
-    set M := max (max p.1 p.2) (max F0 (θ_raw p))
+    wr_set M := max (max p.1 p.2) (max F0 (θ_raw p))
     exact ⟨M, le_max_left _ _, θ_raw p,
-      hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by omega),
+      hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by wr_omega),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩)
 
 theorem le_effThresh2 (c : Code) (θ_raw : ℕ × ℕ → ℕ)
@@ -371,9 +371,9 @@ theorem le_effThresh2 (c : Code) (θ_raw : ℕ × ℕ → ℕ)
   have hspec := Nat.find_spec (show ∃ M, max p.1 p.2 ≤ M ∧ ∃ y, (beval M (M + 1) c (Nat.pair p.1 p.2)).1 = some y ∧ y ≤ M from by
     obtain ⟨F0, hF0⟩ := beval_complete c (show θ_raw p ∈ c.eval (Nat.pair p.1 p.2) by
       rw [hEval p.1 p.2]; exact Part.mem_some _)
-    set M := max (max p.1 p.2) (max F0 (θ_raw p))
+    wr_set M := max (max p.1 p.2) (max F0 (θ_raw p))
     exact ⟨M, le_max_left _ _, θ_raw p,
-      hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by omega),
+      hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by wr_omega),
       le_trans (le_max_right _ _) (le_max_right _ _)⟩)
   obtain ⟨_, y, hy, hyle⟩ := hspec
   have hs := beval_sound c _ _ (Nat.pair p.1 p.2) y hy
@@ -389,9 +389,9 @@ theorem effThresh2_le_iff (c : Code) (θ_raw : ℕ × ℕ → ℕ)
     have hspec := Nat.find_spec (show ∃ M, max a d ≤ M ∧ ∃ y, (beval M (M + 1) c (Nat.pair a d)).1 = some y ∧ y ≤ M from by
       obtain ⟨F0, hF0⟩ := beval_complete c (show θ_raw (a, d) ∈ c.eval (Nat.pair a d) by
         rw [hEval a d]; exact Part.mem_some _)
-      set M := max (max a d) (max F0 (θ_raw (a, d)))
+      wr_set M := max (max a d) (max F0 (θ_raw (a, d)))
       exact ⟨M, le_max_left _ _, θ_raw (a, d),
-        hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by omega),
+        hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by wr_omega),
         le_trans (le_max_right _ _) (le_max_right _ _)⟩)
     obtain ⟨hmax, y, hy, hyle⟩ := hspec
     refine ⟨le_trans (le_max_left a d) (le_trans hmax hle),
@@ -442,10 +442,10 @@ theorem computable_effThresh2 (c : Code) (θ_raw : ℕ × ℕ → ℕ)
     refine Nat.rfind_dom.mpr ?_
     obtain ⟨F0, hF0⟩ := beval_complete c (show θ_raw p ∈ c.eval (Nat.pair p.1 p.2) by
       rw [hEval p.1 p.2]; exact Part.mem_some _)
-    set M := max (max p.1 p.2) (max F0 (θ_raw p))
+    wr_set M := max (max p.1 p.2) (max F0 (θ_raw p))
     refine ⟨M, ?_, fun {_} _ => trivial⟩
     simp only [Part.mem_some_iff, eq_comm (a := true), decide_eq_true_eq]
-    have hval := hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by omega)
+    have hval := hF0 M (le_trans (le_max_left _ _) (le_max_right _ _)) (M + 1) (by wr_omega)
     rw [encodeOptFuel_eq_fst, hval]; dsimp only
     refine ⟨⟨le_trans (le_max_left _ _) (le_max_left _ _), le_trans (le_max_right _ _) (le_max_left _ _)⟩,
       Nat.succ_pos _, by rw [Nat.add_sub_cancel]; exact le_trans (le_max_right _ _) (le_max_right _ _)⟩
@@ -462,12 +462,12 @@ theorem computable_effThresh2 (c : Code) (θ_raw : ℕ × ℕ → ℕ)
     symm; apply le_antisymm
     · rw [effThresh2_le_iff]
       cases h : (beval _ _ c (Nat.pair a d)).1 with
-      | none => rw [encodeOptFuel_eq_fst, h] at hmem; dsimp only at hmem; omega
+      | none => rw [encodeOptFuel_eq_fst, h] at hmem; dsimp only at hmem; wr_omega
       | some y =>
         rw [encodeOptFuel_eq_fst, h] at hmem; dsimp only at hmem
         exact ⟨hmem.1.1.1, hmem.1.1.2, y, rfl, by simpa [Nat.add_sub_cancel] using hmem.1.2.2⟩
     · by_contra hlt
-      have hbad := @hmem.2 (effThresh2 c θ_raw hEval (a, d)) (by omega)
+      have hbad := @hmem.2 (effThresh2 c θ_raw hEval (a, d)) (by wr_omega)
       obtain ⟨ha, hd, y, hy, hyle⟩ := (effThresh2_le_iff c θ_raw hEval a d _).mp le_rfl
       rw [encodeOptFuel_eq_fst, hy] at hbad; dsimp only at hbad
       exact hbad ⟨⟨ha, hd⟩, Nat.succ_pos _, by simpa [Nat.add_sub_cancel] using hyle⟩
@@ -488,11 +488,11 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
     (heval : Meets w prog evalP ((codeEvalSpec w c).withCost fun x _ => codeEvalCost c x.1 x.2.1 x.2.2.2.2.1)) :
     Meets w prog f (thresholdFitsSpec2 w (effThresh2 c θ_raw hEval) 5 (ceFits2Cost c)) := by
   sep_enter ⟨a, d, N, r⟩ with hspW
-  set fSp := fitsSpace2 5 a d N
+  wr_set fSp := fitsSpace2 5 a d N
   have hfSp_ge : (a + d + N + 3) * (a + d + N + 3) + 50 ≤ fSp := by
     unfold fSp fitsSpace2
-    set x := a + d + N + 2
-    have h2 : 2 ≤ x := by omega
+    wr_set x := a + d + N + 2
+    have h2 : 2 ≤ x := by wr_omega
     have hx2 : 4 ≤ x * x := Nat.mul_le_mul h2 h2
     have hx4 : 16 ≤ x ^ 4 := by
       have : x ^ 4 = (x * x) * (x * x) := by ring
@@ -500,17 +500,17 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
     have hx6 : x ^ 6 = (x * x) * x ^ 4 := by ring
     have hle1 : (x + 1) * (x + 1) + 50 ≤ 16 * (x * x) := by
       have : (x + 1) * (x + 1) = x * x + 2 * x + 1 := by ring
-      have h2x : 2 * x ≤ x * x := by have := Nat.mul_le_mul_right x h2; omega
-      omega
+      have h2x : 2 * x ≤ x * x := by have := Nat.mul_le_mul_right x h2; wr_omega
+      wr_omega
     have hle2 : 16 * (x * x) ≤ x ^ 6 := by
       rw [hx6, Nat.mul_comm 16]; exact Nat.mul_le_mul_left _ hx4
     change (x + 1) * (x + 1) + 50 ≤ x ^ 6
-    omega
-  have hw1 : 1 < 2 ^ w := by omega
+    wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hiff := effThresh2_le_iff c θ_raw hEval a d N
   have hfree1 : Assn.free hp (fSp + r) =
       (hp ↦ 0) * Assn.block (hp + 1) 0 * Assn.free (hp + 1) r * Assn.free (hp + 1 + r) (fSp - 1) := by
-    rw [show fSp + r = 1 + (r + (fSp - 1)) by omega, ce_free_add, ce_free_add]
+    rw [show fSp + r = 1 + (r + (fSp - 1)) by wr_omega, ce_free_add, ce_free_add]
     have h1 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list]
     have h0 : Assn.block (hp + 1) 0 = 1 := by
       apply le_antisymm
@@ -522,43 +522,46 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
           (le_iSup (fun l : List ℕ => ⌜l.length = 0⌝ * Assn.list (hp + 1) l) [])
     rw [h1, h0, mul_one]; ac_rfl
   sep_step -- if N < a
-  · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by have := (hiff.mp h).1; omega
+  · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by have := (hiff.mp h).1; wr_omega
     sep_apply hfree1
     sep_step -- mem[hp] := 0
     sep_apply (show (hp ↦ 0) = (hp ↦ if effThresh2 c θ_raw hEval (a, d) ≤ N then 1 else 0) by simp [hnot])
     sep_step -- return hp + 1
-    all_goals (first | (unfold ceFits2Cost; have : (0 : ℤ) ≤ ↑((codeCost c + 40) * N) := Nat.cast_nonneg _; push_cast at this ⊢; omega) | omega)
+    all_goals (first | (unfold ceFits2Cost; have : (0 : ℤ) ≤ ↑((codeCost c + 40) * N) := Nat.cast_nonneg _; push_cast at this ⊢; wr_omega) | wr_omega)
   · sep_step -- if N < d
-    · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by have := (hiff.mp h).2.1; omega
+    · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by have := (hiff.mp h).2.1; wr_omega
       sep_apply hfree1
       sep_step -- mem[hp] := 0
       sep_apply (show (hp ↦ 0) = (hp ↦ if effThresh2 c θ_raw hEval (a, d) ≤ N then 1 else 0) by simp [hnot])
       sep_step -- return hp + 1
-      all_goals (first | (unfold ceFits2Cost; have : (0 : ℤ) ≤ ↑((codeCost c + 40) * N) := Nat.cast_nonneg _; push_cast at this ⊢; omega) | omega)
-    · have haN : a ≤ N := by omega
-      have hdN : d ≤ N := by omega
+      all_goals (first | (unfold ceFits2Cost; have : (0 : ℤ) ≤ ↑((codeCost c + 40) * N) := Nat.cast_nonneg _; push_cast at this ⊢; wr_omega) | wr_omega)
+    · have haN : a ≤ N := by wr_omega
+      have hdN : d ≤ N := by wr_omega
       have hfree6 : Assn.free hp (fSp + r) =
           (hp ↦ 0) * Assn.list (hp + 1) [0, 0, 0, 0, 0] * Assn.free (hp + 6) r *
           Assn.free (hp + 6 + r) (fSp - 6) := by
-        rw [show fSp + r = 1 + (5 + (r + (fSp - 6))) by omega,
+        rw [show fSp + r = 1 + (5 + (r + (fSp - 6))) by wr_omega,
           ce_free_add, ce_free_add, ce_free_add]
         have h1 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list]
         have h5 : Assn.free (hp + 1) 5 = Assn.list (hp + 1) [0, 0, 0, 0, 0] := by simp [Assn.free]
-        rw [h1, h5, show hp + 1 + 5 = hp + 6 by omega]; ac_rfl
+        rw [h1, h5, show hp + 1 + 5 = hp + 6 by wr_omega]; ac_rfl
       have hmax_sq : (max a d + 1) * (max a d + 1) + 4 < 2 ^ w := by
-        have hm : max a d + 1 ≤ a + d + N + 3 := by have := max_le haN hdN; omega
-        have := Nat.mul_le_mul hm hm; omega
+        have hm : max a d + 1 ≤ a + d + N + 3 := by have := max_le haN hdN; wr_omega
+        have := Nat.mul_le_mul hm hm; wr_omega
       have hp_lt_w : Nat.pair a d < 2 ^ w := by
         have hm : max a d ≤ N := max_le haN hdN
         have hlt : Nat.pair a d < (max a d + 1) * (max a d + 1) := by
-          unfold Nat.pair; split_ifs <;> nlinarith [le_max_left a d, le_max_right a d]
-        omega
+          unfold Nat.pair; split_ifs <;> wr_nlinarith [le_max_left a d, le_max_right a d]
+        wr_omega
       have hcap_sq : (N + 1 + 2) * (N + 1 + 2) + 16 < 2 ^ w := by
-        have hm : N + 1 + 2 ≤ a + d + N + 3 := by omega
-        have := Nat.mul_le_mul hm hm; omega
+        have hm : N + 1 + 2 ≤ a + d + N + 3 := by wr_omega
+        have := Nat.mul_le_mul hm hm; wr_omega
       have hN1_w : N + 1 < 2 ^ w := by
-        have : N + 1 ≤ (N + 1 + 2) * (N + 1 + 2) := le_trans (by omega) (Nat.le_mul_self _)
-        omega
+        have : N + 1 ≤ (N + 1 + 2) * (N + 1 + 2) := le_trans (by wr_omega) (Nat.le_mul_self _)
+        wr_omega
+      have hN16_w : N + 16 < 2 ^ w := by
+        have : N ≤ (N + 1 + 2) * (N + 1 + 2) := le_trans (by wr_omega) (Nat.le_mul_self _)
+        wr_omega
       sep_apply hfree6
       sep_step -- st := hp + 1
       sep_step from (a, d) -- p := pairP(a, d)
@@ -566,13 +569,13 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
       sep_step from (N + 1, Nat.pair a d, 0, 0, N, 0, 0) -- evalP(N + 1, p, st)
       sep_step -- if ok == 1
       · rcases ‹((beval _ _ _ _).1 = none ∧ _ = 0) ∨ ((beval _ _ _ _).1 = some _ ∧ _ = 1)› with ⟨_, h0⟩ | ⟨hsome, _⟩
-        · omega
+        · wr_omega
         · sep_step -- v := mem[st + 1]
           have hv_eq : v = val' := hv
           subst v
           sep_step -- if v < N + 1
           · have hle : effThresh2 c θ_raw hEval (a, d) ≤ N :=
-              hiff.mpr ⟨haN, hdN, val', hsome, by omega⟩
+              hiff.mpr ⟨haN, hdN, val', hsome, by wr_omega⟩
             sep_step -- mem[hp] := 1
             sep_apply (show (hp ↦ 1) = (hp ↦ if effThresh2 c θ_raw hEval (a, d) ≤ N then 1 else 0) by simp [hle])
             sep_apply (Assn.list_le_block (show ([1, val', (beval N (N + 1) c (Nat.pair a d)).2, a', b'] : List ℕ).length = 5 from rfl))
@@ -580,13 +583,13 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
             all_goals (first
               | (unfold codeEvalCost ceFits2Cost
                  have h1 : codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2) ≤ (codeCost c + 40) * N :=
-                   le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by omega))
+                   le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by wr_omega))
                  have h1Z : (↑(codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2)) : ℤ) ≤ ↑((codeCost c + 40) * N) := by exact_mod_cast h1
-                 push_cast at h1Z ⊢; omega)
-              | omega)
+                 push_cast at h1Z ⊢; wr_omega)
+              | wr_omega)
           · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by
               obtain ⟨_, _, y, hy, hyle⟩ := hiff.mp h
-              rw [hsome] at hy; injection hy with hy; omega
+              rw [hsome] at hy; injection hy with hy; wr_omega
             sep_step -- mem[hp] := 0
             sep_apply (show (hp ↦ 0) = (hp ↦ if effThresh2 c θ_raw hEval (a, d) ≤ N then 1 else 0) by simp [hnot])
             sep_apply (Assn.list_le_block (show ([1, val', (beval N (N + 1) c (Nat.pair a d)).2, a', b'] : List ℕ).length = 5 from rfl))
@@ -594,10 +597,10 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
             all_goals (first
               | (unfold codeEvalCost ceFits2Cost
                  have h1 : codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2) ≤ (codeCost c + 40) * N :=
-                   le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by omega))
+                   le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by wr_omega))
                  have h1Z : (↑(codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2)) : ℤ) ≤ ↑((codeCost c + 40) * N) := by exact_mod_cast h1
-                 push_cast at h1Z ⊢; omega)
-              | omega)
+                 push_cast at h1Z ⊢; wr_omega)
+              | wr_omega)
       · rcases ‹((beval _ _ _ _).1 = none ∧ _ = 0) ∨ ((beval _ _ _ _).1 = some _ ∧ _ = 1)› with ⟨hnone, _⟩ | ⟨_, h1⟩
         · have hnot : ¬ effThresh2 c θ_raw hEval (a, d) ≤ N := fun h => by
             obtain ⟨_, _, y, hy, _⟩ := hiff.mp h; rw [hnone] at hy; simp at hy
@@ -608,11 +611,11 @@ theorem ceFits2Main_meets {w : ℕ} {prog : Program} {f pairP evalP : ℕ}
           all_goals (first
             | (unfold codeEvalCost ceFits2Cost
                have h1 : codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2) ≤ (codeCost c + 40) * N :=
-                 le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by omega))
+                 le_trans (Nat.mul_le_mul_left _ (Nat.sub_le _ _)) (Nat.mul_le_mul_right _ (by wr_omega))
                have h1Z : (↑(codeCost c * (N - (beval N (N + 1) c (Nat.pair a d)).2)) : ℤ) ≤ ↑((codeCost c + 40) * N) := by exact_mod_cast h1
-               push_cast at h1Z ⊢; omega)
-            | omega)
-        · omega
+               push_cast at h1Z ⊢; wr_omega)
+            | wr_omega)
+        · wr_omega
 
 /-- **Unconditional `thresholdFitsSpec2` builder:** for ANY computable `θ_raw : ℕ × ℕ → ℕ`, there
 exist a computable `θ ≥ θ_raw`, an `AlmostLinear` `T_f`, and a deterministic linkable

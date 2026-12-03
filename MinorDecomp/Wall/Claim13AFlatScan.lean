@@ -128,7 +128,7 @@ lemma flatTestCoreBudget_deleteVerts_le (C_disk : ℕ) (G : Graph) (Z : Finset �
   have hn : (deleteVertsGraph G Z).n = G.n := rfl
   unfold flatTestCoreBudget flatTestCoreBudgetNM Graph.size
   rw [hn]
-  exact Nat.mul_le_mul_left _ (by omega)
+  exact Nat.mul_le_mul_left _ (by wr_omega)
 
 /-- If `(candSubwall W a).toDeleteVerts hdz` is flat, then its interior `(2, 2)`-shift
 `(candSubwallInterior hh W a).toDeleteVerts` is also flat. -/
@@ -155,14 +155,14 @@ lemma candSubwallInterior_toDeleteVerts_isFlat {G : Graph} (hG : G.IsValid) {p h
     · intro i₁ j₁ i₂ j₂ he
       have he_mid : isElemWallEdge (2 * h + 3) (2 * h + 3) (r₀ + i₁) (j₀ + j₁) (r₀ + i₂) (j₀ + j₂) := by
         rcases he with ⟨hi₁, hj₁', hi₂, hj₂', hc₁, hc₂, hdir⟩
-        refine ⟨by omega, by omega, by omega, by omega, (hvm i₁ j₁ hi₁ hj₁' hc₁).1,
+        refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, (hvm i₁ j₁ hi₁ hj₁' hc₁).1,
           (hvm i₂ j₂ hi₂ hj₂' hc₂).1, ?_⟩
         rcases hdir with ⟨rfl, hs⟩ | ⟨rfl, hs⟩
-        · exact Or.inl ⟨rfl, by omega⟩
+        · exact Or.inl ⟨rfl, by wr_omega⟩
         · refine Or.inr ⟨rfl, ?_⟩
           rcases hs with ⟨rfl, hp⟩ | ⟨rfl, hp⟩
-          · exact Or.inl ⟨by omega, by omega⟩
-          · exact Or.inr ⟨by omega, by omega⟩
+          · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+          · exact Or.inr ⟨by wr_omega, by wr_omega⟩
       exact Wall.toDeleteVerts_edgePath_eq_of_eq (candSubwallInterior hh W a) (candSubwall W a)
         hdz_int hdz
         (gridVertex_mem_elemWallVerts he.1 he.2.1 he.2.2.2.2.1)
@@ -173,7 +173,7 @@ lemma candSubwallInterior_toDeleteVerts_isFlat {G : Graph} (hG : G.IsValid) {p h
         ⟨r₀ + i₁, j₀ + j₁, r₀ + i₂, j₀ + j₂, rfl, rfl, he_mid⟩
         (hep i₁ j₁ i₂ j₂ he)
   exact (hflat.strictlyInteriorProperSubwall_flat_and_dividing hGdel_val
-    (by omega) (by omega) (by omega) (by omega) hstrict_del).1
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) hstrict_del).1
 
 private lemma free_split_eq (a n₁ n₂ : ℕ) :
     Assn.free a (n₁ + n₂) = Assn.free a n₁ * Assn.free (a + n₁) n₂ := by
@@ -378,30 +378,30 @@ theorem claim13AEmitInterior_meets {w C_disk : ℕ} {prog : Program}
   let G_del := deleteVertsGraph G Z
   have hQ3 : 3 ≤ Q := claim13AHeight_ge_three p h
   have h2Q_w : 2 * Q < 2 ^ w := by
-    have : 1 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
-    dsimp only [Q] at this ⊢; omega
+    have : 1 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
+    dsimp only [Q] at this ⊢; wr_omega
   have hGdel_val : G_del.IsValid := fun e he => hG e (List.mem_filter.mp he).1
   have hGdel_n : G_del.n = G.n := rfl
   have hr0_le : claim13AR0 p h a.1 + (2 * h + 3) ≤ Q := claim13AR0_add_le p h a.1 a.2
   have hj0_le : claim13AJ0 p h + 2 * (2 * h + 3) ≤ 2 * Q := claim13AJ0_add_le p h
   have hpar_int : (claim13AR0 p h a.1 + 2) % 2 = (claim13AJ0 p h + 2) % 2 := by
-    have := claim13AR0_j0_parity p h a.1; omega
-  have hrInt_le : claim13AR0 p h a.1 + 2 + h ≤ Q := by omega
-  have hjInt_le : claim13AJ0 p h + 2 + 2 * h ≤ 2 * Q := by omega
+    have := claim13AR0_j0_parity p h a.1; wr_omega
+  have hrInt_le : claim13AR0 p h a.1 + 2 + h ≤ Q := by wr_omega
+  have hjInt_le : claim13AJ0 p h + 2 + 2 * h ≤ 2 * Q := by wr_omega
   have hnc_int := candSubwallInterior_nc hh a.2
-  have hrInt_w : claim13AR0 p h a.1 + 2 < 2 ^ w := by omega
-  have hjInt_w : j0_v + 2 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hrInt_w : claim13AR0 p h a.1 + 2 < 2 ^ w := by wr_omega
+  have hjInt_w : j0_v + 2 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hBdel_le : flatTestCoreBudget C_disk G_del ≤ flatTestCoreBudgetNM C_disk G.n G.m :=
     flatTestCoreBudget_deleteVerts_le C_disk G Z
-  set remAfter := rem - flatTestCoreBudget C_disk G_del
-  have hrem_eq : rem = flatTestCoreBudget C_disk G_del + remAfter := by dsimp [remAfter]; omega
+  wr_set remAfter := rem - flatTestCoreBudget C_disk G_del
+  have hrem_eq : rem = flatTestCoreBudget C_disk G_del + remAfter := by dsimp [remAfter]; wr_omega
   sep_step -- rInt := r0 + 2
   sep_step -- jInt := j0 + 2
   rw [hj0_eq] at hjInt_w ⊢
   sep_step from (⟨G, Q, W, h, claim13AR0 p h a.1 + 2, claim13AJ0 p h + 2, M_sub, M_per, M_in⟩ : MarkSubwallArg)
   sep_step from (⟨G, Q, W, h, claim13AR0 p h a.1 + 2, claim13AJ0 p h + 2,
-      by omega, hpar_int, hrInt_le, hjInt_le, hnc_int, corBuf⟩ : ReadCornersArg)
+      by wr_omega, hpar_int, hrInt_le, hjInt_le, hnc_int, corBuf⟩ : ReadCornersArg)
   let W_int : Wall G h h := candSubwallInterior hh W a
   have hdz_int : Disjoint W_int.verts (Z : Set ℕ) :=
     hdz_mid.mono_left (candSubwallInterior_isProper_cand hh W a).toIsProperSubwall.verts_subset
@@ -409,13 +409,13 @@ theorem claim13AEmitInterior_meets {w C_disk : ℕ} {prog : Program}
   have hflat_int : W_int_del.IsFlat := candSubwallInterior_toDeleteVerts_isFlat hG hh W Z a hdz_mid hflat_mid
   have hper_eq : markSet (subwallPerMask W h (claim13AR0 p h a.1 + 2) (claim13AJ0 p h + 2)) =
       W_int_del.perimeterVerts := by
-    rw [W_int.toDeleteVerts_perimeterVerts hdz_int (by omega) (by omega)]
-    exact markSet_subwallPerMask W (by omega) hpar_int hrInt_le hjInt_le hnc_int
+    rw [W_int.toDeleteVerts_perimeterVerts hdz_int (by wr_omega) (by wr_omega)]
+    exact markSet_subwallPerMask W (by wr_omega) hpar_int hrInt_le hjInt_le hnc_int
   have hin_eq : markSet (subwallInMask W h (claim13AR0 p h a.1 + 2) (claim13AJ0 p h + 2)) =
       W_int_del.insideVerts := by
     dsimp only [W_int_del]; unfold Wall.insideVerts
-    rw [W_int.toDeleteVerts_verts hdz_int, W_int.toDeleteVerts_perimeterVerts hdz_int (by omega) (by omega)]
-    exact markSet_subwallInMask W (by omega) hpar_int hrInt_le hjInt_le hnc_int
+    rw [W_int.toDeleteVerts_verts hdz_int, W_int.toDeleteVerts_perimeterVerts hdz_int (by wr_omega) (by wr_omega)]
+    exact markSet_subwallInMask W (by wr_omega) hpar_int hrInt_le hjInt_le hnc_int
   have hcor_del : ∀ k : Fin 4, W_int.corner k = W_int_del.corner k := fun k =>
     (W_int.toDeleteVerts_corner hdz_int k).symm
   have hper_len : (subwallPerMask W h (claim13AR0 p h a.1 + 2) (claim13AJ0 p h + 2)).length = G_del.n :=
@@ -462,16 +462,16 @@ theorem claim13AEmitInterior_meets {w C_disk : ℕ} {prog : Program}
           (v2 - (outPtr + (diskWords (some R_int)).length)) =
         flatRenditionAssn G_del newSlot := rfl
     sep_apply hrend_eq
-    have h4fc : 4 * flatCnt + 3 < 4 * (p * p) := by omega
-    have h4fc_w : 4 * flatCnt < 2 ^ w := by omega
-    have h4fc1_w : 4 * flatCnt + 1 < 2 ^ w := by omega
-    have h4fc2_w : 4 * flatCnt + 2 < 2 ^ w := by omega
-    have h4fc3_w : 4 * flatCnt + 3 < 2 ^ w := by omega
-    have hbase0 : pt.outTbl + 4 * flatCnt < 2 ^ w := by omega
-    have hbase1 : pt.outTbl + (4 * flatCnt + 1) < 2 ^ w := by omega
-    have hbase2 : pt.outTbl + (4 * flatCnt + 2) < 2 ^ w := by omega
-    have hbase3 : pt.outTbl + (4 * flatCnt + 3) < 2 ^ w := by omega
-    have hfc1_w : flatCnt + 1 < 2 ^ w := by omega
+    have h4fc : 4 * flatCnt + 3 < 4 * (p * p) := by wr_omega
+    have h4fc_w : 4 * flatCnt < 2 ^ w := by wr_omega
+    have h4fc1_w : 4 * flatCnt + 1 < 2 ^ w := by wr_omega
+    have h4fc2_w : 4 * flatCnt + 2 < 2 ^ w := by wr_omega
+    have h4fc3_w : 4 * flatCnt + 3 < 2 ^ w := by wr_omega
+    have hbase0 : pt.outTbl + 4 * flatCnt < 2 ^ w := by wr_omega
+    have hbase1 : pt.outTbl + (4 * flatCnt + 1) < 2 ^ w := by wr_omega
+    have hbase2 : pt.outTbl + (4 * flatCnt + 2) < 2 ^ w := by wr_omega
+    have hbase3 : pt.outTbl + (4 * flatCnt + 3) < 2 ^ w := by wr_omega
+    have hfc1_w : flatCnt + 1 < 2 ^ w := by wr_omega
     sep_step -- base := 4 * flatCnt
     sep_step -- mem[outTbl + base] := aIdx
     sep_step -- base := base + 1
@@ -485,10 +485,10 @@ theorem claim13AEmitInterior_meets {w C_disk : ℕ} {prog : Program}
     have hslotVal : ∃ hdz : Disjoint (candSubwallInterior hh W a).verts (Z : Set ℕ),
         FlatRendSlotValid w C_disk hh W Z a hdz newSlot :=
       ⟨hdz_int, rfl, hov_ge, hoe_ge, hout_ge, hv2_ge,
-        show v2 ≤ curOut + flatTestCoreBudgetNM C_disk G.n G.m by omega,
-        show v2 < 2 ^ w by omega, hFT⟩
-    have hv2_rem : v2 + remAfter ≤ curOut + rem := by omega
-    have hrem2_ge : rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ remAfter := by omega
+        show v2 ≤ curOut + flatTestCoreBudgetNM C_disk G.n G.m by wr_omega,
+        show v2 < 2 ^ w by wr_omega, hFT⟩
+    have hv2_rem : v2 + remAfter ≤ curOut + rem := by wr_omega
+    have hrem2_ge : rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ remAfter := by wr_omega
     have hBdel_z : (flatTestCoreBudget C_disk G_del : ℤ) ≤
         (flatTestCoreBudgetNM C_disk G.n G.m : ℤ) := by exact_mod_cast hBdel_le
     have htot_e : (claim13AEmitInteriorCost C_disk G.n G.m : ℤ) =
@@ -683,34 +683,34 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
   have hj0_le : claim13AJ0 p h + 2 * (2 * h + 3) ≤ 2 * Q := claim13AJ0_add_le p h
   have hpar_cand := claim13AR0_j0_parity p h a.1
   have hnc_cand := candSubwall_nc (h := h) a.2
-  have h2h3_w : h + h + 3 < 2 ^ w := by omega
+  have h2h3_w : h + h + 3 < 2 ^ w := by wr_omega
   subst hj0_eq
   apply se_hide_post_fs
   intro Q_post hQ_post
   have hQ_hide : Q_post = _ ∧ True := ⟨hQ_post, trivial⟩
   clear hQ_post
   sep_step -- hp := h + h + 3
-  have hhp_eq : h + h + 3 = 2 * h + 3 := by omega
+  have hhp_eq : h + h + 3 = 2 * h + 3 := by wr_omega
   rw [hhp_eq] at hhp; subst hhp
   sep_step from (⟨G, Q, W, 2 * h + 3, claim13AR0 p h a.1, claim13AJ0 p h,
-      by omega, hpar_cand, hr0_le, hj0_le, hnc_cand, corBuf⟩ : ReadCornersArg)
+      by wr_omega, hpar_cand, hr0_le, hj0_le, hnc_cand, corBuf⟩ : ReadCornersArg)
   let W_cand_del : Wall G_del (2 * h + 3) (2 * h + 3) := (candSubwall W a).toDeleteVerts hdz_cand
   have hcor_cand : ∀ k : Fin 4, (candSubwall W a).corner k = W_cand_del.corner k := fun k =>
     ((candSubwall W a).toDeleteVerts_corner hdz_cand k).symm
   have hMP_del : markSet M_per = W_cand_del.perimeterVerts := by
-    rw [hMper_set, (candSubwall W a).toDeleteVerts_perimeterVerts hdz_cand (by omega) (by omega)]
+    rw [hMper_set, (candSubwall W a).toDeleteVerts_perimeterVerts hdz_cand (by wr_omega) (by wr_omega)]
   have hMI_del : markSet M_in = W_cand_del.insideVerts := by
     dsimp only [W_cand_del]; unfold Wall.insideVerts
     rw [(candSubwall W a).toDeleteVerts_verts hdz_cand,
-        (candSubwall W a).toDeleteVerts_perimeterVerts hdz_cand (by omega) (by omega)]
+        (candSubwall W a).toDeleteVerts_perimeterVerts hdz_cand (by wr_omega) (by wr_omega)]
     exact hMin_set
   sep_step -- c0
   sep_step -- c1
   sep_step -- c2
   sep_step -- c3
   sep_step -- curOut := mem[stateBuf + 0]
-  set rem1 := rem - flatTestCoreBudget C_disk G_del
-  have hrem_split1 : rem = flatTestCoreBudget C_disk G_del + rem1 := by dsimp only [rem1]; omega
+  wr_set rem1 := rem - flatTestCoreBudget C_disk G_del
+  have hrem_split1 : rem = flatTestCoreBudget C_disk G_del + rem1 := by dsimp only [rem1]; wr_omega
   sep_apply (congrArg (Assn.free curOut) hrem_split1)
   have hadj_del_eq : Assn.adj pt.oDel pt.bDel G.n (incNbrList G_del) =
       Assn.adj pt.oDel pt.bDel G_del.n (incNbrList G_del) := rfl
@@ -720,6 +720,8 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
   have hcor2' : c2 = W_cand_del.corner 2 := by rw [← hcor_cand 2]; exact hc2
   have hcor3' : c3 = W_cand_del.corner 3 := by rw [← hcor_cand 3]; exact hc3
   subst hcor0' hcor1' hcor2' hcor3'
+  have hMP_del_len : M_per.length = G_del.n := hMP
+  have hMI_del_len : M_in.length = G_del.n := hMI
   sep_step from ⟨G_del, 2 * h + 3, 2 * h + 3, W_cand_del, M_per, M_in, rem1⟩
     with hov1 hoe1 hout1 hv1_ge hv1_le hFT1
   sep_apply hadj_del_eq.symm
@@ -730,8 +732,8 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
     have hflag1 : diskFlag res = 1 := by
       cases res <;> simp [diskFlag] at hcond ⊢
     have hflat_cand : W_cand_del.IsFlat := hFT1.2.2.2.2.1.mp hflag1
-    have hrem1_ge : flatTestCoreBudgetNM C_disk G.n G.m ≤ rem1 := by dsimp only [rem1]; omega
-    have hv1_fit : v1 + rem1 < 2 ^ w := by dsimp only [rem1] at *; omega
+    have hrem1_ge : flatTestCoreBudgetNM C_disk G.n G.m ≤ rem1 := by dsimp only [rem1]; wr_omega
+    have hv1_fit : v1 + rem1 < 2 ^ w := by dsimp only [rem1] at *; wr_omega
     have hcor4_len : [(candSubwall W a).corner 0, (candSubwall W a).corner 1,
         (candSubwall W a).corner 2, (candSubwall W a).corner 3].length = 4 := rfl
     sep_step from ⟨⟨G, hG, p, h, hh, W, H_drawn, H_sub, we, mz, Z, M_W⟩,
@@ -742,8 +744,8 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
     have hrend_single : flatRenditionAssn G_del slot = flatRenditionsAssn (deleteVertsGraph G Z) [slot] := by
       simp [flatRenditionsAssn, G_del]
     sep_apply hrend_single
-    have hv2_rem_orig : v2 + rem2 ≤ curOut + rem := by omega
-    have hrem2_orig : rem - 2 * flatTestCoreBudgetNM C_disk G.n G.m ≤ rem2 := by omega
+    have hv2_rem_orig : v2 + rem2 ≤ curOut + rem := by wr_omega
+    have hrem2_orig : rem - 2 * flatTestCoreBudgetNM C_disk G.n G.m ≤ rem2 := by wr_omega
     have hinc_imp : flatCnt + 1 = flatCnt + 1 →
         rem - 2 * flatTestCoreBudgetNM C_disk G.n G.m ≤ rem2 ∧
         (∃ hdz : Disjoint (candSubwall W a).verts (Z : Set ℕ),
@@ -761,7 +763,7 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
     dsimp only [Spec.withCost, Outcome.value]
     refine flatTestAndEmit_post_le (d := ⟨G, hG, p, h, hh, W, H_drawn, H_sub, we, mz, Z, M_W⟩)
       v2 rem2 [slot] M_sub' M_per' M_in' corBuf' outTbl'
-      ⟨rfl, Or.inr rfl, hv2_rem_orig, hMS2, hMP2, hMI2, hCor2, hOT2, fun h => by omega, hinc_imp⟩ ?_
+      ⟨rfl, Or.inr rfl, hv2_rem_orig, hMS2, hMP2, hMI2, hCor2, hOT2, fun h => by wr_omega, hinc_imp⟩ ?_
     simp only [List.prod_cons, List.prod_nil, mul_one]
     sep_entail
     exact ⟨hdz_cand, hflat_cand⟩
@@ -769,8 +771,8 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
     have hflag0 : diskFlag res = 0 := by
       cases res <;> simp [diskFlag] at hcond ⊢
     have hnflat_cand : ¬ W_cand_del.IsFlat := hFT1.2.2.2.2.2.mp hflag0
-    have hv1_rem_orig : v1 + rem1 ≤ curOut + rem := by omega
-    have hrem1_orig : rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem1 := by omega
+    have hv1_rem_orig : v1 + rem1 ≤ curOut + rem := by wr_omega
+    have hrem1_orig : rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem1 := by wr_omega
     have hstay_imp : flatCnt = flatCnt →
         ([] : List FlatRendSlot) = [] ∧ outTbl = outTbl ∧
         rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem1 ∧
@@ -785,7 +787,7 @@ theorem claim13AFlatTestAndEmit_meets {w C_disk : ℕ} {prog : Program}
       v1 rem1 ([] : List FlatRendSlot) M_sub M_per M_in
       [(candSubwall W a).corner 0, (candSubwall W a).corner 1,
        (candSubwall W a).corner 2, (candSubwall W a).corner 3] outTbl
-      ⟨rfl, Or.inl rfl, hv1_rem_orig, hMS, hMP, hMI, rfl, hOT, hstay_imp, fun h => by omega⟩ ?_
+      ⟨rfl, Or.inl rfl, hv1_rem_orig, hMS, hMP, hMI, rfl, hOT, hstay_imp, fun h => by wr_omega⟩ ?_
     simp only [flatRenditionsAssn, mul_one, List.prod_cons, List.prod_nil]
     sep_entail
 
@@ -1017,7 +1019,7 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
   have hesc_m_z : (escapeBfsCost G_off.n G_off.m : ℤ) ≤ (escapeBfsCost G.n G.m : ℤ) := by
     change (escapeBfsCost G.n G_off.m : ℤ) ≤ (escapeBfsCost G.n G.m : ℤ)
     unfold escapeBfsCost; push_cast; have : (G_off.m : ℤ) ≤ (G.m : ℤ) := by exact_mod_cast hGoff_m
-    linarith
+    wr_linarith
   have htot := step_cost_split_int C_disk G.n G.m
   have hnn1 : (0 : ℤ) ≤ (markSubwallMasksCost G.n G.m : ℤ) := Nat.cast_nonneg _
   have hnn2 : (0 : ℤ) ≤ (masksDisjointCost G.n : ℤ) := Nat.cast_nonneg _
@@ -1028,18 +1030,18 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
   have hj0_le : claim13AJ0 p h + 2 * (2 * h + 3) ≤ 2 * Q := claim13AJ0_add_le p h
   have hpar_cand := claim13AR0_j0_parity p h a.1
   have hnc_cand := candSubwall_nc (h := h) a.2
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
-  have h2h3_w : h + h + 3 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have h2h3_w : h + h + 3 < 2 ^ w := by wr_omega
   have ha1_w : a.1 + 1 < 2 ^ w := by
     have h1 : a.1 + 1 ≤ claim13AT p := a.2
     have h2 : claim13AT p < 2 ^ w := ht_w
-    have h3 : (a.1 + 1) * claim13AStep p h ≤ Q := by unfold claim13AR0 at hr0_le; omega
-    have h4 : 1 ≤ claim13AStep p h := by unfold claim13AStep; omega
+    have h3 : (a.1 + 1) * claim13AStep p h ≤ Q := by unfold claim13AR0 at hr0_le; wr_omega
+    have h4 : 1 ≤ claim13AStep p h := by unfold claim13AStep; wr_omega
     have h5 : a.1 + 1 ≤ (a.1 + 1) * claim13AStep p h := Nat.le_mul_of_pos_right _ h4
-    omega
+    wr_omega
   have hr0_w : (a.1 + 1) * step_v < 2 ^ w := by
-    rw [hstep_eq]; change claim13AR0 p h a.1 < 2 ^ w; omega
+    rw [hstep_eq]; change claim13AR0 p h a.1 < 2 ^ w; wr_omega
   have hmark_Z : markSet mz = (Z : Set ℕ) := by
     ext v; simp only [markSet, Set.mem_ofPred_eq, hmzLen, Finset.mem_coe]
     constructor
@@ -1055,34 +1057,34 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
   · -- Branch `flatCnt < p * p`
     have hrem2 : 2 * flatTestCoreBudgetNM C_disk G.n G.m ≤ rem := hrem_ge hcond
     sep_step -- hp := h + h + 3
-    have hhp_eq : h + h + 3 = 2 * h + 3 := by omega
+    have hhp_eq : h + h + 3 = 2 * h + 3 := by wr_omega
     sep_step -- r0 := (aIdx + 1) * step
     have hr0_eq : (a.1 + 1) * claim13AStep p h = claim13AR0 p h a.1 := rfl
     rw [hhp_eq] at hhp; subst hhp
     rw [hr0_eq] at hr0; subst hr0
     sep_step from (⟨G, Q, W, 2 * h + 3, claim13AR0 p h a.1, claim13AJ0 p h, M_sub, M_per, M_in⟩ : MarkSubwallArg)
-    set M_sub1 := subwallSubMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
-    set M_per1 := subwallPerMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
-    set M_in1 := subwallInMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
+    wr_set M_sub1 := subwallSubMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
+    wr_set M_per1 := subwallPerMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
+    wr_set M_in1 := subwallInMask W (2 * h + 3) (claim13AR0 p h a.1) (claim13AJ0 p h)
     have hMS1_len : M_sub1.length = G.n := length_subwallSubMask W _ _ _
     have hMP1_len : M_per1.length = G.n := length_subwallPerMask W _ _ _
     have hMI1_len : M_in1.length = G.n := length_subwallInMask W _ _ _
     have hMS1_set : markSet M_sub1 = (candSubwall W a).verts :=
-      markSet_subwallSubMask W (by omega) hpar_cand hr0_le hj0_le hnc_cand
+      markSet_subwallSubMask W (by wr_omega) hpar_cand hr0_le hj0_le hnc_cand
     have hMP1_set : markSet M_per1 = (candSubwall W a).perimeterVerts :=
-      markSet_subwallPerMask W (by omega) hpar_cand hr0_le hj0_le hnc_cand
+      markSet_subwallPerMask W (by wr_omega) hpar_cand hr0_le hj0_le hnc_cand
     have hMI1_set : markSet M_in1 = (candSubwall W a).insideVerts :=
-      markSet_subwallInMask W (by omega) hpar_cand hr0_le hj0_le hnc_cand
+      markSet_subwallInMask W (by wr_omega) hpar_cand hr0_le hj0_le hnc_cand
     sep_step from (G.n, M_sub1, mz) with _ hdisj01 hdisj_iff -- disj := disjP(n, mSub, mz)
     sep_step -- if disj
     · -- `disj = 1`: `Disjoint (candSubwall W a).verts Z`!
-      have hdisj1 : disj = 1 := by omega
+      have hdisj1 : disj = 1 := by wr_omega
       have hdz_cand : Disjoint (candSubwall W a).verts (Z : Set ℕ) := by
         rw [← hMS1_set, ← hmark_Z]; exact hdisj_iff.mp hdisj1
       sep_apply Assn.list_le_block hMT
       sep_step from G.n -- zeroP(mTgt, n)
       sep_step from (G.n, M_W, M_sub1) -- diffP(n, mW, mSub, mTgt)
-      set M_tgt1 := diffMaskPrefix G.n M_W M_sub1 G.n
+      wr_set M_tgt1 := diffMaskPrefix G.n M_W M_sub1 G.n
       have hMT1_len : M_tgt1.length = G.n := length_diffMaskPrefix G.n M_W M_sub1 G.n
       have hMT1_set : markSet M_tgt1 = V(H_drawn.graph) \ V((H_sub a).graph) := by
         rw [markSet_diffMaskPrefix G.n M_W M_sub1 hWlen hMS1_len, hWset, hMS1_set, (hmatch a).1]
@@ -1099,18 +1101,28 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
       have hadj_off_eq : Assn.adj pt.oOff pt.bOff G.n (incNbrList G_off) =
           Assn.adj pt.oOff pt.bOff G_off.n (incNbrList G_off) := rfl
       sep_apply hadj_off_eq
+      have hMI1_off : M_in1.length = G_off.n := hMI1_len
+      have hMT1_off : M_tgt1.length = G_off.n := hMT1_len
+      have hW_off : M_W.length = G_off.n := hWlen
+      have hoOff_off : pt.oOff + G_off.n + 1 < 2 ^ w := hoOff
+      have hbOff_off : pt.bOff + start (incNbrList G_off) G_off.n < 2 ^ w := hbOff
+      have hmIn_off : pt.mIn + G_off.n < 2 ^ w := hmIn
+      have hmTgt_off : pt.mTgt + G_off.n < 2 ^ w := hmTgt
+      have hmW_off : pt.mW + G_off.n < 2 ^ w := hmW
+      have hwork_off : pt.work + G_off.n + G_off.n < 2 ^ w := hwork
+      have hpPath_off : pt.pPath + G_off.n < 2 ^ w := hpPath
       sep_step from (G_off, M_in1, M_tgt1, M_W) with hesc_eq hesc_le hesc_0 hesc_pos -- escLen := escBfsP(...)
       sep_apply hadj_off_eq.symm
       sep_apply (show Assn.block pt.work (G_off.n + G_off.n) = Assn.block pt.work (G.n + G.n) from rfl)
       have hPB_len : (padList G_off.n vs).length = G.n := by
-        simp only [padList, List.length_append, List.length_replicate]; change vs.length + (G.n - vs.length) = G.n; omega
+        simp only [padList, List.length_append, List.length_replicate]; change vs.length + (G.n - vs.length) = G.n; wr_omega
       sep_step -- if escLen
       · -- `escLen ≠ 0`: non-dividing! Not good!
         have hnotDiv : ¬ GM13.IsDividingSubwall
             (GM09.subgraphUnion (G.toGMGraph hG)
               ((G.toGMGraph hG).induce (V(G.toGMGraph hG) \ (Z : Set ℕ))) H_drawn.graph)
             H_drawn.toWall (H_sub a) := by
-          have hex := hesc_pos (by omega)
+          have hex := hesc_pos (by wr_omega)
           have hnd := escapeBfs_nonDividing_of_some hG hHG (hsub a).1
             hsub_V hWE (fun v hv => hZ_iff v hv)
             (hMI1_gm ▸ hMT1_set ▸ hWset ▸ hex)
@@ -1131,10 +1143,9 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
         refine flatScanStep_post_le (d := ⟨G, hG, p, h, hh, W, H_drawn, H_sub, we, mz, Z, M_W⟩)
           curOut rem slots M_sub1 M_per1 M_in1 M_tgt1 (padList G_off.n vs) corBuf outTbl
           ⟨rfl, hfc_le, Or.inl rfl, le_rfl, hMS1_len, hMP1_len, hMI1_len,
-            hMT1_len, hPB_len, hCor, hOT, hstay, fun h => by omega⟩ ?_
+            hMT1_len, hPB_len, hCor, hOT, hstay, fun h => by wr_omega⟩ ?_
         simp only [List.prod_cons, List.prod_nil, mul_one]
         sep_entail
-        push_cast; linarith only [htot, hesc_m_z, hnn4]
       · -- `escLen = 0`: dividing AND disjoint from `Z`! Call `testAndEmitP`!
         have hdiv_cand : GM13.IsDividingSubwall
             (GM09.subgraphUnion (G.toGMGraph hG)
@@ -1149,7 +1160,7 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
           with hfc_or hcur_rem hMS2 hMP2 hMI2 hCor2 hOT2 hstay_te hinc_te
         dsimp only [d0] at hfc_or hcur_rem hMS2 hMP2 hMI2 hCor2 hOT2 hstay_te hinc_te
         sep_apply flatRenditionsAssn_append_list (deleteVertsGraph G Z) slots newSlots
-        have hfc2_le : fc2 ≤ p * p := by omega
+        have hfc2_le : fc2 ≤ p * p := by wr_omega
         have hstay_imp : fc2 = flatCnt →
             slots ++ newSlots = slots ∧ outTbl' = outTbl ∧
             rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem' ∧
@@ -1179,12 +1190,11 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
         simp only [List.prod_cons, List.prod_nil, mul_one]
         dsimp only [d0]
         sep_entail
-        push_cast; linarith only [htot, hesc_m_z]
     · -- `disj = 0`: hits `Z`! Not good!
       have hnotDisj : ¬ Disjoint (candSubwall W a).verts (Z : Set ℕ) := by
         intro hd
         have : disj = 1 := hdisj_iff.mpr (by rwa [hMS1_set, hmark_Z])
-        omega
+        wr_omega
       have hnotGood : ¬ IsGoodCand hG W H_drawn H_sub Z a := fun ⟨_, hd, _⟩ => hnotDisj hd
       have hstay_imp : flatCnt = flatCnt → slots = slots ∧ outTbl = outTbl ∧
           rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem ∧
@@ -1198,14 +1208,14 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
       refine flatScanStep_post_le (d := ⟨G, hG, p, h, hh, W, H_drawn, H_sub, we, mz, Z, M_W⟩)
         curOut rem slots M_sub1 M_per1 M_in1 M_tgt pathBuf corBuf outTbl
         ⟨rfl, hfc_le, Or.inl rfl, le_rfl, hMS1_len, hMP1_len, hMI1_len,
-          hMT, hPB, hCor, hOT, hstay_imp, fun h => by omega⟩ ?_
+          hMT, hPB, hCor, hOT, hstay_imp, fun h => by wr_omega⟩ ?_
       simp only [List.prod_cons, List.prod_nil, mul_one]
       sep_entail
   · -- Branch `flatCnt = p * p`: already collected `p ^ 2` flat subwalls, skip!
     have hstay_imp : flatCnt = flatCnt → slots = slots ∧ outTbl = outTbl ∧
         rem - flatTestCoreBudgetNM C_disk G.n G.m ≤ rem ∧
         (flatCnt < p * p → ¬ IsGoodCand hG W H_drawn H_sub Z a) :=
-      fun _ => ⟨rfl, rfl, Nat.sub_le _ _, fun h => by omega⟩
+      fun _ => ⟨rfl, rfl, Nat.sub_le _ _, fun h => by wr_omega⟩
     clear hD_full hFit_full hsub hdist hmatch hfig hHG hWE hZ_iff hZ_lt hWset
       hzero hmark hdiff hdisj hesc htae
     rw [hQ_hide.1]; clear hQ_hide
@@ -1214,7 +1224,7 @@ theorem claim13AFlatScanStep_meets {w C_disk : ℕ} {prog : Program}
     refine flatScanStep_post_le (d := ⟨G, hG, p, h, hh, W, H_drawn, H_sub, we, mz, Z, M_W⟩)
       curOut rem slots M_sub M_per M_in M_tgt pathBuf corBuf outTbl
       ⟨rfl, hfc_le, Or.inl rfl, le_rfl, hMS, hMP, hMI,
-        hMT, hPB, hCor, hOT, hstay_imp, fun h => by omega⟩ ?_
+        hMT, hPB, hCor, hOT, hstay_imp, fun h => by wr_omega⟩ ?_
     simp only [List.prod_cons, List.prod_nil, mul_one]
     sep_entail
 
@@ -1322,32 +1332,32 @@ private lemma outTbl_extend_valid {p h flatCnt : ℕ}
   rcases hvalid with ⟨hlen, hinv⟩
   refine ⟨by simp [hlen], fun i hi_s => ?_⟩
   rcases Nat.lt_succ_iff_lt_or_eq.mp i.2 with hi | hi
-  · have hget_s : (slots ++ [s])[i.1]'hi_s = slots[i.1]'(by omega) :=
-      List.getElem_append_left (by omega)
+  · have hget_s : (slots ++ [s])[i.1]'hi_s = slots[i.1]'(by wr_omega) :=
+      List.getElem_append_left (by wr_omega)
     have hsel_i : sel' i = sel ⟨i.1, hi⟩ := by simp [sel', hi]
-    have hi_inv := hinv ⟨i.1, hi⟩ (by omega)
+    have hi_inv := hinv ⟨i.1, hi⟩ (by wr_omega)
     dsimp only at hi_inv ⊢
     rw [hget_s, hsel_i]
     refine ⟨hi_inv.1, ?_, ?_, ?_, ?_⟩ <;>
     · simp only [outTbl']
-      rw [getD_set_ne (by omega), getD_set_ne (by omega), getD_set_ne (by omega), getD_set_ne (by omega)]
+      rw [getD_set_ne (by wr_omega), getD_set_ne (by wr_omega), getD_set_ne (by wr_omega), getD_set_ne (by wr_omega)]
       first | exact hi_inv.2.1 | exact hi_inv.2.2.1 | exact hi_inv.2.2.2.1 | exact hi_inv.2.2.2.2
   · have hget_s : (slots ++ [s])[i.1]'hi_s = s := by
-      have : i.1 = slots.length := by omega
+      have : i.1 = slots.length := by wr_omega
       simp [this]
-    have hsel_i : sel' i = a := by simp [sel', show ¬ i.1 < flatCnt by omega]
+    have hsel_i : sel' i = a := by simp [sel', show ¬ i.1 < flatCnt by wr_omega]
     dsimp only
     rw [hget_s, hsel_i]
     refine ⟨hs_idx, ?_, ?_, ?_, ?_⟩
     · simp only [outTbl']
-      rw [getD_set_ne (by omega), getD_set_ne (by omega), getD_set_ne (by omega), hi,
-        getD_set_self (by omega)]
+      rw [getD_set_ne (by wr_omega), getD_set_ne (by wr_omega), getD_set_ne (by wr_omega), hi,
+        getD_set_self (by wr_omega)]
     · simp only [outTbl']
-      rw [getD_set_ne (by omega), getD_set_ne (by omega), hi, getD_set_self (by simp; omega)]
+      rw [getD_set_ne (by wr_omega), getD_set_ne (by wr_omega), hi, getD_set_self (by simp; wr_omega)]
     · simp only [outTbl']
-      rw [getD_set_ne (by omega), hi, getD_set_self (by simp; omega)]
+      rw [getD_set_ne (by wr_omega), hi, getD_set_self (by simp; wr_omega)]
     · simp only [outTbl']
-      rw [hi, getD_set_self (by simp; omega)]
+      rw [hi, getD_set_self (by simp; wr_omega)]
 
 set_option maxHeartbeats 800000 in
 theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
@@ -1370,7 +1380,7 @@ theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
   obtain ⟨stepC_v, hstepC_v⟩ : ∃ x : ℕ, x = claim13AFlatScanStepCost C_disk G.n G.m := ⟨_, rfl⟩
   have hFit_st : pt.stateBuf + 1 < 2 ^ w := hFit.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hFit_hw4 : 4 < 2 ^ w := hFit.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have hcur0_w : outArena < 2 ^ w := by omega
+  have hcur0_w : outArena < 2 ^ w := by wr_omega
   -- Introduce `flatRenditionsAssn G_del []` for the loop invariant
   have hrend_intro : Assn.free outArena (arenaSize + remTail) =
       flatRenditionsAssn G_del [] * Assn.free outArena (arenaSize + remTail) := by
@@ -1429,49 +1439,49 @@ theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
     have hcur_le_a : curO_a + remC_a ≤ outArena + arenaSize + remTail := hinv_2
     have hrem_ge_a : ((t_v - a) + (p * p - fc_a)) * B + remTail ≤ remC_a := hinv_3
     have hrem2_a : fc_a < p * p → 2 * B ≤ remC_a := fun hlt => by
-      have h1 : 2 ≤ (t_v - a) + (p * p - fc_a) := by omega
+      have h1 : 2 ≤ (t_v - a) + (p * p - fc_a) := by wr_omega
       have h2 : 2 * B ≤ ((t_v - a) + (p * p - fc_a)) * B := Nat.mul_le_mul_right B h1
-      omega
-    have hcur_w_a : curO_a + remC_a < 2 ^ w := by dsimp only [arenaSize, B] at hcur_le_a; omega
+      wr_omega
+    have hcur_w_a : curO_a + remC_a < 2 ^ w := by dsimp only [arenaSize, B] at hcur_le_a; wr_omega
     have hstep_drop : (t_v - a) * (stepC_v + 65) =
         (t_v - (a + 1)) * (stepC_v + 65) + (stepC_v + 65) := by
-      rw [show t_v - a = t_v - (a + 1) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show t_v - a = t_v - (a + 1) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     have hcred_z : (((t_v - a) * (stepC_v + 65) : ℕ) : ℤ) =
         (((t_v - (a + 1)) * (stepC_v + 65) : ℕ) : ℤ) + (stepC_v : ℤ) + 65 := by
       have h1 := congrArg (Int.ofNat) hstep_drop
       simp only [Int.ofNat_eq_natCast, Nat.cast_add] at h1
-      omega
+      wr_omega
     have hstepC_z : (claim13AFlatScanStepCost C_disk G.n G.m : ℤ) = (stepC_v : ℤ) := by
       exact_mod_cast hstepC_v.symm
-    let aFin : Fin (claim13AT p) := ⟨a, by omega⟩
+    let aFin : Fin (claim13AT p) := ⟨a, by wr_omega⟩
     sep_step from ⟨d0, pt, aFin, fc_a, curO_a, remC_a, step_v, j0_v,
         ms_a, mp_a, mi_a, mt_a, pb_a, cb_a, oT_a, sls_a⟩
     · -- Goal 1: credit bound
       dsimp only [d0]
       rw [Nat.cast_add, Nat.cast_add]
-      linarith only [hcred_z, hstepC_z]
+      wr_linarith only [hcred_z, hstepC_z]
     · -- Goal 2: `rem'` lower bound
       dsimp only [d0] at h_2 h_11 h_12
       rcases h_2 with hsame | hsucc
       · obtain ⟨_, _, hrem'_ge, _⟩ := h_11 hsame
         have h1 : ((t_v - a) + (p * p - fc_a)) * B =
             ((t_v - (a + 1)) + (p * p - fc_a)) * B + B := by
-          rw [show (t_v - a) + (p * p - fc_a) = ((t_v - (a + 1)) + (p * p - fc_a)) + 1 by omega,
+          rw [show (t_v - a) + (p * p - fc_a) = ((t_v - (a + 1)) + (p * p - fc_a)) + 1 by wr_omega,
             Nat.add_mul, Nat.one_mul]
-        rw [hsame]; omega
+        rw [hsame]; wr_omega
       · obtain ⟨hfc_lt, _, hrem'_ge, _⟩ := h_12 hsucc
         have h1 : ((t_v - a) + (p * p - fc_a)) * B =
             ((t_v - (a + 1)) + (p * p - (fc_a + 1))) * B + 2 * B := by
-          rw [show (t_v - a) + (p * p - fc_a) = ((t_v - (a + 1)) + (p * p - (fc_a + 1))) + 2 by omega,
+          rw [show (t_v - a) + (p * p - fc_a) = ((t_v - (a + 1)) + (p * p - (fc_a + 1))) + 2 by wr_omega,
             Nat.add_mul]
-        rw [hsucc]; omega
+        rw [hsucc]; wr_omega
     · -- Goal 3: `∃ sel, ...` invariant
       rcases hinv_11 with ⟨sel, hsel_mono, hsel_lt, hsel_good, hOT_val, hsl_val, hcomp⟩
       dsimp only [d0] at h_2 h_11 h_12
       rcases h_2 with hsame | hsucc
       · obtain ⟨hsls_eq, hoT_eq, _, hnotGood⟩ := h_11 hsame
         subst flatCnt; rw [hsls_eq, hoT_eq]
-        refine ⟨sel, hsel_mono, fun i => by have := hsel_lt i; omega, hsel_good, hOT_val, hsl_val, ?_⟩
+        refine ⟨sel, hsel_mono, fun i => by have := hsel_lt i; wr_omega, hsel_good, hOT_val, hsl_val, ?_⟩
         intro hfc_lt b hb_lt hb_good
         rcases Nat.lt_succ_iff_lt_or_eq.mp hb_lt with hb_old | hb_eq
         · exact hcomp hfc_lt b hb_old hb_good
@@ -1485,16 +1495,16 @@ theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
           intro i j hij
           dsimp only [sel']
           by_cases hj : j.1 < fc_a
-          · have hi : i.1 < fc_a := by omega
+          · have hi : i.1 < fc_a := by wr_omega
             simp only [hi, hj, ↓reduceDIte]
             exact hsel_mono (show (⟨i.1, hi⟩ : Fin fc_a) < ⟨j.1, hj⟩ from hij)
-          · have hi : i.1 < fc_a := by omega
+          · have hi : i.1 < fc_a := by wr_omega
             simp only [hi, hj, ↓reduceDIte]
             exact hsel_lt ⟨i.1, hi⟩
         have hOT_val' := outTbl_extend_valid hinv_10 hfc_lt hOT_val hval_new.1
         refine ⟨sel', hsel'_mono, ?_, ?_, hOT_val', ?_, ?_⟩
         · intro i; dsimp only [sel']; split_ifs with hi
-          · have := hsel_lt ⟨i.1, hi⟩; omega
+          · have := hsel_lt ⟨i.1, hi⟩; wr_omega
           · exact Nat.lt_succ_self a
         · intro i; dsimp only [sel']; split_ifs with hi
           · exact hsel_good ⟨i.1, hi⟩
@@ -1503,26 +1513,26 @@ theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
           rcases Nat.lt_succ_iff_lt_or_eq.mp i.2 with hi | hi
           · have hsel_i : sel' i = sel ⟨i.1, hi⟩ := by simp [sel', hi]
             have hget_s : (sls_a ++ [sNew])[i.1]'hi_s =
-                sls_a[i.1]'(by have := hOT_val.1; omega) := List.getElem_append_left (by have := hOT_val.1; omega)
-            rw [hsel_i, hget_s]; exact hsl_val ⟨i.1, hi⟩ (by have := hOT_val.1; omega)
-          · have hsel_i : sel' i = aFin := by simp [sel', show ¬ i.1 < fc_a by omega]
+                sls_a[i.1]'(by have := hOT_val.1; wr_omega) := List.getElem_append_left (by have := hOT_val.1; wr_omega)
+            rw [hsel_i, hget_s]; exact hsl_val ⟨i.1, hi⟩ (by have := hOT_val.1; wr_omega)
+          · have hsel_i : sel' i = aFin := by simp [sel', show ¬ i.1 < fc_a by wr_omega]
             have hget_s : (sls_a ++ [sNew])[i.1]'hi_s = sNew := by
-              have : i.1 = sls_a.length := by have := hOT_val.1; omega
+              have : i.1 = sls_a.length := by have := hOT_val.1; wr_omega
               simp [this]
             rw [hsel_i, hget_s]; exact ⟨hdz_i, hval_new⟩
         · intro hfc1_lt b hb_lt hb_good
           rcases Nat.lt_succ_iff_lt_or_eq.mp hb_lt with hb_old | hb_eq
           · obtain ⟨i, hi_eq⟩ := hcomp hfc_lt b hb_old hb_good
-            exact ⟨⟨i.1, by omega⟩, by simp [sel', i.2, hi_eq]⟩
+            exact ⟨⟨i.1, by wr_omega⟩, by simp [sel', i.2, hi_eq]⟩
           · exact ⟨⟨fc_a, Nat.lt_succ_self fc_a⟩, by simp [sel']; exact (Fin.ext hb_eq).symm⟩
   · -- Loop exit (`a = t_v`)
     rcases hinv_11 with ⟨sel, hsel_mono, hsel_lt, hsel_good, hOT_val, hsl_val, hcomp⟩
-    have hrem_tail_le : remTail ≤ remC_a := by omega
-    have hvEnd_le : curO_a ≤ outArena + arenaSize := by omega
+    have hrem_tail_le : remTail ≤ remC_a := by wr_omega
+    have hvEnd_le : curO_a ≤ outArena + arenaSize := by wr_omega
     -- Split `Assn.free curO_a remC_a` into `Assn.free curO_a remTail` + tail (dropped to `gc`)
     have hsplit_end : Assn.free curO_a remC_a =
         Assn.free curO_a remTail * Assn.free (curO_a + remTail) (remC_a - remTail) := by
-      rw [← free_split_eq]; congr 1; omega
+      rw [← free_split_eq]; congr 1; wr_omega
     sep_apply hsplit_end
     have hex_post :
         ∃ sel : Fin fc_a → Fin (claim13AT p),
@@ -1540,10 +1550,10 @@ theorem claim13AFlatScan_meets {w C_disk : ℕ} {prog : Program} {f stepP : ℕ}
   · -- Initial budget & invariant
     have hmul : t_v * (stepC_v + 65) + t_v * 9 ≤ t_v * (stepC_v + 80) := by
       have : t_v * (stepC_v + 65) + t_v * 9 = t_v * (stepC_v + 74) := by ring
-      rw [this]; exact Nat.mul_le_mul_left t_v (by omega)
-    unfold claim13AFlatScanCost; rw [← hstepC_v]; simp only [Nat.sub_zero]; omega
+      rw [this]; exact Nat.mul_le_mul_left t_v (by wr_omega)
+    unfold claim13AFlatScanCost; rw [← hstepC_v]; simp only [Nat.sub_zero]; wr_omega
   · refine ⟨fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i,
       fun i => Fin.elim0 i, ⟨rfl, fun i _ => Fin.elim0 i⟩, fun i _ => Fin.elim0 i,
-      fun _ _ hb _ => by omega⟩
+      fun _ _ hb _ => by wr_omega⟩
 
 end MinorDecomp.Wall

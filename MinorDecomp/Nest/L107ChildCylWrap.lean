@@ -99,7 +99,7 @@ noncomputable def l107ChildCylWordsSpec (w : ℕ) : Spec L107CylCoreInput where
     let cylEnc := encodeCylinder s.T s.hR s.arcChoice s.hN s.P
     let nG := s.nG s.o
     let space := l107ChildCylCoreSpace s.n cylEnc.length B.words.length nG
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
@@ -109,7 +109,7 @@ noncomputable def l107ChildCylWordsSpec (w : ℕ) : Spec L107CylCoreInput where
       ⟨B.l107PeelCtrPorts s.m hm, V_ctr, E_ctr, (B.l107PeelCenterF s.m hm).1⟩
       (B.l107PeelOrdCells s.m hm) (B.l107PeelIsInt s.m hm) (B.l107PeelOrdCells_face_lt s.m hm)
     ⨆ (cylP : ℕ) (gapP : ℕ) (drP : ℕ) (regVP : ℕ) (regEP : ℕ) (z2P : ℕ) (sideP : ℕ) (hp : ℕ)
-      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; omega)
+      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
         V_ctr E_ctr (s.d.rev s.o) vList eList M_tr),
       let out := encodeCylinder chData.ch.T_c chData.ch.hR_c (fun _ => false)
         chData.ch.hN_c (s.d.childRay s.hP s.hmq chData.ch)
@@ -150,7 +150,7 @@ private noncomputable def l107ChildCylWordsPiecesSpec (w : ℕ) : Spec L107CylCo
     let cylEnc := encodeCylinder s.T s.hR s.arcChoice s.hN s.P
     let nG := s.nG s.o
     let space := l107ChildCylCoreSpace s.n cylEnc.length B.words.length nG
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
@@ -163,7 +163,7 @@ private noncomputable def l107ChildCylWordsPiecesSpec (w : ℕ) : Spec L107CylCo
     let F := s.κ.families
     let ps := partStart s.d.parts
     ⨆ (cylP : ℕ) (gapP : ℕ) (drP : ℕ) (regVP : ℕ) (regEP : ℕ) (z2P : ℕ) (sideP : ℕ) (hp : ℕ)
-      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; omega)
+      (chData : B.L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
         V_ctr E_ctr (s.d.rev s.o) vList eList M_tr),
       let out := encodeCylinder chData.ch.T_c chData.ch.hR_c (fun _ => false)
         chData.ch.hN_c (s.d.childRay s.hP s.hmq chData.ch)
@@ -208,7 +208,7 @@ private theorem words_len (s : L107CylCoreInput) :
 
 private theorem idx_lt (s : L107CylCoreInput) {i : ℕ}
     (hi : i ≤ l107wRevIdx s.n s.κ.openings s.κ.families) : i < s.d.parts.length := by
-  rw [s.d.parts_length_eq]; simp only [l107wRevIdx] at hi; omega
+  rw [s.d.parts_length_eq]; simp only [l107wRevIdx] at hi; wr_omega
 
 /-- Part `i` of the drawing lies inside its words. -/
 private theorem part_fit (s : L107CylCoreInput) {i : ℕ} {l : List ℕ}
@@ -222,7 +222,7 @@ private theorem sph_len (s : L107CylCoreInput) :
       partStart s.d.parts (l107wSphIdx s.κ.openings s.κ.families s.o.1) =
       (s.d.sph s.o).words.length := by
   obtain ⟨-, -, h3, h4, h5⟩ := BandSphereData.idx_order (n := s.n) s.κ s.o
-  rw [encParts_partStart_sub _ (idx_lt s (by omega)), ← s.d.parts_getD_sph s.o]
+  rw [encParts_partStart_sub _ (idx_lt s (by wr_omega)), ← s.d.parts_getD_sph s.o]
   rfl
 
 private theorem setMask_len (N : ℕ) (X : Set ℕ) : (setMask N X).length = N := by
@@ -239,14 +239,14 @@ private theorem fits (s : L107CylCoreInput) :
       s.d.words.length := by
   have ho := s.o.2
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
-  · have := part_fit s (by simp only [l107wRevIdx]; omega) (s.d.parts_getD_cut s.o)
+  · have := part_fit s (by simp only [l107wRevIdx]; wr_omega) (s.d.parts_getD_cut s.o)
     rw [List.length_ofFn] at this; exact this
-  · have := part_fit s (by simp only [l107wRevIdx]; omega) (s.d.parts_getD_join s.o)
+  · have := part_fit s (by simp only [l107wRevIdx]; wr_omega) (s.d.parts_getD_join s.o)
     rw [List.length_ofFn] at this; exact this
-  · exact part_fit s (by simp only [l107wRevIdx, l107wSphIdx]; omega) (s.d.parts_getD_sph s.o)
-  · have := part_fit s (by simp only [l107wRevIdx]; omega) (s.d.parts_getD_coreV s.o)
+  · exact part_fit s (by simp only [l107wRevIdx, l107wSphIdx]; wr_omega) (s.d.parts_getD_sph s.o)
+  · have := part_fit s (by simp only [l107wRevIdx]; wr_omega) (s.d.parts_getD_coreV s.o)
     rw [setMask_len] at this; exact this
-  · have := part_fit s (by simp only [l107wRevIdx]; omega) (s.d.parts_getD_coreE s.o)
+  · have := part_fit s (by simp only [l107wRevIdx]; wr_omega) (s.d.parts_getD_coreE s.o)
     rw [setMask_len] at this; exact this
 
 -- The proof below never unfolds these definitions. Lean would try to unfold them when it
@@ -270,14 +270,14 @@ private theorem l107ChildCylWords_meets_pieces {w : ℕ} {p : Program} {fn core 
   have hsl := sph_len s
   obtain ⟨f1, f2, f3, f4, f5⟩ := fits s
   have hrl : (List.ofFn fun o => (s.d.rev o).toNat).length = s.κ.openings := List.length_ofFn
-  have hkn : 3 * s.n + 2 ≤ s.κ.openings * (3 * s.n + 2) := Nat.le_mul_of_pos_left _ (by omega)
-  have hpw : s.d.parts.length ≤ s.d.words.length := by rw [hWl]; unfold partStart; omega
+  have hkn : 3 * s.n + 2 ≤ s.κ.openings * (3 * s.n + 2) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hpw : s.d.parts.length ≤ s.d.words.length := by rw [hWl]; unfold partStart; wr_omega
   have hmono := fun a b (h : a ≤ b) => l107w_partStart_mono s.d.parts h
   have hA : partStart s.d.parts (l107wCutIdx s.o.1) ≤ s.d.words.length := by
-    rw [hWl]; exact hmono _ _ (by simp only [l107wCutIdx]; omega)
+    rw [hWl]; exact hmono _ _ (by simp only [l107wCutIdx]; wr_omega)
   have hAlen := wordSeg_length (W := s.d.words) (Nat.zero_le _) hA
   have hAge : s.d.parts.length + 2 ≤ partStart s.d.parts (l107wCutIdx s.o.1) := by
-    unfold partStart; omega
+    unfold partStart; wr_omega
   sep_apply (s.d.words_split drP s.o)
   -- The indices of the six parts.
   iterate 7 sep_step
@@ -285,32 +285,32 @@ private theorem l107ChildCylWords_meets_pieces {w : ℕ} {p : Program} {fn core 
   -- The starts of the six parts, read in the header.
   sep_step
   obtain rfl : aCut = partStart s.d.parts (l107wCutIdx s.o.1) := by
-    rw [haCut]; exact hdr_get hA (by simp only [l107wCutIdx]; omega)
-      (by simp only [l107wCutIdx]; omega) _
+    rw [haCut]; exact hdr_get hA (by simp only [l107wCutIdx]; wr_omega)
+      (by simp only [l107wCutIdx]; wr_omega) _
   sep_step
   obtain rfl : aJoin = partStart s.d.parts (l107wJoinIdx s.κ.openings s.o.1) := by
-    rw [haJoin]; exact hdr_get hA (by simp only [l107wJoinIdx]; omega)
-      (by simp only [l107wJoinIdx]; omega) _
+    rw [haJoin]; exact hdr_get hA (by simp only [l107wJoinIdx]; wr_omega)
+      (by simp only [l107wJoinIdx]; wr_omega) _
   sep_step
   obtain rfl : aSph = partStart s.d.parts (l107wSphIdx s.κ.openings s.κ.families s.o.1) := by
-    rw [haSph]; exact hdr_get hA (by simp only [l107wSphIdx]; omega)
-      (by simp only [l107wSphIdx]; omega) _
+    rw [haSph]; exact hdr_get hA (by simp only [l107wSphIdx]; wr_omega)
+      (by simp only [l107wSphIdx]; wr_omega) _
   sep_step
   obtain rfl : bSph = partStart s.d.parts (l107wSphIdx s.κ.openings s.κ.families s.o.1 + 1) := by
-    rw [hbSph]; exact hdr_get hA (by simp only [l107wSphIdx]; omega)
-      (by simp only [l107wSphIdx]; omega) _
+    rw [hbSph]; exact hdr_get hA (by simp only [l107wSphIdx]; wr_omega)
+      (by simp only [l107wSphIdx]; wr_omega) _
   sep_step
   obtain rfl : aCV = partStart s.d.parts (l107wCoreVIdx s.n s.κ.openings s.κ.families s.o.1) := by
-    rw [haCV]; exact hdr_get hA (by simp only [l107wCoreVIdx]; omega)
-      (by simp only [l107wCoreVIdx]; omega) _
+    rw [haCV]; exact hdr_get hA (by simp only [l107wCoreVIdx]; wr_omega)
+      (by simp only [l107wCoreVIdx]; wr_omega) _
   sep_step
   obtain rfl : aCE = partStart s.d.parts (l107wCoreEIdx s.n s.κ.openings s.κ.families s.o.1) := by
-    rw [haCE]; exact hdr_get hA (by simp only [l107wCoreEIdx]; omega)
-      (by simp only [l107wCoreEIdx]; omega) _
+    rw [haCE]; exact hdr_get hA (by simp only [l107wCoreEIdx]; wr_omega)
+      (by simp only [l107wCoreEIdx]; wr_omega) _
   sep_step
   obtain rfl : aRev = partStart s.d.parts (l107wRevIdx s.n s.κ.openings s.κ.families) := by
-    rw [haRev]; exact hdr_get hA (by simp only [l107wRevIdx]; omega)
-      (by simp only [l107wRevIdx]; omega) _
+    rw [haRev]; exact hdr_get hA (by simp only [l107wRevIdx]; wr_omega)
+      (by simp only [l107wRevIdx]; wr_omega) _
   -- The word `rev` of opening `o`.
   sep_step
   simp only [List.getElem_ofFn, Fin.eta] at hrev

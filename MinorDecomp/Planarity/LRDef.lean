@@ -88,7 +88,7 @@ theorem mem_returnEdges_props (D : DfsForest G) (hG : G.IsSimple) {e b : ℕ}
     subst hb
     have hback : D.isTree b = false := Bool.eq_false_iff.mpr htree
     have hlp := (D.lowpt_back hG he hback).1
-    exact ⟨he, he, hback, by omega, D.back_height_lt hG he hback⟩
+    exact ⟨he, he, hback, by wr_omega, D.back_height_lt hG he hback⟩
   · simp at hb
 
 /-- If `D.lowpt e < D.height (D.edgeSrc e)`, then some return edge of `e` achieves `D.lowpt e`. -/
@@ -112,7 +112,7 @@ theorem exists_returnEdge_lowpt2 (D : DfsForest G) {e : ℕ}
     obtain ⟨b, hb, hbh⟩ := hmem
     have hle : D.lowpt e ≤ D.lowpt2 e := D.lowpt_le_lowpt2 e
     have hne' : D.lowpt2 e ≠ D.lowpt e := hne
-    exact ⟨b, hb, hbh, by omega⟩
+    exact ⟨b, hb, hbh, by wr_omega⟩
 
 /-- Ordering by `nestingDepth`: `nestingDepth e₁ ≤ nestingDepth e₂` implies `lowpt e₁ ≤ lowpt e₂`,
 and when `lowpt e₁ = lowpt e₂`, if `e₁` is chordal (`lowpt2 e₁ < height (src e₁)`) then so is
@@ -125,10 +125,10 @@ theorem nestingDepth_le_props (D : DfsForest G) {e₁ e₂ : ℕ}
         D.lowpt2 e₂ < D.height (D.edgeSrc e₂)) := by
   unfold nestingDepth at hnd
   split_ifs at hnd with h1 h2 h2
-  · exact ⟨by omega, fun _ _ => h2⟩
-  · exact ⟨by omega, fun heq _ => by omega⟩
-  · exact ⟨by omega, fun _ _ => h2⟩
-  · exact ⟨by omega, fun _ hc => absurd hc h1⟩
+  · exact ⟨by wr_omega, fun _ _ => h2⟩
+  · exact ⟨by wr_omega, fun heq _ => by wr_omega⟩
+  · exact ⟨by wr_omega, fun _ _ => h2⟩
+  · exact ⟨by wr_omega, fun _ hc => absurd hc h1⟩
 
 /-- If `e` is a tree edge `(u, v)` and `e'` is an outgoing edge of `v`, then every return edge of
 `e'` whose target is strictly above `u` (`height (dst b) < height u`) is a return edge of `e`. -/
@@ -164,7 +164,7 @@ theorem exists_unique_out_of_mem_returnEdges (D : DfsForest G) (hG : G.IsSimple)
     have hhv := D.tree_height_succ hG he htree
     refine ⟨e', he'_lt, he'_src, ?_⟩
     simp only [returnEdges, he'_lt, he'_tree, ↓reduceIte, Finset.mem_filter, Finset.mem_range]
-    exact ⟨hb_lt, hb_back, he'_anc, by rw [he'_src, hhv]; omega⟩
+    exact ⟨hb_lt, hb_back, he'_anc, by rw [he'_src, hhv]; wr_omega⟩
 
 end DfsForest
 

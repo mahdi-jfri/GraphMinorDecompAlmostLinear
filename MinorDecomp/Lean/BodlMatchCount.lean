@@ -55,7 +55,7 @@ lemma sum_set_one {l : List ℕ} {x : ℕ} (hx : x < l.length) (h0 : l.getD x 0 
       simp only [List.getD_cons_succ] at h0
       simp only [List.set_cons_succ, List.sum_cons]
       rw [ih (by simpa using hx) h0]
-      omega
+      wr_omega
 
 /-- The places with a nonzero entry are at most the sum of the entries. -/
 lemma length_filter_ne_zero_le (l : List ℕ) :
@@ -75,9 +75,9 @@ lemma length_filter_ne_zero_le (l : List ℕ) :
       rw [List.filter_cons, h3]
       by_cases ha : a = 0
       · simp [ha]
-      · simp [ha]; omega
+      · simp [ha]; wr_omega
     rw [h1]
-    omega
+    wr_omega
 
 /-! ## Setting a list of places -/
 
@@ -165,7 +165,7 @@ lemma sum_set_succ {S : Finset ℕ} {A : List ℕ} {y : ℕ} (hy : y ∈ S) (hyA
     refine Finset.sum_congr rfl fun z hz => ?_
     rw [bm_getD_set_eq, ite_eq_right (fun h => (Finset.ne_of_mem_erase hz) h.1)]
   rw [this]
-  omega
+  wr_omega
 
 /-- **One incidence** keeps the invariant. -/
 lemma mkInv_step {S : List ℕ} {P : List (ℕ × ℕ)} {T k K n : ℕ} {wf mk0 : List ℕ}
@@ -179,7 +179,7 @@ lemma mkInv_step {S : List ℕ} {P : List (ℕ × ℕ)} {T k K n : ℕ} {wf mk0 
   simp only
   split_ifs with hc
   · obtain ⟨hjT, hA0, hAk, hm0⟩ := hc
-    set x := wf.getD j 0
+    wr_set x := wf.getD j 0
     have hyS : y ∈ S := by
       by_contra h; exact hA0 (hI.out y h)
     have hyA : y < st.1.length := by rw [hI.lenA]; exact hv
@@ -196,21 +196,21 @@ lemma mkInv_step {S : List ℕ} {P : List (ℕ × ℕ)} {T k K n : ℕ} {wf mk0 
       · exact hI.out y' hy'
     · rw [bm_getD_set_eq]
       split_ifs with h
-      · omega
+      · wr_omega
       · exact hI.bnd y' hy'
     · rw [sum_set_one hxn hm0, sum_set_succ (List.mem_toFinset.mpr hyS) hyA]
       have := hI.sum
-      omega
+      wr_omega
     · by_cases hyy : y' = y
       · subst hyy
         rw [bm_getD_set_eq, ite_eq_left ⟨rfl, hyA⟩]
         obtain ⟨W, hW, hWx⟩ := hI.wit y' hy'
         have hxW : x ∉ W := fun h => (hWx x h).1 hm0
         refine ⟨insert x W, ?_, fun x' hx' => ?_⟩
-        · rw [Finset.card_insert_of_notMem hxW]; omega
+        · rw [Finset.card_insert_of_notMem hxW]; wr_omega
         · rcases Finset.mem_insert.mp hx' with rfl | hx'
           · refine ⟨?_, j, List.mem_append_right _ (List.mem_singleton_self _), hjT, rfl⟩
-            rw [bm_getD_set_eq, ite_eq_left ⟨rfl, hxn⟩]; omega
+            rw [bm_getD_set_eq, ite_eq_left ⟨rfl, hxn⟩]; wr_omega
           · obtain ⟨h1, j', hj', hjT', hjx'⟩ := hWx x' hx'
             exact ⟨hmk x' h1, j', hPP _ hj', hjT', hjx'⟩
       · rw [bm_getD_set_eq, ite_eq_right (fun h => hyy h.1)]
@@ -222,7 +222,7 @@ lemma mkInv_step {S : List ℕ} {P : List (ℕ × ℕ)} {T k K n : ℕ} {wf mk0 
       · rw [List.mem_singleton] at hP
         obtain ⟨rfl, rfl⟩ := Prod.mk.inj hP
         left
-        rw [bm_getD_set_eq, ite_eq_left ⟨rfl, hxn⟩]; omega
+        rw [bm_getD_set_eq, ite_eq_left ⟨rfl, hxn⟩]; wr_omega
   · refine ⟨hI.lenA, hI.lenM, hI.out, hI.bnd, hI.sum, hI.mono,
       fun y' hy' => (hI.wit y' hy').mono hPP (fun _ h => h) le_rfl,
       fun y' j' hP hj' hy' => ?_⟩
@@ -237,8 +237,8 @@ lemma mkInv_step {S : List ℕ} {P : List (ℕ × ℕ)} {T k K n : ℕ} {wf mk0 
       · right
         have hk : k < st.1.getD y' 0 := by
           by_contra hle
-          exact hc ⟨hj', by omega, by omega, hm⟩
-        exact (hI.wit y' hy').mono hPP (fun _ h => h) (by omega)
+          exact hc ⟨hj', by wr_omega, by wr_omega, hm⟩
+        exact (hI.wit y' hy').mono hPP (fun _ h => h) (by wr_omega)
       · exact Or.inl hm
 
 lemma mkInv_fold {S : List ℕ} {T k K n : ℕ} {wf mk0 : List ℕ} (hwf : ∀ j < T, wf.getD j 0 < n)
@@ -267,7 +267,7 @@ lemma mkRow_spec {Ns : ℕ → List ℕ} {Inc : ℕ → List (ℕ × ℕ)} {T k 
     ∀ y j, (y, j) ∈ Inc u → j < T →
       (mkRow Ns Inc T k wf (List.replicate K 0, mk) u).2.getD (wf.getD j 0) 0 ≠ 0 ∨
       y ∉ Ns u ∨ MkWit (Inc u) T wf (mkRow Ns Inc T k wf (List.replicate K 0, mk) u).2 y k := by
-  set S := Ns u
+  wr_set S := Ns u
   have h1 : ∀ y, (mkSet 1 (List.replicate K 0) S).getD y 0 = if y ∈ S then 1 else 0 := by
     intro y
     rw [getD_mkSet, List.length_replicate]
@@ -279,7 +279,7 @@ lemma mkRow_spec {Ns : ℕ → List ℕ} {Inc : ℕ → List (ℕ × ℕ)} {T k 
     refine ⟨by rw [length_mkSet, List.length_replicate], hmk, fun y hy => ?_, fun y hy => ?_, ?_,
       fun _ h => h, fun y hy => ⟨∅, ?_, by simp⟩, fun y j h => by simp at h⟩
     · simp only; rw [h1, ite_eq_right hy]
-    · simp only; rw [h1, ite_eq_left hy]; omega
+    · simp only; rw [h1, ite_eq_left hy]; wr_omega
     · simp only
       rw [Finset.sum_congr rfl fun y hy => by rw [h1, ite_eq_left (List.mem_toFinset.mp hy)]]
       simp
@@ -289,7 +289,7 @@ lemma mkRow_spec {Ns : ℕ → List ℕ} {Inc : ℕ → List (ℕ × ℕ)} {T k 
   have hmid : mkRowMid Ns Inc T k wf (List.replicate K 0, mk) u =
       (Inc u).foldl (mkInc T k wf) (mkSet 1 (List.replicate K 0) S, mk) := rfl
   simp only [mkRow, hmid]
-  set st := (Inc u).foldl (mkInc T k wf) (mkSet 1 (List.replicate K 0) S, mk)
+  wr_set st := (Inc u).foldl (mkInc T k wf) (mkSet 1 (List.replicate K 0) S, mk)
   refine ⟨?_, hI.lenM, ?_, hI.mono, fun y j hyj hj => ?_⟩
   · refine List.ext_getElem (by rw [length_mkSet, hI.lenA, List.length_replicate]) fun i h1' h2' => ?_
     rw [List.getElem_replicate, ← List.getD_eq_getElem _ 0 h1', getD_mkSet]
@@ -305,7 +305,7 @@ lemma mkRow_spec {Ns : ℕ → List ℕ} {Inc : ℕ → List (ℕ × ℕ)} {T k 
     have : S.toFinset.card * (k + 1) = S.toFinset.card * k + S.toFinset.card := by ring
     have h2 : S.toFinset.card * k ≤ k * S.length := by
       rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ hc
-    omega
+    wr_omega
   · by_cases hy : y ∈ S
     · rcases hI.done y j hyj hj hy with h | h
       · exact Or.inl h
@@ -343,7 +343,7 @@ theorem mkRun_spec {Ns : ℕ → List ℕ} {Inc : ℕ → List (ℕ × ℕ)} {T 
     refine ⟨r1, r2, ?_, fun u' hu' y j hyj hj => ?_⟩
     · rw [start_succ]
       have := Nat.mul_add k (start Ns u) (Ns u).length
-      omega
+      wr_omega
     · rcases Nat.lt_succ_iff_lt_or_eq.mp hu' with hu' | rfl
       · rcases hd u' hu' y j hyj hj with h | h | h
         · exact Or.inl (r4 _ h)
@@ -380,7 +380,7 @@ lemma length_le_filter3 (l : List ℕ) (p q r : ℕ → Prop) [DecidablePred p] 
     have ih' := ih fun y hy => h y (List.mem_cons_of_mem _ hy)
     simp only [List.filter_cons, List.length_cons]
     rcases h x List.mem_cons_self with hx | hx | hx <;>
-      split_ifs <;> simp_all <;> omega
+      split_ifs <;> simp_all <;> wr_omega
 
 lemma length_filter_le_add (l : List ℕ) (p q : ℕ → Prop) [DecidablePred p] [DecidablePred q] :
     (l.filter p).length ≤ (l.filter fun x => p x ∧ q x).length + (l.filter fun x => ¬ q x).length := by
@@ -388,7 +388,7 @@ lemma length_filter_le_add (l : List ℕ) (p q : ℕ → Prop) [DecidablePred p]
   | nil => simp
   | cons x l ih =>
     simp only [List.filter_cons]
-    split_ifs <;> simp_all <;> omega
+    split_ifs <;> simp_all <;> wr_omega
 
 /-- The output of the second case: the free vertices of degree at most `4k` with no mark. -/
 def mosI (G : Graph) (vl : List ℕ) (k : ℕ) (mk : List ℕ) : List ℕ :=
@@ -405,9 +405,9 @@ lemma gsGraph_edge_tri {G : Graph} {vl : List ℕ} {k j : ℕ} (hj : j < (gsTri 
       j < (gsGraph G vl k).m ∧ ((gsTri G vl k).map Prod.snd).getD j 0 = ((gsTri G vl k)[j]'hj).2 := by
   refine ⟨?_, ?_, ?_⟩
   · simp only [gsGraph]
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by simpa using hj),
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by simpa using hj),
       List.getElem_map]
-  · simp only [gsGraph, Graph.m, List.length_append, List.length_map]; omega
+  · simp only [gsGraph, Graph.m, List.length_append, List.length_map]; wr_omega
   · rw [List.getD_eq_getElem _ _ (by simpa using hj), List.getElem_map]
 
 /-- **Lemma 5.8, the second case** (`lem:matchorsimpl`). Let the matched vertices `vl` of a
@@ -434,8 +434,8 @@ theorem mos_simplicial {G : Graph} (hG : G.IsSimple) {k : ℕ} (hk : 1 ≤ k) (h
       G.IsIkSimplicial k w ∧ (G.nbrFinset w).card ≤ 4 * k) ∧
     G.n ≤ 4 * (mosI G vl k (mosMarks G Gss vl k)).length := by
   classical
-  set Gs := gsGraph G vl k with hGs
-  set mk := mosMarks G Gss vl k with hmk
+  wr_set Gs := gsGraph G vl k with hGs
+  wr_set mk := mosMarks G Gss vl k with hmk
   have hGV := hG.1
   have hGsV : Gs.IsValid := gsGraph_valid hcov
   have hn : Gss.n = vl.length := hss.1.1
@@ -523,45 +523,45 @@ theorem mos_simplicial {G : Graph} (hG : G.IsSimple) {k : ℕ} (hk : 1 ≤ k) (h
       · exact key w a b hlow hw0 ha' hb' hab hadj h
       · exact (key w b a hlow hw0 hb' ha' hab.symm (fun h' => hadj h'.symm) h).symm
   · -- The count.
-    set marked := (List.range G.n).filter fun w => mk.getD w 0 ≠ 0
+    wr_set marked := (List.range G.n).filter fun w => mk.getD w 0 ≠ 0
     have hmarked : marked.length ≤ mk.sum := by
       have := length_filter_ne_zero_le mk
       rwa [hlen] at this
     have hst : start (incNbrList Gss) vl.length = Gss.m + Gss.m := by
       rw [← hn]; exact start_incNbrList_eq hssV
     rw [hst] at hsum
-    set P := k ^ 3 * vl.length
+    wr_set P := k ^ 3 * vl.length
     have hP1 : 64 * P < G.n := by
       have : 64 * k ^ 3 * vl.length = 64 * P := by ring
-      omega
+      wr_omega
     have hk3 : 1 ≤ k ^ 3 := Nat.one_le_pow _ _ hk
     have hP2 : vl.length ≤ P := Nat.le_mul_of_pos_left _ hk3
     have hP3 : mk.sum ≤ 8 * P := by
       have h1 : k * (Gss.m + Gss.m) ≤ k * (4 * k ^ 2 * vl.length + 4 * k ^ 2 * vl.length) :=
-        Nat.mul_le_mul_left _ (by omega)
+        Nat.mul_le_mul_left _ (by wr_omega)
       have h2 : k * (4 * k ^ 2 * vl.length + 4 * k ^ 2 * vl.length) = 8 * P := by ring
-      omega
+      wr_omega
     -- The free vertices of degree above `4k`.
-    set H := (List.range G.n).filter fun w => w ∉ vl ∧ ¬ (incNbrList G w).length ≤ 4 * k
+    wr_set H := (List.range G.n).filter fun w => w ∉ vl ∧ ¬ (incNbrList G w).length ≤ 4 * k
     have hH : (4 * k + 1) * H.length ≤ G.m + G.m := by
       have h1 : (H.map fun _ => 4 * k + 1).sum ≤ (H.map fun w => (incNbrList G w).length).sum :=
         List.sum_le_sum fun w hw => by
           have := (List.mem_filter.mp hw).2
           simp only [decide_eq_true_eq] at this
-          omega
+          wr_omega
       have h2 : (H.map fun w => (incNbrList G w).length).sum ≤
           ((List.range G.n).map fun w => (incNbrList G w).length).sum :=
         (List.Sublist.map _ List.filter_sublist).sum_le_sum fun _ _ => Nat.zero_le _
       have h3 : ((List.range G.n).map fun w => (incNbrList G w).length).sum = G.m + G.m :=
         start_incNbrList_eq hGV
       rw [List.map_const', List.sum_replicate, smul_eq_mul] at h1
-      rw [Nat.mul_comm]; omega
+      rw [Nat.mul_comm]; wr_omega
     have hH2 : 2 * H.length ≤ G.n := by
       have h1 : k * (4 * H.length) ≤ k * (2 * G.n) := by
         have := Nat.mul_le_mul_left 2 hm
-        nlinarith
-      have := Nat.le_of_mul_le_mul_left h1 (by omega)
-      omega
+        wr_nlinarith
+      have := Nat.le_of_mul_le_mul_left h1 (by wr_omega)
+      wr_omega
     have hV : ((List.range G.n).filter fun w => w ∈ vl).length ≤ vl.length := by
       refine ((List.nodup_range.filter _).subperm fun x hx => ?_).length_le
       exact of_decide_eq_true (List.mem_filter.mp hx).2
@@ -578,6 +578,6 @@ theorem mos_simplicial {G : Graph} (hG : G.IsSimple) {k : ℕ} (hk : 1 ≤ k) (h
     have h4 : ((List.range G.n).filter (gsLow G vl k)).length ≤
         (mosI G vl k mk).length + marked.length :=
       length_filter_le_add (List.range G.n) (gsLow G vl k) (fun w => mk.getD w 0 = 0)
-    omega
+    wr_omega
 
 end MinorDecomp

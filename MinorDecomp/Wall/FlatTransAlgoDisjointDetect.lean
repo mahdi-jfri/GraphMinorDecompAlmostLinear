@@ -26,7 +26,7 @@ theorem flatTerminalEdge_of_walk {G : Graph} {a b : ℕ} (p : G.adj.Walk a b)
     (hpair : FlatAvailablePair labels columns a b) :
     ∃ j < G.m, FlatAvailablePair labels columns
       (G.edges.getD j (0, 0)).1 (G.edges.getD j (0, 0)).2 := by
-  have hadj := p.adj_getVert_succ (i := 0) (by omega)
+  have hadj := p.adj_getVert_succ (i := 0) (by wr_omega)
   have hlast : p.getVert 1 = b := by simpa only [hlen] using p.getVert_length
   rw [p.getVert_zero, hlast] at hadj
   have hEdge := (mem_incNbrList_hasEdge_iff G _ _).mp (Wram.adj_iff_mem_incNbrList.mp hadj).2

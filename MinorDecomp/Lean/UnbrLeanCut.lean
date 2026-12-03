@@ -90,15 +90,15 @@ lemma al_inc_le_block (o : ℕ) {G : Graph} (hG : G.IsValid) :
         Assn.block (o + G.n + 1) (G.m + G.m) *
         Assn.block (o + G.n + 1 + (G.m + G.m)) (G.m + G.m) := by gcongr
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [show o + G.n + 1 = o + (G.n + 1) by omega, ← Assn.block_add,
-          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by omega,
+        rw [show o + G.n + 1 = o + (G.n + 1) by wr_omega, ← Assn.block_add,
+          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by wr_omega,
           ← Assn.block_add]
 
 lemma alGraph_encode_length (N : ℕ → List ℕ) (L : List ℕ) (r : ℕ) :
     (alGraph N L r).encode.length = 2 + 2 * (alEdges N L r).length := by
   simp only [Graph.encode, encPairs, List.length_cons, alGraph]
   rw [show (alEdges N L r).flatMap (fun p => [p.1, p.2]) = edgeCells (alEdges N L r) from rfl,
-    length_edgeCells]; omega
+    length_edgeCells]; wr_omega
 
 lemma al_join {a b : ℕ} (n m : ℕ) (hb : b = a + n) :
     Assn.block a n * Assn.block b m = Assn.block a (n + m) := by
@@ -127,10 +127,10 @@ lemma al_merge {h hi p1 hf M n : ℕ} {G : Graph} (hG : G.IsValid) {E Z A B V O 
         (al_inc_le_block hi hG)) (Assn.list_le_block rfl)) (Assn.list_le_block rfl))
         (Assn.list_le_block rfl)) (Assn.list_le_block rfl)) le_rfl
     _ = _ := by
-      rw [al_join _ _ rfl, al_join _ _ (by omega), al_join _ _ (by omega),
-        al_join _ _ (by omega), al_join _ _ (by omega), al_join _ _ (by omega),
-        al_join _ _ (by omega)]
-      congr 1; omega
+      rw [al_join _ _ rfl, al_join _ _ (by wr_omega), al_join _ _ (by wr_omega),
+        al_join _ _ (by wr_omega), al_join _ _ (by wr_omega), al_join _ _ (by wr_omega),
+        al_join _ _ (by wr_omega)]
+      congr 1; wr_omega
 
 lemma al_length_le {As : List ℕ} {n : ℕ} (hnd : As.Nodup) (h : ∀ i ∈ As, i < n) :
     As.length ≤ n := by
@@ -257,23 +257,23 @@ theorem alCutCost_le (x : AlCutArg) (out : List ℕ) (hG : x.G.IsValid) (hN : x.
   generalize Cl.length = r at *
   obtain ⟨K, hK⟩ : ∃ K, K = r + k + 1 := ⟨_, rfl⟩
   rw [show (r + k + 1) ^ 3 = K * (K * K) by rw [hK]; ring]
-  have hn'K : n' ≤ K := by omega
-  have hrK : r ≤ K := by omega
-  have hkkK : n' - r + 1 ≤ K := by omega
+  have hn'K : n' ≤ K := by wr_omega
+  have hrK : r ≤ K := by wr_omega
+  have hkkK : n' - r + 1 ≤ K := by wr_omega
   have h1 : r * n' ≤ K * K := Nat.mul_le_mul hrK hn'K
   have h2 : (n' - r + 1) * n' ≤ K * K := Nat.mul_le_mul hkkK hn'K
   have h3 : (n' - r + 1) * m' ≤ K * (K * K) :=
     le_trans (Nat.mul_le_mul_left _ hm) (Nat.mul_le_mul hkkK h1)
-  have h4 : K ≤ K * K := Nat.le_mul_of_pos_left K (by omega)
-  have h5 : K * K ≤ K * (K * K) := Nat.le_mul_of_pos_left _ (by omega)
+  have h4 : K ≤ K * K := Nat.le_mul_of_pos_left K (by wr_omega)
+  have h5 : K * K ≤ K * (K * K) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hdp : Flow.disjointPathsCost n' m' (n' - r + 1) ≤
       900 * ((n' - r + 1) * n') + 250 * ((n' - r + 1) * m') + 250 * (n' - r + 1) + 280 * n' +
         260 := by
     unfold Flow.disjointPathsCost
     rw [show (n' - r + 1) * (900 * n' + 250 * m' + 250) =
       900 * ((n' - r + 1) * n') + 250 * ((n' - r + 1) * m') + 250 * (n' - r + 1) by ring]
-    split_ifs <;> omega
-  omega
+    split_ifs <;> wr_omega
+  wr_omega
 
 set_option maxHeartbeats 1000000 in
 theorem alCut_meets {w : ℕ} {p : Program} {f num emit inc marks flow out clear : ℕ}
@@ -294,53 +294,53 @@ theorem alCut_meets {w : ℕ} {p : Program} {f num emit inc marks flow out clear
   have hNn : ∀ x < G.n, ∀ y ∈ N x, y < G.n := fun x hx y hy =>
     (hG.adj_lt (((hN x hx).2 y).mp hy)).2
   have hA := alNum_final hG hN hCl hCn
-  set L := alNumList N Cl Cl.length with hL
+  wr_set L := alNumList N Cl Cl.length with hL
   have hLlen := hA.length_eq hCl
-  have hLv : L.length ≤ vb.length := by omega
+  have hLv : L.length ≤ vb.length := by wr_omega
   sep_step from (G.n, N, Cl, cb, vb)
   sep_step
   have hEM : (alEdges N L Cl.length).length ≤ M := by
     have := hA.edges_le hG hN
     rw [hM]
-    exact le_trans this (Nat.mul_le_mul_left _ (by omega))
-  have hWM : 2 * M + 2 ≤ T := by unfold alW at hT; omega
+    exact le_trans this (Nat.mul_le_mul_left _ (by wr_omega))
+  have hWM : 2 * M + 2 ≤ T := by unfold alW at hT; wr_omega
   sep_apply (show Assn.tank h T = Assn.tank h ((2 * M + 2) + (T - (2 * M + 2))) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (Assn.tank_take h (2 * M + 2) (T - (2 * M + 2)))
   sep_step from (G.n, N, L, vb.drop L.length, M, Cl.length)
   sep_step
-  set G' := alGraph N L Cl.length with hG'
+  wr_set G' := alGraph N L Cl.length with hG'
   have hG'v : G'.IsValid := alGraph_isValid hG hN hA
-  set m' := (alEdges N L Cl.length).length with hm'
+  wr_set m' := (alEdges N L Cl.length).length with hm'
   have hG'n : G'.n = L.length := rfl
   have hG'm : G'.m = m' := rfl
-  have hLk : L.length < Cl.length + k := by omega
+  have hLk : L.length < Cl.length + k := by wr_omega
   have hTW : 2 * M + 2 + (L.length + 1 + (m' + m') + (m' + m')) + 3 * L.length +
       Flow.flowSpace L.length ≤ T := by
-    unfold alW at hT; unfold Flow.flowSpace; rw [hM] at hEM ⊢; omega
-  set R1 := T - (2 * M + 2) - (L.length + 1 + (m' + m') + (m' + m')) with hR1
+    unfold alW at hT; unfold Flow.flowSpace; rw [hM] at hEM ⊢; wr_omega
+  wr_set R1 := T - (2 * M + 2) - (L.length + 1 + (m' + m') + (m' + m')) with hR1
   sep_apply (Assn.list_append h G'.encode (List.replicate (2 * (M - m')) 0))
   sep_apply (show Assn.tank (h + (2 * M + 2)) (T - (2 * M + 2)) =
       Assn.tank (h + 2 + M + M) (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + R1) by
-    rw [hG'n, hG'm]; congr 1 <;> omega)
+    rw [hG'n, hG'm]; congr 1 <;> wr_omega)
   sep_step from (G', R1)
   have hLn : ∀ x ∈ L, x < G.n := fun x hx => by
     rcases Finset.mem_union.mp ((hA.mem x).mp hx) with h1 | h1
     · exact hCn x (List.mem_toFinset.mp h1)
     · exact Finset.mem_range.mp (Graph.setNbr_subset_range G _ h1)
   subst h_7
-  set R2 := R1 - 3 * L.length with hR2
+  wr_set R2 := R1 - 3 * L.length with hR2
   sep_apply (show Assn.tank (hi + (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) R1 =
       Assn.tank p1 (L.length + (L.length + (L.length + R2))) by
-    rw [hp1]; congr 1 <;> omega)
+    rw [hp1]; congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take p1 L.length (L.length + (L.length + R2)))
   sep_apply (Assn.tank_take (p1 + L.length) L.length (L.length + R2))
   sep_apply (Assn.tank_take (p1 + L.length + L.length) L.length R2)
   sep_step from (G.n, X₀, L, vb.drop L.length, Cl.length)
   sep_step
-  set R3 := R2 - Flow.flowSpace L.length with hR3
+  wr_set R3 := R2 - Flow.flowSpace L.length with hR3
   sep_apply (show Assn.tank (p1 + L.length + L.length + L.length) R2 =
-      Assn.tank hf (Flow.flowSpace G'.n + R3) by rw [hhf, hG'n]; congr 1; omega)
+      Assn.tank hf (Flow.flowSpace G'.n + R3) by rw [hhf, hG'n]; congr 1; wr_omega)
   sep_apply (show Wram.incAssn hi (hi + G'.n + 1) (hi + G'.n + 1 + (G'.m + G'.m)) G' =
       Wram.incAssn hi (hi + L.length + 1) (hi + L.length + 1 + (m + m)) G' by
     rw [hG'n, hG'm, hm])
@@ -362,8 +362,8 @@ theorem alCut_meets {w : ℕ} {p : Program} {f num emit inc marks flow out clear
   clear_value R3 R2 R1 m' G' L
   clear h_2 h_3 hans
   have hSL : ∀ i ∈ S, i < L.length := fun i hi => hAsL i (hSAs i hi)
-  have hS1 : S.length + 1 ≤ sb.length := by omega
-  have hAx : As.length ≤ xb.length := by omega
+  have hS1 : S.length + 1 ≤ sb.length := by wr_omega
+  have hAx : As.length ≤ xb.length := by wr_omega
   sep_step from (L, vb.drop L.length, S, As, xb, sb)
   have hLnd : L.Nodup := hA.nodup
   sep_step from (G.n, L, vb.drop L.length)
@@ -378,15 +378,15 @@ theorem alCut_meets {w : ℕ} {p : Program} {f num emit inc marks flow out clear
     (A := wsMarks L.length (alXH L X₀)) (B := wsMarks L.length (alZH L Cl.length))
     (V := List.replicate L.length 1) (O := 1 :: encList S ++ encList As)
     (by rw [hG', alGraph_encode_length]; rfl) (by rw [List.length_replicate, hG'm])
-    (by omega) hhi (by omega) hG'n (by simp [wsMarks]) (by simp [wsMarks]) (by simp) hhf
-    (by rw [alAns_length]; unfold Flow.flowSpace; omega))
-  set g : ℕ → ℕ := fun i => L.getD i 0 with hg
-  set u := 2 * M + 2 + (L.length + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + 3 * L.length +
+    (by wr_omega) hhi (by wr_omega) hG'n (by simp [wsMarks]) (by simp [wsMarks]) (by simp) hhf
+    (by rw [alAns_length]; unfold Flow.flowSpace; wr_omega))
+  wr_set g : ℕ → ℕ := fun i => L.getD i 0 with hg
+  wr_set u := 2 * M + 2 + (L.length + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + 3 * L.length +
     Flow.flowSpace L.length with hu
   have hu' : u ≤ alW Cl.length k := by
-    rw [hu, hG'm]; unfold alW Flow.flowSpace; rw [hM] at hEM ⊢; omega
+    rw [hu, hG'm]; unfold alW Flow.flowSpace; rw [hM] at hEM ⊢; wr_omega
   sep_apply (show Assn.tank (hf + Flow.flowSpace G'.n) R3 = Assn.tank (h + u) (T - u) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_apply (show Assn.list xo (As.map g ++ xb.drop As.length) =
     Assn.list xo (As.map g ++ xb.drop (As.map g).length) by rw [List.length_map])
   sep_apply (show Assn.list so (S.length :: S.map g ++ sb.drop (S.length + 1)) =
@@ -402,9 +402,9 @@ theorem alCut_meets {w : ℕ} {p : Program} {f num emit inc marks flow out clear
         (Finset.mem_coe.mpr (Finset.mem_range.mpr (hSL a ha)))
         (Finset.mem_coe.mpr (Finset.mem_range.mpr (hSL b hb))) hab) hSnd
     | exact fun i hi => ⟨hA.getD_lt_of_lt hi, fun y hy => hA.nbr_mem hG hN hi hy⟩
-    | (rw [hG'n]; unfold Flow.flowSpace at *; omega)
-    | (simp only [alCutCost]; rw [← hL, hG'n, hG'm, hm']; omega)
-    | (unfold alW at hT; omega)
+    | (rw [hG'n]; unfold Flow.flowSpace at *; wr_omega)
+    | (simp only [alCutCost]; rw [← hL, hG'n, hG'm, hm']; wr_omega)
+    | (unfold alW at hT; wr_omega)
 
 /-! ## The module -/
 

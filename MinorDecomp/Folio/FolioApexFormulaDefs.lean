@@ -972,8 +972,8 @@ private lemma freeWithin_exVRange {numColors : ℕ} {base k : ℕ} {φ : MSO2For
     rcases hx with hV | ⟨i, hi, rfl⟩
     · exact Or.inl (Or.inr hV)
     · cases i with
-      | zero => exact Or.inl (Or.inl (by omega))
-      | succ j => exact Or.inr ⟨j, by omega, by omega⟩
+      | zero => exact Or.inl (Or.inl (by wr_omega))
+      | succ j => exact Or.inr ⟨j, by wr_omega, by wr_omega⟩
 
 private lemma freeWithin_exVSRange {numColors : ℕ} {base k : ℕ} {φ : MSO2Formula numColors}
     {V E VS ES : Finset ℕ}
@@ -990,8 +990,8 @@ private lemma freeWithin_exVSRange {numColors : ℕ} {base k : ℕ} {φ : MSO2Fo
     rcases hx with hVS | ⟨i, hi, rfl⟩
     · exact Or.inl (Or.inr hVS)
     · cases i with
-      | zero => exact Or.inl (Or.inl (by omega))
-      | succ j => exact Or.inr ⟨j, by omega, by omega⟩
+      | zero => exact Or.inl (Or.inl (by wr_omega))
+      | succ j => exact Or.inr ⟨j, by wr_omega, by wr_omega⟩
 
 private lemma freeWithin_exESRange {numColors : ℕ} {base k : ℕ} {φ : MSO2Formula numColors}
     {V E VS ES : Finset ℕ}
@@ -1008,8 +1008,8 @@ private lemma freeWithin_exESRange {numColors : ℕ} {base k : ℕ} {φ : MSO2Fo
     rcases hx with hES | ⟨i, hi, rfl⟩
     · exact Or.inl (Or.inr hES)
     · cases i with
-      | zero => exact Or.inl (Or.inl (by omega))
-      | succ j => exact Or.inr ⟨j, by omega, by omega⟩
+      | zero => exact Or.inl (Or.inl (by wr_omega))
+      | succ j => exact Or.inr ⟨j, by wr_omega, by wr_omega⟩
 
 private lemma freeWithin_vEq {numColors : ℕ} {x y : ℕ} {V E VS ES : Finset ℕ}
     (hx : x ∈ V) (hy : y ∈ V) : FreeWithin (.vEq x y : MSO2Formula numColors) V E VS ES := by
@@ -1244,8 +1244,8 @@ private lemma freeWithin_linkKToCorners {numColors : ℕ}
       V E VS ES := by
   unfold linkKToCorners
   dsimp only
-  set ks := List.take zs.length [vst₀, vst₁, vst₂, vst₃]
-  set permDisj := match zs.length with
+  wr_set ks := List.take zs.length [vst₀, vst₁, vst₂, vst₃]
+  wr_set permDisj := match zs.length with
     | 1 => corners.map fun c => [c]
     | 2 => corners.flatMap fun c1 =>
              (corners.filter (· ≠ c1)).map fun c2 => [c1, c2]
@@ -1286,12 +1286,12 @@ private lemma freeWithin_linkKToCorners {numColors : ℕ}
     obtain ⟨i, hi, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hi hd
-    exact freeWithin_vDisjointAt (hks_mem i hi) (hks_mem (i + 1 + d) (by omega))
+    exact freeWithin_vDisjointAt (hks_mem i hi) (hks_mem (i + 1 + d) (by wr_omega))
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ
     rw [List.mem_range] at hi
     have hzi : zs.getD i 0 ∈ V := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hzs _ (List.getElem_mem _)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hzs _ (List.getElem_mem _)
     exact freeWithin_vMem hzi (hks_mem i hi)
   · refine freeWithin_disj fun _ hφ => ?_
     obtain ⟨cs, hcs_mem, rfl⟩ := List.mem_map.mp hφ
@@ -1302,7 +1302,7 @@ private lemma freeWithin_linkKToCorners {numColors : ℕ}
       have hsub : cs.length = zs.length ∧ ∀ c ∈ cs, c ∈ corners := by
         dsimp only [permDisj] at hcs_mem
         match hzlen : zs.length with
-        | 0 => omega
+        | 0 => wr_omega
         | 1 =>
           simp only [hzlen, List.mem_map] at hcs_mem
           obtain ⟨c, hc, rfl⟩ := hcs_mem; exact ⟨rfl, by simpa using hc⟩
@@ -1318,8 +1318,8 @@ private lemma freeWithin_linkKToCorners {numColors : ℕ}
           simp only [hzlen, List.mem_flatMap, List.mem_map, List.mem_filter] at hcs_mem
           obtain ⟨c1, hc1, c2, ⟨hc2, _⟩, c3, ⟨hc3, _⟩, c4, ⟨hc4, _⟩, rfl⟩ := hcs_mem
           exact ⟨rfl, fun x hx => by simp at hx; rcases hx with rfl | rfl | rfl | rfl <;> assumption⟩
-        | n + 5 => omega
-      rw [List.getD_eq_getElem _ _ (by omega)]
+        | n + 5 => wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact hcs _ (hsub.2 _ (List.getElem_mem _))
     exact freeWithin_vMem hci (hks_mem i hi)
 
@@ -1405,13 +1405,13 @@ private lemma wsCellVs_mem_part {vsPartBase q : ℕ} {bi bj : Fin 3} {i j : ℕ}
   dsimp only
   rw [Nat.add_assoc vsPartBase]
   refine Finset.mem_image.mpr ⟨_, Finset.mem_range.mpr ?_, rfl⟩
-  have h1 : bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bi.2; omega)
-  have h2 : bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bj.2; omega)
-  have hr : q + 2 + bi.1 * (2 * q + 4) + i + 2 < 8 * (q + 2) := by omega
-  have hc : q + 2 + bj.1 * (2 * q + 4) + j + 2 < 8 * (q + 2) := by omega
+  have h1 : bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bi.2; wr_omega)
+  have h2 : bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bj.2; wr_omega)
+  have hr : q + 2 + bi.1 * (2 * q + 4) + i + 2 < 8 * (q + 2) := by wr_omega
+  have hc : q + 2 + bj.1 * (2 * q + 4) + j + 2 < 8 * (q + 2) := by wr_omega
   have hmul : (q + 2 + bi.1 * (2 * q + 4) + i + 2) * (8 * (q + 2)) + (q + 2 + bj.1 * (2 * q + 4) + j + 2) <
       ((q + 2 + bi.1 * (2 * q + 4) + i + 2) + 1) * (8 * (q + 2)) := by
-    rw [Nat.add_mul (q + 2 + bi.1 * (2 * q + 4) + i + 2) 1, Nat.one_mul]; omega
+    rw [Nat.add_mul (q + 2 + bi.1 * (2 * q + 4) + i + 2) 1, Nat.one_mul]; wr_omega
   exact lt_of_lt_of_le hmul (Nat.mul_le_mul_right _ hr)
 
 private lemma freeWithin_vInDiskForm {numColors : ℕ} {vsPartBase q : ℕ} {bi bj : Fin 3} {ℓ v : ℕ}
@@ -1423,7 +1423,7 @@ private lemma freeWithin_vInDiskForm {numColors : ℕ} {vsPartBase q : ℕ} {bi 
   obtain ⟨di, hdi, hC'⟩ := List.mem_flatMap.mp hC
   obtain ⟨dj, hdj, rfl⟩ := List.mem_map.mp hC'
   rw [List.mem_range] at hdi hdj
-  exact freeWithin_vMem hv (hPart (wsCellVs_mem_part (by omega) (by omega)))
+  exact freeWithin_vMem hv (hPart (wsCellVs_mem_part (by wr_omega) (by wr_omega)))
 
 private lemma freeWithin_vInDiskExtForm {numColors : ℕ}
     {vt₁ vt₂ vst₀ vst₁ vsComp vsZ vsPartBase q : ℕ} {bi bj : Fin 3} {ℓ v : ℕ}
@@ -1473,12 +1473,12 @@ private lemma freeWithin_snapRealizableForm {a q mA : ℕ} {bi bj : Fin 3}
   apply freeWithin_exVRange
   apply freeWithin_exVSRange
   apply freeWithin_exESRange
-  set nV := pat.tCard + pat.s
-  set edges := pat.allEdges
-  set nE := edges.length
-  set V' := V ∪ (Finset.range nV).image (vSnapBase + ·)
-  set VS' := VS ∪ (Finset.range nE).image (vsSnapPBase + ·)
-  set ES' := ES ∪ (Finset.range nE).image (esSnapBase + ·)
+  wr_set nV := pat.tCard + pat.s
+  wr_set edges := pat.allEdges
+  wr_set nE := edges.length
+  wr_set V' := V ∪ (Finset.range nV).image (vSnapBase + ·)
+  wr_set VS' := VS ∪ (Finset.range nE).image (vsSnapPBase + ·)
+  wr_set ES' := ES ∪ (Finset.range nE).image (esSnapBase + ·)
   have hPhi : ∀ i < nV, vSnapBase + i ∈ V' := fun i hi =>
     Finset.mem_union_right _ (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
   have hPk : ∀ k < nE, vsSnapPBase + k ∈ VS' := fun k hk =>
@@ -1497,36 +1497,36 @@ private lemma freeWithin_snapRealizableForm {a q mA : ℕ} {bi bj : Fin 3}
     rcases List.mem_append.mp hent with hR | hL
     · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hR
       rw [List.mem_range] at hd
-      exact hPart' (wsCellVs_mem_part (by omega) (by omega))
+      exact hPart' (wsCellVs_mem_part (by wr_omega) (by wr_omega))
     · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hL
       rw [List.mem_range] at hd
-      exact hPart' (wsCellVs_mem_part (by omega) (by omega))
+      exact hPart' (wsCellVs_mem_part (by wr_omega) (by wr_omega))
   refine freeWithin_and ?_ (freeWithin_and ?_ (freeWithin_and ?_ (freeWithin_and ?_ (freeWithin_and ?_ ?_))))
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨i, hi, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hi hd
-    exact freeWithin_neg (freeWithin_vEq (hPhi i hi) (hPhi (i + 1 + d) (by omega)))
+    exact freeWithin_neg (freeWithin_vEq (hPhi i hi) (hPhi (i + 1 + d) (by wr_omega)))
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hφ
     rw [List.mem_range] at hu
-    refine freeWithin_and (freeWithin_vInDiskExtForm (by omega) (hPhi u (by omega)) hC' hZ' hPart') ?_
+    refine freeWithin_and (freeWithin_vInDiskExtForm (by wr_omega) (hPhi u (by wr_omega)) hC' hZ' hPart') ?_
     refine freeWithin_conj fun _ hψ => ?_
     obtain ⟨idx, hidx, rfl⟩ := List.mem_map.mp hψ
     have hlt := hpat_out u hu idx hidx
     unfold vAdjApexForm
     split_ifs with hlt_a
     · exact freeWithin_existsV (freeWithin_and (freeWithin_col (Finset.mem_insert_self _ _))
-        (freeWithin_adj (Finset.mem_insert_of_mem (hPhi u (by omega))) (Finset.mem_insert_self _ _)))
+        (freeWithin_adj (Finset.mem_insert_of_mem (hPhi u (by wr_omega))) (Finset.mem_insert_self _ _)))
     · have hap : vApBase + (idx - a) ∈ V' :=
-        Finset.mem_union_left _ (hAp (Finset.mem_image.mpr ⟨idx - a, Finset.mem_range.mpr (by omega), rfl⟩))
-      exact freeWithin_adj (hPhi u (by omega)) hap
+        Finset.mem_union_left _ (hAp (Finset.mem_image.mpr ⟨idx - a, Finset.mem_range.mpr (by wr_omega), rfl⟩))
+      exact freeWithin_adj (hPhi u (by wr_omega)) hap
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ
     rw [List.mem_range] at hc
     refine freeWithin_disj fun _ hψ => ?_
     obtain ⟨entry, hent, rfl⟩ := List.mem_map.mp hψ
-    exact freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + c) (by omega)) (hLR_mem entry hent)
+    exact freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + c) (by wr_omega)) (hLR_mem entry hent)
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨c₁, hc₁, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
@@ -1538,10 +1538,10 @@ private lemma freeWithin_snapRealizableForm {a q mA : ℕ} {bi bj : Fin 3}
     have he1 : ((wsFrameLRCells vsPartBase q bi bj ℓ).getD k₁ (0, 0, 0)).2.2 ∈ VS' := by
       rw [List.getD_eq_getElem _ _ hk₁]; exact hLR_mem _ (List.getElem_mem hk₁)
     have he2 : ((wsFrameLRCells vsPartBase q bi bj ℓ).getD k₂ (0, 0, 0)).2.2 ∈ VS' := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hLR_mem _ (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hLR_mem _ (List.getElem_mem (by wr_omega))
     exact freeWithin_neg (freeWithin_and
-      (freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + c₁) (by omega)) he1)
-      (freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + (c₁ + 1 + d)) (by omega)) he2))
+      (freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + c₁) (by wr_omega)) he1)
+      (freeWithin_vMem (by rw [Nat.add_assoc]; exact hPhi (pat.tCard + (c₁ + 1 + d)) (by wr_omega)) he2))
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hφ
     rw [List.mem_range] at hk
@@ -1561,18 +1561,18 @@ private lemma freeWithin_snapRealizableForm {a q mA : ℕ} {bi bj : Fin 3}
           (freeWithin_and (freeWithin_neg (freeWithin_vEq (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem (hPhi _ he.1))))
             (freeWithin_and (freeWithin_neg (freeWithin_vEq (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem (hPhi _ he.2))))
               (freeWithin_vMem (Finset.mem_insert_self _ _) hD'))))
-        (freeWithin_vInDiskForm (by omega) (Finset.mem_insert_self _ _) hPart'))
+        (freeWithin_vInDiskForm (by wr_omega) (Finset.mem_insert_self _ _) hPart'))
   · refine freeWithin_conj fun _ hφ => ?_
     obtain ⟨k₁, hk₁, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hk₁ hd
     have he1 := hpat_edges (edges.getD k₁ (0, 0)) (by rw [List.getD_eq_getElem _ _ hk₁]; exact List.getElem_mem hk₁)
     have he2 := hpat_edges (edges.getD (k₁ + 1 + d) (0, 0))
-      (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+      (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
     refine freeWithin_neg (freeWithin_existsV ?_)
     have hvt : vScr ∈ insert vScr V' := Finset.mem_insert_self _ _
     exact freeWithin_and (freeWithin_vMem hvt (hPk k₁ hk₁))
-      (freeWithin_and (freeWithin_vMem hvt (hPk (k₁ + 1 + d) (by omega)))
+      (freeWithin_and (freeWithin_vMem hvt (hPk (k₁ + 1 + d) (by wr_omega)))
         (freeWithin_and (freeWithin_neg (freeWithin_vEq hvt (Finset.mem_insert_of_mem (hPhi _ he1.1))))
           (freeWithin_and (freeWithin_neg (freeWithin_vEq hvt (Finset.mem_insert_of_mem (hPhi _ he1.2))))
             (freeWithin_and (freeWithin_neg (freeWithin_vEq hvt (Finset.mem_insert_of_mem (hPhi _ he2.1))))
@@ -1637,7 +1637,7 @@ private lemma allValidSnapPatterns_props {M aPlusM η : ℕ} {pat : FolioApexSna
     · rcases List.mem_append.mp he12 with hed | hno
       · have hin := hsubAt_mem _ _ edges hedges e hed
         simp only [List.mem_flatMap, List.mem_map, List.mem_range] at hin
-        obtain ⟨u, hu, d, hd, rfl⟩ := hin; omega
+        obtain ⟨u, hu, d, hd, rfl⟩ := hin; wr_omega
       · simp only [List.mem_filterMap, List.mem_range] at hno
         obtain ⟨c, hc, hval⟩ := hno
         have hfc := List.all_eq_true.mp hf_ok c (List.mem_range.mpr hc)
@@ -1645,7 +1645,7 @@ private lemma allValidSnapPatterns_props {M aPlusM η : ℕ} {pat : FolioApexSna
         | inl u =>
           rw [hget] at hval hfc
           injection hval with hval; subst hval
-          simp only [decide_eq_true_eq] at hfc; omega
+          simp only [decide_eq_true_eq] at hfc; wr_omega
         | inr c' => rw [hget] at hval; simp at hval
     · simp only [List.mem_filterMap, List.mem_range] at hnn
       obtain ⟨c, hc, hval⟩ := hnn
@@ -1657,7 +1657,7 @@ private lemma allValidSnapPatterns_props {M aPlusM η : ℕ} {pat : FolioApexSna
         by_cases hlt : c < c'
         · rw [ite_eq_left hlt] at hval
           injection hval with hval; subst hval
-          simp only [decide_eq_true_eq] at hfc; omega
+          simp only [decide_eq_true_eq] at hfc; wr_omega
         · rw [ite_eq_right hlt] at hval; simp at hval
   · intro u hu idx hidx
     obtain ⟨hmlen, hmmem⟩ := hlists_mem _ tCard outMask houtMask
@@ -1672,7 +1672,7 @@ private lemma folioApexWallEdges_lt {h : ℕ} {e : ℕ × ℕ} (he : e ∈ folio
   simp only [List.mem_flatMap, List.mem_filterMap, List.mem_range] at he
   obtain ⟨i, hi, d, hd, hval⟩ := he
   split_ifs at hval
-  injection hval with hval; subst hval; omega
+  injection hval with hval; subst hval; wr_omega
 
 private lemma folioApexWallCoordIdx_lt {h i j : ℕ} (hmem : (i, j) ∈ folioApexWallCoords h) :
     folioApexWallCoordIdx h i j < (folioApexWallCoords h).length := by
@@ -1701,7 +1701,7 @@ private lemma freeWithin_blockStampBody {a mA q lam η μ M_snap : ℕ} {bi bj :
       vsComp vsZ vsD vsB vsPartBase vsSnapPBase vsScr esSnapBase) V E VS ES := by
   unfold blockStampBody
   dsimp only
-  set N := 8 * (q + 2)
+  wr_set N := 8 * (q + 2)
   have hPartM : ∀ idx < N * N, vsPartBase + idx ∈ VS := fun idx hidx =>
     hPart (Finset.mem_image.mpr ⟨idx, Finset.mem_range.mpr hidx, rfl⟩)
   refine freeWithin_and ?_ ?_
@@ -1709,14 +1709,14 @@ private lemma freeWithin_blockStampBody {a mA q lam η μ M_snap : ℕ} {bi bj :
     obtain ⟨i, hi, hχ'⟩ := List.mem_flatMap.mp hχ
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hχ'
     rw [List.mem_range] at hi hj
-    have h1 : bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bi.2; omega)
-    have h2 : bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bj.2; omega)
-    have hr : q + 2 + bi.1 * (2 * q + 4) + i < N := by dsimp [N]; omega
-    have hc : q + 2 + bj.1 * (2 * q + 4) + j < N := by dsimp [N]; omega
+    have h1 : bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bi.2; wr_omega)
+    have h2 : bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := bj.2; wr_omega)
+    have hr : q + 2 + bi.1 * (2 * q + 4) + i < N := by dsimp [N]; wr_omega
+    have hc : q + 2 + bj.1 * (2 * q + 4) + j < N := by dsimp [N]; wr_omega
     have hidx : (q + 2 + bi.1 * (2 * q + 4) + i) * N + (q + 2 + bj.1 * (2 * q + 4) + j) < N * N := by
       have : (q + 2 + bi.1 * (2 * q + 4) + i) * N + (q + 2 + bj.1 * (2 * q + 4) + j) <
           ((q + 2 + bi.1 * (2 * q + 4) + i) + 1) * N := by
-        rw [Nat.add_mul (q + 2 + bi.1 * (2 * q + 4) + i) 1, Nat.one_mul]; omega
+        rw [Nat.add_mul (q + 2 + bi.1 * (2 * q + 4) + i) 1, Nat.one_mul]; wr_omega
       exact lt_of_lt_of_le this (Nat.mul_le_mul_right N hr)
     rw [Nat.add_assoc vsPartBase]
     exact freeWithin_vDisjointAt (hPartM _ hidx) hB
@@ -1724,25 +1724,25 @@ private lemma freeWithin_blockStampBody {a mA q lam η μ M_snap : ℕ} {bi bj :
     obtain ⟨idx, hidx, rfl⟩ := List.mem_map.mp hχ
     rw [List.mem_range] at hidx
     have hls_le : lam * (idx + 1) ≤ q :=
-      le_trans (Nat.mul_le_mul_left lam (by omega : idx + 1 ≤ q / lam)) (Nat.mul_div_le q lam)
+      le_trans (Nat.mul_le_mul_left lam (by wr_omega : idx + 1 ≤ q / lam)) (Nat.mul_div_le q lam)
     have hls_pos : 1 ≤ lam * (idx + 1) := Nat.mul_pos hlam1 (Nat.succ_pos idx)
     refine freeWithin_and
-      (freeWithin_vMem h0V (hPart (wsCellVs_mem_part (by omega) (by omega)))) ?_
+      (freeWithin_vMem h0V (hPart (wsCellVs_mem_part (by wr_omega) (by wr_omega)))) ?_
     refine freeWithin_conj fun _ hζ => ?_
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hζ
     rw [List.mem_range] at hj
     have hl1_le : lam * (idx + 1 + j) ≤ q :=
-      le_trans (Nat.mul_le_mul_left lam (by omega : idx + 1 + j ≤ q / lam)) (Nat.mul_div_le q lam)
+      le_trans (Nat.mul_le_mul_left lam (by wr_omega : idx + 1 + j ≤ q / lam)) (Nat.mul_div_le q lam)
     have hl2_le : lam * (idx + 1 + j + 1) ≤ q :=
-      le_trans (Nat.mul_le_mul_left lam (by omega : idx + 1 + j + 1 ≤ q / lam)) (Nat.mul_div_le q lam)
-    have hl1_pos : 1 ≤ lam * (idx + 1 + j) := Nat.mul_pos hlam1 (by omega)
-    have hl2_pos : 1 ≤ lam * (idx + 1 + j + 1) := Nat.mul_pos hlam1 (by omega)
+      le_trans (Nat.mul_le_mul_left lam (by wr_omega : idx + 1 + j + 1 ≤ q / lam)) (Nat.mul_div_le q lam)
+    have hl1_pos : 1 ≤ lam * (idx + 1 + j) := Nat.mul_pos hlam1 (by wr_omega)
+    have hl2_pos : 1 ≤ lam * (idx + 1 + j + 1) := Nat.mul_pos hlam1 (by wr_omega)
     refine freeWithin_conj fun _ hξ => ?_
     obtain ⟨pat, hpat, rfl⟩ := List.mem_map.mp hξ
     obtain ⟨hpe, hpo⟩ := allValidSnapPatterns_props hpat
     exact freeWithin_iffForm
-      (freeWithin_snapRealizableForm (by omega) hC hZ hD hPart hAp hpe hpo)
-      (freeWithin_snapRealizableForm (by omega) hC hZ hD hPart hAp hpe hpo)
+      (freeWithin_snapRealizableForm (by wr_omega) hC hZ hD hPart hAp hpe hpo)
+      (freeWithin_snapRealizableForm (by wr_omega) hC hZ hD hPart hAp hpe hpo)
 
 /-- `irrelevantSiteFormulaOf` has free variables contained in `({0}, ∅, ∅, ∅)` whenever
 `1 ≤ lam` and `1 ≤ μ`. -/
@@ -1751,39 +1751,39 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
     FreeWithin (irrelevantSiteFormulaOf a kApex q lam η μ M_snap) {0} ∅ ∅ ∅ := by
   unfold irrelevantSiteFormulaOf
   dsimp only
-  set N := 8 * (q + 2)
-  set h := 3 * N + 16
-  set nv := (folioApexWallCoords h).length
-  set ne := (folioApexWallEdges h).length
-  have hh4 : 4 ≤ h := by dsimp [h, N]; omega
+  wr_set N := 8 * (q + 2)
+  wr_set h := 3 * N + 16
+  wr_set nv := (folioApexWallCoords h).length
+  wr_set ne := (folioApexWallEdges h).length
+  have hh4 : 4 ≤ h := by dsimp [h, N]; wr_omega
   have hcor_lt : ∀ k : Fin 4, folioApexWallCornerIdx h k < nv := fun k => by
     have hmem : ∀ i j, i < h → j < 2 * h → isElemWallCorner h h i j = false →
         folioApexWallCoordIdx h i j < nv := fun i j hi hj hc =>
       folioApexWallCoordIdx_lt (folioApexWallCoords_mem_iff.mpr ⟨hi, hj, hc⟩)
     rcases k with ⟨k, hk⟩
     match k with
-    | 0 => exact hmem 0 0 (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> omega)
-    | 1 => exact hmem 0 (2 * h - 2) (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> omega)
+    | 0 => exact hmem 0 0 (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> wr_omega)
+    | 1 => exact hmem 0 (2 * h - 2) (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> wr_omega)
     | 2 =>
       dsimp only [folioApexWallCornerIdx]
       split_ifs with hev
-      · exact hmem (h - 1) (2 * h - 2) (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; omega)
-      · exact hmem (h - 1) (2 * h - 1) (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; omega)
+      · exact hmem (h - 1) (2 * h - 2) (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; wr_omega)
+      · exact hmem (h - 1) (2 * h - 1) (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; wr_omega)
     | 3 =>
       dsimp only [folioApexWallCornerIdx]
       split_ifs with hev
-      · exact hmem (h - 1) 0 (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; omega)
-      · exact hmem (h - 1) 1 (by omega) (by omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; omega)
+      · exact hmem (h - 1) 0 (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; wr_omega)
+      · exact hmem (h - 1) 1 (by wr_omega) (by wr_omega) (by rw [isElemWallCorner_eq_false_iff]; simp [hev]; wr_omega)
   have hinner_lt : folioApexWallInnerIdx h < nv :=
-    folioApexWallCoordIdx_lt (folioApexWallCoords_mem_iff.mpr ⟨by omega, by omega, by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> omega⟩)
+    folioApexWallCoordIdx_lt (folioApexWallCoords_mem_iff.mpr ⟨by wr_omega, by wr_omega, by rw [isElemWallCorner_eq_false_iff]; split_ifs <;> wr_omega⟩)
   refine freeWithin_and (freeWithin_vAvoidsColors (Finset.mem_singleton_self 0)) ?_
   refine freeWithin_disj fun _ hφ => ?_
   obtain ⟨mA, hmA, rfl⟩ := List.mem_map.mp hφ
   rw [List.mem_range] at hmA
   apply freeWithin_exVRange
   apply freeWithin_existsVS
-  set V1 : Finset ℕ := ({0} : Finset ℕ) ∪ (Finset.range mA).image (1 + ·)
-  set VS1 : Finset ℕ := insert 0 ∅
+  wr_set V1 : Finset ℕ := ({0} : Finset ℕ) ∪ (Finset.range mA).image (1 + ·)
+  wr_set VS1 : Finset ℕ := insert 0 ∅
   have hAp : (Finset.range mA).image (1 + ·) ⊆ V1 := Finset.subset_union_right
   have hAp_mem : ∀ i < mA, 1 + i ∈ V1 := fun i hi =>
     hAp (Finset.mem_image.mpr ⟨i, Finset.mem_range.mpr hi, rfl⟩)
@@ -1792,7 +1792,7 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
     obtain ⟨i, hi, hψ'⟩ := List.mem_flatMap.mp hψ
     obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hψ'
     rw [List.mem_range] at hi hd'
-    exact freeWithin_neg (freeWithin_vEq (hAp_mem i hi) (hAp_mem (i + 1 + d') (by omega)))
+    exact freeWithin_neg (freeWithin_vEq (hAp_mem i hi) (hAp_mem (i + 1 + d') (by wr_omega)))
   · refine freeWithin_conj fun _ hψ => ?_
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hψ
     rw [List.mem_range] at hi
@@ -1808,11 +1808,11 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
     apply freeWithin_exVSRange
     apply freeWithin_exESRange
     apply freeWithin_exVSRange
-    set vWallBase := 1 + kApex
-    set V2 := V1 ∪ (Finset.range nv).image (vWallBase + ·)
-    set VS_base : Finset ℕ := insert 7 (insert 6 (insert 5 (insert 4 (insert 3 (insert 2 (insert 1 VS1))))))
-    set VS2 := VS_base ∪ (Finset.range ne).image (8 + ·) ∪ (Finset.range (N * N)).image (8 + ne + ·)
-    set ES2 : Finset ℕ := ∅ ∪ (Finset.range ne).image (0 + ·)
+    wr_set vWallBase := 1 + kApex
+    wr_set V2 := V1 ∪ (Finset.range nv).image (vWallBase + ·)
+    wr_set VS_base : Finset ℕ := insert 7 (insert 6 (insert 5 (insert 4 (insert 3 (insert 2 (insert 1 VS1))))))
+    wr_set VS2 := VS_base ∪ (Finset.range ne).image (8 + ·) ∪ (Finset.range (N * N)).image (8 + ne + ·)
+    wr_set ES2 : Finset ℕ := ∅ ∪ (Finset.range ne).image (0 + ·)
     have h0V2 : 0 ∈ V2 := Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_singleton_self 0))
     have hAp2 : (Finset.range mA).image (1 + ·) ⊆ V2 := hAp.trans Finset.subset_union_left
     have hW : ∀ i < nv, vWallBase + i ∈ V2 := fun i hi =>
@@ -1828,7 +1828,7 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
     have hWP : ∀ k < ne, 8 + k ∈ VS2 := fun k hk =>
       Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hk, rfl⟩))
     have hWE : ∀ k < ne, k ∈ ES2 := fun k hk =>
-      Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hk, by omega⟩)
+      Finset.mem_union_right _ (Finset.mem_image.mpr ⟨k, Finset.mem_range.mpr hk, by wr_omega⟩)
     have hPart : (Finset.range (N * N)).image (8 + ne + ·) ⊆ VS2 := Finset.subset_union_right
     have hPartM : ∀ idx < N * N, 8 + ne + idx ∈ VS2 := fun idx hidx =>
       hPart (Finset.mem_image.mpr ⟨idx, Finset.mem_range.mpr hidx, rfl⟩)
@@ -1840,7 +1840,7 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
       obtain ⟨i, hi, hψ'⟩ := List.mem_flatMap.mp hψ
       obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hψ'
       rw [List.mem_range] at hi hd'
-      exact freeWithin_neg (freeWithin_vEq (hW i hi) (hW (i + 1 + d') (by omega)))
+      exact freeWithin_neg (freeWithin_vEq (hW i hi) (hW (i + 1 + d') (by wr_omega)))
     · -- wallVertsClean
       refine freeWithin_conj fun _ hψ => ?_
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hψ
@@ -1869,10 +1869,10 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
       have he1 := folioApexWallEdges_lt (e := (folioApexWallEdges h).getD k₁ (0, 0))
         (by rw [List.getD_eq_getElem _ _ hk₁]; exact List.getElem_mem hk₁)
       have he2 := folioApexWallEdges_lt (e := (folioApexWallEdges h).getD (k₁ + 1 + d') (0, 0))
-        (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega))
+        (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega))
       refine freeWithin_neg (freeWithin_existsV ?_)
       exact freeWithin_and (freeWithin_vMem (Finset.mem_insert_self _ _) (hWP k₁ hk₁))
-        (freeWithin_and (freeWithin_vMem (Finset.mem_insert_self _ _) (hWP (k₁ + 1 + d') (by omega)))
+        (freeWithin_and (freeWithin_vMem (Finset.mem_insert_self _ _) (hWP (k₁ + 1 + d') (by wr_omega)))
           (freeWithin_and (freeWithin_neg (freeWithin_vEq (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem (hW _ he1.1))))
             (freeWithin_and (freeWithin_neg (freeWithin_vEq (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem (hW _ he1.2))))
               (freeWithin_and (freeWithin_neg (freeWithin_vEq (Finset.mem_insert_self _ _) (Finset.mem_insert_of_mem (hW _ he2.1))))
@@ -1954,7 +1954,7 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
         obtain ⟨i, hi, hψ'⟩ := List.mem_flatMap.mp hψ
         obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hψ'
         rw [List.mem_range] at hi hd'
-        exact freeWithin_vDisjointAt (hPartM i hi) (hPartM (i + 1 + d') (by omega))
+        exact freeWithin_vDisjointAt (hPartM i hi) (hPartM (i + 1 + d') (by wr_omega))
       · refine freeWithin_allV (freeWithin_impForm (freeWithin_vMem (Finset.mem_insert_self _ _) hvs6) ?_)
         refine freeWithin_disj fun _ hψ => ?_
         obtain ⟨idx, hidx, rfl⟩ := List.mem_map.mp hψ
@@ -1965,10 +1965,10 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
         obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hψ'
         rw [List.mem_range] at hr hc
         have h1 : r * N + c < N * N := by
-          have : r * N + c < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; omega
+          have : r * N + c < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
           exact lt_of_lt_of_le this (Nat.mul_le_mul_right N hr)
         have h2 : r * N + (c + 1) < N * N := by
-          have : r * N + (c + 1) < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; omega
+          have : r * N + (c + 1) < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
           exact lt_of_lt_of_le this (Nat.mul_le_mul_right N hr)
         have hp1 : 8 + ne + r * N + c ∈ VS2 := by rw [Nat.add_assoc]; exact hPartM _ h1
         have hp2 : 8 + ne + r * N + (c + 1) ∈ VS2 := by rw [Nat.add_assoc]; exact hPartM _ h2
@@ -1978,11 +1978,11 @@ private theorem irrelevantSiteFormulaOf_freeWithin {a kApex q lam η μ M_snap :
         obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hψ'
         rw [List.mem_range] at hr hc
         have h1 : r * N + c < N * N := by
-          have : r * N + c < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; omega
-          exact lt_of_lt_of_le this (Nat.mul_le_mul_right N (by omega))
+          have : r * N + c < (r + 1) * N := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+          exact lt_of_lt_of_le this (Nat.mul_le_mul_right N (by wr_omega))
         have h2 : (r + 1) * N + c < N * N := by
-          have : (r + 1) * N + c < ((r + 1) + 1) * N := by rw [Nat.add_mul (r + 1) 1, Nat.one_mul]; omega
-          exact lt_of_lt_of_le this (Nat.mul_le_mul_right N (by omega))
+          have : (r + 1) * N + c < ((r + 1) + 1) * N := by rw [Nat.add_mul (r + 1) 1, Nat.one_mul]; wr_omega
+          exact lt_of_lt_of_le this (Nat.mul_le_mul_right N (by wr_omega))
         have hp1 : 8 + ne + r * N + c ∈ VS2 := by rw [Nat.add_assoc]; exact hPartM _ h1
         have hp2 : 8 + ne + (r + 1) * N + c ∈ VS2 := by rw [Nat.add_assoc]; exact hPartM _ h2
         exact freeWithin_torsoJoinForm hvs3 hvs4 hp1 hp2

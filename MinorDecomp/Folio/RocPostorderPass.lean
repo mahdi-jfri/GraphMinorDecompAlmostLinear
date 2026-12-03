@@ -95,7 +95,7 @@ private lemma pp_comp_m : Computable (fun x : ℕ × ℕ × ℕ => rowsOrCliqueM
 
 private lemma pp_comp_d' : Computable (fun x : ℕ × ℕ × ℕ => rowsOrCliqueD' x.2.2 x.1) := by
   have heq : (fun x : ℕ × ℕ × ℕ => rowsOrCliqueD' x.2.2 x.1) =
-      fun x => x.2.2 + (x.1 - x.2.2) := by funext x; unfold rowsOrCliqueD'; omega
+      fun x => x.2.2 + (x.1 - x.2.2) := by funext x; unfold rowsOrCliqueD'; wr_omega
   rw [heq]
   have hfst : Computable (fun x : ℕ × ℕ × ℕ => x.1) := Computable.fst
   have hd : Computable (fun x : ℕ × ℕ × ℕ => x.2.2) := Computable.snd.comp Computable.snd
@@ -154,11 +154,11 @@ theorem almostLinear_rocPostCoreBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
           (pp_comp_mul (Computable.const 320) ha))
         (Computable.const 4500)
     refine AlmostLinear.of_le (fun p N => ?_) (AlmostLinear.linear hcA hcB)
-    unfold rocPrepTreeBud; dsimp only [cA, cB]; ring_nf; omega
+    unfold rocPrepTreeBud; dsimp only [cA, cB]; ring_nf; wr_omega
   have h3 : AlmostLinear (rocPostLoopBud C_lean C'_lean eBound C_tg T_bag) :=
     almostLinear_rocPostLoopBud hCl heB hCtg hTbag
   refine AlmostLinear.of_le (fun p N => ?_) (AlmostLinear.add (AlmostLinear.add h1 h2) h3)
-  unfold rocPostCoreBud; dsimp only; omega
+  unfold rocPostCoreBud; dsimp only; wr_omega
 
 theorem almostLinear_rocPassValBud {C_lean : ℕ → ℕ} {C'_lean : ℕ}
     {eBound C_tg : ℕ × ℕ → ℕ} {T_bag : ℕ × ℕ × ℕ × ℕ × ℕ → ℕ → ℕ}
@@ -178,7 +178,7 @@ private lemma block_merge_pp {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c) :
     Assn.block a (b - a) * Assn.block b (c - b) = Assn.block a (c - a) := by
   have h1 : Assn.block a (b - a) * Assn.block (a + (b - a)) (c - b) =
       Assn.block a ((b - a) + (c - b)) := (Assn.block_add a (b - a) (c - b)).symm
-  rw [show a + (b - a) = b by omega, show (b - a) + (c - b) = c - a by omega] at h1
+  rw [show a + (b - a) = b by wr_omega, show (b - a) + (c - b) = c - a by wr_omega] at h1
   exact h1
 
 private lemma pure_eq_one_pp {P : Prop} (h : P) : (⌜P⌝ : Assn) = 1 := by
@@ -195,7 +195,7 @@ private lemma tree_dist_lt_k_pp {D : TreeDecomp} (hT : D.tree.IsTree) (r t : Fin
   rw [← hlen]
   have hle : p.support.length ≤ Fintype.card (Fin D.k) := hp.support_nodup.length_le_card
   simp only [SimpleGraph.Walk.length_support, Fintype.card_fin] at hle
-  omega
+  wr_omega
 
 /-- Cast a `Row S₁` across a set equality `S₁ = S₂`. -/
 private def rowCast {S₁ S₂ : Finset ℕ} (h : S₁ = S₂) (R : Row S₁) : Row S₂ where
@@ -341,7 +341,7 @@ theorem rocPostorder_last_eq_root {G : Graph} {X : List ℕ} {m : ℕ}
   have hk_pos : 0 < out.D.k := Fin.pos out.r
   have hpo_len : (postorderList out.D.k out.dist).length = out.D.k :=
     postorderList_length hk_pos out.dist
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   refine postorderList_last_eq_root out.r.2 ?_ ?_
   · intro t ht
     rw [out.hdist ⟨t, ht⟩]
@@ -376,11 +376,11 @@ theorem rocRootValRows_of_postInv {eBound C_tg : ℕ × ℕ → ℕ}
   obtain ⟨hrecs, _, hpos⟩ := hinv.2.2.2.2.2.2.1 hfl0
   obtain ⟨_, hltPtr, hltLen⟩ := hpos hk_pos
   rw [hlast_r] at hltPtr hltLen
-  have hr_rec := hrecs (out.D.k - 1) (by omega)
+  have hr_rec := hrecs (out.D.k - 1) (by wr_omega)
   rw [hlast_r] at hr_rec
   have hval := hr_rec.2.2.2.2.1
-  set B := bagFun out.D out.r.1
-  set d' := rowsOrCliqueD' d h
+  wr_set B := bagFun out.D out.r.1
+  wr_set d' := rowsOrCliqueD' d h
   have hS_eq : sepFun X out.r.1 out.high (bagFun out.D) out.r.1 = X :=
     sepFun_root X out.r.1 out.high (bagFun out.D)
   have hfol_r := hval.2.2.2.2.2.2.2.2.1 out.r.2
@@ -461,9 +461,9 @@ private lemma rocPostStateArrays_to_block {n hpLoop k : ℕ} {st : RocPostLoopSt
           (Assn.list_le_block hdp)) (Assn.list_le_block rfl)
     _ = Assn.block hpLoop (n + k + k + 3) := by
         rw [← Assn.block_add hpLoop n k,
-          show hpLoop + n + k = hpLoop + (n + k) by omega,
+          show hpLoop + n + k = hpLoop + (n + k) by wr_omega,
           ← Assn.block_add hpLoop (n + k) k,
-          show hpLoop + (n + k) + k = hpLoop + (n + k + k) by omega,
+          show hpLoop + (n + k) + k = hpLoop + (n + k + k) by wr_omega,
           ← Assn.block_add hpLoop (n + k + k) 3]
 
 /-- Collapse the entire heap region `[hpCore, st.curHp)` owned by `rocPostCoreAssn` into the single
@@ -484,8 +484,8 @@ theorem rocPostCoreAssn_to_block {eBound C_tg : ℕ × ℕ → ℕ}
   have hk_pos : 0 < out.D.k := Fin.pos out.r
   have hhp1_le_hp2 : hp1 ≤ hp2 := by
     rcases out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩
-    omega
-  set baseCur := hp2 + G.n + out.D.k + out.D.k + 3
+    wr_omega
+  wr_set baseCur := hp2 + G.n + out.D.k + out.D.k + 3
   have hbase_le : baseCur ≤ st.curHp := hinv.2.2.1
   have hwork_blk : rocPostLoopWork out baseCur out.D.k st ≤
       Assn.block baseCur (st.curHp - baseCur) := by
@@ -499,7 +499,7 @@ theorem rocPostCoreAssn_to_block {eBound C_tg : ℕ × ℕ → ℕ}
   have htree_blk : rocPrepTreeAssn hp1 hp2 xPtr out ≤ Assn.block hp1 (hp2 - hp1) :=
     rocPrepTreeAssn_to_block hG out hhp1_bo hoe_hp2
   have hst_blk : rocPostStateArrays G.n hp2 out.D.k st ≤ Assn.block hp2 (baseCur - hp2) := by
-    rw [show baseCur - hp2 = G.n + out.D.k + out.D.k + 3 by dsimp only [baseCur]; omega]
+    rw [show baseCur - hp2 = G.n + out.D.k + out.D.k + 3 by dsimp only [baseCur]; wr_omega]
     exact rocPostStateArrays_to_block hinv.2.2.2.2.1 hinv.2.2.2.2.2.1
   unfold rocPostCoreAssn
   calc _ ≤ Assn.block hpCore 2 * Assn.block (hpCore + 2) 10 *
@@ -513,11 +513,11 @@ theorem rocPostCoreAssn_to_block {eBound C_tg : ℕ × ℕ → ℕ}
           htree_blk) hst_blk) hwork_blk
     _ = Assn.block hpCore (st.curHp - hpCore) := by
         rw [← Assn.block_add hpCore 2 10,
-          show (2 : ℕ) + 10 = (hpCore + 12) - hpCore by omega,
-          block_merge_pp (by omega) hhp1,
-          block_merge_pp (by omega) hhp1_le_hp2,
-          block_merge_pp (by omega) (by dsimp only [baseCur]; omega),
-          block_merge_pp (by omega) hbase_le]
+          show (2 : ℕ) + 10 = (hpCore + 12) - hpCore by wr_omega,
+          block_merge_pp (by wr_omega) hhp1,
+          block_merge_pp (by wr_omega) hhp1_le_hp2,
+          block_merge_pp (by wr_omega) (by dsimp only [baseCur]; wr_omega),
+          block_merge_pp (by wr_omega) hbase_le]
 
 /-- Named input for `rocPostorderCoreSpec`. -/
 structure RocPostCoreInput where
@@ -608,16 +608,16 @@ theorem rocPostorderCore_meets {w : ℕ} {p : Program} {f paramsP prepP loopP : 
   let loopBud := rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (inp.h, inp.X.length, inp.d) inp.G.size
   let bud := rocPostCoreBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
     (inp.h, inp.X.length, inp.d) inp.G.size
-  have hGn_le : inp.G.n ≤ inp.G.size := by unfold Graph.size; omega
-  have hGm_le : inp.G.m ≤ inp.G.size := by unfold Graph.size; omega
+  have hGn_le : inp.G.n ≤ inp.G.size := by unfold Graph.size; wr_omega
+  have hGm_le : inp.G.m ≤ inp.G.size := by unfold Graph.size; wr_omega
   have hprep_le : prepBud ≤ prepBudS := by
     dsimp only [prepBud, prepBudS, rocPrepTreeBud]
     have h1 : C_lean m * (inp.G.n + 1) ≤ C_lean m * (inp.G.size + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h2 : C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1) ≤
         C'_lean * (inp.G.size + inp.X.length * inp.X.length + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
   have hbud_eq : bud = parBud + prepBudS + loopBud + inp.h + inp.d + d' + pVal + 600 := by
     dsimp only [bud, parBud, prepBudS, loopBud, pVal, t, eMax, d', m]
     unfold rocPostCoreBud rocParamP; rfl
@@ -628,11 +628,11 @@ theorem rocPostorderCore_meets {w : ℕ} {p : Program} {f paramsP prepP loopP : 
       Assn.free (inp.hpCore + 12) (parBud + (prepBud + (loopBud + (tailSp + inp.r)))) := by
     have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
       rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-    rw [show bud + inp.r = 1 + (1 + (10 + (parBud + (prepBud + (loopBud + (tailSp + inp.r)))))) by omega,
+    rw [show bud + inp.r = 1 + (1 + (10 + (parBud + (prepBud + (loopBud + (tailSp + inp.r)))))) by wr_omega,
       Assn.free_add' inp.hpCore 1 _, Assn.free_add' (inp.hpCore + 1) 1 _,
       Assn.free_add' (inp.hpCore + 1 + 1) 10 _, hf1, hf1,
-      show inp.hpCore + 1 + 1 = inp.hpCore + 2 by omega,
-      show inp.hpCore + 2 + 10 = inp.hpCore + 12 by omega,
+      show inp.hpCore + 1 + 1 = inp.hpCore + 2 by wr_omega,
+      show inp.hpCore + 2 + 10 = inp.hpCore + 12 by wr_omega,
       mul_assoc, mul_assoc]
   sep_apply hfree_sp0
   sep_step -- cfgPtr := hpCore + 2
@@ -661,10 +661,10 @@ theorem rocPostorderCore_meets {w : ℕ} {p : Program} {f paramsP prepP loopP : 
       change hp2 ≤ hp1 + prepBud at hhp2_hi
       have hL_le : C_lean m * (inp.G.n + 1) + C'_lean * (inp.G.m + inp.X.length * inp.X.length + 1) ≤
           C_lean m * (inp.G.size + 1) + C'_lean * (inp.G.size + inp.X.length * inp.X.length + 1) := by
-        have h1 := Nat.mul_le_mul_left (C_lean m) (show inp.G.n + 1 ≤ inp.G.size + 1 by omega)
+        have h1 := Nat.mul_le_mul_left (C_lean m) (show inp.G.n + 1 ≤ inp.G.size + 1 by wr_omega)
         have h2 := Nat.mul_le_mul_left C'_lean (show inp.G.m + inp.X.length * inp.X.length + 1 ≤
-          inp.G.size + inp.X.length * inp.X.length + 1 by omega)
-        omega
+          inp.G.size + inp.X.length * inp.X.length + 1 by wr_omega)
+        wr_omega
       -- Call `loopP`
       sep_step from ⟨inp.mode, inp.h, inp.d, inp.G, inp.X, out, inp.hpCore + 2, hp1, hp2,
         inp.gPtr, inp.xPtr, hp2, tailSp + inp.r⟩ -- hp3 := loopP(...)
@@ -704,16 +704,16 @@ theorem rocPostorderCore_meets {w : ℕ} {p : Program} {f paramsP prepP loopP : 
               (hp2 + inp.G.n + out.D.k + out.D.k + 3)
               (hp2 + rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (inp.h, inp.X.length, inp.d) inp.G.size)
               out.D.k st :=
-          ⟨trivial, hhp1_lo, hhp1_bo, hoe_hp2, hbase_hp3, hhp3_hi, by omega,
+          ⟨trivial, hhp1_lo, hhp1_bo, hoe_hp2, hbase_hp3, hhp3_hi, by wr_omega,
             rfl, le_trans hk_le hL_le, le_trans hb_le hL_le, hinv_fin⟩
         rw [pure_eq_one_pp hpostP, one_mul]
-        refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) le_rfl).trans (le_of_eq ?_)
+        refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) le_rfl).trans (le_of_eq ?_)
         simp only [List.prod_cons, List.prod_nil, mul_one]
         unfold rocPostCoreAssn
         exact rocPostCore_re _ _ _ _ _ _ _ _ _ _ _
       all_goals
         dsimp only [pVal, t, m, d', eMax] at hbud_eq
-        omega
+        wr_omega
 
 /-! ## Section 4: Value-mode full pass (`rocPassVal`) -/
 
@@ -744,16 +744,16 @@ private lemma rocPostCoreAssn_factor_rootTbl {eBound C_tg : ℕ × ℕ → ℕ}
   let postOrd := postorderList out.D.k out.dist
   have hpo_len : postOrd.length = out.D.k := postorderList_length hk_pos out.dist
   have htake : postOrd.take out.D.k = postOrd := List.take_of_length_le hpo_len.le
-  have hlast : postOrd[out.D.k - 1]'(by omega) = out.r.1 := by
+  have hlast : postOrd[out.D.k - 1]'(by wr_omega) = out.r.1 := by
     have h1 := rocPostorder_last_eq_root out
     have h2 : out.D.k - 1 < (postorderList out.D.k out.dist).length := by
-      dsimp only [postOrd] at hpo_len; omega
+      dsimp only [postOrd] at hpo_len; wr_omega
     rwa [List.getD_eq_getElem _ _ h2] at h1
   have hsplit_po : postOrd = postOrd.take (out.D.k - 1) ++ [out.r.1] := by
     conv_lhs => rw [← List.take_append_drop (out.D.k - 1) postOrd]
     congr 1
-    rw [List.drop_eq_getElem_cons (by omega), hlast,
-      List.drop_eq_nil_of_le (by omega)]
+    rw [List.drop_eq_getElem_cons (by wr_omega), hlast,
+      List.drop_eq_nil_of_le (by wr_omega)]
   unfold rocPostCoreAssn
   rw [rocPostLoopWork_eq_active out _ out.D.k st hfl0, htake]
   have hmap_sp : (postOrd.map fun u => rocBagCoreAssn G out u (st.recs u)).prod =
@@ -817,10 +817,10 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
     Meets w p f (rowsOrCliqueValSpec w
       (rocPassValBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q)) := by
   sep_enter ⟨G, X, d, h, r⟩ with hh2 hG hXnd hXlt hgW hxW hhpW
-  set coreBud := rocPostCoreBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
+  wr_set coreBud := rocPostCoreBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
     (h, X.length, d) G.size
-  set loopBud := rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (h, X.length, d) G.size
-  set bud := rocPassValBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
+  wr_set loopBud := rocPostLoopBud C_lean C'_lean eBound C_tg T_bag (h, X.length, d) G.size
+  wr_set bud := rocPassValBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
     (h, X.length, d) G.size
   have hbud_eq : bud = coreBud + 250 * loopBud + 600 := rfl
   have hfree0 : Assn.free hp_1 (bud + r) =
@@ -828,9 +828,9 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
       Assn.free (hp_1 + 2) (coreBud + (250 * loopBud + 598 + r)) := by
     have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
       rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-    rw [show bud + r = 1 + (1 + (coreBud + (250 * loopBud + 598 + r))) by omega,
+    rw [show bud + r = 1 + (1 + (coreBud + (250 * loopBud + 598 + r))) by wr_omega,
       Assn.free_add' hp_1 1 _, Assn.free_add' (hp_1 + 1) 1 _, hf1, hf1,
-      show hp_1 + 1 + 1 = hp_1 + 2 by omega]
+      show hp_1 + 1 + 1 = hp_1 + 2 by wr_omega]
     ac_rfl
   sep_apply hfree0
   sep_step from ⟨0, h, d, G, X, g, xPtr, hp_1 + 2, 250 * loopBud + 598 + r⟩ -- endHp := coreP(...)
@@ -870,9 +870,9 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
           Assn.list (hp2 + G.n + out.D.k) st.descPtrs *
           rocPostLoopWork out (hp2 + G.n + out.D.k + out.D.k + 3) out.D.k st) := by
       unfold rocPostCoreAssn rocPrepTreeAssn rocPrepHdr0 rocPrepHdr2 rocPostStateArrays
-      rw [← ppOpaque_eq, show hp_1 + 2 + 1 = hp_1 + 3 by omega]; ac_rfl
+      rw [← ppOpaque_eq, show hp_1 + 2 + 1 = hp_1 + 3 by wr_omega]; ac_rfl
     have hhp1_le_hp2 : hp1 ≤ hp2 := by
-      rcases out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
+      rcases out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
     sep_apply hcore_un
     sep_step -- hp1 := mem[hp + 2]
     sep_step -- hp2 := mem[hp + 3]
@@ -888,7 +888,7 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
     · -- Rows branch (`flag = 0`)
       sep_step -- tblPtr := mem[stPtr + 1]
       have htblPtr_eq : tblPtr = st.lastTblPtr := by
-        have hsub : stPtr + 1 - (hp2 + G.n + out.D.k + out.D.k) = 1 := by omega
+        have hsub : stPtr + 1 - (hp2 + G.n + out.D.k + out.D.k) = 1 := by wr_omega
         rw [htblPtr]; simp [hsub]
       subst htblPtr_eq
       sep_apply hcore_un.symm
@@ -901,7 +901,7 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
       have htbl_le_loop : (encodeConcreteRows rows).length ≤ loopBud := by
         have hrecs := (hinv.2.2.2.2.2.2.1 hfl0).1
         have hlast_r := rocPostorder_last_eq_root out
-        have hr := hrecs (out.D.k - 1) (by omega)
+        have hr := hrecs (out.D.k - 1) (by wr_omega)
         rw [hlast_r] at hr
         have hval := hr.2.2.2.2.1
         have hbase_le_bag : hp2 + G.n + out.D.k + out.D.k + 3 ≤ (st.recs out.r.1).bagStart := by
@@ -909,51 +909,51 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
               hp2 + G.n + out.D.k + out.D.k + 3 ≤
                 (st.recs ((postorderList out.D.k out.dist).getD j 0)).bagStart := by
             intro j hj; induction j with
-            | zero => have := (hrecs 0 hj).1; simp only [↓reduceIte] at this; omega
+            | zero => have := (hrecs 0 hj).1; simp only [↓reduceIte] at this; wr_omega
             | succ m ihm =>
-              have hm_r := hrecs m (by omega)
+              have hm_r := hrecs m (by wr_omega)
               have hs_r := hrecs (m + 1) hj
               have h2 := hs_r.1
               simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte, Nat.add_sub_cancel] at h2
-              rw [h2]; exact le_trans (ihm (by omega)) hm_r.2.1
-          have := h0 (out.D.k - 1) (by omega); rwa [hlast_r] at this
+              rw [h2]; exact le_trans (ihm (by wr_omega)) hm_r.2.1
+          have := h0 (out.D.k - 1) (by wr_omega); rwa [hlast_r] at this
         have hhp1_ge_bs : (st.recs out.r.1).bagStart ≤ (st.recs out.r.1).hp1 := by
-          have := hval.1; omega
+          have := hval.1; wr_omega
         have htbl_lo : (st.recs out.r.1).hp1 + 3 ≤ (st.recs out.r.1).tblPtr := hval.2.1
         have htbl_hi : (st.recs out.r.1).tblPtr + (st.recs out.r.1).tbl.length ≤ (st.recs out.r.1).hp2 := hval.2.2.1
         have hhp2_end : (st.recs out.r.1).hpEnd = (st.recs out.r.1).hp2 := hval.2.2.2.2.2.2.2.2.2.2.2 rfl
         have hcur_eq := ((hinv.2.2.2.2.2.2.1 hfl0).2.2 (Fin.pos out.r)).1
         rw [hlast_r] at hcur_eq
-        rw [← htbl_eq]; dsimp only [endHp] at *; omega
+        rw [← htbl_eq]; dsimp only [endHp] at *; wr_omega
       have htbl_hi_end : st.lastTblPtr + (encodeConcreteRows rows).length ≤ endHp := by
         have hrecs := (hinv.2.2.2.2.2.2.1 hfl0).1
         have hlast_r := rocPostorder_last_eq_root out
-        have hr := hrecs (out.D.k - 1) (by omega)
+        have hr := hrecs (out.D.k - 1) (by wr_omega)
         rw [hlast_r] at hr
         have hval := hr.2.2.2.2.1
         have htbl_hi := hval.2.2.1
         have hhp2_end := hval.2.2.2.2.2.2.2.2.2.2.2 rfl
         have hcur_eq := ((hinv.2.2.2.2.2.2.1 hfl0).2.2 (Fin.pos out.r)).1
         rw [hlast_r] at hcur_eq
-        rw [hltPtr, ← htbl_eq]; dsimp only [endHp]; omega
-      set encLen := (encodeConcreteRows rows).length
+        rw [hltPtr, ← htbl_eq]; dsimp only [endHp]; wr_omega
+      wr_set encLen := (encodeConcreteRows rows).length
       have hfree_f : Assn.free endHp (250 * loopBud + 598 + r) =
           Assn.free endHp 5 * (endHp + 5 ↦ 0) *
           Assn.free (endHp + 6) encLen *
           Assn.free (endHp + 6 + encLen) (250 * loopBud + 598 - 6 - encLen + r) := by
         have hf1 : Assn.free (endHp + 5) 1 = (endHp + 5 ↦ 0) := by
           rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-        rw [show 250 * loopBud + 598 + r = 5 + (1 + (encLen + (250 * loopBud + 598 - 6 - encLen + r))) by omega,
+        rw [show 250 * loopBud + 598 + r = 5 + (1 + (encLen + (250 * loopBud + 598 - 6 - encLen + r))) by wr_omega,
           Assn.free_add' endHp 5 _, Assn.free_add' (endHp + 5) 1 _, hf1,
-          Assn.free_add' (endHp + 5 + 1) encLen _, show endHp + 5 + 1 = endHp + 6 by omega]
+          Assn.free_add' (endHp + 5 + 1) encLen _, show endHp + 5 + 1 = endHp + 6 by wr_omega]
         ac_rfl
       sep_apply hfac_op
       sep_apply hfree_f
       sep_step -- outPtr := endHp + 5
       sep_step -- mem[outPtr] := 0
       sep_step from ⟨rows, d, st.lastTblPtr, endHp + 6, encLen, endHp⟩ -- fLen := filterP(...)
-      · set kept := rows.filter fun R => decide (R.detail ≤ d)
-        set keptEnc := encodeConcreteRows kept
+      · wr_set kept := rows.filter fun R => decide (R.detail ≤ d)
+        wr_set keptEnc := encodeConcreteRows kept
         have hfLen_le : keptEnc.length ≤ encLen := ‹_›
         sep_apply hfac_op.symm
         have hcore_blk : rocPostCoreAssn eBound (hp_1 + 2) hp1 hp2 xPtr 0 d out st ≤
@@ -963,10 +963,10 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
             Assn.block endHp 5 ≤ Assn.block (hp_1 + 2) ((endHp + 5) - (hp_1 + 2)) := by
           calc _ ≤ Assn.block (hp_1 + 2) (endHp - (hp_1 + 2)) *
                 Assn.block endHp ((endHp + 5) - endHp) := by
-                rw [show (endHp + 5) - endHp = 5 by omega]
+                rw [show (endHp + 5) - endHp = 5 by wr_omega]
                 exact Assn.mul_le_mul_of_le hcore_blk le_rfl
             _ = Assn.block (hp_1 + 2) ((endHp + 5) - (hp_1 + 2)) :=
-                block_merge_pp (by omega) (by omega)
+                block_merge_pp (by wr_omega) (by wr_omega)
         have hout_cons : (endHp + 5 ↦ 0) * Assn.list (endHp + 6) keptEnc =
             Assn.list (endHp + 5) (0 :: keptEnc) := by
           rw [Assn.list_cons]
@@ -974,10 +974,10 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
             Assn.free (endHp + 6 + keptEnc.length) (encLen - keptEnc.length) *
             Assn.free (endHp + 6 + encLen) (250 * loopBud + 598 - 6 - encLen + r) ≤
             Assn.free (endHp + 6 + keptEnc.length) r * Assn.gc := by
-          rw [show endHp + 6 + encLen = (endHp + 6 + keptEnc.length) + (encLen - keptEnc.length) by omega,
+          rw [show endHp + 6 + encLen = (endHp + 6 + keptEnc.length) + (encLen - keptEnc.length) by wr_omega,
             ← Assn.free_add',
             show (encLen - keptEnc.length) + (250 * loopBud + 598 - 6 - encLen + r) =
-              r + ((encLen - keptEnc.length) + (250 * loopBud + 598 - 6 - encLen)) by omega,
+              r + ((encLen - keptEnc.length) + (250 * loopBud + 598 - 6 - encLen)) by wr_omega,
             Assn.free_add']
           exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
         sep_apply hpre_blk
@@ -986,11 +986,11 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
         sep_step -- mem[hp] := outPtr
         sep_step -- mem[hp + 1] := 1 + fLen
         sep_step -- retV := outPtr + 1 + fLen
-        have hret_eq : retV = endHp + 6 + keptEnc.length := by omega
+        have hret_eq : retV = endHp + 6 + keptEnc.length := by wr_omega
         subst hret_eq
-        have houtPtr_eq : outPtr = endHp + 5 := by omega
+        have houtPtr_eq : outPtr = endHp + 5 := by wr_omega
         subst houtPtr_eq
-        have hfLen_eq : fLen = keptEnc.length := by omega
+        have hfLen_eq : fLen = keptEnc.length := by wr_omega
         subst hfLen_eq
         refine SE.ret (EvalsTo.reg _) rfl rfl ?_
         dsimp only [argRegs, Outcome.value, rowsOrCliqueValSpec, Expr.size]
@@ -1002,15 +1002,15 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
           (Assn.le_iSup_of (endHp + 5) (Assn.le_iSup_of (0 :: keptEnc) ?_))))
         have hans : IsRowsOrCliqueValAnswer G X d h (0 :: keptEnc) :=
           Or.inl ⟨kept, hXnd, rfl, hrows_G.filter_detail_le (le_max_left d h)⟩
-        have hlen0 : (0 :: keptEnc).length = 1 + keptEnc.length := by simp; omega
-        rw [pure_eq_one_pp (⟨rfl, by omega, by rw [hlen0]; omega, by omega, hans⟩ :
+        have hlen0 : (0 :: keptEnc).length = 1 + keptEnc.length := by simp; wr_omega
+        rw [pure_eq_one_pp (⟨rfl, by wr_omega, by rw [hlen0]; wr_omega, by wr_omega, hans⟩ :
             [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
             hp_1 + 2 ≤ endHp + 5 ∧ endHp + 5 + (0 :: keptEnc).length ≤ endHp + 6 + keptEnc.length ∧
             endHp + 6 + keptEnc.length ≤ hp_1 + bud ∧ IsRowsOrCliqueValAnswer G X d h (0 :: keptEnc)), one_mul]
-        rw [hlen0, show endHp + 6 + keptEnc.length - (endHp + 5 + (1 + keptEnc.length)) = 0 by omega,
+        rw [hlen0, show endHp + 6 + keptEnc.length - (endHp + 5 + (1 + keptEnc.length)) = 0 by wr_omega,
           Assn.block_zero]
         refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-          unfold rocFilterValRowsCost; omega)) le_rfl).trans (le_of_eq ?_)
+          unfold rocFilterValRowsCost; wr_omega)) le_rfl).trans (le_of_eq ?_)
         simp only [List.prod_cons, List.prod_nil, mul_one]
         exact rocPassVal_re1 _ _ _ _ _ _ _ _
     · -- Clique branch (`flag = 1`)
@@ -1027,7 +1027,7 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
           (endHp ↦ 0) * Assn.free (endHp + 1) (250 * loopBud + 597 + r) := by
         have hf1 : Assn.free endHp 1 = (endHp ↦ 0) := by
           rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-        rw [show 250 * loopBud + 598 + r = 1 + (250 * loopBud + 597 + r) by omega,
+        rw [show 250 * loopBud + 598 + r = 1 + (250 * loopBud + 597 + r) by wr_omega,
           Assn.free_add' endHp 1 _, hf1]
       have hfree_drop : Assn.free (endHp + 1) (250 * loopBud + 597 + r) ≤
           Assn.free (endHp + 1) r * Assn.gc := by
@@ -1039,7 +1039,7 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
       sep_step -- mem[hp] := endHp
       sep_step -- mem[hp + 1] := 1
       sep_step -- retV := endHp + 1
-      have hret_eq : retV = endHp + 1 := by omega
+      have hret_eq : retV = endHp + 1 := by wr_omega
       subst hret_eq
       sep_apply hfree_drop
       have hlist1 : (endHp ↦ 1) = Assn.list endHp [1] := by
@@ -1053,12 +1053,12 @@ theorem rocPassVal_meets {w : ℕ} {p : Program} {f coreP filterP : ℕ}
       refine Assn.le_iSup_of g (Assn.le_iSup_of xPtr (Assn.le_iSup_of hp_1
         (Assn.le_iSup_of endHp (Assn.le_iSup_of [1] ?_))))
       have hans : IsRowsOrCliqueValAnswer G X d h [1] := Or.inr ⟨rfl, hKh⟩
-      rw [pure_eq_one_pp (⟨rfl, by omega, by simp, by omega, hans⟩ :
+      rw [pure_eq_one_pp (⟨rfl, by wr_omega, by simp, by wr_omega, hans⟩ :
           [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
           hp_1 + 2 ≤ endHp ∧ endHp + ([1] : List ℕ).length ≤ endHp + 1 ∧
           endHp + 1 ≤ hp_1 + bud ∧ IsRowsOrCliqueValAnswer G X d h [1]), one_mul]
       simp only [List.length_singleton, Nat.sub_self, Assn.block_zero]
-      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) le_rfl).trans (le_of_eq ?_)
+      refine (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) le_rfl).trans (le_of_eq ?_)
       simp only [List.prod_cons, List.prod_nil, mul_one]
       dsimp only [endHp]
       exact rocPassVal_re1 _ _ _ _ _ _ _ _
@@ -1092,12 +1092,12 @@ theorem rocModelRec_of_postInv {eBound C_tg : ℕ × ℕ → ℕ}
       (st.recs u).tbl = encodeFolioTable entries ∧
       IsFolioTable J (S.map fun v => B.idxOf v) hnd d' entries := by
   have hk_pos : 0 < out.D.k := Fin.pos out.r
-  set postOrd := postorderList out.D.k out.dist
+  wr_set postOrd := postorderList out.D.k out.dist
   have hpo_len : postOrd.length = out.D.k := postorderList_length hk_pos out.dist
   have hpo_perm : postOrd.Perm (List.range out.D.k) := postorderList_perm hk_pos out.dist
   have hu_mem : u ∈ postOrd := hpo_perm.mem_iff.mpr (List.mem_range.mpr hu)
   obtain ⟨j, hj_len, hj_eq⟩ := List.getElem_of_mem hu_mem
-  have hj_lt : j < out.D.k := by omega
+  have hj_lt : j < out.D.k := by wr_omega
   have hget : postOrd.getD j 0 = u := by rwa [List.getD_eq_getElem _ _ hj_len]
   have hrec := (hinv.2.2.2.2.2.2.1 hfl0).1 j hj_lt
   rw [hget] at hrec
@@ -1164,7 +1164,7 @@ noncomputable def rocModelBagView {eBound C_tg : ℕ × ℕ → ℕ}
       (chSeps.getD i []).length ≤ ((st.recs u).chGraphs[i]'hi).n ∧
       ((st.recs u).chGraphs[i]'hi).n ≤ eMax := by
     intro i hi
-    have hiC : i < C.length := by have := hval.2.2.2.2.1; dsimp only [C]; omega
+    have hiC : i < C.length := by have := hval.2.2.2.2.1; dsimp only [C]; wr_omega
     have h1 := hval.2.2.2.2.2.2.1 i hiC
     rwa [List.getD_eq_getElem _ _ hi] at h1
   rocAssembledGraph_bagAssemblyView (out.hBnd u hu) hB_lt hOE hS_nd hS_sub hchSeps
@@ -1221,9 +1221,9 @@ private lemma rocPendingPool_eq_prod_children {G : Graph} {X : List ℕ} {m : �
   let f : ℕ → Assn := fun c => Assn.list (recs c).hPtr (recs c).H.encode
   have hpo_perm : (postorderList out.D.k out.dist).Perm (List.range out.D.k) :=
     postorderList_perm hk_pos out.dist
-  set nonRoot := (List.range out.D.k).filter fun v => decide (v ≠ out.r.1)
+  wr_set nonRoot := (List.range out.D.k).filter fun v => decide (v ≠ out.r.1)
   have hnr_nd : nonRoot.Nodup := List.nodup_range.filter _
-  set flatCh := (List.range out.D.k).flatMap fun u => childrenFun out.par out.r.1 out.D.k u
+  wr_set flatCh := (List.range out.D.k).flatMap fun u => childrenFun out.par out.r.1 out.D.k u
   have hflat_nd : flatCh.Nodup := by
     rw [List.nodup_flatMap]
     refine ⟨fun u _ => childrenFun_nodup out.par out.r.1 out.D.k u, ?_⟩
@@ -1518,16 +1518,16 @@ theorem rocModel_sum_tbl_length_le {eBound C_tg : ℕ × ℕ → ℕ}
       ((postOrd.take n).map fun u => (st.recs u).tbl.length).sum + baseCur ≤
         if 0 < n then (st.recs (postOrd.getD (n - 1) 0)).hpEnd else baseCur by
     have hmain := this out.D.k le_rfl
-    rw [List.take_of_length_le hpo_len.le, ite_eq_left (by omega), ← hcur_eq] at hmain
-    omega
+    rw [List.take_of_length_le hpo_len.le, ite_eq_left (by wr_omega), ← hcur_eq] at hmain
+    wr_omega
   intro n hn
   induction n with
   | zero => simp
   | succ n ih =>
     have htake : postOrd.take (n + 1) = postOrd.take n ++ [postOrd.getD n 0] := by
-      rw [List.take_succ_eq_append_getElem (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     rw [htake, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-    have hr := hrecs n (by omega)
+    have hr := hrecs n (by wr_omega)
     have hval := hr.2.2.2.2.1
     have hlen_le : (st.recs (postOrd.getD n 0)).tbl.length ≤
         (st.recs (postOrd.getD n 0)).hpEnd - (st.recs (postOrd.getD n 0)).bagStart := by
@@ -1536,8 +1536,8 @@ theorem rocModel_sum_tbl_length_le {eBound C_tg : ℕ × ℕ → ℕ}
       have h3 := hval.2.2.1
       have h4 := hval.2.2.2.1
       dsimp only [postOrd] at *
-      omega
-    have hih := ih (by omega)
+      wr_omega
+    have hih := ih (by wr_omega)
     have hprev_eq : (st.recs (postOrd.getD n 0)).bagStart =
         if 0 < n then (st.recs (postOrd.getD (n - 1) 0)).hpEnd else baseCur := by
       rw [hr.1]; by_cases hnz : n = 0
@@ -1546,7 +1546,7 @@ theorem rocModel_sum_tbl_length_le {eBound C_tg : ℕ × ℕ → ℕ}
     have hbs_le : (st.recs (postOrd.getD n 0)).bagStart ≤ (st.recs (postOrd.getD n 0)).hpEnd :=
       hr.2.1
     simp only [Nat.succ_pos, ↓reduceIte, Nat.add_sub_cancel]
-    omega
+    wr_omega
 
 /-- Deterministic `Module String` bundling `rocPostorderCore` and `rocPassVal`. -/
 def rocPostorderPassTopMod : Module String := ⟨[

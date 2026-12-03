@@ -49,7 +49,7 @@ theorem lhRun_encParts_split1 (p : ℕ) (ls : List (List ℕ)) {i : ℕ} (hi : i
       Assn.list (p + st + P.length) (E.drop (st + P.length)) := by
   intro E st P
   have hle : st + P.length ≤ E.length := partStart_add_le ls hi
-  have hst : st ≤ E.length := by omega
+  have hst : st ≤ E.length := by wr_omega
   have hslice : (E.drop st).take P.length = P := encParts_drop_take ls hi
   have hE : E = E.take st ++ P ++ E.drop (st + P.length) := by
     conv_lhs => rw [← List.take_append_drop st E]
@@ -74,7 +74,7 @@ theorem lhRun_encParts_split2 (p : ℕ) (ls : List (List ℕ)) {i j : ℕ}
       Assn.list (p + s2) P2 *
       Assn.list (p + s2 + P2.length) (E.drop (s2 + P2.length)) := by
   intro E s1 P1 s2 P2
-  have hi : i < ls.length := by omega
+  have hi : i < ls.length := by wr_omega
   have hle1 : s1 + P1.length ≤ E.length := partStart_add_le ls hi
   have hle2 : s2 + P2.length ≤ E.length := partStart_add_le ls hj
   have hs12 : s1 + P1.length ≤ s2 := by
@@ -83,29 +83,29 @@ theorem lhRun_encParts_split2 (p : ℕ) (ls : List (List ℕ)) {i j : ℕ}
     have hsum : ((ls.take (i + 1)).map List.length).sum ≤ ((ls.take j).map List.length).sum := by
       have htk : ls.take j = ls.take (i + 1) ++ (ls.take j).drop (i + 1) := by
         conv_lhs => rw [← List.take_append_drop (i + 1) (ls.take j)]
-        rw [List.take_take, Nat.min_eq_left (by omega)]
+        rw [List.take_take, Nat.min_eq_left (by wr_omega)]
       conv_rhs => rw [htk, List.map_append, List.sum_append]
-      omega
+      wr_omega
     dsimp only [s2, partStart]
-    omega
+    wr_omega
   have hsl2 : (E.drop s2).take P2.length = P2 := encParts_drop_take ls hj
   have hmid : E.drop (s1 + P1.length) =
       (E.drop (s1 + P1.length)).take (s2 - (s1 + P1.length)) ++ P2 ++ E.drop (s2 + P2.length) := by
     conv_lhs => rw [← List.take_append_drop (s2 - (s1 + P1.length)) (E.drop (s1 + P1.length))]
     rw [List.append_assoc]
     congr 1
-    rw [List.drop_drop, show s1 + P1.length + (s2 - (s1 + P1.length)) = s2 by omega]
+    rw [List.drop_drop, show s1 + P1.length + (s2 - (s1 + P1.length)) = s2 by wr_omega]
     conv_lhs => rw [← List.take_append_drop P2.length (E.drop s2)]
     rw [hsl2, List.drop_drop]
   rw [lhRun_encParts_split1 p ls hi]
   conv_lhs => rw [show List.drop (partStart ls i + (ls.getD i []).length) (encParts ls) =
       E.drop (s1 + P1.length) from rfl, hmid]
   rw [Assn.list_append, Assn.list_append, List.length_append,
-    List.length_take_of_le (by simp; omega),
+    List.length_take_of_le (by simp; wr_omega),
     show p + partStart ls i + (ls.getD i []).length + (s2 - (s1 + P1.length)) = p + s2 by
-      dsimp only [s1, P1, s2] at hs12 ⊢; omega,
+      dsimp only [s1, P1, s2] at hs12 ⊢; wr_omega,
     show p + partStart ls i + (ls.getD i []).length + (s2 - (s1 + P1.length) + P2.length) =
-      p + s2 + P2.length by dsimp only [s1, P1, s2] at hs12 ⊢; omega]
+      p + s2 + P2.length by dsimp only [s1, P1, s2] at hs12 ⊢; wr_omega]
   simp only [mul_assoc]
   rfl
 
@@ -148,7 +148,7 @@ private theorem lhRun_foldl_isNode_01 (M : NodeMap) (zs : List ℕ) (acc : List 
         split_ifs
         · exact Or.inr rfl
         · rw [← List.getD_eq_getElem _ _ hv]; exact hacc v
-      · rw [List.getD_eq_default _ _ (by simp; omega)]; exact Or.inl rfl
+      · rw [List.getD_eq_default _ _ (by simp; wr_omega)]; exact Or.inl rfl
     · exact hacc v
 
 theorem lhRun_nodeMask_01 (M : NodeMap) (n v : ℕ) :
@@ -158,7 +158,7 @@ theorem lhRun_nodeMask_01 (M : NodeMap) (n v : ℕ) :
   intro u
   by_cases hu : u < n
   · rw [List.getD_eq_getElem _ _ (by simp [hu])]; simp
-  · rw [List.getD_eq_default _ _ (by simp; omega)]; exact Or.inl rfl
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]; exact Or.inl rfl
 
 theorem lhRun_nodeMask_length (M : NodeMap) (n : ℕ) :
     (lcNodeMaskDet M n).length = n := by
@@ -217,7 +217,7 @@ theorem lhRun_edgeCellTab_lt (cells : List Cell) (m e : ℕ) (hpos : 0 < cells.l
           split_ifs
           · exact hk
           · rw [← List.getD_eq_getElem _ _ hy]; exact hacc y
-        · rw [List.getD_eq_default _ _ (by simp; omega)]; exact hpos
+        · rw [List.getD_eq_default _ _ (by simp; wr_omega)]; exact hpos
       · exact hacc y
   have houter : ∀ (ks acc : List ℕ), (∀ k ∈ ks, k < cells.length) →
       (∀ x, acc.getD x 0 < cells.length) →
@@ -234,7 +234,7 @@ theorem lhRun_edgeCellTab_lt (cells : List Cell) (m e : ℕ) (hpos : 0 < cells.l
   intro x
   by_cases hx : x < m
   · rw [List.getD_eq_getElem _ _ (by simp [hx])]; simpa using hpos
-  · rw [List.getD_eq_default _ _ (by simp; omega)]; exact hpos
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]; exact hpos
 
 /-- Tracing any grounded cycle avoiding `R.center` using the 10-word chord table `lcChordTabDet`
 equals `(T.fullTrace hR hG hAv).map Fin.val`. -/
@@ -269,11 +269,11 @@ theorem lhRun_traceCycle_cyl_eq {S : Society} {R : Rendition} (T : TracedMap S R
     have hv_lt : (C i).verts[j.1]'j.2 < S.graph.n := hG.1.2.2.2.2.1 _ (List.getElem_mem j.2)
     rw [Bool.eq_iff_iff, lcIsNodeFn_spec T.map S.graph.n hv_lt, decide_eq_true_eq, T.isNode_iff]
   rw [hps]
-  set ps := nodePositions R (C i)
+  wr_set ps := nodePositions R (C i)
   apply List.ext_getElem (by simp)
   intro j h1 _
   have hj : j < ps.length := by simpa using h1
-  have hj1 : (j + 1) % ps.length < ps.length := Nat.mod_lt _ (by omega)
+  have hj1 : (j + 1) % ps.length < ps.length := Nat.mod_lt _ (by wr_omega)
   have hgj : (ps.map Fin.val).getD j 0 = (ps[j]'hj).1 := by
     rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getElem_map]
   have hgj1 : (ps.map Fin.val).getD ((j + 1) % ps.length) 0 = (ps[(j + 1) % ps.length]'hj1).1 := by
@@ -304,7 +304,7 @@ theorem lhRun_traceCycle_cyl_eq {S : Society} {R : Rendition} (T : TracedMap S R
     have hfl' : (T.fullTrace hR hG hAv).length = ps.length := by
       unfold TracedMap.fullTrace; simp [ps]
     have := hG.cycleNodes_length_ge_two hR
-    omega
+    wr_omega
   have ha_mem : (C i).verts[(ps[j]'hj).1]'ha_lt ∈
       R.cells[Rendition.cycleCellAt hR hG.1 (ps[j]'hj).1].ports := by
     have hmem_v : (C i).verts[(ps[j]'hj).1]'ha_lt ∈
@@ -323,9 +323,9 @@ theorem lhRun_traceCycle_cyl_eq {S : Society} {R : Rendition} (T : TracedMap S R
     have hj_eq : j = (j + 1) % ps.length :=
       (List.Nodup.getElem_inj_iff hps_nd).mp (Fin.ext hinj)
     by_cases hlast : j + 1 < ps.length
-    · rw [Nat.mod_eq_of_lt hlast] at hj_eq; omega
-    · have : j + 1 = ps.length := by omega
-      rw [this, Nat.mod_self] at hj_eq; omega
+    · rw [Nat.mod_eq_of_lt hlast] at hj_eq; wr_omega
+    · have : j + 1 = ps.length := by wr_omega
+      rw [this, Nat.mod_self] at hj_eq; wr_omega
   have hb_mem : (C i).verts[(ps[(j + 1) % ps.length]'hj1).1]'hb_lt ∈
       R.cells[Rendition.cycleCellAt hR hG.1 (ps[j]'hj).1].ports := by
     let L := (C i).verts.length
@@ -333,8 +333,8 @@ theorem lhRun_traceCycle_cyl_eq {S : Society} {R : Rendition} (T : TracedMap S R
     let b := (ps[(j + 1) % ps.length]'hj1).1
     let d := if a < b then b - a else b + L - a
     have hab_idx : a ≠ b := fun h => hab (by congr 1)
-    have hd_pos : 0 < d := by dsimp only [d]; split_ifs <;> omega
-    have hd_lt : d < L := by dsimp only [d]; split_ifs <;> omega
+    have hd_pos : 0 < d := by dsimp only [d]; split_ifs <;> wr_omega
+    have hd_lt : d < L := by dsimp only [d]; split_ifs <;> wr_omega
     have hps_pw : ps.Pairwise (· < ·) := by
       dsimp only [ps, nodePositions]
       exact List.Pairwise.filter _ (List.pairwise_lt_finRange L)
@@ -350,62 +350,62 @@ theorem lhRun_traceCycle_cyl_eq {S : Society} {R : Rendition} (T : TracedMap S R
       by_cases hlast : j + 1 < ps.length
       · have hmod : (j + 1) % ps.length = j + 1 := Nat.mod_eq_of_lt hlast
         have hab_lt : a < b := by
-          have := List.pairwise_iff_getElem.mp hps_pw j (j + 1) hj hlast (by omega)
+          have := List.pairwise_iff_getElem.mp hps_pw j (j + 1) hj hlast (by wr_omega)
           simpa [a, b, hmod] using this
         have hd_eq : d = b - a := by simp [d, hab_lt]
-        have hmod_at : (a + t) % L = a + t := Nat.mod_eq_of_lt (by omega)
+        have hmod_at : (a + t) % L = a + t := Nat.mod_eq_of_lt (by wr_omega)
         have hlt_kj : j < k := by
           by_contra hle
           rcases Nat.eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt
-          · omega
-          · have := List.pairwise_iff_getElem.mp hps_pw k j hk hj hlt; omega
+          · wr_omega
+          · have := List.pairwise_iff_getElem.mp hps_pw k j hk hj hlt; wr_omega
         have hlt_k1 : k < j + 1 := by
           by_contra hle
           rcases Nat.eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt
           · have hbv : b = (ps[j + 1]'hlast).1 := by simp only [b, hmod]
-            omega
+            wr_omega
           · have := List.pairwise_iff_getElem.mp hps_pw (j + 1) k hlast hk hlt
             have hbv : b = (ps[j + 1]'hlast).1 := by simp only [b, hmod]
-            omega
-        omega
-      · have hj_last : j + 1 = ps.length := by omega
+            wr_omega
+        wr_omega
+      · have hj_last : j + 1 = ps.length := by wr_omega
         have hmod : (j + 1) % ps.length = 0 := by rw [hj_last, Nat.mod_self]
         have hba_lt : b < a := by
-          have := List.pairwise_iff_getElem.mp hps_pw 0 j (by omega) hj (by omega)
+          have := List.pairwise_iff_getElem.mp hps_pw 0 j (by wr_omega) hj (by wr_omega)
           simpa [a, b, hmod] using this
-        have hd_eq : d = b + L - a := by dsimp only [d]; split_ifs <;> omega
+        have hd_eq : d = b + L - a := by dsimp only [d]; split_ifs <;> wr_omega
         by_cases hwrap : a + t < L
         · have hmod_at : (a + t) % L = a + t := Nat.mod_eq_of_lt hwrap
           have hlt_jk : j < k := by
             by_contra hle
             rcases Nat.eq_or_lt_of_le (Nat.le_of_not_lt hle) with rfl | hlt
-            · omega
-            · have := List.pairwise_iff_getElem.mp hps_pw k j hk hj hlt; omega
-          omega
+            · wr_omega
+            · have := List.pairwise_iff_getElem.mp hps_pw k j hk hj hlt; wr_omega
+          wr_omega
         · have hmod_at : (a + t) % L = a + t - L := by
-            have hsub : a + t = (a + t - L) + L := by omega
+            have hsub : a + t = (a + t - L) + L := by wr_omega
             conv_lhs => rw [hsub]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
           have hlt_k0 : k < 0 := by
             by_contra hle
             rcases Nat.eq_or_lt_of_le (Nat.le_of_not_lt hle) with h0 | hgt
-            · have h0' : k = 0 := by omega
+            · have h0' : k = 0 := by wr_omega
               subst h0'
-              have hbv : b = (ps[0]'(by omega)).1 := by simp only [b, hmod]
-              omega
-            · have := List.pairwise_iff_getElem.mp hps_pw 0 k (by omega) hk hgt
-              have hbv : b = (ps[0]'(by omega)).1 := by simp only [b, hmod]
-              omega
-          omega
+              have hbv : b = (ps[0]'(by wr_omega)).1 := by simp only [b, hmod]
+              wr_omega
+            · have := List.pairwise_iff_getElem.mp hps_pw 0 k (by wr_omega) hk hgt
+              have hbv : b = (ps[0]'(by wr_omega)).1 := by simp only [b, hmod]
+              wr_omega
+          wr_omega
     have hsame := Rendition.same_cell_between_transitions hR hG.1 a d hno
-    have hprev := hsame (d - 1) (by omega)
+    have hprev := hsame (d - 1) (by wr_omega)
     have hmem_v : (C i).verts[b]'hb_lt ∈ R.cells[Rendition.cycleCellAt hR hG.1 a].verts := by
       have hm := (Rendition.cycleCellAt_ends_mem hR hG.1 (a + (d - 1))).2
       have hmod_b : (a + (d - 1) + 1) % (C i).verts.length = b := by
-        have hsum : a + (d - 1) + 1 = a + d := by omega
+        have hsum : a + (d - 1) + 1 = a + d := by wr_omega
         rw [hsum]; dsimp only [d, L]; split_ifs
-        · rw [show a + (b - a) = b by omega, Nat.mod_eq_of_lt hb_lt]
-        · rw [show a + (b + (C i).verts.length - a) = b + (C i).verts.length by omega,
+        · rw [show a + (b - a) = b by wr_omega, Nat.mod_eq_of_lt hb_lt]
+        · rw [show a + (b + (C i).verts.length - a) = b + (C i).verts.length by wr_omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt hb_lt]
       simpa [hprev, hmod_b] using hm
     have hnode : R.map.IsNode ((C i).verts[b]'hb_lt) := by
@@ -436,7 +436,7 @@ theorem lhRun_peel_labN_map (M : NodeMap) (C : List (Fin M.F)) (kept : List (Fin
 
 theorem lhRun_part_len_le_encParts (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     (ls.getD i []).length ≤ (encParts ls).length := by
-  have := partStart_add_le ls hi; omega
+  have := partStart_add_le ls hi; wr_omega
 
 theorem lhRun_n_le_rend {S : Society} {R : Rendition} (hR : R.IsRendition S) :
     S.graph.n ≤ R.encode.length := by
@@ -480,10 +480,10 @@ theorem lhRun_n_le_rend {S : Society} {R : Rendition} (hR : R.IsRendition S) :
     | cons c cs ih =>
       simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, List.length_append,
         glueCell_encode_length] at ih ⊢
-      omega
+      wr_omega
   have hRenc : R.encode.length = 1 + 4 * R.map.F + 2 + (R.cells.flatMap Cell.encode).length + 1 := by
-    simp [Rendition.encode, glueNodeMap_encode_length]; omega
-  omega
+    simp [Rendition.encode, glueNodeMap_encode_length]; wr_omega
+  wr_omega
 
 theorem lhRun_cells_flat_le_rend (R : Rendition) :
     (R.cells.map Cell.ports).flatten.length ≤ R.encode.length ∧
@@ -500,10 +500,10 @@ theorem lhRun_cells_flat_le_rend (R : Rendition) :
     | cons c cs ih =>
       simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, List.length_append,
         List.length_cons, glueCell_encode_length] at ih ⊢
-      omega
+      wr_omega
   have hRenc : R.encode.length = 1 + 4 * R.map.F + 2 + (R.cells.flatMap Cell.encode).length + 1 := by
-    simp [Rendition.encode, glueNodeMap_encode_length]; omega
-  omega
+    simp [Rendition.encode, glueNodeMap_encode_length]; wr_omega
+  wr_omega
 
 theorem lhRun_cyl_sum_rays_le {S : Society} {R : Rendition} (T : TracedMap S R)
     (hR : R.IsRendition S) (arcChoice : Fin R.cells.length → Bool) {s : ℕ} {C : Fin s → Cycle}
@@ -522,8 +522,8 @@ theorem lhRun_cyl_sum_rays_le {S : Society} {R : Rendition} (T : TracedMap S R)
       intro j h1 _
       have hj : j < K := by simpa using h1
       simp [hj]
-    rw [hEq]; omega
-  omega
+    rw [hEq]; wr_omega
+  wr_omega
 
 theorem lhRun_vInv_agree_cropTx {n m s r : ℕ} {vMask eMask bA bB vInv eInv : List ℕ}
     {Ps : List Path}
@@ -547,15 +547,15 @@ theorem lhRun_vInv_agree_cropTx {n m s r : ℕ} {vMask eMask bA bB vInv eInv : L
   intro j hj
   rw [List.mem_range] at hj
   obtain ⟨hE, hba, hvlt, helt, hvm, hem⟩ := hPs j hj
-  set Q := Ps.getD (s + j) ⟨[], []⟩
-  set ba := bA.getD j 0
-  set bb := bB.getD j 0
-  have hv1 := lcCropPath_verts ba bb vInv eInv Q (by omega)
+  wr_set Q := Ps.getD (s + j) ⟨[], []⟩
+  wr_set ba := bA.getD j 0
+  wr_set bb := bB.getD j 0
+  have hv1 := lcCropPath_verts ba bb vInv eInv Q (by wr_omega)
   have hv2 := lcCropPath_verts ba bb (ascInvTable n (ascCompactList n vMask))
-    (ascInvTable m (ascCompactList m eMask)) Q (by omega)
-  have he1 := lcCropPath_edges ba bb vInv eInv Q hE (by omega)
+    (ascInvTable m (ascCompactList m eMask)) Q (by wr_omega)
+  have he1 := lcCropPath_edges ba bb vInv eInv Q hE (by wr_omega)
   have he2 := lcCropPath_edges ba bb (ascInvTable n (ascCompactList n vMask))
-    (ascInvTable m (ascCompactList m eMask)) Q hE (by omega)
+    (ascInvTable m (ascCompactList m eMask)) Q hE (by wr_omega)
   cases h1 : cropLinkagePathDet ba bb vInv eInv Q with
   | mk vs1 es1 =>
     cases h2 : cropLinkagePathDet ba bb (ascInvTable n (ascCompactList n vMask))
@@ -612,32 +612,32 @@ theorem lhRun_cropTx_encode_le {s r : ℕ} {bA bB vInv eInv : List ℕ} {Ps : Li
       rw [List.flatMap_append, List.flatMap_append, List.length_append, List.length_append]
     suffices (((List.range r).map fun j =>
         cropLinkagePathDet (bA.getD j 0) (bB.getD j 0) vInv eInv (Ps.getD (s + j) ⟨[], []⟩)).flatMap
-        Path.encode).length ≤ (((Ps.drop s).take r).flatMap Path.encode).length by omega
+        Path.encode).length ≤ (((Ps.drop s).take r).flatMap Path.encode).length by wr_omega
     clear hsplit
     induction r with
     | zero => simp
     | succ k ih =>
-      have hk : k < (Ps.drop s).length := by simp; omega
-      have hsk : s + k < Ps.length := by omega
-      have ih' := ih (by omega) (fun j hj => hPs j (by omega))
+      have hk : k < (Ps.drop s).length := by simp; wr_omega
+      have hsk : s + k < Ps.length := by wr_omega
+      have ih' := ih (by wr_omega) (fun j hj => hPs j (by wr_omega))
       rw [List.range_succ, List.map_append, List.map_singleton, List.flatMap_append,
         List.flatMap_singleton, List.length_append,
         List.take_succ_eq_append_getElem hk, List.flatMap_append, List.flatMap_singleton,
         List.length_append]
-      obtain ⟨hE, hba⟩ := hPs k (by omega)
+      obtain ⟨hE, hba⟩ := hPs k (by wr_omega)
       rw [List.getD_eq_getElem _ _ hsk] at hE hba ⊢
       have hdrop_eq : (Ps.drop s)[k]'hk = Ps[s + k]'hsk := List.getElem_drop
       rw [hdrop_eq]
-      have hlv := lcCropPath_verts_length (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k] (by omega)
-      have hle' := lcCropPath_edges_length (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k] hE (by omega)
+      have hlv := lcCropPath_verts_length (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k] (by wr_omega)
+      have hle' := lcCropPath_edges_length (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k] hE (by wr_omega)
       have hPenc : Ps[s + k].encode.length = 2 + Ps[s + k].verts.length + Ps[s + k].edges.length :=
         (glue_path_encode_fields Ps[s + k]).2.2.1
       have hCenc : (cropLinkagePathDet (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k]).encode.length =
           2 + (cropLinkagePathDet (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k]).verts.length +
             (cropLinkagePathDet (bA.getD k 0) (bB.getD k 0) vInv eInv Ps[s + k]).edges.length :=
         (glue_path_encode_fields _).2.2.1
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 end
 

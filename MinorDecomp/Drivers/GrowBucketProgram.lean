@@ -75,7 +75,7 @@ theorem growBuckets_meets {w : ℕ} {p : Program} {f compP bucketP : ℕ}
   sep_enter ⟨J, M⟩ with hJ hM hw hfit
   have hcs : h + J.n + (J.n + 1) + (J.m + J.m) + J.n + J.n + 1 < 2 ^ w := by
     unfold growCompSpace at hfit
-    omega
+    wr_omega
   sep_apply (show Assn.tank h (growCompSpace J.n J.m) =
       Assn.tank h (J.n + (J.n + 1) + (J.m + J.m) + J.n + J.n + 1 + 0) from rfl)
   sep_step from (J, M, 0)
@@ -91,18 +91,18 @@ theorem growBuckets_meets {w : ℕ} {p : Program} {f compP bucketP : ℕ}
   have hstartN : start N count ≤ J.m + J.m := by assumption
   have hspaceLE : bucketSpace J.n J.m count ≤ bucketSpace J.n J.m J.n := by
     unfold bucketSpace
-    omega
+    wr_omega
   have hcostLE : bucketCost J.n J.m count ≤ bucketCost J.n J.m J.n := by
     unfold bucketCost adjBuildCost
-    omega
+    wr_omega
   have hfree : bucketSpace J.n J.m J.n =
-      bucketSpace J.n J.m count + (bucketSpace J.n J.m J.n - bucketSpace J.n J.m count) := by omega
+      bucketSpace J.n J.m count + (bucketSpace J.n J.m J.n - bucketSpace J.n J.m count) := by wr_omega
   have hsum : h + J.n + J.n + 1 + J.m + J.m + J.n + J.n + 1 =
-      h + growCompSpace J.n J.m := by unfold growCompSpace; omega
+      h + growCompSpace J.n J.m := by unfold growCompSpace; wr_omega
   have hcost : growBucketsCost J - growCompSpace J.n J.m =
       compOffCost J.n J.m + bucketCost J.n J.m J.n + 150 := by
     unfold growBucketsCost
-    omega
+    wr_omega
   rw [hcost]
   sep_step
   rw [hb_1, hsum, hfree]
@@ -133,10 +133,10 @@ theorem growBuckets_meets {w : ℕ} {p : Program} {f compP bucketP : ℕ}
       Assn.block h (growCompSpace J.n J.m + bucketSpace J.n J.m J.n) := by
     have hvp_len : (vertPairs L J.n count).length = J.n := by simp [vertPairs]
     have hvp_keys : ∀ x ∈ vertPairs L J.n count, x.1 < count + 1 := fun x hx => by
-      obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> omega
+      obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> wr_omega
     have hep_len : (edgePairs J L count).length = J.m := by simp [edgePairs]
     have hep_keys : ∀ x ∈ edgePairs J L count, x.1 < count + 1 := fun x hx => by
-      obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> omega
+      obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> wr_omega
     have hL_blk : Assn.list h L ≤ Assn.block h J.n := Assn.list_le_block hLs
     have hN_blk : Assn.adj (h + J.n) (h + J.n + J.n + 1) count N *
         Assn.block (h + J.n + (count + 1)) (J.n - count) *
@@ -160,16 +160,16 @@ theorem growBuckets_meets {w : ℕ} {p : Program} {f compP bucketP : ℕ}
         _ = Assn.block (h + J.n) (J.n + 1) * Assn.block (h + J.n + (J.n + 1)) (J.m + J.m) := by
             rw [block_merge_eq rfl, block_merge_eq rfl]
             congr 1
-            · exact congrArg (Assn.block _) (by omega)
-            · rw [show h + J.n + J.n + 1 = h + J.n + (J.n + 1) by omega]
-              exact congrArg (Assn.block _) (by omega)
+            · exact congrArg (Assn.block _) (by wr_omega)
+            · rw [show h + J.n + J.n + 1 = h + J.n + (J.n + 1) by wr_omega]
+              exact congrArg (Assn.block _) (by wr_omega)
         _ = Assn.block (h + J.n) ((J.n + 1) + (J.m + J.m)) := block_merge_eq rfl
     have hv_blk : Assn.adj v (v + count + 2) (count + 1) (adjOf (vertPairs L J.n count)) ≤
         Assn.block v (count + 1 + 1 + J.n) :=
-      adj_le_block (by omega) (by rw [start_adjOf_eq hvp_keys, hvp_len])
+      adj_le_block (by wr_omega) (by rw [start_adjOf_eq hvp_keys, hvp_len])
     have hf_blk : Assn.adj f (f + count + 2) (count + 1) (adjOf (edgePairs J L count)) ≤
         Assn.block f (count + 1 + 1 + J.m) :=
-      adj_le_block (by omega) (by rw [start_adjOf_eq hep_keys, hep_len])
+      adj_le_block (by wr_omega) (by rw [start_adjOf_eq hep_keys, hep_len])
     have htail_blk : Assn.free (b + bucketSpace J.n J.m count)
           (bucketSpace J.n J.m J.n - bucketSpace J.n J.m count) ≤
         Assn.block (b + bucketSpace J.n J.m count)
@@ -198,13 +198,13 @@ theorem growBuckets_meets {w : ℕ} {p : Program} {f compP bucketP : ℕ}
                 (bucketSpace J.n J.m J.n - bucketSpace J.n J.m count) := by gcongr
       _ = Assn.block h (growCompSpace J.n J.m + bucketSpace J.n J.m J.n) := by
           rw [block_merge_eq rfl,
-              block_merge_eq (by omega),
-              block_merge_eq (by dsimp only [b, growCompSpace]; omega),
-              block_merge_eq (by dsimp only [v, b, growCompSpace]; omega),
-              block_merge_eq (by dsimp only [g, v, b, growCompSpace]; omega),
-              block_merge_eq (by dsimp only [f, g, v, b, growCompSpace]; omega),
-              block_merge_eq (by dsimp only [b, growCompSpace, bucketSpace]; omega)]
-          exact congrArg (Assn.block h) (by unfold growCompSpace bucketSpace; omega)
+              block_merge_eq (by wr_omega),
+              block_merge_eq (by dsimp only [b, growCompSpace]; wr_omega),
+              block_merge_eq (by dsimp only [v, b, growCompSpace]; wr_omega),
+              block_merge_eq (by dsimp only [g, v, b, growCompSpace]; wr_omega),
+              block_merge_eq (by dsimp only [f, g, v, b, growCompSpace]; wr_omega),
+              block_merge_eq (by dsimp only [b, growCompSpace, bucketSpace]; wr_omega)]
+          exact congrArg (Assn.block h) (by unfold growCompSpace bucketSpace; wr_omega)
   sep_apply (show Assn.tank (h + (J.n + (J.n + 1) + (J.m + J.m) + J.n + J.n + 1)) 0 = 1 by
     simp [Assn.tank])
   sep_apply (show Assn.block (h + J.n + (count + 1)) (J.n - count) *

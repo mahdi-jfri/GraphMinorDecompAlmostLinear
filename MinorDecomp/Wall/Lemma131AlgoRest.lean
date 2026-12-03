@@ -46,7 +46,7 @@ structure L131RestIn where
   hr0_le : claim13AR0 u.p (6 * u.σ + 21) u.a₀.1 + 2 + (6 * u.σ + 21) ≤ hW
   /-- Row `i` of the chosen subwall lies in row `r₀ + i` of `W`. -/
   hr0_sub : ∀ i < 6 * u.σ + 21,
-    (candSubwallInterior (by have := u.hσ; omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀).rowVerts i ⊆
+    (candSubwallInterior (by have := u.hσ; wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀).rowVerts i ⊆
       W.rowVerts (claim13AR0 u.p (6 * u.σ + 21) u.a₀.1 + 2 + i)
   /-- The end of the free region. -/
   E : ℕ
@@ -134,7 +134,7 @@ end
 /-- The memory of stage 3A grows with the number of flags of its traced map. -/
 public lemma l131Stage3ASpace_mono {n h F F' : ℕ} (hF : F ≤ F') :
     l131Stage3ASpace n h F ≤ l131Stage3ASpace n h F' := by
-  unfold l131Stage3ASpace l131RunPhase3Peel1Space l131PeelBufSpace; omega
+  unfold l131Stage3ASpace l131RunPhase3Peel1Space l131PeelBufSpace; wr_omega
 
 private lemma c1r_hide_post {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
     {c : ℤ} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
@@ -160,26 +160,26 @@ public theorem l131TopRest_meets {w : ℕ} {p : Program} {f s2P s3AP tailP : ℕ
   unfold l131RestSpace at hRS
   dsimp only at hRS
   sep_apply (c1_free_cut u.pBuf (l131Stage2Space u.G.n u.G.m u.origE.length u.s₀.R.encode.length
-    u.s₀.R.cells.length) E (by omega))
+    u.s₀.R.cells.length) E (by wr_omega))
   sep_apply (c1_free_cut (u.pBuf + l131Stage2Space u.G.n u.G.m u.origE.length u.s₀.R.encode.length
-    u.s₀.R.cells.length) (l131Stage3ASpace u.G.n (6 * u.σ + 21) u.M_fin.F) E (by omega))
+    u.s₀.R.cells.length) (l131Stage3ASpace u.G.n (6 * u.σ + 21) u.M_fin.F) E (by wr_omega))
   have hb2 : u.pBuf + l131Stage2Space u.G.n u.G.m u.origE.length u.s₀.R.encode.length
-      u.s₀.R.cells.length < 2 ^ w := by omega
+      u.s₀.R.cells.length < 2 ^ w := by wr_omega
   sep_step from u
   rw [← hpS3A]
-  have hb3A : pS3A + l131Stage3ASpace u.G.n (6 * u.σ + 21) u.M_fin.F < 2 ^ w := by omega
+  have hb3A : pS3A + l131Stage3ASpace u.G.n (6 * u.σ + 21) u.M_fin.F < 2 ^ w := by wr_omega
   sep_step from (u, pS3A)
   have hTF : l131Stage3ASpace u.G.n (6 * u.σ + 21) o.T.map.F =
       l131Stage3ASpace u.G.n (6 * u.σ + 21) u.M_fin.F := by rw [o.hT_map]
   rw [hTF] at hpS3B
   rw [← hpS3B]
-  have hbT : pS3A + l131Stage3ASpace u.G.n (6 * u.σ + 21) o.T.map.F < 2 ^ w := by omega
-  have hbT2 : pS3B + l131TailSpace u ≤ E := by omega
+  have hbT : pS3A + l131Stage3ASpace u.G.n (6 * u.σ + 21) o.T.map.F < 2 ^ w := by wr_omega
+  have hbT2 : pS3B + l131TailSpace u ≤ E := by wr_omega
   sep_step from (⟨⟨u, o, pS3A, pS3B⟩, hp, hW, W, hr0_le, hr0_sub, E⟩ : L131TailIn)
-  have hret : vEnd ≤ u.pBuf + l131RestSpace u := by unfold l131RestSpace; dsimp only; omega
+  have hret : vEnd ≤ u.pBuf + l131RestSpace u := by unfold l131RestSpace; dsimp only; wr_omega
   clear hRS hS3A hTF
   subst hQ'
   sep_step
-  unfold l131RestCost; omega
+  unfold l131RestCost; wr_omega
 
 end MinorDecomp.Wall

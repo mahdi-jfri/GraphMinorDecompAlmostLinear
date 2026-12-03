@@ -270,7 +270,7 @@ theorem dwLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
   have hAr0 := hAr
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, hqP, -⟩ := hAr0
   have hI0 := DwInv.init hPre
-  have hlen : q.length < 2 ^ w := by omega
+  have hlen : q.length < 2 ^ w := by wr_omega
   have hpos := hPre.top.pos
   have hd0 : dwSum S0 k (q.drop q.length) = 0 := by rw [List.drop_length]; rfl
   have ht0 : dwSum S0 k (q.take q.length) = dwSum S0 k q := by rw [List.take_length]
@@ -279,7 +279,7 @@ theorem dwLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       nodeOut, vOut, bdOut, gBdOut, tc, mapOut, o0, s0, s1, s2, s3, a0, a1, b0, b1, c0, c1) :=
     { i_le := le_rfl
       inv := fun _ => hI0
-      out := fun h => absurd (show q.length = 0 from h) (by omega)
+      out := fun h => absurd (show q.length = 0 from h) (by wr_omega)
       res := by show DwRes L w S0 (dwSum S0 k (q.drop q.length)) S0; rw [hd0]; exact DwRes.init hAd
       tank := by show dwSum S0 k (q.take q.length) ≤ R; rw [ht0]; exact hRq
       tank_w := hbR
@@ -309,9 +309,9 @@ theorem dwLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
   · -- One turn.
     obtain ⟨hi_le, hIi, -, hRs, hTk, hbw, hpsl, hl⟩ := hinv
     dw_parts
-    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-    have hj : j < q.length := by omega
-    have hIj := hIi (by omega)
+    obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by wr_omega⟩
+    have hj : j < q.length := by wr_omega
+    have hIj := hIi (by wr_omega)
     have hAr1 := hAr.of_len hl
     have hTk1 := dwSum_take S0 k hj
     sep_step
@@ -319,11 +319,11 @@ theorem dwLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       vOut1, bdOut1, gBdOut1, tc1, mapOut1⟩ : DwStepIn)
     subst h
     all_goals first
-      | omega
-      | exact dwLoopInv_of (by dsimp only; omega) ‹_› ‹_› ‹_› ‹_› ‹_› (by dsimp only; omega)
-          (by dsimp only; omega)
+      | wr_omega
+      | exact dwLoopInv_of (by dsimp only; wr_omega) ‹_› ‹_› ‹_› ‹_› ‹_› (by dsimp only; wr_omega)
+          (by dsimp only; wr_omega)
   · -- The end: the invariant at `0`.
-    have hin : i = 0 := by omega
+    have hin : i = 0 := by wr_omega
     subst hin
     obtain ⟨-, -, hout, hRs, -, htw, hpsl, hl⟩ := hinv
     dw_parts
@@ -331,7 +331,7 @@ theorem dwLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     rw [List.drop_zero] at hRs
     obtain ⟨l1, l2, l3, l4, l5, l6, l7, l8, l9, l10, l11, l12⟩ := hl
     sep_run
-  omega
+  wr_omega
 
 end SBDState
 

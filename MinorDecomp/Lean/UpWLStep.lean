@@ -173,15 +173,15 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
       rcases hout' with ⟨h1, h2, h3⟩ | ⟨h1, h2⟩ | ⟨h1, -⟩
       · exact Or.inl ⟨h1, h2, h3, hR1 h1⟩
       · exact Or.inr (Or.inl ⟨h1, h2⟩)
-      · omega
+      · wr_omega
     sep_run
-    all_goals unfold kpStepCost; omega
+    all_goals unfold kpStepCost; wr_omega
   · have hc2 : 2 ≤ c := by assumption
     obtain ⟨-, hblen, hbnd, hsplit⟩ : 2 ≤ c ∧ c - 2 ≤ best'.length ∧
         (best'.take (c - 2)).Nodup ∧ KwSplit S.toHGraph s k A.toFinset (best'.take (c - 2)).toFinset := by
       rcases hout' with ⟨h1, -⟩ | ⟨h1, -⟩ | h
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
       · exact h
     have hBsub : (best'.take (c - 2)).toFinset ⊆ S.toHGraph.edges :=
       hsplit.1.trans (S.toHGraph.compl_subset _)
@@ -191,8 +191,8 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
     sep_apply (Assn.list_append aP A arest')
     have hin : ∀ e ∈ best'.take (c - 2), e < eh.length ∧ eh.getD e 0 < hn.length :=
       fun e he => hEH e (hBsub (List.mem_toFinset.mpr he))
-    have hwb2 : c - 2 + 1 < 2 ^ w := by omega
-    have hbY : c - 2 ≤ arest'.length := by omega
+    have hwb2 : c - 2 + 1 < 2 ^ w := by wr_omega
+    have hbY : c - 2 ≤ arest'.length := by wr_omega
     sep_step from (eh, hn, nd, best', c - 2, arest')
     have hm : m = (kpSel eh hn nd (best'.take (c - 2))).length := by assumption
     obtain ⟨B', hB'⟩ : ∃ B', B' = kpSel eh hn nd (best'.take (c - 2)) := ⟨_, rfl⟩
@@ -207,7 +207,7 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
     have hB'set : B'.toFinset = (best'.take (c - 2)).toFinset ∩
         S.toHGraph.edgesIn (kpR eh hn nd) := by
       rw [hB']; exact kpSel_toFinset hBsub
-    have hrl : (B' ++ arest'.drop m).length = arest'.length := by simp; omega
+    have hrl : (B' ++ arest'.drop m).length = arest'.length := by simp; wr_omega
     sep_step
     · -- more than `T` hyperedges: a violator in the first `T + 1`
       have hTm : p * s ^ r < m := by assumption
@@ -215,7 +215,7 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
       sep_step
       sep_step
       obtain ⟨Q, hQ⟩ : ∃ Q, Q = B'.take (p * s ^ r + 1) := ⟨_, rfl⟩
-      have hQl : Q.length = p * s ^ r + 1 := by rw [hQ]; simp; omega
+      have hQl : Q.length = p * s ^ r + 1 := by rw [hQ]; simp; wr_omega
       have hQsub : Q.Sublist B' := hQ ▸ List.take_sublist _ _
       have hQnd : Q.Nodup := hQsub.nodup hB'nd
       have hQE : ∀ e ∈ Q, e ∈ S.toHGraph.edges := fun e he =>
@@ -223,33 +223,33 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
       have hQr : ∀ e ∈ Q, (S.toHGraph.inc e).card ≤ r := fun e he =>
         card_inc_le_of_rank hrk (hQE e he)
       have hQbig : p * (s - 1 + 1) ^ r < Q.length := by
-        rw [Nat.sub_add_cancel hs, hQl]; omega
+        rw [Nat.sub_add_cancel hs, hQl]; wr_omega
       have hQsum : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ r * ibuf.length := by
         refine (sum_card_le_of_rank hQr).trans ?_
-        rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
+        rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by wr_omega)
       have hQeq : (B' ++ arest'.drop m).take (p * s ^ r + 1) = B'.take (p * s ^ r + 1) :=
-        List.take_append_of_le_length (by omega)
+        List.take_append_of_le_length (by wr_omega)
       have hsplitQ : Assn.list (aP + A.length) (B' ++ arest'.drop m) =
           Assn.list (aP + A.length) Q * Assn.list (aP + A.length + Q.length)
             ((B' ++ arest'.drop m).drop Q.length) := by
-        rw [hQl, hQ, ← hQeq]; exact list_split _ (by simp; omega)
+        rw [hQl, hQ, ← hQeq]; exact list_split _ (by simp; wr_omega)
       sep_apply hsplitQ
       obtain ⟨hdesc, hvD, -, hvM, heH, hiV, -, -, heiN⟩ := id hA
-      have hQp : aP + A.length + Q.length < 2 ^ w := by rw [hQl]; omega
-      have hQw : Q.length + 1 < 2 ^ w := by rw [hQl]; omega
-      have hQcb : Q.length ≤ cb'.length := by rw [hQl]; omega
-      have hQv : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ vOut'.length := by omega
-      have hQb : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ bdOut'.length := by omega
-      have hs2 : s - 1 + 2 < 2 ^ w := by omega
-      have hcnt' : cntP + (s - 1 + 1 + 1) < 2 ^ w := by omega
-      have hvP' : vOutP + vOut'.length < 2 ^ w := by omega
-      have hbP' : bdOutP + bdOut'.length < 2 ^ w := by omega
-      have hmb' : mb'.length = p + 1 := by omega
+      have hQp : aP + A.length + Q.length < 2 ^ w := by rw [hQl]; wr_omega
+      have hQw : Q.length + 1 < 2 ^ w := by rw [hQl]; wr_omega
+      have hQcb : Q.length ≤ cb'.length := by rw [hQl]; wr_omega
+      have hQv : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ vOut'.length := by wr_omega
+      have hQb : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ bdOut'.length := by wr_omega
+      have hs2 : s - 1 + 2 < 2 ^ w := by wr_omega
+      have hcnt' : cntP + (s - 1 + 1 + 1) < 2 ^ w := by wr_omega
+      have hvP' : vOutP + vOut'.length < 2 ^ w := by wr_omega
+      have hbP' : bdOutP + bdOut'.length < 2 ^ w := by wr_omega
+      have hmb' : mb'.length = p + 1 := by wr_omega
       sep_apply (show Assn.list cntP (List.replicate (s + 1) 0) =
           Assn.list cntP (List.replicate (s - 1 + 1 + 1) 0) by
-        rw [show s - 1 + 1 + 1 = s + 1 by omega])
+        rw [show s - 1 + 1 + 1 = s + 1 by wr_omega])
       sep_step
-      rw [show tt1 = Q.length by rw [hQl]; omega]
+      rw [show tt1 = Q.length by rw [hQl]; wr_omega]
       sep_step
       sep_step from (L, S, Q, vOut', bdOut', cb', mb', s - 1, r, p)
       have hvout : LcViolOut S.toHGraph Q (s - 1) p v mb'_1 := by assumption
@@ -257,33 +257,33 @@ theorem kpStep_meets {w : ℕ} {p : Program} {f kwP filtP violP : ℕ}
       sep_apply (Assn.list_append aP A (B' ++ arest'.drop m)).symm
       sep_apply (show Assn.list cntP (List.replicate (s - 1 + 1 + 1) 0) =
           Assn.list cntP (List.replicate (s + 1) 0) by
-        rw [show s - 1 + 1 + 1 = s + 1 by omega])
+        rw [show s - 1 + 1 + 1 = s + 1 by wr_omega])
       have hVQ : (S.toHGraph.edgeVerts Q.toFinset).card ≤ s - 1 := by
         have h1 : Q.toFinset ⊆ (best'.take (c - 2)).toFinset := fun e he =>
           List.mem_toFinset.mpr (hB'B e (hQsub.subset (List.mem_toFinset.mp he)))
         have := Finset.card_le_card (S.toHGraph.edgeVerts_mono h1)
         have := hsplit.2.1
-        omega
+        wr_omega
       have hfin : KpStepOut S.toHGraph (kpR eh hn nd) s k p (p * s ^ r) A 1 mb'_1
           (B' ++ arest'.drop m) := by
         rcases hvout with ⟨-, hbig⟩ | ⟨-, hnd, hMQ, hM⟩
-        · omega
+        · wr_omega
         · exact Or.inl ⟨rfl, hnd, hM, fun e he => hB'R e (hQsub.subset (hMQ e he))⟩
       have hvc := lcViolCost_le (s := s - 1) (p := p) hQr hQl
       sep_run
-      all_goals unfold kpStepCost; omega
+      all_goals unfold kpStepCost; wr_omega
     · -- `B' = B ∩ R` is the next class
       have hTm : m ≤ p * s ^ r := by assumption
       sep_step
       sep_apply (Assn.list_append aP A (B' ++ arest'.drop m)).symm
       have htk : (B' ++ arest'.drop m).take (m + 2 - 2) = B' := by
-        rw [show m + 2 - 2 = m by omega, hm, List.take_left' rfl]
+        rw [show m + 2 - 2 = m by wr_omega, hm, List.take_left' rfl]
       have hfin : KpStepOut S.toHGraph (kpR eh hn nd) s k p (p * s ^ r) A (m + 2) mb'
           (B' ++ arest'.drop m) := by
-        refine Or.inr (Or.inr ⟨by omega, by omega, by simp; omega, ?_, _, hsplit, ?_⟩)
+        refine Or.inr (Or.inr ⟨by wr_omega, by wr_omega, by simp; wr_omega, ?_, _, hsplit, ?_⟩)
         · rw [htk]; exact hB'nd
         · rw [htk]; exact hB'set
       sep_run
-      all_goals unfold kpStepCost; omega
+      all_goals unfold kpStepCost; wr_omega
 
 end MinorDecomp

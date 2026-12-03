@@ -138,7 +138,7 @@ private lemma cylMissC_d1_fits_aux {w jN jM jEnc om1L spRel2 hBkT tN tM tEnc pLe
     hBkT + 5 + ((jM + 9 * jN) + (jM + 9 * jN)) + nB + tM < 2 ^ w ∧
     hBkT + 5 + ((jM + 9 * jN) + (jM + 9 * jN)) + nB + (jM + 9 * jN) + pLenT + jN + jM + tM < 2 ^ w ∧
     rtPtr + rtEnc < 2 ^ w := by
-  omega
+  wr_omega
 
 private lemma cylMissC_col_b1 {hpA2 hpT hpB1 hBkT nB numCT pad : ℕ}
     {J T : Graph} {Ω1 M_B LT : List ℕ} {NT : ℕ → List ℕ} {ptrs1 : LiftPtrs}
@@ -192,7 +192,7 @@ private lemma cylMissC_col_b1 {hpA2 hpT hpB1 hBkT nB numCT pad : ℕ}
     (ovj := cylOwnerVJ C_B.n numCT NT (torsoRep NT))
     (oeg := cylOwnerEG J2 LT numCT) (oej := cylOwnerEJ C_B.m numCT (torsoRep NT))
     (base := cylBaseJtoG origET T.m)
-    h1 (by omega) (by omega) (by dsimp only [oejPtrT]; rw [hTn, hCBn]) rfl (by omega)
+    h1 (by wr_omega) (by wr_omega) (by dsimp only [oejPtrT]; rw [hTn, hCBn]) rfl (by wr_omega)
     (length_cylPortsList_enc numCT NT) (by simp [cylOwnerVG, hL, hJ2n]) hovj_len
     (by simp [cylOwnerEG]) hoej_len (Wram.length_padList hOE)
   have hEnd_eq : hpEndT + pLenT + J2.n + J2.m + T.m = hpT := by
@@ -220,8 +220,8 @@ private lemma cylMissC_col_b1 {hpA2 hpT hpB1 hBkT nB numCT pad : ℕ}
             (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hrel hpt1) hcs)
             (Assn.list_le_block rfl)
     _ = Assn.block hpA2 (hpB1 - hpA2) := by
-        rw [cylM_block_merge (by omega), cylM_block_merge (by omega), cylM_block_merge (by omega)]
-        exact congrArg (Assn.block hpA2) (by omega)
+        rw [cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega)]
+        exact congrArg (Assn.block hpA2) (by wr_omega)
 
 private lemma cylMissC_col_rt {hpA2 hpB1 rtPtr hpB2 : ℕ} {R_T : Rendition}
     (h1 : hpA2 ≤ hpB1) (h2 : hpB1 ≤ rtPtr) (h3 : rtPtr + R_T.encode.length ≤ hpB2) :
@@ -236,8 +236,8 @@ private lemma cylMissC_col_rt {hpA2 hpB1 rtPtr hpB2 : ℕ} {R_T : Rendition}
             (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl le_rfl) (Assn.list_le_block rfl))
             le_rfl
     _ = Assn.block hpA2 (hpB2 - hpA2) := by
-        rw [cylM_block_merge (by omega), cylM_block_merge (by omega), cylM_block_merge (by omega)]
-        exact congrArg (Assn.block hpA2) (by omega)
+        rw [cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega)]
+        exact congrArg (Assn.block hpA2) (by wr_omega)
 
 theorem cylMainMissC1_meets {w C_disk : ℕ} {p : Program} {f runLiftP : ℕ}
     (hp_proc : p.procs[f]? = some (cylMainMissC1 runLiftP))
@@ -249,12 +249,12 @@ theorem cylMainMissC1_meets {w C_disk : ℕ} {p : Program} {f runLiftP : ℕ}
       (cylMainMissC1Spec w C_disk).post x [x.u, infoPtr, x.hpB2] o.value) = postFn
   obtain ⟨hu, hSJ, hMB_len, hMB_set, hBagB, hJcross, hTProps, hTm_cap,
     hhBkT, hhpT, hhpB1, hRT_rend, hRT_cyl, hRT_dep, hrt1, hrt2, hD1_lt, hhpFit, hkW⟩ := hVal
-  set P2 := buildPermArr x.M_B x.J.n
-  set Q2 := buildInvArr x.M_B x.J.n
-  set σ : ℕ → ℕ := fun v => P2.getD v 0
-  set nB := buildPermCount x.M_B x.J.n
-  set J2 := relabelGraph σ x.J
-  set Ω2 := x.Ω1.map σ
+  wr_set P2 := buildPermArr x.M_B x.J.n
+  wr_set Q2 := buildInvArr x.M_B x.J.n
+  wr_set σ : ℕ → ℕ := fun v => P2.getD v 0
+  wr_set nB := buildPermCount x.M_B x.J.n
+  wr_set J2 := relabelGraph σ x.J
+  wr_set Ω2 := x.Ω1.map σ
   obtain ⟨_, _, hnB_le, hσ, hM2_iff, _, _⟩ := buildPerm_isVertPerm x.M_B x.J.n
   have hSJ2 : (Society.mk J2 Ω2).IsValid := relabelSociety_isValid hSJ hσ
   have hB_iff : ∀ v < x.J.n, v ∈ x.B_bag ↔ σ v < nB := fun v hv => by
@@ -289,14 +289,14 @@ theorem cylMainMissC1_meets {w C_disk : ℕ} {p : Program} {f runLiftP : ℕ}
   have hD1_inSz : D1.inputSize = x.liftInSz := by
     change J2.size + x.outB1.T.size + x.R_T.encode.length + x.outB1.numC = _
     rw [relabelGraph_size σ x.J]; rfl
-  set j2Ptr := x.hpA2 + x.J.n + x.J.n
-  set om2Ptr := j2Ptr + x.J.encode.length
-  set hdr2Ptr := x.hpA2 + cylRelabelSocSpace x.J.n x.J.m x.Ω1.length
-  set capET := J2.m + 9 * J2.n
-  set ovjPtrT := x.outB1.hBk + 5 + (capET + capET)
-  set oejPtrT := ovjPtrT + C_B.n
-  set hpEndT := oejPtrT + capET
-  set pLenT := 1 + x.outB1.numC + start x.outB1.N x.outB1.numC
+  wr_set j2Ptr := x.hpA2 + x.J.n + x.J.n
+  wr_set om2Ptr := j2Ptr + x.J.encode.length
+  wr_set hdr2Ptr := x.hpA2 + cylRelabelSocSpace x.J.n x.J.m x.Ω1.length
+  wr_set capET := J2.m + 9 * J2.n
+  wr_set ovjPtrT := x.outB1.hBk + 5 + (capET + capET)
+  wr_set oejPtrT := ovjPtrT + C_B.n
+  wr_set hpEndT := oejPtrT + capET
+  wr_set pLenT := 1 + x.outB1.numC + start x.outB1.N x.outB1.numC
   let ptrs1 : LiftPtrs := ⟨j2Ptr, x.outB1.hBk + 3, om2Ptr, hpEndT, hpEndT + pLenT, ovjPtrT,
     hpEndT + pLenT + J2.n, oejPtrT, hpEndT + pLenT + J2.n + J2.m, x.rtPtr⟩
   have hspRel2 : cylRelabelSocSpace x.J.n x.J.m x.Ω1.length =
@@ -314,18 +314,18 @@ theorem cylMainMissC1_meets {w C_disk : ℕ} {p : Program} {f runLiftP : ℕ}
     have hTn_eq : x.outB1.T.n = nB := hTProps.tN
     dsimp only [LiftPtrs.Fits, ptrs1, D1, j2Ptr, om2Ptr, hdr2Ptr, capET, ovjPtrT, oejPtrT, hpEndT, pLenT]
     rw [hD1_inSz, hJ2enc, hΩ2len, hpLen_eq, hJ2n, hJ2m, hCBn]
-    exact cylMissC_d1_fits_aux hD1_lt hspRel2 hhBkT hhpT hTn_eq hTm_cap hTenc (by omega) hrt1 hrt2 hhpFit
-  have hinv2_lt : x.hpA2 + x.J.n < 2 ^ w := by omega
-  have hinv2_fit : x.hpA2 + x.J.n + x.J.n < 2 ^ w := by omega
-  have hhdr2_lt : hdr2Ptr < 2 ^ w := by omega
-  have hrt_lt : x.rtPtr < 2 ^ w := by omega
-  have hd1_lt : 3 * x.u + 7 < 2 ^ w := by unfold cylK at hkW; omega
-  have hD1_s : D1.s < 2 ^ w := by dsimp only [D1]; unfold cylK at hkW; omega
+    exact cylMissC_d1_fits_aux hD1_lt hspRel2 hhBkT hhpT hTn_eq hTm_cap hTenc (by wr_omega) hrt1 hrt2 hhpFit
+  have hinv2_lt : x.hpA2 + x.J.n < 2 ^ w := by wr_omega
+  have hinv2_fit : x.hpA2 + x.J.n + x.J.n < 2 ^ w := by wr_omega
+  have hhdr2_lt : hdr2Ptr < 2 ^ w := by wr_omega
+  have hrt_lt : x.rtPtr < 2 ^ w := by wr_omega
+  have hd1_lt : 3 * x.u + 7 < 2 ^ w := by unfold cylK at hkW; wr_omega
+  have hD1_s : D1.s < 2 ^ w := by dsimp only [D1]; unfold cylK at hkW; wr_omega
   have hhpFit_D1 : x.hpB2 + (liftTimeConst C_disk 3 * (D1.inputSize + 1) +
       liftTimeConst C_disk 3 * (D1.inputSize + 1)) + x.r < 2 ^ w := by
     rw [hD1_inSz]; exact hhpFit
   sep_step; sep_step; sep_step; sep_step -- inv2Ptr, hdr2Ptr, rtPtr, d1
-  have hd1_eq : d1 = cylD x.u := by unfold cylD; omega
+  have hd1_eq : d1 = cylD x.u := by unfold cylD; wr_omega
   subst hd1_eq
   unfold cylB1LiveAssn cylLiftLiveAssn; dsimp only
   sep_apply (congrArg (fun z => Assn.free x.hpB2 ((liftTimeConst C_disk 3 * (z + 1) +
@@ -346,13 +346,13 @@ theorem cylMainMissC1_meets {w C_disk : ℕ} {p : Program} {f runLiftP : ℕ}
         (cylBaseJtoG origET x.outB1.T.m) by unfold cylLiftLiveAssn; rfl)
   sep_apply cylMissC_col_b1 (ptrs1 := ptrs1) hhBkT hTm_cap (by rw [← relabelGraph_n σ x.J]; exact hTProps.lLen)
     hTProps.tN hnB_le hTProps.origE_le hTProps.tEq hhpT hhpB1
-  sep_apply cylMissC_col_rt (by omega) hrt1 hrt2
+  sep_apply cylMissC_col_rt (by wr_omega) hrt1 hrt2
   sep_step -- return hp1
   subst hPost; dsimp only [cylMainMissC1Spec]
   dsimp only [D1] at hRJ_len hRJ_dep hhp1_hi ⊢
   rw [hD1_inSz] at hRJ_len hhp1_hi
   sep_exists infoPtr, outPtr, R_out
-  · rw [hD1_inSz]; push_cast; omega
+  · rw [hD1_inSz]; push_cast; wr_omega
 
 end
 
@@ -587,7 +587,7 @@ private lemma cylMissC_d2_fits_aux {w gN gM gEnc omL spRel1 hp1 hpA1 hBkJ stPtr 
     oejPtr + jM < 2 ^ w ∧
     hpEnd + pLenJ + gN + gM + jM < 2 ^ w ∧
     outPtr + rOutEnc < 2 ^ w := by
-  omega
+  wr_omega
 
 private lemma cylMissC_col_tail {hpA2 hpB2 outPtr hp1 outPtr_1 : ℕ} {R_out R_out_1 : Rendition}
     (h1 : hpA2 ≤ hpB2) (h2 : hpB2 + 2 ≤ outPtr) (h3 : outPtr + R_out.encode.length = hp1)
@@ -616,10 +616,10 @@ private lemma cylMissC_col_tail {hpA2 hpB2 outPtr hp1 outPtr_1 : ℕ} {R_out R_o
               (cylM_pt_le_block _ _))
             le_rfl
     _ = Assn.block hpA2 (outPtr_1 - hpA2) := by
-        rw [cylM_block_merge (by omega), cylM_block_merge (by omega), cylM_block_merge (by omega),
-          cylM_block_merge (by omega), cylM_block_merge (by omega), cylM_block_merge (by omega),
-          cylM_block_merge (by omega)]
-        exact congrArg (Assn.block hpA2) (by omega)
+        rw [cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega),
+          cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega),
+          cylM_block_merge (by wr_omega)]
+        exact congrArg (Assn.block hpA2) (by wr_omega)
 
 private lemma cylMissC_L1L2_bounds {C_disk k R_rim M N d1In d2In : ℕ}
     (hk40 : 40 ≤ k) (hd1 : d1In + 1 ≤ 720 * (R_rim + (M * M + 1) * (N + 1)))
@@ -631,7 +631,7 @@ private lemma cylMissC_L1L2_bounds {C_disk k R_rim M N d1In d2In : ℕ}
     L1 + L1 + (L2 + L2) ≤ cylMissCSpace C_disk k R_rim M N ∧
     152 * L1 + 152 * L2 + 1500 ≤ cylMissCCost C_disk k R_rim M N := by
   intro U L1 L2
-  have hLmono : liftTimeConst C_disk (k - 1) ≤ liftTimeConst C_disk k := by unfold liftTimeConst; omega
+  have hLmono : liftTimeConst C_disk (k - 1) ≤ liftTimeConst C_disk k := by unfold liftTimeConst; wr_omega
   have hL1_le : L1 ≤ 720 * liftTimeConst C_disk 3 * U := by
     calc liftTimeConst C_disk 3 * (d1In + 1)
         ≤ liftTimeConst C_disk 3 * (720 * U) := Nat.mul_le_mul_left _ hd1
@@ -640,17 +640,17 @@ private lemma cylMissC_L1L2_bounds {C_disk k R_rim M N d1In d2In : ℕ}
     calc liftTimeConst C_disk (k - 1) * (d2In + 1)
         ≤ liftTimeConst C_disk k * (725 * (liftTimeConst C_disk 3 + 1) * U) := Nat.mul_le_mul hLmono hd2
       _ = 725 * liftTimeConst C_disk k * (liftTimeConst C_disk 3 + 1) * U := by ring
-  have hLk_ge : 8000 ≤ liftTimeConst C_disk k + 1 := by unfold liftTimeConst; omega
-  set Q := (liftTimeConst C_disk k + 1) * (liftTimeConst C_disk 3 + 1) * U
+  have hLk_ge : 8000 ≤ liftTimeConst C_disk k + 1 := by unfold liftTimeConst; wr_omega
+  wr_set Q := (liftTimeConst C_disk k + 1) * (liftTimeConst C_disk 3 + 1) * U
   have h2L1 : L1 + L1 ≤ 100 * Q := by
-    have hLk_big : 1440 ≤ 100 * (liftTimeConst C_disk k + 1) := by omega
+    have hLk_big : 1440 ≤ 100 * (liftTimeConst C_disk k + 1) := by wr_omega
     calc L1 + L1 ≤ 720 * liftTimeConst C_disk 3 * U + 720 * liftTimeConst C_disk 3 * U := Nat.add_le_add hL1_le hL1_le
       _ = 1440 * (liftTimeConst C_disk 3 * U) := by ring
       _ ≤ (100 * (liftTimeConst C_disk k + 1)) * ((liftTimeConst C_disk 3 + 1) * U) :=
-          Nat.mul_le_mul hLk_big (Nat.mul_le_mul_right U (by omega))
+          Nat.mul_le_mul hLk_big (Nat.mul_le_mul_right U (by wr_omega))
       _ = 100 * Q := by dsimp only [Q]; ring
   have h2L2 : L2 + L2 ≤ 1450 * Q := by
-    have h1 : 1450 * liftTimeConst C_disk k ≤ 1450 * (liftTimeConst C_disk k + 1) := Nat.mul_le_mul_left _ (by omega)
+    have h1 : 1450 * liftTimeConst C_disk k ≤ 1450 * (liftTimeConst C_disk k + 1) := Nat.mul_le_mul_left _ (by wr_omega)
     calc L2 + L2 ≤ 725 * liftTimeConst C_disk k * (liftTimeConst C_disk 3 + 1) * U +
           725 * liftTimeConst C_disk k * (liftTimeConst C_disk 3 + 1) * U := Nat.add_le_add hL2_le hL2_le
       _ = (1450 * liftTimeConst C_disk k) * ((liftTimeConst C_disk 3 + 1) * U) := by ring
@@ -660,13 +660,13 @@ private lemma cylMissC_L1L2_bounds {C_disk k R_rim M N d1In d2In : ℕ}
     have h1 : 152 * L1 ≤ 109440 * (liftTimeConst C_disk 3 * U) := by
       calc 152 * L1 ≤ 152 * (720 * liftTimeConst C_disk 3 * U) := Nat.mul_le_mul_left _ hL1_le
         _ = 109440 * (liftTimeConst C_disk 3 * U) := by ring
-    have h2 : 109440 ≤ 1000 * (liftTimeConst C_disk k + 1) := by omega
+    have h2 : 109440 ≤ 1000 * (liftTimeConst C_disk k + 1) := by wr_omega
     calc 152 * L1 ≤ 109440 * (liftTimeConst C_disk 3 * U) := h1
       _ ≤ (1000 * (liftTimeConst C_disk k + 1)) * ((liftTimeConst C_disk 3 + 1) * U) :=
-          Nat.mul_le_mul h2 (Nat.mul_le_mul_right U (by omega))
+          Nat.mul_le_mul h2 (Nat.mul_le_mul_right U (by wr_omega))
       _ = 1000 * Q := by dsimp only [Q]; ring
   have h152L2 : 152 * L2 ≤ 110200 * Q := by
-    have h1 : 110200 * liftTimeConst C_disk k ≤ 110200 * (liftTimeConst C_disk k + 1) := Nat.mul_le_mul_left _ (by omega)
+    have h1 : 110200 * liftTimeConst C_disk k ≤ 110200 * (liftTimeConst C_disk k + 1) := Nat.mul_le_mul_left _ (by wr_omega)
     calc 152 * L2 ≤ 152 * (725 * liftTimeConst C_disk k * (liftTimeConst C_disk 3 + 1) * U) := Nat.mul_le_mul_left _ hL2_le
       _ = (110200 * liftTimeConst C_disk k) * ((liftTimeConst C_disk 3 + 1) * U) := by ring
       _ ≤ (110200 * (liftTimeConst C_disk k + 1)) * ((liftTimeConst C_disk 3 + 1) * U) := Nat.mul_le_mul_right _ h1
@@ -674,10 +674,10 @@ private lemma cylMissC_L1L2_bounds {C_disk k R_rim M N d1In d2In : ℕ}
   refine ⟨hL1_le, ?_, ?_⟩
   · have hsp : cylMissCSpace C_disk k R_rim M N = 2000 * Q := by
       unfold cylMissCSpace; dsimp only [Q, U]; ring
-    rw [hsp]; omega
+    rw [hsp]; wr_omega
   · have hcc : cylMissCCost C_disk k R_rim M N = 120000 * Q + 1500 := by
       unfold cylMissCCost; dsimp only [Q, U]; ring
-    rw [hcc]; omega
+    rw [hcc]; wr_omega
 
 private lemma cylMissC_col_a2 {hpA1 hpComp hpA2 hBkJ stPtrJ ovjPtrJ oejPtrJ hpLoop0J hpEndJ bPtr numCJ nR M : ℕ}
     {G1 J : Graph} {LJ M_B : List ℕ} {NJ : ℕ → List ℕ} {H_rep : ℕ → Graph} {ptrs2 : LiftPtrs}
@@ -728,9 +728,9 @@ private lemma cylMissC_col_a2 {hpA1 hpComp hpA2 hBkJ stPtrJ ovjPtrJ oejPtrJ hpLo
               (Assn.list_le_block hMB))
             le_rfl
     _ = Assn.block hpA1 (hpA2 - hpA1) := by
-        rw [cylM_block_merge (by omega), cylM_block_merge (by omega),
-          cylM_block_merge (by omega), cylM_block_merge (by omega)]
-        exact congrArg (Assn.block hpA1) (by omega)
+        rw [cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega),
+          cylM_block_merge (by wr_omega), cylM_block_merge (by wr_omega)]
+        exact congrArg (Assn.block hpA1) (by wr_omega)
 
 private lemma cylA1Live_pack (hp0 hp1 hp3 : ℕ) (S : Society) (M_R : List ℕ) :
     Assn.block hp0 (hp1 - hp0) * Assn.list hp1 (buildPermArr M_R S.graph.n) *
@@ -770,33 +770,33 @@ private lemma cylMissC_pre_bounds {w C_disk k R_rim M N gN gM jN jM tN tM numCT 
     L1 + L1 ≤ cylMissCSpace C_disk k R_rim M N ∧
     d1In + 2 < 2 ^ w := by
   intro U d1In L1
-  have hMM : 1 + M ≤ M * M := by have := Nat.mul_le_mul_right M hM3; omega
+  have hMM : 1 + M ≤ M * M := by have := Nat.mul_le_mul_right M hM3; wr_omega
   have hJsz_le : jN + jM ≤ 2 * M * M * N := by
     have h2MM : 2 * M * M = 2 * (M * M) := by ring
-    have ha : gN * (1 + M + M * M) ≤ gN * (2 * M * M) := Nat.mul_le_mul_left _ (by rw [h2MM]; omega)
+    have ha : gN * (1 + M + M * M) ≤ gN * (2 * M * M) := Nat.mul_le_mul_left _ (by rw [h2MM]; wr_omega)
     have ha' : gN + gN * M + gN * (M * M) = gN * (1 + M + M * M) := by ring
-    have hb : gM ≤ gM * (2 * M * M) := Nat.le_mul_of_pos_right _ (by rw [h2MM]; omega)
+    have hb : gM ≤ gM * (2 * M * M) := Nat.le_mul_of_pos_right _ (by rw [h2MM]; wr_omega)
     have hc : gN * (2 * M * M) + gM * (2 * M * M) = 2 * M * M * N := by rw [hN_eq]; ring
-    omega
+    wr_omega
   have hMMN_U : M * M * N ≤ U := by
-    have : M * M * N ≤ (M * M + 1) * (N + 1) := Nat.mul_le_mul (by omega) (by omega)
-    omega
+    have : M * M * N ≤ (M * M + 1) * (N + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    wr_omega
   have hU_ge1 : 1 ≤ U := by
-    have : 1 ≤ (M * M + 1) * (N + 1) := Nat.mul_pos (by omega) (Nat.succ_pos _)
-    omega
+    have : 1 ≤ (M * M + 1) * (N + 1) := Nat.mul_pos (by wr_omega) (Nat.succ_pos _)
+    wr_omega
   have h2MM : 2 * M * M * N = 2 * (M * M * N) := by ring
-  have hD1_sz : d1In + 1 ≤ 720 * U := by dsimp only [d1In]; omega
+  have hD1_sz : d1In + 1 ≤ 720 * U := by dsimp only [d1In]; wr_omega
   have hL1_le : L1 ≤ 720 * liftTimeConst C_disk 3 * U := by
     calc liftTimeConst C_disk 3 * (d1In + 1)
         ≤ liftTimeConst C_disk 3 * (720 * U) := Nat.mul_le_mul_left _ hD1_sz
       _ = 720 * liftTimeConst C_disk 3 * U := by ring
-  have hL3_ge : 1 ≤ liftTimeConst C_disk 3 := by unfold liftTimeConst; omega
+  have hL3_ge : 1 ≤ liftTimeConst C_disk 3 := by unfold liftTimeConst; wr_omega
   have hspC_ge_L1 : L1 + L1 ≤ cylMissCSpace C_disk k R_rim M N := by
     have h1 : 1440 * liftTimeConst C_disk 3 ≤ 2000 * (liftTimeConst C_disk k + 1) * (liftTimeConst C_disk 3 + 1) := by
-      have ha : 1 ≤ liftTimeConst C_disk k + 1 := by omega
+      have ha : 1 ≤ liftTimeConst C_disk k + 1 := by wr_omega
       have hc : 1440 ≤ 2000 * (liftTimeConst C_disk k + 1) := by
-        have := Nat.le_mul_of_pos_right 2000 ha; omega
-      exact Nat.mul_le_mul hc (by omega)
+        have := Nat.le_mul_of_pos_right 2000 ha; wr_omega
+      exact Nat.mul_le_mul hc (by wr_omega)
     have h2 : L1 + L1 ≤ 2000 * (liftTimeConst C_disk k + 1) * (liftTimeConst C_disk 3 + 1) * U := by
       calc L1 + L1 ≤ 720 * liftTimeConst C_disk 3 * U + 720 * liftTimeConst C_disk 3 * U := Nat.add_le_add hL1_le hL1_le
         _ = (1440 * liftTimeConst C_disk 3) * U := by ring
@@ -804,7 +804,7 @@ private lemma cylMissC_pre_bounds {w C_disk k R_rim M N gN gM jN jM tN tM numCT 
     unfold cylMissCSpace; exact h2
   have hD1_lt : d1In + 2 < 2 ^ w := by
     have h1 : 1 * (d1In + 1) ≤ L1 := Nat.mul_le_mul_right _ hL3_ge
-    omega
+    wr_omega
   exact ⟨hJsz_le, hD1_sz, hL1_le, hspC_ge_L1, hD1_lt⟩
 
 private lemma cylMissC_step2_bounds {w u gN gEnc omL spRel1 hp1 hpA1 hpComp hpA2 hpB2 rjPtr hpC1 spL2 r : ℕ}
@@ -820,7 +820,7 @@ private lemma cylMissC_step2_bounds {w u gN gEnc omL spRel1 hp1 hpA1 hpComp hpA2
     hpA1 < 2 ^ w ∧
     hpB2 < 2 ^ w ∧
     rjPtr < 2 ^ w := by
-  unfold cylK at hkW ⊢; omega
+  unfold cylK at hkW ⊢; wr_omega
 
 theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     {p : Program} {f runLiftP : ℕ}
@@ -835,13 +835,13 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     hhpD1, hhp1A1, hA2_le_B2, hrj_lo, hhp1_eq, hD2_lt, hhpFit, hkW⟩ := hVal
   obtain ⟨hCProps, hJn_cap, hJm_cap, hhBkJ, hstJ, hovjJ, hoejJ, hlp0J, hhpEndJ, hhpComp,
     hb1, hb2, hMB_len, _, _, hJcross⟩ := hA2_val
-  set k := cylK x.u
-  set P1 := buildPermArr x.M_R x.S.graph.n
-  set Q1 := buildInvArr x.M_R x.S.graph.n
-  set π : ℕ → ℕ := fun v => P1.getD v 0
-  set nR := buildPermCount x.M_R x.S.graph.n
-  set G1 := relabelGraph π x.S.graph
-  set Ω1 := x.S.sites.map π
+  wr_set k := cylK x.u
+  wr_set P1 := buildPermArr x.M_R x.S.graph.n
+  wr_set Q1 := buildInvArr x.M_R x.S.graph.n
+  wr_set π : ℕ → ℕ := fun v => P1.getD v 0
+  wr_set nR := buildPermCount x.M_R x.S.graph.n
+  wr_set G1 := relabelGraph π x.S.graph
+  wr_set Ω1 := x.S.sites.map π
   obtain ⟨hP1_len, hQ1_len, hnR_le, hπ, hM1_iff, _, _⟩ := buildPerm_isVertPerm x.M_R x.S.graph.n
   have hSG1 : (Society.mk G1 Ω1).IsValid := relabelSociety_isValid hS hπ
   have hR_iff : ∀ v < x.S.graph.n, v ∈ x.R_bag ↔ π v < nR := fun v hv => by
@@ -868,15 +868,15 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
   have hD2_valid : D2.IsValid := by
     refine ⟨hSG1, hSJ, hLinked_G1.1, fun i => ?_, htfJ, hcompJ, hJnoOrd, hRJ_rend, hRJ_cyl, hRJ_dep, ?_⟩
     · dsimp only [D2]; rw [hportsJ_eq i]; have := hCProps.nLt_k i.1 i.2
-      have := List.toFinset_card_le (x.outA2.N i.1); omega
+      have := List.toFinset_card_le (x.outA2.N i.1); wr_omega
     · exact hArrJ (k - 1) (3 * x.u + 15) x.R_J
   have hD2_inSz : D2.inputSize = x.liftInSz := by
     change G1.size + x.outA2.J.size + x.R_J.encode.length + x.outA2.numC = _
     rw [relabelGraph_size π x.S.graph]; rfl
-  set inv1Ptr := x.hp1 + x.S.graph.n
-  set g1Ptr := inv1Ptr + x.S.graph.n
-  set om1Ptr := g1Ptr + x.S.graph.encode.length
-  set pLenJ := 1 + x.outA2.numC + start x.outA2.N x.outA2.numC
+  wr_set inv1Ptr := x.hp1 + x.S.graph.n
+  wr_set g1Ptr := inv1Ptr + x.S.graph.n
+  wr_set om1Ptr := g1Ptr + x.S.graph.encode.length
+  wr_set pLenJ := 1 + x.outA2.numC + start x.outA2.N x.outA2.numC
   let ptrs2 : LiftPtrs := ⟨g1Ptr, x.outA2.stPtr + 3, om1Ptr, x.outA2.hpEnd, x.outA2.hpEnd + pLenJ,
     x.outA2.ovjPtr, x.outA2.hpEnd + pLenJ + G1.n, x.outA2.oejPtr,
     x.outA2.hpEnd + pLenJ + G1.n + G1.m, x.rjPtr⟩
@@ -887,7 +887,7 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     have hG1n : G1.n = x.S.graph.n := relabelGraph_n π x.S.graph
     have hG1m : G1.m = x.S.graph.m := relabelGraph_m π x.S.graph
     have hG1enc : G1.encode.length = x.S.graph.encode.length := by rw [graph_encode_length, graph_encode_length, hG1m]
-    have hΩ1len : (encList Ω1).length = 1 + x.S.sites.length := by simp [encList, Ω1]; omega
+    have hΩ1len : (encList Ω1).length = 1 + x.S.sites.length := by simp [encList, Ω1]; wr_omega
     have hpLen_eq : (encLists (cylPortsList x.outA2.numC x.outA2.N)).length = pLenJ :=
       length_cylPortsList_enc x.outA2.numC x.outA2.N
     have hhpComp' : x.outA2.hpComp = x.outA2.hpEnd + pLenJ + x.S.graph.n + x.S.graph.m + x.outA2.J.m := by
@@ -897,19 +897,19 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     exact cylMissC_d2_fits_aux (hpB2 := x.hpC1) (hp1L := x.hpC1)
       (spC := liftTimeConst C_disk (k - 1) * (x.liftInSz + 1) + liftTimeConst C_disk (k - 1) * (x.liftInSz + 1))
       hD2_lt hspRel1 hhp1A1 hhBkJ hstJ hovjJ hoejJ hlp0J hhpEndJ
-      hhpComp' (by omega) (by omega) hJn_cap hJm_cap (by omega) (by omega) hhpFit
+      hhpComp' (by wr_omega) (by wr_omega) hJn_cap hJm_cap (by wr_omega) (by wr_omega) hhpFit
   obtain ⟨hs2_lt, hd2_lt, hD2_s, hw1, hinv1_lt, hinv1_fit, hhdr1_lt, hhpB2_lt, hrj_lt⟩ :=
     cylMissC_step2_bounds hkW hspRel1 hhp1A1
-      (by omega : x.hpA1 ≤ x.outA2.hpComp) (by omega : x.outA2.hpComp ≤ x.hpA2) hA2_le_B2
-      hrj_lo (by omega : x.rjPtr ≤ x.hpC1) hhpFit
+      (by wr_omega : x.hpA1 ≤ x.outA2.hpComp) (by wr_omega : x.outA2.hpComp ≤ x.hpA2) hA2_le_B2
+      hrj_lo (by wr_omega : x.rjPtr ≤ x.hpC1) hhpFit
   have hD2_d : D2.d < 2 ^ w := hd2_lt
   have hD2_s' : D2.s < 2 ^ w := hD2_s
   have hhpC1_fit : x.hpC1 + (liftTimeConst C_disk D2.s * (D2.inputSize + 1) +
       liftTimeConst C_disk D2.s * (D2.inputSize + 1)) + x.r < 2 ^ w := by
     dsimp only [D2]; rw [hD2_inSz]; exact hhpFit
   sep_step; sep_step; sep_step; sep_step; sep_step -- rjPtr, inv1Ptr, hdr1Ptr, s2, d2
-  have hs2_eq : s2 = k - 1 := by unfold k cylK; omega
-  have hd2_eq : d2 = 3 * x.u + 15 := by omega
+  have hs2_eq : s2 = k - 1 := by unfold k cylK; wr_omega
+  have hd2_eq : d2 = 3 * x.u + 15 := by wr_omega
   subst hs2_eq hd2_eq
   unfold cylA1LiveAssn cylA2LiveAssn cylLiftLiveAssn; dsimp only
   sep_apply (congrArg (fun z => Assn.free x.hpC1 ((liftTimeConst C_disk (k - 1) * (z + 1) +
@@ -919,6 +919,11 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
   dsimp only [D2] at hR2_len hR2_dep hhp2_hi
   rw [hD2_inSz] at hR2_len hhp2_hi
   sep_step; sep_step -- outPtr, rLen
+  clear hs2_lt hd2_lt hD2_s hinv1_lt hinv1_fit hhdr1_lt hhpB2_lt hrj_lt hD2_d hD2_s' hhpC1_fit
+    hD2_fits hD2_valid hLinked_G1 hR_iff hSG1 hP1_len hQ1_len hnR_le hπ hM1_iff hSJ hJnoOrd
+    hspRel1 hMR_len hMR_set hLinked1 hcross hRJ_rend hRJ_cyl hRJ_dep htfJ hcompJ hArrJ hportsJ_eq
+    hD2_lt hkW
+  sep_apply cylM_info10_collapse (infoPtr := infoPtr)
   unfold liftInputAssn
   sep_apply cylA1Live_pack x.hpD x.hp1 x.hpA1 x.S x.M_R
   sep_apply cylA1Live_collapse hhpD1 hhp1A1
@@ -930,25 +935,24 @@ theorem cylMainMissC2_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
   sep_apply cylMissC_col_a2 (ptrs2 := ptrs2) hhBkJ hstJ hovjJ hoejJ hlp0J hhpEndJ hJn_cap hJm_cap
     hCProps.lLen hCProps.jEq hCProps.origE_le hhpComp hb1 hb2 hMB_len
   sep_apply cylMissC_col_tail hA2_le_B2 hrj_lo hhp1_eq.symm hout2_lo
-  have hD_A1 : x.hpD ≤ x.hpA1 := by omega
-  have hA1_A2 : x.hpA1 ≤ x.hpA2 := by omega
-  have hA2_out : x.hpA2 ≤ outPtr := by omega
+  have hD_A1 : x.hpD ≤ x.hpA1 := by wr_omega
+  have hA1_A2 : x.hpA1 ≤ x.hpA2 := by wr_omega
+  have hA2_out : x.hpA2 ≤ outPtr := by wr_omega
   sep_apply (show Assn.block x.hpD (x.hpA1 - x.hpD) * Assn.block x.hpA1 (x.hpA2 - x.hpA1) *
       Assn.block x.hpA2 (outPtr - x.hpA2) =
       Assn.block x.hpD (outPtr - x.hpD) by
     rw [cylM_block_range hD_A1 hA1_A2, cylM_block_range (le_trans hD_A1 hA1_A2) hA2_out])
-  sep_apply cylM_info10_collapse (infoPtr := infoPtr)
   have hdep_final : R_out.DepthAtMost x.S (18 * x.u + 4) := by
     have hdb : (3 * x.u + 15) + 2 * ((k - 1) / 2) + 6 ≤ 18 * x.u + 4 := by
-      have := cyl_depth_bound hu; unfold k cylK; omega
+      have := cyl_depth_bound hu; unfold k cylK; wr_omega
     intro c hc h4 Tr hTr
     exact le_trans (hR2_dep c hc h4 Tr hTr) hdb
-  have hout_lt : outPtr < 2 ^ w := by omega
-  have hhp2_lt : hp2 < 2 ^ w := by omega
+  have hout_lt : outPtr < 2 ^ w := by wr_omega
+  have hhp2_lt : hp2 < 2 ^ w := by wr_omega
   sep_step; sep_step; sep_step -- mem[h] := outPtr; mem[h + 1] := rLen; return hp2
   subst hPost; dsimp only [cylMainMissC2Spec]
   sep_exists h, infoPtr, outPtr, R_out
-  · dsimp only [D2]; rw [hD2_inSz]; push_cast; omega
+  · dsimp only [D2]; rw [hD2_inSz]; push_cast; wr_omega
 
 theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     {p : Program} {f c1P c2P : ℕ}
@@ -962,14 +966,14 @@ theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
       (cylMainMissCSpec w C_disk m_rm).post x [x.u, h, infoPtr, x.hpB2] o.value) = postFn
   obtain ⟨hu, hS, hcross, hMR_len, hMR_set, hLinked1, hA2_val, hB1_val, hpad_eq,
     hRT_rend, hRT_cyl, hRT_dep, hRT_enc_le, hhpD1, hhp1A1, hrt1, hrt2, hhpFit, hkW⟩ := hVal
-  set k := cylK x.u
-  set M := cylM m_rm x.u
-  set U := x.R_rim + (M * M + 1) * (x.S.size + 1)
-  set P1 := buildPermArr x.M_R x.S.graph.n
-  set π : ℕ → ℕ := fun v => P1.getD v 0
-  set nR := buildPermCount x.M_R x.S.graph.n
-  set G1 := relabelGraph π x.S.graph
-  set Ω1 := x.S.sites.map π
+  wr_set k := cylK x.u
+  wr_set M := cylM m_rm x.u
+  wr_set U := x.R_rim + (M * M + 1) * (x.S.size + 1)
+  wr_set P1 := buildPermArr x.M_R x.S.graph.n
+  wr_set π : ℕ → ℕ := fun v => P1.getD v 0
+  wr_set nR := buildPermCount x.M_R x.S.graph.n
+  wr_set G1 := relabelGraph π x.S.graph
+  wr_set Ω1 := x.S.sites.map π
   obtain ⟨_, _, hnR_le, hπ, hM1_iff, _, _⟩ := buildPerm_isVertPerm x.M_R x.S.graph.n
   have hSG1 : (Society.mk G1 Ω1).IsValid := relabelSociety_isValid hS hπ
   have hR_iff : ∀ v < x.S.graph.n, v ∈ x.R_bag ↔ π v < nR := fun v hv => by
@@ -985,7 +989,7 @@ theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
   obtain ⟨_, _, hnB_le, _, _, _, _⟩ := buildPerm_isVertPerm x.outA2.M_B x.outA2.J.n
   let spC := cylMissCSpace C_disk k x.R_rim M x.S.size
   let xC1_inSz := x.outA2.J.size + x.outB1.T.size + x.R_T.encode.length + x.outB1.numC
-  set L1 := liftTimeConst C_disk 3 * (xC1_inSz + 1)
+  wr_set L1 := liftTimeConst C_disk 3 * (xC1_inSz + 1)
   obtain ⟨hJsz_le, hD1_sz, hL1_le, hspC_ge_L1, hD1_lt⟩ :=
     cylMissC_pre_bounds (w := w) (C_disk := C_disk) (k := k) (R_rim := x.R_rim) (M := M) (N := x.S.size)
       (gN := x.S.graph.n) (gM := x.S.graph.m) (jN := x.outA2.J.n) (jM := x.outA2.J.m)
@@ -1011,49 +1015,49 @@ theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
       hB1_val.1, hB1_val.2.1, hB1_val.2.2.1, hB1_val.2.2.2.1,
       by have h1 := hB1_val.2.2.2.2; rw [← hpad_eq] at h1; exact h1,
       hRT_rend, hRT_cyl, hRT_dep, hrt1, hrt2, hD1_lt, ?_, hkW⟩
-    dsimp only [L1, xC1_inSz, spC] at hspC_ge_L1 ⊢; omega
+    dsimp only [L1, xC1_inSz, spC] at hspC_ge_L1 ⊢; wr_omega
   sep_apply (show Assn.free x.hpB2 (cylMissCSpace C_disk k x.R_rim M x.S.size + x.r) =
       Assn.free xC1.hpB2 ((liftTimeConst C_disk 3 * (xC1.liftInSz + 1) +
         liftTimeConst C_disk 3 * (xC1.liftInSz + 1)) + xC1.r) by
     dsimp only [xC1, CylMissC1Input.liftInSz]
-    exact congrArg (Assn.free x.hpB2) (by dsimp only [L1, spC, xC1_inSz] at hspC_ge_L1 ⊢; omega))
+    exact congrArg (Assn.free x.hpB2) (by dsimp only [L1, spC, xC1_inSz] at hspC_ge_L1 ⊢; wr_omega))
   sep_step from xC1 with hrj_lo hRJ_len hRJ_rend hRJ_cyl hRJ_dep hhp1_hi hhp1_eq -- hp1 := c1P(...)
   dsimp only [xC1, CylMissC1Input.liftInSz] at hrj_lo hRJ_len hRJ_rend hRJ_cyl hRJ_dep hhp1_hi hhp1_eq
   have hL1_eq : liftTimeConst C_disk 3 * (x.outA2.J.size + x.outB1.T.size + x.R_T.encode.length + x.outB1.numC + 1) = L1 := rfl
   rw [hL1_eq] at hRJ_len hhp1_hi
   have hA2_le_B2 : x.hpA2 ≤ x.hpB2 := by
-    have := hB1_val.2.2.1; have := hB1_val.2.2.2.1; have := hB1_val.2.2.2.2; omega
+    have := hB1_val.2.2.1; have := hB1_val.2.2.2.1; have := hB1_val.2.2.2.2; wr_omega
   let xC2_inSz := x.S.size + x.outA2.J.size + R_out.encode.length + x.outA2.numC
   have hD2_sz : xC2_inSz + 1 ≤ 725 * (liftTimeConst C_disk 3 + 1) * U := by
     have hncJ : x.outA2.numC ≤ x.S.graph.n := by have := hA2_val.1.numC_le; rwa [relabelGraph_n] at this
     have hMMN_U : M * M * x.S.size ≤ U := by
-      have : M * M * x.S.size ≤ (M * M + 1) * (x.S.size + 1) := Nat.mul_le_mul (by omega) (by omega)
-      omega
+      have : M * M * x.S.size ≤ (M * M + 1) * (x.S.size + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
     have hN_U : x.S.size + 1 ≤ U := by
-      have : x.S.size + 1 ≤ (M * M + 1) * (x.S.size + 1) := Nat.le_mul_of_pos_left _ (by omega)
-      omega
+      have : x.S.size + 1 ≤ (M * M + 1) * (x.S.size + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
+      wr_omega
     have h2MM : 2 * M * M * x.S.size = 2 * (M * M * x.S.size) := by ring
     have h4 : x.S.size + x.outA2.J.size + x.outA2.numC + 1 ≤ 4 * U := by
       change x.S.graph.n + x.S.graph.m + 1 ≤ _ at hN_U
       change x.S.graph.n + x.S.graph.m + (x.outA2.J.n + x.outA2.J.m) + x.outA2.numC + 1 ≤ 4 * U
-      omega
+      wr_omega
     have hR : R_out.encode.length ≤ 720 * liftTimeConst C_disk 3 * U := le_trans hRJ_len hL1_le
     have hsum : 4 * U + 720 * liftTimeConst C_disk 3 * U ≤ 725 * (liftTimeConst C_disk 3 + 1) * U := by
-      have h1 : 4 + 720 * liftTimeConst C_disk 3 ≤ 725 * (liftTimeConst C_disk 3 + 1) := by omega
+      have h1 : 4 + 720 * liftTimeConst C_disk 3 ≤ 725 * (liftTimeConst C_disk 3 + 1) := by wr_omega
       calc 4 * U + 720 * liftTimeConst C_disk 3 * U = (4 + 720 * liftTimeConst C_disk 3) * U := by ring
         _ ≤ (725 * (liftTimeConst C_disk 3 + 1)) * U := Nat.mul_le_mul_right U h1
         _ = 725 * (liftTimeConst C_disk 3 + 1) * U := by ring
-    dsimp only [xC2_inSz]; omega
-  set L2 := liftTimeConst C_disk (k - 1) * (xC2_inSz + 1)
-  have hk40 : 40 ≤ k := by unfold k cylK; omega
+    dsimp only [xC2_inSz]; wr_omega
+  wr_set L2 := liftTimeConst C_disk (k - 1) * (xC2_inSz + 1)
+  have hk40 : 40 ≤ k := by unfold k cylK; wr_omega
   obtain ⟨_, hL1L2_le, hcost_C_nat⟩ :=
     cylMissC_L1L2_bounds (C_disk := C_disk) (k := k) (R_rim := x.R_rim) (M := M) (N := x.S.size)
       (d1In := xC1_inSz) (d2In := xC2_inSz) hk40 hD1_sz hD2_sz
   have hD2_lt : xC2_inSz + 2 < 2 ^ w := by
-    have hLk1 : 1 ≤ liftTimeConst C_disk (k - 1) := by unfold liftTimeConst; omega
+    have hLk1 : 1 ≤ liftTimeConst C_disk (k - 1) := by unfold liftTimeConst; wr_omega
     have : 1 * (xC2_inSz + 1) ≤ L2 := Nat.mul_le_mul_right _ hLk1
-    omega
-  have hD2_dep_eq : cylD x.u + 2 * (3 / 2) + 6 = 3 * x.u + 15 := by unfold cylD; omega
+    wr_omega
+  have hD2_dep_eq : cylD x.u + 2 * (3 / 2) + 6 = 3 * x.u + 15 := by unfold cylD; wr_omega
   let xC2 : CylMissC2Input m_rm :=
     ⟨x.u, x.S, x.hpD, x.hp1, x.hpA1, x.hpA2, x.hpB2, outPtr, hp1,
      x.M_R, x.R_bag, x.outA2, R_out, (spC - (L1 + L1) - (L2 + L2)) + x.r⟩
@@ -1061,18 +1065,18 @@ theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
     dsimp only [CylMissC2Input.Valid, xC2, CylMissC2Input.liftInSz]
     refine ⟨hu, hS, hcross, hMR_len, hMR_set, hLinked1, hA2_val, hRJ_rend, hRJ_cyl,
       hD2_dep_eq ▸ hRJ_dep, hhpD1, hhp1A1, hA2_le_B2, hrj_lo, hhp1_eq, hD2_lt, ?_, hkW⟩
-    dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le hhpFit ⊢; omega
+    dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le hhpFit ⊢; wr_omega
   sep_apply (show Assn.free hp1 ((spC - (L1 + L1)) + x.r) =
       Assn.free xC2.hpC1 ((liftTimeConst C_disk (cylK xC2.u - 1) * (xC2.liftInSz + 1) +
         liftTimeConst C_disk (cylK xC2.u - 1) * (xC2.liftInSz + 1)) + xC2.r) by
     dsimp only [xC2, CylMissC2Input.liftInSz]
-    exact congrArg (Assn.free hp1) (by dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le ⊢; omega))
+    exact congrArg (Assn.free hp1) (by dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le ⊢; wr_omega))
   sep_step from xC2 with hout2_lo hR2_rend hR2_cyl hR2_dep hhp2_hi hhp2_eq -- hp2 := c2P(...)
   dsimp only [xC2, CylMissC2Input.liftInSz] at hout2_lo hhp2_hi hhp2_eq
   sep_apply cylM_free_drop
-  have hout2_ge : x.hpB2 ≤ outPtr_1 := by omega
+  have hout2_ge : x.hpB2 ≤ outPtr_1 := by wr_omega
   have hhp2_sp : hp2 ≤ x.hpB2 + cylMissCSpace C_disk k x.R_rim M x.S.size := by
-    dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le hhp2_hi ⊢; omega
+    dsimp only [L2, xC2_inSz, spC, k] at hL1L2_le hhp2_hi ⊢; wr_omega
   have hcost_z : ((152 * L1 + 152 * L2 + 1500 : ℕ) : ℤ) ≤ (cylMissCCost C_disk k x.R_rim M x.S.size : ℤ) :=
     Int.ofNat_le.mpr hcost_C_nat
   sep_step -- return hp2
@@ -1080,7 +1084,7 @@ theorem cylMainMissC_meets {w C_disk : ℕ} {m_rm : ℕ → ℕ}
   sep_exists h, infoPtr, outPtr_1, R_out_1
   · dsimp only [xC1, xC2, CylMissC1Input.liftInSz, CylMissC2Input.liftInSz, L1, L2, xC1_inSz, xC2_inSz, k] at hcost_z ⊢
     push_cast at hcost_z ⊢
-    omega
+    wr_omega
 
 end
 

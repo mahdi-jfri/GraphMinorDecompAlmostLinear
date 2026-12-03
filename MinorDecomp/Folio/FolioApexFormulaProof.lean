@@ -118,7 +118,7 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
           (vWallBase + folioApexWallCornerIdx h ⟨2, by decide⟩)
           (vWallBase + folioApexWallCornerIdx h ⟨3, by decide⟩)))).Sat C envInner := by
   classical
-  have hh4 : 4 ≤ h := by omega
+  have hh4 : 4 ≤ h := by wr_omega
   let G_clean := deleteVertsGraph Q (insert y X ∪ A_wall)
   have hGc_valid : G_clean.IsValid := deleteVertsGraph_isValid hQ _
   let fWallP : Fin ne → Finset ℕ := fun k => (wCOf k).support.toFinset
@@ -129,8 +129,8 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
     obtain ⟨i, hi, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hi hd'
-    dsimp only [MSO2Formula.Sat]; rw [heVWall ⟨i, hi⟩, heVWall ⟨i + 1 + d', by omega⟩]
-    intro heq; have := congrArg Fin.val (hfWall_inj heq); dsimp at this; omega
+    dsimp only [MSO2Formula.Sat]; rw [heVWall ⟨i, hi⟩, heVWall ⟨i + 1 + d', by wr_omega⟩]
+    intro heq; have := congrArg Fin.val (hfWall_inj heq); dsimp at this; wr_omega
   · -- 2. `wallVertsClean`
     rw [sat_conj']; intro φ hφ
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hi
@@ -146,7 +146,7 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
   · -- 3. `wallPaths`
     rw [sat_conj']; intro φ hφ
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hk
-    set e := (folioApexWallEdges h).getD k (0, 0)
+    wr_set e := (folioApexWallEdges h).getD k (0, 0)
     have hsp := folioApexWallEdges_getD_spec (hne_eq ▸ hk)
     have he1_lt : e.1 < nv := he1_of ⟨k, hk⟩
     have he2_lt : e.2 < nv := he2_of ⟨k, hk⟩
@@ -160,11 +160,11 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
       rw [hwCOf_sup ⟨k, hk⟩, List.mem_toFinset] at hx
       exact W.verts_subset_compassVerts (Or.inr ⟨_, hu1, _, hu2, hsp.2.2.2, hx⟩)
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [sat_simplePathForm (by omega) (by omega) (by omega) (by omega)
+    · rw [sat_simplePathForm (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (by rw [heVSWallP ⟨k, hk⟩]; exact hfWallP_sub ⟨k, hk⟩)
         (by rw [heESWallE ⟨k, hk⟩]; exact hwCOf_edges ⟨k, hk⟩)]
       rw [heVWall ⟨e.1, he1_lt⟩, heVWall ⟨e.2, he2_lt⟩, heVSWallP ⟨k, hk⟩, heESWallE ⟨k, hk⟩]
-      exact ⟨fun heq => by have := congrArg Fin.val (hfWall_inj heq); dsimp at this; omega,
+      exact ⟨fun heq => by have := congrArg Fin.val (hfWall_inj heq); dsimp at this; wr_omega,
         wCOf ⟨k, hk⟩, hwCOf_path ⟨k, hk⟩, rfl, rfl⟩
     · rw [sat_vsAvoidsColors (by rw [heVSWallP ⟨k, hk⟩]; exact hfWallP_sub ⟨k, hk⟩), heVSWallP ⟨k, hk⟩]
       intro x hx; exact (havoid_iff x).mpr (fun hm => hcomp_clean x (hfP_in_comp x hx) (Finset.mem_union_left _ hm))
@@ -194,14 +194,14 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
     obtain ⟨k₁, hk1, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hk1 hd'
-    set k₂ := k₁ + 1 + d'
-    have hk2 : k₂ < ne := by omega
+    wr_set k₂ := k₁ + 1 + d'
+    have hk2 : k₂ < ne := by wr_omega
     rintro ⟨x, _, hx1, hx2, hne11, hne12, hne21, hne22⟩
     simp only [MSO2Formula.Sat, Function.update_self,
-      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₁ (0, 0)).1 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₁ (0, 0)).1 < nv := he1_of ⟨k₁, hk1⟩; omega),
-      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₁ (0, 0)).2 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₁ (0, 0)).2 < nv := he2_of ⟨k₁, hk1⟩; omega),
-      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₂ (0, 0)).1 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₂ (0, 0)).1 < nv := he1_of ⟨k₂, hk2⟩; omega),
-      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₂ (0, 0)).2 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₂ (0, 0)).2 < nv := he2_of ⟨k₂, hk2⟩; omega)] at hx1 hx2 hne11 hne12 hne21 hne22
+      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₁ (0, 0)).1 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₁ (0, 0)).1 < nv := he1_of ⟨k₁, hk1⟩; wr_omega),
+      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₁ (0, 0)).2 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₁ (0, 0)).2 < nv := he2_of ⟨k₁, hk1⟩; wr_omega),
+      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₂ (0, 0)).1 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₂ (0, 0)).1 < nv := he1_of ⟨k₂, hk2⟩; wr_omega),
+      Function.update_of_ne (show vWallBase + ((folioApexWallEdges h).getD k₂ (0, 0)).2 ≠ vScr by have hlt : ((folioApexWallEdges h).getD k₂ (0, 0)).2 < nv := he2_of ⟨k₂, hk2⟩; wr_omega)] at hx1 hx2 hne11 hne12 hne21 hne22
     rw [heVSWallP ⟨k₁, hk1⟩] at hx1
     rw [heVSWallP ⟨k₂, hk2⟩] at hx2
     rw [heVWall ⟨_, he1_of ⟨k₁, hk1⟩⟩, hfWall_eq] at hne11
@@ -234,13 +234,13 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
       have he_eq : (folioApexWallEdges h).getD k₁ (0, 0) = (folioApexWallEdges h).getD k₂ (0, 0) := by
         have h1a := hsp1.1; have h1b := hsp1.2.1; have h2a := hsp2.1; have h2b := hsp2.2.1
         rcases Sym2.eq_iff.mp heq with ⟨ha, hb⟩ | ⟨ha, hb⟩
-        · exact Prod.ext (folioApexWallCoords_gridVertex_inj (by omega) (by omega) ha)
+        · exact Prod.ext (folioApexWallCoords_gridVertex_inj (by wr_omega) (by wr_omega) ha)
             (folioApexWallCoords_gridVertex_inj h1b h2b hb)
-        · have h1 := folioApexWallCoords_gridVertex_inj (by omega) h2b ha
-          have h2 := folioApexWallCoords_gridVertex_inj h1b (by omega) hb
-          omega
+        · have h1 := folioApexWallCoords_gridVertex_inj (by wr_omega) h2b ha
+          have h2 := folioApexWallCoords_gridVertex_inj h1b (by wr_omega) hb
+          wr_omega
       rw [List.getD_eq_getElem _ _ (hne_eq ▸ hk1), List.getD_eq_getElem _ _ (hne_eq ▸ hk2)] at he_eq
-      have := (List.Nodup.getElem_inj_iff (folioApexWallEdges_nodup h)).mp he_eq; omega
+      have := (List.Nodup.getElem_inj_iff (folioApexWallEdges_nodup h)).mp he_eq; wr_omega
     exact W.subdiv.edgePath_disjoint _ hu1a _ hu1b hsp1.2.2.2 _ hu2a _ hu2b hsp2.2.2.2 hsym_ne x hin1 hx2
   · -- 5. `perDef`
     rw [sat_allV]; intro x _; rw [sat_iffForm]
@@ -256,8 +256,8 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
           · exact ⟨h1.symm ▸ hv, h2.symm ▸ hu⟩⟩
         refine ⟨_, ⟨k, hmem_p, rfl⟩, ?_⟩
         dsimp only [MSO2Formula.Sat]; rw [Function.update_self, heVSWallP ⟨k, hne_eq.symm ▸ hk⟩, hwCOf_sup ⟨k, hne_eq.symm ▸ hk⟩, List.mem_toFinset, hsym]
-        have hval := W.subdiv.edgePath_valid u (elemWallOuterBoundary_subset_verts (by omega) (by omega) hu)
-          v (elemWallOuterBoundary_subset_verts (by omega) (by omega) hv) hadj_e
+        have hval := W.subdiv.edgePath_valid u (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hu)
+          v (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hv) hadj_e
         rcases hval.2 with ⟨hf, _⟩ | ⟨_, hl⟩
         · rw [← hf]; exact path_first_mem hval.1.1
         · rw [← hl]; exact path_last_mem hval.1.1
@@ -292,7 +292,7 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
     · rw [sat_vDisjointAt (by rw [heVSCI]; exact hSCompInt_sub), heVSCI, heVSPer, Finset.disjoint_left]
       intro x hx hm; exact ((hSCompInt_iff x).mp hx).2 ((hSPer_iff x).mp hm)
     · dsimp only [MSO2Formula.Sat]; rw [hW_vInner, heVSCI]; exact hvIn_CI
-    · rw [sat_vConnectedAt (by omega) (by omega) (by rw [heVSCI]; exact hSCompInt_sub), heVSCI]
+    · rw [sat_vConnectedAt (by wr_omega) (by wr_omega) (by rw [heVSCI]; exact hSCompInt_sub), heVSCI]
       refine { nonempty := ⟨⟨_, hvIn_CI⟩⟩, preconnected := fun a' b' => ?_ }
       have hreach_from : ∀ (x : (SCompInt : Set ℕ)),
           (C.adj.induce (SCompInt : Set ℕ)).Reachable ⟨_, hvIn_CI⟩ x := fun x => by
@@ -310,7 +310,7 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
           exact (ih huCI).trans (show (C.adj.induce (SCompInt : Set ℕ)).Adj ⟨u, huCI⟩ ⟨v, hvCI⟩ from hadj_C).reachable
       exact (hreach_from a').symm.trans (hreach_from b')
     · rintro ⟨u, _, v, hv_lt, huCI, hvAv, hvNotA, hvNotPer, hvNotCI, huv⟩
-      simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by omega),
+      simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega),
         heVSCI, heVSA, heVSPer, sat_vAvoidsColors, sat_adj'] at huCI hvAv hvNotA hvNotPer hvNotCI huv
       have hu_off := (hCI_off u).mp huCI
       have hv_cl : v ∉ insert y X ∪ A_wall := fun hm => by
@@ -329,18 +329,18 @@ private lemma folioApexComplete_wall {Q : Graph} (hQ : Q.IsValid)
       exact ⟨fun hx => by by_cases hp : x ∈ W.perimeterVerts; exact Or.inl hp; exact Or.inr ⟨hx, hp⟩,
         fun h => h.elim Or.inl And.left⟩
     · rintro ⟨u, _, v, _, huC, hvY, huv⟩
-      simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by omega),
+      simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega),
         heVSComp, hcolY, Finset.mem_singleton, sat_adj'] at huC hvY huv
       subst hvY; exact hW_noY u ((hSComp_iff u).mp huC) (hadj ▸ huv.symm)
     · change MSO2Formula.Sat C envInner (noCrossForm vScr (vScr + 1) vsScr (vsScr + 1) (vsScr + 2) 3
         (vWallBase + folioApexWallCornerIdx h 0) (vWallBase + folioApexWallCornerIdx h 1)
         (vWallBase + folioApexWallCornerIdx h 2) (vWallBase + folioApexWallCornerIdx h 3))
-      rw [sat_noCrossForm hGc_valid W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      rw [sat_noCrossForm hGc_valid W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
         (fun x hx y' hy' => hAdj_Gc_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))
         (hW_corner 0) (hW_corner 1) (hW_corner 2) (hW_corner 3)]
-      exact (W.isFlat_iff_no_cross hGc_valid (by omega) (by omega)).mp hW_flat
+      exact (W.isFlat_iff_no_cross hGc_valid (by wr_omega) (by wr_omega)).mp hW_flat
 
 set_option maxHeartbeats 2000000 in
 private lemma folioApexComplete_grid {Q : Graph}
@@ -361,7 +361,7 @@ private lemma folioApexComplete_grid {Q : Graph}
       fPart ⟨r.1 * (8 * (q + 2)) + c.1, hidx⟩ = PG.Part r c)
     (hfPart_div : ∀ idx : Fin ((8 * (q + 2)) * (8 * (q + 2))),
       fPart idx = PG.Part ⟨idx.1 / (8 * (q + 2)), Nat.div_lt_of_lt_mul idx.2⟩
-        ⟨idx.1 % (8 * (q + 2)), Nat.mod_lt idx.1 (by omega)⟩)
+        ⟨idx.1 % (8 * (q + 2)), Nat.mod_lt idx.1 (by wr_omega)⟩)
     (hSPer_iff : ∀ x, x ∈ SPer ↔ x ∈ W.perimeterVerts)
     (hSComp_iff : ∀ x, x ∈ SComp ↔ x ∈ W.compassVerts)
     (hSComp_sub : SComp ⊆ Finset.range C.n)
@@ -425,24 +425,24 @@ private lemma folioApexComplete_grid {Q : Graph}
   classical
   let N := 8 * (q + 2)
   let h := 3 * N + 16
-  have hh4 : 4 ≤ h := by dsimp [h, N]; omega
+  have hh4 : 4 ≤ h := by dsimp [h, N]; wr_omega
   refine ⟨?_, ?_, ?_, ?_, ?_⟩
   · -- 8. `linkedZ`
     have hcorners_nd_v : ([vWallBase + folioApexWallCornerIdx h 0, vWallBase + folioApexWallCornerIdx h 1,
         vWallBase + folioApexWallCornerIdx h 2, vWallBase + folioApexWallCornerIdx h 3] : List ℕ).Nodup := by
-      have hinj := elemWallCorner_injective (h := h) (r := h) (by omega) (by omega)
+      have hinj := elemWallCorner_injective (h := h) (r := h) (by wr_omega) (by wr_omega)
       have hne_c : ∀ i j : Fin 4, i ≠ j → folioApexWallCornerIdx h i ≠ folioApexWallCornerIdx h j := fun i j hij heq => by
-        have h1 := (folioApexWallCornerIdx_spec (by omega : 2 ≤ h) i).2
-        have h2 := (folioApexWallCornerIdx_spec (by omega : 2 ≤ h) j).2
+        have h1 := (folioApexWallCornerIdx_spec (by wr_omega : 2 ≤ h) i).2
+        have h2 := (folioApexWallCornerIdx_spec (by wr_omega : 2 ≤ h) j).2
         rw [heq] at h1; exact hij (hinj (h1.symm.trans h2))
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
         not_false_eq_true, and_true, not_or]
-      refine ⟨⟨fun h => hne_c 0 1 (by decide) (by omega), fun h => hne_c 0 2 (by decide) (by omega),
-        fun h => hne_c 0 3 (by decide) (by omega)⟩,
-        ⟨fun h => hne_c 1 2 (by decide) (by omega), fun h => hne_c 1 3 (by decide) (by omega)⟩,
-        fun h => hne_c 2 3 (by decide) (by omega)⟩
+      refine ⟨⟨fun h => hne_c 0 1 (by decide) (by wr_omega), fun h => hne_c 0 2 (by decide) (by wr_omega),
+        fun h => hne_c 0 3 (by decide) (by wr_omega)⟩,
+        ⟨fun h => hne_c 1 2 (by decide) (by wr_omega), fun h => hne_c 1 3 (by decide) (by wr_omega)⟩,
+        fun h => hne_c 2 3 (by decide) (by wr_omega)⟩
     have hcorners_lt : ∀ k : Fin 4, vWallBase + folioApexWallCornerIdx h k < vScr := fun k => by
-      have := (folioApexWallCornerIdx_spec (by omega : 2 ≤ h) k).1; dsimp only [h, N] at this ⊢; omega
+      have := (folioApexWallCornerIdx_spec (by wr_omega : 2 ≤ h) k).1; dsimp only [h, N] at this ⊢; wr_omega
     have hv_nd_lb : ([vScr, vScr + 1, vScr + 2, vScr + 3, vScr + 4, vScr + 5,
         vWallBase + folioApexWallCornerIdx h 0, vWallBase + folioApexWallCornerIdx h 1,
         vWallBase + folioApexWallCornerIdx h 2, vWallBase + folioApexWallCornerIdx h 3] : List ℕ).Nodup := by
@@ -452,16 +452,16 @@ private lemma folioApexComplete_grid {Q : Graph}
          vWallBase + folioApexWallCornerIdx h 2, vWallBase + folioApexWallCornerIdx h 3]).Nodup
       rw [List.nodup_append]
       refine ⟨by simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
-          not_false_eq_true, and_true, not_or]; omega, hcorners_nd_v, fun a' ha b' hb => ?_⟩
+          not_false_eq_true, and_true, not_or]; wr_omega, hcorners_nd_v, fun a' ha b' hb => ?_⟩
       simp only [List.mem_cons, List.not_mem_nil, or_false] at ha hb
-      rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;> omega
+      rcases ha with rfl | rfl | rfl | rfl | rfl | rfl <;> rcases hb with rfl | rfl | rfl | rfl <;> wr_omega
     have hvs_nd_lb : ([vsScr, vsScr + 1, vsScr + 2, vsScr + 3, vsScr + 4, 3, 4] : List ℕ).Nodup := by
       simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, List.nodup_nil,
         not_false_eq_true, and_true, not_or]
-      refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
-        ⟨by omega, by omega, by omega, by omega, by omega⟩,
-        ⟨by omega, by omega, by omega, by omega⟩,
-        ⟨by omega, by omega, by omega⟩, ⟨by omega, by omega⟩, by omega⟩
+      refine ⟨⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩,
+        ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩,
+        ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩,
+        ⟨by wr_omega, by wr_omega, by wr_omega⟩, ⟨by wr_omega, by wr_omega⟩, by wr_omega⟩
     change MSO2Formula.Sat C envInner (linkedBag4Form vScr (vScr + 1) (vScr + 2) (vScr + 3) (vScr + 4) (vScr + 5)
       vsScr (vsScr + 1) (vsScr + 2) (vsScr + 3) (vsScr + 4) 3 4
       (vWallBase + folioApexWallCornerIdx h 0) (vWallBase + folioApexWallCornerIdx h 1)
@@ -470,7 +470,7 @@ private lemma folioApexComplete_grid {Q : Graph}
       (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
       (by rw [heVSZ]; exact hSZ_sub) (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
       (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))
-      (hW_corner 0) (hW_corner 1) (hW_corner 2) (hW_corner 3) (W.cornerList_nodup (by omega) (by omega))]
+      (hW_corner 0) (hW_corner 1) (hW_corner 2) (hW_corner 3) (W.cornerList_nodup (by wr_omega) (by wr_omega))]
     rw [heVSZ, heVSComp]
     exact ⟨hZ_sub_Comp, PG.hZ⟩
   · -- 9. `marksDef`
@@ -535,23 +535,23 @@ private lemma folioApexComplete_grid {Q : Graph}
           exact (hrp p hsub_p hwK a' (List.mem_map.mp (List.mem_toFinset.mp a'.2))).symm.trans
             (hrp p hsub_p hwK b' (List.mem_map.mp (List.mem_toFinset.mp b'.2)))
         refine ⟨K, hKsub, ?_, ?_, ?_, ?_, ?_⟩
-        · rw [sat_vSubsetAt (by dsimp only; rw [Function.update_self]; exact hKsub)]; simp only [Function.update_self, Function.update_of_ne (show 3 ≠ vsScr by omega), heVSComp]; exact hK_comp
-        · rw [sat_vDisjointAt (by dsimp only; rw [Function.update_self]; exact hKsub)]; simp only [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr by omega), heVSZ]
+        · rw [sat_vSubsetAt (by dsimp only; rw [Function.update_self]; exact hKsub)]; simp only [Function.update_self, Function.update_of_ne (show 3 ≠ vsScr by wr_omega), heVSComp]; exact hK_comp
+        · rw [sat_vDisjointAt (by dsimp only; rw [Function.update_self]; exact hKsub)]; simp only [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr by wr_omega), heVSZ]
           exact Finset.disjoint_left.mpr fun x hx => (hK_off x hx).2
-        · rw [sat_vConnectedAt (by omega) (by omega) (by dsimp only; rw [Function.update_self]; exact hKsub)]; dsimp only; rw [Function.update_self]; exact hKconn
+        · rw [sat_vConnectedAt (by wr_omega) (by wr_omega) (by dsimp only; rw [Function.update_self]; exact hKsub)]; dsimp only; rw [Function.update_self]; exact hKconn
         · refine ⟨w, Finset.mem_range.mp (hKsub hwK), ?_⟩
-          simp only [Function.update_of_ne (show 1 ≠ vsScr by omega), heVSPer]
+          simp only [Function.update_of_ne (show 1 ≠ vsScr by wr_omega), heVSPer]
           exact ⟨hwK, (hSPer_iff w).mpr hwP⟩
-        · rw [sat_vAdjSetAt (by omega) (by dsimp only; rw [Function.update_self]; exact hKsub)]
+        · rw [sat_vAdjSetAt (by wr_omega) (by dsimp only; rw [Function.update_self]; exact hKsub)]
           simp only [Function.update_self]
           exact ⟨u, huK, ((hAdj_comp_S u (hK_comp huK) z' (hZ_sub_Comp hzZ)).mpr huz).symm⟩
       · rintro ⟨K, hKsub, hKcomp, hKdisj, hKconn, hKper, hKadj⟩
-        rw [sat_vSubsetAt (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKcomp; simp only [Function.update_self, Function.update_of_ne (show 3 ≠ vsScr by omega), heVSComp] at hKcomp
-        rw [sat_vDisjointAt (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKdisj; simp only [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr by omega), heVSZ] at hKdisj
-        rw [sat_vConnectedAt (by omega) (by omega) (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKconn; dsimp only at hKconn; rw [Function.update_self] at hKconn
+        rw [sat_vSubsetAt (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKcomp; simp only [Function.update_self, Function.update_of_ne (show 3 ≠ vsScr by wr_omega), heVSComp] at hKcomp
+        rw [sat_vDisjointAt (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKdisj; simp only [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr by wr_omega), heVSZ] at hKdisj
+        rw [sat_vConnectedAt (by wr_omega) (by wr_omega) (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKconn; dsimp only at hKconn; rw [Function.update_self] at hKconn
         obtain ⟨w, _, hwK, hwP⟩ := hKper
-        simp only [Function.update_of_ne (show 1 ≠ vsScr by omega), heVSPer] at hwK hwP
-        rw [sat_vAdjSetAt (by omega) (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKadj
+        simp only [Function.update_of_ne (show 1 ≠ vsScr by wr_omega), heVSPer] at hwK hwP
+        rw [sat_vAdjSetAt (by wr_omega) (by dsimp only; rw [Function.update_self]; exact hKsub)] at hKadj
         simp only [Function.update_self] at hKadj
         obtain ⟨u, huK, hzu⟩ := hKadj
         have hK_off : ∀ x ∈ K, x < W.compassGraph.n ∧ x ∉ PG.Z := fun x hx =>
@@ -570,8 +570,8 @@ private lemma folioApexComplete_grid {Q : Graph}
         exact ⟨w, (hK_off w hwK).1, (hK_off w hwK).2, (hSPer_iff w).mp hwP,
           (mem_omittedCompNbrs_iff (hK_off w hwK)).mpr ⟨hzZ, u, hK_off u huK, hreach,
             ((hAdj_comp_S z' (hZ_sub_Comp hzZ) u (hKcomp huK)).mp hzu).symm⟩⟩
-    · rw [sat_torsoConnForm W (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    · rw [sat_torsoConnForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+        (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (by rw [heVSMarks]; exact hSMarks_sub)
         (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
@@ -582,8 +582,8 @@ private lemma folioApexComplete_grid {Q : Graph}
     · rw [sat_vSubsetAt (by rw [heVSD]; exact hSD_sub), heVSD, heVSZ]; exact PG.hD_sub.trans Finset.sdiff_subset
     · rw [sat_vDisjointAt (by rw [heVSD]; exact hSD_sub), heVSD, heVSMarks, Finset.disjoint_left]
       intro x hx; exact (Finset.mem_sdiff.mp (PG.hD_sub hx)).2
-    · rw [sat_torsoConnForm W (by omega) (by omega) (by omega) (by omega)
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    · rw [sat_torsoConnForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+        (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (by rw [heVSD]; exact hSD_sub)
         (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
@@ -591,12 +591,12 @@ private lemma folioApexComplete_grid {Q : Graph}
       rw [heVSZ, heVSD]; exact PG.hD_conn
     · rw [sat_allV]; intro u _; rw [sat_allV]; intro v _; rw [sat_impForm]
       rintro ⟨huD, hadj_S⟩
-      simp only [MSO2Formula.Sat, Function.update_of_ne (show vScr ≠ vScr + 1 by omega), Function.update_self, heVSD] at huD
-      rw [sat_torsoAdjForm W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      simp only [MSO2Formula.Sat, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega), Function.update_self, heVSD] at huD
+      rw [sat_torsoAdjForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
         (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))] at hadj_S
-      simp only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by omega), heVSZ] at hadj_S
+      simp only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega), heVSZ] at hadj_S
       rw [sat_orForm]
       simpa only [MSO2Formula.Sat, Function.update_self, heVSD, heVSMarks] using PG.hD_comp u huD v hadj_S.2.2.1 hadj_S
   · -- 11. `bDef`
@@ -607,36 +607,36 @@ private lemma folioApexComplete_grid {Q : Graph}
       refine and_congr_right fun hvD => ⟨?_, ?_⟩
       · rintro ⟨m, hmM, hmAdj⟩
         refine ⟨m, Finset.mem_range.mp (hSMarks_sub hmM), by rw [heVSMarks]; exact hmM, ?_⟩
-        rw [sat_torsoAdjForm W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        rw [sat_torsoAdjForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
           (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
           (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
           (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))]
-        simpa only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by omega), heVSZ, Wall.compassSociety] using hmAdj
+        simpa only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega), heVSZ, Wall.compassSociety] using hmAdj
       · rintro ⟨m, _, hmM, hmAdj⟩
         simp only [heVSMarks] at hmM
-        rw [sat_torsoAdjForm W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        rw [sat_torsoAdjForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
           (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
           (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
           (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))] at hmAdj
-        simp only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by omega), heVSZ] at hmAdj
+        simp only [Function.update_self, Function.update_of_ne (show vScr ≠ vScr + 1 by wr_omega), heVSZ] at hmAdj
         exact ⟨m, hmM, hmAdj⟩
     · rw [sat_vNonemptyAt (by rw [heVSB]; exact hSB_sub), heVSB]; exact PG.hB_ne
     · refine ⟨PG.Z \ PG.D, Finset.sdiff_subset.trans hSZ_sub, ?_, ?_⟩
       · rw [sat_allV]; intro x _; rw [sat_iffForm]
-        simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show 4 ≠ vsScr + 3 by omega),
-          Function.update_of_ne (show 6 ≠ vsScr + 3 by omega), heVSZ, heVSD, Finset.mem_sdiff]
-      · rw [sat_torsoConnForm W (by omega) (by omega) (by omega) (by omega)
-          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-          (fun x => by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by omega), heVSComp]; exact hSComp_iff x)
-          (by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by omega), heVSComp]; exact hSComp_sub)
-          (by simp only [Function.update_of_ne (show 4 ≠ vsScr + 3 by omega), Function.update_of_ne (show 3 ≠ vsScr + 3 by omega), heVSZ, heVSComp]; exact hZ_sub_Comp)
+        simp only [MSO2Formula.Sat, Function.update_self, Function.update_of_ne (show 4 ≠ vsScr + 3 by wr_omega),
+          Function.update_of_ne (show 6 ≠ vsScr + 3 by wr_omega), heVSZ, heVSD, Finset.mem_sdiff]
+      · rw [sat_torsoConnForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+          (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+          (fun x => by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by wr_omega), heVSComp]; exact hSComp_iff x)
+          (by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by wr_omega), heVSComp]; exact hSComp_sub)
+          (by simp only [Function.update_of_ne (show 4 ≠ vsScr + 3 by wr_omega), Function.update_of_ne (show 3 ≠ vsScr + 3 by wr_omega), heVSZ, heVSComp]; exact hZ_sub_Comp)
           (by simp only [Function.update_self]; exact Finset.sdiff_subset.trans hSZ_sub)
-          (fun x hx => by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by omega), heVSComp] at hx; exact hSComp_lt_G x hx)
+          (fun x hx => by simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by wr_omega), heVSComp] at hx; exact hSComp_lt_G x hx)
           (fun x hx y' hy' => by
-            simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by omega), heVSComp] at hx hy'
+            simp only [Function.update_of_ne (show 3 ≠ vsScr + 3 by wr_omega), heVSComp] at hx hy'
             exact hAdj_comp_S x hx y' hy')]
         dsimp only
-        rw [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr + 3 by omega), heVSZ]
+        rw [Function.update_self, Function.update_of_ne (show 4 ≠ vsScr + 3 by wr_omega), heVSZ]
         exact PG.hZD_conn
   · -- 12. `partCells`
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
@@ -645,19 +645,19 @@ private lemma folioApexComplete_grid {Q : Graph}
       refine ⟨?_, ?_⟩
       · rw [sat_vSubsetAt (by rw [heVSPart ⟨idx, hidx⟩]; exact hfPart_sub _), heVSPart ⟨idx, hidx⟩, heVSD, hfPart_div]
         exact PG.hP_sub _ _
-      · rw [sat_torsoConnForm W (by omega) (by omega) (by omega) (by omega)
-          (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      · rw [sat_torsoConnForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+          (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
           (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
           (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (by rw [heVSPart ⟨idx, hidx⟩]; exact hfPart_sub _)
           (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
           (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))]
         rw [heVSZ, heVSPart ⟨idx, hidx⟩, hfPart_div]
-        obtain ⟨v₀, hv₀⟩ := PG.hP_ne ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; omega)⟩
+        obtain ⟨v₀, hv₀⟩ := PG.hP_ne ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; wr_omega)⟩
         refine { nonempty := ⟨⟨v₀, hv₀⟩⟩, preconnected := fun a' b' => ?_ }
         obtain ⟨w, hw⟩ := PG.hP_conn _ _ a'.1 a'.2 b'.1 b'.2
         suffices ∀ {s t : ℕ} (q' : (setTorso W.compassSociety.graph PG.Z).Walk s t)
-            (hq' : ∀ x ∈ q'.support, x ∈ PG.Part ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; omega)⟩),
-            ((setTorso W.compassSociety.graph PG.Z).induce (PG.Part ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; omega)⟩ : Set ℕ)).Reachable
+            (hq' : ∀ x ∈ q'.support, x ∈ PG.Part ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; wr_omega)⟩),
+            ((setTorso W.compassSociety.graph PG.Z).induce (PG.Part ⟨idx / N, Nat.div_lt_of_lt_mul hidx⟩ ⟨idx % N, Nat.mod_lt idx (by dsimp [N]; wr_omega)⟩ : Set ℕ)).Reachable
               ⟨s, hq' s (by simp)⟩ ⟨t, hq' t (by simp)⟩ from this w hw
         intro s t q'; induction q' with
         | nil => intro _; exact .refl _
@@ -670,19 +670,19 @@ private lemma folioApexComplete_grid {Q : Graph}
       obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hi hd'
       rw [sat_vDisjointAt (by rw [heVSPart ⟨i, hi⟩]; exact hfPart_sub _),
-        heVSPart ⟨i, hi⟩, heVSPart ⟨i + 1 + d', by omega⟩, hfPart_div, hfPart_div]
+        heVSPart ⟨i, hi⟩, heVSPart ⟨i + 1 + d', by wr_omega⟩, hfPart_div, hfPart_div]
       apply PG.hP_disj
       intro heq
       have h1 : i / N = (i + 1 + d') / N := congrArg (fun p => p.1.1) heq
       have h2 : i % N = (i + 1 + d') % N := congrArg (fun p => p.2.1) heq
       have h3 : N * (i / N) + i % N = i := Nat.div_add_mod i N
       have h4 : N * ((i + 1 + d') / N) + (i + 1 + d') % N = i + 1 + d' := Nat.div_add_mod _ N
-      rw [h1, h2] at h3; omega
+      rw [h1, h2] at h3; wr_omega
     · rw [sat_allV]; intro x _; rw [sat_impForm]
       intro hxD
       simp only [MSO2Formula.Sat, Function.update_self, heVSD] at hxD
       obtain ⟨r, c, hxrc⟩ := PG.hP_cov x hxD
-      have hidx : r.1 * N + c.1 < N * N := by have := r.2; have := c.2; dsimp [N] at *; nlinarith
+      have hidx : r.1 * N + c.1 < N * N := by have := r.2; have := c.2; dsimp [N] at *; wr_nlinarith
       rw [sat_disj]
       refine ⟨_, List.mem_map.mpr ⟨r.1 * N + c.1, List.mem_range.mpr hidx, rfl⟩, ?_⟩
       dsimp only [MSO2Formula.Sat]; rw [Function.update_self, heVSPart ⟨_, hidx⟩, hfPart_rc r c hidx]
@@ -692,23 +692,23 @@ private lemma folioApexComplete_grid {Q : Graph}
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hr hc
       have hi1 : r * N + c < N * N := by
-        calc r * N + c < r * N + N := Nat.add_lt_add_left (by dsimp [N]; omega) _
+        calc r * N + c < r * N + N := Nat.add_lt_add_left (by dsimp [N]; wr_omega) _
           _ = (r + 1) * N := by ring
           _ ≤ N * N := Nat.mul_le_mul_right N hr
       have hi2 : r * N + (c + 1) < N * N := by
-        calc r * N + (c + 1) < r * N + N := Nat.add_lt_add_left (by dsimp [N]; omega) _
+        calc r * N + (c + 1) < r * N + N := Nat.add_lt_add_left (by dsimp [N]; wr_omega) _
           _ = (r + 1) * N := by ring
           _ ≤ N * N := Nat.mul_le_mul_right N hr
       rw [Nat.add_assoc, Nat.add_assoc,
-        sat_torsoJoinForm W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        sat_torsoJoinForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (by rw [heVSPart ⟨_, hi1⟩]; exact hfPart_sub _)
         (by rw [heVSPart ⟨_, hi2⟩]; exact hfPart_sub _)
         (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
         (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))]
-      rw [heVSZ, heVSPart ⟨_, hi1⟩, heVSPart ⟨_, hi2⟩, hfPart_rc ⟨r, hr⟩ ⟨c, by omega⟩ hi1,
-        hfPart_rc ⟨r, hr⟩ ⟨c + 1, by omega⟩ hi2]
-      exact PG.hP_adj (⟨r, hr⟩, ⟨c, by omega⟩) (⟨r, hr⟩, ⟨c + 1, by omega⟩) (by dsimp [CellGridAdj]; omega)
+      rw [heVSZ, heVSPart ⟨_, hi1⟩, heVSPart ⟨_, hi2⟩, hfPart_rc ⟨r, hr⟩ ⟨c, by wr_omega⟩ hi1,
+        hfPart_rc ⟨r, hr⟩ ⟨c + 1, by wr_omega⟩ hi2]
+      exact PG.hP_adj (⟨r, hr⟩, ⟨c, by wr_omega⟩) (⟨r, hr⟩, ⟨c + 1, by wr_omega⟩) (by dsimp [CellGridAdj]; wr_omega)
     · rw [sat_conj']; intro φ hφ
       obtain ⟨r, hr, hφ'⟩ := List.mem_flatMap.mp hφ
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ'
@@ -716,21 +716,21 @@ private lemma folioApexComplete_grid {Q : Graph}
       have hi1 : r * N + c < N * N := by
         calc r * N + c < r * N + N := Nat.add_lt_add_left hc _
           _ = (r + 1) * N := by ring
-          _ ≤ N * N := Nat.mul_le_mul_right N (by dsimp [N]; omega)
+          _ ≤ N * N := Nat.mul_le_mul_right N (by dsimp [N]; wr_omega)
       have hi2 : (r + 1) * N + c < N * N := by
         calc (r + 1) * N + c < (r + 1) * N + N := Nat.add_lt_add_left hc _
           _ = (r + 2) * N := by ring
-          _ ≤ N * N := Nat.mul_le_mul_right N (by dsimp [N]; omega)
+          _ ≤ N * N := Nat.mul_le_mul_right N (by dsimp [N]; wr_omega)
       rw [Nat.add_assoc, Nat.add_assoc,
-        sat_torsoJoinForm W (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        sat_torsoJoinForm W (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (fun x => by rw [heVSComp]; exact hSComp_iff x) (by rw [heVSComp]; exact hSComp_sub)
         (by rw [heVSZ, heVSComp]; exact hZ_sub_Comp) (by rw [heVSPart ⟨_, hi1⟩]; exact hfPart_sub _)
         (by rw [heVSPart ⟨_, hi2⟩]; exact hfPart_sub _)
         (fun x hx => hSComp_lt_G x (by rwa [heVSComp] at hx))
         (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))]
-      rw [heVSZ, heVSPart ⟨_, hi1⟩, heVSPart ⟨_, hi2⟩, hfPart_rc ⟨r, by omega⟩ ⟨c, hc⟩ hi1,
-        hfPart_rc ⟨r + 1, by omega⟩ ⟨c, hc⟩ hi2]
-      exact PG.hP_adj (⟨r, by omega⟩, ⟨c, hc⟩) (⟨r + 1, by omega⟩, ⟨c, hc⟩) (by dsimp [CellGridAdj]; omega)
+      rw [heVSZ, heVSPart ⟨_, hi1⟩, heVSPart ⟨_, hi2⟩, hfPart_rc ⟨r, by wr_omega⟩ ⟨c, hc⟩ hi1,
+        hfPart_rc ⟨r + 1, by wr_omega⟩ ⟨c, hc⟩ hi2]
+      exact PG.hP_adj (⟨r, by wr_omega⟩, ⟨c, hc⟩) (⟨r + 1, by wr_omega⟩, ⟨c, hc⟩) (by dsimp [CellGridAdj]; wr_omega)
 
 private lemma sat_blockStampBody_mpr {a mA q lam η μ M_snap : ℕ} {bi bj : Fin 3}
     {vApBase vSnapBase vScr vsComp vsZ vsD vsB vsPartBase vsSnapPBase vsScr esSnapBase : ℕ}
@@ -798,9 +798,9 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
     (hW_sub_D' : W_ws.verts ⊆ PG.D)
     (hW_cell' : ∀ (i j : Fin (2 * q)), W_ws.cell i j =
       PG.Part ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2); have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2); have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2); have := j.2; omega⟩)
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2); have := j.2; wr_omega⟩)
     {s : ℕ} (hstamp : I.IsRedundantStamp W_ws lam η μ s)
     (hlt_rc : q - 1 - (lam * s - 1) < 2 * q)
     (hz_cell : z ∈ W_ws.cell ⟨q - 1 - (lam * s - 1), hlt_rc⟩ ⟨q - 1 - (lam * s - 1), hlt_rc⟩)
@@ -837,10 +837,10 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
     obtain ⟨i, hi, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hi hj
-    have hbi2 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-    have hbj2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
-    have h1 : q + 2 + PG.bi.1 * (2 * q + 4) + i < 8 * (q + 2) := by omega
-    have h2 : q + 2 + PG.bj.1 * (2 * q + 4) + j < 8 * (q + 2) := by omega
+    have hbi2 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+    have hbj2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
+    have h1 : q + 2 + PG.bi.1 * (2 * q + 4) + i < 8 * (q + 2) := by wr_omega
+    have h2 : q + 2 + PG.bj.1 * (2 * q + 4) + j < 8 * (q + 2) := by wr_omega
     have hidx : (q + 2 + PG.bi.1 * (2 * q + 4) + i) * (8 * (q + 2)) + (q + 2 + PG.bj.1 * (2 * q + 4) + j) < (8 * (q + 2)) * (8 * (q + 2)) := by
       calc (q + 2 + PG.bi.1 * (2 * q + 4) + i) * (8 * (q + 2)) + (q + 2 + PG.bj.1 * (2 * q + 4) + j)
           < (q + 2 + PG.bi.1 * (2 * q + 4) + i) * (8 * (q + 2)) + 8 * (q + 2) := Nat.add_lt_add_left h2 _
@@ -851,7 +851,7 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
     exact PG.hBlock_Bfree ⟨i, hi⟩ ⟨j, hj⟩
   · -- `stampDisj` via `sat_stampDisj_iff`!
     let ap : Fin (a + mA) → ℕ := fun i =>
-      if h : i.1 < a then xOf ⟨i.1, h⟩ else fAp ⟨i.1 - a, by have := i.2; omega⟩
+      if h : i.1 < a then xOf ⟨i.1, h⟩ else fAp ⟨i.1 - a, by have := i.2; wr_omega⟩
     have hap_mem : ∀ i : Fin (a + mA), ap i ∈ I.A := fun i => by
       rw [hIA]; dsimp only [ap]; split_ifs with h1
       · exact Finset.mem_union_left _ ((hxOf_mem _).mpr ⟨⟨i.1, h1⟩, rfl⟩)
@@ -860,10 +860,10 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
       rw [hIA] at hx
       rcases Finset.mem_union.mp hx with hxX | hxA
       · obtain ⟨i, rfl⟩ := (hxOf_mem x).mp hxX
-        exact ⟨⟨i.1, by omega⟩, by dsimp only [ap]; simp [i.2]⟩
+        exact ⟨⟨i.1, by wr_omega⟩, by dsimp only [ap]; simp [i.2]⟩
       · obtain ⟨j, rfl⟩ := hfAp_surj x hxA
-        refine ⟨⟨a + j.1, by omega⟩, ?_⟩
-        dsimp only [ap]; rw [dite_eq_right_of_eq_false (eq_false (by omega))]
+        refine ⟨⟨a + j.1, by wr_omega⟩, ?_⟩
+        dsimp only [ap]; rw [dite_eq_right_of_eq_false (eq_false (by wr_omega))]
         exact congrArg fAp (Fin.ext (by simp))
     have hI_snapBound : I.snapBound = M_snap := by unfold FlpszInstance.snapBound; rw [hIδ, hIt, hM_eq]
     have hDiskExt_sub_comp : ∀ ℓ', ∀ x ∈ I.diskExtVerts W_ws ℓ', x ∈ W.compassVerts := fun ℓ' x hx => by
@@ -877,7 +877,7 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
       · exfalso
         have h1 := Finset.mem_range.mp (hU_full (Finset.mem_sdiff.mp (hcomp_sub_Ufull x (hDiskExt_sub_comp ℓ' x hxDE))).1)
         have h2 := DG.hFresh_ge x hxFr
-        omega
+        wr_omega
     have hA_disj : ∀ ℓ' < q, Disjoint I.A (I.diskExtVerts W_ws ℓ') := fun ℓ' _ => by
       rw [Finset.disjoint_left]; intro x hxA hxDE
       exact (Finset.mem_sdiff.mp (hcomp_sub_Ufull x (hDiskExt_sub_comp ℓ' x hxDE))).2 (hIA ▸ hxA)
@@ -914,8 +914,8 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
       (esSnapBase := (folioApexWallEdges (3 * (8 * (q + 2)) + 16)).length) (env := envInner)
       (ap := ap) hap_mem hap_surj hlam2 hμ1 hW_sub_D'
       (hIG0_verts.symm ▸ Finset.subset_union_left) hFresh_disj_D hroots_disj hA_disj
-      (by omega) (by rw [hI_snapBound]; omega) (by omega) (by rw [hI_snapBound]; omega)
-      ⟨by omega, by omega, by omega⟩
+      (by wr_omega) (by rw [hI_snapBound]; wr_omega) (by wr_omega) (by rw [hI_snapBound]; wr_omega)
+      ⟨by wr_omega, by wr_omega, by wr_omega⟩
       (fun x => by rw [heVSComp]; exact hSComp_iff x)
       (by rw [heVSComp]; exact hSComp_sub)
       (by rw [heVSZ]) (by rw [heVSD])
@@ -923,11 +923,11 @@ private lemma folioApexComplete_block {F Q : Graph} (hF : F.IsValid)
       (fun x hx y' hy' => hAdj_comp_S x (by rwa [heVSComp] at hx) y' (by rwa [heVSComp] at hy'))
       hAdj_I (fun ℓ' _ x hx => hSComp_sub ((hSComp_iff x).mpr (hDiskExt_sub_comp ℓ' x hx)))
       (fun r c => by
-        have hidx : r.1 * N + c.1 < N * N := by have := r.2; have := c.2; dsimp [N] at *; nlinarith
+        have hidx : r.1 * N + c.1 < N * N := by have := r.2; have := c.2; dsimp [N] at *; wr_nlinarith
         rw [Nat.add_assoc, heVSPart ⟨_, hidx⟩, hfPart_rc r c hidx])
       hW_cell' (hIdiskExt W_ws hW_sub_D')
       (fun i => by dsimp only [ap]; simp [i.2, hcolX i])
-      (fun j => by rw [heVAp j]; dsimp only [ap]; rw [dite_eq_right_of_eq_false (eq_false (by omega))]; exact congrArg fAp (Fin.ext (by simp)))
+      (fun j => by rw [heVAp j]; dsimp only [ap]; rw [dite_eq_right_of_eq_false (eq_false (by wr_omega))]; exact congrArg fAp (Fin.ext (by simp)))
       hAdj_ap hAp_lt).mpr ⟨s, hstamp, hlt_rc, heV0.symm ▸ hz_cell⟩
 
 set_option maxHeartbeats 2000000 in
@@ -1040,20 +1040,20 @@ private lemma folioApexComplete_transportWall {Q : Graph} (hQ : Q.IsValid)
         have hin' : W_raw.subdiv.vertMap w ∈ (W_raw.subdiv.edgePath s(u, v)).inner := by
           unfold Path.inner at hin ⊢; rwa [hve] at hin
         exact W_raw.subdiv.inner_disjoint_verts u hu v hv ha w hw hin' }
-  let W : Wall G_clean h h := Wall.ofSubdivision (by omega) (by omega) Sub
-  have hW_subdiv : W.subdiv = Sub := Wall.ofSubdivision_subdiv (by omega) (by omega) Sub
+  let W : Wall G_clean h h := Wall.ofSubdivision (by wr_omega) (by wr_omega) Sub
+  have hW_subdiv : W.subdiv = Sub := Wall.ofSubdivision_subdiv (by wr_omega) (by wr_omega) Sub
   have hW_per_eq : W.perimeterVerts = W_raw.perimeterVerts := by
     ext x; simp only [Wall.perimeterVerts, hW_subdiv, Sub, Set.mem_ofPred_eq]
     constructor
     · rintro (h1 | ⟨u, hu, v, hv, ha, hmem⟩)
       · exact Or.inl h1
-      · obtain ⟨_, _, _, hve⟩ := hepClean_spec u (elemWallOuterBoundary_subset_verts (by omega) (by omega) hu)
-          v (elemWallOuterBoundary_subset_verts (by omega) (by omega) hv) ha
+      · obtain ⟨_, _, _, hve⟩ := hepClean_spec u (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hu)
+          v (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hv) ha
         exact Or.inr ⟨u, hu, v, hv, ha, hve ▸ hmem⟩
     · rintro (h1 | ⟨u, hu, v, hv, ha, hmem⟩)
       · exact Or.inl h1
-      · obtain ⟨_, _, _, hve⟩ := hepClean_spec u (elemWallOuterBoundary_subset_verts (by omega) (by omega) hu)
-          v (elemWallOuterBoundary_subset_verts (by omega) (by omega) hv) ha
+      · obtain ⟨_, _, _, hve⟩ := hepClean_spec u (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hu)
+          v (elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hv) ha
         exact Or.inr ⟨u, hu, v, hv, ha, hve.symm ▸ hmem⟩
   have hW_offPer_eq : ∀ u v, Wall.OffPerAdj G_clean W u v ↔ Wall.OffPerAdj G_raw W_raw u v := fun u v => by
     simp only [Wall.OffPerAdj, hW_per_eq, hAdj_raw_clean]; rfl
@@ -1069,8 +1069,8 @@ private lemma folioApexComplete_transportWall {Q : Graph} (hQ : Q.IsValid)
   have hW_corner_eq : ∀ j : Fin 4, W.corner j = W_raw.corner j := fun j => by
     simp only [Wall.corner, hW_subdiv, Sub]
   have hW_flat : W.IsFlat := by
-    rw [W.isFlat_iff_no_cross hGc_valid (by omega) (by omega)]
-    have hnc_raw := (W_raw.isFlat_iff_no_cross hGraw_valid (by omega) (by omega)).mp hW_raw_flat
+    rw [W.isFlat_iff_no_cross hGc_valid (by wr_omega) (by wr_omega)]
+    have hnc_raw := (W_raw.isFlat_iff_no_cross hGraw_valid (by wr_omega) (by wr_omega)).mp hW_raw_flat
     rintro ⟨P₁, P₂, hP1, hP2, hdisj, hc1, hc2⟩
     apply hnc_raw
     have hback : ∀ (P : Path), P.IsPathIn G_clean W.compassVerts {e | e < G_clean.m} →
@@ -1083,7 +1083,7 @@ private lemma folioApexComplete_transportWall {Q : Graph} (hQ : Q.IsValid)
       have hw'_path : w'.IsPath := SimpleGraph.Walk.IsPath.mk' (hw'_sup.symm ▸ hP.2.1)
       have hf_lt : P.first < G_raw.n := by
         have hm : P.first ∈ P.verts := path_first_mem_verts hP.1
-        exact W_raw.compassVerts_lt (by omega) (by omega) (hW_comp_eq ▸ hP.2.2.2.1 _ hm)
+        exact W_raw.compassVerts_lt (by wr_omega) (by wr_omega) (hW_comp_eq ▸ hP.2.2.2.1 _ hm)
       obtain ⟨P', hP', hP'1, hP'2, hP'sup⟩ := walk_to_pathIn_exact hGraw_valid w' hw'_path hf_lt
       refine ⟨P', ⟨hP'.1, hP'.2.1, hP'.2.2.1, fun x hx => ?_, hP'.2.2.2.2⟩, hP'1, hP'2, hP'sup.trans hw'_sup⟩
       rw [hP'sup, hw'_sup] at hx
@@ -1156,10 +1156,10 @@ private lemma irrelevantSiteFormulaOf_mpr {a kApex q lam η μ M_snap z mA : ℕ
       { vEnv := fun _ => z, eEnv := fun _ => s(0, 0), vsEnv := fun _ => ∅, esEnv := fun _ => ∅ })
     (hapD : (conj ((List.range mA).flatMap fun i =>
       (List.range (mA - (i + 1))).map fun d' => .neg (.vEq (1 + i) (1 + (i + 1 + d'))))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 SA, esEnv := fun _ => ∅ })
     (hapC : (conj ((List.range mA).map fun i => vAvoidsColors (a + 1) le_rfl (1 + i))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 SA, esEnv := fun _ => ∅ })
     (hvsA :
       let N := 8 * (q + 2)
@@ -1167,7 +1167,7 @@ private lemma irrelevantSiteFormulaOf_mpr {a kApex q lam η μ M_snap z mA : ℕ
       let nv := (folioApexWallCoords h).length
       let vScr := 1 + kApex + nv + M_snap + η
       (allV vScr (iffForm (.vMem vScr 0) (disj ((List.range mA).map fun i => .vEq vScr (1 + i))))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 SA, esEnv := fun _ => ∅ })
     (hbody :
       let N := 8 * (q + 2)
@@ -1278,7 +1278,7 @@ private lemma irrelevantSiteFormulaOf_mpr {a kApex q lam η μ M_snap z mA : ℕ
   unfold MSO2Formula.HoldsOne irrelevantSiteFormulaOf
   refine ⟨hav, ?_⟩
   rw [sat_disj]
-  refine ⟨_, List.mem_map.mpr ⟨mA, List.mem_range.mpr (by omega), rfl⟩, ?_⟩
+  refine ⟨_, List.mem_map.mpr ⟨mA, List.mem_range.mpr (by wr_omega), rfl⟩, ?_⟩
   rw [sat_exVRange]
   refine ⟨fAp, hfAp_lt, SA, hSA_sub, hapD, hapC, hvsA, ?_⟩
   rw [sat_exVRange]
@@ -1344,9 +1344,9 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
     (hW_sub_D' : W_ws.verts ⊆ PG.D)
     (hW_cell' : ∀ (i j : Fin (2 * q)), W_ws.cell i j =
       PG.Part ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2); have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2); have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2); have := j.2; omega⟩)
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2); have := j.2; wr_omega⟩)
     {s : ℕ} (hstamp : I.IsRedundantStamp W_ws lam η μ s)
     (hlt_rc : q - 1 - (lam * s - 1) < 2 * q)
     (hz_cell : z ∈ W_ws.cell ⟨q - 1 - (lam * s - 1), hlt_rc⟩ ⟨q - 1 - (lam * s - 1), hlt_rc⟩)
@@ -1357,7 +1357,7 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
   let h := 3 * N + 16
   let nv := (folioApexWallCoords h).length
   let ne := (folioApexWallEdges h).length
-  have hh4 : 4 ≤ h := by dsimp [h, N]; omega
+  have hh4 : 4 ≤ h := by dsimp [h, N]; wr_omega
   let G_clean : Graph := deleteVertsGraph Q (insert y X ∪ A_wall)
   have havoid_iff : ∀ v : ℕ, (∀ c : Fin (a + 1), v ∉ C.color ⟨c.1, lt_of_lt_of_le c.2 le_rfl⟩) ↔
       v ∉ insert y X := by
@@ -1372,7 +1372,7 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
       · have hceq : (⟨c.1, lt_of_lt_of_le c.2 le_rfl⟩ : Fin (a + 1)) = ⟨c.1, Nat.lt_succ_of_lt hca⟩ := Fin.ext rfl
         rw [hceq, hcolX ⟨c.1, hca⟩, Finset.mem_singleton] at hc
         exact hv (Finset.mem_insert_of_mem ((hxOf_mem v).mpr ⟨⟨c.1, hca⟩, hc.symm⟩))
-      · have hca' : c.1 = a := by have := c.2; omega
+      · have hca' : c.1 = a := by have := c.2; wr_omega
         have hceq : (⟨c.1, lt_of_lt_of_le c.2 le_rfl⟩ : Fin (a + 1)) = ⟨a, Nat.lt_succ_self a⟩ := Fin.ext hca'
         rw [hceq, hcolY, Finset.mem_singleton] at hc
         exact hv (Finset.mem_insert.mpr (Or.inl hc))
@@ -1413,15 +1413,15 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
         wC.IsPath ∧ wC.support.toFinset = P.verts.toFinset ∧ wC.edges.toFinset ⊆ C.edges := by
     intro k
     have hsp := folioApexWallEdges_getD_spec k.2
-    set e := (folioApexWallEdges h).getD k.1 (0, 0)
-    have he1 : e.1 < nv := by omega
+    wr_set e := (folioApexWallEdges h).getD k.1 (0, 0)
+    have he1 : e.1 < nv := by wr_omega
     have he2 : e.2 < nv := hsp.2.1
     have hu1 : gridVertex (2 * h) ((folioApexWallCoords h).getD e.1 (0, 0)).1 ((folioApexWallCoords h).getD e.1 (0, 0)).2 ∈ elemWallVerts h h :=
       mem_elemWallVerts_iff_folioApex.mpr ⟨e.1, he1, rfl⟩
     have hu2 : gridVertex (2 * h) ((folioApexWallCoords h).getD e.2 (0, 0)).1 ((folioApexWallCoords h).getD e.2 (0, 0)).2 ∈ elemWallVerts h h :=
       mem_elemWallVerts_iff_folioApex.mpr ⟨e.2, he2, rfl⟩
     have hval := W.subdiv.edgePath_valid _ hu1 _ hu2 hsp.2.2.2
-    set P := W.subdiv.edgePath s(gridVertex (2 * h) ((folioApexWallCoords h).getD e.1 (0, 0)).1 ((folioApexWallCoords h).getD e.1 (0, 0)).2,
+    wr_set P := W.subdiv.edgePath s(gridVertex (2 * h) ((folioApexWallCoords h).getD e.1 (0, 0)).1 ((folioApexWallCoords h).getD e.1 (0, 0)).2,
       gridVertex (2 * h) ((folioApexWallCoords h).getD e.2 (0, 0)).1 ((folioApexWallCoords h).getD e.2 (0, 0)).2)
     obtain ⟨wG, hwG_path, hwG_sup⟩ := pathIn_to_walk_exact hval.1
     let toC : G_clean.adj →g C.adj := ⟨id, fun h => ((hGc_adj_iff _ _).mp h).1⟩
@@ -1479,10 +1479,10 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
   let SCompInt : Finset ℕ := SComp \ SPer
   have hSPer_iff : ∀ x, x ∈ SPer ↔ x ∈ W.perimeterVerts := fun x => by
     simp only [SPer, Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
-    intro hx; exact hn.symm ▸ W.compassVerts_lt (by omega) (by omega) (Or.inl hx)
+    intro hx; exact hn.symm ▸ W.compassVerts_lt (by wr_omega) (by wr_omega) (Or.inl hx)
   have hSComp_iff : ∀ x, x ∈ SComp ↔ x ∈ W.compassVerts := fun x => by
     simp only [SComp, Finset.mem_filter, Finset.mem_range, and_iff_right_iff_imp]
-    intro hx; exact hn.symm ▸ W.compassVerts_lt (by omega) (by omega) hx
+    intro hx; exact hn.symm ▸ W.compassVerts_lt (by wr_omega) (by wr_omega) hx
   have hSCompInt_iff : ∀ x, x ∈ SCompInt ↔ x ∈ W.compassVerts ∧ x ∉ W.perimeterVerts := fun x => by
     simp only [SCompInt, Finset.mem_sdiff, hSComp_iff, hSPer_iff]
   have hSPer_sub : SPer ⊆ Finset.range C.n := Finset.filter_subset _ _
@@ -1493,13 +1493,13 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
   have hSD_sub : PG.D ⊆ Finset.range C.n := (PG.hD_sub.trans Finset.sdiff_subset).trans hSZ_sub
   have hSB_sub : PG.B ⊆ Finset.range C.n := PG.hB_sub.trans hSD_sub
   let fPart : Fin (N * N) → Finset ℕ := fun idx =>
-    PG.Part ⟨idx.1 / N, Nat.div_lt_of_lt_mul idx.2⟩ ⟨idx.1 % N, Nat.mod_lt idx.1 (by dsimp [N]; omega)⟩
+    PG.Part ⟨idx.1 / N, Nat.div_lt_of_lt_mul idx.2⟩ ⟨idx.1 % N, Nat.mod_lt idx.1 (by dsimp [N]; wr_omega)⟩
   have hfPart_sub : ∀ idx : Fin (N * N), fPart idx ⊆ Finset.range C.n := fun idx =>
     (PG.hP_sub _ _).trans hSD_sub
   have hfPart_rc : ∀ (r c : Fin N) (hidx : r.1 * N + c.1 < N * N), fPart ⟨r.1 * N + c.1, hidx⟩ = PG.Part r c := by
     intro r c hidx
     dsimp only [fPart]
-    have hNpos : 0 < N := by dsimp [N]; omega
+    have hNpos : 0 < N := by dsimp [N]; wr_omega
     have hdiv : (r.1 * N + c.1) / N = r.1 := by
       rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ hNpos, Nat.div_eq_of_lt c.2, Nat.zero_add]
     have hmod : (r.1 * N + c.1) % N = c.1 := by
@@ -1519,30 +1519,30 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
     exact (havoid_iff z).mpr (fun hm => hcomp_clean z hz_comp (Finset.mem_union_left _ hm))
   have hapD : (conj ((List.range mA).flatMap fun i =>
       (List.range (mA - (i + 1))).map fun d' => .neg (.vEq (1 + i) (1 + (i + 1 + d'))))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 A_wall, esEnv := fun _ => ∅ } := by
     rw [sat_conj']; intro φ hφ
     obtain ⟨i, hi, hφ'⟩ := List.mem_flatMap.mp hφ
     obtain ⟨d', hd', rfl⟩ := List.mem_map.mp hφ'
     rw [List.mem_range] at hi hd'
     dsimp only [MSO2Formula.Sat]
-    rw [dite_eq_left_of_eq_true (eq_true (by omega)), dite_eq_left_of_eq_true (eq_true (by omega))]
+    rw [dite_eq_left_of_eq_true (eq_true (by wr_omega)), dite_eq_left_of_eq_true (eq_true (by wr_omega))]
     intro heq
-    have := congrArg Fin.val (hfAp_inj heq); dsimp at this; omega
+    have := congrArg Fin.val (hfAp_inj heq); dsimp at this; wr_omega
   have hapC : (conj ((List.range mA).map fun i => vAvoidsColors (a + 1) le_rfl (1 + i))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 A_wall, esEnv := fun _ => ∅ } := by
     rw [sat_conj']; intro φ hφ
     obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hi
     rw [sat_vAvoidsColors]; dsimp only
-    rw [dite_eq_left_of_eq_true (eq_true (by omega))]
+    rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
     refine (havoid_iff _).mpr fun hm => ?_
-    have hmA := hA_wall_sub (hfAp_mem ⟨1 + i - 1, by omega⟩)
+    have hmA := hA_wall_sub (hfAp_mem ⟨1 + i - 1, by wr_omega⟩)
     rcases Finset.mem_insert.mp hm with heq | hX
     · exact hy_notU (heq ▸ (Finset.mem_sdiff.mp hmA).1)
     · exact (Finset.mem_sdiff.mp hmA).2 hX
   have hvsA : (allV vScr (iffForm (.vMem vScr 0) (disj ((List.range mA).map fun i => .vEq vScr (1 + i))))).Sat C
-      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by omega⟩ else z
+      { vEnv := fun v => if h : 1 ≤ v ∧ v < 1 + mA then fAp ⟨v - 1, by wr_omega⟩ else z
         eEnv := fun _ => s(0, 0), vsEnv := Function.update (fun _ => ∅) 0 A_wall, esEnv := fun _ => ∅ } := by
     rw [sat_allV]; intro v _; rw [sat_iffForm]
     simp only [MSO2Formula.Sat, Function.update_self, sat_disj, List.mem_map, List.mem_range]
@@ -1551,13 +1551,13 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
       obtain ⟨i, rfl⟩ := hfAp_surj v hvA
       refine ⟨_, ⟨i.1, i.2, rfl⟩, ?_⟩
       dsimp only [MSO2Formula.Sat]
-      rw [Function.update_self, Function.update_of_ne (by dsimp [vScr, vSnapBase, vWallBase]; omega : 1 + i.1 ≠ vScr),
-        dite_eq_left_of_eq_true (eq_true (by omega))]
-      exact congrArg fAp (Fin.ext (by dsimp only; omega))
+      rw [Function.update_self, Function.update_of_ne (by dsimp [vScr, vSnapBase, vWallBase]; wr_omega : 1 + i.1 ≠ vScr),
+        dite_eq_left_of_eq_true (eq_true (by wr_omega))]
+      exact congrArg fAp (Fin.ext (by dsimp only; wr_omega))
     · rintro ⟨_, ⟨i, hi, rfl⟩, heq⟩
       dsimp only [MSO2Formula.Sat] at heq
-      rw [Function.update_self, Function.update_of_ne (by dsimp [vScr, vSnapBase, vWallBase]; omega : 1 + i ≠ vScr),
-        dite_eq_left_of_eq_true (eq_true (by omega))] at heq
+      rw [Function.update_self, Function.update_of_ne (by dsimp [vScr, vSnapBase, vWallBase]; wr_omega : 1 + i ≠ vScr),
+        dite_eq_left_of_eq_true (eq_true (by wr_omega))] at heq
       rw [heq]; exact hfAp_mem _
   let envInner : MSO2Formula.Env :=
     folioApexEnvInner z mA kApex nv ne N fAp fWall A_wall SPer SCompInt SComp PG.Z PG.Marks PG.D PG.B fWallP fWallE fPart
@@ -1576,7 +1576,7 @@ private lemma folioApexComplete_sat {F Q : Graph} (hF : F.IsValid) (hQ : Q.IsVal
   have heVSPart : ∀ idx : Fin (N * N), envInner.vsEnv (vsPartBase + idx.1) = fPart idx := folioApexEnvInner_vsPart
   have heESWallE : ∀ k : Fin ne, envInner.esEnv (0 + k.1) = fWallE k := folioApexEnvInner_esWall
   have hW_corner : ∀ j : Fin 4, envInner.vEnv (vWallBase + folioApexWallCornerIdx h j) = W.corner j := fun j => by
-    have ⟨hidx_lt, hgv⟩ := folioApexWallCornerIdx_spec (by omega : 2 ≤ h) j
+    have ⟨hidx_lt, hgv⟩ := folioApexWallCornerIdx_spec (by wr_omega : 2 ≤ h) j
     rw [heVWall ⟨folioApexWallCornerIdx h j, hidx_lt⟩, Wall.corner]; dsimp only [fWall]; rw [hgv]
   have hW_vInner : envInner.vEnv (vWallBase + folioApexWallInnerIdx h) =
       W.subdiv.vertMap (gridVertex (2 * h) 1 2) := by
@@ -1662,10 +1662,10 @@ private theorem irrelevantSiteFormulaOf_complete {F Q : Graph} (hF : F.IsValid) 
   have hq1 : 1 ≤ q := hq_eq ▸ one_le_flpszQ_d4 p a d
   have hlam2 : 2 ≤ lam := by rw [hlam_eq, hδ_eq, ht_eq]; exact two_le_flpszLambda_d4 p a d
   have hμ1 : 1 ≤ μ := by rw [hμ_eq, hδ_eq, ht_eq]; exact one_le_flpszMu_d4 p a d
-  have hh4 : 4 ≤ h := by dsimp [h, N]; omega
+  have hh4 : 4 ≤ h := by dsimp [h, N]; wr_omega
   have hh_eq : folioApexCompassWallH p a d = h := by
     unfold folioApexCompassWallH folioApexInnerWallH folioApexGridN; rw [← hq_eq]
-  have hh_even : Even h := ⟨12 * (q + 2) + 8, by dsimp [h, N]; omega⟩
+  have hh_even : Even h := ⟨12 * (q + 2) + 8, by dsimp [h, N]; wr_omega⟩
   have hX_Q : X ⊆ Finset.range Q.n := hXU.trans hU_Q
   have hy_notX : y ∉ X := fun h => hy_notU (hXU h)
   -- 1. Extract flat compass wall `W` avoiding `N_Q(y)`!
@@ -1722,7 +1722,7 @@ private theorem irrelevantSiteFormulaOf_complete {F Q : Graph} (hF : F.IsValid) 
   have hA_card : (X ∪ A_wall).card ≤ t := by
     have h1 := Finset.card_union_le X A_wall
     rw [ht_eq]; unfold folioApexT
-    exact le_trans h1 (le_trans (Nat.add_le_add (by omega) (hkApex_eq ▸ hA_wall_card)) (le_max_right 1 _))
+    exact le_trans h1 (le_trans (Nat.add_le_add (by wr_omega) (hkApex_eq ▸ hA_wall_card)) (le_max_right 1 _))
   obtain ⟨DG⟩ := build_disk_planeGraph PG F.n hD_lt
   obtain ⟨I, hIA, hIt, hIδ, hIroots, hIlab, hIverts, hIadj, hIplane, hIG0_verts, hIflaps_disj, hIdiskExt⟩ :=
     buildFlpszInstance (δ_star := δ_star) hF hGc_valid hU_full (hXU.trans hU_sub)
@@ -1734,9 +1734,9 @@ private theorem irrelevantSiteFormulaOf_complete {F Q : Graph} (hF : F.IsValid) 
   have hW_sub_D' : W_ws.verts ⊆ PG.D := hW_verts_eq ▸ hW_sub_D
   have hW_cell' : ∀ (i j : Fin (2 * q)), W_ws.cell i j =
       PG.Part ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2); have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2); have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2); have := j.2; omega⟩ := fun i j => by
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2); have := j.2; wr_omega⟩ := fun i j => by
     rw [W_ws_raw.cast_cell hIplane.symm i j]; exact hW_cell i j
   -- Extract a `μ`-redundancy stamp `s` via `lemma_13_2_folioApex`!
   have hq_I : q = FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t := by rw [hq_eq, hIδ, hIt, hδ_eq, ht_eq]; rfl
@@ -1749,10 +1749,10 @@ private theorem irrelevantSiteFormulaOf_complete {F Q : Graph} (hF : F.IsValid) 
       (by rw [hIδ, hδ_eq]; exact one_le_folioApexDeltaStar a d)
       (by rw [hIroots, hXa, hIδ, hδ_eq]; exact le_folioApexDeltaStar a d)
     exact ⟨s, isRedundantStamp_cast hq_I W_ws (by rw [hlam_I, hη_I, hμ_I]; exact h1)⟩
-  have hs_le : s ≤ q / lam := by have := hstamp.2.1; omega
+  have hs_le : s ≤ q / lam := by have := hstamp.2.1; wr_omega
   have h1s : lam * s ≤ q := le_trans (Nat.mul_le_mul_left lam hs_le) (Nat.mul_div_le q lam)
-  have h2s : 1 ≤ lam * s := Nat.mul_pos (by omega) hstamp.1
-  have hlt_rc : q - 1 - (lam * s - 1) < 2 * q := by omega
+  have h2s : 1 ≤ lam * s := Nat.mul_pos (by wr_omega) hstamp.1
+  have hlt_rc : q - 1 - (lam * s - 1) < 2 * q := by wr_omega
   obtain ⟨z, hz_cell⟩ := W_ws.cell_nonempty ⟨q - 1 - (lam * s - 1), hlt_rc⟩ ⟨q - 1 - (lam * s - 1), hlt_rc⟩
   have hz_W : z ∈ W_ws.verts := W_ws.cell_sub_verts _ _ hz_cell
   have hz_comp : z ∈ W.compassVerts := PG.hZ_comp z (PG.hD_sub.trans Finset.sdiff_subset (hW_sub_D' hz_W))

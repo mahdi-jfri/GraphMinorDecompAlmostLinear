@@ -47,16 +47,16 @@ private lemma sum_faceLength_le_F {M : Map} (hM : M.IsClosed) {k : ℕ}
           apply (faceStep_injective hM).iterate a
           rw [← Function.iterate_add_apply, Nat.add_sub_of_le (le_of_lt hlt)]
           exact hab.symm
-        have hle := (show Function.IsPeriodicPt M.faceStep (b - a) (faces i) from hper).minimalPeriod_le (by omega)
+        have hle := (show Function.IsPeriodicPt M.faceStep (b - a) (faces i) from hper).minimalPeriod_le (by wr_omega)
         change M.faceLength (faces i) ≤ b - a at hle
-        omega
+        wr_omega
       · have hper : M.faceStep^[a - b] (faces i) = faces i := by
           apply (faceStep_injective hM).iterate b
           rw [← Function.iterate_add_apply, Nat.add_sub_of_le (le_of_lt hgt)]
           exact hab
-        have hle := (show Function.IsPeriodicPt M.faceStep (a - b) (faces i) from hper).minimalPeriod_le (by omega)
+        have hle := (show Function.IsPeriodicPt M.faceStep (a - b) (faces i) from hper).minimalPeriod_le (by wr_omega)
         change M.faceLength (faces i) ≤ a - b at hle
-        omega
+        wr_omega
   have hpw : Set.PairwiseDisjoint (↑(Finset.univ : Finset (Fin k))) S := by
     intro i _ j _ hij
     change Disjoint (S i) (S j)
@@ -155,6 +155,7 @@ public theorem l107FindOneCorner_meets {w : ℕ} {p : Program} {f : ℕ}
     · rw [ite_eq_left h, ite_eq_left ((labN_eq_succ_iff M _ v).mpr h)]
     · rw [ite_eq_right h, ite_eq_right (fun hc => h ((labN_eq_succ_iff M _ v).mp hc))]
   sep_step; sep_step; sep_step; sep_step; sep_step
+  rw [show f0.1 = (l107ChildFindLoop M f0 v 0).1 from rfl] at hxv
   sep_while (fun (st : ℕ × ℕ × ℕ × ℕ) =>
     ⟨[t0, t1, lb, f0.1, v,
       (l107ChildFindLoop M f0 v st.1).1, v + 1, (M.faceStep^[st.1] f0).1,
@@ -165,22 +166,22 @@ public theorem l107FindOneCorner_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list lb (tab cap M.labN)]⟩)
     (fun st => M.faceLength f0 - st.1)
     with ⟨k, d, lzOld, z0Old⟩
-  · have hk_lt : k < M.faceLength f0 := by omega
+  · have hk_lt : k < M.faceLength f0 := by wr_omega
     have hfl_le : M.faceLength f0 ≤ M.F := surf_faceLength_le M.toMap f0
     let zk := M.faceStep^[k] f0
     have hzk_lt : zk.1 < cap := lt_of_lt_of_le zk.2 hcap
     have hz0_lt : (M.t0 zk).1 < cap := lt_of_lt_of_le (M.t0 zk).2 hcap
-    have hg_lb : (tab cap M.labN)[zk.1]'(by simp; omega) = M.labN zk.1 := by simp
-    have hg_t0 : (tab cap M.t0N)[zk.1]'(by simp; omega) = (M.t0 zk).1 := by simp [Map.t0N_val]
-    have hg_t1 : (tab cap M.t1N)[(M.t0 zk).1]'(by simp; omega) = (M.faceStep^[k + 1] f0).1 := by
+    have hg_lb : (tab cap M.labN)[zk.1]'(by simp; wr_omega) = M.labN zk.1 := by simp
+    have hg_t0 : (tab cap M.t0N)[zk.1]'(by simp; wr_omega) = (M.t0 zk).1 := by simp [Map.t0N_val]
+    have hg_t1 : (tab cap M.t1N)[(M.t0 zk).1]'(by simp; wr_omega) = (M.faceStep^[k + 1] f0).1 := by
       simp [Map.t1N_val, zk, Function.iterate_succ_apply']; rfl
     have hstep_eq : (M.faceStep^[k + 1] f0).1 = f0.1 ↔ k + 1 = M.faceLength f0 := by
       constructor
       · intro heq
         have hper : Function.IsPeriodicPt M.faceStep (k + 1) f0 := Fin.ext heq
-        have hle := hper.minimalPeriod_le (by omega)
+        have hle := hper.minimalPeriod_le (by wr_omega)
         change M.faceLength f0 ≤ k + 1 at hle
-        omega
+        wr_omega
       · intro hk1; rw [hk1, M.faceStep_iterate_faceLength f0]
     sep_step; (try subst lz); rw [hg_lb]
     sep_step
@@ -210,7 +211,7 @@ public theorem l107FindOneCorner_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step
       · have hne1 : k + 1 ≠ M.faceLength f0 := fun h => hcond_2 (hstep_eq.mpr h)
         sep_step
-  · have hk_eq : k = M.faceLength f0 := by omega
+  · have hk_eq : k = M.faceLength f0 := by wr_omega
     rw [hk_eq]
     sep_step
 
@@ -238,26 +239,26 @@ private lemma l107RefinePref_F (M : NodeMap) (cells : List Cell)
   induction k with
   | zero => rfl
   | succ j ih =>
-    have hj : j < cells.length := by omega
-    have hFj : (l107RefinePref M cells faces j).F = M.F + 4 * j := ih (by omega)
+    have hj : j < cells.length := by wr_omega
+    have hFj : (l107RefinePref M cells faces j).F = M.F + 4 * j := ih (by wr_omega)
     have hfj : (faces ⟨j, hj⟩).1 < (l107RefinePref M cells faces j).F := by
-      rw [hFj]; have := (faces ⟨j, hj⟩).2; omega
+      rw [hFj]; have := (faces ⟨j, hj⟩).2; wr_omega
     change (l107RefineStep M cells faces j (l107RefinePref M cells faces j)).F = M.F + 4 * (j + 1)
     unfold l107RefineStep
     rw [dite_eq_left hj, dite_eq_left hfj]
     rw [l107ChildRefineOne, l107ChildAddEdgeMap_F, hFj]
-    omega
+    wr_omega
 
 private lemma l107RefinePref_succ (M : NodeMap) (cells : List Cell)
     (faces : Fin cells.length → Fin M.F) {k : ℕ} (hk : k < cells.length) :
     let Mk := l107RefinePref M cells faces k
-    let fk : Fin Mk.F := ⟨(faces ⟨k, hk⟩).1, by rw [l107RefinePref_F M cells faces (by omega)]; have := (faces ⟨k, hk⟩).2; omega⟩
+    let fk : Fin Mk.F := ⟨(faces ⟨k, hk⟩).1, by rw [l107RefinePref_F M cells faces (by wr_omega)]; have := (faces ⟨k, hk⟩).2; wr_omega⟩
     l107RefinePref M cells faces (k + 1) =
       Mk.addEdge (l107ChildFindCorner Mk fk ((cells[k]'hk).ports.getD 0 0))
                  (l107ChildFindCorner Mk fk ((cells[k]'hk).ports.getD 1 0)) := by
   dsimp only
   have hfk : (faces ⟨k, hk⟩).1 < (l107RefinePref M cells faces k).F := by
-    rw [l107RefinePref_F M cells faces (by omega)]; have := (faces ⟨k, hk⟩).2; omega
+    rw [l107RefinePref_F M cells faces (by wr_omega)]; have := (faces ⟨k, hk⟩).2; wr_omega
   change l107RefineStep M cells faces k (l107RefinePref M cells faces k) = _
   unfold l107RefineStep
   rw [dite_eq_left hk, dite_eq_left hfk]
@@ -295,9 +296,9 @@ private lemma l107RefinePref_full (M : NodeMap) (cells : List Cell)
           exact (l107ChildAddEdgeMap_eq M _ _).symm
         | succ j ihj =>
           intro hj
-          have hj_lt : j < tl.length := by omega
-          have heq := ihj (by omega)
-          have h1 : j + 1 < (hd :: tl).length := by simp; omega
+          have hj_lt : j < tl.length := by wr_omega
+          have heq := ihj (by wr_omega)
+          have h1 : j + 1 < (hd :: tl).length := by simp; wr_omega
           rw [l107RefinePref_succ M (hd :: tl) faces h1, l107RefinePref_succ M₁ tl faces₁ hj_lt]
           have htr : ∀ (A B : NodeMap) (hAB : A = B) (fa : Fin A.F) (fb : Fin B.F)
               (hfa : fa.1 = fb.1) (u v : ℕ),
@@ -321,11 +322,11 @@ private lemma l107RefinePref_inv {M : NodeMap} (hM : M.IsValid) {cells : List Ce
       let Mk := l107RefinePref M cells faces k
       Mk.IsValid ∧
       (∀ (j : Fin cells.length), k ≤ j.1 →
-        let fj : Fin Mk.F := ⟨(faces j).1, by rw [l107RefinePref_F M cells faces hk]; have := (faces j).2; omega⟩
+        let fj : Fin Mk.F := ⟨(faces j).1, by rw [l107RefinePref_F M cells faces hk]; have := (faces j).2; wr_omega⟩
         Mk.faceLength fj = M.faceLength (faces j) ∧
         Mk.AppearsAround fj cells[j].ports ∧
         (∀ (j' : Fin cells.length), k ≤ j'.1 → j ≠ j' →
-          let fj' : Fin Mk.F := ⟨(faces j').1, by rw [l107RefinePref_F M cells faces hk]; have := (faces j').2; omega⟩
+          let fj' : Fin Mk.F := ⟨(faces j').1, by rw [l107RefinePref_F M cells faces hk]; have := (faces j').2; wr_omega⟩
           ¬ Mk.SameFace fj fj')) := by
   intro k
   induction k with
@@ -334,26 +335,26 @@ private lemma l107RefinePref_inv {M : NodeMap} (hM : M.IsValid) {cells : List Ce
     refine ⟨hM, fun j _ => ⟨rfl, happ j, fun j' _ hne => hdisj j j' hne⟩⟩
   | succ k ih =>
     intro hk
-    have hk_lt : k < cells.length := by omega
-    obtain ⟨hMk_v, hMk_rem⟩ := ih (by omega)
+    have hk_lt : k < cells.length := by wr_omega
+    obtain ⟨hMk_v, hMk_rem⟩ := ih (by wr_omega)
     let Mk := l107RefinePref M cells faces k
-    have hMkF : Mk.F = M.F + 4 * k := l107RefinePref_F M cells faces (by omega)
-    let fk : Fin Mk.F := ⟨(faces ⟨k, hk_lt⟩).1, by rw [hMkF]; have := (faces ⟨k, hk_lt⟩).2; omega⟩
+    have hMkF : Mk.F = M.F + 4 * k := l107RefinePref_F M cells faces (by wr_omega)
+    let fk : Fin Mk.F := ⟨(faces ⟨k, hk_lt⟩).1, by rw [hMkF]; have := (faces ⟨k, hk_lt⟩).2; wr_omega⟩
     obtain ⟨_, happ_k, hdisj_k⟩ := hMk_rem ⟨k, hk_lt⟩ le_rfl
     have h2k : (cells[k]'hk_lt).ports.length = 2 := hlen2 ⟨k, hk_lt⟩
     have hndk : (cells[k]'hk_lt).ports.Nodup := hnd ⟨k, hk_lt⟩
     let u := (cells[k]'hk_lt).ports.getD 0 0
     let v := (cells[k]'hk_lt).ports.getD 1 0
     have hu_mem : u ∈ (cells[k]'hk_lt).ports := by
-      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      dsimp only [u]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have hv_mem : v ∈ (cells[k]'hk_lt).ports := by
-      dsimp only [v]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      dsimp only [v]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have huv_ne : u ≠ v := by
       dsimp only [u, v]
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       intro heq
       have := (List.Nodup.getElem_inj_iff hndk).mp heq
-      omega
+      wr_omega
     obtain ⟨hx_orb, hx_lab⟩ := l107ChildFindCorner_spec hMk_v happ_k hu_mem
     obtain ⟨hy_orb, hy_lab⟩ := l107ChildFindCorner_spec hMk_v happ_k hv_mem
     let x := l107ChildFindCorner Mk fk u
@@ -372,20 +373,20 @@ private lemma l107RefinePref_inv {M : NodeMap} (hM : M.IsValid) {cells : List Ce
     have hgoal : (Mk.addEdge x y).IsValid ∧
       (∀ (j : Fin cells.length), k + 1 ≤ j.1 →
         let fj : Fin (Mk.addEdge x y).F :=
-          ⟨(faces j).1, by rw [← hstep_eq, l107RefinePref_F M cells faces hk]; have := (faces j).2; omega⟩
+          ⟨(faces j).1, by rw [← hstep_eq, l107RefinePref_F M cells faces hk]; have := (faces j).2; wr_omega⟩
         (Mk.addEdge x y).faceLength fj = M.faceLength (faces j) ∧
         (Mk.addEdge x y).AppearsAround fj cells[j].ports ∧
         (∀ (j' : Fin cells.length), k + 1 ≤ j'.1 → j ≠ j' →
           let fj' : Fin (Mk.addEdge x y).F :=
-            ⟨(faces j').1, by rw [← hstep_eq, l107RefinePref_F M cells faces hk]; have := (faces j').2; omega⟩
+            ⟨(faces j').1, by rw [← hstep_eq, l107RefinePref_F M cells faces hk]; have := (faces j').2; wr_omega⟩
           ¬ (Mk.addEdge x y).SameFace fj fj')) := by
       refine ⟨hMk1_v, fun j hj => ?_⟩
       have hj_ne : (⟨k, hk_lt⟩ : Fin cells.length) ≠ j := fun h => by
-        have := congrArg Fin.val h; dsimp at this; omega
-      obtain ⟨hfl_j, happ_j, hdisj_j⟩ := hMk_rem j (by omega)
-      let fj : Fin Mk.F := ⟨(faces j).1, by rw [hMkF]; have := (faces j).2; omega⟩
+        have := congrArg Fin.val h; dsimp at this; wr_omega
+      obtain ⟨hfl_j, happ_j, hdisj_j⟩ := hMk_rem j (by wr_omega)
+      let fj : Fin Mk.F := ⟨(faces j).1, by rw [hMkF]; have := (faces j).2; wr_omega⟩
       have hnot_sf : ¬ Mk.SameFace x fj := fun h =>
-        hdisj_k j (by omega) hj_ne ((Map.IsClosed.sameFace_of_sameFaceOrbit hx_orb).trans h)
+        hdisj_k j (by wr_omega) hj_ne ((Map.IsClosed.sameFace_of_sameFaceOrbit hx_orb).trans h)
       refine ⟨(faceLength_addEdge_untouched hMk_v.1 hxy_orb hxy_ne hnot_sf).trans hfl_j, ?_, ?_⟩
       · have happ' := BaseMap.addEdge_appearsAround_untouched (M := ⟨Mk, fun _ => false⟩)
           hMk_v.1 hxy_orb hnot_sf happ_j
@@ -395,9 +396,9 @@ private lemma l107RefinePref_inv {M : NodeMap} (hM : M.IsValid) {cells : List Ce
           intro M0 x0 y0 f0 ps0 h; cases M0; exact h
         exact hconv Mk x y (Mk.toMap.oldFlag fj) cells[j].ports happ'
       · intro j' hj' hjj'
-        let fj' : Fin Mk.F := ⟨(faces j').1, by rw [hMkF]; have := (faces j').2; omega⟩
+        let fj' : Fin Mk.F := ⟨(faces j').1, by rw [hMkF]; have := (faces j').2; wr_omega⟩
         have hsf_iff := Map.addEdge_sameFace_untouched_iff hMk_v.1 hxy_orb hxy_ne hnot_sf fj'
-        exact fun h => hdisj_j j' (by omega) hjj' (hsf_iff.mp h)
+        exact fun h => hdisj_j j' (by wr_omega) hjj' (hsf_iff.mp h)
     have htransfer : ∀ (M' : NodeMap) (heq : M' = Mk.addEdge x y)
         (hF' : ∀ j : Fin cells.length, (faces j).1 < M'.F),
         M'.IsValid ∧
@@ -412,7 +413,7 @@ private lemma l107RefinePref_inv {M : NodeMap} (hM : M.IsValid) {cells : List Ce
       subst heq
       exact hgoal
     exact htransfer (l107RefinePref M cells faces (k + 1)) hstep_eq
-      (fun j => by rw [l107RefinePref_F M cells faces hk]; have := (faces j).2; omega)
+      (fun j => by rw [l107RefinePref_F M cells faces hk]; have := (faces j).2; wr_omega)
 
 @[expose] public section
 
@@ -497,7 +498,7 @@ public theorem l107ChildRefineBdry_meets {w : ℕ} {p : Program} {f findP addP :
     have hsplit : (Finset.univ.filter fun i : Fin cells.length => k ≤ i.1) =
         insert ⟨k, hk⟩ (Finset.univ.filter fun i : Fin cells.length => k + 1 ≤ i.1) := by
       ext i; simp only [Finset.mem_filter, Finset.mem_univ, true_and, Finset.mem_insert, Fin.ext_iff]
-      omega
+      wr_omega
     have hnotmem : (⟨k, hk⟩ : Fin cells.length) ∉
         Finset.univ.filter (fun i : Fin cells.length => k + 1 ≤ i.1) := by simp
     rw [hsplit, Finset.sum_insert hnotmem]
@@ -514,11 +515,11 @@ public theorem l107ChildRefineBdry_meets {w : ℕ} {p : Program} {f findP addP :
       Assn.list pFaces (List.ofFn fun i => (faces i).1),
       Assn.list pU (cells.map fun c => c.ports.getD 0 0),
       Assn.list pV (cells.map fun c => c.ports.getD 1 0)]⟩) with st
-  · have hk : k < cells.length := by omega
-    obtain ⟨hMk_v, hMk_rem⟩ := hinv k (by omega)
+  · have hk : k < cells.length := by wr_omega
+    obtain ⟨hMk_v, hMk_rem⟩ := hinv k (by wr_omega)
     let Mk := l107RefinePref M cells faces k
-    have hMkF : Mk.F = M.F + 4 * k := l107RefinePref_F M cells faces (by omega)
-    let fk : Fin Mk.F := ⟨(faces ⟨k, hk⟩).1, by rw [hMkF]; have := (faces ⟨k, hk⟩).2; omega⟩
+    have hMkF : Mk.F = M.F + 4 * k := l107RefinePref_F M cells faces (by wr_omega)
+    let fk : Fin Mk.F := ⟨(faces ⟨k, hk⟩).1, by rw [hMkF]; have := (faces ⟨k, hk⟩).2; wr_omega⟩
     have hfl_eq : Mk.faceLength fk = M.faceLength (faces ⟨k, hk⟩) := (hMk_rem ⟨k, hk⟩ le_rfl).1
     let uk := (cells[k]'hk).ports.getD 0 0
     let vk := (cells[k]'hk).ports.getD 1 0

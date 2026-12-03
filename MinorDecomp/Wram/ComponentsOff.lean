@@ -78,8 +78,8 @@ theorem compOffAssn_intro {h : ℕ} {G : Graph} {X : Set ℕ} {c : ℕ} {L : Lis
   rw [Assn.pure_of_holds ⟨hO, hstart⟩, one_mul]
   have hc : c ≤ G.n := hO.2.1
   have h1 := list_padList_le (h + G.n) (G.n + 1) (xs := offsets c N)
-    (by rw [length_offsets]; omega)
-  rw [length_offsets, show G.n + 1 - (c + 1) = G.n - c by omega] at h1
+    (by rw [length_offsets]; wr_omega)
+  rw [length_offsets, show G.n + 1 - (c + 1) = G.n - c by wr_omega] at h1
   have h2 := list_padList_le (h + G.n + G.n + 1) (G.m + G.m) (xs := targets c N)
     (by rw [length_targets]; exact hstart)
   rw [length_targets] at h2
@@ -223,13 +223,13 @@ theorem offScan_spec {n : ℕ} {M : List ℕ} {c : ℕ} {vs : List ℕ} (hvs : �
     have hrest : ∀ y ∈ rest, y < n := fun y hy => hvs y (by simp [hy])
     obtain ⟨hg1, hlen1⟩ := hg.relax hc hv
     have hc1 : c ≤ (offRelax n M c (L, Qs, seen, curN) v).2.1.length := by
-      dsimp only at hc; dsimp only [offRelax]; split_ifs <;> simp <;> omega
+      dsimp only at hc; dsimp only [offRelax]; split_ifs <;> simp <;> wr_omega
     obtain ⟨hg2, hlen2, ⟨newQ, hnewQ, hnewQG, hnewQL, holdL⟩,
       ⟨newN, hnewN, hnewNG⟩, hallQ, hallN⟩ := ih hrest hg1 hc1
     have hsc : offScan n M c (L, Qs, seen, curN) (v :: rest) =
         offScan n M c (offRelax n M c (L, Qs, seen, curN) v) rest := rfl
     rw [hsc]
-    refine ⟨hg2, by dsimp only at hlen1 ⊢; simp only [List.length_cons]; omega, ?_, ?_, ?_, ?_⟩
+    refine ⟨hg2, by dsimp only at hlen1 ⊢; simp only [List.length_cons]; wr_omega, ?_, ?_, ?_, ?_⟩
     · dsimp only [offRelax] at hnewQ hnewQG hnewQL holdL ⊢
       split_ifs at hnewQ hnewQG hnewQL holdL ⊢ with hM hseen hL
       · exact ⟨newQ, hnewQ, fun x hx => ⟨by simp [(hnewQG x hx).1], (hnewQG x hx).2⟩, hnewQL, holdL⟩
@@ -345,10 +345,10 @@ theorem compOffScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_enter ⟨n, cap, G, M, prevN, st, u, c⟩ with hu hMlen hG hgood hc hcap hcap_fit
   sep_apply (adj_eq o nb n G).symm
   have hlo := length_offsets n G
-  have hO0 : (offsets n G)[u]'(by omega) = start G u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD G (by omega)]
-  have hO1 : (offsets n G)[u + 1]'(by omega) = start G u + (G u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD G (by omega), start_succ]
+  have hO0 : (offsets n G)[u]'(by wr_omega) = start G u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD G (by wr_omega)]
+  have hO1 : (offsets n G)[u + 1]'(by wr_omega) = start G u + (G u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD G (by wr_omega), start_succ]
   sep_step -- lo := mem[o + u]
   sep_step -- hi := mem[o + u + 1]
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -376,21 +376,21 @@ theorem compOffScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        Assn.list nlist (padList cap (prevN ++ (offScan n M c st ((G u).take (j - start G u))).2.2.2)),
        np ↦ (prevN.length + (offScan n M c st ((G u).take (j - start G u))).2.2.2.length)]⟩)
     with ⟨v_t, nt_t⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start G u + r := ⟨j - start G u, by omega⟩
-    have hr : r < (G u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start G u + r := ⟨j - start G u, by wr_omega⟩
+    have hr : r < (G u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start G u + r + 1 - start G u = r + 1 by omega, offScan_take_succ n M c st hr]
+    rw [show start G u + r + 1 - start G u = r + 1 by wr_omega, offScan_take_succ n M c st hr]
     have hsub : ∀ v ∈ (G u).take r, v < n := fun v hv => hG u hu v (List.mem_of_mem_take hv)
     obtain ⟨hgS, hlenS, -⟩ := offScan_spec hsub hgood hc
-    have htake_len : ((G u).take r).length = r := by simp; omega
+    have htake_len : ((G u).take r).length = r := by simp; wr_omega
     rw [htake_len] at hlenS
     generalize offScan n M c st ((G u).take r) = S at hgS hlenS ⊢
     obtain ⟨L', Q', seen', curN'⟩ := S
     simp only at hgS hlenS ⊢
     have hlt := length_targets n G
     have hsu := start_succ G u
-    have hsn := start_mono G (show u + 1 ≤ n by omega)
-    have hT : (targets n G)[start G u + r]'(by omega) = (G u).getD r 0 := by
+    have hsn := start_mono G (show u + 1 ≤ n by wr_omega)
+    have hT : (targets n G)[start G u + r]'(by wr_omega) = (G u).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr]
     have hv : (G u).getD r 0 < n := by
       rw [List.getD_eq_getElem _ _ hr]; exact hG u hu _ (List.getElem_mem hr)
@@ -398,14 +398,14 @@ theorem compOffScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     have hql := length_qcells n Q'
     have hseen' : seen'.length = n := hgS.seen_len
     have hpadN : (padList cap (prevN ++ curN')).length = cap :=
-      length_padList (by simp; omega)
+      length_padList (by simp; wr_omega)
     sep_step -- v := mem[nb + j]
     rw [hT] at hv_1; subst hv_1
-    have hgetM : M[(G u).getD r 0]'(by omega) = M.getD ((G u).getD r 0) 0 :=
+    have hgetM : M[(G u).getD r 0]'(by wr_omega) = M.getD ((G u).getD r 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hgetS : seen'[(G u).getD r 0]'(by omega) = seen'.getD ((G u).getD r 0) 0 :=
+    have hgetS : seen'[(G u).getD r 0]'(by wr_omega) = seen'.getD ((G u).getD r 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hgetL : L'[(G u).getD r 0]'(by omega) = L'.getD ((G u).getD r 0) 0 :=
+    have hgetL : L'[(G u).getD r 0]'(by wr_omega) = L'.getD ((G u).getD r 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mx + v]
     · have hMv : M.getD ((G u).getD r 0) 0 ≠ 0 := hgetM ▸ hcond
@@ -422,7 +422,7 @@ theorem compOffScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
           List.length_append
         have hsetN : (padList cap (prevN ++ curN')).set (prevN.length + curN'.length)
             ((G u).getD r 0) = padList cap (prevN ++ (curN' ++ [(G u).getD r 0])) := by
-          rw [← hlen_app, padList_set_append (by omega), List.append_assoc]
+          rw [← hlen_app, padList_set_append (by wr_omega), List.append_assoc]
         sep_step -- mem[nlist + nt] := v
         rw [hsetN]
         sep_run
@@ -515,7 +515,7 @@ theorem CompOffOuterInv.step_skip {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L s
     {N : ℕ → List ℕ} (ho : CompOffOuterInv G M s c Qs L seen N) (hs : s < G.n)
     (hskip : M.getD s 0 ≠ 0 ∨ L.getD s 0 ≠ G.n) :
     CompOffOuterInv G M (s + 1) c Qs L seen N := by
-  refine ⟨by omega, ho.good, ho.no_mark, ho.c_le, ho.seen_len, ho.seen_bound, ?_,
+  refine ⟨by wr_omega, ho.good, ho.no_mark, ho.c_le, ho.seen_len, ho.seen_bound, ?_,
     ho.label_lt, ho.closed, ho.same_reach, ?_, ho.first_ord, ho.nbrs_ok, ho.start_le⟩
   · intro v hv hvM
     rcases Nat.lt_succ_iff_lt_or_eq.1 hv with hv | rfl
@@ -525,7 +525,7 @@ theorem CompOffOuterInv.step_skip {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L s
       · exact (ho.good.mem_iff v hs).2 hL
   · intro k hk
     obtain ⟨u, hus, huQ, huL⟩ := ho.attained k hk
-    exact ⟨u, by omega, huQ, huL⟩
+    exact ⟨u, by wr_omega, huQ, huL⟩
 
 theorem CompOffOuterInv.start_inner {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L seen : List ℕ}
     {N : ℕ → List ℕ} (ho : CompOffOuterInv G M s c Qs L seen N) (hs : s < G.n)
@@ -548,10 +548,10 @@ theorem CompOffOuterInv.start_inner {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L
     · intro v hv _
       simp only [List.not_mem_nil, iff_false]
       rcases ho.seen_bound v hv with h1 | h2
-      · have := ho.good.length_lt hs hunvis; have := ho.c_le; omega
-      · omega
+      · have := ho.good.length_lt hs hunvis; have := ho.c_le; wr_omega
+      · wr_omega
   have hcle := ho.c_le
-  refine ⟨hs, hsM, hoff, by simp, by simp; omega, by simp, getD_set_self hsL, ?_, ?_, ?_, ?_, ?_,
+  refine ⟨hs, hsM, hoff, by simp, by simp; wr_omega, by simp, getD_set_self hsL, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, by simp, ?_, ?_, ?_⟩
   · intro v hv hvM
     have hvQ := ho.covered v hv hvM
@@ -564,22 +564,22 @@ theorem CompOffOuterInv.start_inner {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L
     rcases List.mem_append.1 hu with hu | hu
     · obtain ⟨hvQ, hvL⟩ := ho.closed u hu v hv hvM
       exact ⟨List.mem_append_left _ hvQ, by rw [hkeep v hvQ, hkeep u hu, hvL]⟩
-    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; omega
+    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; wr_omega
   · intro u hu v hv hvM
     rw [List.take_append_of_le_length le_rfl, List.take_length] at hu
     obtain ⟨hvQ, hvL⟩ := ho.closed u hu v hv hvM
     exact ⟨List.mem_append_left _ hvQ, by rw [hkeep v hvQ, hkeep u hu, hvL]⟩
   · intro v hv hvL
     rcases List.mem_append.1 hv with hv | hv
-    · rw [hkeep v hv] at hvL; have := ho.label_lt v hv; omega
+    · rw [hkeep v hv] at hvL; have := ho.label_lt v hv; wr_omega
     · simp only [List.mem_singleton] at hv; subst hv; exact SimpleGraph.Reachable.refl _
   · intro u hu v hv huL huv
     rcases List.mem_append.1 hu with hu | hu
     · rcases List.mem_append.1 hv with hv | hv
       · rw [hkeep u hu, hkeep v hv] at huv
         exact ho.same_reach u hu v hv huv
-      · simp only [List.mem_singleton] at hv; subst hv; rw [getD_set_self hsL] at huv; omega
-    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; omega
+      · simp only [List.mem_singleton] at hv; subst hv; rw [getD_set_self hsL] at huv; wr_omega
+    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; wr_omega
   · intro k hk
     obtain ⟨u, hus, huQ, huL⟩ := ho.attained k hk
     exact ⟨u, hus, List.mem_append_left _ huQ, by rw [hkeep u huQ, huL]⟩
@@ -588,7 +588,7 @@ theorem CompOffOuterInv.start_inner {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L
     · rw [hkeep u hu] at hk
       obtain ⟨v, hvu, hvQ, hvL⟩ := ho.first_ord u hu k hk
       exact ⟨v, hvu, List.mem_append_left _ hvQ, by rw [hkeep v hvQ, hvL]⟩
-    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; omega
+    · simp only [List.mem_singleton] at hu; subst hu; rw [getD_set_self hsL] at huL; wr_omega
   · intro k hk
     obtain ⟨hnd, hiff⟩ := ho.nbrs_ok k hk
     refine ⟨hnd, fun x => ?_⟩
@@ -599,11 +599,11 @@ theorem CompOffOuterInv.start_inner {G : Graph} {M : List ℕ} {s c : ℕ} {Qs L
     · rintro ⟨hx, hxM, u, huQ, huL, hadj⟩
       rcases List.mem_append.1 huQ with huQ | huQ
       · exact ⟨hx, hxM, u, huQ, by rw [hkeep u huQ] at huL; exact huL, hadj⟩
-      · simp only [List.mem_singleton] at huQ; subst huQ; rw [getD_set_self hsL] at huL; omega
+      · simp only [List.mem_singleton] at huQ; subst huQ; rw [getD_set_self hsL] at huL; wr_omega
   · intro u hu huL
     rw [List.take_append_of_le_length le_rfl, List.take_length] at hu
     rw [hkeep u hu] at huL
-    have := ho.label_lt u hu; omega
+    have := ho.label_lt u hu; wr_omega
   · intro v hv
     rw [List.drop_append_of_le_length le_rfl, List.drop_length, List.nil_append] at hv
     simp only [List.mem_singleton] at hv; subst hv
@@ -638,11 +638,11 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     holdL v fun h => (hnewQG v h).2.1 hv
   have hdeg_step : degsum (incNbrList G) ((Qs ++ newQ).take (hd + 1)) =
       degsum (incNbrList G) (Qs.take hd) + (incNbrList G u).length := by
-    rw [List.take_append_of_le_length (by omega), ← hu]
+    rw [List.take_append_of_le_length (by wr_omega), ← hu]
     exact degsum_take_succ (incNbrList G) hhd
   have hclt : c < Qs.length := hi.c_lt
   have hll : ∀ v ∈ Qs, L.getD v 0 ≤ c := hi.label_le
-  refine ⟨hi.s_lt, hi.s_unmarked, hg', by simp; omega, by simp; omega,
+  refine ⟨hi.s_lt, hi.s_unmarked, hg', by simp; wr_omega, by simp; wr_omega,
     List.mem_append_left _ hi.src, by rw [hkeep s hi.src, hi.src_val], ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro v hv hvM
@@ -657,9 +657,9 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     · rw [hkeep x hx] at hxL
       obtain ⟨hyQ, hyL⟩ := hi.prev_closed x hx hxL y hy hyM
       exact ⟨List.mem_append_left _ hyQ, by rw [hkeep y hyQ, hkeep x hx, hyL]⟩
-    · rw [hnewQL x hx] at hxL; omega
+    · rw [hnewQL x hx] at hxL; wr_omega
   · intro x hx y hy hyM
-    rw [List.take_append_of_le_length (by omega), htake] at hx
+    rw [List.take_append_of_le_length (by wr_omega), htake] at hx
     rcases List.mem_append.1 hx with hx | hx
     · have hxQ : x ∈ Qs := List.mem_of_mem_take hx
       obtain ⟨hyQ, hyL⟩ := hi.done_closed x hx y hy hyM
@@ -671,10 +671,10 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
       rcases List.mem_append.1 hyQ' with hyQ | hyN
       · rw [hkeep y hyQ]
         by_contra hne
-        have hyLt : L.getD y 0 < c := by have := hll y hyQ; omega
+        have hyLt : L.getD y 0 < c := by have := hll y hyQ; wr_omega
         have hxEq : L.getD x 0 = L.getD y 0 :=
           (hi.prev_closed y hyQ hyLt x (incNbrList_symm hy) (hi.off_good.no_mark x huQ)).2
-        omega
+        wr_omega
       · exact hnewQL y hyN
   · intro v hv hvL
     rcases List.mem_append.1 hv with hv | hv
@@ -691,8 +691,8 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     · rcases List.mem_append.1 hy with hy | hy
       · rw [hkeep x hx] at hxL hxy; rw [hkeep y hy] at hxy
         exact hi.prev_reach x hx y hy hxL hxy
-      · rw [hnewQL y hy] at hxy; omega
-    · rw [hnewQL x hx] at hxL; omega
+      · rw [hnewQL y hy] at hxy; wr_omega
+    · rw [hnewQL x hx] at hxL; wr_omega
   · intro k hk
     obtain ⟨x, hxs, hxQ, hxL⟩ := hi.attained k hk
     exact ⟨x, hxs, List.mem_append_left _ hxQ, by rw [hkeep x hxQ, hxL]⟩
@@ -701,7 +701,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     · rw [hkeep x hx] at hxL hk
       obtain ⟨y, hyx, hyQ, hyL⟩ := hi.prev_ord x hx hxL k hk
       exact ⟨y, hyx, List.mem_append_left _ hyQ, by rw [hkeep y hyQ, hyL]⟩
-    · rw [hnewQL x hx] at hxL; omega
+    · rw [hnewQL x hx] at hxL; wr_omega
   · intro k hk
     obtain ⟨hnd, hiff⟩ := hi.prev_nbrs k hk
     refine ⟨hnd, fun x => ?_⟩
@@ -712,7 +712,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     · rintro ⟨hx, hxM, v, hvQ, hvL, hadj⟩
       rcases List.mem_append.1 hvQ with hvQ | hvQ
       · exact ⟨hx, hxM, v, hvQ, by rw [hkeep v hvQ] at hvL; exact hvL, hadj⟩
-      · rw [hnewQL v hvQ] at hvL; omega
+      · rw [hnewQL v hvQ] at hvL; wr_omega
   · intro x hx
     rcases List.mem_append.1 hx with hx | hx
     · obtain ⟨v, hvQ, hvL, hadj⟩ := hi.curN_sub x hx
@@ -722,7 +722,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
       exact ⟨u, List.mem_append_left _ huQ, by rw [hkeep u huQ, huC],
         adj_iff_mem_incNbrList.2 ⟨hne, hxG⟩⟩
   · intro x hx hxL y hy hyM
-    rw [List.take_append_of_le_length (by omega), htake] at hx
+    rw [List.take_append_of_le_length (by wr_omega), htake] at hx
     rcases List.mem_append.1 hx with hx | hx
     · have hxQ : x ∈ Qs := List.mem_of_mem_take hx
       rw [hkeep x hxQ] at hxL
@@ -730,7 +730,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
     · simp only [List.mem_singleton] at hx; subst hx
       exact hallN y hy hyM
   · intro v hv
-    rw [List.drop_append_of_le_length (by omega)] at hv
+    rw [List.drop_append_of_le_length (by wr_omega)] at hv
     rcases List.mem_append.1 hv with hv | hv
     · have hvQ : v ∈ Qs := List.mem_of_mem_drop hv
       have hvD : v ∈ Qs.drop hd := by
@@ -741,7 +741,7 @@ theorem CompOffInnerInv.step {G : Graph} (hG : G.IsValid) {M : List ℕ} {s c hd
   · dsimp only
     rw [hdeg_step]
     have hnt : start N c + curN.length ≤ degsum (incNbrList G) (Qs.take hd) := hi.nt_le
-    omega
+    wr_omega
 
 theorem start_update_lt (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
     ∀ k ≤ c, start (Function.update N c l) k = start N k := by
@@ -749,7 +749,7 @@ theorem start_update_lt (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
   induction k with
   | zero => rfl
   | succ k ih =>
-    rw [start_succ, start_succ, ih (by omega), Function.update_of_ne (by omega)]
+    rw [start_succ, start_succ, ih (by wr_omega), Function.update_of_ne (by wr_omega)]
 
 theorem offsets_update_succ (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
     offsets (c + 1) (Function.update N c l) = offsets c N ++ [start N c + l.length] := by
@@ -758,7 +758,7 @@ theorem offsets_update_succ (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
   · refine List.ext_getElem (by simp [offsets]) fun i hi _ => ?_
     simp only [List.length_map, List.length_range] at hi
     simp only [offsets, List.getElem_map, List.getElem_range]
-    exact start_update_lt N c l i (by omega)
+    exact start_update_lt N c l i (by wr_omega)
   · rw [start_succ, start_update_lt N c l c le_rfl, Function.update_self]
 
 theorem targets_update_succ (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
@@ -768,7 +768,7 @@ theorem targets_update_succ (N : ℕ → List ℕ) (c : ℕ) (l : List ℕ) :
   simp only [targets]
   refine List.flatMap_congr fun i hi => ?_
   simp only [List.mem_range] at hi
-  exact Function.update_of_ne (by omega) _ _
+  exact Function.update_of_ne (by wr_omega) _ _
 
 theorem CompOffInnerInv.finish {G : Graph} (_hG : G.IsValid) {M : List ℕ} {s c : ℕ}
     {st : OffState} {N : ℕ → List ℕ}
@@ -780,40 +780,40 @@ theorem CompOffInnerInv.finish {G : Graph} (_hG : G.IsValid) {M : List ℕ} {s c
   have hclt := hi.c_lt
   have hll : ∀ v ∈ Qs, L.getD v 0 ≤ c := hi.label_le
   have hsb : ∀ v < G.n, seen.getD v 0 = G.n ∨ seen.getD v 0 ≤ c := hi.off_good.seen_bound
-  refine ⟨by omega, hi.off_good.good, hi.off_good.no_mark, hclt, hi.off_good.seen_len,
-    fun v hv => (hsb v hv).imp id (by omega), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨by wr_omega, hi.off_good.good, hi.off_good.no_mark, hclt, hi.off_good.seen_len,
+    fun v hv => (hsb v hv).imp id (by wr_omega), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro v hv hvM
     rcases Nat.lt_succ_iff_lt_or_eq.1 hv with hv | rfl
     · exact (hi.covered v hv hvM).1
     · exact hi.src
-  · intro v hv; have := hll v hv; omega
+  · intro v hv; have := hll v hv; wr_omega
   · intro u hu v hv hvM
     exact hi.done_closed u (by rw [List.take_length]; exact hu) v hv hvM
   · intro u hu v hv huv
     by_cases hlt : L.getD u 0 < c
     · exact hi.prev_reach u hu v hv hlt huv
-    · have huC : L.getD u 0 = c := by have := hll u hu; omega
-      have hvC : L.getD v 0 = c := by omega
+    · have huC : L.getD u 0 = c := by have := hll u hu; wr_omega
+      have hvC : L.getD v 0 = c := by wr_omega
       exact (hi.cur_reach u hu huC).symm.trans (hi.cur_reach v hv hvC)
   · intro k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
     · obtain ⟨u, hus, huQ, huL⟩ := hi.attained k hk
-      exact ⟨u, by omega, huQ, huL⟩
-    · exact ⟨s, by omega, hi.src, hi.src_val⟩
+      exact ⟨u, by wr_omega, huQ, huL⟩
+    · exact ⟨s, by wr_omega, hi.src, hi.src_val⟩
   · intro u hu k hk
     by_cases hlt : L.getD u 0 < c
     · exact hi.prev_ord u hu hlt k hk
-    · have huC : L.getD u 0 = c := by have := hll u hu; omega
-      have hkc : k < c := by omega
+    · have huC : L.getD u 0 = c := by have := hll u hu; wr_omega
+      have hkc : k < c := by wr_omega
       have hsu : s ≤ u := by
         by_contra hlt'
-        have hcov : L.getD u 0 < c := (hi.covered u (by omega) (hi.off_good.no_mark u hu)).2
-        omega
+        have hcov : L.getD u 0 < c := (hi.covered u (by wr_omega) (hi.off_good.no_mark u hu)).2
+        wr_omega
       obtain ⟨v, hvs, hvQ, hvL⟩ := hi.attained k hkc
-      exact ⟨v, by omega, hvQ, hvL⟩
+      exact ⟨v, by wr_omega, hvQ, hvL⟩
   · intro k hk
     rcases Nat.lt_succ_iff_lt_or_eq.1 hk with hk | rfl
-    · rw [Function.update_of_ne (by omega)]
+    · rw [Function.update_of_ne (by wr_omega)]
       exact hi.prev_nbrs k hk
     · rw [Function.update_self]
       refine ⟨hi.off_good.curN_nodup, fun x => ?_⟩
@@ -956,12 +956,12 @@ theorem compOffBfs_meets {w : ℕ} {p : Program} {f scanP : ℕ} (hw : 1 < 2 ^ w
         st.2.1.take (hd + 1) := by
       obtain ⟨-, -, ⟨newQ, hnewQ, -⟩, -⟩ :=
         offScan_spec (fun v hv => incNbrList_lt hvalid hv) hinv.off_good (Nat.le_of_lt hc_lt)
-      rw [hnewQ, List.take_append_of_le_length (by omega)]
+      rw [hnewQ, List.take_append_of_le_length (by wr_omega)]
     rw [hpre] at hdeg'
     have hnt_le := hinv.nt_le
     have hcap : (targets c N).length + st.2.2.2.length + (incNbrList G (st.2.1.getD hd 0)).length ≤
         G.m + G.m := by
-      rw [length_targets]; omega
+      rw [length_targets]; wr_omega
     sep_step -- u := mem[q + hd]
     rw [qcells_getElem] at hu_1; subst hu_1
     sep_step -- hd := hd + 1
@@ -971,8 +971,8 @@ theorem compOffBfs_meets {w : ℕ} {p : Program} {f scanP : ℕ} (hw : 1 < 2 ^ w
     · exact hinv.off_good
     · have hst_eta : (st.1, st.2.1, st.2.2.1, st.2.2.2) = st := rfl
       rw [hst_eta, offPot, offPot, hpre]
-      push_cast; omega
-  · obtain rfl : hd = st.2.1.length := by have := hinv.hd_le; omega
+      push_cast; wr_omega
+  · obtain rfl : hd = st.2.1.length := by have := hinv.hd_le; wr_omega
     sep_run
 
 /-! ### The `compOffLoop` and `compOff` procedures -/
@@ -1001,7 +1001,7 @@ private theorem offCSR_fold {noff nlist np n m2 c : ℕ} {N : ℕ → List ℕ} 
       padList (n + 1) (offsets (c + 1) (Function.update N c curN)) := by
     have hlen_off : (offsets c N).length = c + 1 := length_offsets c N
     conv_lhs => rw [← hlen_off]
-    rw [padList_set_append (by omega), ← offsets_update_succ]
+    rw [padList_set_append (by wr_omega), ← offsets_update_succ]
   have htar := targets_update_succ N c curN
   have hst_upd : start (Function.update N c curN) (c + 1) = start N c + curN.length := by
     rw [start_succ, start_update_lt N c curN c le_rfl, Function.update_self]
@@ -1095,8 +1095,8 @@ theorem compOffLoop_meets {w : ℕ} {p : Program} {f bfsP : ℕ} (hw : 1 < 2 ^ w
     have hQle := hinv.good.length_le
     have hc_le := hinv.c_le
     have hdeg := degsum_le (G := incNbrList G) hinv.good.nodup hinv.good.lt
-    have hgetM : M[s]'(by omega) = M.getD s 0 := (List.getD_eq_getElem _ _ _).symm
-    have hgetL : L[s]'(by omega) = L.getD s 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetM : M[s]'(by wr_omega) = M.getD s 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetL : L[s]'(by wr_omega) = L.getD s 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mx + s]
     · have hMs : M.getD s 0 ≠ 0 := hgetM ▸ hcond_1
       have hnext := hinv.step_skip hcond (Or.inl hMs)
@@ -1130,14 +1130,14 @@ theorem compOffLoop_meets {w : ℕ} {p : Program} {f bfsP : ℕ} (hw : 1 < 2 ^ w
         have hQle' := hfin.good.length_le
         have hc_lt' := h_2.c_lt
         have hnoff_len : (padList (G.n + 1) (offsets c N)).length = G.n + 1 :=
-          length_padList (by rw [length_offsets]; omega)
+          length_padList (by rw [length_offsets]; wr_omega)
         sep_step -- assoc
         sep_step -- nt := mem[np]
         subst hnt
         sep_step -- assoc
         sep_step -- mem[noff + c + 1] := nt
         have hfold := (offCSR_fold (noff := noff) (nlist := nlist) (np := np)
-          (n := G.n) (m2 := G.m + G.m) (N := N) (curN := curN') (by omega)).trans
+          (n := G.n) (m2 := G.m + G.m) (N := N) (curN := curN') (by wr_omega)).trans
           (congrArg (offCSR noff nlist np G.n (G.m + G.m) (c + 1)) hN'.symm)
         sep_apply hfold
         clear hfold hN'
@@ -1145,13 +1145,13 @@ theorem compOffLoop_meets {w : ℕ} {p : Program} {f bfsP : ℕ} (hw : 1 < 2 ^ w
       · have hvis : L.getD s 0 ≠ G.n := hgetL ▸ hcond_2
         have hnext := hinv.step_skip hcond (Or.inr hvis)
         sep_run
-  · obtain rfl : s = G.n := by have := hinv.s_le; omega
+  · obtain rfl : s = G.n := by have := hinv.s_le; wr_omega
     obtain ⟨hcompOff, hstart_le⟩ := hinv.isCompOff hvalid hMlen
     have hseen_len := hinv.seen_len
     sep_apply offCSR_eq noff nlist np G.n (G.m + G.m) c N
     sep_run
   · simp only [offPot, degsum, List.take_nil, List.map_nil, List.sum_nil, List.length_nil]
-    rw [hstart]; push_cast; omega
+    rw [hstart]; push_cast; wr_omega
 
 /-- Label components of `G - X` (where `X` is marked in `mx`) and build deduplicated neighbour
 lists `N_G(C) ⊆ X` in CSR arrays, allocating `4 * n + 2 * m + 2` cells from `h`, and return the
@@ -1199,7 +1199,7 @@ theorem compOff_meets {w : ℕ} {p : Program} {f loopP : ℕ} (hw : 1 < 2 ^ w)
   have hstart : start (incNbrList G) G.n = G.m + G.m := start_incNbrList_eq hvalid
   sep_apply (adj_eq o nb G.n (incNbrList G)).symm
   have hlo := length_offsets G.n (incNbrList G)
-  have hOn : (offsets G.n (incNbrList G))[G.n]'(by omega) = G.m + G.m := by
+  have hOn : (offsets G.n (incNbrList G))[G.n]'(by wr_omega) = G.m + G.m := by
     rw [← List.getD_eq_getElem _ 0, offsets_getD _ le_rfl, hstart]
   sep_apply Assn.tank_take h (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1) r
   sep_apply list_replicate_split h (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n) 1
@@ -1265,14 +1265,14 @@ theorem compOff_meets {w : ℕ} {p : Program} {f loopP : ℕ} (hw : 1 < 2 ^ w)
         Assn.block (h + G.n + G.n + 1 + (G.m + G.m)) (G.n + G.n + 1) := by
       rw [← Assn.block_add,
         show h + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n =
-          h + G.n + G.n + 1 + (G.m + G.m) + (G.n + G.n) by omega,
+          h + G.n + G.n + 1 + (G.m + G.m) + (G.n + G.n) by wr_omega,
         ← Assn.block_add]
     sep_apply hq_blk
     sep_apply hseen_blk
     sep_apply hnp_blk
     sep_apply hblk_join
     sep_run
-  · rw [compOffCost]; push_cast; omega
+  · rw [compOffCost]; push_cast; wr_omega
 
 /-! ### The module -/
 

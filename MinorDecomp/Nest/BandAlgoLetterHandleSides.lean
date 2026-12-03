@@ -147,7 +147,7 @@ theorem refineCellDet_sides {M : NodeMap} (hM : M.IsValid) {c : Cell} (hnd : c.p
         rw [hdef, hidx]
         obtain ⟨hsf0, -, -⟩ := map_addEdge_new_faces' hC hx₀x₁ hne₀₁
         refine ⟨Nat.le_add_right _ _, refineSides_addEdge hC hx₀x₁ hne₀₁,
-          by show M.F < M.F + 4; omega, fun Γ z hz => ?_⟩
+          by show M.F < M.F + 4; wr_omega, fun Γ z hz => ?_⟩
         have hz' : z = M.toMap.newFlag0 := Fin.ext hz
         subst hz'
         exact Relation.EqvGen.trans _ _ _ (sfs_of_sameFace hsf0)
@@ -185,12 +185,12 @@ theorem refineCellDet_sides {M : NodeMap} (hM : M.IsValid) {c : Cell} (hnd : c.p
         let k₁ := t1.1 - t0.1
         let k₂ := t2.1 - t1.1
         let k₃ := M.faceLength x₀ - (t2.1 - t0.1)
-        have hk₁_lt : k₁ < M.faceLength x₀ := by dsimp only [k₁]; omega
+        have hk₁_lt : k₁ < M.faceLength x₀ := by dsimp only [k₁]; wr_omega
         have hk₁_eq : M.faceStep^[k₁] x₀ = x₁ := by
           dsimp only [k₁]
           rw [hx₀, hx₁, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hp01)]
         have hk₁₂_eq : M.faceStep^[k₁ + k₂] x₀ = x₂ := by
-          dsimp only [k₁, k₂]; rw [hx₀, hx₂, ← Function.iterate_add_apply]; congr 1; omega
+          dsimp only [k₁, k₂]; rw [hx₀, hx₂, ← Function.iterate_add_apply]; congr 1; wr_omega
         have hx₀x₁ : M.SameFaceOrbit x₀ x₁ := ⟨k₁, hk₁_eq⟩
         have hne₀₁ : x₀ ≠ x₁ := fun h => huv (Option.some.inj (hlab₀.symm.trans (h ▸ hlab₁)))
         let M₁ := M.addEdge x₀ x₁
@@ -203,10 +203,10 @@ theorem refineCellDet_sides {M : NodeMap} (hM : M.IsValid) {c : Cell} (hnd : c.p
         have hfl1 : M₁.faceLength y₁ = M.faceLength x₀ - k₁ + 1 :=
           (Map.faceLength_addEdge hC hx₀x₁ hne₀₁ hk₁_lt hk₁_eq).2
         have hy₁_to_y₂ : M₁.faceStep^[k₂] y₁ = y₂ := by
-          have h := hright1.1 k₂ (by dsimp only [k₁, k₂]; omega)
+          have h := hright1.1 k₂ (by dsimp only [k₁, k₂]; wr_omega)
           simpa only [M₁, y₁, y₂, hk₁₂_eq] using h
         have hy₁_to_y₀ : M₁.faceStep^[k₂ + k₃] y₁ = y₀ := by
-          have heq : k₂ + k₃ = M.faceLength x₀ - k₁ := by dsimp only [k₁, k₂, k₃]; omega
+          have heq : k₂ + k₃ = M.faceLength x₀ - k₁ := by dsimp only [k₁, k₂, k₃]; wr_omega
           rw [heq]; exact hright1.2
         have hlab1_y₁ : M₁.lab y₁ = some t1.2.2 := by
           simp only [M₁, y₁, Map.oldFlag, x₁.2]; simpa using hlab₁
@@ -216,14 +216,14 @@ theorem refineCellDet_sides {M : NodeMap} (hM : M.IsValid) {c : Cell} (hnd : c.p
           simp only [M₁, y₀, Map.newFlag2]; simpa using hlab₀
         have hy₁y₂ : M₁.SameFaceOrbit y₁ y₂ := ⟨k₂, hy₁_to_y₂⟩
         have hne1 : y₁ ≠ y₂ := fun h => hvw (Option.some.inj (hlab1_y₁.symm.trans (h ▸ hlab1_y₂)))
-        have hk₂_lt1 : k₂ < M₁.faceLength y₁ := by rw [hfl1]; dsimp only [k₁, k₂]; omega
+        have hk₂_lt1 : k₂ < M₁.faceLength y₁ := by rw [hfl1]; dsimp only [k₁, k₂]; wr_omega
         let M₂ := M₁.addEdge y₁ y₂
         have hC₂ : M₂.IsClosed := Map.addEdge_isClosed hC₁ hy₁y₂ hne1
         let z₂ : Fin M₂.F := M₁.toMap.oldFlag y₂
         let z₀ : Fin M₂.F := M₁.toMap.oldFlag y₀
         have hright2 := Map.addEdge_faceStep_right hC₁ hy₁y₂ hne1 hk₂_lt1 hy₁_to_y₂
         have hz₂_to_z₀ : M₂.faceStep^[k₃] z₂ = z₀ := by
-          have h := hright2.1 k₃ (by rw [hfl1]; dsimp only [k₁, k₂, k₃]; omega)
+          have h := hright2.1 k₃ (by rw [hfl1]; dsimp only [k₁, k₂, k₃]; wr_omega)
           simpa only [M₂, z₂, z₀, hy₁_to_y₀] using h
         have hlab2_z₂ : M₂.lab z₂ = some t2.2.2 := by
           simp only [M₂, z₂, Map.oldFlag, y₂.2]; simpa using hlab1_y₂
@@ -241,8 +241,8 @@ theorem refineCellDet_sides {M : NodeMap} (hM : M.IsValid) {c : Cell} (hnd : c.p
         rw [hdef, hidx]
         have s₁ := refineSides_addEdge hC hx₀x₁ hne₀₁
         have s₂₃ := (refineSides_addEdge hC₁ hy₁y₂ hne1).trans (refineSides_addEdge hC₂ hz₂z₀ hne2)
-        refine ⟨by show M.F ≤ M.F + 4 + 4 + 4; omega, s₁.trans s₂₃,
-          by show M.F + 2 < M.F + 4 + 4 + 4; omega, fun Γ z hz => ?_⟩
+        refine ⟨by show M.F ≤ M.F + 4 + 4 + 4; wr_omega, s₁.trans s₂₃,
+          by show M.F + 2 < M.F + 4 + 4 + 4; wr_omega, fun Γ z hz => ?_⟩
         have hz' : z = M₂.toMap.oldFlag (M₁.toMap.oldFlag M.toMap.newFlag2) := Fin.ext hz
         subst hz'
         -- In `M₁`, the new flag lies on the face of the old flag of `x₁`, which lies on `f`.

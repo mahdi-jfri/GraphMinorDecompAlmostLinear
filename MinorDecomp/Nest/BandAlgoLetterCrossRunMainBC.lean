@@ -185,13 +185,13 @@ public theorem lcRunMainStageBC_meets {w : ℕ} {p : Program} {fn rectP refineP 
       Assn.free (hp2 + lcRunMainRectAlloc idx st) rem1 := by
     have hsum : lcRunMainStageBCCap C_strip idx + rem =
         lcRunRectSpace idx st + ((lcRunMainRectAlloc idx st - lcRunRectSpace idx st) + rem1) := by
-      omega
+      wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', ← mul_assoc]
     have ha1 : hp2 + lcRunRectSpace idx st + (lcRunMainRectAlloc idx st - lcRunRectSpace idx st) =
-        hp2 + lcRunMainRectAlloc idx st := by omega
+        hp2 + lcRunMainRectAlloc idx st := by wr_omega
     rw [ha1]
   sep_apply hFree0
-  have hRectFit : hp2 + lcRunRectSpace idx st < 2 ^ w := by omega
+  have hRectFit : hp2 + lcRunRectSpace idx st < 2 ^ w := by wr_omega
   sep_step from (idx, st)
   have hrcBound :
       (letterCrossRectDet idx (letterCrossCropDet idx) st).M_rect.F +
@@ -211,16 +211,16 @@ public theorem lcRunMainStageBC_meets {w : ℕ} {p : Program} {fn rectP refineP 
   sep_apply (show Assn.list ptCrop_1.pDesc CD = Assn.list ptCrop.pDesc CD by rw [hpc_eq])
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst xqLen; subst yqLen; subst rLen
-  have hCD37' : CD[37]'(by omega) = (letterCrossCropDet idx).S_g.graph.n := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD37]
-  have hCD38' : CD[38]'(by omega) = (letterCrossCropDet idx).S_g.graph.m := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD38]
-  have hCD42' : CD[42]'(by omega) = (letterCrossCropDet idx).P_crop.encode.length := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD42]
+  have hCD37' : CD[37]'(by wr_omega) = (letterCrossCropDet idx).S_g.graph.n := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD37]
+  have hCD38' : CD[38]'(by wr_omega) = (letterCrossCropDet idx).S_g.graph.m := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD38]
+  have hCD42' : CD[42]'(by wr_omega) = (letterCrossCropDet idx).P_crop.encode.length := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD42]
   have hAllocDef : lcRunMainRectAlloc idx st = 38 + 2000 * lcRunMainRectSz idx st := by
     unfold lcRunMainRectAlloc; rfl
   have hSzDef : lcRunMainRectSz idx st =
-      3 + 4 * CD[38]'(by omega) + 3 * CD[37]'(by omega) + 2 * CD[42]'(by omega) +
+      3 + 4 * CD[38]'(by wr_omega) + 3 * CD[37]'(by wr_omega) + 2 * CD[42]'(by wr_omega) +
       st.XQ.length + st.YQ.reverse.length + st.R_st.encode.length +
       idx.S.graph.n + idx.S.graph.m + idx.n := by
     rw [hCD37', hCD38', hCD42']; unfold lcRunMainRectSz; dsimp only; rw [List.length_reverse]
@@ -236,10 +236,10 @@ public theorem lcRunMainStageBC_meets {w : ℕ} {p : Program} {fn rectP refineP 
   have hFree1 : Assn.free (hp2 + lcRunMainRectAlloc idx st) rem1 =
       Assn.free (hp2 + lcRunMainRectAlloc idx st) (lcRunRefineSpace idx st) *
       Assn.free hp4v rem * Assn.free (hp4v + rem) slack := by
-    have hsum : rem1 = lcRunRefineSpace idx st + (rem + slack) := by omega
+    have hsum : rem1 = lcRunRefineSpace idx st + (rem + slack) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', ← mul_assoc]
   sep_apply hFree1
-  have hRefFit : hp2 + lcRunMainRectAlloc idx st + lcRunRefineSpace idx st < 2 ^ w := by omega
+  have hRefFit : hp2 + lcRunMainRectAlloc idx st + lcRunRefineSpace idx st < 2 ^ w := by wr_omega
   sep_step from (idx, st)
   have hRefCard : lcRefineTabsCard idx st ≤ lcRunRefineSpace idx st := by assumption
   -- 4. Read (fA, ncA, fR, ncR) and compute hp4 = hp4v
@@ -260,17 +260,17 @@ public theorem lcRunMainStageBC_meets {w : ℕ} {p : Program} {fn rectP refineP 
   sep_apply (show Assn.list ptCrop_2.pDesc CD1 = Assn.list ptCrop.pDesc CD1 by rw [hpc2_eq])
   sep_apply (show Assn.list ptRect_1.pDesc RD1 = Assn.list hp2 RD1 by rw [hpr2_eq])
   sep_step; sep_step; sep_step; sep_step
-  have hCD1_34' : CD1[34]'(by omega) = (letterCrossCropDet idx).M_out.F := by
-    rw [← List.getD_eq_getElem CD1 0 (by omega), hCD1_34]
-  have hCD1_35' : CD1[35]'(by omega) = (letterCrossCropDet idx).outerCells.length := by
-    rw [← List.getD_eq_getElem CD1 0 (by omega), hCD1_35]
-  have hRD1_24' : RD1[24]'(by omega) = (letterCrossRectDet idx (letterCrossCropDet idx) st).M_rect.F := by
-    rw [← List.getD_eq_getElem RD1 0 (by omega), hRD1_24]
-  have hRD1_26' : RD1[26]'(by omega) = (letterCrossRectDet idx (letterCrossCropDet idx) st).rectCells.length := by
-    rw [← List.getD_eq_getElem RD1 0 (by omega), hRD1_26]
+  have hCD1_34' : CD1[34]'(by wr_omega) = (letterCrossCropDet idx).M_out.F := by
+    rw [← List.getD_eq_getElem CD1 0 (by wr_omega), hCD1_34]
+  have hCD1_35' : CD1[35]'(by wr_omega) = (letterCrossCropDet idx).outerCells.length := by
+    rw [← List.getD_eq_getElem CD1 0 (by wr_omega), hCD1_35]
+  have hRD1_24' : RD1[24]'(by wr_omega) = (letterCrossRectDet idx (letterCrossCropDet idx) st).M_rect.F := by
+    rw [← List.getD_eq_getElem RD1 0 (by wr_omega), hRD1_24]
+  have hRD1_26' : RD1[26]'(by wr_omega) = (letterCrossRectDet idx (letterCrossCropDet idx) st).rectCells.length := by
+    rw [← List.getD_eq_getElem RD1 0 (by wr_omega), hRD1_26]
   have hRefSpEq' : lcRunRefineSpace idx st =
-      38 + 4 * CD1[34]'(by omega) + 66 * CD1[35]'(by omega) +
-      4 * RD1[24]'(by omega) + 66 * RD1[26]'(by omega) +
+      38 + 4 * CD1[34]'(by wr_omega) + 66 * CD1[35]'(by wr_omega) +
+      4 * RD1[24]'(by wr_omega) + 66 * RD1[26]'(by wr_omega) +
       2 * idx.S.graph.n + 2 * idx.S.graph.m := by
     rw [hCD1_34', hCD1_35', hRD1_24', hRD1_26']; exact hRefSpEq
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -283,7 +283,7 @@ public theorem lcRunMainStageBC_meets {w : ℕ} {p : Program} {fn rectP refineP 
       (hp1 ↦ mzOut) * Assn.list (hp1 + 1) [qOut, outBuf, hp2] by simp [Assn.list_cons])
   sep_step
   refine SE.ret (v := hp4v) (n := 2)
-    ((EvalsTo.reg 23).congr_val (show hp4_5 = hp4v by dsimp only [hp4v]; omega)) rfl rfl ?_
+    ((EvalsTo.reg 23).congr_val (show hp4_5 = hp4v by dsimp only [hp4v]; wr_omega)) rfl rfl ?_
   dsimp only [lcRunMainStageBCSpec]
   sep_exists ptCrop_2, ptRect_1, ptRef, hp1, hp2
 

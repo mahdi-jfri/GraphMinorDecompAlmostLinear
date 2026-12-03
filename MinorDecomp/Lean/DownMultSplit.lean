@@ -161,12 +161,12 @@ theorem IsSplitState.childArena_new (hV : S.Valid G) (hSp : IsSplitState S S' t 
   have hpos : 0 < S.teNext := by
     obtain ⟨e, he⟩ : ∃ e, e ∈ C := by
       have := hSp.C_ge2
-      exact ⟨C.getD 0 0, by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _⟩
+      exact ⟨C.getD 0 0, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _⟩
     have := hSp.C_sub e he
     simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at this
     obtain ⟨h, hh, -⟩ := this
     have := hV.half_lt hSp.t_lt hSp.t_act hh
-    omega
+    wr_omega
   have hlt : S.nParEdge.getD t 0 < S.teNext := by
     by_cases hr : t = S.root
     · rw [hr, hV.par_root]; exact hpos
@@ -175,7 +175,7 @@ theorem IsSplitState.childArena_new (hV : S.Valid G) (hSp : IsSplitState S S' t 
   refine List.mem_map.mpr ⟨2 * S.teNext, List.mem_filter.mpr ⟨hSp.new_half_mem, ?_⟩, rfl⟩
   rw [hSp.hNew.2.2.2.2.1, hP]
   simp only [bne_iff_ne, ne_eq]
-  omega
+  wr_omega
 
 /-- **The arena of `t` below its parent after the split**: the new hyperedge, and the old ones
 outside `C`. -/
@@ -294,7 +294,7 @@ theorem IsSplitState.multOf_new_le (hVA' : S'.ValidAdh G) (hSp : IsSplitState S 
     (hC : C.length = 2) : multOf G S' S.nodeNext ≤ 3 := by
   have hV' := hVA'.1
   have hlt : S.nodeNext < S'.capN := by
-    have := hV'.nodeNext_le; have := hSp.nodeNext_eq; omega
+    have := hV'.nodeNext_le; have := hSp.nodeNext_eq; wr_omega
   have := multOf_le_nDeg hV' hlt hSp.nActive_tC
   rw [hSp.nDeg_tC, hC] at this
   exact this
@@ -319,7 +319,7 @@ lemma torso_sdiff_childArena_card_le (hV : S.Valid G) (tN : S.ActiveNode)
       rw [hr, hV.par_root]
       have := hact.1.1.1
       simp only [bne_iff_ne, ne_eq]
-      omega
+      wr_omega
     rw [Finset.sdiff_eq_empty_iff_subset.mpr hsub]
     simp
   · obtain ⟨hp, -, -, -, hcA, -, -, -⟩ := hV.childArena_facts tN hr ht
@@ -347,7 +347,7 @@ theorem multOf_le_two (hVA : S.ValidAdh G) {t : ℕ} (htc : t < S.capN)
   unfold HGraph.multiplicity
   refine Finset.sup_le fun s _ => ?_
   unfold HGraph.edgeMult
-  set T := (S.torsoEdgeSet t).filter fun e =>
+  wr_set T := (S.torsoEdgeSet t).filter fun e =>
     (S.hg.toHGraph.inc e).image (fun lv => S.vGlob.getD lv 0) = hV.toSBD.adh s tN with hT
   have hF : ((hV.toSBD.torso tN).edges.filter fun s' =>
       (hV.toSBD.torso tN).inc s' = (hV.toSBD.torso tN).inc s) ⊆
@@ -381,7 +381,7 @@ theorem multOf_le_two (hVA : S.ValidAdh G) {t : ℕ} (htc : t < S.capN)
         rw [Finset.union_comm, Finset.sdiff_union_inter]
     _ ≤ (T ∩ (S.childArena t).toFinset).card + (T \ (S.childArena t).toFinset).card :=
         Finset.card_union_le _ _
-    _ ≤ 2 := by omega
+    _ ≤ 2 := by wr_omega
 
 /-- **The end of the fix at `t`**: if `t` has degree at most `3`, or its hyperedges below its
 parent have distinct vertex sets, the torso of `t` has multiplicity at most `3`. -/
@@ -392,7 +392,7 @@ theorem multOf_le_three (hVA : S.ValidAdh G) {t : ℕ} (htc : t < S.capN)
     multOf G S t ≤ 3 := by
   rcases h with h | h
   · exact (multOf_le_nDeg hVA.1 htc hta).trans h
-  · exact (multOf_le_two hVA htc hta htl h).trans (by omega)
+  · exact (multOf_le_two hVA htc hta htl h).trans (by wr_omega)
 
 /-- **The new hyperedge is new**: it differs from every old hyperedge of `t` below its parent
 that stays, since its half-edge `2 · teNext` is new. -/
@@ -409,6 +409,6 @@ theorem IsSplitState.new_ne_kept (hV : S.Valid G) (hSp : IsSplitState S S' t C m
   intro heq
   rw [hT] at h1
   rw [heq, h1] at h2
-  omega
+  wr_omega
 
 end MinorDecomp

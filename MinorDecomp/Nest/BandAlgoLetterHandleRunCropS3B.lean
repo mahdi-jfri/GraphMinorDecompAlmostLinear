@@ -208,14 +208,14 @@ private lemma lhRun_s3b_free_split (hp3a nc rLen : ℕ) :
   intro q0
   generalize hnc1 : nc + 1 = nc1
   have hlen : 5 * nc + 3 * rLen + 16 =
-      9 + (nc + (nc + (rLen + (nc1 + (rLen + (nc1 + (rLen + (nc1 + 4)))))))) := by omega
+      9 + (nc + (nc + (rLen + (nc1 + (rLen + (nc1 + (rLen + (nc1 + 4)))))))) := by wr_omega
   conv_lhs => rw [hlen]; simp only [Assn.free_add]
   have e1 : hp3a + 9 = q0 := rfl
-  have e2 : q0 + nc + nc + rLen + nc1 = q0 + nc + nc + rLen + nc + 1 := by omega
+  have e2 : q0 + nc + nc + rLen + nc1 = q0 + nc + nc + rLen + nc + 1 := by wr_omega
   have e3 : q0 + nc + nc + rLen + nc + 1 + rLen + nc1 =
-      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 := by omega
+      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 := by wr_omega
   have e4 : q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc1 =
-      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc + 1 := by omega
+      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc + 1 := by wr_omega
   conv_lhs => simp only [e1, e2, e3, e4]
   rw [← hnc1]; simp only [Assn.free]; ac_rfl
 
@@ -235,14 +235,14 @@ private lemma lhRun_s3b_block_split (hp3a nc rLen : ℕ) :
   intro q0
   generalize hnc1 : nc + 1 = nc1
   have hlen : 5 * nc + 3 * rLen + 16 =
-      9 + (nc + (nc + (rLen + (nc1 + (rLen + (nc1 + (rLen + (nc1 + 4)))))))) := by omega
+      9 + (nc + (nc + (rLen + (nc1 + (rLen + (nc1 + (rLen + (nc1 + 4)))))))) := by wr_omega
   conv_lhs => rw [hlen]; simp only [Assn.block_add]
   have e1 : hp3a + 9 = q0 := rfl
-  have e2 : q0 + nc + nc + rLen + nc1 = q0 + nc + nc + rLen + nc + 1 := by omega
+  have e2 : q0 + nc + nc + rLen + nc1 = q0 + nc + nc + rLen + nc + 1 := by wr_omega
   have e3 : q0 + nc + nc + rLen + nc + 1 + rLen + nc1 =
-      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 := by omega
+      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 := by wr_omega
   have e4 : q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc1 =
-      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc + 1 := by omega
+      q0 + nc + nc + rLen + nc + 1 + rLen + nc + 1 + rLen + nc + 1 := by wr_omega
   conv_lhs => simp only [e1, e2, e3, e4]
   rw [← hnc1]; ac_rfl
 
@@ -258,7 +258,7 @@ private lemma lhRun_s3b_pad_off_le_block (p nc k : ℕ) (xs : List ℕ)
     Assn.list p xs * Assn.free (p + (k + 1)) (nc - k) ≤ Assn.block p (nc + 1) := by
   calc _ ≤ Assn.block p (k + 1) * Assn.block (p + (k + 1)) (nc - k) :=
         mul_le_mul' (Assn.list_le_block hxs) (Assn.free_le_block _ _)
-    _ = Assn.block p (nc + 1) := by rw [← Assn.block_add, show k + 1 + (nc - k) = nc + 1 by omega]
+    _ = Assn.block p (nc + 1) := by rw [← Assn.block_add, show k + 1 + (nc - k) = nc + 1 by wr_omega]
 
 private lemma lhRun_s3b_reassoc
     (hH a0 a1 a2 a3 a4 a5 a6 a7 a8 t0 t1 t2 t3 t4 t5 t6 t7 : Assn) :
@@ -286,12 +286,12 @@ private lemma lhRun_s3b_fits_bundle {w hp3a nc rLen cylLen rem : ℕ}
     p5 + nc < 2 ^ w ∧ p6 < 2 ^ w ∧ p7 < 2 ^ w ∧
     p7 + nc < 2 ^ w ∧ p8 < 2 ^ w ∧ p8 + 4 < 2 ^ w ∧
     5 * nc + 3 * rLen + 16 ≤ 10 * cylLen + 30 := by
-  dsimp only; omega
+  dsimp only; wr_omega
 
 private lemma lhRun_s3b_cost_le {nc rLen cylLen : ℕ}
     (hnc : nc ≤ cylLen) (hrLen : rLen ≤ cylLen) :
     lhRunCropOuterCost nc rLen + 250 ≤ 600 * cylLen + 600 := by
-  dsimp only [lhRunCropOuterCost]; omega
+  dsimp only [lhRunCropOuterCost]; wr_omega
 
 /-! ## 3. Verification -/
 
@@ -329,17 +329,17 @@ public theorem lhRunCropStage3B_meets {w : ℕ} {p : Program}
   generalize hHdrList_def : lhRunCropHdrList idx hf pCyl = hdrList at *
   generalize hS1List_def : s1.toList = s1List at *
   generalize hS3AList_def : s3a.toList = s3aList at *
-  have hH2 : hdrList[2]'(by omega) = idx.R.cells.length := by subst hdrList; rfl
-  have hH7 : hdrList[7]'(by omega) = idx.R.encode.length := by subst hdrList; rfl
-  have hL6 : s1List[6]'(by omega) = s1.pPF := by subst s1List; rfl
-  have hL7 : s1List[7]'(by omega) = s1.pPO := by subst s1List; rfl
-  have hL8 : s1List[8]'(by omega) = s1.pVF := by subst s1List; rfl
-  have hL9 : s1List[9]'(by omega) = s1.pVO := by subst s1List; rfl
-  have hL10 : s1List[10]'(by omega) = s1.pEF := by subst s1List; rfl
-  have hL11 : s1List[11]'(by omega) = s1.pEO := by subst s1List; rfl
-  have hL14 : s1List[14]'(by omega) = s1.pShrunk := by subst s1List; rfl
-  have hA0 : s3aList[0]'(by omega) = s3a.pSideOut := by subst s3aList; rfl
-  have hA1 : s3aList[1]'(by omega) = s3a.pOTN := by subst s3aList; rfl
+  have hH2 : hdrList[2]'(by wr_omega) = idx.R.cells.length := by subst hdrList; rfl
+  have hH7 : hdrList[7]'(by wr_omega) = idx.R.encode.length := by subst hdrList; rfl
+  have hL6 : s1List[6]'(by wr_omega) = s1.pPF := by subst s1List; rfl
+  have hL7 : s1List[7]'(by wr_omega) = s1.pPO := by subst s1List; rfl
+  have hL8 : s1List[8]'(by wr_omega) = s1.pVF := by subst s1List; rfl
+  have hL9 : s1List[9]'(by wr_omega) = s1.pVO := by subst s1List; rfl
+  have hL10 : s1List[10]'(by wr_omega) = s1.pEF := by subst s1List; rfl
+  have hL11 : s1List[11]'(by wr_omega) = s1.pEO := by subst s1List; rfl
+  have hL14 : s1List[14]'(by wr_omega) = s1.pShrunk := by subst s1List; rfl
+  have hA0 : s3aList[0]'(by wr_omega) = s3a.pSideOut := by subst s3aList; rfl
+  have hA1 : s3aList[1]'(by wr_omega) = s3a.pOTN := by subst s3aList; rfl
   let ncV := idx.R.cells.length
   generalize hrLen_def : idx.R.encode.length = rLenV at *
   let q0V := hp3a + 9
@@ -361,14 +361,14 @@ public theorem lhRunCropStage3B_meets {w : ℕ} {p : Program}
   -- Compute buffer pointers
   iterate 11 sep_step
   -- Split free space at hp3a
-  sep_apply (lhRun_free_split hp3a used (10 * cylLen + 30 + rem) (by omega))
+  sep_apply (lhRun_free_split hp3a used (10 * cylLen + 30 + rem) (by wr_omega))
   sep_apply (lhRun_s3b_free_split hp3a ncV rLenV)
   -- Call lhRunCropOuter
   have hOuter' := lhRun_meets_fix hOuter ⟨idx, hf, side⟩
   dsimp only [lhRunCropOuterSpec, Spec.withCost] at hOuter'
   rw [hcr_def, hrc_def, hrLen_def] at hOuter'
   clear hOuter
-  have hw10 : 10 < 2 ^ w := by omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   sep_step from ()
   clear hOuter'
   try subst pOCNp
@@ -405,7 +405,7 @@ public theorem lhRunCropStage3B_meets {w : ℕ} {p : Program}
   have hOP_le : ops.flatten.length ≤ rLenV := by assumption
   have hOV_le : ovs.flatten.length ≤ rLenV := by assumption
   have hOE_le : oes.flatten.length ≤ rLenV := by assumption
-  have hret_eq : s3b.pOCHdr + 4 = hp3a + used := by dsimp only [s3b, q0V, used]; omega
+  have hret_eq : s3b.pOCHdr + 4 = hp3a + used := by dsimp only [s3b, q0V, used]; wr_omega
   have hj3b_le : Assn.list hp3a s3b.toList * lhRunCropS3BTabs idx s3b * junk3b ≤
       Assn.block hp3a (hp3a + used - hp3a) := by
     rw [Nat.add_sub_cancel_left]
@@ -436,11 +436,11 @@ public theorem lhRunCropStage3B_meets {w : ℕ} {p : Program}
     dsimp only [LhRunCropS3BPtrs.Fits]
     rw [hcr_def, hrc_def]
     dsimp only [s3b, q0V]
-    omega
+    wr_omega
   have hcost : lhRunCropOuterCost idx.R.cells.length rLenV + 250 ≤ 600 * cylLen + 600 :=
     lhRun_s3b_cost_le hnc_le hrLen_le
   have hrem_end : 10 * cylLen + 30 + rem - used =
-      hp3a + (10 * cylLen + 30) + rem - (hp3a + used) := by omega
+      hp3a + (10 * cylLen + 30) + rem - (hp3a + used) := by wr_omega
   rw [hret_eq, hrem_end]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,

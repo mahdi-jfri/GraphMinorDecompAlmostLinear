@@ -33,13 +33,13 @@ theorem flatWalk_first_hit {V : Type*} {H : SimpleGraph V} {a b : V}
   have hm : m ≤ p.length ∧ p.getVert m ∈ X := Nat.find_spec hindex
   have hm0 : 0 < m := by
     by_contra hn
-    have heq : m = 0 := by omega
+    have heq : m = 0 := by wr_omega
     have hX := hm.2
     rw [heq, p.getVert_zero] at hX
     exact ha hX
   have hmLast : m < p.length := by
     by_contra hn
-    have heq : m = p.length := by omega
+    have heq : m = p.length := by wr_omega
     have hX := hm.2
     rw [heq, p.getVert_length] at hX
     exact hb hX
@@ -61,14 +61,14 @@ theorem flatWalk_first_hit {V : Type*} {H : SimpleGraph V} {a b : V}
     obtain ⟨i, hi, hval⟩ := hpoint x hx
     refine ⟨hval ▸ p.getVert_mem_support i, ?_⟩
     intro heq
-    have hiLast := (hp.getVert_eq_end_iff (by omega : i ≤ p.length)).mp (hval.trans heq)
-    omega
+    have hiLast := (hp.getVert_eq_end_iff (by wr_omega : i ≤ p.length)).mp (hval.trans heq)
+    wr_omega
   · intro x hx hxX
     obtain ⟨i, hi, hval⟩ := hpoint x hx
     by_cases heq : i = m
     · exact hval.symm.trans (congrArg p.getVert heq)
-    · have hmin := Nat.find_min hindex (show i < Nat.find hindex by change i < m; omega)
-      exact (hmin ⟨by omega, hval ▸ hxX⟩).elim
+    · have hmin := Nat.find_min hindex (show i < Nat.find hindex by change i < m; wr_omega)
+      exact (hmin ⟨by wr_omega, hval ▸ hxX⟩).elim
 
 end
 

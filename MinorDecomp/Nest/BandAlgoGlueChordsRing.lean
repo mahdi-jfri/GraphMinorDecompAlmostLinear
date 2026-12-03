@@ -116,7 +116,7 @@ structure CrossRing4ListsInput where
   [max pwB pcB, min qwA qcA, min pwA pcA, max qwB qcB]
 
 theorem glue_getLast_eq (l : List ℕ) (hl : 0 < l.length) :
-    l[l.length - 1]'(by omega) = l.getLastD 0 := by
+    l[l.length - 1]'(by wr_omega) = l.getLastD 0 := by
   cases l with
   | nil => simp at hl
   | cons a as =>
@@ -127,7 +127,7 @@ theorem glue_getLast_eq (l : List ℕ) (hl : 0 < l.length) :
 theorem glue_lcSlice_tail_dropLast (l : List ℕ) (hl : 2 ≤ l.length) :
     lcSlice l 1 (l.length - 1) = l.tail.dropLast := by
   unfold lcSlice
-  rw [show l.length - 1 - 1 = l.length - 2 by omega]
+  rw [show l.length - 1 - 1 = l.length - 2 by wr_omega]
   exact slice_tail_dropLast l
 
 theorem glue_csrListOffs_12 (e0 e1 e2 e3 e4 e5 e6 e7 e8 e9 e10 e11 : List ℕ) :
@@ -227,14 +227,14 @@ public theorem lcRing4FindIdx_meets {w : ℕ} {p : Program} {fn findIdx : ℕ}
   sep_enter x with hW1 hS1 hW2 hS2 hpXb hpYb hpW1 hpS1 hpW2 hpS2 hpI8 hw8
   rcases x with ⟨xR, y1, x1, yR, Xb, Yb, inG1, inG2, inR, inL, ndsW1, ndsS1, ndsW2, ndsS2, capFlat⟩
   dsimp only [lcRing4FindIdxCost] at *
-  have hW20 : ndsW2[0]'(by omega) = ndsW2.getD 0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hS10 : ndsS1[0]'(by omega) = ndsS1.getD 0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hW1L : ndsW1[ndsW1.length - 1]'(by omega) = ndsW1.getLastD 0 := glue_getLast_eq _ (by omega)
-  have hS2L : ndsS2[ndsS2.length - 1]'(by omega) = ndsS2.getLastD 0 := glue_getLast_eq _ (by omega)
-  have hW10 : ndsW1[0]'(by omega) = ndsW1.getD 0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hS1L : ndsS1[ndsS1.length - 1]'(by omega) = ndsS1.getLastD 0 := glue_getLast_eq _ (by omega)
-  have hW2L : ndsW2[ndsW2.length - 1]'(by omega) = ndsW2.getLastD 0 := glue_getLast_eq _ (by omega)
-  have hS20 : ndsS2[0]'(by omega) = ndsS2.getD 0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  have hW20 : ndsW2[0]'(by wr_omega) = ndsW2.getD 0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hS10 : ndsS1[0]'(by wr_omega) = ndsS1.getD 0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hW1L : ndsW1[ndsW1.length - 1]'(by wr_omega) = ndsW1.getLastD 0 := glue_getLast_eq _ (by wr_omega)
+  have hS2L : ndsS2[ndsS2.length - 1]'(by wr_omega) = ndsS2.getLastD 0 := glue_getLast_eq _ (by wr_omega)
+  have hW10 : ndsW1[0]'(by wr_omega) = ndsW1.getD 0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hS1L : ndsS1[ndsS1.length - 1]'(by wr_omega) = ndsS1.getLastD 0 := glue_getLast_eq _ (by wr_omega)
+  have hW2L : ndsW2[ndsW2.length - 1]'(by wr_omega) = ndsW2.getLastD 0 := glue_getLast_eq _ (by wr_omega)
+  have hS20 : ndsS2[0]'(by wr_omega) = ndsS2.getD 0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step; rw [hW20]
   sep_step from (Xb, ndsW2.getD 0 0)
   sep_step; rw [hS10]
@@ -336,14 +336,14 @@ public theorem lcRing4MinMaxCorners_meets {w : ℕ} {p : Program} {fn minMax : �
     hpXb hpYb hpI8 hpB4 hpCo hxR hy1 hx1 hyR hw8
   rcases x with ⟨xR, y1, x1, yR, Xb, Yb, inG1, inG2, inR, inL, ndsW1, ndsS1, ndsW2, ndsS2, capFlat⟩
   dsimp only [lcRing4MinMaxCornersCost, lcRing4Idx8, lcRing4B4, lcCrossRing4Corners] at *
-  set pwA := Xb.idxOf (ndsW2.getD 0 0)
-  set pcA := Xb.idxOf (ndsS1.getD 0 0)
-  set pwB := Xb.idxOf (ndsW1.getLastD 0)
-  set pcB := Xb.idxOf (ndsS2.getLastD 0)
-  set qwA := Yb.idxOf (ndsW1.getD 0 0)
-  set qcA := Yb.idxOf (ndsS1.getLastD 0)
-  set qwB := Yb.idxOf (ndsW2.getLastD 0)
-  set qcB := Yb.idxOf (ndsS2.getD 0 0)
+  wr_set pwA := Xb.idxOf (ndsW2.getD 0 0)
+  wr_set pcA := Xb.idxOf (ndsS1.getD 0 0)
+  wr_set pwB := Xb.idxOf (ndsW1.getLastD 0)
+  wr_set pcB := Xb.idxOf (ndsS2.getLastD 0)
+  wr_set qwA := Yb.idxOf (ndsW1.getD 0 0)
+  wr_set qcA := Yb.idxOf (ndsS1.getLastD 0)
+  wr_set qwB := Yb.idxOf (ndsW2.getLastD 0)
+  wr_set qcB := Yb.idxOf (ndsS2.getD 0 0)
   have hpwA : pwA < Xb.length := List.idxOf_lt_length_of_mem hW20
   have hpcA : pcA < Xb.length := List.idxOf_lt_length_of_mem hS10
   have hpwB : pwB < Xb.length := List.idxOf_lt_length_of_mem hW1L
@@ -352,19 +352,19 @@ public theorem lcRing4MinMaxCorners_meets {w : ℕ} {p : Program} {fn minMax : �
   have hqcA : qcA < Yb.length := List.idxOf_lt_length_of_mem hS1L
   have hqwB : qwB < Yb.length := List.idxOf_lt_length_of_mem hW2L
   have hqcB : qcB < Yb.length := List.idxOf_lt_length_of_mem hS20
-  set b0p := max pwB pcB
-  set b1p := min qwA qcA
-  set b2p := min pwA pcA
-  set b3p := max qwB qcB
-  have hb0p : b0p < Xb.length := by omega
-  have hb1p : b1p < Yb.length := by omega
-  have hb2p : b2p < Xb.length := by omega
-  have hb3p : b3p < Yb.length := by omega
+  wr_set b0p := max pwB pcB
+  wr_set b1p := min qwA qcA
+  wr_set b2p := min pwA pcA
+  wr_set b3p := max qwB qcB
+  have hb0p : b0p < Xb.length := by wr_omega
+  have hb1p : b1p < Yb.length := by wr_omega
+  have hb2p : b2p < Xb.length := by wr_omega
+  have hb3p : b3p < Yb.length := by wr_omega
   -- 8 loads from pIdx8
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   -- 4 minMax calls
   sep_step from (pwB, pcB, 1)
-  have hb0' : b0p_1 = b0p := by simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte] at hb0p_1; exact hb0p_1
+  have hb0' : b0p_1 = b0p := by simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte] at hb0p_1; exact hb0p_1
   subst hb0'
   sep_step from (qwA, qcA, 0)
   have hb1' : b1p_1 = b1p := by simp only [↓reduceIte] at hb1p_1; exact hb1p_1
@@ -373,7 +373,7 @@ public theorem lcRing4MinMaxCorners_meets {w : ℕ} {p : Program} {fn minMax : �
   have hb2' : b2p_1 = b2p := by simp only [↓reduceIte] at hb2p_1; exact hb2p_1
   subst hb2'
   sep_step from (qwB, qcB, 1)
-  have hb3' : b3p_1 = b3p := by simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte] at hb3p_1; exact hb3p_1
+  have hb3' : b3p_1 = b3p := by simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte] at hb3p_1; exact hb3p_1
   subst hb3'
   -- Write pB4
   sep_apply (show Assn.free pB4 4 = Assn.list pB4 (List.replicate 4 0) by simp [Assn.free])
@@ -479,16 +479,16 @@ public theorem lcCopySlice3_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   sep_enter x with hloA hhiA hloB hhiB hloC hhiC hcap hpA hpB hpC hpD hrA hrB hrC hw2
   rcases x with ⟨srcA, loA, hiA, revA, srcB, loB, hiB, revB, srcC, loC, hiC, revC, pref, cap⟩
   dsimp only [lcCopySlice3Cost] at *
-  set sA := lcOptRevSlice srcA loA hiA revA with hsA
-  set sB := lcOptRevSlice srcB loB hiB revB with hsB
-  set sC := lcOptRevSlice srcC loC hiC revC with hsC
+  wr_set sA := lcOptRevSlice srcA loA hiA revA with hsA
+  wr_set sB := lcOptRevSlice srcB loB hiB revB with hsB
+  wr_set sC := lcOptRevSlice srcC loC hiC revC with hsC
   have hsA' : (if revA = 0 then lcSlice srcA loA hiA else (lcSlice srcA loA hiA).reverse) = sA := rfl
   have hsB' : (if revB = 0 then lcSlice srcB loB hiB else (lcSlice srcB loB hiB).reverse) = sB := rfl
   have hsC' : (if revC = 0 then lcSlice srcC loC hiC else (lcSlice srcC loC hiC).reverse) = sC := rfl
   have hsAL : sA.length = hiA - loA := lcOptRevSlice_length hloA hhiA
   have hsBL : sB.length = hiB - loB := lcOptRevSlice_length hloB hhiB
   have hsCL : sC.length = hiC - loC := lcOptRevSlice_length hloC hhiC
-  have hd0 : (pref ++ List.replicate (cap - pref.length) 0).length = cap := by simp; omega
+  have hd0 : (pref ++ List.replicate (cap - pref.length) 0).length = cap := by simp; wr_omega
   -- Slice A
   sep_step from (⟨srcA, loA, hiA, pref ++ List.replicate (cap - pref.length) 0, pref.length, revA⟩ :
     LcCopySliceInput)
@@ -498,20 +498,20 @@ public theorem lcCopySlice3_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   subst hpos1'
   have hl1 : (pref ++ sA).length = pref.length + (hiA - loA) := by simp [hsAL]
   have hd1 : ((pref ++ sA) ++ List.replicate (cap - pref.length - (hiA - loA)) 0).length = cap := by
-    simp [hsAL]; omega
+    simp [hsAL]; wr_omega
   -- Slice B
   sep_step from (⟨srcB, loB, hiB,
     (pref ++ sA) ++ List.replicate (cap - pref.length - (hiA - loA)) 0,
     (pref ++ sA).length, revB⟩ : LcCopySliceInput)
   rw [hsB', glue_list_patch_prefix (pref ++ sA) sB (pref ++ sA).length (hiB - loB) _ rfl hsBL]
   sep_step
-  have hpos2' : pos2 = (pref ++ sA ++ sB).length := by simp [hpos2, hsBL]; omega
+  have hpos2' : pos2 = (pref ++ sA ++ sB).length := by simp [hpos2, hsBL]; wr_omega
   subst hpos2'
   have hl2 : (pref ++ sA ++ sB).length = pref.length + (hiA - loA) + (hiB - loB) := by
-    simp [hsAL, hsBL]; omega
+    simp [hsAL, hsBL]; wr_omega
   have hd2 : ((pref ++ sA ++ sB) ++
       List.replicate (cap - pref.length - (hiA - loA) - (hiB - loB)) 0).length = cap := by
-    simp [hsAL, hsBL]; omega
+    simp [hsAL, hsBL]; wr_omega
   -- Slice C
   sep_step from (⟨srcC, loC, hiC,
     (pref ++ sA ++ sB) ++ List.replicate (cap - pref.length - (hiA - loA) - (hiB - loB)) 0,
@@ -519,9 +519,9 @@ public theorem lcCopySlice3_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   rw [hsC', glue_list_patch_prefix (pref ++ sA ++ sB) sC (pref ++ sA ++ sB).length (hiC - loC) _ rfl hsCL]
   have houtEq : (pref ++ sA ++ sB) ++ sC = pref ++ (sA ++ sB ++ sC) := by simp [List.append_assoc]
   have hremEq : cap - pref.length - (hiA - loA) - (hiB - loB) - (hiC - loC) =
-      cap - (pref ++ (sA ++ sB ++ sC)).length := by simp [hsAL, hsBL, hsCL]; omega
+      cap - (pref ++ (sA ++ sB ++ sC)).length := by simp [hsAL, hsBL, hsCL]; wr_omega
   rw [houtEq, hremEq]
   sep_run
-  simp only [List.length_append, ← hsA, ← hsB, ← hsC, hsAL, hsBL, hsCL]; omega
+  simp only [List.length_append, ← hsA, ← hsB, ← hsC, hsAL, hsBL, hsCL]; wr_omega
 
 end MinorDecomp

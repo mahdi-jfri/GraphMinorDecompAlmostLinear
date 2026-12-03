@@ -76,7 +76,7 @@ lemma lpOfs_concat (Xs : List (List ℕ)) (X : List ℕ) :
   rw [List.length_append, List.length_singleton, List.range_succ, List.map_append]
   congr 1
   · refine List.map_congr_left fun i hi => ?_
-    rw [List.take_append_of_le_length (by simp at hi; omega)]
+    rw [List.take_append_of_le_length (by simp at hi; wr_omega)]
   · simp
 
 /-! ## The cost -/
@@ -105,15 +105,15 @@ structure LpSizes (s k cap stl : ℕ) (R : Finset ℕ) (Xs : List (List ℕ)) (Q
 
 lemma lp_alW_le {r k s : ℕ} (hr : r ≤ s) (hk : k ≤ s) : alW r k ≤ lpW s := by
   unfold lpW alW
-  have h1 : r * (r + k) ≤ s * (s + s) := Nat.mul_le_mul hr (by omega)
-  omega
+  have h1 : r * (r + k) ≤ s * (s + s) := Nat.mul_le_mul hr (by wr_omega)
+  wr_omega
 
 /-- After a call of `alCut` used `u ≤ W` cells, the loop takes `W - u` more, so each turn uses
 exactly `W` cells. -/
 lemma lp_tank_step (h a W u T : ℕ) (hu : u ≤ W) (hW : a + W ≤ T) :
     Assn.block h a * Assn.block (h + a) u * Assn.tank (h + a + u) (T - a - u) ≤
       Assn.block h (a + W) * Assn.tank (h + (a + W)) (T - (a + W)) * Assn.gc := by
-  have ht : T - a - u = (W - u) + (T - (a + W)) := by omega
+  have ht : T - a - u = (W - u) + (T - (a + W)) := by wr_omega
   rw [ht]
   have hb : Assn.block h a * Assn.block (h + a) u *
       Assn.list (h + a + u) (List.replicate (W - u) 0) ≤ Assn.block h (a + W) := by
@@ -121,9 +121,9 @@ lemma lp_tank_step (h a W u T : ℕ) (hu : u ≤ W) (hW : a + W ≤ T) :
     calc
       _ ≤ Assn.block h (a + u) * Assn.block (h + (a + u)) (W - u) :=
         Assn.mul_le_mul_of_le le_rfl
-          (by rw [show h + a + u = h + (a + u) by omega]; exact Assn.list_le_block (by simp))
+          (by rw [show h + a + u = h + (a + u) by wr_omega]; exact Assn.list_le_block (by simp))
       _ = Assn.block h (a + W) := by
-        rw [← Assn.block_add, show a + u + (W - u) = a + W by omega]
+        rw [← Assn.block_add, show a + u + (W - u) = a + W by wr_omega]
   calc
     _ ≤ Assn.block h a * Assn.block (h + a) u *
         (Assn.list (h + a + u) (List.replicate (W - u) 0) *
@@ -132,7 +132,7 @@ lemma lp_tank_step (h a W u T : ℕ) (hu : u ≤ W) (hW : a + W ≤ T) :
     _ = (Assn.block h a * Assn.block (h + a) u *
           Assn.list (h + a + u) (List.replicate (W - u) 0)) *
         Assn.tank (h + (a + W)) (T - (a + W)) * Assn.gc := by
-      rw [show h + a + u + (W - u) = h + (a + W) by omega]
+      rw [show h + a + u + (W - u) = h + (a + W) by wr_omega]
       simp only [mul_assoc]
     _ ≤ _ := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hb le_rfl) le_rfl
 
@@ -142,7 +142,7 @@ lemma lpOfs_set (Xs : List (List ℕ)) (X : List ℕ) {n : ℕ} (h : Xs.length +
         (Xs.flatten.length + X.length) =
       lpOfs (Xs ++ [X]) ++ (List.replicate (n + 1) 0).drop ((Xs ++ [X]).length + 1) := by
   rw [lpOfs_concat, List.drop_replicate, List.drop_replicate,
-    show n + 1 - (Xs.length + 1) = (n + 1 - ((Xs ++ [X]).length + 1)) + 1 by simp; omega,
+    show n + 1 - (Xs.length + 1) = (n + 1 - ((Xs ++ [X]).length + 1)) + 1 by simp; wr_omega,
     List.replicate_succ, List.set_append_right _ _ (by simp)]
   simp
 
@@ -157,7 +157,7 @@ lemma lp_push (Q qj F : List ℕ) :
 /-- The credits of one turn. -/
 lemma lp_credit (L μ μ' e : ℕ) (hμ : μ' + 1 ≤ μ) (he : e ≤ L) :
     (L : ℤ) * μ' + e ≤ (L : ℤ) * μ := by
-  have : L * μ' + e ≤ L * μ := by nlinarith
+  have : L * μ' + e ≤ L * μ := by wr_nlinarith
   exact_mod_cast this
 
 /-! ## The spec -/
@@ -249,8 +249,8 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
     hQ0 hqj0 hst0 hbuf0 hob0 hvb0 hsb0 hTk hhw hsw hs2w hqw hstw hnw hWw
     hqsw hstw' hofw
   have hS0 := lpState_init (k := k) hG (by
-    have : 1 ≤ (2 * s) ^ (k + 2) := Nat.one_le_pow _ _ (by omega)
-    omega) s hQ0
+    have : 1 ≤ (2 * s) ^ (k + 2) := Nat.one_le_pow _ _ (by wr_omega)
+    wr_omega) s hQ0
   have hW : 6 * (s * (s + s)) + 18 * (s + s) + 8 = lpW s := rfl
   sep_step
   rw [hW] at hW_1
@@ -290,11 +290,11 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
     have hs1 : 1 ≤ s := le_trans hk hks
     have hqcap := hZ.qcap
     have hqq := hZ.q
-    have hsR : s ≤ s * R.card := Nat.le_mul_of_pos_right s (by omega)
+    have hsR : s ≤ s * R.card := Nat.le_mul_of_pos_right s (by wr_omega)
     sep_step
     rw [hra] at hv
     subst v
-    set D := starTD (lpRoot G.n R) (lpLeaves Xs rem) with hD
+    wr_set D := starTD (lpRoot G.n R) (lpLeaves Xs rem) with hD
     have hbag := hinv.bag_root
     sep_apply (show Assn.list xm (wsMarks G.n R) =
       Assn.list xm (wsMarks G.n (D.bag (starTD.root (lpRoot G.n R) (lpLeaves Xs rem)))) by
@@ -302,7 +302,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
     have haL : a ∈ G.lowDeg s := hinv.low a (List.mem_cons_self ..)
     have hTD := hinv.inv.1
     have hsb : s ≤ (D.bag (starTD.root (lpRoot G.n R) (lpLeaves Xs rem))).card := by
-      rw [hbag]; omega
+      rw [hbag]; wr_omega
     have hbl := hZ.buf
     have hobl := hZ.ob
     sep_step from (WsFindArg.mk G N s k a D (starTD.root (lpRoot G.n R) (lpLeaves Xs rem)) buf ob)
@@ -320,23 +320,23 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
     · -- Lemma 15.17 found nothing: pop `a`
       have hS' := lpState_pop hinv (hf0 hcond)
       sep_run
-      exact ⟨by simp at hqq ⊢; omega, by simp at hqcap ⊢; omega, hZ.store, h_1, h_2, hZ.vb, hZ.sb⟩
+      exact ⟨by simp at hqq ⊢; wr_omega, by simp at hqcap ⊢; wr_omega, hZ.store, h_1, h_2, hZ.vb, hZ.sb⟩
     · -- Lemma 15.17 found `C = ob'[0 .. c)`: refine with Lemma 15.18
       obtain ⟨hcs, hCnd, -, hwit⟩ := hf1 hcond
       clear hf1 hf0 hcond
       obtain ⟨hCn, hNk, hCs⟩ := lp_witness_facts hwit
-      have hcl : (ob'.take c).length = c := by simp; omega
+      have hcl : (ob'.take c).length = c := by simp; wr_omega
       have hCl : ∀ x ∈ ob'.take c, x < G.n := fun x hx =>
         Finset.mem_range.mp (hCn (List.mem_toFinset.mpr hx))
       have hcount := hinv.count
       have hstore := hZ.store
-      have hXsn : Xs.length + 1 ≤ G.n := by omega
+      have hXsn : Xs.length + 1 ≤ G.n := by wr_omega
       have hTW : (Xs.length + 1) * lpW s ≤ Tk := le_trans (Nat.mul_le_mul_right _ hXsn) hTk
       have hTW' : Xs.length * lpW s + lpW s ≤ Tk := by rw [Nat.succ_mul] at hTW; exact hTW
-      have hfl : Xs.flatten.length + 2 * s ≤ st0.length := by omega
+      have hfl : Xs.flatten.length + 2 * s ≤ st0.length := by wr_omega
       have hAW : alW (ob'.take c).length k ≤ Tk - Xs.length * lpW s := by
-        have := lp_alW_le (r := (ob'.take c).length) (k := k) (s := s) (by omega) hks
-        omega
+        have := lp_alW_le (r := (ob'.take c).length) (k := k) (s := s) (by wr_omega) hks
+        wr_omega
       have hvbl := hZ.vb
       have hsbl := hZ.sb
       sep_apply (Assn.list_append st Xs.flatten (st0.drop Xs.flatten.length))
@@ -365,7 +365,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
         (Xs.length + 1) nb)
       subst hqn
       have hofl : (lpOfs Xs ++ (List.replicate (G.n + 1) 0).drop (Xs.length + 1)).length =
-          G.n + 1 := by simp; omega
+          G.n + 1 := by simp; wr_omega
       sep_step
       sep_step
       subst hused
@@ -374,7 +374,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
           (Xl ++ (st0.drop Xs.flatten.length).drop Xl.length) =
           Assn.list st ((Xs ++ [Xl]).flatten ++ st0.drop (Xs ++ [Xl]).flatten.length) by
         rw [← Assn.list_append]; simp [List.drop_drop])
-      have hu : u ≤ lpW s := le_trans h_7 (lp_alW_le (by omega) hks)
+      have hu : u ≤ lpW s := le_trans h_7 (lp_alW_le (by wr_omega) hks)
       sep_apply (lp_tank_step h (Xs.length * lpW s) (lpW s) u Tk hu hTW')
       have hXW : Xs.length * lpW s + lpW s = (Xs ++ [Xl]).length * lpW s := by
         simp [Nat.succ_mul]
@@ -383,7 +383,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
           Assn.block h ((Xs ++ [Xl]).length * lpW s) *
           Assn.tank (h + (Xs ++ [Xl]).length * lpW s) (Tk - (Xs ++ [Xl]).length * lpW s) by
         rw [hXW])
-      set F := Xl.filter (lpLow N s) with hF
+      wr_set F := Xl.filter (lpLow N s) with hF
       sep_apply (show Assn.list qs (((a :: Q').reverse ++ qj).take (Q'.length + 1) ++ F ++
           ((a :: Q').reverse ++ qj).drop (Q'.length + 1 + F.length)) =
           Assn.list qs ((F.reverse ++ a :: Q').reverse ++ qj.drop F.length) by
@@ -397,7 +397,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
       have hlen : (F.reverse ++ a :: Q').length = F.length + (Q'.length + 1) := by simp
       have hmeas : (F.reverse ++ a :: Q').length + s * (R \ Xl.toFinset ∪ Sl.toFinset).card <
           Q'.length + 1 + s * R.card := by
-        rw [hlen]; omega
+        rw [hlen]; wr_omega
       have hS' := lpState_refine hG hks hk hunbr hbig hinv hwit h_8 h_13 (Q' := F.reverse ++ a :: Q')
         (fun x hx => List.mem_append_right _ hx)
         (fun x hx hxl => List.mem_append_left _ (List.mem_reverse.mpr (List.mem_filter.mpr
@@ -413,17 +413,17 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
           (List.take c ob' ++ List.drop c ob') vb'
           (Sl.length :: Sl ++ List.drop (Sl.length + 1) sb) := by
         simp only [List.length_cons] at hqq hqcap
-        refine ⟨?_, ?_, ?_, h_1, by simp [h_2], by omega, by simp; omega⟩
-        · rw [hlen, List.length_drop]; omega
-        · rw [hlen]; omega
-        · simp only [List.flatten_append, List.flatten_singleton, List.length_append]; omega
+        refine ⟨?_, ?_, ?_, h_1, by simp [h_2], by wr_omega, by simp; wr_omega⟩
+        · rw [hlen, List.length_drop]; wr_omega
+        · rw [hlen]; wr_omega
+        · simp only [List.flatten_append, List.flatten_singleton, List.length_append]; wr_omega
       -- the credits
       have hAC := alCutCost_le (AlCutArg.mk G N k R (ob'.take c) (ob'.drop c) vb
         (st0.drop Xs.flatten.length) sb (Tk - Xs.length * lpW s))
         [o, nb, xm, zA, obP, c, k, vl, st + Xs.flatten.length, so, h + Xs.length * lpW s]
         hG hN hCnd hCl hNk
       have hpow : ((ob'.take c).length + k + 1) ^ 3 ≤ (2 * s + 1) ^ 3 :=
-        Nat.pow_le_pow_left (by omega) 3
+        Nat.pow_le_pow_left (by wr_omega) 3
       have he : wsFindCost (WsFindArg.mk G N s k a D (starTD.root (lpRoot G.n R) (lpLeaves Xs rem))
           buf ob) [o, nb, s, k, xm, zA, dP, zB, obP, a] +
           alCutCost (AlCutArg.mk G N k R (ob'.take c) (ob'.drop c) vb
@@ -431,7 +431,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
             [o, nb, xm, zA, obP, c, k, vl, st + Xs.flatten.length, so, h + Xs.length * lpW s] +
           (20 * Sl.length + 20) + (70 * Xl.length + 20) + 200 ≤ lpIterCost s k := by
         simp only at hAC
-        omega
+        wr_omega
       have key := lp_credit (lpIterCost s k) (Q'.length + 1 + s * R.card)
         ((F.reverse ++ a :: Q').length + s * (R \ Xl.toFinset ∪ Sl.toFinset).card) _ hmeas he
       clear hAC hpow he hIw hsR' hFl hstore hfl hcount hqcap hqq hR2
@@ -439,7 +439,7 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
       sep_step
       all_goals first
         | exact hS'.1
-        | (push_cast at key ⊢; linarith)
+        | (push_cast at key ⊢; wr_linarith)
   · have hQn : Q = [] := List.length_eq_zero_iff.mp hcond
     subst hQn
     have hend := lpState_end hks hk hunbr hbig hinv
@@ -454,14 +454,14 @@ theorem lpLoop_meets {w : ℕ} {p : Program} {f find cut marks apply : ℕ}
       | exact hinv_1.ob
       | exact hinv_1.vb
       | exact hinv_1.sb
-      | (have := hinv_1.q; simp only [List.length_append, List.length_reverse] at this ⊢; omega)
-      | (have := hinv.count; omega)
-      | omega
+      | (have := hinv_1.q; simp only [List.length_append, List.length_reverse] at this ⊢; wr_omega)
+      | (have := hinv.count; wr_omega)
+      | wr_omega
       | (have h0 : (0 : ℤ) ≤ (lpIterCost s k : ℤ) * ((([] : List ℕ).length : ℤ) +
           (s : ℤ) * (R.card : ℤ)) := by positivity
-         omega)
+         wr_omega)
   all_goals first
-    | (simp only [lpLoopCost, Finset.card_range]; push_cast; omega)
-    | exact ⟨rfl, by simp; omega, by simp; omega, hbuf0, hob0, hvb0, hsb0⟩
+    | (simp only [lpLoopCost, Finset.card_range]; push_cast; wr_omega)
+    | exact ⟨rfl, by simp; wr_omega, by simp; wr_omega, hbuf0, hob0, hvb0, hsb0⟩
 
 end MinorDecomp

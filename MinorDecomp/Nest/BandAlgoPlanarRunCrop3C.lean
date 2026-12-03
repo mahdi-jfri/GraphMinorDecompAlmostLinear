@@ -64,7 +64,7 @@ private lemma lpC3C_free_split (hp a b c : ℕ) :
       Assn.list hp [0, 0, 0, 0, 0, 0] *
       Assn.free (hp + 6) a * Assn.free (hp + 6 + a) b * Assn.free (hp + 6 + a + b) c := by
   have h6 : Assn.list hp [0, 0, 0, 0, 0, 0] = Assn.free hp 6 := rfl
-  rw [h6]; symm; repeat rw [lpCS_fstep (by omega)]
+  rw [h6]; symm; repeat rw [lpCS_fstep (by wr_omega)]
 
 /-! ## 2. Sub-Procedure `lpCropTxAndR0` (3 Calls: `lcPackCropTx` × 2, `cropMapIdxSlice`) -/
 
@@ -200,12 +200,12 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   dsimp only [lpCropTxAndR0Cost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length; set r := I.r; set nGp := I.Gd.length
-  set cr := planarCropDet I with hcr_def
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set Cr0V := (I.C ⟨I.c + 1, hr0⟩).verts with hCr0_def
-  set bGdA := (List.range nGp).map fun j => cr.bRay.getD (I.gpairs.getD j (0, 0)).1 0 with hbA_def
-  set bGdB := (List.range nGp).map fun j => cr.bRay.getD (I.gpairs.getD j (0, 0)).2 0 with hbB_def
+  wr_set E := I.enc.length; wr_set r := I.r; wr_set nGp := I.Gd.length
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set Cr0V := (I.C ⟨I.c + 1, hr0⟩).verts with hCr0_def
+  wr_set bGdA := (List.range nGp).map fun j => cr.bRay.getD (I.gpairs.getD j (0, 0)).1 0 with hbA_def
+  wr_set bGdB := (List.range nGp).map fun j => cr.bRay.getD (I.gpairs.getD j (0, 0)).2 0 with hbB_def
   have hE10 : 10 ≤ E := hb.hE_pos
   have hr_le : 2 * r ≤ E := hb.hr
   have hgp_le : 2 * nGp ≤ E := by dsimp only [nGp]; rw [← rf.hgpairs_len]; exact hb.hgpairs
@@ -219,19 +219,19 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   have hP2 : I.parts.getD 2 [] = (Transaction.mk I.Gd).encode := (lpCO_parts_get I).2.1
   have hCpL : cylPs.length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := lpCS_cyl_len I
   have hCpE_ge : cylPs.length + 2 ≤ (encParts cylPs).length := by
-    have := encParts_length cylPs; omega
+    have := encParts_length cylPs; wr_omega
   have hCR0_v : cylPs.getD (9 + (I.c + 1)) [] = Cr0V := by
     simpa [cylPs, Cr0V] using cylParts_getD_ringVerts I.T I.hR I.arcChoice I.hN I.P ⟨I.c + 1, hr0⟩
   have hps0_le : partStart I.parts 0 + (encParts cylPs).length ≤ E := by
-    have h := partStart_add_le I.parts (i := 0) (by omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
+    have h := partStart_add_le I.parts (i := 0) (by wr_omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
   have hps1_le : partStart I.parts 1 + (Transaction.mk I.L).encode.length ≤ E := by
-    have h := partStart_add_le I.parts (i := 1) (by omega); rw [hP1] at h; dsimp only [E]; rw [hE_enc]; exact h
+    have h := partStart_add_le I.parts (i := 1) (by wr_omega); rw [hP1] at h; dsimp only [E]; rw [hE_enc]; exact h
   have hps2_le : partStart I.parts 2 + (Transaction.mk I.Gd).encode.length ≤ E := by
-    have h := partStart_add_le I.parts (i := 2) (by omega); rw [hP2] at h; dsimp only [E]; rw [hE_enc]; exact h
+    have h := partStart_add_le I.parts (i := 2) (by wr_omega); rw [hP2] at h; dsimp only [E]; rw [hE_enc]; exact h
   have hpsR_le : partStart cylPs (9 + (I.c + 1)) + Cr0V.length ≤ (encParts cylPs).length := by
-    have h := partStart_add_le cylPs (i := 9 + (I.c + 1)) (by omega); rw [hCR0_v] at h; exact h
+    have h := partStart_add_le cylPs (i := 9 + (I.c + 1)) (by wr_omega); rw [hCR0_v] at h; exact h
   have hpsR_succ : partStart cylPs (9 + (I.c + 1) + 1) = partStart cylPs (9 + (I.c + 1)) + Cr0V.length := by
-    have h := partStart_succ cylPs (i := 9 + (I.c + 1)) (by omega); rw [hCR0_v] at h; exact h
+    have h := partStart_succ cylPs (i := 9 + (I.c + 1)) (by wr_omega); rw [hCR0_v] at h; exact h
   have hcr_kV : ascCompactList I.S.graph.n cr.vMask_g = cr.keptV := by
     dsimp only [cr]; delta planarCropDet; dsimp (config := { zeta := false }) only
   have hcr_kE : ascCompactList I.S.graph.m cr.eMask_g = cr.keptE := by
@@ -254,9 +254,9 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   have hGd_ok : ∀ j < nGp, CropPathOk (bGdA.getD j 0) (bGdB.getD j 0) vInv eInv (I.Gd.getD (0 + j) ⟨[], []⟩) := by
     intro j hj
     have hA : bGdA.getD j 0 = cr.bRay.getD (I.gpairs.getD j (0, 0)).1 0 := by
-      rw [List.getD_eq_getElem _ 0 (by omega)]; simp [bGdA]
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)]; simp [bGdA]
     have hB : bGdB.getD j 0 = cr.bRay.getD (I.gpairs.getD j (0, 0)).2 0 := by
-      rw [List.getD_eq_getElem _ 0 (by omega)]; simp [bGdB]
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)]; simp [bGdB]
     rw [Nat.zero_add, hA, hB]; exact rf.hGd_cropOk vInv eInv hvL heL j hj
   have hr0_eq := lpC3C_r0Verts_eq I rf hr0 vInv hvL hvOk
   have hr0_lt : ∀ v ∈ (Cr0V.drop 0).take Cr0V.length, v < vInv.length := fun v hv => by
@@ -264,14 +264,14 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   have hsp : lpCropTxAndR0Space I hr0 =
       6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length + Cr0V.length := rfl
   have hhpW : hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length + Cr0V.length < 2 ^ w := by
-    rw [hsp] at hhpFit; omega
+    rw [hsp] at hhpFit; wr_omega
   have hP_fit : hp_1 + 6 + (lcCropTxDet I.L 0 r cr.bX0 cr.bY0 vInv eInv).encode.length < 2 ^ w := by
-    rw [hP_eq]; omega
+    rw [hP_eq]; wr_omega
   have hGd_fit : hp_1 + 6 + cr.P_crop.encode.length +
       (lcCropTxDet I.Gd 0 nGp bGdA bGdB vInv eInv).encode.length < 2 ^ w := by
-    rw [hGd_eq]; omega
-  have hd9' : d27[9]'(by omega) = pVI0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd9
-  have hd10' : d27[10]'(by omega) = pEI0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd10
+    rw [hGd_eq]; wr_omega
+  have hd9' : d27[9]'(by wr_omega) = pVI0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd9
+  have hd10' : d27[10]'(by wr_omega) = pEI0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd10
   -- Freeze heavy terms
   dsimp only [lpCropOrientDesc]
   rw [← hcr_def, ← hCr0_def] at hr0_eq
@@ -285,13 +285,13 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
       Assn.free (hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length) Cr0V.length by
     rw [hsp]; exact lpC3C_free_split hp_1 _ _ _)
   -- Read offsets from `I.enc`, `pOD`, `pCD`
-  sep_step; have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by omega) rfl _)
+  sep_step; have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by wr_omega) rfl _)
   subst ha0'; clear ha0
   sep_step; subst hpCyl
-  sep_step; have ha1' : a1 = partStart I.parts 1 := ha1.trans (lpCO_enc_part_get I.parts (i := 1) (by omega) rfl _)
+  sep_step; have ha1' : a1 = partStart I.parts 1 := ha1.trans (lpCO_enc_part_get I.parts (i := 1) (by wr_omega) rfl _)
   subst ha1'; clear ha1
   sep_step; subst hpL
-  sep_step; have ha2' : a2 = partStart I.parts 2 := ha2.trans (lpCO_enc_part_get I.parts (i := 2) (by omega) rfl _)
+  sep_step; have ha2' : a2 = partStart I.parts 2 := ha2.trans (lpCO_enc_part_get I.parts (i := 2) (by wr_omega) rfl _)
   subst ha2'; clear ha2
   sep_step; subst hpGd
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpBX0; subst hpBX0
@@ -308,7 +308,7 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
       Assn.list (inPtr + partStart I.parts 1) (Transaction.mk I.L).encode *
       Assn.list (inPtr + partStart I.parts 1 + (Transaction.mk I.L).encode.length)
         (I.enc.drop (partStart I.parts 1 + (Transaction.mk I.L).encode.length)) by
-    simpa only [hE_enc, hP1] using lp_encParts_focus inPtr I.parts (i := 1) (by omega))
+    simpa only [hE_enc, hP1] using lp_encParts_focus inPtr I.parts (i := 1) (by wr_omega))
   sep_apply (show Assn.free (hp_1 + 6) cr.P_crop.encode.length =
       Assn.free (hp_1 + 6) (lcCropTxDet I.L 0 r cr.bX0 cr.bY0 vInv eInv).encode.length by rw [hP_eq])
   sep_step from (⟨I.L, 0, r, cr.bX0, cr.bY0, vInv, eInv⟩ : PackCropTxInput)
@@ -318,16 +318,16 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
       Assn.list (inPtr + partStart I.parts 1 + (Transaction.mk I.L).encode.length)
         (I.enc.drop (partStart I.parts 1 + (Transaction.mk I.L).encode.length)) =
       Assn.list inPtr I.enc by
-    simpa only [hE_enc, hP1] using (lp_encParts_focus inPtr I.parts (i := 1) (by omega)).symm)
+    simpa only [hE_enc, hP1] using (lp_encParts_focus inPtr I.parts (i := 1) (by wr_omega)).symm)
   -- Call 2: `Gd_crop` (focus part 2 of `I.enc`)
-  sep_step; have hpGd_eq : pGdcrop = hp_1 + 6 + cr.P_crop.encode.length := by rw [hP_eq] at hpLen; omega
+  sep_step; have hpGd_eq : pGdcrop = hp_1 + 6 + cr.P_crop.encode.length := by rw [hP_eq] at hpLen; wr_omega
   subst hpGd_eq; clear hpGdcrop
   sep_apply (show Assn.list inPtr I.enc =
       Assn.list inPtr (I.enc.take (partStart I.parts 2)) *
       Assn.list (inPtr + partStart I.parts 2) (Transaction.mk I.Gd).encode *
       Assn.list (inPtr + partStart I.parts 2 + (Transaction.mk I.Gd).encode.length)
         (I.enc.drop (partStart I.parts 2 + (Transaction.mk I.Gd).encode.length)) by
-    simpa only [hE_enc, hP2] using lp_encParts_focus inPtr I.parts (i := 2) (by omega))
+    simpa only [hE_enc, hP2] using lp_encParts_focus inPtr I.parts (i := 2) (by wr_omega))
   sep_apply (show Assn.free (hp_1 + 6 + cr.P_crop.encode.length) cr.Gd_crop.encode.length =
       Assn.free (hp_1 + 6 + cr.P_crop.encode.length)
         (lcCropTxDet I.Gd 0 nGp bGdA bGdB vInv eInv).encode.length by rw [hGd_eq])
@@ -338,54 +338,54 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
       Assn.list (inPtr + partStart I.parts 2 + (Transaction.mk I.Gd).encode.length)
         (I.enc.drop (partStart I.parts 2 + (Transaction.mk I.Gd).encode.length)) =
       Assn.list inPtr I.enc by
-    simpa only [hE_enc, hP2] using (lp_encParts_focus inPtr I.parts (i := 2) (by omega)).symm)
+    simpa only [hE_enc, hP2] using (lp_encParts_focus inPtr I.parts (i := 2) (by wr_omega)).symm)
   -- Call 3: `r0Verts` (focus part 0 -> `9 + (c + 1)`)
   sep_step; have hpR0_eq : pR0 = hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length := by
-    rw [hP_eq] at hpLen; rw [hGd_eq] at hgdLen; omega
+    rw [hP_eq] at hpLen; rw [hGd_eq] at hgdLen; wr_omega
   subst hpR0_eq; clear hpR0
-  set pCyl0 := inPtr + partStart I.parts 0
+  wr_set pCyl0 := inPtr + partStart I.parts 0
   sep_apply (show Assn.list inPtr I.enc =
       Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl0 (encParts cylPs) *
       Assn.list (pCyl0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) by
-    simpa only [hE_enc, hP0, pCyl0] using lp_encParts_focus inPtr I.parts (i := 0) (by omega))
+    simpa only [hE_enc, hP0, pCyl0] using lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega))
   sep_step
-  have hidx_eq : idx = 9 + (I.c + 1) := by omega
+  have hidx_eq : idx = 9 + (I.c + 1) := by wr_omega
   subst hidx_eq; clear hidx
   sep_step
   have haR0' : aR0 = partStart cylPs (9 + (I.c + 1)) :=
-    haR0.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1)) (by omega) (by omega) _)
+    haR0.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1)) (by wr_omega) (by wr_omega) _)
   subst haR0'; clear haR0
   sep_step
   have haR0N' : aR0N = partStart cylPs (9 + (I.c + 1) + 1) :=
-    haR0N.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1) + 1) (by omega) (by omega) _)
+    haR0N.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1) + 1) (by wr_omega) (by wr_omega) _)
   subst haR0N'; clear haR0N
   sep_step; subst hpCr0V
   sep_step
-  have hr0L' : r0Len = Cr0V.length := by omega
+  have hr0L' : r0Len = Cr0V.length := by wr_omega
   subst hr0L'; clear hr0Len
-  set sR := partStart cylPs (9 + (I.c + 1))
+  wr_set sR := partStart cylPs (9 + (I.c + 1))
   sep_apply (show Assn.list pCyl0 (encParts cylPs) =
       Assn.list pCyl0 ((encParts cylPs).take sR) *
       Assn.list (pCyl0 + sR) Cr0V *
       Assn.list (pCyl0 + sR + Cr0V.length) ((encParts cylPs).drop (sR + Cr0V.length)) by
-    simpa only [hCR0_v, sR] using lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by omega))
+    simpa only [hCR0_v, sR] using lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by wr_omega))
   sep_step from (⟨Cr0V, 0, Cr0V.length, vInv⟩ : MapIdxSliceInput)
   rw [hr0_eq]
   sep_apply (show Assn.list pCyl0 ((encParts cylPs).take sR) *
       Assn.list (pCyl0 + sR) Cr0V *
       Assn.list (pCyl0 + sR + Cr0V.length) ((encParts cylPs).drop (sR + Cr0V.length)) =
       Assn.list pCyl0 (encParts cylPs) by
-    simpa only [hCR0_v, sR] using (lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by omega)).symm)
+    simpa only [hCR0_v, sR] using (lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by wr_omega)).symm)
   sep_apply (show Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl0 (encParts cylPs) *
       Assn.list (pCyl0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) =
       Assn.list inPtr I.enc by
-    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by omega)).symm)
+    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega)).symm)
   sep_step
-  have hret_eq : retCur = hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length + Cr0V.length := by omega
+  have hret_eq : retCur = hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length + Cr0V.length := by wr_omega
   subst hret_eq; clear hretCur
   -- Store 6 descriptor words at `hp_1 + 0..5`
   have hpLen' : pLen = cr.P_crop.encode.length := by rw [hP_eq] at hpLen; exact hpLen
@@ -398,9 +398,9 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Block witness
-  set pPc := hp_1 + 6
-  set pGc := pPc + cr.P_crop.encode.length
-  set pR0 := pGc + cr.Gd_crop.encode.length
+  wr_set pPc := hp_1 + 6
+  wr_set pGc := pPc + cr.P_crop.encode.length
+  wr_set pR0 := pGc + cr.Gd_crop.encode.length
   have hT_blk : Assn.list hp_1 [pPc, pGc, pR0, cr.P_crop.encode.length, cr.Gd_crop.encode.length,
         Cr0V.length] *
       Assn.list pPc cr.P_crop.encode * Assn.list pGc cr.Gd_crop.encode *
@@ -415,7 +415,7 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
     have b3 : Assn.list pR0 (Cr0V.map fun v => cr.vInv.getD v 0) ≤ Assn.block pR0 Cr0V.length :=
       Assn.list_le_block (by simp)
     rw [hsp]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' b0 b1 (by omega)) b2 (by omega)) b3 (by omega)
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' b0 b1 (by wr_omega)) b2 (by wr_omega)) b3 (by wr_omega)
   refine SE.ret (v := hp_1 + 6 + cr.P_crop.encode.length + cr.Gd_crop.encode.length + Cr0V.length)
     (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropTxAndR0Spec]
@@ -426,6 +426,6 @@ public theorem lpCropTxAndR0_meets {w : ℕ} {prog : Program} {fn packTxP mapSli
   sep_entail
   all_goals
     try dsimp only [lcPackCropTxCost, cropMapIdxSliceCost]
-    try omega
+    try wr_omega
 
 end MinorDecomp

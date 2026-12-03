@@ -30,7 +30,7 @@ theorem grow_bucket_component {J : Graph} {P : Finset ℕ} {L : List ℕ}
   have hVP : ∀ u < J.n, L.getD u 0 = c → u ∉ P := by
     intro u hu huL huP
     have hbad := hmark u hu huP
-    omega
+    wr_omega
   refine ⟨v, ⟨hv, hvP⟩, ?_, ?_⟩
   · ext u
     rw [List.mem_toFinset, mem_pieceVerts_iff _ _ _ hc, Graph.mem_compOff_iff]
@@ -86,14 +86,14 @@ theorem grow_bucket_size {J : Graph} {P : Finset ℕ} {L : List ℕ} {N : ℕ �
     (hboundary : ∀ v (hv : v < J.n ∧ v ∉ P), (J.openNbr (J.compOff P v hv)).card ≤ 6 * R) :
     ((List.range count).map fun c => (bucketPieceGraph J L N count c).size).sum ≤
       (6 * R + 1) * J.size := by
-  apply sum_piece_sizes_le h (by omega)
+  apply sum_piece_sizes_le h (by wr_omega)
   intro c hc
   obtain ⟨v, hv, _, hn⟩ := grow_bucket_component hJ h hc
   have hl : (N c).toFinset.card = (N c).length :=
     List.toFinset_card_of_nodup (h.2.2.2.2.2.2.2 c hc).1
   have hb := hboundary v hv
   rw [← hn, hl] at hb
-  omega
+  wr_omega
 
 /-- In Lemma 5.2 the sum of private orders and original edge counts
 of the child calls is bounded by the corresponding sum for the parent.
@@ -205,7 +205,7 @@ theorem grow_bucket_hasMinor {J : Graph} {P : Finset ℕ} {L : List ℕ}
     have hlabel := h.2.2.1 x hxlt hxP
     have hlabel' := ((mem_pieceVerts_iff L J.n count hc).mp hy).2
     have hcJ := h.2.1
-    omega
+    wr_omega
   let M : MinorModel := ⟨V.map (fun v => [v]), E⟩
   have hGn : G.n = V.length := rfl
   have hGm : G.m = E.length := by simp [G, Graph.m, bucketPieceGraph, E]

@@ -93,7 +93,7 @@ theorem intLo_eq_m_iff {m : ℕ} {l : List ℕ} (hlt : ∀ x ∈ l, x < m) :
   | nil => simp [intLo]
   | cons a as =>
     have ha : a < m := hlt a (List.mem_cons_self ..)
-    simp [intLo]; omega
+    simp [intLo]; wr_omega
 
 theorem intHi_eq_m_iff {m : ℕ} {l : List ℕ} (hlt : ∀ x ∈ l, x < m) :
     intHi m l = m ↔ l = [] := by
@@ -104,7 +104,7 @@ theorem intHi_eq_m_iff {m : ℕ} {l : List ℕ} (hlt : ∀ x ∈ l, x < m) :
     have hlast_lt : (a :: as).getLast hne < m := hlt _ (List.getLast_mem hne)
     simp only [intHi, List.getLast?_eq_some_getLast hne, Option.getD_some]
     constructor
-    · intro h; omega
+    · intro h; wr_omega
     · intro h; exact nomatch h
 
 theorem intLo_lt_iff {m : ℕ} {l : List ℕ} (hlt : ∀ x ∈ l, x < m) :
@@ -158,10 +158,10 @@ def StackRep (m : ℕ) (S : List MPair) (lLo lHi rLo rHi : List ℕ) : Prop :=
 theorem StackRep.top_eq {m : ℕ} {P : MPair} {rest : List MPair} {lLo lHi rLo rHi : List ℕ}
     (h : StackRep m (P :: rest) lLo lHi rLo rHi) :
     rest.length < m ∧
-    lLo[rest.length]'(by have := h.1; have := h.2.2.2.2.1; simp at this; omega) = intLo m P.L ∧
-    lHi[rest.length]'(by have := h.2.1; have := h.2.2.2.2.1; simp at this; omega) = intHi m P.L ∧
-    rLo[rest.length]'(by have := h.2.2.1; have := h.2.2.2.2.1; simp at this; omega) = intLo m P.R ∧
-    rHi[rest.length]'(by have := h.2.2.2.1; have := h.2.2.2.2.1; simp at this; omega) = intHi m P.R := by
+    lLo[rest.length]'(by have := h.1; have := h.2.2.2.2.1; simp at this; wr_omega) = intLo m P.L ∧
+    lHi[rest.length]'(by have := h.2.1; have := h.2.2.2.2.1; simp at this; wr_omega) = intHi m P.L ∧
+    rLo[rest.length]'(by have := h.2.2.1; have := h.2.2.2.2.1; simp at this; wr_omega) = intLo m P.R ∧
+    rHi[rest.length]'(by have := h.2.2.2.1; have := h.2.2.2.2.1; simp at this; wr_omega) = intHi m P.R := by
   have hle := h.2.2.2.2.1
   simp only [List.length_cons] at hle
   have hlt : rest.length < (P :: rest).length := by simp
@@ -169,7 +169,7 @@ theorem StackRep.top_eq {m : ℕ} {P : MPair} {rest : List MPair} {lLo lHi rLo r
   have hrev : (P :: rest).reverse[rest.length]'(by simp) = P := by
     simp [List.reverse_cons, List.getElem_append_right]
   rw [hrev] at hspec
-  refine ⟨by omega, ?_, ?_, ?_, ?_⟩
+  refine ⟨by wr_omega, ?_, ?_, ?_, ?_⟩
   · rw [← List.getD_eq_getElem _ 0]; exact hspec.1
   · rw [← List.getD_eq_getElem _ 0]; exact hspec.2.1
   · rw [← List.getD_eq_getElem _ 0]; exact hspec.2.2.1
@@ -180,9 +180,9 @@ theorem StackRep.pop {m : ℕ} {P : MPair} {rest : List MPair} {lLo lHi rLo rHi 
     StackRep m rest lLo lHi rLo rHi := by
   have hle := h.2.2.2.2.1
   simp only [List.length_cons] at hle
-  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, by omega, fun i hi => ?_⟩
-  have hspec := h.2.2.2.2.2 i (by simp; omega)
-  have hrev : (P :: rest).reverse[i]'(by simp; omega) = rest.reverse[i]'(by simpa using hi) := by
+  refine ⟨h.1, h.2.1, h.2.2.1, h.2.2.2.1, by wr_omega, fun i hi => ?_⟩
+  have hspec := h.2.2.2.2.2 i (by simp; wr_omega)
+  have hrev : (P :: rest).reverse[i]'(by simp; wr_omega) = rest.reverse[i]'(by simpa using hi) := by
     simp only [List.reverse_cons]
     rw [List.getElem_append_left (by simpa using hi)]
   simpa only [hrev] using hspec
@@ -193,48 +193,48 @@ theorem StackRep.push {m : ℕ} {P : MPair} {rest : List MPair} {lLo lHi rLo rHi
       (lLo.set rest.length (intLo m P.L)) (lHi.set rest.length (intHi m P.L))
       (rLo.set rest.length (intLo m P.R)) (rHi.set rest.length (intHi m P.R)) := by
   refine ⟨by simp [h.1], by simp [h.2.1], by simp [h.2.2.1], by simp [h.2.2.2.1],
-    by simp; omega, fun i hi => ?_⟩
+    by simp; wr_omega, fun i hi => ?_⟩
   simp only [List.length_cons] at hi
   rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlti | rfl
-  · have hrev : (P :: rest).reverse[i]'(by simp; omega) = rest.reverse[i]'(by simpa using hlti) := by
+  · have hrev : (P :: rest).reverse[i]'(by simp; wr_omega) = rest.reverse[i]'(by simpa using hlti) := by
       simp only [List.reverse_cons]
       rw [List.getElem_append_left (by simpa using hlti)]
     have hspec := h.2.2.2.2.2 i hlti
-    have hne : rest.length ≠ i := by omega
+    have hne : rest.length ≠ i := by wr_omega
     simp only [hrev]
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [h.1]; omega), List.getElem_set_ne hne,
+    · rw [List.getD_eq_getElem _ _ (by simp [h.1]; wr_omega), List.getElem_set_ne hne,
         ← List.getD_eq_getElem _ 0]; exact hspec.1
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.1]; omega), List.getElem_set_ne hne,
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.1]; wr_omega), List.getElem_set_ne hne,
         ← List.getD_eq_getElem _ 0]; exact hspec.2.1
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.1]; omega), List.getElem_set_ne hne,
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.1]; wr_omega), List.getElem_set_ne hne,
         ← List.getD_eq_getElem _ 0]; exact hspec.2.2.1
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.2.1]; omega), List.getElem_set_ne hne,
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.2.1]; wr_omega), List.getElem_set_ne hne,
         ← List.getD_eq_getElem _ 0]; exact hspec.2.2.2
   · have hrev : (P :: rest).reverse[rest.length]'(by simp) = P := by
       simp [List.reverse_cons, List.getElem_append_right]
     simp only [hrev]
     refine ⟨?_, ?_, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [h.1]; omega), List.getElem_set_self]
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.1]; omega), List.getElem_set_self]
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.1]; omega), List.getElem_set_self]
-    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.2.1]; omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ _ (by simp [h.1]; wr_omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.1]; wr_omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.1]; wr_omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ _ (by simp [h.2.2.2.1]; wr_omega), List.getElem_set_self]
 
 theorem StackRep.bottom_of_append {m : ℕ} {Scur Sanc : List MPair} {lLo lHi rLo rHi : List ℕ}
     (h : StackRep m (Scur ++ Sanc) lLo lHi rLo rHi) (hne : Scur ≠ []) :
     Sanc.length < m ∧
     lLo[Sanc.length]'(by
         have h1 := h.1; have h2 := h.2.2.2.2.1; rw [List.length_append] at h2
-        have h3 := List.length_pos_of_ne_nil hne; omega) =
+        have h3 := List.length_pos_of_ne_nil hne; wr_omega) =
       intLo m (Scur.getLast hne).L ∧
     rLo[Sanc.length]'(by
         have h1 := h.2.2.1; have h2 := h.2.2.2.2.1; rw [List.length_append] at h2
-        have h3 := List.length_pos_of_ne_nil hne; omega) =
+        have h3 := List.length_pos_of_ne_nil hne; wr_omega) =
       intLo m (Scur.getLast hne).R := by
   have hpos : 0 < Scur.length := List.length_pos_of_ne_nil hne
   have hle := h.2.2.2.2.1
   rw [List.length_append] at hle
-  have hlt : Sanc.length < (Scur ++ Sanc).length := by rw [List.length_append]; omega
+  have hlt : Sanc.length < (Scur ++ Sanc).length := by rw [List.length_append]; wr_omega
   have hspec := h.2.2.2.2.2 Sanc.length hlt
   have hrev : (Scur ++ Sanc).reverse[Sanc.length]'(by simpa using hlt) = Scur.getLast hne := by
     simp only [List.reverse_append]
@@ -242,7 +242,7 @@ theorem StackRep.bottom_of_append {m : ℕ} {Scur Sanc : List MPair} {lLo lHi rL
     simp only [List.length_reverse, Nat.sub_self, List.getElem_reverse]
     simp [List.getLast_eq_getElem hne]
   rw [hrev] at hspec
-  refine ⟨by omega, ?_, ?_⟩
+  refine ⟨by wr_omega, ?_, ?_⟩
   · rw [← List.getD_eq_getElem _ 0]; exact hspec.1
   · rw [← List.getD_eq_getElem _ 0]; exact hspec.2.2.1
 
@@ -259,13 +259,13 @@ theorem stack_length_le_of_nodup {m : ℕ} {S : List MPair}
       simp only [List.length_cons, stackEdges, List.flatMap_cons, List.length_append]
       have hP : 1 ≤ P.edges.length := by
         rcases hne P (List.mem_cons_self ..) with hL | hR
-        · have := List.length_pos_of_ne_nil hL; simp [MPair.edges]; omega
-        · have := List.length_pos_of_ne_nil hR; simp [MPair.edges]; omega
+        · have := List.length_pos_of_ne_nil hL; simp [MPair.edges]; wr_omega
+        · have := List.length_pos_of_ne_nil hR; simp [MPair.edges]; wr_omega
       have hih := ih (fun Q hQ => hne Q (List.mem_cons_of_mem _ hQ))
         (List.nodup_append.mp hnd).2.1
         (fun x hx => hlt x (by simp [stackEdges] at hx ⊢; exact Or.inr hx))
       simp only [stackEdges] at hih
-      omega
+      wr_omega
   · have hcard : (stackEdges S).toFinset.card ≤ (Finset.range m).card :=
       Finset.card_le_card fun x hx => Finset.mem_range.mpr (hlt x (List.mem_toFinset.mp hx))
     rwa [List.toFinset_card_of_nodup hnd, Finset.card_range] at hcard
@@ -329,7 +329,7 @@ theorem hasAboveProc_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_run
       have hab : intervalHasAbove D l bound = true :=
         (intervalHasAbove_iff_getLast hsort bound).mpr (by
-          rw [List.getLast?_eq_some_getLast hne]; omega)
+          rw [List.getLast?_eq_some_getLast hne]; wr_omega)
       simp [hab]
     · sep_run
       have hab : intervalHasAbove D l bound = false := by
@@ -337,11 +337,11 @@ theorem hasAboveProc_meets {w : ℕ} {p : Program} {f : ℕ}
         · rfl
         · exfalso
           have hgt := (intervalHasAbove_iff_getLast hsort bound).mp h
-          rw [List.getLast?_eq_some_getLast hne] at hgt; omega
+          rw [List.getLast?_eq_some_getLast hne] at hgt; wr_omega
       simp [hab]
   · have hnil : l = [] := by
       by_contra hne
-      exact absurd ((intLo_lt_iff hlt).mpr hne) (by omega)
+      exact absurd ((intLo_lt_iff hlt).mpr hne) (by wr_omega)
     sep_run
     subst hnil; rfl
 
@@ -379,7 +379,7 @@ theorem intervalHasAtLeast_iff_getLast {G : Graph} {D : DfsForest G} {l : List �
             rcases List.mem_cons.mp hb with rfl | hb'
             · exact ha _ (List.getLast_mem (List.cons_ne_nil c cs))
             · exact ih htail hb' (List.cons_ne_nil c cs)
-      omega
+      wr_omega
     · intro hge; exact ⟨hi, hi_mem, decide_eq_true hge⟩
 
 wram_def hasAtLeastProc (ht, edst, lo, hi, h, m) {
@@ -430,7 +430,7 @@ theorem hasAtLeastProc_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_run
       have hab : intervalHasAtLeast D l h = true :=
         (intervalHasAtLeast_iff_getLast hsort h).mpr (by
-          rw [List.getLast?_eq_some_getLast hne]; omega)
+          rw [List.getLast?_eq_some_getLast hne]; wr_omega)
       simp [hab]
     · sep_run
       have hab : intervalHasAtLeast D l h = false := by
@@ -438,11 +438,11 @@ theorem hasAtLeastProc_meets {w : ℕ} {p : Program} {f : ℕ}
         · rfl
         · exfalso
           have hge := (intervalHasAtLeast_iff_getLast hsort h).mp hb
-          rw [List.getLast?_eq_some_getLast hne] at hge; omega
+          rw [List.getLast?_eq_some_getLast hne] at hge; wr_omega
       simp [hab]
   · have hnil : l = [] := by
       by_contra hne
-      exact absurd ((intLo_lt_iff hlt).mpr hne) (by omega)
+      exact absurd ((intLo_lt_iff hlt).mpr hne) (by wr_omega)
     sep_run
     subst hnil; rfl
 
@@ -491,7 +491,7 @@ theorem linkIntervalsProc_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_run
     apply List.ext_getElem (by simp [hbuf])
     intro i hi _; simp at hi
-    rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+    rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
   · have hne1 : l_lo ≠ [] := fun h => hcond ((intLo_eq_m_iff hlt1).mpr h)
     have hqhi_lt : intHi m l_lo < m := (intHi_lt_iff hlt1).mpr hne1
     sep_step -- if pLo == m
@@ -502,7 +502,7 @@ theorem linkIntervalsProc_meets {w : ℕ} {p : Program} {f : ℕ}
       · simp [linkIntervals]
       · apply List.ext_getElem (by simp [hbuf])
         intro i hi _; simp at hi
-        rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+        rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
     · have hne2 : l_hi ≠ [] := fun h => hcond_1 ((intLo_eq_m_iff hlt2).mpr h)
       have hplo_lt : intLo m l_hi < m := (intLo_lt_iff hlt2).mpr hne2
       obtain ⟨b, bs, hhi_eq⟩ := List.exists_cons_of_ne_nil hne2
@@ -518,7 +518,7 @@ theorem linkIntervalsProc_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [hqlo_lt, hplo_lt, ↓reduceIte]
         apply List.ext_getElem (by simp [hbuf])
         intro i hi _; simp at hi
-        rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+        rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
 
 /-! ## 3. `trimIntervalProc` -/
 
@@ -554,7 +554,7 @@ theorem filter_dropLast_of_ge {G : Graph} {D : DfsForest G} {h : ℕ} {l : List 
   conv_rhs => rw [← List.dropLast_append_getLast hne]
   rw [List.filter_append]
   have hnil : [l.getLast hne].filter (fun b => decide (retH D b < h)) = [] := by
-    simp only [List.filter_cons, List.filter_nil, decide_eq_false (show ¬ retH D (l.getLast hne) < h by omega)]
+    simp only [List.filter_cons, List.filter_nil, decide_eq_false (show ¬ retH D (l.getLast hne) < h by wr_omega)]
     rfl
   rw [hnil, List.append_nil]
 
@@ -575,7 +575,7 @@ theorem filter_eq_self_of_last_lt {G : Graph} {D : DfsForest G} {h : ℕ} {l : L
         rcases List.mem_cons.mp hb with rfl | hb'
         · exact ha _ (List.getLast_mem (List.cons_ne_nil c cs))
         · exact ih htail (List.cons_ne_nil c cs) hb'
-  exact decide_eq_true (by omega)
+  exact decide_eq_true (by wr_omega)
 
 theorem sortedByH_dropLast {G : Graph} {D : DfsForest G} {l : List ℕ}
     (hs : SortedByH D l) : SortedByH D l.dropLast :=
@@ -644,9 +644,9 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((trimIntervalSpec w).withCost fun x _ =>
       60 * (x.2.2.2.1.length - (x.2.2.2.1.filter fun b => decide (retH x.2.1 b < x.2.2.2.2)).length) + 60) := by
   sep_enter ⟨G, D, F, l, h⟩ with hG hsort hch hlt hfit
-  set l' := l.filter fun b => decide (retH D b < h)
+  wr_set l' := l.filter fun b => decide (retH D b < h)
   sep_step -- go := 1
-  set st0 : TrimIntState := ⟨l, 1, 0, 0⟩
+  wr_set st0 : TrimIntState := ⟨l, 1, 0, 0⟩
   have hinv0 : TrimIntInv D F h l' st0 := ⟨hsort, hch, hlt, rfl, Or.inr rfl, fun h0 => by cases h0⟩
   have hfold0 :
       Assn.list ht (heightList D) * Assn.list edst (edgeDstList D) * Assn.list ref (refList G.m F) =
@@ -677,19 +677,19 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [hhd_1]; simp [heightList, hd_val, hhi_eq, retH]
       have hhd_lt : hd_1 < G.n := by rw [hhd_val]; exact retH_lt_n hG D (hinv.lt _ (List.getLast_mem hne))
       sep_step -- if hd + 1 > h
-      · have hge : h ≤ retH D (st.cur.getLast hne) := by omega
+      · have hge : h ≤ retH D (st.cur.getLast hne) := by wr_omega
         have hfilt' : st.cur.dropLast.filter (fun b => decide (retH D b < h)) = l' :=
           (filter_dropLast_of_ge hne hge).trans hinv.filt
         have hlen_lt : l'.length < st.cur.length := by
           have h1 : l'.length ≤ st.cur.dropLast.length := by
             rw [← hfilt']; exact List.length_filter_le _ _
           have hpos : 0 < st.cur.length := List.length_pos_of_ne_nil hne
-          rw [List.length_dropLast] at h1; omega
+          rw [List.length_dropLast] at h1; wr_omega
         have href_step : (refList G.m F)[intHi G.m st.cur]'(by rw [length_refList]; exact hcond_1) =
             intHi G.m st.cur.dropLast := by
           rw [refList_getElem F hcond_1]
           exact ref_intHi_dropLast hne hinv.chain hinv.lt
-        set st' : TrimIntState := ⟨st.cur.dropLast, 1, d, hd_1⟩
+        wr_set st' : TrimIntState := ⟨st.cur.dropLast, 1, d, hd_1⟩
         have hinv' : TrimIntInv D F h l' st' :=
           ⟨sortedByH_dropLast hinv.sort, isChain_of_prefix (List.dropLast_prefix st.cur) hinv.chain,
             fun x hx => hinv.lt x ((List.dropLast_prefix st.cur).subset hx),
@@ -701,12 +701,12 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_apply hfold'
         sep_step -- skip
         · simp only [st', hgo1, ↓reduceIte, List.length_dropLast]
-          have := List.length_pos_of_ne_nil hne; omega
+          have := List.length_pos_of_ne_nil hne; wr_omega
         · simp only [st', hgo1, ↓reduceIte, List.length_dropLast]
-          have := List.length_pos_of_ne_nil hne; omega
-      · have hlt_h : retH D (st.cur.getLast hne) < h := by omega
+          have := List.length_pos_of_ne_nil hne; wr_omega
+      · have hlt_h : retH D (st.cur.getLast hne) < h := by wr_omega
         have hcur_eq : st.cur = l' := (filter_eq_self_of_last_lt hinv.sort hne hlt_h).symm.trans hinv.filt
-        set st' : TrimIntState := ⟨st.cur, 0, d, hd_1⟩
+        wr_set st' : TrimIntState := ⟨st.cur, 0, d, hd_1⟩
         have hinv' : TrimIntInv D F h l' st' :=
           ⟨hinv.sort, hinv.chain, hinv.lt, hinv.filt, Or.inl rfl, fun _ => hcur_eq⟩
         have hfold' :
@@ -715,13 +715,13 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step -- go := 0
         sep_apply hfold'
         sep_step -- skip
-        · simp [st', hgo1]; omega
+        · simp [st', hgo1]; wr_omega
         · simp [st', hgo1]
     · have hcur_nil : st.cur = [] := by
         by_contra hne
-        exact absurd ((intHi_lt_iff hinv.lt).mpr hne) (by omega)
+        exact absurd ((intHi_lt_iff hinv.lt).mpr hne) (by wr_omega)
       have hcur_eq : st.cur = l' := by rw [← hinv.filt, hcur_nil]; rfl
-      set st' : TrimIntState := ⟨st.cur, 0, st.d, st.hd⟩
+      wr_set st' : TrimIntState := ⟨st.cur, 0, st.d, st.hd⟩
       have hinv' : TrimIntInv D F h l' st' :=
         ⟨hinv.sort, hinv.chain, hinv.lt, hinv.filt, Or.inl rfl, fun _ => hcur_eq⟩
       have hfold' :
@@ -730,7 +730,7 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- go := 0
       sep_apply hfold'
       sep_step -- skip
-      · simp [st', hgo1]; omega
+      · simp [st', hgo1]; wr_omega
       · simp [st', hgo1]
   · have hcur_eq : st.cur = l' := hinv.done hcond
     have hunf : trimIntMem ht edst ref D F st =
@@ -738,7 +738,7 @@ theorem trimIntervalProc_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_apply hunf
     rw [hcur_eq]
     sep_run
-  · simp [st0]; omega
+  · simp [st0]; wr_omega
 
 /-! ## 4. `trimStackProc` -/
 
@@ -752,8 +752,8 @@ theorem trimStack_lengths_le {G : Graph} (D : DfsForest G) (h : ℕ) :
     split_ifs with hnot
     · exact ⟨le_rfl, le_rfl⟩
     · simp only [trimPair]
-      set L' := P.L.filter fun b => decide (retH D b < h)
-      set R' := P.R.filter fun b => decide (retH D b < h)
+      wr_set L' := P.L.filter fun b => decide (retH D b < h)
+      wr_set R' := P.R.filter fun b => decide (retH D b < h)
       have hLle : L'.length ≤ P.L.length := List.length_filter_le _ _
       have hRle : R'.length ≤ P.R.length := List.length_filter_le _ _
       cases hL : L' with
@@ -761,29 +761,29 @@ theorem trimStack_lengths_le {G : Graph} (D : DfsForest G) (h : ℕ) :
         cases hR : R' with
         | nil =>
           dsimp only
-          set F' := match P.L, P.R with | a :: _, b :: _ => F.link a b true | _, _ => F
+          wr_set F' := match P.L, P.R with | a :: _, b :: _ => F.link a b true | _, _ => F
           have ⟨h1, h2⟩ := trimStack_lengths_le D h F' rest
           change (trimStack D h F' rest).2.length ≤ (P :: rest).length ∧
             (stackEdges (trimStack D h F' rest).2).length ≤ (stackEdges (P :: rest)).length
           simp only [List.length_cons, stackEdges, List.flatMap_cons, List.length_append] at h2 ⊢
-          exact ⟨by omega, by omega⟩
+          exact ⟨by wr_omega, by wr_omega⟩
         | cons r rs =>
           dsimp only
           simp only [List.length_cons, stackEdges, List.flatMap_cons, MPair.edges, List.length_append,
             List.length_nil, Nat.zero_add]
-          rw [hR] at hRle; simp only [List.length_cons] at hRle; omega
+          rw [hR] at hRle; simp only [List.length_cons] at hRle; wr_omega
       | cons l ls =>
         cases hR : R' with
         | nil =>
           dsimp only
           simp only [List.length_cons, stackEdges, List.flatMap_cons, MPair.edges, List.length_append,
             List.length_nil, Nat.add_zero]
-          rw [hL] at hLle; simp only [List.length_cons] at hLle; omega
+          rw [hL] at hLle; simp only [List.length_cons] at hLle; wr_omega
         | cons r rs =>
           dsimp only
           simp only [List.length_cons, stackEdges, List.flatMap_cons, MPair.edges, List.length_append]
           rw [hL] at hLle; rw [hR] at hRle
-          simp only [List.length_cons] at hLle hRle; omega
+          simp only [List.length_cons] at hLle hRle; wr_omega
 
 private theorem head_eq_of_filter_ne_nil {G : Graph} {D : DfsForest G} {h : ℕ} {l : List ℕ}
     (hs : SortedByH D l) (hne : l.filter (fun b => decide (retH D b < h)) ≠ []) :
@@ -954,7 +954,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
     with hG hrep0 hsort0 hch0 hnd0 hlt0 hnfit hmfit hw
   obtain ⟨Fend, Send, hEnd⟩ : ∃ Fend Send, trimStack D h F0 Scur0 = (Fend, Send) := ⟨_, _, rfl⟩
   sep_step -- go := 1
-  set st0 : TrimStackState := ⟨F0, Scur0, lLo0, lHi0, rLo0, rHi0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
+  wr_set st0 : TrimStackState := ⟨F0, Scur0, lLo0, lHi0, rLo0, rHi0, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0⟩
   have hinv0 : TrimStackInv D h Sanc Fend Send st0 :=
     ⟨hrep0, hsort0, hch0, hnd0, hlt0, hEnd, Or.inr rfl, fun h0 => by simp [st0] at h0⟩
   have hfold0 :
@@ -975,7 +975,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
         [trimStackMem ht edst ref flip sLLo sLHi sRLo sRHi D st]⟩)
     (fun st => if st.go = 1 then 2 * st.Sc.length + 1 else 0)
     from st0 with st
-  · have hgo1 : st.go = 1 := by have := hinv.go_bin; omega
+  · have hgo1 : st.go = 1 := by have := hinv.go_bin; wr_omega
     have ⟨hSlen_ge, hElen_ge⟩ := trimStack_lengths_le D h st.Fc st.Sc
     rw [hinv.eq] at hSlen_ge hElen_ge
     dsimp only at hSlen_ge hElen_ge
@@ -1013,7 +1013,9 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
         have htop_a4 : st.a4.length = G.m := hrep_c.2.2.2.1
         have hlen_sc : st.Sc.length = rest.length + 1 := by simp [hSc]
         sep_step -- top := sp - 1
-        have htop_eq : top = (rest ++ Sanc).length := by simp [htop, hlen_sc]; omega
+        have htop_eq : top = (rest ++ Sanc).length := by simp [htop, hlen_sc]; wr_omega
+        have htop_rest : top = Sanc.length + rest.length := by
+          rw [htop_eq, List.length_append]; wr_omega
         sep_step -- qLLo
         sep_step -- qLHi
         sep_step -- qRLo
@@ -1037,7 +1039,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
             simp only [hfalse, Bool.not_false, ↓reduceIte, Prod.mk.injEq] at heq_c
             exact heq_c
           sep_step -- go := 0
-          set st' : TrimStackState :=
+          wr_set st' : TrimStackState :=
             ⟨st.Fc, P :: rest, st.a1, st.a2, st.a3, st.a4, 0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, st.n1, st.n2⟩
           have hinv' : TrimStackInv D h Sanc Fend Send st' :=
             ⟨hrep_c, hsort_c, hch_c, hnd_c, hlt_c, heq_c, Or.inl rfl, fun _ => hend_eq⟩
@@ -1048,14 +1050,14 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
               trimStackMem ht edst ref flip sLLo sLHi sRLo sRHi D st' := rfl
           sep_apply hfold'
           sep_step -- skip
-          · simp [st', hSc, hgo1]; omega
+          · simp [st', hSc, hgo1]; wr_omega
           · simp [st', hgo1]
         · have htrue : P.hasAtLeast D h = true := by
             rw [hhal_eq]
             cases h1' : intervalHasAtLeast D P.L h <;> cases h2' : intervalHasAtLeast D P.R h <;>
               simp_all
-          set L' := P.L.filter fun b => decide (retH D b < h)
-          set R' := P.R.filter fun b => decide (retH D b < h)
+          wr_set L' := P.L.filter fun b => decide (retH D b < h)
+          wr_set R' := P.R.filter fun b => decide (retH D b < h)
           have hltL' : ∀ x ∈ L', x < G.m := fun x hx => hltL x (List.mem_filter.mp hx).1
           have hltR' : ∀ x ∈ R', x < G.m := fun x hx => hltR x (List.mem_filter.mp hx).1
           have hL'_le : L'.length ≤ P.L.length := List.length_filter_le _ _
@@ -1082,7 +1084,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 rfl
               rw [htp] at heq_c
               dsimp only at heq_c
-              set F' := match P.L, P.R with | a :: _, b :: _ => st.Fc.link a b true | _, _ => st.Fc
+              wr_set F' := match P.L, P.R with | a :: _, b :: _ => st.Fc.link a b true | _, _ => st.Fc
               have hrest_ch : ∀ Q ∈ rest, IsChain F' Q.L ∧ IsChain F' Q.R := by
                 intro Q hQ
                 cases hPL : P.L with
@@ -1102,7 +1104,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
               dsimp only at hSlen_r hElen_r
               have hE_cons : (stackEdges (P :: rest)).length =
                   P.L.length + P.R.length + (stackEdges rest).length := by
-                simp [stackEdges, MPair.edges]; omega
+                simp [stackEdges, MPair.edges]; wr_omega
               have hinv_pop : ∀ st' : TrimStackState,
                   st'.Fc = F' → st'.Sc = rest →
                   st'.a1 = st.a1 → st'.a2 = st.a2 → st'.a3 = st.a3 → st'.a4 = st.a4 →
@@ -1114,7 +1116,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   by rw [h2]; exact hnd_split.2.1,
                   by rw [h2]; exact fun x hx => hlt_c x (by simp [stackEdges] at hx ⊢; exact Or.inr hx),
                   by rw [h1, h2]; exact heq_c,
-                  Or.inr h7, fun h0 => by omega⟩
+                  Or.inr h7, fun h0 => by wr_omega⟩
               have hL0 : (P.L.filter fun b => decide (retH D b < h)).length = 0 := by
                 rw [show (P.L.filter fun b => decide (retH D b < h)) = [] from hL'_nil]; rfl
               have hR0 : (P.R.filter fun b => decide (retH D b < h)).length = 0 := by
@@ -1125,7 +1127,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                       (60 * (↑P.L.length : ℤ) + 60) - (60 * (↑P.R.length : ℤ) + 60) -
                       (600 * (↑rest.length - ↑Send.length) +
                         80 * (↑(stackEdges rest).length - ↑(stackEdges Send).length) + 560) - 440 := by
-                simp only [List.length_cons, hE_cons]; omega
+                simp only [List.length_cons, hE_cons]; wr_omega
               sep_step -- if qLLo < m
               · have hPL_ne : P.L ≠ [] := (intLo_lt_iff hltL).mp (hqLLo_eq ▸ hcond_5)
                 obtain ⟨a, as, hPL_eq⟩ := List.exists_cons_of_ne_nil hPL_ne
@@ -1139,7 +1141,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   sep_step -- mem[ref + qLLo] := qRLo
                   sep_step -- mem[flip + qLLo] := 1
                   sep_step -- sp := top
-                  set st' : TrimStackState :=
+                  wr_set st' : TrimStackState :=
                     ⟨F', rest, st.a1, st.a2, st.a3, st.a4, 1, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                   have hinv' : TrimStackInv D h Sanc Fend Send st' :=
                     hinv_pop st' rfl rfl rfl rfl rfl rfl rfl
@@ -1155,14 +1157,14 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                       flipList_set_link st.Fc true (by rw [← ha_eq]; exact hcond_5)]
                   sep_apply hfold'
                   sep_step -- skip
-                  · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; omega
+                  · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; wr_omega
                   · simp [st', hSc, hgo1]
                 · have hPR_nil : P.R = [] := by
-                    by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by omega)
+                    by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by wr_omega)
                   have hF'_eq : F' = st.Fc := by simp [F', hPL_eq, hPR_nil]
                   sep_step -- nop
                   sep_step -- sp := top
-                  set st' : TrimStackState :=
+                  wr_set st' : TrimStackState :=
                     ⟨F', rest, st.a1, st.a2, st.a3, st.a4, 1, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                   have hinv' : TrimStackInv D h Sanc Fend Send st' :=
                     hinv_pop st' rfl rfl rfl rfl rfl rfl rfl
@@ -1174,14 +1176,14 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                     dsimp only [trimStackMem, st']; rw [hF'_eq]
                   sep_apply hfold'
                   sep_step -- skip
-                  · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; omega
+                  · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; wr_omega
                   · simp [st', hSc, hgo1]
               · have hPL_nil : P.L = [] := by
-                  by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by omega)
+                  by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by wr_omega)
                 have hF'_eq : F' = st.Fc := by simp [F', hPL_nil]
                 sep_step -- nop
                 sep_step -- sp := top
-                set st' : TrimStackState :=
+                wr_set st' : TrimStackState :=
                   ⟨F', rest, st.a1, st.a2, st.a3, st.a4, 1, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                 have hinv' : TrimStackInv D h Sanc Fend Send st' :=
                   hinv_pop st' rfl rfl rfl rfl rfl rfl rfl
@@ -1193,7 +1195,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   dsimp only [trimStackMem, st']; rw [hF'_eq]
                 sep_apply hfold'
                 sep_step -- skip
-                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; omega
+                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, hR0, Nat.sub_zero] at hpop_cred ⊢; wr_omega
                 · simp [st', hSc, hgo1]
             · have hR'_ne : R' ≠ [] := fun h0 => hcond_4 (hnRHi.trans ((intHi_eq_m_iff hltR').mpr h0))
               obtain ⟨r, rs, hR'_eq⟩ := List.exists_cons_of_ne_nil hR'_ne
@@ -1201,7 +1203,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 rw [hqRLo_eq]; unfold intLo; rw [head_eq_of_filter_ne_nil hsortP.2 hR'_ne]
               have hr_eq : r = qRLo := by
                 have h1 : intLo G.m R' = r := by simp [intLo, hR'_eq]
-                omega
+                wr_omega
               have htp : trimPair D h st.Fc P =
                   (match P.L with | a :: _ => st.Fc.link a r true | [] => st.Fc, some ⟨[], R'⟩) := by
                 unfold trimPair
@@ -1218,7 +1220,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 have hleR : (P.R.filter fun b => decide (retH D b < h)).length ≤ P.R.length :=
                   List.length_filter_le _ _
                 simp only [stackEdges, List.flatMap_cons, MPair.edges, List.length_append, List.nil_append, R']
-                omega
+                wr_omega
               have hrep_new : StackRep G.m (⟨[], R'⟩ :: rest ++ Sanc)
                   (st.a1.set top G.m) (st.a2.set top G.m) (st.a3.set top qRLo) (st.a4.set top nRHi) := by
                 have hpush := hrep_cons.pop.push (P := ⟨[], R'⟩) hr_lt
@@ -1252,7 +1254,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                       (60 * (↑(P.R.length - (P.R.filter fun b => decide (retH D b < h)).length) : ℤ) + 60) -
                       (600 * (↑(((⟨[], R'⟩ : MPair) :: rest).length) - ↑Send.length) +
                         80 * (↑(stackEdges ((⟨[], R'⟩ : MPair) :: rest)).length - ↑(stackEdges Send).length) + 10) - 420 := by
-                rw [hE_diff]; simp only [List.length_cons]; omega
+                rw [hE_diff]; simp only [List.length_cons]; wr_omega
               sep_step -- if qLLo < m
               · have hPL_ne : P.L ≠ [] := (intLo_lt_iff hltL).mp (hqLLo_eq ▸ hcond_5)
                 obtain ⟨a, as, hPL_eq⟩ := List.exists_cons_of_ne_nil hPL_ne
@@ -1271,7 +1273,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                     exact ⟨isChain_mono_link (fun hm => ha_not_rest (mem_stackEdges.mpr ⟨Q, hQ', MPair.mem_edges.mpr (Or.inl hm)⟩)) hQch.1,
                       isChain_mono_link (fun hm => ha_not_rest (mem_stackEdges.mpr ⟨Q, hQ', MPair.mem_edges.mpr (Or.inr hm)⟩)) hQch.2⟩
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                set st' : TrimStackState :=
+                wr_set st' : TrimStackState :=
                   ⟨Fend, ⟨[], R'⟩ :: rest, st.a1.set top G.m, st.a2.set top G.m, st.a3.set top qRLo, st.a4.set top nRHi,
                     0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                 have hinv' : TrimStackInv D h Sanc Fend Send st' :=
@@ -1289,10 +1291,10 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                     flipList_set_link st.Fc true (by rw [← ha_eq]; exact hcond_5)]
                 sep_apply hfold'
                 sep_step -- skip
-                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, Nat.sub_zero] at hbr2_cred ⊢; omega
+                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, Nat.sub_zero] at hbr2_cred ⊢; wr_omega
                 · simp [st', hgo1]
               · have hPL_nil : P.L = [] := by
-                  by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by omega)
+                  by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by wr_omega)
                 have hFend_eq' : st.Fc = Fend := by simpa [hPL_nil] using hFend_eq
                 have hch_new : ∀ Q ∈ (⟨[], R'⟩ : MPair) :: rest, IsChain Fend Q.L ∧ IsChain Fend Q.R := by
                   intro Q hQ; rw [← hFend_eq']
@@ -1300,7 +1302,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   · exact ⟨trivial, isChain_of_prefix (filter_lt_prefix_of_sorted hsortP.2) hchP.2⟩
                   · exact hch_c Q (List.mem_cons_of_mem _ hQ')
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                set st' : TrimStackState :=
+                wr_set st' : TrimStackState :=
                   ⟨Fend, ⟨[], R'⟩ :: rest, st.a1.set top G.m, st.a2.set top G.m, st.a3.set top qRLo, st.a4.set top nRHi,
                     0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                 have hinv' : TrimStackInv D h Sanc Fend Send st' :=
@@ -1314,7 +1316,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   dsimp only [trimStackMem, st']; rw [hFend_eq']
                 sep_apply hfold'
                 sep_step -- skip
-                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, Nat.sub_zero] at hbr2_cred ⊢; omega
+                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hL0, Nat.sub_zero] at hbr2_cred ⊢; wr_omega
                 · simp [st', hgo1]
           · have hL'_ne : L' ≠ [] := fun h0 => hcond_3 (hnLHi.trans ((intHi_eq_m_iff hltL').mpr h0))
             obtain ⟨l, ls, hL'_eq⟩ := List.exists_cons_of_ne_nil hL'_ne
@@ -1322,7 +1324,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
               rw [hqLLo_eq]; unfold intLo; rw [head_eq_of_filter_ne_nil hsortP.1 hL'_ne]
             have hl_eq : l = qLLo := by
               have h1 : intLo G.m L' = l := by simp [intLo, hL'_eq]
-              omega
+              wr_omega
             sep_step -- if nRHi == m
             · have hR'_nil : R' = [] := (intHi_eq_m_iff hltR').mp (by rw [← hnRHi]; exact hcond_4)
               have htp : trimPair D h st.Fc P =
@@ -1341,7 +1343,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 have hleL : (P.L.filter fun b => decide (retH D b < h)).length ≤ P.L.length :=
                   List.length_filter_le _ _
                 simp only [stackEdges, List.flatMap_cons, MPair.edges, List.length_append, List.append_nil, L']
-                omega
+                wr_omega
               have hrep_new : StackRep G.m (⟨L', []⟩ :: rest ++ Sanc)
                   (st.a1.set top qLLo) (st.a2.set top nLHi) (st.a3.set top G.m) (st.a4.set top G.m) := by
                 have hpush := hrep_cons.pop.push (P := ⟨L', []⟩) hr_lt
@@ -1375,7 +1377,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                       (60 * (↑P.R.length : ℤ) + 60) -
                       (600 * (↑(((⟨L', []⟩ : MPair) :: rest).length) - ↑Send.length) +
                         80 * (↑(stackEdges ((⟨L', []⟩ : MPair) :: rest)).length - ↑(stackEdges Send).length) + 10) - 420 := by
-                rw [hE_diff]; simp only [List.length_cons]; omega
+                rw [hE_diff]; simp only [List.length_cons]; wr_omega
               sep_step -- if qRLo < m
               · have hPR_ne : P.R ≠ [] := (intLo_lt_iff hltR).mp (hqRLo_eq ▸ hcond_5)
                 obtain ⟨b, bs, hPR_eq⟩ := List.exists_cons_of_ne_nil hPR_ne
@@ -1394,7 +1396,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                     exact ⟨isChain_mono_link (fun hm => hb_not_rest (mem_stackEdges.mpr ⟨Q, hQ', MPair.mem_edges.mpr (Or.inl hm)⟩)) hQch.1,
                       isChain_mono_link (fun hm => hb_not_rest (mem_stackEdges.mpr ⟨Q, hQ', MPair.mem_edges.mpr (Or.inr hm)⟩)) hQch.2⟩
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                set st' : TrimStackState :=
+                wr_set st' : TrimStackState :=
                   ⟨Fend, ⟨L', []⟩ :: rest, st.a1.set top qLLo, st.a2.set top nLHi, st.a3.set top G.m, st.a4.set top G.m,
                     0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                 have hinv' : TrimStackInv D h Sanc Fend Send st' :=
@@ -1412,10 +1414,10 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                     flipList_set_link st.Fc true (by rw [← hb_eq]; exact hcond_5)]
                 sep_apply hfold'
                 sep_step -- skip
-                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hR0, Nat.sub_zero] at hbr3_cred ⊢; omega
+                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hR0, Nat.sub_zero] at hbr3_cred ⊢; wr_omega
                 · simp [st', hgo1]
               · have hPR_nil : P.R = [] := by
-                  by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by omega)
+                  by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by wr_omega)
                 have hFend_eq' : st.Fc = Fend := by simpa [hPR_nil] using hFend_eq
                 have hch_new : ∀ Q ∈ (⟨L', []⟩ : MPair) :: rest, IsChain Fend Q.L ∧ IsChain Fend Q.R := by
                   intro Q hQ; rw [← hFend_eq']
@@ -1423,7 +1425,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   · exact ⟨isChain_of_prefix (filter_lt_prefix_of_sorted hsortP.1) hchP.1, trivial⟩
                   · exact hch_c Q (List.mem_cons_of_mem _ hQ')
                 sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-                set st' : TrimStackState :=
+                wr_set st' : TrimStackState :=
                   ⟨Fend, ⟨L', []⟩ :: rest, st.a1.set top qLLo, st.a2.set top nLHi, st.a3.set top G.m, st.a4.set top G.m,
                     0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
                 have hinv' : TrimStackInv D h Sanc Fend Send st' :=
@@ -1437,7 +1439,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                   dsimp only [trimStackMem, st']; rw [hFend_eq']
                 sep_apply hfold'
                 sep_step -- skip
-                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hR0, Nat.sub_zero] at hbr3_cred ⊢; omega
+                · simp only [st', hgo1, ↓reduceIte, List.length_cons, hR0, Nat.sub_zero] at hbr3_cred ⊢; wr_omega
                 · simp [st', hgo1]
             · have hR'_ne : R' ≠ [] := fun h0 => hcond_4 (hnRHi.trans ((intHi_eq_m_iff hltR').mpr h0))
               obtain ⟨r, rs, hR'_eq⟩ := List.exists_cons_of_ne_nil hR'_ne
@@ -1461,7 +1463,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 have hleR : (P.R.filter fun b => decide (retH D b < h)).length ≤ P.R.length :=
                   List.length_filter_le _ _
                 simp only [stackEdges, List.flatMap_cons, MPair.edges, List.length_append, L', R']
-                omega
+                wr_omega
               have hrep_new : StackRep G.m (⟨L', R'⟩ :: rest ++ Sanc)
                   (st.a1.set top qLLo) (st.a2.set top nLHi) (st.a3.set top qRLo) (st.a4.set top nRHi) := by
                 have hpush := hrep_cons.pop.push (P := ⟨L', R'⟩) hr_lt
@@ -1508,9 +1510,9 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                         80 * (↑(stackEdges ((⟨L', R'⟩ : MPair) :: rest)).length - ↑(stackEdges Send).length) + 10) - 420 := by
                 rw [hE_diff]
                 simp only [List.length_cons]
-                omega
+                wr_omega
               sep_step; sep_step; sep_step; sep_step; sep_step
-              set st' : TrimStackState :=
+              wr_set st' : TrimStackState :=
                 ⟨Fend, ⟨L', R'⟩ :: rest, st.a1.set top qLLo, st.a2.set top nLHi, st.a3.set top qRLo, st.a4.set top nRHi,
                   0, top, qLLo, qLHi, qRLo, qRHi, hL, hR, nLHi, nRHi⟩
               have hinv' : TrimStackInv D h Sanc Fend Send st' :=
@@ -1524,16 +1526,16 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
                 dsimp only [trimStackMem, st']; rw [hFend_eq]
               sep_apply hfold'
               sep_step -- skip
-              · simp only [st', hgo1, ↓reduceIte, Nat.zero_ne_one]; omega
+              · simp only [st', hgo1, ↓reduceIte, Nat.zero_ne_one]; wr_omega
               · simp [st', hgo1]
     · have hSc_nil : st.Sc = [] := by
         cases h0 : st.Sc with
         | nil => rfl
-        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; omega
+        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; wr_omega
       have hend_eq : st.Fc = Fend ∧ ([] : List MPair) = Send := by
         have heq_c := hinv.eq; rw [hSc_nil] at heq_c; simp [trimStack] at heq_c; exact ⟨heq_c.1, heq_c.2.symm⟩
       sep_step -- go := 0
-      set st' : TrimStackState :=
+      wr_set st' : TrimStackState :=
         ⟨st.Fc, [], st.a1, st.a2, st.a3, st.a4, 0, st.top, st.q1, st.q2, st.q3, st.q4, st.h1, st.h2, st.n1, st.n2⟩
       have hinv' : TrimStackInv D h Sanc Fend Send st' :=
         ⟨(by dsimp only [st']; rw [← hSc_nil]; exact hinv.rep),
@@ -1550,7 +1552,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
           trimStackMem ht edst ref flip sLLo sLHi sRLo sRHi D st' := rfl
       sep_apply hfold'
       sep_step -- skip
-      · simp [st', hSc_nil, hgo1]; omega
+      · simp [st', hSc_nil, hgo1]; wr_omega
       · simp [st', hSc_nil]
       · simp [st', hgo1]
   · obtain ⟨hF_eq, hS_eq⟩ := hinv.done hcond
@@ -1563,7 +1565,7 @@ theorem trimStackProc_meets {w : ℕ} {p : Program} {f halP tiP : ℕ}
     rw [hF_eq, hS_eq] at *
     sep_run
     simp only [hEnd]; exact hrep_end
-  · simp only [trimStackCost, st0, hEnd]; push_cast; omega
+  · simp only [trimStackCost, st0, hEnd]; push_cast; wr_omega
 
 /-! ## 5. `collapseStepProc` and `collapseChildProc` -/
 
@@ -1679,7 +1681,7 @@ theorem collapseStepProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
       sep_run
       rw [hnone]; sep_entail
     · have hQR_nil : Q.R = [] := by
-        by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by omega)
+        by_contra hne; exact absurd ((intLo_lt_iff hltR).mpr hne) (by wr_omega)
       have hes : Q.L ++ Q.R = Q.L := by simp [hQR_nil]
       sep_step from ⟨G, D, Q.L, lowpt1⟩ -- ab := haP(...)
       sep_step -- if ab == 1
@@ -1706,20 +1708,20 @@ theorem collapseStepProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
             · rw [hb_eq]; simpa using flipList_set_link F false (by rw [← hb_eq]; exact hcond)
             · apply List.ext_getElem (by simp [hbuf0])
               intro i hi _; simp at hi
-              rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+              rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
         · have hrep_none : lowptRep = none := by
             cases hrep : lowptRep with
             | none => rfl
-            | some r => have := hrep_lt r hrep; simp [hrep] at hcond_3; omega
+            | some r => have := hrep_lt r hrep; simp [hrep] at hcond_3; wr_omega
           have hcol : collapseOne D lowpt1 lowptRep F Q rAcc = some (F, rAcc) := by
             unfold collapseOne; dsimp only; rw [hQR_nil, List.append_nil, hab, hQL_eq, hrep_none]; rfl
           sep_run
           rw [hcol]; sep_entail
           apply List.ext_getElem (by simp [hbuf0])
           intro i hi _; simp at hi
-          rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+          rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
   · have hQL_nil : Q.L = [] := by
-      by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by omega)
+      by_contra hne; exact absurd ((intLo_lt_iff hltL).mpr hne) (by wr_omega)
     have hQR_ne : Q.R ≠ [] := by rcases hneQ with hL | hR; exact absurd hQL_nil hL; exact hR
     have hqRLo_lt : intLo G.m Q.R < G.m := (intLo_lt_iff hltR).mpr hQR_ne
     sep_step from ⟨G, D, Q.R, lowpt1⟩ -- ab := haP(...)
@@ -1747,18 +1749,18 @@ theorem collapseStepProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           · rw [hb_eq]; simpa using flipList_set_link F false (by rw [← hb_eq]; exact hqRLo_lt)
           · apply List.ext_getElem (by simp [hbuf0])
             intro i hi _; simp at hi
-            rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+            rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
       · have hrep_none : lowptRep = none := by
           cases hrep : lowptRep with
           | none => rfl
-          | some r => have := hrep_lt r hrep; simp [hrep] at hcond_2; omega
+          | some r => have := hrep_lt r hrep; simp [hrep] at hcond_2; wr_omega
         have hcol : collapseOne D lowpt1 lowptRep F Q rAcc = some (F, rAcc) := by
           unfold collapseOne; dsimp only; rw [hQL_nil, List.nil_append, hab, hQR_eq, hrep_none]; rfl
         sep_run
         rw [hcol]; sep_entail
         apply List.ext_getElem (by simp [hbuf0])
         intro i hi _; simp at hi
-        rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
+        rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
 
 wram_def collapseChildProc (csP : ℕ)
     (ht, edst, ref, flip, sLLo, sLHi, sRLo, sRHi, buf, mid, sp, lowpt1, lowptRep, m) {
@@ -1884,7 +1886,7 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
   sep_step -- rHi := m
   sep_step -- ok := 1
   sep_step -- go := 1
-  set st0 : CollapseState := ⟨F0, Se0, [], refList G.m F0, flipList G.m F0, buf0, 1, 1, 0, 0, 0, 0⟩
+  wr_set st0 : CollapseState := ⟨F0, Se0, [], refList G.m F0, flipList G.m F0, buf0, 1, 1, 0, 0, 0, 0⟩
   have hinv0 : CollapseInv D lowpt1 lowptRep Sbelow lLo lHi rLo rHi resEnd st0 :=
     ⟨length_refList _ _, length_flipList _ _, hbuf0, hrep0, hne0, hsort0, hlt0,
      (fun _ hx => nomatch hx), Or.inr rfl, Or.inr rfl, fun _ => rfl,
@@ -1906,7 +1908,7 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
         [collapseMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo lHi rLo rHi st]⟩)
     (fun st => if st.go = 1 then 2 * st.Sc.length + 1 else 0)
     from st0 with st
-  · have hgo1 : st.go = 1 := by have := hinv.go_bin; omega
+  · have hgo1 : st.go = 1 := by have := hinv.go_bin; wr_omega
     have hok1 : st.ok = 1 := hinv.go_ok hgo1
     obtain ⟨hrf_eq, hfl_eq, hres_eq⟩ := hinv.ok1 hok1
     have hunf : collapseMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo lHi rLo rHi st =
@@ -1936,11 +1938,13 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
         have hl4 : rHi.length = G.m := hrep0.2.2.2.1
         have hlen_sc : st.Sc.length = rest.length + 1 := by simp [hSc]
         sep_step -- sp := sp - 1
-        have hsp_eq : sp = (rest ++ Sbelow).length := by simp [hsp, hlen_sc]; omega
-        have hq1_eq : lLo[sp]'(by omega) = intLo G.m Q.L := by simpa [hsp_eq] using htop1
-        have hq2_eq : lHi[sp]'(by omega) = intHi G.m Q.L := by simpa [hsp_eq] using htop2
-        have hq3_eq : rLo[sp]'(by omega) = intLo G.m Q.R := by simpa [hsp_eq] using htop3
-        have hq4_eq : rHi[sp]'(by omega) = intHi G.m Q.R := by simpa [hsp_eq] using htop4
+        have hsp_eq : sp = (rest ++ Sbelow).length := by simp [hsp, hlen_sc]; wr_omega
+        have hsp_rest : sp = Sbelow.length + rest.length := by
+          rw [hsp_eq, List.length_append]; wr_omega
+        have hq1_eq : lLo[sp]'(by wr_omega) = intLo G.m Q.L := by simpa [hsp_eq] using htop1
+        have hq2_eq : lHi[sp]'(by wr_omega) = intHi G.m Q.L := by simpa [hsp_eq] using htop2
+        have hq3_eq : rLo[sp]'(by wr_omega) = intLo G.m Q.R := by simpa [hsp_eq] using htop3
+        have hq4_eq : rHi[sp]'(by wr_omega) = intHi G.m Q.R := by simpa [hsp_eq] using htop4
         sep_step -- qLLo
         sep_step -- qLHi
         sep_step -- qRLo
@@ -1955,9 +1959,9 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
           simp only [hstep]
           sep_step -- if ok == 0
           sep_step -- go := 0
-          set st' : CollapseState :=
-            ⟨st.Fc, rest, st.rAcc, rf, fl, bf, 0, 0, lLo[sp]'(by omega), lHi[sp]'(by omega),
-              rLo[sp]'(by omega), rHi[sp]'(by omega)⟩
+          wr_set st' : CollapseState :=
+            ⟨st.Fc, rest, st.rAcc, rf, fl, bf, 0, 0, lLo[sp]'(by wr_omega), lHi[sp]'(by wr_omega),
+              rLo[sp]'(by wr_omega), rHi[sp]'(by wr_omega)⟩
           have hinv' : CollapseInv D lowpt1 lowptRep Sbelow lLo lHi rLo rHi resEnd st' :=
             ⟨by assumption, by assumption, by assumption, hrep_cons.pop,
              fun P hP => hne_c P (List.mem_cons_of_mem _ hP),
@@ -1973,7 +1977,7 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
               collapseMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo lHi rLo rHi st' := rfl
           sep_apply hfold'
           sep_step -- skip
-          · simp [st', hSc, hgo1]; omega
+          · simp [st', hSc, hgo1]; wr_omega
           · simp [st', hSc, hgo1]
         | some p1 =>
           rcases p1 with ⟨F', rAcc'⟩
@@ -2003,9 +2007,11 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
           sep_step -- if ok == 0 (else branch)
           sep_step -- rLo := mem[buf + 0]
           sep_step -- rHi := mem[buf + 1]
-          set st' : CollapseState :=
+          wr_set st' : CollapseState :=
             ⟨F', rest, rAcc', refList G.m F', flipList G.m F', [intLo G.m rAcc', intHi G.m rAcc'],
-              1, 1, lLo[sp]'(by omega), lHi[sp]'(by omega), rLo[sp]'(by omega), rHi[sp]'(by omega)⟩
+              1, 1, lLo[sp]'(by wr_omega), lHi[sp]'(by wr_omega), rLo[sp]'(by wr_omega), rHi[sp]'(by wr_omega)⟩
+          have hrLo1' : rLo_1 = intLo G.m st'.rAcc := by assumption
+          have hrHi1' : rHi_1 = intHi G.m st'.rAcc := by assumption
           have hinv' : CollapseInv D lowpt1 lowptRep Sbelow lLo lHi rLo rHi resEnd st' :=
             ⟨length_refList _ _, length_flipList _ _, rfl, hrep_cons.pop,
              fun P hP => hne_c P (List.mem_cons_of_mem _ hP),
@@ -2021,14 +2027,14 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
               collapseMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo lHi rLo rHi st' := rfl
           sep_apply hfold'
           sep_step -- skip
-          · simp [st', hSc, hgo1]; omega
+          · simp [st', hSc, hgo1]; wr_omega
           · simp [st', hSc, hgo1]
     · have hSc_nil : st.Sc = [] := by
         cases h0 : st.Sc with
         | nil => rfl
-        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; omega
+        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; wr_omega
       sep_step -- go := 0
-      set st' : CollapseState :=
+      wr_set st' : CollapseState :=
         ⟨st.Fc, [], st.rAcc, st.rf, st.fl, st.bf, st.ok, 0, st.q1, st.q2, st.q3, st.q4⟩
       have hinv' : CollapseInv D lowpt1 lowptRep Sbelow lLo lHi rLo rHi resEnd st' :=
         ⟨hinv.rf_len, hinv.fl_len, hinv.bf_len,
@@ -2069,8 +2075,8 @@ theorem collapseChildProc_meets {w : ℕ} {p : Program} {f csP : ℕ}
       rw [hResEnd, ← hsome, hrf_eq, hfl_eq]; sep_entail
       apply List.ext_getElem (by simp [hbf_len])
       intro i hi _; simp at hi
-      rcases (show i = 0 ∨ i = 1 by omega) with rfl | rfl <;> simp
-  · simp [st0, intLo_nil, intHi_nil]; push_cast; omega
+      rcases (show i = 0 ∨ i = 1 by wr_omega) with rfl | rfl <;> simp
+  · simp [st0, intLo_nil, intHi_nil]; push_cast; wr_omega
 
 /-! ## 6. `mergeOntoStackProc` and `mergeSiblingProc` -/
 
@@ -2089,12 +2095,12 @@ theorem mergeOntoStack_length_le {G : Graph} (D : DfsForest G) (lowptE : ℕ) :
     · simp only [h1, ↓reduceIte] at h
       split_ifs at h <;> (injection h with hp; injection hp with _ hS; subst hS; simp)
     · simp only [h1, ↓reduceIte] at h
-      set Q' := if intervalHasAbove D Q.R lowptE then Q.swap else Q
+      wr_set Q' := if intervalHasAbove D Q.R lowptE then Q.swap else Q
       by_cases h2 : intervalHasAbove D Q'.R lowptE = true
       · simp only [h2, ↓reduceIte] at h; cases h
       · simp only [h2, ↓reduceIte] at h
         have ih := mergeOntoStack_length_le D lowptE _ rest _ F' Snew h
-        simp; omega
+        simp; wr_omega
 
 /-- Pure helper: number of pops performed by `mergeOntoStack`. -/
 def mergeOntoCost {G : Graph} (D : DfsForest G) (lowptE : ℕ) (F : SignForest)
@@ -2297,7 +2303,7 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
   sep_step -- pRHi := rHi
   sep_step -- ok := 1
   sep_step -- go := 1
-  set st0 : MergeOntoState :=
+  wr_set st0 : MergeOntoState :=
     ⟨F0, Sprev0, ⟨[], rAcc0⟩, refList G.m F0, flipList G.m F0, buf0, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0⟩
   have hinv0 : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st0 :=
     ⟨length_refList _ _, length_flipList _ _, hbuf0, hrep0, hne0, hsort0, hnd0, hlt0,
@@ -2327,7 +2333,7 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
         [mergeOntoMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo0 lHi0 rLo0 rHi0 st]⟩)
     (fun st => if st.go = 1 then 2 * st.Sc.length + 1 else 0)
     from st0 with st
-  · have hgo1 : st.go = 1 := by have := hinv.go_bin; omega
+  · have hgo1 : st.go = 1 := by have := hinv.go_bin; wr_omega
     have hok1 : st.ok = 1 := hinv.go_ok hgo1
     obtain ⟨hrf_eq, hfl_eq, hres_eq⟩ := hinv.ok1 hok1
     have hunf : mergeOntoMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo0 lHi0 rLo0 rHi0 st =
@@ -2364,11 +2370,13 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
         have hl4 : rHi0.length = G.m := hrep0.2.2.2.1
         have hlen_sc : st.Sc.length = rest.length + 1 := by simp [hSc]
         sep_step -- top := sp - 1
-        have htop_eq : top = (rest ++ Sanc).length := by simp [htop, hlen_sc]; omega
-        have hq1_eq : lLo0[top]'(by omega) = intLo G.m Q.L := by simpa [htop_eq] using htop1
-        have hq2_eq : lHi0[top]'(by omega) = intHi G.m Q.L := by simpa [htop_eq] using htop2
-        have hq3_eq : rLo0[top]'(by omega) = intLo G.m Q.R := by simpa [htop_eq] using htop3
-        have hq4_eq : rHi0[top]'(by omega) = intHi G.m Q.R := by simpa [htop_eq] using htop4
+        have htop_eq : top = (rest ++ Sanc).length := by simp [htop, hlen_sc]; wr_omega
+        have htop_rest : top = Sanc.length + rest.length := by
+          rw [htop_eq, List.length_append]; wr_omega
+        have hq1_eq : lLo0[top]'(by wr_omega) = intLo G.m Q.L := by simpa [htop_eq] using htop1
+        have hq2_eq : lHi0[top]'(by wr_omega) = intHi G.m Q.L := by simpa [htop_eq] using htop2
+        have hq3_eq : rLo0[top]'(by wr_omega) = intLo G.m Q.R := by simpa [htop_eq] using htop3
+        have hq4_eq : rHi0[top]'(by wr_omega) = intHi G.m Q.R := by simpa [htop_eq] using htop4
         sep_step -- qLLo
         sep_step -- qLHi
         sep_step -- qRLo
@@ -2383,9 +2391,9 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
             cases h1 : intervalHasAbove D Q.L lowptE <;> cases h2 : intervalHasAbove D Q.R lowptE <;>
               simp_all
           sep_step -- go := 0
-          set st' : MergeOntoState :=
+          wr_set st' : MergeOntoState :=
             ⟨st.Fc, Q :: rest, st.P, st.rf, st.fl, st.bf, 1, 0, top,
-              lLo0[top]'(by omega), lHi0[top]'(by omega), rLo0[top]'(by omega), rHi0[top]'(by omega),
+              lLo0[top]'(by wr_omega), lHi0[top]'(by wr_omega), rLo0[top]'(by wr_omega), rHi0[top]'(by wr_omega),
               lAb, rAb, st.tmp⟩
           have hinv' : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st' :=
             ⟨hinv.rf_len, hinv.fl_len, hbf_c, hrep_c, hne_c, hsort_c, hnd_c, hlt_c,
@@ -2401,23 +2409,23 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           sep_apply hfold'
           sep_step -- skip
           · simp only [st', hSc, hgo1, ↓reduceIte, Nat.zero_ne_one, mergeOntoRem]
-            cases resEnd <;> (simp only [List.length_cons]; omega)
+            cases resEnd <;> (simp only [List.length_cons]; wr_omega)
           · simp [st', hgo1]
         · sep_step -- if lAb + rAb == 2
           · have hL_ab : intervalHasAbove D Q.L lowptE = true := by
               cases h1 : intervalHasAbove D Q.L lowptE <;> cases h2 : intervalHasAbove D Q.R lowptE <;>
-                (try rfl) <;> simp [h1, h2] at hlAb hrAb hcond_3 <;> omega
+                (try rfl) <;> simp [h1, h2] at hlAb hrAb hcond_3 <;> wr_omega
             have hR_ab : intervalHasAbove D Q.R lowptE = true := by
               cases h1 : intervalHasAbove D Q.L lowptE <;> cases h2 : intervalHasAbove D Q.R lowptE <;>
-                (try rfl) <;> simp [h1, h2] at hlAb hrAb hcond_3 <;> omega
+                (try rfl) <;> simp [h1, h2] at hlAb hrAb hcond_3 <;> wr_omega
             have hnone : resEnd = none := by
               rw [← hres_eq]; unfold mergeOntoStack
               simp [MPair.hasAbove, MPair.swap, hL_ab, hR_ab]
             sep_step -- ok := 0
             sep_step -- go := 0
-            set st' : MergeOntoState :=
+            wr_set st' : MergeOntoState :=
               ⟨st.Fc, Q :: rest, st.P, st.rf, st.fl, st.bf, 0, 0, top,
-                lLo0[top]'(by omega), lHi0[top]'(by omega), rLo0[top]'(by omega), rHi0[top]'(by omega),
+                lLo0[top]'(by wr_omega), lHi0[top]'(by wr_omega), rLo0[top]'(by wr_omega), rHi0[top]'(by wr_omega),
                 lAb, rAb, st.tmp⟩
             have hinv' : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st' :=
               ⟨hinv.rf_len, hinv.fl_len, hbf_c, hrep_c, hne_c, hsort_c, hnd_c, hlt_c,
@@ -2432,12 +2440,12 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
             sep_apply hfold'
             sep_step -- skip
             · simp only [st', hSc, hgo1, ↓reduceIte, Nat.zero_ne_one, mergeOntoRem]
-              cases resEnd <;> (simp only [List.length_cons]; omega)
+              cases resEnd <;> (simp only [List.length_cons]; wr_omega)
             · simp [st', hgo1]
           · have hQ_ab : Q.hasAbove D lowptE = true := by
               unfold MPair.hasAbove
               cases h1 : intervalHasAbove D Q.L lowptE <;> cases h2 : intervalHasAbove D Q.R lowptE
-              · rw [h1] at hlAb; rw [h2] at hrAb; simp at hlAb hrAb; omega
+              · rw [h1] at hlAb; rw [h2] at hrAb; simp at hlAb hrAb; wr_omega
               · simp
               · simp
               · simp
@@ -2447,15 +2455,15 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
             sep_step -- if rAb == 1
             · have hR_ab : intervalHasAbove D Q.R lowptE = true := by
                 cases h2 : intervalHasAbove D Q.R lowptE
-                · rw [h2] at hrAb; simp at hrAb; omega
+                · rw [h2] at hrAb; simp at hrAb; wr_omega
                 · rfl
               have hL_ab : intervalHasAbove D Q.L lowptE = false := by
                 cases h1 : intervalHasAbove D Q.L lowptE
                 · rfl
-                · rw [h1] at hlAb; rw [hR_ab] at hrAb; simp at hlAb hrAb; omega
-              set F1 := (linkIntervals st.Fc Q.R st.P.L).1
-              set F2 := (linkIntervals F1 Q.L st.P.R).1
-              set P' : MPair := ⟨Q.R ++ st.P.L, Q.L ++ st.P.R⟩
+                · rw [h1] at hlAb; rw [hR_ab] at hrAb; simp at hlAb hrAb; wr_omega
+              wr_set F1 := (linkIntervals st.Fc Q.R st.P.L).1
+              wr_set F2 := (linkIntervals F1 Q.L st.P.R).1
+              wr_set P' : MPair := ⟨Q.R ++ st.P.L, Q.L ++ st.P.R⟩
               have hres' : mergeOntoStack D lowptE F2 rest P' = resEnd := by
                 rw [← hres_eq]; rw [mergeOntoStack]
                 simp [MPair.hasAbove, MPair.swap, hR_ab, hL_ab, F1, F2, P', linkIntervals_snd]
@@ -2490,11 +2498,15 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
               sep_step; sep_step
               sep_step from (G.m, F1, Q.L, st.P.R, [intLo G.m (Q.R ++ st.P.L), intHi G.m (Q.R ++ st.P.L)])
               sep_step; sep_step
-              set st' : MergeOntoState :=
+              wr_set st' : MergeOntoState :=
                 ⟨F2, rest, P', refList G.m F2, flipList G.m F2,
                   [intLo G.m (Q.L ++ st.P.R), intHi G.m (Q.L ++ st.P.R)], 1, 1,
-                  top, lLo0[top]'(by omega), lHi0[top]'(by omega), rLo0[top]'(by omega), rHi0[top]'(by omega),
+                  top, lLo0[top]'(by wr_omega), lHi0[top]'(by wr_omega), rLo0[top]'(by wr_omega), rHi0[top]'(by wr_omega),
                   lAb, rAb, 0⟩
+              have hpLLo' : pLLo = intLo G.m st'.P.L := by assumption
+              have hpLHi' : pLHi = intHi G.m st'.P.L := by assumption
+              have hpRLo' : pRLo = intLo G.m st'.P.R := by assumption
+              have hpRHi' : pRHi = intHi G.m st'.P.R := by assumption
               have hinv' : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st' :=
                 ⟨length_refList _ _, length_flipList _ _, rfl, hrep_cons.pop,
                  fun Q' hQ' => hne_c Q' (List.mem_cons_of_mem _ hQ'),
@@ -2515,17 +2527,17 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
               sep_step -- skip
               · have hstep_cred : mergeOntoRem resEnd rest.length + 300 ≤ mergeOntoRem resEnd (rest.length + 1) := by
                   cases hre : resEnd with
-                  | none => simp [mergeOntoRem]; omega
+                  | none => simp [mergeOntoRem]; wr_omega
                   | some p_end =>
                     have hle := mergeOntoStack_length_le D lowptE F2 rest P' p_end.1 p_end.2 (hres'.trans hre)
-                    simp [mergeOntoRem]; omega
-                simp only [st', hSc, hgo1, ↓reduceIte, List.length_cons]; omega
+                    simp [mergeOntoRem]; wr_omega
+                simp only [st', hSc, hgo1, ↓reduceIte, List.length_cons]; wr_omega
               · simp [st', hSc, hgo1]
             · have hR_ab : intervalHasAbove D Q.R lowptE = false := by
                 cases h2 : intervalHasAbove D Q.R lowptE <;> simp_all
-              set F1 := (linkIntervals st.Fc Q.L st.P.L).1
-              set F2 := (linkIntervals F1 Q.R st.P.R).1
-              set P' : MPair := ⟨Q.L ++ st.P.L, Q.R ++ st.P.R⟩
+              wr_set F1 := (linkIntervals st.Fc Q.L st.P.L).1
+              wr_set F2 := (linkIntervals F1 Q.R st.P.R).1
+              wr_set P' : MPair := ⟨Q.L ++ st.P.L, Q.R ++ st.P.R⟩
               have hres' : mergeOntoStack D lowptE F2 rest P' = resEnd := by
                 rw [← hres_eq]; rw [mergeOntoStack]
                 simp [hQ_ab, hR_ab, F1, F2, P', linkIntervals_snd]
@@ -2557,11 +2569,15 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
               sep_step; sep_step
               sep_step from (G.m, F1, Q.R, st.P.R, [intLo G.m (Q.L ++ st.P.L), intHi G.m (Q.L ++ st.P.L)])
               sep_step; sep_step
-              set st' : MergeOntoState :=
+              wr_set st' : MergeOntoState :=
                 ⟨F2, rest, P', refList G.m F2, flipList G.m F2,
                   [intLo G.m (Q.R ++ st.P.R), intHi G.m (Q.R ++ st.P.R)], 1, 1,
-                  top, lLo0[top]'(by omega), lHi0[top]'(by omega), rLo0[top]'(by omega), rHi0[top]'(by omega),
+                  top, lLo0[top]'(by wr_omega), lHi0[top]'(by wr_omega), rLo0[top]'(by wr_omega), rHi0[top]'(by wr_omega),
                   lAb, rAb, 0⟩
+              have hpLLo' : pLLo = intLo G.m st'.P.L := by assumption
+              have hpLHi' : pLHi = intHi G.m st'.P.L := by assumption
+              have hpRLo' : pRLo = intLo G.m st'.P.R := by assumption
+              have hpRHi' : pRHi = intHi G.m st'.P.R := by assumption
               have hinv' : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st' :=
                 ⟨length_refList _ _, length_flipList _ _, rfl, hrep_cons.pop,
                  fun Q' hQ' => hne_c Q' (List.mem_cons_of_mem _ hQ'),
@@ -2582,18 +2598,18 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
               sep_step -- skip
               · have hstep_cred : mergeOntoRem resEnd rest.length + 300 ≤ mergeOntoRem resEnd (rest.length + 1) := by
                   cases hre : resEnd with
-                  | none => simp [mergeOntoRem]; omega
+                  | none => simp [mergeOntoRem]; wr_omega
                   | some p_end =>
                     have hle := mergeOntoStack_length_le D lowptE F2 rest P' p_end.1 p_end.2 (hres'.trans hre)
-                    simp [mergeOntoRem]; omega
-                simp only [st', hSc, hgo1, ↓reduceIte, List.length_cons]; omega
+                    simp [mergeOntoRem]; wr_omega
+                simp only [st', hSc, hgo1, ↓reduceIte, List.length_cons]; wr_omega
               · simp [st', hSc, hgo1]
     · have hSc_nil : st.Sc = [] := by
         cases h0 : st.Sc with
         | nil => rfl
-        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; omega
+        | cons _ _ => rw [h0] at hcond_1; simp only [List.length_cons] at hcond_1; wr_omega
       sep_step -- go := 0
-      set st' : MergeOntoState :=
+      wr_set st' : MergeOntoState :=
         ⟨st.Fc, [], st.P, st.rf, st.fl, st.bf, 1, 0, st.top, st.q1, st.q2, st.q3, st.q4, st.la, st.ra, st.tmp⟩
       have hinv' : MergeOntoInv D lowptE Sanc lLo0 lHi0 rLo0 rHi0 resEnd st' :=
         ⟨hinv.rf_len, hinv.fl_len, hinv.bf_len,
@@ -2616,7 +2632,7 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           mergeOntoMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo0 lHi0 rLo0 rHi0 st' := rfl
       sep_apply hfold'
       sep_step -- skip
-      · simp only [st', hSc_nil, hgo1, ↓reduceIte, Nat.zero_ne_one]; omega
+      · simp only [st', hSc_nil, hgo1, ↓reduceIte, Nat.zero_ne_one]; wr_omega
       · simp [st', hSc_nil]
       · simp [st', hgo1]
   · have hunf : mergeOntoMem ht edst ref flip sLLo sLHi sRLo sRHi buf D lLo0 lHi0 rLo0 rHi0 st =
@@ -2636,10 +2652,10 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
       · exact hrep0.2.2.1
       · exact hrep0.2.2.2.1
       · exact hinv.bf_len
-    · have hok1 : st.ok = 1 := by have := hinv.ok_bin; omega
+    · have hok1 : st.ok = 1 := by have := hinv.ok_bin; wr_omega
       obtain ⟨hrf_eq, hfl_eq, hres_eq⟩ := hinv.ok1 hok1
       have hterm : st.Sc = [] ∨ ∃ Q rest, st.Sc = Q :: rest ∧ Q.hasAbove D lowptE = false := by
-        rcases hinv.done hcond with h0 | ⟨_, h⟩; exact absurd h0 (by omega); exact h
+        rcases hinv.done hcond with h0 | ⟨_, h⟩; exact absurd h0 (by wr_omega); exact h
       have hltPL : ∀ x ∈ st.P.L, x < G.m := fun x hx => hinv.P_lt x (MPair.mem_edges.mpr (Or.inl hx))
       have hltPR : ∀ x ∈ st.P.R, x < G.m := fun x hx => hinv.P_lt x (MPair.mem_edges.mpr (Or.inr hx))
       have hres_form : resEnd = some (st.Fc, if st.P.L.isEmpty && st.P.R.isEmpty then st.Sc else st.P :: st.Sc) := by
@@ -2671,8 +2687,8 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           · exact hinv.lt x h2
           · exact hanc.2.2 x h3
         have hle := stack_length_le_of_nodup hS_ne hS_nd hS_lt
-        have hlen_eq : (st.P :: (st.Sc ++ Sanc)).length = Sanc.length + st.Sc.length + 1 := by simp; omega
-        omega
+        have hlen_eq : (st.P :: (st.Sc ++ Sanc)).length = Sanc.length + st.Sc.length + 1 := by simp; wr_omega
+        wr_omega
       have hl1 : lLo0.length = G.m := hrep0.1
       have hl2 : lHi0.length = G.m := hrep0.2.1
       have hl3 : rLo0.length = G.m := hrep0.2.2.1
@@ -2684,11 +2700,11 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           rw [hres_form]; simp [List.isEmpty_iff, hPL_ne]
         sep_run
         simp only [hResEnd, hres', hrf_eq, hfl_eq]; sep_entail
-        · have hp := hinv.rep.push (P := st.P) (by simp; omega)
+        · have hp := hinv.rep.push (P := st.P) (by simp; wr_omega)
           simpa [Nat.add_comm] using hp
         · exact hinv.bf_len
       · have hPL_nil : st.P.L = [] := by
-          by_contra hne; exact absurd ((intLo_lt_iff hltPL).mpr hne) (by omega)
+          by_contra hne; exact absurd ((intLo_lt_iff hltPL).mpr hne) (by wr_omega)
         sep_step -- if pRLo < m
         · have hPR_ne : st.P.R ≠ [] := (intLo_lt_iff hltPR).mp hcond_3
           have hsp_lt : Sanc.length + st.Sc.length < G.m := hpush_lt (Or.inr hPR_ne)
@@ -2696,11 +2712,11 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
             rw [hres_form]; simp [List.isEmpty_iff, hPR_ne]
           sep_run
           simp only [hResEnd, hres', hrf_eq, hfl_eq]; sep_entail
-          · have hp := hinv.rep.push (P := st.P) (by simp; omega)
+          · have hp := hinv.rep.push (P := st.P) (by simp; wr_omega)
             simpa [Nat.add_comm] using hp
           · exact hinv.bf_len
         · have hPR_nil : st.P.R = [] := by
-            by_contra hne; exact absurd ((intLo_lt_iff hltPR).mpr hne) (by omega)
+            by_contra hne; exact absurd ((intLo_lt_iff hltPR).mpr hne) (by wr_omega)
           have hres' : resEnd = some (st.Fc, st.Sc) := by
             rw [hres_form]; simp [hPL_nil, hPR_nil]
           sep_run
@@ -2708,7 +2724,7 @@ theorem mergeOntoStackProc_meets {w : ℕ} {p : Program} {f haP liP : ℕ}
           · exact hinv.rep
           · exact hinv.bf_len
   · simp only [st0, mergeOntoCost, hResEnd, mergeOntoRem]
-    cases resEnd <;> (push_cast; omega)
+    cases resEnd <;> (push_cast; wr_omega)
 
 /-! ### `getLowptRepProc` and `mergeSiblingProc` -/
 
@@ -2754,7 +2770,7 @@ theorem getLowptRepProc_meets {w : ℕ} {p : Program} {f : ℕ}
       | nil => simp at hcond
       | cons _ _ => exact List.cons_ne_nil _ _
     obtain ⟨hbase_lt, hbotL, hbotR⟩ := hrep.bottom_of_append hSprev_ne
-    set Q := Sprev.getLast hSprev_ne
+    wr_set Q := Sprev.getLast hSprev_ne
     have hQL_lt : ∀ x ∈ Q.L, x < m := fun x hx =>
       hltP x (mem_stackEdges.mpr ⟨Q, List.getLast_mem hSprev_ne, MPair.mem_edges.mpr (Or.inl hx)⟩)
     sep_step -- a := mem[sLLo + base]
@@ -2766,19 +2782,19 @@ theorem getLowptRepProc_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [ha, hbotL]; simp [Q, hQL_eq, intLo]
     · sep_run
       have hQL_nil : Q.L = [] := by
-        by_contra hne; exact absurd ((intLo_lt_iff hQL_lt).mpr hne) (by rw [← hbotL, ← ha]; omega)
+        by_contra hne; exact absurd ((intLo_lt_iff hQL_lt).mpr hne) (by rw [← hbotL, ← ha]; wr_omega)
       have hQR_ne : Q.R ≠ [] := by
         rcases hneP Q (List.getLast_mem hSprev_ne) with h1 | h2
         · exact absurd hQL_nil h1
         · exact h2
       obtain ⟨y, ys, hQR_eq⟩ := List.exists_cons_of_ne_nil hQR_ne
       simp only [List.getLast?_eq_some_getLast hSprev_ne, Option.bind_some, MPair.edges]
-      change rLo[Sanc.length]'(by omega) = _
+      change rLo[Sanc.length]'(by wr_omega) = _
       rw [hbotR]; simp [Q, hQL_nil, hQR_eq, intLo]
   · have hSprev_nil : Sprev = [] := by
       cases Sprev with
       | nil => rfl
-      | cons _ _ => simp only [List.length_cons] at hcond; omega
+      | cons _ _ => simp only [List.length_cons] at hcond; wr_omega
     sep_run
 
 wram_def mergeSiblingProc (repP ccP moP : ℕ)
@@ -2912,7 +2928,7 @@ theorem mergeSiblingProc_meets {w : ℕ} {p : Program} {f repP ccP moP : ℕ}
         x.2.2.1 x.2.2.2.1 x.2.2.2.2.1) := by
   sep_enter ⟨G, D, F0, Sprev, Se, Sanc, lLo, lHi, rLo, rHi, buf0, lowpt1, lowptE⟩
     with hG hbuf0 hrep0 hanc hneP hsortP hndP hltP hneE hsortE hndE hltE hdisj_pa hdisj_ep hdisj_ea hmfit hw
-  set lowptRep : Option ℕ := Sprev.getLast?.bind fun Q => Q.edges.head?
+  wr_set lowptRep : Option ℕ := Sprev.getLast?.bind fun Q => Q.edges.head?
   have hrep_lt : ∀ r, lowptRep = some r → r < G.m := by
     intro r hr
     simp only [lowptRep, Option.bind_eq_some_iff] at hr
@@ -2921,8 +2937,8 @@ theorem mergeSiblingProc_meets {w : ℕ} {p : Program} {f repP ccP moP : ℕ}
   have hrep_eq_all : StackRep G.m (Se ++ (Sprev ++ Sanc)) lLo lHi rLo rHi := by
     simpa [List.append_assoc] using hrep0
   have hrep_below : StackRep G.m (Sprev ++ Sanc) lLo lHi rLo rHi := hrep_eq_all.drop_prefix
-  have hlen_mid : (Sprev ++ Sanc).length = Sanc.length + Sprev.length := by simp; omega
-  have hlen_all : (Sprev ++ Sanc).length + Se.length = Sanc.length + Sprev.length + Se.length := by omega
+  have hlen_mid : (Sprev ++ Sanc).length = Sanc.length + Sprev.length := by simp; wr_omega
+  have hlen_all : (Sprev ++ Sanc).length + Se.length = Sanc.length + Sprev.length + Se.length := by wr_omega
   sep_step from (G.m, Sprev, Sanc, lLo, lHi, rLo, rHi) -- rep := repP(...)
   sep_step from ⟨G, D, F0, Se, Sprev ++ Sanc, lLo, lHi, rLo, rHi, buf0, lowpt1, lowptRep⟩ -- ok := ccP(...)
   cases hcc_res : collapseChild D lowpt1 lowptRep F0 Se [] with
@@ -2931,7 +2947,7 @@ theorem mergeSiblingProc_meets {w : ℕ} {p : Program} {f repP ccP moP : ℕ}
     simp only [hcc_res]
     sep_run
     simp only [mergeSibling, hcc_raw]; sep_entail
-    · simp only [mergeSiblingCost, mergeSibling, hcc_raw]; push_cast; omega
+    · simp only [mergeSiblingCost, mergeSibling, hcc_raw]; push_cast; wr_omega
     · exact hrep0.1
     · exact hrep0.2.1
     · exact hrep0.2.2.1
@@ -2956,12 +2972,12 @@ theorem mergeSiblingProc_meets {w : ℕ} {p : Program} {f repP ccP moP : ℕ}
     | none =>
       simp only [hmo_res]; sep_entail
       simp only [mergeSiblingCost, mergeSibling, hcc_raw, hmo_res, mergeOntoCost]
-      push_cast; omega
+      push_cast; wr_omega
     | some p2 =>
       simp only [hmo_res]; sep_entail
       have hle := mergeOntoStack_length_le D lowptE F1 Sprev ⟨[], rAcc⟩ p2.1 p2.2 hmo_res
       simp only [mergeSiblingCost, mergeSibling, hcc_raw, hmo_res, mergeOntoCost]
-      push_cast; omega
+      push_cast; wr_omega
 
 /-- Module of conflict-pair stack primitives. -/
 def solverStackMod : Module String :=

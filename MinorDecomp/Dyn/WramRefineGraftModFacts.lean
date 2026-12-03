@@ -83,7 +83,7 @@ lemma hlt : ∀ x, R.d.nid x < R.d.h.cap := R.hp.rep.nid_lt
 
 lemma hVGn : ∀ v ∈ Finset.range R.d.n, v < R.d.n := fun _ hv => Finset.mem_range.mp hv
 
-lemma B_pos : 1 ≤ dynBagCap R.d.k := by unfold dynBagCap; omega
+lemma B_pos : 1 ≤ dynBagCap R.d.k := by unfold dynBagCap; wr_omega
 
 /-! ## The active arrays -/
 
@@ -156,7 +156,7 @@ lemma hinX : ∀ v < R.d.n, R.d.inX.getD v 0 = if v ∈ R.d.X then 1 else 0 := R
 lemma hblk_len : R.d.BV.length ≤ R.d.blkL.length := by
   have h1 := congrArg List.length R.hp.blk_take
   rw [List.length_take, List.length_map] at h1
-  omega
+  wr_omega
 
 lemma hblk_nd : (R.d.blkL.take R.d.BV.length).Nodup := by
   rw [R.hp.blk_take]
@@ -178,8 +178,8 @@ lemma hblk_get : ∀ bIdx < R.d.BV.length,
       R.d.blkL.getD bIdx 0 = R.d.nid b := fun bIdx hb => by
   have hlen := R.hblk_len
   have hmem : R.d.blkL.getD bIdx 0 ∈ R.d.blkL.take R.d.BV.length := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have hi : bIdx < (R.d.blkL.take R.d.BV.length).length := by rw [List.length_take]; omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hi : bIdx < (R.d.blkL.take R.d.BV.length).length := by rw [List.length_take]; wr_omega
     rw [← List.getElem_take (j := R.d.BV.length) (h := hi)]
     exact List.getElem_mem hi
   obtain ⟨b, hb, hbe⟩ := (R.hblk_mem _).mp hmem
@@ -194,7 +194,7 @@ lemma hblk_surj :
     List.mem_iff_getElem.mp ((R.hblk_mem (R.d.nid b)).mpr ⟨b, hb, rfl⟩)
   rw [List.length_take] at hbIdx
   rw [List.getElem_take] at hval
-  exact ⟨bIdx, by omega, by rw [List.getD_eq_getElem _ _ (by omega)]; exact hval⟩
+  exact ⟨bIdx, by wr_omega, by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hval⟩
 
 /-! ## The sizes -/
 
@@ -228,7 +228,7 @@ lemma nReach_pos : 1 ≤ R.d.nReach := by
   unfold RefGraftIn.nReach
   have := R.hp.pref.ne
   have : 0 < R.d.W.length := List.length_pos_of_ne_nil this
-  omega
+  wr_omega
 
 /-! ## The interfaces -/
 
@@ -263,7 +263,7 @@ theorem hB_ge :
   have h1 := Finset.card_le_card ht
   have h2 := (R.hp.ds_in.2.2.2.2.2.2 t).1
   unfold dynBagCap
-  omega
+  wr_omega
 
 end RefGraftRun
 

@@ -40,7 +40,7 @@ private lemma sum_take_le (f : ℕ → ℕ) (hs : List ℕ) (j : ℕ) :
     ((hs.take j).map f).sum ≤ (hs.map f).sum := by
   conv_rhs => rw [← List.take_append_drop j hs]
   rw [List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 lemma kSize_take_succ (S : SBDState) (hs : List ℕ) {i : ℕ} (hi : i < hs.length) :
     S.kSize (hs.take (i + 1)) = S.kSize (hs.take i) + S.nSize.getD (S.kidOf (hs.getD i 0)) 0 :=
@@ -75,7 +75,7 @@ theorem _root_.MinorDecomp.IsContractedState.kid_keep {G : HGraph ℕ ℕ} {S S'
   obtain ⟨t, ht⟩ : ∃ t, S.hEdge.getD h 0 = t := ⟨_, rfl⟩
   rw [ht] at hact hpar
   have htv := hV.te_valid t hact
-  have hlt : h < 2 * S.teNext := by have := hact.2.1; omega
+  have hlt : h < 2 * S.teNext := by have := hact.2.1; wr_omega
   -- The opposite half-edge `ho` of `h`.
   obtain ⟨ho, hho, hho_mem, hh_mem, hne_n, hpair⟩ : ∃ ho, S.hOpp.getD h 0 = ho ∧
       ho ∈ [2 * t, 2 * t + 1] ∧ h ∈ [2 * t, 2 * t + 1] ∧
@@ -94,7 +94,7 @@ theorem _root_.MinorDecomp.IsContractedState.kid_keep {G : HGraph ℕ ℕ} {S S'
   have hne : t ≠ te := by
     intro e
     subst e
-    rcases hC.uv_end with ⟨e0, e1⟩ | ⟨e0, e1⟩ <;> omega
+    rcases hC.uv_end with ⟨e0, e1⟩ | ⟨e0, e1⟩ <;> wr_omega
   have hact' : S'.isActiveTE t :=
     ⟨hact.1, hC.teNext_eq ▸ hact.2.1, (hC.teActive_other t hne).trans hact.2.2⟩
   have hE' : S'.hEdge.getD h 0 = t := (hC.hEdge_eq h hlt).trans ht
@@ -178,10 +178,10 @@ theorem KidsInv.init (hctx : KidsCtx w S0 y hs tcLen) (hVA : S0.ValidAdh G)
     KidsInv G L w S0 y hs tcLen 0 S0 tc := by
   refine ⟨hctx, Nat.zero_le _, by simpa using ContractChain.nil S0 y, hVA, hAd, rfl, rfl, rfl,
     rfl, ?_, ?_, ?_, le_rfl, le_rfl, ?_, hyc, hya, hyl, ?_, htc⟩
-  · rw [kSize_take_zero]; omega
-  · rw [kDeg_take_zero]; omega
-  · rw [kSize_take_zero]; omega
-  · rw [kSize_take_zero]; omega
+  · rw [kSize_take_zero]; wr_omega
+  · rw [kDeg_take_zero]; wr_omega
+  · rw [kSize_take_zero]; wr_omega
+  · rw [kSize_take_zero]; wr_omega
   · intro h hh
     rw [List.drop_zero] at hh
     exact ⟨hctx.mem h hh, rfl, hctx.leaf h hh, rfl, rfl⟩
@@ -253,9 +253,9 @@ theorem KidsInv.pre {i : ℕ} {S : SBDState} {tc : List ℕ}
   have x1 := hX.vCap; have x2 := hX.eCap; have x3 := hX.iCap; have x4 := hX.tc
   have x5 := hX.vW; have x6 := hX.numW; have x7 := hX.totW; have x8 := hX.degW
   have x9 := hX.szW
-  refine ⟨hact, hc1, hhv, hcy, rfl, hleaf, hI.yl, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, fun lv hlv => by have := hvd lv hlv; omega, by omega,
-    by omega⟩
+  refine ⟨hact, hc1, hhv, hcy, rfl, hleaf, hI.yl, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, fun lv hlv => by have := hvd lv hlv; wr_omega, by wr_omega,
+    by wr_omega⟩
 
 /-- **One contraction.** After the contraction of the other end of `hs[i]` into `y`, the
 invariant holds before `hs[i + 1]`. -/
@@ -275,7 +275,7 @@ theorem KidsInv.step {i : ℕ} {S S' : SBDState} {tc tc' : List ℕ}
     KidsInv G L w S0 y hs tcLen (i + 1) S' tc' := by
   have hV := hI.va.1
   obtain ⟨-, -, -, hcy, hcK, -⟩ := hI.pre hi rfl rfl rfl rfl
-  set u := S.hNode.getD (S.hOpp.getD (hs.getD i 0) 0) 0 with hu_def
+  wr_set u := S.hNode.getD (S.hOpp.getD (hs.getD i 0) 0) 0 with hu_def
   have hmem : hs.getD i 0 ∈ hs.drop i := by rw [drop_getD_cons hi]; exact List.mem_cons_self ..
   obtain ⟨-, -, -, hsize, hdeg⟩ := hI.later _ hmem
   rw [← hcK] at hsize hdeg
@@ -286,8 +286,8 @@ theorem KidsInv.step {i : ℕ} {S S' : SBDState} {tc tc' : List ℕ}
   have hI4 := hI.numEdges; have hI5 := hI.totalInc; have hI6 := hI.ySize
   have hyS := hC.nSize_v
   have hyu : y ≠ u := fun e => hcy e.symm
-  refine ⟨hI.ctx, by omega, ?_, hVA', hAd', ?_, ?_, ?_, ?_, by omega, by omega, by omega,
-    by omega, by omega, by omega, ?_, ?_, ?_, ?_, by rw [htc']; exact hI.tc_len⟩
+  refine ⟨hI.ctx, by wr_omega, ?_, hVA', hAd', ?_, ?_, ?_, ?_, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, ?_, ?_, ?_, ?_, by rw [htc']; exact hI.tc_len⟩
   · rw [take_succ_getD hi]; exact hI.chain.snoc hC hVA'
   · rw [hC.capN_eq]; exact hI.capN
   · rw [hcV]; exact hI.capV

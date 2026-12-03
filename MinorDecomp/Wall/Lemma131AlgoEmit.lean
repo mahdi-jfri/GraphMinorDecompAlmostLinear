@@ -38,13 +38,13 @@ end
 /-- The words of a map with labels: `4F + 1` of them. -/
 public theorem c1e_nodeMap_encode_length (M : NodeMap) : M.encode.length = 4 * M.F + 1 := by
   simp only [NodeMap.encode, Map.encode, List.length_append, List.length_cons, List.length_ofFn]
-  omega
+  wr_omega
 
 /-- The words of a cell: its three lists with their lengths, then its face. -/
 public theorem c1e_cell_encode_length (c : Cell) :
     c.encode.length = 4 + c.ports.length + c.verts.length + c.edges.length := by
   simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- The three lengths in the words of a cell. -/
 public theorem c1e_enc_getD (c : Cell) :
@@ -55,12 +55,12 @@ public theorem c1e_enc_getD (c : Cell) :
   simp only [List.append_assoc]
   refine ⟨by simp, ?_, ?_⟩
   · rw [List.getD_append_right _ _ _ _ (by simp)]
-    simp only [List.length_cons, show 1 + c.ports.length - (c.ports.length + 1) = 0 by omega]
+    simp only [List.length_cons, show 1 + c.ports.length - (c.ports.length + 1) = 0 by wr_omega]
     simp
-  · rw [List.getD_append_right _ _ _ _ (by simp; omega), List.getD_append_right _ _ _ _
-      (by simp; omega)]
+  · rw [List.getD_append_right _ _ _ _ (by simp; wr_omega), List.getD_append_right _ _ _ _
+      (by simp; wr_omega)]
     simp only [List.length_cons, show 2 + c.ports.length + c.verts.length - (c.ports.length + 1) -
-      (c.verts.length + 1) = 0 by omega]
+      (c.verts.length + 1) = 0 by wr_omega]
     simp
 
 /-- The cell `j` of `cs` in the words of all cells: its three lengths are at the offsets
@@ -97,17 +97,17 @@ public theorem c1e_cell_at (cs : List Cell) {j : ℕ} (hj : j < cs.length) :
       (cs.flatMap Cell.encode).getD (c1eOff cs j + t) 0 = cs[j].encode.getD t 0 := by
     intro t ht
     rw [hsplit, List.getD_append_right _ _ _ _ (by simp [c1eOff]), List.getD_append _ _ _ _
-      (by simp only [c1eOff]; omega)]
+      (by simp only [c1eOff]; wr_omega)]
     congr 1
     simp [c1eOff]
   obtain ⟨g0, g1, g2⟩ := c1e_enc_getD cs[j]
-  refine ⟨?_, ?_, ?_, by rw [hoff, hlen]; omega, ?_⟩
-  · have := hget 0 (by omega)
+  refine ⟨?_, ?_, ?_, by rw [hoff, hlen]; wr_omega, ?_⟩
+  · have := hget 0 (by wr_omega)
     rw [Nat.add_zero] at this
     rw [this, g0]
-  · rw [Nat.add_assoc, hget _ (by omega), g1]
+  · rw [Nat.add_assoc, hget _ (by wr_omega), g1]
   · rw [show c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length =
-      c1eOff cs j + (2 + cs[j].ports.length + cs[j].verts.length) by omega, hget _ (by omega), g2]
+      c1eOff cs j + (2 + cs[j].ports.length + cs[j].verts.length) by wr_omega, hget _ (by wr_omega), g2]
   · rw [hsplit, hoff]
     simp [c1eOff]
 
@@ -117,10 +117,10 @@ public theorem c1e_partStarts_take (s : ℕ) (cs : List Cell) {j : ℕ} (hj : j 
       (partStarts s (cs.map Cell.encode)).take j ++ [s + c1eOff cs j] := by
   have hl := partStarts_length s (cs.map Cell.encode)
   rw [List.length_map] at hl
-  rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some]
+  rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some]
   congr 2
-  have h := partStarts_getD s (cs.map Cell.encode) (i := j) (by simp; omega)
-  rw [List.getD_eq_getElem _ 0 (by omega)] at h
+  have h := partStarts_getD s (cs.map Cell.encode) (i := j) (by simp; wr_omega)
+  rw [List.getD_eq_getElem _ 0 (by wr_omega)] at h
   rw [h, ← List.map_take]
   simp [c1eOff, List.length_flatMap, Function.comp_def]
 
@@ -138,7 +138,7 @@ public theorem c1e_words_eq (Zl : List ℕ) (i₀ : ℕ) (vs es cyl : List ℕ) 
           R.cells.flatMap Cell.encode))))))) := by
   simp only [lemma131Words, encParts, List.cons_append, List.nil_append, partStarts,
     List.length_cons, List.length_map, List.length_nil, List.flatten_cons]
-  rw [show R.cells.length + 1 + 1 + 1 + 1 + 1 + 1 = R.cells.length + 6 by omega, Nat.zero_add]
+  rw [show R.cells.length + 1 + 1 + 1 + 1 + 1 + 1 = R.cells.length + 6 by wr_omega, Nat.zero_add]
   rfl
 
 /-- The number of output words of Lemma 13.1. -/
@@ -149,7 +149,7 @@ public theorem c1e_words_length (Zl : List ℕ) (i₀ : ℕ) (vs es cyl : List �
   rw [c1e_words_eq]
   simp only [List.length_append, List.length_cons, List.length_nil, partStarts_length,
     List.length_map, SurfaceRendition.encode]
-  omega
+  wr_omega
 
 /-- The words of a surface rendition: the map, the number of cells, then the cells. -/
 public theorem c1e_encode_facts (R : SurfaceRendition) :
@@ -163,22 +163,22 @@ public theorem c1e_encode_facts (R : SurfaceRendition) :
   have hl := c1e_nodeMap_encode_length R.map
   refine ⟨by simp [SurfaceRendition.encode, NodeMap.encode, Map.encode], ?_, ?_, ?_, ?_, ?_⟩
   · unfold SurfaceRendition.encode
-    rw [List.getD_append_right _ _ _ _ (by omega), hl, Nat.sub_self, List.getD_cons_zero]
+    rw [List.getD_append_right _ _ _ _ (by wr_omega), hl, Nat.sub_self, List.getD_cons_zero]
   · simp only [SurfaceRendition.encode, List.length_append, List.length_cons, hl]
-    omega
+    wr_omega
   · simp [SurfaceRendition.encode, ← hl]
   · have hlen : R.encode.length = 4 * R.map.F + 2 + (R.cells.flatMap Cell.encode).length := by
       simp only [SurfaceRendition.encode, List.length_append, List.length_cons, hl]
-      omega
+      wr_omega
     rw [hlen]
     unfold SurfaceRendition.encode
-    rw [List.drop_append, List.drop_eq_nil_of_le (by rw [hl]; omega), List.nil_append, hl,
-      show 4 * R.map.F + 1 + 1 - (4 * R.map.F + 1) = 1 by omega, List.drop_one, List.tail_cons,
-      List.take_of_length_le (by omega)]
+    rw [List.drop_append, List.drop_eq_nil_of_le (by rw [hl]; wr_omega), List.nil_append, hl,
+      show 4 * R.map.F + 1 + 1 - (4 * R.map.F + 1) = 1 by wr_omega, List.drop_one, List.tail_cons,
+      List.take_of_length_le (by wr_omega)]
   · intro i hi
     unfold SurfaceRendition.encode
-    rw [List.getD_append_right _ _ _ _ (by omega), hl,
-      show 4 * R.map.F + 1 + 1 + i - (4 * R.map.F + 1) = i + 1 by omega, List.getD_cons_succ]
+    rw [List.getD_append_right _ _ _ _ (by wr_omega), hl,
+      show 4 * R.map.F + 1 + 1 + i - (4 * R.map.F + 1) = i + 1 by wr_omega, List.getD_cons_succ]
 
 /-! ## The starts of the cells -/
 
@@ -238,28 +238,28 @@ public theorem c1eStarts_meets {w : ℕ} {p : Program} {f : ℕ}
     (hproc : p.procs[f]? = some c1eStarts) :
     Meets w p f ((c1eStartsSpec w).withCost fun x _ => 90 * x.cs.length + 30) := by
   sep_enter ⟨R, q0, cs, s0⟩ with hR hqR hrw hdw hsw hw4
-  set n := cs.length with hn
-  set L := cs.map Cell.encode with hL
+  wr_set n := cs.length with hn
+  wr_set L := cs.map Cell.encode with hL
   have hPL : (partStarts s0 L).length = n + 1 := by rw [partStarts_length, hL, List.length_map]
   have hoffle : ∀ j ≤ n, c1eOff cs j ≤ (cs.flatMap Cell.encode).length := by
     intro j hj
     rcases Nat.eq_zero_or_pos j with rfl | hj0
     · simp [c1eOff]
-    · obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
-      exact (c1e_cell_at cs (j := j') (by omega)).2.2.2.2
+    · obtain ⟨j', rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
+      exact (c1e_cell_at cs (j := j') (by wr_omega)).2.2.2.2
   have hset : ∀ j < n + 1, ∀ v, v = s0 + c1eOff cs j →
       ((partStarts s0 L).take j ++ List.replicate (n + 1 - j) 0).set j v =
         (partStarts s0 L).take (j + 1) ++ List.replicate (n + 1 - (j + 1)) 0 := by
     intro j hj v hv
-    have h1 := c1r_set_pref (pre := (partStarts s0 L).take j) (m := n + 1 - j) (v := v) (by omega)
-    rw [List.length_take, Nat.min_eq_left (by omega)] at h1
-    rw [h1, hv, hL, c1e_partStarts_take s0 cs (by omega)]
+    have h1 := c1r_set_pref (pre := (partStarts s0 L).take j) (m := n + 1 - j) (v := v) (by wr_omega)
+    rw [List.length_take, Nat.min_eq_left (by wr_omega)] at h1
+    rw [h1, hv, hL, c1e_partStarts_take s0 cs (by wr_omega)]
     congr 2
   have hlenS : ∀ j ≤ n + 1,
       ((partStarts s0 L).take j ++ List.replicate (n + 1 - j) 0).length = n + 1 := by
     intro j hj
     simp only [List.length_append, List.length_take, List.length_replicate, hPL]
-    omega
+    wr_omega
   rw [c1r_free_eq, show List.replicate (n + 1) 0 =
     (partStarts s0 L).take 0 ++ List.replicate (n + 1 - 0) 0 by simp]
   sep_for (fun j (st : ℕ × ℕ × ℕ) =>
@@ -267,19 +267,19 @@ public theorem c1eStarts_meets {w : ℕ} {p : Program} {f : ℕ}
      80 * (n - j) + 10,
      [Assn.list rP R, Assn.list d ((partStarts s0 L).take j ++ List.replicate (n + 1 - j) 0)]⟩)
     with ⟨a, b, c⟩
-  · obtain ⟨hp, hv, he, hnext, hle⟩ := c1e_cell_at cs (j := j) (by omega)
-    have hl := hlenS j (by omega)
-    have hoj := hoffle j (by omega)
+  · obtain ⟨hp, hv, he, hnext, hle⟩ := c1e_cell_at cs (j := j) (by wr_omega)
+    have hl := hlenS j (by wr_omega)
+    have hoj := hoffle j (by wr_omega)
     have hA : R.getD (q0 + c1eOff cs j) 0 = cs[j].ports.length := by
-      rw [hR _ (by omega), hp]
+      rw [hR _ (by wr_omega), hp]
     have hB : R.getD (q0 + c1eOff cs j + 1 + cs[j].ports.length) 0 = cs[j].verts.length := by
       rw [show q0 + c1eOff cs j + 1 + cs[j].ports.length =
-        q0 + (c1eOff cs j + 1 + cs[j].ports.length) by omega, hR _ (by omega), hv]
+        q0 + (c1eOff cs j + 1 + cs[j].ports.length) by wr_omega, hR _ (by wr_omega), hv]
     have hC : R.getD (q0 + c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length) 0 =
         cs[j].edges.length := by
       rw [show q0 + c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length =
-        q0 + (c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length) by omega,
-        hR _ (by omega), he]
+        q0 + (c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length) by wr_omega,
+        hR _ (by wr_omega), he]
     sep_step
     sep_step
     have ha : a_1 = cs[j].ports.length := by rw [ha_1, ← List.getD_eq_getElem _ 0, hA]
@@ -287,21 +287,21 @@ public theorem c1eStarts_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     have hb : b_1 = cs[j].verts.length := by
       rw [hb_1, ← List.getD_eq_getElem _ 0, show q0 + c1eOff cs j + cs[j].ports.length + 1 =
-        q0 + c1eOff cs j + 1 + cs[j].ports.length by omega, hB]
+        q0 + c1eOff cs j + 1 + cs[j].ports.length by wr_omega, hB]
     subst hb
     sep_step
     have hc : c_1 = cs[j].edges.length := by
       rw [hc_1, ← List.getD_eq_getElem _ 0, show q0 + c1eOff cs j + cs[j].ports.length +
         cs[j].verts.length + 2 = q0 + c1eOff cs j + 2 + cs[j].ports.length + cs[j].verts.length
-        by omega, hC]
+        by wr_omega, hC]
     subst hc
     sep_run
-    exact hset j (by omega) _ rfl
+    exact hset j (by wr_omega) _ rfl
   · have hfin : ((partStarts s0 L).take n ++ List.replicate (n + 1 - n) 0).set n
         (s0 + c1eOff cs n) = partStarts s0 L := by
-      rw [hset n (by omega) _ rfl, Nat.sub_self, List.replicate_zero, List.append_nil,
-        List.take_of_length_le (by omega)]
-    have hl := hlenS n (by omega)
+      rw [hset n (by wr_omega) _ rfl, Nat.sub_self, List.replicate_zero, List.append_nil,
+        List.take_of_length_le (by wr_omega)]
+    have hl := hlenS n (by wr_omega)
     have hon := hoffle n le_rfl
     sep_run
 

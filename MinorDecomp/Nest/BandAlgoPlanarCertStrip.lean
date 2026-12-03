@@ -37,7 +37,7 @@ noncomputable def planarStripInput {I : Lemma107PlanarInput} (cc : PlanarCropCer
   p := I.p
   nTarget := 8 * I.n
   C := fun j : Fin (Wall.lemma106L I.p) =>
-    cc.rc.C_sub ⟨I.c + 1 + j.1, by have := j.2; dsimp; omega⟩
+    cc.rc.C_sub ⟨I.c + 1 + j.1, by have := j.2; dsimp; wr_omega⟩
   hN := cc.hN_off
   P := planarCropTx cc.rc cc.bRay
   X := planarCropBankXSub cc.hn cc.hr cc.rc cc.bRay
@@ -288,18 +288,18 @@ theorem planarStrip_of_post {I : Lemma107PlanarInput} (cc : PlanarCropCert I)
       (st_drawn : DrawnIsolatedStrip cc.rc.S_g Z_g (8 * I.n) (bandStep_8n_ge2 cc.hn)),
       Z_g.card ≤ Wall.lemma106A I.p ∧
       (∀ z ∈ Z_g, z < cc.rc.S_g.graph.n ∧ z ∉ cc.rc.S_g.sites ∧
-        z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩).verts ∧
+        z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩).verts ∧
         z ∉ (cc.rc.T_g.outerSubgraph cc.rc.arcChoice_g
           (cc.rc.T_g.fullTrace cc.rc.hR_g
-            (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩)
-            (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩))).verts) ∧
+            (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩)
+            (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩))).verts) ∧
       StrictMono sel ∧
       (∀ k : Fin (8 * I.n),
         (st_drawn.rails k).IsPathIn cc.rc.S_g.graph {v | v < cc.rc.S_g.graph.n} {e | e < cc.rc.S_g.graph.m}) ∧
       (∀ k : Fin (8 * I.n),
         let q := letterPath I.L I.r 0 (sel k).1
-        let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
-        let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+        let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
+        let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
         let P_sub_k := pullPath cc.rc.vInv cc.rc.eInv (q.subpath bX (q.verts.length - 1 - bY))
         (st_drawn.rails k).verts = P_sub_k.verts ∧
         (st_drawn.rails k).first = P_sub_k.first ∧
@@ -337,14 +337,14 @@ theorem planarStrip_of_post {I : Lemma107PlanarInput} (cc : PlanarCropCert I)
   have hP_get : ∀ i : Fin I.r,
       (planarCropTx cc.rc cc.bRay).paths[i.1]'(hPlen_tx.symm ▸ i.2) =
         pullPath cc.rc.vInv cc.rc.eInv ((letterPath I.L I.r 0 i.1).subpath
-          (cc.bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩))
+          (cc.bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩))
           ((letterPath I.L I.r 0 i.1).verts.length - 1 -
-            cc.bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩))) := fun i => by
+            cc.bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩))) := fun i => by
     simp [planarCropTx]
   have hst_orig : ∀ k : Fin (8 * I.n),
       let q := letterPath I.L I.r 0 (sel k).1
-      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
-      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
+      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
       let P_sub_k := pullPath cc.rc.vInv cc.rc.eInv (q.subpath bX (q.verts.length - 1 - bY))
       (st_drawn.rails k).verts = P_sub_k.verts ∧
       (st_drawn.rails k).first = P_sub_k.first ∧

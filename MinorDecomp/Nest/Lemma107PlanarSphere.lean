@@ -28,7 +28,7 @@ two-hole sphere host rendition (`host`, `hole`, `rev`) required by `BandSphereDa
 
 namespace MinorDecomp
 
-private theorem fin2_cases (o : Fin 2) : o = 0 ∨ o = 1 := by omega
+private theorem fin2_cases (o : Fin 2) : o = 0 ∨ o = 1 := by wr_omega
 
 private theorem list_getElem_fin_eq {α : Type*} (L : List α) (j : ℕ) (hj : j < L.length) :
     L[j]'hj = L[(⟨j, hj⟩ : Fin L.length)] := rfl
@@ -52,26 +52,26 @@ private theorem path_edge_bracket_nodes {G : Graph} {M : NodeMap} {surfCells : L
     (r : ℕ) (hr : r < P.edges.length) (k : Fin surfCells.length) (hk : P.edges[r]'hr ∈ surfCells[k].edges) :
     ∃ p q : ℕ, ∃ (hpq : p < q) (hq : q < P.verts.length) (he : p < P.edges.length),
       p ≤ r ∧ r < q ∧
-      M.IsNode (P.verts[p]'(by omega)) ∧ M.IsNode (P.verts[q]'hq) ∧
-      (∀ t (_ht1 : p < t) (_ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by omega))) ∧
+      M.IsNode (P.verts[p]'(by wr_omega)) ∧ M.IsNode (P.verts[q]'hq) ∧
+      (∀ t (_ht1 : p < t) (_ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by wr_omega))) ∧
       P.edges[p]'he ∈ surfCells[k].edges ∧
-      P.verts[p]'(by omega) ∈ surfCells[k].ports ∧
+      P.verts[p]'(by wr_omega) ∈ surfCells[k].ports ∧
       P.verts[q]'hq ∈ surfCells[k].ports ∧
-      P.verts[p]'(by omega) ≠ P.verts[q]'hq := by
+      P.verts[p]'(by wr_omega) ≠ P.verts[q]'hq := by
   classical
   have hEL : P.edges.length + 1 = P.verts.length := hP.2.2.1
-  have h0_node : M.IsNode (P.verts[0]'(by omega)) := by
-    have h0 : P.first = P.verts[0]'(by omega) := by
-      unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+  have h0_node : M.IsNode (P.verts[0]'(by wr_omega)) := by
+    have h0 : P.first = P.verts[0]'(by wr_omega) := by
+      unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
     exact h0 ▸ hPf
-  have hlast_node : M.IsNode (P.verts[P.verts.length - 1]'(by omega)) := by
-    have hl : P.last = P.verts[P.verts.length - 1]'(by omega) := by
-      unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+  have hlast_node : M.IsNode (P.verts[P.verts.length - 1]'(by wr_omega)) := by
+    have hl : P.last = P.verts[P.verts.length - 1]'(by wr_omega) := by
+      unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
     exact hl ▸ hPl
   -- Largest node index `p ≤ r`:
   let S_le : Finset ℕ := (Finset.range (r + 1)).filter fun t =>
     ∃ ht : t < P.verts.length, M.IsNode (P.verts[t]'ht)
-  have h0_in : 0 ∈ S_le := by simp [S_le]; exact ⟨by omega, h0_node⟩
+  have h0_in : 0 ∈ S_le := by simp [S_le]; exact ⟨by wr_omega, h0_node⟩
   let p : ℕ := S_le.max' ⟨0, h0_in⟩
   have hp_mem := Finset.mem_filter.mp (Finset.max'_mem S_le ⟨0, h0_in⟩)
   have hp_le : p ≤ r := Nat.lt_succ_iff.mp (Finset.mem_range.mp hp_mem.1)
@@ -80,100 +80,100 @@ private theorem path_edge_bracket_nodes {G : Graph} {M : NodeMap} {surfCells : L
   let S_gt : Finset ℕ := (Finset.Ioc r (P.verts.length - 1)).filter fun t =>
     ∃ ht : t < P.verts.length, M.IsNode (P.verts[t]'ht)
   have hl_in : P.verts.length - 1 ∈ S_gt := by
-    simp [S_gt]; exact ⟨by omega, by omega, hlast_node⟩
+    simp [S_gt]; exact ⟨by wr_omega, by wr_omega, hlast_node⟩
   let q : ℕ := S_gt.min' ⟨P.verts.length - 1, hl_in⟩
   have hq_mem := Finset.mem_filter.mp (Finset.min'_mem S_gt ⟨P.verts.length - 1, hl_in⟩)
   have hr_lt_q : r < q := (Finset.mem_Ioc.mp hq_mem.1).1
   obtain ⟨hq_lt, hq_node⟩ := hq_mem.2
-  have hmid : ∀ t (ht1 : p < t) (ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by omega)) := by
+  have hmid : ∀ t (ht1 : p < t) (ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by wr_omega)) := by
     intro t ht1 ht2 hn
     by_cases htr : t ≤ r
-    · have ht_in : t ∈ S_le := by simp [S_le]; exact ⟨by omega, by omega, hn⟩
+    · have ht_in : t ∈ S_le := by simp [S_le]; exact ⟨by wr_omega, by wr_omega, hn⟩
       exact Nat.not_lt_of_ge (Finset.le_max' S_le t ht_in) ht1
-    · have ht_in : t ∈ S_gt := by simp [S_gt]; exact ⟨by omega, by omega, hn⟩
+    · have ht_in : t ∈ S_gt := by simp [S_gt]; exact ⟨by wr_omega, by wr_omega, hn⟩
       exact Nat.not_lt_of_ge (Finset.min'_le S_gt t ht_in) ht2
   -- Helper: adjacent edges sharing a non-node vertex lie in the same cell:
   have hstep_same : ∀ t (ht1 : p ≤ t) (ht2 : t + 1 < q), ∀ k₁ k₂ : Fin surfCells.length,
-      P.edges[t]'(by omega) ∈ surfCells[k₁].edges → P.edges[t + 1]'(by omega) ∈ surfCells[k₂].edges →
+      P.edges[t]'(by wr_omega) ∈ surfCells[k₁].edges → P.edges[t + 1]'(by wr_omega) ∈ surfCells[k₂].edges →
       k₁ = k₂ := by
     intro t ht1 ht2 k₁ k₂ h1 h2
     by_contra hne
     obtain ⟨hm1, hv1a, hv1b⟩ := hcell_edges _ (List.getElem_mem k₁.2) _ h1
     obtain ⟨hm2, hv2a, hv2b⟩ := hcell_edges _ (List.getElem_mem k₂.2) _ h2
-    obtain ⟨he1, _, hJ1⟩ := hP.2.2.2.2 ⟨t, by omega⟩
-    obtain ⟨he2, _, hJ2⟩ := hP.2.2.2.2 ⟨t + 1, by omega⟩
-    have hv_in1 : P.verts[t + 1]'(by omega) ∈ surfCells[k₁].verts := by
+    obtain ⟨he1, _, hJ1⟩ := hP.2.2.2.2 ⟨t, by wr_omega⟩
+    obtain ⟨he2, _, hJ2⟩ := hP.2.2.2.2 ⟨t + 1, by wr_omega⟩
+    have hv_in1 : P.verts[t + 1]'(by wr_omega) ∈ surfCells[k₁].verts := by
       have : G.edge ⟨_, hm1⟩ = G.edge ⟨_, he1⟩ := rfl
       rw [this] at hv1a hv1b
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ1
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ1
       rcases hJ1 with ⟨_, h⟩ | ⟨h, _⟩
       · exact h ▸ hv1b
       · exact h ▸ hv1a
-    have hv_in2 : P.verts[t + 1]'(by omega) ∈ surfCells[k₂].verts := by
+    have hv_in2 : P.verts[t + 1]'(by wr_omega) ∈ surfCells[k₂].verts := by
       have : G.edge ⟨_, hm2⟩ = G.edge ⟨_, he2⟩ := rfl
       rw [this] at hv2a hv2b
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ2
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ2
       rcases hJ2 with ⟨h, _⟩ | ⟨_, h⟩
       · exact h ▸ hv2a
       · exact h ▸ hv2b
-    exact hmid (t + 1) (by omega) ht2 (hcell_sh k₁ k₂ hne _ hv_in1 hv_in2)
-  have hall_in_k : ∀ t (ht1 : p ≤ t) (ht2 : t < q), P.edges[t]'(by omega) ∈ surfCells[k].edges := by
-    have hdown : ∀ d, p + d ≤ r → P.edges[r - d]'(by omega) ∈ surfCells[k].edges := by
+    exact hmid (t + 1) (by wr_omega) ht2 (hcell_sh k₁ k₂ hne _ hv_in1 hv_in2)
+  have hall_in_k : ∀ t (ht1 : p ≤ t) (ht2 : t < q), P.edges[t]'(by wr_omega) ∈ surfCells[k].edges := by
+    have hdown : ∀ d, p + d ≤ r → P.edges[r - d]'(by wr_omega) ∈ surfCells[k].edges := by
       intro d; induction d with
       | zero => intro _; simpa using hk
       | succ d ih =>
         intro hge
-        have hprev := ih (by omega)
-        obtain ⟨k', hk'⟩ := hP_cov _ (List.getElem_mem (show r - (d + 1) < P.edges.length by omega))
-        have hprev' : P.edges[r - (d + 1) + 1]'(by omega) ∈ surfCells[k].edges := by
-          have heq_idx : r - (d + 1) + 1 = r - d := by omega
+        have hprev := ih (by wr_omega)
+        obtain ⟨k', hk'⟩ := hP_cov _ (List.getElem_mem (show r - (d + 1) < P.edges.length by wr_omega))
+        have hprev' : P.edges[r - (d + 1) + 1]'(by wr_omega) ∈ surfCells[k].edges := by
+          have heq_idx : r - (d + 1) + 1 = r - d := by wr_omega
           simpa [heq_idx] using hprev
-        have hkk' := hstep_same (r - (d + 1)) (by omega) (by omega) k' k hk' hprev'
+        have hkk' := hstep_same (r - (d + 1)) (by wr_omega) (by wr_omega) k' k hk' hprev'
         exact hkk' ▸ hk'
-    have hup : ∀ d (_hd : r + d < q), P.edges[r + d]'(by omega) ∈ surfCells[k].edges := by
+    have hup : ∀ d (_hd : r + d < q), P.edges[r + d]'(by wr_omega) ∈ surfCells[k].edges := by
       intro d; induction d with
       | zero => intro _; simpa using hk
       | succ d ih =>
         intro hlt
-        have hprev := ih (by omega)
-        obtain ⟨k', hk'⟩ := hP_cov _ (List.getElem_mem (show r + (d + 1) < P.edges.length by omega))
-        have hkk' := hstep_same (r + d) (by omega) (by omega) k k' hprev hk'
+        have hprev := ih (by wr_omega)
+        obtain ⟨k', hk'⟩ := hP_cov _ (List.getElem_mem (show r + (d + 1) < P.edges.length by wr_omega))
+        have hkk' := hstep_same (r + d) (by wr_omega) (by wr_omega) k k' hprev hk'
         exact hkk'.symm ▸ hk'
     intro t ht1 ht2
     by_cases htr : t ≤ r
-    · have h1 := hdown (r - t) (by omega)
-      have heq : r - (r - t) = t := by omega
+    · have h1 := hdown (r - t) (by wr_omega)
+      have heq : r - (r - t) = t := by wr_omega
       exact (by simpa [heq] using h1)
-    · have h1 := hup (t - r) (by omega)
-      have heq : r + (t - r) = t := by omega
+    · have h1 := hup (t - r) (by wr_omega)
+      have heq : r + (t - r) = t := by wr_omega
       exact (by simpa [heq] using h1)
-  have hep_k : P.edges[p]'(by omega) ∈ surfCells[k].edges := hall_in_k p (le_refl _) (by omega)
-  have heq_k : P.edges[q - 1]'(by omega) ∈ surfCells[k].edges := hall_in_k (q - 1) (by omega) (by omega)
-  have hp_port : P.verts[p]'(by omega) ∈ surfCells[k].ports := by
+  have hep_k : P.edges[p]'(by wr_omega) ∈ surfCells[k].edges := hall_in_k p (le_refl _) (by wr_omega)
+  have heq_k : P.edges[q - 1]'(by wr_omega) ∈ surfCells[k].edges := hall_in_k (q - 1) (by wr_omega) (by wr_omega)
+  have hp_port : P.verts[p]'(by wr_omega) ∈ surfCells[k].ports := by
     obtain ⟨hm, hv1, hv2⟩ := hcell_edges _ (List.getElem_mem k.2) _ hep_k
-    obtain ⟨he, _, hJ⟩ := hP.2.2.2.2 ⟨p, by omega⟩
+    obtain ⟨he, _, hJ⟩ := hP.2.2.2.2 ⟨p, by wr_omega⟩
     have : G.edge ⟨_, hm⟩ = G.edge ⟨_, he⟩ := rfl
     rw [this] at hv1 hv2
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
     refine hcell_np _ (List.getElem_mem k.2) _ ?_ hp_node
     rcases hJ with ⟨h, _⟩ | ⟨_, h⟩
     · exact h ▸ hv1
     · exact h ▸ hv2
   have hq_port : P.verts[q]'hq_lt ∈ surfCells[k].ports := by
     obtain ⟨hm, hv1, hv2⟩ := hcell_edges _ (List.getElem_mem k.2) _ heq_k
-    obtain ⟨he, _, hJ⟩ := hP.2.2.2.2 ⟨q - 1, by omega⟩
+    obtain ⟨he, _, hJ⟩ := hP.2.2.2.2 ⟨q - 1, by wr_omega⟩
     have : G.edge ⟨_, hm⟩ = G.edge ⟨_, he⟩ := rfl
     rw [this] at hv1 hv2
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
-    have hidx : q - 1 + 1 = q := by omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
+    have hidx : q - 1 + 1 = q := by wr_omega
     simp only [hidx] at hJ
     refine hcell_np _ (List.getElem_mem k.2) _ ?_ hq_node
     rcases hJ with ⟨_, h⟩ | ⟨h, _⟩
     · exact h ▸ hv2
     · exact h ▸ hv1
-  have hpq_ne : P.verts[p]'(by omega) ≠ P.verts[q]'hq_lt := fun h => by
-    have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-  exact ⟨p, q, by omega, hq_lt, by omega, hp_le, hr_lt_q, hp_node, hq_node, hmid, hep_k, hp_port, hq_port, hpq_ne⟩
+  have hpq_ne : P.verts[p]'(by wr_omega) ≠ P.verts[q]'hq_lt := fun h => by
+    have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+  exact ⟨p, q, by wr_omega, hq_lt, by wr_omega, hp_le, hr_lt_q, hp_node, hq_node, hmid, hep_k, hp_port, hq_port, hpq_ne⟩
 
 section MapHelpers
 
@@ -272,8 +272,8 @@ public theorem path_cells_on_chosenSide {G : Graph} {M : NodeMap} (hM : M.IsVali
              (Map.onChosenSide_of_sameFace hsfB).mp (hall zb hlB)⟩
     | succ t ih =>
       intro ht
-      have ht0 : t < P.verts.length := by omega
-      have hte : t < P.edges.length := by have := hP.2.2.1; omega
+      have ht0 : t < P.verts.length := by wr_omega
+      have hte : t < P.edges.length := by have := hP.2.2.1; wr_omega
       obtain ⟨k0, hk0⟩ := hP_cov _ (List.getElem_mem hte)
       obtain ⟨he_lt, _, hJ⟩ := hP.2.2.2.2 ⟨t, hte⟩
       rw [List.getD_eq_getElem _ _ ht0, List.getD_eq_getElem _ _ ht] at hJ
@@ -306,8 +306,8 @@ public theorem path_cells_on_chosenSide {G : Graph} {M : NodeMap} (hM : M.IsVali
     exact hinv t ht
   · obtain ⟨t, ht, rfl⟩ := List.mem_iff_getElem.mp he
     obtain ⟨he_lt, _, hJ⟩ := hP.2.2.2.2 ⟨t, ht⟩
-    have ht0 : t < P.verts.length := by have := hP.2.2.1; omega
-    have ht1 : t + 1 < P.verts.length := by have := hP.2.2.1; omega
+    have ht0 : t < P.verts.length := by have := hP.2.2.1; wr_omega
+    have ht1 : t + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
     rw [List.getD_eq_getElem _ _ ht0, List.getD_eq_getElem _ _ ht1] at hJ
     obtain ⟨he_lt', h1v, h2v⟩ := hcells_edges _ (List.getElem_mem k.2) _ hk
     have hedge_eq : G.edge ⟨P.edges[t]'ht, he_lt'⟩ = G.edge ⟨P.edges[t]'ht, he_lt⟩ := rfl
@@ -559,8 +559,8 @@ private theorem cutOpening_D_cell_on_out {G : Graph} {n : ℕ} {M : NodeMap}
       (fun e' he' => hD_cov i e' (hPE e' he')) hPf hPl r hr k hk
   obtain ⟨c, hcΓ, hse⟩ := hPch p q hpq hq hep hp_n hq_n hmid k hep_k
   have hc_out := hΓ_on_out_other i c hcΓ
-  have hch_out : onChosenSide M.toMap Γ_other fOut ((surfRefs k).chord (P.verts[p]'(by omega)) (P.verts[q]'hq)) ∧
-      onChosenSide M.toMap Γ_other fOut (M.t2 ((surfRefs k).chord (P.verts[p]'(by omega)) (P.verts[q]'hq))) := by
+  have hch_out : onChosenSide M.toMap Γ_other fOut ((surfRefs k).chord (P.verts[p]'(by wr_omega)) (P.verts[q]'hq)) ∧
+      onChosenSide M.toMap Γ_other fOut (M.t2 ((surfRefs k).chord (P.verts[p]'(by wr_omega)) (P.verts[q]'hq))) := by
     have ht0_s : ∀ w : Fin M.F, onChosenSide M.toMap Γ_other fOut w → onChosenSide M.toMap Γ_other fOut (M.t0 w) :=
       fun w hw => (Map.onChosenSide_of_sameFace (M.toMap.sameFace_t0 w)).mp hw
     rcases (M.toMap.sameEdge_iff hM.1).mp hse with h | h | h | h
@@ -624,10 +624,10 @@ private theorem cutOpening_pieceChordMatch {G : Graph} {M : NodeMap}
   have hPf0 : M₀.IsNode P.first := hM_to_M0 P.first (hPV P.first hPf_mem) hPf
   have hPl0 : M₀.IsNode P.last := hM_to_M0 P.last (hPV P.last hPl_mem) hPl
   refine ⟨P, hP, heP, hPV, hPE, hPf0, hPl0, fun p q hpq hq hep hp_n hq_n hmid j he_j => ?_⟩
-  have hp_nM : M.IsNode (P.verts[p]'(by omega)) := let ⟨z, _, hlz⟩ := (hM₀_node_iff _).mp hp_n; ⟨z, hlz⟩
+  have hp_nM : M.IsNode (P.verts[p]'(by wr_omega)) := let ⟨z, _, hlz⟩ := (hM₀_node_iff _).mp hp_n; ⟨z, hlz⟩
   have hq_nM : M.IsNode (P.verts[q]'hq) := let ⟨z, _, hlz⟩ := (hM₀_node_iff _).mp hq_n; ⟨z, hlz⟩
-  have hmidM : ∀ t (_ht1 : p < t) (_ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by omega)) := fun t ht1 ht2 hn =>
-    hmid t ht1 ht2 (hM_to_M0 _ (hPV _ (List.getElem_mem (by omega))) hn)
+  have hmidM : ∀ t (_ht1 : p < t) (_ht2 : t < q), ¬ M.IsNode (P.verts[t]'(by wr_omega)) := fun t ht1 ht2 hn =>
+    hmid t ht1 ht2 (hM_to_M0 _ (hPV _ (List.getElem_mem (by wr_omega))) hn)
   have heM : P.edges[p]'hep ∈ surfCells[orig j].edges := hget₀_edges j ▸ he_j
   have honM := hPch p q hpq hq hep hp_nM hq_nM hmidM (orig j) heM
   obtain ⟨p', q', _, hq', _, hp'le, hlt_q', hp'n, hq'n, hmid', _, hp'p, hq'p, hpq'_ne⟩ :=
@@ -637,15 +637,15 @@ private theorem cutOpening_pieceChordMatch {G : Graph} {M : NodeMap}
     by_contra hne
     by_cases hlt : p' < p
     · exact hmid' p hlt hlt_q' hp_nM
-    · omega
+    · wr_omega
   have hq'_eq : q' = q := by
     by_contra hne
     by_cases hlt : q' < q
-    · exact hmidM q' (by omega) hlt hq'n
-    · exact hmid' q (by omega) (by omega) hq_nM
-  have hpa : P.verts[p]'(by omega) ∈ surfCells[orig j].ports := hp'_eq ▸ hp'p
+    · exact hmidM q' (by wr_omega) hlt hq'n
+    · exact hmid' q (by wr_omega) (by wr_omega) hq_nM
+  have hpa : P.verts[p]'(by wr_omega) ∈ surfCells[orig j].ports := hp'_eq ▸ hp'p
   have hpb : P.verts[q]'hq ∈ surfCells[orig j].ports := hq'_eq ▸ hq'p
-  have hne_pq : P.verts[p]'(by omega) ≠ P.verts[q]'hq := by subst hp'_eq; subst hq'_eq; exact hpq'_ne
+  have hne_pq : P.verts[p]'(by wr_omega) ≠ P.verts[q]'hq := by subst hp'_eq; subst hq'_eq; exact hpq'_ne
   obtain ⟨_, hch_eq⟩ := href₀_ch j hpa hpb hne_pq
   rw [hch_eq]; exact (hΓ₀_on _).mpr (by rw [hso]; exact honM)
 
@@ -807,7 +807,7 @@ private noncomputable def cutOpening_mkSphere {G : Graph} {n : ℕ} {M : NodeMap
     (D : Fin (3 * n + 2) → Cycle) (Γ : Fin (3 * n + 2) → List (Fin M.F))
     (hD_cyc : ∀ i, (D i).IsCycleIn G)
     (hD_disj : ∀ i j, i ≠ j → Disjoint {v | v ∈ (D i).verts} {v | v ∈ (D j).verts})
-    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by omega⟩).verts)
+    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by wr_omega⟩).verts)
     (hΓ_len : ∀ i, 4 ≤ (Γ i).length)
     (hΓ_lab : ∀ i, ∀ c ∈ Γ i,
       (∃ v ∈ (D i).verts, M.lab c = some v) ∧ ∃ v ∈ (D i).verts, M.lab (M.t0 c) = some v)
@@ -983,7 +983,7 @@ private theorem cutPlanarOpeningSphere {G : Graph} {n : ℕ} {M : NodeMap}
     (hD_cyc : ∀ i, (D i).IsCycleIn G)
     (hD_disj : ∀ i j, i ≠ j → Disjoint {v | v ∈ (D i).verts} {v | v ∈ (D j).verts})
     (hD_cov : ∀ i, ∀ e ∈ (D i).edges, ∃ k : Fin surfCells.length, e ∈ surfCells[k].edges)
-    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by omega⟩).verts)
+    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by wr_omega⟩).verts)
     (hΓ_cyc : ∀ i, M.IsCycle (Γ i)) (hΓ_len : ∀ i, 4 ≤ (Γ i).length)
     (hΓ_lab : ∀ i, ∀ c ∈ Γ i,
       (∃ v ∈ (D i).verts, M.lab c = some v) ∧ ∃ v ∈ (D i).verts, M.lab (M.t0 c) = some v)
@@ -1186,12 +1186,12 @@ private theorem cutOpening_foreign_one {G : Graph} {n : ℕ} {M : NodeMap}
     (hΓ'_pieces : ∀ i, PieceChordMatch G M surfCells surfRefs (D' i) (Γ' i))
     (cs : CutOpeningSphere G n M fOpen fOut surfCells surfRefs D Γ (Γ' (BandSphere.top n)))
     (cs' : CutOpeningSphere G n M fOpen' fOut surfCells surfRefs D' Γ' (Γ (BandSphere.top n)))
-    (v : ℕ) (hv : v ∈ cs'.sph.insideV ⟨3 * n, by omega⟩) :
+    (v : ℕ) (hv : v ∈ cs'.sph.insideV ⟨3 * n, by wr_omega⟩) :
     ¬ cs.sph.M.IsNode v ∧ ∀ cl ∈ cs.sph.cells, v ∉ cl.verts := by
   let top : Fin (3 * n + 2) := BandSphere.top n
-  let lvl3n : Fin (3 * n + 2) := ⟨3 * n, by omega⟩
+  let lvl3n : Fin (3 * n + 2) := ⟨3 * n, by wr_omega⟩
   have htop_val : top.1 = 3 * n + 1 := rfl
-  have hlvl_lt : lvl3n < top := Fin.mk_lt_mk.mpr (by omega)
+  have hlvl_lt : lvl3n < top := Fin.mk_lt_mk.mpr (by wr_omega)
   have hΓtop_out : ∀ c ∈ Γ' top, M.SameFaceSide (Γ' lvl3n) c fOut := fun c hc => by
     rcases two_sides_of_sep_sph hM.1 hχ (hΓ'_cyc lvl3n) (hΓ'_sep lvl3n) c with hf | ho
     · have hnot_on : ¬ M.OnCycle (Γ' lvl3n) c := fun ⟨d, hd, hse⟩ => by
@@ -1290,10 +1290,10 @@ private theorem cutOpening_foreign_one {G : Graph} {n : ℕ} {M : NodeMap}
         obtain ⟨p, _, _, _, _, _, _, hp_n, _, _, _, hp_p, _, _⟩ :=
           path_edge_bracket_nodes hcell_edges hcell_np hcell_sh P hP
             (fun e' he' => hD'_cov lvl3n e' (hPE e' he')) hPf hPl r hr k (hre.symm ▸ hk')
-        have hp_D : P.verts[p]'(by omega) ∈ (D' lvl3n).verts := hPV _ (List.getElem_mem (by omega))
+        have hp_D : P.verts[p]'(by wr_omega) ∈ (D' lvl3n).verts := hPV _ (List.getElem_mem (by wr_omega))
         obtain ⟨c, hc, hlc⟩ := (hΓ'_nodes lvl3n _).mpr ⟨hp_D, hp_n⟩
         obtain ⟨za, hsfA, hlza⟩ := (surfRefs k).port_in_faceA _ hp_p
-        have hmiss_a : ∀ d ∈ Γ' top, M.lab d ≠ some (P.verts[p]'(by omega)) := fun d hd hld => by
+        have hmiss_a : ∀ d ∈ Γ' top, M.lab d ≠ some (P.verts[p]'(by wr_omega)) := fun d hd hld => by
           obtain ⟨u, hu, hlu⟩ := (hΓ'_lab top d hd).1
           exact Set.disjoint_left.mp (hD'_disj lvl3n top (ne_of_lt hlvl_lt)) hp_D
             (Option.some.inj (hld.symm.trans hlu) ▸ hu)
@@ -1628,7 +1628,7 @@ private theorem planarBand_host_disj_faces {M : NodeMap} {outer : Fin M.F} {Ω :
   have hcell_0 : ∀ i : Fin host.cells.length, i.1 = hb.outCells.length → host.cells[i] = holeCell0 := fun i hi => by
     simp only [Fin.getElem_fin, host, hi]; rw [List.getElem_append_right (le_refl _)]; simp
   have hcell_1 : ∀ i : Fin host.cells.length, i.1 = hb.outCells.length + 1 → host.cells[i] = holeCell1 := fun i hi => by
-    simp only [Fin.getElem_fin, host, hi]; rw [List.getElem_append_right (by omega)]; simp
+    simp only [Fin.getElem_fin, host, hi]; rw [List.getElem_append_right (by wr_omega)]; simp
   refine ⟨?_, ?_⟩
   · intro cl hcl hc ho
     simp only [host, List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcl
@@ -1657,7 +1657,7 @@ private theorem planarBand_host_disj_faces {M : NodeMap} {outer : Fin M.F} {Ω :
       by_cases hj0 : j.1 = hb.outCells.length
       · have h2 : (⟨host.cells[j].face, hj⟩ : Fin hb.M₂.F) = hb.hole₁₂ := Fin.ext (congrArg Cell.face (hcell_0 j hj0))
         rw [h1, h2]; exact hb.hout_ne_h1 ⟨i.1, hi'⟩ _
-      · have h2 : (⟨host.cells[j].face, hj⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 j (by omega)))
+      · have h2 : (⟨host.cells[j].face, hj⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 j (by wr_omega)))
         rw [h1, h2]; exact hb.hout_ne_h2 ⟨i.1, hi'⟩ _
     · have hcj : host.cells[j] = hb.outCells[j.1]'hj' := by
         simp only [Fin.getElem_fin, host]; exact List.getElem_append_left hj'
@@ -1667,17 +1667,17 @@ private theorem planarBand_host_disj_faces {M : NodeMap} {outer : Fin M.F} {Ω :
       by_cases hi0 : i.1 = hb.outCells.length
       · have h1 : (⟨host.cells[i].face, hi⟩ : Fin hb.M₂.F) = hb.hole₁₂ := Fin.ext (congrArg Cell.face (hcell_0 i hi0))
         rw [h1, h2]; exact fun h => hb.hout_ne_h1 ⟨j.1, hj'⟩ _ h.symm
-      · have h1 : (⟨host.cells[i].face, hi⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 i (by omega)))
+      · have h1 : (⟨host.cells[i].face, hi⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 i (by wr_omega)))
         rw [h1, h2]; exact fun h => hb.hout_ne_h2 ⟨j.1, hj'⟩ _ h.symm
     · have hilen : i.1 < hb.outCells.length + 2 := by simpa [host] using i.2
       have hjlen : j.1 < hb.outCells.length + 2 := by simpa [host] using j.2
       by_cases hi0 : i.1 = hb.outCells.length
-      · have hj1 : j.1 = hb.outCells.length + 1 := by by_contra hne; exact hij (Fin.ext (by omega))
+      · have hj1 : j.1 = hb.outCells.length + 1 := by by_contra hne; exact hij (Fin.ext (by wr_omega))
         have h1 : (⟨host.cells[i].face, hi⟩ : Fin hb.M₂.F) = hb.hole₁₂ := Fin.ext (congrArg Cell.face (hcell_0 i hi0))
         have h2 : (⟨host.cells[j].face, hj⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 j hj1))
         rw [h1, h2]; exact hb.hne_12
-      · have hi1 : i.1 = hb.outCells.length + 1 := by omega
-        have hj0 : j.1 = hb.outCells.length := by by_contra hne; exact hij (Fin.ext (by omega))
+      · have hi1 : i.1 = hb.outCells.length + 1 := by wr_omega
+        have hj0 : j.1 = hb.outCells.length := by by_contra hne; exact hij (Fin.ext (by wr_omega))
         have h1 : (⟨host.cells[i].face, hi⟩ : Fin hb.M₂.F) = hb.hole₂₂ := Fin.ext (congrArg Cell.face (hcell_1 i hi1))
         have h2 : (⟨host.cells[j].face, hj⟩ : Fin hb.M₂.F) = hb.hole₁₂ := Fin.ext (congrArg Cell.face (hcell_0 j hj0))
         rw [h1, h2]; exact fun h => hb.hne_12 h.symm
@@ -1726,7 +1726,7 @@ private theorem planarBand_host_edges {S : Society} {R : Rendition} (T : TracedM
   have hcell0 : ∀ i : Fin cells.length, i.1 = hb.outCells.length → cells[i] = holeCell0 := fun i hi => by
     simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (le_refl _)]; simp
   have hcell1 : ∀ i : Fin cells.length, i.1 = hb.outCells.length + 1 → cells[i] = holeCell1 := fun i hi => by
-    simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (by omega)]; simp
+    simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (by wr_omega)]; simp
   constructor
   · intro cl hcl e he
     simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hcl
@@ -1773,7 +1773,7 @@ private theorem planarBand_host_edges {S : Society} {R : Rendition} (T : TracedM
       · exact (hnotCore 1 (by rw [hsph1, cs1.hcoreE_eq]; exact ⟨k, hf, hk⟩)).elim
       · exact ho
     obtain ⟨j, hj⟩ := hb.horigK_surj k hk1 hk2
-    let idx : Fin cells.length := ⟨j.1, by simp only [cells, List.length_append]; omega⟩
+    let idx : Fin cells.length := ⟨j.1, by simp only [cells, List.length_append]; wr_omega⟩
     have hget_idx : cells[idx] = hb.outCells[j] := by
       simp only [Fin.getElem_fin, cells, idx]; exact List.getElem_append_left j.2
     refine ⟨idx, by rw [hget_idx, hb.hout_edges j]; simpa [hj] using hk, fun i' hi' => ?_⟩
@@ -1789,7 +1789,7 @@ private theorem planarBand_host_edges {S : Society} {R : Rendition} (T : TracedM
       have hlen : i'.1 < hb.outCells.length + 2 := hcells_len ▸ i'.2
       by_cases hi0 : i'.1 = hb.outCells.length
       · rw [hcell0 i' hi0] at hi'; exact List.not_mem_nil hi'
-      · rw [hcell1 i' (by omega)] at hi'; exact List.not_mem_nil hi'
+      · rw [hcell1 i' (by wr_omega)] at hi'; exact List.not_mem_nil hi'
 
 private theorem planarBand_host_shared {M : NodeMap} {outer : Fin M.F} {Ω : List ℕ}
     {surfCells : List Cell} {surfRefs : ∀ k : Fin surfCells.length, CellRefinement M surfCells[k]}
@@ -1810,7 +1810,7 @@ private theorem planarBand_host_shared {M : NodeMap} {outer : Fin M.F} {Ω : Lis
   have hcell0 : ∀ i : Fin cells.length, i.1 = hb.outCells.length → cells[i] = holeCell0 := fun i hi => by
     simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (le_refl _)]; simp
   have hcell1 : ∀ i : Fin cells.length, i.1 = hb.outCells.length + 1 → cells[i] = holeCell1 := fun i hi => by
-    simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (by omega)]; simp
+    simp only [Fin.getElem_fin, cells, hi]; rw [List.getElem_append_right (by wr_omega)]; simp
   dsimp only
   intro i j hij v hvi hvj
   by_cases hi' : i.1 < hb.outCells.length <;> by_cases hj' : j.1 < hb.outCells.length
@@ -1833,15 +1833,15 @@ private theorem planarBand_host_shared {M : NodeMap} {outer : Fin M.F} {Ω : Lis
   · have hjlen : j.1 < hb.outCells.length + 2 := hcells_len ▸ j.2
     by_cases hj0 : j.1 = hb.outCells.length
     · rw [hcell0 j hj0] at hvj; exact htop0_in_M2 v hvj
-    · rw [hcell1 j (by omega)] at hvj; exact htop1_in_M2 v hvj
+    · rw [hcell1 j (by wr_omega)] at hvj; exact htop1_in_M2 v hvj
   · have hilen : i.1 < hb.outCells.length + 2 := hcells_len ▸ i.2
     by_cases hi0 : i.1 = hb.outCells.length
     · rw [hcell0 i hi0] at hvi; exact htop0_in_M2 v hvi
-    · rw [hcell1 i (by omega)] at hvi; exact htop1_in_M2 v hvi
+    · rw [hcell1 i (by wr_omega)] at hvi; exact htop1_in_M2 v hvi
   · have hilen : i.1 < hb.outCells.length + 2 := hcells_len ▸ i.2
     by_cases hi0 : i.1 = hb.outCells.length
     · rw [hcell0 i hi0] at hvi; exact htop0_in_M2 v hvi
-    · rw [hcell1 i (by omega)] at hvi; exact htop1_in_M2 v hvi
+    · rw [hcell1 i (by wr_omega)] at hvi; exact htop1_in_M2 v hvi
 
 private theorem planarBand_host_edges_and_rend {S : Society} {R : Rendition} (T : TracedMap S R)
     (hR : R.IsRendition S) (arcChoice : Fin R.cells.length → Bool)
@@ -1900,7 +1900,7 @@ private theorem planarBand_host_edges_and_rend {S : Society} {R : Rendition} (T 
     rw [List.getElem_append_right (le_refl _)]; simp
   have hhost_cells1 : host.cells[hole 1] = holeCell1 := by
     simp only [host, hole, Fin.val_one, one_ne_zero, ↓reduceIte, Fin.getElem_fin]
-    rw [List.getElem_append_right (by omega)]; simp
+    rw [List.getElem_append_right (by wr_omega)]; simp
   obtain ⟨hhost_off_outer, hhost_disj_faces⟩ := planarBand_host_disj_faces hb topL0 topL1
   obtain ⟨hhost_cell_edges, hhost_edge_cov⟩ := planarBand_host_edges T hR arcChoice hn hs hN hc_room
     P_paths radX₀ radY₀ radG1 radG2 guards out cs0 cs1 sph hsph0 hsph1 Eout hEout_def
@@ -2108,7 +2108,7 @@ private theorem planarBand_host_hole_disj {M : NodeMap} {outer : Fin M.F} {Ω : 
     rw [List.getElem_append_right (le_refl _)]; simp
   have hhost_cells1 : host.cells[hole 1] = holeCell1 := by
     simp only [host, hole, Fin.val_one, one_ne_zero, ↓reduceIte, Fin.getElem_fin]
-    rw [List.getElem_append_right (by omega)]; simp
+    rw [List.getElem_append_right (by wr_omega)]; simp
   have hface0 : host.cells[hole 0].face = hb.hole₁₂.1 := congrArg Cell.face hhost_cells0
   have hface1 : host.cells[hole 1].face = hb.hole₂₂.1 := congrArg Cell.face hhost_cells1
   dsimp only
@@ -2209,7 +2209,7 @@ private theorem planarBand_build_host {S : Society} {R : Rendition} (T : TracedM
     rw [List.getElem_append_right (le_refl _)]; simp
   have hhost_cells1 : host.cells[hole 1] = holeCell1 := by
     simp only [host, hole, Fin.val_one, one_ne_zero, ↓reduceIte, Fin.getElem_fin]
-    rw [List.getElem_append_right (by omega)]; simp
+    rw [List.getElem_append_right (by wr_omega)]; simp
   have hcore0_of_out : ∀ v, v ∈ (sph 0).coreV →
       ((∃ z : Fin M.F, (onChosenSide M.toMap (out.Γ1 top) rb.outer_ref z ∨ M.OnCycle (out.Γ1 top) z) ∧ M.lab z = some v) ∨
        ∃ k : Fin rb.surfCells.length, onChosenSide M.toMap (out.Γ1 top) rb.outer_ref (rb.surfRefs k).faceA ∧ v ∈ rb.surfCells[k].verts) →
@@ -2286,7 +2286,7 @@ private theorem planarBand_build_host {S : Society} {R : Rendition} (T : TracedM
         by_contra hge
         by_cases h0 : i.1 = hb.outCells.length
         · exact hi 0 (Fin.ext (by simp [hole, h0]))
-        · exact hi 1 (Fin.ext (by simp [hole]; omega))
+        · exact hi 1 (Fin.ext (by simp [hole]; wr_omega))
       have hci : host.cells[i] = hb.outCells[i.1]'hilt := by
         simp only [Fin.getElem_fin, host]; exact List.getElem_append_left hilt
       dsimp only [Cell.IsOrdinary]
@@ -2500,20 +2500,20 @@ structure PlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap S 
   sites_out : ∀ v ∈ S.sites, v ∉ Vout ∧ ∀ o : Fin 2, v ∉ (sph o).insideV (BandSphere.top n)
   top_disj : ∀ o o' : Fin 2, o ≠ o' →
     Disjoint ((sph o).insideV (BandSphere.top n)) ((sph o').insideV (BandSphere.top n))
-  foreign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by omega⟩,
+  foreign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by wr_omega⟩,
     ¬ (sph o).M.IsNode v ∧ ∀ c ∈ (sph o).cells, v ∉ c.verts
   enclose : ∀ o (i : Fin (3 * n + 2)) (_hi : i.1 < 3 * n),
     (∀ v ∈ (sph o).insideV i,
       v ∈ (T.ringInner hR arcChoice hN
-        ⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        ⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
     ∀ e ∈ (sph o).insideE i,
       e ∈ (T.ringInner hR arcChoice hN
-        ⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).edges
+        ⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).edges
   enclose_out :
     (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN
-      ⟨(c + Wall.lemma106L p + 1) + 2, by have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+      ⟨(c + Wall.lemma106L p + 1) + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
     ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN
-      ⟨(c + Wall.lemma106L p + 1) + 2, by have := bandStep_g_room hn hc_room; omega⟩).edges
+      ⟨(c + Wall.lemma106L p + 1) + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).edges
   hsite_enter : ∀ (o : Fin 2) (v : ℕ), v ∈ S.sites →
     (sph o).M.IsNode v ∧ ∃ z : Fin (sph o).M.F, (sph o).M.lab z = some v ∧
       (sph o).M.SameFaceSide ((sph o).Γ (BandSphere.top n)) z (sph o).fOut
@@ -2529,8 +2529,8 @@ structure PlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap S 
     2 ≤ P.verts.length →
     P.first ∈ (sph o).ports →
     (∀ e ∈ P.edges, e ∈ (T.outerSubgraph arcChoice out.rc.Γ_g).edges ∨ e ∈ out.rc.emb.eEmb '' out.rect.E_rect) →
-    Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by omega⟩).verts} →
-    ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by omega⟩
+    Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by wr_omega⟩).verts} →
+    ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by wr_omega⟩
   hnode_Og_iff : ∀ (o : Fin 2) (v : ℕ),
     v ∈ (T.outerSubgraph arcChoice out.rc.Γ_g).verts →
     v ∈ ((sph o).D (BandSphere.top n)).verts →
@@ -2743,7 +2743,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
     ports0 hports0_nd hports0_app out.D1 out.Γ1
     (fun i => (out.hD_cyc i).1) (fun i j h => (out.hD_disj i j h).1)
     (fun i e he => let ⟨k, hk, _⟩ := rb.hcells_cov e ((out.hD_E i).1 e he); ⟨k, hk⟩)
-    (fun v hv => ((extra.hports_off_all ⟨0, by omega⟩).1 v hv).1)
+    (fun v hv => ((extra.hports_off_all ⟨0, by wr_omega⟩).1 v hv).1)
     (fun i => (out.hΓ_props i).1) (fun i => (out.hΓ_len4 i).1)
     (fun i => (out.hΓ_props i).2.2.2.2.1) (fun i => (out.hΓ_props i).2.2.2.2.2.2.1)
     (fun i => (out.hpieces i).1) (fun i => (out.hsep i).2.1) (fun i j hij => (out.hnest i j hij).1)
@@ -2757,7 +2757,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
     ports1 hports1_nd hports1_app out.D2 out.Γ2
     (fun i => (out.hD_cyc i).2) (fun i j h => (out.hD_disj i j h).2)
     (fun i e he => let ⟨k, hk, _⟩ := rb.hcells_cov e ((out.hD_E i).2 e he); ⟨k, hk⟩)
-    (fun v hv => ((extra.hports_off_all ⟨0, by omega⟩).2 v hv).2)
+    (fun v hv => ((extra.hports_off_all ⟨0, by wr_omega⟩).2 v hv).2)
     (fun i => (out.hΓ_props i).2.1) (fun i => (out.hΓ_len4 i).2)
     (fun i => (out.hΓ_props i).2.2.2.2.2.1) (fun i => (out.hΓ_props i).2.2.2.2.2.2.2)
     (fun i => (out.hpieces i).2) (fun i => (out.hsep i).2.2.2) (fun i j hij => (out.hnest i j hij).2)
@@ -3052,7 +3052,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
       e ∈ (T.innerSubgraph arcChoice (T.fullTrace hR (hN.grounded g) (hN.avoids_center g))).edges := by
     rintro e ⟨idx, hd, he⟩; exact ⟨idx, (T.posTrace_sameFaceSide_iff _ _ _).mp (rc.hΓ_eq ▸ hd), he⟩
   have hD_miss_Or : ∀ (o : Fin 2) (i : Fin (3 * n + 2)),
-      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; have := i.2; omega⟩
+      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; have := i.2; wr_omega⟩
       ∀ v ∈ ((sph o).D i).verts,
         v ∉ (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r_next) (hN.avoids_center r_next))).verts := by
     intro o i r_next v hvD hvO
@@ -3074,11 +3074,11 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
     intro v hvs
     refine ⟨fun hv => ?_, fun o hvin => ?_⟩
     · let r_top : Fin s := ⟨g.1 + 3 * n + 3, bandStep_g_room hn hc_room⟩
-      have hdisj := (T.lemma_10_3_part1 hR hCyl arcChoice hN (show g < r_top from Fin.mk_lt_mk.mpr (by omega))).1
+      have hdisj := (T.lemma_10_3_part1 hR hCyl arcChoice hN (show g < r_top from Fin.mk_lt_mk.mpr (by wr_omega))).1
       exact Set.disjoint_left.mp hdisj (Or.inl (hpos_in_full_V v (hVout_sub_Ig v hv).1)) (Or.inl (hsites_in_O r_top v hvs))
     · obtain ⟨z0, hsf0, hlz0⟩ := flag_of_appearsAround rb.houter hvs
       have hv_notD : v ∉ ((sph o).D top).verts := fun hvD =>
-        hD_miss_Or o top v hvD (hsites_in_O ⟨g.1 + 2 + top.1, by have := bandStep_g_room hn hc_room; omega⟩ v hvs)
+        hD_miss_Or o top v hvD (hsites_in_O ⟨g.1 + 2 + top.1, by have := bandStep_g_room hn hc_room; wr_omega⟩ v hvs)
       rcases fin2_cases o with rfl | rfl
       · rw [hsph0, cs0.hinsideV_eq top] at hvin
         rw [hsph0, cs0.hD_eq] at hv_notD
@@ -3130,7 +3130,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
     · exact h01.symm
     · exact (hne rfl).elim
   -- Foreignness: `(sph o').insideV ⟨3 * n, _⟩` is completely absent from `(sph o).M` and `(sph o).cells`:
-  have hforeign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by omega⟩,
+  have hforeign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by wr_omega⟩,
       ¬ (sph o).M.IsNode v ∧ ∀ cl ∈ (sph o).cells, v ∉ cl.verts := by
     intro o o' hne v hv
     rcases fin2_cases o with rfl | rfl <;> rcases fin2_cases o' with rfl | rfl
@@ -3155,13 +3155,13 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
   -- Enclosures (`enclose` and `enclose_out`):
   have henclose : ∀ o (i : Fin (3 * n + 2)) (_hi : i.1 < 3 * n),
       (∀ v ∈ (sph o).insideV i,
-        v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
       ∀ e ∈ (sph o).insideE i,
-        e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).edges := by
+        e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).edges := by
     intro o i hi
-    let r_next' : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; omega⟩
-    have hr_eq : (⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩ : Fin s) = r_next' :=
-      Fin.ext (by dsimp [r_next']; omega)
+    let r_next' : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; wr_omega⟩
+    have hr_eq : (⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩ : Fin s) = r_next' :=
+      Fin.ext (by dsimp [r_next']; wr_omega)
     rw [hr_eq]
     have hΓr_cyc := T.fullTrace_isCycle hR (hN.grounded r_next') (hN.avoids_center r_next')
     obtain ⟨_, hO_r_sub, _, _, _, hIO_rE, _, _, _⟩ := T.inner_outer_partition hR hCyl arcChoice hΓr_cyc (hN.separates r_next')
@@ -3187,7 +3187,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
         obtain ⟨⟨v1, hv1, hl1⟩, ⟨v2, hv2, hl2⟩⟩ := (out.hΓ_props i).2.2.2.2.1 c hc
         exact ⟨⟨v1, hD_miss_Or 0 i v1 (by rw [hsph0, cs0.hD_eq]; exact hv1), hl1⟩,
                ⟨v2, hD_miss_Or 0 i v2 (by rw [hsph0, cs0.hD_eq]; exact hv2), hl2⟩⟩
-      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by omega))
+      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by wr_omega))
         (out.Γ1 i) rb.f_open₁ (Or.inl rfl) hlab_off (out.hsep i).2.1
       rw [hsph0, cs0.hinsideV_eq i, cs0.hinsideE_eq i]
       exact ⟨fun v hv => by
@@ -3206,7 +3206,7 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
         obtain ⟨⟨v1, hv1, hl1⟩, ⟨v2, hv2, hl2⟩⟩ := (out.hΓ_props i).2.2.2.2.2.1 c hc
         exact ⟨⟨v1, hD_miss_Or 1 i v1 (by rw [hsph1, cs1.hD_eq]; exact hv1), hl1⟩,
                ⟨v2, hD_miss_Or 1 i v2 (by rw [hsph1, cs1.hD_eq]; exact hv2), hl2⟩⟩
-      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by omega))
+      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by wr_omega))
         (out.Γ2 i) rb.f_open₂ (Or.inr rfl) hlab_off (out.hsep i).2.2.2
       rw [hsph1, cs1.hinsideV_eq i, cs1.hinsideE_eq i]
       exact ⟨fun v hv => by
@@ -3219,9 +3219,9 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
         · exact (hen.2 k hk).2 e hek
         · exact hD_e_in e (by rw [hsph1, cs1.hD_eq]; exact heD)⟩
   have henclose_out :
-      (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
-      ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).edges := by
-    have hmono := hN.fullTrace_inner_mono arcChoice (show g ≤ ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩ from Fin.mk_le_mk.mpr (by omega))
+      (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
+      ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).edges := by
+    have hmono := hN.fullTrace_inner_mono arcChoice (show g ≤ ⟨g.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩ from Fin.mk_le_mk.mpr (by wr_omega))
     exact ⟨fun v hv => hmono.1 (hpos_in_full_V v (hVout_sub_Ig v hv).1),
            fun e he => hmono.2 (hpos_in_full_E e he.2.1)⟩
   -- `hsite_enter`, `hpath_miss_top`, `hnode_Og_iff`:
@@ -3286,8 +3286,8 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
       2 ≤ P.verts.length →
       P.first ∈ (sph o).ports →
       (∀ e ∈ P.edges, e ∈ (T.outerSubgraph arcChoice rc.Γ_g).edges ∨ e ∈ rc.emb.eEmb '' rect.E_rect) →
-      Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by omega⟩).verts} →
-      ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by omega⟩ := by
+      Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by wr_omega⟩).verts} →
+      ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by wr_omega⟩ := by
     intro o P hP hPlen hPf hPE hPdisj v hv
     have hPcov : ∀ e ∈ P.edges, ∃ k : Fin rb.surfCells.length, e ∈ rb.surfCells[k].edges := fun e he =>
       let ⟨k, hk, _⟩ := rb.hcells_cov e (hPE e he); ⟨k, hk⟩
@@ -3303,18 +3303,18 @@ theorem buildPlanarBandSphereBundle {S : Society} {R : Rendition} (T : TracedMap
         rcases hjoin with ⟨ha, _⟩ | ⟨_, hb⟩
         · exact ha ▸ h1
         · exact hb ▸ h2
-      · have hpred : j - 1 < P.edges.length := by omega
+      · have hpred : j - 1 < P.edges.length := by wr_omega
         obtain ⟨k, hk⟩ := hPcov _ (List.getElem_mem hpred)
         obtain ⟨helt, _, hjoin⟩ := hP.2.2.2.2 ⟨j - 1, hpred⟩
         obtain ⟨_, h1, h2⟩ := hcells_edges_S _ (List.getElem_mem k.2) _ hk
-        have hjeq : j - 1 + 1 = j := by omega
+        have hjeq : j - 1 + 1 = j := by wr_omega
         rw [hjeq, List.getD_eq_getElem _ _ hj] at hjoin
         refine ⟨k, ?_⟩
         rcases hjoin with ⟨_, hb⟩ | ⟨ha, _⟩
         · exact hb ▸ h2
         · exact ha ▸ h1
     obtain ⟨k, hvk⟩ := hv_cell
-    let lvl0 : Fin (3 * n + 2) := ⟨0, by omega⟩
+    let lvl0 : Fin (3 * n + 2) := ⟨0, by wr_omega⟩
     rcases fin2_cases o with rfl | rfl
     · have hPf0 : P.first ∈ ports0 := by rwa [hsph0, hcs0_ports] at hPf
       obtain ⟨z0, hsf0, hlz0⟩ := flag_of_appearsAround hports0_app hPf0

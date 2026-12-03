@@ -44,7 +44,7 @@ structure BfsSpanInv (G : Graph) (B E toL : List ℕ)
 
 private lemma mem_take_of_lt {l : List ℕ} {i n : ℕ} (h1 : i < n) (h2 : i < l.length) :
     l.getD i 0 ∈ l.take n := by
-  have hget : (l.take n)[i]'(by simp; omega) = l[i]'h2 := List.getElem_take
+  have hget : (l.take n)[i]'(by simp; wr_omega) = l[i]'h2 := List.getElem_take
   rw [List.getD_eq_getElem _ _ h2, ← hget]; exact List.getElem_mem _
 
 private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
@@ -61,11 +61,11 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
     (∀ s < qH + 1, (que2.set qT (toL.getD p 0)).getD s 0 = que2.getD s 0) ∧
     (∀ q, localOff G B E curV ≤ q → q < p + 1 →
       q < toL.length ∧ (vis2.set (toL.getD p 0) 1).getD (toL.getD q 0) 0 = 1) := by
-  set bLen := B.length
-  set nb := toL.getD p 0
-  set eidP := eidL.getD p 0
+  wr_set bLen := B.length
+  wr_set nb := toL.getD p 0
+  wr_set eidP := eidL.getD p 0
   have hcurV_in_q2 : curV ∈ que2.take qT := by
-    rw [← hcurV_eq]; exact mem_take_of_lt hqH_lt (by have := hinv.que_len; have := hinv.qT_le; omega)
+    rw [← hcurV_eq]; exact mem_take_of_lt hqH_lt (by have := hinv.que_len; have := hinv.qT_le; wr_omega)
   have hcurV_lt : curV < bLen := hinv.que_lt curV hcurV_in_q2
   obtain ⟨hto_len, _, hcsr_sound⟩ := hcsr_s
   obtain ⟨hnb_lt, hnb_ne, heid_E, heid_m, hjoin_p⟩ := hcsr_sound curV hcurV_lt p hp1 hp2
@@ -74,9 +74,9 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
   change eidP ∈ E at heid_E
   change eidP < G.m at heid_m
   change Joins (G.edges.getD eidP (0, 0)) (B[curV]'hcurV_lt) (B[nb]'hnb_lt) at hjoin_p
-  have hp_2e : p < 2 * E.length := lt_of_lt_of_le hp2 (localOff_le_two_mul G B E (by omega))
+  have hp_2e : p < 2 * E.length := lt_of_lt_of_le hp2 (localOff_le_two_mul G B E (by wr_omega))
   have hnb_not : nb ∉ que2.take qT := fun hm => by
-    have := (hinv.vis_iff nb hnb_lt).1.mpr hm; omega
+    have := (hinv.vis_iff nb hnb_lt).1.mpr hm; wr_omega
   have hqT_lt : qT < bLen := by
     have hsub : (que2.take qT).toFinset ⊂ Finset.range bLen := by
       refine Finset.ssubset_iff_subset_ne.mpr
@@ -86,35 +86,35 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
       exact hnb_not (List.mem_toFinset.mp this)
     have hcard := Finset.card_lt_card hsub
     rw [List.toFinset_card_of_nodup hinv.que_nd,
-      List.length_take_of_le (by have := hinv.que_len; have := hinv.qT_le; omega), Finset.card_range] at hcard
+      List.length_take_of_le (by have := hinv.que_len; have := hinv.qT_le; wr_omega), Finset.card_range] at hcard
     exact hcard
-  set vis3 := vis2.set nb 1
-  set que3 := que2.set qT nb
-  set tBuf3 := tBuf2.set (qT - 1) eidP
+  wr_set vis3 := vis2.set nb 1
+  wr_set que3 := que2.set qT nb
+  wr_set tBuf3 := tBuf2.set (qT - 1) eidP
   have hvis_len : vis2.length = bLen := hinv.vis_len
   have hque_len : que2.length = bLen := hinv.que_len
   have htBuf_len : tBuf2.length = bLen := hinv.tBuf_len
   have hqT_pos := hinv.qT_pos
   have hque3_take : que3.take (qT + 1) = que2.take qT ++ [nb] := by
-    apply List.ext_getElem (by simp [que3, hque_len]; omega)
+    apply List.ext_getElem (by simp [que3, hque_len]; wr_omega)
     intro i hi _
     simp only [List.getElem_take]
     by_cases hi2 : i < qT
-    · rw [List.getElem_append_left (by simp [hque_len]; omega), List.getElem_take, List.getElem_set_ne (by omega)]
-    · have hi_eq : i = qT := by simp [que3, hque_len] at hi; omega
+    · rw [List.getElem_append_left (by simp [hque_len]; wr_omega), List.getElem_take, List.getElem_set_ne (by wr_omega)]
+    · have hi_eq : i = qT := by simp [que3, hque_len] at hi; wr_omega
       subst i
-      rw [List.getElem_append_right (by simp [hque_len]), List.getElem_set_self (by simp [hque_len]; omega)]
-      simp [List.length_take_of_le (by omega : qT ≤ que2.length)]
+      rw [List.getElem_append_right (by simp [hque_len]), List.getElem_set_self (by simp [hque_len]; wr_omega)]
+      simp [List.length_take_of_le (by wr_omega : qT ≤ que2.length)]
   have htBuf3_take : tBuf3.take qT = tBuf2.take (qT - 1) ++ [eidP] := by
-    apply List.ext_getElem (by simp [tBuf3, htBuf_len]; omega)
+    apply List.ext_getElem (by simp [tBuf3, htBuf_len]; wr_omega)
     intro i hi _
     simp only [List.getElem_take]
     by_cases hi2 : i < qT - 1
-    · rw [List.getElem_append_left (by simp [htBuf_len]; omega), List.getElem_take, List.getElem_set_ne (by omega)]
-    · have hi_eq : i = qT - 1 := by simp [tBuf3, htBuf_len] at hi; omega
+    · rw [List.getElem_append_left (by simp [htBuf_len]; wr_omega), List.getElem_take, List.getElem_set_ne (by wr_omega)]
+    · have hi_eq : i = qT - 1 := by simp [tBuf3, htBuf_len] at hi; wr_omega
       subst i
-      rw [List.getElem_append_right (by simp [htBuf_len]), List.getElem_set_self (by simp [htBuf_len]; omega)]
-      simp [List.length_take_of_le (by omega : qT - 1 ≤ tBuf2.length)]
+      rw [List.getElem_append_right (by simp [htBuf_len]), List.getElem_set_self (by simp [htBuf_len]; wr_omega)]
+      simp [List.length_take_of_le (by wr_omega : qT - 1 ≤ tBuf2.length)]
   have heidP_not : eidP ∉ tBuf2.take (qT - 1) := by
     intro hmem
     obtain ⟨_, _, a, b, ha, hb, halt, hblt, _, hje⟩ := hinv.t_mem eidP hmem
@@ -175,7 +175,7 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
       · exact hadj_new
       · exact hadj_new.symm
   refine ⟨hqT_lt, ?_, ?_, ?_⟩
-  · refine ⟨hinv.bLen_pos, by omega, by omega, by omega, by simp [vis3, hvis_len, bLen], by simp [que3, hque_len, bLen],
+  · refine ⟨hinv.bLen_pos, by wr_omega, by wr_omega, by wr_omega, by simp [vis3, hvis_len, bLen], by simp [que3, hque_len, bLen],
       by simp [tBuf3, htBuf_len, bLen], ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hque3_take, List.nodup_append]
       exact ⟨hinv.que_nd, List.nodup_singleton _, fun a ha b hb => by simp at hb; subst hb; intro heq; subst heq; exact hnb_not ha⟩
@@ -184,16 +184,16 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
       rcases hx with h | rfl
       · exact hinv.que_lt x h
       · exact hnb_lt
-    · rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; omega), List.getElem_set_ne (by omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+    · rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
       exact hinv.que0
     · intro k hk
-      rw [List.getD_eq_getElem _ _ (by simp [vis3, hvis_len]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [vis3, hvis_len]; wr_omega)]
       by_cases hkn : k = nb
       · subst hkn; rw [List.getElem_set_self (by simp [hvis_len]; exact hnb_lt)]
         exact ⟨⟨fun _ => by rw [hque3_take]; exact List.mem_append_right _ (List.mem_singleton_self _), fun _ => rfl⟩, Or.inr rfl⟩
-      · rw [List.getElem_set_ne (by omega), hque3_take]
-        have hold := hinv.vis_iff k hk; rw [List.getD_eq_getElem _ _ (by omega)] at hold
+      · rw [List.getElem_set_ne (by wr_omega), hque3_take]
+        have hold := hinv.vis_iff k hk; rw [List.getD_eq_getElem _ _ (by wr_omega)] at hold
         exact ⟨by rw [hold.1, List.mem_append, List.mem_singleton]; exact ⟨Or.inl, fun h => h.resolve_right hkn⟩, hold.2⟩
     · rw [Nat.add_sub_cancel, htBuf3_take, List.nodup_append]
       exact ⟨hinv.t_nd, List.nodup_singleton _, fun a ha b hb => by simp at hb; subst hb; intro heq; subst heq; exact heidP_not ha⟩
@@ -207,45 +207,45 @@ private lemma bfsSpanInv_push {G : Graph} {B E toL eidL : List ℕ}
           by rw [hque3_take]; exact List.mem_append_right _ (List.mem_singleton_self _), hcurV_lt, hnb_lt, hnb_ne.symm, hjoin_p⟩
     · intro hBp k hk hvk
       rw [Nat.add_sub_cancel]
-      rw [List.getD_eq_getElem _ _ (by simp [vis3, hvis_len]; omega)] at hvk
+      rw [List.getD_eq_getElem _ _ (by simp [vis3, hvis_len]; wr_omega)] at hvk
       by_cases hkn : k = nb
       · subst hkn
         have hreach_curV := hinv.reach hBp curV hcurV_lt ((hinv.vis_iff curV hcurV_lt).1.mpr hcurV_in_q2)
         exact (SimpleGraph.Reachable.mono hT3_le hreach_curV).trans (SimpleGraph.Adj.reachable hadj_new)
-      · rw [List.getElem_set_ne (by omega)] at hvk
-        exact SimpleGraph.Reachable.mono hT3_le (hinv.reach hBp k hk (by rwa [List.getD_eq_getElem _ _ (by omega)]))
+      · rw [List.getElem_set_ne (by wr_omega)] at hvk
+        exact SimpleGraph.Reachable.mono hT3_le (hinv.reach hBp k hk (by rwa [List.getD_eq_getElem _ _ (by wr_omega)]))
     · rw [Nat.add_sub_cancel]; exact hacyc3
     · intro s hs q hq1 hq2
       have hxs_eq : que3.getD s 0 = que2.getD s 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; omega), List.getElem_set_ne (by omega),
-          List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
       obtain ⟨hq, hv1⟩ := hinv.done_qh s hs q (by rwa [← hxs_eq]) (by rwa [← hxs_eq])
       refine ⟨hq, ?_⟩
       have hnb_lt' : toL.getD q 0 < bLen := by
-        have hxs_lt : que2.getD s 0 < bLen := hinv.que_lt _ (mem_take_of_lt (by omega) (by omega))
+        have hxs_lt : que2.getD s 0 < bLen := hinv.que_lt _ (mem_take_of_lt (by wr_omega) (by wr_omega))
         exact (hcsr_sound (que2.getD s 0) hxs_lt q (by rwa [← hxs_eq]) (by rwa [← hxs_eq])).1
       rw [List.getD_eq_getElem vis3 0 (by simp [vis3, hvis_len]; exact hnb_lt')]
       simp only [vis3]; rw [List.getElem_set]
       by_cases hkn : nb = toL.getD q 0
       · simp [hkn]
-      · simp only [hkn, ↓reduceIte]; rwa [List.getD_eq_getElem vis2 0 (by omega)] at hv1
+      · simp only [hkn, ↓reduceIte]; rwa [List.getD_eq_getElem vis2 0 (by wr_omega)] at hv1
   · intro s hs
-    rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; omega), List.getElem_set_ne (by omega),
-      List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [que3, hque_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega)]
   · intro q hq1 hq2
     by_cases hqp : q = p
     · subst hqp
-      refine ⟨by omega, ?_⟩
+      refine ⟨by wr_omega, ?_⟩
       rw [List.getD_eq_getElem vis3 0 (by simp [vis3, hvis_len]; exact hnb_lt)]
       exact List.getElem_set_self (by simp [hvis_len]; exact hnb_lt)
-    · obtain ⟨hq, hv1⟩ := hscan q hq1 (by omega)
+    · obtain ⟨hq, hv1⟩ := hscan q hq1 (by wr_omega)
       refine ⟨hq, ?_⟩
-      have hnb_lt' : toL.getD q 0 < bLen := (hcsr_sound curV hcurV_lt q hq1 (by omega)).1
+      have hnb_lt' : toL.getD q 0 < bLen := (hcsr_sound curV hcurV_lt q hq1 (by wr_omega)).1
       rw [List.getD_eq_getElem vis3 0 (by simp [vis3, hvis_len]; exact hnb_lt')]
       simp only [vis3]; rw [List.getElem_set]
       by_cases hkn : nb = toL.getD q 0
       · simp [hkn]
-      · simp only [hkn, ↓reduceIte]; rwa [List.getD_eq_getElem vis2 0 (by omega)] at hv1
+      · simp only [hkn, ↓reduceIte]; rwa [List.getD_eq_getElem vis2 0 (by wr_omega)] at hv1
 
 wram_def bfsSpanScanProg (bLen, toArr, eidArr, vis, que, tOutPtr, p, pEnd, qTail) {
   while p < pEnd {
@@ -308,9 +308,9 @@ theorem bfsSpanScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     with hB_nd hcsr_s hqH_lt hcurV_eq hinv0 htoW heidW hvisW hqueW htOutW hblW helW
   have hcurV_lt : curV < B.length := by
     have := hinv0.que_len; have := hinv0.qT_le
-    exact hinv0.que_lt curV (by rw [← hcurV_eq]; exact mem_take_of_lt hqH_lt (by omega))
+    exact hinv0.que_lt curV (by rw [← hcurV_eq]; exact mem_take_of_lt hqH_lt (by wr_omega))
   have hdiff : localOff G B E (curV + 1) - localOff G B E curV = localDeg G B E E.length curV := by
-    rw [localOff_succ]; omega
+    rw [localOff_succ]; wr_omega
   obtain ⟨hto_len, heid_len, hcsr_sound⟩ := hcsr_s
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -330,28 +330,28 @@ theorem bfsSpanScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => localOff G B E (curV + 1) - st.1)
     from (localOff G B E curV, qT0, 0, 0, 0, 0, vis0, que0, tBuf0)
     with ⟨p, qT, nb_, vn_, eid_, tIdx_, visL, queL, tBuf⟩
-  · have hp_lt : p < localOff G B E (curV + 1) := by omega
-    have hp_2e : p < 2 * E.length := lt_of_lt_of_le hp_lt (localOff_le_two_mul G B E (by omega))
-    obtain ⟨hnb_lt, _, _, _, _⟩ := hcsr_sound curV hcurV_lt p (by omega) hp_lt
-    set nb := toL.getD p 0
-    have hnb_get : toL[p]'(by omega) = nb := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hp_lt : p < localOff G B E (curV + 1) := by wr_omega
+    have hp_2e : p < 2 * E.length := lt_of_lt_of_le hp_lt (localOff_le_two_mul G B E (by wr_omega))
+    obtain ⟨hnb_lt, _, _, _, _⟩ := hcsr_sound curV hcurV_lt p (by wr_omega) hp_lt
+    wr_set nb := toL.getD p 0
+    have hnb_get : toL[p]'(by wr_omega) = nb := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hvis_len := hinv_3.vis_len
     have hque_len := hinv_3.que_len
     have htBuf_len := hinv_3.tBuf_len
     have hqT_pos := hinv_3.qT_pos
     have hqT_le := hinv_3.qT_le
-    have hnb_vis : toL[p]'(by omega) < visL.length := by rw [hnb_get]; omega
+    have hnb_vis : toL[p]'(by wr_omega) < visL.length := by rw [hnb_get]; wr_omega
     sep_step -- nb := mem[toArr + p]
     sep_step -- vn := mem[vis + nb]
     have hvn_get : vn = visL.getD nb 0 := by
-      rw [hvn]; convert (List.getD_eq_getElem visL 0 (by omega)).symm using 2; exact hnb_get.symm
+      rw [hvn]; convert (List.getD_eq_getElem visL 0 (by wr_omega)).symm using 2; exact hnb_get.symm
     sep_step -- if vn == 0
-    · have hvn0 : visL.getD nb 0 = 0 := by omega
-      have hcurV_eq' : queL.getD qH 0 = curV := by rw [hinv_4 qH (by omega), hcurV_eq]
+    · have hvn0 : visL.getD nb 0 = 0 := by wr_omega
+      have hcurV_eq' : queL.getD qH 0 = curV := by rw [hinv_4 qH (by wr_omega), hcurV_eq]
       obtain ⟨hqT_lt, hinv_next, hque_pres, hscan_next⟩ :=
-        bfsSpanInv_push hB_nd ⟨hto_len, heid_len, hcsr_sound⟩ hinv_3 hinv_2 hcurV_eq' (by omega) hp_lt hvn0 hinv_5
-      have hqT_q : qT < queL.length := by omega
-      have hqTm1_t : qT - 1 < tBuf.length := by omega
+        bfsSpanInv_push hB_nd ⟨hto_len, heid_len, hcsr_sound⟩ hinv_3 hinv_2 hcurV_eq' (by wr_omega) hp_lt hvn0 hinv_5
+      have hqT_q : qT < queL.length := by wr_omega
+      have hqTm1_t : qT - 1 < tBuf.length := by wr_omega
       sep_step; sep_step -- eid := mem[eidArr + p]
       sep_step; sep_step -- mem[vis + nb] := 1
       sep_step; sep_step -- mem[que + qTail] := nb
@@ -359,7 +359,7 @@ theorem bfsSpanScan_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step; sep_step -- mem[tOutPtr + tIdx] := eid
       sep_step -- qTail := qTail + 1
       sep_step -- p := p + 1
-      · have heid_get : eidL[p]'(by omega) = eidL.getD p 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      · have heid_get : eidL[p]'(by wr_omega) = eidL.getD p 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
         rw [hnb_get, heid_get]; exact hinv_next
       · intro s hs; rw [hnb_get, hque_pres s hs, hinv_4 s hs]
       · rw [hnb_get]; exact hscan_next
@@ -369,23 +369,23 @@ theorem bfsSpanScan_meets {w : ℕ} {prog : Program} {f : ℕ}
       by_cases hqp : q = p
       · subst hqp
         have hvis_nb : visL.getD nb 0 = 1 := by
-          rcases (hinv_3.vis_iff nb hnb_lt).2 with h0 | h1; omega; exact h1
-        exact ⟨by omega, hvis_nb⟩
-      · exact hinv_5 q hq1 (by omega)
-  · have hpeq : p = localOff G B E (curV + 1) := by omega
+          rcases (hinv_3.vis_iff nb hnb_lt).2 with h0 | h1; wr_omega; exact h1
+        exact ⟨by wr_omega, hvis_nb⟩
+      · exact hinv_5 q hq1 (by wr_omega)
+  · have hpeq : p = localOff G B E (curV + 1) := by wr_omega
     subst hpeq
     have hinv_end : BfsSpanInv G B E toL (qH + 1) qT visL queL tBuf :=
       { hinv_3 with
-        qH_le := by omega
+        qH_le := by wr_omega
         done_qh := fun s hs q hq1 hq2 => by
           by_cases hsq : s = qH
           · subst s
-            have hcur_eq : queL.getD qH 0 = curV := by rw [hinv_4 qH (by omega), hcurV_eq]
+            have hcur_eq : queL.getD qH 0 = curV := by rw [hinv_4 qH (by wr_omega), hcurV_eq]
             exact hinv_5 q (by rwa [← hcur_eq]) (by rwa [← hcur_eq])
-          · exact hinv_3.done_qh s (by omega) q hq1 hq2 }
+          · exact hinv_3.done_qh s (by wr_omega) q hq1 hq2 }
     sep_step -- return qTail
-  · unfold bfsSpanScanCost; rw [localOff_succ]; push_cast; omega
-  · rw [localOff_succ]; omega
+  · unfold bfsSpanScanCost; rw [localOff_succ]; push_cast; wr_omega
+  · rw [localOff_succ]; wr_omega
 
 wram_def bfsSpanningTreeProg (fillP scanP : ℕ) (bLen, off, toArr, eidArr, vis, que, tOutPtr) {
   x := fillP(vis, bLen, 0)
@@ -450,9 +450,9 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
       bfsSpanScanCost (localDeg x.1 x.2.1 x.2.2.1 x.2.2.1.length x.2.2.2.2.2.1))) :
     Meets w prog f ((bfsSpanningTreeSpec w).withCost fun x _ => bfsSpanningTreeCost x.2.1.length x.2.2.1.length) := by
   sep_enter ⟨G, B, E, offArr, toL, eidL⟩ with hB_nd hB_pos hConn hoff_len hoff_get hcsr_s hcsr_c hoffW htoW heidW hvisW hqueW htOutW hblW helW
-  have hw1 : 1 < 2 ^ w := by omega
-  set bLen := B.length
-  set eLen := E.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set bLen := B.length
+  wr_set eLen := E.length
   refine se_unpack_block (pre := [Assn.list off offArr, Assn.list toArr toL, Assn.list eidArr eidL])
     (post := [Assn.block que bLen, Assn.block tOutPtr bLen]) fun vis0 hvis0 => ?_
   refine se_unpack_block (pre := [Assn.list off offArr, Assn.list toArr toL, Assn.list eidArr eidL, Assn.list vis vis0])
@@ -465,31 +465,31 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
   sep_step -- mem[que] := 0
   sep_step -- qHead := 0
   sep_step -- qTail := 1
-  set visInit := (List.replicate vis0.length 0).set 0 1
-  set queInit := que0.set 0 0
+  wr_set visInit := (List.replicate vis0.length 0).set 0 1
+  wr_set queInit := que0.set 0 0
   have hvisInit_len : visInit.length = bLen := by simp [visInit, hvis0]
   have hqueInit_len : queInit.length = bLen := by simp [queInit, hque0]
   have hinv_init : BfsSpanInv G B E toL 0 1 visInit queInit tOut0 := by
     have hqt1 : queInit.take 1 = [0] := by
-      cases h : que0 with | nil => rw [h] at hque0; simp at hque0; omega | cons _ _ => simp [queInit, h]
-    refine ⟨hB_pos, by omega, by omega, by omega, hvisInit_len, hqueInit_len, htOut0,
+      cases h : que0 with | nil => rw [h] at hque0; simp at hque0; wr_omega | cons _ _ => simp [queInit, h]
+    refine ⟨hB_pos, by wr_omega, by wr_omega, by wr_omega, hvisInit_len, hqueInit_len, htOut0,
       by rw [hqt1]; exact List.nodup_singleton 0,
       fun x hx => by rw [hqt1, List.mem_singleton] at hx; subst hx; exact hB_pos,
-      by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_set_self (by simp [hque0]; omega),
+      by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_set_self (by simp [hque0]; wr_omega),
       fun k hk => by
-        rw [hqt1, List.mem_singleton, List.getD_eq_getElem _ _ (by omega)]
+        rw [hqt1, List.mem_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
         by_cases hk0 : k = 0
-        · subst hk0; rw [List.getElem_set_self (by simp [hvis0]; omega)]; exact ⟨⟨fun _ => rfl, fun _ => rfl⟩, Or.inr rfl⟩
-        · rw [List.getElem_set_ne (by omega), List.getElem_replicate]; exact ⟨⟨fun h => by omega, fun h => absurd h hk0⟩, Or.inl rfl⟩,
+        · subst hk0; rw [List.getElem_set_self (by simp [hvis0]; wr_omega)]; exact ⟨⟨fun _ => rfl, fun _ => rfl⟩, Or.inr rfl⟩
+        · rw [List.getElem_set_ne (by wr_omega), List.getElem_replicate]; exact ⟨⟨fun h => by wr_omega, fun h => absurd h hk0⟩, Or.inl rfl⟩,
       by simp,
       fun _ h => by simp at h,
       fun _ k hk hvk => by
-        rw [List.getD_eq_getElem _ _ (by omega)] at hvk
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hvk
         by_cases hk0 : k = 0
         · subst hk0; exact SimpleGraph.Reachable.refl _
-        · rw [List.getElem_set_ne (by omega), List.getElem_replicate] at hvk; omega,
+        · rw [List.getElem_set_ne (by wr_omega), List.getElem_replicate] at hvk; wr_omega,
       fun v p hp => by exfalso; cases p with | nil => exact hp.ne_nil rfl | cons h _ => exact absurd h.2 (by simp),
-      fun s hs => by omega⟩
+      fun s hs => by wr_omega⟩
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ) =>
       let qH := st.1; let qT := st.2.1; let curV_ := st.2.2.1; let p_ := st.2.2.2.1
@@ -504,45 +504,45 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
     (fun st => bLen - st.1)
     from (0, 1, 0, 0, 0, visInit, queInit, tOut0)
     with ⟨qH, qT, curV_, p_, pEnd_, visL, queL, tBuf⟩
-  · have hqH_lt : qH < qT := by omega
+  · have hqH_lt : qH < qT := by wr_omega
     have hque_len := hinv.que_len
     have hqT_le := hinv.qT_le
-    have hcurV_mem : queL.getD qH 0 ∈ queL.take qT := mem_take_of_lt hqH_lt (by omega)
+    have hcurV_mem : queL.getD qH 0 ∈ queL.take qT := mem_take_of_lt hqH_lt (by wr_omega)
     have hcurV_lt : queL.getD qH 0 < bLen := hinv.que_lt _ hcurV_mem
-    set curV := queL.getD qH 0
-    have hcurV_get : queL[qH]'(by omega) = curV := (List.getD_eq_getElem queL 0 (by omega)).symm
-    have hoff1 : offArr[curV]'(by omega) = localOff G B E curV := by
-      have := hoff_get curV (by omega); rwa [List.getD_eq_getElem _ _ (by omega)] at this
-    have hoff2 : offArr[curV + 1]'(by omega) = localOff G B E (curV + 1) := by
-      have := hoff_get (curV + 1) (by omega); rwa [List.getD_eq_getElem _ _ (by omega)] at this
+    wr_set curV := queL.getD qH 0
+    have hcurV_get : queL[qH]'(by wr_omega) = curV := (List.getD_eq_getElem queL 0 (by wr_omega)).symm
+    have hoff1 : offArr[curV]'(by wr_omega) = localOff G B E curV := by
+      have := hoff_get curV (by wr_omega); rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+    have hoff2 : offArr[curV + 1]'(by wr_omega) = localOff G B E (curV + 1) := by
+      have := hoff_get (curV + 1) (by wr_omega); rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
     have hsum_deg_next : ((List.range (qH + 1)).map fun s => localDeg G B E eLen (queL.getD s 0)).sum =
         ((List.range qH).map fun s => localDeg G B E eLen (queL.getD s 0)).sum +
         localDeg G B E eLen curV := by
       rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton]
     have hsum_deg_le : ((List.range (qH + 1)).map fun s => localDeg G B E eLen (queL.getD s 0)).sum ≤ 2 * eLen := by
       have htake_eq : queL.take (qH + 1) = (List.range (qH + 1)).map fun s => queL.getD s 0 := by
-        apply List.ext_getElem (by simp [hque_len]; omega); intro s hs _
-        have hs' : s < qH + 1 := by simp at hs; omega
+        apply List.ext_getElem (by simp [hque_len]; wr_omega); intro s hs _
+        have hs' : s < qH + 1 := by simp at hs; wr_omega
         simp only [List.getElem_take, List.getElem_map, List.getElem_range]
-        exact (List.getD_eq_getElem queL 0 (by omega)).symm
+        exact (List.getD_eq_getElem queL 0 (by wr_omega)).symm
       have hnodup_qh : ((List.range (qH + 1)).map fun s => queL.getD s 0).Nodup := by
         rw [← htake_eq]
-        exact hinv.que_nd.sublist (List.take_sublist_take_left (by omega))
+        exact hinv.que_nd.sublist (List.take_sublist_take_left (by wr_omega))
       have hsub : ((List.range (qH + 1)).map fun s => queL.getD s 0).toFinset ⊆ Finset.range bLen := by
         intro x hx
         rw [← htake_eq, List.mem_toFinset] at hx
-        exact Finset.mem_range.mpr (hinv.que_lt _ (List.take_sublist_take_left (by omega) |>.subset hx))
+        exact Finset.mem_range.mpr (hinv.que_lt _ (List.take_sublist_take_left (by wr_omega) |>.subset hx))
       have h1 : ((List.range (qH + 1)).map fun s => localDeg G B E eLen (queL.getD s 0)).sum =
           ∑ x ∈ ((List.range (qH + 1)).map fun s => queL.getD s 0).toFinset, localDeg G B E eLen x := by
         rw [List.sum_toFinset _ hnodup_qh, List.map_map]; rfl
       have h2 : ∑ x ∈ Finset.range bLen, localDeg G B E eLen x = ((List.range bLen).map (localDeg G B E eLen)).sum := by
         rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range]
       rw [h1]
-      exact le_trans (Finset.sum_le_sum_of_subset hsub) (by rw [h2]; exact (sum_localDeg_le G B E eLen).trans (by omega))
-    have hoff1' : offArr[queL[qH]'(by omega)]'(by rw [hcurV_get]; omega) = localOff G B E curV := by
+      exact le_trans (Finset.sum_le_sum_of_subset hsub) (by rw [h2]; exact (sum_localDeg_le G B E eLen).trans (by wr_omega))
+    have hoff1' : offArr[queL[qH]'(by wr_omega)]'(by rw [hcurV_get]; wr_omega) = localOff G B E curV := by
       convert hoff1 using 2
-    have hoff2' : offArr[queL[qH]'(by omega) + 1]'(by rw [hcurV_get]; omega) = localOff G B E (curV + 1) := by
-      convert hoff2 using 2; omega
+    have hoff2' : offArr[queL[qH]'(by wr_omega) + 1]'(by rw [hcurV_get]; wr_omega) = localOff G B E (curV + 1) := by
+      convert hoff2 using 2; wr_omega
     sep_step -- curV := mem[que + qHead]
     sep_step -- qHead := qHead + 1
     sep_step -- p := mem[off + curV]
@@ -554,11 +554,11 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
       congr 1; apply List.map_congr_left; intro s hs
       rw [‹∀ s < qH + 1, que2.getD s 0 = queL.getD s 0› s (List.mem_range.mp hs)]
     unfold bfsSpanScanCost; dsimp only [eLen] at hsum_eq hsum_deg_next hsum_deg_le ⊢
-    rw [hsum_eq, hsum_deg_next]; push_cast; omega
+    rw [hsum_eq, hsum_deg_next]; push_cast; wr_omega
   · have hqH_le_qT := hinv.qH_le
-    have hqHT : qH = qT := by omega
+    have hqHT : qH = qT := by wr_omega
     subst qT
-    set T := tBuf.take (qH - 1)
+    wr_set T := tBuf.take (qH - 1)
     have hque_len := hinv.que_len
     have hvis_len := hinv.vis_len
     have htBuf_len := hinv.tBuf_len
@@ -584,10 +584,10 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
           have hvis_u : visL.getD ku 0 = 1 := hu0 ku hku hbu
           have hku_in : ku ∈ queL.take qH := (hinv.vis_iff ku hku).1.mp hvis_u
           obtain ⟨s, hs, hqs⟩ := List.getElem_of_mem hku_in
-          have hs_lt : s < qH := by rw [List.length_take_of_le (by omega)] at hs; exact hs
+          have hs_lt : s < qH := by rw [List.length_take_of_le (by wr_omega)] at hs; exact hs
           have hqs_eq : queL.getD s 0 = ku := by
-            rw [List.getD_eq_getElem _ _ (by omega)]
-            have ht : (queL.take qH)[s]'hs = queL[s]'(by omega) := List.getElem_take
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]
+            have ht : (queL.take qH)[s]'hs = queL[s]'(by wr_omega) := List.getElem_take
             exact ht.symm.trans hqs
           obtain ⟨hne, eid, heid, _, hj⟩ := hxy
           have hne_uv : ku ≠ kv := fun heq => hne (by subst heq; exact hbu.symm.trans hbv)
@@ -599,24 +599,24 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
       have hk0_eq : k0 = 0 := congrArg Fin.val
         ((List.nodup_iff_injective_getElem.mp hB_nd) (a₁ := ⟨k0, hk0⟩) (a₂ := ⟨0, hB_pos⟩) hb0)
       subst hk0_eq
-      exact (hinv.vis_iff 0 hB_pos).1.mpr (by rw [← hinv.que0]; exact mem_take_of_lt (by omega) (by omega))
+      exact (hinv.vis_iff 0 hB_pos).1.mpr (by rw [← hinv.que0]; exact mem_take_of_lt (by wr_omega) (by wr_omega))
     have hqH_eq : qH = bLen := by
       have hsub : Finset.range bLen ⊆ (queL.take qH).toFinset := fun k hk =>
         List.mem_toFinset.mpr ((hinv.vis_iff k (Finset.mem_range.mp hk)).1.mp (hall_vis k (Finset.mem_range.mp hk)))
       have hcard := Finset.card_le_card hsub
-      rw [Finset.card_range, List.toFinset_card_of_nodup hinv.que_nd, List.length_take_of_le (by omega)] at hcard
-      omega
+      rw [Finset.card_range, List.toFinset_card_of_nodup hinv.que_nd, List.length_take_of_le (by wr_omega)] at hcard
+      wr_omega
     have hT_len : T.length = bLen - 1 := by
-      simp only [T, List.length_take, htBuf_len, hqH_eq]; omega
+      simp only [T, List.length_take, htBuf_len, hqH_eq]; wr_omega
     have hT_nd : T.Nodup := hinv.t_nd
     have hT_tree : ((branchTreeGraph G T).induce (B.toFinset : Set ℕ)).IsTree :=
       branchTreeGraph_isTree_of_reach_acyclic hB_pos (fun k hk => hinv.reach hB_pos k hk (hall_vis k hk)) hinv.acyc
     have hsum_deg_end : ((List.range qH).map fun s => localDeg G B E eLen (queL.getD s 0)).sum ≤ 2 * eLen := by
       have htake_eq : queL.take qH = (List.range qH).map fun s => queL.getD s 0 := by
-        apply List.ext_getElem (by simp [hque_len]; omega); intro s hs _
-        have hs' : s < qH := by simp [hque_len] at hs; omega
+        apply List.ext_getElem (by simp [hque_len]; wr_omega); intro s hs _
+        have hs' : s < qH := by simp [hque_len] at hs; wr_omega
         simp only [List.getElem_take, List.getElem_map, List.getElem_range]
-        exact (List.getD_eq_getElem queL 0 (by omega)).symm
+        exact (List.getD_eq_getElem queL 0 (by wr_omega)).symm
       have hnodup_qh : ((List.range qH).map fun s => queL.getD s 0).Nodup := by rw [← htake_eq]; exact hinv.que_nd
       have hsub : ((List.range qH).map fun s => queL.getD s 0).toFinset ⊆ Finset.range bLen := by
         intro x hx; rw [← htake_eq, List.mem_toFinset] at hx; exact Finset.mem_range.mpr (hinv.que_lt x hx)
@@ -626,14 +626,14 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
       have h2 : ∑ x ∈ Finset.range bLen, localDeg G B E eLen x = ((List.range bLen).map (localDeg G B E eLen)).sum := by
         rw [← List.sum_toFinset _ List.nodup_range, List.toFinset_range]
       rw [h1]
-      exact le_trans (Finset.sum_le_sum_of_subset hsub) (by rw [h2]; exact (sum_localDeg_le G B E eLen).trans (by omega))
+      exact le_trans (Finset.sum_le_sum_of_subset hsub) (by rw [h2]; exact (sum_localDeg_le G B E eLen).trans (by wr_omega))
     sep_step -- tLen := qTail - 1
     sep_apply (Assn.list_le_block hvis_len)
     sep_apply (Assn.list_le_block hque_len)
     sep_apply (show Assn.list tOutPtr tBuf ≤ Assn.list tOutPtr T * Assn.block (tOutPtr + T.length) (bLen - T.length) by
       have htsp : tBuf = T ++ tBuf.drop (qH - 1) := (List.take_append_drop (qH - 1) tBuf).symm
       rw [htsp, Assn.list_append]
-      exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [T, htBuf_len]; omega)))
+      exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [T, htBuf_len]; wr_omega)))
     have hT_end : ∀ eid ∈ T, eid < G.m ∧ (G.edges.getD eid (0, 0)).1 ∈ B.toFinset ∧ (G.edges.getD eid (0, 0)).2 ∈ B.toFinset := by
       intro eid heid
       obtain ⟨_, hm, a, b, _, _, halt, hblt, _, hj⟩ := hinv.t_mem eid heid
@@ -646,7 +646,7 @@ theorem bfsSpanningTree_meets {w : ℕ} {prog : Program} {f fillP scanP : ℕ}
         · rw [h2]; exact List.mem_toFinset.mpr (List.getElem_mem halt)
     have hT_E : ∀ eid ∈ T, eid ∈ E := fun eid heid => (hinv.t_mem eid heid).1
     sep_step -- return tLen
-  · unfold bfsSpanningTreeCost; simp [hvis0]; omega
+  · unfold bfsSpanningTreeCost; simp [hvis0]; wr_omega
 
 /-! ## Section 5: `trimBranchTreeProg`, `trimBranchTree_meets`, and `trimTreeMod` -/
 
@@ -667,7 +667,7 @@ private lemma trimBranchTreeScratch_split (bLen eLen scratch : ℕ) :
       Assn.block (scratch + bLen + bLen + 1 + bLen + bLen + bLen + 2 * eLen) (2 * eLen) := by
   unfold trimBranchTreeScratch
   rw [show 5 * bLen + 1 + 2 * eLen + 2 * eLen =
-      bLen + (bLen + 1) + bLen + bLen + bLen + 2 * eLen + 2 * eLen by omega]
+      bLen + (bLen + 1) + bLen + bLen + bLen + 2 * eLen + 2 * eLen by wr_omega]
   rw [Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
   simp only [Nat.add_assoc]
 
@@ -741,7 +741,7 @@ theorem trimBranchTree_meets {w : ℕ} {prog : Program} {f markP clearP degP pre
     (hbfs : Meets w prog bfsP ((bfsSpanningTreeSpec w).withCost fun x _ => bfsSpanningTreeCost x.2.1.length x.2.2.1.length)) :
     Meets w prog f ((trimBranchTreeSpec w).withCost fun x _ => trimBranchTreeCost x.2.1.length x.2.2.length) := by
   sep_enter ⟨G, B, E⟩ with hG hB_nd hB_pos hB_lt hE_lt hConn hgW hbW heW hvIdxW htOutW hscrW hnW hmW hblW helW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hgn_len : G.encode.length = 2 + 2 * G.m := graph_encode_len_trim G
   have hscrW' : scratch + (5 * B.length + 1 + 2 * E.length + 2 * E.length) < 2 ^ w := hscrW
   sep_apply (trimBranchTreeScratch_split B.length E.length scratch)
@@ -780,7 +780,7 @@ theorem trimBranchTree_meets {w : ℕ} {prog : Program} {f markP clearP degP pre
   sep_step -- return tLen
   · unfold trimBranchTreeCost markVIdxCost clearVIdxCost countLocalDegCost
       prefixSumLocalOffCost scatterLocalCSRCost bfsSpanningTreeCost
-    push_cast; omega
+    push_cast; wr_omega
 
 /-- Deterministic linkable module containing `rm_trimBranchTree` and its CSR/BFS helpers. -/
 def trimTreeMod : Module String := ⟨[

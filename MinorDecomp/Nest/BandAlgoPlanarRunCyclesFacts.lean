@@ -89,10 +89,10 @@ theorem lpRunCycOutPtrs_fits {I : Lemma107PlanarInput} {st : PlanarStripOut} {su
     (hpd : pd + 18 < 2 ^ w) :
     (lpRunCycOutPtrs pd t ((lpRunCycData I st surfCh).nLev * lpRunCyclesCap I st)
       (lpRunCycData I st surfCh).nLev).Fits I st w := by
-  set x := lpRunCycData I st surfCh with hx
+  wr_set x := lpRunCycData I st surfCh with hx
   have hcap : x.capOf ≤ lpRunCyclesCap I st := le_refl _
-  obtain ⟨a1, a2, a3⟩ := LpRunCycIn.lv_flat_le hf.hok hcap (o := 0) (by omega) x.nLev le_rfl
-  obtain ⟨b1, b2, b3⟩ := LpRunCycIn.lv_flat_le hf.hok hcap (o := 1) (by omega) x.nLev le_rfl
+  obtain ⟨a1, a2, a3⟩ := LpRunCycIn.lv_flat_le hf.hok hcap (o := 0) (by wr_omega) x.nLev le_rfl
+  obtain ⟨b1, b2, b3⟩ := LpRunCycIn.lv_flat_le hf.hok hcap (o := 1) (by wr_omega) x.nLev le_rfl
   have hnl : x.nLev = 3 * I.n + 2 := rfl
   have hV : ∀ o, x.lvV o x.nLev = ((List.range x.nLev).map (x.cycD o)).map Cycle.verts := by
     intro o; simp [LpRunCycIn.lvV, Function.comp_def]
@@ -112,7 +112,7 @@ theorem lpRunCycOutPtrs_fits {I : Lemma107PlanarInput} {st : PlanarStripOut} {su
   unfold LpRunCyclesPtrs.Fits lpRunCycOutPtrs
   dsimp only
   rw [hnl]
-  omega
+  wr_omega
 
 end
 

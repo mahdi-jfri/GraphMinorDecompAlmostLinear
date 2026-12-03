@@ -61,30 +61,30 @@ def slicePath (P : Path) (lo hi : ℕ) : Path where
 theorem slicePath_verts_length {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length) :
     (slicePath P lo hi).verts.length = hi - lo + 1 := by
   simp only [slicePath, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 theorem slicePath_edges_length {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi ≤ P.edges.length) :
     (slicePath P lo hi).edges.length = hi - lo := by
   simp only [slicePath, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 theorem slicePath_verts_getElem {P : Path} {lo hi i : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length)
     (hi' : i < (slicePath P lo hi).verts.length) :
     (slicePath P lo hi).verts[i]'hi' = P.verts[lo + i]'(by
-      have := slicePath_verts_length hlo hhi; omega) := by
+      have := slicePath_verts_length hlo hhi; wr_omega) := by
   simp only [slicePath, List.getElem_take, List.getElem_drop]
 
 theorem slicePath_edges_getElem {P : Path} {lo hi i : ℕ} (hlo : lo ≤ hi) (hhi : hi ≤ P.edges.length)
     (hi' : i < (slicePath P lo hi).edges.length) :
     (slicePath P lo hi).edges[i]'hi' = P.edges[lo + i]'(by
-      have := slicePath_edges_length hlo hhi; omega) := by
+      have := slicePath_edges_length hlo hhi; wr_omega) := by
   simp only [slicePath, List.getElem_take, List.getElem_drop]
 
 theorem slicePath_first {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length) :
-    (slicePath P lo hi).first = P.verts[lo]'(by omega) := by
+    (slicePath P lo hi).first = P.verts[lo]'(by wr_omega) := by
   have hlen := slicePath_verts_length hlo hhi
   unfold Path.first
-  have h0 : 0 < (slicePath P lo hi).verts.length := by omega
+  have h0 : 0 < (slicePath P lo hi).verts.length := by wr_omega
   cases h : (slicePath P lo hi).verts with
   | nil => rw [h] at h0; simp at h0
   | cons a tl =>
@@ -96,18 +96,18 @@ theorem slicePath_first {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P
 theorem slicePath_last {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length) :
     (slicePath P lo hi).last = P.verts[hi]'hhi := by
   have hlen := slicePath_verts_length hlo hhi
-  have hpos : 0 < (slicePath P lo hi).verts.length := by omega
+  have hpos : 0 < (slicePath P lo hi).verts.length := by wr_omega
   have hne : (slicePath P lo hi).verts ≠ [] := List.ne_nil_of_length_pos hpos
   have hlast_eq : ∀ (l : List ℕ) (h : l ≠ []), l.getLastD 0 = l[l.length - 1]'(by
-      have := List.length_pos_of_ne_nil h; omega) := by
+      have := List.length_pos_of_ne_nil h; wr_omega) := by
     intro l h
     induction l using List.reverseRecOn with
     | nil => exact (h rfl).elim
     | append_singleton init x _ => simp
   unfold Path.last
   rw [hlast_eq _ hne]
-  have hget := slicePath_verts_getElem hlo hhi (i := (slicePath P lo hi).verts.length - 1) (by omega)
-  have hidx : lo + ((slicePath P lo hi).verts.length - 1) = hi := by omega
+  have hget := slicePath_verts_getElem hlo hhi (i := (slicePath P lo hi).verts.length - 1) (by wr_omega)
+  have hidx : lo + ((slicePath P lo hi).verts.length - 1) = hi := by wr_omega
   simpa [hidx] using hget
 
 theorem slicePath_mem_verts_iff {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length)
@@ -117,12 +117,12 @@ theorem slicePath_mem_verts_iff {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi 
   have hlen := slicePath_verts_length hlo hhi
   constructor
   · rintro ⟨k, hk, rfl⟩
-    refine ⟨lo + k, by omega, by omega, by omega, ?_⟩
+    refine ⟨lo + k, by wr_omega, by wr_omega, by wr_omega, ?_⟩
     exact (slicePath_verts_getElem hlo hhi hk).symm
   · rintro ⟨i, hi', h1, h2, hveq⟩
-    refine ⟨i - lo, by omega, ?_⟩
-    rw [slicePath_verts_getElem hlo hhi (by omega)]
-    rw [← hveq]; congr 1; omega
+    refine ⟨i - lo, by wr_omega, ?_⟩
+    rw [slicePath_verts_getElem hlo hhi (by wr_omega)]
+    rw [← hveq]; congr 1; wr_omega
 
 theorem slicePath_mem_inner_iff {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length)
     {v : ℕ} :
@@ -134,39 +134,39 @@ theorem slicePath_mem_inner_iff {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi) (hhi 
     congr 1
   rw [hinner, List.mem_iff_getElem]
   have hilen : (((slicePath P lo hi).verts.drop 1).take (hi - lo - 1)).length = hi - lo - 1 := by
-    simp only [List.length_take, List.length_drop, hlen]; omega
+    simp only [List.length_take, List.length_drop, hlen]; wr_omega
   constructor
   · rintro ⟨k, hk, rfl⟩
-    have hk' : k < hi - lo - 1 := by omega
-    rw [List.getElem_take, List.getElem_drop, slicePath_verts_getElem hlo hhi (by omega)]
-    exact ⟨lo + (1 + k), by omega, by omega, by omega, rfl⟩
+    have hk' : k < hi - lo - 1 := by wr_omega
+    rw [List.getElem_take, List.getElem_drop, slicePath_verts_getElem hlo hhi (by wr_omega)]
+    exact ⟨lo + (1 + k), by wr_omega, by wr_omega, by wr_omega, rfl⟩
   · rintro ⟨i, hi', h1, h2, hveq⟩
-    refine ⟨i - lo - 1, by omega, ?_⟩
-    rw [List.getElem_take, List.getElem_drop, slicePath_verts_getElem hlo hhi (by omega)]
-    rw [← hveq]; congr 1; omega
+    refine ⟨i - lo - 1, by wr_omega, ?_⟩
+    rw [List.getElem_take, List.getElem_drop, slicePath_verts_getElem hlo hhi (by wr_omega)]
+    rw [← hveq]; congr 1; wr_omega
 
 theorem slicePath_isPathIn {G : Graph} {V E : Set ℕ} {P : Path}
     (hP : P.IsPathIn G V E) {lo hi : ℕ} (hlo : lo ≤ hi) (hhi : hi < P.verts.length) :
     (slicePath P lo hi).IsPathIn G V E := by
   have hPe := hP.2.2.1
   have hvl := slicePath_verts_length hlo hhi
-  have hel := slicePath_edges_length (P := P) hlo (by omega)
-  refine ⟨List.ne_nil_of_length_pos (by omega),
+  have hel := slicePath_edges_length (P := P) hlo (by wr_omega)
+  refine ⟨List.ne_nil_of_length_pos (by wr_omega),
     ((List.take_sublist _ _).trans (List.drop_sublist _ _)).nodup hP.2.1,
-    by omega, fun v hv => by
+    by wr_omega, fun v hv => by
       obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff hlo hhi).mp hv
       exact hP.2.2.2.1 _ (List.getElem_mem hi'), ?_⟩
   intro ⟨k, hk⟩
-  have heq := slicePath_edges_getElem (P := P) hlo (by omega) hk
-  obtain ⟨hgm, heE, hjoin⟩ := hP.2.2.2.2 ⟨lo + k, by omega⟩
+  have heq := slicePath_edges_getElem (P := P) hlo (by wr_omega) hk
+  obtain ⟨hgm, heE, hjoin⟩ := hP.2.2.2.2 ⟨lo + k, by wr_omega⟩
   simp only [Fin.getElem_fin]
   refine ⟨by rwa [heq], by rwa [heq], ?_⟩
   have hv0 : (slicePath P lo hi).verts.getD k 0 = P.verts.getD (lo + k) 0 := by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-    exact slicePath_verts_getElem hlo hhi (by omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+    exact slicePath_verts_getElem hlo hhi (by wr_omega)
   have hv1 : (slicePath P lo hi).verts.getD (k + 1) 0 = P.verts.getD (lo + k + 1) 0 := by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-    rw [slicePath_verts_getElem hlo hhi (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+    rw [slicePath_verts_getElem hlo hhi (by wr_omega)]
     simp only [Nat.add_assoc]
   rw [hv0, hv1]
   simpa [Graph.edge, heq] using hjoin
@@ -175,10 +175,10 @@ theorem slicePath_disjoint {P : Path} (hnd : P.verts.Nodup) {lo₁ hi₁ lo₂ h
     (h1 : lo₁ ≤ hi₁) (h2 : lo₂ ≤ hi₂) (hsep : hi₁ < lo₂) (hhi₂ : hi₂ < P.verts.length) :
     ∀ v ∈ (slicePath P lo₁ hi₁).verts, v ∉ (slicePath P lo₂ hi₂).verts := by
   intro v hv1 hv2
-  obtain ⟨i, _, hi1, hi2, rfl⟩ := (slicePath_mem_verts_iff h1 (by omega)).mp hv1
+  obtain ⟨i, _, hi1, hi2, rfl⟩ := (slicePath_mem_verts_iff h1 (by wr_omega)).mp hv1
   obtain ⟨j, _, hj1, hj2, heq⟩ := (slicePath_mem_verts_iff h2 hhi₂).mp hv2
   have := (List.Nodup.getElem_inj_iff hnd).mp heq
-  omega
+  wr_omega
 
 /-- Injectivity of `augCoord S m` on `IsRectVert S m`. -/
 theorem augCoord_injOn_rect {S : Society} (hS : S.IsValid) {m u v : ℕ}
@@ -190,32 +190,32 @@ theorem augCoord_injOn_rect {S : Society} (hS : S.IsValid) {m u v : ℕ}
   · have hu1 := hS.2.2 u huS
     have hv1 := hS.2.2 v hvS
     unfold augCoord at h2; simp only [hu1, hv1, ↓reduceIte] at h2
-    have hi : S.sites.idxOf u = S.sites.idxOf v := by omega
+    have hi : S.sites.idxOf u = S.sites.idxOf v := by wr_omega
     have hlu := List.idxOf_lt_length_of_mem huS
     have hlv := List.idxOf_lt_length_of_mem hvS
     have gu := List.getElem_idxOf hlu
     have gv := List.getElem_idxOf hlv
     rw [← gu, ← gv]; simp [hi]
   · have hu1 := hS.2.2 u huS
-    have hv1 : ¬ v < S.graph.n := by omega
+    have hv1 : ¬ v < S.graph.n := by wr_omega
     unfold augCoord at h1; simp only [hu1, hv1, ↓reduceIte] at h1
     split_ifs at h1
   · have hv1 := hS.2.2 v hvS
-    have hu1 : ¬ u < S.graph.n := by omega
+    have hu1 : ¬ u < S.graph.n := by wr_omega
     unfold augCoord at h1; simp only [hu1, hv1, ↓reduceIte] at h1
     split_ifs at h1
-  · have hu1 : ¬ u < S.graph.n := by omega
-    have hv1 : ¬ v < S.graph.n := by omega
+  · have hu1 : ¬ u < S.graph.n := by wr_omega
+    have hv1 : ¬ v < S.graph.n := by wr_omega
     unfold augCoord at h1 h2; simp only [hu1, hv1, ↓reduceIte] at h1 h2
     split_ifs at h1 h2 with hm1 hm2 hm2
     · have hn : 0 < S.sites.length := by
-        by_contra h0; simp only [Nat.not_lt, Nat.le_zero] at h0; rw [h0, Nat.mul_zero] at hm1; omega
-      have hd : (u - S.graph.n) / S.sites.length = (v - S.graph.n) / S.sites.length := by omega
-      have hmo : (u - S.graph.n) % S.sites.length = (v - S.graph.n) % S.sites.length := by omega
+        by_contra h0; simp only [Nat.not_lt, Nat.le_zero] at h0; rw [h0, Nat.mul_zero] at hm1; wr_omega
+      have hd : (u - S.graph.n) / S.sites.length = (v - S.graph.n) / S.sites.length := by wr_omega
+      have hmo : (u - S.graph.n) % S.sites.length = (v - S.graph.n) % S.sites.length := by wr_omega
       have hda := Nat.div_add_mod (u - S.graph.n) S.sites.length
       have hdb := Nat.div_add_mod (v - S.graph.n) S.sites.length
-      rw [hd, hmo] at hda; omega
-    · omega
+      rw [hd, hmo] at hda; wr_omega
+    · wr_omega
 
 /-- Any non-trivial subpath of `augGridGraph S m` using only non-`G` edges (`≥ S.graph.m`) maps
 under `augCoord S m` to a `Nodup` `IsGridWalk (m + 1) (S.sites.length + 1)`. -/
@@ -223,12 +223,12 @@ theorem slicePath_to_gridWalk {S : Society} (hS : S.IsValid) {m : ℕ} {P : Path
     (hP : P.IsPathIn (augGridGraph S m)
       {v | v < (augGridGraph S m).n} {e | e < (augGridGraph S m).m})
     {lo hi : ℕ} (hlo : lo < hi) (hhi : hi < P.verts.length)
-    (hnonG : ∀ i, lo ≤ i → (hi' : i < hi) → S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; omega)) :
+    (hnonG : ∀ i, lo ≤ i → (hi' : i < hi) → S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; wr_omega)) :
     let W := (slicePath P lo hi).verts.map (augCoord S m)
     IsGridWalk (m + 1) (S.sites.length + 1) W ∧
     W.Nodup ∧
     (∀ v ∈ (slicePath P lo hi).verts, IsRectVert S m v) ∧
-    W[0]'(by simp [W, slicePath_verts_length (le_of_lt hlo) hhi]) = augCoord S m (P.verts[lo]'(by omega)) ∧
+    W[0]'(by simp [W, slicePath_verts_length (le_of_lt hlo) hhi]) = augCoord S m (P.verts[lo]'(by wr_omega)) ∧
     W[W.length - 1]'(by simp [W, slicePath_verts_length (le_of_lt hlo) hhi]) = augCoord S m (P.verts[hi]'hhi) := by
   have hPe := hP.2.2.1
   have hvl := slicePath_verts_length (le_of_lt hlo) hhi
@@ -236,40 +236,40 @@ theorem slicePath_to_gridWalk {S : Society} (hS : S.IsValid) {m : ℕ} {P : Path
     intro v hv
     obtain ⟨i, hi', hi1, hi2, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hlo) hhi).mp hv
     by_cases hlt : i < hi
-    · obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨i, by omega⟩
+    · obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨i, by wr_omega⟩
       have hge := hnonG i hi1 hlt
       have hed := augGridGraph_nonOrig_edge hS hge hgm
       simp only [Graph.edge, Fin.getElem_fin] at hjoin
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hjoin
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hjoin
       rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩
       · exact h1 ▸ hed.1
       · exact h2 ▸ hed.2.1
-    · have hieq : i = hi := by omega
+    · have hieq : i = hi := by wr_omega
       subst i
-      obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨hi - 1, by omega⟩
-      have hge := hnonG (hi - 1) (by omega) (by omega)
+      obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨hi - 1, by wr_omega⟩
+      have hge := hnonG (hi - 1) (by wr_omega) (by wr_omega)
       have hed := augGridGraph_nonOrig_edge hS hge hgm
       simp only [Graph.edge, Fin.getElem_fin] at hjoin
-      have hsub : hi - 1 + 1 = hi := by omega
-      rw [List.getD_eq_getElem _ _ (by omega), hsub, List.getD_eq_getElem _ _ hhi] at hjoin
+      have hsub : hi - 1 + 1 = hi := by wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega), hsub, List.getD_eq_getElem _ _ hhi] at hjoin
       rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
       · exact h2 ▸ hed.2.1
       · exact h1 ▸ hed.1
   have hW_walk : IsGridWalk (m + 1) (S.sites.length + 1) ((slicePath P lo hi).verts.map (augCoord S m)) := by
-    refine ⟨by simp [List.ne_nil_of_length_pos (show 0 < (slicePath P lo hi).verts.length by omega)],
+    refine ⟨by simp [List.ne_nil_of_length_pos (show 0 < (slicePath P lo hi).verts.length by wr_omega)],
       fun x hx => ?_, fun k hk => ?_⟩
     · obtain ⟨v, hv, rfl⟩ := List.mem_map.mp hx
       exact augCoord_bounds hS (hrect v hv)
     · have hk' : k + 1 < (slicePath P lo hi).verts.length := by simpa using hk
       rw [List.getElem_map, List.getElem_map,
-          slicePath_verts_getElem (le_of_lt hlo) hhi (by omega),
+          slicePath_verts_getElem (le_of_lt hlo) hhi (by wr_omega),
           slicePath_verts_getElem (le_of_lt hlo) hhi hk']
-      obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨lo + k, by omega⟩
-      have hge := hnonG (lo + k) (by omega) (by omega)
+      obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨lo + k, by wr_omega⟩
+      have hge := hnonG (lo + k) (by wr_omega) (by wr_omega)
       have hed := augGridGraph_nonOrig_edge hS hge hgm
       simp only [Graph.edge, Fin.getElem_fin] at hjoin
-      have hadd : lo + (k + 1) = lo + k + 1 := by omega
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hjoin
+      have hadd : lo + (k + 1) = lo + k + 1 := by wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hjoin
       simp only [hadd]
       rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [← h1, ← h2]; exact hed.2.2.1
@@ -285,10 +285,10 @@ theorem slicePath_to_gridWalk {S : Society} (hS : S.IsValid) {m : ℕ} {P : Path
     intro a ha b hb heq
     exact augCoord_injOn_rect hS (hrect a ha) (hrect b hb) heq
   refine ⟨hW_walk, hW_nd, hrect, ?_, ?_⟩
-  · rw [List.getElem_map, slicePath_verts_getElem (le_of_lt hlo) hhi (by omega)]
+  · rw [List.getElem_map, slicePath_verts_getElem (le_of_lt hlo) hhi (by wr_omega)]
     simp
   · rw [List.getElem_map, slicePath_verts_getElem (le_of_lt hlo) hhi (by simp [hvl])]
-    congr 2; simp [hvl]; omega
+    congr 2; simp [hvl]; wr_omega
 
 /-! ## 2. Every path returned by `RootedMinor` reaches `V(G)` -/
 
@@ -298,21 +298,21 @@ private theorem edge_ge_of_vert_ge {S : Society} (hS : S.IsValid) {m : ℕ} {P :
     (hP : P.IsPathIn (augGridGraph S m)
       {v | v < (augGridGraph S m).n} {e | e < (augGridGraph S m).m})
     {i : ℕ} (hi : i < P.edges.length)
-    (hge : S.graph.n ≤ P.verts[i]'(by have := hP.2.2.1; omega) ∨
-           S.graph.n ≤ P.verts[i + 1]'(by have := hP.2.2.1; omega)) :
+    (hge : S.graph.n ≤ P.verts[i]'(by have := hP.2.2.1; wr_omega) ∨
+           S.graph.n ≤ P.verts[i + 1]'(by have := hP.2.2.1; wr_omega)) :
     S.graph.m ≤ P.edges[i]'hi := by
   by_contra hlt
-  have hlt' : P.edges[i]'hi < S.graph.m := by omega
+  have hlt' : P.edges[i]'hi < S.graph.m := by wr_omega
   obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨i, hi⟩
   have hgm' : P.edges[i]'hi < (augGridGraph S m).m := hgm
   have hed := augGridGraph_edge_orig_eq (S := S) (m := m) hlt' hgm'
   have hjoin' : Joins (S.graph.edge ⟨P.edges[i]'hi, hlt'⟩)
       (P.verts.getD i 0) (P.verts.getD (i + 1) 0) := hed ▸ hjoin
   change Joins (S.graph.edges[P.edges[i]'hi]'hlt') (P.verts.getD i 0) (P.verts.getD (i + 1) 0) at hjoin'
-  rw [List.getD_eq_getElem _ _ (by have := hP.2.2.1; omega),
-      List.getD_eq_getElem _ _ (by have := hP.2.2.1; omega)] at hjoin'
+  rw [List.getD_eq_getElem _ _ (by have := hP.2.2.1; wr_omega),
+      List.getD_eq_getElem _ _ (by have := hP.2.2.1; wr_omega)] at hjoin'
   have hbounds := hS.1 _ (List.getElem_mem hlt')
-  rcases hjoin' with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hge with h | h <;> omega
+  rcases hjoin' with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> rcases hge with h | h <;> wr_omega
 
 /-- **Step 4a of Lemma 12.1:** Every path in `Ps` realizing a rotated crooked
 matching `M ∈ rotatedCrookedMatchings u` on `augTerminals S (2 * u)` must visit `V(G)`. -/
@@ -326,11 +326,11 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
   have hM_pm : IsPartialMatching (2 * u) M := rotatedCrookedMatchings_isPartialMatching M hM
   let m := 2 * u
   let n := S.sites.length
-  have hm_ge : 4 ≤ m := by omega
-  have hn_ge : 4 ≤ n := by omega
+  have hm_ge : 4 ≤ m := by wr_omega
+  have hn_ge : 4 ≤ n := by wr_omega
   -- Helper: every `r < 2 * u` is an endpoint of a unique path `k < u`.
   have hcover : ∀ r < m, ∃ k, ∃ hk : k < u,
-      (M[k]'(by omega)).1 = r ∨ (M[k]'(by omega)).2 = r := by
+      (M[k]'(by wr_omega)).1 = r ∨ (M[k]'(by wr_omega)).2 = r := by
     intro r hr
     have hcard : (pairEnds M).toFinset.card = m := by
       rw [List.toFinset_card_of_nodup hM_cr.1.1, length_pairEnds, hM_len]
@@ -343,28 +343,28 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
     have hrmem : r ∈ pairEnds M := List.mem_toFinset.mp (heq.symm ▸ Finset.mem_range.mpr hr)
     obtain ⟨p, hp, hpr⟩ := mem_pairEnds_iff.mp hrmem
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
-    exact ⟨k, by omega, by rcases hpr with h | h; exact Or.inl h.symm; exact Or.inr h.symm⟩
+    exact ⟨k, by wr_omega, by rcases hpr with h | h; exact Or.inl h.symm; exact Or.inr h.symm⟩
   -- For any path `P_k` avoiding `V(G)`, define its span `|r₁ - r₂|`.
   by_contra hnot
   push Not at hnot
   -- Predicate: there is a path `k < u` avoiding `V(G)` with span `d`.
   have hex_span : ∃ d, ∃ k, ∃ hk : k < u,
       (∀ i (hi : i < (Ps.getD k ⟨[], []⟩).verts.length), S.graph.n ≤ (Ps.getD k ⟨[], []⟩).verts[i]'hi) ∧
-      max (M[k]'(by omega)).1 (M[k]'(by omega)).2 - min (M[k]'(by omega)).1 (M[k]'(by omega)).2 = d := by
+      max (M[k]'(by wr_omega)).1 (M[k]'(by wr_omega)).2 - min (M[k]'(by wr_omega)).1 (M[k]'(by wr_omega)).2 = d := by
     obtain ⟨k, hk, hall⟩ := hnot
     exact ⟨_, k, hk, hall, rfl⟩
   let d0 := Nat.find hex_span
   obtain ⟨k0, hk0, hall0, hd0⟩ := Nat.find_spec hex_span
-  have hmk0 := hM_pm.1 _ (List.getElem_mem (show k0 < M.length by omega))
-  let a := min (M[k0]'(by omega)).1 (M[k0]'(by omega)).2
-  let b := max (M[k0]'(by omega)).1 (M[k0]'(by omega)).2
-  have hab : a < b := by dsimp only [a, b]; omega
-  have hb_lt : b < m := by dsimp only [b]; omega
+  have hmk0 := hM_pm.1 _ (List.getElem_mem (show k0 < M.length by wr_omega))
+  let a := min (M[k0]'(by wr_omega)).1 (M[k0]'(by wr_omega)).2
+  let b := max (M[k0]'(by wr_omega)).1 (M[k0]'(by wr_omega)).2
+  have hab : a < b := by dsimp only [a, b]; wr_omega
+  have hb_lt : b < m := by dsimp only [b]; wr_omega
   have hd0_eq : b - a = d0 := hd0
   -- Orient `P_k0` so it runs from `t_a` to `t_b`.
   let P0raw := Ps.getD k0 ⟨[], []⟩
-  have hP0raw := hReal.2.1 k0 (by omega)
-  let P0 : Path := if (M[k0]'(by omega)).1 < (M[k0]'(by omega)).2 then P0raw else P0raw.reverse
+  have hP0raw := hReal.2.1 k0 (by wr_omega)
+  let P0 : Path := if (M[k0]'(by wr_omega)).1 < (M[k0]'(by wr_omega)).2 then P0raw else P0raw.reverse
   have hP0_path : P0.IsPathIn (augGridGraph S m)
       {v | v < (augGridGraph S m).n} {e | e < (augGridGraph S m).m} := by
     dsimp only [P0]; split_ifs
@@ -382,16 +382,16 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
   have hP0_first : P0.first = augTermVert S.graph.n m n a := by
     dsimp only [P0, a]; split_ifs with hlt
     · rw [Nat.min_eq_left (le_of_lt hlt), hP0raw.2.1, augTerminals_getD S m _ hmk0.1]
-    · rw [Nat.min_eq_right (by omega), Path.reverse_first hP0raw.1.1, hP0raw.2.2.1,
+    · rw [Nat.min_eq_right (by wr_omega), Path.reverse_first hP0raw.1.1, hP0raw.2.2.1,
         augTerminals_getD S m _ hmk0.2.1]
   have hP0_last : P0.last = augTermVert S.graph.n m n b := by
     dsimp only [P0, b]; split_ifs with hlt
     · rw [Nat.max_eq_right (le_of_lt hlt), hP0raw.2.2.1, augTerminals_getD S m _ hmk0.2.1]
-    · rw [Nat.max_eq_left (by omega), Path.reverse_last hP0raw.1.1, hP0raw.2.1,
+    · rw [Nat.max_eq_left (by wr_omega), Path.reverse_last hP0raw.1.1, hP0raw.2.1,
         augTerminals_getD S m _ hmk0.1]
   have hP0_len2 : 2 ≤ P0.verts.length := by
     by_contra hlt
-    have h1 : P0.verts.length = 1 := by have := List.length_pos_of_ne_nil hP0_path.1; omega
+    have h1 : P0.verts.length = 1 := by have := List.length_pos_of_ne_nil hP0_path.1; wr_omega
     cases hv : P0.verts with
     | nil => exact hP0_path.1 hv
     | cons x tl =>
@@ -401,21 +401,21 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
         have hl : P0.last = x := by unfold Path.last; rw [hv]; rfl
         rw [hP0_first] at hf; rw [hP0_last] at hl
         have heq := hf.trans hl.symm
-        unfold augTermVert at heq; omega
+        unfold augTermVert at heq; wr_omega
       | cons _ _ => simp [hv] at h1
   -- Build the grid walk `W₁` for `P0` from `(a + 1, 0)` to `(b + 1, 0)`.
-  have hW1 := slicePath_to_gridWalk hS hP0_path (lo := 0) (hi := P0.verts.length - 1) (by omega) (by omega)
-    (fun i _ hi' => edge_ge_of_vert_ge hS hP0_path (by have := hP0_path.2.2.1; omega)
-      (Or.inl (hP0_ge i (by omega))))
+  have hW1 := slicePath_to_gridWalk hS hP0_path (lo := 0) (hi := P0.verts.length - 1) (by wr_omega) (by wr_omega)
+    (fun i _ hi' => edge_ge_of_vert_ge hS hP0_path (by have := hP0_path.2.2.1; wr_omega)
+      (Or.inl (hP0_ge i (by wr_omega))))
   let W₁ := (slicePath P0 0 (P0.verts.length - 1)).verts.map (augCoord S m)
   have hW1_s : W₁[0]'(List.length_pos_of_ne_nil hW1.1.1) = (a + 1, 0) := by
-    rw [hW1.2.2.2.1, path_verts_zero_eq_first (by omega), hP0_first, augCoord_term]
+    rw [hW1.2.2.2.1, path_verts_zero_eq_first (by wr_omega), hP0_first, augCoord_term]
   have hW1_e : W₁[W₁.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW1.1.1) Nat.one_pos) = (b + 1, 0) := by
     rw [hW1.2.2.2.2, path_verts_last_eq_last hP0_path.1, hP0_last, augCoord_term]
   -- Case 1: `a + 1 = b`, contradicting crookedness of `M`.
   by_cases hadj : a + 1 = b
-  · have hmem_M : (M[k0]'(by omega)) ∈ M := List.getElem_mem (by omega)
-    have hconsec : ConsecutiveIn (List.range m) (pairEnds M) (M[k0]'(by omega)).1 (M[k0]'(by omega)).2 := by
+  · have hmem_M : (M[k0]'(by wr_omega)) ∈ M := List.getElem_mem (by wr_omega)
+    have hconsec : ConsecutiveIn (List.range m) (pairEnds M) (M[k0]'(by wr_omega)).1 (M[k0]'(by wr_omega)).2 := by
       have heq_pe : ∀ z, z ∈ pairEnds M ↔ z ∈ List.range m := by
         intro z
         constructor
@@ -425,38 +425,38 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
           · exact List.mem_range.mpr (hM_pm.1 p hp).2.1
         · intro hz
           obtain ⟨k, hk, hkr⟩ := hcover z (List.mem_range.mp hz)
-          exact mem_pairEnds_iff.mpr ⟨M[k]'(by omega), List.getElem_mem (by omega),
+          exact mem_pairEnds_iff.mpr ⟨M[k]'(by wr_omega), List.getElem_mem (by wr_omega),
             by rcases hkr with h | h; exact Or.inl h.symm; exact Or.inr h.symm⟩
-      have hcongr : ConsecutiveIn (List.range m) (pairEnds M) (M[k0]'(by omega)).1 (M[k0]'(by omega)).2 ↔
-          ConsecutiveIn (List.range m) (List.range m) (M[k0]'(by omega)).1 (M[k0]'(by omega)).2 := by
+      have hcongr : ConsecutiveIn (List.range m) (pairEnds M) (M[k0]'(by wr_omega)).1 (M[k0]'(by wr_omega)).2 ↔
+          ConsecutiveIn (List.range m) (List.range m) (M[k0]'(by wr_omega)).1 (M[k0]'(by wr_omega)).2 := by
         unfold ConsecutiveIn; simp only [heq_pe]
       rw [hcongr, consecutiveIn_self_iff List.nodup_range (List.mem_range.mpr hmk0.1)
         (List.mem_range.mpr hmk0.2.1) hmk0.2.2]
-      have hidx1 : (List.range m).idxOf (M[k0]'(by omega)).1 = (M[k0]'(by omega)).1 := by
-        have h := List.nodup_range.idxOf_getElem (M[k0]'(by omega)).1 (by rw [List.length_range]; exact hmk0.1)
+      have hidx1 : (List.range m).idxOf (M[k0]'(by wr_omega)).1 = (M[k0]'(by wr_omega)).1 := by
+        have h := List.nodup_range.idxOf_getElem (M[k0]'(by wr_omega)).1 (by rw [List.length_range]; exact hmk0.1)
         rwa [List.getElem_range] at h
-      have hidx2 : (List.range m).idxOf (M[k0]'(by omega)).2 = (M[k0]'(by omega)).2 := by
-        have h := List.nodup_range.idxOf_getElem (M[k0]'(by omega)).2 (by rw [List.length_range]; exact hmk0.2.1)
+      have hidx2 : (List.range m).idxOf (M[k0]'(by wr_omega)).2 = (M[k0]'(by wr_omega)).2 := by
+        have h := List.nodup_range.idxOf_getElem (M[k0]'(by wr_omega)).2 (by rw [List.length_range]; exact hmk0.2.1)
         rwa [List.getElem_range] at h
       rw [hidx1, hidx2, List.length_range]
       dsimp only [a, b] at hadj
-      by_cases hlt : (M[k0]'(by omega)).1 < (M[k0]'(by omega)).2
-      · left; rw [Nat.mod_eq_of_lt (by omega)]; omega
-      · right; rw [Nat.mod_eq_of_lt (by omega)]; omega
+      by_cases hlt : (M[k0]'(by wr_omega)).1 < (M[k0]'(by wr_omega)).2
+      · left; rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
+      · right; rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
     exact hM_cr.2 _ hmem_M hconsec
   · -- Case 2: `a + 1 < b`. Take `r = a + 1` and its path `P_k` (`k ≠ k0`).
     let r := a + 1
-    have hr_lt : r < m := by omega
+    have hr_lt : r < m := by wr_omega
     obtain ⟨k, hk, hkr⟩ := hcover r hr_lt
     have hk_ne : k ≠ k0 := by
-      intro heq; subst heq; dsimp only [r, a, b] at hkr; omega
+      intro heq; subst heq; dsimp only [r, a, b] at hkr; wr_omega
     let Praw := Ps.getD k ⟨[], []⟩
-    have hPraw := hReal.2.1 k (by omega)
-    have hmk := hM_pm.1 _ (List.getElem_mem (show k < M.length by omega))
+    have hPraw := hReal.2.1 k (by wr_omega)
+    have hmk := hM_pm.1 _ (List.getElem_mem (show k < M.length by wr_omega))
     -- Orient `P` so it starts at `t_r` and ends at `t_{r'}`.
-    let r' := if (M[k]'(by omega)).1 = r then (M[k]'(by omega)).2 else (M[k]'(by omega)).1
+    let r' := if (M[k]'(by wr_omega)).1 = r then (M[k]'(by wr_omega)).2 else (M[k]'(by wr_omega)).1
     have hr'_lt : r' < m := by dsimp only [r']; split_ifs; exact hmk.2.1; exact hmk.1
-    let P : Path := if (M[k]'(by omega)).1 = r then Praw else Praw.reverse
+    let P : Path := if (M[k]'(by wr_omega)).1 = r then Praw else Praw.reverse
     have hP_path : P.IsPathIn (augGridGraph S m)
         {v | v < (augGridGraph S m).n} {e | e < (augGridGraph S m).m} := by
       dsimp only [P]; split_ifs; exact hPraw.1; exact Path.reverse_isPathIn hPraw.1
@@ -473,10 +473,10 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
       · rw [hPraw.2.2.1, augTerminals_getD S m _ hmk.2.1]
       · rw [Path.reverse_last hPraw.1.1, hPraw.2.1, augTerminals_getD S m _ hmk.1]
     have hdisj_P0_P : ∀ v ∈ P0.verts, v ∉ P.verts := fun v hv1 hv2 =>
-      Set.disjoint_left.mp (hReal.2.2 k0 (by omega) k (by omega) hk_ne.symm)
+      Set.disjoint_left.mp (hReal.2.2 k0 (by wr_omega) k (by wr_omega) hk_ne.symm)
         ((hP0_verts v).mp hv1) ((hP_verts v).mp hv2)
     have hP_disj_W1 : ∀ {lo hi : ℕ} (hlo : lo < hi) (hhi : hi < P.verts.length)
-        (hnonG : ∀ i, lo ≤ i → (hi' : i < hi) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; omega)),
+        (hnonG : ∀ i, lo ≤ i → (hi' : i < hi) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; wr_omega)),
         ∀ x ∈ W₁, x ∉ (slicePath P lo hi).verts.map (augCoord S m) := by
       intro lo hi hlo hhi hnonG x hx1 hx2
       have hW2 := slicePath_to_gridWalk hS hP_path hlo hhi hnonG
@@ -485,7 +485,7 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
       have hv12 := augCoord_injOn_rect hS (hW1.2.2.1 v1 hv1) (hW2.2.2.1 v2 hv2) heq.symm
       subst hv12
       have hv1_P0 : v1 ∈ P0.verts := by
-        obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by omega) (by omega)).mp hv1
+        obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by wr_omega) (by wr_omega)).mp hv1
         exact List.getElem_mem hi'
       have hv1_P : v1 ∈ P.verts := by
         obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hlo) hhi).mp hv2
@@ -498,42 +498,42 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
       obtain ⟨hi1_lt, hi1_v⟩ := Nat.find_spec hhit
       have hi1_pos : 0 < i1 := by
         by_contra h0
-        have hi0 : i1 = 0 := by omega
+        have hi0 : i1 = 0 := by wr_omega
         have hf : P.verts[i1]'hi1_lt = P.first := by
-          have : P.verts[i1]'hi1_lt = P.verts[0]'(by omega) := by congr 1
-          rw [this, path_verts_zero_eq_first (by omega)]
+          have : P.verts[i1]'hi1_lt = P.verts[0]'(by wr_omega) := by congr 1
+          rw [this, path_verts_zero_eq_first (by wr_omega)]
         rw [hf, hP_first] at hi1_v
-        unfold augTermVert at hi1_v; omega
-      have hnonG : ∀ i, 0 ≤ i → (hi' : i < i1) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; omega) := by
+        unfold augTermVert at hi1_v; wr_omega
+      have hnonG : ∀ i, 0 ≤ i → (hi' : i < i1) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; wr_omega) := by
         intro i _ hi'
-        have hnot_i : ¬ P.verts[i]'(by omega) < S.graph.n := fun h =>
-          Nat.find_min hhit hi' ⟨by omega, h⟩
-        exact edge_ge_of_vert_ge hS hP_path (by have := hP_path.2.2.1; omega) (Or.inl (by omega))
+        have hnot_i : ¬ P.verts[i]'(by wr_omega) < S.graph.n := fun h =>
+          Nat.find_min hhit hi' ⟨by wr_omega, h⟩
+        exact edge_ge_of_vert_ge hS hP_path (by have := hP_path.2.2.1; wr_omega) (Or.inl (by wr_omega))
       have hW2 := slicePath_to_gridWalk hS hP_path hi1_pos hi1_lt hnonG
       -- `P.verts[i1]` is a society vertex in `S.sites`, so its coord is `(0, c + 1)`.
       have hi1_site : P.verts[i1]'hi1_lt ∈ S.sites := by
         have hrect := hW2.2.2.1 (P.verts[i1]'hi1_lt)
-          ((slicePath_mem_verts_iff (le_of_lt hi1_pos) hi1_lt).mpr ⟨i1, hi1_lt, by omega, le_rfl, rfl⟩)
+          ((slicePath_mem_verts_iff (le_of_lt hi1_pos) hi1_lt).mpr ⟨i1, hi1_lt, by wr_omega, le_rfl, rfl⟩)
         rcases hrect with hs | ⟨hge, _⟩
         · exact hs
         · exfalso; exact Nat.not_le.mpr hi1_v hge
       have hW2_s : ((slicePath P 0 i1).verts.map (augCoord S m))[0]'(List.length_pos_of_ne_nil hW2.1.1) = (r + 1, 0) := by
-        rw [hW2.2.2.2.1, path_verts_zero_eq_first (by omega), hP_first, augCoord_term]
+        rw [hW2.2.2.2.1, path_verts_zero_eq_first (by wr_omega), hP_first, augCoord_term]
       have hW2_e : ((slicePath P 0 i1).verts.map (augCoord S m))[((slicePath P 0 i1).verts.map (augCoord S m)).length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW2.1.1) Nat.one_pos) = (0, S.sites.idxOf (P.verts[i1]'hi1_lt) + 1) := by
         rw [hW2.2.2.2.2]
         have hvlt : P.verts[i1]'hi1_lt < S.graph.n := hi1_v
         dsimp only [augCoord]; simp [hvlt]
-      have hsep := grid_left_cap_separates (R := m + 1) (C := n + 1) (by omega) (by omega)
+      have hsep := grid_left_cap_separates (R := m + 1) (C := n + 1) (by wr_omega) (by wr_omega)
         hW1.1 hW1.2.1 hW2.1 (hP_disj_W1 hi1_pos hi1_lt hnonG)
-        (a := a + 1) (b := b + 1) (k := r + 1) (by omega) (by omega) (by omega) (by omega) (by omega)
+        (a := a + 1) (b := b + 1) (k := r + 1) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         hW1_s hW1_e hW2_s hW2_e
-        (Or.inr ⟨rfl, by omega, by have := List.idxOf_lt_length_of_mem hi1_site; omega⟩)
-      omega
+        (Or.inr ⟨rfl, by wr_omega, by have := List.idxOf_lt_length_of_mem hi1_site; wr_omega⟩)
+      wr_omega
     · -- `P` avoids `V(G)` completely! By `grid_left_cap_separates`, `a < r' < b`, giving smaller span!
       push Not at hhit
       have hP_len2 : 2 ≤ P.verts.length := by
         by_contra hlt
-        have h1 : P.verts.length = 1 := by have := List.length_pos_of_ne_nil hP_path.1; omega
+        have h1 : P.verts.length = 1 := by have := List.length_pos_of_ne_nil hP_path.1; wr_omega
         cases hv : P.verts with
         | nil => exact hP_path.1 hv
         | cons x tl =>
@@ -544,32 +544,32 @@ theorem paths_reach_orig {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
             rw [hP_first] at hf; rw [hP_last] at hl
             have heq := hf.trans hl.symm
             unfold augTermVert at heq
-            dsimp only [r'] at heq; split_ifs at heq <;> rcases hkr with h | h <;> omega
+            dsimp only [r'] at heq; split_ifs at heq <;> rcases hkr with h | h <;> wr_omega
           | cons _ _ => simp [hv] at h1
-      have hnonG : ∀ i, 0 ≤ i → (hi' : i < P.verts.length - 1) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; omega) :=
-        fun i _ hi' => edge_ge_of_vert_ge hS hP_path (by have := hP_path.2.2.1; omega) (Or.inl (hhit i (by omega)))
-      have hW2 := slicePath_to_gridWalk hS hP_path (lo := 0) (hi := P.verts.length - 1) (by omega) (by omega) hnonG
+      have hnonG : ∀ i, 0 ≤ i → (hi' : i < P.verts.length - 1) → S.graph.m ≤ P.edges[i]'(by have := hP_path.2.2.1; wr_omega) :=
+        fun i _ hi' => edge_ge_of_vert_ge hS hP_path (by have := hP_path.2.2.1; wr_omega) (Or.inl (hhit i (by wr_omega)))
+      have hW2 := slicePath_to_gridWalk hS hP_path (lo := 0) (hi := P.verts.length - 1) (by wr_omega) (by wr_omega) hnonG
       have hW2_s : ((slicePath P 0 (P.verts.length - 1)).verts.map (augCoord S m))[0]'(List.length_pos_of_ne_nil hW2.1.1) = (r + 1, 0) := by
-        rw [hW2.2.2.2.1, path_verts_zero_eq_first (by omega), hP_first, augCoord_term]
+        rw [hW2.2.2.2.1, path_verts_zero_eq_first (by wr_omega), hP_first, augCoord_term]
       have hW2_e : ((slicePath P 0 (P.verts.length - 1)).verts.map (augCoord S m))[((slicePath P 0 (P.verts.length - 1)).verts.map (augCoord S m)).length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW2.1.1) Nat.one_pos) = (r' + 1, 0) := by
         rw [hW2.2.2.2.2, path_verts_last_eq_last hP_path.1, hP_last, augCoord_term]
-      have hsep := grid_left_cap_separates (R := m + 1) (C := n + 1) (by omega) (by omega)
-        hW1.1 hW1.2.1 hW2.1 (hP_disj_W1 (by omega) (by omega) hnonG)
-        (a := a + 1) (b := b + 1) (k := r + 1) (by omega) (by omega) (by omega) (by omega) (by omega)
-        hW1_s hW1_e hW2_s hW2_e (Or.inl ⟨by omega, by omega, rfl⟩)
+      have hsep := grid_left_cap_separates (R := m + 1) (C := n + 1) (by wr_omega) (by wr_omega)
+        hW1.1 hW1.2.1 hW2.1 (hP_disj_W1 (by wr_omega) (by wr_omega) hnonG)
+        (a := a + 1) (b := b + 1) (k := r + 1) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+        hW1_s hW1_e hW2_s hW2_e (Or.inl ⟨by wr_omega, by wr_omega, rfl⟩)
       have hall_k : ∀ i (hi : i < Praw.verts.length), S.graph.n ≤ Praw.verts[i]'hi := by
         intro i hi
         have hv := (hP_verts _).mpr (List.getElem_mem hi)
         obtain ⟨j, hj, hjeq⟩ := List.mem_iff_getElem.mp hv
         rw [← hjeq]; exact hhit j hj
-      have hspan_lt : max (M[k]'(by omega)).1 (M[k]'(by omega)).2 -
-          min (M[k]'(by omega)).1 (M[k]'(by omega)).2 < d0 := by
+      have hspan_lt : max (M[k]'(by wr_omega)).1 (M[k]'(by wr_omega)).2 -
+          min (M[k]'(by wr_omega)).1 (M[k]'(by wr_omega)).2 < d0 := by
         dsimp only [r'] at hsep
         split_ifs at hsep with h1
-        · omega
+        · wr_omega
         · rcases hkr with h | h
           · exact (h1 h).elim
-          · omega
+          · wr_omega
       exact Nat.find_min hex_span hspan_lt ⟨k, hk, hall_k, rfl⟩
 
 /-! ## 3. Arm trimming, order preservation, and segment decomposition -/
@@ -603,16 +603,16 @@ theorem firstOrigIdx_spec {S : Society} {P : Path}
     have ha_v : P.verts[a]'ha_lt < S.graph.n := by
       have := of_decide_eq_true (List.mem_filter.mp ha_mem).2
       rwa [List.getD_eq_getElem _ _ ha_lt] at this
-    refine ⟨by omega, by simpa [hf] using ha_v, fun j hj hltj => ?_⟩
+    refine ⟨by wr_omega, by simpa [hf] using ha_v, fun j hj hltj => ?_⟩
     by_contra hlt
     have hj_mem : j ∈ L := List.mem_filter.mpr ⟨List.mem_range.mpr hj,
-      decide_eq_true (by rw [List.getD_eq_getElem _ _ hj]; omega)⟩
+      decide_eq_true (by rw [List.getD_eq_getElem _ _ hj]; wr_omega)⟩
     rw [hL, List.mem_cons] at hj_mem
     rcases hj_mem with rfl | hjtl
-    · omega
+    · wr_omega
     · rw [hL] at hpw
       have := (List.pairwise_cons.mp hpw).1 j hjtl
-      omega
+      wr_omega
 
 theorem lastOrigIdx_spec {S : Society} {P : Path}
     (hex : ∃ i, ∃ hi : i < P.verts.length, P.verts[i]'hi < S.graph.n) :
@@ -639,7 +639,7 @@ theorem lastOrigIdx_spec {S : Society} {P : Path}
   refine ⟨hlt, hv, fun j hj hgt => ?_⟩
   by_contra hltv
   have hj_mem : j ∈ L := List.mem_filter.mpr ⟨List.mem_range.mpr hj,
-    decide_eq_true (by rw [List.getD_eq_getElem _ _ hj]; omega)⟩
+    decide_eq_true (by rw [List.getD_eq_getElem _ _ hj]; wr_omega)⟩
   have hle_last : ∀ (l : List ℕ) (hne' : l ≠ []), l.Pairwise (· < ·) → ∀ x ∈ l, x ≤ l.getLast hne' := by
     intro l
     induction l with
@@ -656,7 +656,7 @@ theorem lastOrigIdx_spec {S : Society} {P : Path}
   have hle := hle_last L hne hpw j hj_mem
   change L.getLastD 0 < j at hgt
   rw [hlast_eq] at hgt
-  omega
+  wr_omega
 
 /-- A segment of a trimmed path between two consecutive society-society vertex visits. -/
 structure PathSeg where
@@ -710,8 +710,8 @@ structure TrimmedSegFamily (S : Society) (u : ℕ) (Ps : List Path) where
     P.verts.getD s.lo 0 = S.sites.getD s.startPos 0 ∧
     P.verts.getD s.hi 0 = S.sites.getD s.endPos 0
   seg_chain : ∀ k : Fin u, ∀ j (hj : j + 1 < (chains k).length),
-    ((chains k)[j]'(by omega)).hi = ((chains k)[j + 1]'hj).lo ∧
-    ((chains k)[j]'(by omega)).endPos = ((chains k)[j + 1]'hj).startPos
+    ((chains k)[j]'(by wr_omega)).hi = ((chains k)[j + 1]'hj).lo ∧
+    ((chains k)[j]'(by wr_omega)).endPos = ((chains k)[j + 1]'hj).startPos
   /-- Every non-cap segment is a proper simple path in `S.graph`. -/
   nonCap_proper : ∀ k : Fin u, ∀ s ∈ chains k, s.isCap = false →
     let Q := slicePath (Ps.getD k.1 ⟨[], []⟩) s.lo s.hi
@@ -724,7 +724,7 @@ structure TrimmedSegFamily (S : Society) (u : ℕ) (Ps : List Path) where
   last_not_cap : ∀ k : Fin u,
     ((chains k)[(chains k).length - 1]'(Nat.sub_lt (chains_nonempty k) Nat.one_pos)).isCap = false
   no_adj_caps : ∀ k : Fin u, ∀ j (hj : j + 1 < (chains k).length),
-    ((chains k)[j]'(by omega)).isCap = true → ((chains k)[j + 1]'hj).isCap = false
+    ((chains k)[j]'(by wr_omega)).isCap = true → ((chains k)[j + 1]'hj).isCap = false
   /-- The `u` trimmed paths are pairwise vertex-disjoint and their endpoint pairing is crooked. -/
   paths_disj : ∀ k₁ k₂ : Fin u, k₁ ≠ k₂ →
     ∀ v ∈ (Ps.getD k₁.1 ⟨[], []⟩).verts, v ∉ (Ps.getD k₂.1 ⟨[], []⟩).verts
@@ -774,8 +774,8 @@ private theorem isGridWalk_reverse {R C : ℕ} {W : List (ℕ × ℕ)} (hW : IsG
   refine ⟨by simp [hW.1], fun x hx => hW.2.1 x (List.mem_reverse.mp hx), fun i hi => ?_⟩
   rw [List.getElem_reverse, List.getElem_reverse]
   have hi' : i + 1 < W.length := by simpa using hi
-  have hadj := hW.2.2 (W.length - 1 - (i + 1)) (by omega)
-  have hidx : W.length - 1 - (i + 1) + 1 = W.length - 1 - i := by omega
+  have hadj := hW.2.2 (W.length - 1 - (i + 1)) (by wr_omega)
+  have hidx : W.length - 1 - (i + 1) + 1 = W.length - 1 - i := by wr_omega
   simp only [hidx] at hadj
   rcases hadj with ⟨a, b | b⟩ | ⟨a, b | b⟩
   · exact Or.inl ⟨a.symm, Or.inr b⟩
@@ -801,69 +801,69 @@ private theorem firstLastOrigIdx_props {S : Society} (hS : S.IsValid) {m r₁ r�
   obtain ⟨hi2_lt, hi2_v, hi2_aft⟩ := lastOrigIdx_spec hex
   have hi1_pos : 0 < firstOrigIdx S P := by
     by_contra h0
-    have h0' : firstOrigIdx S P = 0 := by omega
+    have h0' : firstOrigIdx S P = 0 := by wr_omega
     have hfe : P.verts[firstOrigIdx S P]'hi1_lt = P.first := by
-      have : P.verts[firstOrigIdx S P]'hi1_lt = P.verts[0]'(by omega) := by congr 1
-      rw [this, path_verts_zero_eq_first (by omega)]
-    rw [hfe, hf] at hi1_v; unfold augTermVert at hi1_v; omega
+      have : P.verts[firstOrigIdx S P]'hi1_lt = P.verts[0]'(by wr_omega) := by congr 1
+      rw [this, path_verts_zero_eq_first (by wr_omega)]
+    rw [hfe, hf] at hi1_v; unfold augTermVert at hi1_v; wr_omega
   have hi2_end : lastOrigIdx S P + 1 < P.verts.length := by
     by_contra h0
-    have h0' : lastOrigIdx S P = P.verts.length - 1 := by omega
+    have h0' : lastOrigIdx S P = P.verts.length - 1 := by wr_omega
     have hle : P.verts[lastOrigIdx S P]'hi2_lt = P.last := by
-      have : P.verts[lastOrigIdx S P]'hi2_lt = P.verts[P.verts.length - 1]'(by omega) := by congr 1
+      have : P.verts[lastOrigIdx S P]'hi2_lt = P.verts[P.verts.length - 1]'(by wr_omega) := by congr 1
       rw [this, path_verts_last_eq_last hP.1]
-    rw [hle, hl] at hi2_v; unfold augTermVert at hi2_v; omega
+    rw [hle, hl] at hi2_v; unfold augTermVert at hi2_v; wr_omega
   have hi1_le_i2 : firstOrigIdx S P ≤ lastOrigIdx S P := by
-    by_contra hgt; have := hi2_aft (firstOrigIdx S P) hi1_lt (by omega); omega
+    by_contra hgt; have := hi2_aft (firstOrigIdx S P) hi1_lt (by wr_omega); wr_omega
   have hPe := hP.2.2.1
-  have he1_ge : S.graph.m ≤ P.edges[firstOrigIdx S P - 1]'(by omega) :=
-    edge_ge_of_vert_ge hS hP (by omega) (Or.inl (hi1_bef (firstOrigIdx S P - 1) (by omega) (by omega)))
-  obtain ⟨he1_m, _, he1_join⟩ := hP.2.2.2.2 ⟨firstOrigIdx S P - 1, by omega⟩
-  have he1_m' : P.edges[firstOrigIdx S P - 1]'(by omega) < (augGridGraph S m).m := he1_m
-  have he1_join' : Joins ((augGridGraph S m).edges[P.edges[firstOrigIdx S P - 1]'(by omega)]'he1_m')
+  have he1_ge : S.graph.m ≤ P.edges[firstOrigIdx S P - 1]'(by wr_omega) :=
+    edge_ge_of_vert_ge hS hP (by wr_omega) (Or.inl (hi1_bef (firstOrigIdx S P - 1) (by wr_omega) (by wr_omega)))
+  obtain ⟨he1_m, _, he1_join⟩ := hP.2.2.2.2 ⟨firstOrigIdx S P - 1, by wr_omega⟩
+  have he1_m' : P.edges[firstOrigIdx S P - 1]'(by wr_omega) < (augGridGraph S m).m := he1_m
+  have he1_join' : Joins ((augGridGraph S m).edges[P.edges[firstOrigIdx S P - 1]'(by wr_omega)]'he1_m')
       (P.verts.getD (firstOrigIdx S P - 1) 0) (P.verts.getD (firstOrigIdx S P - 1 + 1) 0) := he1_join
   have hed1 := augGridGraph_nonOrig_edge hS he1_ge he1_m'
-  have hsub1 : firstOrigIdx S P - 1 + 1 = firstOrigIdx S P := by omega
-  rw [List.getD_eq_getElem _ _ (by omega), hsub1, List.getD_eq_getElem _ _ hi1_lt] at he1_join'
+  have hsub1 : firstOrigIdx S P - 1 + 1 = firstOrigIdx S P := by wr_omega
+  rw [List.getD_eq_getElem _ _ (by wr_omega), hsub1, List.getD_eq_getElem _ _ hi1_lt] at he1_join'
   have ⟨hs1, hprev1⟩ : P.verts[firstOrigIdx S P]'hi1_lt ∈ S.sites ∧
-      P.verts[firstOrigIdx S P - 1]'(by omega) =
+      P.verts[firstOrigIdx S P - 1]'(by wr_omega) =
         augGridVert S.graph.n S.sites.length 0 (S.sites.idxOf (P.verts[firstOrigIdx S P]'hi1_lt)) := by
     rcases he1_join' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-    · have h2' : ((augGridGraph S m).edges[P.edges[firstOrigIdx S P - 1]'(by omega)]'he1_m').2 < S.graph.n := by
+    · have h2' : ((augGridGraph S m).edges[P.edges[firstOrigIdx S P - 1]'(by wr_omega)]'he1_m').2 < S.graph.n := by
         rw [h2]; exact hi1_v
       obtain ⟨hs, hbot⟩ := hed1.2.2.2.2.1 h2'
       rw [h2] at hs; rw [h1, h2] at hbot; exact ⟨hs, hbot⟩
     · exact (hed1.2.2.2.1 (h1 ▸ hi1_v)).elim
-  have he2_ge : S.graph.m ≤ P.edges[lastOrigIdx S P]'(by omega) :=
-    edge_ge_of_vert_ge hS hP (by omega) (Or.inr (hi2_aft (lastOrigIdx S P + 1) (by omega) (by omega)))
-  obtain ⟨he2_m, _, he2_join⟩ := hP.2.2.2.2 ⟨lastOrigIdx S P, by omega⟩
-  have he2_m' : P.edges[lastOrigIdx S P]'(by omega) < (augGridGraph S m).m := he2_m
-  have he2_join' : Joins ((augGridGraph S m).edges[P.edges[lastOrigIdx S P]'(by omega)]'he2_m')
+  have he2_ge : S.graph.m ≤ P.edges[lastOrigIdx S P]'(by wr_omega) :=
+    edge_ge_of_vert_ge hS hP (by wr_omega) (Or.inr (hi2_aft (lastOrigIdx S P + 1) (by wr_omega) (by wr_omega)))
+  obtain ⟨he2_m, _, he2_join⟩ := hP.2.2.2.2 ⟨lastOrigIdx S P, by wr_omega⟩
+  have he2_m' : P.edges[lastOrigIdx S P]'(by wr_omega) < (augGridGraph S m).m := he2_m
+  have he2_join' : Joins ((augGridGraph S m).edges[P.edges[lastOrigIdx S P]'(by wr_omega)]'he2_m')
       (P.verts.getD (lastOrigIdx S P) 0) (P.verts.getD (lastOrigIdx S P + 1) 0) := he2_join
   have hed2 := augGridGraph_nonOrig_edge hS he2_ge he2_m'
-  rw [List.getD_eq_getElem _ _ hi2_lt, List.getD_eq_getElem _ _ (by omega)] at he2_join'
+  rw [List.getD_eq_getElem _ _ hi2_lt, List.getD_eq_getElem _ _ (by wr_omega)] at he2_join'
   have ⟨hs2, hnext2⟩ : P.verts[lastOrigIdx S P]'hi2_lt ∈ S.sites ∧
-      P.verts[lastOrigIdx S P + 1]'(by omega) =
+      P.verts[lastOrigIdx S P + 1]'(by wr_omega) =
         augGridVert S.graph.n S.sites.length 0 (S.sites.idxOf (P.verts[lastOrigIdx S P]'hi2_lt)) := by
     rcases he2_join' with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact (hed2.2.2.2.1 (h1 ▸ hi2_v)).elim
-    · have h2' : ((augGridGraph S m).edges[P.edges[lastOrigIdx S P]'(by omega)]'he2_m').2 < S.graph.n := by
+    · have h2' : ((augGridGraph S m).edges[P.edges[lastOrigIdx S P]'(by wr_omega)]'he2_m').2 < S.graph.n := by
         rw [h2]; exact hi2_v
       obtain ⟨hs, hbot⟩ := hed2.2.2.2.2.1 h2'
       rw [h2] at hs; rw [h1, h2] at hbot; exact ⟨hs, hbot⟩
   have hi1_lt_i2 : firstOrigIdx S P < lastOrigIdx S P := by
     by_contra hge
-    have heq : firstOrigIdx S P = lastOrigIdx S P := by omega
-    have hv_eq : P.verts[firstOrigIdx S P - 1]'(by omega) = P.verts[lastOrigIdx S P + 1]'(by omega) := by
+    have heq : firstOrigIdx S P = lastOrigIdx S P := by wr_omega
+    have hv_eq : P.verts[firstOrigIdx S P - 1]'(by wr_omega) = P.verts[lastOrigIdx S P + 1]'(by wr_omega) := by
       rw [hprev1, hnext2]; congr 2; simp [heq]
     have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq
-    omega
+    wr_omega
   refine ⟨hi1_pos, hi1_lt_i2, hi2_end, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rwa [List.getD_eq_getElem _ _ hi1_lt]
   · rwa [List.getD_eq_getElem _ _ hi2_lt]
-  · rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hi1_lt]
-  · rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hi2_lt]
-  · intro j hj; rw [List.getD_eq_getElem _ _ (by omega)]; exact hi1_bef j (by omega) hj
+  · rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hi1_lt]
+  · rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hi2_lt]
+  · intro j hj; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hi1_bef j (by wr_omega) hj
   · intro j hj1 hj2; rw [List.getD_eq_getElem _ _ hj2]; exact hi2_aft j hj2 hj1
 
 private theorem siteIndicesIn_props {S : Society} {P : Path} {i1 i2 : ℕ}
@@ -880,32 +880,32 @@ private theorem siteIndicesIn_props {S : Society} {P : Path} {i1 i2 : ℕ}
     intro i
     simp only [idxs, siteIndicesIn, List.mem_filter, List.mem_range, decide_eq_true_eq]
     constructor
-    · rintro ⟨hi_lt, hi1, hs⟩; exact ⟨hi1, by omega, hs⟩
-    · rintro ⟨hi1, hi2', hs⟩; exact ⟨by omega, hi1, hs⟩
+    · rintro ⟨hi_lt, hi1, hs⟩; exact ⟨hi1, by wr_omega, hs⟩
+    · rintro ⟨hi1, hi2', hs⟩; exact ⟨by wr_omega, hi1, hs⟩
   have hpw : idxs.Pairwise (· < ·) := List.pairwise_lt_range.filter _
   have hi1_mem : i1 ∈ idxs := (hmem i1).mpr ⟨le_rfl, le_of_lt hlt, hs1⟩
   have hi2_mem : i2 ∈ idxs := (hmem i2).mpr ⟨le_of_lt hlt, le_rfl, hs2⟩
   have hlen2 : 2 ≤ idxs.length := by
     obtain ⟨a, ha, hga⟩ := List.mem_iff_getElem.mp hi1_mem
     obtain ⟨b, hb, hgb⟩ := List.mem_iff_getElem.mp hi2_mem
-    have hne : a ≠ b := fun h => by subst a; have : i1 = i2 := hga.symm.trans hgb; omega
-    omega
+    have hne : a ≠ b := fun h => by subst a; have : i1 = i2 := hga.symm.trans hgb; wr_omega
+    wr_omega
   have hhead : idxs.getD 0 0 = i1 := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have h0_ge : i1 ≤ idxs[0]'(by omega) := ((hmem _).mp (List.getElem_mem _)).1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have h0_ge : i1 ≤ idxs[0]'(by wr_omega) := ((hmem _).mp (List.getElem_mem _)).1
     obtain ⟨a, ha, hga⟩ := List.mem_iff_getElem.mp hi1_mem
     by_cases ha0 : a = 0
     · subst ha0; exact hga
-    · have := List.pairwise_iff_getElem.mp hpw 0 a (by omega) ha (by omega)
-      rw [hga] at this; omega
+    · have := List.pairwise_iff_getElem.mp hpw 0 a (by wr_omega) ha (by wr_omega)
+      rw [hga] at this; wr_omega
   have hlast : idxs.getD (idxs.length - 1) 0 = i2 := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have hL_le : idxs[idxs.length - 1]'(by omega) ≤ i2 := ((hmem _).mp (List.getElem_mem _)).2.1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hL_le : idxs[idxs.length - 1]'(by wr_omega) ≤ i2 := ((hmem _).mp (List.getElem_mem _)).2.1
     obtain ⟨a, ha, hga⟩ := List.mem_iff_getElem.mp hi2_mem
     by_cases haL : a = idxs.length - 1
     · subst haL; exact hga
-    · have := List.pairwise_iff_getElem.mp hpw a (idxs.length - 1) ha (by omega) (by omega)
-      rw [hga] at this; omega
+    · have := List.pairwise_iff_getElem.mp hpw a (idxs.length - 1) ha (by wr_omega) (by wr_omega)
+      rw [hga] at this; wr_omega
   exact ⟨hlen2, hpw, hhead, hlast, hmem⟩
 
 private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {P : Path}
@@ -935,21 +935,21 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
   have hidxs_pw : idxs.Pairwise (· < ·) := hsp.2.1
   have hj' : j < idxs.length - 1 := by simpa [splitPathSegs, idxs] using hj
   have hs_eq : (splitPathSegs S k P i1 i2)[j]'hj =
-      { pathIdx := k, lo := idxs[j]'(by omega), hi := idxs[j + 1]'(by omega),
-        startPos := S.sites.idxOf (P.verts.getD (idxs[j]'(by omega)) 0),
-        endPos := S.sites.idxOf (P.verts.getD (idxs[j + 1]'(by omega)) 0),
-        isCap := decide (S.graph.m ≤ P.edges.getD (idxs[j]'(by omega)) 0) } := by
+      { pathIdx := k, lo := idxs[j]'(by wr_omega), hi := idxs[j + 1]'(by wr_omega),
+        startPos := S.sites.idxOf (P.verts.getD (idxs[j]'(by wr_omega)) 0),
+        endPos := S.sites.idxOf (P.verts.getD (idxs[j + 1]'(by wr_omega)) 0),
+        isCap := decide (S.graph.m ≤ P.edges.getD (idxs[j]'(by wr_omega)) 0) } := by
     simp only [splitPathSegs, List.getElem_map, List.getElem_range]
     change PathSeg.mk k (idxs.getD j 0) (idxs.getD (j + 1) 0) _ _ _ = _
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-  set s := (splitPathSegs S k P i1 i2)[j]'hj
-  have hlo_mem : s.lo ∈ idxs := by rw [hs_eq]; exact List.getElem_mem (by omega)
-  have hhi_mem : s.hi ∈ idxs := by rw [hs_eq]; exact List.getElem_mem (by omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+  wr_set s := (splitPathSegs S k P i1 i2)[j]'hj
+  have hlo_mem : s.lo ∈ idxs := by rw [hs_eq]; exact List.getElem_mem (by wr_omega)
+  have hhi_mem : s.hi ∈ idxs := by rw [hs_eq]; exact List.getElem_mem (by wr_omega)
   have hlo_lt : s.lo < s.hi := by
-    rw [hs_eq]; exact List.pairwise_iff_getElem.mp hidxs_pw j (j + 1) (by omega) (by omega) (by omega)
+    rw [hs_eq]; exact List.pairwise_iff_getElem.mp hidxs_pw j (j + 1) (by wr_omega) (by wr_omega) (by wr_omega)
   have hlo_props := (hsp.2.2.2.2 s.lo).mp hlo_mem
   have hhi_props := (hsp.2.2.2.2 s.hi).mp hhi_mem
-  have hhi_lt : s.hi < P.verts.length := by omega
+  have hhi_lt : s.hi < P.verts.length := by wr_omega
   have hsp_eq : s.startPos = S.sites.idxOf (P.verts.getD s.lo 0) := by rw [hs_eq]
   have hep_eq : s.endPos = S.sites.idxOf (P.verts.getD s.hi 0) := by rw [hs_eq]
   have hsp_lt : s.startPos < S.sites.length := hsp_eq ▸ List.idxOf_lt_length_of_mem hlo_props.2.2
@@ -962,21 +962,21 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
     exact (List.getElem_idxOf _).symm
   have hno_site : ∀ t, s.lo < t → t < s.hi → P.verts.getD t 0 ∉ S.sites := by
     intro t ht1 ht2 hts
-    have ht_mem : t ∈ idxs := (hsp.2.2.2.2 t).mpr ⟨by omega, by omega, hts⟩
+    have ht_mem : t ∈ idxs := (hsp.2.2.2.2 t).mpr ⟨by wr_omega, by wr_omega, hts⟩
     obtain ⟨a, ha, hga⟩ := List.mem_iff_getElem.mp ht_mem
     have ha_gt : j < a := by
       by_contra hle
-      rcases eq_or_lt_of_le (show a ≤ j by omega) with rfl | hlt'
-      · rw [hs_eq] at ht1; dsimp only at ht1; rw [hga] at ht1; omega
-      · have := List.pairwise_iff_getElem.mp hidxs_pw a j ha (by omega) hlt'
-        rw [hs_eq] at ht1; dsimp only at ht1; rw [hga] at this; omega
+      rcases eq_or_lt_of_le (show a ≤ j by wr_omega) with rfl | hlt'
+      · rw [hs_eq] at ht1; dsimp only at ht1; rw [hga] at ht1; wr_omega
+      · have := List.pairwise_iff_getElem.mp hidxs_pw a j ha (by wr_omega) hlt'
+        rw [hs_eq] at ht1; dsimp only at ht1; rw [hga] at this; wr_omega
     have ha_lt : a < j + 1 := by
       by_contra hge
-      rcases eq_or_lt_of_le (show j + 1 ≤ a by omega) with rfl | hlt'
-      · rw [hs_eq] at ht2; dsimp only at ht2; rw [hga] at ht2; omega
-      · have := List.pairwise_iff_getElem.mp hidxs_pw (j + 1) a (by omega) ha hlt'
-        rw [hs_eq] at ht2; dsimp only at ht2; rw [hga] at this; omega
-    omega
+      rcases eq_or_lt_of_le (show j + 1 ≤ a by wr_omega) with rfl | hlt'
+      · rw [hs_eq] at ht2; dsimp only at ht2; rw [hga] at ht2; wr_omega
+      · have := List.pairwise_iff_getElem.mp hidxs_pw (j + 1) a (by wr_omega) ha hlt'
+        rw [hs_eq] at ht2; dsimp only at ht2; rw [hga] at this; wr_omega
+    wr_omega
   have hno_cross : ∀ t, s.lo < t → t < s.hi →
       (P.verts.getD t 0 < S.graph.n ↔ P.verts.getD (s.lo + 1) 0 < S.graph.n) := by
     intro t ht1 ht2
@@ -987,24 +987,24 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
       | zero => intro _; simp
       | succ d ih =>
         intro hd
-        rw [← ih (by omega)]
-        obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨s.lo + 1 + d, by omega⟩
-        have hgm' : P.edges[s.lo + 1 + d]'(by omega) < (augGridGraph S m).m := hgm
-        have hadd : s.lo + 1 + (d + 1) = s.lo + 1 + d + 1 := by omega
+        rw [← ih (by wr_omega)]
+        obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨s.lo + 1 + d, by wr_omega⟩
+        have hgm' : P.edges[s.lo + 1 + d]'(by wr_omega) < (augGridGraph S m).m := hgm
+        have hadd : s.lo + 1 + (d + 1) = s.lo + 1 + d + 1 := by wr_omega
         rw [hadd]
-        by_cases he : P.edges[s.lo + 1 + d]'(by omega) < S.graph.m
+        by_cases he : P.edges[s.lo + 1 + d]'(by wr_omega) < S.graph.m
         · have hed := augGridGraph_edge_orig_eq (S := S) (m := m) he hgm'
-          have hjoin' : Joins (S.graph.edge ⟨P.edges[s.lo + 1 + d]'(by omega), he⟩)
+          have hjoin' : Joins (S.graph.edge ⟨P.edges[s.lo + 1 + d]'(by wr_omega), he⟩)
               (P.verts.getD (s.lo + 1 + d) 0) (P.verts.getD (s.lo + 1 + d + 1) 0) := hed ▸ hjoin
-          change Joins (S.graph.edges[P.edges[s.lo + 1 + d]'(by omega)]'he)
+          change Joins (S.graph.edges[P.edges[s.lo + 1 + d]'(by wr_omega)]'he)
               (P.verts.getD (s.lo + 1 + d) 0) (P.verts.getD (s.lo + 1 + d + 1) 0) at hjoin'
           have hbnd := hS.1 _ (List.getElem_mem he)
-          rcases hjoin' with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> exact ⟨fun _ => by omega, fun _ => by omega⟩
-        · have hjoin' : Joins ((augGridGraph S m).edges[P.edges[s.lo + 1 + d]'(by omega)]'hgm')
+          rcases hjoin' with ⟨h1', h2'⟩ | ⟨h1', h2'⟩ <;> exact ⟨fun _ => by wr_omega, fun _ => by wr_omega⟩
+        · have hjoin' : Joins ((augGridGraph S m).edges[P.edges[s.lo + 1 + d]'(by wr_omega)]'hgm')
               (P.verts.getD (s.lo + 1 + d) 0) (P.verts.getD (s.lo + 1 + d + 1) 0) := hjoin
-          have hed := augGridGraph_nonOrig_edge hS (by omega) hgm'
-          have ha_ns : P.verts.getD (s.lo + 1 + d) 0 ∉ S.sites := hno_site _ (by omega) (by omega)
-          have hb_ns : P.verts.getD (s.lo + 1 + d + 1) 0 ∉ S.sites := hno_site _ (by omega) (by omega)
+          have hed := augGridGraph_nonOrig_edge hS (by wr_omega) hgm'
+          have ha_ns : P.verts.getD (s.lo + 1 + d) 0 ∉ S.sites := hno_site _ (by wr_omega) (by wr_omega)
+          have hb_ns : P.verts.getD (s.lo + 1 + d + 1) 0 ∉ S.sites := hno_site _ (by wr_omega) (by wr_omega)
           have hnot_a : ¬ P.verts.getD (s.lo + 1 + d) 0 < S.graph.n := fun h => by
             rcases hjoin' with ⟨h1', _⟩ | ⟨_, h2'⟩
             · exact hed.2.2.2.1 (h1'.symm ▸ h)
@@ -1014,17 +1014,17 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
             · exact hb_ns (h2' ▸ (hed.2.2.2.2.1 (h2'.symm ▸ h)).1)
             · exact hed.2.2.2.1 (h1'.symm ▸ h)
           exact ⟨fun h => (hnot_b h).elim, fun h => (hnot_a h).elim⟩
-    have hEq : s.lo + 1 + (t - (s.lo + 1)) = t := by omega
-    simpa [hEq] using hstep (t - (s.lo + 1)) (by omega)
+    have hEq : s.lo + 1 + (t - (s.lo + 1)) = t := by wr_omega
+    simpa [hEq] using hstep (t - (s.lo + 1)) (by wr_omega)
   have hisCap_eq : s.isCap = decide (S.graph.m ≤ P.edges.getD s.lo 0) := by rw [hs_eq]
   refine ⟨by rw [hs_eq], hlo_lt, hhi_lt, hsp_lt, hep_lt, hlo_site, hhi_site, hno_site, ?_, ?_⟩
   · intro hcap
     have hge0_d : S.graph.m ≤ P.edges.getD s.lo 0 := of_decide_eq_true (hisCap_eq ▸ hcap)
-    have hge0 : S.graph.m ≤ P.edges[s.lo]'(by omega) := by
-      rwa [List.getD_eq_getElem _ _ (by omega)] at hge0_d
-    obtain ⟨he0_m, _, he0_join⟩ := hP.2.2.2.2 ⟨s.lo, by omega⟩
-    have he0_m' : P.edges[s.lo]'(by omega) < (augGridGraph S m).m := he0_m
-    have he0_join' : Joins ((augGridGraph S m).edges[P.edges[s.lo]'(by omega)]'he0_m')
+    have hge0 : S.graph.m ≤ P.edges[s.lo]'(by wr_omega) := by
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hge0_d
+    obtain ⟨he0_m, _, he0_join⟩ := hP.2.2.2.2 ⟨s.lo, by wr_omega⟩
+    have he0_m' : P.edges[s.lo]'(by wr_omega) < (augGridGraph S m).m := he0_m
+    have he0_join' : Joins ((augGridGraph S m).edges[P.edges[s.lo]'(by wr_omega)]'he0_m')
         (P.verts.getD s.lo 0) (P.verts.getD (s.lo + 1) 0) := he0_join
     have hed0 := augGridGraph_nonOrig_edge hS hge0 he0_m'
     have hv_lo_lt : P.verts.getD s.lo 0 < S.graph.n := hS.2.2 _ hlo_props.2.2
@@ -1035,26 +1035,26 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
       · have h2 := (hed0.2.2.2.2.1 (h2' ▸ hv_lo_lt)).2
         rwa [h1', h2'] at h2
     have hv_lo1_ge : S.graph.n ≤ P.verts.getD (s.lo + 1) 0 := by
-      rw [hv_lo1]; unfold augGridVert; omega
+      rw [hv_lo1]; unfold augGridVert; wr_omega
     have hall_ge : ∀ t, s.lo < t → t < s.hi → S.graph.n ≤ P.verts.getD t 0 := by
-      intro t ht1 ht2; have := hno_cross t ht1 ht2; omega
+      intro t ht1 ht2; have := hno_cross t ht1 ht2; wr_omega
     have hall_e : ∀ t, s.lo ≤ t → t < s.hi → S.graph.m ≤ P.edges.getD t 0 := by
       intro t ht1 ht2
       by_cases hteq : t = s.lo
       · subst hteq; exact hge0_d
-      · rw [List.getD_eq_getElem _ _ (by omega)]
-        have hgt := hall_ge t (by omega) ht2
-        rw [List.getD_eq_getElem _ _ (by omega)] at hgt
-        exact edge_ge_of_vert_ge hS hP (by omega) (Or.inl hgt)
+      · rw [List.getD_eq_getElem _ _ (by wr_omega)]
+        have hgt := hall_ge t (by wr_omega) ht2
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hgt
+        exact edge_ge_of_vert_ge hS hP (by wr_omega) (Or.inl hgt)
     have hv_hi1 : P.verts.getD (s.hi - 1) 0 = augGridVert S.graph.n S.sites.length 0 s.endPos := by
-      have hge_last := hall_e (s.hi - 1) (by omega) (by omega)
-      rw [List.getD_eq_getElem _ _ (by omega)] at hge_last
-      obtain ⟨hel_m, _, hel_join⟩ := hP.2.2.2.2 ⟨s.hi - 1, by omega⟩
-      have hel_m' : P.edges[s.hi - 1]'(by omega) < (augGridGraph S m).m := hel_m
-      have hel_join' : Joins ((augGridGraph S m).edges[P.edges[s.hi - 1]'(by omega)]'hel_m')
+      have hge_last := hall_e (s.hi - 1) (by wr_omega) (by wr_omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hge_last
+      obtain ⟨hel_m, _, hel_join⟩ := hP.2.2.2.2 ⟨s.hi - 1, by wr_omega⟩
+      have hel_m' : P.edges[s.hi - 1]'(by wr_omega) < (augGridGraph S m).m := hel_m
+      have hel_join' : Joins ((augGridGraph S m).edges[P.edges[s.hi - 1]'(by wr_omega)]'hel_m')
           (P.verts.getD (s.hi - 1) 0) (P.verts.getD (s.hi - 1 + 1) 0) := hel_join
       have hedl := augGridGraph_nonOrig_edge hS hge_last hel_m'
-      have hsub : s.hi - 1 + 1 = s.hi := by omega
+      have hsub : s.hi - 1 + 1 = s.hi := by wr_omega
       rw [hsub] at hel_join'
       have hv_hi_lt : P.verts.getD s.hi 0 < S.graph.n := hS.2.2 _ hhi_props.2.2
       rw [hep_eq]
@@ -1067,38 +1067,38 @@ private theorem splitPathSegs_props {S : Society} (hS : S.IsValid) {m k : ℕ} {
     have hlt0_d : P.edges.getD s.lo 0 < S.graph.m := by
       have hne : ¬ (S.graph.m ≤ P.edges.getD s.lo 0) := by
         intro h; have := decide_eq_true h; rw [← hisCap_eq, hncap] at this; exact Bool.false_ne_true this
-      omega
-    have hlt0 : P.edges[s.lo]'(by omega) < S.graph.m := by
-      rwa [List.getD_eq_getElem _ _ (by omega)] at hlt0_d
-    obtain ⟨he0_m, _, he0_join⟩ := hP.2.2.2.2 ⟨s.lo, by omega⟩
-    have he0_m' : P.edges[s.lo]'(by omega) < (augGridGraph S m).m := he0_m
+      wr_omega
+    have hlt0 : P.edges[s.lo]'(by wr_omega) < S.graph.m := by
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hlt0_d
+    obtain ⟨he0_m, _, he0_join⟩ := hP.2.2.2.2 ⟨s.lo, by wr_omega⟩
+    have he0_m' : P.edges[s.lo]'(by wr_omega) < (augGridGraph S m).m := he0_m
     have hed0 := augGridGraph_edge_orig_eq (S := S) (m := m) hlt0 he0_m'
-    have he0_join' : Joins (S.graph.edge ⟨P.edges[s.lo]'(by omega), hlt0⟩)
+    have he0_join' : Joins (S.graph.edge ⟨P.edges[s.lo]'(by wr_omega), hlt0⟩)
         (P.verts.getD s.lo 0) (P.verts.getD (s.lo + 1) 0) := hed0 ▸ he0_join
-    change Joins (S.graph.edges[P.edges[s.lo]'(by omega)]'hlt0)
+    change Joins (S.graph.edges[P.edges[s.lo]'(by wr_omega)]'hlt0)
         (P.verts.getD s.lo 0) (P.verts.getD (s.lo + 1) 0) at he0_join'
     have hbnd0 := hS.1 _ (List.getElem_mem hlt0)
     have hv_lo1_lt : P.verts.getD (s.lo + 1) 0 < S.graph.n := by
-      rcases he0_join' with ⟨_, h2'⟩ | ⟨h1', _⟩ <;> omega
+      rcases he0_join' with ⟨_, h2'⟩ | ⟨h1', _⟩ <;> wr_omega
     have hall_v : ∀ t, s.lo ≤ t → t ≤ s.hi → P.verts.getD t 0 < S.graph.n := by
       intro t ht1 ht2
       by_cases h1' : t = s.lo
       · subst h1'; exact hS.2.2 _ hlo_props.2.2
       · by_cases h2' : t = s.hi
         · subst h2'; exact hS.2.2 _ hhi_props.2.2
-        · exact (hno_cross t (by omega) (by omega)).mpr hv_lo1_lt
+        · exact (hno_cross t (by wr_omega) (by wr_omega)).mpr hv_lo1_lt
     have hall_e : ∀ t, s.lo ≤ t → t < s.hi → P.edges.getD t 0 < S.graph.m := by
       intro t ht1 ht2
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       by_contra hge
-      obtain ⟨het_m, _, het_join⟩ := hP.2.2.2.2 ⟨t, by omega⟩
-      have het_m' : P.edges[t]'(by omega) < (augGridGraph S m).m := het_m
-      have het_join' : Joins ((augGridGraph S m).edges[P.edges[t]'(by omega)]'het_m')
+      obtain ⟨het_m, _, het_join⟩ := hP.2.2.2.2 ⟨t, by wr_omega⟩
+      have het_m' : P.edges[t]'(by wr_omega) < (augGridGraph S m).m := het_m
+      have het_join' : Joins ((augGridGraph S m).edges[P.edges[t]'(by wr_omega)]'het_m')
           (P.verts.getD t 0) (P.verts.getD (t + 1) 0) := het_join
-      have hedt := augGridGraph_nonOrig_edge hS (by omega) het_m'
+      have hedt := augGridGraph_nonOrig_edge hS (by wr_omega) het_m'
       rcases het_join' with ⟨h1', _⟩ | ⟨h1', _⟩
-      · exact hedt.2.2.2.1 (h1' ▸ hall_v t ht1 (by omega))
-      · exact hedt.2.2.2.1 (h1' ▸ hall_v (t + 1) (by omega) (by omega))
+      · exact hedt.2.2.2.1 (h1' ▸ hall_v t ht1 (by wr_omega))
+      · exact hedt.2.2.2.1 (h1' ▸ hall_v (t + 1) (by wr_omega) (by wr_omega))
     exact ⟨hall_e, hall_v⟩
 
 /-- Helper: transferring crookedness of `M ∈ rotatedCrookedMatchings u` along a strictly monotone
@@ -1111,8 +1111,8 @@ private theorem tips_crooked_of_strictMono {S : Society} (hS : S.IsValid) {u : �
     (hM_len : M.length = u) (hM_pm : IsPartialMatching (2 * u) M) :
     IsCrookedPairing S.sites
       (List.ofFn fun k : Fin u =>
-        let p := M[k.1]'(by omega)
-        let hp := hM_pm.1 p (List.getElem_mem (by omega))
+        let p := M[k.1]'(by wr_omega)
+        let hp := hM_pm.1 p (List.getElem_mem (by wr_omega))
         (S.sites.getD (tipPos ⟨p.1, hp.1⟩) 0, S.sites.getD (tipPos ⟨p.2, hp.2.1⟩) 0)) := by
   let fTip : Fin (2 * u) → ℕ := fun r => S.sites.getD (tipPos r) 0
   have htip_sub : (List.ofFn fTip).Sublist S.sites := by
@@ -1136,14 +1136,14 @@ private theorem tips_crooked_of_strictMono {S : Society} (hS : S.IsValid) {u : �
               | cons y ys =>
                 have hltN := (List.pairwise_cons.mp (List.pairwise_append.mp hpw).2.1).1 y List.mem_cons_self
                 have hyN := hlt y (by simp)
-                omega
+                wr_omega
             subst hl2_nil
             have hl1_lt : ∀ x ∈ l1, x < N := fun x hx =>
               (List.pairwise_append.mp hpw).2.2 x hx N (by simp)
             have hl1_pw : l1.Pairwise (· < ·) := (List.pairwise_append.mp hpw).1
             exact (ih l1 hl1_pw hl1_lt).append (List.Sublist.refl [N])
           · have hlt' : ∀ x ∈ l, x < N := fun x hx => by
-              have := hlt x hx; have : x ≠ N := fun h => hmem (h ▸ hx); omega
+              have := hlt x hx; have : x ≠ N := fun h => hmem (h ▸ hx); wr_omega
             exact (ih l hpw hlt').trans (List.sublist_append_left _ _)
       apply haux
       · rw [List.pairwise_iff_getElem]
@@ -1165,25 +1165,25 @@ private theorem tips_crooked_of_strictMono {S : Society} (hS : S.IsValid) {u : �
     rw [hmap_eq]
     exact hsub_idx.map _
   obtain ⟨s, hs, π, hπ, rfl⟩ := (rotatedCrookedMatchings_spec M).mp hM
-  let a : Fin u → ℕ := fun i => fTip ⟨(s + i.1) % (2 * u), Nat.mod_lt _ (by omega)⟩
-  let b : Fin u → ℕ := fun j => fTip ⟨(s + u + j.1) % (2 * u), Nat.mod_lt _ (by omega)⟩
+  let a : Fin u → ℕ := fun i => fTip ⟨(s + i.1) % (2 * u), Nat.mod_lt _ (by wr_omega)⟩
+  let b : Fin u → ℕ := fun j => fTip ⟨(s + u + j.1) % (2 * u), Nat.mod_lt _ (by wr_omega)⟩
   let eπ : Equiv.Perm (Fin u) := listToPerm π hπ.1
   have hord : CyclicSublist (List.ofFn a ++ List.ofFn b) S.sites := by
     have hrot_eq : List.ofFn a ++ List.ofFn b = (List.ofFn fTip).rotate s := by
-      apply List.ext_getElem (by simp; omega)
+      apply List.ext_getElem (by simp; wr_omega)
       intro k hk _
       rw [List.getElem_rotate, List.getElem_ofFn]
       simp only [List.length_ofFn]
       by_cases hku : k < u
       · rw [List.getElem_append_left (by simp [hku]), List.getElem_ofFn]
-        dsimp only [a]; congr 1; apply Fin.ext; dsimp only; congr 1; omega
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
-        simp only [List.length_ofFn, b]; congr 1; apply Fin.ext; dsimp only; congr 1; omega
+        dsimp only [a]; congr 1; apply Fin.ext; dsimp only; congr 1; wr_omega
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn]
+        simp only [List.length_ofFn, b]; congr 1; apply Fin.ext; dsimp only; congr 1; wr_omega
     rw [hrot_eq]
     exact (CyclicSublist.of_sublist htip_sub).rotate s
   have hbp : (List.ofFn fun k : Fin u =>
-      let p := (rotPermToPairs u s π)[k.1]'(by omega)
-      let hp := hM_pm.1 p (List.getElem_mem (by omega))
+      let p := (rotPermToPairs u s π)[k.1]'(by wr_omega)
+      let hp := hM_pm.1 p (List.getElem_mem (by wr_omega))
       (S.sites.getD (tipPos ⟨p.1, hp.1⟩) 0, S.sites.getD (tipPos ⟨p.2, hp.2.1⟩) 0)) =
       bijectionPairs a b eπ := by
     apply List.ext_getElem (by simp [bijectionPairs])
@@ -1218,11 +1218,11 @@ private theorem cap_walk_excludes_tip {m n sp ep tp r : ℕ} (hm : 2 ≤ m) (hn 
   have hW1_s : W₁[0]'(List.length_pos_of_ne_nil hW1_walk.1) = (0, min sp ep + 1) := by
     dsimp only [W₁]; split_ifs with hlt
     · rw [Nat.min_eq_left (le_of_lt hlt)]; exact hcap_s
-    · rw [Nat.min_eq_right (by omega), List.getElem_reverse]; simpa using hcap_e
+    · rw [Nat.min_eq_right (by wr_omega), List.getElem_reverse]; simpa using hcap_e
   have hW1_e : W₁[W₁.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW1_walk.1) Nat.one_pos) = (0, max sp ep + 1) := by
     dsimp only [W₁]; split_ifs with hlt
     · rw [Nat.max_eq_right (le_of_lt hlt)]; exact hcap_e
-    · rw [Nat.max_eq_left (by omega)]
+    · rw [Nat.max_eq_left (by wr_omega)]
       simp only [List.length_reverse, List.getElem_reverse, Nat.sub_self]
       exact hcap_s
   have hW2_walk : IsGridWalk (m + 1) (n + 1) Warm.reverse := isGridWalk_reverse harm_w
@@ -1234,12 +1234,12 @@ private theorem cap_walk_excludes_tip {m n sp ep tp r : ℕ} (hm : 2 ≤ m) (hn 
   have hdisjW : ∀ x ∈ W₁, x ∉ Warm.reverse := fun x hx1 hx2 =>
     hdisj x (by dsimp only [W₁] at hx1; split_ifs at hx1; exact hx1; exact List.mem_reverse.mp hx1)
       (List.mem_reverse.mp hx2)
-  have hsep := grid_bottom_cap_separates (R := m + 1) (C := n + 1) (by omega) (by omega)
+  have hsep := grid_bottom_cap_separates (R := m + 1) (C := n + 1) (by wr_omega) (by wr_omega)
     hW1_walk hW1_nd hW2_walk hdisjW
     (x := min sp ep + 1) (y := max sp ep + 1) (z := tp + 1)
-    (by omega) (by omega) (by omega) (by omega) (by omega)
-    hW1_s hW1_e hW2_s hW2_e (Or.inl ⟨by omega, by omega, rfl⟩)
-  omega
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    hW1_s hW1_e hW2_s hW2_e (Or.inl ⟨by wr_omega, by wr_omega, rfl⟩)
+  wr_omega
 
 /-- Helper: two disjoint bottom-to-bottom cap grid walks have laminar bottom intervals. -/
 private theorem cap_walks_laminar {m n sp1 ep1 sp2 ep2 : ℕ} (hm : 2 ≤ m) (hn : 2 ≤ n)
@@ -1262,32 +1262,32 @@ private theorem cap_walks_laminar {m n sp1 ep1 sp2 ep2 : ℕ} (hm : 2 ≤ m) (hn
   have hW1_s : W₁[0]'(List.length_pos_of_ne_nil hW1_walk.1) = (0, min sp1 ep1 + 1) := by
     dsimp only [W₁]; split_ifs with hlt
     · rw [Nat.min_eq_left (le_of_lt hlt)]; exact h1_s
-    · rw [Nat.min_eq_right (by omega), List.getElem_reverse]; simpa using h1_e
+    · rw [Nat.min_eq_right (by wr_omega), List.getElem_reverse]; simpa using h1_e
   have hW1_e : W₁[W₁.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW1_walk.1) Nat.one_pos) = (0, max sp1 ep1 + 1) := by
     dsimp only [W₁]; split_ifs with hlt
     · rw [Nat.max_eq_right (le_of_lt hlt)]; exact h1_e
-    · rw [Nat.max_eq_left (by omega)]
+    · rw [Nat.max_eq_left (by wr_omega)]
       simp only [List.length_reverse, List.getElem_reverse, Nat.sub_self]
       exact h1_s
   have hW2_s : W₂[0]'(List.length_pos_of_ne_nil hW2_walk.1) = (0, min sp2 ep2 + 1) := by
     dsimp only [W₂]; split_ifs with hlt
     · rw [Nat.min_eq_left (le_of_lt hlt)]; exact h2_s
-    · rw [Nat.min_eq_right (by omega), List.getElem_reverse]; simpa using h2_e
+    · rw [Nat.min_eq_right (by wr_omega), List.getElem_reverse]; simpa using h2_e
   have hW2_e : W₂[W₂.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hW2_walk.1) Nat.one_pos) = (0, max sp2 ep2 + 1) := by
     dsimp only [W₂]; split_ifs with hlt
     · rw [Nat.max_eq_right (le_of_lt hlt)]; exact h2_e
-    · rw [Nat.max_eq_left (by omega)]
+    · rw [Nat.max_eq_left (by wr_omega)]
       simp only [List.length_reverse, List.getElem_reverse, Nat.sub_self]
       exact h2_s
   have hdisjW : ∀ x ∈ W₁, x ∉ W₂ := fun x hx1 hx2 =>
     hdisj x (by dsimp only [W₁] at hx1; split_ifs at hx1; exact hx1; exact List.mem_reverse.mp hx1)
       (by dsimp only [W₂] at hx2; split_ifs at hx2; exact hx2; exact List.mem_reverse.mp hx2)
-  have hsep := grid_bottom_cap_separates (R := m + 1) (C := n + 1) (by omega) (by omega)
+  have hsep := grid_bottom_cap_separates (R := m + 1) (C := n + 1) (by wr_omega) (by wr_omega)
     hW1_walk hW1_nd hW2_walk hdisjW
     (x := min sp1 ep1 + 1) (y := max sp1 ep1 + 1) (z := min sp2 ep2 + 1)
-    (by omega) (by omega) (by omega) (by omega) (by omega)
-    hW1_s hW1_e hW2_s hW2_e (Or.inr ⟨rfl, by omega, by omega⟩)
-  omega
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    hW1_s hW1_e hW2_s hW2_e (Or.inr ⟨rfl, by wr_omega, by wr_omega⟩)
+  wr_omega
 
 /-- Helper: a non-cap segment from `splitPathSegs` slices to a proper `G`-path. -/
 private theorem nonCap_seg_proper {S : Society} (_hS : S.IsValid) {m : ℕ} {P : Path}
@@ -1304,10 +1304,10 @@ private theorem nonCap_seg_proper {S : Society} (_hS : S.IsValid) {m : ℕ} {P :
   · obtain ⟨t, ht', ht1, ht2, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hlo_lt) hhi_lt).mp hv
     have hlt := hv_lt t ht1 ht2
     rwa [List.getD_eq_getElem _ _ ht'] at hlt
-  · have hslen := slicePath_edges_length (P := P) (le_of_lt hlo_lt) (by have := hP.2.2.1; omega)
-    have hlt_pe : s.lo + i < P.edges.length := by have := hP.2.2.1; omega
-    have heq := slicePath_edges_getElem (P := P) (le_of_lt hlo_lt) (by have := hP.2.2.1; omega) hi
-    have hltm := he_lt (s.lo + i) (by omega) (by omega)
+  · have hslen := slicePath_edges_length (P := P) (le_of_lt hlo_lt) (by have := hP.2.2.1; wr_omega)
+    have hlt_pe : s.lo + i < P.edges.length := by have := hP.2.2.1; wr_omega
+    have heq := slicePath_edges_getElem (P := P) (le_of_lt hlo_lt) (by have := hP.2.2.1; wr_omega) hi
+    have hltm := he_lt (s.lo + i) (by wr_omega) (by wr_omega)
     rw [List.getD_eq_getElem _ _ hlt_pe] at hltm
     obtain ⟨hgm, _, hjoin⟩ := hsp.2.2.2.2 ⟨i, hi⟩
     simp only [Fin.getElem_fin] at hgm hjoin ⊢
@@ -1336,12 +1336,12 @@ private theorem cap_seg_gridWalk {S : Society} (hS : S.IsValid) {m : ℕ} {P : P
     W[0]'(List.length_pos_of_ne_nil hne) = (0, s.startPos + 1) ∧
     W[W.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hne) Nat.one_pos) = (0, s.endPos + 1) := by
   have hnonG : ∀ t, s.lo ≤ t → (ht : t < s.hi) →
-      S.graph.m ≤ P.edges[t]'(by have := hP.2.2.1; omega) := fun t ht1 ht2 => by
+      S.graph.m ≤ P.edges[t]'(by have := hP.2.2.1; wr_omega) := fun t ht1 ht2 => by
     have h := he_ge t ht1 ht2
-    rwa [List.getD_eq_getElem _ _ (by have := hP.2.2.1; omega)] at h
+    rwa [List.getD_eq_getElem _ _ (by have := hP.2.2.1; wr_omega)] at h
   have hgw := slicePath_to_gridWalk hS hP hlo_lt hhi_lt hnonG
   refine ⟨hgw.1.1, hgw.1, hgw.2.1, hgw.2.2.1, ?_, ?_⟩
-  · rw [hgw.2.2.2.1, ← List.getD_eq_getElem _ 0 (by omega), hlo_site, augCoord_site hS m _ hsp_lt]
+  · rw [hgw.2.2.2.1, ← List.getD_eq_getElem _ 0 (by wr_omega), hlo_site, augCoord_site hS m _ hsp_lt]
   · rw [hgw.2.2.2.2, ← List.getD_eq_getElem _ 0 hhi_lt, hhi_site, augCoord_site hS m _ hep_lt]
 
 /-- Helper: an initial or reversed final arm of a path `P` maps to a simple grid walk from
@@ -1376,11 +1376,11 @@ private theorem arm_gridWalk_aux {S : Society} (hS : S.IsValid) {m r : ℕ} (hr 
   · simp only [Bool.false_eq_true, ↓reduceIte] at hend ⊢
     have hsite : P.verts.getD (lastOrigIdx S P) 0 ∈ S.sites := hfl.2.2.2.2.1
     have hnonG : ∀ i, lastOrigIdx S P ≤ i → (hi' : i < P.verts.length - 1) →
-        S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; omega) := fun i hi1 hi2 => by
-      have hge := hfl.2.2.2.2.2.2.2.2 (i + 1) (by omega) (by omega)
-      rw [List.getD_eq_getElem _ _ (by omega)] at hge
-      exact edge_ge_of_vert_ge hS hP (by have := hP.2.2.1; omega) (Or.inr hge)
-    have hgw := slicePath_to_gridWalk hS hP (lo := lastOrigIdx S P) (hi := P.verts.length - 1) (by omega) (by omega) hnonG
+        S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; wr_omega) := fun i hi1 hi2 => by
+      have hge := hfl.2.2.2.2.2.2.2.2 (i + 1) (by wr_omega) (by wr_omega)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hge
+      exact edge_ge_of_vert_ge hS hP (by have := hP.2.2.1; wr_omega) (Or.inr hge)
+    have hgw := slicePath_to_gridWalk hS hP (lo := lastOrigIdx S P) (hi := P.verts.length - 1) (by wr_omega) (by wr_omega) hnonG
     let W0 := (slicePath P (lastOrigIdx S P) (P.verts.length - 1)).verts.map (augCoord S m)
     have hmap_rev : ((slicePath P (lastOrigIdx S P) (P.verts.length - 1)).reverse.verts).map (augCoord S m) =
         W0.reverse := by simp [Path.reverse, W0, List.map_reverse]
@@ -1395,20 +1395,20 @@ private theorem arm_gridWalk_aux {S : Society} (hS : S.IsValid) {m r : ℕ} (hr 
     · have hL : ((slicePath P (lastOrigIdx S P) (P.verts.length - 1)).reverse.verts.map (augCoord S m))[((slicePath P (lastOrigIdx S P) (P.verts.length - 1)).reverse.verts.map (augCoord S m)).length - 1]'(by rw [hmap_rev]; exact Nat.sub_lt (List.length_pos_of_ne_nil hrev_walk.1) Nat.one_pos) =
           W0[0]'(List.length_pos_of_ne_nil hgw.1.1) := by
         simp only [hmap_rev, List.length_reverse, List.getElem_reverse, Nat.sub_self]
-      rw [hL, hgw.2.2.2.1, ← List.getD_eq_getElem _ 0 (by omega)]
+      rw [hL, hgw.2.2.2.1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
       have hvlt : P.verts.getD (lastOrigIdx S P) 0 < S.graph.n := hS.2.2 _ hsite
       dsimp only [augCoord]; simp only [hvlt, ↓reduceIte]
   · simp only [↓reduceIte] at hend ⊢
     have hsite : P.verts.getD (firstOrigIdx S P) 0 ∈ S.sites := hfl.2.2.2.1
     have hnonG : ∀ i, 0 ≤ i → (hi' : i < firstOrigIdx S P) →
-        S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; omega) := fun i _ hi' => by
+        S.graph.m ≤ P.edges[i]'(by have := hP.2.2.1; wr_omega) := fun i _ hi' => by
       have hge := hfl.2.2.2.2.2.2.2.1 i hi'
-      rw [List.getD_eq_getElem _ _ (by omega)] at hge
-      exact edge_ge_of_vert_ge hS hP (by have := hP.2.2.1; omega) (Or.inl hge)
-    have hgw := slicePath_to_gridWalk hS hP hi1_pos (by omega) hnonG
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hge
+      exact edge_ge_of_vert_ge hS hP (by have := hP.2.2.1; wr_omega) (Or.inl hge)
+    have hgw := slicePath_to_gridWalk hS hP hi1_pos (by wr_omega) hnonG
     refine ⟨List.idxOf_lt_length_of_mem hsite, hgw.1.1, hgw.1, hgw.2.1, hgw.2.2.1, ?_, ?_⟩
-    · rw [hgw.2.2.2.1, path_verts_zero_eq_first (by omega), hend, augTerminals_getD S m r hr, augCoord_term]
-    · rw [hgw.2.2.2.2, ← List.getD_eq_getElem _ 0 (by omega)]
+    · rw [hgw.2.2.2.1, path_verts_zero_eq_first (by wr_omega), hend, augTerminals_getD S m r hr, augCoord_term]
+    · rw [hgw.2.2.2.2, ← List.getD_eq_getElem _ 0 (by wr_omega)]
       have hvlt : P.verts.getD (firstOrigIdx S P) 0 < S.graph.n := hS.2.2 _ hsite
       dsimp only [augCoord]; simp only [hvlt, ↓reduceIte]
 
@@ -1431,23 +1431,23 @@ private theorem single_chain_cap_structure {S : Society} (hS : S.IsValid) {m k :
       (c[c.length - 1]'(Nat.sub_lt hne Nat.one_pos)).hi = lastOrigIdx S P ∧
       (c[0]'hne).isCap = false ∧
       (c[c.length - 1]'(Nat.sub_lt hne Nat.one_pos)).isCap = false ∧
-      (∀ j (hj : j + 1 < c.length), (c[j]'(by omega)).isCap = true → (c[j + 1]'hj).isCap = false) ∧
+      (∀ j (hj : j + 1 < c.length), (c[j]'(by wr_omega)).isCap = true → (c[j + 1]'hj).isCap = false) ∧
       (∀ j₁ (hj₁ : j₁ < c.length) j₂ (hj₂ : j₂ < c.length), j₁ < j₂ → (c[j₁]'hj₁).hi ≤ (c[j₂]'hj₂).lo) := by
   dsimp only
-  have hsi := siteIndicesIn_props hfl.2.1 (by have := hfl.2.2.1; omega) hfl.2.2.2.1 hfl.2.2.2.2.1
+  have hsi := siteIndicesIn_props hfl.2.1 (by have := hfl.2.2.1; wr_omega) hfl.2.2.2.1 hfl.2.2.2.2.1
   have hclen : (splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length =
       (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by
     simp [splitPathSegs]
   have hne : 0 < (splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length := by
-    have := hsi.1; omega
+    have := hsi.1; wr_omega
   have hall := fun j (hj : j < (splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length) =>
-    splitPathSegs_props hS hP hfl.2.1 (by have := hfl.2.2.1; omega) hfl.2.2.2.1 hfl.2.2.2.2.1 hj
+    splitPathSegs_props hS hP hfl.2.1 (by have := hfl.2.2.1; wr_omega) hfl.2.2.2.1 hfl.2.2.2.2.1 hj
   have hlo0 : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[0]'hne).lo = firstOrigIdx S P := by
     simp only [splitPathSegs, List.getElem_map, List.getElem_range]; exact hsi.2.2.1
   have hhiL : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[(splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1]'(Nat.sub_lt hne Nat.one_pos)).hi = lastOrigIdx S P := by
     simp only [splitPathSegs, List.getElem_map, List.getElem_range, List.length_map, List.length_range]
     have hidx : (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 - 1 + 1 =
-        (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by omega
+        (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by wr_omega
     rw [hidx]; exact hsi.2.2.2.1
   refine ⟨hne, hlo0, hhiL, ?_, ?_, ?_, ?_⟩
   · cases hcap : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[0]'hne).isCap
@@ -1455,54 +1455,54 @@ private theorem single_chain_cap_structure {S : Society} (hS : S.IsValid) {m k :
     · exfalso
       have hval := hall 0 hne
       have hdich := hval.2.2.2.2.2.2.2.2.1 hcap
-      have hv_eq : P.verts[firstOrigIdx S P - 1]'(by omega) = P.verts[firstOrigIdx S P + 1]'(by omega) := by
-        rw [← List.getD_eq_getElem P.verts 0 (by omega), ← List.getD_eq_getElem P.verts 0 (by omega), hfl.2.2.2.2.2.1]
+      have hv_eq : P.verts[firstOrigIdx S P - 1]'(by wr_omega) = P.verts[firstOrigIdx S P + 1]'(by wr_omega) := by
+        rw [← List.getD_eq_getElem P.verts 0 (by wr_omega), ← List.getD_eq_getElem P.verts 0 (by wr_omega), hfl.2.2.2.2.2.1]
         have hsp_eq : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[0]'hne).startPos =
             S.sites.idxOf (P.verts.getD (firstOrigIdx S P) 0) := by
           have hsite := hval.2.2.2.2.2.1; rw [hlo0] at hsite
           rw [hsite, List.getD_eq_getElem _ _ hval.2.2.2.1, hS.2.1.idxOf_getElem _ hval.2.2.2.1]
         have h2 := hdich.2.2.1; rw [hlo0, hsp_eq] at h2; exact h2.symm
-      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; omega
+      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; wr_omega
   · have hjL := Nat.sub_lt hne Nat.one_pos
     cases hcap : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[(splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1]'hjL).isCap
     · rfl
     · exfalso
       have hval := hall _ hjL
       have hdich := hval.2.2.2.2.2.2.2.2.1 hcap
-      have hv_eq : P.verts[lastOrigIdx S P - 1]'(by omega) = P.verts[lastOrigIdx S P + 1]'(by omega) := by
-        rw [← List.getD_eq_getElem P.verts 0 (by omega), ← List.getD_eq_getElem P.verts 0 (by omega), hfl.2.2.2.2.2.2.1]
+      have hv_eq : P.verts[lastOrigIdx S P - 1]'(by wr_omega) = P.verts[lastOrigIdx S P + 1]'(by wr_omega) := by
+        rw [← List.getD_eq_getElem P.verts 0 (by wr_omega), ← List.getD_eq_getElem P.verts 0 (by wr_omega), hfl.2.2.2.2.2.2.1]
         have hep_eq : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[(splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1]'hjL).endPos =
             S.sites.idxOf (P.verts.getD (lastOrigIdx S P) 0) := by
           have hsite := hval.2.2.2.2.2.2.1; rw [hhiL] at hsite
           rw [hsite, List.getD_eq_getElem _ _ hval.2.2.2.2.1, hS.2.1.idxOf_getElem _ hval.2.2.2.2.1]
         have h2 := hdich.2.2.2; rw [hhiL, hep_eq] at h2; exact h2
-      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; omega
+      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; wr_omega
   · intro j hj hcap1
     cases hcap2 : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j + 1]'hj).isCap
     · rfl
     · exfalso
-      have hval1 := hall j (by omega)
+      have hval1 := hall j (by wr_omega)
       have hval2 := hall (j + 1) hj
-      have hch : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by omega)).hi =
+      have hch : ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by wr_omega)).hi =
           ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j + 1]'hj).lo ∧
-          ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by omega)).endPos =
+          ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by wr_omega)).endPos =
           ((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j + 1]'hj).startPos := by
         simp [splitPathSegs]
       have hd1 := hval1.2.2.2.2.2.2.2.2.1 hcap1
       have hd2 := hval2.2.2.2.2.2.2.2.2.1 hcap2
-      have hv_eq : P.verts[((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by omega)).hi - 1]'(by omega) =
-          P.verts[((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j + 1]'hj).lo + 1]'(by omega) := by
-        rw [← List.getD_eq_getElem P.verts 0 (by omega), ← List.getD_eq_getElem P.verts 0 (by omega),
+      have hv_eq : P.verts[((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j]'(by wr_omega)).hi - 1]'(by wr_omega) =
+          P.verts[((splitPathSegs S k P (firstOrigIdx S P) (lastOrigIdx S P))[j + 1]'hj).lo + 1]'(by wr_omega) := by
+        rw [← List.getD_eq_getElem P.verts 0 (by wr_omega), ← List.getD_eq_getElem P.verts 0 (by wr_omega),
           hd1.2.2.2, hd2.2.2.1, hch.2]
-      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; omega
+      have := (List.Nodup.getElem_inj_iff hP.2.1).mp hv_eq; wr_omega
   · intro j₁ hj₁ j₂ hj₂ hlt
-    have hj1' : j₁ < (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by omega
-    have hj2' : j₂ < (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by omega
+    have hj1' : j₁ < (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by wr_omega
+    have hj2' : j₂ < (siteIndicesIn S P (firstOrigIdx S P) (lastOrigIdx S P)).length - 1 := by wr_omega
     simp only [splitPathSegs, List.getElem_map, List.getElem_range]
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-    rcases eq_or_lt_of_le (show j₁ + 1 ≤ j₂ by omega) with rfl | hlt'
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+    rcases eq_or_lt_of_le (show j₁ + 1 ≤ j₂ by wr_omega) with rfl | hlt'
     · exact le_rfl
-    · exact le_of_lt (List.pairwise_iff_getElem.mp hsi.2.1 (j₁ + 1) j₂ (by omega) (by omega) hlt')
+    · exact le_of_lt (List.pairwise_iff_getElem.mp hsi.2.1 (j₁ + 1) j₂ (by wr_omega) (by wr_omega) hlt')
 
 /-- Helper: planar cap-arm and cap-cap separation properties from disjoint grid walks. -/
 private theorem cap_geometry_from_walks {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 ≤ u)
@@ -1518,9 +1518,9 @@ private theorem cap_geometry_from_walks {S : Society} (hS : S.IsValid) {u : ℕ}
       P.verts.getD s.lo 0 = S.sites.getD s.startPos 0 ∧
       P.verts.getD s.hi 0 = S.sites.getD s.endPos 0)
     (htip_match : ∀ k : Fin u,
-      ((chains k)[0]'(hchains_ne k)).startPos = tipPos ⟨(M[k.1]'(by omega)).1, (hM_pm.1 _ (List.getElem_mem (by omega))).1⟩ ∧
+      ((chains k)[0]'(hchains_ne k)).startPos = tipPos ⟨(M[k.1]'(by wr_omega)).1, (hM_pm.1 _ (List.getElem_mem (by wr_omega))).1⟩ ∧
       ((chains k)[(chains k).length - 1]'(Nat.sub_lt (hchains_ne k) Nat.one_pos)).endPos =
-        tipPos ⟨(M[k.1]'(by omega)).2, (hM_pm.1 _ (List.getElem_mem (by omega))).2.1⟩)
+        tipPos ⟨(M[k.1]'(by wr_omega)).2, (hM_pm.1 _ (List.getElem_mem (by wr_omega))).2.1⟩)
     (harm_props : ∀ r : Fin (2 * u),
       tipPos r < S.sites.length ∧
       (let W := (armPath r).verts.map (augCoord S (2 * u))
@@ -1576,9 +1576,9 @@ private theorem cap_geometry_from_walks {S : Society} (hS : S.IsValid) {u : ℕ}
   · intro k₁ k₂ s hs hcap
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hs
     have htm := htip_match k₁
-    have hmk := hM_pm.1 _ (List.getElem_mem (show k₁.1 < M.length by omega))
-    let r1 : Fin (2 * u) := ⟨(M[k₁.1]'(by omega)).1, hmk.1⟩
-    let r2 : Fin (2 * u) := ⟨(M[k₁.1]'(by omega)).2, hmk.2.1⟩
+    have hmk := hM_pm.1 _ (List.getElem_mem (show k₁.1 < M.length by wr_omega))
+    let r1 : Fin (2 * u) := ⟨(M[k₁.1]'(by wr_omega)).1, hmk.1⟩
+    let r2 : Fin (2 * u) := ⟨(M[k₁.1]'(by wr_omega)).2, hmk.2.1⟩
     have hcheck : ∀ r : Fin (2 * u), tipPos r ≠ ((chains k₂)[j]'hj).startPos ∧
         tipPos r ≠ ((chains k₂)[j]'hj).endPos := by
       intro r
@@ -1614,16 +1614,16 @@ private theorem cap_geometry_from_walks {S : Society} (hS : S.IsValid) {u : ℕ}
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hs
     have hval := hseg_val k₂ j hj
     have htm := htip_match k₁
-    have hmk := hM_pm.1 _ (List.getElem_mem (show k₁.1 < M.length by omega))
-    let r1 : Fin (2 * u) := ⟨(M[k₁.1]'(by omega)).1, hmk.1⟩
-    let r2 : Fin (2 * u) := ⟨(M[k₁.1]'(by omega)).2, hmk.2.1⟩
+    have hmk := hM_pm.1 _ (List.getElem_mem (show k₁.1 < M.length by wr_omega))
+    let r1 : Fin (2 * u) := ⟨(M[k₁.1]'(by wr_omega)).1, hmk.1⟩
+    let r2 : Fin (2 * u) := ⟨(M[k₁.1]'(by wr_omega)).2, hmk.2.1⟩
     have hcheck : ∀ r : Fin (2 * u), ¬ (min ((chains k₂)[j]'hj).startPos ((chains k₂)[j]'hj).endPos < tipPos r ∧
         tipPos r < max ((chains k₂)[j]'hj).startPos ((chains k₂)[j]'hj).endPos) := by
       intro r
       have hdisj := hcap_disj_arm k₂ j hj hcap r
       obtain ⟨hcne, hcw_w, hcw_nd, hcr, hcs, hce⟩ := hcap_walk k₂ j hj hcap
       obtain ⟨_, hane, haw_w, _, har, has, hae⟩ := harm_props r
-      exact cap_walk_excludes_tip (by omega) (by omega) hval.2.2.2.1 hval.2.2.2.2.1 r.2
+      exact cap_walk_excludes_tip (by wr_omega) (by wr_omega) hval.2.2.2.1 hval.2.2.2.2.1 r.2
         hcne hane hcw_w hcw_nd haw_w hcs hce has hae (fun x hx1 hx2 => by
           obtain ⟨v1, hv1, rfl⟩ := List.mem_map.mp hx1
           obtain ⟨v2, hv2, heq⟩ := List.mem_map.mp hx2
@@ -1636,7 +1636,7 @@ private theorem cap_geometry_from_walks {S : Society} (hS : S.IsValid) {u : ℕ}
     obtain ⟨h2ne, hcw2_w, _, hcr2, hcs2, hce2⟩ := hcap_walk k₂ j₂ hj₂ hc2
     have hval1 := hseg_val k₁ j₁ hj₁
     have hval2 := hseg_val k₂ j₂ hj₂
-    exact cap_walks_laminar (by omega) (by omega)
+    exact cap_walks_laminar (by wr_omega) (by wr_omega)
       hval1.2.2.2.1 hval1.2.2.2.2.1 hval2.2.2.2.1 hval2.2.2.2.2.1
       h1ne h2ne hcw1_w hcw1_nd hcw2_w hcs1 hce1 hcs2 hce2 (fun x hx1 hx2 => by
         obtain ⟨v1, hv1, rfl⟩ := List.mem_map.mp hx1
@@ -1663,13 +1663,13 @@ private theorem cap_disj_aux {S : Society} {u : ℕ} {M : List (ℕ × ℕ)} (hM
     (hlast_nc : ∀ k : Fin u,
       ((chains k)[(chains k).length - 1]'(Nat.sub_lt (hchains_ne k) Nat.one_pos)).isCap = false)
     (hno_adj : ∀ k : Fin u, ∀ j (hj : j + 1 < (chains k).length),
-      ((chains k)[j]'(by omega)).isCap = true → ((chains k)[j + 1]'hj).isCap = false)
+      ((chains k)[j]'(by wr_omega)).isCap = true → ((chains k)[j + 1]'hj).isCap = false)
     (hseg_ord : ∀ k : Fin u, ∀ j₁ (hj₁ : j₁ < (chains k).length) j₂ (hj₂ : j₂ < (chains k).length),
       j₁ < j₂ → ((chains k)[j₁]'hj₁).hi ≤ ((chains k)[j₂]'hj₂).lo) :
     let armPath (r : Fin (2 * u)) : Path :=
       let k := owner r
       let P := Ps.getD k.1 ⟨[], []⟩
-      if (M[k.1]'(by omega)).1 = r.1 then slicePath P 0 (firstOrigIdx S P)
+      if (M[k.1]'(by wr_omega)).1 = r.1 then slicePath P 0 (firstOrigIdx S P)
       else (slicePath P (lastOrigIdx S P) (P.verts.length - 1)).reverse
     (∀ k : Fin u, ∀ j (hj : j < (chains k).length),
       ((chains k)[j]'hj).isCap = true → ∀ r : Fin (2 * u),
@@ -1685,40 +1685,40 @@ private theorem cap_disj_aux {S : Society} {u : ℕ} {M : List (ℕ × ℕ)} (hM
   · intro k j hj hcap r v hv1 hv2
     have hval := hseg_val k j hj
     by_cases hsame : owner r = k
-    · have hPk := hReal.2.1 k.1 (by omega)
+    · have hPk := hReal.2.1 k.1 (by wr_omega)
       have h1 := hfl k
       have hj0 : 0 < j := by
-        by_contra h; have hjz : j = 0 := by omega
+        by_contra h; have hjz : j = 0 := by wr_omega
         subst hjz; have := hfirst_nc k; rw [hcap] at this; exact Bool.false_ne_true this.symm
       have hjL : j < (chains k).length - 1 := by
-        by_contra h; have hje : j = (chains k).length - 1 := by omega
+        by_contra h; have hje : j = (chains k).length - 1 := by wr_omega
         have := hlast_nc k; simp only [← hje, hcap] at this; exact Bool.false_ne_true this.symm
       have hlo_gt : firstOrigIdx S (Ps.getD k.1 ⟨[], []⟩) < ((chains k)[j]'hj).lo := by
         have h0 := hchain_first_lo k
         have h0v := hseg_val k 0 (hchains_ne k)
         have hord := hseg_ord k 0 (hchains_ne k) j hj hj0
-        omega
+        wr_omega
       have hhi_lt : ((chains k)[j]'hj).hi < lastOrigIdx S (Ps.getD k.1 ⟨[], []⟩) := by
         have hL := hchain_last_hi k
         have hLv := hseg_val k ((chains k).length - 1) (Nat.sub_lt (hchains_ne k) Nat.one_pos)
         have hord := hseg_ord k j hj ((chains k).length - 1) (Nat.sub_lt (hchains_ne k) Nat.one_pos) hjL
-        omega
-      have hv2' : v ∈ (if (M[k.1]'(by omega)).1 = r.1 then slicePath (Ps.getD k.1 ⟨[], []⟩) 0 (firstOrigIdx S (Ps.getD k.1 ⟨[], []⟩))
+        wr_omega
+      have hv2' : v ∈ (if (M[k.1]'(by wr_omega)).1 = r.1 then slicePath (Ps.getD k.1 ⟨[], []⟩) 0 (firstOrigIdx S (Ps.getD k.1 ⟨[], []⟩))
           else (slicePath (Ps.getD k.1 ⟨[], []⟩) (lastOrigIdx S (Ps.getD k.1 ⟨[], []⟩)) ((Ps.getD k.1 ⟨[], []⟩).verts.length - 1)).reverse).verts := by
         dsimp only [armPath] at hv2; simpa only [hsame] using hv2
       split_ifs at hv2'
-      · exact slicePath_disjoint hPk.1.2.1 (by omega) (le_of_lt hval.1) hlo_gt hval.2 v hv2' hv1
-      · exact slicePath_disjoint hPk.1.2.1 (le_of_lt hval.1) (by omega) hhi_lt (by omega) v hv1 (List.mem_reverse.mp hv2')
+      · exact slicePath_disjoint hPk.1.2.1 (by wr_omega) (le_of_lt hval.1) hlo_gt hval.2 v hv2' hv1
+      · exact slicePath_disjoint hPk.1.2.1 (le_of_lt hval.1) (by wr_omega) hhi_lt (by wr_omega) v hv1 (List.mem_reverse.mp hv2')
     · have hv_mem_cap : v ∈ (Ps.getD k.1 ⟨[], []⟩).verts := by
         obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hval.1) hval.2).mp hv1
         exact List.getElem_mem hi'
       have hv_mem_arm : v ∈ (Ps.getD (owner r).1 ⟨[], []⟩).verts := by
         have h1 := hfl (owner r)
         dsimp only [armPath] at hv2; split_ifs at hv2
-        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by omega) (by omega)).mp hv2; exact List.getElem_mem hi'
-        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by omega) (by omega)).mp (List.mem_reverse.mp hv2)
+        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by wr_omega) (by wr_omega)).mp hv2; exact List.getElem_mem hi'
+        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by wr_omega) (by wr_omega)).mp (List.mem_reverse.mp hv2)
           exact List.getElem_mem hi'
-      exact Set.disjoint_left.mp (hReal.2.2 k.1 (by omega) (owner r).1 (by omega)
+      exact Set.disjoint_left.mp (hReal.2.2 k.1 (by wr_omega) (owner r).1 (by wr_omega)
         (fun h => hsame (Fin.ext h.symm))) hv_mem_cap hv_mem_arm
   · intro k₁ k₂ j₁ hj₁ j₂ hj₂ hne hc1 hc2 v hv1 hv2
     have hval1 := hseg_val k₁ j₁ hj₁
@@ -1726,33 +1726,33 @@ private theorem cap_disj_aux {S : Society} {u : ℕ} {M : List (ℕ × ℕ)} (hM
     by_cases hkk : k₁ = k₂
     · subst hkk
       have hjne : j₁ ≠ j₂ := hne.resolve_left (fun h => h rfl)
-      have hPk := hReal.2.1 k₁.1 (by omega)
+      have hPk := hReal.2.1 k₁.1 (by wr_omega)
       rcases lt_or_gt_of_ne hjne with hlt | hgt
       · have hnot_adj : j₁ + 1 < j₂ := by
           by_contra hge
-          have heq : j₂ = j₁ + 1 := by omega
+          have heq : j₂ = j₁ + 1 := by wr_omega
           subst heq; have := hno_adj k₁ j₁ hj₂ hc1; rw [hc2] at this; exact Bool.false_ne_true this.symm
-        have hmid := hseg_val k₁ (j₁ + 1) (by omega)
-        have hord1 := hseg_ord k₁ j₁ hj₁ (j₁ + 1) (by omega) (by omega)
-        have hord2 := hseg_ord k₁ (j₁ + 1) (by omega) j₂ hj₂ hnot_adj
+        have hmid := hseg_val k₁ (j₁ + 1) (by wr_omega)
+        have hord1 := hseg_ord k₁ j₁ hj₁ (j₁ + 1) (by wr_omega) (by wr_omega)
+        have hord2 := hseg_ord k₁ (j₁ + 1) (by wr_omega) j₂ hj₂ hnot_adj
         exact slicePath_disjoint hPk.1.2.1 (le_of_lt hval1.1) (le_of_lt hval2.1)
-          (by omega) hval2.2 v hv1 hv2
+          (by wr_omega) hval2.2 v hv1 hv2
       · have hnot_adj : j₂ + 1 < j₁ := by
           by_contra hge
-          have heq : j₁ = j₂ + 1 := by omega
+          have heq : j₁ = j₂ + 1 := by wr_omega
           subst heq; have := hno_adj k₁ j₂ hj₁ hc2; rw [hc1] at this; exact Bool.false_ne_true this.symm
-        have hmid := hseg_val k₁ (j₂ + 1) (by omega)
-        have hord1 := hseg_ord k₁ j₂ hj₂ (j₂ + 1) (by omega) (by omega)
-        have hord2 := hseg_ord k₁ (j₂ + 1) (by omega) j₁ hj₁ hnot_adj
+        have hmid := hseg_val k₁ (j₂ + 1) (by wr_omega)
+        have hord1 := hseg_ord k₁ j₂ hj₂ (j₂ + 1) (by wr_omega) (by wr_omega)
+        have hord2 := hseg_ord k₁ (j₂ + 1) (by wr_omega) j₁ hj₁ hnot_adj
         exact slicePath_disjoint hPk.1.2.1 (le_of_lt hval2.1) (le_of_lt hval1.1)
-          (by omega) hval1.2 v hv2 hv1
+          (by wr_omega) hval1.2 v hv2 hv1
     · have hv_1 : v ∈ (Ps.getD k₁.1 ⟨[], []⟩).verts := by
         obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hval1.1) hval1.2).mp hv1
         exact List.getElem_mem hi'
       have hv_2 : v ∈ (Ps.getD k₂.1 ⟨[], []⟩).verts := by
         obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (le_of_lt hval2.1) hval2.2).mp hv2
         exact List.getElem_mem hi'
-      exact Set.disjoint_left.mp (hReal.2.2 k₁.1 (by omega) k₂.1 (by omega)
+      exact Set.disjoint_left.mp (hReal.2.2 k₁.1 (by wr_omega) k₂.1 (by wr_omega)
         (fun h => hkk (Fin.ext h))) hv_1 hv_2
 
 @[irreducible] private def trimChains (S : Society) (Ps : List Path) (u : ℕ) (k : Fin u) : List PathSeg :=
@@ -1806,16 +1806,16 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
          W[W.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hne) Nat.one_pos) =
            (0, trimTipPos S M Ps u owner r + 1))) ∧
       (∀ k : Fin u, ∀ r : Fin (2 * u),
-        ((M[k.1]'(by omega)).1 = r.1 ∨ (M[k.1]'(by omega)).2 = r.1) → owner r = k) ∧
+        ((M[k.1]'(by wr_omega)).1 = r.1 ∨ (M[k.1]'(by wr_omega)).2 = r.1) → owner r = k) ∧
       IsCrookedPairing S.sites
         (List.ofFn fun k : Fin u =>
-          let p := M[k.1]'(by omega)
-          let hp := hM_pm.1 p (List.getElem_mem (by omega))
+          let p := M[k.1]'(by wr_omega)
+          let hp := hM_pm.1 p (List.getElem_mem (by wr_omega))
           (S.sites.getD (trimTipPos S M Ps u owner ⟨p.1, hp.1⟩) 0,
            S.sites.getD (trimTipPos S M Ps u owner ⟨p.2, hp.2.1⟩) 0)) := by
   classical
   have hcover : ∀ r : Fin (2 * u), ∃ k : Fin u,
-      (M[k.1]'(by omega)).1 = r.1 ∨ (M[k.1]'(by omega)).2 = r.1 := by
+      (M[k.1]'(by wr_omega)).1 = r.1 ∨ (M[k.1]'(by wr_omega)).2 = r.1 := by
     intro r
     have hcard : (pairEnds M).toFinset.card = 2 * u := by
       rw [List.toFinset_card_of_nodup hM_cr.1.1, length_pairEnds, hM_len]
@@ -1828,11 +1828,11 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
     have hrmem : r.1 ∈ pairEnds M := List.mem_toFinset.mp (heq.symm ▸ Finset.mem_range.mpr r.2)
     obtain ⟨p, hp, hpr⟩ := mem_pairEnds_iff.mp hrmem
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
-    exact ⟨⟨k, by omega⟩, by rcases hpr with h | h; exact Or.inl h.symm; exact Or.inr h.symm⟩
+    exact ⟨⟨k, by wr_omega⟩, by rcases hpr with h | h; exact Or.inl h.symm; exact Or.inr h.symm⟩
   choose owner howner using hcover
   refine ⟨owner, ?_⟩
-  have hgetM : ∀ k : Fin u, M.getD k.1 (0, 0) = M[k.1]'(by omega) := fun k =>
-    List.getD_eq_getElem M (0, 0) (by omega)
+  have hgetM : ∀ k : Fin u, M.getD k.1 (0, 0) = M[k.1]'(by wr_omega) := fun k =>
+    List.getD_eq_getElem M (0, 0) (by wr_omega)
   have harm_props : ∀ r : Fin (2 * u),
       trimTipPos S M Ps u owner r < S.sites.length ∧
       (let W := (trimArmPath S M Ps u owner r).verts.map (augCoord S (2 * u))
@@ -1843,10 +1843,10 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
        W[W.length - 1]'(Nat.sub_lt (List.length_pos_of_ne_nil hne) Nat.one_pos) =
          (0, trimTipPos S M Ps u owner r + 1)) := by
     intro r
-    have hPk := hReal.2.1 (owner r).1 (by omega)
+    have hPk := hReal.2.1 (owner r).1 (by wr_omega)
     have haux := arm_gridWalk_aux hS r.2 hPk.1 (hfl (owner r))
-      (b := decide ((M[(owner r).1]'(by omega)).1 = r.1)) (by
-        by_cases hfst : (M[(owner r).1]'(by omega)).1 = r.1
+      (b := decide ((M[(owner r).1]'(by wr_omega)).1 = r.1)) (by
+        by_cases hfst : (M[(owner r).1]'(by wr_omega)).1 = r.1
         · simp only [hfst, decide_true, ↓reduceIte]; rw [hPk.2.1, hfst]
         · have hsnd := (howner r).resolve_left hfst
           simp only [hfst, decide_false, Bool.false_eq_true, ↓reduceIte]; rw [hPk.2.2.1, hsnd])
@@ -1855,20 +1855,20 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
       ∀ v ∈ (trimArmPath S M Ps u owner r₁).verts, v ∉ (trimArmPath S M Ps u owner r₂).verts := by
     intro r₁ r₂ hr12 v hv1 hv2
     by_cases hsame : owner r₁ = owner r₂
-    · have hPk := hReal.2.1 (owner r₁).1 (by omega)
+    · have hPk := hReal.2.1 (owner r₁).1 (by wr_omega)
       have h1 := hfl (owner r₁)
       have hi1_lt_i2 : firstOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩) < lastOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩) := h1.2.1
       have hi2_end : lastOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩) + 1 < (Ps.getD (owner r₁).1 ⟨[], []⟩).verts.length := h1.2.2.1
-      have hv2' : v ∈ (if (M[(owner r₁).1]'(by omega)).1 = r₂.1 then slicePath (Ps.getD (owner r₁).1 ⟨[], []⟩) 0 (firstOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩))
+      have hv2' : v ∈ (if (M[(owner r₁).1]'(by wr_omega)).1 = r₂.1 then slicePath (Ps.getD (owner r₁).1 ⟨[], []⟩) 0 (firstOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩))
           else (slicePath (Ps.getD (owner r₁).1 ⟨[], []⟩) (lastOrigIdx S (Ps.getD (owner r₁).1 ⟨[], []⟩)) ((Ps.getD (owner r₁).1 ⟨[], []⟩).verts.length - 1)).reverse).verts := by
         dsimp only [trimArmPath] at hv2; simpa only [hsame, hgetM] using hv2
       dsimp only [trimArmPath] at hv1; rw [hgetM] at hv1
       split_ifs at hv1 with h1f <;> split_ifs at hv2' with h2f
       · exact hr12 (Fin.ext (h1f.symm.trans h2f))
-      · exact slicePath_disjoint hPk.1.2.1 (by omega) (by omega) hi1_lt_i2 (by omega) v hv1 (List.mem_reverse.mp hv2')
-      · exact slicePath_disjoint hPk.1.2.1 (by omega) (by omega) hi1_lt_i2 (by omega) v hv2' (List.mem_reverse.mp hv1)
+      · exact slicePath_disjoint hPk.1.2.1 (by wr_omega) (by wr_omega) hi1_lt_i2 (by wr_omega) v hv1 (List.mem_reverse.mp hv2')
+      · exact slicePath_disjoint hPk.1.2.1 (by wr_omega) (by wr_omega) hi1_lt_i2 (by wr_omega) v hv2' (List.mem_reverse.mp hv1)
       · have hs1 := (howner r₁).resolve_left h1f
-        have hs2 : (M[(owner r₁).1]'(by omega)).2 = r₂.1 := by
+        have hs2 : (M[(owner r₁).1]'(by wr_omega)).2 = r₂.1 := by
           have := howner r₂; rw [← hsame] at this; exact this.resolve_left h2f
         exact hr12 (Fin.ext (hs1.symm.trans hs2))
     · have hv_mem_arm : ∀ r : Fin (2 * u), ∀ w ∈ (trimArmPath S M Ps u owner r).verts,
@@ -1876,10 +1876,10 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
         intro r w hw
         have h1 := hfl (owner r)
         dsimp only [trimArmPath] at hw; split_ifs at hw
-        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by omega) (by omega)).mp hw; exact List.getElem_mem hi'
-        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by omega) (by omega)).mp (List.mem_reverse.mp hw)
+        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by wr_omega) (by wr_omega)).mp hw; exact List.getElem_mem hi'
+        · obtain ⟨i, hi', _, _, rfl⟩ := (slicePath_mem_verts_iff (by wr_omega) (by wr_omega)).mp (List.mem_reverse.mp hw)
           exact List.getElem_mem hi'
-      exact Set.disjoint_left.mp (hReal.2.2 (owner r₁).1 (by omega) (owner r₂).1 (by omega)
+      exact Set.disjoint_left.mp (hReal.2.2 (owner r₁).1 (by wr_omega) (owner r₂).1 (by wr_omega)
         (fun h => hsame (Fin.ext h))) (hv_mem_arm r₁ v hv1) (hv_mem_arm r₂ v hv2)
   have htip_strictMono : ∀ r₁ r₂ : Fin (2 * u), r₁ < r₂ →
       trimTipPos S M Ps u owner r₁ < trimTipPos S M Ps u owner r₂ := by
@@ -1893,11 +1893,11 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
       obtain ⟨v2, hv2, heq⟩ := List.mem_map.mp hx2
       have hv12 := augCoord_injOn_rect hS (hr1 v1 hv1) (hr2 v2 hv2) heq.symm
       exact harm_disj r₁ r₂ (ne_of_lt hlt) v1 hv1 (hv12 ▸ hv2)
-    have hle := grid_left_bottom_monotone (R := 2 * u + 1) (C := S.sites.length + 1) (by omega) (by omega)
+    have hle := grid_left_bottom_monotone (R := 2 * u + 1) (C := S.sites.length + 1) (by wr_omega) (by wr_omega)
       hw1 hnd1 hw2 hdisjW
       (r₁ := r₁.1 + 1) (r₂ := r₂.1 + 1)
       (c₁ := trimTipPos S M Ps u owner r₁ + 1) (c₂ := trimTipPos S M Ps u owner r₂ + 1)
-      (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+      (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       hs1 he1 hs2 he2
     have hne : trimTipPos S M Ps u owner r₁ ≠ trimTipPos S M Ps u owner r₂ := by
       intro heq
@@ -1906,18 +1906,18 @@ private theorem arm_tips_aux {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2 �
       have hmem2 : (0, trimTipPos S M Ps u owner r₂ + 1) ∈
           (trimArmPath S M Ps u owner r₂).verts.map (augCoord S (2 * u)) := he2 ▸ List.getElem_mem _
       exact hdisjW _ hmem1 (heq ▸ hmem2)
-    omega
+    wr_omega
   refine ⟨harm_props, ?_, tips_crooked_of_strictMono hS hu hM (trimTipPos S M Ps u owner)
     (fun r => (harm_props r).1) htip_strictMono hM_len hM_pm⟩
   intro k r hr
   by_contra hne
   have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hM_pm.2).2
-  have hmem_of : ∀ (j : Fin u), ((M[j.1]'(by omega)).1 = r.1 ∨ (M[j.1]'(by omega)).2 = r.1) →
-      r.1 ∈ [(M[j.1]'(by omega)).1, (M[j.1]'(by omega)).2] := fun j hj => by
+  have hmem_of : ∀ (j : Fin u), ((M[j.1]'(by wr_omega)).1 = r.1 ∨ (M[j.1]'(by wr_omega)).2 = r.1) →
+      r.1 ∈ [(M[j.1]'(by wr_omega)).1, (M[j.1]'(by wr_omega)).2] := fun j hj => by
     rcases hj with h | h <;> simp [h]
   rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
-  · exact hpw (owner r).1 k.1 (by omega) (by omega) hlt (hmem_of (owner r) (howner r)) (hmem_of k hr)
-  · exact hpw k.1 (owner r).1 (by omega) (by omega) hgt (hmem_of k hr) (hmem_of (owner r) (howner r))
+  · exact hpw (owner r).1 k.1 (by wr_omega) (by wr_omega) hlt (hmem_of (owner r) (howner r)) (hmem_of k hr)
+  · exact hpw k.1 (owner r).1 (by wr_omega) (by wr_omega) hgt (hmem_of k hr) (hmem_of (owner r) (howner r))
 
 private theorem trimChains_structure {S : Society} (hS : S.IsValid) {u : ℕ}
     {M : List (ℕ × ℕ)} (hM_len : M.length = u)

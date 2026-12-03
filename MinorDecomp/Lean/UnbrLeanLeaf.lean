@@ -46,10 +46,10 @@ theorem mlHas_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
   sep_enter ⟨n, N, u, v⟩ with hu
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[u]'(by omega) = start N u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[u + 1]'(by omega) = start N u + (N u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[u]'(by wr_omega) = start N u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[u + 1]'(by wr_omega) = start N u + (N u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -59,15 +59,15 @@ theorem mlHas_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
       if v ∈ (N u).take (j - start N u) then 1 else 0, j], start N u ≤ j,
     20 * (start N u + (N u).length - j) + 5,
     [Assn.list o (offsets n N), Assn.list nb (targets n N)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by omega⟩
-    have hr : r < (N u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by wr_omega⟩
+    have hr : r < (N u).length := by wr_omega
     have hlt := length_targets n N
     have hsu := start_succ N u
-    have hsn := start_mono N (show u + 1 ≤ n by omega)
-    have hTg : (targets n N)[start N u + r]'(by omega) = (N u)[r] := by
+    have hsn := start_mono N (show u + 1 ≤ n by wr_omega)
+    have hTg : (targets n N)[start N u + r]'(by wr_omega) = (N u)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr, List.getD_eq_getElem _ _ hr]
     have htake : (N u).take (start N u + r + 1 - start N u) = (N u).take r ++ [(N u)[r]] := by
-      rw [show start N u + r + 1 - start N u = r + 1 by omega, List.take_add_one,
+      rw [show start N u + r + 1 - start N u = r + 1 by wr_omega, List.take_add_one,
         List.getElem?_eq_getElem hr]
       rfl
     rw [Nat.add_sub_cancel_left]
@@ -83,7 +83,7 @@ theorem mlHas_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
         exact ⟨fun h => h.resolve_right fun h' => hcond h'.symm, Or.inl⟩
       simp only [hiff]
       sep_run
-  · rw [show start N u + (N u).length - start N u = (N u).length by omega, List.take_length]
+  · rw [show start N u + (N u).length - start N u = (N u).length by wr_omega, List.take_length]
     sep_apply (adj_eq o nb n N)
     sep_step
 
@@ -241,7 +241,7 @@ theorem mlLeafRow_meets {w : ℕ} {p : Program} {f tp : ℕ} (hp : p.procs[f]? =
   · have hle := length_mlRowE_le x.N x.Y x.R a b
     have hc : (30 * x.Y.length + 140) * (x.Y.length - b) =
         (30 * x.Y.length + 140) * (x.Y.length - (b + 1)) + (30 * x.Y.length + 140) := by
-      rw [show x.Y.length - b = x.Y.length - (b + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.Y.length - b = x.Y.length - (b + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_step
     · sep_step from ((x, a, b) : MlLeafArg × ℕ × ℕ)
       subst ht
@@ -250,27 +250,27 @@ theorem mlLeafRow_meets {w : ℕ} {p : Program} {f tp : ℕ} (hp : p.procs[f]? =
           by_contra h; rw [ite_eq_right h] at hcond_1; exact absurd hcond_1 (by norm_num)
         have hnext : mlRowE x.N x.Y x.R a (b + 1) = mlRowE x.N x.Y x.R a b ++ [(a, b)] := by
           rw [mlRowE_succ, ite_eq_left_of_eq_true _ _ (eq_true ⟨hcond, hT⟩)]
-        have hlen : 2 * (mlRowE x.N x.Y x.R a b).length + 2 ≤ L := by omega
+        have hlen : 2 * (mlRowE x.N x.Y x.R a b).length + 2 ≤ L := by wr_omega
         have hxl0 : (mlRowE x.N x.Y x.R a b).length + (mlRowE x.N x.Y x.R a b).length <
             (edgeCells (mlRowE x.N x.Y x.R a b) ++
               List.replicate (L - 2 * (mlRowE x.N x.Y x.R a b).length) 0).length := by
-          simp [length_edgeCells]; omega
+          simp [length_edgeCells]; wr_omega
         have hxl1 : (mlRowE x.N x.Y x.R a b).length + (mlRowE x.N x.Y x.R a b).length + 1 <
             ((edgeCells (mlRowE x.N x.Y x.R a b) ++
               List.replicate (L - 2 * (mlRowE x.N x.Y x.R a b).length) 0).set
                 ((mlRowE x.N x.Y x.R a b).length + (mlRowE x.N x.Y x.R a b).length) a).length := by
-          simp [length_edgeCells]; omega
+          simp [length_edgeCells]; wr_omega
         sep_step
         sep_step
         sep_step
         sep_step
         have hlc : (mlRowE x.N x.Y x.R a b).length + (mlRowE x.N x.Y x.R a b).length =
-            (edgeCells (mlRowE x.N x.Y x.R a b)).length := by rw [length_edgeCells]; omega
-        rw [hlc, set_two_zeros _ _ _ _ (by omega), hnext, edgeCells_append_pair]
+            (edgeCells (mlRowE x.N x.Y x.R a b)).length := by rw [length_edgeCells]; wr_omega
+        rw [hlc, set_two_zeros _ _ _ _ (by wr_omega), hnext, edgeCells_append_pair]
         sep_run
         all_goals rw [List.length_append, List.length_singleton,
           show L - 2 * (mlRowE x.N x.Y x.R a b).length - 2 =
-            L - 2 * ((mlRowE x.N x.Y x.R a b).length + 1) by omega]
+            L - 2 * ((mlRowE x.N x.Y x.R a b).length + 1) by wr_omega]
       · have hT : ¬ mlTest x.N x.Y x.R a b = true := by
           intro h; rw [ite_eq_left_of_eq_true _ _ (eq_true h)] at hcond_1; exact hcond_1 rfl
         have hnext : mlRowE x.N x.Y x.R a (b + 1) = mlRowE x.N x.Y x.R a b := by
@@ -278,7 +278,7 @@ theorem mlLeafRow_meets {w : ℕ} {p : Program} {f tp : ℕ} (hp : p.procs[f]? =
         rw [hnext]
         sep_run
     · have hnext : mlRowE x.N x.Y x.R a (b + 1) = mlRowE x.N x.Y x.R a b := by
-        rw [mlRowE_succ, ite_eq_right (fun h => absurd h.1 (by omega))]; simp
+        rw [mlRowE_succ, ite_eq_right (fun h => absurd h.1 (by wr_omega))]; simp
       rw [hnext]
       sep_run
   · sep_step
@@ -326,7 +326,7 @@ theorem mlLeafG_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = s
   sep_enter x with hL hF hge hw1
   unfold mlLeafGCost
   have h2 : List.replicate x.L 0 = [0, 0] ++ List.replicate (x.L - 2) 0 := by
-    obtain ⟨L', hL'⟩ : ∃ L', x.L = 2 + L' := ⟨x.L - 2, by omega⟩
+    obtain ⟨L', hL'⟩ : ∃ L', x.L = 2 + L' := ⟨x.L - 2, by wr_omega⟩
     rw [hL', List.replicate_add, Nat.add_sub_cancel_left]; rfl
   sep_apply (show Assn.list ge (List.replicate x.L 0) = Assn.list ge [0, 0] *
       Assn.list (ge + 2) (edgeCells (mlEdgesTo x.N x.Y x.R x.Y.length 0) ++
@@ -342,16 +342,16 @@ theorem mlLeafG_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = s
   · have hle := length_mlEdgesTo_le x.N x.Y x.R x.Y.length a
     have hrow := length_mlRowE_le x.N x.Y x.R a x.Y.length
     have hmul : (a + 1) * x.Y.length ≤ x.Y.length * x.Y.length :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have hexp : (a + 1) * x.Y.length = a * x.Y.length + x.Y.length := by ring
     have hc : (x.Y.length * (30 * x.Y.length + 150) + 60) * (x.Y.length - a) =
         (x.Y.length * (30 * x.Y.length + 150) + 60) * (x.Y.length - (a + 1)) +
           (x.Y.length * (30 * x.Y.length + 150) + 60) := by
-      rw [show x.Y.length - a = x.Y.length - (a + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.Y.length - a = x.Y.length - (a + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     have hcl : (edgeCells (mlEdgesTo x.N x.Y x.R x.Y.length a)).length =
         (mlEdgesTo x.N x.Y x.R x.Y.length a).length +
           (mlEdgesTo x.N x.Y x.R x.Y.length a).length := by
-      rw [length_edgeCells]; omega
+      rw [length_edgeCells]; wr_omega
     sep_apply (Assn.list_append (ge + 2) (edgeCells (mlEdgesTo x.N x.Y x.R x.Y.length a))
       (List.replicate (x.L - 2 - 2 * (mlEdgesTo x.N x.Y x.R x.Y.length a).length) 0))
     rw [hcl]
@@ -368,8 +368,8 @@ theorem mlLeafG_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = s
           show x.L - 2 - 2 * (mlEdgesTo x.N x.Y x.R x.Y.length a).length -
               2 * (mlRowE x.N x.Y x.R a x.Y.length).length =
             x.L - 2 - 2 * ((mlEdgesTo x.N x.Y x.R x.Y.length a).length +
-              (mlRowE x.N x.Y x.R a x.Y.length).length) by omega])
-      | (rw [mlEdgesTo_succ, List.length_append]; omega)
+              (mlRowE x.N x.Y x.R a x.Y.length).length) by wr_omega])
+      | (rw [mlEdgesTo_succ, List.length_append]; wr_omega)
   · sep_step
     sep_step
     simp only [List.set_cons_zero, List.set_cons_succ]
@@ -380,7 +380,7 @@ theorem mlLeafG_meets {w : ℕ} {p : Program} {f lr : ℕ} (hp : p.procs[f]? = s
           List.replicate (x.L - (2 + 2 * (mlLeafGraph x.N x.Y x.R).m)) 0) by
       rw [show x.L - (2 + 2 * (mlLeafGraph x.N x.Y x.R).m) =
         x.L - 2 - 2 * (mlEdgesTo x.N x.Y x.R x.Y.length x.Y.length).length by
-          simp only [mlLeafGraph, Graph.m]; omega]
+          simp only [mlLeafGraph, Graph.m]; wr_omega]
       exact (Assn.list_append ge [x.Y.length,
         (mlEdgesTo x.N x.Y x.R x.Y.length x.Y.length).length] _).symm)
     sep_step

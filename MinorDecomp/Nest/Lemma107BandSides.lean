@@ -142,7 +142,7 @@ theorem le_top {n : ℕ} (i : Fin (3 * n + 2)) : i ≤ top n := by
   rw [Fin.le_def]
   show i.1 ≤ 3 * n + 1
   have := i.2
-  omega
+  wr_omega
 
 /-! ## Two sides -/
 
@@ -411,16 +411,16 @@ theorem port_flag {v : ℕ} (hv : v ∈ B.ports) : ∃ z, B.M.SameFace B.fOpen z
   bs_flag_of_appearsAround B.ports_app hv
 
 /-- The opening nodes are in the first closed inside. -/
-theorem ports_insideV {v : ℕ} (hv : v ∈ B.ports) : v ∈ B.insideV ⟨0, by omega⟩ := by
+theorem ports_insideV {v : ℕ} (hv : v ∈ B.ports) : v ∈ B.insideV ⟨0, by wr_omega⟩ := by
   obtain ⟨z, hz, hl⟩ := B.port_flag hv
   exact Or.inl ⟨z, bs_symm (bs_of_sameFace hz), hl⟩
 
 /-- The opening nodes are on no level cycle. -/
 theorem ports_off_D {v : ℕ} (hv : v ∈ B.ports) (i : Fin (3 * n + 2)) : v ∉ (B.D i).verts := by
   rcases Nat.eq_zero_or_pos i.1 with h0 | hpos
-  · have : i = ⟨0, by omega⟩ := Fin.ext h0
+  · have : i = ⟨0, by wr_omega⟩ := Fin.ext h0
     exact this ▸ B.ports_off v hv
-  · exact B.insideV_off (i := ⟨0, by omega⟩) (Fin.mk_lt_mk.mpr hpos) (B.ports_insideV hv)
+  · exact B.insideV_off (i := ⟨0, by wr_omega⟩) (Fin.mk_lt_mk.mpr hpos) (B.ports_insideV hv)
 
 /-- The opening nodes are nodes of the map. -/
 theorem ports_node {v : ℕ} (hv : v ∈ B.ports) : B.M.IsNode v :=

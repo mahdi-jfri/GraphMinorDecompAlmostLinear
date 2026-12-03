@@ -40,13 +40,13 @@ lemma wcEmitCost_le {G : Graph} (hG : G.IsValid) (wl : List ℕ) :
         rw [wcEdgeCost, wcEdgeRowsCost, wcEdgeE, length_wcRowsE]; ring
       rw [List.map_cons, List.sum_cons, List.flatMap_cons, List.length_append,
         List.length_cons, hc]
-      nlinarith
+      wr_nlinarith
   unfold wcEmitCost
   rw [wcEdges_eq]
   have := key G.edges fun e he => hG e he
   have hm : G.m = G.edges.length := rfl
   rw [hm]
-  omega
+  wr_omega
 
 /-- The cost of `wcCut` is `O((N + 1) · (N + m' + m + n + 1))`, with `N` copies and `m'` edges
 in the blow-up. -/
@@ -61,7 +61,7 @@ theorem wcCutCost_le (x : WcCutArg) (out : List ℕ) (hG : x.G.IsValid) :
   generalize wcOff (wcW wl) G.n = N at *
   generalize (wcEdges G (wcW wl)).length = m' at *
   generalize wcEmitCost G wl = c at *
-  split_ifs <;> nlinarith
+  split_ifs <;> wr_nlinarith
 
 /-! ## The module -/
 

@@ -45,7 +45,7 @@ theorem lcSideMaskDet_of_scan {M : Map} {C : List (Fin M.F)} {f : Fin M.F} {side
     side = lcSideMaskDet M C f := by
   apply List.ext_getElem (by simp [lcSideMaskDet, hL])
   intro i h1 h2
-  have hi : i < M.F := by omega
+  have hi : i < M.F := by wr_omega
   have hg := List.getD_eq_getElem side 0 h1
   simp only [lcSideMaskDet, List.getElem_ofFn]
   split_ifs with h
@@ -72,7 +72,7 @@ private theorem markListMask_snoc {N : ℕ} (A : List ℕ) (v : ℕ) :
     split_ifs <;> simp_all
   · simp only [markListMask, List.getElem_map, List.getElem_range, List.mem_append,
       List.mem_singleton]
-    have : i ≠ v := by simp [markListMask] at hv; omega
+    have : i ≠ v := by simp [markListMask] at hv; wr_omega
     simp [this]
 
 /-- Writing `1` at each entry of `ls` in a zero list gives the mask of `ls`. -/
@@ -136,7 +136,7 @@ public theorem lcFlagLabels_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcFlagLabelsSpec w).withCost fun x _ => lcFlagLabelsCost x.2.2.length) := by
   sep_enter ⟨M, cap, C⟩ with hcap hpL hpC hpO hw
   dsimp only [lcFlagLabelsCost]
-  set L := C.map fun z => M.labN z.1 - 1 with hL
+  wr_set L := C.map fun z => M.labN z.1 - 1 with hL
   have hLl : L.length = C.length := by simp [L]
   let g : ℕ → ℕ := fun i => L.getD i 0
   sep_apply (show Assn.free pOut C.length = Assn.list pOut (glueTabPref C.length 0 g) by
@@ -146,7 +146,7 @@ public theorem lcFlagLabels_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pLb (tab cap M.labN), Assn.list pC (C.map Fin.val),
       Assn.list pOut (glueTabPref C.length i g)]⟩)
     with ⟨z0, c0⟩
-  · have hi : i < C.length := by omega
+  · have hi : i < C.length := by wr_omega
     have hzF : C[i].1 < M.F := C[i].2
     sep_step
     have hz' : z = C[i].1 := by rw [hz, List.getElem_map]
@@ -155,7 +155,7 @@ public theorem lcFlagLabels_meets {w : ℕ} {p : Program} {fn : ℕ}
     have hc' : c = M.labN C[i].1 := by rw [hc, surf_getElem_tab]
     subst hc'
     have hset := glueTabPref_set_of g hi (v := M.labN C[i].1 - 1)
-      (by show _ = L.getD i 0; rw [List.getD_eq_getElem _ _ (by omega)]; simp [L])
+      (by show _ = L.getD i 0; rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [L])
     sep_step
   · rw [glueTabPref_self, show C.length = L.length from hLl.symm, glue_tab_getD]
     sep_run
@@ -216,7 +216,7 @@ public theorem lcDirCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcDirCycleSpec w).withCost fun x _ => lcDirCycleCost x.2.1.length) := by
   sep_enter ⟨M, C, rev⟩ with hp0 hp2 hpC hpO hw
   dsimp only [lcDirCycleCost]
-  set L := (if rev = 0 then C else M.reverseCycle C).map Fin.val with hL
+  wr_set L := (if rev = 0 then C else M.reverseCycle C).map Fin.val with hL
   have hLl : L.length = C.length := by
     simp only [L, List.length_map]; split_ifs <;> simp [Map.reverseCycle]
   have hl0 : (mapT0Table M).length = M.F := mapT0Table_length M
@@ -230,14 +230,14 @@ public theorem lcDirCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pT0 (mapT0Table M), Assn.list pT2 (mapT2Table M), Assn.list pC (C.map Fin.val),
       Assn.list pOut (glueTabPref C.length i g)]⟩)
     with ⟨z0, j0, a0, b0⟩
-  · have hi : i < C.length := by omega
-    have hri : C.length - 1 - i < C.length := by omega
+  · have hi : i < C.length := by wr_omega
+    have hri : C.length - 1 - i < C.length := by wr_omega
     sep_step
     · sep_step
       have hz' : z = C[i].1 := by rw [hz, List.getElem_map]
       subst hz'
       have hset := glueTabPref_set_of g hi (v := C[i].1)
-        (by show _ = L.getD i 0; rw [List.getD_eq_getElem _ _ (by omega)]; simp [L, hcond])
+        (by show _ = L.getD i 0; rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [L, hcond])
       sep_step
     · sep_step
       sep_step
@@ -253,7 +253,7 @@ public theorem lcDirCycle_meets {w : ℕ} {p : Program} {fn : ℕ}
       have hset := glueTabPref_set_of g hi (v := (M.t2 (M.t0 (C[C.length - 1 - i]'hri))).1)
         (by
           show _ = L.getD i 0
-          rw [List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]
           simp [L, hcond, Map.reverseCycle, List.getElem_reverse])
       sep_step
   · rw [glueTabPref_self, show C.length = L.length from hLl.symm, glue_tab_getD]
@@ -369,7 +369,7 @@ public theorem lcOrientAlign_meets {w : ℕ} {p : Program}
   have hCd : (if rev = 0 then C else M.toMap.reverseCycle C) = lcOrientDir M C Ω x0 xL yF := by
     rw [hrev, hi1, hi2]
     unfold lcOrientDir
-    split_ifs <;> first | rfl | (exfalso; omega)
+    split_ifs <;> first | rfl | (exfalso; wr_omega)
   have hCdL : (lcOrientDir M C Ω x0 xL yF).length = C.length := by
     unfold lcOrientDir; split_ifs <;> simp [Map.reverseCycle]
   sep_step from (⟨M.toMap, C, rev⟩ : Σ M : Map, List (Fin M.F) × ℕ)
@@ -384,6 +384,6 @@ public theorem lcOrientAlign_meets {w : ℕ} {p : Program}
   sep_run
   simp only [cropFindIdxCost, cropRotateCopyCost, lcDirCycleCost, alignCycleBySideCost,
     lcFlagLabelsCost, hrl, hCdL, hGL]
-  omega
+  wr_omega
 
 end MinorDecomp

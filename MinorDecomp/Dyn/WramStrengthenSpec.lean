@@ -173,7 +173,7 @@ theorem dynStrengthenSpec_mono {ws : ℕ} {prog : Program} {f : ℕ} {C : ℕ �
       rw [← Nat.add_mul, Nat.add_sub_cancel' hK]
     have hN : K' * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) ≤
         K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) + (K' - K) * d.credits := by
-      omega
+      wr_omega
     exact_mod_cast hN
 
 end StrengthenDriverDef

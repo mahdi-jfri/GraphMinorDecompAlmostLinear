@@ -76,8 +76,8 @@ theorem lcChordTabDet_getD (cells : List Cell) (Ws : ℕ → List ℕ) {k t : �
     (hk : k < cells.length) (ht : t < 10) :
     (lcChordTabDet cells Ws).getD (10 * k + t) 0 = lcChordWord cells[k] (Ws k) t := by
   unfold lcChordTabDet
-  rw [List.getD_eq_getElem _ _ (by simp; omega), surf_getElem_tab,
-    show (10 * k + t) / 10 = k by omega, show (10 * k + t) % 10 = t by omega,
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), surf_getElem_tab,
+    show (10 * k + t) / 10 = k by wr_omega, show (10 * k + t) % 10 = t by wr_omega,
     List.getD_eq_getElem _ _ hk]
 
 /-- The flags of a square table, one row for each entry of `l`. -/
@@ -96,9 +96,9 @@ theorem glue_flatMap_square_getD {α : Type*} (L l : List α) (f : α → α →
     | succ i =>
       simp only [List.length_cons, Nat.add_lt_add_iff_right] at hi
       simp only [List.flatMap_cons]
-      rw [List.getD_append_right _ _ _ _ (by simp; nlinarith),
+      rw [List.getD_append_right _ _ _ _ (by simp; wr_nlinarith),
         show (i + 1) * l.length + j - (l.map fun b => f a b).length = i * l.length + j by
-          simp; rw [Nat.succ_mul]; omega,
+          simp; rw [Nat.succ_mul]; wr_omega,
         ih hi]
       rfl
 
@@ -116,7 +116,7 @@ theorem glue_chordWords_getD {S : Society} {R : Rendition} (T : TracedMap S R)
 private theorem idx3_cases {i j : ℕ} (hi : i < 3) (hj : j < 3) (hij : i ≠ j)
     (h02 : ¬(i = 0 ∧ j = 2)) :
     (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) ∨ (i = 1 ∧ j = 2) ∨ (i = 2 ∧ j = 1) ∨ (i = 2 ∧ j = 0) := by
-  omega
+  wr_omega
 
 /-- **The chord table gives the chords.** Let `Ws k` be the chord flags of cell `k` of a traced
 map `T`. For a cell other than the centre with at most three terminals, `chordLookup10` on the chord
@@ -126,7 +126,7 @@ theorem lcChordTabDet_lookup {S : Society} {R : Rendition} (T : TracedMap S R)
     (c : Fin R.cells.length) (hc : c.1 ≠ R.center) (h3 : R.cells[c].ports.length ≤ 3)
     {a b : ℕ} (ha : a ∈ R.cells[c].ports) (hb : b ∈ R.cells[c].ports) (hab : a ≠ b) :
     chordLookup10 (lcChordTabDet R.cells Ws) c.1 a b = ((T.cellData c hc).chord a b).1 := by
-  set ps := R.cells[c].ports with hps
+  wr_set ps := R.cells[c].ports with hps
   have hck : c.1 < R.cells.length := c.2
   have hw : ∀ t, t < 10 → (lcChordTabDet R.cells Ws).getD (10 * c.1 + t) 0 =
       lcChordWord R.cells[c] (T.chordWords c) t := fun t ht => by
@@ -139,10 +139,10 @@ theorem lcChordTabDet_lookup {S : Society} {R : Rendition} (T : TracedMap S R)
   have hij : i ≠ j := fun h => hab (by subst h; rfl)
   have hp : ∀ t (ht : t < ps.length), ps.getD t 0 = ps[t] := fun t ht => List.getD_eq_getElem _ _ ht
   unfold chordLookup10
-  simp only [hw 1 (by omega), hw 2 (by omega), hw 3 (by omega), hw 4 (by omega), hw 5 (by omega),
-    hw 6 (by omega), hw 7 (by omega), hw 8 (by omega), hw 9 (by omega)]
+  simp only [hw 1 (by wr_omega), hw 2 (by wr_omega), hw 3 (by wr_omega), hw 4 (by wr_omega), hw 5 (by wr_omega),
+    hw 6 (by wr_omega), hw 7 (by wr_omega), hw 8 (by wr_omega), hw 9 (by wr_omega)]
   simp only [lcChordWord, ← hps]
-  have hm : ps.length - (ps.length - 3) = ps.length := by omega
+  have hm : ps.length - (ps.length - 3) = ps.length := by wr_omega
   rw [hm]
   -- Each test that holds names two terminals with the values of `a` and `b`.
   have key : ∀ i' j' (hi' : i' < ps.length) (hj' : j' < ps.length) (n : ℕ),
@@ -150,20 +150,20 @@ theorem lcChordTabDet_lookup {S : Society} {R : Rendition} (T : TracedMap S R)
         (T.chordWords c).getD n 0 = ((T.cellData c hc).chord ps[i] ps[j]).1 := by
     intro i' j' hi' hj' n hn e1 e2
     rw [← hn, hW i' j' hi' hj', e1, e2]
-  have e01 := key 0 1 (by omega) (by omega) 1 (by omega)
-  have e10 := key 1 0 (by omega) (by omega) ps.length (by omega)
-  rcases (show ps.length = 2 ∨ ps.length = 3 by omega) with h2 | h2
-  · rcases (show (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) by omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-    · rw [hp 0 (by omega), hp 1 (by omega), ite_eq_left ⟨rfl, rfl⟩]; exact e01 rfl rfl
-    · rw [hp 0 (by omega), hp 1 (by omega)]
+  have e01 := key 0 1 (by wr_omega) (by wr_omega) 1 (by wr_omega)
+  have e10 := key 1 0 (by wr_omega) (by wr_omega) ps.length (by wr_omega)
+  rcases (show ps.length = 2 ∨ ps.length = 3 by wr_omega) with h2 | h2
+  · rcases (show (i = 0 ∧ j = 1) ∨ (i = 1 ∧ j = 0) by wr_omega) with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
+    · rw [hp 0 (by wr_omega), hp 1 (by wr_omega), ite_eq_left ⟨rfl, rfl⟩]; exact e01 rfl rfl
+    · rw [hp 0 (by wr_omega), hp 1 (by wr_omega)]
       by_cases t1 : ps[1] = ps[0] ∧ ps[0] = ps[1]
       · rw [ite_eq_left t1]; exact e01 t1.1 t1.2
       · rw [ite_eq_right t1, ite_eq_left ⟨rfl, rfl⟩]; exact e10 rfl rfl
-  · have e12 := key 1 2 (by omega) (by omega) (ps.length + 2) (by omega)
-    have e21 := key 2 1 (by omega) (by omega) (2 * ps.length + 1) (by omega)
-    have e20 := key 2 0 (by omega) (by omega) (2 * ps.length) (by omega)
-    have e02 := key 0 2 (by omega) (by omega) 2 (by omega)
-    rw [hp 0 (by omega), hp 1 (by omega), hp 2 (by omega)]
+  · have e12 := key 1 2 (by wr_omega) (by wr_omega) (ps.length + 2) (by wr_omega)
+    have e21 := key 2 1 (by wr_omega) (by wr_omega) (2 * ps.length + 1) (by wr_omega)
+    have e20 := key 2 0 (by wr_omega) (by wr_omega) (2 * ps.length) (by wr_omega)
+    have e02 := key 0 2 (by wr_omega) (by wr_omega) 2 (by wr_omega)
+    rw [hp 0 (by wr_omega), hp 1 (by wr_omega), hp 2 (by wr_omega)]
     split_ifs with t1 t2 t3 t4 t5
     · exact e01 t1.1 t1.2
     · exact e10 t2.1 t2.2
@@ -191,7 +191,7 @@ theorem cellPortCode_sub_one (c : Cell) (j : ℕ) : cellPortCode c j - 1 = c.por
   rw [cellPortCode_eq]
   split_ifs with h
   · rfl
-  · rw [List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by wr_omega)]
 
 @[expose] public section
 
@@ -311,7 +311,7 @@ public theorem lcCylChordTab_meets {w : ℕ} {p : Program} {fn readOr0 : ℕ}
   rcases x with ⟨ls, base, cells⟩
   dsimp only at *
   dsimp only [lcCylChordTabCost]
-  set nc := cells.length with hnc
+  wr_set nc := cells.length with hnc
   let f : ℕ → ℕ := fun z =>
     lcChordWord (cells.getD (z / 10) emptyCell) (ls.getD (base + z / 10) []) (z % 10)
   sep_apply (show Assn.free pOut (10 * nc) = Assn.list pOut (glueTabPref (10 * nc) 0 f) by
@@ -327,10 +327,10 @@ public theorem lcCylChordTab_meets {w : ℕ} {p : Program} {fn readOr0 : ℕ}
       Assn.list pC2 (cells.map fun c => cellPortCode c 2),
       Assn.list pOut (glueTabPref (10 * nc) (10 * k) f)]⟩)
     with ⟨st0, en0, len0, np0, m0, o0, c0, x0⟩
-  · have hk : k < nc := by omega
-    have hbk : base + k < ls.length := by omega
-    have hS0 := encParts_getD_start ls (i := base + k) (by omega)
-    have hE0 := encParts_getD_start ls (i := base + k + 1) (by omega)
+  · have hk : k < nc := by wr_omega
+    have hbk : base + k < ls.length := by wr_omega
+    have hS0 := encParts_getD_start ls (i := base + k) (by wr_omega)
+    have hE0 := encParts_getD_start ls (i := base + k + 1) (by wr_omega)
     have hsucc := partStart_succ ls hbk
     have hdt := encParts_drop_take ls hbk
     have hle := partStart_add_le ls hbk
@@ -344,7 +344,7 @@ public theorem lcCylChordTab_meets {w : ℕ} {p : Program} {fn readOr0 : ℕ}
       rw [hen, ← List.getD_eq_getElem _ 0]; exact hE0
     subst hen'
     sep_step
-    have hlen' : len = (ls.getD (base + k) []).length := by rw [hlen, hsucc]; omega
+    have hlen' : len = (ls.getD (base + k) []).length := by rw [hlen, hsucc]; wr_omega
     subst hlen'
     sep_step
     rw [List.getElem_map] at hnp
@@ -353,39 +353,39 @@ public theorem lcCylChordTab_meets {w : ℕ} {p : Program} {fn readOr0 : ℕ}
       fun t ht => by
         show lcChordWord (cells.getD ((10 * k + t) / 10) emptyCell)
           (ls.getD (base + (10 * k + t) / 10) []) ((10 * k + t) % 10) = _
-        rw [show (10 * k + t) / 10 = k by omega, show (10 * k + t) % 10 = t by omega,
+        rw [show (10 * k + t) / 10 = k by wr_omega, show (10 * k + t) % 10 = t by wr_omega,
           List.getD_eq_getElem _ _ hk]
     sep_step
     have hs0 : (glueTabPref (10 * nc) (10 * k) f).set (10 * k) (cells[k].ports.length) =
         glueTabPref (10 * nc) (10 * k + 1) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 0 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 0 (by wr_omega)).symm
     have hs1 : (glueTabPref (10 * nc) (10 * k + 1) f).set (10 * k + 1) (cells[k].ports.getD 0 0) =
         glueTabPref (10 * nc) (10 * k + 2) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 1 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 1 (by wr_omega)).symm
     have hs2 : (glueTabPref (10 * nc) (10 * k + 2) f).set (10 * k + 2) (cells[k].ports.getD 1 0) =
         glueTabPref (10 * nc) (10 * k + 3) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 2 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 2 (by wr_omega)).symm
     have hs3 : (glueTabPref (10 * nc) (10 * k + 3) f).set (10 * k + 3) (cells[k].ports.getD 2 0) =
         glueTabPref (10 * nc) (10 * k + 4) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 3 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 3 (by wr_omega)).symm
     have hs4 : (glueTabPref (10 * nc) (10 * k + 4) f).set (10 * k + 4) ((ls.getD (base + k) []).getD 1 0) =
         glueTabPref (10 * nc) (10 * k + 5) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 4 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 4 (by wr_omega)).symm
     have hs5 : (glueTabPref (10 * nc) (10 * k + 5) f).set (10 * k + 5) ((ls.getD (base + k) []).getD m 0) =
         glueTabPref (10 * nc) (10 * k + 6) f :=
-      glueTabPref_set_to f (by omega) (by omega) (by rw [hm]; exact (hf 5 (by omega)).symm)
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (by rw [hm]; exact (hf 5 (by wr_omega)).symm)
     have hs6 : (glueTabPref (10 * nc) (10 * k + 6) f).set (10 * k + 6) ((ls.getD (base + k) []).getD (m + 2) 0) =
         glueTabPref (10 * nc) (10 * k + 7) f :=
-      glueTabPref_set_to f (by omega) (by omega) (by rw [hm]; exact (hf 6 (by omega)).symm)
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (by rw [hm]; exact (hf 6 (by wr_omega)).symm)
     have hs7 : (glueTabPref (10 * nc) (10 * k + 7) f).set (10 * k + 7) ((ls.getD (base + k) []).getD (2 * m + 1) 0) =
         glueTabPref (10 * nc) (10 * k + 8) f :=
-      glueTabPref_set_to f (by omega) (by omega) (by rw [hm]; exact (hf 7 (by omega)).symm)
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (by rw [hm]; exact (hf 7 (by wr_omega)).symm)
     have hs8 : (glueTabPref (10 * nc) (10 * k + 8) f).set (10 * k + 8) ((ls.getD (base + k) []).getD (2 * m) 0) =
         glueTabPref (10 * nc) (10 * k + 9) f :=
-      glueTabPref_set_to f (by omega) (by omega) (by rw [hm]; exact (hf 8 (by omega)).symm)
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (by rw [hm]; exact (hf 8 (by wr_omega)).symm)
     have hs9 : (glueTabPref (10 * nc) (10 * k + 9) f).set (10 * k + 9) ((ls.getD (base + k) []).getD 2 0) =
         glueTabPref (10 * nc) (10 * (k + 1)) f :=
-      glueTabPref_set_to f (by omega) (by omega) (hf 9 (by omega)).symm
+      glueTabPref_set_to f (by wr_omega) (by wr_omega) (hf 9 (by wr_omega)).symm
     sep_step
     sep_step
     rw [hs0]
@@ -519,12 +519,12 @@ public theorem lcSelectShrunk_meets {w : ℕ} {p : Program} {fn : ℕ}
   let g : ℕ → ℕ := fun i =>
     if (ls.getD 8 []).getD i 0 = 1 then (ls.getD 7 []).getD i 0 else (ls.getD 6 []).getD i 0
   have hencL := encParts_length ls
-  have h6 := encParts_getD_start ls (i := 6) (by omega)
-  have h7 := encParts_getD_start ls (i := 7) (by omega)
-  have h8 := encParts_getD_start ls (i := 8) (by omega)
-  have hl6 := partStart_add_le ls (i := 6) (by omega)
-  have hl7 := partStart_add_le ls (i := 7) (by omega)
-  have hl8 := partStart_add_le ls (i := 8) (by omega)
+  have h6 := encParts_getD_start ls (i := 6) (by wr_omega)
+  have h7 := encParts_getD_start ls (i := 7) (by wr_omega)
+  have h8 := encParts_getD_start ls (i := 8) (by wr_omega)
+  have hl6 := partStart_add_le ls (i := 6) (by wr_omega)
+  have hl7 := partStart_add_le ls (i := 7) (by wr_omega)
+  have hl8 := partStart_add_le ls (i := 8) (by wr_omega)
   sep_apply (show Assn.free pOut n = Assn.list pOut (glueTabPref n 0 g) by
     rw [glueTabPref_zero]; rfl)
   sep_step
@@ -541,24 +541,24 @@ public theorem lcSelectShrunk_meets {w : ℕ} {p : Program} {fn : ℕ}
      i ≤ n, 30 * (n - i) + 2,
      [Assn.list pCyl (encParts ls), Assn.list pOut (glueTabPref n i g)]⟩)
     with ⟨c0, v0⟩
-  · have hi : i < n := by omega
+  · have hi : i < n := by wr_omega
     have rd : ∀ (t : ℕ) (ht : 6 ≤ t ∧ t ≤ 8) (h : partStart ls t + i < (encParts ls).length),
         (encParts ls)[partStart ls t + i] = (ls.getD t []).getD i 0 := fun t ht h => by
-      rw [← List.getD_eq_getElem _ 0 h, encParts_getD_part ls (by omega)
-        (by rcases (show t = 6 ∨ t = 7 ∨ t = 8 by omega) with rfl | rfl | rfl <;> omega)]
+      rw [← List.getD_eq_getElem _ 0 h, encParts_getD_part ls (by wr_omega)
+        (by rcases (show t = 6 ∨ t = 7 ∨ t = 8 by wr_omega) with rfl | rfl | rfl <;> wr_omega)]
     sep_step
-    rw [rd 8 (by omega)] at hc
+    rw [rd 8 (by wr_omega)] at hc
     subst hc
     have hl := glueTabPref_length g hi.le
     sep_step
     · sep_step
-      rw [rd 7 (by omega)] at hv
+      rw [rd 7 (by wr_omega)] at hv
       subst hv
       have hset := glueTabPref_set_of g hi (v := (ls.getD 7 []).getD i 0)
         (by show _ = ite _ _ _; rw [ite_eq_left hcond])
       sep_step
     · sep_step
-      rw [rd 6 (by omega)] at hv
+      rw [rd 6 (by wr_omega)] at hv
       subst hv
       have hset := glueTabPref_set_of g hi (v := (ls.getD 6 []).getD i 0)
         (by show _ = ite _ _ _; rw [ite_eq_right hcond])

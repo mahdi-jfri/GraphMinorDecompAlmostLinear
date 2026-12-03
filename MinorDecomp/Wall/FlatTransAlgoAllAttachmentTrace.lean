@@ -35,8 +35,8 @@ theorem flatAllAttachmentsPrefix_rep {slots cols : ℕ}
   induction j with
   | zero => exact hrep
   | succ j ih =>
-    have hjs : j < slots := by omega
-    exact flatAttachmentPrefix_rep_union (ih (by omega)) hjs (hrows j hjs) le_rfl
+    have hjs : j < slots := by wr_omega
+    exact flatAttachmentPrefix_rep_union (ih (by wr_omega)) hjs (hrows j hjs) le_rfl
 
 /-- Recorded attachments name terminals in the corresponding component boundary. -/
 theorem flatAllAttachmentTrace_mem {labels blocked : List ℕ} {rows : ℕ → List ℕ}
@@ -59,7 +59,7 @@ theorem flatAllAttachmentTrace_complete {labels blocked : List ℕ} {rows : ℕ 
     (hblocked : blocked.getD (labels.getD v 0 - 1) 0 = 0) :
     (c, labels.getD v 0 - 1, v) ∈ flatAllAttachmentTrace labels blocked rows j := by
   induction j with
-  | zero => omega
+  | zero => wr_omega
   | succ j ih =>
     apply Finset.mem_union.mpr
     by_cases heq : c = j
@@ -70,7 +70,7 @@ theorem flatAllAttachmentTrace_complete {labels blocked : List ℕ} {rows : ℕ 
       simpa only [hg] using flatAttachmentTrace_complete (labels := labels) (blocked := blocked)
         (neighbors := rows j) (comp := j) hi
         (by simpa only [hg] using hlabel) (by simpa only [hg] using hblocked)
-    · exact Or.inl (ih (by omega))
+    · exact Or.inl (ih (by wr_omega))
 
 /-- The trace contains exactly the available terminals of the scanned rows. -/
 theorem flatAllAttachmentTrace_mem_iff {labels blocked : List ℕ} {rows : ℕ → List ℕ}
@@ -80,8 +80,8 @@ theorem flatAllAttachmentTrace_mem_iff {labels blocked : List ℕ} {rows : ℕ �
   constructor
   · exact flatAllAttachmentTrace_mem
   · rintro ⟨hc, hv, hl, hb⟩
-    have hn : labels.getD v 0 ≠ 0 := by omega
-    have hk : labels.getD v 0 - 1 = k := by omega
+    have hn : labels.getD v 0 ≠ 0 := by wr_omega
+    have hk : labels.getD v 0 - 1 = k := by wr_omega
     have h := flatAllAttachmentTrace_complete hc hv hn (by rw [hk]; exact hb)
     simpa only [hk] using h
 

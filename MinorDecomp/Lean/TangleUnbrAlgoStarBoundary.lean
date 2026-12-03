@@ -70,6 +70,11 @@ theorem connChipStarBoundary_meets {w : ℕ} {prog : Program} {f boundaryP : ℕ
     S.toHGraph.edgeVerts_singleton e
   have hwork : edgeSetWork S.toHGraph [e] = (S.toHGraph.inc e).card + 2 := by
     simp [edgeSetWork]
+  -- single-edge incidence sums fit in the output buffers
+  have hvSum : (List.map (fun e => (S.toHGraph.inc e).card) [e]).sum ≤ vOut.length := by
+    simpa using hv
+  have hbSum : (List.map (fun e => (S.toHGraph.inc e).card) [e]).sum ≤ bdOut.length := by
+    simpa using hb
   sep_step
   sep_step from (L,S,[e],vOut,bdOut)
   simp only [List.toFinset_cons,List.toFinset_nil,Finset.insert_empty,HGraph.edgeVerts_singleton] at *

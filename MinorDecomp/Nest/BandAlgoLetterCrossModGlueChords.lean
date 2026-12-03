@@ -119,20 +119,20 @@ private theorem lcSetSlice_meets_40 {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (st : ℕ) =>
     ⟨[arrPtr, off, len, maskPtr, mask0.length, val, i, st], i ≤ len, 31 * (len - i) + 5,
      [Assn.list arrPtr arr, Assn.list maskPtr (acc i)]⟩) with x0
-  · have hi : i < len := by omega
+  · have hi : i < len := by wr_omega
     have haccL : (acc i).length = mask0.length := lcSetFold_length _ _ _
     have hstep : acc (i + 1) =
-        if arr[off + i]'(by omega) < mask0.length then (acc i).set (arr[off + i]'(by omega)) val
+        if arr[off + i]'(by wr_omega) < mask0.length then (acc i).set (arr[off + i]'(by wr_omega)) val
         else acc i := by
-      simp only [acc, List.take_succ_eq_append_getElem (by simp; omega : i < (arr.drop off).length),
+      simp only [acc, List.take_succ_eq_append_getElem (by simp; wr_omega : i < (arr.drop off).length),
         lcSetFold, List.foldl_append, List.foldl_cons, List.foldl_nil, List.getElem_drop]
       rw [show (List.foldl (fun a v => if v < a.length then a.set v val else a) mask0
           (List.take i (List.drop off arr))).length = mask0.length from haccL]
     sep_step
     sep_step
-    · rw [hstep, ite_eq_left (by omega)]
+    · rw [hstep, ite_eq_left (by wr_omega)]
       sep_run
-    · rw [hstep, ite_eq_right (by omega)]
+    · rw [hstep, ite_eq_right (by wr_omega)]
       sep_run
   · sep_run
 
@@ -140,7 +140,7 @@ private theorem bc_peelMapSide_labN_meets {w : ℕ} {p : Program} {idx : String 
     (hw2 : 2 < 2 ^ w) (hBC : bandCropMod.Placed p idx) :
     Meets w p (idx "bc.peelMapSide") ((peelMapSideLabNSpec w).withCost fun s _ =>
       peelMapSideCost s.M.F s.C.length) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hScan := peelMapScan_meets
     (hBC.get (n := "bc.peelMapScan") (by simp [bandCropMod]; rfl))
     (markCycleFlags_meets hw2 (hBC.get (n := "bc.markCycleFlags") (by simp [bandCropMod]; rfl)))
@@ -211,7 +211,7 @@ theorem lcGlueChordsMod_buildChordPieces_meets {w : ℕ} {p : Program} {idx : St
     (hBR : bandRectMod.Placed p idx) :
     Meets w p (idx "lcBuildChordPieces") ((lcBuildChordPiecesSpec w).withCost fun x _ =>
       lcBuildChordPiecesCost x.1) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hfi := cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl))
   have hrc := cropRotateCopy_meets hw1
     (hBC.get (n := "bc.rotateCopy") (by simp [bandCropMod]; rfl))

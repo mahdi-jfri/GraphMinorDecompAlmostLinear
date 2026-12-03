@@ -27,10 +27,10 @@ public theorem l131Phase3SphPEAlloc_meets280 {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131Phase3SphPEAlloc) :
     Meets w p f ((l131Phase3SphPEAllocSpec w).withCost fun _ _ => 280) := by
   sep_enter ⟨lenE, lenW, nC, mG, pBuf, pPtrs⟩ with hpB hpP
-  set nC1 := nC + 1
+  wr_set nC1 := nC + 1
   have hsp : l131Phase3SphPESpace lenE lenW nC mG =
       4 + lenE + lenW + nC + nC + mG + 3 + nC1 + nC + mG + mG := by
-    dsimp only [l131Phase3SphPESpace, nC1]; omega
+    dsimp only [l131Phase3SphPESpace, nC1]; wr_omega
   rw [hsp] at hpB
   sep_apply (show Assn.free pPtrs 12 =
       Assn.list pPtrs (List.replicate 4 0) * Assn.list (pPtrs + 4) (List.replicate 4 0) *

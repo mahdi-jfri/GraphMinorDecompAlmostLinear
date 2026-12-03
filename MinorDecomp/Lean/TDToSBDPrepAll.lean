@@ -80,9 +80,9 @@ theorem tdsPrep_meets {w : ℕ} {p : Program}
       100 * (x.1.N + x.1.D.k) + 40)) :
     Meets w p f ((tdsPrepSpec w).withCost fun x _ => 190 * x.1.N + 370 * x.1.D.k + 500) := by
   sep_enter ⟨X, attL, oneL⟩ with hatt hone hN3 hw hhd hnx
-  have hw1 : 1 < 2 ^ w := by omega
-  have hwN : X.N < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hwN : X.N < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step from (X, attL, oneL)
   sep_step from X
   sep_step from X

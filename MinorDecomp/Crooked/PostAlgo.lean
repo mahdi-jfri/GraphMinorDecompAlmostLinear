@@ -22,10 +22,10 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Wram
 
 theorem cp_block_merge {a b k : ℕ} (hab : a ≤ b) :
     Assn.block a (b - a) * Assn.block b k = Assn.block a (b + k - a) := by
-  have hb : b = a + (b - a) := by omega
+  have hb : b = a + (b - a) := by wr_omega
   conv_lhs => rhs; rw [hb]
   rw [← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 theorem cp_tank_free_merge_gc {a b k1 k2 r : ℕ} (hab : a + k1 = b) :
     Assn.free b (k2 + r) * Assn.tank a (k1 + 0) ≤ Assn.free a r * Assn.gc := by
@@ -36,7 +36,7 @@ theorem cp_tank_free_merge_gc {a b k1 k2 r : ℕ} (hab : a + k1 = b) :
     _ ≤ (Assn.free a r * Assn.gc) * Assn.gc := by
         apply Assn.mul_le_mul_of_le _ le_rfl
         rw [Nat.add_zero, ← hab, ← cp_free_split,
-          show k1 + (k2 + r) = r + (k1 + k2) by omega, cp_free_split]
+          show k1 + (k2 + r) = r + (k1 + k2) by wr_omega, cp_free_split]
         exact Assn.mul_le_mul_of_le le_rfl (cp_free_le_gc (a + r) (k1 + k2))
     _ = Assn.free a r * Assn.gc := by rw [mul_assoc, Assn.gc_mul_gc]
 
@@ -64,23 +64,23 @@ private theorem cp_merge_post_blocks {pEnd gN txLen0 segsLen u sLen q : ℕ}
   have hsegs : Assn.block segsPtr0 (6 * segsLen) *
       Assn.block (segsPtr0 + 6 * segsLen) (6 * (txLen0 - segsLen)) =
       Assn.block segsPtr0 (6 * txLen0) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have h0 : Assn.block pEnd gN = Assn.block pEnd (segsPtr0 - pEnd) := by
-    congr 1; dsimp only [segsPtr0]; omega
+    congr 1; dsimp only [segsPtr0]; wr_omega
   rw [h0, mul_assoc (Assn.block pEnd (segsPtr0 - pEnd)), hsegs,
-    cp_block_merge (by dsimp only [segsPtr0]; omega),
+    cp_block_merge (by dsimp only [segsPtr0]; wr_omega),
     show segsPtr0 + 6 * txLen0 = slicesPtr0 from rfl,
-    cp_block_merge (by dsimp only [slicesPtr0, segsPtr0]; omega),
-    show slicesPtr0 + 2 * u = pairsPtr0 by dsimp only [pairsPtr0]; omega,
-    cp_block_merge (by dsimp only [pairsPtr0, slicesPtr0, segsPtr0]; omega),
-    show pairsPtr0 + 2 * u = ePtr0 by dsimp only [ePtr0]; omega,
-    cp_block_merge (by dsimp only [ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; omega),
-    show ePtr0 + 2 * u = capAtPtr0 by dsimp only [capAtPtr0]; omega,
-    cp_block_merge (by dsimp only [capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; omega),
+    cp_block_merge (by dsimp only [slicesPtr0, segsPtr0]; wr_omega),
+    show slicesPtr0 + 2 * u = pairsPtr0 by dsimp only [pairsPtr0]; wr_omega,
+    cp_block_merge (by dsimp only [pairsPtr0, slicesPtr0, segsPtr0]; wr_omega),
+    show pairsPtr0 + 2 * u = ePtr0 by dsimp only [ePtr0]; wr_omega,
+    cp_block_merge (by dsimp only [ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; wr_omega),
+    show ePtr0 + 2 * u = capAtPtr0 by dsimp only [capAtPtr0]; wr_omega,
+    cp_block_merge (by dsimp only [capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; wr_omega),
     show capAtPtr0 + sLen = out4Ptr0 from rfl,
-    cp_block_merge (by dsimp only [out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; omega),
+    cp_block_merge (by dsimp only [out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; wr_omega),
     show out4Ptr0 + 4 = chosenPtr0 from rfl,
-    cp_block_merge (by dsimp only [chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; omega)]
+    cp_block_merge (by dsimp only [chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; wr_omega)]
 
 structure CrookedPostInput where
   q : ℕ
@@ -186,32 +186,32 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
   have hgn_le : S.graph.n ≤ N := by simp [N, Society.size, Graph.size]
   have hgm_le : S.graph.m ≤ N := by simp [N, Society.size, Graph.size]
   have hs_len : S.encode.length = 2 + 2 * S.graph.m + 1 + S.sites.length := by
-    have := society_encode_length S; omega
-  have hgN_get : S.encode[0]'(by omega) = S.graph.n := society_encode_getElem_gN S
-  have hgM_get : S.encode[1]'(by omega) = S.graph.m := society_encode_getElem_gM S
-  have hn_get : S.encode[2 + 2 * S.graph.m]'(by omega) = S.sites.length := society_encode_getElem_sitesLen S
+    have := society_encode_length S; wr_omega
+  have hgN_get : S.encode[0]'(by wr_omega) = S.graph.n := society_encode_getElem_gN S
+  have hgM_get : S.encode[1]'(by wr_omega) = S.graph.m := society_encode_getElem_gM S
+  have hn_get : S.encode[2 + 2 * S.graph.m]'(by wr_omega) = S.sites.length := society_encode_getElem_sitesLen S
   have hpostSp_le : postSp ≤ cpPostSpace q N := by
-    dsimp only [postSp, outBud, txLen0, cpPostSpace, N, u] at htx_le ⊢; omega
-  have hw1 : 1 < 2 ^ w := by omega
+    dsimp only [postSp, outBud, txLen0, cpPostSpace, N, u] at htx_le ⊢; wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hsitePos' := hsitePos hw1
   have hextSeg' := hextSeg hw1
   have hcapLoop' := hcapLoop hw1
   have hvisLoop' := hvisLoop hw1
   have hfin' := hfin hw1
   have h2q_lt : q + q < 2 ^ w := by
-    have : 2 * u ≤ cpPostSpace q S.size := by unfold cpPostSpace; dsimp only [u]; omega
-    omega
+    have : 2 * u ≤ cpPostSpace q S.size := by unfold cpPostSpace; dsimp only [u]; wr_omega
+    wr_omega
   have h4q_lt : u + u < 2 ^ w := by
-    have : 4 * q ≤ cpPostSpace q S.size := by unfold cpPostSpace; dsimp only; omega
-    omega
+    have : 4 * q ≤ cpPostSpace q S.size := by unfold cpPostSpace; dsimp only; wr_omega
+    wr_omega
   obtain ⟨remTail, hremTail⟩ : ∃ x, cpPostSpace q N - postSp = x := ⟨_, rfl⟩
-  have hsp_post : cpPostSpace q N + r = postSp + (remTail + r) := by omega
+  have hsp_post : cpPostSpace q N + r = postSp + (remTail + r) := by wr_omega
   sep_apply (congrArg (Assn.free pEnd) hsp_post)
   sep_apply cp_free_split pEnd postSp (remTail + r)
   sep_apply (show Assn.free pEnd postSp = Assn.tank pEnd postSp * $ (-(postSp : ℤ)) by
     exact cp_free_eq_tank_debt pEnd postSp)
   have hcarve : postSp = S.graph.n + (6 * txLen0 + ((u + u) + ((u + u) + ((u + u) + (S.sites.length + (4 + (q + outBud))))))) := by
-    dsimp only [postSp]; omega
+    dsimp only [postSp]; wr_omega
   sep_apply (congrArg (Assn.tank pEnd) hcarve)
   sep_apply Assn.tank_take pEnd S.graph.n _
   sep_apply Assn.tank_take (pEnd + S.graph.n) (6 * txLen0) _
@@ -225,13 +225,13 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
       Assn.tank ptr k * $ (-(k : ℤ)) := fun ptr k => by
     rw [← Assn.free, cp_free_eq_tank_debt]
   have hpost_fit : pEnd + postSp + (remTail + r) < 2 ^ w := by
-    dsimp only [N] at hremTail hpostSp_le; omega
+    dsimp only [N] at hremTail hpostSp_le; wr_omega
   have hpost_fit' : pEnd + S.graph.n + 6 * txLen0 + (u + u) + (u + u) + (u + u) + S.sites.length + 4 + q + outBud + r < 2 ^ w := by
-    dsimp only [postSp] at hpost_fit; omega
-  have hgm_lt : S.graph.m < 2 ^ w := by omega
-  have hgn_lt : S.graph.n < 2 ^ w := by omega
-  have hu4 : 4 ≤ u := by dsimp only [u]; omega
-  have hrep_u_len : (List.replicate (u + u) 0).length = 2 * u := by simp; omega
+    dsimp only [postSp] at hpost_fit; wr_omega
+  have hgm_lt : S.graph.m < 2 ^ w := by wr_omega
+  have hgn_lt : S.graph.n < 2 ^ w := by wr_omega
+  have hu4 : 4 ≤ u := by dsimp only [u]; wr_omega
+  have hrep_u_len : (List.replicate (u + u) 0).length = 2 * u := by simp; wr_omega
   sep_step -- gN := mem[sPtr]
   sep_step -- gM := mem[sPtr + 1]
   have hgN_eq : gN = S.graph.n := hgN.trans hgN_get
@@ -239,10 +239,10 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
   subst hgN_eq; subst hgM_eq
   sep_step -- n := mem[sPtr + 2 + gM + gM]
   have hn_eq : n = S.sites.length := by
-    rw [hn]; convert hn_get using 2; omega
+    rw [hn]; convert hn_get using 2; wr_omega
   subst hn_eq
   sep_step -- u := q + q - 2
-  have hu_eq : u_1 = u := by dsimp only [u]; omega
+  have hu_eq : u_1 = u := by dsimp only [u]; wr_omega
   subst hu_eq
   sep_step -- m := u + u
   sep_apply (show Assn.list pEnd (List.replicate S.graph.n 0) =
@@ -271,11 +271,11 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
     simpa using hlist_to_tank segsPtr0 (6 * txLen0))
   sep_apply (show Assn.list slicesPtr0 (List.replicate (u + u) 0) =
       Assn.tank slicesPtr0 (2 * u) * $ (-(m : ℤ)) by
-    rw [show u + u = 2 * u by omega, show m = 2 * u by dsimp only [m, u]; omega]
+    rw [show u + u = 2 * u by wr_omega, show m = 2 * u by dsimp only [m, u]; wr_omega]
     exact hlist_to_tank slicesPtr0 (2 * u))
   sep_apply (show Assn.list pairsPtr0 (List.replicate (u + u) 0) =
       Assn.tank pairsPtr0 (2 * u) * $ (-(m : ℤ)) by
-    rw [show u + u = 2 * u by omega, show m = 2 * u by dsimp only [m, u]; omega]
+    rw [show u + u = 2 * u by wr_omega, show m = 2 * u by dsimp only [m, u]; wr_omega]
     exact hlist_to_tank pairsPtr0 (2 * u))
   sep_apply (show Assn.list capAtPtr0 (List.replicate S.sites.length 0) =
       Assn.tank capAtPtr0 S.sites.length * $ (-(S.sites.length : ℤ)) by
@@ -321,7 +321,7 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
   sep_apply cp_tank_free_merge_gc (a := outPtr0 + T.encode.length) (b := pEnd + postSp)
     (k1 := outBud - T.encode.length) (k2 := remTail) (r := r)
     (by dsimp only [outPtr0, chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0,
-          segsPtr0, postSp]; omega)
+          segsPtr0, postSp]; wr_omega)
   have hpostTime_le :
       buildSitePosCost S.graph.n S.sites.length +
       extractSegmentsCost S.sites.length txLen0 u +
@@ -330,25 +330,25 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
       finalizeTxCost q txLen0 ≤ cpPostTime q N := by
     dsimp only [cpPostTime, N, u] at htx_le ⊢
     have h1 : buildSitePosCost S.graph.n S.sites.length ≤ buildSitePosCost S.size S.size := by
-      unfold buildSitePosCost; omega
+      unfold buildSitePosCost; wr_omega
     have h2 : extractSegmentsCost S.sites.length txLen0 (2 * q - 2) ≤
         extractSegmentsCost S.size (cpMaxSegs q S.size) (2 * q - 2) := by
-      unfold extractSegmentsCost; dsimp only [txLen0]; omega
+      unfold extractSegmentsCost; dsimp only [txLen0]; wr_omega
     have h3 : cropCapsLoopCost S.sites.length segs0.length (2 * q - 2) ≤
         cropCapsLoopCost S.size (cpMaxSegs q S.size) (2 * q - 2) := by
       unfold cropCapsLoopCost
       have := Nat.mul_le_mul_right (cropCapStepCost (2 * q - 2) + 55)
-        (show segs0.length ≤ cpMaxSegs q S.size by dsimp only [txLen0] at hsegs0_le; omega)
-      omega
+        (show segs0.length ≤ cpMaxSegs q S.size by dsimp only [txLen0] at hsegs0_le; wr_omega)
+      wr_omega
     have h4 : cropVisitsLoopCost segs0.length (2 * q - 2) ≤
         cropVisitsLoopCost (cpMaxSegs q S.size) (2 * q - 2) := by
       unfold cropVisitsLoopCost
       have := Nat.mul_le_mul_right (cropVisitStepCost (2 * q - 2) + findTwoVisitsCost (2 * q - 2) + 50)
-        (show segs0.length ≤ cpMaxSegs q S.size by dsimp only [txLen0] at hsegs0_le; omega)
-      omega
+        (show segs0.length ≤ cpMaxSegs q S.size by dsimp only [txLen0] at hsegs0_le; wr_omega)
+      wr_omega
     have h5 : finalizeTxCost q txLen0 ≤ finalizeTxCost q (cpMaxSegs q S.size) := by
-      unfold finalizeTxCost emitFinalTxCost; dsimp only [txLen0]; omega
-    omega
+      unfold finalizeTxCost emitFinalTxCost; dsimp only [txLen0]; wr_omega
+    wr_omega
   have hcred_nat : postSp + S.graph.n + 6 * txLen0 + m + m + S.sites.length +
       buildSitePosCost S.graph.n S.sites.length +
       extractSegmentsCost S.sites.length txLen0 u +
@@ -357,7 +357,7 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
       finalizeTxCost q txLen0 + 250 ≤ crookedPathsPostCost q N := by
     dsimp only [crookedPathsPostCost, postSp, outBud, cpPostSpace, N, u, m]
       at hpostSp_le hpostTime_le htx_le ⊢
-    omega
+    wr_omega
   have hcast : (postSp : ℤ) + S.graph.n + 6 * txLen0 + m + m + S.sites.length +
       buildSitePosCost S.graph.n S.sites.length +
       extractSegmentsCost S.sites.length txLen0 u +
@@ -365,17 +365,17 @@ theorem crookedPathsPost_meets {w : ℕ} {p : Program}
       cropVisitsLoopCost segs0.length u +
       finalizeTxCost q txLen0 + 250 ≤ crookedPathsPostCost q N := by exact_mod_cast hcred_nat
   have hout_ge : pEnd ≤ outPtr0 := by
-    dsimp only [outPtr0, chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; omega
+    dsimp only [outPtr0, chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0]; wr_omega
   have hout_le : outPtr0 + T.encode.length ≤ pEnd + cpPostSpace q N := by
     dsimp only [outPtr0, chosenPtr0, out4Ptr0, capAtPtr0, ePtr0, pairsPtr0, slicesPtr0, segsPtr0, postSp]
       at hpostSp_le ⊢
-    omega
+    wr_omega
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outEnd - outPtr
   sep_apply (show (hp + 1 ↦ (outPtr0 + T.encode.length) - outPtr0) = (hp + 1 ↦ T.encode.length) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step -- return outEnd
   dsimp only [u, m, N, txLen0, outBud, postSp, segs0] at hcast ⊢
-  linarith
+  wr_linarith
 
 end MinorDecomp

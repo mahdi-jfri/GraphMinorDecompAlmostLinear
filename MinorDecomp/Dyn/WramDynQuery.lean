@@ -191,9 +191,9 @@ private lemma dynFlatRow_assn_split {p stride idx cap : ℕ} {xs : List ℕ}
     unfold flatRow
     rw [List.append_assoc, ← h1, ← List.drop_drop, List.take_append_drop, List.take_append_drop]
   have hlen_t : (xs.take (idx * stride)).length = idx * stride := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hlen_r : (flatRow xs stride idx).length = stride := by
-    unfold flatRow; rw [List.length_take, List.length_drop]; omega
+    unfold flatRow; rw [List.length_take, List.length_drop]; wr_omega
   conv_lhs => rw [hxs]
   rw [Assn.list_append, Assn.list_append, List.length_append, hlen_t, hlen_r, Nat.add_assoc]
 
@@ -253,7 +253,7 @@ private theorem dynQuery_extract_correct {numColors m M k : ℕ} {φ : MSO2Formu
     exact witExtractModel_eq_extractWitnessOf qRoot hwit_lt wit0 (acceptTableList A)
       hwit_getD hacc_getD
   have hW : (BoundariedTD.ofAnnotatedTD D).toRootedTD.WidthAtMost ℓ := fun w =>
-    le_trans (hv.width_le w) (by unfold ℓ dynEllAut; omega)
+    le_trans (hv.width_le w) (by unfold ℓ dynEllAut; wr_omega)
   have hrun := (hornerWitnessAutomaton ℓ numColors s.colorMask φ).run_isRun
     (hornerWitnessAutomaton_isSymmetric _ _ _ _)
     (BoundariedTD.ofAnnotatedTD D) (BG := BG) ⟨hv.isAnn, Finset.empty_subset _, rfl⟩ hv.isBin
@@ -282,14 +282,14 @@ private lemma dynQuery_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula num
     n < 2 ^ ws ∧
     Q + 16 < 2 ^ ws := by
   intro ell cap Q Swit
-  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by omega
+  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by wr_omega
   unfold dynOpsWsBound at hbound
   dsimp only at hbound
   have hcap_pos : 4 ≤ cap := dynCap_pos M k n
   have hn_lt_cap : n < cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    omega
+    wr_omega
   change cap + cap * (dynBagCap k * dynBagCap k) + cap * dynScl k + cap * Swit +
     3 * dynBagCap k + clAutWrapScrWords (leanSmallClosureC k) ell + witEvalScrWords ell +
     leanHeightLimitLin M k n + 2 * leanSmallClosureC k * (cap + 1) + n + 2 ^ numColors +
@@ -297,7 +297,7 @@ private lemma dynQuery_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula num
     2 ^ ws at hbound
   generalize 2 ^ numColors = p2 at hbound
   generalize 3 ^ dynBagCap k = p3 at hbound
-  refine ⟨by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
 
 end DynQueryHelpers
 
@@ -327,8 +327,8 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have htoList_len : d.h.toList.length = 36 := d.h.toList_length
   sep_words
   have hb_end : d.b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2
   -- Step through 7 header loads with only 2 live atoms and no heavy bounds in context
   sep_step -- n := mem[b]
@@ -357,15 +357,15 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         (witnessDTA (dynEllAut d.h.k) numColors φ).numStates,
         (witnessDTA (dynEllAut d.h.k) numColors φ).init.1,
         localColCount (dynEllAut d.h.k), 3 ^ (dynEllAut d.h.k + 1), 2 ^ numColors] : List ℕ).length = 8 := rfl
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 hwords_7 hwords_8
   -- Load `pCol := mem[pWitCtx + 5]` (`localColCount (dynEllAut d.h.k)`) from the 8-word header
   sep_step -- pCol := mem[pWitCtx + 5]
   -- Now unpack only the needed scalar parameters
   obtain ⟨hn, hk, _, _, _, _, hcap, _, _, _, _, hSwit, hQ, _⟩ := hvalid.params
-  set ℓ := dynEllAut k
-  set A := witnessDTA ℓ numColors φ
+  wr_set ℓ := dynEllAut k
+  wr_set A := witnessDTA ℓ numColors φ
   have hpCol_eq : pCol = localColCount ℓ := by
     have h5 : pCol = localColCount (dynEllAut d.h.k) := hpCol
     rw [h5, hk]
@@ -373,14 +373,14 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hQ_pos : 1 ≤ A.numStates := Nat.pos_of_ne_zero (Fin.pos A.init).ne'
   have hP_pos : 1 ≤ localColCount ℓ := dynLocalColCount_pos ℓ
   have hSwit_pos : 1 ≤ d.h.Swit := by
-    rw [hSwit]; unfold dynSwit; exact Nat.mul_pos hP_pos (by omega)
+    rw [hSwit]; unfold dynSwit; exact Nat.mul_pos hP_pos (by wr_omega)
   have hcap_pos : 4 ≤ d.h.cap := by rw [hcap]; exact dynCap_pos M k d.s.n
   have hwit_len : d.a.witState.length = d.h.cap * d.h.Swit := by
     rw [hSwit]; exact hvalid.witRep.wellSized.2.2.2.2.2.2.2.2.2.2.2
   have hpWitState_end : d.h.pWitState + d.h.cap * d.h.Swit ≤ 2 ^ ws := by
-    have hpos : 0 < d.a.witState.length := by rw [hwit_len]; exact Nat.mul_pos (by omega) hSwit_pos
+    have hpos : 0 < d.a.witState.length := by rw [hwit_len]; exact Nat.mul_pos (by wr_omega) hSwit_pos
     have := hpWitState_end_raw (List.ne_nil_of_length_pos hpos)
-    omega
+    wr_omega
   -- Root index and arithmetic bounds
   have hroot_eq : d.h.root = d.nid d.D.tree.root := hvalid.witRep.root_eq
   have hroot_lt : d.h.root < d.h.cap := by rw [hroot_eq]; exact hvalid.witRep.nid_lt d.D.tree.root
@@ -388,20 +388,20 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     Nat.mul_le_mul_right d.h.Swit hroot_lt
   have hP_lt_Swit : pCol < d.h.Swit := by
     rw [hpCol_eq, hSwit]; unfold dynSwit
-    have h2 : 2 ≤ 1 + A.numStates := by omega
+    have h2 : 2 ≤ 1 + A.numStates := by wr_omega
     calc localColCount ℓ = localColCount ℓ * 1 := (Nat.mul_one _).symm
-      _ < localColCount ℓ * (1 + A.numStates) := Nat.mul_lt_mul_of_pos_left (by omega) hP_pos
+      _ < localColCount ℓ * (1 + A.numStates) := Nat.mul_lt_mul_of_pos_left (by wr_omega) hP_pos
   have hoff_lt_ws : d.h.root * d.h.Swit < 2 ^ ws := by
     have h1 : d.h.root * d.h.Swit ≤ d.h.cap * d.h.Swit :=
       Nat.mul_le_mul_right d.h.Swit (le_of_lt hroot_lt)
     have h2 : d.h.cap * d.h.Swit < 2 ^ ws := by rw [hcap, hSwit]; exact hws_all.1
-    omega
+    wr_omega
   have hpRow_lt_ws : d.h.pWitState + d.h.root * d.h.Swit < 2 ^ ws := by
     have : d.h.root * d.h.Swit + d.h.Swit = (d.h.root + 1) * d.h.Swit := by ring
-    omega
+    wr_omega
   have hpRootWit_lt_ws : d.h.pWitState + d.h.root * d.h.Swit + pCol < 2 ^ ws := by
     have : d.h.root * d.h.Swit + d.h.Swit = (d.h.root + 1) * d.h.Swit := by ring
-    omega
+    wr_omega
   -- Pre-prove witness row and call preconditions before clearing heavy equalities
   -- Bind `qRoot`, `wit0`, `accL` as opaque free variables so `sep_apply`/`sep_step` never unfold them
   let BG : BoundariedGraph :=
@@ -435,12 +435,12 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
       (K1 + 120) * dynQueryCost M k numColors φ d.s.n := by
     unfold dynQueryCost
     rw [hacc_len]
-    have : 1 ≤ A.numStates + 1 := by omega
-    have h1 : 120 ≤ 120 * (A.numStates + 1) := Nat.le_mul_of_pos_right 120 (by omega)
+    have : 1 ≤ A.numStates + 1 := by wr_omega
+    have h1 : 120 ≤ 120 * (A.numStates + 1) := Nat.le_mul_of_pos_right 120 (by wr_omega)
     have h2 : (K1 + 120) * (A.numStates + 1) = K1 * (A.numStates + 1) + 120 * (A.numStates + 1) := by
       ring
     change K1 * (A.numStates + 1) + 120 ≤ (K1 + 120) * (A.numStates + 1)
-    omega
+    wr_omega
   obtain ⟨baseL, hbaseL_def⟩ : ∃ l : List ℕ,
       l = (hornerLocalCols ℓ).map fun π => (qRoot.base π).1 := ⟨_, rfl⟩
   obtain ⟨witTail, hwitTail_def⟩ : ∃ l : List ℕ,
@@ -491,7 +491,7 @@ theorem dynQuery_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   · have hZ := Nat.cast_le (α := ℤ).mpr hcost_nat
     dsimp only [Expr.size]
     push_cast at hZ ⊢
-    linarith only [hZ]
+    wr_linarith only [hZ]
 
 end DynQueryProof
 

@@ -78,8 +78,8 @@ lemma ls_out_split (h : ℕ) (S A rest : List ℕ) :
       (1 :: S.length :: S) ++ (A.length :: (A ++ rest)) := by simp [encList]
   rw [e1, Assn.list_append, Assn.list_cons (h + (1 :: S.length :: S).length) A.length (A ++ rest),
     Assn.list_append]
-  have e2 : h + (1 :: S.length :: S).length = h + 2 + S.length := by simp; omega
-  have e3 : h + 2 + S.length + 1 = h + 3 + S.length := by omega
+  have e2 : h + (1 :: S.length :: S).length = h + 2 + S.length := by simp; wr_omega
+  have e3 : h + 2 + S.length + 1 = h + 3 + S.length := by wr_omega
   rw [e2, e3]
   simp only [mul_assoc]
 

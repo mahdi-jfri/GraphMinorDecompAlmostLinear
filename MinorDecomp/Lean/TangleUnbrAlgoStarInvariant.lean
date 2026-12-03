@@ -54,10 +54,10 @@ theorem connChipStarArenaInv_initial {G : HGraph ℕ ℕ} {S : SBDState}
   · simpa using hedges
   · simp [connChipStarAdhSum]
   · simpa [connChipStarAdhSum] using htotal
-  · intro e he; omega
+  · intro e he; wr_omega
   · simpa [connChipStarAdhSum] using hadh
-  · intro e he; omega
-  · intro e he; omega
+  · intro e he; wr_omega
+  · intro e he; wr_omega
 
 /-- The postconditions of one actual installation advance the loop
 invariant. No property of the unprocessed source edges is assumed. -/
@@ -90,7 +90,7 @@ theorem connChipStarArenaInv_step {G : HGraph ℕ ℕ} {S : SBDState} {i startIn
     rw [hv.numEdges_eq,hedges',Finset.card_range]
   · change hg.incNext = _
     rw [hincN,hI.incNext,connChipStarAdhSum_succ,hlen]
-    omega
+    wr_omega
   · change hg.totalInc = _
     rw [htotal,hI.totalInc,connChipStarAdhSum_succ,hlen]
   · intro e he
@@ -99,10 +99,10 @@ theorem connChipStarArenaInv_step {G : HGraph ℕ ℕ} {S : SBDState} {i startIn
     · subst e
       simpa only [hI.edgeNext] using hinc.trans hbd
     · rw [hother e (by rw [hI.edgeNext]; exact hei)]
-      exact hI.inc e (by omega)
+      exact hI.inc e (by wr_omega)
   · change S.adhNext + len = _
     rw [hI.cursor,connChipStarAdhSum_succ,hlen]
-    omega
+    wr_omega
   · intro e he
     by_cases hei : e = i
     · subst e
@@ -118,9 +118,9 @@ theorem connChipStarArenaInv_step {G : HGraph ℕ ℕ} {S : SBDState} {i startIn
         rw [← hbd]
         ext v
         simp only [List.mem_toFinset,List.mem_map,Finset.mem_image]
-    · obtain ⟨old,hs,hsl,hm⟩ := hI.adhesion e (by omega)
+    · obtain ⟨old,hs,hsl,hm⟩ := hI.adhesion e (by wr_omega)
       have hp := connChipStarInstalled_preserves_adhesion
-        (hg := hg) (slots := slots) (len := len) (by rw [hI.edgeNext]; omega) hs hold
+        (hg := hg) (slots := slots) (len := len) (by rw [hI.edgeNext]; wr_omega) hs hold
       exact ⟨old,hp.1,hsl,hp.2 ▸ hm⟩
   · intro e he
     change (S.teAdhLen.set (S.hg.edgeNext+1) len).getD (e+1) 0 = _
@@ -129,8 +129,8 @@ theorem connChipStarArenaInv_step {G : HGraph ℕ ℕ} {S : SBDState} {i startIn
     · subst e
       rw [List.getD_eq_getElem?_getD,List.getElem?_set_self hroomL,Option.getD_some]
       exact hlen
-    · rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by omega),
+    · rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by wr_omega),
         ← List.getD_eq_getElem?_getD]
-      exact hI.adhesionLen e (by omega)
+      exact hI.adhesionLen e (by wr_omega)
 
 end MinorDecomp

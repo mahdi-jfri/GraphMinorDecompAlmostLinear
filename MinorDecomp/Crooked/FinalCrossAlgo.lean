@@ -149,45 +149,45 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
     Meets w p f ((finalizeCrossSpec w).withCost fun inp _ => finalizeCrossCost (2 * inp.q - 2)) := by
   sep_enter inp with hS hq hPs_len hPs_pe hchlen hbase_le hbase_get hinv hidx hi_len2 hother1
     hmiss1 hmiss2 hsegsfit hnfit hsegptr hslptr hprptr hchptr
-  set S := inp.S; set q := inp.q; set u := 2 * q - 2; set Ps := inp.Ps; set F := inp.F
-  set segs := inp.segs; set chainBase := inp.chainBase; set slices := inp.slices; set idx := inp.idx
-  set idxPairs := sliceIdxPairs segs slices
+  wr_set S := inp.S; wr_set q := inp.q; wr_set u := 2 * q - 2; wr_set Ps := inp.Ps; wr_set F := inp.F
+  wr_set segs := inp.segs; wr_set chainBase := inp.chainBase; wr_set slices := inp.slices; wr_set idx := inp.idx
+  wr_set idxPairs := sliceIdxPairs segs slices
   have hlen : slices.length = u := hinv.1
   have hidx_len : idxPairs.length = u := by simp [idxPairs, sliceIdxPairs, hlen, u]
-  have hidx_ge2 : 2 ≤ idxPairs.length := by rw [hidx_len]; dsimp only [u]; omega
-  have hi_len2' : (slices[idx]'(by omega)).2 = (slices[idx]'(by omega)).1 + 2 := by
-    rwa [List.getD_eq_getElem slices (0, 0) (by omega)] at hi_len2
-  have hother1' : ∀ k (hk : k < u), k ≠ idx → (slices[k]'(by omega)).2 = (slices[k]'(by omega)).1 + 1 := by
-    intro k hk hne; have := hother1 k hk hne; rwa [List.getD_eq_getElem slices (0, 0) (by omega)] at this
-  rw [List.getD_eq_getElem slices (0, 0) (by omega)] at hmiss1 hmiss2
-  rw [singleCropPairs_true_eq (by rw [show (sliceIdxPairs segs slices).length = u from hidx_len]; omega)] at hmiss1
-  rw [singleCropPairs_false_eq (by rw [show (sliceIdxPairs segs slices).length = u from hidx_len]; omega)] at hmiss2
+  have hidx_ge2 : 2 ≤ idxPairs.length := by rw [hidx_len]; dsimp only [u]; wr_omega
+  have hi_len2' : (slices[idx]'(by wr_omega)).2 = (slices[idx]'(by wr_omega)).1 + 2 := by
+    rwa [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hi_len2
+  have hother1' : ∀ k (hk : k < u), k ≠ idx → (slices[k]'(by wr_omega)).2 = (slices[k]'(by wr_omega)).1 + 1 := by
+    intro k hk hne; have := hother1 k hk hne; rwa [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at this
+  rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hmiss1 hmiss2
+  rw [singleCropPairs_true_eq (by rw [show (sliceIdxPairs segs slices).length = u from hidx_len]; wr_omega)] at hmiss1
+  rw [singleCropPairs_false_eq (by rw [show (sliceIdxPairs segs slices).length = u from hidx_len]; wr_omega)] at hmiss2
   have hfc := finalizeCross_chosen_valid hS hq F hPs_len hPs_pe hbase_le hbase_get hinv
     hidx hi_len2' hother1' hmiss1 hmiss2
-  set lo := (slices[idx]'(by omega)).1
-  set a := (idxPairs.getD idx (0, 0)).1
-  set b := (idxPairs.getD idx (0, 0)).2
-  set x := (segs.getD (lo + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos
+  wr_set lo := (slices[idx]'(by wr_omega)).1
+  wr_set a := (idxPairs.getD idx (0, 0)).1
+  wr_set b := (idxPairs.getD idx (0, 0)).2
+  wr_set x := (segs.getD (lo + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos
   have hlo1_lt : lo + 1 < segs.length := by
-    obtain ⟨pi, _, _, hphi, _⟩ := hinv.2.1 idx hidx; have := hbase_le pi; omega
+    obtain ⟨pi, _, _, hphi, _⟩ := hinv.2.1 idx hidx; have := hbase_le pi; wr_omega
   have hpr_fit : ∀ v ∈ pairEnds idxPairs, v < 2 ^ w :=
     fun v hv => lt_trans (hinv.2.2.2.2.1 v hv) hnfit
-  have ha_get : a = (idxPairs[idx]'(by omega)).1 := by
-    dsimp only [a]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]
-  have hb_get : b = (idxPairs[idx]'(by omega)).2 := by
-    dsimp only [b]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+  have ha_get : a = (idxPairs[idx]'(by wr_omega)).1 := by
+    dsimp only [a]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
+  have hb_get : b = (idxPairs[idx]'(by wr_omega)).2 := by
+    dsimp only [b]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
   have ha_fit : a < 2 ^ w := by
-    rw [ha_get]; exact hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
+    rw [ha_get]; exact hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
   have hb_fit : b < 2 ^ w := by
-    rw [hb_get]; exact hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
+    rw [hb_get]; exact hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
   have hx_fit : x < 2 ^ w := lt_trans hfc.1 hnfit
   have hflat_len : (flatSegRecs Ps segs).length = 6 * segs.length := flatSegRecs_length Ps segs
   have hpe_sl_len : (pairEnds slices).length = 2 * u := by rw [length_pairEnds, hlen]
   have hpe_pr_len : (pairEnds idxPairs).length = 2 * u := by rw [length_pairEnds, hidx_len]
-  have hget_lo : (pairEnds slices)[idx + idx]'(by omega) = lo := (pairEnds_getElem_pair (by omega)).1
-  have hget_ab := pairEnds_getElem_pair (ps := idxPairs) (k := idx) (by omega)
-  have hget_x : (flatSegRecs Ps segs)[6 * (lo + 1)]'(by omega) = x := by
-    have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := lo + 1) (r := 0) hlo1_lt (by omega)
+  have hget_lo : (pairEnds slices)[idx + idx]'(by wr_omega) = lo := (pairEnds_getElem_pair (by wr_omega)).1
+  have hget_ab := pairEnds_getElem_pair (ps := idxPairs) (k := idx) (by wr_omega)
+  have hget_x : (flatSegRecs Ps segs)[6 * (lo + 1)]'(by wr_omega) = x := by
+    have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := lo + 1) (r := 0) hlo1_lt (by wr_omega)
     simp only [Nat.add_zero, segRecWords, List.getElem_cons_zero] at h
     rw [h, ← List.getD_eq_getElem _ _ hlo1_lt]
   let predL (j : ℕ) : Bool :=
@@ -223,36 +223,36 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
     · sep_step -- skip
       have hpf : predL j = false := by simp [predL, hcond]
       simp [hfilt_step, hpf]
-    · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by omega)
-      have hc_fit : (idxPairs[j]'(by omega)).1 < 2 ^ w :=
-        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
-      have hd_fit : (idxPairs[j]'(by omega)).2 < 2 ^ w :=
-        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
-      have hpj_eq : predL j = crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2 := by
-        dsimp only [predL]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+    · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by wr_omega)
+      have hc_fit : (idxPairs[j]'(by wr_omega)).1 < 2 ^ w :=
+        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
+      have hd_fit : (idxPairs[j]'(by wr_omega)).2 < 2 ^ w :=
+        hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
+      have hpj_eq : predL j = crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2 := by
+        dsimp only [predL]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
         simp [hcond]
       sep_step -- c
       sep_step -- d
-      sep_step from (a, x, (idxPairs[j]'(by omega)).1, (idxPairs[j]'(by omega)).2)
+      sep_step from (a, x, (idxPairs[j]'(by wr_omega)).1, (idxPairs[j]'(by wr_omega)).2)
       sep_step -- if cr == 1
       · have hpt : predL j = true := by
-          rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+          rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
           · rw [h] at hcr; simp [hcr] at hcond_1
           · rfl
         sep_step -- cntL := cntL + 1
-        · unfold crossesPosWCost; push_cast; omega
+        · unfold crossesPosWCost; push_cast; wr_omega
         · simp [hfilt_step, hpt]
       · have hpf : predL j = false := by
-          rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+          rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
           · rfl
           · rw [h] at hcr; simp [hcr] at hcond_1
         sep_step -- skip
-        · unfold crossesPosWCost; push_cast; omega
+        · unfold crossesPosWCost; push_cast; wr_omega
         · simp [hfilt_step, hpf]
   · -- After counting `cntL`, branch on `cntL < q - 1`!
-    set leftList := (List.range u).filter predL
-    set rightList := (List.range u).filter predR
-    have hch_pos : 0 < inp.initChosen.length := by omega
+    wr_set leftList := (List.range u).filter predL
+    wr_set rightList := (List.range u).filter predR
+    have hch_pos : 0 < inp.initChosen.length := by wr_omega
     sep_step -- if cntL < q - 1
     · -- Right half wins (`leftList.length < q - 1`, so `q - 1 ≤ rightList.length`)
       have ⟨hRge, hRvalid⟩ := hfc.2.2 hcond
@@ -280,7 +280,7 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
       · have hfilt_step := list_filter_range_step predR j
         sep_step -- if cnt < q
         · have hlt_q1 : ((List.range j).filter predR).length < q - 1 := by
-            simp only [List.length_take] at hcond_1; omega
+            simp only [List.length_take] at hcond_1; wr_omega
           sep_step -- if j == idx
           · have hpf : predR j = false := by simp [predR, hcond_2]
             sep_apply (show Assn.list chosenPtr
@@ -291,51 +291,51 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                     fun t => (slices.getD t (0, 0)).1) ++ pad) by
               simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil])
             sep_step -- skip
-            all_goals (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-          · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by omega)
-            have hc_fit : (idxPairs[j]'(by omega)).1 < 2 ^ w :=
-              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
-            have hd_fit : (idxPairs[j]'(by omega)).2 < 2 ^ w :=
-              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
-            have hpj_eq : predR j = crossesPos x b (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2 := by
-              dsimp only [predR]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]; simp [hcond_2]
+            all_goals (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+          · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by wr_omega)
+            have hc_fit : (idxPairs[j]'(by wr_omega)).1 < 2 ^ w :=
+              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
+            have hd_fit : (idxPairs[j]'(by wr_omega)).2 < 2 ^ w :=
+              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
+            have hpj_eq : predR j = crossesPos x b (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2 := by
+              dsimp only [predR]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]; simp [hcond_2]
             sep_step -- c
             sep_step -- d
-            sep_step from (x, b, (idxPairs[j]'(by omega)).1, (idxPairs[j]'(by omega)).2)
+            sep_step from (x, b, (idxPairs[j]'(by wr_omega)).1, (idxPairs[j]'(by wr_omega)).2)
             sep_step -- if cr == 1
             · have hpt : predR j = true := by
-                rw [hpj_eq]; cases h : crossesPos x b (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+                rw [hpj_eq]; cases h : crossesPos x b (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
                 · rw [h] at hcr; simp [hcr] at hcond_3
                 · rfl
               have htake_step : (((List.range (j + 1)).filter predR).take (q - 1)) =
                   (((List.range j).filter predR).take (q - 1)) ++ [j] := by
                 simp only [hfilt_step, hpt, ↓reduceIte]
                 rw [List.take_append,
-                  List.take_of_length_le (by omega : ((List.range j).filter predR).length ≤ q - 1)]
-                congr 1; simp [show 1 ≤ q - 1 - ((List.range j).filter predR).length by omega]
-              have hpad_pos : 0 < pad.length := by omega
-              have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := j) (by omega)).1
+                  List.take_of_length_le (by wr_omega : ((List.range j).filter predR).length ≤ q - 1)]
+                congr 1; simp [show 1 ≤ q - 1 - ((List.range j).filter predR).length by wr_omega]
+              have hpad_pos : 0 < pad.length := by wr_omega
+              have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := j) (by wr_omega)).1
               sep_step -- g
               sep_step -- mem[chosenPtr + cnt] := g
               have hset_eq : (((lo + 1) :: (((List.range j).filter predR).take (q - 1)).map
                     fun t => (slices.getD t (0, 0)).1) ++ pad).set
                   (1 + (((List.range j).filter predR).take (q - 1)).length)
-                  ((pairEnds slices)[j + j]'(by omega)) =
+                  ((pairEnds slices)[j + j]'(by wr_omega)) =
                   ((lo + 1) :: (((List.range (j + 1)).filter predR).take (q - 1)).map
                     fun t => (slices.getD t (0, 0)).1) ++ pad.tail := by
                 have hlm : ((lo + 1) :: (((List.range j).filter predR).take (q - 1)).map
                       fun t => (slices.getD t (0, 0)).1).length =
                     1 + (((List.range j).filter predR).take (q - 1)).length := by
-                  rw [List.length_cons, List.length_map]; omega
+                  rw [List.length_cons, List.length_map]; wr_omega
                 rw [← hlm, list_set_append_pad hpad_pos, htake_step, List.map_append, List.map_singleton,
-                  hget_sl, List.getD_eq_getElem slices (0, 0) (by omega), List.cons_append]
+                  hget_sl, List.getD_eq_getElem slices (0, 0) (by wr_omega), List.cons_append]
               sep_apply (congrArg (Assn.list chosenPtr) hset_eq)
               sep_step -- cnt := cnt + 1
               all_goals first
-                | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try omega)
-                | (unfold crossesPosWCost; push_cast; omega)
+                | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try wr_omega)
+                | (unfold crossesPosWCost; push_cast; wr_omega)
             · have hpf : predR j = false := by
-                rw [hpj_eq]; cases h : crossesPos x b (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+                rw [hpj_eq]; cases h : crossesPos x b (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
                 · rfl
                 · rw [h] at hcr; simp [hcr] at hcond_3
               sep_apply (show Assn.list chosenPtr
@@ -347,10 +347,10 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                 simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil])
               sep_step -- skip
               all_goals first
-                | (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-                | (unfold crossesPosWCost; push_cast; omega)
+                | (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+                | (unfold crossesPosWCost; push_cast; wr_omega)
         · have hge : q - 1 ≤ ((List.range j).filter predR).length := by
-            simp only [List.length_take] at hcond_1; omega
+            simp only [List.length_take] at hcond_1; wr_omega
           have htake_same : (((List.range (j + 1)).filter predR).take (q - 1)) =
               (((List.range j).filter predR).take (q - 1)) := by
             rw [hfilt_step, List.take_append_of_le_length hge]
@@ -362,21 +362,21 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                   fun t => (slices.getD t (0, 0)).1) ++ pad) by
             rw [htake_same])
           sep_step -- skip
-          all_goals (rw [htake_same]; try omega)
+          all_goals (rw [htake_same]; try wr_omega)
       · have hpad_nil : pad = [] := by
           have h1 : 1 + (rightList.take (q - 1)).length + pad.length = q := by assumption
           have hRge' : q - 1 ≤ rightList.length := hRge
           have hlt_r := List.length_take (i := q - 1) (l := rightList)
-          exact List.eq_nil_of_length_eq_zero (by omega)
+          exact List.eq_nil_of_length_eq_zero (by wr_omega)
         subst hpad_nil
         sep_apply (show Assn.list chosenPtr (((lo + 1) :: (rightList.take (q - 1)).map
               fun t => (slices.getD t (0, 0)).1) ++ []) =
             Assn.list chosenPtr ((lo + 1) :: (rightList.take (q - 1)).map fun t => (slices.getD t (0, 0)).1) by
           simp)
         sep_step -- return 0
-      all_goals (simp [hchlen]; omega)
+      all_goals (simp [hchlen]; wr_omega)
     · -- Left half wins (`q - 1 ≤ leftList.length`)
-      have hLge : q - 1 ≤ leftList.length := by omega
+      have hLge : q - 1 ≤ leftList.length := by wr_omega
       have hLvalid := hfc.2.1 hLge
       sep_step -- mem[chosenPtr] := lo
       sep_run -- seq_assoc + cnt := 1
@@ -402,7 +402,7 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
       · have hfilt_step := list_filter_range_step predL j
         sep_step -- if cnt < q
         · have hlt_q1 : ((List.range j).filter predL).length < q - 1 := by
-            simp only [List.length_take] at hcond_1; omega
+            simp only [List.length_take] at hcond_1; wr_omega
           sep_step -- if j == idx
           · have hpf : predL j = false := by simp [predL, hcond_2]
             sep_apply (show Assn.list chosenPtr
@@ -413,51 +413,51 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                     fun t => (slices.getD t (0, 0)).1) ++ pad) by
               simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil])
             sep_step -- skip
-            all_goals (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-          · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by omega)
-            have hc_fit : (idxPairs[j]'(by omega)).1 < 2 ^ w :=
-              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
-            have hd_fit : (idxPairs[j]'(by omega)).2 < 2 ^ w :=
-              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
-            have hpj_eq : predL j = crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2 := by
-              dsimp only [predL]; rw [List.getD_eq_getElem idxPairs (0, 0) (by omega)]; simp [hcond_2]
+            all_goals (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+          · have hget_j := pairEnds_getElem_pair (ps := idxPairs) (k := j) (by wr_omega)
+            have hc_fit : (idxPairs[j]'(by wr_omega)).1 < 2 ^ w :=
+              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
+            have hd_fit : (idxPairs[j]'(by wr_omega)).2 < 2 ^ w :=
+              hpr_fit _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
+            have hpj_eq : predL j = crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2 := by
+              dsimp only [predL]; rw [List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]; simp [hcond_2]
             sep_step -- c
             sep_step -- d
-            sep_step from (a, x, (idxPairs[j]'(by omega)).1, (idxPairs[j]'(by omega)).2)
+            sep_step from (a, x, (idxPairs[j]'(by wr_omega)).1, (idxPairs[j]'(by wr_omega)).2)
             sep_step -- if cr == 1
             · have hpt : predL j = true := by
-                rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+                rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
                 · rw [h] at hcr; simp [hcr] at hcond_3
                 · rfl
               have htake_step : (((List.range (j + 1)).filter predL).take (q - 1)) =
                   (((List.range j).filter predL).take (q - 1)) ++ [j] := by
                 simp only [hfilt_step, hpt, ↓reduceIte]
                 rw [List.take_append,
-                  List.take_of_length_le (by omega : ((List.range j).filter predL).length ≤ q - 1)]
-                congr 1; simp [show 1 ≤ q - 1 - ((List.range j).filter predL).length by omega]
-              have hpad_pos : 0 < pad.length := by omega
-              have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := j) (by omega)).1
+                  List.take_of_length_le (by wr_omega : ((List.range j).filter predL).length ≤ q - 1)]
+                congr 1; simp [show 1 ≤ q - 1 - ((List.range j).filter predL).length by wr_omega]
+              have hpad_pos : 0 < pad.length := by wr_omega
+              have hget_sl := (pairEnds_getElem_pair (ps := slices) (k := j) (by wr_omega)).1
               sep_step -- g
               sep_step -- mem[chosenPtr + cnt] := g
               have hset_eq : ((lo :: (((List.range j).filter predL).take (q - 1)).map
                     fun t => (slices.getD t (0, 0)).1) ++ pad).set
                   (1 + (((List.range j).filter predL).take (q - 1)).length)
-                  ((pairEnds slices)[j + j]'(by omega)) =
+                  ((pairEnds slices)[j + j]'(by wr_omega)) =
                   (lo :: (((List.range (j + 1)).filter predL).take (q - 1)).map
                     fun t => (slices.getD t (0, 0)).1) ++ pad.tail := by
                 have hlm : (lo :: (((List.range j).filter predL).take (q - 1)).map
                       fun t => (slices.getD t (0, 0)).1).length =
                     1 + (((List.range j).filter predL).take (q - 1)).length := by
-                  rw [List.length_cons, List.length_map]; omega
+                  rw [List.length_cons, List.length_map]; wr_omega
                 rw [← hlm, list_set_append_pad hpad_pos, htake_step, List.map_append, List.map_singleton,
-                  hget_sl, List.getD_eq_getElem slices (0, 0) (by omega), List.cons_append]
+                  hget_sl, List.getD_eq_getElem slices (0, 0) (by wr_omega), List.cons_append]
               sep_apply (congrArg (Assn.list chosenPtr) hset_eq)
               sep_step -- cnt := cnt + 1
               all_goals first
-                | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try omega)
-                | (unfold crossesPosWCost; push_cast; omega)
+                | (simp only [htake_step, List.length_append, List.length_singleton, List.length_tail]; try wr_omega)
+                | (unfold crossesPosWCost; push_cast; wr_omega)
             · have hpf : predL j = false := by
-                rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by omega)).1 (idxPairs[j]'(by omega)).2
+                rw [hpj_eq]; cases h : crossesPos a x (idxPairs[j]'(by wr_omega)).1 (idxPairs[j]'(by wr_omega)).2
                 · rfl
                 · rw [h] at hcr; simp [hcr] at hcond_3
               sep_apply (show Assn.list chosenPtr
@@ -469,10 +469,10 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                 simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil])
               sep_step -- skip
               all_goals first
-                | (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try omega)
-                | (unfold crossesPosWCost; push_cast; omega)
+                | (simp only [hfilt_step, hpf, Bool.false_eq_true, ↓reduceIte, List.append_nil]; try wr_omega)
+                | (unfold crossesPosWCost; push_cast; wr_omega)
         · have hge : q - 1 ≤ ((List.range j).filter predL).length := by
-            simp only [List.length_take] at hcond_1; omega
+            simp only [List.length_take] at hcond_1; wr_omega
           have htake_same : (((List.range (j + 1)).filter predL).take (q - 1)) =
               (((List.range j).filter predL).take (q - 1)) := by
             rw [hfilt_step, List.take_append_of_le_length hge]
@@ -484,18 +484,18 @@ theorem finalizeCross_meets {w : ℕ} {p : Program} {f crossP : ℕ} (hw : 1 < 2
                   fun t => (slices.getD t (0, 0)).1) ++ pad) by
             rw [htake_same])
           sep_step -- skip
-          all_goals (rw [htake_same]; try omega)
+          all_goals (rw [htake_same]; try wr_omega)
       · have hpad_nil : pad = [] := by
           have h1 : 1 + (leftList.take (q - 1)).length + pad.length = q := by assumption
           have hlt_l := List.length_take (i := q - 1) (l := leftList)
-          exact List.eq_nil_of_length_eq_zero (by omega)
+          exact List.eq_nil_of_length_eq_zero (by wr_omega)
         subst hpad_nil
         sep_apply (show Assn.list chosenPtr ((lo :: (leftList.take (q - 1)).map
               fun t => (slices.getD t (0, 0)).1) ++ []) =
             Assn.list chosenPtr (lo :: (leftList.take (q - 1)).map fun t => (slices.getD t (0, 0)).1) by
           simp)
         sep_step -- return 0
-      all_goals (simp [hchlen]; omega)
-  · unfold finalizeCrossCost; simp only [Nat.sub_zero]; push_cast; omega
+      all_goals (simp [hchlen]; wr_omega)
+  · unfold finalizeCrossCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 end MinorDecomp

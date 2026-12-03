@@ -65,7 +65,7 @@ theorem checkBagLists_meets {w : ℕ} {p : Program} {f countP : ℕ}
     have hlen : ((bag :: rest).flatMap encList).length =
         1 + bag.length + (rest.flatMap encList).length := by
       simp [encList, Nat.add_comm, Nat.add_left_comm, Nat.add_assoc]
-    have ha' : a + 1 + bag.length < 2 ^ w := by omega
+    have ha' : a + 1 + bag.length < 2 ^ w := by wr_omega
     have hmark' : mark < 2 ^ w := by
       have h : mark ≤ mark + (bag :: rest).length := Nat.le_add_right _ _
       exact h.trans_lt hmark
@@ -96,8 +96,8 @@ theorem checkBagLists_meets {w : ℕ} {p : Program} {f countP : ℕ}
       have hmeas : rest.length < N := by simpa using hNlen
       have hRestMark : mark + 1 + rest.length < 2 ^ w := by
         simp only [List.length_cons] at hmark
-        omega
-      have hRestAddr : a + 1 + bag.length + (rest.flatMap encList).length < 2 ^ w := by omega
+        wr_omega
+      have hRestAddr : a + 1 + bag.length + (rest.flatMap encList).length < 2 ^ w := by wr_omega
       have hRestMem : m + next.length < 2 ^ w := by rwa [hcount']
       have hRestBudget : (bag ++ rest.flatMap encList).length = bag.length +
           (rest.flatMap encList).length := List.length_append
@@ -109,7 +109,7 @@ theorem checkBagLists_meets {w : ℕ} {p : Program} {f countP : ℕ}
       have hnext : next_1.length = tags.length := h_1.trans hcount'
       have hfit : ok < 2 ^ w := by
         rw [hok]
-        split <;> omega
+        split <;> wr_omega
       sep_apply (Assn.list_append (a + 1) bag (rest.flatMap encList)).symm
       sep_apply (Assn.list_cons a bag.length (bag ++ rest.flatMap encList)).symm
       sep_run

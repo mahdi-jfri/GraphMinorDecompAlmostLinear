@@ -74,7 +74,7 @@ lemma map_height (e : RefGraftTDIso D₁ D₂) (x : V₁) :
   suffices h : ∀ n : ℕ, ∀ u : V₁, D₁.tree.height u ≤ n → D₂.tree.height (e.equiv u) = D₁.tree.height u from
     h (D₁.tree.height x) x le_rfl
   intro n; induction n with
-  | zero => intro u hu; have := D₁.tree.one_le_height u; omega
+  | zero => intro u hu; have := D₁.tree.one_le_height u; wr_omega
   | succ n ih =>
     intro u hu
     by_cases hch : (D₁.tree.children u).Nonempty
@@ -85,7 +85,7 @@ lemma map_height (e : RefGraftTDIso D₁ D₂) (x : V₁) :
       congr 1
       refine Finset.sup_congr rfl fun c hc => ?_
       have hle : D₁.tree.height c ≤ n := by
-        have := Finset.le_sup (f := D₁.tree.height) hc; omega
+        have := Finset.le_sup (f := D₁.tree.height) hc; wr_omega
       exact ih c hle
     · rw [Finset.not_nonempty_iff_eq_empty] at hch
       have hch2 : D₂.tree.children (e.equiv u) = ∅ := by rw [e.map_children, hch]; simp
@@ -209,7 +209,7 @@ private lemma exists_child_anc_of_strict_rg {V : Type*} [Fintype V] [DecidableEq
       by_cases hpa : p = a
       · exact ⟨x, (T.mem_children_iff).mpr (hpa ▸ hpx), T.ancestor_refl x⟩
       · have hdp := T.depth_eq_succ_of_parent hpx
-        obtain ⟨c, hc, hcp⟩ := ih p (by omega) (T.ancestor_parent_of_ne hax hne' hpx) (Ne.symm hpa)
+        obtain ⟨c, hc, hcp⟩ := ih p (by wr_omega) (T.ancestor_parent_of_ne hax hne' hpx) (Ne.symm hpa)
         exact ⟨c, hc, T.ancestor_trans hcp (T.ancestor_of_parent hpx)⟩
 
 /-- Generalization of `rootedTDToBTree_props` allowing `D.bag v ⊆ g.rootBag` (instead of equality)
@@ -256,7 +256,7 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
         ∑ v ∈ D.tree.subtree u, match graft v with | none => 0 | some g => g.potential ℓ) from
     hsuf (D.tree.height u) u le_rfl
   intro n; induction n with
-  | zero => intro u hu; have := D.tree.one_le_height u; omega
+  | zero => intro u hu; have := D.tree.one_le_height u; wr_omega
   | succ n ih =>
     intro u hu
     have hbag_child : ∀ {c : V}, D.tree.parent c = some u →
@@ -264,7 +264,7 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
       intro c hpc x hxu hxc
       obtain ⟨w, hw, hxw⟩ := (D.mem_bags_iff).mp hxc
       have hnot : ¬ D.tree.Ancestor c u := fun h => by
-        have := D.tree.depth_le_of_ancestor h; have := D.tree.depth_eq_succ_of_parent hpc; omega
+        have := D.tree.depth_le_of_ancestor h; have := D.tree.depth_eq_succ_of_parent hpc; wr_omega
       exact D.mem_bag_of_ancestor_between hD hxw hxu ((D.tree.mem_subtree_iff).mp hw) hnot
     have hbag_graft : ∀ {c : V}, D.tree.parent c = some u →
         ∀ x, x ∈ D.bag u → ∀ v ∈ D.tree.subtree c, ∀ g, graft v = some g → x ∈ g.allVerts → x ∈ D.bag c := by
@@ -310,7 +310,7 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
         · rw [hdef', hsub_u, Finset.sum_singleton, Finset.sum_singleton, hgu, hdef']
           simp [BTree.potential, BTree.height]
     · by_cases h1 : ∃ c, D.tree.children u = {c}
-      · set c := h1.choose
+      · wr_set c := h1.choose
         have hc_eq : D.tree.children u = {c} := h1.choose_spec
         have hc_mem : c ∈ D.tree.children u := hc_eq ▸ Finset.mem_singleton_self c
         have hpc : D.tree.parent c = some u := (D.tree.mem_children_iff).mp hc_mem
@@ -333,13 +333,13 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
             · exact D.tree.ancestor_trans (D.tree.ancestor_of_parent hpc) hcv
         have hu_not_c : u ∉ D.tree.subtree c := fun hm => by
           have := D.tree.depth_le_of_ancestor ((D.tree.mem_subtree_iff).mp hm)
-          have := D.tree.depth_eq_succ_of_parent hpc; omega
+          have := D.tree.depth_eq_succ_of_parent hpc; wr_omega
         have hdef : rootedTDToBTree D hbin graft u =
             BTree.unary (D.bag u) (rootedTDToBTree D hbin graft c) := by
           conv_lhs => rw [rootedTDToBTree.eq_def]
           simp only [h0, h1, ↓reduceDIte]
           rfl
-        have ihc := ih c (by omega)
+        have ihc := ih c (by wr_omega)
         refine ⟨fun x => ?_, ?_, fun P h1' h2' => ?_, fun P hP => ?_, fun P hP => ?_, ?_, fun ℓ => ?_⟩
         · rw [hdef]; simp only [BTree.allVerts, Finset.mem_union, ihc.1, hsub_u, Finset.mem_insert, RootedTD.mem_bags_iff]
           constructor
@@ -372,19 +372,19 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
           · rw [hgu_none] at hg; cases hg
           · exact Or.inr (ihc.2.2.2.2.1 P ⟨v, hvc, g, hg, hPv⟩)
         · rw [hdef, hhu, hsub_u, Finset.sup_insert, hgu_none]
-          simp only [BTree.height, zero_le, sup_of_le_right]; have := ihc.2.2.2.2.2.1; omega
+          simp only [BTree.height, zero_le, sup_of_le_right]; have := ihc.2.2.2.2.2.1; wr_omega
         · rw [hdef, hsub_u, Finset.sum_insert hu_not_c, Finset.sum_insert hu_not_c, hgu_none, zero_add]
           simp only [BTree.potential, ihc.2.2.2.2.2.2 ℓ]
-          rw [hdef]; simp only [BTree.height]; omega
+          rw [hdef]; simp only [BTree.height]; wr_omega
       · have h2 : ∃ c₁ c₂, c₁ ≠ c₂ ∧ D.tree.children u = {c₁, c₂} := by
           have hc := hbin u
           rcases Nat.le_iff_lt_or_eq.mp hc with hlt | heq2
           · rcases Nat.le_iff_lt_or_eq.mp (Nat.lt_succ_iff.mp hlt) with hz | ho
-            · exact absurd (Finset.card_eq_zero.mp (by omega)) h0
+            · exact absurd (Finset.card_eq_zero.mp (by wr_omega)) h0
             · exact absurd (Finset.card_eq_one.mp ho) h1
           · exact Finset.card_eq_two.mp heq2
-        set c₁ := h2.choose
-        set c₂ := h2.choose_spec.choose
+        wr_set c₁ := h2.choose
+        wr_set c₂ := h2.choose_spec.choose
         have hcne : c₁ ≠ c₂ := h2.choose_spec.choose_spec.1
         have hceq : D.tree.children u = {c₁, c₂} := h2.choose_spec.choose_spec.2
         have hc1_mem : c₁ ∈ D.tree.children u := hceq ▸ Finset.mem_insert_self _ _
@@ -417,14 +417,14 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
             have hd1 := D.tree.depth_eq_succ_of_parent hpc1
             have hd2 := D.tree.depth_eq_succ_of_parent hpc2
             rcases D.tree.ancestor_total ha1 ha2 with h | h
-            · exact hcne (D.tree.eq_of_ancestor_of_depth_eq h (by omega))
-            · exact hcne (D.tree.eq_of_ancestor_of_depth_eq h (by omega)).symm
+            · exact hcne (D.tree.eq_of_ancestor_of_depth_eq h (by wr_omega))
+            · exact hcne (D.tree.eq_of_ancestor_of_depth_eq h (by wr_omega)).symm
         have hu_not_union : u ∉ D.tree.subtree c₁ ∪ D.tree.subtree c₂ := fun hm => by
           rcases Finset.mem_union.mp hm with h1' | h2'
           · have := D.tree.depth_le_of_ancestor ((D.tree.mem_subtree_iff).mp h1')
-            have := D.tree.depth_eq_succ_of_parent hpc1; omega
+            have := D.tree.depth_eq_succ_of_parent hpc1; wr_omega
           · have := D.tree.depth_le_of_ancestor ((D.tree.mem_subtree_iff).mp h2')
-            have := D.tree.depth_eq_succ_of_parent hpc2; omega
+            have := D.tree.depth_eq_succ_of_parent hpc2; wr_omega
         have hinter12 : ∀ x, x ∈ D.bags (D.tree.subtree c₁) → x ∈ D.bags (D.tree.subtree c₂) → x ∈ D.bag u := by
           intro x hx1 hx2
           obtain ⟨w₁, hw₁, hxw1⟩ := (D.mem_bags_iff).mp hx1
@@ -447,8 +447,8 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
         have hdef : rootedTDToBTree D hbin graft u =
             BTree.binary (D.bag u) (rootedTDToBTree D hbin graft c₁) (rootedTDToBTree D hbin graft c₂) := by
           rw [rootedTDToBTree.eq_def]; simp only [h0, h1, ↓reduceDIte]; rfl
-        have ih1 := ih c₁ (by omega)
-        have ih2 := ih c₂ (by omega)
+        have ih1 := ih c₁ (by wr_omega)
+        have ih2 := ih c₂ (by wr_omega)
         refine ⟨fun x => ?_, ?_, fun P h1' h2' => ?_, fun P hP => ?_, fun P hP => ?_, ?_, fun ℓ => ?_⟩
         · rw [hdef]; simp only [BTree.allVerts, Finset.mem_union, ih1.1, ih2.1, hsub_u, Finset.mem_insert, RootedTD.mem_bags_iff]
           constructor
@@ -514,7 +514,7 @@ theorem refGraft_rootedTDToBTree_props {V : Type*} [Fintype V] [DecidableEq V]
           have h1' := ih1.2.2.2.2.2.1; have h2' := ih2.2.2.2.2.2.1
           change 1 + max (rootedTDToBTree D hbin graft c₁).height (rootedTDToBTree D hbin graft c₂).height ≤
             1 + max (D.tree.height c₁) (D.tree.height c₂) + max _ _
-          omega
+          wr_omega
         · rw [hdef, hsub_u, Finset.sum_insert hu_not_union, Finset.sum_insert hu_not_union,
             Finset.sum_union hdisj_c, Finset.sum_union hdisj_c, hgu_none, zero_add]
           simp only [BTree.potential, ih1.2.2.2.2.2.2 ℓ, ih2.2.2.2.2.2.2 ℓ]
@@ -804,7 +804,7 @@ theorem refGraft_lemma_5_16_gen {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : Roo
         simpa [collInterface, hC_and.2, refGraftUnitIface] using huB
       have h510 := lemma_5_10 hD hbin hpref hne hmin hcol
       have h511 := (lemma_5_11 hD hpref hne hmin).1 C hC_and.1
-      set DC := compTD hD hpref hne hmin hcol
+      wr_set DC := compTD hD hpref hne hmin hcol
       have htU_eq : tU = rootedTDToBTree DC (compTree_isBinary hD hbin hpref hne hmin hcol) (fun _ => none) DC.tree.root := by
         simp [tU, refGraftUnitBTree, hC_and.1, DC]
       have hsub_root : DC.tree.subtree DC.tree.root = Finset.univ := by
@@ -828,8 +828,8 @@ theorem refGraft_lemma_5_16_gen {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : Roo
         refine hp.2.2.1 _ (fun t _ => ⟨?_, (h510.1.1 t).trans (hCB_eq.symm ▸ hCB_VG)⟩) (fun _ _ _ h => by cases h)
         have hdt := hWout t.1 (hnodes_not_pref t.1 t.2)
         by_cases htF : t.1 ∈ exploration G VG D Tpref X
-        · have hlt := (h511 t).1 htF; change (DC.bag t).card < (D.bag t.1).card at hlt; omega
-        · have heq := (h511 t).2.1 htF; change (DC.bag t).card = (D.bag t.1).card at heq; omega
+        · have hlt := (h511 t).1 htF; change (DC.bag t).card < (D.bag t.1).card at hlt; wr_omega
+        · have heq := (h511 t).2.1 htF; change (DC.bag t).card = (D.bag t.1).card at heq; wr_omega
       · rw [htU_eq]
         have hy_in : y ∈ C ∪ collInterface G VG D Tpref X C := by
           by_cases hyC : y ∈ C
@@ -895,8 +895,8 @@ theorem refGraft_lemma_5_16_gen {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : Roo
     have hu' := (hxs_mem u).mp hu
     have hlo := hw_lo u hu'
     cases u with
-    | unblocked C => have := D.tree.one_le_height (homeBag G VG D Tpref X C); dsimp only [refGraftUnitHeight, collHeight] at hlo; omega
-    | blocked b => have := D.tree.one_le_height b; dsimp only [refGraftUnitHeight] at hlo; omega)
+    | unblocked C => have := D.tree.one_le_height (homeBag G VG D Tpref X C); dsimp only [refGraftUnitHeight, collHeight] at hlo; wr_omega
+    | blocked b => have := D.tree.one_le_height b; dsimp only [refGraftUnitHeight] at hlo; wr_omega)
   have hT_nd : T.leaves.Nodup := hT_spec.1.nodup_iff.mpr hxs_nd
   have hT_mem : ∀ u, u ∈ T.leaves ↔ u ∈ 𝒰B := fun u => by rw [hT_spec.1.mem_iff]; exact hxs_mem u
   have hxs_perm_toList : xs.Perm 𝒰B.toList :=
@@ -967,7 +967,7 @@ theorem refGraft_lemma_5_16_gen {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : Roo
     have hlh := LTree.lheight_le_max_add_depthHeight _ T hM_le
     have hdh := hT_spec.2.2.1
     rw [hsum_xs w] at hdh
-    dsimp only [M, T] at hlh hdh ⊢; omega
+    dsimp only [M, T] at hlh hdh ⊢; wr_omega
   · -- Potential bound
     dsimp only [tB]
     rw [LTree.attachDirect_potential]
@@ -977,12 +977,12 @@ theorem refGraft_lemma_5_16_gen {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : Roo
       intro T' w₁ w₂; induction T' with
       | leaf a => intro h; exact ⟨h a (by simp [LTree.leaves]), le_rfl⟩
       | unary c ih =>
-        intro h; have hc := ih h; simp only [LTree.lheight, LTree.intSumLHeight]; omega
+        intro h; have hc := ih h; simp only [LTree.lheight, LTree.intSumLHeight]; wr_omega
       | binary l r ihl ihr =>
         intro h
         have hl := ihl (fun a ha => h a (by simp [LTree.leaves, ha]))
         have hr := ihr (fun a ha => h a (by simp [LTree.leaves, ha]))
-        simp only [LTree.lheight, LTree.intSumLHeight]; omega
+        simp only [LTree.lheight, LTree.intSumLHeight]; wr_omega
     have hmon := (hint_mono T (fun u => (refGraftUnitBTree hD hbin hpref hne hmin u).height) w
       (fun u hu => le_trans (hunit_props u ((hT_mem u).mp hu)).2.2.2.2.2.1 (hw_lo u ((hT_mem u).mp hu)))).2
     have h1 : gFun ℓ B.card * T.intSumLHeight (fun u => (refGraftUnitBTree hD hbin hpref hne hmin u).height) ≤
@@ -1003,23 +1003,23 @@ private lemma refGraft_height_le_card_V {V : Type*} [Fintype V] [DecidableEq V]
   suffices h : ∀ n : ℕ, ∀ u : V, D.tree.height u ≤ n → D.tree.height u ≤ (D.tree.subtree u).card from
     le_trans (h (D.tree.height t) t le_rfl) (Finset.card_le_univ _)
   intro n; induction n with
-  | zero => intro u hu; have := D.tree.one_le_height u; omega
+  | zero => intro u hu; have := D.tree.one_le_height u; wr_omega
   | succ n ih =>
     intro u hu
     by_cases hch : (D.tree.children u).Nonempty
     · rw [D.tree.height_eq_succ_sup_children hch] at hu ⊢
       obtain ⟨c', hc', hmax⟩ := Finset.exists_mem_eq_sup (D.tree.children u) hch D.tree.height
       rw [hmax]
-      have ihc := ih c' (by omega)
+      have ihc := ih c' (by wr_omega)
       have hpc' := (D.tree.mem_children_iff).mp hc'
       have hsub : D.tree.subtree c' ⊆ (D.tree.subtree u).erase u := fun z hz =>
         Finset.mem_erase.mpr ⟨fun hzu => by
           have := D.tree.depth_le_of_ancestor ((D.tree.mem_subtree_iff).mp (hzu ▸ hz))
-          have := D.tree.depth_eq_succ_of_parent hpc'; omega,
+          have := D.tree.depth_eq_succ_of_parent hpc'; wr_omega,
           (D.tree.mem_subtree_iff).mpr (D.tree.ancestor_trans (D.tree.ancestor_of_parent hpc') ((D.tree.mem_subtree_iff).mp hz))⟩
       have hc := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem (D.tree.self_mem_subtree u)] at hc
-      have hpos := Finset.card_pos.mpr ⟨u, D.tree.self_mem_subtree u⟩; omega
+      have hpos := Finset.card_pos.mpr ⟨u, D.tree.self_mem_subtree u⟩; wr_omega
     · rw [Finset.not_nonempty_iff_eq_empty] at hch
       rw [D.tree.height_leaf hch]; exact Finset.card_pos.mpr ⟨u, D.tree.self_mem_subtree u⟩
 
@@ -1056,13 +1056,13 @@ theorem refGraft_lemma_5_16_direct {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : 
         gFun ℓ (refGraftUnitBag G VG D Tpref X u t).card * D.tree.height t := by
   intro 𝒰B hxs_ne w T tB
   have hgen := refGraft_lemma_5_16_gen hD hbin hpref hne hWout hmin hB hBcard xs hxs_nd hxs_mem w
-    (fun _ _ => by dsimp only [w]; omega)
+    (fun _ _ => by dsimp only [w]; wr_omega)
   have hQ_bound : ∑ u ∈ 𝒰B, w u ≤ 2 * ∑ u ∈ 𝒰B, refGraftUnitHeight G VG D Tpref X u := by
     rw [Finset.mul_sum]
     exact Finset.sum_le_sum fun u _ => by
       cases u with
-      | unblocked C => have := D.tree.one_le_height (homeBag G VG D Tpref X C); dsimp only [w, refGraftUnitHeight, collHeight]; omega
-      | blocked b => have := D.tree.one_le_height b; dsimp only [w, refGraftUnitHeight]; omega
+      | unblocked C => have := D.tree.one_le_height (homeBag G VG D Tpref X C); dsimp only [w, refGraftUnitHeight, collHeight]; wr_omega
+      | blocked b => have := D.tree.one_le_height b; dsimp only [w, refGraftUnitHeight]; wr_omega
   have hQ_le : ∑ u ∈ 𝒰B, w u ≤ 2 * 𝒰B.card * Fintype.card V + 1 := by
     calc ∑ u ∈ 𝒰B, w u
         ≤ ∑ _u ∈ 𝒰B, (2 * Fintype.card V) := Finset.sum_le_sum fun u _ => by
@@ -1070,16 +1070,16 @@ theorem refGraft_lemma_5_16_direct {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : 
           | unblocked C =>
             have h2 := refGraft_height_le_card_V D (homeBag G VG D Tpref X C)
             have h3 := D.tree.one_le_height (homeBag G VG D Tpref X C)
-            dsimp only [w, refGraftUnitHeight, collHeight]; omega
+            dsimp only [w, refGraftUnitHeight, collHeight]; wr_omega
           | blocked b =>
             have h2 := refGraft_height_le_card_V D b; have h3 := D.tree.one_le_height b
-            dsimp only [w, refGraftUnitHeight]; omega
+            dsimp only [w, refGraftUnitHeight]; wr_omega
       _ = 𝒰B.card * (2 * Fintype.card V) := by simp
-      _ ≤ 2 * 𝒰B.card * Fintype.card V + 1 := by rw [← Nat.mul_assoc, Nat.mul_comm 2 𝒰B.card]; omega
+      _ ≤ 2 * 𝒰B.card * Fintype.card V + 1 := by rw [← Nat.mul_assoc, Nat.mul_comm 2 𝒰B.card]; wr_omega
   have hlog := Nat.log_mono_right (b := 2) hQ_le
   refine ⟨hgen.2.1, hgen.2.2.1, hgen.2.2.2.1, hgen.2.2.2.2.1, hgen.2.2.2.2.2.1, ?_, ?_⟩
   · have hht := hgen.2.2.2.2.2.2.1
-    dsimp only [tB, T, 𝒰B] at hht hlog ⊢; omega
+    dsimp only [tB, T, 𝒰B] at hht hlog ⊢; wr_omega
   · have hpot := hgen.2.2.2.2.2.2.2
     have hmul : 26 * gFun ℓ B.card * ∑ u ∈ 𝒰B, w u ≤
         52 * gFun ℓ B.card * ∑ u ∈ 𝒰B, refGraftUnitHeight G VG D Tpref X u := by
@@ -1087,7 +1087,7 @@ theorem refGraft_lemma_5_16_direct {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : 
           ≤ 26 * gFun ℓ B.card * (2 * ∑ u ∈ 𝒰B, refGraftUnitHeight G VG D Tpref X u) :=
             Nat.mul_le_mul_left _ hQ_bound
         _ = 52 * gFun ℓ B.card * ∑ u ∈ 𝒰B, refGraftUnitHeight G VG D Tpref X u := by ring
-    dsimp only [tB, T, 𝒰B] at hpot hmul ⊢; omega
+    dsimp only [tB, T, 𝒰B] at hpot hmul ⊢; wr_omega
 
 /-- Unary-leaf-attached weighted-tree grafting theorem for the trees that Phase 3b builds
 (`w := refGraftUnitHeight`, attaching `T.attachDirect B ...` as the left child of leaf `ell` with
@@ -1122,11 +1122,11 @@ theorem refGraft_lemma_5_16_attached {G : SimpleGraph ℕ} {VG : Finset ℕ} {D 
       ∑ u ∈ 𝒰B, ∑ t ∈ refGraftUnitNodes G VG D Tpref X u,
         gFun ℓ (refGraftUnitBag G VG D Tpref X u t).card * D.tree.height t := by
   intro 𝒰B hxs_ne w T tWrap
-  set tB := T.attachDirect B (refGraftUnitBTree hD hbin hpref hne hmin)
+  wr_set tB := T.attachDirect B (refGraftUnitBTree hD hbin hpref hne hmin)
   have hgen := refGraft_lemma_5_16_gen hD hbin hpref hne hWout hmin hB hBcard xs hxs_nd hxs_mem w
     (fun _ _ => le_rfl)
   obtain ⟨hBVG, hroot, hconn, hallV, hallB, hedge, hht, hpot⟩ := hgen
-  set Q := ∑ u ∈ 𝒰B, w u
+  wr_set Q := ∑ u ∈ 𝒰B, w u
   have hQ_pos : 1 ≤ Q := by
     obtain ⟨u₀, hu₀, rfl⟩ := Finset.mem_image.mp hB
     have hu₀_mem : u₀ ∈ 𝒰B := Finset.mem_filter.mpr ⟨hu₀, rfl⟩
@@ -1144,8 +1144,8 @@ theorem refGraft_lemma_5_16_attached {G : SimpleGraph ℕ} {VG : Finset ℕ} {D 
             | blocked b => exact refGraft_height_le_card_V D b
       _ = 𝒰B.card * Fintype.card V := by simp
       _ ≤ 2 * 𝒰B.card * Fintype.card V + 1 := by
-          have : 𝒰B.card * Fintype.card V ≤ 2 * (𝒰B.card * Fintype.card V) := by omega
-          rw [← Nat.mul_assoc] at this; omega
+          have : 𝒰B.card * Fintype.card V ≤ 2 * (𝒰B.card * Fintype.card V) := by wr_omega
+          rw [← Nat.mul_assoc] at this; wr_omega
   have hlog_le_big := Nat.log_mono_right (b := 2) hQ_le
   have hlog_le_Q : Nat.log 2 Q ≤ Q := Nat.log_le_self 2 Q
   refine ⟨by simp [tWrap, BTree.rootBag], ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1162,10 +1162,10 @@ theorem refGraft_lemma_5_16_attached {G : SimpleGraph ℕ} {VG : Finset ℕ} {D 
   · intro u hu x hx y hy hxy
     exact Or.inr (hedge u hu x hx y hy hxy)
   · simp only [tWrap, BTree.height]
-    dsimp only [Q, w, T, 𝒰B] at hlog_le_big hht ⊢; omega
+    dsimp only [Q, w, T, 𝒰B] at hlog_le_big hht ⊢; wr_omega
   · simp only [tWrap, BTree.potential]
     have hwrap_ht : 1 + tB.height ≤ 9 * Q := by
-      dsimp only [tB, Q, w, T, 𝒰B] at hht hsup_le_Q hlog_le_Q hQ_pos ⊢; omega
+      dsimp only [tB, Q, w, T, 𝒰B] at hht hsup_le_Q hlog_le_Q hQ_pos ⊢; wr_omega
     have htop : gFun ℓ B.card * (1 + tB.height) ≤ 9 * gFun ℓ B.card * Q := by
       calc gFun ℓ B.card * (1 + tB.height)
           ≤ gFun ℓ B.card * (9 * Q) := Nat.mul_le_mul_left _ hwrap_ht
@@ -1174,8 +1174,8 @@ theorem refGraft_lemma_5_16_attached {G : SimpleGraph ℕ} {VG : Finset ℕ} {D 
         52 * gFun ℓ B.card * Q := by
       have : 9 * gFun ℓ B.card * Q + 26 * gFun ℓ B.card * Q = 35 * (gFun ℓ B.card * Q) := by ring
       have : 52 * gFun ℓ B.card * Q = 52 * (gFun ℓ B.card * Q) := by ring
-      omega
-    dsimp only [tB, Q, w, T, 𝒰B] at hsum_le hpot ⊢; omega
+      wr_omega
+    dsimp only [tB, Q, w, T, 𝒰B] at hsum_le hpot ⊢; wr_omega
 
 end RefGraftUnits
 
@@ -1242,17 +1242,17 @@ theorem refGraft_lemma_5_22_units {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : R
         have hb_child : b ∈ D.tree.children p := (D.tree.mem_children_iff).mpr hbp
         have hhp : D.tree.height b ≤ D.tree.height p := by
           rw [D.tree.height_eq_succ_sup_children ⟨b, hb_child⟩]
-          have := Finset.le_sup (f := D.tree.height) hb_child; omega
+          have := Finset.le_sup (f := D.tree.height) hb_child; wr_omega
         exact ⟨Finset.mem_union_left _ (Finset.mem_sdiff.mpr ⟨hpF, hpNotPref⟩), hhp,
           fun _ => refGraft_blocked_card_lt_parent hD hpref hmin hbB hbp hpNotPref⟩
   · -- Fiber size `≤ ℓ + 4`: at most `|D.bag x| ≤ ℓ + 1` unblocked units + at most `2` child blockages + `1` self blockage!
-    set S := (refGraftUnits G VG D Tpref X).filter fun u => refGraftUnitMap G VG D Tpref X u = x
+    wr_set S := (refGraftUnits G VG D Tpref X).filter fun u => refGraftUnitMap G VG D Tpref X u = x
     have hxNotPref : x ∉ Tpref := by
       rcases Finset.mem_union.mp hx with h1 | h2
       · exact (Finset.mem_sdiff.mp h1).2
       · exact (D.tree.mem_appendices_iff.mp h2).1
     have hSu_card : (S.filter fun u => match u with | .unblocked _ => true | .blocked _ => false).card ≤ ℓ + 1 := by
-      set Su := S.filter fun u => match u with | .unblocked _ => true | .blocked _ => false
+      wr_set Su := S.filter fun u => match u with | .unblocked _ => true | .blocked _ => false
       have hex_v : ∀ u ∈ Su, ∃ v ∈ D.bag x, v ∈ refGraftUnitVerts D u := fun u hu => by
         obtain ⟨huS, htag⟩ := Finset.mem_filter.mp hu
         obtain ⟨huU, hmap⟩ := Finset.mem_filter.mp huS
@@ -1283,7 +1283,7 @@ theorem refGraft_lemma_5_22_units {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : R
               (Finset.mem_filter.mp (Finset.mem_filter.mp hu₂).1).1 hne_u) h1 (heq ▸ h2))
       exact le_trans hcard (hWout x hxNotPref)
     have hSb_card : (S.filter fun u => match u with | .unblocked _ => false | .blocked _ => true).card ≤ 3 := by
-      set Sb := S.filter fun u => match u with | .unblocked _ => false | .blocked _ => true
+      wr_set Sb := S.filter fun u => match u with | .unblocked _ => false | .blocked _ => true
       have hsub : Sb ⊆ (insert x (D.tree.children x)).image RefGraftUnit.blocked := by
         intro u hu
         obtain ⟨huS, htag⟩ := Finset.mem_filter.mp hu
@@ -1303,13 +1303,13 @@ theorem refGraft_lemma_5_22_units {G : SimpleGraph ℕ} {VG : Finset ℕ} {D : R
       calc Sb.card ≤ ((insert x (D.tree.children x)).image RefGraftUnit.blocked).card := Finset.card_le_card hsub
         _ ≤ (insert x (D.tree.children x)).card := Finset.card_image_le
         _ ≤ (D.tree.children x).card + 1 := Finset.card_insert_le ..
-        _ ≤ 3 := by have := hbin x; omega
+        _ ≤ 3 := by have := hbin x; wr_omega
     have hpart : S.card = (S.filter fun u => match u with | .unblocked _ => true | .blocked _ => false).card +
         (S.filter fun u => match u with | .unblocked _ => false | .blocked _ => true).card := by
       have h1 := Finset.card_filter_add_card_filter_not (s := S)
         (p := fun u => (match u with | .unblocked _ => true | .blocked _ => false) = true)
       rw [← h1]; congr 1 <;> (apply congrArg Finset.card; ext u; simp only [Finset.mem_filter]; cases u <;> simp)
-    omega
+    wr_omega
 
 set_option maxHeartbeats 800000 in
 /-- Generic constructive Lemma 5.23 for any per-interface grafted subtree builder `treeOf`
@@ -1504,10 +1504,10 @@ theorem refGraft_lemma_5_23_of_treeOf
   have hX_le_T : X.card + 1 ≤ (ℓ + 3 + 2 * c) * Tpref.card := by
     have hTpos : 1 ≤ Tpref.card := hne.card_pos
     have h1 : (ℓ + 3 + 2 * c) * Tpref.card = (ℓ + 2 + c) * Tpref.card + (c + 1) * Tpref.card := by
-      rw [← Nat.add_mul]; congr 1; omega
+      rw [← Nat.add_mul]; congr 1; wr_omega
     have h2 : c + 1 ≤ (c + 1) * Tpref.card := Nat.le_mul_of_pos_right _ hTpos
     have hX' : X.card ≤ (ℓ + 2 + c) * Tpref.card + c := hXcard
-    omega
+    wr_omega
   have hHX_le : HX ≤ C_HX * (Nat.log 2 (Fintype.card V) + 1) := by
     have hT_le_V : Tpref.card ≤ Fintype.card V := Finset.card_le_univ Tpref
     have hMX_le : M * (X.card + 1) ≤ (M * (ℓ + 3 + 2 * c)) * Fintype.card V := by
@@ -1516,7 +1516,7 @@ theorem refGraft_lemma_5_23_of_treeOf
         _ = (M * (ℓ + 3 + 2 * c)) * Fintype.card V := (Nat.mul_assoc _ _ _).symm
     have hlog_mul : Nat.log 2 (M * (X.card + 1)) ≤ (Nat.log 2 (M * (ℓ + 3 + 2 * c)) + 2) * (Nat.log 2 (Fintype.card V) + 1) := by
       have h1 := Nat.log_mono_right (b := 2) hMX_le
-      have hposA : 0 < M * (ℓ + 3 + 2 * c) := Nat.mul_pos hM (by omega)
+      have hposA : 0 < M * (ℓ + 3 + 2 * c) := Nat.mul_pos hM (by wr_omega)
       have h2 : Nat.log 2 ((M * (ℓ + 3 + 2 * c)) * Fintype.card V) ≤
           Nat.log 2 (M * (ℓ + 3 + 2 * c)) + Nat.log 2 (Fintype.card V) + 1 := by
         have hlt1 := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (M * (ℓ + 3 + 2 * c))
@@ -1524,17 +1524,17 @@ theorem refGraft_lemma_5_23_of_treeOf
         have hmul : (M * (ℓ + 3 + 2 * c)) * Fintype.card V <
             2 ^ (Nat.log 2 (M * (ℓ + 3 + 2 * c)) + Nat.log 2 (Fintype.card V) + 2) := by
           calc _ < 2 ^ (Nat.log 2 (M * (ℓ + 3 + 2 * c)) + 1) * 2 ^ (Nat.log 2 (Fintype.card V) + 1) := Nat.mul_lt_mul'' hlt1 hlt2
-            _ = _ := by rw [← Nat.pow_add]; congr 1; omega
-        have := Nat.log_lt_of_lt_pow (Nat.ne_of_gt (Nat.mul_pos hposA hV_pos)) hmul; omega
+            _ = _ := by rw [← Nat.pow_add]; congr 1; wr_omega
+        have := Nat.log_lt_of_lt_pow (Nat.ne_of_gt (Nat.mul_pos hposA hV_pos)) hmul; wr_omega
       have h3 : Nat.log 2 (M * (ℓ + 3 + 2 * c)) + Nat.log 2 (Fintype.card V) + 1 ≤
           (Nat.log 2 (M * (ℓ + 3 + 2 * c)) + 2) * (Nat.log 2 (Fintype.card V) + 1) := by
         rw [Nat.mul_succ]
         have : Nat.log 2 (Fintype.card V) ≤ (Nat.log 2 (M * (ℓ + 3 + 2 * c)) + 2) * Nat.log 2 (Fintype.card V) :=
-          Nat.le_mul_of_pos_left _ (by omega)
-        omega
+          Nat.le_mul_of_pos_left _ (by wr_omega)
+        wr_omega
       exact le_trans h1 (le_trans h2 h3)
     have h48 := Nat.mul_le_mul_left 48 hlog_mul
-    have h52 : ℓ + 52 ≤ (ℓ + 52) * (Nat.log 2 (Fintype.card V) + 1) := Nat.le_mul_of_pos_right _ (by omega)
+    have h52 : ℓ + 52 ≤ (ℓ + 52) * (Nat.log 2 (Fintype.card V) + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
     dsimp only [HX, C_HX]
     rw [Nat.add_assoc (48 * _), Nat.add_assoc (48 * _), Nat.add_mul, Nat.mul_assoc]
     exact Nat.add_le_add h48 h52
@@ -1543,18 +1543,18 @@ theorem refGraft_lemma_5_23_of_treeOf
       obtain ⟨t, hvt⟩ := hD.2.1 v hv; exact (D.mem_bags_iff).mpr ⟨t, Finset.mem_univ t, hvt⟩
     calc VG.card ≤ (D.bags Finset.univ).card := Finset.card_le_card hsub_VG
       _ ≤ ∑ t : V, (D.bag t).card := Finset.card_biUnion_le
-      _ ≤ ∑ _t : V, (ℓ + 2) := Finset.sum_le_sum fun t _ => by have := hWall t; omega
+      _ ≤ ∑ _t : V, (ℓ + 2) := Finset.sum_le_sum fun t _ => by have := hWall t; wr_omega
       _ = Fintype.card V * (ℓ + 2) := by simp
       _ = (ℓ + 2) * Fintype.card V := Nat.mul_comm _ _
   have hinv_le : ∀ B ∈ Ifaces, (refGraftInvIface G VG D Tpref X B).card ≤ (ℓ + 3) * Fintype.card V := fun B _ => by
-    set 𝒰B := refGraftInvIface G VG D Tpref X B
+    wr_set 𝒰B := refGraftInvIface G VG D Tpref X B
     have hpart : 𝒰B.card = (𝒰B.filter fun u => match u with | .unblocked _ => true | .blocked _ => false).card +
         (𝒰B.filter fun u => match u with | .unblocked _ => false | .blocked _ => true).card := by
       have h1 := Finset.card_filter_add_card_filter_not (s := 𝒰B)
         (p := fun u => (match u with | .unblocked _ => true | .blocked _ => false) = true)
       rw [← h1]; congr 1 <;> (apply congrArg Finset.card; ext u; simp only [Finset.mem_filter]; cases u <;> simp)
     have h1 : (𝒰B.filter fun u => match u with | .unblocked _ => true | .blocked _ => false).card ≤ VG.card := by
-      set Su := 𝒰B.filter fun u => match u with | .unblocked _ => true | .blocked _ => false
+      wr_set Su := 𝒰B.filter fun u => match u with | .unblocked _ => true | .blocked _ => false
       have hne_v : ∀ u ∈ Su, (refGraftUnitVerts D u).Nonempty := fun u hu => by
         obtain ⟨huB, htag⟩ := Finset.mem_filter.mp hu
         cases u with
@@ -1588,14 +1588,14 @@ theorem refGraft_lemma_5_23_of_treeOf
           (Finset.mem_filter.mp (Finset.mem_filter.mp hu₁).1).1
           (Finset.mem_filter.mp (Finset.mem_filter.mp hu₂).1).1 hne_u) hp1 (heq ▸ hp2)
     have h2 : (𝒰B.filter fun u => match u with | .unblocked _ => false | .blocked _ => true).card ≤ Fintype.card V := by
-      set Sb := 𝒰B.filter fun u => match u with | .unblocked _ => false | .blocked _ => true
+      wr_set Sb := 𝒰B.filter fun u => match u with | .unblocked _ => false | .blocked _ => true
       have hsub : Sb ⊆ Finset.univ.image RefGraftUnit.blocked := fun u hu => by
         cases u with
         | unblocked _ => exact absurd (Finset.mem_filter.mp hu).2 (by simp)
         | blocked b => exact Finset.mem_image_of_mem _ (Finset.mem_univ b)
       exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp))
     have hmul : (ℓ + 3) * Fintype.card V = (ℓ + 2) * Fintype.card V + Fintype.card V := by ring
-    omega
+    wr_omega
   have hlog_Q : ∀ B ∈ Ifaces,
       2 * Nat.log 2 (2 * (refGraftInvIface G VG D Tpref X B).card * Fintype.card V + 1) + 6 ≤ Hlog := by
     intro B hB
@@ -1609,28 +1609,28 @@ theorem refGraft_lemma_5_23_of_treeOf
       have h4 : 1 ≤ Fintype.card V * Fintype.card V := Nat.mul_pos hV_pos hV_pos
       have h5 : (2 * (ℓ + 3 + 2 * c) + 2) * (Fintype.card V * Fintype.card V) =
           2 * (ℓ + 3) * (Fintype.card V * Fintype.card V) + (4 * c + 2) * (Fintype.card V * Fintype.card V) := by ring
-      have h6 : 1 ≤ (4 * c + 2) * (Fintype.card V * Fintype.card V) := le_trans h4 (Nat.le_mul_of_pos_left _ (by omega))
-      omega
+      have h6 : 1 ≤ (4 * c + 2) * (Fintype.card V * Fintype.card V) := le_trans h4 (Nat.le_mul_of_pos_left _ (by wr_omega))
+      wr_omega
     have hlt_pow : (2 * (ℓ + 3 + 2 * c) + 2) * (Fintype.card V * Fintype.card V) <
         2 ^ (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 2 * Nat.log 2 (Fintype.card V) + 3) := by
       have ha := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (2 * (ℓ + 3 + 2 * c) + 2)
       have hb := Nat.lt_pow_succ_log_self (by decide : 1 < 2) (Fintype.card V)
       have hbb : Fintype.card V * Fintype.card V < 2 ^ (2 * Nat.log 2 (Fintype.card V) + 2) := by
         calc _ < 2 ^ (Nat.log 2 (Fintype.card V) + 1) * 2 ^ (Nat.log 2 (Fintype.card V) + 1) := Nat.mul_lt_mul'' hb hb
-          _ = _ := by rw [← Nat.pow_add]; congr 1; omega
+          _ = _ := by rw [← Nat.pow_add]; congr 1; wr_omega
       calc _ < 2 ^ (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 1) * 2 ^ (2 * Nat.log 2 (Fintype.card V) + 2) := Nat.mul_lt_mul'' ha hbb
-        _ = _ := by rw [← Nat.pow_add]; congr 1; omega
-    have hlog_le := Nat.log_lt_of_lt_pow (by omega) (lt_of_le_of_lt h1 hlt_pow)
+        _ = _ := by rw [← Nat.pow_add]; congr 1; wr_omega
+    have hlog_le := Nat.log_lt_of_lt_pow (by wr_omega) (lt_of_le_of_lt h1 hlt_pow)
     have hmul_dom : Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 2 * Nat.log 2 (Fintype.card V) + 2 ≤
         (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 4) * (Nat.log 2 (Fintype.card V) + 1) := by
       rw [Nat.mul_succ]
       have : 2 * Nat.log 2 (Fintype.card V) ≤ (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 4) * Nat.log 2 (Fintype.card V) :=
-        Nat.mul_le_mul_right _ (by omega)
-      omega
+        Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega
     have h2dom := le_trans (show 2 * Nat.log 2 (2 * (refGraftInvIface G VG D Tpref X B).card * Fintype.card V + 1) ≤
-        2 * (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 2 * Nat.log 2 (Fintype.card V) + 2) by omega)
+        2 * (Nat.log 2 (2 * (ℓ + 3 + 2 * c) + 2) + 2 * Nat.log 2 (Fintype.card V) + 2) by wr_omega)
       (Nat.mul_le_mul_left 2 hmul_dom)
-    have h6 : 6 ≤ 6 * (Nat.log 2 (Fintype.card V) + 1) := Nat.le_mul_of_pos_right 6 (by omega)
+    have h6 : 6 ≤ 6 * (Nat.log 2 (Fintype.card V) + 1) := Nat.le_mul_of_pos_right 6 (by wr_omega)
     dsimp only [Hlog, C_Hlog]; conv_rhs => rw [Nat.add_mul, Nat.mul_assoc]
     exact Nat.add_le_add h2dom h6
   -- Bound `∑ B ∈ Ifaces, (refGraftInvIface B).sup refGraftUnitHeight`:
@@ -1687,7 +1687,7 @@ theorem refGraft_lemma_5_23_of_treeOf
             | some p =>
               by_cases hpP : p ∈ Tpref
               · exact ⟨z, (D.tree.mem_appendices_iff).mpr ⟨hnot, p, hpP, hpz⟩, D.tree.ancestor_refl z⟩
-              · obtain ⟨a, ha, hap⟩ := ih p (by have := D.tree.depth_eq_succ_of_parent hpz; omega) hpP
+              · obtain ⟨a, ha, hap⟩ := ih p (by have := D.tree.depth_eq_succ_of_parent hpz; wr_omega) hpP
                 exact ⟨a, ha, D.tree.ancestor_trans hap (D.tree.ancestor_of_parent hpz)⟩
         obtain ⟨a, ha_app, hab⟩ := hex_a
         refine ⟨a, ha_app, Finset.mem_filter.mpr ⟨Finset.mem_powerset.mpr ?_, ?_⟩, ?_⟩
@@ -1715,13 +1715,13 @@ theorem refGraft_lemma_5_23_of_treeOf
           refine le_trans hfib (le_of_eq (Finset.sum_congr rfl fun a _ => by simp))
       _ ≤ ∑ a ∈ App, (c + ℓ + 3) ^ (2 * k + 2) * D.tree.height a := by
           refine Finset.sum_le_sum fun a ha => Nat.mul_le_mul_right _ ?_
-          set Sa := (X ∩ D.component a) ∪ D.adhesion a
+          wr_set Sa := (X ∩ D.component a) ∪ D.adhesion a
           have hSa : Sa.card ≤ c + ℓ + 2 := by
             have h1 := Finset.card_union_le (X ∩ D.component a) (D.adhesion a)
             have h2 := hmin.2.1.2 a ha
             have h3 := le_trans (Finset.card_le_card (D.adhesion_subset_bag a))
               (hWout a ((D.tree.mem_appendices_iff).mp ha).1)
-            dsimp only [Sa]; omega
+            dsimp only [Sa]; wr_omega
           have hsub_a : Ifaces.filter (fun B => appOf B = a) ⊆
               Sa.powerset.filter (fun S => S.card ≤ 2 * k + 2) := fun B hB => by
             obtain ⟨hBI, hmap⟩ := Finset.mem_filter.mp hB
@@ -1730,7 +1730,7 @@ theorem refGraft_lemma_5_23_of_treeOf
           calc (Ifaces.filter (fun B => appOf B = a)).card
               ≤ (Sa.powerset.filter (fun S => S.card ≤ 2 * k + 2)).card := Finset.card_le_card hsub_a
             _ ≤ (Sa.card + 1) ^ (2 * k + 2) := card_powerset_filter_le Sa (2 * k + 2)
-            _ ≤ (c + ℓ + 3) ^ (2 * k + 2) := Nat.pow_le_pow_left (by omega) _
+            _ ≤ (c + ℓ + 3) ^ (2 * k + 2) := Nat.pow_le_pow_left (by wr_omega) _
       _ = (c + ℓ + 3) ^ (2 * k + 2) * ∑ a ∈ App, D.tree.height a := (Finset.mul_sum ..).symm
   -- Claim 5.24 (DX contribution):
   have hclaim_5_24 :
@@ -1785,7 +1785,7 @@ theorem refGraft_lemma_5_23_of_treeOf
                 (refGraftInvIface G VG D Tpref X B').sup (refGraftUnitHeight G VG D Tpref X) :=
             Finset.single_le_sum (f := fun B' => (refGraftInvIface G VG D Tpref X B').sup (refGraftUnitHeight G VG D Tpref X))
               (fun _ _ => Nat.zero_le _) (Finset.mem_filter.mpr ⟨hB, hv⟩)
-          dsimp only; omega
+          dsimp only; wr_omega
       have hcomb := Nat.add_le_add hDX_u hsup_le
       rw [← Nat.add_assoc] at hcomb; exact le_trans hp_u hcomb
     have hanc_card : ∀ v : Fin mX, ((Finset.univ : Finset (Fin mX)).filter (fun u => v ∈ DX.tree.subtree u)).card ≤ HX := by
@@ -1805,22 +1805,22 @@ theorem refGraft_lemma_5_23_of_treeOf
       have hinv : ∀ d : ℕ, ∀ w : Fin mX, DX.tree.depth w = d →
           DX.tree.depth w + DX.tree.height w ≤ DX.tree.height DX.tree.root := by
         intro d; induction d with
-        | zero => intro w hw; rw [(DX.tree.depth_eq_zero_iff).mp hw, RootedTree.depth_root]; omega
+        | zero => intro w hw; rw [(DX.tree.depth_eq_zero_iff).mp hw, RootedTree.depth_root]; wr_omega
         | succ d ihd =>
           intro w hw
           cases hpw : DX.tree.parent w with
-          | none => rw [DX.tree.parent_eq_none_iff.mp hpw, RootedTree.depth_root] at hw; omega
+          | none => rw [DX.tree.parent_eq_none_iff.mp hpw, RootedTree.depth_root] at hw; wr_omega
           | some p =>
             have hdp := DX.tree.depth_eq_succ_of_parent hpw
-            have ihp := ihd p (by omega)
+            have ihp := ihd p (by wr_omega)
             have hch : w ∈ DX.tree.children p := (DX.tree.mem_children_iff).mpr hpw
             have hhp : DX.tree.height w + 1 ≤ DX.tree.height p := by
               rw [DX.tree.height_eq_succ_sup_children ⟨w, hch⟩]
-              have := Finset.le_sup (f := DX.tree.height) hch; omega
-            omega
+              have := Finset.le_sup (f := DX.tree.height) hch; wr_omega
+            wr_omega
       have hinv_v := hinv (DX.tree.depth v) v rfl
       have h1v := DX.tree.one_le_height v
-      dsimp only [HX] at *; omega
+      dsimp only [HX] at *; wr_omega
     have hsum_u : ∑ u : Fin mX, (rootedTDToBTree DX hbinX graft u).height ≤
         mX * (HX + Hlog) + HX * ∑ B ∈ Ifaces, (refGraftInvIface G VG D Tpref X B).sup (refGraftUnitHeight G VG D Tpref X) := by
       calc _ ≤ ∑ u : Fin mX, ((HX + Hlog) + ∑ B ∈ Ifaces.filter (fun B => leafOf B ∈ DX.tree.subtree u),
@@ -1901,7 +1901,7 @@ theorem refGraft_lemma_5_23_of_treeOf
               have hspec := h522.1 u huU
               have hlt := hspec.2.2 (hmap.symm ▸ hxF')
               rw [hmap] at hlt
-              exact Nat.mul_le_mul (gFun_mono (by omega)) (hmap ▸ hspec.2.1)
+              exact Nat.mul_le_mul (gFun_mono (by wr_omega)) (hmap ▸ hspec.2.1)
         _ = ((refGraftUnits G VG D Tpref X).filter (fun u => refGraftUnitMap G VG D Tpref X u = x)).card *
               (gFun ℓ ((D.bag x).card - 1) * D.tree.height x) := by simp
         _ ≤ (ℓ + 4) * (gFun ℓ ((D.bag x).card - 1) * D.tree.height x) :=
@@ -2025,7 +2025,7 @@ theorem refGraft_lemma_5_23_of_treeOf
                   · cases hEq
                 have hlt := (h511.1 C hC ⟨t, htN⟩).1 htF
                 dsimp only [refGraftUnitBag]
-                exact Nat.mul_le_mul_right _ (gFun_mono (by change (compBag G VG D Tpref X C t).card < (D.bag t).card at hlt; omega))
+                exact Nat.mul_le_mul_right _ (gFun_mono (by change (compBag G VG D Tpref X C t).card < (D.bag t).card at hlt; wr_omega))
               | blocked b =>
                 exfalso
                 have hbB : b ∈ blockages G VG D Tpref X := by
@@ -2220,7 +2220,7 @@ theorem refGraft_lemma_5_23_of_treeOf
         _ ≤ gFun ℓ (D.bag t).card * D.tree.height t := Nat.mul_le_mul_right _ this
   have hF'_nonempty_bag : ∀ t ∈ F', 1 ≤ (D.bag t).card := by
     intro t htF'; by_contra h0
-    have hemp : D.bag t = ∅ := Finset.card_eq_zero.mp (by omega)
+    have hemp : D.bag t = ∅ := Finset.card_eq_zero.mp (by wr_omega)
     have ht_cand : IsBlockageCandidate G VG D Tpref X t :=
       ⟨(Finset.mem_sdiff.mp htF').2, Or.inr ⟨by rw [hemp]; exact Finset.empty_subset _,
         fun u hu => by rw [hemp] at hu; exact absurd hu (Finset.notMem_empty _)⟩⟩
@@ -2236,7 +2236,7 @@ theorem refGraft_lemma_5_23_of_treeOf
   have hF'_drop : (52 * (ℓ + 4) + (ℓ + 1)) * (∑ t ∈ F', gFun ℓ ((D.bag t).card - 1) * D.tree.height t) + F'.card ≤
       setPotential ℓ D F' := by
     unfold setPotential nodePotential
-    have hcoeff_eq : 52 * (ℓ + 4) + (ℓ + 1) = 53 * ℓ + 209 := by omega
+    have hcoeff_eq : 52 * (ℓ + 4) + (ℓ + 1) = 53 * ℓ + 209 := by wr_omega
     rw [hcoeff_eq]
     have h1 : (53 * ℓ + 209) * (∑ t ∈ F', gFun ℓ ((D.bag t).card - 1) * D.tree.height t) + F'.card =
         ∑ t ∈ F', ((53 * ℓ + 209) * (gFun ℓ ((D.bag t).card - 1) * D.tree.height t) + 1) := by
@@ -2246,7 +2246,7 @@ theorem refGraft_lemma_5_23_of_treeOf
     have hc := claim_5_27 ℓ (D.bag t).card (hF'_nonempty_bag t htF')
     have hh := D.tree.one_le_height t
     calc (53 * ℓ + 209) * (gFun ℓ ((D.bag t).card - 1) * D.tree.height t) + 1
-        ≤ (53 * ℓ + 209) * gFun ℓ ((D.bag t).card - 1) * D.tree.height t + 1 * D.tree.height t := by rw [Nat.mul_assoc]; omega
+        ≤ (53 * ℓ + 209) * gFun ℓ ((D.bag t).card - 1) * D.tree.height t + 1 * D.tree.height t := by rw [Nat.mul_assoc]; wr_omega
       _ = ((53 * ℓ + 209) * gFun ℓ ((D.bag t).card - 1) + 1) * D.tree.height t := (Nat.add_mul ..).symm
       _ ≤ gFun ℓ (D.bag t).card * D.tree.height t := Nat.mul_le_mul_right _ hc
   -- Final overhead algebra matching `leanRefinePotConst M k c`:
@@ -2265,29 +2265,29 @@ theorem refGraft_lemma_5_23_of_treeOf
         g * (A1 * T + A2 * S) * L + A3 * g * S ≤ g * (A1 + A2 + A3) * (T + S) * L := fun g A1 A2 A3 T S L hL => by
       have h1 : A3 * g * S ≤ g * A3 * S * L := by
         calc A3 * g * S = g * A3 * S := by ring
-          _ ≤ g * A3 * S * L := Nat.le_mul_of_pos_right _ (by omega)
+          _ ≤ g * A3 * S * L := Nat.le_mul_of_pos_right _ (by wr_omega)
       have h2 : g * (A1 * T + A2 * S) * L + g * A3 * S * L = g * (A1 * T + (A2 + A3) * S) * L := by ring
       have h3 : g * (A1 + A2 + A3) * (T + S) * L = g * ((A1 + A2 + A3) * T + (A1 + A2 + A3) * S) * L := by ring
       have h4 : A1 * T + (A2 + A3) * S ≤ (A1 + A2 + A3) * T + (A1 + A2 + A3) * S :=
-        Nat.add_le_add (Nat.mul_le_mul_right _ (by omega)) (Nat.mul_le_mul_right _ (by omega))
+        Nat.add_le_add (Nat.mul_le_mul_right _ (by wr_omega)) (Nat.mul_le_mul_right _ (by wr_omega))
       calc g * (A1 * T + A2 * S) * L + A3 * g * S
           ≤ g * (A1 * T + A2 * S) * L + g * A3 * S * L := Nat.add_le_add_left h1 _
         _ = g * (A1 * T + (A2 + A3) * S) * L := h2
         _ ≤ g * ((A1 + A2 + A3) * T + (A1 + A2 + A3) * S) * L :=
             Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ h4)
         _ = g * (A1 + A2 + A3) * (T + S) * L := h3.symm
-    exact harith _ _ _ _ _ _ _ (by omega)
+    exact harith _ _ _ _ _ _ _ (by wr_omega)
   have hfinal_nat : tFinal.potential ℓ + F'.card + ∑ t ∈ Tpref, D.tree.height t ≤
       tdPotential ℓ D + leanRefinePotConst M k c * (Tpref.card + ∑ a ∈ App, D.tree.height a) * (Nat.log 2 (Fintype.card V) + 1) := by
     have hmul_add : (52 * (ℓ + 4) + (ℓ + 1)) * (∑ t ∈ F', gFun ℓ ((D.bag t).card - 1) * D.tree.height t) =
         52 * (ℓ + 4) * (∑ t ∈ F', gFun ℓ ((D.bag t).card - 1) * D.tree.height t) +
         (ℓ + 1) * (∑ t ∈ F', gFun ℓ ((D.bag t).card - 1) * D.tree.height t) := Nat.add_mul ..
-    omega
+    wr_omega
   have hfinal_int : ((tFinal.potential ℓ + F'.card + ∑ t ∈ Tpref, D.tree.height t : ℕ) : ℤ) ≤
       ((tdPotential ℓ D + leanRefinePotConst M k c * (Tpref.card + ∑ a ∈ App, D.tree.height a) * (Nat.log 2 (Fintype.card V) + 1) : ℕ) : ℤ) :=
     Nat.cast_le.mpr hfinal_nat
   push_cast [App] at hfinal_int ⊢
-  linarith
+  wr_linarith
 
 /-- **Constructive Lemma 5.23 for `refGraftComponents` (unary-leaf-attached, exact WRAM tree):**
 Matches the trees that Phase 3b builds (`w := refGraftUnitHeight`, attaching the weighted tree

@@ -165,11 +165,11 @@ private lemma lhRunMain_budgets (C_strip : ℕ → ℕ)
       300 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -,
     hCropSpB, hCropCostB, hStripSpB, hStripCostB⟩ := lhRunMain_crop_bounds C_strip idx hℓ hpre
-  set C_sph := lhRunSphereCapC C_strip
-  set C_host := lhRunHostCapC C_strip
-  set C_out := lhRunOutCapC C_sph C_host
-  set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
-  have hinPos : 1 ≤ inSz := by omega
+  wr_set C_sph := lhRunSphereCapC C_strip
+  wr_set C_host := lhRunHostCapC C_strip
+  wr_set C_out := lhRunOutCapC C_sph C_host
+  wr_set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
+  have hinPos : 1 ≤ inSz := by wr_omega
   have hBud : lemma107Cost (bandLetterHandleRunC C_strip) idx =
       35000000 * (C_strip idx.p * inSz) + 435000000 * inSz +
       lemma107Cost C_sph idx + lemma107Cost C_host idx + lemma107Cost C_out idx := by
@@ -194,9 +194,9 @@ private lemma lhRunMain_budgets (C_strip : ℕ → ℕ)
     rw [lhRunMain_lin] at hStripSpB; exact hStripSpB
   have hSCost : lhRunStripCost C_strip idx ≤ 4 * (C_strip idx.p * inSz) + 700 * inSz := by
     rw [lhRunMain_lin] at hStripCostB; exact hStripCostB
-  set A := C_strip idx.p * inSz
-  have h3B : 3 ≤ 3 * inSz := by omega
-  have h600B : 600 ≤ 600 * inSz := by omega
+  wr_set A := C_strip idx.p * inSz
+  have h3B : 3 ≤ 3 * inSz := by wr_omega
+  have h600B : 600 ≤ 600 * inSz := by wr_omega
   have hSp : 2 + lhRunMainStageABSpace C_strip idx + lhRunMainStageBCap C_strip idx +
       lhRunMainStageCCap C_strip idx +
       lemma107Cost C_sph idx + lemma107Cost C_host idx + lemma107Cost C_out idx ≤
@@ -212,7 +212,7 @@ private lemma lhRunMain_budgets (C_strip : ℕ → ℕ)
         lhRunStripSpace C_strip idx) ≤ 3 * inSz + 300 * inSz + (4 * A + 25 * inSz) := by
       have h1 : 2 + 1 ≤ 3 * inSz := h3B
       have h2 := Nat.add_le_add (Nat.add_le_add h1 hCropSpB) hSSp
-      omega
+      wr_omega
     have hL2 : 2 + (1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length +
         lhRunStripSpace C_strip idx) + (8000 * A + 100000 * inSz) + (530000 * A + 6601000 * inSz) ≤
         (4 * A + 8000 * A + 530000 * A) +
@@ -260,7 +260,7 @@ private lemma lhRunMain_budgets (C_strip : ℕ → ℕ)
   have hBpos : 0 < lhRunMainStageBCap C_strip idx := by
     rw [hBCap]; exact Nat.lt_of_lt_of_le (Nat.mul_pos (by norm_num) hinPos) (Nat.le_add_left _ _)
   have h2cyl : 2 * idx.cylEnc.length + 100 ≤ lemma107Cost (bandLetterHandleRunC C_strip) idx :=
-    Nat.le_trans (by change 2 * idx.cylEnc.length + 100 ≤ 100 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1); omega) h100B
+    Nat.le_trans (by change 2 * idx.cylEnc.length + 100 ≤ 100 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1); wr_omega) h100B
   exact ⟨hSp, hCo, h2cyl, hBpos, hABSp, hCropSpB⟩
 
 attribute [local irreducible] lhRunCropSpace lhRunCropCost lhRunStripSpace lhRunStripCost
@@ -297,7 +297,7 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
   sep_enter idx with hℓ hpre hcylFit hlinkFit hgapFit hhpFit
   obtain ⟨hSpBud, hCostBud, h2cylLe, hBPos, hABSpDef, hCropSpB⟩ :=
     lhRunMain_budgets C_strip idx hℓ hpre
-  set totalC := bandLetterHandleRunC C_strip
+  wr_set totalC := bandLetterHandleRunC C_strip
   generalize hTot_eq : lemma107Cost totalC idx = totCost at hhpFit hSpBud hCostBud h2cylLe ⊢
   -- 1. Reserve [hp, hp + 1] for final (outPtr, out.length) and pack lhRunInputTabs
   obtain ⟨tailOut, htailOut⟩ :
@@ -316,7 +316,7 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
       Assn.free (hp + 2) (lhRunMainStageABSpace C_strip idx + rem1) *
       Assn.free (hp + 2 + lhRunMainStageABSpace C_strip idx + rem1) slack0 := by
     have hsum : totCost + idx.rem =
-        2 + ((lhRunMainStageABSpace C_strip idx + rem1) + slack0) := by omega
+        2 + ((lhRunMainStageABSpace C_strip idx + rem1) + slack0) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', ← mul_assoc, ← Nat.add_assoc]
     have h2 : Assn.free hp 2 = (hp ↦ 0) * (hp + 1 ↦ 0) := by
       simp [Assn.free, Assn.list_cons, Assn.list_nil]
@@ -327,9 +327,9 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
   sep_apply (show Assn.list cylPtr idx.cylEnc * Assn.list linkPtr idx.linkEnc *
       Assn.list gapPtr idx.gapEnc = lhRunInputTabs idx inPt by unfold lhRunInputTabs; rfl)
   -- 2. Call stageABP (Stages (a) + 2a)
-  have hABPre1 : hp + 2 + lhRunMainStageABSpace C_strip idx + rem1 < 2 ^ w := by omega
-  have hABPre2 : 2 * idx.cylEnc.length + 100 < 2 ^ w := by omega
-  have hrem1_pos : 0 < rem1 := by omega
+  have hABPre1 : hp + 2 + lhRunMainStageABSpace C_strip idx + rem1 < 2 ^ w := by wr_omega
+  have hABPre2 : 2 * idx.cylEnc.length + 100 < 2 ^ w := by wr_omega
+  have hrem1_pos : 0 < rem1 := by wr_omega
   sep_step from (idx, inPt, rem1)
   have hhp1_ge : hp + 2 + 1 + 52 ≤ hp1 := by assumption
   have hhp1_le : hp1 ≤ hp + 2 + 1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length := by assumption
@@ -345,18 +345,18 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
       (letterHandleCropDet idx).ring.S_g.graph.m (letterHandleCropDet idx).ring.S_g.sites.length := by
     assumption
   have hob2_eq : out2Buf = q2Out + ((letterHandleCropDet idx).P_crop 1).encode.length := by assumption
-  have hStripFit : hp1 + lhRunStripSpace C_strip idx + rem1 < 2 ^ w := by omega
+  have hStripFit : hp1 + lhRunStripSpace C_strip idx + rem1 < 2 ^ w := by wr_omega
   have hob1Full : out1Buf + flatBlockOutSpace (letterHandleCropDet idx).ring.S_g.graph.n
       (letterHandleCropDet idx).ring.S_g.graph.m (letterHandleCropDet idx).ring.S_g.sites.length < 2 ^ w := by
-    unfold lhRunStripSpace at hStripFit; dsimp only at hStripFit; omega
+    unfold lhRunStripSpace at hStripFit; dsimp only at hStripFit; wr_omega
   have hob2Full : out2Buf + flatBlockOutSpace (letterHandleCropDet idx).ring.S_g.graph.n
       (letterHandleCropDet idx).ring.S_g.graph.m (letterHandleCropDet idx).ring.S_g.sites.length < 2 ^ w := by
-    unfold lhRunStripSpace at hStripFit; dsimp only at hStripFit; omega
+    unfold lhRunStripSpace at hStripFit; dsimp only at hStripFit; wr_omega
   -- 3. Read hp1, set pCrop := hp + 3, call stageBP (Stage (b))
   sep_step; sep_step
   sep_apply (show Assn.free hp2_1 rem1 = Assn.free hp2_1 (lhRunMainStageBCap C_strip idx + tailC) by
     rw [hrem1])
-  have hBFit : hp2_1 + lhRunMainStageBCap C_strip idx + tailC < 2 ^ w := by omega
+  have hBFit : hp2_1 + lhRunMainStageBCap C_strip idx + tailC < 2 ^ w := by wr_omega
   sep_step from (idx, st, tailC)
   have hhp3_ge : hp2_1 ≤ hp3_2 := by assumption
   have hhp3_le : hp3_2 ≤ hp2_1 + lhRunMainStageBCap C_strip idx := by assumption
@@ -369,8 +369,8 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
     rw [htailC])
   have hpOut_fit : hp1 + 1 + 2 < 2 ^ w := by
     have h6 : hp1 + 6 < 2 ^ w := by assumption
-    omega
-  have hCFit : hp3_2 + lhRunMainStageCCap C_strip idx + tailSph < 2 ^ w := by omega
+    wr_omega
+  have hCFit : hp3_2 + lhRunMainStageCCap C_strip idx + tailSph < 2 ^ w := by wr_omega
   sep_step from (idx, st, tailSph)
   have hhp4_ge : hp3_2 ≤ hp4_1 := by assumption
   have hhp4_le : hp4_1 ≤ hp3_2 + lhRunMainStageCCap C_strip idx := by assumption
@@ -391,8 +391,8 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
   sep_apply (show Assn.free hp4_1 tailSph =
       Assn.free hp4_1 (lhRunSphereSpace idx st + (tailHost + slackSph)) by
     rw [htailSph, hslackSph, show lhRunSphereSpace idx st + (tailHost + (lemma107Cost (lhRunSphereCapC C_strip) idx - lhRunSphereSpace idx st)) =
-      lemma107Cost (lhRunSphereCapC C_strip) idx + tailHost by omega])
-  have hSphFit : hp4_1 + lhRunSphereSpace idx st + (tailHost + slackSph) < 2 ^ w := by omega
+      lemma107Cost (lhRunSphereCapC C_strip) idx + tailHost by wr_omega])
+  have hSphFit : hp4_1 + lhRunSphereSpace idx st + (tailHost + slackSph) < 2 ^ w := by wr_omega
   sep_step from (idx, st, inPt, ptCrop_2, pr0_1, pr1_1, po, tailHost + slackSph)
   have hhp5_ge : hp4_1 ≤ newHp := by assumption
   have hhp5_le : newHp ≤ hp4_1 + lhRunSphereSpace idx st := by assumption
@@ -409,8 +409,8 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
       Assn.free newHp (lhRunHostSpace idx st + (tailOut + slackSH)) by
     rw [htailHost, hslackSH, hslackHost, show lhRunHostSpace idx st + (tailOut +
       (lemma107Cost (lhRunHostCapC C_strip) idx - lhRunHostSpace idx st + slackSph)) =
-      lemma107Cost (lhRunHostCapC C_strip) idx + tailOut + slackSph by omega])
-  have hHostFit : newHp + lhRunHostSpace idx st + (tailOut + slackSH) < 2 ^ w := by omega
+      lemma107Cost (lhRunHostCapC C_strip) idx + tailOut + slackSph by wr_omega])
+  have hHostFit : newHp + lhRunHostSpace idx st + (tailOut + slackSH) < 2 ^ w := by wr_omega
   sep_step from (idx, st, inPt, ptCrop_2, pr0_1, pr1_1, po, ptSp, tailOut + slackSH)
   have hhp6_ge : newHp ≤ newHp_1 := by assumption
   have hhp6_le : newHp_1 ≤ newHp + lhRunHostSpace idx st := by assumption
@@ -434,9 +434,9 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
         (lemma107Cost (lhRunOutCapC (lhRunSphereCapC C_strip) (lhRunHostCapC C_strip)) idx -
           lhRunOutSpace idx st + slackSH)) =
       lemma107Cost (lhRunOutCapC (lhRunSphereCapC C_strip) (lhRunHostCapC C_strip)) idx +
-        idx.rem + slackSH by omega])
+        idx.rem + slackSH by wr_omega])
   have hOutFit :
-      newHp_1 + lhRunOutSpace idx st + (idx.rem + (slackOut + slackSH)) < 2 ^ w := by omega
+      newHp_1 + lhRunOutSpace idx st + (idx.rem + (slackOut + slackSH)) < 2 ^ w := by wr_omega
   sep_step from
     (idx, st, inPt, ptCrop_2, pr0_1, pr1_1, ptSp, ptHost, idx.rem + (slackOut + slackSH))
   -- 6. Copy (outPtr, out.length) from (newHp_1, newHp_1 + 1) to (hp, hp + 1) and return v
@@ -450,8 +450,8 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
   refine SE.ret (v := v) (n := 2) ((EvalsTo.reg 21).congr_val rfl) rfl rfl ?_
   have hPost : lemma107HandleRunPost idx out :=
     ⟨st, by unfold lhRunStripPost at hstPost; exact hstPost, hout_eq⟩
-  have hout1_fin : hp + 2 ≤ outPtr := by omega
-  have hv_fin : v ≤ hp + lemma107Cost totalC idx := by rw [hTot_eq]; omega
+  have hout1_fin : hp + 2 ≤ outPtr := by wr_omega
+  have hv_fin : v ≤ hp + lemma107Cost totalC idx := by rw [hTot_eq]; wr_omega
   dsimp only [lemma107HandleRunGcSpec]
   refine le_trans ?_ (Assn.le_mul_gc _)
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -459,7 +459,7 @@ public theorem bandLetterHandleRun_meets_gc {w : ℕ} {p : Program}
       [idx.p, idx.n, idx.c, idx.ℓ.code, idx.r, cylPtr, idx.cylEnc.length,
         linkPtr, idx.linkEnc.length, gapPtr, hp] v z)
       ⟨cylPtr, linkPtr, gapPtr, hp, outPtr, out⟩) le_rfl)
-  refine le_trans (lhRunMain_finish_prod (by omega)
+  refine le_trans (lhRunMain_finish_prod (by wr_omega)
     (Assn.noDebt_free _ _) (Assn.noDebt_pointsTo _ _) (Assn.noDebt_pointsTo _ _)
     (Assn.noDebt_pointsTo _ _) (Assn.noDebt_pointsTo _ _)
     (lhRunMain_refineTabs_noDebt idx _ _ po)

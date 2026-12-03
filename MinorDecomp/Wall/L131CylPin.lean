@@ -111,7 +111,7 @@ private lemma l131PinChord_lt_F {S : Society} {R : Rendition}
   · have h4 := hbase.1 h2
     simp only [Fin.getElem_fin] at h2
     rw [ite_eq_left h2]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have h2' : ¬ (R.cells[i.1]'i.2).ports.length = 2 := by simpa [Fin.getElem_fin] using h2
     rw [ite_eq_right h2']
     by_cases h3 : R.cells[i].ports.length = 3
@@ -119,7 +119,7 @@ private lemma l131PinChord_lt_F {S : Society} {R : Rendition}
       simp only [Fin.getElem_fin] at h3
       rw [ite_eq_left h3]
       dsimp only
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     · have h3' : ¬ (R.cells[i.1]'i.2).ports.length = 3 := by simpa [Fin.getElem_fin] using h3
       rw [ite_eq_right h3']
       obtain ⟨_, _, _, hf, _⟩ := hR.cell_props (List.getElem_mem i.2)
@@ -358,7 +358,7 @@ theorem l131Pinned_innerMask {S : Society} {R : Rendition} {T : TracedMap S R}
     rw [markListMask_getD_ne_zero _ _ he]
     simp only [List.mem_flatMap, List.mem_range, beq_iff_eq]
     obtain ⟨hidx, he_in⟩ := he2c.2.2 e he
-    set idx := (edgeToCellPrefix R.cells S.graph.m R.cells.length).getD e 0
+    wr_set idx := (edgeToCellPrefix R.cells S.graph.m R.cells.length).getD e 0
     have hsh : ∀ j : Fin R.cells.length,
         (List.ofFn fun i : Fin R.cells.length => (T.shrunkFace (fun _ => false) i).1).getD j.1 0 =
           l131PinShrunk R false j.1 := by

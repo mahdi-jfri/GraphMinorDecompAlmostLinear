@@ -48,7 +48,7 @@ lemma insertPosSorted_le_length : ∀ (xs : List ℕ) (u : ℕ), insertPosSorted
   | x :: xs, u => by
     unfold insertPosSorted
     split_ifs
-    · have := insertPosSorted_le_length xs u; simp; omega
+    · have := insertPosSorted_le_length xs u; simp; wr_omega
     · simp
 
 lemma insertPosSorted_lt_of_lt : ∀ (xs : List ℕ) (u i : ℕ),
@@ -59,8 +59,8 @@ lemma insertPosSorted_lt_of_lt : ∀ (xs : List ℕ) (u i : ℕ),
     split_ifs at hi with hxu
     · cases i with
       | zero => simpa using hxu
-      | succ i' => exact insertPosSorted_lt_of_lt xs u i' (by omega)
-    · omega
+      | succ i' => exact insertPosSorted_lt_of_lt xs u i' (by wr_omega)
+    · wr_omega
 
 lemma insertPosSorted_ge_of_ge : ∀ (xs : List ℕ) (u i : ℕ),
     xs.Pairwise (· < ·) → insertPosSorted xs u ≤ i → i < xs.length → u ≤ xs.getD i 0
@@ -70,16 +70,16 @@ lemma insertPosSorted_ge_of_ge : ∀ (xs : List ℕ) (u i : ℕ),
     rw [List.pairwise_cons] at hpw
     split_ifs at hpos with hxu
     · cases i with
-      | zero => omega
-      | succ i' => exact insertPosSorted_ge_of_ge xs u i' hpw.2 (by omega) (by simpa using hi)
+      | zero => wr_omega
+      | succ i' => exact insertPosSorted_ge_of_ge xs u i' hpw.2 (by wr_omega) (by simpa using hi)
     · cases i with
-      | zero => simp; omega
+      | zero => simp; wr_omega
       | succ i' =>
         have hmem : xs.getD i' 0 ∈ xs := by
           rw [List.getD_eq_getElem _ _ (by simpa using hi)]
           exact List.getElem_mem _
         have hxi := hpw.1 _ hmem
-        simp only [List.getD_cons_succ]; omega
+        simp only [List.getD_cons_succ]; wr_omega
 
 /-- Insert `u` at position `pos` of `xs` (`xs.take pos ++ [u] ++ xs.drop pos`). -/
 def insertAtList (xs : List ℕ) (pos u : ℕ) : List ℕ :=
@@ -90,38 +90,38 @@ lemma insertAtList_length {xs : List ℕ} {pos u : ℕ} (hpos : pos ≤ xs.lengt
   unfold insertAtList
   rw [List.length_append, List.length_append, List.length_take, List.length_singleton,
     List.length_drop, Nat.min_eq_left hpos]
-  omega
+  wr_omega
 
 lemma insertAtList_getElem_lt {xs : List ℕ} {pos u i : ℕ}
     (hpos : pos ≤ xs.length) (hi : i < pos) :
-    (insertAtList xs pos u)[i]'(by rw [insertAtList_length hpos]; omega) = xs[i]'(by omega) := by
+    (insertAtList xs pos u)[i]'(by rw [insertAtList_length hpos]; wr_omega) = xs[i]'(by wr_omega) := by
   have htl : (xs.take pos).length = pos := by rw [List.length_take, Nat.min_eq_left hpos]
   simp only [insertAtList, List.append_assoc]
-  rw [List.getElem_append_left (by omega), List.getElem_take]
+  rw [List.getElem_append_left (by wr_omega), List.getElem_take]
 
 lemma insertAtList_getElem_eq {xs : List ℕ} {pos u : ℕ} (hpos : pos ≤ xs.length) :
-    (insertAtList xs pos u)[pos]'(by rw [insertAtList_length hpos]; omega) = u := by
+    (insertAtList xs pos u)[pos]'(by rw [insertAtList_length hpos]; wr_omega) = u := by
   have htl : (xs.take pos).length = pos := by rw [List.length_take, Nat.min_eq_left hpos]
   simp only [insertAtList, List.append_assoc]
-  rw [List.getElem_append_right (by omega)]
+  rw [List.getElem_append_right (by wr_omega)]
   simp [htl]
 
 lemma insertAtList_getElem_gt {xs : List ℕ} {pos u i : ℕ}
     (hpos : pos ≤ xs.length) (hi1 : pos < i) (hi2 : i < xs.length + 1) :
-    (insertAtList xs pos u)[i]'(by rw [insertAtList_length hpos]; omega) = xs[i - 1]'(by omega) := by
+    (insertAtList xs pos u)[i]'(by rw [insertAtList_length hpos]; wr_omega) = xs[i - 1]'(by wr_omega) := by
   have htl : (xs.take pos ++ [u]).length = pos + 1 := by
     rw [List.length_append, List.length_take, List.length_singleton, Nat.min_eq_left hpos]
   simp only [insertAtList]
-  rw [List.getElem_append_right (by omega), List.getElem_drop]
-  congr 1; omega
+  rw [List.getElem_append_right (by wr_omega), List.getElem_drop]
+  congr 1; wr_omega
 
 /-- Inserting `u ∉ S` into `S.sort (· ≤ ·)` at `pos = insertPosSorted (S.sort (· ≤ ·)) u`
 produces `(insert u S).sort (· ≤ ·)`. -/
 theorem insertAtList_eq_sort_insert (S : Finset ℕ) {u : ℕ} (hu : u ∉ S) :
     insertAtList (S.sort (· ≤ ·)) (insertPosSorted (S.sort (· ≤ ·)) u) u =
       (insert u S).sort (· ≤ ·) := by
-  set xs := S.sort (· ≤ ·)
-  set pos := insertPosSorted xs u
+  wr_set xs := S.sort (· ≤ ·)
+  wr_set pos := insertPosSorted xs u
   have hpw_le : xs.Pairwise (· ≤ ·) := Finset.pairwise_sort S (· ≤ ·)
   have hnd : xs.Nodup := Finset.sort_nodup S (· ≤ ·)
   have hpw_lt : xs.Pairwise (· < ·) :=
@@ -136,23 +136,23 @@ theorem insertAtList_eq_sort_insert (S : Finset ℕ) {u : ℕ} (hu : u ∉ S) :
     · rw [insertAtList_getElem_lt hpos_le hi_lt]
       by_cases hj_lt : j < pos
       · rw [insertAtList_getElem_lt hpos_le hj_lt]
-        exact (List.pairwise_iff_getElem.mp hpw_lt) i j (by omega) (by omega) hij
+        exact (List.pairwise_iff_getElem.mp hpw_lt) i j (by wr_omega) (by wr_omega) hij
       · by_cases hj_eq : j = pos
         · subst hj_eq; rw [insertAtList_getElem_eq hpos_le]
           have := insertPosSorted_lt_of_lt xs u i hi_lt
-          rwa [List.getD_eq_getElem _ _ (by omega)] at this
-        · rw [insertAtList_getElem_gt hpos_le (by omega) (by omega)]
-          exact (List.pairwise_iff_getElem.mp hpw_lt) i (j - 1) (by omega) (by omega) (by omega)
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+        · rw [insertAtList_getElem_gt hpos_le (by wr_omega) (by wr_omega)]
+          exact (List.pairwise_iff_getElem.mp hpw_lt) i (j - 1) (by wr_omega) (by wr_omega) (by wr_omega)
     · by_cases hi_eq : i = pos
-      · subst hi_eq; rw [insertAtList_getElem_eq hpos_le, insertAtList_getElem_gt hpos_le hij (by omega)]
-        have hge := insertPosSorted_ge_of_ge xs u (j - 1) hpw_lt (by omega) (by omega)
-        rw [List.getD_eq_getElem _ _ (by omega)] at hge
-        have hne : xs[j - 1]'(by omega) ≠ u := fun heq =>
+      · subst hi_eq; rw [insertAtList_getElem_eq hpos_le, insertAtList_getElem_gt hpos_le hij (by wr_omega)]
+        have hge := insertPosSorted_ge_of_ge xs u (j - 1) hpw_lt (by wr_omega) (by wr_omega)
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hge
+        have hne : xs[j - 1]'(by wr_omega) ≠ u := fun heq =>
           hu ((Finset.mem_sort (· ≤ ·)).mp (heq ▸ List.getElem_mem _))
-        omega
-      · rw [insertAtList_getElem_gt hpos_le (by omega) (by omega),
-            insertAtList_getElem_gt hpos_le (by omega) (by omega)]
-        exact (List.pairwise_iff_getElem.mp hpw_lt) (i - 1) (j - 1) (by omega) (by omega) (by omega)
+        wr_omega
+      · rw [insertAtList_getElem_gt hpos_le (by wr_omega) (by wr_omega),
+            insertAtList_getElem_gt hpos_le (by wr_omega) (by wr_omega)]
+        exact (List.pairwise_iff_getElem.mp hpw_lt) (i - 1) (j - 1) (by wr_omega) (by wr_omega) (by wr_omega)
   have hpw_ins_le : (insertAtList xs pos u).Pairwise (· ≤ ·) := hpw_ins.imp fun h => le_of_lt h
   have hnd_ins : (insertAtList xs pos u).Nodup := hpw_ins.imp fun h => ne_of_lt h
   have hmem_iff : ∀ x, x ∈ insertAtList xs pos u ↔ x ∈ (insert u S).sort (· ≤ ·) := by
@@ -201,14 +201,14 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
     insertZeroRowCol B H.verts.card pos (encodeClAdj B H) =
       encodeClAdj B ⟨insert u H.verts, H.edges⟩ := by
   intro pos
-  set xs := H.verts.sort (· ≤ ·)
-  set xs' := (insert u H.verts).sort (· ≤ ·)
+  wr_set xs := H.verts.sort (· ≤ ·)
+  wr_set xs' := (insert u H.verts).sort (· ≤ ·)
   have hxs_len : xs.length = H.verts.card := Finset.length_sort _
   have hpos_le : pos ≤ xs.length := insertPosSorted_le_length xs u
   have hxs'_eq : xs' = insertAtList xs pos u := (insertAtList_eq_sort_insert H.verts hu).symm
   have hxs'_len : xs'.length = H.verts.card + 1 := by
     rw [hxs'_eq, insertAtList_length hpos_le, hxs_len]
-  have hB_pos : 0 < B := by omega
+  have hB_pos : 0 < B := by wr_omega
   apply List.ext_getElem
   · simp [insertZeroRowCol, encodeClAdj]
   · intro idx hi1 hi2
@@ -216,11 +216,11 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
     have hr_lt : idx / B < B := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
     have hc_lt : idx % B < B := Nat.mod_lt idx hB_pos
     simp only [insertZeroRowCol, encodeClAdj, List.getElem_map, List.getElem_range]
-    set r := idx / B
-    set c := idx % B
+    wr_set r := idx / B
+    wr_set c := idx % B
     by_cases hrc : r ≤ H.verts.card ∧ c ≤ H.verts.card
-    · have hr' : r < xs'.length := by omega
-      have hc' : c < xs'.length := by omega
+    · have hr' : r < xs'.length := by wr_omega
+      have hc' : c < xs'.length := by wr_omega
       change (if r ≤ H.verts.card ∧ c ≤ H.verts.card ∧ r ≠ pos ∧ c ≠ pos then _ else 0) =
         match xs'[r]?, xs'[c]? with
         | some a, some b => if (⟨insert u H.verts, H.edges⟩ : FinGraph).toSimpleGraph.Adj a b then 1 else 0
@@ -228,18 +228,18 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
       rw [List.getElem?_eq_getElem hr', List.getElem?_eq_getElem hc']
       by_cases hne : r ≠ pos ∧ c ≠ pos
       · rw [ite_eq_left ⟨hrc.1, hrc.2, hne.1, hne.2⟩]
-        set r0 := if r < pos then r else r - 1
-        set c0 := if c < pos then c else c - 1
-        have hr0_lt : r0 < xs.length := by dsimp only [r0]; split_ifs <;> omega
-        have hc0_lt : c0 < xs.length := by dsimp only [c0]; split_ifs <;> omega
+        wr_set r0 := if r < pos then r else r - 1
+        wr_set c0 := if c < pos then c else c - 1
+        have hr0_lt : r0 < xs.length := by dsimp only [r0]; split_ifs <;> wr_omega
+        have hc0_lt : c0 < xs.length := by dsimp only [c0]; split_ifs <;> wr_omega
         have hidx0_lt : r0 * B + c0 < B * B := by
-          have h1 : (r0 + 1) * B ≤ B * B := Nat.mul_le_mul_right B (by omega)
+          have h1 : (r0 + 1) * B ≤ B * B := Nat.mul_le_mul_right B (by wr_omega)
           have h2 : (r0 + 1) * B = r0 * B + B := by ring
-          omega
+          wr_omega
         have hdiv0 : (r0 * B + c0) / B = r0 := by
-          rw [Nat.mul_comm, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by omega), Nat.add_zero]
+          rw [Nat.mul_comm, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt (by wr_omega), Nat.add_zero]
         have hmod0 : (r0 * B + c0) % B = c0 := by
-          rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+          rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]
         rw [List.getD_eq_getElem _ _ (by simp; exact hidx0_lt)]
         simp only [List.getElem_map, List.getElem_range, hdiv0, hmod0]
         change (match xs[r0]?, xs[c0]? with
@@ -251,13 +251,13 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
           by_cases hrl : r < pos
           · simp only [r0, hrl, ↓reduceIte]; exact insertAtList_getElem_lt hpos_le hrl
           · simp only [r0, hrl, ↓reduceIte]
-            exact insertAtList_getElem_gt hpos_le (by omega) (by omega)
+            exact insertAtList_getElem_gt hpos_le (by wr_omega) (by wr_omega)
         have hget_c : xs'[c]'hc' = xs[c0]'hc0_lt := by
           simp only [hxs'_eq]
           by_cases hcl : c < pos
           · simp only [c0, hcl, ↓reduceIte]; exact insertAtList_getElem_lt hpos_le hcl
           · simp only [c0, hcl, ↓reduceIte]
-            exact insertAtList_getElem_gt hpos_le (by omega) (by omega)
+            exact insertAtList_getElem_gt hpos_le (by wr_omega) (by wr_omega)
         rw [hget_r, hget_c]
         have hadj_iff : H.toSimpleGraph.Adj (xs[r0]'hr0_lt) (xs[c0]'hc0_lt) ↔
             (⟨insert u H.verts, H.edges⟩ : FinGraph).toSimpleGraph.Adj (xs[r0]'hr0_lt) (xs[c0]'hc0_lt) := by
@@ -274,7 +274,7 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
           · have hxr : xs'[r]'hr' = u := by simp only [hrp, hxs'_eq]; exact insertAtList_getElem_eq hpos_le
             rw [hxr] at hmemE
             exact hu ((hcan _ hmemE).2 u (Sym2.mem_mk_left _ _))
-          · have hcp : c = pos := by omega
+          · have hcp : c = pos := by wr_omega
             have hxc : xs'[c]'hc' = u := by simp only [hcp, hxs'_eq]; exact insertAtList_getElem_eq hpos_le
             rw [hxc] at hmemE
             exact hu ((hcan _ hmemE).2 u (Sym2.mem_mk_right _ _))
@@ -285,10 +285,10 @@ theorem insertZeroRowCol_encodeClAdj {B u : ℕ} {H : FinGraph}
         | some a, some b => if (⟨insert u H.verts, H.edges⟩ : FinGraph).toSimpleGraph.Adj a b then 1 else 0
         | _, _ => 0
       by_cases hrl : r < xs'.length
-      · have hcl : xs'.length ≤ c := by omega
+      · have hcl : xs'.length ≤ c := by wr_omega
         rw [List.getElem?_eq_none hcl]
         cases xs'[r]? <;> rfl
-      · have hrge : xs'.length ≤ r := by omega
+      · have hrge : xs'.length ≤ r := by wr_omega
         rw [List.getElem?_eq_none hrge]
 
 /-- Key invariance lemma for `[Dyn2023, §7.1]` `strengthen`:
@@ -405,9 +405,9 @@ theorem stClearMarks_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨xs, marks⟩ with hxs_lt hws
   sep_words
   have hpL_end : 0 < xs.length → pList + xs.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpM_end : 0 < marks.length → pMark + marks.length ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos h); omega
+    have := hwords_2 (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
     let k := st.1
@@ -419,11 +419,11 @@ theorem stClearMarks_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < xs.length := by omega
+    have hk_lt : k < xs.length := by wr_omega
     have hmlen : (clearMarksModel (xs.take k) marks).length = marks.length := clearMarksModel_len _ _
     have hx_lt : xs[k]'hk_lt < marks.length := hxs_lt _ (List.getElem_mem hk_lt)
-    have hpL_k : pList + k < 2 ^ ws := by have := hpL_end (by omega); omega
-    have hpM_x : pMark + xs[k]'hk_lt < 2 ^ ws := by have := hpM_end (by omega); omega
+    have hpL_k : pList + k < 2 ^ ws := by have := hpL_end (by wr_omega); wr_omega
+    have hpM_x : pMark + xs[k]'hk_lt < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
     sep_step -- x := mem[pList + i]
     sep_step -- mem[pMark + x] := 0
     have hnxt : clearMarksModel (xs.take (k + 1)) marks =
@@ -436,7 +436,7 @@ theorem stClearMarks_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = xs.length := by omega
+    have hk_eq : k = xs.length := by wr_omega
     subst k
     sep_apply (show Assn.list pMark (clearMarksModel (xs.take xs.length) marks) =
       Assn.list pMark (clearMarksModel xs marks) from by simp)
@@ -474,7 +474,7 @@ lemma tdPathModel_length_le (cap : ℕ) (parList : List ℕ) :
     simp only [tdPathModel]
     split_ifs
     · have := tdPathModel_length_le cap parList fuel (parList.getD cur cap)
-      simp only [List.length_cons]; omega
+      simp only [List.length_cons]; wr_omega
     · simp
 
 end StrengthenPathProcs

@@ -58,7 +58,7 @@ theorem connChipStarSemanticData_of_copy {G : HGraph ℕ ℕ} {x : ConnChipStarI
       (x.loop.src.toHGraph.inc e).image (fun v => x.vertexLabels.getD v 0) =
         G.inc (x.edgeLabels.getD e 0) := by
     intro e he
-    have he' : e < x.edgeLabels.length := by omega
+    have he' : e < x.edgeLabels.length := by wr_omega
     have heK : e ∈ x.loop.src.toHGraph.edges := by rw [hKC,Finset.mem_range]; exact he'
     rw [hvertexLabels,List.getD_eq_getElem x.edgeLabels 0 he',← hinc e he']
     apply Finset.image_congr

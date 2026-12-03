@@ -50,7 +50,7 @@ theorem trivialDecomp_tagged_encode_length (G : Graph) :
     (1 :: (trivialDecomp G).encode).length = G.n + 6 := by
   rw [trivialDecomp_tagged_encode]
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_range]
-  omega
+  wr_omega
 
 /-- Whenever `G` has no `H`-minor and `G.n ≤ β`, `trivialDecomp G` is a valid decomposition answer
 for `(H, G, β)`. -/
@@ -59,11 +59,11 @@ theorem trivialDecomp_valid {H G : Graph} {β : ℕ}
     IsDecompositionAnswer H G β (1 :: (trivialDecomp G).encode) := by
   refine Or.inr ⟨hno, trivialDecomp G, ?_, rfl⟩
   have htree : (trivialDecomp G).td.tree.IsTree := by
-    have : Nonempty (Fin (trivialDecomp G).td.k) := ⟨⟨0, by change 0 < 1; omega⟩⟩
+    have : Nonempty (Fin (trivialDecomp G).td.k) := ⟨⟨0, by change 0 < 1; wr_omega⟩⟩
     refine ⟨⟨fun u v => ?_⟩, ?_⟩
     · have huv : u = v := Fin.ext (by
         have hu := u.isLt; have hv := v.isLt
-        change u.val < 1 at hu; change v.val < 1 at hv; omega)
+        change u.val < 1 at hu; change v.val < 1 at hv; wr_omega)
       subst huv
       exact SimpleGraph.Reachable.refl _
     · intro u p
@@ -81,19 +81,19 @@ theorem trivialDecomp_valid {H G : Graph} {β : ℕ}
     rw [ht, hbag0] at hv
     exact Finset.mem_range.mp hv
   · intro v hv
-    exact ⟨⟨0, by change 0 < 1; omega⟩, by rw [hbag0]; exact Finset.mem_range.mpr hv⟩
+    exact ⟨⟨0, by change 0 < 1; wr_omega⟩, by rw [hbag0]; exact Finset.mem_range.mpr hv⟩
   · intro e he
     have hval := hG.1 e he
-    exact ⟨⟨0, by change 0 < 1; omega⟩, by rw [hbag0]; exact Finset.mem_range.mpr hval.1,
+    exact ⟨⟨0, by change 0 < 1; wr_omega⟩, by rw [hbag0]; exact Finset.mem_range.mpr hval.1,
       by rw [hbag0]; exact Finset.mem_range.mpr hval.2⟩
   · intro v hv
     have : Nonempty {t : Fin (trivialDecomp G).td.k | v ∈ (trivialDecomp G).td.bag t} :=
-      ⟨⟨⟨0, by change 0 < 1; omega⟩,
+      ⟨⟨⟨0, by change 0 < 1; wr_omega⟩,
         by change v ∈ (trivialDecomp G).td.bag 0; rw [hbag0]; exact Finset.mem_range.mpr hv⟩⟩
     refine ⟨fun u w => ?_⟩
     have huw : u = w := Subtype.ext (Fin.ext (by
       have hu := u.1.isLt; have hw := w.1.isLt
-      change u.1.val < 1 at hu; change w.1.val < 1 at hw; omega))
+      change u.1.val < 1 at hu; change w.1.val < 1 at hw; wr_omega))
     subst huw
     exact SimpleGraph.Reachable.refl _
   · intro s t hadj
@@ -214,35 +214,35 @@ theorem exists_dedup_minorModel {H G : Graph} (hHas : H.HasMinor G) :
       | cons b bs ih =>
         simp only [List.flatMap_cons, List.length_append, encList, List.length_cons,
           List.map_cons, List.sum_cons]
-        omega
+        wr_omega
     simp only [MinorModel.encode, encLists, encList, List.length_cons, List.length_append, hfl,
       hM'_model.1, hM'_model.2.1]
     unfold minorWordBound Graph.size
-    omega
+    wr_omega
   have hwords : ∀ x ∈ 0 :: M'.encode, x < minorDigitBase H.size G.size := by
     intro x hx
     unfold minorDigitBase Graph.size
     simp only [MinorModel.encode, encLists, encList, List.mem_cons, List.mem_append,
       List.mem_flatMap] at hx
     rcases hx with rfl | (rfl | ⟨b, hb, rfl | hxb⟩) | rfl | hx_e
-    · omega
-    · rw [hM'_model.1]; omega
+    · wr_omega
+    · rw [hM'_model.1]; wr_omega
     · have hbl : b.length ≤ (M'.branch.map List.length).sum :=
         List.le_sum_of_mem (List.mem_map_of_mem hb)
-      omega
+      wr_omega
     · obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hb
       have hi' : i < H.n := by simpa [M', hblen] using hi
       have hvs : x ∈ M'.branchSet i := by
         simp only [MinorModel.branchSet, Set.mem_ofPred_eq, List.getD_eq_getElem _ _ hi]
         exact hxb
       have hxlt := hM'_model.2.2.1 i hi' x hvs
-      omega
-    · rw [hM'_model.2.1]; omega
+      wr_omega
+    · rw [hM'_model.2.1]; wr_omega
     · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hx_e
       have hj' : j < H.m := by simpa [hM'_model.2.1] using hj
       obtain ⟨he, _⟩ := hM'_model.2.2.2.2.2 ⟨j, hj'⟩
       rw [List.getD_eq_getElem _ _ hj] at he
-      omega
+      wr_omega
   exact ⟨0 :: M'.encode, ⟨M', ⟨hM'_model, hM'_nd⟩, rfl⟩, hlen_enc, hwords⟩
 
 /-- Existence of an `H`-minor in `G` is equivalent to existence of a bounded deduplicated tagged

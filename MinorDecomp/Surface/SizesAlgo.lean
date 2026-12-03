@@ -216,26 +216,26 @@ theorem surfStep_bounds {m : ℕ → ℕ → ℕ}
       surfaceStep m p D n ∧
     m p (crossingBudget p (D * n)) ≤
       (m p (crossingBudget p (D * n))) ^ (3 * crossingBudget p (D * n) - 2) := by
-  have hB2 : 2 ≤ crossingBudget p (D * n) := two_le_crossingBudget (by omega) _
-  set B := crossingBudget p (D * n) with hBdef
+  have hB2 : 2 ≤ crossingBudget p (D * n) := two_le_crossingBudget (by wr_omega) _
+  wr_set B := crossingBudget p (D * n) with hBdef
   have hm := hm_ge p B hp hB2
   have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) hm
   have hmB : B ≤ m p B := by
     have h1 := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hm
-    omega
+    wr_omega
   have hpow1 : m p B ≤ (m p B) ^ (3 * B - 2) := by
     calc m p B = (m p B) ^ 1 := (pow_one _).symm
-      _ ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hpow2 : (m p B) ^ 2 ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hpow2 : (m p B) ^ 2 ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h3B : 3 * B ≤ (m p B) ^ 2 := by
     rw [sq]
-    calc 3 * B ≤ m p B * B := Nat.mul_le_mul_right _ (by omega)
+    calc 3 * B ≤ m p B * B := Nat.mul_le_mul_right _ (by wr_omega)
       _ ≤ m p B * m p B := Nat.mul_le_mul_left _ hmB
   refine ⟨hB2, le_trans h3B hpow2, ?_, hpow1⟩
   show 2 * (m p B) ^ (3 * B - 2) ≤
     fillOrderBound m p (crossingBudget p (D * n)) + 4 * p ^ 2 + (10 * D + 1) * n + 20
   have : fillOrderBound m p (crossingBudget p (D * n)) = 2 * (m p B) ^ (3 * B - 2) := rfl
-  omega
+  wr_omega
 
 end
 
@@ -248,14 +248,14 @@ private theorem surfSizeTime_eq_sum (m : ℕ → ℕ → ℕ) (T_m : ℕ × ℕ 
       50 + sumUpTo (fun i => surfStepTime T_m p D (surfaceSizeFrom m p D M i) + 50) k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [surfSizeTime, ih, sumUpTo]; omega
+  | succ k ih => rw [surfSizeTime, ih, sumUpTo]; wr_omega
 
 private theorem surfSizeSpace_eq_sum (m : ℕ → ℕ → ℕ) (T_m : ℕ × ℕ → ℕ) (p D M k : ℕ) :
     surfSizeSpace m T_m p D M k =
       1 + sumUpTo (fun i => 1 + surfStepSpace T_m p D (surfaceSizeFrom m p D M i)) k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [surfSizeSpace, ih, sumUpTo]; omega
+  | succ k ih => rw [surfSizeSpace, ih, sumUpTo]; wr_omega
 
 private theorem primrec_choose_two : Primrec (fun p : ℕ => p.choose 2) := by
   have h : (fun p : ℕ => p.choose 2) = fun p => p * (p - 1) / 2 := by
@@ -278,7 +278,7 @@ theorem computable_surfStep_cost {T_m : ℕ × ℕ → ℕ} (hT : Computable T_m
   have hpow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hmax : Primrec₂ (fun a b : ℕ => max a b) := by
     have h : (fun a b : ℕ => max a b) = fun a b => a + (b - a) := by
-      funext a b; omega
+      funext a b; wr_omega
     rw [h]
     exact Primrec.nat_add.comp Primrec.fst (Primrec.nat_sub.comp Primrec.snd Primrec.fst)
   have hE : Computable (fun x : ℕ × ℕ × ℕ => surfExp x.1 x.2.1 x.2.2) := by
@@ -367,12 +367,12 @@ private theorem pt_block_le (a x k : ℕ) :
 private theorem pt_block_le' (a x v : ℕ) (hav : a + 1 ≤ v) :
     (a ↦ x) * Assn.block (a + 1) (v - (a + 1)) ≤ Assn.block a (v - a) := by
   have h := pt_block_le a x (v - (a + 1))
-  rwa [show v - (a + 1) + 1 = v - a by omega] at h
+  rwa [show v - (a + 1) + 1 = v - a by wr_omega] at h
 
 private theorem block_join (a b v : ℕ) (hab : a ≤ b) (hbv : b ≤ v) :
     Assn.block a (b - a) * Assn.block b (v - b) = Assn.block a (v - a) := by
   have h := (Assn.block_add a (b - a) (v - b)).symm
-  rwa [show a + (b - a) = b by omega, show b - a + (v - b) = v - a by omega] at h
+  rwa [show a + (b - a) = b by wr_omega, show b - a + (v - b) = v - a by wr_omega] at h
 
 /-- `surfPow` meets its spec. -/
 theorem surfPow_meets {w : ℕ} {p : Program} {f : ℕ} (hproc : p.procs[f]? = some (surfPow f)) :
@@ -382,13 +382,13 @@ theorem surfPow_meets {w : ℕ} {p : Program} {f : ℕ} (hproc : p.procs[f]? = s
   sep_step -- if exp == 0
   · subst hcond
     sep_step -- return 1
-  · have hsub_pow : base ^ (exp - 1) ≤ base ^ exp := Nat.pow_le_pow_right hbase (by omega)
-    have hsub_fit : base ^ (exp - 1) < 2 ^ w := by omega
+  · have hsub_pow : base ^ (exp - 1) ≤ base ^ exp := Nat.pow_le_pow_right hbase (by wr_omega)
+    have hsub_fit : base ^ (exp - 1) < 2 ^ w := by wr_omega
     sep_step -- e1 := exp - 1
     sep_step from (base, exp - 1) -- sub := self(base, e1)
     subst hsub
     have hmul_eq : base ^ (exp - 1) * base = base ^ exp := by
-      have heq : exp = (exp - 1) + 1 := by omega
+      have heq : exp = (exp - 1) + 1 := by wr_omega
       conv_rhs => rw [heq, pow_succ]
     have hmul_fit : base ^ (exp - 1) * base < 2 ^ w := by rw [hmul_eq]; exact hpow
     sep_step -- res := sub * base
@@ -415,8 +415,8 @@ theorem surfStep_meets {w : ℕ} {prog : Program} {f powP mP : ℕ} {m : ℕ →
   have h37 : 37 ≤ Bv := by
     have h1 : 1 ≤ surfExp p D n := by
       unfold surfExp; have := le_max_right (4 * (D * n)) (2 * p ^ 2)
-      have : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by omega)
-      omega
+      have : 1 ≤ p ^ 2 := Nat.one_le_pow _ _ (by wr_omega)
+      wr_omega
     rw [← hBe]
     calc 37 = 37 ^ 1 := rfl
       _ ≤ 37 ^ surfExp p D n := Nat.pow_le_pow_right (by norm_num) h1
@@ -427,7 +427,7 @@ theorem surfStep_meets {w : ℕ} {prog : Program} {f powP mP : ℕ} {m : ℕ →
   have hdn : (10 * D + 1) * n = 10 * (D * n) + n := by ring
   have hpp : p ^ 2 = p * p := sq p
   have hL : 4 * (D * n) + (2 * (p * p) - 4 * (D * n)) = max (4 * (D * n)) (2 * p ^ 2) := by
-    rw [hpp]; omega
+    rw [hpp]; wr_omega
   have hexp_eq : 36 * (4 * (D * n) + (2 * (p * p) - 4 * (D * n))) = surfExp p D n := by
     rw [hL]; rfl
   have hspace : surfStepSpace T_m p D n = 1 + T_m (p, Bv) := by
@@ -438,7 +438,7 @@ theorem surfStep_meets {w : ℕ} {prog : Program} {f powP mP : ℕ} {m : ℕ →
   rw [hspace] at hhp
   have hfree : Assn.free hp (1 + T_m (p, Bv) + rem) =
       (hp ↦ 0) * Assn.free (hp + 1) (T_m (p, Bv) + rem) := by
-    rw [show 1 + T_m (p, Bv) + rem = (T_m (p, Bv) + rem) + 1 by omega]; rfl
+    rw [show 1 + T_m (p, Bv) + rem = (T_m (p, Bv) + rem) + 1 by wr_omega]; rfl
   rw [hspace, htime]
   sep_apply hfree
   sep_step -- r := D * n
@@ -470,7 +470,7 @@ theorem surfStep_meets {w : ℕ} {prog : Program} {f powP mP : ℕ} {m : ℕ →
   sep_step -- s2 := s1 + dn
   sep_step -- s := s2 + 20
   sep_step -- mem[hp] := s
-  sep_apply (pt_block_le' (hp + 1) mvv vM (by omega))
+  sep_apply (pt_block_le' (hp + 1) mvv vM (by wr_omega))
   sep_step -- return vM
 
 private theorem pt_block_pt_block_le (a x b y v : ℕ) (hab : a + 1 ≤ b) (hbv : b + 1 ≤ v) :
@@ -478,7 +478,7 @@ private theorem pt_block_pt_block_le (a x b y v : ℕ) (hab : a + 1 ≤ b) (hbv 
       Assn.block a (v - a) := by
   calc _ ≤ Assn.block a (b - a) * Assn.block b (v - b) :=
         Assn.mul_le_mul_of_le (pt_block_le' a x b hab) (pt_block_le' b y v hbv)
-    _ = Assn.block a (v - a) := block_join a b v (by omega) (by omega)
+    _ = Assn.block a (v - a) := block_join a b v (by wr_omega) (by wr_omega)
 
 /-- `surfSizeFrom` meets its spec. -/
 theorem surfSizeFrom_meets {w : ℕ} {prog : Program} {f stepP : ℕ} {m : ℕ → ℕ → ℕ}
@@ -490,14 +490,14 @@ theorem surfSizeFrom_meets {w : ℕ} {prog : Program} {f stepP : ℕ} {m : ℕ �
   sep_step -- if k == 0
   · subst hcond
     have hs0 : surfaceSizeFrom m p D M 0 = M + (10 - M) := by
-      rw [surfaceSizeFrom_zero]; omega
+      rw [surfaceSizeFrom_zero]; wr_omega
     have hsp : surfSizeSpace m T_m p D M 0 = 1 := rfl
     have htm : surfSizeTime m T_m p D M 0 = 50 := rfl
     rw [hsp] at hhp
     rw [hsp, htm]
     rw [hs0] at hfit
     have hfree : Assn.free hp (1 + rem) = (hp ↦ 0) * Assn.free (hp + 1) rem := by
-      rw [show 1 + rem = rem + 1 by omega]; rfl
+      rw [show 1 + rem = rem + 1 by wr_omega]; rfl
     sep_apply hfree
     sep_step -- t := 10 - M
     sep_step -- s := M + t
@@ -506,7 +506,7 @@ theorem surfSizeFrom_meets {w : ℕ} {prog : Program} {f stepP : ℕ} {m : ℕ �
     sep_step -- return v
     rw [Nat.sub_self, Assn.block_zero, one_mul]
     exact Assn.credits_le_gc (by norm_num)
-  · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  · obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by wr_omega⟩
     obtain ⟨n, hn⟩ : ∃ n, surfaceSizeFrom m p D M k' = n := ⟨_, rfl⟩
     have hsucc : surfaceSizeFrom m p D M (k' + 1) = surfaceStep m p D n := by
       rw [surfaceSizeFrom_succ, hn]
@@ -525,7 +525,7 @@ theorem surfSizeFrom_meets {w : ℕ} {prog : Program} {f stepP : ℕ} {m : ℕ �
     rw [hsucc] at hfit
     have hfree : Assn.free hp (1 + S1 + S2 + rem) =
         (hp ↦ 0) * Assn.free (hp + 1) (S1 + (S2 + rem)) := by
-      rw [show 1 + S1 + S2 + rem = (S1 + (S2 + rem)) + 1 by omega]; rfl
+      rw [show 1 + S1 + S2 + rem = (S1 + (S2 + rem)) + 1 by wr_omega]; rfl
     sep_apply hfree
     sep_step -- k1 := k - 1
     sep_step -- hp1 := hp + 1
@@ -541,7 +541,7 @@ theorem surfSizeFrom_meets {w : ℕ} {prog : Program} {f stepP : ℕ} {m : ℕ �
     rw [hS2] at hv2b
     sep_step -- s := mem[v1]
     sep_step -- mem[hp] := s
-    sep_apply (pt_block_pt_block_le (hp + 1) n v1 (surfaceStep m p D n) v2 (by omega) (by omega))
+    sep_apply (pt_block_pt_block_le (hp + 1) n v1 (surfaceStep m p D n) v2 (by wr_omega) (by wr_omega))
     sep_step -- return v2
 
 /-- `surfSigma` meets its spec. -/
@@ -559,14 +559,14 @@ theorem surfSigma_meets {w : ℕ} {prog : Program} {f sizeP : ℕ} {m : ℕ → 
       _ ≤ p.choose 2 := Nat.choose_le_choose 2 hp5
   have hpqlt : p * (p - 1) < 2 * h + 2 := by
     rw [← hh']; have := Nat.div_add_mod (p * (p - 1)) 2; have := Nat.mod_lt (p * (p - 1)) two_pos
-    omega
+    wr_omega
   obtain ⟨s0, hs0⟩ : ∃ s0, surfaceSizeFrom m p D M h = s0 := ⟨_, rfl⟩
   have hsig : surfaceSigma m p D M = s0 + M + h * (D + 3) + 10 := by
     show surfaceSize m p (p.choose 2) D M 0 + M + p.choose 2 * (D + 3) + 10 = _
     rw [hh, show surfaceSize m p h D M 0 = s0 by rw [← hs0]; rfl]
-  have hD3 : D + 3 ≤ h * (D + 3) := Nat.le_mul_of_pos_left _ (by omega)
-  have h3h : h * 3 ≤ h * (D + 3) := Nat.mul_le_mul_left h (by omega)
-  have hpqw : p * (p - 1) < 2 ^ w := by rw [hsig] at hfit; omega
+  have hD3 : D + 3 ≤ h * (D + 3) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h3h : h * 3 ≤ h * (D + 3) := Nat.mul_le_mul_left h (by wr_omega)
+  have hpqw : p * (p - 1) < 2 ^ w := by rw [hsig] at hfit; wr_omega
   have hsp : surfSigmaSpace m T_m p D M = 1 + surfSizeSpace m T_m p D M h := by
     unfold surfSigmaSpace; rw [hh]
   have htm : surfSigmaTime m T_m p D M = surfSizeTime m T_m p D M h + 100 := by
@@ -576,7 +576,7 @@ theorem surfSigma_meets {w : ℕ} {prog : Program} {f sizeP : ℕ} {m : ℕ → 
   rw [hsig] at hfit
   rw [hsp, htm, hS1]
   have hfree : Assn.free hp (1 + S1 + rem) = (hp ↦ 0) * Assn.free (hp + 1) (S1 + rem) := by
-    rw [show 1 + S1 + rem = (S1 + rem) + 1 by omega]; rfl
+    rw [show 1 + S1 + rem = (S1 + rem) + 1 by wr_omega]; rfl
   sep_apply hfree
   sep_step -- p1 := p - 1
   sep_step -- pq := p * p1
@@ -595,7 +595,7 @@ theorem surfSigma_meets {w : ℕ} {prog : Program} {f sizeP : ℕ} {m : ℕ → 
   sep_step -- x2 := x1 + hd
   sep_step -- x := x2 + 10
   sep_step -- mem[hp] := x
-  sep_apply (pt_block_le' (hp + 1) s0 v (by omega))
+  sep_apply (pt_block_le' (hp + 1) s0 v (by wr_omega))
   sep_step -- return v
 
 end

@@ -37,7 +37,7 @@ namespace MinorDecomp
 /-- The index of the cycle of level `i` of a handle: cycle `g + 1 + i`. -/
 abbrev letterLevelRing {s n : ℕ} {g : Fin s} (hg_room : g.1 + 3 * n + 3 < s)
     (i : Fin (3 * n + 3)) : Fin s :=
-  ⟨g.1 + 1 + i.1, by have := i.2; omega⟩
+  ⟨g.1 + 1 + i.1, by have := i.2; wr_omega⟩
 
 namespace LetterHandleCycles
 
@@ -75,11 +75,11 @@ theorem ax_eq (hXorth : ∀ φ k (r : Fin s), IsOrthogonalToCycle (radX φ k) (C
   have hax := cyc.hax i φ k
   have hbxk := hbx φ k
   refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-    (hXorth φ k _) (hXlen φ k) (by omega) (cyc.hax_C i φ k) fun he hC => ?_
+    (hXorth φ k _) (hXlen φ k) (by wr_omega) (cyc.hax_C i φ k) fun he hC => ?_
   refine (cyc.hmid i φ k).2.2.2.2.2.2 _ ?_ hC
   simp only [letterHMid, letterMid, Path.append, Path.subpath, List.append_assoc, List.mem_append,
     List.mem_map, List.mem_range]
-  refine Or.inl ⟨0, by omega, ?_⟩
+  refine Or.inl ⟨0, by wr_omega, ?_⟩
   rw [Nat.add_zero, List.getD_eq_getElem _ _ he]
 
 /-- **The program finds the `Y` contacts of `cyc`**, as for the `X` contacts: the last edge of the
@@ -92,11 +92,11 @@ theorem ay_eq (hYorth : ∀ φ k (r : Fin s), IsOrthogonalToCycle (radY φ k) (C
   have hay := cyc.hay i φ k
   have hbyk := hby φ k
   refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-    (hYorth φ k _) (hYlen φ k) (by omega) (cyc.hay_C i φ k) fun he hC => ?_
+    (hYorth φ k _) (hYlen φ k) (by wr_omega) (cyc.hay_C i φ k) fun he hC => ?_
   refine (cyc.hmid i φ k).2.2.2.2.2.2 _ ?_ hC
   simp only [letterHMid, letterMid, Path.append, Path.subpath, Path.reverse, List.append_assoc,
     List.mem_append, List.mem_map, List.mem_range, List.mem_reverse]
-  refine Or.inr (Or.inr ⟨0, by omega, ?_⟩)
+  refine Or.inr (Or.inr ⟨0, by wr_omega, ?_⟩)
   rw [Nat.add_zero, List.getD_eq_getElem _ _ he]
 
 /-! ## 2. The arcs -/
@@ -104,13 +104,13 @@ theorem ay_eq (hYorth : ∀ φ k (r : Fin s), IsOrthogonalToCycle (radY φ k) (C
 /-- The contacts are the ends of the arcs. -/
 private theorem cX_eq (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
     cyc.cX i φ k = (radX φ k).verts[cyc.ax i φ k]'(by
-      have := cyc.hax i φ k; have := hbx φ k; omega) := by
+      have := cyc.hax i φ k; have := hbx φ k; wr_omega) := by
   simp only [cX]
   rw [List.getD_eq_getElem]
 
 private theorem cY_eq (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
     cyc.cY i φ k = (radY φ k).verts[cyc.ay i φ k]'(by
-      have := cyc.hay i φ k; have := hby φ k; omega) := by
+      have := cyc.hay i φ k; have := hby φ k; wr_omega) := by
   simp only [cY]
   rw [List.getD_eq_getElem]
 

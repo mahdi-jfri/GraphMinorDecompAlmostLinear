@@ -44,7 +44,7 @@ def flatForestSearchSpec (w : ℕ) (G : Graph) (cols q : ℕ) (labels : List ℕ
       (∀ v < G.n, ∀ i : Fin cols, v ∈ parts i ↔ labels.getD v 0 = i.1 + 1) ∧
       (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧
       (∀ X ∈ 𝒜, ∃ k : Fin (cols - 1),
-        X = parts ⟨k.1, by omega⟩ ∪ parts ⟨k.1 + 1, by omega⟩) ∧
+        X = parts ⟨k.1, by wr_omega⟩ ∪ parts ⟨k.1 + 1, by wr_omega⟩) ∧
       (∀ v < G.n, labels.getD v 0 ≠ 0 ↔ v ∈ unionFamily 𝒜) ∧
       (¬ ∃ ℛ : Finset (List ℕ), IsFamilyLinkage G.adj 𝒜 ℛ ∧ ℛ.card = q) ∧
       cols ≤ G.n ∧
@@ -86,7 +86,7 @@ theorem flatForestSearch_meets {w : ℕ} {prog : Program} {f initP fillP loopP :
   have hLeaf : ∀ v ∈ (flatInitialForestState G cols).forest.verts,
       (flatInitialForestState G cols).forest.deg v = 1 ↔ v ∈ unionFamily 𝒜 := hValid.2.2.1
   have hFamilyLeaf : ∀ X ∈ 𝒜, ((flatInitialForestState G cols).forest.leaves ∩ X).card ≤ 1 := hValid.2.2.2
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (G.n, cols)
   sep_step from (G.n, 0)
   sep_step from (flatInitialForestState G cols)

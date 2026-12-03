@@ -182,7 +182,7 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
     D.k D.k D.k D.k D.k D.k (D.k + 1) (G.n + G.m + D.k + 1) G.n (G.n + G.m + D.k) room room room
     room (room + room) room
   simp only [Assn.free]
-  have h28 : 28 < 2 ^ w := by unfold sbdSpace at hZ; omega
+  have h28 : 28 < 2 ^ w := by unfold sbdSpace at hZ; wr_omega
   have hsv1 : 1 ≤ C := hC
   refine SE.tl_tank_at 3 _ _ rfl ?_
   simp only [List.set_cons_succ, List.set_cons_zero]
@@ -192,11 +192,11 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
   dsimp only at hGs hD hunbr hk hadh hC
   have hZ' : Z + sbdSpace C C C C C C C + (D.k + D.k + G.n) + 2 + (G.n + G.m) + (G.n + G.m) + D.k +
       D.k + D.k + D.k + D.k + D.k + (D.k + 1) + (G.n + G.m + D.k + 1) + G.n + (G.n + G.m + D.k) +
-      room + room + room + room + (room + room) + room + 2 + 2 + 2 < 2 ^ w := by omega
+      room + room + room + room + (room + room) + room + 2 + 2 + 2 < 2 ^ w := by wr_omega
   have hAd := th_mkSBDLayout_addrsOk (w := w) (h := Z) (capN := C) (capTE := C) (capA := C)
-    (capV := C) (capE := C) (capI := C) (capVG := C) (by omega)
+    (capV := C) (capE := C) (capI := C) (capVG := C) (by wr_omega)
   have hBR : ∀ S, BuildRes C C C C C C (4 * buildRoom (G.n + G.m) D.k (2 * k) + 1) S →
-      BuildRes C C C C C C (4 * room + 1) S := fun S h => h.mono (by omega)
+      BuildRes C C C C C C (4 * room + 1) S := fun S h => h.mono (by wr_omega)
   clear hZ
   try subst_vars
   -- the addresses of the arrays. Their equations are substituted only after the last one, so
@@ -223,12 +223,15 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
   sep_step
   sep_step
   sep_step
+  -- the last pointer fits in a word
+  have ho2P2 : o2P + 2 < 2 ^ w := by wr_omega
   sep_step
+  clear ho2P2
   subst_vars
   -- Main Lemma 4.2
   sep_apply list_encode_eq gE G
   rw [show Assn.list (gE + 1 + 1) (edgeCells G.edges) = Assn.list (gE + 2) (edgeWords G) by
-    rw [show gE + 1 + 1 = gE + 2 by omega]; rfl]
+    rw [show gE + 1 + 1 = gE + 2 by wr_omega]; rfl]
   refine SE.tl_tank_at 5 _ _ rfl ?_
   simp only [List.set_cons_succ, List.set_cons_zero]
   rw [show Assn.tank (Z + sbdSpace C C C C C C C) (D.k + D.k + G.n) =
@@ -240,12 +243,12 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
       List.replicate (room + room) 0, List.replicate room 0⟩ :=
     ⟨hGs.1, hGs, hN3, hD, treeAdj_incNbrList hD, hunbr, hk, hadh, hcap, hw, hsv, hAd,
       by simp, by simp, by simp, by simp, by simp,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega,
-      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; omega⟩
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega,
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega,
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega,
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega,
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega,
+      by simp only [List.length_replicate, BuildIn.room, BuildIn.N]; wr_omega⟩
   have l1 : (List.replicate room 0).length = room := List.length_replicate ..
   have l2 : (List.replicate (room + room) 0).length = room + room := List.length_replicate ..
   have l3 : (List.replicate (G.n + G.m) 0).length = G.n + G.m := List.length_replicate ..
@@ -262,7 +265,6 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
       List.replicate G.n 0, List.replicate 2 0, List.replicate (G.n + G.m + D.k) 0,
       List.replicate room 0, List.replicate room 0, List.replicate room 0, List.replicate room 0,
       List.replicate (room + room) 0, List.replicate room 0⟩ : BuildIn)
-  on_goal 2 => rwa [l2]
   have hR := hBR S h_3
   rw [show thTdsBuildCost ⟨G, D, incNbrList (bdTreeGraph D), k, 0, mkSBDLayout Z C C C C C C C,
       C, C, C, C, C, C, C, List.replicate (G.n + G.m) 0, List.replicate (G.n + G.m) 0,
@@ -274,6 +276,6 @@ theorem thStore_meets {w : ℕ} {p : Program} {f initP buildP : ℕ}
   sep_run
   -- a bound of an address that a step leaves (`cP + room < 2 ^ w`): by the equations of the
   -- addresses and `hZ'`
-  all_goals omega
+  all_goals wr_omega
 
 end MinorDecomp

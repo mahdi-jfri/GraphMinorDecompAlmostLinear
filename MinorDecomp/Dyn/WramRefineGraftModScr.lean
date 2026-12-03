@@ -29,7 +29,7 @@ lemma refGraftScrBufs_congr {p L : ℕ} {s s' : ℕ → List ℕ} :
   | 0, _ => rfl
   | n + 1, h => by
     simp only [refGraftScrBufs]
-    rw [refGraftScrBufs_congr (fun i hi => h i (by omega)), h n (by omega)]
+    rw [refGraftScrBufs_congr (fun i hi => h i (by wr_omega)), h n (by wr_omega)]
 
 /-- **A block is `n` buffers.** A block of `n * L` words at `p` is `n` buffers of `L` words each,
 with some contents. -/
@@ -38,7 +38,7 @@ theorem refGraftScrBufs_of_block (p L : ℕ) : ∀ n : ℕ,
       ⨆ s : ℕ → List ℕ, ⌜∀ i < n, (s i).length = L⌝ * refGraftScrBufs p L s n
   | 0 => by
     rw [Nat.zero_mul, Assn.block_zero]
-    exact Assn.le_iSup_of (fun _ => []) (Assn.le_pure_mul (fun i hi => absurd hi (by omega))
+    exact Assn.le_iSup_of (fun _ => []) (Assn.le_pure_mul (fun i hi => absurd hi (by wr_omega))
       le_rfl)
   | n + 1 => by
     rw [Nat.succ_mul, Assn.block_add]
@@ -56,7 +56,7 @@ theorem refGraftScrBufs_of_block (p L : ℕ) : ∀ n : ℕ,
       by_cases h : i = n
       · subst h
         simpa using hl
-      · simpa [h] using hs i (by omega)
+      · simpa [h] using hs i (by wr_omega)
     · simp only [refGraftScrBufs, ↓reduceIte]
       exact le_of_eq (congrArg (· * Assn.list (p + n * L) l)
         (refGraftScrBufs_congr (fun i hi => by simp [Nat.ne_of_lt hi])).symm)

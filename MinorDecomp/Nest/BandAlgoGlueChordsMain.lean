@@ -151,6 +151,7 @@ public theorem lcBuildChordPieces_meets {w : ℕ} {p : Program}
     (twoPiecesRDerived (buildChordPiecesTwoR x)).2.2 pS2 ptrs.bS2)
   sep_apply lcSepBox_eq (lcRingOutOwnPre x.capFlat pRingOut ptrs.ro)
   -- Call 2: lcBuildChordPiecesB
+  have hfa' : fa = (twoPiecesADerived (buildChordPiecesTwoA x)).2.1 := by assumption
   sep_step from (x, ptrs)
   -- Return tot
   sep_step

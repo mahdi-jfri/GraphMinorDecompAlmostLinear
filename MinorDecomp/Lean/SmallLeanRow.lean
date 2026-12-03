@@ -151,7 +151,7 @@ theorem slRow_meets {w : ℕ} {p : Program} {f pr : ℕ} (hp : p.procs[f]? = som
         Assn.list mS (wsMarks G.n ∅), Wram.incAssn io ib ie G,
         Assn.tank h (Flow.flowSpace G.n), Assn.list res rs]⟩) with ⟨b0, o0, v0, z1, z2, zd⟩
   · have hj : t2 < D.k := hhi
-    have hl : t₁ * D.k + t2 < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
+    have hl : t₁ * D.k + t2 < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
     have e := D.getElem_slDM ht₁ hj hl
     obtain ⟨hb, ho, hv, hz1, hz2, hzd⟩ := hinv_1
     sep_step
@@ -160,14 +160,14 @@ theorem slRow_meets {w : ℕ} {p : Program} {f pr : ℕ} (hp : p.procs[f]? = som
       sep_step
       · rcases h_7 with ⟨-, hwit⟩ | ⟨h0, -⟩
         swap
-        · omega
+        · wr_omega
         obtain ⟨r0, r1, rfl⟩ : ∃ a b, rs = [a, b] := by
           match rs, hrs with
           | [a, b], _ => exact ⟨a, b, rfl⟩
         sep_step
         sep_step
         rw [show ([r0, r1].set 0 t₁).set 1 t2 = [t₁, t2] from rfl]
-        have h1 : (1 : ℤ) ≤ ↑D.k - ↑t2 := by omega
+        have h1 : (1 : ℤ) ≤ ↑D.k - ↑t2 := by wr_omega
         have h2 := mul_le_mul_of_nonneg_right h1 (by positivity : (0 : ℤ) ≤ ↑W + 60)
         sep_run
         exact Or.inl ⟨rfl, ⟨t₁, ht₁⟩, ⟨t2, hj⟩, rfl, rfl, hcond, hwit⟩

@@ -41,7 +41,7 @@ theorem tdTreeGraph_treeAdj {J : Graph} {D : TreeDecomp} (hTD : D.IsTreeDecompos
   refine ⟨fun u _ v hv => ?_, fun u v => ?_, fun u _ => ?_⟩
   · rcases mem_incNbrList_iff.mp hv with ⟨e, he, hJ⟩
     have hev : e.1 < D.k ∧ e.2 < D.k := hV e he
-    rcases hJ with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+    rcases hJ with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
   · constructor
     · rintro ⟨hne, e, he, hJ⟩
       exact mem_incNbrList_iff.mpr ⟨e, he, hJ⟩
@@ -183,14 +183,14 @@ theorem splitCentroidStep_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitCentroidStep) :
     Meets w p f ((splitCentroidStepSpec w).withCost fun x _ => 50 * (x.Tadj x.c).length + 60) := by
   sep_enter x with hc hTadj hparL hsubL htotFit hw2
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (adj_eq o b x.k x.Tadj).symm
   have hlo := length_offsets x.k x.Tadj
-  have hO0 : (offsets x.k x.Tadj)[x.c]'(by omega) = start x.Tadj x.c := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Tadj (by omega)]
-  have hO1 : (offsets x.k x.Tadj)[x.c + 1]'(by omega) = start x.Tadj x.c + (x.Tadj x.c).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Tadj (by omega), start_succ]
-  have hpc_el : x.par[x.c]'(by omega) = x.par.getD x.c 0 := (List.getD_eq_getElem x.par 0 (by omega)).symm
+  have hO0 : (offsets x.k x.Tadj)[x.c]'(by wr_omega) = start x.Tadj x.c := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Tadj (by wr_omega)]
+  have hO1 : (offsets x.k x.Tadj)[x.c + 1]'(by wr_omega) = start x.Tadj x.c + (x.Tadj x.c).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Tadj (by wr_omega), start_succ]
+  have hpc_el : x.par[x.c]'(by wr_omega) = x.par.getD x.c 0 := (List.getD_eq_getElem x.par 0 (by wr_omega)).symm
   sep_step with hhalf; subst hhalf -- half := total / 2
   sep_step with hlo_eq; rw [hO0] at hlo_eq; subst hlo_eq -- lo
   sep_step with hhi_eq; rw [hO1] at hhi_eq; subst hhi_eq -- hi
@@ -208,21 +208,21 @@ theorem splitCentroidStep_meets {w : ℕ} {p : Program} {f : ℕ}
         40 * (start x.Tadj x.c + (x.Tadj x.c).length - j) + 10,
         [Assn.list o (offsets x.k x.Tadj), Assn.list b (targets x.k x.Tadj),
          Assn.list parPtr x.par, Assn.list subPtr x.sub]⟩) with ⟨nxt, v⟩
-  · have hm : j - start x.Tadj x.c < (x.Tadj x.c).length := by omega
+  · have hm : j - start x.Tadj x.c < (x.Tadj x.c).length := by wr_omega
     have hlt_t : j < (targets x.k x.Tadj).length := by
       rw [length_targets]
-      have := start_mono x.Tadj (Nat.succ_le_of_lt hc); rw [start_succ] at this; omega
+      have := start_mono x.Tadj (Nat.succ_le_of_lt hc); rw [start_succ] at this; wr_omega
     have hv_eq : (targets x.k x.Tadj)[j]'hlt_t = (x.Tadj x.c).getD (j - start x.Tadj x.c) 0 := by
-      have hj_eq : j = start x.Tadj x.c + (j - start x.Tadj x.c) := by omega
+      have hj_eq : j = start x.Tadj x.c + (j - start x.Tadj x.c) := by wr_omega
       rw [← List.getD_eq_getElem _ 0 hlt_t]
       conv_lhs => rw [hj_eq]
       exact targets_getD hc hm
     have hv_mem : (x.Tadj x.c).getD (j - start x.Tadj x.c) 0 ∈ x.Tadj x.c := by
       rw [List.getD_eq_getElem _ _ hm]; exact List.getElem_mem hm
     have hv_lt : (x.Tadj x.c).getD (j - start x.Tadj x.c) 0 < x.k := hTadj x.c hc _ hv_mem
-    have hsub_el : x.sub[(x.Tadj x.c).getD (j - start x.Tadj x.c) 0]'(by omega) =
+    have hsub_el : x.sub[(x.Tadj x.c).getD (j - start x.Tadj x.c) 0]'(by wr_omega) =
         x.sub.getD ((x.Tadj x.c).getD (j - start x.Tadj x.c) 0) 0 :=
-      (List.getD_eq_getElem x.sub 0 (by omega)).symm
+      (List.getD_eq_getElem x.sub 0 (by wr_omega)).symm
     sep_step with hv_s; rw [hv_eq] at hv_s; subst hv_s
     sep_step -- if v == pc
     · sep_run
@@ -230,29 +230,29 @@ theorem splitCentroidStep_meets {w : ℕ} {p : Program} {f : ℕ}
       · left; refine ⟨rfl, fun m hm' hne => ?_⟩
         by_cases hmeq : m = j - start x.Tadj x.c
         · subst hmeq; exact absurd hcond hne
-        · exact hall m (by omega) hne
+        · exact hall m (by wr_omega) hne
       · exact Or.inr hhit
     · sep_step -- if half < mem[subPtr + v]
       · sep_run
         right
         refine ⟨hv_mem, hcond, ?_⟩
-        rw [hsub_el] at hcond_1; omega
+        rw [hsub_el] at hcond_1; wr_omega
       · sep_run
         rcases hinv_2 with ⟨rfl, hall⟩ | hhit
         · left; refine ⟨rfl, fun m hm' hne => ?_⟩
           by_cases hmeq : m = j - start x.Tadj x.c
-          · subst hmeq; rw [hsub_el] at hcond_1; omega
-          · exact hall m (by omega) hne
+          · subst hmeq; rw [hsub_el] at hcond_1; wr_omega
+          · exact hall m (by wr_omega) hne
         · exact Or.inr hhit
   · sep_apply adj_eq o b x.k x.Tadj
     sep_run
     rcases hinv_2 with ⟨rfl, hall⟩ | hhit
     · left; refine ⟨rfl, fun u hu hne => ?_⟩
       rcases List.mem_iff_getElem.mp hu with ⟨m, hm, rfl⟩
-      have h1 := hall m (by omega) (by rwa [List.getD_eq_getElem _ _ hm])
+      have h1 := hall m (by wr_omega) (by rwa [List.getD_eq_getElem _ _ hm])
       rwa [List.getD_eq_getElem _ _ hm] at h1
     · exact Or.inr hhit
-  · left; exact ⟨rfl, fun _ hm => by omega⟩
+  · left; exact ⟨rfl, fun _ hm => by wr_omega⟩
 
 /-- Walk from root `0` to a weighted centroid using `splitCentroidStep` (requires only `totalWt < 2 ^ w`). -/
 wram_def splitCentroidWalk (stepP : ℕ) (o, b, parPtr, subPtr) {
@@ -290,12 +290,12 @@ theorem splitCentroidWalk_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     Meets w p f ((splitCentroidWalkSpec w).withCost fun x _ =>
       55 * start x.Tadj x.D.k + 120 * x.D.k + 180) := by
   sep_enter x with htree hTadj htotFit hw2
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hk_pos : 0 < x.D.k := RootedOrder.k_pos htree
   have hsub_len := length_subAt x.G x.D x.owner x.wt x.hR 1
-  have hsub0 : (subAt x.G x.D x.owner x.wt x.hR 1)[0]'(by omega) = totalWt x.G x.wt := by
+  have hsub0 : (subAt x.G x.D x.owner x.wt x.hR 1)[0]'(by wr_omega) = totalWt x.G x.wt := by
     have h1 := subAt_one_getElem x.G x.D x.owner x.wt htree x.hR ⟨0, hk_pos⟩
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some] at h1
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some] at h1
     rw [h1]; simp [subWt]
   sep_step with htot_eq; rw [hsub0] at htot_eq; subst htot_eq
   sep_step -- c := 0
@@ -319,10 +319,10 @@ theorem splitCentroidWalk_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     have hord_len : x.ord.length = x.D.k := x.hR.ord_len
     have hpar_len : x.par.length = x.D.k := x.hR.par_len
     have hc_lt : c < x.D.k := by
-      rw [← hinv_1, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hinv_1, List.getD_eq_getElem _ _ (by wr_omega)]
       exact x.hR.ord_lt _ (List.getElem_mem _)
     have hdeg_le : (x.Tadj c).length ≤ degTail x.Tadj x.ord idx := by
-      rw [← hinv_1]; exact deg_le_degTail x.Tadj (show idx < x.ord.length by omega)
+      rw [← hinv_1]; exact deg_le_degTail x.Tadj (show idx < x.ord.length by wr_omega)
     sep_step from ⟨x.D.k, x.Tadj, x.par, subAt x.G x.D x.owner x.wt x.hR 1,
         totalWt x.G x.wt, c⟩ with hstep_post
     sep_step
@@ -350,7 +350,7 @@ theorem splitCentroidWalk_meets {w : ℕ} {p : Program} {f stepP : ℕ}
           rw [hpv', ← hinv_1, x.hR.idxOf_getD hinv] at hpar_lt
           exact hpar_lt
         have htail : (x.Tadj c).length + degTail x.Tadj x.ord idx' ≤ degTail x.Tadj x.ord idx := by
-          rw [← hinv_1]; exact degTail_step_le x.Tadj hidx_lt (by omega : idx' < x.ord.length)
+          rw [← hinv_1]; exact degTail_step_le x.Tadj hidx_lt (by wr_omega : idx' < x.ord.length)
         have hsub_v : (subAt x.G x.D x.owner x.wt x.hR 1).getD nxt_1 0 =
             subWt x.G x.D x.owner x.wt x.hR ⟨nxt_1, hv_lt⟩ :=
           subAt_one_getElem x.G x.D x.owner x.wt htree x.hR ⟨nxt_1, hv_lt⟩
@@ -359,7 +359,7 @@ theorem splitCentroidWalk_meets {w : ℕ} {p : Program} {f stepP : ℕ}
         exact Or.inr ⟨hv_lt, hsub_v ▸ hgt⟩
   · have hord_len : x.ord.length = x.D.k := x.hR.ord_len
     have hc_lt : c < x.D.k := by
-      rw [← hinv_1, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hinv_1, List.getD_eq_getElem _ _ (by wr_omega)]
       exact x.hR.ord_lt _ (List.getElem_mem _)
     have hcent : x.D.IsCentroid x.G x.owner x.wt ⟨c, hc_lt⟩ := by
       refine isCentroid_of_heavy_par_and_no_heavy_child htree x.hR ?_ ?_
@@ -368,7 +368,7 @@ theorem splitCentroidWalk_meets {w : ℕ} {p : Program} {f stepP : ℕ}
         · exact Or.inr hgt
       · intro v hcv hne
         have hmem := (hTadj.2.1 ⟨c, hc_lt⟩ v).mp hcv
-        have hle := hinv_4 (by omega) v.1 hmem hne
+        have hle := hinv_4 (by wr_omega) v.1 hmem hne
         rwa [subAt_one_getElem x.G x.D x.owner x.wt htree x.hR v] at hle
     sep_run
     exact ⟨hc_lt, hcent⟩
@@ -435,17 +435,17 @@ theorem splitScanOneBag_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some]
     by_cases hveq : v = bag[i]'hi
     · subst hveq
-      rw [sh_getD_set (by omega)]
+      rw [sh_getD_set (by wr_omega)]
       simp only [↓reduceIte]
       exact ⟨fun _ => trivial, fun hnot =>
         absurd (htk ▸ List.mem_append_right _ (List.mem_singleton_self _)) hnot⟩
-    · rw [sh_getD_set (by omega)]
+    · rw [sh_getD_set (by wr_omega)]
       simp only [hveq, ↓reduceIte, htk]
       refine ⟨fun hmem => (hinv_2 v hv).1 ?_, fun hnot => (hinv_2 v hv).2 fun h => hnot (List.mem_append_left _ h)⟩
       rcases List.mem_append.mp hmem with h1 | h2
       · exact h1
       · simp at h2; exact absurd h2 hveq
-  · have hi : i = bag.length := by omega
+  · have hi : i = bag.length := by wr_omega
     subst hi
     rw [List.take_length] at hinv_2
     sep_apply henc.symm
@@ -507,7 +507,7 @@ theorem splitScanAllBags_meets {w : ℕ} {p : Program} {f scanOneP : ℕ}
   have henc_split : Assn.list dPtr (encLists bags) =
       (dPtr ↦ bags.length) * Assn.list (dPtr + 1) (bags.flatMap encList) := by
     simp [encLists, Assn.list_cons]
-  have hd1 : dPtr + 1 < 2 ^ w := by simp [encLists] at hdFit; omega
+  have hd1 : dPtr + 1 < 2 ^ w := by simp [encLists] at hdFit; wr_omega
   sep_apply henc_split
   sep_step
   sep_step -- t := 0
@@ -529,18 +529,18 @@ theorem splitScanAllBags_meets {w : ℕ} {p : Program} {f scanOneP : ℕ}
       rw [List.drop_eq_getElem_cons ht, List.flatMap_cons]
     have hrem_len : ((bags.drop t).flatMap encList).length =
         1 + (bags[t]'ht).length + ((bags.drop (t + 1)).flatMap encList).length := by
-      rw [hrem_split, List.length_append]; simp [encList]; omega
+      rw [hrem_split, List.length_append]; simp [encList]; wr_omega
     have htake_succ : ((bags.take (t + 1)).flatMap encList).length =
         ((bags.take t).flatMap encList).length + (1 + (bags[t]'ht).length) := by
       rw [List.take_add_one, List.getElem?_eq_getElem ht, Option.toList_some, List.flatMap_append,
-        List.flatMap_singleton, List.length_append]; simp [encList]; omega
+        List.flatMap_singleton, List.length_append]; simp [encList]; wr_omega
     have htot_len : (encLists bags).length =
         1 + ((bags.take t).flatMap encList).length + (1 + (bags[t]'ht).length) +
         ((bags.drop (t + 1)).flatMap encList).length := by
       have h1 := List.take_append_drop t bags
       have h2 : bags.flatMap encList = (bags.take t).flatMap encList ++ (bags.drop t).flatMap encList := by
         conv_lhs => rw [← h1, List.flatMap_append]
-      simp only [encLists, List.length_cons, h2, List.length_append, hrem_len]; omega
+      simp only [encLists, List.length_cons, h2, List.length_append, hrem_len]; wr_omega
     have hbagt_lt : ∀ v ∈ bags[t]'ht, v < curOwn.length := fun v hv => by
       rw [hinv_1]; exact hlt _ (List.getElem_mem ht) v hv
     sep_step -- mem[bpPtr + t] := cur
@@ -548,39 +548,39 @@ theorem splitScanAllBags_meets {w : ℕ} {p : Program} {f scanOneP : ℕ}
     subst hnxt_eq
     sep_apply (list_split_bags (dPtr + 1) bags ht).symm
     have hcur_next : dPtr + 1 + ((bags.take t).flatMap encList).length + 1 + (bags[t]'ht).length =
-        dPtr + 1 + ((bags.take (t + 1)).flatMap encList).length := by omega
+        dPtr + 1 + ((bags.take (t + 1)).flatMap encList).length := by wr_omega
     rw [hcur_next]
     sep_step -- t := t + 1 (auto-closes `SE.loopPost`)
     · intro j hj
-      rw [sh_getD_set (by omega)]
+      rw [sh_getD_set (by wr_omega)]
       by_cases hjeq : j = t
       · subst hjeq; simp only [↓reduceIte]
-      · simp only [hjeq, ↓reduceIte]; exact hinv_3 j (by omega)
+      · simp only [hjeq, ↓reduceIte]; exact hinv_3 j (by wr_omega)
     · intro v hv ⟨j, hj, hvj⟩
       by_cases hvbt : v ∈ bags[t]'ht
-      · have heq := (hown'Spec v (by omega)).1 hvbt
+      · have heq := (hown'Spec v (by wr_omega)).1 hvbt
         rw [heq]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rwa [List.getD_eq_getElem _ _ ht]
-      · have heq := (hown'Spec v (by omega)).2 hvbt
+      · have heq := (hown'Spec v (by wr_omega)).2 hvbt
         rw [heq]
         have hjlt : j < t := by
           by_contra hge
-          have hjeq : j = t := by omega
+          have hjeq : j = t := by wr_omega
           subst hjeq; rw [List.getD_eq_getElem _ _ ht] at hvj; exact hvbt hvj
         obtain ⟨h1, h2⟩ := hinv_4 v hv ⟨j, hjlt, hvj⟩
-        exact ⟨by omega, h2⟩
-  · have ht : t = bags.length := by omega
+        exact ⟨by wr_omega, h2⟩
+  · have ht : t = bags.length := by wr_omega
     subst ht
     rw [List.take_length] at *
     have hend_eq : dPtr + 1 + (bags.flatMap encList).length = dPtr + (encLists bags).length := by
-      simp [encLists]; omega
+      simp [encLists]; wr_omega
     rw [hend_eq]
     sep_apply henc_split.symm
     sep_run
-  · have hlen0 : (encLists bags).length = 1 + (bags.flatMap encList).length := by simp [encLists]; omega
+  · have hlen0 : (encLists bags).length = 1 + (bags.flatMap encList).length := by simp [encLists]; wr_omega
     rw [List.drop_zero]
-    omega
+    wr_omega
 
 /-! ## Top-level `splitFindCentroid`: from `D.encode` to deduplicated centroid bag `B` -/
 
@@ -671,11 +671,11 @@ private lemma sc_incAssn_le_block (a : ℕ) {G : Graph} (hG : G.IsValid) :
   have h1 : Assn.list a (offsets G.n (incNbrList G)) ≤ Assn.block a (G.n + 1) :=
     Assn.list_le_block (length_offsets G.n (incNbrList G))
   have h2 : Assn.list (a + G.n + 1) (targets G.n (incNbrList G)) ≤ Assn.block (a + (G.n + 1)) (G.m + G.m) := by
-    rw [show a + (G.n + 1) = a + G.n + 1 by omega]
+    rw [show a + (G.n + 1) = a + G.n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hG])
   have h3 : Assn.list (a + G.n + 1 + (G.m + G.m)) (targets G.n (incEidList G)) ≤
       Assn.block (a + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by omega]
+    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   have h12 := le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (sc_block_add_eq rfl))
   exact le_trans (Assn.mul_le_mul_of_le h12 h3) (le_of_eq (sc_block_add_eq rfl))
@@ -708,15 +708,15 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
     Meets w p f ((splitFindCentroidSpec w).withCost fun s _ =>
       (Kinc + 1000) * (s.J.n + s.D.encode.length + 1)) := by
   sep_enter s with hJ hTD hwtL hwtSum hdFit hwtFit houtFit hspFit hw4
-  have hw1 : 1 < 2 ^ w := by omega
-  set n := s.J.n
-  set k := s.D.k
-  set mT := s.D.treeEdges.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n := s.J.n
+  wr_set k := s.D.k
+  wr_set mT := s.D.treeEdges.length
   have hbags_len : s.D.bags.length = k := rfl
   have hTG_n : (tdTreeGraph s.D).n = k := rfl
   have hTG_m : (tdTreeGraph s.D).m = mT := rfl
-  set dLen := s.D.encode.length
-  set sp := splitCentroidSpace n dLen
+  wr_set dLen := s.D.encode.length
+  wr_set sp := splitCentroidSpace n dLen
   have hdLen_eq : dLen = (encLists s.D.bags).length + (1 + 2 * mT) := by
     simp [dLen, TreeDecomp.encode, encPairs_length, mT]
   have hk_le : k ≤ (encLists s.D.bags).length := by
@@ -724,7 +724,7 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
       simp only [encLists, List.length_cons]
       induction bs with
       | nil => simp
-      | cons b tl ih => simp [encList]; omega
+      | cons b tl ih => simp [encList]; wr_omega
     exact this s.D.bags
   have hTG_val : (tdTreeGraph s.D).IsValid := (tdTreeGraph_isSimple hTD).1
   have hTadj : TreeAdj s.D (incNbrList (tdTreeGraph s.D)) := tdTreeGraph_treeAdj hTD
@@ -736,17 +736,17 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   have hstart_eq : start (incNbrList (tdTreeGraph s.D)) k = mT + mT :=
     Wram.start_incNbrList_eq hTG_val
   have hTG_enc_len : (tdTreeGraph s.D).encode.length = 2 + 2 * mT := graph_encode_length _
-  have h2mT_le : 2 + 2 * mT ≤ dLen := by omega
+  have h2mT_le : 2 + 2 * mT ≤ dLen := by wr_omega
   -- Slice `Assn.tank h (sp + s.r)` into scratch regions
-  set spHead := n + dLen + dLen
-  set spIncCap := dLen + 1 + 4 * dLen
-  set spTail := 3 * dLen + n
+  wr_set spHead := n + dLen + dLen
+  wr_set spIncCap := dLen + 1 + 4 * dLen
+  wr_set spTail := 3 * dLen + n
   have hsp_eq : sp + s.r = spHead + (spIncCap + (spTail + s.r)) := by
-    unfold sp splitCentroidSpace; dsimp [spHead, spIncCap, spTail]; omega
+    unfold sp splitCentroidSpace; dsimp [spHead, spIncCap, spTail]; wr_omega
   rw [hsp_eq]
   sep_apply Assn.tank_take h spHead (spIncCap + (spTail + s.r))
   sep_apply Assn.list_le_block (a := h) (List.length_replicate (n := spHead) (a := 0))
-  have hh_sum : spHead = n + (dLen + dLen) := by dsimp [spHead]; omega
+  have hh_sum : spHead = n + (dLen + dLen) := by dsimp [spHead]; wr_omega
   rw [hh_sum, sc_block_split, sc_block_split]
   -- Split `D.encode` into `encLists D.bags` and `encPairs D.treeEdges`
   have hD_split : Assn.list dPtr s.D.encode =
@@ -767,9 +767,9 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   sep_step; try subst hincWork -- incWork
   sep_step; try subst hcentWork -- centWork
   sep_step; try subst hseenPtr -- seenPtr
-  have hinc_a : h + n + dLen + dLen = h + spHead := by dsimp [spHead]; omega
+  have hinc_a : h + n + dLen + dLen = h + spHead := by dsimp [spHead]; wr_omega
   have hcw_a : h + spHead + dLen + 1 + dLen + dLen + dLen + dLen = h + spHead + spIncCap := by
-    dsimp [spIncCap]; omega
+    dsimp [spIncCap]; wr_omega
   rw [hinc_a, hcw_a]
   -- Step 1: `splitScanAllBags`
   sep_apply sh_list_of_block h n
@@ -778,7 +778,7 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.block (h + n) dLen =
       Assn.block (h + n) s.D.bags.length * Assn.block (h + n + k) (dLen - k) by
     change Assn.block (h + n) dLen = Assn.block (h + n) k * Assn.block (h + n + k) (dLen - k)
-    rw [← sc_block_split]; congr 1; omega)
+    rw [← sc_block_split]; congr 1; wr_omega)
   have hbags_lt : ∀ b ∈ s.D.bags, ∀ v ∈ b, v < l.length := fun b hb v hv => by
     rw [hown0L]
     rcases List.mem_iff_getElem.mp hb with ⟨t, ht, rfl⟩
@@ -797,7 +797,7 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
       Assn.block (h + n + dLen) 1 *
       Assn.block (h + n + dLen + 1) (1 + 2 * mT) *
       Assn.block (h + n + dLen + 1 + (1 + 2 * mT)) (dLen - (2 + 2 * mT)) by
-    rw [sc_block_add_eq rfl, sc_block_add_eq (by omega)]; congr 1; omega)
+    rw [sc_block_add_eq rfl, sc_block_add_eq (by wr_omega)]; congr 1; wr_omega)
   sep_apply sh_list_of_block (h + n + dLen) 1
   rcases List.length_eq_one_iff.mp (by assumption : l_1.length = 1) with ⟨z_tg, rfl⟩
   sep_apply Assn.list_singleton (h + n + dLen) z_tg
@@ -805,23 +805,23 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   sep_apply sh_list_of_block (h + n + dLen + 1) (1 + 2 * mT)
   have hcpL : l_1.length = (encPairs s.D.treeEdges).length := by
     have : l_1.length = 1 + 2 * mT := by assumption
-    rw [encPairs_length]; dsimp [mT] at *; omega
+    rw [encPairs_length]; dsimp [mT] at *; wr_omega
   have h12mT : 1 + mT + mT = (encPairs s.D.treeEdges).length := by
-    rw [encPairs_length]; dsimp [mT]; omega
+    rw [encPairs_length]; dsimp [mT]; wr_omega
   sep_step from (encPairs s.D.treeEdges, l_1) -- copyP
   have hTG_enc_eq : (h + n + dLen ↦ k) *
       Assn.list (h + n + dLen + 1) (encPairs s.D.treeEdges) =
       Assn.list (h + n + dLen) (tdTreeGraph s.D).encode := by
     simp [tdTreeGraph, Graph.encode, Assn.list_cons, k]
   sep_apply hTG_enc_eq
-  set spIncAct := k + 1 + (mT + mT) + (mT + mT)
-  have hspInc_le : spIncAct ≤ spIncCap := by dsimp [spIncAct, spIncCap]; omega
+  wr_set spIncAct := k + 1 + (mT + mT) + (mT + mT)
+  have hspInc_le : spIncAct ≤ spIncCap := by dsimp [spIncAct, spIncCap]; wr_omega
   sep_apply (show Assn.tank (h + (n + (dLen + dLen))) (spIncCap + (spTail + s.r)) =
       Assn.tank (h + spHead)
         (((tdTreeGraph s.D).n + 1 + ((tdTreeGraph s.D).m + (tdTreeGraph s.D).m) +
           ((tdTreeGraph s.D).m + (tdTreeGraph s.D).m)) + ((spIncCap - spIncAct) + (spTail + s.r))) by
-    rw [show h + (n + (dLen + dLen)) = h + spHead by dsimp [spHead]; omega]; congr 1
-    change spIncCap + (spTail + s.r) = spIncAct + (spIncCap - spIncAct + (spTail + s.r)); omega)
+    rw [show h + (n + (dLen + dLen)) = h + spHead by dsimp [spHead]; wr_omega]; congr 1
+    change spIncCap + (spTail + s.r) = spIncAct + (spIncCap - spIncAct + (spTail + s.r)); wr_omega)
   sep_step from (tdTreeGraph s.D, (spIncCap - spIncAct) + (spTail + s.r)) with hh1_eq
   subst hh1_eq
   sep_step -- oT := incWork
@@ -835,10 +835,10 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   sep_apply Assn.tank_take (h + spHead + spIncAct) (spIncCap - spIncAct) (spTail + s.r)
   sep_apply Assn.list_le_block (a := h + spHead + spIncAct)
     (List.length_replicate (n := spIncCap - spIncAct) (a := 0))
-  rw [show h + spHead + spIncAct + (spIncCap - spIncAct) = h + spHead + spIncCap by omega]
+  rw [show h + spHead + spIncAct + (spIncCap - spIncAct) = h + spHead + spIncCap by wr_omega]
   sep_apply Assn.tank_take (h + spHead + spIncCap) spTail s.r
   have htail_sum : spTail = k + (k + (k + ((3 * dLen - 3 * k) + n))) := by
-    dsimp [spTail]; omega
+    dsimp [spTail]; wr_omega
   have hrep_sp : ∀ (a x y : ℕ), Assn.list a (List.replicate (x + y) 0) =
       Assn.list a (List.replicate x 0) * Assn.list (a + x) (List.replicate y 0) := fun a x y => by
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
@@ -882,12 +882,12 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
     with hc_ex -- walkP
   obtain ⟨hc_lt, hcent⟩ := hc_ex
   -- Read `bPtr := mem[bagPtrs + c]`, split `D.bags` at `c`, deduplicate into `outBagPtr`!
-  have hbp_el : bagPtrs[c]'(by omega) = dPtr + 1 + ((s.D.bags.take c).flatMap encList).length := by
-    rw [← getD_lt_sc (by omega : c < bagPtrs.length)]; exact hbpEq c hc_lt
+  have hbp_el : bagPtrs[c]'(by wr_omega) = dPtr + 1 + ((s.D.bags.take c).flatMap encList).length := by
+    rw [← getD_lt_sc (by wr_omega : c < bagPtrs.length)]; exact hbpEq c hc_lt
   sep_step; rw [hbp_el]
   sep_apply hD_hdr
   sep_apply list_split_bags (dPtr + 1) s.D.bags hc_lt
-  set bagC := s.D.bags[c]'hc_lt
+  wr_set bagC := s.D.bags[c]'hc_lt
   have hbagC_enc : Assn.list (dPtr + 1 + ((s.D.bags.take c).flatMap encList).length) (encList bagC) =
       (dPtr + 1 + ((s.D.bags.take c).flatMap encList).length ↦ bagC.length) *
       Assn.list (dPtr + 1 + ((s.D.bags.take c).flatMap encList).length + 1) bagC := by
@@ -895,7 +895,7 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   sep_apply hbagC_enc
   sep_step -- bLen := mem[bPtr]
   have hseen_addr : h + spHead + spIncCap + k + k + k + (3 * dLen - 3 * k) =
-      h + spHead + spIncCap + dLen + dLen + dLen := by omega
+      h + spHead + spIncCap + dLen + dLen + dLen := by wr_omega
   rw [hseen_addr]
   sep_step from (List.replicate n 0, 0) -- fillP(seenPtr, n, 0)
   have hbagC_lt : ∀ v ∈ bagC, v < n := fun v hv =>
@@ -910,11 +910,11 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
         | cons a t ih =>
           simp only [List.flatMap_cons, List.length_append]
           rcases List.mem_cons.mp hx with rfl | hxt
-          · omega
-          · have := ih hxt; omega
+          · wr_omega
+          · have := ih hxt; wr_omega
       exact hsub s.D.bags bagC (List.getElem_mem hc_lt)
     have h3 : (s.D.bags.flatMap encList).length ≤ (encLists s.D.bags).length := by simp [encLists]
-    omega
+    wr_omega
   have hbagC_fit : dPtr + 1 + (List.flatMap encList (List.take c s.D.bags)).length + 1 + bagC.length < 2 ^ w := by
     have hlen_split : (s.D.bags.flatMap encList).length =
         (List.flatMap encList (List.take c s.D.bags)).length + (encList bagC).length +
@@ -922,11 +922,11 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
       conv_lhs => rw [show s.D.bags = s.D.bags.take c ++ [bagC] ++ s.D.bags.drop (c + 1) by
         conv_lhs => rw [← List.take_append_drop (c + 1) s.D.bags, List.take_add_one,
           List.getElem?_eq_getElem hc_lt, Option.toList_some]; rfl]
-      simp [List.flatMap_append, List.length_append]; omega
-    have henc_l : (encList bagC).length = 1 + bagC.length := by simp [encList]; omega
+      simp [List.flatMap_append, List.length_append]; wr_omega
+    have henc_l : (encList bagC).length = 1 + bagC.length := by simp [encList]; wr_omega
     have hencL : (encLists s.D.bags).length = 1 + (s.D.bags.flatMap encList).length := by
-      simp [encLists]; omega
-    omega
+      simp [encLists]; wr_omega
+    wr_omega
   have hnil_lt : ∀ v ∈ ([] : List ℕ), v < (List.replicate n 0).length := fun _ h => nomatch h
   have hnil_nd : ([] : List ℕ).Nodup := List.nodup_nil
   have hseen0 : ∀ v < (List.replicate n 0).length,
@@ -970,11 +970,11 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
       Assn.block (h + spHead + spIncCap + k + k) k * Assn.block (h + spHead + spIncCap + k + k + k) (3 * dLen - 3 * k) *
       Assn.block (h + spHead + spIncCap + dLen + dLen + dLen) n = Assn.block h sp := by
     simp only [sp, splitCentroidSpace, spHead, spIncCap, spIncAct]
-    repeat' rw [sc_block_add_eq (by omega)]
-    congr 1; omega
+    repeat' rw [sc_block_add_eq (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge
   rw [show h + spHead + spIncCap + (k + (k + (k + (3 * dLen - 3 * k + n)))) = h + sp by
-    unfold sp splitCentroidSpace; dsimp [spHead, spIncCap]; omega]
+    unfold sp splitCentroidSpace; dsimp [spHead, spIncCap]; wr_omega]
   have hB_eq_bag : out'.toFinset = s.D.bag (⟨c, hc_lt⟩ : Fin s.D.k) := by
     rw [hB_fin, TreeDecomp.bag, List.getD_eq_getElem _ _ hc_lt]; simp [bagC]
   sep_step
@@ -984,9 +984,9 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   rw [Assn.pure_of_holds ⟨rfl, rfl, hB_le, hB_nd, hB_eq_bag, hown_valid, hcent⟩, one_mul]
   sep_entail
   have hTG_sz : (tdTreeGraph s.D).size + 1 ≤ dLen + 1 := by
-    simp [tdTreeGraph, Graph.size, Graph.m]; omega
+    simp [tdTreeGraph, Graph.size, Graph.m]; wr_omega
   have hKinc : Kinc * ((tdTreeGraph s.D).size + 1) ≤ Kinc * (n + dLen + 1) :=
-    Nat.mul_le_mul_left Kinc (by omega)
+    Nat.mul_le_mul_left Kinc (by wr_omega)
   have hdist : (Kinc + 1000) * (n + dLen + 1) = Kinc * (n + dLen + 1) + 1000 * (n + dLen + 1) :=
     Nat.add_mul Kinc 1000 (n + dLen + 1)
   have hepL : (encPairs s.D.treeEdges).length = 1 + 2 * mT := encPairs_length _
@@ -994,6 +994,6 @@ theorem splitFindCentroid_meets {w : ℕ} {p : Program}
   unfold centroidBfsCost
   simp only [List.length_replicate, hepL, hst, hdist]
   clear * - hKinc hstart_le hst hk_le hdLen_eq hbagC_le_d
-  omega
+  wr_omega
 
 end MinorDecomp

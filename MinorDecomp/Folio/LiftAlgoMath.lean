@@ -115,8 +115,8 @@ theorem triv_isLocalPieceRow (hWJ : W_J.IsValid CG.J X_J R_J)
     {i : Fin c} (hUn : CG.PieceUnused W_J R_J i) :
     CG.IsLocalPieceRow X_J R_J W_J i (trivParts CG R_J W_J i) (trivPartBranch CG R_J W_J i)
       (trivPadPorts CG R_J W_J i) (trivLocalRow CG R_J W_J i) := by
-  set up := trivUsedPorts CG R_J W_J i
-  set pp := trivPadPorts CG R_J W_J i
+  wr_set up := trivUsedPorts CG R_J W_J i
+  wr_set pp := trivPadPorts CG R_J W_J i
   have hup_nd : up.Nodup := List.nodup_range.filter _
   have hpp_nd : pp.Nodup := List.nodup_range.filter _
   have hup_get : ∀ idx (hidx : idx < up.length),
@@ -168,7 +168,7 @@ theorem triv_isLocalPieceRow (hWJ : W_J.IsValid CG.J X_J R_J)
         exact hne (congrArg Fin.val heq)
       part_cover := fun u hu w hw hmem => by
         have hw_port : w < (CG.ports i).length := by
-          by_contra hge; exact hUn.1 w (by omega) hw u hu hmem
+          by_contra hge; exact hUn.1 w (by wr_omega) hw u hu hmem
         have hw_up : w ∈ up := (mem_trivUsedPorts_iff CG i w).mpr
           ⟨hw_port, u, hu, by rw [← CG.repEmb_port i w hw_port]; exact List.mem_toFinset.mp hmem⟩
         obtain ⟨idx, hidx, hget⟩ := List.getElem_of_mem hw_up
@@ -207,7 +207,7 @@ theorem triv_isLocalPieceRow (hWJ : W_J.IsValid CG.J X_J R_J)
         have hidx' : idx < up.length := by simpa [trivParts, up] using hidx
         rw [hup_get idx hidx']
         have hgetL : (trivLocalRow CG R_J W_J i).labels.getD idx [] = [up[idx]'hidx'] := by
-          rw [List.getD_eq_getElem _ _ (by simp [trivLocalRow]; dsimp only [up] at hidx'; omega)]
+          rw [List.getD_eq_getElem _ _ (by simp [trivLocalRow]; dsimp only [up] at hidx'; wr_omega)]
           simp only [trivLocalRow, List.getElem_map]
           rw [List.getElem_append_left hidx']
         rw [hgetL]
@@ -215,9 +215,9 @@ theorem triv_isLocalPieceRow (hWJ : W_J.IsValid CG.J X_J R_J)
         ext q; simp only [List.mem_toFinset, List.mem_singleton, Finset.mem_inter, Finset.mem_range]
         exact ⟨fun h => ⟨h, h ▸ (hup_prop idx hidx').1⟩, fun h => h.1⟩
       row_label_pad := fun t ht => by
-        rw [List.getD_eq_getElem _ _ (by simp [trivLocalRow, trivParts]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [trivLocalRow, trivParts]; wr_omega)]
         simp only [trivLocalRow, trivParts, List.length_map, List.getElem_map]
-        rw [List.getElem_append_right (by omega), List.getD_eq_getElem _ _ ht]
+        rw [List.getElem_append_right (by wr_omega), List.getD_eq_getElem _ _ ht]
         simp [pp]
       row_edge_sound := fun _ h => by simp [trivLocalRow] at h
       row_edge_complete := fun j hsup => absurd hsup (hUn.2.2 j) }
@@ -226,9 +226,9 @@ theorem triv_isLocalPieceRow (hWJ : W_J.IsValid CG.J X_J R_J)
 theorem triv_witness_isValid (i : Fin c) :
     (trivLocalWitness CG R_J W_J i).IsValid (CG.origPiece i) (List.range (CG.ports i).length)
       (trivLocalRow CG R_J W_J i) := by
-  set up := trivUsedPorts CG R_J W_J i
-  set pp := trivPadPorts CG R_J W_J i
-  set allP := up ++ pp
+  wr_set up := trivUsedPorts CG R_J W_J i
+  wr_set pp := trivPadPorts CG R_J W_J i
+  wr_set allP := up ++ pp
   have hall_len : allP.length = up.length + pp.length := List.length_append
   have hall_lt : ∀ p ∈ allP, p < (CG.ports i).length := fun p hp => by
     rcases List.mem_append.mp hp with h1 | h2
@@ -255,7 +255,7 @@ theorem triv_witness_isValid (i : Fin c) :
     have hu' : u < allP.length := by simpa [trivLocalRow, allP, up, pp] using hu
     have hbr := hbr_get u hu'
     have htr : (trivLocalWitness CG R_J W_J i).branchTrees.getD u [] = [] := by
-      rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; dsimp only [allP, up, pp] at hu'; simp at hu'; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; dsimp only [allP, up, pp] at hu'; simp at hu'; wr_omega)]
       simp [trivLocalWitness]
     have hlbl := hlbl_get u hu'
     have hp_lt : allP[u]'hu' < (CG.ports i).length := hall_lt _ (List.getElem_mem hu')
@@ -325,7 +325,7 @@ theorem gluedBranch_eq_used_only (hWJ : W_J.IsValid CG.J X_J R_J)
           have hidx' : idx < (trivUsedPorts CG R_J W_J i).length := by simpa [trivParts] using hidx
           have hgetW : (trivLocalWitness CG R_J W_J i).branches.getD idx [] =
               [(trivUsedPorts CG R_J W_J i)[idx]'hidx'] := by
-            rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; omega)]
+            rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; wr_omega)]
             simp only [trivLocalWitness, List.getElem_map]
             rw [List.getElem_append_left hidx']
           rw [hgetW, List.mem_toFinset, List.mem_singleton] at hw
@@ -357,7 +357,7 @@ theorem gluedBranch_eq_used_only (hWJ : W_J.IsValid CG.J X_J R_J)
           rw [hW_un i hi] at heid
           have hidx' : idx < (trivUsedPorts CG R_J W_J i).length := by simpa [trivParts] using hidx
           have hgetT : (trivLocalWitness CG R_J W_J i).branchTrees.getD idx [] = [] := by
-            rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; omega)]
+            rw [List.getD_eq_getElem _ _ (by simp [trivLocalWitness]; wr_omega)]
             simp [trivLocalWitness]
           rw [hgetT] at heid; simp at heid
     · rintro (hctx | ⟨i, _, idx, h1, eid, heid, rfl⟩)
@@ -389,7 +389,7 @@ theorem localWitness_of_tableLookupResult {G : Graph} {uList : List ℕ} {c : �
           W = e.2.pullback R_i e.1 perm
       | none => ∀ e ∈ entries_i, rowIsoCheck (CG.ports i).length R_i e.1 = false) :
     ∃ W_i, res = some W_i ∧ W_i.IsValid (CG.origPiece i) (List.range (CG.ports i).length) R_i := by
-  set a_i := (CG.ports i).length
+  wr_set a_i := (CG.ports i).length
   have hRi_val : R_i.IsValid a_i := hL.isValid
   have hRi_val' : R_i.IsValid (List.range a_i).length := by simpa [List.length_range] using hRi_val
   have hRi_det : R_i.detail ≤ d := le_trans (ConcreteGlue.IsLocalPieceRow.detail_le CG hXJ_lt hWJ hL) hdet
@@ -479,8 +479,8 @@ theorem gluedTrimmedWitness_isValid {G : Graph} {uList : List ℕ} {c : ℕ}
     by_cases hsup0 : CG.eSup jeid = 0
     · rw [(hjn_spec j).1 hsup0]
       obtain ⟨h1lt, h2lt, hgm, hjg⟩ := CG.eSup_ctx jeid hjm hsup0
-      have halt : a < uList.length := by rcases hjoin' with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
-      have hblt : b < uList.length := by rcases hjoin' with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+      have halt : a < uList.length := by rcases hjoin' with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
+      have hblt : b < uList.length := by rcases hjoin' with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
       have ha_B : uList.getD a 0 ∈ (W_G.branches.getD (R_J.graph.edge j).1 []).toFinset := by
         rw [hbr_set _ hlt_R.1]; unfold ConcreteGlue.gluedBranchVerts
         refine Finset.mem_union_left _ ?_

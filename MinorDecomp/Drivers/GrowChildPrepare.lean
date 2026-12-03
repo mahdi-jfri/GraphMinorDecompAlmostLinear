@@ -74,10 +74,10 @@ theorem prepareGrowChild_meets {w : ℕ} {p : Program} {f graphP labelsP initP :
     hlabels ha hd hb hm
   let V := pieceVerts L J.n count
   let old := List.replicate ((N c).length + (V c).length) 0
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hold : old.length = (N c).length + (V c).length := List.length_replicate
   change (N c).length + (V c).length < 2 ^ w at hsize
-  have hvfit : (V c).length < 2 ^ w := by omega
+  have hvfit : (V c).length < 2 ^ w := by wr_omega
   have hlookup : ∀ u ∈ N c ++ V c, u < labels.length := by
     intro u hu
     apply Nat.lt_of_lt_of_le _ hlabels
@@ -94,7 +94,7 @@ theorem prepareGrowChild_meets {w : ℕ} {p : Program} {f graphP labelsP initP :
   unfold writeGrowChildGraphCost
   sep_run
   dsimp only [V]
-  omega
+  wr_omega
 
 /-- Reserve a contiguous block for the inputs of one recursive Grow call. -/
 def growChildInputWords (boundary privateCount edgeCount : ℕ) : ℕ :=
@@ -107,7 +107,7 @@ theorem growChildInputWords_le (J : Graph) (L : List ℕ) (N : ℕ → List ℕ)
       (pieceEdgeIds J L count c).length ≤ 3 * (bucketPieceGraph J L N count c).size + 2 := by
   simp only [growChildInputWords, Graph.size, Graph.m, bucketPieceGraph,
     List.length_append, List.length_map]
-  omega
+  wr_omega
 
 /-- Put the child graph, label table, boundary and marks in one workspace block. -/
 wram_def prepareGrowChildAt (prepareP : ℕ)
@@ -175,30 +175,30 @@ theorem prepareGrowChildAt_meets {w : ℕ} {p : Program} {f prepareP : ℕ}
   let x := d + n
   let z := x + b
   change h + (k + n + b + n) < 2 ^ w at hspace
-  have hgraph : h + 2 < 2 ^ w := by dsimp [k] at hspace; omega
-  have hn : n < 2 ^ w := by omega
-  have hd : d + b + u < 2 ^ w := by dsimp [d, n] at *; omega
-  have hx : x + b < 2 ^ w := by dsimp [x, d, n] at *; omega
-  have hz : z + b + u < 2 ^ w := by dsimp [z, x, d, n] at *; omega
-  have hu : u < 2 ^ w := by dsimp [n] at hn; omega
+  have hgraph : h + 2 < 2 ^ w := by dsimp [k] at hspace; wr_omega
+  have hn : n < 2 ^ w := by wr_omega
+  have hd : d + b + u < 2 ^ w := by dsimp [d, n] at *; wr_omega
+  have hx : x + b < 2 ^ w := by dsimp [x, d, n] at *; wr_omega
+  have hz : z + b + u < 2 ^ w := by dsimp [z, x, d, n] at *; wr_omega
+  have hu : u < 2 ^ w := by dsimp [n] at hn; wr_omega
   have hsplit : Assn.free h (growChildInputWords b u m) =
       Assn.list h (List.replicate k 0) * Assn.list d (List.replicate n 0) *
         Assn.free x b * Assn.free z n := by
     change Assn.free h (k + n + b + n) = _
     rw [Assn.free_add' h (k + n + b) n, Assn.free_add' h (k + n) b, Assn.free_add' h k n]
-    have hx' : h + (k + n) = x := by dsimp [x, d]; omega
-    have hz' : h + (k + n + b) = z := by dsimp [z, x, d]; omega
+    have hx' : h + (k + n) = x := by dsimp [x, d]; wr_omega
+    have hz' : h + (k + n + b) = z := by dsimp [z, x, d]; wr_omega
     rw [hx', hz']
     rfl
   sep_apply hsplit
   sep_step
-  have hlabelPtr : labels_1 = d := by dsimp [d, k, m]; omega
+  have hlabelPtr : labels_1 = d := by dsimp [d, k, m]; wr_omega
   rw [hlabelPtr]
   sep_step
-  have hboundaryPtr : boundary = x := by dsimp [x, n, b, u]; omega
+  have hboundaryPtr : boundary = x := by dsimp [x, n, b, u]; wr_omega
   rw [hboundaryPtr]
   sep_step
-  have hmarkPtr : marks = z := by dsimp [z, b]; omega
+  have hmarkPtr : marks = z := by dsimp [z, b]; wr_omega
   rw [hmarkPtr]
   sep_step from (J, P, L, N, count, c, lid, labels)
   sep_run
@@ -264,7 +264,7 @@ theorem prepareBucketGrowChild_meets {w : ℕ} {p : Program} {f prepareP : ℕ}
   sep_enter ⟨J, P, L, N, count, c, lid, labels⟩ with hJ hcomp hvalid hlid hw hlabels ha hspace
   let V := pieceVerts L J.n count
   let E := adjOf (edgePairs J L count)
-  have hc' : c < count + 1 := by omega
+  have hc' : c < count + 1 := by wr_omega
   have hnlen := length_offsets count N
   have hvlen := length_offsets (count + 1) V
   have helen := length_offsets (count + 1) E
@@ -275,8 +275,8 @@ theorem prepareBucketGrowChild_meets {w : ℕ} {p : Program} {f prepareP : ℕ}
     change h + growChildInputWords (N c).length (V c).length (E c).length < 2 ^ w at hspace
     change h + (2 + ((E c).length + (E c).length) + ((N c).length + (V c).length) +
       (N c).length + ((N c).length + (V c).length)) < 2 ^ w at hspace
-    omega
-  have huFit : (V c).length < 2 ^ w := by omega
+    wr_omega
+  have huFit : (V c).length < 2 ^ w := by wr_omega
   sep_apply (adj_eq no ns count N).symm
   sep_apply (adj_eq vo vs (count + 1) V).symm
   sep_apply (adj_eq eo es (count + 1) E).symm
@@ -312,7 +312,7 @@ theorem growChildInput_list (h : ℕ) (J : Graph) (labels : List ℕ) (b u : ℕ
     Assn.list h (J.encode ++ labels ++ List.range b ++ growChildBits b u) =
       Assn.list h J.encode * Assn.list d labels *
         Assn.list x (List.range b) * Assn.list (x + b) (growChildBits b u) := by
-  have hj : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length]; omega
+  have hj : J.encode.length = 2 + (J.m + J.m) := by rw [graph_encode_length]; wr_omega
   simp only [Assn.list_append, List.length_append, List.length_range, hj, hsize]
   rw [← Nat.add_assoc h (2 + (J.m + J.m)) (b + u),
     ← Nat.add_assoc h (2 + (J.m + J.m) + (b + u)) b,
@@ -325,7 +325,7 @@ theorem growChildInput_length (J : Graph) (labels : List ℕ) (b u : ℕ)
       growChildInputWords b u J.m := by
   simp only [List.length_append, List.length_range, graph_encode_length, hsize,
     growChildBits, List.length_replicate, growChildInputWords]
-  omega
+  wr_omega
 
 /-- Clear the occupied child input block before reusing it for a sibling. -/
 wram_def clearGrowChildInputs (fillP : ℕ) (h, b, u, m) {

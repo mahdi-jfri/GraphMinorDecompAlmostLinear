@@ -62,7 +62,7 @@ theorem graph_valid : x.idx.I.S.graph.IsValid := x.pre.1.2.2.1.1
 theorem m_le : x.idx.m < 3 * x.idx.I.n := by
   have h1 := x.idx.hmq
   have h2 := x.idx.hq
-  omega
+  wr_omega
 
 end L107ChildIn
 
@@ -132,26 +132,26 @@ noncomputable def l107CoreEList (s : L107CylCoreInput) : List ℕ :=
 
 /-- The ends of the gap radial paths of the opening of `s` on the boundary cycle. -/
 noncomputable def l107CoreRayEnds (s : L107CylCoreInput) : List ℕ :=
-  List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP (by have := s.hmq; omega) s.o k
+  List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP (by have := s.hmq; wr_omega) s.o k
 
 /-- The data of a child of the sphere of the opening of `s`, as in the post of the core. -/
 abbrev L107CoreChData (s : L107CylCoreInput) : Type :=
-  (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; omega)
+  (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
     (setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o))
     (setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o)) (s.d.rev s.o)
     (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
     (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
     (l107ChildTracedMap (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
       (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
-      ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; omega))
-      ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; omega)).1
-      ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; omega),
+      ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; wr_omega))
+      ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; wr_omega)).1
+      ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; wr_omega),
         setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o),
         setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o),
-        ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; omega)).1⟩
-      ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; omega))
-      ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; omega))
-      ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; omega)))
+        ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; wr_omega)).1⟩
+      ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; wr_omega))
+      ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; wr_omega))
+      ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; wr_omega)))
 
 /-- The words of the child cylinder of a child of the sphere of the opening of `s`. -/
 noncomputable def l107CoreChildCyl (s : L107CylCoreInput) (ch : L107CoreChData s) : List ℕ :=
@@ -211,12 +211,12 @@ theorem l107cm_encParts_slice (ls : List (List ℕ)) {i j len : ℕ} (hi : i < l
   have hle := partStart_add_le ls hi
   apply List.ext_getElem
   · simp only [List.length_take, List.length_drop]
-    omega
+    wr_omega
   · intro q h1 h2
     simp only [List.length_take, List.length_drop] at h1 h2
     rw [List.getElem_take, List.getElem_drop, List.getElem_take, List.getElem_drop,
       ← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0, Nat.add_assoc,
-      encParts_getD_part ls hi (by omega)]
+      encParts_getD_part ls hi (by wr_omega)]
 
 /-! ## The masks of the inner region and of the deletions -/
 
@@ -232,7 +232,7 @@ theorem l108Or3W_self (W : List ℕ) (a n : ℕ) (X : Set ℕ) (hX : (W.drop a).
       rw [hX, Lemma107PlanarInput.setMask_length]
     have hW : a + v < W.length := by
       simp only [List.length_take, List.length_drop] at hlen
-      omega
+      wr_omega
     have hget : W.getD (a + v) 0 = (setMask n X).getD v 0 := by
       rw [← hX, List.getD_eq_getElem _ _ hW,
         List.getD_eq_getElem _ _ (by rw [hlen]; exact hv), List.getElem_take, List.getElem_drop]
@@ -304,7 +304,7 @@ private theorem getD_three_one {a b c : List ℕ} {i : ℕ} (hi : i = 1) :
 /-- Closes a goal about the lengths of the parts of a drawing. -/
 local macro "len_tac" : tactic =>
   `(tactic| (simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn,
-    l107w_flatten_length]; omega))
+    l107w_flatten_length]; wr_omega))
 
 namespace BandSphereData
 
@@ -391,7 +391,7 @@ theorem dr_getD_host :
   have h := x.idx.d.parts_getD_host
   simp only [BandKind.openings, BandKind.families] at h
   rw [show 17 + 4 * (3 * x.idx.I.n + 2) = 4 + 6 * 2 + 1 + 2 * (2 * (3 * x.idx.I.n + 2)) by
-    omega]
+    wr_omega]
   exact h
 
 theorem dr_getD_holes :
@@ -400,7 +400,7 @@ theorem dr_getD_holes :
   have h := x.idx.d.parts_getD_holes
   simp only [BandKind.openings, BandKind.families] at h
   rw [show 18 + 4 * (3 * x.idx.I.n + 2) = 5 + 6 * 2 + 1 + 2 * (2 * (3 * x.idx.I.n + 2)) by
-    omega]
+    wr_omega]
   exact h
 
 /-- The parts of the input that the step reads. -/
@@ -418,32 +418,32 @@ theorem in_getD_gap (o : Fin BandKind.planar.openings) :
 
 theorem cyl_len : partStart x.idx.I.parts 1 - partStart x.idx.I.parts 0 =
     (encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length := by
-  rw [encParts_partStart_sub _ (by rw [in_parts_length]; omega), in_getD_cyl]
+  rw [encParts_partStart_sub _ (by rw [in_parts_length]; wr_omega), in_getD_cyl]
 
 theorem gap_len (o : Fin BandKind.planar.openings) :
     partStart x.idx.I.parts (5 + o.1 + 1) - partStart x.idx.I.parts (5 + o.1) = x.idx.I.nG o := by
   have ho := o.2
   simp only [BandKind.openings] at ho
-  rw [encParts_partStart_sub _ (by rw [in_parts_length]; omega), in_getD_gap, List.length_ofFn]
+  rw [encParts_partStart_sub _ (by rw [in_parts_length]; wr_omega), in_getD_gap, List.length_ofFn]
 
 theorem sph_len (o : Fin BandKind.planar.openings) :
     partStart x.idx.d.parts (11 + o.1 + 1) - partStart x.idx.d.parts (11 + o.1) =
       (x.idx.d.sph o).words.length := by
   have ho := o.2
   simp only [BandKind.openings] at ho
-  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; omega), dr_getD_sph]
+  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; wr_omega), dr_getD_sph]
 
 theorem nV_len : partStart x.idx.d.parts 3 - partStart x.idx.d.parts 2 = x.idx.I.S.graph.n := by
-  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; omega), dr_getD_Vout,
+  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; wr_omega), dr_getD_Vout,
     Lemma107PlanarInput.setMask_length]
 
 theorem nE_len : partStart x.idx.d.parts 4 - partStart x.idx.d.parts 3 = x.idx.I.S.graph.m := by
-  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; omega), dr_getD_Eout,
+  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; wr_omega), dr_getD_Eout,
     Lemma107PlanarInput.setMask_length]
 
 theorem host_len : partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) -
     partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2)) = x.idx.d.host.encode.length := by
-  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; omega), dr_getD_host]
+  rw [encParts_partStart_sub _ (by rw [dr_parts_length]; wr_omega), dr_getD_host]
 
 theorem z2_len : partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 1 -
     partStart [x.idx.Z₂l, sideWords x.idx.I.S.graph.n x.idx.side] 0 = x.idx.Z₂l.length := by
@@ -456,14 +456,14 @@ theorem cyl_slice : (x.idx.I.enc.drop (partStart x.idx.I.parts 0)).take
     (encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).length =
     encodeCylinder x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P := by
   rw [← in_getD_cyl]
-  exact l107_encParts_drop_take _ (by rw [in_parts_length]; omega)
+  exact l107_encParts_drop_take _ (by rw [in_parts_length]; wr_omega)
 
 theorem gap_slice (o : Fin BandKind.planar.openings) :
     (x.idx.I.enc.drop (partStart x.idx.I.parts (5 + o.1))).take (x.idx.I.nG o) =
       List.ofFn fun k => (x.idx.I.gap o k).1 := by
   have ho := o.2
   simp only [BandKind.openings] at ho
-  have h := l107_encParts_drop_take x.idx.I.parts (i := 5 + o.1) (by rw [in_parts_length]; omega)
+  have h := l107_encParts_drop_take x.idx.I.parts (i := 5 + o.1) (by rw [in_parts_length]; wr_omega)
   rw [in_getD_gap, List.length_ofFn] at h
   exact h
 
@@ -486,7 +486,7 @@ theorem host_slice :
     (x.idx.d.words.drop (partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2)))).take
       x.idx.d.host.encode.length = x.idx.d.host.encode := by
   have h := l107_encParts_drop_take x.idx.d.parts (i := 17 + 4 * (3 * x.idx.I.n + 2))
-    (by rw [dr_parts_length]; omega)
+    (by rw [dr_parts_length]; wr_omega)
   rw [dr_getD_host] at h
   exact h
 
@@ -494,9 +494,9 @@ theorem holes_slice : (x.idx.d.words.drop
     (partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1))).take 2 =
     List.ofFn fun o => (x.idx.d.hole o).1 := by
   have h := l107_encParts_drop_take x.idx.d.parts (i := 18 + 4 * (3 * x.idx.I.n + 2))
-    (by rw [dr_parts_length]; omega)
+    (by rw [dr_parts_length]; wr_omega)
   rw [dr_getD_holes, List.length_ofFn] at h
-  rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by omega]
+  rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by wr_omega]
   exact h
 
 /-- The list of the ends of the edges of the graph, inside the words of the cylinder in the
@@ -510,20 +510,20 @@ theorem gEdges_slice :
   obtain ⟨-, h2, -, -, -, -, -, hfit⟩ :=
     l107_cyl_meta_get x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P
   have hc := l107cm_encParts_slice x.idx.I.parts (i := 0) (j := cylW.getD 2 0 + 2)
-    (len := x.idx.I.S.graph.m + x.idx.I.S.graph.m) (by rw [in_parts_length]; omega)
-    (by rw [in_getD_cyl]; rw [h2]; omega)
+    (len := x.idx.I.S.graph.m + x.idx.I.S.graph.m) (by rw [in_parts_length]; wr_omega)
+    (by rw [in_getD_cyl]; rw [h2]; wr_omega)
   rw [show x.idx.I.enc = encParts x.idx.I.parts from rfl, hc, in_getD_cyl, h2]
   have hps : (cylParts x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P).getD 1 [] =
       x.idx.I.S.graph.encode := cylParts_getD_graph _ _ _ _ _
   have hfm : (x.idx.I.S.graph.edges.flatMap fun p => [p.1, p.2]).length =
       2 * x.idx.I.S.graph.m := by
     unfold Graph.m
-    induction x.idx.I.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
+    induction x.idx.I.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
   have hg := l107cm_encParts_slice
     (cylParts x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P)
     (i := 1) (j := 2) (len := x.idx.I.S.graph.m + x.idx.I.S.graph.m)
-    (by rw [cylParts_length]; omega)
-    (by rw [hps]; simp only [Graph.encode, encPairs, List.length_cons, hfm]; omega)
+    (by rw [cylParts_length]; wr_omega)
+    (by rw [hps]; simp only [Graph.encode, encPairs, List.length_cons, hfm]; wr_omega)
   change ((encParts _).drop _).take _ = _
   rw [hg, hps]
   have he : x.idx.I.S.graph.encode =
@@ -531,7 +531,7 @@ theorem gEdges_slice :
         (x.idx.I.S.graph.edges.flatMap fun p => [p.1, p.2]) :=
     rfl
   rw [he, List.drop_succ_cons, List.drop_succ_cons, List.drop_zero,
-    List.take_of_length_le (by rw [hfm]; omega)]
+    List.take_of_length_le (by rw [hfm]; wr_omega)]
 
 /-! The masks. -/
 
@@ -551,17 +551,17 @@ theorem regV_mask (g : ℕ) (hg : g = if 0 < x.idx.m then 1 else 0) :
   by_cases h0 : 0 < x.idx.m
   · simp only [h0, ↓reduceIte] at hg
     subst hg
-    have h := Lemma107PlanarInput.regionV_mask x.idx.d x.idx.hP (i := x.idx.m - 1) (by omega)
-    rw [show x.idx.m - 1 + 1 = x.idx.m by omega] at h
-    rw [show 2 + 1 * (10 + x.idx.m) = 13 + (x.idx.m - 1) by omega,
+    have h := Lemma107PlanarInput.regionV_mask x.idx.d x.idx.hP (i := x.idx.m - 1) (by wr_omega)
+    rw [show x.idx.m - 1 + 1 = x.idx.m by wr_omega] at h
+    rw [show 2 + 1 * (10 + x.idx.m) = 13 + (x.idx.m - 1) by wr_omega,
       show 2 + 1 * (10 + (3 * x.idx.I.n + 2) + x.idx.m) =
-        13 + (3 * x.idx.I.n + 2) + (x.idx.m - 1) by omega]
+        13 + (3 * x.idx.I.n + 2) + (x.idx.m - 1) by wr_omega]
     exact h
   · simp only [h0, ↓reduceIte] at hg
     subst hg
     simp only [Nat.zero_mul, Nat.add_zero]
     apply l108Or3W_self
-    have hl := l107_encParts_drop_take x.idx.d.parts (i := 2) (by rw [dr_parts_length]; omega)
+    have hl := l107_encParts_drop_take x.idx.d.parts (i := 2) (by rw [dr_parts_length]; wr_omega)
     rw [dr_getD_Vout, Lemma107PlanarInput.setMask_length] at hl
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, hl]
     congr 1
@@ -571,7 +571,7 @@ theorem regV_mask (g : ℕ) (hg : g = if 0 < x.idx.m then 1 else 0) :
     · exact Or.inl
     · rintro (h | ⟨_, _, h, _⟩)
       · exact h
-      · omega
+      · wr_omega
 
 /-- The union of the three edge masks that `l107ChildMasks` reads is the mask of the edges of the
 inner region at level `m`. -/
@@ -585,18 +585,18 @@ theorem regE_mask (g : ℕ) (hg : g = if 0 < x.idx.m then 1 else 0) :
   by_cases h0 : 0 < x.idx.m
   · simp only [h0, ↓reduceIte] at hg
     subst hg
-    have h := Lemma107PlanarInput.regionE_mask x.idx.d x.idx.hP (i := x.idx.m - 1) (by omega)
-    rw [show x.idx.m - 1 + 1 = x.idx.m by omega] at h
+    have h := Lemma107PlanarInput.regionE_mask x.idx.d x.idx.hP (i := x.idx.m - 1) (by wr_omega)
+    rw [show x.idx.m - 1 + 1 = x.idx.m by wr_omega] at h
     rw [show 3 + 1 * (9 + 2 * (3 * x.idx.I.n + 2) + x.idx.m) =
-        13 + 2 * (3 * x.idx.I.n + 2) + (x.idx.m - 1) by omega,
+        13 + 2 * (3 * x.idx.I.n + 2) + (x.idx.m - 1) by wr_omega,
       show 3 + 1 * (9 + 3 * (3 * x.idx.I.n + 2) + x.idx.m) =
-        13 + 3 * (3 * x.idx.I.n + 2) + (x.idx.m - 1) by omega]
+        13 + 3 * (3 * x.idx.I.n + 2) + (x.idx.m - 1) by wr_omega]
     exact h
   · simp only [h0, ↓reduceIte] at hg
     subst hg
     simp only [Nat.zero_mul, Nat.add_zero]
     apply l108Or3W_self
-    have hl := l107_encParts_drop_take x.idx.d.parts (i := 3) (by rw [dr_parts_length]; omega)
+    have hl := l107_encParts_drop_take x.idx.d.parts (i := 3) (by rw [dr_parts_length]; wr_omega)
     rw [dr_getD_Eout, Lemma107PlanarInput.setMask_length] at hl
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, hl]
     congr 1
@@ -606,7 +606,7 @@ theorem regE_mask (g : ℕ) (hg : g = if 0 < x.idx.m then 1 else 0) :
     · exact Or.inl
     · rintro (h | ⟨_, _, h, _⟩)
       · exact h
-      · omega
+      · wr_omega
 
 /-- The mask of the deletions. -/
 theorem z2_mask : l107MarkListMask (List.replicate x.idx.I.S.graph.n 0) x.idx.Z₂l =

@@ -102,20 +102,20 @@ public theorem lpRunCycles_meets_keep {w : ℕ} {p : Program} {fn prepP runP : �
     unfold LpRunRefBandPtrs.Fits at hff
     unfold lpRunCyclesSpace at hsp
     dsimp only at hfr hff
-    omega
+    wr_omega
   have hw : inPtr + partStart I.parts 0 < 2 ^ w ∧ inPtr + partStart I.parts 4 < 2 ^ w ∧
       lpRunCyclesCap I st < 2 ^ w := by
     have hle : lpRunCyclesCap I st ≤ (3 * I.n + 2) * (27 * lpRunCyclesCap I st) :=
-      le_trans (Nat.le_mul_of_pos_left _ (by omega)) (Nat.le_mul_of_pos_left _ (by omega))
+      le_trans (Nat.le_mul_of_pos_left _ (by wr_omega)) (Nat.le_mul_of_pos_left _ (by wr_omega))
     unfold lpRunCyclesSpace at hsp
-    omega
+    wr_omega
   have hB : (lpRunCyclesPrepCost ⟨(RBd).M_ref, (RBd).surfCells, I.S.graph.n,
         I.S.graph.m, (RCd).rails_S⟩ : ℤ) +
       (lpRunCyclesRunCost (lpRunCycData I st surfCh).nLev (lpRunCyclesCap I st) : ℤ) + 700 ≤
       (lpRunCyclesCost I st : ℤ) := by
     unfold lpRunCyclesPrepCost lpRunCyclesRunCost lpRunCyclesCost
     dsimp only [lpRunCycData, LpRunCycIn.nLev]
-    omega
+    wr_omega
   sep_apply (lpRunCyc_crop_split I ptCrop)
   sep_apply (lpRunCyc_rect_split I st ptRect)
   sep_apply (lpRunCyc_ref_split I st ptRef surfCh)
@@ -146,7 +146,7 @@ public theorem lpRunCycles_meets_keep {w : ℕ} {p : Program} {fn prepP runP : �
   have hS : lpRunCyclesSpace I st = 18 + I.S.graph.n + I.S.graph.m + (RCd).rails_S.length +
       (⟨lpRunCycData I st surfCh, lpRunCyclesCap I st⟩ : LpRunCycRunIn).space := rfl
   have hFit := lpRunCycOutPtrs_fits hf (w := w) (pd := hp)
-    (t := hp + 18 + I.S.graph.n + I.S.graph.m + (RCd).rails_S.length) (by omega) (by omega)
+    (t := hp + 18 + I.S.graph.n + I.S.graph.m + (RCd).rails_S.length) (by wr_omega) (by wr_omega)
   rw [lpRunCycOut_eq hf]
   simp only [Spec.withCost, lpRunCyclesKeepSpec, Outcome.value, lpRunCyc_input_split I,
     lpRunCyc_crop_split I, lpRunCyc_rect_split I st, lpRunCyc_ref_split I st]

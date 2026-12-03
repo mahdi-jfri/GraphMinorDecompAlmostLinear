@@ -71,10 +71,10 @@ theorem tdExtractGraph_meets_unif {ws : ℕ} {prog : Program} {idx : String → 
   have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
   have h1 : d.B * (80 * d.B + 75) + 110 ≤ 190 * (d.B * d.B + 1) := by
     have : d.B * (80 * d.B + 75) = 80 * (d.B * d.B) + 75 * d.B := by ring
-    omega
+    wr_omega
   have h2 := Nat.mul_le_mul_left d.m h1
   have h3 : 190 * (d.m * (d.B * d.B + 1) + 1) = d.m * (190 * (d.B * d.B + 1)) + 190 := by ring
-  omega
+  wr_omega
 
 /-- Uniform multiplicative constant for `tdPlaceEdge`. -/
 def kTdPlaceEdge : ℕ := 2 * kClIdxOf + 120
@@ -88,7 +88,7 @@ theorem tdComputeDepths_meets_unif {ws : ℕ} {prog : Program} {idx : String →
     Meets ws prog (idx "tdComputeDepths")
       ((tdComputeDepthsSpec ws).withCost fun (_, order, _, _) _ => 70 * (order.length + 1)) :=
   (tdComputeDepths_meets (he "tdComputeDepths" (fun _ => tdComputeDepths)
-    (by simp [prefixEngineMod]))).withCost_mono fun (_, order, _, _) _ => by dsimp only; omega
+    (by simp [prefixEngineMod]))).withCost_mono fun (_, order, _, _) _ => by dsimp only; wr_omega
 
 /-- Uniform-constant verification of `"tdPlaceEdge"` in `prefixEngineMod`. -/
 theorem tdPlaceEdge_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -99,8 +99,8 @@ theorem tdPlaceEdge_meets_unif {ws : ℕ} {prog : Program} {idx : String → ℕ
   have hidx := (clCoreMod_meets_unif (ws := ws) ha ht hc).1
   have hm := tdPlaceEdge_meets (Tidx := fun l => kClIdxOf * (l + 1))
     (he "tdPlaceEdge" (fun i => tdPlaceEdge (i "clIdxOf")) (by simp [prefixEngineMod]))
-    hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by omega))
-  exact hm.withCost_mono fun d _ => by dsimp only [kTdPlaceEdge, kClIdxOf]; omega
+    hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by wr_omega))
+  exact hm.withCost_mono fun d _ => by dsimp only [kTdPlaceEdge, kClIdxOf]; wr_omega
 
 /-- Uniform-constant verification of `"tdUpdateTopList"` in `prefixDriverMod`. -/
 theorem tdUpdateTopList_meets_unif {ws : ℕ} {recompName : String} {prog : Program}
@@ -116,15 +116,15 @@ theorem tdUpdateTopList_meets_unif {ws : ℕ} {recompName : String} {prog : Prog
       ((tdUpdateTopOneSpec ws).withCost fun d _ => (2 * kClIdxOf + 160) * (d.B * d.B + 1)) :=
     (tdUpdateTopOne_meets (Tidx := fun l => kClIdxOf * (l + 1))
       (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by simp [prefixEngineMod]))
-      hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by omega))).withCost_mono fun d _ => by
+      hidx (fun _ _ h => Nat.mul_le_mul_left kClIdxOf (by wr_omega))).withCost_mono fun d _ => by
         dsimp only [kClIdxOf]
         have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
-        nlinarith
+        wr_nlinarith
   have hm := tdUpdateTopList_meets (Tupd := fun B => (2 * kClIdxOf + 160) * (B * B + 1))
     (hd "tdUpdateTopList" (fun i => tdUpdateTopList (i "tdUpdateTopOne")) (List.Mem.head _)) htop1
   exact hm.withCost_mono fun d _ => by
     dsimp only [kTdUpdateTopList, kClIdxOf]
-    nlinarith
+    wr_nlinarith
 
 end ShrinkMiscUnif
 

@@ -138,33 +138,33 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
            Assn.free (x.pOut + (i + 1) * m) ((x.σ - (i + 1)) * m),
            Assn.free (x.buf + space) x.rem].prod) * Assn.gc) := by
   change SE w p cmRegNames _ _ _ _ _
-  set M' := l131PinMap x.R
-  set nC := x.R.cells.length
-  set m := x.S.graph.m
-  set fP := fun k => (x.R.cells.getD k emptyCell).ports
-  set Cs := List.ofFn x.C
-  set encLen := (encodeCycles Cs).length
-  set t0 := mapT0Table M'.toMap
-  set t1 := mapT1Table M'.toMap
-  set t2 := mapT2Table M'.toMap
-  set labTbl := nodeMapLabTable M'
-  set poTbl := offsets nC fP
-  set faceTbl := x.R.cells.map Cell.face
-  set baseTbl := (List.range nC).map (l131PinBase x.R)
-  set ecTbl := edgeToCellPrefix x.R.cells m nC
-  set isNTbl := l131IsNodeTable x.R.map x.S.graph.n
+  wr_set M' := l131PinMap x.R
+  wr_set nC := x.R.cells.length
+  wr_set m := x.S.graph.m
+  wr_set fP := fun k => (x.R.cells.getD k emptyCell).ports
+  wr_set Cs := List.ofFn x.C
+  wr_set encLen := (encodeCycles Cs).length
+  wr_set t0 := mapT0Table M'.toMap
+  wr_set t1 := mapT1Table M'.toMap
+  wr_set t2 := mapT2Table M'.toMap
+  wr_set labTbl := nodeMapLabTable M'
+  wr_set poTbl := offsets nC fP
+  wr_set faceTbl := x.R.cells.map Cell.face
+  wr_set baseTbl := (List.range nC).map (l131PinBase x.R)
+  wr_set ecTbl := edgeToCellPrefix x.R.cells m nC
+  wr_set isNTbl := l131IsNodeTable x.R.map x.S.graph.n
   let tabDesc : List ℕ := [x.pT0, x.pT1, x.pT2, x.pLab, x.pLabC, M'.F,
     x.pPO, x.pPD, x.pFace, x.pBase, x.pEC, x.pIsN]
-  set sFlag := (x.R.cells[x.R.center]'x.hCyl.1).face
-  set space := l131CylMasksSpace x.σ encLen M'.F
-  set pTD := x.buf + x.σ
-  set pPos := pTD + 6
-  set pTrOut := pPos + encLen
-  set pOnC := pTrOut + encLen
-  set pScan := pOnC + M'.F
-  set td := cmTracedDesc x
-  set starts := (List.range Cs.length).map (l131RingStart Cs)
-  set stepC := cmStepCost x
+  wr_set sFlag := (x.R.cells[x.R.center]'x.hCyl.1).face
+  wr_set space := l131CylMasksSpace x.σ encLen M'.F
+  wr_set pTD := x.buf + x.σ
+  wr_set pPos := pTD + 6
+  wr_set pTrOut := pPos + encLen
+  wr_set pOnC := pTrOut + encLen
+  wr_set pScan := pOnC + M'.F
+  wr_set td := cmTracedDesc x
+  wr_set starts := (List.range Cs.length).map (l131RingStart Cs)
+  wr_set stepC := cmStepCost x
   have hCs_len : Cs.length = x.σ := List.length_ofFn
   have hstarts_len : starts.length = x.σ := by simp [starts, hCs_len]
   have hs_lt : sFlag < M'.F := l131CenterFace_lt_F x.hR x.hCyl
@@ -183,19 +183,19 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
     · exact hpBase
     · exact hpLab
   obtain ⟨hi_le, hsides_len, hsides_ok⟩ := hinv
-  have hi_Cs : i < Cs.length := by omega
-  set ciFin : Fin x.σ := ⟨i, hi⟩
+  have hi_Cs : i < Cs.length := by wr_omega
+  wr_set ciFin : Fin x.σ := ⟨i, hi⟩
   have hCi_eq : Cs[i]'hi_Cs = x.C ciFin := by simp [Cs, ciFin]
-  set st_i := l131RingStart Cs i
-  set len_i := (x.C ciFin).verts.length
+  wr_set st_i := l131RingStart Cs i
+  wr_set len_i := (x.C ciFin).verts.length
   have hst_get : starts[i]'(by simp [starts, hi_Cs]) = st_i := by
     simp [starts, st_i]
   have hst_next := l131RingStart_succ Cs hi_Cs
   rw [hCi_eq] at hst_next
   have hst_le : l131RingStart Cs (i + 1) ≤ encLen := by
-    dsimp only [encLen]; rw [← l131RingStart_end]; exact l131RingStart_mono Cs (by omega)
-  have hlen_le : len_i ≤ encLen := by omega
-  have hst_lt : st_i < encLen := by omega
+    dsimp only [encLen]; rw [← l131RingStart_end]; exact l131RingStart_mono Cs (by wr_omega)
+  have hlen_le : len_i ≤ encLen := by wr_omega
+  have hst_lt : st_i < encLen := by wr_omega
   obtain ⟨hC_len, hC_vlt, hC_eok, Γ_i, hΓ_i⟩ :=
     l131Cyl_traceGnd_pre x.hR x.hCyl (x.hG ciFin) (x.hAv ciFin)
   unfold cmRingBody
@@ -225,8 +225,8 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
   sep_apply htr_split
   sep_apply htd_fold
   -- Step 3: `trLen := traceP(pCV, pCE, len, pTD, pPos, pTrOut)`
-  set ps_i := nodePositionsNat isNTbl (x.C ciFin).verts len_i
-  set gamma_i := traceGroundedList M' x.R.cells (l131PinBase x.R) ecTbl
+  wr_set ps_i := nodePositionsNat isNTbl (x.C ciFin).verts len_i
+  wr_set gamma_i := traceGroundedList M' x.R.cells (l131PinBase x.R) ecTbl
     (x.C ciFin).verts (x.C ciFin).edges ps_i
   have hps_le : ps_i.length ≤ len_i := by
     simp only [ps_i, nodePositionsNat]
@@ -244,13 +244,17 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
     rw [hΓ_i]
   sep_apply htrOut_eq
   have hΓ_len_sym : ps_i.length = Γ_i.length := hΓ_len.symm
+  -- match the unfolded nodePositionsNat length to Γ_i.length
+  have htr_len_eq :
+      (nodePositionsNat td.isNode (x.C ciFin).verts (x.C ciFin).verts.length).length = Γ_i.length :=
+    hΓ_len_sym
   sep_step from (⟨M'.toMap, Γ_i⟩ : Σ M : Map, List (Fin M.F))
   -- Step 5: `tmp := scanP(pT0, pT1, pT2, pOnC, fN, s, pScan)`
   have honC_len : (cycleMarkArray M'.toMap Γ_i).length = M'.F := by simp [cycleMarkArray]
   have hTbl_lt : ∀ u < M'.F, t0.getD u 0 < M'.F ∧ t1.getD u 0 < M'.F ∧ t2.getD u 0 < M'.F :=
     fun u hu => l131PinMap_tables_lt x.R hu
   have hpScan_eq : Assn.free pScan (2 * M'.F) = Assn.free pScan (M'.F + M'.F + 0) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hpScan_eq
   apply cm_pull_free_to_tank (a := pScan) (n := M'.F + M'.F + 0)
   sep_step from (M'.F, t0, t1, t2, cycleMarkArray M'.toMap Γ_i, sFlag, 0)
@@ -259,17 +263,17 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
   -- Step 6: `rowOut := pOut + i * m`, `tmp := rowP(pTab, pScan, m, center, rowOut)`
   have hside_len : side.length = M'.F := h.1
   have hpScan_fit : pScan + (l131PinMap x.R).F < 2 ^ w := by
-    change pScan + M'.F < 2 ^ w; omega
+    change pScan + M'.F < 2 ^ w; wr_omega
   have hout_split : Assn.free (x.pOut + i * m) ((x.σ - i) * m) =
       Assn.free (x.pOut + i * m) m * Assn.free (x.pOut + (i + 1) * m) ((x.σ - (i + 1)) * m) := by
     rw [show (x.σ - i) * m = m + (x.σ - (i + 1)) * m by
-      rw [show x.σ - i = 1 + (x.σ - (i + 1)) by omega, Nat.add_mul, one_mul]]
+      rw [show x.σ - i = 1 + (x.σ - (i + 1)) by wr_omega, Nat.add_mul, one_mul]]
     rw [cm_free_split, show x.pOut + i * m + m = x.pOut + (i + 1) * m by
-      rw [Nat.add_mul, one_mul]; omega]
+      rw [Nat.add_mul, one_mul]; wr_omega]
   have hrow_fit : x.pOut + i * m + m < 2 ^ w := by
-    have h1 : (i + 1) * m ≤ x.σ * m := Nat.mul_le_mul_right m (by omega)
+    have h1 : (i + 1) * m ≤ x.σ * m := Nat.mul_le_mul_right m (by wr_omega)
     have h2 : i * m + m = (i + 1) * m := by rw [Nat.add_mul, one_mul]
-    omega
+    wr_omega
   sep_apply hout_split
   sep_step; subst rowOut
   sep_step from (⟨x.S, x.R, x.hR, x.hCyl, side, hside_len, x.pTab, x.pT0, x.pT1, x.pT2,
@@ -315,12 +319,12 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
      [cmPack _,
       Assn.list pPos (List.replicate j 0 ++ ps_i.drop j),
       Assn.list pTrOut (List.replicate j 0 ++ (Γ_i.map Fin.val).drop j)]⟩)
-  · have hj : j < ps_i.length := by omega
+  · have hj : j < ps_i.length := by wr_omega
     have h1 := cm_zero_list_step (l := ps_i) (j := j) hj
     have h2 := cm_zero_list_step (l := Γ_i.map Fin.val) (j := j) (by rw [hΓm_len]; exact hj)
-    have hl1 : (List.replicate j 0 ++ ps_i.drop j).length = ps_i.length := by simp; omega
+    have hl1 : (List.replicate j 0 ++ ps_i.drop j).length = ps_i.length := by simp; wr_omega
     have hl2 : (List.replicate j 0 ++ (Γ_i.map Fin.val).drop j).length = ps_i.length := by
-      simp [hΓm_len]; omega
+      simp [hΓm_len]; wr_omega
     sep_step
     sep_step
   · have hps_eq : (nodePositionsNat td.isNode (x.C ciFin).verts (x.C ciFin).verts.length).length =
@@ -371,9 +375,9 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
        j ≤ 3 * M'.F,
        6 * (3 * M'.F - j) + (x.σ - (i + 1)) * stepC + 15 * (x.σ + 6) + 55,
        [cmPack _, Assn.list pOnC (List.replicate j 0 ++ xs3.drop j)]⟩)
-    · have hj : j < 3 * M'.F := by omega
-      have h1 := cm_zero_list_step (l := xs3) (j := j) (by omega)
-      have hl1 : (List.replicate j 0 ++ xs3.drop j).length = 3 * M'.F := by simp [hxs3_len]; omega
+    · have hj : j < 3 * M'.F := by wr_omega
+      have h1 := cm_zero_list_step (l := xs3) (j := j) (by wr_omega)
+      have hl1 : (List.replicate j 0 ++ xs3.drop j).length = 3 * M'.F := by simp [hxs3_len]; wr_omega
       sep_step
     · have hxs3_done : List.replicate (3 * M'.F) 0 ++ xs3.drop (3 * M'.F) =
           List.replicate (3 * M'.F) 0 := by simp [hxs3_len]
@@ -382,21 +386,21 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
       have honC_split : Assn.list pOnC (List.replicate (3 * M'.F) 0) =
           Assn.free pOnC M'.F * Assn.free pScan (2 * M'.F) := by
         change Assn.free pOnC (3 * M'.F) = _
-        rw [show 3 * M'.F = M'.F + 2 * M'.F by omega, cm_free_split]
+        rw [show 3 * M'.F = M'.F + 2 * M'.F by wr_omega, cm_free_split]
       sep_apply honC_split
       have hinv_next : cmLoopInvP x (i + 1) (sides ++ [side]) := by
-        refine ⟨by omega, by simp [hsides_len], fun k hk => ?_⟩
+        refine ⟨by wr_omega, by simp [hsides_len], fun k hk => ?_⟩
         by_cases hki : k < i
         · obtain ⟨hkσ, Γ, hΓ, hside_k⟩ := hsides_ok k hki
           refine ⟨hkσ, Γ, hΓ, ?_⟩
-          rw [List.getD_eq_getElem _ _ (by simp [hsides_len]; omega),
-            List.getElem_append_left (by omega : k < sides.length)]
-          rwa [List.getD_eq_getElem _ _ (by omega : k < sides.length)] at hside_k
-        · have hkeq : k = i := by omega
+          rw [List.getD_eq_getElem _ _ (by simp [hsides_len]; wr_omega),
+            List.getElem_append_left (by wr_omega : k < sides.length)]
+          rwa [List.getD_eq_getElem _ _ (by wr_omega : k < sides.length)] at hside_k
+        · have hkeq : k = i := by wr_omega
           subst hkeq
           refine ⟨hi, Γ_i, hΓ_i, ?_⟩
           rw [List.getD_eq_getElem _ _ (by simp [hsides_len]),
-            List.getElem_append_right (by omega : sides.length ≤ k)]
+            List.getElem_append_right (by wr_omega : sides.length ≤ k)]
           simpa only [hsides_len, Nat.sub_self, List.getElem_cons_zero] using h
       rw [show (⌜Outcome.normal = Outcome.normal⌝ : Assn) = 1 by simp, one_mul]
       refine le_trans ?_ (Assn.le_mul_gc _)
@@ -406,9 +410,9 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
       have hcr : $ (6 * (3 * (M'.F : ℤ) - ↑(3 * M'.F)) + ((x.σ : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) +
           15 * ((x.σ : ℤ) + 6) + 55) =
           $ (((x.σ : ℤ) - ↑(i + 1)) * (stepC : ℤ) + 15 * ((x.σ : ℤ) + 6) + 40) * $ (15 : ℤ) := by
-        rw [← Assn.credits_add]; congr 1; push_cast; omega
+        rw [← Assn.credits_add]; congr 1; push_cast; wr_omega
       rw [hcr]
-      have hgc : ($ (15 : ℤ) : Assn) ≤ Assn.gc := Assn.credits_le_gc (by omega)
+      have hgc : ($ (15 : ℤ) : Assn) ≤ Assn.gc := Assn.credits_le_gc (by wr_omega)
       refine le_trans ?_ (Assn.mul_le_mul_of_le le_rfl hgc)
       rw [mul_assoc, mul_comm ($ (15 : ℤ)), ← mul_assoc]
       refine Assn.mul_le_mul_of_le ?_ le_rfl
@@ -431,6 +435,6 @@ public theorem l131CylMasks_ring_step {w : ℕ} {p : Program}
         ((550 * ((l131PinMap x.R).F + x.S.graph.m + (encodeCycles (List.ofFn x.C)).length + 1) : ℕ) : ℤ) :=
       Nat.cast_le.mpr hbud
     push_cast at hbud_z hstep_z ⊢
-    omega
+    wr_omega
 
 end MinorDecomp.Wall

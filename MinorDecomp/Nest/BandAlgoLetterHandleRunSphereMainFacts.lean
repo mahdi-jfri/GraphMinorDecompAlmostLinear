@@ -248,14 +248,14 @@ theorem lhRunSphMain_cellsRecs_eq (idx : Lemma107Idx) (st : LetterHandleStripOut
     lhRunSphCellsRecs (lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 pRf po hp2 rem) =
       lhRunSphPieceRecs (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st)
         (lhSpD idx st) := by
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
-  set x := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 pRf po hp2 rem
-  set pieces := letterHandlePieceList sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2
-  set pst := letterPasteRingDet (lhSkelD idx st)
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
+  wr_set x := lhRunSphMain_cellsIn idx st pCr pRc0 pRc1 pRf po hp2 rem
+  wr_set pieces := letterHandlePieceList sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2
+  wr_set pst := letterPasteRingDet (lhSkelD idx st)
     (letterHandlePastesDet rc sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2)
   have hp8 : pieces.length = 8 := rfl
   have hmp : ∀ i < 8,
@@ -269,10 +269,10 @@ theorem lhRunSphMain_cellsRecs_eq (idx : Lemma107Idx) (st : LetterHandleStripOut
          rfA.M.F, (rfR 1).M.F, rfA.M.F, (rfR 0).M.F].getD i 0 :=
       (pf.hPieces_otn_len i hi).1
     dsimp only [x, lhRunSphMain_cellsIn, lhRunSphMain_liftedMps, lhRunSphPasteSlots]
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
     have hslot : (pieces.map fun pc => pc.otn).getD i [] = (pieces.getD i sp.W1).otn := by
-      rw [List.getD_eq_getElem _ _ (by simp [hp8]; omega), List.getElem_map,
-        List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [hp8]; wr_omega), List.getElem_map,
+        List.getD_eq_getElem _ _ (by wr_omega)]
     change ((pieces.map fun pc => pc.otn).getD i []).map (pst.2.2.getD i id) = _
     rw [hslot]
     unfold tab
@@ -287,19 +287,19 @@ theorem lhRunSphMain_cellsRecs_eq (idx : Lemma107Idx) (st : LetterHandleStripOut
     intro i hi
     dsimp only [x, lhRunSphMain_cellsIn]
     change (pieces.map fun pc => pc.side).getD i [] = _
-    rw [List.getD_eq_getElem _ _ (by simp [hp8]; omega), List.getElem_map,
-      List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [hp8]; wr_omega), List.getElem_map,
+      List.getD_eq_getElem _ _ (by wr_omega)]
   unfold lhRunSphCellsRecs lhRunSphPieceRecs
   dsimp only [lhRunSphCellsRecsPref]
   simp only [lcPieceRecPref_eq_append, List.nil_append, List.append_assoc]
-  have h0 := hmp 0 (by omega); have h1 := hmp 1 (by omega)
-  have h2 := hmp 2 (by omega); have h3 := hmp 3 (by omega)
-  have h4 := hmp 4 (by omega); have h5 := hmp 5 (by omega)
-  have h6 := hmp 6 (by omega); have h7 := hmp 7 (by omega)
-  have hs0 := hside 0 (by omega); have hs1 := hside 1 (by omega)
-  have hs2 := hside 2 (by omega); have hs3 := hside 3 (by omega)
-  have hs4 := hside 4 (by omega); have hs5 := hside 5 (by omega)
-  have hs6 := hside 6 (by omega); have hs7 := hside 7 (by omega)
+  have h0 := hmp 0 (by wr_omega); have h1 := hmp 1 (by wr_omega)
+  have h2 := hmp 2 (by wr_omega); have h3 := hmp 3 (by wr_omega)
+  have h4 := hmp 4 (by wr_omega); have h5 := hmp 5 (by wr_omega)
+  have h6 := hmp 6 (by wr_omega); have h7 := hmp 7 (by wr_omega)
+  have hs0 := hside 0 (by wr_omega); have hs1 := hside 1 (by wr_omega)
+  have hs2 := hside 2 (by wr_omega); have hs3 := hside 3 (by wr_omega)
+  have hs4 := hside 4 (by wr_omega); have hs5 := hside 5 (by wr_omega)
+  have hs6 := hside 6 (by wr_omega); have hs7 := hside 7 (by wr_omega)
   simp only [lhRunSphSrcAt, h0, h1, h2, h3, h4, h5, h6, h7, hs0, hs1, hs2, hs3, hs4, hs5, hs6, hs7]
   change _ = ((List.range 8).flatMap _)
   simp only [show List.range 8 = [0, 1, 2, 3, 4, 5, 6, 7] by decide,
@@ -323,7 +323,7 @@ private lemma lhRunSphMain_prepRing_eq (idx : Lemma107Idx) (st : LetterHandleStr
     lhRunSphPrepRing ⟨x.cylPs, x.s, x.K, x.r, x.n, x.g, i, x.sel0, x.sel1, x.b0, x.capRayBuf⟩ =
       lhRingAtDet idx (letterHandleCropDet idx) i := by
   have hg := f.hg_room
-  have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by omega
+  have hlt : (letterHandleCropDet idx).ring.g + 1 + i < idx.s := by wr_omega
   dsimp only [lhRunSphPrepRing, lhRunSphMain_levelsIn, lhRingAtDet, lhRing]
   rw [dite_eq_left hlt]
   have hv : (lhRunSphMain_cylPs idx).getD (9 + (letterHandleCropDet idx).ring.g + 1 + i) [] =
@@ -354,13 +354,13 @@ theorem lhRunSphMain_levelsDAt_eq (idx : Lemma107Idx) (st : LetterHandleStripOut
     lhRunSphLevelsDAt
       (lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem) i =
       (lhSpD idx st).D.getD i ⟨[], []⟩ := by
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set x := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set x := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
   have hn10 := f.hn10
   have h4rK := f.h4r_le_K
-  have ha_lt : 2 + i < 8 * idx.n := by omega
-  have hb_lt : 8 * idx.n - 3 - i < 8 * idx.n := by omega
+  have ha_lt : 2 + i < 8 * idx.n := by wr_omega
+  have hb_lt : 8 * idx.n - 3 - i < 8 * idx.n := by wr_omega
   have hs0a : lhSelDet rc 0 (2 + i) < idx.r := f.hSel_lt 0 (2 + i) ha_lt
   have hs0b : lhSelDet rc 0 (8 * idx.n - 3 - i) < idx.r := f.hSel_lt 0 _ hb_lt
   have hs1a : lhSelDet rc 1 (2 + i) < idx.r := f.hSel_lt 1 (2 + i) ha_lt
@@ -375,17 +375,17 @@ theorem lhRunSphMain_levelsDAt_eq (idx : Lemma107Idx) (st : LetterHandleStripOut
     simp only [lhRunSphPrepRads, lhRunSphPrepRayIdxs, List.map_cons, List.map_nil, x,
       lhRunSphMain_levelsIn]
     have hq0 : (rc 0).selAll.getD (2 + i) 0 < idx.K := by
-      change lhSelDet rc 0 (2 + i) < idx.K; omega
+      change lhSelDet rc 0 (2 + i) < idx.K; wr_omega
     have hq1 : (rc 0).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by
-      change lhSelDet rc 0 (8 * idx.n - 3 - i) < idx.K; omega
+      change lhSelDet rc 0 (8 * idx.n - 3 - i) < idx.K; wr_omega
     have hq2 : idx.r + (rc 1).selAll.getD (2 + i) 0 < idx.K := by
-      change idx.r + lhSelDet rc 1 (2 + i) < idx.K; omega
+      change idx.r + lhSelDet rc 1 (2 + i) < idx.K; wr_omega
     have hq3 : idx.r + (rc 1).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by
-      change idx.r + lhSelDet rc 1 (8 * idx.n - 3 - i) < idx.K; omega
-    have hq4 : 3 * idx.r - 1 - (rc 0).selAll.getD (2 + i) 0 < idx.K := by omega
-    have hq5 : 3 * idx.r - 1 - (rc 0).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by omega
-    have hq6 : 4 * idx.r - 1 - (rc 1).selAll.getD (2 + i) 0 < idx.K := by omega
-    have hq7 : 4 * idx.r - 1 - (rc 1).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by omega
+      change idx.r + lhSelDet rc 1 (8 * idx.n - 3 - i) < idx.K; wr_omega
+    have hq4 : 3 * idx.r - 1 - (rc 0).selAll.getD (2 + i) 0 < idx.K := by wr_omega
+    have hq5 : 3 * idx.r - 1 - (rc 0).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by wr_omega
+    have hq6 : 4 * idx.r - 1 - (rc 1).selAll.getD (2 + i) 0 < idx.K := by wr_omega
+    have hq7 : 4 * idx.r - 1 - (rc 1).selAll.getD (8 * idx.n - 3 - i) 0 < idx.K := by wr_omega
     rw [lhRunSphMain_cylRay_eq idx _ hq0, lhRunSphMain_cylRay_eq idx _ hq1,
         lhRunSphMain_cylRay_eq idx _ hq2, lhRunSphMain_cylRay_eq idx _ hq3,
         lhRunSphMain_cylRay_eq idx _ hq4, lhRunSphMain_cylRay_eq idx _ hq5,
@@ -453,7 +453,7 @@ private lemma lhRunSphMain_nodeMask_fn (M : NodeMap) (N : ℕ) :
       if c = 0 then acc else if c - 1 < acc.length then acc.set (c - 1) 1 else acc)
       (List.replicate N 0), z = 0 ∨ z = 1 :=
     h01 _ _ (fun z hz => Or.inl (List.eq_of_mem_replicate hz))
-  set L := (List.range M.F).foldl (fun acc w =>
+  wr_set L := (List.range M.F).foldl (fun acc w =>
     let c := M.labN w
     if c = 0 then acc else if c - 1 < acc.length then acc.set (c - 1) 1 else acc)
     (List.replicate N 0)
@@ -462,7 +462,7 @@ private lemma lhRunSphMain_nodeMask_fn (M : NodeMap) (N : ℕ) :
     rcases hmem _ (List.getElem_mem hv) with h0 | h1
     · simp [h0]
     · simp [h1]
-  · rw [List.getD_eq_default _ _ (by omega)]; rfl
+  · rw [List.getD_eq_default _ _ (by wr_omega)]; rfl
 
 theorem lhRunSphMain_levels_eq (idx : Lemma107Idx) (st : LetterHandleStripOut)
     (f : LhRunSphereFacts idx st) (hfOpen : (lhSpD idx st).fOpen < (lhSpD idx st).A_sph.F)
@@ -477,8 +477,8 @@ theorem lhRunSphMain_levels_eq (idx : Lemma107Idx) (st : LetterHandleStripOut)
     lhRunSphLevelsCoreE x = sp.lv.coreE ∧
     lhRunSphLevelsCoreVTop x = sp.lv.coreVTop ∧
     lhRunSphLevelsCoreETop x = sp.lv.coreETop := by
-  set x := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
-  set sp := lhSpD idx st
+  wr_set x := lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 rem
+  wr_set sp := lhSpD idx st
   have hDs : lhRunSphLevelsDs x = sp.D := by
     apply List.ext_getElem
     · simp only [lhRunSphLevelsDs, List.length_map, List.length_range]
@@ -584,7 +584,7 @@ theorem lhRunSphMain_levels_eq (idx : Lemma107Idx) (st : LetterHandleStripOut)
             sp.sphCells sp.sphFaceAs)[i]'(by simp [hi]) := by
         simp only [hlv_eq, letterLevelsDet]
       rw [hget, List.getElem_map, List.getElem_range]
-  have htop : 3 * idx.n + 1 < 3 * idx.n + 2 := by omega
+  have htop : 3 * idx.n + 1 < 3 * idx.n + 2 := by wr_omega
   have hCoreVTop : lhRunSphLevelsCoreVTop x = sp.lv.coreVTop := by
     simp only [lhRunSphLevelsCoreVTop, lhRunSphLevelsMasksAt]
     change bandCoreVertMaskDet idx.S.graph.n sp.A_sph
@@ -644,7 +644,7 @@ theorem lhRunSphMain_tabs_eq (idx : Lemma107Idx) (st : LetterHandleStripOut)
       (lhRunSphCellsQPtrs hp4 (lhRunSphMain_capN idx st) (lhRunSphMain_capP idx st)
         (lhRunSphMain_capV idx st) (lhRunSphMain_capE idx st)).qEO +
       lhRunSphMain_capN idx st + 1 := by
-    dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; omega
+    dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; wr_omega
   unfold lhRunSphereTabs lhRunChordKeepTabs lhRunSphCellsKeepAssn lhRunSphLevelsKeepAssn
   dsimp only [ptSp, LhRunSphWriteDescInput.toSpherePtrs, xWD, lhRunSphMain_writeDescIn]
   rw [hO, f.hRecs_cells, f.hRecs_faceAs, f.hRecs_faceBs, hEdgePtr,
@@ -673,14 +673,14 @@ theorem lhRunSphMain_encParts_part_le (ps : List (List ℕ)) (k : ℕ) :
         simp only [List.mem_cons] at hmem
         simp only [List.flatten_cons, List.length_append]
         rcases hmem with rfl | hmem
-        · omega
-        · have := ih hmem; omega
+        · wr_omega
+        · have := ih hmem; wr_omega
     have h1 := hflat ps (ps[k]'hk) (List.getElem_mem hk)
     have henc : ps.flatten.length ≤ (encParts ps).length := by
       simp only [encParts, List.length_cons, List.length_append]
-      omega
-    omega
-  · rw [List.getD_eq_default _ _ (by omega)]; simp
+      wr_omega
+    wr_omega
+  · rw [List.getD_eq_default _ _ (by wr_omega)]; simp
 
 theorem lhRunSphMain_tx_path_le (tx : Transaction) (k : ℕ) :
     (tx.paths.getD k ⟨[], []⟩).verts.length + (tx.paths.getD k ⟨[], []⟩).edges.length ≤
@@ -697,14 +697,14 @@ theorem lhRunSphMain_tx_path_le (tx : Transaction) (k : ℕ) :
         simp only [List.flatMap_cons, List.length_append]
         rcases hmem with rfl | hmem
         · have hpe : P.verts.length + P.edges.length ≤ P.encode.length := by
-            simp [Path.encode, encList]; omega
-          omega
-        · have := ih hmem; omega
+            simp [Path.encode, encList]; wr_omega
+          wr_omega
+        · have := ih hmem; wr_omega
     have h1 := hsum tx.paths (tx.paths[k]'hk) (List.getElem_mem hk)
     have htx : tx.encode.length = 1 + (tx.paths.flatMap Path.encode).length := by
-      simp [Transaction.encode]; omega
-    omega
-  · rw [List.getD_eq_default _ _ (by omega)]; simp
+      simp [Transaction.encode]; wr_omega
+    wr_omega
+  · rw [List.getD_eq_default _ _ (by wr_omega)]; simp
 
 theorem lhRunSphMain_arcVerts_le (C : Cycle) (u v : ℕ) (av : List ℕ) :
     (lcCycleArcAvoiding C u v av).verts.length ≤ C.verts.length + 1 := by
@@ -712,7 +712,7 @@ theorem lhRunSphMain_arcVerts_le (C : Cycle) (u v : ℕ) (av : List ℕ) :
   dsimp only
   have hiu : C.verts.idxOf u ≤ C.verts.length := List.idxOf_le_length
   have hiv : C.verts.idxOf v ≤ C.verts.length := List.idxOf_le_length
-  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> omega
+  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> wr_omega
 
 theorem lhRunSphMain_arcEdges_le (C : Cycle) (u v : ℕ) (av : List ℕ) :
     (lcCycleArcAvoiding C u v av).edges.length ≤ C.verts.length := by
@@ -720,7 +720,7 @@ theorem lhRunSphMain_arcEdges_le (C : Cycle) (u v : ℕ) (av : List ℕ) :
   dsimp only
   have hiu : C.verts.idxOf u ≤ C.verts.length := List.idxOf_le_length
   have hiv : C.verts.idxOf v ≤ C.verts.length := List.idxOf_le_length
-  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> omega
+  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> wr_omega
 
 /-- Unconditional Stage (d) chord-table agreement (`LhRunSphChordOk idx st`) from the precondition
 of `lhRunMainSphereSpec`. -/

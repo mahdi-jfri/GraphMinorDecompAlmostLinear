@@ -84,7 +84,7 @@ public theorem l131PairEncLen_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ xs.length,
      25 * (xs.length - i) + 15,
      [Assn.list pX (l131PairEnc xs)]⟩) with st
-  · have hi : i < xs.length := by omega
+  · have hi : i < xs.length := by wr_omega
     obtain ⟨hnext, hle, hlv, _, hle_v, _⟩ := l131PairEnc_item_slice xs hi
     sep_step; subst lv; rw [hlv]
     sep_step; subst pos
@@ -117,9 +117,9 @@ public theorem l131ZeroBlock_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ n,
      12 * (n - i) + 15,
      [Assn.list p_1 (List.replicate i 0 ++ L.drop i)]⟩)
-  · have hi : i < n := by omega
-    have hlen : (List.replicate i 0 ++ L.drop i).length = n := by simp [h]; omega
-    have hstep := zero_block_step (L := L) (i := i) (by omega)
+  · have hi : i < n := by wr_omega
+    have hlen : (List.replicate i 0 ++ L.drop i).length = n := by simp [h]; wr_omega
+    have hstep := zero_block_step (L := L) (i := i) (by wr_omega)
     sep_step
   · have hdone : List.replicate n 0 ++ L.drop n = List.replicate n 0 := by simp [h]
     rw [hdone]

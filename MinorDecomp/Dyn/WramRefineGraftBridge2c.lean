@@ -45,36 +45,36 @@ lemma refGraftMarkCNModel_getD
   | zero => intro _ s _; simp [refGraftMarkCNModel]
   | succ j ih =>
     intro hj s hs
-    have hprev := ih (by omega) s hs
+    have hprev := ih (by wr_omega) s hs
     have hlen_j : (refGraftMarkCNModel cnNode cnNext mX head j inF).length = inF.length :=
       refGraftMarkCNModel_length ..
     dsimp only [refGraftMarkCNModel]
-    set ej := refGraftChainAt cnNext head j
-    set tj := cnNode.getD ej 0
-    have htj_lt : tj < inF.length := hnode_lt j (by omega)
+    wr_set ej := refGraftChainAt cnNext head j
+    wr_set tj := cnNode.getD ej 0
+    have htj_lt : tj < inF.length := hnode_lt j (by wr_omega)
     by_cases hst : s = tj
     · subst s
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen_j]; exact htj_lt), List.getElem_set_self]
-      have hex : ∃ k < j + 1, cnNode.getD (refGraftChainAt cnNext head k) 0 = tj := ⟨j, by omega, rfl⟩
+      have hex : ∃ k < j + 1, cnNode.getD (refGraftChainAt cnNext head k) 0 = tj := ⟨j, by wr_omega, rfl⟩
       simp only [hex, ↓reduceDIte]
       have hch_eq : hex.choose = j :=
-        hnode_inj _ j (by have := hex.choose_spec.1; omega) (by omega) hex.choose_spec.2
+        hnode_inj _ j (by have := hex.choose_spec.1; wr_omega) (by wr_omega) hex.choose_spec.2
       rw [hch_eq]
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen_j]; exact hs),
         List.getElem_set_ne (Ne.symm hst), ← List.getD_eq_getElem _ _ (by rw [hlen_j]; exact hs), hprev]
       by_cases hex : ∃ k < j, cnNode.getD (refGraftChainAt cnNext head k) 0 = s
       · have hex' : ∃ k < j + 1, cnNode.getD (refGraftChainAt cnNext head k) 0 = s :=
-          ⟨hex.choose, by have := hex.choose_spec.1; omega, hex.choose_spec.2⟩
+          ⟨hex.choose, by have := hex.choose_spec.1; wr_omega, hex.choose_spec.2⟩
         simp only [hex, hex', ↓reduceDIte]
         have hch_eq : hex.choose = hex'.choose :=
-          hnode_inj _ _ (by have := hex.choose_spec.1; omega) (by have := hex'.choose_spec.1; omega)
+          hnode_inj _ _ (by have := hex.choose_spec.1; wr_omega) (by have := hex'.choose_spec.1; wr_omega)
             (hex.choose_spec.2.trans hex'.choose_spec.2.symm)
         rw [hch_eq]
       · have hex' : ¬ ∃ k < j + 1, cnNode.getD (refGraftChainAt cnNext head k) 0 = s := by
           rintro ⟨k, hk, hkeq⟩
           by_cases hkj : k < j
           · exact hex ⟨k, hkj, hkeq⟩
-          · have : k = j := by omega
+          · have : k = j := by wr_omega
             subst this
             exact hst hkeq.symm
         simp only [hex, hex', ↓reduceDIte]
@@ -193,7 +193,7 @@ lemma refGraftAttachModel_getD {cap par child : ℕ} {parL leftL rightL : List �
         List.getElem_set_ne (Ne.symm hxc), ← List.getD_eq_getElem _ _ (by rw [hpL]; exact hx)]
   by_cases hl : leftL.getD par cap = cap
   · rw [ite_eq_left_iff.mpr fun h => absurd hl h, ite_eq_left_iff.mpr fun h => absurd hl h]
-    refine ⟨by rw [List.length_set, hpL], by rw [List.length_set, hlL], hrL, h1, ?_, fun _ => ?_, fun h => by omega⟩
+    refine ⟨by rw [List.length_set, hpL], by rw [List.length_set, hlL], hrL, h1, ?_, fun _ => ?_, fun h => by wr_omega⟩
     · intro x hx hne
       exact ⟨by rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlL]; exact hx),
           List.getElem_set_ne (Ne.symm hne), ← List.getD_eq_getElem _ _ (by rw [hlL]; exact hx)], rfl⟩
@@ -349,7 +349,7 @@ lemma refGraft_buildNodeBag_step
       have hto : (xBagRow.take xLen).toFinset = XSub := by
         ext v; rw [List.mem_toFinset, hxMem]
       simp [hto]; exact hXSub_le) xLen le_rfl
-  set m1 := refGraftMergeRowModel xBagRow xLen 0 locBag0
+  wr_set m1 := refGraftMergeRowModel xBagRow xLen 0 locBag0
   have hm2 := refGraftFilterCompRowModel_props bagRow inXL mapV compId bLen cid m1.1 B m1.2
     hm1.1 hm1.2.1 hm1.2.2.1 hm1.2.2.2.1
     (by
@@ -357,7 +357,7 @@ lemma refGraft_buildNodeBag_step
         ext v; rw [List.mem_toFinset, hm1.2.2.2.2.1 v]; simp [hxMem]
       rw [hto, hfilt, Finset.union_comm, ← hTarget]
       exact hTarget_le) bLen le_rfl
-  set m2 := refGraftFilterCompRowModel bagRow inXL mapV compId cid bLen m1.1 m1.2
+  wr_set m2 := refGraftFilterCompRowModel bagRow inXL mapV compId cid bLen m1.1 m1.2
   have hm2_mem : ∀ x, x ∈ m2.2.take m2.1 ↔ x ∈ Target := by
     intro x
     rw [hm2.2.2.2.2.1 x, hm1.2.2.2.2.1 x, hfilt, hTarget]
@@ -411,16 +411,16 @@ lemma refGraft_twoChild_attach
     cases attR with
     | none =>
       rw [hatt2.1, hatt2.2.1, hatt2.2.2, hatt1.1, hatt1.2.1, hatt1.2.2]
-      refine ⟨fun h => by omega, fun chU hchU => ?_, fun _ _ _ => ⟨rfl, rfl⟩, fun u _ => by simp⟩
+      refine ⟨fun h => by wr_omega, fun chU hchU => ?_, fun _ _ _ => ⟨rfl, rfl⟩, fun u _ => by simp⟩
       rw [hlemp0, hremp0]; constructor <;> intro h
-      · omega
+      · wr_omega
       · rcases h with h | h <;> cases h
     | some uR =>
       rw [hatt1.1, hatt1.2.1, hatt1.2.2] at hatt2
       have ⟨hlR, hrR⟩ := hatt2.2.2.2.1 hlemp0
-      refine ⟨fun _ h => by omega, fun chU hchU => ?_, hatt2.2.2.1, fun u hu => ?_⟩
+      refine ⟨fun _ h => by wr_omega, fun chU hchU => ?_, hatt2.2.2.1, fun u hu => ?_⟩
       · rw [hlR, hrR]; constructor
-        · rintro (rfl | h); exact Or.inr rfl; omega
+        · rintro (rfl | h); exact Or.inr rfl; wr_omega
         · rintro (h | h); cases h; exact Or.inl (Option.some.inj h).symm
       · rw [hatt2.2.1 u hu]; simp only [reduceCtorEq, Option.some.injEq, false_or, eq_comm]
   | some uL =>
@@ -428,9 +428,9 @@ lemma refGraft_twoChild_attach
     cases attR with
     | none =>
       rw [hatt2.1, hatt2.2.1, hatt2.2.2]
-      refine ⟨fun _ h => by omega, fun chU hchU => ?_, hatt1.2.2.1, fun u hu => ?_⟩
+      refine ⟨fun _ h => by wr_omega, fun chU hchU => ?_, hatt1.2.2.1, fun u hu => ?_⟩
       · rw [hlL, hrL]; constructor
-        · rintro (rfl | h); exact Or.inl rfl; omega
+        · rintro (rfl | h); exact Or.inl rfl; wr_omega
         · rintro (h | h); exact Or.inl (Option.some.inj h).symm; cases h
       · rw [hatt1.2.1 u hu]; simp only [reduceCtorEq, Option.some.injEq, or_false, eq_comm]
     | some uR =>

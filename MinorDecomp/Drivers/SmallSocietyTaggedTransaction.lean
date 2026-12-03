@@ -56,7 +56,7 @@ private theorem flatPathWords_lengths (ps : List Path) :
   | nil => simp
   | cons P ps ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Path.encode, encList]
-    omega
+    wr_omega
 
 /-- Check a tagged word string with the transaction layout and semantic tests. -/
 wram_def checkedTaggedCrooked (layout decoded : ℕ) (ea, m, cap, sites, ns, b, n, q, h, need) {
@@ -100,7 +100,7 @@ private theorem taggedCrooked_blocks_join (h n : ℕ) :
   rw [← Assn.block_add (h + n + n + n) 4 4, ← Assn.block_add (h + n + n) n (4 + 4),
     ← Assn.block_add (h + n) n (n + (4 + 4)), ← Assn.block_add h n (n + (n + (4 + 4)))]
   congr 1
-  omega
+  wr_omega
 
 private theorem split_block_at (a n used : ℕ) (h : used ≤ n) :
     Assn.block a n = Assn.block a used * Assn.block (a + used) (n - used) := by
@@ -120,7 +120,7 @@ theorem checkedTaggedCrooked_meets {w : ℕ} {p : Program} {f layout decoded : �
     (hDecoded : Meets w p decoded (checkedDecodedCrookedSpec w)) :
     Meets w p f (checkedTaggedCrookedSpec w) := by
   sep_enter ⟨q, S, out, need⟩ with hea hs hb hh hsum hnd
-  have hw : 2 < 2 ^ w := by omega
+  have hw : 2 < 2 ^ w := by wr_omega
   sep_apply (show taggedCrookedScratch h out.length =
     Assn.block h out.length * Assn.block (h + out.length) out.length *
       Assn.list (h + out.length + out.length) (List.replicate out.length 0) *
@@ -134,12 +134,12 @@ theorem checkedTaggedCrooked_meets {w : ℕ} {p : Program} {f layout decoded : �
     sep_apply Assn.list_le_block (a := h + out.length + out.length + out.length + 4) List.length_replicate
     sep_apply taggedCrooked_blocks_join h out.length
     sep_run
-    refine ⟨fun he => by omega, ?_⟩
+    refine ⟨fun he => by wr_omega, ?_⟩
     rintro ⟨T, ht, _, hq, hOut⟩
     have hshape := fun P hP => (ht.1 P hP).1.2.2.1
     have := hLayoutResult.mpr ⟨T, hq, hshape, hOut⟩
-    omega
-  · obtain ⟨T, hq, hshape, hOut⟩ := hLayoutResult.mp (by omega)
+    wr_omega
+  · obtain ⟨T, hq, hshape, hOut⟩ := hLayoutResult.mp (by wr_omega)
     let words := T.paths.flatMap Path.encode
     let nv := (T.paths.flatMap Path.verts).length
     let en := T.ends.length
@@ -148,19 +148,19 @@ theorem checkedTaggedCrooked_meets {w : ℕ} {p : Program} {f layout decoded : �
       simp only [n, hOut, Transaction.encode, List.length_cons, words]
     have hLen' : out.length = (T.paths.flatMap Path.encode).length + 2 := hLen
     have hSizes := flatPathWords_lengths T.paths
-    have hv : nv ≤ n := by dsimp only [nv, words, n] at *; omega
+    have hv : nv ≤ n := by dsimp only [nv, words, n] at *; wr_omega
     have he : en ≤ n := by
       rw [show en = 2 * T.paths.length from pathEnds_length T.paths]
       dsimp only [words, n] at *
-      omega
+      wr_omega
     have hDecodedCost : decodedCrookedCost S T ≤ decodedCrookedBudget n n q S.sites.length n := by
       rw [decodedCrookedCost, hq]
-      exact decodedCrookedBudget_le (by change words.length ≤ n; omega) hv he
+      exact decodedCrookedBudget_le (by change words.length ≤ n; wr_omega) hv he
     change decodedCrookedCost S T ≤ decodedCrookedBudget out.length out.length q S.sites.length out.length
       at hDecodedCost
     have hCandidate : Assn.list b out = (b ↦ 0) * ((b + 1) ↦ q) * Assn.list (b + 2) words := by
       simp only [hOut, Transaction.encode, Assn.list_cons, ← hq, words]
-      rw [show b + 1 + 1 = b + 2 by omega]
+      rw [show b + 1 + 1 = b + 2 by wr_omega]
       ac_rfl
     sep_step
     sep_step

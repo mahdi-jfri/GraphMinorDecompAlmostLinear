@@ -70,7 +70,7 @@ theorem connChipWorkIn_ok {w : ℕ} {L : HGLayout} {S : HGState} {A : List ℕ}
   refine ⟨hV, hnd, hAE, hrk, hs, hk, hun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, haddrs⟩
   all_goals simp only [connChipWorkIn, KwMainIn.T, List.length_replicate]
-  all_goals omega
+  all_goals wr_omega
 
 /-- Incidence and squared-incidence work of a bounded-size candidate. -/
 theorem connChipWork_sums {G : HGraph ℕ ℕ} {A : List ℕ} {r T : ℕ}

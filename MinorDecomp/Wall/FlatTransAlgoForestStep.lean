@@ -51,7 +51,7 @@ def flatForestStepSpec (w : ℕ) (G : Graph) (cols : ℕ) (labels : List ℕ)
       (∀ v < G.n, ∀ i : Fin cols, v ∈ parts i ↔ labels.getD v 0 = i.1 + 1) ∧
       (∀ i j, i ≠ j → Disjoint (parts i) (parts j)) ∧
       (∀ X ∈ 𝒜, ∃ k : Fin (cols - 1),
-        X = parts ⟨k.1, by omega⟩ ∪ parts ⟨k.1 + 1, by omega⟩) ∧
+        X = parts ⟨k.1, by wr_omega⟩ ∪ parts ⟨k.1 + 1, by wr_omega⟩) ∧
       (∀ v < G.n, labels.getD v 0 ≠ 0 ↔ v ∈ unionFamily 𝒜) ∧
       s.Represents parts ∧ s.forest.adj.IsAcyclic ∧
       (∀ v ∈ s.forest.verts, 1 ≤ s.forest.deg v ∧ s.forest.deg v ≤ 3) ∧

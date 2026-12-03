@@ -62,12 +62,12 @@ lemma mm_om {n : ℕ} (M : List (ℕ × ℕ)) (a b : ℕ) (hn : (mmVerts M).leng
     (((mmVerts M ++ List.replicate (n - (mmVerts M).length) 0).set (mmVerts M).length a).set
       ((mmVerts M).length + 1) b) =
     mmVerts (M ++ [(a, b)]) ++ List.replicate (n - (mmVerts (M ++ [(a, b)])).length) 0 := by
-  obtain ⟨r, hr⟩ : ∃ r, n - (mmVerts M).length = r + 2 := ⟨n - (mmVerts M).length - 2, by omega⟩
+  obtain ⟨r, hr⟩ : ∃ r, n - (mmVerts M).length = r + 2 := ⟨n - (mmVerts M).length - 2, by wr_omega⟩
   rw [hr, mmVerts_append, mmVerts_single, List.length_append]
   simp only [List.length_cons, List.length_nil]
-  rw [show n - ((mmVerts M).length + (0 + 1 + 1)) = r by omega]
+  rw [show n - ((mmVerts M).length + (0 + 1 + 1)) = r by wr_omega]
   rw [List.set_append_right _ _ (le_refl _), Nat.sub_self,
-    List.set_append_right _ _ (by simp), show (mmVerts M).length + 1 - (mmVerts M).length = 1 by omega]
+    List.set_append_right _ _ (by simp), show (mmVerts M).length + 1 - (mmVerts M).length = 1 by wr_omega]
   simp [List.replicate_succ]
 
 /-- A list without repeats of vertices `< n` has at most `n` entries. -/
@@ -138,9 +138,9 @@ theorem mmGreedy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     have hx : (G.edges.getD i (0, 0)).1 < G.n := (hG.1 _ hmem).1
     have hy : (G.edges.getD i (0, 0)).2 < G.n := (hG.1 _ hmem).2
     have hxy : (G.edges.getD i (0, 0)).1 ≠ (G.edges.getD i (0, 0)).2 := hE _ hmem
-    have hU : (edgeCells G.edges)[i + i]'(by omega) = (G.edges.getD i (0, 0)).1 :=
+    have hU : (edgeCells G.edges)[i + i]'(by wr_omega) = (G.edges.getD i (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hV : (edgeCells G.edges)[i + i + 1]'(by omega) = (G.edges.getD i (0, 0)).2 :=
+    have hV : (edgeCells G.edges)[i + i + 1]'(by wr_omega) = (G.edges.getD i (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
     obtain ⟨⟨M', hM', hM'E⟩, hnd, -⟩ := mmFold_spec (G.edges.take i)
       (fun e he => hE e (List.mem_of_mem_take he)) [] (by simp [mmVerts])
@@ -164,7 +164,7 @@ theorem mmGreedy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     have hmt := length_mmIdx G.n (mmVerts M)
     have hxg := mmIdx_getD (vl := mmVerts M) hx
     have hyg := mmIdx_getD (vl := mmVerts M) hy
-    rw [List.getD_eq_getElem _ _ (by omega)] at hxg hyg
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at hxg hyg
     sep_step
     rw [hU] at ha
     subst a
@@ -173,11 +173,11 @@ theorem mmGreedy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     subst b
     sep_step
     · have hxv : x ∉ mmVerts M := by
-        intro h; rw [hxg, ite_eq_left h] at hcond; omega
+        intro h; rw [hxg, ite_eq_left h] at hcond; wr_omega
       sep_step
       sep_step
       · have hyv : y ∉ mmVerts M := by
-          intro h; rw [hyg, ite_eq_left h] at hcond_1; omega
+          intro h; rw [hyg, ite_eq_left h] at hcond_1; wr_omega
         have hstep : mmStep M (x, y) = M ++ [(x, y)] := by
           unfold mmStep; rw [ite_eq_left ⟨hxv, hyv⟩]
         rw [hstep]
@@ -207,12 +207,12 @@ theorem mmGreedy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         sep_step
         sep_step
         sep_step
-        rw [mm_om M x y (by omega)]
+        rw [mm_om M x y (by wr_omega)]
         sep_run
         all_goals first
           | rfl
           | (simp only [mmVerts_append, mmVerts_single]; done)
-          | (rw [mmVerts_append, mmVerts_single, List.length_append]; simp only [List.length_cons, List.length_nil]; omega)
+          | (rw [mmVerts_append, mmVerts_single, List.length_append]; simp only [List.length_cons, List.length_nil]; wr_omega)
       · have hyv : y ∈ mmVerts M := by
           by_contra h; rw [hyg, ite_eq_right h] at hcond_1; exact hcond_1 rfl
         have hstep : mmStep M (x, y) = M := by
@@ -227,6 +227,6 @@ theorem mmGreedy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       sep_run
   · rw [show G.edges.take G.m = G.edges from List.take_length]
     sep_run
-  all_goals first | omega | (simp [mmVerts]) | skip
+  all_goals first | wr_omega | (simp [mmVerts]) | skip
 
 end MinorDecomp

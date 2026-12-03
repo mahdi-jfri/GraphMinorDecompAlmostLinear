@@ -45,17 +45,17 @@ private lemma nat_log_two_div_pow {m s : ℕ} (h : 2 ^ s ≤ m) :
   | zero => simp
   | succ s ih =>
     have hm2 : 2 ≤ m := le_trans (by
-      have : 1 ≤ 2 ^ s := Nat.one_le_pow s 2 (by omega)
-      rw [Nat.pow_succ]; omega) h
+      have : 1 ≤ 2 ^ s := Nat.one_le_pow s 2 (by wr_omega)
+      rw [Nat.pow_succ]; wr_omega) h
     have hdiv_ge : 2 ^ s ≤ m / 2 := by
-      rw [Nat.le_div_iff_mul_le (by omega)]
+      rw [Nat.le_div_iff_mul_le (by wr_omega)]
       rwa [← Nat.pow_succ]
     have hdiv_eq : m / 2 ^ (s + 1) = (m / 2) / 2 ^ s := by
       rw [Nat.pow_succ, Nat.mul_comm, ← Nat.div_div_eq_div_mul]
-    rw [hdiv_eq, show s + 1 + Nat.log 2 (m / 2 / 2 ^ s) = 1 + (s + Nat.log 2 (m / 2 / 2 ^ s)) by omega,
+    rw [hdiv_eq, show s + 1 + Nat.log 2 (m / 2 / 2 ^ s) = 1 + (s + Nat.log 2 (m / 2 / 2 ^ s)) by wr_omega,
       ih hdiv_ge, Nat.log_div_base 2 m]
-    have hlog_pos : 1 ≤ Nat.log 2 m := Nat.le_log_of_pow_le (by omega) (by simpa using hm2)
-    omega
+    have hlog_pos : 1 ≤ Nat.log 2 m := Nat.le_log_of_pow_le (by wr_omega) (by simpa using hm2)
+    wr_omega
 
 /-- Basic bounds for `s = refGraftScaleShift Q cap` when `1 ≤ cap` and `Q ≤ 2 ^ Ck * cap`. -/
 lemma refGraftScaleShift_props {Q cap Ck : ℕ} (hcap : 1 ≤ cap) (hQ : Q ≤ 2 ^ Ck * cap) :
@@ -65,30 +65,30 @@ lemma refGraftScaleShift_props {Q cap Ck : ℕ} (hcap : 1 ≤ cap) (hQ : Q ≤ 2
   by_cases hlt : Q < 2 * cap
   · have hs0 : s = 0 := by dsimp only [s, refGraftScaleShift]; simp only [hlt, ↓reduceIte]
     rw [hs0, Nat.pow_zero, Nat.div_one]
-    exact ⟨Nat.zero_le _, hlt, fun h => by omega⟩
+    exact ⟨Nat.zero_le _, hlt, fun h => by wr_omega⟩
   · have hs_eq : s = Nat.log 2 (Q / (2 * cap)) + 1 := by
       dsimp only [s, refGraftScaleShift]; simp only [hlt, ↓reduceIte]
     rw [hs_eq]
-    have hqHi_pos : 1 ≤ Q / (2 * cap) := Nat.div_pos (by omega) (by omega)
+    have hqHi_pos : 1 ≤ Q / (2 * cap) := Nat.div_pos (by wr_omega) (by wr_omega)
     have hqHi_lt : Q / (2 * cap) < 2 ^ Ck := by
-      rw [Nat.div_lt_iff_lt_mul (by omega)]
-      have h1 : 0 < 2 ^ Ck := Nat.pow_pos (by omega)
-      nlinarith
+      rw [Nat.div_lt_iff_lt_mul (by wr_omega)]
+      have h1 : 0 < 2 ^ Ck := Nat.pow_pos (by wr_omega)
+      wr_nlinarith
     have hlog_lt : Nat.log 2 (Q / (2 * cap)) < Ck :=
-      Nat.log_lt_of_lt_pow (by omega) hqHi_lt
+      Nat.log_lt_of_lt_pow (by wr_omega) hqHi_lt
     have hpow_gt : Q / (2 * cap) < 2 ^ (Nat.log 2 (Q / (2 * cap)) + 1) :=
-      Nat.lt_pow_succ_log_self (by omega) _
+      Nat.lt_pow_succ_log_self (by wr_omega) _
     have hpow_le : 2 ^ (Nat.log 2 (Q / (2 * cap))) ≤ Q / (2 * cap) :=
-      Nat.pow_log_le_self 2 (by omega)
-    refine ⟨by omega, ?_, fun _ => ?_⟩
-    · rw [Nat.div_lt_iff_lt_mul (Nat.pow_pos (by omega))]
+      Nat.pow_log_le_self 2 (by wr_omega)
+    refine ⟨by wr_omega, ?_, fun _ => ?_⟩
+    · rw [Nat.div_lt_iff_lt_mul (Nat.pow_pos (by wr_omega))]
       have h1 : Q < 2 ^ (Nat.log 2 (Q / (2 * cap)) + 1) * (2 * cap) :=
-        (Nat.div_lt_iff_lt_mul (by omega)).mp hpow_gt
-      linarith
-    · rw [Nat.le_div_iff_mul_le (Nat.pow_pos (by omega))]
+        (Nat.div_lt_iff_lt_mul (by wr_omega)).mp hpow_gt
+      wr_linarith
+    · rw [Nat.le_div_iff_mul_le (Nat.pow_pos (by wr_omega))]
       have h1 : 2 ^ (Nat.log 2 (Q / (2 * cap))) * (2 * cap) ≤ Q :=
-        (Nat.le_div_iff_mul_le (by omega)).mp hpow_le
-      rw [Nat.pow_succ]; linarith
+        (Nat.le_div_iff_mul_le (by wr_omega)).mp hpow_le
+      rw [Nat.pow_succ]; wr_linarith
 
 /-- Exact equality between the scaled bucket formula `(Q_s, s, lim)` and `refGraftCappedBucket k Q w`. -/
 lemma refGraftCappedBucket_eq_scaled {k Q cap w : ℕ}
@@ -107,7 +107,7 @@ lemma refGraftCappedBucket_eq_scaled {k Q cap w : ℕ}
   have hlt_iff : Qs / w < lim ↔ Q / w < 2 ^ Ck := by
     rw [hdiv]
     dsimp only [lim]
-    rw [Nat.div_lt_iff_lt_mul (Nat.pow_pos (by omega)), ← Nat.pow_add, Nat.sub_add_cancel hs_le]
+    rw [Nat.div_lt_iff_lt_mul (Nat.pow_pos (by wr_omega)), ← Nat.pow_add, Nat.sub_add_cancel hs_le]
   unfold refGraftCappedBucket
   dsimp only []
   by_cases h : Qs / w < lim
@@ -116,11 +116,11 @@ lemma refGraftCappedBucket_eq_scaled {k Q cap w : ℕ}
     rw [hdiv]
     by_cases hs0 : s = 0
     · rw [hs0]; simp
-    · have hQs_ge : cap ≤ Qs := hs_ge (by omega)
+    · have hQs_ge : cap ≤ Qs := hs_ge (by wr_omega)
       have hqw_ge : 2 ^ s ≤ Q / w := by
-        have h1 : 1 ≤ Qs / w := Nat.div_pos (le_trans hw_cap hQs_ge) (by omega)
+        have h1 : 1 ≤ Qs / w := Nat.div_pos (le_trans hw_cap hQs_ge) (by wr_omega)
         rw [hdiv] at h1
-        exact (Nat.le_div_iff_mul_le (Nat.pow_pos (by omega))).mp h1 |> fun hh => by simpa using hh
+        exact (Nat.le_div_iff_mul_le (Nat.pow_pos (by wr_omega))).mp h1 |> fun hh => by simpa using hh
       exact nat_log_two_div_pow hqw_ge
   · have h' : ¬ Q / w < 2 ^ LTree.ceilLog2 k := mt hlt_iff.mpr h
     simp only [h, h', ↓reduceIte]; rfl
@@ -234,7 +234,7 @@ private lemma refGraft_walk_sum_le {leafNext unitWeight : List ℕ} {head cap : 
     simp only [refGraftWalkLeaf, List.map_cons, List.sum_cons]
     have h1 : unitWeight.getD head 0 ≤ cap := hle head (List.mem_cons_self ..)
     have h2 := ih (head := leafNext.getD head 0) (fun cid hc => hle cid (List.mem_cons_of_mem _ hc))
-    rw [Nat.succ_mul]; omega
+    rw [Nat.succ_mul]; wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -242,9 +242,9 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refGraftSumLeafWeightScaledSpec ws).withCost fun d _ => 170 * d.k + 60) := by
   sep_enter d with hk1 hcap1 hlen houtL hvalid hws
   sep_words
-  set Ck := LTree.ceilLog2 d.k
-  set P := 2 ^ Ck
-  set Q := ((refGraftWalkLeaf d.leafNext d.head d.k).map fun cid => d.unitWeight.getD cid 0).sum
+  wr_set Ck := LTree.ceilLog2 d.k
+  wr_set P := 2 ^ Ck
+  wr_set Q := ((refGraftWalkLeaf d.leafNext d.head d.k).map fun cid => d.unitWeight.getD cid 0).sum
   have hk_le_P : d.k ≤ P := LTree.le_two_pow_ceilLog2 d.k hk1
   have hQ_le_kcap : Q ≤ d.k * d.cap :=
     refGraft_walk_sum_le d.k (fun cid hc => (hvalid cid hc).2.2)
@@ -255,8 +255,8 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     -- More directly: `ceilLog2 k ≤ k` for all `k`
     have hle : ∀ n, LTree.ceilLog2 n ≤ n := fun n => by
       unfold LTree.ceilLog2; split_ifs with h
-      · omega
-      · have hlt := Nat.log_lt_self 2 (show n - 1 ≠ 0 by omega); omega
+      · wr_omega
+      · have hlt := Nat.log_lt_self 2 (show n - 1 ≠ 0 by wr_omega); wr_omega
     exact hle d.k
   have hs_le_k : refGraftScaleShift Q d.cap ≤ d.k := le_trans hs_props.1 hCk_le_k
   have hpLN_end : 0 < d.leafNext.length → pLeafNext + d.leafNext.length ≤ 2 ^ ws :=
@@ -264,10 +264,10 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hpUW_end : 0 < d.unitWeight.length → pUnitWeight + d.unitWeight.length ≤ 2 ^ ws :=
     fun h => hwords_2 (List.ne_nil_of_length_pos h)
   have hpO_end : pOut3 + 3 ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega : 0 < d.out3.length)); omega
-  have hpO0 : pOut3 + 0 < 2 ^ ws := by omega
-  have hpO1 : pOut3 + 1 < 2 ^ ws := by omega
-  have hpO2 : pOut3 + 2 < 2 ^ ws := by omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega : 0 < d.out3.length)); wr_omega
+  have hpO0 : pOut3 + 0 < 2 ^ ws := by wr_omega
+  have hpO1 : pOut3 + 1 < 2 ^ ws := by wr_omega
+  have hpO2 : pOut3 + 2 < 2 ^ ws := by wr_omega
   sep_step -- twoCap := cap + cap
   have htc : twoCap = d.cap + d.cap := htwoCap; subst htc
   sep_step -- qHi := 0
@@ -286,18 +286,18 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, cur, qHi, qLo, w0⟩
   · rw [RefGraftSumAccInv_def] at hinv
     obtain ⟨hi_le, hcur_eq, hqLo_lt, hsum_eq, hqHi_le⟩ := hinv
-    have hi_lt : i < d.k := by omega
+    have hi_lt : i < d.k := by wr_omega
     have hmem_cur : cur ∈ refGraftWalkLeaf d.leafNext d.head d.k := by
       rw [hcur_eq, refGraftSumWalkModel_cur_eq d.leafNext d.unitWeight d.head d.k i hi_lt,
         List.getD_eq_getElem _ _ (by rw [refGraftWalkLeaf_length]; exact hi_lt)]
       exact List.getElem_mem _
     obtain ⟨hcur_lt, hw1, hw_cap⟩ := hvalid cur hmem_cur
     have hpUW_c : pUnitWeight + cur < 2 ^ ws :=
-      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by omega) pUnitWeight) (hpUW_end (by omega))
+      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by wr_omega) pUnitWeight) (hpUW_end (by wr_omega))
     have hpLN_c : pLeafNext + cur < 2 ^ ws :=
-      Nat.lt_of_lt_of_le (Nat.add_lt_add_left hcur_lt pLeafNext) (hpLN_end (by omega))
-    set wVal := d.unitWeight[cur]'(by omega)
-    have hw_get : d.unitWeight.getD cur 0 = wVal := List.getD_eq_getElem _ _ (by omega)
+      Nat.lt_of_lt_of_le (Nat.add_lt_add_left hcur_lt pLeafNext) (hpLN_end (by wr_omega))
+    wr_set wVal := d.unitWeight[cur]'(by wr_omega)
+    have hw_get : d.unitWeight.getD cur 0 = wVal := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hw_get] at hw1 hw_cap
     have hsum_succ : ((refGraftWalkLeaf d.leafNext d.head (i + 1)).map fun cid => d.unitWeight.getD cid 0).sum =
         ((refGraftWalkLeaf d.leafNext d.head i).map fun cid => d.unitWeight.getD cid 0).sum + wVal := by
@@ -313,7 +313,7 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- cur := mem[pLeafNext + cur]
       have hinv' : RefGraftSumAccInv d (i + 1) (d.leafNext[cur]'hcur_lt) qHi (qLo + wVal) := by
         rw [RefGraftSumAccInv_def]
-        exact ⟨by omega, hnext_cur, by omega, by rw [hsum_succ]; omega, by omega⟩
+        exact ⟨by wr_omega, hnext_cur, by wr_omega, by rw [hsum_succ]; wr_omega, by wr_omega⟩
       sep_step -- i := i + 1
     · sep_step -- seq_assoc
       sep_step -- qLo := qLo - twoCap
@@ -321,11 +321,11 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- cur := mem[pLeafNext + cur]
       have hinv' : RefGraftSumAccInv d (i + 1) (d.leafNext[cur]'hcur_lt) (qHi + 1) (qLo + wVal - (d.cap + d.cap)) := by
         rw [RefGraftSumAccInv_def]
-        exact ⟨by omega, hnext_cur, by omega, by rw [hsum_succ, Nat.add_mul, Nat.one_mul]; omega, by omega⟩
+        exact ⟨by wr_omega, hnext_cur, by wr_omega, by rw [hsum_succ, Nat.add_mul, Nat.one_mul]; wr_omega, by wr_omega⟩
       sep_step -- i := i + 1
   · rw [RefGraftSumAccInv_def] at hinv
     obtain ⟨hi_le, _, hqLo_lt, hsum_eq, hqHi_le⟩ := hinv
-    have hi_eq : i = d.k := by omega
+    have hi_eq : i = d.k := by wr_omega
     subst i
     sep_step -- s := 0
     sep_step -- lim := P
@@ -344,87 +344,87 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
       obtain ⟨hs_le, hqLoC_lt, hvalC, hlimC⟩ := hinv
       have hs_lt : s < refGraftScaleShift Q d.cap := by
         by_contra hge
-        have hseq : s = refGraftScaleShift Q d.cap := by omega
+        have hseq : s = refGraftScaleShift Q d.cap := by wr_omega
         subst hseq
         have : Q / 2 ^ refGraftScaleShift Q d.cap < 2 * d.cap := hs_props.2.1
-        have : 2 * d.cap ≤ qHiC * (2 * d.cap) := Nat.le_mul_of_pos_left _ (by omega)
-        omega
+        have : 2 * d.cap ≤ qHiC * (2 * d.cap) := Nat.le_mul_of_pos_left _ (by wr_omega)
+        wr_omega
       have hqHi_ws : qHiC < 2 ^ ws := by
-        have h1 : qHiC * (2 * d.cap) ≤ Q / 2 ^ s := by omega
+        have h1 : qHiC * (2 * d.cap) ≤ Q / 2 ^ s := by wr_omega
         have h2 : Q / 2 ^ s ≤ Q := Nat.div_le_self _ _
         have h3 : qHiC ≤ d.k := by
           by_contra hgt; push Not at hgt
           have : (d.k + 1) * (2 * d.cap) ≤ qHiC * (2 * d.cap) := Nat.mul_le_mul_right _ hgt
-          nlinarith
-        omega
+          wr_nlinarith
+        wr_omega
       have hlim_le_P : limC ≤ P := by
-        rw [hlimC]; exact Nat.pow_le_pow_right (by omega) (Nat.sub_le Ck s)
+        rw [hlimC]; exact Nat.pow_le_pow_right (by wr_omega) (Nat.sub_le Ck s)
       have hlim_half : limC / 2 = 2 ^ (Ck - (s + 1)) := by
         have h1 : s < Ck := lt_of_lt_of_le hs_lt hs_props.1
-        rw [hlimC, show Ck - s = (Ck - (s + 1)) + 1 by omega, Nat.pow_succ, Nat.mul_div_cancel _ (by omega)]
+        rw [hlimC, show Ck - s = (Ck - (s + 1)) + 1 by wr_omega, Nat.pow_succ, Nat.mul_div_cancel _ (by wr_omega)]
       have hdiv_step : (qHiC / 2) * (2 * d.cap) +
           (if qHiC - (qHiC / 2 + qHiC / 2) = 1 then qLoC / 2 + d.cap else qLoC / 2) = Q / 2 ^ (s + 1) := by
         rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, ← hvalC]
         by_cases hodd : qHiC - (qHiC / 2 + qHiC / 2) = 1
         · simp only [hodd, ↓reduceIte]
-          have hq : qHiC = 2 * (qHiC / 2) + 1 := by omega
+          have hq : qHiC = 2 * (qHiC / 2) + 1 := by wr_omega
           have hl : qLoC = 2 * (qLoC / 2) + qLoC % 2 := (Nat.div_add_mod qLoC 2).symm
-          have hmod : qLoC % 2 < 2 := Nat.mod_lt qLoC (by omega)
+          have hmod : qLoC % 2 < 2 := Nat.mod_lt qLoC (by wr_omega)
           have hmul : qHiC * (2 * d.cap) + qLoC =
               2 * ((qHiC / 2) * (2 * d.cap) + (qLoC / 2 + d.cap)) + qLoC % 2 := by
             conv_lhs => rw [hq, hl]
             ring
-          rw [hmul, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hmod, Nat.add_zero]
+          rw [hmul, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hmod, Nat.add_zero]
         · simp only [hodd, ↓reduceIte]
-          have hq : qHiC = 2 * (qHiC / 2) := by omega
+          have hq : qHiC = 2 * (qHiC / 2) := by wr_omega
           have hl : qLoC = 2 * (qLoC / 2) + qLoC % 2 := (Nat.div_add_mod qLoC 2).symm
-          have hmod : qLoC % 2 < 2 := Nat.mod_lt qLoC (by omega)
+          have hmod : qLoC % 2 < 2 := Nat.mod_lt qLoC (by wr_omega)
           have hmul : qHiC * (2 * d.cap) + qLoC =
               2 * ((qHiC / 2) * (2 * d.cap) + qLoC / 2) + qLoC % 2 := by
             conv_lhs => rw [hq, hl]
             ring
-          rw [hmul, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hmod, Nat.add_zero]
+          rw [hmul, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hmod, Nat.add_zero]
       sep_step -- halfHi := qHi / 2
       sep_step -- rem := qHi - (halfHi + halfHi)
       sep_step -- halfLo := qLo / 2
       sep_step -- if rem == 1
-      · have hrem1 : qHiC - (qHiC / 2 + qHiC / 2) = 1 := by omega
+      · have hrem1 : qHiC - (qHiC / 2 + qHiC / 2) = 1 := by wr_omega
         sep_step -- qLo := halfLo + cap
         sep_step -- qHi := halfHi
         sep_step -- lim := lim / 2
         have hinv' : RefGraftSumHalveInv Q d.cap Ck (s + 1) (qHiC / 2) (qLoC / 2 + d.cap) (limC / 2) := by
           rw [RefGraftSumHalveInv_def]
-          exact ⟨by omega, by omega, by simpa only [hrem1, ↓reduceIte] using hdiv_step, hlim_half⟩
+          exact ⟨by wr_omega, by wr_omega, by simpa only [hrem1, ↓reduceIte] using hdiv_step, hlim_half⟩
         sep_step -- s := s + 1
-      · have hrem0 : qHiC - (qHiC / 2 + qHiC / 2) ≠ 1 := by omega
+      · have hrem0 : qHiC - (qHiC / 2 + qHiC / 2) ≠ 1 := by wr_omega
         sep_step -- qLo := halfLo
         sep_step -- qHi := halfHi
         sep_step -- lim := lim / 2
         have hinv' : RefGraftSumHalveInv Q d.cap Ck (s + 1) (qHiC / 2) (qLoC / 2) (limC / 2) := by
           rw [RefGraftSumHalveInv_def]
-          exact ⟨by omega, by omega, by simpa only [hrem0, ↓reduceIte] using hdiv_step, hlim_half⟩
+          exact ⟨by wr_omega, by wr_omega, by simpa only [hrem0, ↓reduceIte] using hdiv_step, hlim_half⟩
         sep_step -- s := s + 1
     · rw [RefGraftSumHalveInv_def] at hinv
       obtain ⟨hs_le, hqLoC_lt, hvalC, hlimC⟩ := hinv
-      have hqHi0 : qHiC = 0 := by omega
+      have hqHi0 : qHiC = 0 := by wr_omega
       subst hqHi0
-      have hqLo_eq : qLoC = Q / 2 ^ s := by omega
+      have hqLo_eq : qLoC = Q / 2 ^ s := by wr_omega
       have hs_eq : s = refGraftScaleShift Q d.cap := by
         by_contra hne
-        have hs_lt : s < refGraftScaleShift Q d.cap := by omega
+        have hs_lt : s < refGraftScaleShift Q d.cap := by wr_omega
         dsimp only [refGraftScaleShift] at hs_lt
         split_ifs at hs_lt with hlt
-        · omega
-        · have h1 : 2 ^ s ≤ Q / (2 * d.cap) := le_trans (Nat.pow_le_pow_right (by omega) (by omega))
+        · wr_omega
+        · have h1 : 2 ^ s ≤ Q / (2 * d.cap) := le_trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
             (Nat.pow_log_le_self 2 (by
-              have : 1 ≤ Q / (2 * d.cap) := Nat.div_pos (by omega) (by omega); omega))
-          have h2 : 2 ^ s * (2 * d.cap) ≤ Q := (Nat.le_div_iff_mul_le (by omega)).mp h1
-          have h3 : 2 * d.cap ≤ Q / 2 ^ s := (Nat.le_div_iff_mul_le (Nat.pow_pos (by omega))).mpr (by linarith)
-          omega
+              have : 1 ≤ Q / (2 * d.cap) := Nat.div_pos (by wr_omega) (by wr_omega); wr_omega))
+          have h2 : 2 ^ s * (2 * d.cap) ≤ Q := (Nat.le_div_iff_mul_le (by wr_omega)).mp h1
+          have h3 : 2 * d.cap ≤ Q / 2 ^ s := (Nat.le_div_iff_mul_le (Nat.pow_pos (by wr_omega))).mpr (by wr_linarith)
+          wr_omega
       subst hs_eq; subst hqLo_eq; subst hlimC
       have hlim_ws : 2 ^ (Ck - refGraftScaleShift Q d.cap) < 2 ^ ws := by
-        have := Nat.pow_le_pow_right (show 1 ≤ 2 by omega) (Nat.sub_le Ck (refGraftScaleShift Q d.cap))
-        omega
+        have := Nat.pow_le_pow_right (show 1 ≤ 2 by wr_omega) (Nat.sub_le Ck (refGraftScaleShift Q d.cap))
+        wr_omega
       sep_step -- mem[pOut3 + 0] := qLo
       sep_step -- mem[pOut3 + 1] := s
       sep_step -- mem[pOut3 + 2] := lim
@@ -443,7 +443,7 @@ theorem refGraftSumLeafWeightScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     · rw [RefGraftSumHalveInv_def]
       exact ⟨Nat.zero_le _, hqLo_lt, by rw [Nat.pow_zero, Nat.div_one]; exact hsum_eq, by simp [P]⟩
   · rw [RefGraftSumAccInv_def]
-    exact ⟨Nat.zero_le _, rfl, by omega, by simp [refGraftWalkLeaf], Nat.zero_le _⟩
+    exact ⟨Nat.zero_le _, rfl, by wr_omega, by simp [refGraftWalkLeaf], Nat.zero_le _⟩
 
 end RefGraftSumScaled
 
@@ -527,12 +527,12 @@ theorem refGraftBucketCountScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refGraftBucketCountScaledSpec ws).withCost fun d _ => 110 * d.k + 35) := by
   sep_enter d with hk1 hcap1 hQle hlen hlogL hlogSpec hbcL hbc0 hvalid hws
   sep_words
-  set Ck := LTree.ceilLog2 d.k
-  set s := refGraftScaleShift d.Q d.cap
-  set Qs := d.Q / 2 ^ s
-  set lim := 2 ^ (Ck - s)
+  wr_set Ck := LTree.ceilLog2 d.k
+  wr_set s := refGraftScaleShift d.Q d.cap
+  wr_set Qs := d.Q / 2 ^ s
+  wr_set lim := 2 ^ (Ck - s)
   obtain ⟨hs_le, hQs_lt, _⟩ := refGraftScaleShift_props hcap1 hQle
-  have hlim_le : lim ≤ 2 ^ Ck := Nat.pow_le_pow_right (by omega) (Nat.sub_le Ck s)
+  have hlim_le : lim ≤ 2 ^ Ck := Nat.pow_le_pow_right (by wr_omega) (Nat.sub_le Ck s)
   have hP_pos : 0 < 2 ^ Ck := Nat.two_pow_pos Ck
   have hlog_pos : 0 < d.logTbl.length := lt_of_lt_of_le hP_pos hlogL
   have hpLN_end : 0 < d.leafNext.length → pLeafNext + d.leafNext.length ≤ 2 ^ ws :=
@@ -557,7 +557,7 @@ theorem refGraftBucketCountScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, cur, bcCur, w0, q0, lb0, b0, cnt0⟩
   · rw [RefGraftBucketCountScaledInv_def] at hinv
     obtain ⟨hi_le, hst_eq⟩ := hinv
-    have hi_lt : i < d.k := by omega
+    have hi_lt : i < d.k := by wr_omega
     have hcur_node : cur = (refGraftSumWalkModel d.leafNext d.unitWeight d.head i).2 := by
       have h1 : cur = (refGraftBucketCountModel d.k d.Q d.leafNext d.unitWeight d.head d.bCount0 i).1 :=
         congrArg Prod.fst hst_eq
@@ -571,28 +571,28 @@ theorem refGraftBucketCountScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
         List.getD_eq_getElem _ _ (by rw [refGraftWalkLeaf_length]; exact hi_lt)]
       exact List.getElem_mem _
     obtain ⟨hcur_lt, hw1, hw_cap⟩ := hvalid cur hmem_cur
-    set wVal := d.unitWeight[cur]'(by omega)
-    have hw_get : d.unitWeight.getD cur 0 = wVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set wVal := d.unitWeight[cur]'(by wr_omega)
+    have hw_get : d.unitWeight.getD cur 0 = wVal := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hw_get] at hw1 hw_cap
     have hbucket_eq := refGraftCappedBucket_eq_scaled hk1 hcap1 hw1 hw_cap hQle
-    set bVal := refGraftCappedBucket d.k d.Q wVal
+    wr_set bVal := refGraftCappedBucket d.k d.Q wVal
     have hbVal_le : bVal ≤ Ck := refGraftCappedBucket_le d.k d.Q wVal
     have hcnt_le_i : bcCur.getD bVal 0 ≤ i := by
       have h2 : bcCur = (refGraftBucketCountModel d.k d.Q d.leafNext d.unitWeight d.head d.bCount0 i).2 :=
         congrArg Prod.snd hst_eq
-      rw [h2, refGraftBucketCountModel_spec d.k d.Q d.leafNext d.unitWeight d.bCount0 d.head hbcL hbc0 i (by omega) bVal hbVal_le]
+      rw [h2, refGraftBucketCountModel_spec d.k d.Q d.leafNext d.unitWeight d.bCount0 d.head hbcL hbc0 i (by wr_omega) bVal hbVal_le]
       exact le_trans (List.length_filter_le ..) (by rw [refGraftWalkLeaf_length])
     have hpUW_c : pUnitWeight + cur < 2 ^ ws :=
-      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by omega) pUnitWeight) (hpUW_end (by omega))
+      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by wr_omega) pUnitWeight) (hpUW_end (by wr_omega))
     have hpLN_c : pLeafNext + cur < 2 ^ ws :=
-      Nat.lt_of_lt_of_le (Nat.add_lt_add_left hcur_lt pLeafNext) (hpLN_end (by omega))
+      Nat.lt_of_lt_of_le (Nat.add_lt_add_left hcur_lt pLeafNext) (hpLN_end (by wr_omega))
     have hpBC_b : pBCount + bVal < 2 ^ ws :=
-      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by omega) pBCount) (hpBC_end (by omega))
+      Nat.lt_of_lt_of_le (Nat.add_lt_add_left (by wr_omega) pBCount) (hpBC_end (by wr_omega))
     sep_step -- w := mem[pUnitWeight + cur]
     have hw1' : w = wVal := hw; subst hw1'
     sep_step -- q := Qs / w
     sep_step -- if q < lim
-    · have hq_lt_lim : Qs / wVal < lim := by omega
+    · have hq_lt_lim : Qs / wVal < lim := by wr_omega
       have hq_lt_P : Qs / wVal < 2 ^ Ck := lt_of_lt_of_le hq_lt_lim hlim_le
       have hq_lt_log : Qs / wVal < d.logTbl.length := lt_of_lt_of_le hq_lt_P hlogL
       have hpLog_q : pLogTbl + (Qs / wVal) < 2 ^ ws :=
@@ -605,40 +605,40 @@ theorem refGraftBucketCountScaled_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- seq_assoc
       sep_step -- lb := mem[pLogTbl + q]
       have hlb1 : lb = d.logTbl[Qs / wVal]'hq_lt_log := hlb; subst hlb1
-      have hb_ws : s + d.logTbl[Qs / wVal]'hq_lt_log < 2 ^ ws := by rw [hb_eq]; omega
+      have hb_ws : s + d.logTbl[Qs / wVal]'hq_lt_log < 2 ^ ws := by rw [hb_eq]; wr_omega
       sep_step -- b := s + lb
       have hb1 : b = bVal := hb.trans hb_eq; subst hb1
-      have hcnt_ws : bcCur[bVal]'(by omega) + 1 < 2 ^ ws := by
-        rw [← List.getD_eq_getElem bcCur 0 (by omega)]; omega
+      have hcnt_ws : bcCur[bVal]'(by wr_omega) + 1 < 2 ^ ws := by
+        rw [← List.getD_eq_getElem bcCur 0 (by wr_omega)]; wr_omega
       sep_step -- cnt := mem[pBCount + b]
       sep_step -- mem[pBCount + b] := cnt + 1
       sep_step -- cur := mem[pLeafNext + cur]
       have hinv' : RefGraftBucketCountScaledInv d (i + 1) (d.leafNext[cur]'hcur_lt)
-          (bcCur.set bVal (bcCur[bVal]'(by omega) + 1)) := by
-        rw [RefGraftBucketCountScaledInv_def]; refine ⟨by omega, ?_⟩
+          (bcCur.set bVal (bcCur[bVal]'(by wr_omega) + 1)) := by
+        rw [RefGraftBucketCountScaledInv_def]; refine ⟨by wr_omega, ?_⟩
         dsimp only [refGraftBucketCountModel]; rw [← hst_eq, hw_get, List.getD_eq_getElem _ _ hcur_lt,
-          List.getD_eq_getElem bcCur 0 (by omega)]
+          List.getD_eq_getElem bcCur 0 (by wr_omega)]
       sep_step -- i := i + 1
-    · have hq_ge_lim : ¬ Qs / wVal < lim := by omega
+    · have hq_ge_lim : ¬ Qs / wVal < lim := by wr_omega
       have hb_eq : Ck = bVal := by
         dsimp only [Qs, s, lim, Ck] at hq_ge_lim ⊢
         simpa only [hq_ge_lim, ↓reduceIte] using hbucket_eq
       sep_step -- b := Ck
       rw [hb_eq]
-      have hcnt_ws : bcCur[bVal]'(by omega) + 1 < 2 ^ ws := by
-        rw [← List.getD_eq_getElem bcCur 0 (by omega)]; omega
+      have hcnt_ws : bcCur[bVal]'(by wr_omega) + 1 < 2 ^ ws := by
+        rw [← List.getD_eq_getElem bcCur 0 (by wr_omega)]; wr_omega
       sep_step -- cnt := mem[pBCount + b]
       sep_step -- mem[pBCount + b] := cnt + 1
       sep_step -- cur := mem[pLeafNext + cur]
       have hinv' : RefGraftBucketCountScaledInv d (i + 1) (d.leafNext[cur]'hcur_lt)
-          (bcCur.set bVal (bcCur[bVal]'(by omega) + 1)) := by
-        rw [RefGraftBucketCountScaledInv_def]; refine ⟨by omega, ?_⟩
+          (bcCur.set bVal (bcCur[bVal]'(by wr_omega) + 1)) := by
+        rw [RefGraftBucketCountScaledInv_def]; refine ⟨by wr_omega, ?_⟩
         dsimp only [refGraftBucketCountModel]; rw [← hst_eq, hw_get, List.getD_eq_getElem _ _ hcur_lt,
-          List.getD_eq_getElem bcCur 0 (by omega)]
+          List.getD_eq_getElem bcCur 0 (by wr_omega)]
       sep_step -- i := i + 1
   · rw [RefGraftBucketCountScaledInv_def] at hinv
     obtain ⟨hi_le, hst_eq⟩ := hinv
-    have hi_eq : i = d.k := by omega
+    have hi_eq : i = d.k := by wr_omega
     subst i
     have hbc_eq : bcCur = (refGraftBucketCountModel d.k d.Q d.leafNext d.unitWeight d.head d.bCount0 d.k).2 :=
       congrArg Prod.snd hst_eq

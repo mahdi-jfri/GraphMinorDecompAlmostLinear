@@ -82,15 +82,15 @@ theorem l108AsgSide_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
       Assn.list dst ((l108AsgSideW SW.length A0 A1 SW).take v ++
         (List.replicate SW.length 0).drop v)]⟩) with ⟨a0, b0, s0⟩
   · have hll : ((l108AsgSideW SW.length A0 A1 SW).take v ++
-        (List.replicate SW.length 0).drop v).length = SW.length := by simp [hWl]; omega
-    have hg := l108AsgSideW_getElem SW.length A0 A1 SW (v := v) (by omega)
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-      List.getD_eq_getElem _ _ (by omega)] at hg
+        (List.replicate SW.length 0).drop v).length = SW.length := by simp [hWl]; wr_omega
+    have hg := l108AsgSideW_getElem SW.length A0 A1 SW (v := v) (by wr_omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega)] at hg
     sep_run
     all_goals first
-      | omega
-      | exact set_take_append_drop (by omega) (by simp only [hWl, List.length_replicate, le_refl])
-          (by rw [hg]; split_ifs <;> omega)
+      | wr_omega
+      | exact set_take_append_drop (by wr_omega) (by simp only [hWl, List.length_replicate, le_refl])
+          (by rw [hg]; split_ifs <;> wr_omega)
   · sep_run
 
 /-! ## The words of the assignment -/
@@ -108,9 +108,9 @@ theorem l108_asg_merge (dst : ℕ) (H Z S0 S1 W : List ℕ) (hH : H.length = 4) 
     Assn.list dst (H ++ (Z ++ S0 ++ S1 ++ W)) := by
   rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append, hH]
   simp only [List.length_append, mul_assoc]
-  rw [show dst + 4 + (Z.length + S0.length) = dst + 4 + Z.length + S0.length by omega,
+  rw [show dst + 4 + (Z.length + S0.length) = dst + 4 + Z.length + S0.length by wr_omega,
     show dst + 4 + (Z.length + S0.length + S1.length) =
-      dst + 4 + Z.length + S0.length + S1.length by omega]
+      dst + 4 + Z.length + S0.length + S1.length by wr_omega]
 
 /-- Write the words of the assignment, `encParts [Zl ++ S0 ++ S1, l108AsgSideW n A0 A1 SW]`, at
 `dst`, and return their number. -/
@@ -152,7 +152,7 @@ theorem l108AsgWords_length (Zl S0 S1 A0 A1 SW : List ℕ) :
       4 + (Zl.length + S0.length + S1.length) + SW.length := by
   rw [l108AsgWords, l108_encParts2]
   simp [l108AsgSideW_length]
-  omega
+  wr_omega
 
 /-- `l108Asg` meets `l108AsgSpec` in time `20 (|Zl| + |S0| + |S1|) + 50 n + 200`. -/
 theorem l108Asg_meets {w : ℕ} {p : Program} {f copyP sideP : ℕ}
@@ -163,7 +163,7 @@ theorem l108Asg_meets {w : ℕ} {p : Program} {f copyP sideP : ℕ}
       20 * (x.1.length + x.2.1.length + x.2.2.1.length) + 50 * x.2.2.2.2.2.length + 200) := by
   sep_enter ⟨Zl, S0, S1, A0, A1, SW⟩ with hw h0 h1 hdst
   rw [show 4 + (Zl.length + S0.length + S1.length) + SW.length =
-    4 + (Zl.length + (S0.length + (S1.length + SW.length))) by omega]
+    4 + (Zl.length + (S0.length + (S1.length + SW.length))) by wr_omega]
   rw [Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
   sep_apply (show Assn.free dst 4 = Assn.list dst (List.replicate 4 0) from rfl)
   sep_apply (show Assn.free (dst + 4) Zl.length =
@@ -173,7 +173,7 @@ theorem l108Asg_meets {w : ℕ} {p : Program} {f copyP sideP : ℕ}
   sep_apply (show Assn.free (dst + 4 + Zl.length + S0.length) S1.length =
     Assn.list (dst + 4 + Zl.length + S0.length) (List.replicate S1.length 0) from rfl)
   sep_apply (show Assn.free (dst + 4 + Zl.length + S0.length + S1.length) SW.length =
-    Assn.free (dst + 4 + (Zl.length + S0.length + S1.length)) SW.length by congr 1; omega)
+    Assn.free (dst + 4 + (Zl.length + S0.length + S1.length)) SW.length by congr 1; wr_omega)
   sep_step
   sep_step
   sep_step
@@ -246,9 +246,9 @@ theorem asgSide_eq {A0 A1 : List ℕ} {n : ℕ} (hA0 : A0.length = n) (hA1 : A1.
   by_cases hA : ∃ o, v ∈ (cutsOf sc).A o
   · obtain ⟨o, ho⟩ := hA
     rw [(cutsOf sc).side_of_A ho,
-      ite_eq_left ((asg_mem_A h0 h1 (by omega) (by omega)).mp ⟨o, ho⟩)]
+      ite_eq_left ((asg_mem_A h0 h1 (by wr_omega) (by wr_omega)).mp ⟨o, ho⟩)]
   · rw [(cutsOf sc).side_of_not_A (fun o ho => hA ⟨o, ho⟩),
-      ite_eq_right (fun h => hA ((asg_mem_A h0 h1 (by omega) (by omega)).mpr h)),
+      ite_eq_right (fun h => hA ((asg_mem_A h0 h1 (by wr_omega) (by wr_omega)).mpr h)),
       List.getD_eq_getElem _ _ (by simpa using hvn)]
     simp
 

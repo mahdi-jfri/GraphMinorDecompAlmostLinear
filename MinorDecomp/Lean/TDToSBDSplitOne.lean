@@ -147,7 +147,7 @@ theorem tdsSplitOne_meets {w : ℕ} {p : Program} {f copyP splitP : ℕ}
   obtain ⟨hVA, hc0, hact, hint, hCnd, hCsub, hC2, hCdeg, hnCap, hteCap, haCap, hvCap, heCap,
     hiCap, hvO, hbdO, hgbdO, htc, hmo, w1, w2, w3, w4, w5, w6, w7, w8, w9, w10, hAd⟩ := hR
   have hlC := length_copyVals ar slots
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (CopyIn.mk hd nx ar cbuf slots b cap)
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
@@ -172,7 +172,7 @@ theorem tdsSplitOne_meets {w : ℕ} {p : Program} {f copyP splitP : ℕ}
   sep_step
   sep_apply (sbd_list_23_eq L).symm
   sep_apply (sbdEdgeAssn_unfold L S')
-  have hgT : S'.hTorsoE[S.teNext + S.teNext]'(by omega) = S'.hTorsoE.getD (2 * S.teNext) 0 :=
+  have hgT : S'.hTorsoE[S.teNext + S.teNext]'(by wr_omega) = S'.hTorsoE.getD (2 * S.teNext) 0 :=
     getElem_eq_of_getD _ (by rw [two_mul])
   sep_step
   sep_apply (sbdEdgeAssn_unfold L S').symm

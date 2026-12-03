@@ -94,7 +94,7 @@ def checkedPackedCellsSpec (w : ℕ) : Spec (Graph × NodeMap × List Cell × �
 private theorem packedCells_work_split (h l depth n : ℕ) (hn : n ≤ l) :
     Assn.block h (l + depth) =
       Assn.block h n * Assn.block (h + n) depth * Assn.block (h + n + depth) (l - n) := by
-  rw [show l + depth = n + depth + (l - n) by omega, Assn.block_add h (n + depth), Assn.block_add h n]
+  rw [show l + depth = n + depth + (l - n) by wr_omega, Assn.block_add h (n + depth), Assn.block_add h n]
   rw [Nat.add_assoc h n depth]
 
 private theorem packedCells_face_slot (f i : ℕ) (xs ys : List ℕ) (hx : i ≤ xs.length) (v : ℕ) :
@@ -108,15 +108,15 @@ private theorem packedCells_credit_step (budget cost i k : ℕ) (hcost : cost �
     (budget + 425 : ℤ) * ((k : ℤ) - (i + 1)) + 5 ≤
       (budget + 425 : ℤ) * ((k : ℤ) - i) + 5 - cost - 300 := by
   have h : (cost : ℤ) ≤ budget := by exact_mod_cast hcost
-  have hi' : (1 : ℤ) ≤ (k : ℤ) - i := by omega
+  have hi' : (1 : ℤ) ≤ (k : ℤ) - i := by wr_omega
   have hc := mul_le_mul_of_nonneg_left hi' (show (0 : ℤ) ≤ budget + 425 by positivity)
-  constructor <;> nlinarith only [h, hc]
+  constructor <;> wr_nlinarith only [h, hc]
 
 private theorem packedCells_credit_entry (budget k : ℕ) :
     (0 : ℤ) ≤ ↑((budget + 450) * k + 120) - 9 - ↑((k - 0) * 9 + 8) -
       ((↑budget + 425) * ((k : ℤ) - ↑(0 : ℕ)) + 5) := by
   simp only [Nat.sub_zero, Nat.cast_add, Nat.cast_mul, Nat.cast_zero, Nat.cast_ofNat, sub_zero]
-  nlinarith only [show (0 : ℤ) ≤ k by positivity]
+  wr_nlinarith only [show (0 : ℤ) ≤ k by positivity]
 
 /-- The cursor and the face prefix advance together after each successful cell check. -/
 theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd : ℕ}
@@ -157,27 +157,27 @@ theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd 
       have hlen := congrArg List.length hwrd
       simp only [List.length_append] at hlen
       have hClen := cell_encode_length C
-      have hFitCell : cells + (pref i).length + C.encode.length < 2 ^ w := by omega
-      have hFitWork : h + C.ports.length + cellDepthSpace G < 2 ^ w := by omega
-      have hFitSum : C.ports.length + C.ports.length + 1 < 2 ^ w := by omega
-      have hScratch := packedCells_work_split h words.length (cellDepthSpace G) C.ports.length (by omega)
-      have hCellCost := packedCellCost_le G M C words.length d (by omega) (by omega) (by omega)
+      have hFitCell : cells + (pref i).length + C.encode.length < 2 ^ w := by wr_omega
+      have hFitWork : h + C.ports.length + cellDepthSpace G < 2 ^ w := by wr_omega
+      have hFitSum : C.ports.length + C.ports.length + 1 < 2 ^ w := by wr_omega
+      have hScratch := packedCells_work_split h words.length (cellDepthSpace G) C.ports.length (by wr_omega)
+      have hCellCost := packedCellCost_le G M C words.length d (by wr_omega) (by wr_omega) (by wr_omega)
       have hcred := packedCells_credit_step budget (packedCellCost G M C d) i cs.length hCellCost hhi
       have hSplit : Assn.list cells words =
           Assn.list cells (pref i) * Assn.list (cells + (pref i).length) C.encode *
             Assn.list (cells + ((pref i).length + C.encode.length)) suf := by
         conv_lhs => rw [hwrd, Assn.list_append, Assn.list_append, List.length_append]
-      have hiy : i < ys.length := by omega
-      have hif : i < fs.length := by omega
+      have hiy : i < ys.length := by wr_omega
+      have hif : i < fs.length := by wr_omega
       have hOld : ys.drop i = ys[i] :: ys.drop (i + 1) := List.drop_eq_getElem_cons hiy
       have hInc : fs.take (i + 1) = fs.take i ++ [C.face] := by
         rw [List.take_succ_eq_append_getElem hif]
         have hw : fs[i] = C.face := by simp [fs, C]
         rw [hw]
       have hArray : (fs.take (i + 1) ++ ys.drop (i + 1)).length = cs.length := by
-        rw [List.length_append, List.length_take, List.length_drop, hy, hfs, Nat.min_eq_left (by omega)]
-        omega
-      have hOrdbit : nonCenterBit i center ≤ 1 := by simp [nonCenterBit]; split <;> omega
+        rw [List.length_append, List.length_take, List.length_drop, hy, hfs, Nat.min_eq_left (by wr_omega)]
+        wr_omega
+      have hOrdbit : nonCenterBit i center ≤ 1 := by simp [nonCenterBit]; split <;> wr_omega
       have hPrefix : pref (i + 1) = pref i ++ C.encode := by
         change (cs.take (i + 1)).flatMap Cell.encode = (cs.take i).flatMap Cell.encode ++ cs[i].encode
         rw [List.take_succ_eq_append_getElem hhi, List.flatMap_append]
@@ -186,7 +186,7 @@ theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd 
         rw [hwrd, List.append_assoc]
         simp
       have hEndOffset : checkedCellEndOffset words (pref i).length = (pref (i + 1)).length :=
-        (checkedCellEndOffset_eq_iff (by rw [hPrefix, List.length_append, cell_encode_length]; omega)).mpr
+        (checkedCellEndOffset_eq_iff (by rw [hPrefix, List.length_append, cell_encode_length]; wr_omega)).mpr
           ⟨C, suf, hExact, by rw [hPrefix, List.length_append]⟩
       sep_step from (i, center)
       sep_apply hSplit
@@ -206,9 +206,9 @@ theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd 
       sep_step
       · sep_apply Assn.list_le_block (a := faces) hArray
         have hBad : (0 : ℕ) = 1 ↔ packedCellsOK G M cs center d := by
-          refine ⟨fun he => by omega, fun hh => ?_⟩
+          refine ⟨fun he => by wr_omega, fun hh => ?_⟩
           have := hGood.mpr (hh.2 i hhi)
-          omega
+          wr_omega
         simp only [Nat.cast_add]
         sep_run
         simp only [Nat.zero_ne_one, ↓reduceIte]
@@ -217,12 +217,12 @@ theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd 
         have hpref : ∀ j (hj : j < i + 1) (hc : j < cs.length),
             packedCellOK G M cs[j] d (nonCenterBit j center) := by
           intro j hj hc
-          rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with hj' | rfl
+          rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with hj' | rfl
           · exact hinv_1 j hj' hc
-          · exact hGood.mp (by omega)
+          · exact hGood.mp (by wr_omega)
         sep_step from (words, (pref i).length)
     · have hFaceWords : fs.take cs.length ++ ys.drop cs.length = fs :=
-        WordRAM.Std.take_append_drop_eq (by omega) (by omega)
+        WordRAM.Std.take_append_drop_eq (by wr_omega) (by wr_omega)
       sep_apply congrArg (Assn.list faces) hFaceWords
       have hPass : (1 : ℕ) = 1 ↔ packedCellsOK G M cs center d :=
         ⟨fun _ => ⟨hcond, fun j hj => hinv_1 j hj hj⟩, fun _ => rfl⟩
@@ -231,9 +231,9 @@ theorem checkedPackedCells_meets {w : ℕ} {p : Program} {f mode cellOK cellEnd 
       sep_entail
     · exact packedCells_credit_entry budget cs.length
   · have hBad : (0 : ℕ) = 1 ↔ packedCellsOK G M cs center d := by
-      refine ⟨fun h => by omega, fun h => ?_⟩
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       have := h.1
-      omega
+      wr_omega
     simp only [Nat.cast_add]
     sep_run
     simp only [Nat.zero_ne_one, ↓reduceIte]

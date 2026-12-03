@@ -159,7 +159,7 @@ private theorem initWit_fields {numColors : ℕ} (cap k n : ℕ)
 private theorem block_split_eq {a total need : ℕ} (h : need ≤ total) :
     Assn.block a total = Assn.block a need * Assn.block (a + need) (total - need) := by
   rw [← Assn.block_add]
-  exact congrArg (Assn.block a) (by omega)
+  exact congrArg (Assn.block a) (by wr_omega)
 
 set_option maxHeartbeats 600000 in
 theorem dynInitRunRebuilds_meets {ws : ℕ} {prog : Program}
@@ -190,7 +190,7 @@ theorem dynInitRunRebuilds_meets {ws : ℕ} {prog : Program}
   dsimp only [DynInitRebuildsOut] at hM hpm hmLive hscr_le hws hwords ⊢
   have hto_len : h.toList.length = 36 := DynHdr.toList_length h
   have hb_ws : b + 36 ≤ 2 ^ ws := by
-    have hne : h.toList ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hne : h.toList ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     have := hwords hne; rw [hto_len] at this; exact this
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 hwords_7 hwords_8 hwords_9 hwords_10 hwords_11 hwords_12 hwords_13 hwords_14 hwords_15 hwords_16
     hwords_2_1 hwords_3_1 hwords_4_1 hwords_5_1 hwords_6_1 hwords_7_1 hwords_8_1 hwords_9_1 hwords_10_1 hwords_11_1 hwords_12_1 hwords_13_1 hwords_14_1
@@ -213,7 +213,7 @@ theorem dynInitRunRebuilds_meets {ws : ℕ} {prog : Program}
   have hm_cap : m ≤ cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    change max n 1 ≤ h.cap; rw [hcap_eq]; omega
+    change max n 1 ≤ h.cap; rw [hcap_eq]; wr_omega
   have hzero_eq : dynScrZeroWords h = 2 * (n + cap) := by simp [dynScrZeroWords, hn_eq, cap]
   have hscr_ge_cl : cap + (3 * B + clAutWrapScrWords cCl ell) ≤ h.scrSize - dynScrZeroWords h := by
     have h1 := dynShrinkScrWords_ge_clRebuild M k n
@@ -238,23 +238,23 @@ theorem dynInitRunRebuilds_meets {ws : ℕ} {prog : Program}
   have hws_scr : h.pScr + h.scrSize + 64 < 2 ^ ws := by
     have h1 : h.pScr + h.scrSize + 256 < 2 ^ ws :=
       Nat.lt_of_le_of_lt (Nat.add_le_add_left (Nat.le_add_left 256 _) _) hws
-    omega
+    wr_omega
   have hkeep : InitRebKeep ws cap k numColors Q n := ⟨hW, hm_cap⟩
-  set pOrder := h.pScr + 2 * (n + cap)
-  set pRebScr := pOrder + cap
-  have hzero_lt_scr : 2 * (n + cap) + cap ≤ h.scrSize := by omega
+  wr_set pOrder := h.pScr + 2 * (n + cap)
+  wr_set pRebScr := pOrder + cap
+  have hzero_lt_scr : 2 * (n + cap) + cap ≤ h.scrSize := by wr_omega
   have hscr_split :
       Assn.block (h.pScr + dynScrZeroWords h) (h.scrSize - dynScrZeroWords h) =
       Assn.block pOrder m *
       Assn.block (pOrder + m) (cap - m) *
       Assn.block pRebScr (h.scrSize - dynScrZeroWords h - cap) := by
-    have hsum : h.scrSize - dynScrZeroWords h = m + (cap - m) + (h.scrSize - dynScrZeroWords h - cap) := by omega
+    have hsum : h.scrSize - dynScrZeroWords h = m + (cap - m) + (h.scrSize - dynScrZeroWords h - cap) := by wr_omega
     conv_lhs => rw [hsum, Assn.block_add, Assn.block_add]
     have hp1 : h.pScr + dynScrZeroWords h = pOrder := by rw [hzero_eq]
-    have hp2 : pOrder + (m + (cap - m)) = pRebScr := by omega
+    have hp2 : pOrder + (m + (cap - m)) = pRebScr := by wr_omega
     rw [hp1, hp2]
-  have hscr_ws_ord : pOrder + m + 16 < 2 ^ ws := by omega
-  have hscr_ws_reb : pRebScr + 16 < 2 ^ ws := by omega
+  have hscr_ws_ord : pOrder + m + 16 < 2 ^ ws := by wr_omega
+  have hscr_ws_reb : pRebScr + 16 < 2 ^ ws := by wr_omega
   obtain ⟨hcl_ord, hcl_cap, hcl_ell, hcl_S, hcl_scr⟩ := initCl_fields cap k n
   have hcl_scr_split := block_split_eq (a := pRebScr) hneed_cl
   clear hws hW hpm hscr_le hcap_eq hneed_cl hcap_le_rem
@@ -319,7 +319,7 @@ theorem dynInitRunRebuilds_meets {ws : ℕ} {prog : Program}
   sep_step
   rw [hcl_ord, hcl_ell, hwit_ord, hwit_ell]
   dsimp only [m, cCl, ell]
-  push_cast; linarith only []
+  push_cast; wr_linarith only []
 
 end InitRunRebuilds
 

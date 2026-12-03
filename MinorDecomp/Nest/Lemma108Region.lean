@@ -37,38 +37,38 @@ variable {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Rendition} {T : Traced
 
 theorem inside_mono_aux (o : Fin κ.openings) :
     ∀ d (i : ℕ) (h : i + d < 3 * n + 2),
-      (∀ v ∈ (pic.inside o ⟨i, by omega⟩).verts, v ∈ (pic.inside o ⟨i + d, h⟩).verts) ∧
-      ∀ e ∈ (pic.inside o ⟨i, by omega⟩).edges, e ∈ (pic.inside o ⟨i + d, h⟩).edges
+      (∀ v ∈ (pic.inside o ⟨i, by wr_omega⟩).verts, v ∈ (pic.inside o ⟨i + d, h⟩).verts) ∧
+      ∀ e ∈ (pic.inside o ⟨i, by wr_omega⟩).edges, e ∈ (pic.inside o ⟨i + d, h⟩).edges
   | 0 => fun _ _ => ⟨fun _ hv => hv, fun _ he => he⟩
   | d + 1 => fun i h => by
-    obtain ⟨h1, h2⟩ := inside_mono_aux o d i (by omega)
-    have hn := pic.nested o ⟨i + d, by omega⟩ (by simp only; omega)
+    obtain ⟨h1, h2⟩ := inside_mono_aux o d i (by wr_omega)
+    have hn := pic.nested o ⟨i + d, by wr_omega⟩ (by simp only; wr_omega)
     exact ⟨fun v hv => (hn.1 v (h1 v hv)).1, fun e he => hn.2 e (h2 e he)⟩
 
 /-- The closed insides grow with the level. -/
 theorem inside_le {o : Fin κ.openings} {i j : Fin (3 * n + 2)} (hij : i ≤ j) {v : ℕ}
     (hv : v ∈ (pic.inside o i).verts) : v ∈ (pic.inside o j).verts := by
-  have h := (pic.inside_mono_aux o (j.1 - i.1) i.1 (by omega)).1 v hv
-  have e : (⟨i.1 + (j.1 - i.1), by omega⟩ : Fin (3 * n + 2)) = j := Fin.ext (by
-    have : i.1 ≤ j.1 := hij; simp only; omega)
+  have h := (pic.inside_mono_aux o (j.1 - i.1) i.1 (by wr_omega)).1 v hv
+  have e : (⟨i.1 + (j.1 - i.1), by wr_omega⟩ : Fin (3 * n + 2)) = j := Fin.ext (by
+    have : i.1 ≤ j.1 := hij; simp only; wr_omega)
   rwa [e] at h
 
 theorem inside_le_edges {o : Fin κ.openings} {i j : Fin (3 * n + 2)} (hij : i ≤ j) {e : ℕ}
     (he : e ∈ (pic.inside o i).edges) : e ∈ (pic.inside o j).edges := by
-  have h := (pic.inside_mono_aux o (j.1 - i.1) i.1 (by omega)).2 e he
-  have e' : (⟨i.1 + (j.1 - i.1), by omega⟩ : Fin (3 * n + 2)) = j := Fin.ext (by
-    have : i.1 ≤ j.1 := hij; simp only; omega)
+  have h := (pic.inside_mono_aux o (j.1 - i.1) i.1 (by wr_omega)).2 e he
+  have e' : (⟨i.1 + (j.1 - i.1), by wr_omega⟩ : Fin (3 * n + 2)) = j := Fin.ext (by
+    have : i.1 ≤ j.1 := hij; simp only; wr_omega)
   rwa [e'] at h
 
 /-- A closed inside misses the cycles of the farther levels. -/
 theorem not_Dcyc_of_lt {o : Fin κ.openings} {i j : Fin (3 * n + 2)} (hij : i < j) {v : ℕ}
     (hv : v ∈ (pic.inside o i).verts) : v ∉ (pic.Dcyc o j).verts := by
-  have hj : j.1 - 1 + 1 < 3 * n + 2 := by have := j.2; have : i.1 < j.1 := hij; omega
-  have hv' := pic.inside_le (j := ⟨j.1 - 1, by omega⟩)
-    (show i.1 ≤ j.1 - 1 by have : i.1 < j.1 := hij; omega) hv
-  have h := (pic.nested o ⟨j.1 - 1, by omega⟩ hj).1 v hv'
+  have hj : j.1 - 1 + 1 < 3 * n + 2 := by have := j.2; have : i.1 < j.1 := hij; wr_omega
+  have hv' := pic.inside_le (j := ⟨j.1 - 1, by wr_omega⟩)
+    (show i.1 ≤ j.1 - 1 by have : i.1 < j.1 := hij; wr_omega) hv
+  have h := (pic.nested o ⟨j.1 - 1, by wr_omega⟩ hj).1 v hv'
   have e : (⟨j.1 - 1 + 1, hj⟩ : Fin (3 * n + 2)) = j := Fin.ext (by
-    have : i.1 < j.1 := hij; simp only; omega)
+    have : i.1 < j.1 := hij; simp only; wr_omega)
   rw [e] at h
   exact h.2
 
@@ -82,10 +82,10 @@ theorem opening_mem {o : Fin κ.openings} {v : ℕ} (hv : v ∈ pic.opening o)
   obtain ⟨h0, h0'⟩ := pic.opening_inside o v hv
   refine ⟨pic.inside_le (Nat.zero_le _) h0, ?_⟩
   by_cases hi : i.1 = 0
-  · have e : i = ⟨0, by omega⟩ := Fin.ext hi
+  · have e : i = ⟨0, by wr_omega⟩ := Fin.ext hi
     rw [e]; exact h0'
-  · exact pic.not_Dcyc_of_lt (show (⟨0, by omega⟩ : Fin (3 * n + 2)) < i by
-      show 0 < i.1; omega) h0
+  · exact pic.not_Dcyc_of_lt (show (⟨0, by wr_omega⟩ : Fin (3 * n + 2)) < i by
+      show 0 < i.1; wr_omega) h0
 
 /-- The cycles miss the outstanding graph. -/
 theorem Dcyc_not_Vout {o : Fin κ.openings} {i : Fin (3 * n + 2)} {v : ℕ}
@@ -95,7 +95,7 @@ theorem Dcyc_not_Vout {o : Fin κ.openings} {i : Fin (3 * n + 2)} {v : ℕ}
 /-- Closed insides of different openings are disjoint, at any levels. -/
 theorem inside_disj {o o' : Fin κ.openings} (hoo' : o ≠ o') {i j : Fin (3 * n + 2)} {v : ℕ}
     (hv : v ∈ (pic.inside o i).verts) (hv' : v ∈ (pic.inside o' j).verts) : False := by
-  let k : Fin (3 * n + 2) := ⟨max i.1 j.1, by have := i.2; have := j.2; omega⟩
+  let k : Fin (3 * n + 2) := ⟨max i.1 j.1, by have := i.2; have := j.2; wr_omega⟩
   exact Set.disjoint_left.mp (pic.disjoint o o' k hoo')
     (pic.inside_le (show i.1 ≤ max i.1 j.1 from le_max_left _ _) hv)
     (pic.inside_le (show j.1 ≤ max i.1 j.1 from le_max_right _ _) hv')

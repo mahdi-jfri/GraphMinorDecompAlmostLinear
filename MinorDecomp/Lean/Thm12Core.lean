@@ -101,8 +101,8 @@ private lemma core_free_eq (X a b c : ℕ) :
 
 private lemma core_free3 (X Z : ℕ) (h : 3 ≤ Z) :
     Assn.free X Z = (X ↦ 0) * (X + 1 ↦ 0) * (X + 2 ↦ 0) * Assn.free (X + 3) (Z - 3) := by
-  obtain ⟨r, rfl⟩ : ∃ r, Z = r + 3 := ⟨Z - 3, by omega⟩
-  rw [show r + 3 - 3 = r by omega, show r + 3 = 3 + r by omega, Assn.free_add']
+  obtain ⟨r, rfl⟩ : ∃ r, Z = r + 3 := ⟨Z - 3, by wr_omega⟩
+  rw [show r + 3 - 3 = r by wr_omega, show r + 3 = 3 + r by wr_omega, Assn.free_add']
   simp [Assn.free, Assn.list_cons, Assn.list_nil, mul_assoc]
 
 private lemma core_out3 (X : ℕ) :
@@ -110,9 +110,9 @@ private lemma core_out3 (X : ℕ) :
   rw [show emptyTreeDecomp.encode = [1, 0, 0] from rfl]
   simp [Assn.list_cons, mul_assoc, Nat.add_assoc]
 
-lemma thLoadZ_ge (T : TreeDecomp) : 3 ≤ thLoadZ T := by unfold thLoadZ; omega
+lemma thLoadZ_ge (T : TreeDecomp) : 3 ≤ thLoadZ T := by unfold thLoadZ; wr_omega
 
-lemma three_le_R48 (P : ThPar) : 3 ≤ P.R48 := by have := P.R48_le1; have := P.k3_le; omega
+lemma three_le_R48 (P : ThPar) : 3 ≤ P.R48 := by have := P.R48_le1; have := P.k3_le; wr_omega
 
 -- The sizes of `ThPar` are values of registers. They are irreducible in this proof, since
 -- otherwise the side conditions of the steps try to compute them (they have powers such as
@@ -141,7 +141,7 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
     have hl3 : emptyTreeDecomp.encode.length = 3 := emptyTreeDecomp_encode_length
     have h3Z : 3 ≤ CoreIn.Z ⟨G, T, P⟩ := by rw [CoreIn.Z_eq]; exact h3.trans (Nat.le_add_left _ _)
     have hc : 600 ≤ thCoreCost c44 c45 c47 c48 ⟨G, T, P⟩ := by
-      unfold thCoreCost thLoadTCost; omega
+      unfold thCoreCost thLoadTCost; wr_omega
     sep_apply core_free3 X _ h3Z
     sep_step
     sep_step
@@ -178,7 +178,7 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
     rw [hZ] at hX
     have hb : X + 39 * P.C + 11 * T.k + 6 * stripN G + 4 * G.m + 7 * P.room + 55 + 8 * P.C +
         17 * P.M + 20 * P.k + 3 * P.Rst + P.TT + 26 + P.R48 + thLoadZ T < 2 ^ w := by
-      rw [hSZe, hRZe] at hX; linarith only [hX]
+      rw [hSZe, hRZe] at hX; wr_linarith only [hX]
     sep_apply (show Assn.free X (CoreIn.Z ⟨G, T, P⟩) = Assn.free X SZ * Assn.free (X + SZ) RZ *
       Assn.free (X + SZ + RZ) (thLoadZ T) by rw [hZ]; exact core_free_eq X SZ RZ (thLoadZ T))
     sep_step
@@ -186,7 +186,7 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
     sep_step
     have hZ4' : Z4 = X + SZ := by rw [hZ4, hSZe]; ring
     have hY' : Y = X + SZ + RZ := by rw [hY, ho, hZ4', hRZe]; ring
-    have hYb : Y + thLoadZ T < 2 ^ w := by rw [hY', hSZe, hRZe]; linarith only [hb]
+    have hYb : Y + thLoadZ T < 2 ^ w := by rw [hY', hSZe, hRZe]; wr_linarith only [hb]
     rw [← hY', ← hZ4']
     -- the bags and the tree of `stripT G T`
     sep_apply (show Assn.free Y (thLoadZ T) = Assn.list Y (List.replicate (thLoadZ T) 0) from rfl)
@@ -196,15 +196,15 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
       have h1 := hYb
       simp only [thLoadZ] at h1
       rw [hbh]
-      linarith only [h1, hSD]
-    have hbhb0 : bh + T.k < 2 ^ w := by linarith only [hbhb]
+      wr_linarith only [h1, hSD]
+    have hbhb0 : bh + T.k < 2 ^ w := by wr_linarith only [hbhb]
     -- Main Lemma 4.2
-    have h3C : 3 * P.C + 3 < 2 ^ w := by linarith only [hb]
+    have h3C : 3 * P.C + 3 < 2 ^ w := by wr_linarith only [hb]
     have hOkS : (⟨stripG G 0, stripT G T, P.k, P.C, P.room⟩ : StIn).Ok w :=
       core_stOk P hG hk hT hU hadh hm rfl hPn hPm hPK h3C
     have hsn : (stripG G 0).n = stripN G := stripG_n
     have hXS : X + StIn.Z ⟨stripG G 0, stripT G T, P.k, P.C, P.room⟩ < 2 ^ w := by
-      rw [hSZ, hSZe]; linarith only [hb]
+      rw [hSZ, hSZe]; wr_linarith only [hb]
     have hadjK : ∀ (a b : ℕ) (L : ℕ → List ℕ), Assn.adj a b T.k L = Assn.adj a b (stripT G T).k L :=
       fun _ _ _ => by rw [hK]
     subst hSZ
@@ -221,13 +221,13 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
       rw [hsp]
       have h1 := P.tX_le2
       have h2 := P.TT_le2
-      linarith only [hb, h1, h2]
+      wr_linarith only [hb, h1, h2]
     have hOkR := core_rtOk (w := w) (h := X) P hG hk hm rfl hPn hPm h44 h45 h47 h48 h_1 h_2 h_3
       htop hwR
     clear hload hstore hOkS hadjK hXS hbhb hbhb0 hSD hU hT hadh h_1 h_2 h_3 hwR
     subst hRZ
     have hZ4R : Z4 + (thStZ P.C P.M P.k P.Rst + 4 * P.C + P.TT + P.R48) < 2 ^ w := by
-      rw [hRZe, hZ4]; linarith only [hb]
+      rw [hRZe, hZ4]; wr_linarith only [hb]
     rw [hnb, hdw, hs45, hQ, hs47]
     sep_step from (⟨stripG G 0, P.k, S, P.C, P.M, P.Rst, P.TT, P.R48⟩ : RtIn)
     have hout : Z4 + thStZ P.C P.M P.k P.Rst + 4 * P.C + P.TT = o := by
@@ -241,6 +241,6 @@ theorem thCore_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f loadP storeP res
         thRestCost c44 c45 c47 c48 ⟨stripG G 0, P.k, S, P.C, P.M, P.Rst, P.TT, P.R48⟩ + 500 := rfl
     rw [hc]
     push_cast
-    linarith only []
+    wr_linarith only []
 
 end MinorDecomp

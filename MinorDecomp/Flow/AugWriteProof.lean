@@ -35,16 +35,16 @@ private theorem parArcsRev_eq_of_gt {G : Graph} {V A B : Set ℕ} {f : FlowState
   induction idx using Nat.strongRecOn with
   | ind idx ih =>
     intro hidx f₁ f₂ hf₁ hf₂
-    obtain ⟨k₁, rfl⟩ : ∃ k₁, f₁ = k₁ + 1 := ⟨f₁ - 1, by omega⟩
-    obtain ⟨k₂, rfl⟩ : ∃ k₂, f₂ = k₂ + 1 := ⟨f₂ - 1, by omega⟩
+    obtain ⟨k₁, rfl⟩ : ∃ k₁, f₁ = k₁ + 1 := ⟨f₁ - 1, by wr_omega⟩
+    obtain ⟨k₂, rfl⟩ : ∃ k₂, f₂ = k₂ + 1 := ⟨f₂ - 1, by wr_omega⟩
     simp only [parArcsRev]
     rcases (hi.parent_ok idx hidx).2 with ⟨hp_end, _⟩ | ⟨j, hji, hp_eq, _⟩
     · rw [List.getD_eq_getElem?_getD] at hp_end; simp [hp_end]
-    · have hj_lt : j < Qs.length := by omega
+    · have hj_lt : j < Qs.length := by wr_omega
       have hp_lt : Qs[j]'hj_lt < n + n := hi.lt _ (List.getElem_mem hj_lt)
       simp only [hp_eq, hp_lt, ↓reduceIte]
       congr 1
-      exact ih j hji hj_lt k₁ k₂ (by omega) (by omega)
+      exact ih j hji hj_lt k₁ k₂ (by wr_omega) (by wr_omega)
 
 /-- Stepping from `Qs[idx]` to its parent `p < n + n` peels off the head arc of `parArcsRev`. -/
 private theorem parArcsRev_step {G : Graph} {V A B : Set ℕ} {f : FlowState} {n hd : ℕ}
@@ -53,7 +53,7 @@ private theorem parArcsRev_step {G : Graph} {V A B : Set ℕ} {f : FlowState} {n
     {idx : ℕ} (hidx : idx < Qs.length) (hlt : par.getD (Qs[idx]'hidx) 0 < n + n) :
     ∃ (j : ℕ) (hji : j < idx),
       let x := Qs[idx]'hidx
-      let p := Qs[j]'(by omega)
+      let p := Qs[j]'(by wr_omega)
       par.getD x 0 = p ∧
       ResStep G V A B f (SplitNode.ofNat n p) (SplitNode.ofNat n x)
         (if n ≤ p ∧ x < n ∧ p - n ≠ x then some (parE.getD x 0) else none) ∧
@@ -62,12 +62,12 @@ private theorem parArcsRev_step {G : Graph} {V A B : Set ℕ} {f : FlowState} {n
           if n ≤ p ∧ x < n ∧ p - n ≠ x then some (parE.getD x 0) else none) ::
         parArcsRev n par parE (j + 1) p := by
   rcases (hi.parent_ok idx hidx).2 with ⟨hp_end, _⟩ | ⟨j, hji, hp_eq, hstep⟩
-  · omega
+  · wr_omega
   · refine ⟨j, hji, hp_eq, hstep, ?_⟩
-    simp only [parArcsRev, hp_eq, show Qs[j]'(by omega) < n + n from hi.lt _ (List.getElem_mem _),
+    simp only [parArcsRev, hp_eq, show Qs[j]'(by wr_omega) < n + n from hi.lt _ (List.getElem_mem _),
       ↓reduceIte]
     congr 1
-    exact parArcsRev_eq_of_gt hi j (by omega) idx (j + 1) hji (by omega)
+    exact parArcsRev_eq_of_gt hi j (by wr_omega) idx (j + 1) hji (by wr_omega)
 
 /-! ## Verification of `flowAugRemove` and `flowAugAdd` -/
 
@@ -81,11 +81,11 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
   have hpar_len := hbfs.par_len
   have hinit_eq : removeBackward fCur (parArcsRev G.n par parE (idx₀ + 1) found) =
       removeBackward fCur (parArcsRev G.n par parE (G.n + G.n) found) := by
-    rw [← hq₀, parArcsRev_eq_of_gt hbfs idx₀ hidx₀ (idx₀ + 1) (G.n + G.n) (by omega) (by omega)]
+    rw [← hq₀, parArcsRev_eq_of_gt hbfs idx₀ hidx₀ (idx₀ + 1) (G.n + G.n) (by wr_omega) (by wr_omega)]
   sep_step
   sep_step
   sep_step
-  have hpar0 : par[found]'(by omega) = par.getD found 0 := (List.getD_eq_getElem _ _ _).symm
+  have hpar0 : par[found]'(by wr_omega) = par.getD found 0 := (List.getD_eq_getElem _ _ _).symm
   sep_while
     (fun (st : ℕ × FlowState × ℕ × ℕ) =>
       let (idx, fSt, wr, ur) := st
@@ -108,14 +108,14 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
     have hcur_lt : Qs[idx]'hidx_lt < G.n + G.n := hbfs.lt _ (List.getElem_mem hidx_lt)
     obtain ⟨j, hji, hp_eq, hstep, harcs_step⟩ :=
       parArcsRev_step hbfs hidx_lt (hget_cur ▸ hcond)
-    set cur := Qs[idx]'hidx_lt
-    set p_v := Qs[j]'(by omega)
-    have hget_j : Qs.getD j 0 = p_v := List.getD_eq_getElem _ _ (by omega)
-    have hp_lt : p_v < G.n + G.n := hbfs.lt _ (List.getElem_mem (by omega))
+    wr_set cur := Qs[idx]'hidx_lt
+    wr_set p_v := Qs[j]'(by wr_omega)
+    have hget_j : Qs.getD j 0 = p_v := List.getD_eq_getElem _ _ (by wr_omega)
+    have hp_lt : p_v < G.n + G.n := hbfs.lt _ (List.getElem_mem (by wr_omega))
     rw [hget_cur] at hrem_eq
     rw [harcs_step, removeBackward, List.foldl_cons] at hrem_eq
     change removeBackward (applyRemoveStep fSt _) (parArcsRev G.n par parE (j + 1) p_v) = _ at hrem_eq
-    have hpar_j : par[p_v]'(by omega) = par.getD p_v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hpar_j : par[p_v]'(by wr_omega) = par.getD p_v 0 := (List.getD_eq_getElem _ _ _).symm
     have hp_is_j : par.getD (Qs.getD idx 0) 0 = Qs.getD j 0 := by rw [hget_cur, hp_eq, hget_j]
     sep_step
     · -- `p_v < G.n`: `ofNat n p_v = inNode p_v`, so `cur ≥ G.n` (`ofNat n cur = outNode (cur - G.n)`)
@@ -123,10 +123,10 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
       have hof_p : SplitNode.ofNat G.n p_v = .inNode p_v := by simp [SplitNode.ofNat, hp_lt_n]
       have hcur_ge : G.n ≤ cur := by
         by_contra hlt
-        have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, show cur < G.n by omega]
+        have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, show cur < G.n by wr_omega]
         rw [hof_p, hof_c] at hstep; cases hstep
       have hof_c : SplitNode.ofNat G.n cur = .outNode (cur - G.n) := by
-        simp [SplitNode.ofNat, show ¬ (cur < G.n) by omega]
+        simp [SplitNode.ofNat, show ¬ (cur < G.n) by wr_omega]
       rw [hof_p, hof_c] at hrem_eq
       sep_step; sep_step
       subst hw_1
@@ -136,12 +136,12 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
         simp only [applyRemoveStep, heq_wp, ne_eq, not_true_eq_false, ↓reduceIte] at hrem_eq
         sep_run
         sep_exists (j, fSt, Qs.getD idx 0 - G.n, ur)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
       · -- `cur - G.n ≠ p_v`: clear `nextV[cur - n]` and `prevV[p_v]`!
         have hne_wp : cur - G.n ≠ p_v := by rw [hget_cur, hp_eq] at hcond_2; exact hcond_2
         dsimp only [applyRemoveStep] at hrem_eq
         rw [show (if cur - G.n ≠ p_v then _ else _) = _ by split_ifs; rfl] at hrem_eq
-        set fSt' : FlowState := { fSt with
+        wr_set fSt' : FlowState := { fSt with
           nextV := Function.update fSt.nextV (cur - G.n) none
           prevV := Function.update fSt.prevV p_v none }
         have hnext_s : (nextVList G.n fSt).set (Qs.getD idx 0 - G.n) G.n = nextVList G.n fSt' := by
@@ -152,15 +152,15 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
         sep_run
         rw [hnext_s, hprev_s]
         sep_exists (j, fSt', Qs.getD idx 0 - G.n, ur)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
     · -- `p_v ≥ G.n`: `ofNat n p_v = outNode (p_v - G.n)`, so `cur < G.n` (`ofNat n cur = inNode cur`)
-      have hp_ge : G.n ≤ p_v := by rw [hget_cur, hp_eq] at hcond_1; omega
+      have hp_ge : G.n ≤ p_v := by rw [hget_cur, hp_eq] at hcond_1; wr_omega
       have hof_p : SplitNode.ofNat G.n p_v = .outNode (p_v - G.n) := by
-        simp [SplitNode.ofNat, show ¬ (p_v < G.n) by omega]
+        simp [SplitNode.ofNat, show ¬ (p_v < G.n) by wr_omega]
       have hcur_lt_n : cur < G.n := by
         by_contra hge
         have hof_c : SplitNode.ofNat G.n cur = .outNode (cur - G.n) := by
-          simp [SplitNode.ofNat, show ¬ (cur < G.n) by omega]
+          simp [SplitNode.ofNat, show ¬ (cur < G.n) by wr_omega]
         rw [hof_p, hof_c] at hstep; cases hstep
       have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, hcur_lt_n]
       rw [hof_p, hof_c] at hrem_eq
@@ -170,23 +170,23 @@ theorem flowAugRemove_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? 
       · -- `p_v - G.n = cur`: clear `used[p_v - n]`!
         have heq_uc : p_v - G.n = cur := by rw [hget_cur, hp_eq] at hcond_2; exact hcond_2
         simp only [applyRemoveStep, heq_uc, ↓reduceIte] at hrem_eq
-        set fSt' : FlowState := { fSt with used := Function.update fSt.used cur false }
+        wr_set fSt' : FlowState := { fSt with used := Function.update fSt.used cur false }
         have hused_s : (usedList G.n fSt).set (par.getD (Qs.getD idx 0) 0 - G.n) 0 = usedList G.n fSt' := by
           rw [hget_cur, hp_eq, heq_uc]; exact usedList_set G.n fSt cur false
         sep_run
         rw [hused_s]
         sep_exists (j, fSt', wr, par.getD (Qs.getD idx 0) 0 - G.n)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
       · -- `p_v - G.n ≠ cur`: skip!
         have hne_uc : p_v - G.n ≠ cur := by rw [hget_cur, hp_eq] at hcond_2; exact hcond_2
         simp only [applyRemoveStep, hne_uc, ↓reduceIte] at hrem_eq
         sep_run
         sep_exists (j, fSt, wr, par.getD (Qs.getD idx 0) 0 - G.n)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
   · -- Loop exit: `¬ (par.getD cur 0 < G.n + G.n)`
     have hrem_eq := hinv_1
     have hnil : parArcsRev G.n par parE (idx + 1) (Qs.getD idx 0) = [] := by
-      simp only [parArcsRev]; split_ifs <;> [omega; rfl]
+      simp only [parArcsRev]; split_ifs <;> [wr_omega; rfl]
     rw [hnil, removeBackward, List.foldl_nil] at hrem_eq
     rw [hrem_eq]
     sep_run
@@ -203,11 +203,11 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   have hparE_len := hbfs.parE_len
   have hinit_eq : addForward fCur (parArcsRev G.n par parE (idx₀ + 1) found) =
       addForward fCur (parArcsRev G.n par parE (G.n + G.n) found) := by
-    rw [← hq₀, parArcsRev_eq_of_gt hbfs idx₀ hidx₀ (idx₀ + 1) (G.n + G.n) (by omega) (by omega)]
+    rw [← hq₀, parArcsRev_eq_of_gt hbfs idx₀ hidx₀ (idx₀ + 1) (G.n + G.n) (by wr_omega) (by wr_omega)]
   sep_step
   sep_step
   sep_step
-  have hpar0 : par[found]'(by omega) = par.getD found 0 := (List.getD_eq_getElem _ _ _).symm
+  have hpar0 : par[found]'(by wr_omega) = par.getD found 0 := (List.getD_eq_getElem _ _ _).symm
   sep_while
     (fun (st : ℕ × FlowState × ℕ × ℕ) =>
       let (idx, fSt, wr, ur) := st
@@ -230,14 +230,14 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
     have hcur_lt : Qs[idx]'hidx_lt < G.n + G.n := hbfs.lt _ (List.getElem_mem hidx_lt)
     obtain ⟨j, hji, hp_eq, hstep, harcs_step⟩ :=
       parArcsRev_step hbfs hidx_lt (hget_cur ▸ hcond)
-    set cur := Qs[idx]'hidx_lt
-    set p_v := Qs[j]'(by omega)
-    have hget_j : Qs.getD j 0 = p_v := List.getD_eq_getElem _ _ (by omega)
-    have hp_lt : p_v < G.n + G.n := hbfs.lt _ (List.getElem_mem (by omega))
+    wr_set cur := Qs[idx]'hidx_lt
+    wr_set p_v := Qs[j]'(by wr_omega)
+    have hget_j : Qs.getD j 0 = p_v := List.getD_eq_getElem _ _ (by wr_omega)
+    have hp_lt : p_v < G.n + G.n := hbfs.lt _ (List.getElem_mem (by wr_omega))
     rw [hget_cur] at hadd_eq
     rw [harcs_step, addForward, List.foldl_cons] at hadd_eq
     change addForward (applyAddStep fSt _) (parArcsRev G.n par parE (j + 1) p_v) = _ at hadd_eq
-    have hpar_j : par[p_v]'(by omega) = par.getD p_v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hpar_j : par[p_v]'(by wr_omega) = par.getD p_v 0 := (List.getD_eq_getElem _ _ _).symm
     have hp_is_j : par.getD (Qs.getD idx 0) 0 = Qs.getD j 0 := by rw [hget_cur, hp_eq, hget_j]
     sep_step
     · -- `p_v < G.n`: `ofNat n p_v = inNode p_v`, `cur ≥ G.n`
@@ -245,10 +245,10 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       have hof_p : SplitNode.ofNat G.n p_v = .inNode p_v := by simp [SplitNode.ofNat, hp_lt_n]
       have hcur_ge : G.n ≤ cur := by
         by_contra hlt
-        have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, show cur < G.n by omega]
+        have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, show cur < G.n by wr_omega]
         rw [hof_p, hof_c] at hstep; cases hstep
       have hof_c : SplitNode.ofNat G.n cur = .outNode (cur - G.n) := by
-        simp [SplitNode.ofNat, show ¬ (cur < G.n) by omega]
+        simp [SplitNode.ofNat, show ¬ (cur < G.n) by wr_omega]
       rw [hof_p, hof_c] at hadd_eq
       sep_step; sep_step
       subst hw_1
@@ -256,27 +256,27 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       · -- `cur - G.n = p_v`: set `used[p_v] := 1`!
         have heq_wp : cur - G.n = p_v := by rw [hget_cur, hp_eq] at hcond_2; exact hcond_2
         simp only [applyAddStep, heq_wp, ↓reduceIte] at hadd_eq
-        set fSt' : FlowState := { fSt with used := Function.update fSt.used p_v true }
+        wr_set fSt' : FlowState := { fSt with used := Function.update fSt.used p_v true }
         have hused_s : (usedList G.n fSt).set (par.getD (Qs.getD idx 0) 0) 1 = usedList G.n fSt' := by
           rw [hget_cur, hp_eq]; exact usedList_set G.n fSt p_v true
         sep_run
         rw [hused_s]
         sep_exists (j, fSt', Qs.getD idx 0 - G.n, ur)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
       · -- `cur - G.n ≠ p_v`: skip!
         have hne_wp : p_v ≠ cur - G.n := by rw [hget_cur, hp_eq] at hcond_2; exact Ne.symm hcond_2
         simp only [applyAddStep, hne_wp, ↓reduceIte] at hadd_eq
         sep_run
         sep_exists (j, fSt, Qs.getD idx 0 - G.n, ur)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
     · -- `p_v ≥ G.n`: `ofNat n p_v = outNode (p_v - G.n)`, `cur < G.n`
-      have hp_ge : G.n ≤ p_v := by rw [hget_cur, hp_eq] at hcond_1; omega
+      have hp_ge : G.n ≤ p_v := by rw [hget_cur, hp_eq] at hcond_1; wr_omega
       have hof_p : SplitNode.ofNat G.n p_v = .outNode (p_v - G.n) := by
-        simp [SplitNode.ofNat, show ¬ (p_v < G.n) by omega]
+        simp [SplitNode.ofNat, show ¬ (p_v < G.n) by wr_omega]
       have hcur_lt_n : cur < G.n := by
         by_contra hge
         have hof_c : SplitNode.ofNat G.n cur = .outNode (cur - G.n) := by
-          simp [SplitNode.ofNat, show ¬ (cur < G.n) by omega]
+          simp [SplitNode.ofNat, show ¬ (cur < G.n) by wr_omega]
         rw [hof_p, hof_c] at hstep; cases hstep
       have hof_c : SplitNode.ofNat G.n cur = .inNode cur := by simp [SplitNode.ofNat, hcur_lt_n]
       rw [hof_p, hof_c] at hadd_eq
@@ -288,7 +288,7 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
         simp only [heq_uc, ne_eq, not_true_eq_false, and_false, ↓reduceIte, applyAddStep] at hadd_eq
         sep_run
         sep_exists (j, fSt, wr, par.getD (Qs.getD idx 0) 0 - G.n)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
       · -- `p_v - G.n ≠ cur`: set `nextV[u] := cur; nextE[u] := parE[cur]; prevV[cur] := u`!
         have hne_uc : p_v - G.n ≠ cur := by rw [hget_cur, hp_eq] at hcond_2; exact hcond_2
         have hcond_e : G.n ≤ p_v ∧ cur < G.n ∧ p_v - G.n ≠ cur := ⟨hp_ge, hcur_lt_n, hne_uc⟩
@@ -296,9 +296,9 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
             some (parE.getD cur 0) by split_ifs; rfl] at hadd_eq
         dsimp only [applyAddStep] at hadd_eq
         rw [show (if p_v - G.n ≠ cur then _ else _) = _ by split_ifs; rfl] at hadd_eq
-        have hparE_q : parE[Qs.getD idx 0]'(by rw [hget_cur]; omega) = parE.getD cur 0 := by
+        have hparE_q : parE[Qs.getD idx 0]'(by rw [hget_cur]; wr_omega) = parE.getD cur 0 := by
           rw [← List.getD_eq_getElem _ 0, hget_cur]
-        set fSt' : FlowState := { fSt with
+        wr_set fSt' : FlowState := { fSt with
           nextV := Function.update fSt.nextV (p_v - G.n) (some cur)
           nextE := Function.update fSt.nextE (p_v - G.n) (parE.getD cur 0)
           prevV := Function.update fSt.prevV cur (some (p_v - G.n)) }
@@ -306,7 +306,7 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
             nextVList G.n fSt' := by
           rw [hget_cur, hp_eq]; exact nextVList_set_some G.n fSt (p_v - G.n) cur
         have hne_s : (nextEList G.n fSt).set (par.getD (Qs.getD idx 0) 0 - G.n)
-            (parE[Qs.getD idx 0]'(by rw [hget_cur]; omega)) = nextEList G.n fSt' := by
+            (parE[Qs.getD idx 0]'(by rw [hget_cur]; wr_omega)) = nextEList G.n fSt' := by
           rw [hparE_q, hget_cur, hp_eq]
           exact nextEList_set G.n { fSt with nextV := Function.update fSt.nextV (p_v - G.n) (some cur) }
             (p_v - G.n) (parE.getD cur 0)
@@ -321,10 +321,10 @@ theorem flowAugAdd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
         sep_run
         rw [hnv_s, hne_s, hpv_s]
         sep_exists (j, fSt', wr, par.getD (Qs.getD idx 0) 0 - G.n)
-        rw [← List.getD_eq_getElem _ 0]; congr 1; omega
+        rw [← List.getD_eq_getElem _ 0]; congr 1; wr_omega
   · have hadd_eq := hinv_1
     have hnil : parArcsRev G.n par parE (idx + 1) (Qs.getD idx 0) = [] := by
-      simp only [parArcsRev]; split_ifs <;> [omega; rfl]
+      simp only [parArcsRev]; split_ifs <;> [wr_omega; rfl]
     rw [hnil, addForward, List.foldl_nil] at hadd_eq
     rw [hadd_eq]
     sep_run
@@ -337,15 +337,15 @@ private theorem block_split_path (pos lv le bufLen : ℕ) (h : (1 + lv) + (1 + l
       (⨆ y₀, pos ↦ y₀) * Assn.block (pos + 1) lv *
       (⨆ y₁, pos + 1 + lv ↦ y₁) * Assn.block (pos + 1 + lv + 1) le *
       Assn.block (pos + ((1 + lv) + (1 + le))) (bufLen - ((1 + lv) + (1 + le))) := by
-  have h1 : bufLen = (1 + lv) + ((1 + le) + (bufLen - ((1 + lv) + (1 + le)))) := by omega
+  have h1 : bufLen = (1 + lv) + ((1 + le) + (bufLen - ((1 + lv) + (1 + le)))) := by wr_omega
   conv_lhs => rw [h1, Assn.block_add pos (1 + lv), Assn.block_add (pos + (1 + lv)) (1 + le)]
   have h2 : Assn.block pos (1 + lv) = (⨆ y₀, pos ↦ y₀) * Assn.block (pos + 1) lv := by
-    rw [show 1 + lv = lv + 1 by omega, Assn.block_succ, Assn.iSup_mul]
+    rw [show 1 + lv = lv + 1 by wr_omega, Assn.block_succ, Assn.iSup_mul]
   have h3 : Assn.block (pos + (1 + lv)) (1 + le) =
       (⨆ y₁, pos + 1 + lv ↦ y₁) * Assn.block (pos + 1 + lv + 1) le := by
-    rw [show 1 + le = le + 1 by omega, Assn.block_succ, Assn.iSup_mul,
-      show pos + (1 + lv) = pos + 1 + lv by omega]
-  rw [h2, h3, show pos + (1 + lv) + (1 + le) = pos + ((1 + lv) + (1 + le)) by omega]
+    rw [show 1 + le = le + 1 by wr_omega, Assn.block_succ, Assn.iSup_mul,
+      show pos + (1 + lv) = pos + 1 + lv by wr_omega]
+  rw [h2, h3, show pos + (1 + lv) + (1 + le) = pos + ((1 + lv) + (1 + le)) by wr_omega]
   ac_rfl
 
 private theorem list_append_pathEncode (pos : ℕ) (P : Path) :
@@ -354,7 +354,7 @@ private theorem list_append_pathEncode (pos : ℕ) (P : Path) :
       Assn.list (pos + 1 + P.verts.length + 1) P.edges =
     Assn.list pos (Path.encode P) := by
   simp only [Path.encode, encList, Assn.list_append, Assn.list_cons, List.length_cons, mul_assoc]
-  rw [show pos + (P.verts.length + 1) = pos + 1 + P.verts.length by omega]
+  rw [show pos + (P.verts.length + 1) = pos + 1 + P.verts.length by wr_omega]
 
 private theorem tracePath_steps {G : Graph} {V A B : Set ℕ} {f : FlowState}
     (hf : IsUnitFlow G V A B f) {n a : ℕ} (hV : ∀ v ∈ V, v < n)
@@ -363,31 +363,31 @@ private theorem tracePath_steps {G : Graph} {V A B : Set ℕ} {f : FlowState}
     (∀ v ∈ (tracePath n f a).verts, v < n) ∧
     (tracePath n f a).verts[0]'(List.length_pos_of_ne_nil (tracePath_isABPath hf hV haU haA).1.1.1) = a ∧
     (∀ i (hi : i < (tracePath n f a).edges.length),
-      f.nextV ((tracePath n f a).verts[i]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; omega)) =
-        some ((tracePath n f a).verts[i + 1]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; omega)) ∧
+      f.nextV ((tracePath n f a).verts[i]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; wr_omega)) =
+        some ((tracePath n f a).verts[i + 1]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; wr_omega)) ∧
       (tracePath n f a).edges[i]'hi =
-        f.nextE ((tracePath n f a).verts[i]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; omega))) ∧
+        f.nextE ((tracePath n f a).verts[i]'(by have := (tracePath_isABPath hf hV haU haA).1.1.2.2.1; wr_omega))) ∧
     f.nextV ((tracePath n f a).verts[(tracePath n f a).verts.length - 1]'(by
-      have := List.length_pos_of_ne_nil (tracePath_isABPath hf hV haU haA).1.1.1; omega)) = none := by
+      have := List.length_pos_of_ne_nil (tracePath_isABPath hf hV haU haA).1.1.1; wr_omega)) = none := by
   have hP := tracePath_isABPath hf hV haU haA
   have hne := hP.1.1.1
   have hlen := hP.1.1.2.2.1
   have hfirst : (tracePath n f a).verts[0]'(List.length_pos_of_ne_nil hne) = a := by
     rw [← path_first_eq_getElem hne]; exact hP.2.1
   have hlast_none : f.nextV ((tracePath n f a).verts[(tracePath n f a).verts.length - 1]'(by
-      have := List.length_pos_of_ne_nil hne; omega)) = none := by
+      have := List.length_pos_of_ne_nil hne; wr_omega)) = none := by
     rw [← path_last_eq_getElem hne]
     exact hf.nextV_eq_none_of_mem_B hP.1.2.2.1
   have hstep : ∀ i (hi : i < (tracePath n f a).edges.length),
-      f.nextV ((tracePath n f a).verts[i]'(by omega)) =
-        some ((tracePath n f a).verts[i + 1]'(by omega)) ∧
-      (tracePath n f a).edges[i]'hi = f.nextE ((tracePath n f a).verts[i]'(by omega)) := by
+      f.nextV ((tracePath n f a).verts[i]'(by wr_omega)) =
+        some ((tracePath n f a).verts[i + 1]'(by wr_omega)) ∧
+      (tracePath n f a).edges[i]'hi = f.nextE ((tracePath n f a).verts[i]'(by wr_omega)) := by
     have haux : ∀ fuel v,
         ∀ i (hi : i < (traceEdges f fuel v).length)
           (hlt : i + 1 < (traceVerts f fuel v).length),
-          f.nextV ((traceVerts f fuel v)[i]'(by omega)) =
+          f.nextV ((traceVerts f fuel v)[i]'(by wr_omega)) =
             some ((traceVerts f fuel v)[i + 1]'hlt) ∧
-          (traceEdges f fuel v)[i]'hi = f.nextE ((traceVerts f fuel v)[i]'(by omega)) := by
+          (traceEdges f fuel v)[i]'hi = f.nextE ((traceVerts f fuel v)[i]'(by wr_omega)) := by
       intro fuel
       induction fuel with
       | zero => intro v i hi; simp [traceEdges] at hi
@@ -407,7 +407,7 @@ private theorem tracePath_steps {G : Graph} {V A B : Set ℕ} {f : FlowState}
           | succ i =>
             exact ih w i (by simpa using hi) (by simpa using hlt)
     intro i hi
-    exact haux n a i hi (by change i + 1 < (tracePath n f a).verts.length; omega)
+    exact haux n a i hi (by change i + 1 < (tracePath n f a).verts.length; wr_omega)
   exact ⟨hne, hlen, fun v hv => hV v (hP.1.1.2.2.2.1 v hv), hfirst, hstep, hlast_none⟩
 
 /-- **Correctness and cost of `flowWriteOnePath`**: writes `Path.encode (tracePath G.n f a)` in
@@ -417,7 +417,7 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((flowWriteOnePathSpec w).withCost fun x _ =>
       80 * (tracePath x.G.n x.f x.a).verts.length + 50) := by
   sep_enter ⟨G, V, A, B, fl, a, bufLen⟩ with hV hfl haU haA hbuf hposw
-  set P := tracePath G.n fl a
+  wr_set P := tracePath G.n fl a
   obtain ⟨hne, hlen, hltV, hfirst, hstep, hlast_none⟩ := tracePath_steps hfl hV haU haA
   change P.verts ≠ [] at hne
   change P.edges.length + 1 = P.verts.length at hlen
@@ -429,7 +429,7 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
   have hpos_v : 0 < P.verts.length := List.length_pos_of_ne_nil hne
   have ha_lt : a < G.n := hfirst ▸ hltV _ (List.getElem_mem hpos_v)
   have henc_len : (Path.encode P).length = (1 + P.verts.length) + (1 + P.edges.length) := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   sep_apply block_split_path pos P.verts.length P.edges.length bufLen (henc_len ▸ hbuf)
   sep_step
   sep_step
@@ -454,15 +454,15 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     with len
   · -- First `while v < n` body
     have hlt : len < P.verts.length := by
-      by_contra hge; simp only [hge, ↓reduceDIte] at hcond; omega
+      by_contra hge; simp only [hge, ↓reduceDIte] at hcond; wr_omega
     simp only [hlt, ↓reduceDIte] at hcond ⊢
     have hv_lt : P.verts[len]'hlt < G.n := hltV _ (List.getElem_mem hlt)
-    sep_apply Assn.block_open (a := pos + 1 + len) (n := P.verts.length - len) (by omega)
+    sep_apply Assn.block_open (a := pos + 1 + len) (n := P.verts.length - len) (by wr_omega)
     sep_step
     have hlist_app : Assn.list (pos + 1) (P.verts.take len) * (pos + 1 + len ↦ P.verts[len]'hlt) =
         Assn.list (pos + 1) (P.verts.take (len + 1)) := by
       rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some, Assn.list_concat,
-        List.length_take, Nat.min_eq_left (by omega)]
+        List.length_take, Nat.min_eq_left (by wr_omega)]
     sep_apply hlist_app
     sep_step
     sep_step
@@ -471,28 +471,28 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     have hnext_eq : (fl.nextV (P.verts[len]'hlt)).getD G.n =
         if h : len + 1 < P.verts.length then P.verts[len + 1]'h else G.n := by
       by_cases h1 : len + 1 < P.verts.length
-      · have hiE : len < P.edges.length := by omega
+      · have hiE : len < P.edges.length := by wr_omega
         rw [(hstep len hiE).1]; simp [h1]
-      · have hle_last : len = P.verts.length - 1 := by omega
-        have heq_v : P.verts[len]'hlt = P.verts[P.verts.length - 1]'(by omega) := by congr 1
+      · have hle_last : len = P.verts.length - 1 := by wr_omega
+        have heq_v : P.verts[len]'hlt = P.verts[P.verts.length - 1]'(by wr_omega) := by congr 1
         rw [heq_v, hlast_none]; simp [h1]
     rw [hnext_get, hnext_eq]
   · -- Exit first `while`: `len = P.verts.length`
     have hlen_eq : len = P.verts.length := by
       by_contra hne_l
-      have hlt : len < P.verts.length := by omega
+      have hlt : len < P.verts.length := by wr_omega
       simp only [hlt, ↓reduceDIte] at hcond
-      have := hltV _ (List.getElem_mem hlt); omega
+      have := hltV _ (List.getElem_mem hlt); wr_omega
     subst hlen_eq
     simp only [lt_self_iff_false, ↓reduceDIte, List.take_length, Nat.sub_self, Assn.block_zero]
     have hnext0_get : (nextVList G.n fl)[a]'(by rw [length_nextVList]; exact ha_lt) =
         (fl.nextV a).getD G.n := nextVList_getElem fl _
     have hnext0_eq : (fl.nextV a).getD G.n =
-        if h : 0 < P.edges.length then P.verts[1]'(by omega) else G.n := by
+        if h : 0 < P.edges.length then P.verts[1]'(by wr_omega) else G.n := by
       by_cases h0 : 0 < P.edges.length
       · have hs := (hstep 0 h0).1; rw [hfirst] at hs; rw [hs]; simp [h0]
-      · have heq : (0 : ℕ) = P.verts.length - 1 := by omega
-        have heqv : P.verts[0]'hpos_v = P.verts[P.verts.length - 1]'(by omega) := by congr 1
+      · have heq : (0 : ℕ) = P.verts.length - 1 := by wr_omega
+        have heqv : P.verts[0]'hpos_v = P.verts[P.verts.length - 1]'(by wr_omega) := by congr 1
         have hl := hlast_none; rw [← heqv, hfirst] at hl; rw [hl]; simp [h0]
     sep_step
     sep_step
@@ -508,7 +508,7 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
       (fun (idx : ℕ) =>
         (⟨[G.n, nextVA, nextEA, a, pos + 1 + P.verts.length + 1 + idx, P.verts.length,
            P.verts.getD idx 0,
-           if h : idx < P.edges.length then P.verts[idx + 1]'(by omega) else G.n],
+           if h : idx < P.edges.length then P.verts[idx + 1]'(by wr_omega) else G.n],
           idx ≤ P.edges.length,
           35 * (P.edges.length - idx) + 10,
           [Assn.list nextVA (nextVList G.n fl), Assn.list nextEA (nextEList G.n fl),
@@ -523,34 +523,34 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
       with idx
     · -- Second `while nv < n` body
       have hlt : idx < P.edges.length := by
-        by_contra hge; simp only [hge, ↓reduceDIte] at hcond_1; omega
+        by_contra hge; simp only [hge, ↓reduceDIte] at hcond_1; wr_omega
       simp only [hlt, ↓reduceDIte] at hcond_1 ⊢
-      have hget_idx : P.verts.getD idx 0 = P.verts[idx]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-      have hget_succ : P.verts.getD (idx + 1) 0 = P.verts[idx + 1]'(by omega) :=
-        List.getD_eq_getElem _ _ (by omega)
+      have hget_idx : P.verts.getD idx 0 = P.verts[idx]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+      have hget_succ : P.verts.getD (idx + 1) 0 = P.verts[idx + 1]'(by wr_omega) :=
+        List.getD_eq_getElem _ _ (by wr_omega)
       rw [hget_idx]
-      have hv_lt : P.verts[idx]'(by omega) < G.n := hltV _ (List.getElem_mem _)
-      have hnv_lt : P.verts[idx + 1]'(by omega) < G.n := hltV _ (List.getElem_mem _)
-      have hne_get : (nextEList G.n fl)[P.verts[idx]'(by omega)]'(by rw [length_nextEList]; exact hv_lt) =
+      have hv_lt : P.verts[idx]'(by wr_omega) < G.n := hltV _ (List.getElem_mem _)
+      have hnv_lt : P.verts[idx + 1]'(by wr_omega) < G.n := hltV _ (List.getElem_mem _)
+      have hne_get : (nextEList G.n fl)[P.verts[idx]'(by wr_omega)]'(by rw [length_nextEList]; exact hv_lt) =
           P.edges[idx]'hlt := by
         rw [nextEList_getElem, (hstep idx hlt).2]
-      have hnv_get : (nextVList G.n fl)[P.verts[idx + 1]'(by omega)]'(by rw [length_nextVList]; exact hnv_lt) =
-          if h : idx + 1 < P.edges.length then P.verts[idx + 2]'(by omega) else G.n := by
+      have hnv_get : (nextVList G.n fl)[P.verts[idx + 1]'(by wr_omega)]'(by rw [length_nextVList]; exact hnv_lt) =
+          if h : idx + 1 < P.edges.length then P.verts[idx + 2]'(by wr_omega) else G.n := by
         rw [nextVList_getElem]
         by_cases h1 : idx + 1 < P.edges.length
         · rw [(hstep (idx + 1) h1).1]; simp [h1]
-        · have heq : idx + 1 = P.verts.length - 1 := by omega
-          have heqv : P.verts[idx + 1]'(by omega) = P.verts[P.verts.length - 1]'(by omega) := by congr 1
+        · have heq : idx + 1 = P.verts.length - 1 := by wr_omega
+          have heqv : P.verts[idx + 1]'(by wr_omega) = P.verts[P.verts.length - 1]'(by wr_omega) := by congr 1
           rw [heqv, hlast_none]; simp [h1]
       sep_apply Assn.block_open (a := pos + 1 + P.verts.length + 1 + idx)
-        (n := P.edges.length - idx) (by omega)
+        (n := P.edges.length - idx) (by wr_omega)
       sep_step
       rw [hne_get]
       have hlist_e : Assn.list (pos + 1 + P.verts.length + 1) (P.edges.take idx) *
           (pos + 1 + P.verts.length + 1 + idx ↦ P.edges[idx]'hlt) =
           Assn.list (pos + 1 + P.verts.length + 1) (P.edges.take (idx + 1)) := by
         rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some, Assn.list_concat,
-          List.length_take, Nat.min_eq_left (by omega)]
+          List.length_take, Nat.min_eq_left (by wr_omega)]
       sep_apply hlist_e
       sep_step
       sep_step
@@ -558,18 +558,18 @@ theorem flowWriteOnePath_meets {w : ℕ} {p : Program} {f : ℕ}
     · -- Exit second `while`: `idx = P.edges.length`
       have hidx_eq : idx = P.edges.length := by
         by_contra hne_i
-        have hlt : idx < P.edges.length := by omega
+        have hlt : idx < P.edges.length := by wr_omega
         simp only [hlt, ↓reduceDIte] at hcond_1
-        have := hltV _ (List.getElem_mem (by omega : idx + 1 < P.verts.length)); omega
+        have := hltV _ (List.getElem_mem (by wr_omega : idx + 1 < P.verts.length)); wr_omega
       subst hidx_eq
       simp only [List.take_length, Nat.sub_self, Assn.block_zero,
-        show P.verts.length - 1 = P.edges.length by omega]
+        show P.verts.length - 1 = P.edges.length by wr_omega]
       sep_apply list_append_pathEncode pos P
       sep_step
       rw [← henc_len]
       sep_entail
       change pos + 1 + P.verts.length + 1 + P.edges.length = pos + P.encode.length
-      omega
+      wr_omega
 
 /-! ## Verification of `flowWritePaths` and `flowWriteSep` -/
 
@@ -617,7 +617,7 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
       80 * (tracePath x.G.n x.f x.a).verts.length + 50)) :
     Meets w p f ((flowWritePathsSpec w).withCost fun x _ => 200 * x.G.n + 60) := by
   sep_enter ⟨G, markA, markB, markV, fl, bufLen⟩ with hmA hmB hmV hfl hbuf houtw hw2
-  set ps := extractPaths G.n (markSet markA) fl
+  wr_set ps := extractPaths G.n (markSet markA) fl
   have hV : ∀ v ∈ markSet markV, v < G.n := fun v hv => hmV ▸ hv.1
   have hdisj : IsDisjointABPaths G (markSet markV) (markSet markA) (markSet markB) ps :=
     extractPaths_isDisjointABPaths hfl hV
@@ -630,7 +630,7 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
       refine ⟨fun P hP => (hdisj.1 P hP).1.2.1, ?_⟩
       rw [List.pairwise_iff_getElem]
       intro i j hi hj hij v hvi hvj
-      exact hdisj.2 ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by simp at h; omega) v hvi hvj
+      exact hdisj.2 ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by simp at h; wr_omega) v hvi hvj
     have hlt_all : ∀ v ∈ ps.flatMap Path.verts, v < G.n := by
       intro v hv
       obtain ⟨P, hP, hvP⟩ := List.mem_flatMap.mp hv
@@ -642,7 +642,7 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
   have hopen2 : Assn.block outA bufLen =
       ⨆ (y₀ : ℕ) (y₁ : ℕ), (outA ↦ y₀) * (outA + 1 ↦ y₁) * Assn.block (outA + 2) (bufLen - 2) := by
     have h := block_open_two outA (bufLen - 2)
-    rwa [show bufLen - 2 + 2 = bufLen by omega] at h
+    rwa [show bufLen - 2 + 2 = bufLen by wr_omega] at h
   sep_apply hopen2
   sep_step
   sep_step
@@ -667,19 +667,19 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
       Assn.list (outA + 2) encDone,
       Assn.block (outA + 2 + encDone.length) (bufLen - 2 - encDone.length)]⟩
   · -- Loop body `a < G.n`
-    have hsplit := donePaths_append_remPaths G.n (markSet markA) fl (by omega : a ≤ G.n)
+    have hsplit := donePaths_append_remPaths G.n (markSet markA) fl (by wr_omega : a ≤ G.n)
     have hrem := remPaths_succ G.n (markSet markA) fl hhi
     have hdone := donePaths_succ G.n (markSet markA) fl a
     have hused_get : (usedList G.n fl)[a]'(by rw [length_usedList]; exact hhi) =
         if fl.used a then 1 else 0 := usedList_getElem fl _
-    have hgetA : markA[a]'(by omega) = markA.getD a 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetA : markA[a]'(by wr_omega) = markA.getD a 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step
     · -- `used[a] ≠ 0`: `fl.used a = true`
       have haU : fl.used a = true := by
         rw [hused_get] at hcond; cases h : fl.used a <;> simp [h] at hcond ⊢
       sep_step
       · -- `markA[a] ≠ 0`: `a ∈ markSet markA`, call `writeOneP`!
-        have haA : a ∈ markSet markA := ⟨by omega, hgetA ▸ hcond_1⟩
+        have haA : a ∈ markSet markA := ⟨by wr_omega, hgetA ▸ hcond_1⟩
         simp only [haU, haA, and_self, ↓reduceIte] at hdone hrem
         have hall : (ps.flatMap Path.encode).length =
             ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length +
@@ -687,16 +687,16 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
           change ((extractPaths G.n (markSet markA) fl).flatMap Path.encode).length = _
           rw [← hsplit, List.flatMap_append, List.length_append]
         have htot_flat : (ps.flatMap Path.encode).length ≤ 3 * G.n := by
-          simp only [List.length_cons] at htot_le; omega
+          simp only [List.length_cons] at htot_le; wr_omega
         have hlen_bound : (Path.encode (tracePath G.n fl a)).length ≤
             bufLen - 2 - ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length := by
           have hrem_ge : (Path.encode (tracePath G.n fl a)).length ≤
               ((remPaths G.n (markSet markA) fl a).flatMap Path.encode).length := by
-            rw [hrem, List.flatMap_cons, List.length_append]; omega
-          omega
+            rw [hrem, List.flatMap_cons, List.length_append]; wr_omega
+          wr_omega
         have hposw_a : outA + 2 + ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length +
             (bufLen - 2 - ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length) < 2 ^ w := by
-          omega
+          wr_omega
         sep_step from ⟨G, markSet markV, markSet markA, markSet markB, fl, a,
           bufLen - 2 - ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length⟩ with hpos
         have happ : Assn.list (outA + 2) ((donePaths G.n (markSet markA) fl a).flatMap Path.encode) *
@@ -712,13 +712,13 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
             show outA + 2 + ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length +
               (Path.encode (tracePath G.n fl a)).length =
               outA + 2 + (((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length +
-              (Path.encode (tracePath G.n fl a)).length) by omega,
+              (Path.encode (tracePath G.n fl a)).length) by wr_omega,
             show bufLen - 2 - ((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length -
               (Path.encode (tracePath G.n fl a)).length =
               bufLen - 2 - (((donePaths G.n (markSet markA) fl a).flatMap Path.encode).length +
-              (Path.encode (tracePath G.n fl a)).length) by omega]
+              (Path.encode (tracePath G.n fl a)).length) by wr_omega]
           sep_entail
-        · rw [hpos, hdone, List.flatMap_append, List.flatMap_singleton, List.length_append]; omega
+        · rw [hpos, hdone, List.flatMap_append, List.flatMap_singleton, List.length_append]; wr_omega
       · -- `markA[a] == 0`
         have hneg : ¬ (fl.used a = true ∧ a ∈ markSet markA) :=
           fun h => h.2.2 (hgetA.symm.trans hcond_1)
@@ -737,22 +737,22 @@ theorem flowWritePaths_meets {w : ℕ} {p : Program} {f writeOneP : ℕ}
     have hcomb : (outA ↦ 0) * (outA + 1 ↦ flowVal G.n (markSet markA) fl) *
         Assn.list (outA + 2) (ps.flatMap Path.encode) =
         Assn.list outA (0 :: ps.length :: ps.flatMap Path.encode) := by
-      rw [← hlen_ps, Assn.list_cons, Assn.list_cons, show outA + 1 + 1 = outA + 2 by omega, mul_assoc]
+      rw [← hlen_ps, Assn.list_cons, Assn.list_cons, show outA + 1 + 1 = outA + 2 by wr_omega, mul_assoc]
     rw [hdone_n]
     sep_apply hcomb
     sep_step
     simp only [
       show outA + 2 + (ps.flatMap Path.encode).length =
-        outA + (0 :: ps.length :: ps.flatMap Path.encode).length by simp; omega,
+        outA + (0 :: ps.length :: ps.flatMap Path.encode).length by simp; wr_omega,
       show bufLen - 2 - (ps.flatMap Path.encode).length =
-        bufLen - (0 :: ps.length :: ps.flatMap Path.encode).length by simp; omega]
+        bufLen - (0 :: ps.length :: ps.flatMap Path.encode).length by simp; wr_omega]
     sep_entail
     · rw [hlen_ps]
-    · simp only [ps]; omega
+    · simp only [ps]; wr_omega
   · have hrem0 : remPaths G.n (markSet markA) fl 0 = ps := by
       simp [remPaths, ps, extractPaths, flowStarts]
     rw [hrem0]
-    omega
+    wr_omega
 
 open Classical in
 /-- Prefix of `cutList` up to vertex `v`. -/
@@ -801,7 +801,7 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
   have hopen2 : Assn.block outA bufLen =
       ⨆ (y₀ : ℕ) (y₁ : ℕ), (outA ↦ y₀) * (outA + 1 ↦ y₁) * Assn.block (outA + 2) (bufLen - 2) := by
     have h := block_open_two outA (bufLen - 2)
-    rwa [show bufLen - 2 + 2 = bufLen by omega] at h
+    rwa [show bufLen - 2 + 2 = bufLen by wr_omega] at h
   sep_apply hopen2
   sep_step
   sep_step
@@ -821,9 +821,9 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       Assn.block (outA + 2 + S.length) (bufLen - 2 - S.length)]⟩
   · have hcut_s := cutPrefix_succ n markV vis v
     have hlen_le := cutPrefix_length_le n markV vis v
-    have hgetV : markV[v]'(by omega) = markV.getD v 0 := (List.getD_eq_getElem _ _ _).symm
-    have hgetVis0 : vis[v]'(by omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
-    have hgetVis1 : vis[v + n]'(by omega) = vis.getD (v + n) 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetV : markV[v]'(by wr_omega) = markV.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetVis0 : vis[v]'(by wr_omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hgetVis1 : vis[v + n]'(by wr_omega) = vis.getD (v + n) 0 := (List.getD_eq_getElem _ _ _).symm
     have hmem_iff : v ∈ cutOfClosed (markSet markV) (visPred n vis) ↔
         markV.getD v 0 ≠ 0 ∧ vis.getD v 0 ≠ 0 ∧ vis.getD (v + n) 0 = 0 := by
       simp only [cutOfClosed, Set.mem_ofPred_eq, markSet, visPred, SplitNode.vertex,
@@ -839,7 +839,7 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
             hmem_iff.mpr ⟨hgetV ▸ hcond, hgetVis0 ▸ hcond_1, hgetVis1 ▸ hcond_2⟩
           simp only [hin, ↓reduceIte] at hcut_s
           sep_apply Assn.block_open (a := outA + 2 + (cutPrefix n markV vis v).length)
-            (n := bufLen - 2 - (cutPrefix n markV vis v).length) (by omega)
+            (n := bufLen - 2 - (cutPrefix n markV vis v).length) (by wr_omega)
           sep_step
           have happ : Assn.list (outA + 2) (cutPrefix n markV vis v) *
               (outA + 2 + (cutPrefix n markV vis v).length ↦ v) =
@@ -849,9 +849,9 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           sep_step
           simp only [hcut_s, List.length_append, List.length_singleton,
             show outA + 2 + (cutPrefix n markV vis v).length + 1 =
-              outA + 2 + ((cutPrefix n markV vis v).length + 1) by omega,
+              outA + 2 + ((cutPrefix n markV vis v).length + 1) by wr_omega,
             show bufLen - 2 - (cutPrefix n markV vis v).length - 1 =
-              bufLen - 2 - ((cutPrefix n markV vis v).length + 1) by omega]
+              bufLen - 2 - ((cutPrefix n markV vis v).length + 1) by wr_omega]
           sep_entail
         · have hnin : v ∉ cutOfClosed (markSet markV) (visPred n vis) :=
             fun h => hcond_2 (hgetVis1.trans (hmem_iff.mp h).2.2)
@@ -874,7 +874,7 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     sep_step
     sep_step
     sep_step
-    sep_apply Assn.block_open (a := outA + 2 + S.length) (n := bufLen - 2 - S.length) (by omega)
+    sep_apply Assn.block_open (a := outA + 2 + S.length) (n := bufLen - 2 - S.length) (by wr_omega)
     have hnilA : Assn.list (outA + 2 + S.length + 1) (reachPrefix n markV vis 0) *
         Assn.block (outA + 2 + S.length + 1 + (reachPrefix n markV vis 0).length)
           (bufLen - 2 - S.length - 1 - (reachPrefix n markV vis 0).length) =
@@ -894,8 +894,8 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           (bufLen - 2 - S.length - 1 - A.length)]⟩
     · have hreach_s := reachPrefix_succ n markV vis v
       have hlenA_le := reachPrefix_length_le n markV vis v
-      have hgetV : markV[v]'(by omega) = markV.getD v 0 := (List.getD_eq_getElem _ _ _).symm
-      have hgetVis0 : vis[v]'(by omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+      have hgetV : markV[v]'(by wr_omega) = markV.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+      have hgetVis0 : vis[v]'(by wr_omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
       have hmem_iff : v ∈ reachOfClosed (markSet markV) (visPred n vis) ↔
           markV.getD v 0 ≠ 0 ∧ vis.getD v 0 ≠ 0 := by
         simp only [reachOfClosed, Set.mem_ofPred_eq, markSet, visPred, SplitNode.vertex,
@@ -908,7 +908,7 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           simp only [hin, ↓reduceIte] at hreach_s
           sep_apply Assn.block_open
             (a := outA + 2 + S.length + 1 + (reachPrefix n markV vis v).length)
-            (n := bufLen - 2 - S.length - 1 - (reachPrefix n markV vis v).length) (by omega)
+            (n := bufLen - 2 - S.length - 1 - (reachPrefix n markV vis v).length) (by wr_omega)
           sep_step
           have happ : Assn.list (outA + 2 + S.length + 1) (reachPrefix n markV vis v) *
               (outA + 2 + S.length + 1 + (reachPrefix n markV vis v).length ↦ v) =
@@ -918,9 +918,9 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           sep_step
           simp only [hreach_s, List.length_append, List.length_singleton,
             show outA + 2 + S.length + 1 + (reachPrefix n markV vis v).length + 1 =
-              outA + 2 + S.length + 1 + ((reachPrefix n markV vis v).length + 1) by omega,
+              outA + 2 + S.length + 1 + ((reachPrefix n markV vis v).length + 1) by wr_omega,
             show bufLen - 2 - S.length - 1 - (reachPrefix n markV vis v).length - 1 =
-              bufLen - 2 - S.length - 1 - ((reachPrefix n markV vis v).length + 1) by omega]
+              bufLen - 2 - S.length - 1 - ((reachPrefix n markV vis v).length + 1) by wr_omega]
           sep_entail
         · have hnin : v ∉ reachOfClosed (markSet markV) (visPred n vis) :=
             fun h => (hmem_iff.mp h).2 (hgetVis0.symm.trans hcond_1)
@@ -941,8 +941,8 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           Assn.list outA (1 :: encList S ++ encList A_side) := by
         rw [encList, encList, Assn.list_append, Assn.list_cons, Assn.list_cons, Assn.list_cons]
         simp only [List.length_cons,
-          show outA + 1 + 1 = outA + 2 by omega,
-          show outA + (S.length + 1 + 1) = outA + 2 + S.length by omega]
+          show outA + 1 + 1 = outA + 2 by wr_omega,
+          show outA + (S.length + 1 + 1) = outA + 2 + S.length by wr_omega]
         ac_rfl
       sep_step
       sep_apply hcomb
@@ -950,13 +950,13 @@ theorem flowWriteSep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       simp only [
         show outA + 2 + S.length + 1 + A_side.length =
           outA + (1 :: encList S ++ encList A_side).length by
-            simp [encList, List.length_append, List.length_cons]; omega,
+            simp [encList, List.length_append, List.length_cons]; wr_omega,
         show bufLen - 2 - S.length - 1 - A_side.length =
           bufLen - (1 :: encList S ++ encList A_side).length by
-            simp [encList, List.length_append, List.length_cons]; omega]
+            simp [encList, List.length_append, List.length_cons]; wr_omega]
       sep_entail
       · rw [hS_def, hA_def]; sep_entail
-      · rw [hS_def, hA_def]; simp only [encList, List.length_append, List.length_cons]; omega
-      · rw [hS_def, hA_def]; simp only [encList, List.length_append, List.length_cons]; omega
+      · rw [hS_def, hA_def]; simp only [encList, List.length_append, List.length_cons]; wr_omega
+      · rw [hS_def, hA_def]; simp only [encList, List.length_append, List.length_cons]; wr_omega
 
 end MinorDecomp.Flow

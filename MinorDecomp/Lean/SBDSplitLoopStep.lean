@@ -93,10 +93,10 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
     hvN0_ge, hvG0_old, hgM0_inv, htc0_b, htc0_nz,
     hlenVG0, hlenGM0, hlenET0, hlenNEH0, hlenHN0, hlenHP0, hlenHX0, hlenHTE0, hlenTAL0, hlenHE0,
     heToH0_C, hh0_t, hdllT0, hdllTC0, hslT0, hslTC0, hCaps, _⟩ := hpre
-  set heSrc := I.C[i]'hi_lt
-  set h := I.S0.eToH.getD heSrc 0
-  set te := I.hEdge0.getD h 0
-  set heDst := O.hg.edgeNext
+  wr_set heSrc := I.C[i]'hi_lt
+  wr_set h := I.S0.eToH.getD heSrc 0
+  wr_set te := I.hEdge0.getD h 0
+  wr_set heDst := O.hg.edgeNext
   have hheSrc_memC : heSrc ∈ I.C := List.getElem_mem hi_lt
   have hheSrc_getD : I.C.getD i 0 = heSrc := by
     dsimp only [heSrc]; rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi_lt]; rfl
@@ -104,14 +104,14 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
     rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some]
   have hheSrc_not_prev : heSrc ∉ I.C.take i := fun hm => by
     obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-    have hji : j < i := by rw [List.length_take] at hj; omega
+    have hji : j < i := by rw [List.length_take] at hj; wr_omega
     rw [List.getElem_take] at hjeq
-    have := (List.nodup_iff_injective_getElem.mp hCnd) (a₁ := ⟨j, by omega⟩) (a₂ := ⟨i, hi_lt⟩)
+    have := (List.nodup_iff_injective_getElem.mp hCnd) (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨i, hi_lt⟩)
       (by simpa [heSrc] using hjeq)
-    have : j = i := congrArg Fin.val this; omega
+    have : j = i := congrArg Fin.val this; wr_omega
   have hheSrc_hg0 := hC_hg0 heSrc hheSrc_memC
   have hheDst_eq : heDst = I.hg0.edgeNext + i := hinv.edgeNext
-  have hne_SD : heSrc ≠ heDst := by have := hheSrc_hg0.2.1; omega
+  have hne_SD : heSrc ≠ heDst := by have := hheSrc_hg0.2.1; wr_omega
   have hheSrc_inc_O : O.hg.toHGraph.inc heSrc = I.S0.hg.toHGraph.inc heSrc := by
     rw [hinv.inc_old heSrc hheSrc_hg0.1 hheSrc_not_prev, hheSrc_hg0.2.2]
   have hheSrc_inc_1 : hg1.toHGraph.inc heSrc = I.S0.hg.toHGraph.inc heSrc := by
@@ -129,9 +129,9 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
   have hh_props := hS0_half h hh_S0.1
   rw [hh_S0.2] at hh_props
   have hh_b := hS0_hb h hh_S0.1
-  have hh_lt_2capTE : h < 2 * I.S0.capTE := by omega
+  have hh_lt_2capTE : h < 2 * I.S0.capTE := by wr_omega
   have hh_hNode : O.hNode.getD h 0 = I.t := by
-    rw [hinv.hNode_eq h (by omega), ite_eq_right (fun hc => hheSrc_not_prev (hh_S0.2 ▸ hc.2)), (hh0_t h hh_S0.1).2]
+    rw [hinv.hNode_eq h (by wr_omega), ite_eq_right (fun hc => hheSrc_not_prev (hh_S0.2 ▸ hc.2)), (hh0_t h hh_S0.1).2]
   have hdisj_T_TC : ∀ x ∈ O.slotsTC, x ∉ O.slotsT := fun x hx hxt => by
     rw [hinv.slotsTC_mem] at hx; rw [hinv.slotsT_mem] at hxt
     rcases hx with rfl | ⟨hxS, hxC⟩ <;> rcases hxt with h0 | ⟨hxtS, hnot⟩
@@ -149,18 +149,18 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
   have hOnum := hinv.numEdges; have hOtot := hinv.totalInc
   have hlenET := hinv.lenEToH; have hlenNEH := hinv.lenNEH; have hlenHN := hinv.lenHN
   have hlenHP := hinv.lenHP; have hlenHX := hinv.lenHX; have hlenHTE := hinv.lenHTE; have hlenMO := hinv.lenMO
-  have hheDst_capE : heDst < O.eToH.length := by have := hCaps.2.1; omega
+  have hheDst_capE : heDst < O.eToH.length := by have := hCaps.2.1; wr_omega
   have hheSrc_card_1' : (hg1.toHGraph.inc (I.C[i]'hi_lt)).card = (I.S0.hg.toHGraph.inc heSrc).card := hheSrc_card_1
-  refine ⟨by omega, hhg3V,
+  refine ⟨by wr_omega, hhg3V,
     hhg3_capV.trans (hhg2_capV.trans (hhg1_capV.trans hOcapV)),
     hhg3_capE.trans (hhg2_capE.trans (hhg1_capE.trans hOcapE)),
     hhg3_capI.trans (hhg2_capI.trans (hhg1_capI.trans hOcapI)),
-    by rw [hhg3_eN, hhg2_eN, hhg1_eN]; omega,
-    by rw [hhg3_iN, hhg2_iN, hhg1_iN, hheSrc_card_1', hsum_take_succ]; omega,
-    by rw [hhg3_num, hhg2_num, hhg1_num]; omega,
-    by rw [hhg3_tot, hhg2_tot, hhg1_tot, hheSrc_card_2, hheSrc_card_1]; omega,
+    by rw [hhg3_eN, hhg2_eN, hhg1_eN]; wr_omega,
+    by rw [hhg3_iN, hhg2_iN, hhg1_iN, hheSrc_card_1', hsum_take_succ]; wr_omega,
+    by rw [hhg3_num, hhg2_num, hhg1_num]; wr_omega,
+    by rw [hhg3_tot, hhg2_tot, hhg1_tot, hheSrc_card_2, hheSrc_card_1]; wr_omega,
     fun v hv => le_trans (hhg3_vDeg v (by rw [hhg2_capV, hhg1_capV, hOcapV]; exact hv))
-      (le_trans (hvDeg2 v (by rw [hhg1_capV, hOcapV]; exact hv)) (by rw [hhg1_vDeg]; have := hinv.vDeg_le v hv; omega)),
+      (le_trans (hvDeg2 v (by rw [hhg1_capV, hOcapV]; exact hv)) (by rw [hhg1_vDeg]; have := hinv.vDeg_le v hv; wr_omega)),
     by rw [hvG2_len, hinv.lenVG], by rw [hgM2_len, hinv.lenGM],
     by simp [hlenET], by rw [hneh2_len, hneh1_len, hlenNEH],
     by rw [hhN2_eq]; simp [hlenHN], by rw [hhP2_len, hhP1_len, hlenHP],
@@ -189,8 +189,8 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
     by_cases h0 : O.gMark.getD gx 0 = 0
     · have hn := (hgM2_new gx (hinv.lenGM.symm ▸ hgx) h0 hpos).1
       exact le_trans (le_trans hvN0_ge hinv.vN_lo) hn
-    · rw [hgM2_mono gx (hinv.lenGM.symm ▸ hgx) (by omega)]
-      exact (hinv.gM_inv gx hgx (by omega)).1
+    · rw [hgM2_mono gx (hinv.lenGM.symm ▸ hgx) (by wr_omega)]
+      exact (hinv.gM_inv gx hgx (by wr_omega)).1
   · dsimp only; rw [hinv.parMoved_eq]
     have hiff_ex : (0 < I.parT ∧ ∃ e ∈ I.C.take (i + 1), I.hEdge0.getD (I.S0.eToH.getD e 0) 0 = I.parT) ↔
         (0 < I.parT ∧ te = I.parT) ∨ (0 < I.parT ∧ ∃ e ∈ I.C.take i, I.hEdge0.getD (I.S0.eToH.getD e 0) 0 = I.parT) := by
@@ -224,7 +224,7 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
       · exact Or.inl rfl
       · exact Or.inr ⟨hxS, hxnot, fun heq => hne (by have h1 := (hS0_half x hxS).2.1; rw [heq] at h1; exact h1.symm)⟩
     · rintro (rfl | ⟨hxS, hxnot, hne_e⟩)
-      · exact ⟨by omega, Or.inl rfl⟩
+      · exact ⟨by wr_omega, Or.inl rfl⟩
       · exact ⟨fun heq => hne_e (heq ▸ hh_S0.2), Or.inr ⟨hxS, hxnot⟩⟩
   · intro x; dsimp only
     rw [List.mem_cons, hinv.slotsTC_mem, htake_eq]
@@ -254,7 +254,7 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
     rw [hhN2_eq, htake_eq]; simp only [List.mem_append, List.mem_singleton]
     by_cases hxh : x = h
     · subst x
-      rw [hg_getD_set_self (by omega), ite_eq_left ⟨hh_S0.1, Or.inr hh_S0.2⟩]
+      rw [hg_getD_set_self (by wr_omega), ite_eq_left ⟨hh_S0.1, Or.inr hh_S0.2⟩]
     · rw [hg_getD_set_ne (Ne.symm hxh), hinv.hNode_eq x hx]
       have hiff : (x ∈ I.S0.nodeHalfEdges I.t ∧ (I.S0.hTorsoE.getD x 0 ∈ I.C.take i ∨ I.S0.hTorsoE.getD x 0 = heSrc)) ↔
           (x ∈ I.S0.nodeHalfEdges I.t ∧ I.S0.hTorsoE.getD x 0 ∈ I.C.take i) := by
@@ -271,21 +271,21 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
     simp only [List.mem_append, List.mem_singleton, not_or]
     constructor
     · rintro ⟨hne, rfl | ⟨h0, hnot⟩ | ⟨j, hj, rfl⟩⟩
-      · exact Or.inr ⟨i, by omega, hheDst_eq⟩
+      · exact Or.inr ⟨i, by wr_omega, hheDst_eq⟩
       · exact Or.inl ⟨h0, hnot, hne⟩
-      · exact Or.inr ⟨j, by omega, rfl⟩
+      · exact Or.inr ⟨j, by wr_omega, rfl⟩
     · rintro (⟨h0, hnot, hne⟩ | ⟨j, hj, rfl⟩)
       · exact ⟨hne, Or.inr (Or.inl ⟨h0, hnot⟩)⟩
       · by_cases hji : j = i
-        · subst j; exact ⟨by omega, Or.inl hheDst_eq.symm⟩
-        · have hne_e : I.hg0.edgeNext + j ≠ heSrc := by have := hheSrc_hg0.2.1; omega
-          exact ⟨hne_e, Or.inr (Or.inr ⟨j, by omega, rfl⟩)⟩
+        · subst j; exact ⟨by wr_omega, Or.inl hheDst_eq.symm⟩
+        · have hne_e : I.hg0.edgeNext + j ≠ heSrc := by have := hheSrc_hg0.2.1; wr_omega
+          exact ⟨hne_e, Or.inr (Or.inr ⟨j, by wr_omega, rfl⟩)⟩
   · intro he hhe hnot; dsimp only
     rw [htake_eq, List.mem_append, List.mem_singleton, not_or] at hnot
     have hlt_e : he < I.hg0.edgeNext := (hhg0V.mem_edges_iff.mp hhe).1
-    rw [hhg3_inc_other he hnot.2, hhg2_inc_other he (by omega), hhg1_inc_other he (by omega),
+    rw [hhg3_inc_other he hnot.2, hhg2_inc_other he (by wr_omega), hhg1_inc_other he (by wr_omega),
       hinv.inc_old he hhe hnot.1]
-  · intro he hhe; dsimp only; rw [hg_getD_set_ne (by omega), hinv.eToH_old he hhe]
+  · intro he hhe; dsimp only; rw [hg_getD_set_ne (by wr_omega), hinv.eToH_old he hhe]
   · intro x hx; dsimp only; rw [htake_eq] at hx
     have hne_h : x ≠ h := fun heq => hx ⟨heq ▸ hh_S0.1, by rw [heq, hh_S0.2]; exact List.mem_append.mpr (Or.inr (List.mem_singleton_self heSrc))⟩
     rw [hg_getD_set_ne (Ne.symm hne_h)]
@@ -296,34 +296,34 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
       rw [hheSrc_getD]
       have hinc_dst : hg3.toHGraph.inc (I.hg0.edgeNext + i) = hg2.toHGraph.inc heDst := by
         rw [← hheDst_eq]; exact hhg3_inc_other heDst hne_SD.symm
-      refine ⟨by rw [← hheDst_eq, hg_getD_set_self (by omega)],
-        by rw [← hheDst_eq, hg_getD_set_self (by omega)],
+      refine ⟨by rw [← hheDst_eq, hg_getD_set_self (by wr_omega)],
+        by rw [← hheDst_eq, hg_getD_set_self (by wr_omega)],
         by rw [← hheDst_eq, hg_getD_set_self (hlenMO.symm ▸ lt_of_lt_of_le hi_lt hCaps.2.2.2.2.1)],
         fun lv hlv => ?_, ?_⟩
       · rw [hinc_dst] at hlv
         have hp2 := hdst2_p lv hlv
         have hgx_lt : vGlob'.getD lv 0 < I.S0.capVG := by rw [← hinv.lenGM]; exact hp2.2.1
-        have hpos : 0 < gMark'.getD (vGlob'.getD lv 0) 0 := by omega
+        have hpos : 0 < gMark'.getD (vGlob'.getD lv 0) 0 := by wr_omega
         have hge : I.S0.vNext ≤ lv := by
           by_cases h0 : O.gMark.getD (vGlob'.getD lv 0) 0 = 0
-          · have := (hgM2_new _ hp2.2.1 h0 hpos).1; rw [hp2.2.2] at this; exact le_trans (le_trans hvN0_ge hinv.vN_lo) (by omega)
-          · rw [hgM2_mono _ hp2.2.1 (by omega)] at hp2
-            have := (hinv.gM_inv _ hgx_lt (by omega)).1; omega
+          · have := (hgM2_new _ hp2.2.1 h0 hpos).1; rw [hp2.2.2] at this; exact le_trans (le_trans hvN0_ge hinv.vN_lo) (by wr_omega)
+          · rw [hgM2_mono _ hp2.2.1 (by wr_omega)] at hp2
+            have := (hinv.gM_inv _ hgx_lt (by wr_omega)).1; wr_omega
         exact ⟨hge, hp2.1, hgx_lt, hp2.2.2⟩
       · rw [hinc_dst, hdst2_img, hheSrc_inc_1]
         refine Finset.image_congr fun lu hlu => ?_
         have hlt := (hh_props.2.2.2.2.1 lu hlu).1
         rw [hinv.vG_old lu (lt_of_lt_of_le hlt hvN0_ge), hvG0_old lu hlt]
-    · have hj_lt : j < i := by omega
+    · have hj_lt : j < i := by wr_omega
       have hmp := hinv.moved_props j hj_lt
-      set ej := I.C.getD j 0
-      set hj_h := I.S0.eToH.getD ej 0
-      set heDst_j := I.hg0.edgeNext + j
+      wr_set ej := I.C.getD j 0
+      wr_set hj_h := I.S0.eToH.getD ej 0
+      wr_set heDst_j := I.hg0.edgeNext + j
       have hej_mem : ej ∈ I.C.take i := by
-        have h1 : j < (I.C.take i).length := by rw [List.length_take]; omega
+        have h1 : j < (I.C.take i).length := by rw [List.length_take]; wr_omega
         have h2 : (I.C.take i)[j]'h1 = ej := by
           rw [List.getElem_take]; dsimp only [ej]
-          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+          rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
         rw [← h2]; exact List.getElem_mem h1
       have hne_hh : h ≠ hj_h := fun heq => by
         have hej_inC : ej ∈ I.C := List.mem_of_mem_take hej_mem
@@ -335,29 +335,29 @@ lemma splitLoop_step {w : ℕ} {I : SplitLoopIn} {i : ℕ} {O : SplitLoopOut}
         exact hheSrc_not_prev (by rw [← hh_S0.2, heq, heq']; exact hej_mem)
       have hinc_j : hg3.toHGraph.inc heDst_j = O.hg.toHGraph.inc heDst_j := by
         have := hheSrc_hg0.2.1
-        rw [hhg3_inc_other heDst_j (by omega), hhg2_inc_other heDst_j (by omega),
-          hhg1_inc_other heDst_j (by omega)]
+        rw [hhg3_inc_other heDst_j (by wr_omega), hhg2_inc_other heDst_j (by wr_omega),
+          hhg1_inc_other heDst_j (by wr_omega)]
       refine ⟨by rw [hg_getD_set_ne hne_hh]; exact hmp.1,
-        by rw [hg_getD_set_ne (by omega)]; exact hmp.2.1,
-        by rw [hg_getD_set_ne (by omega)]; exact hmp.2.2.1,
+        by rw [hg_getD_set_ne (by wr_omega)]; exact hmp.2.1,
+        by rw [hg_getD_set_ne (by wr_omega)]; exact hmp.2.2.1,
         fun lv hlv => ?_, ?_⟩
       · rw [hinc_j] at hlv
         have hp := hmp.2.2.2.1 lv hlv
         have hvg_eq : vGlob'.getD lv 0 = O.vGlob.getD lv 0 := hvG2_old lv hp.2.1
         refine ⟨hp.1, lt_of_lt_of_le hp.2.1 hvN2_lo, by rw [hvg_eq]; exact hp.2.2.1, ?_⟩
-        rw [hvg_eq, hgM2_mono _ (by rw [hinv.lenGM]; exact hp.2.2.1) (by omega), hp.2.2.2]
+        rw [hvg_eq, hgM2_mono _ (by rw [hinv.lenGM]; exact hp.2.2.1) (by wr_omega), hp.2.2.2]
       · rw [hinc_j, ← hmp.2.2.2.2]
         exact Finset.image_congr fun lv hlv => hvG2_old lv (hmp.2.2.2.1 lv hlv).2.1
   · intro lv hlv; dsimp only
     have hne_tc_src : I.heNewTC ≠ heSrc := fun heq => hNewTC_notC (heq ▸ hheSrc_memC)
     have hlt_tc : I.heNewTC < I.hg0.edgeNext := (hhg0V.mem_edges_iff.mp hNewTC_mem).1
     have hinc_tc : hg3.toHGraph.inc I.heNewTC = O.hg.toHGraph.inc I.heNewTC := by
-      rw [hhg3_inc_other I.heNewTC hne_tc_src, hhg2_inc_other I.heNewTC (by omega),
-        hhg1_inc_other I.heNewTC (by omega)]
+      rw [hhg3_inc_other I.heNewTC hne_tc_src, hhg2_inc_other I.heNewTC (by wr_omega),
+        hhg1_inc_other I.heNewTC (by wr_omega)]
     rw [hinc_tc] at hlv
     have hp := hinv.heNewTC_props lv hlv
     have hvg_eq : vGlob'.getD lv 0 = O.vGlob.getD lv 0 := hvG2_old lv hp.2.1
     refine ⟨hp.1, lt_of_lt_of_le hp.2.1 hvN2_lo, by rw [hvg_eq]; exact hp.2.2.1, ?_⟩
-    rw [hvg_eq, hgM2_mono _ (by rw [hinv.lenGM]; exact hp.2.2.1) (by omega), hp.2.2.2]
+    rw [hvg_eq, hgM2_mono _ (by rw [hinv.lenGM]; exact hp.2.2.1) (by wr_omega), hp.2.2.2]
 
 end MinorDecomp

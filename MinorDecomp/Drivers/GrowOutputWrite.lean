@@ -62,7 +62,7 @@ private theorem outputHeaderAtoms (out : ℕ) (n edgeCount : ℕ) (B E D : List 
       (out + 2 + B.length + 1 + E.length ↦ n) *
       Assn.list (out + 2 + B.length + 1 + E.length + 1) D := by
   simp only [List.append_assoc, List.cons_append, List.nil_append,
-    Assn.list_cons, show out + 1 + 1 = out + 2 by omega, mul_assoc]
+    Assn.list_cons, show out + 1 + 1 = out + 2 by wr_omega, mul_assoc]
   rw [Assn.list_append (out + 2) B, Assn.list_cons, Assn.list_append, Assn.list_cons]
 
 private theorem outputFreeAtoms (out b e d : ℕ) :
@@ -70,10 +70,10 @@ private theorem outputFreeAtoms (out b e d : ℕ) :
       (out ↦ 0) * (out + 1 ↦ 0) * Assn.free (out + 2) b *
       (out + 2 + b ↦ 0) * Assn.free (out + 2 + b + 1) e *
       (out + 2 + b + 1 + e ↦ 0) * Assn.free (out + 2 + b + 1 + e + 1) d := by
-  have hn : 2 + b + 1 + e + 1 + d = 1 + (1 + (b + (1 + (e + (1 + d))))) := by omega
+  have hn : 2 + b + 1 + e + 1 + d = 1 + (1 + (b + (1 + (e + (1 + d))))) := by wr_omega
   rw [hn]
   simp only [Assn.free_add', show ∀ a, Assn.free a 1 = (a ↦ 0) by intro; simp [Assn.free_succ],
-    show out + 1 + 1 = out + 2 by omega, mul_assoc]
+    show out + 1 + 1 = out + 2 by wr_omega, mul_assoc]
 
 /-- Writing the tagged answer costs linear time in the total output length. -/
 theorem writeGrowOutput_meets {w : ℕ} {p : Program} {f copyP : ℕ}
@@ -126,7 +126,7 @@ theorem writeGrowOutput_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_step
   have hdrawHeaderEq : drawHeader = out + 2 + B.length + 1 + E.length := by
     rw [hE]
-    omega
+    wr_omega
   rw [hedgeHeader, hdrawHeaderEq]
   sep_step
   rw [hdraw]
@@ -154,6 +154,6 @@ theorem writeGrowOutput_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   rw [← hout]
   sep_run
   dsimp only [D, B, E] at *
-  omega
+  wr_omega
 
 end MinorDecomp

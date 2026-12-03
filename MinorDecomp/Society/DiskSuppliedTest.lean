@@ -93,7 +93,7 @@ private lemma diskTestRaw_valid_and_bounds {S : Society} (hS : S.IsValid)
         (hComp.2.2.2.2.1 w0 hw_lt hwB u hu_lt huB).mp (hLw.trans hLu.symm), hadj⟩
     have hcard := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1] at hcard
-    have := hB.2.2.1 w0 hw_lt hwB; omega
+    have := hB.2.2.1 w0 hw_lt hwB; wr_omega
   have hN_ok : ∀ c < numC, (N c).length ≤ 3 ∧ ∀ x ∈ N c, x < embR.length := fun c hc =>
     ⟨hcomp_len c hc, fun x hx => by
       rw [hemb_len]; exact (((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx).1⟩
@@ -128,12 +128,12 @@ private lemma diskTestRaw_valid_and_bounds {S : Society} (hS : S.IsValid)
       unfold compPortEdgesOne at hce; dsimp only at hce
       split_ifs at hce with h2 h3
       · simp only [List.mem_singleton] at hce; subst hce
-        exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 1 (by omega))⟩
+        exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 1 (by wr_omega))⟩
       · simp only [List.mem_cons, List.not_mem_nil, or_false] at hce
         rcases hce with rfl | rfl | rfl
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 1 (by omega))⟩
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 2 (by omega))⟩
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 1 (by omega)), Nat.lt_succ_of_lt (hgetB 2 (by omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 1 (by wr_omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 2 (by wr_omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 1 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 2 (by wr_omega))⟩
       · simp at hce
     · simp only [rimAndSpokeEdgesPrefix, List.mem_flatMap, List.mem_range, List.mem_cons,
         List.not_mem_nil, or_false] at he
@@ -142,7 +142,7 @@ private lemma diskTestRaw_valid_and_bounds {S : Society} (hS : S.IsValid)
           hB.1 (List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi))
         have hv : S.sites.getD ((i + 1) % S.sites.length) 0 ∈ B :=
           hB.1 (List.mem_toFinset.mpr (by
-            rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]; exact List.getElem_mem _))
+            rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]; exact List.getElem_mem _))
         exact ⟨Nat.lt_succ_of_lt (hvNew_lt _ hu), Nat.lt_succ_of_lt (hvNew_lt _ hv)⟩
       · have hu : S.sites.getD i 0 ∈ B :=
           hB.1 (List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi))
@@ -151,7 +151,7 @@ private lemma diskTestRaw_valid_and_bounds {S : Society} (hS : S.IsValid)
     have h1 := compPortEdgesPrefix_length_le N embR numC
     have h2 := length_rimAndSpokeEdgesPrefix S.sites embR C_B.n S.sites.length
     simp only [H_raw, diskTestRawGraph, Graph.m, List.length_append, diskTestCapE]
-    omega
+    wr_omega
   exact ⟨hN_ok, hΩ_ok, hH_raw_val, hm_le⟩
 
 private lemma diskTest_free_split {buf nB mB numC omLen hInc1 hSh hInc2 : ℕ}
@@ -174,9 +174,9 @@ private lemma diskTest_free_split {buf nB mB numC omLen hInc1 hSh hInc2 : ℕ}
     rw [htot, free_split buf (2 + 2 * capE),
       free_split (buf + (2 + 2 * capE)) (nB + 2 + 4 * capE),
       free_split (buf + (2 + 2 * capE) + (nB + 2 + 4 * capE)) (3 + nB + 3 * capE)]
-  rw [show buf + (2 + 2 * capE) = hInc1 by omega,
-      show hInc1 + (nB + 2 + 4 * capE) = hSh by omega,
-      show hSh + (3 + nB + 3 * capE) = hInc2 by omega, ← hcap_eq]
+  rw [show buf + (2 + 2 * capE) = hInc1 by wr_omega,
+      show hInc1 + (nB + 2 + 4 * capE) = hSh by wr_omega,
+      show hSh + (3 + nB + 3 * capE) = hInc2 by wr_omega, ← hcap_eq]
   simp only [mul_assoc]
 
 private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
@@ -206,8 +206,8 @@ private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
   have hb3 : Wram.incAssn hInc1 (hInc1 + nB + 2) (hInc1 + nB + 2 + H_raw.m + H_raw.m) H_raw ≤
       Assn.block hInc1 (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) := by
     have h := incAssn_le_block (h := hInc1) hraw_val
-    rw [show hInc1 + nB + 2 = hInc1 + H_raw.n + 1 by omega,
-        show hInc1 + H_raw.n + 1 + H_raw.m + H_raw.m = hInc1 + H_raw.n + 1 + (H_raw.m + H_raw.m) by omega]
+    rw [show hInc1 + nB + 2 = hInc1 + H_raw.n + 1 by wr_omega,
+        show hInc1 + H_raw.n + 1 + H_raw.m + H_raw.m = hInc1 + H_raw.n + 1 + (H_raw.m + H_raw.m) by wr_omega]
     exact h
   have hb4 := Assn.free_le_block (hInc1 + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m)
   have hb5 := Assn.list_le_block (a := hSh) (l := H_test.encode) (n := 2 + 2 * H_test.m) (by rw [graph_encode_length])
@@ -227,10 +227,10 @@ private lemma diskTest_collapse_blocks {buf hInc1 hSh nB mB numC omLen : ℕ}
     _ = Assn.block buf (diskTestInc2Off nB mB numC omLen) := by
         unfold diskTestInc2Off diskTestRawCap at *
         dsimp only [capE, diskTestCapE] at *
-        rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-        exact congrArg (Assn.block buf) (by omega)
+        rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block buf) (by wr_omega)
 
 theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP : ℕ}
     (hw1 : 1 < 2 ^ w)
@@ -245,9 +245,9 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
   sep_enter ⟨S, B, M_B, numC, L, N, embR⟩ with
     hS hΩ4 hB hM_len hM_set hComp hembR hcPtr hbuf hw4
   have _ := hw1
-  set C_B := Wram.inducedGraph S.graph M_B
-  set capE := diskTestCapE C_B.m numC S.sites.length
-  set H_raw := diskTestRawGraph C_B numC N embR S.sites
+  wr_set C_B := Wram.inducedGraph S.graph M_B
+  wr_set capE := diskTestCapE C_B.m numC S.sites.length
+  wr_set H_raw := diskTestRawGraph C_B numC N embR S.sites
   have hraw_b := diskTestRaw_valid_and_bounds hS hΩ4 hB hM_len hM_set hComp
   dsimp only at hraw_b
   rw [← hembR] at hraw_b
@@ -265,22 +265,22 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
   sep_step
   sep_apply (Wram.list_encode_eq cPtr C_B).symm
   have hcap_w : C_B.m + 3 * numC + S.sites.length + S.sites.length < 2 ^ w := by
-    dsimp only [capE, diskTestCapE] at hbuf'; linarith only [hbuf']
+    dsimp only [capE, diskTestCapE] at hbuf'; wr_linarith only [hbuf']
   sep_step -- capE
-  have hcap_reg : capE_1 = capE := by dsimp only [capE, diskTestCapE]; linarith only [hcapE_1]
+  have hcap_reg : capE_1 = capE := by dsimp only [capE, diskTestCapE]; wr_linarith only [hcapE_1]
   subst hcap_reg; clear hcapE_1 hcap_w
-  have h1w : buf + 2 + capE + capE < 2 ^ w := by linarith only [hbuf']
-  sep_step; have hh1 : hInc1 = hInc1V := by linarith only [hhInc1, hhInc1V]
+  have h1w : buf + 2 + capE + capE < 2 ^ w := by wr_linarith only [hbuf']
+  sep_step; have hh1 : hInc1 = hInc1V := by wr_linarith only [hhInc1, hhInc1V]
   subst hh1; clear hhInc1 h1w
-  have h2w : hInc1 + C_B.n + 2 + 4 * capE < 2 ^ w := by linarith only [hbuf', hhInc1V]
-  sep_step; have hh2 : hSh = hShV := by linarith only [hhSh, hhShV]
+  have h2w : hInc1 + C_B.n + 2 + 4 * capE < 2 ^ w := by wr_linarith only [hbuf', hhInc1V]
+  sep_step; have hh2 : hSh = hShV := by wr_linarith only [hhSh, hhShV]
   subst hh2; clear hhSh h2w
-  have h3w : hSh + 3 + C_B.n + 3 * capE < 2 ^ w := by linarith only [hbuf', hhInc1V, hhShV]
-  sep_step; have hh3 : hInc2 = hInc2V := by linarith only [hhInc2, hhInc2V]
+  have h3w : hSh + 3 + C_B.n + 3 * capE < 2 ^ w := by wr_linarith only [hbuf', hhInc1V, hhShV]
+  sep_step; have hh3 : hInc2 = hInc2V := by wr_linarith only [hhInc2, hhInc2V]
   subst hh3; clear hhInc2 h3w
   -- 1. `emitDiskTestRaw`
   have hraw_w : buf + diskTestRawCap C_B.m numC S.sites.length < 2 ^ w := by
-    unfold diskTestRawCap; dsimp only [capE, diskTestCapE] at hbuf'; linarith only [hbuf']
+    unfold diskTestRawCap; dsimp only [capE, diskTestCapE] at hbuf'; wr_linarith only [hbuf']
   sep_step from (C_B, numC, N, embR, S.sites) with hraw_len_le
   clear hraw_w hN_ok hΩ_ok hraw
   sep_apply (Wram.list_encode_eq buf H_raw)
@@ -292,14 +292,14 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
       Assn.free (hInc1 + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) (4 * capE - 4 * H_raw.m) := by
     conv_lhs => rw [show C_B.n + 2 + 4 * capE =
       (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) + (4 * capE - 4 * H_raw.m) by
-        rw [hH_raw_n]; omega]
+        rw [hH_raw_n]; wr_omega]
     exact free_split ..
   sep_apply hinc1_sp; clear hinc1_sp
   apply SE.pull_free_to_tank (a := hInc1) (n := H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))
   sep_apply (show Assn.tank hInc1 (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m)) =
       Assn.tank hInc1 (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m) + 0) by simp)
   have hinc1_w : hInc1 + H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m) < 2 ^ w := by
-    rw [hH_raw_n]; linarith only [hbuf', hhInc1V, hH_raw_m_le]
+    rw [hH_raw_n]; wr_linarith only [hbuf', hhInc1V, hH_raw_m_le]
   sep_step from (H_raw, 0) -- p1 := incP
   clear hinc1_w
   sep_apply (show Assn.tank (hInc1 + (H_raw.n + 1 + (H_raw.m + H_raw.m) + (H_raw.m + H_raw.m))) 0 = 1 by
@@ -310,21 +310,21 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
       Assn.free (hSh + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) (3 * capE - 3 * H_raw.m) := by
     conv_lhs => rw [show 3 + C_B.n + 3 * capE =
       (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) + (3 * capE - 3 * H_raw.m) by
-        rw [hH_raw_n]; omega]
+        rw [hH_raw_n]; wr_omega]
     exact free_split ..
   sep_apply hsh_sp; clear hsh_sp
   apply SE.pull_free_to_tank (a := hSh) (n := 1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)
   sep_apply (show Assn.tank hSh (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n) =
       Assn.tank hSh (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n + 0) by simp)
   have hsh_w : hSh + 1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n < 2 ^ w := by
-    rw [hH_raw_n]; linarith only [hbuf', hhInc1V, hhShV, hH_raw_m_le]
+    rw [hH_raw_n]; wr_linarith only [hbuf', hhInc1V, hhShV, hH_raw_m_le]
   unfold Wram.simpleShadowSpec Wram.simpleShadowAssn at hshad
   sep_step from (H_raw, 0) with _ hSh_ok hmH_le_raw
   clear hsh_w hshad
   sep_apply (show Assn.tank (hSh + (1 + 1 + (H_raw.m + H_raw.m) + H_raw.m + H_raw.n)) 0 = 1 by
     simp [Assn.tank, Assn.free])
-  set H_test := G'
-  set origE_sh := origE
+  wr_set H_test := G'
+  wr_set origE_sh := origE
   have hH_test_val : H_test.IsValid := hSh_ok.2.1.1
   have hH_test_n : H_test.n = C_B.n + 1 := hSh_ok.1.trans hH_raw_n
   have hmH_le_cap : H_test.m ≤ capE := le_trans hmH_le_raw hH_raw_m_le
@@ -337,14 +337,14 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
       Assn.free (hInc2 + (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m))) (4 * capE - 4 * H_test.m) := by
     conv_lhs => rw [show C_B.n + 2 + 4 * capE =
       (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m)) + (4 * capE - 4 * H_test.m) by
-        rw [hH_test_n]; omega]
+        rw [hH_test_n]; wr_omega]
     exact free_split ..
   sep_apply hinc2_sp; clear hinc2_sp
   apply SE.pull_free_to_tank (a := hInc2) (n := H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m))
   sep_apply (show Assn.tank hInc2 (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m)) =
       Assn.tank hInc2 (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m) + 0) by simp)
   have hinc2_w : hInc2 + H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m) < 2 ^ w := by
-    rw [hH_test_n]; linarith only [hbuf', hhInc1V, hhShV, hhInc2V, hmH_le_cap]
+    rw [hH_test_n]; wr_linarith only [hbuf', hhInc1V, hhShV, hhInc2V, hmH_le_cap]
   sep_step from (H_test, 0) -- p3 := incP
   clear hinc2_w hinc
   sep_apply (show Assn.tank (hInc2 + (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m))) 0 = 1 by
@@ -354,7 +354,7 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
     hmH_le_raw hSh_ok.2.2.2.1)
   sep_apply (Assn.free_le_block (hInc2 + (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m))) (4 * capE - 4 * H_test.m))
   have hhInc2_off : hInc2 = buf + diskTestInc2Off C_B.n C_B.m numC S.sites.length := by
-    unfold diskTestInc2Off; linarith only [hhInc1V, hhShV, hhInc2V]
+    unfold diskTestInc2Off; wr_linarith only [hhInc1V, hhShV, hhInc2V]
   sep_apply (show Wram.incAssn hInc2 (hInc2 + H_test.n + 1) (hInc2 + H_test.n + 1 + (H_test.m + H_test.m)) H_test =
       Wram.incAssn (buf + diskTestInc2Off C_B.n C_B.m numC S.sites.length)
         (buf + diskTestInc2Off C_B.n C_B.m numC S.sites.length + C_B.n + 2)
@@ -362,7 +362,7 @@ theorem diskPrepTestGraph_meets {w : ℕ} {p : Program} {f emitRawP incP shadP :
     rw [hhInc2_off, hH_test_n]; rfl)
   sep_apply (show Assn.block (hInc2 + (H_test.n + 1 + (H_test.m + H_test.m) + (H_test.m + H_test.m))) (4 * capE - 4 * H_test.m) =
       Assn.block (buf + diskTestInc2Off C_B.n C_B.m numC S.sites.length + C_B.n + 2 + 4 * H_test.m) (4 * capE - 4 * H_test.m) by
-    rw [hhInc2_off, hH_test_n]; congr 1; omega)
+    rw [hhInc2_off, hH_test_n]; congr 1; wr_omega)
   have hDiskTest : IsDiskTestGraph S B C_B.n
       (fun i => (Wram.inducedOrigV S.graph M_B).getD i 0)
       (fun v => embR.getD v 0) H_test := by

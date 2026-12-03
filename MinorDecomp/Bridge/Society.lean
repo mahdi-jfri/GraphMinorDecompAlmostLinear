@@ -99,18 +99,18 @@ section CyclicOrderBridge
   else x
 
 private theorem sitesNext_getElem {Ω : List ℕ} (hΩ : Ω.Nodup) {i : ℕ} (hi : i < Ω.length) :
-    sitesNext Ω (Ω[i]'hi) = Ω[(i + 1) % Ω.length]'(Nat.mod_lt _ (by omega)) := by
+    sitesNext Ω (Ω[i]'hi) = Ω[(i + 1) % Ω.length]'(Nat.mod_lt _ (by wr_omega)) := by
   have hmem : Ω[i]'hi ∈ Ω := List.getElem_mem hi
   simp only [sitesNext, hmem, ↓reduceDIte, List.Nodup.idxOf_getElem hΩ i hi]
 
 private theorem sitesNext_iterate_getElem {Ω : List ℕ} (hΩ : Ω.Nodup) (k : ℕ) {i : ℕ}
     (hi : i < Ω.length) :
-    (sitesNext Ω)^[k] (Ω[i]'hi) = Ω[(i + k) % Ω.length]'(Nat.mod_lt _ (by omega)) := by
+    (sitesNext Ω)^[k] (Ω[i]'hi) = Ω[(i + k) % Ω.length]'(Nat.mod_lt _ (by wr_omega)) := by
   induction k generalizing i with
   | zero =>
     simp [Nat.mod_eq_of_lt hi]
   | succ k ih =>
-    rw [Function.iterate_succ_apply, sitesNext_getElem hΩ hi, ih (Nat.mod_lt _ (by omega))]
+    rw [Function.iterate_succ_apply, sitesNext_getElem hΩ hi, ih (Nat.mod_lt _ (by wr_omega))]
     congr 1
     rw [Nat.mod_add_mod, Nat.add_assoc, Nat.add_comm 1 k]
 
@@ -131,11 +131,11 @@ private theorem eq_of_idxOf_eq {Ω : List ℕ} {x y : ℕ} (hx : x ∈ Ω) (hy :
 private theorem mod_sub_pos_of_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (hne : a ≠ b) :
     0 < (b + n - a) % n := by
   by_cases hle : a ≤ b
-  · have h1 : b + n - a = (b - a) + n := by omega
-    rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    omega
-  · rw [Nat.mod_eq_of_lt (by omega)]
-    omega
+  · have h1 : b + n - a = (b - a) + n := by wr_omega
+    rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    wr_omega
+  · rw [Nat.mod_eq_of_lt (by wr_omega)]
+    wr_omega
 
 /-- Convert a duplicate-free list `Ω` of society vertices to a `GraphMinor.GM09.CyclicPerm ℕ`. -/
 @[expose] public def sitesToCyclicPerm (Ω : List ℕ) (hΩ : Ω.Nodup) :
@@ -156,19 +156,19 @@ private theorem mod_sub_pos_of_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (hne :
       have hyi : Ω.idxOf y < Ω.length := List.idxOf_lt_length_iff.mpr hy
       simp only [sitesNext, hx, hy, ↓reduceDIte] at hxy
       have hidx := (List.Nodup.getElem_inj_iff hΩ).mp hxy
-      have hpos : 0 < Ω.length := by omega
+      have hpos : 0 < Ω.length := by wr_omega
       have heq : Ω.idxOf x = Ω.idxOf y := by
         by_cases hxlast : Ω.idxOf x + 1 = Ω.length <;>
         by_cases hylast : Ω.idxOf y + 1 = Ω.length
-        · omega
-        · rw [hxlast, Nat.mod_self, Nat.mod_eq_of_lt (by omega)] at hidx; omega
-        · rw [hylast, Nat.mod_self, Nat.mod_eq_of_lt (by omega)] at hidx; omega
-        · rw [Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hidx; omega
+        · wr_omega
+        · rw [hxlast, Nat.mod_self, Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
+        · rw [hylast, Nat.mod_self, Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
+        · rw [Nat.mod_eq_of_lt (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
       exact eq_of_idxOf_eq hx hy heq
     · intro y hy
       change y ∈ Ω at hy
       have hyi : Ω.idxOf y < Ω.length := List.idxOf_lt_length_iff.mpr hy
-      have hpos : 0 < Ω.length := by omega
+      have hpos : 0 < Ω.length := by wr_omega
       let j := (Ω.idxOf y + Ω.length - 1) % Ω.length
       have hj : j < Ω.length := Nat.mod_lt _ hpos
       refine ⟨Ω[j]'hj, List.getElem_mem hj, ?_⟩
@@ -176,7 +176,7 @@ private theorem mod_sub_pos_of_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (hne :
       have hmod : (j + 1) % Ω.length = Ω.idxOf y := by
         dsimp only [j]
         rw [Nat.mod_add_mod]
-        have h1 : Ω.idxOf y + Ω.length - 1 + 1 = Ω.idxOf y + Ω.length := by omega
+        have h1 : Ω.idxOf y + Ω.length - 1 + 1 = Ω.idxOf y + Ω.length := by wr_omega
         rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt hyi]
       simp only [hmod, List.getElem_idxOf]
   single_orbit := by
@@ -190,7 +190,7 @@ private theorem mod_sub_pos_of_ne {n a b : ℕ} (ha : a < n) (hb : b < n) (hne :
     have hmod : (Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) % Ω.length) % Ω.length =
         Ω.idxOf y := by
       rw [Nat.add_mod_mod]
-      have h1 : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by omega
+      have h1 : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by wr_omega
       rw [h1, Nat.add_mod_right, Nat.mod_eq_of_lt hyi]
     simp only [hmod, List.getElem_idxOf]
 
@@ -213,7 +213,7 @@ public theorem sitesToCyclicPerm_firstHitIn_iff {Ω : List ℕ} (hΩ : Ω.Nodup)
   have hxi : Ω.idxOf x < Ω.length := List.idxOf_lt_length_iff.mpr hx
   have hyi : Ω.idxOf y < Ω.length := List.idxOf_lt_length_iff.mpr hyΩ
   have hne : Ω.idxOf x ≠ Ω.idxOf y := fun h => hxy (eq_of_idxOf_eq hx hyΩ h)
-  have hpos : 0 < Ω.length := by omega
+  have hpos : 0 < Ω.length := by wr_omega
   let d := (Ω.idxOf y + Ω.length - Ω.idxOf x) % Ω.length
   have hd_lt : d < Ω.length := Nat.mod_lt _ hpos
   have hd_pos : 1 ≤ d := mod_sub_pos_of_ne hxi hyi hne
@@ -222,7 +222,7 @@ public theorem sitesToCyclicPerm_firstHitIn_iff {Ω : List ℕ} (hΩ : Ω.Nodup)
     have h1 : (Ω.idxOf x + d) % Ω.length = Ω.idxOf y := by
       dsimp only [d]
       rw [Nat.add_mod_mod]
-      have : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by omega
+      have : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by wr_omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hyi]
     simp only [h1, List.getElem_idxOf]
   constructor
@@ -230,12 +230,12 @@ public theorem sitesToCyclicPerm_firstHitIn_iff {Ω : List ℕ} (hΩ : Ω.Nodup)
     have hzΩ : z ∈ Ω := hX hz
     have hzi : Ω.idxOf z < Ω.length := List.idxOf_lt_length_iff.mpr hzΩ
     have hmod := (cyclicBetween_iff_mod hxi hyi hzi hne).mp hbet
-    set j := (Ω.idxOf z + Ω.length - Ω.idxOf x) % Ω.length
-    have hj1 : 1 ≤ j := by omega
+    wr_set j := (Ω.idxOf z + Ω.length - Ω.idxOf x) % Ω.length
+    have hj1 : 1 ≤ j := by wr_omega
     have hjd : j < d := hmod.2
     have hdk : d ≤ k := by
       by_contra hlt
-      have hkd : k < d := by omega
+      have hkd : k < d := by wr_omega
       have hkz : ((sitesToCyclicPerm Ω hΩ).toFun^[k]) x = y := hky
       rw [sitesToCyclicPerm_iterate Ω hΩ k hx] at hkz
       have hidx := (List.Nodup.getElem_inj_iff hΩ).mp
@@ -244,59 +244,59 @@ public theorem sitesToCyclicPerm_firstHitIn_iff {Ω : List ℕ} (hΩ : Ω.Nodup)
         rw [hidx]
         dsimp only [d]
         rw [Nat.add_mod_mod]
-        have : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by omega
+        have : Ω.idxOf x + (Ω.idxOf y + Ω.length - Ω.idxOf x) = Ω.idxOf y + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hyi]
-      have hkl : k < Ω.length := by omega
+      have hkl : k < Ω.length := by wr_omega
       have hdiff : k = d := by
         have h1 : (Ω.idxOf x + k) % Ω.length =
             if Ω.idxOf x + k < Ω.length then Ω.idxOf x + k else Ω.idxOf x + k - Ω.length := by
           split_ifs with h
           · exact Nat.mod_eq_of_lt h
-          · have : Ω.idxOf x + k = (Ω.idxOf x + k - Ω.length) + Ω.length := by omega
+          · have : Ω.idxOf x + k = (Ω.idxOf x + k - Ω.length) + Ω.length := by wr_omega
             conv_lhs => rw [this]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
         have h2 : (Ω.idxOf x + d) % Ω.length =
             if Ω.idxOf x + d < Ω.length then Ω.idxOf x + d else Ω.idxOf x + d - Ω.length := by
           split_ifs with h
           · exact Nat.mod_eq_of_lt h
-          · have : Ω.idxOf x + d = (Ω.idxOf x + d - Ω.length) + Ω.length := by omega
+          · have : Ω.idxOf x + d = (Ω.idxOf x + d - Ω.length) + Ω.length := by wr_omega
             conv_lhs => rw [this]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
         rw [h1, h2] at hsum
-        split_ifs at hsum <;> omega
-      omega
+        split_ifs at hsum <;> wr_omega
+      wr_omega
     have hjhit : ((sitesToCyclicPerm Ω hΩ).toFun^[j]) x = z := by
       rw [sitesToCyclicPerm_iterate Ω hΩ j hx]
       have h1 : (Ω.idxOf x + j) % Ω.length = Ω.idxOf z := by
         dsimp only [j]
         rw [Nat.add_mod_mod]
-        have : Ω.idxOf x + (Ω.idxOf z + Ω.length - Ω.idxOf x) = Ω.idxOf z + Ω.length := by omega
+        have : Ω.idxOf x + (Ω.idxOf z + Ω.length - Ω.idxOf x) = Ω.idxOf z + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hzi]
       simp only [h1, List.getElem_idxOf]
-    exact hmin j hj1 (by omega) (hjhit ▸ hz)
+    exact hmin j hj1 (by wr_omega) (hjhit ▸ hz)
   · intro hnobet
     refine ⟨d, hd_pos, hd_hit, hy, fun j hj1 hjd hjmem => ?_⟩
     rw [sitesToCyclicPerm_iterate Ω hΩ j hx] at hjmem
-    set z := Ω[(Ω.idxOf x + j) % Ω.length]'(Nat.mod_lt _ hpos)
+    wr_set z := Ω[(Ω.idxOf x + j) % Ω.length]'(Nat.mod_lt _ hpos)
     have hzi : Ω.idxOf z = (Ω.idxOf x + j) % Ω.length :=
       List.Nodup.idxOf_getElem hΩ _ (Nat.mod_lt _ hpos)
     have hzd : (Ω.idxOf z + Ω.length - Ω.idxOf x) % Ω.length = j := by
       rw [hzi]
-      have hjl : j < Ω.length := by omega
+      have hjl : j < Ω.length := by wr_omega
       by_cases hlt : Ω.idxOf x + j < Ω.length
       · rw [Nat.mod_eq_of_lt hlt]
-        have : Ω.idxOf x + j + Ω.length - Ω.length = Ω.idxOf x + j := by omega
-        have h2 : Ω.idxOf x + j + Ω.length - Ω.idxOf x = j + Ω.length := by omega
+        have : Ω.idxOf x + j + Ω.length - Ω.length = Ω.idxOf x + j := by wr_omega
+        have h2 : Ω.idxOf x + j + Ω.length - Ω.idxOf x = j + Ω.length := by wr_omega
         rw [h2, Nat.add_mod_right, Nat.mod_eq_of_lt hjl]
       · have hsub : (Ω.idxOf x + j) % Ω.length = Ω.idxOf x + j - Ω.length := by
-          have : Ω.idxOf x + j = (Ω.idxOf x + j - Ω.length) + Ω.length := by omega
+          have : Ω.idxOf x + j = (Ω.idxOf x + j - Ω.length) + Ω.length := by wr_omega
           conv_lhs => rw [this]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
         rw [hsub]
-        have : Ω.idxOf x + j - Ω.length + Ω.length - Ω.idxOf x = j := by omega
+        have : Ω.idxOf x + j - Ω.length + Ω.length - Ω.idxOf x = j := by wr_omega
         rw [this, Nat.mod_eq_of_lt hjl]
     have hzlt : Ω.idxOf z < Ω.length := by rw [hzi]; exact Nat.mod_lt _ hpos
-    exact hnobet z hjmem ((cyclicBetween_iff_mod hxi hyi hzlt hne).mpr ⟨by omega, by omega⟩)
+    exact hnobet z hjmem ((cyclicBetween_iff_mod hxi hyi hzlt hne).mpr ⟨by wr_omega, by wr_omega⟩)
 
 /-- Membership in `GM09`'s cyclic interval `Ω.interval a b` agrees with `CyclicBetween`. -/
 public theorem sitesToCyclicPerm_mem_interval_iff {Ω : List ℕ} (hΩ : Ω.Nodup) {a b z : ℕ}
@@ -331,16 +331,16 @@ public theorem sitesToCyclicPerm_mem_interval_iff {Ω : List ℕ} (hΩ : Ω.Nodu
       have h1a : (Ω.idxOf a + (Ω.idxOf b + Ω.length - Ω.idxOf a) % Ω.length) % Ω.length =
           Ω.idxOf b := by
         rw [Nat.add_mod_mod]
-        have : Ω.idxOf a + (Ω.idxOf b + Ω.length - Ω.idxOf a) = Ω.idxOf b + Ω.length := by omega
+        have : Ω.idxOf a + (Ω.idxOf b + Ω.length - Ω.idxOf a) = Ω.idxOf b + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hbi]
       have h2a : (Ω.idxOf a + (Ω.idxOf z + Ω.length - Ω.idxOf a) % Ω.length) % Ω.length =
           Ω.idxOf z := by
         rw [Nat.add_mod_mod]
-        have : Ω.idxOf a + (Ω.idxOf z + Ω.length - Ω.idxOf a) = Ω.idxOf z + Ω.length := by omega
+        have : Ω.idxOf a + (Ω.idxOf z + Ω.length - Ω.idxOf a) = Ω.idxOf z + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hzi]
       rw [heq] at h1a
       exact hzb (h2a.symm.trans h1a)
-    omega
+    wr_omega
   · rintro ⟨hzΩ, hbet⟩
     have hzi : Ω.idxOf z < Ω.length := List.idxOf_lt_length_iff.mpr hzΩ
     have hza : z ≠ a := by rintro rfl; exact cyclicBetween_irrefl_left hbet
@@ -357,12 +357,12 @@ public theorem sitesToCyclicPerm_mem_interval_iff {Ω : List ℕ} (hΩ : Ω.Nodu
       · exact cyclicBetween_irrefl_right
       · rw [cyclicBetween_iff_mod hai hbi hzi hne] at hbet
         rw [cyclicBetween_iff_mod hai hzi hbi hzai.symm]
-        omega
+        wr_omega
     · rw [sitesToCyclicPerm_firstHitIn_iff hΩ (by rintro w (rfl | rfl | rfl) <;> assumption)
         hzΩ (by simp) hzb]
       rintro w (rfl | rfl | rfl)
       · unfold CyclicBetween at hbet ⊢
-        split_ifs at hbet ⊢ <;> omega
+        split_ifs at hbet ⊢ <;> wr_omega
       · exact cyclicBetween_irrefl_left
       · exact cyclicBetween_irrefl_right
     · rw [sitesToCyclicPerm_firstHitIn_iff hΩ (by rintro w (rfl | rfl | rfl) <;> assumption)
@@ -370,7 +370,7 @@ public theorem sitesToCyclicPerm_mem_interval_iff {Ω : List ℕ} (hΩ : Ω.Nodu
       rintro w (rfl | rfl | rfl)
       · exact cyclicBetween_irrefl_right
       · unfold CyclicBetween at hbet ⊢
-        split_ifs at hbet ⊢ <;> omega
+        split_ifs at hbet ⊢ <;> wr_omega
       · exact cyclicBetween_irrefl_left
 
 /-- `ConsecutiveIn` in our cyclic order agrees with disjointness of one of the two `GM09`
@@ -408,7 +408,7 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
   rcases hA with ⟨i, len, hlen, rfl⟩
   by_cases hlen0 : len = 0
   · subst hlen0
-    refine ⟨∅, {v | v ∈ Ω}, by intro v hv; rcases hv with ⟨j, hj, _⟩; omega,
+    refine ⟨∅, {v | v ∈ Ω}, by intro v hv; rcases hv with ⟨j, hj, _⟩; wr_omega,
       fun v hv => hB.mem_sites hv, ?_⟩
     refine ⟨empty_subset _, Subset.rfl, empty_disjoint _, empty_union _, ?_⟩
     intro a₁ ha₁; exact ha₁.elim
@@ -419,18 +419,18 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
       simp only [mem_ofPred_eq]
       constructor
       · rintro ⟨j, hj, rfl⟩
-        have hlt : (i + j) % Ω.length < Ω.length := Nat.mod_lt _ (by omega)
+        have hlt : (i + j) % Ω.length < Ω.length := Nat.mod_lt _ (by wr_omega)
         rw [List.getD_eq_getElem _ _ hlt]
         exact List.getElem_mem hlt
       · intro hv
         have hvi : Ω.idxOf v < Ω.length := List.idxOf_lt_length_iff.mpr hv
-        have hpos : 0 < Ω.length := by omega
+        have hpos : 0 < Ω.length := by wr_omega
         refine ⟨(Ω.idxOf v + Ω.length - i % Ω.length) % Ω.length, Nat.mod_lt _ hpos, ?_⟩
         have hmod : (i + (Ω.idxOf v + Ω.length - i % Ω.length) % Ω.length) % Ω.length =
             Ω.idxOf v := by
           rw [Nat.add_mod_mod, ← Nat.mod_add_mod]
           have : i % Ω.length + (Ω.idxOf v + Ω.length - i % Ω.length) = Ω.idxOf v + Ω.length := by
-            have := Nat.mod_lt i hpos; omega
+            have := Nat.mod_lt i hpos; wr_omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hvi]
         rw [hmod, List.getD_eq_getElem _ _ hvi, List.getElem_idxOf]
     refine ⟨{v | v ∈ Ω}, ∅, hall.le, ?_, ?_⟩
@@ -439,7 +439,7 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
     · refine ⟨Subset.rfl, empty_subset _, disjoint_empty _, union_empty _, ?_⟩
       intro _ _ _ _ _ b₁ hb₁; exact hb₁.elim
   -- Now `0 < len < Ω.length`: let `A' = A` and `B' = Ω \ A'`.
-  have hpos : 0 < Ω.length := by omega
+  have hpos : 0 < Ω.length := by wr_omega
   let A' := {v | ∃ j < len, Ω.getD ((i + j) % Ω.length) 0 = v}
   let B' := {v | v ∈ Ω} \ A'
   have hA'_sub : A' ⊆ {v | v ∈ Ω} := by
@@ -465,21 +465,21 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
     · rintro ⟨j, hj, rfl⟩
       have hlt : (i + j) % Ω.length < Ω.length := Nat.mod_lt _ hpos
       rw [List.getD_eq_getElem _ _ hlt, List.Nodup.idxOf_getElem hΩ _ hlt]
-      have hjl : j < Ω.length := by omega
+      have hjl : j < Ω.length := by wr_omega
       have h1 : ((i + j) % Ω.length + Ω.length - i % Ω.length) % Ω.length = j := by
         have hmod : (i + j) % Ω.length = (i % Ω.length + j) % Ω.length :=
           (Nat.mod_add_mod i Ω.length j).symm
         rw [hmod]
         by_cases hsum : i % Ω.length + j < Ω.length
         · rw [Nat.mod_eq_of_lt hsum]
-          have : i % Ω.length + j + Ω.length - i % Ω.length = j + Ω.length := by omega
+          have : i % Ω.length + j + Ω.length - i % Ω.length = j + Ω.length := by wr_omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hjl]
         · have : (i % Ω.length + j) % Ω.length = i % Ω.length + j - Ω.length := by
-            have h2 : i % Ω.length + j = (i % Ω.length + j - Ω.length) + Ω.length := by omega
+            have h2 : i % Ω.length + j = (i % Ω.length + j - Ω.length) + Ω.length := by wr_omega
             conv_lhs => rw [h2]
-            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+            rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
           rw [this]
-          have : i % Ω.length + j - Ω.length + Ω.length - i % Ω.length = j := by omega
+          have : i % Ω.length + j - Ω.length + Ω.length - i % Ω.length = j := by wr_omega
           rw [this, Nat.mod_eq_of_lt hjl]
       rw [h1]; exact hj
     · intro hlt
@@ -488,14 +488,14 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
           Ω.idxOf v := by
         rw [Nat.add_mod_mod, ← Nat.mod_add_mod]
         have : i % Ω.length + (Ω.idxOf v + Ω.length - i % Ω.length) = Ω.idxOf v + Ω.length := by
-          omega
+          wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hvi]
       rw [hmod, List.getD_eq_getElem _ _ hvi, List.getElem_idxOf]
   -- Shift by `d = Ω.length - i % Ω.length` preserves `CyclicBetween`
   let d := Ω.length - i % Ω.length
   have hshift : ∀ v ∈ Ω, (Ω.idxOf v + d) % Ω.length =
       (Ω.idxOf v + Ω.length - i % Ω.length) % Ω.length := by
-    intro v _; dsimp only [d]; congr 1; have := Nat.mod_lt i hpos; omega
+    intro v _; dsimp only [d]; congr 1; have := Nat.mod_lt i hpos; wr_omega
   have hfa₁ : (Ω.idxOf a₁ + d) % Ω.length < len := by
     rw [hshift a₁ ha₁Ω]; exact (hshift_mem a₁ ha₁Ω).mp ha₁
   have hfa₂ : (Ω.idxOf a₂ + d) % Ω.length < len := by
@@ -514,12 +514,12 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
     have h1 : (i + (Ω.idxOf a₁ + d) % Ω.length) % Ω.length = Ω.idxOf a₁ := by
       rw [hshift a₁ ha₁Ω, Nat.add_mod_mod, ← Nat.mod_add_mod]
       have : i % Ω.length + (Ω.idxOf a₁ + Ω.length - i % Ω.length) = Ω.idxOf a₁ + Ω.length := by
-        have := Nat.mod_lt i hpos; omega
+        have := Nat.mod_lt i hpos; wr_omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt ha₁i]
     have h2 : (i + (Ω.idxOf a₂ + d) % Ω.length) % Ω.length = Ω.idxOf a₂ := by
       rw [hshift a₂ ha₂Ω, Nat.add_mod_mod, ← Nat.mod_add_mod]
       have : i % Ω.length + (Ω.idxOf a₂ + Ω.length - i % Ω.length) = Ω.idxOf a₂ + Ω.length := by
-        have := Nat.mod_lt i hpos; omega
+        have := Nat.mod_lt i hpos; wr_omega
       rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt ha₂i]
     rw [heq] at h1
     exact ha12 (eq_of_idxOf_eq ha₁Ω ha₂Ω (h1.symm.trans h2))
@@ -529,13 +529,13 @@ public theorem exists_isFence_of_disjoint_segments {Ω : List ℕ} (hΩ : Ω.Nod
     rw [← cyclicBetween_add_mod ha₁i ha₂i hb₁i (d := d)] at h1'
     rw [← cyclicBetween_add_mod ha₂i ha₁i hb₂i (d := d)] at h2'
     unfold CyclicBetween at h1' h2'
-    split_ifs at h1' h2' <;> omega
+    split_ifs at h1' h2' <;> wr_omega
   · have h1' := ((sitesToCyclicPerm_mem_interval_iff hΩ ha₁Ω ha₂Ω ha12).mp h1).2
     have h2' := ((sitesToCyclicPerm_mem_interval_iff hΩ ha₂Ω ha₁Ω ha12.symm).mp h2).2
     rw [← cyclicBetween_add_mod ha₁i ha₂i hb₂i (d := d)] at h1'
     rw [← cyclicBetween_add_mod ha₂i ha₁i hb₁i (d := d)] at h2'
     unfold CyclicBetween at h1' h2'
-    split_ifs at h1' h2' <;> omega
+    split_ifs at h1' h2' <;> wr_omega
 
 /-- Every `GM09` fence `(A, B)` of `sitesToCyclicPerm Ω hΩ` is a pair of disjoint segments of `Ω`. -/
 public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set ℕ}
@@ -578,20 +578,20 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       refine ⟨(Ω.idxOf a₀ + Ω.length - r) % Ω.length, Nat.mod_lt _ hpos, ?_⟩
       have hmod : (r + (Ω.idxOf a₀ + Ω.length - r) % Ω.length) % Ω.length = Ω.idxOf a₀ := by
         rw [Nat.add_mod_mod]
-        have : r + (Ω.idxOf a₀ + Ω.length - r) = Ω.idxOf a₀ + Ω.length := by omega
+        have : r + (Ω.idxOf a₀ + Ω.length - r) = Ω.idxOf a₀ + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt ha₀i]
       simpa only [hmod, List.getElem_idxOf] using ha₀
     let k := Nat.find hex_k
     have hk_spec := Nat.find_spec hex_k
     have hk_pos : 0 < k := by
       by_contra h0
-      have hk0 : Nat.find hex_k = 0 := by omega
+      have hk0 : Nat.find hex_k = 0 := by wr_omega
       have hmemA := hk_spec.2
       simp only [hk0, Nat.add_zero, Nat.mod_eq_of_lt hr, r, List.getElem_idxOf] at hmemA
       exact Set.disjoint_left.mp hdisj hmemA hb₀
     have hprev_notA : (Ω[(r + (k - 1)) % Ω.length]'(Nat.mod_lt _ hpos)) ∉ A := by
       intro hmem
-      exact Nat.find_min hex_k (by omega : k - 1 < k) ⟨by omega, hmem⟩
+      exact Nat.find_min hex_k (by wr_omega : k - 1 < k) ⟨by wr_omega, hmem⟩
     have hprev_memB : (Ω[(r + (k - 1)) % Ω.length]'(Nat.mod_lt _ hpos)) ∈ B := by
       have hmem : Ω[(r + (k - 1)) % Ω.length]'(Nat.mod_lt _ hpos) ∈ A ∪ B := by
         rw [hunion]; exact List.getElem_mem _
@@ -600,38 +600,38 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
     have hmod_prev : ((r + k) % Ω.length + Ω.length - 1) % Ω.length =
         (r + (k - 1)) % Ω.length := by
       have h1 : (r + k) % Ω.length = (r + (k - 1) + 1) % Ω.length := by
-        congr 1; omega
+        congr 1; wr_omega
       rw [h1]
       by_cases hwrap : (r + (k - 1)) % Ω.length + 1 = Ω.length
       · have hdiv := Nat.div_add_mod (r + (k - 1)) Ω.length
         have hzero' : (r + (k - 1) + 1) % Ω.length = 0 := by
           have : r + (k - 1) + 1 = Ω.length * ((r + (k - 1)) / Ω.length + 1) := by
-            rw [Nat.mul_add, Nat.mul_one]; omega
+            rw [Nat.mul_add, Nat.mul_one]; wr_omega
           rw [this, Nat.mul_mod_right]
-        rw [hzero', Nat.zero_add, Nat.mod_eq_of_lt (by omega)]
-        omega
+        rw [hzero', Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]
+        wr_omega
       · have hlt : (r + (k - 1)) % Ω.length + 1 < Ω.length := by
-          have := Nat.mod_lt (r + (k - 1)) hpos; omega
+          have := Nat.mod_lt (r + (k - 1)) hpos; wr_omega
         have hstep : (r + (k - 1) + 1) % Ω.length = (r + (k - 1)) % Ω.length + 1 := by
-          rw [Nat.add_mod, Nat.mod_eq_of_lt (by omega : 1 < Ω.length), Nat.mod_eq_of_lt hlt]
+          rw [Nat.add_mod, Nat.mod_eq_of_lt (by wr_omega : 1 < Ω.length), Nat.mod_eq_of_lt hlt]
         rw [hstep]
         have : (r + (k - 1)) % Ω.length + 1 + Ω.length - 1 =
-            (r + (k - 1)) % Ω.length + Ω.length := by omega
+            (r + (k - 1)) % Ω.length + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_mod]
     simpa only [hmod_prev] using hprev_memB
   obtain ⟨i, hi, hiA, hprevB⟩ := hex_trans
   -- Find the smallest `t < Ω.length` with `Ω[(i + t) % Ω.length] ∈ B`.
   have hex_t : ∃ t < Ω.length, (Ω[(i + t) % Ω.length]'(Nat.mod_lt _ hpos)) ∈ B := by
-    refine ⟨Ω.length - 1, by omega, ?_⟩
+    refine ⟨Ω.length - 1, by wr_omega, ?_⟩
     have hmod : (i + (Ω.length - 1)) % Ω.length = (i + Ω.length - 1) % Ω.length := by
-      congr 1; omega
+      congr 1; wr_omega
     simpa only [hmod] using hprevB
   let t := Nat.find hex_t
   have ht_spec := Nat.find_spec hex_t
   have ht_lt : t < Ω.length := ht_spec.1
   have ht_pos : 0 < t := by
     by_contra h0
-    have ht0 : Nat.find hex_t = 0 := by omega
+    have ht0 : Nat.find hex_t = 0 := by wr_omega
     have hmemB := ht_spec.2
     simp only [ht0, Nat.add_zero, Nat.mod_eq_of_lt hi] at hmemB
     exact Set.disjoint_left.mp hdisj hiA hmemB
@@ -639,7 +639,7 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
   have hlt_A : ∀ j < t, (Ω[(i + j) % Ω.length]'(Nat.mod_lt _ hpos)) ∈ A := by
     intro j hj
     have hnotB : (Ω[(i + j) % Ω.length]'(Nat.mod_lt _ hpos)) ∉ B :=
-      fun h => Nat.find_min hex_t hj ⟨by omega, h⟩
+      fun h => Nat.find_min hex_t hj ⟨by wr_omega, h⟩
     have hmem : Ω[(i + j) % Ω.length]'(Nat.mod_lt _ hpos) ∈ A ∪ B := by
       rw [hunion]; exact List.getElem_mem _
     exact hmem.resolve_right hnotB
@@ -656,10 +656,10 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       · exact h
     have hj_last : j < Ω.length - 1 := by
       by_contra hge
-      have hjeq : j = Ω.length - 1 := by omega
+      have hjeq : j = Ω.length - 1 := by wr_omega
       subst hjeq
       have hmod : (i + (Ω.length - 1)) % Ω.length = (i + Ω.length - 1) % Ω.length := by
-        congr 1; omega
+        congr 1; wr_omega
       exact hnotB (by simpa only [hmod] using hprevB)
     -- `0 < t < j < Ω.length - 1`: `a₁ = Ω[i]`, `b₁ = Ω[(i+t)%n]`, `a₂ = Ω[(i+j)%n]`, `b₂ = Ω[(i+n-1)%n]` cross!
     let a₁ := Ω[i]'hi
@@ -672,28 +672,28 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       have h1 : (i + u) % Ω.length = if i + u < Ω.length then i + u else i + u - Ω.length := by
         split_ifs with h
         · exact Nat.mod_eq_of_lt h
-        · have : i + u = (i + u - Ω.length) + Ω.length := by omega
+        · have : i + u = (i + u - Ω.length) + Ω.length := by wr_omega
           conv_lhs => rw [this]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       have h2 : (i + v) % Ω.length = if i + v < Ω.length then i + v else i + v - Ω.length := by
         split_ifs with h
         · exact Nat.mod_eq_of_lt h
-        · have : i + v = (i + v - Ω.length) + Ω.length := by omega
+        · have : i + v = (i + v - Ω.length) + Ω.length := by wr_omega
           conv_lhs => rw [this]
-          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+          rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       rw [h1, h2] at heq
-      split_ifs at heq <;> omega
+      split_ifs at heq <;> wr_omega
     have ha12 : a₁ ≠ a₂ := by
       intro heq
       have := (List.Nodup.getElem_inj_iff hΩ).mp heq
       have h0 : i = (i + 0) % Ω.length := by simp [Nat.mod_eq_of_lt hi]
-      exact hmod_ne 0 j hpos hjlt (by omega) (h0.symm.trans this)
+      exact hmod_ne 0 j hpos hjlt (by wr_omega) (h0.symm.trans this)
     have hb12 : b₁ ≠ b₂ := by
       intro heq
       have := (List.Nodup.getElem_inj_iff hΩ).mp heq
       have hlast : (i + Ω.length - 1) % Ω.length = (i + (Ω.length - 1)) % Ω.length := by
-        congr 1; omega
-      exact hmod_ne t (Ω.length - 1) ht_lt (by omega) (by omega) (this.trans hlast)
+        congr 1; wr_omega
+      exact hmod_ne t (Ω.length - 1) ht_lt (by wr_omega) (by wr_omega) (this.trans hlast)
     have hcr : (sitesToCyclicPerm Ω hΩ).Crosses a₁ a₂ b₁ b₂ := by
       rw [(sitesToCyclicPerm Ω hΩ).crosses_iff_interval]
       left
@@ -709,21 +709,21 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       have hib₁ : Ω.idxOf b₁ = (i + t) % Ω.length := List.Nodup.idxOf_getElem hΩ _ _
       have hib₂ : Ω.idxOf b₂ = (i + (Ω.length - 1)) % Ω.length := by
         have hlast : (i + Ω.length - 1) % Ω.length = (i + (Ω.length - 1)) % Ω.length := by
-          congr 1; omega
+          congr 1; wr_omega
         dsimp only [b₂]
         rw [List.Nodup.idxOf_getElem hΩ, hlast]
       refine ⟨⟨hb₁Ω, ?_⟩, ⟨hb₂Ω, ?_⟩⟩
       · rw [hia₁, hia₂, hib₁, Nat.add_comm i 0, Nat.add_comm i j, Nat.add_comm i t,
           cyclicBetween_add_mod hpos hjlt ht_lt]
-        unfold CyclicBetween; simp only [ht_pos, hjt, show 0 < j by omega, ↓reduceIte, and_self]
+        unfold CyclicBetween; simp only [ht_pos, hjt, show 0 < j by wr_omega, ↓reduceIte, and_self]
       · rw [hia₂, hia₁, hib₂, Nat.add_comm i 0, Nat.add_comm i j, Nat.add_comm i (Ω.length - 1),
-          cyclicBetween_add_mod hjlt hpos (by omega)]
+          cyclicBetween_add_mod hjlt hpos (by wr_omega)]
         unfold CyclicBetween
-        simp only [show ¬ (j < 0) by omega, ↓reduceIte]
+        simp only [show ¬ (j < 0) by wr_omega, ↓reduceIte]
         left; exact hj_last
     exact hncr a₁ hiA a₂ hjA ha12 b₁ ht_spec.2 b₂ hprevB hb12 hcr
   -- Conclude `A` is `[i .. i + t)` and `B` is `[i + t .. i + Ω.length)`.
-  refine ⟨⟨i, t, le_of_lt ht_lt, ?_⟩, ⟨(i + t) % Ω.length, Ω.length - t, by omega, ?_⟩, hdisj⟩
+  refine ⟨⟨i, t, le_of_lt ht_lt, ?_⟩, ⟨(i + t) % Ω.length, Ω.length - t, by wr_omega, ?_⟩, hdisj⟩
   · ext v
     simp only [mem_ofPred_eq]
     constructor
@@ -734,11 +734,11 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       have hjlt : j < Ω.length := Nat.mod_lt _ hpos
       have hmod : (i + j) % Ω.length = Ω.idxOf v := by
         dsimp only [j]; rw [Nat.add_mod_mod]
-        have : i + (Ω.idxOf v + Ω.length - i) = Ω.idxOf v + Ω.length := by omega
+        have : i + (Ω.idxOf v + Ω.length - i) = Ω.idxOf v + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hvi]
       have hjt : j < t := by
         by_contra hge
-        have hmemB := hge_B j (by omega) hjlt
+        have hmemB := hge_B j (by wr_omega) hjlt
         simp only [hmod, List.getElem_idxOf] at hmemB
         exact Set.disjoint_left.mp hdisj hvA hmemB
       refine ⟨j, hjt, ?_⟩
@@ -757,17 +757,17 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
       have hjlt : j < Ω.length := Nat.mod_lt _ hpos
       have hmod : (i + j) % Ω.length = Ω.idxOf v := by
         dsimp only [j]; rw [Nat.add_mod_mod]
-        have : i + (Ω.idxOf v + Ω.length - i) = Ω.idxOf v + Ω.length := by omega
+        have : i + (Ω.idxOf v + Ω.length - i) = Ω.idxOf v + Ω.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hvi]
       have htj : t ≤ j := by
         by_contra hlt
-        have hmemA := hlt_A j (by omega)
+        have hmemA := hlt_A j (by wr_omega)
         simp only [hmod, List.getElem_idxOf] at hmemA
         exact Set.disjoint_left.mp hdisj hmemA hvB
-      refine ⟨j - t, by omega, ?_⟩
+      refine ⟨j - t, by wr_omega, ?_⟩
       have hmod' : ((i + t) % Ω.length + (j - t)) % Ω.length = Ω.idxOf v := by
         rw [Nat.mod_add_mod]
-        have : i + t + (j - t) = i + j := by omega
+        have : i + t + (j - t) = i + j := by wr_omega
         rw [this, hmod]
       rw [hmod', List.getD_eq_getElem _ _ hvi, List.getElem_idxOf]
     · rintro ⟨j, hj, rfl⟩
@@ -775,7 +775,7 @@ public theorem isSegment_of_isFence {Ω : List ℕ} (hΩ : Ω.Nodup) {A B : Set 
         rw [Nat.mod_add_mod, Nat.add_assoc]
       have hlt : (i + (t + j)) % Ω.length < Ω.length := Nat.mod_lt _ hpos
       rw [hmod, List.getD_eq_getElem _ _ hlt]
-      exact hge_B (t + j) (by omega) (by omega)
+      exact hge_B (t + j) (by wr_omega) (by wr_omega)
 
 end CyclicOrderBridge
 
@@ -827,12 +827,12 @@ public theorem Society.FourNeighbour.isKConnected_four {S : Society} (hS : S.IsV
     (Set.finite_lt_nat S.graph.n).subset (inter_subset_left.trans hG₁.vertexSet_mono)
   have hle : (S.nbrs U).ncard ≤ (G₁.vertexSet ∩ G₂.vertexSet).ncard := Set.ncard_le_ncard hnbrs hfin
   have hge4 := h4 U hUne hUsub
-  omega
+  wr_omega
 
 /-- The four-neighbour condition implies `IsKConnected 3` in `GraphMinor.GM09`. -/
 public theorem Society.FourNeighbour.isKConnected_three {S : Society} (hS : S.IsValid)
     (h4 : S.FourNeighbour) : (S.toGMSociety hS).IsKConnected 3 :=
-  fun k' hk' => h4.isKConnected_four hS k' (by omega)
+  fun k' hk' => h4.isKConnected_four hS k' (by wr_omega)
 
 /-- The four-neighbour condition implies `IsInternallyKConnected 4` in `GraphMinor.GM09`. -/
 public theorem Society.FourNeighbour.isInternallyKConnected_four {S : Society} (hS : S.IsValid)
@@ -1048,7 +1048,7 @@ private theorem ofGMWalk_edges_ok {G : Graph} (hG : G.IsValid) {H : _root_.Graph
       simpa [GraphMinor.Surface.GraphWalk.edges, GraphMinor.Surface.GraphWalk.support, hhead] using hjoin
     | succ k =>
       have hk : k < rest.edges.length := by
-        simp only [GraphMinor.Surface.GraphWalk.edges, List.length_cons] at hidx; omega
+        simp only [GraphMinor.Surface.GraphWalk.edges, List.length_cons] at hidx; wr_omega
       obtain ⟨hlt, -, hjoin⟩ := ih ⟨k, hk⟩
       exact ⟨hlt, hlt, by simpa [GraphMinor.Surface.GraphWalk.edges, GraphMinor.Surface.GraphWalk.support] using hjoin⟩
 
@@ -1234,7 +1234,7 @@ public theorem hasSophisticationLE_of_fourNeighbour_no_improper_crooked
     (hno : ∀ T : Transaction, T.IsImproperTransaction S → T.IsCrooked S.sites →
       T.paths.length ≠ u) :
     (S.toGMSociety hS).HasSophisticationLE (3 * u + 7) := by
-  refine (GraphMinor.GM09.theorem_6_1 (by omega : 2 ≤ u) (by omega : u ≠ 3)
+  refine (GraphMinor.GM09.theorem_6_1 (by wr_omega : 2 ≤ u) (by wr_omega : u ≠ 3)
     (h4.isKConnected_three hS) (h4.isInternallyKConnected_four hS) ?_).1
   intro P_set hcr hcard
   obtain ⟨T, hT, hlen, -, hcr_iff, -⟩ := gmTransaction_exists_improper hS hcr.1

@@ -57,9 +57,9 @@ lemma count_not_mem_take_eq_natIdxOf {B X : Finset ℕ} {i : ℕ}
     (((B.sort (· ≤ ·)).take i).filter (fun v => decide (v ∉ X))).length =
       natIdxOf ((B.sort (· ≤ ·))[i]'hi) ((B \ X).sort (· ≤ ·)) := by
   rw [sorted_sdiff_eq_filter]
-  set xs := B.sort (· ≤ ·)
+  wr_set xs := B.sort (· ≤ ·)
   have hnd : xs.Nodup := Finset.sort_nodup B (· ≤ ·)
-  set v := xs[i]'hi
+  wr_set v := xs[i]'hi
   have hsplit : xs = xs.take i ++ v :: xs.drop (i + 1) := by
     have h1 := (List.take_append_drop i xs).symm
     rw [List.drop_eq_getElem_cons hi] at h1
@@ -68,10 +68,10 @@ lemma count_not_mem_take_eq_natIdxOf {B X : Finset ℕ} {i : ℕ}
     intro hmem
     obtain ⟨j, hj, hvj⟩ := List.getElem_of_mem hmem
     rw [List.length_take] at hj
-    have hj_lt : j < i := by omega
+    have hj_lt : j < i := by wr_omega
     rw [List.getElem_take] at hvj
     have := (List.Nodup.getElem_inj_iff hnd).mp hvj
-    omega
+    wr_omega
   have hfilt : xs.filter (fun u => decide (u ∉ X)) =
       (xs.take i).filter (fun u => decide (u ∉ X)) ++
       v :: (xs.drop (i + 1)).filter (fun u => decide (u ∉ X)) := by
@@ -98,7 +98,7 @@ def availColorsList (ℓ : ℕ) (X : Finset ℕ) (π : LocalCol ℓ) : List ℕ 
 lemma availColorsList_eq_range_filter (ℓ : ℕ) (X : Finset ℕ) (π : LocalCol ℓ) :
     availColorsList ℓ X π =
       (List.range (ℓ + 1)).filter fun c =>
-        decide (∀ j (hj : j < min X.card (ℓ + 1)), (π ⟨j, by omega⟩).1 ≠ c) := by
+        decide (∀ j (hj : j < min X.card (ℓ + 1)), (π ⟨j, by wr_omega⟩).1 ≠ c) := by
   unfold availColorsList
   have hr : (List.finRange (ℓ + 1)).map Fin.val = List.range (ℓ + 1) := by
     apply List.ext_getElem (by simp); intro i _ _; simp
@@ -110,15 +110,15 @@ lemma availColorsList_eq_range_filter (ℓ : ℕ) (X : Finset ℕ) (π : LocalCo
     not_exists]
   constructor
   · intro h j hj hEq
-    have hlt : j < X.card := by omega
-    have h1 := h ⟨j, by omega⟩
+    have hlt : j < X.card := by wr_omega
+    have h1 := h ⟨j, by wr_omega⟩
     simp only [hlt, ↓reduceIte, Option.some.injEq] at h1
     exact h1 (Fin.ext hEq)
   · intro h i
     by_cases hi : i.1 < X.card
     · simp only [hi, ↓reduceIte, Option.some.injEq]
       intro hEq
-      exact h i.1 (by omega) (congrArg Fin.val hEq)
+      exact h i.1 (by wr_omega) (congrArg Fin.val hEq)
     · simp [hi]
 
 lemma extendLocalCol_val_eq {ℓ : ℕ} {B X : Finset ℕ} (hXB : X ⊆ B) (hB : B.card ≤ ℓ + 1)
@@ -128,7 +128,7 @@ lemma extendLocalCol_val_eq {ℓ : ℕ} {B X : Finset ℕ} (hXB : X ⊆ B) (hB :
       if hvX : v ∈ X then (π ⟨natIdxOf v (X.sort (· ≤ ·)), by
         have hlt := natIdxOf_lt ((Finset.mem_sort (r := (· ≤ ·))).mpr hvX)
         have hX : X.card ≤ ℓ + 1 := le_trans (Finset.card_le_card hXB) hB
-        rw [Finset.length_sort] at hlt; omega⟩).1
+        rw [Finset.length_sort] at hlt; wr_omega⟩).1
       else
         let bIdx := (((B.sort (· ≤ ·)).take i).filter (fun u => decide (u ∉ X))).length
         (availColorsList ℓ X π).getD bIdx 0 := by
@@ -144,13 +144,13 @@ lemma extendLocalCol_val_eq {ℓ : ℕ} {B X : Finset ℕ} (hXB : X ⊆ B) (hB :
     rw [count_not_mem_take_eq_natIdxOf hi hvX]
     unfold extendLocalCol availColorsList
     simp only [hvX, ↓reduceDIte, hvsd]
-    set avail : List (Fin (ℓ + 1)) := (List.finRange (ℓ + 1)).filter fun c =>
+    wr_set avail : List (Fin (ℓ + 1)) := (List.finRange (ℓ + 1)).filter fun c =>
       decide (c ∉ (List.finRange (ℓ + 1)).filterMap fun j => if j.1 < X.card then some (π j) else none)
-    set idx := natIdxOf v ((B \ X).sort (· ≤ ·))
+    wr_set idx := natIdxOf v ((B \ X).sort (· ≤ ·))
     by_cases hlt : idx < avail.length
     · rw [List.getD_eq_getElem avail _ hlt, List.getD_eq_getElem (avail.map Fin.val) _ (by simpa using hlt)]
       simp
-    · rw [List.getD_eq_default avail _ (by omega), List.getD_eq_default (avail.map Fin.val) _ (by simp; omega)]
+    · rw [List.getD_eq_default avail _ (by wr_omega), List.getD_eq_default (avail.map Fin.val) _ (by simp; wr_omega)]
 
 open Classical in
 /-- Sorted edge pairs of `J_eff` match the upper-triangular scan `0 ≤ i < j < lenB` of `HB`! -/
@@ -176,11 +176,11 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
     intro i j hi hj hij
     have hle := h1 i j hi hj hij
     have hne : bs[i]'hi ≠ bs[j]'hj := fun h => by
-      have := (List.Nodup.getElem_inj_iff h2).mp h; omega
-    omega
+      have := (List.Nodup.getElem_inj_iff h2).mp h; wr_omega
+    wr_omega
   have hbs_lt : ∀ {i j : ℕ} (hi : i < bs.length) (hj : j < bs.length), i < j → bs[i]'hi < bs[j]'hj :=
     fun hi hj hij => (List.pairwise_iff_getElem.mp hbs_sorted) _ _ hi hj hij
-  set rhs := (List.range bs.length).flatMap fun i =>
+  wr_set rhs := (List.range bs.length).flatMap fun i =>
         ((List.range bs.length).drop (i + 1)).filterMap fun j =>
           if hi : i < bs.length then
             if hj : j < bs.length then
@@ -200,7 +200,7 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
       have hj : j < bs.length := List.mem_range.mp hj_mem
       have hij : i < j := by
         obtain ⟨k, hk, hjk⟩ := List.getElem_of_mem hj_drop
-        rw [List.getElem_drop, List.getElem_range] at hjk; omega
+        rw [List.getElem_drop, List.getElem_range] at hjk; wr_omega
       simp only [hi, hj, ↓reduceDIte] at hopt
       split_ifs at hopt with hcond
       cases hopt
@@ -214,12 +214,12 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
       have hij : i < j := by
         by_contra hge
         rcases Nat.lt_or_eq_of_le (Nat.le_of_not_lt hge) with hji | rfl
-        · have := hbs_lt hj hi hji; omega
-        · omega
+        · have := hbs_lt hj hi hji; wr_omega
+        · wr_omega
       refine ⟨i, hi, j, ?_, ?_⟩
-      · have hlen_d : j - (i + 1) < ((List.range bs.length).drop (i + 1)).length := by simp; omega
+      · have hlen_d : j - (i + 1) < ((List.range bs.length).drop (i + 1)).length := by simp; wr_omega
         have heq : ((List.range bs.length).drop (i + 1))[j - (i + 1)]'hlen_d = j := by
-          rw [List.getElem_drop, List.getElem_range]; omega
+          rw [List.getElem_drop, List.getElem_range]; wr_omega
         have hmem_d := List.getElem_mem hlen_d
         rwa [heq] at hmem_d
       · simp only [hi, hj, ↓reduceDIte, hadj, hok, and_self, ↓reduceIte]
@@ -243,7 +243,7 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
           rw [canonEdgePair_mk] at hcanon
           have h1 := congrArg Prod.fst hcanon
           have h2 := congrArg Prod.snd hcanon
-          dsimp only at h1 h2; omega
+          dsimp only at h1 h2; wr_omega
         have huV : u ∈ HB.verts := by
           rcases Sym2.eq_iff.mp hab_s with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> assumption
         have hvV : v ∈ HB.verts := by
@@ -261,8 +261,8 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
           rw [canonEdgePair_mk] at hcanon
           have h1 := congrArg Prod.fst hcanon
           have h2 := congrArg Prod.snd hcanon
-          dsimp only at h1 h2; omega
-        exact ⟨hlt, huV, hvV, hadj_uv, Or.inl (by omega)⟩
+          dsimp only at h1 h2; wr_omega
+        exact ⟨hlt, huV, hvV, hadj_uv, Or.inl (by wr_omega)⟩
     · rintro ⟨huv, huV, hvV, hadj, hok⟩
       refine ⟨s(u, v), ?_, by rw [canonEdgePair_mk, min_eq_left (le_of_lt huv), max_eq_right (le_of_lt huv)]⟩
       by_cases ha0 : arity = 0
@@ -272,7 +272,7 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
         change HB.toSimpleGraph.Adj u v ∧ ¬ (u ∈ X ∧ v ∈ X)
         refine ⟨hadj, fun ⟨huX, hvX⟩ => ?_⟩
         rcases hok with hpos | hu' | hv'
-        · omega
+        · wr_omega
         · exact hu' huX
         · exact hv' hvX
       · simp only [J_eff, ha0, ↓reduceIte]
@@ -314,7 +314,7 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
   have hrhs_sorted : rhs.Pairwise pairLexLe :=
     hrhs_strict.imp fun h => by rcases h with h1 | ⟨h1, h2⟩; exact Or.inl h1; exact Or.inr ⟨h1, le_of_lt h2⟩
   have hrhs_nodup : rhs.Nodup :=
-    hrhs_strict.imp fun h heq => by subst heq; rcases h with h1 | ⟨_, h2⟩ <;> omega
+    hrhs_strict.imp fun h heq => by subst heq; rcases h with h1 | ⟨_, h2⟩ <;> wr_omega
   have hperm : (sortedEdgePairs J_eff).Perm rhs :=
     (List.perm_ext_iff_of_nodup (sortedEdgePairs_nodup J_eff) hrhs_nodup).mpr fun p =>
       (hlhs_mem p).trans (hrhs_mem p).symm
@@ -323,7 +323,7 @@ lemma sortedEdgePairs_eq_upperTri {HB : FinGraph} {X : Finset ℕ}
       rcases a with ⟨a1, a2⟩; rcases b with ⟨b1, b2⟩
       unfold pairLexLe at h1 h2
       rcases h1 with h1 | ⟨h1a, h1b⟩ <;> rcases h2 with h2 | ⟨h2a, h2b⟩ <;>
-        (try omega); exact Prod.ext h1a (le_antisymm h1b h2b))
+        (try wr_omega); exact Prod.ext h1a (le_antisymm h1b h2b))
     (Finset.pairwise_sort _ pairLexLe) hrhs_sorted
 
 end LocalMathHelpers
@@ -427,33 +427,33 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
   sep_words
   rcases d with ⟨ℓ, B_bag, X, π⟩
   dsimp only at hXB hBcard hB_ws h h_1 h_2 h_3 ⊢
-  set B := ℓ + 1
-  set bs := B_bag.sort (· ≤ ·)
-  set xs := X.sort (· ≤ ·)
-  set piL := localColDigits ℓ π
+  wr_set B := ℓ + 1
+  wr_set bs := B_bag.sort (· ≤ ·)
+  wr_set xs := X.sort (· ≤ ·)
+  wr_set piL := localColDigits ℓ π
   have hXcard : X.card ≤ B := le_trans (Finset.card_le_card hXB) hBcard
   have hbs_len : bs.length = B_bag.card := Finset.length_sort _
   have hxs_len : xs.length = X.card := Finset.length_sort _
   have hpi_len : piL.length = B := localColDigits_length ℓ π
   have hpB_end : 0 < B_bag.card → pBag + B_bag.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpA_end : 0 < X.card → pAdh + X.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpP_end : pPi + B ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpU_end : pUsed + B ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpAv_end : pAvail + B ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpC_end : 0 < B_bag.card → pColBag + B_bag.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpI_end : 0 < B_bag.card → pIsX + B_bag.card ≤ 2 ^ ws := fun hpos => by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pUsed) h)
   sep_apply (Assn.list_le_block (a := pAvail) h_1)
   sep_apply (Assn.list_le_block (a := pColBag) h_2)
   sep_apply (Assn.list_le_block (a := pIsX) h_3)
-  have h1 : 1 < 2 ^ ws := by omega
+  have h1 : 1 < 2 ^ ws := by wr_omega
   -- Loop 1: zero `pUsed[0..B)`
   sep_step -- i := 0
   sep_apply (show Assn.block pUsed B = Assn.list pUsed (List.replicate 0 0) * Assn.block (pUsed + 0) (B - 0) by
@@ -467,10 +467,10 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
        Assn.block pAvail B, Assn.block pColBag B_bag.card, Assn.block pIsX B_bag.card]⟩ : SInv))
     (fun k => B - k)
     from 0 with k
-  · have hk_lt : k < B := by omega
+  · have hk_lt : k < B := by wr_omega
     have hsplit : Assn.block (pUsed + k) (B - k) = Assn.block (pUsed + k) 1 * Assn.block (pUsed + (k + 1)) (B - (k + 1)) := by
-      conv_rhs => rw [show pUsed + (k + 1) = pUsed + k + 1 by omega, ← Assn.block_add]
-      congr 1; omega
+      conv_rhs => rw [show pUsed + (k + 1) = pUsed + k + 1 by wr_omega, ← Assn.block_add]
+      congr 1; wr_omega
     sep_apply hsplit
     sep_apply (block_one_pts_wl (pUsed + k))
     sep_step -- mem[pUsed + i] := 0
@@ -478,7 +478,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
         Assn.list pUsed (List.replicate (k + 1) 0) by
       rw [List.replicate_succ', Assn.list_append, List.length_replicate, Assn.list_cons, Assn.list_nil, mul_one])
     sep_step -- i := i + 1
-  · have hkB : k = B := by omega
+  · have hkB : k = B := by wr_omega
     subst hkB
     sep_apply (show Assn.block (pUsed + B) (B - B) = 1 by rw [Nat.sub_self]; exact Assn.block_zero _)
     -- Loop 2: mark used colors `pUsed[pi[j]] := 1` for `j < X.card`
@@ -501,8 +501,8 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
       from (0, 0) with st
     · rcases st with ⟨m, _⟩
       dsimp only at hinv_1 hcond_1 ⊢
-      have hm_lt : m < X.card := by omega
-      have hm_B : m < B := by omega
+      have hm_lt : m < X.card := by wr_omega
+      have hm_B : m < B := by wr_omega
       have hget_pi : piL[m]'(by rw [hpi_len]; exact hm_B) = (π ⟨m, hm_B⟩).1 := by
         simp [piL, localColDigits]
       have hc_lt : piL[m]'(by rw [hpi_len]; exact hm_B) < B := by
@@ -517,13 +517,13 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
         simp only [usedAt, List.getElem_map, List.getElem_range]
         by_cases heq : piL[m]'(by rw [hpi_len]; exact hm_B) = i
         · have hex : ∃ j, j < m + 1 ∧ ∃ (hj : j < B), (π ⟨j, hj⟩).1 = i :=
-            ⟨m, by omega, hm_B, by rw [← hget_pi, heq]⟩
+            ⟨m, by wr_omega, hm_B, by rw [← hget_pi, heq]⟩
           simp only [heq, hex, ↓reduceIte]
         · simp only [heq, ↓reduceIte]
           have hiff : (∃ j, j < m ∧ ∃ (hj : j < B), (π ⟨j, hj⟩).1 = i) ↔
               (∃ j, j < m + 1 ∧ ∃ (hj : j < B), (π ⟨j, hj⟩).1 = i) := by
             constructor
-            · rintro ⟨j, hj, hjB, hjeq⟩; exact ⟨j, by omega, hjB, hjeq⟩
+            · rintro ⟨j, hj, hjB, hjeq⟩; exact ⟨j, by wr_omega, hjB, hjeq⟩
             · rintro ⟨j, hj, hjB, hjeq⟩
               rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjm | rfl
               · exact ⟨j, hjm, hjB, hjeq⟩
@@ -534,11 +534,11 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
       sep_step -- j := j + 1
     · rcases st with ⟨m, _⟩
       dsimp only at hinv_1 hcond_1 ⊢
-      have hm_eq : m = X.card := by omega
+      have hm_eq : m = X.card := by wr_omega
       subst hm_eq
       -- Loop 3: collect available colors `availAt c = (List.range c).filter (unused)`
       let availAt : ℕ → List ℕ := fun t =>
-        (List.range t).filter fun c => decide (∀ j (hj : j < X.card), (π ⟨j, by omega⟩).1 ≠ c)
+        (List.range t).filter fun c => decide (∀ j (hj : j < X.card), (π ⟨j, by wr_omega⟩).1 ≠ c)
       have hav_len_le : ∀ t ≤ B, (availAt t).length ≤ t := fun t _ =>
         le_trans (List.length_filter_le _ _) (by simp)
       have hav_B : availAt B = availColorsList ℓ X π := by
@@ -564,7 +564,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
         from (0, 0) with st3
       · rcases st3 with ⟨t, _⟩
         dsimp only at hinv_2 hcond_2 ⊢
-        have ht_lt : t < B := by omega
+        have ht_lt : t < B := by wr_omega
         have hav_le : (availAt t).length ≤ t := hav_len_le t hinv_2
         have hulen : (usedAt X.card).length = B := by simp [usedAt]
         have hu_get : (usedAt X.card)[t]'(by rw [hulen]; exact ht_lt) =
@@ -572,12 +572,12 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
           simp [usedAt]
         sep_step -- u := mem[pUsed + c]
         sep_step -- if u == 0
-        · have hall : ∀ j (hj : j < X.card), (π ⟨j, by omega⟩).1 ≠ t := by
+        · have hall : ∀ j (hj : j < X.card), (π ⟨j, by wr_omega⟩).1 ≠ t := by
             intro j hj hEq
             have h1 : (usedAt X.card)[t]'(by rw [hulen]; exact ht_lt) = 1 := by
-              rw [hu_get]; exact ite_eq_left_iff.mpr (fun h => absurd ⟨j, hj, by omega, hEq⟩ h)
-            omega
-          have hd : decide (∀ j (hj : j < X.card), (π ⟨j, by omega⟩).1 ≠ t) = true := decide_eq_true hall
+              rw [hu_get]; exact ite_eq_left_iff.mpr (fun h => absurd ⟨j, hj, by wr_omega, hEq⟩ h)
+            wr_omega
+          have hd : decide (∀ j (hj : j < X.card), (π ⟨j, by wr_omega⟩).1 ≠ t) = true := decide_eq_true hall
           have hav_succ : availAt (t + 1) = availAt t ++ [t] := by
             simp only [availAt, List.range_succ, List.filter_append, List.filter_cons,
               List.filter_nil, hd, ↓reduceIte]
@@ -585,7 +585,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
               Assn.block (pAvail + (availAt t).length) 1 *
               Assn.block (pAvail + (availAt t).length + 1) (B - ((availAt t).length + 1)) := by
             conv_rhs => rw [← Assn.block_add]
-            congr 1; omega
+            congr 1; wr_omega
           sep_apply hsplit
           sep_apply (block_one_pts_wl (pAvail + (availAt t).length))
           sep_step; sep_step; sep_step -- seq_assoc, mem[pAvail + na] := c, na := na + 1
@@ -599,12 +599,12 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
               Assn.block (pAvail + (availAt (t + 1)).length) (B - (availAt (t + 1)).length) by
             rw [hav_succ]; simp [Nat.add_assoc])
           sep_step -- c := c + 1
-        · have hnotall : ¬ ∀ j (hj : j < X.card), (π ⟨j, by omega⟩).1 ≠ t := by
+        · have hnotall : ¬ ∀ j (hj : j < X.card), (π ⟨j, by wr_omega⟩).1 ≠ t := by
             intro hall
             have h0 : (usedAt X.card)[t]'(by rw [hulen]; exact ht_lt) = 0 := by
               rw [hu_get, ite_eq_right_iff.mpr (by rintro ⟨j, hj, _, hEq⟩; exact absurd hEq (hall j hj))]
-            omega
-          have hd : decide (∀ j (hj : j < X.card), (π ⟨j, by omega⟩).1 ≠ t) = false := decide_eq_false hnotall
+            wr_omega
+          have hd : decide (∀ j (hj : j < X.card), (π ⟨j, by wr_omega⟩).1 ≠ t) = false := decide_eq_false hnotall
           have hav_succ : availAt (t + 1) = availAt t := by
             simp [availAt, List.range_succ, hd]
           sep_step -- skip
@@ -614,7 +614,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
           sep_step -- c := c + 1
       · rcases st3 with ⟨t, uVal⟩
         dsimp only at hinv_2 hcond_2 ⊢
-        have ht_eq : t = B := by omega
+        have ht_eq : t = B := by wr_omega
         subst ht_eq
         -- Loop 4: fill `pColBag[0..lenB)` and `pIsX[0..lenB)`
         let colPre : ℕ → List ℕ := fun k => (bs.take k).map fun v => (extendLocalCol ℓ B_bag X π v).1
@@ -630,7 +630,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
             120 * ((ℓ : ℤ) + 1) * ((ℓ : ℤ) + 1) + 180 * ((ℓ : ℤ) + 1) + 80 := by
           have h1' : (X.card : ℤ) ≤ (ℓ : ℤ) + 1 := by exact_mod_cast hXcard
           have h2' : (B_bag.card : ℤ) ≤ (ℓ : ℤ) + 1 := by exact_mod_cast hBcard
-          nlinarith
+          wr_nlinarith
         sep_while (fun st4 : ℕ × ℕ × ℕ × ℕ =>
           let k := st4.1
           (⟨[pBag, B_bag.card, pAdh, X.card, pPi, B, pUsed, pAvail, pColBag, pIsX,
@@ -646,24 +646,24 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
           from (0, uVal, 0, 0) with st4
         · rcases st4 with ⟨k, _, _, _⟩
           dsimp only at hinv_3 hcond_3 ⊢
-          have hk_lt : k < B_bag.card := by omega
+          have hk_lt : k < B_bag.card := by wr_omega
           have hk_bs : k < bs.length := by rw [hbs_len]; exact hk_lt
           have hstep_z : ((45 * (X.card : ℤ) + 120) * ((B_bag.card : ℤ) - (k : ℤ))) -
               ((45 * (X.card : ℤ) + 120) * ((B_bag.card : ℤ) - ((k + 1 : ℕ) : ℤ))) =
               45 * (X.card : ℤ) + 120 := by push_cast; ring
-          set v := bs[k]'hk_bs
+          wr_set v := bs[k]'hk_bs
           have hbc_le : bornCnt k ≤ k := le_trans (List.length_filter_le _ _) (by simp)
           have htake_succ : bs.take (k + 1) = bs.take k ++ [v] := List.take_succ_eq_append_getElem hk_bs
-          have hcol_len : (colPre k).length = k := by simp [colPre, hbs_len]; omega
-          have hisX_len : (isXPre k).length = k := by simp [isXPre, hbs_len]; omega
+          have hcol_len : (colPre k).length = k := by simp [colPre, hbs_len]; wr_omega
+          have hisX_len : (isXPre k).length = k := by simp [isXPre, hbs_len]; wr_omega
           have hsplitC : Assn.block (pColBag + k) (B_bag.card - k) =
               Assn.block (pColBag + k) 1 * Assn.block (pColBag + (k + 1)) (B_bag.card - (k + 1)) := by
-            conv_rhs => rw [show pColBag + (k + 1) = pColBag + k + 1 by omega, ← Assn.block_add]
-            congr 1; omega
+            conv_rhs => rw [show pColBag + (k + 1) = pColBag + k + 1 by wr_omega, ← Assn.block_add]
+            congr 1; wr_omega
           have hsplitI : Assn.block (pIsX + k) (B_bag.card - k) =
               Assn.block (pIsX + k) 1 * Assn.block (pIsX + (k + 1)) (B_bag.card - (k + 1)) := by
-            conv_rhs => rw [show pIsX + (k + 1) = pIsX + k + 1 by omega, ← Assn.block_add]
-            congr 1; omega
+            conv_rhs => rw [show pIsX + (k + 1) = pIsX + k + 1 by wr_omega, ← Assn.block_add]
+            congr 1; wr_omega
           sep_apply hsplitC; sep_apply (block_one_pts_wl (pColBag + k))
           sep_apply hsplitI; sep_apply (block_one_pts_wl (pIsX + k))
           sep_step -- v := mem[pBag + i]
@@ -675,12 +675,12 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
               have hnot' : v ∉ xs := fun h => hnot (hmem_iff.mp h)
               rw [hpos] at hcond_4
               simp only [hnot', ↓reduceIte] at hcond_4
-              omega
+              wr_omega
             have hvxs : v ∈ xs := hmem_iff.mpr hvX
             have hpos_eq : pos = natIdxOf v xs := by rw [hpos]; simp [hvxs]
             have hidx_lt : natIdxOf v xs < X.card := by
               rw [← hxs_len]; exact natIdxOf_lt hvxs
-            have hval_eq : piL[pos]'(by rw [hpi_len]; omega) =
+            have hval_eq : piL[pos]'(by rw [hpi_len]; wr_omega) =
                 (extendLocalCol ℓ B_bag X π v).1 := by
               have hex := extendLocalCol_val_eq hXB hBcard π hk_bs
               have hvX' : (B_bag.sort (· ≤ ·))[k]'hk_bs ∈ X := hvX
@@ -692,7 +692,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
             have hbc_next : bornCnt (k + 1) = bornCnt k := by
               simp [bornCnt, htake_succ, List.filter_append, hvX]
             sep_step; sep_step; sep_step; sep_step; sep_step -- seq_assoc, mem[pIsX + i] := 1, seq_assoc, u := mem[pPi + pos], mem[pColBag + i] := u
-            sep_apply (show Assn.list pColBag (colPre k) * ((pColBag + k) ↦ piL[pos]'(by rw [hpi_len]; omega)) =
+            sep_apply (show Assn.list pColBag (colPre k) * ((pColBag + k) ↦ piL[pos]'(by rw [hpi_len]; wr_omega)) =
                 Assn.list pColBag (colPre (k + 1)) by
               rw [hval_eq]; simp only [colPre, htake_succ, List.map_append, List.map_singleton]
               rw [Assn.list_append, hcol_len, Assn.list_cons, Assn.list_nil, mul_one])
@@ -707,7 +707,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
               have hlt := natIdxOf_lt hvxs
               rw [hpos] at hcond_4
               simp only [hvxs, ↓reduceIte] at hcond_4
-              omega
+              wr_omega
             have hbc_next : bornCnt (k + 1) = bornCnt k + 1 := by
               simp [bornCnt, htake_succ, List.filter_append, hvX]
             sep_step; sep_step; sep_step; sep_step -- seq_assoc, mem[pIsX + i] := 0, seq_assoc, if bornIdx < na
@@ -734,7 +734,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
                 simp only [hvX', ↓reduceDIte] at hex
                 change (extendLocalCol ℓ B_bag X π v).1 = _ at hex
                 rw [hex, ← hav_B]
-                exact (List.getD_eq_default (availAt B) 0 (by omega)).symm
+                exact (List.getD_eq_default (availAt B) 0 (by wr_omega)).symm
               sep_step -- mem[pColBag + i] := 0
               sep_step -- bornIdx := bornIdx + 1
               sep_apply (show Assn.list pColBag (colPre k) * ((pColBag + k) ↦ 0) =
@@ -748,7 +748,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
               sep_step -- i := i + 1
         · rcases st4 with ⟨k, _, _, _⟩
           dsimp only at hinv_3 hcond_3 ⊢
-          have hk_eq : k = B_bag.card := by omega
+          have hk_eq : k = B_bag.card := by wr_omega
           subst hk_eq
           sep_apply (show Assn.block (pColBag + B_bag.card) (B_bag.card - B_bag.card) = 1 by
             rw [Nat.sub_self]; exact Assn.block_zero _)
@@ -759,7 +759,7 @@ theorem witExtendCol_meets {ws : ℕ} {prog : Program} {f idxP : ℕ}
           sep_apply (Assn.list_le_block (a := pAvail) (l := availAt B) rfl)
           sep_apply (show Assn.block pAvail (availAt B).length *
               Assn.block (pAvail + (availAt B).length) (B - (availAt B).length) = Assn.block pAvail B by
-            rw [← Assn.block_add]; congr 1; have := hav_len_le B le_rfl; omega)
+            rw [← Assn.block_add]; congr 1; have := hav_len_le B le_rfl; wr_omega)
           sep_apply (show Assn.list pColBag (colPre B_bag.card) =
               Assn.list pColBag (bs.map fun v => (extendLocalCol ℓ B_bag X π v).1) by
             simp only [colPre, ← hbs_len, List.take_length])

@@ -89,25 +89,25 @@ private lemma lhRunOut_cyl_zone_le_block {hpCyl pCyl vCyl : ℕ} {cyl' : List �
             Assn.block pCyl cyl'.length *
             Assn.block (pCyl + cyl'.length) (vCyl - (pCyl + cyl'.length)) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
-          rw [show pCyl - hpCyl = 2 + (pCyl - (hpCyl + 2)) by omega]
+          rw [show pCyl - hpCyl = 2 + (pCyl - (hpCyl + 2)) by wr_omega]
           exact lhRunOut_block_add hpCyl 2 (pCyl - (hpCyl + 2))) le_rfl) le_rfl
     _ ≤ Assn.block hpCyl (pCyl - hpCyl + cyl'.length) *
             Assn.block (pCyl + cyl'.length) (vCyl - (pCyl + cyl'.length)) :=
         Assn.mul_le_mul_of_le (by
-          have ha : hpCyl + (pCyl - hpCyl) = pCyl := by omega
+          have ha : hpCyl + (pCyl - hpCyl) = pCyl := by wr_omega
           simpa only [ha] using lhRunOut_block_add hpCyl (pCyl - hpCyl) cyl'.length) le_rfl
     _ ≤ Assn.block hpCyl (pCyl - hpCyl + cyl'.length + (vCyl - (pCyl + cyl'.length))) := by
-          have ha : hpCyl + (pCyl - hpCyl + cyl'.length) = pCyl + cyl'.length := by omega
+          have ha : hpCyl + (pCyl - hpCyl + cyl'.length) = pCyl + cyl'.length := by wr_omega
           simpa only [ha] using
             lhRunOut_block_add hpCyl (pCyl - hpCyl + cyl'.length) (vCyl - (pCyl + cyl'.length))
-    _ = Assn.block hpCyl (vCyl - hpCyl) := by congr 1; omega
+    _ = Assn.block hpCyl (vCyl - hpCyl) := by congr 1; wr_omega
 
 private lemma lhRunOut_list_free_le_block {p cap : ℕ} {xs : List ℕ} (hle : xs.length ≤ cap) :
     Assn.list p xs * Assn.free (p + xs.length) (cap - xs.length) ≤ Assn.block p cap := by
   calc _ ≤ Assn.block p xs.length * Assn.block (p + xs.length) (cap - xs.length) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (lhRunOut_free_le_block _ _)
     _ ≤ Assn.block p (xs.length + (cap - xs.length)) := lhRunOut_block_add p _ _
-    _ = Assn.block p cap := by congr 1; omega
+    _ = Assn.block p cap := by congr 1; wr_omega
 
 private lemma lhRunOut_mk_auxFits (idx : Lemma107Idx) (st : LetterHandleStripOut) (w pAuxDesc : ℕ)
     (hW : pAuxDesc + 7 + idx.S.graph.n + idx.S.graph.m + 3 * idx.n +
@@ -121,25 +121,25 @@ private lemma lhRunOut_mk_auxFits (idx : Lemma107Idx) (st : LetterHandleStripOut
       pAuxDesc + 7 + idx.S.graph.n + idx.S.graph.m + idx.n + idx.n⟩ :
       LhRunOutAuxPtrs).Fits idx st w := by
   dsimp only [LhRunOutAuxPtrs.Fits]
-  refine ⟨by omega, ?_, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, ?_, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   show pAuxDesc + 7 + idx.S.graph.n + idx.S.graph.m + idx.n + idx.n + idx.n +
     (lhOutD idx st).opening.length < 2 ^ w
-  omega
+  wr_omega
 
 private lemma lhRunOut_120_cyl (nIdx cylLen sphLen : ℕ) :
     120 * lhRunChildCylSpace nIdx cylLen sphLen nIdx + 150 * sphLen ≤
       lhRunChildCylCost nIdx cylLen sphLen nIdx := by
   unfold lhRunChildCylSpace lhRunChildCylCost
   have hK : sphLen ≤ (nIdx + 1) * (cylLen + sphLen + nIdx + 1) := by
-    calc sphLen ≤ 1 * (cylLen + sphLen + nIdx + 1) := by omega
+    calc sphLen ≤ 1 * (cylLen + sphLen + nIdx + 1) := by wr_omega
       _ ≤ (nIdx + 1) * (cylLen + sphLen + nIdx + 1) :=
-          Nat.mul_le_mul_right _ (by omega)
+          Nat.mul_le_mul_right _ (by wr_omega)
   have h1 : 120 * (400 * (nIdx + 1) * (cylLen + sphLen + nIdx + 1)) =
       48000 * ((nIdx + 1) * (cylLen + sphLen + nIdx + 1)) := by ring
   have h2 : 60000 * (nIdx + 1) * (cylLen + sphLen + nIdx + 1) =
       60000 * ((nIdx + 1) * (cylLen + sphLen + nIdx + 1)) := by ring
   rw [h1, h2]
-  omega
+  wr_omega
 
 private lemma lhRunOut_cost_bound (nIdx : ℕ)
     {cylLen sphLen n m hLen zlLen bLen vhLen ehLen cyl'Len cylSpace cylCost : ℕ}
@@ -152,7 +152,7 @@ private lemma lhRunOut_cost_bound (nIdx : ℕ)
       lbEmitEncParts5Cost zlLen bLen vhLen ehLen cyl'Len + 500 ≤
     3 * cylCost + 1000 * hLen + 3000 * cylLen + 1000 * nIdx + 5000 := by
   unfold lhRunOutPart1Cost lhRunOutPart2Cost lbFillHostHoleCost lbEmitEncParts5Cost
-  omega
+  wr_omega
 
 private lemma lhRunOut_collapse_work (idx : Lemma107Idx) (st : LetterHandleStripOut)
     {hp bCap pCyl vCyl : ℕ} {Vh Eh Benc cyl' : List ℕ}
@@ -217,7 +217,7 @@ private lemma lhRunOut_collapse_work (idx : Lemma107Idx) (st : LetterHandleStrip
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
             have : pPortsMask = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length) := by
-              dsimp only [pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+              dsimp only [pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
             rw [this]; exact lhRunOut_block_add pAuxDesc _ _) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl
     _ ≤ Assn.block pAuxDesc (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n) *
             Assn.block pEh G.m * Assn.block pLens 2 *
@@ -225,41 +225,41 @@ private lemma lhRunOut_collapse_work (idx : Lemma107Idx) (st : LetterHandleStrip
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le (by
             have : pVh = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m)) := by
-              dsimp only [pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+              dsimp only [pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
             rw [this]; exact lhRunOut_block_add pAuxDesc _ _) le_rfl) le_rfl) le_rfl) le_rfl
     _ ≤ Assn.block pAuxDesc (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m) *
             Assn.block pLens 2 * Assn.block pBOut bCap * Assn.block hpCyl (vCyl - hpCyl) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
           have : pEh = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n) := by
-            dsimp only [pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
           rw [this]; exact lhRunOut_block_add pAuxDesc _ _) le_rfl) le_rfl) le_rfl
     _ ≤ Assn.block pAuxDesc (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m + 2) *
             Assn.block pBOut bCap * Assn.block hpCyl (vCyl - hpCyl) :=
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (by
           have : pLens = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m) := by
-            dsimp only [pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
           rw [this]; exact lhRunOut_block_add pAuxDesc _ _) le_rfl) le_rfl
     _ ≤ Assn.block pAuxDesc (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m + 2 + bCap) *
             Assn.block hpCyl (vCyl - hpCyl) :=
         Assn.mul_le_mul_of_le (by
           have : pBOut = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m + 2) := by
-            dsimp only [pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
           rw [this]; exact lhRunOut_block_add pAuxDesc _ _) le_rfl
     _ ≤ Assn.block pAuxDesc (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m + 2 + bCap + (vCyl - hpCyl)) := by
         have : hpCyl = pAuxDesc + (7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length + (6 * G.n + 5 * G.m) + G.n + G.m + 2 + bCap) := by
-          dsimp only [hpCyl, pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+          dsimp only [hpCyl, pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
         rw [this]; exact lhRunOut_block_add pAuxDesc _ _
     _ = Assn.block (hp + 2) (vCyl - (hp + 2)) := by
         have hvge : hpCyl ≤ vCyl := by
           dsimp only [hpCyl, pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut,
             pEout, pVout, pAuxDesc, G]
-          omega
+          wr_omega
         have hhp2 : hp + 2 = pAuxDesc := rfl
         rw [← hhp2]
         congr 1
         dsimp only [hpCyl, pBOut, pLens, pEh, pVh, pPortsMask, pOpen, pSel, pJoin, pCut,
           pEout, pVout, pAuxDesc, G] at hvge ⊢
-        omega
+        wr_omega
 
 private lemma lhRunOut_crop_desc_fit {idx : Lemma107Idx} {pt : LhRunCropPtrs} {w : ℕ}
     (h : pt.Fits idx w) : pt.pDesc + 52 < 2 ^ w := h.1
@@ -345,21 +345,21 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
     Meets w p fn ((lhRunOutExactSpec w).withCost fun x _ => lhRunOutExactCost x.1 x.2.1) := by
   sep_enter ⟨idx, st, ptIn, ptCrop, pr0, pr1, ptSp, ptHost, rem⟩ with
     hpre hℓ hst hchok hfIn hfCrop hfr0 hfr1 hfSp hfHost hhpW
-  set G := idx.S.graph
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
-  set hs := letterHandleHostDet cr rc rfA rfR sp
-  set out := lhOutD idx st
-  set sphLen := (lpSphereWords (lhSphRec (idx := idx) sp out.opening)).length
-  set cylSpace := lhRunChildCylSpace idx.n idx.cylEnc.length sphLen idx.n
-  set cylCost := lhRunChildCylCost idx.n idx.cylEnc.length sphLen idx.n
-  set Vh := ascCompactList G.n out.holeVMask
-  set Eh := ascCompactList G.m out.holeEMask
-  set B := letterFillHostDet hs.H hs.holeIdx.1 Vh Eh
-  set ans := (letterHandleDet idx st).answerWords
+  wr_set G := idx.S.graph
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
+  wr_set hs := letterHandleHostDet cr rc rfA rfR sp
+  wr_set out := lhOutD idx st
+  wr_set sphLen := (lpSphereWords (lhSphRec (idx := idx) sp out.opening)).length
+  wr_set cylSpace := lhRunChildCylSpace idx.n idx.cylEnc.length sphLen idx.n
+  wr_set cylCost := lhRunChildCylCost idx.n idx.cylEnc.length sphLen idx.n
+  wr_set Vh := ascCompactList G.n out.holeVMask
+  wr_set Eh := ascCompactList G.m out.holeEMask
+  wr_set B := letterFillHostDet hs.H hs.holeIdx.1 Vh Eh
+  wr_set ans := (letterHandleDet idx st).answerWords
   have hF : LhRunOutFacts idx st := lhRunOut_facts idx st hℓ hpre hst
   have hSpaceDef : lhRunOutExactSpace idx st =
       2 * cylSpace + 2 * hs.H.encode.length + 30 * idx.cylEnc.length + 10 * idx.n + 100 := rfl
@@ -376,36 +376,36 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
   have hEhLe : Eh.length ≤ G.m := lhRunOut_ascCompact_len_le G.m out.holeEMask
   have hBLe : B.encode.length ≤ hs.H.encode.length + Vh.length + Eh.length :=
     lhRunOut_fillHost_len_le hs.H hs.holeIdx Vh Eh
-  have hw10 : 10 < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- Contiguous addresses from `hp`.
-  set pAuxDescV := hp + 2
-  set pVoutV := pAuxDescV + 7
-  set pEoutV := pVoutV + G.n
-  set pCutV := pEoutV + G.m
-  set pJoinV := pCutV + idx.n
-  set pSelV := pJoinV + idx.n
-  set pOpenV := pSelV + idx.n
-  set opLenV := out.opening.length
-  set pPortsMaskV := pOpenV + opLenV
-  set pTopNodeV := pPortsMaskV + 2 * G.n + 3 * G.m
-  set pVhV := pPortsMaskV + 6 * G.n + 5 * G.m
-  set pEhV := pVhV + G.n
-  set pLensV := pEhV + G.m
-  set pBOutV := pLensV + 2
-  set bCap := hs.H.encode.length + Vh.length + Eh.length
-  set hpCylV := pBOutV + bCap
-  set prepSz := 11 + 8 * G.n + 7 * G.m + 3 * idx.n + opLenV + bCap
+  wr_set pAuxDescV := hp + 2
+  wr_set pVoutV := pAuxDescV + 7
+  wr_set pEoutV := pVoutV + G.n
+  wr_set pCutV := pEoutV + G.m
+  wr_set pJoinV := pCutV + idx.n
+  wr_set pSelV := pJoinV + idx.n
+  wr_set pOpenV := pSelV + idx.n
+  wr_set opLenV := out.opening.length
+  wr_set pPortsMaskV := pOpenV + opLenV
+  wr_set pTopNodeV := pPortsMaskV + 2 * G.n + 3 * G.m
+  wr_set pVhV := pPortsMaskV + 6 * G.n + 5 * G.m
+  wr_set pEhV := pVhV + G.n
+  wr_set pLensV := pEhV + G.m
+  wr_set pBOutV := pLensV + 2
+  wr_set bCap := hs.H.encode.length + Vh.length + Eh.length
+  wr_set hpCylV := pBOutV + bCap
+  wr_set prepSz := 11 + 8 * G.n + 7 * G.m + 3 * idx.n + opLenV + bCap
   have hhpCylEq : hpCylV = hp + prepSz := by
     dsimp only [hpCylV, pBOutV, pLensV, pEhV, pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV,
       pEoutV, pVoutV, pAuxDescV, prepSz]
-    omega
+    wr_omega
   have hprepLe : prepSz ≤ 11 + 18 * idx.cylEnc.length + 3 * idx.n + hs.H.encode.length := by
-    dsimp only [prepSz, bCap, opLenV]; omega
+    dsimp only [prepSz, bCap, opLenV]; wr_omega
   -- Remaining budget after `hpCylV + cylSpace` covers `ans.length + rem`.
-  set tailSpace := 2 * cylSpace + 2 * hs.H.encode.length + 30 * idx.cylEnc.length + 10 * idx.n +
+  wr_set tailSpace := 2 * cylSpace + 2 * hs.H.encode.length + 30 * idx.cylEnc.length + 10 * idx.n +
     100 - prepSz - cylSpace
   have hSplitAll :
       Assn.free hp (2 * cylSpace + 2 * hs.H.encode.length + 30 * idx.cylEnc.length + 10 * idx.n +
@@ -424,44 +424,44 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
         2 + (7 + (G.n + (G.m + (3 * idx.n + ((opLenV + 2 * G.n + 3 * G.m) +
           ((5 * G.n + 3 * G.m + 2) + (B.encode.length + ((bCap - B.encode.length) +
           (cylSpace + (tailSpace + rem)))))))))) := by
-      dsimp only [tailSpace, prepSz, bCap, opLenV]; omega
+      dsimp only [tailSpace, prepSz, bCap, opLenV]; wr_omega
     rw [hsum]
     repeat rw [lhRunOut_free_add]
     have ha1 : hp + 2 = pAuxDescV := rfl
     have ha2 : pAuxDescV + 7 = pVoutV := rfl
     have ha3 : pVoutV + G.n = pEoutV := rfl
     have ha4 : pEoutV + G.m = pCutV := rfl
-    have ha5 : pCutV + 3 * idx.n = pOpenV := by dsimp only [pOpenV, pSelV, pJoinV]; omega
+    have ha5 : pCutV + 3 * idx.n = pOpenV := by dsimp only [pOpenV, pSelV, pJoinV]; wr_omega
     have ha6 : pOpenV + (opLenV + 2 * G.n + 3 * G.m) = pTopNodeV := by
-      dsimp only [pTopNodeV, pPortsMaskV]; omega
+      dsimp only [pTopNodeV, pPortsMaskV]; wr_omega
     have ha7 : pTopNodeV + (5 * G.n + 3 * G.m + 2) = pBOutV := by
-      dsimp only [pBOutV, pLensV, pEhV, pVhV, pTopNodeV]; omega
+      dsimp only [pBOutV, pLensV, pEhV, pVhV, pTopNodeV]; wr_omega
     have ha8 : pBOutV + B.encode.length + (bCap - B.encode.length) = hpCylV := by
-      dsimp only [hpCylV]; omega
+      dsimp only [hpCylV]; wr_omega
     simp only [mul_assoc, ← Nat.add_assoc, ha1, ha2, ha3, ha4, ha5, ha6, ha7, ha8]
   sep_apply hSplitAll
   -- Step 1: `pAuxDesc := hp + 2`, then call `lhRunOutPart1`.
   sep_step
   have hp1W : pAuxDescV + 7 + G.n + G.m + 3 * idx.n + out.opening.length + 2 * G.n + 3 * G.m < 2 ^ w := by
-    dsimp only [pAuxDescV]; omega
+    dsimp only [pAuxDescV]; wr_omega
   sep_apply (show Assn.free pOpenV (opLenV + 2 * G.n + 3 * G.m) =
       Assn.free (pAuxDescV + 7 + G.n + G.m + 3 * idx.n) (out.opening.length + 2 * G.n + 3 * G.m) by
-    dsimp only [pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, opLenV]; congr 1; omega)
+    dsimp only [pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, opLenV]; congr 1; wr_omega)
   sep_step from (idx, st, ptIn, ptCrop, pr0, pr1, ptSp)
   -- Step 2: call `lhRunOutPart2`.
   have hp2W : pAuxDescV + 7 + G.n + G.m + 3 * idx.n + out.opening.length + 2 * G.n + 3 * G.m +
       5 * G.n + 3 * G.m + 2 < 2 ^ w := by
-    dsimp only [pAuxDescV]; omega
+    dsimp only [pAuxDescV]; wr_omega
   sep_apply (show Assn.free pTopNodeV (5 * G.n + 3 * G.m + 2) =
       Assn.free (pAuxDescV + 7 + G.n + G.m + 3 * idx.n + out.opening.length + 2 * G.n + 3 * G.m)
         (5 * G.n + 3 * G.m + 2) by
     dsimp only [pTopNodeV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, opLenV]
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (idx, st, ptIn, ptCrop, pr0, ptSp)
   have hpBOutEq : pBOut = pBOutV := by
     dsimp only [pBOutV, pLensV, pEhV, pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV,
       pVoutV, opLenV]
-    omega
+    wr_omega
   subst hpBOutEq
   -- Step 3: read descriptor fields (`n, m, lenZl, pZl, hLen, holeIdx, pHEnc, lenVh, lenEh`).
   have hCrDesc := lhRunOut_crop_desc_fit hfCrop
@@ -483,8 +483,8 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
   obtain rfl : pHEnc = ptHost.pHEnc := by assumption
   clear hn hm hlenZl hpZl hhLen hholeIdx hpHEnc hdlCr hdlR0 hdlH
   iterate 5 sep_step
-  have hpEhEq : pEh = pEhV := by dsimp only [pBOutV, pLensV, pEhV]; omega
-  have hpVhEq : pVh = pVhV := by dsimp only [pEhV, pVhV]; omega
+  have hpEhEq : pEh = pEhV := by dsimp only [pBOutV, pLensV, pEhV]; wr_omega
+  have hpVhEq : pVh = pVhV := by dsimp only [pEhV, pVhV]; wr_omega
   subst hpEhEq hpVhEq
   obtain rfl : lenVh = Vh.length := by assumption
   obtain rfl : lenEh = Eh.length := by
@@ -494,7 +494,7 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
           idx.S.graph.n + idx.S.graph.m) = 1 := by
       dsimp only [pBOutV, pLensV, pEhV, pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV,
         pEoutV, pVoutV, pAuxDescV, opLenV]
-      omega
+      wr_omega
     rw [hlenEh]
     simp only [hidx]
     rfl
@@ -502,29 +502,29 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
   -- Step 4: `"lb.fillHostHole"`.
   have hpBOutW : pBOutV + B.encode.length < 2 ^ w := by
     dsimp only [pBOutV, pLensV, pEhV, pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV,
-      pVoutV, pAuxDescV, opLenV] at *; omega
+      pVoutV, pAuxDescV, opLenV] at *; wr_omega
   have hpVhW : pVhV + Vh.length < 2 ^ w := by
     dsimp only [pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, pAuxDescV, opLenV]
-    omega
+    wr_omega
   have hpEhW : pEhV + Eh.length < 2 ^ w := by
     dsimp only [pEhV, pVhV, pPortsMaskV, pOpenV, pSelV, pJoinV, pCutV, pEoutV, pVoutV, pAuxDescV, opLenV]
-    omega
+    wr_omega
   sep_step from (⟨hs.H, hs.holeIdx, Vh, Eh⟩ : FillHostHoleInput)
   -- Step 5: `hpCyl := pBOut + hLen + lenVh + lenEh`, then call `"letterChildCylHandle"`.
   sep_step
   have hhpCylEqV : hpCyl = hpCylV := by
-    dsimp only [hpCylV, bCap]; omega
+    dsimp only [hpCylV, bCap]; wr_omega
   subst hhpCylEqV
-  set ptAux : LhRunOutAuxPtrs := ⟨pAuxDescV, pOpenV, pVoutV, pEoutV, pCutV, pJoinV, pSelV⟩
+  wr_set ptAux : LhRunOutAuxPtrs := ⟨pAuxDescV, pOpenV, pVoutV, pEoutV, pCutV, pJoinV, pSelV⟩
   have hAuxFits : ptAux.Fits idx st w := lhRunOut_mk_auxFits idx st w pAuxDescV hp1W
   have hCylFreeW : hpCylV + cylSpace + (tailSpace + rem) < 2 ^ w := by
-    rw [hhpCylEq]; dsimp only [tailSpace, prepSz, bCap, opLenV]; omega
+    rw [hhpCylEq]; dsimp only [tailSpace, prepSz, bCap, opLenV]; wr_omega
   sep_step from (idx, st, ptIn, ptSp, ptAux, tailSpace + rem) with hc1 hc2 hc3
   change vCyl ≤ hpCylV + cylSpace at hc3
   clear hfIn hfCrop hfr0 hfr1 hfSp hfHost hAuxFits hpre hℓ hst hchok
   -- `cyl' := (letterHandleDet idx st).cyl'`, bounded by `cylSpace`.
-  set cyl' := (letterHandleDet idx st).cyl'
-  have hCylLenLe : cyl'.length ≤ cylSpace := by omega
+  wr_set cyl' := (letterHandleDet idx st).cyl'
+  have hCylLenLe : cyl'.length ≤ cylSpace := by wr_omega
   -- Step 6: read `pCyl` and `lenCyl`, then call `"lb.emitEncParts5"`.
   sep_step
   sep_step
@@ -537,21 +537,21 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
     rw [hAnsEq, encParts_length]
     simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil,
       List.sum_cons, List.sum_nil]
-    omega
+    wr_omega
   have hAnsLeTail : ans.length ≤ tailSpace := by
-    dsimp only [tailSpace, prepSz, bCap, opLenV]; omega
-  set extraFree := tailSpace - ans.length
+    dsimp only [tailSpace, prepSz, bCap, opLenV]; wr_omega
+  wr_set extraFree := tailSpace - ans.length
   have hTailSplit : Assn.free vCyl (tailSpace + rem) =
       Assn.free vCyl ans.length * Assn.free (vCyl + ans.length) rem *
       Assn.free (vCyl + ans.length + rem) extraFree := by
-    rw [show tailSpace + rem = ans.length + (rem + extraFree) by dsimp only [extraFree]; omega]
+    rw [show tailSpace + rem = ans.length + (rem + extraFree) by dsimp only [extraFree]; wr_omega]
     rw [lhRunOut_free_add, lhRunOut_free_add, mul_assoc]
   sep_apply hTailSplit
   sep_apply (show Assn.free vCyl ans.length =
       Assn.free vCyl (encParts [(rc 0).Zl, B.encode, Vh, Eh, cyl']).length by rw [hAnsEq])
   have hvCylW : vCyl + (encParts [(rc 0).Zl, B.encode, Vh, Eh, cyl']).length < 2 ^ w := by
-    rw [← hAnsEq]; omega
-  have hpCylW : pCyl + cyl'.length < 2 ^ w := by omega
+    rw [← hAnsEq]; wr_omega
+  have hpCylW : pCyl + cyl'.length < 2 ^ w := by wr_omega
   sep_step from (⟨(rc 0).Zl, B.encode, Vh, Eh, cyl'⟩ : EmitParts5Input)
   have houtLenEq : outLen = ans.length := by rw [hAnsEq]; assumption
   subst houtLenEq
@@ -582,24 +582,15 @@ public theorem lhRunOut_meets {w : ℕ} {p : Program}
       Assn.list vCyl ans * Assn.block (vCyl + ans.length) (vCyl + ans.length - (vCyl + ans.length)) by
     simp)
   sep_step
-  · dsimp only [G] at hCost ⊢
-    have hCostZ : ((lhRunOutPart1Cost idx.S.graph.n idx.S.graph.m +
-        lhRunOutPart2Cost idx.cylEnc.length sphLen idx.S.graph.n idx.S.graph.m idx.n +
-        lbFillHostHoleCost hs.H.encode.length Vh.length Eh.length + cylCost +
-        lbEmitEncParts5Cost (rc 0).Zl.length B.encode.length Vh.length Eh.length cyl'.length +
-        500 : ℕ) : ℤ) ≤
-        ((3 * cylCost + 1000 * hs.H.encode.length + 3000 * idx.cylEnc.length +
-        1000 * idx.n + 5000 : ℕ) : ℤ) := Nat.cast_le.mpr hCost
-    push_cast at hCostZ ⊢
-    linarith only [hCostZ]
-  · rw [hSpaceDef]
-    have h1 : prepSz + cylSpace ≤ 2 * cylSpace + 2 * hs.H.encode.length +
-        30 * idx.cylEnc.length + 10 * idx.n + 100 := by linarith only [hprepLe]
-    have h2 : prepSz + cylSpace + tailSpace = 2 * cylSpace + 2 * hs.H.encode.length +
-        30 * idx.cylEnc.length + 10 * idx.n + 100 := by
-      dsimp only [tailSpace]
-      rw [Nat.sub_sub]
-      exact Nat.add_sub_of_le h1
-    linarith only [hc3, hhpCylEq, hAnsLeTail, h2]
+  dsimp only [G] at hCost ⊢
+  have hCostZ : ((lhRunOutPart1Cost idx.S.graph.n idx.S.graph.m +
+      lhRunOutPart2Cost idx.cylEnc.length sphLen idx.S.graph.n idx.S.graph.m idx.n +
+      lbFillHostHoleCost hs.H.encode.length Vh.length Eh.length + cylCost +
+      lbEmitEncParts5Cost (rc 0).Zl.length B.encode.length Vh.length Eh.length cyl'.length +
+      500 : ℕ) : ℤ) ≤
+      ((3 * cylCost + 1000 * hs.H.encode.length + 3000 * idx.cylEnc.length +
+      1000 * idx.n + 5000 : ℕ) : ℤ) := Nat.cast_le.mpr hCost
+  push_cast at hCostZ ⊢
+  wr_linarith only [hCostZ]
 
 end MinorDecomp

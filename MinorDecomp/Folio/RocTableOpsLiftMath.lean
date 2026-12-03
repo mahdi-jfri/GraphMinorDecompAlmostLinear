@@ -55,13 +55,13 @@ theorem rocBagBaseAt_succ (i : ℕ) :
     rocBagBaseAt V (i + 1) = rocBagBaseAt V i + rocBagChPriv V i := by
   unfold rocBagBaseAt
   rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-  omega
+  wr_omega
 
 theorem rocBagBaseAt_mono {a b : ℕ} (hab : a ≤ b) :
     rocBagBaseAt V a ≤ rocBagBaseAt V b := by
   induction hab with
   | refl => exact le_rfl
-  | @step m _ ih => rw [rocBagBaseAt_succ]; omega
+  | @step m _ ih => rw [rocBagBaseAt_succ]; wr_omega
 
 theorem rocBagBaseAt_eq_chBases {i : ℕ} (hi : i < V.chGraphs.length) :
     V.chBases.getD i 0 = rocBagBaseAt V i :=
@@ -76,13 +76,13 @@ theorem rocBagChEdgeOff_succ (i : ℕ) :
     rocBagChEdgeOff V (i + 1) = rocBagChEdgeOff V i + (V.chGraphs.getD i ⟨0, []⟩).m := by
   unfold rocBagChEdgeOff
   rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-  omega
+  wr_omega
 
 theorem rocBagChEdgeOff_mono {a b : ℕ} (hab : a ≤ b) :
     rocBagChEdgeOff V a ≤ rocBagChEdgeOff V b := by
   induction hab with
   | refl => exact le_rfl
-  | @step m _ ih => rw [rocBagChEdgeOff_succ]; omega
+  | @step m _ ih => rw [rocBagChEdgeOff_succ]; wr_omega
 
 /-- Local-to-`J` vertex embedding of child `i`. -/
 def rocBagRepEmb (i : Fin V.chSeps.length) (w : ℕ) : ℕ :=
@@ -140,20 +140,20 @@ theorem rocBag_J_edge_piece {i : ℕ} (hi : i < V.chGraphs.length) {t : ℕ}
     have h2 : (List.range V.chGraphs.length).drop i = i :: (List.range V.chGraphs.length).drop (i + 1) := by
       rw [List.drop_eq_getElem_cons (by simp [hi]), List.getElem_range]
     rw [← h1, ← h2, List.take_append_drop]
-  have hctx_le : V.ownedE.length ≤ rocBagChEdgeOff V i + t := by unfold rocBagChEdgeOff; omega
-  rw [V.hJ_edges, List.getD_append_right _ _ _ _ (by simp; omega)]
+  have hctx_le : V.ownedE.length ≤ rocBagChEdgeOff V i + t := by unfold rocBagChEdgeOff; wr_omega
+  rw [V.hJ_edges, List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   have hsub : rocBagChEdgeOff V i + t -
       (V.ownedE.map fun eid =>
         let e := G.edges.getD eid (0, 0)
         (V.B.idxOf e.1, V.B.idxOf e.2)).length =
       ((List.range i).map fun j => (V.chGraphs.getD j ⟨0, []⟩).m).sum + t := by
-    rw [List.length_map]; unfold rocBagChEdgeOff; omega
+    rw [List.length_map]; unfold rocBagChEdgeOff; wr_omega
   rw [hsub]
   change ((List.range V.chGraphs.length).flatMap f).getD
       (((List.range i).map fun j => (V.chGraphs.getD j ⟨0, []⟩).m).sum + t) (0, 0) = _
   conv_lhs => rw [hrange]
   rw [List.flatMap_append, List.flatMap_cons,
-    List.getD_append_right _ _ _ _ (by rw [hpre_len]; omega),
+    List.getD_append_right _ _ _ _ (by rw [hpre_len]; wr_omega),
     hpre_len, Nat.add_sub_cancel_left,
     List.getD_append _ _ _ _ (by simp [f, Graph.m] at ht ⊢; exact ht)]
   simp only [f]
@@ -211,8 +211,8 @@ theorem rocBagVOwner_ctx {v : ℕ} (hv : v < V.B.length) : rocBagVOwner V v = 0 
   have hnone : (List.range V.chGraphs.length).find? (fun i =>
       decide (rocBagBaseAt V i ≤ v ∧ v < rocBagBaseAt V (i + 1))) = none := by
     rw [List.find?_eq_none]; intro i _
-    have : V.B.length ≤ rocBagBaseAt V i := by unfold rocBagBaseAt; omega
-    simp; omega
+    have : V.B.length ≤ rocBagBaseAt V i := by unfold rocBagBaseAt; wr_omega
+    simp; wr_omega
   rw [hnone]
 
 theorem rocBagVOwner_priv {i : ℕ} (hi : i < V.chGraphs.length) {v : ℕ}
@@ -232,8 +232,8 @@ theorem rocBagVOwner_priv {i : ℕ} (hi : i < V.chGraphs.length) {v : ℕ}
     have hki : k = i := by
       by_contra hne
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := rocBagBaseAt_mono V (show k + 1 ≤ i by omega); omega
-      · have := rocBagBaseAt_mono V (show i + 1 ≤ k by omega); omega
+      · have := rocBagBaseAt_mono V (show k + 1 ≤ i by wr_omega); wr_omega
+      · have := rocBagBaseAt_mono V (show i + 1 ≤ k by wr_omega); wr_omega
     subst hki
     exact ⟨rfl, rfl⟩
 
@@ -243,21 +243,21 @@ theorem rocBag_exists_priv_interval {v : ℕ} (hv1 : V.B.length ≤ v) (hv2 : v 
   suffices ∀ n, v < rocBagBaseAt V n → ∃ i < n, rocBagBaseAt V i ≤ v ∧ v < rocBagBaseAt V (i + 1) from
     this V.chGraphs.length hv2
   intro n; induction n with
-  | zero => intro h; rw [rocBagBaseAt_zero] at h; omega
+  | zero => intro h; rw [rocBagBaseAt_zero] at h; wr_omega
   | succ k ih =>
     intro hlt
     by_cases h : v < rocBagBaseAt V k
     · obtain ⟨i, hi, h1, h2⟩ := ih h
       exact ⟨i, Nat.lt_succ_of_lt hi, h1, h2⟩
-    · exact ⟨k, Nat.lt_succ_self k, by omega, hlt⟩
+    · exact ⟨k, Nat.lt_succ_self k, by wr_omega, hlt⟩
 
 theorem rocBagESup_ctx {eid : ℕ} (heid : eid < V.ownedE.length) : rocBagESup V eid = 0 := by
   unfold rocBagESup
   have hnone : (List.range V.chGraphs.length).find? (fun i =>
       decide (rocBagChEdgeOff V i ≤ eid ∧ eid < rocBagChEdgeOff V (i + 1))) = none := by
     rw [List.find?_eq_none]; intro i _
-    have : V.ownedE.length ≤ rocBagChEdgeOff V i := by unfold rocBagChEdgeOff; omega
-    simp; omega
+    have : V.ownedE.length ≤ rocBagChEdgeOff V i := by unfold rocBagChEdgeOff; wr_omega
+    simp; wr_omega
   rw [hnone]
 
 theorem rocBagESup_piece {i : ℕ} (hi : i < V.chGraphs.length) {eid : ℕ}
@@ -278,8 +278,8 @@ theorem rocBagESup_piece {i : ℕ} (hi : i < V.chGraphs.length) {eid : ℕ}
     have hki : k = i := by
       by_contra hne
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := rocBagChEdgeOff_mono V (show k + 1 ≤ i by omega); omega
-      · have := rocBagChEdgeOff_mono V (show i + 1 ≤ k by omega); omega
+      · have := rocBagChEdgeOff_mono V (show k + 1 ≤ i by wr_omega); wr_omega
+      · have := rocBagChEdgeOff_mono V (show i + 1 ≤ k by wr_omega); wr_omega
     subst hki
     exact ⟨rfl, rfl, rfl⟩
 
@@ -290,22 +290,22 @@ theorem rocBag_exists_edge_interval {eid : ℕ} (h1 : V.ownedE.length ≤ eid) (
       ∃ i < n, rocBagChEdgeOff V i ≤ eid ∧ eid < rocBagChEdgeOff V (i + 1) from
     this V.chGraphs.length h2
   intro n; induction n with
-  | zero => intro h; rw [rocBagChEdgeOff_zero] at h; omega
+  | zero => intro h; rw [rocBagChEdgeOff_zero] at h; wr_omega
   | succ k ih =>
     intro hlt
     by_cases h : eid < rocBagChEdgeOff V k
     · obtain ⟨i, hi, ha, hb⟩ := ih h
       exact ⟨i, Nat.lt_succ_of_lt hi, ha, hb⟩
-    · exact ⟨k, Nat.lt_succ_self k, by omega, hlt⟩
+    · exact ⟨k, Nat.lt_succ_self k, by wr_omega, hlt⟩
 
 theorem rocBagESup_eq_zero_iff {eid : ℕ} (heid : eid < V.J.m) :
     rocBagESup V eid = 0 ↔ eid < V.ownedE.length := by
   constructor
   · intro h0
     by_contra hge
-    obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_edge_interval V (by omega) heid
+    obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_edge_interval V (by wr_omega) heid
     have hs := (rocBagESup_piece V hi h1 h2).1
-    omega
+    wr_omega
   · exact rocBagESup_ctx V
 
 theorem rocBagVOwner_eq_zero_iff {v : ℕ} (hv : v < V.J.n) :
@@ -313,9 +313,9 @@ theorem rocBagVOwner_eq_zero_iff {v : ℕ} (hv : v < V.J.n) :
   constructor
   · intro h0
     by_contra hge
-    obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_priv_interval V (by omega) hv
+    obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_priv_interval V (by wr_omega) hv
     have hs := (rocBagVOwner_priv V hi h1 h2).1
-    omega
+    wr_omega
   · exact rocBagVOwner_ctx V
 
 end BagOwnership
@@ -429,7 +429,7 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     simp only [rocBagOrigVertList] at hw ⊢
     rw [List.getD_append_right _ _ _ _ hge']
     have hlt : w - (V.chSeps.getD i.1 []).length < (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList.length := by
-      rw [List.length_append] at hw; omega
+      rw [List.length_append] at hw; wr_omega
     have hmem_l : (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList.getD
         (w - (V.chSeps.getD i.1 []).length) 0 ∈
         (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList := by
@@ -454,7 +454,7 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
       simp only [rocBagOrigVertList] at hw₁ ⊢
       rw [List.getD_append_right _ _ _ _ hge₁']
       have hlt : w₁ - (V.chSeps.getD i.1 []).length < (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList.length := by
-        rw [List.length_append] at hw₁; omega
+        rw [List.length_append] at hw₁; wr_omega
       have hmem_l : (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList.getD
           (w₁ - (V.chSeps.getD i.1 []).length) 0 ∈
           (subV i.1 \ (V.chSeps.getD i.1 []).toFinset).toList := by
@@ -517,15 +517,15 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
       exact lt_of_lt_of_le (List.idxOf_lt_length_of_mem hvB) V.hJ_n
     · rw [rocBagBaseAt_eq_chBases V hi]
       have hsucc : rocBagBaseAt V (i.1 + 1) ≤ V.J.n := by
-        rw [← rocBagBaseAt_full V]; exact rocBagBaseAt_mono V (by omega)
+        rw [← rocBagBaseAt_full V]; exact rocBagBaseAt_mono V (by wr_omega)
       rw [rocBagBaseAt_succ, rocBagChPriv] at hsucc
-      omega
+      wr_omega
   repEmb_inj := fun i w₁ hw₁ w₂ hw₂ hEq => by
     have hi : i.1 < V.chGraphs.length := V.hchLen.symm ▸ i.2
     have hsc_mem : V.chSeps.getD i.1 [] ∈ V.chSeps := by
       rw [List.getD_eq_getElem _ _ i.2]; exact List.getElem_mem i.2
     have hbase_ge : V.B.length ≤ V.chBases.getD i.1 0 := by
-      rw [rocBagBaseAt_eq_chBases V hi]; unfold rocBagBaseAt; omega
+      rw [rocBagBaseAt_eq_chBases V hi]; unfold rocBagBaseAt; wr_omega
     unfold rocBagRepEmb at hEq; dsimp only at hEq
     split_ifs at hEq with h1 h2 h2
     · have hv1_sc : (V.chSeps.getD i.1 []).getD w₁ 0 ∈ V.chSeps.getD i.1 [] := by
@@ -539,12 +539,12 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     · have hv1_sc : (V.chSeps.getD i.1 []).getD w₁ 0 ∈ V.chSeps.getD i.1 [] := by
         rw [List.getD_eq_getElem _ _ h1]; exact List.getElem_mem h1
       have hv1 := (V.hchSeps _ hsc_mem).2 _ hv1_sc
-      have := List.idxOf_lt_length_of_mem hv1; omega
+      have := List.idxOf_lt_length_of_mem hv1; wr_omega
     · have hv2_sc : (V.chSeps.getD i.1 []).getD w₂ 0 ∈ V.chSeps.getD i.1 [] := by
         rw [List.getD_eq_getElem _ _ h2]; exact List.getElem_mem h2
       have hv2 := (V.hchSeps _ hsc_mem).2 _ hv2_sc
-      have := List.idxOf_lt_length_of_mem hv2; omega
-    · omega
+      have := List.idxOf_lt_length_of_mem hv2; wr_omega
+    · wr_omega
   repEmb_port := fun i p hp => by
     have hp' : p < (V.chSeps.getD i.1 []).length := by simpa using hp
     have hp'' : p < ((V.chSeps.getD i.1 []).map V.B.idxOf).length := by rw [List.length_map]; exact hp'
@@ -555,23 +555,23 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     have hge' : (V.chSeps.getD i.1 []).length ≤ w := by simpa using hge
     have hi : i.1 < V.chGraphs.length := V.hchLen.symm ▸ i.2
     unfold rocBagRepEmb; dsimp only
-    simp only [show ¬w < (V.chSeps.getD i.1 []).length by omega, ↓reduceIte]
+    simp only [show ¬w < (V.chSeps.getD i.1 []).length by wr_omega, ↓reduceIte]
     rw [rocBagBaseAt_eq_chBases V hi]
-    unfold rocBagBaseAt; omega
+    unfold rocBagBaseAt; wr_omega
   repEmb_priv_disj := fun i j hij w₁ hw₁ hge₁ w₂ hw₂ hge₂ hEq => by
     have hi : i.1 < V.chGraphs.length := V.hchLen.symm ▸ i.2
     have hj : j.1 < V.chGraphs.length := V.hchLen.symm ▸ j.2
     have hge₁' : (V.chSeps.getD i.1 []).length ≤ w₁ := by simpa using hge₁
     have hge₂' : (V.chSeps.getD j.1 []).length ≤ w₂ := by simpa using hge₂
     unfold rocBagRepEmb at hEq; dsimp only at hEq
-    simp only [show ¬w₁ < (V.chSeps.getD i.1 []).length by omega,
-      show ¬w₂ < (V.chSeps.getD j.1 []).length by omega, ↓reduceIte] at hEq
+    simp only [show ¬w₁ < (V.chSeps.getD i.1 []).length by wr_omega,
+      show ¬w₂ < (V.chSeps.getD j.1 []).length by wr_omega, ↓reduceIte] at hEq
     rw [rocBagBaseAt_eq_chBases V hi, rocBagBaseAt_eq_chBases V hj] at hEq
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hij) with hlt | hgt
-    · have h1 := rocBagBaseAt_mono V (show i.1 + 1 ≤ j.1 by omega)
-      rw [rocBagBaseAt_succ, rocBagChPriv] at h1; omega
-    · have h1 := rocBagBaseAt_mono V (show j.1 + 1 ≤ i.1 by omega)
-      rw [rocBagBaseAt_succ, rocBagChPriv] at h1; omega
+    · have h1 := rocBagBaseAt_mono V (show i.1 + 1 ≤ j.1 by wr_omega)
+      rw [rocBagBaseAt_succ, rocBagChPriv] at h1; wr_omega
+    · have h1 := rocBagBaseAt_mono V (show j.1 + 1 ≤ i.1 by wr_omega)
+      rw [rocBagBaseAt_succ, rocBagChPriv] at h1; wr_omega
   vOwner := rocBagVOwner V
   vLocal := rocBagVLocal V
   vOwner_ctx := fun _ hv => rocBagVOwner_eq_zero_iff V hv
@@ -579,16 +579,16 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_priv_interval V hge hv
     have ⟨ho, hl⟩ := rocBagVOwner_priv V hi h1 h2
     have hi_sc : i < V.chSeps.length := V.hchLen ▸ hi
-    have hsub_eq : rocBagVOwner V v - 1 = i := by omega
-    refine ⟨by omega, by omega, ?_, ?_, ?_⟩
-    · simp only [List.length_map, hsub_eq, hl]; omega
+    have hsub_eq : rocBagVOwner V v - 1 = i := by wr_omega
+    refine ⟨by wr_omega, by wr_omega, ?_, ?_, ?_⟩
+    · simp only [List.length_map, hsub_eq, hl]; wr_omega
     · have hsucc := rocBagBaseAt_succ V i
       rw [rocBagChPriv] at hsucc
-      simp only [hsub_eq, hl]; omega
+      simp only [hsub_eq, hl]; wr_omega
     · simp only [hsub_eq, hl, rocBagRepEmb]
-      simp only [show ¬((V.chSeps.getD i []).length + (v - rocBagBaseAt V i) < (V.chSeps.getD i []).length) by omega, ↓reduceIte]
+      simp only [show ¬((V.chSeps.getD i []).length + (v - rocBagBaseAt V i) < (V.chSeps.getD i []).length) by wr_omega, ↓reduceIte]
       rw [rocBagBaseAt_eq_chBases V hi]
-      omega
+      wr_omega
   eSup := rocBagESup V
   eOrigId := rocBagEOrigId V
   eSup_ctx := fun eid heid h0 => by
@@ -603,13 +603,13 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     exact Or.inl ⟨rfl, rfl⟩
   eSup_piece := fun eid heid hne => by
     have hge : V.ownedE.length ≤ eid := by
-      by_contra hlt; exact hne (rocBagESup_ctx V (by omega))
+      by_contra hlt; exact hne (rocBagESup_ctx V (by wr_omega))
     obtain ⟨i, hi, h1, h2⟩ := rocBag_exists_edge_interval V hge heid
     have ⟨hs, hu, hv⟩ := rocBagESup_piece V hi h1 h2
-    have hsub_eq : rocBagESup V eid - 1 = i := by omega
+    have hsub_eq : rocBagESup V eid - 1 = i := by wr_omega
     have hi_sc : i < V.chSeps.length := V.hchLen ▸ hi
     have ht : eid - rocBagChEdgeOff V i < (V.chGraphs.getD i ⟨0, []⟩).m := by
-      rw [rocBagChEdgeOff_succ] at h2; omega
+      rw [rocBagChEdgeOff_succ] at h2; wr_omega
     have hH_simp : (V.chGraphs.getD i ⟨0, []⟩).IsSimple := by
       rw [List.getD_eq_getElem _ _ hi]; exact (V.hchGraphs i hi).1
     have he_mem : (V.chGraphs.getD i ⟨0, []⟩).edges.getD (eid - rocBagChEdgeOff V i) (0, 0) ∈
@@ -619,7 +619,7 @@ noncomputable def rocBagConcreteGlue (hG : G.IsValid) (V : BagAssemblyView G d' 
     have hne_ends := hH_simp.2.1 _ he_mem
     have hedge_eq := rocBag_J_edge_piece V hi ht
     rw [Nat.add_sub_cancel' h1] at hedge_eq
-    refine ⟨by omega, by omega,
+    refine ⟨by wr_omega, by wr_omega,
       ((V.chGraphs.getD i ⟨0, []⟩).edges.getD (eid - rocBagChEdgeOff V i) (0, 0)).1,
       by simp only [hsub_eq]; exact hlt_ends.1,
       ((V.chGraphs.getD i ⟨0, []⟩).edges.getD (eid - rocBagChEdgeOff V i) (0, 0)).2,
@@ -803,8 +803,8 @@ theorem exists_child_witness_of_branchSpanning {G : Graph} {d' eMax : ℕ}
   obtain ⟨hR, vSet, eSet, jEdge, hv_sub, hv_inter, hv_disj, he_spec, he_conn, hj_spec,
     hvP1, hvP2, heP1, heP2, hjP1, hjP2⟩ := hBS
   let CG := rocBagConcreteGlue hG V subV subE hSub hDisj
-  set ov := rocBagOrigVertList V subV i
-  set oe := rocBagOrigEdgeList V subV subE i
+  wr_set ov := rocBagOrigVertList V subV i
+  wr_set oe := rocBagOrigEdgeList V subV subE i
   have hov_nd : ov.Nodup := rocBagOrigVertList_nodup V subV i
   have hoe_nd : oe.Nodup := (Finset.nodup_toList _).filter _
   have hmem_ov : ∀ v, v ∈ ov ↔ v ∈ subV i.1 := mem_rocBagOrigVertList_iff V subV i (hSub i.1 i.2).2.2.1
@@ -887,7 +887,7 @@ theorem exists_child_witness_of_branchSpanning {G : Graph} {d' eMax : ℕ}
   have hWi_val : W_i.IsValid (CG.origPiece i) (List.range (CG.ports i).length) req_i.row := by
     refine ⟨by simp [W_i], by simp [W_i], by simp [W_i], ?_, ?_, ?_⟩
     · intro u hu
-      set x : Fin req_i.row.graph.n := ⟨u, hu⟩
+      wr_set x : Fin req_i.row.graph.n := ⟨u, hu⟩
       rw [hW_br_get x, hW_tr_get x]
       have htoFin : (((vSet x).image ov.idxOf).toList).toFinset = (vSet x).image ov.idxOf := by
         ext w; simp
@@ -934,7 +934,7 @@ theorem exists_child_witness_of_branchSpanning {G : Graph} {d' eMax : ℕ}
               rw [hv_inter x, List.mem_toFinset, List.mem_map]; exact ⟨k, hk, rfl⟩
             exact (Finset.mem_inter.mp h1).1
           have hk_ov : k < ov.length := by
-            dsimp only [ov, rocBagOrigVertList]; rw [List.length_append]; omega
+            dsimp only [ov, rocBagOrigVertList]; rw [List.length_append]; wr_omega
           have hidx_k : ov.idxOf ((V.chSeps.getD i.1 []).getD k 0) = k := by
             have hget : ov[k]'hk_ov = (V.chSeps.getD i.1 []).getD k 0 := by
               simp only [ov, rocBagOrigVertList]
@@ -1196,9 +1196,9 @@ private theorem rocBag_childTask_isLocalPieceRow {G : Graph} {d' eMax : ℕ}
   have hi_cg : i.1 < V.chGraphs.length := V.hchLen.symm ▸ i.2
   have hH_simp : H.IsSimple := by
     dsimp only [H]; rw [List.getD_eq_getElem _ _ hi_cg]; exact (V.hchGraphs i.1 hi_cg).1
-  set brOfLoc := (List.range H.n).map fun w => gBrOf.getD (rocBagRepEmb V i w) req.row.graph.n
-  set trPairs := (trFn i.1).map fun eid => (rocBagELocU V eid, rocBagELocV V eid)
-  set jnPairs := (jnFn i.1).map fun e =>
+  wr_set brOfLoc := (List.range H.n).map fun w => gBrOf.getD (rocBagRepEmb V i w) req.row.graph.n
+  wr_set trPairs := (trFn i.1).map fun eid => (rocBagELocU V eid, rocBagELocV V eid)
+  wr_set jnPairs := (jnFn i.1).map fun e =>
     let eid := W_J.joinEdges.getD e 0
     (rocBagELocU V eid, rocBagELocV V eid)
   have hbr_get : ∀ w < H.n, brOfLoc.getD w req.row.graph.n = gBrOf.getD (rocBagRepEmb V i w) req.row.graph.n := fun w hw => by
@@ -1216,12 +1216,12 @@ private theorem rocBag_childTask_isLocalPieceRow {G : Graph} {d' eMax : ℕ}
     intro eid heid hsup
     have hge : V.ownedE.length ≤ eid := by
       by_contra hlt
-      have hlt' : eid < V.ownedE.length := by omega
+      have hlt' : eid < V.ownedE.length := by wr_omega
       have h0 := rocBagESup_ctx V hlt'
-      omega
+      wr_omega
     obtain ⟨j, hj, h1, h2⟩ := rocBag_exists_edge_interval V hge heid
     have ⟨hs, hu, hv⟩ := rocBagESup_piece V hj h1 h2
-    have hji : j = i.1 := by omega
+    have hji : j = i.1 := by wr_omega
     have hj_i : i.1 < V.chGraphs.length := hji ▸ hj
     have h1' : rocBagChEdgeOff V i.1 ≤ eid := hji ▸ h1
     have h2' : eid < rocBagChEdgeOff V (i.1 + 1) := hji ▸ h2
@@ -1230,7 +1230,7 @@ private theorem rocBag_childTask_isLocalPieceRow {G : Graph} {d' eMax : ℕ}
     have hv' : rocBagELocV V eid = (H.edges.getD (eid - rocBagChEdgeOff V i.1) (0, 0)).2 := by
       dsimp only [H]; rw [← hji]; exact hv
     have ht : eid - rocBagChEdgeOff V i.1 < H.m := by
-      rw [rocBagChEdgeOff_succ] at h2'; dsimp only [H]; omega
+      rw [rocBagChEdgeOff_succ] at h2'; dsimp only [H]; wr_omega
     have he_mem : H.edges.getD (eid - rocBagChEdgeOff V i.1) (0, 0) ∈ H.edges := by
       rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht
     have hlt_e := hH_simp.1 _ he_mem
@@ -1389,12 +1389,12 @@ private theorem rocBag_piece_join_endpoints {G : Graph} {d' eMax : ℕ}
   have heidJ_lt : eidJ < V.J.m := (hWJ.2.2.2.2.2 e).1
   have hge : V.ownedE.length ≤ eidJ := by
     by_contra hlt
-    have hlt' : eidJ < V.ownedE.length := by omega
+    have hlt' : eidJ < V.ownedE.length := by wr_omega
     have h0 := rocBagESup_ctx V hlt'
-    dsimp only [eidJ] at h0; omega
+    dsimp only [eidJ] at h0; wr_omega
   obtain ⟨j0, hj0, h1, h2⟩ := rocBag_exists_edge_interval V hge heidJ_lt
   have ⟨hs, hu, hv⟩ := rocBagESup_piece V hj0 h1 h2
-  have hji : j0 = i.1 := by dsimp only [eidJ] at hs; omega
+  have hji : j0 = i.1 := by dsimp only [eidJ] at hs; wr_omega
   have h1' : rocBagChEdgeOff V i.1 ≤ eidJ := hji ▸ h1
   have h2' : eidJ < rocBagChEdgeOff V (i.1 + 1) := hji ▸ h2
   have hu' : w₁ = (H.edges.getD (eidJ - rocBagChEdgeOff V i.1) (0, 0)).1 := by
@@ -1402,7 +1402,7 @@ private theorem rocBag_piece_join_endpoints {G : Graph} {d' eMax : ℕ}
   have hv' : w₂ = (H.edges.getD (eidJ - rocBagChEdgeOff V i.1) (0, 0)).2 := by
     dsimp only [w₂, H]; rw [← hji]; exact hv
   have ht : eidJ - rocBagChEdgeOff V i.1 < H.m := by
-    rw [rocBagChEdgeOff_succ] at h2'; dsimp only [H]; omega
+    rw [rocBagChEdgeOff_succ] at h2'; dsimp only [H]; wr_omega
   have he_mem : H.edges.getD (eidJ - rocBagChEdgeOff V i.1) (0, 0) ∈ H.edges := by
     rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht
   have hlt_ends := hH_simp.1 _ he_mem
@@ -1420,9 +1420,9 @@ private theorem rocBag_piece_join_endpoints {G : Graph} {d' eMax : ℕ}
       exact lt_of_lt_of_le (List.idxOf_lt_length_of_mem ((V.hchSeps _ hsc_mem).2 _ hv_sc)) V.hJ_n
     · rw [rocBagBaseAt_eq_chBases V hi_cg]
       have hsucc : rocBagBaseAt V (i.1 + 1) ≤ V.J.n := by
-        rw [← rocBagBaseAt_full V]; exact rocBagBaseAt_mono V (by omega)
+        rw [← rocBagBaseAt_full V]; exact rocBagBaseAt_mono V (by wr_omega)
       rw [rocBagBaseAt_succ, rocBagChPriv] at hsucc
-      dsimp only [H] at hw; omega
+      dsimp only [H] at hw; wr_omega
   obtain ⟨_, aJ, haJ, bJ, hbJ, hjJ⟩ := hWJ.2.2.2.2.2 e
   have hgetJ : V.J.edges.getD eidJ (0, 0) = V.J.edge ⟨eidJ, heidJ_lt⟩ := List.getD_eq_getElem _ _ heidJ_lt
   have hedge_J' : V.J.edges.getD eidJ (0, 0) = (rocBagRepEmb V i w₁, rocBagRepEmb V i w₂) := by
@@ -1471,9 +1471,9 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         ((p.2.row.toRow sc hnd hR_i).map (fun v => sc.idxOf v) (injOn_idxOf_toFinset hnd)).HasModel H := by
     intro p hp
     obtain ⟨hT⟩ := hTasks_spec p hp
-    set i : Fin V.chSeps.length := ⟨p.1, hT.hi⟩
-    set sc := V.chSeps.getD p.1 []
-    set H := V.chGraphs.getD p.1 ⟨0, []⟩
+    wr_set i : Fin V.chSeps.length := ⟨p.1, hT.hi⟩
+    wr_set sc := V.chSeps.getD p.1 []
+    wr_set H := V.chGraphs.getD p.1 ⟨0, []⟩
     have hsc_mem : sc ∈ V.chSeps := by
       dsimp only [sc]; rw [List.getD_eq_getElem _ _ hT.hi]; exact List.getElem_mem hT.hi
     have hsc_nd : sc.Nodup := (V.hchSeps sc hsc_mem).1
@@ -1505,12 +1505,12 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
       · rw [hT.hbrIds_part k hkn]
         have hpb := hT.hEx.partBranch_lt k hkn
         have hlen := hreq.2.2.1
-        rw [List.getD_eq_getElem _ _ (by omega)]
-        exact hreq.2.2.2.2.1 _ (List.getElem_mem (by omega))
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
+        exact hreq.2.2.2.2.1 _ (List.getElem_mem (by wr_omega))
       · have hRn := hT.hEx.row_n
         have hkl := hT.hbrIds_len
-        have ht : k - hT.numParts < hT.padPorts.length := by omega
-        have hk_eq : k = hT.numParts + (k - hT.numParts) := by omega
+        have ht : k - hT.numParts < hT.padPorts.length := by wr_omega
+        have hk_eq : k = hT.numParts + (k - hT.numParts) := by wr_omega
         rw [hk_eq, hT.hbrIds_pad _ ht]
     have hjn_le : ∀ x ∈ p.2.jnIds, x ≤ numJn := by
       intro x hx
@@ -1521,8 +1521,8 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
       rw [heq]
       have he_lt := (hSc.jnFn_spec p.1 hT.hi e).mp he_jn |>.1
       have hlen := hreq.2.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact hreq.2.2.2.2.2 _ (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact hreq.2.2.2.2.2 _ (List.getElem_mem (by wr_omega))
     have hRi_mod_range : (p.2.row.toRow (List.range sc.length) List.nodup_range (by simpa using hRi_val)).HasModel H := by
       have h := ConcreteGlue.IsLocalPieceRow.hasModel CG0 hLoc
       have hrep : CG0.repPiece i = H := rfl
@@ -1653,10 +1653,10 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
           if hidx : idx < (Bnd i hi).req_i.row.graph.n then (Bnd i hi).eSet ⟨idx, hidx⟩ else ∅
       else ∅
   have hvSet_sub : ∀ (i : Fin V.chSeps.length) (hi : i.1 ∈ usedList) (idx : ℕ) (hidx : idx < (Bnd i hi).hT.numParts),
-      (Bnd i hi).vSet ⟨idx, by have := (Bnd i hi).hT.hEx.row_n; omega⟩ ⊆
+      (Bnd i hi).vSet ⟨idx, by have := (Bnd i hi).hT.hEx.row_n; wr_omega⟩ ⊆
         vSet ⟨(Bnd i hi).hT.partBranch.getD idx 0, (Bnd i hi).hT.hEx.partBranch_lt idx hidx⟩ := by
     intro i hi idx hidx v hv
-    rw [← (Bnd i hi).hbr_img ⟨idx, by have := (Bnd i hi).hT.hEx.row_n; omega⟩] at hv
+    rw [← (Bnd i hi).hbr_img ⟨idx, by have := (Bnd i hi).hT.hEx.row_n; wr_omega⟩] at hv
     refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ _,
       Finset.mem_biUnion.mpr ⟨idx, Finset.mem_filter.mpr
         ⟨Finset.mem_range.mpr (by simp only [parts, hi, ↓reduceDIte, partsOfPartOf, List.length_map, List.length_range]; exact hidx),
@@ -1671,7 +1671,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         (req.jnIds.getD e.1 numJn < numJn →
           (req.jnIds.getD e.1 numJn, eid) ∈ out.ctxJ ++ out.childTasks.flatMap fun p => jChild p.1) := by
     intro e
-    set eidJ := W_J.joinEdges.getD e.1 0
+    wr_set eidJ := W_J.joinEdges.getD e.1 0
     have heidJ_lt : eidJ < V.J.m := (hWJ.2.2.2.2.2 e).1
     by_cases hctx : eidJ < V.ownedE.length
     · refine ⟨V.ownedE.getD eidJ 0, Finset.mem_union_left _ (List.mem_toFinset.mpr
@@ -1701,20 +1701,20 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
           · rw [h1, h2] at hj'; exact hj'
           · rw [h1, h2] at hj'; exact hj'.symm
       · intro hjn; exact List.mem_append_left _ (hSc.ctxJ_fwd e hctx hjn)
-    · obtain ⟨i0, hi0, h1, h2⟩ := rocBag_exists_edge_interval V (by omega) heidJ_lt
+    · obtain ⟨i0, hi0, h1, h2⟩ := rocBag_exists_edge_interval V (by wr_omega) heidJ_lt
       have hsup : rocBagESup V eidJ = i0 + 1 := (rocBagESup_piece V hi0 h1 h2).1
-      set i : Fin V.chSeps.length := ⟨i0, V.hchLen ▸ hi0⟩
+      wr_set i : Fin V.chSeps.length := ⟨i0, V.hchLen ▸ hi0⟩
       have hi_used : i.1 ∈ usedList := by
         by_contra hni; exact (hSc.unused_ok i hni).2.2 e hsup
-      set B := Bnd i hi_used
-      set H := V.chGraphs.getD i.1 ⟨0, []⟩
+      wr_set B := Bnd i hi_used
+      wr_set H := V.chGraphs.getD i.1 ⟨0, []⟩
       have he_jn : e.1 ∈ jnFn i.1 := (hSc.jnFn_spec i.1 i.2 e.1).mpr ⟨e.2, hsup⟩
       obtain ⟨hw₁_lt, hw₂_lt, hbr_w1_w2⟩ := rocBag_piece_join_endpoints V hR hWJ hSc i e hsup
       have he1_lt := (hR.1.1 _ (List.getElem_mem e.2)).1
       have he2_lt := (hR.1.1 _ (List.getElem_mem e.2)).2
       have he12_ne := hR.1.2.1 _ (List.getElem_mem e.2)
-      set w₁ := rocBagELocU V eidJ
-      set w₂ := rocBagELocV V eidJ
+      wr_set w₁ := rocBagELocU V eidJ
+      wr_set w₂ := rocBagELocV V eidJ
       have hbr_get_i : ∀ w < H.n,
           ((List.range H.n).map fun w => gBrOf.getD (rocBagRepEmb V ⟨i.1, B.hT.hi⟩ w) req.row.graph.n).getD w req.row.graph.n =
             gBrOf.getD (rocBagRepEmb V i w) req.row.graph.n := fun w hw => by
@@ -1753,7 +1753,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         B.hT.hEx.row_edge_complete (w₁, w₂) (List.mem_map.mpr ⟨e.1, he_jn, rfl⟩) hp1_lt hp2_lt hp12_ne
       obtain ⟨_, ei_pair, hei_mem, hei_joins⟩ := hadj_Ri
       obtain ⟨k_i, hk_i, hget_ki⟩ := List.getElem_of_mem hei_mem
-      set e_i : Fin B.req_i.row.graph.m := ⟨k_i, hk_i⟩
+      wr_set e_i : Fin B.req_i.row.graph.m := ⟨k_i, hk_i⟩
       obtain ⟨hje_sub, hje_lt, a_i, ha_i, b_i, hb_i, hje_joins⟩ := B.hj_spec e_i
       have hp_e1 : (B.req_i.row.graph.edge e_i).1 < B.hT.numParts := (B.hT.hEx.row_edge_sound _ (List.getElem_mem e_i.2)).1
       have hp_e2 : (B.req_i.row.graph.edge e_i).2 < B.hT.numParts := (B.hT.hEx.row_edge_sound _ (List.getElem_mem e_i.2)).2.1
@@ -1776,11 +1776,11 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         obtain ⟨he'_lt, hsup'⟩ := (hSc.jnFn_spec i.1 i.2 e').mp he'_jn
         have he'_eq : e' = e.1 := by
           obtain ⟨hw1'_lt, hw2'_lt, hbr'⟩ := rocBag_piece_join_endpoints V hR hWJ hSc i ⟨e', he'_lt⟩ hsup'
-          set eid' := W_J.joinEdges.getD e' 0
+          wr_set eid' := W_J.joinEdges.getD e' 0
           have hq1_lt : B.hT.partOf.getD (rocBagELocU V eid') H.n < B.hT.numParts := by
-            dsimp only [H, eid'] at *; rcases hmatch' with ⟨h3, _⟩ | ⟨h3, _⟩ <;> omega
+            dsimp only [H, eid'] at *; rcases hmatch' with ⟨h3, _⟩ | ⟨h3, _⟩ <;> wr_omega
           have hq2_lt : B.hT.partOf.getD (rocBagELocV V eid') H.n < B.hT.numParts := by
-            dsimp only [H, eid'] at *; rcases hmatch' with ⟨_, h4⟩ | ⟨_, h4⟩ <;> omega
+            dsimp only [H, eid'] at *; rcases hmatch' with ⟨_, h4⟩ | ⟨_, h4⟩ <;> wr_omega
           have hpb_q1 : B.hT.partBranch.getD (B.hT.partOf.getD (rocBagELocU V eid') H.n) 0 =
               gBrOf.getD (rocBagRepEmb V i (rocBagELocU V eid')) req.row.graph.n :=
             (B.hT.hEx.partOf_branch _ hw1'_lt hq1_lt).trans (hbr_get_i _ hw1'_lt)
@@ -1847,7 +1847,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
       have hidx_lt : idx < (Bnd i hi_mem).req_i.row.graph.n := by
         have h1' := (Finset.mem_filter.mp hidx_f).1
         simp only [parts, hi_mem, ↓reduceDIte, partsOfPartOf, List.length_map, List.length_range, Finset.mem_range] at h1'
-        have h2' := (Bnd i hi_mem).hT.hEx.row_n; omega
+        have h2' := (Bnd i hi_mem).hT.hEx.row_n; wr_omega
       have hv_in : CG.origVert i w ∈ (Bnd i hi_mem).vSet ⟨idx, hidx_lt⟩ := by
         rw [← (Bnd i hi_mem).hbr_img ⟨idx, hidx_lt⟩]
         exact Finset.mem_image.mpr ⟨w, by simpa only [W_i, hi_mem, ↓reduceDIte] using hw, rfl⟩
@@ -1884,7 +1884,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
       obtain ⟨idx, hidx_f, he_idx⟩ := Finset.mem_biUnion.mp he_i
       obtain ⟨hidx_lt_p, hpb_eq⟩ := Finset.mem_filter.mp hidx_f
       have hidx_lt_p' : idx < (Bnd i hi_mem).hT.numParts := Finset.mem_range.mp hidx_lt_p
-      have hidx_lt : idx < (Bnd i hi_mem).req_i.row.graph.n := by have := (Bnd i hi_mem).hT.hEx.row_n; omega
+      have hidx_lt : idx < (Bnd i hi_mem).req_i.row.graph.n := by have := (Bnd i hi_mem).hT.hEx.row_n; wr_omega
       simp only [hidx_lt, ↓reduceDIte] at he_idx
       have hsp := (Bnd i hi_mem).he_spec ⟨idx, hidx_lt⟩ eid he_idx
       have hv_in : ∀ v ∈ (Bnd i hi_mem).vSet ⟨idx, hidx_lt⟩, v ∈ vSet x := fun v hv => by
@@ -1910,7 +1910,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         obtain ⟨hidx_r, hpb_eq⟩ := Finset.mem_filter.mp hidx_f
         have hidx_p : idx < (Bnd i hi_mem).hT.numParts := by
           simpa only [parts, hi_mem, ↓reduceDIte, partsOfPartOf, List.length_map, List.length_range] using Finset.mem_range.mp hidx_r
-        have hidx_n : idx < (Bnd i hi_mem).req_i.row.graph.n := by have := (Bnd i hi_mem).hT.hEx.row_n; omega
+        have hidx_n : idx < (Bnd i hi_mem).req_i.row.graph.n := by have := (Bnd i hi_mem).hT.hEx.row_n; wr_omega
         have hpb_eq' : (Bnd i hi_mem).hT.partBranch.getD idx 0 = x.1 := by
           simpa only [partBranch, hi_mem, ↓reduceDIte] using hpb_eq
         have hmem_ch : eid ∈ (Bnd i hi_mem).eSet ⟨idx, hidx_n⟩ :=
@@ -1946,16 +1946,16 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         exact ⟨x, hgx, Finset.mem_union_left _ (List.mem_toFinset.mpr (List.mem_map.mpr
           ⟨k, List.mem_filter.mpr ⟨hk_br, decide_eq_true hk_lt⟩, rfl⟩))⟩
       · obtain ⟨hT0⟩ := hTasks_spec t ht
-        set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
+        wr_set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
         have hi_u : i.1 ∈ usedList := by rw [← hTasks_fst]; exact List.mem_map.mpr ⟨t, ht, rfl⟩
-        set B := Bnd i hi_u
+        wr_set B := Bnd i hi_u
         obtain ⟨x_i, hgx_i, hv_xi⟩ := (B.hvP2 g hg v).mp hch
         have hx_part : x_i.1 < B.hT.numParts := by
           by_contra hge
           have hRn := B.hT.hEx.row_n
-          have hpad_idx : x_i.1 - B.hT.numParts < B.hT.padPorts.length := by have := x_i.2; omega
-          have hEq : x_i.1 = B.hT.numParts + (x_i.1 - B.hT.numParts) := by omega
-          rw [hEq, B.hT.hbrIds_pad _ hpad_idx] at hgx_i; omega
+          have hpad_idx : x_i.1 - B.hT.numParts < B.hT.padPorts.length := by have := x_i.2; wr_omega
+          have hEq : x_i.1 = B.hT.numParts + (x_i.1 - B.hT.numParts) := by wr_omega
+          rw [hEq, B.hT.hbrIds_pad _ hpad_idx] at hgx_i; wr_omega
         exact ⟨⟨B.hT.partBranch.getD x_i.1 0, B.hT.hEx.partBranch_lt x_i.1 hx_part⟩,
           (B.hT.hbrIds_part x_i.1 hx_part).symm.trans hgx_i, hvSet_sub i hi_u x_i.1 hx_part hv_xi⟩
     · rintro ⟨x, hgx, hv⟩
@@ -1970,11 +1970,11 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         obtain ⟨i, hi_f, h1⟩ := Finset.mem_biUnion.mp hch
         obtain ⟨idx, hidx_f, hv_img⟩ := Finset.mem_biUnion.mp h1
         have hi_u : i.1 ∈ usedList := (Finset.mem_filter.mp hi_f).2
-        set B := Bnd i hi_u
+        wr_set B := Bnd i hi_u
         obtain ⟨hidx_r, hpb_eq⟩ := Finset.mem_filter.mp hidx_f
         have hidx_p : idx < B.hT.numParts := by
           simpa only [parts, hi_u, ↓reduceDIte, partsOfPartOf, List.length_map, List.length_range] using Finset.mem_range.mp hidx_r
-        have hidx_n : idx < B.req_i.row.graph.n := by have := B.hT.hEx.row_n; omega
+        have hidx_n : idx < B.req_i.row.graph.n := by have := B.hT.hEx.row_n; wr_omega
         have hpb_eq' : B.hT.partBranch.getD idx 0 = x.1 := by simpa only [partBranch, hi_u, ↓reduceDIte] using hpb_eq
         have hv_in : v ∈ B.vSet ⟨idx, hidx_n⟩ := by
           rw [← B.hbr_img ⟨idx, hidx_n⟩]; simpa only [W_i, hi_u, ↓reduceDIte] using hv_img
@@ -1997,16 +1997,16 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         exact ⟨x, hgx, Finset.mem_union_left _ (List.mem_toFinset.mpr (List.mem_map.mpr
           ⟨eidJ, List.mem_filter.mpr ⟨heidJ_bt, decide_eq_true heidJ_lt⟩, rfl⟩))⟩
       · obtain ⟨hT0⟩ := hTasks_spec t ht
-        set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
+        wr_set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
         have hi_u : i.1 ∈ usedList := by rw [← hTasks_fst]; exact List.mem_map.mpr ⟨t, ht, rfl⟩
-        set B := Bnd i hi_u
+        wr_set B := Bnd i hi_u
         obtain ⟨x_i, hgx_i, he_xi⟩ := (B.heP2 g hg eid).mp hch
         have hx_part : x_i.1 < B.hT.numParts := by
           by_contra hge
           have hRn := B.hT.hEx.row_n
-          have hpad_idx : x_i.1 - B.hT.numParts < B.hT.padPorts.length := by have := x_i.2; omega
-          have hEq : x_i.1 = B.hT.numParts + (x_i.1 - B.hT.numParts) := by omega
-          rw [hEq, B.hT.hbrIds_pad _ hpad_idx] at hgx_i; omega
+          have hpad_idx : x_i.1 - B.hT.numParts < B.hT.padPorts.length := by have := x_i.2; wr_omega
+          have hEq : x_i.1 = B.hT.numParts + (x_i.1 - B.hT.numParts) := by wr_omega
+          rw [hEq, B.hT.hbrIds_pad _ hpad_idx] at hgx_i; wr_omega
         refine ⟨⟨B.hT.partBranch.getD x_i.1 0, B.hT.hEx.partBranch_lt x_i.1 hx_part⟩,
           (B.hT.hbrIds_part x_i.1 hx_part).symm.trans hgx_i, ?_⟩
         refine Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hi_u⟩, ?_⟩)
@@ -2026,9 +2026,9 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
         simp only [hi_u, ↓reduceDIte] at he_i
         obtain ⟨idx, hidx_f, he_idx⟩ := Finset.mem_biUnion.mp he_i
         obtain ⟨hidx_r, hpb_eq⟩ := Finset.mem_filter.mp hidx_f
-        set B := Bnd i hi_u
+        wr_set B := Bnd i hi_u
         have hidx_p : idx < B.hT.numParts := Finset.mem_range.mp hidx_r
-        have hidx_n : idx < B.req_i.row.graph.n := by have := B.hT.hEx.row_n; omega
+        have hidx_n : idx < B.req_i.row.graph.n := by have := B.hT.hEx.row_n; wr_omega
         simp only [hidx_n, ↓reduceDIte] at he_idx
         refine ⟨(i.1, B.req_i), B.hmem, (B.heP2 g hg eid).mpr ⟨⟨idx, hidx_n⟩, ?_, he_idx⟩⟩
         rw [B.hT.hbrIds_part idx hidx_p, hpb_eq]; exact hgx
@@ -2039,7 +2039,7 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
     intro p hp
     rcases List.mem_append.mp hp with hctx | hch
     · obtain ⟨hp1, e, he_jn, heidJ_lt, hp2⟩ := hSc.ctxJ_bwd p hctx
-      set eidJ := W_J.joinEdges.getD e.1 0
+      wr_set eidJ := W_J.joinEdges.getD e.1 0
       obtain ⟨heidJ_m, a, ha, b, hb, hj⟩ := hWJ.2.2.2.2.2 e
       have hc := CG.eSup_ctx eidJ heidJ_m (rocBagESup_ctx V heidJ_lt)
       have hget : V.J.edges.getD eidJ (0, 0) = V.J.edge ⟨eidJ, heidJ_m⟩ := List.getD_eq_getElem _ _ heidJ_m
@@ -2068,21 +2068,21 @@ theorem rocBagLift_isBagLiftStep {G : Graph} {d' eMax : ℕ}
       · rw [h1, h2] at hj'; exact hj'.symm
     · obtain ⟨t, ht, hp_ch⟩ := List.mem_flatMap.mp hch
       obtain ⟨hT0⟩ := hTasks_spec t ht
-      set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
+      wr_set i : Fin V.chSeps.length := ⟨t.1, hT0.hi⟩
       have hi_u : i.1 ∈ usedList := by rw [← hTasks_fst]; exact List.mem_map.mpr ⟨t, ht, rfl⟩
-      set B := Bnd i hi_u
-      set H := V.chGraphs.getD i.1 ⟨0, []⟩
+      wr_set B := Bnd i hi_u
+      wr_set H := V.chGraphs.getD i.1 ⟨0, []⟩
       obtain ⟨hp1, e_i, hjn_ei, hp2_sub, hp2_lt, a_i, ha_i, b_i, hb_i, hje_joins⟩ := B.hjP2 p hp_ch
       obtain ⟨e, he_jn, hmatch, hjn_eq⟩ := B.hT.hjnIds_spec e_i
       obtain ⟨he_lt, hsup⟩ := (hSc.jnFn_spec i.1 i.2 e).mp he_jn
       obtain ⟨hw1_lt, hw2_lt, hbr_e⟩ := rocBag_piece_join_endpoints V hR hWJ hSc i ⟨e, he_lt⟩ hsup
-      set eidJ := W_J.joinEdges.getD e 0
+      wr_set eidJ := W_J.joinEdges.getD e 0
       have hp_e1 : (B.req_i.row.graph.edge e_i).1 < B.hT.numParts := (B.hT.hEx.row_edge_sound _ (List.getElem_mem e_i.2)).1
       have hp_e2 : (B.req_i.row.graph.edge e_i).2 < B.hT.numParts := (B.hT.hEx.row_edge_sound _ (List.getElem_mem e_i.2)).2.1
       have hq1_lt : B.hT.partOf.getD (rocBagELocU V eidJ) H.n < B.hT.numParts := by
-        dsimp only [H, eidJ] at *; rcases hmatch with ⟨h3, _⟩ | ⟨h3, _⟩ <;> omega
+        dsimp only [H, eidJ] at *; rcases hmatch with ⟨h3, _⟩ | ⟨h3, _⟩ <;> wr_omega
       have hq2_lt : B.hT.partOf.getD (rocBagELocV V eidJ) H.n < B.hT.numParts := by
-        dsimp only [H, eidJ] at *; rcases hmatch with ⟨_, h4⟩ | ⟨_, h4⟩ <;> omega
+        dsimp only [H, eidJ] at *; rcases hmatch with ⟨_, h4⟩ | ⟨_, h4⟩ <;> wr_omega
       have hbr_get_i : ∀ w < H.n,
           ((List.range H.n).map fun w => gBrOf.getD (rocBagRepEmb V ⟨i.1, B.hT.hi⟩ w) req.row.graph.n).getD w req.row.graph.n =
             gBrOf.getD (rocBagRepEmb V i w) req.row.graph.n := fun w hw => by

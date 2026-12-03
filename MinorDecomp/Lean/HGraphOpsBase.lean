@@ -33,7 +33,7 @@ lemma hgOps_assn_unfold (L : HGLayout) (S : HGState) :
 
 lemma hgOps_getElem_mem_take {l : List ℕ} {i n : ℕ} (hi : i < n) (hn : n ≤ l.length) :
     l[i]'(lt_of_lt_of_le hi hn) ∈ l.take n := by
-  have h1 : i < (l.take n).length := by rw [List.length_take]; omega
+  have h1 : i < (l.take n).length := by rw [List.length_take]; wr_omega
   have h2 : (l.take n)[i]'h1 = l[i]'(lt_of_lt_of_le hi hn) := List.getElem_take
   rw [← h2]; exact List.getElem_mem h1
 
@@ -43,8 +43,8 @@ lemma hgOps_sum_inc_le_edgeSetWork (G : HGraph ℕ ℕ) (C : List ℕ) :
   have h : (C.map fun e => (G.inc e).card).sum ≤ (C.map fun e => (G.inc e).card + 1).sum := by
     induction C with
     | nil => simp
-    | cons _ _ ih => simp [List.map_cons, List.sum_cons]; omega
-  omega
+    | cons _ _ ih => simp [List.map_cons, List.sum_cons]; wr_omega
+  wr_omega
 
 lemma hgOps_len_le_edgeSetWork (G : HGraph ℕ ℕ) (C : List ℕ) :
     C.length ≤ edgeSetWork G C := by
@@ -52,8 +52,8 @@ lemma hgOps_len_le_edgeSetWork (G : HGraph ℕ ℕ) (C : List ℕ) :
   have h : C.length ≤ (C.map fun e => (G.inc e).card + 1).sum := by
     induction C with
     | nil => simp
-    | cons _ _ ih => simp [List.map_cons, List.sum_cons]; omega
-  omega
+    | cons _ _ ih => simp [List.map_cons, List.sum_cons]; wr_omega
+  wr_omega
 
 lemma hgOps_edgeVerts_card_le_sum_inc (G : HGraph ℕ ℕ) (C : List ℕ) :
     (G.edgeVerts C.toFinset).card ≤ (C.map fun e => (G.inc e).card).sum := by
@@ -63,7 +63,7 @@ lemma hgOps_edgeVerts_card_le_sum_inc (G : HGraph ℕ ℕ) (C : List ℕ) :
     simp only [List.toFinset_cons, HGraph.edgeVerts, Finset.biUnion_insert, List.map_cons, List.sum_cons]
     have h1 := Finset.card_union_le (G.inc e) (rest.toFinset.biUnion G.inc)
     dsimp only [HGraph.edgeVerts] at ih
-    omega
+    wr_omega
 
 lemma hgOps_lam_le_sum_inc (G : HGraph ℕ ℕ) {C : List ℕ} (hC : ∀ e ∈ C, e ∈ G.edges) :
     G.lam C.toFinset ≤ (C.map fun e => (G.inc e).card).sum := by
@@ -143,31 +143,31 @@ theorem hgAddIncList_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
     from (0, S, 0, 0)
     with ⟨i, S₁, v_r, s_r⟩
   · have hi_vs : i < vs.length := lt_of_lt_of_le hcond hlen
-    set v₀ := vs[i]'hi_vs
+    wr_set v₀ := vs[i]'hi_vs
     have hv_in_all : v₀ ∈ vs.take len := hgOps_getElem_mem_take hcond hlen
     have hv_lt : v₀ < S.capV := hlt v₀ hv_in_all
     have hv_not_prev : v₀ ∉ vs.take i := by
       intro hm
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-      have hj_i : j < i := by rw [List.length_take] at hj; omega
+      have hj_i : j < i := by rw [List.length_take] at hj; wr_omega
       rw [List.getElem_take] at hjeq
       have hinj := List.nodup_iff_injective_getElem.mp hnd
-      have h1 : j < (vs.take len).length := by rw [List.length_take]; omega
-      have h2 : i < (vs.take len).length := by rw [List.length_take]; omega
+      have h1 : j < (vs.take len).length := by rw [List.length_take]; wr_omega
+      have h2 : i < (vs.take len).length := by rw [List.length_take]; wr_omega
       have heq := hinj (a₁ := ⟨j, h1⟩) (a₂ := ⟨i, h2⟩) (by simpa [v₀] using hjeq)
-      have : j = i := congrArg Fin.val heq; omega
+      have : j = i := congrArg Fin.val heq; wr_omega
     have hv_not_inc : v₀ ∉ S₁.toHGraph.inc e := by
       rw [hinv.inc_e, List.mem_toFinset]; exact hv_not_prev
     have he1 : e ∈ S₁.toHGraph.edges := by rw [hinv.edges]; exact he
     have hdeg1 : S₁.vDeg.getD v₀ 0 + 1 < 2 ^ w := by
       have hd1 := hinv.vDeg_le v₀ hv_lt
       rw [ite_eq_right hv_not_prev] at hd1
-      have := hdeg v₀ hv_lt; omega
+      have := hdeg v₀ hv_lt; wr_omega
     have hsz1 : S₁.eSize.getD e 0 + 1 < 2 ^ w := by
       rw [hinv.valid.eSize_eq_card_inc he1, hinv.inc_e]
       have hle1 : (vs.take i).toFinset.card ≤ (vs.take i).length := List.toFinset_card_le _
       have hle2 : (vs.take i).length ≤ i := List.length_take_le i vs
-      omega
+      wr_omega
     have htake_succ : vs.take (i + 1) = vs.take i ++ [v₀] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_vs, Option.toList_some]
     have hcapV1 := hinv.capV
@@ -179,17 +179,17 @@ theorem hgAddIncList_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
     sep_step
     sep_step from (L, S₁, e, v₀)
     sep_step
-    refine ⟨by omega, by assumption, hcapV1, hcapE1, hcapI1, hinv.edgeNext,
-      by dsimp only [HGState.addInc]; omega, by dsimp only [HGState.addInc]; omega,
+    refine ⟨by wr_omega, by assumption, hcapV1, hcapE1, hcapI1, hinv.edgeNext,
+      by dsimp only [HGState.addInc]; wr_omega, by dsimp only [HGState.addInc]; wr_omega,
       fun u hu => ?_, by rw [← hinv.edges]; assumption, ?_, fun e' hne => ?_⟩
     · have hlen_vD1 : S₁.vDeg.length = S.capV := by rw [hinv.valid.len_vDeg, hcapV1]
       dsimp only [HGState.addInc]
       simp only [htake_succ, List.mem_append, List.mem_singleton]
       by_cases huv : u = v₀
       · subst u
-        rw [hg_getD_set_self (by omega : v₀ < S₁.vDeg.length), ite_eq_left (Or.inr rfl)]
+        rw [hg_getD_set_self (by wr_omega : v₀ < S₁.vDeg.length), ite_eq_left (Or.inr rfl)]
         have hd1 := hinv.vDeg_le v₀ hv_lt
-        rw [ite_eq_right hv_not_prev] at hd1; omega
+        rw [ite_eq_right hv_not_prev] at hd1; wr_omega
       · rw [hg_getD_set_ne (Ne.symm huv)]
         have hd1 := hinv.vDeg_le u hu
         by_cases hm : u ∈ vs.take i
@@ -198,7 +198,7 @@ theorem hgAddIncList_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
     · rw [htake_succ, ‹(S₁.addInc e v₀).toHGraph.inc e = insert v₀ (S₁.toHGraph.inc e)›, hinv.inc_e]
       ext x; simp [or_comm]
     · rw [← hinv.inc_other e' hne]; exact ‹∀ e' ≠ e, (S₁.addInc e v₀).toHGraph.inc e' = S₁.toHGraph.inc e'› e' hne
-  · have hieq : i = len := by have := hinv.hi; omega
+  · have hieq : i = len := by have := hinv.hi; wr_omega
     subst hieq
     sep_run
     · exact hinv.valid

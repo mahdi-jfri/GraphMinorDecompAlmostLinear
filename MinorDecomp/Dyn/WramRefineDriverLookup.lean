@@ -86,14 +86,14 @@ lemma refLookup_depPre {ws ms cap : ℕ} {D : RootedTD (Fin ms)}
   | none =>
     rw [hq] at hpar
     dsimp only at hpar
-    omega
+    wr_omega
   | some q =>
     rw [hq] at hpar
     dsimp only at hpar
     obtain ⟨j, hj, hjq⟩ := hbfs.2.2.2.2.2 i hi hx q hq
     have hjx : (bfsQueueRun cap leftList rightList D.tree.root.1 ms).getD j 0 < ms := by
       rw [hjq]; exact q.isLt
-    have hd := computeDepthsModel_of_bfs ht hdep0 i (by omega) j hj hjx
+    have hd := computeDepthsModel_of_bfs ht hdep0 i (by wr_omega) j hj hjx
     rw [hpar, ← hjq, hd]
     exact lt_of_le_of_lt (Nat.succ_le_of_lt (lt_of_lt_of_le (depth_lt_card D.tree _)
       (Fintype.card_fin ms).le)) hws
@@ -113,7 +113,7 @@ lemma refLookup_depth {ms cap : ℕ} {D : RootedTD (Fin ms)}
   obtain ⟨j, hj, hjx⟩ := List.getElem_of_mem (hbfs.2.2.2.2.1 x)
   have hjx' : (bfsQueueRun cap leftList rightList D.tree.root.1 ms).getD j 0 = x.1 := by
     rw [List.getD_eq_getElem _ _ hj, hjx]
-  have hd := computeDepthsModel_of_bfs ht hdep0 ms le_rfl j (by omega)
+  have hd := computeDepthsModel_of_bfs ht hdep0 ms le_rfl j (by wr_omega)
     (by rw [hjx']; exact x.isLt)
   rw [hlen]
   calc _ = (computeDepthsModel cap (bfsQueueRun cap leftList rightList D.tree.root.1 ms) parList
@@ -161,7 +161,7 @@ lemma refLookup_topPre {ms cap B n : ℕ} {G : SimpleGraph ℕ} {D : RootedTD (F
           encodeBagRow B (refLookupBagOf D (out.outPar.getD
             ((bfsQueueRun cap out.outLeft out.outRight D.tree.root.1 ms)[i]'hi) cap))) := by
   have hbfs := bfsQueueRun_correct ht
-  set order := bfsQueueRun cap out.outLeft out.outRight D.tree.root.1 ms with horder
+  wr_set order := bfsQueueRun cap out.outLeft out.outRight D.tree.root.1 ms with horder
   obtain ⟨hms, -, -, -, -, -, hnodes⟩ := hflat
   -- The facts of one node `y < ms`.
   have hrow : ∀ y (hy : y < ms), out.outBL.getD y 0 = (refLookupBagOf D y).card ∧
@@ -180,11 +180,11 @@ lemma refLookup_topPre {ms cap B n : ℕ} {G : SimpleGraph ℕ} {D : RootedTD (F
     exact Finset.mem_range.mp (hD.1 _ hu)
   have hpcap : out.outPar.getD (order[i]'hi) cap ≤ cap := by
     cases hq : D.tree.parent ⟨order[i]'hi, hx⟩ with
-    | none => rw [hq] at hpar; dsimp only at hpar; omega
-    | some q => rw [hq] at hpar; dsimp only at hpar; have := q.isLt; omega
-  refine ⟨by omega, hpcap, (hrow _ hx).1, (hrow _ hx).2.1, (hrow _ hx).2.2, hbag, fun hp => ?_⟩
+    | none => rw [hq] at hpar; dsimp only at hpar; wr_omega
+    | some q => rw [hq] at hpar; dsimp only at hpar; have := q.isLt; wr_omega
+  refine ⟨by wr_omega, hpcap, (hrow _ hx).1, (hrow _ hx).2.1, (hrow _ hx).2.2, hbag, fun hp => ?_⟩
   cases hq : D.tree.parent ⟨order[i]'hi, hx⟩ with
-  | none => rw [hq] at hpar; dsimp only at hpar; omega
+  | none => rw [hq] at hpar; dsimp only at hpar; wr_omega
   | some q =>
     rw [hq] at hpar
     dsimp only at hpar
@@ -327,9 +327,9 @@ theorem refLookupStage_meets {ws : ℕ} {prog : Program} {f bfsP depP topP fillP
   have hPl : d.out.outPar.length = d.cap := hflat.2.1
   have hBLl : d.out.outBL.length = d.cap := hflat.2.2.2.2.1
   have hBagl : d.out.outBag.length = d.cap * d.B := hflat.2.2.2.2.2.1
-  have hBB : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by omega)
+  have hBB : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hEl : d.G.encode.length = d.G.m + d.G.m + 2 := by
-    simp [Graph.encode, encPairs, Graph.m]; omega
+    simp [Graph.encode, encPairs, Graph.m]; wr_omega
   -- The memory: the header, the arrays of `D_s`, and the blocks as lists.
   sep_apply (rcOutArraysAssn_def d.pOutPar d.cap d.out)
   sep_apply (show Assn.list pOutHdr (refShallowHdr d.D.tree.root.1 d.ms d.cap d.pOutPar d.hpEnd) =
@@ -347,7 +347,7 @@ theorem refLookupStage_meets {ws : ℕ} {prog : Program} {f bfsP depP topP fillP
   rename' l => e0, h => he0
   sep_apply refGraphEncode_split pG d.G
   -- The facts of the calls.
-  have hdepPre := refLookup_depPre (ws := ws) hft hdep0 (by omega)
+  have hdepPre := refLookup_depPre (ws := ws) hft hdep0 (by wr_omega)
   have hdepth := refLookup_depth hft hdep0
   have htopPre := refLookup_topPre d.hD hft hflat hcard
   have htopEq := updateTopListModel_of_bfs d.hD hft htop0
@@ -387,8 +387,8 @@ theorem refLookupStage_meets {ws : ℕ} {prog : Program} {f bfsP depP topP fillP
   have htopFl : topF.length = d.G.n := by rw [← htopFE, updateTopListModel_length, htop0]
   clear htopPre
   -- The edge matrices.
-  have hBBw : d.B * d.B < 2 ^ ws := by omega
-  have hCBw : d.cap * (d.B * d.B) < 2 ^ ws := by omega
+  have hBBw : d.B * d.B < 2 ^ ws := by wr_omega
+  have hCBw : d.cap * (d.B * d.B) < 2 ^ ws := by wr_omega
   sep_step -- bb
   subst hbb
   sep_step -- sz
@@ -409,7 +409,7 @@ theorem refLookupStage_meets {ws : ℕ} {prog : Program} {f bfsP depP topP fillP
       d.out.outBag edges' d.G.adj u v :=
     fun u hu v hv => refLookup_ok d.hD hflat hcard htopEq' hdepth hEdges hu hv
   have hvalid : RefLookupTdValid ws (refLookupTd d topF depF edges') :=
-    ⟨htopFl, hdepFl, hBLl, hBagl, hEl', by dsimp only [refLookupTd]; omega⟩
+    ⟨htopFl, hdepFl, hBLl, hBagl, hEl', by dsimp only [refLookupTd]; wr_omega⟩
   clear hEdges htopEq' hdepth hnodesF
   -- The memory back in the form of the post.
   sep_apply (rcOutArraysAssn_def d.pOutPar d.cap d.out).symm
@@ -428,26 +428,26 @@ theorem refLookupStage_meets {ws : ℕ} {prog : Program} {f bfsP depP topP fillP
   sep_step -- return 0
   rw [hlen, he0]
   push_cast
-  linarith
+  wr_linarith
 
 /-- The cost bound of `refLookupStage_meets`. -/
 lemma refLookup_cost_le (Kb Kd Kt Kf Kp ms cap BB m B1 : ℕ) :
     Kb * (ms + 1) + Kd * (ms + 1) + Kt * (ms * (BB + 1) + 1) + Kf * (cap * BB + 1) +
       Kp * (m * B1 + 1) + 120 ≤
       (Kb + Kd + Kt + Kf + Kp + 120) * ((ms + cap) * (BB + 1) + m * B1 + 1) := by
-  set X := (ms + cap) * (BB + 1) + m * B1 + 1 with hX
-  have hA : ms + cap ≤ (ms + cap) * (BB + 1) := Nat.le_mul_of_pos_right _ (by omega)
-  have hB : ms * (BB + 1) ≤ (ms + cap) * (BB + 1) := Nat.mul_le_mul_right _ (by omega)
-  have hC : cap * BB ≤ (ms + cap) * (BB + 1) := Nat.mul_le_mul (by omega) (by omega)
-  have h1 : Kb * (ms + 1) ≤ Kb * X := Nat.mul_le_mul_left _ (by omega)
-  have h2 : Kd * (ms + 1) ≤ Kd * X := Nat.mul_le_mul_left _ (by omega)
-  have h3 : Kt * (ms * (BB + 1) + 1) ≤ Kt * X := Nat.mul_le_mul_left _ (by omega)
-  have h4 : Kf * (cap * BB + 1) ≤ Kf * X := Nat.mul_le_mul_left _ (by omega)
-  have h5 : Kp * (m * B1 + 1) ≤ Kp * X := Nat.mul_le_mul_left _ (by omega)
-  have h6 : 120 ≤ 120 * X := by omega
+  wr_set X := (ms + cap) * (BB + 1) + m * B1 + 1 with hX
+  have hA : ms + cap ≤ (ms + cap) * (BB + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have hB : ms * (BB + 1) ≤ (ms + cap) * (BB + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+  have hC : cap * BB ≤ (ms + cap) * (BB + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  have h1 : Kb * (ms + 1) ≤ Kb * X := Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Kd * (ms + 1) ≤ Kd * X := Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : Kt * (ms * (BB + 1) + 1) ≤ Kt * X := Nat.mul_le_mul_left _ (by wr_omega)
+  have h4 : Kf * (cap * BB + 1) ≤ Kf * X := Nat.mul_le_mul_left _ (by wr_omega)
+  have h5 : Kp * (m * B1 + 1) ≤ Kp * X := Nat.mul_le_mul_left _ (by wr_omega)
+  have h6 : 120 ≤ 120 * X := by wr_omega
   have e : (Kb + Kd + Kt + Kf + Kp + 120) * X =
       Kb * X + Kd * X + Kt * X + Kf * X + Kp * X + 120 * X := by ring
-  omega
+  wr_omega
 
 /-- The cost of `refLookupStage` up to a constant, `O((ms + cap) (B² + 1) + m (B + 1) + 1)`, for
 callees with the given constants `Kb`, `Kd`, `Kt`, `Kf` and `Kp`. The constant is the same for

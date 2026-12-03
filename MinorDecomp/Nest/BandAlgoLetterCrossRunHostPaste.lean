@@ -206,14 +206,14 @@ public theorem lcRunHostPaste_meets {w : ℕ} {p : Program}
   rcases x with ⟨f, B, rem⟩
   dsimp only [LcRunHostPasteIn.pcs, LcRunHostPasteIn.trackLen, lcRunHostPasteSpace,
     lcRunHostPasteCost] at *
-  set rA := (lcBankSeg f.Xb f.w2Start f.c0).length
-  set rR := (lcBankSeg f.Xb f.s1Start f.c0).length
-  set xA := (f.farA.faceStep^[rA] f.farA_bdry).1
-  set xR := (f.farR.faceStep^[rR] f.farR_bdry).1
-  set xN := lcAlignFlag f.nearM f.fOut_near f.c1 ((f.sR ++ [f.c3]).headD 0)
-  set pcs : List (ℕ × NodeMap × ℕ) := [(0, f.farA, xA), (2, f.farR, xR), (16, f.nearM, xN)]
-  set slots : List (List ℕ) := [List.range f.farA.F, List.range f.farR.F, List.range f.nearM.F]
-  set res := letterPasteRingDet B pcs
+  wr_set rA := (lcBankSeg f.Xb f.w2Start f.c0).length
+  wr_set rR := (lcBankSeg f.Xb f.s1Start f.c0).length
+  wr_set xA := (f.farA.faceStep^[rA] f.farA_bdry).1
+  wr_set xR := (f.farR.faceStep^[rR] f.farR_bdry).1
+  wr_set xN := lcAlignFlag f.nearM f.fOut_near f.c1 ((f.sR ++ [f.c3]).headD 0)
+  wr_set pcs : List (ℕ × NodeMap × ℕ) := [(0, f.farA, xA), (2, f.farR, xR), (16, f.nearM, xN)]
+  wr_set slots : List (List ℕ) := [List.range f.farA.F, List.range f.farR.F, List.range f.nearM.F]
+  wr_set res := letterPasteRingDet B pcs
   -- Split `pScr` (9 = 3 + 3 + 3) and `pTrack` (3 + farA.F + farR.F + nearM.F)
   sep_apply (show Assn.free pScr 9 =
       Assn.list pScr [0, 0, 0] * Assn.free (pScr + 3) 3 * Assn.list (pScr + 3 + 3) [0, 0, 0] by
@@ -264,7 +264,7 @@ public theorem lcRunHostPaste_meets {w : ℕ} {p : Program}
   have hex : ∀ z ∈ pin.extras, z ≤ pin.B.F := by simp [pin]
   have hpc1 : ∀ pc ∈ pcs, pc.1 ≤ B.F := by
     intro pc hpc; simp only [pcs, List.mem_cons, List.not_mem_nil, or_false] at hpc
-    rcases hpc with rfl | rfl | rfl <;> omega
+    rcases hpc with rfl | rfl | rfl <;> wr_omega
   have hslot_le : ∀ i (hi : i < pcs.length), ∀ z ∈ slots.getD i [], z ≤ (pcs[i]'hi).2.1.F := by
     intro i hi z hz
     match i with
@@ -282,7 +282,9 @@ public theorem lcRunHostPaste_meets {w : ℕ} {p : Program}
     | i + 3 => simp [hpcsL] at hi
   have htrLen : lhRunPasteTrackLen pin.pcs pin.extras pin.slots =
       3 + f.farA.F + f.farR.F + f.nearM.F := by
-    simp [pin, lhRunPasteTrackLen, pcs, slots]; omega
+    simp [pin, lhRunPasteTrackLen, pcs, slots]; wr_omega
+  have hpScr_pcs : pScr + 3 + pin.pcs.length < 2 ^ w := by simp only [pin, hpcsL]; wr_omega
+  have hpLens_pcs : pLens + pin.pcs.length < 2 ^ w := by simp only [pin, hpcsL]; wr_omega
   sep_step from pin
   -- Unpack piece maps and split `pTrack` back into `block pTrack 3 * mpA * mpR * mpN`
   sep_apply (show lhRunPieceMapsAssn [pEncA, pEncR, pEncN] pcs =
@@ -312,7 +314,7 @@ public theorem lcRunHostPaste_meets {w : ℕ} {p : Program}
       3 * (700 * lhRunPasteTotF B pcs + 120 * (3 + f.farA.F + f.farR.F + f.nearM.F) + 1120) + 250 := by
     simp only [lhRunPasteRingCost, lcRunRangeCost, htrLen]
     dsimp only [pin, pcs, List.length_cons, List.length_nil]
-    omega
+    wr_omega
   dsimp only [lcRunHostPasteSpec, LcRunHostPasteIn.pcs, LcRunHostPasteIn.trackLen,
     lcRunHostPasteSpace, lcRunHostPasteCost]
   sep_run

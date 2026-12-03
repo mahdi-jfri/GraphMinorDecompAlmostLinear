@@ -149,7 +149,7 @@ lemma kwMainBound_mono {a a' β β' s k r p : ℕ} (ha : a ≤ a') (hb : β ≤ 
     kwMainBound a β s k r p ≤ kwMainBound a' β' s k r p := by
   unfold kwMainBound
   have h3 : 3 ^ β ≤ 3 ^ β' := Nat.pow_le_pow_right (by norm_num) hb
-  have h1 : (β + 1) * (a + 1) ≤ (β' + 1) * (a' + 1) := Nat.mul_le_mul (by omega) (by omega)
+  have h1 : (β + 1) * (a + 1) ≤ (β' + 1) * (a' + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
   have h2 : (β + 1) * (a + 1) * (p + 1) * (s + 2) ^ (k + r + 3) * (r + 1) ^ 2 * (k + 1) ≤
       (β' + 1) * (a' + 1) * (p + 1) * (s + 2) ^ (k + r + 3) * (r + 1) ^ 2 * (k + 1) := by
     gcongr
@@ -184,12 +184,12 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
   obtain ⟨hV, hAn, hAE, hrk, hs, hk, hR, hAR, hun, hbA, hdb, hxb, hzb, hib, hTa, hTb, hvO, hbO,
     hcb, hmb, hqb, hout, hwD, hwI, hwA, hws, hwO, hwv, hwb, hwB, hA⟩ := hOk
   dsimp only [KwMainIn.T, kpAMax] at *
-  set β := S.toHGraph.lam A.toFinset with hβ
-  set T := p * s ^ r with hT
+  wr_set β := S.toHGraph.lam A.toFinset with hβ
+  wr_set T := p * s ^ r with hT
   have hAs : A.toFinset ⊆ S.toHGraph.edgesIn (kpR eh hn nd) := fun e he =>
     mem_edgesIn.mpr ⟨hAE e (List.mem_toFinset.mp he), hAR e (List.mem_toFinset.mp he)⟩
   have hinit : KpInv S.toHGraph (kpR eh hn nd) s k T A [] := KpInv.init hR hAn hAs hne
-  set CI := kpIterCost (A.length + 2 ^ β * T) β s k r p best.length with hCI
+  wr_set CI := kpIterCost (A.length + 2 ^ β * T) β s k r p best.length with hCI
   have h0l : (A ++ ([] : List (List ℕ)).flatten).length = A.length := by simp
   have h0r : arest.length + ([] : List (List ℕ)).flatten.length = arest.length := by simp
   have h0g : (1 : ℕ) = 1 ∨ (1 : ℕ) = 0 := Or.inl rfl
@@ -240,15 +240,15 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       have h2 := hI.weight
       rw [← hβ] at h2
       have h3 : 1 ≤ 2 ^ S.toHGraph.lam (kpLast S.toHGraph (kpR eh hn nd) A Cs) := Nat.one_le_two_pow
-      omega
+      wr_omega
     have hflatC : Cs.flatten.length ≤ Cs.length * T := by
       rw [List.length_flatten]
       have := List.sum_le_length_nsmul (Cs.map List.length) T (fun x hx => by
         obtain ⟨C, hC, rfl⟩ := List.mem_map.mp hx; exact hI.len C hC)
       simpa using this
-    have hCT : Cs.length * T ≤ 2 ^ β * T := Nat.mul_le_mul_right T (by omega : Cs.length ≤ 2 ^ β)
+    have hCT : Cs.length * T ≤ 2 ^ β * T := Nat.mul_le_mul_right T (by wr_omega : Cs.length ≤ 2 ^ β)
     have hA'len : (A ++ Cs.flatten).length = A.length + Cs.flatten.length := List.length_append ..
-    have hA'l : (A ++ Cs.flatten).length ≤ A.length + 2 ^ β * T := by omega
+    have hA'l : (A ++ Cs.flatten).length ≤ A.length + 2 ^ β * T := by wr_omega
     have hAr : (A ++ Cs.flatten).length * r ≤ (A.length + 2 ^ β * T) * r :=
       Nat.mul_le_mul_right _ hA'l
     have hsubC := hI.sub
@@ -257,7 +257,7 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       rw [← kpLast_lam hR hAs hsubC]
       have h2 := hI.weight
       rw [← hβ] at h2
-      have : 2 ^ S.toHGraph.lam (kpLast S.toHGraph (kpR eh hn nd) A Cs) ≤ 2 ^ β := by omega
+      have : 2 ^ S.toHGraph.lam (kpLast S.toHGraph (kpR eh hn nd) A Cs) ≤ 2 ^ β := by wr_omega
       exact (Nat.pow_le_pow_iff_right (by norm_num)).mp this
     have hl3 : ar.length + Cs.flatten.length = arest.length := by assumption
     have hl4 : bdA1.length = bdA.length := by assumption
@@ -275,7 +275,7 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     have hvO1 : r * ibuf1.length ≤ vOut1.length := by rw [hl8, hl9]; exact hvO
     have hbO1 : r * ibuf1.length ≤ bdOut1.length := by rw [hl8, hl10]; exact hbO
     have hout1 : chipTreeMaxNodes s k * (T + 1) ≤ out1.length := by rw [hl14]; exact hout
-    have hwb1 : 2 * bdOut1.length + 2 < 2 ^ w := by omega
+    have hwb1 : 2 * bdOut1.length + 2 < 2 ^ w := by wr_omega
     have hAm : ∀ e ∈ A ++ Cs.flatten, e ∈ S.toHGraph.edgesIn (kpR eh hn nd) := fun e he =>
       hA'R (List.mem_toFinset.mpr he)
     have hOk' : (KwMainIn.mk L S (A ++ Cs.flatten) ar bdA1 dbuf1 xbuf1 zbuf1 ibuf1 vOut1 bdOut1
@@ -283,25 +283,25 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       refine ⟨hV, hI.nodup, fun e he => edgesIn_subset _ _ (hAm e he), hrk, hs, hk, hR,
         fun e he => (mem_edgesIn.mp (hAm e he)).2, hun, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hvO1,
         hbO1, ?_, ?_, ?_, hout1, ?_, ?_, ?_, ?_, ?_, ?_, hwb1, ?_, hA⟩ <;>
-        dsimp only [KwMainIn.T] <;> omega
+        dsimp only [KwMainIn.T] <;> wr_omega
     have hstepc : kpStepCost (A ++ Cs.flatten).length (S.toHGraph.lam (A ++ Cs.flatten).toFinset) s k r p
         best1.length + 100 ≤ CI := by
       have h1 := kwMainCost_le (A ++ Cs.flatten).length (S.toHGraph.lam (A ++ Cs.flatten).toFinset) s k r p
       have h2 := kwMainBound_mono (s := s) (k := k) (r := r) (p := p) hA'l hlam'
       rw [hCI, hl15]
       unfold kpStepCost kpIterCost
-      omega
-    have hpos : 1 ≤ kpLeft β Cs.length 1 := by unfold kpLeft; simp; omega
-    have haP1 : aP + ((A ++ Cs.flatten).length + ar.length) < 2 ^ w := by omega
-    have hbAP1 : bdAP + bdA1.length < 2 ^ w := by omega
-    have hxsP1 : xsP + xbuf1.length < 2 ^ w := by omega
-    have hzP1 : zP + zbuf1.length < 2 ^ w := by omega
-    have hiP1 : iP + ibuf1.length < 2 ^ w := by omega
-    have hvOutP1 : vOutP + vOut1.length < 2 ^ w := by omega
-    have hbdOutP1 : bdOutP + bdOut1.length < 2 ^ w := by omega
-    have houtP1 : outP + out1.length < 2 ^ w := by omega
-    have hbestP1 : bestP + best1.length < 2 ^ w := by omega
-    have hbr : best1.length ≤ ar.length := by omega
+      wr_omega
+    have hpos : 1 ≤ kpLeft β Cs.length 1 := by unfold kpLeft; simp; wr_omega
+    have haP1 : aP + ((A ++ Cs.flatten).length + ar.length) < 2 ^ w := by wr_omega
+    have hbAP1 : bdAP + bdA1.length < 2 ^ w := by wr_omega
+    have hxsP1 : xsP + xbuf1.length < 2 ^ w := by wr_omega
+    have hzP1 : zP + zbuf1.length < 2 ^ w := by wr_omega
+    have hiP1 : iP + ibuf1.length < 2 ^ w := by wr_omega
+    have hvOutP1 : vOutP + vOut1.length < 2 ^ w := by wr_omega
+    have hbdOutP1 : bdOutP + bdOut1.length < 2 ^ w := by wr_omega
+    have houtP1 : outP + out1.length < 2 ^ w := by wr_omega
+    have hbestP1 : bestP + best1.length < 2 ^ w := by wr_omega
+    have hbr : best1.length ≤ ar.length := by wr_omega
     sep_step from (⟨⟨L, S, A ++ Cs.flatten, ar, bdA1, dbuf1, xbuf1, zbuf1, ibuf1, vOut1, bdOut1,
       cb1, mb1, qb1, out1, best1, s, k, r, p⟩, eh, hn, nd⟩ : KpStepIn)
     have hso : KpStepOut S.toHGraph (kpR eh hn nd) s k p T (A ++ Cs.flatten) c mb' arest' := by assumption
@@ -318,18 +318,18 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     have hm11 : qb'.length = qb1.length := by assumption
     have hm12 : out'.length = out1.length := by assumption
     have hm13 : best'.length = best1.length := by assumption
-    have hn2 : bdA'.length = bdA.length := by omega
-    have hn3 : dbuf'.length = dbuf.length := by omega
-    have hn4 : xbuf'.length = xbuf.length := by omega
-    have hn5 : zbuf'.length = zbuf.length := by omega
-    have hn6 : ibuf'.length = ibuf.length := by omega
-    have hn7 : vOut'.length = vOut.length := by omega
-    have hn8 : bdOut'.length = bdOut.length := by omega
-    have hn9 : cb'.length = cb.length := by omega
-    have hn10 : mb'.length = mb.length := by omega
-    have hn11 : qb'.length = qb.length := by omega
-    have hn12 : out'.length = out.length := by omega
-    have hn13 : best'.length = best.length := by omega
+    have hn2 : bdA'.length = bdA.length := by wr_omega
+    have hn3 : dbuf'.length = dbuf.length := by wr_omega
+    have hn4 : xbuf'.length = xbuf.length := by wr_omega
+    have hn5 : zbuf'.length = zbuf.length := by wr_omega
+    have hn6 : ibuf'.length = ibuf.length := by wr_omega
+    have hn7 : vOut'.length = vOut.length := by wr_omega
+    have hn8 : bdOut'.length = bdOut.length := by wr_omega
+    have hn9 : cb'.length = cb.length := by wr_omega
+    have hn10 : mb'.length = mb.length := by wr_omega
+    have hn11 : qb'.length = qb.length := by wr_omega
+    have hn12 : out'.length = out.length := by wr_omega
+    have hn13 : best'.length = best.length := by wr_omega
     sep_step
     · -- the loop stops
       have hc2 : c < 2 := by assumption
@@ -337,42 +337,42 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
         rcases hso with ⟨h1, h2, h3, h4⟩ | ⟨h1, h2⟩ | ⟨h1, -⟩
         · exact Or.inl ⟨h1, h2, h3, h4⟩
         · exact Or.inr ⟨h1, h2⟩
-        · omega
+        · wr_omega
       have hgo' : (0 : ℕ) = 1 ∨ (0 : ℕ) = 0 := Or.inr rfl
-      have hn1 : arest'.length + Cs.flatten.length = arest.length := by omega
+      have hn1 : arest'.length + Cs.flatten.length = arest.length := by wr_omega
       have hz : kpLeft β Cs.length 0 = 0 := by simp [kpLeft]
       have hCI1 : CI ≤ kpLeft β Cs.length 1 * CI := Nat.le_mul_of_pos_left CI hpos
       sep_step
       simp only [hz, Nat.cast_zero, zero_mul]
       push_cast at hCI1 ⊢
-      omega
+      wr_omega
     · -- a new class
       have hc2 : 2 ≤ c := by assumption
       obtain ⟨-, hcT, hcl, hnd, B, hB, hB'⟩ : 2 ≤ c ∧ c - 2 ≤ T ∧ c - 2 ≤ arest'.length ∧
           (arest'.take (c - 2)).Nodup ∧ ∃ B, KwSplit S.toHGraph s k (A ++ Cs.flatten).toFinset B ∧
             (arest'.take (c - 2)).toFinset = B ∩ S.toHGraph.edgesIn (kpR eh hn nd) := by
         rcases hso with ⟨h1, -⟩ | ⟨h1, -⟩ | h
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · exact h
       obtain ⟨B', hB'def⟩ : ∃ B', B' = arest'.take (c - 2) := ⟨_, rfl⟩
       rw [← hB'def] at hnd hB'
-      have hB'l : B'.length = c - 2 := by rw [hB'def]; simp; omega
-      have hI' : KpInv S.toHGraph (kpR eh hn nd) s k T A (Cs ++ [B']) := hI.split hR hAs hB hnd hB' (by omega)
+      have hB'l : B'.length = c - 2 := by rw [hB'def]; simp; wr_omega
+      have hI' : KpInv S.toHGraph (kpR eh hn nd) s k T A (Cs ++ [B']) := hI.split hR hAs hB hnd hB' (by wr_omega)
       have hbuf : (A ++ Cs.flatten) ++ arest' =
           (A ++ (Cs ++ [B']).flatten) ++ arest'.drop (c - 2) := by
         rw [hB'def]
         simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
           List.append_assoc, List.take_append_drop]
-      have hens : Cs.length < en.length := by omega
+      have hens : Cs.length < en.length := by wr_omega
       have hens2 : Cs.length < (pwEnds A.length Cs ++ en.drop Cs.length).length := by
-        simp; omega
+        simp; wr_omega
       sep_step
       sep_step
       have hv : (A ++ Cs.flatten).length + (c - 2) = A.length + Cs.flatten.length + B'.length := by
-        simp; omega
+        simp; wr_omega
       sep_step
-      have hv' : n = A.length + Cs.flatten.length + B'.length := by omega
+      have hv' : n = A.length + Cs.flatten.length + B'.length := by wr_omega
       rw [kp_ends_set A.length Cs en B' hens hv']
       sep_apply (show Assn.list aP ((A ++ Cs.flatten) ++ arest') =
           Assn.list aP ((A ++ (Cs ++ [B']).flatten) ++ arest'.drop (c - 2)) by rw [hbuf])
@@ -382,12 +382,12 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       have hn1 : (arest'.drop (c - 2)).length + (Cs ++ [B']).flatten.length = arest.length := by
         simp only [List.length_drop, List.flatten_append, List.flatten_cons, List.flatten_nil,
           List.append_nil, List.length_append]
-        omega
+        wr_omega
       have hnl : (A ++ (Cs ++ [B']).flatten).length = (A ++ Cs.flatten).length + (c - 2) := by
-        simp; omega
+        simp; wr_omega
       have hhl : (Cs ++ [B']).length = Cs.length + 1 := by simp
       have hleft : kpLeft β (Cs ++ [B']).length 1 + 1 = kpLeft β Cs.length 1 := by
-        unfold kpLeft; simp; omega
+        unfold kpLeft; simp; wr_omega
       have hkey : ((kpLeft β Cs.length 1 : ℕ) : ℤ) * (CI : ℤ) =
           ((kpLeft β (Cs ++ [B']).length 1 : ℕ) : ℤ) * CI + CI := by
         rw [← hleft]; push_cast; ring
@@ -395,27 +395,27 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
   · -- after the loop
     have hgo : go ≠ 1 := by assumption
     have hI : KpInv S.toHGraph (kpR eh hn nd) s k T A Cs := hinv
-    have hg0 : go = 0 := by rcases hinv_1 with h | h <;> omega
+    have hg0 : go = 0 := by rcases hinv_1 with h | h <;> wr_omega
     have hex := hinv_2 hg0
     have hlenC : Cs.length + 1 ≤ 2 ^ β := by
       have h1 := (length_le_pwWeight (G := S.toHGraph) Cs)
       have h2 := hI.weight
       rw [← hβ] at h2
       have h3 : 1 ≤ 2 ^ S.toHGraph.lam (kpLast S.toHGraph (kpR eh hn nd) A Cs) := Nat.one_le_two_pow
-      omega
-    have hCe : Cs.length ≤ en.length := by omega
+      wr_omega
+    have hCe : Cs.length ≤ en.length := by wr_omega
     have hz : kpLeft β Cs.length go = 0 := by simp [kpLeft, hgo]
     sep_step
     · have hc1 : c0 = 1 := by assumption
       have hfin : KpLoopOut S.toHGraph (kpR eh hn nd) s k p T A 1 Cs mb1 := by
         rcases hex with ⟨-, h2, h3, h4⟩ | ⟨h1, -⟩
         · exact Or.inl ⟨rfl, h2, h3, h4⟩
-        · omega
+        · wr_omega
       sep_run
     · have hc1 : c0 ≠ 1 := by assumption
       have hfin : KpLoopOut S.toHGraph (kpR eh hn nd) s k p T A (Cs.length + 2) Cs mb1 := by
         rcases hex with ⟨h1, -⟩ | ⟨-, h2⟩
-        · omega
+        · wr_omega
         · exact Or.inr ⟨rfl, hI, kpLast_kwl hR hAs hI.sub h2⟩
       have hCf := kp_length_le_flatten hI.ne
       have hl3 : ar.length + Cs.flatten.length = arest.length := by assumption
@@ -423,6 +423,6 @@ theorem kpLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       sep_run
   · rw [hk0, hLC]
     push_cast
-    omega
+    wr_omega
 
 end MinorDecomp

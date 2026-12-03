@@ -103,7 +103,7 @@ def wsFindCost (x : WsFindArg) (_ : List ℕ) : ℕ :=
 lemma wsFind_cost_le {s k : ℕ} (hk : 1 ≤ k) :
     2 * wsRecCost s k 1 0 1 + 100 ≤ 1000 * 4 ^ k * (s + 1) ^ (6 * k + 2) := by
   unfold wsRecCost wsW
-  rw [show 2 * k - 0 - 1 = 2 * k - 1 by omega]
+  rw [show 2 * k - 0 - 1 = 2 * k - 1 by wr_omega]
   have h1 := wsTree_root_le (s := s) hk
   have e : 1000 * 4 ^ k * (s + 1) ^ (6 * k + 2) =
       1000 * ((s + 1) * (s + 1)) * (4 ^ k * (s + 1) ^ (6 * k)) := by ring
@@ -117,7 +117,7 @@ lemma wsFind_cost_le {s k : ℕ} (hk : 1 ≤ k) :
   have hS1 : 1 ≤ S := by rw [← hS]; exact Nat.one_le_iff_ne_zero.mpr (by positivity)
   have h4 : S * X ≤ S * Y := Nat.mul_le_mul_left S h1
   have h5 : 1 ≤ S * Y := Nat.one_le_iff_ne_zero.mpr (by positivity)
-  nlinarith
+  wr_nlinarith
 
 lemma wsMarks_empty_set_one {n v : ℕ} : (wsMarks n ∅).set v 1 = wsSt n [v].toFinset ∅ := by
   apply List.ext_getElem (by simp [length_wsSt, length_wsMarks])
@@ -157,7 +157,7 @@ lemma wsFound_witness {G : Graph} {s k v r : ℕ} {T : TreeDecomp} {t : Fin T.k}
   obtain ⟨D, R, hp, hacc, hnd, hC, hl⟩ := hf
   have hr : r ≤ s := by
     rw [List.length_take] at hl
-    omega
+    wr_omega
   rw [hC]
   exact ⟨hr, hnd, isWellStructured_of_wsAccept hT ht hp hacc⟩
 
@@ -193,8 +193,8 @@ theorem wsFind_meets {w : ℕ} {p : Program} {f rec : ℕ} (hp : p.procs[f]? = s
     Meets w p f ((wsFindSpec w).withCost wsFindCost) := by
   sep_enter ⟨G, N, s, k, v, T, t, buf, ob⟩ with hG hN hT ht hvL hk hks hbl hob hw
   obtain ⟨hvn, hvs⟩ := (hN.mem_lowDeg hG).mp hvL
-  have hs1 : 1 ≤ s := by omega
-  have hbuf1 := prefix_set_length (List.nil_prefix (l := buf)) (by simp; omega) v
+  have hs1 : 1 ≤ s := by wr_omega
+  have hbuf1 := prefix_set_length (List.nil_prefix (l := buf)) (by simp; wr_omega) v
   simp only [List.nil_append, List.length_nil] at hbuf1
   have hS1 : WSState G s k v [v].toFinset ∅ [{v}] := by
     simpa using wsState_init_free hvL hk

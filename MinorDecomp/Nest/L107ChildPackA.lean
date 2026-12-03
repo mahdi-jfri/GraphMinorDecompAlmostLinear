@@ -111,16 +111,16 @@ theorem l107ChildPackA_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hholefit : partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) + 2 ≤
       x.idx.d.words.length := by
-    have h := partStart_add_le x.idx.d.parts (i := 18 + 4 * (3 * x.idx.I.n + 2)) (by omega)
+    have h := partStart_add_le x.idx.d.parts (i := 18 + 4 * (3 * x.idx.I.n + 2)) (by wr_omega)
     rw [x.dr_getD_holes, List.length_ofFn] at h
-    rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by omega]
+    rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by wr_omega]
     exact h
   have hgE : ∀ h, x.idx.d.words[4 * (3 * x.idx.I.n + 2) + 19]'h =
       partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have hslO := x.holes_slice
   have hho : (xHo).length = 2 := List.length_ofFn
   have hl0 : (xW0).length = 8 + (xvL l107Op0).length + (xeL l107Op0).length +

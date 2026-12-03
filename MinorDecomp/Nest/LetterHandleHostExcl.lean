@@ -468,7 +468,7 @@ theorem not_near_cell_of_ports {t : Fin sph.cells.length}
     (ht : onChosenSide sph.M.toMap (sph.Γ (BandSphere.top n)) sph.fOut (sph.refs t).faceA)
     {v : ℕ} (hvt : v ∈ sph.cells[t].verts) : v ∉ sph.ports := by
   intro hv
-  have hin := sph.insideV_mono (BandSphere.le_top ⟨0, by omega⟩) (sph.ports_insideV hv)
+  have hin := sph.insideV_mono (BandSphere.le_top ⟨0, by wr_omega⟩) (sph.ports_insideV hv)
   have hoff := sph.ports_off_D hv (BandSphere.top n)
   exact sph.not_both (BandSphere.top n) (sph.face_side hin hoff hvt) ht
 

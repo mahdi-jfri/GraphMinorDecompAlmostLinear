@@ -79,19 +79,19 @@ private lemma deltaTableList_isSingleton_getElem (σ n : ℕ) (X : Fin n) {idx :
   intro qr ql sym v bx
   have hpow : 0 < 2 ^ n := Nat.two_pow_pos n
   have hQ : (DTA.isSingleton σ n X).numStates = 3 := rfl
-  have hsym_lt : sym < σ * 2 ^ n := by dsimp only [sym]; omega
+  have hsym_lt : sym < σ * 2 ^ n := by dsimp only [sym]; wr_omega
   have ha_lt : sym / 2 ^ n < σ := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hsym_lt)
   have hv_lt : v < 2 ^ n := Nat.mod_lt sym hpow
-  have hql_lt : ql < 3 := Nat.mod_lt _ (by omega)
-  have hqr_lt : qr < 3 := Nat.mod_lt _ (by omega)
+  have hql_lt : ql < 3 := Nat.mod_lt _ (by wr_omega)
+  have hqr_lt : qr < 3 := Nat.mod_lt _ (by wr_omega)
   have hidx_eq2 : ((sym / 2 ^ n) * 2 ^ n + v) * (DTA.isSingleton σ n X).numStates *
       (DTA.isSingleton σ n X).numStates + ql * (DTA.isSingleton σ n X).numStates + qr = idx := by
     have h1 : sym / 2 ^ n * 2 ^ n + v = sym := by
       rw [Nat.mul_comm]; exact Nat.div_add_mod sym (2 ^ n)
-    rw [hQ, h1]; dsimp only [sym, ql, qr]; omega
+    rw [hQ, h1]; dsimp only [sym, ql, qr]; wr_omega
   have hlen : (deltaTableList (DTA.isSingleton σ n X)).length = σ * 2 ^ n * 9 := by
     rw [length_deltaTableList, hQ]; ring
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   have hget := deltaTableList_getElem_av (DTA.isSingleton σ n X)
     ⟨sym / 2 ^ n, ha_lt⟩ ⟨v, hv_lt⟩ ⟨ql, hql_lt⟩ ⟨qr, hqr_lt⟩
   simp only [hidx_eq2] at hget
@@ -110,18 +110,18 @@ theorem dtaBuildIsSingleton_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ d0 : List ℕ, ⌜d0.length = σ * 2 ^ n * 9⌝ * Assn.list pDelta d0 from rfl)
   sep_words
   have h32_ws : 32 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 32 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have h9_ws : 9 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have h9_ws : 9 < 2 ^ ws := by wr_omega
   have hpow_pos : 0 < 2 ^ n := Nat.two_pow_pos n
   have hpowX_pos : 0 < 2 ^ X.1 := Nat.two_pow_pos X.1
-  have hsn_ws : σ * 2 ^ n < 2 ^ ws := by omega
-  have htot_ws : σ * 2 ^ n * 9 < 2 ^ ws := by omega
+  have hsn_ws : σ * 2 ^ n < 2 ^ ws := by wr_omega
+  have htot_ws : σ * 2 ^ n * 9 < 2 ^ ws := by wr_omega
   have hpA_end : pAcc + 3 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpD_end : 0 < σ * 2 ^ n * 9 → pDelta + σ * 2 ^ n * 9 ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- mem[pAcc] := 0
   sep_step -- mem[pAcc + 1] := 1
   sep_step -- mem[pAcc + 2] := 0
@@ -145,10 +145,10 @@ theorem dtaBuildIsSingleton_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨idx, out, rqr, rt1, rql, rsym, rv, rbx, rs⟩
   · rw [DtaSingInv_def] at hinv
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
-    have hqr_lt : idx % 3 < 3 := Nat.mod_lt _ (by omega)
-    have hql_lt : (idx / 3) % 3 < 3 := Nat.mod_lt _ (by omega)
+    have hqr_lt : idx % 3 < 3 := Nat.mod_lt _ (by wr_omega)
+    have hql_lt : (idx / 3) % 3 < 3 := Nat.mod_lt _ (by wr_omega)
     have hv_lt : ((idx / 3) / 3) % 2 ^ n < 2 ^ n := Nat.mod_lt _ hpow_pos
-    have hbx_lt : (((idx / 3) / 3) % 2 ^ n / 2 ^ X.1) % 2 < 2 := Nat.mod_lt _ (by omega)
+    have hbx_lt : (((idx / 3) / 3) % 2 ^ n / 2 ^ X.1) % 2 < 2 := Nat.mod_lt _ (by wr_omega)
     have hspec := deltaTableList_isSingleton_getElem σ n X hcond
     dsimp only at hspec
     sep_step -- qr := idx % 3
@@ -166,35 +166,35 @@ theorem dtaBuildIsSingleton_meets {ws : ℕ} {prog : Program} {f : ℕ}
     · sep_step -- s := 2
       sep_step -- mem[pDelta + idx] := s
       have hval : 2 = (deltaTableList (DTA.isSingleton σ n X)).getD idx 0 := by
-        rw [hspec]; omega
+        rw [hspec]; wr_omega
       have hinv' : DtaSingInv σ n X (idx + 1) (out.set idx 2) := by
-        rw [DtaSingInv_def]; refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-        rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+        rw [DtaSingInv_def]; refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+        rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-        · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+        · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
         · rw [List.getElem_set_self]; exact hval
       sep_step -- idx := idx + 1
     · sep_step -- skip
       sep_step -- mem[pDelta + idx] := s
       have hval : s = (deltaTableList (DTA.isSingleton σ n X)).getD idx 0 := by
-        rw [hspec]; omega
+        rw [hspec]; wr_omega
       have hinv' : DtaSingInv σ n X (idx + 1) (out.set idx s) := by
-        rw [DtaSingInv_def]; refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-        rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+        rw [DtaSingInv_def]; refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+        rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-        · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+        · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
         · rw [List.getElem_set_self]; exact hval
       sep_step -- idx := idx + 1
   · rw [DtaSingInv_def] at hinv
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
-    have hidx_eq : idx = σ * 2 ^ n * 9 := by omega
+    have hidx_eq : idx = σ * 2 ^ n * 9 := by wr_omega
     subst hidx_eq
     have hout_eq : out = deltaTableList (DTA.isSingleton σ n X) := by
       apply List.ext_getElem
       · rw [hout_len, length_deltaTableList]; change σ * 2 ^ n * 9 = σ * (2 ^ n * 3 * 3); ring
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (deltaTableList _) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pDelta out = Assn.list pDelta (deltaTableList (DTA.isSingleton σ n X)) from congrArg _ hout_eq)
     sep_step -- return 0
 
@@ -300,19 +300,19 @@ private lemma deltaTableList_childRel_getElem (σ n : ℕ) (dir : Bool) (X Y : F
   intro qr ql sym v
   have hpow : 0 < 2 ^ n := Nat.two_pow_pos n
   have hQ : (DTA.childRel σ n dir X Y).numStates = 4 := rfl
-  have hsym_lt : sym < σ * 2 ^ n := by dsimp only [sym]; omega
+  have hsym_lt : sym < σ * 2 ^ n := by dsimp only [sym]; wr_omega
   have ha_lt : sym / 2 ^ n < σ := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hsym_lt)
   have hv_lt : v < 2 ^ n := Nat.mod_lt sym hpow
-  have hql_lt : ql < 4 := Nat.mod_lt _ (by omega)
-  have hqr_lt : qr < 4 := Nat.mod_lt _ (by omega)
+  have hql_lt : ql < 4 := Nat.mod_lt _ (by wr_omega)
+  have hqr_lt : qr < 4 := Nat.mod_lt _ (by wr_omega)
   have hidx_eq2 : ((sym / 2 ^ n) * 2 ^ n + v) * (DTA.childRel σ n dir X Y).numStates *
       (DTA.childRel σ n dir X Y).numStates + ql * (DTA.childRel σ n dir X Y).numStates + qr = idx := by
     have h1 : sym / 2 ^ n * 2 ^ n + v = sym := by
       rw [Nat.mul_comm]; exact Nat.div_add_mod sym (2 ^ n)
-    rw [hQ, h1]; dsimp only [sym, ql, qr]; omega
+    rw [hQ, h1]; dsimp only [sym, ql, qr]; wr_omega
   have hlen : (deltaTableList (DTA.childRel σ n dir X Y)).length = σ * 2 ^ n * 16 := by
     rw [length_deltaTableList, hQ]; ring
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   have hget := deltaTableList_getElem_av (DTA.childRel σ n dir X Y)
     ⟨sym / 2 ^ n, ha_lt⟩ ⟨v, hv_lt⟩ ⟨ql, hql_lt⟩ ⟨qr, hqr_lt⟩
   simp only [hidx_eq2] at hget
@@ -331,20 +331,20 @@ theorem dtaBuildChildRel_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     ⨆ d0 : List ℕ, ⌜d0.length = σ * 2 ^ n * 16⌝ * Assn.list pDelta d0 from rfl)
   sep_words
   have h32_ws : 32 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 32 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
-  have h16_ws : 16 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
+  have h16_ws : 16 < 2 ^ ws := by wr_omega
   have hpow_pos : 0 < 2 ^ n := Nat.two_pow_pos n
   have hpowX_pos : 0 < 2 ^ X.1 := Nat.two_pow_pos X.1
   have hpowY_pos : 0 < 2 ^ Y.1 := Nat.two_pow_pos Y.1
-  have hsn_ws : σ * 2 ^ n < 2 ^ ws := by omega
-  have htot_ws : σ * 2 ^ n * 16 < 2 ^ ws := by omega
+  have hsn_ws : σ * 2 ^ n < 2 ^ ws := by wr_omega
+  have htot_ws : σ * 2 ^ n * 16 < 2 ^ ws := by wr_omega
   have hpA_end : pAcc + 4 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpD_end : 0 < σ * 2 ^ n * 16 → pDelta + σ * 2 ^ n * 16 ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- mem[pAcc] := 0
   sep_step -- mem[pAcc + 1] := 0
   sep_step -- mem[pAcc + 2] := 1
@@ -369,8 +369,8 @@ theorem dtaBuildChildRel_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     with ⟨idx, out, rqr, rt1, rql, rsym, rv, rbx, rby, rst⟩
   · rw [DtaChildInv_def] at hinv
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
-    have hqr_lt : idx % 4 < 4 := Nat.mod_lt _ (by omega)
-    have hql_lt : (idx / 4) % 4 < 4 := Nat.mod_lt _ (by omega)
+    have hqr_lt : idx % 4 < 4 := Nat.mod_lt _ (by wr_omega)
+    have hql_lt : (idx / 4) % 4 < 4 := Nat.mod_lt _ (by wr_omega)
     have hv_lt : ((idx / 4) / 4) % 2 ^ n < 2 ^ n := Nat.mod_lt _ hpow_pos
     have hbx_eq : (((idx / 4) / 4) % 2 ^ n / 2 ^ X.1) % 2 =
         if (((idx / 4) / 4) % 2 ^ n).testBit X.1 = true then 1 else 0 :=
@@ -395,22 +395,22 @@ theorem dtaBuildChildRel_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     sep_step -- mem[pDelta + idx] := st
     have hinv' : DtaChildInv σ n dir X Y (idx + 1)
         (out.set idx (DTA.childStep dir (v.testBit X.1) (v.testBit Y.1) ql (idx % 4))) := by
-      rw [DtaChildInv_def]; refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+      rw [DtaChildInv_def]; refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+      · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
       · rw [List.getElem_set_self, hspec]; simp only [hv, hql, hsym]
     sep_step -- idx := idx + 1
   · rw [DtaChildInv_def] at hinv
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
-    have hidx_eq : idx = σ * 2 ^ n * 16 := by omega
+    have hidx_eq : idx = σ * 2 ^ n * 16 := by wr_omega
     subst hidx_eq
     have hout_eq : out = deltaTableList (DTA.childRel σ n dir X Y) := by
       apply List.ext_getElem
       · rw [hout_len, length_deltaTableList]; change σ * 2 ^ n * 16 = σ * (2 ^ n * 4 * 4); ring
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (deltaTableList _) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pDelta out = Assn.list pDelta (deltaTableList (DTA.childRel σ n dir X Y)) from congrArg _ hout_eq)
     sep_step -- return 0
 

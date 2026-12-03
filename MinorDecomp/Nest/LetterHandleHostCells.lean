@@ -232,7 +232,7 @@ theorem idx_classify (i : Fin D.allCells.length) :
     change D.allCells[i.1]'i.2 = D.holeCell; simp only [hi0, allCells, List.getElem_cons_zero]
   · have hsub : i.1 - 1 < (D.nearIdx.map D.nearCellOf ++ D.farAIdx.map D.farACellOf ++
         D.farRAIdx.map D.farRACellOf ++ D.farRBIdx.map D.farRBCellOf).length := by
-      have := i.2; simp only [allCells, List.length_cons] at this; omega
+      have := i.2; simp only [allCells, List.length_cons] at this; wr_omega
     have hget : D.allCells[i] = (D.nearIdx.map D.nearCellOf ++ D.farAIdx.map D.farACellOf ++
         D.farRAIdx.map D.farRACellOf ++ D.farRBIdx.map D.farRBCellOf)[i.1 - 1]'hsub := by
       rcases i with ⟨_ | m, hm⟩
@@ -240,34 +240,34 @@ theorem idx_classify (i : Fin D.allCells.length) :
       · simp only [Nat.add_sub_cancel, allCells]; rfl
     by_cases h1 : i.1 - 1 < D.nearIdx.length
     · right; left
-      refine ⟨D.nearIdx[i.1 - 1]'h1, ⟨i.1 - 1, h1⟩, rfl, by simp; omega, ?_,
+      refine ⟨D.nearIdx[i.1 - 1]'h1, ⟨i.1 - 1, h1⟩, rfl, by simp; wr_omega, ?_,
         (D.mem_nearIdx _).mp (List.getElem_mem h1)⟩
-      rw [hget, List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+      rw [hget, List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
         List.getElem_append_left (by simp; exact h1), List.getElem_map]
     by_cases h2 : i.1 - 1 - D.nearIdx.length < D.farAIdx.length
     · right; right; left
-      refine ⟨D.farAIdx[i.1 - 1 - D.nearIdx.length]'h2, ⟨i.1 - 1 - D.nearIdx.length, h2⟩, rfl, by simp; omega, ?_,
+      refine ⟨D.farAIdx[i.1 - 1 - D.nearIdx.length]'h2, ⟨i.1 - 1 - D.nearIdx.length, h2⟩, rfl, by simp; wr_omega, ?_,
         (D.mem_farAIdx _).mp (List.getElem_mem h2)⟩
-      rw [hget, List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-        List.getElem_append_right (by simp; omega)]
+      rw [hget, List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+        List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_map, List.getElem_map]
     by_cases h3 : i.1 - 1 - D.nearIdx.length - D.farAIdx.length < D.farRAIdx.length
     · right; right; right; left
       refine ⟨D.farRAIdx[i.1 - 1 - D.nearIdx.length - D.farAIdx.length]'h3,
-        ⟨i.1 - 1 - D.nearIdx.length - D.farAIdx.length, h3⟩, rfl, by simp; omega, ?_,
+        ⟨i.1 - 1 - D.nearIdx.length - D.farAIdx.length, h3⟩, rfl, by simp; wr_omega, ?_,
         (D.mem_farRAIdx _).mp (List.getElem_mem h3)⟩
-      rw [hget, List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+      rw [hget, List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_append, List.length_map, List.getElem_map]
-      congr 2; omega
+      congr 2; wr_omega
     · right; right; right; right
       have h4 : i.1 - 1 - D.nearIdx.length - D.farAIdx.length - D.farRAIdx.length < D.farRBIdx.length := by
-        simp only [List.length_append, List.length_map] at hsub; omega
+        simp only [List.length_append, List.length_map] at hsub; wr_omega
       refine ⟨D.farRBIdx[i.1 - 1 - D.nearIdx.length - D.farAIdx.length - D.farRAIdx.length]'h4,
-        ⟨i.1 - 1 - D.nearIdx.length - D.farAIdx.length - D.farRAIdx.length, h4⟩, rfl, by simp; omega, ?_,
+        ⟨i.1 - 1 - D.nearIdx.length - D.farAIdx.length - D.farRAIdx.length, h4⟩, rfl, by simp; wr_omega, ?_,
         (D.mem_farRBIdx _).mp (List.getElem_mem h4)⟩
-      rw [hget, List.getElem_append_right (by simp; omega)]
+      rw [hget, List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_append, List.length_map, List.getElem_map]
-      congr 2; omega
+      congr 2; wr_omega
 
 theorem nodes_V : ∀ v, D.M.IsNode v → v ∈ bandHostV S.graph Z Vout (fun _ : Fin 1 => sph) := by
   intro v hv
@@ -353,7 +353,7 @@ private theorem cell_edisj_near_left (ti : Fin sph.cells.length) (pi : Fin D.nea
   · rw [hjEq, (D.nearCellOf_pve tj).2.2] at hej
     have htne : ti ≠ tj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact sph.cell_edisj ti tj htne e hei hej
   · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
     rcases sph_cell_src I ti with ⟨k', hk', hcs⟩ | ⟨k', _, hcs⟩ | ⟨k', _, hcs⟩
@@ -392,7 +392,7 @@ private theorem cell_edisj_farA_left (ki : Fin I.Ma.cells.length) (pi : Fin D.fa
   · rw [hjEq, (D.farACellOf_pve kj).2.2] at hej
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact I.Ma.cell_edisj ki kj hkne e hei hej
   · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
     exact I.shared_edges _ (List.getElem_mem ki.2) _ (List.mem_append_left _ (List.getElem_mem kj.2)) e hei hej
@@ -417,7 +417,7 @@ private theorem cell_edisj_farRA_left (ki : Fin I.MA.cells.length) (pi : Fin D.f
   · rw [hjEq, (D.farRACellOf_pve kj).2.2] at hej
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact I.MA.cell_edisj ki kj hkne e hei hej
   · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
     exact I.shared_edges_AB _ (List.getElem_mem ki.2) _ (List.getElem_mem kj.2) e hei hej
@@ -442,7 +442,7 @@ private theorem cell_edisj_farRB_left (ki : Fin I.MB.cells.length) (pi : Fin D.f
   · rw [hjEq, (D.farRBCellOf_pve kj).2.2] at hej
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRBIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact I.MB.cell_edisj ki kj hkne e hei hej
 
 theorem cell_edisj (i j : Fin D.allCells.length) (hij : i ≠ j)
@@ -605,7 +605,7 @@ private theorem cell_faces_farA_left (ki : Fin I.Ma.cells.length) (pi : Fin D.fa
       exact fun h => D.embNear_ne_embFarA _ _ _ _ _ h.symm
   · have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     obtain ⟨hf1, hf2, hf3, hf4⟩ := I.Ma.cell_faces ki kj hkne
     obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
     obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farACellOf_face kj hkj <;>
@@ -643,7 +643,7 @@ private theorem cell_faces_farRA_left (ki : Fin I.MA.cells.length) (pi : Fin D.f
       exact fun h => D.embFarA_ne_embFarRA _ _ _ _ h.symm
   · have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     obtain ⟨hf1, hf2, hf3, hf4⟩ := I.MA.cell_faces ki kj hkne
     obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
     obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRACellOf_face kj hkj <;>
@@ -682,7 +682,7 @@ private theorem cell_faces_farRB_left (ki : Fin I.MB.cells.length) (pi : Fin D.f
       exact fun h => D.embFarRA_ne_embFarRB _ _ _ _ h.symm
   · have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRBIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     obtain ⟨hf1, hf2, hf3, hf4⟩ := I.MB.cell_faces ki kj hkne
     obtain ⟨_, ⟨hAi, hfi⟩ | ⟨hBi, hfi⟩⟩ := hfi_cases <;>
     obtain ⟨_, ⟨hAj, hfj⟩ | ⟨hBj, hfj⟩⟩ := D.farRBCellOf_face kj hkj <;>
@@ -697,7 +697,7 @@ theorem cell_faces (i j : Fin D.allCells.length) (hij : i ≠ j)
       ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩
   · rcases D.idx_classify j with ⟨hj0, _⟩ | ⟨tj, _, _, _, hjEq, htj⟩ |
         ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩ | ⟨kj, _, _, _, hjEq, hkj⟩
-    · exact absurd (by omega) hne
+    · exact absurd (by wr_omega) hne
     · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
       rw [show (⟨D.allCells[i].face, hi⟩ : Fin D.M.F) = D.hole from Fin.ext (congrArg Cell.face hiEq),
         D.face_eq hjEq hfj]
@@ -723,7 +723,7 @@ theorem cell_faces (i j : Fin D.allCells.length) (hij : i ≠ j)
     · obtain ⟨_, hfj⟩ := D.nearCellOf_face tj htj
       have htne : ti ≠ tj := fun h => hne (by
         have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-        omega)
+        wr_omega)
       rw [D.face_eq hiEq hfi, D.face_eq hjEq hfj, D.embNear_sameFace]
       exact (sph.cell_faces ti tj htne).1
     · obtain ⟨_, ⟨hA, hfj⟩ | ⟨hB, hfj⟩⟩ := D.farACellOf_face kj hkj <;>

@@ -176,10 +176,10 @@ attribute [local irreducible] letterCrossCropDet cylParts encParts Lemma107Idx.c
 private lemma lcRunCropBandCall_trace_getElems (idx : Lemma107Idx) (tp : LcRunCropTracePtrs)
     {TD : List ℕ} (hTD : lcRunCropTraceDesc idx tp = TD) :
     ∃ hL : TD.length = 10,
-    TD[0]'(by omega) = tp.pGamG ∧ TD[1]'(by omega) = tp.pOmG ∧
-    TD[2]'(by omega) = (letterCrossCropDet idx).Ω_g.length ∧
-    TD[3]'(by omega) = tp.pVMask ∧ TD[4]'(by omega) = tp.pEMask ∧
-    TD[7]'(by omega) = tp.pExt ∧ TD[8]'(by omega) = tp.pMCI0Old := by
+    TD[0]'(by wr_omega) = tp.pGamG ∧ TD[1]'(by wr_omega) = tp.pOmG ∧
+    TD[2]'(by wr_omega) = (letterCrossCropDet idx).Ω_g.length ∧
+    TD[3]'(by wr_omega) = tp.pVMask ∧ TD[4]'(by wr_omega) = tp.pEMask ∧
+    TD[7]'(by wr_omega) = tp.pExt ∧ TD[8]'(by wr_omega) = tp.pMCI0Old := by
   subst hTD; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 1200000 in
@@ -249,25 +249,25 @@ public theorem lcRunCropBandCall_meets {w : ℕ} {p : Program} {fn bandCrop : �
   have hOutMap_sp : Assn.free pOutMap (4 * Fv) =
       Assn.free pOutMap Fv * Assn.free (pOutMap + Fv) Fv *
       Assn.free (pOutMap + 2 * Fv) Fv * Assn.free (pOutMap + 3 * Fv) Fv := by
-    have h4 : 4 * Fv = Fv + Fv + Fv + Fv := by omega
+    have h4 : 4 * Fv = Fv + Fv + Fv + Fv := by wr_omega
     rw [h4]; simp only [Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (congr 1; omega)
+    all_goals first | rfl | (congr 1; wr_omega)
   sep_apply hOutMap_sp
-  sep_apply (lcRun_free_split pMeta 4 8 (by omega))
+  sep_apply (lcRun_free_split pMeta 4 8 (by wr_omega))
   have hscr_sz : (Fv + Fv) + Fv + nv + mv + Fv + omL + Fv + Fv + omL + 2 ≤
       lcRunCropBandScrSpace E.length := by
-    dsimp only [lcRunCropBandScrSpace, Fv, nv, mv, omL]; omega
+    dsimp only [lcRunCropBandScrSpace, Fv, nv, mv, omL]; wr_omega
   sep_apply (lcRun_free_split pScr ((Fv + Fv) + Fv + nv + mv + Fv + omL + Fv + Fv + omL + 2)
     (lcRunCropBandScrSpace E.length) hscr_sz)
   have hScr_sp : Assn.free pScr ((Fv + Fv) + Fv + nv + mv + Fv + omL + Fv + Fv + omL + 2) =
       Assn.free pScr (Fv + Fv) * Assn.free pOTN Fv * Assn.free pVInv nv * Assn.free pEInv mv *
       Assn.free pOnC Fv * Assn.free pCycA omL * Assn.free pKeptF Fv * Assn.free pNLabScr Fv *
       Assn.free pRotBuf omL * Assn.free pLens 2 := by
-    have h2f : Fv + Fv = 2 * Fv := by omega
+    have h2f : Fv + Fv = 2 * Fv := by wr_omega
     rw [h2f]; simp only [Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (congr 1; dsimp only [Fv, nv, mv, omL]; omega)
+    all_goals first | rfl | (congr 1; dsimp only [Fv, nv, mv, omL]; wr_omega)
   sep_apply hScr_sp
   sep_apply (lcRunCropC_free_to_tank pScr (Fv + Fv))
   sep_apply hsplitG
@@ -281,10 +281,10 @@ public theorem lcRunCropBandCall_meets {w : ℕ} {p : Program} {fn bandCrop : �
   sep_apply (show Assn.free pCycA omL = Assn.free pCycA Γ_g_fin.length by rw [hΓ_len_eq])
   have hM_val : idx.T.map.IsValid := hf.hM_val
   have hM_eul : idx.T.map.eulerChar = 2 := hf.hM_chi
-  have hbc_x0 : cr.x0 < 2 ^ w := by omega
-  have hbc_xL : cr.xLast < 2 ^ w := by omega
-  have hbc_yF : cr.yFirst < 2 ^ w := by omega
-  have hbc_yL : cr.yLast < 2 ^ w := by omega
+  have hbc_x0 : cr.x0 < 2 ^ w := by wr_omega
+  have hbc_xL : cr.xLast < 2 ^ w := by wr_omega
+  have hbc_yF : cr.yFirst < 2 ^ w := by wr_omega
+  have hbc_yL : cr.yLast < 2 ^ w := by wr_omega
   have hbc_keptE : ∀ e ∈ ascCompactList idx.S.graph.m cr.eMask_g, ∃ h : e < idx.S.graph.m,
       (idx.S.graph.edge ⟨e, h⟩).1 < idx.S.graph.n ∧ (idx.S.graph.edge ⟨e, h⟩).2 < idx.S.graph.n ∧
       cr.vMask_g.getD (idx.S.graph.edge ⟨e, h⟩).1 0 ≠ 0 ∧
@@ -314,12 +314,12 @@ public theorem lcRunCropBandCall_meets {w : ℕ} {p : Program} {fn bandCrop : �
     rw [hKV_eq]; exact hvInvOk
   have heInvOk' : ∀ e < idx.S.graph.m, cr.eMask_g.getD e 0 ≠ 0 → eInv.getD e 0 = cr.keptE.idxOf e := by
     rw [hKE_eq]; exact heInvOk
-  have hpOTN_eq : pOTN = pScr + 2 * idx.T.map.F := by omega
-  have hpVInv_eq : pVInv = pScr + 3 * idx.T.map.F := by omega
-  have hpEInv_eq : pEInv = pScr + 3 * idx.T.map.F + idx.S.graph.n := by omega
-  have hpKeptF_eq : pKeptF = pScr + 4 * idx.T.map.F + idx.S.graph.n + idx.S.graph.m + cr.Ω_g.length := by omega
+  have hpOTN_eq : pOTN = pScr + 2 * idx.T.map.F := by wr_omega
+  have hpVInv_eq : pVInv = pScr + 3 * idx.T.map.F := by wr_omega
+  have hpEInv_eq : pEInv = pScr + 3 * idx.T.map.F + idx.S.graph.n := by wr_omega
+  have hpKeptF_eq : pKeptF = pScr + 4 * idx.T.map.F + idx.S.graph.n + idx.S.graph.m + cr.Ω_g.length := by wr_omega
   have hpLens_eq : pLens = (pScr + 4 * idx.T.map.F + idx.S.graph.n + idx.S.graph.m + cr.Ω_g.length) +
-      2 * idx.T.map.F + cr.Ω_g.length := by omega
+      2 * idx.T.map.F + cr.Ω_g.length := by wr_omega
   -- Rewrite all outputs + pointers to exact syntactic matches with `post`
   rw [hM'_eq, ← hSg_eq, ← hKV_eq, ← hKE_eq, ← hXsub_eq, ← hYsub_eq, ← hmci_eq, ← hΓ_val,
     ← hSg_encL, ← hSg_n, ← hSg_m,
@@ -349,7 +349,7 @@ public theorem lcRunCropBandCall_meets {w : ℕ} {p : Program} {fn bandCrop : �
   clear hLinks
   sep_exists pCyl, pOutMap, pSgG, pSgSites, pKeptV, pKeptE, pXsub, pYsub, pMCI0, pMeta, pScr,
     side, vInv, eInv, Γ_g_fin
-  simp only [Expr.size]; omega
+  simp only [Expr.size]; wr_omega
 
 end BandCallProof
 

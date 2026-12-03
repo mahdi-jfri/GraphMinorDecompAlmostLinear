@@ -71,7 +71,7 @@ theorem wc_answer {G : Graph} (hG : G.IsValid) {W : ℕ → ℕ} {X₁ X₂ : Fi
     ∃ S As : List ℕ, out = 1 :: encList S ++ encList As ∧ S.Nodup ∧
       (∀ x ∈ S, x < wcOff W G.n) ∧
       (wcGraph G W).IsMinSeparator (wcLift W X₁) (wcLift W X₂) S.toFinset := by
-  set H := wcGraph G W
+  wr_set H := wcGraph G W
   have hHv : H.IsValid := wcGraph_isValid hG W
   have hXr : wcLift W X₁ ⊆ Finset.range H.n := wcLift_subset_range hX₁
   have hZr : wcLift W X₂ ⊆ Finset.range H.n := wcLift_subset_range hX₂
@@ -80,7 +80,7 @@ theorem wc_answer {G : Graph} (hG : G.IsValid) {W : ℕ → ℕ} {X₁ X₂ : Fi
   · exfalso
     have := H.minCut_le_n (wcLift W X₁) (wcLift W X₂)
     have hn : H.n = wcOff W G.n := rfl
-    omega
+    wr_omega
   · have hsep : H.IsSeparator (wcLift W X₁) (wcLift W X₂) S.toFinset :=
       (H.separatesComponents_iff_isSeparator hHv hXr hZr).mp hsc
     refine ⟨S, As, hout, hSn, fun x hx => ?_, hsep, fun S' hS' => ?_⟩
@@ -91,9 +91,9 @@ theorem wc_answer {G : Graph} (hG : G.IsValid) {W : ℕ → ℕ} {X₁ X₂ : Fi
 
 /-- A vertex `v < n` has at most `N = wcOff w n` copies. -/
 lemma wcW_le_wcOff (W : ℕ → ℕ) {n v : ℕ} (hv : v < n) : W v ≤ wcOff W n := by
-  have := wcOff_mono W (show v + 1 ≤ n by omega)
+  have := wcOff_mono W (show v + 1 ≤ n by wr_omega)
   rw [wcOff_succ] at this
-  omega
+  wr_omega
 
 /-- The blow-up has at most `m · N²` edges: each edge `uv` of `G` gives `w(u) · w(v) ≤ N²`
 edges. -/
@@ -113,7 +113,7 @@ lemma length_wcEdges_le {G : Graph} (hG : G.IsValid) (wl : List ℕ) :
         rw [wcEdgeE, length_wcRowsE]
         exact Nat.mul_le_mul (wcW_le_wcOff _ h1) (wcW_le_wcOff _ h2)
       rw [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
-      omega
+      wr_omega
   exact key G.edges fun e he => hG e he
 
 end MinorDecomp.Flow

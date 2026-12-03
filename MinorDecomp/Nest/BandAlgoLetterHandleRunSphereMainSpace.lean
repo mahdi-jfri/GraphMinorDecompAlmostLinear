@@ -59,18 +59,18 @@ private lemma lhMid_len_le (pc : LetterCrossChordDet) :
     (lhMid pc).length ≤ pc.nds.length := by
   unfold lhMid
   simp only [List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 private lemma lcSlice_len_le (L : List ℕ) (a b : ℕ) : (lcSlice L a b).length ≤ L.length := by
   unfold lcSlice
   simp only [List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 private lemma path_append_verts_le (P Q : Path) :
     (P.append Q).verts.length ≤ P.verts.length + Q.verts.length := by
   unfold Path.append
   simp only [List.length_append, List.length_tail]
-  omega
+  wr_omega
 
 private lemma lhRunSphMain_faceLength_le (M : NodeMap) (hV : M.IsValid) (z : Fin M.F) :
     M.toMap.faceLength z ≤ M.F := by
@@ -90,7 +90,7 @@ private lemma lhRunSphMain_omega_and_Lambda_le (idx : Lemma107Idx) (_hℓ : idx.
     (sp.Λ 1).length ≤ (lhRfR idx st 1).M.F := by
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hΩlen : (letterHandleCropDet idx).ring.Ω_g.length ≤ (lhRfA idx).M.F := by
     have hA := letterAnnulus_props su.ext.rc su.msA
     have hfl : su.msA.M'.toMap.faceLength (letterHole su.ext.rc su.msA) = su.ext.rc.Ω_g.length := by
@@ -116,7 +116,7 @@ private lemma lhRunSphMain_omega_and_Lambda_le (idx : Lemma107Idx) (_hℓ : idx.
     rw [← lhSpD_Ωc hrun, ← lhSpD_Xb hrun 0, ← lhSpD_Xb hrun 1, ← lhSpD_Yb hrun 0,
         ← lhSpD_Yb hrun 1, ← lhSpD_inG1 hrun, ← lhSpD_inG2 hrun, ← lhSpD_inG3 hrun,
         ← lhSpD_inG4 hrun] at h1
-    omega
+    wr_omega
   have hΛ : ∀ φ : Fin 2, ((lhSpD idx st).Λ φ).length ≤ (lhRfR idx st φ).M.F := by
     intro φ
     have hP := letterRect_props su.ext.rc (su.prep.rect φ) (su.msR φ)
@@ -126,7 +126,7 @@ private lemma lhRunSphMain_omega_and_Lambda_le (idx : Lemma107Idx) (_hℓ : idx.
     have hle := lhRunSphMain_faceLength_le (su.msR φ).M'.toNodeMap hP.1 (su.fr φ)
     rw [lhSpD_Λ hrun φ, ← hfl, (lhRfR_meta hrun φ).1]
     exact hle
-  exact ⟨by omega, hsum, hΛ 0, hΛ 1⟩
+  exact ⟨by wr_omega, hsum, hΛ 0, hΛ 1⟩
 
 private lemma lhRunSphMain_pasteRing_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ)) :
     (letterPasteRingDet B pcs).1.F ≤ lhRunPasteTotF B pcs := by
@@ -153,12 +153,12 @@ private lemma lhRunSphMain_pasteRing_F_le (B : NodeMap) (pcs : List (ℕ × Node
             surfCount (pc.2.1.outFace ⟨_, h.choose_spec.choose⟩) pc.2.1.F := rfl
         have hc1 := surfCount_le (acc.1.outFace ⟨_, h.choose⟩) acc.1.F
         have hc2 := surfCount_le (pc.2.1.outFace ⟨_, h.choose_spec.choose⟩) pc.2.1.F
-        dsimp only; rw [hF]; omega
-      · dsimp only; omega
+        dsimp only; rw [hF]; wr_omega
+      · dsimp only; wr_omega
     have hrec := ih (let r := lcPasteNDet acc.1 pc.2.1 (acc.2.1 pc.1) pc.2.2
       (r.1, fun f => r.2.1 (acc.2.1 f), acc.2.2.map (fun g z => r.2.1 (g z)) ++ [r.2.2]))
     dsimp only at hrec
-    omega
+    wr_omega
 
 private lemma lhRunSphMain_skelEdges_len_le (rc : Fin 2 → LetterCrossRectDet)
     (sp : LetterHandleSphereDet) :
@@ -198,7 +198,7 @@ private lemma lhRunSphMain_skelEdges_len_le (rc : Fin 2 → LetterCrossRectDet)
   have h22 := lcSlice_len_le (sp.Yb 1) 1 (min ((sp.Yb 1).idxOf (lhStart sp.W3)) ((sp.Yb 1).idxOf (lhStart (sp.S2 1))))
   have h23 := lcSlice_len_le (sp.Xb 1) (max ((sp.Xb 1).idxOf (lhEnd sp.W2)) ((sp.Xb 1).idxOf (lhEnd (sp.S2 1))) + 1) ((sp.Xb 1).length - 1)
   have h24 := lcSlice_len_le (sp.Yb 0) 1 (min ((sp.Yb 0).idxOf (lhStart sp.W2)) ((sp.Yb 0).idxOf (lhStart (sp.S2 0))))
-  linarith
+  wr_linarith
 
 public section
 
@@ -222,12 +222,12 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
   let rfA := lhRfA idx
   let rfR := lhRfR idx st
   let sp := lhSpD idx st
-  set S := lhRunSphereSize idx st
-  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; omega
+  wr_set S := lhRunSphereSize idx st
+  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
   have hsumAll : idx.cylEnc.length + rfA.M.F + (rfR 0).M.F + (rfR 1).M.F +
       (Transaction.mk (rc 0).rails_S).encode.length +
       (Transaction.mk (rc 1).rails_S).encode.length + 1 ≤ S := by
-    dsimp only [S, lhRunSphereSize, rfA, lhRfA, rfR, lhRfR, cr, rc]; omega
+    dsimp only [S, lhRunSphereSize, rfA, lhRfA, rfR, lhRfR, cr, rc]; wr_omega
   have hray_le : ∀ k < idx.K, (lhRay idx k).verts.length ≤ idx.cylEnc.length := fun k hk => by
     have h1 := cylParts_getD_rayVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨k, hk⟩
     unfold lhRay; rw [dite_eq_left hk, ← h1]
@@ -238,24 +238,24 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     have hs := f.hSel_lt φ k hk
     have h4 := f.h4r_le_K
     dsimp only [rc]
-    exact hray_le _ (by fin_cases φ <;> simp at hs ⊢ <;> omega)
+    exact hray_le _ (by fin_cases φ <;> simp at hs ⊢ <;> wr_omega)
   have hradY_le : ∀ (φ : Fin 2) (k : ℕ), k < 8 * idx.n →
       (lhRadYDet idx rc φ k).verts.length ≤ idx.cylEnc.length := fun φ k hk => by
     unfold lhRadYDet lhRayY
     have hs := f.hSel_lt φ k hk
     have h4 := f.h4r_le_K
     dsimp only [rc]
-    exact hray_le _ (by fin_cases φ <;> simp at hs ⊢ <;> omega)
+    exact hray_le _ (by fin_cases φ <;> simp at hs ⊢ <;> wr_omega)
   have hringEx_le : (lhRingAtDet idx cr (3 * idx.n + 2)).verts.length ≤ idx.cylEnc.length := by
     have hlt : cr.ring.g + 1 + (3 * idx.n + 2) < idx.s := by
-      have := f.hg_room; dsimp only [cr]; omega
+      have := f.hg_room; dsimp only [cr]; wr_omega
     unfold lhRingAtDet lhRing; rw [dite_eq_left hlt]
     have h1 := cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨_, hlt⟩
     rw [← h1]; exact lhRunSphMain_encParts_part_le (lhRunSphMain_cylPs idx) _
   have hS_ge10 : 10 ≤ S := by
     have hn10 := f.hn10
-    have h0 : idx.n ≤ S := by dsimp only [S, lhRunSphereSize]; omega
-    omega
+    have h0 : idx.n ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
+    wr_omega
   have hmidW : ∀ (fa : ℕ) (Ω : List ℕ) (P : Path), P.verts.length ≤ 3 * idx.cylEnc.length + 3 →
       (lhMid (lcBuildChordPiece rfA.M fa Ω
         (tracePathDet P (lcIsNodeFn rfA.M idx.S.graph.n)
@@ -273,8 +273,8 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     rw [hnds] at h1
     exact h1.trans ((tracePathDet_nds_len_le _ _ _ _).trans hP)
   have hn10 := f.hn10
-  have haS : 2 + (3 * idx.n + 2) < 8 * idx.n := by omega
-  have hbS : 8 * idx.n - 3 - (3 * idx.n + 2) < 8 * idx.n := by omega
+  have haS : 2 + (3 * idx.n + 2) < 8 * idx.n := by wr_omega
+  have hbS : 8 * idx.n - 3 - (3 * idx.n + 2) < 8 * idx.n := by wr_omega
   have hW_len : (lhMid sp.W1).length ≤ 3 * idx.cylEnc.length + 3 ∧
       (lhMid sp.W2).length ≤ 3 * idx.cylEnc.length + 3 ∧
       (lhMid sp.W3).length ≤ 3 * idx.cylEnc.length + 3 ∧
@@ -286,12 +286,12 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       | none => simp
       | some j =>
         have hmem := List.mem_of_find?_eq_some hfind
-        rw [List.mem_range] at hmem; simp; omega
+        rw [List.mem_range] at hmem; simp; wr_omega
     have hsub_le : ∀ (P : Path) (a : ℕ),
         (P.subpath a (bandCutDet P cr.ring.omMask)).verts.length ≤ P.verts.length + 1 :=
       fun P a => by
         have hle := hbc_le P
-        simp only [Path.subpath, List.length_map, List.length_range]; omega
+        simp only [Path.subpath, List.length_map, List.length_range]; wr_omega
     have hW_app : ∀ P Q R : Path,
         P.verts.length ≤ idx.cylEnc.length + 1 →
         Q.verts.length ≤ idx.cylEnc.length + 1 →
@@ -301,7 +301,7 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       have h1 := path_append_verts_le (P.reverse.append Q.reverse) R
       have h2 := path_append_verts_le P.reverse Q.reverse
       simp only [Path.reverse, List.length_reverse] at h1 h2 ⊢
-      omega
+      wr_omega
     have hW1_eq : (lhMid sp.W1).length ≤ 3 * idx.cylEnc.length + 3 := by
       dsimp only [sp, lhSpD]; unfold letterHandleSphereDet; dsimp only; apply hmidW
       apply hW_app
@@ -351,36 +351,36 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       rw [hnds]
       refine (tracePathDet_nds_len_le _ _ _ _).trans ?_
       have := lhRunSphMain_tx_path_le (Transaction.mk (rc φ).rails_S) (2 + (3 * idx.n + 2))
-      unfold lhRailDet; dsimp only [rc] at this ⊢; omega
+      unfold lhRailDet; dsimp only [rc] at this ⊢; wr_omega
     · dsimp only [sp, lhSpD]; unfold letterHandleSphereDet; dsimp only
       refine (lhMid_len_le _).trans ?_
       rw [hnds]
       refine (tracePathDet_nds_len_le _ _ _ _).trans ?_
       have := lhRunSphMain_tx_path_le (Transaction.mk (rc φ).rails_S) (8 * idx.n - 3 - (3 * idx.n + 2))
-      simp only [Path.reverse, List.length_reverse]; unfold lhRailDet; dsimp only [rc] at this ⊢; omega
+      simp only [Path.reverse, List.length_reverse]; unfold lhRailDet; dsimp only [rc] at this ⊢; wr_omega
   have hLR0 : (rc 0).inR.length + (rc 0).inL.length ≤ (rfR 0).M.F := by
     have hL : (sp.Λ 0).length = (sp.Xb 0).length + (rc 0).inR.length +
         (sp.Yb 0).length + (rc 0).inL.length := by
       have h0 : sp.Λ 0 = sp.Xb 0 ++ (rc 0).inR ++ sp.Yb 0 ++ (rc 0).inL := by
         dsimp only [sp, lhSpD]; unfold letterHandleSphereDet; rfl
       rw [h0]; simp only [List.length_append]
-    dsimp only [sp, rfR] at hL ⊢; omega
+    dsimp only [sp, rfR] at hL ⊢; wr_omega
   have hLR1 : (rc 1).inR.length + (rc 1).inL.length ≤ (rfR 1).M.F := by
     have hL : (sp.Λ 1).length = (sp.Xb 1).length + (rc 1).inR.length +
         (sp.Yb 1).length + (rc 1).inL.length := by
       have h0 : sp.Λ 1 = sp.Xb 1 ++ (rc 1).inR ++ sp.Yb 1 ++ (rc 1).inL := by
         dsimp only [sp, lhSpD]; unfold letterHandleSphereDet; rfl
       rw [h0]; simp only [List.length_append]
-    dsimp only [sp, rfR] at hL ⊢; omega
+    dsimp only [sp, rfR] at hL ⊢; wr_omega
   have hedges : (lhRunSphSkelEdges rc sp).flatten.length ≤ 14 * S := by
     have hbase := lhRunSphMain_skelEdges_len_le rc sp
     have h0 := hS_len 0; have h1 := hS_len 1
     dsimp only [sp, rc, rfA, rfR] at hbase h0 h1 hW_len hLR0 hLR1 hsumAll ⊢
-    omega
+    wr_omega
   have hSkelF : (lhSkelD idx st).F ≤ 152 * S := by
     rw [← lhRunSphMain_skelMap_eq idx st, lhRunSphSkelMap_F _ _ rfl]
     dsimp only [rc, sp] at hedges
-    omega
+    wr_omega
   have hPastes : lhRunPasteTotF (lhSkelD idx st)
       (letterHandlePastesDet rc sp.W1 sp.W2 sp.W3 sp.W4 sp.S1 sp.S2) ≤ 156 * S := by
     unfold lhRunPasteTotF letterHandlePastesDet
@@ -405,7 +405,7 @@ theorem lhRunSphMain_edges_and_F_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     have hS21 : (sp.S2 1).piece.F ≤ (rfR 1).M.F := by
       dsimp only [sp, lhSpD]; unfold letterHandleSphereDet; exact lcBuildChordPiece_F_le _ _ _ _ _
     dsimp only [sp, rfA, rfR, rc] at hW1 hW2 hW3 hW4 hS10 hS20 hS11 hS21 hsumAll ⊢
-    omega
+    wr_omega
   have hAsphF : sp.A_sph.F ≤ 156 * S := by
     rw [← (lhRunSphMain_pasteRing_eq idx st).1]
     exact (lhRunSphMain_pasteRing_F_le _ _).trans hPastes
@@ -427,32 +427,32 @@ theorem lhRunSphMain_space_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   obtain ⟨hedges, _, hPastes, hAsphF⟩ := lhRunSphMain_edges_and_F_le idx hℓ hpre hst
   obtain ⟨-, hN_cyl, hM_cyl, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -⟩ :=
     lhRunMain_crop_bounds (fun _ => 0) idx hℓ hpre
-  set S := lhRunSphereSize idx st
-  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; omega
-  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; omega
+  wr_set S := lhRunSphereSize idx st
+  have hS_pos : 1 ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
+  have hCyl : idx.cylEnc.length ≤ S := by dsimp only [S, lhRunSphereSize]; wr_omega
   have hN : idx.S.graph.n ≤ S := hN_cyl.trans hCyl
   have hM : idx.S.graph.m ≤ S := hM_cyl.trans hCyl
   have hRTot : (Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
       (Transaction.mk (lhRcD idx st 1).rails_S).encode.length ≤ S := by
-    dsimp only [S, lhRunSphereSize]; omega
+    dsimp only [S, lhRunSphereSize]; wr_omega
   have hFs : (lhRfA idx).M.F + (lhRfR idx st 0).M.F + (lhRfR idx st 1).M.F ≤ S := by
-    dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; omega
+    dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; wr_omega
   have hSum1 : idx.S.graph.n + idx.S.graph.m + idx.cylEnc.length +
       (lhRfA idx).M.F + (lhRfR idx st 0).M.F + (lhRfR idx st 1).M.F + 1 ≤ 3 * S := by
     have h0 : idx.cylEnc.length + (lhRfA idx).M.F + (lhRfR idx st 0).M.F +
         (lhRfR idx st 1).M.F + 1 ≤ S := by
-      dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; omega
-    omega
+      dsimp only [S, lhRunSphereSize, lhRfA, lhRfR]; wr_omega
+    wr_omega
   have hCapN : lhRunSphMain_capN idx st ≤ 4 * S := by
-    dsimp only [lhRunSphMain_capN, S, lhRunSphereSize]; omega
+    dsimp only [lhRunSphMain_capN, S, lhRunSphereSize]; wr_omega
   have hCapP : lhRunSphMain_capP idx st ≤ 4 * S := by
-    dsimp only [lhRunSphMain_capP, S, lhRunSphereSize]; omega
+    dsimp only [lhRunSphMain_capP, S, lhRunSphereSize]; wr_omega
   have hCapV : lhRunSphMain_capV idx st ≤ 4 * S := by
-    dsimp only [lhRunSphMain_capV, S, lhRunSphereSize]; omega
+    dsimp only [lhRunSphMain_capV, S, lhRunSphereSize]; wr_omega
   have hCapE : lhRunSphMain_capE idx st ≤ 4 * S := by
-    dsimp only [lhRunSphMain_capE, S, lhRunSphereSize]; omega
+    dsimp only [lhRunSphMain_capE, S, lhRunSphereSize]; wr_omega
   have hSp1 : lhRunBuildChordPiecesSpace idx st ≤ 1700 * S := by
-    unfold lhRunBuildChordPiecesSpace; dsimp only; omega
+    unfold lhRunBuildChordPiecesSpace; dsimp only; wr_omega
   have hSp2 : lhRunSphSkelSpace (lhRunSphMain_skelIn idx st po remS) ≤ 11000 * S := by
     unfold lhRunSphSkelSpace lhRunSphSkelASpace lhRunSphSkelBSpace lhRunPasteRingSpace
     dsimp only [lhRunSphMain_skelIn]
@@ -460,21 +460,21 @@ theorem lhRunSphMain_space_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     have hP8 : (letterHandlePastesDet (lhRcD idx st) (lhSpD idx st).W1 (lhSpD idx st).W2
         (lhSpD idx st).W3 (lhSpD idx st).W4 (lhSpD idx st).S1 (lhSpD idx st).S2).length = 8 := rfl
     rw [hP8]
-    omega
+    wr_omega
   have hSp3 : lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n ≤ 781 * S := by
-    unfold lhRunSphUnpackSpace; omega
+    unfold lhRunSphUnpackSpace; wr_omega
   have hSp5 : lhRunSphCellsSpace (lhRunSphMain_capN idx st) (lhRunSphMain_capP idx st)
       (lhRunSphMain_capV idx st) (lhRunSphMain_capE idx st) idx.S.graph.m ≤ 110 * S := by
-    unfold lhRunSphCellsSpace; omega
+    unfold lhRunSphCellsSpace; wr_omega
   have hSp7 : lhRunSphLevelsSpace
       (lhRunSphMain_levelsIn idx st ⟨(lhSpD idx st).fOpen, hfOpen⟩ pIn pCr pRc0 pRc1 hp3 hp4 remL) ≤
       (2600 * idx.n + 1800) * S := by
     unfold lhRunSphLevelsSpace lhRunSphLevelStepScratch lhRunSphOneCycleScratch
     dsimp only [lhRunSphMain_levelsIn]
-    set nLv := 3 * idx.n + 2
-    set cD := 12 * idx.cylEnc.length + 4 * ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
+    wr_set nLv := 3 * idx.n + 2
+    wr_set cD := 12 * idx.cylEnc.length + 4 * ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
       (Transaction.mk (lhRcD idx st 1).rails_S).encode.length) + 4
-    set per := 79 + 18 * idx.cylEnc.length + 12 +
+    wr_set per := 79 + 18 * idx.cylEnc.length + 12 +
       4 * ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
         (Transaction.mk (lhRcD idx st 1).rails_S).encode.length) +
       idx.S.graph.n +
@@ -482,22 +482,22 @@ theorem lhRunSphMain_space_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         8 * (2 * idx.cylEnc.length + ((Transaction.mk (lhRcD idx st 0).rails_S).encode.length +
           (Transaction.mk (lhRcD idx st 1).rails_S).encode.length) + 1)) +
       (cD + 3 * (lhSpD idx st).A_sph.F)
-    have hcD_le : cD ≤ 20 * S := by omega
-    have hper_le : per ≤ 760 * S := by omega
+    have hcD_le : cD ≤ 20 * S := by wr_omega
+    have hper_le : per ≤ 760 * S := by wr_omega
     have heq : 3 * (nLv * cD) + 3 * (nLv + 1) + nLv * idx.S.graph.n +
         2 * (nLv * idx.S.graph.m) + idx.S.graph.n + idx.S.graph.m + 2 * cD +
         16 * idx.n + nLv * idx.S.graph.n + 2 + nLv * per =
         nLv * (3 * cD + 3 + 2 * idx.S.graph.n + 2 * idx.S.graph.m + per) +
         (idx.S.graph.n + idx.S.graph.m + 2 * cD + 16 * idx.n + 5) := by ring
     have hmul : nLv * (3 * cD + 3 + 2 * idx.S.graph.n + 2 * idx.S.graph.m + per) ≤
-        nLv * (830 * S) := Nat.mul_le_mul_left nLv (by omega)
+        nLv * (830 * S) := Nat.mul_le_mul_left nLv (by wr_omega)
     have h16 : 16 * idx.n ≤ 16 * idx.n * S := Nat.le_mul_of_pos_right _ hS_pos
     have hlin : nLv * (830 * S) + (16 * idx.n * S + 50 * S) =
         (2506 * idx.n + 1710) * S := by
       dsimp only [nLv]; ring
     have h2600 : (2506 * idx.n + 1710) * S ≤ (2600 * idx.n + 1800) * S :=
-      Nat.mul_le_mul_right S (by omega)
-    omega
+      Nat.mul_le_mul_right S (by wr_omega)
+    wr_omega
   have hFinal : 199 + 1700 * S + 11000 * S + 781 * S + 110 * S + (2600 * idx.n + 1800) * S ≤
       lhRunSphereSpace idx st := by
     unfold lhRunSphereSpace
@@ -507,9 +507,9 @@ theorem lhRunSphMain_space_le (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     have hsum : 199 * S + 1700 * S + 11000 * S + 781 * S + 110 * S + (2600 * idx.n + 1800) * S =
         (2600 * idx.n + 15590) * S := by ring
     have hle : (2600 * idx.n + 15590) * S ≤ (5000 * idx.n + 20000) * S :=
-      Nat.mul_le_mul_right S (by omega)
-    omega
-  omega
+      Nat.mul_le_mul_right S (by wr_omega)
+    wr_omega
+  wr_omega
 
 end
 

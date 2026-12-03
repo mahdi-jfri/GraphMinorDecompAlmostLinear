@@ -42,8 +42,8 @@ variable {S : HGState} {vm vo : List ℕ} {m : ℕ}
 
 /-- No vertex is numbered at the start. -/
 lemma init (hV : S.Valid) (vo : List ℕ) : NumOk S S.vMark vo 0 := by
-  refine ⟨hV.len_vMark, Nat.zero_le _, by simp, by simp, fun j hj => by omega, fun v hv _ => ?_⟩
-  rw [hV.vMark_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; omega),
+  refine ⟨hV.len_vMark, Nat.zero_le _, by simp, by simp, fun j hj => by wr_omega, fun v hv _ => ?_⟩
+  rw [hV.vMark_zero, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by simp; wr_omega),
     List.getElem_replicate]
   rfl
 
@@ -51,14 +51,14 @@ lemma init (hV : S.Valid) (vo : List ℕ) : NumOk S S.vMark vo 0 := by
 lemma of_mem (h : NumOk S vm vo m) {v : ℕ} (hv : v ∈ vo.take m) :
     vm.getD v 0 - 1 < m ∧ vo.getD (vm.getD v 0 - 1) 0 = v ∧ vm.getD v 0 ≠ 0 := by
   obtain ⟨j, hj, hjv⟩ := List.getElem_of_mem hv
-  have hjm : j < m := by simp at hj; omega
+  have hjm : j < m := by simp at hj; wr_omega
   have hjo : vo.getD j 0 = v := by
-    rw [List.getD_eq_getElem _ _ (by have := h.le; simp at hj; omega)]
+    rw [List.getD_eq_getElem _ _ (by have := h.le; simp at hj; wr_omega)]
     rw [← hjv, List.getElem_take]
   have hm := h.at_idx j hjm
   rw [hjo] at hm
   rw [hm, Nat.add_sub_cancel]
-  exact ⟨hjm, hjo, by omega⟩
+  exact ⟨hjm, hjo, by wr_omega⟩
 
 /-- A vertex has the mark `0` exactly when it is not numbered. -/
 lemma zero_iff (h : NumOk S vm vo m) {v : ℕ} (hv : v < S.capV) :
@@ -80,7 +80,7 @@ lemma push (h : NumOk S vm vo m) {v : ℕ} (hv : v < S.capV) (hvn : v ∉ vo.tak
     rw [List.take_add_one, List.take_set_of_le (le_refl m), List.getElem?_set_self hm,
       Option.toList_some]
   have hlv : v < vm.length := by rw [h.lenM]; exact hv
-  refine ⟨by simp [h.lenM], by rw [List.length_set]; omega, ?_, ?_, fun j hj => ?_,
+  refine ⟨by simp [h.lenM], by rw [List.length_set]; wr_omega, ?_, ?_, fun j hj => ?_,
     fun u hu hun => ?_⟩
   · rw [htake, List.nodup_append]
     exact ⟨h.nd, List.nodup_singleton v, fun x hx y hy hxy => by
@@ -92,15 +92,15 @@ lemma push (h : NumOk S vm vo m) {v : ℕ} (hv : v < S.capV) (hvn : v ∉ vo.tak
     · rw [List.mem_singleton.mp hu]; exact hv
   · by_cases hjm : j = m
     · subst hjm
-      rw [List.getD_eq_getElem (vo.set j v) 0 (by rw [List.length_set]; omega),
+      rw [List.getD_eq_getElem (vo.set j v) 0 (by rw [List.length_set]; wr_omega),
         List.getElem_set_self]
       exact hg_getD_set_self hlv
-    · have hj' : j < m := by omega
+    · have hj' : j < m := by wr_omega
       have hjo : (vo.set m v).getD j 0 = vo.getD j 0 := hg_getD_set_ne (Ne.symm hjm)
       rw [hjo]
       have hmem : vo.getD j 0 ∈ vo.take m := by
-        rw [List.getD_eq_getElem _ _ (by have := h.le; omega)]
-        exact List.mem_iff_getElem.mpr ⟨j, by simp; have := h.le; omega, by simp⟩
+        rw [List.getD_eq_getElem _ _ (by have := h.le; wr_omega)]
+        exact List.mem_iff_getElem.mpr ⟨j, by simp; have := h.le; wr_omega, by simp⟩
       have hne : vo.getD j 0 ≠ v := fun he => hvn (he ▸ hmem)
       rw [hg_getD_set_ne (Ne.symm hne)]
       exact h.at_idx j hj'
@@ -114,16 +114,16 @@ lemma keep (h : NumOk S vm vo m) {vm' vo' : List ℕ} {m' : ℕ} (h' : NumOk S v
     (hmm : m ≤ m') (hpre : vo'.take m = vo.take m) {v : ℕ} (hv : v ∈ vo.take m) :
     vm'.getD v 0 = vm.getD v 0 := by
   obtain ⟨hlt, hvo, -⟩ := h.of_mem hv
-  set j := vm.getD v 0 - 1 with hj
+  wr_set j := vm.getD v 0 - 1 with hj
   have hvo' : vo'.getD j 0 = v := by
     have h1 : (vo'.take m).getD j 0 = (vo.take m).getD j 0 := by rw [hpre]
     simp only [List.getD_eq_getElem?_getD, List.getElem?_take, hlt, ↓reduceIte] at h1 hvo ⊢
     rw [h1, hvo]
-  have := h'.at_idx j (by omega)
+  have := h'.at_idx j (by wr_omega)
   rw [hvo'] at this
   rw [this]
   have := (h.of_mem hv).2.2
-  omega
+  wr_omega
 
 end NumOk
 
@@ -230,8 +230,8 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_apply (hgAssn_eq' L { S with vMark := vm₀ })
   unfold HGLayout.descList
   rw [hg_list_thirteen]
@@ -261,10 +261,10 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hs_b := hsll.bounds s (List.mem_cons_self ..)
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := (hprops0 s hs_in0).2
-      have hlt_iV : s < S.incV.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
       have hlm := hok'.lenM
-      have hlt_vm : S.incV.getD s 0 < vm.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_vm : S.incV.getD s 0 < vm.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have hvm_g : vm[S.incV.getD s 0]'hlt_vm = vm.getD (S.incV.getD s 0) 0 :=
         (List.getD_eq_getElem _ _ _).symm
@@ -272,7 +272,7 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hsll.tail
       have hsplit' : S.eSlots e = (done ++ [s]) ++ rest := by rw [hsplit]; simp
       have hdlen : done.length + 1 ≤ (S.toHGraph.inc e).card := by
-        have := congrArg List.length hsplit; simp at this; omega
+        have := congrArg List.length hsplit; simp at this; wr_omega
       -- The vertex `v` of `s` is not a vertex of an earlier slot.
       have hv_new : S.incV.getD s 0 ∉ done.map fun s => S.incV.getD s 0 := by
         have hnd := hnd_v
@@ -280,17 +280,17 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         exact fun hm => hnd.2.2 _ hm _ (List.mem_map_of_mem (List.mem_cons_self ..)) rfl
       have hXl : (edgeCells (E ++ numBlk S vm done i)).length = 2 * (E.length + done.length) := by
         rw [edgeCells_length]; simp [numBlk]
-      have hrep : 2 * (K - done.length) = 2 * (K - (done.length + 1)) + 2 := by omega
+      have hrep : 2 * (K - done.length) = 2 * (K - (done.length + 1)) + 2 := by wr_omega
       have hpos : 2 * (E.length + done.length) < (edgeCells (E ++ numBlk S vm done i) ++
           List.replicate (2 * (K - done.length)) 0).length := by
-        simp only [List.length_append, hXl, List.length_replicate]; omega
+        simp only [List.length_append, hXl, List.length_replicate]; wr_omega
       sep_apply (hgAssn_eq' L { S with vMark := vm })
       sep_step; rw [hiV_g] at hv; subst hv
       sep_step; rw [hvm_g] at hx; subst hx
       sep_step
       · -- A vertex without a number gets the number `m`.
         have hvn : S.incV.getD s 0 ∉ vo.take m := (hok'.zero_iff hv_lt).mp hcond_1
-        have hmo : m < vo.length := by rw [hlo]; omega
+        have hmo : m < vo.length := by rw [hlo]; wr_omega
         have hok2 := hok'.push hv_lt hvn hmo
         have hblk : numBlk S (vm.set (S.incV.getD s 0) (m + 1)) (done ++ [s]) i =
             numBlk S vm done i ++ [(m, i)] := by
@@ -311,8 +311,8 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
               vo.take m ++ [S.incV.getD s 0] := by
             rw [List.take_add_one, List.take_set_of_le (le_refl m), List.getElem?_set_self hmo,
               Option.toList_some]
-          refine ⟨hsplit', htail.head_eq ▸ htail, hok2, by rw [List.length_set, hlo], by omega,
-            by rw [List.length_append, List.length_singleton]; omega, ?_, ?_⟩
+          refine ⟨hsplit', htail.head_eq ▸ htail, hok2, by rw [List.length_set, hlo], by wr_omega,
+            by rw [List.length_append, List.length_singleton]; wr_omega, ?_, ?_⟩
           · rw [List.take_set_of_le hmge]; exact hpre
           · rw [htk, List.toFinset_append, hverts, List.map_append, List.toFinset_append,
               Finset.union_assoc]
@@ -335,7 +335,7 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           | (rw [heiN_g, htail.head_eq]; rfl)
           | exact hinv2
           | exact hcells
-          | (simp only [List.length_append, List.length_singleton]; omega)
+          | (simp only [List.length_append, List.length_singleton]; wr_omega)
       · -- A vertex with a number keeps it.
         have hx0 : vm.getD (S.incV.getD s 0) 0 ≠ 0 := hcond_1
         have hvm : S.incV.getD s 0 ∈ vo.take m := by
@@ -347,7 +347,7 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           (vm.getD (S.incV.getD s 0) 0 - 1) i
         have hinv2 : NumEdgeInv S e vo₀ m₀ (done ++ [s]) rest vm vo m := by
           refine ⟨hsplit', htail.head_eq ▸ htail, hok', hlo, hmge,
-            by rw [List.length_append, List.length_singleton]; omega, hpre, ?_⟩
+            by rw [List.length_append, List.length_singleton]; wr_omega, hpre, ?_⟩
           rw [hverts, List.map_append, List.toFinset_append]
           have : (vo₀.take m₀).toFinset ∪ (done.map fun s => S.incV.getD s 0).toFinset ∪
               ([s].map fun s => S.incV.getD s 0).toFinset =
@@ -375,14 +375,14 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           | (rw [heiN_g, htail.head_eq]; rfl)
           | exact hinv2
           | exact hcells
-          | (simp only [List.length_append, List.length_singleton]; omega)
+          | (simp only [List.length_append, List.length_singleton]; wr_omega)
   · obtain ⟨hsplit, hsll, hok', hlo, hmge, hmle, hpre, hverts⟩ := hinv
     have hnil : rem = [] := by
       cases rem with
       | nil => rfl
       | cons s _ =>
         have h1 := (hsll.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots e := by simpa using hsplit.symm
     subst hdone
@@ -391,13 +391,13 @@ theorem muNumEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     sep_run
     all_goals first
       | exact hfin
-      | (rw [hcard0] at hmle; omega)
+      | (rw [hcard0] at hmle; wr_omega)
       | (rw [hcard0]; done)
   all_goals first
     | rw [hsll0.head_eq]
     | (simp [numBlk]; done)
     | exact ⟨by simp, hsll0.head_eq ▸ hsll0, hok, rfl, le_rfl, by simp, rfl, by simp⟩
-    | (rw [hcard0]; push_cast; omega)
+    | (rw [hcard0]; push_cast; wr_omega)
 
 /-! ## All hyperedges of a list -/
 
@@ -434,8 +434,8 @@ lemma length_numPairs {S : HGState} (hV : S.Valid) {vm A : List ℕ}
   induction j with
   | zero => simp [numPairs, lsSumInc]
   | succ j ih =>
-    have hjA : j < A.length := by omega
-    rw [numPairs_succ, List.length_append, ih (by omega), lsSumInc_take_succ _ hjA]
+    have hjA : j < A.length := by wr_omega
+    rw [numPairs_succ, List.length_append, ih (by wr_omega), lsSumInc_take_succ _ hjA]
     have he := hA _ (List.getElem_mem hjA)
     rw [List.getD_eq_getElem _ _ hjA]
     simp [numBlk, (lsEdge_facts hV he).2.1]
@@ -535,7 +535,7 @@ theorem muNum_meets {w : ℕ} {p : Program} {f edgeP : ℕ} (hp : p.procs[f]? = 
     have hcard := (lsEdge_facts hV he).2.1
     obtain ⟨he_lt, -⟩ := hV.mem_edges_iff.mp he
     have he_cap : A[i] < S.capE := lt_of_lt_of_le he_lt hV.edgeNext_le
-    have heS_g : S.eSize[A[i]]'(by omega) = (S.toHGraph.inc A[i]).card := by
+    have heS_g : S.eSize[A[i]]'(by wr_omega) = (S.toHGraph.inc A[i]).card := by
       rw [← List.getD_eq_getElem _ 0, hV.eSize_eq_card_inc he]
     sep_step
     sep_step from (L, S, A[i], i, vm, vo, m, numPairs S vm A i,
@@ -543,14 +543,14 @@ theorem muNum_meets {w : ℕ} {p : Program} {f edgeP : ℕ} (hp : p.procs[f]? = 
     -- The marks of the vertices of the earlier hyperedges stay.
     have hkeep : numPairs S vm' A i = numPairs S vm A i := by
       refine numPairs_congr fun j hj s hs => ?_
-      have hjA : j < A.length := by omega
+      have hjA : j < A.length := by wr_omega
       have hAj : A.getD j 0 ∈ S.toHGraph.edges := by
         rw [List.getD_eq_getElem _ _ hjA]; exact hA _ (List.getElem_mem hjA)
       have hv : S.incV.getD s 0 ∈ vo.take m := by
         rw [← List.mem_toFinset, hverts, HGraph.mem_edgeVerts]
         refine ⟨A.getD j 0, ?_, ?_⟩
         · rw [List.getD_eq_getElem _ _ hjA]
-          exact List.mem_toFinset.mpr (List.mem_iff_getElem.mpr ⟨j, by simp; omega, by simp⟩)
+          exact List.mem_toFinset.mpr (List.mem_iff_getElem.mpr ⟨j, by simp; wr_omega, by simp⟩)
         · exact ((lsEdge_facts hV hAj).2.2.2 _).mpr ⟨s, hs, rfl⟩
       exact hok.keep ‹_› ‹_› ‹_› hv
     sep_apply (hgAssn_eq' L { S with vMark := vm' })
@@ -558,7 +558,7 @@ theorem muNum_meets {w : ℕ} {p : Program} {f edgeP : ℕ} (hp : p.procs[f]? = 
     rw [heS_g] at hz; subst hz
     sep_apply (hgAssn_eq' L { S with vMark := vm' }).symm
     have hinv2 : NumInv S A vo₀ (i + 1) vm' vo' m_1 := by
-      refine ⟨by omega, ‹_›, by rw [‹vo'.length = vo.length›, hlo], by omega, ?_⟩
+      refine ⟨by wr_omega, ‹_›, by rw [‹vo'.length = vo.length›, hlo], by wr_omega, ?_⟩
       rw [‹(vo'.take m_1).toFinset = (vo.take m).toFinset ∪ S.toHGraph.inc A[i]›, hverts,
         edgeVerts_take_succ _ hcond]
     sep_step; sep_step
@@ -566,15 +566,15 @@ theorem muNum_meets {w : ℕ} {p : Program} {f edgeP : ℕ} (hp : p.procs[f]? = 
       | exact hinv2
       | (rw [numPairs_succ, hkeep, hAg, hts, Nat.sub_sub])
       | (rw [hts])
-      | (rw [hds]; push_cast; omega)
+      | (rw [hds]; push_cast; wr_omega)
   · obtain ⟨hi, hok, hlo, hmle, hverts⟩ := hinv
-    have hiA : i = A.length := by omega
+    have hiA : i = A.length := by wr_omega
     subst hiA
     simp only [List.take_length] at hmle hverts ⊢
     sep_run
   all_goals first
     | exact ⟨Nat.zero_le _, NumOk.init hV vo₀, rfl, by simp [lsSumInc], by simp [HGraph.edgeVerts]⟩
-    | (rw [List.drop_zero]; push_cast; omega)
+    | (rw [List.drop_zero]; push_cast; wr_omega)
     | skip
 
 end MinorDecomp

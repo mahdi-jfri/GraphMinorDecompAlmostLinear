@@ -44,7 +44,7 @@ private theorem contactWords_head (bounds : ℕ → ℕ × ℕ × ℕ × ℕ) (i
   congr 1
   congr 1
   funext j
-  have he : i + j.succ = i + 1 + j := by omega
+  have he : i + j.succ = i + 1 + j := by wr_omega
   rw [he]
 
 private theorem contactWords_add (bounds : ℕ → ℕ × ℕ × ℕ × ℕ) (i n : ℕ) :
@@ -97,14 +97,14 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
   change contacts + 4 * Ps.length < 2 ^ w at hcontacts
   have henc : P.encode.length = 1 + (Ps.flatMap Path.encode).length := by
     simp only [Transaction.encode, List.length_cons, Ps]
-    omega
+    wr_omega
   have count_size (qs : List Path) : qs.length ≤ (qs.flatMap Path.encode).length := by
     induction qs with
     | nil => simp
     | cons Q qs ih =>
       have hQpos : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
       simp only [List.length_cons, List.flatMap_cons, List.length_append]
-      omega
+      wr_omega
   have hcountsize := count_size Ps
   have splitMemory (a : ℕ) : Assn.list a P.encode =
       (a ↦ Ps.length) * Assn.list (a + 1) (Ps.flatMap Path.encode) := by
@@ -122,7 +122,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
         Assn.list contacts (flatContactWords bounds j) *
         Assn.list (contacts + 4 * j)
           (flatContactWords (fun k => bounds (j + k)) (Ps.length - j)) := by
-    conv_lhs => rw [show Ps.length = j + (Ps.length - j) by omega, contactWords_add]
+    conv_lhs => rw [show Ps.length = j + (Ps.length - j) by wr_omega, contactWords_add]
     rw [Assn.list_append, flatContactWords_length]
   sep_for fun i =>
     let preLen := ((Ps.take i).flatMap Path.encode).length
@@ -142,7 +142,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
       rfl
     have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
       simp [Path.encode, encList]
-      omega
+      wr_omega
     have htotal : ((Ps.take i).flatMap Path.encode).length +
         ((Ps.drop i).flatMap Path.encode).length = (Ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -157,7 +157,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
       rw [hdrop, List.flatMap_cons, Assn.list_append]
     sep_apply hsplit
     sep_apply (tableMemory i hinv)
-    have hrest : Ps.length - i = (Ps.length - (i + 1)) + 1 := by omega
+    have hrest : Ps.length - i = (Ps.length - (i + 1)) + 1 := by wr_omega
     have hctsplit : Assn.list (contacts + 4 * i)
           (flatContactWords (fun j => bounds (i + j)) (Ps.length - i)) =
         Assn.list (contacts + 4 * i)
@@ -167,7 +167,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
       rw [hrest, contactWords_head, Assn.list_append]
       rfl
     sep_apply hctsplit
-    have hcurr : contacts + 4 * i + 4 < 2 ^ w := by omega
+    have hcurr : contacts + 4 * i + 4 < 2 ^ w := by wr_omega
     have hcurrentLen := flatLabelTransactionPrefix_length P initial bounds i
     have hcurrentBound : ∀ v ∈ Q.verts,
         v < (flatLabelTransactionPrefix P initial bounds i).length := by
@@ -190,7 +190,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
         Assn.list contacts (flatContactWords bounds (i + 1)) := by
       rw [flatContactWords_succ, Assn.list_append, flatContactWords_length]
     sep_apply hjoinContacts
-    sep_apply (tableMemory (i + 1) (by omega)).symm
+    sep_apply (tableMemory (i + 1) (by wr_omega)).symm
     have hpreNext : ((Ps.take (i + 1)).flatMap Path.encode).length =
         ((Ps.take i).flatMap Path.encode).length + Q.encode.length := by
       rw [htake, List.flatMap_append, List.flatMap_singleton, List.length_append]
@@ -201,7 +201,7 @@ theorem flatLabelTransaction_meets {w : ℕ} {p : Program} {f labelP : ℕ}
     sep_run
   · simp only [List.drop_zero, Nat.sub_zero]
     push_cast
-    omega
+    wr_omega
 
 
 /-- One uniform module labels all inner transaction-path segments. -/

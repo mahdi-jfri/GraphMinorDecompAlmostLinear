@@ -107,11 +107,11 @@ structure BktInv (x : BktIn) (k : ℕ) (cls st ch : List ℕ) (cnt : ℕ) : Prop
   st_le : ∀ c < x.st.length, st.getD c 0 ≤ x.u + 1
 
 lemma BktInv.init {w : ℕ} {x : BktIn} (h : BktOk w x) : BktInv x 0 x.cls x.st x.ch x.cnt := by
-  refine ⟨Nat.zero_le _, rfl, rfl, h.len_ch, le_rfl, by omega, fun i _ hi => by simp at hi,
+  refine ⟨Nat.zero_le _, rfl, rfl, h.len_ch, le_rfl, by wr_omega, fun i _ hi => by simp at hi,
     fun i _ _ => rfl, fun c hc hs => ?_, fun c hc c' _ hs _ _ => ?_, fun c hc => ?_⟩
-  · have := h.st_le c hc; omega
-  · have := h.st_le c hc; omega
-  · have := h.st_le c hc; omega
+  · have := h.st_le c hc; wr_omega
+  · have := h.st_le c hc; wr_omega
+  · have := h.st_le c hc; wr_omega
 
 /-- The labels after the whole bucket. -/
 lemma BktInv.final {w : ℕ} {x : BktIn} (h : BktOk w x) {cls st ch : List ℕ} {cnt : ℕ}
@@ -132,14 +132,14 @@ lemma BktInv.final {w : ℕ} {x : BktIn} (h : BktOk w x) {cls st ch : List ℕ} 
     intro i hi hib
     obtain ⟨hs, hc⟩ := hdone i hi hib
     have hlt := h.cls_lt i hi
-    obtain ⟨-, h2, h3⟩ := hI.stamped _ (by omega) hs
+    obtain ⟨-, h2, h3⟩ := hI.stamped _ (by wr_omega) hs
     exact ⟨hc ▸ h2, hc ▸ h3, hc, hs⟩
   have hout : ∀ i < x.cls.length, i ∉ x.b → cls.getD i 0 = x.cls.getD i 0 ∧ cls.getD i 0 < x.cnt :=
     fun i hi hib => ⟨hrest i hi hib, by rw [hrest i hi hib]; exact h.cls_lt i hi⟩
   refine ⟨fun i hi => ?_, fun i hi j hj => ?_⟩
   · by_cases hib : i ∈ x.b
     · exact (hin i hi hib).2.1
-    · have := (hout i hi hib).2; have := hI.cnt_ge; omega
+    · have := (hout i hi hib).2; have := hI.cnt_ge; wr_omega
   · by_cases hib : i ∈ x.b <;> by_cases hjb : j ∈ x.b
     · obtain ⟨-, -, hci, hsi⟩ := hin i hi hib
       obtain ⟨-, -, hcj, hsj⟩ := hin j hj hjb
@@ -148,14 +148,14 @@ lemma BktInv.final {w : ℕ} {x : BktIn} (h : BktOk w x) {cls st ch : List ℕ} 
       rw [hci, hcj]
       constructor
       · intro heq
-        exact ⟨hI.inj _ (by omega) _ (by omega) hsi hsj heq, iff_of_true hib hjb⟩
+        exact ⟨hI.inj _ (by wr_omega) _ (by wr_omega) hsi hsj heq, iff_of_true hib hjb⟩
       · rintro ⟨heq, -⟩; rw [heq]
     · have h1 := (hin i hi hib).1
       have h2 := (hout j hj hjb).2
-      exact ⟨fun heq => (by omega), fun hh => absurd (hh.2.mp hib) hjb⟩
+      exact ⟨fun heq => (by wr_omega), fun hh => absurd (hh.2.mp hib) hjb⟩
     · have h1 := (hout i hi hib).2
       have h2 := (hin j hj hjb).1
-      exact ⟨fun heq => (by omega), fun hh => absurd (hh.2.mpr hjb) hib⟩
+      exact ⟨fun heq => (by wr_omega), fun hh => absurd (hh.2.mpr hjb) hib⟩
     · rw [(hout i hi hib).1, (hout j hj hjb).1]
       exact ⟨fun heq => ⟨heq, iff_of_false hib hjb⟩, fun h => h.1⟩
 
@@ -172,7 +172,7 @@ lemma not_mem_take_of_nodup {b : List ℕ} (hnd : b.Nodup) {k : ℕ} (hk : k < b
   simp only [List.length_take, lt_min_iff] at hj
   have hjk' : b[j] = b[k] := by rw [← hjk, List.getElem_take]
   have := h (a₁ := ⟨j, hj.2⟩) (a₂ := ⟨k, hk⟩) hjk'
-  simp at this; omega
+  simp at this; wr_omega
 
 theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some muBkt) :
     Meets w p f ((muBktSpec w).withCost fun x _ => 60 * x.b.length + 30) := by
@@ -191,11 +191,11 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
     from (0, x.cls, x.st, x.ch, x.cnt, 0, 0, 0, 0)
     with ⟨k, cls, st, ch, cnt, i_r, c_r, s_r, d_r⟩
   · have hI := hinv
-    have hk : k < x.b.length := by omega
+    have hk : k < x.b.length := by wr_omega
     have htg := hok.tg_eq k hk
     have hi0 := hok.b_lt _ (List.getElem_mem hk)
-    set i₀ := x.b[k] with hi₀
-    have htgi : x.tg[x.lo + k]'(by have := hok.hi_le; omega) = i₀ := by
+    wr_set i₀ := x.b[k] with hi₀
+    have htgi : x.tg[x.lo + k]'(by have := hok.hi_le; wr_omega) = i₀ := by
       rw [← List.getD_eq_getElem _ 0, htg, List.getD_eq_getElem _ _ hk]
     have hnew : i₀ ∉ x.b.take k := not_mem_take_of_nodup hok.nd hk
     have hc0 : cls.getD i₀ 0 = x.cls.getD i₀ 0 := hI.rest i₀ hi0 hnew
@@ -203,12 +203,12 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
     have hcap := hok.cap
     have hlc := hI.len_cls; have hls := hI.len_st; have hlh := hI.len_ch
     have hcg := hI.cnt_ge; have hcl := hI.cnt_le
-    have hlk : x.lo + k < x.tg.length := by have := hok.hi_le; omega
-    have hcls_g : cls[i₀]'(by omega) = x.cls.getD i₀ 0 := by
+    have hlk : x.lo + k < x.tg.length := by have := hok.hi_le; wr_omega
+    have hcls_g : cls[i₀]'(by wr_omega) = x.cls.getD i₀ 0 := by
       rw [← List.getD_eq_getElem _ 0, hc0]
-    set c₀ := x.cls.getD i₀ 0 with hc₀
-    have hst_g : st[c₀]'(by omega) = st.getD c₀ 0 := (List.getD_eq_getElem _ _ _).symm
-    have hch_g : ch[c₀]'(by omega) = ch.getD c₀ 0 := (List.getD_eq_getElem _ _ _).symm
+    wr_set c₀ := x.cls.getD i₀ 0 with hc₀
+    have hst_g : st[c₀]'(by wr_omega) = st.getD c₀ 0 := (List.getD_eq_getElem _ _ _).symm
+    have hch_g : ch[c₀]'(by wr_omega) = ch.getD c₀ 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step
     first | (rw [htgi] at hi; subst hi) | rw [htgi]
     sep_step
@@ -218,14 +218,14 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
     sep_step
     · -- The class `c₀` has its new label already.
       have hinv2 : BktInv x (k + 1) (cls.set i₀ (ch.getD c₀ 0)) st ch cnt := by
-        refine ⟨by omega, by simp [hlc], hls, hlh, hcg, by omega, fun j hj hjm => ?_,
+        refine ⟨by wr_omega, by simp [hlc], hls, hlh, hcg, by wr_omega, fun j hj hjm => ?_,
           fun j hj hjm => ?_, hI.stamped, hI.inj, hI.st_le⟩
         · rcases (take_succ_mem_iff hk j).mp hjm with hjm | hjm
           · have hne : j ≠ i₀ := fun he => hnew (he ▸ hjm)
             rw [hg_getD_set_ne (Ne.symm hne)]
             exact hI.done j hj hjm
           · subst hjm
-            rw [hg_getD_set_self (by omega)]
+            rw [hg_getD_set_self (by wr_omega)]
             exact ⟨hcond_1, rfl⟩
         · have hne : j ≠ i₀ := fun he => hjm ((take_succ_mem_iff hk j).mpr (Or.inr he))
           rw [hg_getD_set_ne (Ne.symm hne)]
@@ -237,13 +237,13 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
         | exact hinv2
         | (simp only [hch_g]; exact hinv2)
         | (simp only [hch_g])
-        | omega
-        | (push_cast; omega)
+        | wr_omega
+        | (push_cast; wr_omega)
     · -- The class `c₀` gets the new label `cnt`.
       have hsne : st.getD c₀ 0 ≠ x.u + 1 := hcond_1
       have hinv2 : BktInv x (k + 1) (cls.set i₀ cnt) (st.set c₀ (x.u + 1)) (ch.set c₀ cnt)
           (cnt + 1) := by
-        refine ⟨by omega, by simp [hlc], by simp [hls], by simp [hlh], by omega, by omega,
+        refine ⟨by wr_omega, by simp [hlc], by simp [hls], by simp [hlh], by wr_omega, by wr_omega,
           fun j hj hjm => ?_, fun j hj hjm => ?_, fun c hc hs => ?_, fun c hc c' hc' hs hs' heq => ?_,
           fun c hc => ?_⟩
         · rcases (take_succ_mem_iff hk j).mp hjm with hjm | hjm
@@ -254,43 +254,43 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
               hg_getD_set_ne (Ne.symm hcne)]
             exact ⟨h1, h2⟩
           · subst hjm
-            rw [hg_getD_set_self (by omega), hg_getD_set_self (by omega),
-              hg_getD_set_self (by omega)]
+            rw [hg_getD_set_self (by wr_omega), hg_getD_set_self (by wr_omega),
+              hg_getD_set_self (by wr_omega)]
             exact ⟨rfl, rfl⟩
         · have hne : j ≠ i₀ := fun he => hjm ((take_succ_mem_iff hk j).mpr (Or.inr he))
           rw [hg_getD_set_ne (Ne.symm hne)]
           exact hI.rest j hj fun h => hjm ((take_succ_mem_iff hk j).mpr (Or.inl h))
         · by_cases hcc : c = c₀
           · subst hcc
-            rw [hg_getD_set_self (by omega)]
-            exact ⟨hclt, hcg, by omega⟩
+            rw [hg_getD_set_self (by wr_omega)]
+            exact ⟨hclt, hcg, by wr_omega⟩
           · rw [hg_getD_set_ne (Ne.symm hcc)] at hs ⊢
             obtain ⟨h1, h2, h3⟩ := hI.stamped c hc hs
-            exact ⟨h1, h2, by omega⟩
+            exact ⟨h1, h2, by wr_omega⟩
         · by_cases hcc : c = c₀ <;> by_cases hcc' : c' = c₀
           · rw [hcc, hcc']
           · rw [hcc] at heq
             rw [hg_getD_set_ne (Ne.symm hcc')] at hs' heq
-            rw [hg_getD_set_self (by omega)] at heq
-            have := (hI.stamped c' hc' hs').2.2; omega
+            rw [hg_getD_set_self (by wr_omega)] at heq
+            have := (hI.stamped c' hc' hs').2.2; wr_omega
           · rw [hcc'] at heq
             rw [hg_getD_set_ne (Ne.symm hcc)] at hs heq
-            rw [hg_getD_set_self (by omega)] at heq
-            have := (hI.stamped c hc hs).2.2; omega
+            rw [hg_getD_set_self (by wr_omega)] at heq
+            have := (hI.stamped c hc hs).2.2; wr_omega
           · rw [hg_getD_set_ne (Ne.symm hcc)] at hs heq
             rw [hg_getD_set_ne (Ne.symm hcc')] at hs' heq
             exact hI.inj c hc c' hc' hs hs' heq
         · by_cases hcc : c = c₀
-          · subst hcc; rw [hg_getD_set_self (by omega)]
+          · subst hcc; rw [hg_getD_set_self (by wr_omega)]
           · rw [hg_getD_set_ne (Ne.symm hcc)]; exact hI.st_le c hc
       sep_run
       try sep_exists (k + 1, cls.set i₀ cnt, st.set c₀ (x.u + 1), ch.set c₀ cnt, cnt + 1, i₀, c₀,
         st.getD c₀ 0, d_r)
       all_goals first
         | exact hinv2
-        | omega
-        | (push_cast; omega)
-  · have hk : k = x.b.length := by have := hinv.k_le; omega
+        | wr_omega
+        | (push_cast; wr_omega)
+  · have hk : k = x.b.length := by have := hinv.k_le; wr_omega
     subst hk
     have hfin := hinv.final hok
     have hI := hinv
@@ -306,7 +306,7 @@ theorem muBkt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
       | exact hI.st_le
   all_goals first
     | exact BktInv.init hok
-    | (push_cast; omega)
+    | (push_cast; wr_omega)
     | skip
 
 /-! ## All buckets -/
@@ -375,22 +375,22 @@ theorem muRefine_meets {w : ℕ} {p : Program} {f bktP : ℕ} (hp : p.procs[f]? 
     with ⟨u, cls, st, ch, cnt, lo_r, hi_r⟩
   · have hI := hinv
     have hu : u < m := hcond
-    have hs0 := offsets_getD G (show u ≤ m by omega)
-    have hs1 := offsets_getD G (show u + 1 ≤ m by omega)
-    have hg0 : (offsets m G)[u]'(by omega) = start G u := by
+    have hs0 := offsets_getD G (show u ≤ m by wr_omega)
+    have hs1 := offsets_getD G (show u + 1 ≤ m by wr_omega)
+    have hg0 : (offsets m G)[u]'(by wr_omega) = start G u := by
       rw [← List.getD_eq_getElem _ 0]; exact hs0
-    have hg1 : (offsets m G)[u + 1]'(by omega) = start G (u + 1) := by
+    have hg1 : (offsets m G)[u + 1]'(by wr_omega) = start G (u + 1) := by
       rw [← List.getD_eq_getElem _ 0]; exact hs1
     have hss := start_succ G u
-    have hmono := start_mono G (show u + 1 ≤ m by omega)
+    have hmono := start_mono G (show u + 1 ≤ m by wr_omega)
     have hcl := hI.cnt_le
     have hlc := hI.len_cls; have hls := hI.len_st; have hlh := hI.len_ch
     have hok : BktOk w ⟨cls, st, ch, targets m G, G u, start G u, u, cnt⟩ := by
-      refine ⟨by simp; omega, fun r hr => targets_getD hu hr, (hG u hu).1,
+      refine ⟨by simp; wr_omega, fun r hr => targets_getD hu hr, (hG u hu).1,
         fun i hi => by rw [hI.len_cls]; exact (hG u hu).2 i hi, fun i hi => hI.cls_lt i (by
-          rw [hI.len_cls] at hi; exact hi), by dsimp only; rw [hI.len_st]; omega,
+          rw [hI.len_cls] at hi; exact hi), by dsimp only; rw [hI.len_st]; wr_omega,
         by rw [hI.len_ch, hI.len_st], fun c hc => hI.st_le c (by rw [hI.len_st] at hc; exact hc),
-        by dsimp only; omega, by dsimp only; rw [hI.len_st]; exact hcapW⟩
+        by dsimp only; wr_omega, by dsimp only; rw [hI.len_st]; exact hcapW⟩
     sep_step
     first | (rw [hg0] at hlo_1; subst hlo_1) | rw [hg0]
     sep_step
@@ -399,23 +399,23 @@ theorem muRefine_meets {w : ℕ} {p : Program} {f bktP : ℕ} (hp : p.procs[f]? 
       ha hl1 hl2 hl3 hr1 hr2 hcl' hst' hiff'
     have hinv2 : RefInv n m G cap (u + 1) cls' st' ch' cnt_1 := by
       have := hI.len_cls; have := hI.len_st; have := hI.len_ch; have := hI.cnt_pos
-      refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-        fun i hi => hcl' i (by omega), fun c hc => hst' c (by omega), fun i hi j hj => ?_⟩
-      rw [hiff' i (by omega) j (by omega), hI.iff i hi j hj]
+      refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+        fun i hi => hcl' i (by wr_omega), fun c hc => hst' c (by wr_omega), fun i hi j hj => ?_⟩
+      rw [hiff' i (by wr_omega) j (by wr_omega), hI.iff i hi j hj]
       constructor
       · rintro ⟨h1, h2⟩ u' hu'
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu' with hu' | rfl
         · exact h1 u' hu'
         · exact h2
       · intro h
-        exact ⟨fun u' hu' => h u' (by omega), h u (by omega)⟩
+        exact ⟨fun u' hu' => h u' (by wr_omega), h u (by wr_omega)⟩
     sep_run
     all_goals first
       | exact hinv2
-      | omega
-      | (push_cast; omega)
+      | wr_omega
+      | (push_cast; wr_omega)
   · have hI := hinv
-    have hum : u = m := by have := hI.u_le; omega
+    have hum : u = m := by have := hI.u_le; wr_omega
     subst hum
     sep_run
     all_goals first
@@ -429,7 +429,7 @@ theorem muRefine_meets {w : ℕ} {p : Program} {f bktP : ℕ} (hp : p.procs[f]? 
   all_goals first
     | exact ⟨Nat.zero_le _, by simp, by simp, hch, le_rfl, by simp [start], fun i hi => by simp,
         fun c hc => by simp, fun i hi j hj => by simp⟩
-    | (push_cast; omega)
+    | (push_cast; wr_omega)
     | skip
 
 end MinorDecomp

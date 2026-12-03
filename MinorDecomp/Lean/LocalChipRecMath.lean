@@ -50,7 +50,7 @@ lemma length_lcEnc_le {As : List (List ℕ)} {T : ℕ} (h : ∀ A ∈ As, A.leng
     have h2 := ih fun B hB => h B (List.mem_cons_of_mem A hB)
     simp only [lcEnc, List.flatMap_cons, List.length_append, List.length_cons] at h2 ⊢
     have : (As.length + 1) * (T + 1) = As.length * (T + 1) + (T + 1) := by ring
-    omega
+    wr_omega
 
 /-! ## The bound on the outputs -/
 
@@ -82,14 +82,14 @@ variable {G : HGraph ℕ ℕ} {s kB T : ℕ} {I X : List ℕ}
 
 /-- When `|V(I)| > s`, there is nothing to list. -/
 lemma of_verts (h : s < (G.edgeVerts I.toFinset).card) : LcOutOk G s kB T I X [] :=
-  ⟨by simp, fun A hA => absurd hA.verts_le (by omega), by simp⟩
+  ⟨by simp, fun A hA => absurd hA.verts_le (by wr_omega), by simp⟩
 
 /-- When `|X| > kB`, there is nothing to list. -/
 lemma of_card (hX : X.Nodup) (h : kB < X.length) : LcOutOk G s kB T I X [] := by
   refine ⟨by simp, fun A hA => ?_, by simp⟩
   have := hA.card_le
   rw [List.toFinset_card_of_nodup hX] at this
-  omega
+  wr_omega
 
 /-- When `bd(I) ⊆ X ⊆ bd(I)`, the only set to list is `I`. -/
 lemma emit (hI : I.Nodup) (hIE : I.toFinset ⊆ G.edges) (hT : I.length ≤ T)
@@ -141,12 +141,12 @@ lemma branch {v : ℕ} {As₁ As₂ : List (List ℕ)} (hs : (G.edgeVerts I.toFi
     simp only [List.length_append, List.length_singleton] at h1 ⊢
     have hin := lcInner_le G I
     have hst := chipTreeMaxNodes_step (s - lcInner G I) (kB - X.length)
-    rw [show s + 1 - lcInner G I = s - lcInner G I + 1 by omega,
-      show kB + 1 - (X.length + 1) = kB - X.length by omega] at h1
-    rw [show s + 1 - lcInner G I = s - lcInner G I + 1 by omega,
-      show kB + 1 - X.length = kB - X.length + 1 by omega]
-    rw [show kB + 1 - X.length = kB - X.length + 1 by omega] at count₂
-    omega
+    rw [show s + 1 - lcInner G I = s - lcInner G I + 1 by wr_omega,
+      show kB + 1 - (X.length + 1) = kB - X.length by wr_omega] at h1
+    rw [show s + 1 - lcInner G I = s - lcInner G I + 1 by wr_omega,
+      show kB + 1 - X.length = kB - X.length + 1 by wr_omega]
+    rw [show kB + 1 - X.length = kB - X.length + 1 by wr_omega] at count₂
+    wr_omega
 
 /-- The second call on the list `I'` of `I ∪ inc(v)` gives the facts that `branch` needs. -/
 lemma child₂ {v : ℕ} {I' : List ℕ} {As₂ : List (List ℕ)} (h : LcOutOk G s kB T I' X As₂)
@@ -161,7 +161,7 @@ lemma child₂ {v : ℕ} {I' : List ℕ} {As₂ : List (List ℕ)} (h : LcOutOk 
     exact Finset.subset_union_left.trans h3
   · have hc := h.count
     unfold lcBound at hc
-    exact hc.trans (chipTreeMaxNodes_mono (by omega) le_rfl)
+    exact hc.trans (chipTreeMaxNodes_mono (by wr_omega) le_rfl)
 
 /-- When `|V(Q)| > s` for some `Q ⊆ inc(v)`, the second call has nothing to list. -/
 lemma skip₂ {v : ℕ} {Q : Finset ℕ} (hQ : Q ⊆ G.incEdges v)
@@ -172,7 +172,7 @@ lemma skip₂ {v : ℕ} {Q : Finset ℕ} (hQ : Q ⊆ G.incEdges v)
   have h1 : Q ⊆ A := hQ.trans (Finset.subset_union_right.trans hA.1)
   have h2 := Finset.card_le_card (G.edgeVerts_mono h1)
   have h3 := hA.2.2.1
-  omega
+  wr_omega
 
 end LcOutOk
 
@@ -188,7 +188,7 @@ lemma edgeSetWork_le_of_rank {G : HGraph ℕ ℕ} {C : List ℕ} {r : ℕ}
     have h2 := ih fun x hx => hC x (List.mem_cons_of_mem e hx)
     simp only [List.map_cons, List.sum_cons, List.length_cons] at h2 ⊢
     rw [Nat.succ_mul]
-    omega
+    wr_omega
 
 private lemma lcWork_le_of_rank {G : HGraph ℕ ℕ} {C : List ℕ} {r c : ℕ}
     (hC : ∀ e ∈ C, (G.inc e).card ≤ r) : lcWork G C c ≤ C.length * (60 * r + c) := by
@@ -199,7 +199,7 @@ private lemma lcWork_le_of_rank {G : HGraph ℕ ℕ} {C : List ℕ} {r c : ℕ}
     have h1 := hC e (List.mem_cons_self ..)
     have h2 := ih fun x hx => hC x (List.mem_cons_of_mem e hx)
     simp only [List.map_cons, List.sum_cons, List.length_cons] at h2 ⊢
-    nlinarith
+    wr_nlinarith
 
 /-- A bound on the cost of the violator search on `T + 1` hyperedges of rank at most `r`. -/
 @[expose] def lcViolBound (T s r p : ℕ) : ℕ :=
@@ -216,8 +216,8 @@ lemma lcViolCost_le {G : HGraph ℕ ℕ} {Q : List ℕ} {s r p T : ℕ}
   rw [hl]
   have h3 : r * (2 * lcWork G Q 120 + 40 * (s + 1) + 150) ≤
       r * (2 * ((T + 1) * (60 * r + 120)) + 40 * (s + 1) + 150) :=
-    Nat.mul_le_mul_left _ (by omega)
-  omega
+    Nat.mul_le_mul_left _ (by wr_omega)
+  wr_omega
 
 /-- The cost of one node of the recursion tree, without the work on `bd(I)` of the node. -/
 @[expose] def lcNodeCost (s kB r p T : ℕ) : ℕ :=

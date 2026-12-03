@@ -110,15 +110,15 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
   sep_enter J with hS1 hVt hint hteNew_cap hinc0V hinc1V heCap hiCap hnumW htotW hvDegW h2teW hkW hAdS1 hAdSt
   obtain ⟨hte_act, hhe0_e, hhe1_e, hcard0, hcard1⟩ := isIntTE_active hVt hint
   have hte_lt_St : J.te < J.St.capTE := lt_of_lt_of_le hte_act.2.1 hVt.teNext_le
-  have h2te_lt_St : 2 * J.te < 2 * J.St.capTE := by omega
-  have h2te1_lt_St : 2 * J.te + 1 < 2 * J.St.capTE := by omega
+  have h2te_lt_St : 2 * J.te < 2 * J.St.capTE := by wr_omega
+  have h2te1_lt_St : 2 * J.te + 1 < 2 * J.St.capTE := by wr_omega
   have hSt_len_hT := hVt.len_hTorsoE
   have hS1_len_hT := hS1.len_hTorsoE
   have hS1_len_e2H := hS1.len_eToH
-  have hht0_g : J.St.hTorsoE[J.te + J.te]'(by omega) = J.St.hTorsoE.getD (2 * J.te) 0 := by
-    rw [← List.getD_eq_getElem J.St.hTorsoE 0 (by omega)]; congr 1; omega
-  have hht1_g : J.St.hTorsoE[J.te + J.te + 1]'(by omega) = J.St.hTorsoE.getD (2 * J.te + 1) 0 := by
-    rw [← List.getD_eq_getElem J.St.hTorsoE 0 (by omega)]; congr 1; omega
+  have hht0_g : J.St.hTorsoE[J.te + J.te]'(by wr_omega) = J.St.hTorsoE.getD (2 * J.te) 0 := by
+    rw [← List.getD_eq_getElem J.St.hTorsoE 0 (by wr_omega)]; congr 1; wr_omega
+  have hht1_g : J.St.hTorsoE[J.te + J.te + 1]'(by wr_omega) = J.St.hTorsoE.getD (2 * J.te + 1) 0 := by
+    rw [← List.getD_eq_getElem J.St.hTorsoE 0 (by wr_omega)]; congr 1; wr_omega
   have hD23_S := hAdS1.descP; have hD23_St := hAdSt.descP; have hHgD_St := hAdSt.hgDescP
   sep_apply (sbdAssn_unfold J.L J.S1)
   sep_apply (sbd_list_23_eq J.L)
@@ -140,7 +140,7 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
   sep_apply (hg_list_13_eq J.Lt.hgL).symm
   sep_step; try subst hh0
   sep_step; try subst hh1
-  have hh0_eq : J.teNew + J.teNew = 2 * J.teNew := by omega
+  have hh0_eq : J.teNew + J.teNew = 2 * J.teNew := by wr_omega
   rw [hh0_eq]
   sep_apply (sbdEdgeAssn_unfold J.Lt J.St)
   sep_apply (sbdEdgeAssn_unfold J.L J.S1)
@@ -151,13 +151,13 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
   sep_step; rw [hht0_g] at *; try subst he0Src
   have hhgV_S := hS1.hg_valid; have hhgV_St := hVt.hg_valid
   have hiCap0 : J.S1.hg.incNext + (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te) 0)).card ≤ J.S1.hg.capI := by
-    rw [hcard0]; omega
-  have hnumW0 : J.S1.hg.numEdges + 1 < 2 ^ w := by omega
+    rw [hcard0]; wr_omega
+  have hnumW0 : J.S1.hg.numEdges + 1 < 2 ^ w := by wr_omega
   have htotW0 : J.S1.hg.totalInc + (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te) 0)).card < 2 ^ w := by
-    rw [hcard0]; omega
+    rw [hcard0]; wr_omega
   have hvDegW0 : ∀ lv ∈ J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te) 0),
       J.S1.hg.vDeg.getD (J.vOff + lv) 0 + 1 < 2 ^ w := fun lv hlv => by
-    have := hvDegW (J.vOff + lv) (hinc0V lv hlv); omega
+    have := hvDegW (J.vOff + lv) (hinc0V lv hlv); wr_omega
   have hkW0 : (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te) 0)).card + 1 < 2 ^ w := by rw [hcard0]; exact hkW
   have hAdHgS_d := hAdS1.hgDescP; have hAdHgS_h := hAdS1.hgHdrP
   have hAdHgS_vD := hAdS1.hgVDegP; have hAdHgS_vH := hAdS1.hgVIncHeadP
@@ -182,23 +182,23 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
   have hhg1_i0 : Sdst'.toHGraph.inc J.S1.hg.edgeNext =
       (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te) 0)).image (· + J.vOff) := by assumption
   have hhg1_o : ∀ e' ≠ J.S1.hg.edgeNext, Sdst'.toHGraph.inc e' = J.S1.hg.toHGraph.inc e' := by assumption
-  have he0_W : J.S1.hg.edgeNext < 2 ^ w := by have := hAdS1.eToHP; omega
+  have he0_W : J.S1.hg.edgeNext < 2 ^ w := by have := hAdS1.eToHP; wr_omega
   sep_step -- mem[hTorsoP + h0] := he0Dst
   sep_step -- mem[eToHP + he0Dst] := h0
   sep_step; rw [hht1_g] at *; try subst he1Src
   have hinc1V' : ∀ lv ∈ J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te + 1) 0), J.vOff + lv < Sdst'.capV :=
     fun lv hlv => hhg1_cV.symm ▸ hinc1V lv hlv
-  have heCap1 : Sdst'.edgeNext < Sdst'.capE := by rw [hhg1_eN, hhg1_cE]; omega
+  have heCap1 : Sdst'.edgeNext < Sdst'.capE := by rw [hhg1_eN, hhg1_cE]; wr_omega
   have hiCap1 : Sdst'.incNext + (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te + 1) 0)).card ≤ Sdst'.capI := by
-    rw [hhg1_iN, hhg1_cI, hcard0, hcard1]; omega
-  have hnumW1 : Sdst'.numEdges + 1 < 2 ^ w := by rw [hhg1_num]; omega
+    rw [hhg1_iN, hhg1_cI, hcard0, hcard1]; wr_omega
+  have hnumW1 : Sdst'.numEdges + 1 < 2 ^ w := by rw [hhg1_num]; wr_omega
   have htotW1 : Sdst'.totalInc + (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te + 1) 0)).card < 2 ^ w := by
-    rw [hhg1_tot, hcard0, hcard1]; omega
+    rw [hhg1_tot, hcard0, hcard1]; wr_omega
   have hvDegW1 : ∀ lv ∈ J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te + 1) 0),
       Sdst'.vDeg.getD (J.vOff + lv) 0 + 1 < 2 ^ w := fun lv hlv => by
     have h1 := hhg1_vD (J.vOff + lv) (hinc1V lv hlv)
     have h2 := hvDegW (J.vOff + lv) (hinc1V lv hlv)
-    split_ifs at h1 <;> omega
+    split_ifs at h1 <;> wr_omega
   have hkW1 : (J.St.hg.toHGraph.inc (J.St.hTorsoE.getD (2 * J.te + 1) 0)).card + 1 < 2 ^ w := by rw [hcard1]; exact hkW
   have hAdHg1_vD : J.L.hgL.vDegP + Sdst'.capV < 2 ^ w := by rw [hhg1_cV]; exact hAdHgS_vD
   have hAdHg1_vH : J.L.hgL.vIncHeadP + Sdst'.capV < 2 ^ w := by rw [hhg1_cV]; exact hAdHgS_vH
@@ -213,26 +213,15 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
   sep_step from (J.L.hgL, Sdst', J.St.hg, J.St.hTorsoE.getD (2 * J.te + 1) 0, J.vOff)
   clear hinc1V' heCap1 hiCap1 hnumW1 htotW1 hvDegW1 hkW1
     hAdHg1_vD hAdHg1_vH hAdHg1_eA hAdHg1_eS hAdHg1_eH hAdHg1_iV hAdHg1_iE hAdHg1_viP hAdHg1_viN hAdHg1_eiN
-  have he1_W : J.S1.hg.edgeNext + 1 < 2 ^ w := by have := hAdS1.eToHP; omega
+  have he1_W : J.S1.hg.edgeNext + 1 < 2 ^ w := by have := hAdS1.eToHP; wr_omega
   rw [hhg1_eN]
   sep_step -- mem[hTorsoP + h1] := he1Dst
   sep_step -- mem[eToHP + he1Dst] := h1
-  set S' : SBDState :=
+  wr_set S' : SBDState :=
     { J.S1 with
       hTorsoE := (J.S1.hTorsoE.set (2 * J.teNew) J.S1.hg.edgeNext).set (2 * J.teNew + 1) (J.S1.hg.edgeNext + 1)
       hg := Sdst'_1
       eToH := (J.S1.eToH.set J.S1.hg.edgeNext (2 * J.teNew)).set (J.S1.hg.edgeNext + 1) (2 * J.teNew + 1) }
-  sep_apply (hgAssn_unfold_rep J.Lt.hgL J.St.hg).symm
-  sep_apply (sbdArenaAssn_unfold J.Lt J.St).symm
-  sep_apply (sbdEdgeAssn_unfold J.Lt J.St).symm
-  sep_apply (sbdAssn_unfold J.Lt J.St).symm
-  sep_apply (sbdEdgeAssn_unfold J.L S').symm
-  sep_apply (sbdArenaAssn_unfold J.L S').symm
-  rw [show [J.S1.nodeNext, J.S1.teNext, J.S1.adhNext, J.S1.vNext, J.S1.root] =
-        [S'.nodeNext, S'.teNext, S'.adhNext, S'.vNext, S'.root] from rfl,
-      show sbdNodeAssn J.L J.S1 = sbdNodeAssn J.L S' from rfl,
-      show sbdAdhAssn J.L J.S1 = sbdAdhAssn J.L S' from rfl]
-  sep_apply (sbdAssn_unfold J.L S').symm
   have hPost : CopyOneIntEdgeHGPost J S' := by
     have hhg2_V : Sdst'_1.Valid := by assumption
     have hhg2_cV : Sdst'_1.capV = Sdst'.capV := by assumption
@@ -261,16 +250,16 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
        rfl, rfl, rfl, rfl, rfl, rfl⟩,
       ⟨by dsimp only [S']; rw [hhg2_eN, hhg1_eN],
-       by dsimp only [S']; rw [hhg2_iN, hhg1_iN, hcard0, hcard1]; omega,
+       by dsimp only [S']; rw [hhg2_iN, hhg1_iN, hcard0, hcard1]; wr_omega,
        by dsimp only [S']; rw [hhg2_num, hhg1_num],
-       by dsimp only [S']; rw [hhg2_tot, hhg1_tot, hcard0, hcard1]; omega,
+       by dsimp only [S']; rw [hhg2_tot, hhg1_tot, hcard0, hcard1]; wr_omega,
        fun lv hlv => by
          dsimp only [S']
          have h2 := hhg2_vD lv (hhg1_cV.symm ▸ hlv)
          have h1 := hhg1_vD lv hlv
-         split_ifs at h1 h2 <;> omega,
+         split_ifs at h1 h2 <;> wr_omega,
        by dsimp only [S']; rw [hhg2_ed, hhg1_eN, hhg1_ed],
-       by dsimp only [S']; rw [hhg2_o J.S1.hg.edgeNext (by rw [hhg1_eN]; omega), hhg1_i0],
+       by dsimp only [S']; rw [hhg2_o J.S1.hg.edgeNext (by rw [hhg1_eN]; wr_omega), hhg1_i0],
        by dsimp only [S']; rw [← hhg1_eN, hhg2_i1],
        fun e' h1 h2 => by dsimp only [S']; rw [hhg2_o e' (by rw [hhg1_eN]; exact h2), hhg1_o e' h1],
        rfl, rfl⟩⟩
@@ -293,7 +282,18 @@ theorem sbdCopyOneIntEdgeHG_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ}
      hAdS1.hNodeP, hAdS1.hOppP, hAdS1.hEdgeP, hAdS1.hPrevP, hAdS1.hNextP, hAdS1.hTorsoEP,
      hAdS1.aVertP, hAdS1.aNextP, by rw [hPost.caps.2.2.2.2.1]; exact hAdS1.vGlobP,
      by rw [hPost.caps.2.2.2.2.2.1]; exact hAdS1.eToHP, hAdS1.gMarkP⟩
-  sep_step -- return 0
+  refine SE.ret (v := 0) (n := 2) (c' := _)
+    (EvalsTo.const (by have := hAdS1.descP; wr_omega)) rfl rfl ?_
+  refine le_trans (Assn.mul_le_mul_of_le le_rfl (le_of_eq (show _ = sbdAssn J.L S' * sbdAssn J.Lt J.St from by
+    simp only [List.prod_cons, List.prod_nil, mul_one,
+      sbdAssn_unfold, sbdEdgeAssn_unfold, sbdArenaAssn_unfold, hgAssn_unfold_rep]
+    dsimp only [S']
+    ac_rfl))) ?_
+  refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of S' le_rfl) le_rfl)
+  rw [mul_assoc, mul_assoc]
+  refine Assn.le_pure_mul ⟨rfl, rfl, hPost, hAdS'⟩ ?_
+  rw [← mul_assoc (sbdAssn J.L S'), mul_comm ($ _)]
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by rw [hcard0, hcard1]; push_cast; wr_omega))
 
 theorem sbdCopyOneIntEdge_meets {w : ℕ} {p : Program} {f metaP hgP : ℕ}
     (hp : p.procs[f]? = some (sbdCopyOneIntEdge metaP hgP))

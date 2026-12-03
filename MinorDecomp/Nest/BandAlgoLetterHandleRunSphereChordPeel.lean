@@ -173,12 +173,12 @@ private lemma free_split_cp (hp F cycLen pF : ℕ) (hpF : pF ≤ F) :
     ← Assn.free_add' (hp + 2 * F + F + (1 + 4 * F)) F (cycLen + (F + (F + (F + (F + (F + 1)))))),
     ← mul_assoc (Assn.free (hp + 2 * F + F) (1 + 4 * pF)),
     ← Assn.free_add' (hp + 2 * F + F) (1 + 4 * pF) (4 * (F - pF)),
-    show 1 + 4 * pF + 4 * (F - pF) = 1 + 4 * F by omega,
+    show 1 + 4 * pF + 4 * (F - pF) = 1 + 4 * F by wr_omega,
     ← Assn.free_add' (hp + 2 * F + F) (1 + 4 * F) (F + (cycLen + (F + (F + (F + (F + (F + 1))))))),
     ← Assn.free_add' (hp + 2 * F) F ((1 + 4 * F) + (F + (cycLen + (F + (F + (F + (F + (F + 1)))))))),
-    show F + F + 0 = 2 * F by omega,
+    show F + F + 0 = 2 * F by wr_omega,
     ← Assn.free_add' hp (2 * F) (F + ((1 + 4 * F) + (F + (cycLen + (F + (F + (F + (F + (F + 1)))))))))]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma free4_split_cp (p : ℕ) :
     Assn.free p 4 = (p ↦ 0) * ((p + 1) ↦ 0) * ((p + 2) ↦ 0) * ((p + 3) ↦ 0) := by
@@ -224,8 +224,8 @@ private lemma block_pack_cp (hp F cycLen pF : ℕ) (hpF : pF ≤ F)
   have hB1 : Assn.list (hp + 2 * F) lOtn ≤ Assn.block (hp + 2 * F) F := Assn.list_le_block hOtn
   have hB2 : Assn.list (hp + 3 * F) lEnc * Assn.free (hp + 3 * F + (1 + 4 * pF)) (4 * (F - pF)) ≤
       Assn.block (hp + 3 * F) (1 + 4 * F) := by
-    have h := list_free_le_block_cp (hp + 3 * F) (1 + 4 * pF) (1 + 4 * F) lEnc hEnc (by omega)
-    simpa only [show 1 + 4 * F - (1 + 4 * pF) = 4 * (F - pF) by omega] using h
+    have h := list_free_le_block_cp (hp + 3 * F) (1 + 4 * pF) (1 + 4 * F) lEnc hEnc (by wr_omega)
+    simpa only [show 1 + 4 * F - (1 + 4 * pF) = 4 * (F - pF) by wr_omega] using h
   have hB3 : Assn.list (hp + 7 * F + 1) lOnC ≤ Assn.block (hp + 7 * F + 1) F :=
     Assn.list_le_block hOnC
   have hB4 : Assn.list (hp + 8 * F + 1) lCycA ≤ Assn.block (hp + 8 * F + 1) cycLen :=
@@ -246,34 +246,34 @@ private lemma block_pack_cp (hp F cycLen pF : ℕ) (hpF : pF ≤ F)
       Assn.block (hp + 13 * F + 1 + cycLen) 1 =
       Assn.block hp (13 * F + cycLen + 2) := by
     rw [← Assn.block_add hp F F,
-      show F + F = 2 * F by omega,
+      show F + F = 2 * F by wr_omega,
       ← Assn.block_add hp (2 * F) F,
-      show 2 * F + F = 3 * F by omega,
+      show 2 * F + F = 3 * F by wr_omega,
       ← Assn.block_add hp (3 * F) (1 + 4 * F),
-      show 3 * F + (1 + 4 * F) = 7 * F + 1 by omega,
-      show hp + 7 * F + 1 = hp + (7 * F + 1) by omega,
+      show 3 * F + (1 + 4 * F) = 7 * F + 1 by wr_omega,
+      show hp + 7 * F + 1 = hp + (7 * F + 1) by wr_omega,
       ← Assn.block_add hp (7 * F + 1) F,
-      show 7 * F + 1 + F = 8 * F + 1 by omega,
-      show hp + 8 * F + 1 = hp + (8 * F + 1) by omega,
+      show 7 * F + 1 + F = 8 * F + 1 by wr_omega,
+      show hp + 8 * F + 1 = hp + (8 * F + 1) by wr_omega,
       ← Assn.block_add hp (8 * F + 1) cycLen,
-      show hp + (8 * F + 1) + cycLen = hp + (8 * F + 1 + cycLen) by omega,
+      show hp + (8 * F + 1) + cycLen = hp + (8 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (8 * F + 1 + cycLen) F,
-      show 8 * F + 1 + cycLen + F = 9 * F + 1 + cycLen by omega,
-      show hp + 9 * F + 1 + cycLen = hp + (9 * F + 1 + cycLen) by omega,
+      show 8 * F + 1 + cycLen + F = 9 * F + 1 + cycLen by wr_omega,
+      show hp + 9 * F + 1 + cycLen = hp + (9 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (9 * F + 1 + cycLen) F,
-      show 9 * F + 1 + cycLen + F = 10 * F + 1 + cycLen by omega,
-      show hp + 10 * F + 1 + cycLen = hp + (10 * F + 1 + cycLen) by omega,
+      show 9 * F + 1 + cycLen + F = 10 * F + 1 + cycLen by wr_omega,
+      show hp + 10 * F + 1 + cycLen = hp + (10 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (10 * F + 1 + cycLen) F,
-      show 10 * F + 1 + cycLen + F = 11 * F + 1 + cycLen by omega,
-      show hp + 11 * F + 1 + cycLen = hp + (11 * F + 1 + cycLen) by omega,
+      show 10 * F + 1 + cycLen + F = 11 * F + 1 + cycLen by wr_omega,
+      show hp + 11 * F + 1 + cycLen = hp + (11 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (11 * F + 1 + cycLen) F,
-      show 11 * F + 1 + cycLen + F = 12 * F + 1 + cycLen by omega,
-      show hp + 12 * F + 1 + cycLen = hp + (12 * F + 1 + cycLen) by omega,
+      show 11 * F + 1 + cycLen + F = 12 * F + 1 + cycLen by wr_omega,
+      show hp + 12 * F + 1 + cycLen = hp + (12 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (12 * F + 1 + cycLen) F,
-      show 12 * F + 1 + cycLen + F = 13 * F + 1 + cycLen by omega,
-      show hp + 13 * F + 1 + cycLen = hp + (13 * F + 1 + cycLen) by omega,
+      show 12 * F + 1 + cycLen + F = 13 * F + 1 + cycLen by wr_omega,
+      show hp + 13 * F + 1 + cycLen = hp + (13 * F + 1 + cycLen) by wr_omega,
       ← Assn.block_add hp (13 * F + 1 + cycLen) 1]
-    congr 1; omega
+    congr 1; wr_omega
   calc _ = Assn.list hp lSide * Assn.block (hp + F) F * Assn.list (hp + 2 * F) lOtn *
           (Assn.list (hp + 3 * F) lEnc * Assn.free (hp + 3 * F + (1 + 4 * pF)) (4 * (F - pF))) *
           Assn.list (hp + 7 * F + 1) lOnC * Assn.list (hp + 8 * F + 1) lCycA *
@@ -314,8 +314,8 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
     hCorW hF4W hw4
   rcases x with ⟨M, C, f_side, corner, rev⟩
   dsimp only [lhRunSphPeelEmitChordSpace, lhRunSphPeelEmitChordCost] at *
-  set pl := lcPeelDet M C f_side with hplDef
-  set pc := lhPeelToChord M C f_side with hpcDef
+  wr_set pl := lcPeelDet M C f_side with hplDef
+  wr_set pc := lhPeelToChord M C f_side with hpcDef
   have hpcPiece : pc.piece = pl.1 := rfl
   have hpcSide : pc.side = pl.2.1 := rfl
   have hpcOtn : pc.otn = pl.2.2.1 := rfl
@@ -345,14 +345,16 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
     ← tab_eq_labEnc_cp pl.1]
   -- Call 2: lhGlueFlagProc
   have hBdryLt' : pc.bdry < pc.piece.F := hBdryLt
-  have hpNT0W : pNT0 + pc.piece.F < 2 ^ w := by rw [hpcPiece]; omega
-  have hpNT1W : pNT1 + pc.piece.F < 2 ^ w := by rw [hpcPiece]; omega
-  have hpNLabW : pNLab + pc.piece.F < 2 ^ w := by rw [hpcPiece]; omega
-  have hpFW : pc.piece.F < 2 ^ w := by rw [hpcPiece]; omega
+  have hpF_eq : pF = pc.piece.F := hpF
+  have hbdry_eq : bdry = pc.bdry := by simpa [hpcBdry] using hbdry
+  have hpNT0W : pNT0 + pc.piece.F < 2 ^ w := by rw [hpcPiece]; wr_omega
+  have hpNT1W : pNT1 + pc.piece.F < 2 ^ w := by rw [hpcPiece]; wr_omega
+  have hpNLabW : pNLab + pc.piece.F < 2 ^ w := by rw [hpcPiece]; wr_omega
+  have hpFW : pc.piece.F < 2 ^ w := by rw [hpcPiece]; wr_omega
   sep_step from (⟨pc, hBdryLt', pc.piece.F, corner, rev⟩ : HandleGlueFlagInput)
   -- Call 3: bandEmitEncodedMap
-  have hEmitW1 : pl.1.F + 4 < 2 ^ w := by omega
-  have hEmitW2 : pEnc + 1 + 4 * pl.1.F < 2 ^ w := by omega
+  have hEmitW1 : pl.1.F + 4 < 2 ^ w := by wr_omega
+  have hEmitW2 : pEnc + 1 + 4 * pl.1.F < 2 ^ w := by wr_omega
   sep_step from (pl.1, pl.1.F)
   sep_step -- mem[pOut4 + 0] := pEnc
   sep_step -- mem[pOut4 + 1] := pSide
@@ -360,17 +362,17 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
   sep_step -- mem[pOut4 + 3] := g
   sep_step -- ret := pBdry + 1
   -- Package 4-word output and junk block
-  have hpOtnEq : pOtn = hp + 2 * M.F := by omega
-  have hpEncEq : pEnc = hp + 3 * M.F := by omega
-  have hpOnCEq : pOnC = hp + 7 * M.F + 1 := by omega
-  have hpCycAEq : pCycA = hp + 8 * M.F + 1 := by omega
-  have hpKeptEq : pKept = hp + 8 * M.F + 1 + C.length := by omega
-  have hpNT0Eq : pNT0 = hp + 9 * M.F + 1 + C.length := by omega
-  have hpNT1Eq : pNT1 = hp + 10 * M.F + 1 + C.length := by omega
-  have hpNT2Eq : pNT2 = hp + 11 * M.F + 1 + C.length := by omega
-  have hpNLabEq : pNLab = hp + 12 * M.F + 1 + C.length := by omega
-  have hpBdryEq : pBdry = hp + 13 * M.F + 1 + C.length := by omega
-  have hRetEq : pBdry + 1 = hp + (13 * M.F + C.length + 2) := by omega
+  have hpOtnEq : pOtn = hp + 2 * M.F := by wr_omega
+  have hpEncEq : pEnc = hp + 3 * M.F := by wr_omega
+  have hpOnCEq : pOnC = hp + 7 * M.F + 1 := by wr_omega
+  have hpCycAEq : pCycA = hp + 8 * M.F + 1 := by wr_omega
+  have hpKeptEq : pKept = hp + 8 * M.F + 1 + C.length := by wr_omega
+  have hpNT0Eq : pNT0 = hp + 9 * M.F + 1 + C.length := by wr_omega
+  have hpNT1Eq : pNT1 = hp + 10 * M.F + 1 + C.length := by wr_omega
+  have hpNT2Eq : pNT2 = hp + 11 * M.F + 1 + C.length := by wr_omega
+  have hpNLabEq : pNLab = hp + 12 * M.F + 1 + C.length := by wr_omega
+  have hpBdryEq : pBdry = hp + 13 * M.F + 1 + C.length := by wr_omega
+  have hRetEq : pBdry + 1 = hp + (13 * M.F + C.length + 2) := by wr_omega
   sep_apply list4_eq_cp pOut4 pEnc hp pOtn (lhGlueFlag pc corner rev)
   rw [hpEncEq, hpOtnEq, hpOnCEq, hpCycAEq, hpKeptEq, hpNT0Eq, hpNT1Eq, hpNT2Eq,
     hpNLabEq, hpBdryEq]
@@ -379,7 +381,7 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
   have hOtnL : pl.2.2.1.length = M.F := by
     change (oldToNewPrefix M.toMap (lcSideMaskDet M.toMap C f_side) M.F).length = M.F
     exact oldToNewPrefix_length M.toMap _ M.F
-  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by simp [NodeMap.encode, Map.encode]; omega
+  have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by simp [NodeMap.encode, Map.encode]; wr_omega
   have hOnCL : (cycleMarkArray M.toMap C).length = M.F := by simp [cycleMarkArray]
   have hCycAL : ((alignCycleBySideDet M.toMap C pl.2.1).map Fin.val).length = C.length := by
     simp [alignCycleBySideDet]
@@ -396,7 +398,7 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
     (tab pl.1.F pl.1.t0N) (tab pl.1.F pl.1.t1N) (tab pl.1.F pl.1.t2N) (tab pl.1.F pl.1.labN)
     [pl.2.2.2] hSideL hOtnL hEncL hOnCL hCycAL hKeptL hT0L hT1L hT2L hLbL rfl
   have hGlueMono : lhGlueFlagProcCost pl.1.F ≤ lhGlueFlagProcCost M.F := by
-    unfold lhGlueFlagProcCost; omega
+    unfold lhGlueFlagProcCost; wr_omega
   have hTank0 : Assn.tank (hp + (M.F + M.F)) 0 = (1 : Assn) := by
     simp [Assn.tank, Assn.free]
   sep_apply hTank0
@@ -432,12 +434,12 @@ theorem lhRunSphPeelEmitChord_meets {w : ℕ} {p : Program} {fn peelCycleP glueF
       Assn.free (hp + 12 * M.F + 1 + C.length + pl.1.F) (M.F - pl.1.F) *
       Assn.list (hp + 13 * M.F + 1 + C.length) [pl.2.2.2] = junk by
     dsimp only [junk]
-    rw [show hp + 2 * M.F + M.F = hp + 3 * M.F by omega]
+    rw [show hp + 2 * M.F + M.F = hp + 3 * M.F by wr_omega]
     ac_rfl)
   refine SE.ret (v := hp + (13 * M.F + C.length + 2)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pT0, pT1, pT2, pLab, pCyc, hp, pOut4, junk
-  rw [hpcPiece]; omega
+  rw [hpcPiece]; wr_omega
 
 end
 

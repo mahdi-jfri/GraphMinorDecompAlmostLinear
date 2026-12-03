@@ -106,13 +106,13 @@ private lemma lpRunMainD_cycSp_sub_bounds (I : Lemma107PlanarInput) (st : Planar
     nLev * (27 * cap) ≤ lpRunCyclesSpace I st := by
   have heq := lpRunMainD_cycSp_eq I st
   dsimp only at heq ⊢
-  set txLen := (Transaction.mk (planarRectDet I (planarCropDet I) st).rails_S).encode.length
-  set nLev := 3 * I.n + 2
-  set cap := 3 * I.enc.length + txLen + 8
-  have hn2 : 2 ≤ nLev := by omega
-  have hc1 : cap ≤ nLev * cap := Nat.le_mul_of_pos_left cap (by omega)
-  have h27 : 27 * cap ≤ nLev * (27 * cap) := Nat.le_mul_of_pos_left (27 * cap) (by omega)
-  omega
+  wr_set txLen := (Transaction.mk (planarRectDet I (planarCropDet I) st).rails_S).encode.length
+  wr_set nLev := 3 * I.n + 2
+  wr_set cap := 3 * I.enc.length + txLen + 8
+  have hn2 : 2 ≤ nLev := by wr_omega
+  have hc1 : cap ≤ nLev * cap := Nat.le_mul_of_pos_left cap (by wr_omega)
+  have h27 : 27 * cap ≤ nLev * (27 * cap) := Nat.le_mul_of_pos_left (27 * cap) (by wr_omega)
+  wr_omega
 
 private lemma lpRunMainD_list38_slot23
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19
@@ -120,7 +120,7 @@ private lemma lpRunMainD_list38_slot23
     let L := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17,
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37]
-    ∃ (_ : L.length = 38), L[23]'(by omega) = a23 :=
+    ∃ (_ : L.length = 38), L[23]'(by wr_omega) = a23 :=
   ⟨rfl, rfl⟩
 
 attribute [local irreducible] planarCropDet planarRectDet planarRefBandDet
@@ -130,9 +130,9 @@ private lemma lpRunMainD_rectDesc_slot23 (I : Lemma107PlanarInput) (st : PlanarS
     (pt : LpRunRectPtrs) :
     ∃ (D : List ℕ) (_ : D.length = 38),
       D = lpRunRectDesc I st pt ∧
-      D[23]'(by omega) = (Transaction.mk (planarRectDet I (planarCropDet I) st).rails_S).encode.length := by
-  set cr := planarCropDet I
-  set rc2 := planarRectDet I cr st
+      D[23]'(by wr_omega) = (Transaction.mk (planarRectDet I (planarCropDet I) st).rails_S).encode.length := by
+  wr_set cr := planarCropDet I
+  wr_set rc2 := planarRectDet I cr st
   obtain ⟨hL, h23⟩ :=
     lpRunMainD_list38_slot23 pt.pZl pt.pZMask pt.pSelAll pt.pRailsS
       pt.pRectT0 pt.pRectT1 pt.pRectT2 pt.pRectLb

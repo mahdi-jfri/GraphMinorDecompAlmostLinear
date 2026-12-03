@@ -50,20 +50,20 @@ Cases 2 and 3 of Lemma 9.9, and for the work areas of Lemma 9.6. -/
   (l.map fun y => dwStepCost k (saF S0 y)).sum
 
 lemma le_dwE (k s : ℕ) : s ≤ dwE k s := by
-  unfold dwE; exact Nat.le_mul_of_pos_right _ (by omega)
+  unfold dwE; exact Nat.le_mul_of_pos_right _ (by wr_omega)
 
 lemma dwSplitCost_mono {β β' r r' n n' e e' : ℕ} (hb : β ≤ β') (hr : r ≤ r') (hn : n ≤ n')
     (he : e ≤ e') : dwSplitCost β r n e ≤ dwSplitCost β' r' n' e' := by
   unfold dwSplitCost pwPartCost pwTestCost pwWlBound
-  gcongr <;> omega
+  gcongr <;> wr_omega
 
 /-- The sizes of the work areas of Lemma 9.6 in a turn fit in the budget. -/
 lemma tank_le_dwStepCost (k s : ℕ) :
     2 * 2 ^ (2 * k) * pwBlk (2 * k * dwE k s) (2 * k * dwE k s * (2 * k)) ≤ dwStepCost k s := by
-  unfold dwStepCost; omega
+  unfold dwStepCost; wr_omega
 
 lemma dwE_le_dwStepCost (k s : ℕ) : 2200 * dwE k s + 400 ≤ dwStepCost k s := by
-  unfold dwStepCost; omega
+  unfold dwStepCost; wr_omega
 
 lemma dwSum_cons (S0 : SBDState) (k y : ℕ) (l : List ℕ) :
     dwSum S0 k (y :: l) = dwStepCost k (saF S0 y) + dwSum S0 k l := by
@@ -113,12 +113,12 @@ lemma nSize_le_deg (hVA : S.ValidAdh G) (x : S.ActiveNode) (hx : S.nIsLeaf.getD 
   have hV := hVA.1
   have h2 : 2 ≤ S.activeTree.degree x := hV.two_le_degree' x hx
   rw [hVA.nSize_eq_torso_size h2, sbd_node_deg_eq hV x]
-  exact (hV.toSBD.torso_size_le_deg x).trans (Nat.mul_le_mul_right _ (by omega))
+  exact (hV.toSBD.torso_size_le_deg x).trans (Nat.mul_le_mul_right _ (by wr_omega))
 
 /-- The degree of an internal node is at most the size of its torso. -/
 lemma nDeg_le_nSize (hV : S.Valid G) (x : S.ActiveNode) (hx : S.nIsLeaf.getD x.1 0 = 0) :
     S.nDeg.getD x.1 0 ≤ S.nSize.getD x.1 0 := by
-  rw [hV.node_size_eq x (hV.two_le_degree' x hx)]; omega
+  rw [hV.node_size_eq x (hV.two_le_degree' x hx)]; wr_omega
 
 /-- The hyperedges of the torso of `y` below its parent have at most `‖torso(y)‖` incidences. -/
 lemma lsSumInc_childArena_le (hV : S.Valid G) (y : S.ActiveNode) (hy : S.nIsLeaf.getD y.1 0 = 0) :
@@ -136,7 +136,7 @@ lemma lsSumInc_childArena_le (hV : S.Valid G) (y : S.ActiveNode) (hy : S.nIsLeaf
   have := List.Sublist.sum_le_sum ((List.filter_sublist (l := S.nodeHalfEdges y.1)
     (p := fun h => S.hEdge.getD h 0 != S.nParEdge.getD y.1 0)).map
     (fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0)) (fun _ _ => Nat.zero_le _)
-  omega
+  wr_omega
 
 /-- The degree of an internal node `y ≠ root`, less one, is the number of hyperedges of its
 torso below the parent. -/
@@ -155,7 +155,7 @@ lemma kSize_le_mul {hs : List ℕ} {b : ℕ} (h : ∀ x ∈ hs, S.nSize.getD (S.
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     have h1 := h x (List.mem_cons_self ..)
     have h2 := ih fun x' hx' => h x' (List.mem_cons_of_mem _ hx')
-    nlinarith
+    wr_nlinarith
 
 lemma kDeg_le_mul {hs : List ℕ} {b : ℕ} (h : ∀ x ∈ hs, S.nDeg.getD (S.kidOf x) 0 ≤ b) :
     S.kDeg hs ≤ hs.length * b := by
@@ -166,7 +166,7 @@ lemma kDeg_le_mul {hs : List ℕ} {b : ℕ} (h : ∀ x ∈ hs, S.nDeg.getD (S.ki
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     have h1 := h x (List.mem_cons_self ..)
     have h2 := ih fun x' hx' => h x' (List.mem_cons_of_mem _ hx')
-    nlinarith
+    wr_nlinarith
 
 lemma psKids_length_le (hV : S.Valid G) {y : ℕ} (hy : y < S.capN) (hya : S.nActive.getD y 0 = 1)
     (ps : List ℕ) : (S.psKids y ps).length ≤ S.nDeg.getD y 0 := by
@@ -243,15 +243,15 @@ structure DwRes (L : SBDLayout) (w : ℕ) (S0 : SBDState) (U : ℕ) (S : SBDStat
 
 lemma DwRes.init {L : SBDLayout} {w : ℕ} {S0 : SBDState} (hA : L.AddrsOk S0 w) :
     DwRes L w S0 0 S0 :=
-  ⟨hA, rfl, rfl, rfl, rfl, rfl, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, rfl⟩
+  ⟨hA, rfl, rfl, rfl, rfl, rfl, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, rfl⟩
 
 lemma DwRes.mono {L : SBDLayout} {w : ℕ} {S0 : SBDState} {U U' : ℕ} (h : DwRes L w S0 U S)
     (hU : U ≤ U') : DwRes L w S0 U' S :=
-  ⟨h.addrs, h.capTE, h.capA, h.capV, h.capE, h.capI, by have := h.nodeNext; omega,
-    by have := h.teNext; omega, by have := h.adhNext; omega, by have := h.vNext; omega,
-    by have := h.edgeNext; omega, by have := h.incNext; omega, by have := h.numEdges; omega,
-    by have := h.totalInc; omega, h.capN⟩
+  ⟨h.addrs, h.capTE, h.capA, h.capV, h.capE, h.capI, by have := h.nodeNext; wr_omega,
+    by have := h.teNext; wr_omega, by have := h.adhNext; wr_omega, by have := h.vNext; wr_omega,
+    by have := h.edgeNext; wr_omega, by have := h.incNext; wr_omega, by have := h.numEdges; wr_omega,
+    by have := h.totalInc; wr_omega, h.capN⟩
 
 /-- The resources after the contractions of Case 2, from the invariant of `dwKids`. -/
 lemma DwRes.kids {L : SBDLayout} {w : ℕ} {S0 S1 : SBDState} {U : ℕ} {y : ℕ} {hs : List ℕ}
@@ -262,11 +262,11 @@ lemma DwRes.kids {L : SBDLayout} {w : ℕ} {S0 S1 : SBDState} {U : ℕ} {y : ℕ
   have hv := hK.vNext; have he := hK.edgeNext; have hi := hK.incNext
   rw [List.take_length] at hv he hi
   exact ⟨hK.addrs, hp.2.1.trans h.capTE, hp.2.2.1.trans h.capA, hK.capV.trans h.capV,
-    hK.capE.trans h.capE, hK.capI.trans h.capI, by have := h.nodeNext; omega,
-    by have := h.teNext; omega, by have := h.adhNext; omega, by have := h.vNext; omega,
-    by have := h.edgeNext; omega, by have := h.incNext; omega,
-    by have := h.numEdges; have := hK.numEdges; omega,
-    by have := h.totalInc; have := hK.totalInc; omega, hp.1.trans h.capN⟩
+    hK.capE.trans h.capE, hK.capI.trans h.capI, by have := h.nodeNext; wr_omega,
+    by have := h.teNext; wr_omega, by have := h.adhNext; wr_omega, by have := h.vNext; wr_omega,
+    by have := h.edgeNext; wr_omega, by have := h.incNext; wr_omega,
+    by have := h.numEdges; have := hK.numEdges; wr_omega,
+    by have := h.totalInc; have := hK.totalInc; wr_omega, hp.1.trans h.capN⟩
 
 /-- The resources after the split of Case 3 by the parts `D`. -/
 lemma DwRes.split {L : SBDLayout} {w : ℕ} {S0 : SBDState} {U : ℕ} {x : DwSplitIn}
@@ -284,16 +284,16 @@ lemma DwRes.split {L : SBDLayout} {w : ℕ} {S0 : SBDState} {U : ℕ} {x : DwSpl
       have h1 := List.length_pos_of_ne_nil (hne C (List.mem_cons_self ..))
       have h2 := ih fun C' h => hne C' (List.mem_cons_of_mem _ h)
       simp only [List.length_cons, List.flatten_cons, List.length_append]
-      omega
+      wr_omega
   obtain ⟨e1, e2, e3, -, e5, e6, e7⟩ := hpost.caps_eq
   have p1 := hpost.nodeNext_eq; have p2 := hpost.teNext_eq; have p3 := hpost.adhNext_le
   have p4 := hpost.vNext_le; have p5 := hpost.eNext_eq; have p6 := hpost.iNext_le
   have p7 := hpost.numE_eq; have p8 := hpost.totInc_le
   simp only [dwFam] at p1 p2 p3 p4 p5 p6 p7 p8 e1 e2 e3 e5 e6 e7
   exact ⟨hA, e2.trans h.capTE, e3.trans h.capA, e5.trans h.capV, e6.trans h.capE,
-    e7.trans h.capI, by have := h.nodeNext; omega, by have := h.teNext; omega,
-    by have := h.adhNext; omega, by have := h.vNext; omega, by have := h.edgeNext; omega,
-    by have := h.incNext; omega, by have := h.numEdges; omega, by have := h.totalInc; omega,
+    e7.trans h.capI, by have := h.nodeNext; wr_omega, by have := h.teNext; wr_omega,
+    by have := h.adhNext; wr_omega, by have := h.vNext; wr_omega, by have := h.edgeNext; wr_omega,
+    by have := h.incNext; wr_omega, by have := h.numEdges; wr_omega, by have := h.totalInc; wr_omega,
     e1.trans h.capN⟩
 
 end SBDState

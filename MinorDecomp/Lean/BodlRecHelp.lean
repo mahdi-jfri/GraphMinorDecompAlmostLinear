@@ -53,7 +53,7 @@ lemma rb_cut6 {W a1 a2 a3 a4 a5 a6 b2 b3 b4 b5 b6 : ℕ}
 lemma rb_split3 (a r : ℕ) :
     Assn.list a (List.replicate (3 + r) 0) =
       (a ↦ 0) * (a + 1 ↦ 0) * (a + 2 ↦ 0) * Assn.list (a + 3) (List.replicate r 0) := by
-  rw [show 3 + r = 1 + (1 + (1 + r)) by omega, List.replicate_add, Assn.list_append,
+  rw [show 3 + r = 1 + (1 + (1 + r)) by wr_omega, List.replicate_add, Assn.list_append,
     List.replicate_add, Assn.list_append, List.replicate_add, Assn.list_append]
   simp [mul_assoc, Nat.add_assoc]
 
@@ -83,7 +83,7 @@ lemma length_flatMap_encList_ge (ls : List (List ℕ)) :
     ls.length ≤ (ls.flatMap encList).length := by
   induction ls with
   | nil => simp
-  | cons l ls ih => simp [List.flatMap_cons, encList]; omega
+  | cons l ls ih => simp [List.flatMap_cons, encList]; wr_omega
 
 /-- The number of blocks of a tree decomposition is at most the length of its code. -/
 lemma TreeDecomp.k_le_encode (D : TreeDecomp) : D.k ≤ D.encode.length := by
@@ -92,7 +92,7 @@ lemma TreeDecomp.k_le_encode (D : TreeDecomp) : D.k ≤ D.encode.length := by
   have h4 : D.encode.length = (encLists D.bags).length + (encPairs D.treeEdges).length := by
     simp [TreeDecomp.encode]
   unfold TreeDecomp.k
-  omega
+  wr_omega
 
 /-- A part of an independent set is independent. -/
 lemma isIndepSet_sub {G : Graph} {I J : List ℕ} (h : G.IsIndepSet I.toFinset)

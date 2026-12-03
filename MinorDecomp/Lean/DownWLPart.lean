@@ -142,14 +142,14 @@ theorem pwPart_meets {w : ℕ} {p : Program} {f testP : ℕ}
   have hμ := pwMeasure_init (G := S.toHGraph) A
   have hAl : 0 < A.length := List.length_pos_iff.mpr hA
   have hst0 := pw_init_stack hstk hA
-  have hμNB : pwMeasure S.toHGraph A [] [A] ≤ NB := by omega
+  have hμNB : pwMeasure S.toHGraph A [] [A] ≤ NB := by wr_omega
   have hc0 : pwMeasure S.toHGraph A [] [A] * (pwTestCost (S.toHGraph.lam A.toFinset) rk A.length +
       30) + 60 ≤ pwPartCost (S.toHGraph.lam A.toFinset) rk A.length := by
     have : pwMeasure S.toHGraph A [] [A] * (pwTestCost (S.toHGraph.lam A.toFinset) rk A.length +
         30) ≤ 2 * 2 ^ S.toHGraph.lam A.toFinset *
           (pwTestCost (S.toHGraph.lam A.toFinset) rk A.length + 30) :=
       Nat.mul_le_mul_right _ hμ.le
-    unfold pwPartCost; omega
+    unfold pwPartCost; wr_omega
   have e1 : ([A] : List (List ℕ)).length = 1 := rfl
   have e2 : ([] : List (List ℕ)).flatten.length = 0 := rfl
   have e3 : ([] : List (List ℕ)).length = 0 := rfl
@@ -178,7 +178,7 @@ theorem pwPart_meets {w : ℕ} {p : Program} {f testP : ℕ}
     · simp at hcond
     have hpos := hinv.measure_pos
     have hm1 : m * pwBlk sI sQ = pwBlk sI sQ + (m - 1) * pwBlk sI sQ := by
-      obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+      obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by wr_omega⟩
       simp [Nat.succ_mul, Nat.add_comm]
     sep_step from (PwTestIn.mk L S A D C P rk m b)
     have hcs := pw_credits_step
@@ -191,8 +191,8 @@ theorem pwPart_meets {w : ℕ} {p : Program} {f testP : ℕ}
           (pwTestCost (S.toHGraph.lam A.toFinset) rk A.length + 30) : ℕ) : ℤ) := by
       exact_mod_cast hcs
     push_cast at h'
-    linarith
-  · have hP0 : P = [] := List.eq_nil_of_length_eq_zero (by omega)
+    wr_linarith
+  · have hP0 : P = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
     subst hP0
     obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := hinv.output
     sep_run
@@ -201,7 +201,7 @@ theorem pwPart_meets {w : ℕ} {p : Program} {f testP : ℕ}
         (pwTestCost (S.toHGraph.lam A.toFinset) rk A.length + 30) : ℕ) : ℤ) + 60 ≤
         (pwPartCost (S.toHGraph.lam A.toFinset) rk A.length : ℤ) := by exact_mod_cast hc0
     push_cast at h'
-    linarith
+    wr_linarith
 
 end DownWL
 

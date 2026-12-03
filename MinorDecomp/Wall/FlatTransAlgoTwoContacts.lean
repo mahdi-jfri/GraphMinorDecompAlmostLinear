@@ -54,36 +54,36 @@ theorem flatTwoContacts_meets {w : ℕ} {p : Program} {f intervalP : ℕ}
     hw hab hbc hcd hdn hverts hbool hshape hout
   have hbefore : ∀ j, 0 ≤ j → j < a → marks.getD (verts.getD j 0) 0 = 0 := by
     intro j _ hja
-    rw [hshape j (by omega)]
-    split <;> omega
+    rw [hshape j (by wr_omega)]
+    split <;> wr_omega
   have hfirstContact : ∀ j, a ≤ j → j < b → marks.getD (verts.getD j 0) 0 = 1 := by
     intro j haj hjb
-    rw [hshape j (by omega)]
-    split <;> omega
+    rw [hshape j (by wr_omega)]
+    split <;> wr_omega
   have hfirstGap : b < verts.length → marks.getD (verts.getD b 0) 0 = 0 := by
     intro hbn
     rw [hshape b hbn]
-    split <;> omega
+    split <;> wr_omega
   have hbetween : ∀ j, b ≤ j → j < c → marks.getD (verts.getD j 0) 0 = 0 := by
     intro j hbj hjc
-    rw [hshape j (by omega)]
-    split <;> omega
+    rw [hshape j (by wr_omega)]
+    split <;> wr_omega
   have hsecondContact : ∀ j, c ≤ j → j < d → marks.getD (verts.getD j 0) 0 = 1 := by
     intro j hcj hjd
-    rw [hshape j (by omega)]
-    split <;> omega
+    rw [hshape j (by wr_omega)]
+    split <;> wr_omega
   have hsecondGap : d < verts.length → marks.getD (verts.getD d 0) 0 = 0 := by
     intro hdn'
     rw [hshape d hdn']
-    split <;> omega
+    split <;> wr_omega
   sep_apply (Assn.block_add out 2 2)
   sep_step from (verts, marks, 0) with hflo hfp hpn hsb hsc hsf hsg
-  obtain ⟨hfirst, hpast⟩ := flatContactInterval_unique hab (by omega) (by omega)
+  obtain ⟨hfirst, hpast⟩ := flatContactInterval_unique hab (by wr_omega) (by wr_omega)
     hbefore hfirstContact hfirstGap hflo hfp hpn hsb hsc hsf hsg
   subst first
   subst past
   sep_step from (verts, marks, b) with hflo hfp hpn hsb hsc hsf hsg
-  obtain ⟨hfirst, hpast⟩ := flatContactInterval_unique hcd hdn (by omega)
+  obtain ⟨hfirst, hpast⟩ := flatContactInterval_unique hcd hdn (by wr_omega)
     hbetween hsecondContact hsecondGap hflo hfp hpn hsb hsc hsf hsg
   subst first
   subst past

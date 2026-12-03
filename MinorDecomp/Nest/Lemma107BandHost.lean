@@ -133,8 +133,8 @@ theorem hostFill {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω : List ℕ} {H : Rend
     intro c
     simp [B, cellsB, List.mem_ofFn]
   have hlenB : B.cells.length = H.cells.length + 1 := by simp [B, cellsB]
-  have hlt : ∀ i : Fin H.cells.length, i.1 < B.cells.length := fun i => by rw [hlenB]; omega
-  have hltF : H.cells.length < B.cells.length := by rw [hlenB]; omega
+  have hlt : ∀ i : Fin H.cells.length, i.1 < B.cells.length := fun i => by rw [hlenB]; wr_omega
+  have hltF : H.cells.length < B.cells.length := by rw [hlenB]; wr_omega
   have hgetB : ∀ j : Fin B.cells.length,
       B.cells[j] = if h : j.1 < H.cells.length then newCell ⟨j.1, h⟩ else free := by
     intro j
@@ -146,7 +146,7 @@ theorem hostFill {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω : List ℕ} {H : Rend
       simp
     · rw [dif_neg h]
       simp only [cellsB]
-      rw [List.getElem_append_right (by simp; omega)]
+      rw [List.getElem_append_right (by simp; wr_omega)]
       simp
   have hgetB' : ∀ i : Fin H.cells.length,
       B.cells[(⟨i.1, hlt i⟩ : Fin B.cells.length)] = newCell i := fun i => by
@@ -267,7 +267,7 @@ theorem hostFill {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω : List ℕ} {H : Rend
         exact hfree _ h
       · have h1 : a.1 < H.cells.length + 1 := lt_of_lt_of_eq a.2 hlenB
         have h2 : b.1 < H.cells.length + 1 := lt_of_lt_of_eq b.2 hlenB
-        exact absurd (Fin.ext (by omega)) hab
+        exact absurd (Fin.ext (by wr_omega)) hab
     · -- edges have their ends in the cell
       intro c hc e he
       rcases (hmemB c).mp hc with ⟨i, rfl⟩ | rfl
@@ -297,7 +297,7 @@ theorem hostFill {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω : List ℕ} {H : Rend
           · exact Or.inr ⟨o, ho, (hes e).mp he⟩
         · rw [dif_neg hj] at he
           have h1 : j.1 < H.cells.length + 1 := lt_of_lt_of_eq j.2 hlenB
-          exact Or.inr ⟨by omega, (hfreeE e).mp he⟩
+          exact Or.inr ⟨by wr_omega, (hfreeE e).mp he⟩
       intro e he
       rcases hE_cov e he with he0 | ⟨o, heo⟩ | hef
       · obtain ⟨i, hei, huniq⟩ := hcovE e he0
@@ -406,7 +406,7 @@ theorem hostFill {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω : List ℕ} {H : Rend
         · exact absurd hvo (hVf_Vh v hvf o)
       · have h1 : a.1 < H.cells.length + 1 := lt_of_lt_of_eq a.2 hlenB
         have h2 : b.1 < H.cells.length + 1 := lt_of_lt_of_eq b.2 hlenB
-        exact absurd (Fin.ext (by omega)) hab
+        exact absurd (Fin.ext (by wr_omega)) hab
   -- the vortex cells
   let holesB : Fin k → Fin B.cells.length := fun o => ⟨(hole o).1, hlt (hole o)⟩
   have hgetHole : ∀ o, B.cells[holesB o] = newCell (hole o) := fun o => hgetB' (hole o)

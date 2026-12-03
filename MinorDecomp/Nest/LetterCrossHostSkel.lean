@@ -35,7 +35,7 @@ theorem farA_ν_rotate :
       letterSeg_pad I.Xb_nd I.c1_mem_inX I.W1_ends.2]
     rw [letterSeg_append_le (by rw [I.idxOf_c0]; exact le_max_left _ _)
       (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X) I.c1_mem_inX,
-      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; omega)
+      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; wr_omega)
       (by rw [I.idxOf_c1]; exact min_le_left _ _) I.W1_ends.2]
   have hY1 : letterSeg I.Yb I.W1.startLab I.W2.endLab =
       letterSeg I.Yb I.W1.startLab I.c2 ++ letterSeg I.Yb I.c2 I.c3 ++
@@ -47,7 +47,7 @@ theorem farA_ν_rotate :
     rw [letterSeg_append_ge (by rw [I.idxOf_c2, I.idxOf_c3]; exact le_of_lt I.order_Y)
       (by rw [I.idxOf_c2]; exact min_le_left _ _) I.W1_ends.1,
       letterSeg_append_ge (by rw [I.idxOf_c3]; exact le_max_left _ _)
-      (by rw [I.idxOf_c3]; have := I.order_Y; unfold iY0; omega) I.W1_ends.1]
+      (by rw [I.idxOf_c3]; have := I.order_Y; unfold iY0; wr_omega) I.W1_ends.1]
   rw [I.farA_ν_eq, hX1, hY1]
   have hre : letterSeg I.Xb I.W2.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
         letterSeg I.Xb I.c1 I.W1.endLab ++ I.W1.nds.reverse.dropLast ++
@@ -84,7 +84,7 @@ theorem farR_ν_rotate :
       letterSeg_pad I.Xb_nd I.c1_mem_inX I.S2_ends.2]
     rw [letterSeg_append_le (by rw [I.idxOf_c0]; exact le_max_right _ _)
       (by rw [I.idxOf_c0, I.idxOf_c1]; exact le_of_lt I.order_X) I.c1_mem_inX,
-      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; omega)
+      letterSeg_append_le (by rw [I.idxOf_c1]; have := I.order_X; unfold iX1; wr_omega)
       (by rw [I.idxOf_c1]; exact min_le_right _ _) I.S2_ends.2]
   have hY1 : letterSeg I.Yb I.S2.startLab I.S1.endLab =
       letterSeg I.Yb I.S2.startLab I.c3 ++ letterSeg I.Yb I.c3 I.c2 ++
@@ -95,7 +95,7 @@ theorem farR_ν_rotate :
       letterSeg_pad I.Yb_nd I.c2_mem_inY I.S1_ends.2]
     rw [letterSeg_append_le (by rw [I.idxOf_c3]; exact le_max_right _ _)
       (by rw [I.idxOf_c3, I.idxOf_c2]; exact le_of_lt I.order_Y) I.c2_mem_inY,
-      letterSeg_append_le (by rw [I.idxOf_c2]; have := I.order_Y; unfold iY1; omega)
+      letterSeg_append_le (by rw [I.idxOf_c2]; have := I.order_Y; unfold iY1; wr_omega)
       (by rw [I.idxOf_c2]; exact min_le_right _ _) I.S1_ends.2]
   rw [I.farR_ν_eq, hX1, hY1]
   have hre : letterSeg I.Xb I.S1.startLab I.c0 ++ letterSeg I.Xb I.c0 I.c1 ++
@@ -236,8 +236,8 @@ theorem open_face_eq_ft_reverse :
         rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
         have h0 : ch.nds.reverse.dropLast[0]'hpos = ch.endLab := by
           rw [List.getElem_dropLast, List.getElem_reverse]
-          refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; omega)).trans ch.hlast
-          congr 1; have := ch.hlen; omega
+          refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega)).trans ch.hlast
+          congr 1; have := ch.hlen; wr_omega
         simp only [hhd, List.getElem_cons_zero] at h0; subst h0; rw [hhd]; simp
       · have hpos : 0 < ch.nds.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
         rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, hhd⟩
@@ -337,7 +337,7 @@ theorem open_face_eq_ft_reverse :
     have hpos : 0 < I.ft.length := by
       unfold ft letterCrossFt
       simp only [List.length_append, List.length_dropLast, List.length_reverse, I.W1.hlen]
-      have := I.W1.hΦ; omega
+      have := I.W1.hΦ; wr_omega
     rcases List.exists_cons_of_ne_nil (List.ne_nil_of_length_pos hpos) with ⟨hd, tl, heq⟩
     rw [heq]; simp only [List.length_cons, Nat.add_sub_cancel]
     rw [show (hd :: tl).rotate 1 = tl ++ [hd] from List.rotate_append_length_eq [hd] tl,
@@ -363,14 +363,14 @@ theorem open_face_eq_ft_reverse :
   have hk1_le : k1 ≤ fop.length := by
     have h1 := congrArg List.length I.cons_sR
     simp only [List.length_append, List.length_singleton] at h1
-    simp only [k1, fop, List.length_append, List.length_singleton]; omega
+    simp only [k1, fop, List.length_append, List.length_singleton]; wr_omega
   refine ⟨k2 + (fop.length - k1), ?_⟩
   rw [← List.rotate_rotate]
   have h2 : I.ft.reverse.rotate k2 = target := by
     dsimp only [k2]
     rw [← List.rotate_rotate, ← hrev_rot, htarget_eq]
   rw [h2, ← hfop_rot, List.rotate_rotate]
-  rw [show k1 + (fop.length - k1) = fop.length by omega, List.rotate_length]
+  rw [show k1 + (fop.length - k1) = fop.length by wr_omega, List.rotate_length]
 
 /-! ## Distinctness of the skeleton labels (`skel_nodup`) -/
 
@@ -402,28 +402,28 @@ theorem mem_farA_ν_banks {v : ℕ} (hv : v ∈ I.farA.ν) (hb : v ∈ I.Xb ++ I
       mem_letterSeg_iff I.Ωr_sub_inX_nd I.W2_ends.1 I.W1_ends.2] at h
     rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
     · exact Or.inl ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_X; omega
+    · have := I.order_X; wr_omega
   · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
     by_cases hk0 : k = 0
     · subst hk0; rw [I.W1.hfirst] at hkeq; change I.W1.startLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.W1_ends.1, by have := I.order_Y; omega, le_rfl⟩
+      exact Or.inr ⟨I.W1_ends.1, by have := I.order_Y; wr_omega, le_rfl⟩
     by_cases hkl : k = I.W1.Φ.length
     · subst hkl; rw [I.W1.hlast] at hkeq; change I.W1.endLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.W1_ends.2, by have := I.order_X; omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W1.hinner k (by omega) (by have := I.W1.hlen; omega))
+      exact Or.inl ⟨I.W1_ends.2, by have := I.order_X; wr_omega, le_rfl⟩
+    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W1.hinner k (by wr_omega) (by have := I.W1.hlen; wr_omega))
   · rw [Yb, letterSeg_pad I.Yb_nd I.W1_ends.1 I.W2_ends.2,
       mem_letterSeg_iff I.Ωr_sub_inY_nd I.W1_ends.1 I.W2_ends.2] at h
     rcases h.2 with ⟨hle, _⟩ | ⟨_, h1, h2⟩
-    · have := I.order_Y; omega
+    · have := I.order_Y; wr_omega
     · exact Or.inr ⟨h.1, le_of_lt h1, h2⟩
   · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
     by_cases hk0 : k = 0
     · subst hk0; rw [I.W2.hfirst] at hkeq; change I.W2.startLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.W2_ends.1, le_rfl, by have := I.order_X; omega⟩
+      exact Or.inl ⟨I.W2_ends.1, le_rfl, by have := I.order_X; wr_omega⟩
     by_cases hkl : k = I.W2.Φ.length
     · subst hkl; rw [I.W2.hlast] at hkeq; change I.W2.endLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.W2_ends.2, le_rfl, by have := I.order_Y; omega⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W2.hinner k (by omega) (by have := I.W2.hlen; omega))
+      exact Or.inr ⟨I.W2_ends.2, le_rfl, by have := I.order_Y; wr_omega⟩
+    · exact absurd (hkeq.symm ▸ hb_Ωa) (I.W2.hinner k (by wr_omega) (by have := I.W2.hlen; wr_omega))
 
 /-- Symmetric boundary range for `I.farR.ν`. -/
 theorem mem_farR_ν_banks {v : ℕ} (hv : v ∈ I.farR.ν) (hb : v ∈ I.Xb ++ I.Yb) :
@@ -442,28 +442,28 @@ theorem mem_farR_ν_banks {v : ℕ} (hv : v ∈ I.farR.ν) (hb : v ∈ I.Xb ++ I
       mem_letterSeg_iff I.Ωr_sub_inX_nd I.S1_ends.1 I.S2_ends.2] at h
     rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
     · exact Or.inl ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_X; omega
+    · have := I.order_X; wr_omega
   · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
     by_cases hk0 : k = 0
     · subst hk0; rw [I.S2.hfirst] at hkeq; change I.S2.startLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.S2_ends.1, le_rfl, by have := I.order_Y; omega⟩
+      exact Or.inr ⟨I.S2_ends.1, le_rfl, by have := I.order_Y; wr_omega⟩
     by_cases hkl : k = I.S2.Φ.length
     · subst hkl; rw [I.S2.hlast] at hkeq; change I.S2.endLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.S2_ends.2, by have := I.order_X; omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S2.hinner k (by omega) (by have := I.S2.hlen; omega))
+      exact Or.inl ⟨I.S2_ends.2, by have := I.order_X; wr_omega, le_rfl⟩
+    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S2.hinner k (by wr_omega) (by have := I.S2.hlen; wr_omega))
   · rw [Yb, letterSeg_pad I.Yb_nd I.S2_ends.1 I.S1_ends.2,
       mem_letterSeg_iff I.Ωr_sub_inY_nd I.S2_ends.1 I.S1_ends.2] at h
     rcases h.2 with ⟨_, h1, h2⟩ | ⟨hgt, _⟩
     · exact Or.inr ⟨h.1, h1, le_of_lt h2⟩
-    · have := I.order_Y; omega
+    · have := I.order_Y; wr_omega
   · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_reverse.mp (List.dropLast_subset _ h))
     by_cases hk0 : k = 0
     · subst hk0; rw [I.S1.hfirst] at hkeq; change I.S1.startLab = v at hkeq; subst hkeq
-      exact Or.inl ⟨I.S1_ends.1, le_rfl, by have := I.order_X; omega⟩
+      exact Or.inl ⟨I.S1_ends.1, le_rfl, by have := I.order_X; wr_omega⟩
     by_cases hkl : k = I.S1.Φ.length
     · subst hkl; rw [I.S1.hlast] at hkeq; change I.S1.endLab = v at hkeq; subst hkeq
-      exact Or.inr ⟨I.S1_ends.2, by have := I.order_Y; omega, le_rfl⟩
-    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S1.hinner k (by omega) (by have := I.S1.hlen; omega))
+      exact Or.inr ⟨I.S1_ends.2, by have := I.order_Y; wr_omega, le_rfl⟩
+    · exact absurd (hkeq.symm ▸ hb_Ωr) (I.S1.hinner k (by wr_omega) (by have := I.S1.hlen; wr_omega))
 
 /-- The combined label list of `crosscapBandSkeleton_full` has no duplicates. -/
 theorem skel_nodup :
@@ -513,8 +513,8 @@ theorem skel_nodup :
   have hv_in_common : v ∈ ([I.c0] ++ I.sX ++ [I.c1]) ∨ v ∈ ([I.c3] ++ I.sY.reverse ++ [I.c2]) := by
     rcases hA with ⟨hx, hx1, hx2⟩ | ⟨hy, hy1, hy2⟩ <;> rcases hR with ⟨hx', hx1', hx2'⟩ | ⟨hy', hy1', hy2'⟩
     · left
-      have hlo : I.iX0 ≤ I.inX.idxOf v := by unfold iX0; omega
-      have hhi : I.inX.idxOf v ≤ I.iX1 := by unfold iX1; omega
+      have hlo : I.iX0 ≤ I.inX.idxOf v := by unfold iX0; wr_omega
+      have hhi : I.inX.idxOf v ≤ I.iX1 := by unfold iX1; wr_omega
       rcases eq_or_lt_of_le hhi with heq | hlt
       · have hvc1 : v = I.c1 := by
           unfold c1
@@ -528,8 +528,8 @@ theorem skel_nodup :
     · exact absurd hy' (I.inX_disj_inY hx)
     · exact absurd hy (I.inX_disj_inY hx')
     · right
-      have hlo : I.iY0 ≤ I.inY.idxOf v := by unfold iY0; omega
-      have hhi : I.inY.idxOf v ≤ I.iY1 := by unfold iY1; omega
+      have hlo : I.iY0 ≤ I.inY.idxOf v := by unfold iY0; wr_omega
+      have hhi : I.inY.idxOf v ≤ I.iY1 := by unfold iY1; wr_omega
       rcases eq_or_lt_of_le hhi with heq | hlt
       · have hvc2 : v = I.c2 := by
           unfold c2

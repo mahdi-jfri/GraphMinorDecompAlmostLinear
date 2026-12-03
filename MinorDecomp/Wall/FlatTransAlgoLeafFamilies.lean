@@ -25,15 +25,15 @@ theorem flatAvailablePair_columns {labels blocked : List ℕ} {u v : ℕ}
     ∃ i j : Fin blocked.length,
       labels.getD u 0 = i.1 + 1 ∧ labels.getD v 0 = j.1 + 1 ∧
       SeqIndep i j ∧ blocked.getD i.1 0 = 0 ∧ blocked.getD j.1 0 = 0 := by
-  refine ⟨⟨labels.getD u 0 - 1, by have := hpair.1; omega⟩,
-    ⟨labels.getD v 0 - 1, by have := hpair.2.1; omega⟩,
+  refine ⟨⟨labels.getD u 0 - 1, by have := hpair.1; wr_omega⟩,
+    ⟨labels.getD v 0 - 1, by have := hpair.2.1; wr_omega⟩,
     ?_, ?_, hpair.2.2.2.2, hpair.2.2.1, hpair.2.2.2.1⟩
   · change labels.getD u 0 = (labels.getD u 0 - 1) + 1
     have := hpair.1
-    omega
+    wr_omega
   · change labels.getD v 0 = (labels.getD v 0 - 1) + 1
     have := hpair.2.1
-    omega
+    wr_omega
 
 end
 

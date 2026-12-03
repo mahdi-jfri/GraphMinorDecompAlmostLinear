@@ -120,8 +120,8 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some isRowIsoPermProg) :
     Meets w prog f ((isRowIsoPermSpec w).withCost fun x _ => isRowIsoPermCost x.1 x.2.1.graph.n) := by
   sep_enter ⟨a, R₁, R₂, perm⟩ with hR₁ hR₂ hn hplen hmat1W hmat2W hlbl1W hlbl2W hpermW hrNW haW
-  set rN := R₁.graph.n
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set rN := R₁.graph.n
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hmat1_len : (flatAdjMat R₁.graph).length = rN * rN := flatAdjMat_length _
   have hmat2_len : (flatAdjMat R₂.graph).length = rN * rN := by rw [flatAdjMat_length, ← hn]
   have hlbl1_len : (labelOfName a R₁).length = a := labelOfName_length a R₁
@@ -144,14 +144,14 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => rN - st.1)
     from (0, 0, 0, 0)
     with ⟨u, pu_, v_, pv_⟩
-  · have hu_lt : u < rN := by omega
+  · have hu_lt : u < rN := by wr_omega
     sep_step -- pu := mem[perm + u]
     sep_step -- if pu < rN
     · sep_step -- v := u + 1
       sep_while
         (fun (st2 : ℕ × ℕ) =>
           let v := st2.1; let pv2 := st2.2
-          ⟨[a, rN, mat1, mat2, lbl1, lbl2, permPtr, u, perm[u]'(by omega), v, pv2, 0, 0, 0],
+          ⟨[a, rN, mat1, mat2, lbl1, lbl2, permPtr, u, perm[u]'(by wr_omega), v, pv2, 0, 0, 0],
            u + 1 ≤ v ∧ v ≤ rN ∧
              (∀ y, u < y → y < v → perm.getD u rN ≠ perm.getD y rN),
            35 * (rN - v) + (rN - (u + 1)) * (40 * rN + 35) + (rN * (80 * rN + 40) + 55 * a + 130),
@@ -161,53 +161,53 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
         (fun st2 => rN - st2.1)
         from (u + 1, pv_)
         with ⟨v, pv2⟩
-      · have hv_lt : v < rN := by omega
+      · have hv_lt : v < rN := by wr_omega
         sep_step -- pv := mem[perm + v]
         sep_step -- if pu == pv
         · have hnot : isRowIsoPerm a R₁ R₂ perm = false := Bool.eq_false_iff.mpr fun ht => by
             have hp := (hiff.mp ht).1
             have hinj := (isPermOf_eq_true_iff.mp hp).2.2 u hu_lt v hv_lt
-            rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hinj
-            have := hinj (by omega); omega
+            rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hinj
+            have := hinj (by wr_omega); wr_omega
           sep_step -- return 0
-          · have : (0 : ℤ) ≤ ((rN : ℤ) - (u + 1)) * (40 * rN + 35) := mul_nonneg (by omega) (by omega)
-            have : (0 : ℤ) ≤ (rN : ℤ) * (80 * rN + 40) := mul_nonneg (by omega) (by omega)
-            omega
+          · have : (0 : ℤ) ≤ ((rN : ℤ) - (u + 1)) * (40 * rN + 35) := mul_nonneg (by wr_omega) (by wr_omega)
+            have : (0 : ℤ) ≤ (rN : ℤ) * (80 * rN + 40) := mul_nonneg (by wr_omega) (by wr_omega)
+            wr_omega
           · exact hfalse_ret hnot
         · sep_step -- skip
           sep_step -- v := v + 1
           · intro y huy hyv
             by_cases hy : y = v
             · subst hy
-              rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; omega
-            · exact ‹∀ y, u < y → y < v → perm.getD u rN ≠ perm.getD y rN› y huy (by omega)
-      · have hveq : v = rN := by omega
+              rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+            · exact ‹∀ y, u < y → y < v → perm.getD u rN ≠ perm.getD y rN› y huy (by wr_omega)
+      · have hveq : v = rN := by wr_omega
         subst hveq
         sep_step -- u := u + 1
         · intro x hx
           by_cases hxu : x = u
-          · rw [hxu, List.getD_eq_getElem _ _ (by omega)]; omega
-          · exact ‹∀ x < u, perm.getD x rN < rN› x (by omega)
+          · rw [hxu, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+          · exact ‹∀ x < u, perm.getD x rN < rN› x (by wr_omega)
         · intro x hx y hy hxy
           by_cases hxu : x = u
           · rw [hxu] at hxy ⊢
             exact ‹∀ y, u < y → y < rN → perm.getD u rN ≠ perm.getD y rN› y hxy hy
-          · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› x (by omega) y hy hxy
+          · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› x (by wr_omega) y hy hxy
     · have hnot : isRowIsoPerm a R₁ R₂ perm = false := Bool.eq_false_iff.mpr fun ht => by
         have hlt := (isPermOf_eq_true_iff.mp (hiff.mp ht).1).2.1 u hu_lt
-        rw [List.getD_eq_getElem _ _ (by omega)] at hlt; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hlt; wr_omega
       sep_step -- return 0
-      · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (40 * rN + 35) := mul_nonneg (by omega) (by omega)
-        have : (0 : ℤ) ≤ (rN : ℤ) * (80 * rN + 40) := mul_nonneg (by omega) (by omega)
-        omega
+      · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (40 * rN + 35) := mul_nonneg (by wr_omega) (by wr_omega)
+        have : (0 : ℤ) ≤ (rN : ℤ) * (80 * rN + 40) := mul_nonneg (by wr_omega) (by wr_omega)
+        wr_omega
       · exact hfalse_ret hnot
   · have hperm_ok : isPermOf rN perm = true := by
       apply isPermOf_eq_true_iff.mpr
-      refine ⟨hplen, fun x hx => ‹∀ x < u, perm.getD x rN < rN› x (by omega), fun x hx y hy heq => ?_⟩
+      refine ⟨hplen, fun x hx => ‹∀ x < u, perm.getD x rN < rN› x (by wr_omega), fun x hx y hy heq => ?_⟩
       by_contra hne
       rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-      · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› x (by omega) y hy hlt heq
-      · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› y (by omega) x hx hgt heq.symm
+      · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› x (by wr_omega) y hy hlt heq
+      · exact ‹∀ x < u, ∀ y < rN, x < y → perm.getD x rN ≠ perm.getD y rN› y (by wr_omega) x hx hgt heq.symm
     have hperm_lt := (isPermOf_eq_true_iff.mp hperm_ok).2.1
     -- Loop 2: check adjacency matrix match
     sep_step -- u := 0
@@ -227,16 +227,16 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
       (fun st => rN - st.1)
       from (0, pu_, v_, pv_, 0, 0)
       with ⟨u, pu_, v_, pv_, e1_, e2_⟩
-    · have hu_lt : u < rN := by omega
-      have hpu_lt : perm[u]'(by omega) < rN := by
+    · have hu_lt : u < rN := by wr_omega
+      have hpu_lt : perm[u]'(by wr_omega) < rN := by
         have h' := hperm_lt u hu_lt
-        rwa [List.getD_eq_getElem _ _ (by omega)] at h'
+        rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h'
       sep_step -- pu := mem[perm + u]
       sep_step -- v := 0
       sep_while
         (fun (st2 : ℕ × ℕ × ℕ × ℕ) =>
           let v := st2.1; let pv2 := st2.2.1; let e1_2 := st2.2.2.1; let e2_2 := st2.2.2.2
-          ⟨[a, rN, mat1, mat2, lbl1, lbl2, permPtr, u, perm[u]'(by omega), v, pv2, e1_2, e2_2, 0],
+          ⟨[a, rN, mat1, mat2, lbl1, lbl2, permPtr, u, perm[u]'(by wr_omega), v, pv2, e1_2, e2_2, 0],
            v ≤ rN ∧
              (∀ y < v,
                (flatAdjMat R₁.graph).getD (u * rN + y) 0 =
@@ -248,41 +248,41 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
         (fun st2 => rN - st2.1)
         from (0, pv_, e1_, e2_)
         with ⟨v, pv2, e1_2, e2_2⟩
-      · have hv_lt : v < rN := by omega
-        have hpv_lt : perm[v]'(by omega) < rN := by
+      · have hv_lt : v < rN := by wr_omega
+        have hpv_lt : perm[v]'(by wr_omega) < rN := by
           have h' := hperm_lt v hv_lt
-          rwa [List.getD_eq_getElem _ _ (by omega)] at h'
-        have hidx1 : u * rN + v < rN * rN := by nlinarith
-        have hidx2 : perm[u]'(by omega) * rN + perm[v]'(by omega) < rN * rN := by nlinarith
+          rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h'
+        have hidx1 : u * rN + v < rN * rN := by wr_nlinarith
+        have hidx2 : perm[u]'(by wr_omega) * rN + perm[v]'(by wr_omega) < rN * rN := by wr_nlinarith
         sep_step -- pv := mem[perm + v]
         sep_step -- e1 := mem[mat1 + u*rN + v]
         sep_step -- e2 := mem[mat2 + pu*rN + pv]
         have he1_eq : e1 = (flatAdjMat R₁.graph)[u * rN + v]'(by rw [hmat1_len]; exact hidx1) := he1
-        have he2_eq : e2 = (flatAdjMat R₂.graph)[perm[u]'(by omega) * rN + perm[v]'(by omega)]'(by rw [hmat2_len]; exact hidx2) := he2
+        have he2_eq : e2 = (flatAdjMat R₂.graph)[perm[u]'(by wr_omega) * rN + perm[v]'(by wr_omega)]'(by rw [hmat2_len]; exact hidx2) := he2
         sep_step -- if e1 == e2
         · sep_run -- skip; v := v + 1
           · intro y hy
             by_cases hyv : y = v
             · rw [hyv]
-              have hpu_gd : perm.getD u rN = perm[u]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-              have hpv_gd : perm.getD v rN = perm[v]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+              have hpu_gd : perm.getD u rN = perm[u]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+              have hpv_gd : perm.getD v rN = perm[v]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
               rw [hpu_gd, hpv_gd, List.getD_eq_getElem _ _ (by rw [hmat1_len]; exact hidx1),
                 List.getD_eq_getElem _ _ (by rw [hmat2_len]; exact hidx2)]
-              omega
+              wr_omega
             · exact ‹∀ y < v, (flatAdjMat R₁.graph).getD (u * rN + y) 0 =
-                (flatAdjMat R₂.graph).getD (perm.getD u rN * rN + perm.getD y rN) 0› y (by omega)
+                (flatAdjMat R₂.graph).getD (perm.getD u rN * rN + perm.getD y rN) 0› y (by wr_omega)
         · have hnot : isRowIsoPerm a R₁ R₂ perm = false := Bool.eq_false_iff.mpr fun ht => by
             have hadj := (hiff.mp ht).2.1 u hu_lt v hv_lt
-            have hpu_gd : perm.getD u rN = perm[u]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-            have hpv_gd : perm.getD v rN = perm[v]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+            have hpu_gd : perm.getD u rN = perm[u]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+            have hpv_gd : perm.getD v rN = perm[v]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
             rw [hpu_gd, hpv_gd, List.getD_eq_getElem _ _ (by rw [hmat1_len]; exact hidx1),
               List.getD_eq_getElem _ _ (by rw [hmat2_len]; exact hidx2), ← he1_eq, ← he2_eq] at hadj
-            omega
+            wr_omega
           sep_step -- return 0
-          · have : (0 : ℤ) ≤ ((rN : ℤ) - (u + 1)) * (75 * rN + 35) := mul_nonneg (by omega) (by omega)
-            omega
+          · have : (0 : ℤ) ≤ ((rN : ℤ) - (u + 1)) * (75 * rN + 35) := mul_nonneg (by wr_omega) (by wr_omega)
+            wr_omega
           · exact hfalse_ret hnot
-      · have hveq : v = rN := by omega
+      · have hveq : v = rN := by wr_omega
         subst hveq
         sep_step -- u := u + 1
         · intro x hx y hy
@@ -291,12 +291,12 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
             exact ‹∀ y < rN, (flatAdjMat R₁.graph).getD (u * rN + y) 0 =
               (flatAdjMat R₂.graph).getD (perm.getD u rN * rN + perm.getD y rN) 0› y hy
           · exact ‹∀ x < u, ∀ y < rN, (flatAdjMat R₁.graph).getD (x * rN + y) 0 =
-              (flatAdjMat R₂.graph).getD (perm.getD x rN * rN + perm.getD y rN) 0› x (by omega) y hy
+              (flatAdjMat R₂.graph).getD (perm.getD x rN * rN + perm.getD y rN) 0› x (by wr_omega) y hy
     · have hadj_ok : ∀ x < rN, ∀ y < rN,
           (flatAdjMat R₁.graph).getD (x * rN + y) 0 =
             (flatAdjMat R₂.graph).getD (perm.getD x rN * rN + perm.getD y rN) 0 :=
         fun x hx y hy => ‹∀ x < u, ∀ y < rN, (flatAdjMat R₁.graph).getD (x * rN + y) 0 =
-          (flatAdjMat R₂.graph).getD (perm.getD x rN * rN + perm.getD y rN) 0› x (by omega) y hy
+          (flatAdjMat R₂.graph).getD (perm.getD x rN * rN + perm.getD y rN) 0› x (by wr_omega) y hy
       -- Loop 3: check `labelOfName` match
       sep_step -- i := 0
       sep_while
@@ -315,12 +315,12 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
         (fun st => a - st.1)
         from (0, u, pu_, v_)
         with ⟨i, u3, pu3, v3⟩
-      · have hi_lt : i < a := by omega
+      · have hi_lt : i < a := by wr_omega
         have hL3 : ∀ k (hk : k < a), k < i →
             let ku := (labelOfName a R₁)[k]'(by simp [labelOfName, hk])
             let kv := (labelOfName a R₂)[k]'(by simp [labelOfName, hk])
             (ku < rN ∧ kv = perm.getD ku rN) ∨ (ku = rN ∧ kv = rN) := by assumption
-        have hu_le : (labelOfName a R₁)[i]'(by omega) ≤ rN := labelOfName_getElem_le hi_lt
+        have hu_le : (labelOfName a R₁)[i]'(by wr_omega) ≤ rN := labelOfName_getElem_le hi_lt
         sep_step -- u := mem[lbl1 + i]
         sep_step -- v := mem[lbl2 + i]
         have hu3_eq : u_1 = (labelOfName a R₁)[i]'(by simp [labelOfName, hi_lt]) := hu_1
@@ -332,27 +332,27 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
           · sep_run -- skip; i := i + 1
             · intro k hka hk
               by_cases hki : k = i
-              · subst hki; left; refine ⟨by omega, ?_⟩
-                rw [← hv3_eq, ← hu3_eq, List.getD_eq_getElem _ _ (by omega)]
-                omega
-              · exact hL3 k hka (by omega)
+              · subst hki; left; refine ⟨by wr_omega, ?_⟩
+                rw [← hv3_eq, ← hu3_eq, List.getD_eq_getElem _ _ (by wr_omega)]
+                wr_omega
+              · exact hL3 k hka (by wr_omega)
           · have hnot : isRowIsoPerm a R₁ R₂ perm = false := Bool.eq_false_iff.mpr fun ht => by
               have hl := (hiff.mp ht).2.2 i hi_lt
               rcases hl with ⟨_, hveq⟩ | ⟨hueq, _⟩
-              · rw [← hv3_eq, ← hu3_eq, List.getD_eq_getElem _ _ (by omega)] at hveq
-                omega
-              · omega
+              · rw [← hv3_eq, ← hu3_eq, List.getD_eq_getElem _ _ (by wr_omega)] at hveq
+                wr_omega
+              · wr_omega
             sep_step -- return 0
             · exact hfalse_ret hnot
         · sep_step -- if v == rN
           · sep_run -- skip; i := i + 1
             · intro k hka hk
               by_cases hki : k = i
-              · subst hki; right; omega
-              · exact hL3 k hka (by omega)
+              · subst hki; right; wr_omega
+              · exact hL3 k hka (by wr_omega)
           · have hnot : isRowIsoPerm a R₁ R₂ perm = false := Bool.eq_false_iff.mpr fun ht => by
               have hl := (hiff.mp ht).2.2 i hi_lt
-              rcases hl with ⟨hult, _⟩ | ⟨_, hveq⟩ <;> omega
+              rcases hl with ⟨hult, _⟩ | ⟨_, hveq⟩ <;> wr_omega
             sep_step -- return 0
             · exact hfalse_ret hnot
       · have hL3 : ∀ k (hk : k < a), k < i →
@@ -360,19 +360,19 @@ theorem isRowIsoPerm_meets {w : ℕ} {prog : Program} {f : ℕ}
             let kv := (labelOfName a R₂)[k]'(by simp [labelOfName, hk])
             (ku < rN ∧ kv = perm.getD ku rN) ∨ (ku = rN ∧ kv = rN) := by assumption
         have htrue : isRowIsoPerm a R₁ R₂ perm = true :=
-          hiff.mpr ⟨hperm_ok, hadj_ok, fun k hk => hL3 k hk (by omega)⟩
+          hiff.mpr ⟨hperm_ok, hadj_ok, fun k hk => hL3 k hk (by wr_omega)⟩
         sep_step -- return 1
-      · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (75 * rN + 35) := mul_nonneg (by omega) (by omega)
-        omega
-    · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (40 * rN + 35) := mul_nonneg (by omega) (by omega)
+      · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (75 * rN + 35) := mul_nonneg (by wr_omega) (by wr_omega)
+        wr_omega
+    · have : (0 : ℤ) ≤ ((rN : ℤ) - u) * (40 * rN + 35) := mul_nonneg (by wr_omega) (by wr_omega)
       have h2 : (rN : ℤ) * (80 * rN + 40) = ((rN : ℤ) - (0 : ℕ)) * (75 * rN + 35) + 5 * (rN * rN) + 5 * rN := by push_cast; ring
-      have h3 : (0 : ℤ) ≤ (rN : ℤ) * rN := mul_nonneg (by omega) (by omega)
-      linarith
+      have h3 : (0 : ℤ) ≤ (rN : ℤ) * rN := mul_nonneg (by wr_omega) (by wr_omega)
+      wr_linarith
   · unfold isRowIsoPermCost
     have hcast : ((rN : ℤ) * (40 * rN + 35) + (rN * (80 * rN + 40) + 55 * a + 110)) =
         120 * ((rN : ℤ) * rN) + 75 * rN + 55 * a + 110 := by ring
     push_cast
-    linarith
+    wr_linarith
 
 /-! ## Section 5: `rowIsoCheckProg` and `rowIsoMod` -/
 
@@ -485,18 +485,18 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
     (hodom : Meets w prog odomP ((gfOdomNextSpec w).withCost fun x _ => gfOdomNextCost x.1)) :
     Meets w prog f ((rowIsoCheckSpec w).withCost fun x _ => rowIsoCheckCost x.1 x.2.1 x.2.2) := by
   sep_enter ⟨a, R₁, R₂⟩ with hR₁ hR₂ hr1W hr2W hscrW hpermW hrNW haW hm1W hm2W
-  set rN := R₁.graph.n
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set rN := R₁.graph.n
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hr1_enc : R₁.encode = R₁.graph.encode ++ encLists R₁.labels := rfl
   have hr2_enc : R₂.encode = R₂.graph.encode ++ encLists R₂.labels := rfl
   have hfl : ∀ es : List (ℕ × ℕ), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := fun es => by
-    induction es with | nil => rfl | cons e t ih => simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.length_cons, ih]; omega
+    induction es with | nil => rfl | cons e t ih => simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.length_cons, ih]; wr_omega
   have hg1_len : R₁.graph.encode.length = 2 + 2 * R₁.graph.m := by
     change (R₁.graph.n :: R₁.graph.m :: R₁.graph.edges.flatMap fun e => [e.1, e.2]).length = 2 + 2 * R₁.graph.edges.length
-    simp only [List.length_cons, hfl]; omega
+    simp only [List.length_cons, hfl]; wr_omega
   have hg2_len : R₂.graph.encode.length = 2 + 2 * R₂.graph.m := by
     change (R₂.graph.n :: R₂.graph.m :: R₂.graph.edges.flatMap fun e => [e.1, e.2]).length = 2 + 2 * R₂.graph.edges.length
-    simp only [List.length_cons, hfl]; omega
+    simp only [List.length_cons, hfl]; wr_omega
   have hr1_rejoin : Assn.list r1Ptr R₁.graph.encode *
       Assn.list (r1Ptr + R₁.graph.encode.length) (encLists R₁.labels) =
       Assn.list r1Ptr R₁.encode := by
@@ -514,9 +514,9 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
   sep_step -- n1 := mem[r1Ptr]
   sep_step -- n2 := mem[r2Ptr]
   sep_step -- if n1 == n2
-  · have hn : R₁.graph.n = R₂.graph.n := by omega
+  · have hn : R₁.graph.n = R₂.graph.n := by wr_omega
     sep_step -- if n1 == 0
-    · have hrN0 : rN = 0 := by omega
+    · have hrN0 : rN = 0 := by wr_omega
       have htrue : rowIsoCheck a R₁ R₂ = true := by
         unfold rowIsoCheck
         simp only [List.any_eq_true]
@@ -530,14 +530,14 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
       refine se_unpack_block (pre := [Assn.list r1Ptr R₁.graph.encode, Assn.list (r1Ptr + R₁.graph.encode.length) (encLists R₁.labels),
         Assn.list r2Ptr R₂.graph.encode, Assn.list (r2Ptr + R₂.graph.encode.length) (encLists R₂.labels),
         Assn.block scratch (rowIsoScratch a rN)]) (post := []) fun p0 hp0 => ?_
-      have hp0_nil : p0 = [] := List.eq_nil_of_length_eq_zero (by omega)
+      have hp0_nil : p0 = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
       subst hp0_nil
       sep_apply hr1_rejoin
       sep_apply hr2_rejoin
       sep_step -- return 1
-      · have : 200 ≤ rowIsoCheckCost a R₁ R₂ := by unfold rowIsoCheckCost; dsimp only; omega
-        omega
-    · have hrN_pos : 1 ≤ rN := by omega
+      · have : 200 ≤ rowIsoCheckCost a R₁ R₂ := by unfold rowIsoCheckCost; dsimp only; wr_omega
+        wr_omega
+    · have hrN_pos : 1 ≤ rN := by wr_omega
       have hn_eq : R₂.graph.n = rN := hn.symm
       sep_apply (rowIsoScratch_split a rN scratch)
       refine se_unpack_block (pre := [Assn.list r1Ptr R₁.graph.encode, Assn.list (r1Ptr + R₁.graph.encode.length) (encLists R₁.labels),
@@ -564,11 +564,11 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
       sep_step -- mat2
       sep_step -- lbl1
       sep_step -- lbl2
-      have hmat2_eq : mat2 = scratch + rN * rN := by omega
-      have hlbl1_eq : lbl1 = scratch + rN * rN + rN * rN := by omega
-      have hlbl2_eq : lbl1 + a = scratch + rN * rN + rN * rN + a := by omega
-      have hr1_off : r1Ptr + 2 + m1 + m1 = r1Ptr + R₁.graph.encode.length := by omega
-      have hr2_off : r2Ptr + 2 + m2 + m2 = r2Ptr + R₂.graph.encode.length := by omega
+      have hmat2_eq : mat2 = scratch + rN * rN := by wr_omega
+      have hlbl1_eq : lbl1 = scratch + rN * rN + rN * rN := by wr_omega
+      have hlbl2_eq : lbl1 + a = scratch + rN * rN + rN * rN + a := by wr_omega
+      have hr1_off : r1Ptr + 2 + m1 + m1 = r1Ptr + R₁.graph.encode.length := by wr_omega
+      have hr2_off : r2Ptr + 2 + m2 + m2 = r2Ptr + R₂.graph.encode.length := by wr_omega
       sep_step from R₁.graph -- adjP(r1Ptr, mat1)
       sep_apply (show Assn.block (scratch + rN * rN) (rN * rN) = Assn.block mat2 (R₂.graph.n * R₂.graph.n) by
         rw [hmat2_eq]; dsimp only [rN]; rw [hn])
@@ -626,12 +626,12 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
         (fun st => if st.1 = 1 then rN ^ rN - st.2.1 else 0)
         from (1, 0, 0)
         with ⟨more, idx, ok_⟩
-      · have hmore1 : more = 1 := by omega
+      · have hmore1 : more = 1 := by wr_omega
         have hidx_lt : idx < rN ^ rN := ‹idx < rN ^ rN›
         have hprev_false : ∀ j, j < idx → isRowIsoPerm a R₁ R₂ ((allLists rN rN).getD j []) = false :=
           ‹more = 1 → _› hmore1
         have hidx_len : idx < (allLists rN rN).length := by rw [hall_len]; exact hidx_lt
-        set curP := (allLists rN rN)[idx]'hidx_len
+        wr_set curP := (allLists rN rN)[idx]'hidx_len
         have hcur_gd : (allLists rN rN).getD idx [] = curP := List.getD_eq_getElem _ _ hidx_len
         have hcur_mem : curP ∈ allLists rN rN := List.getElem_mem _
         have hcur_len : curP.length = rN := (mem_allLists_spec hcur_mem).1
@@ -660,7 +660,7 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
           sep_apply hr2_rejoin
           sep_step -- return 1
           · simp only [hmore1, ↓reduceIte]
-            have hge1 : 1 ≤ rN ^ rN - idx := by omega
+            have hge1 : 1 ≤ rN ^ rN - idx := by wr_omega
             have hmul : isRowIsoPermCost a R₁.graph.n + gfOdomNextCost R₁.graph.n + 40 ≤
                 (rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) := by
               have := Nat.mul_le_mul_right (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) hge1
@@ -668,7 +668,7 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
             have hmulZ : (isRowIsoPermCost a R₁.graph.n : ℤ) + gfOdomNextCost R₁.graph.n + 40 ≤
                 ↑((rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40)) := by
               exact_mod_cast hmul
-            omega
+            wr_omega
         · have hiso_f : isRowIsoPerm a R₁ R₂ curP = false := by
             cases h : isRowIsoPerm a R₁ R₂ curP <;> simp_all
           sep_step from (rN, rN, curP) -- more := odomP(n1, n1, permOut)
@@ -678,7 +678,7 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
           · have hidx1 : idx + 1 < rN ^ rN := by
               rw [hod] at hnxt
               by_contra hge
-              have : (allLists rN rN)[idx + 1]? = none := List.getElem?_eq_none (by rw [hall_len]; omega)
+              have : (allLists rN rN)[idx + 1]? = none := List.getElem?_eq_none (by rw [hall_len]; wr_omega)
               rw [this] at hnxt; simp at hnxt
             have hnxt_eq : (odomNext rN rN curP).getD curP = (allLists rN rN).getD (idx + 1) [] := by
               rw [hod, List.getElem?_eq_getElem (by rw [hall_len]; exact hidx1),
@@ -689,27 +689,27 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
               have hsub : (rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) =
                   (rN ^ rN - (idx + 1)) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) +
                   (isRowIsoPermCost a R₁.graph.n + gfOdomNextCost rN + 40) := by
-                have hs : rN ^ rN - idx = (rN ^ rN - (idx + 1)) + 1 := by omega
+                have hs : rN ^ rN - idx = (rN ^ rN - (idx + 1)) + 1 := by wr_omega
                 rw [hs, Nat.add_mul, Nat.one_mul]
               have hsubZ : (↑((rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40)) : ℤ) =
                   ↑((rN ^ rN - (idx + 1)) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40)) +
                   (↑(isRowIsoPermCost a R₁.graph.n) + ↑(gfOdomNextCost rN) + 40) := by
                 rw [hsub, Nat.cast_add, Nat.cast_add, Nat.cast_add]; rfl
-              omega
-            · simp only [hmore1, hmore_eq, ↓reduceIte]; omega
+              wr_omega
+            · simp only [hmore1, hmore_eq, ↓reduceIte]; wr_omega
             · intro _ j hj
               by_cases hje : j = idx
               · rw [hje, hcur_gd]; exact hiso_f
-              · exact hprev_false j (by omega)
+              · exact hprev_false j (by wr_omega)
           · have hidx_end : idx = rN ^ rN - 1 := by
               rw [hod] at hnone
-              have := List.getElem?_eq_none_iff.mp hnone; omega
+              have := List.getElem?_eq_none_iff.mp hnone; wr_omega
             have hgd : (odomNext rN rN curP).getD curP = (allLists rN rN).getD idx [] := by
               rw [hnone, hcur_gd]; rfl
             sep_apply (congrArg (Assn.list permOut) hgd)
             sep_step -- skip
             · simp only [hmore1, hmore_eq, show (0 : ℕ) ≠ 1 by decide, ↓reduceIte]
-              have hge1 : 1 ≤ rN ^ rN - idx := by omega
+              have hge1 : 1 ≤ rN ^ rN - idx := by wr_omega
               have hmul : isRowIsoPermCost a R₁.graph.n + gfOdomNextCost rN + 40 ≤
                   (rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) := by
                 have := Nat.mul_le_mul_right (isRowIsoPermCost a rN + gfOdomNextCost rN + 40) hge1
@@ -717,14 +717,14 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
               have hmulZ : (↑(isRowIsoPermCost a R₁.graph.n) : ℤ) + ↑(gfOdomNextCost rN) + 40 ≤
                   ↑((rN ^ rN - idx) * (isRowIsoPermCost a rN + gfOdomNextCost rN + 40)) := by
                 exact_mod_cast hmul
-              omega
-            · simp only [hmore1, hmore_eq, show (0 : ℕ) ≠ 1 by decide, ↓reduceIte]; omega
+              wr_omega
+            · simp only [hmore1, hmore_eq, show (0 : ℕ) ≠ 1 by decide, ↓reduceIte]; wr_omega
             · intro _
               refine ⟨hidx_end, fun j hj => ?_⟩
               by_cases hje : j = idx
               · rw [hje, hcur_gd]; exact hiso_f
-              · exact hprev_false j (by omega)
-      · have hmore0 : more = 0 := by omega
+              · exact hprev_false j (by wr_omega)
+      · have hmore0 : more = 0 := by wr_omega
         obtain ⟨hidx_end, hall_f⟩ := ‹more = 0 → _› hmore0
         have hchk_f : rowIsoCheck a R₁ R₂ = false := by
           unfold rowIsoCheck
@@ -735,7 +735,7 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
           rw [List.getD_eq_getElem _ _ hj] at hfj
           rw [hfj] at hp_t; exact Bool.noConfusion hp_t
         have hidx_len : idx < (allLists rN rN).length := by rw [hall_len]; exact ‹idx < rN ^ rN›
-        set lastP := (allLists rN rN)[idx]'hidx_len
+        wr_set lastP := (allLists rN rN)[idx]'hidx_len
         have hlast_gd : (allLists rN rN).getD idx [] = lastP := List.getD_eq_getElem _ _ hidx_len
         have hlast_len : lastP.length = rN := (mem_allLists_spec (List.getElem_mem _)).1
         sep_apply (congrArg (Assn.list permOut) hlast_gd)
@@ -757,10 +757,10 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
         rw [hp0]; simp only [Nat.sub_zero, ↓reduceIte]
         have hmul : R₁.graph.n ^ R₁.graph.n * (isRowIsoPermCost a R₁.graph.n + gfOdomNextCost R₁.graph.n + 40) ≤
             R₁.graph.n ^ R₁.graph.n * (isRowIsoPermCost a R₁.graph.n + gfOdomNextCost R₁.graph.n + 50) :=
-          Nat.mul_le_mul_left _ (by omega)
+          Nat.mul_le_mul_left _ (by wr_omega)
         dsimp only [rN] at *
-        omega
-  · have hne : R₁.graph.n ≠ R₂.graph.n := by omega
+        wr_omega
+  · have hne : R₁.graph.n ≠ R₂.graph.n := by wr_omega
     have hchk_f : rowIsoCheck a R₁ R₂ = false := by
       unfold rowIsoCheck isRowIsoPerm
       simp [hne]
@@ -770,8 +770,8 @@ theorem rowIsoCheck_meets {w : ℕ} {prog : Program} {f fillP adjP lblP isoP odo
     sep_apply hr1_rejoin
     sep_apply hr2_rejoin
     sep_step -- return 0
-    · have : 200 ≤ rowIsoCheckCost a R₁ R₂ := by unfold rowIsoCheckCost; dsimp only; omega
-      omega
+    · have : 200 ≤ rowIsoCheckCost a R₁ R₂ := by unfold rowIsoCheckCost; dsimp only; wr_omega
+      wr_omega
 
 /-- Deterministic linkable module bundling `fillAdjMat`, `fillLabelOfName`, `isRowIsoPerm`, and
 `rowIsoCheck` (depends externally on `"fill"` and `"gfOdomNext"`). -/

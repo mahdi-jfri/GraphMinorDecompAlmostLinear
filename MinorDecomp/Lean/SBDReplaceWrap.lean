@@ -126,7 +126,7 @@ theorem sbdReplaceCopyVerts_meets {w : ℕ} {p : Program} {f copyVertsP : ℕ}
   have hcop_vg : ∀ i < St.vNext,
       vgDst'.getD (S.vNext + i) 0 = S.vGlob.getD (St.vGlob.getD i 0) 0 := by assumption
   sep_step
-  set S' : SBDState := { S with vNext := S.vNext + St.vNext, vGlob := vgDst' }
+  wr_set S' : SBDState := { S with vNext := S.vNext + St.vNext, vGlob := vgDst' }
   have hS'V : S'.StructValid := by
     refine ⟨hS.len_nActive, hS.len_nIsLeaf, hS.len_nLeafEdge, hS.len_nDeg, hS.len_nSize,
       hS.len_nParEdge, hS.len_nEdgeHead, hS.len_teActive, hS.len_teAdhHead, hS.len_teAdhLen,
@@ -230,7 +230,7 @@ theorem sbdReplaceCopyNodes_meets {w : ℕ} {p : Program} {f copyIntNodesP : ℕ
   sep_apply copyIntSrcAssn_unfold_rep Lt.nActiveP Lt.nIsLeafP Lt.nDegP Lt.nSizeP St
   try subst nodeNext1
   sep_step
-  set S' : SBDState := { S with
+  wr_set S' : SBDState := { S with
     nodeNext := S.nodeNext + countIntNodes St St.nodeNext,
     nActive := U.nAct, nIsLeaf := U.nLeaf, nDeg := U.nDeg,
     nSize := U.nSize, nParEdge := U.nPar, nEdgeHead := U.nHead }

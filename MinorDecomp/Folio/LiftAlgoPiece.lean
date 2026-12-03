@@ -120,13 +120,13 @@ theorem liftOnePieceP1Prep_meets {w : ℕ} {prog : Program} {f fillBrWrapP extPa
       liftOnePieceP1PrepCost (gl.repN.getD i 0) (trFn i).length (jnFn i).length) := by
   sep_enter ⟨gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i⟩ with
     hi hRJ hWJ hSc htrCap hjnCap hgBrW hjeW heluW helvW htoW htdW hjoW hjdW hpoW hpdW hrnW hrpoW hbufW hjnW hmaxW h2trW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbufW_exp : p1Buf + (gl.maxRepN + 2 * trCap + 2 * jnCap) < 2 ^ w := hbufW
   sep_apply (pieceP1PrepBuf_split gl.maxRepN trCap jnCap p1Buf)
   sep_step from (gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, i) -- fillBrWrapP
   sep_step from (gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i) -- extPairsP
   sep_step -- return 0
-  unfold liftOnePieceP1PrepCost; push_cast; omega
+  unfold liftOnePieceP1PrepCost; push_cast; wr_omega
 
 /-! ## Section 2: `liftOnePieceP1RunExtProg` (run `rm_extractLocalRow` on `p1Buf` alone) -/
 
@@ -218,15 +218,15 @@ theorem liftOnePieceP1RunExt_meets {w : ℕ} {prog : Program} {f extRowP : ℕ}
       liftOnePieceP1RunExtCost x.1 x.2.1 x.2.2.2.2.2.2.2.2.1.length x.2.2.2.2.2.2.2.2.2.length) := by
   sep_enter ⟨a_i, n_i, rN_J, trCap, jnCap, maxA, maxRepN, brOfLoc, trPairs, jnPairs⟩ with
     ha_n ha_max hn_max htrCap hjnCap hbrLen hbrLe htrBr hjnLt hbufW hnnW h2nnW hrNW h2trW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbufW_exp : p1Buf + (maxRepN + 2 * trCap + 2 * jnCap + maxRepN + maxRepN + maxA +
       (2 + 2 * maxRepN * maxRepN + 1 + 2 * maxRepN + maxA) +
       extractLocalRowScratch maxRepN) < 2 ^ w := hbufW
   have hcap_le : extractLocalRowOutCap a_i n_i ≤ extractLocalRowOutCap maxA maxRepN := by
     unfold extractLocalRowOutCap
-    have := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hn_max) hn_max; omega
+    have := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hn_max) hn_max; wr_omega
   have hscr_le : extractLocalRowScratch n_i ≤ extractLocalRowScratch maxRepN := by
-    unfold extractLocalRowScratch; have := Nat.mul_le_mul hn_max hn_max; omega
+    unfold extractLocalRowScratch; have := Nat.mul_le_mul hn_max hn_max; wr_omega
   sep_step -- brOfLoc
   sep_step -- trLoc
   sep_step -- jnLoc
@@ -235,15 +235,15 @@ theorem liftOnePieceP1RunExt_meets {w : ℕ} {prog : Program} {f extRowP : ℕ}
   sep_step -- padOut
   sep_step -- rIBuf
   sep_step -- exScr
-  set jnLocPtr := p1Buf + maxRepN + 2 * trCap
-  set partOfPtr := jnLocPtr + 2 * jnCap
-  set partBrPtr := partOfPtr + maxRepN
-  set padPtr := partBrPtr + maxRepN
-  set rIBufPtr := padPtr + maxA
-  set rICap := extractLocalRowOutCap maxA maxRepN
+  wr_set jnLocPtr := p1Buf + maxRepN + 2 * trCap
+  wr_set partOfPtr := jnLocPtr + 2 * jnCap
+  wr_set partBrPtr := partOfPtr + maxRepN
+  wr_set padPtr := partBrPtr + maxRepN
+  wr_set rIBufPtr := padPtr + maxA
+  wr_set rICap := extractLocalRowOutCap maxA maxRepN
   have hexScr_eq : exScr = rIBufPtr + rICap := by
     rw [‹exScr = _›]
-    simp only [rIBufPtr, padPtr, partBrPtr, partOfPtr, jnLocPtr, rICap, extractLocalRowOutCap]; omega
+    simp only [rIBufPtr, padPtr, partBrPtr, partOfPtr, jnLocPtr, rICap, extractLocalRowOutCap]; wr_omega
   subst hexScr_eq
   sep_apply (pieceP1ExtBuf_split maxA maxRepN partOfPtr)
   sep_apply (show Assn.block partOfPtr maxRepN =
@@ -265,12 +265,12 @@ theorem liftOnePieceP1RunExt_meets {w : ℕ} {prog : Program} {f extRowP : ℕ}
         (extractLocalRowScratch maxRepN - extractLocalRowScratch n_i) by
     rw [← Assn.block_add, Nat.add_sub_cancel' hscr_le])
   have hpair_flat : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun e => [e.1, e.2]).length = 2 * ps.length := fun ps => by
-    induction ps with | nil => simp | cons _ t ih => simp [ih]; omega
+    induction ps with | nil => simp | cons _ t ih => simp [ih]; wr_omega
   have htr_flat := hpair_flat trPairs
   have hjn_flat := hpair_flat jnPairs
-  have hni_sqW : n_i * n_i + 4 < 2 ^ w := by have := Nat.mul_le_mul hn_max hn_max; omega
+  have hni_sqW : n_i * n_i + 4 < 2 ^ w := by have := Nat.mul_le_mul hn_max hn_max; wr_omega
   have h2ni_sqW : 2 * n_i * n_i + 4 < 2 ^ w := by
-    have := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hn_max) hn_max; omega
+    have := Nat.mul_le_mul (Nat.mul_le_mul_left 2 hn_max) hn_max; wr_omega
   sep_step from (a_i, n_i, rN_J, brOfLoc, trPairs, jnPairs) -- extRowP
   sep_apply (pieceP1_repack_br_tr hbrLen rfl hn_max htrCap)
   have hEx := ‹LocalRowExtraction a_i n_i rN_J brOfLoc trPairs jnPairs numParts partOf_1 partBranch padPorts R_i›
@@ -285,16 +285,16 @@ theorem liftOnePieceP1RunExt_meets {w : ℕ} {prog : Program} {f extRowP : ℕ}
   sep_apply (show Assn.block (partBrPtr + numParts) (n_i - numParts) *
       Assn.block (partBrPtr + n_i) (maxRepN - n_i) =
       Assn.block (partBrPtr + partBranch.length) (maxRepN - partBranch.length) by
-    rw [show partBrPtr + n_i = (partBrPtr + numParts) + (n_i - numParts) by omega,
-      ← Assn.block_add, hpb_len]; congr 1; omega)
+    rw [show partBrPtr + n_i = (partBrPtr + numParts) + (n_i - numParts) by wr_omega,
+      ← Assn.block_add, hpb_len]; congr 1; wr_omega)
   sep_apply (pieceP1_repack_pad hpad_le ha_max)
   have hRi_le : R_i.encode.length ≤ extractLocalRowOutCap a_i n_i := ‹R_i.encode.length ≤ extractLocalRowOutCap a_i n_i›
   sep_apply (show Assn.block (rIBufPtr + R_i.encode.length) (extractLocalRowOutCap a_i n_i - R_i.encode.length) *
       Assn.block (rIBufPtr + extractLocalRowOutCap a_i n_i) (rICap - extractLocalRowOutCap a_i n_i) =
       Assn.block (rIBufPtr + R_i.encode.length) (rICap - R_i.encode.length) by
     rw [show rIBufPtr + extractLocalRowOutCap a_i n_i =
-        (rIBufPtr + R_i.encode.length) + (extractLocalRowOutCap a_i n_i - R_i.encode.length) by omega,
-      ← Assn.block_add]; congr 1; omega)
+        (rIBufPtr + R_i.encode.length) + (extractLocalRowOutCap a_i n_i - R_i.encode.length) by wr_omega,
+      ← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block (rIBufPtr + rICap) (extractLocalRowScratch n_i) *
       Assn.block (rIBufPtr + rICap + extractLocalRowScratch n_i)
         (extractLocalRowScratch maxRepN - extractLocalRowScratch n_i) =
@@ -426,10 +426,10 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
       liftOnePieceP1Cost (gl.portsFn i).length (gl.repN.getD i 0) (trFn i).length (jnFn i).length) := by
   sep_enter ⟨gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i⟩ with
     hi hRJ hWJ hSc htrCap hjnCap hgBrW hjeW heluW helvW htoW htdW hjoW hjdW hpoW hpdW hrnW hrpoW hbufW hnnW h2nnW hjnW hrNW h2trW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let fi : Fin gl.c := ⟨i, hi⟩
-  set a_i := (gl.CG.ports fi).length
-  set n_i := (gl.CG.repPiece fi).n
+  wr_set a_i := (gl.CG.ports fi).length
+  wr_set n_i := (gl.CG.repPiece fi).n
   have ha_le_n : a_i ≤ n_i := gl.CG.repPiece_ge fi
   have ha_le_max : a_i ≤ gl.maxA := gl.maxA_ge fi
   have hn_le_max : n_i ≤ gl.maxRepN := gl.maxRepN_ge fi
@@ -441,22 +441,22 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
   have hto_off_len : (offsets gl.c trFn).length = gl.c + 1 := length_offsets gl.c trFn
   have hjo_off_len : (offsets gl.c jnFn).length = gl.c + 1 := length_offsets gl.c jnFn
   have hrn_len : gl.repN.length = gl.c := gl.repN_len
-  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by omega) = start gl.portsFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by omega) = start gl.portsFn i + a_i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ, hportsFn_i]
-  have hto_u : (offsets gl.c trFn)[i]'(by omega) = start trFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hto_u1 : (offsets gl.c trFn)[i + 1]'(by omega) = start trFn i + (trFn i).length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ]
-  have hjo_u : (offsets gl.c jnFn)[i]'(by omega) = start jnFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by omega) = start jnFn i + (jnFn i).length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ]
+  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by wr_omega) = start gl.portsFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by wr_omega) = start gl.portsFn i + a_i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ, hportsFn_i]
+  have hto_u : (offsets gl.c trFn)[i]'(by wr_omega) = start trFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hto_u1 : (offsets gl.c trFn)[i + 1]'(by wr_omega) = start trFn i + (trFn i).length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ]
+  have hjo_u : (offsets gl.c jnFn)[i]'(by wr_omega) = start jnFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by wr_omega) = start jnFn i + (jnFn i).length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ]
   have hprepBufW : p1Buf + pieceP1PrepBufSize gl.maxRepN trCap jnCap < 2 ^ w := by
-    unfold pieceP1BufSize at hbufW; unfold pieceP1PrepBufSize; omega
+    unfold pieceP1BufSize at hbufW; unfold pieceP1PrepBufSize; wr_omega
   have hmaxW : gl.maxRepN + 2 < 2 ^ w := by
-    have : gl.maxRepN ≤ gl.maxRepN * gl.maxRepN := Nat.le_mul_self gl.maxRepN; omega
+    have : gl.maxRepN ≤ gl.maxRepN * gl.maxRepN := Nat.le_mul_self gl.maxRepN; wr_omega
   sep_apply (show Assn.adj portsOffPtr portsDataPtr gl.c gl.portsFn =
       Assn.list portsOffPtr (offsets gl.c gl.portsFn) * Assn.list portsDataPtr (targets gl.c gl.portsFn) from rfl)
   sep_apply (show Assn.adj trOffPtr trDataPtr gl.c trFn =
@@ -470,7 +470,7 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
   have hpE_eq : pE = start gl.portsFn i + a_i := by rw [‹pE = _›]; exact hpo_u1
   subst hpE_eq
   sep_step -- a_i
-  have hai_eq : a_i_1 = a_i := by omega
+  have hai_eq : a_i_1 = a_i := by wr_omega
   subst hai_eq
   sep_step -- n_i
   have hni_eq : n_i_1 = n_i := by rw [‹n_i_1 = _›]; exact hrepN_i
@@ -482,7 +482,7 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
   have htrE_eq : trE = start trFn i + (trFn i).length := by rw [‹trE = _›]; exact hto_u1
   subst htrE_eq
   sep_step -- trLen
-  have htrLen_eq : trLen = (trFn i).length := by omega
+  have htrLen_eq : trLen = (trFn i).length := by wr_omega
   subst htrLen_eq
   sep_step -- jnS
   have hjnS_eq : jnS = start jnFn i := by rw [‹jnS = _›]; exact hjo_u
@@ -491,7 +491,7 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
   have hjnE_eq : jnE = start jnFn i + (jnFn i).length := by rw [‹jnE = _›]; exact hjo_u1
   subst hjnE_eq
   sep_step -- jnLen
-  have hjnLen_eq : jnLen = (jnFn i).length := by omega
+  have hjnLen_eq : jnLen = (jnFn i).length := by wr_omega
   subst hjnLen_eq
   sep_apply (show Assn.list portsOffPtr (offsets gl.c gl.portsFn) * Assn.list portsDataPtr (targets gl.c gl.portsFn) =
       Assn.adj portsOffPtr portsDataPtr gl.c gl.portsFn from rfl)
@@ -501,9 +501,9 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
       Assn.adj jnOffPtr jnDataPtr gl.c jnFn from rfl)
   sep_apply (pieceP1Buf_split_two gl.maxA gl.maxRepN trCap jnCap p1Buf)
   sep_step from (gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i) -- prepP
-  set brOfLoc := localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD i 0) n_i
-  set trPairs := localEdgePairsOf gl.eLocU gl.eLocV (trFn i)
-  set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i)
+  wr_set brOfLoc := localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD i 0) n_i
+  wr_set trPairs := localEdgePairsOf gl.eLocU gl.eLocV (trFn i)
+  wr_set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i)
   have hbrLen : brOfLoc.length = n_i := by simp [brOfLoc, localBrOfList]
   have htrLen : trPairs.length = (trFn i).length := by simp [trPairs, localEdgePairsOf]
   have hjnLen : jnPairs.length = (jnFn i).length := by simp [jnPairs, localJoinEdgePairsOf]
@@ -518,7 +518,7 @@ theorem liftOnePieceP1_meets {w : ℕ} {prog : Program} {f prepP runExtP : ℕ}
       Assn.block (p1Buf + gl.maxRepN + 2 * trCap + 2 * jnPairs.length) (2 * jnCap - 2 * jnPairs.length) by rw [hjnLen])
   sep_apply (show Assn.block (p1Buf + pieceP1PrepBufSize gl.maxRepN trCap jnCap) (pieceP1ExtBufSize gl.maxA gl.maxRepN) =
       Assn.block (p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap) (pieceP1ExtBufSize gl.maxA gl.maxRepN) by
-    unfold pieceP1PrepBufSize; congr 1; omega)
+    unfold pieceP1PrepBufSize; congr 1; wr_omega)
   sep_step from (a_i, n_i, R_J.graph.n, trCap, jnCap, gl.maxA, gl.maxRepN, brOfLoc, trPairs, jnPairs) -- runExtP
   have hEx := ‹LocalRowExtraction a_i n_i R_J.graph.n brOfLoc trPairs jnPairs partBr.length partOf partBr padPorts R_i›
   have hLoc := localRowExtraction_to_isLocalPieceRow hRJ hWJ hSc fi hEx

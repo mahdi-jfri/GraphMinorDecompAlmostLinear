@@ -299,7 +299,7 @@ theorem SplitChain.bagOf_subset_adh (hVA : S.ValidAdh G) (yN : S.ActiveNode)
       have hnot : ¬ 2 ≤ C.length := fun h2 =>
         heCs (List.mem_flatten.mpr ⟨C, List.mem_filter.mpr ⟨hCD, by simpa using h2⟩, heC⟩)
       have hpos := List.length_pos_of_ne_nil (hne C hCD)
-      obtain ⟨a', ha'⟩ := List.length_eq_one_iff.mp (by omega : C.length = 1)
+      obtain ⟨a', ha'⟩ := List.length_eq_one_iff.mp (by wr_omega : C.length = 1)
       rw [ha', List.mem_singleton] at heC
       have key : G.bd (downSide G S (S.nbrOf e)) ⊆ G.bd (downSide G S yN.1) := by
         have := hbd C hCD

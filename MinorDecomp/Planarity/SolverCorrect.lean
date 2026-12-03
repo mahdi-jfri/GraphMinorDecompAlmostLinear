@@ -42,7 +42,7 @@ theorem lowpt2_lt_of_returnEdge_gt (hG : G.IsSimple) {D : DfsForest G} {e a : �
     unfold DfsForest.lowpt2 DfsForest.min2
     exact DfsForest.min1_le_mem hmem_erase
   unfold retH at hle
-  omega
+  wr_omega
 
 /-- Key nesting-depth pivot lemma for completeness of `mergeOntoStack`:
 if `es_prev` precedes `e` in `nestingDepth` order (all leaving `u`), with minimum lowpoint at
@@ -68,9 +68,9 @@ theorem exists_pivot_returnEdge (hG : G.IsSimple) {D : DfsForest G} {u e₁ e : 
       (D.nestingDepth_le_props (hnd_le e' he')).2 heq hlp2_e'
     obtain ⟨b_star, hb_ret, hb_h, hb_gt⟩ := D.exists_returnEdge_lowpt2 hlp2_e
     refine ⟨b_star, hb_ret, ?_, ?_⟩
-    · have := hlp_le e₁ he₁; unfold retH; omega
+    · have := hlp_le e₁ he₁; unfold retH; wr_omega
     · intro e'' he'' _ _ _
-      have := hlp_le e'' he''; unfold retH; omega
+      have := hlp_le e'' he''; unfold retH; wr_omega
   · push Not at hcas
     obtain ⟨e'₀, he'₀, a₀, ha₀, hgt₀⟩ := hex
     have hne₀ : D.lowpt e'₀ ≠ D.lowpt e := fun heq =>
@@ -79,15 +79,15 @@ theorem exists_pivot_returnEdge (hG : G.IsSimple) {D : DfsForest G} {u e₁ e : 
     have hlt_hu : D.lowpt e < D.height (D.edgeSrc e) := by
       have hlt_a := (D.mem_returnEdges_props hG ha₀).2.2.2.2
       rw [hsrc_prev e'₀ he'₀, ← hsrc_e] at hlt_a
-      unfold retH at hgt₀; omega
+      unfold retH at hgt₀; wr_omega
     obtain ⟨b_star, hb_ret, hb_h⟩ := D.exists_returnEdge_lowpt hlt_hu
     refine ⟨b_star, hb_ret, ?_, ?_⟩
-    · have := hmin e'₀ he'₀; unfold retH; omega
+    · have := hmin e'₀ he'₀; unfold retH; wr_omega
     · intro e'' he'' a ha hgt
       have hne'' : D.lowpt e'' ≠ D.lowpt e := fun heq =>
         absurd hgt (not_lt.mpr (hcas e'' he'' heq a ha))
       have := hlp_le e'' he''
-      unfold retH; omega
+      unfold retH; wr_omega
 
 /-! ## 2. `mergeSibling` specification -/
 
@@ -116,7 +116,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
     rcases List.mem_append.mp he' with h1 | h2
     · exact hmin e' h1
     · rw [List.mem_singleton.mp h2]; exact h1E
-  set lowptRep : Option ℕ := Sprev.getLast?.bind fun Q => Q.edges.head?
+  wr_set lowptRep : Option ℕ := Sprev.getLast?.bind fun Q => Q.edges.head?
   have hrep_props : ∀ r, lowptRep = some r →
       r ∈ stackEdges Sprev ∧ r < G.m ∧ F.ref r = none ∧ r ∉ stackEdges Se := by
     intro r hr
@@ -146,7 +146,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
     have hprops_b := D.mem_returnEdges_props hG hb
     have hlt_hu : D.lowpt e₁ < D.height (D.edgeSrc e₁) := by
       rw [hsrc_prev e₁ he₁, ← hsrc_e]
-      unfold retH at hble; omega
+      unfold retH at hble; wr_omega
     obtain ⟨b₁, hb₁_ret, hb₁_h⟩ := D.exists_returnEdge_lowpt hlt_hu
     obtain ⟨r₁, hr₁_Sprev, hr₁_h, _⟩ := hinv_prev.rep e₁ he₁ b₁ hb₁_ret
     have hSprev_ne : Sprev ≠ [] := fun h => by simp [h, stackEdges] at hr₁_Sprev
@@ -165,7 +165,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
       obtain ⟨P₁, hP₁, hr₁_P₁⟩ := mem_stackEdges.mp hr₁_Sprev
       by_cases hsame : P₁ = Q_last
       · subst hsame
-        have hlen1 := hinv_prev.min_isolated e₁ he₁ hmin P₁ hP₁ ⟨r₁, hr₁_P₁, by unfold retH at hr₁_h ⊢; omega⟩
+        have hlen1 := hinv_prev.min_isolated e₁ he₁ hmin P₁ hP₁ ⟨r₁, hr₁_P₁, by unfold retH at hr₁_h ⊢; wr_omega⟩
         cases hqe : P₁.edges with
         | nil => rw [hqe] at hr_edges; exact nomatch hr_edges
         | cons x xs =>
@@ -195,7 +195,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
               · exact hohd Q (List.mem_of_getLast? hlast')
               · exact ihl P Q hotl hP' hlast' hnePQ
         exact hrel Sprev P₁ Q_last hinv_prev.ordered hP₁ hQlast hsame r₁ hr₁_P₁ r hr_edges
-    exact ⟨r, hrep_eq, hr_Sprev, by unfold retH at hr₁_h hr_ge hr_le ⊢; omega⟩
+    exact ⟨r, hrep_eq, hr_Sprev, by unfold retH at hr₁_h hr_ge hr_le ⊢; wr_omega⟩
   have hcol_aux := collapseChild_aux (D := D) (lowpt1 := D.lowpt e₁) (lowptRep := lowptRep)
     hinv_e.forest
     (fun r hr => let ⟨_, hlt, hnone, hnot⟩ := hrep_props r hr; ⟨hlt, hnone, hnot, by simp⟩)
@@ -261,7 +261,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
     have hord_PR : ∀ x ∈ stackEdges Sprev, retH D x ≤ D.lowpt e →
         ∀ y ∈ rAcc, retH D x ≤ retH D y := fun x _ hxle y hy => by
       have hge : D.lowpt e ≤ retH D y := (D.mem_returnEdges_props hG (hrAcc_ret y hy)).2.2.2.1
-      omega
+      wr_omega
     have hm_aux := mergeOntoStack_aux (D := D) (lowpt1 := D.lowpt e₁) (lowptE := D.lowpt e)
       (P := ⟨[], rAcc⟩) h1E
       hF1 hinv_prev1.ordered hinv_prev1.nonempty hinv_prev1.sorted hinv_prev1.chains hinv_prev1.nodup
@@ -327,11 +327,11 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
               exact ⟨r_e, (hmem2 r_e).mpr (Or.inr (by simp [MPair.edges, hr_in])), hre_h,
                 fun side hs => hside_e side (SignForest.respects_of_extends hext12 hs)⟩
             · push Not at hgt
-              obtain ⟨r_p, hrep_eq, hrp_Sprev, hrp_h⟩ := hrep_exists b hb (by omega)
+              obtain ⟨r_p, hrep_eq, hrp_Sprev, hrp_h⟩ := hrep_exists b hb (by wr_omega)
               have hre_eq_lp : retH D r_e = D.lowpt e₁ := by
                 have := hinv_e.edge_retH_ge hG (fun x hx => by rw [List.mem_singleton.mp hx]) hr_e
-                omega
-              refine ⟨r_p, (hmem2 r_p).mpr (Or.inl hrp_Sprev), by omega, fun side hs => ?_⟩
+                wr_omega
+              refine ⟨r_p, (hmem2 r_p).mpr (Or.inl hrp_Sprev), by wr_omega, fun side hs => ?_⟩
               have h1 : side b = side r_e := hside_e side (SignForest.respects_of_extends hext12 hs)
               have h2 : side r_e = side r_p := by
                 have := hlowSe r_e hr_e hgt
@@ -351,13 +351,13 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
             rcases (hmem2 x).mp hx with h | h
             · exact h
             · simp only [MPair.edges, List.nil_append] at h
-              have := (hR1lt x h).2; omega
+              have := (hR1lt x h).2; wr_omega
           have hy_prev : y ∈ stackEdges Sprev := by
             rcases (hmem2 y).mp hy with h | h
             · exact h
             · simp only [MPair.edges, List.nil_append] at h
-              have := (hR1lt y h).2; omega
-          exact hinv_prev.min_unique e₁ he₁ hmin x hx_prev y hy_prev (by omega) (by omega)
+              have := (hR1lt y h).2; wr_omega
+          exact hinv_prev.min_unique e₁ he₁ hmin x hx_prev y hy_prev (by wr_omega) (by wr_omega)
         · -- `unif_below`
           intro side hresp2 e' he' ht' w hw hanc
           have hresp : F.Respects side := SignForest.respects_of_extends hext12 hresp2
@@ -396,12 +396,12 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
             cases hrAcc : rAcc with
             | nil =>
               exact hcomp2 side false hsat_prev hPsat (fun _ h => by simp at h)
-                (fun _ h => by simp [hrAcc] at h) (fun a ha hgt => by have := hab a ha; omega)
+                (fun _ h => by simp [hrAcc] at h) (fun a ha hgt => by have := hab a ha; wr_omega)
             | cons r₀ rs =>
               refine hcomp2 side (side r₀) hsat_prev hPsat (fun _ h => by simp at h) ?_ ?_
               · intro y hy
                 exact hrAcc_same y hy r₀ (hrAcc.symm ▸ List.mem_cons_self ..)
-              · intro a ha hgt; have := hab a ha; omega
+              · intro a ha hgt; have := hab a ha; wr_omega
         · -- `sound`
           intro side hresp2 hsat2
           obtain ⟨hsat_prev, hPsat, hprev_eq, _, hprev_opp⟩ := hsound2 side hsat2
@@ -422,7 +422,7 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
                   | nil => rw [hqe] at ha; exact nomatch ha
                   | cons x xs =>
                     cases xs with
-                    | nil => rw [hqe, List.mem_singleton] at ha hb; rw [ha] at hgt; rw [hb] at hle; omega
+                    | nil => rw [hqe, List.mem_singleton] at ha hb; rw [ha] at hgt; rw [hb] at hle; wr_omega
                     | cons y ys => simp [hqe] at hlen1
                 have haR : a ∈ rAcc := (hmemR1 a).mpr (Or.inr ⟨mem_stackEdges.mpr ⟨Q, hQ, ha⟩, hgt⟩)
                 have hbR : b ∈ rAcc := (hmemR1 b).mpr (Or.inr ⟨mem_stackEdges.mpr ⟨Q, hQ, hb⟩, hgt_b⟩)
@@ -458,8 +458,8 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
               obtain ⟨r₁, hr₁, hr₁_h, hs₁⟩ := hinv_e.rep e (List.mem_singleton_self e) b₁ hb₁
               obtain ⟨r₂, hr₂, hr₂_h, hs₂⟩ := hinv_e.rep e (List.mem_singleton_self e) b₂ hb₂
               rw [hs₁ side hresp, hs₂ side hresp]
-              have hr₁R : r₁ ∈ rAcc := (hmemR1 r₁).mpr (Or.inr ⟨hr₁, by omega⟩)
-              have hr₂R : r₂ ∈ rAcc := (hmemR1 r₂).mpr (Or.inr ⟨hr₂, by omega⟩)
+              have hr₁R : r₁ ∈ rAcc := (hmemR1 r₁).mpr (Or.inr ⟨hr₁, by wr_omega⟩)
+              have hr₂R : r₂ ∈ rAcc := (hmemR1 r₂).mpr (Or.inr ⟨hr₂, by wr_omega⟩)
               exact hPsat.2.1 r₁ hr₁R r₂ hr₂R
             · rw [List.mem_singleton.mp ha_e, List.mem_singleton.mp hb_e] at hneab
               exact absurd rfl hneab
@@ -472,14 +472,14 @@ theorem mergeSibling_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → Lis
               obtain ⟨r₂, hr₂, hr₂_h, hs₂⟩ := hinv_e.rep e (List.mem_singleton_self e) b₂ hb₂
               rw [hs₁ side hresp, hs₂ side hresp]
               have hle1 : D.lowpt e₁ ≤ D.lowpt ea := hmin ea ha_p
-              have hr₂R : r₂ ∈ rAcc := (hmemR1 r₂).mpr (Or.inr ⟨hr₂, by omega⟩)
+              have hr₂R : r₂ ∈ rAcc := (hmemR1 r₂).mpr (Or.inr ⟨hr₂, by wr_omega⟩)
               exact hprev_opp r₁ hr₁ r₂ hr₂R (hr₁_h.symm ▸ hlt1)
             · rw [List.mem_singleton.mp ha_e] at hb₁ hlt2
               obtain ⟨r₁, hr₁, hr₁_h, hs₁⟩ := hinv_e.rep e (List.mem_singleton_self e) b₁ hb₁
               obtain ⟨r₂, hr₂, hr₂_h, hs₂⟩ := hinv_prev.rep eb hb_p b₂ hb₂
               rw [hs₁ side hresp, hs₂ side hresp]
               have hle1 : D.lowpt e₁ ≤ D.lowpt eb := hmin eb hb_p
-              have hr₁R : r₁ ∈ rAcc := (hmemR1 r₁).mpr (Or.inr ⟨hr₁, by omega⟩)
+              have hr₁R : r₁ ∈ rAcc := (hmemR1 r₁).mpr (Or.inr ⟨hr₁, by wr_omega⟩)
               exact (hprev_opp r₂ hr₂ r₁ hr₁R (hr₂_h.symm ▸ hlt2)).symm
             · rw [List.mem_singleton.mp ha_e, List.mem_singleton.mp hb_e] at hneab
               exact absurd rfl hneab
@@ -517,8 +517,8 @@ theorem trimPair_spec {D : DfsForest G} {h : ℕ} {F : SignForest} {P : MPair}
   dsimp only
   unfold trimPair
   dsimp only
-  set L' := P.L.filter fun b => decide (retH D b < h)
-  set R' := P.R.filter fun b => decide (retH D b < h)
+  wr_set L' := P.L.filter fun b => decide (retH D b < h)
+  wr_set R' := P.R.filter fun b => decide (retH D b < h)
   have hL'_pref : L' <+: P.L := filter_lt_prefix_of_sorted hsP.1
   have hR'_pref : R' <+: P.R := filter_lt_prefix_of_sorted hsP.2
   have hL'_sub : ∀ x ∈ L', x ∈ P.L ∧ retH D x < h := fun x hx => by
@@ -569,7 +569,7 @@ theorem trimPair_spec {D : DfsForest G} {h : ℕ} {F : SignForest} {P : MPair}
           refine ⟨hF.link (hPlt a (MPair.mem_edges.mpr (Or.inl ha_mem)))
               (hPlt b (MPair.mem_edges.mpr (Or.inr hb_mem))) ha_none
               (hPlt b (MPair.mem_edges.mpr (Or.inr hb_mem))) hne_ba
-              (SignForest.reachesRootTo_of_none (k := 1) (by omega) hb_none),
+              (SignForest.reachesRootTo_of_none (k := 1) (by wr_omega) hb_none),
             SignForest.extends_link ha_none,
             fun x hx => by
               have hne : x ≠ a := fun heq => hx (MPair.mem_edges.mpr (Or.inl (heq ▸ ha_mem)))
@@ -618,7 +618,7 @@ theorem trimPair_spec {D : DfsForest G} {h : ℕ} {F : SignForest} {P : MPair}
         refine ⟨hF.link (hPlt a (MPair.mem_edges.mpr (Or.inl ha_memL)))
             (hPlt r (MPair.mem_edges.mpr (Or.inr hr_memR))) ha_none
             (hPlt r (MPair.mem_edges.mpr (Or.inr hr_memR))) hne_ra
-            (SignForest.reachesRootTo_of_none (k := 1) (by omega) hr_none),
+            (SignForest.reachesRootTo_of_none (k := 1) (by wr_omega) hr_none),
           SignForest.extends_link ha_none,
           fun x hx => by
             have hne : x ≠ a := fun heq => hx (MPair.mem_edges.mpr (Or.inl (heq ▸ ha_memL)))
@@ -675,7 +675,7 @@ theorem trimPair_spec {D : DfsForest G} {h : ℕ} {F : SignForest} {P : MPair}
         refine ⟨hF.link (hPlt b (MPair.mem_edges.mpr (Or.inr hb_memR)))
             (hPlt l (MPair.mem_edges.mpr (Or.inl hl_memL))) hb_none
             (hPlt l (MPair.mem_edges.mpr (Or.inl hl_memL))) hne_lb
-            (SignForest.reachesRootTo_of_none (k := 1) (by omega) hl_none),
+            (SignForest.reachesRootTo_of_none (k := 1) (by wr_omega) hl_none),
           SignForest.extends_link hb_none,
           fun x hx => by
             have hne : x ≠ b := fun heq => hx (MPair.mem_edges.mpr (Or.inr (heq ▸ hb_memR)))
@@ -778,7 +778,7 @@ theorem trimStack_spec {D : DfsForest G} {h : ℕ} :
             by_contra hge; push Not at hge
             have : P.hasAtLeast D h = true := MPair.hasAtLeast_iff.mpr ⟨p₀, hp₀, hge⟩
             rw [hnot] at this; cases this
-          omega
+          wr_omega
       refine ⟨hF, SignForest.extends_refl F, fun _ _ => ⟨rfl, rfl⟩, hord, hne, hsort, hch, hnd,
         fun x => ⟨fun hx => ⟨hx, hall_lt x hx⟩, fun hx => hx.1⟩,
         fun Q hQ => ⟨Q, hQ, fun _ hx => hx, le_rfl⟩,
@@ -821,7 +821,7 @@ theorem trimStack_spec {D : DfsForest G} {h : ℕ} :
             constructor
             · rintro ⟨h1, h2⟩; exact ⟨Or.inr h1, h2⟩
             · rintro ⟨hP | hrest, hlt_x⟩
-              · have := hall_ge x hP; omega
+              · have := hall_ge x hP; wr_omega
               · exact ⟨hrest, hlt_x⟩
           · intro Q hQ
             obtain ⟨Q0, hQ0, hsub, hlen⟩ := hsub2 Q hQ
@@ -847,7 +847,7 @@ theorem trimStack_spec {D : DfsForest G} {h : ℕ} :
                 exact ⟨a, MPair.mem_edges.mpr (Or.inr (ha ▸ List.mem_cons_self ..))⟩
             obtain ⟨hp₀P, hp₀_lt⟩ := (hedgesP' p₀).mp hp₀'
             have hle := hordP Q hQ p₀ hp₀P x hxQ
-            omega
+            wr_omega
           refine ⟨hF1, hext1,
             fun x hx => hunc1 x fun hp => hx (mem_stackEdges.mpr ⟨P, List.mem_cons_self .., hp⟩),
             List.pairwise_cons.mpr ⟨fun Q hQ a ha b hb =>
@@ -1063,7 +1063,7 @@ theorem solveEdge_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
         StackInv D out [e] F' S' := by
   intro d
   induction d with
-  | zero => intro _ _ _ hd; omega
+  | zero => intro _ _ _ hd; wr_omega
   | succ d ih =>
     intro F e he hd hF hfresh
     simp only [solveEdge]
@@ -1113,7 +1113,7 @@ theorem solveEdge_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
           exact hfresh b (subEdges_mono_tree he'_lt htree he'_src hb))
         (fun F0 e' he' hF0 hfr0 => by
           obtain ⟨he'_lt, he'_src⟩ := (hout.mem_iff _ hv_lt e').mp he'
-          exact ih F0 e' he'_lt (by rw [he'_src, hh_succ]; omega) hF0 hfr0)
+          exact ih F0 e' he'_lt (by rw [he'_src, hh_succ]; wr_omega) hF0 hfr0)
       cases hmo : mergeOutList D (fun F' e' => solveEdge D out F' d e') F (out (D.edgeDst e)) with
       | none =>
         rw [hmo] at hm
@@ -1127,7 +1127,7 @@ theorem solveEdge_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
         have ht := trimStack_spec (D := D) (h := D.height (D.edgeSrc e))
           hinv1.forest hinv1.ordered hinv1.nonempty hinv1.sorted hinv1.chains hinv1.nodup
           (fun x hx => hinv1.edge_lt hG hx)
-        set res := trimStack D (D.height (D.edgeSrc e)) F1 S1
+        wr_set res := trimStack D (D.height (D.edgeSrc e)) F1 S1
         obtain ⟨hF2, hext2, hunc2, hord2, hne2, hsort2, hch2, hnd2, hmem2, hsubP2, hcomp2, hsound2⟩ := ht
         -- Exact characterization of `D.returnEdges e`: `b ∈ D.returnEdges e` iff
         -- `∃ e' ∈ out (D.edgeDst e), b ∈ D.returnEdges e' ∧ retH D b < D.height (D.edgeSrc e)`!
@@ -1180,37 +1180,37 @@ theorem solveEdge_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
             have hlt_hu : D.lowpt e < D.height (D.edgeSrc e) := by
               have h1 := ((hmem2 b).mp hb_in2).2
               have h2 := (D.mem_returnEdges_props hG hb_ret_e).2.2.2.1
-              unfold retH at h1; omega
+              unfold retH at h1; wr_omega
             obtain ⟨b₀, hb₀_ret, hb₀_h⟩ := D.exists_returnEdge_lowpt hlt_hu
             obtain ⟨⟨e_min, he_min, hb₀_emin⟩, _⟩ := (hret_iff b₀).mp hb₀_ret
             have hlp_emin_le : D.lowpt e_min ≤ D.lowpt e := by
               have := (D.mem_returnEdges_props hG hb₀_emin).2.2.2.1
-              omega
+              wr_omega
             have hlp_emin_min : ∀ e' ∈ out (D.edgeDst e), D.lowpt e_min ≤ D.lowpt e' := by
               intro e' he'
               by_cases hlt' : D.lowpt e' < D.height (D.edgeSrc e)
               · have hlt'_dst : D.lowpt e' < D.height (D.edgeSrc e') := by
-                  rw [((hout.mem_iff _ hv_lt e').mp he').2, hh_succ]; omega
+                  rw [((hout.mem_iff _ hv_lt e').mp he').2, hh_succ]; wr_omega
                 obtain ⟨b', hb'_ret, hb'_h⟩ := D.exists_returnEdge_lowpt hlt'_dst
                 have hb'_e : b' ∈ D.returnEdges e :=
-                  (hret_iff b').mpr ⟨⟨e', he', hb'_ret⟩, by unfold retH; omega⟩
+                  (hret_iff b').mpr ⟨⟨e', he', hb'_ret⟩, by unfold retH; wr_omega⟩
                 have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1
-                omega
-              · omega
+                wr_omega
+              · wr_omega
             have hP_len1 := hinv1.min_isolated e_min he_min hlp_emin_min P hP1
               ⟨b, hbP, le_trans hble (by
                 have := hlp_emin_min e_min he_min
                 -- Actually we need `D.lowpt e ≤ D.lowpt e_min` too:
                 have hge_e : D.lowpt e ≤ D.lowpt e_min := by
                   have hlt'_dst : D.lowpt e_min < D.height (D.edgeSrc e_min) := by
-                    rw [((hout.mem_iff _ hv_lt e_min).mp he_min).2, hh_succ]; omega
+                    rw [((hout.mem_iff _ hv_lt e_min).mp he_min).2, hh_succ]; wr_omega
                   obtain ⟨b', hb'_ret, hb'_h⟩ := D.exists_returnEdge_lowpt hlt'_dst
                   have hb'_e : b' ∈ D.returnEdges e :=
-                    (hret_iff b').mpr ⟨⟨e_min, he_min, hb'_ret⟩, by unfold retH; omega⟩
+                    (hret_iff b').mpr ⟨⟨e_min, he_min, hb'_ret⟩, by unfold retH; wr_omega⟩
                   have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1
-                  omega
-                omega)⟩
-            omega
+                  wr_omega
+                wr_omega)⟩
+            wr_omega
           · -- `min_unique`
             intro e0 he0 _ x hx y hy hxle hyle
             rw [List.mem_singleton.mp he0] at hxle hyle
@@ -1219,30 +1219,30 @@ theorem solveEdge_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
             have hlt_hu : D.lowpt e < D.height (D.edgeSrc e) := by
               have h1 := ((hmem2 x).mp hx).2
               have h2 := (D.mem_returnEdges_props hG hx_ret).2.2.2.1
-              unfold retH at h1; omega
+              unfold retH at h1; wr_omega
             obtain ⟨b₀, hb₀_ret, hb₀_h⟩ := D.exists_returnEdge_lowpt hlt_hu
             obtain ⟨⟨e_min, he_min, hb₀_emin⟩, _⟩ := (hret_iff b₀).mp hb₀_ret
             have hlp_emin_le : D.lowpt e_min ≤ D.lowpt e := by
-              have := (D.mem_returnEdges_props hG hb₀_emin).2.2.2.1; omega
+              have := (D.mem_returnEdges_props hG hb₀_emin).2.2.2.1; wr_omega
             have hlp_emin_min : ∀ e' ∈ out (D.edgeDst e), D.lowpt e_min ≤ D.lowpt e' := by
               intro e' he'
               by_cases hlt' : D.lowpt e' < D.height (D.edgeSrc e)
               · have hlt'_dst : D.lowpt e' < D.height (D.edgeSrc e') := by
-                  rw [((hout.mem_iff _ hv_lt e').mp he').2, hh_succ]; omega
+                  rw [((hout.mem_iff _ hv_lt e').mp he').2, hh_succ]; wr_omega
                 obtain ⟨b', hb'_ret, hb'_h⟩ := D.exists_returnEdge_lowpt hlt'_dst
                 have hb'_e : b' ∈ D.returnEdges e :=
-                  (hret_iff b').mpr ⟨⟨e', he', hb'_ret⟩, by unfold retH; omega⟩
-                have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1; omega
-              · omega
+                  (hret_iff b').mpr ⟨⟨e', he', hb'_ret⟩, by unfold retH; wr_omega⟩
+                have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1; wr_omega
+              · wr_omega
             have hge_e : D.lowpt e ≤ D.lowpt e_min := by
               have hlt'_dst : D.lowpt e_min < D.height (D.edgeSrc e_min) := by
-                rw [((hout.mem_iff _ hv_lt e_min).mp he_min).2, hh_succ]; omega
+                rw [((hout.mem_iff _ hv_lt e_min).mp he_min).2, hh_succ]; wr_omega
               obtain ⟨b', hb'_ret, hb'_h⟩ := D.exists_returnEdge_lowpt hlt'_dst
               have hb'_e : b' ∈ D.returnEdges e :=
-                (hret_iff b').mpr ⟨⟨e_min, he_min, hb'_ret⟩, by unfold retH; omega⟩
-              have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1; omega
+                (hret_iff b').mpr ⟨⟨e_min, he_min, hb'_ret⟩, by unfold retH; wr_omega⟩
+              have := (D.mem_returnEdges_props hG hb'_e).2.2.2.1; wr_omega
             exact hinv1.min_unique e_min he_min hlp_emin_min x ((hmem2 x).mp hx).1
-              y ((hmem2 y).mp hy).1 (by omega) (by omega)
+              y ((hmem2 y).mp hy).1 (by wr_omega) (by wr_omega)
           · -- `unif_below`
             intro side hresp e0 he0 _ w hw hanc
             rw [List.mem_singleton.mp he0] at hanc
@@ -1291,7 +1291,7 @@ theorem solveVertex_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List
         exact hfresh b hb_lt hb_back (Relation.ReflTransGen.head hstep hanc'))
     (fun F0 e' he' hF0 hfr0 => by
       obtain ⟨he'_lt, _⟩ := (hout.mem_iff r hr e').mp he'
-      exact solveEdge_spec hG hout (G.n + 1) F0 e' he'_lt (by omega) hF0 hfr0)
+      exact solveEdge_spec hG hout (G.n + 1) F0 e' he'_lt (by wr_omega) hF0 hfr0)
   simp only [solveVertex]
   cases hmo : mergeOutList D (fun F' e' => solveEdge D out F' (G.n + 1) e') F (out r) with
   | none =>
@@ -1303,7 +1303,7 @@ theorem solveVertex_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List
     have ht := trimStack_spec (D := D) (h := 0)
       hinv1.forest hinv1.ordered hinv1.nonempty hinv1.sorted hinv1.chains hinv1.nodup
       (fun x hx => hinv1.edge_lt hG hx)
-    set res := trimStack D 0 F1 S1
+    wr_set res := trimStack D 0 F1 S1
     obtain ⟨hF2, hext2, hunc2, _, hne2, _, _, _, hmem2, _, _, hsound2⟩ := ht
     have hS2_nil : res.2 = [] := by
       cases h2 : res.2 with
@@ -1317,7 +1317,7 @@ theorem solveVertex_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List
           · obtain ⟨a, _, ha⟩ := List.exists_cons_of_ne_nil hR
             exact ⟨a, MPair.mem_edges.mpr (Or.inr (ha ▸ List.mem_cons_self ..))⟩
         have hlt0 := ((hmem2 x).mp (mem_stackEdges.mpr ⟨P, hP, hx⟩)).2
-        omega
+        wr_omega
     refine ⟨hF2, SignForest.extends_trans hext1 hext2, ?_, ?_⟩
     · intro b hb_not
       have hnot_out : ∀ e' ∈ out r, ¬ subEdges D e' b := fun e' he' hb' => by
@@ -1388,11 +1388,11 @@ theorem solveAll_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
   | zero =>
     intro _
     simp only [List.range_zero, List.foldlM_nil]
-    exact ⟨ForestInv.empty G, fun _ _ _ _ => rfl, fun _ _ _ h => by omega⟩
+    exact ⟨ForestInv.empty G, fun _ _ _ _ => rfl, fun _ _ _ h => by wr_omega⟩
   | succ k ih =>
     intro hk
     rw [List.range_succ, List.foldlM_append]
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     cases hf : (List.range k).foldlM (fun F v =>
         match D.parentEdge v with
         | none => solveVertex D out F v
@@ -1408,7 +1408,7 @@ theorem solveAll_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
       cases hpe : D.parentEdge k with
       | some _ =>
         simp only [Option.bind_some]
-        refine ⟨hF0, fun b hb hbt hnot => hfresh0 b hb hbt fun r hr hroot => hnot r (by omega) hroot,
+        refine ⟨hF0, fun b hb hbt hnot => hfresh0 b hb hbt fun r hr hroot => hnot r (by wr_omega) hroot,
           fun side hresp r hr hroot w hw hanc => ?_⟩
         have hlt : r < k := by
           rcases Nat.lt_succ_iff_lt_or_eq.mp hr with h1 | rfl
@@ -1416,7 +1416,7 @@ theorem solveAll_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
           · rw [hpe] at hroot; cases hroot
         exact hsat0 side hresp r hlt hroot w hw hanc
       | none =>
-        have hk_lt : k < G.n := by omega
+        have hk_lt : k < G.n := by wr_omega
         have hfresh_k : ∀ b < G.m, D.isTree b = false → D.Anc k (D.edgeSrc b) → F0.ref b = none := by
           intro b hb hbt hanc_k
           refine hfresh0 b hb hbt fun r hr hroot hanc_r => ?_
@@ -1431,13 +1431,13 @@ theorem solveAll_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
                 | inl heq => rw [← heq]; exact Relation.ReflTransGen.refl
                 | inr h => obtain ⟨_, _, ⟨_, hpe', _⟩⟩ := h; rw [hpe] at hpe'; cases hpe')
           have hr_root : D.root r = r := by
-            obtain ⟨hr_lt', _, hanc_rr⟩ := D.root_spec hG (by omega : r < G.n)
-            exact D.anc_antisymm hG hr_lt' (by omega) hanc_rr
+            obtain ⟨hr_lt', _, hanc_rr⟩ := D.root_spec hG (by wr_omega : r < G.n)
+            exact D.anc_antisymm hG hr_lt' (by wr_omega) hanc_rr
               (by
                 cases Relation.ReflTransGen.cases_tail hanc_rr with
                 | inl heq => rw [← heq]; exact Relation.ReflTransGen.refl
                 | inr h => obtain ⟨_, _, ⟨_, hpe', _⟩⟩ := h; rw [hroot] at hpe'; cases hpe')
-          rw [hk_root] at hr1; rw [hr_root] at hr2; omega
+          rw [hk_root] at hr1; rw [hr_root] at hr2; wr_omega
         have hsv := solveVertex_spec hG hout hk_lt hpe hF0 hfresh_k
         cases hsv_eq : solveVertex D out F0 k with
         | none =>
@@ -1453,7 +1453,7 @@ theorem solveAll_spec (hG : G.IsSimple) {D : DfsForest G} {out : ℕ → List �
           refine ⟨hF1, fun b hb hbt hnot => ?_, fun side hresp r hr hroot w hw hanc => ?_⟩
           · have h1 := hunc1 b fun w _ hanc_k hsrc_eq =>
               hnot k (Nat.lt_succ_self k) hpe (hsrc_eq ▸ hanc_k)
-            exact h1.1.trans (hfresh0 b hb hbt fun r hr hroot => hnot r (by omega) hroot)
+            exact h1.1.trans (hfresh0 b hb hbt fun r hr hroot => hnot r (by wr_omega) hroot)
           · rcases Nat.lt_succ_iff_lt_or_eq.mp hr with hlt | rfl
             · exact hsat0 side (SignForest.respects_of_extends hext1 hresp) r hlt hroot w hw hanc
             · exact hsat1 side hresp w hw hanc

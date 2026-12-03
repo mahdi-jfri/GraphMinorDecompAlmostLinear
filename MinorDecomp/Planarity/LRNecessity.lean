@@ -147,15 +147,15 @@ private theorem rotDist_lt_iff_shift (hM : M.IsClosed)
     (hcb : c a = c b) (hcd : c a = c d)
     (hne_ab : a ≠ b) (hne_ad : a ≠ d) (hne_bd : b ≠ d) :
     rotDist M a b < rotDist M a d ↔ rotDist M d a < rotDist M d b := by
-  set L := Function.minimalPeriod (vrot M) a
+  wr_set L := Function.minimalPeriod (vrot M) a
   have hLa : 0 < L := DihedralPair.minimalPeriod_pos hM.t2_involutive hM.t1_involutive a
   have hLd : Function.minimalPeriod (vrot M) d = L :=
     DihedralPair.minimalPeriod_eq_of_eqvGen hM.t2_involutive hM.t1_involutive
       ((Map.sameVertex_iff_eqvGen.mp had).mono fun _ _ h => h.symm)
   obtain ⟨hb_eq, hb_lt, _⟩ := rotDist_spec hM hc hab hcb
   obtain ⟨hd_eq, hd_lt, _⟩ := rotDist_spec hM hc had hcd
-  set kb := rotDist M a b
-  set kd := rotDist M a d
+  wr_set kb := rotDist M a b
+  wr_set kd := rotDist M a d
   have hkb_pos : 0 < kb := Nat.pos_of_ne_zero fun h => hne_ab ((rotDist_eq_zero_iff hM hc hab hcb).mp h)
   have hkd_pos : 0 < kd := Nat.pos_of_ne_zero fun h => hne_ad ((rotDist_eq_zero_iff hM hc had hcd).mp h)
   have hkb_ne_kd : kb ≠ kd := rotDist_ne_of_ne hM hc hab had hcb hcd hne_bd
@@ -166,40 +166,40 @@ private theorem rotDist_lt_iff_shift (hM : M.IsClosed)
     obtain ⟨h1, h2, _⟩ := rotDist_spec hM hc had.symm hcd.symm
     rw [hLd] at h2
     exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by rw [hLd]; exact h2)
-      (by rw [hLd]; omega)).mp (h1.trans hstep.symm)
+      (by rw [hLd]; wr_omega)).mp (h1.trans hstep.symm)
   by_cases hlt : kb < kd
   · have hdb : rotDist M d b = L - kd + kb := by
       have hstep : (vrot M)^[L - kd + kb] d = b := by
-        rw [← hd_eq, ← Function.iterate_add_apply, show L - kd + kb + kd = kb + L by omega,
+        rw [← hd_eq, ← Function.iterate_add_apply, show L - kd + kb + kd = kb + L by wr_omega,
           Function.iterate_add_apply, Function.iterate_minimalPeriod, hb_eq]
       obtain ⟨h1, h2, _⟩ := rotDist_spec hM hc (had.symm.trans hab) (hcd.symm.trans hcb)
       rw [hLd] at h2
       exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by rw [hLd]; exact h2)
-        (by rw [hLd]; omega)).mp (h1.trans hstep.symm)
-    rw [hda, hdb]; omega
-  · have hgt : kd < kb := by omega
+        (by rw [hLd]; wr_omega)).mp (h1.trans hstep.symm)
+    rw [hda, hdb]; wr_omega
+  · have hgt : kd < kb := by wr_omega
     have hdb : rotDist M d b = kb - kd := by
       have hstep : (vrot M)^[kb - kd] d = b := by
         rw [← hd_eq, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hgt), hb_eq]
       obtain ⟨h1, h2, _⟩ := rotDist_spec hM hc (had.symm.trans hab) (hcd.symm.trans hcb)
       rw [hLd] at h2
       exact (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by rw [hLd]; exact h2)
-        (by rw [hLd]; omega)).mp (h1.trans hstep.symm)
-    rw [hda, hdb]; omega
+        (by rw [hLd]; wr_omega)).mp (h1.trans hstep.symm)
+    rw [hda, hdb]; wr_omega
 
 /-- Walking along `vrot` from `x` for `k ≥ 1` steps whose intermediate flags (`1 ≤ j < k`) lie off
 a cycle `C` stays on the same `SameFaceSide C`-class as `M.t2 x`. -/
 private theorem sameFaceSide_t2_vrot_iterate {C : List (Fin M.F)} {x : Fin M.F} :
     ∀ k : ℕ, 0 < k → (∀ j, 0 < j → j < k → ¬ M.OnCycle C ((vrot M)^[j] x)) →
       M.SameFaceSide C (M.t2 x) ((vrot M)^[k] x)
-  | 0, h0, _ => by omega
+  | 0, h0, _ => by wr_omega
   | 1, _, _ =>
     Relation.EqvGen.rel _ _ (Or.inl (Or.inr rfl))
   | k + 2, _, hoff => by
     have hprev : M.SameFaceSide C (M.t2 x) ((vrot M)^[k + 1] x) :=
-      sameFaceSide_t2_vrot_iterate (k + 1) (by omega) (fun j h1 h2 => hoff j h1 (by omega))
+      sameFaceSide_t2_vrot_iterate (k + 1) (by wr_omega) (fun j h1 h2 => hoff j h1 (by wr_omega))
     have ht2 : M.SameFaceSide C ((vrot M)^[k + 1] x) (M.t2 ((vrot M)^[k + 1] x)) :=
-      Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hoff (k + 1) (by omega) (by omega)⟩)
+      Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hoff (k + 1) (by wr_omega) (by wr_omega)⟩)
     have ht1 : M.SameFaceSide C (M.t2 ((vrot M)^[k + 1] x)) ((vrot M)^[k + 2] x) := by
       have hsucc : (vrot M)^[k + 2] x = M.t1 (M.t2 ((vrot M)^[k + 1] x)) :=
         Function.iterate_succ_apply' (vrot M) (k + 1) x
@@ -222,18 +222,18 @@ private theorem cycle_vertex_sides (hM : M.IsClosed)
     (∀ z : Fin M.F, M.SameVertex x z → c z = true → z ≠ x → z ≠ y →
       (rotDist M x z < rotDist M x y → M.SameFaceSide C (M.t2 x) z) ∧
       (rotDist M x y < rotDist M x z → M.SameFaceSide C x z)) := by
-  set L := Function.minimalPeriod (vrot M) x
+  wr_set L := Function.minimalPeriod (vrot M) x
   have hLpos : 0 < L := DihedralPair.minimalPeriod_pos hM.t2_involutive hM.t1_involutive x
   obtain ⟨hy_eq, hy_lt, hy_min⟩ := rotDist_spec hM hc hxy (hcx.trans hcy.symm)
-  set ky := rotDist M x y
+  wr_set ky := rotDist M x y
   have hky_pos : 0 < ky := Nat.pos_of_ne_zero fun h =>
     hne ((rotDist_eq_zero_iff hM hc hxy (hcx.trans hcy.symm)).mp h)
   have hoff_xy : ∀ j, 0 < j → j < ky → ¬ M.OnCycle C ((vrot M)^[j] x) := by
     intro j hj1 hj2 hon
     have hcz : c ((vrot M)^[j] x) = true := (c_vrot_iterate hc j x).trans hcx
     rcases honly _ (sameVertex_vrot_iterate M j x) hcz hon with heq | heq
-    · have h0 : j = 0 := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega) hLpos).mp heq
-      omega
+    · have h0 : j = 0 := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by wr_omega) hLpos).mp heq
+      wr_omega
     · exact hy_min j hj2 heq
   have hoff_yx : ∀ j, 0 < j → j < L - ky → ¬ M.OnCycle C ((vrot M)^[j] y) := by
     intro j hj1 hj2 hon
@@ -243,11 +243,11 @@ private theorem cycle_vertex_sides (hM : M.IsClosed)
     have hcz : c ((vrot M)^[j + ky] x) = true := (c_vrot_iterate hc (j + ky) x).trans hcx
     rcases honly _ (sameVertex_vrot_iterate M (j + ky) x) hcz hon with heq | heq
     · have h0 : j + ky = 0 :=
-        (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega) hLpos).mp heq
-      omega
+        (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by wr_omega) hLpos).mp heq
+      wr_omega
     · have h1 : j + ky = ky :=
-        (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by omega) hy_lt).mp (heq.trans hy_eq.symm)
-      omega
+        (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod (by wr_omega) hy_lt).mp (heq.trans hy_eq.symm)
+      wr_omega
   have hside_xy : M.SameFaceSide C (M.t2 x) y := by
     rw [← hy_eq]
     exact sameFaceSide_t2_vrot_iterate ky hky_pos hoff_xy
@@ -256,22 +256,22 @@ private theorem cycle_vertex_sides (hM : M.IsClosed)
       rw [← hy_eq, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hy_lt)]
       exact Function.iterate_minimalPeriod
     rw [← hstep]
-    exact sameFaceSide_t2_vrot_iterate (L - ky) (by omega) hoff_yx
+    exact sameFaceSide_t2_vrot_iterate (L - ky) (by wr_omega) hoff_yx
   refine ⟨hside_xy, fun z hxz hcz hzx hzy => ?_⟩
   obtain ⟨hz_eq, hz_lt, _⟩ := rotDist_spec hM hc hxz (hcx.trans hcz.symm)
-  set kz := rotDist M x z
+  wr_set kz := rotDist M x z
   have hkz_pos : 0 < kz := Nat.pos_of_ne_zero fun h =>
     hzx.symm ((rotDist_eq_zero_iff hM hc hxz (hcx.trans hcz.symm)).mp h)
   constructor
   · intro hlt
     rw [← hz_eq]
-    exact sameFaceSide_t2_vrot_iterate kz hkz_pos (fun j h1 h2 => hoff_xy j h1 (by omega))
+    exact sameFaceSide_t2_vrot_iterate kz hkz_pos (fun j h1 h2 => hoff_xy j h1 (by wr_omega))
   · intro hgt
     have hstep : (vrot M)^[kz - ky] y = z := by
       rw [← hy_eq, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hgt), hz_eq]
     have h1 : M.SameFaceSide C (M.t2 y) z := by
       rw [← hstep]
-      exact sameFaceSide_t2_vrot_iterate (kz - ky) (by omega) (fun j h1 h2 => hoff_yx j h1 (by omega))
+      exact sameFaceSide_t2_vrot_iterate (kz - ky) (by wr_omega) (fun j h1 h2 => hoff_yx j h1 (by wr_omega))
     exact Relation.EqvGen.trans _ (M.t2 y) _ hside_yx.symm h1
 
 /-- In an oriented simple cycle `C` (`2 ≤ C.length`, all flags having `c = true`), at each vertex
@@ -285,13 +285,13 @@ private theorem cycle_oriented_only (hM : M.IsClosed)
     let y := C[k.1]'k.2
     M.SameVertex x y ∧ c x = true ∧ c y = true ∧ x ≠ y ∧
     (∀ z : Fin M.F, M.SameVertex x z → c z = true → M.OnCycle C z → z = x ∨ z = y) := by
-  set prevIdx : Fin C.length := ⟨(k.1 + C.length - 1) % C.length, Nat.mod_lt _ (Fin.pos k)⟩
-  set x := M.t0 (M.t2 (C[(k.1 + C.length - 1) % C.length]'(Nat.mod_lt _ (Fin.pos k))))
-  set y := C[k.1]'k.2
+  wr_set prevIdx : Fin C.length := ⟨(k.1 + C.length - 1) % C.length, Nat.mod_lt _ (Fin.pos k)⟩
+  wr_set x := M.t0 (M.t2 (C[(k.1 + C.length - 1) % C.length]'(Nat.mod_lt _ (Fin.pos k))))
+  wr_set y := C[k.1]'k.2
   have hnext_prev : (prevIdx.1 + 1) % C.length = k.1 := by
     have : (prevIdx.1 + 1) % C.length = (k.1 + C.length) % C.length := by
       dsimp only [prevIdx]
-      rw [Nat.mod_add_mod, Nat.sub_add_cancel (by omega)]
+      rw [Nat.mod_add_mod, Nat.sub_add_cancel (by wr_omega)]
     rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt k.2]
   have hprev_sv : M.SameVertex (M.t0 C[prevIdx]) y := by
     have h := hC.2.2.2 prevIdx
@@ -310,9 +310,9 @@ private theorem cycle_oriented_only (hM : M.IsClosed)
     have h1 : (prevIdx.1 + 1) % C.length = (k.1 + 1) % C.length := by rw [heq]
     rw [hnext_prev] at h1
     by_cases hlt : k.1 + 1 < C.length
-    · rw [Nat.mod_eq_of_lt hlt] at h1; omega
-    · have : k.1 + 1 = C.length := by omega
-      rw [this, Nat.mod_self] at h1; omega
+    · rw [Nat.mod_eq_of_lt hlt] at h1; wr_omega
+    · have : k.1 + 1 = C.length := by wr_omega
+      rw [this, Nat.mod_self] at h1; wr_omega
   have hne : x ≠ y := by
     intro heq
     have hse1 : M.SameEdge C[prevIdx] x := (M.sameEdge_t2 _).trans (M.sameEdge_t0 _)
@@ -340,11 +340,11 @@ private theorem cycle_oriented_only (hM : M.IsClosed)
       apply Fin.ext; dsimp only [prevIdx]
       by_cases h1 : j + 1 < C.length
       · rw [Nat.mod_eq_of_lt h1] at hv
-        have : k.1 + C.length - 1 = j + C.length := by omega
+        have : k.1 + C.length - 1 = j + C.length := by wr_omega
         rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hj]
-      · have hjlast : j + 1 = C.length := by omega
+      · have hjlast : j + 1 = C.length := by wr_omega
         rw [hjlast, Nat.mod_self] at hv
-        have : k.1 + C.length - 1 = j := by omega
+        have : k.1 + C.length - 1 = j := by wr_omega
         rw [this, Nat.mod_eq_of_lt hj]
     left; dsimp only [x]; congr 3; exact congrArg Fin.val hj_eq
 
@@ -354,26 +354,26 @@ private theorem cycle_oriented_all_same (hM : M.IsClosed)
     (hc : ∀ x, c (M.t0 x) ≠ c x ∧ c (M.t1 x) ≠ c x ∧ c (M.t2 x) ≠ c x)
     {C : List (Fin M.F)} (hC : M.IsCycle C) (hC2 : 2 ≤ C.length) (hCc : ∀ f ∈ C, c f = true)
     (i : Fin C.length) :
-    M.SameFaceSide C (C[0]'(by omega)) (C[i.1]'i.2) := by
-  suffices ∀ m (hm : m < C.length), M.SameFaceSide C (C[0]'(by omega)) (C[m]'hm) from
+    M.SameFaceSide C (C[0]'(by wr_omega)) (C[i.1]'i.2) := by
+  suffices ∀ m (hm : m < C.length), M.SameFaceSide C (C[0]'(by wr_omega)) (C[m]'hm) from
     this i.1 i.2
   intro m
   induction m with
   | zero => intro _; exact Relation.EqvGen.refl _
   | succ m ihm =>
     intro hm
-    have hprev := ihm (by omega)
+    have hprev := ihm (by wr_omega)
     have honly := cycle_oriented_only hM hc hC hC2 hCc ⟨m + 1, hm⟩
     have hstep := (cycle_vertex_sides hM hc honly.1 honly.2.1 honly.2.2.1
       honly.2.2.2.1 honly.2.2.2.2).1
     have hidx : (m + 1 + C.length - 1) % C.length = m := by
-      have : m + 1 + C.length - 1 = m + C.length := by omega
-      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hget : C[(m + 1 + C.length - 1) % C.length]'(Nat.mod_lt _ (by omega)) = C[m]'(by omega) := by
+      have : m + 1 + C.length - 1 = m + C.length := by wr_omega
+      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    have hget : C[(m + 1 + C.length - 1) % C.length]'(Nat.mod_lt _ (by wr_omega)) = C[m]'(by wr_omega) := by
       congr 1
     dsimp only at hstep
     rw [hget, hM.t0_t2, hM.t2_t2] at hstep
-    have ht0 : M.SameFaceSide C (C[m]'(by omega)) (M.t0 (C[m]'(by omega))) :=
+    have ht0 : M.SameFaceSide C (C[m]'(by wr_omega)) (M.t0 (C[m]'(by wr_omega))) :=
       Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
     exact Relation.EqvGen.trans _ _ _ hprev (Relation.EqvGen.trans _ _ _ ht0 hstep)
 
@@ -404,14 +404,14 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
       (∀ i : Fin es.length, D.height (D.edgeSrc es[i]) = D.height a + i.1 ∧
         D.height (D.edgeDst es[i]) = D.height a + i.1 + 1) ∧
       (∀ (h0 : 0 < es.length), D.edgeSrc es[0] = a) ∧
-      (∀ (h0 : 0 < es.length), D.edgeDst (es[es.length - 1]'(by omega)) = w) ∧
-      (∀ i : ℕ, (hi : i + 1 < es.length) → D.edgeDst (es[i]'(by omega)) = D.edgeSrc es[i + 1]) := by
+      (∀ (h0 : 0 < es.length), D.edgeDst (es[es.length - 1]'(by wr_omega)) = w) ∧
+      (∀ i : ℕ, (hi : i + 1 < es.length) → D.edgeDst (es[i]'(by wr_omega)) = D.edgeSrc es[i + 1]) := by
   intro k
   induction k with
   | zero =>
     intro a w hw hanc hle
     have hh := (D.anc_lt_and_height hG hw hanc).2
-    have heq_h : D.height w = D.height a := by omega
+    have heq_h : D.height w = D.height a := by wr_omega
     have heq : a = w := by
       cases Relation.ReflTransGen.cases_tail hanc with
       | inl h => exact h.symm
@@ -422,7 +422,7 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
         have hz_lt : z < G.n := by
           have hs := D.parentEdge_spec w hw; rw [hpe] at hs; rw [← hsrc]; exact (D.edge_lt hG hs.1).1
         have h3 := (D.anc_lt_and_height hG hz_lt h1).2
-        omega
+        wr_omega
     simp [treePathEdges, heq]
   | succ k ih =>
     intro a w hw hanc hle
@@ -438,8 +438,8 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
           have := D.tree_height_succ hG he_lt htree_e
           rw [hdst_e, hsrc] at this; exact this
         have hha_le_z : D.height a ≤ D.height z := (D.anc_lt_and_height hG hz_lt hanc_z).2.1
-        set pref := treePathEdges D k a z
-        have hih := ih a z hz_lt hanc_z (by omega)
+        wr_set pref := treePathEdges D k a z
+        have hih := ih a z hz_lt hanc_z (by wr_omega)
         have hgoal_eq : treePathEdges D (k + 1) a w = pref ++ [e] := by
           simp [treePathEdges, hwa, hpe, hsrc, pref]
         suffices ∀ es : List ℕ, es = pref ++ [e] →
@@ -448,14 +448,14 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
             (∀ i : Fin es.length, D.height (D.edgeSrc es[i]) = D.height a + i.1 ∧
               D.height (D.edgeDst es[i]) = D.height a + i.1 + 1) ∧
             (∀ (h0 : 0 < es.length), D.edgeSrc es[0] = a) ∧
-            (∀ (h0 : 0 < es.length), D.edgeDst (es[es.length - 1]'(by omega)) = w) ∧
-            (∀ i : ℕ, (hi : i + 1 < es.length) → D.edgeDst (es[i]'(by omega)) = D.edgeSrc es[i + 1]) by
+            (∀ (h0 : 0 < es.length), D.edgeDst (es[es.length - 1]'(by wr_omega)) = w) ∧
+            (∀ i : ℕ, (hi : i + 1 < es.length) → D.edgeDst (es[i]'(by wr_omega)) = D.edgeSrc es[i + 1]) by
           exact this _ hgoal_eq
         rintro _ rfl
         obtain ⟨hlen, hmem, hhts, hfirst, hlast, hchain⟩ := hih
         have hlen_pref : pref.length = D.height z - D.height a := hlen
         have hstep_zw : IsParent D.parentEdge D.edgeSrc z w := ⟨e, hpe, hsrc⟩
-        refine ⟨by rw [List.length_append, List.length_singleton, hlen_pref]; omega, ?_, ?_, ?_, ?_, ?_⟩
+        refine ⟨by rw [List.length_append, List.length_singleton, hlen_pref]; wr_omega, ?_, ?_, ?_, ?_, ?_⟩
         · intro e' he'
           rw [List.mem_append, List.mem_singleton] at he'
           rcases he' with h1 | rfl
@@ -464,15 +464,15 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
           · exact ⟨he_lt, htree_e, hsrc ▸ hanc_z, hdst_e ▸ Relation.ReflTransGen.refl⟩
         · intro i
           have hlen_app : (pref ++ [e]).length = pref.length + 1 := by simp
-          rcases Nat.lt_succ_iff_lt_or_eq.mp (by have := i.2; omega : i.1 < pref.length + 1) with hlt | heqi
+          rcases Nat.lt_succ_iff_lt_or_eq.mp (by have := i.2; wr_omega : i.1 < pref.length + 1) with hlt | heqi
           · have hget : (pref ++ [e])[i] = pref[i.1]'hlt := List.getElem_append_left hlt
             rw [hget]
             exact hhts ⟨i.1, hlt⟩
           · have hget : (pref ++ [e])[i] = e := by
               change (pref ++ [e])[i.1]'i.2 = e
-              rw [List.getElem_append_right (by omega)]; simp [heqi]
+              rw [List.getElem_append_right (by wr_omega)]; simp [heqi]
             rw [hget, hsrc, hdst_e]
-            omega
+            wr_omega
         · intro h0
           by_cases hplen : pref.length = 0
           · have hpref_nil : pref = [] := List.eq_nil_of_length_eq_zero hplen
@@ -486,7 +486,7 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
                 have hz'_lt : z' < G.n := by
                   have hs' := D.parentEdge_spec z hz_lt; rw [hpe'] at hs'; rw [← hsrc']; exact (D.edge_lt hG hs'.1).1
                 have h3' := (D.anc_lt_and_height hG hz'_lt h1').2
-                omega
+                wr_omega
             simp only [hpref_nil, List.nil_append, List.getElem_cons_zero]
             exact hsrc.trans hza.symm
           · have hp0 : 0 < pref.length := Nat.pos_of_ne_zero hplen
@@ -494,19 +494,19 @@ private theorem treePathEdges_spec (hG : G.IsSimple) (D : DfsForest G) :
             exact hfirst hp0
         · intro h0
           have hlen_app : (pref ++ [e]).length = pref.length + 1 := by simp
-          rw [List.getElem_append_right (by omega)]
+          rw [List.getElem_append_right (by wr_omega)]
           simp [hdst_e]
         · intro i hi
           have hlen_app : (pref ++ [e]).length = pref.length + 1 := by simp
           by_cases hil : i + 1 < pref.length
-          · rw [List.getElem_append_left (by omega : i < pref.length), List.getElem_append_left hil]
+          · rw [List.getElem_append_left (by wr_omega : i < pref.length), List.getElem_append_left hil]
             exact hchain i hil
-          · have hieq : i = pref.length - 1 := by omega
-            have hp0 : 0 < pref.length := by omega
-            have hgi : (pref ++ [e])[i]'(by omega) = pref[pref.length - 1]'(by omega) := by
-              rw [List.getElem_append_left (by omega : i < pref.length)]; congr 1
+          · have hieq : i = pref.length - 1 := by wr_omega
+            have hp0 : 0 < pref.length := by wr_omega
+            have hgi : (pref ++ [e])[i]'(by wr_omega) = pref[pref.length - 1]'(by wr_omega) := by
+              rw [List.getElem_append_left (by wr_omega : i < pref.length)]; congr 1
             have hgi1 : (pref ++ [e])[i + 1]'hi = e := by
-              rw [List.getElem_append_right (by omega)]; simp [hieq, Nat.sub_add_cancel hp0]
+              rw [List.getElem_append_right (by wr_omega)]; simp [hieq, Nat.sub_add_cancel hp0]
             rw [hgi, hgi1, hlast hp0, hsrc]
 
 /-- Given a sphere embedding of `G` in `M` with orientable 2-coloring `c`, canonicalize each edge
@@ -614,7 +614,7 @@ private theorem walk_tree_up_avoiding (hG : G.IsSimple) (D : DfsForest G)
         have hz_lt : z < G.n := by
           have hs := D.parentEdge_spec w hw; rw [hpe] at hs; rw [← hsrc']; exact (D.edge_lt hG hs.1).1
         have h3 := (D.anc_lt_and_height hG hz_lt h1).2
-        omega
+        wr_omega
     subst heq
     exact ⟨SimpleGraph.Walk.nil, fun x hx f hf => by
       simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hx
@@ -639,7 +639,7 @@ private theorem walk_tree_up_avoiding (hG : G.IsSimple) (D : DfsForest G)
           have h := graph_adj_of_edge hG D hM hφ_inj hsrc hdst ⟨e, he_lt⟩
           rw [hsrc', hdst_e] at h
           exact h.symm
-        obtain ⟨p, hp⟩ := ih a z hz_lt hanc_z (by omega)
+        obtain ⟨p, hp⟩ := ih a z hz_lt hanc_z (by wr_omega)
           (fun x h1 h2 => hav x h1 (Relation.ReflTransGen.tail h2 hstep_zw))
         refine ⟨SimpleGraph.Walk.cons hadj p, fun x hx f hf => ?_⟩
         rcases List.mem_cons.mp hx with rfl | hx'
@@ -661,7 +661,7 @@ private theorem anc_eq_of_common_desc_height_eq (hG : G.IsSimple) (D : DfsForest
       obtain ⟨e', hpe', hsrc'⟩ := hst
       have hz_lt : z < G.n := by
         have hs := D.parentEdge_spec y hy_lt; rw [hpe'] at hs; rw [← hsrc']; exact (D.edge_lt hG hs.1).1
-      have h3 := (D.anc_lt_and_height hG hz_lt h1).2; omega
+      have h3 := (D.anc_lt_and_height hG hz_lt h1).2; wr_omega
   · cases Relation.ReflTransGen.cases_tail h with
     | inl heq => exact heq
     | inr h' =>
@@ -670,7 +670,7 @@ private theorem anc_eq_of_common_desc_height_eq (hG : G.IsSimple) (D : DfsForest
       obtain ⟨e', hpe', hsrc'⟩ := hst
       have hz_lt : z < G.n := by
         have hs := D.parentEdge_spec x hx_lt; rw [hpe'] at hs; rw [← hsrc']; exact (D.edge_lt hG hs.1).1
-      have h3 := (D.anc_lt_and_height hG hz_lt h1).2; omega
+      have h3 := (D.anc_lt_and_height hG hz_lt h1).2; wr_omega
 
 set_option maxHeartbeats 400000 in
 /-- **Forward direction of the Left-Right Criterion**: every simple graph that embeds in the sphere
@@ -748,15 +748,15 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
     have hret_lt : D.height (D.edgeDst b₁) < D.height u := hsrc₁ ▸ hb₁_ht
     have ha₁_lt : D.edgeDst b₁ < G.n := (D.edge_lt hG hb₁_lt).2.1
     have hw₁_lt : D.edgeSrc b₁ < G.n := (D.edge_lt hG hb₁_lt).1
-    have ha₁_pos : 0 < D.height (D.edgeDst b₁) := by omega
-    have hu_pos : 0 < D.height u := by omega
+    have ha₁_pos : 0 < D.height (D.edgeDst b₁) := by wr_omega
+    have hu_pos : 0 < D.height u := by wr_omega
     have hpe_a₁ : D.parentEdge (D.edgeDst b₁) ≠ none := fun h => by
-      have hs := D.parentEdge_spec _ ha₁_lt; rw [h] at hs; omega
+      have hs := D.parentEdge_spec _ ha₁_lt; rw [h] at hs; wr_omega
     have hpe_u : D.parentEdge u ≠ none := fun h => by
-      have hs := D.parentEdge_spec u hu; rw [h] at hs; omega
+      have hs := D.parentEdge_spec u hu; rw [h] at hs; wr_omega
     refine ⟨hpe_u, ?_⟩
-    set a₁ := D.edgeDst b₁
-    set w₁ := D.edgeSrc b₁
+    wr_set a₁ := D.edgeDst b₁
+    wr_set w₁ := D.edgeSrc b₁
     -- `a₁` is a strict ancestor of `u` (and of `w₁`).
     have hanc_a₁w₁ : D.Anc a₁ w₁ := D.back_anc b₁ hb₁_lt hb₁_back
     have hanc_uw₁ : D.Anc u w₁ := by
@@ -772,26 +772,26 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
     have hanc_a₁u : D.Anc a₁ u := by
       rcases D.anc_total_of_common_desc hG hw₁_lt hanc_a₁w₁ hanc_uw₁ with h | h
       · exact h
-      · have := (D.anc_lt_and_height hG ha₁_lt h).2; omega
+      · have := (D.anc_lt_and_height hG ha₁_lt h).2; wr_omega
     -- Tree path `es` from `a₁` to `w₁` (`es.length = height w₁ - height a₁ ≥ 1`).
     have hhw₁_lt : D.height w₁ < G.n := D.height_lt_n hG hw₁_lt
-    have htp := treePathEdges_spec hG D G.n a₁ w₁ hw₁_lt hanc_a₁w₁ (by omega)
-    set es := treePathEdges D G.n a₁ w₁
+    have htp := treePathEdges_spec hG D G.n a₁ w₁ hw₁_lt hanc_a₁w₁ (by wr_omega)
+    wr_set es := treePathEdges D G.n a₁ w₁
     obtain ⟨hes_len, hes_mem, hes_hts, hes_first, hes_last, hes_chain⟩ := htp
     have hhw₁_ge : D.height u ≤ D.height w₁ := (D.anc_lt_and_height hG hw₁_lt hanc_uw₁).2.1
     have h0_es : 0 < es.length := by
-      change 0 < (treePathEdges D G.n a₁ w₁).length; rw [hes_len]; omega
+      change 0 < (treePathEdges D G.n a₁ w₁).length; rw [hes_len]; wr_omega
     have hea_lt : es[0]'h0_es < G.m := (hes_mem _ (List.getElem_mem h0_es)).1
-    set e_a : Fin G.m := ⟨es[0]'h0_es, hea_lt⟩
+    wr_set e_a : Fin G.m := ⟨es[0]'h0_es, hea_lt⟩
     -- Build the fundamental simple cycle `C₁ = (es.map dartOut) ++ [dartOut b₁]`.
     let esFin : List (Fin G.m) := es.attach.map fun ⟨e, he⟩ => ⟨e, (hes_mem e he).1⟩
     let C₁ : List (Fin M.F) := esFin.map dartOut ++ [dartOut ⟨b₁, hb₁_lt⟩]
     have hC₁_len : C₁.length = es.length + 1 := by simp [C₁, esFin]
     have hC₁_get_es : ∀ (i : ℕ) (hi : i < es.length),
-        C₁[i]'(by omega) = dartOut ⟨es[i]'hi, (hes_mem _ (List.getElem_mem hi)).1⟩ := by
+        C₁[i]'(by wr_omega) = dartOut ⟨es[i]'hi, (hes_mem _ (List.getElem_mem hi)).1⟩ := by
       intro i hi
       simp [C₁, esFin, hi]
-    have hC₁_get_last : C₁[es.length]'(by omega) = dartOut ⟨b₁, hb₁_lt⟩ := by
+    have hC₁_get_last : C₁[es.length]'(by wr_omega) = dartOut ⟨b₁, hb₁_lt⟩ := by
       simp [C₁, esFin]
     -- Vertex and edge distinctness of `C₁`: `C₁` is a simple cycle of `M`!
     have hC₁_vert : ∀ (i : Fin C₁.length),
@@ -799,13 +799,13 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       intro i
       by_cases hi : i.1 < es.length
       · simp only [hi, ↓reduceDIte]
-        rw [show C₁[i] = C₁[i.1]'(by omega) from rfl, hC₁_get_es i.1 hi]
+        rw [show C₁[i] = C₁[i.1]'(by wr_omega) from rfl, hC₁_get_es i.1 hi]
         exact hdart_src _
-      · have hieq : i.1 = es.length := by omega
+      · have hieq : i.1 = es.length := by wr_omega
         simp only [hi, ↓reduceDIte]
         have hget : C₁[i] = dartOut ⟨b₁, hb₁_lt⟩ := by
-          have : C₁[i] = C₁[es.length]'(by omega) := by
-            change C₁[i.1]'i.2 = C₁[es.length]'(by omega); congr 1
+          have : C₁[i] = C₁[es.length]'(by wr_omega) := by
+            change C₁[i.1]'i.2 = C₁[es.length]'(by wr_omega); congr 1
           rw [this, hC₁_get_last]
         rw [hget]; exact hdart_src ⟨b₁, hb₁_lt⟩
     have hC₁_ht : ∀ (i : Fin C₁.length),
@@ -815,23 +815,23 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       by_cases hi : i.1 < es.length
       · simp only [hi, ↓reduceDIte]
         exact ⟨(hes_hts ⟨i.1, hi⟩).1, (D.edge_lt hG (hes_mem _ (List.getElem_mem hi)).1).1⟩
-      · have hieq : i.1 = es.length := by omega
+      · have hieq : i.1 = es.length := by wr_omega
         simp only [hi, ↓reduceDIte]
         have hlen_w : es.length = D.height w₁ - D.height a₁ := hes_len
         have hle_aw : D.height a₁ ≤ D.height w₁ := (D.anc_lt_and_height hG hw₁_lt hanc_a₁w₁).2.1
         exact ⟨by rw [hieq, hlen_w, Nat.add_sub_of_le hle_aw], hw₁_lt⟩
     have hC₁_cycle : M.IsCycle C₁ := by
-      refine ⟨by omega, ?_, ?_, ?_⟩
+      refine ⟨by wr_omega, ?_, ?_, ?_⟩
       · intro i j hij hsv
         have hv1 := (hC₁_vert i).symm.trans (hsv.trans (hC₁_vert j))
         have heq_v := hφ_inj _ (hC₁_ht i).2 _ (hC₁_ht j).2 hv1
         have hh1 := (hC₁_ht i).1
         have hh2 := (hC₁_ht j).1
         rw [heq_v] at hh1
-        exact hij (Fin.ext (by omega))
+        exact hij (Fin.ext (by wr_omega))
       · intro i j hij hse
         by_cases hi : i.1 < es.length <;> by_cases hj : j.1 < es.length
-        · rw [show C₁[i] = C₁[i.1]'(by omega) from rfl, show C₁[j] = C₁[j.1]'(by omega) from rfl,
+        · rw [show C₁[i] = C₁[i.1]'(by wr_omega) from rfl, show C₁[j] = C₁[j.1]'(by wr_omega) from rfl,
             hC₁_get_es i.1 hi, hC₁_get_es j.1 hj] at hse
           have heq_e := congrArg Fin.val (hdart_inj _ _ hse)
           dsimp only at heq_e
@@ -840,60 +840,60 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           change D.height (D.edgeSrc (es[i.1]'hi)) = D.height a₁ + i.1 at h1
           change D.height (D.edgeSrc (es[j.1]'hj)) = D.height a₁ + j.1 at h2
           rw [heq_e] at h1
-          exact hij (Fin.ext (by omega))
-        · have hjeq : j.1 = es.length := by omega
+          exact hij (Fin.ext (by wr_omega))
+        · have hjeq : j.1 = es.length := by wr_omega
           have hgj : C₁[j] = dartOut ⟨b₁, hb₁_lt⟩ := by
-            have : C₁[j] = C₁[es.length]'(by omega) := by
-              change C₁[j.1]'j.2 = C₁[es.length]'(by omega); congr 1
+            have : C₁[j] = C₁[es.length]'(by wr_omega) := by
+              change C₁[j.1]'j.2 = C₁[es.length]'(by wr_omega); congr 1
             rw [this, hC₁_get_last]
-          rw [show C₁[i] = C₁[i.1]'(by omega) from rfl, hC₁_get_es i.1 hi, hgj] at hse
+          rw [show C₁[i] = C₁[i.1]'(by wr_omega) from rfl, hC₁_get_es i.1 hi, hgj] at hse
           have heq_e := congrArg Fin.val (hdart_inj _ _ hse)
           dsimp only at heq_e
           have ht := (hes_mem _ (List.getElem_mem hi)).2.1
           rw [heq_e, hb₁_back] at ht; cases ht
-        · have hieq : i.1 = es.length := by omega
+        · have hieq : i.1 = es.length := by wr_omega
           have hgi : C₁[i] = dartOut ⟨b₁, hb₁_lt⟩ := by
-            have : C₁[i] = C₁[es.length]'(by omega) := by
-              change C₁[i.1]'i.2 = C₁[es.length]'(by omega); congr 1
+            have : C₁[i] = C₁[es.length]'(by wr_omega) := by
+              change C₁[i.1]'i.2 = C₁[es.length]'(by wr_omega); congr 1
             rw [this, hC₁_get_last]
-          rw [hgi, show C₁[j] = C₁[j.1]'(by omega) from rfl, hC₁_get_es j.1 hj] at hse
+          rw [hgi, show C₁[j] = C₁[j.1]'(by wr_omega) from rfl, hC₁_get_es j.1 hj] at hse
           have heq_e := congrArg Fin.val (hdart_inj _ _ hse)
           dsimp only at heq_e
           have ht := (hes_mem _ (List.getElem_mem hj)).2.1
           rw [← heq_e, hb₁_back] at ht; cases ht
-        · exact hij (Fin.ext (by omega))
+        · exact hij (Fin.ext (by wr_omega))
       · intro i
         by_cases hi : i.1 + 1 < es.length
-        · have hi0 : i.1 < es.length := by omega
-          have hmod : (i.1 + 1) % C₁.length = i.1 + 1 := Nat.mod_eq_of_lt (by omega)
-          have hget_next : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[i.1 + 1]'(by omega) := by
+        · have hi0 : i.1 < es.length := by wr_omega
+          have hmod : (i.1 + 1) % C₁.length = i.1 + 1 := Nat.mod_eq_of_lt (by wr_omega)
+          have hget_next : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[i.1 + 1]'(by wr_omega) := by
             congr 1
-          rw [show C₁[i] = C₁[i.1]'(by omega) from rfl, hC₁_get_es i.1 hi0, hget_next, hC₁_get_es (i.1 + 1) hi]
+          rw [show C₁[i] = C₁[i.1]'(by wr_omega) from rfl, hC₁_get_es i.1 hi0, hget_next, hC₁_get_es (i.1 + 1) hi]
           have hch : D.edgeDst (es[i.1]'hi0) = D.edgeSrc (es[i.1 + 1]'hi) := hes_chain i.1 hi
           have h1 := hdart_dst ⟨es[i.1]'hi0, (hes_mem _ (List.getElem_mem hi0)).1⟩
           have h2 := hdart_src ⟨es[i.1 + 1]'hi, (hes_mem _ (List.getElem_mem hi)).1⟩
           dsimp only at h1 h2
           exact h1.trans ((congrArg (fun v => Quot.mk M.vStep (φ v)) hch).trans h2.symm)
         · by_cases hi_last : i.1 + 1 = es.length
-          · have hi0 : i.1 < es.length := by omega
+          · have hi0 : i.1 < es.length := by wr_omega
             have hmod : (i.1 + 1) % C₁.length = es.length := by
-              rw [hi_last]; exact Nat.mod_eq_of_lt (by omega)
-            have hget_next : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[es.length]'(by omega) := by
+              rw [hi_last]; exact Nat.mod_eq_of_lt (by wr_omega)
+            have hget_next : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[es.length]'(by wr_omega) := by
               congr 1
-            rw [show C₁[i] = C₁[i.1]'(by omega) from rfl, hC₁_get_es i.1 hi0, hget_next, hC₁_get_last]
+            rw [show C₁[i] = C₁[i.1]'(by wr_omega) from rfl, hC₁_get_es i.1 hi0, hget_next, hC₁_get_last]
             have hdst_w : D.edgeDst (es[i.1]'hi0) = w₁ := by
-              have : es[i.1]'hi0 = es[es.length - 1]'(by omega) := by congr 1; omega
+              have : es[i.1]'hi0 = es[es.length - 1]'(by wr_omega) := by congr 1; wr_omega
               rw [this]; exact hes_last h0_es
             exact (hdart_dst _).trans (by rw [hdst_w]; exact (hdart_src ⟨b₁, hb₁_lt⟩).symm)
-          · have hieq : i.1 = es.length := by omega
+          · have hieq : i.1 = es.length := by wr_omega
             have hmod : (i.1 + 1) % C₁.length = 0 := by
               rw [hieq, ← hC₁_len, Nat.mod_self]
             have hget_i : C₁[i] = dartOut ⟨b₁, hb₁_lt⟩ := by
-              have : C₁[i] = C₁[es.length]'(by omega) := by
-                change C₁[i.1]'i.2 = C₁[es.length]'(by omega); congr 1
+              have : C₁[i] = C₁[es.length]'(by wr_omega) := by
+                change C₁[i.1]'i.2 = C₁[es.length]'(by wr_omega); congr 1
               rw [this, hC₁_get_last]
             have hget_next : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = dartOut e_a := by
-              have : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[0]'(by omega) := by congr 1
+              have : C₁[(i.1 + 1) % C₁.length]'(Nat.mod_lt _ (Fin.pos i)) = C₁[0]'(by wr_omega) := by congr 1
               rw [this, hC₁_get_es 0 h0_es]
             rw [hget_i, hget_next]
             have h1 : M.SameVertex (M.t0 (dartOut ⟨b₁, hb₁_lt⟩)) (φ a₁) := hdart_dst ⟨b₁, hb₁_lt⟩
@@ -907,20 +907,20 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       rcases List.mem_iff_getElem.mp hf with ⟨i, hi, rfl⟩
       by_cases h : i < es.length
       · rw [hC₁_get_es i h]; exact hdart_c _
-      · have hieq : i = es.length := by omega
+      · have hieq : i = es.length := by wr_omega
         subst hieq; rw [hC₁_get_last]; exact hdart_c _
-    have hC₁_len2 : 2 ≤ C₁.length := by omega
+    have hC₁_len2 : 2 ≤ C₁.length := by wr_omega
     have hC₁_only := cycle_oriented_only hM hc hC₁_cycle hC₁_len2 hC₁_c
     have hC₁_all_same := cycle_oriented_all_same hM hc hC₁_cycle hC₁_len2 hC₁_c
     -- Apply `cycle_two_sides`!
     obtain ⟨_, hC₁_sep, _⟩ := M.cycle_two_sides hM hχ hC₁_cycle
     have hside_ne : ¬ M.SameFaceSide C₁ (dartOut e_a) (M.t2 (dartOut e_a)) := by
-      have h0 : C₁[0]'(by omega) = dartOut e_a := hC₁_get_es 0 h0_es
-      rw [← h0]; exact hC₁_sep (C₁[0]'(by omega)) (List.getElem_mem (by omega))
+      have h0 : C₁[0]'(by wr_omega) = dartOut e_a := hC₁_get_es 0 h0_es
+      rw [← h0]; exact hC₁_sep (C₁[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))
     -- Identify the index `ku` of vertex `u` on `C₁`: `ku = height u - height a₁` (`0 < ku < C₁.length`).
-    set ku : ℕ := D.height u - D.height a₁
-    have hku_pos : 0 < ku := by omega
-    have hku_lt : ku < C₁.length := by rw [hC₁_len, hes_len]; dsimp only [ku]; omega
+    wr_set ku : ℕ := D.height u - D.height a₁
+    have hku_pos : 0 < ku := by wr_omega
+    have hku_lt : ku < C₁.length := by rw [hC₁_len, hes_len]; dsimp only [ku]; wr_omega
     -- At `a₁` (index `0` on `C₁`): `prevIdx = es.length` (`dartOut b₁`), so `x_a = dartIn b₁`, `y_a = dartOut e_a`.
     have hpa_props := hpFlag_props a₁ ha₁_lt hpe_a₁
     obtain ⟨ep_a, hpe_a_eq, hpa_eq, htree_pa, hdst_pa, hpa_c, hpa_sv⟩ := hpa_props
@@ -942,15 +942,15 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       rw [hdst_pa] at hht_pa
       have hht_ea := D.tree_height_succ hG e_a.2 (hes_mem _ (List.getElem_mem h0_es)).2.1
       rw [hsrc_ea, ← heq_e, hdst_pa] at hht_ea
-      omega
+      wr_omega
     have hprev0 : (0 + C₁.length - 1) % C₁.length = es.length := by
-      have : 0 + C₁.length - 1 = es.length := by omega
-      rw [this, Nat.mod_eq_of_lt (by omega)]
-    have h0_only := hC₁_only ⟨0, by omega⟩
-    have h0_get_prev : C₁[(0 + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by omega)) = dartOut ⟨b₁, hb₁_lt⟩ := by
-      have : C₁[(0 + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by omega)) = C₁[es.length]'(by omega) := by congr 1
+      have : 0 + C₁.length - 1 = es.length := by wr_omega
+      rw [this, Nat.mod_eq_of_lt (by wr_omega)]
+    have h0_only := hC₁_only ⟨0, by wr_omega⟩
+    have h0_get_prev : C₁[(0 + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by wr_omega)) = dartOut ⟨b₁, hb₁_lt⟩ := by
+      have : C₁[(0 + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by wr_omega)) = C₁[es.length]'(by wr_omega) := by congr 1
       rw [this, hC₁_get_last]
-    have h0_get_0 : C₁[0]'(by omega) = dartOut e_a := hC₁_get_es 0 h0_es
+    have h0_get_0 : C₁[0]'(by wr_omega) = dartOut e_a := hC₁_get_es 0 h0_es
     have ha_sides := (cycle_vertex_sides hM hc h0_only.1 h0_only.2.1 h0_only.2.2.1
       h0_only.2.2.2.1 h0_only.2.2.2.2).2 (pFlag a₁ ha₁_lt hpe_a₁)
       (by
@@ -988,17 +988,17 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have h2 : M.SameFaceSide C₁ (M.t2 (dartOut ⟨b₁, hb₁_lt⟩)) (dartIn ⟨b₁, hb₁_lt⟩) :=
         Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
       have h3 : M.SameFaceSide C₁ (dartOut e_a) (dartOut ⟨b₁, hb₁_lt⟩) := by
-        have := hC₁_all_same ⟨es.length, by omega⟩
+        have := hC₁_all_same ⟨es.length, by wr_omega⟩
         rwa [h0_get_0, hC₁_get_last] at this
       have h4 : M.SameFaceSide C₁ (M.t2 (dartOut e_a)) (M.t2 (dartOut ⟨b₁, hb₁_lt⟩)) := by
         -- Both `M.t2 (dartOut e_a)` and `M.t2 (dartOut b₁)` are NOT on the `dartOut e_a` side!
-        rcases (M.cycle_two_sides hM hχ hC₁_cycle).2.2 (C₁[0]'(by omega)) (List.getElem_mem (by omega))
+        rcases (M.cycle_two_sides hM hχ hC₁_cycle).2.2 (C₁[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))
             (M.t2 (dartOut ⟨b₁, hb₁_lt⟩)) with hL | hR
         · exfalso
           rw [h0_get_0] at hL
           have hbad : M.SameFaceSide C₁ (dartOut ⟨b₁, hb₁_lt⟩) (M.t2 (dartOut ⟨b₁, hb₁_lt⟩)) :=
             Relation.EqvGen.trans _ _ _ h3.symm hL.symm
-          exact hC₁_sep (C₁[es.length]'(by omega)) (List.getElem_mem (by omega))
+          exact hC₁_sep (C₁[es.length]'(by wr_omega)) (List.getElem_mem (by wr_omega))
             (by rw [hC₁_get_last]; exact hbad)
         · rw [h0_get_0] at hR; exact hR.symm
       exact Relation.EqvGen.trans _ _ _ h4 (Relation.EqvGen.trans _ _ _ h2 h1)
@@ -1013,7 +1013,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
         (hpa_c.trans (hdart_c _).symm)
         (by dsimp only [dartIn]; rw [← h0_get_prev, ← h0_get_0]; exact h0_only.2.2.2.1)
       have hgt : rotDist M (pFlag a₁ ha₁_lt hpe_a₁) (dartOut e_a) <
-          rotDist M (pFlag a₁ ha₁_lt hpe_a₁) (dartIn ⟨b₁, hb₁_lt⟩) := by omega
+          rotDist M (pFlag a₁ ha₁_lt hpe_a₁) (dartIn ⟨b₁, hb₁_lt⟩) := by wr_omega
       have hlt_x : rotDist M (dartIn ⟨b₁, hb₁_lt⟩) (pFlag a₁ ha₁_lt hpe_a₁) <
           rotDist M (dartIn ⟨b₁, hb₁_lt⟩) (dartOut e_a) := by
         have hne_x := rotDist_ne_of_ne hM hc
@@ -1024,7 +1024,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           hpa_ne_ya
         have hnot_gt : ¬ (rotDist M (dartIn ⟨b₁, hb₁_lt⟩) (dartOut e_a) <
             rotDist M (dartIn ⟨b₁, hb₁_lt⟩) (pFlag a₁ ha₁_lt hpe_a₁)) := fun h => hnot (hshift_a.mpr h)
-        omega
+        wr_omega
       have h1 : M.SameFaceSide C₁ (M.t2 (dartIn ⟨b₁, hb₁_lt⟩)) (pFlag a₁ ha₁_lt hpe_a₁) := by
         have := ha_sides.1 (by dsimp only; rw [h0_get_prev, h0_get_0]; exact hlt_x)
         dsimp only at this; rwa [h0_get_prev] at this
@@ -1034,14 +1034,14 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have h2 : M.SameFaceSide C₁ (dartOut ⟨b₁, hb₁_lt⟩) (M.t0 (dartOut ⟨b₁, hb₁_lt⟩)) :=
         Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
       have h3 : M.SameFaceSide C₁ (dartOut e_a) (dartOut ⟨b₁, hb₁_lt⟩) := by
-        have := hC₁_all_same ⟨es.length, by omega⟩
+        have := hC₁_all_same ⟨es.length, by wr_omega⟩
         rwa [h0_get_0, hC₁_get_last] at this
       exact Relation.EqvGen.trans _ _ _ h3 (Relation.EqvGen.trans _ _ _ h2 h1)
     -- Now analyze vertex `u` (at index `ku` on `C₁`):
     -- Show `C₁[ku] = dartOut e₁` and `M.t0 (M.t2 C₁[ku - 1]) = pFlag u`!
     have hpu_props := hpFlag_props u hu hpe_u
     obtain ⟨ep_u, hpe_u_eq, hpu_eq, htree_pu, hdst_pu, hpu_c, hpu_sv⟩ := hpu_props
-    have hku_prev_lt : ku - 1 < es.length := by omega
+    have hku_prev_lt : ku - 1 < es.length := by wr_omega
     have hku_prev_eq : es[ku - 1]'hku_prev_lt = ep_u.1 := by
       -- Both `es[ku - 1]` and `ep_u` are tree edges on the path from `a₁` to `w₁` ending at a
       -- vertex of height `height u` that is an ancestor of `w₁` — which must be `u`!
@@ -1051,7 +1051,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have hdst_ht : D.height (D.edgeDst (es[ku - 1]'hku_prev_lt)) = D.height u := by
         have h := (hes_hts ⟨ku - 1, hku_prev_lt⟩).2
         change D.height (D.edgeDst (es[ku - 1]'hku_prev_lt)) = D.height a₁ + (ku - 1) + 1 at h
-        omega
+        wr_omega
       have hdst_eq_u : D.edgeDst (es[ku - 1]'hku_prev_lt) = u :=
         anc_eq_of_common_desc_height_eq hG D hw₁_lt hdst_anc hanc_uw₁ hdst_ht
       have hp1 := D.tree_parent (es[ku - 1]'hku_prev_lt) (hes_mem _ (List.getElem_mem hku_prev_lt)).1
@@ -1065,8 +1065,8 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
         have hht_dst1 : D.height (D.edgeDst e₁.1) = D.height u + 1 := by
           have := D.tree_height_succ hG e₁.2 ht1; rwa [hsrc₁] at this
         have hhw₁_ge1 : D.height u + 1 ≤ D.height w₁ := by
-          have := (D.anc_lt_and_height hG hw₁_lt hb₁.2.2.1).2; omega
-        have hku_es : ku < es.length := by rw [hku_def, hes_len]; omega
+          have := (D.anc_lt_and_height hG hw₁_lt hb₁.2.2.1).2; wr_omega
+        have hku_es : ku < es.length := by rw [hku_def, hes_len]; wr_omega
         rw [hC₁_get_es ku hku_es]
         congr 1; apply Fin.ext; dsimp only
         have hdst_anc : D.Anc (D.edgeDst (es[ku]'hku_es)) w₁ :=
@@ -1090,16 +1090,16 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           have hw1_eq : w₁ = u := by dsimp only [w₁]; rw [heq_b, hsrc₁]
           have hlen' : es.length = D.height w₁ - D.height a₁ := hes_len
           rw [hw1_eq] at hlen'
-          dsimp only [ku]; omega
-        have hget : C₁[ku]'hku_lt = C₁[es.length]'(by omega) := by congr 1
+          dsimp only [ku]; wr_omega
+        have hget : C₁[ku]'hku_lt = C₁[es.length]'(by wr_omega) := by congr 1
         rw [hget, hC₁_get_last]
         congr 1; exact Fin.ext heq_b
     have hku_prev_mod : (ku + C₁.length - 1) % C₁.length = ku - 1 := by
-      have : ku + C₁.length - 1 = (ku - 1) + C₁.length := by omega
-      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    have hku_get_prev : M.t0 (M.t2 (C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by omega)))) =
+      have : ku + C₁.length - 1 = (ku - 1) + C₁.length := by wr_omega
+      rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    have hku_get_prev : M.t0 (M.t2 (C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by wr_omega)))) =
         pFlag u hu hpe_u := by
-      have h1 : C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by omega)) = C₁[ku - 1]'(by omega) := by
+      have h1 : C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by wr_omega)) = C₁[ku - 1]'(by wr_omega) := by
         congr 1
       rw [h1, hC₁_get_es (ku - 1) hku_prev_lt, hpu_eq]
       dsimp only [dartIn]
@@ -1114,7 +1114,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       rw [hdst_pu] at hht_pu
       by_cases ht2 : D.isTree e₂.1 = true
       · have hht2 := D.tree_height_succ hG e₂.2 ht2
-        rw [hsrc₂, heq_e, hdst_pu] at hht2; omega
+        rw [hsrc₂, heq_e, hdst_pu] at hht2; wr_omega
       · rw [heq_e, htree_pu] at ht2; exact ht2 rfl
     have he₂_ne_e₁ : dartOut e₂ ≠ dartOut e₁ := fun heq => hne₁₂ (hdart_inj e₂ e₁ (heq ▸ rfl)).symm
     have hku_only := hC₁_only ⟨ku, hku_lt⟩
@@ -1141,11 +1141,11 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have h1 : M.SameFaceSide C₁ (M.t2 (pFlag u hu hpe_u)) (dartOut e₂) := by
         have := hu_sides.1 (by dsimp only; rw [hku_get_prev, hC₁_ku_eq]; exact hlt)
         dsimp only at this; rwa [hku_get_prev] at this
-      have ht2_pu : M.t2 (pFlag u hu hpe_u) = M.t0 (C₁[ku - 1]'(by omega)) := by
+      have ht2_pu : M.t2 (pFlag u hu hpe_u) = M.t0 (C₁[ku - 1]'(by wr_omega)) := by
         rw [← hku_get_prev, hM.t0_t2, hM.t2_t2]
         congr 2
       rw [ht2_pu] at h1
-      have h2 : M.SameFaceSide C₁ (C₁[ku - 1]'(by omega)) (M.t0 (C₁[ku - 1]'(by omega))) :=
+      have h2 : M.SameFaceSide C₁ (C₁[ku - 1]'(by wr_omega)) (M.t0 (C₁[ku - 1]'(by wr_omega))) :=
         Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
       exact Relation.EqvGen.trans _ _ _ hC₁_prev_same (Relation.EqvGen.trans _ _ _ h2 h1)
     have hside_u_gt : rotDist M (pFlag u hu hpe_u) (dartOut e₁) <
@@ -1155,17 +1155,17 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have h1 : M.SameFaceSide C₁ (pFlag u hu hpe_u) (dartOut e₂) := by
         have := hu_sides.2 (by dsimp only; rw [hku_get_prev, hC₁_ku_eq]; exact hgt)
         dsimp only at this; rwa [hku_get_prev] at this
-      have h2 : M.SameFaceSide C₁ (M.t2 (C₁[ku - 1]'(by omega))) (pFlag u hu hpe_u) := by
+      have h2 : M.SameFaceSide C₁ (M.t2 (C₁[ku - 1]'(by wr_omega))) (pFlag u hu hpe_u) := by
         rw [← hku_get_prev]
-        have hget : C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by omega)) = C₁[ku - 1]'(by omega) := by
+        have hget : C₁[(ku + C₁.length - 1) % C₁.length]'(Nat.mod_lt _ (by wr_omega)) = C₁[ku - 1]'(by wr_omega) := by
           congr 1
         rw [hget]; exact Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
-      have h4 : M.SameFaceSide C₁ (M.t2 (dartOut e_a)) (M.t2 (C₁[ku - 1]'(by omega))) := by
-        rcases (M.cycle_two_sides hM hχ hC₁_cycle).2.2 (C₁[0]'(by omega)) (List.getElem_mem (by omega))
-            (M.t2 (C₁[ku - 1]'(by omega))) with hL | hR
+      have h4 : M.SameFaceSide C₁ (M.t2 (dartOut e_a)) (M.t2 (C₁[ku - 1]'(by wr_omega))) := by
+        rcases (M.cycle_two_sides hM hχ hC₁_cycle).2.2 (C₁[0]'(by wr_omega)) (List.getElem_mem (by wr_omega))
+            (M.t2 (C₁[ku - 1]'(by wr_omega))) with hL | hR
         · exfalso
           rw [h0_get_0] at hL
-          exact hC₁_sep (C₁[ku - 1]'(by omega)) (List.getElem_mem (by omega))
+          exact hC₁_sep (C₁[ku - 1]'(by wr_omega)) (List.getElem_mem (by wr_omega))
             (Relation.EqvGen.trans _ _ _ hC₁_prev_same.symm hL.symm)
         · rw [h0_get_0] at hR; exact hR.symm
       exact Relation.EqvGen.trans _ _ _ h4 (Relation.EqvGen.trans _ _ _ h2 h1)
@@ -1181,7 +1181,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
         have hv := (hC₁_vert ⟨i, hi⟩).symm.trans hfeq
         have heqz := hφ_inj _ (hC₁_ht ⟨i, hi⟩).2 z hz hv
         rcases hcond with hlt | hnotanc
-        · have := (hC₁_ht ⟨i, hi⟩).1; rw [heqz] at this; omega
+        · have := (hC₁_ht ⟨i, hi⟩).1; rw [heqz] at this; wr_omega
         · apply hnotanc
           by_cases h : i < es.length
           · simp only [h, ↓reduceDIte] at heqz
@@ -1193,11 +1193,11 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
             rw [← heqz]; exact Relation.ReflTransGen.refl
       -- Pick `b'₂ ∈ D.returnEdges e₂` achieving `D.lowpt e₂ < height a₁`.
       have hlp2_lt : D.lowpt e₂.1 < D.height (D.edgeSrc e₂.1) := by
-        rw [hsrc₂]; omega
+        rw [hsrc₂]; wr_omega
       obtain ⟨b'₂, hb'₂_ret, hb'₂_ht⟩ := D.exists_returnEdge_lowpt hlp2_lt
       have ⟨_, hb'₂_lt, hb'₂_back, _, _⟩ := D.mem_returnEdges_props hG hb'₂_ret
-      set a'₂ := D.edgeDst b'₂
-      set w'₂ := D.edgeSrc b'₂
+      wr_set a'₂ := D.edgeDst b'₂
+      wr_set w'₂ := D.edgeSrc b'₂
       have ha'₂_lt : a'₂ < G.n := (D.edge_lt hG hb'₂_lt).2.1
       have hw'₂_lt : w'₂ < G.n := (D.edge_lt hG hb'₂_lt).1
       -- `a'₂` is a strict ancestor of `a₁` (hence ancestor of `D.edgeSrc ep_a`)!
@@ -1213,24 +1213,24 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
       have hanc_a'₂u : D.Anc a'₂ u := by
         rcases D.anc_total_of_common_desc hG hw'₂_lt hanc_a'₂w'₂ hanc_uw'₂ with h | h
         · exact h
-        · have := (D.anc_lt_and_height hG ha'₂_lt h).2; omega
+        · have := (D.anc_lt_and_height hG ha'₂_lt h).2; wr_omega
       have hanc_a'₂a₁ : D.Anc a'₂ a₁ := by
         rcases D.anc_total_of_common_desc hG hu hanc_a'₂u hanc_a₁u with h | h
         · exact h
-        · have := (D.anc_lt_and_height hG ha'₂_lt h).2; omega
+        · have := (D.anc_lt_and_height hG ha'₂_lt h).2; wr_omega
       have hpa_src_lt : D.edgeSrc ep_a.1 < G.n := (D.edge_lt hG ep_a.2).1
       have hpa_src_ht : D.height (D.edgeSrc ep_a.1) + 1 = D.height a₁ := by
-        have := D.tree_height_succ hG ep_a.2 htree_pa; rw [hdst_pa] at this; omega
+        have := D.tree_height_succ hG ep_a.2 htree_pa; rw [hdst_pa] at this; wr_omega
       have hanc_a'₂_pa : D.Anc a'₂ (D.edgeSrc ep_a.1) := by
         rcases Relation.ReflTransGen.cases_tail hanc_a'₂a₁ with heq | ⟨z, hz, ⟨e', hpe', hsrc'⟩⟩
-        · exfalso; rw [← heq] at hb'₂_ht; omega
+        · exfalso; rw [← heq] at hb'₂_ht; wr_omega
         · rw [hpe_a_eq] at hpe'; injection hpe' with he; subst he; rwa [← hsrc'] at hz
       -- Walk 1: from `D.edgeSrc ep_a` up to `a'₂` (every vertex has `height < height a₁`).
       obtain ⟨p1, hp1⟩ := walk_tree_up_avoiding hG D hM hφ_inj hdart_src hdart_dst
         G.n a'₂ (D.edgeSrc ep_a.1) hpa_src_lt hanc_a'₂_pa
-        (by have := D.height_lt_n hG hpa_src_lt; omega)
+        (by have := D.height_lt_n hG hpa_src_lt; wr_omega)
         (fun z _ h2 => hnot_on_C₁ z (D.anc_lt_and_height hG hpa_src_lt h2).1
-          (Or.inl (by have := (D.anc_lt_and_height hG hpa_src_lt h2).2; omega)))
+          (Or.inl (by have := (D.anc_lt_and_height hG hpa_src_lt h2).2; wr_omega)))
       -- Link `pFlag a₁` to `M.t0 (pFlag a₁)` (which is at `D.edgeSrc ep_a`):
       have hstep_pa : M.SameFaceSide C₁ (pFlag a₁ ha₁_lt hpe_a₁) (M.t0 (pFlag a₁ ha₁_lt hpe_a₁)) :=
         Relation.EqvGen.rel _ _ (Or.inl (Or.inl rfl))
@@ -1257,7 +1257,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           have hht_z : D.height u < D.height z := by
             have h1 := D.tree_height_succ hG e₂.2 ht2
             have h2 := (D.anc_lt_and_height hG hz_lt hz1).2
-            rw [hsrc₂] at h1; omega
+            rw [hsrc₂] at h1; wr_omega
           have hanc_d2_w1 : D.Anc (D.edgeDst e₂.1) w₁ := Relation.ReflTransGen.trans hz1 hzw1
           by_cases ht1 : D.isTree e₁.1 = true
           · simp only [DfsForest.returnEdges, e₁.2, ht1, ↓reduceIte, Finset.mem_filter] at hb₁
@@ -1265,7 +1265,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
             have hh2 := D.tree_height_succ hG e₂.2 ht2
             rw [hsrc₁] at hh1; rw [hsrc₂] at hh2
             have hdst_eq : D.edgeDst e₁.1 = D.edgeDst e₂.1 :=
-              anc_eq_of_common_desc_height_eq hG D hw₁_lt hb₁.2.2.1 hanc_d2_w1 (by omega)
+              anc_eq_of_common_desc_height_eq hG D hw₁_lt hb₁.2.2.1 hanc_d2_w1 (by wr_omega)
             have hp1 := D.tree_parent e₁.1 e₁.2 ht1
             have hp2 := D.tree_parent e₂.1 e₂.2 ht2
             rw [hdst_eq, hp2] at hp1
@@ -1275,10 +1275,10 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
               Finset.mem_singleton] at hb₁
             have hw1u : w₁ = u := by dsimp only [w₁]; rw [hb₁, hsrc₁]
             have := (D.anc_lt_and_height hG hw₁_lt hzw1).2
-            rw [hw1u] at this; omega
+            rw [hw1u] at this; wr_omega
         obtain ⟨p2, hp2⟩ := walk_tree_up_avoiding hG D hM hφ_inj hdart_src hdart_dst
           G.n (D.edgeDst e₂.1) w'₂ hw'₂_lt hanc_d2_w'₂
-          (by have := D.height_lt_n hG hw'₂_lt; omega)
+          (by have := D.height_lt_n hG hw'₂_lt; wr_omega)
           (fun z hz1 hz2 => hnot_on_C₁ z (D.anc_lt_and_height hG hw'₂_lt hz2).1
             (Or.inr (hnot_anc_w1 z hz1 hz2)))
         let p_all := p1.append (SimpleGraph.Walk.cons hadj_b'₂ p2)
@@ -1293,7 +1293,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           rcases hmem with h1 | h2
           · exact hp1 x h1 f hf
           · rcases List.mem_cons.mp h2 with rfl | h3
-            · exact hnot_on_C₁ a'₂ ha'₂_lt (Or.inl (by omega)) f hf
+            · exact hnot_on_C₁ a'₂ ha'₂_lt (Or.inl (by wr_omega)) f hf
             · exact hp2 x h3 f hf
         have hwalk_side := Map.sameFaceSide_of_walk_avoiding_cycle hM hC₁_cycle p_all hp_all hpa_t0_sv he₂_t0_sv
         exact Relation.EqvGen.trans _ _ _ hstep_pa (Relation.EqvGen.trans _ _ _ hwalk_side hstep_e₂.symm)
@@ -1325,7 +1325,7 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
     · intro hlt_a
       by_contra hnot_u
       have hlt_u : rotDist M (pFlag u hu hpe_u) (dartOut e₂) <
-          rotDist M (pFlag u hu hpe_u) (dartOut e₁) := by omega
+          rotDist M (pFlag u hu hpe_u) (dartOut e₁) := by wr_omega
       have hR := hside_a_true hlt_a
       have hL := hside_u_lt hlt_u
       exact hside_ne (Relation.EqvGen.trans _ _ _ hL (Relation.EqvGen.trans _ _ _ hsame_a_u.symm hR.symm))
@@ -1365,12 +1365,12 @@ public theorem embedsIn_sphere_imp_hasLRPartition {G : Graph} (hG : G.IsSimple)
           rotDist M (pFlag u hu hpe1) (dartOut ⟨e₂, he₂⟩)) := by simp [← hiff1, hs_b1]
       have h2' : ¬ (rotDist M (pFlag u hu hpe1) (dartOut ⟨e₂, he₂⟩) <
           rotDist M (pFlag u hu hpe1) (dartOut ⟨e₁, he₁⟩)) := by simp [← hiff2, hs_b2]
-      omega
+      wr_omega
     · decide
     · decide
     · have h1' := hiff1.mp hs_b1
       have h2' := hiff2.mp hs_b2
-      omega
+      wr_omega
 
 end Necessity
 

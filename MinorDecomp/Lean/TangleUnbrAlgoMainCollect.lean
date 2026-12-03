@@ -297,9 +297,9 @@ private lemma collectLoopInv_skip {w : ℕ} {I : TangleUnbrCollectIn}
   have hsp := collectRemSpace_step I.S0 I.s I.k ht
   have h0 : collectItemSpace I.S0 I.s I.k t = 0 := by
     unfold collectItemSpace; rw [ite_eq_right hnot]
-  refine ⟨by omega, hinv.hLen, by have := hinv.hCntLe; omega, fun x hx => Nat.lt_succ_of_lt (hinv.hLtT x hx),
+  refine ⟨by wr_omega, hinv.hLen, by have := hinv.hCntLe; wr_omega, fun x hx => Nat.lt_succ_of_lt (hinv.hLtT x hx),
     hinv.hNodup, hinv.htBufLen, hinv.hrBufLen, hinv.htBufPre, hinv.hrBufPre,
-    hinv.hTankSum, by have := hinv.hRemSp; omega, ?_, hinv.hEnt⟩
+    hinv.hTankSum, by have := hinv.hRemSp; wr_omega, ?_, hinv.hEnt⟩
   intro u hu hdeg
   by_cases hut : u.1 = t
   · exfalso
@@ -308,9 +308,9 @@ private lemma collectLoopInv_skip {w : ℕ} {I : TangleUnbrCollectIn}
     have hnl : I.S0.nIsLeaf.getD t 0 = 0 := by
       rcases hlf.2 with h0' | h1'
       · exact hut ▸ h0'
-      · exfalso; have := hlf.1.mp h1'; omega
+      · exfalso; have := hlf.1.mp h1'; wr_omega
     exact hnot ⟨hact, hnl⟩
-  · exact hinv.hCov u (by omega) hdeg
+  · exact hinv.hCov u (by wr_omega) hdeg
 
 /-- Pure step lemma advancing `CollectLoopInv` after `connChipDecomp` succeeds on active
 internal node `t`. -/
@@ -333,13 +333,13 @@ private lemma collectLoopInv_add {w : ℕ} {I : TangleUnbrCollectIn}
       connChipDecompMaxSpace I.s (I.k - 1) (2 * I.k)
         (I.S0.nDeg.getD t 0) (I.S0.nSize.getD t 0) := by
     unfold collectItemSpace; rw [ite_eq_left ⟨hact, hnl⟩]
-  have hCntLt : targets.length < I.S0.nodeNext := by have := hinv.hCntLe; omega
-  have htNotMem : t ∉ targets := fun hmem => by have := hinv.hLtT t hmem; omega
-  refine ⟨by omega, by simp [hinv.hLen], by simp; have := hinv.hCntLe; omega,
+  have hCntLt : targets.length < I.S0.nodeNext := by have := hinv.hCntLe; wr_omega
+  have htNotMem : t ∉ targets := fun hmem => by have := hinv.hLtT t hmem; wr_omega
+  refine ⟨by wr_omega, by simp [hinv.hLen], by simp; have := hinv.hCntLe; wr_omega,
     fun x hx => by
       rcases List.mem_append.mp hx with hx' | hx'
       · exact Nat.lt_succ_of_lt (hinv.hLtT x hx')
-      · rw [List.mem_singleton.mp hx']; omega,
+      · rw [List.mem_singleton.mp hx']; wr_omega,
     List.nodup_append.mpr ⟨hinv.hNodup, List.nodup_singleton t,
       fun x hx y hy => by rw [List.mem_singleton.mp hy]; intro hxy; subst hxy; exact htNotMem hx⟩,
     by simp [hinv.htBufLen], by simp [hinv.hrBufLen],
@@ -348,12 +348,12 @@ private lemma collectLoopInv_add {w : ℕ} {I : TangleUnbrCollectIn}
     by rw [List.length_append, List.length_singleton,
          list_take_set_append rBuf (by rw [hinv.hrBufLen]; exact hCntLt) Lt.descP,
          hinv.hrBufPre, List.map_append, List.map_singleton],
-    by have := hinv.hTankSum; omega,
-    by have := hinv.hRemSp; omega,
+    by have := hinv.hTankSum; wr_omega,
+    by have := hinv.hRemSp; wr_omega,
     fun u hu hdeg => by
       by_cases hut : u.1 = t
       · exact List.mem_append_right _ (by simp [hut])
-      · exact List.mem_append_left _ (hinv.hCov u (by omega) hdeg),
+      · exact List.mem_append_left _ (hinv.hCov u (by wr_omega) hdeg),
     fun j hj hjr => ?_⟩
   by_cases hjlt : j < targets.length
   · have hjr' : j < refs.length := hinv.hLen.symm ▸ hjlt
@@ -361,7 +361,7 @@ private lemma collectLoopInv_add {w : ℕ} {I : TangleUnbrCollectIn}
     have h2 : (refs ++ [(Lt, St)])[j]'hjr = refs[j]'hjr' := List.getElem_append_left hjr'
     rw [h1, h2]
     exact hinv.hEnt j hjlt hjr'
-  · have hjeq : j = targets.length := by simp at hj; omega
+  · have hjeq : j = targets.length := by simp at hj; wr_omega
     subst hjeq
     have h1 : (targets ++ [t])[targets.length]'hj = t := by simp
     have h2 : (refs ++ [(Lt, St)])[targets.length]'hjr = (Lt, St) := by
@@ -389,7 +389,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
   have hActW : I.L.nActiveP + I.S0.nActive.length < 2 ^ w := by rw [hActLen]; exact hAd.nActiveP
   have hLeafW : I.L.nIsLeafP + I.S0.nIsLeaf.length < 2 ^ w := by rw [hLeafLen]; exact hAd.nIsLeafP
   have hNodeLeCap : I.S0.nodeNext ≤ I.S0.capN := hOk.hVA0.1.nodeNext_le
-  have hNodeW : I.S0.nodeNext < 2 ^ w := by have := hOk.hTargAddr; omega
+  have hNodeW : I.S0.nodeNext < 2 ^ w := by have := hOk.hTargAddr; wr_omega
   have hk1 := hOk.hk1
   have h2kW := hOk.h2kW
   have h28 := hOk.h28
@@ -455,7 +455,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
         have hnl0 : I.S0.nIsLeaf.getD t 0 = 0 := hisL_eq.symm.trans hcond_2
         have hdeg : 2 ≤ I.S0.activeTree.degree ⟨t, ht_cap, hact1⟩ :=
           hOk.hVA0.1.deg_ge2_of_isLeaf_zero ⟨t, ht_cap, hact1⟩ hnl0
-        have hCntLt : targets.length < I.S0.nodeNext := by have := hinv.hCntLe; omega
+        have hCntLt : targets.length < I.S0.nodeNext := by have := hinv.hCntLe; wr_omega
         have hCntLtT : targets.length < tBuf.length := by rw [hinv.htBufLen]; exact hCntLt
         have hCntLtR : targets.length < rBuf.length := by rw [hinv.hrBufLen]; exact hCntLt
         have hTargW' : targetsP + tBuf.length < 2 ^ w := by rw [hinv.htBufLen]; exact hTargW
@@ -473,21 +473,21 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
           have hRankT : (I.S0.torsoHGraph t).rank ≤ 2 * I.k :=
             (torsoHGraph_rank_le_adhSize hOk.hVA0 ht_cap hact1 hdeg).trans hOk.hAdh0
           have hUnbrT : (I.S0.torsoHGraph t).IsUnbreakable I.s ((I.k - 1) + 1) := by
-            have hkEq : I.k - 1 + 1 = I.k := by omega
+            have hkEq : I.k - 1 + 1 = I.k := by wr_omega
             rw [hkEq]; exact hOk.hUnbr ⟨t, ht_cap, hact1⟩ hdeg
           exact
             { hVA_src := hOk.hVA0
               ht_cap := ht_cap
               ht_act := hact1
               ht_deg := hdeg
-              hks := by have := hOk.hk1; have := hOk.hks; dsimp only [Idecomp]; omega
-              hkB_le_r := by have := hOk.hk1; dsimp only [Idecomp]; omega
+              hks := by have := hOk.hk1; have := hOk.hks; dsimp only [Idecomp]; wr_omega
+              hkB_le_r := by have := hOk.hk1; dsimp only [Idecomp]; wr_omega
               hUnbr := hUnbrT
               hRank := hRankT
               hCapVG := hOk.hCapVG
               hAddrs_src := hOk.hAddrs0
-              hTankLen := by have := hinv.hRemSp; dsimp only [Idecomp]; omega
-              hWorkAddr := by have := hinv.hTankSum; dsimp only [Idecomp]; omega
+              hTankLen := by have := hinv.hRemSp; dsimp only [Idecomp]; wr_omega
+              hWorkAddr := by have := hinv.hTankSum; dsimp only [Idecomp]; wr_omega
               hOutAddr := hOutW
               hGeomFit := hOk.hGeomFit
               h28 := h28
@@ -506,8 +506,8 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
           (connChipDecompCapE I.s (2 * I.k) m) (connChipDecompCapI I.s (2 * I.k) m size0) I.gmP
         have hEntT : CollectEntryOk w I t starL S' := by
           obtain ⟨hVAt, hTU, hDWL, hAdhLe⟩ := hFinStruct
-          have hMaxEq : max (I.k - 1) (2 * I.k) = 2 * I.k := by omega
-          have hkEq : I.k - 1 + 1 = I.k := by omega
+          have hMaxEq : max (I.k - 1) (2 * I.k) = 2 * I.k := by wr_omega
+          have hkEq : I.k - 1 + 1 = I.k := by wr_omega
           have hCardEq : (I.S0.torsoHGraph t).edges.card = m :=
             (decomp_basic_facts hDecompOk).2.2.2.2.2.2.2.1
           rw [hMaxEq] at hDWL hAdhLe
@@ -536,7 +536,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
           (t + 1, nextWorkP, rem', act, isL, 0, starH, starH, nextWorkP,
             targets ++ [t], tBuf.set targets.length t, rBuf.set targets.length starL.descP,
             refs ++ [(starL, S')]) le_rfl) le_rfl)
-        rw [collect_pure_eq_one (by omega), one_mul,
+        rw [collect_pure_eq_one (by wr_omega), one_mul,
           collect_pure_eq_one ⟨by simp [hcount], hinv'⟩, one_mul]
         dsimp only [Idecomp]
         simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -547,7 +547,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
             (↑(collectRemWork I.S0 I.s I.k (t + 1)) + 20) +
             ((↑(collectRemWork I.S0 I.s I.k t) + 20 - 33 -
               ↑(connChipDecompCost I.s (I.k - 1) (2 * I.k) (I.S0.nDeg.getD t 0) (I.S0.nSize.getD t 0)) - 38) -
-             (↑(collectRemWork I.S0 I.s I.k (t + 1)) + 20)) := by omega
+             (↑(collectRemWork I.S0 I.s I.k (t + 1)) + 20)) := by wr_omega
         let F : Assn := sbdAssn I.L I.S0 *
           (sbdListAssnNoG (refs ++ [(starL, S')]) *
             (Assn.list I.gmP (List.replicate I.capVG 0) *
@@ -561,7 +561,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
           _ ≤ F * ($ (↑(collectRemWork I.S0 I.s I.k (t + 1)) + 20) * Assn.gc) := by
               refine Assn.mul_le_mul_of_le le_rfl ?_
               rw [hdiff, Assn.credits_add]
-              exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+              exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
           _ = _ := by dsimp only [F]; ac_rfl
       · -- `act = 1`, `isL ≠ 0`: skip.
         sep_step -- skip
@@ -579,7 +579,7 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
         unfold collectItemWork; rw [ite_eq_right hnot]
       sep_step -- t := t + 1
   · -- Post-loop: return `count = targets.length`.
-    have htEq : t = I.S0.nodeNext := by have := hinv.ht_le; omega
+    have htEq : t = I.S0.nodeNext := by have := hinv.ht_le; wr_omega
     have hAllCov : ∀ u : I.S0.ActiveNode, 2 ≤ I.S0.activeTree.degree u → u.1 ∈ targets := by
       intro u hdeg
       exact hinv.hCov u (htEq ▸ hOk.hVA0.1.active_lt u.1 u.2.1 u.2.2) hdeg
@@ -600,11 +600,11 @@ theorem tangleUnbrCollectRun_meets {w : ℕ} {prog : Program} {f decompP : ℕ}
     rw [collect_pure_eq_one ⟨rfl, rfl, hinv.hLen, hinv.hNodup, hAllCov, hinv.hEnt⟩, one_mul]
     simp only [List.prod_cons, List.prod_nil, mul_one]
     rw [mul_comm ($ _)]
-    refine Assn.mul_le_mul_of_le (le_of_eq ?_) (Assn.credits_le_gc (by omega))
+    refine Assn.mul_le_mul_of_le (le_of_eq ?_) (Assn.credits_le_gc (by wr_omega))
     ac_rfl
   · -- Base case heap/credits for `sep_while`: `sbdListAssnNoG [] = 1`.
     rw [sbdListAssnNoG, one_mul]
-    exact Assn.credits_le_gc (by omega)
+    exact Assn.credits_le_gc (by wr_omega)
   · -- Base case invariant for `sep_while` at `t = 0`.
     refine ⟨Nat.zero_le _, rfl, le_rfl, fun _ h => absurd h (List.not_mem_nil),
       List.nodup_nil, hOk.htBufLen, hOk.hrBufLen, rfl, rfl, rfl, hOk.hTankLen,

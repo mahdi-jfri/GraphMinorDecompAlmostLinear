@@ -54,9 +54,9 @@ private lemma em_graph_encode_len (G : Graph) : G.encode.length = 2 + (G.m + G.m
   have hflat : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = ps.length + ps.length := by
     intro ps; induction ps with
     | nil => simp
-    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; omega
+    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; wr_omega
   unfold Graph.encode Graph.m encPairs
-  simp only [List.length_cons, hflat]; omega
+  simp only [List.length_cons, hflat]; wr_omega
 
 /-! ## 1. `stripEmitDrawnSubstrip` -/
 
@@ -163,7 +163,7 @@ private lemma em_outBuf_split (outBuf n m sLen : ℕ) :
       Assn.block (outBuf + 8 + sLen + sLen + n + m) n *
       Assn.block (outBuf + 8 + sLen + sLen + n + m + n) m := by
   have hsp : flatBlockOutSpace n m sLen = 2 + 6 + sLen + sLen + n + m + n + m := by
-    simp only [flatBlockOutSpace]; omega
+    simp only [flatBlockOutSpace]; wr_omega
   rw [hsp, em_block_split, em_block_split, em_block_split, em_block_split,
       em_block_split, em_block_split, em_block_split]
   simp only [← Nat.add_assoc]
@@ -198,8 +198,8 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
   have hXQ_le : XQ.length ≤ sLen := le_trans (subSlice_sublist X _ _).length_le hXle
   have hYQ_le : YQ.length ≤ sLen := le_trans (subSlice_sublist Y _ _).length_le hYle
   have hGenc_len : S.graph.encode.length = 2 + (m + m) := em_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by omega) = n := rfl
-  have hG1 : S.graph.encode[1]'(by omega) = m := rfl
+  have hG0 : S.graph.encode[0]'(by wr_omega) = n := rfl
+  have hG1 : S.graph.encode[1]'(by wr_omega) = m := rfl
   have houtfit' : outBuf + (8 + 2 * sLen + 2 * n + 2 * m) < 2 ^ w := by
     simpa [flatBlockOutSpace, n, m] using houtfit
   -- Read `n, m` and compute pointers inside `outBuf`
@@ -207,13 +207,13 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
   sep_step; rw [hG1] at hm_1; subst hm_1
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_apply em_outBuf_split outBuf n m sLen
-  have h1 : outBuf + 8 + sLen = yqOut := by omega
-  have h3 : yqOut + sLen + n = meOut := by omega
-  have h5 : meOut + m + n = oeOut := by omega
+  have h1 : outBuf + 8 + sLen = yqOut := by wr_omega
+  have h3 : yqOut + sLen + n = meOut := by wr_omega
+  have h5 : meOut + m + n = oeOut := by wr_omega
   have hExtFit : SubstripExtractFit w ⟨S, Z, X, Y, P, lo, hi, M_Z, sLen⟩
       g o nb xp yp tx zp (outBuf + 8) yqOut outBuf (yqOut + sLen) meOut extWs := by
     refine ⟨⟨hgfit, hofit, hnbfit, hxpfit, hypfit, htxfit, hzpfit, ?_, ?_, ?_, ?_, ?_, hextfit, hw⟩⟩ <;>
-      (dsimp only [n, m] at houtfit' ⊢; omega)
+      (dsimp only [n, m] at houtfit' ⊢; wr_omega)
   rw [h1, h3, h5]
   -- 1. `extractP`
   sep_step from ⟨S, Z, X, Y, P, lo, hi, M_Z, sLen⟩ with hExtPost
@@ -228,24 +228,24 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
     have hV : S_st.graph.n ≤ n := subOrigV_length_le n (markPred M_V)
     have hE : S_st.graph.m ≤ m := by
       change (maskSubGraph S.graph M_V M_E).m ≤ m; rw [maskSubGraph_m]; exact maskOrigE_length_le S.graph M_E
-    simp only [Society.size, Graph.size]; omega
+    simp only [Society.size, Graph.size]; wr_omega
   have hdraw_sp_le : flatDrawStripSocSpace n m XQ.length YQ.length ≤ flatDrawStripSocSpace n m sLen sLen := by
-    simp only [flatDrawStripSocSpace]; omega
+    simp only [flatDrawStripSocSpace]; wr_omega
   have hdraw_sp_eq : flatDrawStripSocSpace n m sLen sLen =
       flatDrawStripSocSpace n m XQ.length YQ.length +
-      (flatDrawStripSocSpace n m sLen sLen - flatDrawStripSocSpace n m XQ.length YQ.length) := by omega
+      (flatDrawStripSocSpace n m sLen sLen - flatDrawStripSocSpace n m XQ.length YQ.length) := by wr_omega
   sep_apply (congrArg (Assn.free drawWs) hdraw_sp_eq)
   sep_apply em_free_split drawWs (flatDrawStripSocSpace n m XQ.length YQ.length) _
   let remHp := (C_disk * (n + m + sLen + 1) - C_disk * (S_st.size + 1)) + rem
   have hhp_le_c : C_disk * (S_st.size + 1) ≤ C_disk * (n + m + sLen + 1) :=
-    Nat.mul_le_mul_left C_disk (by omega)
+    Nat.mul_le_mul_left C_disk (by wr_omega)
   have hhp_eq : C_disk * (n + m + sLen + 1) + rem = C_disk * (S_st.size + 1) + remHp := by
-    dsimp only [remHp]; omega
+    dsimp only [remHp]; wr_omega
   sep_apply (congrArg (Assn.free hp_1) hhp_eq)
   have hdraw_fit' : drawWs + flatDrawStripSocSpace n m XQ.length YQ.length < 2 ^ w := by
-    dsimp only [n, m] at hdrawfit hdraw_sp_le ⊢; omega
+    dsimp only [n, m] at hdrawfit hdraw_sp_le ⊢; wr_omega
   have hhp_fit' : hp_1 + C_disk * (S_st.size + 1) + remHp < 2 ^ w := by
-    dsimp only [remHp, n, m] at hhpfit hhp_le_c ⊢; omega
+    dsimp only [remHp, n, m] at hhpfit hhp_le_c ⊢; wr_omega
   sep_step from (⟨S.graph, M_V, M_E, XQ, YQ, remHp⟩ : DrawStripInput) with _ _ hret_le hflag_iff hres_spec
   clear hdraw
   -- Since `Q` is flat, `S_st.HasOrdinaryRendition`, so `res = some R_st` and `diskFlag res = 1`!
@@ -275,7 +275,7 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
               (flatDrawStripSocSpace n m sLen sLen - flatDrawStripSocSpace n m XQ.length YQ.length) :=
           Assn.mul_le_mul_of_le le_rfl (em_free_le_block _ _)
         _ = Assn.block drawWs (flatDrawStripSocSpace n m sLen sLen) := by
-          rw [em_block_merge rfl]; congr 1; omega
+          rw [em_block_merge rfl]; congr 1; wr_omega
     sep_apply hdraw_back
     -- Split `Assn.free newHp remHp` into `Assn.free newHp rem * Assn.free (newHp + rem) (...)`
     have hfree_sp : Assn.free newHp remHp =
@@ -284,8 +284,8 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
       dsimp only [remHp]; rw [Nat.add_comm, em_free_split]
     sep_apply hfree_sp
     -- Pack `flatBlockHitOut`
-    set origV := subOrigV n (markPred M_V)
-    set origE := maskOrigE S.graph M_E
+    wr_set origV := subOrigV n (markPred M_V)
+    wr_set origE := maskOrigE S.graph M_E
     have hHitPack :
         (outBuf ↦ XQ.length) * (outBuf + 1 ↦ YQ.length) *
         (outBuf + 2 ↦ 1) * (outBuf + 2 + 1 ↦ origV.length) * (outBuf + 2 + 2 ↦ origE.length) *
@@ -300,26 +300,26 @@ theorem stripEmitDrawnSubstrip_meets {w C_disk : ℕ} {prog : Program} {f extrac
       dsimp only [flatBlockHitOut]
       refine le_trans ?_ (Assn.le_iSup_of M_V (Assn.le_iSup_of M_E (Assn.le_iSup_of R_st (Assn.le_iSup_of rPtr le_rfl))))
       rw [Assn.pure_of_holds ⟨hMVlen, hMElen, hMViff, hMEiff, hRst_r, hRst_ord, hLift_r, hLift_ord⟩, one_mul]
-      have ha1 : outBuf + 2 + 1 = outBuf + 3 := by omega
-      have ha2 : outBuf + 2 + 2 = outBuf + 4 := by omega
-      have ha3 : outBuf + 2 + 3 = outBuf + 5 := by omega
-      have ha4 : outBuf + 2 + 4 = outBuf + 6 := by omega
-      have ha5 : outBuf + 2 + 5 = outBuf + 7 := by omega
-      have hb1 : yqOut = outBuf + 8 + S.sites.length := by omega
-      have hb2 : yqOut + sLen = outBuf + 8 + 2 * S.sites.length := by omega
-      have hb3 : meOut = outBuf + 8 + 2 * S.sites.length + n := by omega
-      have hb4 : meOut + m = outBuf + 8 + 2 * S.sites.length + n + m := by omega
-      have hb5 : oeOut = outBuf + 8 + 2 * S.sites.length + 2 * n + m := by omega
+      have ha1 : outBuf + 2 + 1 = outBuf + 3 := by wr_omega
+      have ha2 : outBuf + 2 + 2 = outBuf + 4 := by wr_omega
+      have ha3 : outBuf + 2 + 3 = outBuf + 5 := by wr_omega
+      have ha4 : outBuf + 2 + 4 = outBuf + 6 := by wr_omega
+      have ha5 : outBuf + 2 + 5 = outBuf + 7 := by wr_omega
+      have hb1 : yqOut = outBuf + 8 + S.sites.length := by wr_omega
+      have hb2 : yqOut + sLen = outBuf + 8 + 2 * S.sites.length := by wr_omega
+      have hb3 : meOut = outBuf + 8 + 2 * S.sites.length + n := by wr_omega
+      have hb4 : meOut + m = outBuf + 8 + 2 * S.sites.length + n + m := by wr_omega
+      have hb5 : oeOut = outBuf + 8 + 2 * S.sites.length + 2 * n + m := by wr_omega
       rw [ha1, ha2, ha3, ha4, ha5, hb2, hb4, hb1, hb3, hb5, hsLen_eq]
     sep_apply hHitPack
     sep_run
     all_goals first
-      | (dsimp only [S_st, n, m] at hhp_le_c hret_le ⊢; omega)
+      | (dsimp only [S_st, n, m] at hhp_le_c hret_le ⊢; wr_omega)
       | (have h1 : C_disk * (S.graph.n + S.graph.m + XQ.length + YQ.length + 1) ≤
             C_disk * (S.graph.n + S.graph.m + sLen + sLen + 1) :=
-           Nat.mul_le_mul_left C_disk (by omega)
+           Nat.mul_le_mul_left C_disk (by wr_omega)
          dsimp only [stripEmitDrawnCost, flatDrawStripSocCost, n, m, XQ, YQ, Plo, Phi] at h1 hXQ_le hYQ_le ⊢
-         omega)
+         wr_omega)
   exact hS.1
 
 /-! ## 2. `stripScanGuardBlocks` (for `stripCutsSingle`) -/
@@ -457,7 +457,7 @@ private lemma em_scrOut_split (scrOut n m sLen : ℕ) :
       Assn.block (scrOut + sLen + sLen + 2) n *
       Assn.block (scrOut + sLen + sLen + 2 + n) m := by
   have hsp : stripScanOutSpace n m sLen = sLen + sLen + 2 + n + m := by
-    simp only [stripScanOutSpace]; omega
+    simp only [stripScanOutSpace]; wr_omega
   rw [hsp, em_block_split, em_block_split, em_block_split, em_block_split]
   simp only [← Nat.add_assoc]
 
@@ -472,12 +472,12 @@ private lemma em_scrOut_collapse (scrOut n m sLen : ℕ) {XQ YQ M_V M_E : List �
   have h1 : Assn.list scrOut XQ * Assn.block (scrOut + XQ.length) (sLen - XQ.length) ≤ Assn.block scrOut sLen := by
     calc _ ≤ Assn.block scrOut XQ.length * Assn.block (scrOut + XQ.length) (sLen - XQ.length) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-      _ = Assn.block scrOut sLen := by rw [em_block_merge rfl]; congr 1; omega
+      _ = Assn.block scrOut sLen := by rw [em_block_merge rfl]; congr 1; wr_omega
   have h2 : Assn.list (scrOut + sLen) YQ * Assn.block (scrOut + sLen + YQ.length) (sLen - YQ.length) ≤
       Assn.block (scrOut + sLen) sLen := by
     calc _ ≤ Assn.block (scrOut + sLen) YQ.length * Assn.block (scrOut + sLen + YQ.length) (sLen - YQ.length) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-      _ = Assn.block (scrOut + sLen) sLen := by rw [em_block_merge rfl]; congr 1; omega
+      _ = Assn.block (scrOut + sLen) sLen := by rw [em_block_merge rfl]; congr 1; wr_omega
   have h3 : (scrOut + sLen + sLen ↦ XQ.length) * (scrOut + sLen + sLen + 1 ↦ YQ.length) ≤
       Assn.block (scrOut + sLen + sLen) 2 := by
     calc _ ≤ Assn.block (scrOut + sLen + sLen) 1 * Assn.block (scrOut + sLen + sLen + 1) 1 :=
@@ -509,25 +509,25 @@ private lemma em_block_extract_pre {x : ScanGuardBlocksInput} (hPre : ScanGuardB
   obtain ⟨hS, hZsites, hMZlen, hMZset, _, hXnd, hYnd, hXle, hYle, hXlt, hYlt, hn2, hQlen,
     hQprops, hends, hmonoX, hantiY, hPl, hIso, hFlat⟩ := hPre.holds
   have hbn_le : b * x.nTarget + x.nTarget ≤ x.Qall_orig.paths.length := by
-    have h1 : (b + 1) * x.nTarget ≤ (x.zCnt + 1) * x.nTarget := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (b + 1) * x.nTarget ≤ (x.zCnt + 1) * x.nTarget := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : b * x.nTarget + x.nTarget = (b + 1) * x.nTarget := by ring
-    omega
+    wr_omega
   let idx : Fin x.nTarget → Fin x.Qall_orig.paths.length := fun i =>
-    ⟨b * x.nTarget + i.1, by have := i.2; omega⟩
-  have hidx : StrictMono idx := fun i j hij => Fin.mk_lt_mk.mpr (by have : i.1 < j.1 := hij; omega)
+    ⟨b * x.nTarget + i.1, by have := i.2; wr_omega⟩
+  have hidx : StrictMono idx := fun i j hij => Fin.mk_lt_mk.mpr (by have : i.1 < j.1 := hij; wr_omega)
   have hsub := sc_extract_substrip_oriented hS hPl hIso hFlat hends hmonoX hantiY hn2 idx hidx
   have hQeq : (⟨(x.Qall_orig.paths.drop (b * x.nTarget)).take (b * x.nTarget + x.nTarget - b * x.nTarget)⟩ : Transaction) =
       ⟨List.ofFn fun i : Fin x.nTarget => x.Qall_orig.paths[idx i]⟩ := by
     congr 1; simp only [Nat.add_sub_cancel_left]
-    refine List.ext_getElem (by simp; omega) fun i hi1 hi2 => ?_
+    refine List.ext_getElem (by simp; wr_omega) fun i hi1 hi2 => ?_
     simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn, Fin.getElem_fin, idx]
-  have hPlo : x.Qall_orig.paths.getD (b * x.nTarget) ⟨[], []⟩ = x.Qall_orig.paths[idx ⟨0, by omega⟩] := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; simp [idx]
-  have hPhi : x.Qall_orig.paths.getD (b * x.nTarget + x.nTarget - 1) ⟨[], []⟩ = x.Qall_orig.paths[idx ⟨x.nTarget - 1, by omega⟩] := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; simp only [idx, Fin.getElem_fin]; congr 1; omega
+  have hPlo : x.Qall_orig.paths.getD (b * x.nTarget) ⟨[], []⟩ = x.Qall_orig.paths[idx ⟨0, by wr_omega⟩] := by
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [idx]
+  have hPhi : x.Qall_orig.paths.getD (b * x.nTarget + x.nTarget - 1) ⟨[], []⟩ = x.Qall_orig.paths[idx ⟨x.nTarget - 1, by wr_omega⟩] := by
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp only [idx, Fin.getElem_fin]; congr 1; wr_omega
   have hsublist : ((x.Qall_orig.paths.drop (b * x.nTarget)).take (b * x.nTarget + x.nTarget - b * x.nTarget)).Sublist
       x.Qall_orig.paths := (List.take_sublist _ _).trans (List.drop_sublist _ _)
-  refine ⟨⟨hS, hZsites, hMZlen, hMZset, hXnd, hYnd, hXle, hYle, hXlt, hYlt, by dsimp only; omega, hbn_le,
+  refine ⟨⟨hS, hZsites, hMZlen, hMZset, hXnd, hYnd, hXle, hYle, hXlt, hYlt, by dsimp only; wr_omega, hbn_le,
     fun q hq => let h := hQprops q hq; ⟨h.1, fun v hv => (h.2.1 v hv).1, h.2.2.1⟩,
     hPlo ▸ hsub.2.2.2.1, hPhi ▸ hsub.2.2.2.2.1, hPlo ▸ hPhi ▸ le_of_lt hsub.2.2.2.2.2.1,
     hPhi ▸ hsub.2.2.2.2.2.2.1, hPlo ▸ hsub.2.2.2.2.2.2.2.1, hPlo ▸ hPhi ▸ le_of_lt hsub.2.2.2.2.2.2.2.2.1,
@@ -558,8 +558,8 @@ theorem stripScanGuardBlocks_meets {w : ℕ} {prog : Program} {f extractP overla
   have hn2 : 2 ≤ nTarget := hPre.holds.2.2.2.2.2.2.2.2.2.2.2.1
   have hQlen : (zCnt + 1) * nTarget ≤ Qall_orig.paths.length := hPre.holds.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hGenc_len : S.graph.encode.length = 2 + (m + m) := em_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by omega) = n := rfl
-  have hG1 : S.graph.encode[1]'(by omega) = m := rfl
+  have hG0 : S.graph.encode[0]'(by wr_omega) = n := rfl
+  have hG1 : S.graph.encode[1]'(by wr_omega) = m := rfl
   have hscrfit' : scrOut + (2 * sLen + 2 + n + m) < 2 ^ w := by simpa [stripScanOutSpace, n, m] using hscrfit
   sep_apply (show Assn.block blkHit (zCnt + 1) =
       ⨆ oldBH : List ℕ, ⌜oldBH.length = zCnt + 1⌝ * Assn.list blkHit oldBH from rfl)
@@ -592,26 +592,26 @@ theorem stripScanGuardBlocks_meets {w : ℕ} {prog : Program} {f extractP overla
        Assn.block extWs (stripExtractSpace n m)]⟩) with ⟨marks, lo_t, hi_t, h_t⟩
   · obtain ⟨hb_le, hmlen, hprev⟩ := hinv
     have hbn_le : b * nTarget + nTarget ≤ Qall_orig.paths.length := by
-      have h1 : (b + 1) * nTarget ≤ (zCnt + 1) * nTarget := Nat.mul_le_mul_right _ (by omega)
+      have h1 : (b + 1) * nTarget ≤ (zCnt + 1) * nTarget := Nat.mul_le_mul_right _ (by wr_omega)
       have h2 : b * nTarget + nTarget = (b + 1) * nTarget := by ring
-      omega
-    have hlo_fit : b * nTarget < 2 ^ w := by omega
-    have hhi_fit : b * nTarget + nTarget < 2 ^ w := by omega
-    have hrem_eq : zCnt + 1 - b = 1 + (zCnt + 1 - (b + 1)) := by omega
+      wr_omega
+    have hlo_fit : b * nTarget < 2 ^ w := by wr_omega
+    have hhi_fit : b * nTarget + nTarget < 2 ^ w := by wr_omega
+    have hrem_eq : zCnt + 1 - b = 1 + (zCnt + 1 - (b + 1)) := by wr_omega
     have hstep_cost : (zCnt + 1 - b) * stepC = stepC + (zCnt + 1 - (b + 1)) * stepC := by
       rw [hrem_eq, Nat.add_mul, one_mul]
     sep_step -- lo := b * nTarget
     sep_step -- hi := lo + nTarget
     sep_apply em_scrOut_split scrOut n m sLen
-    have he1 : scrOut + sLen + sLen = lensTmp := by omega
-    have he3 : lensTmp + 2 + n = meTmp := by omega
+    have he1 : scrOut + sLen + sLen = lensTmp := by wr_omega
+    have he3 : lensTmp + 2 + n = meTmp := by wr_omega
     rw [he1, he3]
     have hBlkPre := em_block_extract_pre hPre hhi
     have hBlkFit : SubstripExtractFit w ⟨S, Z, Xall, Yall, Qall_orig,
         b * nTarget, b * nTarget + nTarget, M_Z, sLen⟩
         g o nb xp yp qall zp scrOut (scrOut + sLen) lensTmp (lensTmp + 2) meTmp extWs := by
       refine ⟨⟨hgfit, hofit, hnbfit, hxpfit, hypfit, hqfit, hzpfit, ?_, ?_, ?_, ?_, ?_, hextfit, hw⟩⟩ <;>
-        (dsimp only [n, m] at hscrfit' ⊢; omega)
+        (dsimp only [n, m] at hscrfit' ⊢; wr_omega)
     sep_step from ⟨S, Z, Xall, Yall, Qall_orig, b * nTarget, b * nTarget + nTarget, M_Z, sLen⟩
       with _ hExtPost
     obtain ⟨hMVlen, hMElen, hMViff, _, _, _⟩ := hExtPost.holds
@@ -630,31 +630,31 @@ theorem stripScanGuardBlocks_meets {w : ℕ} {prog : Program} {f extractP overla
     rw [he1, he3] at hcoll
     sep_apply hcoll
     have hnext_inv : loopInvP (b + 1) (marks.set b (stripOverlapPrefix M_V M_G M_V.length)) := by
-      refine ⟨by omega, by simp [hmlen], fun j hj => ?_⟩
+      refine ⟨by wr_omega, by simp [hmlen], fun j hj => ?_⟩
       rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
-      · rw [List.getD_eq_getElem _ _ (by simp [hmlen]; omega), List.getElem_set_ne (by omega),
-            ← List.getD_eq_getElem _ 0 (by omega)]
+      · rw [List.getD_eq_getElem _ _ (by simp [hmlen]; wr_omega), List.getElem_set_ne (by wr_omega),
+            ← List.getD_eq_getElem _ 0 (by wr_omega)]
         exact hprev j hlt
-      · rw [List.getD_eq_getElem _ _ (by simp [hmlen]; omega), List.getElem_set_self]
+      · rw [List.getD_eq_getElem _ _ (by simp [hmlen]; wr_omega), List.getElem_set_self]
         constructor
         · intro h0 v hv hvSt
           by_contra hMGnz
           have hMVnz : M_V.getD v 0 ≠ 0 := (hMViff v hv).mpr hvSt
-          have hv_mv : v < M_V.length := by dsimp only [n] at hMVlen ⊢; omega
+          have hv_mv : v < M_V.length := by dsimp only [n] at hMVlen ⊢; wr_omega
           have h1 : stripOverlapPrefix M_V M_G M_V.length = 1 := hovl_iff.mpr ⟨v, hv_mv, hMVnz, hMGnz⟩
-          omega
+          wr_omega
         · intro hall
           rcases hret01 with h0 | h1
           · exact h0
           · rcases hovl_iff.mp h1 with ⟨v, hv, hMVnz, hMGnz⟩
-            have hv' : v < n := by dsimp only [n] at hMVlen ⊢; omega
+            have hv' : v < n := by dsimp only [n] at hMVlen ⊢; wr_omega
             exact absurd (hall v hv' ((hMViff v hv').mp hMVnz)) hMGnz
     sep_step -- mem[blkHit + b] := h
     have hz : ((zCnt + 1 : ℤ) - b) * stepC - ((zCnt + 1 : ℤ) - ((b : ℤ) + 1)) * stepC = stepC := by ring
     dsimp only [stepC, n, m] at hz hMVlen' ⊢
     rw [hMVlen']
     push_cast at hz ⊢
-    omega
+    wr_omega
   · obtain ⟨_, hmlen, hall⟩ := hinv
     have hPost : ScanGuardBlocksPost ⟨S, Z, Xall, Yall, Qall_orig, M_Z, M_G, nTarget, zCnt, sLen⟩ marks :=
       ⟨⟨hmlen, hall⟩⟩
@@ -671,16 +671,16 @@ theorem stripScanGuardBlocks_meets {w : ℕ} {prog : Program} {f extractP overla
       have hb : (zCnt + 1) * (stripExtractCost S.graph.n S.graph.m sLen Qall_orig.encode.length +
             60 * S.graph.n + 131) ≤
           (zCnt + 1) * (stripExtractCost S.graph.n S.graph.m sLen Qall_orig.encode.length +
-            60 * S.graph.n + 140) := Nat.mul_le_mul_left _ (by omega)
-      omega
+            60 * S.graph.n + 140) := Nat.mul_le_mul_left _ (by wr_omega)
+      wr_omega
     have h1z : (((zCnt + 1) * (stripExtractCost S.graph.n S.graph.m sLen Qall_orig.encode.length +
           60 * S.graph.n + 120) + (zCnt + 1) * 11 : ℕ) : ℤ) ≤
         (((zCnt + 1) * (stripExtractCost S.graph.n S.graph.m sLen Qall_orig.encode.length +
           60 * S.graph.n + 140) : ℕ) : ℤ) := Nat.cast_le.mpr h1
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]
     push_cast at h1z ⊢
-    omega
-  · exact ⟨by omega, by assumption, fun j hj => by omega⟩
+    wr_omega
+  · exact ⟨by wr_omega, by assumption, fun j hj => by wr_omega⟩
 
 /-! ## 3. Bundled deterministic module `stripEmitCoreMod` -/
 

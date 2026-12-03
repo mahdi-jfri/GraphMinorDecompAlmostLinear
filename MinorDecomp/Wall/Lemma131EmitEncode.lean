@@ -28,7 +28,7 @@ open WordRAM WordRAM.Sep WordRAM.Std
 public lemma list_set_pref_at_emit {D pref : List ℕ} {i v : ℕ}
     (hp : pref.length = i) (hi : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
-  rw [List.set_append, ite_eq_right (by omega), hp, Nat.sub_self, List.append_assoc]
+  rw [List.set_append, ite_eq_right (by wr_omega), hp, Nat.sub_self, List.append_assoc]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hi), List.set_cons_zero]; rfl
 
@@ -116,10 +116,10 @@ public theorem emitSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
       (pOut + pref.length ↦ 0) * Assn.list (pOut + pref.length + 1) (List.replicate len 0) *
       Assn.free (pOut + (pref.length + len + 1)) (rem - (len + 1)) := by
     have h1 := Assn.free_add' (pOut + pref.length) 1 (rem - 1)
-    rw [show 1 + (rem - 1) = rem by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 1 + (rem - 1) = rem by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
     have h2 := Assn.free_add (pOut + pref.length + 1) len (rem - (len + 1))
-    rw [show len + (rem - (len + 1)) = rem - 1 by omega] at h2
-    rw [h1, h2, ← mul_assoc, show pOut + pref.length + 1 + len = pOut + (pref.length + len + 1) by omega]
+    rw [show len + (rem - (len + 1)) = rem - 1 by wr_omega] at h2
+    rw [h1, h2, ← mul_assoc, show pOut + pref.length + 1 + len = pOut + (pref.length + len + 1) by wr_omega]
   sep_apply hsp
   sep_step -- mem[out + pos] := len
   sep_step -- pos := pos + 1
@@ -136,15 +136,15 @@ public theorem emitSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
      [Assn.list pSrc src, Assn.list pOut pref, (pOut + pref.length ↦ len),
       Assn.list (pOut + pref.length + 1) (slPref t ++ D.drop t),
       Assn.free (pOut + (pref.length + len + 1)) (rem - (len + 1))]⟩) with x_t
-  · have ht : t < len := by omega
-    have hcur_l : (slPref t ++ D.drop t).length = len := by simp [slPref, hDlen]; omega
-    have hset : (slPref t ++ D.drop t).set t (src[off + t]'(by omega)) =
+  · have ht : t < len := by wr_omega
+    have hcur_l : (slPref t ++ D.drop t).length = len := by simp [slPref, hDlen]; wr_omega
+    have hset : (slPref t ++ D.drop t).set t (src[off + t]'(by wr_omega)) =
         slPref (t + 1) ++ D.drop (t + 1) := by
-      have h1 := list_set_pref_at_emit (D := D) (pref := slPref t) (i := t) (v := src[off + t]'(by omega))
-        (by simp [slPref]; omega) (by rw [hDlen]; omega)
+      have h1 := list_set_pref_at_emit (D := D) (pref := slPref t) (i := t) (v := src[off + t]'(by wr_omega))
+        (by simp [slPref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1
       simp only [slPref]
-      rw [List.take_succ_eq_append_getElem (by simp; omega)]
+      rw [List.take_succ_eq_append_getElem (by simp; wr_omega)]
       simp [List.getElem_drop]
     sep_step; try subst x
     sep_step
@@ -152,7 +152,7 @@ public theorem emitSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
     have hjoin : Assn.list pOut pref * (pOut + pref.length ↦ len) *
         Assn.list (pOut + pref.length + 1) ((src.drop off).take len) =
         Assn.list pOut (pref ++ encList ((src.drop off).take len)) := by
-      have hsl : ((src.drop off).take len).length = len := by simp; omega
+      have hsl : ((src.drop off).take len).length = len := by simp; wr_omega
       rw [show encList ((src.drop off).take len) = [len] ++ (src.drop off).take len by
         simp [encList, hsl]]
       rw [← List.append_assoc, Assn.list_append, Assn.list_append]
@@ -218,10 +218,10 @@ public theorem emitRelabelSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
       (pOut + pref.length ↦ 0) * Assn.list (pOut + pref.length + 1) (List.replicate len 0) *
       Assn.free (pOut + (pref.length + len + 1)) (rem - (len + 1)) := by
     have h1 := Assn.free_add' (pOut + pref.length) 1 (rem - 1)
-    rw [show 1 + (rem - 1) = rem by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 1 + (rem - 1) = rem by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
     have h2 := Assn.free_add (pOut + pref.length + 1) len (rem - (len + 1))
-    rw [show len + (rem - (len + 1)) = rem - 1 by omega] at h2
-    rw [h1, h2, ← mul_assoc, show pOut + pref.length + 1 + len = pOut + (pref.length + len + 1) by omega]
+    rw [show len + (rem - (len + 1)) = rem - 1 by wr_omega] at h2
+    rw [h1, h2, ← mul_assoc, show pOut + pref.length + 1 + len = pOut + (pref.length + len + 1) by wr_omega]
   sep_apply hsp
   sep_step -- mem[out + pos] := len
   sep_step; try subst pos -- pos := pos + 1
@@ -238,19 +238,19 @@ public theorem emitRelabelSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
      [Assn.list pSrc src, Assn.list pRel relab, Assn.list pOut pref, (pOut + pref.length ↦ len),
       Assn.list (pOut + pref.length + 1) (slPref t ++ D.drop t),
       Assn.free (pOut + (pref.length + len + 1)) (rem - (len + 1))]⟩) with st
-  · have ht : t < len := by omega
-    have hcur_l : (slPref t ++ D.drop t).length = len := by simp [slPref, hDlen]; omega
-    have hx_lt : src[off + t]'(by omega) < relab.length := by
-      rw [← List.getD_eq_getElem src 0 (by omega)]; exact hrelLt t ht
-    have hy_g : relab[src[off + t]'(by omega)]'hx_lt = relab.getD (src[off + t]'(by omega)) 0 :=
+  · have ht : t < len := by wr_omega
+    have hcur_l : (slPref t ++ D.drop t).length = len := by simp [slPref, hDlen]; wr_omega
+    have hx_lt : src[off + t]'(by wr_omega) < relab.length := by
+      rw [← List.getD_eq_getElem src 0 (by wr_omega)]; exact hrelLt t ht
+    have hy_g : relab[src[off + t]'(by wr_omega)]'hx_lt = relab.getD (src[off + t]'(by wr_omega)) 0 :=
       (List.getD_eq_getElem _ _ hx_lt).symm
-    have hset : (slPref t ++ D.drop t).set t (relab.getD (src[off + t]'(by omega)) 0) =
+    have hset : (slPref t ++ D.drop t).set t (relab.getD (src[off + t]'(by wr_omega)) 0) =
         slPref (t + 1) ++ D.drop (t + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := slPref t) (i := t)
-        (v := relab.getD (src[off + t]'(by omega)) 0) (by simp [slPref]; omega) (by rw [hDlen]; omega)
+        (v := relab.getD (src[off + t]'(by wr_omega)) 0) (by simp [slPref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1
       simp only [slPref]
-      rw [List.take_succ_eq_append_getElem (by simp; omega), List.map_append, List.map_singleton]
+      rw [List.take_succ_eq_append_getElem (by simp; wr_omega), List.map_append, List.map_singleton]
       simp [List.getElem_drop]
     sep_step; try subst x
     sep_step; (try subst y); rw [hy_g]
@@ -260,9 +260,9 @@ public theorem emitRelabelSlice_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
     have hjoin : Assn.list pOut pref * (pOut + pref.length ↦ len) *
         Assn.list (pOut + pref.length + 1) (((src.drop off).take len).map (fun v => relab.getD v 0)) =
         Assn.list pOut (pref ++ encList (((src.drop off).take len).map (fun v => relab.getD v 0))) := by
-      have hsl : (((src.drop off).take len).map (fun v => relab.getD v 0)).length = len := by simp; omega
+      have hsl : (((src.drop off).take len).map (fun v => relab.getD v 0)).length = len := by simp; wr_omega
       rw [show encList (((src.drop off).take len).map (fun v => relab.getD v 0)) =
-        [len] ++ ((src.drop off).take len).map (fun v => relab.getD v 0) by simp [encList]; omega]
+        [len] ++ ((src.drop off).take len).map (fun v => relab.getD v 0) by simp [encList]; wr_omega]
       rw [← List.append_assoc, Assn.list_append, Assn.list_append]
       simp [Assn.list_cons, Assn.list_nil, Nat.add_assoc]
     rw [hfin]
@@ -322,20 +322,20 @@ private lemma free_split_map4 (pOut n F rem : ℕ) (hrem : 1 + 4 * F ≤ rem) :
       Assn.free (pOut + (n + 1 + 4 * F)) (rem - (1 + 4 * F)) := by
   intro D
   have h1 := Assn.free_add' (pOut + n) 1 (rem - 1)
-  rw [show 1 + (rem - 1) = rem by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+  rw [show 1 + (rem - 1) = rem by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
   have h2 := Assn.free_add (pOut + (n + 1)) F (rem - (1 + F))
-  rw [show F + (rem - (1 + F)) = rem - 1 by omega] at h2
+  rw [show F + (rem - (1 + F)) = rem - 1 by wr_omega] at h2
   have h3 := Assn.free_add (pOut + (n + 1 + F)) F (rem - (1 + 2 * F))
-  rw [show F + (rem - (1 + 2 * F)) = rem - (1 + F) by omega] at h3
+  rw [show F + (rem - (1 + 2 * F)) = rem - (1 + F) by wr_omega] at h3
   have h4 := Assn.free_add (pOut + (n + 1 + F + F)) F (rem - (1 + 3 * F))
-  rw [show F + (rem - (1 + 3 * F)) = rem - (1 + 2 * F) by omega] at h4
+  rw [show F + (rem - (1 + 3 * F)) = rem - (1 + 2 * F) by wr_omega] at h4
   have h5 := Assn.free_add (pOut + (n + 1 + F + F + F)) F (rem - (1 + 4 * F))
-  rw [show F + (rem - (1 + 4 * F)) = rem - (1 + 3 * F) by omega] at h5
-  rw [h1, show pOut + n + 1 = pOut + (n + 1) by omega, h2,
-      show pOut + (n + 1) + F = pOut + (n + 1 + F) by omega, h3,
-      show pOut + (n + 1 + F) + F = pOut + (n + 1 + F + F) by omega, h4,
-      show pOut + (n + 1 + F + F) + F = pOut + (n + 1 + F + F + F) by omega, h5,
-      show pOut + (n + 1 + F + F + F) + F = pOut + (n + 1 + 4 * F) by omega]
+  rw [show F + (rem - (1 + 4 * F)) = rem - (1 + 3 * F) by wr_omega] at h5
+  rw [h1, show pOut + n + 1 = pOut + (n + 1) by wr_omega, h2,
+      show pOut + (n + 1) + F = pOut + (n + 1 + F) by wr_omega, h3,
+      show pOut + (n + 1 + F) + F = pOut + (n + 1 + F + F) by wr_omega, h4,
+      show pOut + (n + 1 + F + F) + F = pOut + (n + 1 + F + F + F) by wr_omega, h5,
+      show pOut + (n + 1 + F + F + F) + F = pOut + (n + 1 + 4 * F) by wr_omega]
   simp only [D, mul_assoc]
 
 public theorem emitNodeMap_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -379,29 +379,29 @@ public theorem emitNodeMap_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^
       Assn.list (pOut + (pref.length + 1 + F + F)) (t2P z),
       Assn.list (pOut + (pref.length + 1 + F + F + F)) (lP z),
       Assn.free (pOut + (pref.length + 1 + 4 * F)) (rem - (1 + 4 * F))]⟩) with st
-  · have hz : z < F := by omega
+  · have hz : z < F := by wr_omega
     obtain ⟨vz, hvz_eq, hvz_w⟩ := hsome ⟨z, hz⟩
     have hlab_z : (nodeMapLabTable M)[z]'(by rw [hLab_l]; exact hz) = vz := by
       simp [nodeMapLabTable, hvz_eq]
-    have h0l : (t0P z).length = F := by simp [t0P, hT0_l, hDlen]; omega
-    have h1l : (t1P z).length = F := by simp [t1P, hT1_l, hDlen]; omega
-    have h2l : (t2P z).length = F := by simp [t2P, hT2_l, hDlen]; omega
-    have h3l : (lP z).length = F := by simp [lP, hLab_l, hDlen]; omega
+    have h0l : (t0P z).length = F := by simp [t0P, hT0_l, hDlen]; wr_omega
+    have h1l : (t1P z).length = F := by simp [t1P, hT1_l, hDlen]; wr_omega
+    have h2l : (t2P z).length = F := by simp [t2P, hT2_l, hDlen]; wr_omega
+    have h3l : (lP z).length = F := by simp [lP, hLab_l, hDlen]; wr_omega
     have hset0 : (t0P z).set z ((mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) = t0P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT0Table M.toMap).take z) (i := z)
-        (v := (mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) (by simp [hT0_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) (by simp [hT0_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t0P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset1 : (t1P z).set z ((mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) = t1P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT1Table M.toMap).take z) (i := z)
-        (v := (mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) (by simp [hT1_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) (by simp [hT1_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t1P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset2 : (t2P z).set z ((mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) = t2P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT2Table M.toMap).take z) (i := z)
-        (v := (mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) (by simp [hT2_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) (by simp [hT2_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t2P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset3 : (lP z).set z (vz + 1) = lP (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := ((nodeMapLabTable M).map (· + 1)).take z) (i := z)
-        (v := vz + 1) (by simp [hLab_l]; omega) (by rw [hDlen]; omega)
+        (v := vz + 1) (by simp [hLab_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show lP z = _ from rfl, h1]; congr 1
       rw [List.take_succ_eq_append_getElem (by simp [hLab_l]; exact hz)]
       simp [hlab_z]
@@ -517,30 +517,30 @@ public theorem emitNodeMapRelabel_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
       Assn.list (pOut + (pref.length + 1 + F + F)) (t2P z),
       Assn.list (pOut + (pref.length + 1 + F + F + F)) (lP z),
       Assn.free (pOut + (pref.length + 1 + 4 * F)) (rem - (1 + 4 * F))]⟩) with st
-  · have hz : z < F := by omega
+  · have hz : z < F := by wr_omega
     obtain ⟨vz, hvz_eq, hvz_lt, hvz_w⟩ := hsome ⟨z, hz⟩
     have hlab_z : (nodeMapLabTable M)[z]'(by rw [hLab_l]; exact hz) = vz := by
       simp [nodeMapLabTable, hvz_eq]
     have hrel_g : relab[vz]'hvz_lt = relab.getD vz 0 := (List.getD_eq_getElem _ _ hvz_lt).symm
-    have h0l : (t0P z).length = F := by simp [t0P, hT0_l, hDlen]; omega
-    have h1l : (t1P z).length = F := by simp [t1P, hT1_l, hDlen]; omega
-    have h2l : (t2P z).length = F := by simp [t2P, hT2_l, hDlen]; omega
-    have h3l : (lP z).length = F := by simp [lP, hLab_l, hDlen]; omega
+    have h0l : (t0P z).length = F := by simp [t0P, hT0_l, hDlen]; wr_omega
+    have h1l : (t1P z).length = F := by simp [t1P, hT1_l, hDlen]; wr_omega
+    have h2l : (t2P z).length = F := by simp [t2P, hT2_l, hDlen]; wr_omega
+    have h3l : (lP z).length = F := by simp [lP, hLab_l, hDlen]; wr_omega
     have hset0 : (t0P z).set z ((mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) = t0P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT0Table M.toMap).take z) (i := z)
-        (v := (mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) (by simp [hT0_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT0Table M.toMap)[z]'(by rw [hT0_l]; exact hz)) (by simp [hT0_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t0P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset1 : (t1P z).set z ((mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) = t1P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT1Table M.toMap).take z) (i := z)
-        (v := (mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) (by simp [hT1_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT1Table M.toMap)[z]'(by rw [hT1_l]; exact hz)) (by simp [hT1_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t1P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset2 : (t2P z).set z ((mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) = t2P (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := (mapT2Table M.toMap).take z) (i := z)
-        (v := (mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) (by simp [hT2_l]; omega) (by rw [hDlen]; omega)
+        (v := (mapT2Table M.toMap)[z]'(by rw [hT2_l]; exact hz)) (by simp [hT2_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show t2P z = _ from rfl, h1]; congr 1; rw [List.take_succ_eq_append_getElem]
     have hset3 : (lP z).set z (relab.getD vz 0 + 1) = lP (z + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := ((nodeMapLabTable M).map (fun v => relab.getD v 0 + 1)).take z)
-        (i := z) (v := relab.getD vz 0 + 1) (by simp [hLab_l]; omega) (by rw [hDlen]; omega)
+        (i := z) (v := relab.getD vz 0 + 1) (by simp [hLab_l]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [show lP z = _ from rfl, h1]; congr 1
       rw [List.take_succ_eq_append_getElem (by simp [hLab_l]; exact hz)]
       simp [hlab_z]
@@ -641,29 +641,29 @@ public theorem emitCell_meets {w : ℕ} {p : Program} {f sliceP : ℕ} (hw : 1 <
   let ps := (pArr.drop pOff).take pLen
   let vs := (vArr.drop vOff).take vLen
   let es := (eArr.drop eOff).take eLen
-  have hps_l : (encList ps).length = pLen + 1 := by simp [encList, ps]; omega
-  have hvs_l : (encList vs).length = vLen + 1 := by simp [encList, vs]; omega
-  have hes_l : (encList es).length = eLen + 1 := by simp [encList, es]; omega
+  have hps_l : (encList ps).length = pLen + 1 := by simp [encList, ps]; wr_omega
+  have hvs_l : (encList vs).length = vLen + 1 := by simp [encList, vs]; wr_omega
+  have hes_l : (encList es).length = eLen + 1 := by simp [encList, es]; wr_omega
   sep_step from (pArr, pOff, pLen, pref, rem)
   try subst pos
-  have h1l : (pref ++ encList ps).length = pref.length + pLen + 1 := by simp [hps_l]; omega
+  have h1l : (pref ++ encList ps).length = pref.length + pLen + 1 := by simp [hps_l]; wr_omega
   rw [← h1l]
   sep_step from (vArr, vOff, vLen, pref ++ encList ps, rem - (pLen + 1))
   try subst pos
   have h2l : (pref ++ encList ps ++ encList vs).length = (pref ++ encList ps).length + vLen + 1 := by
-    simp [hvs_l]; omega
+    simp [hvs_l]; wr_omega
   rw [← h2l]
   sep_step from (eArr, eOff, eLen, pref ++ encList ps ++ encList vs, rem - (pLen + 1) - (vLen + 1))
   try subst pos
   have h3l : (pref ++ encList ps ++ encList vs ++ encList es).length =
-      (pref ++ encList ps ++ encList vs).length + eLen + 1 := by simp [hes_l]; omega
-  have hrem4 : rem - (pLen + 1) - (vLen + 1) - (eLen + 1) = 1 + (rem - (pLen + vLen + eLen + 4)) := by omega
+      (pref ++ encList ps ++ encList vs).length + eLen + 1 := by simp [hes_l]; wr_omega
+  have hrem4 : rem - (pLen + 1) - (vLen + 1) - (eLen + 1) = 1 + (rem - (pLen + vLen + eLen + 4)) := by wr_omega
   have hsp : Assn.free (pOut + ((pref ++ encList ps ++ encList vs).length + eLen + 1))
       (rem - (pLen + 1) - (vLen + 1) - (eLen + 1)) =
       (pOut + (pref ++ encList ps ++ encList vs ++ encList es).length ↦ 0) *
       Assn.free (pOut + (pref.length + (pLen + vLen + eLen + 4))) (rem - (pLen + vLen + eLen + 4)) := by
     rw [hrem4, Assn.free_add', Assn.free_succ, Assn.free_zero, mul_one, ← h3l]
-    congr 2; omega
+    congr 2; wr_omega
   sep_apply hsp
   rw [← h3l]
   sep_step -- mem[out + pos] := face
@@ -750,29 +750,29 @@ public theorem emitCellRelabel_meets {w : ℕ} {p : Program} {f relSliceP sliceP
   let ps := ((pArr.drop pOff).take pLen).map (fun v => relab.getD v 0)
   let vs := ((vArr.drop vOff).take vLen).map (fun v => relab.getD v 0)
   let es := (eArr.drop eOff).take eLen
-  have hps_l : (encList ps).length = pLen + 1 := by simp [encList, ps]; omega
-  have hvs_l : (encList vs).length = vLen + 1 := by simp [encList, vs]; omega
-  have hes_l : (encList es).length = eLen + 1 := by simp [encList, es]; omega
+  have hps_l : (encList ps).length = pLen + 1 := by simp [encList, ps]; wr_omega
+  have hvs_l : (encList vs).length = vLen + 1 := by simp [encList, vs]; wr_omega
+  have hes_l : (encList es).length = eLen + 1 := by simp [encList, es]; wr_omega
   sep_step from (⟨pArr, pOff, pLen, relab, pref, rem⟩ : EmitRelabInput)
   try subst pos
-  have h1l : (pref ++ encList ps).length = pref.length + pLen + 1 := by simp [hps_l]; omega
+  have h1l : (pref ++ encList ps).length = pref.length + pLen + 1 := by simp [hps_l]; wr_omega
   rw [← h1l]
   sep_step from (⟨vArr, vOff, vLen, relab, pref ++ encList ps, rem - (pLen + 1)⟩ : EmitRelabInput)
   try subst pos
   have h2l : (pref ++ encList ps ++ encList vs).length = (pref ++ encList ps).length + vLen + 1 := by
-    simp [hvs_l]; omega
+    simp [hvs_l]; wr_omega
   rw [← h2l]
   sep_step from (eArr, eOff, eLen, pref ++ encList ps ++ encList vs, rem - (pLen + 1) - (vLen + 1))
   try subst pos
   have h3l : (pref ++ encList ps ++ encList vs ++ encList es).length =
-      (pref ++ encList ps ++ encList vs).length + eLen + 1 := by simp [hes_l]; omega
-  have hrem4 : rem - (pLen + 1) - (vLen + 1) - (eLen + 1) = 1 + (rem - (pLen + vLen + eLen + 4)) := by omega
+      (pref ++ encList ps ++ encList vs).length + eLen + 1 := by simp [hes_l]; wr_omega
+  have hrem4 : rem - (pLen + 1) - (vLen + 1) - (eLen + 1) = 1 + (rem - (pLen + vLen + eLen + 4)) := by wr_omega
   have hsp : Assn.free (pOut + ((pref ++ encList ps ++ encList vs).length + eLen + 1))
       (rem - (pLen + 1) - (vLen + 1) - (eLen + 1)) =
       (pOut + (pref ++ encList ps ++ encList vs ++ encList es).length ↦ 0) *
       Assn.free (pOut + (pref.length + (pLen + vLen + eLen + 4))) (rem - (pLen + vLen + eLen + 4)) := by
     rw [hrem4, Assn.free_add', Assn.free_succ, Assn.free_zero, mul_one, ← h3l]
-    congr 2; omega
+    congr 2; wr_omega
   sep_apply hsp
   rw [← h3l]
   sep_step -- mem[out + pos] := face

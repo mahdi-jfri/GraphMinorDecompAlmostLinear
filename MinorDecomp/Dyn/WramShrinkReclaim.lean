@@ -46,7 +46,7 @@ private lemma heap_list_dom : ∀ {a : ℕ} {l : List ℕ} {h : Heap} {c : ℤ},
     by_cases hxa : x = a
     · subst hxa; simp
     · simp only [hxa, ↓reduceIte, Option.none_or]
-      rw [ih]; omega
+      rw [ih]; wr_omega
 
 private lemma heap_block_dom {a n : ℕ} {h : Heap} {c : ℤ} (hh : Assn.block a n h c) :
     ∀ x, h x ≠ none ↔ a ≤ x ∧ x < a + n := by
@@ -82,7 +82,7 @@ private lemma heap_rcOut_dom {pOutPar capOut B3 : ℕ} {out : RcOutTD} {h : Heap
   have hne : ∀ (p q : Heap), (p.union q) x ≠ none ↔ p x ≠ none ∨ q x ≠ none := by
     intro p q; rw [ne_eq, Heap.union_eq_none, not_and_or]
   simp only [hne, d1, d2, d3, d4, d5]
-  omega
+  wr_omega
 
 private lemma heap_of_mem_range_list (a : ℕ) (mem : ℕ → ℕ) :
     ∀ n : ℕ, ∃ l : List ℕ, l.length = n ∧
@@ -105,7 +105,7 @@ private lemma heap_of_mem_range_list (a : ℕ) (mem : ℕ → ℕ) :
       by_cases hx : x = a
       · subst hx; simp
       · simp only [hx, ↓reduceIte, Option.none_or]
-        split_ifs with h1 h2 <;> first | rfl | omega
+        split_ifs with h1 h2 <;> first | rfl | wr_omega
 
 private lemma heap_of_mem_range (a n : ℕ) (mem : ℕ → ℕ) :
     let h : Heap := fun x => if a ≤ x ∧ x < a + n then some (mem x) else none
@@ -177,7 +177,7 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
   obtain ⟨h01, hFr, _, _, hd01_fr, rfl, _, h01_pre, hFr_pre⟩ := h12_pre
   obtain ⟨hPu, hG, _, _, _, rfl, _, ⟨hargs_eq, rfl, _⟩, hG_pre⟩ := h01_pre
   rw [Heap.empty_union] at hd01_fr hd12_hdr hd0 hin0 hok0
-  set S := leanShallowSpace (C (d.w + 2)) C' d.w d.G
+  wr_set S := leanShallowSpace (C (d.w + 2)) C' d.w d.G
   have hFr_dom := heap_free_dom hFr_pre
   have hG_dom := heap_list_dom hG_pre
   have hHdr_dom := heap_block_dom hHdr_pre
@@ -206,20 +206,20 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
   rw [hargs_eq.1] at hargs'
   simp only [List.cons.injEq, and_true, true_and] at hargs'
   rcases hargs' with ⟨rfl, rfl, rfl⟩
-  set hpEnd := o.value
+  wr_set hpEnd := o.value
   have hhp_le : hp ≤ pOutPar := hpure.2.2.2.2.2.2.2.2.1
   have hout_le : pOutPar + 4 * capOut + capOut * (9 * d.w + 9) ≤ hpEnd :=
     hpure.2.2.2.2.2.2.2.2.2.1
   have hhpEnd_le : hpEnd ≤ hp + S := hpure.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨D_out, _, _, _, _, _, _, hflat⟩ := hpure.2.2.2.2.2.2.2.2.2.2.2
   -- Construct reclaimed tail heap on `[hpEnd + d.r, hp + S + d.r)` from `st'.mem`:
-  set tailLen := hp + S - hpEnd
-  set hTail : Heap := fun x => if hpEnd + d.r ≤ x ∧ x < hpEnd + d.r + tailLen then some (st'.mem x) else none
+  wr_set tailLen := hp + S - hpEnd
+  wr_set hTail : Heap := fun x => if hpEnd + d.r ≤ x ∧ x < hpEnd + d.r + tailLen then some (st'.mem x) else none
   obtain ⟨hTail_blk, hTail_in, hTail_dom⟩ := heap_of_mem_range (hpEnd + d.r) tailLen st'.mem
   have hTail_in_Fr : ∀ x, hTail x ≠ none → hFr x ≠ none := by
     intro x hx
     have hx1 := (hTail_dom x).mp hx
-    exact (hFr_dom x).mpr (by omega)
+    exact (hFr_dom x).mpr (by wr_omega)
   have hTail_disj_hf : hTail.Disjoint hf := fun x => by
     by_cases hx : hTail x = none
     · exact Or.inl hx
@@ -254,7 +254,7 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
     by_cases hx : hTail x = none
     · exact Or.inl hx
     · right; by_contra hne
-      have h1 := (hTail_dom x).mp hx; have h2 := (heap_block_dom h_b1_ok x).mp hne; omega
+      have h1 := (hTail_dom x).mp hx; have h2 := (heap_block_dom h_b1_ok x).mp hne; wr_omega
   have hTail_disj_rc : hTail.Disjoint h_rc := fun x => by
     by_cases hx : hTail x = none
     · exact Or.inl hx
@@ -262,18 +262,18 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
       have h1 := (hTail_dom x).mp hx
       have h2 := (heap_rcOut_dom h_rc_ok hflat.2.1 hflat.2.2.1 hflat.2.2.2.1
         hflat.2.2.2.2.1 hflat.2.2.2.2.2.1 x).mp hne
-      omega
+      wr_omega
   have hTail_disj_b2 : hTail.Disjoint h_b2 := fun x => by
     by_cases hx : hTail x = none
     · exact Or.inl hx
     · right; by_contra hne
-      have h1 := (hTail_dom x).mp hx; have h2 := (heap_block_dom h_b2_ok x).mp hne; omega
+      have h1 := (hTail_dom x).mp hx; have h2 := (heap_block_dom h_b2_ok x).mp hne; wr_omega
   have hTail_disj_fr : hTail.Disjoint h_fr := fun x => by
     by_cases hx : hTail x = none
     · exact Or.inl hx
     · right; by_contra hne
-      have h1 := (hTail_dom x).mp hx; have h2 := (heap_free_dom h_fr_ok x).mp hne; omega
-  set hCore := (((((h_g.union h_b1).union h_rc).union h_b2).union h_fr).union h_hdr)
+      have h1 := (hTail_dom x).mp hx; have h2 := (heap_free_dom h_fr_ok x).mp hne; wr_omega
+  wr_set hCore := (((((h_g.union h_b1).union h_rc).union h_b2).union h_fr).union h_hdr)
   have hCore_disj_Tail : hCore.Disjoint hTail := by
     simp only [hCore, Heap.disjoint_union_left]
     exact ⟨⟨⟨⟨⟨hTail_disj_g.symm, hTail_disj_b1.symm⟩, hTail_disj_rc.symm⟩,
@@ -283,7 +283,7 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
   have hCore_in : hCore.In st'.mem := (Heap.in_union hd_pgc).mp ((Heap.in_union hd').mp hin').1 |>.1
   have hf_in : hf.In st'.mem := ((Heap.in_union hd').mp hin').2
   -- Assemble the new post-heap `hCore.union hTail` with credits `cCore + cgc`:
-  set cCore : ℤ := 0 + c_g + c_b1 + c_rc + c_b2 + c_fr + c_hdr
+  wr_set cCore : ℤ := 0 + c_g + c_b1 + c_rc + c_b2 + c_fr + c_hdr
   refine ⟨o, st', k, hCore.union hTail, cCore + cgc, hrun, ?_,
     Heap.disjoint_union_left.mpr ⟨hCore_disj_hf, hTail_disj_hf⟩, ?_,
     Heap.addrOk_union.mpr ⟨hCore_ok, hTail_ok⟩, hcost⟩
@@ -291,7 +291,7 @@ theorem tdLeanToShallow_reclaim {ws : ℕ} {prog : Program} {f : ℕ}
       (Heap.union_empty _).symm, rfl, ?_, hgc_ok⟩
     simp only [Spec.withCost, tdLeanToShallowReclaimSpec, Assn.iSup_apply]
     refine ⟨pG, hp, pOutHdr, K_orig, rootOut, ms, capOut, pOutPar, out,
-      hCore, hTail, cCore, 0, hCore_disj_Tail, rfl, by omega, ?_, hTail_blk⟩
+      hCore, hTail, cCore, 0, hCore_disj_Tail, rfl, by wr_omega, ?_, hTail_blk⟩
     refine ⟨((((h_g.union h_b1).union h_rc).union h_b2).union h_fr), h_hdr,
       0 + c_g + c_b1 + c_rc + c_b2 + c_fr, c_hdr, hd_ah, rfl, rfl, ?_, h_hdr_ok⟩
     refine ⟨(((h_g.union h_b1).union h_rc).union h_b2), h_fr,
@@ -321,11 +321,11 @@ lemma dynCap_le_factor_mul (M k n : ℕ) :
     dynCap M k n ≤ dynCapFactor M k * (n + 1) := by
   unfold dynCap dynCapFactor leanShrinkThreshLin
   dsimp only
-  set F := 2 ^ (dynBagCap k + 3) * (4 * M * dynBagCap k ^ 5 + 4) + 16
-  set G := 36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1)
+  wr_set F := 2 ^ (dynBagCap k + 3) * (4 * M * dynBagCap k ^ 5 + 4) + 16
+  wr_set G := 36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1)
   have h1 : G * (n + 1) + 4 ≤ (G + 4) * (n + 1) := by
     have : (G + 4) * (n + 1) = G * (n + 1) + 4 * (n + 1) := by ring
-    omega
+    wr_omega
   calc F * (G * (n + 1) + 4) ≤ F * ((G + 4) * (n + 1)) := Nat.mul_le_mul_left F h1
     _ = F * (G + 4) * (n + 1) := by ring
 
@@ -334,7 +334,7 @@ lemma dynScrZeroWords_le_shrinkScr {M k n : ℕ} (hM : 1 ≤ M) :
   unfold dynShrinkScrWords dynShrinkLeanNeed
   dsimp only
   have h1 : n + 1 ≤ M * (n + 1) := Nat.le_mul_of_pos_left _ hM
-  omega
+  wr_omega
 
 /-- Constant factor (`O_{M, k, numColors, |φ|}(1)`) for the `O(n + 1)` running time of `dynShrink`. -/
 def dynShrinkCostConst (M k numColors : ℕ) (φ : MSO2Formula numColors) : ℕ :=
@@ -361,7 +361,7 @@ lemma dynShrinkLeanNeed_le_cost {M : ℕ} (hM : 1 ≤ M) (k n : ℕ) :
     dynShrinkLeanNeed M k n ≤ (n + 1) * (M * (26 * dynBagCap k + 64) + 128) := by
   unfold dynShrinkLeanNeed dynBagCap dynEllAut leanDynWidth
   dsimp only
-  set b := M * (n + 1)
+  wr_set b := M * (n + 1)
   have hb_ge : 1 ≤ b := Nat.mul_pos hM (Nat.succ_pos n)
   have hgoal : 8 + (8 + (b + 3 * b * (3 * k + 3 + 4) + 8) + (12 * b + 16)) +
       (2 * b * (14 + 7 * (3 * k + 3)) + 6 * (3 * k + 3) + 32) =
@@ -372,12 +372,12 @@ lemma dynShrinkLeanNeed_le_cost {M : ℕ} (hM : 1 ≤ M) (k n : ℕ) :
   have h3 : b * (51 * k + 104) + b * (18 * k + 18) ≤ b * (26 * (18 * k + 19) + 64) := by
     have hr : b * (51 * k + 104) + b * (18 * k + 18) = b * (69 * k + 122) := by ring
     rw [hr]
-    exact Nat.mul_le_mul_left b (by omega)
-  have h4 : 72 ≤ (n + 1) * 128 := by omega
+    exact Nat.mul_le_mul_left b (by wr_omega)
+  have h4 : 72 ≤ (n + 1) * 128 := by wr_omega
   have hmul : b * (26 * (18 * k + 19) + 64) + (n + 1) * 128 =
       (n + 1) * (M * (26 * (18 * k + 17 + 1 + 1) + 64) + 128) := by
     dsimp only [b]; ring
-  rw [hgoal]; omega
+  rw [hgoal]; wr_omega
 
 lemma dynHdr_set_live_root_free (h : DynHdr) (ms rootOut nFree : ℕ) :
     (((h.toList.set 7 ms).set 8 rootOut).set 32 nFree) =
@@ -430,12 +430,12 @@ lemma dynShrinkLeanNeed_subbounds (M k n : ℕ) :
     (2 + 2 * (k * n + 1)) + 9 + ln ≤ dynShrinkScrWords M k n := by
   dsimp only
   have h1 : 3 * (M * (n + 1)) ≤ 3 * (M * (n + 1)) * (3 * k + 3 + 4) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have h2 : 2 * (M * (n + 1)) ≤ 2 * (M * (n + 1)) * (14 + 7 * (3 * k + 3)) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   unfold dynShrinkScrWords dynShrinkLeanNeed
   dsimp only
-  omega
+  wr_omega
 
 end ShrinkBounds
 

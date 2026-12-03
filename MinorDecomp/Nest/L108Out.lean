@@ -126,35 +126,35 @@ theorem l108OutKmap_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f matchP : 
     rw [encParts_length, hlen7, List.length_flatten]
   have hEncLen2 : (l108OutPlanarInput idx.dr).enc.length = 9 + I107.parts.flatten.length := hEncLen
   have hEncLen3 : (encParts I107.parts).length = 9 + I107.parts.flatten.length := hEncLen
-  have hs5 : (l108OutPlanarInput idx.dr).enc[6]'(by omega) = partStart I107.parts 5 := by
-    change (encParts I107.parts)[6]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
-  have hs6 : (l108OutPlanarInput idx.dr).enc[7]'(by omega) = partStart I107.parts 6 := by
-    change (encParts I107.parts)[7]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
-  have hs7 : (l108OutPlanarInput idx.dr).enc[8]'(by omega) = partStart I107.parts 7 := by
-    change (encParts I107.parts)[8]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by omega)
+  have hs5 : (l108OutPlanarInput idx.dr).enc[6]'(by wr_omega) = partStart I107.parts 5 := by
+    change (encParts I107.parts)[6]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by wr_omega)
+  have hs6 : (l108OutPlanarInput idx.dr).enc[7]'(by wr_omega) = partStart I107.parts 6 := by
+    change (encParts I107.parts)[7]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by wr_omega)
+  have hs7 : (l108OutPlanarInput idx.dr).enc[8]'(by wr_omega) = partStart I107.parts 7 := by
+    change (encParts I107.parts)[8]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I107.parts (by wr_omega)
   have hsucc5 : partStart I107.parts 6 = partStart I107.parts 5 + idx.dr.pc.nG opL := by
-    rw [partStart_succ I107.parts (by omega), hp5, hG0len]
+    rw [partStart_succ I107.parts (by wr_omega), hp5, hG0len]
   have hsucc6 : partStart I107.parts 7 = partStart I107.parts 6 + idx.dr.pc.nG opR := by
-    rw [partStart_succ I107.parts (by omega), hp6, hG1len]
+    rw [partStart_succ I107.parts (by wr_omega), hp6, hG1len]
   have hle7 : partStart I107.parts 7 ≤ I107.enc.length := by
     change partStart I107.parts 7 ≤ (encParts I107.parts).length
     rw [← hlen7]; exact (partStart_length I107.parts).le
   have hx128 : 128 ≤ idx.x := idx.I.x_ge
   have hxEven : 2 ∣ idx.x := idx.I.hx_even
-  have hxHalf : idx.x = idx.x / 2 + idx.x / 2 := by omega
+  have hxHalf : idx.x = idx.x / 2 + idx.x / 2 := by wr_omega
   have htGe : 128 * idx.x ≤ idx.I.t := idx.I.t_ge
   have hsh : idx.dr.pc.shift + idx.x ≤ idx.I.t / 2 := l108Out_shift_le_half_sub_x (dr := idx.dr)
   -- Check `I.t - shift + x / 2 ≤ I.t` from the last red gap of `opR`
   have hR1End : idx.I.t - idx.dr.pc.shift + idx.x / 2 ≤ idx.I.t := by
-    have hpos : 0 < idx.x / 2 := by omega
-    let last : Fin (idx.x / 2) := ⟨idx.x / 2 - 1, by omega⟩
+    have hpos : 0 < idx.x / 2 := by wr_omega
+    let last : Fin (idx.x / 2) := ⟨idx.x / 2 - 1, by wr_omega⟩
     have hv := l108Out_cRed_gap_val1 (dr := idx.dr) last
     have hlt := (idx.dr.pc.gap opR (idx.dr.cRed opR last)).2
     have hlast : last.1 = idx.x / 2 - 1 := rfl
-    omega
+    wr_omega
   -- Build the 4 `L108OutMatchIdx` targets
   let m0R : L108OutMatchIdx :=
     ⟨G0, idx.I.t / 2 - idx.x - idx.dr.pc.shift, idx.x / 2,
@@ -202,10 +202,10 @@ theorem l108OutKmap_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f matchP : 
   have hm0B_lo : m0B.lo = idx.I.t / 2 - idx.dr.pc.shift := rfl
   have hm1R_lo : m1R.lo = idx.I.t - idx.dr.pc.shift := rfl
   have hm1B_lo : m1B.lo = idx.I.t - idx.x - idx.dr.pc.shift := rfl
-  have hm0R_w : m0R.lo + m0R.cnt < 2 ^ w := by omega
-  have hm0B_w : m0B.lo + m0B.cnt < 2 ^ w := by omega
-  have hm1R_w : m1R.lo + m1R.cnt < 2 ^ w := by omega
-  have hm1B_w : m1B.lo + m1B.cnt < 2 ^ w := by omega
+  have hm0R_w : m0R.lo + m0R.cnt < 2 ^ w := by wr_omega
+  have hm0B_w : m0B.lo + m0B.cnt < 2 ^ w := by wr_omega
+  have hm1R_w : m1R.lo + m1R.cnt < 2 ^ w := by wr_omega
+  have hm1B_w : m1B.lo + m1B.cnt < 2 ^ w := by wr_omega
   -- Split `f0P` and `f1P` free buffers in half
   sep_apply (show Assn.free f0P idx.x =
       Assn.free f0P (idx.x / 2) * Assn.free (f0P + idx.x / 2) (idx.x / 2) by
@@ -217,28 +217,28 @@ theorem l108OutKmap_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f matchP : 
   sep_step; obtain rfl : g0S = partStart I107.parts 5 := by rw [hg0S, hs5]
   sep_step; obtain rfl : g1S = partStart I107.parts 6 := by rw [hg1S, hs6]
   sep_step; obtain rfl : g1E = partStart I107.parts 7 := by rw [hg1E, hs7]
-  sep_step; obtain rfl : nG0 = idx.dr.pc.nG opL := by rw [hnG0, hsucc5]; omega
-  sep_step; obtain rfl : nG1 = idx.dr.pc.nG opR := by rw [hnG1, hsucc6]; omega
+  sep_step; obtain rfl : nG0 = idx.dr.pc.nG opL := by rw [hnG0, hsucc5]; wr_omega
+  sep_step; obtain rfl : nG1 = idx.dr.pc.nG opR := by rw [hnG1, hsucc6]; wr_omega
   sep_step; subst hh
   sep_step; subst hhalf
   -- Opening 0 (`opL`): expose part 5 of `I107.enc`
-  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by omega))
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by wr_omega))
   sep_apply (show Assn.list (in107P + partStart I107.parts 5) (I107.parts.getD 5 []) =
       Assn.list (in107P + partStart I107.parts 5) G0 by rw [hp5])
   sep_step from m0R
   sep_step from m0B
   sep_apply (show Assn.list (in107P + partStart I107.parts 5) G0 =
       Assn.list (in107P + partStart I107.parts 5) (I107.parts.getD 5 []) by rw [hp5])
-  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by omega)).symm
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 5) (by wr_omega)).symm
   -- Opening 1 (`opR`): expose part 6 of `I107.enc`
-  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by omega))
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by wr_omega))
   sep_apply (show Assn.list (in107P + partStart I107.parts 6) (I107.parts.getD 6 []) =
       Assn.list (in107P + partStart I107.parts 6) G1 by rw [hp6])
   sep_step from m1R
   sep_step from m1B
   sep_apply (show Assn.list (in107P + partStart I107.parts 6) G1 =
       Assn.list (in107P + partStart I107.parts 6) (I107.parts.getD 6 []) by rw [hp6])
-  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by omega)).symm
+  sep_apply (l108Out_assn_split_part in107P I107.parts (i := 6) (by wr_omega)).symm
   -- Join `f0P` and `f1P` halves into full `dr.kmap` word arrays
   sep_apply (show Assn.list f0P (List.ofFn (fun j : Fin m0R.cnt => (m0R.tgt j).1)) *
       Assn.list (f0P + idx.x / 2) (List.ofFn (fun j : Fin m0B.cnt => (m0B.tgt j).1)) =
@@ -311,7 +311,7 @@ structure L108OutIdx (D : ℕ → ℕ) where
   hZ₂ : Z₂l.toFinset = Z₂
   hZ₂lt : ∀ z ∈ Z₂l, z < I.S.graph.n
   side : ℕ → Option (Fin BandKind.planar.openings)
-  bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side
+  bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side
   rem : ℕ
 
 /-- Specification of `l108Out` in `splitEntrySpec`'s exact output layout:
@@ -385,25 +385,25 @@ private theorem l108Out_free_split (hp l1 l2 l3 pad x n rem slack : ℕ) :
       Assn.free (hp + 6 + (l1 + l2 + l3 + pad) + x + x + n + rem) slack := by
   have e1 : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free]
   rw [show 6 + (l1 + l2 + l3 + pad) + x + x + n + rem + slack =
-      1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n + rem + slack by omega]
+      1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n + rem + slack by wr_omega]
   simp only [Assn.free_add', e1]
-  simp only [show hp + (1 + 1) = hp + 2 by omega,
-    show hp + (1 + 1 + 1) = hp + 3 by omega,
-    show hp + (1 + 1 + 1 + 1) = hp + 4 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1) = hp + 5 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1 + 1) = hp + 6 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1) = hp + 6 + l1 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2) = hp + 6 + l1 + l2 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3) = hp + 6 + l1 + l2 + l3 by omega,
-    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad) = hp + 6 + (l1 + l2 + l3 + pad) by omega,
+  simp only [show hp + (1 + 1) = hp + 2 by wr_omega,
+    show hp + (1 + 1 + 1) = hp + 3 by wr_omega,
+    show hp + (1 + 1 + 1 + 1) = hp + 4 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1) = hp + 5 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1) = hp + 6 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1) = hp + 6 + l1 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2) = hp + 6 + l1 + l2 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3) = hp + 6 + l1 + l2 + l3 by wr_omega,
+    show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad) = hp + 6 + (l1 + l2 + l3 + pad) by wr_omega,
     show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x) =
-      hp + 6 + (l1 + l2 + l3 + pad) + x by omega,
+      hp + 6 + (l1 + l2 + l3 + pad) + x by wr_omega,
     show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x) =
-      hp + 6 + (l1 + l2 + l3 + pad) + x + x by omega,
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x by wr_omega,
     show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n) =
-      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n by omega,
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n by wr_omega,
     show hp + (1 + 1 + 1 + 1 + 1 + 1 + l1 + l2 + l3 + pad + x + x + n + rem) =
-      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n + rem by omega]
+      hp + 6 + (l1 + l2 + l3 + pad) + x + x + n + rem by wr_omega]
 
 /-- Fold padding and the 3 scratch arrays (`f0`, `f1`, `msk`) into a single `Assn.block`. -/
 private theorem l108Out_fold_scratch {a pad x n : ℕ} {f0 f1 msk : List ℕ}
@@ -548,52 +548,52 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   have hbc7 : bcParts.getD 7 [] = r1Idx.inEnc := by
     change idx.bc.childrenParts.getD 7 [] = _; rw [l108Out_childrenParts_eq]; rfl
   -- Header word reads in `d.words`, `stEnc`, `bc.childrenWords`
-  have h_mS : idx.d.words[1]'(by omega) = partStart idx.d.parts 0 := by
-    change (encParts idx.d.parts)[1]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by omega)
-  have h_mE : idx.d.words[2]'(by omega) = partStart idx.d.parts 1 := by
-    change (encParts idx.d.parts)[2]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by omega)
+  have h_mS : idx.d.words[1]'(by wr_omega) = partStart idx.d.parts 0 := by
+    change (encParts idx.d.parts)[1]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by wr_omega)
+  have h_mE : idx.d.words[2]'(by wr_omega) = partStart idx.d.parts 1 := by
+    change (encParts idx.d.parts)[2]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start idx.d.parts (by wr_omega)
   have hdSucc : partStart idx.d.parts 1 = partStart idx.d.parts 0 + n := by
-    rw [partStart_succ idx.d.parts (by omega), hd0.1]; simp [setMask]
+    rw [partStart_succ idx.d.parts (by wr_omega), hd0.1]; simp [setMask]
   have hnLeDr : n ≤ idx.d.words.length := by
-    have h1 := partStart_mono idx.d.parts (show 1 ≤ idx.d.parts.length by omega)
+    have h1 := partStart_mono idx.d.parts (show 1 ≤ idx.d.parts.length by wr_omega)
     have h2 := partStart_length idx.d.parts
     change partStart idx.d.parts idx.d.parts.length = idx.d.words.length at h2
-    omega
-  have h_sS : stEnc[3]'(by omega) = partStart stParts 2 := by
-    change (encParts stParts)[3]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by omega)
-  have h_sE : stEnc[4]'(by omega) = partStart stParts 3 := by
-    change (encParts stParts)[4]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by omega)
+    wr_omega
+  have h_sS : stEnc[3]'(by wr_omega) = partStart stParts 2 := by
+    change (encParts stParts)[3]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by wr_omega)
+  have h_sE : stEnc[4]'(by wr_omega) = partStart stParts 3 := by
+    change (encParts stParts)[4]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start stParts (by wr_omega)
   have hstSucc : partStart stParts 3 = partStart stParts 2 + sitesL := by
-    rw [partStart_succ stParts (by omega), hstSites]
+    rw [partStart_succ stParts (by wr_omega), hstSites]
   have hsitesLeSt : sitesL ≤ stEnc.length := by
-    have h1 := partStart_mono stParts (show 3 ≤ stParts.length by omega)
+    have h1 := partStart_mono stParts (show 3 ≤ stParts.length by wr_omega)
     have h2 := partStart_length stParts
     change partStart stParts stParts.length = stEnc.length at h2
-    omega
-  have htLeSt : idx.I.t ≤ stEnc.length := by omega
-  have hxLeT : idx.x ≤ idx.I.t := by have := idx.I.t_ge; omega
-  have h_bcLen : idx.bc.childrenWords[11]'(by omega) = bcLen := by
-    change (encParts bcParts)[11]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0, encParts_getD_start bcParts (by omega),
+    wr_omega
+  have htLeSt : idx.I.t ≤ stEnc.length := by wr_omega
+  have hxLeT : idx.x ≤ idx.I.t := by have := idx.I.t_ge; wr_omega
+  have h_bcLen : idx.bc.childrenWords[11]'(by wr_omega) = bcLen := by
+    change (encParts bcParts)[11]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0, encParts_getD_start bcParts (by wr_omega),
       ← hbc10, partStart_length bcParts]
     rfl
-  have h_c0S : idx.bc.childrenWords[7]'(by omega) = partStart bcParts 6 := by
-    change (encParts bcParts)[7]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by omega)
-  have h_c1S : idx.bc.childrenWords[8]'(by omega) = partStart bcParts 7 := by
-    change (encParts bcParts)[8]'(by omega) = _
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by omega)
+  have h_c0S : idx.bc.childrenWords[7]'(by wr_omega) = partStart bcParts 6 := by
+    change (encParts bcParts)[7]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by wr_omega)
+  have h_c1S : idx.bc.childrenWords[8]'(by wr_omega) = partStart bcParts 7 := by
+    change (encParts bcParts)[8]'(by wr_omega) = _
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start bcParts (by wr_omega)
   have hbcS6 : partStart bcParts 7 = partStart bcParts 6 + r0Idx.inEnc.length := by
-    rw [partStart_succ bcParts (by omega), hbc6]
+    rw [partStart_succ bcParts (by wr_omega), hbc6]
   have hbcS7 : partStart bcParts 8 = partStart bcParts 7 + r1Idx.inEnc.length := by
-    rw [partStart_succ bcParts (by omega), hbc7]
+    rw [partStart_succ bcParts (by wr_omega), hbc7]
   have hbcEnd8 : partStart bcParts 8 ≤ bcLen := by
     change partStart bcParts 8 ≤ (encParts bcParts).length
-    exact le_trans (partStart_mono bcParts (by omega)) (partStart_length bcParts).le
+    exact le_trans (partStart_mono bcParts (by wr_omega)) (partStart_length bcParts).le
   -- Size bounds for `glueEnc`, `outB`, `memNeed`, and costs
   have hZlLe : (l108OutZl n idx.dr.pic.Z idx.Z₂l).length ≤ n :=
     l108OutZl_length_le n idx.dr.pic.Z idx.Z₂l
@@ -611,31 +611,31 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   have hUsedLeMem : 6 + outB + idx.x + idx.x + n ≤
       l108OutMem stEnc.length idx.d.words.length bcLen := by
     dsimp only [l108OutMem, outB]
-    omega
+    wr_omega
   have hZ₂LeAsg : idx.Z₂l.length ≤ asgEnc.length := by
     have : asgParts.flatten.length = idx.Z₂l.length + (sideWords idx.I.S.graph.n idx.side).length := by
       simp [asgParts]
-    omega
+    wr_omega
   have hnGLeIn107 : idx.dr.pc.nG opL + idx.dr.pc.nG opR ≤ I107.enc.length := by
     have hl7 := l108Out_i107Parts_length I107
     have h5 : partStart I107.parts 6 = partStart I107.parts 5 + idx.dr.pc.nG opL := by
-      rw [partStart_succ I107.parts (by omega), l108Out_i107Parts_eq]; simp; rfl
+      rw [partStart_succ I107.parts (by wr_omega), l108Out_i107Parts_eq]; simp; rfl
     have h6 : partStart I107.parts 7 = partStart I107.parts 6 + idx.dr.pc.nG opR := by
-      rw [partStart_succ I107.parts (by omega), l108Out_i107Parts_eq]; simp; rfl
+      rw [partStart_succ I107.parts (by wr_omega), l108Out_i107Parts_eq]; simp; rfl
     have h7 : partStart I107.parts 7 = I107.enc.length := by
       change partStart I107.parts 7 = (encParts I107.parts).length
       rw [← hl7]; exact partStart_length I107.parts
-    omega
+    wr_omega
   have hBcSum : idx.bc.B.encode.length + vl₁.length + vl₂.length + el₁.length + el₂.length +
       r0Idx.inEnc.length + r1Idx.inEnc.length ≤ bcLen :=
     l108Out_childrenParts_sum_le idx.bc
   -- Split `Assn.free hp (memNeed + idx.rem)`
   let pad := outB - (st1Enc.length + st2Enc.length + glueEnc.length)
   let slack := l108OutMem stEnc.length idx.d.words.length bcLen - (6 + outB + idx.x + idx.x + n)
-  have hOutBDecomp : st1Enc.length + st2Enc.length + glueEnc.length + pad = outB := by omega
+  have hOutBDecomp : st1Enc.length + st2Enc.length + glueEnc.length + pad = outB := by wr_omega
   have hMemDecomp : l108OutMem stEnc.length idx.d.words.length bcLen + idx.rem =
       6 + (st1Enc.length + st2Enc.length + glueEnc.length + pad) +
-        idx.x + idx.x + n + idx.rem + slack := by omega
+        idx.x + idx.x + n + idx.rem + slack := by wr_omega
   sep_apply (show Assn.free hp (l108OutMem stEnc.length idx.d.words.length bcLen + idx.rem) =
       Assn.free hp (6 + (st1Enc.length + st2Enc.length + glueEnc.length + pad) +
         idx.x + idx.x + n + idx.rem + slack) by rw [hMemDecomp])
@@ -645,10 +645,10 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   -- Read `n`, `sitesL`, `bcLen`, compute `outB`, `scr`, `f0P`, `f1P`, `mskP`
   sep_step; obtain rfl : mS = partStart idx.d.parts 0 := by rw [hmS, h_mS]
   sep_step; obtain rfl : mE = partStart idx.d.parts 1 := by rw [hmE, h_mE]
-  sep_step; obtain rfl : n_1 = n := by rw [hn_1, hdSucc]; omega
+  sep_step; obtain rfl : n_1 = n := by rw [hn_1, hdSucc]; wr_omega
   sep_step; obtain rfl : sS = partStart stParts 2 := by rw [hsS, h_sS]
   sep_step; obtain rfl : sE = partStart stParts 3 := by rw [hsE, h_sE]
-  sep_step; obtain rfl : sitesL_1 = sitesL := by rw [hsitesL_1, hstSucc]; omega
+  sep_step; obtain rfl : sitesL_1 = sitesL := by rw [hsitesL_1, hstSucc]; wr_omega
   sep_step; obtain rfl : bcLen_1 = bcLen := by rw [hbcLen_1, h_bcLen]
   sep_step; obtain rfl : outB_1 = outB := by rw [houtB_1]
   sep_step; subst hscr
@@ -662,7 +662,7 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   sep_step; obtain rfl : c1S = partStart bcParts 7 := by rw [hc1S, h_c1S]
   -- Write child state 0 at `hp + 6` via `l108CylRaysW`
   sep_step
-  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by omega))
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by wr_omega))
   sep_apply (show Assn.list (bcP + partStart bcParts 6) (bcParts.getD 6 []) =
       Assn.list (bcP + partStart bcParts 6) r0Idx.inEnc by rw [hbc6])
   sep_apply (show Assn.free (hp + 6) st1Enc.length = Assn.free (hp + 6) r0Idx.outEnc.length by
@@ -671,11 +671,11 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   sep_apply (show Assn.list (hp + 6) r0Idx.outEnc = Assn.list (hp + 6) st1Enc by rw [hst1Eq])
   sep_apply (show Assn.list (bcP + partStart bcParts 6) r0Idx.inEnc =
       Assn.list (bcP + partStart bcParts 6) (bcParts.getD 6 []) by rw [hbc6])
-  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by omega)).symm
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 6) (by wr_omega)).symm
   obtain rfl : st1L = st1Enc.length := by rw [hst1L, hst1Eq]
   -- Write child state 1 at `hp + 6 + st1Enc.length` via `l108CylRaysW`
   sep_step; subst hst2P
-  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by omega))
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by wr_omega))
   sep_apply (show Assn.list (bcP + partStart bcParts 7) (bcParts.getD 7 []) =
       Assn.list (bcP + partStart bcParts 7) r1Idx.inEnc by rw [hbc7])
   sep_apply (show Assn.free (hp + 6 + st1Enc.length) st2Enc.length =
@@ -685,11 +685,11 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
       Assn.list (hp + 6 + st1Enc.length) st2Enc by rw [hst2Eq])
   sep_apply (show Assn.list (bcP + partStart bcParts 7) r1Idx.inEnc =
       Assn.list (bcP + partStart bcParts 7) (bcParts.getD 7 []) by rw [hbc7])
-  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by omega)).symm
+  sep_apply (l108Out_assn_split_part bcP bcParts (i := 7) (by wr_omega)).symm
   obtain rfl : st2L = st2Enc.length := by rw [hst2L, hst2Eq]
   -- Write 6-part glue at `hp + 6 + st1Enc.length + st2Enc.length` via `l108OutGlue`
   sep_step; subst hglP
-  have hgl_st3 : 3 ≤ glIdx.stParts.length := by change 3 ≤ stParts.length; omega
+  have hgl_st3 : 3 ≤ glIdx.stParts.length := by change 3 ≤ stParts.length; wr_omega
   have hgl_st2 : glIdx.stParts.getD 2 [] = glIdx.gr.sites := hstSites
   have hgl_dr1 : 1 ≤ glIdx.zl.drParts.length := hd0.2
   have hgl_dr0 : glIdx.zl.drParts.getD 0 [] = setMask glIdx.zl.n (glIdx.zl.Z₁ : Set ℕ) := hd0.1
@@ -741,10 +741,10 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
   have hFold := l108Out_fold_scratch (a := hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length)
     (pad := pad) (x := idx.x) (n := n) hf0Len hf1Len hmskLen
   have hPadAdd1 : hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length + pad = hp + 6 + outB := by
-    omega
+    wr_omega
   have hPadTotal : pad + idx.x + idx.x + n =
       (hp + 6 + outB + idx.x + idx.x + n) -
-        (hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length) := by omega
+        (hp + 6 + st1Enc.length + st2Enc.length + glueEnc.length) := by wr_omega
   rw [hPadAdd1, hPadTotal] at hFold
   sep_apply hFold
   -- Return `mskP + n`
@@ -766,7 +766,7 @@ theorem l108Out_meets {w : ℕ} {D : ℕ → ℕ} {p : Program} {f kmapP raysWP 
     rw [hCostDef, hkmapN0, hkmapN1]
     dsimp only [l108OutCost, l108CylRaysWCost, l108OutGlueCost, l108OutGlueRendCost, glIdx, zlIdx, grIdx]
     clear * - hnLeDr hsitesLeSt hZ₂LeAsg hnGLeIn107 hBcSum hst1Le hst2Le hOut1Len hOut2Len
-    omega
+    wr_omega
   sep_step
 
 /-! ## Self-contained Word-RAM module `l108OutMod` -/

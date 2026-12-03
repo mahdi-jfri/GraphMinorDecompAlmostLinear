@@ -140,7 +140,7 @@ lemma RefGraftRun.d1r_eq {ws : ℕ} (R : RefGraftRun ws) : R.d1r = R.d1 := rfl
 lemma refGraftMod_addr_lt {p L ws i : ℕ} (hi : i ≤ 53) (h : p + 53 * L < 2 ^ ws) :
     i * L < 2 ^ ws ∧ p + i * L < 2 ^ ws := by
   have : i * L ≤ 53 * L := Nat.mul_le_mul_right L hi
-  omega
+  wr_omega
 
 /-- A block and a list after it fit in one block. -/
 lemma refGraftMod_block_join {p k N : ℕ} {r : List ℕ} (h : k + r.length = N) :
@@ -158,9 +158,9 @@ theorem refGraftStage1_meets {ws : ℕ} {prog : Program} {f p1P K : ℕ}
       K * refGraftPhase1Cost R.d1 + 200) := by
   sep_enter R with hws
   sep_words
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
   have hBL : dynBagCap R.d.k ≤ R.d.bufLen := by
-    have := Nat.le_mul_self (dynBagCap R.d.k); have := R.bufLen_eq; omega
+    have := Nat.le_mul_self (dynBagCap R.d.k); have := R.bufLen_eq; wr_omega
   -- The facts with `R.d.bufLen` are kept in conjunctions, so that `subst_vars` leaves `L`.
   have hlens : (R.s 6).length = R.d.bufLen ∧ (R.s 15).length = R.d.bufLen := ⟨R.sL 6, R.sL 15⟩
   have hv : RefGraftPhase1Valid ws R.d1r := R.valid1
@@ -169,9 +169,9 @@ theorem refGraftStage1_meets {ws : ℕ} {prog : Program} {f p1P K : ℕ}
   -- The steps of the addresses are fast with `R.d.bufLen` as a variable `L`.
   generalize hL0 : R.d.bufLen = L at *
   replace hL0 : R.d.bufLen = L ∧ True := ⟨hL0, trivial⟩
-  have h64 : 64 < 2 ^ ws := by omega
-  have hw : L < 2 ^ ws := by omega
-  have ha1 : pScr + L < 2 ^ ws := by omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have hw : L < 2 ^ ws := by wr_omega
+  have ha1 : pScr + L < 2 ^ ws := by wr_omega
   obtain ⟨hm2, ha2⟩ := refGraftMod_addr_lt (i := 2) (by norm_num) hws
   obtain ⟨hm3, ha3⟩ := refGraftMod_addr_lt (i := 3) (by norm_num) hws
   obtain ⟨hm4, ha4⟩ := refGraftMod_addr_lt (i := 4) (by norm_num) hws
@@ -205,7 +205,7 @@ theorem refGraftStage1_meets {ws : ℕ} {prog : Program} {f p1P K : ℕ}
   obtain ⟨s6, s15⟩ := hlens
   sep_apply (refGraftP1_split (p := pScr + 6 * L) (k := dynBagCap R.d.k) (xs := R.s 6)
     (by rw [s6]; exact hBL))
-  sep_apply (refGraftP1_split (p := pScr + 15 * L) (k := 3) (xs := R.s 15) (by rw [s15]; omega))
+  sep_apply (refGraftP1_split (p := pScr + 15 * L) (k := 3) (xs := R.s 15) (by rw [s15]; wr_omega))
   obtain ⟨hL0, -⟩ := hL0
   subst hL0
   -- The fields of `R.d1r` reduce, so the atoms of the callee match the atoms here.

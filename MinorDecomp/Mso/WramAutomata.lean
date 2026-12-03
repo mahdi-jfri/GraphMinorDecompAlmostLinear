@@ -25,8 +25,8 @@ theorem bit_testBit_iff (v bit : ℕ) :
     ((v >>> bit) &&& 1 = 1) ↔ v.testBit bit = true := by
   rw [Nat.and_one_is_mod, Nat.shiftRight_eq_div_pow, Nat.testBit,
     Nat.and_comm 1, Nat.shiftRight_eq_div_pow, Nat.and_one_is_mod]
-  have : (v / 2 ^ bit) % 2 < 2 := Nat.mod_lt _ (by omega)
-  cases h : (v / 2 ^ bit) % 2 <;> simp_all <;> omega
+  have : (v / 2 ^ bit) % 2 < 2 := Nat.mod_lt _ (by wr_omega)
+  cases h : (v / 2 ^ bit) % 2 <;> simp_all <;> wr_omega
 
 theorem extractBitList_length_le (nodeMap val : List ℕ) (bit k : ℕ) :
     (extractBitList nodeMap val bit k).length ≤ k := by
@@ -35,8 +35,8 @@ theorem extractBitList_length_le (nodeMap val : List ℕ) (bit k : ℕ) :
   | succ k ih =>
     unfold extractBitList; dsimp only
     split_ifs
-    · simp only [List.length_append, List.length_singleton]; omega
-    · omega
+    · simp only [List.length_append, List.length_singleton]; wr_omega
+    · wr_omega
 
 theorem mem_extractBitList_iff (nodeMap val : List ℕ) (bit k x : ℕ) :
     x ∈ extractBitList nodeMap val bit k ↔
@@ -50,8 +50,8 @@ theorem mem_extractBitList_iff (nodeMap val : List ℕ) (bit k x : ℕ) :
       rw [List.mem_append, List.mem_singleton, ih]
       constructor
       · rintro (⟨h1, h2⟩ | rfl)
-        · exact ⟨by omega, h2⟩
-        · exact ⟨by omega, h⟩
+        · exact ⟨by wr_omega, h2⟩
+        · exact ⟨by wr_omega, h⟩
       · rintro ⟨h1, h2⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp h1) with hlt | rfl
         · exact Or.inl ⟨hlt, h2⟩
@@ -59,7 +59,7 @@ theorem mem_extractBitList_iff (nodeMap val : List ℕ) (bit k x : ℕ) :
     · rw [ih]
       rw [bit_testBit_iff] at h
       constructor
-      · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+      · rintro ⟨h1, h2⟩; exact ⟨by wr_omega, h2⟩
       · rintro ⟨h1, h2⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp h1) with hlt | rfl
         · exact ⟨hlt, h2⟩
@@ -75,7 +75,7 @@ theorem extractBitList_nodup (nodeMap val : List ℕ) (bit k : ℕ) :
     · refine List.nodup_append.mpr ⟨ih, List.nodup_singleton k, fun a ha b hb => ?_⟩
       simp only [List.mem_singleton] at hb; rw [hb]
       have := ((mem_extractBitList_iff nodeMap val bit k a).mp ha).1
-      omega
+      wr_omega
     · exact ih
 
 /-- Extract one witness set for bit `bit` into `outAddr[pos .. pos + cnt]` (length prefix at `pos`,
@@ -130,7 +130,7 @@ private theorem set_zero_append_singleton (xs : List ℕ) (rem x : ℕ) (h : xs.
       (0 :: (xs ++ [x])) ++ List.replicate (rem - (xs.length + 2)) 0 := by
   have hrep : List.replicate (rem - (xs.length + 1)) 0 =
       0 :: List.replicate (rem - (xs.length + 2)) 0 := by
-    rw [show rem - (xs.length + 1) = (rem - (xs.length + 2)) + 1 by omega, List.replicate_succ]
+    rw [show rem - (xs.length + 1) = (rem - (xs.length + 2)) + 1 by wr_omega, List.replicate_succ]
   rw [hrep, show xs.length + 1 = (0 :: xs).length by simp, List.set_append_right _ _ le_rfl,
     Nat.sub_self, List.set_cons_zero]
   simp [List.append_assoc]
@@ -140,12 +140,12 @@ theorem decodeOneSet_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((decodeOneSetSpec w).withCost fun x _ => 80 * x.n + 50) := by
   sep_enter x with hnm_len hnm_lt hrem_ge hpos_w
   sep_words
-  have hout_w : outAddr + x.pos + x.rem ≤ 2 ^ w := (by assumption : 0 < x.rem → _) (by omega)
+  have hout_w : outAddr + x.pos + x.rem ≤ 2 ^ w := (by assumption : 0 < x.rem → _) (by wr_omega)
   sep_step -- cnt := 0
   sep_apply (show Assn.free (outAddr + x.pos) x.rem ≤
       Assn.list (outAddr + x.pos) ((0 :: extractBitList x.nodeMap x.val x.bit 0) ++
         List.replicate (x.rem - ((extractBitList x.nodeMap x.val x.bit 0).length + 1)) 0) * Assn.gc by
-    have h1 : x.rem = 1 + (x.rem - 1) := by omega
+    have h1 : x.rem = 1 + (x.rem - 1) := by wr_omega
     simp only [extractBitList, List.length_nil, Nat.zero_add, List.cons_append, List.nil_append]
     rw [Assn.free, h1, List.replicate_add]
     simp [Assn.list_cons, Assn.list_nil]; exact Assn.le_mul_gc _)
@@ -162,9 +162,9 @@ theorem decodeOneSet_meets {w : ℕ} {p : Program} {f : ℕ}
   · generalize hxs : extractBitList x.nodeMap x.val x.bit k = xs
     have hxs_le : xs.length ≤ k := by rw [← hxs]; exact extractBitList_length_le ..
     have hbuf_len : ((0 :: xs) ++ List.replicate (x.rem - (xs.length + 1)) 0).length = x.rem := by
-      simp; omega
-    have hu_eq : x.nodeMap[k]'(by omega) = x.nodeMap.getD k 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hu_lt : x.nodeMap.getD k 0 < x.val.length := hnm_lt k (by omega)
+      simp; wr_omega
+    have hu_eq : x.nodeMap[k]'(by wr_omega) = x.nodeMap.getD k 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hu_lt : x.nodeMap.getD k 0 < x.val.length := hnm_lt k (by wr_omega)
     have hv_eq : x.val[x.nodeMap.getD k 0]'hu_lt = x.val.getD (x.nodeMap.getD k 0) 0 :=
       (List.getD_eq_getElem _ _ hu_lt).symm
     have hstep_eq : extractBitList x.nodeMap x.val x.bit (k + 1) =
@@ -178,21 +178,22 @@ theorem decodeOneSet_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- b := (v >>> bit) &&& 1
     try subst b
     sep_step -- if b == 1
-    · simp only [show ((x.val.getD (x.nodeMap.getD k 0) 0) >>> x.bit) &&& 1 = 1 by omega, ↓reduceIte]
+    · simp only [show ((x.val.getD (x.nodeMap.getD k 0) 0) >>> x.bit) &&& 1 = 1 by wr_omega, ↓reduceIte]
       sep_step -- cnt := cnt + 1
       subst cnt
-      have hidx_eq : outAddr + (x.pos + (xs.length + 1)) = (outAddr + x.pos) + (xs.length + 1) := by omega
+      have hidx_eq : outAddr + (x.pos + (xs.length + 1)) = (outAddr + x.pos) + (xs.length + 1) := by wr_omega
       sep_step -- mem[outAddr + (pos + cnt)] := k
-      rw [set_zero_append_singleton xs x.rem k (by omega)]
+      rw [set_zero_append_singleton xs x.rem k (by wr_omega)]
       simp only [List.length_append, List.length_singleton]
-    · simp only [show ¬ ((x.val.getD (x.nodeMap.getD k 0) 0) >>> x.bit) &&& 1 = 1 by omega, ↓reduceIte]
+    · simp only [show ¬ ((x.val.getD (x.nodeMap.getD k 0) 0) >>> x.bit) &&& 1 = 1 by wr_omega, ↓reduceIte]
       sep_run
   · generalize hxs : extractBitList x.nodeMap x.val x.bit x.n = xs
     have hxs_le : xs.length ≤ x.n := by rw [← hxs]; exact extractBitList_length_le ..
     have hbuf_len : ((0 :: xs) ++ List.replicate (x.rem - (xs.length + 1)) 0).length = x.rem := by
-      simp; omega
+      simp; wr_omega
     sep_step -- mem[outAddr + pos] := cnt
     sep_step -- res := pos + cnt + 1
+    have hres_eq : res = x.pos + (encList xs).length := by simp [encList]; wr_omega
     have hset0 : ((0 :: xs) ++ List.replicate (x.rem - (xs.length + 1)) 0).set 0 xs.length =
         encList xs ++ List.replicate (x.rem - (encList xs).length) 0 := by
       simp [encList]
@@ -255,10 +256,10 @@ theorem length_flatMap_encList_take_v (nV n : ℕ) (vertNode val : List ℕ) (i 
       rw [hget]
       have hlen := extractBitList_length_le vertNode val i n
       simp only [encList, List.length_cons]
-      rw [Nat.add_mul, Nat.one_mul]; omega
-    · rw [List.take_of_length_le (by simp [decodedVLists]; omega)]
-      rw [List.take_of_length_le (by simp [decodedVLists]; omega)] at ih
-      rw [Nat.add_mul, Nat.one_mul]; omega
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
+    · rw [List.take_of_length_le (by simp [decodedVLists]; wr_omega)]
+      rw [List.take_of_length_le (by simp [decodedVLists]; wr_omega)] at ih
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
 
 theorem length_flatMap_encList_take_e (nV nE m : ℕ) (edgeNode val : List ℕ) (j : ℕ) :
     (((decodedELists nV nE m edgeNode val).take j).flatMap encList).length ≤ j * (m + 1) := by
@@ -273,10 +274,10 @@ theorem length_flatMap_encList_take_e (nV nE m : ℕ) (edgeNode val : List ℕ) 
       rw [hget]
       have hlen := extractBitList_length_le edgeNode val (nV + j) m
       simp only [encList, List.length_cons]
-      rw [Nat.add_mul, Nat.one_mul]; omega
-    · rw [List.take_of_length_le (by simp [decodedELists]; omega)]
-      rw [List.take_of_length_le (by simp [decodedELists]; omega)] at ih
-      rw [Nat.add_mul, Nat.one_mul]; omega
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
+    · rw [List.take_of_length_le (by simp [decodedELists]; wr_omega)]
+      rw [List.take_of_length_le (by simp [decodedELists]; wr_omega)] at ih
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
 
 def decodeSetsSpec (w nV nE : ℕ) : Spec DecodeSetsInput where
   pre := fun x args =>
@@ -314,36 +315,36 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
     (hdec1 : Meets w p dec1P ((decodeOneSetSpec w).withCost fun x _ => 80 * x.n + 50)) :
     Meets w p f ((decodeSetsSpec w nV nE).withCost fun x _ => decodeSetsCost nV nE x.n x.m) := by
   sep_enter x with hvn_len hen_len hvn_lt hen_lt hwb_w hnvne_w
-  set cap := witnessBound nV nE x.n x.m
+  wr_set cap := witnessBound nV nE x.n x.m
   have hcap_eq : cap = 1 + nV * (x.n + 1) + 1 + nE * (x.m + 1) := by
-    unfold cap witnessBound; rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_one]; omega
+    unfold cap witnessBound; rw [Nat.mul_add, Nat.mul_add, Nat.mul_one, Nat.mul_one]; wr_omega
   sep_words
-  have hout_w : outAddr + cap ≤ 2 ^ w := (by assumption : 0 < cap → _) (by omega)
+  have hout_w : outAddr + cap ≤ 2 ^ w := (by assumption : 0 < cap → _) (by wr_omega)
   have hcost_v : ∀ i < nV,
       ((nV - i) * (80 * x.n + 90) + nE * (80 * x.m + 100) + 60 : ℤ) -
       ((nV - (i + 1)) * (80 * x.n + 90) + nE * (80 * x.m + 100) + 60 : ℤ) =
       (80 * x.n + 90 : ℕ) := by
     intro i hi
     have hnat : (nV - i) * (80 * x.n + 90) = (nV - (i + 1)) * (80 * x.n + 90) + (80 * x.n + 90) := by
-      rw [show nV - i = (nV - (i + 1)) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show nV - i = (nV - (i + 1)) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     have h1 : (((nV - i) * (80 * x.n + 90) : ℕ) : ℤ) =
         (((nV - (i + 1)) * (80 * x.n + 90) : ℕ) : ℤ) + ((80 * x.n + 90 : ℕ) : ℤ) := by
       exact_mod_cast hnat
-    push_cast at h1 ⊢; linarith
+    push_cast at h1 ⊢; wr_linarith
   have hcost_e : ∀ j < nE,
       ((nE - j) * (80 * x.m + 90) + 25 : ℤ) -
       ((nE - (j + 1)) * (80 * x.m + 90) + 25 : ℤ) =
       (80 * x.m + 90 : ℕ) := by
     intro j hj
     have hnat : (nE - j) * (80 * x.m + 90) = (nE - (j + 1)) * (80 * x.m + 90) + (80 * x.m + 90) := by
-      rw [show nE - j = (nE - (j + 1)) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show nE - j = (nE - (j + 1)) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     have h1 : (((nE - j) * (80 * x.m + 90) : ℕ) : ℤ) =
         (((nE - (j + 1)) * (80 * x.m + 90) : ℕ) : ℤ) + ((80 * x.m + 90 : ℕ) : ℤ) := by
       exact_mod_cast hnat
-    push_cast at h1 ⊢; linarith
+    push_cast at h1 ⊢; wr_linarith
   sep_apply (show Assn.free outAddr cap ≤
       Assn.free outAddr 1 * Assn.free (outAddr + 1) (cap - 1) * Assn.gc by
-    conv_lhs => rw [show cap = 1 + (cap - 1) by omega]
+    conv_lhs => rw [show cap = 1 + (cap - 1) by wr_omega]
     rw [Assn.free_add']; exact Assn.le_mul_gc _)
   sep_step -- mem[outAddr + 0] := nV
   sep_step -- pos := 1
@@ -352,8 +353,8 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
       Assn.free (outAddr + (nV :: ((decodedVLists nV x.n x.vertNode x.val).take 0).flatMap encList).length)
         (cap - (nV :: ((decodedVLists nV x.n x.vertNode x.val).take 0).flatMap encList).length) * Assn.gc by
     simp; exact Assn.le_mul_gc _)
-  have hcost_entry1 : (decodeSetsCost nV nE x.n x.m : ℤ) - 9 - (((nV - 0) * 9 + 8 : ℕ) : ℤ) -
-      (((nV - 0 : ℕ) : ℤ) * (80 * x.n + 90) + nE * (80 * x.m + 100) + 60) ≥ 0 := by
+  have hcost_entry1 : 0 ≤ (decodeSetsCost nV nE x.n x.m : ℤ) - 9 - (((nV - 0) * 9 + 8 : ℕ) : ℤ) -
+      (((nV : ℤ) - ((0 : ℕ) : ℤ)) * (80 * x.n + 90) + nE * (80 * x.m + 100) + 60) := by
     unfold decodeSetsCost
     have h1 : nV * (80 * x.n + 110) = nV * (80 * x.n + 90) + nV * 9 + 11 * nV := by ring
     have h2 : nE * (80 * x.m + 110) = nE * (80 * x.m + 100) + 10 * nE := by ring
@@ -361,7 +362,7 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
         nV * (80 * x.n + 90) + nV * 9 + 11 * nV := by exact_mod_cast h1
     have h4 : (((nE * (80 * x.m + 110) : ℕ) : ℤ)) =
         nE * (80 * x.m + 100) + 10 * nE := by exact_mod_cast h2
-    simp only [Nat.sub_zero]; push_cast; linarith
+    simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]; push_cast; wr_linarith
   sep_for (fun i (tmp : ℕ × ℕ) =>
     let pref := nV :: ((decodedVLists nV x.n x.vertNode x.val).take i).flatMap encList
     ⟨[nV, nE, x.n, x.m, vnAddr, enAddr, valAddr, outAddr, pref.length, i, tmp.1, tmp.2],
@@ -375,13 +376,13 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
         1 + i * (x.n + 1) := by
       simp only [List.length_cons]
       have := length_flatMap_encList_take_v nV x.n x.vertNode x.val i
-      omega
+      wr_omega
     have hrem_ge : x.n + 1 ≤ cap - (nV :: ((decodedVLists nV x.n x.vertNode x.val).take i).flatMap encList).length := by
       have h1 : (i + 1) * (x.n + 1) ≤ nV * (x.n + 1) := Nat.mul_le_mul_right (x.n + 1) hhi
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
     have hpos_w : (nV :: ((decodedVLists nV x.n x.vertNode x.val).take i).flatMap encList).length + x.n + 1 < 2 ^ w := by
       have h1 : (i + 1) * (x.n + 1) ≤ nV * (x.n + 1) := Nat.mul_le_mul_right (x.n + 1) hhi
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
     sep_step from (⟨x.n, x.vertNode, x.val, i,
       (nV :: ((decodedVLists nV x.n x.vertNode x.val).take i).flatMap encList).length,
       cap - (nV :: ((decodedVLists nV x.n x.vertNode x.val).take i).flatMap encList).length⟩ : DecodeOneSetInput) -- dec1P
@@ -419,14 +420,14 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
     rw [hv_eq, hv_len]
     have hv_len_le : (encLists (decodedVLists nV x.n x.vertNode x.val)).length ≤ 1 + nV * (x.n + 1) := by
       rw [← hv_eq, List.length_cons]
-      have := length_flatMap_encList_take_v nV x.n x.vertNode x.val nV; omega
+      have := length_flatMap_encList_take_v nV x.n x.vertNode x.val nV; wr_omega
     sep_apply (show Assn.free (outAddr + (encLists (decodedVLists nV x.n x.vertNode x.val)).length)
           (cap - (encLists (decodedVLists nV x.n x.vertNode x.val)).length) ≤
         Assn.free (outAddr + (encLists (decodedVLists nV x.n x.vertNode x.val)).length) 1 *
         Assn.free (outAddr + (encLists (decodedVLists nV x.n x.vertNode x.val)).length + 1)
           (cap - ((encLists (decodedVLists nV x.n x.vertNode x.val)).length + 1)) * Assn.gc by
       conv_lhs => rw [show cap - (encLists (decodedVLists nV x.n x.vertNode x.val)).length =
-        1 + (cap - ((encLists (decodedVLists nV x.n x.vertNode x.val)).length + 1)) by omega]
+        1 + (cap - ((encLists (decodedVLists nV x.n x.vertNode x.val)).length + 1)) by wr_omega]
       rw [Assn.free_add']; exact Assn.le_mul_gc _)
     sep_step -- mem[outAddr + pos] := nE
     sep_step -- pos := pos + 1
@@ -448,7 +449,7 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
       have h2 : nE * (80 * x.m + 100) = nE * (80 * x.m + 90) + nE * 9 + nE := by ring
       have h4 : (((nE * (80 * x.m + 100) : ℕ) : ℤ)) =
           nE * (80 * x.m + 90) + nE * 9 + nE := by exact_mod_cast h2
-      simp only [Nat.sub_zero]; push_cast; linarith
+      simp only [Nat.sub_zero]; push_cast; wr_linarith
     sep_for (fun j (bit0 : ℕ) =>
       let pref := encLists (decodedVLists nV x.n x.vertNode x.val) ++
         (nE :: ((decodedELists nV nE x.m x.edgeNode x.val).take j).flatMap encList)
@@ -464,15 +465,15 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
           1 + nV * (x.n + 1) + 1 + j * (x.m + 1) := by
         simp only [List.length_append, List.length_cons]
         have := length_flatMap_encList_take_e nV nE x.m x.edgeNode x.val j
-        omega
+        wr_omega
       have hrem_ge : x.m + 1 ≤ cap - (encLists (decodedVLists nV x.n x.vertNode x.val) ++
           (nE :: ((decodedELists nV nE x.m x.edgeNode x.val).take j).flatMap encList)).length := by
         have h1 : (j + 1) * (x.m + 1) ≤ nE * (x.m + 1) := Nat.mul_le_mul_right (x.m + 1) hhi
-        rw [Nat.add_mul, Nat.one_mul] at h1; omega
+        rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
       have hpos_w : (encLists (decodedVLists nV x.n x.vertNode x.val) ++
           (nE :: ((decodedELists nV nE x.m x.edgeNode x.val).take j).flatMap encList)).length + x.m + 1 < 2 ^ w := by
         have h1 : (j + 1) * (x.m + 1) ≤ nE * (x.m + 1) := Nat.mul_le_mul_right (x.m + 1) hhi
-        rw [Nat.add_mul, Nat.one_mul] at h1; omega
+        rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
       sep_step -- bit := nV + j
       sep_step from (⟨x.m, x.edgeNode, x.val, nV + j,
         (encLists (decodedVLists nV x.n x.vertNode x.val) ++
@@ -533,7 +534,7 @@ theorem decodeSets_meets {w nV nE : ℕ} {p : Program} {f dec1P : ℕ}
           (decodedELists nV nE x.m x.edgeNode x.val)).length ≤ cap := by
         rw [← he_eq, List.length_append, List.length_cons]
         have := length_flatMap_encList_take_e nV nE x.m x.edgeNode x.val nE
-        omega
+        wr_omega
       rw [he_eq]
       sep_run
 

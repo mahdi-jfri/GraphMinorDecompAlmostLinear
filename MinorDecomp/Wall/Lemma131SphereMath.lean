@@ -129,7 +129,7 @@ public lemma filterMap_some_getElem {α : Type} (f : α → Option ℕ) (l : Lis
     cases i with
     | zero => simp [hy]
     | succ k =>
-      have hk : k < as.length := by simp at hi; omega
+      have hk : k < as.length := by simp at hi; wr_omega
       simpa [hy] using ih (fun x hx => hall x (List.mem_cons_of_mem a hx)) k hk
 
 private lemma sphere_node_side_or_Om {S : Society} {R_cyl : Rendition}
@@ -298,7 +298,7 @@ public theorem buildSphereStepConcrete {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   let B_Z := B.toDeleteVerts hdisjZ
   let V_off : Finset ℕ := Finset.range G.n \ Z
   let arcChoice : Fin R_cyl.cells.length → Bool := fun _ => false
-  have hh2 : 2 ≤ 6 * σ + 21 := by omega
+  have hh2 : 2 ≤ 6 * σ + 21 := by wr_omega
   have hcomp_off : ∀ v ∈ B_Z.compassVerts, v ∈ V_off := fun v hv => by
     have := B.compassVerts_disjoint_deleteVerts hh2 hh2 hdisjZ v hv
     exact Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr this.1, this.2⟩

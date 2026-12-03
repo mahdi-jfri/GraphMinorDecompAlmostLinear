@@ -230,12 +230,12 @@ private lemma lhRun_s2b_free (q2 n m lenCr0 FT : ℕ) :
       Assn.free (q2 + n + m + 3 * lenCr0 + 3 * FT) lenCr0 *
       Assn.free (q2 + n + m + 4 * lenCr0 + 3 * FT) n := by
   rw [show 2 * n + m + 4 * lenCr0 + 3 * FT =
-      n + (m + (lenCr0 + (lenCr0 + (FT + ((FT + FT) + (lenCr0 + (lenCr0 + n))))))) by omega]
+      n + (m + (lenCr0 + (lenCr0 + (FT + ((FT + FT) + (lenCr0 + (lenCr0 + n))))))) by wr_omega]
   simp only [lhRun_free_split_add]
-  have e1 : q2 + n + m + lenCr0 + lenCr0 = q2 + n + m + 2 * lenCr0 := by omega
-  have e2 : q2 + n + m + 2 * lenCr0 + FT + (FT + FT) = q2 + n + m + 2 * lenCr0 + 3 * FT := by omega
-  have e3 : q2 + n + m + 2 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 3 * lenCr0 + 3 * FT := by omega
-  have e4 : q2 + n + m + 3 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 4 * lenCr0 + 3 * FT := by omega
+  have e1 : q2 + n + m + lenCr0 + lenCr0 = q2 + n + m + 2 * lenCr0 := by wr_omega
+  have e2 : q2 + n + m + 2 * lenCr0 + FT + (FT + FT) = q2 + n + m + 2 * lenCr0 + 3 * FT := by wr_omega
+  have e3 : q2 + n + m + 2 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 3 * lenCr0 + 3 * FT := by wr_omega
+  have e4 : q2 + n + m + 3 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 4 * lenCr0 + 3 * FT := by wr_omega
   simp only [e1, e2, e3, e4, mul_assoc]
 
 private lemma lhRun_s2b_block_mid (p lenCr0 FT : ℕ) :
@@ -244,18 +244,18 @@ private lemma lhRun_s2b_block_mid (p lenCr0 FT : ℕ) :
     Assn.block (p + 2 * lenCr0 + 3 * FT) lenCr0 *
     Assn.block (p + 3 * lenCr0 + 3 * FT) lenCr0 =
     Assn.block p (4 * lenCr0 + 3 * FT) := by
-  rw [show 4 * lenCr0 + 3 * FT = lenCr0 + (lenCr0 + (FT + ((FT + FT) + (lenCr0 + lenCr0)))) by omega]
+  rw [show 4 * lenCr0 + 3 * FT = lenCr0 + (lenCr0 + (FT + ((FT + FT) + (lenCr0 + lenCr0)))) by wr_omega]
   simp only [Assn.block_add]
-  have e1 : p + lenCr0 + lenCr0 = p + 2 * lenCr0 := by omega
-  have e2 : p + 2 * lenCr0 + FT + (FT + FT) = p + 2 * lenCr0 + 3 * FT := by omega
-  have e3 : p + 2 * lenCr0 + 3 * FT + lenCr0 = p + 3 * lenCr0 + 3 * FT := by omega
+  have e1 : p + lenCr0 + lenCr0 = p + 2 * lenCr0 := by wr_omega
+  have e2 : p + 2 * lenCr0 + FT + (FT + FT) = p + 2 * lenCr0 + 3 * FT := by wr_omega
+  have e3 : p + 2 * lenCr0 + 3 * FT + lenCr0 = p + 3 * lenCr0 + 3 * FT := by wr_omega
   simp only [e1, e2, e3, mul_assoc]
 
 private lemma lhRun_s2b_block_full (q2 n m lenCr0 FT : ℕ) :
     Assn.block q2 (2 * n + m + 4 * lenCr0 + 3 * FT) =
       (Assn.block q2 n * Assn.block (q2 + n) m * Assn.block (q2 + n + m + 4 * lenCr0 + 3 * FT) n) *
       Assn.block (q2 + n + m) (4 * lenCr0 + 3 * FT) := by
-  rw [show 2 * n + m + 4 * lenCr0 + 3 * FT = n + (m + ((4 * lenCr0 + 3 * FT) + n)) by omega]
+  rw [show 2 * n + m + 4 * lenCr0 + 3 * FT = n + (m + ((4 * lenCr0 + 3 * FT) + n)) by wr_omega]
   simp only [Assn.block_add]; ac_rfl
 
 private lemma lhRun_s2b_fits {pCyl q2 stCr0V stCr0E lenCr0 FT n m cylLen rem W : ℕ}
@@ -269,7 +269,7 @@ private lemma lhRun_s2b_fits {pCyl q2 stCr0V stCr0E lenCr0 FT n m cylLen rem W :
     q2 + n + m + 2 * lenCr0 + 3 * FT + lenCr0 < W ∧
     q2 + n + m + 3 * lenCr0 + 3 * FT + lenCr0 < W ∧
     q2 + n + m + 4 * lenCr0 + 3 * FT + n < W := by
-  omega
+  wr_omega
 
 private lemma lhRun_free_chunk3 (p : ℕ) :
     Assn.free p 3 = Assn.list p [0, 0, 0] := rfl
@@ -329,7 +329,7 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   have hrc_eMask := hf.hCrop.2.2.2.2.2.2.2.2.2.2.1
   have hrc_mCI0Old := hf.hCrop.2.2.2.2.2.2.2.2.2.2.2.1
   generalize hrc_def : (letterHandleCropDet idx).ring = rc at *
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   have hcyl_eq : idx.cylEnc = encParts ls := rfl
   let g := idx.c + Wall.lemma106L idx.p + 1
   let r0 := idx.c + 1
@@ -348,15 +348,15 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   clear hrc_Ω hrc_vMask hrc_eMask hrc_mCI0Old
   have hr0_lt := hf.hr0_lt
   have hCr0_edges := hf.hCr0_edges
-  have hspCr0 := lhRun_encParts_split2 pCyl ls (i := 9 + r0) (j := 9 + idx.s + r0) (by omega) (by omega)
+  have hspCr0 := lhRun_encParts_split2 pCyl ls (i := 9 + r0) (j := 9 + idx.s + r0) (by wr_omega) (by wr_omega)
   dsimp only at hspCr0
   rw [cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨r0, hf.hr0_lt⟩,
     cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨r0, hf.hr0_lt⟩, ← hcyl_eq] at hspCr0
   have hstCr0V_le : partStart ls (9 + r0) + Cr0.verts.length ≤ idx.cylEnc.length := by
-    have := partStart_add_le ls (i := 9 + r0) (by omega)
+    have := partStart_add_le ls (i := 9 + r0) (by wr_omega)
     rwa [cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨r0, hf.hr0_lt⟩, ← hcyl_eq] at this
   have hstCr0E_le : partStart ls (9 + idx.s + r0) + Cr0.verts.length ≤ idx.cylEnc.length := by
-    have := partStart_add_le ls (i := 9 + idx.s + r0) (by omega)
+    have := partStart_add_le ls (i := 9 + idx.s + r0) (by wr_omega)
     rw [cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨r0, hf.hr0_lt⟩, hCr0_edges, ← hcyl_eq] at this
     exact this
   have hHdrL : (lhRunCropHdrList idx hf pCyl).length = 19 := by simp [lhRunCropHdrList]
@@ -369,30 +369,30 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   generalize hHdrList_def : lhRunCropHdrList idx hf pCyl = hdrList at *
   generalize hS1List_def : s1.toList = s1List at *
   generalize hS2AList_def : s2a.toList idx = s2aList at *
-  have hH2 : hdrList[2]'(by omega) = idx.R.cells.length := by subst hdrList; rfl
-  have hH3 : hdrList[3]'(by omega) = idx.S.graph.n := by subst hdrList; rfl
-  have hH4 : hdrList[4]'(by omega) = idx.S.graph.m := by subst hdrList; rfl
-  have hH10 : hdrList[10]'(by omega) = idx.T.map.F := by subst hdrList; rfl
-  have hH12 : hdrList[12]'(by omega) = idx.T.centerFlag.1 := by subst hdrList; rfl
-  have hH15 : hdrList[15]'(by omega) = Cg.verts.length := by subst hdrList; rfl
-  have hH16 : hdrList[16]'(by omega) = pCyl + stCr0V := by subst hdrList; rw [← hstCr0V]; rfl
-  have hH17 : hdrList[17]'(by omega) = pCyl + stCr0E := by subst hdrList; rw [← hstCr0E]; rfl
-  have hH18 : hdrList[18]'(by omega) = Cr0.verts.length := by subst hdrList; rfl
-  have hL0 : s1List[0]'(by omega) = s1.pLbt := by subst s1List; rfl
-  have hL1 : s1List[1]'(by omega) = s1.pT0 := by subst s1List; rfl
-  have hL2 : s1List[2]'(by omega) = s1.pT1 := by subst s1List; rfl
-  have hL3 : s1List[3]'(by omega) = s1.pT2 := by subst s1List; rfl
-  have hL5 : s1List[5]'(by omega) = s1.pIsNode := by subst s1List; rfl
-  have hL8 : s1List[8]'(by omega) = s1.pVF := by subst s1List; rfl
-  have hL9 : s1List[9]'(by omega) = s1.pVO := by subst s1List; rfl
-  have hL10 : s1List[10]'(by omega) = s1.pEF := by subst s1List; rfl
-  have hL11 : s1List[11]'(by omega) = s1.pEO := by subst s1List; rfl
-  have hL12 : s1List[12]'(by omega) = s1.pEdgeCell := by subst s1List; rfl
-  have hL13 : s1List[13]'(by omega) = s1.pChordTab := by subst s1List; rfl
-  have hL14 : s1List[14]'(by omega) = s1.pShrunk := by subst s1List; rfl
-  have hA0 : s2aList[0]'(by omega) = F_g.length := by
+  have hH2 : hdrList[2]'(by wr_omega) = idx.R.cells.length := by subst hdrList; rfl
+  have hH3 : hdrList[3]'(by wr_omega) = idx.S.graph.n := by subst hdrList; rfl
+  have hH4 : hdrList[4]'(by wr_omega) = idx.S.graph.m := by subst hdrList; rfl
+  have hH10 : hdrList[10]'(by wr_omega) = idx.T.map.F := by subst hdrList; rfl
+  have hH12 : hdrList[12]'(by wr_omega) = idx.T.centerFlag.1 := by subst hdrList; rfl
+  have hH15 : hdrList[15]'(by wr_omega) = Cg.verts.length := by subst hdrList; rfl
+  have hH16 : hdrList[16]'(by wr_omega) = pCyl + stCr0V := by subst hdrList; rw [← hstCr0V]; rfl
+  have hH17 : hdrList[17]'(by wr_omega) = pCyl + stCr0E := by subst hdrList; rw [← hstCr0E]; rfl
+  have hH18 : hdrList[18]'(by wr_omega) = Cr0.verts.length := by subst hdrList; rfl
+  have hL0 : s1List[0]'(by wr_omega) = s1.pLbt := by subst s1List; rfl
+  have hL1 : s1List[1]'(by wr_omega) = s1.pT0 := by subst s1List; rfl
+  have hL2 : s1List[2]'(by wr_omega) = s1.pT1 := by subst s1List; rfl
+  have hL3 : s1List[3]'(by wr_omega) = s1.pT2 := by subst s1List; rfl
+  have hL5 : s1List[5]'(by wr_omega) = s1.pIsNode := by subst s1List; rfl
+  have hL8 : s1List[8]'(by wr_omega) = s1.pVF := by subst s1List; rfl
+  have hL9 : s1List[9]'(by wr_omega) = s1.pVO := by subst s1List; rfl
+  have hL10 : s1List[10]'(by wr_omega) = s1.pEF := by subst s1List; rfl
+  have hL11 : s1List[11]'(by wr_omega) = s1.pEO := by subst s1List; rfl
+  have hL12 : s1List[12]'(by wr_omega) = s1.pEdgeCell := by subst s1List; rfl
+  have hL13 : s1List[13]'(by wr_omega) = s1.pChordTab := by subst s1List; rfl
+  have hL14 : s1List[14]'(by wr_omega) = s1.pShrunk := by subst s1List; rfl
+  have hA0 : s2aList[0]'(by wr_omega) = F_g.length := by
     subst s2aList; exact (lhRun_s2a_toList_get0 s2a idx _).trans (by rw [hrc_def, hΩ_g_len])
-  have hA5 : s2aList[5]'(by omega) = s2a.pOmG := by
+  have hA5 : s2aList[5]'(by wr_omega) = s2a.pOmG := by
     subst s2aList; exact lhRun_s2a_toList_get5 s2a idx _
   let FT := idx.T.map.F
   let n := idx.S.graph.n
@@ -429,10 +429,10 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   clear hA0 hA5
   -- Pointer arithmetic (depth 0!)
   let szC := 2 * n + m + 4 * lenCr0 + 3 * FT
-  have hszC_le : szC ≤ 11 * cylLen + 25 := by dsimp only [szC, n, m, lenCr0, FT]; omega
-  have h2lenCg_fit : 2 * lenCg < 2 ^ w := by dsimp only [lenCg, Cg, g]; omega
-  have hpOnC1_fit : pS2 + 9 + 2 * lenCg < 2 ^ w := by dsimp only [lenCg, Cg, g]; omega
-  have hpSideIn_fit : pS2 + 9 + 2 * lenCg + FT < 2 ^ w := by dsimp only [lenCg, Cg, g, FT]; omega
+  have hszC_le : szC ≤ 11 * cylLen + 25 := by dsimp only [szC, n, m, lenCr0, FT]; wr_omega
+  have h2lenCg_fit : 2 * lenCg < 2 ^ w := by dsimp only [lenCg, Cg, g]; wr_omega
+  have hpOnC1_fit : pS2 + 9 + 2 * lenCg < 2 ^ w := by dsimp only [lenCg, Cg, g]; wr_omega
+  have hpSideIn_fit : pS2 + 9 + 2 * lenCg + FT < 2 ^ w := by dsimp only [lenCg, Cg, g, FT]; wr_omega
   sep_step; subst pOnC1
   sep_step; subst pSideIn
   clear h2lenCg_fit hpOnC1_fit hpSideIn_fit
@@ -440,12 +440,12 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   sep_step; subst pEMask
   sep_step; subst pTmpR0
   sep_step; subst pGamR0
-  sep_step; rw [show q2 + n + m + lenCr0 + lenCr0 = q2 + n + m + 2 * lenCr0 by dsimp only [n, m, lenCr0]; omega] at hpOnC2; subst pOnC2
+  sep_step; rw [show q2 + n + m + lenCr0 + lenCr0 = q2 + n + m + 2 * lenCr0 by dsimp only [n, m, lenCr0]; wr_omega] at hpOnC2; subst pOnC2
   sep_step; subst pTank2
-  sep_step; rw [show q2 + n + m + 2 * lenCr0 + FT + 2 * FT = q2 + n + m + 2 * lenCr0 + 3 * FT by dsimp only [FT]; omega] at hpCycA2; subst pCycA2
-  sep_step; rw [show q2 + n + m + 2 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 3 * lenCr0 + 3 * FT by dsimp only [lenCr0]; omega] at hpOmR0; subst pOmR0
-  sep_step; rw [show q2 + n + m + 3 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 4 * lenCr0 + 3 * FT by dsimp only [lenCr0]; omega] at hpMCI0Old; subst pMCI0Old
-  sep_step; rw [show q2 + n + m + 4 * lenCr0 + 3 * FT + n = q2 + szC by dsimp only [szC, n]; omega] at hhp2; subst hp2
+  sep_step; rw [show q2 + n + m + 2 * lenCr0 + FT + 2 * FT = q2 + n + m + 2 * lenCr0 + 3 * FT by dsimp only [FT]; wr_omega] at hpCycA2; subst pCycA2
+  sep_step; rw [show q2 + n + m + 2 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 3 * lenCr0 + 3 * FT by dsimp only [lenCr0]; wr_omega] at hpOmR0; subst pOmR0
+  sep_step; rw [show q2 + n + m + 3 * lenCr0 + 3 * FT + lenCr0 = q2 + n + m + 4 * lenCr0 + 3 * FT by dsimp only [lenCr0]; wr_omega] at hpMCI0Old; subst pMCI0Old
+  sep_step; rw [show q2 + n + m + 4 * lenCr0 + 3 * FT + n = q2 + szC by dsimp only [szC, n]; wr_omega] at hhp2; subst hp2
   -- Open S1 tabs into opaque S2BS1Rest + 12 needed atoms
   have hS1_open : lhRunCropS1Tabs idx s1 =
       lhRunCropS2BS1Rest idx s1 *
@@ -463,7 +463,7 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
        Assn.list s1.pShrunk (List.ofFn fun i : Fin nc => (idx.T.shrunkFace idx.arcChoice i).1)) := by
     dsimp only [lhRunCropS1Tabs, lhRunCropS1ATabs, lhRunCropS1BTabs, lhRunCropS2BS1Rest, FT, n, m, nc, ls]; ac_rfl
   sep_apply hS1_open
-  sep_apply (lhRun_free_split q2 szC (11 * cylLen + 25 + rem) (by omega))
+  sep_apply (lhRun_free_split q2 szC (11 * cylLen + 25 + rem) (by wr_omega))
   sep_apply (lhRun_s2b_free q2 n m lenCr0 FT)
   -- Call lhRunCropMasks
   sep_apply hspCr0
@@ -472,11 +472,11 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
   rw [← hls_def, hrLen_def, hrc_def] at hMK'
   clear hMK
   have hpVF_fl : s1.pVF + (idx.R.cells.map Cell.verts).flatten.length < 2 ^ w := by
-    have h := (lhRun_cells_flat_le_rend idx.R).2.1; rw [hrLen_def] at h; omega
+    have h := (lhRun_cells_flat_le_rend idx.R).2.1; rw [hrLen_def] at h; wr_omega
   have hpEF_fl : s1.pEF + (idx.R.cells.map Cell.edges).flatten.length < 2 ^ w := by
-    have h := (lhRun_cells_flat_le_rend idx.R).2.2.1; rw [hrLen_def] at h; omega
+    have h := (lhRun_cells_flat_le_rend idx.R).2.2.1; rw [hrLen_def] at h; wr_omega
   have hpOmG_fg : s2a.pOmG + F_g.length < 2 ^ w := by rw [← hΩ_g_len]; exact hpOmG_fit
-  have hw10 : 10 < 2 ^ w := by omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   obtain ⟨hf1, hf2, hf3, hf4, hf5, hf6, hf7, hf8, hf9, hf10, hf11⟩ :=
     lhRun_s2b_fits hpCyl hstCr0V_le hstCr0E_le hszC_le hSpFit
   sep_step from ()
@@ -507,10 +507,10 @@ public theorem lhRunCropStage2B_meets {w : ℕ} {p : Program}
       (idx.C ⟨idx.c + 1, hf.hr0_lt⟩).verts.length ≤ 5000 * cylLen + 1200 := by
     dsimp only [lhRunCropMasksCost, peelMapScanCost, markCycleFlagsCost, traceSideScanCost,
       alignCycleBySideCost, lcFlagLabelsCost]
-    omega
+    wr_omega
   have hs2bFits : s2b.Fits idx w := by
-    dsimp only [LhRunCropS2BPtrs.Fits, s2b, szC, n, m, lenCr0, FT] at *; omega
-  have hrem_len : 11 * cylLen + 25 + rem - szC = q2 + (11 * cylLen + 25) + rem - (q2 + szC) := by omega
+    dsimp only [LhRunCropS2BPtrs.Fits, s2b, szC, n, m, lenCr0, FT] at *; wr_omega
+  have hrem_len : 11 * cylLen + 25 + rem - szC = q2 + (11 * cylLen + 25) + rem - (q2 + szC) := by wr_omega
   rw [hrem_len]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,
@@ -536,14 +536,14 @@ public theorem lhRunCropStage2_meets {w : ℕ} {p : Program}
   generalize hcylLen : idx.cylEnc.length = cylLen at *
   -- Call Stage 2A with remainder (11 * cylLen + 25 + rem)
   have hrem2A : 25 * cylLen + 50 + rem = lhRunCropS2ASpace cylLen + (11 * cylLen + 25 + rem) := by
-    dsimp only [lhRunCropS2ASpace]; omega
+    dsimp only [lhRunCropS2ASpace]; wr_omega
   rw [hrem2A]
   have h2A' := lhRun_meets_fix h2A ⟨idx, hf, s1, 11 * cylLen + 25 + rem⟩
   dsimp only [lhRunCropStage2ASpec, Spec.withCost] at h2A'
   rw [hcylLen] at h2A'
   clear h2A
   have hSpA : hp1 + lhRunCropS2ASpace cylLen + (11 * cylLen + 25 + rem) < 2 ^ w := by
-    dsimp only [lhRunCropS2ASpace]; omega
+    dsimp only [lhRunCropS2ASpace]; wr_omega
   sep_step from ()
   clear h2A' hSpA
   have hq2_lo : hp1 + 9 ≤ q2 := by assumption
@@ -561,15 +561,15 @@ public theorem lhRunCropStage2_meets {w : ℕ} {p : Program}
   let rem2B := hp1 + lhRunCropS2ASpace cylLen - q2 + rem
   have hrem2B : hp1 + lhRunCropS2ASpace cylLen + (11 * cylLen + 25 + rem) - q2 =
       lhRunCropS2BSpace cylLen + rem2B := by
-    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; omega
+    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; wr_omega
   rw [hrem2B]
   have h2B' := lhRun_meets_fix h2B ⟨idx, hf, s1, s2a, rem2B⟩
   dsimp only [lhRunCropStage2BSpec, Spec.withCost] at h2B'
   rw [hcylLen] at h2B'
   clear h2B
-  have hpS2_fit : hp1 + 9 < 2 ^ w := by dsimp only [lhRunCropS2ASpace] at hq2_hi; omega
+  have hpS2_fit : hp1 + 9 < 2 ^ w := by dsimp only [lhRunCropS2ASpace] at hq2_hi; wr_omega
   have hSpB : q2 + lhRunCropS2BSpace cylLen + rem2B < 2 ^ w := by
-    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; omega
+    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; wr_omega
   sep_step from ()
   clear h2B' hpS2_fit hSpB
   have hhp2_lo : q2 ≤ hp2 := by assumption
@@ -606,7 +606,7 @@ public theorem lhRunCropStage2_meets {w : ℕ} {p : Program}
     have hj2b : lhRunCropS2BTabs idx s2b * junk2b ≤ Assn.block q2 (hp2 - q2) := by assumption
     have hB : Assn.block hp1 (q2 - hp1) * Assn.block q2 (hp2 - q2) = Assn.block hp1 (hp2 - hp1) := by
       have h1 := Assn.block_add hp1 (q2 - hp1) (hp2 - q2)
-      rw [Nat.add_sub_cancel' (by omega), show q2 - hp1 + (hp2 - q2) = hp2 - hp1 by omega] at h1
+      rw [Nat.add_sub_cancel' (by wr_omega), show q2 - hp1 + (hp2 - q2) = hp2 - hp1 by wr_omega] at h1
       exact h1.symm
     rw [← hB]
     have h1 : Assn.list hp1 (s2a.toList idx) * Assn.list (hp1 + 6) s2b.toList *
@@ -624,14 +624,14 @@ public theorem lhRunCropStage2_meets {w : ℕ} {p : Program}
   have hs2Fits : s2.Fits idx w :=
     ⟨hs2aFits.1, hs2aFits.2.1, hs2aFits.2.2.1, hs2aFits.2.2.2.1, hs2aFits.2.2.2.2,
      hs2bFits.1, hs2bFits.2.1, hs2bFits.2.2⟩
-  have hhp2_lo' : hp1 + 9 ≤ hp2 := by omega
+  have hhp2_lo' : hp1 + 9 ≤ hp2 := by wr_omega
   have hhp2_hi' : hp2 ≤ hp1 + (25 * cylLen + 50) := by
-    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace] at hq2_hi hhp2_hi; omega
+    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace] at hq2_hi hhp2_hi; wr_omega
   have hrem_end : q2 + lhRunCropS2BSpace cylLen + rem2B - hp2 =
       hp1 + (25 * cylLen + 50) + rem - hp2 := by
-    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; omega
+    dsimp only [lhRunCropS2ASpace, lhRunCropS2BSpace, rem2B]; wr_omega
   have hcost2 : lhRunCropS2ACost cylLen + lhRunCropS2BCost cylLen + 100 ≤ 9000 * cylLen + 3500 := by
-    dsimp only [lhRunCropS2ACost, lhRunCropS2BCost]; omega
+    dsimp only [lhRunCropS2ACost, lhRunCropS2BCost]; wr_omega
   rw [hrem_end]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD]

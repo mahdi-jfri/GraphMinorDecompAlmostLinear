@@ -222,7 +222,7 @@ private theorem s6Plain_meets {w : ℕ} {p : Program} {f emitP48P emitTailP : �
   subst hp0_eq
   sep_step
   have hsCnt_eq : sCnt = pT.s := by
-    rw [hsCnt, ← List.getD_eq_getElem _ 0 (by omega)]; exact hcylGs
+    rw [hsCnt, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hcylGs
   subst hsCnt_eq
   sep_step
   have hkCnt_eq : kCnt = pT.K := by
@@ -256,19 +256,19 @@ private theorem s6Plain_meets {w : ℕ} {p : Program} {f emitP48P emitTailP : �
   sep_step; subst Ftr
   -- q, rayEndP, outP
   sep_step
-  have hq_eq : q = pT.q := by omega
+  have hq_eq : q = pT.q := by wr_omega
   subst hq_eq
   sep_step; subst rayEndP
   sep_step; subst outP
   -- Pre-prove side conditions for emitP48P
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hp4_isL : p4.isIntW.length = p4.survKs.length := by rw [hisEq, hskEq]; exact hisL
   have hp4_FcW : p4.Fc + 4 * p4.survKs.length + 2 < 2 ^ w := by rw [hFcEq, hskEq]; exact hFcW
   have hp4_sphW : sphP + p4.sphW.length < 2 ^ w := by rw [hsphEq]; exact hsphW
   have hp4_skW : bSets + 4 * nV + 4 * nE + p4.survKs.length < 2 ^ w := by rw [hskEq]; exact hskW
   have hp4_isW : bSets + 4 * nV + 4 * nE + sphLen + p4.survKs.length < 2 ^ w := by rw [hskEq]; exact hisW
   have hp4_otnW : bPeel + 2 * sphLen + p4.otn.length < 2 ^ w := by rw [hotnEq]; exact hotnW
-  have hp4_out11 : hp_1 + 8 + vLen + pT.eLen + pT.gapL.length + 11 < 2 ^ w := by omega
+  have hp4_out11 : hp_1 + 8 + vLen + pT.eLen + pT.gapL.length + 11 < 2 ^ w := by wr_omega
   have hp4_dom : ∀ j < p4.survKs.length, p4.isIntW.getD j 0 = 1 →
       let k := p4.survKs.getD j 0
       4 + p4.nCells + k < p4.sphW.length ∧
@@ -282,9 +282,9 @@ private theorem s6Plain_meets {w : ℕ} {p : Program} {f emitP48P emitTailP : �
   sep_apply (show Assn.list (bSets + 4 * nV + 4 * nE) pT.survKs = Assn.list (bSets + 4 * nV + 4 * nE) p4.survKs by rw [hskEq])
   sep_apply (show Assn.list (bSets + 4 * nV + 4 * nE + sphLen) pT.isIntW = Assn.list (bSets + 4 * nV + 4 * nE + sphLen) p4.isIntW by rw [hisEq])
   sep_apply (show Assn.list (bMaps + 3 * sphLen + 2 * (3 * sphLen + 4)) p4.trT2 =
-      Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trT2 by congr 1; omega)
+      Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trT2 by congr 1; wr_omega)
   sep_apply (show Assn.list (bMaps + 3 * sphLen + 3 * (3 * sphLen + 4)) p4.trLab =
-      Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trLab by congr 1; omega)
+      Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trLab by congr 1; wr_omega)
   -- Call emitP48P
   sep_step from p4
   -- Restore atoms for emitTailP and postcondition
@@ -293,24 +293,24 @@ private theorem s6Plain_meets {w : ℕ} {p : Program} {f emitP48P emitTailP : �
   sep_apply (show Assn.list (bSets + 4 * nV + 4 * nE) p4.survKs = Assn.list (bSets + 4 * nV + 4 * nE) pT.survKs by rw [hskEq])
   sep_apply (show Assn.list (bSets + 4 * nV + 4 * nE + sphLen) p4.isIntW = Assn.list (bSets + 4 * nV + 4 * nE + sphLen) pT.isIntW by rw [hisEq])
   sep_apply (show Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trT2 =
-      Assn.list (bMaps + 3 * sphLen + 2 * (3 * sphLen + 4)) p4.trT2 by congr 1; omega)
+      Assn.list (bMaps + 3 * sphLen + 2 * (3 * sphLen + 4)) p4.trT2 by congr 1; wr_omega)
   sep_apply (show Assn.list (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4)) p4.trLab =
-      Assn.list (bMaps + 3 * sphLen + 3 * (3 * sphLen + 4)) p4.trLab by congr 1; omega)
+      Assn.list (bMaps + 3 * sphLen + 3 * (3 * sphLen + 4)) p4.trLab by congr 1; wr_omega)
   sep_apply (show Assn.free (hp_1 + 8 + vLen + pT.eLen + pT.gapL.length + p4.cur0 + (l107CylP4To8Parts p4).flatten.length)
         (p4.cap - (l107CylP4To8Parts p4).flatten.length) =
       Assn.free (hp_1 + 8 + vLen + pT.eLen + pT.gapL.length + pT.cur0) pT.cap by
-    rw [hcur2Eq, hcap2Eq]; congr 1; omega)
+    rw [hcur2Eq, hcap2Eq]; congr 1; wr_omega)
   -- Pre-prove side conditions for emitTailP
-  have hpT_reW : hp_1 + 8 + vLen + pT.eLen + pT.gapL.length < 2 ^ w := by omega
+  have hpT_reW : hp_1 + 8 + vLen + pT.eLen + pT.gapL.length < 2 ^ w := by wr_omega
   have hpT_outW : hp_1 + 8 + vLen + pT.eLen + pT.gapL.length + pT.cur0 + pT.cap < 2 ^ w := by
-    rw [hcur2Eq, hcap2Eq]; omega
+    rw [hcur2Eq, hcap2Eq]; wr_omega
   -- Call emitTailP
   sep_step from pT
   -- Return cur3
   subst hPost
   sep_step
   rw [hskEq]
-  linarith [hcost]
+  wr_linarith [hcost]
 
 /-! ## 2. Opaque heap-focusing wrappers and pure assembly for Stage 6 -/
 
@@ -357,7 +357,7 @@ private noncomputable def s6PeelRest (s : L107PeelInput) (bPeel : ℕ) (outM inT
 
 private lemma s6Peel_split (s : L107CylCoreInput) (bPeel : ℕ) (outM inTop otn : List ℕ) :
     let B := s.d.sph s.o
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     l107Stage1PeelHeap s.toPeelInput bPeel outM inTop otn =
       s6PeelRest s.toPeelInput bPeel outM inTop *
       Assn.list (bPeel + 2 * B.words.length) otn *
@@ -371,7 +371,7 @@ private noncomputable def s6SetsRest (s : L107CylCoreInput) (bSets : ℕ) : Assn
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -395,7 +395,7 @@ private lemma s6Sets_split (s : L107CylCoreInput) (bSets : ℕ) :
     let sphLen := B.words.length
     let nV := s.S.graph.n
     let nE := s.S.graph.m
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -423,7 +423,7 @@ private noncomputable def s6RayRest (s : L107CylCoreInput) (bRay : ℕ) : Assn :
 private lemma s6Ray_split (s : L107CylCoreInput) (bRay : ℕ) :
     let B := s.d.sph s.o
     let nE := s.S.graph.m
-    let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; omega
+    let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; wr_omega
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
     let masksFlat := (List.ofFn fun i : Fin s.q =>
@@ -435,7 +435,7 @@ private noncomputable def s6MapsRest (s : L107CylCoreInput) (bMaps : ℕ) : Assn
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let cap := l107CylCap sphLen
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let nV := s.S.graph.n
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let M_c := B.l107PeelMap s.m hm
@@ -459,7 +459,7 @@ private lemma s6Maps_split (s : L107CylCoreInput) (bMaps : ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
     let cap := 3 * sphLen + 4
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let ctrPorts := B.l107PeelCtrPorts s.m hm
     let T_map := s.chData.ch.T_c.map
     l107Stage4MapsHeap s bMaps =
@@ -517,8 +517,8 @@ private lemma s6_assemble_out (s : L107CylCoreInput) (otn : List ℕ) (outP : �
   have hthree := assn_encParts_three_split outP p03 p48 pTail
   dsimp only at hthree
   rw [hallLen, hp03Len, hp48Len, henc] at hthree
-  have h6 : outP + 2 + 4 = outP + 6 := by omega
-  have h11 : outP + 2 + 4 + 5 = outP + 11 := by omega
+  have h6 : outP + 2 + 4 = outP + 6 := by wr_omega
+  have h11 : outP + 2 + 4 + 5 = outP + 11 := by wr_omega
   rw [h6, h11] at hthree
   rw [← hthree]
   dsimp only [s6EmitHead, p03, cur1, cur2, hdrLen, nSurv]
@@ -535,9 +535,9 @@ private lemma s6_cost_le {n cylLen sphLen nG q Ftr nSurv tailFlatLen outLen : �
   rw [l107EmitCylP4To8Cost.eq_def, l107EmitCylTailCost.eq_def]
   unfold l107ChildCylStage6Cost
   have h1 : cylLen + sphLen + nG + 1 ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  have h2 : n ≤ (n + 1) * (cylLen + sphLen + nG + 1) := by nlinarith
-  nlinarith
+    Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h2 : n ≤ (n + 1) * (cylLen + sphLen + nG + 1) := by wr_nlinarith
+  wr_nlinarith
 
 private lemma s6_pre_ac
     (P0 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17 A18 A19 A20 A21 A22 A23
@@ -583,8 +583,8 @@ public theorem l107ChildCylStage6_meets {w : ℕ} {p : Program} {f emitP48P emit
   let nE := s.S.graph.m
   let nG := s.nG s.o
   let outReg := s.outReg
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
-  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
+  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -694,15 +694,15 @@ public theorem l107ChildCylStage6_meets {w : ℕ} {p : Program} {f emitP48P emit
       exact h1.trans hsurv_le
     dsimp only; rw [l107ChildRefineList_F, List.length_map]
     change M_c.F + 4 * (l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)).length ≤ _
-    omega
+    wr_omega
   have houtCap_le : 40 * (s.n + 1) * (cylEnc.length + sphLen + nG + 1) ≤ outRem := by
-    dsimp only [outRem, outReg, L107CylCoreInput.outReg, l107CylOutCap, cylEnc, sphLen, B, nG]; omega
+    dsimp only [outRem, outReg, L107CylCoreInput.outReg, l107CylOutCap, cylEnc, sphLen, B, nG]; wr_omega
   have houtLen_le : s.outWords.length ≤ 40 * (s.n + 1) * (cylEnc.length + sphLen + nG + 1) :=
     l107ChildCyl_length_le_parts s.d s.hP s.hgap s.hmq s.hA s.o s.chData
   obtain ⟨hcyl1, _, hcylS, hcylK, _, _, hcylP0Lt, _⟩ :=
     l107_cyl_meta_get s.T s.hR s.arcChoice s.hN s.P
   have hcylLen2 : 1 < cylEnc.length := by
-    have : 0 < cylPartsL.length := by rw [cylParts_length]; omega
+    have : 0 < cylPartsL.length := by rw [cylParts_length]; wr_omega
     unfold cylEnc encodeCylinder encParts; simp [partStarts_length]
   obtain ⟨hallLen, hencEq, _, _, _, _, _, _, hp48Dom, hsphEnd, hcylEnd, hringsV, hringsE,
       hraysD, hchordsD⟩ :=
@@ -714,19 +714,19 @@ public theorem l107ChildCylStage6_meets {w : ℕ} {p : Program} {f emitP48P emit
     rw [← hencEq']; unfold encParts
     simp only [List.length_append, List.length_cons, partStarts_length, hallLen',
       List.flatten_append, List.length_append]
-    dsimp only [hdrLen]; omega
+    dsimp only [hdrLen]; wr_omega
   have hmasksW : bRay + s.q * eList.length < 2 ^ w := by
-    have hq_eq : 3 * s.n - s.m = s.q := by have := s.hmq; omega
+    have hq_eq : 3 * s.n - s.m = s.q := by have := s.hmq; wr_omega
     have : s.q * eList.length ≤ (3 * s.n - s.m) * nE := by
       rw [hq_eq]; exact Nat.mul_le_mul_left _ heList_le
-    unfold l107CylSzRay l107ChildRayInnerScratch at hbRay; omega
+    unfold l107CylSzRay l107ChildRayInnerScratch at hbRay; wr_omega
   have ht0L : (mapT0Table T_map.toMap).length = T_map.F := mapT0Table_length _
   have ht1L : (mapT1Table T_map.toMap).length = T_map.F := mapT1Table_length _
   have ht2L : (mapT2Table T_map.toMap).length = T_map.F := mapT2Table_length _
   have hlbL : (nodeMapLabEnc T_map).length = T_map.F := nodeMapLabEnc_length _
   have hcost : l107EmitCylP4To8Cost T_map.F nSurv +
       l107EmitCylTailCost pTail.flatten.length s.q nG nSurv + 400 ≤ x.budget :=
-    s6_cost_le (by have := s.hmq; omega) (by omega) (by omega) (by omega) houtLen_le
+    s6_cost_le (by have := s.hmq; wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) houtLen_le
   -- Frame out the untouched stage-heap pieces and apply `hplain x args`
   let R : Assn :=
     s6LoadRest s.toPeelInput bLoad *
@@ -816,29 +816,29 @@ public theorem l107ChildCylStage6_meets {w : ℕ} {p : Program} {f emitP48P emit
       unfold l107CylSzSets l107ChildBuildSetsScratch at hbSets
       unfold l107CylSzMaps l107CylCap at hbMaps
       refine ⟨by rw [hargs]; simp only [x, pTailIn, p48In, List.length_ofFn]; rfl,
-        rfl, rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [pTailIn, p48In, cur2]; omega,
+        rfl, rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [pTailIn, p48In, cur2]; wr_omega,
         hcylLen2, hcyl1, by exact Nat.lt_trans (Nat.lt_succ_self _) hcylP0Lt,
         hcylS, hcylK,
         hw2, h3nW, s.hmq, hcylP, hsphP,
         by simpa [pTailIn, nG] using hgapP, by simpa [pTailIn, nG] using hjoinP,
-        by dsimp only [x]; omega, by dsimp only [x]; omega, by dsimp [x, pTailIn]; omega,
-        by dsimp only [x]; omega, by simp [x, pTailIn, vInv]; omega, by simp [x, pTailIn, eInv]; omega,
-        by dsimp [x, pTailIn]; rw [hsurvKsL]; omega,
-        by dsimp [x, pTailIn]; rw [hsurvKsL]; omega,
-        hmasksW, by dsimp only [x]; omega,
-        by simp only [pTailIn, p48In, List.length_ofFn]; dsimp only [cur1, outRem, x]; omega,
-        by simp only [pTailIn, List.length_ofFn, hsurvKsL]; dsimp only [outRem, hdrLen, nParts, cur1, x]; omega,
+        by dsimp only [x]; wr_omega, by dsimp only [x]; wr_omega, by dsimp [x, pTailIn]; wr_omega,
+        by dsimp only [x]; wr_omega, by simp [x, pTailIn, vInv]; wr_omega, by simp [x, pTailIn, eInv]; wr_omega,
+        by dsimp [x, pTailIn]; rw [hsurvKsL]; wr_omega,
+        by dsimp [x, pTailIn]; rw [hsurvKsL]; wr_omega,
+        hmasksW, by dsimp only [x]; wr_omega,
+        by simp only [pTailIn, p48In, List.length_ofFn]; dsimp only [cur1, outRem, x]; wr_omega,
+        by simp only [pTailIn, List.length_ofFn, hsurvKsL]; dsimp only [outRem, hdrLen, nParts, cur1, x]; wr_omega,
         by dsimp [pTailIn]; rw [hisIntL, hsurvKsL],
         by dsimp [p48In]; rw [ht1L, ht0L],
         by dsimp [p48In]; rw [ht2L, ht0L],
         by dsimp [p48In]; rw [hlbL, ht0L],
-        by dsimp [pTailIn]; rw [hsurvKsL]; omega,
-        by dsimp only [p48In, cur1]; omega,
+        by dsimp [pTailIn]; rw [hsurvKsL]; wr_omega,
+        by dsimp only [p48In, cur1]; wr_omega,
         hp48Dom,
         by simp [pTailIn], by simp [pTailIn, rayEnds],
         by simp [pTailIn, masks],
         fun c hc => by simp only [pTailIn, masks, List.mem_ofFn] at hc; obtain ⟨i, rfl⟩ := hc; simp [pTailIn, l107ChildInnerMask],
-        by dsimp only [pTailIn, cur2, cur1]; omega,
+        by dsimp only [pTailIn, cur2, cur1]; wr_omega,
         hsphEnd, hcylEnd, hringsV, hringsE,
         fun k hk => hraysD k (by simpa [pTailIn] using hk), hchordsD,
         by simpa only [p48In, pTailIn, ht0L, hsurvKsL, List.length_ofFn] using hcost⟩
@@ -911,7 +911,7 @@ public theorem l107ChildCylStage6_meets {w : ℕ} {p : Program} {f emitP48P emit
         Assn.free (hp_1 + 8 + vList.length + eList.length + nG + s.outWords.length)
           (outReg - (vList.length + eList.length + nG + s.outWords.length)) := by
       rw [hgapLen, houtLenEq]; dsimp only [x, pTailIn, p48In, outRem, cur2, cur1]
-      congr 1 <;> omega
+      congr 1 <;> wr_omega
     have houtAssm := s6_assemble_out s otn outP0 p48 pTail rfl hallLen' hencEq'
     rw [s6Load_split s bLoad, s6Peel_split s bPeel outM inTop otn, s6Sets_split s bSets,
       s6Ray_split s bRay, s6Maps_split s bMaps, ← houtAssm, ← hfreeEq]

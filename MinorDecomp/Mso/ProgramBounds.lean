@@ -38,29 +38,29 @@ def bagQueryConst {lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV nE) (k : ℕ) :
 
 theorem bagQueryInputSize_pos (L : LabelledGraph) (D : TreeDecomp) :
     1 ≤ bagQueryInputSize L D := by
-  unfold bagQueryInputSize; omega
+  unfold bagQueryInputSize; wr_omega
 
 theorem buildTreeMem_le_space {lv le nV nE : ℕ} (_φ : Formula lv le 0 0 nV nE) (k : ℕ)
     (L : LabelledGraph) (D : TreeDecomp) :
     buildTreeMem k L.graph.n L.graph.m D.k ≤ (45 + 2 * k) * bagQueryInputSize L D := by
   unfold buildTreeMem bagQueryInputSize decompSize
-  set S := L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1
-  have h1 : 43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10 ≤ 45 * S + 2 * k := by omega
-  have h2 : 2 * k ≤ (2 * k) * S := Nat.le_mul_of_pos_right (2 * k) (by omega)
+  wr_set S := L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1
+  have h1 : 43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10 ≤ 45 * S + 2 * k := by wr_omega
+  have h2 : 2 * k ≤ (2 * k) * S := Nat.le_mul_of_pos_right (2 * k) (by wr_omega)
   have h3 : (45 + 2 * k) * S = 45 * S + (2 * k) * S := Nat.add_mul ..
-  omega
+  wr_omega
 
 theorem witnessBound_lt_space {lv le nV nE : ℕ} (_φ : Formula lv le 0 0 nV nE) (_k : ℕ)
     (L : LabelledGraph) (D : TreeDecomp) :
     witnessBound nV nE L.graph.n L.graph.m < (nV + nE + 10) * bagQueryInputSize L D := by
   unfold witnessBound bagQueryInputSize decompSize
-  set S := L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1
-  have h1 : nV * (L.graph.n + 1) ≤ nV * S := Nat.mul_le_mul_left nV (by omega)
-  have h2 : nE * (L.graph.m + 1) ≤ nE * S := Nat.mul_le_mul_left nE (by omega)
+  wr_set S := L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1
+  have h1 : nV * (L.graph.n + 1) ≤ nV * S := Nat.mul_le_mul_left nV (by wr_omega)
+  have h2 : nE * (L.graph.m + 1) ≤ nE * S := Nat.mul_le_mul_left nE (by wr_omega)
   have h3 : (nV + nE + 10) * S = nV * S + nE * S + 10 * S := by ring
   have h4 : nV * (L.graph.n + 1) = nV * L.graph.n + nV := by ring
   have h5 : nE * (L.graph.m + 1) = nE * L.graph.m + nE := by ring
-  omega
+  wr_omega
 
 theorem bagQuery_cost_le {lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV nE) (k : ℕ)
     (L : LabelledGraph) (D : TreeDecomp) {nT : ℕ}
@@ -77,12 +77,12 @@ theorem bagQuery_cost_le {lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV nE) (k :
       300 ≤
       bagQueryConst φ k * bagQueryInputSize L D := by
   dsimp only
-  set S := bagQueryInputSize L D
-  set σ := treeAlphabetSize k lv le
-  set Q := queryNumStates k φ
-  set total := 2 ^ (nV + nE) * Q * Q
+  wr_set S := bagQueryInputSize L D
+  wr_set σ := treeAlphabetSize k lv le
+  wr_set Q := queryNumStates k φ
+  wr_set total := 2 ^ (nV + nE) * Q * Q
   have hS : 1 ≤ S := bagQueryInputSize_pos L D
-  have hnT_le : nT ≤ 2 * S := by unfold S bagQueryInputSize decompSize; omega
+  have hnT_le : nT ≤ 2 * S := by unfold S bagQueryInputSize decompSize; wr_omega
   have hbt : buildTreeCost k L D = (400 * k + 5000) * S := rfl
   have htbl : 10 * (σ * total + Q) ≤ 10 * (σ * total + Q) * S := Nat.le_mul_of_pos_right _ hS
   have hdp_rec : (90 * total + 140) * nT + (130 * total + 150) * nT ≤ (500 * total + 600) * S := by
@@ -90,22 +90,22 @@ theorem bagQuery_cost_le {lv le nV nE : ℕ} (φ : Formula lv le 0 0 nV nE) (k :
     rw [hsum]
     calc (220 * total + 290) * nT ≤ (220 * total + 290) * (2 * S) := Nat.mul_le_mul_left _ hnT_le
       _ = (440 * total + 580) * S := by ring
-      _ ≤ (500 * total + 600) * S := Nat.mul_le_mul_right S (by omega)
+      _ ≤ (500 * total + 600) * S := Nat.mul_le_mul_right S (by wr_omega)
   have hfind : 70 * Q ≤ 70 * Q * S := Nat.le_mul_of_pos_right _ hS
   have hdec : decodeSetsCost nV nE L.graph.n L.graph.m ≤ 110 * (nV + nE) * S + 100 := by
     unfold decodeSetsCost
-    have hn : 80 * L.graph.n + 110 ≤ 110 * S := by unfold S bagQueryInputSize decompSize; omega
-    have hm : 80 * L.graph.m + 110 ≤ 110 * S := by unfold S bagQueryInputSize decompSize; omega
+    have hn : 80 * L.graph.n + 110 ≤ 110 * S := by unfold S bagQueryInputSize decompSize; wr_omega
+    have hm : 80 * L.graph.m + 110 ≤ 110 * S := by unfold S bagQueryInputSize decompSize; wr_omega
     have h1 : nV * (80 * L.graph.n + 110) ≤ nV * (110 * S) := Nat.mul_le_mul_left nV hn
     have h2 : nE * (80 * L.graph.m + 110) ≤ nE * (110 * S) := Nat.mul_le_mul_left nE hm
     have h3 : nV * (110 * S) + nE * (110 * S) = 110 * (nV + nE) * S := by ring
-    omega
+    wr_omega
   have hconst_exp : bagQueryConst φ k * S =
       (400 * k + 5000) * S + 10 * (σ * total + Q) * S + 500 * total * S +
       70 * Q * S + 110 * (nV + nE) * S + 2000 * S := by
     unfold bagQueryConst; ring
   have hdp_split : (500 * total + 600) * S = 500 * total * S + 600 * S := Nat.add_mul ..
-  omega
+  wr_omega
 
 /-! ## 2. Scratch layout and output repack helpers -/
 

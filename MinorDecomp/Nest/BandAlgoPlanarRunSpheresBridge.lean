@@ -105,8 +105,8 @@ public theorem lpRunSpheresEndsFact_holds (C_strip : ℕ → ℕ) :
     rw [← hrails_S k]
     exact pushPath_ends_lt cc.rc.emb (hst_paths k).1 (hst_paths k).2.2.2.1
   obtain ⟨hx1, hxR, hyR, hy1⟩ := planarRect_ends I (planarCropDet I) st
-  have h1 := hrail ⟨1, by omega⟩
-  have hR := hrail ⟨8 * I.n - 2, by omega⟩
+  have h1 := hrail ⟨1, by wr_omega⟩
+  have hR := hrail ⟨8 * I.n - 2, by wr_omega⟩
   exact ⟨hx1 ▸ h1.1, hxR ▸ hR.1, hyR ▸ hR.2, hy1 ▸ h1.2⟩
 
 /-! ## 3. The band outputs -/
@@ -162,10 +162,10 @@ public theorem lpRunSpheresBandFact_holds (C_strip : ℕ → ℕ) :
     lpRunCuts_ok 0 (by decide) hnG0 (lpRunIn_gap0 I) hP_verts _ _ _,
     lpRunCuts_ok 1 (by decide) hnG1 (lpRunIn_gap1 I) hP_verts _ _ _, ?_⟩
   · simp only [lpRunBandData, LpRunBandIn.top, List.length_map, hD1]
-    omega
+    wr_omega
   · simp only [lpRunBandData, LpRunBandIn.top, List.length_map, hD2]
-    omega
+    wr_omega
   · simp only [lpRunBandData, planarRect_selAll_length]
-    omega
+    wr_omega
 
 end MinorDecomp

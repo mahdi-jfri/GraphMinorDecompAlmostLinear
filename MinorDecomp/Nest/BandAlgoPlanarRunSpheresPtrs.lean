@@ -117,14 +117,14 @@ private theorem lpRunSphPt_join (p : ℕ) (a b c d : List ℕ) (ha : a.length = 
     (hb : b.length = 6) (hc : c.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c * Assn.list (p + 18) d =
       Assn.list p (a ++ b ++ c ++ d) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append,
     show p + 18 = p + (a ++ b ++ c).length by simp [ha, hb, hc], ← Assn.list_append]
 
 private theorem lpRunSphPt_join3 (p : ℕ) (a b c : List ℕ) (ha : a.length = 6)
     (hb : b.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c = Assn.list p (a ++ b ++ c) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 private theorem lpRunSphPt_free16 (p : ℕ) :
@@ -154,9 +154,10 @@ public theorem lpRunSpheresPtrs_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_apply (lpRunSphPt_join3 b _ _ _ rfl rfl)
   sep_apply (lpRunSphPt_join (b + S) _ _ _ _ rfl rfl rfl)
   sep_run
-  subst ht
-  simp only [lpRunSphTrPtrs, show ∀ k, b + 2 * S + k - (b + 2 * S) = k
-    from fun k => by omega]
-  rfl
+  · rfl
+  · subst ht
+    simp only [lpRunSphTrPtrs, show ∀ k, b + 2 * S + k - (b + 2 * S) = k
+      from fun k => by wr_omega]
+    rfl
 
 end MinorDecomp

@@ -59,19 +59,19 @@ theorem letterChildCyl_cyl_hdr {S : Society} {R : Rendition} (T : TracedMap S R)
   have hst := encParts_getD_start (cylParts T hR arcChoice hN P) (le_refl _)
   have hfull := partStart_full (cylParts T hR arcChoice hN P)
   have hR3 := lcRun_part_len_le_encParts (cylParts T hR arcChoice hN P) (i := 3)
-    (by rw [cylParts_length]; omega)
+    (by rw [cylParts_length]; wr_omega)
   rw [cylParts_getD_rendition] at hR3
   have hnR := lcRun_n_le_rend hR
   rw [← hE] at hlen hz hst hfull hR3
-  have h0 : 0 < cyl.length := by omega
+  have h0 : 0 < cyl.length := by wr_omega
   have e0 : cyl[0] = (cylParts T hR arcChoice hN P).length := by
     rw [← List.getD_eq_getElem cyl 0 h0]; exact hz
-  have h1 : cyl[0] + 1 < cyl.length := by rw [e0]; omega
-  have h2 : 2 < cyl.length := by omega
+  have h1 : cyl[0] + 1 < cyl.length := by rw [e0]; wr_omega
+  have h2 : 2 < cyl.length := by wr_omega
   have e2 : cyl[2] = partStart (cylParts T hR arcChoice hN P) 1 := by
     rw [← List.getD_eq_getElem cyl 0 h2]; exact g2
-  have h3 : cyl[2] < cyl.length := by rw [e2]; omega
-  refine ⟨h0, h1, h2, h3, ?_, ?_, by omega⟩
+  have h3 : cyl[2] < cyl.length := by rw [e2]; wr_omega
+  refine ⟨h0, h1, h2, h3, ?_, ?_, by wr_omega⟩
   · rw [← List.getD_eq_getElem cyl 0 h1]
     simp only [e0]
     rw [hst, hfull]
@@ -115,24 +115,24 @@ theorem letterChildCyl_merge_front {a n₀ b₁ b₂ b₃ b₄ k₇ : ℕ} {l₁
   have s1 := letterChildCyl_block_list_le_block (a := a) (n := n₀) (b := b₁) (l := l₁)
     (m := n₀ + l₁.length) h₁ rfl
   have s2 := letterChildCyl_block_list_le_block (a := a) (n := n₀ + l₁.length) (b := b₂) (l := l₂)
-    (m := n₀ + l₁.length + l₂.length) (by omega) rfl
+    (m := n₀ + l₁.length + l₂.length) (by wr_omega) rfl
   have s3 := letterChildCyl_block_list_le_block (a := a) (n := n₀ + l₁.length + l₂.length)
-    (b := b₃) (l := l₃) (m := n₀ + l₁.length + l₂.length + l₃.length) (by omega) rfl
+    (b := b₃) (l := l₃) (m := n₀ + l₁.length + l₂.length + l₃.length) (by wr_omega) rfl
   have s4 := letterChildCyl_block_list_le_block (a := a)
     (n := n₀ + l₁.length + l₂.length + l₃.length) (b := b₄) (l := l₄)
-    (m := n₀ + l₁.length + l₂.length + l₃.length + l₄.length) (by omega) rfl
+    (m := n₀ + l₁.length + l₂.length + l₃.length + l₄.length) (by wr_omega) rfl
   have s5 := letterChildCyl_block_list_le_block (a := a)
     (n := n₀ + l₁.length + l₂.length + l₃.length + l₄.length) (b := b₄ + 8) (l := l₅)
-    (m := n₀ + l₁.length + l₂.length + l₃.length + l₄.length + l₅.length) (by omega) rfl
+    (m := n₀ + l₁.length + l₂.length + l₃.length + l₄.length + l₅.length) (by wr_omega) rfl
   have s6 := letterChildCyl_block_list_le_block (a := a)
     (n := n₀ + l₁.length + l₂.length + l₃.length + l₄.length + l₅.length)
     (b := b₄ + 8 + l₅.length) (l := l₆)
     (m := n₀ + l₁.length + l₂.length + l₃.length + l₄.length + l₅.length + l₆.length)
-    (by omega) rfl
+    (by wr_omega) rfl
   have s7 := letterChildCyl_block_list_le_block (a := a)
     (n := n₀ + l₁.length + l₂.length + l₃.length + l₄.length + l₅.length + l₆.length)
     (b := b₄ + 8 + l₅.length + l₆.length) (l := l₇)
-    (m := b₄ + 8 + l₅.length + l₆.length + k₇ - a) (by omega) (by omega)
+    (m := b₄ + 8 + l₅.length + l₆.length + k₇ - a) (by wr_omega) (by wr_omega)
   refine le_trans (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
     (mul_le_mul' s1 le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) le_rfl) ?_
   refine le_trans (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' s2 le_rfl)
@@ -150,8 +150,8 @@ theorem letterChildCyl_free_split (a P C Q : ℕ) :
     Assn.free a (2 + P + C + Q) =
       (a ↦ 0) * (a + 1 ↦ 0) * Assn.free (a + 2) P * Assn.free (a + 2 + P) C *
       Assn.free (a + 2 + P + C) Q := by
-  rw [show 2 + P + C + Q = (P + (C + Q)) + 1 + 1 by omega, Assn.free_succ, Assn.free_succ,
-    Assn.free_add', Assn.free_add', show a + 1 + 1 = a + 2 by omega]
+  rw [show 2 + P + C + Q = (P + (C + Q)) + 1 + 1 by wr_omega, Assn.free_succ, Assn.free_succ,
+    Assn.free_add', Assn.free_add', show a + 1 + 1 = a + 2 by wr_omega]
   simp only [mul_assoc]
 
 /-- `letterChildCyl_free_split` for any memory `S` that holds the parts. -/
@@ -159,7 +159,7 @@ theorem letterChildCyl_free_split' (a S P C : ℕ) (h : 2 + P + C ≤ S) :
     Assn.free a S =
       (a ↦ 0) * (a + 1 ↦ 0) * Assn.free (a + 2) P * Assn.free (a + 2 + P) C *
       Assn.free (a + 2 + P + C) (S - (2 + P + C)) := by
-  conv_lhs => rw [show S = 2 + P + C + (S - (2 + P + C)) by omega]
+  conv_lhs => rw [show S = 2 + P + C + (S - (2 + P + C)) by wr_omega]
   exact letterChildCyl_free_split a P C _
 
 /-! ## 3. Space and time -/
@@ -170,9 +170,9 @@ theorem letterChildCyl_space_le {n cl sl F N : ℕ} (hN : N ≤ cl) (hF : 1 + 4 
     2 + (1 + 4 * F + 25 + sl + N + N) + l107ChildCylCoreSpace n cl sl n ≤
       letterChildCylSpace n cl sl n := by
   unfold l107ChildCylCoreSpace letterChildCylSpace
-  have hK : cl + sl + n + 1 ≤ (n + 1) * (cl + sl + n + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  have hK : cl + sl + n + 1 ≤ (n + 1) * (cl + sl + n + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
   rw [Nat.mul_assoc, Nat.mul_assoc]
-  omega
+  wr_omega
 
 /-- The memory `letterChildCylSpace` is at least `400 * (n + 1)`, and at least the sum of the
 lengths. The entry computes it in words, so these bound each step of the sum. -/
@@ -180,16 +180,16 @@ theorem letterChildCyl_space_ge (n cl sl : ℕ) :
     400 * (n + 1) ≤ letterChildCylSpace n cl sl n ∧
       cl + sl + n + 1 ≤ letterChildCylSpace n cl sl n := by
   unfold letterChildCylSpace
-  exact ⟨Nat.le_mul_of_pos_right _ (by omega), Nat.le_mul_of_pos_left _ (by omega)⟩
+  exact ⟨Nat.le_mul_of_pos_right _ (by wr_omega), Nat.le_mul_of_pos_left _ (by wr_omega)⟩
 
 /-- The time of the core and of the pack, and a few more steps, fit in `letterChildCylCost`. -/
 theorem letterChildCyl_cost_le {n cl sl N : ℕ} (hN : N ≤ cl) :
     l107ChildCylCoreCost n cl sl n + (500 * sl + 1500 + 14 * N + 200) + 1000 ≤
       letterChildCylCost n cl sl n := by
   unfold l107ChildCylCoreCost letterChildCylCost
-  have hK : cl + sl + n + 1 ≤ (n + 1) * (cl + sl + n + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  have hK : cl + sl + n + 1 ≤ (n + 1) * (cl + sl + n + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
   rw [Nat.mul_assoc, Nat.mul_assoc]
-  omega
+  wr_omega
 
 /-! ## 4. The proof -/
 
@@ -214,7 +214,7 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
     LetterChildCylInput.child] at *
   subst hm hZ hside
   rw [← hcoreV, ← hcoreE, ← hvout, ← heout, ← hcut, ← hjoin]
-  obtain rfl : q = 3 * n := by omega
+  obtain rfl : q = 3 * n := by wr_omega
   -- The words of the cylinder that the entry reads, the memory and the time.
   obtain ⟨hc0, hc1, hc2, hc3, ec1, ec2, hnle⟩ :=
     letterChildCyl_cyl_hdr T hR arcChoice hN P (cyl := encodeCylinder T hR arcChoice hN P) rfl
@@ -222,7 +222,7 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
   have hME := glueNodeMap_encode_length sp.M
   have hsps : letterChildCylSphSpace sp = 1 + 4 * sp.M.F + 25 + (lpSphereWords sp).length := rfl
   have hsp := letterChildCyl_space_le (n := n) (cl := (encodeCylinder T hR arcChoice hN P).length)
-    (sl := (lpSphereWords sp).length) (F := sp.M.F) hnle (by omega)
+    (sl := (lpSphereWords sp).length) (F := sp.M.F) hnle (by wr_omega)
   have hco := letterChildCyl_cost_le (n := n) (cl := (encodeCylinder T hR arcChoice hN P).length)
     (sl := (lpSphereWords sp).length) hnle
   obtain ⟨h400, hTle⟩ := letterChildCyl_space_ge n (encodeCylinder T hR arcChoice hN P).length
@@ -310,9 +310,9 @@ theorem letterChildCyl_meets {w : ℕ} {p : Program} {fn packP coreP : ℕ}
   have hpc : letterChildCylPackCost sp S.graph.n =
       500 * (lpSphereWords sp).length + 1500 + 14 * S.graph.n + 200 := rfl
   sep_step
-  all_goals first | rfl | omega | simp only [List.length_ofFn] |
-    (simp only [setMask, sideWords, List.length_ofFn]; omega) |
-    (simp only [LetterChildCylInput.space, LetterChildCylInput.cylEnc]; omega)
+  all_goals first | rfl | wr_omega | simp only [List.length_ofFn] |
+    (simp only [setMask, sideWords, List.length_ofFn]; wr_omega) |
+    (simp only [LetterChildCylInput.space, LetterChildCylInput.cylEnc]; wr_omega)
 
 end
 

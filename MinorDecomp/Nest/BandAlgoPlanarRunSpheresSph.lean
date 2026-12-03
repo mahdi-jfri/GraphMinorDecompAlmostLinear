@@ -266,14 +266,14 @@ public theorem lpRunSpheresSph_meets {w : ℕ} {p : Program} {fn openP fetchP pe
   sep_step
   sep_step
   -- the copies
-  have hcl1 : x.pl.sp.cells.length + 1 ≤ x.pl.S := (hlv 0 (by omega)).hSC
+  have hcl1 : x.pl.sp.cells.length + 1 ≤ x.pl.S := (hlv 0 (by wr_omega)).hSC
   have hfaL := x.pl.sp_faceAs_length
   have hoffL : (csrListOffs x.pl.Γs).length = 3 * x.pl.n + 3 := by simp [csrListOffs, hΓs]
   sep_apply (lp_free_split (h := b + 28 * x.pl.S) hSE)
   sep_apply (lp_free_split (h := b + 29 * x.pl.S)
-    (show x.pl.sp.faceAs.length ≤ x.pl.S by omega))
+    (show x.pl.sp.faceAs.length ≤ x.pl.S by wr_omega))
   sep_apply (lp_free_split (h := b + 30 * x.pl.S)
-    (show (csrListOffs x.pl.Γs).length ≤ x.pl.S by omega))
+    (show (csrListOffs x.pl.Γs).length ≤ x.pl.S by wr_omega))
   sep_apply (show Assn.list (b + 9 * x.pl.S) (mapT0Table x.pl.sp.M.toMap) *
       Assn.list (b + 10 * x.pl.S) (mapT1Table x.pl.sp.M.toMap) *
       Assn.list (b + 11 * x.pl.S) (mapT2Table x.pl.sp.M.toMap) *
@@ -300,7 +300,7 @@ public theorem lpRunSpheresSph_meets {w : ℕ} {p : Program} {fn openP fetchP pe
       LpRunSphLvIn) w (b + 9 * x.pl.S) (b + 20 * x.pl.S)
       (b + 15 * x.pl.S) (b + 25 * x.pl.S) (b + 30 * x.pl.S) pDVF pDVO pDEF pDEO := by
     simp only [LpRunSphLvFits, hDL, hΓL, hΓFL]
-    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wr_omega
   sep_step from ((⟨x.pl.sp.M, x.pl.sp.fOpen,
       x.pl.sp.cells, x.pl.sp.faceAs, x.pl.sp.Γ, x.pl.sp.D, x.pl.G.n, x.pl.G.m, x.pl.S⟩ :
       LpRunSphLvIn), 3 * x.pl.n + 2)
@@ -318,11 +318,11 @@ public theorem lpRunSpheresSph_meets {w : ℕ} {p : Program} {fn openP fetchP pe
     rw [lpRunSph_insideE hsp x.pl.hout hfo x.pl.S]; rfl)
   sep_apply (lpRunSphSp_split (⟨x.pl.sp.M, x.pl.sp.fOpen,
       x.pl.sp.cells, x.pl.sp.faceAs, x.pl.sp.Γ, x.pl.sp.D, x.pl.G.n, x.pl.G.m, x.pl.S⟩ :
-      LpRunSphLvIn).cV x.pl.G.n pCV (3 * x.pl.n + 1) (3 * x.pl.n + 2) (by omega)
+      LpRunSphLvIn).cV x.pl.G.n pCV (3 * x.pl.n + 1) (3 * x.pl.n + 2) (by wr_omega)
     (fun j => LpRunSphLvIn.cV_length _ j))
   sep_apply (lpRunSphSp_split (⟨x.pl.sp.M, x.pl.sp.fOpen,
       x.pl.sp.cells, x.pl.sp.faceAs, x.pl.sp.Γ, x.pl.sp.D, x.pl.G.n, x.pl.G.m, x.pl.S⟩ :
-      LpRunSphLvIn).cE x.pl.G.m pCE (3 * x.pl.n + 1) (3 * x.pl.n + 2) (by omega)
+      LpRunSphLvIn).cE x.pl.G.m pCE (3 * x.pl.n + 1) (3 * x.pl.n + 2) (by wr_omega)
     (fun j => LpRunSphLvIn.cE_length _ j))
   sep_apply (show Assn.list (pCV + (3 * x.pl.n + 1) * x.pl.G.n) ((⟨x.pl.sp.M, x.pl.sp.fOpen,
       x.pl.sp.cells, x.pl.sp.faceAs, x.pl.sp.Γ, x.pl.sp.D, x.pl.G.n, x.pl.G.m, x.pl.S⟩ :

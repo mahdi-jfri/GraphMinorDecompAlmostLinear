@@ -31,9 +31,9 @@ private lemma list_getD_set_ite' {l : List ℕ} {i j x : ℕ} (hi : i < l.length
     (l.set i x).getD j 0 = if i = j then x else l.getD j 0 := by
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj, List.getElem_set]
-  · have hne : i ≠ j := by omega
+  · have hne : i ≠ j := by wr_omega
     simp only [hne, ↓reduceIte]
-    rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+    rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Pure model of `initXIdxProg`: sets `xIdx[X[p]] := p` for `p = 0 .. k - 1`. -/
 def initXIdxStep (X : List ℕ) (gn : ℕ) : ℕ → List ℕ
@@ -55,7 +55,7 @@ theorem initXIdxStep_getD {X : List ℕ} {gn : ℕ} (hnd : X.Nodup) (hX : ∀ v 
     simp only [initXIdxStep, List.take_zero, List.not_mem_nil, ↓reduceIte]
     rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
   | succ k ih =>
-    have hk_lt : k < X.length := by omega
+    have hk_lt : k < X.length := by wr_omega
     have hxk_lt : X.getD k 0 < gn := by
       rw [List.getD_eq_getElem _ _ hk_lt]; exact hX _ (List.getElem_mem hk_lt)
     simp only [initXIdxStep]
@@ -79,7 +79,7 @@ theorem initXIdxStep_getD {X : List ℕ} {gn : ℕ} (hnd : X.Nodup) (hX : ∀ v 
           · exact absurd hget hveq
         · exact Or.inl
       simp only [hmem_iff]
-      exact ih (by omega)
+      exact ih (by wr_omega)
 
 theorem initXIdx_full {X : List ℕ} {gn : ℕ} (hnd : X.Nodup) (hX : ∀ v ∈ X, v < gn)
     {v : ℕ} (hv : v < gn) :
@@ -138,19 +138,19 @@ theorem setAllBranchOwners_getD {brVerts : List (List ℕ)} {brOf : List ℕ}
     {k : ℕ} (hk : k ≤ brVerts.length) {u v : ℕ} (hu : u < k) (hv : v ∈ brVerts.getD u []) :
     (setAllBranchOwners brVerts k brOf).getD v 0 = u := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
-    have hv_lt : v < brOf.length := hsub u (by omega) v hv
+    have hv_lt : v < brOf.length := hsub u (by wr_omega) v hv
     simp only [setAllBranchOwners]
-    rw [setBranchOwner_getD (fun x hx => by rw [setAllBranchOwners_length]; exact hsub k (by omega) x hx)
+    rw [setBranchOwner_getD (fun x hx => by rw [setAllBranchOwners_length]; exact hsub k (by wr_omega) x hx)
       (by rw [setAllBranchOwners_length]; exact hv_lt)]
     by_cases huk : u = k
     · subst huk; simp only [hv, ↓reduceIte]
     · have hnot : v ∉ brVerts.getD k [] := fun hmk =>
-        Finset.disjoint_left.mp (hdisj u (by omega) k (by omega) huk)
+        Finset.disjoint_left.mp (hdisj u (by wr_omega) k (by wr_omega) huk)
           (List.mem_toFinset.mpr hv) (List.mem_toFinset.mpr hmk)
       simp only [hnot, ↓reduceIte]
-      exact ih (by omega) (by omega)
+      exact ih (by wr_omega) (by wr_omega)
 
 /-- Reconstructed label list for a single branch vertex list `bv`. -/
 def chunkBranchLabel (X : List ℕ) (bv : List ℕ) : List ℕ :=
@@ -190,7 +190,7 @@ theorem initXIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some initXIdxProg) :
     Meets w prog f ((initXIdxSpec w).withCost fun x _ => initXIdxCost x.2.length) := by
   sep_enter ⟨gn, X⟩ with hX hxW hxiW haW hgnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_for fun p =>
     ⟨[X.length, xPtr, xIdxPtr, p, 0], p ≤ X.length, 30 * (X.length - p) + 5,
       [Assn.list xPtr X, Assn.list xIdxPtr (initXIdxStep X gn p)]⟩
@@ -199,7 +199,7 @@ theorem initXIdx_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_run
     simp only [initXIdxStep, List.getD_eq_getElem _ _ hhi]
   · sep_run
-  · unfold initXIdxCost; push_cast; omega
+  · unfold initXIdxCost; push_cast; wr_omega
 
 /-! ## Section 2: `scanOneChunkBranchProg` and `scanChunkBranchesProg` -/
 
@@ -270,11 +270,11 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((scanOneChunkBranchSpec w).withCost fun x _ =>
       scanOneChunkBranchCost x.2.2.2.2.2.1.length) := by
   sep_enter ⟨gn, u, X, xIdx, brOf0, bv, cap⟩ with hxiLen hbrLen hxiSpec hbv hcap hxiW hbrW hbW houtW heW hbvW huW haW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList bv).length = 1 + bv.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList bv).length = 1 + bv.length := by simp [encList]; wr_omega
   have hlbl_len : (encList (chunkBranchLabel X bv)).length = 1 + (chunkBranchLabel X bv).length := by
-    simp [encList]; omega
-  have hcap_pos : 1 ≤ cap := by omega
+    simp [encList]; wr_omega
+  have hcap_pos : 1 ≤ cap := by wr_omega
   refine se_unpack_block
     (pre := [Assn.list xIdxPtr xIdx, Assn.list brOfPtr brOf0, Assn.list bPtr (encList bv)])
     (post := [Assn.block endOutCell 1]) fun out0 hout0 => ?_
@@ -283,9 +283,9 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
     (pre := [Assn.list xIdxPtr xIdx, Assn.list brOfPtr brOf0, Assn.list bPtr (encList bv), Assn.list outPos out0])
     (post := []) fun ec0 hec0 => ?_
   simp only [List.cons_append, List.nil_append]
-  rcases List.exists_cons_of_ne_nil (show out0 ≠ [] by intro h; rw [h] at hout0; simp at hout0; omega) with ⟨hd0, rem0, hout_eq⟩
+  rcases List.exists_cons_of_ne_nil (show out0 ≠ [] by intro h; rw [h] at hout0; simp at hout0; wr_omega) with ⟨hd0, rem0, hout_eq⟩
   subst hout_eq
-  have hrem0_len : rem0.length = cap - 1 := by simp at hout0; omega
+  have hrem0_len : rem0.length = cap - 1 := by simp at hout0; wr_omega
   sep_step -- len := mem[bPtr]
   have hlen_eq : len = bv.length := ‹len = _›
   subst hlen_eq
@@ -310,24 +310,24 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => bv.length - st.1)
     from (0, 0, 0, rem0, [], brOf0)
     with ⟨k, v_, xi_, rem, pref, brCur⟩
-  · have hk_lt : k < bv.length := by omega
-    set v := bv[k]'hk_lt
+  · have hk_lt : k < bv.length := by wr_omega
+    wr_set v := bv[k]'hk_lt
     have hv_lt : v < gn := hbv v (List.getElem_mem hk_lt)
     have hbr_cur_len : brCur.length = gn := by rw [hinv_3, setBranchOwner_length, hbrLen]
-    have henc_get : (encList bv)[1 + k]'(by simp [encList]; omega) = v := by
-      rw [← List.getD_eq_getElem _ 0 (by simp [encList]; omega)]
-      have h1 : (encList bv).getD (1 + k) 0 = bv.getD k 0 := by rw [show 1 + k = k + 1 by omega]; rfl
+    have henc_get : (encList bv)[1 + k]'(by simp [encList]; wr_omega) = v := by
+      rw [← List.getD_eq_getElem _ 0 (by simp [encList]; wr_omega)]
+      have h1 : (encList bv).getD (1 + k) 0 = bv.getD k 0 := by rw [show 1 + k = k + 1 by wr_omega]; rfl
       rw [h1, List.getD_eq_getElem bv 0 hk_lt]
-    have hxi_get : xIdx[v]'(by omega) = xIdx.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hxi_get : xIdx[v]'(by wr_omega) = xIdx.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have htake_succ : bv.take (k + 1) = bv.take k ++ [v] := List.take_succ_eq_append_getElem hk_lt
     have hset_succ : setBranchOwner u (bv.take (k + 1)) brOf0 = brCur.set v u := by
       rw [hinv_3, htake_succ, setBranchOwner_append]; rfl
     have hpref_le : (chunkBranchLabel X (bv.take (k + 1))).length ≤ (chunkBranchLabel X bv).length := by
       have hsp : bv = bv.take (k + 1) ++ bv.drop (k + 1) := (List.take_append_drop (k + 1) bv).symm
       conv_rhs => rw [hsp, chunkBranchLabel_append]
-      rw [List.length_append]; omega
+      rw [List.length_append]; wr_omega
     sep_step -- v := mem[p]
-    have hv1_eq : v_1 = v := by rw [‹v_1 = _›]; convert henc_get using 1; congr 1; omega
+    have hv1_eq : v_1 = v := by rw [‹v_1 = _›]; convert henc_get using 1; congr 1; wr_omega
     subst hv1_eq
     sep_step -- mem[brOfPtr + v] := u
     sep_step -- xi := mem[xIdxPtr + v]
@@ -336,13 +336,13 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
         by_contra hnot
         have h1 := hxiSpec v hv_lt
         simp only [hnot, ↓reduceIte] at h1
-        have hlt : xIdx.getD v 0 < X.length := by rw [← hxi_get]; exact ‹xIdx[v]'(by omega) < X.length›
-        omega
+        have hlt : xIdx.getD v 0 < X.length := by rw [← hxi_get]; exact ‹xIdx[v]'(by wr_omega) < X.length›
+        wr_omega
       have hxi_val : xIdx.getD v 0 = X.idxOf v := by simpa [hvX] using hxiSpec v hv_lt
       have hpref_succ : chunkBranchLabel X (bv.take (k + 1)) = pref ++ [X.idxOf v] := by
         rw [hinv_2, htake_succ, chunkBranchLabel_append]; simp [chunkBranchLabel, hvX]
       have hrem_pos : 1 ≤ rem.length := by
-        rw [hpref_succ, List.length_append, List.length_singleton] at hpref_le; omega
+        rw [hpref_succ, List.length_append, List.length_singleton] at hpref_le; wr_omega
       rcases List.exists_cons_of_ne_nil (show rem ≠ [] by intro h; rw [h] at hrem_pos; simp at hrem_pos) with ⟨c0, rem', rfl⟩
       sep_step -- reassoc / mem[out] := xi
       sep_step
@@ -350,10 +350,10 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step
       sep_step
       sep_step -- p := p + 1
-      set prefNext := pref ++ [X.idxOf v]
+      wr_set prefNext := pref ++ [X.idxOf v]
       have hprefNext_eq : prefNext = chunkBranchLabel X (bv.take (k + 1)) := hpref_succ.symm
       have hprefNext_len : prefNext.length = pref.length + 1 := by simp [prefNext]
-      have hset_out : ((hd0 :: pref) ++ c0 :: rem').set (pref.length + 1) (xIdx[v]'(by omega)) =
+      have hset_out : ((hd0 :: pref) ++ c0 :: rem').set (pref.length + 1) (xIdx[v]'(by wr_omega)) =
           (hd0 :: prefNext) ++ rem' := by
         have hlen_l : (hd0 :: pref).length = pref.length + 1 := List.length_cons
         rw [← hlen_l, list_set_append_head_gt, hxi_get, hxi_val]
@@ -361,21 +361,21 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_apply (congrArg (Assn.list outPos) hset_out)
       clear_value prefNext
       sep_step -- k := k + 1
-      all_goals first | omega | exact hprefNext_eq | exact hset_succ.symm
+      all_goals first | wr_omega | exact hprefNext_eq | exact hset_succ.symm
     · have hvNotX : v ∉ X := by
         intro hmem
         have h1 := hxiSpec v hv_lt
         simp only [hmem, ↓reduceIte] at h1
         have hlt_idx : X.idxOf v < X.length := List.idxOf_lt_length_of_mem hmem
-        have hge : ¬ xIdx.getD v 0 < X.length := by rw [← hxi_get]; omega
-        omega
+        have hge : ¬ xIdx.getD v 0 < X.length := by rw [← hxi_get]; wr_omega
+        wr_omega
       have hpref_succ : pref = chunkBranchLabel X (bv.take (k + 1)) := by
         rw [hinv_2, htake_succ, chunkBranchLabel_append]; simp [chunkBranchLabel, hvNotX]
       sep_step -- skip
       sep_step -- p := p + 1
       sep_step -- k := k + 1
-      all_goals first | omega | exact hpref_succ | exact hset_succ.symm
-  · have hkeq : k = bv.length := by omega
+      all_goals first | wr_omega | exact hpref_succ | exact hset_succ.symm
+  · have hkeq : k = bv.length := by wr_omega
     subst k
     have hpref_full : pref = chunkBranchLabel X bv := by simpa [List.take_length] using hinv_2
     have hbr_full : brCur = setBranchOwner u bv brOf0 := by simpa [List.take_length] using hinv_3
@@ -387,17 +387,17 @@ theorem scanOneChunkBranch_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hset_ec : ec0.set 0 (outPos + 1 + (chunkBranchLabel X bv).length) =
         [outPos + (encList (chunkBranchLabel X bv)).length] := by
       cases ec0 with | nil => simp at hec0 | cons _ t => cases t with
-        | nil => simp [hlbl_len]; omega | cons _ _ => simp at hec0
+        | nil => simp [hlbl_len]; wr_omega | cons _ _ => simp at hec0
     sep_apply (show Assn.list outPos (((hd0 :: chunkBranchLabel X bv) ++ rem).set 0 (chunkBranchLabel X bv).length) ≤
         Assn.list outPos (encList (chunkBranchLabel X bv)) *
         Assn.block (outPos + (encList (chunkBranchLabel X bv)).length)
           (cap - (encList (chunkBranchLabel X bv)).length) by
       rw [hset_hd, Assn.list_append]
-      exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by omega)))
+      exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by wr_omega)))
     sep_apply (show Assn.list endOutCell (ec0.set 0 (outPos + 1 + (chunkBranchLabel X bv).length)) =
         (endOutCell ↦ outPos + (encList (chunkBranchLabel X bv)).length) by rw [hset_ec]; simp)
     sep_step -- return p
-  · unfold scanOneChunkBranchCost; push_cast; omega
+  · unfold scanOneChunkBranchCost; push_cast; wr_omega
 
 /-- Scans all `rN` branch vertex lists of `encLists brVerts` at `bPtr`, filling `brOf` and emitting
 `encLists (brVerts.map (chunkBranchLabel X))` at `lblOut`. Writes end of `lblOut` to `endLblCell`
@@ -470,18 +470,18 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
     Meets w prog f ((scanChunkBranchesSpec w).withCost fun x _ =>
       scanChunkBranchesCost x.2.2.2.2.1) := by
   sep_enter ⟨gn, X, xIdx, brOf0, brVerts, cap⟩ with hxiLen hbrLen hxiSpec hbv hcap hxiW hbrW hbW hlW heW hb2W haW
-  set lbls := brVerts.map (chunkBranchLabel X)
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set lbls := brVerts.map (chunkBranchLabel X)
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hcap_pos : 1 ≤ cap := by
     have : 1 ≤ (encLists lbls).length := by simp [encLists]
-    omega
+    wr_omega
   have hrN_le_enc : brVerts.length + 1 ≤ (encLists brVerts).length := by
     unfold encLists; rw [List.length_cons]
     have : brVerts.length ≤ (brVerts.flatMap encList).length := by
-      induction brVerts with | nil => simp | cons l t ih => simp [encList]; omega
-    omega
+      induction brVerts with | nil => simp | cons l t ih => simp [encList]; wr_omega
+    wr_omega
   sep_apply (show Assn.block lblOut cap = Assn.block lblOut 1 * Assn.block (lblOut + 1) (cap - 1) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list xIdxPtr xIdx, Assn.list brOfPtr brOf0, Assn.list bPtr (encLists brVerts)])
     (post := [Assn.block (lblOut + 1) (cap - 1), Assn.block endLblCell 1]) fun hd0 hhd0 => ?_
@@ -514,15 +514,15 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
     (fun st => brVerts.length - st.1)
     from (0, [brVerts.length], brOf0)
     with ⟨u, lPref, brCur⟩
-  · have hu_lt : u < brVerts.length := by omega
+  · have hu_lt : u < brVerts.length := by wr_omega
     have hu_lbl : u < lbls.length := by simp [lbls, hu_lt]
-    set bv := brVerts[u]'hu_lt
+    wr_set bv := brVerts[u]'hu_lt
     have hbv_eq : brVerts.getD u [] = bv := List.getD_eq_getElem _ _ hu_lt
     have hbv_lt : ∀ v ∈ bv, v < gn := fun v hv => hbv u hu_lt v (hbv_eq.symm ▸ hv)
     have hsp := encLists_split_at brVerts hu_lt
-    set bPre := brVerts.length :: (brVerts.take u).flatMap encList
-    set bSuf := (brVerts.drop (u + 1)).flatMap encList
-    have hbPre_len : bPre.length = encListsPrefixLen brVerts u := by simp [bPre, encListsPrefixLen]; omega
+    wr_set bPre := brVerts.length :: (brVerts.take u).flatMap encList
+    wr_set bSuf := (brVerts.drop (u + 1)).flatMap encList
+    have hbPre_len : bPre.length = encListsPrefixLen brVerts u := by simp [bPre, encListsPrefixLen]; wr_omega
     have hb_rejoin : Assn.list bPtr bPre *
         Assn.list (bPtr + encListsPrefixLen brVerts u) (encList bv) *
         Assn.list (bPtr + encListsPrefixLen brVerts u + (encList bv).length) bSuf =
@@ -531,7 +531,7 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
       simp only [List.length_append, hbPre_len, ← Nat.add_assoc]; rfl
     have hb_len_eq : (encLists brVerts).length = encListsPrefixLen brVerts u + (encList bv).length + bSuf.length := by
       rw [hsp, List.length_append, List.length_append, hbPre_len]
-    set lPrefNext := lPref ++ encList (chunkBranchLabel X bv)
+    wr_set lPrefNext := lPref ++ encList (chunkBranchLabel X bv)
     have hlPref_next : lPrefNext = lbls.length :: ((lbls.take (u + 1)).flatMap encList) := by
       rw [List.take_succ_eq_append_getElem hu_lbl, List.flatMap_append, List.flatMap_singleton]
       simp [lPrefNext, hinv_1, lbls, bv]
@@ -540,12 +540,12 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
         unfold encLists; simp only [List.length_cons]
         have : lbls = lbls.take (u + 1) ++ lbls.drop (u + 1) := (List.take_append_drop (u + 1) lbls).symm
         conv_rhs => rw [this, List.flatMap_append, List.length_append]
-        omega
-      rw [← hlPref_next] at htot; simp only [lPrefNext, List.length_append] at htot; omega
+        wr_omega
+      rw [← hlPref_next] at htot; simp only [lPrefNext, List.length_append] at htot; wr_omega
     have hbr_cur_len : brCur.length = gn := by rw [hinv_2, setAllBranchOwners_length, hbrLen]
-    have hbv_W : bv.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at hb_len_eq; omega
-    have hb_sliceW : bPtr + encListsPrefixLen brVerts u + (encList bv).length < 2 ^ w := by omega
-    have hl_sliceW : lblOut + lPref.length + (cap - lPref.length) < 2 ^ w := by omega
+    have hbv_W : bv.length + 2 < 2 ^ w := by simp only [encList, List.length_cons] at hb_len_eq; wr_omega
+    have hb_sliceW : bPtr + encListsPrefixLen brVerts u + (encList bv).length < 2 ^ w := by wr_omega
+    have hl_sliceW : lblOut + lPref.length + (cap - lPref.length) < 2 ^ w := by wr_omega
     sep_apply hb_rejoin.symm
     sep_step from (gn, u, X, xIdx, brCur, bv, cap - lPref.length) -- p := oneBrP(...)
     sep_apply hb_rejoin
@@ -558,7 +558,7 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
     sep_apply (show Assn.block (lblOut + lPref.length + (encList (chunkBranchLabel X bv)).length)
         (cap - lPref.length - (encList (chunkBranchLabel X bv)).length) =
         Assn.block (lblOut + lPrefNext.length) (cap - lPrefNext.length) by
-      rw [hlPrefNext_len]; congr 1 <;> omega)
+      rw [hlPrefNext_len]; congr 1 <;> wr_omega)
     sep_apply (show (endLblCell ↦ lblOut + lPref.length + (encList (chunkBranchLabel X bv)).length) ≤
         Assn.block endLblCell 1 by
       simpa using (Assn.list_le_block (a := endLblCell)
@@ -566,13 +566,13 @@ theorem scanChunkBranches_meets {w : ℕ} {prog : Program} {f oneBrP : ℕ}
     have hbr_next : setBranchOwner u bv brCur = setAllBranchOwners brVerts (u + 1) brOf0 := by
       simp only [setAllBranchOwners, hbv_eq, hinv_2]
     have hp_next : encListsPrefixLen brVerts (u + 1) = encListsPrefixLen brVerts u + (encList bv).length := by
-      rw [encListsPrefixLen_succ brVerts hu_lt, hbv_eq]; simp [encList]; omega
+      rw [encListsPrefixLen_succ brVerts hu_lt, hbv_eq]; simp [encList]; wr_omega
     have hcost_one : (scanOneChunkBranchCost bv.length : ℤ) = 60 * (bv.length : ℤ) + 70 := by
       unfold scanOneChunkBranchCost; push_cast; ring
     have henc_bv_len : (encList bv).length = bv.length + 1 := by simp [encList]
     clear_value lPrefNext
     sep_step -- u := u + 1
-  · have hueq : u = brVerts.length := by omega
+  · have hueq : u = brVerts.length := by wr_omega
     subst u
     have hfull_lbl : lPref = encLists lbls := by
       rw [hinv_1]

@@ -29,17 +29,17 @@ public section
 lemma l107p_words_slice_t0 {G : Graph} {n : ℕ} (B : BandSphere G n) :
     ((B.words.drop (partStart B.parts 0 + 1)).take B.M.F) = mapT0Table B.M.toMap := by
   have hplen := B.l107p_parts_length
-  have h0lt : 0 < B.parts.length := by omega
+  have h0lt : 0 < B.parts.length := by wr_omega
   have hlen0 : (B.parts.getD 0 []).length = 1 + 4 * B.M.F := by
     rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]
   have hadd : partStart B.parts 0 + (1 + 4 * B.M.F) ≤ B.words.length := by
     have h := partStart_add_le B.parts h0lt
     rwa [hlen0] at h
-  apply List.ext_getElem (by simp [mapT0Table]; omega)
+  apply List.ext_getElem (by simp [mapT0Table]; wr_omega)
   intro i h1 _
-  have hi : i < B.M.F := by simp at h1; omega
-  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by omega)]
-  have h := encParts_getD_part B.parts h0lt (j := 1 + i) (by omega)
+  have hi : i < B.M.F := by simp at h1; wr_omega
+  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by wr_omega)]
+  have h := encParts_getD_part B.parts h0lt (j := 1 + i) (by wr_omega)
   rw [← Nat.add_assoc] at h
   change (encParts B.parts).getD (partStart B.parts 0 + 1 + i) 0 = _
   rw [h, B.l107p_parts_getD_map, l107p_nodeMap_encode_getD_t0 B.M ⟨i, hi⟩]
@@ -48,18 +48,18 @@ lemma l107p_words_slice_t0 {G : Graph} {n : ℕ} (B : BandSphere G n) :
 lemma l107p_words_slice_t1 {G : Graph} {n : ℕ} (B : BandSphere G n) :
     ((B.words.drop (partStart B.parts 0 + 1 + B.M.F)).take B.M.F) = mapT1Table B.M.toMap := by
   have hplen := B.l107p_parts_length
-  have h0lt : 0 < B.parts.length := by omega
+  have h0lt : 0 < B.parts.length := by wr_omega
   have hlen0 : (B.parts.getD 0 []).length = 1 + 4 * B.M.F := by
     rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]
   have hadd : partStart B.parts 0 + (1 + 4 * B.M.F) ≤ B.words.length := by
     have h := partStart_add_le B.parts h0lt
     rwa [hlen0] at h
-  apply List.ext_getElem (by simp [mapT1Table]; omega)
+  apply List.ext_getElem (by simp [mapT1Table]; wr_omega)
   intro i h1 _
-  have hi : i < B.M.F := by simp at h1; omega
-  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by omega)]
-  have h := encParts_getD_part B.parts h0lt (j := 1 + B.M.F + i) (by omega)
-  rw [show partStart B.parts 0 + (1 + B.M.F + i) = partStart B.parts 0 + 1 + B.M.F + i by omega] at h
+  have hi : i < B.M.F := by simp at h1; wr_omega
+  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by wr_omega)]
+  have h := encParts_getD_part B.parts h0lt (j := 1 + B.M.F + i) (by wr_omega)
+  rw [show partStart B.parts 0 + (1 + B.M.F + i) = partStart B.parts 0 + 1 + B.M.F + i by wr_omega] at h
   change (encParts B.parts).getD (partStart B.parts 0 + 1 + B.M.F + i) 0 = _
   rw [h, B.l107p_parts_getD_map, l107p_nodeMap_encode_getD_t1 B.M ⟨i, hi⟩]
   simp [mapT1Table]
@@ -67,18 +67,18 @@ lemma l107p_words_slice_t1 {G : Graph} {n : ℕ} (B : BandSphere G n) :
 lemma l107p_words_slice_t2 {G : Graph} {n : ℕ} (B : BandSphere G n) :
     ((B.words.drop (partStart B.parts 0 + 1 + 2 * B.M.F)).take B.M.F) = mapT2Table B.M.toMap := by
   have hplen := B.l107p_parts_length
-  have h0lt : 0 < B.parts.length := by omega
+  have h0lt : 0 < B.parts.length := by wr_omega
   have hlen0 : (B.parts.getD 0 []).length = 1 + 4 * B.M.F := by
     rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]
   have hadd : partStart B.parts 0 + (1 + 4 * B.M.F) ≤ B.words.length := by
     have h := partStart_add_le B.parts h0lt
     rwa [hlen0] at h
-  apply List.ext_getElem (by simp [mapT2Table]; omega)
+  apply List.ext_getElem (by simp [mapT2Table]; wr_omega)
   intro i h1 _
-  have hi : i < B.M.F := by simp at h1; omega
-  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by omega)]
-  have h := encParts_getD_part B.parts h0lt (j := 1 + 2 * B.M.F + i) (by omega)
-  rw [show partStart B.parts 0 + (1 + 2 * B.M.F + i) = partStart B.parts 0 + 1 + 2 * B.M.F + i by omega] at h
+  have hi : i < B.M.F := by simp at h1; wr_omega
+  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by wr_omega)]
+  have h := encParts_getD_part B.parts h0lt (j := 1 + 2 * B.M.F + i) (by wr_omega)
+  rw [show partStart B.parts 0 + (1 + 2 * B.M.F + i) = partStart B.parts 0 + 1 + 2 * B.M.F + i by wr_omega] at h
   change (encParts B.parts).getD (partStart B.parts 0 + 1 + 2 * B.M.F + i) 0 = _
   rw [h, B.l107p_parts_getD_map, l107p_nodeMap_encode_getD_t2 B.M ⟨i, hi⟩]
   simp [mapT2Table]
@@ -87,21 +87,21 @@ lemma l107p_cell_edges_slice {G : Graph} {n : ℕ} (B : BandSphere G n) (k : Fin
     ((B.words.drop (partStart B.parts (3 + k.1) + 3 + B.cells[k].ports.length +
       B.cells[k].verts.length)).take B.cells[k].edges.length) = B.cells[k].edges := by
   have hplen := B.l107p_parts_length
-  have h3k : 3 + k.1 < B.parts.length := by omega
+  have h3k : 3 + k.1 < B.parts.length := by wr_omega
   have hclen := cell_encode_length B.cells[k]
   have hadd : partStart B.parts (3 + k.1) + B.cells[k].encode.length ≤ B.words.length := by
     have h := partStart_add_le B.parts h3k
     rwa [B.l107p_parts_getD_cell k] at h
   simp only [Fin.getElem_fin] at hclen hadd ⊢
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 _
-  have hi : i < B.cells[k.1].edges.length := by simp at h1; omega
-  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by omega)]
+  have hi : i < B.cells[k.1].edges.length := by simp at h1; wr_omega
+  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by wr_omega)]
   have h := encParts_getD_part B.parts h3k
     (j := 3 + B.cells[k.1].ports.length + B.cells[k.1].verts.length + i)
-    (by rw [B.l107p_parts_getD_cell k]; simp only [Fin.getElem_fin]; omega)
+    (by rw [B.l107p_parts_getD_cell k]; simp only [Fin.getElem_fin]; wr_omega)
   rw [show partStart B.parts (3 + k.1) + (3 + B.cells[k.1].ports.length + B.cells[k.1].verts.length + i) =
-      partStart B.parts (3 + k.1) + 3 + B.cells[k.1].ports.length + B.cells[k.1].verts.length + i by omega] at h
+      partStart B.parts (3 + k.1) + 3 + B.cells[k.1].ports.length + B.cells[k.1].verts.length + i by wr_omega] at h
   change (encParts B.parts).getD _ 0 = _
   rw [h, B.l107p_parts_getD_cell k]
   exact l107p_cell_encode_getD_edge B.cells[k.1] hi
@@ -124,7 +124,7 @@ lemma l107p_survKs_encode_sum_le {G : Graph} {n : ℕ} (B : BandSphere G n) (m :
     apply List.ext_getElem (by simp)
     intro i h1 _
     simp
-  omega
+  wr_omega
 
 lemma l107p_mapT0Table_getD (M : Map) (z : Fin M.F) :
     (mapT0Table M).getD z.1 0 = (M.t0 z).1 := by
@@ -173,12 +173,12 @@ public theorem l107ZeroBlock_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for (fun t =>
     ⟨[p_1, len, t], t ≤ len, 14 * (len - t) + 6,
      [Assn.list p_1 (List.replicate t 0 ++ xs.drop t)]⟩)
-  · have ht : t < len := by omega
+  · have ht : t < len := by wr_omega
     sep_step
     rw [List.set_append, ite_eq_right (by simp), List.length_replicate, Nat.sub_self,
-      ← List.cons_getElem_drop_succ (h := by omega), List.set_cons_zero,
+      ← List.cons_getElem_drop_succ (h := by wr_omega), List.set_cons_zero,
       List.replicate_succ', List.append_assoc]; rfl
-  · rw [show xs.drop len = [] from List.drop_eq_nil_of_le (by omega), List.append_nil]
+  · rw [show xs.drop len = [] from List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     have hfree : Assn.list p_1 (List.replicate len 0) = Assn.free p_1 len := rfl
     sep_apply hfree
     sep_step
@@ -217,7 +217,7 @@ end
 private lemma l107p_ray_extend_zero (p : ℕ) (xs : List ℕ) (rem : ℕ) (hrem : 0 < rem) :
     Assn.list p xs * Assn.free (p + xs.length) rem =
       Assn.list p (xs ++ [0]) * Assn.free (p + xs.length + 1) (rem - 1) := by
-  have h1 : rem = 1 + (rem - 1) := by omega
+  have h1 : rem = 1 + (rem - 1) := by wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   rw [show Assn.free (p + xs.length) 1 = Assn.list (p + xs.length) [0] from rfl,
     ← mul_assoc, ← Assn.list_append]
@@ -235,15 +235,15 @@ public theorem l107CopySlice_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[pSrc, start, pDst, len, t], t ≤ len, 20 * (len - t) + 6,
      [Assn.list pSrc src, Assn.list pDst ((src.drop start).take t),
       Assn.free (pDst + t) (len - t)]⟩)
-  · have ht : t < len := by omega
-    have hrem : 0 < len - t := by omega
-    have htl : ((src.drop start).take t).length = t := by simp; omega
+  · have ht : t < len := by wr_omega
+    have hrem : 0 < len - t := by wr_omega
+    have htl : ((src.drop start).take t).length = t := by simp; wr_omega
     have hext := l107p_ray_extend_zero pDst ((src.drop start).take t) (len - t) hrem
     rw [htl] at hext
     sep_apply hext
     sep_step
-    rw [List.set_append, ite_eq_right (by omega), htl, Nat.sub_self, List.set_cons_zero,
-      List.take_succ_eq_append_getElem (by simp; omega), List.getElem_drop]
+    rw [List.set_append, ite_eq_right (by wr_omega), htl, Nat.sub_self, List.set_cons_zero,
+      List.take_succ_eq_append_getElem (by simp; wr_omega), List.getElem_drop]
   · simp only [Nat.sub_self, Assn.free_zero]
     sep_step
 
@@ -310,36 +310,36 @@ public theorem l107FindOneRayEnd_meets {w : ℕ} {p : Program} {f : ℕ}
      j ≤ cutVal + 1,
      38 * (cutVal + 1 - j) + 12,
      [Assn.list pCyl cyl, Assn.list pRim rimS]⟩) with st
-  · have hj : j ≤ cutVal := by omega
+  · have hj : j ≤ cutVal := by wr_omega
     sep_step
     · have hle : j ≤ j0 := by by_contra h; simp [h] at hcond
       have hv_lt := hlt j hj
-      rw [List.getD_eq_getElem cyl 0 (by omega)] at hv_lt
+      rw [List.getD_eq_getElem cyl 0 (by wr_omega)] at hv_lt
       sep_step; (try subst v)
       sep_step
       sep_step
       · have hjeq : j = j0 := by
           by_contra hne
-          have hltj : j < j0 := by omega
+          have hltj : j < j0 := by wr_omega
           have h0 := hmin j hltj
-          rw [List.getD_eq_getElem cyl 0 (by omega), List.getD_eq_getElem rimS 0 (by omega)] at h0
-          omega
+          rw [List.getD_eq_getElem cyl 0 (by wr_omega), List.getD_eq_getElem rimS 0 (by wr_omega)] at h0
+          wr_omega
         subst hjeq
         sep_step
-        rw [ite_eq_right (by omega : ¬ (j + 1 ≤ j)), ite_eq_right (by omega : ¬ (j + 1 ≤ j))]
+        rw [ite_eq_right (by wr_omega : ¬ (j + 1 ≤ j)), ite_eq_right (by wr_omega : ¬ (j + 1 ≤ j))]
         sep_step
       · have hjlt : j < j0 := by
           by_contra hge
-          have hjeq : j = j0 := by omega
+          have hjeq : j = j0 := by wr_omega
           subst hjeq
-          rw [List.getD_eq_getElem cyl 0 (by omega), List.getD_eq_getElem rimS 0 (by omega)] at hhit
-          omega
-        rw [ite_eq_left (by omega : j + 1 ≤ j0), ite_eq_left (by omega : j + 1 ≤ j0)]
+          rw [List.getD_eq_getElem cyl 0 (by wr_omega), List.getD_eq_getElem rimS 0 (by wr_omega)] at hhit
+          wr_omega
+        rw [ite_eq_left (by wr_omega : j + 1 ≤ j0), ite_eq_left (by wr_omega : j + 1 ≤ j0)]
         sep_step
     · have hgt : ¬ (j ≤ j0) := by intro h; simp [h] at hcond
-      rw [ite_eq_right (by omega : ¬ (j + 1 ≤ j0)), ite_eq_right (by omega : ¬ (j + 1 ≤ j0))]
+      rw [ite_eq_right (by wr_omega : ¬ (j + 1 ≤ j0)), ite_eq_right (by wr_omega : ¬ (j + 1 ≤ j0))]
       sep_step
-  · rw [ite_eq_right (by omega : ¬ (cutVal + 1 ≤ j0))]
+  · rw [ite_eq_right (by wr_omega : ¬ (cutVal + 1 ≤ j0))]
     sep_step
 
 @[expose] public section
@@ -434,18 +434,18 @@ public theorem l107FindRayEnds_meets {w : ℕ} {p : Program} {f findOneP : ℕ}
   have hplen : parts.length = 9 + 3 * s_ + 2 * K + R.cells.length :=
     cylParts_length T hR arcChoice hN P
   have hcyl_ge : parts.length + 2 ≤ cyl.length := by
-    dsimp only [cyl]; rw [encParts_length]; omega
-  have h0lt : 0 < parts.length := by omega
-  have hc0_g : cyl[1]'(by omega) = partStart parts 0 := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact encParts_getD_start parts (i := 0) (by omega)
+    dsimp only [cyl]; rw [encParts_length]; wr_omega
+  have h0lt : 0 < parts.length := by wr_omega
+  have hc0_g : cyl[1]'(by wr_omega) = partStart parts 0 := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact encParts_getD_start parts (i := 0) (by wr_omega)
   have hpart0 : parts.getD 0 [] = [s_, K, R.cells.length] := cylParts_getD_counts T hR arcChoice hN P
   have hadd0 : partStart parts 0 + 3 ≤ cyl.length := by
     have h := partStart_add_le parts h0lt; rwa [hpart0] at h
-  have hs0_g : cyl[partStart parts 0]'(by omega) = s_ := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]
+  have hs0_g : cyl[partStart parts 0]'(by wr_omega) = s_ := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
     have h := encParts_getD_part parts h0lt (j := 0) (by rw [hpart0]; simp)
     rw [Nat.add_zero, hpart0] at h; exact h
-  have hrb_lt : 9 + s_ + s_ < 2 ^ w := by omega
+  have hrb_lt : 9 + s_ + s_ < 2 ^ w := by wr_omega
   sep_step; (try subst c0); rw [hc0_g]
   sep_step; (try subst sVal); rw [hs0_g]
   sep_step; (try subst rayBase)
@@ -456,7 +456,7 @@ public theorem l107FindRayEnds_meets {w : ℕ} {p : Program} {f findOneP : ℕ}
   have hcutL : cutL.length = nG o := by simp [cutL]
   have hnG_le : nG o ≤ ∑ k : Fin (nG o), (d.cut o k + 1) := by
     calc nG o = ∑ _k : Fin (nG o), 1 := by simp
-      _ ≤ ∑ k : Fin (nG o), (d.cut o k + 1) := Finset.sum_le_sum fun _ _ => by omega
+      _ ≤ ∑ k : Fin (nG o), (d.cut o k + 1) := Finset.sum_le_sum fun _ _ => by wr_omega
   let remSum : ℕ → ℕ := fun k => ((cutL.drop k).map (· + 1)).sum
   have hrem0 : remSum 0 = ∑ k : Fin (nG o), (d.cut o k + 1) := by
     dsimp only [remSum, cutL]; rw [List.drop_zero, List.map_ofFn, List.sum_ofFn]; rfl
@@ -470,7 +470,7 @@ public theorem l107FindRayEnds_meets {w : ℕ} {p : Program} {f findOneP : ℕ}
      120 * remSum k + 25,
      [Assn.list pCyl cyl, Assn.list pGap gapL, Assn.list pCut cutL, Assn.list pRim rimS,
       Assn.list pOut (rayEnds.take k), Assn.free (pOut + k) (nG o - k)]⟩) with st
-  · have hk : k < nG o := by omega
+  · have hk : k < nG o := by wr_omega
     let fk : Fin (nG o) := ⟨k, hk⟩
     have hgap_g : gapL[k]'(by simp [gapL, hk]) = (gap o fk).1 := by
       simp [gapL, fk]
@@ -481,11 +481,11 @@ public theorem l107FindRayEnds_meets {w : ℕ} {p : Program} {f findOneP : ℕ}
       rw [List.drop_eq_getElem_cons (by simp [cutL, hk]), List.map_cons, List.sum_cons]
       simp [cutL, fk]
     have hpart_lt : 9 + 2 * s_ + (gap o fk).1 < parts.length := by
-      have := (gap o fk).2; omega
-    have hpi_eq : 9 + s_ + s_ + (gap o fk).1 = 9 + 2 * s_ + (gap o fk).1 := by omega
+      have := (gap o fk).2; wr_omega
+    have hpi_eq : 9 + s_ + s_ + (gap o fk).1 = 9 + 2 * s_ + (gap o fk).1 := by wr_omega
     have hrStart : cyl.getD (9 + 2 * s_ + (gap o fk).1 + 1) 0 =
         partStart parts (9 + 2 * s_ + (gap o fk).1) :=
-      encParts_getD_start parts (by omega)
+      encParts_getD_start parts (by wr_omega)
     have hpartV : parts.getD (9 + 2 * s_ + (gap o fk).1) [] = (P (gap o fk)).verts :=
       cylParts_getD_rayVerts T hR arcChoice hN P (gap o fk)
     have hcut_lt : d.cut o fk < (P (gap o fk)).verts.length := (d.join_lt_cut o fk).2
@@ -495,49 +495,49 @@ public theorem l107FindRayEnds_meets {w : ℕ} {p : Program} {f findOneP : ℕ}
         cyl.getD (partStart parts (9 + 2 * s_ + (gap o fk).1) + j) 0 =
           (P (gap o fk)).verts.getD j 0 := by
       intro j hj
-      have h := encParts_getD_part parts hpart_lt (j := j) (by rw [hpartV]; omega)
+      have h := encParts_getD_part parts hpart_lt (j := j) (by rw [hpartV]; wr_omega)
       rwa [hpartV] at h
     have hverts_lt : ∀ j ≤ d.cut o fk,
         cyl.getD (partStart parts (9 + 2 * s_ + (gap o fk).1) + j) 0 < rimS.length := by
       intro j hj
-      rw [hget_ray j hj, hrim.1, List.getD_eq_getElem _ _ (by omega)]
-      exact l107p_ray_vert_lt_of_isRays hP (gap o fk) (by omega)
+      rw [hget_ray j hj, hrim.1, List.getD_eq_getElem _ _ (by wr_omega)]
+      exact l107p_ray_vert_lt_of_isRays hP (gap o fk) (by wr_omega)
     obtain ⟨hj0_le, hj0_in, hj0_min⟩ := d.rayEnd_spec hP hm o fk
     have hhit : rimS.getD (cyl.getD (partStart parts (9 + 2 * s_ + (gap o fk).1) + d.rayEnd hP hm o fk) 0) 0 ≠ 0 := by
       have hv_lt := hverts_lt _ hj0_le
       rw [hrim.1] at hv_lt
       rw [hget_ray _ hj0_le] at hv_lt ⊢
       have h1 := (hrim.2.2 _ hv_lt).mpr hj0_in
-      omega
+      wr_omega
     have hmin : ∀ j < d.rayEnd hP hm o fk,
         rimS.getD (cyl.getD (partStart parts (9 + 2 * s_ + (gap o fk).1) + j) 0) 0 = 0 := by
       intro j hj
-      have hv_lt := hverts_lt j (by omega)
+      have hv_lt := hverts_lt j (by wr_omega)
       rw [hrim.1] at hv_lt
-      rw [hget_ray j (by omega)] at hv_lt ⊢
+      rw [hget_ray j (by wr_omega)] at hv_lt ⊢
       rcases hrim.2.1 _ hv_lt with h0 | h1
       · exact h0
       · exact absurd ((hrim.2.2 _ hv_lt).mp h1) (hj0_min j hj)
-    have htakeL : (rayEnds.take k).length = k := by simp [rayEnds]; omega
+    have htakeL : (rayEnds.take k).length = k := by simp [rayEnds]; wr_omega
     sep_step; (try subst g); rw [hgap_g]
     sep_step; (try subst cv); rw [hcut_g]
     have hrimL : rimS.length = S.graph.n := hrim.1
     sep_step from (⟨cyl, 9 + s_ + s_ + (gap o fk).1, d.cut o fk, rimS, d.rayEnd hP hm o fk⟩ : L107FindOneRayInput)
     all_goals first
-      | (rw [hpi_eq, hrStart]; omega)
+      | (rw [hpi_eq, hrStart]; wr_omega)
       | (intro j hj; rw [hpi_eq, hrStart]; exact hverts_lt j hj)
       | (rw [hpi_eq, hrStart]; exact hhit)
       | (intro j hj; rw [hpi_eq, hrStart]; exact hmin j hj)
-      | omega
+      | wr_omega
       | skip
-    have hext := l107p_ray_extend_zero pOut (rayEnds.take k) (nG o - k) (by omega)
+    have hext := l107p_ray_extend_zero pOut (rayEnds.take k) (nG o - k) (by wr_omega)
     rw [htakeL] at hext
     sep_apply hext
     sep_step
     have hset : (rayEnds.take k ++ [0]).set k (d.rayEnd hP hm o fk) = rayEnds.take (k + 1) := by
-      rw [List.set_append, ite_eq_right (by omega), htakeL, Nat.sub_self, List.set_cons_zero,
+      rw [List.set_append, ite_eq_right (by wr_omega), htakeL, Nat.sub_self, List.set_cons_zero,
         List.take_succ_eq_append_getElem (by simp [rayEnds, hk])]; simp [rayEnds, fk]
-    rw [hset, show pOut + k + 1 = pOut + (k + 1) by omega, show nG o - k - 1 = nG o - (k + 1) by omega]
+    rw [hset, show pOut + k + 1 = pOut + (k + 1) by wr_omega, show nG o - k - 1 = nG o - (k + 1) by wr_omega]
     dsimp only [l107FindOneRayEndCost]
     sep_step
   · rw [show rayEnds.take (nG o) = rayEnds from List.take_of_length_le (by simp [rayEnds])]

@@ -204,7 +204,7 @@ private lemma free_peel (q a b : ℕ) :
 
 private lemma free_shrink {q n cap : ℕ} (h : n ≤ cap) :
     Assn.free q cap ≤ Assn.free q n * Assn.gc := by
-  rw [show cap = n + (cap - n) by omega, free_peel]
+  rw [show cap = n + (cap - n) by wr_omega, free_peel]
   exact Assn.mul_le_mul_gc (Assn.noDebt_free _ _)
 
 private lemma tab_eq_mapT0 (p : ℕ) (M : Map) :
@@ -244,42 +244,42 @@ private lemma peel_paste_buf (pPasteBuf S FA FR : ℕ) (hFA : FA ≤ S) (hFR : F
   have h1 : lcRunSpherePasteSpace S = 4 + (4 + (1 + (3 + ((6 + (2 * FA + 2 * FR)) +
       ((4 * S - (2 * FA + 2 * FR)) + ((84 * S + 48) + ((84 * S + 48) + ((84 * S + 48) +
       ((84 * S + 48) + (2352 * S + 1356)))))))))) := by
-    unfold lcRunSpherePasteSpace; omega
+    unfold lcRunSpherePasteSpace; wr_omega
   rw [h1,
     free_peel pPasteBuf 4,
     free_peel (pPasteBuf + 4) 4,
-    show pPasteBuf + 4 + 4 = pPasteBuf + 8 by omega,
+    show pPasteBuf + 4 + 4 = pPasteBuf + 8 by wr_omega,
     free_peel (pPasteBuf + 8) 1,
-    show pPasteBuf + 8 + 1 = pPasteBuf + 9 by omega,
+    show pPasteBuf + 8 + 1 = pPasteBuf + 9 by wr_omega,
     free_peel (pPasteBuf + 9) 3,
-    show pPasteBuf + 9 + 3 = pPasteBuf + 12 by omega,
+    show pPasteBuf + 9 + 3 = pPasteBuf + 12 by wr_omega,
     free_peel (pPasteBuf + 12) (6 + (2 * FA + 2 * FR)),
     free_peel (pPasteBuf + 12 + (6 + (2 * FA + 2 * FR))) (4 * S - (2 * FA + 2 * FR)),
     show pPasteBuf + 12 + (6 + (2 * FA + 2 * FR)) + (4 * S - (2 * FA + 2 * FR)) =
-      pPasteBuf + lcRunPasteSphTabOff S 0 by unfold lcRunPasteSphTabOff; omega,
+      pPasteBuf + lcRunPasteSphTabOff S 0 by unfold lcRunPasteSphTabOff; wr_omega,
     free_peel (pPasteBuf + lcRunPasteSphTabOff S 0) (84 * S + 48),
     show pPasteBuf + lcRunPasteSphTabOff S 0 + (84 * S + 48) = pPasteBuf + lcRunPasteSphTabOff S 1 by
-      unfold lcRunPasteSphTabOff; omega,
+      unfold lcRunPasteSphTabOff; wr_omega,
     free_peel (pPasteBuf + lcRunPasteSphTabOff S 1) (84 * S + 48),
     show pPasteBuf + lcRunPasteSphTabOff S 1 + (84 * S + 48) = pPasteBuf + lcRunPasteSphTabOff S 2 by
-      unfold lcRunPasteSphTabOff; omega,
+      unfold lcRunPasteSphTabOff; wr_omega,
     free_peel (pPasteBuf + lcRunPasteSphTabOff S 2) (84 * S + 48),
     show pPasteBuf + lcRunPasteSphTabOff S 2 + (84 * S + 48) = pPasteBuf + lcRunPasteSphTabOff S 3 by
-      unfold lcRunPasteSphTabOff; omega,
+      unfold lcRunPasteSphTabOff; wr_omega,
     free_peel (pPasteBuf + lcRunPasteSphTabOff S 3) (84 * S + 48),
     show pPasteBuf + lcRunPasteSphTabOff S 3 + (84 * S + 48) = pPasteBuf + 340 * S + 210 by
-      unfold lcRunPasteSphTabOff; omega]
+      unfold lcRunPasteSphTabOff; wr_omega]
   have htrk : Assn.free (pPasteBuf + 12) (6 + (2 * FA + 2 * FR)) =
       Assn.free (pPasteBuf + 12) 6 * Assn.free (pPasteBuf + 18) FA *
       Assn.free (pPasteBuf + 18 + FA) FR * Assn.free (pPasteBuf + 18 + FA + FR) FA *
       Assn.free (pPasteBuf + 18 + 2 * FA + FR) FR := by
-    rw [show 6 + (2 * FA + 2 * FR) = 6 + (FA + (FR + (FA + FR))) by omega,
+    rw [show 6 + (2 * FA + 2 * FR) = 6 + (FA + (FR + (FA + FR))) by wr_omega,
       free_peel (pPasteBuf + 12) 6,
-      show pPasteBuf + 12 + 6 = pPasteBuf + 18 by omega,
+      show pPasteBuf + 12 + 6 = pPasteBuf + 18 by wr_omega,
       free_peel (pPasteBuf + 18) FA,
       free_peel (pPasteBuf + 18 + FA) FR,
       free_peel (pPasteBuf + 18 + FA + FR) FA,
-      show pPasteBuf + 18 + FA + FR + FA = pPasteBuf + 18 + 2 * FA + FR by omega]
+      show pPasteBuf + 18 + FA + FR + FA = pPasteBuf + 18 + 2 * FA + FR by wr_omega]
     ac_rfl
   rw [htrk]
   have hdrop : ∀ (P Q : Assn) [Affine Q], P * Q ≤ P * Assn.gc :=
@@ -298,9 +298,9 @@ private lemma track_buf_split (pTrack FA FR : ℕ) (hdr mp0 mp1 mp2 mp3 : List �
       Assn.list (pTrack + 6 + 2 * FA + FR) mp3 := by
   rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append]
   simp only [List.length_append, hH, h0, h1, h2]
-  rw [show pTrack + (6 + FA) = pTrack + 6 + FA by omega,
-      show pTrack + (6 + FA + FR) = pTrack + 6 + FA + FR by omega,
-      show pTrack + (6 + FA + FR + FA) = pTrack + 6 + 2 * FA + FR by omega]
+  rw [show pTrack + (6 + FA) = pTrack + 6 + FA by wr_omega,
+      show pTrack + (6 + FA + FR) = pTrack + 6 + FA + FR by wr_omega,
+      show pTrack + (6 + FA + FR + FA) = pTrack + 6 + 2 * FA + FR by wr_omega]
 
 private lemma paste_ro_unfold (u : LcRunSpherePasteInput) (pWork pSkelBuf pRefDesc : ℕ) :
     lcRunSpherePasteRO u pWork pSkelBuf pRefDesc =
@@ -367,8 +367,8 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
   have : 340 < 2 ^ w := lt_trans (by decide) hw1566
   have : 481 < 2 ^ w := lt_trans (by decide) hw1566
   have : 640 < 2 ^ w := lt_trans (by decide) hw1566
-  have hRf14' : u.dRef[14]'(by omega) = u.FA := by rw [← getElem!_pos u.dRef 14 (by omega)]; exact hRf14
-  have hRf15' : u.dRef[15]'(by omega) = u.FR := by rw [← getElem!_pos u.dRef 15 (by omega)]; exact hRf15
+  have hRf14' : u.dRef[14]'(by wr_omega) = u.FA := by rw [← getElem!_pos u.dRef 14 (by wr_omega)]; exact hRf14
+  have hRf15' : u.dRef[15]'(by wr_omega) = u.FR := by rw [← getElem!_pos u.dRef 15 (by wr_omega)]; exact hRf15
   sep_apply paste_ro_unfold u pWork pSkelBuf pRefDesc
   sep_apply peel_paste_buf pPasteBuf u.S u.FA u.FR hFA hFR
   -- Read FA, FR, compute pointers, fill pPieces, pLens, pTrack[0..5]
@@ -390,7 +390,7 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
       pSkelBuf + 640 * u.S + 481 + 4 * u.S + 1 = pSkelBuf + lcRunSkelPieceOff u.S 1 ∧
       pSkelBuf + 640 * u.S + 481 + 4 * u.S + 1 + 4 * u.S + 1 = pSkelBuf + lcRunSkelPieceOff u.S 2 ∧
       pSkelBuf + 640 * u.S + 481 + 4 * u.S + 1 + 4 * u.S + 1 + 4 * u.S + 1 = pSkelBuf + lcRunSkelPieceOff u.S 3 := by
-    unfold lcRunSkelPieceOff; omega
+    unfold lcRunSkelPieceOff; wr_omega
   sep_apply (lcSepBox_eq (
     Assn.list pRefDesc u.dRef *
     Assn.list (pWork + 181 * u.S + 87 + 20 * u.S + 33) [u.g0, u.g1, u.g2, u.g3] *
@@ -469,15 +469,15 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
   let remHp : ℕ := (2352 * u.S + 1356) - lhRunPasteRingSpace u.B4 u.pcs
   have hTotF : lhRunPasteTotF u.B4 u.pcs ≤ 84 * u.S + 48 := by
     simp only [lhRunPasteTotF, LcRunSpherePasteInput.pcs, List.map_cons, List.map_nil,
-      List.sum_cons, List.sum_nil]; omega
+      List.sum_cons, List.sum_nil]; wr_omega
   have hSpLe : lhRunPasteRingSpace u.B4 u.pcs ≤ 2352 * u.S + 1356 := by
     have hL4 : u.pcs.length = 4 := rfl
     simp only [lhRunPasteRingSpace, hL4]
-    omega
+    wr_omega
   have hTrkLen : lhRunPasteTrackLen u.pcs [0, 16] slots = 6 + 2 * u.FA + 2 * u.FR := by
     simp only [lhRunPasteTrackLen, LcRunSpherePasteInput.pcs, slots, List.length_cons,
       List.length_nil, List.flatten_cons, List.flatten_nil, List.length_append, hO0L, hO1L, hO2L, hO3L]
-    omega
+    wr_omega
   sep_apply (show Assn.list (pPasteBuf + 12) [2, 6, 10, 14, 0, 16] *
       Assn.list (pPasteBuf + 18) u.otn0 * Assn.list (pPasteBuf + 18 + u.FA) u.otn1 *
       Assn.list (pPasteBuf + 18 + u.FA + u.FR) u.otn2 *
@@ -485,7 +485,7 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
       Assn.list (pPasteBuf + 12) ((u.pcs.map fun pc => pc.1) ++ [0, 16] ++ slots.flatten) by
     have h := track_buf_split (pPasteBuf + 12) u.FA u.FR [2, 6, 10, 14, 0, 16]
       u.otn0 u.otn1 u.otn2 u.otn3 rfl hO0L hO1L hO2L
-    simp only [show pPasteBuf + 12 + 6 = pPasteBuf + 18 by omega] at h
+    simp only [show pPasteBuf + 12 + 6 = pPasteBuf + 18 by wr_omega] at h
     rw [← h]; congr 1
     simp [LcRunSpherePasteInput.pcs, slots, List.append_assoc])
   sep_apply (show Assn.list (pSkelBuf + lcRunSkelPieceOff u.S 0) u.M0.encode *
@@ -512,18 +512,18 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
     interval_cases i <;>
       (simp only [pPtrs, LcRunSpherePasteInput.pcs, lcRunSkelPieceOff,
         List.getD_cons_zero, List.getD_cons_succ, List.getElem_cons_zero, List.getElem_cons_succ];
-       omega)
+       wr_omega)
   have hPcQ : ∀ pc ∈ u.pcs, pc.1 ≤ u.B4.F := by
     intro pc hpc; simp only [LcRunSpherePasteInput.pcs, List.mem_cons, List.not_mem_nil, or_false] at hpc
-    rcases hpc with rfl | rfl | rfl | rfl <;> omega
+    rcases hpc with rfl | rfl | rfl | rfl <;> wr_omega
   have hExQ : ∀ z ∈ ([0, 16] : List ℕ), z ≤ u.B4.F := by
     intro z hz; simp only [List.mem_cons, List.not_mem_nil, or_false] at hz
-    rcases hz with rfl | rfl <;> omega
+    rcases hz with rfl | rfl <;> wr_omega
   have hPcsL : u.pcs.length = 4 := rfl
   have hPRCost : lhRunPasteRingCost ⟨u.B4, u.pcs, [0, 16], slots, pPtrs, remHp⟩ ≤
       237120 * u.S + 141880 := by
     simp only [lhRunPasteRingCost, hPcsL]
-    omega
+    wr_omega
   sep_apply (show Assn.list pPasteBuf
       (((((List.replicate 4 0).set 0 (pSkelBuf + 640 * u.S + 481)).set 1
           (pSkelBuf + 640 * u.S + 481 + 4 * u.S + 1)).set 2
@@ -563,7 +563,7 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
     Assn.free (pPasteBuf + lcRunPasteSphTabOff u.S 2) (84 * u.S + 48) *
     Assn.free (pPasteBuf + lcRunPasteSphTabOff u.S 3) (84 * u.S + 48))
   -- Split `lhRunPasteTrackBuf` into `[liftB 2, liftB 6, liftB 10, liftB 14, liftB 0, liftB 16]` + `mp0..mp3`
-  set res := letterPasteRingDet u.B4 u.pcs
+  wr_set res := letterPasteRingDet u.B4 u.pcs
   sep_apply (show Assn.list (pPasteBuf + 12)
       (lhRunPasteTrackBuf u.B4 u.pcs [0, 16] slots u.pcs.length) =
       Assn.list (pPasteBuf + 12) [res.2.1 2, res.2.1 6, res.2.1 10, res.2.1 14, res.2.1 0, res.2.1 16] *
@@ -576,7 +576,7 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
       (u.otn0.map (res.2.2.getD 0 id)) (u.otn1.map (res.2.2.getD 1 id))
       (u.otn2.map (res.2.2.getD 2 id)) (u.otn3.map (res.2.2.getD 3 id))
       rfl (by simp [hO0L]) (by simp [hO1L]) (by simp [hO2L])
-    simp only [show pPasteBuf + 12 + 6 = pPasteBuf + lcRunPasteMpOff by unfold lcRunPasteMpOff; omega] at h
+    simp only [show pPasteBuf + 12 + 6 = pPasteBuf + lcRunPasteMpOff by unfold lcRunPasteMpOff; wr_omega] at h
     rw [← h]; congr 1
     exact lhRunPasteTrackBuf_eq4 u)
   -- Shrink the 4 sphere output tables to `res.1.F`
@@ -596,7 +596,7 @@ public theorem lcRunSpherePaste_meets {w : ℕ} {p : Program}
       pPasteBuf + 4 * u.S + 18 + (84 * u.S + 48) + (84 * u.S + 48) = pPasteBuf + lcRunPasteSphTabOff u.S 2 ∧
       pPasteBuf + 4 * u.S + 18 + (84 * u.S + 48) + (84 * u.S + 48) + (84 * u.S + 48) =
         pPasteBuf + lcRunPasteSphTabOff u.S 3 := by
-    unfold lcRunPasteSphTabOff; omega
+    unfold lcRunPasteSphTabOff; wr_omega
   sep_step from (res.1, res.1.F)
   -- Convert `tab res.1.F` back to `mapT*Table` / `nodeMapLabEnc`
   sep_apply tab_eq_mapT0 (pPasteBuf + lcRunPasteSphTabOff u.S 0) res.1.toMap

@@ -96,7 +96,7 @@ theorem flatComponentSelect_meets {w : ℕ} {p : Program} {f compP selectP : ℕ
     intro c hc v hv
     have hvn := ((h_1.2.2.2.2.2.2.2 c hc).2 v).mp hv
     exact ⟨hlabels.symm ▸ hvn.1, hcap v hvn.1⟩
-  have hnb : h + G.n + G.n + 1 + start N count < 2 ^ w := by omega
+  have hnb : h + G.n + G.n + 1 + start N count < 2 ^ w := by wr_omega
   sep_step from (labels, columns, N, count, columns.length)
   dsimp only [compOffCost]
   sep_run

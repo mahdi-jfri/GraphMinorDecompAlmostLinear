@@ -98,7 +98,7 @@ theorem rim_le (h : BandStripFacts x) (g : x.Guards) :
   have hRw := R_words (x := x)
   have hsl := Sst_sites_length (x := x)
   have hmF := mtr_F_le h g
-  omega
+  wr_omega
 
 /-- The work block of the cut fits in nine slots. -/
 theorem work_le (h : BandStripFacts x) (g : x.Guards) :
@@ -107,7 +107,7 @@ theorem work_le (h : BandStripFacts x) (g : x.Guards) :
   have hRw := R_words (x := x)
   have hsl := Sst_sites_length (x := x)
   have hmF := mtr_F_le h g
-  omega
+  wr_omega
 
 /-- The boundary of the rectangle fits in a slot. -/
 theorem gamma_le (h : BandStripFacts x) (g : x.Guards) :
@@ -117,8 +117,8 @@ theorem gamma_le (h : BandStripFacts x) (g : x.Guards) :
   obtain ⟨hlR2, -, -, -⟩ := cf.trR g
   obtain ⟨hlL2, -, -, -⟩ := cf.trL g
   obtain ⟨hi, hiX, hj, hjY⟩ := banks_of h
-  have hvR := rail_verts_le h (8 * x.n - 2) (by have := h.hn; omega)
-  have hvL := rail_verts_le h 1 (by have := h.hn; omega)
+  have hvR := rail_verts_le h (8 * x.n - 2) (by have := h.hn; wr_omega)
+  have hvL := rail_verts_le h 1 (by have := h.hn; wr_omega)
   have hpR := pullR_len (x := x)
   have hpL := pullL_len (x := x)
   have htR : (trRG g).2.length ≤ x.pullR.verts.length := by
@@ -129,7 +129,7 @@ theorem gamma_le (h : BandStripFacts x) (g : x.Guards) :
     unfold trLG tracePathDet
     simp only [List.length_map]
     exact (List.length_filter_le _ _).trans (by rw [List.length_range])
-  omega
+  wr_omega
 
 /-- The labels of the boundary cycle map are vertices of the strip society, so `embV` puts them on
 vertices of `G`. -/
@@ -143,7 +143,7 @@ theorem peel_lab (h : BandStripFacts x) (g : x.Guards) {w : ℕ} (hw : x.G.n + 1
   have hu := (mtr_facts h g).2.2.2.2 _ u hz
   refine ⟨by rw [List.length_map]; exact hu, ?_⟩
   have := embV_lt h hu
-  omega
+  wr_omega
 
 /-- **The labels of `G` on the peeled map.** On the labels of the boundary cycle map, the table
 `embV` is the map `embVf`, so relabeling the peeled map by the table gives `MrectG`. -/
@@ -175,15 +175,15 @@ theorem cut_cycle (h : BandStripFacts x) (g : x.Guards) :
       ∀ (hF : ((x.MtrG g.hOut).rimFold csL).F = (x.MtrG g.hOut).F + 4 * x.Sst.sites.length)
         (_ : 4 ≤ x.Sst.sites.length),
         ((x.MtrG g.hOut).rimFold csL).toMap.IsCycle
-          (rectBoundaryCycleDet ((x.MtrG g.hOut).rimFold csL) ⟨(x.MtrG g.hOut).F + 2, by omega⟩
+          (rectBoundaryCycleDet ((x.MtrG g.hOut).rimFold csL) ⟨(x.MtrG g.hOut).F + 2, by wr_omega⟩
             x.sp.XQ.length x.i1 x.iR x.jR x.j1
-            ((lcFlagsFin (x.MtrG g.hOut) (trRG g).1).map fun z => ⟨z.1, by omega⟩)
-            ((lcFlagsFin (x.MtrG g.hOut) (trLG g).1).map fun z => ⟨z.1, by omega⟩)) := by
+            ((lcFlagsFin (x.MtrG g.hOut) (trRG g).1).map fun z => ⟨z.1, by wr_omega⟩)
+            ((lcFlagsFin (x.MtrG g.hOut) (trLG g).1).map fun z => ⟨z.1, by wr_omega⟩)) := by
   have cf := cutFacts_of h
   intro csL _ hcs
   subst hcs
   intro _ _
-  have hle : (x.MtrG g.hOut).F ≤ (x.MrimH g.hOut g.hftr).F := by have := g.hrim; omega
+  have hle : (x.MtrG g.hOut).F ≤ (x.MrimH g.hOut g.hftr).F := by have := g.hrim; wr_omega
   have eR := bandRect_lcFlagsFin_lift (cf.trR g).2.2.1 hle
     (fun z => ⟨z.1, lt_of_lt_of_le z.2 hle⟩) (fun _ => rfl)
   have eL := bandRect_lcFlagsFin_lift (cf.trL g).2.2.1 hle
@@ -252,7 +252,7 @@ theorem cut_side (h : BandStripFacts x) (g : x.Guards)
       side.getD z 0 = 0 ∨ side.getD z 0 = 1)
     (hF : R.F = (x.MtrG g.hOut).F + 4 * x.Sst.sites.length) :
     side = sideG g :=
-  (bandRect_side_eq (h5.trans hF.symm) h6 fun z hz => h7 z (by omega)).trans
+  (bandRect_side_eq (h5.trans hF.symm) h6 fun z hz => h7 z (by wr_omega)).trans
     (cut_sideMask h g hR hp hle)
 
 /-- The cut keeps as many flags as `keptG`. -/
@@ -361,14 +361,14 @@ theorem cut_cost_le (h : BandStripFacts x) (g : x.Guards) (cap : ℕ) :
     peelMapSideCost, peelMapScanCost, peelMapBuildCost, markCycleFlagsCost, traceSideScanCost,
     alignCycleBySideCost, collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost,
     rectRelabelLabCost]
-  omega
+  wr_omega
 
 /-- The boundary of the rectangle is not empty: it starts with the boundary cycle arc on `XQ`. -/
 theorem CG_pos (h : BandStripFacts x) (g : x.Guards) : 0 < (CG g).length := by
   obtain ⟨hi, -, -, -⟩ := banks_of h
   simp only [CG, alignCycleBySideDet, ΓG, rectBoundaryCycleDet, List.length_map,
     List.length_append, List.length_range]
-  omega
+  wr_omega
 
 /-- **The outer flag of the rectangle.** The first flag of the turned boundary, across the boundary
 cycle map, is found among the kept flags. -/
@@ -416,7 +416,7 @@ theorem kept_lt_tab (g : x.Guards) {S : ℕ} (hS : (x.MrimH g.hOut g.hftr).F ≤
   obtain ⟨z, -, rfl⟩ := List.mem_map.mp hv
   simp only [tab, List.length_map, List.length_range]
   have := z.2
-  omega
+  wr_omega
 
 /-- **The labels of the kept flags**, read from the label table of the boundary cycle map, are the
 labels of the peeled map (`bandRect_peel_labEnc`). -/

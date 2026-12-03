@@ -58,7 +58,7 @@ lemma Valid.two_le_degree_par (hV : S.Valid G) {u p : S.ActiveNode} (hur : u.1 �
   have hqu : q ≠ u := by
     intro hq
     rw [hq] at hd₂
-    omega
+    wr_omega
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
   calc 2 = ({u, q} : Finset S.ActiveNode).card := (Finset.card_pair hqu.symm).symm
     _ ≤ _ := Finset.card_le_card fun x hx => by
@@ -98,11 +98,11 @@ theorem UpLoopInv.par_mem (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder
   have hpd := (hJ.todo p hpint (hp ▸ hpP)).1
   have hi : i < q.length := by
     by_contra hi
-    rw [List.drop_eq_nil_of_le (by omega)] at ht1
+    rw [List.drop_eq_nil_of_le (by wr_omega)] at ht1
     simp at ht1
   have hi0 : 0 < i := by
     by_contra hi0
-    have h0 : i = 0 := by omega
+    have h0 : i = 0 := by wr_omega
     rw [h0, hq.head, ← hJ.root] at htq
     exact htr htq
   have hpt := hq.par i hi0 hi
@@ -120,7 +120,7 @@ theorem UpLoopInv.next (hJ : UpLoopInv G k s S0 q i S ps)
   refine ⟨?_, h2⟩
   have hi : i < q.length := by
     by_contra hi
-    rw [List.drop_eq_nil_of_le (by omega)] at h1
+    rw [List.drop_eq_nil_of_le (by wr_omega)] at h1
     simp at h1
   rw [List.drop_eq_getElem_cons hi] at h1
   rcases List.mem_cons.mp h1 with h | h
@@ -247,9 +247,9 @@ theorem _root_.MinorDecomp.SplitChain.old {c : ℕ} {Cs : List (List ℕ)}
     obtain ⟨c1, r1, n1, o1, p1⟩ := ih hVA1.1
     have hn := hSp.nodeNext_eq
     have hr : S₁.root = S.root := hSp.root_eq
-    refine ⟨c1.trans hSp.capN_eq, r1.trans hr, by omega, fun x hx => ?_, fun x hxc hxr => ?_⟩
-    · have hxn : x ≠ S.nodeNext := by omega
-      obtain ⟨a1, a2⟩ := o1 x (by omega)
+    refine ⟨c1.trans hSp.capN_eq, r1.trans hr, by wr_omega, fun x hx => ?_, fun x hxc hxr => ?_⟩
+    · have hxn : x ≠ S.nodeNext := by wr_omega
+      obtain ⟨a1, a2⟩ := o1 x (by wr_omega)
       exact ⟨a1.trans (hSp.nActive_other x hxn), a2.trans (hSp.nIsLeaf_other x hxn)⟩
     · have hxn : x.1 ≠ S.nodeNext := (hV.active_lt x.1 x.2.1 x.2.2).ne
       let x₁ : S₁.ActiveNode :=
@@ -260,8 +260,8 @@ theorem _root_.MinorDecomp.SplitChain.old {c : ℕ} {Cs : List (List ℕ)}
       rcases h₂ with h₂ | h₂
       · rcases h₁ with h₁ | h₁
         · exact Or.inl (h₂.trans h₁)
-        · right; rw [h₂, h₁]; omega
-      · right; omega
+        · right; rw [h₂, h₁]; wr_omega
+      · right; wr_omega
 
 /-- **Splits keep the invariant.** After splits of nodes of `P` that make the new nodes
 `[S.nodeNext, S'.nodeNext)`, the invariant holds when the invariant of
@@ -286,20 +286,20 @@ theorem UpLoopInv.of_splits (hJ : UpLoopInv G k s S0 q i S ps) (hVA' : S'.ValidA
     · simp only [hx, true_and, not_le.mpr hx, false_and, or_false]
       constructor
       · exact fun h => h.2
-      · exact fun h => ⟨by omega, h⟩
+      · exact fun h => ⟨by wr_omega, h⟩
     · constructor
-      · intro h; right; omega
+      · intro h; right; wr_omega
       · rintro (h | h)
-        · omega
-        · exact ⟨h.2, Or.inr (by omega)⟩
+        · wr_omega
+        · exact ⟨h.2, Or.inr (by wr_omega)⟩
   rw [← hmark] at hI'
-  refine ⟨hVA', hI', by rw [hJ.ps_len, hcap], hroot.trans hJ.root, by omega,
+  refine ⟨hVA', hI', by rw [hJ.ps_len, hcap], hroot.trans hJ.root, by wr_omega,
     fun x' hx' hxP => ?_⟩
   rw [hmark, Finset.mem_union, not_or, Finset.mem_Ico] at hxP
   have hxn : x'.1 < S.nodeNext := by
     have := hVA'.1.active_lt x'.1 x'.2.1 x'.2.2
     by_contra h
-    exact hxP.2 ⟨by omega, this⟩
+    exact hxP.2 ⟨by wr_omega, this⟩
   obtain ⟨o1, o2⟩ := hold x'.1 hxn
   let x : S.ActiveNode := ⟨x'.1, hcap ▸ x'.2.1, o1.symm.trans x'.2.2⟩
   have hx : 2 ≤ S.activeTree.degree x := by
@@ -334,11 +334,11 @@ theorem UpLoopInv.chip (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder q)
   rw [hset] at hI'
   refine hJ.of_splits hVA' hI' hSp.capN_eq hSp.root_eq
     (fun x hx => ⟨hSp.nActive_other x hx.ne, hSp.nIsLeaf_other x hx.ne⟩)
-    (fun x hxP hxr => ?_) (by omega)
+    (fun x hxP hxr => ?_) (by wr_omega)
   have hxp : ∀ x : S.ActiveNode, x.1 ∉ upP S0 S ps → x.1 ≠ pN.1 := fun x hxP h => hxP (h ▸ hp)
   rcases hSp.parNode_cases hV x (hxp x hxP) hxr with h | h
   · exact Or.inl h
-  · right; rw [h, hn]; omega
+  · right; rw [h, hn]; wr_omega
 
 /-- **Case 2.2 keeps the invariant.** -/
 theorem UpLoopInv.case22 (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder q)
@@ -374,9 +374,9 @@ theorem UpLoopInv.case22 (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder 
     · obtain ⟨a, b, c, d, e⟩ := hc.old hVA1.1
       have hn := hSp.nodeNext_eq
       refine ⟨a.trans hSp.capN_eq, b.trans hSp.root_eq, fun x hx => ?_, fun x hxp hxr => ?_,
-        by omega⟩
-      · have hxn : x ≠ S.nodeNext := by omega
-        obtain ⟨d1, d2⟩ := d x (by omega)
+        by wr_omega⟩
+      · have hxn : x ≠ S.nodeNext := by wr_omega
+        obtain ⟨d1, d2⟩ := d x (by wr_omega)
         exact ⟨d1.trans (hSp.nActive_other x hxn), d2.trans (hSp.nIsLeaf_other x hxn)⟩
       · have hxn : x.1 ≠ S.nodeNext := (hV.active_lt x.1 x.2.1 x.2.2).ne
         let x₁ : S1.ActiveNode :=
@@ -387,8 +387,8 @@ theorem UpLoopInv.case22 (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopOrder 
         rcases h₂ with h₂ | h₂
         · rcases h₁ with h₁ | h₁
           · exact Or.inl (h₂.trans h₁)
-          · right; rw [h₂, h₁]; omega
-        · right; omega
+          · right; rw [h₂, h₁]; wr_omega
+        · right; wr_omega
   obtain ⟨hcap, hroot, hold, hpar', hnext⟩ := hfacts
   exact hJ.of_splits hVA' hI' hcap hroot hold
     (fun x hxP hxr => hpar' x (fun h => hxP (h ▸ hp)) hxr) hnext

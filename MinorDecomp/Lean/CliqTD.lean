@@ -79,10 +79,10 @@ theorem cliqInitRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
   sep_enter ⟨k, bags, top, t, i⟩
   sep_apply (adj_eq bo bb k bags).symm
   have hlo := length_offsets k bags
-  have hO0 : (offsets k bags)[t]'(by omega) = start bags t := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD bags (by omega)]
-  have hO1 : (offsets k bags)[t + 1]'(by omega) = start bags t + (bags t).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD bags (by omega), start_succ]
+  have hO0 : (offsets k bags)[t]'(by wr_omega) = start bags t := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD bags (by wr_omega)]
+  have hO1 : (offsets k bags)[t + 1]'(by wr_omega) = start bags t + (bags t).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD bags (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -95,15 +95,15 @@ theorem cliqInitRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     25 * (start bags t + (bags t).length - j) + 5,
     [Assn.list bo (offsets k bags), Assn.list bb (targets k bags),
       Assn.list topP (cliqTopRow k i top ((bags t).take (j - start bags t)))]⟩) with v
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start bags t + r := ⟨j - start bags t, by omega⟩
-    have hr : r < (bags t).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start bags t + r := ⟨j - start bags t, by wr_omega⟩
+    have hr : r < (bags t).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start bags t + r + 1 - start bags t = r + 1 by omega,
+    rw [show start bags t + r + 1 - start bags t = r + 1 by wr_omega,
       cliqTopRow_take_succ k i top _ hr]
     have hlt := length_targets k bags
     have hsu := start_succ bags t
-    have hsn := start_mono bags (show t + 1 ≤ k by omega)
-    have hT : (targets k bags)[start bags t + r]'(by omega) = (bags t).getD r 0 := by
+    have hsn := start_mono bags (show t + 1 ≤ k by wr_omega)
+    have hT : (targets k bags)[start bags t + r]'(by wr_omega) = (bags t).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD h hr]
     have hvmem : (bags t).getD r 0 ∈ bags t := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
@@ -227,7 +227,7 @@ theorem cliqInit_meets {w : ℕ} {p : Program} {f bfsP fillP rowP : ℕ}
     hD.2.2.2.2.1 ⟨t, ht⟩ v ((mem_cliqBags_iff x.D t v).mp hv)
   have hord_len := hR.ord_len
   let rowSum : ℕ → ℕ := fun i => ((ord.take i).map fun t => (cliqBags x.D t).length).sum
-  have hfull : List.take x.D.k ord = ord := List.take_of_length_le (by omega)
+  have hfull : List.take x.D.k ord = ord := List.take_of_length_le (by wr_omega)
   have hsum_total : rowSum x.D.k = start (cliqBags x.D) x.D.k := by
     simp only [rowSum]
     rw [hfull]
@@ -244,11 +244,11 @@ theorem cliqInit_meets {w : ℕ} {p : Program} {f bfsP fillP rowP : ℕ}
       Assn.list (h + x.D.k + x.D.k) (cliqTop x.D.k x.G.n ord (cliqBags x.D) i),
       Assn.tank (h + x.D.k + x.D.k + x.G.n) x.r]⟩) with t
   · have hti : ord.getD i 0 < x.D.k := hR.getD_lt hhi
-    have hord_el : ord[i]'(by omega) = ord.getD i 0 := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+    have hord_el : ord[i]'(by wr_omega) = ord.getD i 0 := by
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     have hsucc : rowSum (i + 1) = rowSum i + (cliqBags x.D (ord.getD i 0)).length := by
       simp only [rowSum]
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
         List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, hord_el]
     have hle := hsum_le (i + 1)
     have hlenT := length_cliqTop x.D.k x.G.n ord (cliqBags x.D) i
@@ -264,7 +264,7 @@ theorem cliqInit_meets {w : ℕ} {p : Program} {f bfsP fillP rowP : ℕ}
        rw [h0]
        simp only [cliqInitCost, centroidBfsCost, List.length_replicate]
        push_cast
-       omega)
+       wr_omega)
 
 /-! ## The query -/
 

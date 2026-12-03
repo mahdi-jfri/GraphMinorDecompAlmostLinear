@@ -73,13 +73,13 @@ theorem thIso_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some t
     50 * (n - i) + 10,
     [Assn.list off (offsets n F),
       Assn.list pI (isoL F i ++ List.replicate (n - (isoL F i).length) 0)]⟩
-  · have hi : i < n := by omega
+  · have hi : i < n := by wr_omega
     have hsucc := isoL_succ F i
     have hle := length_isoL_le F i
-    have ho1 : (offsets n F)[i]'(by omega) = start F i := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by omega)]
-    have ho2 : (offsets n F)[i + 1]'(by omega) = start F i + (F i).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by omega), start_succ]
+    have ho1 : (offsets n F)[i]'(by wr_omega) = start F i := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by wr_omega)]
+    have ho2 : (offsets n F)[i + 1]'(by wr_omega) = start F i + (F i).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by wr_omega), start_succ]
     sep_step
     sep_step
     sep_step
@@ -93,16 +93,16 @@ theorem thIso_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some t
       have he : F i = [] := by
         by_contra h
         have : 0 < (F i).length := List.length_pos_iff.mpr h
-        omega
+        wr_omega
       rw [ite_eq_left_of_eq_true _ _ (eq_true he)] at hsucc
       have hle1 : (isoL F (i + 1)).length ≤ i + 1 := length_isoL_le F (i + 1)
       have hlen : (isoL F i).length < n := by
-        rw [hsucc, List.length_append] at hle1; simp at hle1; omega
+        rw [hsucc, List.length_append] at hle1; simp at hle1; wr_omega
       sep_step
       sep_step
-      rw [gs_wf_write _ _ rfl (by omega), ← hsucc,
+      rw [gs_wf_write _ _ rfl (by wr_omega), ← hsucc,
         show n - (isoL F i).length - 1 = n - (isoL F (i + 1)).length by
-          rw [hsucc, List.length_append]; simp; omega]
+          rw [hsucc, List.length_append]; simp; wr_omega]
       sep_run
   · sep_step
 

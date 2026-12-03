@@ -104,7 +104,7 @@ theorem tdUpdateTopList_meets {ws : ℕ} {prog : Program} {f updOneP : ℕ} {Tup
       d.nodes.length * (Tupd d.B + 40) + 30) := by
   sep_enter d with hplen hbllen hbaglen htlen hnodes hws
   sep_words
-  set stepC := Tupd d.B + 40 with hsc_def
+  wr_set stepC := Tupd d.B + 40 with hsc_def
   sep_step -- i := 0
   sep_while (fun st : ℕ × List ℕ × ℕ × ℕ =>
     (⟨[pPar, pBagLen, pBag, pTop, pNodes, d.nodes.length, d.cap, d.B, st.1, st.2.2.1, st.2.2.2],
@@ -117,14 +117,14 @@ theorem tdUpdateTopList_meets {ws : ℕ} {prog : Program} {f updOneP : ℕ} {Tup
     with ⟨i, topCur, x0, r0⟩
   · rw [TdUpdateTopListInv_def] at hinv
     rcases hinv with ⟨hi_le, htopCur⟩
-    have hi_lt : i < d.nodes.length := by omega
+    have hi_lt : i < d.nodes.length := by wr_omega
     obtain ⟨hx_cap, hpx_le, hblx, hbxB, hbagx, hbx_n, hpar_dat⟩ := hnodes i hi_lt
-    set x := d.nodes[i]'hi_lt
+    wr_set x := d.nodes[i]'hi_lt
     have hx_get : d.nodes.getD i 0 = x := List.getD_eq_getElem _ _ hi_lt
     have htop_len : topCur.length = d.n := by rw [htopCur, updateTopListModel_length, htlen]
-    have hpN_i : pNodes + i < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hws_sub : d.cap * d.B + d.n + d.B + 32 < 2 ^ ws := by omega
+    have hpN_i : pNodes + i < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hws_sub : d.cap * d.B + d.n + d.B + 32 < 2 ^ ws := by wr_omega
     have hstep_split : ((d.nodes.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.nodes.length : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
@@ -138,12 +138,12 @@ theorem tdUpdateTopList_meets {ws : ℕ} {prog : Program} {f updOneP : ℕ} {Tup
           ((d.bagOf x).sort (· ≤ ·)) ((d.bagOf (d.parList.getD x d.cap)).sort (· ≤ ·))
           topCur (d.bagOf x).card) := by
       rw [TdUpdateTopListInv_def]
-      refine ⟨by omega, ?_⟩
+      refine ⟨by wr_omega, ?_⟩
       rw [htopCur]; dsimp only [updateTopListModel]; rw [hx_get]
     sep_step -- i := i + 1
   · rw [TdUpdateTopListInv_def] at hinv
     rcases hinv with ⟨hi_le, htopCur⟩
-    have hi_eq : i = d.nodes.length := by omega
+    have hi_eq : i = d.nodes.length := by wr_omega
     subst hi_eq; subst htopCur
     sep_step -- return 0
   · rw [TdUpdateTopListInv_def]; exact ⟨Nat.zero_le _, rfl⟩
@@ -176,7 +176,7 @@ lemma setMarksModel_getD {nodes mark : List ℕ} {val k x : ℕ}
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
           · exact ⟨j, hlt, hjx⟩
           · exact absurd hjx heq
-        · rintro ⟨j, hj, hjx⟩; exact ⟨j, by omega, hjx⟩
+        · rintro ⟨j, hj, hjx⟩; exact ⟨j, by wr_omega, hjx⟩
       simp only [hiff]
 
 lemma setMarksModel_reset_zero {cap : ℕ} {nodes : List ℕ} :
@@ -188,8 +188,8 @@ lemma setMarksModel_reset_zero {cap : ℕ} {nodes : List ℕ} :
     have hx : x < cap := by simpa using h2
     have hlen1 : (setMarksModel nodes (List.replicate cap 0) 1 nodes.length).length = cap := by
       rw [setMarksModel_length, List.length_replicate]
-    rw [← List.getD_eq_getElem _ 0 h1, setMarksModel_getD (by omega)]
-    rw [setMarksModel_getD (by simp; omega)]
+    rw [← List.getD_eq_getElem _ 0 h1, setMarksModel_getD (by wr_omega)]
+    rw [setMarksModel_getD (by simp; wr_omega)]
     simp [List.getElem_replicate, hx]
 
 /-- Collects `App(T_pref)` into `pApp` in `O(|T_pref| + 1)` time using a zeroed mark array
@@ -229,10 +229,10 @@ theorem tdCollectApps_meets {ws : ℕ} {prog : Program} {f setMarksP scanAppsP :
       2 * Tmark prefNodes.length + Tscan prefNodes.length + 50) := by
   sep_enter ⟨cap, prefNodes, leftList, rightList, capApp⟩ with hllen hrlen hplt hcapApp hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hmlen0 : (List.replicate cap 0).length = cap := List.length_replicate
   sep_step from (prefNodes, List.replicate cap 0, 1)
-  set mark1 := setMarksModel prefNodes (List.replicate cap 0) 1 prefNodes.length
+  wr_set mark1 := setMarksModel prefNodes (List.replicate cap 0) 1 prefNodes.length
   have hmlen1 : mark1.length = cap := by rw [setMarksModel_length, hmlen0]
   sep_step from (cap, prefNodes, leftList, rightList, mark1, capApp)
   sep_step from (prefNodes, mark1, 0)

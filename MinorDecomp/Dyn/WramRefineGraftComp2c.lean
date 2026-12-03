@@ -248,8 +248,8 @@ theorem refGraftBuildUnbComp_meets {ws : ℕ} {prog : Program} {f markP oneTreeP
   sep_apply (RefGraftUnbHeadAssn_def d.ctx d.compHead d.compCount)
   sep_apply (RefGraftUnitAssn_def pUnitRoot pUnitWeight d.os.2.2.1 d.os.2.2.2)
   sep_words
-  set headVal := d.compHead.getD d.cid 0
-  set cntVal := d.compCount.getD d.cid 0
+  wr_set headVal := d.compHead.getD d.cid 0
+  wr_set cntVal := d.compCount.getD d.cid 0
   rw [RefGraftUnbCompValid_def] at hvalid
   rcases hvalid with ⟨hcid_lt, hinFL, huRL, huWL, hcnt_pos, hchain, hvalAll, hlastE_lt, hlastT_lt, hroot_lt⟩
   obtain ⟨inF1, hinF1_def⟩ : ∃ v, v = refGraftMarkCNModel d.cnNode d.cnNext d.ctx.mX headVal cntVal d.os.1 :=
@@ -271,35 +271,35 @@ theorem refGraftBuildUnbComp_meets {ws : ℕ} {prog : Program} {f markP oneTreeP
         d.cnNode d.leftL d.rightL d.bagLen d.bagFlat d.inX inF1 d.inBlk d.mapV d.compId
         d.ifaceLen d.ifaceFlat r.2) := fun _ => hvalAll
   clear hvalAll
-  have hhead_get : d.compHead[d.cid]'(by omega) = headVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hcnt_get : d.compCount[d.cid]'(by omega) = cntVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  set lastTVal := d.cnNode.getD res.1 0
-  have hlastT_get : d.cnNode[res.1]'(by omega) = lastTVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  set hValV := d.height.getD lastTVal 0
-  have hhVal_get : d.height[lastTVal]'(by omega) = hValV := (List.getD_eq_getElem _ _ (by omega)).symm
+  have hhead_get : d.compHead[d.cid]'(by wr_omega) = headVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hcnt_get : d.compCount[d.cid]'(by wr_omega) = cntVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  wr_set lastTVal := d.cnNode.getD res.1 0
+  have hlastT_get : d.cnNode[res.1]'(by wr_omega) = lastTVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  wr_set hValV := d.height.getD lastTVal 0
+  have hhVal_get : d.height[lastTVal]'(by wr_omega) = hValV := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := by
     have hw : d.ctx.toList ≠ [] → pCtx + d.ctx.toList.length ≤ 2 ^ ws := by assumption
-    have := hw (by simp [RefGraftCompCtx.toList]); omega
+    have := hw (by simp [RefGraftCompCtx.toList]); wr_omega
   have hpCH_c : d.ctx.pCompHead + d.cid < 2 ^ ws := by
     have hw : d.compHead ≠ [] → d.ctx.pCompHead + d.compHead.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpCC_c : d.ctx.pCompCount + d.cid < 2 ^ ws := by
     have hw : d.compCount ≠ [] → d.ctx.pCompCount + d.compCount.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpCn_e : d.ctx.pCnNode + res.1 < 2 ^ ws := by
     have hw : d.cnNode ≠ [] → d.ctx.pCnNode + d.cnNode.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpH_t : d.ctx.pHeight + lastTVal < 2 ^ ws := by
     have hw : d.height ≠ [] → d.ctx.pHeight + d.height.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpUR_c : pUnitRoot + d.cid < 2 ^ ws := by
     have hw : d.os.2.2.1 ≠ [] → pUnitRoot + d.os.2.2.1.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpUW_c : pUnitWeight + d.cid < 2 ^ ws := by
     have hw : d.os.2.2.2 ≠ [] → pUnitWeight + d.os.2.2.2.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
-  have hroot_ws : d.ctx.mX + res.1 < 2 ^ ws := by omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hroot_ws : d.ctx.mX + res.1 < 2 ^ ws := by wr_omega
   sep_step -- mX := mem[pCtx + 1]
   have hmX1 : mX = d.ctx.mX := hmX; subst hmX1
   sep_step -- pHeight := mem[pCtx + 10]
@@ -427,32 +427,32 @@ theorem refGraftBuildBlkComp_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_apply (RefGraftBlkIdxAssn_def d.ctx d.blkOfCid d.blk)
   sep_apply (RefGraftUnitAssn_def pUnitRoot pUnitWeight d.uRoot0 d.uWt0)
   sep_words
-  set bIdxVal := d.blkOfCid.getD d.cid 0
-  have hbIdx_get : d.blkOfCid[d.cid]'(by omega) = bIdxVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  set bVal := d.blk.getD bIdxVal 0
-  have hb_get : d.blk[bIdxVal]'(by omega) = bVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  set hValV := d.height.getD bVal 0
-  have hhVal_get : d.height[bVal]'(by omega) = hValV := (List.getD_eq_getElem _ _ (by omega)).symm
+  wr_set bIdxVal := d.blkOfCid.getD d.cid 0
+  have hbIdx_get : d.blkOfCid[d.cid]'(by wr_omega) = bIdxVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  wr_set bVal := d.blk.getD bIdxVal 0
+  have hb_get : d.blk[bIdxVal]'(by wr_omega) = bVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  wr_set hValV := d.height.getD bVal 0
+  have hhVal_get : d.height[bVal]'(by wr_omega) = hValV := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := by
     have hw : d.ctx.toList ≠ [] → pCtx + d.ctx.toList.length ≤ 2 ^ ws := by assumption
-    have := hw (by simp [RefGraftCompCtx.toList]); omega
+    have := hw (by simp [RefGraftCompCtx.toList]); wr_omega
   have hpBo_c : d.ctx.pBlkOfCid + d.cid < 2 ^ ws := by
     have hw : d.blkOfCid ≠ [] → d.ctx.pBlkOfCid + d.blkOfCid.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBlk_b : d.ctx.pBlk + bIdxVal < 2 ^ ws := by
     have hw : d.blk ≠ [] → d.ctx.pBlk + d.blk.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpH_b : d.ctx.pHeight + bVal < 2 ^ ws := by
     have hw : d.height ≠ [] → d.ctx.pHeight + d.height.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpUR_c : pUnitRoot + d.cid < 2 ^ ws := by
     have hw : d.uRoot0 ≠ [] → pUnitRoot + d.uRoot0.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpUW_c : pUnitWeight + d.cid < 2 ^ ws := by
     have hw : d.uWt0 ≠ [] → pUnitWeight + d.uWt0.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
-  have hSroot_ws : d.ctx.S_base + bIdxVal < 2 ^ ws := by omega
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hSroot_ws : d.ctx.S_base + bIdxVal < 2 ^ ws := by wr_omega
   sep_step -- S_base := mem[pCtx + 2]
   have hSb1 : S_base = d.ctx.S_base := hS_base; subst hSb1
   sep_step -- pHeight := mem[pCtx + 10]
@@ -573,19 +573,19 @@ theorem refGraftBuildOneComp_meets {ws : ℕ} {prog : Program} {f unbCompP blkCo
   have hctxL : d.ctx.toList.length = 24 := RefGraftCompCtx.toList_length d.ctx
   have hpCtx_end : pCtx + 24 ≤ 2 ^ ws := by
     have hw : d.ctx.toList ≠ [] → pCtx + d.ctx.toList.length ≤ 2 ^ ws := by assumption
-    have := hw (by simp [RefGraftCompCtx.toList]); omega
+    have := hw (by simp [RefGraftCompCtx.toList]); wr_omega
   have hpUnb_c : d.ctx.pIsUnb + d.cid < 2 ^ ws := by
     have hw : d.isUnb ≠ [] → d.ctx.pIsUnb + d.isUnb.length ≤ 2 ^ ws := by assumption
-    have := hw (List.ne_nil_of_length_pos (by omega)); omega
-  set unbVal := d.isUnb.getD d.cid 0
-  have hunb_get : d.isUnb[d.cid]'(by omega) = unbVal := (List.getD_eq_getElem _ _ (by omega)).symm
+    have := hw (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  wr_set unbVal := d.isUnb.getD d.cid 0
+  have hunb_get : d.isUnb[d.cid]'(by wr_omega) = unbVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step -- pIsUnb := mem[pCtx + 17]
   have hpU1 : pIsUnb = d.ctx.pIsUnb := hpIsUnb; subst hpU1
   sep_step -- unb := mem[pIsUnb + cid]
   have hunb1 : unb = unbVal := hunb.trans hunb_get; subst hunb1
   sep_step -- if unb == 1
   · -- Branch: unbVal == 1
-    have hunb_eq : unbVal = 1 := by omega
+    have hunb_eq : unbVal = 1 := by wr_omega
     have hvalU := hUnbCase hunb_eq
     clear hUnbCase hBlkCase
     sep_step from (RefGraftBuildUnbCompIn.mk d.ctx d.maxNodes d.numComps d.cid
@@ -603,9 +603,9 @@ theorem refGraftBuildOneComp_meets {ws : ℕ} {prog : Program} {f unbCompP blkCo
       rw [hbeq]; simp only [ite_true]
     rw [← hmod]
     sep_step -- return 0
-    · rw [ite_eq_left_iff.mpr fun h => absurd hunb_eq h]; omega
+    · rw [ite_eq_left_iff.mpr fun h => absurd hunb_eq h]; wr_omega
   · -- Branch: unbVal ≠ 1 (empty blockage unit)
-    have hunb_ne : unbVal ≠ 1 := by omega
+    have hunb_ne : unbVal ≠ 1 := by wr_omega
     obtain ⟨hbIdx_lt, hb_lt, hSroot_lt⟩ := hBlkCase hunb_ne
     clear hUnbCase hBlkCase
     sep_step from (RefGraftBuildBlkCompIn.mk d.ctx d.numComps d.cid
@@ -780,7 +780,7 @@ theorem refGraftBuildCompTreesPass_meets {ws : ℕ} {prog : Program} {f oneCompP
     with ⟨cid, osCur, r0⟩
   · rw [RefGraftCompTreesPassInv_def] at hinv
     rcases hinv with ⟨hcid_le, hos_eq⟩
-    have hcid_lt : cid < d.numComps := by omega
+    have hcid_lt : cid < d.numComps := by wr_omega
     obtain ⟨hval_c, hcnt_le⟩ := hvalAll cid hcid_lt
     rw [← hos_eq] at hval_c
     have hrem := hrem_step cid hcid_lt
@@ -797,16 +797,16 @@ theorem refGraftBuildCompTreesPass_meets {ws : ℕ} {prog : Program} {f oneCompP
           cid d.cnNode d.cnNext d.leftL d.rightL d.bagLen d.bagFlat d.height d.inX d.inBlk d.mapV d.compId
           d.ifaceLen d.ifaceFlat d.isUnb d.blkOfCid d.blk d.compHead d.compCount osCur) := by
       rw [RefGraftCompTreesPassInv_def]; dsimp only [refGraftBuildCompTreesModel]
-      rw [← hos_eq]; exact ⟨by omega, rfl⟩
+      rw [← hos_eq]; exact ⟨by wr_omega, rfl⟩
     sep_step -- cid := cid + 1
     · rw [hrem]
-      split_ifs <;> (push_cast; ring_nf; omega)
+      split_ifs <;> (push_cast; ring_nf; wr_omega)
   · rw [RefGraftCompTreesPassInv_def] at hinv
     rcases hinv with ⟨hcid_le, hos_eq⟩
-    have hcid_eq : cid = d.numComps := by omega
+    have hcid_eq : cid = d.numComps := by wr_omega
     subst hcid_eq; subst hos_eq
     sep_step -- return 0
-  · rw [hrem_zero]; push_cast; omega
+  · rw [hrem_zero]; push_cast; wr_omega
   · rw [RefGraftCompTreesPassInv_def]; exact ⟨Nat.zero_le _, rfl⟩
 
 end RefGraftCompTreesPass

@@ -41,14 +41,14 @@ wram_def widthFits (leanFitsP : ℕ) (k, sz, h) {
 private theorem widthFitsSpace_go (d k N : ℕ) :
     fitsSpace d (k + 2) N ≤ fitsSpace (widthFitsDegree d) k N := by
   unfold fitsSpace widthFitsDegree
-  rw [show 2 * d + 1 + 1 = 2 * (d + 1) by omega, Nat.pow_mul]
+  rw [show 2 * d + 1 + 1 = 2 * (d + 1) by wr_omega, Nat.pow_mul]
   apply Nat.pow_le_pow_left
-  nlinarith [Nat.zero_le ((k + N) ^ 2)]
+  wr_nlinarith [Nat.zero_le ((k + N) ^ 2)]
 
 private theorem widthFitsSpace_parameter (d k N : ℕ) :
     k + N + 2 ≤ fitsSpace d k N := by
   unfold fitsSpace
-  exact Nat.le_self_pow (by omega) _
+  exact Nat.le_self_pow (by wr_omega) _
 
 /-- Correctness and capacity of the threshold test for Lemma 5.3. -/
 theorem widthFits_meets {w : ℕ} {p : Program} {f leanFitsP d : ℕ}
@@ -61,10 +61,10 @@ theorem widthFits_meets {w : ℕ} {p : Program} {f leanFitsP d : ℕ}
   let big := fitsSpace (widthFitsDegree d) k N
   have hle : small ≤ big := widthFitsSpace_go d k N
   have hparam : k + N + 2 ≤ big := widthFitsSpace_parameter _ _ _
-  have h1 : 1 ≤ big := by omega
-  have hfit : k + 2 < 2 ^ w := by omega
-  have hfree0 : big + r = 1 + (r + (big - 1)) := by omega
-  have hfree1 : big + r = small + (r + (big - small)) := by omega
+  have h1 : 1 ≤ big := by wr_omega
+  have hfit : k + 2 < 2 ^ w := by wr_omega
+  have hfree0 : big + r = 1 + (r + (big - 1)) := by wr_omega
+  have hfree1 : big + r = small + (r + (big - small)) := by wr_omega
   sep_step
   sep_step
   · have hneg : ¬ widthThreshold θ k ≤ N :=
@@ -84,8 +84,8 @@ theorem widthFits_meets {w : ℕ} {p : Program} {f leanFitsP d : ℕ}
       exact propext (max_le_iff.trans (and_iff_right hcond))
     rw [hfree1]
     sep_step from (k + 2, N, r + (big - small))
-    have hv : v ≤ hp_1 + big := by omega
-    have hvfit : v < 2 ^ w := by omega
+    have hv : v ≤ hp_1 + big := by wr_omega
+    have hvfit : v < 2 ^ w := by wr_omega
     sep_apply Assn.free_add' v r (big - small)
     have hbit : (if θ (k + 2) ≤ N then (1 : ℕ) else 0) =
         (if widthThreshold θ k ≤ N then 1 else 0) := if_congr (Iff.of_eq htest.symm) rfl rfl

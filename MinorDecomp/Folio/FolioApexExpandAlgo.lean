@@ -92,7 +92,7 @@ public theorem classifyApexEdge_sound {p a b : ℕ} (hp : 2 ≤ p)
     (ha : a < p * p + 1) (hb : b < p * p + 1)
     (hlt : classifyApexEdge p a b < (apexGrid p).m) :
     Joins ((apexGrid p).edge ⟨classifyApexEdge p a b, hlt⟩) a b := by
-  have hp0 : 0 < p := by omega
+  have hp0 : 0 < p := by wr_omega
   have hlt' : classifyApexEdge p a b < apexEdgeCount p := apexEdgeCount_eq p ▸ hlt
   have hsym : ∀ x y, x ≤ y → x < p * p + 1 → y < p * p + 1 →
       (h : classifyApexEdge p x y < (apexGrid p).m) →
@@ -120,9 +120,9 @@ public theorem classifyApexEdge_sound {p a b : ℕ} (hp : 2 ≤ p)
       · exfalso
         have : classifyApexEdge p x (p * p) = apexEdgeCount p := by
           rw [hEq]; simp only [↓reduceIte, hxpp]
-        rw [← apexEdgeCount_eq p] at h; omega
-    · have hylt : y < p * p := by omega
-      have hxlt : x < p * p := by omega
+        rw [← apexEdgeCount_eq p] at h; wr_omega
+    · have hylt : y < p * p := by wr_omega
+      have hxlt : x < p * p := by wr_omega
       have hx_eq : gridVertex p (x / p) (x % p) = x := by
         unfold gridVertex; rw [mul_comm, Nat.div_add_mod]
       have hy_eq : gridVertex p (y / p) (y % p) = y := by
@@ -130,7 +130,7 @@ public theorem classifyApexEdge_sound {p a b : ℕ} (hp : 2 ≤ p)
       by_cases hH : x / p = y / p ∧ x % p + 1 = y % p ∧ x / p < p ∧ y % p < p
       · have hval : classifyApexEdge p x y = gridHorizIdx p (x / p) (x % p) := by
           rw [hEq, ite_eq_right hypp, ite_eq_left hH]; rfl
-        obtain ⟨hg, hedgeG⟩ := grid_edges_horiz hH.2.2.1 (by omega : x % p + 1 < p)
+        obtain ⟨hg, hedgeG⟩ := grid_edges_horiz hH.2.2.1 (by wr_omega : x % p + 1 < p)
         obtain ⟨ha', hedgeA⟩ := apexGrid_edges_grid hg
         have hfin : (⟨classifyApexEdge p x y, h⟩ : Fin (apexGrid p).m) =
             ⟨gridHorizIdx p (x / p) (x % p), ha'⟩ := Fin.ext hval
@@ -139,7 +139,7 @@ public theorem classifyApexEdge_sound {p a b : ℕ} (hp : 2 ≤ p)
       · by_cases hV : x / p + 1 = y / p ∧ x % p = y % p ∧ y / p < p ∧ x % p < p
         · have hval : classifyApexEdge p x y = gridVertIdx p (x / p) (x % p) := by
             rw [hEq, ite_eq_right hypp, ite_eq_right hH, ite_eq_left hV]; rfl
-          obtain ⟨hg, hedgeG⟩ := grid_edges_vert (by omega : x / p + 1 < p) hV.2.2.2
+          obtain ⟨hg, hedgeG⟩ := grid_edges_vert (by wr_omega : x / p + 1 < p) hV.2.2.2
           obtain ⟨ha', hedgeA⟩ := apexGrid_edges_grid hg
           have hfin : (⟨classifyApexEdge p x y, h⟩ : Fin (apexGrid p).m) =
               ⟨gridVertIdx p (x / p) (x % p), ha'⟩ := Fin.ext hval
@@ -148,7 +148,7 @@ public theorem classifyApexEdge_sound {p a b : ℕ} (hp : 2 ≤ p)
         · exfalso
           have : classifyApexEdge p x y = apexEdgeCount p := by
             rw [hEq, ite_eq_right hypp, ite_eq_right hH, ite_eq_right hV]
-          rw [← apexEdgeCount_eq p] at h; omega
+          rw [← apexEdgeCount_eq p] at h; wr_omega
   rcases le_total a b with hab | hba
   · exact hsym a b hab ha hb hlt
   · have hlt_ba : classifyApexEdge p b a < (apexGrid p).m := by
@@ -177,74 +177,74 @@ public theorem classifyApexEdge_complete {p a b : ℕ} (hp : 2 ≤ p)
       by_cases hjH : j.1 < p * (p - 1)
       · let r := j.1 / (p - 1)
         let c := j.1 % (p - 1)
-        have hpm1 : 0 < p - 1 := by omega
+        have hpm1 : 0 < p - 1 := by wr_omega
         have hr : r < p := Nat.div_lt_of_lt_mul (by rwa [mul_comm])
         have hc : c < p - 1 := Nat.mod_lt _ hpm1
         have hj_idx : gridHorizIdx p r c = j.1 := by
           unfold gridHorizIdx; exact Nat.div_add_mod' j.1 (p - 1)
-        obtain ⟨hg, hgh⟩ := grid_edges_horiz hr (by omega : c + 1 < p)
+        obtain ⟨hg, hgh⟩ := grid_edges_horiz hr (by wr_omega : c + 1 < p)
         have hfin : (⟨j.1, hjG⟩ : Fin (grid p p).m) = ⟨gridHorizIdx p r c, hg⟩ := Fin.ext hj_idx.symm
         rw [hfin, hgh] at hedge
         injection hedge with hx hy
         subst hx; subst hy
-        have hxy_le : gridVertex p r c ≤ gridVertex p r (c + 1) := by unfold gridVertex; omega
+        have hxy_le : gridVertex p r c ≤ gridVertex p r (c + 1) := by unfold gridVertex; wr_omega
         have hnot : ¬ gridVertex p r (c + 1) < gridVertex p r c := Nat.not_lt.mpr hxy_le
-        have hlt2 : gridVertex p r (c + 1) < p * p := gridVertex_lt hr (by omega)
+        have hlt2 : gridVertex p r (c + 1) < p * p := gridVertex_lt hr (by wr_omega)
         have hdiv1 : gridVertex p r c / p = r := by
           unfold gridVertex
-          rw [mul_comm r p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero]
+          rw [mul_comm r p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero]
         have hmod1 : gridVertex p r c % p = c := by
           unfold gridVertex
-          rw [mul_comm r p, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+          rw [mul_comm r p, Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]
         have hdiv2 : gridVertex p r (c + 1) / p = r := by
           unfold gridVertex
-          rw [mul_comm r p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero]
+          rw [mul_comm r p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero]
         have hmod2 : gridVertex p r (c + 1) % p = c + 1 := by
           unfold gridVertex
-          rw [mul_comm r p, Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]
+          rw [mul_comm r p, Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]
         simp only [classifyApexEdge, hnot, ↓reduceIte, Nat.ne_of_lt hlt2, hdiv1, hmod1, hdiv2, hmod2,
-          hr, show c + 1 < p by omega, and_self]
+          hr, show c + 1 < p by wr_omega, and_self]
         exact hj_idx
       · have hmc : (p - 1) * p = p * (p - 1) := mul_comm _ _
-        have hjV : j.1 - p * (p - 1) < (p - 1) * p := by omega
+        have hjV : j.1 - p * (p - 1) < (p - 1) * p := by wr_omega
         let t := j.1 - p * (p - 1)
         let r := t / p
         let c := t % p
         have hr : r < p - 1 := Nat.div_lt_of_lt_mul (by rwa [mul_comm])
-        have hc : c < p := Nat.mod_lt _ (by omega)
+        have hc : c < p := Nat.mod_lt _ (by wr_omega)
         have hj_idx : gridVertIdx p r c = j.1 := by
           unfold gridVertIdx
           have hdm : r * p + c = t := Nat.div_add_mod' t p
-          omega
-        obtain ⟨hg, hgv⟩ := grid_edges_vert (by omega : r + 1 < p) hc
+          wr_omega
+        obtain ⟨hg, hgv⟩ := grid_edges_vert (by wr_omega : r + 1 < p) hc
         have hfin : (⟨j.1, hjG⟩ : Fin (grid p p).m) = ⟨gridVertIdx p r c, hg⟩ := Fin.ext hj_idx.symm
         rw [hfin, hgv] at hedge
         injection hedge with hx hy
         subst hx; subst hy
         have hxy_le : gridVertex p r c ≤ gridVertex p (r + 1) c := by
-          unfold gridVertex; nlinarith
+          unfold gridVertex; wr_nlinarith
         have hnot : ¬ gridVertex p (r + 1) c < gridVertex p r c := Nat.not_lt.mpr hxy_le
-        have hlt2 : gridVertex p (r + 1) c < p * p := gridVertex_lt (by omega) hc
+        have hlt2 : gridVertex p (r + 1) c < p * p := gridVertex_lt (by wr_omega) hc
         have hdiv1 : gridVertex p r c / p = r := by
           unfold gridVertex
-          rw [mul_comm r p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hc, Nat.add_zero]
+          rw [mul_comm r p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hc, Nat.add_zero]
         have hmod1 : gridVertex p r c % p = c := by
           unfold gridVertex
           rw [mul_comm r p, Nat.mul_add_mod, Nat.mod_eq_of_lt hc]
         have hdiv2 : gridVertex p (r + 1) c / p = r + 1 := by
           unfold gridVertex
-          rw [mul_comm (r + 1) p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hc, Nat.add_zero]
+          rw [mul_comm (r + 1) p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hc, Nat.add_zero]
         have hmod2 : gridVertex p (r + 1) c % p = c := by
           unfold gridVertex
           rw [mul_comm (r + 1) p, Nat.mul_add_mod, Nat.mod_eq_of_lt hc]
-        have hne_r : ¬ r = r + 1 := by omega
+        have hne_r : ¬ r = r + 1 := by wr_omega
         simp only [classifyApexEdge, hnot, ↓reduceIte, Nat.ne_of_lt hlt2, hdiv1, hmod1, hdiv2, hmod2,
-          hne_r, false_and, show r + 1 < p by omega, hc, and_self]
+          hne_r, false_and, show r + 1 < p by wr_omega, hc, and_self]
         exact hj_idx
     · let u := j.1 - (grid p p).m
       have hj_lt' : j.1 < (grid p p).m + p * p := apexGrid_m_eq p ▸ j.2
-      have hu_lt : u < p * p := by dsimp only [u]; omega
-      have hj_idx : apexEdgeIdx p u = j.1 := by unfold apexEdgeIdx; dsimp only [u]; omega
+      have hu_lt : u < p * p := by dsimp only [u]; wr_omega
+      have hj_idx : apexEdgeIdx p u = j.1 := by unfold apexEdgeIdx; dsimp only [u]; wr_omega
       obtain ⟨ha', hea⟩ := apexGrid_edges_apex hu_lt
       have hfin : j = ⟨apexEdgeIdx p u, ha'⟩ := Fin.ext hj_idx.symm
       rw [hfin, hea] at hedge
@@ -365,11 +365,11 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
     M.IsModel (apexGrid p) G ∧
     (∀ x < (apexGrid p).n, Disjoint (M.branchSet x) (X.toFinset : Set ℕ)) ∧
     IsFolioApexAnswer b G X d p (1 :: M.encode) := by
-  set N := p * p + 1
-  set branches := (List.range N).map fun k => expandBranch origV U y (B k)
-  set brOf := (List.range N).foldl (fun arr k => markBranch arr k (branches.getD k []))
+  wr_set N := p * p + 1
+  wr_set branches := (List.range N).map fun k => expandBranch origV U y (B k)
+  wr_set brOf := (List.range N).foldl (fun arr k => markBranch arr k (branches.getD k []))
     (List.replicate G.n N)
-  set M := expandedApexModel G origV U y p B
+  wr_set M := expandedApexModel G origV U y p B
   have hM_br : M.branch = branches := rfl
   have hM_ed : M.edge = scanApexJoinsPrefix G p brOf G.m := rfl
   have hbr_len : branches.length = N := by simp [branches]
@@ -522,11 +522,11 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
     induction m with
     | zero =>
       intro _
-      refine ⟨by simp, fun v hv => ⟨fun k hk => by omega, fun _ => ?_⟩⟩
+      refine ⟨by simp, fun v hv => ⟨fun k hk => by wr_omega, fun _ => ?_⟩⟩
       rw [List.getD_eq_getElem _ _ (by simp [hv])]; simp
     | succ m ih =>
       intro hm
-      obtain ⟨hlen, hget⟩ := ih (by omega)
+      obtain ⟨hlen, hget⟩ := ih (by wr_omega)
       simp only [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
       refine ⟨by rw [markBranch_length, hlen], fun v hv => ?_⟩
       rw [markBranch_getD (by rw [hlen]; exact hv)]
@@ -535,7 +535,7 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
       refine ⟨fun k hk hvk => ?_, fun hnot => ?_⟩
       · rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
         · have hnotm : v ∉ branches.getD m [] := fun h =>
-            Set.disjoint_left.mp (hdisj k (by omega) m (by omega) (by omega)) hvk h
+            Set.disjoint_left.mp (hdisj k (by wr_omega) m (by wr_omega) (by wr_omega)) hvk h
           simp only [hnotm, ↓reduceIte]
           exact (hget v hv).1 k hlt hvk
         · simp only [hmem_m.mpr hvk, ↓reduceIte]
@@ -554,7 +554,7 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
         rw [heq] at h1; subst h1; exact hnot hvk'
       · push Not at hex
         have h1 : brOf.getD v 0 = N := (hbrOf_get v hv).2 hex
-        omega
+        wr_omega
     · exact (hbrOf_get v hv).1 k hk
   -- Prove the join-scan invariant: after scanning `k ≤ G.m` edges, for each `j < apexM`,
   -- either `je[j] < k` and `G.edges[je[j]]` joins `M.branchSet e.1` and `M.branchSet e.2`,
@@ -574,37 +574,37 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
     | zero =>
       intro _ j
       right
-      refine ⟨?_, fun i hi => by omega⟩
+      refine ⟨?_, fun i hi => by wr_omega⟩
       unfold scanApexJoinsPrefix
       rw [List.range_zero, List.foldl_nil,
         List.getD_eq_getElem _ _ (by rw [List.length_replicate, apexEdgeCount_eq]; exact j.2)]
       simp
     | succ k ih =>
       intro hk j
-      have ihj := ih (by omega) j
+      have ihj := ih (by wr_omega) j
       have hlen_je : (scanApexJoinsPrefix G p brOf k).length = apexEdgeCount p :=
         scanApexJoinsPrefix_length G p brOf k
       have hstep_eq : scanApexJoinsPrefix G p brOf (k + 1) =
           joinScanStep p brOf (scanApexJoinsPrefix G p brOf k) k (G.edges.getD k (0, 0)) := by
         simp [scanApexJoinsPrefix, List.range_succ]
       rw [hstep_eq]
-      set e := G.edges.getD k (0, 0)
+      wr_set e := G.edges.getD k (0, 0)
       have hGm : G.m = G.edges.length := rfl
       have he_mem : e ∈ G.edges := by
-        dsimp only [e]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem (by omega)
+        dsimp only [e]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem (by wr_omega)
       obtain ⟨he1, he2⟩ := hV.hG e he_mem
       unfold joinScanStep
       dsimp only
       by_cases hcond : brOf.getD e.1 0 < N ∧ brOf.getD e.2 0 < N ∧ brOf.getD e.1 0 ≠ brOf.getD e.2 0
       · rw [ite_eq_left hcond]
-        set idx := classifyApexEdge p (brOf.getD e.1 0) (brOf.getD e.2 0)
+        wr_set idx := classifyApexEdge p (brOf.getD e.1 0) (brOf.getD e.2 0)
         by_cases hidx : idx < apexEdgeCount p
         · rw [ite_eq_left hidx]
           by_cases hjeq : j.1 = idx
           · left
             have hget_self : ((scanApexJoinsPrefix G p brOf k).set idx k).getD j.1 0 = k := by
               rw [hjeq, getD_set_self (by rw [hlen_je]; exact hidx)]
-            have hlt_k : ((scanApexJoinsPrefix G p brOf k).set idx k).getD j.1 0 < G.m := by omega
+            have hlt_k : ((scanApexJoinsPrefix G p brOf k).set idx k).getD j.1 0 < G.m := by wr_omega
             refine ⟨hlt_k, ?_⟩
             have hj_fin : j = ⟨idx, apexEdgeCount_eq p ▸ hidx⟩ := Fin.ext hjeq
             have hjs := classifyApexEdge_sound hV.hp hcond.1 hcond.2.1 (apexEdgeCount_eq p ▸ hidx)
@@ -613,8 +613,8 @@ public theorem expandedApexModel_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G Q :
             have he2_in : e.2 ∈ M.branchSet (brOf.getD e.2 0) := (hbrOf_iff e.2 he2 _ hcond.2.1).mp rfl
             have hedge_eq : G.edge ⟨((scanApexJoinsPrefix G p brOf k).set idx k).getD j.1 0, hlt_k⟩ = e := by
               have hfin' : (⟨((scanApexJoinsPrefix G p brOf k).set idx k).getD j.1 0, hlt_k⟩ : Fin G.m) =
-                  ⟨k, by omega⟩ := Fin.ext hget_self
-              rw [hfin']; exact (List.getD_eq_getElem _ (0, 0) (by omega)).symm
+                  ⟨k, by wr_omega⟩ := Fin.ext hget_self
+              rw [hfin']; exact (List.getD_eq_getElem _ (0, 0) (by wr_omega)).symm
             rw [hedge_eq]
             rcases hjs with ⟨h1, h2⟩ | ⟨h1, h2⟩
             · exact ⟨e.1, h1 ▸ he1_in, e.2, h2 ▸ he2_in, Or.inl ⟨rfl, rfl⟩⟩
@@ -1032,11 +1032,11 @@ theorem folioApexClassifyApexEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨p, a, b⟩ with hp2 h3p ha hb
   dsimp only [folioApexClassifyApexEdgeSpec]
   have hpm1 : p - 1 ≤ p := Nat.sub_le p 1
-  have hgridM : 2 * (p * (p - 1)) ≤ 2 * (p * p) := by nlinarith
-  have h3p' : 3 * (p * p) + 4 < 2 ^ w := by nlinarith
-  have hapexM : 2 * (p * (p - 1)) + p * p < 2 ^ w := by omega
-  have hpp_lt : p * p < 2 ^ w := by omega
-  have hp_pos : 0 < p := by omega
+  have hgridM : 2 * (p * (p - 1)) ≤ 2 * (p * p) := by wr_nlinarith
+  have h3p' : 3 * (p * p) + 4 < 2 ^ w := by wr_nlinarith
+  have hapexM : 2 * (p * (p - 1)) + p * p < 2 ^ w := by wr_omega
+  have hpp_lt : p * p < 2 ^ w := by wr_omega
+  have hp_pos : 0 < p := by wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst hgridM_1 hapexM_1
   sep_step -- if b < a
@@ -1055,9 +1055,9 @@ theorem folioApexClassifyApexEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step -- if lo < pp
       rw [ite_eq_left hcond_2]; sep_run
     · rw [ite_eq_right hcond_1]
-      have hd1 : b / p < p := Nat.div_lt_of_lt_mul (by omega)
+      have hd1 : b / p < p := Nat.div_lt_of_lt_mul (by wr_omega)
       have hm1 : b % p < p := Nat.mod_lt b hp_pos
-      have hd2 : a / p < p := Nat.div_lt_of_lt_mul (by omega)
+      have hd2 : a / p < p := Nat.div_lt_of_lt_mul (by wr_omega)
       have hm2 : a % p < p := Nat.mod_lt a hp_pos
       sep_step; sep_step; sep_step; sep_step
       sep_step -- if r1 == r2
@@ -1066,22 +1066,22 @@ theorem folioApexClassifyApexEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- if c2 < p
           rw [ite_eq_left (show b / p = a / p ∧ b % p + 1 = a % p ∧ b / p < p ∧ a % p < p from
             ⟨hcond_2, hcond_3, hcond_4, hcond_5⟩)]
-          have : b / p * (p - 1) + b % p < 2 ^ w := by nlinarith
+          have : b / p * (p - 1) + b % p < 2 ^ w := by wr_nlinarith
           sep_run
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+        · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
           sep_run
       · sep_step -- if r1 + 1 == r2
         · sep_step -- if c1 == c2
           · sep_step -- if r2 < p
             sep_step -- if c1 < p
-            rw [ite_eq_right (by omega),
+            rw [ite_eq_right (by wr_omega),
               ite_eq_left (show b / p + 1 = a / p ∧ b % p = a % p ∧ a / p < p ∧ b % p < p from
                 ⟨hcond_3, hcond_4, hcond_5, hcond_6⟩)]
-            have : p * (p - 1) + b / p * p + b % p < 2 ^ w := by nlinarith
+            have : p * (p - 1) + b / p * p + b % p < 2 ^ w := by wr_nlinarith
             sep_run
-          · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+          · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
             sep_run
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+        · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
           sep_run
   · sep_step -- skip
     have hcl : classifyApexEdge p a b =
@@ -1091,17 +1091,17 @@ theorem folioApexClassifyApexEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
         else if a / p + 1 = b / p ∧ a % p = b % p ∧ b / p < p ∧ a % p < p then
           p * (p - 1) + (a / p) * p + a % p
         else 2 * (p * (p - 1)) + p * p := by
-      simp [classifyApexEdge, show ¬ b < a by omega]
+      simp [classifyApexEdge, show ¬ b < a by wr_omega]
     rw [hcl]
     sep_step -- if hi == pp
     · rw [ite_eq_left hcond_1]
       sep_step -- if lo < pp
       · rw [ite_eq_left hcond_2]; sep_run
-      · rw [ite_eq_right (by omega)]; sep_run
+      · rw [ite_eq_right (by wr_omega)]; sep_run
     · rw [ite_eq_right hcond_1]
-      have hd1 : a / p < p := Nat.div_lt_of_lt_mul (by omega)
+      have hd1 : a / p < p := Nat.div_lt_of_lt_mul (by wr_omega)
       have hm1 : a % p < p := Nat.mod_lt a hp_pos
-      have hd2 : b / p < p := Nat.div_lt_of_lt_mul (by omega)
+      have hd2 : b / p < p := Nat.div_lt_of_lt_mul (by wr_omega)
       have hm2 : b % p < p := Nat.mod_lt b hp_pos
       sep_step; sep_step; sep_step; sep_step
       sep_step -- if r1 == r2
@@ -1110,22 +1110,22 @@ theorem folioApexClassifyApexEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- if c2 < p
           rw [ite_eq_left (show a / p = b / p ∧ a % p + 1 = b % p ∧ a / p < p ∧ b % p < p from
             ⟨hcond_2, hcond_3, hcond_4, hcond_5⟩)]
-          have : a / p * (p - 1) + a % p < 2 ^ w := by nlinarith
+          have : a / p * (p - 1) + a % p < 2 ^ w := by wr_nlinarith
           sep_run
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+        · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
           sep_run
       · sep_step -- if r1 + 1 == r2
         · sep_step -- if c1 == c2
           · sep_step -- if r2 < p
             sep_step -- if c1 < p
-            rw [ite_eq_right (by omega),
+            rw [ite_eq_right (by wr_omega),
               ite_eq_left (show a / p + 1 = b / p ∧ a % p = b % p ∧ b / p < p ∧ a % p < p from
                 ⟨hcond_3, hcond_4, hcond_5, hcond_6⟩)]
-            have : p * (p - 1) + a / p * p + a % p < 2 ^ w := by nlinarith
+            have : p * (p - 1) + a / p * p + a % p < 2 ^ w := by wr_nlinarith
             sep_run
-          · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+          · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
             sep_run
-        · rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+        · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
           sep_run
 
 theorem folioApexFillArr_meets {w : ℕ} {prog : Program} {f : ℕ}
@@ -1136,11 +1136,11 @@ theorem folioApexFillArr_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_apply (show Assn.free dst len = Assn.list dst (st 0) by simp [st, Assn.free])
   sep_for fun i =>
     ⟨[dst, len, val, i], i ≤ len, 20 * (len - i) + 10, [Assn.list dst (st i)]⟩
-  · have hlen : (st i).length = len := by simp [st]; omega
+  · have hlen : (st i).length = len := by simp [st]; wr_omega
     sep_step
     unfold st
     rw [List.set_append, List.length_replicate,
-      show len - i = (len - (i + 1)) + 1 by omega,
+      show len - i = (len - (i + 1)) + 1 by wr_omega,
       List.replicate_succ (n := len - (i + 1)),
       List.replicate_succ' (n := i)]
     simp
@@ -1162,7 +1162,7 @@ theorem folioApexCopySuffix_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list dst (U.take k),
        Assn.free (dst + k) (U.length - k)]⟩)
     with u_t
-  · have hsp : U.length - k = 1 + (U.length - (k + 1)) := by omega
+  · have hsp : U.length - k = 1 + (U.length - (k + 1)) := by wr_omega
     have hu_lt : U[k]'hhi < brOf.length := hUlt _ (List.getElem_mem hhi)
     have hblen : (markBranch brOf b (U.take k)).length = brOf.length := markBranch_length _ _ _
     rw [hsp]
@@ -1172,14 +1172,14 @@ theorem folioApexCopySuffix_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step -- mem[brOf + u] := b
     have hlist : Assn.list dst (U.take k) * Assn.list (dst + k) ((List.replicate 1 0).set 0 (U[k]'hhi)) =
         Assn.list dst (U.take (k + 1)) := by
-      have hl : (U.take k).length = k := by simp [Nat.min_eq_left (by omega : k ≤ U.length)]
+      have hl : (U.take k).length = k := by simp [Nat.min_eq_left (by wr_omega : k ≤ U.length)]
       rw [show dst + k = dst + (U.take k).length by rw [hl], ← Assn.list_append]
       congr 1
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]; rfl
     have hbr : (markBranch brOf b (U.take k)).set (U[k]'hhi) b = markBranch brOf b (U.take (k + 1)) := by
       simp only [markBranch, List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some,
         List.foldl_append, List.foldl_cons, List.foldl_nil]
-    rw [hbr, show dst + k + 1 = dst + (k + 1) by omega]
+    rw [hbr, show dst + k + 1 = dst + (k + 1) by wr_omega]
     sep_apply hlist
     sep_run
   · rw [Nat.sub_self, Assn.free_zero, List.take_length]
@@ -1192,11 +1192,11 @@ theorem folioApexExpandOneBranch_meets {w : ℕ} {prog : Program} {f fCopy : ℕ
   sep_enter ⟨N, B, origV, U, y, brOf, b⟩ with h10 hb hN hy hBq horigLt hUlt hbOff hbVerts horigP huPtr hbrOfP hdst
   sep_apply (adj_eq bOff bVerts N B).symm
   have hlo := length_offsets N B
-  have hO0 : (offsets N B)[b]'(by omega) = start B b := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets N B)[b + 1]'(by omega) = start B b + (B b).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-  set expB := expandBranch origV U y (B b)
+  have hO0 : (offsets N B)[b]'(by wr_omega) = start B b := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets N B)[b + 1]'(by wr_omega) = start B b + (B b).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+  wr_set expB := expandBranch origV U y (B b)
   let pref (r : ℕ) : List ℕ := expandBranch origV U y ((B b).take r)
   let suff (r : ℕ) : List ℕ := expandBranch origV U y ((B b).drop r)
   have hps : ∀ r, pref r ++ suff r = expB := fun r => by
@@ -1235,14 +1235,14 @@ theorem folioApexExpandOneBranch_meets {w : ℕ} {prog : Program} {f fCopy : ℕ
        Assn.list (dst + 1) (pref r),
        Assn.free (dst + 1 + (pref r).length) (suff r).length]⟩)
     with ⟨q_t, v_t⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start B b + r := ⟨j - start B b, by omega⟩
-    have hr : r < (B b).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start B b + r := ⟨j - start B b, by wr_omega⟩
+    have hr : r < (B b).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start B b + r + 1 - start B b = r + 1 by omega]
+    rw [show start B b + r + 1 - start B b = r + 1 by wr_omega]
     have hltb : (targets N B).length = start B N := length_targets _ _
     have hsu := start_succ B b
-    have hsn := start_mono B (show b + 1 ≤ N by omega)
-    have hNB : (targets N B)[start B b + r]'(by omega) = (B b)[r]'hr := by
+    have hsn := start_mono B (show b + 1 ≤ N by wr_omega)
+    have hNB : (targets N B)[start B b + r]'(by wr_omega) = (B b)[r]'hr := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hb hr, List.getD_eq_getElem _ _ hr]
     have hq_mem : (B b)[r]'hr ∈ B b := List.getElem_mem hr
     have hq_lt : (B b)[r]'hr < origV.length := hBq _ hq_mem
@@ -1272,7 +1272,7 @@ theorem folioApexExpandOneBranch_meets {w : ℕ} {prog : Program} {f fCopy : ℕ
       have hbr : markBranch (markBranch brOf b (pref r)) b U = markBranch brOf b (pref (r + 1)) := by
         rw [hpref_step]; simp [markBranch, List.foldl_append]
       have hcur : dst + 1 + (pref r).length + U.length = dst + 1 + (pref (r + 1)).length := by
-        rw [hpref_step, List.length_append]; omega
+        rw [hpref_step, List.length_append]; wr_omega
       rw [hbr, hcur]
       sep_apply hlist
       sep_run
@@ -1296,7 +1296,7 @@ theorem folioApexExpandOneBranch_meets {w : ℕ} {prog : Program} {f fCopy : ℕ
           markBranch brOf b (pref (r + 1)) := by
         rw [hpref_step]; simp [markBranch, List.foldl_append]
       have hcur : dst + 1 + (pref r).length + 1 = dst + 1 + (pref (r + 1)).length := by
-        rw [hpref_step, List.length_append]; simp; omega
+        rw [hpref_step, List.length_append]; simp; wr_omega
       rw [hbr, hcur]
       sep_apply hlist
       sep_run
@@ -1305,7 +1305,7 @@ theorem folioApexExpandOneBranch_meets {w : ℕ} {prog : Program} {f fCopy : ℕ
     have hsf : (suff (B b).length).length = 0 := by simp [suff, expandBranch]
     rw [hpf, hsf, Assn.free_zero]
     sep_step -- mem[dst] := cur - (dst + 1)
-    rw [show dst + 1 + expB.length - (dst + 1) = expB.length by omega]
+    rw [show dst + 1 + expB.length - (dst + 1) = expB.length by wr_omega]
     have hcomb : Assn.list dst ((List.replicate 1 0).set 0 expB.length) * Assn.list (dst + 1) expB =
         Assn.list dst (encList expB) := by
       simp [encList, Assn.list]
@@ -1332,30 +1332,30 @@ theorem folioApexExpandAllBranches_meets {w : ℕ} {prog : Program} {f fExpOne :
       simp only [brAt, List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil, markBranch_length]
       exact ih
   have hsuff0 : (prefEnc 0).length + (suffEnc 0).length = expandedBranchesEncLen origV U y N B := by
-    simp [prefEnc, suffEnc, expandedBranchesEncLen, encLists, List.flatMap_map]; omega
+    simp [prefEnc, suffEnc, expandedBranchesEncLen, encLists, List.flatMap_map]; wr_omega
   have hsplit : ∀ k < N, suffEnc k = encList (expandBranch origV U y (B k)) ++ suffEnc (k + 1) := by
     intro k hk
     dsimp only [suffEnc]
-    rw [show N - k = (N - (k + 1)) + 1 by omega, List.range_succ_eq_map, List.flatMap_cons,
+    rw [show N - k = (N - (k + 1)) + 1 by wr_omega, List.range_succ_eq_map, List.flatMap_cons,
       List.flatMap_map, Nat.add_zero]
     congr 1
     refine List.flatMap_congr fun i _ => ?_
-    rw [show k + (i + 1) = k + 1 + i by omega]
+    rw [show k + (i + 1) = k + 1 + i by wr_omega]
   have hlenEq : ∀ k ≤ N, (prefEnc k).length + (suffEnc k).length = expandedBranchesEncLen origV U y N B := by
     intro k hk
     induction k with
     | zero => exact hsuff0
     | succ k ih =>
-      have hk' : k < N := by omega
-      have h1 := ih (by omega)
+      have hk' : k < N := by wr_omega
+      have h1 := ih (by wr_omega)
       have h2 : (prefEnc (k + 1)).length = (prefEnc k).length + (encList (expandBranch origV U y (B k))).length := by
-        simp [prefEnc, List.range_succ]; omega
+        simp [prefEnc, List.range_succ]; wr_omega
       have h3 : (suffEnc k).length = (encList (expandBranch origV U y (B k))).length + (suffEnc (k + 1)).length := by
         rw [hsplit k hk', List.length_append]
-      omega
+      wr_omega
   have htot_pos : 1 ≤ expandedBranchesEncLen origV U y N B := by
     unfold expandedBranchesEncLen encLists; simp
-  rw [show expandedBranchesEncLen origV U y N B = 1 + (suffEnc 0).length by simp [prefEnc] at hsuff0; omega]
+  rw [show expandedBranchesEncLen origV U y N B = 1 + (suffEnc 0).length by simp [prefEnc] at hsuff0; wr_omega]
   sep_apply (Assn.free_add dst 1 (suffEnc 0).length)
   sep_step -- mem[dst] := N
   sep_step -- cur := dst + 1
@@ -1374,11 +1374,13 @@ theorem folioApexExpandAllBranches_meets {w : ℕ} {prog : Program} {f fExpOne :
        Assn.list dst (prefEnc b),
        Assn.free (dst + (prefEnc b).length) (suffEnc b).length]⟩
   · have hsp : (suffEnc b).length = (1 + (expandBranch origV U y (B b)).length) + (suffEnc (b + 1)).length := by
-      rw [hsplit b (by omega), List.length_append, encList]; simp; omega
-    have hlt_eq := hlenEq b (by omega)
+      rw [hsplit b (by wr_omega), List.length_append, encList]; simp; wr_omega
+    have hlt_eq := hlenEq b (by wr_omega)
     have hsu := start_succ B b
-    have hsn := start_mono B (show b + 1 ≤ N by omega)
+    have hsn := start_mono B (show b + 1 ≤ N by wr_omega)
     have hbrlen := hbrAt_len b
+    -- branch vertices are valid indices into `origV`
+    have hBq_b : ∀ q ∈ B b, q < origV.length := hBq b hhi
     have horigLt_b : ∀ q ∈ B b, q ≠ y → origV.getD q 0 < (brAt b).length :=
       fun q hq hqy => hbrlen ▸ horigLt b hhi q hq hqy
     have hUlt_b : ∀ u ∈ U, u < (brAt b).length := fun u hu => hbrlen ▸ hUlt u hu
@@ -1397,9 +1399,9 @@ theorem folioApexExpandAllBranches_meets {w : ℕ} {prog : Program} {f fExpOne :
       rw [hgetB]
     have hcur : dst + (prefEnc b).length + 1 + (expandBranch origV U y (B b)).length =
         dst + (prefEnc (b + 1)).length := by
-      simp [prefEnc, encList, List.range_succ]; omega
+      simp [prefEnc, encList, List.range_succ]; wr_omega
     rw [hbr_step, show dst + (prefEnc b).length + (1 + (expandBranch origV U y (B b)).length) =
-        dst + (prefEnc (b + 1)).length by omega]
+        dst + (prefEnc (b + 1)).length by wr_omega]
     sep_apply hlist
     sep_run
   · have hsfN : (suffEnc N).length = 0 := by simp [suffEnc]
@@ -1420,10 +1422,10 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
       change (G.edges.flatMap fun e => [e.1, e.2]).length = 2 * G.edges.length
       induction G.edges with
       | nil => simp
-      | cons hd tl ih => simp [ih]; omega
-    simp [hfm]; omega
-  have hm_lt : G.m < 2 ^ w := by omega
-  have hgetM : G.encode[1]'(by omega) = G.m := rfl
+      | cons hd tl ih => simp [ih]; wr_omega
+    simp [hfm]; wr_omega
+  have hm_lt : G.m < 2 ^ w := by wr_omega
+  have hgetM : G.encode[1]'(by wr_omega) = G.m := rfl
   sep_step -- m := mem[g + 1]
   rw [hgetM] at hm; subst hm
   sep_apply (show Assn.list jeP (List.replicate (apexEdgeCount p) G.m) =
@@ -1442,19 +1444,19 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
       simp [scanApexJoinsPrefix, List.range_succ]
     rw [hstep]
     have hgetE : ∀ k (hk : k < G.m),
-        G.encode[k + k + 2]'(by omega) = (G.edges.getD k (0, 0)).1 ∧
-        G.encode[k + k + 3]'(by omega) = (G.edges.getD k (0, 0)).2 := by
+        G.encode[k + k + 2]'(by wr_omega) = (G.edges.getD k (0, 0)).1 ∧
+        G.encode[k + k + 3]'(by wr_omega) = (G.edges.getD k (0, 0)).2 := by
       intro k hk
       rw [List.getD_eq_getElem _ _ hk]
       have hfm_get : ∀ (es : List (ℕ × ℕ)) (i : ℕ) (hi : i < es.length),
           (es.flatMap fun x => [x.1, x.2])[2 * i]'(by
             have : (es.flatMap fun x => [x.1, x.2]).length = 2 * es.length := by
-              clear hi; induction es with | nil => simp | cons _ _ ih => simp [ih]; omega
-            omega) = (es[i]'hi).1 ∧
+              clear hi; induction es with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+            wr_omega) = (es[i]'hi).1 ∧
           (es.flatMap fun x => [x.1, x.2])[2 * i + 1]'(by
             have : (es.flatMap fun x => [x.1, x.2]).length = 2 * es.length := by
-              clear hi; induction es with | nil => simp | cons _ _ ih => simp [ih]; omega
-            omega) = (es[i]'hi).2 := by
+              clear hi; induction es with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+            wr_omega) = (es[i]'hi).2 := by
         intro es
         induction es with
         | nil => intro _ hi; simp at hi
@@ -1464,13 +1466,13 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
           | zero => simp
           | succ i =>
             simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-            have := ih i (by simp at hi; omega)
-            simpa [show 2 * (i + 1) = (2 * i) + 2 by omega,
-              show 2 * (i + 1) + 1 = (2 * i + 1) + 2 by omega] using this
+            have := ih i (by simp at hi; wr_omega)
+            simpa [show 2 * (i + 1) = (2 * i) + 2 by wr_omega,
+              show 2 * (i + 1) + 1 = (2 * i + 1) + 2 by wr_omega] using this
       obtain ⟨h1, h2⟩ := hfm_get G.edges k hk
       constructor
-      · simpa [hGenc, show k + k + 2 = (2 * k) + 2 by omega] using h1
-      · simpa [hGenc, show k + k + 3 = (2 * k + 1) + 2 by omega] using h2
+      · simpa [hGenc, show k + k + 2 = (2 * k) + 2 by wr_omega] using h1
+      · simpa [hGenc, show k + k + 3 = (2 * k + 1) + 2 by wr_omega] using h2
     obtain ⟨hgetU, hgetV⟩ := hgetE e hhi
     have he_mem : G.edges.getD e (0, 0) ∈ G.edges := by
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
@@ -1480,9 +1482,9 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
     rw [hgetU] at hu; rw [hgetV] at hv; subst hu hv
     sep_step -- bu := mem[brOf + u]
     sep_step -- bv := mem[brOf + v]
-    have hbu_eq : brOf[(G.edges.getD e (0, 0)).1]'(by omega) = brOf.getD (G.edges.getD e (0, 0)).1 0 :=
+    have hbu_eq : brOf[(G.edges.getD e (0, 0)).1]'(by wr_omega) = brOf.getD (G.edges.getD e (0, 0)).1 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hbv_eq : brOf[(G.edges.getD e (0, 0)).2]'(by omega) = brOf.getD (G.edges.getD e (0, 0)).2 0 :=
+    have hbv_eq : brOf[(G.edges.getD e (0, 0)).2]'(by wr_omega) = brOf.getD (G.edges.getD e (0, 0)).2 0 :=
       (List.getD_eq_getElem _ _ _).symm
     rw [hbu_eq] at hbu; rw [hbv_eq] at hbv; subst hbu hbv
     unfold joinScanStep
@@ -1490,7 +1492,7 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
     sep_step -- if bu < N
     · sep_step -- if bv < N
       · sep_step -- if bu == bv
-        · rw [ite_eq_right (by omega)]; sep_run
+        · rw [ite_eq_right (by wr_omega)]; sep_run
         · rw [ite_eq_left (show brOf.getD (G.edges.getD e (0, 0)).1 0 < p * p + 1 ∧
             brOf.getD (G.edges.getD e (0, 0)).2 0 < p * p + 1 ∧
             brOf.getD (G.edges.getD e (0, 0)).1 0 ≠ brOf.getD (G.edges.getD e (0, 0)).2 0 from
@@ -1500,10 +1502,10 @@ theorem folioApexScanApexJoins_meets {w : ℕ} {prog : Program} {f fClass : ℕ}
           sep_step -- if idx < apexM
           · rw [ite_eq_left hcond_3]
             sep_step -- mem[joinEdge + idx] := e
-          · rw [ite_eq_right (by omega)]
+          · rw [ite_eq_right (by wr_omega)]
             sep_run
-      · rw [ite_eq_right (by omega)]; sep_run
-    · rw [ite_eq_right (by omega)]; sep_run
+      · rw [ite_eq_right (by wr_omega)]; sep_run
+    · rw [ite_eq_right (by wr_omega)]; sep_run
   · sep_run
 
 def folioApexExpandBranchesPhaseSpec (w : ℕ) :
@@ -1556,18 +1558,18 @@ theorem folioApexExpandBranchesPhase_meets {w : ℕ} {prog : Program} {f fFill f
     (hExpAll : Meets w prog fExpAll (folioApexExpandAllBranchesSpec w)) :
     Meets w prog f (folioApexExpandBranchesPhaseSpec w) := by
   sep_enter ⟨G, Q, X, origV, U, y, p, B, r2⟩ with hV h3p hy hg hbOff hbVerts horigP huPtr hbrOfP hout
-  have h10 : 10 < 2 ^ w := by have := hV.hp; nlinarith
+  have h10 : 10 < 2 ^ w := by have := hV.hp; wr_nlinarith
   have hGenc : G.encode = G.n :: G.m :: G.edges.flatMap fun e => [e.1, e.2] := rfl
   have hGenc_len : 2 ≤ G.encode.length := by rw [hGenc]; simp
-  set N := p * p + 1
-  set branches := (List.range N).map fun b => expandBranch origV U y (B b)
+  wr_set N := p * p + 1
+  wr_set branches := (List.range N).map fun b => expandBranch origV U y (B b)
   have hlenB : (encLists branches).length = expandedBranchesEncLen origV U y N B := rfl
   have hsplit : 1 + expandedBranchesEncLen origV U y N B + r2 =
-      1 + (expandedBranchesEncLen origV U y N B + r2) := by omega
+      1 + (expandedBranchesEncLen origV U y N B + r2) := by wr_omega
   rw [hsplit]
   sep_apply (Assn.free_add out 1 _)
   sep_step -- n := mem[g]
-  have hgn : G.encode[0]'(by omega) = G.n := rfl
+  have hgn : G.encode[0]'(by wr_omega) = G.n := rfl
   rw [hgn] at hn; subst hn
   sep_step -- pp := p * p
   sep_step -- N := pp + 1
@@ -1598,20 +1600,20 @@ theorem folioApexExpandJoinsPhase_meets {w : ℕ} {prog : Program} {f fFill fSca
     (hScan : Meets w prog fScan (folioApexScanApexJoinsSpec w)) :
     Meets w prog f (folioApexExpandJoinsPhaseSpec w) := by
   sep_enter ⟨G, p, brOf, r⟩ with hp2 hG hbrLen h3p hg hbrOfP hcur
-  have h10 : 10 < 2 ^ w := by nlinarith
+  have h10 : 10 < 2 ^ w := by wr_nlinarith
   have hGenc : G.encode = G.n :: G.m :: G.edges.flatMap fun e => [e.1, e.2] := rfl
   have hGenc_len : 2 ≤ G.encode.length := by rw [hGenc]; simp
-  set N := p * p + 1
-  set apexM := apexEdgeCount p
+  wr_set N := p * p + 1
+  wr_set apexM := apexEdgeCount p
   have hpm1 : p - 1 ≤ p := Nat.sub_le p 1
-  have h3p' : 3 * (p * p) + 4 < 2 ^ w := by nlinarith
-  have hgridM : 2 * (p * (p - 1)) ≤ 2 * (p * p) := by nlinarith
-  have hapex_lt : apexM < 2 ^ w := by dsimp only [apexM, apexEdgeCount]; omega
-  have hsplit : 1 + apexM + r = 1 + (apexM + r) := by omega
+  have h3p' : 3 * (p * p) + 4 < 2 ^ w := by wr_nlinarith
+  have hgridM : 2 * (p * (p - 1)) ≤ 2 * (p * p) := by wr_nlinarith
+  have hapex_lt : apexM < 2 ^ w := by dsimp only [apexM, apexEdgeCount]; wr_omega
+  have hsplit : 1 + apexM + r = 1 + (apexM + r) := by wr_omega
   rw [hsplit]
   sep_apply (Assn.free_add cur 1 (apexM + r))
   sep_step -- m := mem[g + 1]
-  have hgm : G.encode[1]'(by omega) = G.m := rfl
+  have hgm : G.encode[1]'(by wr_omega) = G.m := rfl
   rw [hgm] at hm; subst hm
   sep_step -- pp := p * p
   sep_step -- N := pp + 1
@@ -1637,12 +1639,12 @@ theorem folioApexExpandApexModel_meets {w : ℕ} {prog : Program} {f fP1 fP2 : �
     (hP2 : Meets w prog fP2 (folioApexExpandJoinsPhaseSpec w)) :
     Meets w prog f (folioApexExpandApexModelSpec w) := by
   sep_enter ⟨G, Q, X, origV, U, y, p, B, r⟩ with hV h3p hy hg hbOff hbVerts horigP huPtr hbrOfP hout
-  set N := p * p + 1
-  set apexM := apexEdgeCount p
-  set branches := (List.range N).map fun b => expandBranch origV U y (B b)
-  set brOf := (List.range N).foldl (fun arr b => markBranch arr b (branches.getD b []))
+  wr_set N := p * p + 1
+  wr_set apexM := apexEdgeCount p
+  wr_set branches := (List.range N).map fun b => expandBranch origV U y (B b)
+  wr_set brOf := (List.range N).foldl (fun arr b => markBranch arr b (branches.getD b []))
     (List.replicate G.n N)
-  set M := expandedApexModel G origV U y p B
+  wr_set M := expandedApexModel G origV U y p B
   have hM_enc : M.encode = encLists branches ++ (apexM :: scanApexJoinsPrefix G p brOf G.m) := by
     unfold MinorModel.encode encList
     change encLists branches ++
@@ -1653,11 +1655,11 @@ theorem folioApexExpandApexModel_meets {w : ℕ} {prog : Program} {f fP1 fP2 : �
       1 + expandedBranchesEncLen origV U y N B + 1 + apexM := by
     unfold folioApexExpandOutLen
     rw [hM_enc, List.length_append, List.length_cons, scanApexJoinsPrefix_length, hlenB]
-    omega
+    wr_omega
   have hsplit : folioApexExpandOutLen G origV U y p B + r =
-      1 + expandedBranchesEncLen origV U y N B + (1 + apexM + r) := by omega
+      1 + expandedBranchesEncLen origV U y N B + (1 + apexM + r) := by wr_omega
   have hout1 : out + 1 + expandedBranchesEncLen origV U y (p * p + 1) B + (1 + apexM + r) < 2 ^ w := by
-    dsimp only [N] at houtLen; omega
+    dsimp only [N] at houtLen; wr_omega
   rw [hsplit]
   sep_step -- cur := phase1P(...)
   have hp2 : 2 ≤ p := hV.hp
@@ -1677,7 +1679,7 @@ theorem folioApexExpandApexModel_meets {w : ℕ} {prog : Program} {f fP1 fP2 : �
     have h1 : (encLists (List.map (fun b ↦ expandBranch origV U y (B b)) (List.range (p * p + 1)))).length =
         expandedBranchesEncLen origV U y N B := rfl
     dsimp only [apexM] at houtLen
-    omega
+    wr_omega
   sep_step -- endP := phase2P(...)
   have hbrBlk : Assn.list brOfP brOf ≤ Assn.block brOfP G.n := Assn.list_le_block hbrOf_len
   have hcomb :
@@ -1685,17 +1687,17 @@ theorem folioApexExpandApexModel_meets {w : ℕ} {prog : Program} {f fP1 fP2 : �
       Assn.list (out + 1 + (encLists branches).length) (apexM :: scanApexJoinsPrefix G p brOf G.m) =
       Assn.list out (1 :: M.encode) := by
     rw [hM_enc]
-    have h1 : (1 :: encLists branches).length = 1 + (encLists branches).length := by simp; omega
-    rw [show out + 1 + (encLists branches).length = out + (1 :: encLists branches).length by omega,
+    have h1 : (1 :: encLists branches).length = 1 + (encLists branches).length := by simp; wr_omega
+    rw [show out + 1 + (encLists branches).length = out + (1 :: encLists branches).length by wr_omega,
       ← Assn.list_append]
     rfl
   obtain ⟨hMod, hDisjX, _⟩ := expandedApexModel_isAnswer (b := fun _ => 0) (d := 0) hV
   have hM_len : M.encode.length = (encLists branches).length + 1 + apexM := by
-    rw [hM_enc, List.length_append, List.length_cons, scanApexJoinsPrefix_length]; omega
+    rw [hM_enc, List.length_append, List.length_cons, scanApexJoinsPrefix_length]; wr_omega
   have hend_eq : endP = out + 1 + (expandedApexModel G origV U y p B).encode.length := by
     rw [hendP, hcur]
     dsimp only [M, branches, apexM, N] at hM_len
-    omega
+    wr_omega
   dsimp only [folioApexExpandCost]
   sep_apply hbrBlk
   sep_apply hcomb

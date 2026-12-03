@@ -41,11 +41,11 @@ lemma lcRunHost_letterChord_nds_isNode {M : NodeMap} {f : Fin M.F} {Ω : List �
   rcases List.mem_iff_getElem.mp hv with ⟨i, hi, rfl⟩
   by_cases hlt : i < W.Φ.length
   · exact ⟨W.Φ[i], (W.hlab ⟨i, hlt⟩).1⟩
-  · have hi_eq : i = W.Φ.length := by have := W.hlen; omega
+  · have hi_eq : i = W.Φ.length := by have := W.hlen; wr_omega
     have hpos := W.hΦ
-    have hk : W.Φ.length - 1 < W.Φ.length := by omega
+    have hk : W.Φ.length - 1 < W.Φ.length := by wr_omega
     have hlab := (W.hlab ⟨W.Φ.length - 1, hk⟩).2
-    have hidx : W.Φ.length - 1 + 1 = i := by omega
+    have hidx : W.Φ.length - 1 + 1 = i := by wr_omega
     exact ⟨M.t0 W.Φ[W.Φ.length - 1], by simpa [hidx] using hlab⟩
 
 lemma lcRunHost_peelDet_F_le {M : NodeMap} {C : List (Fin M.F)} {f : Fin M.F} :
@@ -80,7 +80,7 @@ lemma lcRunHost_letterChord_phi_len_le {M : NodeMap} {f : Fin M.F} {Ω : List �
   have hsub : W.Φ.length ≤ W.C.length := by
     change W.Φ.length ≤ (W.Φ ++ _).length
     simp
-  omega
+  wr_omega
 
 lemma lcRunHost_bankSeg_length_le (b : List ℕ) (u v : ℕ) : (lcBankSeg b u v).length ≤ b.length := by
   unfold lcBankSeg; dsimp only
@@ -119,10 +119,10 @@ private lemma oldToNewPrefix_mem_lt (M : Map) (side : List ℕ) {k : ℕ} (hk : 
   | zero =>
     intro u hu
     simp only [oldToNewPrefix, List.mem_replicate] at hu
-    omega
+    wr_omega
   | succ m ih =>
     intro u hu
-    have hml : m < M.F := by omega
+    have hml : m < M.F := by wr_omega
     rw [oldToNewPrefix, dite_eq_left hml] at hu
     dsimp only at hu
     split_ifs at hu with hc
@@ -137,13 +137,13 @@ private lemma oldToNewPrefix_mem_lt (M : Map) (side : List ℕ) {k : ℕ} (hk : 
           rw [← keptFlagsPrefix_full]
           have hsub : (keptFlagsPrefix M side (i + 1)).Sublist (keptFlagsPrefix M side M.F) := by
             unfold keptFlagsPrefix
-            exact List.Sublist.filter _ (List.take_sublist_take_left (by omega))
+            exact List.Sublist.filter _ (List.take_sublist_take_left (by wr_omega))
           exact hsub.length_le
         rw [hsucc, List.length_append, List.length_singleton] at hle
-        omega
+        wr_omega
       · rw [List.getElem_set_ne (Ne.symm him)]
-        exact ih (by omega) _ (List.getElem_mem _)
-    · exact ih (by omega) u hu
+        exact ih (by wr_omega) _ (List.getElem_mem _)
+    · exact ih (by wr_omega) u hu
 
 lemma lcRunHost_peelDet_otn_lt {M : NodeMap} {C : List (Fin M.F)} {f : Fin M.F}
     (hM : M.IsValid) (hχ : M.eulerChar = 2) (hC : M.toMap.IsCycle C)
@@ -159,7 +159,7 @@ lemma lcRunHost_cell_encode_len_eq (c : Cell) :
     c.encode.length = 4 + c.ports.length + c.verts.length + c.edges.length := by
   rw [cell_encode_eq_parts]
   simp only [List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 lemma lcRunHost_flatMap_cell_encode_len (cs : List Cell) :
     (cs.flatMap Cell.encode).length =
@@ -170,7 +170,7 @@ lemma lcRunHost_flatMap_cell_encode_len (cs : List Cell) :
   | cons c tl ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.map_cons,
       List.flatten_cons, lcRunHost_cell_encode_len_eq, ih]
-    omega
+    wr_omega
 
 lemma lcRunHost_lhFarCells_encode_len_le (cs : List Cell) (fAs fBs side otn : List ℕ) (mp : ℕ → ℕ) :
     ((lhFarCells cs fAs fBs side otn mp).flatMap Cell.encode).length ≤
@@ -187,7 +187,7 @@ lemma lcRunHost_lhFarCells_encode_len_le (cs : List Cell) (fAs fBs side otn : Li
     | nil => simp
     | cons k tl ih =>
       simp only [List.map_cons, List.flatMap_cons, List.length_append, lcRunHost_cell_encode_len_eq]
-      omega
+      wr_omega
   have hsub : ∀ (p : ℕ → Bool),
       (((List.range cs.length).filter p).map fun k => cs.getD k emptyCell).Sublist cs := by
     intro p
@@ -204,8 +204,8 @@ lemma lcRunHost_lhFarCells_encode_len_le (cs : List Cell) (fAs fBs side otn : Li
     intro A B h
     induction h with
     | slnil => simp
-    | cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; omega
-    | cons_cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; omega
+    | cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
+    | cons_cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
   calc ((lhFarCells cs fAs fBs side otn mp).flatMap Cell.encode).length
       ≤ ((((List.range cs.length).filter fun k =>
           decide (side.getD (fAs.getD k 0) 0 = 1 ∨ side.getD (fBs.getD k 0) 0 = 1)).map
@@ -228,7 +228,7 @@ lemma lcRunHost_pasteNDet_F_le (M₁ M₂ : NodeMap) (x₁ x₂ : ℕ) :
   split_ifs with h
   · rcases h with ⟨hx1, hx2, h1, h2, hL, hS₂⟩
     exact lcRun_pasteN_F_le h1 h2 hL hS₂
-  · dsimp only; omega
+  · dsimp only; wr_omega
 
 lemma lcRunHost_lhKeepFrom_size_le (cs : List Cell) (fAs fBs side : List ℕ)
     (mp : ℕ → ℕ) (ch : ℕ → ℕ → ℕ → ℕ) :
@@ -258,8 +258,8 @@ lemma lcRunHost_lhKeepFrom_size_le (cs : List Cell) (fAs fBs side : List ℕ)
     intro f A B h
     induction h with
     | slnil => simp
-    | cons _ _ ih => simp only [List.map_cons, List.flatten_cons, List.length_append]; omega
-    | cons_cons _ _ ih => simp only [List.map_cons, List.flatten_cons, List.length_append]; omega
+    | cons _ _ ih => simp only [List.map_cons, List.flatten_cons, List.length_append]; wr_omega
+    | cons_cons _ _ ih => simp only [List.map_cons, List.flatten_cons, List.length_append]; wr_omega
   refine ⟨?_, hfl Cell.ports hsub, hfl Cell.verts hsub, hfl Cell.edges hsub⟩
   have hlen := hsub.length_le
   simpa using hlen

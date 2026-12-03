@@ -79,7 +79,7 @@ theorem splitOutSpec_of_entry {w : ℕ} {prog : Program} {f : ℕ} {m : ℕ → 
   have hfacts : idx.S.IsValid ∧ 2 ≤ idx.x := by
     simp only [splitOutSpec, Assn.iSup_apply, mul_assoc, Assn.pure_mul_apply] at hpre
     obtain ⟨_, _, _, ⟨_, hp5, hB, _, hmx, _, hSv, _⟩, _⟩ := hpre
-    exact ⟨hSv, le_trans (by omega) (le_trans (hm_ge _ _ hp5 hB) hmx)⟩
+    exact ⟨hSv, le_trans (by wr_omega) (le_trans (hm_ge _ _ hp5 hB) hmx)⟩
   obtain ⟨hSv, hx2⟩ := hfacts
   refine le_trans ?_ (Assn.le_mul_gc _)
   simp only [splitEntrySpec, splitOutSpec]

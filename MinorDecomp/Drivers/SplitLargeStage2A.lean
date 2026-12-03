@@ -70,24 +70,24 @@ lemma s2_surfaceWords_split_hdr (srPtr : ℕ) (A : List ℕ) (R : SurfaceRenditi
   have h2 : R.encode = (R.map.F :: body) ++ (R.cells.length :: R.cells.flatMap Cell.encode) := by
     simp [body, SurfaceRendition.encode, NodeMap.encode, Map.encode, List.append_assoc]
   have hlen : body.length = 4 * R.map.F := by
-    simp [body, List.length_append, List.length_ofFn]; omega
+    simp [body, List.length_append, List.length_ofFn]; wr_omega
   rw [h1, h2, Assn.list_append, Assn.list_cons, List.length_cons,
     Assn.list_append, Assn.list_cons, List.length_cons, hlen, Assn.list_cons]
   simp only [mul_assoc]
-  have ha1 : srPtr + (A.length + 1) = srPtr + 1 + A.length := by omega
+  have ha1 : srPtr + (A.length + 1) = srPtr + 1 + A.length := by wr_omega
   have ha2 : srPtr + 1 + A.length + (4 * R.map.F + 1) =
-      srPtr + 1 + A.length + 1 + 4 * R.map.F := by omega
+      srPtr + 1 + A.length + 1 + 4 * R.map.F := by wr_omega
   rw [ha1, ha2]
 
 lemma lemma71Space_simplified (n m degB xLen e0Len : ℕ) :
     lemma71Space n m degB xLen e0Len =
       20 * n + 6 * m + 17 * torsoCandCap m degB xLen + 61 * e0Len + 28 := by
   unfold lemma71Space mapCompressSpace torsoBuildSpace markQuerySpace
-  dsimp only; omega
+  dsimp only; wr_omega
 
 lemma splitHeavyCompSpace_simplified (n m : ℕ) :
     splitHeavyCompSpace n m = 6 * n + 6 * m + 3 := by
-  unfold splitHeavyCompSpace; omega
+  unfold splitHeavyCompSpace; wr_omega
 
 /-- Total scratch space (in words) of `splitLargeStage2A`. -/
 def splitLargeStage2ASpace (σ n m xLen F0 cCnt rEncLen : ℕ) : ℕ :=
@@ -147,7 +147,7 @@ private lemma s2a_l61sp_bounds {w n σ F0 cCnt rEncLen : ℕ}
   intro w1 w1sq coef Fcap e0Cap spCh lin cl vTerm spV
   have hsp_eq : n + e0Cap + n + 3 + spCh + spV = lemma61Space σ n F0 cCnt rEncLen := rfl
   have he0_eq : 3 + 5 * Fcap + 5 * cCnt + coef * n = e0Cap := by
-    unfold e0Cap lemma61E0Cap; dsimp [coef, w1sq, w1, Fcap]; rw [sq]; omega
+    unfold e0Cap lemma61E0Cap; dsimp [coef, w1sq, w1, Fcap]; rw [sq]; wr_omega
   have hspCh_eq : 5 * Fcap + 2 * n + 30 * cCnt + 10 = spCh := rfl
   have hspV_eq : 2 * rEncLen + vTerm + 86 * n + 10 * cCnt = spV := rfl
   have hcoef_le : coef ≤ coef * n := Nat.le_mul_of_pos_right _ hn
@@ -155,8 +155,8 @@ private lemma s2a_l61sp_bounds {w n σ F0 cCnt rEncLen : ℕ}
   have h40lin_le : 40 * lin ≤ vTerm := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
   have h86 : 86 ≤ 86 * n := Nat.le_mul_of_pos_right 86 hn
   refine ⟨he0_eq, hspCh_eq, hspV_eq, hsp_eq, ?_⟩
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 theorem splitComputeL61Space_meets {w : ℕ} {p : Program} {f clog2P : ℕ}
     (hp : p.procs[f]? = some (splitComputeL61Space clog2P))
@@ -164,7 +164,7 @@ theorem splitComputeL61Space_meets {w : ℕ} {p : Program} {f clog2P : ℕ}
     Meets w p f ((splitComputeL61SpaceSpec w).withCost fun (n, _, _, _, _) _ =>
       25 * (Nat.clog 2 n + 1) + 180) := by
   sep_enter ⟨n, σ, F0, cCnt, rEncLen⟩ with hn hspFit hw4
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   obtain ⟨he0_eq, hspCh_eq, hspV_eq, hsp_eq,
     hw1_lt, hw1sq_lt, hcoef_lt, hFcap_lt, he0_lt, hspCh_lt, h2n_lt,
     hlin_lt, hvTerm_lt, hspV_lt, htot_lt, h86_lt⟩ := s2a_l61sp_bounds hn hspFit
@@ -178,26 +178,26 @@ theorem splitComputeL61Space_meets {w : ℕ} {p : Program} {f clog2P : ℕ}
   sep_step; subst hcoef -- coef
   sep_step; subst hFcap -- Fcap
   have h5F_lt : 3 + 5 * (F0 + 12 * cCnt) + 5 * cCnt + (2 * ((2 * σ + 1) * (2 * σ + 1)) + 2 * σ + 4) * n < 2 ^ w := by
-    omega
+    wr_omega
   sep_step with he0_s; rw [he0_eq] at he0_s; subst he0_s -- e0Cap
-  have hch_lt : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt + 10 < 2 ^ w := by omega
+  have hch_lt : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt + 10 < 2 ^ w := by wr_omega
   sep_step with hch_s; rw [hspCh_eq] at hch_s; subst hch_s -- spCh
   sep_step from n -- cl
   have hcl_lt : Nat.clog 2 n + 1 < 2 ^ w := by
     have : 1 ≤ (σ + 2) * n + rEncLen := by
-      have : 2 * n ≤ (σ + 2) * n := Nat.mul_le_mul_right n (by omega)
-      omega
+      have : 2 * n ≤ (σ + 2) * n := Nat.mul_le_mul_right n (by wr_omega)
+      wr_omega
     have : Nat.clog 2 n + 1 ≤ 40 * ((σ + 2) * n + rEncLen) * (Nat.clog 2 n + 1) :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   sep_step; try subst hlin -- lin
   have h40l_lt : 40 * ((σ + 2) * n + rEncLen) < 2 ^ w := by
     have : 40 * ((σ + 2) * n + rEncLen) ≤ 40 * ((σ + 2) * n + rEncLen) * (Nat.clog 2 n + 1) :=
       Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    omega
+    wr_omega
   sep_step; try subst hvTerm -- vTerm
   have hsv_lt : 2 * rEncLen + 40 * ((σ + 2) * n + rEncLen) * (Nat.clog 2 n + 1) + 86 * n + 10 * cCnt < 2 ^ w := by
-    omega
+    wr_omega
   sep_step with hsv_s; rw [hspV_eq] at hsv_s; subst hsv_s -- spV
   sep_step -- ret
 
@@ -312,13 +312,13 @@ private lemma s2ahc_split_free (p n xLen spHC r : ℕ) :
       Assn.block (p + n + (xLen + n)) 2 *
       Assn.tank (p + n + (xLen + n) + 2) (spHC + 0) * $ (-(spHC : ℤ)) *
       Assn.free (p + n + (xLen + n) + 2 + spHC) r := by
-  have h1 : (n + (xLen + n) + 2 + spHC) + r = n + ((xLen + n) + (2 + (spHC + r))) := by omega
+  have h1 : (n + (xLen + n) + 2 + spHC) + r = n + ((xLen + n) + (2 + (spHC + r))) := by wr_omega
   rw [h1,
     s2_free_split p n _,
     s2_free_split (p + n) (xLen + n) _,
     s2_free_split (p + n + (xLen + n)) 2 _,
     s2_free_split (p + n + (xLen + n) + 2) spHC r]
-  rw [show spHC + 0 = spHC by omega]
+  rw [show spHC + 0 = spHC by wr_omega]
   have hle := Assn.mul_le_mul_of_le (s2_free_le_block p n)
     (Assn.mul_le_mul_of_le (s2_free_le_block (p + n) (xLen + n))
       (Assn.mul_le_mul_of_le (s2_free_le_block (p + n + (xLen + n)) 2)
@@ -335,8 +335,8 @@ private lemma s2a_merge_tail {p n xLen spHC kLen dLen : ℕ} (hdLe : dLen ≤ xL
       (p + n + (xLen + n) + 2 + spHC - (p + n + dLen)) := by
   refine le_trans (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl
     (sh_pt_le_block _ _)) (sh_pt_le_block _ _)) le_rfl) (le_of_eq ?_)
-  rw [sh_block_add_eq (by omega), sh_block_add_eq (by omega), sh_block_add_eq (by omega)]
-  congr 1; omega
+  rw [sh_block_add_eq (by wr_omega), sh_block_add_eq (by wr_omega), sh_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 theorem splitLargeStage2AHc_meets {w : ℕ} {p : Program} {f heavyCompP Khc : ℕ}
     (hp : p.procs[f]? = some (splitLargeStage2AHc heavyCompP))
@@ -346,11 +346,11 @@ theorem splitLargeStage2AHc_meets {w : ℕ} {p : Program} {f heavyCompP Khc : �
       Khc * (s.J.size + s.X.length + 1) + splitHeavyCompSpace s.J.n s.J.m + 250) := by
   sep_enter s with hJ hK₀V hk0L hk0Iff hwtL hwtSum hBnd hBlt hXsub
     hjFit hwtFit hbFit hxFit hinfoFit he0Fit hspFit hw6
-  have hw4 : 4 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
-  set n := s.J.n
-  set m := s.J.m
-  set spHC := splitHeavyCompSpace n m
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set spHC := splitHeavyCompSpace n m
   have hspHC_eq : 6 * n + 6 * m + 3 = spHC := (splitHeavyCompSpace_simplified n m).symm
   sep_apply sh_graph_encode_split jPtr s.J
   sep_step; try subst hn_1
@@ -362,10 +362,10 @@ theorem splitLargeStage2AHc_meets {w : ℕ} {p : Program} {f heavyCompP Khc : �
   sep_step; subst hhcWork
   sep_step; rw [hspHC_eq] at hspHC_1; subst hspHC_1
   sep_apply s2ahc_split_free (h + s.sp41) n s.X.length spHC s.r
-  have haddr_hcInfo : h + s.sp41 + n + s.X.length + n = h + s.sp41 + n + (s.X.length + n) := by omega
+  have haddr_hcInfo : h + s.sp41 + n + s.X.length + n = h + s.sp41 + n + (s.X.length + n) := by wr_omega
   rw [haddr_hcInfo]
   have hhc_fit : h + s.sp41 + n + (s.X.length + n) + 2 + splitHeavyCompSpace s.J.n s.J.m + 0 < 2 ^ w := by
-    dsimp [n, m, spHC] at hspFit ⊢; omega
+    dsimp [n, m, spHC] at hspFit ⊢; wr_omega
   sep_step from (⟨s.J, s.K₀, s.k0Mark, s.weights, s.B, s.X, 0⟩ : SplitHeavyCompInput)
     with hK_nd hK_le hK_eq hD_eq hD_len hD_le hY_sub hY_spec
   sep_apply (show Assn.tank (h + s.sp41 + n + (s.X.length + n) + 2 + spHC) 0 = 1 by
@@ -375,9 +375,9 @@ theorem splitLargeStage2AHc_meets {w : ℕ} {p : Program} {f heavyCompP Khc : �
   sep_apply s2a_block_five outInfoPtr
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_apply s2a_merge_tail (p := h + s.sp41) (spHC := spHC) (kLen := K.length) hD_le
-  have hK_sub : n - K.length = h + s.sp41 + n - (h + s.sp41 + K.length) := by omega
+  have hK_sub : n - K.length = h + s.sp41 + n - (h + s.sp41 + K.length) := by wr_omega
   rw [hK_sub]
-  have hret_fit : h + s.sp41 + n + (s.X.length + n) + 2 + spHC < 2 ^ w := by omega
+  have hret_fit : h + s.sp41 + n + (s.X.length + n) + 2 + spHC < 2 ^ w := by wr_omega
   clear hJ hK₀V hk0Iff hwtSum hBnd hBlt hXsub hspHC_eq
   sep_step
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -506,40 +506,40 @@ theorem splitLargeStage2A_meets {w : ℕ} {p : Program}
     Meets w p f ((splitLargeStage2ASpec w).withCost fun s _ => splitLargeStage2ACost K41 Khc s) := by
   sep_enter s with hJ hn1 hAsub hAcard hR hdepth hbreadth hdisj hwtL hwtSum hBnd hBlt hXsub
     hjFit hsrFit hwtFit hbFit hxFit hinfoFit hspFit
-  set n := s.J.n
-  set m := s.J.m
-  set F0 := s.R_surf.map.F
-  set cCnt := s.R_surf.cells.length
-  set rEncLen := s.R_surf.encode.length
-  set sp41 := lemma61Space s.σ n F0 cCnt rEncLen
-  set spHC := splitHeavyCompSpace n m
-  set sp2A := splitLargeStage2ASpace s.σ n m s.X.length F0 cCnt rEncLen
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set F0 := s.R_surf.map.F
+  wr_set cCnt := s.R_surf.cells.length
+  wr_set rEncLen := s.R_surf.encode.length
+  wr_set sp41 := lemma61Space s.σ n F0 cCnt rEncLen
+  wr_set spHC := splitHeavyCompSpace n m
+  wr_set sp2A := splitLargeStage2ASpace s.σ n m s.X.length F0 cCnt rEncLen
   have hsp2A_eq : sp2A = sp41 + (n + (s.X.length + n) + 2 + spHC) := by
-    unfold sp2A splitLargeStage2ASpace; omega
+    unfold sp2A splitLargeStage2ASpace; wr_omega
   have hw6 : 6 < 2 ^ w := by
-    have : 86 * n ≤ lemma61VortWorkSpace s.σ n cCnt rEncLen := by unfold lemma61VortWorkSpace; omega
-    have : lemma61VortWorkSpace s.σ n cCnt rEncLen ≤ sp41 := by unfold sp41 lemma61Space; omega
-    omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+    have : 86 * n ≤ lemma61VortWorkSpace s.σ n cCnt rEncLen := by unfold lemma61VortWorkSpace; wr_omega
+    have : lemma61VortWorkSpace s.σ n cCnt rEncLen ≤ sp41 := by unfold sp41 lemma61Space; wr_omega
+    wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hsrLen_eq : (surfaceWords s.A s.R_surf).length = 1 + s.A.length + rEncLen := by
-    unfold surfaceWords encList; simp [rEncLen]; omega
-  have hrEnc_sub : (surfaceWords s.A s.R_surf).length - (1 + s.A.length) = rEncLen := by omega
+    unfold surfaceWords encList; simp [rEncLen]; wr_omega
+  have hrEnc_sub : (surfaceWords s.A s.R_surf).length - (1 + s.A.length) = rEncLen := by wr_omega
   have h4F0_lt : srPtr + 1 + s.A.length + 1 + 4 * F0 < 2 ^ w := by
     have hRlen : rEncLen = 1 + 4 * F0 + 1 + (s.R_surf.cells.flatMap Cell.encode).length := by
-      unfold rEncLen SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; omega
-    omega
+      unfold rEncLen SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; wr_omega
+    wr_omega
   have hσQuad : 2 * (2 * s.σ + 1) * (2 * s.σ + 1) + 2 * s.σ + 30 < 2 ^ w := by
     have h1 : 2 * (2 * s.σ + 1) * (2 * s.σ + 1) + 2 * s.σ + 4 ≤
         (2 * (2 * s.σ + 1) ^ 2 + 2 * s.σ + 4) * n := by
       rw [sq, ← Nat.mul_assoc 2]; exact Nat.le_mul_of_pos_right _ hn1
     have h2 : 86 * n ≤ lemma61VortWorkSpace s.σ n cCnt rEncLen := by
-      unfold lemma61VortWorkSpace; omega
+      unfold lemma61VortWorkSpace; wr_omega
     have h3 : lemma61E0Cap s.σ n F0 cCnt + lemma61VortWorkSpace s.σ n cCnt rEncLen ≤ sp41 := by
-      unfold sp41 lemma61Space; omega
+      unfold sp41 lemma61Space; wr_omega
     have h4 : (2 * (2 * s.σ + 1) ^ 2 + 2 * s.σ + 4) * n ≤ lemma61E0Cap s.σ n F0 cCnt := by
-      unfold lemma61E0Cap; omega
-    omega
+      unfold lemma61E0Cap; wr_omega
+    wr_omega
   -- Read headers
   sep_apply sh_graph_encode_split jPtr s.J
   sep_step; try subst hn_1
@@ -555,13 +555,13 @@ theorem splitLargeStage2A_meets {w : ℕ} {p : Program}
   sep_step from (n, s.σ, F0, cCnt, rEncLen) with hsp41_eq
   subst hsp41_eq
   sep_apply (show Assn.free h (sp2A + s.r) =
-      Assn.free h (sp41 + ((n + (s.X.length + n) + 2 + spHC) + s.r)) by congr 1; omega)
+      Assn.free h (sp41 + ((n + (s.X.length + n) + 2 + spHC) + s.r)) by congr 1; wr_omega)
   sep_apply s2_free_split h sp41 _
   sep_apply sh_free_to_tank h sp41
   sep_apply (show Assn.tank h sp41 = Assn.tank h (sp41 + 0) by simp)
   -- Call `lemma61P`
   have hl61_fit : h + lemma61Space s.σ s.J.n s.R_surf.map.F s.R_surf.cells.length s.R_surf.encode.length + 0 < 2 ^ w := by
-    dsimp [n, F0, cCnt, rEncLen, sp41] at hspFit hsp2A_eq ⊢; omega
+    dsimp [n, F0, cCnt, rEncLen, sp41] at hspFit hsp2A_eq ⊢; wr_omega
   sep_step from (⟨s.J, s.A, s.R_surf, s.σ, 0⟩ : Lemma61Input)
     with he0Cap_le hk0L hk0Iff hL61Res he0Len_eq
   subst he0Len_eq
@@ -570,15 +570,15 @@ theorem splitLargeStage2A_meets {w : ℕ} {p : Program}
   have hK₀V : K₀ ⊆ Finset.range n := hL61Res.choose_spec.2.1
   have he0_le_sp41 : n + E₀.encode.length ≤ sp41 := by
     have he0' : E₀.encode.length ≤ lemma61E0Cap s.σ n F0 cCnt := he0Cap_le
-    unfold sp41 lemma61Space; omega
+    unfold sp41 lemma61Space; wr_omega
   have hhc_fit : h + sp41 + (s.J.n + (s.X.length + s.J.n) + 2 + splitHeavyCompSpace s.J.n s.J.m) + s.r < 2 ^ w := by
-    dsimp [n, m, spHC] at hspFit hsp2A_eq ⊢; omega
+    dsimp [n, m, spHC] at hspFit hsp2A_eq ⊢; wr_omega
   sep_step from (⟨s.J, K₀, k0Mark, s.weights, s.B, s.X, sp41, E₀.encode.length, s.r⟩ : SplitStage2AHcInput)
     with hK_nd hK_le hK_eq hD_eq hD_len hD_le hY_sub hY_spec hret_hc
   subst hret_hc
   have hret_eq : h + sp41 + s.J.n + (s.X.length + s.J.n) + 2 + splitHeavyCompSpace s.J.n s.J.m = h + sp2A := by
-    dsimp [n, m, spHC] at hsp2A_eq ⊢; omega
-  have he0_sub : sp41 - n - E₀.encode.length = h + sp41 - (h + n + E₀.encode.length) := by omega
+    dsimp [n, m, spHC] at hsp2A_eq ⊢; wr_omega
+  have he0_sub : sp41 - n - E₀.encode.length = h + sp41 - (h + n + E₀.encode.length) := by wr_omega
   rw [he0_sub]
   clear hAcard hR hdepth hbreadth hdisj hwtSum h4F0_lt hσQuad hK₀V hsp2A_eq hsrLen_eq hrEnc_sub
   sep_step
@@ -597,6 +597,6 @@ theorem splitLargeStage2A_meets {w : ℕ} {p : Program}
   unfold splitLargeStage2ACost
   dsimp only [n, m, F0, cCnt, rEncLen, sp41, spHC]
   clear * -
-  push_cast; omega
+  push_cast; wr_omega
 
 end MinorDecomp

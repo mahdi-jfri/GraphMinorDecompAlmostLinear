@@ -70,8 +70,8 @@ private lemma range_filter_map_eq_take_filter {α : Type*} [Inhabited α] (l : L
   | zero => intro _; simp
   | succ k ih =>
     intro hk
-    have hklt : k < l.length := by omega
-    rw [List.range_succ, List.filter_append, List.map_append, ih (by omega),
+    have hklt : k < l.length := by wr_omega
+    rw [List.range_succ, List.filter_append, List.map_append, ih (by wr_omega),
       List.take_succ_eq_append_getElem hklt, List.filter_append]
     simp only [List.filter_cons, List.filter_nil, List.getD_eq_getElem _ _ hklt]
     cases hp : p (l[k]'hklt) <;> simp [List.getElem?_eq_getElem hklt]
@@ -140,8 +140,8 @@ lemma canonicalLiftPath_isPathIn {S : Society} {Z : Finset ℕ} {P : Path}
   refine ⟨hP.1, hP.2.1, by simp [canonicalLiftPath, hP.2.2.1], hP.2.2.2.1, fun ⟨i, hi⟩ => ?_⟩
   have hi' : i < P.edges.length := by simpa [canonicalLiftPath] using hi
   obtain ⟨hm, _, hjo⟩ := hP.2.2.2.2 ⟨i, hi'⟩
-  have hi1 : i < P.verts.length := by have := hP.2.2.1; omega
-  have hi2 : i + 1 < P.verts.length := by have := hP.2.2.1; omega
+  have hi1 : i < P.verts.length := by have := hP.2.2.1; wr_omega
+  have hi2 : i + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
   have hu_noZ : P.verts.getD i 0 ∉ Z := by
     rw [List.getD_eq_getElem _ _ hi1]; exact hnoZ _ (List.getElem_mem hi1)
   have hv_noZ : P.verts.getD (i + 1) 0 ∉ Z := by
@@ -181,26 +181,26 @@ theorem canonicalLiftTx_block_planar
     {Z : Finset ℕ} {L R_idx : Fin w} (hLR : L < R_idx)
     (hnoZ : ∀ j : Fin w, L ≤ j → j ≤ R_idx → ∀ v ∈ (D.pO j).verts, v ∉ Z) :
     let m := R_idx.1 - L.1 + 1
-    let Q_orig : Transaction := ⟨List.ofFn fun t : Fin m => D.pO ⟨L.1 + t.1, by have := R_idx.2; omega⟩⟩
+    let Q_orig : Transaction := ⟨List.ofFn fun t : Fin m => D.pO ⟨L.1 + t.1, by have := R_idx.2; wr_omega⟩⟩
     let Q := canonicalLiftTx S.graph Z Q_orig
     Q.paths.length = m ∧
     (∀ t : Fin Q.paths.length,
-      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩).verts ∧
-      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩ ∧
-      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; omega⟩) ∧
+      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩).verts ∧
+      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩ ∧
+      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; simp [Q, canonicalLiftTx, Q_orig] at this; wr_omega⟩) ∧
     IsPlanarWithSegments (deleteVertsSociety S Z) Q (D.subBankX L R_idx) (D.subBankY L R_idx) := by
   intro m Q_orig Q
   obtain ⟨Q', hQ'len, hQ'props, hQ'pl⟩ := D.block_subtransaction hS hplanar hLR hnoZ
   have hQlen : Q.paths.length = m := by simp [Q, canonicalLiftTx, Q_orig, m]
   have hQget : ∀ t : Fin Q.paths.length,
-      Q.paths[t] = canonicalLiftPath S.graph Z (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩) := by
+      Q.paths[t] = canonicalLiftPath S.graph Z (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩) := by
     intro ⟨t, ht⟩
-    have htm : t < m := by omega
+    have htm : t < m := by wr_omega
     simp only [Q, canonicalLiftTx, Q_orig, Fin.getElem_fin, List.getElem_map, List.getElem_ofFn]
   have hQprops : ∀ t : Fin Q.paths.length,
-      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩).verts ∧
-      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩ ∧
-      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; omega⟩ := by
+      Q.paths[t].verts = (D.pO ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩).verts ∧
+      Q.paths[t].first = D.xs ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩ ∧
+      Q.paths[t].last = D.ys ⟨L.1 + t.1, by have := R_idx.2; have := t.2; wr_omega⟩ := by
     intro t
     rw [hQget t]
     exact ⟨rfl, D.hpO_first _, D.hpO_last _⟩
@@ -213,18 +213,18 @@ theorem canonicalLiftTx_block_planar
       have hqt := hQget ⟨t, ht⟩
       simp only [Fin.getElem_fin] at hqt
       rw [hqt]
-      let col : Fin w := ⟨L.1 + t, by have := R_idx.2; omega⟩
+      let col : Fin w := ⟨L.1 + t, by have := R_idx.2; wr_omega⟩
       have hcol_noZ : ∀ v ∈ (D.pO col).verts, v ∉ Z :=
-        hnoZ col (Fin.mk_le_mk.mpr (by omega)) (Fin.mk_le_mk.mpr (by dsimp [m] at hQlen; omega))
+        hnoZ col (Fin.mk_le_mk.mpr (by wr_omega)) (Fin.mk_le_mk.mpr (by dsimp [m] at hQlen; wr_omega))
       exact ⟨canonicalLiftPath_isPathIn (D.hpO_path col).1 hcol_noZ, (D.hpO_path col).2⟩
     · intro i j hne v hvi hvj
       rw [(hQprops i).1] at hvi
       rw [(hQprops j).1] at hvj
-      exact Set.disjoint_left.mp (D.hpO_disj _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)))) hvi hvj
+      exact Set.disjoint_left.mp (D.hpO_disj _ _ (fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; wr_omega)))) hvi hvj
     · obtain ⟨A, B, hA, hB, hAB, hends⟩ := hQ'pl.1.2.2
       refine ⟨A, B, hA, hB, hAB, fun q hq => ?_⟩
       rcases List.mem_iff_getElem.mp hq with ⟨t, ht, rfl⟩
-      have ht' : t < Q'.paths.length := by omega
+      have ht' : t < Q'.paths.length := by wr_omega
       have hp1 := hQprops ⟨t, ht⟩
       have hp2 := hQ'props ⟨t, ht'⟩
       simp only [Fin.getElem_fin] at hp1 hp2
@@ -233,9 +233,9 @@ theorem canonicalLiftTx_block_planar
       rw [hfeq, hleq]
       exact hends (Q'.paths[t]'ht') (List.getElem_mem ht')
   obtain ⟨xs, ys, hxs_len, hys_len, hends', hxs_sub, hys_sub⟩ := hQ'pl.2.2.2.2.2.2
-  refine ⟨htx, by omega, hQ'pl.2.2.1, hQ'pl.2.2.2.1, hQ'pl.2.2.2.2.1, hQ'pl.2.2.2.2.2.1,
-    xs, ys, hxs_len.trans (by omega), hys_len.trans (by omega), fun i => ?_, hxs_sub, hys_sub⟩
-  have hi' : i.1 < Q'.paths.length := by omega
+  refine ⟨htx, by wr_omega, hQ'pl.2.2.1, hQ'pl.2.2.2.1, hQ'pl.2.2.2.2.1, hQ'pl.2.2.2.2.2.1,
+    xs, ys, hxs_len.trans (by wr_omega), hys_len.trans (by wr_omega), fun i => ?_, hxs_sub, hys_sub⟩
+  have hi' : i.1 < Q'.paths.length := by wr_omega
   have hp1 := hQprops i
   have hp2 := hQ'props ⟨i.1, hi'⟩
   simp only [Fin.getElem_fin] at hp1 hp2
@@ -593,8 +593,8 @@ theorem strip_verts_edges_of_isolated
       have hqp := hQ_paths q0 hq0
       rcases List.mem_iff_getElem.mp heq0 with ⟨k, hk, rfl⟩
       obtain ⟨hm, _, hjo⟩ := hqp.2.2.2.2 ⟨k, hk⟩
-      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; omega
-      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; omega
+      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; wr_omega
+      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; wr_omega
       have hmiss : edgeMissesZ S.graph Z (q0.edges[k]'hk) = true := by
         simp only [edgeMissesZ, decide_eq_true_eq]
         refine ⟨hm, ?_⟩
@@ -709,8 +709,8 @@ theorem strip_verts_edges_of_isolated
       have hqp := hQ_paths q0 hq0
       rcases List.mem_iff_getElem.mp he0 with ⟨k, hk, rfl⟩
       obtain ⟨hm0, _, hjo0⟩ := hqp.2.2.2.2 ⟨k, hk⟩
-      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; omega
-      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; omega
+      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; wr_omega
+      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; wr_omega
       have hmiss0 : edgeMissesZ S.graph Z (q0.edges[k]'hk) = true := by
         simp only [edgeMissesZ, decide_eq_true_eq]
         refine ⟨hm0, ?_⟩
@@ -913,7 +913,7 @@ theorem stripRenumberedSociety_iff_flat
           have hlt := (hP'.2.2.2.2 i).1
           have hlt_oe : P'.edges[i] < origE.length := by simpa [S_st, stripRenumberedSociety, maskSubGraph_m, origE] using hlt
           obtain ⟨he_lt, he_m⟩ := maskOrigE_getD_lt_and_pred hlt_oe
-          set e := origE.getD P'.edges[i] 0
+          wr_set e := origE.getD P'.edges[i] 0
           obtain ⟨hmiss, heSt⟩ := (hME_iff e he_lt).mp he_m
           have hmem : SZ.graph.edge ⟨delEdgeNewId S.graph Z e, delEdgeNewId_lt he_lt hmiss⟩ ∈
               (stripSociety SZ Q XQ YQ).graph.edges := by
@@ -957,8 +957,8 @@ theorem stripRenumberedSociety_iff_flat
           refine ⟨hget ▸ hlt, hget ▸ hlt, ?_⟩
           have hge : (stripSociety SZ Q XQ YQ).graph.edge ⟨P.edges[i]'hi, hget ▸ hlt⟩ =
               (stripSociety SZ Q XQ YQ).graph.edge (hstep ⟨i, hi'⟩).choose := by congr 1; exact Fin.ext hget
-          have hi1 : i < P'.verts.length := by have := hP'.2.2.1; omega
-          have hi2 : i + 1 < P'.verts.length := by have := hP'.2.2.1; omega
+          have hi1 : i < P'.verts.length := by have := hP'.2.2.1; wr_omega
+          have hi2 : i + 1 < P'.verts.length := by have := hP'.2.2.1; wr_omega
           have hv1 : P.verts.getD i 0 = origV.getD (P'.verts.getD i 0) 0 := by
             rw [List.getD_eq_getElem _ _ (by simp [P, hi1]), List.getD_eq_getElem _ _ hi1]; simp [P]
           have hv2 : P.verts.getD (i + 1) 0 = origV.getD (P'.verts.getD (i + 1) 0) 0 := by
@@ -1017,7 +1017,7 @@ theorem stripRenumberedSociety_iff_flat
           intro v hv
           rcases List.mem_iff_getElem.mp hv with ⟨idx, hidx, rfl⟩
           by_cases hlen1 : P.verts.length = 1
-          · have h0 : idx = 0 := by omega
+          · have h0 : idx = 0 := by wr_omega
             subst h0
             have : P.verts[0]'hidx = P.first := by
               unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_some_head hP.1, List.head_eq_getElem_zero]; rfl
@@ -1026,8 +1026,8 @@ theorem stripRenumberedSociety_iff_flat
               have hle := hP.2.2.1
               by_cases h0 : idx < P.edges.length
               · exact ⟨⟨idx, h0⟩, Or.inl (List.getD_eq_getElem _ _ hidx).symm⟩
-              · exact ⟨⟨idx - 1, by omega⟩, Or.inr (by
-                  have h1 : idx - 1 + 1 = idx := by omega
+              · exact ⟨⟨idx - 1, by wr_omega⟩, Or.inr (by
+                  have h1 : idx - 1 + 1 = idx := by wr_omega
                   simp only [h1]; exact (List.getD_eq_getElem _ _ hidx).symm)⟩
             obtain ⟨k, hk_end⟩ := he_idx
             obtain ⟨hm, _, hjo⟩ := hP.2.2.2.2 k
@@ -1064,7 +1064,7 @@ theorem stripRenumberedSociety_iff_flat
           have hjSt : jSZ.1 ∈ (stripSubgraph SZ Q XQ YQ).edges := of_decide_eq_true hdec
           have heq_e := Option.some.inj hjSZ
           have hlt_orig := delEdgeOrig_getD_lt_and_miss jSZ.2
-          set e := (delEdgeOrig S.graph Z).getD jSZ.1 0
+          wr_set e := (delEdgeOrig S.graph Z).getD jSZ.1 0
           have he_m : M_E.getD e 0 ≠ 0 := (hME_iff e hlt_orig.1).mpr
             ⟨hlt_orig.2, by rwa [delEdgeNewId_delEdgeOrig_getD jSZ.2]⟩
           have he_in : e ∈ maskOrigE S.graph M_E := by
@@ -1104,8 +1104,8 @@ theorem stripRenumberedSociety_iff_flat
           refine ⟨hget ▸ hlt, hget ▸ hlt, ?_⟩
           have hge : S_st.graph.edge ⟨P'.edges[i]'hi, hget ▸ hlt⟩ = S_st.graph.edge (hstep ⟨i, hi'⟩).choose := by
             congr 1; exact Fin.ext hget
-          have hi1 : i < P.verts.length := by have := hP.2.2.1; omega
-          have hi2 : i + 1 < P.verts.length := by have := hP.2.2.1; omega
+          have hi1 : i < P.verts.length := by have := hP.2.2.1; wr_omega
+          have hi2 : i + 1 < P.verts.length := by have := hP.2.2.1; wr_omega
           have hv1 : P'.verts.getD i 0 = subNewId (markPred M_V) (P.verts.getD i 0) := by
             rw [List.getD_eq_getElem _ _ (by simp [P', hi1]), List.getD_eq_getElem _ _ hi1]; simp [P']
           have hv2 : P'.verts.getD (i + 1) 0 = subNewId (markPred M_V) (P.verts.getD (i + 1) 0) := by
@@ -1131,7 +1131,7 @@ theorem stripRenumberedSociety_iff_flat
           -- `v1` is in `P1.verts`, whose endpoints are in `XQ ++ YQ` and edges in `stripSubgraph`
           by_cases h1 : P1.verts.length = 1
           · rcases List.mem_iff_getElem.mp hv1 with ⟨idx, hidx, rfl⟩
-            have h0 : idx = 0 := by omega
+            have h0 : idx = 0 := by wr_omega
             subst h0
             have : P1.verts[0]'hidx = P1.first := by
               unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_some_head hP1.1, List.head_eq_getElem_zero]; rfl
@@ -1141,8 +1141,8 @@ theorem stripRenumberedSociety_iff_flat
             have hk : ∃ k : Fin P1.edges.length, P1.verts[idx]'hidx = P1.verts.getD k.1 0 ∨ P1.verts[idx]'hidx = P1.verts.getD (k.1 + 1) 0 := by
               by_cases h0 : idx < P1.edges.length
               · exact ⟨⟨idx, h0⟩, Or.inl (List.getD_eq_getElem _ _ hidx).symm⟩
-              · exact ⟨⟨idx - 1, by omega⟩, Or.inr (by
-                  have h1' : idx - 1 + 1 = idx := by omega
+              · exact ⟨⟨idx - 1, by wr_omega⟩, Or.inr (by
+                  have h1' : idx - 1 + 1 = idx := by wr_omega
                   simp only [h1']; exact (List.getD_eq_getElem _ _ hidx).symm)⟩
             obtain ⟨k, hke⟩ := hk; obtain ⟨hm, _, hjo⟩ := hP1.2.2.2.2 k
             have hmemE : (stripSociety SZ Q XQ YQ).graph.edge ⟨P1.edges[k], hm⟩ ∈ (stripSociety SZ Q XQ YQ).graph.edges := List.getElem_mem hm
@@ -1155,7 +1155,7 @@ theorem stripRenumberedSociety_iff_flat
         have hv2_m : M_V.getD v2 0 ≠ 0 := by
           by_cases h2 : P2.verts.length = 1
           · rcases List.mem_iff_getElem.mp hv2 with ⟨idx, hidx, rfl⟩
-            have h0 : idx = 0 := by omega
+            have h0 : idx = 0 := by wr_omega
             subst h0
             have : P2.verts[0]'hidx = P2.first := by
               unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_some_head hP2.1, List.head_eq_getElem_zero]; rfl
@@ -1165,8 +1165,8 @@ theorem stripRenumberedSociety_iff_flat
             have hk : ∃ k : Fin P2.edges.length, P2.verts[idx]'hidx = P2.verts.getD k.1 0 ∨ P2.verts[idx]'hidx = P2.verts.getD (k.1 + 1) 0 := by
               by_cases h0 : idx < P2.edges.length
               · exact ⟨⟨idx, h0⟩, Or.inl (List.getD_eq_getElem _ _ hidx).symm⟩
-              · exact ⟨⟨idx - 1, by omega⟩, Or.inr (by
-                  have h1' : idx - 1 + 1 = idx := by omega
+              · exact ⟨⟨idx - 1, by wr_omega⟩, Or.inr (by
+                  have h1' : idx - 1 + 1 = idx := by wr_omega
                   simp only [h1']; exact (List.getD_eq_getElem _ _ hidx).symm)⟩
             obtain ⟨k, hke⟩ := hk; obtain ⟨hm, _, hjo⟩ := hP2.2.2.2.2 k
             have hmemE : (stripSociety SZ Q XQ YQ).graph.edge ⟨P2.edges[k], hm⟩ ∈ (stripSociety SZ Q XQ YQ).graph.edges := List.getElem_mem hm
@@ -1235,7 +1235,7 @@ theorem liftRendition_isRenditionOn
     R'.IsRenditionOn G (markSet M_V) {e | e < G.m ∧ M_E.getD e 0 ≠ 0} (XQ ++ YQ) ∧
     R'.IsOrdinary := by
   intro origV origE R'
-  set S_st := stripRenumberedSociety G M_V M_E XQ YQ
+  wr_set S_st := stripRenumberedSociety G M_V M_E XQ YQ
   have horigV_inj : ∀ {u₁ u₂ : ℕ}, u₁ < origV.length → u₂ < origV.length →
       origV.getD u₁ 0 = origV.getD u₂ 0 → u₁ = u₂ := by
     intro u₁ u₂ hu1 hu2 heq
@@ -1448,8 +1448,8 @@ theorem substrip_compOff_verts_edges
     let Q := canonicalLiftTx S.graph Z Q_orig
     let Bd := boundaryPathsVerts Q
     let V_st := (stripSubgraph SZ Q XQ YQ).verts
-    let P0 := Q_orig.paths[0]'(by omega)
-    let Pn := Q_orig.paths[Q_orig.paths.length - 1]'(by omega)
+    let P0 := Q_orig.paths[0]'(by wr_omega)
+    let Pn := Q_orig.paths[Q_orig.paths.length - 1]'(by wr_omega)
     (∀ v : ℕ, v ∈ V_st ↔ v < S.graph.n ∧
       (v ∈ Bd ∨ (v ∉ Bd ∧ v ∉ Z ∧
         ∃ s : ℕ, (s ∈ XQ ∨ s ∈ YQ) ∧ s ∉ Bd ∧ L_comp.getD s 0 = L_comp.getD v 0))) ∧
@@ -1502,18 +1502,18 @@ theorem substrip_compOff_verts_edges
         have hne0 : idx ≠ 0 := by
           intro h0; subst h0; apply hvNotBd; left
           exact ⟨Q.paths[0]'hidx, by
-            rw [List.head?_eq_some_head (List.ne_nil_of_length_pos (by omega)), List.head_eq_getElem_zero]; rfl, hvq⟩
+            rw [List.head?_eq_some_head (List.ne_nil_of_length_pos (by wr_omega)), List.head_eq_getElem_zero]; rfl, hvq⟩
         have hnel : idx ≠ Q.paths.length - 1 := by
           intro hl; subst hl; apply hvNotBd; right
           exact ⟨Q.paths[Q.paths.length - 1]'hidx, by
-            rw [List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by omega)), List.getLast_eq_getElem]; rfl, hvq⟩
-        have hQ2' : 2 ≤ Q.paths.length := by omega
+            rw [List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by wr_omega)), List.getLast_eq_getElem]; rfl, hvq⟩
+        have hQ2' : 2 ≤ Q.paths.length := by wr_omega
         have hlenQ' : (canonicalLiftTx S.graph Z Q_orig).paths.length = Q.paths.length := rfl
         rcases hxBd with ⟨q0, hq0, hxq0⟩ | ⟨qn, hqn, hxqn⟩
-        · have hq0_eq : q0 = Q.paths[0]'(by omega) := Option.some.inj (by rw [← hq0, List.head?_eq_some_head (List.ne_nil_of_length_pos (by omega)), List.head_eq_getElem_zero])
-          exact hP.1.2.1 ⟨idx, hlenQ'.symm ▸ hidx⟩ ⟨0, by omega⟩ (fun h => hne0 (congrArg Fin.val h)) x hx (hq0_eq ▸ hxq0)
-        · have hqn_eq : qn = Q.paths[Q.paths.length - 1]'(by omega) := Option.some.inj (by rw [← hqn, List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by omega)), List.getLast_eq_getElem])
-          exact hP.1.2.1 ⟨idx, hlenQ'.symm ▸ hidx⟩ ⟨Q.paths.length - 1, by omega⟩ (fun h => hnel (congrArg Fin.val h)) x hx (hqn_eq ▸ hxqn)
+        · have hq0_eq : q0 = Q.paths[0]'(by wr_omega) := Option.some.inj (by rw [← hq0, List.head?_eq_some_head (List.ne_nil_of_length_pos (by wr_omega)), List.head_eq_getElem_zero])
+          exact hP.1.2.1 ⟨idx, hlenQ'.symm ▸ hidx⟩ ⟨0, by wr_omega⟩ (fun h => hne0 (congrArg Fin.val h)) x hx (hq0_eq ▸ hxq0)
+        · have hqn_eq : qn = Q.paths[Q.paths.length - 1]'(by wr_omega) := Option.some.inj (by rw [← hqn, List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by wr_omega)), List.getLast_eq_getElem])
+          exact hP.1.2.1 ⟨idx, hlenQ'.symm ▸ hidx⟩ ⟨Q.paths.length - 1, by wr_omega⟩ (fun h => hnel (congrArg Fin.val h)) x hx (hqn_eq ▸ hxqn)
       -- First endpoint of `Q.paths[idx]` lies in `XQ ∪ YQ`
       obtain ⟨xs, ys, hxs, hys, hends, hsubX, hsubY⟩ := hP.2.2.2.2.2.2
       have hfirst_XY : (Q.paths[idx]'hidx).first ∈ XQ ∨ (Q.paths[idx]'hidx).first ∈ YQ := by
@@ -1530,12 +1530,12 @@ theorem substrip_compOff_verts_edges
         | zero => intro _; rfl
         | succ k ih =>
           intro hk
-          have hk0 : k < (Q.paths[idx]'hidx).verts.length := by omega
-          have hek : k < (Q.paths[idx]'hidx).edges.length := by have := hq_path.2.2.1; omega
+          have hk0 : k < (Q.paths[idx]'hidx).verts.length := by wr_omega
+          have hek : k < (Q.paths[idx]'hidx).edges.length := by have := hq_path.2.2.1; wr_omega
           obtain ⟨hm, _, hjo⟩ := hq_path.2.2.2.2 ⟨k, hek⟩
           rw [List.getD_eq_getElem _ _ hk0, List.getD_eq_getElem _ _ hk] at hjo
           have hne : (Q.paths[idx]'hidx).verts[k]'hk0 ≠ (Q.paths[idx]'hidx).verts[k + 1]'hk := fun h => by
-            have := (hq_path.2.1.getElem_inj_iff).mp h; omega
+            have := (hq_path.2.1.getElem_inj_iff).mp h; wr_omega
           have hadj_SZ : SZ.graph.adj.Adj ((Q.paths[idx]'hidx).verts[k]'hk0) ((Q.paths[idx]'hidx).verts[k + 1]'hk) :=
             ⟨hne, SZ.graph.edge ⟨_, hm⟩, List.getElem_mem hm, hjo⟩
           have hadj_S : S.graph.adj.Adj _ _ := (deleteVertsGraph_adj_iff.mp hadj_SZ).2.2
@@ -1661,8 +1661,8 @@ theorem substrip_compOff_verts_edges
         have hqp := hQ_paths _ (List.getElem_mem hidx)
         rcases List.mem_iff_getElem.mp heq with ⟨k, hk, rfl⟩
         obtain ⟨hm, _, hjo⟩ := hqp.2.2.2.2 ⟨k, hk⟩
-        have hk1 : k < (Q_orig.paths[idx]'hidx).verts.length := by have := hqp.2.2.1; omega
-        have hk2 : k + 1 < (Q_orig.paths[idx]'hidx).verts.length := by have := hqp.2.2.1; omega
+        have hk1 : k < (Q_orig.paths[idx]'hidx).verts.length := by have := hqp.2.2.1; wr_omega
+        have hk2 : k + 1 < (Q_orig.paths[idx]'hidx).verts.length := by have := hqp.2.2.1; wr_omega
         have hu_mem : (Q_orig.paths[idx]'hidx).verts[k]'hk1 ∈ (Q.paths[idx]'(by simp [Q, canonicalLiftTx, hidx])).verts := by
           simp only [Q, canonicalLiftTx, List.getElem_map]; exact List.getElem_mem hk1
         have hv_mem : (Q_orig.paths[idx]'hidx).verts[k + 1]'hk2 ∈ (Q.paths[idx]'(by simp [Q, canonicalLiftTx, hidx])).verts := by
@@ -1675,13 +1675,13 @@ theorem substrip_compOff_verts_edges
           intro hbd
           have hlenQ : Q.paths.length = Q_orig.paths.length := by simp [Q, canonicalLiftTx]
           have hlenQ' : (canonicalLiftTx S.graph Z Q_orig).paths.length = Q.paths.length := rfl
-          have hQ2' : 2 ≤ Q.paths.length := by omega
-          have hidxQ : idx < (canonicalLiftTx S.graph Z Q_orig).paths.length := by omega
+          have hQ2' : 2 ≤ Q.paths.length := by wr_omega
+          have hidxQ : idx < (canonicalLiftTx S.graph Z Q_orig).paths.length := by wr_omega
           rcases hbd with ⟨q0, hq0, hxq0⟩ | ⟨qn, hqn, hxqn⟩
-          · have hq0_eq : q0 = Q.paths[0]'(by omega) := Option.some.inj (by rw [← hq0, List.head?_eq_some_head (List.ne_nil_of_length_pos (by omega)), List.head_eq_getElem_zero])
-            exact hP.1.2.1 ⟨idx, hidxQ⟩ ⟨0, by omega⟩ (fun h => h0 (congrArg Fin.val h)) _ hu_mem (hq0_eq ▸ hxq0)
-          · have hqn_eq : qn = Q.paths[Q.paths.length - 1]'(by omega) := Option.some.inj (by rw [← hqn, List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by omega)), List.getLast_eq_getElem])
-            exact hP.1.2.1 ⟨idx, hidxQ⟩ ⟨Q.paths.length - 1, by omega⟩ (fun h => hl (by have := congrArg Fin.val h; dsimp at this; omega)) _ hu_mem (hqn_eq ▸ hxqn)
+          · have hq0_eq : q0 = Q.paths[0]'(by wr_omega) := Option.some.inj (by rw [← hq0, List.head?_eq_some_head (List.ne_nil_of_length_pos (by wr_omega)), List.head_eq_getElem_zero])
+            exact hP.1.2.1 ⟨idx, hidxQ⟩ ⟨0, by wr_omega⟩ (fun h => h0 (congrArg Fin.val h)) _ hu_mem (hq0_eq ▸ hxq0)
+          · have hqn_eq : qn = Q.paths[Q.paths.length - 1]'(by wr_omega) := Option.some.inj (by rw [← hqn, List.getLast?_eq_getLast_of_ne_nil (List.ne_nil_of_length_pos (by wr_omega)), List.getLast_eq_getElem])
+            exact hP.1.2.1 ⟨idx, hidxQ⟩ ⟨Q.paths.length - 1, by wr_omega⟩ (fun h => hl (by have := congrArg Fin.val h; dsimp at this; wr_omega)) _ hu_mem (hqn_eq ▸ hxqn)
         rw [List.getD_eq_getElem _ _ hk1, List.getD_eq_getElem _ _ hk2] at hjo
         rw [List.getD_eq_getElem _ _ (by exact hm)]
         have hjo' : Joins (S.graph.edges[(Q_orig.paths[idx]'hidx).edges[k]'hk]'hm)
@@ -1718,8 +1718,8 @@ theorem substrip_compOff_verts_edges
       have hqp := hQ_paths q0 hq0
       rcases List.mem_iff_getElem.mp heq0 with ⟨k, hk, rfl⟩
       obtain ⟨hm, _, hjo⟩ := hqp.2.2.2.2 ⟨k, hk⟩
-      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; omega
-      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; omega
+      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; wr_omega
+      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; wr_omega
       have hmiss : edgeMissesZ S.graph Z (q0.edges[k]'hk) = true := by
         simp only [edgeMissesZ, decide_eq_true_eq]
         refine ⟨hm, ?_⟩
@@ -1822,8 +1822,8 @@ theorem substrip_compOff_verts_edges
       have hqp := hQ_paths q0 hq0
       rcases List.mem_iff_getElem.mp he0 with ⟨k, hk, rfl⟩
       obtain ⟨hm0, _, hjo0⟩ := hqp.2.2.2.2 ⟨k, hk⟩
-      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; omega
-      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; omega
+      have hk1 : k < q0.verts.length := by have := hqp.2.2.1; wr_omega
+      have hk2 : k + 1 < q0.verts.length := by have := hqp.2.2.1; wr_omega
       have hmiss0 : edgeMissesZ S.graph Z (q0.edges[k]'hk) = true := by
         simp only [edgeMissesZ, decide_eq_true_eq]
         refine ⟨hm0, ?_⟩

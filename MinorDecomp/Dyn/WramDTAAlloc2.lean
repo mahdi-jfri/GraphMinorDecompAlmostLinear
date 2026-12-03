@@ -65,11 +65,11 @@ theorem dtaAllocBot_meets {ws : ℕ} {prog : Program} {f botP : ℕ} {Tfill : �
   sep_apply (block_four_pts pOut)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n 1 = 1 + σ * 2 ^ n := by unfold dtaTableWords; ring
   sep_apply (show Assn.free hp (dtaTableWords σ n 1 + r) =
       (hp ↦ 0) * Assn.free (hp + 1) (σ * 2 ^ n) * Assn.free (hp + 1 + σ * 2 ^ n) r by
-    rw [htab, show 1 + σ * 2 ^ n + r = 1 + (σ * 2 ^ n + r) by omega,
+    rw [htab, show 1 + σ * 2 ^ n + r = 1 + (σ * 2 ^ n + r) by wr_omega,
       free_split_add, free_split_add, Assn.free, List.replicate_one, Assn.list_cons, Assn.list_nil,
       mul_one, ← mul_assoc])
   sep_apply (free_le_block (hp + 1) (σ * 2 ^ n))
@@ -136,17 +136,17 @@ theorem dtaAllocSub_meets {ws : ℕ} {prog : Program} {f powP subP : ℕ}
   sep_apply (block_four_pts pOut)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n 2 = 2 + σ * 2 ^ n * 4 := by unfold dtaTableWords; ring
   have hX_lt : X.1 < n := X.2
   have hY_lt : Y.1 < n := Y.2
-  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
-  have h2Y_le : 2 ^ Y.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have h2Y_le : 2 ^ Y.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   sep_apply (show Assn.free hp (dtaTableWords σ n 2 + r) =
       Assn.free hp 2 * Assn.free (hp + 2) (σ * 2 ^ n * 4) * Assn.free (hp + 2 + σ * 2 ^ n * 4) r by
-    rw [htab, show 2 + σ * 2 ^ n * 4 + r = 2 + (σ * 2 ^ n * 4 + r) by omega,
+    rw [htab, show 2 + σ * 2 ^ n * 4 + r = 2 + (σ * 2 ^ n * 4 + r) by wr_omega,
       free_split_add, free_split_add, ← mul_assoc])
   sep_apply (free_le_block hp 2)
   sep_apply (free_le_block (hp + 2) (σ * 2 ^ n * 4))
@@ -223,20 +223,20 @@ theorem dtaAllocLabPred_meets {ws : ℕ} {prog : Program} {f powP fillPredP labP
   sep_enter ⟨ℓ, lv, n, tag, param, X, r⟩ with hlv htag1 htag5 hws hpO_ws
   sep_apply (block_four_pts pOut)
   sep_words
-  set σ := treeAlphabetSize ℓ lv 1
+  wr_set σ := treeAlphabetSize ℓ lv 1
   have hcLab : cBuildLabPred ⟨σ, n, predOfTag ℓ lv tag param, X⟩ =
       220 * (treeAlphabetSize ℓ lv 1 * 2 ^ n * 4) + 60 := rfl
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n 2 = 2 + σ * 2 ^ n * 4 := by unfold dtaTableWords; ring
   have hX_lt : X.1 < n := X.2
-  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   sep_apply (show Assn.free hp (σ + dtaTableWords σ n 2 + r) =
       Assn.free hp σ * Assn.free (hp + σ) 2 *
       Assn.free (hp + σ + 2) (σ * 2 ^ n * 4) * Assn.free (hp + σ + 2 + σ * 2 ^ n * 4) r by
-    rw [htab, show σ + (2 + σ * 2 ^ n * 4) + r = σ + (2 + (σ * 2 ^ n * 4 + r)) by omega,
+    rw [htab, show σ + (2 + σ * 2 ^ n * 4) + r = σ + (2 + (σ * 2 ^ n * 4 + r)) by wr_omega,
       free_split_add, free_split_add, free_split_add, ← mul_assoc, ← mul_assoc])
   sep_apply (free_le_block hp σ)
   sep_apply (free_le_block (hp + σ) 2)
@@ -254,7 +254,7 @@ theorem dtaAllocLabPred_meets {ws : ℕ} {prog : Program} {f powP fillPredP labP
   sep_step -- mem[pOut + 2] := pAcc
   sep_step -- mem[pOut + 3] := pDel
   have hhp1_ws : pAcc + 2 + treeAlphabetSize ℓ lv 1 * 2 ^ n * 4 < 2 ^ ws := by
-    rw [hpAcc]; change hp + σ + 2 + σ * 2 ^ n * 4 < 2 ^ ws; omega
+    rw [hpAcc]; change hp + σ + 2 + σ * 2 ^ n * 4 < 2 ^ ws; wr_omega
   sep_step -- hp1
   sep_apply (show (pOut ↦ 2) * ((pOut + 1) ↦ 0) * ((pOut + 2) ↦ pAcc) * ((pOut + 3) ↦ pAcc + 2) =
       Assn.list pOut [2, 0, hp + σ, hp + σ + 2] by rw [hpAcc, ← list_four_eq])
@@ -316,16 +316,16 @@ theorem dtaAllocIsSingleton_meets {ws : ℕ} {prog : Program} {f powP singP : �
   sep_apply (block_four_pts pOut)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have h9_ws : 9 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have h9_ws : 9 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n 3 = 3 + σ * 2 ^ n * 9 := by unfold dtaTableWords; ring
   have hX_lt : X.1 < n := X.2
-  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   sep_apply (show Assn.free hp (dtaTableWords σ n 3 + r) =
       Assn.free hp 3 * Assn.free (hp + 3) (σ * 2 ^ n * 9) * Assn.free (hp + 3 + σ * 2 ^ n * 9) r by
-    rw [htab, show 3 + σ * 2 ^ n * 9 + r = 3 + (σ * 2 ^ n * 9 + r) by omega,
+    rw [htab, show 3 + σ * 2 ^ n * 9 + r = 3 + (σ * 2 ^ n * 9 + r) by wr_omega,
       free_split_add, free_split_add, ← mul_assoc])
   sep_apply (free_le_block hp 3)
   sep_apply (free_le_block (hp + 3) (σ * 2 ^ n * 9))
@@ -392,18 +392,18 @@ theorem dtaAllocChildRel_meets {ws : ℕ} {prog : Program} {f powP childP : ℕ}
   sep_apply (block_four_pts pOut)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
-  have h16_ws : 16 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
+  have h16_ws : 16 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n 4 = 4 + σ * 2 ^ n * 16 := by unfold dtaTableWords; ring
   have hX_lt : X.1 < n := X.2
   have hY_lt : Y.1 < n := Y.2
-  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
-  have h2Y_le : 2 ^ Y.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2X_le : 2 ^ X.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have h2Y_le : 2 ^ Y.1 ≤ 2 ^ n := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   sep_apply (show Assn.free hp (dtaTableWords σ n 4 + r) =
       Assn.free hp 4 * Assn.free (hp + 4) (σ * 2 ^ n * 16) * Assn.free (hp + 4 + σ * 2 ^ n * 16) r by
-    rw [htab, show 4 + σ * 2 ^ n * 16 + r = 4 + (σ * 2 ^ n * 16 + r) by omega,
+    rw [htab, show 4 + σ * 2 ^ n * 16 + r = 4 + (σ * 2 ^ n * 16 + r) by wr_omega,
       free_split_add, free_split_add, ← mul_assoc])
   sep_apply (free_le_block hp 4)
   sep_apply (free_le_block (hp + 4) (σ * 2 ^ n * 16))

@@ -57,9 +57,9 @@ lemma assn_encParts_three_split (outP : ℕ) (pA pB pC : List (List ℕ)) :
       Assn.list (outP + 1) (partStarts hdrLen all) := by
     rw [← cons_partEnds, hpe, Assn.list_cons, Assn.list_append, Assn.list_append,
       List.length_append, partEnds_length, partEnds_length]
-    have ha1 : outP + 1 + 1 = outP + 2 := by omega
-    have ha2 : outP + 1 + 1 + pA.length = outP + 2 + pA.length := by omega
-    have ha3 : outP + 1 + 1 + (pA.length + pB.length) = outP + 2 + pA.length + pB.length := by omega
+    have ha1 : outP + 1 + 1 = outP + 2 := by wr_omega
+    have ha2 : outP + 1 + 1 + pA.length = outP + 2 + pA.length := by wr_omega
+    have ha3 : outP + 1 + 1 + (pA.length + pB.length) = outP + 2 + pA.length + pB.length := by wr_omega
     rw [ha1, ha2, ha3]; simp only [mul_assoc]
   have hbody : Assn.list (outP + hdrLen) pA.flatten *
       Assn.list (outP + curA) pB.flatten *
@@ -69,9 +69,9 @@ lemma assn_encParts_three_split (outP : ℕ) (pA pB pC : List (List ℕ)) :
       simp [all, List.flatten_append]
     rw [hfl, Assn.list_append, Assn.list_append]
     refine congrArg₂ (· * ·) (congrArg₂ (· * ·)
-      (congrArg (Assn.list · _) (by dsimp [hdrLen]; omega))
-      (congrArg (Assn.list · _) (by dsimp [curA, hdrLen]; omega)))
-      (congrArg (Assn.list · _) (by dsimp [curB, curA, hdrLen]; simp [List.length_append]; omega))
+      (congrArg (Assn.list · _) (by dsimp [hdrLen]; wr_omega))
+      (congrArg (Assn.list · _) (by dsimp [curA, hdrLen]; wr_omega)))
+      (congrArg (Assn.list · _) (by dsimp [curB, curA, hdrLen]; simp [List.length_append]; wr_omega))
   rw [← assn_encParts_assemble outP all, ← hhdr, ← hbody]
   simp only [mul_assoc]
 
@@ -299,7 +299,7 @@ end
 
 public lemma l107_free_split_sub (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  have hb : b = a + (b - a) := by omega
+  have hb : b = a + (b - a) := by wr_omega
   conv_lhs => rw [hb]
   exact Assn.free_add' p a (b - a)
 
@@ -347,28 +347,28 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   let p3 := mapW ++ [outerF, 1 + nSurv] ++ ctrCell.encode ++ survOut ++ [0]
   have hp1_len : p1.length = 2 + 2 * eList.length := by
     have hfm : ∀ ls : List (ℕ × ℕ), (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
-      intro ls; induction ls with | nil => simp | cons a tl ih => simp [ih]; omega
-    simp only [p1, encPairs, List.length_cons, hfm, edgesOut, List.length_map]; omega
+      intro ls; induction ls with | nil => simp | cons a tl ih => simp [ih]; wr_omega
+    simp only [p1, encPairs, List.length_cons, hfm, edgesOut, List.length_map]; wr_omega
   have hp2_len : p2.length = top.length := by cases rev <;> simp [p2]
   have hmap_len : mapW.length = 4 * Fc + 1 := by
-    simp [mapW, Fc, ht1L, ht2L, hlbL]; omega
+    simp [mapW, Fc, ht1L, ht2L, hlbL]; wr_omega
   have hctr_len : ctrCell.encode.length = 4 + ctrPorts.length + vCtr.length + eCtr.length := by
-    simp [ctrCell, Cell.encode, encList]; omega
+    simp [ctrCell, Cell.encode, encList]; wr_omega
   have hp3_len : p3.length =
       (4 * Fc + 1) + 2 + (1 + ctrPorts.length) + (1 + vCtr.length) + (1 + eCtr.length) + 1 +
       survOut.length + 1 := by
-    simp [p3, hmap_len, hctr_len]; omega
+    simp [p3, hmap_len, hctr_len]; wr_omega
   have hfl_len : (l107CylP0To3Parts ⟨nParts, q, nG, nCells, cells, sphParts, gEdges, vLen, eList,
       rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2, rcLab,
       outerF, ctrF, bodyCap⟩).flatten.length = 3 + p1.length + p2.length + p3.length := by
     simp [l107CylP0To3Parts, p1, p2, p3, edgesOut, ctrCell, mapW, survOut, Fc, nSurv]
-    omega
-  have hfl_le : 3 + p1.length + p2.length + p3.length ≤ bodyCap := by omega
+    wr_omega
+  have hfl_le : 3 + p1.length + p2.length + p3.length ≤ bodyCap := by wr_omega
   -- Split outP[0..5] and bodyCap
   sep_apply (l107_free6_pts outP)
   sep_step; sep_step; sep_step; sep_step
   -- Part 0 (3 words)
-  sep_apply (l107_free_split_sub (outP + hdrLen) 3 bodyCap (by omega))
+  sep_apply (l107_free_split_sub (outP + hdrLen) 3 bodyCap (by wr_omega))
   have hf3 : Assn.free (outP + hdrLen) 3 =
       (outP + hdrLen ↦ 0) * (outP + hdrLen + 1 ↦ 0) * (outP + hdrLen + 2 ↦ 0) := by
     simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
@@ -380,9 +380,9 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + hdrLen + 3) (bodyCap - 3) =
       Assn.free (outP + c1) (2 + 2 * eList.length) *
       Assn.free (outP + (c1 + 2 + 2 * eList.length)) (bodyCap - 3 - (2 + 2 * eList.length)) by
-    rw [show outP + hdrLen + 3 = outP + c1 by dsimp [c1]; omega,
-      l107_free_split_sub (outP + c1) (2 + 2 * eList.length) (bodyCap - 3) (by omega)]
-    congr 1; congr 1; omega)
+    rw [show outP + hdrLen + 3 = outP + c1 by dsimp [c1]; wr_omega,
+      l107_free_split_sub (outP + c1) (2 + 2 * eList.length) (bodyCap - 3) (by wr_omega)]
+    congr 1; congr 1; wr_omega)
   sep_step from (⟨gEdges, eList, vLen, vInv⟩ : L107EmitGraphInput)
   sep_step; (try subst cur); sep_step
   -- Part 2 (top.length words)
@@ -390,8 +390,8 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c2) (bodyCap - 3 - (2 + 2 * eList.length)) =
       Assn.free (outP + c2) top.length *
       Assn.free (outP + (c2 + top.length)) (bodyCap - 3 - (2 + 2 * eList.length) - top.length) by
-    rw [l107_free_split_sub (outP + c2) top.length _ (by omega)]
-    congr 1; congr 1; omega)
+    rw [l107_free_split_sub (outP + c2) top.length _ (by wr_omega)]
+    congr 1; congr 1; wr_omega)
   sep_step from (rev, top, vInv)
   sep_step; (try subst cur); sep_step
   -- Part 3: map (4*Fc+1) + [outerF, 1+nSurv] (2) + ctrCell + survOut + [0]
@@ -400,8 +400,8 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c3) rem3 =
       Assn.free (outP + c3) (4 * Fc + 1) *
       Assn.free (outP + (c3 + 1 + 4 * Fc)) (rem3 - (4 * Fc + 1)) by
-    rw [l107_free_split_sub (outP + c3) (4 * Fc + 1) rem3 (by omega)]
-    congr 1; congr 1; omega)
+    rw [l107_free_split_sub (outP + c3) (4 * Fc + 1) rem3 (by wr_omega)]
+    congr 1; congr 1; wr_omega)
   sep_step from (⟨rcT0, rcT1, rcT2, rcLab⟩ : L107EmitNodeMapInput)
   sep_step; (try subst cur)
   let c3a := c3 + 1 + 4 * Fc
@@ -409,11 +409,11 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c3a) rem3a =
       (outP + c3a ↦ 0) * (outP + c3a + 1 ↦ 0) *
       Assn.free (outP + (c3a + 2)) (rem3a - 2) by
-    rw [l107_free_split_sub (outP + c3a) 2 rem3a (by omega)]
+    rw [l107_free_split_sub (outP + c3a) 2 rem3a (by wr_omega)]
     simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil,
       mul_one]
     exact congrArg (((outP + c3a ↦ 0) * (outP + c3a + 1 ↦ 0)) * ·)
-      (congrArg (Assn.list · _) (by omega)))
+      (congrArg (Assn.list · _) (by wr_omega)))
   sep_step; sep_step; sep_step; (try subst cur)
   -- ctrPorts
   let c3b := c3a + 2
@@ -421,10 +421,10 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c3b) rem3b =
       (outP + c3b ↦ 0) * Assn.free (outP + c3b + 1) ctrPorts.length *
       Assn.free (outP + (c3b + 1 + ctrPorts.length)) (rem3b - (1 + ctrPorts.length)) by
-    rw [l107_free_split_sub (outP + c3b) (1 + ctrPorts.length) rem3b (by omega),
+    rw [l107_free_split_sub (outP + c3b) (1 + ctrPorts.length) rem3b (by wr_omega),
       Assn.free_add' (outP + c3b) 1 ctrPorts.length]
     simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; omega)
+    congr 1; congr 1; congr 1; wr_omega)
   sep_step
   sep_step from (ctrPorts, vInv)
   sep_step; (try subst cur)
@@ -434,10 +434,10 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c3c) rem3c =
       (outP + c3c ↦ 0) * Assn.free (outP + c3c + 1) vCtr.length *
       Assn.free (outP + (c3c + 1 + vCtr.length)) (rem3c - (1 + vCtr.length)) by
-    rw [l107_free_split_sub (outP + c3c) (1 + vCtr.length) rem3c (by omega),
+    rw [l107_free_split_sub (outP + c3c) (1 + vCtr.length) rem3c (by wr_omega),
       Assn.free_add' (outP + c3c) 1 vCtr.length]
     simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; omega)
+    congr 1; congr 1; congr 1; wr_omega)
   sep_step
   sep_step from (vCtr, vInv)
   sep_step; (try subst cur)
@@ -447,10 +447,10 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free (outP + c3d) rem3d =
       (outP + c3d ↦ 0) * Assn.free (outP + c3d + 1) eCtr.length *
       Assn.free (outP + (c3d + 1 + eCtr.length)) (rem3d - (1 + eCtr.length)) by
-    rw [l107_free_split_sub (outP + c3d) (1 + eCtr.length) rem3d (by omega),
+    rw [l107_free_split_sub (outP + c3d) (1 + eCtr.length) rem3d (by wr_omega),
       Assn.free_add' (outP + c3d) 1 eCtr.length]
     simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
-    congr 1; congr 1; congr 1; omega)
+    congr 1; congr 1; congr 1; wr_omega)
   sep_step
   sep_step from (eCtr, eInv)
   sep_step; (try subst cur)
@@ -459,9 +459,9 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   let rem3e := rem3d - (1 + eCtr.length)
   sep_apply (show Assn.free (outP + c3e) rem3e =
       (outP + c3e ↦ 0) * Assn.free (outP + (c3e + 1)) (rem3e - 1) by
-    rw [l107_free_split_sub (outP + c3e) 1 rem3e (by omega)]
+    rw [l107_free_split_sub (outP + c3e) 1 rem3e (by wr_omega)]
     simp only [Assn.free, List.replicate_one, Assn.list_singleton]
-    exact congrArg ((outP + c3e ↦ 0) * ·) (congrArg (Assn.list · _) (by omega)))
+    exact congrArg ((outP + c3e ↦ 0) * ·) (congrArg (Assn.list · _) (by wr_omega)))
   sep_step; sep_step; (try subst cur)
   -- surviving cells + trailing [0]
   let c3f := c3e + 1
@@ -470,12 +470,12 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
       Assn.free (outP + c3f) survOut.length *
       (outP + (c3f + survOut.length) ↦ 0) *
       Assn.free (outP + (c3f + survOut.length + 1)) (rem3f - survOut.length - 1) by
-    rw [l107_free_split_sub (outP + c3f) (survOut.length + 1) rem3f (by omega),
+    rw [l107_free_split_sub (outP + c3f) (survOut.length + 1) rem3f (by wr_omega),
       Assn.free_add' (outP + c3f) survOut.length 1]
     simp only [Assn.free, List.replicate_one, Assn.list_singleton, mul_assoc]
     congr 1; congr 1
-    · congr 1; omega
-    · congr 1; omega)
+    · congr 1; wr_omega
+    · congr 1; wr_omega)
   sep_step from (⟨sphParts, nCells, cells, survKs, otn, vInv, eInv, survOut.length⟩ :
     L107EmitSurvCellsInput)
   (try subst sLen)
@@ -484,7 +484,7 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
   have hcur_lt : outP + (nParts + 2 + 3 + 2 + 2 * eList.length + top.length + 1 + 4 * rcT0.length +
       2 + 1 + ctrPorts.length + 1 + vCtr.length + 1 + eCtr.length + 1) +
       (l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv).length + 1 < 2 ^ w := by
-    change outP + c3f + survOut.length + 1 < 2 ^ w; omega
+    change outP + c3f + survOut.length + 1 < 2 ^ w; wr_omega
   sep_step; (try subst cur); sep_step; sep_step; (try subst cur); sep_step
   -- Assemble header partEnds and body flatten
   have hpe_eq : (outP + 2 ↦ c1) * (outP + 3 ↦ c2) * (outP + 4 ↦ c3) *
@@ -493,10 +493,10 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
     simp only [partEnds, partStarts, List.tail_cons, Assn.list_cons, Assn.list_nil, mul_one,
       ← mul_assoc, show p0.length = 3 from rfl, hp1_len, hp2_len, hp3_len]
     refine congrArg₂ (· * ·) (congrArg₂ (· * ·) (congrArg₂ (· * ·)
-      (congrArg (outP + 2 ↦ ·) (by omega))
-      (congrArg₂ (· ↦ ·) (by omega) (by omega)))
-      (congrArg₂ (· ↦ ·) (by omega) (by omega)))
-      (congrArg₂ (· ↦ ·) (by omega) (by omega))
+      (congrArg (outP + 2 ↦ ·) (by wr_omega))
+      (congrArg₂ (· ↦ ·) (by wr_omega) (by wr_omega)))
+      (congrArg₂ (· ↦ ·) (by wr_omega) (by wr_omega)))
+      (congrArg₂ (· ↦ ·) (by wr_omega) (by wr_omega))
   have hbody_eq :
       (outP + hdrLen ↦ q) * (outP + hdrLen + 1 ↦ nG) * (outP + hdrLen + 2 ↦ 1 + nSurv) *
       Assn.list (outP + c1) p1 * Assn.list (outP + c2) p2 *
@@ -519,21 +519,21 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
       List.length_append, List.length_cons, List.length_nil, List.length_map,
       hp1_len, hp2_len, hmap_len]
     refine congrArg₂ (· * ·) rfl (congrArg₂ (· * ·) rfl
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by omega))
-      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by omega))
-        (congrArg (· ↦ _) (by omega)))))))))))))))))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (· ↦ _) (by wr_omega))
+      (congrArg₂ (· * ·) (congrArg (Assn.list · _) (by wr_omega))
+        (congrArg (· ↦ _) (by wr_omega)))))))))))))))))
   have hrem_eq : Assn.free (outP + (c3f + survOut.length + 1)) (rem3f - survOut.length - 1) =
       Assn.free (outP + hdrLen + (l107CylP0To3Parts ⟨nParts, q, nG, nCells, cells, sphParts, gEdges,
           vLen, eList, rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2,
@@ -541,15 +541,15 @@ public theorem l107EmitCylP0To3_meets {w : ℕ} {p : Program}
         (bodyCap - (l107CylP0To3Parts ⟨nParts, q, nG, nCells, cells, sphParts, gEdges,
           vLen, eList, rev, top, ctrPorts, vCtr, eCtr, vInv, eInv, survKs, otn, rcT0, rcT1, rcT2,
           rcLab, outerF, ctrF, bodyCap⟩).flatten.length) := by
-    rw [hfl_len]; congr 1 <;> omega
+    rw [hfl_len]; congr 1 <;> wr_omega
   sep_apply hpe_eq
   sep_apply hbody_eq
   sep_apply hrem_eq
   sep_step
   have hL : [p0, p1, p2, p3].flatten.length = 3 + p1.length + p2.length + p3.length := by
-    simp [p0]; omega
+    simp [p0]; wr_omega
   change c3f + survOut.length + 1 = hdrLen + [p0, p1, p2, p3].flatten.length
-  omega
+  wr_omega
 
 
 end MinorDecomp

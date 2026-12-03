@@ -89,26 +89,26 @@ theorem lpRunSpheresHost_parts {w : ℕ} (z : LpRunSphStIn) (ptCrop : LpRunCropP
     rw [hn0, hS0] at h
     exact h
   have hmC : 2 * z.host.sh.sph0.topList.length + 4 + (2 * z.host.sh.sph1.topList.length + 4) ≤
-      z.S := le_trans (by omega) hokh.hmC
-  have hgn : z.I.S.graph.n ≤ (3 * z.I.n + 2) * z.I.S.graph.n := Nat.le_mul_of_pos_left _ (by omega)
+      z.S := le_trans (by wr_omega) hokh.hmC
+  have hgn : z.I.S.graph.n ≤ (3 * z.I.n + 2) * z.I.S.graph.n := Nat.le_mul_of_pos_left _ (by wr_omega)
   have h31 : 31 * z.S + z.I.S.graph.n ≤ lpRunSphSpace z.S z.I.n z.I.S.graph.n z.I.S.graph.m := by
     unfold lpRunSphSpace
-    omega
+    wr_omega
   have hcap : lpRunSpheresCapOf z.I z.st = z.S := hzS.symm
   obtain ⟨hc1, hc2, hc3, hc4⟩ := hends
-  have hfits := lpRunSpheresPtrsOf_fits (w := w) z hp b0 b1 bh q hok0 hok1 hokh (by omega)
-    (by omega) (by omega) (by omega) (by omega)
+  have hfits := lpRunSpheresPtrsOf_fits (w := w) z hp b0 b1 bh q hok0 hok1 hokh (by wr_omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
   obtain ⟨hR, hF, hY, hL⟩ := hst
   have hs0 : (z.sph 0).cStart = z.rc2.xR := by rw [LpRunSphStIn.sph, ite_eq_left rfl]
   have he0 : (z.sph 0).cEnd = z.rc2.yR := by rw [LpRunSphStIn.sph, ite_eq_left rfl]
   have hs1 : (z.sph 1).cStart = z.rc2.y1 := by rw [LpRunSphStIn.sph, ite_eq_right one_ne_zero]
   have he1 : (z.sph 1).cEnd = z.rc2.x1 := by rw [LpRunSphStIn.sph, ite_eq_right one_ne_zero]
   rw [hs0, he0, hs1, he1]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, ?_, ?_, hfits⟩
-  · exact ⟨by omega, by omega, hSE0, hSE1, hSO0, hSO1, by omega, hfC, hR, hF, hY, hpI, by omega⟩
-  · exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, ⟨hR, hF, hY, hL⟩, hpI, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, ?_, ?_, hfits⟩
+  · exact ⟨by wr_omega, by wr_omega, hSE0, hSE1, hSO0, hSO1, by wr_omega, hfC, hR, hF, hY, hpI, by wr_omega⟩
+  · exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, ⟨hR, hF, hY, hL⟩, hpI, by wr_omega, by wr_omega⟩
 
 /-- The time of stage (e) as the times of its parts. -/
 theorem lpRunSpheresHostCost_eq (z : LpRunSphStIn) (hzS : z.S = lpRunSpheresCapOf z.I z.st) :
@@ -193,7 +193,7 @@ public theorem lpRunSpheresHost_meets {w : ℕ} {p : Program}
     exact h
   have h31 : 31 * z.S ≤ lpRunSphSpace z.S z.I.n z.I.S.graph.n z.I.S.graph.m := by
     rw [hszE]
-    omega
+    wr_omega
   sep_step from (z, ptRect, ptRef, ptCyc)
   clear hca
   subst hS
@@ -226,7 +226,7 @@ public theorem lpRunSpheresHost_meets {w : ℕ} {p : Program}
   sep_step
   have hret : r = hp + lpRunSpheresSpace z.I z.st := by
     rw [hr, lpRunSpheresSpace_eq z hzS]
-    omega
+    wr_omega
   clear hr
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of hp
     (Assn.le_iSup_of (lpRunSpheresPtrsOf z hp (hp + 67)

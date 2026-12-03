@@ -41,14 +41,14 @@ theorem flatPathKids_later {kids verts : List ℕ} (hnd : verts.Nodup)
   induction j with
   | zero => rfl
   | succ j ih =>
-    have hj : j < verts.length := by omega
+    have hj : j < verts.length := by wr_omega
     have hne : verts.getD i 0 ≠ verts.getD j 0 := by
       rw [List.getD_eq_getElem verts 0 hi, List.getD_eq_getElem verts 0 hj]
       intro heq
       have := hnd.getElem_inj_iff.mp heq
-      omega
+      wr_omega
     rw [flatPathKids, getD_set_other _ hne]
-    exact ih (by omega)
+    exact ih (by wr_omega)
 
 /-- Before each extension edge, its parent still satisfies the initial counter
 bound. In particular a bound of two permits the verified single-edge update. -/

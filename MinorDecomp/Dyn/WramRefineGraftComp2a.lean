@@ -35,11 +35,11 @@ section ZeroPadLemmas
 lemma refGraftInsertUniqueModel_drop (row : List ℕ) (len val : ℕ) (hlen : len < row.length) :
     (refGraftInsertUniqueModel row len val).drop (len + 1) = row.drop (len + 1) := by
   unfold refGraftInsertUniqueModel
-  set pos := refGraftInsertUniquePos row len val
+  wr_set pos := refGraftInsertUniquePos row len val
   have hpos : pos ≤ len := refGraftInsertUniquePos_le row len val
   have hlen1 : (row.take pos ++ [val] ++ (row.drop pos).take (len - pos)).length = len + 1 := by
-    simp only [List.length_append, List.length_take, List.length_drop, List.length_singleton]; omega
-  rw [List.drop_append_of_le_length (by omega), List.drop_eq_nil_of_le (by omega), List.nil_append]
+    simp only [List.length_append, List.length_take, List.length_drop, List.length_singleton]; wr_omega
+  rw [List.drop_append_of_le_length (by wr_omega), List.drop_eq_nil_of_le (by wr_omega), List.nil_append]
 
 lemma refGraftInsertSortedModel_zeroPad (len val B : ℕ) (row : List ℕ)
     (hB : row.length = B) (_hlen : len ≤ B)
@@ -51,7 +51,7 @@ lemma refGraftInsertSortedModel_zeroPad (len val B : ℕ) (row : List ℕ)
   by_cases hm : val ∈ row.take len
   · rw [ite_eq_left_iff.mpr fun h => absurd hm h]; exact hpad
   · rw [ite_eq_right_iff.mpr fun h => absurd h hm]
-    have hlt : len < row.length := by have := hcap.resolve_left hm; omega
+    have hlt : len < row.length := by have := hcap.resolve_left hm; wr_omega
     dsimp only
     rw [refGraftInsertUniqueModel_drop row len val hlt]
     have h1 : row.drop (len + 1) = (row.drop len).drop 1 := by rw [List.drop_drop, Nat.add_comm]
@@ -129,17 +129,17 @@ lemma refGraftCollectCNBagModel_props (t numComps maxNodes : ℕ)
   induction k with
   | zero => exact ⟨le_rfl, le_rfl, hhL, hcL, hlL, hnL, hxL, hsum⟩
   | succ k ih =>
-    rcases ih (by omega) with ⟨hlo, hhi, h1, h2, h3, h4, h5, hsum'⟩
+    rcases ih (by wr_omega) with ⟨hlo, hhi, h1, h2, h3, h4, h5, hsum'⟩
     simp only [refGraftCollectCNBagModel]
-    set r := refGraftCollectCNBagModel t bagRow inX mapV compId k st
-    set v := bagRow.getD k 0
+    wr_set r := refGraftCollectCNBagModel t bagRow inX mapV compId k st
+    wr_set v := bagRow.getD k 0
     by_cases hv0 : inX.getD v 0 = 0
     · rw [ite_eq_left_iff.mpr fun h => absurd hv0 h]
-      set cid := compId.getD (mapV.getD v 0 - 1) 0
-      have hcid : cid < numComps := hvOk k (by omega) hv0
+      wr_set cid := compId.getD (mapV.getD v 0 - 1) 0
+      have hcid : cid < numComps := hvOk k (by wr_omega) hv0
       by_cases hne : r.2.2.2.1.getD cid 0 ≠ t
       · rw [ite_eq_left_iff.mpr fun h => absurd hne h]
-        refine ⟨by omega, by omega, by rw [List.length_set, h1], by rw [List.length_set, h2],
+        refine ⟨by wr_omega, by wr_omega, by rw [List.length_set, h1], by rw [List.length_set, h2],
           by rw [List.length_set, h3], by rw [List.length_set, h4], by rw [List.length_set, h5], ?_⟩
         dsimp only
         have hmem : cid ∈ Finset.range numComps := Finset.mem_range.mpr hcid
@@ -153,12 +153,12 @@ lemma refGraftCollectCNBagModel_props (t numComps maxNodes : ℕ)
           have hxc : x ≠ cid := (Finset.mem_erase.mp hx).1
           have hxN : x < numComps := Finset.mem_range.mp (Finset.mem_erase.mp hx).2
           rw [List.getD_eq_getElem _ _ (by rw [List.length_set, h2]; exact hxN),
-            List.getElem_set_ne (Ne.symm hxc), ← List.getD_eq_getElem _ _ (by omega)]
-        rw [hself, hother]; omega
+            List.getElem_set_ne (Ne.symm hxc), ← List.getD_eq_getElem _ _ (by wr_omega)]
+        rw [hself, hother]; wr_omega
       · rw [ite_eq_right_iff.mpr fun h => absurd h hne]
-        exact ⟨hlo, by omega, h1, h2, h3, h4, h5, hsum'⟩
+        exact ⟨hlo, by wr_omega, h1, h2, h3, h4, h5, hsum'⟩
     · rw [ite_eq_right_iff.mpr fun h => absurd h hv0]
-      exact ⟨hlo, by omega, h1, h2, h3, h4, h5, hsum'⟩
+      exact ⟨hlo, by wr_omega, h1, h2, h3, h4, h5, hsum'⟩
 
 wram_def refGraftCollectCompNodesBag
     (t, bLen, nCN, pBagRow, pInX, pMapV, pCompId, pCompHead, pCompCount, pLastNode, pCnNode, pCnNext) {
@@ -256,15 +256,15 @@ theorem refGraftCollectCompNodesBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hpC_end : 0 < d.compId.length → pCompId + d.compId.length ≤ 2 ^ ws := fun h =>
     hwords_4 (List.ne_nil_of_length_pos h)
   have hpH_end : 0 < d.numComps → pCompHead + d.numComps ≤ 2 ^ ws := fun h => by
-    have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpCnt_end : 0 < d.numComps → pCompCount + d.numComps ≤ 2 ^ ws := fun h => by
-    have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLN_end : 0 < d.numComps → pLastNode + d.numComps ≤ 2 ^ ws := fun h => by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpNode_end : 0 < d.maxNodes → pCnNode + d.maxNodes ≤ 2 ^ ws := fun h => by
-    have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpNext_end : 0 < d.maxNodes → pCnNext + d.maxNodes ≤ 2 ^ ws := fun h => by
-    have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- j := 0
   sep_step -- cnt := nCN
   sep_while (fun st : ℕ × RefGraftCNState × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -283,19 +283,19 @@ theorem refGraftCollectCompNodesBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨j, stCur, v0, xv0, uid0, cid0, ln0, oh0, oc0⟩
   · rw [RefGraftCollectCNBagInv_def] at hinv
     rcases hinv with ⟨hj_le, hst_eq⟩
-    have hj_lt : j < d.bLen := by omega
+    have hj_lt : j < d.bLen := by wr_omega
     have hprops := refGraftCollectCNBagModel_props d.t d.numComps d.maxNodes d.bagRow d.inX
-      d.mapV d.compId d.bLen hvOk' d.st0 hhL hcL hlL hnL hxL hcap hsum j (by omega)
+      d.mapV d.compId d.bLen hvOk' d.st0 hhL hcL hlL hnL hxL hcap hsum j (by wr_omega)
     rcases hprops with ⟨hlo, hhi, hhL', hcL', hlL', hnL', hxL', hsum'⟩
     rw [← hst_eq] at hlo hhi hhL' hcL' hlL' hnL' hxL' hsum'
-    set vVal := d.bagRow[j]'(by omega)
-    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set vVal := d.bagRow[j]'(by wr_omega)
+    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
     obtain ⟨hv_lt, hv_rest⟩ := hvOk j hj_lt
     rw [hv_get] at hv_lt hv_rest
-    set xvVal := d.inX[vVal]'hv_lt
+    wr_set xvVal := d.inX[vVal]'hv_lt
     have hxv_get : d.inX.getD vVal 0 = xvVal := List.getD_eq_getElem _ _ hv_lt
-    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by omega); omega
-    have hpX_v : pInX + vVal < 2 ^ ws := by have := hpX_end (by omega); omega
+    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
+    have hpX_v : pInX + vVal < 2 ^ ws := by have := hpX_end (by wr_omega); wr_omega
     sep_step -- v := mem[pBagRow + j]
     have hv1 : v = vVal := hv; subst hv1
     sep_step -- xv := mem[pInX + v]
@@ -303,17 +303,17 @@ theorem refGraftCollectCompNodesBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- if xv == 0
     · have hxv0 : d.inX.getD vVal 0 = 0 := by rw [hxv_get]; exact hcond_1
       obtain ⟨hmv_pos, hmv_lt, hcid_lt⟩ := hv_rest hxv0
-      set mvVal := d.mapV[vVal]'(by omega)
-      have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by omega)
+      wr_set mvVal := d.mapV[vVal]'(by wr_omega)
+      have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by wr_omega)
       rw [hmv_get] at hmv_pos hmv_lt hcid_lt
-      set cidVal := d.compId[mvVal - 1]'hmv_lt
+      wr_set cidVal := d.compId[mvVal - 1]'hmv_lt
       have hcid_get : d.compId.getD (mvVal - 1) 0 = cidVal := List.getD_eq_getElem _ _ hmv_lt
       rw [hcid_get] at hcid_lt
-      set lnVal := stCur.2.2.2.1[cidVal]'(by omega)
-      have hln_get : stCur.2.2.2.1.getD cidVal 0 = lnVal := List.getD_eq_getElem _ _ (by omega)
-      have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by omega); omega
-      have hpC_u : pCompId + (mvVal - 1) < 2 ^ ws := by have := hpC_end (by omega); omega
-      have hpLN_c : pLastNode + cidVal < 2 ^ ws := by have := hpLN_end (by omega); omega
+      wr_set lnVal := stCur.2.2.2.1[cidVal]'(by wr_omega)
+      have hln_get : stCur.2.2.2.1.getD cidVal 0 = lnVal := List.getD_eq_getElem _ _ (by wr_omega)
+      have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
+      have hpC_u : pCompId + (mvVal - 1) < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
+      have hpLN_c : pLastNode + cidVal < 2 ^ ws := by have := hpLN_end (by wr_omega); wr_omega
       sep_step -- seq_assoc
       sep_step -- uid := mem[pMapV + v] - 1
       have huid1 : uid = mvVal - 1 := huid; subst huid1
@@ -329,20 +329,20 @@ theorem refGraftCollectCompNodesBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
           rw [RefGraftCollectCNBagInv_def]; dsimp only [refGraftCollectCNBagModel]
           rw [← hst_eq, hv_get, hxv_get, ite_eq_left_iff.mpr fun h => absurd hcond_1 h,
             hmv_get, hcid_get, hln_get, ite_eq_right_iff.mpr fun h => absurd hcond_2 h]
-          exact ⟨by omega, rfl⟩
+          exact ⟨by wr_omega, rfl⟩
         sep_step -- j := j + 1
-      · set ohVal := stCur.2.1[cidVal]'(by omega)
-        set ocVal := stCur.2.2.1[cidVal]'(by omega)
-        have hoh_get : stCur.2.1.getD cidVal 0 = ohVal := List.getD_eq_getElem _ _ (by omega)
-        have hoc_get : stCur.2.2.1.getD cidVal 0 = ocVal := List.getD_eq_getElem _ _ (by omega)
+      · wr_set ohVal := stCur.2.1[cidVal]'(by wr_omega)
+        wr_set ocVal := stCur.2.2.1[cidVal]'(by wr_omega)
+        have hoh_get : stCur.2.1.getD cidVal 0 = ohVal := List.getD_eq_getElem _ _ (by wr_omega)
+        have hoc_get : stCur.2.2.1.getD cidVal 0 = ocVal := List.getD_eq_getElem _ _ (by wr_omega)
         have hoc_le : ocVal ≤ stCur.1 := by
           rw [← hsum', ← hoc_get]
           exact Finset.single_le_sum (f := fun c => stCur.2.2.1.getD c 0)
             (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr hcid_lt)
-        have hpH_c : pCompHead + cidVal < 2 ^ ws := by have := hpH_end (by omega); omega
-        have hpCnt_c : pCompCount + cidVal < 2 ^ ws := by have := hpCnt_end (by omega); omega
-        have hpNode_e : pCnNode + stCur.1 < 2 ^ ws := by have := hpNode_end (by omega); omega
-        have hpNext_e : pCnNext + stCur.1 < 2 ^ ws := by have := hpNext_end (by omega); omega
+        have hpH_c : pCompHead + cidVal < 2 ^ ws := by have := hpH_end (by wr_omega); wr_omega
+        have hpCnt_c : pCompCount + cidVal < 2 ^ ws := by have := hpCnt_end (by wr_omega); wr_omega
+        have hpNode_e : pCnNode + stCur.1 < 2 ^ ws := by have := hpNode_end (by wr_omega); wr_omega
+        have hpNext_e : pCnNext + stCur.1 < 2 ^ ws := by have := hpNext_end (by wr_omega); wr_omega
         sep_step -- seq_assoc
         sep_step -- mem[pLastNode + cid] := t
         sep_step -- seq_assoc
@@ -367,17 +367,17 @@ theorem refGraftCollectCompNodesBag_meets {ws : ℕ} {prog : Program} {f : ℕ}
           rw [RefGraftCollectCNBagInv_def]; dsimp only [refGraftCollectCNBagModel]
           rw [← hst_eq, hv_get, hxv_get, ite_eq_left_iff.mpr fun h => absurd hcond_1 h,
             hmv_get, hcid_get, hln_get, ite_eq_left_iff.mpr fun h => absurd hcond_2 h, hoh_get, hoc_get]
-          exact ⟨by omega, rfl⟩
+          exact ⟨by wr_omega, rfl⟩
         sep_step -- j := j + 1
     · sep_step -- skip
       have hinv' : RefGraftCollectCNBagInv d (j + 1) stCur := by
         rw [RefGraftCollectCNBagInv_def]; dsimp only [refGraftCollectCNBagModel]
         rw [← hst_eq, hv_get, hxv_get, ite_eq_right_iff.mpr fun h => absurd h hcond_1]
-        exact ⟨by omega, rfl⟩
+        exact ⟨by wr_omega, rfl⟩
       sep_step -- j := j + 1
   · rw [RefGraftCollectCNBagInv_def] at hinv
     rcases hinv with ⟨hj_le, hst_eq⟩
-    have hj_eq : j = d.bLen := by omega
+    have hj_eq : j = d.bLen := by wr_omega
     subst hj_eq; subst hst_eq
     sep_step -- return cnt
   · rw [RefGraftCollectCNBagInv_def]; exact ⟨Nat.zero_le _, rfl⟩
@@ -407,24 +407,24 @@ lemma refGraftCollectCNLoop_props (nExp numComps B maxNodes : ℕ)
   induction k with
   | zero =>
     dsimp only [refGraftCollectCNLoop]
-    exact ⟨by omega, hhL, hcL, hlL, hnL, hxL, by rw [hst0_zero]; exact hsum0⟩
+    exact ⟨by wr_omega, hhL, hcL, hlL, hnL, hxL, by rw [hst0_zero]; exact hsum0⟩
   | succ k ih =>
-    rcases ih (by omega) with ⟨hcnt_le, h1, h2, h3, h4, h5, hsum'⟩
+    rcases ih (by wr_omega) with ⟨hcnt_le, h1, h2, h3, h4, h5, hsum'⟩
     simp only [refGraftCollectCNLoop]
-    set r := refGraftCollectCNLoop B expOrd bagLen bagFlat inX mapV compId k st0
-    set t := expOrd.getD k 0
-    set bLen := bagLen.getD t 0
-    obtain ⟨hbLen_le, hvOk⟩ := hexpOk k (by omega)
+    wr_set r := refGraftCollectCNLoop B expOrd bagLen bagFlat inX mapV compId k st0
+    wr_set t := expOrd.getD k 0
+    wr_set bLen := bagLen.getD t 0
+    obtain ⟨hbLen_le, hvOk⟩ := hexpOk k (by wr_omega)
     change bLen ≤ B at hbLen_le
     have hcap_k : r.1 + bLen ≤ maxNodes := by
       have : (k + 1) * B ≤ nExp * B := Nat.mul_le_mul_right B hk
       have : k * B + B = (k + 1) * B := by ring
-      omega
+      wr_omega
     have hbag := refGraftCollectCNBagModel_props t numComps maxNodes (flatRow bagFlat B t)
       inX mapV compId bLen hvOk r h1 h2 h3 h4 h5 hcap_k hsum' bLen le_rfl
     rcases hbag with ⟨_, hhi, hb1, hb2, hb3, hb4, hb5, hbsum⟩
     have hmul : k * B + B = (k + 1) * B := by ring
-    exact ⟨by omega, hb1, hb2, hb3, hb4, hb5, hbsum⟩
+    exact ⟨by wr_omega, hb1, hb2, hb3, hb4, hb5, hbsum⟩
 
 wram_def refGraftCollectCNPass (bagP : ℕ)
     (nExp, B, pExpOrd, pBagLen, pBag, pInX, pMapV, pCompId, pCompHead, pCompCount, pLastNode, pCnNode, pCnNext) {
@@ -525,9 +525,9 @@ theorem refGraftCollectCNPass_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
   have hpE_end : 0 < d.expOrd.length → pExpOrd + d.expOrd.length ≤ 2 ^ ws := fun h =>
     hwords (List.ne_nil_of_length_pos h)
   have hpBL_end : 0 < d.cap → pBagLen + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBF_end : 0 < d.cap * d.B → pBag + d.cap * d.B ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- i := 0
   sep_step -- nCN := 0
   sep_while (fun st : ℕ × RefGraftCNState × ℕ × ℕ × ℕ =>
@@ -546,38 +546,38 @@ theorem refGraftCollectCNPass_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
     with ⟨i, stCur, t0, bl0, toff0⟩
   · rw [RefGraftCollectCNPassInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_lt : i < d.nExp := by omega
+    have hi_lt : i < d.nExp := by wr_omega
     have hprops := refGraftCollectCNLoop_props d.nExp d.numComps d.B d.maxNodes
       d.expOrd d.bagLen d.bagFlat d.inX d.mapV d.compId hmax hexpOk'
       (0, List.replicate d.numComps d.maxNodes, List.replicate d.numComps 0,
        List.replicate d.numComps d.cap, d.cnNode0, d.cnNext0)
-      rfl List.length_replicate List.length_replicate List.length_replicate hnL hxL hsum0 i (by omega)
+      rfl List.length_replicate List.length_replicate List.length_replicate hnL hxL hsum0 i (by wr_omega)
     rcases hprops with ⟨hcnt_le, hhL', hcL', hlL', hnL', hxL', hsum'⟩
     rw [← hst_eq] at hcnt_le hhL' hcL' hlL' hnL' hxL' hsum'
-    set tVal := d.expOrd[i]'(by omega)
-    have ht_get : d.expOrd.getD i 0 = tVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set tVal := d.expOrd[i]'(by wr_omega)
+    have ht_get : d.expOrd.getD i 0 = tVal := List.getD_eq_getElem _ _ (by wr_omega)
     obtain ⟨ht_cap, hbLen_le, hvOk⟩ := hexpOk i hi_lt
     rw [ht_get] at ht_cap hbLen_le hvOk
-    set bLenVal := d.bagLen[tVal]'(by omega)
-    have hbLen_get : d.bagLen.getD tVal 0 = bLenVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set bLenVal := d.bagLen[tVal]'(by wr_omega)
+    have hbLen_get : d.bagLen.getD tVal 0 = bLenVal := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hbLen_get] at hbLen_le hvOk
     have hbrow_len : (flatRow d.bagFlat d.B tVal).length = d.B := flatRow_length hbfL ht_cap
     have htoff_le : tVal * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (le_of_lt ht_cap)
     have htoff1_le : (tVal + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B ht_cap
-    have hpE_i : pExpOrd + i < 2 ^ ws := by have := hpE_end (by omega); omega
-    have hpBL_t : pBagLen + tVal < 2 ^ ws := by have := hpBL_end (by omega); omega
+    have hpE_i : pExpOrd + i < 2 ^ ws := by have := hpE_end (by wr_omega); wr_omega
+    have hpBL_t : pBagLen + tVal < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
     have hpB_off : pBag + tVal * d.B < 2 ^ ws := by
       by_cases hB0 : d.B = 0
       · rw [hB0]; simp; assumption
-      · have := hpBF_end (Nat.mul_pos (by omega) (by omega))
+      · have := hpBF_end (Nat.mul_pos (by wr_omega) (by wr_omega))
         have hadd : tVal * d.B + d.B = (tVal + 1) * d.B := by ring
-        omega
+        wr_omega
     have hcap_i : stCur.1 + bLenVal ≤ d.maxNodes := by
       have h1 : (i + 1) * d.B ≤ d.nExp * d.B := Nat.mul_le_mul_right d.B hi_lt
       have h2 : i * d.B + d.B = (i + 1) * d.B := by ring
-      omega
+      wr_omega
     have hws_bag : d.maxNodes + d.numComps + (flatRow d.bagFlat d.B tVal).length + 64 < 2 ^ ws := by
-      rw [hbrow_len]; omega
+      rw [hbrow_len]; wr_omega
     sep_step -- t := mem[pExpOrd + i]
     have ht1 : t = tVal := ht; subst ht1
     sep_step -- bLen := mem[pBagLen + t]
@@ -592,11 +592,11 @@ theorem refGraftCollectCNPass_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
         (refGraftCollectCNBagModel tVal (flatRow d.bagFlat d.B tVal) d.inX d.mapV d.compId bLenVal stCur) := by
       rw [RefGraftCollectCNPassInv_def]; dsimp only [refGraftCollectCNLoop]
       rw [ht_get, hbLen_get, ← hst_eq]
-      exact ⟨by omega, rfl⟩
+      exact ⟨by wr_omega, rfl⟩
     sep_step -- i := i + 1
   · rw [RefGraftCollectCNPassInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_eq : i = d.nExp := by omega
+    have hi_eq : i = d.nExp := by wr_omega
     subst hi_eq; subst hst_eq
     sep_step -- return nCN
   · rw [RefGraftCollectCNPassInv_def]; rw [hH0, hC0, hL0]; exact ⟨Nat.zero_le _, rfl⟩
@@ -634,13 +634,13 @@ lemma refGraftMergeRowModel_props (src : List ℕ) (srcLen dstLen0 B : ℕ) (dst
     have hnd0 : (dstRow0.take dstLen0).Nodup := hsort0.imp (fun h => ne_of_lt h)
     refine ⟨hB, hlen0, hsort0, hpad0, fun x => by simp, ?_⟩
     simp only [List.take_zero, List.toFinset_nil, Finset.union_empty]
-    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; omega
+    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; wr_omega
   | succ k ih =>
-    rcases ih (by omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
+    rcases ih (by wr_omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     simp only [refGraftMergeRowModel]
-    set r := refGraftMergeRowModel src k dstLen0 dstRow0
-    set v := src.getD k 0
-    have hk_lt : k < src.length := by omega
+    wr_set r := refGraftMergeRowModel src k dstLen0 dstRow0
+    wr_set v := src.getD k 0
+    have hk_lt : k < src.length := by wr_omega
     have hv_eq : v = src[k]'hk_lt := List.getD_eq_getElem _ _ hk_lt
     have htake_k1 : (src.take (k + 1)).toFinset = insert v (src.take k).toFinset := by
       ext x; rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some,
@@ -661,11 +661,11 @@ lemma refGraftMergeRowModel_props (src : List ℕ) (srcLen dstLen0 B : ℕ) (dst
           rw [← Finset.union_insert, ← htake_k1]
           exact Finset.union_subset_union_right hsub_fin
         have hc := Finset.card_le_card hsub
-        rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+        rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
     have hcapB : v ∈ r.2.take r.1 ∨ r.1 < B := by rw [← hr_rlen]; exact hcap
-    have hins := refGraftInsertSortedModel_props r.1 v r.2 (by omega) hr_sort hcap
+    have hins := refGraftInsertSortedModel_props r.1 v r.2 (by wr_omega) hr_sort hcap
     have hpad' := refGraftInsertSortedModel_zeroPad r.1 v B r.2 hr_rlen hr_len hcapB hr_pad
-    set ins := refGraftInsertSortedModel r.1 v r.2
+    wr_set ins := refGraftInsertSortedModel r.1 v r.2
     rcases hins with ⟨hins_rlen, hins_len, hins_sort, hins_mem⟩
     have hmem_f : ∀ x, x ∈ ins.2.take ins.1 ↔ x ∈ dstRow0.take dstLen0 ∨ x ∈ src.take (k + 1) := fun x => by
       rw [hins_mem x, hr_mem x, List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some,
@@ -674,8 +674,8 @@ lemma refGraftMergeRowModel_props (src : List ℕ) (srcLen dstLen0 B : ℕ) (dst
     have hfin : (ins.2.take ins.1).toFinset = (dstRow0.take dstLen0).toFinset ∪ (src.take (k + 1)).toFinset := by
       ext x; rw [List.mem_toFinset, Finset.mem_union, List.mem_toFinset, List.mem_toFinset, hmem_f x]
     have hcard_eq : ins.1 = ((dstRow0.take dstLen0).toFinset ∪ (src.take (k + 1)).toFinset).card := by
-      rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; omega
-    exact ⟨by rw [hins_rlen, hr_rlen], by omega, hins_sort, hpad', hmem_f, hcard_eq⟩
+      rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; wr_omega
+    exact ⟨by rw [hins_rlen, hr_rlen], by wr_omega, hins_sort, hpad', hmem_f, hcard_eq⟩
 
 wram_def refGraftMergeIntoRow (insSortedP : ℕ) (pSrc, srcLen, pDst, dstLen) {
   j := 0
@@ -737,15 +737,15 @@ theorem refGraftMergeIntoRow_meets {ws : ℕ} {prog : Program} {f insSortedP : �
     with ⟨j, len, rowCur, v0⟩
   · rw [RefGraftMergeRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_lt : j < d.srcLen := by omega
+    have hj_lt : j < d.srcLen := by wr_omega
     have hprops := refGraftMergeRowModel_props d.src d.srcLen d.dstLen0 d.dstRow0.length d.dstRow0
-      hsrcL rfl hdst0 hsort0 hpad0 hcard_le j (by omega)
+      hsrcL rfl hdst0 hsort0 hpad0 hcard_le j (by wr_omega)
     rcases hprops with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     rw [← hlen_eq] at hr_len hr_sort hr_pad hr_mem hr_card
     rw [← hrow_eq] at hr_rlen hr_sort hr_pad hr_mem
-    set vVal := d.src[j]'(by omega)
-    have hv_get : d.src.getD j 0 = vVal := List.getD_eq_getElem _ _ (by omega)
-    have hpS_j : pSrc + j < 2 ^ ws := by have := hpS_end (by omega); omega
+    wr_set vVal := d.src[j]'(by wr_omega)
+    have hv_get : d.src.getD j 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpS_j : pSrc + j < 2 ^ ws := by have := hpS_end (by wr_omega); wr_omega
     have hcap : vVal ∈ rowCur.take len ∨ len < rowCur.length := by
       by_cases hm : vVal ∈ rowCur.take len
       · exact Or.inl hm
@@ -755,7 +755,7 @@ theorem refGraftMergeIntoRow_meets {ws : ℕ} {prog : Program} {f insSortedP : �
           intro h; exact hm ((hr_mem vVal).mpr h)
         have hv_in : vVal ∈ (d.src.take d.srcLen).toFinset := by
           rw [List.mem_toFinset, List.mem_iff_getElem]
-          exact ⟨j, by rw [List.length_take]; omega, by simp [vVal]⟩
+          exact ⟨j, by rw [List.length_take]; wr_omega, by simp [vVal]⟩
         have hsub : insert vVal ((d.dstRow0.take d.dstLen0).toFinset ∪ (d.src.take j).toFinset) ⊆
             (d.dstRow0.take d.dstLen0).toFinset ∪ (d.src.take d.srcLen).toFinset := by
           intro x hx
@@ -764,9 +764,9 @@ theorem refGraftMergeIntoRow_meets {ws : ℕ} {prog : Program} {f insSortedP : �
           · rcases Finset.mem_union.mp hx' with hx1 | hx2
             · exact Finset.mem_union_left _ hx1
             · rw [List.mem_toFinset] at hx2
-              exact Finset.mem_union_right _ (List.mem_toFinset.mpr (refGraft_mem_take_mono (by omega) hx2))
+              exact Finset.mem_union_right _ (List.mem_toFinset.mpr (refGraft_mem_take_mono (by wr_omega) hx2))
         have hc := Finset.card_le_card hsub
-        rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+        rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
     sep_step -- v := mem[pSrc + j]
     have hv1 : v = vVal := hv; subst hv1
     sep_step from (RefGraftInsertSortedIn.mk len vVal rowCur)
@@ -774,11 +774,11 @@ theorem refGraftMergeIntoRow_meets {ws : ℕ} {prog : Program} {f insSortedP : �
         (refGraftInsertSortedModel len vVal rowCur).1
         (refGraftInsertSortedModel len vVal rowCur).2 := by
       rw [RefGraftMergeRowInv_def]; dsimp only [refGraftMergeRowModel]
-      rw [hv_get, ← hlen_eq, ← hrow_eq]; exact ⟨by omega, rfl, rfl⟩
+      rw [hv_get, ← hlen_eq, ← hrow_eq]; exact ⟨by wr_omega, rfl, rfl⟩
     sep_step -- j := j + 1
   · rw [RefGraftMergeRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_eq : j = d.srcLen := by omega
+    have hj_eq : j = d.srcLen := by wr_omega
     subst hj_eq; subst hlen_eq; subst hrow_eq
     sep_step -- return len
   · rw [RefGraftMergeRowInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩
@@ -816,13 +816,13 @@ lemma refGraftInterRowModel_props (bagRow ifaceRow : List ℕ) (bLen iLen dstLen
     have hnd0 : (dstRow0.take dstLen0).Nodup := hsort0.imp (fun h => ne_of_lt h)
     refine ⟨hB, hlen0, hsort0, hpad0, fun x => by simp [refGraftInterSet], ?_⟩
     simp only [refGraftInterSet, List.take_zero, List.toFinset_nil, Finset.empty_inter, Finset.union_empty]
-    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; omega
+    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; wr_omega
   | succ k ih =>
-    rcases ih (by omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
+    rcases ih (by wr_omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     simp only [refGraftInterRowModel]
-    set r := refGraftInterRowModel bagRow ifaceRow iLen k dstLen0 dstRow0
-    set v := bagRow.getD k 0
-    have hk_lt : k < bagRow.length := by omega
+    wr_set r := refGraftInterRowModel bagRow ifaceRow iLen k dstLen0 dstRow0
+    wr_set v := bagRow.getD k 0
+    have hk_lt : k < bagRow.length := by wr_omega
     have hv_eq : v = bagRow[k]'hk_lt := List.getD_eq_getElem _ _ hk_lt
     have htake_k1 : (bagRow.take (k + 1)).toFinset = insert v (bagRow.take k).toFinset := by
       ext x; rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some,
@@ -856,11 +856,11 @@ lemma refGraftInterRowModel_props (bagRow ifaceRow : List ℕ) (bLen iLen dstLen
             rw [← Finset.union_insert, ← hset_upd]
             exact Finset.union_subset_union_right hsub_fin
           have hc := Finset.card_le_card hsub
-          rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+          rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
       have hcapB : v ∈ r.2.take r.1 ∨ r.1 < B := by rw [← hr_rlen]; exact hcap
-      have hins := refGraftInsertSortedModel_props r.1 v r.2 (by omega) hr_sort hcap
+      have hins := refGraftInsertSortedModel_props r.1 v r.2 (by wr_omega) hr_sort hcap
       have hpad' := refGraftInsertSortedModel_zeroPad r.1 v B r.2 hr_rlen hr_len hcapB hr_pad
-      set ins := refGraftInsertSortedModel r.1 v r.2
+      wr_set ins := refGraftInsertSortedModel r.1 v r.2
       rcases hins with ⟨hins_rlen, hins_len, hins_sort, hins_mem⟩
       have hmem_f : ∀ x, x ∈ ins.2.take ins.1 ↔ x ∈ dstRow0.take dstLen0 ∨ x ∈ refGraftInterSet bagRow ifaceRow (k + 1) iLen := by
         intro x; rw [hins_mem x, hr_mem x, hset_upd, Finset.mem_insert]; tauto
@@ -868,8 +868,8 @@ lemma refGraftInterRowModel_props (bagRow ifaceRow : List ℕ) (bLen iLen dstLen
       have hfin : (ins.2.take ins.1).toFinset = (dstRow0.take dstLen0).toFinset ∪ refGraftInterSet bagRow ifaceRow (k + 1) iLen := by
         ext x; rw [List.mem_toFinset, Finset.mem_union, List.mem_toFinset, hmem_f x]
       have hcard_eq : ins.1 = ((dstRow0.take dstLen0).toFinset ∪ refGraftInterSet bagRow ifaceRow (k + 1) iLen).card := by
-        rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; omega
-      exact ⟨by rw [hins_rlen, hr_rlen], by omega, hins_sort, hpad', hmem_f, hcard_eq⟩
+        rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; wr_omega
+      exact ⟨by rw [hins_rlen, hr_rlen], by wr_omega, hins_sort, hpad', hmem_f, hcard_eq⟩
     · rw [ite_eq_right_iff.mpr fun h => absurd h hvI]
       have hset_eq : refGraftInterSet bagRow ifaceRow (k + 1) iLen = refGraftInterSet bagRow ifaceRow k iLen := by
         ext x; unfold refGraftInterSet
@@ -947,15 +947,15 @@ theorem refGraftInterIntoRow_meets {ws : ℕ} {prog : Program} {f containsP insS
     with ⟨j, len, rowCur, v0, c0⟩
   · rw [RefGraftInterRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_lt : j < d.bLen := by omega
+    have hj_lt : j < d.bLen := by wr_omega
     have hprops := refGraftInterRowModel_props d.bagRow d.ifaceRow d.bLen d.iLen d.dstLen0
-      d.dstRow0.length d.dstRow0 hbL rfl hdst0 hsort0 hpad0 hcard_le j (by omega)
+      d.dstRow0.length d.dstRow0 hbL rfl hdst0 hsort0 hpad0 hcard_le j (by wr_omega)
     rcases hprops with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     rw [← hlen_eq] at hr_len hr_sort hr_pad hr_mem hr_card
     rw [← hrow_eq] at hr_rlen hr_sort hr_pad hr_mem
-    set vVal := d.bagRow[j]'(by omega)
-    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by omega)
-    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by omega); omega
+    wr_set vVal := d.bagRow[j]'(by wr_omega)
+    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
     sep_step -- v := mem[pBagRow + j]
     have hv1 : v = vVal := hv; subst hv1
     sep_step from (RefGraftContainsIn.mk d.iLen vVal d.ifaceRow)
@@ -963,7 +963,7 @@ theorem refGraftInterIntoRow_meets {ws : ℕ} {prog : Program} {f containsP insS
     sep_step -- if c == 1
     · have hvI : vVal ∈ d.ifaceRow.take d.iLen := by
         by_contra hnot; unfold refGraftContainsVal at hcond_1
-        rw [ite_eq_right_iff.mpr fun h => absurd h hnot] at hcond_1; omega
+        rw [ite_eq_right_iff.mpr fun h => absurd h hnot] at hcond_1; wr_omega
       have hcap : vVal ∈ rowCur.take len ∨ len < rowCur.length := by
         by_cases hm : vVal ∈ rowCur.take len
         · exact Or.inl hm
@@ -975,7 +975,7 @@ theorem refGraftInterIntoRow_meets {ws : ℕ} {prog : Program} {f containsP insS
             rw [Finset.mem_inter, List.mem_toFinset, List.mem_toFinset]
             refine ⟨?_, hvI⟩
             rw [List.mem_iff_getElem]
-            exact ⟨j, by rw [List.length_take]; omega, by simp [vVal]⟩
+            exact ⟨j, by rw [List.length_take]; wr_omega, by simp [vVal]⟩
           have hsub : insert vVal ((d.dstRow0.take d.dstLen0).toFinset ∪ refGraftInterSet d.bagRow d.ifaceRow j d.iLen) ⊆
               (d.dstRow0.take d.dstLen0).toFinset ∪ refGraftInterSet d.bagRow d.ifaceRow d.bLen d.iLen := by
             intro x hx
@@ -986,16 +986,16 @@ theorem refGraftInterIntoRow_meets {ws : ℕ} {prog : Program} {f containsP insS
               · refine Finset.mem_union_right _ ?_
                 unfold refGraftInterSet at hx2 ⊢
                 rw [Finset.mem_inter, List.mem_toFinset, List.mem_toFinset] at hx2 ⊢
-                exact ⟨refGraft_mem_take_mono (by omega) hx2.1, hx2.2⟩
+                exact ⟨refGraft_mem_take_mono (by wr_omega) hx2.1, hx2.2⟩
           have hc := Finset.card_le_card hsub
-          rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+          rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
       sep_step from (RefGraftInsertSortedIn.mk len vVal rowCur)
       have hinv' : RefGraftInterRowInv d (j + 1)
           (refGraftInsertSortedModel len vVal rowCur).1
           (refGraftInsertSortedModel len vVal rowCur).2 := by
         rw [RefGraftInterRowInv_def]; dsimp only [refGraftInterRowModel]
         rw [hv_get, ite_eq_left_iff.mpr fun h => absurd hvI h, ← hlen_eq, ← hrow_eq]
-        exact ⟨by omega, rfl, rfl⟩
+        exact ⟨by wr_omega, rfl, rfl⟩
       sep_step -- j := j + 1
     · have hvNotI : vVal ∉ d.ifaceRow.take d.iLen := by
         intro hm; unfold refGraftContainsVal at hcond_1
@@ -1004,11 +1004,11 @@ theorem refGraftInterIntoRow_meets {ws : ℕ} {prog : Program} {f containsP insS
       have hinv' : RefGraftInterRowInv d (j + 1) len rowCur := by
         rw [RefGraftInterRowInv_def]; dsimp only [refGraftInterRowModel]
         rw [hv_get, ite_eq_right_iff.mpr fun h => absurd h hvNotI]
-        exact ⟨by omega, hlen_eq, hrow_eq⟩
+        exact ⟨by wr_omega, hlen_eq, hrow_eq⟩
       sep_step -- j := j + 1
   · rw [RefGraftInterRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_eq : j = d.bLen := by omega
+    have hj_eq : j = d.bLen := by wr_omega
     subst hj_eq; subst hlen_eq; subst hrow_eq
     sep_step -- return len
   · rw [RefGraftInterRowInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩
@@ -1051,12 +1051,12 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
     have hnd0 : (dstRow0.take dstLen0).Nodup := hsort0.imp (fun h => ne_of_lt h)
     refine ⟨hB, hlen0, hsort0, hpad0, fun x => by simp [refGraftFilterCompSet], ?_⟩
     simp only [refGraftFilterCompSet, Finset.range_zero, Finset.filter_empty, Finset.image_empty, Finset.union_empty]
-    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; omega
+    rw [List.toFinset_card_of_nodup hnd0, List.length_take]; wr_omega
   | succ k ih =>
-    rcases ih (by omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
+    rcases ih (by wr_omega) with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     simp only [refGraftFilterCompRowModel]
-    set r := refGraftFilterCompRowModel bagRow inX mapV compId cid k dstLen0 dstRow0
-    set v := bagRow.getD k 0
+    wr_set r := refGraftFilterCompRowModel bagRow inX mapV compId cid k dstLen0 dstRow0
+    wr_set v := bagRow.getD k 0
     by_cases hv0 : inX.getD v 0 = 0
     · rw [ite_eq_left_iff.mpr fun h => absurd hv0 h]
       by_cases hvc : compId.getD (mapV.getD v 0 - 1) 0 = cid
@@ -1069,10 +1069,10 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
           · rintro ⟨j, ⟨hj, h1, h2⟩, rfl⟩
             by_cases hjk : j = k
             · subst hjk; exact Or.inl rfl
-            · exact Or.inr ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+            · exact Or.inr ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
           · rintro (rfl | ⟨j, ⟨hj, h1, h2⟩, rfl⟩)
-            · exact ⟨k, ⟨by omega, hv0, hvc⟩, rfl⟩
-            · exact ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+            · exact ⟨k, ⟨by wr_omega, hv0, hvc⟩, rfl⟩
+            · exact ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
         have hcap : v ∈ r.2.take r.1 ∨ r.1 < r.2.length := by
           by_cases hm : v ∈ r.2.take r.1
           · exact Or.inl hm
@@ -1085,11 +1085,11 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
               exact Finset.union_subset_union_right
                 (Finset.image_subset_image (Finset.filter_subset_filter _ (Finset.range_mono hk)))
             have hc := Finset.card_le_card hsub
-            rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+            rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
         have hcapB : v ∈ r.2.take r.1 ∨ r.1 < B := by rw [← hr_rlen]; exact hcap
-        have hins := refGraftInsertSortedModel_props r.1 v r.2 (by omega) hr_sort hcap
+        have hins := refGraftInsertSortedModel_props r.1 v r.2 (by wr_omega) hr_sort hcap
         have hpad' := refGraftInsertSortedModel_zeroPad r.1 v B r.2 hr_rlen hr_len hcapB hr_pad
-        set ins := refGraftInsertSortedModel r.1 v r.2
+        wr_set ins := refGraftInsertSortedModel r.1 v r.2
         rcases hins with ⟨hins_rlen, hins_len, hins_sort, hins_mem⟩
         have hmem_f : ∀ x, x ∈ ins.2.take ins.1 ↔ x ∈ dstRow0.take dstLen0 ∨ x ∈ refGraftFilterCompSet bagRow inX mapV compId (k + 1) cid := by
           intro x; rw [hins_mem x, hr_mem x, hset_upd, Finset.mem_insert]; tauto
@@ -1097,8 +1097,8 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
         have hfin : (ins.2.take ins.1).toFinset = (dstRow0.take dstLen0).toFinset ∪ refGraftFilterCompSet bagRow inX mapV compId (k + 1) cid := by
           ext x; rw [List.mem_toFinset, Finset.mem_union, List.mem_toFinset, hmem_f x]
         have hcard_eq : ins.1 = ((dstRow0.take dstLen0).toFinset ∪ refGraftFilterCompSet bagRow inX mapV compId (k + 1) cid).card := by
-          rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; omega
-        exact ⟨by rw [hins_rlen, hr_rlen], by omega, hins_sort, hpad', hmem_f, hcard_eq⟩
+          rw [← hfin, List.toFinset_card_of_nodup hnd, List.length_take]; wr_omega
+        exact ⟨by rw [hins_rlen, hr_rlen], by wr_omega, hins_sort, hpad', hmem_f, hcard_eq⟩
       · rw [ite_eq_right_iff.mpr fun h => absurd h hvc]
         have hset_eq : refGraftFilterCompSet bagRow inX mapV compId (k + 1) cid = refGraftFilterCompSet bagRow inX mapV compId k cid := by
           ext x; unfold refGraftFilterCompSet
@@ -1107,9 +1107,9 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
           · rintro ⟨j, ⟨hj, h1, h2⟩, rfl⟩
             by_cases hjk : j = k
             · subst hjk; exact absurd h2 hvc
-            · exact ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+            · exact ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
           · rintro ⟨j, ⟨hj, h1, h2⟩, rfl⟩
-            exact ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+            exact ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
         rw [hset_eq]; exact ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     · rw [ite_eq_right_iff.mpr fun h => absurd h hv0]
       have hset_eq : refGraftFilterCompSet bagRow inX mapV compId (k + 1) cid = refGraftFilterCompSet bagRow inX mapV compId k cid := by
@@ -1119,9 +1119,9 @@ lemma refGraftFilterCompRowModel_props (bagRow inX mapV compId : List ℕ) (bLen
         · rintro ⟨j, ⟨hj, h1, h2⟩, rfl⟩
           by_cases hjk : j = k
           · subst hjk; exact absurd h1 hv0
-          · exact ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+          · exact ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
         · rintro ⟨j, ⟨hj, h1, h2⟩, rfl⟩
-          exact ⟨j, ⟨by omega, h1, h2⟩, rfl⟩
+          exact ⟨j, ⟨by wr_omega, h1, h2⟩, rfl⟩
       rw [hset_eq]; exact ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
 
 wram_def refGraftFilterCompIntoRow (insSortedP : ℕ)
@@ -1210,20 +1210,20 @@ theorem refGraftFilterCompIntoRow_meets {ws : ℕ} {prog : Program} {f insSorted
     with ⟨j, len, rowCur, v0, xv0, uid0, c0⟩
   · rw [RefGraftFilterCompRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_lt : j < d.bLen := by omega
+    have hj_lt : j < d.bLen := by wr_omega
     have hprops := refGraftFilterCompRowModel_props d.bagRow d.inX d.mapV d.compId d.bLen d.cid
-      d.dstLen0 d.dstRow0.length d.dstRow0 rfl hdst0 hsort0 hpad0 hcard_le j (by omega)
+      d.dstLen0 d.dstRow0.length d.dstRow0 rfl hdst0 hsort0 hpad0 hcard_le j (by wr_omega)
     rcases hprops with ⟨hr_rlen, hr_len, hr_sort, hr_pad, hr_mem, hr_card⟩
     rw [← hlen_eq] at hr_len hr_sort hr_pad hr_mem hr_card
     rw [← hrow_eq] at hr_rlen hr_sort hr_pad hr_mem
-    set vVal := d.bagRow[j]'(by omega)
-    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set vVal := d.bagRow[j]'(by wr_omega)
+    have hv_get : d.bagRow.getD j 0 = vVal := List.getD_eq_getElem _ _ (by wr_omega)
     obtain ⟨hv_lt, hv_rest⟩ := hvOk j hj_lt
     rw [hv_get] at hv_lt hv_rest
-    set xvVal := d.inX[vVal]'hv_lt
+    wr_set xvVal := d.inX[vVal]'hv_lt
     have hxv_get : d.inX.getD vVal 0 = xvVal := List.getD_eq_getElem _ _ hv_lt
-    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by omega); omega
-    have hpX_v : pInX + vVal < 2 ^ ws := by have := hpX_end (by omega); omega
+    have hpB_j : pBagRow + j < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
+    have hpX_v : pInX + vVal < 2 ^ ws := by have := hpX_end (by wr_omega); wr_omega
     sep_step -- v := mem[pBagRow + j]
     have hv1 : v = vVal := hv; subst hv1
     sep_step -- xv := mem[pInX + v]
@@ -1231,13 +1231,13 @@ theorem refGraftFilterCompIntoRow_meets {ws : ℕ} {prog : Program} {f insSorted
     sep_step -- if xv == 0
     · have hxv0 : d.inX.getD vVal 0 = 0 := by rw [hxv_get]; exact hcond_1
       obtain ⟨hmv_pos, hmv_lt⟩ := hv_rest hxv0
-      set mvVal := d.mapV[vVal]'(by omega)
-      have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by omega)
+      wr_set mvVal := d.mapV[vVal]'(by wr_omega)
+      have hmv_get : d.mapV.getD vVal 0 = mvVal := List.getD_eq_getElem _ _ (by wr_omega)
       rw [hmv_get] at hmv_pos hmv_lt
-      set cVal := d.compId[mvVal - 1]'hmv_lt
+      wr_set cVal := d.compId[mvVal - 1]'hmv_lt
       have hc_get : d.compId.getD (mvVal - 1) 0 = cVal := List.getD_eq_getElem _ _ hmv_lt
-      have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by omega); omega
-      have hpC_u : pCompId + (mvVal - 1) < 2 ^ ws := by have := hpC_end (by omega); omega
+      have hpM_v : pMapV + vVal < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
+      have hpC_u : pCompId + (mvVal - 1) < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
       sep_step -- seq_assoc
       sep_step -- uid := mem[pMapV + v] - 1
       have huid1 : uid = mvVal - 1 := huid; subst huid1
@@ -1262,9 +1262,9 @@ theorem refGraftFilterCompIntoRow_meets {ws : ℕ} {prog : Program} {f insSorted
               rcases Finset.mem_insert.mp hx with rfl | hx'
               · exact Finset.mem_union_right _ hv_in
               · exact Finset.union_subset_union_right
-                  (Finset.image_subset_image (Finset.filter_subset_filter _ (Finset.range_mono (by omega)))) hx'
+                  (Finset.image_subset_image (Finset.filter_subset_filter _ (Finset.range_mono (by wr_omega)))) hx'
             have hc := Finset.card_le_card hsub
-            rw [Finset.card_insert_of_notMem hv_not] at hc; omega
+            rw [Finset.card_insert_of_notMem hv_not] at hc; wr_omega
         sep_step from (RefGraftInsertSortedIn.mk len vVal rowCur)
         have hinv' : RefGraftFilterCompRowInv d (j + 1)
             (refGraftInsertSortedModel len vVal rowCur).1
@@ -1272,24 +1272,24 @@ theorem refGraftFilterCompIntoRow_meets {ws : ℕ} {prog : Program} {f insSorted
           rw [RefGraftFilterCompRowInv_def]; dsimp only [refGraftFilterCompRowModel]
           rw [hv_get, hxv_get, ite_eq_left_iff.mpr fun h => absurd hcond_1 h,
             hmv_get, hc_get, ite_eq_left_iff.mpr fun h => absurd hcond_2 h, ← hlen_eq, ← hrow_eq]
-          exact ⟨by omega, rfl, rfl⟩
+          exact ⟨by wr_omega, rfl, rfl⟩
         sep_step -- j := j + 1
       · sep_step -- skip
         have hinv' : RefGraftFilterCompRowInv d (j + 1) len rowCur := by
           rw [RefGraftFilterCompRowInv_def]; dsimp only [refGraftFilterCompRowModel]
           rw [hv_get, hxv_get, ite_eq_left_iff.mpr fun h => absurd hcond_1 h,
             hmv_get, hc_get, ite_eq_right_iff.mpr fun h => absurd h hcond_2]
-          exact ⟨by omega, hlen_eq, hrow_eq⟩
+          exact ⟨by wr_omega, hlen_eq, hrow_eq⟩
         sep_step -- j := j + 1
     · sep_step -- skip
       have hinv' : RefGraftFilterCompRowInv d (j + 1) len rowCur := by
         rw [RefGraftFilterCompRowInv_def]; dsimp only [refGraftFilterCompRowModel]
         rw [hv_get, hxv_get, ite_eq_right_iff.mpr fun h => absurd h hcond_1]
-        exact ⟨by omega, hlen_eq, hrow_eq⟩
+        exact ⟨by wr_omega, hlen_eq, hrow_eq⟩
       sep_step -- j := j + 1
   · rw [RefGraftFilterCompRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hlen_eq, hrow_eq⟩
-    have hj_eq : j = d.bLen := by omega
+    have hj_eq : j = d.bLen := by wr_omega
     subst hj_eq; subst hlen_eq; subst hrow_eq
     sep_step -- return len
   · rw [RefGraftFilterCompRowInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩

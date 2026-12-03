@@ -82,8 +82,8 @@ private lemma ccFgTestOutMiss_collapse (outBuf n m sLen : ℕ) :
         Assn.block (outBuf + 3) (5 + 2 * sLen + 2 * n + 2 * m) :=
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (ccFg_pt_le_block _ _)) le_rfl
     _ = Assn.block outBuf (flatBlockOutSpace n m sLen) := by
-      rw [ccFg_block_merge rfl, ccFg_block_merge (by omega)]
-      congr 1; simp only [flatBlockOutSpace]; omega
+      rw [ccFg_block_merge rfl, ccFg_block_merge (by wr_omega)]
+      congr 1; simp only [flatBlockOutSpace]; wr_omega
 
 private lemma ccFg_ci0_misses_sites {S : Society} {R : Rendition} (T : TracedMap S R)
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
@@ -92,8 +92,8 @@ private lemma ccFg_ci0_misses_sites {S : Society} {R : Rendition} (T : TracedMap
     (hz : z ∈ (T.closedInnerSubgraph arcChoice
       (T.fullTrace hR (hN.grounded ⟨0, hs⟩) (hN.avoids_center ⟨0, hs⟩)) (C ⟨0, hs⟩)).verts) :
     z ∉ S.sites := by
-  let r1 : Fin s := ⟨1, by omega⟩
-  have hlt : (⟨0, hs⟩ : Fin s) < r1 := Fin.mk_lt_mk.mpr (by omega)
+  let r1 : Fin s := ⟨1, by wr_omega⟩
+  have hlt : (⟨0, hs⟩ : Fin s) < r1 := Fin.mk_lt_mk.mpr (by wr_omega)
   have hpart := (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1
   have hnotO : z ∉ (T.outerSubgraph arcChoice
       (T.fullTrace hR (hN.grounded r1) (hN.avoids_center r1))).verts := fun h =>
@@ -128,17 +128,17 @@ lemma ccStrip_orientedTx_encode_length {S : Society} {R : Rendition} {T : Traced
 private lemma ccFg_ofFn_drop_take_eq {α : Type*} {n : ℕ} (f : Fin n → α) {lo len : ℕ}
     (h : lo + len ≤ n) :
     ((List.ofFn f).drop lo).take len =
-      List.ofFn fun t : Fin len => f ⟨lo + t.1, by omega⟩ := by
-  refine List.ext_getElem (by simp; omega) fun i hi1 hi2 => ?_
+      List.ofFn fun t : Fin len => f ⟨lo + t.1, by wr_omega⟩ := by
+  refine List.ext_getElem (by simp; wr_omega) fun i hi1 hi2 => ?_
   simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
 
 lemma ccStrip_c_lt_p3 {p : ℕ} (hp : 5 ≤ p) : (p - 3) * (p - 4) / 2 < p ^ 3 := by
-  have h1 : (p - 3) * (p - 4) ≤ p * p := Nat.mul_le_mul (by omega) (by omega)
-  have h2 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by omega)
+  have h1 : (p - 3) * (p - 4) ≤ p * p := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  have h2 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by wr_omega)
   have h3 : p ^ 3 = p * p * p := by simp [pow_succ]
   have h4 : (p - 3) * (p - 4) / 2 < (p - 3) * (p - 4) := by
-    have := Nat.mul_le_mul (show 2 ≤ p - 3 by omega) (show 1 ≤ p - 4 by omega); omega
-  omega
+    have := Nat.mul_le_mul (show 2 ≤ p - 3 by wr_omega) (show 1 ≤ p - 4 by wr_omega); wr_omega
+  wr_omega
 
 lemma ccStrip_subSlice_nodup {l : List ℕ} (h : l.Nodup) (lo hi : ℕ) :
     (subSlice l lo hi).Nodup :=
@@ -149,10 +149,10 @@ lemma ccStrip_subSlice_idxOf_eq {l : List ℕ} (hnd : l.Nodup) {lo hi : ℕ} (hl
     (subSlice l lo hi).idxOf v = l.idxOf v - lo := by
   let idx := l.idxOf v
   have hlt_sub : idx - lo < (subSlice l lo hi).length := by
-    simp only [subSlice, List.length_take, List.length_drop]; omega
+    simp only [subSlice, List.length_take, List.length_drop]; wr_omega
   have hget : (subSlice l lo hi)[idx - lo]'hlt_sub = v := by
     simp only [subSlice, List.getElem_take, List.getElem_drop]
-    have hadd : lo + (idx - lo) = idx := by omega
+    have hadd : lo + (idx - lo) = idx := by wr_omega
     simp only [hadd, idx, List.getElem_idxOf]
   have hnd_s : (subSlice l lo hi).Nodup := ccStrip_subSlice_nodup hnd lo hi
   have hidx_eq := List.Nodup.idxOf_getElem hnd_s (idx - lo) hlt_sub
@@ -355,16 +355,16 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       _ ≤ p * p * p := Nat.mul_le_mul (Nat.mul_le_mul hp5 hp5) hp5
       _ = p ^ 3 := hp3_eq.symm
   have hpw_ge : 97 * p ^ 3 ≤ pw := by
-    have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by omega)
-    dsimp only [pw]; omega
+    have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by wr_omega)
+    dsimp only [pw]; wr_omega
   have hstFull_len : startsFull.length = 97 * p ^ 3 := by
-    simp only [startsFull, List.length_append, List.length_replicate]; omega
+    simp only [startsFull, List.length_append, List.length_replicate]; wr_omega
   have hMZ_set : Wram.markSet M_Z = (Z : Set ℕ) := by
     ext v; unfold Wram.markSet
     simp only [Set.mem_ofPred_eq, Z, Finset.mem_coe, Finset.mem_filter, Finset.mem_range]
-    constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by omega, h2⟩
+    constructor <;> rintro ⟨h1, h2⟩ <;> exact ⟨by wr_omega, h2⟩
   have hZ_sites : ∀ z ∈ Z, z ∉ S.sites := fun z hz =>
-    ccFg_ci0_misses_sites T hCyl arcChoice (by omega) hN (hZ_CI0 z hz)
+    ccFg_ci0_misses_sites T hCyl arcChoice (by wr_omega) hN (hZ_CI0 z hz)
   have hZ_Sflip_sites : ∀ z ∈ Z, z ∉ Sflip.sites := fun z hz hmem =>
     hZ_sites z hz ((letterFlipSites_mem hXsub hYsub z).mp hmem)
   have hXsub_flip : ∀ v ∈ X, v ∈ Sflip.sites := fun v hv =>
@@ -387,7 +387,7 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
     have hpi := (D.hpO_path i).1
     exact ⟨hpi.1, hpi.2.2.2.1, fun e he => by
       rcases List.mem_iff_getElem.mp he with ⟨idx, hidx, rfl⟩; exact (hpi.2.2.2.2 ⟨idx, hidx⟩).1⟩
-  have hst_hi_pw : ∀ k : Fin c, starts.getD k.1 0 + (w' + 40) ≤ pw := fun k => hst_hi ⟨k.1, by omega⟩
+  have hst_hi_pw : ∀ k : Fin c, starts.getD k.1 0 + (w' + 40) ≤ pw := fun k => hst_hi ⟨k.1, by wr_omega⟩
   let Qorig_k (k : ℕ) : Transaction :=
     let lo := starts.getD k 0 + 20
     ⟨(P_o.paths.drop lo).take w'⟩
@@ -396,8 +396,8 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       let sk := starts.getD k 0
       let lo := sk + 20
       let hi := lo + w'
-      let Lf : Fin pw := ⟨lo, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; omega⟩
-      let Rf : Fin pw := ⟨lo + w' - 1, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; omega⟩
+      let Lf : Fin pw := ⟨lo, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
+      let Rf : Fin pw := ⟨lo + w' - 1, by have h := hst_hi_pw ⟨k, hk⟩; dsimp only [lo, sk] at h ⊢; wr_omega⟩
       let Plo := P_o.paths.getD lo ⟨[], []⟩
       let Phi := P_o.paths.getD (hi - 1) ⟨[], []⟩
       let XQ := subSlice X (X.idxOf Plo.first) (X.idxOf Phi.first)
@@ -420,21 +420,21 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
             have h2 := t.2
             simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
               List.length_drop, hP_o_len] at h2
-            omega⟩).verts ∧
+            wr_omega⟩).verts ∧
         (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].first =
           D.xs ⟨sk + 20 + t.1, by
             have h1 := hst_hi_pw ⟨k, hk⟩
             have h2 := t.2
             simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
               List.length_drop, hP_o_len] at h2
-            omega⟩ ∧
+            wr_omega⟩ ∧
         (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].last =
           D.ys ⟨sk + 20 + t.1, by
             have h1 := hst_hi_pw ⟨k, hk⟩
             have h2 := t.2
             simp only [Qorig_k, canonicalLiftTx, List.length_map, List.length_take,
               List.length_drop, hP_o_len] at h2
-            omega⟩) ∧
+            wr_omega⟩) ∧
       IsCrosscapWithSegments SZ (canonicalLiftTx S.graph Z (Qorig_k k)) XQ YQ ∧
       IsPlanarWithSegments SZflip (canonicalLiftTx S.graph Z (Qorig_k k)) XQ YQrev := by
     intro k hk
@@ -443,14 +443,14 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
     let sk := starts.getD k 0
     let lo := sk + 20
     let hi := lo + w'
-    let Lf : Fin pw := ⟨lo, by omega⟩
-    let Rf : Fin pw := ⟨lo + w' - 1, by omega⟩
-    have hLR : Lf < Rf := Fin.mk_lt_mk.mpr (by omega)
+    let Lf : Fin pw := ⟨lo, by wr_omega⟩
+    let Rf : Fin pw := ⟨lo + w' - 1, by wr_omega⟩
+    have hLR : Lf < Rf := Fin.mk_lt_mk.mpr (by wr_omega)
     have hPlo : P_o.paths.getD lo ⟨[], []⟩ = D.pO Lf := by
-      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]
       simp [P_o, Lf]
     have hPhi : P_o.paths.getD (hi - 1) ⟨[], []⟩ = D.pO Rf := by
-      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [hP_o_len]; wr_omega)]
       simp [P_o, Rf, hi]
     have hXQ_eq : subSlice X (X.idxOf (P_o.paths.getD lo ⟨[], []⟩).first)
         (X.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).first) = D.subBankX Lf Rf := by
@@ -479,30 +479,30 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
         Yrev.idxOf (P_o.paths.getD lo ⟨[], []⟩).last := by
       dsimp only [Yrev]
       rw [ccStrip_idxOf_reverse hYnd hPhiY, ccStrip_idxOf_reverse hYnd hPloY]
-      omega
+      wr_omega
     let Qfn : Transaction :=
-      ⟨List.ofFn fun t : Fin (Rf.1 - Lf.1 + 1) => D.pO ⟨Lf.1 + t.1, by have := Rf.2; omega⟩⟩
-    have hmw : Rf.1 - Lf.1 + 1 = w' := by dsimp only [Lf, Rf, lo, hi]; omega
+      ⟨List.ofFn fun t : Fin (Rf.1 - Lf.1 + 1) => D.pO ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩⟩
+    have hmw : Rf.1 - Lf.1 + 1 = w' := by dsimp only [Lf, Rf, lo, hi]; wr_omega
     have hQorig_eq : Qfn = Qorig_k k := by
       dsimp only [Qfn, Qorig_k]
       congr 1
-      rw [show P_o.paths = List.ofFn D.pO from rfl, ccFg_ofFn_drop_take_eq D.pO (by omega)]
+      rw [show P_o.paths = List.ofFn D.pO from rfl, ccFg_ofFn_drop_take_eq D.pO (by wr_omega)]
       refine List.ext_getElem (by simp [hmw]) fun i hi1 hi2 => ?_
       simp only [List.getElem_ofFn]; rfl
     have hnoZ_k : ∀ j : Fin pw, Lf ≤ j → j ≤ Rf → ∀ v ∈ (D.pO j).verts, v ∉ Z := by
       intro j hj1 hj2 v hv
       have hj1' : sk + 20 ≤ j.1 := hj1
       have hj2' : j.1 ≤ sk + 20 + w' - 1 := hj2
-      have hd : j.1 - sk < w' + 40 := by omega
-      have hjlt : sk + (j.1 - sk) < P.paths.length := by have := j.2; dsimp only [pw] at this; omega
-      have hclean := hst_clean ⟨k, by omega⟩ (j.1 - sk) hd hjlt
+      have hd : j.1 - sk < w' + 40 := by wr_omega
+      have hjlt : sk + (j.1 - sk) < P.paths.length := by have := j.2; dsimp only [pw] at this; wr_omega
+      have hclean := hst_clean ⟨k, by wr_omega⟩ (j.1 - sk) hd hjlt
       have hjeq : (⟨sk + (j.1 - sk), hjlt⟩ : Fin P.paths.length) = j :=
-        Fin.ext (by dsimp only; omega)
+        Fin.ext (by dsimp only; wr_omega)
       rw [hjeq] at hclean
       exact hpO_noZ j hclean v hv
     obtain ⟨hQlen_fn, hQprops_fn, hQcc_fn⟩ := ccStrip_canonicalLiftTx_block hS D hcc hLR hnoZ_k
     have hQlen : (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length = w' := by
-      rw [← hQorig_eq]; dsimp only [Qfn]; omega
+      rw [← hQorig_eq]; dsimp only [Qfn]; wr_omega
     have hQcc : IsCrosscapWithSegments SZ (canonicalLiftTx S.graph Z (Qorig_k k))
         (subSlice X (X.idxOf (P_o.paths.getD lo ⟨[], []⟩).first)
           (X.idxOf (P_o.paths.getD (hi - 1) ⟨[], []⟩).first))
@@ -518,11 +518,11 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       exact ccStrip_crosscap_to_planar_flip hXsub hYsub hQcc
     have hQprops : ∀ t : Fin (canonicalLiftTx S.graph Z (Qorig_k k)).paths.length,
         (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].verts =
-          (D.pO ⟨sk + 20 + t.1, by have := t.2; omega⟩).verts ∧
+          (D.pO ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩).verts ∧
         (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].first =
-          D.xs ⟨sk + 20 + t.1, by have := t.2; omega⟩ ∧
+          D.xs ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ ∧
         (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t].last =
-          D.ys ⟨sk + 20 + t.1, by have := t.2; omega⟩ := by
+          D.ys ⟨sk + 20 + t.1, by have := t.2; wr_omega⟩ := by
       intro t
       have ht' : t.1 < (canonicalLiftTx S.graph Z Qfn).paths.length := by rw [hQorig_eq]; exact t.2
       have hpath_eq : (canonicalLiftTx S.graph Z (Qorig_k k)).paths[t] =
@@ -546,15 +546,15 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       intro q hq v hv
       rw [← hQorig_eq] at hq
       rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩
-      exact hnoZ_k ⟨Lf.1 + t.1, by have := Rf.2; omega⟩
-        (Fin.mk_le_mk.mpr (by dsimp only [Lf]; omega))
-        (Fin.mk_le_mk.mpr (by have := t.2; dsimp only [Lf, Rf]; omega)) v hv
+      exact hnoZ_k ⟨Lf.1 + t.1, by have := Rf.2; wr_omega⟩
+        (Fin.mk_le_mk.mpr (by dsimp only [Lf]; wr_omega))
+        (Fin.mk_le_mk.mpr (by have := t.2; dsimp only [Lf, Rf]; wr_omega)) v hv
     have hQpaths : ∀ q ∈ (Qorig_k k).paths, q.IsPathIn S.graph {v | v < n} {e | e < m} := by
       intro q hq
       rw [← hQorig_eq] at hq
       rcases List.mem_ofFn.mp hq with ⟨t, rfl⟩
       exact (D.hpO_path _).1
-    refine ⟨by omega, by omega, hPlo, hPhi, hXQ_eq, hYQ_eq, hYQrev_eq, hXYnd,
+    refine ⟨by wr_omega, by wr_omega, hPlo, hPhi, hXQ_eq, hYQ_eq, hYQrev_eq, hXYnd,
       by rw [hPlo, D.hpO_first]; exact D.xs_mem_X Lf,
       by rw [hPhi, D.hpO_first]; exact D.xs_mem_X Rf,
       by rw [hPlo, hPhi, D.hpO_first, D.hpO_first]; exact le_of_lt (D.xs_idxOf_strictMono hS hcc hLR),
@@ -587,13 +587,13 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
                hi.2.2.2.2.1.symm ▸ hi.2.2.2.2.2.1.symm ▸ hFlat⟩
   -- Arithmetic bounds for `c := (p - 3) * (p - 4) / 2`
   have hp_fit : p < 2 ^ w := by
-    have : p ≤ p ^ 3 := by rw [hp3_eq]; nlinarith
-    omega
+    have : p ≤ p ^ 3 := by rw [hp3_eq]; wr_nlinarith
+    wr_omega
   have hprod_lt : (p - 3) * (p - 4) < 2 ^ w := by
-    have h1 : (p - 3) * (p - 4) ≤ p * p := Nat.mul_le_mul (by omega) (by omega)
-    have h2 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by omega)
-    rw [← hp3_eq] at h2; omega
-  have hc_lt_w : c < 2 ^ w := by omega
+    have h1 : (p - 3) * (p - 4) ≤ p * p := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    have h2 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by wr_omega)
+    rw [← hp3_eq] at h2; wr_omega
+  have hc_lt_w : c < 2 ^ w := by wr_omega
   sep_step -- c
   have hc1_eq : c_1 = c := hc_1; subst hc1_eq
   sep_step -- found := 0
@@ -650,16 +650,16 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
     with ⟨found, curHp', sk_t, lo_t, hi_t, winK, avail⟩
   · -- Loop body at iteration `k < c`
     obtain ⟨hk_le, hf01, havail_ge, hhp_le, hf0, hf1⟩ := hinv
-    have hck_pos : 1 ≤ c - k := by omega
-    have hck_eq : c - k = 1 + (c - (k + 1)) := by omega
+    have hck_pos : 1 ≤ c - k := by wr_omega
+    have hck_eq : c - k = 1 + (c - (k + 1)) := by wr_omega
     have hstep_cost : (c - k) * stepCost = stepCost + (c - (k + 1)) * stepCost := by
       rw [hck_eq, Nat.add_mul, one_mul]
     have hslot_ge : slot ≤ avail := by
       have : 1 * slot ≤ (c - k) * slot := Nat.mul_le_mul_right slot hck_pos
-      omega
+      wr_omega
     have hslot_rem : (c - (k + 1)) * slot ≤ avail - slot := by
       have : (c - k) * slot = slot + (c - (k + 1)) * slot := by rw [hck_eq, Nat.add_mul, one_mul]
-      omega
+      wr_omega
     sep_step -- if found == 0
     · have hfound0 : found = 0 := hcond
       subst hfound0
@@ -667,26 +667,26 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
           Assn.block outBuf (flatBlockOutSpace n m sLen) * Assn.block winOut 1 := by
         simp [ccFgLoopMem, n, m, sLen]
       sep_apply hmem0
-      have hk_st : k < startsFull.length := by omega
+      have hk_st : k < startsFull.length := by wr_omega
       have hst_get : startsFull[k]'hk_st = starts.getD k 0 := by
-        have hk_s : k < starts.length := by omega
+        have hk_s : k < starts.length := by wr_omega
         simp only [startsFull, List.getElem_append_left hk_s, List.getD_eq_getElem _ _ hk_s]
       have hbi := hblk_info k hhi
-      have hsk_hi := hst_hi ⟨k, by omega⟩
+      have hsk_hi := hst_hi ⟨k, by wr_omega⟩
       dsimp only at hbi hsk_hi
-      have hlo_fit : starts.getD k 0 + 20 < 2 ^ w := by omega
-      have hhi_fit : starts.getD k 0 + 20 + w' < 2 ^ w := by omega
+      have hlo_fit : starts.getD k 0 + 20 < 2 ^ w := by wr_omega
+      have hhi_fit : starts.getD k 0 + 20 + w' < 2 ^ w := by wr_omega
       sep_step -- sk := mem[starts + k]
       simp only [hst_get]
       sep_step -- lo := sk + 20
       sep_step -- hi := lo + wPrime
-      have hfree_eq : avail + rem = slot + ((avail - slot) + rem) := by omega
+      have hfree_eq : avail + rem = slot + ((avail - slot) + rem) := by wr_omega
       have hfree_rw : Assn.free curHp' (avail + rem) =
           Assn.free curHp' (slot + ((avail - slot) + rem)) := by rw [hfree_eq]
       sep_apply hfree_rw
       have hhp_test : curHp' + C_disk * (Sflip.graph.n + Sflip.graph.m + Sflip.sites.length + 1) +
           ((avail - slot) + rem) < 2 ^ w := by
-        rw [hSflip_sLen]; dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hhp_le hslot_ge ⊢; omega
+        rw [hSflip_sLen]; dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hhp_le hslot_ge ⊢; wr_omega
       have htx_fit' : txWork + P_o.encode.length < 2 ^ w := by rw [hP_o_enc]; exact htxfit
       have hQ_sub_eq : (P_o.paths.drop (starts.getD k 0 + 20)).take (starts.getD k 0 + 20 + w' - (starts.getD k 0 + 20)) =
           (Qorig_k k).paths := by
@@ -739,6 +739,12 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
         rw [hSflip_sLen]; exact houtfit
       have hscr_flip_fit : blkScr + flatBlockScratchSpace Sflip.graph.n Sflip.graph.m Sflip.sites.length < 2 ^ w := by
         rw [hSflip_sLen]; exact hscrfit
+      have hMZ_flip : M_Z.length = Sflip.graph.n := hMZlen
+      have hg_flip_fit : g + Sflip.graph.encode.length < 2 ^ w := hgfit
+      have ho_flip_fit : o + Sflip.graph.n + 1 < 2 ^ w := hofit
+      have hnb_flip_fit : nb + (Sflip.graph.m + Sflip.graph.m) < 2 ^ w := by
+        dsimp only [Sflip, letterFlipSociety]; wr_omega
+      have hzp_flip_fit : zp + Sflip.graph.n < 2 ^ w := hzpfit
       sep_step from (⟨Sflip, Z, X, Yrev, P_o, starts.getD k 0 + 20, starts.getD k 0 + 20 + w', M_Z,
           (avail - slot) + rem⟩ : BlockTestInput) with _ _ _ _ hfl01 hfl_iff hnewHp_le
       sep_apply hscr_rw.symm
@@ -751,7 +757,7 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       rw [ccStrip_isolated_iff_flip hXsub hYsub, ccStrip_flat_iff_flip hXsub hYsub] at hfl_iff
       rcases hfl01 with rfl | rfl
       · -- Miss (`flag = 0`)
-        rw [ite_eq_right (by omega)]
+        rw [ite_eq_right (by wr_omega)]
         sep_step
         sep_step
         have hmiss_rw : Assn.block (outBuf + 3) (5 + 2 * Sflip.sites.length + 2 * Sflip.graph.n + 2 * Sflip.graph.m) =
@@ -775,7 +781,7 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
               (X.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).first))
             (subSlice Y (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20) ⟨[], []⟩).last)
               (Y.idxOf (P_o.paths.getD (starts.getD k 0 + 20 + w' - 1) ⟨[], []⟩).last)).reverse) := by
-          intro h; exact absurd (hfl_iff.mpr h) (by omega)
+          intro h; exact absurd (hfl_iff.mpr h) (by wr_omega)
         have hf0_next : ∀ j < k + 1,
             let lo := starts.getD j 0 + 20
             let hi := lo + w'
@@ -791,13 +797,13 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
           · exact hnot_k
         have hhp_next : hp_2 + (avail - slot) ≤ hp_1 + flatTransHeapSlot C_disk n m sLen p := by
           rw [hSflip_sLen] at hnewHp_le
-          dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hnewHp_le hslot_ge hhp_le ⊢; omega
+          dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hnewHp_le hslot_ge hhp_le ⊢; wr_omega
         sep_exists (0, hp_2, starts.getD k 0, starts.getD k 0 + 20, starts.getD k 0 + 20 + w', winK, avail - slot)
         · have hz : ((c : ℤ) - k) * stepCost - ((c : ℤ) - ((k : ℤ) + 1)) * stepCost = stepCost := by ring
           rw [hP_o_enc, hSflip_sLen] at *
           push_cast at hz ⊢
-          dsimp only [Sflip, letterFlipSociety, stepCost, n, m, sLen] at hz ⊢; omega
-        · exact ⟨by omega, Or.inl rfl, hslot_rem, hhp_next, fun _ => hf0_next, fun h => by omega⟩
+          dsimp only [Sflip, letterFlipSociety, stepCost, n, m, sLen] at hz ⊢; wr_omega
+        · exact ⟨by wr_omega, Or.inl rfl, hslot_rem, hhp_next, fun _ => hf0_next, fun h => by wr_omega⟩
       · -- Hit (`flag = 1`)
         have hIsoFlat := hfl_iff.mp rfl
         rw [ite_eq_left rfl, hYQrev_k]
@@ -835,20 +841,20 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
         sep_apply hmem_hit
         have hhp_next : hp_2 + (avail - slot) ≤ hp_1 + flatTransHeapSlot C_disk n m sLen p := by
           rw [hSflip_sLen] at hnewHp_le
-          dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hnewHp_le hslot_ge hhp_le ⊢; omega
+          dsimp only [Sflip, letterFlipSociety, slot, n, m, sLen] at hnewHp_le hslot_ge hhp_le ⊢; wr_omega
         sep_exists (1, hp_2, starts.getD k 0, starts.getD k 0 + 20, starts.getD k 0 + 20 + w', k, avail - slot)
         · have hz : ((c : ℤ) - k) * stepCost - ((c : ℤ) - ((k : ℤ) + 1)) * stepCost = stepCost := by ring
           rw [hP_o_enc, hSflip_sLen] at *
           push_cast at hz ⊢
-          dsimp only [Sflip, letterFlipSociety, stepCost, n, m, sLen] at hz ⊢; omega
-        · exact ⟨by omega, Or.inr rfl, hslot_rem, hhp_next, fun h => by omega, fun _ => ⟨by omega, hIsoFlat⟩⟩
+          dsimp only [Sflip, letterFlipSociety, stepCost, n, m, sLen] at hz ⊢; wr_omega
+        · exact ⟨by wr_omega, Or.inr rfl, hslot_rem, hhp_next, fun h => by wr_omega, fun _ => ⟨by wr_omega, hIsoFlat⟩⟩
     · -- `found = 1`: skip
-      have hfound1 : found = 1 := by omega
+      have hfound1 : found = 1 := by wr_omega
       subst hfound1
       have ⟨hwinK_lt, hwinK_good⟩ := hf1 rfl
-      have havail_next : (c - (k + 1)) * slot ≤ avail := le_trans (Nat.mul_le_mul_right slot (by omega)) havail_ge
+      have havail_next : (c - (k + 1)) * slot ≤ avail := le_trans (Nat.mul_le_mul_right slot (by wr_omega)) havail_ge
       sep_step
-      exact ⟨by omega, Or.inr rfl, havail_next, hhp_le, fun h => by omega, fun _ => ⟨by omega, hwinK_good⟩⟩
+      exact ⟨by wr_omega, Or.inr rfl, havail_next, hhp_le, fun h => by wr_omega, fun _ => ⟨by wr_omega, hwinK_good⟩⟩
   · -- After loop (`k = c`): `found = 1`
     obtain ⟨_, hf01, _, hhp_le, hf0, hf1⟩ := hinv
     have hfound1 : found = 1 := by
@@ -905,9 +911,9 @@ theorem ccStripFindGoodBlock_meets {w C_disk : ℕ} {prog : Program} {f testBloc
       dsimp only [stepCost]
     dsimp only [flatFindGoodBlockCost, stepCost, n, m, sLen] at hc_mul hsplit1 hsplit2 ⊢
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]
-    try omega
+    try wr_omega
   · -- Init fact (`k = 0`)
-    exact ⟨Nat.zero_le c, Or.inl rfl, hslot_le, le_rfl, fun _ j hj => by omega, fun h => by omega⟩
+    exact ⟨Nat.zero_le c, Or.inl rfl, hslot_le, le_rfl, fun _ j hj => by wr_omega, fun h => by wr_omega⟩
 
 end
 

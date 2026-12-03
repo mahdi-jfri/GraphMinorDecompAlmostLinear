@@ -117,7 +117,7 @@ theorem preY_inR (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)}
 theorem rail_full (φ : Fin 2) (k : Fin (8 * n)) {v : ℕ}
     (hv : v ∈ (su.ext.rc.emb.pushPath ((su.ext.st φ).rails k)).verts) :
     v ∈ (P_paths φ (su.ext.sel φ k)).verts :=
-  su.mid_full ⟨0, by omega⟩ φ k ((su.cyc.hmid_verts ⟨0, by omega⟩ φ k v).mpr (Or.inr (Or.inl hv)))
+  su.mid_full ⟨0, by wr_omega⟩ φ k ((su.cyc.hmid_verts ⟨0, by wr_omega⟩ φ k v).mpr (Or.inr (Or.inl hv)))
 
 /-- **The edges of a path middle are outside `C_g` or in the rectangle of its family**: on the
 radial paths by `hbx_E` and `hby_E`, and on the pushed path by `rail_props`. -/
@@ -133,10 +133,10 @@ theorem mid_E (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)} (hk1 : 2 ≤ 
   change (su.radY φ k).edges.length + 1 = (su.radY φ k).verts.length at hlY
   rcases letterMid_edges.mp h with hx | hr | hy
   · exact su.prep.hbx_E φ k hk1 hk2 e (letterSubpath_edges_mono (P := su.radX φ k)
-      (Nat.zero_le _) (su.cyc.hax i φ k).le (by omega) e hx)
+      (Nat.zero_le _) (su.cyc.hax i φ k).le (by wr_omega) e hx)
   · exact Or.inr ((su.rail_props φ k hk1 hk2).2.2.2.2.1 e hr)
   · exact su.prep.hby_E φ k hk1 hk2 e (letterSubpath_edges_mono (P := su.radY φ k)
-      (Nat.zero_le _) (su.cyc.hay i φ k).le (by omega) e hy)
+      (Nat.zero_le _) (su.cyc.hay i φ k).le (by wr_omega) e hy)
 
 /-! ## The two kinds of source along a path -/
 
@@ -170,13 +170,13 @@ theorem switch_Ω {Q : Path} {V E : Set ℕ} (hQ : Q.IsPathIn S.graph V E) {k : 
   · obtain ⟨t, ht⟩ := su.outer_cell h1
     obtain ⟨t', ht'⟩ := su.rect_cell φ h2
     exact su.annRect_Ω (List.getElem_mem _) (List.getElem_mem _)
-      (letterPath_ends_mem hQ (hA _ (List.getElem_mem _)) (by omega) ht).2
+      (letterPath_ends_mem hQ (hA _ (List.getElem_mem _)) (by wr_omega) ht).2
       (letterPath_ends_mem hQ (hR' _ (List.getElem_mem _)) hk ht').1
   · obtain ⟨t, ht⟩ := su.outer_cell h2
     obtain ⟨t', ht'⟩ := su.rect_cell φ h1
     exact su.annRect_Ω (List.getElem_mem _) (List.getElem_mem _)
       (letterPath_ends_mem hQ (hA _ (List.getElem_mem _)) hk ht).1
-      (letterPath_ends_mem hQ (hR' _ (List.getElem_mem _)) (by omega) ht').2
+      (letterPath_ends_mem hQ (hR' _ (List.getElem_mem _)) (by wr_omega) ht').2
 
 /-- The faces of the cells of the annulus are not the hole. -/
 theorem ann_faces_off (t : Fin su.ext.rc.outerCells.length) :
@@ -225,10 +225,10 @@ theorem W_walk (Wc : LetterChord su.msA.M'.toNodeMap su.fa su.Ωc) {Q : Path} {V
         rcases Nat.eq_zero_or_pos k with rfl | hk0
         · rw [letterGetD_zero]; exact hfirst
         · have hprev : ¬ Q.edges.getD (k - 1) 0 ∈
-              (T.outerSubgraph arcChoice su.ext.rc.Γ_g).edges := h0.resolve_left (by omega)
-          obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+              (T.outerSubgraph arcChoice su.ext.rc.Γ_g).edges := h0.resolve_left (by wr_omega)
+          obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by wr_omega⟩
           simp only [Nat.add_sub_cancel] at hprev
-          rw [List.getD_eq_getElem _ _ (by omega)] at hprev hin
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at hprev hin
           obtain ⟨ψ, hψ⟩ := (hE _ (List.getElem_mem _)).resolve_left hprev
           exact su.switch_Ω hQ hk (Or.inr ⟨hψ, hin⟩)
       exact Or.inl ⟨su.annNode_of_Ω hΩ, hcorner _ hv hΩ⟩)
@@ -268,10 +268,10 @@ theorem S_walk {φ : Fin 2} (Sc : LetterChord (su.msR φ).M'.toNodeMap (su.fr φ
         rcases Nat.eq_zero_or_pos k with rfl | hk0
         · rw [letterGetD_zero]; exact hfirst
         · have hprev : ¬ Q.edges.getD (k - 1) 0 ∈
-              su.ext.rc.emb.eEmb '' (su.prep.rect φ).E_rect := h0.resolve_left (by omega)
-          obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+              su.ext.rc.emb.eEmb '' (su.prep.rect φ).E_rect := h0.resolve_left (by wr_omega)
+          obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by wr_omega⟩
           simp only [Nat.add_sub_cancel] at hprev
-          rw [List.getD_eq_getElem _ _ (by omega)] at hprev hin
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at hprev hin
           exact su.switch_Ω hQ hk (Or.inl ⟨(hE _ (List.getElem_mem _)).resolve_right hprev, hin⟩)
       rw [List.getD_eq_getElem _ _ hk] at hin
       obtain ⟨t, ht⟩ := su.rect_cell φ hin
@@ -374,7 +374,7 @@ theorem S_keeps {φ : Fin 2} (Sc : LetterChord (su.msR φ).M'.toNodeMap (su.fr �
     refine su.S_walk Sc (Path.reverse_isPathIn hs) ?_ ?_ ?_ ?_ e (List.mem_reverse.mpr h') her t ht
     · intro e' he'
       exact su.prep.hbx_E φ k hk1 hk2 e' (letterSubpath_edges_mono (P := su.radX φ k)
-        (Nat.zero_le _) hax (by omega) e' (List.mem_reverse.mp he'))
+        (Nat.zero_le _) hax (by wr_omega) e' (List.mem_reverse.mp he'))
     · rw [Path.reverse_first hs.1, Path.subpath_last (P := radX₀ φ (su.ext.sel φ k)) hax hbX]
       exact su.cX_Ω φ k
     · intro v hv hΩ
@@ -400,7 +400,7 @@ theorem S_keeps {φ : Fin 2} (Sc : LetterChord (su.msR φ).M'.toNodeMap (su.fr �
     refine su.S_walk Sc (Path.reverse_isPathIn hs) ?_ ?_ ?_ ?_ e (List.mem_reverse.mpr h') her t ht
     · intro e' he'
       exact su.prep.hby_E φ k hk1 hk2 e' (letterSubpath_edges_mono (P := su.radY φ k)
-        (Nat.zero_le _) hay (by omega) e' (List.mem_reverse.mp he'))
+        (Nat.zero_le _) hay (by wr_omega) e' (List.mem_reverse.mp he'))
     · rw [Path.reverse_first hs.1, Path.subpath_last (P := radY₀ φ (su.ext.sel φ k)) hay hbY]
       exact su.cY_Ω φ k
     · intro v hv hΩ
@@ -457,15 +457,15 @@ theorem D_leg_off (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) {ψ : Fin 2} {k :
   obtain ⟨-, hAa, hBb, -⟩ := su.level_rails i hi
   have hab := su.aS_lt_bS
   rw [Fin.lt_def] at hAa hBb hab
-  have h1 : (letterRailA hn i).1 < k.1 := by rcases hk with rfl | rfl <;> omega
-  have h2 : k.1 < (letterRailB hn i).1 := by rcases hk with rfl | rfl <;> omega
+  have h1 : (letterRailA hn i).1 < k.1 := by rcases hk with rfl | rfl <;> wr_omega
+  have h2 : k.1 < (letterRailB hn i).1 := by rcases hk with rfl | rfl <;> wr_omega
   exact Set.disjoint_left.mp (su.cyc.hfull_miss i ψ k h1 h2) (su.leg_full h) hv
 
 /-- A level cycle below the extra level misses the cycle of the extra level. -/
 theorem D_ring_off (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) {v : ℕ}
     (hv : v ∈ (su.cyc.D i).verts) : v ∉ (C (su.ring (letterEx n))).verts := fun h =>
   Set.disjoint_left.mp (su.cyc.hD_out i (su.ring (letterEx n))
-    (by simp only [ring, letterEx]; omega)).1 hv h
+    (by simp only [ring, letterEx]; wr_omega)).1 hv h
 
 /-- A level cycle below the extra level misses the paths of the four annulus chords: their legs
 are on the paths `a*` and `b*`, and their arcs are on the cycle of the extra level. -/
@@ -520,9 +520,9 @@ theorem P_S_ν (φ : Fin 2) {k : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hk2 : k.1 ≤ 8
     simp only [Λ, List.mem_append, not_or]
     refine ⟨⟨⟨fun h => hΩ (su.Xb_Ω h), fun h => ?_⟩, fun h => hΩ (su.Yb_Ω h)⟩, fun h => ?_⟩
     · exact su.full_disj (Or.inr fun e => by
-        have := congrArg Fin.val e; simp only at this; omega) hv ((su.side_full φ).1 h)
+        have := congrArg Fin.val e; simp only at this; wr_omega) hv ((su.side_full φ).1 h)
     · exact su.full_disj (Or.inr fun e => by
-        have := congrArg Fin.val e; simp only at this; omega) hv ((su.side_full φ).2 h)
+        have := congrArg Fin.val e; simp only at this; wr_omega) hv ((su.side_full φ).2 h)
   refine ⟨(ch.S1 φ).not_mem_ν (fun h => ?_) hΛ, (ch.S2 φ).not_mem_ν (fun h => ?_) hΛ⟩
   · exact su.full_disj (Or.inr hka) hv (su.rail_full φ su.aS ((ch.S1_nds φ v).mp h).1)
   · exact su.full_disj (Or.inr hkb) hv

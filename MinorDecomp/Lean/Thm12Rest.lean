@@ -124,21 +124,21 @@ private lemma rest_free_eq (Z C M k Rst TT R48 : ℕ) :
         R48 := by
   rw [Assn.free_add', Assn.free_add', Assn.free_add']
   have e : Z + thStZ C M k Rst = Z + 3 * C + 16 * M + 20 * k + 24 + Rst + Rst + (C + M + 2) +
-      Rst := by unfold thStZ thDwZ; omega
-  rw [show Z + (thStZ C M k Rst + 4 * C) = Z + thStZ C M k Rst + 4 * C by omega,
-    show Z + (thStZ C M k Rst + 4 * C + TT) = Z + thStZ C M k Rst + 4 * C + TT by omega, e]
+      Rst := by unfold thStZ thDwZ; wr_omega
+  rw [show Z + (thStZ C M k Rst + 4 * C) = Z + thStZ C M k Rst + 4 * C by wr_omega,
+    show Z + (thStZ C M k Rst + 4 * C + TT) = Z + thStZ C M k Rst + 4 * C + TT by wr_omega, e]
 
 private lemma add_k_le_ml49Qa (s k : ℕ) : s + k ≤ ml49Qa s k := by
-  have h1 : 1 ≤ ml49X s k := by unfold ml49X; omega
+  have h1 : 1 ≤ ml49X s k := by unfold ml49X; wr_omega
   have h8 : ml49X s k ≤ ml49X s k ^ 8 := by
     calc ml49X s k = ml49X s k ^ 1 := (pow_one _).symm
       _ ≤ ml49X s k ^ 8 := Nat.pow_le_pow_right h1 (by norm_num)
-  unfold ml49Qa; unfold ml49X at h8 ⊢; omega
+  unfold ml49Qa; unfold ml49X at h8 ⊢; wr_omega
 
 /-- Cut a zero area of `TT` words into the area of the records and the rest. -/
 private lemma free_cut (a n TT : ℕ) (h : n ≤ TT) :
     Assn.free a TT = Assn.free a n * Assn.free (a + n) (TT - n) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 /-- The store holds no debt. -/
 instance Affine.thSbdAssn {L : SBDLayout} {S : SBDState} : Affine (sbdAssn L S) := by
@@ -173,15 +173,15 @@ theorem thRest_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stP tsP m48P : �
   simp only [RtIn.Z, RtIn.L, RtIn.G, RtIn.Q, RtIn.Qc, thRestCost] at hZ hTT hw ⊢
   sep_apply rest_free_eq Z C M k Rst TT R48
   have hZ' : Z + 3 * C + 16 * M + 20 * k + 24 + Rst + Rst + (C + M + 2) + Rst + 4 * C + TT +
-      R48 < 2 ^ w := by unfold thStZ thDwZ at hZ; omega
-  have hsp : sbdSpace C C C C C C C = 45 + 39 * C := by unfold sbdSpace hgSpace; omega
+      R48 < 2 ^ w := by unfold thStZ thDwZ at hZ; wr_omega
+  have hsp : sbdSpace C C C C C C C = 45 + 39 * C := by unfold sbdSpace hgSpace; wr_omega
   rw [hsp] at hw
   have hQ1 := add_k_le_ml49Qa (ml47S c47 k + k) k
   subst hN
   -- Main Lemmas 4.3 to 4.7
   have hmult := ofGraphNat_multiplicity_le_one hPG
   have hrank := HGraph.ofGraphNat_rank_le_two PG
-  have hsc : Z + thStZ S.capN M k Rst < 2 ^ w := by unfold thStZ thDwZ at hZ ⊢; omega
+  have hsc : Z + thStZ S.capN M k Rst < 2 ^ w := by unfold thStZ thDwZ at hZ ⊢; wr_omega
   have hOkS : ThStIn.Ok w c44 c45 c47 ⟨HGraph.ofGraphNat PG, mkSBDLayout h S.capN S.capN S.capN
       S.capN S.capN S.capN S.capN, k, S, M, Rst⟩ :=
     ⟨hk, h3, hmult, hrank, HGraph.ofGraphNat_isNormal hPG.1 hno, hpre, hAd, hU0, hcap, hdT, hmU,
@@ -199,25 +199,25 @@ theorem thRest_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stP tsP m48P : �
   have hte1 := hV1.teNext_le
   have hta : S1.ttArea k (ml49Qa (ml47S c47 k + k) k) S1.capN ≤ TT := by
     have := ttArea_le hV1 k (ml49Qa (ml47S c47 k + k) k)
-    have h3C : 2 * S1.teNext + S1.capN ≤ 3 * S.capN := by omega
+    have h3C : 2 * S1.teNext + S1.capN ≤ 3 * S.capN := by wr_omega
     exact this.trans ((Nat.mul_le_mul_left _ h3C).trans hTT)
   have htc : S1.ttCost k (ml49Qa (ml47S c47 k + k) k) (ml49Qc (ml47S c47 k + k) k) S1.capN ≤
       thTorsoCost k (ml49Qa (ml47S c47 k + k) k) (ml49Qc (ml47S c47 k + k) k) 1 *
         (3 * S.capN) := by
     have := ttCost_le hV1 k (ml49Qa (ml47S c47 k + k) k) (ml49Qc (ml47S c47 k + k) k)
-    have h3C : 2 * S1.teNext + S1.capN ≤ 3 * S.capN := by omega
+    have h3C : 2 * S1.teNext + S1.capN ≤ 3 * S.capN := by wr_omega
     exact this.trans (Nat.mul_le_mul_left _ h3C)
   -- the records of the torsos
   sep_step
   sep_step
   sep_step
-  have hrate := ml49Rate_of (k := k) w (show 1 ≤ ml47S c47 k + k by omega)
+  have hrate := ml49Rate_of (k := k) w (show 1 ≤ ml47S c47 k + k by wr_omega)
   sep_apply free_cut (Z + 3 * S.capN + 16 * M + 20 * k + 24 + Rst + Rst + (S.capN + M + 2) + Rst +
     4 * S.capN) (S1.ttArea k (ml49Qa (ml47S c47 k + k) k) S1.capN) TT hta
   sep_step from (⟨HGraph.ofGraphNat PG, mkSBDLayout h S.capN S.capN S.capN S.capN S.capN S.capN
     S.capN, k, ml47S c47 k, ml49Qa (ml47S c47 k + k) k, ml49Qc (ml47S c47 k + k) k, S1⟩ :
     ThTorsosIn)
-  iterate 7 (on_goal 2 => (rw [hb0]; simp only [mkSBDLayout, hgSpace]; omega))
+  iterate 7 (on_goal 2 => (rw [hb0]; simp only [mkSBDLayout, hgSpace]; wr_omega))
   -- Main Lemma 4.8
   have hN : (HGraph.ofGraphNat PG).IsNormal := HGraph.ofGraphNat_isNormal hPG.1 hno
   have hn0 : 0 < PG.n := by
@@ -226,17 +226,17 @@ theorem thRest_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stP tsP m48P : �
       have hm : PG.m = 0 := by
         cases hE : PG.edges with
         | nil => simp [Graph.m, hE]
-        | cons e es => have := (hPG.1 e (by simp [hE])).1; omega
+        | cons e es => have := (hPG.1 e (by simp [hE])).1; wr_omega
       have hc : (HGraph.ofGraphNat PG).edges.card = PG.n + PG.m := Finset.card_range _
       have h3' : 3 ≤ (HGraph.ofGraphNat PG).edges.card := h3
-      omega
+      wr_omega
     · exact h0
   have hP48 : ML48Pre (HGraph.ofGraphNat PG) PG k S1 tds :=
     ⟨hN, hPG.1, hn0, (HGraph.ofGraphNat_verts hPG.1).symm, (HGraph.ofGraphNat_primalSimple PG).symm,
       ValidAdh.n_le_capVG hVA1 hPG.1 hN, hVA1, hsm1, fun t ht => h_11 hVA1 t ht⟩
   have hb48 : (k + (HGraph.ofGraphNat PG).rank + 1) * ((HGraph.ofGraphNat PG).size + 1) +
       tlSum S1 tds S1.capN ≤ (k + 3) * ((HGraph.ofGraphNat PG).size + 1) + TT :=
-    Nat.add_le_add (Nat.mul_le_mul_right _ (by omega)) (h_14.trans hta)
+    Nat.add_le_add (Nat.mul_le_mul_right _ (by wr_omega)) (h_14.trans hta)
   have hB48 : ml48Bound c48 ⟨HGraph.ofGraphNat PG, PG, mkSBDLayout h S.capN S.capN S.capN S.capN
       S.capN S.capN S.capN, k, S1, tds, R48⟩ ≤
       c48 * ((k + 3) * ((HGraph.ofGraphNat PG).size + 1) + TT) :=
@@ -247,8 +247,8 @@ theorem thRest_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stP tsP m48P : �
   have hz4 : Z + 3 * S.capN + 16 * M + 20 * k + 24 + Rst + Rst + (S.capN + M + 2) + Rst +
       4 * S.capN + TT + R48 < 2 ^ w := hZ'
   sep_step
-  have htP4 : tP + 4 * S1.capN < 2 ^ w := by rw [hcN1, htP]; linarith only [hz4]
-  have hsc4 : cur + TT + R48 < 2 ^ w := by rw [hcur, htP]; linarith only [hz4]
+  have htP4 : tP + 4 * S1.capN < 2 ^ w := by rw [hcN1, htP]; wr_linarith only [hz4]
+  have hsc4 : cur + TT + R48 < 2 ^ w := by rw [hcur, htP]; wr_linarith only [hz4]
   have hsca : Z + 3 * S.capN + 16 * M + 20 * k + 24 + Rst + Rst + (S.capN + M + 2) + Rst +
       4 * S.capN + TT = cur + TT := by rw [hcur, htP]
   rw [hsca]

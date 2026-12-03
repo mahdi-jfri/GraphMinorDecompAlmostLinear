@@ -213,7 +213,7 @@ lemma decomp_basic_facts {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
     · exact h0
     · exfalso
       have hle := hlf.1.mp h1v
-      omega
+      wr_omega
   have hfull := connChipTorsoEdges_facts hV hOk.ht_cap hOk.ht_act hnl
   have hnhLen : (I.S_src.nodeHalfEdges I.t).length = m :=
     (hV.node_dll I.t hOk.ht_cap hOk.ht_act).2.1
@@ -238,8 +238,8 @@ lemma decomp_basic_facts {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
     exact h1.trans h2
   have hm3 : 3 ≤ m := by
     rcases hV.supercubic tN with hle1 | hge3
-    · exfalso; omega
-    · omega
+    · exfalso; wr_omega
+    · wr_omega
   have hTorsoSz : (I.S_src.torsoHGraph I.t).size ≤ size0 := hSizeEq ▸ hcs.2
   have hSumInc_eq : (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum =
       ∑ e ∈ (I.S_src.torsoHGraph I.t).edges, ((I.S_src.torsoHGraph I.t).inc e).card := by
@@ -252,8 +252,8 @@ lemma decomp_basic_facts {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
   have hSizeForm : (I.S_src.torsoHGraph I.t).size =
       m + (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum := by
     unfold HGraph.size; rw [hEdgesCard, hSumInc_eq]
-  have hSumLe : (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum ≤ size0 := by omega
-  have hmLe : m ≤ size0 := by omega
+  have hSumLe : (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum ≤ size0 := by wr_omega
+  have hmLe : m ≤ size0 := by wr_omega
   have hnLe : n ≤ size0 := by
     have h1 : n ≤ (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum := by
       have : n = (C.toFinset.biUnion fun e => I.S_src.hg.toHGraph.inc e).card := rfl
@@ -261,14 +261,14 @@ lemma decomp_basic_facts {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
       calc (C.toFinset.biUnion fun e => I.S_src.hg.toHGraph.inc e).card
           ≤ ∑ e ∈ C.toFinset, (I.S_src.hg.toHGraph.inc e).card := Finset.card_biUnion_le
         _ = (C.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum := List.sum_toFinset _ hfull.1
-    omega
+    wr_omega
   have hWorkLe : edgeSetWork I.S_src.hg.toHGraph C ≤ size0 + 1 := by
     have hmap : ∀ (ls : List ℕ), (ls.map fun e => (I.S_src.hg.toHGraph.inc e).card + 1).sum =
         (ls.map fun e => (I.S_src.hg.toHGraph.inc e).card).sum + ls.length := by
       intro ls; induction ls with
       | nil => rfl
-      | cons a as ih => simp [ih]; omega
-    unfold edgeSetWork; rw [hmap, hCLen]; omega
+      | cons a as ih => simp [ih]; wr_omega
+    unfold edgeSetWork; rw [hmap, hCLen]; wr_omega
   have hLam0 : I.S_src.hg.toHGraph.lam C.toFinset = 0 := by
     have hE : C.toFinset = I.S_src.torsoEdgeSet tN.val := hfull.2.1
     rw [hE]
@@ -278,9 +278,9 @@ lemma decomp_basic_facts {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
     have hSumR := connChipCopy_torso_sum_inc hfull.2.1 hOk.hRank
     rw [hCLen] at hSumR
     rw [hLam0, Nat.add_zero]
-    have : I.r * m ≤ 2 * I.r * (m + 1) := by nlinarith only [hm3]
+    have : I.r * m ≤ 2 * I.r * (m + 1) := by wr_nlinarith only [hm3]
     dsimp only [C] at *
-    omega
+    wr_omega
   exact ⟨hnl, hm3, hCLen, hnhLen, hfull.1, hfull.2.1, hCsub, hEdgesCard,
     hTorsoSz, hSumLe, hnLe, hmLe, hWorkLe, hLam0, hIncCap, hSizeEq⟩
 
@@ -315,8 +315,8 @@ private lemma decompWordBounds_of_ok {w s kB r m size0 workP totalTank : ℕ}
     DecompWordBounds w s kB r m size0 workP := by
   let T := 3 * (s + 1) ^ r
   have hT_pos : 3 ≤ T := by
-    have := Nat.one_le_pow r (s + 1) (by omega); dsimp only [T]; omega
-  have hMax : workP + connChipDecompMaxSpace s kB r m size0 + 2 < 2 ^ w := by omega
+    have := Nat.one_le_pow r (s + 1) (by wr_omega); dsimp only [T]; wr_omega
+  have hMax : workP + connChipDecompMaxSpace s kB r m size0 + 2 < 2 ^ w := by wr_omega
   let capN := connChipDecompCapN m
   let capTE := connChipDecompCapTE m
   let capA := connChipDecompCapA s r m size0
@@ -325,43 +325,43 @@ private lemma decompWordBounds_of_ok {w s kB r m size0 workP totalTank : ℕ}
   let capI := connChipDecompCapI s r m size0
   have hSbd_le : sbdSpace capN capTE capA capV capE capI 0 ≤
       connChipDecompMaxSpace s kB r m size0 := by
-    unfold connChipDecompMaxSpace; dsimp only [capN, capTE, capA, capV, capE, capI]; omega
+    unfold connChipDecompMaxSpace; dsimp only [capN, capTE, capA, capV, capE, capI]; wr_omega
   have hHg_le : hgSpace size0 (2 * (m + 1)) (1 + 2 * r * (m + 1)) ≤
       connChipDecompMaxSpace s kB r m size0 := by
-    unfold connChipDecompMaxSpace; dsimp only; omega
+    unfold connChipDecompMaxSpace; dsimp only; wr_omega
   have hPost_le : connChipPostStarSpace s kB r m capN capE ≤
       connChipDecompMaxSpace s kB r m size0 := by
-    unfold connChipDecompMaxSpace; dsimp only [capN, capE]; omega
+    unfold connChipDecompMaxSpace; dsimp only [capN, capE]; wr_omega
   have hPre_le : 19 + m + 4 * size0 ≤ connChipDecompMaxSpace s kB r m size0 := by
-    unfold connChipDecompMaxSpace; dsimp only; omega
+    unfold connChipDecompMaxSpace; dsimp only; wr_omega
   have hSbdExp : 7 * capN + 15 * capTE + 2 * capA + 4 * capV + 5 * capE + 5 * capI ≤
       sbdSpace capN capTE capA capV capE capI 0 := by
-    unfold sbdSpace hgSpace; omega
+    unfold sbdSpace hgSpace; wr_omega
   have hHgExp : 5 * (1 + 2 * r * (m + 1)) ≤
       hgSpace size0 (2 * (m + 1)) (1 + 2 * r * (m + 1)) := by
-    unfold hgSpace; omega
+    unfold hgSpace; wr_omega
   have hPostExp : T + 2 * T * r + m * (50 * (r + 1) * (T + 1)) ≤
       connChipPostStarSpace s kB r m capN capE := by
-    unfold connChipPostStarSpace; dsimp only [T]; omega
+    unfold connChipPostStarSpace; dsimp only [T]; wr_omega
   have h2Tr_eq : 2 * (T * r) = 2 * T * r := by ring
-  have hTr_le : T * r ≤ m * (T * r) := Nat.le_mul_of_pos_left _ (by omega)
-  have h2Tr_le : 2 * (T * r) ≤ m * (2 * (T * r)) := Nat.le_mul_of_pos_left _ (by omega)
-  have h3Tr_le : 3 * (T * r) ≤ m * (3 * (T * r)) := Nat.le_mul_of_pos_left _ (by omega)
+  have hTr_le : T * r ≤ m * (T * r) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h2Tr_le : 2 * (T * r) ≤ m * (2 * (T * r)) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h3Tr_le : 3 * (T * r) ≤ m * (3 * (T * r)) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hTrFit_le : 1 + 2 * r * (T + 1) ≤ m * (50 * (r + 1) * (T + 1)) := by
     have h1 : 1 + 2 * r * (T + 1) ≤ 50 * (r + 1) * (T + 1) := by
-      have : 2 * r * (T + 1) + 1 ≤ (2 * r + 1) * (T + 1) := by nlinarith only [hT_pos]
+      have : 2 * r * (T + 1) + 1 ≤ (2 * r + 1) * (T + 1) := by wr_nlinarith only [hT_pos]
       have : (2 * r + 1) * (T + 1) ≤ 50 * (r + 1) * (T + 1) :=
-        Nat.mul_le_mul_right _ (by omega)
-      omega
-    exact h1.trans (Nat.le_mul_of_pos_left _ (by omega))
+        Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega
+    exact h1.trans (Nat.le_mul_of_pos_left _ (by wr_omega))
   have hSizeFit_le : (r + 1) * (m + 1) + T * r ≤
       (1 + 2 * r * (m + 1)) + capE + capA := by
     have h1 : (r + 1) * (m + 1) = r * (m + 1) + (m + 1) := by ring
-    have h2 : r * (m + 1) ≤ 1 + 2 * r * (m + 1) := by nlinarith only [hm3]
-    have h3 : m + 1 ≤ capE := by unfold capE connChipDecompCapE; omega
+    have h2 : r * (m + 1) ≤ 1 + 2 * r * (m + 1) := by wr_nlinarith only [hm3]
+    have h3 : m + 1 ≤ capE := by unfold capE connChipDecompCapE; wr_omega
     have h4 : T * r ≤ capA := by
-      change T * r ≤ 1 + size0 + m * (T * r); omega
-    omega
+      change T * r ≤ 1 + size0 + m * (T * r); wr_omega
+    wr_omega
   have hCapN_def : capN = 2 * m + 1 := rfl
   have hCapTE_def : capTE = 2 * m + 2 := rfl
   have hCapA_def : capA = 1 + size0 + m * (T * r) := rfl
@@ -369,9 +369,9 @@ private lemma decompWordBounds_of_ok {w s kB r m size0 workP totalTank : ℕ}
   have hCapE_def : capE = m + 1 + m * (T + 2) := rfl
   have hCapI_def : capI = 1 + size0 + m * (3 * (T * r)) := rfl
   dsimp only [capN, capTE, capA, capV, capE, capI, T] at *
-  refine ⟨hT_pos, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨hT_pos, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## Helper 1: `connChipDecompMeta` -/
 
@@ -492,7 +492,7 @@ theorem connChipDecompMeta_meets {w : ℕ} {prog : Program} {f geomP : ℕ}
   have ht_szL : I.t < I.S_src.nSize.length := by rw [hSV.len_nSize]; exact hOk.ht_cap
   have hDegW : I.L_src.nDegP + I.S_src.nDeg.length < 2 ^ w := by rw [hSV.len_nDeg]; exact hAd.nDegP
   have hSzW : I.L_src.nSizeP + I.S_src.nSize.length < 2 ^ w := by rw [hSV.len_nSize]; exact hAd.nSizeP
-  have hW14 : workP + 14 < 2 ^ w := by have := hWB.hPre; omega
+  have hW14 : workP + 14 < 2 ^ w := by have := hWB.hPre; wr_omega
   sep_apply sbdAssn_split_meta I.L_src I.S_src
   sep_apply list_14_rep_split workP
   -- 1. Load `hdrP`, `nDegP`, `nSizeP`, `srcVNext`, `m`, `size0`.
@@ -511,7 +511,7 @@ theorem connChipDecompMeta_meets {w : ℕ} {prog : Program} {f geomP : ℕ}
   -- 2. Call `geomP(s, kB, r, workP)`, load `T`, compute `Tr`.
   have hks := hOk.hks
   have hGeomFit := hOk.hGeomFit
-  have h24 : 24 < 2 ^ w := by have := hOk.h28; omega
+  have h24 : 24 < 2 ^ w := by have := hOk.h28; wr_omega
   have hTrW : 3 * (I.s + 1) ^ I.r * I.r < 2 ^ w := hWB.hTr
   sep_step from (I.s, I.kB, I.r)
   sep_step
@@ -524,7 +524,7 @@ theorem connChipDecompMeta_meets {w : ℕ} {prog : Program} {f geomP : ℕ}
   have hCapN : 2 * m + 1 < 2 ^ w := by
     rw [hm_eq]; exact lt_of_le_of_lt (Nat.le_add_right _ 2) hWB.hCapN
   have hCapTE : 2 * m + 2 < 2 ^ w := by
-    rw [hm_eq]; have := hWB.hCapTE; unfold connChipDecompCapTE at this; omega
+    rw [hm_eq]; have := hWB.hCapTE; unfold connChipDecompCapTE at this; wr_omega
   sep_apply list_9_rep_split workP
   sep_step; sep_step; sep_step; sep_step; sep_step
   clear hCapN hCapTE
@@ -533,8 +533,8 @@ theorem connChipDecompMeta_meets {w : ℕ} {prog : Program} {f geomP : ℕ}
   have hT2 : T + 2 < 2 ^ w := by
     rw [hT]
     have h1 : 3 * (I.s + 1) ^ I.r + 2 ≤ I.S_src.nDeg.getD I.t 0 * (3 * (I.s + 1) ^ I.r + 2) :=
-      Nat.le_mul_of_pos_left _ (by have := hBas.2.1; omega)
-    have := hWB.hMT2; omega
+      Nat.le_mul_of_pos_left _ (by have := hBas.2.1; wr_omega)
+    have := hWB.hMT2; wr_omega
   have h2Tr : 2 * Tr < 2 ^ w := by rw [hTr, hT]; exact hWB.h2Tr
   have h3Tr : 3 * Tr < 2 ^ w := by rw [hTr, hT]; exact hWB.h3Tr
   have hMTr : m * Tr < 2 ^ w := by rw [hm_eq, hTr, hT]; exact hWB.hMTr
@@ -557,7 +557,7 @@ theorem connChipDecompMeta_meets {w : ℕ} {prog : Program} {f geomP : ℕ}
   rw [decomp_pure_eq_one ⟨rfl, rfl⟩, one_mul, list_9_open, geomOutBox_def, metaFirst5Box_def]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm ($ _)]
-  refine Assn.mul_le_mul_of_le (le_of_eq ?_) (Assn.credits_le_gc (by omega))
+  refine Assn.mul_le_mul_of_le (le_of_eq ?_) (Assn.credits_le_gc (by wr_omega))
   rw [hsrcVNext, hm_eq, hsz_eq, hTr, hT]
   dsimp only [connChipDecompCapN, connChipDecompCapTE, connChipDecompCapA,
     connChipDecompCapV, connChipDecompCapE, connChipDecompCapI]
@@ -653,7 +653,7 @@ private lemma carveDecompPreBuffers (workP m size0 rest : ℕ) :
   let r3 := size0 + r4
   let r2 := size0 + r3
   let r1 := size0 + r2
-  have hEq : m + 4 * size0 + 5 + rest = m + r1 := by dsimp only [r1, r2, r3, r4, r5, r6, r7]; omega
+  have hEq : m + 4 * size0 + 5 + rest = m + r1 := by dsimp only [r1, r2, r3, r4, r5, r6, r7]; wr_omega
   rw [hEq]
   have chain : ∀ {P Q S T : Assn}, P ≤ Q * S * Assn.gc → S ≤ T * Assn.gc → P ≤ Q * T * Assn.gc := by
     intro P Q S T hP hS
@@ -678,7 +678,7 @@ private lemma carveDecompPreBuffers (workP m size0 rest : ℕ) :
   have h27 := chain g2 h37
   have h17 := chain g1 h27
   have h07 := chain g0 h17
-  have hDst : workP + 14 + m + size0 + size0 + size0 + size0 + 2 + 1 + 2 = workP + 19 + m + 4 * size0 := by omega
+  have hDst : workP + 14 + m + size0 + size0 + size0 + size0 + 2 + 1 + 2 = workP + 19 + m + 4 * size0 := by wr_omega
   rw [hDst] at h07
   refine le_trans h07 (Assn.mul_le_mul_of_le (le_of_eq ?_) le_rfl)
   simp only [mul_assoc]
@@ -767,29 +767,29 @@ private lemma decomp_post_runOk {w : ℕ} {I : ConnChipDecompIn} {workP outResP 
     dsimp only [x, ConnChipDecompIn.prepStarIn, m, size0]
     rw [hCLen']
     have := hBas.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
   have hCurPost_le : curP + connChipPostStarSpace I.s I.kB I.r m x.capN x.capE ≤
       workP + connChipDecompMaxSpace I.s I.kB I.r m size0 := by
     unfold connChipDecompMaxSpace
     dsimp only [curP, starH, dstH, x, ConnChipDecompIn.prepStarIn, ConnChipPrepareStarIn.starSpace, m, size0] at hPrepSp_le ⊢
-    omega
+    wr_omega
   have hTankAddr : curP + connChipPostStarSpace I.s I.kB I.r x.prep.init.C.length x.capN x.capE + 2 < 2 ^ w := by
     rw [hCLen]
     have hTL := hOk.hTankLen; have hWA := hOk.hWorkAddr
     dsimp only [curP, starH, dstH, x, ConnChipDecompIn.prepStarIn, m, size0] at hCurPost_le ⊢
-    omega
+    wr_omega
   have hCopyAddrs : (mkHGLayout dstH copy.capV copy.capE copy.capI).FullAddrs w copy := by
     have hsp : dstH + hgSpace copy.capV copy.capE copy.capI < 2 ^ w := by
       have : dstH + hgSpace copy.capV copy.capE copy.capI = starH := by
         dsimp only [starH, connChipPrepareSpace, x, ConnChipDecompIn.prepStarIn]
         rw [hCopyCapV, hCopyCapE, hCopyCapI]
-      rw [this]; dsimp only [curP] at hTankAddr; omega
+      rw [this]; dsimp only [curP] at hTankAddr; wr_omega
     exact mkHGLayout_fullAddrs rfl rfl rfl hsp
   have hStarAddrs : (mkSBDLayoutG starH x.capN x.capTE x.capA x.capV x.capE x.capI x.gmP).AddrsOk
       ((x.starInput copy vs bd n dstH starH).result q) w := by
     have hgw : x.gmP + x.capVG < 2 ^ w := hOk.hGmW
     have hsp : starH + sbdSpace x.capN x.capTE x.capA x.capV x.capE x.capI 0 < 2 ^ w := by
-      change curP < 2 ^ w; omega
+      change curP < 2 ^ w; wr_omega
     have hCaps0 : ((x.starInput copy vs bd n dstH starH).result q).capN = x.capN ∧
         ((x.starInput copy vs bd n dstH starH).result q).capTE = x.capTE ∧
         ((x.starInput copy vs bd n dstH starH).result q).capA = x.capA ∧
@@ -803,13 +803,13 @@ private lemma decomp_post_runOk {w : ℕ} {I : ConnChipDecompIn} {workP outResP 
         hLoopInv.2.2.2.2.2.2.2.2.1, rfl⟩
     unfold sbdSpace hgSpace at hsp
     constructor <;> simp only [mkSBDLayoutG, mkSBDLayout, mkHGLayout, hgSpace, hCaps0.1, hCaps0.2.1,
-      hCaps0.2.2.1, hCaps0.2.2.2.1, hCaps0.2.2.2.2.1, hCaps0.2.2.2.2.2.1, hCaps0.2.2.2.2.2.2] <;> omega
+      hCaps0.2.2.1, hCaps0.2.2.2.1, hCaps0.2.2.2.2.1, hCaps0.2.2.2.2.2.1, hCaps0.2.2.2.2.2.2] <;> wr_omega
   have hCopyInc_le : copy.incNext ≤ 1 + I.r * (x.prep.init.C.length + 1) := by
     have h1 := connChipCopy_initial_inc_bound hOk.hVA_src hOk.ht_deg hBas.2.2.2.2.2.1 hOk.hRank hCopyIncNext
     have : I.r * (connChipTorsoEdges I.S_src I.t).length ≤ I.r * ((connChipTorsoEdges I.S_src I.t).length + 1) :=
       Nat.mul_le_mul_left _ (Nat.le_succ _)
     dsimp only [x, ConnChipDecompIn.prepStarIn]
-    omega
+    wr_omega
   have hCopySz_le : copy.toHGraph.size ≤ size0 := hCopySize ▸ hBas.2.2.2.2.2.2.2.2.1
   refine
     { hVA_src := hOk.hVA_src
@@ -839,16 +839,16 @@ private lemma decomp_post_runOk {w : ℕ} {I : ConnChipDecompIn} {workP outResP 
         dsimp only [x, ConnChipDecompIn.prepStarIn]
         rw [hCLen']
         refine ⟨rfl, rfl, ?_, ?_, le_rfl, ?_⟩
-        · unfold connChipDecompCapA; dsimp only [m, size0] at hCopySz_le ⊢; omega
+        · unfold connChipDecompCapA; dsimp only [m, size0] at hCopySz_le ⊢; wr_omega
         · unfold connChipDecompCapV
           have h2 : 2 * (3 * (I.s + 1) ^ I.r * I.r) = 2 * (3 * (I.s + 1) ^ I.r) * I.r := by ring
           have hn := hBas.2.2.2.2.2.2.2.2.2.2.1
           rw [hnEq, ← h2]
-          dsimp only [m, size0] at hn ⊢; omega
+          dsimp only [m, size0] at hn ⊢; wr_omega
         · unfold connChipDecompCapI
           have h3 : 3 * (3 * (I.s + 1) ^ I.r * I.r) = 3 * (3 * (I.s + 1) ^ I.r) * I.r := by ring
           rw [← h3]
-          dsimp only [m, size0] at hCopySz_le ⊢; omega
+          dsimp only [m, size0] at hCopySz_le ⊢; wr_omega
       hFits := by
         dsimp only [x, ConnChipDecompIn.prepStarIn]
         rw [hCLen']
@@ -856,8 +856,8 @@ private lemma decomp_post_runOk {w : ℕ} {I : ConnChipDecompIn} {workP outResP 
         have h1 := hWB.hCapI
         unfold connChipDecompCapI at h1
         have h2 : 3 * (3 * (I.s + 1) ^ I.r * I.r) = 3 * (3 * (I.s + 1) ^ I.r) * I.r := by ring
-        rw [← h2]; omega
-      hGeomAddr := by have := hWB.hPre; omega
+        rw [← h2]; wr_omega
+      hGeomAddr := by have := hWB.hPre; wr_omega
       hTankAddr := hTankAddr }
 
 private lemma decomp_prepStar_pre {w : ℕ} {I : ConnChipDecompIn} {workP outResP : ℕ}
@@ -893,20 +893,20 @@ private lemma decomp_prepStar_pre {w : ℕ} {I : ConnChipDecompIn} {workP outRes
   dsimp only [x, ConnChipDecompIn.prepStarIn]
   rw [hCLen']
   refine ⟨hBas.2.1,
-    by unfold connChipDecompCapN; omega,
-    by unfold connChipDecompCapTE; omega,
-    by unfold connChipDecompCapE; omega,
-    by unfold connChipDecompCapV; omega,
+    by unfold connChipDecompCapN; wr_omega,
+    by unfold connChipDecompCapTE; wr_omega,
+    by unfold connChipDecompCapE; wr_omega,
+    by unfold connChipDecompCapV; wr_omega,
     hOk.hCapVG,
-    by unfold connChipDecompCapI; omega,
-    by unfold connChipDecompCapA; omega,
+    by unfold connChipDecompCapI; wr_omega,
+    by unfold connChipDecompCapA; wr_omega,
     by rw [List.length_replicate]; exact hTorsoSz,
     by rw [List.length_replicate]; exact hTorsoSz,
     by rw [List.length_replicate]; exact hTorsoSz,
     hWB.h2m5,
     hWB.hCapI_E,
-    by have := hWB.h2m5; omega,
-    by omega,
+    by have := hWB.h2m5; wr_omega,
+    by wr_omega,
     hWB.h17⟩
 
 /-- Flat wrapper specification for the `prepStarP` call inside `connChipDecompPrep`,
@@ -1027,16 +1027,16 @@ private lemma decomp_prepStar_to_flat {w : ℕ} {prog : Program} {prepStarP : �
   have hPrepSp_le : connChipPrepareSpace x.prep ≤ hgSpace size0 (2 * (m + 1)) (1 + 2 * I.r * (m + 1)) := by
     unfold connChipPrepareSpace hgSpace
     dsimp only [x, ConnChipDecompIn.prepStarIn, m, size0]; rw [hCLen']
-    have := hBas.2.2.2.2.2.2.2.2.2.2.1; omega
+    have := hBas.2.2.2.2.2.2.2.2.2.2.1; wr_omega
   have hUsed_le : 19 + m + 4 * size0 + connChipPrepareSpace x.prep + x.starSpace + postSp ≤
       connChipDecompMaxSpace I.s I.kB I.r m size0 := by
     unfold connChipDecompMaxSpace
     dsimp only [x, ConnChipDecompIn.prepStarIn, ConnChipPrepareStarIn.starSpace, postSp, m, size0] at hPrepSp_le ⊢
-    omega
+    wr_omega
   have hTankFullW : dstHP + connChipPrepareSpace x.prep + x.starSpace < 2 ^ w := by
     have hTL := hOk.hTankLen; have hWA := hOk.hWorkAddr
-    dsimp only [dstHP, m, size0] at hUsed_le ⊢; omega
-  have hCopyW : dstHP + connChipPrepareSpace x.prep < 2 ^ w := by omega
+    dsimp only [dstHP, m, size0] at hUsed_le ⊢; wr_omega
+  have hCopyW : dstHP + connChipPrepareSpace x.prep < 2 ^ w := by wr_omega
   refine (htrip (x, postSp + remAfter) args).conseq (fun regs => ?_) (fun o _ => ?_)
   · -- Precondition implication.
     rw [mul_assoc]
@@ -1058,14 +1058,14 @@ private lemma decomp_prepStar_to_flat {w : ℕ} {prog : Program} {prepStarP : �
       have h2 := hBas.2.2.2.2.2.2.2.2.1
       have h3 := hBas.2.2.2.2.2.2.2.2.2.2.2.1
       have h4 := hBas.2.2.2.2.2.2.2.2.2.2.1
-      dsimp only [cCost, x, ConnChipDecompIn.prepStarIn, m, size0] at *; rw [hCLen']; omega
+      dsimp only [cCost, x, ConnChipDecompIn.prepStarIn, m, size0] at *; rw [hCLen']; wr_omega
     have hCred : ($ ((4000 * size0 + 7400 : ℕ) : ℤ)) ≤ ($ (cCost : ℤ)) * Assn.gc := by
       intro h c ⟨hh, hc⟩
       subst hh
       refine ⟨Heap.empty, Heap.empty, (cCost : ℤ),
         ((4000 * size0 + 7400 : ℕ) : ℤ) - (cCost : ℤ),
-        Heap.disjoint_empty_left _, by ext a; simp [Heap.union, Heap.empty], by omega, ⟨rfl, rfl⟩,
-        by change (0 : ℤ) ≤ _; omega⟩
+        Heap.disjoint_empty_left _, by ext a; simp [Heap.union, Heap.empty], by wr_omega, ⟨rfl, rfl⟩,
+        by change (0 : ℤ) ≤ _; wr_omega⟩
     have hArgs26 : args = [x.prep.init.L.hgL.descP, x.prep.init.L.nParEdgeP, x.prep.init.L.nEdgeHeadP,
         x.prep.init.L.hEdgeP, x.prep.init.L.hNextP, x.prep.init.L.hTorsoEP, x.prep.init.L.hNodeP,
         x.prep.init.t, cPtr, vOutP, bdOutP, outHdr, dstHP, x.prep.init.r, x.prep.init.C.length,
@@ -1091,10 +1091,10 @@ private lemma decomp_prepStar_to_flat {w : ℕ} {prog : Program} {prepStarP : �
         mappedP + x.mapped.length < 2 ^ w ∧ starHdr + 2 < 2 ^ w ∧ x.gmP + x.capVG < 2 ^ w :=
       ⟨hArgs26, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11,
         hTankFullW, hp12, hp13,
-        by dsimp only [singleP, outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; omega,
-        by dsimp only [verticesP, bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; omega,
-        by dsimp only [mappedP, verticesP, bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; omega,
-        by dsimp only [starHdr, singleP, outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; omega,
+        by dsimp only [singleP, outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; wr_omega,
+        by dsimp only [verticesP, bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; wr_omega,
+        by dsimp only [mappedP, verticesP, bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; wr_omega,
+        by dsimp only [starHdr, singleP, outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; wr_omega,
         hOk.hGmW⟩
     have hPureInner :
         [x.prep.init.L.hgL.descP, x.prep.init.L.nParEdgeP, x.prep.init.L.nEdgeHeadP,
@@ -1142,10 +1142,10 @@ private lemma decomp_prepStar_to_flat {w : ℕ} {prog : Program} {prepStarP : �
         hBas.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
         hp14, hp15, hp16,
         hAd.hgDescP, hAd.hgVDegP, hAd.hgVMarkP, hAd.hgEIncHeadP, hAd.hgIncVP, hAd.hgEiNextP,
-        by dsimp only [cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; omega,
-        by dsimp only [vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; omega,
-        by dsimp only [bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; omega,
-        by dsimp only [outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; omega,
+        by dsimp only [cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; wr_omega,
+        by dsimp only [vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; wr_omega,
+        by dsimp only [bdOutP, vOutP, cPtr, x, ConnChipDecompIn.prepStarIn, m, size0]; rw [List.length_replicate]; wr_omega,
+        by dsimp only [outHdr, mappedP, verticesP, bdOutP, vOutP, cPtr, m, size0]; wr_omega,
         hCopyW⟩
     have hPrePack :
         hgAssn I.L_src.hgL I.S_src.hg *
@@ -1248,9 +1248,9 @@ private lemma decomp_prepStar_to_flat {w : ℕ} {prog : Program} {prepStarP : �
       hCopyCapE hCopyCapI hCopyEdgeNext hCopyIncNext hnEq hStarData hLoopInv hqi hVA0 remAfter
     have hCurSum : curPP + postSp + remAfter = workP + I.totalTank := by
       have hTL := hOk.hTankLen
-      dsimp only [curPP, starHP, dstHP, remAfter, m, size0] at hUsed_le ⊢; omega
+      dsimp only [curPP, starHP, dstHP, remAfter, m, size0] at hUsed_le ⊢; wr_omega
     have hCurLe : curPP + postSp ≤ workP + connChipDecompMaxSpace I.s I.kB I.r m size0 := by
-      dsimp only [curPP, starHP, dstHP]; omega
+      dsimp only [curPP, starHP, dstHP]; wr_omega
     have hResCur : o.value = curPP := hResEq
     have hPurePost :
         o.value = curPP ∧ copy.Valid ∧
@@ -1335,16 +1335,16 @@ theorem connChipDecompPrep_meets {w : ℕ} {prog : Program} {f prepStarP hgEndP 
   have hPrepSp_le : connChipPrepareSpace x.prep ≤ hgSpace size0 (2 * (m + 1)) (1 + 2 * I.r * (m + 1)) := by
     unfold connChipPrepareSpace hgSpace
     dsimp only [x, ConnChipDecompIn.prepStarIn, m, size0]; rw [hCLen']
-    have := hBas.2.2.2.2.2.2.2.2.2.2.1; omega
+    have := hBas.2.2.2.2.2.2.2.2.2.2.1; wr_omega
   have hUsed_le : 19 + m + 4 * size0 + connChipPrepareSpace x.prep + x.starSpace + postSp ≤
       connChipDecompMaxSpace I.s I.kB I.r m size0 := by
     unfold connChipDecompMaxSpace
     dsimp only [x, ConnChipDecompIn.prepStarIn, ConnChipPrepareStarIn.starSpace, postSp, m, size0] at hPrepSp_le ⊢
-    omega
+    wr_omega
   let remAfter := I.totalTank - (19 + m + 4 * size0 + connChipPrepareSpace x.prep + x.starSpace + postSp)
   have hTankSplit : I.totalTank - 14 =
       m + 4 * size0 + 5 + (connChipPrepareSpace x.prep + (x.starSpace + (postSp + remAfter))) := by
-    have hTL := hOk.hTankLen; dsimp only [m, size0] at hUsed_le; omega
+    have hTL := hOk.hTankLen; dsimp only [m, size0] at hUsed_le; wr_omega
   have hTankPre : Assn.tank (workP + 14) (I.totalTank - 14) =
       Assn.tank (workP + 14) (m + 4 * size0 + 5 + (connChipPrepareSpace x.prep + (x.starSpace + (postSp + remAfter)))) := by
     rw [hTankSplit]
@@ -1397,7 +1397,7 @@ theorem connChipDecompPrep_meets {w : ℕ} {prog : Program} {f prepStarP hgEndP 
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm ($ _)]
   refine Assn.mul_le_mul_of_le (le_of_eq (by dsimp only [dstHP, starHP, curPP, postSp, remAfter, x, m, size0]; ac_rfl))
-    (Assn.credits_le_gc (by omega))
+    (Assn.credits_le_gc (by wr_omega))
 
 
 /-! ## Main Lemma 11.4 procedure: `connChipDecomp` -/
@@ -1483,10 +1483,10 @@ theorem connChipDecomp_meets {w : ℕ} {prog : Program} {f metaP prepP runStarP 
   let m := I.S_src.nDeg.getD I.t 0
   let size0 := I.S_src.nSize.getD I.t 0
   have hTank14 : 14 ≤ I.totalTank := by
-    have := hOk.hTankLen; unfold connChipDecompMaxSpace at this; dsimp only at this; omega
+    have := hOk.hTankLen; unfold connChipDecompMaxSpace at this; dsimp only at this; wr_omega
   have hSplit14 : Assn.tank workP I.totalTank ≤
       Assn.list workP (List.replicate 14 0) * Assn.tank (workP + 14) (I.totalTank - 14) * Assn.gc := by
-    have hEq : I.totalTank = 14 + (I.totalTank - 14) := by omega
+    have hEq : I.totalTank = 14 + (I.totalTank - 14) := by wr_omega
     conv_lhs => rw [hEq]
     exact tank_split_list workP 14 (I.totalTank - 14)
   sep_apply hSplit14
@@ -1501,7 +1501,7 @@ theorem connChipDecomp_meets {w : ℕ} {prog : Program} {f metaP prepP runStarP 
   let curP := starH + x.starSpace
   let postSp := connChipPostStarSpace I.s I.kB I.r m x.capN x.capE
   let remAfter := I.totalTank - (19 + m + 4 * size0 + connChipPrepareSpace x.prep + x.starSpace + postSp)
-  have hW14 : workP + 14 < 2 ^ w := by have := hOk.hWorkAddr; omega
+  have hW14 : workP + 14 < 2 ^ w := by have := hOk.hWorkAddr; wr_omega
   sep_apply list_9_open (workP + 5) I.S_src.vNext m dstH
     (connChipDecompCapN m) starH curP (connChipDecompCapV I.s I.r m size0)
     (connChipDecompCapE I.s I.r m) (connChipDecompCapI I.s I.r m size0)
@@ -1527,6 +1527,7 @@ theorem connChipDecomp_meets {w : ℕ} {prog : Program} {f metaP prepP runStarP 
     dsimp only [Irun, postSp]; rw [hCLen]
   sep_apply hTankEnt
   have hCLenSymm : m = Irun.x.prep.init.C.length := hCLen.symm
+  have hcapE_eq : capE = Irun.x.capE := hcapE
   sep_step from Irun with _ _ _ _ hFinStruct hVGlob hNodeFin hTeFin hVNextFin hAdhFin hEdgeFin hIncFin hAdFin
     hCapVGFin
   have hNextEq : nextWorkP = curP + postSp := by
@@ -1563,7 +1564,7 @@ theorem connChipDecomp_meets {w : ℕ} {prog : Program} {f metaP prepP runStarP 
   dsimp only [Irun, x, ConnChipDecompIn.prepStarIn]
   have hCLen' : (connChipTorsoEdges I.S_src I.t).length = I.S_src.nDeg.getD I.t 0 := hBas.2.2.1
   rw [hCLen']
-  omega
+  wr_omega
 
 /-! ## Korhonen's asymptotic bounds for Lemma 11.4 -/
 
@@ -1600,11 +1601,11 @@ theorem connChipDecompCost_le_power {s kB r m size0 : ℕ}
   let P2 := s ^ (2 * r)
   let P3 := s ^ (3 * r)
   let P4 := s ^ (22 * (kB + 1 + r))
-  have hP1 : 1 ≤ P1 := Nat.one_le_pow _ _ (by omega)
-  have hP2 : 1 ≤ P2 := Nat.one_le_pow _ _ (by omega)
-  have hP3 : 1 ≤ P3 := Nat.one_le_pow _ _ (by omega)
-  have hP4 : 1 ≤ P4 := Nat.one_le_pow _ _ (by omega)
-  have hbase : s + 1 ≤ s ^ 2 := by nlinarith only [hs]
+  have hP1 : 1 ≤ P1 := Nat.one_le_pow _ _ (by wr_omega)
+  have hP2 : 1 ≤ P2 := Nat.one_le_pow _ _ (by wr_omega)
+  have hP3 : 1 ≤ P3 := Nat.one_le_pow _ _ (by wr_omega)
+  have hP4 : 1 ≤ P4 := Nat.one_le_pow _ _ (by wr_omega)
+  have hbase : s + 1 ≤ s ^ 2 := by wr_nlinarith only [hs]
   have hT_le : 3 * (s + 1) ^ r ≤ 3 * P2 := by
     have : (s + 1) ^ r ≤ (s ^ 2) ^ r := Nat.pow_le_pow_left hbase r
     rw [← pow_mul] at this
@@ -1615,24 +1616,24 @@ theorem connChipDecompCost_le_power {s kB r m size0 : ℕ}
     calc 3 * (s + 1) ^ r * (r + 1) ≤ 3 * P2 * s ^ r := Nat.mul_le_mul hT_le hr1
       _ = 3 * (s ^ (2 * r) * s ^ r) := by dsimp only [P2]; ring
       _ = 3 * s ^ (2 * r + r) := by rw [← pow_add]
-      _ = 3 * P3 := by congr 2; omega
-  have hP3_le_P1 : P3 ≤ P1 := Nat.pow_le_pow_right (by omega) (by omega)
+      _ = 3 * P3 := by congr 2; wr_omega
+  have hP3_le_P1 : P3 ≤ P1 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hP2_P1 : P2 * P1 ≤ P4 := by
-    dsimp only [P1, P2, P4]; rw [← pow_add]; exact Nat.pow_le_pow_right (by omega) (by omega)
-  have hP1_le_P4 : P1 ≤ P4 := Nat.pow_le_pow_right (by omega) (by omega)
+    dsimp only [P1, P2, P4]; rw [← pow_add]; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hP1_le_P4 : P1 ≤ P4 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hP3_le_P4 : P3 ≤ P4 := hP3_le_P1.trans hP1_le_P4
   have hSeed := connChipSeedCostBound_le_power (kB := kB) (r := r) hs
   have hInner : connChipSeedCostBound s kB r +
       4000 * (3 * (s + 1) ^ r * (r + 1) + 1) + 7000 + 1200 + 25 ≤ 19030000 * P1 := by
     have : 4000 * (3 * (s + 1) ^ r * (r + 1) + 1) ≤ 16000 * P1 := by
-      have : 3 * (s + 1) ^ r * (r + 1) + 1 ≤ 4 * P1 := by omega
-      omega
-    omega
+      have : 3 * (s + 1) ^ r * (r + 1) + 1 ≤ 4 * P1 := by wr_omega
+      wr_omega
+    wr_omega
   have hOuter : (3 * (s + 1) ^ r + 4) * m + 1 ≤ 8 * P2 * (size0 + 1) := by
-    have h1 : 3 * (s + 1) ^ r + 4 ≤ 7 * P2 := by omega
+    have h1 : 3 * (s + 1) ^ r + 4 ≤ 7 * P2 := by wr_omega
     have h2 : (3 * (s + 1) ^ r + 4) * m ≤ 7 * P2 * size0 := Nat.mul_le_mul h1 hm
-    have h3 : 7 * P2 * size0 + 1 ≤ 8 * P2 * (size0 + 1) := by nlinarith only [hP2]
-    omega
+    have h3 : 7 * P2 * size0 + 1 ≤ 8 * P2 * (size0 + 1) := by wr_nlinarith only [hP2]
+    wr_omega
   have hLoop : ((3 * (s + 1) ^ r + 4) * m + 1) *
       (connChipSeedCostBound s kB r + 4000 * (3 * (s + 1) ^ r * (r + 1) + 1) + 7000 + 1200 + 25) ≤
       152240000 * P4 * (size0 + 1) := by
@@ -1644,15 +1645,15 @@ theorem connChipDecompCost_le_power {s kB r m size0 : ℕ}
     unfold connChipDecompCapV
     have h1 : 2 * (3 * (s + 1) ^ r * r) ≤ 6 * P3 := by
       have : 3 * (s + 1) ^ r * r ≤ 3 * (s + 1) ^ r * (r + 1) := Nat.mul_le_mul_left _ (Nat.le_succ _)
-      omega
+      wr_omega
     have h2 : m * (2 * (3 * (s + 1) ^ r * r)) ≤ size0 * (6 * P3) := Nat.mul_le_mul hm h1
-    nlinarith only [h2, hP3]
+    wr_nlinarith only [h2, hP3]
   have hk_le : kB ≤ P4 := by
-    have : kB ≤ s := by omega
-    have : s ≤ s ^ (22 * (kB + 1 + r)) := Nat.le_self_pow (by omega) s
-    omega
+    have : kB ≤ s := by wr_omega
+    have : s ≤ s ^ (22 * (kB + 1 + r)) := Nat.le_self_pow (by wr_omega) s
+    wr_omega
   have hr_le : r ≤ P4 := by
-    have : r ≤ P3 := by have : r ≤ r + 1 := Nat.le_succ _; exact this.trans (hr1.trans (Nat.pow_le_pow_right (by omega) (by omega)))
+    have : r ≤ P3 := by have : r ≤ r + 1 := Nat.le_succ _; exact this.trans (hr1.trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
     exact this.trans hP3_le_P4
   unfold connChipDecompCost connChipRunFromStarCost
   dsimp only
@@ -1663,9 +1664,9 @@ theorem connChipDecompCost_le_power {s kB r m size0 : ℕ}
       calc 45 * connChipDecompCapV s r m size0 ≤ 45 * (7 * P3 * (size0 + 1)) := Nat.mul_le_mul_left 45 hCapV
         _ = 315 * P3 * (size0 + 1) := by ring
         _ ≤ 315 * P4 * (size0 + 1) := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 315 hP3_le_P4)
-    nlinarith only [h45, hk_le, hr_le, hm, hP4]
+    wr_nlinarith only [h45, hk_le, hr_le, hm, hP4]
   dsimp only [P4] at hLoop hTail
-  linarith only [hLoop, hTail]
+  wr_linarith only [hLoop, hTail]
 
 /-- **Korhonen, Lemma 11.4 running time for Main Lemma 4.5 torsos (`kB + 1 ≤ s`, `r ≤ 2 * (kB + 1)`)**:
 `connChipDecompCost s kB r m size0 ≤ 100000000000 * s ^ (66 * (kB + 1)) * (size0 + 1)`,
@@ -1674,35 +1675,35 @@ theorem connChipDecompCost_le_torso {s kB r m size0 : ℕ}
     (hks : kB + 1 ≤ s) (hr : r ≤ 2 * (kB + 1)) (hm : m ≤ size0) :
     connChipDecompCost s kB r m size0 ≤ 100000000000 * s ^ (66 * (kB + 1)) * (size0 + 1) := by
   by_cases hs : s = 1
-  · have hk : kB = 0 := by omega
+  · have hk : kB = 0 := by wr_omega
     subst hs; subst hk
     have hT_le : 3 * (1 + 1) ^ r ≤ 12 := by
       have : (1 + 1 : ℕ) ^ r ≤ 2 ^ 2 := by
         simpa using Nat.pow_le_pow_right (show 1 ≤ 2 by decide) hr
-      omega
+      wr_omega
     have hSeed : connChipSeedCostBound 1 0 r ≤ 1000000000 := by
-      simpa using connChipSeedCostBound_le_torso (s := 1) (kB := 0) (r := r) (by omega) (by omega)
+      simpa using connChipSeedCostBound_le_torso (s := 1) (kB := 0) (r := r) (by wr_omega) (by wr_omega)
     have hCapV : connChipDecompCapV 1 r m size0 ≤ size0 + 48 * size0 := by
       unfold connChipDecompCapV
-      have h1 : 2 * (3 * (1 + 1) ^ r * r) ≤ 48 := by nlinarith only [hT_le, hr]
+      have h1 : 2 * (3 * (1 + 1) ^ r * r) ≤ 48 := by wr_nlinarith only [hT_le, hr]
       have h2 := Nat.mul_le_mul hm h1
-      omega
+      wr_omega
     unfold connChipDecompCost connChipRunFromStarCost
     dsimp only
     simp only [one_pow, Nat.mul_one]
     have hInner : connChipSeedCostBound 1 0 r + 4000 * (3 * (1 + 1) ^ r * (r + 1) + 1) + 7000 + 1200 + 25 ≤
         1000200000 := by
-      have : 3 * (1 + 1) ^ r * (r + 1) ≤ 36 := by nlinarith only [hT_le, hr]
-      omega
+      have : 3 * (1 + 1) ^ r * (r + 1) ≤ 36 := by wr_nlinarith only [hT_le, hr]
+      wr_omega
     have hOuter : (3 * (1 + 1) ^ r + 4) * m + 1 ≤ 17 * (size0 + 1) := by
-      have : (3 * (1 + 1) ^ r + 4) * m ≤ 16 * size0 := Nat.mul_le_mul (by omega) hm
-      omega
+      have : (3 * (1 + 1) ^ r + 4) * m ≤ 16 * size0 := Nat.mul_le_mul (by wr_omega) hm
+      wr_omega
     have hLoop := Nat.mul_le_mul hOuter hInner
-    nlinarith only [hLoop, hCapV, hm, hr]
-  · have hs2 : 2 ≤ s := by omega
+    wr_nlinarith only [hLoop, hCapV, hm, hr]
+  · have hs2 : 2 ≤ s := by wr_omega
     have h1 := connChipDecompCost_le_power (r := r) hs2 hks hm
     have hpow : s ^ (22 * (kB + 1 + r)) ≤ s ^ (66 * (kB + 1)) :=
-      Nat.pow_le_pow_right (by omega) (by omega)
+      Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     calc connChipDecompCost s kB r m size0
         ≤ 200000000 * s ^ (22 * (kB + 1 + r)) * (size0 + 1) := h1
       _ ≤ 100000000000 * s ^ (66 * (kB + 1)) * (size0 + 1) :=

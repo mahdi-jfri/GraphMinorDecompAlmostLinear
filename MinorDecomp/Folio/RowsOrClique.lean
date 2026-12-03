@@ -71,8 +71,8 @@ theorem hasMinor_completeGraph_of_folio_eq {G₁ G₂ : Graph} {S : Finset ℕ} 
     have hv2 : v.1 < h := v.2
     have hminmax : min u.1 v.1 < max u.1 v.1 ∧ max u.1 v.1 < h := by
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt)]; omega
-      · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt)]; omega
+      · rw [min_eq_left (le_of_lt hlt), max_eq_right (le_of_lt hlt)]; wr_omega
+      · rw [min_eq_right (le_of_lt hgt), max_eq_left (le_of_lt hgt)]; wr_omega
     have he : (min u.1 v.1, max u.1 v.1) ∈ (completeGraph h).edges :=
       mem_completeGraph_edges_iff.mpr hminmax
     obtain ⟨j, hj, hEq⟩ := List.mem_iff_getElem.mp he

@@ -108,9 +108,9 @@ theorem lpMain_meets {w : ℕ} {p : Program} {f init loop : ℕ}
     Meets w p f ((lpMainSpec w).withCost lpMainCost) := by
   sep_enter ⟨G, N, s, k, qa, buf, ob, vb, sb, st0, Tk⟩ with hG hN hunbr hbig hk hks hqa hst0
     hbuf hob hvb hsb hTk hhw hsw hs2w hqw hstw hnw hWw hqsw hstw' hofw
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   sep_step from (G.n, N, s, qa, nb)
-  set F := (List.range G.n).filter (lpLow N s) with hF
+  wr_set F := (List.range G.n).filter (lpLow N s) with hF
   have hFl : F.length ≤ G.n := by
     have := List.length_filter_le (lpLow N s) (List.range G.n)
     simpa using this
@@ -122,15 +122,13 @@ theorem lpMain_meets {w : ℕ} {p : Program} {f init loop : ℕ}
   have hFr : F.length = F.reverse.length := (List.length_reverse).symm
   sep_step from (LpArg.mk G N s k F.reverse (qa.drop F.length) buf ob vb sb st0 Tk)
   · sep_run
-    rotate_left
-    · rw [h_13, List.length_reverse, List.length_drop]; omega
     clear h_9 h_10 h_11 h_12 h_13
     have hlc : lpIterCost s k * F.length ≤ lpIterCost s k * G.n := Nat.mul_le_mul_left _ hFl
     simp only [lpLoopCost, lpMainCost, List.length_reverse]
     push_cast
     have hlc' : ((lpIterCost s k : ℕ) : ℤ) * (F.length : ℤ) ≤ (lpIterCost s k : ℤ) * (G.n : ℤ) := by
       exact_mod_cast hlc
-    linarith
+    wr_linarith
 
 /-! ## The module -/
 

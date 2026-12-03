@@ -84,7 +84,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
       Tv tw W B.card + Tj tw W + Tpr tw W + Tle tw W qs2.length + 80) := by
   sep_enter ⟨tw, W, qB, qY, bufZ, B, Z, qs2, S2⟩ with hZ hqB hqY hrep2 hzt hm_le hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hB_join := encodeBKState_join_preconds hqB
   have hY_join := encodeBKState_join_preconds hqY
   have hB_len : (encodeBKState tw W qB).length = bkStateWords tw W := encodeBKState_length tw W qB
@@ -111,15 +111,15 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
       ∀ j < (encodeBKState tw W qY).getD (1 + i * bkNodeWords tw W + W + 2) 0,
         (encodeBKState tw W qY).getD (1 + i * bkNodeWords tw W + W + 3 + j) 0 ≤ tw + 1 :=
     fun i hi => (hY_j2 i hi).2
-  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
-  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
-  have hws_pr : bkStateWords tw W + bkProjScratchWords tw W + 64 < 2 ^ ws := by omega
-  have hws_le : bkStateWords tw W + bkCharScrWords tw W + 32 < 2 ^ ws := by omega
+  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
+  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
+  have hws_pr : bkStateWords tw W + bkProjScratchWords tw W + 64 < 2 ^ ws := by wr_omega
+  have hws_le : bkStateWords tw W + bkCharScrWords tw W + 32 < 2 ^ ws := by wr_omega
   have hbuf_len : bufZ.length = bkStateWords tw W := hzt.1
   sep_step -- ok := validWrapP
   sep_step -- if ok == 1
   · have hval_ok : BufValid bufZ tw W B.card := by
-      by_contra hno; rw [ite_eq_right hno] at hok; omega
+      by_contra hno; rw [ite_eq_right hno] at hok; wr_omega
     obtain ⟨qZ, hqZ_eq, hqZ_val⟩ := (bufValid_iff_exists_encodeBKState hzt).mp hval_ok
     have hZ_len : (encodeBKState tw W qZ).length = bkStateWords tw W := encodeBKState_length tw W qZ
     have hZm_le : (encodeBKState tw W qZ).getD 0 0 ≤ bkMaxNodes W := by
@@ -139,7 +139,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
     sep_step -- ok := joinWrapP
     sep_step -- if ok == 1
     · have hjs_ok : BufJoinSame (encodeBKState tw W qY) (encodeBKState tw W qZ) (encodeBKState tw W qB) tw W := by
-        by_contra hno; rw [ite_eq_right hno] at hok_1; omega
+        by_contra hno; rw [ite_eq_right hno] at hok_1; wr_omega
       sep_apply (block_prefix_split pwork (bkProjScratchWords tw W) (bkWorkScrWords tw W) hpr_le_wk)
       sep_step -- seq_assoc
       sep_step from ⟨tw, W, qZ, B, Z, 0⟩ -- projP
@@ -154,7 +154,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
       sep_apply (congrArg (Assn.list pqZ) hqZ_eq.symm)
       sep_step -- if ok == 1
       · have hle_buf : ∃ q ∈ qs2, BufCharRel (encodeBKState tw W q) (encodeBKState tw W qP) tw W 1 := by
-          by_contra hno; rw [ite_eq_right hno] at hok_2; omega
+          by_contra hno; rw [ite_eq_right hno] at hok_2; wr_omega
         have hle_S2 : ∃ q₂ ∈ S2, BKCharLe q₂ (projectChar tw W false qZ B Z hZ hqZ_val) := by
           rcases hle_buf with ⟨q, hq_mem, hrel⟩
           rw [hqP_eq] at hrel
@@ -173,7 +173,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
           have hle_m := (bkCharIso_bkCharLe_iff (bkCharIso_refl q) (bkCharIso_symm hiso)).mp hle_c
           have hrel : ∃ q ∈ qs2, BufCharRel (encodeBKState tw W q) (encodeBKState tw W qP) tw W 1 := by
             refine ⟨q, hq_mem, ?_⟩; rw [hqP_eq]; exact (bufCharRel_encodeBKState_le_iff q _).mpr hle_m
-          rw [ite_eq_left hrel] at hok_2; omega
+          rw [ite_eq_left hrel] at hok_2; wr_omega
         have hmiss : ∀ hZ' : Z ⊆ B, ¬ BufCheckZHit qB qY B Z S2 hZ' bufZ := by
           rintro _ ⟨qZ', hqZ', heq', _, hle'⟩
           have hqeq : qZ = qZ' := encodeBKState_injective tw W (hqZ_eq.symm.trans heq')
@@ -183,7 +183,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
         sep_step -- skip
         sep_step -- return 0
     · have hnot_js : ¬ BufJoinSame (encodeBKState tw W qY) (encodeBKState tw W qZ) (encodeBKState tw W qB) tw W := by
-        intro hjs; rw [ite_eq_left hjs] at hok_1; omega
+        intro hjs; rw [ite_eq_left hjs] at hok_1; wr_omega
       have hmiss : ∀ hZ' : Z ⊆ B, ¬ BufCheckZHit qB qY B Z S2 hZ' bufZ := by
         rintro _ ⟨qZ', _, heq', hjs', _⟩
         have hqeq : qZ = qZ' := encodeBKState_injective tw W (hqZ_eq.symm.trans heq')
@@ -194,7 +194,7 @@ theorem bkCheckZStep_meets {ws : ℕ} {prog : Program}
       sep_step -- skip
       sep_step -- return 0
   · have hnot_val : ¬ BufValid bufZ tw W B.card := by
-      intro hv'; rw [ite_eq_left hv'] at hok; omega
+      intro hv'; rw [ite_eq_left hv'] at hok; wr_omega
     have hmiss : ∀ hZ' : Z ⊆ B, ¬ BufCheckZHit qB qY B Z S2 hZ' bufZ := by
       rintro _ ⟨qZ', hqZ', heq', _, _⟩
       exact hnot_val ((bufValid_iff_exists_encodeBKState hzt).mpr ⟨qZ', heq', hqZ'⟩)

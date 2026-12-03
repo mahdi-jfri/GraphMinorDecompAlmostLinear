@@ -22,7 +22,7 @@ theorem flatLeafMarks_zero_iff_fixed {w : ℕ} {marks : List ℕ}
       marks.getD j.1 0 = 0 ∧ SeqIndep col j := by
   rw [flatLeafMarks_getD (by rw [hlen]; exact col.2) (by rw [hlen]; exact j.2)]
   unfold SeqIndep
-  split <;> omega
+  split <;> wr_omega
 
 /-- A leaf update records exactly the conflicts with the enlarged leaf-column
 set, keeping its index type `Fin w` fixed. -/

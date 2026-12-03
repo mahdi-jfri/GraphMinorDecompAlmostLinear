@@ -79,8 +79,8 @@ private lemma lpC3A_free_split (hp nG mG : ℕ) :
       Assn.free (hp + 3 + nG) mG * Assn.free (hp + 3 + nG + mG) nG := by
   have h3 : Assn.list hp [0, 0, 0] = Assn.free hp 3 := rfl
   rw [h3]
-  symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; omega
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; wr_omega
 
 /-! ## 2. Sub-Procedure `lpCropMasks` (3 Calls: `lcInnerVertMask` × 2, `layerMarkSideCells`) -/
 
@@ -240,20 +240,20 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
   dsimp only [lpCropMasksCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length; set F := I.T.map.F
-  set nG := I.S.graph.n; set mG := I.S.graph.m; set nc := I.R.cells.length
-  set cr := planarCropDet I with hcr_def
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set E := I.enc.length; wr_set F := I.T.map.F
+  wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m; wr_set nc := I.R.cells.length
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩) with hFg_def
-  set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
+  wr_set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
     (I.hN.avoids_center ⟨I.c + 1, hr0⟩) with hFr0_def
-  set lG := Fg.length; set lR := Fr0.length
-  set sideInR0 := lcSideMaskDet I.T.map.toMap Fr0 I.T.centerFlag with hsR0_def
-  set Ωr0 := (I.T.map.toMap.alignCycleToSide Fr0 I.T.centerFlag).map fun z => I.T.map.labN z.1 - 1 with hΩr0_def
-  set shrunk : List ℕ := List.ofFn fun i : Fin nc => (I.T.shrunkFace I.arcChoice i).1
-  set vss := I.R.cells.map Cell.verts; set ess := I.R.cells.map Cell.edges
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set Cr0V := (I.C ⟨I.c + 1, hr0⟩).verts with hCr0_def
+  wr_set lG := Fg.length; wr_set lR := Fr0.length
+  wr_set sideInR0 := lcSideMaskDet I.T.map.toMap Fr0 I.T.centerFlag with hsR0_def
+  wr_set Ωr0 := (I.T.map.toMap.alignCycleToSide Fr0 I.T.centerFlag).map fun z => I.T.map.labN z.1 - 1 with hΩr0_def
+  wr_set shrunk : List ℕ := List.ofFn fun i : Fin nc => (I.T.shrunkFace I.arcChoice i).1
+  wr_set vss := I.R.cells.map Cell.verts; wr_set ess := I.R.cells.map Cell.edges
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set Cr0V := (I.C ⟨I.c + 1, hr0⟩).verts with hCr0_def
   have hE10 : 10 ≤ E := hb.hE_pos
   have hF_le : F ≤ E := hb.hF; have hnc_le : nc ≤ E := hb.hnc
   have hvfl_le : (I.R.cells.map Cell.verts).flatten.length ≤ E := hb.hverts_flat
@@ -268,15 +268,15 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
     rw [hcyl_def]; exact (lpCO_parts_get I).1
   have hCpL : cylPs.length = 9 + 3 * I.s + 2 * I.K + nc := lpCS_cyl_len I
   have hCpE_ge : cylPs.length + 2 ≤ (encParts cylPs).length := by
-    have := encParts_length cylPs; omega
+    have := encParts_length cylPs; wr_omega
   have hCR0_v : cylPs.getD (9 + (I.c + 1)) [] = Cr0V := by
     simpa [cylPs, Cr0V] using cylParts_getD_ringVerts I.T I.hR I.arcChoice I.hN I.P ⟨I.c + 1, hr0⟩
   have hps0_le : partStart I.parts 0 + (encParts cylPs).length ≤ E := by
-    have h := partStart_add_le I.parts (i := 0) (by omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
+    have h := partStart_add_le I.parts (i := 0) (by wr_omega); rw [hP0] at h; dsimp only [E]; rw [hE_enc]; exact h
   have hpsR_le : partStart cylPs (9 + (I.c + 1)) + Cr0V.length ≤ (encParts cylPs).length := by
-    have h := partStart_add_le cylPs (i := 9 + (I.c + 1)) (by omega); rw [hCR0_v] at h; exact h
+    have h := partStart_add_le cylPs (i := 9 + (I.c + 1)) (by wr_omega); rw [hCR0_v] at h; exact h
   have hpsR_succ : partStart cylPs (9 + (I.c + 1) + 1) = partStart cylPs (9 + (I.c + 1)) + Cr0V.length := by
-    have h := partStart_succ cylPs (i := 9 + (I.c + 1)) (by omega); rw [hCR0_v] at h; exact h
+    have h := partStart_succ cylPs (i := 9 + (I.c + 1)) (by wr_omega); rw [hCR0_v] at h; exact h
   have hshL : shrunk.length = nc := by simp [shrunk]
   have hshF : ∀ u ∈ shrunk, u < F := by
     intro u hu; simp [shrunk] at hu; rcases hu with ⟨i, rfl⟩; exact (I.T.shrunkFace I.arcChoice i).2
@@ -296,7 +296,7 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
   have hmCI0L : cr.mCI0Old.length = nG := by
     simp [cr, planarCropDet, closedInnerVertMask, orMasks, nG]
   have hsp : lpCropMasksSpace I = 3 + 2 * nG + mG := rfl
-  have hhpW : hp_1 + 3 + 2 * nG + mG < 2 ^ w := by rw [hsp] at hhpFit; omega
+  have hhpW : hp_1 + 3 + 2 * nG + mG < 2 ^ w := by rw [hsp] at hhpFit; wr_omega
   obtain ⟨hvM_eq, hmCI_eq, heM_eq⟩ := lpC3A_masks_eq I hpre hr0
   have hshF_side : ∀ u ∈ shrunk, u < cr.sideIn_g.length := fun u hu => hsideGL ▸ hshF u hu
   have hessL : ess.length = nc := by simp [ess, nc]
@@ -321,7 +321,7 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
     Assn.list_append ptS.pEF _ _)
   -- Read `pCyl` and focus `encParts cylPs`
   sep_step
-  have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by omega) rfl _)
+  have ha0' : a0 = partStart I.parts 0 := ha0.trans (lpCO_enc_part_get I.parts (i := 0) (by wr_omega) rfl _)
   subst ha0'; clear ha0
   sep_step; subst hpCyl
   sep_apply (show Assn.list inPtr I.enc =
@@ -329,31 +329,31 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
       Assn.list (inPtr + partStart I.parts 0) (encParts cylPs) *
       Assn.list (inPtr + partStart I.parts 0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) by
-    simpa only [hE_enc, hP0] using lp_encParts_focus inPtr I.parts (i := 0) (by omega))
+    simpa only [hE_enc, hP0] using lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega))
   -- Read `idx`, `aR0`, `aR0N`, `pCr0V`, `nCr0V`
   sep_step
-  have hidx_eq : idx = 9 + (I.c + 1) := by omega
+  have hidx_eq : idx = 9 + (I.c + 1) := by wr_omega
   subst hidx_eq; clear hidx
   sep_step
   have haR0' : aR0 = partStart cylPs (9 + (I.c + 1)) :=
-    haR0.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1)) (by omega) (by omega) _)
+    haR0.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1)) (by wr_omega) (by wr_omega) _)
   subst haR0'; clear haR0
   sep_step
   have haR0N' : aR0N = partStart cylPs (9 + (I.c + 1) + 1) :=
-    haR0N.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1) + 1) (by omega) (by omega) _)
+    haR0N.trans (lpCO_enc_part_get cylPs (i := 9 + (I.c + 1) + 1) (by wr_omega) (by wr_omega) _)
   subst haR0N'; clear haR0N
   sep_step; subst hpCr0V
   sep_step
-  have hnCr0V' : nCr0V = Cr0V.length := by omega
+  have hnCr0V' : nCr0V = Cr0V.length := by wr_omega
   subst hnCr0V'; clear hnCr0V
   -- Focus `Cr0V` inside `encParts cylPs`
-  set pCyl0 := inPtr + partStart I.parts 0
-  set sR := partStart cylPs (9 + (I.c + 1))
+  wr_set pCyl0 := inPtr + partStart I.parts 0
+  wr_set sR := partStart cylPs (9 + (I.c + 1))
   sep_apply (show Assn.list pCyl0 (encParts cylPs) =
       Assn.list pCyl0 ((encParts cylPs).take sR) *
       Assn.list (pCyl0 + sR) Cr0V *
       Assn.list (pCyl0 + sR + Cr0V.length) ((encParts cylPs).drop (sR + Cr0V.length)) by
-    simpa only [hCR0_v, sR] using lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by omega))
+    simpa only [hCR0_v, sR] using lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by wr_omega))
   -- Read `pSD` and `pOD` fields
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpLbN; subst hpLbN
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpVF_1; subst hpVF_1
@@ -375,11 +375,11 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpOmG; subst hpOmG
   -- Compute `pVMask, pEMask, pMCI0, cur`
   sep_step; sep_step; sep_step; sep_step
-  have hpEM_eq : pEMask = hp_1 + 3 + nG := by omega
+  have hpEM_eq : pEMask = hp_1 + 3 + nG := by wr_omega
   subst hpEM_eq
-  have hpMC_eq : pMCI0 = hp_1 + 3 + nG + mG := by omega
+  have hpMC_eq : pMCI0 = hp_1 + 3 + nG + mG := by wr_omega
   subst hpMC_eq
-  have hcur_eq : cur = hp_1 + 3 + nG + mG + nG := by omega
+  have hcur_eq : cur = hp_1 + 3 + nG + mG + nG := by wr_omega
   subst hcur_eq
   -- Call 1: `vMask_g`
   sep_apply (show Assn.list ptO.pOmG cr.Ω_g = Assn.list ptO.pOmG cr.Ω_g * Assn.list 0 [] by simp)
@@ -399,13 +399,13 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
       Assn.list (pCyl0 + sR) Cr0V *
       Assn.list (pCyl0 + sR + Cr0V.length) ((encParts cylPs).drop (sR + Cr0V.length)) =
       Assn.list pCyl0 (encParts cylPs) by
-    simpa only [hCR0_v, sR] using (lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by omega)).symm)
+    simpa only [hCR0_v, sR] using (lp_encParts_focus pCyl0 cylPs (i := 9 + (I.c + 1)) (by wr_omega)).symm)
   sep_apply (show Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl0 (encParts cylPs) *
       Assn.list (pCyl0 + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) =
       Assn.list inPtr I.enc by
-    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by omega)).symm)
+    simpa only [hE_enc, hP0, pCyl0] using (lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega)).symm)
   sep_apply (show Assn.list ptS.pVF vss.flatten *
       Assn.list (ptS.pVF + vss.flatten.length) (List.replicate (E - vss.flatten.length) 0) =
       Assn.list ptS.pVF (vss.flatten ++ List.replicate (E - vss.flatten.length) 0) from
@@ -420,9 +420,9 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Block witness
-  set pVM := hp_1 + 3
-  set pEM := pVM + nG
-  set pMC := pEM + mG
+  wr_set pVM := hp_1 + 3
+  wr_set pEM := pVM + nG
+  wr_set pMC := pEM + mG
   have hM_blk : Assn.list hp_1 [pVM, pEM, pMC] *
       Assn.list pVM cr.vMask_g * Assn.list pEM cr.eMask_g * Assn.list pMC cr.mCI0Old ≤
       Assn.block hp_1 (lpCropMasksSpace I) := by
@@ -430,14 +430,14 @@ public theorem lpCropMasks_meets {w : ℕ} {prog : Program} {fn innerVertMaskP m
     have h1 : Assn.list pVM cr.vMask_g ≤ Assn.block pVM nG := Assn.list_le_block hvMaskL
     have h2 : Assn.list pEM cr.eMask_g ≤ Assn.block pEM mG := Assn.list_le_block heMaskL
     have h3 : Assn.list pMC cr.mCI0Old ≤ Assn.block pMC nG := Assn.list_le_block hmCI0L
-    rw [show lpCropMasksSpace I = 3 + nG + mG + nG by rw [hsp]; omega]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)) h3 (by omega)
+    rw [show lpCropMasksSpace I = 3 + nG + mG + nG by rw [hsp]; wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)) h3 (by wr_omega)
   refine SE.ret (v := hp_1 + 3 + nG + mG + nG) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropMasksSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of inPtr (Assn.le_iSup_of hp_1 le_rfl)) le_rfl)
   dsimp only [lpCropSetupDesc, lpCropOrientDesc]
   rw [← hFg_def, ← hFr0_def, ← hsR0_def, ← hΩr0_def, ← hcr_def]
   sep_entail
-  all_goals (try unfold lcInnerVertMaskCost; try simp only [List.length_nil]; omega)
+  all_goals (try unfold lcInnerVertMaskCost; try simp only [List.length_nil]; wr_omega)
 
 end MinorDecomp

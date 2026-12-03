@@ -104,8 +104,8 @@ public theorem l131S4AMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       l131Stage4ACost o.M_sph.F o.Γ_w.length o.keptSphIdxs.length
         o.M_sph.F u.G.n o.keptSphIdxs.length
         (start (fun i => (u.R0.cells.getD i emptyCell).verts) u.s₀.R.cells.length) u.G.n) := by
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have m_l131PeelBufAlloc := l131PeelBufAlloc_meets (w := w)
       (hpl.get (n := "c1s4a.l131PeelBufAlloc") (b := fun _ => l131PeelBufAlloc) (by simp [l131S4AMod]))
   have m_l131FillPeelHead := l131FillPeelHead_meets (w := w)
@@ -252,8 +252,8 @@ public theorem l131S4BMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       let fE := fun i => (u.R0.cells.getD i emptyCell).edges
       l131Stage4BCost u.G.m o4.annIdxs.length (start fE u.s₀.R.cells.length)
         u.G.m u.G.m o.Γ_w.length u.s₀.R.encode.length u.G.n) := by
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   have m_l131CalcCapR := l131CalcCapR_meets (w := w)
       (hpl.get (n := "c1s4b.l131CalcCapR") (b := fun _ => l131CalcCapR) (by simp [l131S4BMod]))
   have m_l131FillWorkEdgesA := l131FillWorkEdgesA_meets (w := w) (hpl.get
@@ -406,7 +406,7 @@ public theorem l131S4CMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw16 : 16 < 2 ^ w) (hpl : l131S4CMod.Placed p idx) :
     Meets w p (idx "c1s4c.l131Stage4C") ((l131Stage4CSpec w).withCost fun x _ =>
       l131Stage4CCost x.s.u.G.m x.s.u.σ x.s.u.G.n) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have m_l131CalcCapCP := l131CalcCapCP_meets (w := w)
       (hpl.get (n := "c1s4c.l131CalcCapCP") (b := fun _ => l131CalcCapCP) (by simp [l131S4CMod]))
   have m_l131FillRadRowsA := l131FillRadRowsA_meets (w := w)

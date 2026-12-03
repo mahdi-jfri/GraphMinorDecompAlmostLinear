@@ -25,7 +25,7 @@ def growEmitSpace (J : Graph) (len : ℕ) : ℕ :=
 theorem growNodeSetupSpace_eq (J : Graph) :
     growNodeSetupSpace J = 11 * J.n + 9 * J.m + 7 := by
   unfold growNodeSetupSpace growNodeSetupTank growNodeIncSpace growCompSpace bucketSpace
-  omega
+  wr_omega
 
 /-- Emit the prepared node and return the child context pointer. -/
 wram_def growEmit (saveP appendP frameP : ℕ) (j, labels, h, cfg, state, parent) {
@@ -133,15 +133,15 @@ theorem growEmit_meets {w : ℕ} {p : Program} {f saveP appendP frameP : ℕ}
   have hfit : out + growRecordSpace J.n len + (J.n + cap + 3) < 2 ^ w := by
     change out + growEmitSpace J len < 2 ^ w at hspace
     unfold growEmitSpace at hspace
-    omega
-  have hframeFit : out + growRecordSpace J.n len + J.n + cap + 3 < 2 ^ w := by omega
+    wr_omega
+  have hframeFit : out + growRecordSpace J.n len + J.n + cap + 3 < 2 ^ w := by wr_omega
   have hheaderFit : out + 5 < 2 ^ w := by
     unfold growRecordSpace at hfit
-    omega
+    wr_omega
   have hrecordFit : out + growRecordSpace x.marks.length len < 2 ^ w := by
     have heq : x.marks.length = J.n := hmarks
     rw [heq]
-    omega
+    wr_omega
   have hcalc : x.maskPtr + (11 * J.n + 9 * J.m + 7) = out := by
     dsimp only [out]
     rw [hsetup]
@@ -151,7 +151,7 @@ theorem growEmit_meets {w : ℕ} {p : Program} {f saveP appendP frameP : ℕ}
     unfold growEmitSpace
     rw [hmarksEq]
     dsimp only [r, cap]
-    omega
+    wr_omega
   sep_apply list_encode_eq j J
   sep_step
   sep_step
@@ -164,8 +164,8 @@ theorem growEmit_meets {w : ℕ} {p : Program} {f saveP appendP frameP : ℕ}
     have hh := hfit
     dsimp only [out, cap] at hh
     rw [hsetup, growRecordSpace, growChildBufferCapacity] at hh
-    omega
-  have hfit' : x.maskPtr + (11 * J.n + 9 * J.m + 7) < 2 ^ w := by rw [hcalc]; omega
+    wr_omega
+  have hfit' : x.maskPtr + (11 * J.n + 9 * J.m + 7) < 2 ^ w := by rw [hcalc]; wr_omega
   sep_step
   rw [hout_1, hcalc, hfree]
   sep_step from (x.labels, x.marks, x.centre, x.torsoEdges, x.drawing, x.parent, r)

@@ -98,17 +98,17 @@ lemma dynImproveLive_of_core {numColors m M k : ℕ} {φ : MSO2Formula numColors
         have hsup := D.tree.height_eq_succ_sup_children ⟨y, hy_ch⟩
         have hle : D.tree.height y ≤ (D.tree.children v).sup D.tree.height :=
           Finset.le_sup (f := D.tree.height) hy_ch
-        omega
+        wr_omega
       refine ⟨⟨y, hyl⟩, ?_⟩
       rw [← hyl, hH y, hH v]; exact hhlt
-    · have hr_eq : a.right.getD (nid v) h.cap = h.cap := by omega
+    · have hr_eq : a.right.getD (nid v) h.cap = h.cap := by wr_omega
       obtain ⟨y, hyl, hchv⟩ := hch.2.1 hl_lt hr_eq
       have hy_ch : y ∈ D.tree.children v := by rw [hchv]; simp
       have hhlt : D.tree.height y < D.tree.height v := by
         have hsup := D.tree.height_eq_succ_sup_children ⟨y, hy_ch⟩
         have hle : D.tree.height y ≤ (D.tree.children v).sup D.tree.height :=
           Finset.le_sup (f := D.tree.height) hy_ch
-        omega
+        wr_omega
       refine ⟨⟨y, hyl⟩, ?_⟩
       rw [← hyl, hH y, hH v]; exact hhlt
   · intro hr_lt
@@ -119,17 +119,17 @@ lemma dynImproveLive_of_core {numColors m M k : ℕ} {φ : MSO2Formula numColors
         have hsup := D.tree.height_eq_succ_sup_children ⟨z, hz_ch⟩
         have hle : D.tree.height z ≤ (D.tree.children v).sup D.tree.height :=
           Finset.le_sup (f := D.tree.height) hz_ch
-        omega
+        wr_omega
       refine ⟨⟨z, hzr⟩, ?_⟩
       rw [← hzr, hH z, hH v]; exact hhlt
-    · have hl_eq : a.left.getD (nid v) h.cap = h.cap := by omega
+    · have hl_eq : a.left.getD (nid v) h.cap = h.cap := by wr_omega
       obtain ⟨z, hzr, hchv⟩ := hch.2.2.1 hl_eq hr_lt
       have hz_ch : z ∈ D.tree.children v := by rw [hchv]; simp
       have hhlt : D.tree.height z < D.tree.height v := by
         have hsup := D.tree.height_eq_succ_sup_children ⟨z, hz_ch⟩
         have hle : D.tree.height z ≤ (D.tree.children v).sup D.tree.height :=
           Finset.le_sup (f := D.tree.height) hz_ch
-        omega
+        wr_omega
       refine ⟨⟨z, hzr⟩, ?_⟩
       rw [← hzr, hH z, hH v]; exact hhlt
   · rw [hH v]; exact D.tree.one_le_height v
@@ -152,8 +152,8 @@ private lemma subtree_disjoint_of_children {V : Type*} [Fintype V] [DecidableEq 
   have hdx := T.depth_eq_succ_of_parent hx
   have hdy := T.depth_eq_succ_of_parent hy
   rcases T.ancestor_total hax hay with hxy | hyx
-  · exact hne (T.eq_of_ancestor_of_depth_eq hxy (by omega))
-  · exact hne (T.eq_of_ancestor_of_depth_eq hyx (by omega)).symm
+  · exact hne (T.eq_of_ancestor_of_depth_eq hxy (by wr_omega))
+  · exact hne (T.eq_of_ancestor_of_depth_eq hyx (by wr_omega)).symm
 
 /-- Exact correspondence between `hiLongestPathModel` starting at `nid r` and a concrete
 top-down longest root-to-leaf path `P` and appendix list `side` in `T`. -/
@@ -185,13 +185,13 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
         (T.appendices P.toFinset).card ≤ 2 * P.toFinset.card := by
   intro k
   induction k with
-  | zero => intro r hr; have := T.one_le_height r; omega
+  | zero => intro r hr; have := T.one_le_height r; wr_omega
   | succ k ih =>
     intro r hr
     have hch_r := hch r
     dsimp only at hch_r
-    set l := leftList.getD (nid r) cap
-    set rC := rightList.getD (nid r) cap
+    wr_set l := leftList.getD (nid r) cap
+    wr_set rC := rightList.getD (nid r) cap
     have step_one : ∀ (c : Fin m),
         T.children r = {c} →
         hiPathStep cap leftList rightList heightList (nid r) = (nid c, none) →
@@ -211,13 +211,13 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
       have hc_ch : c ∈ T.children r := by rw [hch_eq]; simp
       have hpc : T.parent c = some r := (T.mem_children_iff).mp hc_ch
       have hhr : T.height r = T.height c + 1 := by
-        rw [T.height_eq_succ_sup_children ⟨c, hc_ch⟩, hch_eq]; simp; omega
+        rw [T.height_eq_succ_sup_children ⟨c, hc_ch⟩, hch_eq]; simp; wr_omega
       obtain ⟨Pc, sidec, hPm, hSm, hPnd, hSnd, hPlen, hSlen, hPref, hTop, hSum, hAppEq, hAppP,
-        hAppD, hAppC⟩ := ih c (by omega)
+        hAppD, hAppC⟩ := ih c (by wr_omega)
       have hr_not_Pc : r ∉ Pc := fun hm => by
         have h1 := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp (hPref.2.1 (List.mem_toFinset.mpr hm)))
         have h2 := T.depth_eq_succ_of_parent hpc
-        omega
+        wr_omega
       have hmod : hiLongestPathModel cap leftList rightList heightList (T.height r) (nid r) =
           (nid r :: (hiLongestPathModel cap leftList rightList heightList (T.height c) (nid c)).1,
            (hiLongestPathModel cap leftList rightList heightList (T.height c) (nid c)).2) := by
@@ -242,10 +242,10 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
             have hdp := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp (hPref.2.1 hpPc))
             have hd1 := T.depth_eq_succ_of_parent hap
             have hd2 := T.depth_eq_succ_of_parent hpc
-            omega
+            wr_omega
           · exact haPc haPc'
       refine ⟨r :: Pc, sidec, ?_, ?_, List.nodup_cons.mpr ⟨hr_not_Pc, hPnd⟩, hSnd,
-        by simp [hPlen, hhr], by simp; omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        by simp [hPlen, hhr], by simp; wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · rw [hmod, List.map_cons, hPm]
       · rw [hmod, hSm]
       · rw [hPfin]
@@ -271,27 +271,27 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
           · exact T.parent_ne_self r hpij
           · simp only [List.getElem_cons_succ] at hpij
             have h1 := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp
-              (hPref.2.1 (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; omega)))))
+              (hPref.2.1 (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; wr_omega)))))
             have h2 := T.depth_eq_succ_of_parent hpij
             have h3 := T.depth_eq_succ_of_parent hpc
-            omega
+            wr_omega
         · rcases j with _ | j'
-          · omega
+          · wr_omega
           · simp only [List.getElem_cons_succ] at hpij
-            have := hTop i' j' (by simp at hi; omega) (by simp at hj; omega) hpij
-            omega
+            have := hTop i' j' (by simp at hi; wr_omega) (by simp at hj; wr_omega) hpij
+            wr_omega
       · rw [hPfin, Finset.sum_insert hr_not_fin, hhr]
         have hsq : (T.height c + 1) * (T.height c + 1) =
             T.height c * T.height c + 2 * T.height c + 1 := by ring
-        omega
+        wr_omega
       · rw [happ_eq, hAppEq]
       · rw [happ_eq, hPfin, Finset.card_insert_of_notMem hr_not_fin]
         intro a ha
         obtain ⟨hsub, hha⟩ := hAppP a ha
         exact ⟨(T.mem_subtree_iff).mpr
-            (T.ancestor_trans (T.ancestor_of_parent hpc) ((T.mem_subtree_iff).mp hsub)), by omega⟩
+            (T.ancestor_trans (T.ancestor_of_parent hpc) ((T.mem_subtree_iff).mp hsub)), by wr_omega⟩
       · rw [happ_eq]; exact hAppD
-      · rw [happ_eq, hPfin, Finset.card_insert_of_notMem hr_not_fin]; omega
+      · rw [happ_eq, hPfin, Finset.card_insert_of_notMem hr_not_fin]; wr_omega
     have step_two : ∀ (c s : Fin m),
         c ≠ s → T.children r = {c, s} → T.height s ≤ T.height c →
         hiPathStep cap leftList rightList heightList (nid r) = (nid c, some (nid s)) →
@@ -316,13 +316,13 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
         rw [T.height_eq_succ_sup_children ⟨c, hc_ch⟩, hch_eq]
         have hsup : ({c, s} : Finset (Fin m)).sup T.height = max (T.height c) (T.height s) := by
           simp [Finset.sup_insert, Finset.sup_singleton]
-        rw [hsup]; omega
+        rw [hsup]; wr_omega
       obtain ⟨Pc, sidec, hPm, hSm, hPnd, hSnd, hPlen, hSlen, hPref, hTop, hSum, hAppEq, hAppP,
-        hAppD, hAppC⟩ := ih c (by omega)
+        hAppD, hAppC⟩ := ih c (by wr_omega)
       have hr_not_Pc : r ∉ Pc := fun hm => by
         have h1 := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp (hPref.2.1 (List.mem_toFinset.mpr hm)))
         have h2 := T.depth_eq_succ_of_parent hpc
-        omega
+        wr_omega
       have hdisj_cs : Disjoint (T.subtree c) (T.subtree s) :=
         subtree_disjoint_of_children T hpc hps_par hcs
       have hs_not_sidec : s ∉ sidec := fun hm => by
@@ -360,11 +360,11 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
               have hdp := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp (hPref.2.1 hpPc))
               have hd1 := T.depth_eq_succ_of_parent hap
               have hd2 := T.depth_eq_succ_of_parent hpc
-              omega
+              wr_omega
             · exact haPc haPc'
       refine ⟨r :: Pc, s :: sidec, ?_, ?_,
         List.nodup_cons.mpr ⟨hr_not_Pc, hPnd⟩, List.nodup_cons.mpr ⟨hs_not_sidec, hSnd⟩,
-        by simp [hPlen, hhr], by simp; omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+        by simp [hPlen, hhr], by simp; wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
       · rw [hmod, List.map_cons, hPm]
       · rw [hmod, List.map_cons, hSm]
       · rw [hPfin]
@@ -390,19 +390,19 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
           · exact T.parent_ne_self r hpij
           · simp only [List.getElem_cons_succ] at hpij
             have h1 := T.depth_le_of_ancestor ((T.mem_subtree_iff).mp
-              (hPref.2.1 (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; omega)))))
+              (hPref.2.1 (List.mem_toFinset.mpr (List.getElem_mem (by simp at hj; wr_omega)))))
             have h2 := T.depth_eq_succ_of_parent hpij
             have h3 := T.depth_eq_succ_of_parent hpc
-            omega
+            wr_omega
         · rcases j with _ | j'
-          · omega
+          · wr_omega
           · simp only [List.getElem_cons_succ] at hpij
-            have := hTop i' j' (by simp at hi; omega) (by simp at hj; omega) hpij
-            omega
+            have := hTop i' j' (by simp at hi; wr_omega) (by simp at hj; wr_omega) hpij
+            wr_omega
       · rw [hPfin, Finset.sum_insert hr_not_fin, hhr]
         have hsq : (T.height c + 1) * (T.height c + 1) =
             T.height c * T.height c + 2 * T.height c + 1 := by ring
-        omega
+        wr_omega
       · rw [happ_eq, List.toFinset_cons, hAppEq]
       · rw [happ_eq, hPfin, Finset.card_insert_of_notMem hr_not_fin]
         intro a ha
@@ -410,10 +410,10 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
         · subst har
           have hcardPc : Pc.toFinset.card = T.height c := by
             rw [List.toFinset_card_of_nodup hPnd, hPlen]
-          exact ⟨(T.mem_subtree_iff).mpr (T.ancestor_of_parent hps_par), by omega⟩
+          exact ⟨(T.mem_subtree_iff).mpr (T.ancestor_of_parent hps_par), by wr_omega⟩
         · obtain ⟨hsub, hha⟩ := hAppP a ha'
           exact ⟨(T.mem_subtree_iff).mpr
-              (T.ancestor_trans (T.ancestor_of_parent hpc) ((T.mem_subtree_iff).mp hsub)), by omega⟩
+              (T.ancestor_trans (T.ancestor_of_parent hpc) ((T.mem_subtree_iff).mp hsub)), by wr_omega⟩
       · rw [happ_eq]
         intro a ha b hb hne
         change Disjoint (T.subtree a) (T.subtree b)
@@ -433,7 +433,7 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
         · exact hAppD ha' hb' hne
       · rw [happ_eq, hPfin, Finset.card_insert_of_notMem hr_not_fin]
         have hle := Finset.card_insert_le s (T.appendices Pc.toFinset)
-        omega
+        wr_omega
     by_cases hl : l < cap
     · by_cases hrC : rC < cap
       · obtain ⟨y, z, hyz, hyl, hzr, hch_eq⟩ := hch_r.2.2.2.1 hl hrC
@@ -445,7 +445,7 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
             else (l, none) else if rC < cap then (rC, none) else (cap, none)) = (nid y, some (nid z))
           rw [← hyl, ← hzr, hH y, hH z]
           simp only [hyl, hzr, hl, hrC, hcmp, ↓reduceIte]
-        · have hcmp' : T.height y ≤ T.height z := by omega
+        · have hcmp' : T.height y ≤ T.height z := by wr_omega
           apply step_two z y hyz.symm (by rw [hch_eq, Finset.pair_comm]) hcmp'
           unfold hiPathStep
           change (if l < cap then if rC < cap then
@@ -453,7 +453,7 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
             else (l, none) else if rC < cap then (rC, none) else (cap, none)) = (nid z, some (nid y))
           rw [← hyl, ← hzr, hH y, hH z]
           simp only [hyl, hzr, hl, hrC, hcmp, ↓reduceIte]
-      · have hr_eq : rC = cap := by omega
+      · have hr_eq : rC = cap := by wr_omega
         obtain ⟨y, hyl, hch_eq⟩ := hch_r.2.1 hl hr_eq
         apply step_one y hch_eq
         unfold hiPathStep
@@ -461,7 +461,7 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
           if heightList.getD rC 0 ≤ heightList.getD l 0 then (l, some rC) else (rC, some l)
           else (l, none) else if rC < cap then (rC, none) else (cap, none)) = (nid y, none)
         simp only [hl, hrC, hyl, ↓reduceIte]
-    · have hl_eq : l = cap := by omega
+    · have hl_eq : l = cap := by wr_omega
       by_cases hrC : rC < cap
       · obtain ⟨z, hzr, hch_eq⟩ := hch_r.2.2.1 hl_eq hrC
         apply step_one z hch_eq
@@ -470,7 +470,7 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
           if heightList.getD rC 0 ≤ heightList.getD l 0 then (l, some rC) else (rC, some l)
           else (l, none) else if rC < cap then (rC, none) else (cap, none)) = (nid z, none)
         simp only [hl, hrC, hzr, ↓reduceIte]
-      · have hr_eq : rC = cap := by omega
+      · have hr_eq : rC = cap := by wr_omega
         have hch_emp : T.children r = ∅ := hch_r.1 hl_eq hr_eq
         have hhr : T.height r = 1 := T.height_leaf hch_emp
         have hps : hiPathStep cap leftList rightList heightList (nid r) = (cap, none) := by
@@ -496,8 +496,8 @@ lemma hiLongestPathModel_tree_props {m cap : ℕ} (T : RootedTree (Fin m))
             fun v hv hne => absurd (Finset.mem_singleton.mp hv) hne⟩
         · intro i j hi hj hpij
           simp only [List.length_singleton] at hi hj
-          have hi0 : i = 0 := by omega
-          have hj0 : j = 0 := by omega
+          have hi0 : i = 0 := by wr_omega
+          have hj0 : j = 0 := by wr_omega
           subst hi0; subst hj0
           exact absurd hpij (T.parent_ne_self r)
         · simp [hhr]

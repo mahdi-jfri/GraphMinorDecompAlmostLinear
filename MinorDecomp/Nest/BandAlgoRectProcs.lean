@@ -75,23 +75,23 @@ private theorem scanCellRec_len_le (M : NodeMap) (np p0 p1 p2 : ℕ) (f : Fin M.
     rcases ih with ⟨hlen, h0, h1, h2, hnp⟩
     unfold scanCellRec
     dsimp only
-    set st := scanCellRec M np p0 p1 p2 f k
+    wr_set st := scanCellRec M np p0 p1 p2 f k
     by_cases hcls1 : scanStepClass (M.labN (M.faceStep^[k] f).1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 1
     · rw [ite_eq_left hcls1]
-      have hs0 : st.2.1 = 0 := by unfold scanStepClass at hcls1; split_ifs at hcls1 with ha <;> first | exact ha.2 | omega
-      simp only [List.length_append, List.length_singleton]; exact ⟨by omega, le_rfl, h1, h2, hnp⟩
+      have hs0 : st.2.1 = 0 := by unfold scanStepClass at hcls1; split_ifs at hcls1 with ha <;> first | exact ha.2 | wr_omega
+      simp only [List.length_append, List.length_singleton]; exact ⟨by wr_omega, le_rfl, h1, h2, hnp⟩
     · rw [ite_eq_right hcls1]
       by_cases hcls2 : scanStepClass (M.labN (M.faceStep^[k] f).1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 2
       · rw [ite_eq_left hcls2]
-        have hs1 : st.2.2.1 = 0 := by unfold scanStepClass at hcls2; split_ifs at hcls2 with _ hb <;> first | exact hb.2 | omega
-        simp only [List.length_append, List.length_singleton]; exact ⟨by omega, h0, le_rfl, h2, hnp⟩
+        have hs1 : st.2.2.1 = 0 := by unfold scanStepClass at hcls2; split_ifs at hcls2 with _ hb <;> first | exact hb.2 | wr_omega
+        simp only [List.length_append, List.length_singleton]; exact ⟨by wr_omega, h0, le_rfl, h2, hnp⟩
       · rw [ite_eq_right hcls2]
         by_cases hcls3 : scanStepClass (M.labN (M.faceStep^[k] f).1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 3
         · rw [ite_eq_left hcls3]
           have hc3 : np = 3 ∧ st.2.2.2 = 0 := by
-            unfold scanStepClass at hcls3; split_ifs at hcls3 with _ _ hc <;> first | exact ⟨hc.1, hc.2.2⟩ | omega
+            unfold scanStepClass at hcls3; split_ifs at hcls3 with _ _ hc <;> first | exact ⟨hc.1, hc.2.2⟩ | wr_omega
           simp only [List.length_append, List.length_singleton]
-          exact ⟨by omega, h0, h1, le_rfl, fun h => (h hc3.1).elim⟩
+          exact ⟨by wr_omega, h0, h1, le_rfl, fun h => (h hc3.1).elim⟩
         · rw [ite_eq_right hcls3]
           exact ⟨hlen, h0, h1, h2, hnp⟩
 
@@ -169,12 +169,12 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
   let p0 := if h : 0 < ports.length then ports[0] + 1 else 0
   let p1 := if h : 1 < ports.length then ports[1] + 1 else 0
   let p2 := if h : 2 < ports.length then ports[2] + 1 else 0
-  have h0_lt : 0 < ports.length := by omega
-  have h1_lt : 1 < ports.length := by omega
+  have h0_lt : 0 < ports.length := by wr_omega
+  have h1_lt : 1 < ports.length := by wr_omega
   have hp0 : p0 = ports[0] + 1 := dite_eq_left h0_lt
   have hp1 : p1 = ports[1] + 1 := dite_eq_left h1_lt
   have hne01 : ports[0] ≠ ports[1] := fun h => by
-    have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+    have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
   have hgen : ∀ (rem k : ℕ),
       let st := scanCellRec M np p0 p1 p2 f k
       let seen : List ℕ :=
@@ -189,10 +189,10 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
     | succ rem ih =>
       intro k
       dsimp only
-      have hkr : k + (rem + 1) = (k + 1) + rem := by omega
+      have hkr : k + (rem + 1) = (k + 1) + rem := by wr_omega
       rw [hkr, ih (k + 1), scanFaceOrbitAux_step]
       have hst_inv := scanCellRec_len_le M np p0 p1 p2 f k
-      set st := scanCellRec M np p0 p1 p2 f k
+      wr_set st := scanCellRec M np p0 p1 p2 f k
       let seen : List ℕ :=
         (if st.2.1 = 1 then [ports[0]] else []) ++
         (if st.2.2.1 = 1 then [ports[1]] else []) ++
@@ -204,12 +204,12 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
         have hc0 : M.labN (M.faceStep^[k] f).1 = 0 := by rw [hlabN, hlab]; rfl
         have hcls : scanStepClass 0 np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 0 := by
           unfold scanStepClass
-          have h1 : ¬ (0 = p0 ∧ st.2.1 = 0) := by omega
-          have h2 : ¬ (0 = p1 ∧ st.2.2.1 = 0) := by omega
+          have h1 : ¬ (0 = p0 ∧ st.2.1 = 0) := by wr_omega
+          have h2 : ¬ (0 = p1 ∧ st.2.2.1 = 0) := by wr_omega
           have h3 : ¬ (np = 3 ∧ 0 = p2 ∧ st.2.2.2 = 0) := by
             rintro ⟨h3', hc, _⟩
-            have hp2 : p2 = ports[2]'(by omega) + 1 := dite_eq_left (by omega)
-            omega
+            have hp2 : p2 = ports[2]'(by wr_omega) + 1 := dite_eq_left (by wr_omega)
+            wr_omega
           rw [ite_eq_right h1, ite_eq_right h2, ite_eq_right h3]
         have hstep_eq : scanCellRec M np p0 p1 p2 f (k + 1) = st := by
           unfold scanCellRec; dsimp only
@@ -237,7 +237,7 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
                   | cons _ _ => simp at h3
         by_cases hv0 : v = ports[0] ∧ st.2.1 = 0
         · have hcls : scanStepClass (v + 1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 1 := by
-            unfold scanStepClass; exact ite_eq_left ⟨by omega, hv0.2⟩
+            unfold scanStepClass; exact ite_eq_left ⟨by wr_omega, hv0.2⟩
           have hst1 : scanCellRec M np p0 p1 p2 f (k + 1) = (st.1 ++ [(M.faceStep^[k] f).1], 1, st.2.2.1, st.2.2.2) := by
             unfold scanCellRec; dsimp only
             rw [show scanCellRec M np p0 p1 p2 f k = st from rfl, hcv, hcls]; simp
@@ -252,7 +252,7 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
             · by_cases h2lt : 2 < ports.length
               · by_cases hs2 : st.2.2.2 = 1
                 · simp [h2lt, hs2] at h2
-                  have := (List.Nodup.getElem_inj_iff hnd).mp (hv0.1.symm.trans h2); omega
+                  have := (List.Nodup.getElem_inj_iff hnd).mp (hv0.1.symm.trans h2); wr_omega
                 · simp [h2lt, hs2] at h2
               · simp [h2lt] at h2
           have hcond_v : v ∈ ports ∧ v ∉ seen := ⟨hv0.1 ▸ List.getElem_mem h0_lt, hnot_seen⟩
@@ -268,7 +268,7 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
         · by_cases hv1 : v = ports[1] ∧ st.2.2.1 = 0
           · have hcls : scanStepClass (v + 1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 2 := by
               unfold scanStepClass
-              rw [ite_eq_right (fun h => hne01 (by omega)), ite_eq_left ⟨by omega, hv1.2⟩]
+              rw [ite_eq_right (fun h => hne01 (by wr_omega)), ite_eq_left ⟨by wr_omega, hv1.2⟩]
             have hst1 : scanCellRec M np p0 p1 p2 f (k + 1) = (st.1 ++ [(M.faceStep^[k] f).1], st.2.1, 1, st.2.2.2) := by
               unfold scanCellRec; dsimp only
               rw [show scanCellRec M np p0 p1 p2 f k = st from rfl, hcv, hcls]; simp
@@ -283,7 +283,7 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
               · by_cases h2lt : 2 < ports.length
                 · by_cases hs2 : st.2.2.2 = 1
                   · simp [h2lt, hs2] at h2
-                    have := (List.Nodup.getElem_inj_iff hnd).mp (hv1.1.symm.trans h2); omega
+                    have := (List.Nodup.getElem_inj_iff hnd).mp (hv1.1.symm.trans h2); wr_omega
                   · simp [h2lt, hs2] at h2
                 · simp [h2lt] at h2
             have hcond_v : v ∈ ports ∧ v ∉ seen := ⟨hv1.1 ▸ List.getElem_mem h1_lt, hnot_seen⟩
@@ -299,17 +299,17 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
             exact or_left_comm
           · by_cases hv2 : ∃ h2 : 2 < ports.length, v = ports[2] ∧ st.2.2.2 = 0
             · obtain ⟨h2lt, hv2_eq, hs2_0⟩ := hv2
-              have hnp3 : np = 3 := by omega
+              have hnp3 : np = 3 := by wr_omega
               have hp2 : p2 = ports[2] + 1 := dite_eq_left h2lt
               have hne02 : ports[0] ≠ ports[2] := fun h => by
-                have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+                have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
               have hne12 : ports[1] ≠ ports[2] := fun h => by
-                have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+                have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
               have hcls : scanStepClass (v + 1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 3 := by
                 unfold scanStepClass
-                rw [ite_eq_right (fun h => hne02 (by omega)),
-                    ite_eq_right (fun h => hne12 (by omega)),
-                    ite_eq_left ⟨hnp3, by omega, hs2_0⟩]
+                rw [ite_eq_right (fun h => hne02 (by wr_omega)),
+                    ite_eq_right (fun h => hne12 (by wr_omega)),
+                    ite_eq_left ⟨hnp3, by wr_omega, hs2_0⟩]
               have hst1 : scanCellRec M np p0 p1 p2 f (k + 1) = (st.1 ++ [(M.faceStep^[k] f).1], st.2.1, st.2.2.1, 1) := by
                 unfold scanCellRec; dsimp only
                 rw [show scanCellRec M np p0 p1 p2 f k = st from rfl, hcv, hcls]; simp
@@ -337,12 +337,12 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
               rw [← or_assoc, or_comm]
             · have hcls : scanStepClass (v + 1) np p0 p1 p2 st.2.1 st.2.2.1 st.2.2.2 = 0 := by
                 unfold scanStepClass
-                rw [ite_eq_right (fun h => hv0 ⟨by omega, h.2⟩),
-                    ite_eq_right (fun h => hv1 ⟨by omega, h.2⟩),
+                rw [ite_eq_right (fun h => hv0 ⟨by wr_omega, h.2⟩),
+                    ite_eq_right (fun h => hv1 ⟨by wr_omega, h.2⟩),
                     ite_eq_right (fun h => by
-                      have h2lt : 2 < ports.length := by omega
+                      have h2lt : 2 < ports.length := by wr_omega
                       have hp2 : p2 = ports[2] + 1 := dite_eq_left h2lt
-                      exact hv2 ⟨h2lt, by omega, h.2.2⟩)]
+                      exact hv2 ⟨h2lt, by wr_omega, h.2.2⟩)]
               have hst1 : scanCellRec M np p0 p1 p2 f (k + 1) = st := by
                 unfold scanCellRec; dsimp only
                 rw [show scanCellRec M np p0 p1 p2 f k = st from rfl, hcv, hcls]; simp
@@ -350,13 +350,13 @@ private theorem scanCellRec_eq_scanFaceCornersDet {M : NodeMap} (hM : M.IsClosed
                 rintro ⟨hvp, hvns⟩
                 rcases hmem_ports.mp hvp with rfl | rfl | ⟨h2lt, rfl⟩
                 · have hs0 : st.2.1 = 1 := by
-                    have := hst_inv.2.1; by_contra h; exact hv0 ⟨rfl, by omega⟩
+                    have := hst_inv.2.1; by_contra h; exact hv0 ⟨rfl, by wr_omega⟩
                   exact hvns (by simp [seen, hs0])
                 · have hs1 : st.2.2.1 = 1 := by
-                    have := hst_inv.2.2.1; by_contra h; exact hv1 ⟨rfl, by omega⟩
+                    have := hst_inv.2.2.1; by_contra h; exact hv1 ⟨rfl, by wr_omega⟩
                   exact hvns (by simp [seen, hs1])
                 · have hs2 : st.2.2.2 = 1 := by
-                    have := hst_inv.2.2.2.1; by_contra h; exact hv2 ⟨h2lt, rfl, by omega⟩
+                    have := hst_inv.2.2.2.1; by_contra h; exact hv2 ⟨h2lt, rfl, by wr_omega⟩
                   exact hvns (by simp [seen, h2lt, hs2])
               dsimp only
               rw [hst1, ite_eq_right hnot_cond]
@@ -472,7 +472,7 @@ public theorem rectScanStep_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((rectScanStepSpec w).withCost fun _ _ => 45) := by
   sep_enter ⟨c, np, p0, p1, p2, s0, s1, s2⟩ with hw4
   sep_run
-  all_goals first | omega | (unfold scanStepClass; split_ifs <;> simp_all)
+  all_goals first | wr_omega | (unfold scanStepClass; split_ifs <;> simp_all)
 
 set_option maxHeartbeats 800000 in
 public theorem rectScanCell_meets {w : ℕ} {p : Program} {fn scanStep : ℕ}
@@ -500,14 +500,14 @@ public theorem rectScanCell_meets {w : ℕ} {p : Program} {fn scanStep : ℕ}
   · have hstep_lt : step < x.M.faceLength x.f := hinv_1.mp hcond
     have hcur_lt : (x.M.faceStep^[step] x.f).1 < x.M.F := (x.M.faceStep^[step] x.f).2
     have hinv_r := scanCellRec_len_le x.M x.np x.p0 x.p1 x.p2 x.f step
-    set r := scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step
+    wr_set r := scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step
     have hcur0_lt : (x.M.t0 (x.M.faceStep^[step] x.f)).1 < x.M.F := (x.M.t0 _).2
-    have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[step] x.f).1]'(by simp; omega) =
+    have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[step] x.f).1]'(by simp; wr_omega) =
         (x.M.t0 (x.M.faceStep^[step] x.f)).1 := by simp [Map.t0N_val]
-    have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[step] x.f)).1]'(by simp; omega) =
+    have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[step] x.f)).1]'(by simp; wr_omega) =
         (x.M.faceStep^[step + 1] x.f).1 := by
       simp only [surf_getElem_tab, Map.t1N_val, Function.iterate_succ_apply']; rfl
-    have glb : (tab x.cap x.M.labN)[(x.M.faceStep^[step] x.f).1]'(by simp; omega) =
+    have glb : (tab x.cap x.M.labN)[(x.M.faceStep^[step] x.f).1]'(by simp; wr_omega) =
         x.M.labN (x.M.faceStep^[step] x.f).1 := by simp
     sep_step; rw [glb] at hc
     sep_step from (c, x.np, x.p0, x.p1, x.p2, r.2.1, r.2.2.1, r.2.2.2)
@@ -517,81 +517,81 @@ public theorem rectScanCell_meets {w : ℕ} {p : Program} {fn scanStep : ℕ}
       constructor
       · intro h
         have hper : x.M.faceStep^[step + 1] x.f = x.f := Fin.ext h
-        have hge := (show Function.IsPeriodicPt x.M.faceStep (step + 1) x.f from hper).minimalPeriod_le (by omega)
-        change x.M.faceLength x.f ≤ step + 1 at hge; omega
+        have hge := (show Function.IsPeriodicPt x.M.faceStep (step + 1) x.f from hper).minimalPeriod_le (by wr_omega)
+        change x.M.faceLength x.f ≤ step + 1 at hge; wr_omega
       · intro h; rw [h]; exact congrArg Fin.val (x.M.toMap.faceStep_iterate_faceLength x.f)
     sep_step
     · have hs0_0 : r.2.1 = 0 := by
         have h1 : scanStepClass (x.M.labN (x.M.faceStep^[step] x.f).1) x.np x.p0 x.p1 x.p2 r.2.1 r.2.2.1 r.2.2.2 = 1 :=
           hhit_val.symm.trans hcond_1
-        unfold scanStepClass at h1; split_ifs at h1 with ha <;> first | exact ha.2 | omega
-      have hr_lt3 : r.1.length < 3 := by omega
+        unfold scanStepClass at h1; split_ifs at h1 with ha <;> first | exact ha.2 | wr_omega
+      have hr_lt3 : r.1.length < 3 := by wr_omega
       have hrec : scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f (step + 1) =
           (r.1 ++ [(x.M.faceStep^[step] x.f).1], 1, r.2.2.1, r.2.2.2) := by
         unfold scanCellRec; dsimp only
         rw [show scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step = r from rfl, ← hhit_val, hcond_1]; simp
-      sep_step; sep_step; rw [surf_set_acc r.1 (by omega)]
+      sep_step; sep_step; rw [surf_set_acc r.1 (by wr_omega)]
       sep_step; sep_step; sep_step
       sep_step; rw [gt0] at hy
-      sep_step; have hcur_1' : cur_1 = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur_1
+      sep_step; have hcur_1' : cur = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur
       sep_step
       sep_step
       · have hper_eq : step + 1 = x.M.faceLength x.f := hper_iff.mp (hcur_1'.symm.trans hcond_2)
         sep_run
-        all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+        all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
       · have hne : step + 1 ≠ x.M.faceLength x.f := fun h => hcond_2 (hcur_1'.trans (hper_iff.mpr h))
         sep_run
-        all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+        all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
     · sep_step
       · have hs1_0 : r.2.2.1 = 0 := by
           have h1 : scanStepClass (x.M.labN (x.M.faceStep^[step] x.f).1) x.np x.p0 x.p1 x.p2 r.2.1 r.2.2.1 r.2.2.2 = 2 :=
             hhit_val.symm.trans hcond_2
-          unfold scanStepClass at h1; split_ifs at h1 with _ hb <;> first | exact hb.2 | omega
-        have hr_lt3 : r.1.length < 3 := by omega
+          unfold scanStepClass at h1; split_ifs at h1 with _ hb <;> first | exact hb.2 | wr_omega
+        have hr_lt3 : r.1.length < 3 := by wr_omega
         have hrec : scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f (step + 1) =
             (r.1 ++ [(x.M.faceStep^[step] x.f).1], r.2.1, 1, r.2.2.2) := by
           unfold scanCellRec; dsimp only
           rw [show scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step = r from rfl, ← hhit_val, hcond_2]; simp
-        sep_step; sep_step; rw [surf_set_acc r.1 (by omega)]
+        sep_step; sep_step; rw [surf_set_acc r.1 (by wr_omega)]
         sep_step; sep_step; sep_step
         sep_step; rw [gt0] at hy
-        sep_step; have hcur_1' : cur_1 = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur_1
+        sep_step; have hcur_1' : cur = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur
         sep_step
         sep_step
         · have hper_eq : step + 1 = x.M.faceLength x.f := hper_iff.mp (hcur_1'.symm.trans hcond_3)
           sep_run
-          all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+          all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
         · have hne : step + 1 ≠ x.M.faceLength x.f := fun h => hcond_3 (hcur_1'.trans (hper_iff.mpr h))
           sep_run
-          all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+          all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
       · sep_step
         · have hs2_0 : r.2.2.2 = 0 := by
             have h1 : scanStepClass (x.M.labN (x.M.faceStep^[step] x.f).1) x.np x.p0 x.p1 x.p2 r.2.1 r.2.2.1 r.2.2.2 = 3 :=
               hhit_val.symm.trans hcond_3
-            unfold scanStepClass at h1; split_ifs at h1 with _ _ hc' <;> first | exact hc'.2.2 | omega
-          have hr_lt3 : r.1.length < 3 := by omega
+            unfold scanStepClass at h1; split_ifs at h1 with _ _ hc' <;> first | exact hc'.2.2 | wr_omega
+          have hr_lt3 : r.1.length < 3 := by wr_omega
           have hrec : scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f (step + 1) =
               (r.1 ++ [(x.M.faceStep^[step] x.f).1], r.2.1, r.2.2.1, 1) := by
             unfold scanCellRec; dsimp only
             rw [show scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step = r from rfl, ← hhit_val, hcond_3]; simp
-          sep_step; sep_step; rw [surf_set_acc r.1 (by omega)]
+          sep_step; sep_step; rw [surf_set_acc r.1 (by wr_omega)]
           sep_step; sep_step; sep_step
           sep_step; rw [gt0] at hy
-          sep_step; have hcur_1' : cur_1 = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur_1
+          sep_step; have hcur_1' : cur = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur
           sep_step
           sep_step
           · have hper_eq : step + 1 = x.M.faceLength x.f := hper_iff.mp (hcur_1'.symm.trans hcond_4)
             sep_run
-            all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+            all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
           · have hne : step + 1 ≠ x.M.faceLength x.f := fun h => hcond_4 (hcur_1'.trans (hper_iff.mpr h))
             sep_run
-            all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; omega)
+            all_goals first | (rw [hrec]; done) | (rw [hrec]; simp; done) | (rw [hrec]; simp; wr_omega)
         · have hrec : scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f (step + 1) = r := by
             unfold scanCellRec; dsimp only
             rw [show scanCellRec x.M x.np x.p0 x.p1 x.p2 x.f step = r from rfl,
                 ← hhit_val, ite_eq_right hcond_1, ite_eq_right hcond_2, ite_eq_right hcond_3]
           sep_step; sep_step; rw [gt0] at hy
-          sep_step; have hcur_1' : cur_1 = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur_1
+          sep_step; have hcur_1' : cur = (x.M.faceStep^[step + 1] x.f).1 := by simpa only [hy, gt1] using hcur
           sep_step
           sep_step
           · have hper_eq : step + 1 = x.M.faceLength x.f := hper_iff.mp (hcur_1'.symm.trans hcond_4)
@@ -601,10 +601,10 @@ public theorem rectScanCell_meets {w : ℕ} {p : Program} {fn scanStep : ℕ}
             sep_run
   · have hstep_eq : step = x.M.faceLength x.f := by
       have hnot : ¬ step < x.M.faceLength x.f := fun h => hcond (hinv_1.mpr h)
-      omega
+      wr_omega
     subst hstep_eq
     sep_run
-  · dsimp only [rectScanCellCost]; omega
+  · dsimp only [rectScanCellCost]; wr_omega
 
 /-! ## 4. Word-RAM Single-Cell and Multi-Cell Refinement (`rectRefineCell`, `rectRefineOrdCells`) -/
 
@@ -761,7 +761,7 @@ public theorem rectRefineCell_meets {w : ℕ} {p : Program} {fn scanCell addEdge
   sep_step
   · have hcs_eq := scanCellRec_eq_scanFaceCornersDet hMcl (f := ⟨x.c.face, hf⟩) hnd (Or.inl hcond)
     obtain ⟨hres_len, _, _, _, _⟩ := scanFaceCornersDet_spec hMv hnd happ
-    have hscan_len : (scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports).length = 2 := by omega
+    have hscan_len : (scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports).length = 2 := by wr_omega
     cases hres : scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports with
     | nil => simp [hres] at hscan_len
     | cons t0' tl1 =>
@@ -792,12 +792,12 @@ public theorem rectRefineCell_meets {w : ℕ} {p : Program} {fn scanCell addEdge
           sep_run
           all_goals first
             | (dsimp only [arg1]; rw [hdef])
-            | (rw [hdef]; show x.M.F + 4 ≤ x.M.F + 12; omega)
-            | (try dsimp only [arg1, rectRefineCellCost, rectScanCellCost]; omega)
+            | (rw [hdef]; show x.M.F + 4 ≤ x.M.F + 12; wr_omega)
+            | (try dsimp only [arg1, rectRefineCellCost, rectScanCellCost]; wr_omega)
   · sep_step
     · have hcs_eq := scanCellRec_eq_scanFaceCornersDet hMcl (f := ⟨x.c.face, hf⟩) hnd (Or.inr hcond_1)
       obtain ⟨hres_len, _, _, _, _⟩ := scanFaceCornersDet_spec hMv hnd happ
-      have hscan_len : (scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports).length = 3 := by omega
+      have hscan_len : (scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports).length = 3 := by wr_omega
       cases hres : scanFaceCornersDet x.M ⟨x.c.face, hf⟩ x.c.ports with
       | nil => simp [hres] at hscan_len
       | cons t0' tl1 =>
@@ -841,6 +841,8 @@ public theorem rectRefineCell_meets {w : ℕ} {p : Program} {fn scanCell addEdge
               sep_step
               sep_step from arg2
               sep_step
+              -- match y0 register to z₀ for the third addEdge call
+              have hy0_z0 : y0 = arg3.2.2.2.1 := hy0
               sep_step from arg3
               sep_step
               sep_apply (show Assn.list tmp3 [t0'.2.1.1, t1'.2.1.1, t2'.2.1.1] ≤ Assn.block tmp3 3 from Assn.list_le_block rfl)
@@ -849,14 +851,14 @@ public theorem rectRefineCell_meets {w : ℕ} {p : Program} {fn scanCell addEdge
               all_goals first
                 | (dsimp only [arg3]; rw [hdef])
                 | (try dsimp only [arg1, arg2, arg3, M₁, M₂, M₃, rectRefineCellCost, rectScanCellCost] at *;
-                   omega)
+                   wr_omega)
     · have hdef : refineCellDet x.M x.c = x.M := by
         unfold refineCellDet
         rw [dite_eq_right (fun h => h.2.elim hcond hcond_1)]
       sep_apply (Assn.free_le_block tmp3 3)
       sep_run
-      all_goals first | (rw [hdef]; done) | (rw [hdef]; omega) |
-        (dsimp only [rectRefineCellCost, rectScanCellCost]; omega)
+      all_goals first | (rw [hdef]; done) | (rw [hdef]; wr_omega) |
+        (dsimp only [rectRefineCellCost, rectScanCellCost]; wr_omega)
 
 /-- Disjoint faces have face lengths summing to at most `M.F`. -/
 private theorem sum_faceLength_disjoint {M : Map} (hM : M.IsClosed)
@@ -872,8 +874,8 @@ private theorem sum_faceLength_disjoint {M : Map} (hM : M.IsClosed)
     | zero => intro _; simp
     | succ k ih =>
       intro hk
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-          List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by omega)]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+          List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by wr_omega)]
       let S1 := Finset.univ.filter fun z : Fin M.F => ∃ i : Fin k, M.SameFaceOrbit fs[i.1] z
       let S2 := Finset.univ.filter fun z : Fin M.F => M.SameFaceOrbit fs[k] z
       have hdisj : Disjoint S1 S2 := by
@@ -882,8 +884,8 @@ private theorem sum_faceLength_disjoint {M : Map} (hM : M.IsClosed)
         simp only [S1, S2, Finset.mem_filter, Finset.mem_univ, true_and] at hz1 hz2
         obtain ⟨i, m1, hm1⟩ := hz1
         obtain ⟨m2, hm2⟩ := hz2
-        have hne : (⟨i.1, by omega⟩ : Fin fs.length) ≠ ⟨k, by omega⟩ := fun h => by
-          have := congrArg Fin.val h; dsimp only at this; omega
+        have hne : (⟨i.1, by wr_omega⟩ : Fin fs.length) ≠ ⟨k, by wr_omega⟩ := fun h => by
+          have := congrArg Fin.val h; dsimp only at this; wr_omega
         have hsf1 : M.SameFace fs[i.1] z := hm1 ▸ M.sameFace_faceStep_iterate _ m1
         have hsf2 : M.SameFace fs[k] z := hm2 ▸ M.sameFace_faceStep_iterate _ m2
         exact hdist _ _ hne (hsf1.trans hsf2.symm)
@@ -894,11 +896,11 @@ private theorem sum_faceLength_disjoint {M : Map} (hM : M.IsClosed)
         · rintro ⟨i, hi⟩
           by_cases hik : i.1 < k
           · exact Or.inl ⟨⟨i.1, hik⟩, hi⟩
-          · have hke : i.1 = k := by omega
+          · have hke : i.1 = k := by wr_omega
             exact Or.inr (by simpa [hke] using hi)
         · rintro (⟨i, hi⟩ | hk')
-          · exact ⟨⟨i.1, by omega⟩, hi⟩
-          · exact ⟨⟨k, by omega⟩, hk'⟩
+          · exact ⟨⟨i.1, by wr_omega⟩, hi⟩
+          · exact ⟨⟨k, by wr_omega⟩, hk'⟩
       rw [hunion, Finset.card_union_of_disjoint hdisj]
       congr 1
       have hcard : S2.card = M.faceLength fs[k] := by
@@ -1032,19 +1034,19 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
               | nil => exact Nat.le_add_right M0.F 12
               | cons b tl2 =>
                 cases tl2 with
-                | nil => show M0.F + 4 ≤ M0.F + 12; omega
+                | nil => show M0.F + 4 ≤ M0.F + 12; wr_omega
                 | cons d tl3 =>
                   cases tl3 with
-                  | nil => show M0.F + 4 + 4 + 4 ≤ M0.F + 12; omega
+                  | nil => show M0.F + 4 + 4 + 4 ≤ M0.F + 12; wr_omega
                   | cons _ _ => exact Nat.le_add_right M0.F 12
           · exact Nat.le_add_right M0.F 12
         have := ih (refineCellDet M0 c)
-        simp only [refineCellsListDet, List.length_cons] at this ⊢; omega
+        simp only [refineCellsListDet, List.length_cons] at this ⊢; wr_omega
     have hord_len : csP.length ≤ k := by
       have h1 : ordPref.length ≤ ((List.finRange x.cells.length).take k).length := List.length_filter_le _ _
-      simp only [csP, List.length_map, List.length_take, List.length_finRange] at h1 ⊢; omega
+      simp only [csP, List.length_map, List.length_take, List.length_finRange] at h1 ⊢; wr_omega
     have hMk_eq : refineOrdPrefix x.M x.cells x.center k = ms.M'.toNodeMap := hms_eq.symm
-    refine ⟨hMk_eq ▸ ms.valid.1, hMk_eq ▸ ms.hF, le_trans (hF_le12 x.M csP) (by omega), fun i hik hic => ?_⟩
+    refine ⟨hMk_eq ▸ ms.valid.1, hMk_eq ▸ ms.hF, le_trans (hF_le12 x.M csP) (by wr_omega), fun i hik hic => ?_⟩
     obtain ⟨hf0, happ0⟩ := (hord i hic).2.2
     have hunt : ∀ c ∈ csP, ∀ hcf : c.face < x.M.F, ¬ x.M.SameFace ⟨c.face, hcf⟩ ⟨x.cells[i].face, hf0⟩ := by
       intro c hc hcf
@@ -1055,8 +1057,8 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
         simp only [List.length_take, List.length_finRange, Nat.min_eq_left hk] at hidx
         simp only [List.getElem_take, List.getElem_finRange] at hget
         have hv : idx = j.1 := by simpa using congrArg Fin.val hget
-        omega
-      exact hdist j i (fun h => by rw [h] at hj_lt; omega) hj.2 hic hcf hf0
+        wr_omega
+      exact hdist j i (fun h => by rw [h] at hj_lt; wr_omega) hj.2 hic hcf hf0
     have hf_mk : x.cells[i].face < ms.M'.toNodeMap.F := Nat.lt_of_lt_of_le hf0 ms.hF
     have hfl_eq : ms.M'.toNodeMap.faceLength ⟨x.cells[i].face, hf_mk⟩ = x.M.faceLength ⟨x.cells[i].face, hf0⟩ := by
       have hiter : ∀ t, ms.M'.toNodeMap.faceStep^[t] ⟨x.cells[i].face, hf_mk⟩ =
@@ -1102,7 +1104,7 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
       Assn.list pP2 (x.cells.map fun c => cellPortCode c 2),
       Assn.block pTmp (3 * i),
       Assn.free (pTmp + 3 * i) (3 * (x.cells.length - i))]⟩) with ⟨nop0, f0, np0, p00, p10, p20⟩
-  · have hi_lt : i < x.cells.length := by omega
+  · have hi_lt : i < x.cells.length := by wr_omega
     have hstep_pref := refineOrdPrefix_succ x.M x.cells x.center hi_lt
     have hrem_step : remFaceSum i =
         (if i = x.center then 0
@@ -1118,13 +1120,13 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
       · simp [hic]
     have hsplit_tmp : Assn.free (pTmp + 3 * i) (3 * (x.cells.length - i)) =
         Assn.free (pTmp + 3 * i) 3 * Assn.free (pTmp + 3 * (i + 1)) (3 * (x.cells.length - (i + 1))) := by
-      rw [show pTmp + 3 * (i + 1) = (pTmp + 3 * i) + 3 by omega, ← Assn.free_add']
-      congr 1; omega
+      rw [show pTmp + 3 * (i + 1) = (pTmp + 3 * i) + 3 by wr_omega, ← Assn.free_add']
+      congr 1; wr_omega
     sep_apply hsplit_tmp
     sep_step
     · have hblock_merge : Assn.block pTmp (3 * i) * Assn.free (pTmp + 3 * i) 3 ≤
           Assn.block pTmp (3 * (i + 1)) := by
-        rw [show 3 * (i + 1) = 3 * i + 3 by omega, Assn.block_add]
+        rw [show 3 * (i + 1) = 3 * i + 3 by wr_omega, Assn.block_add]
         exact Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
       sep_apply hblock_merge
       have hpref_eq : refineOrdPrefix x.M x.cells x.center (i + 1) = refineOrdPrefix x.M x.cells x.center i := by
@@ -1133,7 +1135,7 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
         rw [hrem_step, ite_eq_left hcond, Nat.zero_add]
       sep_run
       all_goals rw [hpref_eq]
-    · obtain ⟨hMi_val, hMi_Fge, hMi_Fle, hMi_rem⟩ := hpref_spec i (by omega)
+    · obtain ⟨hMi_val, hMi_Fge, hMi_Fle, hMi_rem⟩ := hpref_spec i (by wr_omega)
       obtain ⟨hfi, happ_i, hfl_i⟩ := hMi_rem ⟨i, hi_lt⟩ le_rfl hcond
       have hfi' : x.cells[i].face < (refineOrdPrefix x.M x.cells x.center i).F := hfi
       have happ_i' : (refineOrdPrefix x.M x.cells x.center i).AppearsAround ⟨x.cells[i].face, hfi'⟩ x.cells[i].ports := happ_i
@@ -1144,7 +1146,7 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
       sep_step from (⟨refineOrdPrefix x.M x.cells x.center i, x.cap, x.cells[i]⟩ : RectRefineCellInput)
       have hblock_merge : Assn.block pTmp (3 * i) * Assn.block (pTmp + 3 * i) 3 =
           Assn.block pTmp (3 * (i + 1)) := by
-        rw [show 3 * (i + 1) = 3 * i + 3 by omega, Assn.block_add]
+        rw [show 3 * (i + 1) = 3 * i + 3 by wr_omega, Assn.block_add]
       sep_apply hblock_merge
       have hL_cell : (if h : x.cells[i].face < (refineOrdPrefix x.M x.cells x.center i).F then
           (refineOrdPrefix x.M x.cells x.center i).faceLength ⟨x.cells[i].face, h⟩ else 0) =
@@ -1157,7 +1159,7 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
       all_goals first
         | exact ⟨hfi', happ_i'⟩
         | (rw [hL_cell, hrem_step, ite_eq_right hcond, dite_eq_left hci_f0]
-           dsimp only [rectRefineCellCost, rectScanCellCost]; omega)
+           dsimp only [rectRefineCellCost, rectScanCellCost]; wr_omega)
   · have hfin_eq : refineOrdPrefix x.M x.cells x.center x.cells.length =
         refineOrdCellsDet x.M x.cells x.center := by
       unfold refineOrdPrefix refineOrdCellsDet
@@ -1168,6 +1170,6 @@ public theorem rectRefineOrdCells_meets {w : ℕ} {p : Program} {fn refineCell :
     sep_apply hfree0'
     sep_run
     rw [← hfin_eq]; exact hFle
-  · dsimp only [rectRefineOrdCellsCost]; omega
+  · dsimp only [rectRefineOrdCellsCost]; wr_omega
 
 end MinorDecomp

@@ -42,7 +42,7 @@ theorem l107cm_free_split10 (a nV nE : ℕ) :
         Assn.free (a + (2 + nV + nE + (nV + nE + nV) + nV + nV + nV + (nE + nE) + nE)) nE := by
   rw [show l107ChildFreeSize nV nE =
     2 + nV + nE + (nV + nE + nV) + nV + nV + nV + (nE + nE) + nE + nE by
-    unfold l107ChildFreeSize; omega]
+    unfold l107ChildFreeSize; wr_omega]
   rw [Assn.free_add' a (2 + nV + nE + (nV + nE + nV) + nV + nV + nV + (nE + nE) + nE) nE,
     Assn.free_add' a (2 + nV + nE + (nV + nE + nV) + nV + nV + nV + (nE + nE)) nE,
     Assn.free_add' a (2 + nV + nE + (nV + nE + nV) + nV + nV + nV) (nE + nE),

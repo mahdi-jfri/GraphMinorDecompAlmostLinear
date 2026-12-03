@@ -39,26 +39,26 @@ lemma refGraftMod_height_le_card {V : Type*} [Fintype V] [DecidableEq V]
     le_trans (h (D.tree.height t) t le_rfl) (Finset.card_le_univ _)
   intro n
   induction n with
-  | zero => intro u hu; have := D.tree.one_le_height u; omega
+  | zero => intro u hu; have := D.tree.one_le_height u; wr_omega
   | succ n ih =>
     intro u hu
     by_cases hch : (D.tree.children u).Nonempty
     · rw [D.tree.height_eq_succ_sup_children hch] at hu ⊢
       obtain ⟨c', hc', hmax⟩ := Finset.exists_mem_eq_sup (D.tree.children u) hch D.tree.height
       rw [hmax]
-      have ihc := ih c' (by omega)
+      have ihc := ih c' (by wr_omega)
       have hpc' := (D.tree.mem_children_iff).mp hc'
       have hsub : D.tree.subtree c' ⊆ (D.tree.subtree u).erase u := fun z hz =>
         Finset.mem_erase.mpr ⟨fun hzu => by
           have := D.tree.depth_le_of_ancestor ((D.tree.mem_subtree_iff).mp (hzu ▸ hz))
           have := D.tree.depth_eq_succ_of_parent hpc'
-          omega,
+          wr_omega,
           (D.tree.mem_subtree_iff).mpr (D.tree.ancestor_trans (D.tree.ancestor_of_parent hpc')
             ((D.tree.mem_subtree_iff).mp hz))⟩
       have hc := Finset.card_le_card hsub
       rw [Finset.card_erase_of_mem (D.tree.self_mem_subtree u)] at hc
       have hpos := Finset.card_pos.mpr ⟨u, D.tree.self_mem_subtree u⟩
-      omega
+      wr_omega
     · rw [Finset.not_nonempty_iff_eq_empty] at hch
       rw [D.tree.height_leaf hch]
       exact Finset.card_pos.mpr ⟨u, D.tree.self_mem_subtree u⟩
@@ -67,10 +67,10 @@ lemma refGraftMod_height_le_card {V : Type*} [Fintype V] [DecidableEq V]
 lemma refGraftMod_two_pow_ceilLog2_le {k : ℕ} (hk : 1 ≤ k) : 2 ^ LTree.ceilLog2 k ≤ 2 * k := by
   unfold LTree.ceilLog2
   split_ifs with h
-  · simp only [pow_zero]; omega
-  · have := Nat.pow_log_le_self 2 (show k - 1 ≠ 0 by omega)
+  · simp only [pow_zero]; wr_omega
+  · have := Nat.pow_log_le_self 2 (show k - 1 ≠ 0 by wr_omega)
     rw [pow_succ]
-    omega
+    wr_omega
 
 namespace RefGraftRun
 
@@ -143,9 +143,9 @@ lemma sizes3 :
   have hBB : 19 ≤ dynBagCap R.d.k * dynBagCap R.d.k :=
     le_trans hB (Nat.le_mul_self _)
   have hN : R.d.nReach ≤ R.d.nReach * (dynBagCap R.d.k * dynBagCap R.d.k) :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   unfold nLog
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 
 /-! ## The copy of `D_X` -/
@@ -220,7 +220,7 @@ theorem dx_spec :
   have h := refGraft_dx_copy_spec (B := dynBagCap R.d.k) (localCap := R.d.localCap)
     (locPar0 := R.p2b.locPar) (locLeft0 := R.p2b.locLeft) (locRight0 := R.p2b.locRight)
     (locBL0 := R.p2b.locBL) (locBag0 := R.p2b.locBag) R.hp.ds_in R.hp.ds_exp R.hp.mX_le
-    R.sizes3.2.1 (by unfold dynBagCap; omega) R.p2b.hpar_len R.p2b.hleft_len
+    R.sizes3.2.1 (by unfold dynBagCap; wr_omega) R.p2b.hpar_len R.p2b.hleft_len
     R.p2b.hright_len R.p2b.hbl_len R.p2b.hbag_len
     (fun u hu => (R.p2b.hdx_untouched u hu).2.2.2.2)
   dsimp only at h
@@ -249,8 +249,8 @@ theorem bfs_spec :
   obtain ⟨h1, h2, h3, h4, h5, -, hr, -⟩ := R.dx_spec
   have hsz := R.sizes3
   have hbuf := R.bufLen_eq
-  have hqL : R.d3.queue0.length = R.d.ms := R.take_len 33 _ (by omega)
-  have hdL : R.d3.depS0.length = R.d.ms := R.take_len 34 _ (by omega)
+  have hqL : R.d3.queue0.length = R.d.ms := R.take_len 33 _ (by wr_omega)
+  have hdL : R.d3.depS0.length = R.d.ms := R.take_len 34 _ (by wr_omega)
   have hmv0 : ∀ v ∈ R.d.X, R.p1.mapV.getD v 0 = 0 := fun v hv => by
     by_contra hne
     have := (R.p1.hmapV_pos_iff v (R.hXn v hv)).mp (Nat.pos_of_ne_zero hne)
@@ -263,7 +263,7 @@ theorem bfs_spec :
       obtain ⟨-, a2, a3, -⟩ := hr r
       obtain ⟨c1, c2, -⟩ := R.hp.ds_in.2.2.2.2.2.2 r
       refine ⟨a2.trans c2, ?_, a3⟩
-      unfold dynBagCap; omega
+      unfold dynBagCap; wr_omega
   have h2ms : 2 * R.d.ms ≤ R.d.localCap := le_trans hsz.1 hsz.2.1
   exact refGraft_bfsS_spec (n := R.d.n) R.hp.ds_td h2ms h2 h3 h4 h5 hqL hdL
     R.p1.hmapV_len R.hXn hmv0 hbag_r (fun r => (hr r).2.2.2)
@@ -345,9 +345,9 @@ lemma unit_root : ∀ cid < R.p1.numComps, R.p2b.unitRoot.getD cid 0 < R.d.local
   cases hU : (R.p1.eUnit ⟨cid, hcid⟩).1 with
   | unblocked C =>
     have hpos := R.cn.hunb_pos cid hcid C hU
-    have hlt := R.cn.hchain_lt cid hcid (R.cn.compCount.getD cid 0 - 1) (by omega)
+    have hlt := R.cn.hchain_lt cid hcid (R.cn.compCount.getD cid 0 - 1) (by wr_omega)
     rw [(R.p2b.hroot_unb cid hcid C hU).1]
-    omega
+    wr_omega
   | blocked b =>
     have hb : R.p1.isUnb.getD cid 0 = 0 := by
       rcases R.p1.hisUnb_bool cid hcid with h1 | h0
@@ -359,7 +359,7 @@ lemma unit_root : ∀ cid < R.p1.numComps, R.p2b.unitRoot.getD cid 0 < R.d.local
     rw [hU] at hb'
     cases hb'
     rw [(R.p2b.hroot_blk cid hcid b hU _ hlt hblk).1]
-    omega
+    wr_omega
 
 /-- The target leaf of each unit is a node of `D_X` (`RefGraftPhase3aOut.htgt_eq`). -/
 lemma tl_lt : ∀ cid < R.p1.numComps,
@@ -379,7 +379,7 @@ lemma count_le : ∀ ell < (expandSubBase R.d.sBL R.d.ms R.d.ms),
     R.d3.grp.2.2.getD ell 0 ≤ R.p1.numComps := fun ell hell => by
   have h1 := refGraftLeafCountSum_mono R.d3.grp.2.2 (Nat.succ_le_of_lt hell)
   rw [refGraftLeafCountSum_succ, R.count_sum] at h1
-  omega
+  wr_omega
 
 /-- A leaf with units is a leaf of `D_X` (`RefGraftPhase3aOut.hgroup_xsOf`,
 `RefGraftPhase3aOut.hleafOf_spec`), so its left child is empty: the copy of `D_X` keeps a left
@@ -425,7 +425,7 @@ lemma hws3 :
       64 * refExpandCap R.d.ms (dynEllAut R.d.k) + 64 * (dynBagCap R.d.k * dynBagCap R.d.k) +
       64 := by ring
   rw [w1, w2] at hW
-  omega
+  wr_omega
 
 /-- **The pre of the builder of the weighted trees holds.** -/
 theorem treesValid : RefGraftBuildWeightedUValid ws R.d3.treesIn := by
@@ -434,16 +434,16 @@ theorem treesValid : RefGraftBuildWeightedUValid ws R.d3.treesIn := by
   obtain ⟨b1, b2, b3, b4, b5, b6, b24⟩ := R.buf2
   have hW := R.hws3
   have hbuf := R.bufLen_eq
-  have hcap1 : 1 ≤ R.d.h.cap := by have := R.hlt R.d.D.tree.root; omega
+  have hcap1 : 1 ≤ R.d.h.cap := by have := R.hlt R.d.D.tree.root; wr_omega
   have hBB : (dynBagCap R.d.k) ≤ (dynBagCap R.d.k) * (dynBagCap R.d.k) := Nat.le_mul_self _
   have hcB : R.d.h.cap ≤ R.d.h.cap * ((dynBagCap R.d.k) * (dynBagCap R.d.k)) :=
     Nat.le_mul_of_pos_right _ (Nat.mul_pos (R.B_pos) (R.B_pos))
   have hsum := R.count_sum
   have hlog : R.nLog = 2 * R.p1.numComps + 2 := rfl
   rw [RefGraftBuildWeightedUValid_def]
-  refine ⟨hcap1, ?_, ?_, ?_, ?_, fun q hq => ?_, R.take_len 40 _ (by omega), by
+  refine ⟨hcap1, ?_, ?_, ?_, ?_, fun q hq => ?_, R.take_len 40 _ (by wr_omega), by
     change expandSubBase R.d.sBL R.d.ms R.d.ms ≤
-      expandSubBase R.d.sBL R.d.ms R.d.ms + R.cn.nCN; omega,
+      expandSubBase R.d.sBL R.d.ms R.d.ms + R.cn.nCN; wr_omega,
     ?_, hpL, hlL, hrL, hbL, hbfL,
     fun ell hell => ?_, fun x hx => ?_, fun ell hell hpos => ?_, ?_⟩
   · change R.d3.grp.1.length = (expandSubBase R.d.sBL R.d.ms R.d.ms)
@@ -459,7 +459,7 @@ theorem treesValid : RefGraftBuildWeightedUValid ws R.d3.treesIn := by
     exact refGraftLogTblList_getD hq
   · change (expandSubBase R.d.sBL R.d.ms R.d.ms) + R.cn.nCN +
       refGraftLeafCountSum R.d3.grp.2.2 (expandSubBase R.d.sBL R.d.ms R.d.ms) ≤ R.d.localCap
-    omega
+    wr_omega
   · have h8 := (hnode ⟨ell, hell⟩).2.2.2.2.2.2.2
     exact h8.1.trans_le h8.2.1
   · change x ∈ List.replicate R.d.bufLen 0 at hx
@@ -486,13 +486,13 @@ theorem treesValid : RefGraftBuildWeightedUValid ws R.d3.treesIn := by
         2 * R.d3.grp.2.2.getD ell 0 + dynBagCap R.d.k + 96 < 2 ^ ws
     rw [refGraftLogTblList_length, List.length_replicate, R.sL 41, R.sL 42, R.sL 43, R.sL 45,
       ← R.p3a_spec.2.2.1, R.p3a.hnext_len]
-    refine ⟨R.leaf_left ell hell hpos, by omega, by omega, by omega, by omega, by omega,
-      by omega, fun cid hcid => ?_, by omega⟩
+    refine ⟨R.leaf_left ell hell hpos, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, fun cid hcid => ?_, by wr_omega⟩
     rw [R.p3a_spec.2.2.1] at hcid
     have hc := R.walk_lt ell hell cid hcid
     exact ⟨hc, (R.unit_weight cid hc).1, (R.unit_weight cid hc).2, R.unit_root cid hc⟩
   · change (expandSubBase R.d.sBL R.d.ms R.d.ms) + R.d.localCap + R.d.h.cap + 32 < 2 ^ ws
-    omega
+    wr_omega
 
 /-- The bag rows of the nodes of `Ds` in the local arrays: at most `B` entries, each a vertex
 of `X`, so below the length of `mapV`. -/
@@ -502,16 +502,16 @@ lemma ds_rows : ∀ r < R.d.ms, R.lBL.getD r 0 ≤ dynBagCap R.d.k ∧
   obtain ⟨-, hBL, hT, -⟩ := R.dx_spec.2.2.2.2.2.2.1 ⟨r, hr⟩
   obtain ⟨c1, c2, -⟩ := R.hp.ds_in.2.2.2.2.2.2 ⟨r, hr⟩
   have hcard : R.lBL.getD r 0 = (R.d.Ds.bag ⟨r, hr⟩).card := hBL.trans c2
-  refine ⟨by rw [hcard]; unfold dynBagCap; omega, fun j hj => ?_⟩
+  refine ⟨by rw [hcard]; unfold dynBagCap; wr_omega, fun j hj => ?_⟩
   have hlen : ((flatRow R.lBag (dynBagCap R.d.k) r).take (R.lBL.getD r 0)).length =
       R.lBL.getD r 0 := by
     rw [hT, Finset.length_sort, hcard]
   have e : (flatRow R.lBag (dynBagCap R.d.k) r).getD j 0 =
       ((R.d.Ds.bag ⟨r, hr⟩).sort (· ≤ ·)).getD j 0 := by
     conv_lhs => rw [← List.take_append_drop (R.lBL.getD r 0) (flatRow R.lBag (dynBagCap R.d.k) r)]
-    rw [List.getD_append _ _ _ _ (by omega), hT]
+    rw [List.getD_append _ _ _ _ (by wr_omega), hT]
   have hmem : ((R.d.Ds.bag ⟨r, hr⟩).sort (· ≤ ·)).getD j 0 ∈ R.d.Ds.bag ⟨r, hr⟩ := by
-    rw [List.getD_eq_getElem _ _ (by rw [Finset.length_sort]; omega)]
+    rw [List.getD_eq_getElem _ _ (by rw [Finset.length_sort]; wr_omega)]
     exact (Finset.mem_sort _).mp (List.getElem_mem _)
   rw [e, R.bfs_spec.2.2.2.1]
   exact R.hXn _ (R.hp.ds_td.1 _ hmem)
@@ -529,7 +529,7 @@ lemma v3_word :
   have hX : refExpandCap R.d.ms (dynEllAut R.d.k) * dynEllAut R.d.k ≤
       refExpandCap R.d.ms (dynEllAut R.d.k) * (dynBagCap R.d.k * dynBagCap R.d.k) :=
     Nat.mul_le_mul_left _ (le_trans (Nat.le_succ _) hBB)
-  omega
+  wr_omega
 
 /-- **The pre of phase 3 holds.** -/
 theorem valid3 : RefGraftPhase3Valid ws R.d3 := by
@@ -538,13 +538,13 @@ theorem valid3 : RefGraftPhase3Valid ws R.d3 := by
   have hx := R.hp.ds_exp
   have hmx := R.hp.mX_le
   rw [RefGraftPhase3Valid_def]
-  have hms : R.d.ms ≤ R.d.localCap := by omega
+  have hms : R.d.ms ≤ R.d.localCap := by wr_omega
   refine ⟨hmx.trans_eq hx.1.symm, hmx.trans_eq hx.2.1.symm, hmx.trans_eq hx.2.2.1.symm,
     hmx.trans_eq hx.2.2.2.1.symm, hx.2.2.2.2.1, hmx, hs2, Nat.le_succ _, hms,
     R.p2b.hpar_len, R.p2b.hleft_len, R.p2b.hright_len, R.p2b.hbl_len, R.p2b.hbag_len,
     fun u hu => ?_, R.bfs_spec.1, R.take_len 35 _ b1, R.p3a_spec.2.2.2.2, R.ds_rows,
     R.take_len 36 _ hs4, R.take_len 37 _ b1, R.take_len 38 _ hs4, R.tl_lt,
-    by change 2 ≤ R.nLog; unfold nLog; omega, R.take_len 39 _ hs5, R.treesValid,
+    by change 2 ≤ R.nLog; unfold nLog; wr_omega, R.take_len 39 _ hs5, R.treesValid,
     R.count_sum.le, R.v3_word⟩
   have hrs := expandedTD_row_sort R.hp.ds_in R.hp.ds_exp R.hp.mX_le ⟨u, hu⟩
   exact hrs.1.trans_le hrs.2.1

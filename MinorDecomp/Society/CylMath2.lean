@@ -48,7 +48,7 @@ private lemma seg_mem_sites {Ω : List ℕ} {A : Set ℕ} (hA : IsSegment Ω A) 
     v ∈ Ω := by
   obtain ⟨i, len, hlen, rfl⟩ := hA
   obtain ⟨j, hj, rfl⟩ := hv
-  have hpos : 0 < Ω.length := by omega
+  have hpos : 0 < Ω.length := by wr_omega
   have hmod := Nat.mod_lt (i + j) hpos
   rw [List.getD_eq_getElem _ _ hmod]
   exact List.getElem_mem hmod
@@ -295,7 +295,7 @@ private lemma mem_cycArc_iff {Ω : List ℕ} (hpos : 0 < Ω.length) (s len v : �
 private lemma cycArc_connected_rimAug {T : Graph} {Ω : List ℕ}
     (hΩ_nd : Ω.Nodup) (hΩ_len : 4 ≤ Ω.length) {s len : ℕ} (hlen_pos : 0 < len) (hlen_le : len ≤ Ω.length) :
     (rimAugGraph T Ω).IsConnectedSet {v | v ∈ cycArc Ω s len} := by
-  have hpos : 0 < Ω.length := by omega
+  have hpos : 0 < Ω.length := by wr_omega
   have h0_mem : Ω[s % Ω.length]'(Nat.mod_lt _ hpos) ∈ cycArc Ω s len :=
     (mem_cycArc_iff hpos s len _).mpr ⟨0, hlen_pos, by simp⟩
   have hreach : ∀ j (hj : j < len),
@@ -309,7 +309,7 @@ private lemma cycArc_connected_rimAug {T : Graph} {Ω : List ℕ}
       intro _; simp only [Nat.add_zero]; exact SimpleGraph.Reachable.refl _
     | succ k ih =>
       intro hk
-      have hk1 : k < len := by omega
+      have hk1 : k < len := by wr_omega
       have hidx1 : (s + k) % Ω.length < Ω.length := Nat.mod_lt _ hpos
       have hidx2 : ((s + k) % Ω.length + 1) % Ω.length = (s + (k + 1)) % Ω.length := by
         rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, Nat.add_assoc]
@@ -317,14 +317,14 @@ private lemma cycArc_connected_rimAug {T : Graph} {Ω : List ℕ}
         intro hEq
         have h1 : (s + k) % Ω.length + 1 = (s + k) % Ω.length + 1 := rfl
         by_cases hlt : (s + k) % Ω.length + 1 < Ω.length
-        · rw [← hidx2, Nat.mod_eq_of_lt hlt] at hEq; omega
-        · have : (s + k) % Ω.length + 1 = Ω.length := by omega
-          rw [← hidx2, this, Nat.mod_self] at hEq; omega
+        · rw [← hidx2, Nat.mod_eq_of_lt hlt] at hEq; wr_omega
+        · have : (s + k) % Ω.length + 1 = Ω.length := by wr_omega
+          rw [← hidx2, this, Nat.mod_self] at hEq; wr_omega
       have hne_v : Ω[(s + k) % Ω.length]'hidx1 ≠ Ω[(s + (k + 1)) % Ω.length]'(Nat.mod_lt _ hpos) :=
         fun h => hne_idx ((List.Nodup.getElem_inj_iff hΩ_nd).mp h)
       have hadj : (rimAugGraph T Ω).adj.Adj
           (Ω[(s + k) % Ω.length]'hidx1) (Ω[(s + (k + 1)) % Ω.length]'(Nat.mod_lt _ hpos)) := by
-        refine ⟨hne_v, (rimAugGraph T Ω).edge ⟨T.m + (s + k) % Ω.length, by rw [rimAugGraph_m]; omega⟩,
+        refine ⟨hne_v, (rimAugGraph T Ω).edge ⟨T.m + (s + k) % Ω.length, by rw [rimAugGraph_m]; wr_omega⟩,
           List.getElem_mem _, ?_⟩
         rw [rimAugGraph_edge_flagged hidx1]
         left; exact ⟨rfl, by simp [hidx2]⟩
@@ -343,37 +343,37 @@ private lemma path_dropLast_connected_rimAug {T : Graph} {Ω : List ℕ} {P : Pa
     (hP : P.IsPathIn T {v | v < T.n} {j | j < T.m}) (hge : 2 ≤ P.verts.length) :
     (rimAugGraph T Ω).IsConnectedSet {v | v ∈ P.verts.dropLast} := by
   have hdl_len : P.verts.dropLast.length = P.verts.length - 1 := by simp
-  have hdl_pos : 0 < P.verts.dropLast.length := by omega
-  have h0_mem : P.verts[0]'(by omega) ∈ P.verts.dropLast := by
+  have hdl_pos : 0 < P.verts.dropLast.length := by wr_omega
+  have h0_mem : P.verts[0]'(by wr_omega) ∈ P.verts.dropLast := by
     have h := List.getElem_mem hdl_pos
     rwa [List.getElem_dropLast] at h
   have hreach : ∀ k (hk : k < P.verts.dropLast.length),
       ((rimAugGraph T Ω).adj.induce {v | v ∈ P.verts.dropLast}).Reachable
-        ⟨P.verts[0]'(by omega), h0_mem⟩
-        ⟨P.verts[k]'(by omega), by
+        ⟨P.verts[0]'(by wr_omega), h0_mem⟩
+        ⟨P.verts[k]'(by wr_omega), by
           have h := List.getElem_mem hk; rwa [List.getElem_dropLast] at h⟩ := by
     intro k
     induction k with
     | zero => intro _; exact SimpleGraph.Reachable.refl _
     | succ m ih =>
       intro hm
-      have hm1 : m < P.verts.dropLast.length := by omega
-      have hme : m < P.edges.length := by have := hP.2.2.1; omega
+      have hm1 : m < P.verts.dropLast.length := by wr_omega
+      have hme : m < P.edges.length := by have := hP.2.2.1; wr_omega
       obtain ⟨he_lt, _, hjoin⟩ := hP.2.2.2.2 ⟨m, hme⟩
       have hvlen := hP.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hjoin
-      have hne : P.verts[m]'(by omega) ≠ P.verts[m + 1]'(by omega) := fun h => by
-        have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-      have hadj : (rimAugGraph T Ω).adj.Adj (P.verts[m]'(by omega)) (P.verts[m + 1]'(by omega)) :=
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hjoin
+      have hne : P.verts[m]'(by wr_omega) ≠ P.verts[m + 1]'(by wr_omega) := fun h => by
+        have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+      have hadj : (rimAugGraph T Ω).adj.Adj (P.verts[m]'(by wr_omega)) (P.verts[m + 1]'(by wr_omega)) :=
         rimAugGraph_adj_of_J ⟨hne, T.edge ⟨P.edges[m]'hme, he_lt⟩, List.getElem_mem he_lt, hjoin⟩
       exact (ih hm1).trans (SimpleGraph.Adj.reachable hadj)
   refine { nonempty := ⟨⟨_, h0_mem⟩⟩, preconnected := fun a b => ?_ }
   obtain ⟨ia, hia, ha⟩ := List.getElem_of_mem a.2
   obtain ⟨ib, hib, hb⟩ := List.getElem_of_mem b.2
   rw [List.getElem_dropLast] at ha hb
-  have ha' : a = ⟨P.verts[ia]'(by omega), by have h := List.getElem_mem hia; rwa [List.getElem_dropLast] at h⟩ :=
+  have ha' : a = ⟨P.verts[ia]'(by wr_omega), by have h := List.getElem_mem hia; rwa [List.getElem_dropLast] at h⟩ :=
     Subtype.ext ha.symm
-  have hb' : b = ⟨P.verts[ib]'(by omega), by have h := List.getElem_mem hib; rwa [List.getElem_dropLast] at h⟩ :=
+  have hb' : b = ⟨P.verts[ib]'(by wr_omega), by have h := List.getElem_mem hib; rwa [List.getElem_dropLast] at h⟩ :=
     Subtype.ext hb.symm
   rw [ha', hb']
   exact (hreach ia hia).symm.trans (hreach ib hib)
@@ -452,20 +452,20 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
         intro ⟨k, hk⟩
         have hk' : k < P₂.edges.length := by simpa [Q₂] using hk
         let k' := P₂.edges.length - 1 - k
-        have hk'_lt : k' < P₂.edges.length := by omega
+        have hk'_lt : k' < P₂.edges.length := by wr_omega
         obtain ⟨hm, hme, hjoin⟩ := hP₂.2.2.2.2 ⟨k', hk'_lt⟩
         have hge : Q₂.edges[k]'hk = P₂.edges[k']'hk'_lt := by
           simp [Q₂, List.getElem_reverse, k']
         refine ⟨by rw [Fin.getElem_fin, hge]; exact hm, by rw [Fin.getElem_fin, hge]; exact hme, ?_⟩
         have hvlen := hP₂.2.2.1
         have h1 : Q₂.verts.getD k 0 = P₂.verts.getD (k' + 1) 0 := by
-          rw [List.getD_eq_getElem _ _ (by simp [Q₂]; omega),
-            List.getD_eq_getElem _ _ (by omega)]
-          simp only [Q₂, List.getElem_reverse]; congr 1; omega
+          rw [List.getD_eq_getElem _ _ (by simp [Q₂]; wr_omega),
+            List.getD_eq_getElem _ _ (by wr_omega)]
+          simp only [Q₂, List.getElem_reverse]; congr 1; wr_omega
         have h2 : Q₂.verts.getD (k + 1) 0 = P₂.verts.getD k' 0 := by
-          rw [List.getD_eq_getElem _ _ (by simp [Q₂]; omega),
-            List.getD_eq_getElem _ _ (by omega)]
-          simp only [Q₂, List.getElem_reverse]; congr 1; omega
+          rw [List.getD_eq_getElem _ _ (by simp [Q₂]; wr_omega),
+            List.getD_eq_getElem _ _ (by wr_omega)]
+          simp only [Q₂, List.getElem_reverse]; congr 1; wr_omega
         rw [h1, h2]
         let e1 : Fin T.m := ⟨Q₂.edges[k]'hk, by rw [hge]; exact hm⟩
         let e2 : Fin T.m := ⟨P₂.edges[k']'hk'_lt, hm⟩
@@ -499,7 +499,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
   -- Compute cyclic positions `i0, i1, i2, i3` of `Q₁.first, Q₂.first, Q₁.last, Q₂.last` in `Ω`,
   -- and cyclic distances `0 < d1 < d2 < d3 < L`.
   let L := Ω.length
-  have hLpos : 0 < L := by omega
+  have hLpos : 0 < L := by wr_omega
   let i0 := Ω.idxOf Q₁.first
   let i1 := Ω.idxOf Q₂.first
   let i2 := Ω.idxOf Q₁.last
@@ -518,53 +518,53 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
   have hd2_lt : d2 < L := Nat.mod_lt _ hLpos
   have hd3_gt : d2 < d3 ∧ d3 < L := by
     have hmod := (cyclicBetween_iff_mod hi2 hi0 hi3 hi02.symm).mp hcb2
-    have hd2_pos : 0 < d2 := by omega
+    have hd2_pos : 0 < d2 := by wr_omega
     have h02 : (i0 + L - i2) % L = L - d2 := by
       by_cases h : i0 ≤ i2
       · have hd2e : d2 = i2 - i0 := by
           dsimp [d2]
-          rw [show i2 + L - i0 = (i2 - i0) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        rw [hd2e, Nat.mod_eq_of_lt (by omega)]; omega
-      · have hd2e : d2 = i2 + L - i0 := Nat.mod_eq_of_lt (by omega)
-        rw [hd2e, show i0 + L - i2 = (i0 - i2) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]; omega
+          rw [show i2 + L - i0 = (i2 - i0) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        rw [hd2e, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
+      · have hd2e : d2 = i2 + L - i0 := Nat.mod_eq_of_lt (by wr_omega)
+        rw [hd2e, show i0 + L - i2 = (i0 - i2) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
     rw [h02] at hmod
     have hd3_ltL : d3 < L := Nat.mod_lt _ hLpos
     refine ⟨?_, hd3_ltL⟩
     have hi32 : i3 ≠ i2 := fun h => by
-      rw [h, show i2 + L - i2 = L by omega, Nat.mod_self] at hmod; omega
+      rw [h, show i2 + L - i2 = L by wr_omega, Nat.mod_self] at hmod; wr_omega
     by_cases h02' : i0 < i2
     · have hd2v : d2 = i2 - i0 := by
         dsimp [d2]
-        rw [show i2 + L - i0 = (i2 - i0) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        rw [show i2 + L - i0 = (i2 - i0) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       by_cases h23 : i2 < i3
       · have hd3v : d3 = i3 - i0 := by
           dsimp [d3]
-          rw [show i3 + L - i0 = (i3 - i0) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-        omega
+          rw [show i3 + L - i0 = (i3 - i0) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+        wr_omega
       · by_cases h30 : i3 < i0
-        · have hd3v : d3 = i3 + L - i0 := Nat.mod_eq_of_lt (by omega)
-          omega
-        · have hmod32 : (i3 + L - i2) % L = i3 + L - i2 := Nat.mod_eq_of_lt (by omega)
-          rw [hmod32] at hmod; omega
-    · have hd2v : d2 = i2 + L - i0 := Nat.mod_eq_of_lt (by omega)
+        · have hd3v : d3 = i3 + L - i0 := Nat.mod_eq_of_lt (by wr_omega)
+          wr_omega
+        · have hmod32 : (i3 + L - i2) % L = i3 + L - i2 := Nat.mod_eq_of_lt (by wr_omega)
+          rw [hmod32] at hmod; wr_omega
+    · have hd2v : d2 = i2 + L - i0 := Nat.mod_eq_of_lt (by wr_omega)
       by_cases h23 : i2 < i3
       · by_cases h30 : i3 < i0
-        · have hd3v : d3 = i3 + L - i0 := Nat.mod_eq_of_lt (by omega)
-          omega
+        · have hd3v : d3 = i3 + L - i0 := Nat.mod_eq_of_lt (by wr_omega)
+          wr_omega
         · have hmod32 : (i3 + L - i2) % L = i3 - i2 := by
-            rw [show i3 + L - i2 = (i3 - i2) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-          rw [hmod32] at hmod; omega
-      · have hmod32 : (i3 + L - i2) % L = i3 + L - i2 := Nat.mod_eq_of_lt (by omega)
-        rw [hmod32] at hmod; omega
+            rw [show i3 + L - i2 = (i3 - i2) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+          rw [hmod32] at hmod; wr_omega
+      · have hmod32 : (i3 + L - i2) % L = i3 + L - i2 := Nat.mod_eq_of_lt (by wr_omega)
+        rw [hmod32] at hmod; wr_omega
   -- Helper: `(i0 + d_k) % L = i_k`
   have hadd_mod : ∀ a < L, (i0 + (a + L - i0) % L) % L = a := by
     intro a ha
     by_cases h : i0 ≤ a
     · have h1 : (a + L - i0) % L = a - i0 := by
-        rw [show a + L - i0 = (a - i0) + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      rw [h1, show i0 + (a - i0) = a by omega, Nat.mod_eq_of_lt ha]
-    · have h1 : (a + L - i0) % L = a + L - i0 := Nat.mod_eq_of_lt (by omega)
-      rw [h1, show i0 + (a + L - i0) = a + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt ha]
+        rw [show a + L - i0 = (a - i0) + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      rw [h1, show i0 + (a - i0) = a by wr_omega, Nat.mod_eq_of_lt ha]
+    · have h1 : (a + L - i0) % L = a + L - i0 := Nat.mod_eq_of_lt (by wr_omega)
+      rw [h1, show i0 + (a + L - i0) = a + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt ha]
   have hpos_v : ∀ a (ha : a < L), Ω[(i0 + (a + L - i0) % L) % L]'(Nat.mod_lt _ hLpos) = Ω[a]'ha := fun a ha => by
     congr 1; exact hadd_mod a ha
   have hq1f_eq : Ω[i0 % L]'(Nat.mod_lt _ hLpos) = Q₁.first := by
@@ -590,7 +590,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
   let Blist : List (List ℕ) := [B0, B1, B2, B3, B4]
   have hQ1_ge2 : 2 ≤ Q₁.verts.length := by
     by_contra hlt
-    have h1 : Q₁.verts.length = 1 := by have := List.length_pos_of_ne_nil hQ₁.1; omega
+    have h1 : Q₁.verts.length = 1 := by have := List.length_pos_of_ne_nil hQ₁.1; wr_omega
     cases hv : Q₁.verts with
     | nil => exact hQ₁.1 hv
     | cons a tl =>
@@ -599,7 +599,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
       | cons _ _ => simp [hv] at h1
   have hQ2_ge2 : 2 ≤ Q₂.verts.length := by
     by_contra hlt
-    have h1 : Q₂.verts.length = 1 := by have := List.length_pos_of_ne_nil hQ₂.1; omega
+    have h1 : Q₂.verts.length = 1 := by have := List.length_pos_of_ne_nil hQ₂.1; wr_omega
     cases hv : Q₂.verts with
     | nil => exact hQ₂.1 hv
     | cons a tl =>
@@ -648,31 +648,31 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
       intro x y hx hy h
       have hhi0 := hi0
       have hge_mod : ∀ z, z < L → ¬ i0 + z < L → (i0 + z) % L = i0 + z - L := fun z hz hge => by
-        conv_lhs => rw [show i0 + z = (i0 + z - L) + L by omega]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        conv_lhs => rw [show i0 + z = (i0 + z - L) + L by wr_omega]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       by_cases hx' : i0 + x < L <;> by_cases hy' : i0 + y < L
-      · rw [Nat.mod_eq_of_lt hx', Nat.mod_eq_of_lt hy'] at h; omega
-      · rw [Nat.mod_eq_of_lt hx', hge_mod y hy hy'] at h; omega
-      · rw [hge_mod x hx hx', Nat.mod_eq_of_lt hy'] at h; omega
-      · rw [hge_mod x hx hx', hge_mod y hy hy'] at h; omega
-    have hx := hmod_inj (a1 + j1) (a2 + j2) (by omega) (by omega)
+      · rw [Nat.mod_eq_of_lt hx', Nat.mod_eq_of_lt hy'] at h; wr_omega
+      · rw [Nat.mod_eq_of_lt hx', hge_mod y hy hy'] at h; wr_omega
+      · rw [hge_mod x hx hx', Nat.mod_eq_of_lt hy'] at h; wr_omega
+      · rw [hge_mod x hx hx', hge_mod y hy hy'] at h; wr_omega
+    have hx := hmod_inj (a1 + j1) (a2 + j2) (by wr_omega) (by wr_omega)
       (by simpa [Nat.add_assoc] using hidx)
-    omega
+    wr_omega
   -- Helper: every pair of distinct `u, v < 5` has a joining edge in `rimAugGraph T Ω`!
   have hF0_m := rimAugGraph_m T Ω
   have hQ1_last_edge : ∃ e, ∃ hm : e < T.m, ∃ a ∈ Q₁.verts.dropLast, Joins (T.edge ⟨e, hm⟩) a Q₁.last := by
-    have he_pos : 0 < Q₁.edges.length := by have := hQ₁.2.2.1; omega
+    have he_pos : 0 < Q₁.edges.length := by have := hQ₁.2.2.1; wr_omega
     let k := Q₁.edges.length - 1
-    have hk : k < Q₁.edges.length := by omega
+    have hk : k < Q₁.edges.length := by wr_omega
     obtain ⟨hm, _, hj⟩ := hQ₁.2.2.2.2 ⟨k, hk⟩
     have hv1 : Q₁.verts.getD k 0 ∈ Q₁.verts.dropLast := by
-      rw [List.getD_eq_getElem _ _ (by have := hQ₁.2.2.1; omega)]
-      have h := List.getElem_mem (l := Q₁.verts.dropLast) (n := k) (by simp; have := hQ₁.2.2.1; omega)
+      rw [List.getD_eq_getElem _ _ (by have := hQ₁.2.2.1; wr_omega)]
+      have h := List.getElem_mem (l := Q₁.verts.dropLast) (n := k) (by simp; have := hQ₁.2.2.1; wr_omega)
       rwa [List.getElem_dropLast] at h
     have hv2 : Q₁.verts.getD (k + 1) 0 = Q₁.last := by
       have hlen := hQ₁.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hgl : ∀ (l : List ℕ) (d : ℕ) (h : l ≠ []), l.getLastD d = l[l.length - 1]'(by have := List.length_pos_of_ne_nil h; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hgl : ∀ (l : List ℕ) (d : ℕ) (h : l ≠ []), l.getLastD d = l[l.length - 1]'(by have := List.length_pos_of_ne_nil h; wr_omega) := by
         intro l; induction l with
         | nil => intro _ h; exact (h rfl).elim
         | cons a tl ih =>
@@ -682,22 +682,22 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
           | cons b tl' =>
             rw [List.getLastD_cons]
             exact ih a (List.cons_ne_nil b tl')
-      unfold Path.last; rw [hgl Q₁.verts 0 hQ₁.1]; congr 1; omega
+      unfold Path.last; rw [hgl Q₁.verts 0 hQ₁.1]; congr 1; wr_omega
     rw [hv2] at hj
     exact ⟨Q₁.edges[k]'hk, hm, Q₁.verts.getD k 0, hv1, hj⟩
   have hQ2_last_edge : ∃ e, ∃ hm : e < T.m, ∃ a ∈ Q₂.verts.dropLast, Joins (T.edge ⟨e, hm⟩) a Q₂.last := by
-    have he_pos : 0 < Q₂.edges.length := by have := hQ₂.2.2.1; omega
+    have he_pos : 0 < Q₂.edges.length := by have := hQ₂.2.2.1; wr_omega
     let k := Q₂.edges.length - 1
-    have hk : k < Q₂.edges.length := by omega
+    have hk : k < Q₂.edges.length := by wr_omega
     obtain ⟨hm, _, hj⟩ := hQ₂.2.2.2.2 ⟨k, hk⟩
     have hv1 : Q₂.verts.getD k 0 ∈ Q₂.verts.dropLast := by
-      rw [List.getD_eq_getElem _ _ (by have := hQ₂.2.2.1; omega)]
-      have h := List.getElem_mem (l := Q₂.verts.dropLast) (n := k) (by simp; have := hQ₂.2.2.1; omega)
+      rw [List.getD_eq_getElem _ _ (by have := hQ₂.2.2.1; wr_omega)]
+      have h := List.getElem_mem (l := Q₂.verts.dropLast) (n := k) (by simp; have := hQ₂.2.2.1; wr_omega)
       rwa [List.getElem_dropLast] at h
     have hv2 : Q₂.verts.getD (k + 1) 0 = Q₂.last := by
       have hlen := hQ₂.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hgl : ∀ (l : List ℕ) (d : ℕ) (h : l ≠ []), l.getLastD d = l[l.length - 1]'(by have := List.length_pos_of_ne_nil h; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hgl : ∀ (l : List ℕ) (d : ℕ) (h : l ≠ []), l.getLastD d = l[l.length - 1]'(by have := List.length_pos_of_ne_nil h; wr_omega) := by
         intro l; induction l with
         | nil => intro _ h; exact (h rfl).elim
         | cons a tl ih =>
@@ -707,7 +707,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
           | cons b tl' =>
             rw [List.getLastD_cons]
             exact ih a (List.cons_ne_nil b tl')
-      unfold Path.last; rw [hgl Q₂.verts 0 hQ₂.1]; congr 1; omega
+      unfold Path.last; rw [hgl Q₂.verts 0 hQ₂.1]; congr 1; wr_omega
     rw [hv2] at hj
     exact ⟨Q₂.edges[k]'hk, hm, Q₂.verts.getD k 0, hv1, hj⟩
   -- Witness edge in `rimAugGraph T Ω` for each pair `u < v < 5`
@@ -716,67 +716,67 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
         Joins ((rimAugGraph T Ω).edge ⟨e, hm⟩) a b := by
     intro u v hu hv huv
     have hq1_in_B1 : Q₁.first ∈ B1 := List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, hd1_lt.1, by simpa using hq1f_eq⟩)
-    have hq2_in_B2 : Q₂.first ∈ B2 := List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq2f_eq⟩)
-    have hq1l_in_B3 : Q₁.last ∈ B3 := (mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq1l_eq⟩
-    have hq2l_in_B4 : Q₂.last ∈ B4 := (mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq2l_eq⟩
+    have hq2_in_B2 : Q₂.first ∈ B2 := List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq2f_eq⟩)
+    have hq1l_in_B3 : Q₁.last ∈ B3 := (mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq1l_eq⟩
+    have hq2l_in_B4 : Q₂.last ∈ B4 := (mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq2l_eq⟩
     interval_cases u <;> interval_cases v
     · -- 0-1: outer hub spoke to Q₁.first = Ω[i0]
-      refine ⟨T.m + L + i0, by rw [hF0_m]; omega, T.n, by simp [Blist, B0], Q₁.first, hq1_in_B1, ?_⟩
+      refine ⟨T.m + L + i0, by rw [hF0_m]; wr_omega, T.n, by simp [Blist, B0], Q₁.first, hq1_in_B1, ?_⟩
       rw [rimAugGraph_edge_hub hi0]; left; exact ⟨rfl, List.getElem_idxOf hi0⟩
     · -- 0-2: outer hub spoke to Q₂.first = Ω[i1]
-      refine ⟨T.m + L + i1, by rw [hF0_m]; omega, T.n, by simp [Blist, B0], Q₂.first, hq2_in_B2, ?_⟩
+      refine ⟨T.m + L + i1, by rw [hF0_m]; wr_omega, T.n, by simp [Blist, B0], Q₂.first, hq2_in_B2, ?_⟩
       rw [rimAugGraph_edge_hub hi1]; left; exact ⟨rfl, List.getElem_idxOf hi1⟩
     · -- 0-3: outer hub spoke to Q₁.last = Ω[i2]
-      refine ⟨T.m + L + i2, by rw [hF0_m]; omega, T.n, by simp [Blist, B0], Q₁.last, hq1l_in_B3, ?_⟩
+      refine ⟨T.m + L + i2, by rw [hF0_m]; wr_omega, T.n, by simp [Blist, B0], Q₁.last, hq1l_in_B3, ?_⟩
       rw [rimAugGraph_edge_hub hi2]; left; exact ⟨rfl, List.getElem_idxOf hi2⟩
     · -- 0-4: outer hub spoke to Q₂.last = Ω[i3]
-      refine ⟨T.m + L + i3, by rw [hF0_m]; omega, T.n, by simp [Blist, B0], Q₂.last, hq2l_in_B4, ?_⟩
+      refine ⟨T.m + L + i3, by rw [hF0_m]; wr_omega, T.n, by simp [Blist, B0], Q₂.last, hq2l_in_B4, ?_⟩
       rw [rimAugGraph_edge_hub hi3]; left; exact ⟨rfl, List.getElem_idxOf hi3⟩
     · -- 1-2: cycle edge from end of A1 to start of A2
       let idx := (i0 + (d1 - 1)) % L
       have hidx : idx < L := Nat.mod_lt _ hLpos
       have hnxt : (idx + 1) % L = (i0 + d1) % L := by
-        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
-      refine ⟨T.m + idx, by rw [hF0_m]; omega, Ω[idx]'hidx,
-        List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨d1 - 1, by omega, rfl⟩),
+        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
+      refine ⟨T.m + idx, by rw [hF0_m]; wr_omega, Ω[idx]'hidx,
+        List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨d1 - 1, by wr_omega, rfl⟩),
         Q₂.first, hq2_in_B2, ?_⟩
       rw [rimAugGraph_edge_flagged hidx]; left
       exact ⟨rfl, by dsimp only; rw [← hq2f_eq]; congr 1⟩
     · -- 1-3: last edge of Q₁
       obtain ⟨e, hm, a, ha, hj⟩ := hQ1_last_edge
-      refine ⟨e, by rw [hF0_m]; omega, a, List.mem_append_right _ ha, Q₁.last, hq1l_in_B3, ?_⟩
+      refine ⟨e, by rw [hF0_m]; wr_omega, a, List.mem_append_right _ ha, Q₁.last, hq1l_in_B3, ?_⟩
       rwa [rimAugGraph_edge_orig hm]
     · -- 1-4: cycle edge from end of A4 to start of A1
       let idx := (i0 + L - 1) % L
       have hidx : idx < L := Nat.mod_lt _ hLpos
       have hnxt : (idx + 1) % L = i0 % L := by
-        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, show i0 + L - 1 + 1 = i0 + L by omega, Nat.add_mod_right]
-      have hidx_eq : (i0 + d3 + (L - d3 - 1)) % L = idx := by congr 1; omega
-      refine ⟨T.m + idx, by rw [hF0_m]; omega, Q₁.first, hq1_in_B1, Ω[idx]'hidx,
-        (mem_cycArc_iff hLpos _ _ _).mpr ⟨L - d3 - 1, by omega, by congr 1⟩, ?_⟩
+        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod, show i0 + L - 1 + 1 = i0 + L by wr_omega, Nat.add_mod_right]
+      have hidx_eq : (i0 + d3 + (L - d3 - 1)) % L = idx := by congr 1; wr_omega
+      refine ⟨T.m + idx, by rw [hF0_m]; wr_omega, Q₁.first, hq1_in_B1, Ω[idx]'hidx,
+        (mem_cycArc_iff hLpos _ _ _).mpr ⟨L - d3 - 1, by wr_omega, by congr 1⟩, ?_⟩
       rw [rimAugGraph_edge_flagged hidx]; right
       exact ⟨rfl, by dsimp only; rw [← hq1f_eq]; congr 1⟩
     · -- 2-3: cycle edge from end of A2 to start of A3
       let idx := (i0 + d1 + (d2 - d1 - 1)) % L
       have hidx : idx < L := Nat.mod_lt _ hLpos
       have hnxt : (idx + 1) % L = (i0 + d2) % L := by
-        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
-      refine ⟨T.m + idx, by rw [hF0_m]; omega, Ω[idx]'hidx,
-        List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨d2 - d1 - 1, by omega, rfl⟩),
+        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
+      refine ⟨T.m + idx, by rw [hF0_m]; wr_omega, Ω[idx]'hidx,
+        List.mem_append_left _ ((mem_cycArc_iff hLpos _ _ _).mpr ⟨d2 - d1 - 1, by wr_omega, rfl⟩),
         Q₁.last, hq1l_in_B3, ?_⟩
       rw [rimAugGraph_edge_flagged hidx]; left
       exact ⟨rfl, by dsimp only; rw [← hq1l_eq]; congr 1⟩
     · -- 2-4: last edge of Q₂
       obtain ⟨e, hm, a, ha, hj⟩ := hQ2_last_edge
-      refine ⟨e, by rw [hF0_m]; omega, a, List.mem_append_right _ ha, Q₂.last, hq2l_in_B4, ?_⟩
+      refine ⟨e, by rw [hF0_m]; wr_omega, a, List.mem_append_right _ ha, Q₂.last, hq2l_in_B4, ?_⟩
       rwa [rimAugGraph_edge_orig hm]
     · -- 3-4: cycle edge from end of A3 to start of A4
       let idx := (i0 + d2 + (d3 - d2 - 1)) % L
       have hidx : idx < L := Nat.mod_lt _ hLpos
       have hnxt : (idx + 1) % L = (i0 + d3) % L := by
-        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
-      refine ⟨T.m + idx, by rw [hF0_m]; omega, Ω[idx]'hidx,
-        (mem_cycArc_iff hLpos _ _ _).mpr ⟨d3 - d2 - 1, by omega, rfl⟩,
+        dsimp [idx]; rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
+      refine ⟨T.m + idx, by rw [hF0_m]; wr_omega, Ω[idx]'hidx,
+        (mem_cycArc_iff hLpos _ _ _).mpr ⟨d3 - d2 - 1, by wr_omega, rfl⟩,
         Q₂.last, hq2l_in_B4, ?_⟩
       rw [rimAugGraph_edge_flagged hidx]; left
       exact ⟨rfl, by dsimp only; rw [← hq2l_eq]; congr 1⟩
@@ -809,7 +809,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
     simp only [MinorModel.branchSet, Set.mem_ofPred_eq, M] at hu
     interval_cases v
     · simp only [Blist, B0, List.getD_cons_zero, List.mem_singleton] at hu
-      rw [hu, rimAugGraph_n]; omega
+      rw [hu, rimAugGraph_n]; wr_omega
     · simp only [Blist, B1, List.getD_cons_succ, List.getD_cons_zero, List.mem_append] at hu
       rcases hu with h | h
       · rw [rimAugGraph_n]; exact Nat.lt_succ_of_lt (hA_lt _ _ _ h)
@@ -834,7 +834,7 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
         ext x; simp [MinorModel.branchSet, M, Blist, B1]
       rw [hset]
       exact connectedSet_union_of_inter
-        (cycArc_connected_rimAug hΩ_nd hΩ4 hd1_lt.1 (by omega))
+        (cycArc_connected_rimAug hΩ_nd hΩ4 hd1_lt.1 (by wr_omega))
         (path_dropLast_connected_rimAug hQ₁ hQ1_ge2)
         ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, hd1_lt.1, by simpa using hq1f_eq⟩)
         hQ1_f_dl
@@ -842,14 +842,14 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
         ext x; simp [MinorModel.branchSet, M, Blist, B2]
       rw [hset]
       exact connectedSet_union_of_inter
-        (cycArc_connected_rimAug hΩ_nd hΩ4 (by omega) (by omega))
+        (cycArc_connected_rimAug hΩ_nd hΩ4 (by wr_omega) (by wr_omega))
         (path_dropLast_connected_rimAug hQ₂ hQ2_ge2)
-        ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq2f_eq⟩)
+        ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq2f_eq⟩)
         hQ2_f_dl
     · have hset : M.branchSet 3 = {x | x ∈ A3} := by ext x; simp [MinorModel.branchSet, M, Blist, B3]
-      rw [hset]; exact cycArc_connected_rimAug hΩ_nd hΩ4 (by omega) (by omega)
+      rw [hset]; exact cycArc_connected_rimAug hΩ_nd hΩ4 (by wr_omega) (by wr_omega)
     · have hset : M.branchSet 4 = {x | x ∈ A4} := by ext x; simp [MinorModel.branchSet, M, Blist, B4]
-      rw [hset]; exact cycArc_connected_rimAug hΩ_nd hΩ4 (by omega) (by omega)
+      rw [hset]; exact cycArc_connected_rimAug hΩ_nd hΩ4 (by wr_omega) (by wr_omega)
   · -- Pairwise disjointness of the 5 branch sets
     have hL_eq : L = Ω.length := rfl
     have hA_mem_Ω : ∀ s len x, x ∈ cycArc Ω s len → x ∈ Ω := fun s len x hx => by
@@ -859,18 +859,18 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
     have hQ1_not_arc : ∀ a len, 0 < a → a + len ≤ L → ∀ x ∈ Q₁.verts.dropLast, x ∉ cycArc Ω (i0 + a) len := by
       intro a len ha hlen x hx hxa
       rcases hdl_mem_or_inner hQ1_ge2 x hx with rfl | hin
-      · exact hA_disj (a1 := 0) (l1 := 1) (a2 := a) (l2 := len) (by omega) hlen Q₁.first
-          ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq1f_eq⟩) hxa
+      · exact hA_disj (a1 := 0) (l1 := 1) (a2 := a) (l2 := len) (by wr_omega) hlen Q₁.first
+          ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq1f_eq⟩) hxa
       · exact hprop₁ x hin (hA_mem_Ω _ _ x hxa)
     have hQ2_not_arc : ∀ a len, (a + len ≤ d1 ∨ d2 ≤ a) → a + len ≤ L →
         ∀ x ∈ Q₂.verts.dropLast, x ∉ cycArc Ω (i0 + a) len := by
       intro a len hdisj' hlen x hx hxa
       rcases hdl_mem_or_inner hQ2_ge2 x hx with rfl | hin
       · rcases hdisj' with hlo | hhi
-        · exact hA_disj (a1 := a) (l1 := len) (a2 := d1) (l2 := d2 - d1) hlo (by omega) Q₂.first
-            hxa ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq2f_eq⟩)
-        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := a) (l2 := len) (by omega) hlen Q₂.first
-            ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by omega, by simpa using hq2f_eq⟩) hxa
+        · exact hA_disj (a1 := a) (l1 := len) (a2 := d1) (l2 := d2 - d1) hlo (by wr_omega) Q₂.first
+            hxa ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq2f_eq⟩)
+        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := a) (l2 := len) (by wr_omega) hlen Q₂.first
+            ((mem_cycArc_iff hLpos _ _ _).mpr ⟨0, by wr_omega, by simpa using hq2f_eq⟩) hxa
       · exact hprop₂ x hin (hA_mem_Ω _ _ x hxa)
     have hA1_eq : A1 = cycArc Ω (i0 + 0) d1 := by simp [A1]
     have hdisj_lt : ∀ u v : ℕ, u < 5 → v < 5 → u < v → Disjoint (M.branchSet u) (M.branchSet v) := by
@@ -881,49 +881,49 @@ theorem not_rimAug_embedsIn_of_hasProperCross {T : Graph} {Ω : List ℕ}
       · -- 0 vs 1
         simp only [Blist, B0, B1, List.getD_cons_zero, List.getD_cons_succ, List.mem_singleton, List.mem_append] at hxu hxv
         subst hxu; rcases hxv with h | h
-        · exact absurd (hA_lt _ _ _ h) (by omega)
+        · exact absurd (hA_lt _ _ _ h) (by wr_omega)
         · exact Nat.lt_irrefl T.n (hQ₁.2.2.2.1 T.n (List.dropLast_subset _ h))
       · -- 0 vs 2
         simp only [Blist, B0, B2, List.getD_cons_zero, List.getD_cons_succ, List.mem_singleton, List.mem_append] at hxu hxv
         subst hxu; rcases hxv with h | h
-        · exact absurd (hA_lt _ _ _ h) (by omega)
+        · exact absurd (hA_lt _ _ _ h) (by wr_omega)
         · exact Nat.lt_irrefl T.n (hQ₂.2.2.2.1 T.n (List.dropLast_subset _ h))
       · -- 0 vs 3
         simp only [Blist, B0, B3, List.getD_cons_zero, List.getD_cons_succ, List.mem_singleton] at hxu hxv
-        subst hxu; exact absurd (hA_lt _ _ _ hxv) (by omega)
+        subst hxu; exact absurd (hA_lt _ _ _ hxv) (by wr_omega)
       · -- 0 vs 4
         simp only [Blist, B0, B4, List.getD_cons_zero, List.getD_cons_succ, List.mem_singleton] at hxu hxv
-        subst hxu; exact absurd (hA_lt _ _ _ hxv) (by omega)
+        subst hxu; exact absurd (hA_lt _ _ _ hxv) (by wr_omega)
       · -- 1 vs 2
         simp only [Blist, B1, B2, List.getD_cons_zero, List.getD_cons_succ, List.mem_append] at hxu hxv
         rcases hxu with h1 | h1 <;> rcases hxv with h2 | h2
-        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d1) (l2 := d2 - d1) (by omega) (by omega) x (hA1_eq ▸ h1) h2
-        · exact hQ2_not_arc 0 d1 (Or.inl (by omega)) (by omega) x h2 (hA1_eq ▸ h1)
-        · exact hQ1_not_arc d1 (d2 - d1) hd1_lt.1 (by omega) x h1 h2
+        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d1) (l2 := d2 - d1) (by wr_omega) (by wr_omega) x (hA1_eq ▸ h1) h2
+        · exact hQ2_not_arc 0 d1 (Or.inl (by wr_omega)) (by wr_omega) x h2 (hA1_eq ▸ h1)
+        · exact hQ1_not_arc d1 (d2 - d1) hd1_lt.1 (by wr_omega) x h1 h2
         · exact hdisjQ x (List.dropLast_subset _ h1) (List.dropLast_subset _ h2)
       · -- 1 vs 3
         simp only [Blist, B1, B3, List.getD_cons_zero, List.getD_cons_succ, List.mem_append] at hxu hxv
         rcases hxu with h1 | h1
-        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d2) (l2 := d3 - d2) (by omega) (by omega) x (hA1_eq ▸ h1) hxv
-        · exact hQ1_not_arc d2 (d3 - d2) (by omega) (by omega) x h1 hxv
+        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d2) (l2 := d3 - d2) (by wr_omega) (by wr_omega) x (hA1_eq ▸ h1) hxv
+        · exact hQ1_not_arc d2 (d3 - d2) (by wr_omega) (by wr_omega) x h1 hxv
       · -- 1 vs 4
         simp only [Blist, B1, B4, List.getD_cons_zero, List.getD_cons_succ, List.mem_append] at hxu hxv
         rcases hxu with h1 | h1
-        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d3) (l2 := L - d3) (by omega) (by omega) x (hA1_eq ▸ h1) hxv
-        · exact hQ1_not_arc d3 (L - d3) (by omega) (by omega) x h1 hxv
+        · exact hA_disj (a1 := 0) (l1 := d1) (a2 := d3) (l2 := L - d3) (by wr_omega) (by wr_omega) x (hA1_eq ▸ h1) hxv
+        · exact hQ1_not_arc d3 (L - d3) (by wr_omega) (by wr_omega) x h1 hxv
       · -- 2 vs 3
         simp only [Blist, B2, B3, List.getD_cons_zero, List.getD_cons_succ, List.mem_append] at hxu hxv
         rcases hxu with h1 | h1
-        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := d2) (l2 := d3 - d2) (by omega) (by omega) x h1 hxv
-        · exact hQ2_not_arc d2 (d3 - d2) (Or.inr (by omega)) (by omega) x h1 hxv
+        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := d2) (l2 := d3 - d2) (by wr_omega) (by wr_omega) x h1 hxv
+        · exact hQ2_not_arc d2 (d3 - d2) (Or.inr (by wr_omega)) (by wr_omega) x h1 hxv
       · -- 2 vs 4
         simp only [Blist, B2, B4, List.getD_cons_zero, List.getD_cons_succ, List.mem_append] at hxu hxv
         rcases hxu with h1 | h1
-        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := d3) (l2 := L - d3) (by omega) (by omega) x h1 hxv
-        · exact hQ2_not_arc d3 (L - d3) (Or.inr (by omega)) (by omega) x h1 hxv
+        · exact hA_disj (a1 := d1) (l1 := d2 - d1) (a2 := d3) (l2 := L - d3) (by wr_omega) (by wr_omega) x h1 hxv
+        · exact hQ2_not_arc d3 (L - d3) (Or.inr (by wr_omega)) (by wr_omega) x h1 hxv
       · -- 3 vs 4
         simp only [Blist, B3, B4, List.getD_cons_zero, List.getD_cons_succ] at hxu hxv
-        exact hA_disj (a1 := d2) (l1 := d3 - d2) (a2 := d3) (l2 := L - d3) (by omega) (by omega) x hxu hxv
+        exact hA_disj (a1 := d2) (l1 := d3 - d2) (a2 := d3) (l2 := L - d3) (by wr_omega) (by wr_omega) x hxu hxv
     intro u hu v hv hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · exact hdisj_lt u v hu hv hlt
@@ -970,26 +970,26 @@ private lemma starTD_tree_adj (D0 : Finset ℕ) (leaves : List (Finset ℕ))
   simp only [TreeDecomp.tree, starTD, List.mem_map, List.mem_range]
   constructor
   · rintro ⟨_, _, ⟨i, hi, rfl⟩, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
-    · left; exact ⟨h1.symm, by omega⟩
-    · right; exact ⟨h1.symm, by omega⟩
+    · left; exact ⟨h1.symm, by wr_omega⟩
+    · right; exact ⟨h1.symm, by wr_omega⟩
   · rintro (⟨ha, hb⟩ | ⟨hb, ha⟩)
     · have hblt := b.2
-      refine ⟨fun h => by have := congrArg Fin.val h; omega,
-        (0, b.1), ⟨b.1 - 1, by omega, by congr 1; omega⟩, Or.inl ⟨ha.symm, rfl⟩⟩
+      refine ⟨fun h => by have := congrArg Fin.val h; wr_omega,
+        (0, b.1), ⟨b.1 - 1, by wr_omega, by congr 1; wr_omega⟩, Or.inl ⟨ha.symm, rfl⟩⟩
     · have halt := a.2
-      refine ⟨fun h => by have := congrArg Fin.val h; omega,
-        (0, a.1), ⟨a.1 - 1, by omega, by congr 1; omega⟩, Or.inr ⟨hb.symm, rfl⟩⟩
+      refine ⟨fun h => by have := congrArg Fin.val h; wr_omega,
+        (0, a.1), ⟨a.1 - 1, by wr_omega, by congr 1; wr_omega⟩, Or.inr ⟨hb.symm, rfl⟩⟩
 
 private lemma starTD_isTree (D0 : Finset ℕ) (leaves : List (Finset ℕ)) :
     (starTD D0 leaves).tree.IsTree := by
   have hk := starTD_k D0 leaves
-  let z0 : Fin (starTD D0 leaves).k := ⟨0, by omega⟩
+  let z0 : Fin (starTD D0 leaves).k := ⟨0, by wr_omega⟩
   have hconn : (starTD D0 leaves).tree.Connected := by
     refine { nonempty := ⟨z0⟩, preconnected := fun a b => ?_ }
     have hto : ∀ x : Fin (starTD D0 leaves).k, (starTD D0 leaves).tree.Reachable z0 x := fun x => by
       by_cases hx : x.1 = 0
       · rw [show x = z0 from Fin.ext hx]
-      · exact SimpleGraph.Adj.reachable ((starTD_tree_adj D0 leaves z0 x).mpr (Or.inl ⟨rfl, by omega⟩))
+      · exact SimpleGraph.Adj.reachable ((starTD_tree_adj D0 leaves z0 x).mpr (Or.inl ⟨rfl, by wr_omega⟩))
     exact (hto a).symm.trans (hto b)
   refine ⟨hconn, ?_⟩
   intro u p hp
@@ -1009,22 +1009,22 @@ private lemma starTD_isTree (D0 : Finset ℕ) (leaves : List (Finset ℕ)) :
         have hnodup := hp.support_nodup
         simp only [SimpleGraph.Walk.support_cons, List.tail_cons] at hnodup
         rcases h1 with ⟨ha0, hbpos⟩ | ⟨hb0, hapos⟩
-        · have hc0 : c.1 = 0 := by rcases h2 with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
-          have hdpos : 0 < d.1 := by rcases h3 with ⟨_, h⟩ | ⟨h, _⟩ <;> omega
+        · have hc0 : c.1 = 0 := by rcases h2 with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
+          have hdpos : 0 < d.1 := by rcases h3 with ⟨_, h⟩ | ⟨h, _⟩ <;> wr_omega
           have hac : c = u := Fin.ext (hc0.trans ha0.symm)
           have hc_in : c ∈ rest3.support := hac ▸ rest3.end_mem_support
           have hnd2 := (List.nodup_cons.mp (List.nodup_cons.mp hnodup).2).1
           cases rest3 with
           | nil =>
             simp only [SimpleGraph.Walk.support_nil, List.mem_singleton] at hc_in
-            exact absurd (hc_in ▸ hc0) (by omega)
+            exact absurd (hc_in ▸ hc0) (by wr_omega)
           | cons _ rest4 =>
             simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hc_in
             rcases hc_in with hcd' | hc4
-            · exact absurd (hcd' ▸ hc0) (by omega)
+            · exact absurd (hcd' ▸ hc0) (by wr_omega)
             · exact hnd2 (List.mem_cons_of_mem d hc4)
-        · have hcpos : 0 < c.1 := by rcases h2 with ⟨_, h⟩ | ⟨h, _⟩ <;> omega
-          have hd0 : d.1 = 0 := by rcases h3 with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+        · have hcpos : 0 < c.1 := by rcases h2 with ⟨_, h⟩ | ⟨h, _⟩ <;> wr_omega
+          have hd0 : d.1 = 0 := by rcases h3 with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
           have hbd : b = d := Fin.ext (hb0.trans hd0.symm)
           have hnd1 := (List.nodup_cons.mp hnodup).1
           exact hnd1 (by rw [hbd]; simp)
@@ -1193,11 +1193,11 @@ theorem smallBoundaryBagBound_of_compaction_torso
   -- Claim B: `(U' ∩ Rσ).card ≤ S.card`
   have hUR_le : (U' ∩ Rσ).card ≤ S.card := by
     by_contra hgt
-    have hle : S.card + 1 ≤ (U' ∩ Rσ).card := by omega
+    have hle : S.card + 1 ≤ (U' ∩ Rσ).card := by wr_omega
     obtain ⟨X, hX_sub, hX_card⟩ := Finset.exists_subset_card_eq hle
     have hX_Rσ : X ⊆ Rσ := Finset.Subset.trans hX_sub Finset.inter_subset_right
     have hX_U' : X ⊆ U' := Finset.Subset.trans hX_sub Finset.inter_subset_left
-    obtain ⟨paths, hdisj⟩ := hLinks_σ X hX_Rσ (by omega)
+    obtain ⟨paths, hdisj⟩ := hLinks_σ X hX_Rσ (by wr_omega)
     -- Every path starts in `U'` and ends in `Ω_T` (outside `U'`), so it hits `Jσ.openNbr U' ⊆ S`!
     have hhit : ∀ i : Fin X.card, ∃ s ∈ S, s ∈ (paths i).walk.support := by
       intro i
@@ -1223,13 +1223,13 @@ theorem smallBoundaryBagBound_of_compaction_torso
       exact hdisj i j hne (f i) (hfmem i) (hEq ▸ hfmem j)
     have hcard := Finset.card_le_card_of_injOn f (fun i _ => hfS i) hfinj
     simp only [Finset.card_univ, Fintype.card_fin] at hcard
-    omega
+    wr_omega
   -- Claim C: Build star TD on `Jσ[U' ∪ S]` with center `D₀ = S ∪ (U' ∩ Rσ)` and one leaf per piece
   -- `c < W.numC`, then project every `x ∈ U' ∪ S` via `proj x = if x ∈ B' then {x} else omittedCompNbrs Jσ B' x`.
   let D₀ : Finset ℕ := S ∪ (U' ∩ Rσ)
   have hD0_card : D₀.card ≤ 2 * k - 2 := by
     have h1 : D₀.card ≤ S.card + (U' ∩ Rσ).card := Finset.card_union_le S (U' ∩ Rσ)
-    dsimp only [k]; omega
+    dsimp only [k]; wr_omega
   let proj : ℕ → Finset ℕ := fun x => if x ∈ B' then {x} else omittedCompNbrs Jσ B' x
   have hproj_card : ∀ x ∈ U' ∪ S, (proj x).card ≤ 3 := by
     intro x hx
@@ -1243,7 +1243,7 @@ theorem smallBoundaryBagBound_of_compaction_torso
           · exact (Finset.mem_filter.mp hxF).1 |> Finset.mem_range.mp
         · exact absurd (hS_in_B' hxS) hxB
       have hlt4 : (omittedCompNbrs Jσ B' x).card < 4 := hJ_σ_B.2.2.1 x hx_lt hxB
-      omega
+      wr_omega
   have hproj_sub : ∀ x ∈ U' ∪ S, proj x ⊆ U ∪ S := by
     intro x hx
     dsimp only [proj]
@@ -1360,9 +1360,9 @@ theorem smallBoundaryBagBound_of_compaction_torso
       calc centerBag.card ≤ ∑ x ∈ D₀, (proj x).card := Finset.card_biUnion_le
         _ ≤ ∑ _x ∈ D₀, 3 := Finset.sum_le_sum fun x hx => hproj_card x (hD0_sub hx)
         _ = D₀.card * 3 := by simp
-        _ ≤ 3 * (2 * k - 2 + M) := by omega
+        _ ≤ 3 * (2 * k - 2 + M) := by wr_omega
     | succ i =>
-      have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; omega
+      have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; wr_omega
       have hiC : i < W.numC := by simpa [leafBags] using hi
       rw [starTD_bag_succ centerBag leafBags hi]
       simp only [leafBags, List.getElem_map, List.getElem_finRange]
@@ -1371,13 +1371,13 @@ theorem smallBoundaryBagBound_of_compaction_torso
         have h2 : (U' ∩ priv ⟨i, hiC⟩).card ≤ (priv ⟨i, hiC⟩).card :=
           Finset.card_le_card Finset.inter_subset_right
         have h3 := hpriv_card ⟨i, hiC⟩
-        omega
+        wr_omega
       calc ((D₀ ∪ (U' ∩ priv ⟨i, hiC⟩)).biUnion proj).card
           ≤ ∑ x ∈ D₀ ∪ (U' ∩ priv ⟨i, hiC⟩), (proj x).card := Finset.card_biUnion_le
         _ ≤ ∑ _x ∈ D₀ ∪ (U' ∩ priv ⟨i, hiC⟩), 3 :=
             Finset.sum_le_sum fun x hx => hproj_card x (hleaf_sub ⟨i, hiC⟩ hx)
         _ = (D₀ ∪ (U' ∩ priv ⟨i, hiC⟩)).card * 3 := by simp
-        _ ≤ 3 * (2 * k - 2 + M) := by omega
+        _ ≤ 3 * (2 * k - 2 + M) := by wr_omega
   -- Helper: every `x ∈ U' ∪ S` lies in `D₀` or in `D₀ ∪ (U' ∩ priv c)` for some `c`!
   have hcover_raw : ∀ x ∈ U' ∪ S, x ∈ D₀ ∨ ∃ c : Fin W.numC, x ∈ U' ∩ priv c := by
     intro x hx
@@ -1398,13 +1398,13 @@ theorem smallBoundaryBagBound_of_compaction_torso
     simp only [TD, starTD, List.mem_map, List.mem_range] at he
     obtain ⟨i, hi, rfl⟩ := he
     have hk : TD.k = leafBags.length + 1 := starTD_k centerBag leafBags
-    exact ⟨by omega, by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
   · -- treeEdges nodup
     simp only [TD, starTD, List.map_map]
     refine List.Nodup.map_on ?_ List.nodup_range
     intro a _ b _ hEq
     simp only [Function.comp_def, Sym2.eq_iff] at hEq
-    omega
+    wr_omega
   · -- every bag ⊆ U ∪ S
     intro ⟨t, ht⟩ v hv
     cases t with
@@ -1413,7 +1413,7 @@ theorem smallBoundaryBagBound_of_compaction_torso
       obtain ⟨x, hx, hvx⟩ := Finset.mem_biUnion.mp hv
       exact hproj_sub x (hD0_sub hx) hvx
     | succ i =>
-      have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; omega
+      have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; wr_omega
       rw [starTD_bag_succ centerBag leafBags hi] at hv
       have hiC : i < W.numC := by simpa [leafBags] using hi
       simp only [leafBags, List.getElem_map, List.getElem_finRange] at hv
@@ -1431,9 +1431,9 @@ theorem smallBoundaryBagBound_of_compaction_torso
       · exact Finset.mem_union_left _ (Finset.mem_union_left _ hvU)
       · exact Finset.mem_union_right _ hvS
     rcases hcover_raw v hv_raw with hvD0 | ⟨c, hvc⟩
-    · refine ⟨⟨0, by omega⟩, ?_⟩
+    · refine ⟨⟨0, by wr_omega⟩, ?_⟩
       rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨v, hvD0, hv_in_proj⟩
-    · refine ⟨⟨c.1 + 1, by rw [hTD_k]; omega⟩, ?_⟩
+    · refine ⟨⟨c.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_⟩
       rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c.2])]
       simp only [leafBags, List.getElem_map, List.getElem_finRange]
       exact Finset.mem_biUnion.mpr ⟨v, Finset.mem_union_right _ hvc, hv_in_proj⟩
@@ -1450,8 +1450,8 @@ theorem smallBoundaryBagBound_of_compaction_torso
           · exact Finset.mem_union_left _ (Finset.mem_union_left _ h)
           · exact Finset.mem_union_right _ h
         rcases hcover_raw e.2 h2_raw with hD0 | ⟨c, hc⟩
-        · refine ⟨⟨0, by omega⟩, ?_, ?_⟩ <;> (rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.2, hD0, by simp [proj, h2B]⟩)
-        · refine ⟨⟨c.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩ <;>
+        · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩ <;> (rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.2, hD0, by simp [proj, h2B]⟩)
+        · refine ⟨⟨c.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩ <;>
             (rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c.2])];
              simp only [leafBags, List.getElem_map, List.getElem_finRange];
              exact Finset.mem_biUnion.mpr ⟨e.2, Finset.mem_union_right _ hc, by simp [proj, h2B]⟩)
@@ -1465,10 +1465,10 @@ theorem smallBoundaryBagBound_of_compaction_torso
             rcases Finset.mem_union.mp h2 with h | h; exact Finset.mem_union_left _ (Finset.mem_union_left _ h); exact Finset.mem_union_right _ h
           rcases hcover_raw e.1 h1_raw with h1D0 | ⟨c1, hc1⟩
           · rcases hcover_raw e.2 h2_raw with h2D0 | ⟨c2, hc2⟩
-            · refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+            · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.1, h1D0, by simp [proj, h1B]⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.2, h2D0, by simp [proj, h2B]⟩
-            · refine ⟨⟨c2.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩
+            · refine ⟨⟨c2.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c2.2])]
                 simp only [leafBags, List.getElem_map, List.getElem_finRange]
                 exact Finset.mem_biUnion.mpr ⟨e.1, Finset.mem_union_left _ h1D0, by simp [proj, h1B]⟩
@@ -1476,7 +1476,7 @@ theorem smallBoundaryBagBound_of_compaction_torso
                 simp only [leafBags, List.getElem_map, List.getElem_finRange]
                 exact Finset.mem_biUnion.mpr ⟨e.2, Finset.mem_union_right _ hc2, by simp [proj, h2B]⟩
           · rcases hcover_raw e.2 h2_raw with h2D0 | ⟨c2, hc2⟩
-            · refine ⟨⟨c1.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩
+            · refine ⟨⟨c1.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c1.2])]
                 simp only [leafBags, List.getElem_map, List.getElem_finRange]
                 exact Finset.mem_biUnion.mpr ⟨e.1, Finset.mem_union_right _ hc1, by simp [proj, h1B]⟩
@@ -1493,7 +1493,7 @@ theorem smallBoundaryBagBound_of_compaction_torso
                 exact h2f.2 (this ▸ hr)
               have h2_in_c1 : e.2 ∈ priv c1 :=
                 hpriv_adj_same (Finset.mem_inter.mp hc1).2 (lt_of_lt_of_le (Finset.mem_range.mp h2B) hTn_le) h2_notR hdirect
-              refine ⟨⟨c1.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩
+              refine ⟨⟨c1.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c1.2])]
                 simp only [leafBags, List.getElem_map, List.getElem_finRange]
                 exact Finset.mem_biUnion.mpr ⟨e.1, Finset.mem_union_right _ hc1, by simp [proj, h1B]⟩
@@ -1517,10 +1517,10 @@ theorem smallBoundaryBagBound_of_compaction_torso
           · have hwU' : w ∈ U' := Finset.mem_union_right _
               (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hw.1, hw.2, e.1, h1U, h1_om⟩)
             rcases hcover_raw w (Finset.mem_union_left _ hwU') with hwD0 | ⟨c, hwc⟩
-            · refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+            · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨w, hwD0, by simp [proj, hwnotB, h1_om]⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨w, hwD0, by simp [proj, hwnotB, h2_om]⟩
-            · refine ⟨⟨c.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩
+            · refine ⟨⟨c.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c.2])]
                 simp only [leafBags, List.getElem_map, List.getElem_finRange]
                 exact Finset.mem_biUnion.mpr ⟨w, Finset.mem_union_right _ hwc, by simp [proj, hwnotB, h1_om]⟩
@@ -1531,10 +1531,10 @@ theorem smallBoundaryBagBound_of_compaction_torso
             · have hwU' : w ∈ U' := Finset.mem_union_right _
                 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hw.1, hw.2, e.2, h2U, h2_om⟩)
               rcases hcover_raw w (Finset.mem_union_left _ hwU') with hwD0 | ⟨c, hwc⟩
-              · refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+              · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
                 · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨w, hwD0, by simp [proj, hwnotB, h1_om]⟩
                 · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨w, hwD0, by simp [proj, hwnotB, h2_om]⟩
-              · refine ⟨⟨c.1 + 1, by rw [hTD_k]; omega⟩, ?_, ?_⟩
+              · refine ⟨⟨c.1 + 1, by rw [hTD_k]; wr_omega⟩, ?_, ?_⟩
                 · rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c.2])]
                   simp only [leafBags, List.getElem_map, List.getElem_finRange]
                   exact Finset.mem_biUnion.mpr ⟨w, Finset.mem_union_right _ hwc, by simp [proj, hwnotB, h1_om]⟩
@@ -1544,13 +1544,13 @@ theorem smallBoundaryBagBound_of_compaction_torso
             · -- Neither in `U` ⇒ both in `S ⊆ D₀`, covered by center bag `0`!
               have h1S : e.1 ∈ S := (Finset.mem_union.mp h1).resolve_left h1U
               have h2S : e.2 ∈ S := (Finset.mem_union.mp h2).resolve_left h2U
-              refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+              refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.1, Finset.mem_union_left _ h1S, by simp [proj, h1B]⟩
               · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.2, Finset.mem_union_left _ h2S, by simp [proj, h2B]⟩
     · -- Clique edge on `S` ⇒ both endpoints in `S ⊆ D₀`, covered by center bag `0`!
       have h1S : e.1 ∈ S := (mem_rimCliqueEdges_iff.mp heK).1
       have h2S : e.2 ∈ S := (mem_rimCliqueEdges_iff.mp heK).2.1
-      refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+      refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
       · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.1, Finset.mem_union_left _ h1S, by simp [proj, hS_in_B' h1S]⟩
       · rw [starTD_bag_zero]; exact Finset.mem_biUnion.mpr ⟨e.2, Finset.mem_union_left _ h2S, by simp [proj, hS_in_B' h2S]⟩
   · -- Running intersection (connectedness in the star tree!)
@@ -1558,14 +1558,14 @@ theorem smallBoundaryBagBound_of_compaction_torso
     have hvB' : v ∈ B' := by rcases Finset.mem_union.mp hv with h | h; exact hU_in_B' h; exact hS_in_B' h
     by_cases hv0 : v ∈ centerBag
     · -- `v` is in center bag `0` ⇒ every node containing `v` is adjacent to `0` (or IS `0`)!
-      have h0_mem : (⟨0, by omega⟩ : Fin TD.k) ∈ {t : Fin TD.k | v ∈ TD.bag t} := by
+      have h0_mem : (⟨0, by wr_omega⟩ : Fin TD.k) ∈ {t : Fin TD.k | v ∈ TD.bag t} := by
         change v ∈ TD.bag 0; rw [starTD_bag_zero]; exact hv0
-      refine { nonempty := ⟨⟨⟨0, by omega⟩, h0_mem⟩⟩, preconnected := fun a b => ?_ }
+      refine { nonempty := ⟨⟨⟨0, by wr_omega⟩, h0_mem⟩⟩, preconnected := fun a b => ?_ }
       have hto : ∀ x : {t : Fin TD.k | v ∈ TD.bag t},
-          (TD.tree.induce {t : Fin TD.k | v ∈ TD.bag t}).Reachable ⟨⟨0, by omega⟩, h0_mem⟩ x := fun x => by
+          (TD.tree.induce {t : Fin TD.k | v ∈ TD.bag t}).Reachable ⟨⟨0, by wr_omega⟩, h0_mem⟩ x := fun x => by
         by_cases hx0 : x.1.1 = 0
-        · rw [show x = ⟨⟨0, by omega⟩, h0_mem⟩ from Subtype.ext (Fin.ext hx0)]
-        · exact SimpleGraph.Adj.reachable ((starTD_tree_adj centerBag leafBags ⟨0, by rw [hTD_k]; omega⟩ x.1).mpr
+        · rw [show x = ⟨⟨0, by wr_omega⟩, h0_mem⟩ from Subtype.ext (Fin.ext hx0)]
+        · exact SimpleGraph.Adj.reachable ((starTD_tree_adj centerBag leafBags ⟨0, by rw [hTD_k]; wr_omega⟩ x.1).mpr
             (Or.inl ⟨rfl, Nat.pos_of_ne_zero hx0⟩))
       exact (hto a).symm.trans (hto b)
     · -- `v ∉ centerBag`: then `v ∉ D₀`, so `v ∈ U \ Rσ` lies in a unique `priv c_v`, and ANY leaf
@@ -1577,12 +1577,12 @@ theorem smallBoundaryBagBound_of_compaction_torso
       have hv_notR : v ∉ Rσ := fun h => hv_notD0 (Finset.mem_union_right _
         (Finset.mem_inter.mpr ⟨Finset.mem_union_left _ hvU, h⟩))
       obtain ⟨c_v, hcv⟩ := hpriv_cover v (lt_of_lt_of_le (Finset.mem_range.mp hvB') hTn_le) hv_notR
-      have huniq : ∀ t : Fin TD.k, v ∈ TD.bag t → t = ⟨c_v.1 + 1, by rw [hTD_k]; omega⟩ := by
+      have huniq : ∀ t : Fin TD.k, v ∈ TD.bag t → t = ⟨c_v.1 + 1, by rw [hTD_k]; wr_omega⟩ := by
         intro ⟨t, ht⟩ hvt
         cases t with
         | zero => rw [starTD_bag_zero] at hvt; exact absurd hvt hv0
         | succ i =>
-          have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; omega
+          have hi : i < leafBags.length := by simp [TD, starTD_k] at ht; wr_omega
           have hiC : i < W.numC := by simpa [leafBags] using hi
           rw [starTD_bag_succ centerBag leafBags hi] at hvt
           simp only [leafBags, List.getElem_map, List.getElem_finRange] at hvt
@@ -1632,13 +1632,13 @@ theorem smallBoundaryBagBound_of_compaction_torso
                 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hr1, hr2, v, hvU, hr_nbr_v⟩)
               have hrD0 : r ∈ D₀ := Finset.mem_union_right _ (Finset.mem_inter.mpr ⟨hrU', hrR⟩)
               exact hv0 (Finset.mem_biUnion.mpr ⟨r, hrD0, by simp [proj, hr2, hr_nbr_v]⟩)
-      have hcv_mem : (⟨c_v.1 + 1, by rw [hTD_k]; omega⟩ : Fin TD.k) ∈ {t : Fin TD.k | v ∈ TD.bag t} := by
+      have hcv_mem : (⟨c_v.1 + 1, by rw [hTD_k]; wr_omega⟩ : Fin TD.k) ∈ {t : Fin TD.k | v ∈ TD.bag t} := by
         change v ∈ TD.bag (c_v.1 + 1)
         rw [starTD_bag_succ centerBag leafBags (by simp [leafBags, c_v.2])]
         simp only [leafBags, List.getElem_map, List.getElem_finRange]
         exact Finset.mem_biUnion.mpr ⟨v, Finset.mem_union_right _
           (Finset.mem_inter.mpr ⟨Finset.mem_union_left _ hvU, hcv⟩), by simp [proj, hvB']⟩
-      refine { nonempty := ⟨⟨⟨c_v.1 + 1, by rw [hTD_k]; omega⟩, hcv_mem⟩⟩, preconnected := fun a b => ?_ }
+      refine { nonempty := ⟨⟨⟨c_v.1 + 1, by rw [hTD_k]; wr_omega⟩, hcv_mem⟩⟩, preconnected := fun a b => ?_ }
       have ha := huniq a.1 a.2
       have hb := huniq b.1 b.2
       rw [Subtype.ext (ha.trans hb.symm)]
@@ -1688,12 +1688,12 @@ theorem padLoops_adj (T : Graph) (Ω : List ℕ) (pad : ℕ) :
     exact ⟨hne, e, Or.inl he, hj⟩
 
 theorem padLoops_edge_orig {T : Graph} {Ω : List ℕ} {pad j : ℕ} (hj : j < T.m) :
-    (padLoops T Ω pad).edge ⟨j, by rw [padLoops_m]; omega⟩ = T.edge ⟨j, hj⟩ := by
+    (padLoops T Ω pad).edge ⟨j, by rw [padLoops_m]; wr_omega⟩ = T.edge ⟨j, hj⟩ := by
   simp only [Graph.edge, padLoops]
   exact List.getElem_append_left hj
 
 theorem padLoops_edge_pad {T : Graph} {Ω : List ℕ} {pad j : ℕ} (h1 : T.m ≤ j) (h2 : j < T.m + pad) :
-    (padLoops T Ω pad).edge ⟨j, by rw [padLoops_m]; omega⟩ = (Ω.getD 0 0, Ω.getD 0 0) := by
+    (padLoops T Ω pad).edge ⟨j, by rw [padLoops_m]; wr_omega⟩ = (Ω.getD 0 0, Ω.getD 0 0) := by
   simp only [Graph.edge, padLoops]
   rw [List.getElem_append_right (by simpa [Graph.m] using h1)]
   simp [List.getElem_replicate]
@@ -1710,7 +1710,7 @@ theorem rimHypotheses_padLoops {T : Graph} {Ω : List ℕ} {d b : ℕ}
     · exact hS.1 e heT
     · obtain ⟨_, rfl⟩ := List.mem_replicate.mp hrep
       have h0 : Ω.getD 0 0 < T.n := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hS.2.2 _ (List.getElem_mem _)
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hS.2.2 _ (List.getElem_mem _)
       exact ⟨h0, h0⟩
   have hadj := padLoops_adj T Ω pad
   have hnp' : ¬ (rimAugGraph (padLoops T Ω pad) Ω).EmbedsIn 2 True := by
@@ -1783,10 +1783,10 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
       · exact Or.inr ⟨hge, hlt_max⟩
       · exfalso
         have hpad_e := padLoops_edge_pad (T := T) (Ω := Ω) (pad := pad) (j := A.rimEdges.getD i.1 0)
-          (by omega) (by omega)
-        have horig := rimAugGraph_edge_orig (J := Tp) (Ω := Ω) (j := A.rimEdges.getD i.1 0) (by rw [hTp_m]; omega)
+          (by wr_omega) (by wr_omega)
+        have horig := rimAugGraph_edge_orig (J := Tp) (Ω := Ω) (j := A.rimEdges.getD i.1 0) (by rw [hTp_m]; wr_omega)
         have hfin : (⟨A.rimEdges.getD i.1 0, h1⟩ : Fin Fp.m) =
-            ⟨A.rimEdges.getD i.1 0, by rw [rimAugGraph_m, hTp_m]; omega⟩ := rfl
+            ⟨A.rimEdges.getD i.1 0, by rw [rimAugGraph_m, hTp_m]; wr_omega⟩ := rfl
         rw [hfin, horig, hpad_e] at hjoin
         have hEq : A.rim[i] = A.rim[(i.1 + 1) % A.rim.length]'(Nat.mod_lt _ (Fin.pos i)) := by
           rcases hjoin with ⟨ha, hb⟩ | ⟨ha, hb⟩
@@ -1795,9 +1795,9 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
         have hidx := (List.Nodup.getElem_inj_iff hCyc.2.1).mp hEq
         have h4C := hCyc.1; have hi := i.2
         by_cases hlast : i.1 + 1 < A.rim.length
-        · rw [Nat.mod_eq_of_lt hlast] at hidx; omega
-        · have : i.1 + 1 = A.rim.length := by omega
-          rw [this, Nat.mod_self] at hidx; omega
+        · rw [Nat.mod_eq_of_lt hlast] at hidx; wr_omega
+        · have : i.1 + 1 = A.rim.length := by wr_omega
+          rw [this, Nat.mod_self] at hidx; wr_omega
   have hEC'_get : ∀ i : Fin A.rim.length,
       A'.rimEdges.getD i.1 0 =
         if A.rimEdges.getD i.1 0 < T.m then A.rimEdges.getD i.1 0 else A.rimEdges.getD i.1 0 - pad := by
@@ -1821,32 +1821,32 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
       rw [List.getD_eq_getElem _ _ hi2] at h2
       rcases h1 with h1 | h1 <;> rcases h2 with h2 | h2
       · simp only [h1, h2, ↓reduceIte] at hEq; exact hEq
-      · simp only [h1, show ¬ A.rimEdges[i2] < T.m by omega, ↓reduceIte] at hEq; omega
-      · simp only [show ¬ A.rimEdges[i1] < T.m by omega, h2, ↓reduceIte] at hEq; omega
-      · simp only [show ¬ A.rimEdges[i1] < T.m by omega, show ¬ A.rimEdges[i2] < T.m by omega, ↓reduceIte] at hEq
-        omega
+      · simp only [h1, show ¬ A.rimEdges[i2] < T.m by wr_omega, ↓reduceIte] at hEq; wr_omega
+      · simp only [show ¬ A.rimEdges[i1] < T.m by wr_omega, h2, ↓reduceIte] at hEq; wr_omega
+      · simp only [show ¬ A.rimEdges[i1] < T.m by wr_omega, show ¬ A.rimEdges[i2] < T.m by wr_omega, ↓reduceIte] at hEq
+        wr_omega
     · intro i
       obtain ⟨h1, h2, hjoin⟩ := hCyc.2.2.2.2.2 i
       rw [hEC'_get i]
       rcases hEC_not_pad i with hlt | ⟨hge, hhi⟩
       · simp only [hlt, ↓reduceIte]
-        refine ⟨by rw [rimAugGraph_m]; omega, by omega, ?_⟩
+        refine ⟨by rw [rimAugGraph_m]; wr_omega, by wr_omega, ?_⟩
         rw [rimAugGraph_edge_orig hlt]
         have hfin : (⟨A.rimEdges.getD i.1 0, h1⟩ : Fin Fp.m) =
-            ⟨A.rimEdges.getD i.1 0, by rw [rimAugGraph_m, hTp_m]; omega⟩ := rfl
-        rw [hfin, rimAugGraph_edge_orig (by rw [hTp_m]; omega), padLoops_edge_orig hlt] at hjoin
+            ⟨A.rimEdges.getD i.1 0, by rw [rimAugGraph_m, hTp_m]; wr_omega⟩ := rfl
+        rw [hfin, rimAugGraph_edge_orig (by rw [hTp_m]; wr_omega), padLoops_edge_orig hlt] at hjoin
         exact hjoin
-      · simp only [show ¬ A.rimEdges.getD i.1 0 < T.m by omega, ↓reduceIte]
-        have hsub_lt : A.rimEdges.getD i.1 0 - pad < T.m + Ω.length := by omega
-        refine ⟨by rw [rimAugGraph_m]; omega, hsub_lt, ?_⟩
+      · simp only [show ¬ A.rimEdges.getD i.1 0 < T.m by wr_omega, ↓reduceIte]
+        have hsub_lt : A.rimEdges.getD i.1 0 - pad < T.m + Ω.length := by wr_omega
+        refine ⟨by rw [rimAugGraph_m]; wr_omega, hsub_lt, ?_⟩
         let idx := A.rimEdges.getD i.1 0 - (T.m + pad)
-        have hidx : idx < Ω.length := by omega
-        have heq1 : A.rimEdges.getD i.1 0 - pad = T.m + idx := by omega
-        have heq2 : A.rimEdges.getD i.1 0 = Tp.m + idx := by rw [hTp_m]; omega
-        have hfin1 : (⟨A.rimEdges.getD i.1 0 - pad, by rw [rimAugGraph_m]; omega⟩ : Fin F₀.m) =
-            ⟨T.m + idx, by rw [rimAugGraph_m]; omega⟩ := Fin.ext heq1
+        have hidx : idx < Ω.length := by wr_omega
+        have heq1 : A.rimEdges.getD i.1 0 - pad = T.m + idx := by wr_omega
+        have heq2 : A.rimEdges.getD i.1 0 = Tp.m + idx := by rw [hTp_m]; wr_omega
+        have hfin1 : (⟨A.rimEdges.getD i.1 0 - pad, by rw [rimAugGraph_m]; wr_omega⟩ : Fin F₀.m) =
+            ⟨T.m + idx, by rw [rimAugGraph_m]; wr_omega⟩ := Fin.ext heq1
         have hfin2 : (⟨A.rimEdges.getD i.1 0, h1⟩ : Fin Fp.m) =
-            ⟨Tp.m + idx, by rw [rimAugGraph_m]; omega⟩ := Fin.ext heq2
+            ⟨Tp.m + idx, by rw [rimAugGraph_m]; wr_omega⟩ := Fin.ext heq2
         rw [hfin1, rimAugGraph_edge_flagged hidx]
         rw [hfin2, rimAugGraph_edge_flagged hidx] at hjoin
         exact hjoin
@@ -1870,14 +1870,14 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
     rcases hnp with hlt | ⟨hge, _⟩
     · simp only [hlt, ↓reduceIte] at hEq
       exact Finset.disjoint_left.mp hDisj hjH.1 (List.mem_toFinset.mpr (hEq ▸ List.getElem_mem hi))
-    · simp only [show ¬ A.rimEdges[i] < T.m by omega, ↓reduceIte] at hEq
-      omega
+    · simp only [show ¬ A.rimEdges[i] < T.m by wr_omega, ↓reduceIte] at hEq
+      wr_omega
   · -- every `T`-edge incident to `W \ C` lies in `E_H'`
     intro j hj
     rw [hEH'_eq, Finset.mem_filter]
     refine ⟨?_, j.2⟩
-    have h1 := hWinc ⟨j.1, by simp; omega⟩
-    have hedge_eq : Tp.edge ⟨j.1, by simp [Tp]; omega⟩ = T.edge j := padLoops_edge_orig j.2
+    have h1 := hWinc ⟨j.1, by simp; wr_omega⟩
+    have hedge_eq : Tp.edge ⟨j.1, by simp [Tp]; wr_omega⟩ = T.edge j := padLoops_edge_orig j.2
     rw [hedge_eq] at h1
     exact h1 hj
   · -- intactness in `V_F = Finset.range (T.n + 1)`
@@ -1893,8 +1893,8 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
         split_ifs at hj with hjE
         · injection hj with hj; subst hj
           rw [hEH'_eq, Finset.mem_filter] at hjE
-          refine ⟨hne, Tp.edge ⟨j.1, by simp [Tp]; omega⟩,
-            ⟨⟨j.1, by simp [Tp]; omega⟩, by simp [hjE.1]⟩, ?_⟩
+          refine ⟨hne, Tp.edge ⟨j.1, by simp [Tp]; wr_omega⟩,
+            ⟨⟨j.1, by simp [Tp]; wr_omega⟩, by simp [hjE.1]⟩, ?_⟩
           rwa [padLoops_edge_orig j.2]
       · rintro ⟨hne, e, ⟨j, hj⟩, hjoin⟩
         split_ifs at hj with hjE
@@ -1905,7 +1905,7 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
             · rwa [← padLoops_edge_orig (Ω := Ω) (pad := pad) hlt]
           · exfalso
             have hpad := padLoops_edge_pad (T := T) (Ω := Ω) (pad := pad) (j := j.1)
-              (by omega) (by simpa [Tp] using j.2)
+              (by wr_omega) (by simpa [Tp] using j.2)
             rw [hpad] at hjoin
             rcases hjoin with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> exact hne rfl
     have hdep_le : (Society.mk (edgeSubsetGraph T A'.insideEdges.toFinset) A.rim).depth ≤ d := by
@@ -1968,8 +1968,8 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
       · split_ifs at hj
         injection hj with hj; subst hj
         have hlt := rimAugGraph_isValid hS _ (List.getElem_mem j.2)
-        rw [hE1_n]; simp only [Graph.edge, rimAugGraph_n] at hlt ⊢; omega
-      · rw [hE1_n]; have hclt := hClt c hc; simp only [freshHub, padLoops_n] at hclt ⊢; omega
+        rw [hE1_n]; simp only [Graph.edge, rimAugGraph_n] at hlt ⊢; wr_omega
+      · rw [hE1_n]; have hclt := hClt c hc; simp only [freshHub, padLoops_n] at hclt ⊢; wr_omega
     have hE2_valid : (exteriorWithHub Tp Ω (Finset.range (Tp.n + 1)) A.rim A.insideVerts.toFinset A.insideEdges.toFinset).IsValid := by
       intro e he
       simp only [exteriorWithHub, List.mem_append, List.mem_filterMap, List.mem_finRange,
@@ -1983,11 +1983,11 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
           · exact hS.1 e' h
           · obtain ⟨_, rfl⟩ := List.mem_replicate.mp h
             have h0 : Ω.getD 0 0 < T.n := by
-              rw [List.getD_eq_getElem _ _ (by omega)]; exact hS.2.2 _ (List.getElem_mem _)
+              rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hS.2.2 _ (List.getElem_mem _)
             exact ⟨h0, h0⟩
         have hlt := rimAugGraph_isValid hS' _ (List.getElem_mem j.2)
-        rw [hE2_n]; simp only [Graph.edge, rimAugGraph_n, Tp, padLoops_n] at hlt ⊢; omega
-      · rw [hE2_n]; have hclt := hClt c hc; simp only [freshHub, Tp, padLoops_n] at hclt ⊢; omega
+        rw [hE2_n]; simp only [Graph.edge, rimAugGraph_n, Tp, padLoops_n] at hlt ⊢; wr_omega
+      · rw [hE2_n]; have hclt := hClt c hc; simp only [freshHub, Tp, padLoops_n] at hclt ⊢; wr_omega
     change (exteriorWithHub T Ω (Finset.range (rimAugGraph T Ω).n) A.rim A.insideVerts.toFinset A'.insideEdges.toFinset).EmbedsIn 2 True
     rw [rimAugGraph_n]
     rw [rimAugGraph_n] at hExt
@@ -2008,30 +2008,30 @@ theorem unpadRimAnswer_isValid {T : Graph} {Ω : List ℕ} {d pad : ℕ} {A : Ri
       have hj_lt : j.1 < T.m + Ω.length + Ω.length := (rimAugGraph_m T Ω) ▸ j.2
       have hTp_n : Tp.n = T.n := rfl
       by_cases hjm : j.1 < T.m
-      · have hj_fp : j.1 < (rimAugGraph Tp Ω).m := by omega
+      · have hj_fp : j.1 < (rimAugGraph Tp Ω).m := by wr_omega
         refine ⟨⟨j.1, hj_fp⟩, ?_⟩
         have hnot : j.1 ∉ A.insideEdges.toFinset := fun h => hcond.1 (by simp [hEH'_eq, h, hjm])
         have hedge : (rimAugGraph Tp Ω).edge ⟨j.1, hj_fp⟩ = (rimAugGraph T Ω).edge j := by
-          rw [rimAugGraph_edge_orig (by rw [hTp_m]; omega), padLoops_edge_orig hjm, rimAugGraph_edge_orig hjm]
+          rw [rimAugGraph_edge_orig (by rw [hTp_m]; wr_omega), padLoops_edge_orig hjm, rimAugGraph_edge_orig hjm]
         rw [hedge, hTp_n]
         simp only [hnot, not_false_eq_true, hcond.2.1, hcond.2.2, and_self, ↓reduceIte]
-      · have hj_fp : j.1 + pad < (rimAugGraph Tp Ω).m := by omega
+      · have hj_fp : j.1 + pad < (rimAugGraph Tp Ω).m := by wr_omega
         refine ⟨⟨j.1 + pad, hj_fp⟩, ?_⟩
         have hnot : j.1 + pad ∉ A.insideEdges.toFinset := fun h => by
-          obtain ⟨hlt, _, _⟩ := hEH_in _ h; simp at hlt; omega
+          obtain ⟨hlt, _, _⟩ := hEH_in _ h; simp at hlt; wr_omega
         have hedge : (rimAugGraph Tp Ω).edge ⟨j.1 + pad, hj_fp⟩ = (rimAugGraph T Ω).edge j := by
           by_cases hfl : j.1 < T.m + Ω.length
           · let idx := j.1 - T.m
-            have hidx : idx < Ω.length := by omega
+            have hidx : idx < Ω.length := by wr_omega
             have h1 : (⟨j.1 + pad, hj_fp⟩ : Fin (rimAugGraph Tp Ω).m) =
-                ⟨Tp.m + idx, by rw [hFp_m, hTp_m]; omega⟩ := Fin.ext (by dsimp [idx]; omega)
-            have h2 : j = ⟨T.m + idx, by rw [rimAugGraph_m]; omega⟩ := Fin.ext (by dsimp [idx]; omega)
+                ⟨Tp.m + idx, by rw [hFp_m, hTp_m]; wr_omega⟩ := Fin.ext (by dsimp [idx]; wr_omega)
+            have h2 : j = ⟨T.m + idx, by rw [rimAugGraph_m]; wr_omega⟩ := Fin.ext (by dsimp [idx]; wr_omega)
             rw [h1, rimAugGraph_edge_flagged hidx, h2, rimAugGraph_edge_flagged hidx]
           · let idx := j.1 - (T.m + Ω.length)
-            have hidx : idx < Ω.length := by omega
+            have hidx : idx < Ω.length := by wr_omega
             have h1 : (⟨j.1 + pad, hj_fp⟩ : Fin (rimAugGraph Tp Ω).m) =
-                ⟨Tp.m + Ω.length + idx, by rw [hFp_m, hTp_m]; omega⟩ := Fin.ext (by dsimp [idx]; omega)
-            have h2 : j = ⟨T.m + Ω.length + idx, by rw [rimAugGraph_m]; omega⟩ := Fin.ext (by dsimp [idx]; omega)
+                ⟨Tp.m + Ω.length + idx, by rw [hFp_m, hTp_m]; wr_omega⟩ := Fin.ext (by dsimp [idx]; wr_omega)
+            have h2 : j = ⟨T.m + Ω.length + idx, by rw [rimAugGraph_m]; wr_omega⟩ := Fin.ext (by dsimp [idx]; wr_omega)
             rw [h1, rimAugGraph_edge_hub hidx, h2, rimAugGraph_edge_hub hidx]; rfl
         rw [hedge, hTp_n]
         simp only [hnot, not_false_eq_true, hcond.2.1, hcond.2.2, and_self, ↓reduceIte]
@@ -2134,7 +2134,7 @@ theorem rimHypotheses_of_compaction_torso
           (fun i hi => W.origV_mem i (Finset.mem_range.mp hi))
           (fun a ha b hb hEq => by have := congrArg W.embR hEq; rwa [W.embR_origV a (Finset.mem_range.mp ha), W.embR_origV b (Finset.mem_range.mp hb)] at this)
         simpa using this
-      omega
+      wr_omega
     have hcard_out : S_out.card = T_out.card := by
       have hRsub : W.R ⊆ Finset.range G.n := W.hLinked.2.1
       have hCsub : Finset.range W.C_R.n ⊆ Finset.range G.n := Finset.range_mono hCR_le_Gn
@@ -2303,7 +2303,7 @@ theorem rimHypotheses_of_compaction_torso
     · intro e he
       simp only [T_simp, List.mem_flatMap, List.mem_range, List.mem_map, List.mem_filter,
         decide_eq_true_eq] at he
-      obtain ⟨a, _, b, ⟨_, hab, _⟩, rfl⟩ := he; omega
+      obtain ⟨a, _, b, ⟨_, hab, _⟩, rfl⟩ := he; wr_omega
     · -- `T_simp.edges.map Sym2.mk` is nodup since every edge has `a < b` and `(a, b)` appears once
       rw [List.nodup_iff_injective_getElem]
       have hnd_e : T_simp.edges.Nodup := by
@@ -2327,7 +2327,7 @@ theorem rimHypotheses_of_compaction_torso
       have hpeq : T_simp.edges[i]'hi' = T_simp.edges[j]'hj' := by
         rcases hEq with ⟨ha, hb⟩ | ⟨ha, hb⟩
         · exact Prod.ext ha hb
-        · omega
+        · wr_omega
       exact Fin.ext ((List.Nodup.getElem_inj_iff hnd_e).mp hpeq)
   have hTs_adj : T_simp.adj = T.adj := by
     ext a b

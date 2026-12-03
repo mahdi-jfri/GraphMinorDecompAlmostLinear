@@ -79,8 +79,8 @@ theorem expectedJoinMat_getD {M : MinorModel} {h : ℕ} {W slotToT : List ℕ} {
         let biB := W.getD (slotToT.getD b 0) 0
         M.edge.getD (completeGraphEdgeIdx h (min biA biB) (max biA biB)) 0 := by
   have hidx : a * K + b < K * K := by
-    have h1 := Nat.mul_le_mul_right K (show a + 1 ≤ K by omega)
-    rw [Nat.add_mul, Nat.one_mul] at h1; omega
+    have h1 := Nat.mul_le_mul_right K (show a + 1 ≤ K by wr_omega)
+    rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
   rw [List.getD_eq_getElem _ _ (by rw [length_expectedJoinMat]; exact hidx)]
   unfold expectedJoinMat
   have hf : ∀ x ∈ List.range K,
@@ -99,8 +99,8 @@ theorem expectedJoinMat_getD {M : MinorModel} {h : ℕ} {W slotToT : List ℕ} {
             apply List.ext_getElem <;> simp; intro r hr; exact hK _ (List.getElem_mem hr)
           rw [hm, List.sum_replicate, smul_eq_mul]
         rw [hlen]
-        have h1 := Nat.mul_le_mul_right K (show i + 1 ≤ L.length by omega)
-        rw [Nat.add_mul, Nat.one_mul] at h1; omega) =
+        have h1 := Nat.mul_le_mul_right K (show i + 1 ≤ L.length by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega) =
       (f (L[i]'hi))[b]'(by rw [hK _ (List.getElem_mem hi)]; exact hb) := by
     intro L f hK
     induction L with
@@ -111,14 +111,14 @@ theorem expectedJoinMat_getD {M : MinorModel} {h : ℕ} {W slotToT : List ℕ} {
       cases i with
       | zero =>
         simp only [Nat.zero_mul, Nat.zero_add, List.flatMap_cons, List.getElem_cons_zero]
-        rw [List.getElem_append_left (by omega)]
+        rw [List.getElem_append_left (by wr_omega)]
       | succ i' =>
         simp only [List.flatMap_cons, List.getElem_cons_succ]
-        have hidx' : (i' + 1) * K + b = K + (i' * K + b) := by rw [Nat.add_mul, Nat.one_mul]; omega
-        rw [List.getElem_append_right (by rw [hfx, hidx']; omega)]
-        have hsub : (i' + 1) * K + b - (f x).length = i' * K + b := by rw [hfx, hidx']; omega
+        have hidx' : (i' + 1) * K + b = K + (i' * K + b) := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+        rw [List.getElem_append_right (by rw [hfx, hidx']; wr_omega)]
+        have hsub : (i' + 1) * K + b - (f x).length = i' * K + b := by rw [hfx, hidx']; wr_omega
         simp only [hsub]
-        exact ih (fun y hy => hK y (List.mem_cons_of_mem _ hy)) i' (by simp at hi; omega)
+        exact ih (fun y hy => hK y (List.mem_cons_of_mem _ hy)) i' (by simp at hi; wr_omega)
   have hres := hflat (List.range K) _ hf a (by simp [ha])
   simpa [List.getElem_range] using hres
 
@@ -159,24 +159,24 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
       gfFillJoinMatCost x.2.2.1 x.2.2.2.2.1.length) := by
   sep_enter ⟨G, M, h, avail, S, slotToT, jm0⟩
     with hG hMod hSlt havail hWnd hslot_len hslot_nd hslot_lt hjm0_len hjm_fit hMe_fit hw1
-  set K := S.length
-  set W := S.map (avail.getD · 0)
-  set exp := expectedJoinMat M h W slotToT K
+  wr_set K := S.length
+  wr_set W := S.map (avail.getD · 0)
+  wr_set exp := expectedJoinMat M h W slotToT K
   have hSlen : S.length = K := rfl
   have hexp_len : exp.length = K * K := length_expectedJoinMat M h W slotToT K
   have hMedge_len : M.edge.length = (completeGraph h).m := hMod.2.1
   have hWlen : W.length = K := List.length_map ..
   have hbi_of_slot : ∀ a (ha : a < K),
-      ∃ (hst : slotToT[a]'(by omega) < K)
-        (hS : S[slotToT[a]'(by omega)]'(by rw [hSlen]; exact hst) < avail.length),
-      avail[S[slotToT[a]'(by omega)]'(by rw [hSlen]; exact hst)]'hS =
+      ∃ (hst : slotToT[a]'(by wr_omega) < K)
+        (hS : S[slotToT[a]'(by wr_omega)]'(by rw [hSlen]; exact hst) < avail.length),
+      avail[S[slotToT[a]'(by wr_omega)]'(by rw [hSlen]; exact hst)]'hS =
         W.getD (slotToT.getD a 0) 0 ∧
       W.getD (slotToT.getD a 0) 0 < h := by
     intro a ha
-    have hst : slotToT[a]'(by omega) < K := hslot_lt _ (List.getElem_mem (by omega))
-    have hS : S[slotToT[a]'(by omega)]'(by rw [hSlen]; exact hst) < avail.length := hSlt _ (List.getElem_mem _)
-    have heq : avail[S[slotToT[a]'(by omega)]'(by rw [hSlen]; exact hst)]'hS = W.getD (slotToT.getD a 0) 0 := by
-      rw [List.getD_eq_getElem slotToT 0 (by omega), List.getD_eq_getElem W 0 (by omega)]
+    have hst : slotToT[a]'(by wr_omega) < K := hslot_lt _ (List.getElem_mem (by wr_omega))
+    have hS : S[slotToT[a]'(by wr_omega)]'(by rw [hSlen]; exact hst) < avail.length := hSlt _ (List.getElem_mem _)
+    have heq : avail[S[slotToT[a]'(by wr_omega)]'(by rw [hSlen]; exact hst)]'hS = W.getD (slotToT.getD a 0) 0 := by
+      rw [List.getD_eq_getElem slotToT 0 (by wr_omega), List.getD_eq_getElem W 0 (by wr_omega)]
       simp only [W, List.getElem_map]
       rw [List.getD_eq_getElem avail 0 hS]
     exact ⟨hst, hS, heq, heq ▸ havail _ (List.getElem_mem hS)⟩
@@ -192,14 +192,14 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list clEdges M.edge, Assn.list joinMat (exp.take (a * K) ++ jm0.drop (a * K))]⟩)
     with ⟨t_biA, t_b, t_biB, t_u, t_v, t_acc, t_ii, t_eIdx⟩
   · obtain ⟨hstA, hSA, hbiA_eq, hbiA_lt⟩ := hbi_of_slot a hhi
-    set biA0 := W.getD (slotToT.getD a 0) 0
+    wr_set biA0 := W.getD (slotToT.getD a 0) 0
     sep_step -- biA
     have hbiA_r : biA = biA0 := by rwa [← hbiA_eq]
     subst hbiA_r
-    have haK_le : a * K ≤ K * K := Nat.mul_le_mul_right K (by omega)
+    have haK_le : a * K ≤ K * K := Nat.mul_le_mul_right K (by wr_omega)
     have hmul_step : (K - a) * (K * (35 * h + 80) + 40) =
         (K - (a + 1)) * (K * (35 * h + 80) + 40) + (K * (35 * h + 80) + 40) := by
-      rw [show K - a = (K - (a + 1)) + 1 by omega, Nat.add_mul, Nat.one_mul]
+      rw [show K - a = (K - (a + 1)) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
     sep_for (fun b (itmp : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
       ⟨[availA, wBuf, slotA, clEdges, h, K, joinMat, a, biA0, b,
         itmp.1, itmp.2.1, itmp.2.2.1, itmp.2.2.2.1, itmp.2.2.2.2.1, itmp.2.2.2.2.2],
@@ -210,44 +210,44 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list joinMat (exp.take (a * K + b) ++ jm0.drop (a * K + b))]⟩)
       with ⟨i_biB, i_u, i_v, i_acc, i_ii, i_eIdx⟩
     · have hab_lt : a * K + b < K * K := by
-        have h1 := Nat.mul_le_mul_right K (show a + 1 ≤ K by omega)
-        rw [Nat.add_mul, Nat.one_mul] at h1; omega
+        have h1 := Nat.mul_le_mul_right K (show a + 1 ≤ K by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
       have hcur_len : (exp.take (a * K + b) ++ jm0.drop (a * K + b)).length = K * K := by
-        rw [List.length_append, List.length_take_of_le (by omega), List.length_drop]; omega
-      have hset_next : ∀ val, val = exp[a * K + b]'(by omega) →
+        rw [List.length_append, List.length_take_of_le (by wr_omega), List.length_drop]; wr_omega
+      have hset_next : ∀ val, val = exp[a * K + b]'(by wr_omega) →
           (exp.take (a * K + b) ++ jm0.drop (a * K + b)).set (a * K + b) val =
             exp.take (a * K + (b + 1)) ++ jm0.drop (a * K + (b + 1)) := by
         intro val rfl
-        have hdrop : jm0.drop (a * K + b) = jm0[a * K + b]'(by omega) :: jm0.drop (a * K + b + 1) :=
-          List.drop_eq_getElem_cons (by omega)
-        rw [hdrop, List.set_append, List.length_take_of_le (by omega)]
+        have hdrop : jm0.drop (a * K + b) = jm0[a * K + b]'(by wr_omega) :: jm0.drop (a * K + b + 1) :=
+          List.drop_eq_getElem_cons (by wr_omega)
+        rw [hdrop, List.set_append, List.length_take_of_le (by wr_omega)]
         simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero]
-        rw [show a * K + (b + 1) = a * K + b + 1 by omega,
-          List.take_succ_eq_append_getElem (by omega : a * K + b < exp.length),
+        rw [show a * K + (b + 1) = a * K + b + 1 by wr_omega,
+          List.take_succ_eq_append_getElem (by wr_omega : a * K + b < exp.length),
           List.append_assoc, List.singleton_append]
-      have hexp_at : exp[a * K + b]'(by omega) =
+      have hexp_at : exp[a * K + b]'(by wr_omega) =
           if a = b then 0
           else M.edge.getD (completeGraphEdgeIdx h
             (min biA0 (W.getD (slotToT.getD b 0) 0)) (max biA0 (W.getD (slotToT.getD b 0) 0))) 0 := by
         rw [← List.getD_eq_getElem _ 0, expectedJoinMat_getD hhi hhi_1]
       have hcost_b : (K - b) * (35 * h + 70) = (K - (b + 1)) * (35 * h + 70) + (35 * h + 70) := by
-        rw [show K - b = (K - (b + 1)) + 1 by omega, Nat.add_mul, Nat.one_mul]
+        rw [show K - b = (K - (b + 1)) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
       sep_step -- if a == b
       · -- `a = b`
-        have hval0 : 0 = exp[a * K + b]'(by omega) := by rw [hexp_at]; simp [hcond]
+        have hval0 : 0 = exp[a * K + b]'(by wr_omega) := by rw [hexp_at]; simp [hcond]
         sep_step
         rw [hset_next 0 hval0]
       · -- `a ≠ b`
         obtain ⟨hstB, hSB, hbiB_eq, hbiB_lt⟩ := hbi_of_slot b hhi_1
-        set biB0 := W.getD (slotToT.getD b 0) 0
+        wr_set biB0 := W.getD (slotToT.getD b 0) 0
         have hbi_ne : biA0 ≠ biB0 := by
           intro heq
-          have hst_ne : slotToT[a]'(by omega) ≠ slotToT[b]'(by omega) := fun h1 =>
+          have hst_ne : slotToT[a]'(by wr_omega) ≠ slotToT[b]'(by wr_omega) := fun h1 =>
             hcond ((List.Nodup.getElem_inj_iff hslot_nd).mp h1)
-          have h1 : W[slotToT[a]'(by omega)]'(by omega) = W[slotToT[b]'(by omega)]'(by omega) := by
+          have h1 : W[slotToT[a]'(by wr_omega)]'(by wr_omega) = W[slotToT[b]'(by wr_omega)]'(by wr_omega) := by
             dsimp only [biA0, biB0] at heq
-            rw [List.getD_eq_getElem slotToT 0 (by omega), List.getD_eq_getElem slotToT 0 (by omega),
-              List.getD_eq_getElem W 0 (by omega), List.getD_eq_getElem W 0 (by omega)] at heq
+            rw [List.getD_eq_getElem slotToT 0 (by wr_omega), List.getD_eq_getElem slotToT 0 (by wr_omega),
+              List.getD_eq_getElem W 0 (by wr_omega), List.getD_eq_getElem W 0 (by wr_omega)] at heq
             exact heq
           exact hst_ne ((List.Nodup.getElem_inj_iff hWnd).mp h1)
         sep_step -- biB
@@ -258,17 +258,17 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
             u0 < v0 ∧ v0 < h ∧ completeGraphEdgeIdx h u0 v0 < M.edge.length := by
           intro u0 v0 hu hv
           subst hu; subst hv
-          refine ⟨by omega, by omega, ?_⟩
-          rw [hMedge_len]; exact completeGraphEdgeIdx_lt (by omega) (by omega)
+          refine ⟨by wr_omega, by wr_omega, ?_⟩
+          rw [hMedge_len]; exact completeGraphEdgeIdx_lt (by wr_omega) (by wr_omega)
         sep_step -- if biA < biB
         · sep_step; sep_step; sep_step; sep_step -- u := biA; v := biB; acc := 0
-          obtain ⟨huv, hvh, heIdx_lt⟩ := hrun_acc biA0 biB0 (min_eq_left (by omega)).symm (max_eq_right (by omega)).symm
+          obtain ⟨huv, hvh, heIdx_lt⟩ := hrun_acc biA0 biB0 (min_eq_left (by wr_omega)).symm (max_eq_right (by wr_omega)).symm
           have hacc_le : ∀ ii ≤ biA0, ((List.range ii).map fun i => h - 1 - i).sum ≤
               completeGraphEdgeIdx h biA0 biB0 := by
             intro ii hii
             have hsub := list_range_sublist_of_le hii
             have hle := List.Sublist.sum_le_sum (hsub.map fun i => h - 1 - i) (fun _ _ => Nat.zero_le _)
-            unfold completeGraphEdgeIdx; omega
+            unfold completeGraphEdgeIdx; wr_omega
           sep_for fun ii =>
             ⟨[availA, wBuf, slotA, clEdges, h, K, joinMat, a, biA0, b,
               biB0, biA0, biB0, ((List.range ii).map fun i => h - 1 - i).sum, ii, i_eIdx],
@@ -281,29 +281,29 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
               have hstep : ((List.range (ii + 1)).map fun i => h - 1 - i).sum =
                   ((List.range ii).map fun i => h - 1 - i).sum + (h - 1 - ii) := by
                 rw [List.range_succ, List.map_append, List.sum_append]; simp
-              have h1 := hacc_le (ii + 1) (by omega)
-              omega
+              have h1 := hacc_le (ii + 1) (by wr_omega)
+              wr_omega
             sep_step
             rw [List.range_succ, List.map_append, List.sum_append]; simp
           · have heIdx_fit : ((List.range biA0).map fun i => h - 1 - i).sum + (biB0 - biA0 - 1) < 2 ^ w := by
-              change completeGraphEdgeIdx h biA0 biB0 < 2 ^ w; omega
+              change completeGraphEdgeIdx h biA0 biB0 < 2 ^ w; wr_omega
             sep_step -- eIdx := acc + (v - u - 1)
             have heIdx_eq : eIdx = completeGraphEdgeIdx h biA0 biB0 := by
               unfold completeGraphEdgeIdx; exact heIdx
             subst heIdx_eq
-            have hval_eq : M.edge[completeGraphEdgeIdx h biA0 biB0]'heIdx_lt = exp[a * K + b]'(by omega) := by
-              rw [hexp_at]; simp only [hcond, ↓reduceIte, min_eq_left (by omega : biA0 ≤ biB0),
-                max_eq_right (by omega : biA0 ≤ biB0), List.getD_eq_getElem _ _ heIdx_lt]
+            have hval_eq : M.edge[completeGraphEdgeIdx h biA0 biB0]'heIdx_lt = exp[a * K + b]'(by wr_omega) := by
+              rw [hexp_at]; simp only [hcond, ↓reduceIte, min_eq_left (by wr_omega : biA0 ≤ biB0),
+                max_eq_right (by wr_omega : biA0 ≤ biB0), List.getD_eq_getElem _ _ heIdx_lt]
             sep_step -- mem[joinMat + a * K + b] := mem[clEdges + eIdx]
             rw [hset_next _ hval_eq]
         · sep_step; sep_step; sep_step; sep_step -- u := biB; v := biA; acc := 0
-          obtain ⟨huv, hvh, heIdx_lt⟩ := hrun_acc biB0 biA0 (min_eq_right (by omega)).symm (max_eq_left (by omega)).symm
+          obtain ⟨huv, hvh, heIdx_lt⟩ := hrun_acc biB0 biA0 (min_eq_right (by wr_omega)).symm (max_eq_left (by wr_omega)).symm
           have hacc_le : ∀ ii ≤ biB0, ((List.range ii).map fun i => h - 1 - i).sum ≤
               completeGraphEdgeIdx h biB0 biA0 := by
             intro ii hii
             have hsub := list_range_sublist_of_le hii
             have hle := List.Sublist.sum_le_sum (hsub.map fun i => h - 1 - i) (fun _ _ => Nat.zero_le _)
-            unfold completeGraphEdgeIdx; omega
+            unfold completeGraphEdgeIdx; wr_omega
           sep_for fun ii =>
             ⟨[availA, wBuf, slotA, clEdges, h, K, joinMat, a, biA0, b,
               biB0, biB0, biA0, ((List.range ii).map fun i => h - 1 - i).sum, ii, i_eIdx],
@@ -316,32 +316,32 @@ theorem gfFillJoinMat_meets {w : ℕ} {p : Program} {f : ℕ}
               have hstep : ((List.range (ii + 1)).map fun i => h - 1 - i).sum =
                   ((List.range ii).map fun i => h - 1 - i).sum + (h - 1 - ii) := by
                 rw [List.range_succ, List.map_append, List.sum_append]; simp
-              have h1 := hacc_le (ii + 1) (by omega)
-              omega
+              have h1 := hacc_le (ii + 1) (by wr_omega)
+              wr_omega
             sep_step
             rw [List.range_succ, List.map_append, List.sum_append]; simp
           · have heIdx_fit : ((List.range biB0).map fun i => h - 1 - i).sum + (biA0 - biB0 - 1) < 2 ^ w := by
-              change completeGraphEdgeIdx h biB0 biA0 < 2 ^ w; omega
+              change completeGraphEdgeIdx h biB0 biA0 < 2 ^ w; wr_omega
             sep_step -- eIdx := acc + (v - u - 1)
             have heIdx_eq : eIdx = completeGraphEdgeIdx h biB0 biA0 := by
               unfold completeGraphEdgeIdx; exact heIdx
             subst heIdx_eq
-            have hval_eq : M.edge[completeGraphEdgeIdx h biB0 biA0]'heIdx_lt = exp[a * K + b]'(by omega) := by
-              rw [hexp_at]; simp only [hcond, ↓reduceIte, min_eq_right (by omega : biB0 ≤ biA0),
-                max_eq_left (by omega : biB0 ≤ biA0), List.getD_eq_getElem _ _ heIdx_lt]
+            have hval_eq : M.edge[completeGraphEdgeIdx h biB0 biA0]'heIdx_lt = exp[a * K + b]'(by wr_omega) := by
+              rw [hexp_at]; simp only [hcond, ↓reduceIte, min_eq_right (by wr_omega : biB0 ≤ biA0),
+                max_eq_left (by wr_omega : biB0 ≤ biA0), List.getD_eq_getElem _ _ heIdx_lt]
             sep_step -- mem[joinMat + a * K + b] := mem[clEdges + eIdx]
             rw [hset_next _ hval_eq]
     · rw [show a * K + K = (a + 1) * K by rw [Nat.add_mul, Nat.one_mul]]
-  · rw [show exp.take (K * K) = exp from List.take_of_length_le (by omega),
-      show jm0.drop (K * K) = [] from List.drop_eq_nil_of_le (by omega), List.append_nil]
+  · rw [show exp.take (K * K) = exp from List.take_of_length_le (by wr_omega),
+      show jm0.drop (K * K) = [] from List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     sep_run
   · unfold gfFillJoinMatCost
     have hmul : K * (K * (35 * h + 80) + 40) + K * 9 ≤ K * K * (35 * h + 80) + 50 * K := by
-      rw [Nat.mul_add, ← Nat.mul_assoc]; omega
+      rw [Nat.mul_add, ← Nat.mul_assoc]; wr_omega
     have hmulZ : ((K * (K * (35 * h + 80) + 40) + K * 9 : ℕ) : ℤ) ≤
         ((K * K * (35 * h + 80) + 50 * K : ℕ) : ℤ) := Nat.cast_le.mpr hmul
     simp only [Nat.sub_zero]
-    push_cast at hmulZ ⊢; linarith
+    push_cast at hmulZ ⊢; wr_linarith
 
 
 
@@ -360,7 +360,7 @@ lemma pathEncOff_succ {ps : List Path} {r : ℕ} (hr : r < ps.length) :
   rw [List.take_succ_eq_append_getElem hr, List.flatMap_append, List.flatMap_singleton,
     List.length_append]
   simp only [Path.encode, encList, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 private lemma list_drop_add {α : Type*} (l : List α) (a b : ℕ) :
     l.drop (a + b) = (l.drop a).drop b := by
@@ -394,7 +394,7 @@ lemma winOut_getElem_lv {ps : List Path} {r : ℕ} (hr : r < ps.length)
       (ps[r]'hr).verts.length := by rw [hdrop]; rfl
   have h1 : ((0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r)).getD 0 0 =
       (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r]'hlt := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; omega), List.getElem_drop]
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; wr_omega), List.getElem_drop]
     simp
   exact h1.symm.trans h0
 
@@ -410,7 +410,7 @@ private lemma winOut_getElem_first {ps : List Path} {r : ℕ} (hr : r < ps.lengt
       List.getElem_append_left hlen, ← List.getD_eq_getElem _ 0 hlen]
   have h1 : ((0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r)).getD 1 0 =
       (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + 1]'hlt := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; omega), List.getElem_drop]
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; wr_omega), List.getElem_drop]
   rw [← h1, h0, Flow.path_first_eq_getElem hne, List.getD_eq_getElem _ _ hlen]
 
 lemma winOut_getElem_last {ps : List Path} {r : ℕ} (hr : r < ps.length)
@@ -420,21 +420,21 @@ lemma winOut_getElem_last {ps : List Path} {r : ℕ} (hr : r < ps.length)
       (ps[r]'hr).last := by
   have hdrop := winOut_drop_pathEncOff hr
   have hlen : 0 < (ps[r]'hr).verts.length := List.length_pos_of_ne_nil hne
-  have hidx : pathEncOff ps r + 1 + (ps[r]'hr).verts.length - 1 = pathEncOff ps r + (ps[r]'hr).verts.length := by omega
+  have hidx : pathEncOff ps r + 1 + (ps[r]'hr).verts.length - 1 = pathEncOff ps r + (ps[r]'hr).verts.length := by wr_omega
   have h0 : ((0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r)).getD (ps[r]'hr).verts.length 0 =
       (ps[r]'hr).verts.getD ((ps[r]'hr).verts.length - 1) 0 := by
     rw [hdrop]
-    have hpos : (ps[r]'hr).verts.length = ((ps[r]'hr).verts.length - 1) + 1 := by omega
+    have hpos : (ps[r]'hr).verts.length = ((ps[r]'hr).verts.length - 1) + 1 := by wr_omega
     conv_lhs => rw [hpos]
-    rw [List.getD_cons_succ, List.getD_eq_getElem _ _ (by simp; omega),
-      List.getElem_append_left (by omega), ← List.getD_eq_getElem _ 0 (by omega)]
+    rw [List.getD_cons_succ, List.getD_eq_getElem _ _ (by simp; wr_omega),
+      List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]
   have h1 : ((0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r)).getD (ps[r]'hr).verts.length 0 =
-      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + (ps[r]'hr).verts.length]'(by omega) := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; omega), List.getElem_drop]
+      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + (ps[r]'hr).verts.length]'(by wr_omega) := by
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; wr_omega), List.getElem_drop]
   have h2 : (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + 1 + (ps[r]'hr).verts.length - 1]'hlt =
-      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + (ps[r]'hr).verts.length]'(by omega) := by
+      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + (ps[r]'hr).verts.length]'(by wr_omega) := by
     congr 1
-  rw [h2, ← h1, h0, Flow.path_last_eq_getElem hne, List.getD_eq_getElem _ _ (by omega)]
+  rw [h2, ← h1, h0, Flow.path_last_eq_getElem hne, List.getD_eq_getElem _ _ (by wr_omega)]
 
 lemma winOut_getElem_le {ps : List Path} {r : ℕ} (hr : r < ps.length)
     (hlt : pathEncOff ps r + 1 + (ps[r]'hr).verts.length < (0 :: ps.length :: ps.flatMap Path.encode).length) :
@@ -446,12 +446,12 @@ lemma winOut_getElem_le {ps : List Path} {r : ℕ} (hr : r < ps.length)
     rw [hdrop, List.getD_cons_succ, List.getD_eq_getElem _ _ (by simp),
       List.getElem_append_right (le_refl _)]
     simp
-  have hidx : pathEncOff ps r + 1 + (ps[r]'hr).verts.length = pathEncOff ps r + ((ps[r]'hr).verts.length + 1) := by omega
+  have hidx : pathEncOff ps r + 1 + (ps[r]'hr).verts.length = pathEncOff ps r + ((ps[r]'hr).verts.length + 1) := by wr_omega
   have h1 : ((0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r)).getD ((ps[r]'hr).verts.length + 1) 0 =
-      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + ((ps[r]'hr).verts.length + 1)]'(by omega) := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; omega), List.getElem_drop]
+      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + ((ps[r]'hr).verts.length + 1)]'(by wr_omega) := by
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_drop]; wr_omega), List.getElem_drop]
   have h2 : (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + 1 + (ps[r]'hr).verts.length]'hlt =
-      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + ((ps[r]'hr).verts.length + 1)]'(by omega) := by
+      (0 :: ps.length :: ps.flatMap Path.encode)[pathEncOff ps r + ((ps[r]'hr).verts.length + 1)]'(by wr_omega) := by
     congr 1
   rw [h2, ← h1, h0]
 
@@ -462,7 +462,7 @@ private lemma winOut_slice_dropLast {ps : List Path} {r : ℕ} (hr : r < ps.leng
   have h1 : (0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r + 1) =
       (ps[r]'hr).verts ++ ((ps[r]'hr).edges.length :: ((ps[r]'hr).edges ++ (ps.drop (r + 1)).flatMap Path.encode)) := by
     rw [list_drop_add, hdrop]; rfl
-  rw [h1, List.take_append_of_le_length (by omega : (ps[r]'hr).verts.length - 1 ≤ (ps[r]'hr).verts.length),
+  rw [h1, List.take_append_of_le_length (by wr_omega : (ps[r]'hr).verts.length - 1 ≤ (ps[r]'hr).verts.length),
     List.dropLast_eq_take]
 
 private lemma winOut_slice_edges {ps : List Path} {r : ℕ} (hr : r < ps.length) :
@@ -472,7 +472,7 @@ private lemma winOut_slice_edges {ps : List Path} {r : ℕ} (hr : r < ps.length)
   have h1 : (0 :: ps.length :: ps.flatMap Path.encode).drop (pathEncOff ps r + 1 + (ps[r]'hr).verts.length + 1) =
       (ps[r]'hr).edges ++ (ps.drop (r + 1)).flatMap Path.encode := by
     rw [show pathEncOff ps r + 1 + (ps[r]'hr).verts.length + 1 =
-        pathEncOff ps r + (1 + ((ps[r]'hr).verts.length + 1)) by omega,
+        pathEncOff ps r + (1 + ((ps[r]'hr).verts.length + 1)) by wr_omega,
       list_drop_add, hdrop, list_drop_add, List.drop_succ_cons, List.drop_zero,
       list_drop_add, List.drop_append_of_le_length (le_refl _), List.drop_length, List.nil_append]
     rfl
@@ -484,7 +484,7 @@ lemma winOut_off_le {ps : List Path} {r : ℕ} (_hr : r ≤ ps.length) :
   have hsplit : ps = ps.take r ++ ps.drop r := (List.take_append_drop r ps).symm
   conv_rhs => rw [hsplit]
   simp only [List.length_cons, List.flatMap_append, List.length_append]
-  omega
+  wr_omega
 
 /-- Pure helper: unique target branch index `t < W.length` whose representative equals `P.last`. -/
 lemma exists_unique_target_idx {G : Graph} {h : ℕ} {M : MinorModel}
@@ -562,24 +562,24 @@ theorem gfCopyTwo_meets {w : ℕ} {p : Program} {f copySliceP : ℕ}
     Meets w p f ((gfCopyTwoSpec w).withCost fun x _ =>
       21 * (x.2.2.1 + (x.2.2.2.1.getD (x.2.2.2.2.2.1 + 1) 0 - x.2.2.2.1.getD x.2.2.2.2.2.1 0)) + 80) := by
   sep_enter ⟨A1, o1, l1, off2L, A2, t, dstL, pos⟩ with ho1 ht hle hA2 hdst hA1w hA2w hdstW hw1
-  have h0 : off2L[t]'(by omega) = off2L.getD t 0 := (List.getD_eq_getElem off2L 0 (by omega)).symm
+  have h0 : off2L[t]'(by wr_omega) = off2L.getD t 0 := (List.getD_eq_getElem off2L 0 (by wr_omega)).symm
   have h1 : off2L[t + 1]'ht = off2L.getD (t + 1) 0 := (List.getD_eq_getElem off2L 0 ht).symm
-  set lo2V := off2L.getD t 0
-  set l2V := off2L.getD (t + 1) 0 - lo2V
+  wr_set lo2V := off2L.getD t 0
+  wr_set l2V := off2L.getD (t + 1) 0 - lo2V
   sep_step from (A1, dstL, o1, pos, l1)
   obtain ⟨dst1, hdst1⟩ : ∃ b, dstL.take pos ++ ((A1.drop o1).take l1 ++ dstL.drop (pos + l1)) = b := ⟨_, rfl⟩
   sep_apply (congrArg (Assn.list dstA) hdst1)
   have hdst1_len : dst1.length = dstL.length := by
-    rw [← hdst1]; simp only [List.length_append, List.length_take, List.length_drop]; omega
+    rw [← hdst1]; simp only [List.length_append, List.length_take, List.length_drop]; wr_omega
   sep_step -- pos := pos + l1
   sep_step -- lo2 := mem[off2 + t]
   sep_step -- l2 := mem[off2 + t + 1] - lo2
-  have hl2_r : l2 = l2V := by rw [h0, h1] at hl2; omega
+  have hl2_r : l2 = l2V := by rw [h0, h1] at hl2; wr_omega
   subst hl2_r
-  sep_step from (A2, dst1, off2L[t]'(by omega), pos + l1, l2V)
+  sep_step from (A2, dst1, off2L[t]'(by wr_omega), pos + l1, l2V)
   sep_step -- pos := pos + l2
   have hdst2_eq :
-      dst1.take (pos + l1) ++ ((A2.drop (off2L[t]'(by omega))).take l2V ++ dst1.drop (pos + l1 + l2V)) =
+      dst1.take (pos + l1) ++ ((A2.drop (off2L[t]'(by wr_omega))).take l2V ++ dst1.drop (pos + l1 + l2V)) =
       let dst1' := dstL.take pos ++ ((A1.drop o1).take l1 ++ dstL.drop (pos + l1))
       dst1'.take (pos + l1) ++ ((A2.drop lo2V).take l2V ++ dst1'.drop (pos + l1 + l2V)) := by
     dsimp only; rw [← hdst1, h0]
@@ -695,8 +695,8 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
       _ (hWlt _ (List.getElem_mem hb)) hWne) (List.mem_toFinset.mp h1) (List.mem_toFinset.mp h2)
   have hslot_inj : ∀ i < r, ∀ j < r, i ≠ j → slot.getD i 0 ≠ slot.getD j 0 := by
     intro i hi j hj hne heq
-    have hi_lt : i < ps.length := by omega
-    have hj_lt : j < ps.length := by omega
+    have hi_lt : i < ps.length := by wr_omega
+    have hj_lt : j < ps.length := by wr_omega
     have hPi := hps.1 _ (List.getElem_mem hi_lt)
     have hPj := hps.1 _ (List.getElem_mem hj_lt)
     have hlast_eq : (ps[i]'hi_lt).last = (ps[j]'hj_lt).last := by
@@ -709,7 +709,7 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
   have hdrop_notB : ∀ i < r, ∀ v ∈ (ps.getD i ⟨[], []⟩).verts.dropLast, ∀ t < W.length,
       v ∉ (M.branch.getD (W.getD t 0) []).toFinset := by
     intro i hi v hv t ht hvB
-    have hi_lt : i < ps.length := by omega
+    have hi_lt : i < ps.length := by wr_omega
     have hPi := hps.1 _ (List.getElem_mem hi_lt)
     rw [List.getD_eq_getElem ps _ hi_lt] at hv
     -- Reuse `isBranchTree_of_path_append_branch`? Even simpler: any non-last vertex is not in `B_t`
@@ -728,9 +728,9 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
     have hv_nefirst : v ≠ (ps[i]'hi_lt).first := fun h => hv_notX (h ▸ hPi.2.1)
     obtain ⟨idx, hidx, hveq⟩ := List.getElem_of_mem hv_mem
     have hidx_pos : 0 < idx := by
-      by_contra h0; have : idx = 0 := by omega
+      by_contra h0; have : idx = 0 := by wr_omega
       subst this; exact hv_nefirst (by rw [Flow.path_first_eq_getElem hPi.1.1, hveq])
-    have he_lt : idx - 1 < (ps[i]'hi_lt).edges.length := by have := hPi.1.2.2.1; omega
+    have he_lt : idx - 1 < (ps[i]'hi_lt).edges.length := by have := hPi.1.2.2.1; wr_omega
     obtain ⟨hm, _, hjoin⟩ := hPi.1.2.2.2.2 ⟨idx - 1, he_lt⟩
     have hmG : (ps[i]'hi_lt).edges[idx - 1]'he_lt < G.m := by
       simpa [contractOnBranches, redirectGraph, Graph.m] using hm
@@ -764,8 +764,8 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
     intro v hv1 hv2
     simp only [List.toFinset_append, Finset.mem_union, List.mem_toFinset] at hv1 hv2
     rcases hv1 with h1 | h1 <;> rcases hv2 with h2 | h2
-    · have hi_lt : i < ps.length := by omega
-      have hj_lt : j < ps.length := by omega
+    · have hi_lt : i < ps.length := by wr_omega
+      have hj_lt : j < ps.length := by wr_omega
       rw [List.getD_eq_getElem ps _ hi_lt] at h1
       rw [List.getD_eq_getElem ps _ hj_lt] at h2
       exact hps.2 ⟨i, hi_lt⟩ ⟨j, hj_lt⟩ (fun h => hne (congrArg Fin.val h)) v
@@ -785,7 +785,7 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
   -- Every branch `i < r` is nodup and a subset of `Finset.range G.n`, and pairwise disjoint!
   have hnd_i : ∀ i < r, ((ps.getD i ⟨[], []⟩).verts.dropLast ++ vL (slot.getD i 0)).Nodup := by
     intro i hi
-    have hi_lt : i < ps.length := by omega
+    have hi_lt : i < ps.length := by wr_omega
     have hPi := hps.1 _ (List.getElem_mem hi_lt)
     rw [List.nodup_append]
     refine ⟨by rw [List.getD_eq_getElem ps _ hi_lt, List.dropLast_eq_take]; exact hPi.1.2.1.take,
@@ -799,7 +799,7 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
     intro i hi v hv
     simp only [List.toFinset_append, Finset.mem_union, List.mem_toFinset] at hv
     rcases hv with h1 | h1
-    · have hi_lt : i < ps.length := by omega
+    · have hi_lt : i < ps.length := by wr_omega
       rw [List.getD_eq_getElem ps _ hi_lt] at h1
       exact (hps.1 _ (List.getElem_mem hi_lt)).1.2.2.2.1 v (List.mem_of_mem_dropLast h1)
     · have hvB : v ∈ (M.branch.getD (W.getD (slot.getD i 0) 0) []).toFinset := by
@@ -815,17 +815,17 @@ lemma matched_total_verts_le {G : Graph} {h : ℕ} {M : MinorModel} {X : Finset 
     | zero => intro _; simp
     | succ m ih =>
       intro hm
-      rw [List.range_succ, List.map_append, List.sum_append, ih (by omega)]
+      rw [List.range_succ, List.map_append, List.sum_append, ih (by wr_omega)]
       simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
       rw [List.toFinset_append, List.toFinset_cons, List.toFinset_nil, Finset.union_comm,
         Finset.union_biUnion, Finset.biUnion_insert, Finset.biUnion_empty, Finset.union_empty,
         Finset.card_union_of_disjoint]
-      · rw [List.toFinset_card_of_nodup (hnd_i m (by omega)), Nat.add_comm]
+      · rw [List.toFinset_card_of_nodup (hnd_i m (by wr_omega)), Nat.add_comm]
       · rw [Finset.disjoint_left]
         intro v hv1 hv2
         rcases Finset.mem_biUnion.mp hv2 with ⟨j, hj, hvj⟩
         have hjm : j < m := List.mem_range.mp (List.mem_toFinset.mp hj)
-        exact Finset.disjoint_left.mp (hdisj m (by omega) j (by omega) (by omega)).1 hv1 hvj
+        exact Finset.disjoint_left.mp (hdisj m (by wr_omega) j (by wr_omega) (by wr_omega)).1 hv1 hvj
   rw [hgo r (le_refl r)]
   calc _ ≤ (Finset.range G.n).card := Finset.card_le_card (Finset.biUnion_subset.mpr fun i hi =>
         hsub_i i (List.mem_range.mp (List.mem_toFinset.mp hi)))
@@ -900,8 +900,8 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
   rcases hinv with ⟨cVLs, cTLs, _, hmatched_len, hslot_len, hnames_len, hcVLs_len, hcTLs_len,
     hfOff_eq, hcvPos_eq, hctPos_eq, hnames_eq, hcVOff_eq, hcVBuf_eq, hcTOff_eq, hcTBuf_eq,
     hcv_le, hct_le, hdone, hslot_nd, hmatched_1, hmatched_0⟩
-  set winOut := 0 :: ps.length :: ps.flatMap Path.encode
-  set Pr := ps[r]'hhi
+  wr_set winOut := 0 :: ps.length :: ps.flatMap Path.encode
+  wr_set Pr := ps[r]'hhi
   have hPr : Flow.IsABPath (contractOnBranches G M W) (Finset.range G.n : Set ℕ)
       (X : Set ℕ) (branchRepSet M W : Set ℕ) Pr := hps.1 Pr (List.getElem_mem hhi)
   have hPr_ne : Pr.verts ≠ [] := hPr.1.1
@@ -909,16 +909,16 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
   have hPr_le_eq : Pr.edges.length + 1 = Pr.verts.length := hPr.1.2.2.1
   have hvBuf_len := length_targets W.length vL
   have hteBuf_len := length_targets W.length teL
-  have hv_sm := start_mono vL (show tr + 1 ≤ W.length by omega)
+  have hv_sm := start_mono vL (show tr + 1 ≤ W.length by wr_omega)
   have hv_ss := start_succ vL tr
-  have hte_sm := start_mono teL (show tr + 1 ≤ W.length by omega)
+  have hte_sm := start_mono teL (show tr + 1 ≤ W.length by wr_omega)
   have hte_ss := start_succ teL tr
-  have hvOff_g0 : (offsets W.length vL).getD tr 0 = start vL tr := offsets_getD vL (by omega)
+  have hvOff_g0 : (offsets W.length vL).getD tr 0 = start vL tr := offsets_getD vL (by wr_omega)
   have hvOff_g1 : (offsets W.length vL).getD (tr + 1) 0 = start vL tr + (vL tr).length := by
-    rw [offsets_getD vL (by omega), start_succ]
-  have hteOff_g0 : (offsets W.length teL).getD tr 0 = start teL tr := offsets_getD teL (by omega)
+    rw [offsets_getD vL (by wr_omega), start_succ]
+  have hteOff_g0 : (offsets W.length teL).getD tr 0 = start teL tr := offsets_getD teL (by wr_omega)
   have hteOff_g1 : (offsets W.length teL).getD (tr + 1) 0 = start teL tr + (teL tr).length := by
-    rw [offsets_getD teL (by omega), start_succ]
+    rw [offsets_getD teL (by wr_omega), start_succ]
   have hfOff_succ : pathEncOff ps (r + 1) = pathEncOff ps r + Pr.verts.length + 1 + Pr.edges.length + 1 :=
     pathEncOff_succ hhi
   have hfirst_eq : winOut[fOff + 1]'hfirst_idx = Pr.first := by
@@ -927,14 +927,14 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
       (ps.getD i ⟨[], []⟩).last = (M.branch.getD (W.getD ((slotArr.set r tr).getD i 0) 0) []).headD 0 := by
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-        ← List.getD_eq_getElem _ 0 (by omega)]
+    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact ⟨(hdone i hlt).1, (hdone i hlt).2.1⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_self,
+    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_self,
         List.getD_eq_getElem ps _ hhi]
       exact ⟨htr_lt, htr_last⟩
   have htot := matched_total_verts_le hG hMod hWnd hWlt hWdisjX hps
-    (fun t ht => ⟨(hvL_spec t ht).1, (hvL_spec t ht).2.1⟩) (show r + 1 ≤ ps.length by omega) hslot_next_spec
+    (fun t ht => ⟨(hvL_spec t ht).1, (hvL_spec t ht).2.1⟩) (show r + 1 ≤ ps.length by wr_omega) hslot_next_spec
   have hsum_eq_cv :
       ((List.range (r + 1)).map fun i => ((ps.getD i ⟨[], []⟩).verts.dropLast ++ vL ((slotArr.set r tr).getD i 0)).length).sum =
         cvPos + (Pr.verts.length - 1) + (vL tr).length := by
@@ -948,52 +948,52 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
         | zero => intro _; simp
         | succ m ihm =>
           intro hm
-          rw [List.range_succ, List.map_append, List.sum_append, ihm (by omega),
-            List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.flatten_singleton,
+          rw [List.range_succ, List.map_append, List.sum_append, ihm (by wr_omega),
+            List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.flatten_singleton,
             List.length_append]
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           have hset_m : (slotArr.set r tr).getD m 0 = slotArr.getD m 0 := by
-            rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-              ← List.getD_eq_getElem _ 0 (by omega)]
-          rw [hset_m, ← List.getD_eq_getElem cVLs [] (by omega), (hdone m (by omega)).2.2.1]
+            rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+              ← List.getD_eq_getElem _ 0 (by wr_omega)]
+          rw [hset_m, ← List.getD_eq_getElem cVLs [] (by wr_omega), (hdone m (by wr_omega)).2.2.1]
       have h2 := h1 r (le_refl r)
-      rw [List.take_of_length_le (by omega)] at h2; exact h2
+      rw [List.take_of_length_le (by wr_omega)] at h2; exact h2
     rw [List.range_succ, List.map_append, List.sum_append, hpre]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-    rw [List.getD_eq_getElem (slotArr.set r tr) 0 (by simp only [List.length_set, hslot_len]; omega),
+    rw [List.getD_eq_getElem (slotArr.set r tr) 0 (by simp only [List.length_set, hslot_len]; wr_omega),
       List.getElem_set_self, List.getD_eq_getElem ps _ hhi, List.length_append, List.length_dropLast,
       hcvPos_eq, Nat.add_assoc]
-  have hcv_next_le : cvPos + (Pr.verts.length - 1) + (vL tr).length ≤ G.n := by have := htot.1; omega
+  have hcv_next_le : cvPos + (Pr.verts.length - 1) + (vL tr).length ≤ G.n := by have := htot.1; wr_omega
   have hte_len_le : (teL tr).length < (vL tr).length := by
     have htree := (hvL_spec tr htr_lt).2.2
     have hnd := (hvL_spec tr htr_lt).1
     have hcard := htree.2.2.2.1
-    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup hnd] at hcard; omega
+    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup hnd] at hcard; wr_omega
   have hslice_v1 : (winOut.drop (fOff + 1)).take (Pr.verts.length - 1) = Pr.verts.dropLast := by
     subst hfOff_eq; exact winOut_slice_dropLast hhi
   have hslice_v2 : ((targets W.length vL ++ vTail).drop (start vL tr)).take (vL tr).length = vL tr := by
-    rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by
-      rw [List.length_drop, hvBuf_len]; omega)]
-    exact List.ext_getElem (by rw [List.length_take, List.length_drop, hvBuf_len]; omega) fun j hj1 hj2 => by
+    rw [List.drop_append_of_le_length (by wr_omega), List.take_append_of_le_length (by
+      rw [List.length_drop, hvBuf_len]; wr_omega)]
+    exact List.ext_getElem (by rw [List.length_take, List.length_drop, hvBuf_len]; wr_omega) fun j hj1 hj2 => by
       rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
         targets_getD htr_lt hj2, List.getD_eq_getElem _ _ hj2]
   have hslice_e1 : (winOut.drop (fOff + 1 + Pr.verts.length + 1)).take Pr.edges.length = Pr.edges := by
     subst hfOff_eq; exact winOut_slice_edges hhi
   have hslice_e2 : ((targets W.length teL ++ teTail).drop (start teL tr)).take (teL tr).length = teL tr := by
-    rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by
-      rw [List.length_drop, hteBuf_len]; omega)]
-    exact List.ext_getElem (by rw [List.length_take, List.length_drop, hteBuf_len]; omega) fun j hj1 hj2 => by
+    rw [List.drop_append_of_le_length (by wr_omega), List.take_append_of_le_length (by
+      rw [List.length_drop, hteBuf_len]; wr_omega)]
+    exact List.ext_getElem (by rw [List.length_take, List.length_drop, hteBuf_len]; wr_omega) fun j hj1 hj2 => by
       rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
         targets_getD htr_lt hj2, List.getD_eq_getElem _ _ hj2]
-  set newV := Pr.verts.dropLast ++ vL tr
-  set newT := Pr.edges ++ teL tr
+  wr_set newV := Pr.verts.dropLast ++ vL tr
+  wr_set newT := Pr.edges ++ teL tr
   have hcVBuf1_val :
       cVBufArr.take cvPos ++ ((winOut.drop (fOff + 1)).take (Pr.verts.length - 1) ++
         cVBufArr.drop (cvPos + (Pr.verts.length - 1))) =
       (cVLs.flatten ++ Pr.verts.dropLast) ++ cVBuf0.drop (cVLs.flatten.length + (Pr.verts.length - 1)) := by
     rw [hslice_v1, hcVBuf_eq, hcvPos_eq]
     have h1 := copySlice_append_drop (A := winOut) (base := cVBuf0) (pref := cVLs.flatten)
-      (i := fOff + 1) (m := Pr.verts.length - 1) (by omega)
+      (i := fOff + 1) (m := Pr.verts.length - 1) (by wr_omega)
     rw [hslice_v1] at h1; exact h1
   have hcVBuf2_val : cVBuf2 = (cVLs ++ [newV]).flatten ++ cVBuf0.drop (cVLs ++ [newV]).flatten.length := by
     rw [← hcVBuf2_eq]
@@ -1003,7 +1003,7 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
     have hlen1' : cVLs.flatten.length + (Pr.verts.length - 1) = (cVLs.flatten ++ Pr.verts.dropLast).length := by simp
     rw [← hlen1, hlen1']
     have h2 := copySlice_append_drop (A := targets W.length vL ++ vTail) (base := cVBuf0)
-      (pref := cVLs.flatten ++ Pr.verts.dropLast) (i := start vL tr) (m := (vL tr).length) (by omega)
+      (pref := cVLs.flatten ++ Pr.verts.dropLast) (i := start vL tr) (m := (vL tr).length) (by wr_omega)
     rw [hslice_v2] at h2; rw [h2]; simp [newV, hlen1, hcvPos_eq, Nat.add_assoc]
   have hcTBuf1_val :
       cTBufArr.take ctPos ++ ((winOut.drop (fOff + 1 + Pr.verts.length + 1)).take Pr.edges.length ++
@@ -1011,7 +1011,7 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
       (cTLs.flatten ++ Pr.edges) ++ cTBuf0.drop (cTLs.flatten.length + Pr.edges.length) := by
     rw [hslice_e1, hcTBuf_eq, hctPos_eq]
     have h1 := copySlice_append_drop (A := winOut) (base := cTBuf0) (pref := cTLs.flatten)
-      (i := fOff + 1 + Pr.verts.length + 1) (m := Pr.edges.length) (by omega)
+      (i := fOff + 1 + Pr.verts.length + 1) (m := Pr.edges.length) (by wr_omega)
     rw [hslice_e1] at h1; exact h1
   have hcTBuf2_val : cTBuf2 = (cTLs ++ [newT]).flatten ++ cTBuf0.drop (cTLs ++ [newT]).flatten.length := by
     rw [← hcTBuf2_eq]
@@ -1020,32 +1020,32 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
     have hlen1' : cTLs.flatten.length + Pr.edges.length = (cTLs.flatten ++ Pr.edges).length := by simp
     rw [← hlen1, hlen1']
     have h2 := copySlice_append_drop (A := targets W.length teL ++ teTail) (base := cTBuf0)
-      (pref := cTLs.flatten ++ Pr.edges) (i := start teL tr) (m := (teL tr).length) (by omega)
+      (pref := cTLs.flatten ++ Pr.edges) (i := start teL tr) (m := (teL tr).length) (by wr_omega)
     rw [hslice_e2] at h2; rw [h2]; simp [newT, hlen1, hctPos_eq, Nat.add_assoc]
   have hcVOff_next : cVOffArr.set r cvPos = listOffsets (cVLs ++ [newV]) ++ cVOff0.drop (r + 1) := by
-    have hdrop : cVOff0.drop r = cVOff0[r]'(by omega) :: cVOff0.drop (r + 1) := List.drop_eq_getElem_cons (by omega)
+    have hdrop : cVOff0.drop r = cVOff0[r]'(by wr_omega) :: cVOff0.drop (r + 1) := List.drop_eq_getElem_cons (by wr_omega)
     rw [hcVOff_eq, hdrop, List.set_append, length_listOffsets, hcVLs_len, hcvPos_eq, listOffsets_append_singleton]
     simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc, List.singleton_append]
   have hcTOff_next : cTOffArr.set r ctPos = listOffsets (cTLs ++ [newT]) ++ cTOff0.drop (r + 1) := by
-    have hdrop : cTOff0.drop r = cTOff0[r]'(by omega) :: cTOff0.drop (r + 1) := List.drop_eq_getElem_cons (by omega)
+    have hdrop : cTOff0.drop r = cTOff0[r]'(by wr_omega) :: cTOff0.drop (r + 1) := List.drop_eq_getElem_cons (by wr_omega)
     rw [hcTOff_eq, hdrop, List.set_append, length_listOffsets, hcTLs_len, hctPos_eq, listOffsets_append_singleton]
     simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc, List.singleton_append]
   have hnames_next : namesArr.set r (winOut[fOff + 1]'hfirst_idx) =
       (ps.take (r + 1)).map Path.first ++ names0.drop (r + 1) := by
-    have hdrop : names0.drop r = names0[r]'(by omega) :: names0.drop (r + 1) := List.drop_eq_getElem_cons (by omega)
-    rw [hnames_eq, hdrop, List.set_append, List.length_map, List.length_take_of_le (by omega),
+    have hdrop : names0.drop r = names0[r]'(by wr_omega) :: names0.drop (r + 1) := List.drop_eq_getElem_cons (by wr_omega)
+    rw [hnames_eq, hdrop, List.set_append, List.length_map, List.length_take_of_le (by wr_omega),
       hfirst_eq, List.take_succ_eq_append_getElem hhi, List.map_append]
     simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.append_assoc, List.singleton_append, List.map_singleton]; rfl
   have hslot_take_next : (slotArr.set r tr).take (r + 1) = slotArr.take r ++ [tr] := by
-    rw [List.take_succ_eq_append_getElem (by simp [hslot_len]; omega), List.getElem_set_self, List.take_set_of_le (le_refl r)]
+    rw [List.take_succ_eq_append_getElem (by simp [hslot_len]; wr_omega), List.getElem_set_self, List.take_set_of_le (le_refl r)]
   have htr_not_prev : tr ∉ slotArr.take r := by
     intro hmem
     obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hmem
-    have hj_r : j < r := by rw [List.length_take_of_le (by omega)] at hj; exact hj
+    have hj_r : j < r := by rw [List.length_take_of_le (by wr_omega)] at hj; exact hj
     rw [List.getElem_take] at hjeq
-    have hneq := (htot.2 j (by omega) r (by omega) (by omega)).2
-    rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-      List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_self] at hneq
+    have hneq := (htot.2 j (by wr_omega) r (by wr_omega) (by wr_omega)).2
+    rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+      List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_self] at hneq
     exact hneq hjeq
   have hdone_next : ∀ i < r + 1, (slotArr.set r tr).getD i 0 < W.length ∧
       (ps.getD i ⟨[], []⟩).last = (M.branch.getD (W.getD ((slotArr.set r tr).getD i 0) 0) []).headD 0 ∧
@@ -1054,37 +1054,37 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
     intro i hi
     refine ⟨(hslot_next_spec i hi).1, (hslot_next_spec i hi).2, ?_, ?_⟩
     · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-      · rw [List.getD_eq_getElem (cVLs ++ [newV]) [] (by simp [hcVLs_len]; omega), List.getElem_append_left (by omega),
-          ← List.getD_eq_getElem cVLs [] (by omega),
-          List.getD_eq_getElem (slotArr.set r tr) 0 (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem slotArr 0 (by omega)]
+      · rw [List.getD_eq_getElem (cVLs ++ [newV]) [] (by simp [hcVLs_len]; wr_omega), List.getElem_append_left (by wr_omega),
+          ← List.getD_eq_getElem cVLs [] (by wr_omega),
+          List.getD_eq_getElem (slotArr.set r tr) 0 (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem slotArr 0 (by wr_omega)]
         exact (hdone i hlt).2.2.1
-      · rw [List.getD_eq_getElem (cVLs ++ [newV]) [] (by simp [hcVLs_len]), List.getElem_append_right (by omega)]
+      · rw [List.getD_eq_getElem (cVLs ++ [newV]) [] (by simp [hcVLs_len]), List.getElem_append_right (by wr_omega)]
         simp only [hcVLs_len, Nat.sub_self, List.getElem_singleton]
-        rw [List.getD_eq_getElem (slotArr.set i tr) 0 (by simp [hslot_len]; omega), List.getElem_set_self,
+        rw [List.getD_eq_getElem (slotArr.set i tr) 0 (by simp [hslot_len]; wr_omega), List.getElem_set_self,
           List.getD_eq_getElem ps _ hhi]
     · rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-      · rw [List.getD_eq_getElem (cTLs ++ [newT]) [] (by simp [hcTLs_len]; omega), List.getElem_append_left (by omega),
-          ← List.getD_eq_getElem cTLs [] (by omega),
-          List.getD_eq_getElem (slotArr.set r tr) 0 (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem slotArr 0 (by omega)]
+      · rw [List.getD_eq_getElem (cTLs ++ [newT]) [] (by simp [hcTLs_len]; wr_omega), List.getElem_append_left (by wr_omega),
+          ← List.getD_eq_getElem cTLs [] (by wr_omega),
+          List.getD_eq_getElem (slotArr.set r tr) 0 (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem slotArr 0 (by wr_omega)]
         exact (hdone i hlt).2.2.2
-      · rw [List.getD_eq_getElem (cTLs ++ [newT]) [] (by simp [hcTLs_len]), List.getElem_append_right (by omega)]
+      · rw [List.getD_eq_getElem (cTLs ++ [newT]) [] (by simp [hcTLs_len]), List.getElem_append_right (by wr_omega)]
         simp only [hcTLs_len, Nat.sub_self, List.getElem_singleton]
-        rw [List.getD_eq_getElem (slotArr.set i tr) 0 (by simp [hslot_len]; omega), List.getElem_set_self,
+        rw [List.getD_eq_getElem (slotArr.set i tr) 0 (by simp [hslot_len]; wr_omega), List.getElem_set_self,
           List.getD_eq_getElem ps _ hhi]
-  refine ⟨cVLs ++ [newV], cTLs ++ [newT], by omega, by simp [hmatched_len], by simp [hslot_len],
-    by simp [hnames_len], by simp [hcVLs_len], by simp [hcTLs_len], by omega,
+  refine ⟨cVLs ++ [newV], cTLs ++ [newT], by wr_omega, by simp [hmatched_len], by simp [hslot_len],
+    by simp [hnames_len], by simp [hcVLs_len], by simp [hcTLs_len], by wr_omega,
     by rw [List.flatten_append, List.flatten_singleton, List.length_append, hcvPos_eq,
-      show newV.length = (Pr.verts.length - 1) + (vL tr).length by simp [newV]]; omega,
+      show newV.length = (Pr.verts.length - 1) + (vL tr).length by simp [newV]]; wr_omega,
     by rw [List.flatten_append, List.flatten_singleton, List.length_append, hctPos_eq,
-      show newT.length = Pr.edges.length + (teL tr).length by simp [newT]]; omega,
+      show newT.length = Pr.edges.length + (teL tr).length by simp [newT]]; wr_omega,
     hnames_next, hcVOff_next, hcVBuf2_val, hcTOff_next, hcTBuf2_val,
     by rw [List.flatten_append, List.flatten_singleton, List.length_append,
-      show newV.length = (Pr.verts.length - 1) + (vL tr).length by simp [newV]]; omega,
+      show newV.length = (Pr.verts.length - 1) + (vL tr).length by simp [newV]]; wr_omega,
     by simp only [List.flatten_append, List.flatten_singleton, List.length_append,
       show newV.length = (Pr.verts.length - 1) + (vL tr).length by simp [newV],
-      show newT.length = Pr.edges.length + (teL tr).length by simp [newT]]; omega,
+      show newT.length = Pr.edges.length + (teL tr).length by simp [newT]]; wr_omega,
     hdone_next,
     by rw [hslot_take_next, List.nodup_append]; exact ⟨hslot_nd, List.nodup_singleton _, fun a ha b hb heq => htr_not_prev (by simp at hb; exact hb ▸ heq ▸ ha)⟩,
     ?_, ?_⟩
@@ -1093,13 +1093,13 @@ lemma assmMatchInv_step {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset ℕ}
     by_cases hteq : t = tr
     · subst hteq; rw [List.getD_eq_getElem (matchedArr.set t 1) 0 (by simp [hmatched_len, ht]), List.getElem_set_self]; simp
     · rw [List.getD_eq_getElem (matchedArr.set tr 1) 0 (by simp [hmatched_len, ht]), List.getElem_set_ne (Ne.symm hteq),
-        ← List.getD_eq_getElem matchedArr 0 (by omega), hmatched_1 t ht]; simp [hteq]
+        ← List.getD_eq_getElem matchedArr 0 (by wr_omega), hmatched_1 t ht]; simp [hteq]
   · intro t ht
     rw [hslot_take_next, List.mem_append, List.mem_singleton, not_or]
     by_cases hteq : t = tr
     · subst hteq; rw [List.getD_eq_getElem (matchedArr.set t 1) 0 (by simp [hmatched_len, ht]), List.getElem_set_self]; simp
     · rw [List.getD_eq_getElem (matchedArr.set tr 1) 0 (by simp [hmatched_len, ht]), List.getElem_set_ne (Ne.symm hteq),
-        ← List.getD_eq_getElem matchedArr 0 (by omega), hmatched_0 t ht]; simp [hteq]
+        ← List.getD_eq_getElem matchedArr 0 (by wr_omega), hmatched_0 t ht]; simp [hteq]
 
 
 

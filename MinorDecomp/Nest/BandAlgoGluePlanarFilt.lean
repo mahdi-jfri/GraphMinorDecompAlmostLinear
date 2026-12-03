@@ -41,25 +41,25 @@ theorem lpRemapRow10_length {otn chTab : List ℕ} {k : ℕ} (hk : 10 * k + 10 �
     (lpRemapRow10 otn chTab k).length = 10 := by
   unfold lpRemapRow10
   simp only [List.length_append, List.length_map, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 theorem lpRemapRow10_getD_lo {otn chTab : List ℕ} {k j : ℕ} (hk : 10 * k + 10 ≤ chTab.length)
     (hj : j < 4) :
     (lpRemapRow10 otn chTab k).getD j 0 = chTab.getD (10 * k + j) 0 := by
   unfold lpRemapRow10
-  have hl : ((chTab.drop (10 * k)).take 4).length = 4 := by simp; omega
-  rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getElem_take, List.getElem_drop, List.getD_eq_getElem _ _ (by omega)]
+  have hl : ((chTab.drop (10 * k)).take 4).length = 4 := by simp; wr_omega
+  rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getElem_take, List.getElem_drop, List.getD_eq_getElem _ _ (by wr_omega)]
 
 theorem lpRemapRow10_getD_hi {otn chTab : List ℕ} {k j : ℕ} (hk : 10 * k + 10 ≤ chTab.length)
     (hj1 : 4 ≤ j) (hj2 : j < 10) :
     (lpRemapRow10 otn chTab k).getD j 0 = otn.getD (chTab.getD (10 * k + j) 0) 0 := by
   unfold lpRemapRow10
-  have hl : ((chTab.drop (10 * k)).take 4).length = 4 := by simp; omega
-  rw [List.getD_append_right _ _ _ _ (by omega), hl,
-    List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_take,
-    List.getElem_drop, List.getD_eq_getElem (l := chTab) (n := 10 * k + j) (d := 0) (by omega)]
-  have heq : 10 * k + 4 + (j - 4) = 10 * k + j := by omega
+  have hl : ((chTab.drop (10 * k)).take 4).length = 4 := by simp; wr_omega
+  rw [List.getD_append_right _ _ _ _ (by wr_omega), hl,
+    List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_take,
+    List.getElem_drop, List.getD_eq_getElem (l := chTab) (n := 10 * k + j) (d := 0) (by wr_omega)]
+  have heq : 10 * k + 4 + (j - 4) = 10 * k + j := by wr_omega
   simp only [heq]
 
 /-- Kept cell record `(cell', faceB', chordRow10)` for index `k`, when both faces lie on `side`. -/
@@ -90,7 +90,7 @@ theorem lpSphereRecsPref_length_le (cells : List Cell) (fAs fBs side otn chTab :
   | zero => simp [lpSphereRecsPref]
   | succ k ih =>
     rw [lpSphereRecsPref_succ]
-    cases lpSphereCellRec cells fAs fBs side otn chTab k <;> simp <;> omega
+    cases lpSphereCellRec cells fAs fBs side otn chTab k <;> simp <;> wr_omega
 
 theorem lpSphereCellRec_lists {cells : List Cell} {fAs fBs side otn chTab : List ℕ} {k : ℕ}
     {r : Cell × ℕ × List ℕ} (h : lpSphereCellRec cells fAs fBs side otn chTab k = some r) :
@@ -113,22 +113,22 @@ theorem lpSphereRecsPref_flat_le (cells : List Cell) (fAs fBs side otn chTab : L
   induction k with
   | zero => simp [lpSphereRecsPref]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < cells.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < cells.length := by wr_omega
     have hsucc : ((cells.map f).take (k + 1)).flatten.length =
         ((cells.map f).take k).flatten.length + (f cells[k]).length := by
       rw [glueFlat_take_succ (cells.map f) (by simpa using hk'), List.length_append,
         List.getElem_map]
     rw [lpSphereRecsPref_succ, hsucc]
     cases hr : lpSphereCellRec cells fAs fBs side otn chTab k with
-    | none => simp only [Option.toList_none, List.append_nil]; omega
+    | none => simp only [Option.toList_none, List.append_nil]; wr_omega
     | some r =>
       have hfr := hf k r hr
       rw [List.getD_eq_getElem _ _ hk'] at hfr
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, hfr]
-      omega
+      wr_omega
 
 theorem lpSphereRecsPref_chTab_length (cells : List Cell) (fAs fBs side otn chTab : List ℕ)
     {k : ℕ} (hk : 10 * k ≤ chTab.length) :
@@ -137,17 +137,17 @@ theorem lpSphereRecsPref_chTab_length (cells : List Cell) (fAs fBs side otn chTa
   induction k with
   | zero => simp [lpSphereRecsPref]
   | succ k ih =>
-    have ih := ih (by omega)
+    have ih := ih (by wr_omega)
     rw [lpSphereRecsPref_succ]
     cases hr : lpSphereCellRec cells fAs fBs side otn chTab k with
     | none => simpa using ih
     | some r =>
       have hrow := (lpSphereCellRec_lists hr).2.2.2
-      have hlen : r.2.2.length = 10 := by rw [hrow]; exact lpRemapRow10_length (by omega)
+      have hlen : r.2.2.length = 10 := by rw [hrow]; exact lpRemapRow10_length (by wr_omega)
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, List.length_cons, List.length_nil, ih, hlen]
-      omega
+      wr_omega
 
 /-- Exact correspondence between `lpSphereRecsPref ... cells.length` and the filter-map in
 `lpPeelSphereDet`. -/
@@ -183,11 +183,11 @@ private lemma flatten_fixed10_getD {rows : List (List ℕ)} (h10 : ∀ r ∈ row
     cases i with
     | zero =>
       simp only [Nat.mul_zero, Nat.zero_add, List.flatten_cons, List.getElem_cons_zero]
-      rw [List.getD_append _ _ _ _ (by omega)]
+      rw [List.getD_append _ _ _ _ (by wr_omega)]
     | succ i =>
       simp only [List.flatten_cons, List.getElem_cons_succ]
-      have hidx : 10 * (i + 1) + j = r.length + (10 * i + j) := by omega
-      rw [hidx, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
+      have hidx : 10 * (i + 1) + j = r.length + (10 * i + j) := by wr_omega
+      rw [hidx, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left]
       exact ih hrs (by simpa using hi)
 
 /-- `lpChordLookup10` on the remapped chord table agrees with `otn.getD (chord k a b) 0` on
@@ -219,15 +219,15 @@ theorem lpSphereRecsPref_chord_lookup (cells : List Cell) (fAs fBs side otn chTa
     intro r hr
     rcases List.mem_map.mp hr with ⟨j, hj, rfl⟩
     have hj_lt : j < cells.length := List.mem_range.mp (List.mem_filter.mp hj).1
-    exact lpRemapRow10_length (by omega)
+    exact lpRemapRow10_length (by wr_omega)
   have hget : ∀ j < 10, chTab'.getD (10 * k' + j) 0 = (lpRemapRow10 otn chTab k).getD j 0 := by
     intro j hj
     show (recs.map (·.2.2)).flatten.getD (10 * k' + j) 0 = _
     rw [hrows, flatten_fixed10_getD h10 (by simpa using hk') hj]
     simp [k]
   rw [lpChordLookup10_remap chTab chTab' (otn.getD · 0) (k := k) (k' := k')
-    (fun j hj => by rw [hget j (by omega), lpRemapRow10_getD_lo (by omega) hj])
-    (fun j hj1 hj2 => by rw [hget j hj2, lpRemapRow10_getD_hi (by omega) hj1 hj2]),
+    (fun j hj => by rw [hget j (by wr_omega), lpRemapRow10_getD_lo (by wr_omega) hj])
+    (fun j hj1 hj2 => by rw [hget j hj2, lpRemapRow10_getD_hi (by wr_omega) hj1 hj2]),
     hch k hk_lt a ha b hb]
 
 end
@@ -290,10 +290,10 @@ public theorem lpRemapChordRow_meets {w : ℕ} {p : Program} {fn copyOff mapSlic
   sep_enter x with hk hpref hmRem hv hpCh hpOT hqCh hkw hkcw hw
   rcases x with ⟨chTab, k, otn, pref, kc, mRem⟩
   dsimp only [lpRemapChordRowCost] at *
-  set lo4 := (chTab.drop (10 * k)).take 4 with hlo4
-  set hi6 := ((chTab.drop (10 * k + 4)).take 6).map (otn.getD · 0) with hhi6
-  have hlo4L : lo4.length = 4 := by simp [lo4]; omega
-  have hhi6L : hi6.length = 6 := by simp [hi6]; omega
+  wr_set lo4 := (chTab.drop (10 * k)).take 4 with hlo4
+  wr_set hi6 := ((chTab.drop (10 * k + 4)).take 6).map (otn.getD · 0) with hhi6
+  have hlo4L : lo4.length = 4 := by simp [lo4]; wr_omega
+  have hhi6L : hi6.length = 6 := by simp [hi6]; wr_omega
   have hdstL : (pref ++ List.replicate mRem 0).length = 10 * kc + mRem := by simp [hpref]
   sep_step from (chTab, 10 * k, 4, pref ++ List.replicate mRem 0, 10 * kc)
   have hmid : (pref ++ List.replicate mRem 0).take (10 * kc) ++ lo4 ++
@@ -302,7 +302,7 @@ public theorem lpRemapChordRow_meets {w : ℕ} {p : Program} {fn copyOff mapSlic
     rw [glue_copy_after_of pref lo4 hpref.symm hlo4L.symm, hlo4L]
   rw [hmid]
   have hmidL : ((pref ++ lo4) ++ List.replicate (mRem - 4) 0).length = 10 * kc + mRem := by
-    simp [hpref, hlo4L]; omega
+    simp [hpref, hlo4L]; wr_omega
   sep_step from (⟨chTab, 10 * k + 4, 6, otn, (pref ++ lo4) ++ List.replicate (mRem - 4) 0,
     10 * kc + 4⟩ : MapSliceOffInput)
   have hfin : ((pref ++ lo4) ++ List.replicate (mRem - 4) 0).take (10 * kc + 4) ++ hi6 ++
@@ -468,10 +468,10 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
     hqFA hqFB hqNp hqPF hqPO hqVF hqVO hqEF hqEO hw
   rcases x with ⟨cells, faceAs, faceBs, side, otn, capP, capV, capE⟩
   dsimp only [lpFilterSphereArraysCost] at *
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   sep_step; sep_step; sep_step; sep_step
   have hoff0 : lcOffsPref [] = [] := List.eq_nil_of_length_eq_zero (lcOffsPref_length [])
   sep_apply (show Assn.free qFA nc = Assn.list qFA (List.replicate nc 0) from rfl)
@@ -524,12 +524,12 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
       Assn.list qEO (lcOffsPref (O.map Cell.edges) ++
         List.replicate (nc + 1 - (O.map Cell.edges).length) 0)]⟩)
     with ⟨fA0, fB0, sA0, sB0, fA'0, fB'0, np0, nv0, ne0⟩
-  · have hi : i < nc := by omega
-    set R := lpSphereRecsPref cells faceAs faceBs side otn [] i with hRdef
-    set O := R.map (·.1) with hOdef
-    set FB := R.map (·.2.1) with hFBdef
-    have hfa_lt : faceAs[i]'(by omega) < otn.length := hfaF _ (List.getElem_mem _)
-    have hfb_lt : faceBs[i]'(by omega) < otn.length := hfbF _ (List.getElem_mem _)
+  · have hi : i < nc := by wr_omega
+    wr_set R := lpSphereRecsPref cells faceAs faceBs side otn [] i with hRdef
+    wr_set O := R.map (·.1) with hOdef
+    wr_set FB := R.map (·.2.1) with hFBdef
+    have hfa_lt : faceAs[i]'(by wr_omega) < otn.length := hfaF _ (List.getElem_mem _)
+    have hfb_lt : faceBs[i]'(by wr_omega) < otn.length := hfbF _ (List.getElem_mem _)
     have hRL : R.length ≤ i := lpSphereRecsPref_length_le cells faceAs faceBs side otn [] i
     have hOL : O.length = R.length := by simp [O]
     have hFBL : FB.length = R.length := by simp [FB]
@@ -547,34 +547,34 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
       simpa [O, R, es, List.map_map, Function.comp_def] using h
     have hpS : ((ps.take (i + 1)).flatten).length =
         (ps.take i).flatten.length + cells[i].ports.length := by
-      rw [glueFlat_take_succ ps (by simp [ps]; omega), List.length_append]; simp [ps]
+      rw [glueFlat_take_succ ps (by simp [ps]; wr_omega), List.length_append]; simp [ps]
     have hvS : ((vs.take (i + 1)).flatten).length =
         (vs.take i).flatten.length + cells[i].verts.length := by
-      rw [glueFlat_take_succ vs (by simp [vs]; omega), List.length_append]; simp [vs]
+      rw [glueFlat_take_succ vs (by simp [vs]; wr_omega), List.length_append]; simp [vs]
     have heS : ((es.take (i + 1)).flatten).length =
         (es.take i).flatten.length + cells[i].edges.length := by
-      rw [glueFlat_take_succ es (by simp [es]; omega), List.length_append]; simp [es]
+      rw [glueFlat_take_succ es (by simp [es]; wr_omega), List.length_append]; simp [es]
     have hpL := glueFlat_take_length_le ps (i + 1)
     have hvL := glueFlat_take_length_le vs (i + 1)
     have heL := glueFlat_take_length_le es (i + 1)
-    have hgfa : faceAs.getD i 0 = faceAs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    have hgfb : faceBs.getD i 0 = faceBs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hgfa : faceAs.getD i 0 = faceAs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    have hgfb : faceBs.getD i 0 = faceBs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hgc : cells.getD i emptyCell = cells[i] := List.getD_eq_getElem _ _ hi
     have hpi : ps.getD i [] = cells[i].ports := by
-      rw [List.getD_eq_getElem _ _ (by simp [ps]; omega)]; simp [ps]
+      rw [List.getD_eq_getElem _ _ (by simp [ps]; wr_omega)]; simp [ps]
     have hvi : vs.getD i [] = cells[i].verts := by
-      rw [List.getD_eq_getElem _ _ (by simp [vs]; omega)]; simp [vs]
+      rw [List.getD_eq_getElem _ _ (by simp [vs]; wr_omega)]; simp [vs]
     have hei : es.getD i [] = cells[i].edges := by
-      rw [List.getD_eq_getElem _ _ (by simp [es]; omega)]; simp [es]
+      rw [List.getD_eq_getElem _ _ (by simp [es]; wr_omega)]; simp [es]
     sep_step; sep_step; sep_step; sep_step; sep_step
     · sep_step
       ·   have hsA1 : side.getD (faceAs.getD i 0) 0 = 1 := by
-            rw [hgfa, List.getD_eq_getElem _ _ (by omega)]; omega
+            rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
           have hsB1 : side.getD (faceBs.getD i 0) 0 = 1 := by
-            rw [hgfb, List.getD_eq_getElem _ _ (by omega)]; omega
-          set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
+            rw [hgfb, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+          wr_set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
             otn.getD (faceAs.getD i 0) 0⟩ with hc'
-          set fBval := otn.getD (faceBs.getD i 0) 0 with hfBval
+          wr_set fBval := otn.getD (faceBs.getD i 0) 0 with hfBval
           have hsome : lpSphereCellRec cells faceAs faceBs side otn [] i =
               some (c', fBval, lpRemapRow10 otn [] i) := by
             unfold lpSphereCellRec
@@ -604,14 +604,14 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
               Cell.edges).flatten.length =
               (O.map Cell.edges).flatten.length + (es.getD i []).length := by rw [hBe]; simp
           have hOpCap : (O.map Cell.ports).flatten.length + (ps.getD i []).length ≤ capP := by
-            rw [hpi]; omega
+            rw [hpi]; wr_omega
           have hOvCap : (O.map Cell.verts).flatten.length + (vs.getD i []).length ≤ capV := by
-            rw [hvi]; omega
+            rw [hvi]; wr_omega
           have hOeCap : (O.map Cell.edges).flatten.length + (es.getD i []).length ≤ capE := by
-            rw [hei]; omega
-          have hpk : (ps.getD i []).length ≤ capP - (O.map Cell.ports).flatten.length := by omega
-          have hvk : (vs.getD i []).length ≤ capV - (O.map Cell.verts).flatten.length := by omega
-          have hek : (es.getD i []).length ≤ capE - (O.map Cell.edges).flatten.length := by omega
+            rw [hei]; wr_omega
+          have hpk : (ps.getD i []).length ≤ capP - (O.map Cell.ports).flatten.length := by wr_omega
+          have hvk : (vs.getD i []).length ≤ capV - (O.map Cell.verts).flatten.length := by wr_omega
+          have hek : (es.getD i []).length ≤ capE - (O.map Cell.edges).flatten.length := by wr_omega
           have hpsL : ps.length = nc := by simp [ps, nc]
           have hvsL : vs.length = nc := by simp [vs, nc]
           have hesL : es.length = nc := by simp [es, nc]
@@ -622,10 +622,10 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
           have hfB'' : fB' = fBval := by
             rw [hfB', hfBval, hgfb, List.getD_eq_getElem _ _ hfb_lt]
           sep_step
-          rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by omega)
+          rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by wr_omega)
             (by simp)]
           sep_step
-          rw [glue_set_after (m := nc - O.length) (o := O.length) FB _ (by omega) (by omega)]
+          rw [glue_set_after (m := nc - O.length) (o := O.length) FB _ (by wr_omega) (by wr_omega)]
           sep_step from (⟨ps, List.replicate (capP - ps.flatten.length) 0, i, O.map Cell.ports,
             capP - (O.map Cell.ports).flatten.length, nc + 1 - (O.map Cell.ports).length⟩ :
             CsrItemInput)
@@ -633,7 +633,7 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
           have hnp' : np = c'.ports.length := by rw [hnp, hpi]
           sep_step
           rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map fun c => c.ports.length) _
-            (by omega) (by simp)]
+            (by wr_omega) (by simp)]
           sep_step
           sep_step from (⟨vs, List.replicate (capV - vs.flatten.length) 0, i, O.map Cell.verts,
             capV - (O.map Cell.verts).flatten.length, nc + 1 - (O.map Cell.verts).length⟩ :
@@ -660,7 +660,7 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
           sep_step
           sep_step
       · have hneB : side.getD (faceBs.getD i 0) 0 ≠ 1 := by
-          rw [hgfb, List.getD_eq_getElem _ _ (by omega), ← hsB]; omega
+          rw [hgfb, List.getD_eq_getElem _ _ (by wr_omega), ← hsB]; wr_omega
         have hnone : lpSphereCellRec cells faceAs faceBs side otn [] i = none := by
           unfold lpSphereCellRec
           rw [ite_eq_right (by intro h; exact hneB (of_decide_eq_true h).2)]
@@ -669,7 +669,7 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
         rw [hstay]
         sep_run
     · have hneA : side.getD (faceAs.getD i 0) 0 ≠ 1 := by
-        rw [hgfa, List.getD_eq_getElem _ _ (by omega), ← hsA]; omega
+        rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega), ← hsA]; wr_omega
       have hnone : lpSphereCellRec cells faceAs faceBs side otn [] i = none := by
         unfold lpSphereCellRec
         rw [ite_eq_right (by intro h; exact hneA (of_decide_eq_true h).1)]
@@ -677,31 +677,31 @@ public theorem lpFilterSphereArrays_meets {w : ℕ} {p : Program} {fn copyCsr : 
         rw [lpSphereRecsPref_succ, hnone, Option.toList_none, List.append_nil]
       rw [hstay]
       sep_run
-  · set R := lpSphereRecsPref cells faceAs faceBs side otn [] nc with hRdef
-    set O := R.map (·.1) with hOdef
+  · wr_set R := lpSphereRecsPref cells faceAs faceBs side otn [] nc with hRdef
+    wr_set O := R.map (·.1) with hOdef
     have hRL : R.length ≤ nc := lpSphereRecsPref_length_le cells faceAs faceBs side otn [] nc
     have hOL : O.length = R.length := by simp [O]
     have e1 : nc + 1 - (O.map Cell.ports).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e2 : nc + 1 - (O.map Cell.verts).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e3 : nc + 1 - (O.map Cell.edges).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have hl1 := lcOffsPref_length (O.map Cell.ports)
     have hl2 := lcOffsPref_length (O.map Cell.verts)
     have hl3 := lcOffsPref_length (O.map Cell.edges)
     simp only [List.length_map] at hl1 hl2 hl3
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.ports).length) (o := O.length)
-      (lcOffsPref (O.map Cell.ports)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.ports)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e1]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.verts).length) (o := O.length)
-      (lcOffsPref (O.map Cell.verts)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.verts)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e2]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.edges).length) (o := O.length)
-      (lcOffsPref (O.map Cell.edges)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.edges)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e3]
     have ht1 := glueFlat_take_length_le ps nc
     have ht2 := glueFlat_take_length_le vs nc

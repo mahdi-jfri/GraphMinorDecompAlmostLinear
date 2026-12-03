@@ -142,7 +142,7 @@ private lemma ag_incAssn_le_block {o b e : ℕ} {G : Graph} (hG : G.IsValid)
         Assn.list e (targets G.n (Wram.incEidList G))
       ≤ Assn.block o (G.n + 1) * Assn.block b (G.m + G.m) * Assn.block e (G.m + G.m) := by gcongr
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [ag_block_mul_block hb, ag_block_mul_block (by omega)]
+        rw [ag_block_mul_block hb, ag_block_mul_block (by wr_omega)]
 
 private lemma ag_free_split_rest (n numY p4 q p2 base : ℕ) :
     let a1 := base + n
@@ -178,7 +178,7 @@ private lemma ag_free_split_rest (n numY p4 q p2 base : ℕ) :
   dsimp only
   have hsum : 9 * n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20) =
       n + (n + (n + (n + (n + (n + (n + (n + (n + (numY + (numY + (numY + (p4 + (p4 + (q + (q + (q + (p2 + (p2 + 20)))))))))))))))))) := by
-    omega
+    wr_omega
   rw [hsum]
   repeat rw [Assn.free_add]
   simp only [Assn.free, Nat.add_assoc]
@@ -214,10 +214,10 @@ private lemma ag_repack_le_block (q numY p4 p2 wsVal : ℕ) {G : Graph} (hG : G.
     Assn.free (base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 + p2) 20 ≤
       Assn.block scratch wsVal := by
   dsimp only
-  set n := G.n; set m := G.m
-  set incSz := n + 1 + (m + m) + (m + m)
+  wr_set n := G.n; wr_set m := G.m
+  wr_set incSz := n + 1 + (m + m) + (m + m)
   have hinc := ag_incAssn_le_block hG (o := scratch) (b := scratch + n + 1)
-    (e := scratch + n + 1 + (m + m)) (by omega) (by omega)
+    (e := scratch + n + 1 + (m + m)) (by wr_omega) (by wr_omega)
   have h0 := Assn.list_le_block (a := base) hl0
   have h1 := Assn.list_le_block (a := base + n) hl1
   have h2 := Assn.list_le_block (a := base + n + n) hl2
@@ -258,7 +258,7 @@ private lemma ag_repack_le_block (q numY p4 p2 wsVal : ℕ) {G : Graph} (hG : G.
     _ = Assn.block scratch wsVal := by
           have hsum : wsVal =
               incSz + (n + (n + (n + (n + (n + (n + (n + (n + (n + (numY + (numY + (numY + (p4 + (p4 + (q + (q + (q + (p2 + (p2 + 20))))))))))))))))))) := by
-            rw [hws]; dsimp only [incSz]; omega
+            rw [hws]; dsimp only [incSz]; wr_omega
           rw [hsum]
           repeat rw [Assn.block_add]
           rw [hbase]
@@ -324,29 +324,29 @@ private lemma ag_total_budget_le (h p n m : ℕ) (hge : apexGridOrder h p * apex
     4 * agNumY h p + 2 * apexGridOrder h p * apexGridOrder h p + 20 ≤ apexGridTimeConst h p * (n + m + 1) ∧
     (apexGrid (apexGridOrder h p)).m + agNumY h p + apexGridOrder h p * apexGridOrder h p + p ^ 4 + 20 ≤
       apexGridTimeConst h p * (n + m + 1) := by
-  set q := apexGridOrder h p
-  set numY := agNumY h p
-  set S := n + m + 1
-  have hS_ge2 : 2 ≤ S := by omega
+  wr_set q := apexGridOrder h p
+  wr_set numY := agNumY h p
+  wr_set S := n + m + 1
+  have hS_ge2 : 2 ≤ S := by wr_omega
   have hside_le : agSide h p ≤ numY := by
     unfold numY agNumY; exact Nat.le_mul_of_pos_right _ (agSide_pos h p)
   have hp_le_q : p ≤ q := by
-    have : agMargin h p ≤ q := by dsimp only [q]; rw [apexGridOrder_eq]; omega
+    have : agMargin h p ≤ q := by dsimp only [q]; rw [apexGridOrder_eq]; wr_omega
     exact le_trans (le_max_left p _) this
   have hp2_le_q2 : p * p ≤ q * q := Nat.mul_le_mul hp_le_q hp_le_q
   have hq_le_q2 : q ≤ q * q := Nat.le_mul_of_pos_right _ (apexGridOrder_pos h p)
   have hq2_S : 2 * (q * q) ≤ (q * q) * S := by
-    have := Nat.mul_le_mul_left (q * q) hS_ge2; linarith
+    have := Nat.mul_le_mul_left (q * q) hS_ge2; wr_linarith
   have hnumY_S : 2 * numY ≤ numY * S := by
-    have := Nat.mul_le_mul_left numY hS_ge2; linarith
+    have := Nat.mul_le_mul_left numY hS_ge2; wr_linarith
   have hp4_S : 2 * (p ^ 4) ≤ (p ^ 4) * S := by
-    have := Nat.mul_le_mul_left (p ^ 4) hS_ge2; linarith
-  have hq2_n : q * q ≤ n := by omega
+    have := Nat.mul_le_mul_left (p ^ 4) hS_ge2; wr_linarith
+  have hq2_n : q * q ≤ n := by wr_omega
   have hapex_m : (apexGrid q).m ≤ 3 * (q * q) := by
     have hm : (apexGrid q).m = (grid q q).m + q * q := by simp [apexGrid, Graph.m]
     rw [hm, grid_m_eq]
     have : q * (q - 1) ≤ q * q := Nat.mul_le_mul_left q (Nat.sub_le q 1)
-    omega
+    wr_omega
   have h2q2 : 2 * q * q = 2 * (q * q) := by ring
   have h3p2 : 3 * p * p = 3 * (p * p) := by ring
   unfold agComputeParamsCost agEntryMainCost Wram.incBuildCost agMarkApexCost agApexBfsCost
@@ -359,11 +359,11 @@ private lemma ag_total_budget_le (h p n m : ℕ) (hge : apexGridOrder h p * apex
   rw [hexp]
   have hlin : 2000 * S = 2000 * n + 2000 * m + 2000 := by dsimp only [S]; ring
   rw [hlin]
-  exact ⟨by omega, by omega, by omega, by omega⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma ag_hasMinor_complete_le_one {h : ℕ} {G : Graph} (hh : h ≤ 1) (hn : 0 < G.n) :
     (completeGraph h).HasMinor G := by
-  have h_le1 : h = 0 ∨ h = 1 := by omega
+  have h_le1 : h = 0 ∨ h = 1 := by wr_omega
   rcases h_le1 with rfl | rfl
   · refine ⟨⟨[], []⟩, rfl, rfl, ?_, ?_, ?_, ?_⟩
     · intro x hx; simp [completeGraph] at hx
@@ -372,10 +372,10 @@ private lemma ag_hasMinor_complete_le_one {h : ℕ} {G : Graph} (hh : h ≤ 1) (
     · intro j; exact absurd j.2 (by simp [completeGraph, Graph.m])
   · refine ⟨⟨[[0]], []⟩, rfl, rfl, ?_, ?_, ?_, ?_⟩
     · intro x hx v hv
-      have hx0 : x = 0 := by simp [completeGraph] at hx; omega
+      have hx0 : x = 0 := by simp [completeGraph] at hx; wr_omega
       subst hx0; simp [MinorModel.branchSet] at hv; subst hv; exact hn
     · intro x hx
-      have hx0 : x = 0 := by simp [completeGraph] at hx; omega
+      have hx0 : x = 0 := by simp [completeGraph] at hx; wr_omega
       subst hx0
       have hset : ({v | v ∈ ([[0]] : List (List ℕ)).getD 0 []} : Set ℕ) = {0} := by ext v; simp
       change G.IsConnectedSet {v | v ∈ ([[0]] : List (List ℕ)).getD 0 []}
@@ -384,7 +384,7 @@ private lemma ag_hasMinor_complete_le_one {h : ℕ} {G : Graph} (hh : h ≤ 1) (
                 simp at ha hb; subst ha; subst hb; exact SimpleGraph.Reachable.refl _,
               nonempty := ⟨⟨0, rfl⟩⟩ }
     · intro x hx y hy hne
-      simp [completeGraph] at hx hy; omega
+      simp [completeGraph] at hx hy; wr_omega
     · intro j; exact absurd j.2 (by simp [completeGraph, Graph.m])
 
 private lemma ag_isTopApexGrid_zero {G : Graph} {u : ℕ} (hu : u < G.n) :
@@ -394,8 +394,8 @@ private lemma ag_isTopApexGrid_zero {G : Graph} {u : ℕ} (hu : u < G.n) :
   · intro x hx; simp [grid] at hx
   · intro x hx; simp [grid] at hx
   · intro j; exact absurd j.2 (by simp [grid, Graph.m])
-  · intro x hx; omega
-  · intro x hx; omega
+  · intro x hx; wr_omega
+  · intro x hx; wr_omega
 
 private def agAttachSpecVars (w h p q mgn side spc numY gm : ℕ) :
     Spec (Graph × MinorModel × List ℕ) where
@@ -495,12 +495,12 @@ private lemma ag_ptr_bounds {w base n numY p4 q p2 : ℕ}
     base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q < 2 ^ w ∧
     base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q < 2 ^ w ∧
     base + n + n + n + n + n + n + n + n + n + numY + numY + numY + p4 + p4 + q + q + q + p2 < 2 ^ w :=
-  ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-   by omega, by omega, by omega, by omega, by omega, by omega,
-   by omega, by omega, by omega, by omega, by omega, by omega⟩
+  ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma ag_outCap_ge1 (p n : ℕ) : 1 ≤ apexGridOutCap p n := by
-  unfold apexGridOutCap; omega
+  unfold apexGridOutCap; wr_omega
 
 private lemma ag_kh_from_lowDeg {h p q numY d : ℕ} {G : Graph} {M : MinorModel}
     {T₀ : RootedTree} {arr lDeg cHas : List ℕ} {attachFn : ℕ → ℕ}
@@ -622,10 +622,10 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
         agPruneAndFindCost x.1.n + agCollectStarCost numY x.1.n +
         agSelectRowsCost p q + agEmitTopApexCost x.1.n p q + 250) := by
   sep_enter ⟨G, M⟩ with hG hM hMnd hscrFit houtFit hgFit hbrOffFit hbrVFit hclFit hqFit hw1
-  set p4 := p ^ 4
-  set p2 := p * p
-  set c2 := q - 1 - mgn
-  set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set p4 := p ^ 4
+  wr_set p2 := p * p
+  wr_set c2 := q - 1 - mgn
+  wr_set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
   have hn_ge_q2 : q * q + 1 ≤ G.n := ag_n_ge_q2_plus_one hM
   have htarg_le : (targets (q * q + 1) fun y => M.branch.getD y []).length ≤ G.n :=
     ag_targets_le_n hM hMnd
@@ -637,7 +637,7 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       Assn.free scratch incSz * Assn.free (scratch + incSz) (9 * G.n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20)) := by
     have hsum : ws G.n G.m =
         incSz + (9 * G.n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20)) := by
-      rw [hws_def G.n G.m]; dsimp only [incSz, p4, p2]; omega
+      rw [hws_def G.n G.m]; dsimp only [incSz, p4, p2]; wr_omega
     rw [hsum, Assn.free_add]; rfl
   have hMM_unfold : minorModelAssn brOff brVerts clEdges (q * q + 1) M =
       Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
@@ -663,20 +663,20 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
   sep_apply htank0
   clear htank0
   have hbase_eq : scratch + incSz = scratch + G.n + 1 + (G.m + G.m) + (G.m + G.m) := by
-    dsimp only [incSz]; omega
+    dsimp only [incSz]; wr_omega
   rw [hbase_eq]
   clear hbase_eq
-  set base := scratch + G.n + 1 + (G.m + G.m) + (G.m + G.m) with hbase_def
+  wr_set base := scratch + G.n + 1 + (G.m + G.m) + (G.m + G.m) with hbase_def
   have hbase_fit : base + (9 * G.n + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20)) < 2 ^ w := by
-    dsimp only [base]; omega
+    dsimp only [base]; wr_omega
   clear hscrFit'
   clear_value base
   obtain ⟨hp_1, hp_2, hp_3, hp_4, hp_5, hp_6, hp_7, hp_8, hp_9, hp_10, hp_11, hp_12,
     hp_13, hp_14, hp_15, hp_16, hp_17, hp_18⟩ := ag_ptr_bounds hbase_fit
-  have hprune_w : numY + G.n + d + 2 < 2 ^ w := by omega
-  have hstar_w : numY + G.n + p4 + 2 < 2 ^ w := by omega
-  have hsel_w : p ^ 4 + q + numY + 2 < 2 ^ w := by omega
-  have hemit_w : q * q + numY + p ^ 4 + G.n + 10 < 2 ^ w := by omega
+  have hprune_w : numY + G.n + d + 2 < 2 ^ w := by wr_omega
+  have hstar_w : numY + G.n + p4 + 2 < 2 ^ w := by wr_omega
+  have hsel_w : p ^ 4 + q + numY + 2 < 2 ^ w := by wr_omega
+  have hemit_w : q * q + numY + p ^ 4 + G.n + 10 < 2 ^ w := by wr_omega
   clear hbase_fit
   sep_step; try subst bfsOrd
   sep_step; try subst par
@@ -704,7 +704,7 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
   have hap_nd : (M.branch.getD (q * q) []).Nodup := hMnd (q * q) (Nat.lt_succ_self _)
   sep_step from (G, q * q, M) with hinLen hinIff hin01 hr0_mem hr0_lt hr0_def
   -- Step 2: `agApexBfs`
-  set B_ap : Finset ℕ := (M.branch.getD (q * q) []).toFinset with hB_ap_def
+  wr_set B_ap : Finset ℕ := (M.branch.getD (q * q) []).toFinset with hB_ap_def
   have hB_sub : B_ap ⊆ Finset.range G.n := fun v hv =>
     Finset.mem_range.mpr (hap_lt v (List.mem_toFinset.mp hv))
   have hB_conn : G.IsConnectedSet (B_ap : Set ℕ) := by
@@ -716,14 +716,14 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
   clear_value B_ap
   sep_step from (G, B_ap, r0, arr, scratch + G.n + 1 + (G.m + G.m))
     with hQnd hQset hQ0 hparL hdepL hvisL hparR hdepR hparSpec hs_card hs_pos hmono
-  set T₀ : RootedTree := {
+  wr_set T₀ : RootedTree := {
     nodes := B_ap
     root := r0
     par := fun v => par.getD v 0
     depth := fun v => depth.getD v 0
     root_mem := hr0_B
     par_mem := fun v hv hne => (hparSpec v hv hne).1
-    depth_par := fun v hv hne => by have := (hparSpec v hv hne).2.2; omega
+    depth_par := fun v hv hne => by have := (hparSpec v hv hne).2.2; wr_omega
   } with hT₀_def
   have hT₀_nodes : T₀.nodes = B_ap := rfl
   have hT₀_root : r0 = T₀.root := rfl
@@ -743,7 +743,7 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
   have hrArrL : rArr.length = numY := hrArrL_raw.trans (hdefs ()).2.2.1.symm
   have hcArrL : cArr.length = numY := hcArrL_raw.trans (hdefs ()).2.2.1.symm
   clear hattL_raw hrArrL_raw hcArrL_raw
-  set attachFn : ℕ → ℕ := agAttachVert h p G M arr with hattachFn_def
+  wr_set attachFn : ℕ → ℕ := agAttachVert h p G M arr with hattachFn_def
   have hattMem_T : ∀ idx < numY, attachFn idx ∈ T₀.nodes := fun idx hidx => by
     obtain ⟨hq_def, _, hnumY_def, _⟩ := hdefs ()
     rw [hT₀_nodes, hB_ap_def, List.mem_toFinset]
@@ -800,14 +800,14 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       (Assn.le_iSup_of scratch (Assn.le_iSup_of outAddr (Assn.le_iSup_of [0] ?_))))))
     simp only [mul_assoc]
     refine Assn.le_pure_mul ⟨rfl, rfl, by simp [apexGridOutCap], Or.inl ⟨rfl, hKh⟩⟩ ?_
-    set kept := Assn.list gAddr G.encode *
+    wr_set kept := Assn.list gAddr G.encode *
         (Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
          Assn.list brVerts (targets (q * q + 1) fun y => M.branch.getD y []) *
          Assn.list clEdges M.edge) *
         Assn.list outAddr [0] * Assn.block (outAddr + 1) (apexGridOutCap p G.n - 1)
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_)
         (le_trans ?_ (Assn.mul_le_mul_of_le (le_refl kept) hrepack))) ?_
-    · dsimp only [incSz]; push_cast; omega
+    · dsimp only [incSz]; push_cast; wr_omega
     · simp only [kept, List.prod_cons, List.prod_nil, mul_one]; sep_entail
     · dsimp only [kept]; rw [hMM_unfold.symm]; simp only [List.length_cons, List.length_nil, Nat.zero_add]; sep_entail
   · obtain ⟨hu_lt, hu_mem, hdeg_u⟩ : u < G.n ∧ u ∈ T₀.nodes ∧ d ≤ lDeg.getD u 0 + cHas.getD u 0 := by
@@ -870,9 +870,9 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       ag_topApex_from_phase1_vars (h := h) (p := p) (q := q) (mgn := mgn) (numY := numY)
         hh2 hp1 hq_def hmgn_def hnumY_def hattachFn_def hG hM hMnd
         hinLen hinIff (hT₀_nodes.trans hB_ap_def) hT₀_adj hu_mem hattEq hstarVal hvalidR hselOk hselInj
-    set Mgrid := explicitGridModel q p mgn c2 tr selRows
-    set star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx
-    set M' := explicitTopApexModel p M Mgrid star
+    wr_set Mgrid := explicitGridModel q p mgn c2 tr selRows
+    wr_set star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx
+    wr_set M' := explicitTopApexModel p M Mgrid star
     have hmEdgeL : M.edge.length = (apexGrid q).m := hM.2.1
     have hout_len_le : (1 :: u :: M'.encode).length ≤ apexGridOutCap p G.n := by
       have h1 := explicitTopApexModel_encode_le (p := p) (G := G) (M := M) (Mgrid := Mgrid) (star := star)
@@ -883,12 +883,12 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
     have houtW : (List.replicate (apexGridOutCap p G.n) 0).length < 2 ^ w := by
       rw [List.length_replicate]; exact Nat.lt_of_le_of_lt (Nat.le_add_left _ outAddr) houtFit
     have hctx_m : (apexGrid ctx.q).m + ctx.q * ctx.q + 10 < 2 ^ w := by
-      dsimp only [ctx]; linarith only [hqFit]
+      dsimp only [ctx]; wr_linarith only [hqFit]
     have hout_sp : Assn.free outAddr (apexGridOutCap p G.n) =
         Assn.list outAddr (List.replicate (apexGridOutCap p G.n) 0) := rfl
     sep_apply hout_sp
     sep_step from (ctx, u, List.replicate (apexGridOutCap p G.n) 0)
-    set out := 1 :: u :: M'.encode
+    wr_set out := 1 :: u :: M'.encode
     have hout_split : Assn.list outAddr (out ++ (List.replicate (apexGridOutCap p G.n) 0).drop out.length) ≤
         Assn.list outAddr out * Assn.block (outAddr + out.length) (apexGridOutCap p G.n - out.length) := by
       rw [Assn.list_append]
@@ -907,14 +907,14 @@ private theorem agEntryMain_meets_vars {w h p q mgn side spc numY gm d attCost :
       (Assn.le_iSup_of scratch (Assn.le_iSup_of outAddr (Assn.le_iSup_of out ?_))))))
     simp only [mul_assoc]
     refine Assn.le_pure_mul ⟨rfl, by assumption, hout_len_le, Or.inr ⟨u, M', hTop, rfl⟩⟩ ?_
-    set kept := Assn.list gAddr G.encode *
+    wr_set kept := Assn.list gAddr G.encode *
         (Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
          Assn.list brVerts (targets (q * q + 1) fun y => M.branch.getD y []) *
          Assn.list clEdges M.edge) *
         Assn.list outAddr out * Assn.block (outAddr + out.length) (apexGridOutCap p G.n - out.length)
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_)
         (le_trans ?_ (Assn.mul_le_mul_of_le (le_refl kept) hrepack))) ?_
-    · dsimp only [incSz, ctx]; push_cast; omega
+    · dsimp only [incSz, ctx]; push_cast; wr_omega
     · simp only [kept, List.prod_cons, List.prod_nil, mul_one]; sep_entail
     · dsimp only [kept]; rw [hMM_unfold.symm]; sep_entail
 
@@ -936,7 +936,7 @@ theorem agEntryMain_meets {w h p : ℕ} {prog : Program}
         (agSpacing h) (agNumY h p) (grid (apexGridOrder h p) (apexGridOrder h p)).m
         (agDeg p) (apexGridWorkSpace h p)).withCost fun x _ => agEntryMainCost h p x.1.n x.1.m) := by
   have hp_le_mgn : p ≤ agMargin h p := le_max_left p _
-  have h2mgn_lt_q : 2 * agMargin h p < apexGridOrder h p := by rw [apexGridOrder_eq]; omega
+  have h2mgn_lt_q : 2 * agMargin h p < apexGridOrder h p := by rw [apexGridOrder_eq]; wr_omega
   have hd_le_numY : agDeg p ≤ agNumY h p := by
     have hsq := agSide_sq_ge h p
     have hk : 1 ≤ ktw18MatchingBound (max 2 h) := by
@@ -949,7 +949,7 @@ theorem agEntryMain_meets {w h p : ℕ} {prog : Program}
   have hspc_le : agSpacing h ≤ apexGridOrder h p := by
     rw [apexGridOrder_eq]
     have h1 : agSpacing h ≤ agSide h p * agSpacing h := Nat.le_mul_of_pos_left _ (agSide_pos h p)
-    omega
+    wr_omega
   have hgm_le : (grid (apexGridOrder h p) (apexGridOrder h p)).m ≤ (apexGrid (apexGridOrder h p)).m := by
     simp [apexGrid, Graph.m]
   have hatt_v := agAttach_meets_vars hatt rfl rfl rfl rfl rfl rfl rfl
@@ -965,7 +965,7 @@ private lemma free_split_agEntry (hp outCap ws bud r : ℕ) (hfit : 12 + outCap 
       Assn.free (hp + 12) outCap * Assn.free (hp + 12 + outCap) ws *
       Assn.free (hp + 12 + outCap + ws) r *
       Assn.free (hp + 12 + outCap + ws + r) (bud - (12 + outCap + ws)) := by
-  have hsum : bud + r = 1 + (1 + (10 + (outCap + (ws + (r + (bud - (12 + outCap + ws))))))) := by omega
+  have hsum : bud + r = 1 + (1 + (10 + (outCap + (ws + (r + (bud - (12 + outCap + ws))))))) := by wr_omega
   have h1 : ∀ a, Assn.list a (List.replicate 1 0) = (a ↦ 0) := fun a => by simp [Assn.list]
   rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add,
     h1, h1]
@@ -973,16 +973,16 @@ private lemma free_split_agEntry (hp outCap ws bud r : ℕ) (hfit : 12 + outCap 
     (Assn.free (hp + 1 + 1 + 10) outCap * (Assn.free (hp + 1 + 1 + 10 + outCap) ws *
       (Assn.free (hp + 1 + 1 + 10 + outCap + ws) r *
         Assn.free (hp + 1 + 1 + 10 + outCap + ws + r) (bud - (12 + outCap + ws))))))) = _
-  rw [show hp + 1 + 1 = hp + 2 by omega, show hp + 2 + 10 = hp + 12 by omega]
+  rw [show hp + 1 + 1 = hp + 2 by wr_omega, show hp + 2 + 10 = hp + 12 by wr_omega]
   ac_rfl
 
 private lemma graph_encode_len_eq (G : Graph) : G.encode.length = 2 + (G.m + G.m) := by
   have hgo : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = ps.length + ps.length := by
     intro ps; induction ps with
     | nil => simp
-    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; omega
+    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; wr_omega
   simp only [Graph.encode, encPairs, Graph.m, List.length_cons, hgo]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
@@ -997,22 +997,22 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
   sep_enter inp with hG hM hMnd hgFit hbrOffFit hbrVFit hclFit hhpFit
   rcases inp with ⟨h, p, G, M, r⟩
   dsimp only at hG hM hMnd hgFit hbrOffFit hbrVFit hclFit hhpFit ⊢
-  set q := apexGridOrder h p
-  set mgn := agMargin h p
-  set side := agSide h p
-  set spc := agSpacing h
-  set numY := agNumY h p
-  set gm := (grid q q).m
-  set d := agDeg p
-  set p4 := p ^ 4
-  set p2 := p * p
-  set c2 := q - 1 - mgn
-  set outCap := apexGridOutCap p G.n
-  set wsFun : ℕ → ℕ → ℕ := apexGridWorkSpace h p
-  set ws := wsFun G.n G.m
-  set bud := apexGridTimeConst h p * (G.size + 1)
-  set compC := agComputeParamsCost h p
-  set mainCFun : ℕ → ℕ → ℕ := agEntryMainCost h p
+  wr_set q := apexGridOrder h p
+  wr_set mgn := agMargin h p
+  wr_set side := agSide h p
+  wr_set spc := agSpacing h
+  wr_set numY := agNumY h p
+  wr_set gm := (grid q q).m
+  wr_set d := agDeg p
+  wr_set p4 := p ^ 4
+  wr_set p2 := p * p
+  wr_set c2 := q - 1 - mgn
+  wr_set outCap := apexGridOutCap p G.n
+  wr_set wsFun : ℕ → ℕ → ℕ := apexGridWorkSpace h p
+  wr_set ws := wsFun G.n G.m
+  wr_set bud := apexGridTimeConst h p * (G.size + 1)
+  wr_set compC := agComputeParamsCost h p
+  wr_set mainCFun : ℕ → ℕ → ℕ := agEntryMainCost h p
   have hn_ge_q2 : q * q + 1 ≤ G.n := ag_n_ge_q2_plus_one hM
   have hbud_ge := ag_total_budget_le h p G.n G.m hn_ge_q2
   have hsz_eq : G.size + 1 = G.n + G.m + 1 := rfl
@@ -1024,41 +1024,41 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
     have : 4 * numY + 2 * q * q + 20 ≤ bud := by
       dsimp only [bud, numY, q]; rw [hsz_eq]; exact hbud_ge.2.2.1
     change 4 * numY + 2 * q * q + 20 < 2 ^ w
-    omega
+    wr_omega
   have hqFit : (apexGrid q).m + numY + q * q + p4 + 20 < 2 ^ w := by
     have : (apexGrid q).m + numY + q * q + p4 + 20 ≤ bud := by
       dsimp only [bud, numY, q, p4]; rw [hsz_eq]; exact hbud_ge.2.2.2
-    omega
+    wr_omega
   have hgFit2 : gAddr + 2 + (G.m + G.m) < 2 ^ w := by
-    rw [graph_encode_len_eq] at hgFit; omega
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+    rw [graph_encode_len_eq] at hgFit; wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have houtCap_eq : G.n + 3 * p2 + 10 = outCap := by
     unfold outCap apexGridOutCap; dsimp only [p2]; ring
   have hws_eq : (10 * G.n + 4 * G.m + 1) + (3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20) = ws := rfl
   have hwsFun_eq : wsFun G.n G.m = ws := rfl
-  have hhp12_w : hp_1 + 12 < 2 ^ w := by omega
-  have hscr_w : hp_1 + 12 + outCap < 2 ^ w := by omega
-  have hv_w : hp_1 + 12 + outCap + ws < 2 ^ w := by omega
+  have hhp12_w : hp_1 + 12 < 2 ^ w := by wr_omega
+  have hscr_w : hp_1 + 12 + outCap < 2 ^ w := by wr_omega
+  have hv_w : hp_1 + 12 + outCap + ws < 2 ^ w := by wr_omega
   have h10n_w : 10 * G.n + 4 * G.m + 1 < 2 ^ w := by
     have : 10 * G.n + 4 * G.m + 1 ≤ ws := by
-      dsimp only [ws, wsFun, apexGridWorkSpace]; omega
-    omega
+      dsimp only [ws, wsFun, apexGridWorkSpace]; wr_omega
+    wr_omega
   have hrest_w : 3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20 < 2 ^ w := by
     have : 3 * numY + 2 * p4 + 3 * q + 2 * p2 + 20 ≤ ws := by
-      dsimp only [ws, wsFun, apexGridWorkSpace]; omega
-    omega
+      dsimp only [ws, wsFun, apexGridWorkSpace]; wr_omega
+    wr_omega
   have h3p2_w : 3 * p2 < 2 ^ w := by
     have h3 : 3 * p2 = 3 * p * p := by dsimp only [p2]; ring
-    have : 3 * p2 ≤ outCap := by unfold outCap apexGridOutCap; omega
-    omega
+    have : 3 * p2 ≤ outCap := by unfold outCap apexGridOutCap; wr_omega
+    wr_omega
   have hout_ge1 : 1 ≤ outCap := ag_outCap_ge1 p G.n
-  have hcap4 : 4 ≤ outCap := by unfold outCap apexGridOutCap; omega
+  have hcap4 : 4 ≤ outCap := by unfold outCap apexGridOutCap; wr_omega
   have houtCap_def : apexGridOutCap p G.n = outCap := rfl
   have hq_def : apexGridOrder h p = q := rfl
   have hbud_def : apexGridTimeConst h p * (G.size + 1) = bud := rfl
   have hv_le_bud : hp_1 + 12 + outCap + ws ≤ hp_1 + apexGridTimeConst h p * (G.size + 1) := by
-    rw [hbud_def]; omega
+    rw [hbud_def]; wr_omega
   have hplist : agParamList h p = [q, mgn, side, spc, numY, gm, d, p4, p2, c2] := rfl
   have hcompC_eq : agComputeParamsCost h p = compC := rfl
   have hmain_v : 2 ≤ h → 1 ≤ p →
@@ -1095,8 +1095,8 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
   sep_apply (Assn.list_le_block (a := hp_1 + 2) (n := 10) hlen10)
   sep_step -- if h < 2
   · -- Branch 1: `h ≤ 1`
-    have hh1 : h ≤ 1 := by omega
-    have hn_pos : 0 < G.n := by omega
+    have hh1 : h ≤ 1 := by wr_omega
+    have hn_pos : 0 < G.n := by wr_omega
     have hout_sp : Assn.free (hp_1 + 12) outCap =
         Assn.list (hp_1 + 12) (List.replicate outCap 0) := rfl
     sep_apply hout_sp
@@ -1104,7 +1104,7 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
     sep_step -- outLen := 1
     have hset0 : (List.replicate outCap 0).set 0 0 = [0] ++ List.replicate (outCap - 1) 0 := by
       cases hc : outCap with
-      | zero => omega
+      | zero => wr_omega
       | succ k => simp [List.replicate_succ]
     sep_apply (congrArg (Assn.list (hp_1 + 12)) hset0)
     have hsp1 : Assn.list (hp_1 + 12) ([0] ++ List.replicate (outCap - 1) 0) =
@@ -1113,65 +1113,65 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
     sep_apply hsp1
     sep_apply (Assn.list_le_block (a := hp_1 + 12 + 1) (n := outCap - 1) List.length_replicate)
     sep_apply (Assn.free_le_block (hp_1 + 12 + outCap) ws)
-    sep_apply (ag_block_mul_block (a := hp_1 + 12 + 1) (n := outCap - 1) (m := ws) (a' := hp_1 + 12 + outCap) (by omega))
+    sep_apply (ag_block_mul_block (a := hp_1 + 12 + 1) (n := outCap - 1) (m := ws) (a' := hp_1 + 12 + outCap) (by wr_omega))
     sep_step -- mem[hp] := outPtr
     sep_step -- mem[hp + 1] := outLen
     sep_step -- finish seq before ret
     have hvalid_out : IsApexGridOutput h p G [0] := Or.inl ⟨rfl, ag_hasMinor_complete_le_one hh1 hn_pos⟩
     sep_apply (congrArg (fun x => minorModelAssn brOff brVerts clEdges (x * x + 1) M) hq_def.symm)
-    sep_apply (congrArg (Assn.block (hp_1 + 2)) (show 10 = hp_1 + 12 - (hp_1 + 2) by omega))
-    sep_apply (congrArg (Assn.block (hp_1 + 12 + 1)) (show outCap - 1 + ws = hp_1 + 12 + outCap + ws - (hp_1 + 12 + 1) by omega))
+    sep_apply (congrArg (Assn.block (hp_1 + 2)) (show 10 = hp_1 + 12 - (hp_1 + 2) by wr_omega))
+    sep_apply (congrArg (Assn.block (hp_1 + 12 + 1)) (show outCap - 1 + ws = hp_1 + 12 + outCap + ws - (hp_1 + 12 + 1) by wr_omega))
     refine SE.ret (EvalsTo.reg 24) (by rfl : (((Expr.reg 24).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     unfold apexGridSpec; dsimp only [Outcome.value, argRegs]
     simp only [List.getD_cons_succ, List.getD_cons_zero, Assn.iSup_mul]
     refine Assn.le_iSup_of gAddr (Assn.le_iSup_of brOff (Assn.le_iSup_of brVerts (Assn.le_iSup_of clEdges
       (Assn.le_iSup_of hp_1 (Assn.le_iSup_of (hp_1 + 12) (Assn.le_iSup_of [0] ?_))))))
     simp only [mul_assoc]
-    refine Assn.le_pure_mul ⟨trivial, by omega, by simp only [List.length_cons, List.length_nil]; omega, hv_le_bud, hvalid_out⟩ ?_
-    set mm := minorModelAssn brOff brVerts clEdges (apexGridOrder h p * apexGridOrder h p + 1) M
-    set gA := Assn.list gAddr G.encode
+    refine Assn.le_pure_mul ⟨trivial, by wr_omega, by simp only [List.length_cons, List.length_nil]; wr_omega, hv_le_bud, hvalid_out⟩ ?_
+    wr_set mm := minorModelAssn brOff brVerts clEdges (apexGridOrder h p * apexGridOrder h p + 1) M
+    wr_set gA := Assn.list gAddr G.encode
     clear_value mm gA
     have hgc1 : Assn.free (hp_1 + 12 + outCap + ws + r) (bud - (12 + outCap + ws)) ≤ Assn.gc :=
       (Assn.noDebt_list _ _).le_gc
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_) le_rfl) ?_
-    · rw [hcompC_eq]; linarith only [hcost_le]
+    · rw [hcompC_eq]; wr_linarith only [hcost_le]
     · simp only [List.length_cons, List.length_nil, Nat.zero_add, List.prod_cons, List.prod_nil, mul_one]
       sep_entail
   · -- `2 ≤ h`
-    have hh2 : 2 ≤ h := by omega
+    have hh2 : 2 ≤ h := by wr_omega
     sep_step -- if p == 0
     · -- Branch 2: `h ≥ 2, p = 0`
-      have hp0 : p = 0 := by omega
+      have hp0 : p = 0 := by wr_omega
       have hMM_unfold : minorModelAssn brOff brVerts clEdges (q * q + 1) M =
           Assn.list brOff (offsets (q * q + 1) fun y => M.branch.getD y []) *
           Assn.list brVerts (targets (q * q + 1) fun y => M.branch.getD y []) *
           Assn.list clEdges M.edge := rfl
       sep_apply hMM_unfold
-      set fB : ℕ → List ℕ := fun y => M.branch.getD y []
+      wr_set fB : ℕ → List ℕ := fun y => M.branch.getD y []
       have hne_ap : (fB (q * q)).length ≥ 1 := by
         obtain ⟨⟨v, hv⟩⟩ := (hM.2.2.2.1 (q * q) (Nat.lt_succ_self _)).nonempty
         exact List.length_pos_of_mem hv
       have hoff_len : (offsets (q * q + 1) fB).length = q * q + 2 := length_offsets (q * q + 1) fB
       have htarg_le : (targets (q * q + 1) fB).length ≤ G.n := ag_targets_le_n hM hMnd
-      have hO0 : (offsets (q * q + 1) fB)[q * q]'(by rw [length_offsets]; omega) = start fB (q * q) := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by omega)]
+      have hO0 : (offsets (q * q + 1) fB)[q * q]'(by rw [length_offsets]; wr_omega) = start fB (q * q) := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by wr_omega)]
       have hst_lt : start fB (q * q) < (targets (q * q + 1) fB).length := by
-        rw [length_targets]; have := start_succ fB (q * q); omega
-      have hu_get : (targets (q * q + 1) fB)[start fB (q * q)]'hst_lt = (fB (q * q))[0]'(by omega) := by
-        simpa using ag_targets_getElem_add fB (Nat.lt_succ_self (q * q)) (by omega : 0 < (fB (q * q)).length)
-      have hu_lt : (fB (q * q))[0]'(by omega) < G.n :=
-        hM.2.2.1 (q * q) (Nat.lt_succ_self _) _ (List.getElem_mem (by omega))
-      set u0 := (fB (q * q))[0]'(by omega)
+        rw [length_targets]; have := start_succ fB (q * q); wr_omega
+      have hu_get : (targets (q * q + 1) fB)[start fB (q * q)]'hst_lt = (fB (q * q))[0]'(by wr_omega) := by
+        simpa using ag_targets_getElem_add fB (Nat.lt_succ_self (q * q)) (by wr_omega : 0 < (fB (q * q)).length)
+      have hu_lt : (fB (q * q))[0]'(by wr_omega) < G.n :=
+        hM.2.2.1 (q * q) (Nat.lt_succ_self _) _ (List.getElem_mem (by wr_omega))
+      wr_set u0 := (fB (q * q))[0]'(by wr_omega)
       have hout_sp4 : Assn.free (hp_1 + 12) outCap =
           (hp_1 + 12 ↦ 0) * (hp_1 + 12 + 1 ↦ 0) * (hp_1 + 12 + 2 ↦ 0) * (hp_1 + 12 + 3 ↦ 0) *
           Assn.free (hp_1 + 12 + 4) (outCap - 4) := by
-        have hsum : outCap = 1 + (1 + (1 + (1 + (outCap - 4)))) := by omega
+        have hsum : outCap = 1 + (1 + (1 + (1 + (outCap - 4)))) := by wr_omega
         have h1 : ∀ a, Assn.list a (List.replicate 1 0) = (a ↦ 0) := fun a => by simp [Assn.list]
         conv_lhs => rw [hsum]
         rw [Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, h1, h1, h1, h1]
-        rw [show hp_1 + 12 + 1 + 1 = hp_1 + 12 + 2 by omega,
-          show hp_1 + 12 + 2 + 1 = hp_1 + 12 + 3 by omega,
-          show hp_1 + 12 + 3 + 1 = hp_1 + 12 + 4 by omega]
+        rw [show hp_1 + 12 + 1 + 1 = hp_1 + 12 + 2 by wr_omega,
+          show hp_1 + 12 + 2 + 1 = hp_1 + 12 + 3 by wr_omega,
+          show hp_1 + 12 + 3 + 1 = hp_1 + 12 + 4 by wr_omega]
         ac_rfl
       sep_apply hout_sp4
       have hlist_pt : ∀ (a : ℕ) (l : List ℕ) (i : ℕ) (hi : i < l.length),
@@ -1180,12 +1180,12 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
         have hsp : l = l.take i ++ l[i]'hi :: l.drop (i + 1) := by
           rw [← List.drop_eq_getElem_cons hi, List.take_append_drop]
         conv_lhs => rw [hsp]
-        rw [Assn.list_append, List.length_take_of_le (by omega), Assn.list_cons, mul_assoc]
+        rw [Assn.list_append, List.length_take_of_le (by wr_omega), Assn.list_cons, mul_assoc]
       have hbrOff_pt : Assn.list brOff (offsets (q * q + 1) fB) =
           Assn.list brOff ((offsets (q * q + 1) fB).take (q * q)) *
           (brOff + q * q ↦ start fB (q * q)) *
           Assn.list (brOff + q * q + 1) ((offsets (q * q + 1) fB).drop (q * q + 1)) := by
-        rw [← hO0]; exact hlist_pt brOff _ (q * q) (by omega)
+        rw [← hO0]; exact hlist_pt brOff _ (q * q) (by wr_omega)
       have hbrV_pt : Assn.list brVerts (targets (q * q + 1) fB) =
           Assn.list brVerts ((targets (q * q + 1) fB).take (start fB (q * q))) *
           (brVerts + start fB (q * q) ↦ u0) *
@@ -1208,37 +1208,37 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
       have hlist4 : (hp_1 + 12 ↦ 1) * (hp_1 + 12 + 1 ↦ u0) * (hp_1 + 12 + 2 ↦ 0) * (hp_1 + 12 + 3 ↦ 0) =
           Assn.list (hp_1 + 12) [1, u0, 0, 0] := by
         simp only [Assn.list, mul_one]
-        rw [show hp_1 + 12 + 1 + 1 = hp_1 + 12 + 2 by omega,
-          show hp_1 + 12 + 2 + 1 = hp_1 + 12 + 3 by omega]
+        rw [show hp_1 + 12 + 1 + 1 = hp_1 + 12 + 2 by wr_omega,
+          show hp_1 + 12 + 2 + 1 = hp_1 + 12 + 3 by wr_omega]
         ac_rfl
       sep_apply hlist4
       sep_apply (Assn.free_le_block (hp_1 + 12 + 4) (outCap - 4))
       sep_apply (Assn.free_le_block (hp_1 + 12 + outCap) ws)
-      sep_apply (ag_block_mul_block (a := hp_1 + 12 + 4) (n := outCap - 4) (m := ws) (a' := hp_1 + 12 + outCap) (by omega))
+      sep_apply (ag_block_mul_block (a := hp_1 + 12 + 4) (n := outCap - 4) (m := ws) (a' := hp_1 + 12 + outCap) (by wr_omega))
       have hvalid_out : IsApexGridOutput h p G [1, u0, 0, 0] := by
         rw [hp0]
         exact Or.inr ⟨u0, ⟨[], []⟩, ag_isTopApexGrid_zero hu_lt, by simp [MinorModel.encode, encLists, encList]⟩
       sep_apply (congrArg (fun x => minorModelAssn brOff brVerts clEdges (x * x + 1) M) hq_def.symm)
-      sep_apply (congrArg (Assn.block (hp_1 + 2)) (show 10 = hp_1 + 12 - (hp_1 + 2) by omega))
-      sep_apply (congrArg (Assn.block (hp_1 + 12 + 4)) (show outCap - 4 + ws = hp_1 + 12 + outCap + ws - (hp_1 + 12 + 4) by omega))
+      sep_apply (congrArg (Assn.block (hp_1 + 2)) (show 10 = hp_1 + 12 - (hp_1 + 2) by wr_omega))
+      sep_apply (congrArg (Assn.block (hp_1 + 12 + 4)) (show outCap - 4 + ws = hp_1 + 12 + outCap + ws - (hp_1 + 12 + 4) by wr_omega))
       refine SE.ret (EvalsTo.reg 24) (by rfl : (((Expr.reg 24).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
       unfold apexGridSpec; dsimp only [Outcome.value, argRegs]
       simp only [List.getD_cons_succ, List.getD_cons_zero, Assn.iSup_mul]
       refine Assn.le_iSup_of gAddr (Assn.le_iSup_of brOff (Assn.le_iSup_of brVerts (Assn.le_iSup_of clEdges
         (Assn.le_iSup_of hp_1 (Assn.le_iSup_of (hp_1 + 12) (Assn.le_iSup_of [1, u0, 0, 0] ?_))))))
       simp only [mul_assoc]
-      refine Assn.le_pure_mul ⟨trivial, by omega, by simp only [List.length_cons, List.length_nil]; omega, hv_le_bud, hvalid_out⟩ ?_
-      set mm := minorModelAssn brOff brVerts clEdges (apexGridOrder h p * apexGridOrder h p + 1) M
-      set gA := Assn.list gAddr G.encode
+      refine Assn.le_pure_mul ⟨trivial, by wr_omega, by simp only [List.length_cons, List.length_nil]; wr_omega, hv_le_bud, hvalid_out⟩ ?_
+      wr_set mm := minorModelAssn brOff brVerts clEdges (apexGridOrder h p * apexGridOrder h p + 1) M
+      wr_set gA := Assn.list gAddr G.encode
       clear_value mm gA
       have hgc1 : Assn.free (hp_1 + 12 + outCap + ws + r) (bud - (12 + outCap + ws)) ≤ Assn.gc :=
         (Assn.noDebt_list _ _).le_gc
       refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_) le_rfl) ?_
-      · rw [hcompC_eq]; linarith only [hcost_le]
+      · rw [hcompC_eq]; wr_linarith only [hcost_le]
       · simp only [show ([1, u0, 0, 0] : List ℕ).length = 4 from rfl, List.prod_cons, List.prod_nil, mul_one]
         sep_entail
     · -- Branch 3: `h ≥ 2, p ≥ 1`
-      have hp1 : 1 ≤ p := by omega
+      have hp1 : 1 ≤ p := by wr_omega
       have hmain_hp := hmain_v hh2 hp1
       sep_apply (congrArg (Assn.free (hp_1 + 12)) houtCap_def.symm)
       sep_apply (congrArg (Assn.free (hp_1 + 12 + outCap)) hwsFun_eq.symm)
@@ -1246,7 +1246,7 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
       sep_apply (congrArg (fun x => Assn.block (hp_1 + 12 + out.length) (x - out.length)) houtCap_def)
       sep_apply (congrArg (Assn.block (hp_1 + 12 + outCap)) hwsFun_eq)
       sep_apply (ag_block_mul_block (a := hp_1 + 12 + out.length) (n := outCap - out.length) (m := ws)
-        (a' := hp_1 + 12 + outCap) (by omega))
+        (a' := hp_1 + 12 + outCap) (by wr_omega))
       sep_step -- mem[hp] := outPtr
       sep_step -- mem[hp + 1] := outLen
       sep_step -- return v
@@ -1254,7 +1254,7 @@ theorem agEntry_meets {w : ℕ} {prog : Program} {f compP mainP : ℕ}
         have hgc1 : Assn.free (hp_1 + 12 + outCap + ws + r) (bud - (12 + outCap + ws)) ≤ Assn.gc :=
           (Assn.noDebt_list _ _).le_gc
         refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc ?_) le_rfl) ?_
-        · rw [hcompC_eq]; linarith only [hcost_le]
+        · rw [hcompC_eq]; wr_linarith only [hcost_le]
         · sep_entail
 
 /-! ## Section 3: One deterministic parameter-free module (`apexGridMod`) and contract -/
@@ -1399,9 +1399,9 @@ theorem apexGridMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
       agEntryMain_meets hh2 hp1 hmainP hinc hmark hbfs (hatt_all h p) hprune hstar hsel hemit
   · sep_enter inp with _ _ _ _ _ _ _ hhpFit
     have hbud : 2000 ≤ apexGridTimeConst inp.h inp.p * (inp.G.size + 1) := by
-      have h1 : 2000 ≤ apexGridTimeConst inp.h inp.p := by unfold apexGridTimeConst; omega
-      exact le_trans h1 (Nat.le_mul_of_pos_right _ (by omega))
-    omega
+      have h1 : 2000 ≤ apexGridTimeConst inp.h inp.p := by unfold apexGridTimeConst; wr_omega
+      exact le_trans h1 (Nat.le_mul_of_pos_right _ (by wr_omega))
+    wr_omega
 
 /-- **`ApexGridContract` holds**: `apexGridMod` satisfies the module contract for `[KPS, Lemma 5.7]`
 with computable linear-time/space factor `apexGridTimeConst` and runtime order evaluator

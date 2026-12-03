@@ -61,7 +61,7 @@ structure LpRunRectStripFacts (I : Lemma107PlanarInput) (st : PlanarStripOut) : 
   strip :
     let cr := planarCropDet I
     let Z : Finset ℕ := (Finset.range cr.S_g.graph.n).filter fun v => st.M_Z.getD v 0 ≠ 0
-    ∃ sd : DrawnIsolatedStrip cr.S_g Z (8 * I.n) (by omega),
+    ∃ sd : DrawnIsolatedStrip cr.S_g Z (8 * I.n) (by wr_omega),
       (∀ k : Fin (8 * I.n), sd.rails k = stripRail cr.S_g.graph Z
         (canonicalLiftTx cr.S_g.graph Z st.Q_orig) st.XQ k.1) ∧
       sd.X' = st.XQ ∧
@@ -127,7 +127,7 @@ private theorem lpDrawnStrip_pack {S₁ S₂ : Society} {Z₁ Z₂ : Finset ℕ}
     (hproper : ∀ k : Fin (8 * n), ∀ v ∈ (sd.rails k).inner, v ∉ S₁.sites)
     (hdisj : ∀ a b : Fin (8 * n), a ≠ b →
       Disjoint {v | v ∈ (sd.rails a).verts} {v | v ∈ (sd.rails b).verts}) :
-    ∃ sd₂ : DrawnIsolatedStrip S₂ Z₂ (8 * n) (by omega),
+    ∃ sd₂ : DrawnIsolatedStrip S₂ Z₂ (8 * n) (by wr_omega),
       (∀ k : Fin (8 * n), sd₂.rails k = stripRail S₂.graph Z₂
         (canonicalLiftTx S₂.graph Z₂ Q_orig) XQ k.1) ∧
       sd₂.X' = XQ ∧ sd₂.Y' = YQ ∧
@@ -169,7 +169,7 @@ theorem lpRunRectStripFacts_of_post {I : Lemma107PlanarInput} (cc : PlanarCropCe
     LpRunRectStripFacts I st := by
   classical
   let cr := planarCropDet I
-  have hn1 : 1 ≤ I.n := by have := cc.hn; omega
+  have hn1 : 1 ≤ I.n := by have := cc.hn; wr_omega
   obtain ⟨_, sd, _, _, _, hpaths, _, _, _, _, hrails_g, _, _, _, _,
     hX, hY, hV_iff, hE_eq, _, hproper, hdisj⟩ := planarStrip_of_post cc hst
   have hSg_eq : cc.rc.S_g = cr.S_g := cc.hS_g_eq.symm
@@ -231,7 +231,7 @@ theorem lpRunRectStripFacts_of_post {I : Lemma107PlanarInput} (cc : PlanarCropCe
       by_contra hle
       have hlen1 : P.verts.length = 1 := by
         have hpos : 0 < P.verts.length := List.length_pos_iff.mpr hne
-        omega
+        wr_omega
       have hfl : q.first = q.last := by
         change P.first = P.last
         cases hv : P.verts with
@@ -295,7 +295,7 @@ theorem lpRunRectStripFacts_of_post {I : Lemma107PlanarInput} (cc : PlanarCropCe
     have hYlen : 8 * I.n ≤ sd.Y'.length := by
       have := sd.hY'_sub.length_le; simpa using this
     simp only [stripRenumberedSociety, List.length_map, List.length_append, ← hX, ← hY]
-    omega
+    wr_omega
   exact {
     hn := hn1
     hS := hS_g_val

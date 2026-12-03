@@ -51,14 +51,14 @@ theorem decomposeQuery_meets {w : ℕ} {p : Program} {f testP : ℕ}
   sep_enter ⟨H, G, r⟩ with hH hG hw ha hh
   have henc : H.encode.length = 2 + H.m + H.m := by
     rw [graph_encode_length]
-    omega
-  have hm : 1 < H.encode.length := by omega
+    wr_omega
+  have hm : 1 < H.encode.length := by wr_omega
   have hget : H.encode[1]'hm = H.m := rfl
   have hboth : (H.encode ++ G.encode).length = H.encode.length + G.encode.length :=
     List.length_append
-  have hfitH : a + H.encode.length < 2 ^ w := by omega
-  have hfitG : a + H.encode.length + G.encode.length < 2 ^ w := by omega
-  have hw' : 1 < 2 ^ w := by omega
+  have hfitH : a + H.encode.length < 2 ^ w := by wr_omega
+  have hfitG : a + H.encode.length + G.encode.length < 2 ^ w := by wr_omega
+  have hw' : 1 < 2 ^ w := by wr_omega
   sep_apply Assn.list_append a H.encode G.encode
   sep_step
   have hval : m = H.m := hm_1.trans hget
@@ -69,7 +69,7 @@ theorem decomposeQuery_meets {w : ℕ} {p : Program} {f testP : ℕ}
   sep_step
   rw [hg]
   sep_step from (H, G, r)
-  have hvfit : v < 2 ^ w := by omega
+  have hvfit : v < 2 ^ w := by wr_omega
   sep_run
 
 end MinorDecomp

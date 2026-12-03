@@ -53,8 +53,8 @@ private lemma lpC3B2_outer_hole_eq (I : Lemma107PlanarInput) (rf : PlanarCropRun
     0 < C'.length ∧
     otn.getD I.T.outerFlag.1 0 = cr.outer_out ∧
     otn.getD (I.T.map.toMap.t2 (C'.getD 0 I.T.outerFlag)).1 0 = cr.hole_out := by
-  set Γg := lcFlagsFin I.T.map (planarCropDet I).Γ_gFlags
-  set s1 := lcSideMaskDet I.T.map.toMap Γg I.T.outerFlag
+  wr_set Γg := lcFlagsFin I.T.map (planarCropDet I).Γ_gFlags
+  wr_set s1 := lcSideMaskDet I.T.map.toMap Γg I.T.outerFlag
   have hs1L : s1.length = I.T.map.F := by simp only [s1, lcSideMaskDet, List.length_ofFn]
   have hs1Iff : ∀ z : Fin I.T.map.F,
       s1.getD z.1 0 = 1 ↔ I.T.map.toMap.SameFaceSide Γg I.T.outerFlag z :=
@@ -67,7 +67,7 @@ private lemma lpC3B2_outer_hole_eq (I : Lemma107PlanarInput) (rf : PlanarCropRun
     have h3 : Γg.length = (planarCropDet I).Γ_gFlags.length := by
       rw [← List.length_map Fin.val]; exact congrArg List.length rf.hΓg_val
     have h4 := rf.hΩg_len
-    simp only [Map.alignCycleToSide, List.length_map]; omega
+    simp only [Map.alignCycleToSide, List.length_map]; wr_omega
   refine ⟨hpos, by rw [← hOTN]; exact hOut, by rw [← hOTN]; exact hHole⟩
 
 /-! ## 2. Sub-Procedure `lpCropPostMain` (1 Call: `cropMapIdxSlice`) -/
@@ -188,11 +188,11 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   dsimp only [lpCropPostMainCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set F := I.T.map.F
-  set cr := planarCropDet I with hcr_def
-  set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
-  set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag with hC'_def
-  set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g with hKF_def
+  wr_set F := I.T.map.F
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set Γg := lcFlagsFin I.T.map cr.Γ_gFlags with hΓg_def
+  wr_set C' := I.T.map.toMap.alignCycleToSide Γg I.T.outerFlag with hC'_def
+  wr_set keptF := keptFlagsBySide I.T.map.toMap cr.sideOut_g with hKF_def
   have hF_le : F ≤ I.enc.length := hb.hF
   have hKFL : keptF.length = cr.M_out.F := by
     have h := congrArg List.length rf.hMout_labN
@@ -227,11 +227,11 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpT2_1; subst hpT2_1
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpLbN; subst hpLbN
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at houterF; subst houterF
-  have hd4' : d18[4]'(by omega) = pOTN0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd4
-  have hd14' : d18[14]'(by omega) = pKF0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd14
-  have hd15' : d18[15]'(by omega) = pCA0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd15
-  have hd16' : d18[16]'(by omega) = pLe0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd16
-  have hd17' : d18[17]'(by omega) = pMe0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd17
+  have hd4' : d18[4]'(by wr_omega) = pOTN0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd4
+  have hd14' : d18[14]'(by wr_omega) = pKF0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd14
+  have hd15' : d18[15]'(by wr_omega) = pCA0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd15
+  have hd16' : d18[16]'(by wr_omega) = pLe0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd16
+  have hd17' : d18[17]'(by wr_omega) = pMe0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd17
   sep_step; rw [hd4']
   sep_step; rw [hd14']
   sep_step; rw [hd15']
@@ -246,7 +246,7 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hyLen; subst hyLen
   sep_step
   have hOO : outerOut = cr.outer_out := by
-    rw [houterOut, ← List.getD_eq_getElem _ 0 (by omega)]; exact houter_eq
+    rw [houterOut, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact houter_eq
   subst hOO; clear houterOut
   sep_step
   have hc0' : c0 = (C'[0]'hC'pos).1 := by rw [hc0, List.getElem_map]
@@ -257,7 +257,7 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   subst ht2'; clear ht2c0
   sep_step
   have hHO : holeOut = cr.hole_out := by
-    rw [hholeOut, ← List.getD_eq_getElem _ 0 (by omega),
+    rw [hholeOut, ← List.getD_eq_getElem _ 0 (by wr_omega),
       ← List.getD_eq_getElem C' I.T.outerFlag hC'pos]
     exact hhole_eq
   subst hHO; clear hholeOut
@@ -266,7 +266,7 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   sep_step from (⟨keptF.map Fin.val, 0, cr.M_out.F, tab F I.T.map.labN⟩ : MapIdxSliceInput)
   rw [hlab_eq]
   sep_step
-  have hcur1 : cur_1 = cur + cr.M_out.F := by omega
+  have hcur1 : cur_1 = cur + cr.M_out.F := by wr_omega
   subst hcur1; clear hcur_1
   -- Store 9 words at `pCD + 18..26`
   sep_step; dsimp only [List.set_cons_zero]
@@ -283,7 +283,7 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
         cr.keptE.length, 2 + 2 * cr.keptE.length, cr.X_sub.length, cr.Y_sub.length] =
       Assn.list pCD (d18 ++ [cur, cr.outer_out, cr.hole_out, cr.M_out.F, cr.keptV.length,
         cr.keptE.length, 2 + 2 * cr.keptE.length, cr.X_sub.length, cr.Y_sub.length]) by
-    rw [show pCD + 18 = pCD + d18.length by omega, ← Assn.list_append])
+    rw [show pCD + 18 = pCD + d18.length by wr_omega, ← Assn.list_append])
   refine SE.ret (v := cur + cr.M_out.F) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropPostMainSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of pCD (Assn.le_iSup_of cur le_rfl)) le_rfl)
@@ -292,6 +292,6 @@ public theorem lpCropPostMain_meets {w : ℕ} {prog : Program} {fn mapSliceP : �
   sep_entail
   all_goals
     try dsimp only [cropMapIdxSliceCost]
-    try omega
+    try wr_omega
 
 end MinorDecomp

@@ -73,7 +73,7 @@ theorem checkedMapInBlock_meets {w : ℕ} {p : Program} {f fill checkMap : ℕ}
   sep_enter ⟨n, cap, as, bs, cs, ds⟩ with hal hbl hcl hdl ha hb hc hl hh
   have hh' := hh
   unfold mapCheckSpace at hh'
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   simp only [mapCheckBudget]
   sep_step
   sep_apply (show Assn.block h (mapCheckSpace n) = ⨆ zs : List ℕ,

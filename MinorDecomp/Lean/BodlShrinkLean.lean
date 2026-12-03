@@ -54,7 +54,7 @@ lemma dist_across_edge (hT : T.IsTree) {c u x z : V} (hcu : T.Adj c u)
   rw [P.take_spec hc] at h2
   have h3 := SimpleGraph.dist_le (P.takeUntil c hc)
   have h4 := SimpleGraph.dist_le (P.dropUntil c hc)
-  omega
+  wr_omega
 
 end TreeFacts
 
@@ -72,7 +72,7 @@ lemma sh_sum_le_add {l : List ℕ} {f g : ℕ → ℕ} {c : ℕ} (h : ∀ t ∈ 
     have h1 := h a (List.mem_cons_self ..)
     have h2 := ih fun t ht => h t (List.mem_cons_of_mem _ ht)
     rw [Nat.mul_succ]
-    omega
+    wr_omega
 
 lemma sh_length_le_sum {l : List ℕ} {g : ℕ → ℕ} (h : ∀ t ∈ l, 1 ≤ g t) :
     l.length ≤ (l.map g).sum := by
@@ -82,7 +82,7 @@ lemma sh_length_le_sum {l : List ℕ} {g : ℕ → ℕ} (h : ∀ t ∈ l, 1 ≤ 
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     have h1 := h a (List.mem_cons_self ..)
     have h2 := ih fun t ht => h t (List.mem_cons_of_mem _ ht)
-    omega
+    wr_omega
 
 variable {G : Graph} {D : TreeDecomp} {ord par : List ℕ} {rid : ℕ → ℕ} {bo : ℕ → List ℕ} {k : ℕ}
 
@@ -127,7 +127,7 @@ lemma ridF_adj (hT : D.tree.IsTree) {x y : Fin D.k} (hxy : D.tree.Adj x y) :
   · have hx0 : x.1 ≠ 0 := by
       intro h0
       rw [h0, h.rooted.par_zero] at hy
-      exact hxy.ne (Fin.ext (by omega))
+      exact hxy.ne (Fin.ext (by wr_omega))
     have : y = h.rooted.parFin x := Fin.ext hy
     subst this
     exact h.ridF_par hT hx0
@@ -174,7 +174,7 @@ theorem isTreeDecomposition (hD : D.IsTreeDecomposition G) :
     obtain ⟨htN, ht0⟩ := (mem_shNodes_tail hT hR).mp ht
     obtain ⟨htk, hnec⟩ := (mem_shNodes hR).mp htN
     have hE : D.bag t = ∅ := Finset.eq_empty_of_forall_notMem fun v hv => by
-      have := hD.2.2.2.2.1 ⟨t, htk⟩ v hv; omega
+      have := hD.2.2.2.2.1 ⟨t, htk⟩ v hv; wr_omega
     rcases hnec with h0 | h0
     · exact ht0 h0
     · exact h0 (by rw [hE]; exact Finset.empty_subset _)
@@ -221,7 +221,7 @@ lemma adh_eq (hD : D.IsTreeDecomposition G) {t : ℕ} (ht : t ∈ (shNodes D ord
   have hR := h.rooted
   obtain ⟨htN, ht0⟩ := (mem_shNodes_tail hT hR).mp ht
   have htk := shNodes_lt hR htN
-  set u : Fin D.k := ⟨t, htk⟩
+  wr_set u : Fin D.k := ⟨t, htk⟩
   obtain ⟨r, hr1, hr2, hr3, hr4⟩ := h.exists_rep hT (hR.parFin u)
   have hb1 : (shrinkTD D ord par rid bo).bag (rid t) = D.bag t := by
     rw [h.rid_nec t htN, shrinkTD_bag h (List.idxOf_lt_length_of_mem htN), List.getElem_idxOf]
@@ -240,7 +240,7 @@ lemma adh_eq (hD : D.IsTreeDecomposition G) {t : ℕ} (ht : t ∈ (shNodes D ord
       have h1 := hR.idxOf_le_of_inSubtree hT hur
       have h2 := hR.idxOf_le_of_inSubtree hT hr3
       have h3 := hR.idxOf_par_lt (u := u) ht0
-      omega
+      wr_omega
     exact hw _ (hR.mem_support_of_exit hT (hR.inSubtree_self hT u) hnot w).2
   · intro v hv
     rw [Finset.mem_inter] at hv ⊢
@@ -254,7 +254,7 @@ theorem adh_lt (hlean : D.IsLean G k) :
   intro a b hab
   obtain ⟨t, ht, hor⟩ := ShrinkOk.exists_of_adj hab
   obtain ⟨htN, ht0⟩ := (mem_shNodes_tail hT h.rooted).mp ht
-  set u : Fin D.k := ⟨t, shNodes_lt h.rooted htN⟩
+  wr_set u : Fin D.k := ⟨t, shNodes_lt h.rooted htN⟩
   have hadh := hlean.2.1 u (h.rooted.parFin u) (h.rooted.adj_parFin ht0)
   have he := h.adh_eq hD ht
   rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -274,7 +274,7 @@ lemma exists_low (hT : D.tree.IsTree) {c t₁ t₂ : Fin D.k} (hc0 : c.1 ≠ 0)
       D.bag y.1 ∩ D.bag (par.getD y.1 0) ⊆ D.bag c.1 ∩ D.bag (par.getD c.1 0) := by
   classical
   have hR := h.rooted
-  set C := Finset.univ.filter fun x : Fin D.k =>
+  wr_set C := Finset.univ.filter fun x : Fin D.k =>
     shNec D par x.1 ∧ hR.InSubtree c x ∧ hR.InSubtree x t₁ with hC
   have ht1C : t₁ ∈ C := by
     rw [hC, Finset.mem_filter]
@@ -294,7 +294,7 @@ lemma exists_low (hT : D.tree.IsTree) {c t₁ t₂ : Fin D.k} (hc0 : c.1 ≠ 0)
     have h3 := hymin z (by rw [hC, Finset.mem_filter]; exact ⟨Finset.mem_univ _, hzn, hz1, hzt⟩)
     have h4 := hR.idxOf_le_of_inSubtree hT hz2
     have h5 := hR.idxOf_par_lt hy0
-    omega
+    wr_omega
   have hup : ∀ z : Fin D.k, hR.InSubtree c z →
       (∀ z' : Fin D.k, hR.InSubtree c z' → hR.InSubtree z' z → ¬ shNec D par z'.1) →
       D.bag z.1 ⊆ D.bag c.1 := by
@@ -312,7 +312,7 @@ lemma exists_low (hT : D.tree.IsTree) {c t₁ t₂ : Fin D.k} (hc0 : c.1 ≠ 0)
       simp only [shNec, not_or, not_not] at hzn
       have hcp := hR.inSubtree_parFin_of_ne hT hcz hzc
       have hlt := hR.idxOf_par_lt hzn.1
-      exact hzn.2.trans (ih _ (by omega) _ rfl hcp fun z' h1' h2' =>
+      exact hzn.2.trans (ih _ (by wr_omega) _ rfl hcp fun z' h1' h2' =>
         hall z' h1' (hR.inSubtree_trans hT h2' (hR.inSubtree_par hT hzn.1)))
   have hpy := hR.inSubtree_parFin_of_ne hT hcy hyc
   have hb1 : D.bag (par.getD y.1 0) ⊆ D.bag c.1 := hup _ hpy hbet
@@ -334,8 +334,8 @@ lemma exists_pathAdh (hD : D.IsTreeDecomposition G) {c t₁ t₂ : Fin D.k} (hc0
   obtain ⟨y, hyn, hy0, hyt, hyt2, hyA⟩ := h.exists_low hT hc0 h1N h1 h2
   have hyN := (mem_shNodes hR).mpr ⟨y.2, hyn⟩
   have hytl := (mem_shNodes_tail hT hR).mpr ⟨hyN, hy0⟩
-  set y' := h.ridF hT y
-  set r' := h.ridF hT (hR.parFin y)
+  wr_set y' := h.ridF hT y
+  wr_set r' := h.ridF hT (hR.parFin y)
   have hadj : (shrinkTD D ord par rid bo).tree.Adj y' r' := h.adj_of_tail hT hytl _ _
   -- nodes below `y` go to nodes below `y`, nodes not below `y` go to nodes not below `y`
   have hPin : ∀ x : Fin D.k, ¬ shNec D par x.1 → hR.InSubtree y x →
@@ -350,7 +350,7 @@ lemma exists_pathAdh (hD : D.IsTreeDecomposition G) {c t₁ t₂ : Fin D.k} (hc0
     intro hyp
     have h3 := hR.idxOf_le_of_inSubtree hT hyp
     have h4 := hR.idxOf_par_lt hy0
-    omega
+    wr_omega
   obtain ⟨q, hqN, hqy, hq⟩ := h.exists_rep_of _ hPout (hR.parFin y) hpy
   have hne1 : ∀ x : Fin D.k, hR.InSubtree y x → h.ridF hT x ≠ r' := by
     intro x hx he
@@ -383,7 +383,7 @@ lemma exists_pathAdh (hD : D.IsTreeDecomposition G) {c t₁ t₂ : Fin D.k} (hc0
       have hx0 : x.1 ≠ 0 := fun h0 => hy0 (hR.eq_zero_of_inSubtree_zero hT h0 hx)
       have hpx := hR.inSubtree_parFin_of_ne hT hx hxy
       have hlt := hR.idxOf_par_lt hx0
-      have ih' := ih _ (by omega) _ rfl hpx
+      have ih' := ih _ (by wr_omega) _ rfl hpx
       rcases h.ridF_par hT hx0 with he | he
       · have : (⟨h.ridF hT x, hne1 x hx⟩ : {j | j ≠ r'}) =
             ⟨h.ridF hT (hR.parFin x), hne1 _ hpx⟩ := Subtype.ext he
@@ -415,7 +415,7 @@ lemma exists_pathAdh (hD : D.IsTreeDecomposition G) {c t₁ t₂ : Fin D.k} (hc0
         have hxy : x ≠ y := fun he => hx (he ▸ hR.inSubtree_self hT y)
         exact hx (hR.inSubtree_of_parFin hT hyp hxy hx0)
       have hlt := hR.idxOf_par_lt hx0
-      have ih' := ih _ (by omega) _ rfl hpx
+      have ih' := ih _ (by wr_omega) _ rfl hpx
       rcases h.ridF_par hT hx0 with he | he
       · have : (⟨h.ridF hT x, hne2 x hx⟩ : {j | j ≠ y'}) =
             ⟨h.ridF hT (hR.parFin x), hne2 _ hpx⟩ := Subtype.ext he
@@ -444,8 +444,8 @@ theorem isLean (hlean : D.IsLean G k) : (shrinkTD D ord par rid bo).IsLean G k :
   intro i₁ i₂ X₁ X₂ hX₁ hX₂ S hS hcard
   have hl₁ : i₁.1 < (shNodes D ord par).length := by rw [← shrinkTD_k]; exact i₁.2
   have hl₂ : i₂.1 < (shNodes D ord par).length := by rw [← shrinkTD_k]; exact i₂.2
-  set t₁ : Fin D.k := ⟨_, shNodes_lt hR (List.getElem_mem hl₁)⟩
-  set t₂ : Fin D.k := ⟨_, shNodes_lt hR (List.getElem_mem hl₂)⟩
+  wr_set t₁ : Fin D.k := ⟨_, shNodes_lt hR (List.getElem_mem hl₁)⟩
+  wr_set t₂ : Fin D.k := ⟨_, shNodes_lt hR (List.getElem_mem hl₂)⟩
   have e₁ : h.ridF hT t₁ = i₁ := h.ridF_getElem hT hl₁
   have e₂ : h.ridF hT t₂ = i₂ := h.ridF_getElem hT hl₂
   rw [shrinkTD_bag h hl₁] at hX₁
@@ -469,7 +469,7 @@ theorem isLean (hlean : D.IsLean G k) : (shrinkTD D ord par rid bo).IsLean G k :
       exact ⟨A, TreeDecomp.isPathAdhesion_symm hA, (Finset.card_le_card hAs).trans hcS⟩
   by_cases hw : w.1 = par.getD u.1 0
   · have hu0 : u.1 ≠ 0 := by
-      intro h0; rw [h0, hR.par_zero] at hw; exact huw.ne (Fin.ext (by omega))
+      intro h0; rw [h0, hR.par_zero] at hw; exact huw.ne (Fin.ext (by wr_omega))
     have hwu : w = hR.parFin u := Fin.ext hw
     subst hwu
     refine key u hu0 ?_ hAc
@@ -516,7 +516,7 @@ lemma shTop_disjoint (hD : D.IsTreeDecomposition G) (hR : RootedOrder D ord par)
     exact ha.2 (hw _ (hR.mem_support_of_exit hT (hR.inSubtree_self hT a) hn w).2)
   have h1 := hR.idxOf_lt_of_inSubtree hT (key s t hvs hvt) (Ne.symm hst)
   have h2 := hR.idxOf_lt_of_inSubtree hT (key t s hvt hvs) hst
-  omega
+  wr_omega
 
 lemma shTop_sum_le (hD : D.IsTreeDecomposition G) (hR : RootedOrder D ord par) :
     ((shNodes D ord par).map fun t => (shTop D par t).card).sum ≤ G.n := by
@@ -544,12 +544,12 @@ lemma sh_length_flatMap (l : List ℕ) (bo : ℕ → List ℕ) :
   | cons a l ih =>
     simp only [List.map_cons, List.flatMap_cons, List.length_append, ih, encList,
       List.length_cons, List.sum_cons]
-    omega
+    wr_omega
 
 lemma sh_length_encPairs (ps : List (ℕ × ℕ)) : (encPairs ps).length = ps.length + ps.length + 1 := by
   induction ps with
   | nil => simp [encPairs]
-  | cons p ps ih => simp [encPairs] at ih ⊢; omega
+  | cons p ps ih => simp [encPairs] at ih ⊢; wr_omega
 
 namespace ShrinkOk
 
@@ -583,19 +583,19 @@ theorem encode_le (hlean : D.IsLean G k) :
     have htk := shNodes_lt hR ht
     rw [← List.toFinset_card_of_nodup (h.nodup t htk), h.bag t htk]
     by_cases ht0 : t = 0
-    · simp only [shTop, ht0, ↓reduceIte]; omega
+    · simp only [shTop, ht0, ↓reduceIte]; wr_omega
     · simp only [shTop, ht0, ↓reduceIte]
       have hadh := hlean.2.1 ⟨t, htk⟩ (hR.parFin ⟨t, htk⟩) (hR.adj_parFin (u := ⟨t, htk⟩) ht0)
       have := Finset.card_inter_add_card_sdiff (D.bag t) (D.bag (par.getD t 0))
       change (D.bag t ∩ D.bag (par.getD t 0)).card < k at hadh
-      omega
+      wr_omega
   have hbs := sh_sum_le_add hbag
   have hEnc : (shrinkTD D ord par rid bo).encode.length =
       1 + (((shNodes D ord par).map fun t => (bo t).length).sum + (shNodes D ord par).length) +
         ((shNodes D ord par).tail.length + (shNodes D ord par).tail.length + 1) := by
     simp only [TreeDecomp.encode, List.length_append, encLists, List.length_cons, shrinkTD,
       sh_length_flatMap, sh_length_encPairs, List.length_map]
-    omega
+    wr_omega
   have hK : (shNodes D ord par).length = (shNodes D ord par).tail.length + 1 := by
     rw [hc]; simp
   have hsN : ((shNodes D ord par).map fun t => (shTop D par t).card).sum =
@@ -603,11 +603,11 @@ theorem encode_le (hlean : D.IsLean G k) :
     conv_lhs => rw [hc]
     simp
   have hm1 : (k - 1) * (shNodes D ord par).length ≤ (k - 1) * (G.n + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hm2 : (k - 1) * (G.n + 1) ≤ k * (G.n + 1) := Nat.mul_le_mul_right _ (Nat.sub_le k 1)
   have hm3 : (k + 4) * (G.n + 1) = k * (G.n + 1) + 4 * (G.n + 1) := by ring
   rw [hEnc]
-  omega
+  wr_omega
 
 end ShrinkOk
 

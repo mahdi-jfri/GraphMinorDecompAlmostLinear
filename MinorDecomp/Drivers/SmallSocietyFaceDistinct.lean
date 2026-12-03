@@ -55,21 +55,21 @@ theorem checkedFaceAbsent_meets {w : ℕ} {p : Program} {f orbit : ℕ}
       i ≤ fs.length ∧ (∀ j (hj : j < i) (hfs : j < fs.length), ¬ M.SameFace s fs[j]),
       (95 * M.F + 150) * (fs.length - i) + 5,
       [Assn.list a as, Assn.list b bs, Assn.list faces words]⟩) with ⟨oldT, oldSame⟩
-  · have hword : words[i]'(by omega) = fs[i].val := by simp [words]
+  · have hword : words[i]'(by wr_omega) = fs[i].val := by simp [words]
     sep_step
     sep_step from ⟨M.F, M.t0, M.t1, s, fs[i]⟩
     have hSame : same = 1 ↔ M.SameFace s fs[i] := by
       exact h_1.trans ⟨Quot.eqvGen_sound, Quot.eqvGen_exact⟩
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (fs.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (fs.length : ℤ) - i := by wr_omega
         have hc := mul_le_mul_of_nonneg_left hd (show (0 : ℤ) ≤ 95 * M.F + 150 by positivity)
         push_cast
-        linarith only [hc]
-      exact ⟨fun h => by omega, fun h => (h fs[i] (List.getElem_mem hhi) (hSame.mp hcond)).elim⟩
+        wr_linarith only [hc]
+      exact ⟨fun h => by wr_omega, fun h => (h fs[i] (List.getElem_mem hhi) (hSame.mp hcond)).elim⟩
     · sep_run
       intro j hj hfs
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with hj' | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with hj' | rfl
       · exact hinv_1 _ hj' hfs
       · exact fun h => hcond (hSame.mpr h)
   · sep_run
@@ -116,7 +116,7 @@ theorem checkedDistinctFaces_meets {w : ℕ} {p : Program} {f absent : ℕ}
         j < k → k < i → ¬ M.SameFace fs[k] fs[j]),
       ((95 * M.F + 170) * fs.length + 125) * (fs.length - i) + 5,
       [Assn.list a as, Assn.list b bs, Assn.list faces words]⟩) with ⟨oldS, oldGood⟩
-  · have hword : words[i]'(by omega) = fs[i].val := by simp [words]
+  · have hword : words[i]'(by wr_omega) = fs[i].val := by simp [words]
     have hiLen : (fs.take i).length = i := by simp [Nat.min_eq_left (Nat.le_of_lt hhi)]
     have hSplit : Assn.list faces words =
         Assn.list faces ((fs.take i).map Fin.val) * Assn.list (faces + i) ((fs.drop i).map Fin.val) := by
@@ -134,25 +134,25 @@ theorem checkedDistinctFaces_meets {w : ℕ} {p : Program} {f absent : ℕ}
     sep_apply hSplit.symm
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (fs.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (fs.length : ℤ) - i := by wr_omega
         have hc := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ (95 * M.F + 170) * fs.length + 125 by positivity)
         simp only [hiLen, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-        linarith only [hBudget, hc]
-      refine ⟨fun h => by omega, fun h => ?_⟩
+        wr_linarith only [hBudget, hc]
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       have he := hGood.mpr (fun t ht => ?_)
-      · omega
+      · wr_omega
       · obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp ht
-        have hlt : j < i := by omega
-        simpa only [List.getElem_take] using List.pairwise_iff_getElem.mp h _ _ (by omega) hhi hlt
+        have hlt : j < i := by wr_omega
+        simpa only [List.getElem_take] using List.pairwise_iff_getElem.mp h _ _ (by wr_omega) hhi hlt
     · sep_run
       · simp only [hiLen, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat, Nat.cast_one]
-        nlinarith only [hBudget]
+        wr_nlinarith only [hBudget]
       intro j k hj hk hjk hki
-      rcases Nat.lt_or_eq_of_le (show k ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show k ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 j k hj hk hjk hlt
-      · have hj' : j < (fs.take k).length := by omega
-        have hm := hGood.mp (by omega) _ (List.getElem_mem hj')
+      · have hj' : j < (fs.take k).length := by wr_omega
+        have hm := hGood.mp (by wr_omega) _ (List.getElem_mem hj')
         simpa only [List.getElem_take] using hm
   · sep_run
     exact ⟨fun _ => List.pairwise_iff_getElem.mpr fun j k hj hk h => hinv_1 j k hj hk h hk, fun _ => rfl⟩
@@ -186,6 +186,6 @@ theorem Rendition.markedFaces_pairwise_iff (R : Rendition) (ho : R.outer < R.map
       · exact hPair j.val i.val j.isLt i.isLt hji hsame
   · rintro ⟨hOuter, hPair⟩
     refine ⟨fun i => hOuter _ (List.getElem_mem i.isLt) _, ?_⟩
-    exact fun i j hi hj hij => hPair ⟨j, hj⟩ ⟨i, hi⟩ (by intro h; cases h; omega) _ _
+    exact fun i j hi hj hij => hPair ⟨j, hj⟩ ⟨i, hi⟩ (by intro h; cases h; wr_omega) _ _
 
 end MinorDecomp

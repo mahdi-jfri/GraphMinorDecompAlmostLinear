@@ -46,17 +46,17 @@ theorem firstContactPrefix_isPathIn {G : Graph} {V E : Set ℕ} {P : Path}
   · intro h
     simp only [firstContactPrefix, List.take_eq_nil_iff] at h
     rcases h with h | h
-    · omega
+    · wr_omega
     · exact hne h
   · simp only [firstContactPrefix, List.length_take]
-    omega
+    wr_omega
   · rintro ⟨i, hi⟩
     simp only [firstContactPrefix, List.length_take] at hi
-    obtain ⟨h1, h2, h3⟩ := hE ⟨i, by omega⟩
+    obtain ⟨h1, h2, h3⟩ := hE ⟨i, by wr_omega⟩
     simp only [Fin.getElem_fin] at h1 h2 h3
     simp only [firstContactPrefix, Fin.getElem_fin, List.getElem_take]
     refine ⟨h1, h2, ?_⟩
-    rw [hg i (by omega), hg (i + 1) (by omega)]
+    rw [hg i (by wr_omega), hg (i + 1) (by wr_omega)]
     exact h3
 
 /-- An edge of a path has both ends on the path. -/
@@ -68,7 +68,7 @@ theorem Path.edge_ends_mem {G : Graph} {V E : Set ℕ} {P : Path} (hP : P.IsPath
   obtain ⟨h1, -, hJ⟩ := hP.2.2.2.2 ⟨i, hi⟩
   simp only [Fin.getElem_fin] at h1 hJ
   refine ⟨h1, ?_⟩
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
   rcases hJ with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · rw [ha, hb]; exact ⟨List.getElem_mem _, List.getElem_mem _⟩
   · rw [ha, hb]; exact ⟨List.getElem_mem _, List.getElem_mem _⟩
@@ -90,11 +90,11 @@ theorem Path.verts_closed {G : Graph} {V E : Set ℕ} {P : Path} (hP : P.IsPathI
       exact h0
     | succ i ih =>
       intro hi
-      obtain ⟨hlt, hmem, hJ⟩ := hE ⟨i, by omega⟩
+      obtain ⟨hlt, hmem, hJ⟩ := hE ⟨i, by wr_omega⟩
       simp only [Fin.getElem_fin] at hlt hJ
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
       have hc := hcl _ (hF _ (List.getElem_mem _)) hlt
-      have hi' := ih (by omega)
+      have hi' := ih (by wr_omega)
       rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · simp only [h1, h2] at hc
         exact (hc (Or.inl hi')).2
@@ -127,7 +127,7 @@ theorem SocietyEmbed.embed_isPathIn {Sc : Society} {G : Graph} {V E : Set ℕ} {
         List.getElem_map]
     simp only [Path.embed, Fin.getElem_fin, List.getElem_map]
     refine ⟨emb.he_lt _ h1, hF' _ (List.getElem_mem _), ?_⟩
-    rw [emb.he_ends _ h1, hg i (by omega), hg (i + 1) (by omega)]
+    rw [emb.he_ends _ h1, hg i (by wr_omega), hg (i + 1) (by wr_omega)]
     rcases hJ with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact Or.inl ⟨by rw [ha], by rw [hb]⟩
     · exact Or.inr ⟨by rw [ha], by rw [hb]⟩
@@ -148,13 +148,13 @@ theorem Path.walkIn_ends {G : Graph} {V E' E : Set ℕ} {P : Path} (hP : P.IsPat
     (hE : ∀ e ∈ P.edges, e ∈ E) {v : ℕ} (hv : v ∈ P.verts) :
     WalkIn (G.keepEdges E).adj {w | w ∈ P.verts} v P.last := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv
-  have hl : P.last = P.verts[P.verts.length - 1]'(by omega) := by
+  have hl : P.last = P.verts[P.verts.length - 1]'(by wr_omega) := by
     unfold Path.last
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega)]
+      List.getElem?_eq_getElem (by wr_omega)]
     rfl
   rw [hl]
-  exact Path.walkIn_keepEdges hP hE i _ hi (by omega)
+  exact Path.walkIn_keepEdges hP hE i _ hi (by wr_omega)
 
 theorem firstContactPrefix_first (P : Path) (C : Cycle) :
     (firstContactPrefix P C).first = P.first := by
@@ -220,7 +220,7 @@ theorem union_sub : fw.union.IsSubgraphOf S.graph := by
       · rw [h1, h2]; exact ⟨hf, Or.inl ha⟩
 
 theorem union_agree (ht2 : 2 ≤ t) :
-    fw.union.AgreesOn (raysOn cy.allRadials fw.usedRays) (cy.outerAt ⟨t - 2, by omega⟩) := by
+    fw.union.AgreesOn (raysOn cy.allRadials fw.usedRays) (cy.outerAt ⟨t - 2, by wr_omega⟩) := by
   have h := fw.hunion_agree ht2
   have e : unionPaths (fw.usedRays.toList.map cy.allRadials) =
       raysOn cy.allRadials fw.usedRays := by
@@ -245,10 +245,10 @@ theorem union_agree (ht2 : 2 ≤ t) :
 
 /-- **The union of a fan is supported at the last cycle**. -/
 theorem union_supported (ht2 : 2 ≤ t) :
-    SubgraphSupportedAt fw.union cy.allRadials fw.usedRays (cy.closedInnerAt ⟨t - 1, by omega⟩)
-      (cy.C ⟨t - 1, by omega⟩) :=
-  TracedMap.sub_supported cy.hCyl cy.isRays fw.union_sub (i := ⟨t - 2, by omega⟩)
-    (fw.union_agree ht2) (Fin.mk_le_mk.mpr (by omega))
+    SubgraphSupportedAt fw.union cy.allRadials fw.usedRays (cy.closedInnerAt ⟨t - 1, by wr_omega⟩)
+      (cy.C ⟨t - 1, by wr_omega⟩) :=
+  TracedMap.sub_supported cy.hCyl cy.isRays fw.union_sub (i := ⟨t - 2, by wr_omega⟩)
+    (fw.union_agree ht2) (Fin.mk_le_mk.mpr (by wr_omega))
 
 /-- The connected set and the tails. -/
 def srcPart : Set ℕ := {v | v ∈ fw.srcSet ∨ ∃ j, v ∈ (fw.tails j).verts}
@@ -320,7 +320,7 @@ theorem prefix_in (ht2 : 2 ≤ t) {X : Set ℕ}
       (S.graph.edge ⟨e, h⟩).1 ∈ X ∨ (S.graph.edge ⟨e, h⟩).2 ∈ X →
       (S.graph.edge ⟨e, h⟩).1 ∈ X ∧ (S.graph.edge ⟨e, h⟩).2 ∈ X)
     {k : Fin t} (hk : k ∈ fw.usedRays) (h0 : (cy.allRadials k).first ∈ X) :
-    ∀ v ∈ (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by omega⟩)).verts, v ∈ X :=
+    ∀ v ∈ (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by wr_omega⟩)).verts, v ∈ X :=
   Path.verts_closed (firstContactPrefix_isPathIn (cy.isRays.isPath k) _)
     (fun e he => ((fw.union_supported ht2).2.2 k hk).2 e he) hcl
     (by rw [firstContactPrefix_first]; exact h0)
@@ -334,7 +334,7 @@ theorem used_cases (ht2 : 2 ≤ t) {k : Fin t} (hk : k ∈ fw.usedRays) :
       (∃ i, (cy.allRadials k).first = (cy.blue (fw.railBlue i)).first) := by
   have hv : (cy.allRadials k).first ∈ fw.union.verts :=
     ((fw.union_supported ht2).2.2 k hk).1 _ (by
-      rw [← firstContactPrefix_first (cy.allRadials k) (cy.C ⟨t - 1, by omega⟩)]
+      rw [← firstContactPrefix_first (cy.allRadials k) (cy.C ⟨t - 1, by wr_omega⟩)]
       exact Path.first_mem_verts (firstContactPrefix_isPathIn (cy.isRays.isPath k) _).1)
   have hs : (cy.allRadials k).first ∈ S.sites :=
     cy.isRays.2.2.subset _ (List.mem_ofFn.mpr ⟨k, rfl⟩)
@@ -382,7 +382,7 @@ theorem mem_railRays {ρ : Path} : ρ ∈ selectedRays cy.allRadials fw.railPair
   · rintro ⟨i, hρ⟩
     have h1 := (fw.railBlue i).2
     have h2 := (fw.railRed i).2
-    refine ⟨_, List.mem_ofFn.mpr ⟨i, rfl⟩, ⟨by dsimp only; omega, by dsimp only; omega⟩, ?_⟩
+    refine ⟨_, List.mem_ofFn.mpr ⟨i, rfl⟩, ⟨by dsimp only; wr_omega, by dsimp only; wr_omega⟩, ?_⟩
     rcases hρ with rfl | rfl
     · left; exact (cy.allRadials_blue _).symm
     · right; exact (cy.allRadials_red _).symm
@@ -392,15 +392,15 @@ another kind has its prefix in the set and the tails, which miss the paths, and 
 radial path used by a path stays on that path. -/
 theorem rails_supported (ht2 : 2 ≤ t) :
     IsSupportedAt (List.ofFn fw.rails) (selectedRays cy.allRadials fw.railPairs)
-      (cy.closedInnerAt ⟨t - 1, by omega⟩) (cy.C ⟨t - 1, by omega⟩) := by
+      (cy.closedInnerAt ⟨t - 1, by wr_omega⟩) (cy.C ⟨t - 1, by wr_omega⟩) := by
   have he := cy.ht_even
   have hsupp := fw.union_supported ht2
   have hpath : ∀ k : Fin t,
-      (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by omega⟩)).IsPathIn S.graph
+      (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by wr_omega⟩)).IsPathIn S.graph
         {v | v < S.graph.n} {e | e < S.graph.m} :=
     fun k => firstContactPrefix_isPathIn (cy.isRays.isPath k) _
   have hcase : ∀ k ∈ fw.usedRays,
-      (∀ v ∈ (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by omega⟩)).verts,
+      (∀ v ∈ (firstContactPrefix (cy.allRadials k) (cy.C ⟨t - 1, by wr_omega⟩)).verts,
         v ∈ fw.srcPart) ∨ cy.allRadials k ∈ selectedRays cy.allRadials fw.railPairs := by
     intro k hk
     rcases fw.used_cases ht2 hk with h | ⟨j, h⟩ | ⟨i, h⟩ | ⟨i, h⟩
@@ -411,19 +411,19 @@ theorem rails_supported (ht2 : 2 ≤ t) :
       rw [h, ← fw.htail_end j]
       exact Or.inr ⟨j, Path.last_mem_verts (fw.htail_path j).1⟩
     · right
-      have hk' : k = ⟨(fw.railRed i).1, by have := (fw.railRed i).2; omega⟩ :=
+      have hk' : k = ⟨(fw.railRed i).1, by have := (fw.railRed i).2; wr_omega⟩ :=
         cy.isRays.first_injective (h.trans (by rw [cy.allRadials_red]))
       rw [hk', cy.allRadials_red]
       exact fw.mem_railRays.mpr ⟨i, Or.inr rfl⟩
     · right
-      have hk' : k = ⟨t / 2 + (fw.railBlue i).1, by have := (fw.railBlue i).2; omega⟩ :=
+      have hk' : k = ⟨t / 2 + (fw.railBlue i).1, by have := (fw.railBlue i).2; wr_omega⟩ :=
         cy.isRays.first_injective (h.trans (by rw [cy.allRadials_blue]))
       rw [hk', cy.allRadials_blue]
       exact fw.mem_railRays.mpr ⟨i, Or.inl rfl⟩
   -- The prefix of a radial path used by a path lies on that path.
   have hrail : ∀ ρ ∈ selectedRays cy.allRadials fw.railPairs, ∃ i, ∃ k ∈ fw.usedRays,
       ρ = cy.allRadials k ∧
-      ∀ v ∈ (firstContactPrefix ρ (cy.C ⟨t - 1, by omega⟩)).verts, v ∈ (fw.rails i).verts := by
+      ∀ v ∈ (firstContactPrefix ρ (cy.C ⟨t - 1, by wr_omega⟩)).verts, v ∈ (fw.rails i).verts := by
     intro ρ hρ
     obtain ⟨i, hρ | hρ⟩ := fw.mem_railRays.mp hρ
     · refine ⟨i, _, fw.hused_rail_b i, hρ.trans (cy.allRadials_blue _).symm, ?_⟩
@@ -512,42 +512,42 @@ theorem lift_site (c : Fin 2) {A : Set ℕ} {v : ℕ} (hv : v ∈ out.liftV c A)
 include out in
 theorem half_pos : 0 < x / 2 := by
   have := (out.cylc 0).ht_even
-  omega
+  wr_omega
 
 theorem cfirst_red (c : Fin 2) (i : Fin (x / 2)) :
-    out.cfirst c ⟨i.1, by have := i.2; omega⟩ = ((out.cylc c).red i).first := by
+    out.cfirst c ⟨i.1, by have := i.2; wr_omega⟩ = ((out.cylc c).red i).first := by
   unfold cfirst
   rw [(out.cylc c).allRadials_red i]
 
 theorem cfirst_blue (c : Fin 2) (j : Fin (x / 2)) :
-    out.cfirst c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; omega⟩ =
+    out.cfirst c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; wr_omega⟩ =
       ((out.cylc c).blue j).first := by
   unfold cfirst
   rw [(out.cylc c).allRadials_blue j]
 
 theorem pfirst_red (c : Fin 2) (i : Fin (x / 2)) :
-    out.pfirst c ⟨i.1, by have := i.2; omega⟩ = (cyl.red (out.rMap c i)).first := by
+    out.pfirst c ⟨i.1, by have := i.2; wr_omega⟩ = (cyl.red (out.rMap c i)).first := by
   unfold pfirst
   rw [out.prad_red c i]
 
 theorem pfirst_blue (c : Fin 2) (j : Fin (x / 2)) :
-    out.pfirst c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; omega⟩ =
+    out.pfirst c ⟨x / 2 + j.1, by have := j.2; have := (out.cylc c).ht_even; wr_omega⟩ =
       (cyl.blue (out.bMap c j)).first := by
   unfold pfirst
   rw [out.prad_blue c j]
 
 /-- Each child radial path is red or blue. -/
 theorem idx_cases (c : Fin 2) (idx : Fin x) :
-    (∃ k : Fin (x / 2), idx = ⟨k.1, by have := k.2; omega⟩) ∨
+    (∃ k : Fin (x / 2), idx = ⟨k.1, by have := k.2; wr_omega⟩) ∨
       ∃ k : Fin (x / 2), idx = ⟨x / 2 + k.1, by
-        have := k.2; have := (out.cylc c).ht_even; omega⟩ := by
+        have := k.2; have := (out.cylc c).ht_even; wr_omega⟩ := by
   have he := (out.cylc c).ht_even
   by_cases h : idx.1 < x / 2
   · exact Or.inl ⟨⟨idx.1, h⟩, rfl⟩
   · right
-    refine ⟨⟨idx.1 - x / 2, by have := idx.2; omega⟩, Fin.ext ?_⟩
+    refine ⟨⟨idx.1 - x / 2, by have := idx.2; wr_omega⟩, Fin.ext ?_⟩
     dsimp only
-    omega
+    wr_omega
 
 theorem red_first_inj {i i' : Fin (t / 2)} (h : (cyl.red i).first = (cyl.red i').first) :
     i = i' := by
@@ -560,7 +560,7 @@ theorem blue_first_inj {j j' : Fin (t / 2)} (h : (cyl.blue j).first = (cyl.blue 
   rw [← cyl.allRadials_blue j, ← cyl.allRadials_blue j'] at h
   have := congrArg Fin.val (cyl.isRays.first_injective h)
   dsimp only at this
-  exact Fin.ext (by omega)
+  exact Fin.ext (by wr_omega)
 
 theorem red_ne_blue (i j : Fin (t / 2)) : (cyl.red i).first ≠ (cyl.blue j).first := by
   intro h
@@ -568,7 +568,7 @@ theorem red_ne_blue (i j : Fin (t / 2)) : (cyl.red i).first ≠ (cyl.blue j).fir
   have := congrArg Fin.val (cyl.isRays.first_injective h)
   dsimp only at this
   have := i.2
-  omega
+  wr_omega
 
 /-- The end of a red radial path outside the image of `rMap` is not a parent end of a child radial
 path. -/
@@ -625,7 +625,7 @@ theorem nearRed_gap (hS : S.sites.Nodup) (c : Fin 2) (i : Fin (t / 2))
         (S.sites.idxOf (cyl.red (out.rMap c (out.nearRed c i))).first)
         (S.sites.idxOf (cyl.red i).first) (S.sites.idxOf z)) := by
   have hev := cyl.ht_even
-  set A := List.ofFn fun k : Fin t => (cyl.allRadials k).first with hA
+  wr_set A := List.ofFn fun k : Fin t => (cyl.allRadials k).first with hA
   have hAo : CyclicSublist A S.sites := cyl.isRays.2.2
   have hAn : A.Nodup := hAo.nodup hS
   have hidx : ∀ k : Fin t, A.idxOf (cyl.allRadials k).first = k.1 := by
@@ -634,9 +634,9 @@ theorem nearRed_gap (hS : S.sites.Nodup) (c : Fin 2) (i : Fin (t / 2))
     simpa [hA] using h
   have hmem : ∀ k : Fin t, (cyl.allRadials k).first ∈ A := fun k => List.mem_ofFn.mpr ⟨k, rfl⟩
   have hred : ∀ r : Fin (t / 2), (cyl.red r).first =
-      (cyl.allRadials ⟨r.1, by have := r.2; omega⟩).first := fun r => by
+      (cyl.allRadials ⟨r.1, by have := r.2; wr_omega⟩).first := fun r => by
     rw [cyl.allRadials_red]
-  set R := out.rMap c (out.nearRed c i) with hR
+  wr_set R := out.rMap c (out.nearRed c i) with hR
   have hz : ∀ z ∈ out.pfl c, ∃ k : Fin t, z = (cyl.allRadials k).first ∧
       ((∃ m : Fin (x / 2), k.1 = (out.rMap c m).1) ∨ t / 2 ≤ k.1) := by
     intro z hz
@@ -644,7 +644,7 @@ theorem nearRed_gap (hS : S.sites.Nodup) (c : Fin 2) (i : Fin (t / 2))
     refine ⟨out.pray c idx, rfl, ?_⟩
     rcases out.idx_cases c idx with ⟨m, rfl⟩ | ⟨m, rfl⟩
     · left; exact ⟨m, by rw [out.pray_red c m]⟩
-    · right; rw [out.pray_blue c m]; dsimp only; omega
+    · right; rw [out.pray_blue c m]; dsimp only; wr_omega
   have htr : ∀ a b z : Fin t, CyclicBetween (S.sites.idxOf (cyl.allRadials a).first)
       (S.sites.idxOf (cyl.allRadials b).first) (S.sites.idxOf (cyl.allRadials z).first) ↔
       CyclicBetween a.1 b.1 z.1 := by
@@ -661,11 +661,11 @@ theorem nearRed_gap (hS : S.sites.Nodup) (c : Fin 2) (i : Fin (t / 2))
     rcases hk with ⟨m, hm⟩ | hk
     · have := hmin m (by
         show i.1 < (out.rMap c m).1
-        omega)
+        wr_omega)
       have : R.1 ≤ (out.rMap c m).1 := this
-      omega
+      wr_omega
     · have := R.2
-      omega
+      wr_omega
   · right
     intro z hzm hb
     obtain ⟨k, rfl, hk⟩ := hz z hzm
@@ -674,14 +674,14 @@ theorem nearRed_gap (hS : S.sites.Nodup) (c : Fin 2) (i : Fin (t / 2))
       have h1 : R.1 ≤ i.1 := hle _
       have h2 : R ≠ i := hi _
       have h3 : R.1 ≠ i.1 := fun h => h2 (Fin.ext h)
-      omega
+      wr_omega
     unfold CyclicBetween at hb
     simp only [hlt', ↓reduceIte] at hb
     rcases hk with ⟨m, hm⟩ | hk
     · have : (out.rMap c m).1 ≤ R.1 := hmax m
-      omega
+      wr_omega
     · have := i.2
-      omega
+      wr_omega
 
 /-! ## The break of a lifted fan -/
 
@@ -813,7 +813,7 @@ theorem fan_railLinkage (hx2 : 2 ≤ x) (c : Fin 2) {x' : ℕ}
     have := congrArg Fin.val (out.cfirst_injective c h)
     dsimp only at this
     have := (fw.railRed i).2
-    omega
+    wr_omega
   · rw [out.endPairs_rails c fw]
     exact fw.rails_supported hx2
 
@@ -825,11 +825,11 @@ variable (c : Fin 2) {x' : ℕ} (fw : FanWitness (out.Sc c) (out.cylc c) B x')
 
 /-- The child radial path of the blue end of a fan. -/
 def bI : Fin x :=
-  ⟨x / 2 + fw.blueIdx.1, by have := fw.blueIdx.2; have := (out.cylc c).ht_even; omega⟩
+  ⟨x / 2 + fw.blueIdx.1, by have := fw.blueIdx.2; have := (out.cylc c).ht_even; wr_omega⟩
 
 /-- The child radial path of the end of tail `j`. -/
 def tI (j : Fin (2 * B - 1)) : Fin x :=
-  ⟨(fw.tailRed j).1, by have := (fw.tailRed j).2; omega⟩
+  ⟨(fw.tailRed j).1, by have := (fw.tailRed j).2; wr_omega⟩
 
 /-- The lifted set: the image of the set and the leg of its blue radial path. -/
 noncomputable def liftSrc : Finset ℕ := by
@@ -991,7 +991,7 @@ theorem railPairs_getElem (i : Fin x') (h : i.1 < fw.railPairs.length) :
 
 theorem liftRail_link (hx2 : 2 ≤ x) :
     IsRayLinkage S cyl.allRadials (out.liftPairs c fw.railPairs)
-      (out.liftPaths c fw.railPairs (List.ofFn fw.rails)) (cyl.outerAt ⟨t - 2, by omega⟩) :=
+      (out.liftPaths c fw.railPairs (List.ofFn fw.rails)) (cyl.outerAt ⟨t - 2, by wr_omega⟩) :=
   out.lift_linkage c (out.fan_railLinkage hx2 c fw)
 
 theorem liftRail_ends (hx2 : 2 ≤ x) (i : Fin x') :
@@ -1001,8 +1001,8 @@ theorem liftRail_ends (hx2 : 2 ≤ x) (i : Fin x') :
   obtain ⟨a, b, ha, hb, -, -, h1, h2⟩ := out.liftPaths_ends c (out.fan_railLinkage hx2 c fw) i.1 hl
   rw [out.railPairs_getElem c fw i hl] at ha hb
   have ea : a = ⟨x / 2 + (fw.railBlue i).1, by
-      have := (fw.railBlue i).2; have := (out.cylc c).ht_even; omega⟩ := Fin.ext ha.symm
-  have eb : b = ⟨(fw.railRed i).1, by have := (fw.railRed i).2; omega⟩ := Fin.ext hb.symm
+      have := (fw.railBlue i).2; have := (out.cylc c).ht_even; wr_omega⟩ := Fin.ext ha.symm
+  have eb : b = ⟨(fw.railRed i).1, by have := (fw.railRed i).2; wr_omega⟩ := Fin.ext hb.symm
   unfold liftRail
   rw [h1, h2, ea, eb, out.pfirst_blue, out.pfirst_red]
   exact ⟨rfl, rfl⟩
@@ -1028,9 +1028,9 @@ theorem red_site (i : Fin (t / 2)) : (cyl.red i).first ∈ S.sites := by
 (`Crosses.left_iff_of_gap`). -/
 theorem cross_nearRed (hS : S.sites.Nodup) (c : Fin 2) {i : Fin (t / 2)}
     (hi : ∀ k, out.rMap c k ≠ i) {a c' d : Fin x}
-    (hRa : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; omega⟩ : Fin x) ≠ a)
-    (hRc : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; omega⟩ : Fin x) ≠ c')
-    (hRd : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; omega⟩ : Fin x) ≠ d)
+    (hRa : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; wr_omega⟩ : Fin x) ≠ a)
+    (hRc : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; wr_omega⟩ : Fin x) ≠ c')
+    (hRd : (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; wr_omega⟩ : Fin x) ≠ d)
     (h : Crosses S.sites (out.pfirst c a) (cyl.red (out.rMap c (out.nearRed c i))).first
       (out.pfirst c c') (out.pfirst c d)) :
     Crosses S.sites (out.pfirst c a) (cyl.red i).first (out.pfirst c c') (out.pfirst c d) := by
@@ -1038,7 +1038,7 @@ theorem cross_nearRed (hS : S.sites.Nodup) (c : Fin 2) {i : Fin (t / 2)}
   have hRp : (cyl.red (out.rMap c (out.nearRed c i))).first ∈ out.pfl c := by
     rw [← out.pfirst_red]; exact out.pfirst_mem c _
   have hne : ∀ z ∈ out.pfl c, (cyl.red i).first ≠ z := fun z hz he => hnot (he ▸ hz)
-  have hRne : ∀ b : Fin x, (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; omega⟩ : Fin x) ≠
+  have hRne : ∀ b : Fin x, (⟨(out.nearRed c i).1, by have := (out.nearRed c i).2; wr_omega⟩ : Fin x) ≠
       b → (cyl.red (out.rMap c (out.nearRed c i))).first ≠ out.pfirst c b := by
     intro b hb he
     rw [← out.pfirst_red] at he
@@ -1060,9 +1060,9 @@ theorem lift_cross_disc (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (r : Fin (t / 2))
   rw [he1, he2, ← out.pfirst_bI, ← out.pfirst_blue c (fw.railBlue i),
     ← out.pfirst_red c (fw.railRed i)]
   have hpar : ∀ k : Fin (x / 2), ¬ fw.onDiscarded ((out.cylc c).red k).first →
-      Crosses S.sites (out.pfirst c (out.bI c fw)) (out.pfirst c ⟨k.1, by omega⟩)
-        (out.pfirst c ⟨x / 2 + (fw.railBlue i).1, by omega⟩)
-        (out.pfirst c ⟨(fw.railRed i).1, by omega⟩) := by
+      Crosses S.sites (out.pfirst c (out.bI c fw)) (out.pfirst c ⟨k.1, by wr_omega⟩)
+        (out.pfirst c ⟨x / 2 + (fw.railBlue i).1, by wr_omega⟩)
+        (out.pfirst c ⟨(fw.railRed i).1, by wr_omega⟩) := by
     intro k hk
     have h := fw.hcross_disc_blue k hk i hi
     rw [(fw.hrail_ends i).1, (fw.hrail_ends i).2, ← out.cfirst_bI, ← out.cfirst_red c k,
@@ -1071,7 +1071,7 @@ theorem lift_cross_disc (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (r : Fin (t / 2))
     intro he
     have := congrArg Fin.val he
     simp only [bI] at this
-    omega
+    wr_omega
   by_cases hm : ∃ k, out.rMap c k = r
   · obtain ⟨k, rfl⟩ := hm
     rw [← out.pfirst_red c k] at hr ⊢
@@ -1085,11 +1085,11 @@ theorem lift_cross_disc (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (r : Fin (t / 2))
     · intro he
       have := congrArg Fin.val he
       simp only [bI] at this
-      omega
+      wr_omega
     · intro he
       have := congrArg Fin.val he
       dsimp only at this
-      omega
+      wr_omega
     · intro he
       have hrr : out.nearRed c r = fw.railRed i := Fin.ext (Fin.mk.inj_iff.mp he)
       apply hr
@@ -1114,9 +1114,9 @@ theorem lift_cross_cont (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (b r : Fin (t / 2))
   rw [he1, he2, ← out.pfirst_blue c kb, ← out.pfirst_blue c (fw.railBlue i),
     ← out.pfirst_red c (fw.railRed i)]
   have hpar : ∀ k : Fin (x / 2), fw.onDiscarded ((out.cylc c).red k).first →
-      Crosses S.sites (out.pfirst c ⟨x / 2 + kb.1, by omega⟩) (out.pfirst c ⟨k.1, by omega⟩)
-        (out.pfirst c ⟨x / 2 + (fw.railBlue i).1, by omega⟩)
-        (out.pfirst c ⟨(fw.railRed i).1, by omega⟩) := by
+      Crosses S.sites (out.pfirst c ⟨x / 2 + kb.1, by wr_omega⟩) (out.pfirst c ⟨k.1, by wr_omega⟩)
+        (out.pfirst c ⟨x / 2 + (fw.railBlue i).1, by wr_omega⟩)
+        (out.pfirst c ⟨(fw.railRed i).1, by wr_omega⟩) := by
     intro k hk
     have h := fw.hcross_cont_blue kb k hb hbr' hk i hi
     rw [(fw.hrail_ends i).1, (fw.hrail_ends i).2, ← out.cfirst_blue c kb, ← out.cfirst_red c k,
@@ -1125,7 +1125,7 @@ theorem lift_cross_cont (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (b r : Fin (t / 2))
     intro he
     have := congrArg Fin.val he
     dsimp only at this
-    omega
+    wr_omega
   by_cases hm : ∃ k, out.rMap c k = r
   · obtain ⟨k, rfl⟩ := hm
     rw [← out.pfirst_red c k] at hr ⊢
@@ -1139,24 +1139,24 @@ theorem lift_cross_cont (hS : S.sites.Nodup) (hx2 : 2 ≤ x) (b r : Fin (t / 2))
     · intro he
       have := congrArg Fin.val he
       dsimp only at this
-      omega
+      wr_omega
     · intro he
       have := congrArg Fin.val he
       dsimp only at this
-      omega
+      wr_omega
     · intro he
       have hrr : out.nearRed c r = fw.railRed i := Fin.ext (Fin.mk.inj_iff.mp he)
       rw [hrr] at hr
       have := (fw.hrail_red_disc i).mp hr
-      omega
+      wr_omega
 
 /-- The child radial path of the blue end of path `i`. -/
 def railBI (i : Fin x') : Fin x :=
-  ⟨x / 2 + (fw.railBlue i).1, by have := (fw.railBlue i).2; have := (out.cylc c).ht_even; omega⟩
+  ⟨x / 2 + (fw.railBlue i).1, by have := (fw.railBlue i).2; have := (out.cylc c).ht_even; wr_omega⟩
 
 /-- The child radial path of the red end of path `i`. -/
 def railRI (i : Fin x') : Fin x :=
-  ⟨(fw.railRed i).1, by have := (fw.railRed i).2; omega⟩
+  ⟨(fw.railRed i).1, by have := (fw.railRed i).2; wr_omega⟩
 
 theorem cfirst_railBI (i : Fin x') :
     out.cfirst c (out.railBI c fw i) = ((out.cylc c).blue (fw.railBlue i)).first :=
@@ -1311,7 +1311,7 @@ def liftUsed : Finset (Fin t) := fw.usedRays.image (out.pray c)
 /-- **The lifted fan agrees with its radial paths on `O_{t-2}`** (from `Lemma108Out.extend_sub`). -/
 theorem liftUnion_agree (hx2 : 2 ≤ x) :
     (out.liftUnion c fw).AgreesOn (unionPaths ((out.liftUsed c fw).toList.map cyl.allRadials))
-      (cyl.outerAt ⟨t - 2, by omega⟩) := by
+      (cyl.outerAt ⟨t - 2, by wr_omega⟩) := by
   classical
   have h := (out.extend_sub c fw.union fw.usedRays fw.union_sub (fw.union_supported hx2)).2.2
   have e : unionPaths ((out.liftUsed c fw).toList.map cyl.allRadials) =

@@ -62,7 +62,7 @@ lemma wcCnt_eq_iff {W : ℕ → ℕ} {n : ℕ} {L : List ℕ} (hnd : L.Nodup)
   constructor
   · intro h
     have heq : L.toFinset ∩ wcCopies W v = wcCopies W v :=
-      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by omega)
+      Finset.eq_of_subset_of_card_le Finset.inter_subset_right (by wr_omega)
     rw [← heq]
     exact Finset.inter_subset_left
   · intro h
@@ -128,26 +128,26 @@ theorem wcCount_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       Assn.list cnt ((List.range n).map (wcCnt W n (S.take t)))]⟩
   · have hx : S[t] < wcOff W n := hS _ (List.getElem_mem hhi)
     obtain ⟨hon, -⟩ := wcOwner_spec hx
-    have hr1 : (1 :: S.length :: S ++ R)[t + 2]'(by simp; omega) = S[t] := by
+    have hr1 : (1 :: S.length :: S ++ R)[t + 2]'(by simp; wr_omega) = S[t] := by
       simp [List.getElem_append_left hhi]
-    have hr2 : ((List.range (wcOff W n)).map (wcOwner W n))[S[t]]'(by simp; omega) =
+    have hr2 : ((List.range (wcOff W n)).map (wcOwner W n))[S[t]]'(by simp; wr_omega) =
         wcOwner W n S[t] := by simp
-    have hr3 : ((List.range n).map (wcCnt W n (S.take t)))[wcOwner W n S[t]]'(by simp; omega) =
+    have hr3 : ((List.range n).map (wcCnt W n (S.take t)))[wcOwner W n S[t]]'(by simp; wr_omega) =
         wcCnt W n (S.take t) (wcOwner W n S[t]) := by simp
     have hle : wcCnt W n (S.take t) (wcOwner W n S[t]) + 1 < 2 ^ w := by
       have := wcCnt_le W n (S.take t) (wcOwner W n S[t])
       simp at this
-      omega
+      wr_omega
     have htk : S.take (t + 1) = S.take t ++ [S[t]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]
-    have hc1 : (1 :: S.length :: S ++ R)[t + 2]'(by simp; omega) <
+    have hc1 : (1 :: S.length :: S ++ R)[t + 2]'(by simp; wr_omega) <
         ((List.range (wcOff W n)).map (wcOwner W n)).length := by
       simp only [hr1]; simpa using hx
     have hc2 : ((List.range (wcOff W n)).map (wcOwner W n))[(1 :: S.length :: S ++ R)[t + 2]'(by
-        simp; omega)]'hc1 < ((List.range n).map (wcCnt W n (S.take t))).length := by
+        simp; wr_omega)]'hc1 < ((List.range n).map (wcCnt W n (S.take t))).length := by
       simp only [hr1, hr2]; simpa using hon
     have hc3 : ((List.range n).map (wcCnt W n (S.take t)))[((List.range (wcOff W n)).map
-        (wcOwner W n))[(1 :: S.length :: S ++ R)[t + 2]'(by simp; omega)]'hc1]'hc2 + 1 <
+        (wcOwner W n))[(1 :: S.length :: S ++ R)[t + 2]'(by simp; wr_omega)]'hc1]'hc2 + 1 <
         2 ^ w := by
       simp only [hr1, hr2, hr3]; exact hle
     sep_step
@@ -166,7 +166,7 @@ lemma wcPre_one {F : ℕ → ℕ} (hF : F 0 = 0) (N : ℕ) : wcPre F N 1 = List.
   intro i h1 h2
   rw [getElem_wcPre]
   by_cases hi : i < 1
-  · simp [show i = 0 by omega, hF]
+  · simp [show i = 0 by wr_omega, hF]
   · simp [hi]
 
 /-- Write the first copy `wcOff w v` of each vertex `v ≤ n` at `op`, and return the number
@@ -190,20 +190,20 @@ def wcPrefixSpec (w : ℕ) : Spec (ℕ × List ℕ) where
 theorem wcPrefix_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some wcPrefix) :
     Meets w p f ((wcPrefixSpec w).withCost fun x _ => 30 * x.1 + 20) := by
   sep_enter ⟨n, wl⟩ with hwl hN hw
-  set W := wcW wl with hW
+  wr_set W := wcW wl with hW
   sep_apply (show Assn.list op (List.replicate (n + 1) 0) =
     Assn.list op (wcPre (wcOff W) (n + 1) (0 + 1)) by rw [wcPre_one rfl])
   sep_for fun v => ⟨[wa, op, n, v], v ≤ n, 20 * (n - v) + 5,
     [Assn.list wa wl, Assn.list op (wcPre (wcOff W) (n + 1) (v + 1))]⟩
-  · have hv1 := wcOff_mono W (show v + 1 ≤ n by omega)
+  · have hv1 := wcOff_mono W (show v + 1 ≤ n by wr_omega)
     rw [wcOff_succ] at hv1
-    have hr1 : (wcPre (wcOff W) (n + 1) (v + 1))[v]'(by simp; omega) = wcOff W v := by
+    have hr1 : (wcPre (wcOff W) (n + 1) (v + 1))[v]'(by simp; wr_omega) = wcOff W v := by
       rw [getElem_wcPre]; simp
-    have hr2 : wl[v]'(by omega) = W v := by rw [hW, wcW, List.getD_eq_getElem _ _ (by omega)]
-    have hb : (wcPre (wcOff W) (n + 1) (v + 1))[v]'(by simp; omega) + wl[v]'(by omega) <
-        2 ^ w := by rw [hr1, hr2]; omega
-    have hl1 : v < (wcPre (wcOff W) (n + 1) (v + 1)).length := by simp; omega
-    have hl2 : v + 1 < (wcPre (wcOff W) (n + 1) (v + 1)).length := by simp; omega
+    have hr2 : wl[v]'(by wr_omega) = W v := by rw [hW, wcW, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hb : (wcPre (wcOff W) (n + 1) (v + 1))[v]'(by simp; wr_omega) + wl[v]'(by wr_omega) <
+        2 ^ w := by rw [hr1, hr2]; wr_omega
+    have hl1 : v < (wcPre (wcOff W) (n + 1) (v + 1)).length := by simp; wr_omega
+    have hl2 : v + 1 < (wcPre (wcOff W) (n + 1) (v + 1)).length := by simp; wr_omega
     sep_step
     rw [hr1, hr2, ← wcOff_succ, wcPre_set]
   · have hr : (wcPre (wcOff W) (n + 1) (n + 1))[n]'(by simp) = wcOff W n := by
@@ -232,8 +232,8 @@ lemma wcClr_set (F : ℕ → ℕ) (N t : ℕ) : (wcClr F N t).set t 0 = wcClr F 
   · subst h; simp
   · simp only [h, ↓reduceIte]
     by_cases hi : i < t
-    · simp [hi, show i < t + 1 by omega]
-    · simp [hi, show ¬ i < t + 1 by omega]
+    · simp [hi, show i < t + 1 by wr_omega]
+    · simp [hi, show ¬ i < t + 1 by wr_omega]
 
 /-- Mark the vertices `v < n` whose count is their weight, and clear the counts. -/
 wram_def wcPick (cnt, wa, out, n) {
@@ -277,12 +277,12 @@ theorem wcPick_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_for fun v => ⟨[cnt, wa, out, n, v], v ≤ n, 30 * (n - v) + 5,
     [Assn.list cnt (wcClr (fun v => cl.getD v 0) n v), Assn.list wa wl,
       Assn.list out (wcPre (wcPickF cl wl) n v)]⟩
-  · have hr1 : (wcClr (fun v => cl.getD v 0) n v)[v]'(by simp; omega) = cl.getD v 0 := by
+  · have hr1 : (wcClr (fun v => cl.getD v 0) n v)[v]'(by simp; wr_omega) = cl.getD v 0 := by
       rw [getElem_wcClr]; simp
-    have hr2 : wl[v]'(by omega) = wl.getD v 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-    have hlo : v < (wcPre (wcPickF cl wl) n v).length := by simp; omega
-    have hlc : v < (wcClr (fun v => cl.getD v 0) n v).length := by simp; omega
+    have hr2 : wl[v]'(by wr_omega) = wl.getD v 0 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hlo : v < (wcPre (wcPickF cl wl) n v).length := by simp; wr_omega
+    have hlc : v < (wcClr (fun v => cl.getD v 0) n v).length := by simp; wr_omega
     sep_step
     · have hP : wcPickF cl wl v = 1 := by
         rw [wcPickF, ite_eq_left_iff]; intro h; exact absurd (by rw [← hr1, ← hr2]; exact hcond) h

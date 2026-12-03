@@ -48,8 +48,8 @@ theorem dynSharedBag_iff_height {V : Type*} [Fintype V] [DecidableEq V]
     (∃ t : V, u ∈ D.bag t ∧ v ∈ D.bag t) ↔
       (if D.tree.height (D.topNode hD hv) < D.tree.height (D.topNode hD hu)
        then u ∈ D.bag (D.topNode hD hv) else v ∈ D.bag (D.topNode hD hu)) := by
-  set tu := D.topNode hD hu
-  set tv := D.topNode hD hv
+  wr_set tu := D.topNode hD hu
+  wr_set tv := D.topNode hD hv
   have hu_tu : u ∈ D.bag tu := D.topNode_mem_bag hD hu
   have hv_tv : v ∈ D.bag tv := D.topNode_mem_bag hD hv
   constructor
@@ -66,7 +66,7 @@ theorem dynSharedBag_iff_height {V : Type*} [Fintype V] [DecidableEq V]
         exact D.mem_bag_of_ancestor_of_mem_bag hD hu huv htv_t hut
       · have hlt : D.tree.height tu < D.tree.height tv :=
           dynHeight_lt_of_strict_ancestor D.tree hvu (Ne.symm heq)
-        simp only [show ¬ D.tree.height tv < D.tree.height tu by omega, ↓reduceIte]
+        simp only [show ¬ D.tree.height tv < D.tree.height tu by wr_omega, ↓reduceIte]
         exact D.mem_bag_of_ancestor_of_mem_bag hD hv hvu htu_t hvt
   · intro h
     split_ifs at h with hlt
@@ -230,11 +230,11 @@ theorem dynRun_eq_off_path_addEdge {numColors m ell : ℕ} {Q : Type*}
     have hch_sz : ∀ c ∈ D.tree.children w, D.tree.size c < sz := fun c hc => by
       have h1 := D.tree.size_eq_one_add_sum_children w
       have h2 := Finset.single_le_sum (f := D.tree.size) (fun _ _ => Nat.zero_le _) hc
-      omega
+      wr_omega
     have hcard_le : (D.tree.children w).card ≤ 2 := hbin w
     rcases Nat.lt_or_eq_of_le hcard_le with hlt | hcard2
     · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hlt) with hlt0 | hcard1
-      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by omega)
+      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by wr_omega)
         rw [hrun'.1 w hch0, hrun.1 w hch0]
         congr 1
         have hbg1 := leafBG_eq_inducedBG hBT' hch0
@@ -453,18 +453,18 @@ theorem dynCheckSharedBagH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {T
   sep_enter d with hB hu hv htoplen hlen hbllen hbaglen htu_cap htv_cap
     hcardU hcardV hblU hblV hbagU hbagV hws
   sep_words
-  set tu := d.topList.getD d.u 0
-  set tv := d.topList.getD d.v 0
-  have htu_get : d.topList[d.u]'(by omega) = tu := by rw [← List.getD_eq_getElem _ 0 (by omega)]
-  have htv_get : d.topList[d.v]'(by omega) = tv := by rw [← List.getD_eq_getElem _ 0 (by omega)]
-  have hhu_get : d.hList[tu]'(by omega) = d.hList.getD tu 0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]
-  have hhv_get : d.hList[tv]'(by omega) = d.hList.getD tv 0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]
-  have hcap_pos : 0 < d.cap := by omega
+  wr_set tu := d.topList.getD d.u 0
+  wr_set tv := d.topList.getD d.v 0
+  have htu_get : d.topList[d.u]'(by wr_omega) = tu := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+  have htv_get : d.topList[d.v]'(by wr_omega) = tv := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+  have hhu_get : d.hList[tu]'(by wr_omega) = d.hList.getD tu 0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+  have hhv_get : d.hList[tv]'(by wr_omega) = d.hList.getD tv 0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+  have hcap_pos : 0 < d.cap := by wr_omega
   have hB_lt : d.B ≤ d.cap * d.B := Nat.le_mul_of_pos_left _ hcap_pos
-  have htuB_lt : tu * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htu_cap (by omega)
-  have htvB_lt : tv * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htv_cap (by omega)
+  have htuB_lt : tu * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htu_cap (by wr_omega)
+  have htvB_lt : tv * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htv_cap (by wr_omega)
   have hpBag_end : pBag + d.cap * d.B ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by omega)))
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by wr_omega)))
     rwa [hbaglen] at this
   sep_step -- tu
   have htu1 : tu_1 = tu := by rw [htu_1, htu_get]
@@ -480,13 +480,13 @@ theorem dynCheckSharedBagH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {T
   subst hhv1
   sep_step -- if hv < hu
   · -- Branch hv < hu: search bagV for u
-    have hblV_get : d.blList[tv]'(by omega) = d.bagV.card := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hblV
+    have hblV_get : d.blList[tv]'(by wr_omega) = d.bagV.card := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblV
     sep_step -- lv
-    set vs := d.bagV.sort (· ≤ ·)
+    wr_set vs := d.bagV.sort (· ≤ ·)
     have hvs_len : vs.length = d.bagV.card := Finset.length_sort _
     have hTidx_le : (Tidx vs.length : ℤ) ≤ Tidx d.B :=
-      Nat.cast_le.mpr (hidx_mono _ _ (by omega))
+      Nat.cast_le.mpr (hidx_mono _ _ (by wr_omega))
     sep_apply (assn_flat_split_row pBag hbaglen htv_cap)
     sep_apply (show Assn.list (pBag + tv * d.B) (flatRow d.bagFlat d.B tv) =
         Assn.list (pBag + tv * d.B) vs *
@@ -501,20 +501,20 @@ theorem dynCheckSharedBagH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {T
     have hmem_iff : vs.idxOf d.u < d.bagV.card ↔ d.u ∈ d.bagV := by
       rw [← hvs_len, List.idxOf_lt_length_iff, Finset.mem_sort]
     sep_step -- if idx < lv
-    · have huV : d.u ∈ d.bagV := hmem_iff.mp (by omega)
+    · have huV : d.u ∈ d.bagV := hmem_iff.mp (by wr_omega)
       sep_step
-      simp only [show d.hList.getD tv 0 < d.hList.getD tu 0 by omega, ↓reduceIte, huV]
-    · have huV : d.u ∉ d.bagV := fun h => by have := hmem_iff.mpr h; omega
+      simp only [show d.hList.getD tv 0 < d.hList.getD tu 0 by wr_omega, ↓reduceIte, huV]
+    · have huV : d.u ∉ d.bagV := fun h => by have := hmem_iff.mpr h; wr_omega
       sep_step
-      simp only [show d.hList.getD tv 0 < d.hList.getD tu 0 by omega, ↓reduceIte, huV]
+      simp only [show d.hList.getD tv 0 < d.hList.getD tu 0 by wr_omega, ↓reduceIte, huV]
   · -- Branch ¬ (hv < hu): search bagU for v
-    have hblU_get : d.blList[tu]'(by omega) = d.bagU.card := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hblU
+    have hblU_get : d.blList[tu]'(by wr_omega) = d.bagU.card := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblU
     sep_step -- lu
-    set us := d.bagU.sort (· ≤ ·)
+    wr_set us := d.bagU.sort (· ≤ ·)
     have hus_len : us.length = d.bagU.card := Finset.length_sort _
     have hTidx_le : (Tidx us.length : ℤ) ≤ Tidx d.B :=
-      Nat.cast_le.mpr (hidx_mono _ _ (by omega))
+      Nat.cast_le.mpr (hidx_mono _ _ (by wr_omega))
     sep_apply (assn_flat_split_row pBag hbaglen htu_cap)
     sep_apply (show Assn.list (pBag + tu * d.B) (flatRow d.bagFlat d.B tu) =
         Assn.list (pBag + tu * d.B) us *
@@ -529,12 +529,12 @@ theorem dynCheckSharedBagH_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {T
     have hmem_iff : us.idxOf d.v < d.bagU.card ↔ d.v ∈ d.bagU := by
       rw [← hus_len, List.idxOf_lt_length_iff, Finset.mem_sort]
     sep_step -- if idx < lu
-    · have hvU : d.v ∈ d.bagU := hmem_iff.mp (by omega)
+    · have hvU : d.v ∈ d.bagU := hmem_iff.mp (by wr_omega)
       sep_step
-      simp only [show ¬ (d.hList.getD tv 0 < d.hList.getD tu 0) by omega, ↓reduceIte, hvU]
-    · have hvU : d.v ∉ d.bagU := fun h => by have := hmem_iff.mpr h; omega
+      simp only [show ¬ (d.hList.getD tv 0 < d.hList.getD tu 0) by wr_omega, ↓reduceIte, hvU]
+    · have hvU : d.v ∉ d.bagU := fun h => by have := hmem_iff.mpr h; wr_omega
       sep_step
-      simp only [show ¬ (d.hList.getD tv 0 < d.hList.getD tu 0) by omega, ↓reduceIte, hvU]
+      simp only [show ¬ (d.hList.getD tv 0 < d.hList.getD tu 0) by wr_omega, ↓reduceIte, hvU]
 
 end CheckSharedBagH
 

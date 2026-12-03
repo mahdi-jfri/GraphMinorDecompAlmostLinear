@@ -38,7 +38,7 @@ section StrengthenBagOps
 
 private lemma block_pop_one_sd (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -66,7 +66,7 @@ private lemma countLt_eq_insertPosSorted : ∀ (xs : List ℕ) (u : ℕ),
     · simp only [List.countP_cons, hxu, decide_true, ↓reduceIte]
       rw [countLt_eq_insertPosSorted xs u hpw.2]
     · simp only [List.countP_cons, hxu, decide_false, Bool.false_eq_true, ↓reduceIte, Nat.add_zero]
-      have hall : ∀ y ∈ xs, ¬ y < u := fun y hy => by have := hpw.1 y hy; omega
+      have hall : ∀ y ∈ xs, ¬ y < u := fun y hy => by have := hpw.1 y hy; wr_omega
       have h0 : xs.countP (fun v => decide (v < u)) = 0 := by
         rw [List.countP_eq_zero]; intro y hy; simp [hall y hy]
       exact h0
@@ -103,7 +103,7 @@ theorem stFindInsertPos_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨xs, u⟩ with hpw hws
   sep_words
   have hpB_end : 0 < xs.length → pBagRow + xs.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- pos := 0
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
@@ -116,10 +116,10 @@ theorem stFindInsertPos_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < xs.length := by omega
+    have hk_lt : k < xs.length := by wr_omega
     have hcnt_le : (xs.take k).countP (fun v => decide (v < u)) ≤ k :=
       le_trans (List.countP_le_length) (List.length_take_le k xs)
-    have hpB_k : pBagRow + k < 2 ^ ws := by have := hpB_end (by omega); omega
+    have hpB_k : pBagRow + k < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
     have htake_nxt : xs.take (k + 1) = xs.take k ++ [xs[k]'hk_lt] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some]
     sep_step -- v := mem[pBagRow + i]
@@ -131,12 +131,12 @@ theorem stFindInsertPos_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- i := i + 1
     · have hnxt : (xs.take (k + 1)).countP (fun x => decide (x < u)) =
           (xs.take k).countP (fun x => decide (x < u)) := by
-        rw [htake_nxt, List.countP_append, List.countP_singleton, decide_eq_false (by omega)]; simp
+        rw [htake_nxt, List.countP_append, List.countP_singleton, decide_eq_false (by wr_omega)]; simp
       sep_step -- skip
       sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = xs.length := by omega
+    have hk_eq : k = xs.length := by wr_omega
     subst k
     have hret : (xs.take xs.length).countP (fun v => decide (v < u)) = insertPosSorted xs u := by
       rw [List.take_length]; exact countLt_eq_insertPosSorted xs u hpw
@@ -189,13 +189,13 @@ theorem stInsertBagRow_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcp : 
   sep_apply (show Assn.block pTmpBag (xs.length + 1) =
     ⨆ tmp0 : List ℕ, ⌜tmp0.length = xs.length + 1⌝ * Assn.list pTmpBag tmp0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpB_end : 0 < xs.length → pBagRow + xs.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpT_end : pTmpBag + (xs.length + 1) ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pTmpBag) ‹tmp0.length = xs.length + 1›)
-  set dst := insertAtList xs pos u
+  wr_set dst := insertAtList xs pos u
   have hdst_len : dst.length = xs.length + 1 := insertAtList_length hpos
   sep_apply (show Assn.block pTmpBag (xs.length + 1) =
     Assn.list pTmpBag (dst.take 0) * Assn.block (pTmpBag + 0) (xs.length + 1 - 0) from by simp)
@@ -203,7 +203,7 @@ theorem stInsertBagRow_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcp : 
     have hK : Kcp ≤ Kcp * (xs.length + 1) := Nat.le_mul_of_pos_right Kcp (Nat.succ_pos _)
     have h1 : (2 * Kcp + 70) * (xs.length + 1) = 2 * (Kcp * (xs.length + 1)) + 70 * (xs.length + 1) := by ring
     have h2 : Kcp * (xs.length + 2) = Kcp * (xs.length + 1) + Kcp := by ring
-    omega
+    wr_omega
   sep_step -- i := 0
   sep_step -- k1 := kB + 1
   sep_while (fun st : ℕ × ℕ =>
@@ -218,38 +218,38 @@ theorem stInsertBagRow_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcp : 
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < xs.length + 1 := by omega
-    have htk_len : (dst.take k).length = k := by rw [List.length_take, Nat.min_eq_left (by omega)]
-    have htake_nxt : dst.take (k + 1) = dst.take k ++ [dst[k]'(by omega)] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some]
-    have hpT_k : pTmpBag + k < 2 ^ ws := by omega
+    have hk_lt : k < xs.length + 1 := by wr_omega
+    have htk_len : (dst.take k).length = k := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]
+    have htake_nxt : dst.take (k + 1) = dst.take k ++ [dst[k]'(by wr_omega)] := by
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some]
+    have hpT_k : pTmpBag + k < 2 ^ ws := by wr_omega
     sep_step -- if i < pos
-    · have hpB_k : pBagRow + k < 2 ^ ws := by have := hpB_end (by omega); omega
-      have hget : dst[k]'(by omega) = xs[k]'(by omega) := insertAtList_getElem_lt hpos hcond_1
+    · have hpB_k : pBagRow + k < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
+      have hget : dst[k]'(by wr_omega) = xs[k]'(by wr_omega) := insertAtList_getElem_lt hpos hcond_1
       sep_step -- seq_assoc
       sep_step -- v := mem[pBagRow + i]
-      sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by omega))
+      sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by wr_omega))
       sep_step -- mem[pTmpBag + i] := v
-      sep_apply (show Assn.list pTmpBag (dst.take k) * Assn.list (pTmpBag + k) ([v].set 0 (xs[k]'(by omega))) =
+      sep_apply (show Assn.list pTmpBag (dst.take k) * Assn.list (pTmpBag + k) ([v].set 0 (xs[k]'(by wr_omega))) =
         Assn.list pTmpBag (dst.take (k + 1)) from by rw [List.set_cons_zero, htake_nxt, hget, Assn.list_append, htk_len])
       sep_apply (show Assn.block (pTmpBag + k + 1) (xs.length + 1 - k - 1) =
         Assn.block (pTmpBag + (k + 1)) (xs.length + 1 - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
       sep_step -- i := i + 1
     · sep_step -- if i == pos
-      · have hget : dst[k]'(by omega) = u := by subst hcond_2; exact insertAtList_getElem_eq hpos
-        sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by omega))
+      · have hget : dst[k]'(by wr_omega) = u := by subst hcond_2; exact insertAtList_getElem_eq hpos
+        sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by wr_omega))
         sep_step -- mem[pTmpBag + i] := u
         sep_apply (show Assn.list pTmpBag (dst.take k) * Assn.list (pTmpBag + k) [u] =
           Assn.list pTmpBag (dst.take (k + 1)) from by rw [htake_nxt, hget, Assn.list_append, htk_len])
         sep_apply (show Assn.block (pTmpBag + k + 1) (xs.length + 1 - k - 1) =
           Assn.block (pTmpBag + (k + 1)) (xs.length + 1 - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
         sep_step -- i := i + 1
-      · have hpB_k1 : pBagRow + (k - 1) < 2 ^ ws := by have := hpB_end (by omega); omega
-        have hget : dst[k]'(by omega) = xs[k - 1]'(by omega) :=
-          insertAtList_getElem_gt hpos (by omega) hk_lt
+      · have hpB_k1 : pBagRow + (k - 1) < 2 ^ ws := by have := hpB_end (by wr_omega); wr_omega
+        have hget : dst[k]'(by wr_omega) = xs[k - 1]'(by wr_omega) :=
+          insertAtList_getElem_gt hpos (by wr_omega) hk_lt
         sep_step -- seq_assoc
         sep_step -- v := mem[pBagRow + (i - 1)]
-        sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by omega))
+        sep_apply (block_pop_one_sd (pTmpBag + k) (xs.length + 1 - k) (by wr_omega))
         sep_step -- mem[pTmpBag + i] := v
         sep_apply (show Assn.list pTmpBag (dst.take k) * Assn.list (pTmpBag + k) ([v_1].set 0 v) =
           Assn.list pTmpBag (dst.take (k + 1)) from by rw [List.set_cons_zero, hv, htake_nxt, hget, Assn.list_append, htk_len])
@@ -258,7 +258,7 @@ theorem stInsertBagRow_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcp : 
         sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = xs.length + 1 := by omega
+    have hk_eq : k = xs.length + 1 := by wr_omega
     subst k
     sep_apply (show Assn.list pTmpBag (dst.take (xs.length + 1)) *
         Assn.block (pTmpBag + (xs.length + 1)) (xs.length + 1 - (xs.length + 1)) =
@@ -266,7 +266,7 @@ theorem stInsertBagRow_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcp : 
       rw [Nat.sub_self, Assn.block_zero, mul_one, ← hdst_len, List.take_length])
     sep_apply (show Assn.list pBagRow xs * Assn.list (pBagRow + xs.length) pad0 =
       Assn.list pBagRow (xs ++ pad0) from by rw [Assn.list_append])
-    have hcat_len : (xs ++ pad0).length = dst.length := by rw [List.length_append, hdst_len]; omega
+    have hcat_len : (xs ++ pad0).length = dst.length := by rw [List.length_append, hdst_len]; wr_omega
     sep_step from (dst, xs ++ pad0) -- copyP
     sep_apply (Assn.list_le_block (a := pTmpBag) hdst_len)
     have hdst_cp : Kcp * (dst.length + 1) = Kcp * (xs.length + 2) := by rw [hdst_len]
@@ -317,53 +317,53 @@ theorem stReadShiftedCell_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((stReadShiftedCellSpec ws).withCost fun _ _ => 45) := by
   sep_enter d with hr hc hrp hcp hmlen hws
   sep_words
-  have hB_pos : 0 < d.B := by omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hpM_end : pMat + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hmlen]; exact Nat.mul_pos hB_pos hB_pos)); omega
-  have h1_ws : 1 < 2 ^ ws := by omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hmlen]; exact Nat.mul_pos hB_pos hB_pos)); wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hidx_lt : ∀ r0 c0 : ℕ, r0 < d.B → c0 < d.B → r0 * d.B + c0 < d.B * d.B := fun r0 c0 hr0 hc0 => by
-    have h1 : (r0 + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
+    have h1 : (r0 + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
     have h2 : (r0 + 1) * d.B = r0 * d.B + d.B := by ring
-    omega
+    wr_omega
   sep_step -- if r < pos
   · sep_step -- r0 := r
     sep_step -- if c < pos
     · sep_step -- c0 := c
       have hi : d.r * d.B + d.c < d.B * d.B := hidx_lt d.r d.c hr hc
       sep_step -- val := mem[...]
-      have hret : d.mat[d.r * d.B + d.c]'(by omega) =
+      have hret : d.mat[d.r * d.B + d.c]'(by wr_omega) =
           d.mat.getD ((if d.r < d.pos then d.r else d.r - 1) * d.B +
             (if d.c < d.pos then d.c else d.c - 1)) 0 := by
-        simp only [hcond, hcond_1, ↓reduceIte]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+        simp only [hcond, hcond_1, ↓reduceIte]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- return val
     · sep_step -- c0 := c - 1
-      have hi : d.r * d.B + (d.c - 1) < d.B * d.B := hidx_lt d.r (d.c - 1) hr (by omega)
+      have hi : d.r * d.B + (d.c - 1) < d.B * d.B := hidx_lt d.r (d.c - 1) hr (by wr_omega)
       sep_step -- val := mem[...]
-      have hret : d.mat[d.r * d.B + (d.c - 1)]'(by omega) =
+      have hret : d.mat[d.r * d.B + (d.c - 1)]'(by wr_omega) =
           d.mat.getD ((if d.r < d.pos then d.r else d.r - 1) * d.B +
             (if d.c < d.pos then d.c else d.c - 1)) 0 := by
-        simp only [hcond, show ¬ d.c < d.pos by omega, ↓reduceIte]
-        exact (List.getD_eq_getElem _ 0 (by omega)).symm
+        simp only [hcond, show ¬ d.c < d.pos by wr_omega, ↓reduceIte]
+        exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- return val
   · sep_step -- r0 := r - 1
     sep_step -- if c < pos
     · sep_step -- c0 := c
-      have hi : (d.r - 1) * d.B + d.c < d.B * d.B := hidx_lt (d.r - 1) d.c (by omega) hc
+      have hi : (d.r - 1) * d.B + d.c < d.B * d.B := hidx_lt (d.r - 1) d.c (by wr_omega) hc
       sep_step -- val := mem[...]
-      have hret : d.mat[(d.r - 1) * d.B + d.c]'(by omega) =
+      have hret : d.mat[(d.r - 1) * d.B + d.c]'(by wr_omega) =
           d.mat.getD ((if d.r < d.pos then d.r else d.r - 1) * d.B +
             (if d.c < d.pos then d.c else d.c - 1)) 0 := by
-        simp only [show ¬ d.r < d.pos by omega, hcond_1, ↓reduceIte]
-        exact (List.getD_eq_getElem _ 0 (by omega)).symm
+        simp only [show ¬ d.r < d.pos by wr_omega, hcond_1, ↓reduceIte]
+        exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- return val
     · sep_step -- c0 := c - 1
-      have hi : (d.r - 1) * d.B + (d.c - 1) < d.B * d.B := hidx_lt (d.r - 1) (d.c - 1) (by omega) (by omega)
+      have hi : (d.r - 1) * d.B + (d.c - 1) < d.B * d.B := hidx_lt (d.r - 1) (d.c - 1) (by wr_omega) (by wr_omega)
       sep_step -- val := mem[...]
-      have hret : d.mat[(d.r - 1) * d.B + (d.c - 1)]'(by omega) =
+      have hret : d.mat[(d.r - 1) * d.B + (d.c - 1)]'(by wr_omega) =
           d.mat.getD ((if d.r < d.pos then d.r else d.r - 1) * d.B +
             (if d.c < d.pos then d.c else d.c - 1)) 0 := by
-        simp only [show ¬ d.r < d.pos by omega, show ¬ d.c < d.pos by omega, ↓reduceIte]
-        exact (List.getD_eq_getElem _ 0 (by omega)).symm
+        simp only [show ¬ d.r < d.pos by wr_omega, show ¬ d.c < d.pos by wr_omega, ↓reduceIte]
+        exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       sep_step -- return val
 
 /-- Fills row `r` (`0 ≤ r < B`) of `insertZeroRowCol B kB pos mat` into `pTmpRow[0..B)` (`O(B + 1)`). -/
@@ -421,11 +421,11 @@ private lemma flatRow_insertZeroRowCol_getElem {B kB pos r c : ℕ} {mat : List 
     if r ≤ kB ∧ c ≤ kB ∧ r ≠ pos ∧ c ≠ pos then
       mat.getD ((if r < pos then r else r - 1) * B + (if c < pos then c else c - 1)) 0
     else 0 := by
-  have hB_pos : 0 < B := by omega
+  have hB_pos : 0 < B := by wr_omega
   have hidx : r * B + c < B * B := by
-    have h1 : (r + 1) * B ≤ B * B := Nat.mul_le_mul_right B (by omega)
+    have h1 : (r + 1) * B ≤ B * B := Nat.mul_le_mul_right B (by wr_omega)
     have h2 : (r + 1) * B = r * B + B := by ring
-    omega
+    wr_omega
   have hdiv : (r * B + c) / B = r := by
     rw [Nat.mul_comm, Nat.mul_add_div hB_pos, Nat.div_eq_of_lt hc, Nat.add_zero]
   have hmod : (r * B + c) % B = c := by
@@ -442,13 +442,13 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
   sep_apply (show Assn.block pTmpRow d.B =
     ⨆ tr0 : List ℕ, ⌜tr0.length = d.B⌝ * Assn.list pTmpRow tr0 from rfl)
   sep_words
-  have hB_pos : 0 < d.B := by omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hpM_end : pMat + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hmlen]; exact Nat.mul_pos hB_pos hB_pos)); omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hmlen]; exact Nat.mul_pos hB_pos hB_pos)); wr_omega
   have hpT_end : pTmpRow + d.B ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pTmpRow) ‹tr0.length = d.B›)
-  set row := flatRow (insertZeroRowCol d.B d.kB d.pos d.mat) d.B d.r
+  wr_set row := flatRow (insertZeroRowCol d.B d.kB d.pos d.mat) d.B d.r
   have hrow_len : row.length = d.B := flatRow_length (insertZeroRowCol_length d.B d.kB d.pos d.mat) hr
   sep_apply (show Assn.block pTmpRow d.B =
     Assn.list pTmpRow (row.take 0) * Assn.block (pTmpRow + 0) (d.B - 0) from by simp)
@@ -464,16 +464,16 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < d.B := by omega
-    have htk_len : (row.take k).length = k := by rw [List.length_take, Nat.min_eq_left (by omega)]
-    have htake_nxt : row.take (k + 1) = row.take k ++ [row[k]'(by omega)] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some]
-    have hpT_k : pTmpRow + k < 2 ^ ws := by omega
+    have hk_lt : k < d.B := by wr_omega
+    have htk_len : (row.take k).length = k := by rw [List.length_take, Nat.min_eq_left (by wr_omega)]
+    have htake_nxt : row.take (k + 1) = row.take k ++ [row[k]'(by wr_omega)] := by
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some]
+    have hpT_k : pTmpRow + k < 2 ^ ws := by wr_omega
     have hget_row := flatRow_insertZeroRowCol_getElem (B := d.B) (kB := d.kB) (pos := d.pos) (mat := d.mat) hr hk_lt
     sep_step -- if kB < r
-    · have h0 : row[k]'(by omega) = 0 := by
-        dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => by omega)]
-      sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by omega))
+    · have h0 : row[k]'(by wr_omega) = 0 := by
+        dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => by wr_omega)]
+      sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by wr_omega))
       sep_step
       sep_apply (show Assn.list pTmpRow (row.take k) * Assn.list (pTmpRow + k) [0] =
         Assn.list pTmpRow (row.take (k + 1)) from by rw [htake_nxt, h0, Assn.list_append, htk_len])
@@ -481,9 +481,9 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
         Assn.block (pTmpRow + (k + 1)) (d.B - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
       sep_step
     · sep_step -- if kB < c
-      · have h0 : row[k]'(by omega) = 0 := by
-          dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => by omega)]
-        sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by omega))
+      · have h0 : row[k]'(by wr_omega) = 0 := by
+          dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => by wr_omega)]
+        sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by wr_omega))
         sep_step
         sep_apply (show Assn.list pTmpRow (row.take k) * Assn.list (pTmpRow + k) [0] =
           Assn.list pTmpRow (row.take (k + 1)) from by rw [htake_nxt, h0, Assn.list_append, htk_len])
@@ -491,9 +491,9 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
           Assn.block (pTmpRow + (k + 1)) (d.B - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
         sep_step
       · sep_step -- if r == pos
-        · have h0 : row[k]'(by omega) = 0 := by
+        · have h0 : row[k]'(by wr_omega) = 0 := by
             dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => h.2.2.1 hcond_3)]
-          sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by omega))
+          sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by wr_omega))
           sep_step -- mem[pTmpRow + c] := 0
           sep_apply (show Assn.list pTmpRow (row.take k) * Assn.list (pTmpRow + k) [0] =
             Assn.list pTmpRow (row.take (k + 1)) from by rw [htake_nxt, h0, Assn.list_append, htk_len])
@@ -501,24 +501,24 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
             Assn.block (pTmpRow + (k + 1)) (d.B - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
           sep_step -- c := c + 1
         · sep_step -- if c == pos
-          · have h0 : row[k]'(by omega) = 0 := by
+          · have h0 : row[k]'(by wr_omega) = 0 := by
               dsimp only [row]; rw [hget_row]; rw [ite_eq_right (fun h => h.2.2.2 hcond_4)]
-            sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by omega))
+            sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by wr_omega))
             sep_step -- mem[pTmpRow + c] := 0
             sep_apply (show Assn.list pTmpRow (row.take k) * Assn.list (pTmpRow + k) [0] =
               Assn.list pTmpRow (row.take (k + 1)) from by rw [htake_nxt, h0, Assn.list_append, htk_len])
             sep_apply (show Assn.block (pTmpRow + k + 1) (d.B - k - 1) =
               Assn.block (pTmpRow + (k + 1)) (d.B - (k + 1)) from by simp [Nat.add_assoc, Nat.sub_sub])
             sep_step -- c := c + 1
-          · set r0 := if d.r < d.pos then d.r else d.r - 1
-            set c0 := if k < d.pos then k else k - 1
-            have hv_eq : row[k]'(by omega) = d.mat.getD (r0 * d.B + c0) 0 := by
+          · wr_set r0 := if d.r < d.pos then d.r else d.r - 1
+            wr_set c0 := if k < d.pos then k else k - 1
+            have hv_eq : row[k]'(by wr_omega) = d.mat.getD (r0 * d.B + c0) 0 := by
               dsimp only [row]; rw [hget_row]
               simp [hcond_1, hcond_2, hcond_3, hcond_4]
             sep_step -- seq_assoc
             sep_step from (⟨d.B, d.pos, d.r, k, d.mat⟩ : StReadShiftIn)
             subst val
-            sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by omega))
+            sep_apply (block_pop_one_sd (pTmpRow + k) (d.B - k) (by wr_omega))
             sep_step -- mem[pTmpRow + c] := val
             sep_apply (show Assn.list pTmpRow (row.take k) * Assn.list (pTmpRow + k) [d.mat.getD (r0 * d.B + c0) 0] =
               Assn.list pTmpRow (row.take (k + 1)) from by rw [htake_nxt, hv_eq, Assn.list_append, htk_len])
@@ -527,7 +527,7 @@ theorem stInsertZeroRow_meets {ws : ℕ} {prog : Program} {f readCellP : ℕ}
             sep_step -- c := c + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = d.B := by omega
+    have hk_eq : k = d.B := by wr_omega
     subst k
     sep_apply (show Assn.list pTmpRow (row.take d.B) * Assn.block (pTmpRow + d.B) 0 =
       Assn.list pTmpRow row from by rw [← hrow_len, List.take_length, Assn.block_zero, mul_one])
@@ -572,24 +572,24 @@ theorem stInsertZeroRowCol_meets {ws : ℕ} {prog : Program} {f rowP copyP : ℕ
   sep_apply (show Assn.block pTmpMat (d.B * d.B) =
     ⨆ tm0 : List ℕ, ⌜tm0.length = d.B * d.B⌝ * Assn.list pTmpMat tm0 from rfl)
   sep_words
-  have hB_pos : 0 < d.B := by omega
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have hB_pos : 0 < d.B := by wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpT_end : pTmpMat + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [‹tm0.length = d.B * d.B›]; exact Nat.mul_pos hB_pos hB_pos)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [‹tm0.length = d.B * d.B›]; exact Nat.mul_pos hB_pos hB_pos)); wr_omega
   sep_apply (Assn.list_le_block (a := pTmpMat) ‹tm0.length = d.B * d.B›)
-  set dst := insertZeroRowCol d.B d.kB d.pos d.mat
+  wr_set dst := insertZeroRowCol d.B d.kB d.pos d.mat
   have hdst_len : dst.length = d.B * d.B := insertZeroRowCol_length d.B d.kB d.pos d.mat
-  set stepC := 110 * d.B + 55 with hsc_def
+  wr_set stepC := 110 * d.B + 55 with hsc_def
   have hcost : d.B * stepC + Kcp * (d.B * d.B + 1) + 45 ≤ (Kcp + 190) * (d.B * d.B + 1) := by
     have hB_le : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
     have h1 : d.B * stepC = 110 * (d.B * d.B) + 55 * d.B := by rw [hsc_def]; ring
     have h2 : (Kcp + 190) * (d.B * d.B + 1) = Kcp * (d.B * d.B + 1) + 190 * (d.B * d.B) + 190 := by ring
-    omega
+    wr_omega
   have hcostZ : (((d.B : ℤ) - (0 : ℕ)) * (stepC : ℤ) + (Kcp : ℤ) * ((d.B : ℤ) * (d.B : ℤ) + 1) + 45) ≤
       (((Kcp + 190) * (d.B * d.B + 1) : ℕ) : ℤ) := by
     have : (((d.B * stepC + Kcp * (d.B * d.B + 1) + 45 : ℕ) : ℤ)) ≤
         (((Kcp + 190) * (d.B * d.B + 1) : ℕ) : ℤ) := by exact_mod_cast hcost
-    push_cast at this ⊢; linarith
+    push_cast at this ⊢; wr_linarith
   sep_apply (show Assn.block pTmpMat (d.B * d.B) =
     Assn.list pTmpMat (dst.take (0 * d.B)) * Assn.block (pTmpMat + 0 * d.B) ((d.B - 0) * d.B) from by simp)
   sep_step -- r := 0
@@ -604,24 +604,24 @@ theorem stInsertZeroRowCol_meets {ws : ℕ} {prog : Program} {f rowP copyP : ℕ
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < d.B := by omega
-    have hkB_le : k * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
+    have hk_lt : k < d.B := by wr_omega
+    have hkB_le : k * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
     have hsplit : (d.B - k) * d.B = d.B + (d.B - (k + 1)) * d.B := by
-      have : d.B - k = 1 + (d.B - (k + 1)) := by omega
+      have : d.B - k = 1 + (d.B - (k + 1)) := by wr_omega
       rw [this, Nat.add_mul, Nat.one_mul]
     have haddr : pTmpMat + k * d.B + d.B = pTmpMat + (k + 1) * d.B := by
       have : (k + 1) * d.B = k * d.B + d.B := by ring
-      omega
+      wr_omega
     have hpT_k : pTmpMat + k * d.B < 2 ^ ws := by
-      have h1 : (k + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have h1 : (k + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have h2 : (k + 1) * d.B = k * d.B + d.B := by ring
-      omega
+      wr_omega
     sep_apply (show Assn.block (pTmpMat + k * d.B) ((d.B - k) * d.B) =
       Assn.block (pTmpMat + k * d.B) d.B * Assn.block (pTmpMat + (k + 1) * d.B) ((d.B - (k + 1)) * d.B) from by
       rw [hsplit, Assn.block_add, haddr])
     sep_step from (⟨d.B, d.kB, d.pos, k, d.mat⟩ : StInsZeroRowIn)
     have htk_len : (dst.take (k * d.B)).length = k * d.B := by
-      rw [List.length_take, Nat.min_eq_left (by omega)]
+      rw [List.length_take, Nat.min_eq_left (by wr_omega)]
     have htake_nxt : dst.take ((k + 1) * d.B) = dst.take (k * d.B) ++ flatRow dst d.B k := by
       unfold flatRow
       have h1 : (k + 1) * d.B = k * d.B + d.B := by ring
@@ -629,7 +629,7 @@ theorem stInsertZeroRowCol_meets {ws : ℕ} {prog : Program} {f rowP copyP : ℕ
     sep_apply (show Assn.list pTmpMat (dst.take (k * d.B)) * Assn.list (pTmpMat + k * d.B) (flatRow dst d.B k) =
       Assn.list pTmpMat (dst.take ((k + 1) * d.B)) from by rw [htake_nxt, Assn.list_append, htk_len])
     have hrem : (d.B - k) * stepC = (d.B - (k + 1)) * stepC + stepC := by
-      have : d.B - k = (d.B - (k + 1)) + 1 := by omega
+      have : d.B - k = (d.B - (k + 1)) + 1 := by wr_omega
       rw [this, Nat.add_mul, Nat.one_mul]
     have hremZ : (((d.B : ℤ) - (k : ℤ)) * (stepC : ℤ)) =
         (((d.B : ℤ) - ((k + 1 : ℕ) : ℤ)) * (stepC : ℤ)) + (stepC : ℤ) := by
@@ -637,7 +637,7 @@ theorem stInsertZeroRowCol_meets {ws : ℕ} {prog : Program} {f rowP copyP : ℕ
     sep_step -- r := r + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = d.B := by omega
+    have hk_eq : k = d.B := by wr_omega
     subst k
     sep_apply (show Assn.list pTmpMat (dst.take (d.B * d.B)) * Assn.block (pTmpMat + d.B * d.B) ((d.B - d.B) * d.B) =
       Assn.list pTmpMat dst from by rw [Nat.sub_self, Nat.zero_mul, Assn.block_zero, mul_one, ← hdst_len, List.take_length])
@@ -733,15 +733,15 @@ private lemma mem_iff_pos_eq_u {S : Finset ℕ} {u : ℕ} :
     obtain ⟨i, hi, hget⟩ := List.getElem_of_mem hmem
     have hge_pos : pos ≤ i := by
       by_contra hlt
-      have h1 := insertPosSorted_lt_of_lt xs u i (by omega)
-      rw [List.getD_eq_getElem _ _ hi, hget] at h1; omega
-    have hpos_lt : pos < xs.length := by omega
+      have h1 := insertPosSorted_lt_of_lt xs u i (by wr_omega)
+      rw [List.getD_eq_getElem _ _ hi, hget] at h1; wr_omega
+    have hpos_lt : pos < xs.length := by wr_omega
     refine ⟨hpos_lt, ?_⟩
     have hge := insertPosSorted_ge_of_ge xs u pos hpw_lt le_rfl hpos_lt
     by_cases hpi : pos = i
     · subst hpi; rw [List.getD_eq_getElem _ _ hi, hget]
-    · have hlt := (List.pairwise_iff_getElem.mp hpw_lt) pos i hpos_lt hi (by omega)
-      rw [hget] at hlt; rw [List.getD_eq_getElem _ _ hpos_lt] at hge; omega
+    · have hlt := (List.pairwise_iff_getElem.mp hpw_lt) pos i hpos_lt hi (by wr_omega)
+      rw [hget] at hlt; rw [List.getD_eq_getElem _ _ hpos_lt] at hge; wr_omega
   · rintro ⟨hpos_lt, hget⟩
     rw [List.getD_eq_getElem _ _ hpos_lt] at hget
     exact (Finset.mem_sort _).mp (hget ▸ List.getElem_mem hpos_lt)
@@ -755,23 +755,23 @@ theorem stInsertVertBag_meets {ws : ℕ} {prog : Program} {f findPosP insBagP in
       (Kbag + Kmat + 200) * (d.B * d.B + 1)) := by
   sep_enter d with hx_cap hB1 hbl_l hbag_l hedg_l hcan hu_lt hcard_le hbl_x hbag_x hedg_x hws
   sep_words
-  have hB_pos : 0 < d.B := by omega
-  have h1_ws : 1 < 2 ^ ws := by omega
-  set xs := d.H.verts.sort (· ≤ ·)
+  have hB_pos : 0 < d.B := by wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  wr_set xs := d.H.verts.sort (· ≤ ·)
   have hxs_len : xs.length = d.H.verts.card := Finset.length_sort _
   have hpw_lt : xs.Pairwise (· < ·) :=
     List.Pairwise.imp_of_mem (fun {a b} _ _ h => lt_of_le_of_ne h.1 h.2)
       (List.pairwise_and_iff.mpr ⟨Finset.pairwise_sort _ _, Finset.sort_nodup _ _⟩)
   have hpBL_end : pBagLen + d.cap ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : pBag + d.cap * d.B ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by omega) hB_pos)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by wr_omega) hB_pos)); wr_omega
   have hpEdg_end : pEdges + d.cap * (d.B * d.B) ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hedg_l]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos))); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hedg_l]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos))); wr_omega
   have hxB_lt : d.x * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right hx_cap hB_pos
   have hxB2_lt : d.x * (d.B * d.B) < d.cap * (d.B * d.B) := Nat.mul_lt_mul_of_pos_right hx_cap (Nat.mul_pos hB_pos hB_pos)
-  have hkB_get : d.blList[d.x]'(by omega) = d.H.verts.card := by
-    rw [← hbl_x]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hkB_get : d.blList[d.x]'(by wr_omega) = d.H.verts.card := by
+    rw [← hbl_x]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step; rw [hkB_get] at hkB; subst hkB
   sep_step; subst pRow
   sep_apply (assn_flat_split_row pBag hbag_l hx_cap)
@@ -780,10 +780,10 @@ theorem stInsertVertBag_meets {ws : ℕ} {prog : Program} {f findPosP insBagP in
     Assn.list (pBag + d.x * d.B + xs.length) (List.replicate (d.B - d.H.verts.card) 0) from by
     rw [hbag_x, hxs_len, assn_encodeBagRow_split])
   have hxs_ws : xs.length + 16 < 2 ^ ws := by
-    have : d.B ≤ d.B * d.B := Nat.le_mul_self d.B; omega
+    have : d.B ≤ d.B * d.B := Nat.le_mul_self d.B; wr_omega
   sep_step from (xs, d.u) -- pos := findPosP
   subst pos
-  set pos := insertPosSorted xs d.u
+  wr_set pos := insertPosSorted xs d.u
   have hpos_le : pos ≤ xs.length := insertPosSorted_le_length xs d.u
   sep_step -- present := 0
   have hmem_iff := mem_iff_pos_eq_u (S := d.H.verts) (u := d.u)
@@ -792,25 +792,25 @@ theorem stInsertVertBag_meets {ws : ℕ} {prog : Program} {f findPosP insBagP in
     flatRow_length hedg_l hx_cap
   have hcost_all : 45 * xs.length + Kbag * (xs.length + 1) + Kmat * (d.B * d.B + 1) + 140 ≤
       (Kbag + Kmat + 200) * (d.B * d.B + 1) := by
-    have m1 : Kbag * (xs.length + 1) ≤ Kbag * (d.B * d.B + 1) := Nat.mul_le_mul_left Kbag (by omega)
+    have m1 : Kbag * (xs.length + 1) ≤ Kbag * (d.B * d.B + 1) := Nat.mul_le_mul_left Kbag (by wr_omega)
     have hs : (Kbag + Kmat + 200) * (d.B * d.B + 1) =
       Kbag * (d.B * d.B + 1) + Kmat * (d.B * d.B + 1) + 200 * (d.B * d.B + 1) := by ring
-    omega
+    wr_omega
   have hcost_allZ : ((45 * xs.length + 25 : ℕ) : ℤ) + ((Kbag * (xs.length + 1) : ℕ) : ℤ) +
       ((Kmat * (d.B * d.B + 1) : ℕ) : ℤ) + 100 ≤ (((Kbag + Kmat + 200) * (d.B * d.B + 1) : ℕ) : ℤ) := by
     have : ((45 * xs.length + Kbag * (xs.length + 1) + Kmat * (d.B * d.B + 1) + 140 : ℕ) : ℤ) ≤
         (((Kbag + Kmat + 200) * (d.B * d.B + 1) : ℕ) : ℤ) := by exact_mod_cast hcost_all
-    push_cast at this ⊢; linarith
+    push_cast at this ⊢; wr_linarith
   sep_step -- if pos < kB
   · have hpRow_pos : pBag + d.x * d.B + pos < 2 ^ ws := by
-      have h1 : (d.x + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have h1 : (d.x + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have h2 : (d.x + 1) * d.B = d.x * d.B + d.B := by ring
-      omega
+      wr_omega
     sep_step -- seq_assoc
     sep_step -- w := mem[pRow + pos]
-    have hw_get : xs[pos]'(by omega) = xs.getD pos 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hw_get : xs[pos]'(by wr_omega) = xs.getD pos 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- if w == u
-    · have hu_mem : d.u ∈ d.H.verts := hmem_iff.mpr ⟨by dsimp only [pos, xs] at hcond hxs_len ⊢; omega, by rw [← hw_get]; exact hcond_1⟩
+    · have hu_mem : d.u ∈ d.H.verts := hmem_iff.mpr ⟨by dsimp only [pos, xs] at hcond hxs_len ⊢; wr_omega, by rw [← hw_get]; exact hcond_1⟩
       sep_step -- present := 1
       sep_step -- if present == 0 (false!)
       sep_step -- skip
@@ -831,30 +831,30 @@ theorem stInsertVertBag_meets {ws : ℕ} {prog : Program} {f findPosP insBagP in
       · sep_apply (show Assn.list (pBag + d.x * d.B + xs.length) (List.replicate (d.B - d.H.verts.card) 0) =
           Assn.list (pBag + d.x * d.B + xs.length) [0] *
           Assn.list (pBag + d.x * d.B + xs.length + 1) (List.replicate (d.B - (d.H.verts.card + 1)) 0) from by
-          have h1 : d.B - d.H.verts.card = 1 + (d.B - (d.H.verts.card + 1)) := by omega
+          have h1 : d.B - d.H.verts.card = 1 + (d.B - (d.H.verts.card + 1)) := by wr_omega
           rw [h1, List.replicate_add, Assn.list_append]; simp)
         sep_apply (Assn.list_le_block (a := pBag + d.x * d.B + xs.length) (l := [0]) (n := 1) rfl)
         sep_apply (show Assn.block pTmpBag d.B =
           Assn.block pTmpBag (xs.length + 1) * Assn.block (pTmpBag + (xs.length + 1)) (d.B - (xs.length + 1)) from by
-          rw [← Assn.block_add, Nat.add_sub_of_le (by omega)])
+          rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)])
         sep_step -- seq_assoc
         sep_step from (xs, pos, d.u) -- insBagP
         sep_apply (show Assn.block pTmpBag (xs.length + 1) * Assn.block (pTmpBag + (xs.length + 1)) (d.B - (xs.length + 1)) =
-          Assn.block pTmpBag d.B from by rw [← Assn.block_add, Nat.add_sub_of_le (by omega)])
+          Assn.block pTmpBag d.B from by rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)])
         sep_step -- seq_assoc
         sep_step -- mem[pBagLen + x] := kB + 1
         sep_apply (assn_flat_split_row pEdges hedg_l hx_cap)
         sep_step from (⟨d.B, d.H.verts.card, pos, flatRow d.edgesFlat (d.B * d.B) d.x⟩ : StInsZeroMatIn)
-        set H' : FinGraph := ⟨insert d.u d.H.verts, d.H.edges⟩
+        wr_set H' : FinGraph := ⟨insert d.u d.H.verts, d.H.edges⟩
         have hH'_card : H'.verts.card = d.H.verts.card + 1 := Finset.card_insert_of_notMem hu_not
         have hbag_new : Assn.list (pBag + d.x * d.B) (insertAtList xs pos d.u) *
             Assn.list (pBag + d.x * d.B + xs.length + 1) (List.replicate (d.B - (d.H.verts.card + 1)) 0) =
             Assn.list (pBag + d.x * d.B) (encodeBagRow d.B H'.verts) := by
           rw [insertAtList_eq_sort_insert d.H.verts hu_not, ← hH'_card,
-            show pBag + d.x * d.B + xs.length + 1 = pBag + d.x * d.B + H'.verts.card by omega,
+            show pBag + d.x * d.B + xs.length + 1 = pBag + d.x * d.B + H'.verts.card by wr_omega,
             assn_encodeBagRow_split]
         sep_apply hbag_new
-        sep_apply (assn_flat_set_row pBag hbag_l (encodeBagRow_length (by omega)) hx_cap).symm
+        sep_apply (assn_flat_set_row pBag hbag_l (encodeBagRow_length (by wr_omega)) hx_cap).symm
         have hedg_new : insertZeroRowCol d.B d.H.verts.card pos (flatRow d.edgesFlat (d.B * d.B) d.x) =
             encodeClAdj d.B H' := by
           rw [hedg_x]; exact insertZeroRowCol_encodeClAdj hcan hu_not hcard_lt
@@ -868,37 +868,37 @@ theorem stInsertVertBag_meets {ws : ℕ} {prog : Program} {f findPosP insBagP in
         rw [hmod]
         sep_step -- return 0
   · have hu_not : d.u ∉ d.H.verts := fun hm => by
-      have := (hmem_iff.mp hm).1; dsimp only [pos, xs] at *; omega
+      have := (hmem_iff.mp hm).1; dsimp only [pos, xs] at *; wr_omega
     have hcard_lt : d.H.verts.card < d.B := hu_lt hu_not
     sep_step -- skip
     sep_step -- if present == 0 (true!)
     · sep_apply (show Assn.list (pBag + d.x * d.B + xs.length) (List.replicate (d.B - d.H.verts.card) 0) =
         Assn.list (pBag + d.x * d.B + xs.length) [0] *
         Assn.list (pBag + d.x * d.B + xs.length + 1) (List.replicate (d.B - (d.H.verts.card + 1)) 0) from by
-        have h1 : d.B - d.H.verts.card = 1 + (d.B - (d.H.verts.card + 1)) := by omega
+        have h1 : d.B - d.H.verts.card = 1 + (d.B - (d.H.verts.card + 1)) := by wr_omega
         rw [h1, List.replicate_add, Assn.list_append]; simp)
       sep_apply (Assn.list_le_block (a := pBag + d.x * d.B + xs.length) (l := [0]) (n := 1) rfl)
       sep_apply (show Assn.block pTmpBag d.B =
         Assn.block pTmpBag (xs.length + 1) * Assn.block (pTmpBag + (xs.length + 1)) (d.B - (xs.length + 1)) from by
-        rw [← Assn.block_add, Nat.add_sub_of_le (by omega)])
+        rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)])
       sep_step -- seq_assoc
       sep_step from (xs, pos, d.u) -- insBagP
       sep_apply (show Assn.block pTmpBag (xs.length + 1) * Assn.block (pTmpBag + (xs.length + 1)) (d.B - (xs.length + 1)) =
-        Assn.block pTmpBag d.B from by rw [← Assn.block_add, Nat.add_sub_of_le (by omega)])
+        Assn.block pTmpBag d.B from by rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)])
       sep_step -- seq_assoc
       sep_step -- mem[pBagLen + x] := kB + 1
       sep_apply (assn_flat_split_row pEdges hedg_l hx_cap)
       sep_step from (⟨d.B, d.H.verts.card, pos, flatRow d.edgesFlat (d.B * d.B) d.x⟩ : StInsZeroMatIn)
-      set H' : FinGraph := ⟨insert d.u d.H.verts, d.H.edges⟩
+      wr_set H' : FinGraph := ⟨insert d.u d.H.verts, d.H.edges⟩
       have hH'_card : H'.verts.card = d.H.verts.card + 1 := Finset.card_insert_of_notMem hu_not
       have hbag_new : Assn.list (pBag + d.x * d.B) (insertAtList xs pos d.u) *
           Assn.list (pBag + d.x * d.B + xs.length + 1) (List.replicate (d.B - (d.H.verts.card + 1)) 0) =
           Assn.list (pBag + d.x * d.B) (encodeBagRow d.B H'.verts) := by
         rw [insertAtList_eq_sort_insert d.H.verts hu_not, ← hH'_card,
-          show pBag + d.x * d.B + xs.length + 1 = pBag + d.x * d.B + H'.verts.card by omega,
+          show pBag + d.x * d.B + xs.length + 1 = pBag + d.x * d.B + H'.verts.card by wr_omega,
           assn_encodeBagRow_split]
       sep_apply hbag_new
-      sep_apply (assn_flat_set_row pBag hbag_l (encodeBagRow_length (by omega)) hx_cap).symm
+      sep_apply (assn_flat_set_row pBag hbag_l (encodeBagRow_length (by wr_omega)) hx_cap).symm
       have hedg_new : insertZeroRowCol d.B d.H.verts.card pos (flatRow d.edgesFlat (d.B * d.B) d.x) =
           encodeClAdj d.B H' := by
         rw [hedg_x]; exact insertZeroRowCol_encodeClAdj hcan hu_not hcard_lt
@@ -986,12 +986,12 @@ lemma insertVertOnPrefixModel_slot_eq (B u : ℕ) (HOf : ℕ → FinGraph) (W : 
     have hBx : (HOf x).verts.card + 1 ≤ B := hB x (List.mem_cons_self ..)
     have hxsW : ∀ z ∈ xs, z < cap := fun z hz => hW z (List.mem_cons_of_mem _ hz)
     have hxsB : ∀ z ∈ xs, (HOf z).verts.card + 1 ≤ B := fun z hz => hB z (List.mem_cons_of_mem _ hz)
-    set st1 := insertVertBagModel B x u (HOf x) bl0 bag0 edg0
+    wr_set st1 := insertVertBagModel B x u (HOf x) bl0 bag0 edg0
     have hst1_len : st1.1.length = cap ∧ st1.2.1.length = cap * B ∧ st1.2.2.length = cap * (B * B) := by
       dsimp only [st1, insertVertBagModel]; split_ifs
       · exact ⟨hbl, hbag, hedg⟩
       · exact ⟨by simp [hbl],
-          flatSetRow_length hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; omega)) hx,
+          flatSetRow_length hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; wr_omega)) hx,
           flatSetRow_length hedg (encodeClAdj_length B _) hx⟩
     have hst1_ne : ∀ y < cap, y ≠ x →
         st1.1.getD y 0 = bl0.getD y 0 ∧
@@ -1000,10 +1000,10 @@ lemma insertVertOnPrefixModel_slot_eq (B u : ℕ) (HOf : ℕ → FinGraph) (W : 
       intro y hy hne
       dsimp only [st1, insertVertBagModel]; split_ifs
       · exact ⟨rfl, rfl, rfl⟩
-      · refine ⟨?_, flatRow_flatSetRow_ne hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; omega)) hx hy hne,
+      · refine ⟨?_, flatRow_flatSetRow_ne hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; wr_omega)) hx hy hne,
           flatRow_flatSetRow_ne hedg (encodeClAdj_length B _) hx hy hne⟩
         rw [List.getD_eq_getElem _ _ (by simp [hbl]; exact hy), List.getElem_set_ne (Ne.symm hne),
-          ← List.getD_eq_getElem _ _ (by omega)]
+          ← List.getD_eq_getElem _ _ (by wr_omega)]
     have hst1_x :
         let H' : FinGraph := ⟨insert u (HOf x).verts, (HOf x).edges⟩
         st1.1.getD x 0 = H'.verts.card ∧
@@ -1014,7 +1014,7 @@ lemma insertVertOnPrefixModel_slot_eq (B u : ℕ) (HOf : ℕ → FinGraph) (W : 
       · have hHeq : H' = HOf x := by
           cases h : HOf x; simp only [H', h]; congr 1; exact Finset.insert_eq_of_mem (by simpa [h] using hm)
         rw [hHeq]; exact hinit x (List.mem_cons_self ..)
-      · refine ⟨?_, flatRow_flatSetRow_self hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; omega)) hx,
+      · refine ⟨?_, flatRow_flatSetRow_self hbag (encodeBagRow_length (by have := Finset.card_insert_le u (HOf x).verts; wr_omega)) hx,
           flatRow_flatSetRow_self hedg (encodeClAdj_length B _) hx⟩
         rw [List.getD_eq_getElem _ _ (by simp [hbl]; exact hx), List.getElem_set_self]
     have hinit_xs : ∀ z ∈ xs,
@@ -1084,10 +1084,10 @@ theorem stInsertVertOnPrefix_meets {ws : ℕ} {prog : Program} {f insBagP : ℕ}
   sep_enter d with hB1 hu hroot htop_l hbl_l hbag_l hedg_l hW_nd hW_lt hW_ok hws
   sep_words
   have hpW_end : 0 < d.W.length → pW + d.W.length ≤ 2 ^ ws := fun h => by
-    have := hwords_5 (List.ne_nil_of_length_pos h); omega
+    have := hwords_5 (List.ne_nil_of_length_pos h); wr_omega
   have hpTop_end : pTop + d.n ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  set stepC := Kins * (d.B * d.B + 1) + 40 with hsc_def
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  wr_set stepC := Kins * (d.B * d.B + 1) + 40 with hsc_def
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ =>
     let k := st.1
@@ -1102,7 +1102,7 @@ theorem stInsertVertOnPrefix_meets {ws : ℕ} {prog : Program} {f insBagP : ℕ}
     from (0, 0, 0) with st
   · rcases st with ⟨k, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < d.W.length := by omega
+    have hk_lt : k < d.W.length := by wr_omega
     have hWk_sub : ∀ z ∈ d.W.take k, z ∈ d.W := fun z hz => List.mem_of_mem_take hz
     have hWk_nd : (d.W.take k).Nodup := hW_nd.sublist (List.take_sublist k d.W)
     have hcur_len := insertVertOnPrefixModel_lengths d.B d.u d.HOf (d.W.take k)
@@ -1112,23 +1112,23 @@ theorem stInsertVertOnPrefix_meets {ws : ℕ} {prog : Program} {f insBagP : ℕ}
       d.blList d.bagFlat d.edgesFlat d.cap hbl_l hbag_l hedg_l
       (fun z hz => hW_lt z (hWk_sub z hz)) hWk_nd (fun z hz => (hW_ok z (hWk_sub z hz)).2.1)
       (fun z hz => let h := hW_ok z (hWk_sub z hz); ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2⟩)
-    set x := d.W[k]'hk_lt
+    wr_set x := d.W[k]'hk_lt
     have hx_mem : x ∈ d.W := List.getElem_mem hk_lt
     have hx_not_take : x ∉ d.W.take k := by
       intro hmem
       obtain ⟨j, hj, hget⟩ := List.getElem_of_mem hmem
       rw [List.getElem_take] at hget
-      have hjk : j < k := by rw [List.length_take] at hj; omega
+      have hjk : j < k := by rw [List.length_take] at hj; wr_omega
       have hjk_eq : j = k := Fin.mk.inj ((List.nodup_iff_injective_getElem.mp hW_nd)
-        (a₁ := ⟨j, by omega⟩) (a₂ := ⟨k, hk_lt⟩) hget)
-      omega
+        (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨k, hk_lt⟩) hget)
+      wr_omega
     have hx_slots := hcur_slots.1 x (hW_lt x hx_mem) hx_not_take
     have hx_lt : x < d.cap := hW_lt x hx_mem
     have hx_ok := hW_ok x hx_mem
     have hx_can : (d.HOf x).IsCanonical := hx_ok.1
-    have hpW_k : pW + k < 2 ^ ws := by have := hpW_end (by omega); omega
+    have hpW_k : pW + k < 2 ^ ws := by have := hpW_end (by wr_omega); wr_omega
     sep_step; subst x_1 -- x := mem[pW + i]
-    set cur := insertVertOnPrefixModel d.B d.u d.HOf (d.W.take k) d.blList d.bagFlat d.edgesFlat
+    wr_set cur := insertVertOnPrefixModel d.B d.u d.HOf (d.W.take k) d.blList d.bagFlat d.edgesFlat
     sep_step from (⟨d.cap, d.B, x, d.u, d.HOf x, cur.1, cur.2.1, cur.2.2⟩ : StInsVertBagIn)
     have htake_nxt : d.W.take (k + 1) = d.W.take k ++ [x] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some]
@@ -1143,7 +1143,7 @@ theorem stInsertVertOnPrefix_meets {ws : ℕ} {prog : Program} {f insBagP : ℕ}
         Assn.list pEdges (insertVertOnPrefixModel d.B d.u d.HOf (d.W.take (k + 1)) d.blList d.bagFlat d.edgesFlat).2.2 from by
       rw [hnxt])
     have hrem : (d.W.length - k) * stepC = (d.W.length - (k + 1)) * stepC + stepC := by
-      have : d.W.length - k = (d.W.length - (k + 1)) + 1 := by omega
+      have : d.W.length - k = (d.W.length - (k + 1)) + 1 := by wr_omega
       rw [this, Nat.add_mul, Nat.one_mul]
     have hremZ : (((d.W.length : ℤ) - (k : ℤ)) * (stepC : ℤ)) =
         (((d.W.length : ℤ) - ((k + 1 : ℕ) : ℤ)) * (stepC : ℤ)) + (stepC : ℤ) := by
@@ -1151,9 +1151,9 @@ theorem stInsertVertOnPrefix_meets {ws : ℕ} {prog : Program} {f insBagP : ℕ}
     sep_step -- i := i + 1
   · rcases st with ⟨k, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = d.W.length := by omega
+    have hk_eq : k = d.W.length := by wr_omega
     subst k
-    have hpTop_u : pTop + d.u < 2 ^ ws := by omega
+    have hpTop_u : pTop + d.u < 2 ^ ws := by wr_omega
     sep_step -- mem[pTop + u] := root
     sep_apply (show Assn.list pBagLen (insertVertOnPrefixModel d.B d.u d.HOf (d.W.take d.W.length) d.blList d.bagFlat d.edgesFlat).1 *
         Assn.list pBag (insertVertOnPrefixModel d.B d.u d.HOf (d.W.take d.W.length) d.blList d.bagFlat d.edgesFlat).2.1 *

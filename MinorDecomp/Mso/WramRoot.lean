@@ -41,7 +41,7 @@ theorem length_doubleEdgeList (E : List (ℕ × ℕ)) :
   | cons e es ih =>
     simp only [doubleEdgeList, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem mem_doubleEdgeList {E : List (ℕ × ℕ)} {p : ℕ × ℕ} :
     p ∈ doubleEdgeList E ↔ p ∈ E ∨ (p.2, p.1) ∈ E := by
@@ -132,11 +132,11 @@ theorem bfsDist_eq_path_length {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
     obtain ⟨w, hw⟩ := (stdPath_iff_walk hD r t (depthList.getD t.1 0)).mp hdist.1
     have hle1 : depthList.getD t.1 0 ≤ p.length := by
       by_contra hgt
-      exact hdist.2 p.length (by omega) hpath
+      exact hdist.2 p.length (by wr_omega) hpath
     have hwp : w.toPath.1 = p := (hD.2.2.1.existsUnique_path r t).unique w.toPath.2 hp
     have hle2 : p.length ≤ depthList.getD t.1 0 := by
       rw [← hwp, ← hw]; exact SimpleGraph.Walk.length_bypass_le w
-    omega
+    wr_omega
 
 /-- Along any edge `(u, v)` of a tree, BFS distances from `0` differ by exactly `1`. -/
 theorem bfsDist_adj_diff_one {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G)
@@ -145,7 +145,7 @@ theorem bfsDist_adj_diff_one {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecompos
     {u v : Fin D.k} (hadj : D.tree.Adj u v) :
     depthList.getD u.1 0 + 1 = depthList.getD v.1 0 ∨
     depthList.getD v.1 0 + 1 = depthList.getD u.1 0 := by
-  set r : Fin D.k := ⟨0, pos_k_of_isTreeDecomposition hD⟩
+  wr_set r : Fin D.k := ⟨0, pos_k_of_isTreeDecomposition hD⟩
   obtain ⟨_, pu, hpu, hlu⟩ := bfsDist_eq_path_length hD hB u
   obtain ⟨_, pv, hpv, hlv⟩ := bfsDist_eq_path_length hD hB v
   by_cases hv_in : v ∈ pu.support
@@ -158,14 +158,14 @@ theorem bfsDist_adj_diff_one {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecompos
     have hlen := congrArg SimpleGraph.Walk.length hsplit
     rw [htake, hdrop, SimpleGraph.Walk.length_append] at hlen
     simp only [SimpleGraph.Walk.length_cons, SimpleGraph.Walk.length_nil] at hlen
-    right; omega
+    right; wr_omega
   · have hcat : (pu.concat hadj).IsPath := by
       simpa using ⟨hpu, hv_in⟩
     have heq : pu.concat hadj = pv :=
       (hD.2.2.1.existsUnique_path r v).unique hcat hpv
     have hlen := congrArg SimpleGraph.Walk.length heq
     rw [SimpleGraph.Walk.length_concat] at hlen
-    left; omega
+    left; wr_omega
 
 /-- Pure functional version of `computeParents`: scan edges `E` updating `par`. -/
 def parentFold (depthList : List ℕ) (E : List (ℕ × ℕ)) (par : List ℕ) : List ℕ :=
@@ -194,7 +194,7 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
       ∃ ht : par.getD t.1 0 < D.k,
         D.tree.Adj t ⟨par.getD t.1 0, ht⟩ ∧
         depthList.getD t.1 0 = depthList.getD (par.getD t.1 0) 0 + 1 := by
-  set r : Fin D.k := ⟨0, pos_k_of_isTreeDecomposition hD⟩
+  wr_set r : Fin D.k := ⟨0, pos_k_of_isTreeDecomposition hD⟩
   have hdepth0 : depthList.getD 0 0 = 0 := by
     obtain ⟨_, p0, hp0, hl0⟩ := bfsDist_eq_path_length hD hB r
     have : p0 = .nil := (hD.2.2.1.existsUnique_path r r).unique hp0 SimpleGraph.Walk.IsPath.nil
@@ -216,20 +216,20 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
     | nil => intro p _ _ _ _ x; exact Or.inl rfl
     | cons e es ih =>
       intro p hsub hlen hp0 _ x
-      set p' := if depthList.getD e.1 0 < depthList.getD e.2 0 then p.set e.2 e.1 else p.set e.1 e.2
+      wr_set p' := if depthList.getD e.1 0 < depthList.getD e.2 0 then p.set e.2 e.1 else p.set e.1 e.2
       have hp'len : p'.length = D.k := by dsimp [p']; split_ifs <;> simp [hlen]
       have he_mem : e ∈ D.treeEdges := hsub e (List.mem_cons_self ..)
       have he_b := hD.1 e he_mem
       have hp'0 : p'.getD 0 0 = 0 := by
         dsimp [p']
         split_ifs with hlt
-        · have he2_ne : e.2 ≠ 0 := fun h0 => by rw [h0, hdepth0] at hlt; omega
+        · have he2_ne : e.2 ≠ 0 := fun h0 => by rw [h0, hdepth0] at hlt; wr_omega
           rw [getD_set_ne (Ne.symm he2_ne)]; exact hp0
         · have hadj : D.tree.Adj ⟨e.1, he_b.1⟩ ⟨e.2, he_b.2.1⟩ :=
             ⟨fun h => he_b.2.2 (congrArg Fin.val h), e, he_mem, Or.inl ⟨rfl, rfl⟩⟩
           have hdiff := bfsDist_adj_diff_one hD hB hadj
           dsimp only at hdiff
-          have he1_ne : e.1 ≠ 0 := fun h0 => by rw [h0, hdepth0] at hlt hdiff; omega
+          have he1_ne : e.1 ≠ 0 := fun h0 => by rw [h0, hdepth0] at hlt hdiff; wr_omega
           rw [getD_set_ne (Ne.symm he1_ne)]; exact hp0
       have hrec := ih p' (fun e' he' => hsub e' (List.mem_cons_of_mem _ he')) hp'len hp'0 (fun _ _ => trivial) x
       change (parentFold depthList es p').getD x.1 0 = _ ∨ _
@@ -241,14 +241,14 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
           · right
             refine ⟨e, List.mem_cons_self .., Or.inl ⟨hx.symm, hlt, ?_⟩⟩
             change (parentFold depthList es p').getD x.1 0 = e.1
-            rw [hkeep', hp'_eq, hx, getD_set_self (by omega)]
+            rw [hkeep', hp'_eq, hx, getD_set_self (by wr_omega)]
           · left; rw [hkeep', hp'_eq, getD_set_ne hx]
         · have hp'_eq : p' = p.set e.1 e.2 := if_neg hlt
           by_cases hx : x.1 = e.1
           · right
             refine ⟨e, List.mem_cons_self .., Or.inr ⟨hx.symm, hlt, ?_⟩⟩
             change (parentFold depthList es p').getD x.1 0 = e.2
-            rw [hkeep', hp'_eq, hx, getD_set_self (by omega)]
+            rw [hkeep', hp'_eq, hx, getD_set_self (by wr_omega)]
           · left; rw [hkeep', hp'_eq, getD_set_ne hx]
       · right; exact ⟨e', List.mem_cons_of_mem _ he', hc⟩
   have hwritten : ∀ (E : List (ℕ × ℕ)) (p : List ℕ) (x : Fin D.k),
@@ -265,7 +265,7 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
     | nil => intro _ _ _ ⟨_, h, _⟩; cases h
     | cons e es ih =>
       intro p x hlen ⟨e0, he0, hcond0⟩
-      set p' := if depthList.getD e.1 0 < depthList.getD e.2 0 then p.set e.2 e.1 else p.set e.1 e.2
+      wr_set p' := if depthList.getD e.1 0 < depthList.getD e.2 0 then p.set e.2 e.1 else p.set e.1 e.2
       have hp'len : p'.length = D.k := by dsimp [p']; split_ifs <;> simp [hlen]
       by_cases h_in_es : ∃ e' ∈ es,
           (e'.2 = x.1 ∧ depthList.getD e'.1 0 < depthList.getD e'.2 0) ∨
@@ -303,22 +303,22 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
         refine ⟨e0, List.mem_cons_self .., ?_⟩
         rcases hcond0 with ⟨hx, hlt⟩ | ⟨hx, hlt⟩
         · left; refine ⟨hx, hlt, ?_⟩
-          dsimp [p']; rw [if_pos hlt, ← hx, getD_set_self (by omega)]
+          dsimp [p']; rw [if_pos hlt, ← hx, getD_set_self (by wr_omega)]
         · right; refine ⟨hx, hlt, ?_⟩
-          dsimp [p']; rw [if_neg hlt, ← hx, getD_set_self (by omega)]
+          dsimp [p']; rw [if_neg hlt, ← hx, getD_set_self (by wr_omega)]
   refine ⟨by rw [length_parentFold, List.length_replicate], ?_, ?_⟩
   · have h0 := hstep_good D.treeEdges (List.replicate D.k 0) (fun _ h => h)
       (List.length_replicate) (by simp [List.getD_eq_getElem?_getD, pos_k_of_isTreeDecomposition hD])
       (fun _ _ => trivial) r
     rcases h0 with hkeep | ⟨e, he, ⟨he2, hlt, _⟩ | ⟨he1, hlt, _⟩⟩
     · rw [hkeep]; simp [List.getD_eq_getElem?_getD, pos_k_of_isTreeDecomposition hD]
-    · rw [he2, hdepth0] at hlt; omega
+    · rw [he2, hdepth0] at hlt; wr_omega
     · have hb := hD.1 e he
       have hadj : D.tree.Adj ⟨e.1, hb.1⟩ ⟨e.2, hb.2.1⟩ :=
         ⟨fun h => hb.2.2 (congrArg Fin.val h), e, he, Or.inl ⟨rfl, rfl⟩⟩
       have hdiff := bfsDist_adj_diff_one hD hB hadj
       dsimp only at hdiff
-      rw [he1, hdepth0] at hlt hdiff; omega
+      rw [he1, hdepth0] at hlt hdiff; wr_omega
   · intro t ht0
     obtain ⟨_, pt, hpt, hlt⟩ := bfsDist_eq_path_length hD hB t
     have hne : t ≠ r := fun h => ht0 (congrArg Fin.val h)
@@ -335,10 +335,10 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
           have hq_eq : q.reverse = pu := (hD.2.2.1.existsUnique_path r u).unique hq_path hpu
           have hlen_rev : pt.reverse.length = pt.length := SimpleGraph.Walk.length_reverse pt
           rw [hrev, SimpleGraph.Walk.length_cons, ← SimpleGraph.Walk.length_reverse q, hq_eq] at hlen_rev
-          omega
+          wr_omega
         obtain ⟨_, e, he, ⟨h1, h2⟩ | ⟨h1, h2⟩⟩ := hadj.symm
         · exact ⟨e, he, Or.inl ⟨h2, by rw [h1, h2]; exact hqu⟩⟩
-        · exact ⟨e, he, Or.inr ⟨h1, by rw [h1, h2]; omega⟩⟩
+        · exact ⟨e, he, Or.inr ⟨h1, by rw [h1, h2]; wr_omega⟩⟩
     obtain ⟨e, he, hc⟩ := hwritten D.treeEdges (List.replicate D.k 0) t (List.length_replicate) hex_edge
     have hb := hD.1 e he
     have hadj_e : D.tree.Adj ⟨e.1, hb.1⟩ ⟨e.2, hb.2.1⟩ :=
@@ -351,13 +351,13 @@ theorem parentFold_spec {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition
         have hp_eq : (⟨(parentFold depthList D.treeEdges (List.replicate D.k 0)).getD t.1 0,
             by rw [hval]; exact hb.1⟩ : Fin D.k) = ⟨e.1, hb.1⟩ := Fin.ext hval
         rw [hp_eq, ht_eq]; exact hadj_e.symm
-      · rw [hval, ← he2]; omega
+      · rw [hval, ← he2]; wr_omega
     · refine ⟨by rw [hval]; exact hb.2.1, ?_, ?_⟩
       · have ht_eq : t = ⟨e.1, hb.1⟩ := Fin.ext he1.symm
         have hp_eq : (⟨(parentFold depthList D.treeEdges (List.replicate D.k 0)).getD t.1 0,
             by rw [hval]; exact hb.2.1⟩ : Fin D.k) = ⟨e.2, hb.2.1⟩ := Fin.ext hval
         rw [hp_eq, ht_eq]; exact hadj_e
-      · rw [hval, ← he1]; omega
+      · rw [hval, ← he1]; wr_omega
 
 /-- Construct a `TreeRooting D` directly from `depthList` and `par := parentFold depthList D.treeEdges ...`. -/
 def treeRootingOfBfs {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G)
@@ -401,7 +401,7 @@ theorem order_of_depthPairs_spec {n : ℕ} {depthList : List ℕ}
     (∀ i < n, i ∈ ord) ∧
     (∀ i j, (hi : i < ord.length) → (hj : j < ord.length) → i < j →
       depthList.getD (ord[i]'hi) 0 ≤ depthList.getD (ord[j]'hj) 0) := by
-  set E := depthPairs n depthList
+  wr_set E := depthPairs n depthList
   have hE : ∀ e ∈ E, e.1 < n := by
     intro e he
     simp only [E, depthPairs, List.mem_map, List.mem_range] at he
@@ -455,34 +455,34 @@ theorem order_of_depthPairs_spec {n : ℕ} {depthList : List ℕ}
             (targets m (adjOf E)).length + (adjOf E m).length := by
           rw [targets_succ, List.length_append]
         have hget_s : (targets (m + 1) (adjOf E))[idx]'hidx =
-            (targets m (adjOf E) ++ adjOf E m)[idx]'(by rw [List.length_append]; omega) := by
+            (targets m (adjOf E) ++ adjOf E m)[idx]'(by rw [List.length_append]; wr_omega) := by
           simp only [targets_succ]
         rw [hget_s]
         by_cases hlt' : idx < (targets m (adjOf E)).length
         · rw [List.getElem_append_left hlt']
           obtain ⟨d, hd, h1, h2, h3⟩ := ihm idx hlt'
-          exact ⟨d, by omega, h1, h2, h3⟩
-        · rw [List.getElem_append_right (by omega)]
-          have hmem_m : (adjOf E m)[idx - (targets m (adjOf E)).length]'(by omega) ∈ adjOf E m :=
+          exact ⟨d, by wr_omega, h1, h2, h3⟩
+        · rw [List.getElem_append_right (by wr_omega)]
+          have hmem_m : (adjOf E m)[idx - (targets m (adjOf E)).length]'(by wr_omega) ∈ adjOf E m :=
             List.getElem_mem _
-          refine ⟨m, by omega, ?_, ?_, ((hmem_adj m _).mp hmem_m).2⟩
-          · rw [← length_targets]; omega
-          · rw [start_succ, ← length_targets]; omega
+          refine ⟨m, by wr_omega, ?_, ?_, ((hmem_adj m _).mp hmem_m).2⟩
+          · rw [← length_targets]; wr_omega
+          · rw [start_succ, ← length_targets]; wr_omega
     intro i j hi hj hij
     obtain ⟨di, _, hi1, hi2, hdi⟩ := hbucket n i hi
     obtain ⟨dj, _, hj1, hj2, hdj⟩ := hbucket n j hj
     rw [hdi, hdj]
     by_contra hgt
     have hle : start (adjOf E) (dj + 1) ≤ start (adjOf E) di :=
-      start_mono (adjOf E) (by omega)
-    omega
+      start_mono (adjOf E) (by wr_omega)
+    wr_omega
   exact ⟨hlen, hnodup, fun x hx => (hmem_ord x).mp hx, fun i hi => (hmem_ord i).mpr hi, hmono⟩
 
 /-- Word fact instance for `Assn.free` so `sep_words` extracts `0 < n → a + n ≤ 2 ^ w`. -/
 instance atomWords_free {w a n : ℕ} : AtomWords w (Assn.free a n) (0 < n → a + n ≤ 2 ^ w) :=
   ⟨(WordFact.list a (List.replicate n 0)).mono fun h hn => by
     have hne : List.replicate n 0 ≠ [] := by
-      intro he; have := congrArg List.length he; simp at this; omega
+      intro he; have := congrArg List.length he; simp at this; wr_omega
     simpa using h.1 hne⟩
 
 /-- Word fact instance for `Assn.block` so `sep_words` extracts `0 < n → a + n ≤ 2 ^ w`. -/
@@ -515,7 +515,7 @@ def doubleEdgesSpec : Spec (List (ℕ × ℕ)) where
 
 private theorem length_edgeCells_double (E : List (ℕ × ℕ)) :
     (edgeCells (doubleEdgeList E)).length = 4 * E.length := by
-  rw [length_edgeCells, length_doubleEdgeList]; omega
+  rw [length_edgeCells, length_doubleEdgeList]; wr_omega
 
 private theorem edgeCells_double_take (E : List (ℕ × ℕ)) {i : ℕ} (hi : i < E.length) :
     let u := (E.getD i (0, 0)).1
@@ -542,27 +542,27 @@ theorem doubleEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 4 < 2 ^ w)
        Assn.list out (edgeCells (doubleEdgeList (E.take i)) ++ List.replicate (4 * (E.length - i)) 0)]⟩)
     with ⟨u, v, j⟩
   · have hlen_pref : (edgeCells (doubleEdgeList (E.take i))).length = 4 * i := by
-      rw [length_edgeCells_double, List.length_take, Nat.min_eq_left (by omega)]
+      rw [length_edgeCells_double, List.length_take, Nat.min_eq_left (by wr_omega)]
     have hlen_tot : (edgeCells (doubleEdgeList (E.take i)) ++ List.replicate (4 * (E.length - i)) 0).length =
-        4 * E.length := by rw [List.length_append, hlen_pref, List.length_replicate]; omega
-    have hU : (edgeCells E)[i + i]'(by omega) = (E.getD i (0, 0)).1 := edgeCells_getElem_fst hhi _
-    have hV : (edgeCells E)[i + i + 1]'(by omega) = (E.getD i (0, 0)).2 := edgeCells_getElem_snd hhi _
+        4 * E.length := by rw [List.length_append, hlen_pref, List.length_replicate]; wr_omega
+    have hU : (edgeCells E)[i + i]'(by wr_omega) = (E.getD i (0, 0)).1 := edgeCells_getElem_fst hhi _
+    have hV : (edgeCells E)[i + i + 1]'(by wr_omega) = (E.getD i (0, 0)).2 := edgeCells_getElem_snd hhi _
     sep_run
     rw [edgeCells_double_take E hhi, ← hU, ← hV]
     have hrep : List.replicate (4 * (E.length - i)) 0 =
         0 :: 0 :: 0 :: 0 :: List.replicate (4 * (E.length - (i + 1))) 0 := by
-      rw [show 4 * (E.length - i) = 4 + 4 * (E.length - (i + 1)) by omega, List.replicate_add]
+      rw [show 4 * (E.length - i) = 4 + 4 * (E.length - (i + 1)) by wr_omega, List.replicate_add]
       rfl
     rw [hrep]
-    set L := edgeCells (doubleEdgeList (E.take i))
-    have hidx : i + i + i + i = L.length := by omega
+    wr_set L := edgeCells (doubleEdgeList (E.take i))
+    have hidx : i + i + i + i = L.length := by wr_omega
     rw [hj_1, hu_1, hv_1, hidx]
     rw [List.set_append_right _ _ le_rfl, Nat.sub_self, List.set_cons_zero]
-    rw [List.set_append_right _ _ (by omega), show L.length + 1 - L.length = 1 by omega,
+    rw [List.set_append_right _ _ (by wr_omega), show L.length + 1 - L.length = 1 by wr_omega,
       List.set_cons_succ, List.set_cons_zero]
-    rw [List.set_append_right _ _ (by omega), show L.length + 2 - L.length = 2 by omega,
+    rw [List.set_append_right _ _ (by wr_omega), show L.length + 2 - L.length = 2 by wr_omega,
       List.set_cons_succ, List.set_cons_succ, List.set_cons_zero]
-    rw [List.set_append_right _ _ (by omega), show L.length + 3 - L.length = 3 by omega,
+    rw [List.set_append_right _ _ (by wr_omega), show L.length + 3 - L.length = 3 by wr_omega,
       List.set_cons_succ, List.set_cons_succ, List.set_cons_succ, List.set_cons_zero]
     simp [List.append_assoc]
   · sep_run
@@ -612,7 +612,7 @@ theorem computeParents_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
   sep_step
   have hset0 : (List.replicate n 0).set 0 0 = List.replicate n 0 := by
     cases n with
-    | zero => omega
+    | zero => wr_omega
     | succ n => simp [List.replicate_succ]
   rw [hset0]
   sep_for (fun i (tmp : ℕ × ℕ × ℕ × ℕ) =>
@@ -621,19 +621,19 @@ theorem computeParents_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
       [Assn.list te (edgeCells E), Assn.list depth depthList,
        Assn.list par (parentFold depthList (E.take i) (List.replicate n 0))]⟩)
     with ⟨u, v, du, dv⟩
-  · have hU : (edgeCells E)[i + i]'(by omega) = (E.getD i (0, 0)).1 := edgeCells_getElem_fst hhi _
-    have hV : (edgeCells E)[i + i + 1]'(by omega) = (E.getD i (0, 0)).2 := edgeCells_getElem_snd hhi _
+  · have hU : (edgeCells E)[i + i]'(by wr_omega) = (E.getD i (0, 0)).1 := edgeCells_getElem_fst hhi _
+    have hV : (edgeCells E)[i + i + 1]'(by wr_omega) = (E.getD i (0, 0)).2 := edgeCells_getElem_snd hhi _
     have he_mem : E.getD i (0, 0) ∈ E := by
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have he_lt := hE _ he_mem
     have hlen_p : (parentFold depthList (E.take i) (List.replicate n 0)).length = n := by
       rw [length_parentFold, List.length_replicate]
-    have hdu : depthList[(edgeCells E)[i + i]'(by omega)]'(by omega) =
+    have hdu : depthList[(edgeCells E)[i + i]'(by wr_omega)]'(by wr_omega) =
         depthList.getD (E.getD i (0, 0)).1 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; simp [hU]
-    have hdv : depthList[(edgeCells E)[i + i + 1]'(by omega)]'(by omega) =
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [hU]
+    have hdv : depthList[(edgeCells E)[i + i + 1]'(by wr_omega)]'(by wr_omega) =
         depthList.getD (E.getD i (0, 0)).2 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; simp [hV]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [hV]
     sep_run
     · have hcond' : depthList.getD (E.getD i (0, 0)).1 0 < depthList.getD (E.getD i (0, 0)).2 0 := by
         rw [← hdu, ← hdv]; simpa [hu_1, hv_1] using hcond
@@ -682,21 +682,21 @@ theorem makeDepthPairs_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
        Assn.list out (edgeCells (depthPairs i depthList) ++ List.replicate (2 * (depthList.length - i)) 0)]⟩)
     with d
   · have hlen_pref : (edgeCells (depthPairs i depthList)).length = 2 * i := by
-      rw [length_edgeCells, length_depthPairs]; omega
+      rw [length_edgeCells, length_depthPairs]; wr_omega
     have hlen_tot : (edgeCells (depthPairs i depthList) ++ List.replicate (2 * (depthList.length - i)) 0).length =
-        2 * depthList.length := by rw [List.length_append, hlen_pref, List.length_replicate]; omega
+        2 * depthList.length := by rw [List.length_append, hlen_pref, List.length_replicate]; wr_omega
     sep_run
     rw [edgeCells_depthPairs_take depthList hhi]
     have hrep : List.replicate (2 * (depthList.length - i)) 0 =
         0 :: 0 :: List.replicate (2 * (depthList.length - (i + 1))) 0 := by
-      rw [show 2 * (depthList.length - i) = 2 + 2 * (depthList.length - (i + 1)) by omega,
+      rw [show 2 * (depthList.length - i) = 2 + 2 * (depthList.length - (i + 1)) by wr_omega,
         List.replicate_add]
       rfl
     rw [hrep]
-    set L := edgeCells (depthPairs i depthList)
-    have hidx : i + i = L.length := by omega
+    wr_set L := edgeCells (depthPairs i depthList)
+    have hidx : i + i = L.length := by wr_omega
     rw [hidx, List.set_append_right _ _ le_rfl, Nat.sub_self, List.set_cons_zero]
-    rw [List.set_append_right _ _ (by omega), show L.length + 1 - L.length = 1 by omega,
+    rw [List.set_append_right _ _ (by wr_omega), show L.length + 1 - L.length = 1 by wr_omega,
       List.set_cons_succ, List.set_cons_zero]
     simp [List.append_assoc]
   · sep_run
@@ -789,7 +789,7 @@ private theorem pack_dbl_pad (h k mT : ℕ) (hmT : mT + 1 = k) (l1 : List ℕ) (
   calc Assn.list h l1 * Assn.free (h + 4 * mT) 4
       ≤ Assn.block h (4 * mT) * Assn.block (h + 4 * mT) 4 := Assn.mul_le_mul_of_le h1 h2
     _ = Assn.block h (4 * mT + 4) := (Assn.block_add ..).symm
-    _ = Assn.block h (4 * k) := by rw [show 4 * mT + 4 = 4 * k by omega]
+    _ = Assn.block h (4 * k) := by rw [show 4 * mT + 4 = 4 * k by wr_omega]
     _ ≤ Assn.block h (4 * k) * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_adj1_pad (h k mT : ℕ) (hmT : mT + 1 = k) (G1 : ℕ → List ℕ) (hG1 : start G1 k = 2 * mT) :
@@ -797,7 +797,7 @@ private theorem pack_adj1_pad (h k mT : ℕ) (hmT : mT + 1 = k) (G1 : ℕ → Li
       Assn.block h (7 * k) * Assn.gc := by
   have h3 : Assn.adj (h + 4 * k) (h + 5 * k + 1) k G1 ≤ Assn.block (h + 4 * k) (k + 1 + 2 * mT) := by
     unfold Assn.adj
-    rw [show h + 5 * k + 1 = h + 4 * k + (k + 1) by omega]
+    rw [show h + 5 * k + 1 = h + 4 * k + (k + 1) by wr_omega]
     calc Assn.list (h + 4 * k) (offsets k G1) * Assn.list (h + 4 * k + (k + 1)) (targets k G1)
         ≤ Assn.block (h + 4 * k) (k + 1) * Assn.block (h + 4 * k + (k + 1)) (2 * mT) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets k G1))
@@ -810,22 +810,22 @@ private theorem pack_adj1_pad (h k mT : ℕ) (hmT : mT + 1 = k) (G1 : ℕ → Li
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h3) h4
     _ = Assn.block h (4 * k + (k + 1 + 2 * mT)) * Assn.block (h + 7 * k - 1) 1 := by rw [← Assn.block_add]
     _ = Assn.block h (7 * k - 1) * Assn.block (h + (7 * k - 1)) 1 := by
-        rw [show 4 * k + (k + 1 + 2 * mT) = 7 * k - 1 by omega, show h + 7 * k - 1 = h + (7 * k - 1) by omega]
-    _ = Assn.block h (7 * k) := by rw [← Assn.block_add, show 7 * k - 1 + 1 = 7 * k by omega]
+        rw [show 4 * k + (k + 1 + 2 * mT) = 7 * k - 1 by wr_omega, show h + 7 * k - 1 = h + (7 * k - 1) by wr_omega]
+    _ = Assn.block h (7 * k) := by rw [← Assn.block_add, show 7 * k - 1 + 1 = 7 * k by wr_omega]
     _ ≤ Assn.block h (7 * k) * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_pairs_adj2 (h k : ℕ) (l2 : List ℕ) (G2 : ℕ → List ℕ) (hl2 : l2.length = 2 * k) :
     Assn.list (h + 10 * k) l2 * Assn.adj (h + 12 * k) (h + 12 * k + k + 1) k G2 ≤
       Assn.block (h + 10 * k) (3 * k + 1) * Assn.list (h + 13 * k + 1) (targets k G2) * Assn.gc := by
   unfold Assn.adj
-  rw [show h + 12 * k + k + 1 = h + 13 * k + 1 by omega, ← _root_.mul_assoc]
+  rw [show h + 12 * k + k + 1 = h + 13 * k + 1 by wr_omega, ← _root_.mul_assoc]
   refine le_trans (Assn.mul_le_mul_of_le ?_ le_rfl) (Assn.le_mul_gc _)
   calc Assn.list (h + 10 * k) l2 * Assn.list (h + 12 * k) (offsets k G2)
       ≤ Assn.block (h + 10 * k) (2 * k) * Assn.block (h + 10 * k + 2 * k) (k + 1) := by
-        rw [show h + 10 * k + 2 * k = h + 12 * k by omega]
+        rw [show h + 10 * k + 2 * k = h + 12 * k by wr_omega]
         exact Assn.mul_le_mul_of_le (Assn.list_le_block hl2) (Assn.list_le_block (length_offsets k G2))
     _ = Assn.block (h + 10 * k) (3 * k + 1) := by
-        rw [← Assn.block_add, show 2 * k + (k + 1) = 3 * k + 1 by omega]
+        rw [← Assn.block_add, show 2 * k + (k + 1) = 3 * k + 1 by wr_omega]
 
 private theorem free_le_block_gc (a n : ℕ) :
     Assn.free a n ≤ Assn.block a n * Assn.gc := by
@@ -850,8 +850,8 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
   sep_apply (show Assn.free h (15 * D.k + 4) ≤
       Assn.free h (4 * D.treeEdges.length) * Assn.free (h + 4 * D.treeEdges.length) 4 *
       Assn.free (h + 4 * D.k) (11 * D.k + 4) * Assn.gc by
-    rw [show 15 * D.k + 4 = 4 * D.treeEdges.length + (4 + (11 * D.k + 4)) by omega,
-      Assn.free_add', Assn.free_add', show h + 4 * D.treeEdges.length + 4 = h + 4 * D.k by omega,
+    rw [show 15 * D.k + 4 = 4 * D.treeEdges.length + (4 + (11 * D.k + 4)) by wr_omega,
+      Assn.free_add', Assn.free_add', show h + 4 * D.treeEdges.length + 4 = h + 4 * D.k by wr_omega,
       ← _root_.mul_assoc]
     exact Assn.le_mul_gc _)
   -- Step 1: `mT := kBags - 1` and `doubleEdges`
@@ -862,11 +862,11 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
       Assn.free (h + 4 * D.k) (D.k + 1 + 2 * D.treeEdges.length) *
       Assn.free (h + 7 * D.k - 1) 1 *
       Assn.free (h + 7 * D.k) (8 * D.k + 4) * Assn.gc by
-    rw [show 11 * D.k + 4 = (D.k + 1 + 2 * D.treeEdges.length) + (1 + (8 * D.k + 4)) by omega,
+    rw [show 11 * D.k + 4 = (D.k + 1 + 2 * D.treeEdges.length) + (1 + (8 * D.k + 4)) by wr_omega,
       Assn.free_add' (h + 4 * D.k) (D.k + 1 + 2 * D.treeEdges.length) (1 + (8 * D.k + 4)),
-      show h + 4 * D.k + (D.k + 1 + 2 * D.treeEdges.length) = h + 7 * D.k - 1 by omega,
+      show h + 4 * D.k + (D.k + 1 + 2 * D.treeEdges.length) = h + 7 * D.k - 1 by wr_omega,
       Assn.free_add' (h + 7 * D.k - 1) 1 (8 * D.k + 4),
-      show h + 7 * D.k - 1 + 1 = h + 7 * D.k by omega, ← _root_.mul_assoc]
+      show h + 7 * D.k - 1 + 1 = h + 7 * D.k by wr_omega, ← _root_.mul_assoc]
     exact Assn.le_mul_gc _)
   have hdbl_len := length_doubleEdgeList D.treeEdges
   have hdbl_lt : ∀ e ∈ doubleEdgeList D.treeEdges, e.1 < D.k := by
@@ -881,8 +881,8 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
   -- Step 3: split `free (h + 7 * k)` for `bfs`
   sep_apply (show Assn.free (h + 7 * D.k) (8 * D.k + 4) ≤
       Assn.free (h + 7 * D.k) (D.k + D.k) * Assn.free (h + 9 * D.k) (6 * D.k + 4) * Assn.gc by
-    rw [show 8 * D.k + 4 = (D.k + D.k) + (6 * D.k + 4) by omega,
-      Assn.free_add', show h + 7 * D.k + (D.k + D.k) = h + 9 * D.k by omega]
+    rw [show 8 * D.k + 4 = (D.k + D.k) + (6 * D.k + 4) by wr_omega,
+      Assn.free_add', show h + 7 * D.k + (D.k + D.k) = h + 9 * D.k by wr_omega]
     exact Assn.le_mul_gc _)
   have hadj_lt : ∀ u < D.k, ∀ v ∈ adjOf (doubleEdgeList D.treeEdges) u, v < D.k :=
     fun _ _ _ hv => adjOf_doubleEdgeList_lt hD hv
@@ -892,8 +892,8 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
   -- Step 4: split `free (h + 9 * k)` for `computeParents`
   sep_apply (show Assn.free (h + 9 * D.k) (6 * D.k + 4) ≤
       Assn.free (h + 9 * D.k) D.k * Assn.free (h + 10 * D.k) (5 * D.k + 4) * Assn.gc by
-    rw [show 6 * D.k + 4 = D.k + (5 * D.k + 4) by omega,
-      Assn.free_add', show h + 9 * D.k + D.k = h + 10 * D.k by omega]
+    rw [show 6 * D.k + 4 = D.k + (5 * D.k + 4) by wr_omega,
+      Assn.free_add', show h + 9 * D.k + D.k = h + 10 * D.k by wr_omega]
     exact Assn.le_mul_gc _)
   have hE_lt : ∀ e ∈ D.treeEdges, e.1 < D.k ∧ e.2 < D.k := fun e he =>
     ⟨(hD.1 e he).1, (hD.1 e he).2.1⟩
@@ -903,11 +903,11 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
       Assn.free (h + 10 * D.k) (2 * D.k) *
       Assn.free (h + 12 * D.k) (D.k + 1 + D.k) *
       Assn.free (h + 14 * D.k + 1) (D.k + 3) * Assn.gc by
-    rw [show 5 * D.k + 4 = 2 * D.k + ((D.k + 1 + D.k) + (D.k + 3)) by omega,
+    rw [show 5 * D.k + 4 = 2 * D.k + ((D.k + 1 + D.k) + (D.k + 3)) by wr_omega,
       Assn.free_add' (h + 10 * D.k) (2 * D.k) ((D.k + 1 + D.k) + (D.k + 3)),
-      show h + 10 * D.k + 2 * D.k = h + 12 * D.k by omega,
+      show h + 10 * D.k + 2 * D.k = h + 12 * D.k by wr_omega,
       Assn.free_add' (h + 12 * D.k) (D.k + 1 + D.k) (D.k + 3),
-      show h + 12 * D.k + (D.k + 1 + D.k) = h + 14 * D.k + 1 by omega, ← _root_.mul_assoc]
+      show h + 12 * D.k + (D.k + 1 + D.k) = h + 14 * D.k + 1 by wr_omega, ← _root_.mul_assoc]
     exact Assn.le_mul_gc _)
   sep_step
   -- Step 6: `adjBuild` on `depthPairs`
@@ -918,7 +918,7 @@ theorem rootTree_meets {w : ℕ} {p : Program} {f dblP adjP bfsP parP pairsP : �
     obtain ⟨i, hi, rfl⟩ := he
     exact (bfsDist_eq_path_length hD h_3 ⟨i, hi⟩).1
   sep_step from (D.k, depthPairs D.k depthList)
-  · sep_apply pack_pairs_adj2 h D.k _ _ (by rw [length_edgeCells, hpairs_len]; omega)
+  · sep_apply pack_pairs_adj2 h D.k _ _ (by rw [length_edgeCells, hpairs_len]; wr_omega)
     sep_apply free_le_block_gc (h + 14 * D.k + 1) (D.k + 3)
     sep_run
     exact ⟨h_3, rfl, rfl⟩

@@ -51,7 +51,7 @@ private lemma list_set_pref_rad {D pref : List ℕ} {i v : ℕ}
     (hi : pref.length = i) (hlt : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
   subst hi
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1; rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
 public theorem fillIdArr_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -66,11 +66,11 @@ public theorem fillIdArr_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
   sep_for (fun i =>
     ⟨[p_1, n, i], i ≤ n, 20 * (n - i) + 12,
      [Assn.list p_1 (List.range i ++ D.drop i)]⟩)
-  · have hi : i < n := by omega
-    have hcur_l : (List.range i ++ D.drop i).length = n := by simp [hDlen]; omega
+  · have hi : i < n := by wr_omega
+    have hcur_l : (List.range i ++ D.drop i).length = n := by simp [hDlen]; wr_omega
     have hset : (List.range i ++ D.drop i).set i i = List.range (i + 1) ++ D.drop (i + 1) := by
       have h1 := list_set_pref_rad (D := D) (pref := List.range i) (i := i) (v := i)
-        (by simp) (by rw [hDlen]; omega)
+        (by simp) (by rw [hDlen]; wr_omega)
       rw [h1, List.range_succ]
     sep_step
   · have hfin : List.range n ++ D.drop n = List.range n := by simp [D]
@@ -177,9 +177,9 @@ public theorem readRowFromDesc_meets {w : ℕ} {p : Program} {f readRowP : ℕ} 
   have hrawE : rowLeftSegE gHV gHE bt eMap Q (rInt + rowOff) (jInt + jHiOff)
       ((jInt + jHiOff) - (jInt + jLoOff)) =
       radialRawEs d0 eMap rowOff jHiOff jLoOff := by rw [radialRawEs_def]
-  have hsteps_eq : (jInt + jHiOff) - (jInt + jLoOff) = jHiOff - jLoOff := by omega
+  have hsteps_eq : (jInt + jHiOff) - (jInt + jLoOff) = jHiOff - jLoOff := by wr_omega
   have h2Q_lt : 2 * Q < 2 ^ w := by
-    have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2; omega
+    have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2; wr_omega
   have hcap' : (rowLeftSegE gHV gHE bt eMap Q (rInt + rowOff) (jInt + jHiOff)
       ((jInt + jHiOff) - (jInt + jLoOff))).length + 1 ≤ cap := by rw [hrawE]; exact hcap
   sep_apply hunp
@@ -193,7 +193,7 @@ public theorem readRowFromDesc_meets {w : ℕ} {p : Program} {f readRowP : ℕ} 
   sep_apply hunp.symm
   dsimp only [d0]
   sep_step
-  · dsimp only [readRowLeftCost, d0]; rw [hsteps_eq]; omega
+  · dsimp only [readRowLeftCost, d0]; rw [hsteps_eq]; wr_omega
 
 /-! ## 3. `buildOneRadial` and `buildAllRadials` -/
 
@@ -293,7 +293,7 @@ private lemma rowLeftSegV_length_eq {gHV gHE : ℕ → List ℕ} {bt eMap : List
   | succ k ih =>
     unfold rowLeftSegV rowLeftSegE at ih ⊢
     simp only [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
-    rw [ih (fun j hj => hValid j (by omega)), orientSegV_length (hValid k (by omega)).1,
+    rw [ih (fun j hj => hValid j (by wr_omega)), orientSegV_length (hValid k (by wr_omega)).1,
         orientSegE_length rfl]
 
 public theorem buildOneRadial_meets {w : ℕ} {p : Program} {f readDescP trimP zeroP : ℕ}
@@ -324,16 +324,16 @@ public theorem buildOneRadial_meets {w : ℕ} {p : Program} {f readDescP trimP z
     dsimp only [P]; rw [radialTrimmedPath_def]
   have hP_len : P.encode.length = 2 * ((firstHitPrefix qV onE (qE.length + 1)).1 -
       lastHitPrefix qV onW (qE.length + 1)) + 3 := by
-    rw [← hP_def]; simp [trimmedRemappedPath, path_encode_length]; omega
+    rw [← hP_def]; simp [trimmedRemappedPath, path_encode_length]; wr_omega
   have hP_le : 2 * ((firstHitPrefix qV onE (qE.length + 1)).1 -
       lastHitPrefix qV onW (qE.length + 1)) + 3 ≤ rem := by rw [← hP_len]; exact hrem
-  have hpDE_qE : pDE + qE.length < 2 ^ w := by omega
+  have hpDE_qE : pDE + qE.length < 2 ^ w := by wr_omega
   have hrm_unp : rm0.assn pRM =
       Assn.list pRM [pOnW, pOnE, pVTW, pETW] * Assn.list pOnW onW * Assn.list pOnE onE *
       Assn.list pVTW vToWork * Assn.list pETW eToWork := by
     simp only [rm0, RadMaps.assn, RadMaps.words, mul_assoc]
   sep_step; (try subst jHiOff)
-  rw [show sigma + sigma + 13 = 2 * sigma + 13 by omega]
+  rw [show sigma + sigma + 13 = 2 * sigma + 13 by wr_omega]
   sep_step from (⟨pWD, d, rowOff, 2 * sigma + 13, 2, idE, capV⟩ : ReadRowDescInput)
   try subst qLen
   sep_apply hrm_unp
@@ -356,11 +356,11 @@ public theorem buildOneRadial_meets {w : ℕ} {p : Program} {f readDescP trimP z
   have hfE : Assn.list pDE (List.replicate qE.length 0) * Assn.free (pDE + qE.length) (capV - qE.length) =
       Assn.free pDE capV := by
     change Assn.free pDE qE.length * Assn.free (pDE + qE.length) (capV - qE.length) = _
-    rw [← Assn.free_add', Nat.add_sub_of_le (by omega)]
+    rw [← Assn.free_add', Nat.add_sub_of_le (by wr_omega)]
   sep_apply hfE
   rw [Nat.add_assoc pOut pref.length P.encode.length]
   sep_step
-  · dsimp only [readRowFromDescCost, readRowLeftCost, trimRemapRowCost, qE]; omega
+  · dsimp only [readRowFromDescCost, readRowLeftCost, trimRemapRowCost, qE]; wr_omega
 
 @[expose] public section
 
@@ -436,22 +436,22 @@ public theorem buildAllRadials_meets {w : ℕ} {p : Program} {f buildOneP : ℕ}
   have hpref_le : ∀ k ≤ sigma, (pref k).length ≤ (Transaction.encode ⟨rads sigma⟩).length := fun k hk => by
     have hsp : List.range sigma = List.range k ++ (List.range sigma).drop k := by
       have htk : (List.range sigma).take k = List.range k := by
-        apply List.ext_getElem; · simp; omega
+        apply List.ext_getElem; · simp; wr_omega
         · intro _ _ _; simp
       rw [← htk, List.take_append_drop]
     have : (Transaction.encode ⟨rads sigma⟩).length = (pref k).length +
         (((List.range sigma).drop k).map rad |>.flatMap Path.encode).length := by
       rw [← hpref_fin]; simp only [pref, rads, List.length_cons]
       conv_lhs => rw [hsp]; simp only [List.map_append, List.flatMap_append, List.length_append]
-      omega
-    omega
+      wr_omega
+    wr_omega
   have hrem_tot : (Transaction.encode ⟨rads sigma⟩).length ≤ rem := hrem
   have hrem_pos : 1 ≤ rem := by
     have : 1 ≤ (Transaction.encode ⟨rads sigma⟩).length := by simp [Transaction.encode]
-    omega
+    wr_omega
   have hsp0 : Assn.free pOut rem = (pOut ↦ 0) * Assn.free (pOut + 1) (rem - 1) := by
     have h1 := Assn.free_add' pOut 1 (rem - 1)
-    rw [show 1 + (rem - 1) = rem by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 1 + (rem - 1) = rem by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
     exact h1
   sep_apply hsp0
   sep_step -- mem[pOut + 0] := sigma
@@ -466,30 +466,30 @@ public theorem buildAllRadials_meets {w : ℕ} {p : Program} {f buildOneP : ℕ}
      (sigma - k) * (buildOneRadialCost sigma capV + 30) + 15,
      [d.assn pWD, Assn.list pIdE idE, rm.assn pRM, Assn.free pDV capV, Assn.free pDE capV,
       Assn.list pOut (pref k), Assn.free (pOut + (pref k).length) (rem - (pref k).length)]⟩) with row_v
-  · have hk : k < sigma := by omega
+  · have hk : k < sigma := by wr_omega
     have hVal_k : (BuildRadialInput.mk pWD d (2 * sigma + 6 - k) sigma idE pRM rm capV
         (pref k) (rem - (pref k).length)).Valid := hAll k hk
-    have hlen1 := hpref_le (k + 1) (by omega)
+    have hlen1 := hpref_le (k + 1) (by wr_omega)
     have hstep_len : (pref (k + 1)).length = (pref k).length + (rad k).encode.length := by
       rw [hpref_step, List.length_append]
-    have hrem_k : (rad k).encode.length ≤ rem - (pref k).length := by omega
+    have hrem_k : (rad k).encode.length ≤ rem - (pref k).length := by wr_omega
     have hpo_k : pOut + (pref k).length + (rem - (pref k).length) < 2 ^ w := by
-      have := hpref_le k (by omega); omega
+      have := hpref_le k (by wr_omega); wr_omega
     sep_step; (try subst rowOff)
-    rw [show sigma + sigma + 6 - k = 2 * sigma + 6 - k by omega]
+    rw [show sigma + sigma + 6 - k = 2 * sigma + 6 - k by wr_omega]
     sep_step from (⟨pWD, d, 2 * sigma + 6 - k, sigma, idE, pRM, rm, capV, pref k, rem - (pref k).length⟩ : BuildRadialInput)
     try subst pos
     rw [← hpref_step, ← hstep_len, Nat.sub_sub, ← hstep_len]
     sep_step -- rowOff := 0
     · have hqle : (radialRawEs d idE (2 * sigma + 6 - k) (2 * sigma + 13) 2).length ≤ capV := by
-        have := hVal_k.2.1; dsimp only at this; omega
+        have := hVal_k.2.1; dsimp only at this; wr_omega
       have hcost_le : buildOneRadialCost sigma (radialRawEs d idE (2 * sigma + 6 - k) (2 * sigma + 13) 2).length ≤
-          buildOneRadialCost sigma capV := by dsimp only [buildOneRadialCost]; omega
+          buildOneRadialCost sigma capV := by dsimp only [buildOneRadialCost]; wr_omega
       have hmul : ((sigma : ℤ) - k) * ((buildOneRadialCost sigma capV : ℤ) + 30) =
           (buildOneRadialCost sigma capV : ℤ) + 30 +
           ((sigma : ℤ) - ((k + 1 : ℕ) : ℤ)) * ((buildOneRadialCost sigma capV : ℤ) + 30) := by
         push_cast; ring
-      omega
+      wr_omega
   · have hrads_eq : rads sigma =
         (BuildAllRadialsInput.mk pWD d sigma idE pRM rm capV rem).radials sigma := rfl
     rw [hpref_fin, hrads_eq]; sep_step
@@ -542,12 +542,12 @@ public theorem emitMarkedRows_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 
   have hsp : Assn.free pOut cap =
       (pOut ↦ 0) * Assn.list (pOut + 1) D * Assn.free (pOut + (3 * sigma + 5)) (cap - (3 * sigma + 5)) := by
     have h1 := Assn.free_add' pOut 1 (cap - 1)
-    rw [show 1 + (cap - 1) = cap by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 1 + (cap - 1) = cap by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
     have h2 := Assn.free_add (pOut + 1) cnt0 (cap - (3 * sigma + 5))
-    rw [show cnt0 + (cap - (3 * sigma + 5)) = cap - 1 by omega] at h2
-    rw [h1, h2, ← mul_assoc, show pOut + 1 + cnt0 = pOut + (3 * sigma + 5) by omega]
+    rw [show cnt0 + (cap - (3 * sigma + 5)) = cap - 1 by wr_omega] at h2
+    rw [h1, h2, ← mul_assoc, show pOut + 1 + cnt0 = pOut + (3 * sigma + 5) by wr_omega]
   sep_apply hsp
-  sep_step; (try subst cnt); rw [show sigma + sigma + sigma + 4 = cnt0 by omega]
+  sep_step; (try subst cnt); rw [show sigma + sigma + sigma + 4 = cnt0 by wr_omega]
   sep_step; (try subst base)
   sep_step -- mem[out + 0] := cnt
   let pref (k : ℕ) := (List.range k).map fun m => r0 + ((sigma + 7) + m)
@@ -557,14 +557,14 @@ public theorem emitMarkedRows_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 
     ⟨[r0, sigma, pOut, cnt0, r0 + sigma + 7, m], m ≤ cnt0, 30 * (cnt0 - m) + 15,
      [(pOut ↦ cnt0), Assn.list (pOut + 1) (pref m ++ D.drop m),
       Assn.free (pOut + (3 * sigma + 5)) (cap - (3 * sigma + 5))]⟩)
-  · have hm : m < cnt0 := by omega
-    have hcur_l : (pref m ++ D.drop m).length = cnt0 := by simp [pref, hDlen]; omega
+  · have hm : m < cnt0 := by wr_omega
+    have hcur_l : (pref m ++ D.drop m).length = cnt0 := by simp [pref, hDlen]; wr_omega
     have hset : (pref m ++ D.drop m).set m (r0 + sigma + 7 + m) = pref (m + 1) ++ D.drop (m + 1) := by
       have h1 := list_set_pref_rad (D := D) (pref := pref m) (i := m) (v := r0 + sigma + 7 + m)
-        (by simp [pref]) (by rw [hDlen]; omega)
+        (by simp [pref]) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1
       simp only [pref, List.range_succ, List.map_append, List.map_singleton]
-      congr 2; omega
+      congr 2; wr_omega
     sep_step
   · have hfin : pref cnt0 ++ D.drop cnt0 = markedRowsList r0 sigma := by
       simp [pref, markedRowsList, cnt0, D]

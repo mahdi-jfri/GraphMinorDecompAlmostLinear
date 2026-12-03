@@ -33,14 +33,14 @@ def refGraftHeapLTreeGo {α : Type*} (xs : List α) (i : ℕ) (hi : i < 2 * xs.l
   let nInt := xs.length - 1
   if h : i < nInt then
     LTree.binary
-      (refGraftHeapLTreeGo xs (2 * i + 1) (by omega))
-      (refGraftHeapLTreeGo xs (2 * i + 2) (by omega))
+      (refGraftHeapLTreeGo xs (2 * i + 1) (by wr_omega))
+      (refGraftHeapLTreeGo xs (2 * i + 2) (by wr_omega))
   else
-    LTree.leaf (xs[i - nInt]'(by omega))
+    LTree.leaf (xs[i - nInt]'(by wr_omega))
 termination_by 2 * xs.length - 1 - i
 
 def refGraftHeapLTree {α : Type*} (xs : List α) (hne : xs ≠ []) : LTree α :=
-  refGraftHeapLTreeGo xs 0 (by cases xs with | nil => exact absurd rfl hne | cons _ _ => simp; omega)
+  refGraftHeapLTreeGo xs 0 (by cases xs with | nil => exact absurd rfl hne | cons _ _ => simp; wr_omega)
 
 /-- Closed-form depthHeight of subtree rooted at heap index `i`:
 `Nat.log 2 ((2 * len - 1) / (i + 1)) + 1`. -/
@@ -54,30 +54,30 @@ lemma refGraftHeapLTreeGo_depthHeight {α : Type*} (xs : List α) :
     rw [refGraftHeapLTreeGo]
     by_cases h : i < xs.length - 1
     · simp only [h, ↓reduceDIte, LTree.depthHeight]
-      have hl := ih (2 * xs.length - 1 - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega)
-      have hr := ih (2 * xs.length - 1 - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega)
+      have hl := ih (2 * xs.length - 1 - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega)
+      have hr := ih (2 * xs.length - 1 - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega)
       rw [hl, hr]
-      set M := 2 * xs.length - 1
+      wr_set M := 2 * xs.length - 1
       have hdiv_ge2 : 2 ≤ M / (i + 1) := by
-        rw [Nat.le_div_iff_mul_le (by omega)]; omega
+        rw [Nat.le_div_iff_mul_le (by wr_omega)]; wr_omega
       have hdiv_l : M / (2 * i + 1 + 1) = (M / (i + 1)) / 2 := by
-        rw [show 2 * i + 1 + 1 = (i + 1) * 2 by omega, Nat.div_div_eq_div_mul]
+        rw [show 2 * i + 1 + 1 = (i + 1) * 2 by wr_omega, Nat.div_div_eq_div_mul]
       have hdiv_r_le : M / (2 * i + 2 + 1) ≤ M / (2 * i + 1 + 1) :=
-        Nat.div_le_div_left (by omega) (by omega)
+        Nat.div_le_div_left (by wr_omega) (by wr_omega)
       have hlog_le : Nat.log 2 (M / (2 * i + 2 + 1)) ≤ Nat.log 2 (M / (2 * i + 1 + 1)) :=
         Nat.log_mono_right hdiv_r_le
       have hmax : max (Nat.log 2 (M / (2 * i + 1 + 1)) + 1) (Nat.log 2 (M / (2 * i + 2 + 1)) + 1) =
-          Nat.log 2 (M / (2 * i + 1 + 1)) + 1 := by omega
+          Nat.log 2 (M / (2 * i + 1 + 1)) + 1 := by wr_omega
       rw [hmax, hdiv_l]
       have hlog_step : Nat.log 2 (M / (i + 1)) = Nat.log 2 ((M / (i + 1)) / 2) + 1 :=
         Nat.log_of_one_lt_of_le (by decide : 1 < 2) hdiv_ge2
-      omega
+      wr_omega
     · simp only [h, ↓reduceDIte, LTree.depthHeight]
       have hdiv1 : (2 * xs.length - 1) / (i + 1) = 1 := by
-        have h1 : i + 1 ≤ 2 * xs.length - 1 := by omega
-        have h2 : 2 * xs.length - 1 < 2 * (i + 1) := by omega
-        exact Nat.le_antisymm (Nat.div_lt_of_lt_mul (by omega) |> Nat.lt_succ_iff.mp)
-          (Nat.div_pos h1 (by omega))
+        have h1 : i + 1 ≤ 2 * xs.length - 1 := by wr_omega
+        have h2 : 2 * xs.length - 1 < 2 * (i + 1) := by wr_omega
+        exact Nat.le_antisymm (Nat.div_lt_of_lt_mul (by wr_omega) |> Nat.lt_succ_iff.mp)
+          (Nat.div_pos h1 (by wr_omega))
       rw [hdiv1]; simp
 
 lemma refGraftHeapLTree_depthHeight_le {α : Type*} (xs : List α) (hne : xs ≠ [])
@@ -87,13 +87,13 @@ lemma refGraftHeapLTree_depthHeight_le {α : Type*} (xs : List α) (hne : xs ≠
   rw [refGraftHeapLTreeGo_depthHeight]
   simp only [Nat.zero_add, Nat.div_one]
   have hpos : 0 < xs.length := List.length_pos_of_ne_nil hne
-  have hlt : 2 * xs.length - 1 < 2 ^ (d + 1) := by rw [Nat.pow_succ]; omega
-  have := Nat.log_lt_of_lt_pow (by omega : 2 * xs.length - 1 ≠ 0) hlt
-  omega
+  have hlt : 2 * xs.length - 1 < 2 ^ (d + 1) := by rw [Nat.pow_succ]; wr_omega
+  have := Nat.log_lt_of_lt_pow (by wr_omega : 2 * xs.length - 1 ≠ 0) hlt
+  wr_omega
 
 private def heapSubIndices (M i : ℕ) (_hi : i < M) : List ℕ :=
   if h : 2 * i + 2 < M then
-    i :: (heapSubIndices M (2 * i + 1) (by omega) ++ heapSubIndices M (2 * i + 2) (by omega))
+    i :: (heapSubIndices M (2 * i + 1) (by wr_omega) ++ heapSubIndices M (2 * i + 2) (by wr_omega))
   else [i]
 termination_by M - i
 
@@ -109,10 +109,10 @@ private lemma heapSubIndices_mem_iff {M : ℕ} (hM_odd : M % 2 = 1) :
     rw [heapSubIndices]
     by_cases h : 2 * i + 2 < M
     · simp only [h, ↓reduceDIte]
-      have ihl := ih (M - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega)
-      have ihr := ih (M - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega)
-      have hdisj : ∀ j, j ∈ heapSubIndices M (2 * i + 1) (by omega) →
-          j ∈ heapSubIndices M (2 * i + 2) (by omega) → False := by
+      have ihl := ih (M - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega)
+      have ihr := ih (M - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega)
+      have hdisj : ∀ j, j ∈ heapSubIndices M (2 * i + 1) (by wr_omega) →
+          j ∈ heapSubIndices M (2 * i + 2) (by wr_omega) → False := by
         have hanc : ∀ (k : ℕ) (hk : k < M) (j : ℕ), j ∈ heapSubIndices M k hk →
             ∃ s : ℕ, (j + 1) / 2 ^ s = k + 1 := by
           intro k
@@ -124,17 +124,17 @@ private lemma heapSubIndices_mem_iff {M : ℕ} (hM_odd : M % 2 = 1) :
             · simp only [hk2, ↓reduceDIte, List.mem_cons, List.mem_append] at hj
               rcases hj with rfl | hjL | hjR
               · exact ⟨0, by simp⟩
-              · obtain ⟨s, hs⟩ := ih2 (M - (2 * k + 1)) (by omega) (2 * k + 1) rfl (by omega) j hjL
+              · obtain ⟨s, hs⟩ := ih2 (M - (2 * k + 1)) (by wr_omega) (2 * k + 1) rfl (by wr_omega) j hjL
                 refine ⟨s + 1, ?_⟩
-                rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hs]; omega
-              · obtain ⟨s, hs⟩ := ih2 (M - (2 * k + 2)) (by omega) (2 * k + 2) rfl (by omega) j hjR
+                rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hs]; wr_omega
+              · obtain ⟨s, hs⟩ := ih2 (M - (2 * k + 2)) (by wr_omega) (2 * k + 2) rfl (by wr_omega) j hjR
                 refine ⟨s + 1, ?_⟩
-                rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hs]; omega
+                rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hs]; wr_omega
             · simp only [hk2, ↓reduceDIte, List.mem_singleton] at hj
               exact ⟨0, by simp [hj]⟩
         intro j hjl hjr
-        obtain ⟨s1, hs1⟩ := hanc (2 * i + 1) (by omega) j hjl
-        obtain ⟨s2, hs2⟩ := hanc (2 * i + 2) (by omega) j hjr
+        obtain ⟨s1, hs1⟩ := hanc (2 * i + 1) (by wr_omega) j hjl
+        obtain ⟨s2, hs2⟩ := hanc (2 * i + 2) (by wr_omega) j hjr
         rcases lt_trichotomy s1 s2 with hlt | rfl | hgt
         · have heq : 2 * i + 2 + 1 = (2 * i + 1 + 1) / 2 ^ (s2 - s1) := by
             calc 2 * i + 2 + 1 = (j + 1) / 2 ^ s2 := hs2.symm
@@ -142,21 +142,21 @@ private lemma heapSubIndices_mem_iff {M : ℕ} (hM_odd : M % 2 = 1) :
               _ = ((j + 1) / 2 ^ s1) / 2 ^ (s2 - s1) := (Nat.div_div_eq_div_mul ..).symm
               _ = (2 * i + 1 + 1) / 2 ^ (s2 - s1) := by rw [hs1]
           have hpow : 2 ≤ 2 ^ (s2 - s1) := by
-            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s2 - s1 by omega); simpa using this
+            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s2 - s1 by wr_omega); simpa using this
           have hle : (2 * i + 1 + 1) / 2 ^ (s2 - s1) ≤ (2 * i + 1 + 1) / 2 :=
             Nat.div_le_div_left hpow (by decide)
-          omega
-        · omega
+          wr_omega
+        · wr_omega
         · have heq : 2 * i + 1 + 1 = (2 * i + 2 + 1) / 2 ^ (s1 - s2) := by
             calc 2 * i + 1 + 1 = (j + 1) / 2 ^ s1 := hs1.symm
               _ = (j + 1) / (2 ^ s2 * 2 ^ (s1 - s2)) := by rw [← Nat.pow_add, Nat.add_sub_cancel' (le_of_lt hgt)]
               _ = ((j + 1) / 2 ^ s2) / 2 ^ (s1 - s2) := (Nat.div_div_eq_div_mul ..).symm
               _ = (2 * i + 2 + 1) / 2 ^ (s1 - s2) := by rw [hs2]
           have hpow : 2 ≤ 2 ^ (s1 - s2) := by
-            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s1 - s2 by omega); simpa using this
+            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s1 - s2 by wr_omega); simpa using this
           have hle : (2 * i + 2 + 1) / 2 ^ (s1 - s2) ≤ (2 * i + 2 + 1) / 2 :=
             Nat.div_le_div_left hpow (by decide)
-          omega
+          wr_omega
       refine ⟨fun j hj => ?_, ?_, fun j hj => ?_⟩
       · rcases List.mem_cons.mp hj with rfl | hj'
         · exact hi
@@ -166,19 +166,19 @@ private lemma heapSubIndices_mem_iff {M : ℕ} (hM_odd : M % 2 = 1) :
       · rw [List.nodup_cons]
         refine ⟨fun hm => ?_, List.nodup_append.mpr ⟨ihl.2.1, ihr.2.1, fun a ha b hb heq => hdisj a ha (heq ▸ hb)⟩⟩
         rcases List.mem_append.mp hm with hl | hr
-        · have := ihl.2.2 i hl; omega
-        · have := ihr.2.2 i hr; omega
+        · have := ihl.2.2 i hl; wr_omega
+        · have := ihr.2.2 i hr; wr_omega
       · rcases List.mem_cons.mp hj with rfl | hj'
         · exact le_rfl
         · rcases List.mem_append.mp hj' with hl | hr
-          · have := ihl.2.2 j hl; omega
-          · have := ihr.2.2 j hr; omega
+          · have := ihl.2.2 j hl; wr_omega
+          · have := ihr.2.2 j hr; wr_omega
     · simp only [h, ↓reduceDIte]
       exact ⟨fun j hj => by rw [List.mem_singleton.mp hj]; exact hi, List.nodup_singleton i,
         fun j hj => by rw [List.mem_singleton.mp hj]⟩
 
 private lemma mem_heapSubIndices_zero {M : ℕ} (hM_odd : M % 2 = 1) :
-    ∀ j < M, j ∈ heapSubIndices M 0 (by omega) := by
+    ∀ j < M, j ∈ heapSubIndices M 0 (by wr_omega) := by
   have hstep : ∀ (i : ℕ) (hi : i < M) (j : ℕ), j < M →
       (∃ s, (j + 1) / 2 ^ s = i + 1) → j ∈ heapSubIndices M i hi := by
     intro i
@@ -189,40 +189,40 @@ private lemma mem_heapSubIndices_zero {M : ℕ} (hM_odd : M % 2 = 1) :
       cases s with
       | zero =>
         simp only [Nat.pow_zero, Nat.div_one] at hs
-        have hji : j = i := by omega
+        have hji : j = i := by wr_omega
         subst hji
         split_ifs <;> simp
       | succ s' =>
         have hj_ge : 2 * i + 1 ≤ j := by
           have hpow : 2 ≤ 2 ^ (s' + 1) := by
-            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s' + 1 by omega); simpa using this
+            have := Nat.pow_le_pow_right (by decide : 1 ≤ 2) (show 1 ≤ s' + 1 by wr_omega); simpa using this
           have h1 : (i + 1) * 2 ^ (s' + 1) ≤ j + 1 := (Nat.le_div_iff_mul_le (Nat.two_pow_pos _)).mp (le_of_eq hs.symm)
           have h2 : (i + 1) * 2 ≤ (i + 1) * 2 ^ (s' + 1) := Nat.mul_le_mul_left _ hpow
-          omega
-        have h2i2 : 2 * i + 2 < M := by omega
+          wr_omega
+        have h2i2 : 2 * i + 2 < M := by wr_omega
         simp only [h2i2, ↓reduceDIte, List.mem_cons, List.mem_append]
         right
-        set q := (j + 1) / 2 ^ s'
+        wr_set q := (j + 1) / 2 ^ s'
         have hq_div : q / 2 = i + 1 := by
           dsimp only [q]; rw [Nat.div_div_eq_div_mul, ← Nat.pow_succ]; exact hs
         by_cases hq_even : q % 2 = 0
         · left
-          have hq_eq : q = 2 * i + 1 + 1 := by omega
-          exact ih (M - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega) j hj ⟨s', hq_eq⟩
+          have hq_eq : q = 2 * i + 1 + 1 := by wr_omega
+          exact ih (M - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega) j hj ⟨s', hq_eq⟩
         · right
-          have hq_eq : q = 2 * i + 2 + 1 := by omega
-          exact ih (M - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega) j hj ⟨s', hq_eq⟩
+          have hq_eq : q = 2 * i + 2 + 1 := by wr_omega
+          exact ih (M - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega) j hj ⟨s', hq_eq⟩
   intro j hj
-  refine hstep 0 (by omega) j hj ⟨Nat.log 2 (j + 1), ?_⟩
-  have h1 : 2 ^ Nat.log 2 (j + 1) ≤ j + 1 := Nat.pow_log_le_self 2 (by omega)
+  refine hstep 0 (by wr_omega) j hj ⟨Nat.log 2 (j + 1), ?_⟩
+  have h1 : 2 ^ Nat.log 2 (j + 1) ≤ j + 1 := Nat.pow_log_le_self 2 (by wr_omega)
   have h2 : j + 1 < 2 ^ (Nat.log 2 (j + 1) + 1) := Nat.lt_pow_succ_log_self (by decide) (j + 1)
   rw [Nat.pow_succ] at h2
-  exact Nat.le_antisymm (Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul (by omega)))
+  exact Nat.le_antisymm (Nat.lt_succ_iff.mp (Nat.div_lt_of_lt_mul (by wr_omega)))
     (Nat.div_pos h1 (Nat.two_pow_pos _))
 
 private lemma heapSubIndices_zero_perm {M : ℕ} (hM_odd : M % 2 = 1) :
-    (heapSubIndices M 0 (by omega)).Perm (List.range M) := by
-  have hprops := heapSubIndices_mem_iff hM_odd 0 (by omega)
+    (heapSubIndices M 0 (by wr_omega)).Perm (List.range M) := by
+  have hprops := heapSubIndices_mem_iff hM_odd 0 (by wr_omega)
   refine (List.perm_ext_iff_of_nodup hprops.2.1 List.nodup_range).mpr fun j => ?_
   rw [List.mem_range]
   exact ⟨hprops.1 j, mem_heapSubIndices_zero hM_odd j⟩
@@ -238,35 +238,35 @@ private lemma refGraftHeapLTreeGo_leaves_eq {α : Type*} (xs : List α) (hne : x
     intro hi
     rw [refGraftHeapLTreeGo, heapSubIndices]
     by_cases h : i < xs.length - 1
-    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by omega
+    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by wr_omega
       simp only [h, h2, ↓reduceDIte, LTree.leaves, List.filter_cons,
-        show ¬ (xs.length - 1 ≤ i) by omega, decide_false, Bool.false_eq_true, ↓reduceIte,
+        show ¬ (xs.length - 1 ≤ i) by wr_omega, decide_false, Bool.false_eq_true, ↓reduceIte,
         List.filter_append, List.map_append]
-      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega),
-          ih (2 * xs.length - 1 - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega)]
-    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by omega
+      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega),
+          ih (2 * xs.length - 1 - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega)]
+    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by wr_omega
       simp only [h, h2, ↓reduceDIte, LTree.leaves, List.filter_cons,
-        show xs.length - 1 ≤ i by omega, decide_true, ↓reduceIte, List.filter_nil,
+        show xs.length - 1 ≤ i by wr_omega, decide_true, ↓reduceIte, List.filter_nil,
         List.map_cons, List.map_nil]
       congr 1
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 lemma refGraftHeapLTree_leaves_perm {α : Type*} (xs : List α) (hne : xs ≠ []) :
     (refGraftHeapLTree xs hne).leaves.Perm xs := by
   unfold refGraftHeapLTree
   rw [refGraftHeapLTreeGo_leaves_eq xs hne 0 _]
   have hodd : (2 * xs.length - 1) % 2 = 1 := by
-    have := List.length_pos_of_ne_nil hne; omega
+    have := List.length_pos_of_ne_nil hne; wr_omega
   have hperm := ((heapSubIndices_zero_perm hodd).filter (fun j => decide (xs.length - 1 ≤ j))).map
     (fun j => xs.getD (j - (xs.length - 1)) (xs.head hne))
   refine hperm.trans ?_
   have hfilt : (List.range (2 * xs.length - 1)).filter (fun j => decide (xs.length - 1 ≤ j)) =
       (List.range xs.length).map (· + (xs.length - 1)) := by
     have hpos : 0 < xs.length := List.length_pos_of_ne_nil hne
-    have hsplit : 2 * xs.length - 1 = (xs.length - 1) + xs.length := by omega
+    have hsplit : 2 * xs.length - 1 = (xs.length - 1) + xs.length := by wr_omega
     rw [hsplit, List.range_add, List.filter_append]
     have h1 : (List.range (xs.length - 1)).filter (fun j => decide (xs.length - 1 ≤ j)) = [] := by
-      rw [List.filter_eq_nil_iff]; intro j hj; rw [List.mem_range] at hj; simp; omega
+      rw [List.filter_eq_nil_iff]; intro j hj; rw [List.mem_range] at hj; simp; wr_omega
     have h2 : ((List.range xs.length).map ((xs.length - 1) + ·)).filter (fun j => decide (xs.length - 1 ≤ j)) =
         (List.range xs.length).map ((xs.length - 1) + ·) := by
       rw [List.filter_eq_self]; intro j hj; obtain ⟨k, _, rfl⟩ := List.mem_map.mp hj; simp
@@ -290,18 +290,18 @@ private lemma refGraftHeapLTreeGo_size_eq {α : Type*} (xs : List α) :
     intro hi
     rw [refGraftHeapLTreeGo, heapSubIndices]
     by_cases h : i < xs.length - 1
-    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by omega
+    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by wr_omega
       simp only [h, h2, ↓reduceDIte, LTree.size, List.length_cons, List.length_append]
-      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega),
-          ih (2 * xs.length - 1 - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega)]
-    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by omega
+      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega),
+          ih (2 * xs.length - 1 - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega)]
+    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by wr_omega
       simp [h, h2, LTree.size]
 
 lemma refGraftHeapLTree_size {α : Type*} (xs : List α) (hne : xs ≠ []) :
     (refGraftHeapLTree xs hne).size = 2 * xs.length - 1 := by
   unfold refGraftHeapLTree
   rw [refGraftHeapLTreeGo_size_eq]
-  have hodd : (2 * xs.length - 1) % 2 = 1 := by have := List.length_pos_of_ne_nil hne; omega
+  have hodd : (2 * xs.length - 1) % 2 = 1 := by have := List.length_pos_of_ne_nil hne; wr_omega
   rw [(heapSubIndices_zero_perm hodd).length_eq, List.length_range]
 
 private lemma refGraftHeapLTreeGo_sumDHM1_eq {α : Type*} (xs : List α) :
@@ -317,18 +317,18 @@ private lemma refGraftHeapLTreeGo_sumDHM1_eq {α : Type*} (xs : List α) :
     rw [refGraftHeapLTreeGo] at hdh ⊢
     rw [heapSubIndices]
     by_cases h : i < xs.length - 1
-    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by omega
+    · have h2 : 2 * i + 2 < 2 * xs.length - 1 := by wr_omega
       simp only [h, h2, ↓reduceDIte] at hdh ⊢
       simp only [LTree.sumDHM1, List.map_cons, List.map_append, List.sum_cons, List.sum_append]
-      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by omega) (2 * i + 1) rfl (by omega),
-          ih (2 * xs.length - 1 - (2 * i + 2)) (by omega) (2 * i + 2) rfl (by omega)]
+      rw [ih (2 * xs.length - 1 - (2 * i + 1)) (by wr_omega) (2 * i + 1) rfl (by wr_omega),
+          ih (2 * xs.length - 1 - (2 * i + 2)) (by wr_omega) (2 * i + 2) rfl (by wr_omega)]
       simp only [LTree.depthHeight] at hdh
-      omega
-    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by omega
+      wr_omega
+    · have h2 : ¬ (2 * i + 2 < 2 * xs.length - 1) := by wr_omega
       simp only [h, h2, ↓reduceDIte] at hdh ⊢
       simp only [LTree.sumDHM1, List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
       simp only [LTree.depthHeight] at hdh
-      omega
+      wr_omega
 
 private lemma list_range_map_sum_eq_finset (f : ℕ → ℕ) :
     ∀ m : ℕ, ((List.range m).map f).sum = ∑ j ∈ Finset.range m, f j
@@ -342,16 +342,16 @@ lemma refGraftHeapLTree_sumDHM1_le {α : Type*} (xs : List α) (hne : xs ≠ [])
     (refGraftHeapLTree xs hne).sumDHM1 ≤ 2 * xs.length - 1 := by
   unfold refGraftHeapLTree
   rw [refGraftHeapLTreeGo_sumDHM1_eq]
-  set M := 2 * xs.length - 1
+  wr_set M := 2 * xs.length - 1
   have hpos : 0 < xs.length := List.length_pos_of_ne_nil hne
-  have hodd : M % 2 = 1 := by omega
+  have hodd : M % 2 = 1 := by wr_omega
   rw [((heapSubIndices_zero_perm hodd).map _).sum_eq, list_range_map_sum_eq_finset]
-  set L := Nat.log 2 M
+  wr_set L := Nat.log 2 M
   have hterm : ∀ j ∈ Finset.range M,
       Nat.log 2 (M / (j + 1)) = ∑ k ∈ Finset.range L, if 2 ^ (k + 1) ≤ M / (j + 1) then 1 else 0 := by
     intro j hj
     have hjM : j < M := Finset.mem_range.mp hj
-    have hdiv_pos : 0 < M / (j + 1) := Nat.div_pos (by omega) (by omega)
+    have hdiv_pos : 0 < M / (j + 1) := Nat.div_pos (by wr_omega) (by wr_omega)
     have hlog_le : Nat.log 2 (M / (j + 1)) ≤ L := Nat.log_mono_right (Nat.div_le_self M _)
     have hfilt : (∑ k ∈ Finset.range L, if 2 ^ (k + 1) ≤ M / (j + 1) then 1 else 0) =
         ((Finset.range L).filter (fun k => 2 ^ (k + 1) ≤ M / (j + 1))).card := by simp
@@ -363,10 +363,10 @@ lemma refGraftHeapLTree_sumDHM1_le {α : Type*} (xs : List α) (hne : xs ≠ [])
       constructor
       · rintro ⟨_, hpow⟩
         have := Nat.le_log_of_pow_le (by decide : 1 < 2) hpow
-        omega
+        wr_omega
       · intro hk
-        refine ⟨by omega, ?_⟩
-        exact Nat.pow_le_of_le_log (by omega) (by omega)
+        refine ⟨by wr_omega, ?_⟩
+        exact Nat.pow_le_of_le_log (by wr_omega) (by wr_omega)
     rw [heq, Finset.card_range]
   rw [Finset.sum_congr rfl hterm, Finset.sum_comm]
   have hinner : ∀ k ∈ Finset.range L,
@@ -379,9 +379,9 @@ lemma refGraftHeapLTree_sumDHM1_le {α : Type*} (xs : List α) (hne : xs ≠ [])
       intro j hj
       obtain ⟨_, hpow⟩ := Finset.mem_filter.mp hj
       rw [Finset.mem_range]
-      have hmul : 2 ^ (k + 1) * (j + 1) ≤ M := (Nat.le_div_iff_mul_le (by omega)).mp hpow
+      have hmul : 2 ^ (k + 1) * (j + 1) ≤ M := (Nat.le_div_iff_mul_le (by wr_omega)).mp hpow
       have hle : j + 1 ≤ M / 2 ^ (k + 1) := (Nat.le_div_iff_mul_le (Nat.two_pow_pos _)).mpr (by rwa [Nat.mul_comm])
-      omega
+      wr_omega
     exact le_trans (Finset.card_le_card hsub) (by simp)
   have hsum_le : ∑ k ∈ Finset.range L, (∑ j ∈ Finset.range M, if 2 ^ (k + 1) ≤ M / (j + 1) then 1 else 0) ≤
       ∑ k ∈ Finset.range L, M / 2 ^ (k + 1) := Finset.sum_le_sum hinner
@@ -412,19 +412,19 @@ lemma LTree.intSumLHeight_le_sumLHeight {α : Type*} (w : α → ℕ) :
   | LTree.leaf a => by simp [intSumLHeight, sumLHeight, leaves]
   | LTree.unary c => by
       have ih := intSumLHeight_le_sumLHeight w c
-      simp only [intSumLHeight, sumLHeight, leaves]; omega
+      simp only [intSumLHeight, sumLHeight, leaves]; wr_omega
   | LTree.binary l r => by
       have ihl := intSumLHeight_le_sumLHeight w l
       have ihr := intSumLHeight_le_sumLHeight w r
-      simp only [intSumLHeight, sumLHeight, leaves, List.map_append, List.sum_append]; omega
+      simp only [intSumLHeight, sumLHeight, leaves, List.map_append, List.sum_append]; wr_omega
 
 lemma LTree.attachDirect_height {α : Type*} (B : Finset ℕ) (f : α → BTree) :
     ∀ T : LTree α, (T.attachDirect B f).height = T.lheight (fun a => (f a).height)
   | LTree.leaf a => rfl
   | LTree.unary c => by
-      simp [attachDirect, BTree.height, lheight, attachDirect_height B f c]; omega
+      simp [attachDirect, BTree.height, lheight, attachDirect_height B f c]; wr_omega
   | LTree.binary l r => by
-      simp [attachDirect, BTree.height, lheight, attachDirect_height B f l, attachDirect_height B f r]; omega
+      simp [attachDirect, BTree.height, lheight, attachDirect_height B f l, attachDirect_height B f r]; wr_omega
 
 lemma LTree.attachDirect_potential {α : Type*} (ℓ : ℕ) (B : Finset ℕ) (f : α → BTree) :
     ∀ T : LTree α, (T.attachDirect B f).potential ℓ =
@@ -551,7 +551,7 @@ lemma refGraftCappedBucket_le (k Q w : ℕ) : refGraftCappedBucket k Q w ≤ LTr
   split_ifs with h
   · by_cases hq : Q / w = 0
     · simp [hq]
-    · have := Nat.log_lt_of_lt_pow hq h; omega
+    · have := Nat.log_lt_of_lt_pow hq h; wr_omega
   · exact le_rfl
 
 lemma refGraftCappedBucket_lt_iff {k Q w : ℕ} (hw : 1 ≤ w) (hwQ : w ≤ Q) :
@@ -564,9 +564,9 @@ lemma refGraftCappedBucket_lt_iff {k Q w : ℕ} (hw : 1 ≤ w) (hwQ : w ≤ Q) :
   unfold b refGraftCappedBucket
   dsimp only
   split_ifs with hlt
-  · have hb_lt : Nat.log 2 (Q / w) < Ck := Nat.log_lt_of_lt_pow (by omega) hlt
+  · have hb_lt : Nat.log 2 (Q / w) < Ck := Nat.log_lt_of_lt_pow (by wr_omega) hlt
     refine ⟨fun _ => ?_, fun h => absurd h (ne_of_lt hb_lt)⟩
-    have h1 : 2 ^ Nat.log 2 (Q / w) ≤ Q / w := Nat.pow_log_le_self 2 (by omega)
+    have h1 : 2 ^ Nat.log 2 (Q / w) ≤ Q / w := Nat.pow_log_le_self 2 (by wr_omega)
     have h2 : Q / w < 2 ^ (Nat.log 2 (Q / w) + 1) := Nat.lt_pow_succ_log_self (by decide) (Q / w)
     constructor
     · rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]
@@ -618,7 +618,7 @@ private lemma refGraftHeapLTreeGo_noUnary {α : Type*} (xs : List α) :
     intro hi
     rw [refGraftHeapLTreeGo]
     split_ifs with h
-    · exact ⟨ih _ (by omega) _ rfl _, ih _ (by omega) _ rfl _⟩
+    · exact ⟨ih _ (by wr_omega) _ rfl _, ih _ (by wr_omega) _ rfl _⟩
     · trivial
 
 private lemma refGraftJoinSpine_noUnary {α : Type*} :
@@ -653,28 +653,28 @@ private lemma spine_ck_bound (k : ℕ) (hk : 1 ≤ k) :
         have h1 := hind C'
         have h2 : (C' + 5) * (2 * (C' + 5) + 2) = (C' + 5) * (2 * C' + 12) := by ring
         have h3 : (if C' + 5 = 0 then 1 else 2 ^ (C' + 5 - 1) + 1) = 2 ^ (C' + 4) + 1 := by simp
-        rw [h2, h3]; omega
+        rw [h2, h3]; wr_omega
       intro m
       induction m with
       | zero => decide
       | succ m ihm =>
         have hpow : 14 * 2 ^ (m + 1 + 4) = 2 * (14 * 2 ^ (m + 4)) := by
-          rw [show m + 1 + 4 = (m + 4) + 1 by omega, Nat.pow_succ]; omega
+          rw [show m + 1 + 4 = (m + 4) + 1 by wr_omega, Nat.pow_succ]; wr_omega
         have hlin : (m + 1 + 5) * (2 * (m + 1) + 12) ≤ 2 * ((m + 5) * (2 * m + 12)) := by
           have h1 : (m + 1 + 5) * (2 * (m + 1) + 12) = 2 * (m * m) + 26 * m + 84 := by ring
           have h2 : 2 * ((m + 5) * (2 * m + 12)) = 4 * (m * m) + 44 * m + 120 := by ring
           have hsq : 2 * (m * m) ≤ 4 * (m * m) := Nat.mul_le_mul_right _ (by decide)
-          omega
-        omega
+          wr_omega
+        wr_omega
   have hC := haux Ck
   have hk_ge : (if Ck = 0 then 1 else 2 ^ (Ck - 1) + 1) ≤ k := by
     split_ifs with h0
     · exact hk
     · have hk2 : 2 ≤ k := by
-        by_contra hlt; have : k = 1 := by omega
+        by_contra hlt; have : k = 1 := by wr_omega
         subst this; simp [Ck, LTree.ceilLog2] at h0
       have hlt := LTree.two_pow_ceilLog2_pred_lt k hk2
-      dsimp only [Ck]; omega
+      dsimp only [Ck]; wr_omega
   exact le_trans hC (Nat.mul_le_mul_left 14 hk_ge)
 
 /-- **Main Capped-Bucket Weighted Tree Theorem (linear-time Lemma 5.13 for `refGraftComponents`):**
@@ -700,10 +700,10 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
       | cons x rest ih =>
         simp only [List.length_cons, List.map_cons, List.sum_cons]
         have := hl x (by simp)
-        have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); omega
+        have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); wr_omega
     exact this xs hpos
   have hQ_pos : 1 ≤ Q := le_trans hlen_pos hlen_le_Q
-  set Ck := LTree.ceilLog2 xs.length
+  wr_set Ck := LTree.ceilLog2 xs.length
   let G : ℕ → List α := fun i => xs.filter fun a => decide (refGraftCappedBucket xs.length Q (w a) = i)
   have hG_mem : ∀ i a, a ∈ G i ↔ a ∈ xs ∧ refGraftCappedBucket xs.length Q (w a) = i := fun i a => by
     simp [G]
@@ -711,7 +711,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
     rw [List.perm_iff_count]
     intro a
     by_cases ha : a ∈ xs
-    · set i0 := refGraftCappedBucket xs.length Q (w a)
+    · wr_set i0 := refGraftCappedBucket xs.length Q (w a)
       have hi0 : i0 ≤ Ck := refGraftCappedBucket_le xs.length Q (w a)
       have hflat : List.count a ((List.range (Ck + 1)).flatMap G) =
           ((List.range (Ck + 1)).map (fun i => List.count a (G i))).sum := by
@@ -727,7 +727,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
         · simp only [hieq, ↓reduceIte]
           exact List.count_eq_zero_of_not_mem (fun hm => hieq ((hG_mem i a).mp hm).2.symm)
       rw [List.map_congr_left hcount_i]
-      have hmem_r : i0 ∈ List.range (Ck + 1) := List.mem_range.mpr (by omega)
+      have hmem_r : i0 ∈ List.range (Ck + 1) := List.mem_range.mpr (by wr_omega)
       have hnd_r : (List.range (Ck + 1)).Nodup := List.nodup_range
       generalize List.range (Ck + 1) = L at hmem_r hnd_r
       induction L with
@@ -753,8 +753,8 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
     · have hlow : ∀ a ∈ G i, Q / 2 ^ (i + 1) + 1 ≤ w a := fun a ha => by
         obtain ⟨haxs, hb⟩ := (hG_mem i a).mp ha
         have hwa_le : w a ≤ Q := List.le_sum_of_mem (List.mem_map_of_mem haxs)
-        have hspec := (refGraftCappedBucket_lt_iff (k := xs.length) (hpos a haxs) hwa_le).1 (by omega)
-        rw [hb] at hspec; omega
+        have hspec := (refGraftCappedBucket_lt_iff (k := xs.length) (hpos a haxs) hwa_le).1 (by wr_omega)
+        rw [hb] at hspec; wr_omega
       have hmul : (G i).length * (Q / 2 ^ (i + 1) + 1) ≤ ((G i).map w).sum := by
         have : ∀ l : List α, (∀ a ∈ l, Q / 2 ^ (i + 1) + 1 ≤ w a) →
             l.length * (Q / 2 ^ (i + 1) + 1) ≤ (l.map w).sum := by
@@ -762,25 +762,25 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
           | nil => simp
           | cons x rest ih =>
             simp only [List.length_cons, List.map_cons, List.sum_cons, Nat.add_mul, one_mul]
-            have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); omega
+            have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); wr_omega
         exact this (G i) hlow
       have hdiv_gt : Q < 2 ^ (i + 1) * (Q / 2 ^ (i + 1) + 1) := by
         have hmod := Nat.div_add_mod Q (2 ^ (i + 1))
         have hlt := Nat.mod_lt Q (Nat.two_pow_pos (i + 1))
-        rw [Nat.mul_add, Nat.mul_one]; omega
+        rw [Nat.mul_add, Nat.mul_one]; wr_omega
       exact le_of_lt (Nat.lt_of_mul_lt_mul_right (lt_of_le_of_lt (le_trans hmul (hG_sum_le i)) hdiv_gt))
-    · have hieq : i = Ck := by omega
+    · have hieq : i = Ck := by wr_omega
       subst hieq
       calc (G Ck).length ≤ xs.length := List.length_filter_le ..
         _ ≤ 2 ^ Ck := LTree.le_two_pow_ceilLog2 xs.length hlen_pos
-        _ ≤ 2 ^ (Ck + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+        _ ≤ 2 ^ (Ck + 1) := Nat.pow_le_pow_right (by decide) (by wr_omega)
   have hG_max_w : ∀ i ≤ Ck, ∀ a ∈ G i, w a ≤ Q / 2 ^ i := fun i hiCk a ha => by
     obtain ⟨haxs, hb⟩ := (hG_mem i a).mp ha
     have hwa_le : w a ≤ Q := List.le_sum_of_mem (List.mem_map_of_mem haxs)
     have hspec := refGraftCappedBucket_lt_iff (k := xs.length) (hpos a haxs) hwa_le
     by_cases hlt : i < Ck
-    · have h1 := hspec.1 (by omega); rw [hb] at h1; exact h1.2
-    · have heq : i = Ck := by omega
+    · have h1 := hspec.1 (by wr_omega); rw [hb] at h1; exact h1.2
+    · have heq : i = Ck := by wr_omega
       subst heq; exact hspec.2 hb
   have hG_tree_bounds : ∀ (i : ℕ) (hiCk : i ≤ Ck) (hne_i : G i ≠ []),
       let ti := refGraftHeapLTree (G i) hne_i
@@ -793,7 +793,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
     have hmax_w : ∀ a ∈ ti.leaves, w a ≤ Q / 2 ^ i := fun a ha =>
       hG_max_w i hiCk a ((refGraftHeapLTree_leaves_perm (G i) hne_i).mem_iff.mp ha)
     have hlh : ti.lheight w ≤ Q / 2 ^ i + i + 1 := by
-      have := LTree.lheight_le_max_add_depthHeight w ti hmax_w; omega
+      have := LTree.lheight_le_max_add_depthHeight w ti hmax_w; wr_omega
     have hsum1 := LTree.sumLHeight_le_size_mul_add_sumDHM1 w ti hmax_w
     have hsz : ti.size = 2 * (G i).length - 1 := refGraftHeapLTree_size (G i) hne_i
     have hdhm : ti.sumDHM1 ≤ 2 * (G i).length - 1 := refGraftHeapLTree_sumDHM1_le (G i) hne_i
@@ -806,7 +806,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
         | nil => simp
         | cons x rest ih =>
           simp only [List.length_cons, List.map_cons, List.sum_cons]
-          have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); omega
+          have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); wr_omega
       exact this (G i) (fun a ha => hpos a ((hG_mem i a).mp ha).1)
     refine ⟨hdh, hlh, ?_⟩
     by_cases hi_eq : i = Ck
@@ -814,36 +814,36 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
       simp only [↓reduceIte]
       have hlen_Ck : (G Ck).length ≤ 2 ^ Ck :=
         le_trans (List.length_filter_le ..) (LTree.le_two_pow_ceilLog2 xs.length hlen_pos)
-      have hsz_le : ti.size ≤ 2 * 2 ^ Ck := by omega
+      have hsz_le : ti.size ≤ 2 * 2 ^ Ck := by wr_omega
       have hsz_mul : ti.size * (Q / 2 ^ Ck) ≤ 2 * Q := by
         calc ti.size * (Q / 2 ^ Ck) ≤ (2 * 2 ^ Ck) * (Q / 2 ^ Ck) := Nat.mul_le_mul_right _ hsz_le
           _ = 2 * (2 ^ Ck * (Q / 2 ^ Ck)) := Nat.mul_assoc ..
           _ ≤ 2 * Q := Nat.mul_le_mul_left 2 (Nat.mul_div_le Q _)
-      omega
+      wr_omega
     · simp only [hi_eq, ↓reduceIte, Nat.add_zero]
       have hM_le_2w : ∀ a ∈ G i, Q / 2 ^ i ≤ 2 * w a := fun a ha => by
         obtain ⟨haxs, hb⟩ := (hG_mem i a).mp ha
         have hwa_le : w a ≤ Q := List.le_sum_of_mem (List.mem_map_of_mem haxs)
-        have h1 := ((refGraftCappedBucket_lt_iff (k := xs.length) (hpos a haxs) hwa_le).1 (by omega)).1
+        have h1 := ((refGraftCappedBucket_lt_iff (k := xs.length) (hpos a haxs) hwa_le).1 (by wr_omega)).1
         rw [hb] at h1
         have hdiv : Q / 2 ^ i ≤ 2 * (Q / 2 ^ (i + 1)) + 1 := by
           have : Q / 2 ^ (i + 1) = (Q / 2 ^ i) / 2 := by rw [Nat.pow_succ, Nat.div_div_eq_div_mul]
-          omega
-        omega
+          wr_omega
+        wr_omega
       have hM_mul : (G i).length * (Q / 2 ^ i) ≤ 2 * ((G i).map w).sum := by
         have : ∀ l : List α, (∀ a ∈ l, Q / 2 ^ i ≤ 2 * w a) → l.length * (Q / 2 ^ i) ≤ 2 * (l.map w).sum := by
           intro l hl; induction l with
           | nil => simp
           | cons x rest ih =>
             simp only [List.length_cons, List.map_cons, List.sum_cons, Nat.add_mul, one_mul, Nat.mul_add]
-            have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); omega
+            have := hl x (by simp); have := ih (fun a ha => hl a (List.mem_cons_of_mem _ ha)); wr_omega
         exact this (G i) hM_le_2w
       have hsz_mul : ti.size * (Q / 2 ^ i) ≤ 4 * ((G i).map w).sum := by
-        calc ti.size * (Q / 2 ^ i) ≤ (2 * (G i).length) * (Q / 2 ^ i) := Nat.mul_le_mul_right _ (by omega)
+        calc ti.size * (Q / 2 ^ i) ≤ (2 * (G i).length) * (Q / 2 ^ i) := Nat.mul_le_mul_right _ (by wr_omega)
           _ = 2 * ((G i).length * (Q / 2 ^ i)) := Nat.mul_assoc ..
           _ ≤ 2 * (2 * ((G i).map w).sum) := Nat.mul_le_mul_left 2 hM_mul
           _ = 4 * ((G i).map w).sum := by ring
-      omega
+      wr_omega
   let bucketTreeOpt : ℕ → Option (LTree α) := fun i =>
     if h : G i = [] then none else some (refGraftHeapLTree (G i) h)
   have hspine : ∀ d : ℕ, ∀ i : ℕ, i + d = Ck →
@@ -860,7 +860,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
     induction d with
     | zero =>
       intro i hi ts hne_ts Tr
-      have hiCk : i = Ck := by omega
+      have hiCk : i = Ck := by wr_omega
       have hts_eq : ts = (match bucketTreeOpt i with | none => [] | some t => [t]) := by
         dsimp only [ts]
         rw [List.range_one, List.map_singleton, Nat.zero_add, List.filterMap_cons, List.filterMap_nil]
@@ -871,31 +871,31 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
           rw [hts_eq]; simp [bucketTreeOpt, hne_i]
         have hTr_eq : Tr = refGraftHeapLTree (G i) hne_i :=
           (refGraftJoinSpine_congr hne_ts (List.cons_ne_nil _ _) hts_s).trans rfl
-        have htb := hG_tree_bounds i (by omega) hne_i
+        have htb := hG_tree_bounds i (by wr_omega) hne_i
         have htb3 : (refGraftHeapLTree (G i) hne_i).intSumLHeight w ≤ 7 * ((G i).map w).sum + 2 * Q := by
           have hite : (if i = Ck then 2 * Q else 0) = 2 * Q := by split_ifs; rfl
           have := htb.2.2; rwa [hite] at this
         rw [hTr_eq]
         simp only [Finset.range_zero, Finset.sum_empty, Nat.add_zero, List.range_one,
           List.map_singleton, Nat.zero_add, List.flatMap_singleton]
-        exact ⟨by have := htb.1; omega, by have := htb.2.1; omega, htb3⟩
+        exact ⟨by have := htb.1; wr_omega, by have := htb.2.1; wr_omega, htb3⟩
     | succ d ih =>
       intro i hi ts hne_ts Tr
-      have hiCk : i ≤ Ck := by omega
-      set tsR := ((List.range (d + 1)).map (· + (i + 1))).filterMap bucketTreeOpt
+      have hiCk : i ≤ Ck := by wr_omega
+      wr_set tsR := ((List.range (d + 1)).map (· + (i + 1))).filterMap bucketTreeOpt
       have hts_split : ts = (match bucketTreeOpt i with | none => [] | some t => [t]) ++ tsR := by
         dsimp only [ts, tsR]
         rw [List.range_succ_eq_map, List.map_cons, Nat.zero_add, List.filterMap_cons]
         have hmap : ((List.range (d + 1)).map Nat.succ).map (· + i) =
             (List.range (d + 1)).map (· + (i + 1)) := by
-          rw [List.map_map]; apply List.map_congr_left; intro x _; simp only [Function.comp_apply]; omega
+          rw [List.map_map]; apply List.map_congr_left; intro x _; simp only [Function.comp_apply]; wr_omega
         rw [hmap]
         cases bucketTreeOpt i <;> simp
       have hflat_split : ((List.range (d + 2)).map (· + i)).flatMap G =
           G i ++ ((List.range (d + 1)).map (· + (i + 1))).flatMap G := by
         rw [List.range_succ_eq_map, List.map_cons, List.flatMap_cons, Nat.zero_add]
         congr 1
-        rw [List.map_map]; congr 1; apply List.map_congr_left; intro x _; simp only [Function.comp_apply]; omega
+        rw [List.map_map]; congr 1; apply List.map_congr_left; intro x _; simp only [Function.comp_apply]; wr_omega
       have hsum_split : ∑ j ∈ Finset.range (d + 1), (Q / 2 ^ (i + j) + (Ck + (d + 1 - j) + 1)) =
           (Q / 2 ^ i + (Ck + (d + 1) + 1)) +
           ∑ j ∈ Finset.range d, (Q / 2 ^ ((i + 1) + j) + (Ck + (d - j) + 1)) := by
@@ -903,15 +903,15 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
         have hcong : ∑ j ∈ Finset.range d, (Q / 2 ^ (i + (j + 1)) + (Ck + (d + 1 - (j + 1)) + 1)) =
             ∑ j ∈ Finset.range d, (Q / 2 ^ ((i + 1) + j) + (Ck + (d - j) + 1)) :=
           Finset.sum_congr rfl fun j _ => by
-            rw [show i + (j + 1) = (i + 1) + j by omega, show d + 1 - (j + 1) = d - j by omega]
+            rw [show i + (j + 1) = (i + 1) + j by wr_omega, show d + 1 - (j + 1) = d - j by wr_omega]
         rw [hcong]; simp only [Nat.add_zero, Nat.sub_zero]; exact Nat.add_comm _ _
       have hdiv_le : Q / 2 ^ (i + 1) ≤ Q / 2 ^ i :=
-        Nat.div_le_div_left (Nat.pow_le_pow_right (by decide) (by omega)) (Nat.two_pow_pos _)
+        Nat.div_le_div_left (Nat.pow_le_pow_right (by decide) (by wr_omega)) (Nat.two_pow_pos _)
       by_cases hne_i : G i = []
       · have hts_eq : ts = tsR := by rw [hts_split]; simp [bucketTreeOpt, hne_i]
         have hne_R : tsR ≠ [] := hts_eq ▸ hne_ts
         have hTr_eq : Tr = refGraftJoinSpine tsR hne_R := refGraftJoinSpine_congr hne_ts hne_R hts_eq
-        have hR := ih (i + 1) (by omega) hne_R
+        have hR := ih (i + 1) (by wr_omega) hne_R
         have hR1 : (refGraftJoinSpine tsR hne_R).depthHeight ≤ Ck + d + 2 := hR.1
         have hR2 : (refGraftJoinSpine tsR hne_R).lheight w ≤ Q / 2 ^ (i + 1) + Ck + d + 1 := hR.2.1
         have hR3 : (refGraftJoinSpine tsR hne_R).intSumLHeight w ≤
@@ -919,24 +919,24 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
             2 * Q +
             ∑ j ∈ Finset.range d, (Q / 2 ^ ((i + 1) + j) + (Ck + (d - j) + 1)) := hR.2.2
         rw [hTr_eq, hflat_split, hne_i, List.nil_append, hsum_split]
-        exact ⟨by omega, by omega, by omega⟩
-      · set ti := refGraftHeapLTree (G i) hne_i
+        exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · wr_set ti := refGraftHeapLTree (G i) hne_i
         have htb := hG_tree_bounds i hiCk hne_i
         have htb1 : ti.depthHeight ≤ i + 2 := htb.1
         have htb2 : ti.lheight w ≤ Q / 2 ^ i + i + 1 := htb.2.1
         have htb3 : ti.intSumLHeight w ≤ 7 * ((G i).map w).sum := by
-          have := htb.2.2; simp only [show i ≠ Ck by omega, ↓reduceIte, Nat.add_zero] at this; exact this
+          have := htb.2.2; simp only [show i ≠ Ck by wr_omega, ↓reduceIte, Nat.add_zero] at this; exact this
         by_cases hne_R : tsR = []
         · have hts_eq : ts = [ti] := by rw [hts_split, hne_R]; simp [bucketTreeOpt, hne_i, ti]
           have hTr_eq : Tr = ti :=
             (refGraftJoinSpine_congr hne_ts (List.cons_ne_nil _ _) hts_eq).trans rfl
           rw [hTr_eq, hflat_split, List.map_append, List.sum_append]
-          exact ⟨by omega, by omega, by omega⟩
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
         · have hts_eq : ts = ti :: tsR := by rw [hts_split]; simp [bucketTreeOpt, hne_i, ti]
           have hTr_eq : Tr = LTree.binary ti (refGraftJoinSpine tsR hne_R) :=
             (refGraftJoinSpine_congr hne_ts (List.cons_ne_nil ti tsR) hts_eq).trans
               (refGraftJoinSpine_cons ti tsR hne_R)
-          have hR := ih (i + 1) (by omega) hne_R
+          have hR := ih (i + 1) (by wr_omega) hne_R
           have hR1 : (refGraftJoinSpine tsR hne_R).depthHeight ≤ Ck + d + 2 := hR.1
           have hR2 : (refGraftJoinSpine tsR hne_R).lheight w ≤ Q / 2 ^ (i + 1) + Ck + d + 1 := hR.2.1
           have hR3 : (refGraftJoinSpine tsR hne_R).intSumLHeight w ≤
@@ -946,9 +946,9 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
           rw [hTr_eq, hflat_split, List.map_append, List.sum_append, hsum_split]
           simp only [LTree.depthHeight, LTree.lheight, LTree.intSumLHeight]
           have hmax_lh : max (ti.lheight w) ((refGraftJoinSpine tsR hne_R).lheight w) + 1 ≤
-              Q / 2 ^ i + (Ck + (d + 1) + 1) := by omega
-          refine ⟨by omega, by omega, by omega⟩
-  set tsAll := (List.range (Ck + 1)).filterMap bucketTreeOpt
+              Q / 2 ^ i + (Ck + (d + 1) + 1) := by wr_omega
+          refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
+  wr_set tsAll := (List.range (Ck + 1)).filterMap bucketTreeOpt
   have htsAll_eq : ((List.range (Ck + 1)).map (· + 0)).filterMap bucketTreeOpt = tsAll := by
     congr 1; simp
   have htsAll_ne : tsAll ≠ [] := by
@@ -994,7 +994,7 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
     rw [← ht_eq]; exact refGraftHeapLTreeGo_noUnary (G i) 0 _
   · have h1 : Ck ≤ Nat.log 2 xs.length + 1 := LTree.ceilLog2_le_log_add_one xs.length
     have h2 : Nat.log 2 xs.length ≤ Nat.log 2 Q := Nat.log_mono_right hlen_le_Q
-    have hsp1 := hsp.1; omega
+    have hsp1 := hsp.1; wr_omega
   · have hsum_split : ∑ j ∈ Finset.range Ck, (Q / 2 ^ (0 + j) + (Ck + (Ck - j) + 1)) ≤
         2 * Q + Ck * (2 * Ck + 2) := by
       rw [Finset.sum_add_distrib]
@@ -1006,11 +1006,11 @@ theorem refGraftWeightedLTree_spec {α : Type*} (w : α → ℕ) (xs : List α) 
         rw [Finset.sum_range_succ] at hgeo
         exact le_trans (Nat.le_add_right _ _) (le_trans (Nat.le_add_right _ _) hgeo)
       · calc ∑ j ∈ Finset.range Ck, (Ck + (Ck - j) + 1)
-            ≤ ∑ _j ∈ Finset.range Ck, (2 * Ck + 2) := Finset.sum_le_sum fun j _ => by omega
+            ≤ ∑ _j ∈ Finset.range Ck, (2 * Ck + 2) := Finset.sum_le_sum fun j _ => by wr_omega
           _ = Ck * (2 * Ck + 2) := by simp
     have hck_b : Ck * (2 * Ck + 2) ≤ 14 * Q :=
       le_trans (spine_ck_bound xs.length hlen_pos) (Nat.mul_le_mul_left 14 hlen_le_Q)
-    have hsp3 := hsp.2.2; omega
+    have hsp3 := hsp.2.2; wr_omega
 
 end RefGraftWeightedLTree
 

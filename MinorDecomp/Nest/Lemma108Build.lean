@@ -55,7 +55,7 @@ theorem famF_planar : IsPlanarFamily I.π dr.famF := by
 theorem half_sub_lt {x : ℕ} (hx : 2 ∣ x) (idx : Fin x) (h : ¬ idx.1 < x / 2) :
     idx.1 - x / 2 < x / 2 := by
   have := idx.2
-  omega
+  wr_omega
 
 variable (dr) in
 /-- The gap index of child radial path `idx`: red leg `idx` for `idx < x/2`, then blue leg
@@ -83,10 +83,10 @@ theorem kmap_injective (o : Fin BandKind.planar.openings) : Function.Injective (
     exact absurd hab.symm (cRed_ne_cBlue o _ _)
   · rw [kmap_of_ge o a ha, kmap_of_ge o b hb] at hab
     have := Fin.mk.inj_iff.mp ((cBlue_strictMono o).injective hab)
-    exact Fin.ext (by omega)
+    exact Fin.ext (by wr_omega)
 
 theorem childCyl_allRadials {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side)
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side)
     (o : Fin BandKind.planar.openings) (idx : Fin x) :
     (dr.childCyl bc o).allRadials idx = bc.P' o (dr.kmap o idx) := by
   unfold BankedCylinder.allRadials
@@ -128,7 +128,7 @@ theorem toOp_cases (c : Fin 2) : (c = 0 ∧ toOp c = opL) ∨ (c = 1 ∧ toOp c 
   rcases c with ⟨_ | _ | _, h⟩
   · exact Or.inl ⟨rfl, rfl⟩
   · exact Or.inr ⟨rfl, rfl⟩
-  · omega
+  · wr_omega
 
 theorem red_gap (c : Fin 2) (i : Fin (x / 2)) :
     RedInGap x dr.famF c (rMap (I := I) (toOp c) i).1 := by
@@ -138,11 +138,11 @@ theorem red_gap (c : Fin 2) (i : Fin (x / 2)) :
   · intro f _
     have := f.2
     simp only [show (opL : Fin BandKind.planar.openings).1 = 0 from rfl, ↓reduceIte]
-    omega
+    wr_omega
   · intro f _
     simp only [show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, one_ne_zero,
       ↓reduceIte]
-    omega
+    wr_omega
 
 theorem blue_gap (c : Fin 2) (j : Fin (x / 2)) :
     BlueInGap x I.π dr.famF c (bMap (I := I) (toOp c) j).1 := by
@@ -151,12 +151,12 @@ theorem blue_gap (c : Fin 2) (j : Fin (x / 2)) :
   rcases toOp_cases c with ⟨rfl, e⟩ | ⟨rfl, e⟩ <;> rw [e]
   · intro f _
     simp only [show (opL : Fin BandKind.planar.openings).1 = 0 from rfl, ↓reduceIte]
-    omega
+    wr_omega
   · intro f _
     have := (I.π f).2
     simp only [show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, one_ne_zero,
       ↓reduceIte]
-    omega
+    wr_omega
 
 theorem rMap_strictMono (o : Fin BandKind.planar.openings) : StrictMono (rMap (I := I) o) := by
   intro i i' h
@@ -164,7 +164,7 @@ theorem rMap_strictMono (o : Fin BandKind.planar.openings) : StrictMono (rMap (I
   show (rMap (I := I) o i).1 < (rMap (I := I) o i').1
   have := I.half_eq; have := I.u_ge
   unfold rMap redLeg
-  split_ifs <;> simp only <;> omega
+  split_ifs <;> simp only <;> wr_omega
 
 theorem bMap_strictMono (o : Fin BandKind.planar.openings) : StrictMono (bMap (I := I) o) := by
   intro j j' h
@@ -172,7 +172,7 @@ theorem bMap_strictMono (o : Fin BandKind.planar.openings) : StrictMono (bMap (I
   show (bMap (I := I) o j).1 < (bMap (I := I) o j').1
   have := I.half_eq; have := I.u_ge
   unfold bMap blueLeg
-  split_ifs <;> simp only <;> omega
+  split_ifs <;> simp only <;> wr_omega
 
 /-! ## Lists over the two openings -/
 
@@ -226,7 +226,7 @@ theorem transfer_linkage {S' : Society} {n N : ℕ} (Q : Fin N → Path) (κ : F
   exact ⟨a, b, c⟩
 
 variable {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-  (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side)
+  (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side)
 
 /-! ## The legs -/
 
@@ -292,8 +292,8 @@ theorem gap_hyp (c : Fin 2) {pairs : List (ℕ × ℕ)} {Fp : List Path}
         (List.ofFn fun idx => ((dr.childCyl bc (toOp c)).allRadials idx).first) pairs Fp ∧
       (∀ j < pairs.length, ∀ v ∈ (Fp.getD j ⟨[], []⟩).inner, v ∉ (bc.S' (toOp c)).sites) ∧
       IsSupportedAt Fp (selectedRays (dr.childCyl bc (toOp c)).allRadials pairs)
-        ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; omega⟩)
-        ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; omega⟩)) :
+        ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+        ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; wr_omega⟩)) :
     IsPartialMatching (dr.pc.nG (toOp c)) (dr.gapPairs c pairs) ∧
       RealizesMatching (bc.S' (toOp c)).graph (List.ofFn fun k => (bc.P' (toOp c) k).first)
         (dr.gapPairs c pairs) Fp ∧
@@ -301,8 +301,8 @@ theorem gap_hyp (c : Fin 2) {pairs : List (ℕ × ℕ)} {Fp : List Path}
         v ∉ (bc.S' (toOp c)).sites) ∧
       IsSupportedAt Fp (selectedRays (bc.P' (toOp c)) (dr.gapPairs c pairs))
         ((bc.T' (toOp c)).ringClosedInner (bc.hR' (toOp c)) (bc.arcChoice' (toOp c))
-          (bc.hN' (toOp c)) ⟨x - 1, by have := I.x_pos; omega⟩)
-        (bc.C' (toOp c) ⟨x - 1, by have := I.x_pos; omega⟩) := by
+          (bc.hN' (toOp c)) ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+        (bc.C' (toOp c) ⟨x - 1, by have := I.x_pos; wr_omega⟩) := by
   obtain ⟨h1, h2, h3, h4⟩ := h
   have hrad : (dr.childCyl bc (toOp c)).allRadials =
       fun idx => bc.P' (toOp c) (dr.kmap (toOp c) idx) :=
@@ -323,7 +323,7 @@ theorem g_le_t (hM : M = lemma108M D p B) : dr.pic.g + 3 * x + 3 ≤ I.t - 2 := 
   have := I.u_ge
   have := I.x_ge
   simp only [cropC] at h1
-  omega
+  wr_omega
 
 /-- **The joint extension of child linkages** (`Lemma108Out.extend_paths`), from that of Lemma 10.7:
 the pairs are read from the rotated radial paths back to the parent radial paths, and `O_{t-1}` lies
@@ -336,8 +336,8 @@ theorem out_extend_paths (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2)
       (∀ j < (pairs c).length, ∀ v ∈ ((Fp c).getD j ⟨[], []⟩).inner,
         v ∉ (bc.S' (toOp c)).sites) ∧
       IsSupportedAt (Fp c) (selectedRays (dr.childCyl bc (toOp c)).allRadials (pairs c))
-        ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; omega⟩)
-        ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; omega⟩)) :
+        ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+        ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; wr_omega⟩)) :
     IsRayLinkage I.S I.cyl.allRadials
       (List.ofFn fun c => (pairs c).map fun q =>
         (gapIndex (bankMap I.cyl.ht_even I.hx_even (rMap (I := I) (toOp c))
@@ -347,14 +347,14 @@ theorem out_extend_paths (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2)
       (List.ofFn fun c => List.zipWith
         (legExtend (legAt (dr.outLeg c)) (bc.emb (toOp c)).vEmb (bc.emb (toOp c)).eEmb)
           (Fp c) (pairs c)).flatten
-      (I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩) := by
+      (I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩) := by
   have hfam := fun o : Fin BandKind.planar.openings => gap_hyp bc (ofOp o) (h (ofOp o))
   obtain ⟨hlink, -⟩ := bc.extend_paths (fun o => dr.gapPairs (ofOp o) (pairs (ofOp o)))
     (fun o => Fp (ofOp o)) hfam
   have h2 := IsRayLinkage.reindex (P := I.cyl.allRadials) (f := I.rotBack dr.pc.shift)
     (I.rotBack_injective _) (fun i => I.allRadials_isRays.first_mem_sites i) hlink
   have h3 := h2.mono
-    (O' := I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
+    (O' := I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
     (TracedMap.ringOuter_anti I.cyl.arcChoice I.cyl.hN
       (i := ⟨dr.pic.g + 3 * x + 3, dr.pic.g_lt⟩) (Fin.mk_le_mk.mpr hgt))
   have hlt : ∀ c, ∀ q ∈ pairs c, q.1 < x ∧ q.2 < x := fun c q hq =>
@@ -465,8 +465,8 @@ Lemma 10.7. -/
 theorem out_extend_sub (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2) (c : Fin 2) (H : Subgraph)
     (Sel : Finset (Fin x)) (hH : H.IsSubgraphOf (bc.S' (toOp c)).graph)
     (hs : SubgraphSupportedAt H (dr.childCyl bc (toOp c)).allRadials Sel
-      ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; omega⟩)
-      ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; omega⟩)) :
+      ((dr.childCyl bc (toOp c)).closedInnerAt ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+      ((dr.childCyl bc (toOp c)).C ⟨x - 1, by have := I.x_pos; wr_omega⟩)) :
     (H.extendByLegs (bc.emb (toOp c)).vEmb (bc.emb (toOp c)).eEmb (dr.outLeg c) Sel).IsSubgraphOf
       I.S.graph ∧
     (∀ v ∈ (H.extendByLegs (bc.emb (toOp c)).vEmb (bc.emb (toOp c)).eEmb (dr.outLeg c) Sel).verts,
@@ -475,7 +475,7 @@ theorem out_extend_sub (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2) (c : Fin 2) (H :
     (H.extendByLegs (bc.emb (toOp c)).vEmb (bc.emb (toOp c)).eEmb (dr.outLeg c) Sel).AgreesOn
       (raysOn (fun idx => I.cyl.allRadials (bankMap I.cyl.ht_even I.hx_even
         (rMap (I := I) (toOp c)) (bMap (I := I) (toOp c)) idx)) Sel)
-      (I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩) := by
+      (I.cyl.outerAt ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩) := by
   obtain ⟨h1, h2, -, h4⟩ := bc.extend_sub (toOp c) H (dr.gapSel c Sel) hH (supp_gapSel bc hs)
   rw [extendByLegs_gapSel] at h1 h2 h4
   rw [raysOn_gapSel] at h4
@@ -485,7 +485,7 @@ theorem out_extend_sub (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2) (c : Fin 2) (H :
     exact ⟨idx, hidx, by rw [← gray_kmap]⟩
   · have hO := TracedMap.ringOuter_anti I.cyl.arcChoice I.cyl.hN
       (i := ⟨dr.pic.g + 3 * x + 3, dr.pic.g_lt⟩)
-      (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
+      (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
       (Fin.mk_le_mk.mpr hgt)
     exact Subgraph.agreesOn_mono h4 hO.1 hO.2
 
@@ -493,11 +493,11 @@ theorem out_extend_sub (hgt : dr.pic.g + 3 * x + 3 ≤ I.t - 2) (c : Fin 2) (H :
 theorem out_extend_disjoint (c₁ c₂ : Fin 2) (H₁ H₂ : Subgraph) (Sel₁ Sel₂ : Finset (Fin x))
     (hH₁ : H₁.IsSubgraphOf (bc.S' (toOp c₁)).graph) (hH₂ : H₂.IsSubgraphOf (bc.S' (toOp c₂)).graph)
     (hs₁ : SubgraphSupportedAt H₁ (dr.childCyl bc (toOp c₁)).allRadials Sel₁
-      ((dr.childCyl bc (toOp c₁)).closedInnerAt ⟨x - 1, by have := I.x_pos; omega⟩)
-      ((dr.childCyl bc (toOp c₁)).C ⟨x - 1, by have := I.x_pos; omega⟩))
+      ((dr.childCyl bc (toOp c₁)).closedInnerAt ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+      ((dr.childCyl bc (toOp c₁)).C ⟨x - 1, by have := I.x_pos; wr_omega⟩))
     (hs₂ : SubgraphSupportedAt H₂ (dr.childCyl bc (toOp c₂)).allRadials Sel₂
-      ((dr.childCyl bc (toOp c₂)).closedInnerAt ⟨x - 1, by have := I.x_pos; omega⟩)
-      ((dr.childCyl bc (toOp c₂)).C ⟨x - 1, by have := I.x_pos; omega⟩))
+      ((dr.childCyl bc (toOp c₂)).closedInnerAt ⟨x - 1, by have := I.x_pos; wr_omega⟩)
+      ((dr.childCyl bc (toOp c₂)).C ⟨x - 1, by have := I.x_pos; wr_omega⟩))
     (hd : c₁ = c₂ → Disjoint H₁.verts H₂.verts) :
     Disjoint (H₁.extendByLegs (bc.emb (toOp c₁)).vEmb (bc.emb (toOp c₁)).eEmb (dr.outLeg c₁)
       Sel₁).verts
@@ -527,7 +527,7 @@ theorem hole_ports (o : Fin BandKind.planar.openings) : 4 ≤ (bc.hole o).ports.
   have h2 := Fintype.card_le_of_injective _ hinj
   simp only [Fintype.card_fin] at h2
   have := I.x_ge
-  omega
+  wr_omega
 
 /-- The child of side `c` and its continuations: its hole and the legs of its radial paths. -/
 def contC (c : Fin 2) : Set ℕ :=
@@ -547,16 +547,16 @@ noncomputable def mkOut (hM : M = lemma108M D p B) (ht : 2 ≤ M * x) (hx : 1 �
     have h3 : (2 * B - 1) ≤ (2 * B - 1) * (2 * B - 1) := Nat.le_mul_self _
     have h4 : D p ≤ max (D p) p := le_max_left _ _
     have key : D p + 3 * (2 * B - 1) ≤ M := by
-      calc D p + 3 * (2 * B - 1) ≤ lemma108M D p B := by unfold lemma108M; omega
+      calc D p + 3 * (2 * B - 1) ≤ lemma108M D p B := by unfold lemma108M; wr_omega
         _ = M := hM.symm
-    omega
+    wr_omega
   Z_nonsociety := by
     intro z hz
     rcases Finset.mem_union.mp hz with hz | hz
     · exact dr.pic.Z_nonsociety z hz
     · have hr := hZ₂reg z hz
       exact ⟨dr.pic.regionV_lt hr, fun hs => dr.pic.site_not_regionV I.cyl.hCyl
-        (m := 2 * x) (by omega) (by omega) hr hs⟩
+        (m := 2 * x) (by wr_omega) (by wr_omega) hr hs⟩
   F := dr.famF
   F_planar := famF_planar
   Sc c := bc.S' (toOp c)

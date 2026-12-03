@@ -32,7 +32,7 @@ public section
 theorem lpCsr_offs_getD (Ls : List (List ℕ)) {i : ℕ} (hi : i ≤ Ls.length) :
     (csrListOffs Ls).getD i 0 = (Ls.take i).flatten.length := by
   unfold csrListOffs
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_ofFn]
 
 /-- The first `i + 1` lists flattened: the first `i` lists, then list `i`. -/
 theorem lpCsr_take_succ_length (Ls : List (List ℕ)) {i : ℕ} (hi : i < Ls.length) :
@@ -58,7 +58,7 @@ theorem lpCsr_take_succ_le (Ls : List (List ℕ)) {i : ℕ} (hi : i < Ls.length)
     (Ls.take i).flatten.length + (Ls.getD i []).length ≤ Ls.flatten.length := by
   have h := congrArg List.length (lpCsr_flat_split Ls hi)
   simp only [List.length_append] at h
-  omega
+  wr_omega
 
 end
 
@@ -101,8 +101,8 @@ public theorem lpRunSpheresFetch_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   sep_enter ⟨Ls, i⟩ with hi hpF hpO hpD hw1
   dsimp only [lpRunSpheresFetchCost]
   have hoL : (csrListOffs Ls).length = Ls.length + 1 := by simp [csrListOffs]
-  have hlt1 : i < (csrListOffs Ls).length := by omega
-  have hlt2 : i + 1 < (csrListOffs Ls).length := by omega
+  have hlt1 : i < (csrListOffs Ls).length := by wr_omega
+  have hlt2 : i + 1 < (csrListOffs Ls).length := by wr_omega
   have hs : (csrListOffs Ls)[i]'hlt1 = (Ls.take i).flatten.length := by
     rw [← List.getD_eq_getElem _ 0 hlt1]
     exact lpCsr_offs_getD Ls (Nat.le_of_lt hi)
@@ -111,7 +111,7 @@ public theorem lpRunSpheresFetch_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
     rw [← List.getD_eq_getElem _ 0 hlt2, lpCsr_offs_getD Ls (Nat.succ_le_of_lt hi)]
     exact lpCsr_take_succ_length Ls hi
   have hsub : (Ls.take i).flatten.length + (Ls.getD i []).length -
-      (Ls.take i).flatten.length = (Ls.getD i []).length := by omega
+      (Ls.take i).flatten.length = (Ls.getD i []).length := by wr_omega
   have hle := lpCsr_take_succ_le Ls hi
   have hfree : Assn.free pDst (Ls.getD i []).length =
       Assn.list pDst (List.replicate (Ls.getD i []).length 0) := by simp [Assn.free]

@@ -60,7 +60,7 @@ noncomputable def ofSetup
     (hsM : sph.M = X.toChordRing.toRing.fin.A) (hsfo : HEq sph.fOpen X.toChordRing.toRing.fo)
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft) (hscs : sph.cells = X.toChordRing.cells)
     (hsrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = su.openPorts)
     (hsites : ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) :
     LetterHandleHostInput S su.Zs su.Vout su.Eout sph where
@@ -314,20 +314,20 @@ first. The radial paths are those of nest on this sphere (`letterHandleRaysData_
 `LetterHandleGiven.ofRingIso` puts the three together. -/
 theorem lhGiven_exists :
     ∃ G : LetterHandleGiven H.hn idx.T idx.hR idx.arcChoice H.hs idx.hN idx.P
-        ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
+        ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room (lhBlk idx H.hK) idx.L (fun _ => idx.n)
         (fun _ => idx.gap) (lhSetup hrun),
       G.sph = lhSph pc ∧
       G.H.host = (letterHandleHostDet (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx)
         (lhRfR idx st) (lhSpD idx st)).H ∧ G.H.hole.1 = 0 := by
   obtain ⟨Hh, hHh, hHh0⟩ := lhHost_exists pc
   obtain ⟨rays⟩ := letterHandleRaysData_of_ringIso letterHandleRays H.hn idx.T idx.hR
-    idx.arcChoice H.hs idx.hN idx.P H.hP ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room
+    idx.arcChoice H.hs idx.hN idx.P H.hP ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room
     (lhPaths idx) (lhRadX idx H.hK) (lhRadY idx H.hK) (fun _ => idx.n) (fun _ => idx.gap)
     (fun _ => H.hgap) (lhSetup hrun) pc.ch pc.X (lhSph pc) pc.e.symm (lhSph_fo pc) (lhSph_ft pc)
     (lhSph_cells pc) (lhSph_refs pc) (lhSph_D pc) (lhSph_ports pc)
   exact ⟨LetterHandleGiven.ofRingIso
     (letterHandleEnclose_of_rail (letterHandleRail_of_cells letterHandleCells)) letterHandleInput H.hn idx.T idx.hR idx.arcChoice
-    H.hs idx.hN idx.P ⟨idx.c, by have := H.hc_room; omega⟩ H.hc_room (lhBlk idx H.hK) idx.L
+    H.hs idx.hN idx.P ⟨idx.c, by have := H.hc_room; wr_omega⟩ H.hc_room (lhBlk idx H.hK) idx.L
     (fun _ => idx.n) (fun _ => idx.gap) (lhSetup hrun) pc.ch pc.X (lhSph pc) pc.e.symm
     (lhSph_fo pc) (lhSph_ft pc) (lhSph_cells pc) (lhSph_refs pc) (lhSph_D pc) (lhSph_ports pc)
     (fun w hw => lhSph_top pc w hw) rays Hh, rfl, hHh, hHh0⟩

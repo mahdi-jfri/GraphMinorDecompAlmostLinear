@@ -95,18 +95,18 @@ private lemma lcRunCropDoPostA_r0_slice (idx : Lemma107Idx) (hr0_lt : idx.c + 1 
   have hlen_ls := lcRun_cylParts_len idx
   have hringV := lcRun_cylParts_getD_ringV idx hr0_lt
   have hlen_enc : (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).length < idx.cylEnc.length := by
-    show _ < (encParts _).length; rw [encParts_length]; omega
-  have hstV := encParts_getD_start (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by omega)
-  have henV := encParts_getD_start (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1) + 1) (by omega)
-  have hsucc := partStart_succ (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by omega)
+    show _ < (encParts _).length; rw [encParts_length]; wr_omega
+  have hstV := encParts_getD_start (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by wr_omega)
+  have henV := encParts_getD_start (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1) + 1) (by wr_omega)
+  have hsucc := partStart_succ (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by wr_omega)
   rw [hringV] at hsucc
-  have hdt := encParts_drop_take (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by omega)
+  have hdt := encParts_drop_take (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by wr_omega)
   rw [hringV] at hdt
-  have hle := partStart_add_le (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by omega)
+  have hle := partStart_add_le (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 9 + (idx.c + 1)) (by wr_omega)
   rw [hringV] at hle
-  refine ⟨by omega, ?_, ?_, hdt, hle⟩
-  · show (encParts _).getD _ 0 = _; rw [show idx.c + 1 + 10 = 9 + (idx.c + 1) + 1 by omega]; exact hstV
-  · show (encParts _).getD _ 0 = _; rw [show idx.c + 1 + 11 = 9 + (idx.c + 1) + 1 + 1 by omega, henV, hsucc]
+  refine ⟨by wr_omega, ?_, ?_, hdt, hle⟩
+  · show (encParts _).getD _ 0 = _; rw [show idx.c + 1 + 10 = 9 + (idx.c + 1) + 1 by wr_omega]; exact hstV
+  · show (encParts _).getD _ 0 = _; rw [show idx.c + 1 + 11 = 9 + (idx.c + 1) + 1 + 1 by wr_omega, henV, hsucc]
 
 private def lcCropD1ARestTrace (cr : LetterCrossCropDet) (tp : LcRunCropTracePtrs) : Assn :=
   Assn.list tp.pGamG cr.Γ_gFlags * Assn.list tp.pOmG cr.Ω_g *
@@ -122,7 +122,7 @@ attribute [local irreducible] letterCrossCropDet cylParts encParts Lemma107Idx.c
 private lemma lcRunCropDoPostA_trace_getElems (idx : Lemma107Idx) (tp : LcRunCropTracePtrs)
     {TD : List ℕ} (hTD : lcRunCropTraceDesc idx tp = TD) :
     ∃ hL : TD.length = 10,
-    TD[5]'(by omega) = tp.pBX0 ∧ TD[6]'(by omega) = tp.pBY0 := by
+    TD[5]'(by wr_omega) = tp.pBX0 ∧ TD[6]'(by wr_omega) = tp.pBY0 := by
   subst hTD; exact ⟨rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 600000 in
@@ -185,12 +185,12 @@ public theorem lcRunCropDoPostA_meets {w : ℕ} {p : Program}
   sep_step
   sep_step; have hlenR0_sub : enVr0 - stVr0 = (idx.C r0f).verts.length := by
     rw [hstVr0, henVr0, ← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0]
-    rw [show idx.c + 11 = idx.c + 1 + 10 by omega,
-        show idx.c + 12 = idx.c + 1 + 11 by omega, hstV_E, henV_E]
+    rw [show idx.c + 11 = idx.c + 1 + 10 by wr_omega,
+        show idx.c + 12 = idx.c + 1 + 11 by wr_omega, hstV_E, henV_E]
     exact Nat.add_sub_cancel_left _ _
   rw [hlenR0_sub]
   have hstVr0' : stVr0 = stR0v := by
-    rw [hstVr0, ← List.getD_eq_getElem _ 0, show idx.c + 11 = idx.c + 1 + 10 by omega]
+    rw [hstVr0, ← List.getD_eq_getElem _ 0, show idx.c + 11 = idx.c + 1 + 10 by wr_omega]
     exact hstV_E
   subst stVr0
   clear hTD5 hTD6 henVr0 hlenR0_sub
@@ -211,10 +211,11 @@ public theorem lcRunCropDoPostA_meets {w : ℕ} {p : Program}
     intro j hj; simp only [Nat.zero_add]
     obtain ⟨h1, h2, h3, h4, _, _⟩ := hL_ok j hj
     exact ⟨h1, h2, fun v hv => by rw [hvInvL]; exact h3 v hv, fun e he => by rw [heInvL]; exact h4 e he⟩
-  have hL_len_eq : 0 + idx.r ≤ idx.L.length := by rw [hf.hL_len]; omega
+  have hL_len_eq : 0 + idx.r ≤ idx.L.length := by rw [hf.hL_len]; wr_omega
   have hlink_def : idx.linkEnc = (Transaction.mk idx.L).encode := rfl
+  have hpLink_tx : pLink + ({ paths := idx.L } : Transaction).encode.length < 2 ^ w := hpLink
   have hpPc_det : pPcrop + (lcCropTxDet idx.L 0 idx.r cr.bX0 cr.bY0 vInv eInv).encode.length < 2 ^ w := by
-    rw [hPcrop_det]; omega
+    rw [hPcrop_det]; wr_omega
   sep_step from ({
     Ps := idx.L, s := 0, r := idx.r, bA := cr.bX0, bB := cr.bY0, vInv := vInv, eInv := eInv
   } : PackCropTxInput)
@@ -245,7 +246,7 @@ public theorem lcRunCropDoPostA_meets {w : ℕ} {p : Program}
   rw [hLinks.1, hLinks.2.2]
   sep_exists pCyl, pLink, pVInv, pEInv, pR0Verts, pPcrop
   have ht_le : (idx.C r0f).verts.length ≤ E.length := hlenR0_le
-  simp only [Expr.size]; omega
+  simp only [Expr.size]; wr_omega
 
 end DoPostAProof
 

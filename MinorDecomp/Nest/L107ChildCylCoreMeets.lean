@@ -263,13 +263,13 @@ private theorem corePlain_meets {α : Type} {w : ℕ} {p : Program}
     hvLe heLe houtLe hcost
   generalize hPost : (fun (o : Outcome) (_ : Regs) => (corePlainSpec w P).post () _ o.value) = postFn
   -- Pre-prove every intermediate overflow bound from the flat equations
-  have hw_bMaps : P.bMaps < 2 ^ w := by omega
-  have hw_bRay : P.bRay + P.szRay < 2 ^ w := by omega
-  have hw_bSets : P.bSets + P.szSets < 2 ^ w := by omega
-  have hw_bPeel : P.bPeel + 17 * P.sphLen + 3 < 2 ^ w := by omega
-  have hw_bLoad : P.bLoad + 6 * P.sphLen + 6 < 2 ^ w := by omega
-  have hw_outReg : P.hp + 8 + P.outReg < 2 ^ w := by omega
-  have hw_outCap : P.outCap < 2 ^ w := by omega
+  have hw_bMaps : P.bMaps < 2 ^ w := by wr_omega
+  have hw_bRay : P.bRay + P.szRay < 2 ^ w := by wr_omega
+  have hw_bSets : P.bSets + P.szSets < 2 ^ w := by wr_omega
+  have hw_bPeel : P.bPeel + 17 * P.sphLen + 3 < 2 ^ w := by wr_omega
+  have hw_bLoad : P.bLoad + 6 * P.sphLen + 6 < 2 ^ w := by wr_omega
+  have hw_outReg : P.hp + 8 + P.outReg < 2 ^ w := by wr_omega
+  have hw_outCap : P.outCap < 2 ^ w := by wr_omega
   -- Step 1: read p1, nV, nE
   sep_step
   have hp1_eq : p1 = P.p1 := by
@@ -277,19 +277,19 @@ private theorem corePlain_meets {α : Type} {w : ℕ} {p : Program}
   subst hp1_eq
   sep_step
   have hnV_eq : nV = P.nV := by
-    rw [hnV, ← List.getD_eq_getElem _ 0 (by omega)]; exact hcylGnV
+    rw [hnV, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hcylGnV
   subst hnV_eq
   sep_step
   have hnE_eq : nE = P.nE := by
     rw [hnE, ← List.getD_eq_getElem _ 0 hp1Lt]; exact hcylGnE
   subst hnE_eq
   -- Step 2: layout pointers
-  have hw_40prod : 40 * (P.n + 1) * (P.cylW.length + P.sphLen + P.nG + 1) < 2 ^ w := by omega
+  have hw_40prod : 40 * (P.n + 1) * (P.cylW.length + P.sphLen + P.nG + 1) < 2 ^ w := by wr_omega
   sep_step
   have houtCap_eq : outCap = P.outCap := by rw [houtCap, ← houtCapEq]
   subst houtCap_eq
   sep_step
-  have houtReg_eq : outReg = P.outReg := by rw [houtReg]; omega
+  have houtReg_eq : outReg = P.outReg := by rw [houtReg]; wr_omega
   subst houtReg_eq
   sep_step
   have hbLoad_eq : bLoad = P.bLoad := by rw [hbLoad, ← hbLoadEq]
@@ -325,7 +325,7 @@ private theorem corePlain_meets {α : Type} {w : ℕ} {p : Program}
   sep_step from k5
   rename' k' => k6
   -- Step 4: read vLen, eLen from setsResP
-  have hw_setsRes : P.bSets + 4 * P.nV + 4 * P.nE + 2 * P.sphLen + 5 < 2 ^ w := by omega
+  have hw_setsRes : P.bSets + 4 * P.nV + 4 * P.nE + 2 * P.sphLen + 5 < 2 ^ w := by wr_omega
   have hsetsUnf : P.H_sets = P.H_setsBody *
       Assn.list (P.bSets + 4 * P.nV + 4 * P.nE + 2 * P.sphLen)
         [P.vLen, P.eLen, P.vCtrLen, P.eCtrLen, P.nSurv] := rfl
@@ -344,7 +344,7 @@ private theorem corePlain_meets {α : Type} {w : ℕ} {p : Program}
   sep_apply (core_pts8_list P.hp (P.hp + 8 + P.vLen + P.eLen + P.nG) P.outLen
     (P.hp + 8 + P.vLen + P.eLen) P.nG (P.hp + 8) P.vLen (P.hp + 8 + P.vLen) P.eLen)
   -- Step 6: return outP + outLen
-  have hw_ret : P.hp + 8 + P.vLen + P.eLen + P.nG + P.outLen < 2 ^ w := by omega
+  have hw_ret : P.hp + 8 + P.vLen + P.eLen + P.nG + P.outLen < 2 ^ w := by wr_omega
   sep_step
   subst hPost
   sep_exists k6
@@ -382,10 +382,10 @@ private lemma core_arith_bounds {w n m κop cylLen sphLen nG nV nE hp : ℕ}
       l107ChildCylCoreSpace n cylLen sphLen nG := by
   have hsp : 8 + nV + nE + nG + l107CylOutCap n cylLen sphLen nG +
       l107CylScrTotal n m sphLen nV nE ≤ l107ChildCylCoreSpace n cylLen sphLen nG :=
-    l107CylCore_space_le hnV (by omega)
-  have hL : 1 ≤ cylLen + sphLen + nG + 1 := by omega
+    l107CylCore_space_le hnV (by wr_omega)
+  have hL : 1 ≤ cylLen + sphLen + nG + 1 := by wr_omega
   have h1 : cylLen + sphLen + nG + 1 ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have h2 : n + 1 ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
     Nat.le_mul_of_pos_right _ hL
   have hspUnf : l107ChildCylCoreSpace n cylLen sphLen nG =
@@ -395,9 +395,9 @@ private lemma core_arith_bounds {w n m κop cylLen sphLen nG nV nE hp : ℕ}
       l107CylSzLoad sphLen + l107CylSzPeel sphLen + l107CylSzSets sphLen nV nE +
       l107CylSzRay n m sphLen nE + l107CylSzMaps sphLen := rfl
   have hCylCap : l107CylCap sphLen = 3 * sphLen + 4 := rfl
-  refine ⟨by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, hsp⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hsp⟩
 
 private lemma core_merge_stage_blocks
     (hp n m cylLen sphLen nG nV nE used : ℕ)
@@ -484,7 +484,7 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nG := s.nG s.o
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -534,8 +534,8 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
   obtain ⟨_, hcyl2, _, _, hcylV, hcylE, _, hcylP1Le⟩ :=
     l107_cyl_meta_get s.T s.hR s.arcChoice s.hN s.P
   have hcylLen3 : 2 < cylEnc.length := by
-    have : 1 < (cylParts s.T s.hR s.arcChoice s.hN s.P).length := by rw [cylParts_length]; omega
-    unfold cylEnc encodeCylinder encParts; simp [partStarts_length]; omega
+    have : 1 < (cylParts s.T s.hR s.arcChoice s.hN s.P).length := by rw [cylParts_length]; wr_omega
+    unfold cylEnc encodeCylinder encParts; simp [partStarts_length]; wr_omega
   have hvList_le : vList.length ≤ nV := (List.length_filter_le _ _).trans (by simp)
   have heList_le : eList.length ≤ nE := (List.length_filter_le _ _).trans (by simp)
   have houtLen_le : s.outWords.length ≤ l107CylOutCap s.n cylEnc.length sphLen nG :=
@@ -546,7 +546,7 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
       l107ChildCylStage4Cost sphLen +
       l107ChildCylStage5Cost s.n cylEnc.length sphLen nG +
       l107ChildCylStage6Cost s.n cylEnc.length sphLen nG + 2000 ≤ cost :=
-    l107ChildCylStages_cost_le hnV_le (by omega)
+    l107ChildCylStages_cost_le hnV_le (by wr_omega)
   -- Build the `CorePlain α` instantiation
   let α := { t : List ℕ × List ℕ × List ℕ // L107Stage1OutValid s.toPeelInput t.1 t.2.1 t.2.2 }
   let nSurv := (B.l107PeelSurvKs s.m).length
@@ -794,10 +794,10 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
         P.bMaps + P.szMaps < 2 ^ w ∧
         P.vLen ≤ P.nV ∧ P.eLen ≤ P.nE ∧ P.outLen ≤ P.outCap ∧
         P.c1 + P.c2 + P.c3 + P.c4 + P.c5 + P.c6 + 2000 ≤ P.budget :=
-      ⟨hargs, rfl, rfl, rfl, by dsimp only [P, bPeel, l107CylSzLoad]; omega,
-        by dsimp only [P, bSets, l107CylSzPeel]; omega,
+      ⟨hargs, rfl, rfl, rfl, by dsimp only [P, bPeel, l107CylSzLoad]; wr_omega,
+        by dsimp only [P, bSets, l107CylSzPeel]; wr_omega,
         rfl, rfl, rfl, rfl, rfl,
-        hcylLen3, hcyl2, by exact Nat.lt_of_lt_of_le (by dsimp only [P, cylPartsL]; omega) hcylP1Le,
+        hcylLen3, hcyl2, by exact Nat.lt_of_lt_of_le (by dsimp only [P, cylPartsL]; wr_omega) hcylP1Le,
         hcylV, hcylE, hm, h3nW, h40W, hsumW, hcylP, hbMapsW, hvList_le, heList_le, houtLen_le, hcost_le⟩
     have hmulA : ∀ a b c : Assn, (a * b) * c = a * (b * c) := mul_assoc
     simp only [hmulA]
@@ -818,11 +818,11 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
             (Assn.le_iSup_of s.chData ?_))))))))))))
     let used := 8 + vList.length + eList.length + nG + s.outWords.length
     have hused_le_reg : used ≤ 8 + nV + nE + nG + l107CylOutCap s.n cylEnc.length sphLen nG := by
-      dsimp only [used]; omega
+      dsimp only [used]; wr_omega
     have hused_le_sp : used ≤ space := by
-      dsimp only [space]; omega
+      dsimp only [space]; wr_omega
     have hret_eq : o.value = hp_1 + used := by
-      rw [hret']; dsimp only [P, used]; omega
+      rw [hret']; dsimp only [P, used]; wr_omega
     have hpostFact :
         args = [s.n, s.m, s.o.1, (s.d.rev s.o).toNat, cylP, cylEnc.length, sphP, sphLen,
                 coreVP, coreEP, regVP, regEP, z2P, sideP, gapP, cutP, joinP, nG, hp_1] ∧
@@ -833,7 +833,7 @@ public theorem l107ChildCylCore_meets {w : ℕ} {p : Program}
     have hfreeOut : Assn.free (hp_1 + 8 + vList.length + eList.length + nG + s.outWords.length)
           (outReg - (vList.length + eList.length + nG + s.outWords.length)) =
         Assn.free (hp_1 + used) (8 + outReg - used) := by
-      dsimp only [used]; congr 1 <;> omega
+      dsimp only [used]; congr 1 <;> wr_omega
     have hmerge := core_merge_stage_blocks hp_1 s.n s.m cylEnc.length sphLen nG nV nE used
       hused_le_reg hsp s k.1.1 k.1.2.1 k.1.2.2 rfl rfl rfl rfl rfl k.2
     simp only [l107Stage2SetsHeap, hmulA] at hmerge

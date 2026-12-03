@@ -27,7 +27,7 @@ namespace MinorDecomp
 /-! ## Bounds that grow with the number of nodes -/
 
 lemma SlFits.mono {w K K' n : ℕ} (h : SlFits w K' n) (hK : K ≤ K') : SlFits w K n :=
-  lt_of_le_of_lt (Nat.mul_le_mul hK (by omega)) h
+  lt_of_le_of_lt (Nat.mul_le_mul hK (by wr_omega)) h
 
 lemma SlWords.mono {w n K K' s k h : ℕ} (hw : SlWords w n K' s k h) (hK : K ≤ K') :
     SlWords w n K s k h :=
@@ -59,7 +59,7 @@ lemma TreeDecomp.k_le_leanPot (D : TreeDecomp) (k : ℕ) : D.k ≤ D.leanPot k :
       refine Finset.sum_le_sum fun t _ => ?_
       unfold bagPot
       split_ifs with h
-      · exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by positivity) (by omega))
+      · exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by positivity) (by wr_omega))
       · exact Nat.one_le_pow _ _ (by norm_num)
 
 /-! ## The outcome of one round -/
@@ -161,14 +161,14 @@ theorem slStep_meets {w : ℕ} {p : Program} {f fd rf : ℕ} (hp : p.procs[f]? =
     Meets w p f ((slStepSpec w).withCost fun x _ =>
       slStepCost x.1.G.n x.1.G.m x.1.D.k x.1.s x.1.k) := by
   sep_enter ⟨x, P⟩ with hc hN hq hvn hvw hrs hwd hhT hRw hKP hBw
-  have hKP' : x.D.k ≤ P := by omega
+  have hKP' : x.D.k ≤ P := by wr_omega
   have hS := slMinSpace_mono (n := x.G.n) (m := x.G.m) hKP'
-  have hSw : slMinSpace x.G.n x.G.m x.D.k < 2 ^ w := by omega
-  have hc1 : x.D.k * x.G.n ≤ x.D.k * x.G.n * (x.G.n + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hSw : slMinSpace x.G.n x.G.m x.D.k < 2 ^ w := by wr_omega
+  have hc1 : x.D.k * x.G.n ≤ x.D.k * x.G.n * (x.G.n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hSw' := hSw
   unfold slMinSpace slCutN at hSw'
-  have hn1 : x.G.n + 1 < 2 ^ w := by omega
-  have hKn : x.D.k * x.G.n < 2 ^ w := by omega
+  have hn1 : x.G.n + 1 < 2 ^ w := by wr_omega
+  have hKn : x.D.k * x.G.n < 2 ^ w := by wr_omega
   sep_step
   sep_step
   have e : sp = slMinSpace x.G.n x.G.m x.D.k := by rw [hsp, hc_1]; rfl
@@ -178,19 +178,19 @@ theorem slStep_meets {w : ℕ} {p : Program} {f fd rf : ℕ} (hp : p.procs[f]? =
       Assn.tank h (slMinSpace x.G.n x.G.m x.D.k) *
         Assn.tank (h + slMinSpace x.G.n x.G.m x.D.k)
           (slMinSpace x.G.n x.G.m P - slMinSpace x.G.n x.G.m x.D.k) by
-    rw [slTank_join]; congr 1; omega)
+    rw [slTank_join]; congr 1; wr_omega)
   have hwd' : SlWords w x.G.n x.D.k x.s x.k h := hwd.mono hKP'
-  have hhT' : h + slMinSpace x.G.n x.G.m x.D.k < 2 ^ w := by omega
+  have hhT' : h + slMinSpace x.G.n x.G.m x.D.k < 2 ^ w := by wr_omega
   sep_step from x
   sep_apply (slTank_join h (slMinSpace x.G.n x.G.m x.D.k)
     (slMinSpace x.G.n x.G.m P - slMinSpace x.G.n x.G.m x.D.k))
   sep_apply (show Assn.tank h (slMinSpace x.G.n x.G.m x.D.k +
       (slMinSpace x.G.n x.G.m P - slMinSpace x.G.n x.G.m x.D.k)) =
-      Assn.tank h (slMinSpace x.G.n x.G.m P) by congr 1; omega)
+      Assn.tank h (slMinSpace x.G.n x.G.m P) by congr 1; wr_omega)
   rcases h_2 with ⟨rfl, a, b, rfl, hmin⟩ | ⟨rfl, rfl, rfl, hl, hnone⟩
   · have hsep := hmin.1.1
     obtain ⟨hG, hD, -, hadh, hk, -⟩ := hc
-    set y : RfData := ⟨x.G, x.D, hD, R, Finset.range x.G.n \ R ∪ C, a, b⟩ with hy
+    wr_set y : RfData := ⟨x.G, x.D, hD, R, Finset.range x.G.n \ R ∪ C, a, b⟩ with hy
     obtain ⟨hyD, hyadh, hypot⟩ := refine_step_td hG hD hk hadh hmin
     have hyk : y.out.k = y.ord.length := y.out_k
     have hypos : 0 < y.ord.length := y.ord_length_pos
@@ -208,11 +208,11 @@ theorem slStep_meets {w : ℕ} {p : Program} {f fd rf : ℕ} (hp : p.procs[f]? =
     sep_run
     · unfold slStepCost
       rw [show slRefineCost y.G.n y.D.k = slRefineCost x.G.n x.D.k from rfl]
-      push_cast; omega
-    · exact Or.inr ⟨by omega, by omega, rfl, hyD, hyadh, hypot⟩
+      push_cast; wr_omega
+    · exact Or.inr ⟨by wr_omega, by wr_omega, rfl, hyD, hyadh, hypot⟩
   · sep_step
     sep_step
     sep_run
-    unfold slStepCost; push_cast; omega
+    unfold slStepCost; push_cast; wr_omega
 
 end MinorDecomp

@@ -89,7 +89,7 @@ private lemma card_subsets_le_pow {α : Type*} [DecidableEq α] (U : Finset α) 
         refine ⟨(Finset.erase_subset u Y).trans hY.1, ?_⟩
         rw [Finset.card_erase_of_mem hu]
         have := Finset.card_pos.mpr ⟨u, hu⟩
-        omega
+        wr_omega
       · left; exact Finset.not_nonempty_iff_eq_empty.mp hne
     have h1 := Finset.card_le_card hsplit
     have h2 := Finset.card_union_le {∅} (U.biUnion fun u =>
@@ -103,13 +103,13 @@ private lemma card_subsets_le_pow {α : Type*} [DecidableEq α] (U : Finset α) 
               Finset.sum_le_sum fun _ _ => Finset.card_image_le
         _ = U.card * (U.powerset.filter fun Y => Y.card ≤ r).card := by simp
         _ ≤ U.card * (U.card + 1) ^ r := Nat.mul_le_mul_left _ ih
-    have hpow : 1 ≤ (U.card + 1) ^ r := Nat.one_le_pow _ _ (by omega)
+    have hpow : 1 ≤ (U.card + 1) ^ r := Nat.one_le_pow _ _ (by wr_omega)
     calc (U.powerset.filter fun Y => Y.card ≤ r + 1).card
         ≤ 1 + U.card * (U.card + 1) ^ r := by
             have : ({∅} : Finset (Finset α)).card = 1 := Finset.card_singleton ∅
-            omega
+            wr_omega
       _ ≤ (U.card + 1) ^ r + U.card * (U.card + 1) ^ r := Nat.add_le_add_right hpow _
-      _ = (U.card + 1) * (U.card + 1) ^ r := by rw [Nat.add_mul, Nat.one_mul]; omega
+      _ = (U.card + 1) * (U.card + 1) ^ r := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
       _ = (U.card + 1) ^ (r + 1) := by rw [pow_succ']
 
 /-- In a hypergraph with `multiplicity ≤ 3` and `rank ≤ r`, any set `A ⊆ G.edges` spanning at most
@@ -129,7 +129,7 @@ private lemma card_le_tubrEnumT {G : HGraph ℕ ℕ} {h r : ℕ} {A : Finset ℕ
     calc (A.image G.inc).card
         ≤ ((G.edgeVerts A).powerset.filter fun Y => Y.card ≤ r).card := Finset.card_le_card him_sub
       _ ≤ ((G.edgeVerts A).card + 1) ^ r := card_subsets_le_pow _ _
-      _ ≤ (h + 1) ^ r := Nat.pow_le_pow_left (by omega) r
+      _ ≤ (h + 1) ^ r := Nat.pow_le_pow_left (by wr_omega) r
   have hfib : ∀ Y ∈ A.image G.inc, (A.filter fun e => G.inc e = Y).card ≤ 3 := by
     intro Y hY
     obtain ⟨e₀, he₀, rfl⟩ := Finset.mem_image.mp hY
@@ -139,7 +139,7 @@ private lemma card_le_tubrEnumT {G : HGraph ℕ ℕ} {h r : ℕ} {A : Finset ℕ
     have hle1 : (A.filter fun e => G.inc e = G.inc e₀).card ≤ G.edgeMult e₀ :=
       Finset.card_le_card hsub
     have hle2 : G.edgeMult e₀ ≤ G.multiplicity := Finset.le_sup (f := G.edgeMult) (hAG he₀)
-    omega
+    wr_omega
   calc A.card = ∑ Y ∈ A.image G.inc, (A.filter fun e => G.inc e = Y).card :=
           Finset.card_eq_sum_card_image G.inc A
     _ ≤ ∑ _Y ∈ A.image G.inc, 3 := Finset.sum_le_sum hfib
@@ -155,14 +155,14 @@ private lemma packCsrInv_to_validCSROff {G : HGraph ℕ ℕ} {s h k d numParts p
     ValidCSROff (off.take (numParts + 1)) (edges.take pos) numParts := by
   have hget : ∀ j ≤ numParts, (off.take (numParts + 1)).getD j 0 = off.getD j 0 := fun j hj => by
     have hlt1 : j < (off.take (numParts + 1)).length := by
-      rw [List.length_take]; have := hP.len_off; omega
-    have hlt2 : j < off.length := by have := hP.len_off; omega
+      rw [List.length_take]; have := hP.len_off; wr_omega
+    have hlt2 : j < off.length := by have := hP.len_off; wr_omega
     rw [List.getD_eq_getElem _ _ hlt1, List.getElem_take, ← List.getD_eq_getElem _ _ hlt2]
   refine ⟨by rw [List.length_take, Nat.min_eq_left hP.len_off],
     by rw [hget 0 (Nat.zero_le _)]; exact hP.off_0,
     by rw [hget numParts (le_refl _), hP.off_num, List.length_take,
          Nat.min_eq_left (le_trans hP.pos_le hP.len_edges)],
-    fun j hj => by rw [hget j (by omega), hget (j + 1) (by omega)]; exact le_of_lt (hP.off_strict j hj)⟩
+    fun j hj => by rw [hget j (by wr_omega), hget (j + 1) (by wr_omega)]; exact le_of_lt (hP.off_strict j hj)⟩
 
 /-- `csrSlice` on the `take` prefixes equals `prechipSlice` on the full buffers. -/
 private lemma csrSlice_take_eq_prechipSlice {G : HGraph ℕ ℕ} {s h k d numParts pos i : ℕ}
@@ -171,14 +171,14 @@ private lemma csrSlice_take_eq_prechipSlice {G : HGraph ℕ ℕ} {s h k d numPar
     csrSlice (off.take (numParts + 1)) (edges.take pos) i = prechipSlice edges off i := by
   have hget : ∀ j ≤ numParts, (off.take (numParts + 1)).getD j 0 = off.getD j 0 := fun j hj => by
     have hlt1 : j < (off.take (numParts + 1)).length := by
-      rw [List.length_take]; have := hP.len_off; omega
-    have hlt2 : j < off.length := by have := hP.len_off; omega
+      rw [List.length_take]; have := hP.len_off; wr_omega
+    have hlt2 : j < off.length := by have := hP.len_off; wr_omega
     rw [List.getD_eq_getElem _ _ hlt1, List.getElem_take, ← List.getD_eq_getElem _ _ hlt2]
   unfold csrSlice prechipSlice
-  rw [hget i (by omega), hget (i + 1) (by omega)]
-  have hle : off.getD (i + 1) 0 ≤ pos := hP.off_le (i + 1) (by omega)
+  rw [hget i (by wr_omega), hget (i + 1) (by wr_omega)]
+  have hle : off.getD (i + 1) 0 ≤ pos := hP.off_le (i + 1) (by wr_omega)
   have hlt : off.getD i 0 < off.getD (i + 1) 0 := hP.off_strict i hi
-  rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+  rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
 
 /-- Sum of incidences of any nodup subset of `range d` in `St0.hg` is `≤ St0.hg.totalInc`. -/
 private lemma sum_inc_nodup_le_totalInc_sm {S : HGState} {d : ℕ} {es : List ℕ}
@@ -195,13 +195,13 @@ private lemma chipS_pos_and_two_le {k : ℕ} (hk : 1 ≤ k) :
     1 ≤ chipS k ∧ 2 * chipS k ≤ chipH k := by
   have hs : 1 ≤ chipS k := by
     unfold chipS
-    rw [ite_eq_right (by omega)]
+    rw [ite_eq_right (by wr_omega)]
     exact Nat.one_le_pow _ _ hk
   have hh : 2 * chipS k ≤ chipH k := by
     unfold chipH chipU chipS
-    rw [ite_eq_right (by omega), ite_eq_right (by omega)]
+    rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
     have hpow : k ^ (2 * k) = k * k ^ (2 * k - 1) := by
-      conv_lhs => rw [show 2 * k = (2 * k - 1) + 1 by omega, pow_succ']
+      conv_lhs => rw [show 2 * k = (2 * k - 1) + 1 by wr_omega, pow_succ']
     rw [hpow]
     exact Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_left _ hk)
   exact ⟨hs, hh⟩
@@ -564,12 +564,12 @@ private lemma tubrSmallPost_trivial {w : ℕ} {I : TubrSmallIn} (hOk : I.Ok w)
         exact ⟨e, heD⟩
       obtain ⟨e, heD⟩ := hDne
       have hlt0 := hD.2.2.2.2.2 e heD
-      have hk1 : I.k = 1 := by have := hOk.hk; omega
+      have hk1 : I.k = 1 := by have := hOk.hk; wr_omega
       rw [hk1] at hlt0
       exact Nat.not_lt_zero _ hlt0
     · exact hVle (by rw [hcardV0]; exact hVle')
     · -- `d < 3` and `6 * chipH k < |V(torso t0)|`: `chip_props` gives `|D| ≥ 2` and `|D̄| ≥ 2`, so `d ≥ 4`!
-      have hprops := HGraph.chip_props hnorm0 hOk.hk htubr0 (by omega) hnoChipLt0 (Or.inl hD)
+      have hprops := HGraph.chip_props hnorm0 hOk.hk htubr0 (by wr_omega) hnoChipLt0 (Or.inl hD)
       have hDsum : D.card + ((hVA0.valid.toSBD.torso t0).compl D).card =
           (hVA0.valid.toSBD.torso t0).edges.card :=
         (Nat.add_comm _ _).trans (Finset.card_sdiff_add_card_eq_card hD.1)
@@ -581,7 +581,7 @@ private lemma tubrSmallPost_trivial {w : ℕ} {I : TubrSmallIn} (hOk : I.Ok w)
         rw [h1, ← h2, ← hOk.hTriv.edgeIds_eq, List.toFinset_card_of_nodup hOk.hTriv.edgeIds_nodup, hOk.hlen_ei]
       have hD2 : 2 ≤ D.card := hprops.2.1
       have hDc2 : 2 ≤ ((hVA0.valid.toSBD.torso t0).compl D).card := hprops.2.2.1
-      omega
+      wr_omega
 
 /-- Arithmetic cost domination for `tubrSmall`. -/
 private lemma tubrSmall_cost_arith (d vCap k r M totInc work numParts : ℕ)
@@ -592,9 +592,9 @@ private lemma tubrSmall_cost_arith (d vCap k r M totInc work numParts : ℕ)
       (1700 * work + 4000 * numParts + 60) + 60 ≤
     tubrSmallCost d vCap k r totInc := by
   unfold tubrSmallCost
-  set eCost := tubrEnumStepCost (chipH k) k r * d
-  set pCostM := tubrSmallPackCost M k vCap d r (tubrEnumT (chipH k) r)
-  set pCostMax := tubrSmallPackCost (d * tubrEnumEdgeBound (chipH k) k) k vCap d r (tubrEnumT (chipH k) r)
+  wr_set eCost := tubrEnumStepCost (chipH k) k r * d
+  wr_set pCostM := tubrSmallPackCost M k vCap d r (tubrEnumT (chipH k) r)
+  wr_set pCostMax := tubrSmallPackCost (d * tubrEnumEdgeBound (chipH k) k) k vCap d r (tubrEnumT (chipH k) r)
   have hpack_mono : pCostM ≤ pCostMax := by
     dsimp only [pCostM, pCostMax, tubrSmallPackCost]
     have h1 : 150 * M ≤ 150 * (d * tubrEnumEdgeBound (chipH k) k) := Nat.mul_le_mul_left 150 hM
@@ -608,8 +608,8 @@ private lemma tubrSmall_cost_arith (d vCap k r M totInc work numParts : ℕ)
   have hsf : 1700 * work + 4000 * numParts ≤ 1700 * totInc + 5700 * d + 1700 := by
     have h1 : 1700 * work ≤ 1700 * (totInc + d + 1) := Nat.mul_le_mul_left 1700 hwork
     have h2 : 4000 * numParts ≤ 4000 * d := Nat.mul_le_mul_left 4000 hnp
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-! ## Main theorem: `tubrSmall_meets` (Korhonen, Lemma 13.7) -/
 
@@ -629,18 +629,18 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
   sep_enter I with hOk hiP hxP hvOutP hbdOutP hhdrP hcntLcP hqP houtP
     hkeysP hpvP hpoffP hpeP hmPosP hordP htmpP hcntP husedP hvlP haccP hoffP hedgesP hnpP
     hnoP hgbdP htcP hmoP hohP ho2P hom2P
-  have h1W : 1 < 2 ^ w := by have := hOk.hw3; omega
-  have h2W : 2 < 2 ^ w := by have := hOk.hw3; omega
+  have h1W : 1 < 2 ^ w := by have := hOk.hw3; wr_omega
+  have h2W : 2 < 2 ^ w := by have := hOk.hw3; wr_omega
   have h3W : 3 < 2 ^ w := hOk.hw3
-  have h6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hwh6; omega
+  have h6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hwh6; wr_omega
   have h6_lt_W : 6 < 2 ^ w := by
-    obtain ⟨hs, hh⟩ := chipS_pos_and_two_le hOk.hk; have := hOk.hwh6; omega
+    obtain ⟨hs, hh⟩ := chipS_pos_and_two_le hOk.hk; have := hOk.hwh6; wr_omega
   sep_step -- if k < 2
   · -- Branch `k < 2`
     have hPost := tubrSmallPost_trivial hOk (Or.inl hcond)
     have hAd0 := hOk.hAd
     have hcost0 : 30 ≤ tubrSmallCost I.d I.St0.hg.capV I.k I.r I.St0.hg.totalInc := by
-      unfold tubrSmallCost; omega
+      unfold tubrSmallCost; wr_omega
     sep_run
   · sep_step -- h6 := 6 * h
     subst hh6
@@ -650,12 +650,12 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
         have hPost := tubrSmallPost_trivial hOk (Or.inr (Or.inr hcond_2))
         have hAd0 := hOk.hAd
         have hcost0 : 40 ≤ tubrSmallCost I.d I.St0.hg.capV I.k I.r I.St0.hg.totalInc := by
-          unfold tubrSmallCost; omega
+          unfold tubrSmallCost; wr_omega
         sep_run
       · -- Main branch: `2 ≤ k`, `6 * chipH k < nV`, `3 ≤ d`!
-        have hk2 : 2 ≤ I.k := by omega
+        have hk2 : 2 ≤ I.k := by wr_omega
         have hVbig_nV : 6 * chipH I.k < I.nV := hcond_1
-        have hd3 : 3 ≤ I.d := by omega
+        have hd3 : 3 ≤ I.d := by wr_omega
         obtain ⟨hs_pos, h2s_le⟩ := chipS_pos_and_two_le hOk.hk
         obtain ⟨hVA0, _, _, hIsoTriv⟩ := trivSBDInv_validAdh hOk.hTriv
         have hhgV := hOk.hTriv.structV.hg_valid
@@ -674,7 +674,7 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
             rw [hrootPerm.mem_iff, List.mem_map] at hh
             obtain ⟨j, hj, rfl⟩ := hh
             rw [(hOk.hTriv.half_root j (List.mem_range.mp hj)).2.2.2]
-            have := List.mem_range.mp hj; have := hOk.hlen_ei; omega
+            have := List.mem_range.mp hj; have := hOk.hlen_ei; wr_omega
           · intro he
             have he' : e < I.edgeIds.length := by rw [hOk.hlen_ei]; exact he
             exact ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr he', rfl⟩),
@@ -773,10 +773,10 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
            hOk.hAd.hgEMarkP, hOk.hAd.hgESizeP,
            hOk.hiBuf, hOk.hxBuf, hOk.hvO_lc, hOk.hbO_lc, hOk.hcb, hOk.hmb, hOk.hqb,
            hOk.hout, hOk.hkeys, hOk.hpv, hOk.hpoff, hOk.hpe,
-           hOk.hwI, hOk.hwk, by dsimp only [enumIn]; have := hOk.hwh6; omega,
-           hOk.hwT, by dsimp only [enumIn]; have := hOk.hwrT; omega,
-           hOk.hwO, by dsimp only [enumIn]; have := hOk.hwvCap; omega,
-           by dsimp only [enumIn]; have := hOk.hwd; omega, hOk.hwM, hOk.hwP, hOk.hw3⟩
+           hOk.hwI, hOk.hwk, by dsimp only [enumIn]; have := hOk.hwh6; wr_omega,
+           hOk.hwT, by dsimp only [enumIn]; have := hOk.hwrT; wr_omega,
+           hOk.hwO, by dsimp only [enumIn]; have := hOk.hwvCap; wr_omega,
+           by dsimp only [enumIn]; have := hOk.hwd; wr_omega, hOk.hwM, hOk.hwP, hOk.hw3⟩
         sep_step from enumIn
         have hEnumP : SmallEnumPost enumIn M pPos iBuf' xBuf' vOut' bdOut' cb' mb' qb' out'
             keys' pVerts' pOff' pEdges' := by assumption
@@ -813,8 +813,8 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
           have hlen_sl : (prechipSlice pEdges' pOff' id).length = pOff'.getD (id + 1) 0 - pOff'.getD id 0 := by
             unfold prechipSlice
             have hle1 := hEnumP.hTbl.hpoff_mono id hid
-            have hle2 := le_trans (hEnumP.hTbl.hpoff_le (id + 1) (by omega)) hEnumP.hTbl.hpPos_le
-            rw [List.length_take, List.length_drop]; omega
+            have hle2 := le_trans (hEnumP.hTbl.hpoff_le (id + 1) (by wr_omega)) hEnumP.hTbl.hpPos_le
+            rw [List.length_take, List.length_drop]; wr_omega
           rw [← hlen_sl, ← List.toFinset_card_of_nodup hnd_id]
           exact hcard_le
         have hPackOk : packIn.Ok w :=
@@ -822,13 +822,13 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
            le_trans hEnum_M_le hOk.hord, le_trans hEnum_M_le hOk.htmp, hOk.hcnt, rfl,
            hOk.hvl, hOk.hacc, hOk.hoff, hOk.hedges,
            hOk.hAd.hgDescP, hOk.hAd.hgEIncHeadP, hOk.hAd.hgIncVP, hOk.hAd.hgEiNextP, hOk.hAd.hgVMarkP,
-           by dsimp only [packIn]; have := hOk.hwM; omega,
-           by dsimp only [packIn]; have := hOk.hwk; omega,
-           by dsimp only [packIn]; have := Nat.mul_le_mul_right I.k hEnum_M_le; have := hOk.hwMk; omega,
-           by dsimp only [packIn]; have := hOk.hwvCap; omega,
-           by dsimp only [packIn]; have := hOk.hwP; omega,
-           by dsimp only [packIn]; have := hOk.hwd; omega,
-           by dsimp only [packIn]; have := hOk.hwrT; omega, h2W⟩
+           by dsimp only [packIn]; have := hOk.hwM; wr_omega,
+           by dsimp only [packIn]; have := hOk.hwk; wr_omega,
+           by dsimp only [packIn]; have := Nat.mul_le_mul_right I.k hEnum_M_le; have := hOk.hwMk; wr_omega,
+           by dsimp only [packIn]; have := hOk.hwvCap; wr_omega,
+           by dsimp only [packIn]; have := hOk.hwP; wr_omega,
+           by dsimp only [packIn]; have := hOk.hwd; wr_omega,
+           by dsimp only [packIn]; have := hOk.hwrT; wr_omega, h2W⟩
         have hkeysP' : keysP + keys'.length < 2 ^ w := by rw [hEnumP.len_keys]; exact hkeysP
         have hpvP' : pVertsP + pVerts'.length < 2 ^ w := by rw [hEnumP.len_pv]; exact hpvP
         have hpoffP' : pOffP + pOff'.length < 2 ^ w := by rw [hEnumP.len_poff]; exact hpoffP
@@ -901,7 +901,7 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
           exact small_deg_ge_three hOk.hk htor0_norm htor0_tubr htor0_Vbig htor0_noLt
             htor0_edges hd3 hCSR hPack.edges_nd hPack.edges_lt hsmall_tor
         have ht0_lt : 0 < I.St0.capN := by
-          have := hOk.hTriv.nodeNext_eq; have := hOk.hTriv.structV.nodeNext_le; omega
+          have := hOk.hTriv.nodeNext_eq; have := hOk.hTriv.structV.nodeNext_le; wr_omega
         have ht0_act : I.St0.nActive.getD 0 0 = 1 := by rw [hOk.hTriv.nActive_eq 0 ht0_lt]; simp
         have ht0_int : I.St0.nIsLeaf.getD 0 0 = 0 := by rw [hOk.hTriv.nIsLeaf_eq 0 (Nat.zero_le _)]; simp
         have hsub_tor0 : ∀ e ∈ edges'.take pos, e ∈ I.St0.torsoEdgeSet 0 := fun e he => by
@@ -913,58 +913,58 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
         have hlen_op : (off'.take (numParts + 1)).length = numParts + 1 := by
           rw [List.length_take, Nat.min_eq_left hnp1_le_off']
         have hoffP' : offP + (off'.take (numParts + 1)).length < 2 ^ w := by
-          rw [hlen_op]; have : off'.length = I.off.length := hPackP.len_off; omega
+          rw [hlen_op]; have : off'.length = I.off.length := hPackP.len_off; wr_omega
         have hedgesP' : edgesP + (edges'.take pos).length < 2 ^ w := by
-          rw [hlen_ep]; have : edges'.length = I.edges.length := hPackP.len_edges; omega
+          rw [hlen_ep]; have : edges'.length = I.edges.length := hPackP.len_edges; wr_omega
         have hvOutP' : vOutP + vOut'.length < 2 ^ w := by rw [hEnum_lvO]; exact hvOutP
         have hbdOutP' : bdOutP + bdOut'.length < 2 ^ w := by rw [hEnum_lbdO]; exact hbdOutP
         have hdegW' : ∀ lv < I.St0.hg.capV,
             I.St0.hg.vDeg.getD lv 0 + (edges'.take pos).length + 2 * numParts + 3 < 2 ^ w := fun lv hlv => by
-          have := hOk.hdegW lv hlv; rw [hlen_ep]; omega
+          have := hOk.hdegW lv hlv; rw [hlen_ep]; wr_omega
         have hwork_le : edgeSetWork I.St0.hg.toHGraph (edges'.take pos) ≤ I.St0.hg.totalInc + I.d + 1 := by
           unfold edgeSetWork
           have hsp : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card + 1).sum =
               ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + (edges'.take pos).length := by
-            induction (edges'.take pos) with | nil => simp | cons _ _ ih => simp [ih]; omega
-          rw [hsp, hlen_ep]; omega
+            induction (edges'.take pos) with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+          rw [hsp, hlen_ep]; wr_omega
         have hSF_csr : ValidCSROff sfIn.off sfIn.edges sfIn.numParts := hCSR
         have hSF_nd : sfIn.edges.Nodup := hPack.edges_nd
-        have hSF_capN : I.St0.nodeNext + numParts ≤ I.St0.capN := by have := hOk.hcapN; omega
-        have hSF_capTE : I.St0.teNext + numParts ≤ I.St0.capTE := by have := hOk.hcapTE; omega
+        have hSF_capN : I.St0.nodeNext + numParts ≤ I.St0.capN := by have := hOk.hcapN; wr_omega
+        have hSF_capTE : I.St0.teNext + numParts ≤ I.St0.capTE := by have := hOk.hcapTE; wr_omega
         have hSF_capA : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.capA := by
-          have := hOk.hcapA; omega
+          have := hOk.hcapA; wr_omega
         have hSF_capV : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capV := by
-          have := hOk.hcapV; omega
+          have := hOk.hcapV; wr_omega
         have hSF_capE : I.St0.hg.edgeNext + (edges'.take pos).length + 2 * numParts ≤ I.St0.hg.capE := by
-          rw [hlen_ep]; have := hOk.hcapE; omega
+          rw [hlen_ep]; have := hOk.hcapE; wr_omega
         have hSF_capI : I.St0.hg.incNext + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.St0.hg.capI := by
-          have := hOk.hcapI; omega
-        have hSF_noL : numParts ≤ I.nodeOut.length := by have := hOk.hno; omega
+          have := hOk.hcapI; wr_omega
+        have hSF_noL : numParts ≤ I.nodeOut.length := by have := hOk.hno; wr_omega
         have hSF_vOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ vOut'.length := by
-          rw [hEnum_lvO]; have := hOk.hvO_sf; omega
+          rw [hEnum_lvO]; have := hOk.hvO_sf; wr_omega
         have hSF_bdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ bdOut'.length := by
-          rw [hEnum_lbdO]; have := hOk.hbO_sf; omega
+          rw [hEnum_lbdO]; have := hOk.hbO_sf; wr_omega
         have hSF_gbdOL : ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.gBdOut.length := by
-          have := hOk.hgbd; omega
+          have := hOk.hgbd; wr_omega
         have hSF_tcL : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum ≤ I.touched.length := by
-          have := hOk.htc; omega
-        have hSF_moL : (edges'.take pos).length ≤ I.mapOut.length := by rw [hlen_ep]; have := hOk.hmo; omega
-        have hSF_npW : numParts + 1 < 2 ^ w := by have := hOk.hwd; omega
-        have hSF_nW : I.St0.nodeNext + numParts < 2 ^ w := by have := hOk.hnW; omega
-        have hSF_teW : 2 * (I.St0.teNext + numParts) < 2 ^ w := by have := hOk.h2teW; omega
+          have := hOk.htc; wr_omega
+        have hSF_moL : (edges'.take pos).length ≤ I.mapOut.length := by rw [hlen_ep]; have := hOk.hmo; wr_omega
+        have hSF_npW : numParts + 1 < 2 ^ w := by have := hOk.hwd; wr_omega
+        have hSF_nW : I.St0.nodeNext + numParts < 2 ^ w := by have := hOk.hnW; wr_omega
+        have hSF_teW : 2 * (I.St0.teNext + numParts) < 2 ^ w := by have := hOk.h2teW; wr_omega
         have hSF_aW : I.St0.adhNext + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by
-          have := hOk.haW; omega
+          have := hOk.haW; wr_omega
         have hSF_vW : I.St0.vNext + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by
-          have := hOk.hvW; omega
+          have := hOk.hvW; wr_omega
         have hSF_2sW : 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by
-          have := hOk.h2sW; omega
-        have hSF_numW : I.St0.hg.numEdges + 2 * numParts + 4 < 2 ^ w := by have := hOk.hnumW; omega
+          have := hOk.h2sW; wr_omega
+        have hSF_numW : I.St0.hg.numEdges + 2 * numParts + 4 < 2 ^ w := by have := hOk.hnumW; wr_omega
         have hSF_totW : I.St0.hg.totalInc + 3 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum < 2 ^ w := by
-          have := hOk.htotW; omega
+          have := hOk.htotW; wr_omega
         have hSF_szW : I.St0.nSize.getD 0 0 + ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by
-          have := hOk.hszW; omega
+          have := hOk.hszW; wr_omega
         have hSF_dsW : (edges'.take pos).length + 2 * ((edges'.take pos).map fun e => (I.St0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by
-          rw [hlen_ep]; have := hOk.hdsW; omega
+          rw [hlen_ep]; have := hOk.hdsW; wr_omega
         have hAd0 := hOk.hAd
         sep_step from sfIn
         have hSF_post : SplitFamilyPost sfIn S' nodeOut' := by assumption
@@ -1009,13 +1009,13 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
           rw [hCSR.2.2.1, List.take_length] at h1; exact le_trans h1 hsumE_le
         have hPost : TubrSmallPost I S' :=
           ⟨hVA', hseps, htorsos, hSF_post.caps_eq,
-           by have h := hSF_post.nodeNext_eq; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.teNext_eq; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.adhNext_le; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.vNext_le; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.eNext_eq; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.iNext_le; dsimp only [sfIn] at h; omega,
-           by have h := hSF_post.totInc_le; dsimp only [sfIn] at h; omega⟩
+           by have h := hSF_post.nodeNext_eq; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.teNext_eq; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.adhNext_le; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.vNext_le; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.eNext_eq; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.iNext_le; dsimp only [sfIn] at h; wr_omega,
+           by have h := hSF_post.totInc_le; dsimp only [sfIn] at h; wr_omega⟩
         have hcost_total := tubrSmall_cost_arith I.d I.St0.hg.capV I.k I.r M I.St0.hg.totalInc
           (edgeSetWork I.St0.hg.toHGraph (edges'.take pos)) numParts hEnum_M_le hnp_le_d hwork_le
         have hlen_iB := hEnumP.len_iBuf; have hlen_xB := hEnumP.len_xBuf
@@ -1034,7 +1034,7 @@ theorem tubrSmall_meets {w : ℕ} {p : Program} {f smallEnumP smallPackP splitFa
       have hPost := tubrSmallPost_trivial hOk (Or.inr (Or.inl hcond_1))
       have hAd0 := hOk.hAd
       have hcost0 : 35 ≤ tubrSmallCost I.d I.St0.hg.capV I.k I.r I.St0.hg.totalInc := by
-        unfold tubrSmallCost; omega
+        unfold tubrSmallCost; wr_omega
       sep_run
 
 end MinorDecomp

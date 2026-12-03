@@ -53,13 +53,13 @@ theorem flatForest_extension_witness {G : Graph} (F : FinSubgraph G.adj)
     by_cases hlen : p.length = 1
     · left
       have hpair : FlatAvailablePair labels columns a b := by
-        refine ⟨by rw [hlabelA]; omega, by rw [hlabelB]; omega, ?_, ?_, ?_⟩
+        refine ⟨by rw [hlabelA]; wr_omega, by rw [hlabelB]; wr_omega, ?_, ?_, ?_⟩
         · simpa only [hlabelA, Nat.add_sub_cancel] using hzeroA
         · simpa only [hlabelB, Nat.add_sub_cancel] using hzeroB
         · simpa only [hlabelA, hlabelB, Nat.add_sub_cancel, SeqIndep] using hind
       exact flatTerminalEdge_of_walk p hlen hpair
     · right
-      have hlen2 : 2 ≤ p.length := by omega
+      have hlen2 : 2 ≤ p.length := by wr_omega
       have haB : a ∈ B := (hbarrier a (hbound a p.start_mem_support)).mpr (Or.inr (hsource a ha).2)
       have hbB : b ∈ B := (hbarrier b (hbound b p.end_mem_support)).mpr (Or.inr (hsource b hb).2)
       have hinnerB : ∀ k, 0 < k → k < p.length → p.getVert k ∉ B := by
@@ -68,11 +68,11 @@ theorem flatForest_extension_witness {G : Graph} (F : FinSubgraph G.adj)
         have hkA : p.getVert k ≠ a := by
           intro heq
           have := (hp.getVert_eq_start_iff (Nat.le_of_lt hkLen)).mp heq
-          omega
+          wr_omega
         have hkB' : p.getVert k ≠ b := by
           intro heq
           have := (hp.getVert_eq_end_iff (Nat.le_of_lt hkLen)).mp heq
-          omega
+          wr_omega
         rcases (hbarrier _ (hbound _ hvP)).mp hkB with hvF | hvA
         · exact hdisj _ hvP hvF
         · exact hinner _ hvP hkA hkB' hvA

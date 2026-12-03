@@ -124,7 +124,7 @@ public theorem bandStripRectCutA_meets {w : ℕ} {p : Program} {fn cut : ℕ}
     Meets w p fn ((bandStripRectCutASpec w).withCost fun x _ => bandStripRectCutACost x) := by
   sep_enter x with g h hb
   dsimp only [bandStripRectCutACost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have cf := cutFacts_of h
   have hU0 := unit_eq (x := x)
   have hsl := Sst_sites_length (x := x)
@@ -192,37 +192,37 @@ public theorem bandStripRectCutA_meets {w : ℕ} {p : Program} {fn cut : ℕ}
     simp only [Nat.reduceAdd, one_mul, mul_assoc]
   sep_apply hsplit
   -- The inputs of the cut.
-  set Frim := (x.MtrG g.hOut).F + 4 * x.Sst.sites.length with hFrim
-  set lenΓ := (x.iR - x.i1) + (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length + (x.j1 - x.jR) +
+  wr_set Frim := (x.MtrG g.hOut).F + 4 * x.Sst.sites.length with hFrim
+  wr_set lenΓ := (x.iR - x.i1) + (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length + (x.j1 - x.jR) +
     (lcFlagsFin (x.MtrG g.hOut) (trLG g).1).length with hlenΓ
   sep_apply (bandRect_free_take (b + 52 * S) (9 * S)
-    (4 * x.Sst.sites.length + 8 * (x.MtrG g.hOut).F) (by omega))
-  sep_apply (bandRect_free_take (b + 61 * S) S x.Sst.sites.length (by omega))
-  sep_apply (bandRect_free_take (b + 62 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 63 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 64 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 65 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 66 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 67 * S) (2 * S) (Frim + Frim) (by omega))
+    (4 * x.Sst.sites.length + 8 * (x.MtrG g.hOut).F) (by wr_omega))
+  sep_apply (bandRect_free_take (b + 61 * S) S x.Sst.sites.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 62 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 63 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 64 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 65 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 66 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 67 * S) (2 * S) (Frim + Frim) (by wr_omega))
   sep_apply (l107_free_to_tank (b + 67 * S) (Frim + Frim))
-  sep_apply (bandRect_free_take (b + 69 * S) S lenΓ (by omega))
-  sep_apply (bandRect_free_take (b + 70 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 71 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 72 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 73 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 74 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 75 * S) S Frim (by omega))
-  sep_apply (bandRect_free_take (b + 76 * S) S x.Sst.graph.n (by omega))
+  sep_apply (bandRect_free_take (b + 69 * S) S lenΓ (by wr_omega))
+  sep_apply (bandRect_free_take (b + 70 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 71 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 72 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 73 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 74 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 75 * S) S Frim (by wr_omega))
+  sep_apply (bandRect_free_take (b + 76 * S) S x.Sst.graph.n (by wr_omega))
   sep_apply (show Assn.free (b + 76 * S) x.Sst.graph.n =
     Assn.list (b + 76 * S) (List.replicate x.Sst.graph.n 0) from rfl)
-  sep_apply (bandRect_free_take (b + 77 * S) S Frim (by omega))
+  sep_apply (bandRect_free_take (b + 77 * S) S Frim (by wr_omega))
   -- The boundary slot, with the traced flags as flags of the traced map.
   sep_apply (show Assn.list (b + 50 * S + (x.iR - x.i1)) (trRG g).1 =
     Assn.list (b + 50 * S + (x.iR - x.i1)) ((lcFlagsFin (x.MtrG g.hOut) (trRG g).1).map Fin.val)
     by rw [bandRect_lcFlagsFin_val hRF])
   sep_apply (bandRect_free_congr (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length)
     (b + 50 * S + (x.iR - x.i1) + (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length)
-    (x.j1 - x.jR) (x.j1 - x.jR) (by omega) rfl)
+    (x.j1 - x.jR) (x.j1 - x.jR) (by wr_omega) rfl)
   sep_apply (show Assn.list (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length + (x.j1 - x.jR))
       (trLG g).1 =
     Assn.list (b + 50 * S + (x.iR - x.i1) + (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length +
@@ -231,65 +231,65 @@ public theorem bandStripRectCutA_meets {w : ℕ} {p : Program} {fn cut : ℕ}
   have hsites := cf.hsites4
   have hnd : x.Sst.sites.Nodup := cf.hSst.2.1
   have hsv : ∀ v ∈ x.Sst.sites, v + 2 ≤ x.Sst.graph.n + 2 := fun v hv => by
-    have := cf.hSst.2.2 v hv; omega
+    have := cf.hSst.2.2 v hv; wr_omega
   have hlab1 : ∀ z : Fin (x.MtrG g.hOut).F,
       ((x.MtrG g.hOut).lab z).getD 0 < (List.replicate x.Sst.graph.n 0).length := by
     intro z
     rw [List.length_replicate]
     cases hz : (x.MtrG g.hOut).lab z with
     | none =>
-      obtain ⟨v, hv⟩ := List.exists_mem_of_length_pos (show 0 < x.Sst.sites.length by omega)
+      obtain ⟨v, hv⟩ := List.exists_mem_of_length_pos (show 0 < x.Sst.sites.length by wr_omega)
       have := cf.hSst.2.2 v hv
       simp only [Option.getD_none]
-      omega
+      wr_omega
     | some u => exact hlabT z u hz
   have hRw := R_words (x := x)
-  have hRF2 : x.sp.R_st.map.F + 2 < 2 ^ w := by omega
+  have hRF2 : x.sp.R_st.map.F + 2 < 2 ^ w := by wr_omega
   have hlab0 : ∀ z : Fin (x.MtrG g.hOut).F, (x.MtrG g.hOut).lab z = none →
       (List.replicate x.Sst.graph.n 0).getD 0 0 = 0 := fun _ _ => by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_replicate]
     split <;> rfl
   -- The bounds of the cut, in the form that its spec asks for.
-  have hXj : x.sp.XQ.length + x.jR < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have hnR1 : (trRG g).2.length - 1 = (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length := by omega
-  have hnL1 : (trLG g).2.length - 1 = (lcFlagsFin (x.MtrG g.hOut) (trLG g).1).length := by omega
-  have hcap : Frim ≤ S := by omega
-  have hcap4 : S + 4 < 2 ^ w := by omega
-  have hb52 : b + 52 * S + (4 * x.Sst.sites.length + 8 * (x.MtrG g.hOut).F) < 2 ^ w := by omega
-  have hb61 : b + 61 * S + x.Sst.sites.length < 2 ^ w := by omega
-  have hb50 : b + 50 * S + lenΓ < 2 ^ w := by omega
-  have hb62 : b + 62 * S + Frim < 2 ^ w := by omega
-  have hb63 : b + 63 * S + Frim < 2 ^ w := by omega
-  have hb64 : b + 64 * S + Frim < 2 ^ w := by omega
-  have hb65 : b + 65 * S + Frim < 2 ^ w := by omega
-  have hb66 : b + 66 * S + Frim < 2 ^ w := by omega
-  have hb67 : b + 67 * S + Frim + Frim < 2 ^ w := by omega
-  have hb69 : b + 69 * S + lenΓ < 2 ^ w := by omega
-  have hb70 : b + 70 * S + Frim < 2 ^ w := by omega
-  have hb71 : b + 71 * S + Frim < 2 ^ w := by omega
-  have hb72 : b + 72 * S + Frim < 2 ^ w := by omega
-  have hb73 : b + 73 * S + Frim < 2 ^ w := by omega
-  have hb74 : b + 74 * S + Frim < 2 ^ w := by omega
-  have hb75 : b + 75 * S + Frim < 2 ^ w := by omega
+  have hXj : x.sp.XQ.length + x.jR < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hnR1 : (trRG g).2.length - 1 = (lcFlagsFin (x.MtrG g.hOut) (trRG g).1).length := by wr_omega
+  have hnL1 : (trLG g).2.length - 1 = (lcFlagsFin (x.MtrG g.hOut) (trLG g).1).length := by wr_omega
+  have hcap : Frim ≤ S := by wr_omega
+  have hcap4 : S + 4 < 2 ^ w := by wr_omega
+  have hb52 : b + 52 * S + (4 * x.Sst.sites.length + 8 * (x.MtrG g.hOut).F) < 2 ^ w := by wr_omega
+  have hb61 : b + 61 * S + x.Sst.sites.length < 2 ^ w := by wr_omega
+  have hb50 : b + 50 * S + lenΓ < 2 ^ w := by wr_omega
+  have hb62 : b + 62 * S + Frim < 2 ^ w := by wr_omega
+  have hb63 : b + 63 * S + Frim < 2 ^ w := by wr_omega
+  have hb64 : b + 64 * S + Frim < 2 ^ w := by wr_omega
+  have hb65 : b + 65 * S + Frim < 2 ^ w := by wr_omega
+  have hb66 : b + 66 * S + Frim < 2 ^ w := by wr_omega
+  have hb67 : b + 67 * S + Frim + Frim < 2 ^ w := by wr_omega
+  have hb69 : b + 69 * S + lenΓ < 2 ^ w := by wr_omega
+  have hb70 : b + 70 * S + Frim < 2 ^ w := by wr_omega
+  have hb71 : b + 71 * S + Frim < 2 ^ w := by wr_omega
+  have hb72 : b + 72 * S + Frim < 2 ^ w := by wr_omega
+  have hb73 : b + 73 * S + Frim < 2 ^ w := by wr_omega
+  have hb74 : b + 74 * S + Frim < 2 ^ w := by wr_omega
+  have hb75 : b + 75 * S + Frim < 2 ^ w := by wr_omega
   have hb76 : b + 76 * S + (List.replicate x.Sst.graph.n 0).length < 2 ^ w := by
-    rw [List.length_replicate]; omega
-  have hb77 : b + 77 * S + Frim < 2 ^ w := by omega
+    rw [List.length_replicate]; wr_omega
+  have hb77 : b + 77 * S + Frim < 2 ^ w := by wr_omega
   sep_step from (⟨x.MtrG g.hOut, S, ⟨x.sp.R_st.map.F + 2, g.hftr⟩, x.Sst.sites,
     x.Sst.graph.n + 2, x.sp.XQ.length, x.i1, x.iR, x.jR, x.j1,
     lcFlagsFin (x.MtrG g.hOut) (trRG g).1, lcFlagsFin (x.MtrG g.hOut) (trLG g).1, 0,
     List.replicate x.Sst.graph.n 0⟩ : BandRectCutInput)
   -- The corners are `csTrH`, so the boundary cycle map is `MrimH` and the side is `sideG`.
   have hR := cut_rim_eq g h_2
-  have hp : (x.MtrG g.hOut).F + 2 < ((x.MtrG g.hOut).rimFold csL).F := by omega
-  have hle : (x.MtrG g.hOut).F ≤ ((x.MtrG g.hOut).rimFold csL).F := by omega
+  have hp : (x.MtrG g.hOut).F + 2 < ((x.MtrG g.hOut).rimFold csL).F := by wr_omega
+  have hle : (x.MtrG g.hOut).F ≤ ((x.MtrG g.hOut).rimFold csL).F := by wr_omega
   have hside : side = sideG g := cut_side h g hR hp hle h_5 h_6 h_7 hF
   subst hside
   rw [bandRect_peelMap_F, cut_kept_length g hR] at hFr
   subst hFr
   have hMS : (x.MrimH g.hOut g.hftr).F ≤ S := by
     have := cut_F_eq g hR
-    omega
+    wr_omega
   have hcost := cut_cost_le h g S
   have hpm := cut_toMap h g hR hp hle (fun u => (List.replicate x.Sst.graph.n 0).getD u 0)
   -- The tables of the cut, as tables of `MrimH`, `CG` and `MrectG`.

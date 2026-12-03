@@ -50,14 +50,14 @@ structure VertCompaction (H : HGraph ℕ ℕ) (nV : ℕ) (localToArena vMark : L
 lemma VertCompaction.a2l_lt {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : List ℕ}
     (hc : VertCompaction H nV l2a vm) {av : ℕ} (hav : av ∈ H.verts) :
     vm.getD av 0 - 1 < nV := by
-  have := hc.vMark_mem av hav; omega
+  have := hc.vMark_mem av hav; wr_omega
 
 lemma VertCompaction.a2l_l2a {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : List ℕ}
     (hc : VertCompaction H nV l2a vm) {lv : ℕ} (hlv : lv < nV) :
     vm.getD (l2a.getD lv 0) 0 - 1 = lv := by
   have hmem := hc.l2a_mem lv hlv
   have hm := hc.vMark_mem _ hmem
-  exact hc.l2a_inj _ (by omega) lv hlv hm.2.2
+  exact hc.l2a_inj _ (by wr_omega) lv hlv hm.2.2
 
 lemma VertCompaction.card_verts {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : List ℕ}
     (hc : VertCompaction H nV l2a vm) : H.verts.card = nV := by
@@ -67,7 +67,7 @@ lemma VertCompaction.card_verts {H : HGraph ℕ ℕ} {nV : ℕ} {l2a vm : List �
     constructor
     · intro hav
       have hm := hc.vMark_mem av hav
-      exact ⟨vm.getD av 0 - 1, by omega, hm.2.2⟩
+      exact ⟨vm.getD av 0 - 1, by wr_omega, hm.2.2⟩
     · rintro ⟨lv, hlv, rfl⟩; exact hc.l2a_mem lv hlv
   rw [heq, card_image_of_injOn (fun a ha b hb hab => hc.l2a_inj a (mem_range.mp ha) b (mem_range.mp hb) hab),
     card_range]
@@ -169,7 +169,7 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
         ¬ (2 ≤ St.activeTree.degree x ∧ 2 ≤ St.activeTree.degree y)) ∧
     HGraphIso (St.torsoHGraph 0) G id (fun j => edgeIds.getD j 0) := by
   classical
-  set d := edgeIds.length
+  wr_set d := edgeIds.length
   have hcapN : d + 1 ≤ St.capN := hI.nodeNext_eq ▸ hI.structV.nodeNext_le
   have hcapTE : d + 1 ≤ St.capTE := hI.teNext_eq ▸ hI.structV.teNext_le
   have hact_iff : ∀ x : ℕ, (x < St.capN ∧ St.nActive.getD x 0 = 1) ↔ x ≤ d := by
@@ -179,18 +179,18 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       rw [hI.nActive_eq x hx] at ha
       by_cases hle : x ≤ d
       · exact hle
-      · rw [ite_eq_right hle] at ha; omega
+      · rw [ite_eq_right hle] at ha; wr_omega
     · intro hle
-      have hx : x < St.capN := by omega
+      have hx : x < St.capN := by wr_omega
       exact ⟨hx, by rw [hI.nActive_eq x hx, ite_eq_left hle]⟩
   have hte_iff : ∀ te : ℕ, St.isActiveTE te ↔ 1 ≤ te ∧ te ≤ d := by
     intro te
     unfold SBDState.isActiveTE
     rw [hI.teNext_eq]
     constructor
-    · rintro ⟨h1, h2, _⟩; exact ⟨h1, by omega⟩
+    · rintro ⟨h1, h2, _⟩; exact ⟨h1, by wr_omega⟩
     · rintro ⟨h1, h2⟩
-      exact ⟨h1, by omega, by rw [hI.teActive_eq te (by rw [hI.teNext_eq]; omega), ite_eq_left h1]⟩
+      exact ⟨h1, by wr_omega, by rw [hI.teActive_eq te (by rw [hI.teNext_eq]; wr_omega), ite_eq_left h1]⟩
   -- Adjacency in `St.activeTree`: star centered at `0` with leaves `1 .. d`!
   have hadj_iff : ∀ x y : St.ActiveNode,
       St.activeTree.Adj x y ↔ (x.1 = 0 ∧ 1 ≤ y.1) ∨ (1 ≤ x.1 ∧ y.1 = 0) := by
@@ -202,48 +202,48 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
     constructor
     · rintro ⟨hne, te, hte, hor⟩
       obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-      have hj : te - 1 < d := by omega
-      have hte_eq : te - 1 + 1 = te := by omega
+      have hj : te - 1 < d := by wr_omega
+      have hte_eq : te - 1 + 1 = te := by wr_omega
       have hr := hI.half_root (te - 1) hj
       have hl := hI.half_leaf (te - 1) hj
       rw [hte_eq] at hr hl
       rcases hor with ⟨h0, h1'⟩ | ⟨h0, h1'⟩
-      · left; exact ⟨h0.symm.trans hr.1, by rw [← h1', hl.1]; omega⟩
-      · right; exact ⟨by rw [← h1', hl.1]; omega, h0.symm.trans hr.1⟩
+      · left; exact ⟨h0.symm.trans hr.1, by rw [← h1', hl.1]; wr_omega⟩
+      · right; exact ⟨by rw [← h1', hl.1]; wr_omega, h0.symm.trans hr.1⟩
     · rintro (⟨hx0, hy1⟩ | ⟨hx1, hy0⟩)
-      · refine ⟨fun h => by have := congrArg Subtype.val h; omega, y.1, (hte_iff y.1).mpr ⟨hy1, hy_le⟩,
+      · refine ⟨fun h => by have := congrArg Subtype.val h; wr_omega, y.1, (hte_iff y.1).mpr ⟨hy1, hy_le⟩,
           Or.inl ?_⟩
-        have hj : y.1 - 1 < d := by omega
-        have hyeq : y.1 - 1 + 1 = y.1 := by omega
+        have hj : y.1 - 1 < d := by wr_omega
+        have hyeq : y.1 - 1 + 1 = y.1 := by wr_omega
         have hr := hI.half_root (y.1 - 1) hj
         have hl := hI.half_leaf (y.1 - 1) hj
         rw [hyeq] at hr hl
         exact ⟨hr.1.trans hx0.symm, hl.1⟩
-      · refine ⟨fun h => by have := congrArg Subtype.val h; omega, x.1, (hte_iff x.1).mpr ⟨hx1, hx_le⟩,
+      · refine ⟨fun h => by have := congrArg Subtype.val h; wr_omega, x.1, (hte_iff x.1).mpr ⟨hx1, hx_le⟩,
           Or.inr ?_⟩
-        have hj : x.1 - 1 < d := by omega
-        have hxeq : x.1 - 1 + 1 = x.1 := by omega
+        have hj : x.1 - 1 < d := by wr_omega
+        have hxeq : x.1 - 1 + 1 = x.1 := by wr_omega
         have hr := hI.half_root (x.1 - 1) hj
         have hl := hI.half_leaf (x.1 - 1) hj
         rw [hxeq] at hr hl
         exact ⟨hr.1.trans hy0.symm, hl.1⟩
-  let rootN : St.ActiveNode := ⟨0, by omega, (hact_iff 0).mpr (Nat.zero_le d) |>.2⟩
+  let rootN : St.ActiveNode := ⟨0, by wr_omega, (hact_iff 0).mpr (Nat.zero_le d) |>.2⟩
   -- Degree of `rootN` is `d`, and degree of every leaf `x ≠ rootN` is `1`.
   have hdeg_root : St.activeTree.degree rootN = d := by
     rw [← SimpleGraph.card_neighborFinset_eq_degree]
     have hbij : St.activeTree.neighborFinset rootN =
         (Finset.range d).image (fun j =>
-          if hj : j < d then (⟨j + 1, by omega, ((hact_iff (j + 1)).mpr (by omega)).2⟩ : St.ActiveNode)
+          if hj : j < d then (⟨j + 1, by wr_omega, ((hact_iff (j + 1)).mpr (by wr_omega)).2⟩ : St.ActiveNode)
           else rootN) := by
       ext y
       simp only [SimpleGraph.mem_neighborFinset, hadj_iff, mem_image, mem_range]
       constructor
       · rintro (⟨_, hy1⟩ | ⟨h0, _⟩)
         · have hyle : y.1 ≤ d := (hact_iff y.1).mp y.2
-          refine ⟨y.1 - 1, by omega, ?_⟩
-          rw [dite_eq_left (by omega : y.1 - 1 < d)]
-          apply Subtype.ext; dsimp; omega
-        · change 1 ≤ 0 at h0; omega
+          refine ⟨y.1 - 1, by wr_omega, ?_⟩
+          rw [dite_eq_left (by wr_omega : y.1 - 1 < d)]
+          apply Subtype.ext; dsimp; wr_omega
+        · change 1 ≤ 0 at h0; wr_omega
       · rintro ⟨j, hj, rfl⟩
         rw [dite_eq_left hj]; left; exact ⟨rfl, Nat.succ_pos j⟩
     rw [hbij, card_image_of_injOn, card_range]
@@ -251,7 +251,7 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
     dsimp only at hab
     rw [Finset.mem_coe, mem_range] at ha hb
     rw [dite_eq_left ha, dite_eq_left hb] at hab
-    have := congrArg Subtype.val hab; dsimp at this; omega
+    have := congrArg Subtype.val hab; dsimp at this; wr_omega
   have hdeg_leaf : ∀ x : St.ActiveNode, x.1 ≠ 0 → St.activeTree.degree x = 1 := by
     intro x hx0
     rw [← SimpleGraph.card_neighborFinset_eq_degree]
@@ -262,14 +262,14 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       · rintro (⟨h1, _⟩ | ⟨_, h2⟩)
         · exact (hx0 h1).elim
         · exact Subtype.ext h2
-      · rintro rfl; right; exact ⟨by omega, rfl⟩
+      · rintro rfl; right; exact ⟨by wr_omega, rfl⟩
     rw [hsing, card_singleton]
   have hdeg2_iff : ∀ x : St.ActiveNode, 2 ≤ St.activeTree.degree x ↔ x.1 = 0 := by
     intro x
     by_cases hx0 : x.1 = 0
     · have : x = rootN := Subtype.ext hx0
-      rw [this, hdeg_root]; exact ⟨fun _ => rfl, fun _ => by have := hI.d_ge3; omega⟩
-    · rw [hdeg_leaf x hx0]; exact ⟨fun h => by omega, fun h => (hx0 h).elim⟩
+      rw [this, hdeg_root]; exact ⟨fun _ => rfl, fun _ => by have := hI.d_ge3; wr_omega⟩
+    · rw [hdeg_leaf x hx0]; exact ⟨fun h => by wr_omega, fun h => (hx0 h).elim⟩
   -- Star graph is a tree!
   have hisTree : St.activeTree.IsTree := by
     refine ⟨?_, ?_⟩
@@ -279,11 +279,11 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       have hxr : St.activeTree.Reachable x rootN := by
         by_cases hx0 : x.1 = 0
         · rw [show x = rootN from Subtype.ext hx0]
-        · exact SimpleGraph.Adj.reachable ((hadj_iff x rootN).mpr (Or.inr ⟨by omega, rfl⟩))
+        · exact SimpleGraph.Adj.reachable ((hadj_iff x rootN).mpr (Or.inr ⟨by wr_omega, rfl⟩))
       have hyr : St.activeTree.Reachable y rootN := by
         by_cases hy0 : y.1 = 0
         · rw [show y = rootN from Subtype.ext hy0]
-        · exact SimpleGraph.Adj.reachable ((hadj_iff y rootN).mpr (Or.inr ⟨by omega, rfl⟩))
+        · exact SimpleGraph.Adj.reachable ((hadj_iff y rootN).mpr (Or.inr ⟨by wr_omega, rfl⟩))
       exact hxr.trans hyr.symm
     · -- Acyclic: no cycle in a star (every leaf has degree 1, every walk of length ≥ 3 repeats `rootN`).
       intro v p hp
@@ -340,7 +340,7 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
     have hdll : ValidDLL (St.nEdgeHead.getD (j + 1) 0) St.hPrev St.hNext (2 * St.capTE) [2 * (j + 1) + 1] := by
       refine ⟨⟨List.nodup_singleton _, fun x hx => ?_, hl.2.2.2.1, fun i hi => by simp at hi,
         fun _ => hl.2.2.2.2.2⟩, fun _ => hl.2.2.2.2.1, fun i hi => by simp at hi⟩
-      rw [List.mem_singleton.mp hx]; omega
+      rw [List.mem_singleton.mp hx]; wr_omega
     exact (slotWalk_eq_of_validSLL hdll.toValidSLL (le_refl _)).symm
   have hroot_len : rootSlots.length = d := by
     rw [hrootPerm.length_eq, List.length_map, List.length_range]
@@ -358,24 +358,24 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
   -- Build `hV : St.Valid G`!
   have hV : St.Valid G := by
     refine ⟨hI.structV,
-      by rw [hI.root_eq, hI.nodeNext_eq]; omega,
+      by rw [hI.root_eq, hI.nodeNext_eq]; wr_omega,
       by rw [hI.root_eq]; exact ((hact_iff 0).mpr (Nat.zero_le d)).2,
-      fun x hx ha => by rw [hI.nodeNext_eq]; have := (hact_iff x).mp ⟨hx, ha⟩; omega,
+      fun x hx ha => by rw [hI.nodeNext_eq]; have := (hact_iff x).mp ⟨hx, ha⟩; wr_omega,
       fun x hx => by rw [hI.nActive_eq x hx]; split_ifs <;> simp,
       ?_, ?_, hisTree, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · -- `te_valid`
       intro te hte
       obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-      have hj : te - 1 < d := by omega
-      have hteq : te - 1 + 1 = te := by omega
+      have hj : te - 1 < d := by wr_omega
+      have hteq : te - 1 + 1 = te := by wr_omega
       have hr := hI.half_root (te - 1) hj
       have hl := hI.half_leaf (te - 1) hj
       rw [hteq] at hr hl
-      refine ⟨by rw [hr.1, hI.nodeNext_eq]; omega,
+      refine ⟨by rw [hr.1, hI.nodeNext_eq]; wr_omega,
         by rw [hr.1]; exact ((hact_iff 0).mpr (Nat.zero_le d)).2,
-        by rw [hl.1, hI.nodeNext_eq]; omega,
+        by rw [hl.1, hI.nodeNext_eq]; wr_omega,
         by rw [hl.1]; exact ((hact_iff te).mpr h2).2,
-        by rw [hr.1, hl.1]; omega,
+        by rw [hr.1, hl.1]; wr_omega,
         hr.2.1, hl.2.1, hr.2.2.1, hl.2.2.1⟩
     · -- `node_dll`
       intro x hx ha
@@ -390,17 +390,17 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
             have hj' := List.mem_range.mp hj
             have hr := hI.half_root j hj'
             refine ⟨⟨?_, Or.inl (by rw [hr.2.2.1])⟩, hr.1⟩
-            rw [hr.2.2.1]; exact (hte_iff (j + 1)).mpr ⟨by omega, by omega⟩
+            rw [hr.2.2.1]; exact (hte_iff (j + 1)).mpr ⟨by wr_omega, by wr_omega⟩
           · rintro ⟨⟨hte, hor⟩, hnode⟩
-            set te := St.hEdge.getD h 0
+            wr_set te := St.hEdge.getD h 0
             obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-            have hj : te - 1 < d := by omega
-            have hteq : te - 1 + 1 = te := by omega
+            have hj : te - 1 < d := by wr_omega
+            have hteq : te - 1 + 1 = te := by wr_omega
             have hl := hI.half_leaf (te - 1) hj
             rw [hteq] at hl
             rcases hor with heq | heq
             · exact ⟨te - 1, List.mem_range.mpr hj, by rw [hteq, heq]⟩
-            · rw [heq, hl.1] at hnode; omega
+            · rw [heq, hl.1] at hnode; wr_omega
         · rw [hrootPerm.mem_iff, List.mem_map] at h1 h2
           obtain ⟨j₁, hj1, rfl⟩ := h1; obtain ⟨j₂, hj2, rfl⟩ := h2
           have h1' := hI.half_root j₁ (List.mem_range.mp hj1)
@@ -409,8 +409,8 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
           have hl2 := hI.half_leaf j₂ (List.mem_range.mp hj2)
           rw [h1'.2.1, h2'.2.1, hl1.1, hl2.1] at heq
           rw [heq]
-      · have hj : x - 1 < d := by omega
-        have hxeq : x - 1 + 1 = x := by omega
+      · have hj : x - 1 < d := by wr_omega
+        have hxeq : x - 1 + 1 = x := by wr_omega
         have hl := hI.half_leaf (x - 1) hj
         have hhe := hleaf_he (x - 1) hj
         have hd1 := hI.nDeg_leaf (x - 1) hj
@@ -421,22 +421,22 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
             fun _ => hl.2.2.2.2.1, fun _ hi => by simp at hi⟩,
           rfl, fun h => ?_, fun h₁ h1 h₂ h2 _ => by
             rw [List.mem_singleton.mp h1, List.mem_singleton.mp h2]⟩
-        · rw [List.mem_singleton.mp hz, hI.teNext_eq]; omega
+        · rw [List.mem_singleton.mp hz, hI.teNext_eq]; wr_omega
         · rw [List.mem_singleton]
           constructor
           · rintro rfl
             refine ⟨⟨?_, Or.inr (by rw [hl.2.2.1])⟩, hl.1⟩
-            rw [hl.2.2.1]; exact (hte_iff x).mpr ⟨by omega, hxle⟩
+            rw [hl.2.2.1]; exact (hte_iff x).mpr ⟨by wr_omega, hxle⟩
           · rintro ⟨⟨hte, hor⟩, hnode⟩
-            set te := St.hEdge.getD h 0
+            wr_set te := St.hEdge.getD h 0
             obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-            have hj' : te - 1 < d := by omega
-            have hteq : te - 1 + 1 = te := by omega
+            have hj' : te - 1 < d := by wr_omega
+            have hteq : te - 1 + 1 = te := by wr_omega
             have hr' := hI.half_root (te - 1) hj'
             have hl' := hI.half_leaf (te - 1) hj'
             rw [hteq] at hr' hl'
             rcases hor with heq | heq
-            · rw [heq, hr'.1] at hnode; omega
+            · rw [heq, hr'.1] at hnode; wr_omega
             · rw [heq, hl'.1] at hnode; rw [heq, hnode]
     · -- `leaf_flag`
       intro x
@@ -446,7 +446,7 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       · rw [ite_eq_left hx0]
         have hd : St.activeTree.degree x = d := by rw [show x = rootN from Subtype.ext hx0, hdeg_root]
         have := hI.d_ge3
-        exact ⟨by omega, Or.inl rfl⟩
+        exact ⟨by wr_omega, Or.inl rfl⟩
       · rw [ite_eq_right hx0, hdeg_leaf x hx0]
         exact ⟨by simp, Or.inr rfl⟩
     · -- `supercubic`
@@ -458,10 +458,10 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       intro x hx
       have hx0 : x.1 ≠ 0 := fun h => by
         have : St.activeTree.degree x = d := by rw [show x = rootN from Subtype.ext h, hdeg_root]
-        have := hI.d_ge3; omega
+        have := hI.d_ge3; wr_omega
       have hxle := (hact_iff x.1).mp x.2
-      have hj : x.1 - 1 < d := by omega
-      have hxeq : x.1 - 1 + 1 = x.1 := by omega
+      have hj : x.1 - 1 < d := by wr_omega
+      have hxeq : x.1 - 1 + 1 = x.1 := by wr_omega
       have hle := hI.nLeafEdge_eq (x.1 - 1) hj
       rw [hxeq] at hle; rw [hle, ← hI.edgeIds_eq, List.mem_toFinset, List.getD_eq_getElem _ _ hj]
       exact List.getElem_mem hj
@@ -469,24 +469,24 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       intro x y hx hy heq
       have hx0 : x.1 ≠ 0 := fun h => by
         have : St.activeTree.degree x = d := by rw [show x = rootN from Subtype.ext h, hdeg_root]
-        have := hI.d_ge3; omega
+        have := hI.d_ge3; wr_omega
       have hy0 : y.1 ≠ 0 := fun h => by
         have : St.activeTree.degree y = d := by rw [show y = rootN from Subtype.ext h, hdeg_root]
-        have := hI.d_ge3; omega
+        have := hI.d_ge3; wr_omega
       have hxle := (hact_iff x.1).mp x.2
       have hyle := (hact_iff y.1).mp y.2
-      have hxj : x.1 - 1 < d := by omega
-      have hyj : y.1 - 1 < d := by omega
-      have hxe := hI.nLeafEdge_eq (x.1 - 1) hxj; rw [show x.1 - 1 + 1 = x.1 by omega] at hxe
-      have hye := hI.nLeafEdge_eq (y.1 - 1) hyj; rw [show y.1 - 1 + 1 = y.1 by omega] at hye
+      have hxj : x.1 - 1 < d := by wr_omega
+      have hyj : y.1 - 1 < d := by wr_omega
+      have hxe := hI.nLeafEdge_eq (x.1 - 1) hxj; rw [show x.1 - 1 + 1 = x.1 by wr_omega] at hxe
+      have hye := hI.nLeafEdge_eq (y.1 - 1) hyj; rw [show y.1 - 1 + 1 = y.1 by wr_omega] at hye
       rw [hxe, hye, List.getD_eq_getElem _ _ hxj, List.getD_eq_getElem _ _ hyj] at heq
       have hidx := (List.Nodup.getElem_inj_iff hI.edgeIds_nodup).mp heq
-      exact Subtype.ext (by omega)
+      exact Subtype.ext (by wr_omega)
     · -- `leaf_surj`
       intro e he
       rw [← hI.edgeIds_eq, List.mem_toFinset] at he
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
-      let x : St.ActiveNode := ⟨j + 1, by omega, ((hact_iff (j + 1)).mpr (by omega)).2⟩
+      let x : St.ActiveNode := ⟨j + 1, by wr_omega, ((hact_iff (j + 1)).mpr (by wr_omega)).2⟩
       refine ⟨x, by rw [hdeg_leaf x (by simp [x])], ?_⟩
       change St.nLeafEdge.getD (j + 1) 0 = edgeIds[j]'hj
       rw [hI.nLeafEdge_eq j hj, List.getD_eq_getElem _ _ hj]
@@ -496,21 +496,21 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
       intro x hx
       rw [hI.root_eq] at hx
       have hxle := (hact_iff x.1).mp x.2
-      have hj : x.1 - 1 < d := by omega
-      have hxeq : x.1 - 1 + 1 = x.1 := by omega
+      have hj : x.1 - 1 < d := by wr_omega
+      have hxeq : x.1 - 1 + 1 = x.1 := by wr_omega
       have hp := hI.nParEdge_leaf (x.1 - 1) hj; rw [hxeq] at hp
       have hr := hI.half_root (x.1 - 1) hj; rw [hxeq] at hr
       have hl := hI.half_leaf (x.1 - 1) hj; rw [hxeq] at hl
       rw [hp]
-      refine ⟨(hte_iff x.1).mpr ⟨by omega, hxle⟩, rootN,
-        (hadj_iff x rootN).mpr (Or.inr ⟨by omega, rfl⟩), Or.inr ⟨hr.1, hl.1⟩, ?_⟩
-      convert adj_mem_treeBranch hisTree ((hadj_iff x rootN).mpr (Or.inr ⟨by omega, rfl⟩)) using 1
+      refine ⟨(hte_iff x.1).mpr ⟨by wr_omega, hxle⟩, rootN,
+        (hadj_iff x rootN).mpr (Or.inr ⟨by wr_omega, rfl⟩), Or.inr ⟨hr.1, hl.1⟩, ?_⟩
+      convert adj_mem_treeBranch hisTree ((hadj_iff x rootN).mpr (Or.inr ⟨by wr_omega, rfl⟩)) using 1
       exact Subtype.ext hI.root_eq
     · -- `adh_sll`
       intro te hte
       obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-      have hj : te - 1 < d := by omega
-      have hteq : te - 1 + 1 = te := by omega
+      have hj : te - 1 < d := by wr_omega
+      have hteq : te - 1 + 1 = te := by wr_omega
       obtain ⟨hsll, hslen, hsnd, hsset⟩ := hadh_slots (te - 1) hj
       rw [hteq] at hsll hslen hsnd hsset
       refine ⟨hsll, hslen, hsnd, fun a ha => ?_⟩
@@ -606,8 +606,8 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
   have hVA : St.ValidAdh G := by
     refine ⟨hV, fun te hte => ?_⟩
     obtain ⟨h1, h2⟩ := (hte_iff te).mp hte
-    have hj : te - 1 < d := by omega
-    have hteq : te - 1 + 1 = te := by omega
+    have hj : te - 1 < d := by wr_omega
+    have hteq : te - 1 + 1 = te := by wr_omega
     have hr := hI.half_root (te - 1) hj; rw [hteq] at hr
     have hl := hI.half_leaf (te - 1) hj; rw [hteq] at hl
     obtain ⟨_, _, _, hsset⟩ := hadh_slots (te - 1) hj; rw [hteq] at hsset
@@ -620,8 +620,8 @@ theorem trivSBDInv_validAdh {G : HGraph ℕ ℕ} {nV : ℕ} {edgeIds : List ℕ}
     have hu_eq : uN = rootN := Subtype.ext hr.1
     have hv_val : vN.1 = te := hl.1
     have hv_lf : hV.toSBD.tree.degree vN ≤ 1 := by
-      change St.activeTree.degree vN ≤ 1; rw [hdeg_leaf vN (by omega)]
-    have huv : hV.toSBD.tree.Adj uN vN := (hadj_iff uN vN).mpr (Or.inl ⟨hr.1, by omega⟩)
+      change St.activeTree.degree vN ≤ 1; rw [hdeg_leaf vN (by wr_omega)]
+    have huv : hV.toSBD.tree.Adj uN vN := (hadj_iff uN vN).mpr (Or.inl ⟨hr.1, by wr_omega⟩)
     have hlv_eq : hV.toSBD.leafVal vN hv_lf = edgeIds.getD (te - 1) 0 := by
       change St.nLeafEdge.getD vN.1 0 = edgeIds.getD (te - 1) 0
       rw [hv_val]; have := hI.nLeafEdge_eq (te - 1) hj; rwa [hteq] at this
@@ -689,14 +689,14 @@ lemma liftedSBDState_vGlob {St : SBDState} {l2a : List ℕ} {capVG' i : ℕ}
     (hi : i < St.vNext) (hcap : St.vNext ≤ St.hg.capV) :
     (liftedSBDState St l2a capVG').vGlob.getD i 0 = l2a.getD (St.vGlob.getD i 0) 0 := by
   unfold liftedSBDState
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
   simp [hi]
 
 lemma liftedSBDState_aVert {St : SBDState} {l2a : List ℕ} {capVG' s : ℕ}
     (h1 : 1 ≤ s) (hs : s < St.adhNext) (hcap : St.adhNext ≤ St.capA) :
     (liftedSBDState St l2a capVG').aVert.getD s 0 = l2a.getD (St.aVert.getD s 0) 0 := by
   unfold liftedSBDState
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
   simp [h1, hs]
 
 set_option maxHeartbeats 600000 in
@@ -724,8 +724,8 @@ theorem liftedSBDState_validAdh {H : HGraph ℕ ℕ} {nV capVG' : ℕ} {l2a vm :
         HGraphIso (hVA.valid.toSBD.torso z) (hVA'.valid.toSBD.torso z)
           (fun lv => l2a.getD lv 0) id)) := by
   classical
-  set Gc := compactHGraph H (fun av => vm.getD av 0 - 1)
-  set St' := liftedSBDState St l2a capVG'
+  wr_set Gc := compactHGraph H (fun av => vm.getD av 0 - 1)
+  wr_set St' := liftedSBDState St l2a capVG'
   let hV := hVA.valid
   have hiso : HGraphIso Gc H (fun lv => l2a.getD lv 0) id := hc.compactHGraph_iso
   -- Structural invariants of `St'` are identical to `St`, except `vGlob`, `aVert`, `capVG`, `gMark`.

@@ -140,17 +140,17 @@ theorem letterHandleRail_of_cells (hcells : LetterHandleCellsStatement) :
     hM hfo hft hcells' hrefs hD hports hsites φ t
   obtain ⟨⟨I⟩, -, hmidV⟩ := letterHandleInput T hR arcChoice hn hs hN hc_room _ _ _ _ su ch X sph
     hM hfo hft hcells' hrefs hD hports hsites
-  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by omega⟩
-  have hk1 : 2 ≤ k.1 := by simp only [k]; omega
-  have hk2 : k.1 ≤ 8 * n - 3 := by simp only [k]; have := t.2; omega
+  let k : Fin (8 * n) := ⟨3 * n + 4 + t.1, by wr_omega⟩
+  have hk1 : 2 ≤ k.1 := by simp only [k]; wr_omega
+  have hk2 : k.1 ≤ 8 * n - 3 := by simp only [k]; have := t.2; wr_omega
   -- The vertices of the full path miss the deletions, the top cycle and `Vout`.
   have hZ : ∀ v ∈ (P_paths φ (su.ext.sel φ k)).verts, v ∉ su.Zs := su.prep.hfull_miss_Z1 φ k
   have hDt : ∀ v ∈ (P_paths φ (su.ext.sel φ k)).verts,
       v ∉ (sph.D (BandSphere.top n)).verts := by
     intro v hv hvD
     rw [hD] at hvD
-    exact Set.disjoint_left.mp (su.cyc.hfull_miss ⟨3 * n + 1, by omega⟩ φ k
-      (by simp only [letterRailA, k]; omega) (by simp only [letterRailB, k]; have := t.2; omega))
+    exact Set.disjoint_left.mp (su.cyc.hfull_miss ⟨3 * n + 1, by wr_omega⟩ φ k
+      (by simp only [letterRailA, k]; wr_omega) (by simp only [letterRailB, k]; have := t.2; wr_omega))
       ((su.prep.hfull_verts φ k v).mpr hv) hvD
   have hV : ∀ v ∈ (P_paths φ (su.ext.sel φ k)).verts, v ∉ su.Vout := hmidV φ t
   -- A part of the full path that starts outside stays outside.

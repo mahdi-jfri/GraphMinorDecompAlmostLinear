@@ -113,16 +113,16 @@ def l108SplitBCSpec (w : ℕ) (D : ℕ → ℕ) (c : ℕ × ℕ → ℕ) : Spec 
 theorem l108_bc_head {a c b : ℕ} {l : List ℕ} (hl : l.length = 5) (hc : c = a + 5) (hb : c ≤ b) :
     Assn.list a l * Assn.block c (b - c) ≤ Assn.block a (b - a) := by
   have k := l108_ba (b := c) (k := b - c) (Assn.list_le_block (a := a) hl) hc
-  exact le_trans k (le_of_eq (congrArg (Assn.block a) (by omega)))
+  exact le_trans k (le_of_eq (congrArg (Assn.block a) (by wr_omega)))
 
 /-- The scratch after the drawing, the record of phase B and the scratch of phase B before the
 assignment make one block. -/
 theorem l108_bc_mid {a b c : ℕ} {l : List ℕ} (hl : l.length = 2) (hab : a ≤ b) (hbc : b + 2 ≤ c) :
     Assn.block a (b - a) * Assn.list b l * Assn.block (b + 2) (c - (b + 2)) ≤
       Assn.block a (c - a) := by
-  have k1 := l108_la (b := b) (l := l) (le_refl (Assn.block a (b - a))) (by omega)
-  have k2 := l108_ba (b := b + 2) (k := c - (b + 2)) k1 (by omega)
-  exact le_trans k2 (le_of_eq (congrArg (Assn.block a) (by omega)))
+  have k1 := l108_la (b := b) (l := l) (le_refl (Assn.block a (b - a))) (by wr_omega)
+  have k2 := l108_ba (b := b + 2) (k := c - (b + 2)) k1 (by wr_omega)
+  exact le_trans k2 (le_of_eq (congrArg (Assn.block a) (by wr_omega)))
 
 set_option maxHeartbeats 2000000 in
 /-- `l108SplitBC` meets `l108SplitBCSpec`: phase B (`l108SplitBSpec`), then phase C with the move
@@ -156,18 +156,18 @@ theorem l108SplitBC_meets {w : ℕ} {prog : Program} {f bP cmP : ℕ} {D : ℕ �
   obtain rfl : s0 = pc.sel0 := hs0
   obtain rfl : m0 = (List.map Fin.val pc.guards).getD 0 0 := hm0
   clear hiw_1 hdP_1
-  have hBw : B + B < 2 ^ w := by omega
+  have hBw : B + B < 2 ^ w := by wr_omega
   sep_step
   have hNBe : (⟨p, B, x, I, pc, d, R - 2⟩ : L108SplitBArg D).need ≤ 300 * (P * N) :=
     L108SplitBArg.need_le _ hP1 hN1 hnN hmN hBP
   have hCBe : (⟨p, B, x, I, pc, d, R - 2⟩ : L108SplitBArg D).cost ≤ 100000 * (P * (P * N)) :=
     L108SplitBArg.cost_le _ hP1 hN1 hnN hmN hBP hxP htP hE hW
-  have hNB2 : (⟨p, B, x, I, pc, d, R - 2⟩ : L108SplitBArg D).need ≤ R - 2 := by omega
-  have hiww : iw + pc.in107.enc.length < 2 ^ w := by omega
-  have hdPw : dP + (BandSphereData.words d).length < 2 ^ w := by omega
-  have hv2 : vA + 2 < 2 ^ w := by omega
-  have hgw : vA + 2 + (R - 2) < 2 ^ w := by omega
-  sep_apply (l108_free_take (v := vA) 2 (n := R) (by omega))
+  have hNB2 : (⟨p, B, x, I, pc, d, R - 2⟩ : L108SplitBArg D).need ≤ R - 2 := by wr_omega
+  have hiww : iw + pc.in107.enc.length < 2 ^ w := by wr_omega
+  have hdPw : dP + (BandSphereData.words d).length < 2 ^ w := by wr_omega
+  have hv2 : vA + 2 < 2 ^ w := by wr_omega
+  have hgw : vA + 2 + (R - 2) < 2 ^ w := by wr_omega
+  sep_apply (l108_free_take (v := vA) 2 (n := R) (by wr_omega))
   sep_step from (⟨p, B, x, I, pc, d, R - 2⟩ : L108SplitBArg D)
     with hk2 hnd hZ hZl hga hav hvB
   clear hNB2 hiww hdPw hv2 hgw hk2
@@ -181,17 +181,17 @@ theorem l108SplitBC_meets {w : ℕ} {prog : Program} {f bP cmP : ℕ} {D : ℕ �
   obtain rfl : al = (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length := hal
   clear hap_1
   have hkk : (B + B - 1) * (B + B - 1) ≤ lemma108M D p B := by
-    rw [show B + B - 1 = 2 * B - 1 by omega]; unfold lemma108M; omega
+    rw [show B + B - 1 = 2 * B - 1 by wr_omega]; unfold lemma108M; wr_omega
   have hMt : lemma108M D p B ≤ lemma108M D p B * x := Nat.le_mul_of_pos_right _ I.x_pos
   have htP' : lemma108M D p B * x ≤ P := htP
-  have h512 : 512 * x < 2 ^ w := by omega
-  have hkw : (B + B - 1) * (B + B - 1) < 2 ^ w := by omega
+  have h512 : 512 * x < 2 ^ w := by wr_omega
+  have hkw : (B + B - 1) * (B + B - 1) < 2 ^ w := by wr_omega
   have hrd : (lemma108M D p B * x / (512 * x) - (B + B - 1) * (B + B - 1) - B) * x =
       max (D p) p * x := by rw [lemma108M_div D p B x I.x_pos]
   have hrw : (lemma108M D p B * x / (512 * x) - (B + B - 1) * (B + B - 1) - B) * x < 2 ^ w := by
     have hmx : max (D p) p * x ≤ lemma108M D p B * x :=
-      Nat.mul_le_mul_right _ (by unfold lemma108M; omega)
-    rw [hrd]; omega
+      Nat.mul_le_mul_right _ (by unfold lemma108M; wr_omega)
+    rw [hrd]; wr_omega
   sep_step
   obtain rfl : r = max (D p) p * x := hr.trans hrd
   clear hrd hkw h512 hrw
@@ -199,9 +199,9 @@ theorem l108SplitBC_meets {w : ℕ} {prog : Program} {f bP cmP : ℕ} {D : ℕ �
       4 + Z₂l.length + I.S.graph.n := by
     simp only [l108AsgEnc, encParts_length, List.length_cons, List.length_nil, List.map_cons,
       List.map_nil, List.sum_cons, List.sum_nil, l108_sideWords_length]
-    omega
+    wr_omega
   have hA8 : (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length ≤
-      8 * (P * N) := by omega
+      8 * (P * N) := by wr_omega
   have hphC := l108_phaseC_le hcP hE hW hA8 hSN hP1 hN1
   have hNCe : (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R - 2 - NB⟩ :
       L108SplitCArg D).need c ≤ 1000 * (P * (P * (P * N))) := hphC.1
@@ -214,18 +214,18 @@ theorem l108SplitBC_meets {w : ℕ} {prog : Program} {f bP cmP : ℕ} {D : ℕ �
         pc.sel0, (List.map Fin.val pc.guards).getD 0 0] from rfl)
   sep_apply (l108_bc_head (a := hp + 1) (c := hp + 6) (b := iw) (l := [pc.in107.enc.length, dP,
     (BandSphereData.words d).length, pc.sel0, (List.map Fin.val pc.guards).getD 0 0]) rfl
-    (by omega) (by omega))
+    (by wr_omega) (by wr_omega))
   sep_apply (l108_bc_mid (a := dP + (BandSphereData.words d).length) (b := vA) (c := ap)
     (l := [ap, (l108AsgEnc I.S.graph.n Z₂l (SplitInput.Drawn.cutsOf sc).side).length]) rfl hdv hga)
   have hshw : x + pc.sel0 < 2 ^ w := by
     have h1 : pc.shift ≤ lemma108M D p B * x := pc.shift_le
     have h2 : pc.shift = x + pc.sel0 := rfl
-    omega
+    wr_omega
   have hsh' : x + pc.sel0 = pc.shift := rfl
   have hNR : (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R - 2 - NB⟩ : L108SplitCArg D).need c ≤
-      R - 2 - NB := by omega
-  have hcw : vA + 2 + NB + (R - 2 - NB) < 2 ^ w := by omega
-  have hda : dP + (BandSphereData.words d).length ≤ ap := by omega
+      R - 2 - NB := by wr_omega
+  have hcw : vA + 2 + NB + (R - 2 - NB) < 2 ^ w := by wr_omega
+  have hda : dP + (BandSphereData.words d).length ≤ ap := by wr_omega
   have hah : ap + (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R - 2 - NB⟩ : L108SplitCArg D).asg.length ≤
       vA + 2 + NB := hav
   clear hproc hB hkk hMt hga
@@ -237,9 +237,9 @@ theorem l108SplitBC_meets {w : ℕ} {prog : Program} {f bP cmP : ℕ} {D : ℕ �
   generalize hCCv : (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R - 2 - NB⟩ :
       L108SplitCArg D).cost c = CC at hCCe ⊢
   clear hNCv hCCv
-  have hvBC : v ≤ vA + (⟨p, B, x, I, pc, d, R, P, N⟩ : L108SplitBCArg D).need := by omega
+  have hvBC : v ≤ vA + (⟨p, B, x, I, pc, d, R, P, N⟩ : L108SplitBCArg D).need := by wr_omega
   sep_apply (l108_free_take (v := v) (R - (⟨p, B, x, I, pc, d, R, P, N⟩ : L108SplitBCArg D).need)
-    (n := R - 2 - NB - NC) (by omega))
+    (n := R - 2 - NB - NC) (by wr_omega))
   sep_step
   sep_exists stP, hp, vA, st1Enc, st2Enc, glueEnc, out
 

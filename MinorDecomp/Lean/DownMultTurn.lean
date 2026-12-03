@@ -45,7 +45,7 @@ lemma muBuf_carve (b s d R0 : ℕ) :
     Assn.tank b (muBufW s d + R0) ≤
       (muBufAt b s d).assn * Assn.tank (b + muBufW s d) R0 * Assn.gc := by
   have hW : muBufW s d = d + (2 * s + (s + (d + ((s + 1) + ((s + 1) + (s + 1)))))) := by
-    unfold muBufW; omega
+    unfold muBufW; wr_omega
   have hf : Assn.free b (muBufW s d) =
       Assn.free b d * Assn.free (b + d) (2 * s) * Assn.free (b + d + 2 * s) s *
       Assn.free (b + d + 2 * s + s) d * Assn.free (b + d + 2 * s + s + d) (s + 1) *
@@ -79,7 +79,7 @@ lemma muBufAt_ok {w b s d : ℕ} (h : b + muBufW s d < 2 ^ w) : MuBuf.Ok w (muBu
   unfold muBufW at h
   unfold MuBuf.Ok muBufAt
   dsimp only
-  omega
+  wr_omega
 
 /-! ## The facts of a turn -/
 
@@ -103,12 +103,12 @@ lemma MuGlob.addDone {k N0 : ℕ} {Done : ℕ → Prop} {S : SBDState} {t : ℕ}
 /-- The room used by the splits of a turn adds up along the rounds. -/
 lemma mu_res_add {U X d0 d1 d2 : ℕ} (h1 : d1 ≤ d0) (h2 : d2 ≤ d1) :
     U + (d0 - d1) * X + (d1 - d2) * X = U + (d0 - d2) * X := by
-  rw [Nat.add_assoc, ← Nat.add_mul, show d0 - d1 + (d1 - d2) = d0 - d2 by omega]
+  rw [Nat.add_assoc, ← Nat.add_mul, show d0 - d1 + (d1 - d2) = d0 - d2 by wr_omega]
 
 /-- The room of the splits left for a round. -/
 lemma mu_room_le {U M X d0 d1 : ℕ} (hU : U + (d0 - 3) * X ≤ M) (h3 : 3 ≤ d1) (h1 : d1 ≤ d0) :
     U + (d0 - d1) * X + (d1 - 3) * X ≤ M := by
-  rw [Nat.add_assoc, ← Nat.add_mul, show d0 - d1 + (d1 - 3) = d0 - 3 by omega]
+  rw [Nat.add_assoc, ← Nat.add_mul, show d0 - d1 + (d1 - 3) = d0 - 3 by wr_omega]
   exact hU
 
 /-! ## The program -/
@@ -149,7 +149,7 @@ def muRest (k r s d : ℕ) : ℕ := (2 * k + 1 - r) * (muRd s d + 40)
 lemma muRest_succ {k r s d : ℕ} (hr : r < 2 * k + 1) :
     muRest k r s d = muRest k (r + 1) s d + (muRd s d + 40) := by
   unfold muRest
-  rw [show 2 * k + 1 - r = (2 * k + 1 - (r + 1)) + 1 by omega, Nat.succ_mul]
+  rw [show 2 * k + 1 - r = (2 * k + 1 - (r + 1)) + 1 by wr_omega, Nat.succ_mul]
 
 /-- The steps of a turn: `2k + 1` rounds and the credits of the splits. -/
 def muTn (k K s d : ℕ) : ℕ := muCr K d + muRest k 0 s d + 120
@@ -228,12 +228,12 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
   have hsl : t < S.nSize.length := by rw [hV.len_nSize]; exact htc
   have hdg : S.nDeg[t]'hdl = S.nDeg.getD t 0 := (List.getD_eq_getElem _ _ _).symm
   have hsg : S.nSize[t]'hsl = S.nSize.getD t 0 := (List.getD_eq_getElem _ _ _).symm
-  set d0 := S.nDeg.getD t 0 with hd0
-  set s0 := S.nSize.getD t 0 with hs0
+  wr_set d0 := S.nDeg.getD t 0 with hd0
+  wr_set s0 := S.nSize.getD t 0 with hs0
   have hW : muBufW s0 d0 = 2 * d0 + 6 * s0 + 3 := rfl
   have hTk' : muTk k s0 d0 = muBufW s0 d0 + (2 * k + 1) * (2 * s0 + 1) := rfl
   have hbW : b + muBufW s0 d0 < 2 ^ w := by
-    have := Nat.le_add_right (muBufW s0 d0) ((2 * k + 1) * (2 * s0 + 1)); omega
+    have := Nat.le_add_right (muBufW s0 d0) ((2 * k + 1) * (2 * s0 + 1)); wr_omega
   have hbf := muBufAt_ok hbW
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
@@ -249,7 +249,7 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
   have hcarve : Assn.tank b R ≤ (muBufAt b s0 d0).assn *
       Assn.tank (b + muBufW s0 d0) (R - muBufW s0 d0) * Assn.gc := by
     have := muBuf_carve b s0 d0 (R - muBufW s0 d0)
-    rwa [show muBufW s0 d0 + (R - muBufW s0 d0) = R by omega] at this
+    rwa [show muBufW s0 d0 + (R - muBufW s0 d0) = R by wr_omega] at this
   sep_apply hcarve
   sep_step; sep_step
   subst vbP sbP chP lastP wd
@@ -257,7 +257,7 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
   have hadh := hG.adh hV
   have hkw : 2 * k + 1 < 2 ^ w := by
     obtain ⟨-, h2, -⟩ := hsc
-    omega
+    wr_omega
   have hc0 : muTn k sc.K s0 d0 = muCr sc.K d0 + muRest k 0 s0 d0 + 120 := rfl
   have hc1 : muCr sc.K (S.nDeg.getD t 0) = muCr sc.K d0 := rfl
   have hinit : MuTurnInv w ⟨G, L, k, N0, Done, S0, M, U, S, t, sc, hpP, b, R⟩ 0 S
@@ -274,11 +274,11 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
       size := le_rfl
       below := by
         have hadh' : hG.va.1.toSBD.adhSize ≤ 2 * k := hG.adh _
-        exact Or.inr ((muBelow_adhSize hG.va htc hta htl).mono (by show _ ≤ 2 * k + 1 - 0; omega))
+        exact Or.inr ((muBelow_adhSize hG.va htc hta htl).mono (by show _ ≤ 2 * k + 1 - 0; wr_omega))
       tank := by
         show R - muBufW s0 d0 ≤ R - muBufW s0 d0 + 0 * (2 * s0 + 1)
-        omega
-      tank_w := by omega }
+        wr_omega
+      tank_w := by wr_omega }
   sep_while (fun (q : ℕ × SBDState × ℕ × ℕ × ℕ) =>
     (⟨[L.descP, t, 2 * k, hpP, sc.cP, sc.vOutP, sc.bdOutP, sc.gBdOutP, sc.tcP, sc.moP, sc.ohP,
         sc.o2P, sc.om2P, L.nDegP, L.nSizeP, d0, s0, s0 + 1, b, b + d0, b + d0 + 2 * s0,
@@ -296,43 +296,46 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
     rw [← hd0] at hres hdg'
     rw [← hs0] at hsz'
     rw [← hd0, ← hs0] at htk
-    have hr : r < 2 * k + 1 := by omega
+    have hr : r < 2 * k + 1 := by wr_omega
     have htc' : t < S'.capN := by rw [hcN', ← hcN]; exact htc
     have hta' : S'.nActive.getD t 0 = 1 := (hkp.act t htN).trans hta
     have htl' : S'.nIsLeaf.getD t 0 = 0 := (hkp.leaf t htN).trans htl
     have hN' : N0 ≤ S'.nodeNext := hN.trans hkp.next
     have hroom := mu_room_le (X := 3 * sc.K + 4) hU hd3' hdg'
     have hsz'' : S'.nSize.getD t 0 ≤ M := hsz'.trans hsz
-    have hmul := Nat.mul_le_mul_right (2 * s0 + 1) (show r + 1 ≤ 2 * k + 1 by omega)
+    have hmul := Nat.mul_le_mul_right (2 * s0 + 1) (show r + 1 ≤ 2 * k + 1 by wr_omega)
     rw [Nat.succ_mul] at hmul
-    have hR2 : 2 * s0 + 1 ≤ R' := by omega
+    have hR2 : 2 * s0 + 1 ≤ R' := by wr_omega
     have hcr := muRest_succ (s := s0) (d := d0) hr
+    have hdg_buf : S'.nDeg.getD t 0 ≤ (muBufAt b s0 d0).d := hdg'
+    have hsz_buf : S'.nSize.getD t 0 ≤ (muBufAt b s0 d0).s := hsz'
+    have hR2_buf : 2 * (muBufAt b s0 d0).s + 1 ≤ R' := hR2
     sep_step from (⟨G, L, k, N0, Done, S0, M, U + (d0 - S'.nDeg.getD t 0) * (3 * sc.K + 4), S', t,
       sc, muBufAt b s0 d0, hpP, b', R'⟩ : MuRdIn)
     have hmr : muRd (muBufAt b s0 d0).s (muBufAt b s0 d0).d = muRd s0 d0 := rfl
     have hms : (muBufAt b s0 d0).s = s0 := rfl
     have hinv2 : MuTurnInv w ⟨G, L, k, N0, Done, S0, M, U, S, t, sc, hpP, b, R⟩ (r + 1) S'_1
         b'_1 R'_1 :=
-      { r_le := by show r + 1 ≤ 2 * k + 1; omega
+      { r_le := by show r + 1 ≤ 2 * k + 1; wr_omega
         glob := h
         keep := hkp.trans h_1
         res := by
           show DwRes L w S0 (U + (d0 - S'_1.nDeg.getD t 0) * (3 * sc.K + 4)) S'_1
           rw [← mu_res_add hdg' h_13]; exact h_4
         capN := h_12
-        deg := by show S'_1.nDeg.getD t 0 ≤ d0; omega
+        deg := by show S'_1.nDeg.getD t 0 ≤ d0; wr_omega
         deg3 := h_14
-        size := by show S'_1.nSize.getD t 0 ≤ s0; omega
+        size := by show S'_1.nSize.getD t 0 ≤ s0; wr_omega
         below := by
           show S'_1.nDeg.getD t 0 ≤ 3 ∨ MuBelow S'_1 t (2 * k + 1 - (r + 1))
           rcases hbl with hb | hb
-          · left; omega
+          · left; wr_omega
           · rcases h_16 with h16 | h16
             · left; exact h16
-            · right; apply h16; rwa [show 2 * k + 1 - (r + 1) + 1 = 2 * k + 1 - r by omega]
+            · right; apply h16; rwa [show 2 * k + 1 - (r + 1) + 1 = 2 * k + 1 - r by wr_omega]
         tank := by
           show R - muBufW s0 d0 ≤ R'_1 + (r + 1) * (2 * s0 + 1)
-          rw [Nat.succ_mul]; omega
+          rw [Nat.succ_mul]; wr_omega
         tank_w := h_18 }
     sep_run
   · obtain ⟨hrl, hgl, hkp, hres, hcN', hdg', hd3', hsz', hbl, htk, htw⟩ := hinv
@@ -340,7 +343,7 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
     rw [← hd0] at hres hdg'
     rw [← hs0] at hsz'
     rw [← hd0, ← hs0] at htk
-    have hr : r = 2 * k + 1 := by omega
+    have hr : r = 2 * k + 1 := by wr_omega
     subst hr
     have htc' : t < S'.capN := by rw [hcN', ← hcN]; exact htc
     have hta' : S'.nActive.getD t 0 = 1 := (hkp.act t htN).trans hta
@@ -351,8 +354,8 @@ theorem muTurn_meets {w : ℕ} {p : Program} {f roundP : ℕ}
       exact hb.zero
     have hglob := hgl.addDone (t := t) fun _ _ _ => hmult
     have hres' : DwRes L w S0 (U + (d0 - 3) * (3 * sc.K + 4)) S' :=
-      hres.mono (Nat.add_le_add_left (Nat.mul_le_mul_right _ (by omega)) _)
-    have htk' : R ≤ R' + muTk k s0 d0 := by rw [hTk']; omega
+      hres.mono (Nat.add_le_add_left (Nat.mul_le_mul_right _ (by wr_omega)) _)
+    have htk' : R ≤ R' + muTk k s0 d0 := by rw [hTk']; wr_omega
     sep_apply (MuBuf.assn_le_gc (muBufAt b s0 d0))
     sep_run
 

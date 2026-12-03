@@ -66,7 +66,7 @@ theorem refOrOptChild_meets {V : Type*} [Fintype V] [DecidableEq V]
       Kch * refOrChildCost d.ro.c d.ro.ell + 30) := by
   sep_enter ⟨d, zIdx, R0⟩ with hV hyNot hz_ex
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by have := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; omega
+  have h1_ws : 1 < 2 ^ ws := by have := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; wr_omega
   sep_step -- if z < cap
   · obtain ⟨z, hz_ch, rfl⟩ := hz_ex hcond
     have hpz : d.AT.tree.parent z = some d.y := (d.AT.tree.mem_children_iff).mp hz_ch
@@ -84,7 +84,7 @@ theorem refOrOptChild_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_step -- return 0
   · have hno : ¬ ∃ w ∈ d.AT.tree.children d.y, d.nid w = zIdx := by
       rintro ⟨w, _, hw⟩
-      have := hV.2.2.2.2.2.2.2.2.2.2.2.1 w; omega
+      have := hV.2.2.2.2.2.2.2.2.2.2.2.1 w; wr_omega
     have hopt_eq : orOptChildRel d.X d.AT d.hAT d.nid d.y zIdx R0 = R0 := by
       unfold orOptChildRel; rw [dite_eq_right hno]
     rw [hopt_eq]
@@ -165,31 +165,31 @@ private lemma refProfChildrenFw_cost_le (c ell kY kX Kch Kfl Kfw : ℕ)
       (45 * kY + 30) + Kfl * (kY + 1) +
       Kfw * (kY * (kY * (kY + 1) + kX + 1) + 1) + 160 ≤
       (2 * Kch + Kfl + 2 * Kfw + 260) * refComputeProfCost c ell := by
-  set B := ell + 1
-  set C := refComputeProfCost c ell
-  have hB_pos : 0 < B := by omega
-  have hC_ch : refOrChildCost c ell ≤ C := by unfold C refComputeProfCost; dsimp only; omega
-  have hC_B3 : B * (B * (B + 1) + 1) + 1 ≤ C := by unfold C refComputeProfCost; dsimp only [B]; omega
-  have hC_pos : 1 ≤ C := by omega
+  wr_set B := ell + 1
+  wr_set C := refComputeProfCost c ell
+  have hB_pos : 0 < B := by wr_omega
+  have hC_ch : refOrChildCost c ell ≤ C := by unfold C refComputeProfCost; dsimp only; wr_omega
+  have hC_B3 : B * (B * (B + 1) + 1) + 1 ≤ C := by unfold C refComputeProfCost; dsimp only [B]; wr_omega
+  have hC_pos : 1 ≤ C := by wr_omega
   have hC_fl : kY + 1 ≤ C := by
-    have h2 : B ≤ B * (B + 1) := Nat.le_mul_of_pos_right B (by omega)
+    have h2 : B ≤ B * (B + 1) := Nat.le_mul_of_pos_right B (by wr_omega)
     have h3 : B * (B + 1) + 1 ≤ B * (B * (B + 1) + 1) := Nat.le_mul_of_pos_left _ hB_pos
-    omega
+    wr_omega
   have hC_fw : kY * (kY * (kY + 1) + kX + 1) + 1 ≤ 2 * C := by
     have h2 : kY * (kY + 1) + kX + 1 ≤ 2 * (B * (B + 1) + 1) := by
-      have : kY * (kY + 1) ≤ B * (B + 1) := Nat.mul_le_mul hkY (by omega)
-      have : B ≤ B * (B + 1) := Nat.le_mul_of_pos_right B (by omega)
-      omega
+      have : kY * (kY + 1) ≤ B * (B + 1) := Nat.mul_le_mul hkY (by wr_omega)
+      have : B ≤ B * (B + 1) := Nat.le_mul_of_pos_right B (by wr_omega)
+      wr_omega
     have h3 : kY * (kY * (kY + 1) + kX + 1) ≤ B * (2 * (B * (B + 1) + 1)) := Nat.mul_le_mul hkY h2
     have h4 : B * (2 * (B * (B + 1) + 1)) = 2 * (B * (B * (B + 1) + 1)) := by ring
-    omega
-  have hC_zd : 45 * kY + 30 ≤ 75 * C := by omega
+    wr_omega
+  have hC_zd : 45 * kY + 30 ≤ 75 * C := by wr_omega
   have m1 := Nat.mul_le_mul_left Kch hC_ch
   have m2 := Nat.mul_le_mul_left Kfl hC_fl
   have m3 := Nat.mul_le_mul_left Kfw hC_fw
   have hs : (2 * Kch + Kfl + 2 * Kfw + 260) * C =
     Kch * C + Kch * C + Kfl * C + Kfw * (2 * C) + 260 * C := by ring
-  omega
+  wr_omega
 
 theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
     {ws : ℕ} {prog : Program} {f optChP zeroDiagP filXP fwAllP : ℕ} {Kch Kfl Kfw : ℕ}
@@ -211,22 +211,22 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
   sep_apply (show Assn.block pScr (2 * d.ro.B) =
     ⨆ scr0 : List ℕ, ⌜scr0.length = 2 * d.ro.B⌝ * Assn.list pScr scr0 from rfl)
   sep_words
-  set B := d.ro.B; set yIdx := d.nid d.y
+  wr_set B := d.ro.B; wr_set yIdx := d.nid d.y
   have hy_cap : yIdx < d.ro.cap := hnid_lt d.y
-  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; omega
+  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; wr_omega
   have hpScr_end : pScr + 2 * B ≤ 2 ^ ws := by
-    have := ‹scr0 ≠ [] → pScr + scr0.length ≤ 2 ^ ws› (List.ne_nil_of_length_pos (by dsimp only [B] at hB_pos; omega))
-    dsimp only [B]; omega
+    have := ‹scr0 ≠ [] → pScr + scr0.length ≤ 2 ^ ws› (List.ne_nil_of_length_pos (by dsimp only [B] at hB_pos; wr_omega))
+    dsimp only [B]; wr_omega
   sep_apply (Assn.list_le_block (a := pScr) ‹scr0.length = 2 * d.ro.B›)
-  have hpCfg_end : pCfg + 16 ≤ 2 ^ ws := by have := hwords (by simp [refDfsCfgList]); simp [refDfsCfgList] at this; omega
-  have hpL_end : d.addrs.pLeft + d.ro.cap ≤ 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpR_end : d.addrs.pRight + d.ro.cap ≤ 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpBL_end : d.addrs.pBagLen + d.ro.cap ≤ 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
+  have hpCfg_end : pCfg + 16 ≤ 2 ^ ws := by have := hwords (by simp [refDfsCfgList]); simp [refDfsCfgList] at this; wr_omega
+  have hpL_end : d.addrs.pLeft + d.ro.cap ≤ 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpR_end : d.addrs.pRight + d.ro.cap ≤ 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpBL_end : d.addrs.pBagLen + d.ro.cap ≤ 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : d.addrs.pBag + d.ro.cap * B ≤ 2 ^ ws := by
-    have := hwords_6 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by omega) hB_pos)); omega
+    have := hwords_6 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by wr_omega) hB_pos)); wr_omega
   have hcapB_le : d.ro.cap * B ≤ d.ro.cap * (B * B) := Nat.mul_le_mul_left _ (Nat.le_mul_self B)
   have hyB_lt : yIdx * B < d.ro.cap * B := Nat.mul_lt_mul_of_pos_right hy_cap hB_pos
-  have hB2_le : B * B ≤ d.ro.cap * (B * B) := Nat.le_mul_of_pos_left _ (by omega)
+  have hB2_le : B * B ≤ d.ro.cap * (B * B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   sep_apply (show Assn.list pCfg (refDfsCfgList d.ro d.addrs) =
     Assn.list pCfg [d.ro.c, d.ro.ell, d.ro.cap, d.ro.B, d.ro.S_cl, d.ro.E_cl, d.ro.M_cl,
       d.addrs.pPar, d.addrs.pLeft, d.addrs.pRight, d.addrs.pBagLen, d.addrs.pBag, d.addrs.pEdges,
@@ -242,21 +242,21 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
       d.addrs.pPar, d.addrs.pLeft, d.addrs.pRight, d.addrs.pBagLen, d.addrs.pBag, d.addrs.pEdges,
       d.addrs.pClState, d.addrs.pInX, d.addrs.pProfFlat] =
     Assn.list pCfg (refDfsCfgList d.ro d.addrs) from rfl)
-  have hkY_get : d.ro.blList[yIdx]'(by omega) = (d.AT.bag d.y).card := by
-    rw [← hbl_ok d.y]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
-  set lVal := d.ro.leftList.getD yIdx d.ro.cap
-  set rVal := d.ro.rightList.getD yIdx d.ro.cap
-  have hl_get : d.ro.leftList[yIdx]'(by omega) = lVal := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hr_get : d.ro.rightList[yIdx]'(by omega) = rVal := (List.getD_eq_getElem _ _ (by omega)).symm
+  have hkY_get : d.ro.blList[yIdx]'(by wr_omega) = (d.AT.bag d.y).card := by
+    rw [← hbl_ok d.y]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  wr_set lVal := d.ro.leftList.getD yIdx d.ro.cap
+  wr_set rVal := d.ro.rightList.getD yIdx d.ro.cap
+  have hl_get : d.ro.leftList[yIdx]'(by wr_omega) = lVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hr_get : d.ro.rightList[yIdx]'(by wr_omega) = rVal := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hpBagY_ws : d.addrs.pBag + yIdx * d.ro.B < 2 ^ ws := by
-    dsimp only [B] at hpBag_end hyB_lt; omega
+    dsimp only [B] at hpBag_end hyB_lt; wr_omega
   have hpScrB_ws : pScr + d.ro.B < 2 ^ ws := by
-    dsimp only [B] at hpScr_end hB_pos; omega
+    dsimp only [B] at hpScr_end hB_pos; wr_omega
   sep_step; rw [hkY_get] at hkB; subst hkB
   sep_step; subst pBagY
   sep_step; rw [hl_get] at hl; subst hl
   sep_apply (show Assn.block pScr (2 * B) = Assn.block pScr B * Assn.block (pScr + B) B from by
-    rw [show 2 * B = B + B by omega, Assn.block_add])
+    rw [show 2 * B = B + B by wr_omega, Assn.block_add])
   sep_apply (RefDfsROHeap_def pCfg d.addrs d.ro).symm
   have hchY := hch_ok d.y
   have hl_ch : lVal < d.ro.cap → ∃ z ∈ d.AT.tree.children d.y, lVal = d.nid z := hchY.1
@@ -265,12 +265,12 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
   sep_apply (RefDfsROHeap_def pCfg d.addrs d.ro)
   sep_step; rw [hr_get] at hr; subst hr
   sep_apply (RefDfsROHeap_def pCfg d.addrs d.ro).symm
-  set R2 := orOptChildRel d.X d.AT d.hAT d.nid d.y lVal R1
+  wr_set R2 := orOptChildRel d.X d.AT d.hAT d.nid d.y lVal R1
   sep_step from (d, rVal, R2) -- optChP on right child
-  set R3 := orOptChildRel d.X d.AT d.hAT d.nid d.y rVal R2
+  wr_set R3 := orOptChildRel d.X d.AT d.hAT d.nid d.y rVal R2
   have hws_zd : (d.AT.bag d.y).card * (d.AT.bag d.y).card + 16 < 2 ^ ws := by
     have : (d.AT.bag d.y).card * (d.AT.bag d.y).card ≤ B * B := Nat.mul_le_mul (hbag_B d.y) (hbag_B d.y)
-    omega
+    wr_omega
   sep_step from ((d.AT.bag d.y).card, R3) -- zeroDiagP
   have hR3_fin := orOptChildRel_children_eq (X := d.X) d.hAT hnid_inj (lVal := lVal) (rVal := rVal) hchY.2.2.1 R1
   sep_apply (show Assn.list pProfY (encodeBoolMat (d.AT.bag d.y).card (fun i j => if i = j then false else R3 i j)) =
@@ -304,7 +304,7 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
     (Finset.mem_sort _).mpr (Finset.mem_inter.mp hv).2
   have hby_n : ∀ v ∈ (d.AT.bag d.y).sort (· ≤ ·), v < d.ro.inX.length := fun v hv => by
     rw [hinX_l]; exact hbag_n d.y v ((Finset.mem_sort _).mp hv)
-  have hws_fil : B + d.ro.inX.length + 16 < 2 ^ ws := by omega
+  have hws_fil : B + d.ro.inX.length + 16 < 2 ^ ws := by wr_omega
   sep_step from ((d.AT.bag d.y).sort (· ≤ ·), d.ro.inX, B) -- kX := filXP(...)
   have hfil_eq : ((d.AT.bag d.y).sort (· ≤ ·)).filter (fun v => decide (d.ro.inX.getD v 0 = 1)) =
       (d.X ∩ d.AT.bag d.y).sort (· ≤ ·) :=
@@ -315,7 +315,7 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
     rw [hby_len]
     have h1 : (d.AT.bag d.y).card * (d.AT.bag d.y).card ≤ B * B := Nat.mul_le_mul (hbag_B d.y) (hbag_B d.y)
     have h2 : (d.X ∩ d.AT.bag d.y).card ≤ B := le_trans (Finset.card_le_card Finset.inter_subset_right) (hbag_B d.y)
-    omega
+    wr_omega
   sep_step from (localProfileGraph d.X d.AT d.hAT d.x d.y, (d.AT.bag d.y).sort (· ≤ ·), d.X ∩ d.AT.bag d.y)
   -- Re-pack `bagFlat`, `RefDfsROHeap`, and `pScr (2 * B)`!
   sep_apply (show Assn.list (d.addrs.pBag + yIdx * B) ((d.AT.bag d.y).sort (· ≤ ·)) *
@@ -336,7 +336,7 @@ theorem refProfChildrenFw_meets {V : Type*} [Fintype V] [DecidableEq V]
                Assn.block (pScr + B + (d.X ∩ d.AT.bag d.y).card) (B - (d.X ∩ d.AT.bag d.y).card)) :=
             Assn.mul_le_mul_of_le le_rfl (Assn.mul_le_mul_of_le (Assn.list_le_block hXB_len) le_rfl)
       _ = Assn.block pScr B * Assn.block (pScr + B) B := by rw [← Assn.block_add, Nat.add_sub_of_le hXB_le]
-      _ = Assn.block pScr (2 * B) := by rw [← Assn.block_add, show B + B = 2 * B by omega])
+      _ = Assn.block pScr (2 * B) := by rw [← Assn.block_add, show B + B = 2 * B by wr_omega])
   have htot := refProfChildrenFw_cost_le d.ro.c d.ro.ell (d.AT.bag d.y).card (d.X ∩ d.AT.bag d.y).card
     Kch Kfl Kfw (hbag_B d.y) hXB_le
   have htot' : Kch * refOrChildCost d.ro.c d.ro.ell + Kch * refOrChildCost d.ro.c d.ro.ell +
@@ -358,25 +358,30 @@ theorem refComputeNodeProf_meets {V : Type*} [Fintype V] [DecidableEq V]
       (K1 + K2 + 80) * refComputeProfCost d.ro.c d.ro.ell) := by
   sep_enter d with hV hprof_len hpy hyNot hpx
   have hV_keep := hV
-  set B := d.ro.B; set xIdx := d.nid d.x; set yIdx := d.nid d.y
+  wr_set B := d.ro.B; wr_set xIdx := d.nid d.x; wr_set yIdx := d.nid d.y
   have hx_cap : xIdx < d.ro.cap := hV.2.2.2.2.2.2.2.2.2.2.2.1 d.x
   have hy_cap : yIdx < d.ro.cap := hV.2.2.2.2.2.2.2.2.2.2.2.1 d.y
   have hxy_ne : xIdx ≠ yIdx := fun heq => by
     have h1' := hV.2.2.2.2.2.2.2.2.2.2.1 heq
-    have hd := d.AT.tree.depth_eq_succ_of_parent hpy; rw [← h1'] at hd; omega
-  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; omega
+    have hd := d.AT.tree.depth_eq_succ_of_parent hpy; rw [← h1'] at hd; wr_omega
+  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; wr_omega
   sep_apply (RefDfsROHeap_def pCfg d.addrs d.ro)
   sep_words
-  have hpCfg_end : pCfg + 16 ≤ 2 ^ ws := by have := hwords (by simp [refDfsCfgList]); simp [refDfsCfgList] at this; omega
+  have hpCfg_end : pCfg + 16 ≤ 2 ^ ws := by have := hwords (by simp [refDfsCfgList]); simp [refDfsCfgList] at this; wr_omega
   have hpProf_end : d.addrs.pProfFlat + d.ro.cap * (B * B) ≤ 2 ^ ws := by
-    have := hwords_10 (List.ne_nil_of_length_pos (by rw [hprof_len]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos))); omega
+    have := hwords_10 (List.ne_nil_of_length_pos (by rw [hprof_len]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos))); wr_omega
   have hxB2_lt : xIdx * (B * B) < d.ro.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hx_cap (Nat.mul_pos hB_pos hB_pos)
   have hyB2_lt : yIdx * (B * B) < d.ro.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hy_cap (Nat.mul_pos hB_pos hB_pos)
   have hxProf_ws : d.addrs.pProfFlat + d.nid d.x * (d.ro.B * d.ro.B) < 2 ^ ws := by
-    dsimp only [B, xIdx] at hxB2_lt hpProf_end; omega
+    dsimp only [B, xIdx] at hxB2_lt hpProf_end; wr_omega
+  -- the offset and pointer for node `y`'s profile row fit in a word
+  have hyB2_ws : yIdx * (d.ro.B * d.ro.B) < 2 ^ ws := by
+    dsimp only [B] at hyB2_lt hpProf_end; wr_omega
+  have hyProf_ws : d.addrs.pProfFlat + yIdx * (d.ro.B * d.ro.B) < 2 ^ ws := by
+    dsimp only [B] at hyB2_lt hpProf_end; wr_omega
   have hB2_ws : d.ro.B * d.ro.B < 2 ^ ws := by
-    have h1 := Nat.le_mul_of_pos_left (d.ro.B * d.ro.B) (show 0 < d.ro.cap by omega)
-    have h2 := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; omega
+    have h1 := Nat.le_mul_of_pos_left (d.ro.B * d.ro.B) (show 0 < d.ro.cap by wr_omega)
+    have h2 := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; wr_omega
   sep_apply (show Assn.list pCfg (refDfsCfgList d.ro d.addrs) =
     Assn.list pCfg [d.ro.c, d.ro.ell, d.ro.cap, d.ro.B, d.ro.S_cl, d.ro.E_cl, d.ro.M_cl,
       d.addrs.pPar, d.addrs.pLeft, d.addrs.pRight, d.addrs.pBagLen, d.addrs.pBag, d.addrs.pEdges,
@@ -390,16 +395,16 @@ theorem refComputeNodeProf_meets {V : Type*} [Fintype V] [DecidableEq V]
     Assn.list pCfg (refDfsCfgList d.ro d.addrs) from rfl)
   sep_apply (RefDfsROHeap_def pCfg d.addrs d.ro).symm
   -- Split `pProfFlat` around `xIdx` and `yIdx` using `exists_frame_flat_two_rows_update`:
-  set bs := (d.AT.bag d.y).sort (· ≤ ·)
-  set newMat := encodeBoolMat bs.length (fwRel (localProfileGraph d.X d.AT d.hAT d.x d.y) bs (d.X ∩ d.AT.bag d.y) bs.length)
-  set rowY_new := newMat ++ (flatRow d.profFlat (B * B) yIdx).drop ((d.AT.bag d.y).card * (d.AT.bag d.y).card)
+  wr_set bs := (d.AT.bag d.y).sort (· ≤ ·)
+  wr_set newMat := encodeBoolMat bs.length (fwRel (localProfileGraph d.X d.AT d.hAT d.x d.y) bs (d.X ∩ d.AT.bag d.y) bs.length)
+  wr_set rowY_new := newMat ++ (flatRow d.profFlat (B * B) yIdx).drop ((d.AT.bag d.y).card * (d.AT.bag d.y).card)
   have hkX2_le : (d.AT.bag d.x).card * (d.AT.bag d.x).card ≤ B * B :=
     Nat.mul_le_mul (hV.2.2.2.2.2.2.2.2.2.2.2.2.1 d.x) (hV.2.2.2.2.2.2.2.2.2.2.2.2.1 d.x)
   have hkY2_le : (d.AT.bag d.y).card * (d.AT.bag d.y).card ≤ B * B :=
     Nat.mul_le_mul (hV.2.2.2.2.2.2.2.2.2.2.2.2.1 d.y) (hV.2.2.2.2.2.2.2.2.2.2.2.2.1 d.y)
   have hrowY_new_len : rowY_new.length = B * B := by
     rw [List.length_append, encodeBoolMat_length, Finset.length_sort, List.length_drop,
-      flatRow_length hprof_len hy_cap]; omega
+      flatRow_length hprof_len hy_cap]; wr_omega
   obtain ⟨Fprof, hFp_pre, hFp_post⟩ := exists_frame_flat_two_rows_update d.addrs.pProfFlat
     hprof_len hrowY_new_len hx_cap hy_cap hxy_ne
   sep_apply hFp_pre
@@ -423,10 +428,10 @@ theorem refComputeNodeProf_meets {V : Type*} [Fintype V] [DecidableEq V]
     rw [List.length_take, flatRow_length hprof_len hy_cap, Nat.min_eq_left hkY2_le]
   sep_apply (Assn.list_le_block (a := d.addrs.pProfFlat + yIdx * (B * B)) hty_len)
   sep_apply (show Assn.block pScr (2 * B) = Assn.block pScr B * Assn.block (pScr + B) B from by
-    rw [show 2 * B = B + B by omega, Assn.block_add])
+    rw [show 2 * B = B + B by wr_omega, Assn.block_add])
   sep_step from d -- initParP
   sep_apply (show Assn.block pScr B * Assn.block (pScr + B) B = Assn.block pScr (2 * B) from by
-    rw [← Assn.block_add, show B + B = 2 * B by omega])
+    rw [← Assn.block_add, show B + B = 2 * B by wr_omega])
   sep_step from (d, R1) -- chFwP
   sep_apply hrx_split.symm
   have hry_new_join : Assn.list (d.addrs.pProfFlat + yIdx * (B * B)) newMat *
@@ -440,15 +445,15 @@ theorem refComputeNodeProf_meets {V : Type*} [Fintype V] [DecidableEq V]
   sep_apply (show Assn.list d.addrs.pProfFlat (flatSetRow d.profFlat (B * B) yIdx rowY_new) =
       Assn.list d.addrs.pProfFlat (setNodeProfModel d.X d.AT d.hAT d.ro.B d.nid d.profFlat d.x d.y) from rfl)
   have hC1 : d.ro.B * (d.ro.B * (d.ro.B + 1) + 1) + 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by
-    unfold refComputeProfCost; dsimp only [RefDfsROData.B]; omega
-  have hCpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; omega
+    unfold refComputeProfCost; dsimp only [RefDfsROData.B]; wr_omega
+  have hCpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; wr_omega
   have htot : K1 * (d.ro.B * (d.ro.B * (d.ro.B + 1) + 1) + 1) + K2 * refComputeProfCost d.ro.c d.ro.ell + 60 ≤
       (K1 + K2 + 80) * refComputeProfCost d.ro.c d.ro.ell := by
     have m1 := Nat.mul_le_mul_left K1 hC1
     have hs : (K1 + K2 + 80) * refComputeProfCost d.ro.c d.ro.ell =
       K1 * refComputeProfCost d.ro.c d.ro.ell + K2 * refComputeProfCost d.ro.c d.ro.ell +
       80 * refComputeProfCost d.ro.c d.ro.ell := by ring
-    omega
+    wr_omega
   sep_step -- return 0
 
 end RefComputeProfMeets
@@ -578,20 +583,20 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hpre with ⟨hV, hprof_len, htop_pos, htop_cap, hst_l, hexp_l, hblk_l, hnExp_lt, hnBlk_lt,
     hu_eq, hpy, hyNot, hpx⟩
   sep_words
-  set top1 := d.st.dfs.top - 1
-  set yIdx := d.nid d.y
-  set B := d.ro.B
+  wr_set top1 := d.st.dfs.top - 1
+  wr_set yIdx := d.nid d.y
+  wr_set B := d.ro.B
   have hy_cap : yIdx < d.ro.cap := hV.2.2.2.2.2.2.2.2.2.2.2.1 d.y
-  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; omega
-  have hu_get : d.st.dfs.stack[top1]'(by omega) = yIdx := by rw [← hu_eq]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hB_pos : 0 < B := by dsimp only [B, RefDfsROData.B]; wr_omega
+  have hu_get : d.st.dfs.stack[top1]'(by wr_omega) = yIdx := by rw [← hu_eq]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have hpS_end : pStack + d.ro.cap ≤ 2 ^ ws := by
-    have := ‹d.st.dfs.stack ≠ [] → pStack + d.st.dfs.stack.length ≤ 2 ^ ws› (List.ne_nil_of_length_pos (by omega)); omega
-  have h1_ws : 1 < 2 ^ ws := by have := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; omega
+    have := ‹d.st.dfs.stack ≠ [] → pStack + d.st.dfs.stack.length ≤ 2 ^ ws› (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have h1_ws : 1 < 2 ^ ws := by have := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2; wr_omega
   sep_step; subst top1_1
   sep_step; rw [hu_get] at hu; subst hu
   sep_step from (⟨d.G, d.VG, d.X, d.AT, d.hAT, d.Tpref, d.hpref, d.repMap, d.nid, d.qsOf, d.ro, d.addrs,
     d.st.profFlat, d.x, d.y⟩ : RefCompProfIn V)
-  set prof' := setNodeProfModel d.X d.AT d.hAT B d.nid d.st.profFlat d.x d.y
+  wr_set prof' := setNodeProfModel d.X d.AT d.hAT B d.nid d.st.profFlat d.x d.y
   have hkY_le : (d.AT.bag d.y).card ≤ B := hV.2.2.2.2.2.2.2.2.2.2.2.2.1 d.y
   have hkY2_le : (d.AT.bag d.y).card * (d.AT.bag d.y).card ≤ B * B := Nat.mul_le_mul hkY_le hkY_le
   have hrl : (encodeBoolMat ((d.AT.bag d.y).sort (· ≤ ·)).length
@@ -599,7 +604,7 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
         (d.X ∩ d.AT.bag d.y) ((d.AT.bag d.y).sort (· ≤ ·)).length) ++
       (flatRow d.st.profFlat (B * B) yIdx).drop ((d.AT.bag d.y).card * (d.AT.bag d.y).card)).length = B * B := by
     rw [List.length_append, encodeBoolMat_length, Finset.length_sort, List.length_drop,
-      flatRow_length hprof_len hy_cap]; omega
+      flatRow_length hprof_len hy_cap]; wr_omega
   have hprof'_len : prof'.length = d.ro.cap * (B * B) := flatSetRow_length hprof_len hrl hy_cap
   have hprof'_row : (flatRow prof' (B * B) yIdx).take ((d.AT.bag d.y).card * (d.AT.bag d.y).card) =
       encodeBoolMat ((d.AT.bag d.y).sort (· ≤ ·)).length
@@ -619,7 +624,7 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   have hpCfg_end : pCfg + 16 ≤ 2 ^ ws := by
     have := ‹refDfsCfgList d.ro d.addrs ≠ [] → pCfg + (refDfsCfgList d.ro d.addrs).length ≤ 2 ^ ws›
       (by simp [refDfsCfgList])
-    simp [refDfsCfgList] at this; omega
+    simp [refDfsCfgList] at this; wr_omega
   sep_apply (show Assn.list pCfg (refDfsCfgList d.ro d.addrs) =
     Assn.list pCfg [d.ro.c, d.ro.ell, d.ro.cap, d.ro.B, d.ro.S_cl, d.ro.E_cl, d.ro.M_cl,
       d.addrs.pPar, d.addrs.pLeft, d.addrs.pRight, d.addrs.pBagLen, d.addrs.pBag, d.addrs.pEdges,
@@ -647,7 +652,7 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   have hbl_getD : d.ro.blList.getD yIdx 0 = (d.AT.bag d.y).card := hV.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 d.y
   have hcq_pre : CqDfsStepPre ws ⟨d.ro.cap, d.ro.B, d.ro.leftList, d.ro.rightList, d.ro.blList,
       d.ro.bagFlat, d.ro.inX, prof', d.st.dfs⟩ := by
-    refine ⟨htop_pos, by dsimp only; omega, hst_l, hexp_l, hblk_l, hV.2.1, hV.2.2.1, hV.2.2.2.1,
+    refine ⟨htop_pos, by dsimp only; wr_omega, hst_l, hexp_l, hblk_l, hV.2.1, hV.2.2.1, hV.2.2.2.1,
       hV.2.2.2.2.1, hprof'_len, by dsimp only; rw [hu_eq]; exact hy_cap,
       by dsimp only; rw [hu_eq, hbl_getD]; exact hkY_le,
       hnExp_lt, hnBlk_lt, htop_cap, ?_, ?_, ?_, ?_⟩
@@ -675,11 +680,11 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
       exact encodeBoolMat_mem_zero_one _ _ b hb
     · dsimp only
       rw [hV.2.2.2.2.2.2.2.1]
-      have hB_le_M : d.ro.B ≤ d.ro.M_cl := by unfold RefDfsROData.B RefDfsROData.M_cl clMaxVerts; omega
+      have hB_le_M : d.ro.B ≤ d.ro.M_cl := by unfold RefDfsROData.B RefDfsROData.M_cl clMaxVerts; wr_omega
       have hB2_le_M2 : d.ro.B * d.ro.B ≤ d.ro.M_cl * d.ro.M_cl := Nat.mul_le_mul hB_le_M hB_le_M
-      have hScl_pos : 1 ≤ d.ro.S_cl := by have := clStateRowWords_ge_two d.ro.c d.ro.ell; unfold RefDfsROData.S_cl; omega
+      have hScl_pos : 1 ≤ d.ro.S_cl := by have := clStateRowWords_ge_two d.ro.c d.ro.ell; unfold RefDfsROData.S_cl; wr_omega
       have hcap_le_capS : d.ro.cap ≤ d.ro.cap * d.ro.S_cl := Nat.le_mul_of_pos_right d.ro.cap hScl_pos
-      omega
+      wr_omega
   sep_step from (⟨d.ro.cap, d.ro.B, d.ro.leftList, d.ro.rightList, d.ro.blList,
     d.ro.bagFlat, d.ro.inX, prof', d.st.dfs⟩ : CqDfsStepIn)
   sep_apply hUnusedStep.symm
@@ -687,16 +692,16 @@ theorem refLazyDfsStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   have hC_chk : d.ro.B * (d.ro.B + 1) + 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by
     unfold refComputeProfCost; dsimp only
     have h1 : d.ro.B * (d.ro.B + 1) ≤ d.ro.B * (d.ro.B * (d.ro.B + 1) + 1) :=
-      Nat.mul_le_mul_left d.ro.B (by have : d.ro.B ≤ d.ro.B * (d.ro.B + 1) := Nat.le_mul_of_pos_right _ (by dsimp only [RefDfsROData.B]; omega); omega)
-    dsimp only [RefDfsROData.B] at h1 ⊢; omega
-  have hCpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; omega
+      Nat.mul_le_mul_left d.ro.B (by have : d.ro.B ≤ d.ro.B * (d.ro.B + 1) := Nat.le_mul_of_pos_right _ (by dsimp only [RefDfsROData.B]; wr_omega); wr_omega)
+    dsimp only [RefDfsROData.B] at h1 ⊢; wr_omega
+  have hCpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; wr_omega
   have htot : Kcp * refComputeProfCost d.ro.c d.ro.ell + (Kchk * (d.ro.B * (d.ro.B + 1) + 1) + 220) + 110 ≤
       (Kcp + Kchk + 340) * refComputeProfCost d.ro.c d.ro.ell := by
     have m2 := Nat.mul_le_mul_left Kchk hC_chk
     have hs : (Kcp + Kchk + 340) * refComputeProfCost d.ro.c d.ro.ell =
       Kcp * refComputeProfCost d.ro.c d.ro.ell + Kchk * refComputeProfCost d.ro.c d.ro.ell +
       340 * refComputeProfCost d.ro.c d.ro.ell := by ring
-    omega
+    wr_omega
   sep_step -- return 0
 
 structure RefLazyDFSIn (V : Type*) [Fintype V] [DecidableEq V] where
@@ -751,7 +756,7 @@ theorem refLazyProfileDFS_meets {V : Type*} [Fintype V] [DecidableEq V]
   sep_enter d with h1_ws hpRes_ws hinv0 hnext
   sep_apply (block_three_split_dfs pRes)
   sep_words
-  set stepC := Kstep * refComputeProfCost d.ro.c d.ro.ell + 50 with hsc_def
+  wr_set stepC := Kstep * refComputeProfCost d.ro.c d.ro.ell + 50 with hsc_def
   sep_step -- top := top0
   sep_step -- nExp := nExp0
   sep_step -- nBlk := nBlk0
@@ -768,23 +773,23 @@ theorem refLazyProfileDFS_meets {V : Type*} [Fintype V] [DecidableEq V]
     from (d.st0, d.maxSteps, 0, a, b, c) with ⟨st, rem, r0, ra, rb, rc⟩
   · obtain ⟨hrem_pos, x, y, hspre, hinv'⟩ := hnext st rem hcond hinv
     have hrem_split : (rem : ℤ) * (stepC : ℤ) = ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have h1 : rem = (rem - 1) + 1 := by omega
+      have h1 : rem = (rem - 1) + 1 := by wr_omega
       calc (rem : ℤ) * (stepC : ℤ) = (((rem - 1) + 1 : ℕ) : ℤ) * (stepC : ℤ) := by rw [← h1]
         _ = ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
-    have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
-    have hpRes_2 : pRes + 2 < 2 ^ ws := by omega
+    have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
+    have hpRes_2 : pRes + 2 < 2 ^ ws := by wr_omega
     sep_apply (Assn.list_le_block (a := pRes) (l := [ra, rb, rc]) (n := 3) rfl)
     sep_step from (⟨d.G, d.VG, d.X, d.AT, d.hAT, d.Tpref, d.hpref, d.repMap, d.nid, d.qsOf, d.ro, d.addrs,
       st, x, y⟩ : RefLazyDfsStepIn V)
-    set st' := refLazyDfsStepModel d.X d.AT d.hAT d.nid d.ro x y st
+    wr_set st' := refLazyDfsStepModel d.X d.AT d.hAT d.nid d.ro x y st
     sep_step; (try subst top_1); (try subst top)
     sep_step; (try subst nExp_1); (try subst nExp)
     sep_step; (try subst nBlk)
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ (st', rem - 1, _r, st'.dfs.top, st'.dfs.nExp, st'.dfs.nBlk)) le_rfl)
     have hcr : ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12 ≤
         (rem : ℤ) * (stepC : ℤ) + 12 - 4 - ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26 := by
-      rw [hrem_split, hsc_def]; push_cast; omega
-    have hlt : rem - 1 < rem := by omega
+      rw [hrem_split, hsc_def]; push_cast; wr_omega
+    have hlt : rem - 1 < rem := by wr_omega
     have h1 : ($ ((rem : ℤ) * (stepC : ℤ) + 12 - 4 - ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26) : Assn) ≤
         ($ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) : Assn) * Assn.gc := by
       rw [show ((rem : ℤ) * (stepC : ℤ) + 12 - 4 - ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26) =
@@ -792,7 +797,7 @@ theorem refLazyProfileDFS_meets {V : Type*} [Fintype V] [DecidableEq V]
             (((rem : ℤ) * (stepC : ℤ) + 12 - 4 - ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26) -
               (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12)) by ring]
       rw [Assn.credits_add]
-      exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+      exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
     calc _ ≤ ($ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) * Assn.gc) * _ := Assn.mul_le_mul_of_le h1 le_rfl
       _ = (⌜rem - 1 < rem⌝ * (⌜argRegs [pCfg, pStack, d.st0.dfs.top, pExp, d.st0.dfs.nExp, pBlk, d.st0.dfs.nBlk, pRes, pScr,
             st'.dfs.top, st'.dfs.nExp, st'.dfs.nBlk, _r] =
@@ -800,7 +805,7 @@ theorem refLazyProfileDFS_meets {V : Type*} [Fintype V] [DecidableEq V]
             st'.dfs.top, st'.dfs.nExp, st'.dfs.nBlk, _r] ∧ d.Inv st' (rem - 1)⌝ *
             $ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) * _)) * Assn.gc := by
           simp only [hlt, hinv', true_and, Assn.pure_true, one_mul]; ac_rfl
-  · have htop0 : st.dfs.top = 0 := by omega
+  · have htop0 : st.dfs.top = 0 := by wr_omega
     have hex_rem : ∃ r, d.Inv st r := ⟨rem, hinv⟩
     sep_apply (Assn.list_le_block (a := pRes) (l := [ra, rb, rc]) (n := 3) rfl)
     sep_step -- return nExp
@@ -890,7 +895,7 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
   have hstepCore := cqProfileDfsStep_meets (Tchk := fun n => Kchk * (n * (n + 1) + 1))
     (hpdfs "cqProfileDfsStep" (fun i => cqProfileDfsStep (i "cqCheckBlockage") (i "cqDfsPushChildren"))
       (by simp [profileDfsMod]))
-    hchk' (fun a b h => Nat.mul_le_mul_left Kchk (by nlinarith)) hpush
+    hchk' (fun a b h => Nat.mul_le_mul_left Kchk (by wr_nlinarith)) hpush
   have mkStep : ∀ (V : Type u) [Fintype V] [DecidableEq V],
       Meets ws prog (idx "refLazyDfsStep")
         ((refLazyDfsStepSpec (V := V) ws).withCost fun d _ =>
@@ -912,12 +917,12 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
         (Ka + (Kf + 60 + (Ko + 60) + 50) + 140 + 30) * refOrChildCost d.ro.c d.ro.ell) :=
       hopt.withCost_mono fun (d, _, _) _ => by
         dsimp only
-        have hpos : 1 ≤ refOrChildCost d.ro.c d.ro.ell := by unfold refOrChildCost; dsimp only; omega
-        have h30 : 30 ≤ 30 * refOrChildCost d.ro.c d.ro.ell := by nlinarith
+        have hpos : 1 ≤ refOrChildCost d.ro.c d.ro.ell := by unfold refOrChildCost; dsimp only; wr_omega
+        have h30 : 30 ≤ 30 * refOrChildCost d.ro.c d.ro.ell := by wr_nlinarith
         have : (Ka + (Kf + 60 + (Ko + 60) + 50) + 140 + 30) * refOrChildCost d.ro.c d.ro.ell =
             (Ka + (Kf + 60 + (Ko + 60) + 50) + 140) * refOrChildCost d.ro.c d.ro.ell +
             30 * refOrChildCost d.ro.c d.ro.ell := by ring
-        omega
+        wr_omega
     have hinitP := refProfInitParent_meets (V := V)
       (href "refProfInitParent" (fun i => refProfInitParent (i "refProfCopyEdges") (i "refProfOrParent")) (by simp [refineDfsMod]))
       hce horP
@@ -935,15 +940,15 @@ private theorem refineDfsMod_meetsO_of (Kf Ko Ka Kc Kfl Kfw Kchk : ℕ)
     (href "refLazyProfileDFS" (fun i => refLazyProfileDFS (i "refLazyDfsStep")) (by simp [refineDfsMod]))
     (mkStep V)
   refine hdfs.withCost_mono fun d _ => ?_
-  have hpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; omega
+  have hpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by unfold refComputeProfCost; dsimp only; wr_omega
   have hmul : d.maxSteps * (K * refComputeProfCost d.ro.c d.ro.ell + 50) + 40 ≤
       (K + 90) * (d.maxSteps * refComputeProfCost d.ro.c d.ro.ell + 1) := by
     have h1 : d.maxSteps * (K * refComputeProfCost d.ro.c d.ro.ell + 50) ≤
         d.maxSteps * ((K + 50) * refComputeProfCost d.ro.c d.ro.ell) :=
-      Nat.mul_le_mul_left d.maxSteps (by nlinarith)
+      Nat.mul_le_mul_left d.maxSteps (by wr_nlinarith)
     have h2 : d.maxSteps * ((K + 50) * refComputeProfCost d.ro.c d.ro.ell) =
         (K + 50) * (d.maxSteps * refComputeProfCost d.ro.c d.ro.ell) := by ring
-    nlinarith
+    wr_nlinarith
   exact hmul
 
 /-- Combined uniform-constant verification bundle for `refineDfsMod`:
@@ -980,17 +985,17 @@ theorem refineDfsMod_meetsO :
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets
       (hpd "tdSortedInter" (fun _ => tdSortedInter) (by simp [prefixDataMod]))).withCost_mono
-      fun (as, bs, _) _ => by dsimp only; omega
+      fun (as, bs, _) _ => by dsimp only; wr_omega
   have hadh' : Meets ws prog (idx "tdAdhesion")
       ((tdAdhesionSpec ws).withCost fun (_, B, _, _, _, _, _, _) _ => Ka * (B + 1)) :=
     (tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
       (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
-      hinter' (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by omega))).withCost_mono
-      fun (_, B, _, _, _, _, _, _) _ => by dsimp only [Ka]; omega
+      hinter' (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))).withCost_mono
+      fun (_, B, _, _, _, _, _, _) _ => by dsimp only [Ka]; wr_omega
   have hidx' : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => Kidx * (xs.length + 1)) :=
     (clIdxOf_meets (hcl "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
-      fun (xs, _) _ => by dsimp only [Kidx]; omega
+      fun (xs, _) _ => by dsimp only [Kidx]; wr_omega
   have hchkV' : Meets ws prog (idx "cqCheckVertsInX")
       ((cqCheckVertsInXSpec ws).withCost fun (vs, _, adhList) _ =>
         (Kidx + 100) * (vs.length * (adhList.length + 1) + 1)) :=
@@ -999,37 +1004,37 @@ theorem refineDfsMod_meetsO :
       hidx').withCost_mono fun (vs, _, adhList) _ => by
       dsimp only
       have h1 : Kidx * (adhList.length + 1) + 70 ≤ (Kidx + 70) * (adhList.length + 1) := by
-        nlinarith
+        wr_nlinarith
       have h2 : vs.length * (Kidx * (adhList.length + 1) + 70) ≤
           (Kidx + 70) * (vs.length * (adhList.length + 1)) := by
         calc vs.length * _ ≤ vs.length * ((Kidx + 70) * (adhList.length + 1)) :=
               Nat.mul_le_mul_left _ h1
           _ = (Kidx + 70) * (vs.length * (adhList.length + 1)) := by ring
-      nlinarith
+      wr_nlinarith
   have hfl' : Meets ws prog (idx "cqFindLocalTorso")
       ((cqFindLocalTorsoSpec ws).withCost fun (c, ell, adh, qs, _) _ =>
         Kf * (qs.length * (clMaxVerts c ell * (adh.card + 1) + 1) + 1)) :=
     (cqFindLocalTorso_meets (Tchk := fun a b => (Kidx + 100) * (a * (b + 1) + 1))
       (hblk "cqFindLocalTorso" (fun i => cqFindLocalTorso (i "cqCheckVertsInX"))
         (by simp [blockageMod]))
-      hchkV' (fun _ _ _ h => Nat.mul_le_mul_left (Kidx + 100) (by nlinarith))).withCost_mono
+      hchkV' (fun _ _ _ h => Nat.mul_le_mul_left (Kidx + 100) (by wr_nlinarith))).withCost_mono
       fun (c, ell, adh, qs, _) _ => by
       dsimp only [Kf]
-      set U := clMaxVerts c ell * (adh.card + 1) + 1
-      have hU : 1 ≤ U := by omega
-      have h1 : (Kidx + 100) * U + 90 ≤ (Kidx + 190) * U := by nlinarith
+      wr_set U := clMaxVerts c ell * (adh.card + 1) + 1
+      have hU : 1 ≤ U := by wr_omega
+      have h1 : (Kidx + 100) * U + 90 ≤ (Kidx + 190) * U := by wr_nlinarith
       have h2 := Nat.mul_le_mul_left qs.length h1
-      nlinarith
+      wr_nlinarith
   have hfil' : Meets ws prog (idx "cqFilterInX")
       ((cqFilterInXSpec ws).withCost fun (bs, _, _) _ => Kfl * (bs.length + 1)) :=
     (cqFilterInX_meets
       (hblk "cqFilterInX" (fun _ => cqFilterInX) (by simp [blockageMod]))).withCost_mono
-      fun (bs, _, _) _ => by dsimp only [Kfl]; omega
+      fun (bs, _, _) _ => by dsimp only [Kfl]; wr_omega
   have hrow' : Meets ws prog (idx "cqRowAllAdj")
       ((cqRowAllAdjSpec ws).withCost fun (kB, _, _) _ => 60 * (kB + 1)) :=
     (cqRowAllAdj_meets
       (hblk "cqRowAllAdj" (fun _ => cqRowAllAdj) (by simp [blockageMod]))).withCost_mono
-      fun (kB, _, _) _ => by dsimp only; omega
+      fun (kB, _, _) _ => by dsimp only; wr_omega
   have hchk' : Meets ws prog (idx "cqCheckBlockage")
       ((cqCheckBlockageSpec ws).withCost fun (bs, _, _) _ =>
         Kchk * (bs.length * (bs.length + 1) + 1)) :=
@@ -1038,20 +1043,20 @@ theorem refineDfsMod_meetsO :
         (by simp [blockageMod]))
       hrow').withCost_mono fun (bs, _, _) _ => by
       dsimp only [Kchk]
-      have h1 : 60 * (bs.length + 1) + 90 ≤ 150 * (bs.length + 1) := by nlinarith
+      have h1 : 60 * (bs.length + 1) + 90 ≤ 150 * (bs.length + 1) := by wr_nlinarith
       have h2 := Nat.mul_le_mul_left bs.length h1
-      nlinarith
+      wr_nlinarith
   have hcrow' : Meets ws prog (idx "refCopyStrideRow")
       ((refCopyStrideRowSpec ws).withCost fun d _ => 45 * (d.k + 1)) :=
     (refCopyStrideRow_meets (ws := ws)
       (hhelp "refCopyStrideRow" (fun _ => refCopyStrideRow)
-        (by simp [refineDfsHelpMod]))).withCost_mono fun d _ => by omega
+        (by simp [refineDfsHelpMod]))).withCost_mono fun d _ => by wr_omega
   have hcpMat' : Meets ws prog (idx "refCopyStrideMat")
       ((refCopyStrideMatSpec ws).withCost fun (_, k, _) _ => Kc * (k * (k + 1) + 1)) :=
     (refCopyStrideMat_meets
       (hhelp "refCopyStrideMat" (fun i => refCopyStrideMat (i "refCopyStrideRow"))
         (by simp [refineDfsHelpMod]))
-      hcrow').withCost_mono fun (_, k, _) _ => by dsimp only [Kc]; nlinarith
+      hcrow').withCost_mono fun (_, k, _) _ => by dsimp only [Kc]; wr_nlinarith
   have horRow' : Meets ws prog (idx "refOrSubAdjRow")
       ((refOrSubAdjRowSpec ws).withCost fun d _ =>
         (2 * Kidx + 120) * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1))) :=
@@ -1059,14 +1064,14 @@ theorem refineDfsMod_meetsO :
       (hhelp "refOrSubAdjRow" (fun i => refOrSubAdjRow (i "clIdxOf"))
         (by simp [refineDfsHelpMod]))
       hidx').withCost_mono fun d _ => by
-      set L := d.srcV.length + d.dstV.length + 1
-      have hL : 1 ≤ L := by omega
+      wr_set L := d.srcV.length + d.dstV.length + 1
+      have hL : 1 ≤ L := by wr_omega
       have h1 : Kidx * (d.srcV.length + d.dstV.length + 2) + 80 ≤ (2 * Kidx + 80) * L := by
-        have := Nat.mul_le_mul_left Kidx (show d.srcV.length + d.dstV.length + 2 ≤ 2 * L by omega)
-        nlinarith
+        have := Nat.mul_le_mul_left Kidx (show d.srcV.length + d.dstV.length + 2 ≤ 2 * L by wr_omega)
+        wr_nlinarith
       have h2 := Nat.mul_le_mul_left (d.sub.length + 1) h1
-      have h4 : 40 ≤ 40 * ((d.sub.length + 1) * L) := Nat.le_mul_of_pos_right 40 (by nlinarith)
-      nlinarith
+      have h4 : 40 ≤ 40 * ((d.sub.length + 1) * L) := Nat.le_mul_of_pos_right 40 (by wr_nlinarith)
+      wr_nlinarith
   have horSub' : Meets ws prog (idx "refOrSubAdj")
       ((refOrSubAdjSpec ws).withCost fun d _ =>
         Ko * (d.sub.length * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)) + 1)) :=
@@ -1075,13 +1080,13 @@ theorem refineDfsMod_meetsO :
         (by simp [refineDfsHelpMod]))
       horRow').withCost_mono fun d _ => by
       dsimp only [Ko]
-      set U := (d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)
-      have hU : 1 ≤ U := by dsimp only [U]; nlinarith
-      have h1 : (2 * Kidx + 120) * U + 45 ≤ (2 * Kidx + 165) * U := by nlinarith
+      wr_set U := (d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)
+      have hU : 1 ≤ U := by dsimp only [U]; wr_nlinarith
+      have h1 : (2 * Kidx + 120) * U + 45 ≤ (2 * Kidx + 165) * U := by wr_nlinarith
       have h2 := Nat.mul_le_mul_left d.sub.length h1
       change d.sub.length * ((2 * Kidx + 120) * U + 45) + 35 ≤
         (2 * Kidx + 200) * (d.sub.length * U + 1)
-      nlinarith
+      wr_nlinarith
   exact refineDfsMod_meetsO_of Kf Ko Ka Kc Kfl kClFwAll Kchk hpdfs href
     hfw' hadh' hfl' hfil' hchk' hcpMat' horSub'
 

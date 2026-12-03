@@ -61,7 +61,7 @@ theorem folioTable_lift_isValid {gl : GlueLayout} {X_J : List ℕ} (hXJ_nd : X_J
     (hrows : entries_G.map Prod.fst = entries_J.map Prod.fst)
     (hvalG : ∀ e ∈ entries_G, e.2.IsValid gl.G (X_J.map fun v => gl.uList.getD v 0) e.1) :
     IsFolioTable gl.G (X_J.map fun v => gl.uList.getD v 0) (X_G_nodup hXJ_nd hXJ_lt) gl.d entries_G := by
-  set X_G := X_J.map fun v => gl.uList.getD v 0
+  wr_set X_G := X_J.map fun v => gl.uList.getD v 0
   have hXG_nd : X_G.Nodup := X_G_nodup hXJ_nd hXJ_lt
   have hlenX : X_G.length = X_J.length := List.length_map _
   have hlenE : entries_G.length = entries_J.length := by
@@ -93,7 +93,7 @@ theorem folioTable_lift_isValid {gl : GlueLayout} {X_J : List ℕ} (hXJ_nd : X_J
     | _ R =>
       obtain ⟨hdet, hmodG⟩ := hc
       obtain ⟨spec, _, ⟨iso⟩⟩ := exists_iso_canonical_concreteRow hXG_nd R hdet
-      set Rsp := spec.toConcreteRow
+      wr_set Rsp := spec.toConcreteRow
       have hRspG : Rsp.IsValid X_G.length := spec.toConcreteRow_isValid
       have hRspJ : Rsp.IsValid X_J.length := hlenX ▸ hRspG
       have hRsp_det : Rsp.detail ≤ gl.d := spec.toConcreteRow_detail_le
@@ -159,11 +159,11 @@ theorem skipWitness_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
     (hskip : Meets w prog skipEncP ((rmSkipEncListsSpec w).withCost fun ls _ => rmSkipEncListsCost ls.length)) :
     Meets w prog f ((skipWitnessSpec w).withCost fun W _ => skipWitnessCost W) := by
   sep_enter W with hwW hbrW htrW hjeW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hW_enc : W.encode = encLists W.branches ++ encLists W.branchTrees ++ encList W.joinEdges := rfl
   have hW_len : W.encode.length =
       (encLists W.branches).length + (encLists W.branchTrees).length + (1 + W.joinEdges.length) := by
-    rw [hW_enc, List.length_append, List.length_append]; simp [encList]; omega
+    rw [hW_enc, List.length_append, List.length_append]; simp [encList]; wr_omega
   have hsplit_W : Assn.list wJPtr W.encode =
       Assn.list wJPtr (encLists W.branches) *
       Assn.list (wJPtr + (encLists W.branches).length) (encLists W.branchTrees) *
@@ -173,7 +173,7 @@ theorem skipWitness_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
   sep_step from W.branches -- p := skipEncP(wJPtr)
   sep_step from W.branchTrees -- p := skipEncP(p)
   have hje_pos : 0 < (encList W.joinEdges).length := by simp [encList]
-  have hp1_eq : p_1 = wJPtr + (encLists W.branches).length + (encLists W.branchTrees).length := by omega
+  have hp1_eq : p_1 = wJPtr + (encLists W.branches).length + (encLists W.branchTrees).length := by wr_omega
   subst hp1_eq
   sep_step -- jLen := mem[p]
   have hjLen_eq : jLen = W.joinEdges.length := by rw [‹jLen = _›]; rfl
@@ -181,7 +181,7 @@ theorem skipWitness_meets {w : ℕ} {prog : Program} {f skipEncP : ℕ}
   sep_apply hsplit_W.symm
   unfold skipWitnessCost
   sep_step -- return p + 1 + jLen
-  all_goals omega
+  all_goals wr_omega
 
 /-- Lifts one encoded folio-table entry `(R_J, W_J)` at `mem[inPosCell]`, copies `R_J.encode` to
 `outPos`, lifts `W_J` to `W_G` at `outPos + R_J.encode.length`, updates `mem[inPosCell]` to the
@@ -308,20 +308,20 @@ def liftOneTableEntryCost (gl : GlueLayout) (R_J : ConcreteRow) (W_J : RowWitnes
   liftOneWitnessCost gl R_J W_J eCap + 220
 
 private lemma graph_encode_len_lift (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  simp [Graph.encode, encPairs, Graph.m]; omega
+  simp [Graph.encode, encPairs, Graph.m]; wr_omega
 
 private lemma block_split3 {a s1 s2 cap : ℕ} (h : s1 + s2 ≤ cap) :
     Assn.block a cap =
       Assn.block a s1 * Assn.block (a + s1) s2 * Assn.block (a + s1 + s2) (cap - s1 - s2) := by
-  rw [show a + s1 + s2 = a + (s1 + s2) by omega, ← Assn.block_add, ← Assn.block_add,
-    show s1 + s2 + (cap - s1 - s2) = cap by omega]
+  rw [show a + s1 + s2 = a + (s1 + s2) by wr_omega, ← Assn.block_add, ← Assn.block_add,
+    show s1 + s2 + (cap - s1 - s2) = cap by wr_omega]
 
 private lemma block_merge_rem {a s1 s2 wLen cap : ℕ} (h1 : wLen ≤ s2) (h2 : s1 + s2 ≤ cap) :
     Assn.block (a + s1 + wLen) (s2 - wLen) * Assn.block (a + s1 + s2) (cap - s1 - s2) =
       Assn.block (a + (s1 + wLen)) (cap - (s1 + wLen)) := by
-  rw [show a + s1 + s2 = a + s1 + wLen + (s2 - wLen) by omega, ← Assn.block_add,
-    show a + (s1 + wLen) = a + s1 + wLen by omega,
-    show s2 - wLen + (cap - s1 - s2) = cap - (s1 + wLen) by omega]
+  rw [show a + s1 + s2 = a + s1 + wLen + (s2 - wLen) by wr_omega, ← Assn.block_add,
+    show a + (s1 + wLen) = a + s1 + wLen by wr_omega,
+    show s2 - wLen + (cap - s1 - s2) = cap - (s1 + wLen) by wr_omega]
 
 theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP oneWitP skipWitP : ℕ}
     (hp : prog.procs[f]? = some (liftOneTableEntryProg skipEncP copyP oneWitP skipWitP))
@@ -337,20 +337,20 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
     hEntW, hgW, hicW, hinW, huW, hvoW, hesW, heoW, heluW, helvW, hpoW, hpdW, hrnW, hrpoW,
     hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, houtW, hworkW,
     h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, hcmW, hrnbW, hrneW, hjN2W, hjM2W, hwJ2W, hwCapW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hwork_mono := liftOneWitnessWorkSize_mono (jN := gl.CG.J.n) (gN := gl.G.n) (c := gl.c)
     (trCap := trCap) (jnCap := jnCap) (eCap := eCap) (maxA := gl.maxA) (maxRepN := gl.maxRepN)
     (wLocCap := gl.wLocCap) hrN_le hrM_le
   have hB_lt_w : liftWorkB gl.G.n R_J.graph.m trCap eCap < 2 ^ w := by
     have hle : liftWorkB gl.G.n R_J.graph.m trCap eCap ≤
         liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c R_J.graph.n R_J.graph.m trCap jnCap eCap gl.maxA gl.maxRepN gl.wLocCap := by
-      unfold liftOneWitnessWorkSize liftWorkP1Size; omega
-    omega
+      unfold liftOneWitnessWorkSize liftWorkP1Size; wr_omega
+    wr_omega
   have hC_lt_w : liftWorkC gl.c R_J.graph.m trCap < 2 ^ w := by
     have hle : liftWorkC gl.c R_J.graph.m trCap ≤
         liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c R_J.graph.n R_J.graph.m trCap jnCap eCap gl.maxA gl.maxRepN gl.wLocCap := by
-      unfold liftOneWitnessWorkSize liftWorkP1Size; omega
-    omega
+      unfold liftOneWitnessWorkSize liftWorkP1Size; wr_omega
+    wr_omega
   have hR_enc : R_J.encode = R_J.graph.encode ++ encLists R_J.labels := rfl
   have hR_glen : R_J.graph.encode.length = 2 + 2 * R_J.graph.m := graph_encode_len_lift R_J.graph
   have hR_len : R_J.encode.length = R_J.graph.encode.length + (encLists R_J.labels).length := by
@@ -362,13 +362,13 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
   have hW_enc : W_J.encode = encLists W_J.branches ++ encLists W_J.branchTrees ++ encList W_J.joinEdges := rfl
   have hW_len : W_J.encode.length =
       (encLists W_J.branches).length + (encLists W_J.branchTrees).length + (1 + R_J.graph.m) := by
-    rw [hW_enc, List.length_append, List.length_append]; simp [encList, hje_len]; omega
+    rw [hW_enc, List.length_append, List.length_append]; simp [encList, hje_len]; wr_omega
   have hsplit_in : Assn.list inPos (R_J.encode ++ W_J.encode) =
       Assn.list inPos R_J.graph.encode *
       Assn.list (inPos + 2 + R_J.graph.m + R_J.graph.m) (encLists R_J.labels) *
       Assn.list (inPos + R_J.encode.length) W_J.encode := by
     rw [Assn.list_append, hR_enc, Assn.list_append]
-    have haddr : inPos + R_J.graph.encode.length = inPos + 2 + R_J.graph.m + R_J.graph.m := by omega
+    have haddr : inPos + R_J.graph.encode.length = inPos + 2 + R_J.graph.m + R_J.graph.m := by wr_omega
     rw [haddr, ← hR_enc]
   sep_step -- inPos := mem[inPosCell]
   sep_apply hsplit_in
@@ -379,20 +379,20 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
   have hrM_eq : rM_J = R_J.graph.m := by rw [‹rM_J = _›]; rfl
   subst hrM_eq
   sep_step from R_J.labels -- wJPtr := skipEncP(...)
-  have hwJ_eq : wJPtr = inPos + R_J.encode.length := by rw [‹wJPtr = _›]; omega
+  have hwJ_eq : wJPtr = inPos + R_J.encode.length := by rw [‹wJPtr = _›]; wr_omega
   subst hwJ_eq
   sep_apply (show Assn.list inPos R_J.graph.encode *
       Assn.list (inPos + 2 + R_J.graph.m + R_J.graph.m) (encLists R_J.labels) =
       Assn.list inPos R_J.encode by
-    rw [hR_enc, Assn.list_append, show inPos + R_J.graph.encode.length = inPos + 2 + R_J.graph.m + R_J.graph.m by omega])
+    rw [hR_enc, Assn.list_append, show inPos + R_J.graph.encode.length = inPos + 2 + R_J.graph.m + R_J.graph.m by wr_omega])
   sep_step -- rLen := wJPtr - inPos
-  have hrLen_eq : rLen = R_J.encode.length := by omega
+  have hrLen_eq : rLen = R_J.encode.length := by wr_omega
   subst hrLen_eq
   have hneed_def : liftEntryOutNeed gl.G.n R_J =
       R_J.encode.length + (2 * (1 + R_J.graph.n + gl.G.n) + (1 + R_J.graph.m)) := rfl
-  have hR_le_out : R_J.encode.length ≤ outCap := by omega
-  set wOutCap := 2 * (1 + R_J.graph.n + gl.G.n) + (1 + R_J.graph.m)
-  sep_apply (block_split3 (a := outPos) (s1 := R_J.encode.length) (s2 := wOutCap) (cap := outCap) (by omega))
+  have hR_le_out : R_J.encode.length ≤ outCap := by wr_omega
+  wr_set wOutCap := 2 * (1 + R_J.graph.n + gl.G.n) + (1 + R_J.graph.m)
+  sep_apply (block_split3 (a := outPos) (s1 := R_J.encode.length) (s2 := wOutCap) (cap := outCap) (by wr_omega))
   refine se_unpack_block
     (pre := [liftGlueMem gl gPtr uPtr vOwnerPtr eSupPtr eOrigPtr eLocUPtr eLocVPtr
         portsOffPtr portsDataPtr repNPtr repPrivOffPtr
@@ -405,14 +405,14 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
   sep_step from (R_J.encode, dst0) -- x := copyP(...)
   unfold liftWorkB at hB_lt_w; unfold liftWorkC at hC_lt_w
   sep_step -- szB := ...
-  have hszB : szB = liftWorkB gl.G.n R_J.graph.m trCap eCap := by rw [‹szB = _›]; unfold liftWorkB; omega
+  have hszB : szB = liftWorkB gl.G.n R_J.graph.m trCap eCap := by rw [‹szB = _›]; unfold liftWorkB; wr_omega
   subst hszB
   sep_step -- szC := ...
-  have hszC : szC = liftWorkC gl.c R_J.graph.m trCap := by rw [‹szC = _›]; unfold liftWorkC; omega
+  have hszC : szC = liftWorkC gl.c R_J.graph.m trCap := by rw [‹szC = _›]; unfold liftWorkC; wr_omega
   subst hszC
-  set wSzCur := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c R_J.graph.n R_J.graph.m
+  wr_set wSzCur := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c R_J.graph.n R_J.graph.m
     trCap jnCap eCap gl.maxA gl.maxRepN gl.wLocCap
-  set wSzMax := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c rNCap rMCap
+  wr_set wSzMax := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c rNCap rMCap
     trCap jnCap eCap gl.maxA gl.maxRepN gl.wLocCap
   sep_apply (show Assn.block workBuf wSzMax =
       Assn.block workBuf wSzCur * Assn.block (workBuf + wSzCur) (wSzMax - wSzCur) by
@@ -435,9 +435,9 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
       origVOffPtr origVDataPtr origEOffPtr origEDataPtr tblOffPtr tblDataPtr
       (outPos + R_J.encode.length) workBuf :=
     ⟨hXJ_lt, hRJ, hRJ_det, hWJ, htrCap, hjnCap, heCapTot, le_rfl, hEntW,
-     hgW, by omega, huW, hvoW, hesW, heoW, heluW, helvW, hpoW, hpdW, hrnW, hrpoW,
-     hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, by omega, by omega,
-     h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, by omega, by omega, by omega,
+     hgW, by wr_omega, huW, hvoW, hesW, heoW, heluW, helvW, hpoW, hpdW, hrnW, hrpoW,
+     hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, by wr_omega, by wr_omega,
+     h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, by wr_omega, by wr_omega, by wr_omega,
      hjN2W, hjM2W, hwJ2W, hwCapW⟩
   sep_step from (gl, X_J, R_J, W_J, trCap, jnCap, eCap, wOutCap) -- outEnd := oneWitP(...)
   sep_apply (show Assn.list gPtr gl.G.encode *
@@ -464,11 +464,11 @@ theorem liftOneTableEntry_meets {w : ℕ} {prog : Program} {f skipEncP copyP one
   have hmerge_out : Assn.block (outPos + R_J.encode.length + W_G.encode.length) (wOutCap - W_G.encode.length) *
       Assn.block (outPos + R_J.encode.length + wOutCap) (outCap - R_J.encode.length - wOutCap) =
       Assn.block (outPos + (R_J.encode ++ W_G.encode).length) (outCap - (R_J.encode ++ W_G.encode).length) := by
-    rw [List.length_append]; exact block_merge_rem hWG_le (by omega)
+    rw [List.length_append]; exact block_merge_rem hWG_le (by wr_omega)
   sep_apply hmerge_out
   unfold liftOneTableEntryCost skipWitnessCost
   sep_step -- return outEnd
-  rw [hlbl_len, hbr_len, htr_len]; push_cast; omega
+  rw [hlbl_len, hbr_len, htr_len]; push_cast; wr_omega
 
 /-! ## Section 3: Full table-lifting loop (`liftFolioTableProg`, Lemma 14.2) -/
 
@@ -638,9 +638,9 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
     huW, hvoW, hesW, heoW, heluW, helvW, hpoW, hpdW, hrnW, hrpoW,
     hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, houtW, hworkW,
     h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, hcmW, hrnbW, hrneW, hjN2W, hjM2W, htblJ2W, hwCapW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have htblJ_pos : 0 < (encodeFolioTable entries_J).length := by simp [encodeFolioTable]
-  have houtCap_pos : 1 ≤ tblOutCap := by omega
+  have houtCap_pos : 1 ≤ tblOutCap := by wr_omega
   sep_step -- numE := mem[tblJPtr]
   have hnumE_eq : numE = entries_J.length := by rw [‹numE = _›]; rfl
   subst hnumE_eq
@@ -674,6 +674,10 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
   sep_apply (show (tblOutPtr ↦ entries_J.length) = Assn.list tblOutPtr [entries_J.length] by simp)
   sep_apply (show (inPosCell ↦ (tblJPtr + 1)) = (inPosCell ↦ (tblJPtr + folioTableOff entries_J 0)) by
     rw [folioTableOff_zero])
+  -- initial output buffer capacity fits the remaining entries
+  have houtNeed0 : (List.flatMap (fun p : ConcreteRow × RowWitness => p.1.encode ++ p.2.encode) []).length +
+      1 + liftEntriesOutNeed gl.G.n (List.drop 0 entries_J) ≤ tblOutCap := by
+    simpa using houtNeed
   sep_while
     (fun (st : ℕ × List (ConcreteRow × RowWitness)) =>
       let k := st.1; let entriesG := st.2
@@ -704,14 +708,14 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
     (fun st => entries_J.length - st.1)
     from (0, [])
     with ⟨k, entriesG⟩
-  · have hk : k < entries_J.length := by omega
-    set e := entries_J[k]'hk
+  · have hk : k < entries_J.length := by wr_omega
+    wr_set e := entries_J[k]'hk
     have he_mem : e ∈ entries_J := List.getElem_mem hk
     have he_val := hTblJ.1 e he_mem
     have he_cap := hEntCap e he_mem
-    set inPre := entries_J.length :: (entries_J.take k).flatMap fun p => p.1.encode ++ p.2.encode
-    set inSuf := (entries_J.drop (k + 1)).flatMap fun p => p.1.encode ++ p.2.encode
-    have hinPre_len : inPre.length = folioTableOff entries_J k := by simp [inPre, folioTableOff]; omega
+    wr_set inPre := entries_J.length :: (entries_J.take k).flatMap fun p => p.1.encode ++ p.2.encode
+    wr_set inSuf := (entries_J.drop (k + 1)).flatMap fun p => p.1.encode ++ p.2.encode
+    have hinPre_len : inPre.length = folioTableOff entries_J k := by simp [inPre, folioTableOff]; wr_omega
     have htbl_split : Assn.list tblJPtr (encodeFolioTable entries_J) =
         Assn.list tblJPtr inPre *
         Assn.list (tblJPtr + folioTableOff entries_J k) (e.1.encode ++ e.2.encode) *
@@ -724,9 +728,9 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
         folioTableOff entries_J k + e.1.encode.length + e.2.encode.length + inSuf.length := by
       rw [encodeFolioTable_split hk, List.length_append, List.length_append, List.length_append]
       change inPre.length + (e.1.encode.length + e.2.encode.length) + inSuf.length = _
-      rw [hinPre_len]; omega
+      rw [hinPre_len]; wr_omega
     sep_apply htbl_split
-    set outPref := entries_J.length :: entriesG.flatMap fun p => p.1.encode ++ p.2.encode
+    wr_set outPref := entries_J.length :: entriesG.flatMap fun p => p.1.encode ++ p.2.encode
     have houtPref_len : outPref.length = (entriesG.flatMap fun p => p.1.encode ++ p.2.encode).length + 1 := rfl
     have hdrop_need : liftEntriesOutNeed gl.G.n (entries_J.drop k) =
         liftEntryOutNeed gl.G.n e.1 + liftEntriesOutNeed gl.G.n (entries_J.drop (k + 1)) :=
@@ -738,16 +742,16 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
         origVOffPtr origVDataPtr origEOffPtr origEDataPtr tblOffPtr tblDataPtr
         (tblOutPtr + outPref.length) workBuf :=
       ⟨hXJ_lt, he_val.1, he_val.2.1, he_val.2.2, he_cap.1, he_cap.2.1, he_cap.2.2.1, he_cap.2.2.2.1,
-       he_cap.2.2.2.2, by omega, hEntW, hgW, hicW, by omega,
+       he_cap.2.2.2.2, by wr_omega, hEntW, hgW, hicW, by wr_omega,
        huW, hvoW, hesW, heoW, heluW, helvW, hpoW, hpdW, hrnW, hrpoW,
-       hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, by omega, hworkW,
-       h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, hcmW, hrnbW, hrneW, hjN2W, hjM2W, by omega, hwCapW⟩
+       hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, by wr_omega, hworkW,
+       h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW, hctW, hcmW, hrnbW, hrneW, hjN2W, hjM2W, by wr_omega, hwCapW⟩
     sep_apply (show Assn.block (tblOutPtr + ((entriesG.flatMap fun p => p.1.encode ++ p.2.encode).length + 1))
         (tblOutCap - ((entriesG.flatMap fun p => p.1.encode ++ p.2.encode).length + 1)) =
         Assn.block (tblOutPtr + outPref.length) (tblOutCap - outPref.length) by rw [houtPref_len])
     sep_step from (gl, X_J, e.1, e.2, tblJPtr + folioTableOff entries_J k, rNCap, rMCap, trCap, jnCap, eCap, tblOutCap - outPref.length) -- oneEntryP
     sep_apply htbl_split.symm
-    set entriesG' := entriesG ++ [(e.1, W_G)]
+    wr_set entriesG' := entriesG ++ [(e.1, W_G)]
     have houtPref_next : (entries_J.length :: entriesG'.flatMap fun p => p.1.encode ++ p.2.encode) =
         outPref ++ (e.1.encode ++ W_G.encode) := by
       simp [entriesG', outPref, List.flatMap_append]
@@ -764,7 +768,7 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
       rw [hlen_next, ← Nat.add_assoc, Nat.sub_sub])
     sep_apply (show (inPosCell ↦ (tblJPtr + folioTableOff entries_J k + e.1.encode.length + e.2.encode.length)) =
         (inPosCell ↦ (tblJPtr + folioTableOff entries_J (k + 1))) by
-      rw [folioTableOff_succ entries_J hk]; dsimp only [e]; congr 1; omega)
+      rw [folioTableOff_succ entries_J hk]; dsimp only [e]; congr 1; wr_omega)
     have hrows_next : entriesG'.map Prod.fst = (entries_J.take (k + 1)).map Prod.fst := by
       simp only [entriesG', List.map_append, List.map_singleton, hinv_1,
         List.take_succ_eq_append_getElem hk]; rfl
@@ -776,9 +780,9 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
     have hrem_next : (entries_J.length :: entriesG'.flatMap fun p => p.1.encode ++ p.2.encode).length +
         liftEntriesOutNeed gl.G.n (entries_J.drop (k + 1)) ≤ tblOutCap := by
       have := ‹(e.1.encode ++ W_G.encode).length ≤ liftEntryOutNeed gl.G.n e.1›
-      simp only [List.length_cons] at hlen_next ⊢; omega
+      simp only [List.length_cons] at hlen_next ⊢; wr_omega
     have hout_next : outPos = tblOutPtr + ((entriesG'.flatMap fun p => p.1.encode ++ p.2.encode).length + 1) := by
-      rw [‹outPos = _›]; simp only [List.length_cons] at hlen_next ⊢; omega
+      rw [‹outPos = _›]; simp only [List.length_cons] at hlen_next ⊢; wr_omega
     sep_step -- k := k + 1
     · have hdc : ((entries_J.drop k).map fun p => liftOneTableEntryCost gl p.1 p.2 eCap + 50).sum =
           liftOneTableEntryCost gl e.1 e.2 eCap + 50 +
@@ -788,8 +792,8 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
           (liftOneTableEntryCost gl e.1 e.2 eCap : ℤ) + 50 +
           (((entries_J.drop (k + 1)).map fun p => liftOneTableEntryCost gl p.1 p.2 eCap + 50).sum : ℤ) := by
         exact_mod_cast hdc
-      push_cast at hdcZ ⊢; linarith
-  · have hkeq : k = entries_J.length := by omega
+      push_cast at hdcZ ⊢; wr_linarith
+  · have hkeq : k = entries_J.length := by wr_omega
     subst hkeq
     have hrows_full : entriesG.map Prod.fst = entries_J.map Prod.fst := by simpa using hinv_1
     have hlenG : entriesG.length = entries_J.length := by
@@ -806,11 +810,11 @@ theorem liftFolioTable_meets {w : ℕ} {prog : Program} {f oneEntryP : ℕ}
         Assn.block inPosCell 1 by
       simpa using (Assn.list_le_block (a := inPosCell) (l := [tblJPtr + folioTableOff entries_J entries_J.length]) rfl))
     have henc_le : (encodeFolioTable entriesG).length ≤ tblOutCap := by
-      rw [← henc_eq]; simp only [List.length_cons] at hinv_3 ⊢; omega
+      rw [← henc_eq]; simp only [List.length_cons] at hinv_3 ⊢; wr_omega
     sep_step -- return outPos
   · simp only [List.drop_zero, liftFolioTableCost]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; linarith))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; wr_linarith))
   · simp
 
 /-! ## Section 4: Deterministic linkable module `liftMod` (Lemma 14.2) -/

@@ -48,11 +48,11 @@ theorem connChipStarArrays_structValid {S : SBDState} {edges vertices : List ℕ
     simp only [connChipStarArrays, List.length_append, List.length_take, List.length_drop,
       hT.len_nLeafEdge]
     dsimp only [starArr]
-    omega
+    wr_omega
   have hVG : (connChipStarArrays S edges vertices).vGlob.length = S.hg.capV := by
     simp only [connChipStarArrays, List.length_append, List.length_drop, hT.len_vGlob]
     dsimp only [starArr]
-    omega
+    wr_omega
   exact ⟨hT.len_nActive,hT.len_nIsLeaf,hLE,hT.len_nDeg,hT.len_nSize,hT.len_nParEdge,
     hT.len_nEdgeHead,hT.len_teActive,hT.len_teAdhHead,hT.len_teAdhLen,hT.len_hNode,hT.len_hOpp,
     hT.len_hEdge,hT.len_hPrev,hT.len_hNext,hT.len_hTorsoE,hT.len_aVert,hT.len_aNext,hVG,
@@ -75,9 +75,9 @@ theorem connChipStarArrays_leafLabel {S : SBDState} {edges vertices : List ℕ}
   have hlen : ((starArr S edges.length vertices.length).nLeafEdge.take 1).length = 1 := by
     simp only [List.length_take, hT.len_nLeafEdge]
     change min 1 S.capN = 1
-    omega
+    wr_omega
   change (_ ++ (edges ++ _)).getD (i + 1) 0 = _
-  rw [List.getD_append_right _ _ _ _ (by rw [hlen]; omega), hlen]
+  rw [List.getD_append_right _ _ _ _ (by rw [hlen]; wr_omega), hlen]
   simp only [Nat.add_sub_cancel]
   exact List.getD_append _ _ _ _ hi
 
@@ -120,13 +120,13 @@ theorem connChipStarArraysInit_meets {w : ℕ} {prog : Program} {f arrP copyP : 
     Meets w prog f ((connChipStarArraysSpec w).withCost fun x _ =>
       550 * x.2.2.1.length + 60 * x.2.2.2.length + 800) := by
   sep_enter ⟨L,S,edges,vertices⟩ with hS hAd hpos hN hTE hE hV hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hnew := connChipStarArrays_structValid (edges := edges) (vertices := vertices) hS hN hV
   have hT := starArr_structValid hS edges.length vertices.length
   have hleafFits : 1 + edges.length ≤ (starArr S edges.length vertices.length).nLeafEdge.length := by
     rw [hT.len_nLeafEdge]
     change 1 + edges.length ≤ S.capN
-    omega
+    wr_omega
   have hvertexFits : vertices.length ≤ (starArr S edges.length vertices.length).vGlob.length := by
     rw [hT.len_vGlob]
     exact hV

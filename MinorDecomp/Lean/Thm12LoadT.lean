@@ -73,7 +73,7 @@ lemma start_cliqBags_stripT_le (G : Graph) (T : TreeDecomp) (t : ℕ) :
       cases T.bags[t]? with
       | none => simp
       | some b => simpa using length_fbList_le _ _ b
-    omega
+    wr_omega
 
 set_option maxHeartbeats 2000000 in
 theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
@@ -88,7 +88,7 @@ theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
   have hK : T.k = T.bags.length := rfl
   have hEn : T.encode = encLists T.bags ++ encPairs T.treeEdges := rfl
   have hEl : (encLists T.bags).length = 1 + (T.bags.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hSK := start_bagFn_take T.bags (le_refl T.bags.length)
   rw [List.take_length] at hSK
   have hP := length_encPairs T.treeEdges
@@ -134,9 +134,9 @@ theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
         (T.bags.length + 1 + (T.treeEdges.length + T.treeEdges.length) +
           (T.treeEdges.length + T.treeEdges.length) + 0) + (start (bagFn T.bags) T.k -
         start (bagFn (T.bags.map (fbList (incNbrList G) (elPsiL G.n (isoList G)))))
-          T.bags.length) by simp only [thLoadZ, hK] at hSD ⊢; omega]
+          T.bags.length) by simp only [thLoadZ, hK] at hSD ⊢; wr_omega]
     simp only [List.replicate_add, Assn.list_append, List.length_append, List.length_replicate]
-    rw [show W + (T.bags.length + 1) = W + T.bags.length + 1 by omega]
+    rw [show W + (T.bags.length + 1) = W + T.bags.length + 1 by wr_omega]
     ac_rfl)
   rw [hEn]
   have hK0 : (encLists T.bags ++ encPairs T.treeEdges)[0]'(by simp [encLists]) =
@@ -150,7 +150,7 @@ theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
       incNbrList G, G.n, elPsiL G.n (isoList G)⟩)) T.bags.length < 2 ^ w := by
     show W + T.bags.length + 1 + start (bagFn (T.bags.map (fbList (incNbrList G)
       (elPsiL G.n (isoList G))))) T.bags.length < 2 ^ w
-    omega
+    wr_omega
   -- the bags of `stripT G T`
   sep_step from (⟨T.bags, encPairs T.treeEdges, incNbrList G, G.n,
     elPsiL G.n (isoList G)⟩ : RsIn)
@@ -160,7 +160,7 @@ theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
   have hlo := length_offsets T.bags.length (bagFn (T.bags.map
     (fbList (incNbrList G) (elPsiL G.n (isoList G)))))
   have hO : (offsets T.bags.length (bagFn (T.bags.map
-      (fbList (incNbrList G) (elPsiL G.n (isoList G))))))[T.bags.length]'(by omega) =
+      (fbList (incNbrList G) (elPsiL G.n (isoList G))))))[T.bags.length]'(by wr_omega) =
       start (bagFn (T.bags.map (fbList (incNbrList G) (elPsiL G.n (isoList G)))))
         T.bags.length := by
     rw [← List.getD_eq_getElem _ 0, offsets_getD _ (le_refl _)]
@@ -212,7 +212,7 @@ theorem thLoadT_meets {w : ℕ} {p : Program} {f rsP cp ibd : ℕ}
   rw [show (bdTreeGraph (stripT G T)).n = T.k from hTn, ← hEn]
   sep_step
   all_goals first
-    | omega
-    | (simp only [thLoadTCost, incBuildCost, hTn, hTm]; omega)
+    | wr_omega
+    | (simp only [thLoadTCost, incBuildCost, hTn, hTm]; wr_omega)
 
 end MinorDecomp

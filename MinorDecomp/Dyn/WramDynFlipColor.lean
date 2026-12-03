@@ -57,7 +57,7 @@ theorem dynScrZeroWords_add_flipColorScr_le_initScrSize {M k n : ℕ} {h : DynHd
   unfold dynScrZeroWords dynFlipColorScrWords dynInitScrSize
   rw [hn, hcap]
   dsimp only at h1 ⊢
-  omega
+  wr_omega
 
 /-- Parameter-only work factor per node on the root path of `dynFlipColor` (independent of `n`). -/
 def dynFlipColorWorkFactor (k numColors : ℕ) (φ : MSO2Formula numColors) : ℕ :=
@@ -230,7 +230,7 @@ private lemma dynWitCtxList_flipColor_assn {numColors : ℕ} (ℓ p : ℕ)
 private lemma dynFlipScr_split (p total n1 n2 : ℕ) (h : n1 + n2 ≤ total) :
     Assn.block p total =
       Assn.block p n1 * Assn.block (p + n1) n2 * Assn.block (p + n1 + n2) (total - (n1 + n2)) := by
-  have h1 : total = n1 + (n2 + (total - (n1 + n2))) := by omega
+  have h1 : total = n1 + (n2 + (total - (n1 + n2))) := by wr_omega
   conv_lhs => rw [h1, Assn.block_add, Assn.block_add]
   rw [Nat.add_assoc, mul_assoc]
 
@@ -238,7 +238,7 @@ private lemma dynFlipList_block_rejoin (p capOut : ℕ) (xs : List ℕ) (hle : x
     Assn.list p xs * Assn.block (p + xs.length) (capOut - xs.length) ≤ Assn.block p capOut := by
   have h1 : Assn.list p xs ≤ Assn.block p xs.length := Assn.list_le_block rfl
   have h2 := Assn.mul_le_mul_of_le h1 (le_refl (Assn.block (p + xs.length) (capOut - xs.length)))
-  rw [← Assn.block_add, show xs.length + (capOut - xs.length) = capOut by omega] at h2
+  rw [← Assn.block_add, show xs.length + (capOut - xs.length) = capOut by wr_omega] at h2
   exact h2
 
 private lemma dynFlipColor_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula numColors} {hp : ℕ}
@@ -259,25 +259,25 @@ private lemma dynFlipColor_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula
     n + Swit + σ * 2 * Q * Q + witScr + 64 < 2 ^ ws ∧
     n + cap < 2 ^ ws := by
   intro ell B cap A Q Swit σ hL witScr
-  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by omega
+  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by wr_omega
   unfold dynOpsWsBound at hbound
   dsimp only at hbound
   have hcap_pos : 4 ≤ cap := dynCap_pos M k n
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
   have hcap_le_BB : cap ≤ cap * (B * B) :=
-    Nat.le_mul_of_pos_right cap (Nat.mul_pos (by omega) (by omega))
+    Nat.le_mul_of_pos_right cap (Nat.mul_pos (by wr_omega) (by wr_omega))
   have hn_lt_cap : n < cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    omega
-  have hSwit_le : Swit ≤ cap * Swit := Nat.le_mul_of_pos_left Swit (by omega)
+    wr_omega
+  have hSwit_le : Swit ≤ cap * Swit := Nat.le_mul_of_pos_left Swit (by wr_omega)
   change cap + cap * (B * B) + cap * dynScl k + cap * Swit + 3 * B +
     clAutWrapScrWords (leanSmallClosureC k) ell + witScr + hL +
     2 * leanSmallClosureC k * (cap + 1) + n + 2 ^ numColors + 3 ^ B + σ * 2 * Q * Q + Q + 256 <
     2 ^ ws at hbound
   generalize 2 ^ numColors = p2 at hbound ⊢
   generalize 3 ^ B = p3 at hbound
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma dynFlipColor_cost_bound {K1 K2 K3 M k numColors n pathLen : ℕ}
     {φ : MSO2Formula numColors}
@@ -290,30 +290,30 @@ private lemma dynFlipColor_cost_bound {K1 K2 K3 M k numColors n pathLen : ℕ}
   intro ell Q hL
   unfold dynFlipColorCost dynFlipColorWorkFactor
   dsimp only
-  set W3 := witEvalCost ell Q + ell + 2
-  set W := W3 + 4
+  wr_set W3 := witEvalCost ell Q + ell + 2
+  wr_set W := W3 + 4
   have h1 : K1 * 1 ≤ K1 * (W * (hL + 1)) :=
-    Nat.mul_le_mul_left K1 (Nat.mul_pos (by omega) (by omega))
+    Nat.mul_le_mul_left K1 (Nat.mul_pos (by wr_omega) (by wr_omega))
   have h2 : K2 * (hL + 2) ≤ K2 * (W * (hL + 1)) := by
-    have : hL + 2 ≤ 4 * (hL + 1) := by omega
-    exact Nat.mul_le_mul_left K2 (le_trans this (Nat.mul_le_mul_right (hL + 1) (by omega : 4 ≤ W)))
+    have : hL + 2 ≤ 4 * (hL + 1) := by wr_omega
+    exact Nat.mul_le_mul_left K2 (le_trans this (Nat.mul_le_mul_right (hL + 1) (by wr_omega : 4 ≤ W)))
   have h3 : K3 * (pathLen * W3 + 1) ≤ K3 * (W * (hL + 1)) := by
     have ha : pathLen * W3 ≤ hL * W3 := Nat.mul_le_mul_right W3 hlen
     have hb : hL * W3 + 1 ≤ (hL + 1) * W3 := by
       have : (hL + 1) * W3 = hL * W3 + W3 := by ring
-      have : 1 ≤ W3 := by omega
-      omega
-    have hc : (hL + 1) * W3 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by omega)
+      have : 1 ≤ W3 := by wr_omega
+      wr_omega
+    have hc : (hL + 1) * W3 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by wr_omega)
     rw [Nat.mul_comm (hL + 1) W] at hc
-    exact Nat.mul_le_mul_left K3 (le_trans (by omega) hc)
+    exact Nat.mul_le_mul_left K3 (le_trans (by wr_omega) hc)
   have h4 : 200 ≤ 200 * (W * (hL + 1)) :=
-    Nat.le_mul_of_pos_right 200 (Nat.mul_pos (by omega) (by omega))
+    Nat.le_mul_of_pos_right 200 (Nat.mul_pos (by wr_omega) (by wr_omega))
   have hsum : (K1 + K2 + K3 + 200) * (W * (hL + 1)) =
       K1 * (W * (hL + 1)) + K2 * (W * (hL + 1)) + K3 * (W * (hL + 1)) +
       200 * (W * (hL + 1)) := by ring
   change K1 * 1 + K2 * (hL + 2) + K3 * (pathLen * W3 + 1) + 200 ≤
     (K1 + K2 + K3 + 200) * (W * (hL + 1))
-  omega
+  wr_omega
 
 end DynFlipColorHelpers
 
@@ -348,7 +348,7 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hws_all := dynFlipColor_ws_facts hM hws_hp
   have hscr_pos : 0 < d.h.scrSize - dynScrZeroWords d.h := by
     have := dynCap_pos M k d.s.n
-    unfold dynFlipColorScrWords at hscr_le; dsimp only at hscr_le; omega
+    unfold dynFlipColorScrWords at hscr_le; dsimp only at hscr_le; wr_omega
   have hbounds : d.m < leanShrinkThreshLin M k d.s.n ∧
       d.D.tree.height d.D.tree.root < leanHeightLimitLin M k d.s.n ∧
       dynScrZeroWords d.h + dynFlipColorScrWords M k d.s.n ≤ d.h.scrSize :=
@@ -360,16 +360,16 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
       Assn.list (d.h.pScr + dynScrZeroWords d.h) scrInit from rfl)
   sep_words
   have hpScr_end : d.h.pScr + d.h.scrSize ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5
   sep_apply (Assn.list_le_block (a := d.h.pScr + dynScrZeroWords d.h) h)
   sep_apply (dynFlipColorHeap_hdr_split d.b d.h d.a d.s φ)
   have htoList_len : d.h.toList.length = 36 := d.h.toList_length
   sep_words
   have hb_end : d.b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6
   -- Step through 18 header loads with only 4 live atoms and no heavy bounds in context
   sep_step -- n := mem[b]
@@ -416,19 +416,19 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     unfold witCtxList
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_map,
       List.length_range]
-    omega
+    wr_omega
   sep_words
   have hpTop_end : d.h.pTop + d.s.n ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   have hpWitCtx_8 : d.h.pWitCtx + 8 < 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 hwords_7 hwords_8
   -- Unpack scalar equalities now that all header loads and `sep_words` are done
   obtain ⟨hn, hk, hnc, hell, hB, hcCl, hcap, hshT, hhL, hhC, hScl, hSwit, hQ, hMeq⟩ := hvalid.params
   obtain ⟨hm_lt, hht_lt, hscr_le⟩ := hbounds
-  set A := witnessDTA (dynEllAut k) numColors φ
+  wr_set A := witnessDTA (dynEllAut k) numColors φ
   -- Split `witCtxList` into header + `vcols` (at `pWitCtx + 8`) + `delta`
   have hwitCtx_hk : Assn.list d.h.pWitCtx (witCtxList (dynEllAut d.h.k) d.s.n numColors d.s.colorMask
         (witnessDTA (dynEllAut d.h.k) numColors φ)) =
@@ -439,20 +439,20 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   -- Call 1: `tdFlipVertexColor` on `pWitCtx + 8`
   sep_step -- pVCol := pWitCtx + 8
   have hpVCol1 : pVCol = d.h.pWitCtx + 8 := hpVCol; subst hpVCol1
-  set vcols := (List.range d.s.n).map fun v => (d.s.colorMask v).1
+  wr_set vcols := (List.range d.s.n).map fun v => (d.s.colorMask v).1
   have hu_vcols : d.u < vcols.length := by simp [vcols]; exact hu
   have hcol_ws : 2 ^ d.col.1 < 2 ^ ws :=
-    lt_trans (Nat.pow_lt_pow_right (by omega : 1 < 2) d.col.2) hws_all.1
+    lt_trans (Nat.pow_lt_pow_right (by wr_omega : 1 < 2) d.col.2) hws_all.1
   sep_step from (vcols, d.u, d.col.1)
   clear hcol_ws hu_vcols
   -- Rejoin `witCtxList` for `s' = d.s.flipColor d.hu d.col`
-  set s' := d.s.flipColor d.hu d.col
+  wr_set s' := d.s.flipColor d.hu d.col
   sep_apply (dynWitCtxList_flipColor_assn (dynEllAut k) d.h.pWitCtx d.s d.hu d.col A)
   -- Load `tu := mem[pTop + u]`
-  set xNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr hu)
-  have htop_u : d.a.top[d.u]'(by omega) = d.nid xNode := by
+  wr_set xNode := d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr hu)
+  have htop_u : d.a.top[d.u]'(by wr_omega) = d.nid xNode := by
     have h1 : d.a.top.getD d.u d.h.cap = d.nid xNode := hvalid.clRep.top_eq d.u hu
-    rwa [List.getD_eq_getElem _ _ (by omega)] at h1
+    rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h1
   sep_step -- tu := mem[pTop + u]
   have htu_eq : tu = d.nid xNode := by rw [htu, htop_u]
   subst htu_eq
@@ -461,21 +461,21 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   -- Split scratch block: `pOrder` (len `cap`) + `pAutScr` (len `3 * B + witScr`) + rest
   let nOrd := d.h.cap
   let fuelP := min d.h.heightL d.h.cap
-  set witScr := witEvalScrWords (dynEllAut k)
-  set nAut := 3 * d.h.B + witScr
+  wr_set witScr := witEvalScrWords (dynEllAut k)
+  wr_set nAut := 3 * d.h.B + witScr
   have hscr_fit : nOrd + nAut ≤ d.h.scrSize - dynScrZeroWords d.h := by
     unfold dynFlipColorScrWords at hscr_le; dsimp only at hscr_le
-    dsimp only [nOrd, nAut, witScr]; rw [hcap, hB]; omega
+    dsimp only [nOrd, nAut, witScr]; rw [hcap, hB]; wr_omega
   have hz_ws : d.h.n + d.h.cap < 2 ^ ws := by rw [hn, hcap]; exact hws_all.2.2.2.2.2
   have hpScr_z1 : d.h.pScr + (d.h.n + d.h.cap) < 2 ^ ws := by
-    unfold dynScrZeroWords at hpScr_end hscr_le; omega
+    unfold dynScrZeroWords at hpScr_end hscr_le; wr_omega
   have hpOrd_eq : d.h.pScr + (d.h.n + d.h.cap) + (d.h.n + d.h.cap) =
       d.h.pScr + dynScrZeroWords d.h := by
-    unfold dynScrZeroWords; omega
-  have hpOrd_ws : d.h.pScr + dynScrZeroWords d.h < 2 ^ ws := by omega
+    unfold dynScrZeroWords; wr_omega
+  have hpOrd_ws : d.h.pScr + dynScrZeroWords d.h < 2 ^ ws := by wr_omega
   have hpAut_ws : d.h.pScr + dynScrZeroWords d.h + d.h.cap < 2 ^ ws := by
-    have : 1 ≤ nAut := by dsimp only [nAut]; have := dynBagCap_ge_19 k; rw [hB]; omega
-    dsimp only [nOrd] at hscr_fit; omega
+    have : 1 ≤ nAut := by dsimp only [nAut]; have := dynBagCap_ge_19 k; rw [hB]; wr_omega
+    dsimp only [nOrd] at hscr_fit; wr_omega
   sep_apply (dynFlipScr_split (d.h.pScr + dynScrZeroWords d.h)
     (d.h.scrSize - dynScrZeroWords d.h) nOrd nAut hscr_fit)
   sep_step -- z := n + cap
@@ -494,17 +494,17 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     · rcases hex with ⟨w, rfl⟩
       have hpw := hvalid.clRep.parent_eq w
       cases hp' : d.D.tree.parent w with
-      | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; omega
+      | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; wr_omega
       | some p =>
         rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.nid p at hpw
         rw [hpw]; exact le_of_lt (hvalid.clRep.nid_lt p)
-    · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; omega
+    · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; wr_omega
   have hdep_le_hL : d.D.tree.depth xNode + 1 ≤ d.h.heightL := by
-    have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; omega
+    have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; wr_omega
   have hdep_le_cap : d.D.tree.depth xNode + 1 ≤ d.h.cap := by
     have h1 := dynDepth_succ_le_m d.D xNode
     have h2 := dynShrinkThreshLin_le_dynCap M k d.s.n
-    rw [hcap]; omega
+    rw [hcap]; wr_omega
   have hdep_le_fuel : d.D.tree.depth xNode + 1 ≤ fuelP :=
     le_min hdep_le_hL hdep_le_cap
   have hrank_le : dynDepthRank d.D d.nid (d.nid xNode) + 1 ≤ fuelP := by
@@ -518,7 +518,7 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hpath_ws : d.h.cap + nOrd + 16 < 2 ^ ws := by
     rw [show nOrd = d.h.cap from rfl, hcap]; exact hws_all.2.1
   sep_step from pathIn
-  set path := (dynNodePath d.D.tree xNode).map d.nid
+  wr_set path := (dynNodePath d.D.tree xNode).map d.nid
   have hpath_model_eq : tdPathModel d.h.cap d.a.par fuelP (d.nid xNode) = path :=
     dynPathModel_eq_map_nid_of_fuel hvalid xNode hdep_le_fuel
   have hpath_len_eq : pathLen = path.length := by rw [hpathLen, hpath_model_eq]
@@ -537,11 +537,11 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   -- Call 3: Witness bottom-up rebuild along `path`
   have hpath_le_hL : (dynNodePath d.D.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := by
     rw [dynNodePath_length]
-    have := dynDepth_succ_le_height_root d.D.tree xNode; omega
+    have := dynDepth_succ_le_height_root d.D.tree xNode; wr_omega
   have hm_le_cap : d.m ≤ d.h.cap := by
     rw [hcap]; exact le_trans (le_of_lt hm_lt) (dynShrinkThreshLin_le_dynCap M k d.s.n)
   have hw_ell : d.D.toRootedTD.WidthAtMost (dynEllAut k) := fun w =>
-    le_trans (hvalid.width_le w) (by unfold dynEllAut; omega)
+    le_trans (hvalid.width_le w) (by unfold dynEllAut; wr_omega)
   have hsymW : (witAutFamily (dynEllAut k) numColors s'.colorMask A (dynEllAut k)).IsSymmetric :=
     hornerWitnessAutomaton_isSymmetric _ _ _ _
   have hD_s' : d.D.IsAnnotatedTD s'.adj (Finset.range d.s.n) := hvalid.isAnn
@@ -595,7 +595,7 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         rw [hcap]
         have h1 := hws_all.2.2.1
         dsimp only [witScr, dynBagCap, A] at h1 ⊢
-        omega)
+        wr_omega)
       hws_all.2.2.2.1
       (fun w dyn => dynPathRebuild_witExtraPre hD_s' hvalid.isBin A xNode hvalid.witRep.nid_inj
         hws_all.2.2.2.2.1 w dyn)
@@ -655,14 +655,14 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     have hfuel_le_hL : K2 * (fuelP + 1) ≤ K2 * (leanHeightLimitLin M k d.s.n + 2) := by
       have : fuelP ≤ leanHeightLimitLin M k d.s.n := by
         rw [← hhL]; exact Nat.min_le_left _ _
-      exact Nat.mul_le_mul_left K2 (by omega)
+      exact Nat.mul_le_mul_left K2 (by wr_omega)
     dsimp only [pathIn, A] at *
     have h1' : K1 * 1 + K2 * (leanHeightLimitLin M k d.s.n + 2) +
         K3 * (path.length * (witEvalCost (dynEllAut k)
           (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 2) + 1) + 200 ≤
         (K1 + K2 + K3 + 200) * dynFlipColorCost M k numColors φ d.s.n := by
       simpa only [path, List.length_map] using h1
-    omega
+    wr_omega
   have hfixed : d.h.FixedEq d.h := DynHdr.FixedEq.refl d.h
   have hm_lt' : d.m < leanShrinkThreshLin M k s'.n := hm_lt
   have hht_lt' : d.D.tree.height d.D.tree.root < leanHeightLimitLin M k s'.n := hht_lt
@@ -682,7 +682,7 @@ theorem dynFlipColor_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   · have hZ := Nat.cast_le (α := ℤ).mpr hcost_nat
     dsimp only [witIn, Expr.size]
     push_cast at hZ ⊢
-    linarith only [hZ]
+    wr_linarith only [hZ]
 
 end DynFlipColorProof
 

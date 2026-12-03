@@ -40,7 +40,7 @@ lemma we_deg3_mark_walk_facts {J : Graph} {B vis dist parV parE mark' : List ℕ
   intro w10 onP01 w2m m
   have hd1_lt : dist.getD r1 0 < B.length := isBranchBfsTree_dist_lt hT hr1_lt
   have hd2_lt : dist.getD r2 0 < B.length := isBranchBfsTree_dist_lt hT hr2_lt
-  have hs10 := bfsWalkUp_spec hT (· == r0) (by simp) B.length r1 hr1_lt (by omega)
+  have hs10 := bfsWalkUp_spec hT (· == r0) (by simp) B.length r1 hr1_lt (by wr_omega)
   have hr0_in_w10 : r0 ∈ w10.1 := by
     have hlast : w10.2.2 = r0 := beq_iff_eq.mp hs10.2.1
     rw [← hlast, ← hs10.2.2.2.2.2.1]
@@ -70,15 +70,15 @@ lemma we_deg3_mark_walk_facts {J : Graph} {B vis dist parV parE mark' : List ℕ
       · have hne : cur ≠ r0 := fun heq => hon (by simp [onP01, heq, hr0_in_w10])
         obtain ⟨hp_lt, hp_d, _, _⟩ := hT.2.2.2.2.2.2.2.2.2.2 cur hcur hne
         simp only [hon]
-        rw [ih (parV.getD cur 0) hp_lt (by omega)]
+        rw [ih (parV.getD cur 0) hp_lt (by wr_omega)]
   have hw2m_eq := hstop_eq B.length r2 hr2_lt (Nat.le_of_lt hd2_lt)
   have hon_r0 : onP01 r0 = true := by simp [onP01, hr0_in_w10]
   have hs2m := bfsWalkUp_spec hT onP01 hon_r0 B.length r2 hr2_lt (Nat.le_of_lt hd2_lt)
   have hw2m_vlen : w2m.1.length = dist.getD r2 0 - dist.getD m 0 + 1 := hs2m.2.2.2.2.2.2.2.1
   have hw2m_elen : w2m.2.1.length = w2m.1.length - 1 := by
-    have : w2m.2.1.length + 1 = w2m.1.length := hs2m.2.2.2.2.2.2.1; omega
+    have : w2m.2.1.length + 1 = w2m.1.length := hs2m.2.2.2.2.2.2.1; wr_omega
   exact ⟨hmr0, hw2m_eq, hs2m.1, of_decide_eq_true hs2m.2.1, hs2m.2.2.1,
-    hw2m_vlen, hw2m_elen, by omega, by omega⟩
+    hw2m_vlen, hw2m_elen, by wr_omega, by wr_omega⟩
 
 /-- Length and membership facts for the arm from `r1` to the median `m` and from `m` to `r0`. -/
 lemma we_deg3_arms_len_facts {J : Graph} {B vis dist parV parE : List ℕ} {r0 r1 r2 : ℕ}
@@ -94,7 +94,7 @@ lemma we_deg3_arms_len_facts {J : Graph} {B vis dist parV parE : List ℕ} {r0 r
   intro w10 onP01 m w1m wm0
   have hd1_lt := isBranchBfsTree_dist_lt hT hr1_lt
   have hd2_lt := isBranchBfsTree_dist_lt hT hr2_lt
-  have hdeg3 := bfs_deg3_arms_ok hT hr1_lt hr2_lt (by omega) (by omega)
+  have hdeg3 := bfs_deg3_arms_ok hT hr1_lt hr2_lt (by wr_omega) (by wr_omega)
   have hw1m_vlen_pos : 1 ≤ w1m.1.length := by
     have h1 := hdeg3.2.2.2.1.1.1
     dsimp only [reversePath] at h1
@@ -104,7 +104,7 @@ lemma we_deg3_arms_len_facts {J : Graph} {B vis dist parV parE : List ℕ} {r0 r
     have h1 := hdeg3.2.2.2.1.1.2.2.1
     dsimp only [reversePath] at h1
     rw [List.length_reverse, List.length_reverse, List.length_map] at h1
-    change w1m.2.1.length + 1 = w1m.1.length at h1; omega
+    change w1m.2.1.length + 1 = w1m.1.length at h1; wr_omega
   have hw1m_vlen_le : w1m.1.length ≤ B.length := by
     have hnd := hdeg3.2.2.2.1.1.2.1
     have hsub : (reversePath ⟨w1m.1.map (B.getD · 0), w1m.2.1⟩).verts.toFinset ⊆ B.toFinset :=
@@ -114,7 +114,7 @@ lemma we_deg3_arms_len_facts {J : Graph} {B vis dist parV parE : List ℕ} {r0 r
     simpa [reversePath] using hcard
   have hm_lt : m < B.length := hdeg3.1
   have hdm_lt := isBranchBfsTree_dist_lt hT hm_lt
-  have hsm0 := bfsWalkUp_spec hT (· == r0) (by simp) B.length m hm_lt (by omega)
+  have hsm0 := bfsWalkUp_spec hT (· == r0) (by simp) B.length m hm_lt (by wr_omega)
   have hr0_on_wm0 : r0 ∈ wm0.1 := by
     have hlast : wm0.2.2 = r0 := beq_iff_eq.mp hsm0.2.1
     have hne := hsm0.2.2.2.1
@@ -126,9 +126,9 @@ lemma we_deg3_arms_len_facts {J : Graph} {B vis dist parV parE : List ℕ} {r0 r
     exact hmem
   have hwm0_vlen_pos : 1 ≤ wm0.1.length := List.length_pos_of_ne_nil hsm0.2.2.2.1
   have hwm0_vlen_le : wm0.1.length ≤ B.length := by
-    have := hsm0.2.2.2.2.2.2.2.1; dsimp only [wm0] at *; omega
+    have := hsm0.2.2.2.2.2.2.2.1; dsimp only [wm0] at *; wr_omega
   have hwm0_elen : wm0.2.1.length = wm0.1.length - 1 := by
-    have := hsm0.2.2.2.2.2.2.1; dsimp only [wm0] at *; omega
+    have := hsm0.2.2.2.2.2.2.1; dsimp only [wm0] at *; wr_omega
   exact ⟨hw1m_vlen_pos, hw1m_vlen_le, hw1m_elen, hr0_on_wm0, hwm0_vlen_pos, hwm0_vlen_le, hwm0_elen⟩
 
 /-- Pure postcondition lemma for `weBranchDeg3_meets`: proves the two untouched-edge invariants
@@ -477,9 +477,9 @@ lemma we_deg3_post {s : WeBranchDegInput}
   have hs1 := we_slot_info hinv hu (r := 1) (by rw [hdeg]; decide)
   have hs2 := we_slot_info hinv hu (r := 2) (by rw [hdeg]; decide)
   have hnd_inc := weIncList_nodup s.Q numE s.u
-  have he01_ne : e0 ≠ e1 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; omega
-  have he02_ne : e0 ≠ e2 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; omega
-  have he12_ne : e1 ≠ e2 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; omega
+  have he01_ne : e0 ≠ e1 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; wr_omega
+  have he02_ne : e0 ≠ e2 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; wr_omega
+  have he12_ne : e1 ≠ e2 := fun h => by have := (List.Nodup.getElem_inj_iff hnd_inc).mp h; wr_omega
   have hloc0 := we_locId_of_mem hloc hs0.2.2.2.2.2.2.2.2
   have hloc1 := we_locId_of_mem hloc hs1.2.2.2.2.2.2.2.2
   have hloc2 := we_locId_of_mem hloc hs2.2.2.2.2.2.2.2.2
@@ -487,7 +487,7 @@ lemma we_deg3_post {s : WeBranchDegInput}
   have hr2_lt : s.locId.getD c2 0 < B.length := hloc2.1
   have hd1_lt := isBranchBfsTree_dist_lt hT hr1_lt
   have hd2_lt := isBranchBfsTree_dist_lt hT hr2_lt
-  have hdeg3 := bfs_deg3_arms_ok hT hr1_lt hr2_lt (by omega) (by omega)
+  have hdeg3 := bfs_deg3_arms_ok hT hr1_lt hr2_lt (by wr_omega) (by wr_omega)
   obtain ⟨hw1m_vlen_pos, _, hw1m_elen, _, hwm0_vlen_pos, _, hwm0_elen⟩ :=
     we_deg3_arms_len_facts hT hr1_lt hr2_lt
   have hw2m_vlen_pos : 1 ≤ w2m.1.length := by
@@ -499,7 +499,7 @@ lemma we_deg3_post {s : WeBranchDegInput}
     have h1 := hdeg3.2.2.2.2.1.1.2.2.1
     dsimp only [reversePath] at h1
     rw [List.length_reverse, List.length_reverse, List.length_map] at h1
-    change w2m.2.1.length + 1 = w2m.1.length at h1; omega
+    change w2m.2.1.length + 1 = w2m.1.length at h1; wr_omega
   have hs0Sd : sd0 = if ((elemWallEdgePairs s.Q).getD e0 (0, 0)).1 = s.u then 0 else 1 := hs0.2.2.2.2.2.1
   have hs1Sd : sd1 = if ((elemWallEdgePairs s.Q).getD e1 (0, 0)).1 = s.u then 0 else 1 := hs1.2.2.2.2.2.1
   have hs2Sd : sd2 = if ((elemWallEdgePairs s.Q).getD e2 (0, 0)).1 = s.u then 0 else 1 := hs2.2.2.2.2.2.1
@@ -522,16 +522,16 @@ lemma we_deg3_post {s : WeBranchDegInput}
       reversePath ⟨w2m.1.map (B.getD · 0), w2m.2.1⟩ := by
     have htp : pool3.take pPos1 = pool1.take pPos1 := by
       have h1 : pool3.take pPos1 = (pool3.take pPos2).take pPos1 := by
-        rw [List.take_take, Nat.min_eq_left (by dsimp only [pPos2, pPos1]; omega)]
+        rw [List.take_take, Nat.min_eq_left (by dsimp only [pPos2, pPos1]; wr_omega)]
       rw [h1, hp3Take, List.take_take,
-        Nat.min_eq_left (by dsimp only [pPos2, pPos1, w2m, w1m, m, w10, B, c1, c2]; omega), hp2Take]
-    rw [decodePoolArm_eq_of_take_eq htp (by dsimp only [pPos1]; omega), harm2_eq]
+        Nat.min_eq_left (by dsimp only [pPos2, pPos1, w2m, w1m, m, w10, B, c1, c2]; wr_omega), hp2Take]
+    rw [decodePoolArm_eq_of_take_eq htp (by dsimp only [pPos1]; wr_omega), harm2_eq]
     dsimp only [w2m, w10, B, c1, c2] at hw2m_elen ⊢
     simp only [Nat.one_ne_zero, ↓reduceIte, hvTake2, ← hw2m_elen, heTake2]
   have harm1_dec : decodePoolArm pool3 pPos1 w1m.1.length =
       reversePath ⟨w1m.1.map (B.getD · 0), w1m.2.1⟩ := by
     rw [decodePoolArm_eq_of_take_eq hp3Take
-      (by dsimp only [pPos2, pPos1, w2m, w1m, m, w10, B, c1, c2]; omega), harm1_eq]
+      (by dsimp only [pPos2, pPos1, w2m, w1m, m, w10, B, c1, c2]; wr_omega), harm1_eq]
     dsimp only [w1m, m, w2m, w10, B, c1, c2] at hw1m_elen ⊢
     simp only [Nat.one_ne_zero, ↓reduceIte, hvTake1, ← hw1m_elen, heTake1]
   have harm0_dec : decodePoolArm pool3 pPos2 wm0.1.length =
@@ -554,25 +554,25 @@ lemma we_deg3_post {s : WeBranchDegInput}
       (fun ⟨h1, h2⟩ => hne2 (h2 ▸ hs1.2.2.1.resolve_left (fun h => h1 (hsd1_iff.mpr h))))
       (fun ⟨h1, h2⟩ => hne2 (h2 ▸ hs2.2.2.1.resolve_left (fun h => h1 (hsd2_iff.mpr h))))
   · refine ⟨hdeg3.2.1, fun r hr => ?_, fun r₁ hr₁ r₂ hr₂ hne v hv1 hv2 => ?_⟩
-    · have hr012 : r = 0 ∨ r = 1 ∨ r = 2 := by omega
+    · have hr012 : r = 0 ∨ r = 1 ∨ r = 2 := by wr_omega
       rcases hr012 with rfl | rfl | rfl
       · dsimp only; change _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
         rw [show (weIncList s.Q numE s.u)[0]'hr = e0 from rfl, hget0.1, hget0.2, harm0_dec]
-        refine ⟨hwm0_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; omega,
+        refine ⟨hwm0_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; wr_omega,
           hdeg3.2.2.1.1, hdeg3.2.2.1.2.1,
           hdeg3.2.2.1.2.2.1.trans (hBr0.trans hs0.2.2.2.2.2.2.1), hdeg3.2.2.1.2.2.2⟩
       · dsimp only; change _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
         rw [show (weIncList s.Q numE s.u)[1]'hr = e1 from rfl, hget1.1, hget1.2, harm1_dec]
-        refine ⟨hw1m_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; omega,
+        refine ⟨hw1m_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; wr_omega,
           hdeg3.2.2.2.1.1, hdeg3.2.2.2.1.2.1,
           hdeg3.2.2.2.1.2.2.1.trans (hloc1.2.trans hs1.2.2.2.2.2.2.1), hdeg3.2.2.2.1.2.2.2⟩
       · dsimp only; change _ ∧ _ ∧ _ ∧ _ ∧ _ ∧ _
         rw [show (weIncList s.Q numE s.u)[2]'hr = e2 from rfl, hget2.1, hget2.2, harm2_dec]
-        refine ⟨hw2m_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; omega,
+        refine ⟨hw2m_vlen_pos, by clear * -; dsimp only [pPos3, pPos2, pPos1]; wr_omega,
           hdeg3.2.2.2.2.1.1, hdeg3.2.2.2.2.1.2.1,
           hdeg3.2.2.2.2.1.2.2.1.trans (hloc2.2.trans hs2.2.2.2.2.2.2.1), hdeg3.2.2.2.2.1.2.2.2⟩
-    · have hr1_012 : r₁ = 0 ∨ r₁ = 1 ∨ r₁ = 2 := by omega
-      have hr2_012 : r₂ = 0 ∨ r₂ = 1 ∨ r₂ = 2 := by omega
+    · have hr1_012 : r₁ = 0 ∨ r₁ = 1 ∨ r₁ = 2 := by wr_omega
+      have hr2_012 : r₂ = 0 ∨ r₂ = 1 ∨ r₂ = 2 := by wr_omega
       rcases hr1_012 with rfl | rfl | rfl <;> rcases hr2_012 with rfl | rfl | rfl
       · exact absurd rfl hne
       · dsimp only at hv1 hv2

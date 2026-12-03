@@ -66,15 +66,15 @@ lemma labCode_sub_one (o : Option ℕ) : labCode o - 1 = o.getD 0 := by
 
 private lemma tab_eq_append_zero (F cap : ℕ) (f : ℕ → ℕ) (l : List ℕ)
     (hF : F ≤ cap) (hlen : l.length = F)
-    (hlt : ∀ i (hi : i < F), f i = l[i]'(by omega))
+    (hlt : ∀ i (hi : i < F), f i = l[i]'(by wr_omega))
     (hge : ∀ i, F ≤ i → f i = 0) :
     tab cap f = l ++ List.replicate (cap - F) 0 := by
-  apply List.ext_getElem (by simp [hlen]; omega)
+  apply List.ext_getElem (by simp [hlen]; wr_omega)
   intro i h1 h2
   simp only [surf_getElem_tab]
   by_cases hi : i < F
-  · rw [hlt i hi, List.getElem_append_left (by omega)]
-  · rw [hge i (by omega), List.getElem_append_right (by omega)]; simp
+  · rw [hlt i hi, List.getElem_append_left (by wr_omega)]
+  · rw [hge i (by wr_omega), List.getElem_append_right (by wr_omega)]; simp
 
 lemma tab_t0N_eq (M : Map) {cap : ℕ} (h : M.F ≤ cap) :
     tab cap M.t0N = mapT0Table M ++ List.replicate (cap - M.F) 0 :=
@@ -143,35 +143,35 @@ lemma l131IsNodePrefix_getElem (M : NodeMap) (n : ℕ) :
     simp [l131IsNodePrefix]
   | succ k ih =>
     intro hk v hv
-    have hkF : k < M.F := by omega
+    have hkF : k < M.F := by wr_omega
     have hlen : (l131IsNodePrefix M n k).length = n := l131IsNodePrefix_length M n k
     simp only [l131IsNodePrefix, dite_eq_left hkF]
     rcases Option.eq_none_or_eq_some (M.lab ⟨k, hkF⟩) with hlab | ⟨u, hlab⟩
     · simp only [hlab]
-      rw [ih (by omega) v hv]
+      rw [ih (by wr_omega) v hv]
       apply if_congr _ rfl rfl
       constructor
-      · rintro ⟨z, hz, hl⟩; exact ⟨z, by omega, hl⟩
+      · rintro ⟨z, hz, hl⟩; exact ⟨z, by wr_omega, hl⟩
       · rintro ⟨z, hz, hl⟩
         by_cases hzk : z.1 = k
         · have hz_eq : z = ⟨k, hkF⟩ := Fin.ext hzk
           rw [hz_eq, hlab] at hl; cases hl
-        · exact ⟨z, by omega, hl⟩
+        · exact ⟨z, by wr_omega, hl⟩
     · simp only [hlab]
       by_cases huv : u = v
       · subst huv
         rw [List.getElem_set_self (by rw [List.length_set, hlen]; exact hv),
             ite_eq_left ⟨⟨k, hkF⟩, Nat.lt_succ_self k, hlab⟩]
-      · rw [List.getElem_set_ne huv (by rw [List.length_set, hlen]; exact hv), ih (by omega) v hv]
+      · rw [List.getElem_set_ne huv (by rw [List.length_set, hlen]; exact hv), ih (by wr_omega) v hv]
         apply if_congr _ rfl rfl
         constructor
-        · rintro ⟨z, hz, hl⟩; exact ⟨z, by omega, hl⟩
+        · rintro ⟨z, hz, hl⟩; exact ⟨z, by wr_omega, hl⟩
         · rintro ⟨z, hz, hl⟩
           by_cases hzk : z.1 = k
           · have hz_eq : z = ⟨k, hkF⟩ := Fin.ext hzk
             rw [hz_eq, hlab] at hl
             exact absurd (Option.some.inj hl) huv
-          · exact ⟨z, by omega, hl⟩
+          · exact ⟨z, by wr_omega, hl⟩
 
 lemma l131IsNodePrefix_eq_l131IsNodeTable (M : NodeMap) (n : ℕ) :
     l131IsNodePrefix M n M.F = l131IsNodeTable M n := by
@@ -197,20 +197,20 @@ private lemma length_flatMap_pairs (ps : List (ℕ × ℕ)) :
     (ps.flatMap fun p => [p.1, p.2]).length = 2 * ps.length := by
   induction ps with
   | nil => rfl
-  | cons p ps ih => simp [List.flatMap_cons, ih]; omega
+  | cons p ps ih => simp [List.flatMap_cons, ih]; wr_omega
 
 lemma society_encode_length (S : Society) :
     S.encode.length = 3 + 2 * S.graph.m + S.sites.length := by
   simp only [Society.encode, Graph.encode, encPairs, encList, List.length_append, List.length_cons,
     length_flatMap_pairs, Graph.m]
-  omega
+  wr_omega
 
 lemma society_encode_getElem_zero (S : Society) :
-    S.encode[0]'(by rw [society_encode_length]; omega) = S.graph.n := by
+    S.encode[0]'(by rw [society_encode_length]; wr_omega) = S.graph.n := by
   simp [Society.encode, Graph.encode, encPairs]
 
 lemma society_encode_getElem_one (S : Society) :
-    S.encode[1]'(by rw [society_encode_length]; omega) = S.graph.m := by
+    S.encode[1]'(by rw [society_encode_length]; wr_omega) = S.graph.m := by
   simp [Society.encode, Graph.encode, encPairs, Graph.m]
 
 lemma rendition_cells_encode_length (R : Rendition) :
@@ -221,7 +221,7 @@ lemma rendition_cells_encode_length (R : Rendition) :
   | nil => simp
   | cons c cs ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, cell_encode_length, ih]
-    omega
+    wr_omega
 
 lemma rendition_targets_fP_eq (R : Rendition) :
     targets R.cells.length (fun k => (R.cells.getD k emptyCell).ports) =
@@ -233,8 +233,8 @@ lemma rendition_targets_fP_eq (R : Rendition) :
     | zero => intro _; simp [targets]
     | succ k ih =>
       intro hk
-      rw [targets_succ, ih (by omega), List.take_succ_eq_append_getElem (by omega),
-          List.flatMap_append, List.flatMap_singleton, List.getD_eq_getElem _ _ (by omega)]
+      rw [targets_succ, ih (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega),
+          List.flatMap_append, List.flatMap_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
   simpa using hgo R.cells.length le_rfl
 
 lemma rendition_start_fP_eq (R : Rendition) :
@@ -244,9 +244,9 @@ lemma rendition_start_fP_eq (R : Rendition) :
 
 private lemma getD_append_mid' (a b c : List ℕ) (k : ℕ) (hk : k < b.length) :
     (a ++ b ++ c).getD (a.length + k) 0 = b[k]'hk := by
-  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; omega),
-      List.getElem_append_right (by omega)]
-  simp [show a.length + k - a.length = k by omega, List.getElem_append_left hk]
+  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; wr_omega),
+      List.getElem_append_right (by wr_omega)]
+  simp [show a.length + k - a.length = k by wr_omega, List.getElem_append_left hk]
 
 private lemma drop_take_append_mid' (a b c : List ℕ) :
     ((a ++ b ++ c).drop a.length).take b.length = b := by
@@ -274,7 +274,7 @@ lemma c1_rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.cells
       ((R.cells.take i).flatMap Cell.encode).length + c.encode.length := by
     rw [htake_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
   have hpos3_eq : pos3 + 1 = cellEncOffset R (i + 1) := by
-    simp only [pos3, pos2, pos1, pos0, cellEncOffset, hfm_succ, cell_encode_length]; omega
+    simp only [pos3, pos2, pos1, pos0, cellEncOffset, hfm_succ, cell_encode_length]; wr_omega
   have hfm_split : R.cells.flatMap Cell.encode =
       (R.cells.take i).flatMap Cell.encode ++ c.encode ++ (R.cells.drop (i + 1)).flatMap Cell.encode := by
     have h1 : R.cells = R.cells.take i ++ c :: R.cells.drop (i + 1) := by
@@ -286,14 +286,14 @@ lemma c1_rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.cells
   let pref := R.map.encode ++ [R.outer, R.cells.length] ++ (R.cells.take i).flatMap Cell.encode
   let suff := (R.cells.drop (i + 1)).flatMap Cell.encode ++ [R.center]
   have hpref_len : pref.length = pos0 := by
-    simp [pref, nodeMap_encode_length, pos0, cellEncOffset]; omega
+    simp [pref, nodeMap_encode_length, pos0, cellEncOffset]; wr_omega
   have hsplit : R.encode = pref ++ c.encode ++ suff := by
     simp [pref, suff, Rendition.encode, hfm_split, List.append_assoc]
   have hpos3_lt : pos3 + 1 < R.encode.length := by
     rw [hsplit]
     simp only [List.length_append, hpref_len, cell_encode_length, suff, List.length_cons,
       List.length_nil, pos3, pos2, pos1]
-    omega
+    wr_omega
   have hc_eq : c.encode =
       [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
       [c.edges.length] ++ c.edges ++ [c.face] := by
@@ -316,15 +316,15 @@ lemma c1_rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.cells
     hdt (pref ++ [c.ports.length]) c.ports _ (pos0 + 1)
       (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len]),
     hget (pref ++ [c.ports.length] ++ c.ports) c.verts.length _ pos1
-      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos1]; omega),
+      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos1]; wr_omega),
     hget (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts) c.edges.length _ pos2
-      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos2, pos1]; omega),
+      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos2, pos1]; wr_omega),
     hdt (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length])
       c.edges _ (pos2 + 1)
-      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos2, pos1]; omega),
+      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos2, pos1]; wr_omega),
     hget (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
       [c.edges.length] ++ c.edges) c.face suff pos3
-      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos3, pos2, pos1]; omega)⟩
+      (by simpa only [List.append_assoc] using hsplit_eq) (by simp [hpref_len, pos3, pos2, pos1]; wr_omega)⟩
 
 /-! ## 4. Size Bounds and Preconditions from `hR` and `hCyl` -/
 
@@ -351,7 +351,7 @@ lemma rendition_n_le {S : Society} {R : Rendition} (hR : R.IsRendition S) :
     simpa [L1] using List.length_filterMap_le R.map.lab (List.finRange R.map.F)
   rw [List.length_append] at hcard
   dsimp only [L2] at hcard
-  omega
+  wr_omega
 
 /-- Every non-vortex cell has at most 3 terminals and the center cell has at most `S.graph.n`
 terminals, so `(R.cells.flatMap Cell.ports).length ≤ 3 * R.cells.length + S.graph.n`. -/
@@ -400,12 +400,12 @@ lemma rendition_ports_total_le {S : Society} {R : Rendition}
         rw [ite_eq_left ha] at ha_le
         rw [ite_eq_right hnot] at iht
         rw [ite_eq_left ⟨a, List.mem_cons_self .., ha⟩]
-        omega
+        wr_omega
       · rw [ite_eq_right ha] at ha_le
-        split_ifs at iht ⊢ <;> first | omega | (exfalso; rcases ‹∃ i ∈ tl, i.1 = R.center› with ⟨i, hi, hic⟩; exact ‹¬ ∃ i ∈ a :: tl, i.1 = R.center› ⟨i, List.mem_cons_of_mem a hi, hic⟩)
+        split_ifs at iht ⊢ <;> first | wr_omega | (exfalso; rcases ‹∃ i ∈ tl, i.1 = R.center› with ⟨i, hi, hic⟩; exact ‹¬ ∃ i ∈ a :: tl, i.1 = R.center› ⟨i, List.mem_cons_of_mem a hi, hic⟩)
   have h1 := hgo (List.finRange R.cells.length) (List.nodup_finRange _)
   simp only [List.length_finRange] at h1
-  split_ifs at h1 <;> omega
+  split_ifs at h1 <;> wr_omega
 
 /-- Preconditions of `rectRefineOrdCellsSpec` derived from `hR : R.IsRendition S` and
 `hCyl : R.IsCylindrical`. -/
@@ -457,15 +457,15 @@ lemma l131PinMap_F_le (R : Rendition) :
         unfold refineCellDet; split_ifs
         · unfold refineCellAtCorners
           generalize (scanFaceCornersDet M0 _ _).map (fun t => t.2.1) = cs
-          rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> omega
-        · omega
+          rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> wr_omega
+        · wr_omega
       have := ih (refineCellDet M0 c)
-      simp only [refineCellsListDet, List.length_cons] at this ⊢; omega
+      simp only [refineCellsListDet, List.length_cons] at this ⊢; wr_omega
   unfold l131PinMap refineOrdCellsDet
   have hlen : (((List.finRange R.cells.length).filter fun i => decide (i.1 ≠ R.center)).map
       fun i => R.cells[i]).length ≤ R.cells.length := by
     rw [List.length_map]; exact le_trans (List.length_filter_le _ _) (by simp)
-  exact le_trans (hF_le12 R.map _) (by omega)
+  exact le_trans (hF_le12 R.map _) (by wr_omega)
 
 end
 

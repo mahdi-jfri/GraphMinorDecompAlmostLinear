@@ -124,7 +124,7 @@ private theorem good_zero : Good D P' ψ 0 (Nat.zero_le k) :=
 
 private theorem getD_map_append {l : List (ℕ → ℕ)} {g : (ℕ → ℕ) → ℕ → ℕ} {x : ℕ → ℕ} {i : ℕ}
     (hi : i < l.length) : (l.map g ++ [x]).getD i id = g (l.getD i id) := by
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ hi,
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getD_eq_getElem _ _ hi,
     List.getElem_append_left (by simpa using hi), List.getElem_map]
 
 private theorem getD_append_last {l : List (ℕ → ℕ)} {x : ℕ → ℕ} {i : ℕ} (hi : i = l.length) :

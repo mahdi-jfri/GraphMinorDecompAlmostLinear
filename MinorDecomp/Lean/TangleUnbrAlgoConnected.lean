@@ -44,27 +44,27 @@ theorem connChipLabels_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨labels, n⟩ with hlen hw
   sep_step
   · sep_run
-  · have hpos : 0 < n := by omega
-    have hfirst : labels[0]'(by omega) = labels.getD 0 0 :=
-      (List.getD_eq_getElem labels 0 (by omega)).symm
+  · have hpos : 0 < n := by wr_omega
+    have hfirst : labels[0]'(by wr_omega) = labels.getD 0 0 :=
+      (List.getD_eq_getElem labels 0 (by wr_omega)).symm
     sep_step
     sep_step
-    sep_for fun i => ⟨[a, n, labels[0]'(by omega), i],
+    sep_for fun i => ⟨[a, n, labels[0]'(by wr_omega), i],
       ∀ j < i, labels.getD j 0 = labels.getD 0 0,
       20 * (n - i) + 5, [Assn.list a labels]⟩
-    · have hget : labels.getD i 0 = labels[i]'(by omega) := List.getD_eq_getElem _ _ _
+    · have hget : labels.getD i 0 = labels[i]'(by wr_omega) := List.getD_eq_getElem _ _ _
       sep_step
       · sep_run
         intro j hj
         rcases Nat.lt_or_ge j i with hj' | hj'
         · exact hinv j hj'
-        · have hji : j = i := by omega
+        · have hji : j = i := by wr_omega
           rw [hji, hget, hcond_1, hfirst]
       · have hbad : labels.getD i 0 ≠ labels.getD 0 0 := by
           rw [hget, ← hfirst]
           exact hcond_1
         sep_run
-        exact ⟨by omega, fun h => (hbad (h.2 i hhi)).elim⟩
+        exact ⟨by wr_omega, fun h => (hbad (h.2 i hhi)).elim⟩
     · sep_run
       exact iff_of_true rfl ⟨hpos, hinv⟩
 

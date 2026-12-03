@@ -38,7 +38,7 @@ private lemma list_ofFn_two {α : Type*} (f : Fin BandKind.planar.openings → �
   rw [List.length_ofFn] at h1
   change j < 2 at h1
   simp only [List.getElem_ofFn]
-  have : j = 0 ∨ j = 1 := by omega
+  have : j = 0 ∨ j = 1 := by wr_omega
   rcases this with rfl | rfl <;> rfl
 
 private lemma list_ofFn_one {α : Type*} (f : Fin BandKind.planar.families → α) :
@@ -48,7 +48,7 @@ private lemma list_ofFn_one {α : Type*} (f : Fin BandKind.planar.families → �
   rw [List.length_ofFn] at h1
   change j < 1 at h1
   simp only [List.getElem_ofFn]
-  have : j = 0 := by omega
+  have : j = 0 := by wr_omega
   subst this; rfl
 
 private lemma markListMask_getD_eq_one (N : ℕ) (ls : List ℕ) {i : ℕ} (hi : i < N) :
@@ -72,7 +72,7 @@ private lemma lcNodeList_mem_iff' (M : NodeMap) (v : ℕ) :
     by_cases h0 : M.labN z = 0
     · simp [h0] at hsome
     · simp only [h0, ↓reduceIte, Option.some.injEq] at hsome
-      have hsucc : M.labN z = v + 1 := by omega
+      have hsucc : M.labN z = v + 1 := by wr_omega
       exact ⟨⟨z, hz⟩, (labN_eq_succ_iff M (z := ⟨z, hz⟩)).mp hsucc⟩
   · rintro ⟨z, hz⟩
     refine ⟨z.1, z.2, ?_⟩
@@ -309,7 +309,7 @@ private theorem planarPicturePartsDet_eq_aux (I : Lemma107PlanarInput) {st : Pla
     refine list_eq_setMask_of_bits G.n d.Z rc2.zMask bc.hzMask_len
       (fun v hv => hzMask_bit v hv) (fun v hv => ?_)
     have hbit := hzMask_bit v hv
-    have h1 : rc2.zMask.getD v 0 = 1 ↔ rc2.zMask.getD v 0 ≠ 0 := by omega
+    have h1 : rc2.zMask.getD v 0 = 1 ↔ rc2.zMask.getD v 0 ≠ 0 := by wr_omega
     rw [h1, bc.hzMask_iff v hv, hdf.1, shc.hZ, bc.hG_Z]
     rfl
   have hg_eq : cr.g = d.g := by
@@ -323,7 +323,7 @@ private theorem planarPicturePartsDet_eq_aux (I : Lemma107PlanarInput) {st : Pla
       cr.vMask_g rc2.zMask rc2.rectVMask portsAllMask
       (fun v hv => by
         have hbit := hvMask_bit v hv
-        exact (show cr.vMask_g.getD v 0 = 1 ↔ cr.vMask_g.getD v 0 ≠ 0 by omega).trans (hvMask_iff v hv))
+        exact (show cr.vMask_g.getD v 0 = 1 ↔ cr.vMask_g.getD v 0 ≠ 0 by wr_omega).trans (hvMask_iff v hv))
       (fun v hv => by
         rw [show rc2.zMask.getD v 0 = 0 ↔ ¬ rc2.zMask.getD v 0 ≠ 0 by simp, bc.hzMask_iff v hv]; rfl)
       (fun v hv => by
@@ -352,7 +352,7 @@ private theorem planarPicturePartsDet_eq_aux (I : Lemma107PlanarInput) {st : Pla
       cr.eMask_g rc2.zMask rc2.rectEMask
       (fun e he => by
         have hbit := heMask_bit e he
-        exact (show cr.eMask_g.getD e 0 = 1 ↔ cr.eMask_g.getD e 0 ≠ 0 by omega).trans (heMask_iff e he))
+        exact (show cr.eMask_g.getD e 0 = 1 ↔ cr.eMask_g.getD e 0 ≠ 0 by wr_omega).trans (heMask_iff e he))
       (fun v hv => by
         rw [show rc2.zMask.getD v 0 = 0 ↔ ¬ rc2.zMask.getD v 0 ≠ 0 by simp, bc.hzMask_iff v hv]; rfl)
       (fun e he => by
@@ -471,18 +471,18 @@ private theorem planarPicturePartsDet_eq_aux (I : Lemma107PlanarInput) {st : Pla
     exact ((congrFun (congrFun henter_d o1) ⟨j, hj'⟩).trans (bc.hG_enter o1 ⟨j, hj'⟩)).symm
   -- Group 5: `sel`.
   have hsel_eq : sel = List.ofFn fun t => (d.sel ⟨0, by decide⟩ t).1 := by
-    have h4n : 4 * I.n + 4 ≤ rc2.selAll.length := by have := cc.hn; omega
+    have h4n : 4 * I.n + 4 ≤ rc2.selAll.length := by have := cc.hn; wr_omega
     have hsel_d : d.sel = bc.G.sel := hdf.2.2.2.2.2.2.2.1.trans shc.hsel
-    apply List.ext_getElem (by simp [sel, bandSelDet]; omega)
+    apply List.ext_getElem (by simp [sel, bandSelDet]; wr_omega)
     intro j hj _
-    have hj' : j < I.n := by simp [sel, bandSelDet] at hj; omega
+    have hj' : j < I.n := by simp [sel, bandSelDet] at hj; wr_omega
     simp only [List.getElem_ofFn]
     have hg := bandSelDet_getElem h4n ⟨j, hj'⟩
-    have hget : rc2.selAll[3 * I.n + 4 + j]'(by omega) =
-        rc2.selAll.getD (3 * I.n + 4 + j) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hget : rc2.selAll[3 * I.n + 4 + j]'(by wr_omega) =
+        rc2.selAll.getD (3 * I.n + 4 + j) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     change (bandSelDet rc2.selAll I.n)[j]'_ = _
-    rw [hg, hget, bc.hselAll ⟨3 * I.n + 4 + j, by have := cc.hn; omega⟩]
-    have hsel_t : d.sel ⟨0, by decide⟩ ⟨j, hj'⟩ = bc.sel ⟨3 * I.n + 4 + j, by have := cc.hn; omega⟩ :=
+    rw [hg, hget, bc.hselAll ⟨3 * I.n + 4 + j, by have := cc.hn; wr_omega⟩]
+    have hsel_t : d.sel ⟨0, by decide⟩ ⟨j, hj'⟩ = bc.sel ⟨3 * I.n + 4 + j, by have := cc.hn; wr_omega⟩ :=
       (congrFun (congrFun hsel_d ⟨0, by decide⟩) ⟨j, hj'⟩).trans (bc.hG_sel ⟨j, hj'⟩)
     exact (congrArg Fin.val hsel_t).symm
   -- Group 6: `lpSphereWords sph0`, `lpSphereWords sph1`.

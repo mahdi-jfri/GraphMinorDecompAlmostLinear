@@ -24,7 +24,7 @@ theorem HGraph.IsConnChip.lcCond {G : HGraph ℕ ℕ} {s k : ℕ} {C : Finset �
     LcCond G s (k - 1) {e} ∅ C := by
   obtain ⟨hsub, hlam, _, _, hverts, hconnected, _⟩ := hC
   refine ⟨Finset.singleton_subset_iff.mpr he, hsub, hverts, Finset.empty_subset _,
-    by omega, ?_⟩
+    by wr_omega, ?_⟩
   intro D hD
   have hCD : C = D := hD.2.2 C (Finset.Subset.refl _) hD.1 hconnected
   rw [← hCD]

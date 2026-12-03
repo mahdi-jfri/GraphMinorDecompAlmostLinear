@@ -94,7 +94,7 @@ public theorem lpRunMainStageAS_meets {w : ℕ} {p : Program} {fn cropP stripP :
       (hp ↦ 0) * Assn.free (hp + 1)
         (planarPictureCost C_crop I + (lpRunStripSpace C_strip I + rem)) := by
     rw [show 1 + planarPictureCost C_crop I + lpRunStripSpace C_strip I + rem =
-        1 + (planarPictureCost C_crop I + (lpRunStripSpace C_strip I + rem)) by omega,
+        1 + (planarPictureCost C_crop I + (lpRunStripSpace C_strip I + rem)) by wr_omega,
       Assn.free_add']
     simp [Assn.free]
   sep_apply hsp1
@@ -108,7 +108,7 @@ public theorem lpRunMainStageAS_meets {w : ℕ} {p : Program} {fn cropP stripP :
         4 + (planarCropDet I).S_g.graph.n + (planarCropDet I).P_crop.encode.length +
           flatBlockOutSpace (planarCropDet I).S_g.graph.n (planarCropDet I).S_g.graph.m
             (planarCropDet I).S_g.sites.length + C_strip I.p * lpRunStripInSz I from rfl
-    omega
+    wr_omega
   exact hobFlat
 
 end StageASProof

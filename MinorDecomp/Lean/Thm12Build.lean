@@ -155,7 +155,7 @@ theorem buildRes_of_loopInv (hG : G.IsValid) (hD : X.D.IsTreeDecomposition G)
   simp only [starFin, starArr, emptySBDState] at hc1 hc2 hc3 hc4 hc5 hc6
   unfold buildRoom
   refine ⟨hc1, hc2, hc3, by rw [hc4, e1], by rw [hc5, e2], by rw [hc6, e3], ?_, ?_, ?_, ?_, ?_,
-    ?_, ?_, ?_⟩ <;> omega
+    ?_, ?_, ?_⟩ <;> wr_omega
 
 end LeafCtx
 
@@ -185,14 +185,14 @@ theorem thTdsMain_meets {w : ℕ} {p : Program} {f prepP storeP loopP : ℕ}
   sep_step from (X, attL, one)
   subst h_12
   obtain ⟨hck, z, hzc⟩ := h
-  have hs1 : 1 ≤ G.n + G.m := by omega
-  have hsN : G.n + G.m + 1 ≤ capN := by omega
-  have hsTE : G.n + G.m + 2 ≤ capTE := by omega
-  have hsA : 2 * (G.n + G.m) + 1 ≤ capA := by omega
-  have hsV : G.n ≤ capV := by omega
-  have hsE : G.n + G.m ≤ capE := by omega
-  have hsI : 1 + 2 * (G.n + G.m) ≤ capI := by omega
-  have hs5 : 2 * (G.n + G.m) + 5 < 2 ^ w := by omega
+  have hs1 : 1 ≤ G.n + G.m := by wr_omega
+  have hsN : G.n + G.m + 1 ≤ capN := by wr_omega
+  have hsTE : G.n + G.m + 2 ≤ capTE := by wr_omega
+  have hsA : 2 * (G.n + G.m) + 1 ≤ capA := by wr_omega
+  have hsV : G.n ≤ capV := by wr_omega
+  have hsE : G.n + G.m ≤ capE := by wr_omega
+  have hsI : 1 + 2 * (G.n + G.m) ≤ capI := by wr_omega
+  have hs5 : 2 * (G.n + G.m) + 5 < 2 ^ w := by wr_omega
   sep_step
   sep_step from (StoreIn.mk G L capN capTE capA capV capE capI capVG wb hs ar)
   subst h_8
@@ -201,7 +201,7 @@ theorem thTdsMain_meets {w : ℕ} {p : Program} {f prepP storeP loopP : ℕ}
       (starFin (emptySBDState capN capTE capA capV capE capI capVG) G hg aH aL aV aN) X.D.k
       (starFin (emptySBDState capN capTE capA capV capE capI capVG) G hg aH aL aV aN)
       (List.range ar.length) := by
-    rw [har]; exact LeafCtx.loopInv_init h_1 hG (by omega) hN
+    rw [har]; exact LeafCtx.loopInv_init h_1 hG (by wr_omega) hN
   have hrc := LeafCtx.remW_cost_le hG hD hN hatt hadh ⟨c, hck⟩ (a := 2 * kp)
   sep_step from (LoopIn.mk G X z ⟨c, hck⟩ L
     (starFin (emptySBDState capN capTE capA capV capE capI capVG) G hg aH aL aV aN)
@@ -278,9 +278,9 @@ theorem thTdsBuild_meets {w : ℕ} {p : Program} {f cliqP attP mainP : ℕ}
   have hD := hOk.hD
   have hT : D.tree.IsTree := hD.2.2.1
   have hk : 0 < D.k := RootedOrder.k_pos hT
-  have hw1 : 1 < 2 ^ w := by have := hOk.hw.wNE; omega
+  have hw1 : 1 < 2 ^ w := by have := hOk.hw.wNE; wr_omega
   have hadj := hOk.hadj
-  have hN1 : G.n + G.m + 1 < 2 ^ w := by have := hOk.hw.wNE; omega
+  have hN1 : G.n + G.m + 1 < 2 ^ w := by have := hOk.hw.wNE; wr_omega
   have hlatt := hOk.hatt
   have hwb := hOk.hwb
   have hG := hOk.hG
@@ -322,6 +322,6 @@ lemma th_mkSBDLayout_addrsOk {h capN capTE capA capV capE capI capVG w : ℕ}
       (emptySBDState capN capTE capA capV capE capI capVG) w := by
   unfold sbdSpace hgSpace at hw
   constructor <;> simp only [mkSBDLayout, mkHGLayout, emptySBDState, emptyHGState, hgSpace] <;>
-    omega
+    wr_omega
 
 end MinorDecomp

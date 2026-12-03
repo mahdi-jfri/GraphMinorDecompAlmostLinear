@@ -92,7 +92,7 @@ structure LhRunCropFacts (idx : Lemma107Idx) : Prop where
     rc.eInv = ascInvTable idx.S.graph.m rc.keptE ∧
     rc.b0 = b0 ∧
     rc.mCI0 = pullVertMask rc.keptV rc.mCI0Old ∧
-    (∀ k (hk : k < 4 * idx.r), b0.getD k 0 < (idx.P ⟨k, by omega⟩).verts.length) ∧
+    (∀ k (hk : k < 4 * idx.r), b0.getD k 0 < (idx.P ⟨k, by wr_omega⟩).verts.length) ∧
     (∀ φ : Fin 2,
       let xF := pt (lhRayX idx.r φ 0)
       let xL := pt (lhRayX idx.r φ (idx.r - 1))
@@ -202,13 +202,13 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   have h4r : 4 * idx.r ≤ idx.K := by rw [← letterHandle_blocks]; exact H.hK
   have hDge : 1 ≤ wallBandStepD idx.p := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
-    have h2 : 1 ≤ Wall.lemma106A idx.p := by unfold Wall.lemma106A; omega
-    unfold wallBandStepD; omega
+    have h2 : 1 ≤ Wall.lemma106A idx.p := by unfold Wall.lemma106A; wr_omega
+    unfold wallBandStepD; wr_omega
   have hr2 : 2 ≤ idx.r := by
     have : 1 * 10 ≤ wallBandStepD idx.p * idx.n := Nat.mul_le_mul hDge hn10
-    omega
+    wr_omega
   have hg_lt : idx.c + Wall.lemma106L idx.p + 1 < idx.s := bandStep_g_lt hn10 hc_room
-  have hr0_lt : idx.c + 1 < idx.s := by omega
+  have hr0_lt : idx.c + 1 < idx.s := by wr_omega
   let g_fin : Fin idx.s := ⟨idx.c + Wall.lemma106L idx.p + 1, hg_lt⟩
   let r0_fin : Fin idx.s := ⟨idx.c + 1, hr0_lt⟩
   have hL_len : idx.L.length = 2 * idx.r := by
@@ -216,7 +216,7 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     rw [bandRayPairs, List.length_map] at h1
     have h1' : idx.L.length = idx.r + idx.r := by
       simpa [BandKind.pairs, surfaceWordPairs, surfaceWordPairsAux] using h1
-    omega
+    wr_omega
   let G := idx.S.graph; let T := idx.T; let M := T.map
   let F_g := T.fullTrace idx.hR (idx.hN.grounded g_fin) (idx.hN.avoids_center g_fin)
   let F_r0 := T.fullTrace idx.hR (idx.hN.grounded r0_fin) (idx.hN.avoids_center r0_fin)
@@ -235,7 +235,7 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     dsimp only [lhRing]; rw [dite_eq_left hr0_lt]
     exact traceCycleDet_eq_fullTrace T idx.hR (idx.hN.grounded r0_fin) (idx.hN.avoids_center r0_fin)
   refine ⟨hp5, hn10, hs, hr2, hg_lt, hr0_lt, h4r, hL_len, T.valid, T.sphere, hCyl,
-    by have := hCyl.1; omega,
+    by have := hCyl.1; wr_omega,
     (idx.hN.grounded g_fin).1.2.1, (idx.hN.grounded g_fin).1.2.2.2.2.1,
     fun e he => by
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
@@ -397,10 +397,10 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     intro k hk
     have hb := cc.ring.hb0_eq k hk
     rw [← hrc_eq, hrc_b0] at hb
-    rw [hb, lhRay_of_lt idx (by omega)]
+    rw [hb, lhRay_of_lt idx (by wr_omega)]
     exact (letterRing_lastIdx T idx.hR hCyl idx.arcChoice hs idx.hN g_fin
-      (by change 0 < idx.c + Wall.lemma106L idx.p + 1; omega)
-      cc.ring.rc (hP.1 ⟨k, by omega⟩)).2.1
+      (by change 0 < idx.c + Wall.lemma106L idx.p + 1; wr_omega)
+      cc.ring.rc (hP.1 ⟨k, by wr_omega⟩)).2.1
   · -- Family boundaries, boundary ordering, and P_crop for φ : Fin 2
     intro φ
     have hbx : ∀ j, cr.bX0 φ j = b0.getD (lhRayX idx.r φ j) 0 := fun j => by
@@ -444,8 +444,8 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         L.idxOf (pt (lhRayY idx.r φ (idx.r - 1))) < L.idxOf (pt (lhRayY idx.r φ 0)) ∧
         L.idxOf (pt (lhRayY idx.r φ 0)) < L.length := by
       dsimp only
-      rw [hrc_eq, cc.ring.hΩ_eq, hptX 0 (by omega), hptX (idx.r - 1) (by omega),
-        hptY (idx.r - 1) (by omega), hptY 0 (by omega)]
+      rw [hrc_eq, cc.ring.hΩ_eq, hptX 0 (by wr_omega), hptX (idx.r - 1) (by wr_omega),
+        hptY (idx.r - 1) (by wr_omega), hptY 0 (by wr_omega)]
       fin_cases φ
       · exact cc.lcr.hordA.2.1
       · exact cc.lcr.hordB.2.1
@@ -488,7 +488,7 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     refine ⟨hvlt, hrc_eq.symm ▸ (cc.ring.hvMask_iff v hvlt).mpr ?_⟩
     have hlt : r0_fin < g_fin := by
       change idx.c + 1 < idx.c + Wall.lemma106L idx.p + 1
-      dsimp only [Wall.lemma106L]; omega
+      dsimp only [Wall.lemma106L]; wr_omega
     have hpart := T.lemma_10_3_part1 idx.hR hCyl idx.arcChoice idx.hN hlt
     obtain ⟨_, _, _, hV_union, _, _, _, _, _⟩ :=
       T.inner_outer_partition idx.hR hCyl idx.arcChoice hFg_cyc (idx.hN.separates g_fin)
@@ -548,8 +548,8 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
         simp only [List.length_take, List.length_drop] at hk
         simp only [Path.subpath, List.mem_map, List.mem_range]
-        refine ⟨k, by dsimp only [Q] at hQ_E ⊢; omega, ?_⟩
-        rw [List.getD_eq_getElem _ _ (by dsimp only [Q] at hQ_E ⊢; omega), List.getElem_take, List.getElem_drop]
+        refine ⟨k, by dsimp only [Q] at hQ_E ⊢; wr_omega, ?_⟩
+        rw [List.getD_eq_getElem _ _ (by dsimp only [Q] at hQ_E ⊢; wr_omega), List.getElem_take, List.getElem_drop]
       rw [← hpush] at hsub_v
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hsub_v
       have hult : u < cc.ring.rc.S_g.graph.n := hQsub_path.2.2.2.1 u hu
@@ -563,8 +563,8 @@ theorem lhRunCropFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp he
         simp only [List.length_take, List.length_drop] at hk
         simp only [Path.subpath, List.mem_map, List.mem_range]
-        refine ⟨k, by dsimp only [Q] at hQ_E ⊢; omega, ?_⟩
-        rw [List.getD_eq_getElem _ _ (by dsimp only [Q] at hQ_E ⊢; omega), List.getElem_take, List.getElem_drop]
+        refine ⟨k, by dsimp only [Q] at hQ_E ⊢; wr_omega, ?_⟩
+        rw [List.getD_eq_getElem _ _ (by dsimp only [Q] at hQ_E ⊢; wr_omega), List.getElem_take, List.getElem_drop]
       rw [← hpush] at hsub_e
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hsub_e
       have hult : u < cc.ring.rc.S_g.graph.m := by

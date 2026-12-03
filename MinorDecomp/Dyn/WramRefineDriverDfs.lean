@@ -78,9 +78,9 @@ theorem refDfsLoop_meets {ws : ℕ} {prog : Program} {f stepP : ℕ} {Kstep : �
   sep_enter d with h1_ws hpRes_ws hinv0 hnext
   sep_apply (block_three_split_dfs pRes)
   sep_words
-  set stepC := Kstep * refComputeProfCost d.ro.c d.ro.ell + 50 with hsc_def
-  have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
-  have hpRes_2 : pRes + 2 < 2 ^ ws := by omega
+  wr_set stepC := Kstep * refComputeProfCost d.ro.c d.ro.ell + 50 with hsc_def
+  have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
+  have hpRes_2 : pRes + 2 < 2 ^ ws := by wr_omega
   sep_step -- mem[pRes] := top0
   sep_step -- mem[pRes + 1] := nExp0
   sep_step -- mem[pRes + 2] := nBlk0
@@ -102,14 +102,14 @@ theorem refDfsLoop_meets {ws : ℕ} {prog : Program} {f stepP : ℕ} {Kstep : �
   · obtain ⟨hrem_pos, x, y, hspre, hinv'⟩ := hnext st rem hcond hinv
     have hrem_split : (rem : ℤ) * (stepC : ℤ) =
         ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have h1 : rem = (rem - 1) + 1 := by omega
+      have h1 : rem = (rem - 1) + 1 := by wr_omega
       calc (rem : ℤ) * (stepC : ℤ) = (((rem - 1) + 1 : ℕ) : ℤ) * (stepC : ℤ) := by rw [← h1]
         _ = ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_apply (Assn.list_le_block (a := pRes) (l := [st.dfs.top, st.dfs.nExp, st.dfs.nBlk])
       (n := 3) rfl)
     sep_step from (⟨d.G, d.VG, d.X, d.AT, d.hAT, d.Tpref, d.hpref, d.repMap, d.nid, d.qsOf,
       d.ro, d.addrs, st, x, y⟩ : RefLazyDfsStepIn V)
-    set st' := refLazyDfsStepModel d.X d.AT d.hAT d.nid d.ro x y st
+    wr_set st' := refLazyDfsStepModel d.X d.AT d.hAT d.nid d.ro x y st
     sep_step; (try subst top_1); (try subst top)
     sep_step; (try subst nExp_1); (try subst nExp)
     sep_step; (try subst nBlk)
@@ -117,8 +117,8 @@ theorem refDfsLoop_meets {ws : ℕ} {prog : Program} {f stepP : ℕ} {Kstep : �
     have hcr : ((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12 ≤
         (rem : ℤ) * (stepC : ℤ) + 12 - 4 - ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) -
           26 := by
-      rw [hrem_split, hsc_def]; push_cast; omega
-    have hlt : rem - 1 < rem := by omega
+      rw [hrem_split, hsc_def]; push_cast; wr_omega
+    have hlt : rem - 1 < rem := by wr_omega
     have h1 : ($ ((rem : ℤ) * (stepC : ℤ) + 12 - 4 -
           ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26) : Assn) ≤
         ($ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) : Assn) * Assn.gc := by
@@ -129,7 +129,7 @@ theorem refDfsLoop_meets {ws : ℕ} {prog : Program} {f stepP : ℕ} {Kstep : �
               ((Kstep * refComputeProfCost d.ro.c d.ro.ell : ℕ) : ℤ) - 26) -
               (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12)) by ring]
       rw [Assn.credits_add]
-      exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+      exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
     calc _ ≤ ($ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) * Assn.gc) * _ :=
           Assn.mul_le_mul_of_le h1 le_rfl
       _ = (⌜rem - 1 < rem⌝ * (⌜argRegs [pCfg, pStack, d.st0.dfs.top, pExp, d.st0.dfs.nExp, pBlk,
@@ -138,7 +138,7 @@ theorem refDfsLoop_meets {ws : ℕ} {prog : Program} {f stepP : ℕ} {Kstep : �
             pRes, pScr, st'.dfs.top, st'.dfs.nExp, st'.dfs.nBlk, _r] ∧ d.Inv st' (rem - 1)⌝ *
             $ (((rem - 1 : ℕ) : ℤ) * (stepC : ℤ) + 12) * _)) * Assn.gc := by
           simp only [hlt, hinv', true_and, Assn.pure_true, one_mul]; ac_rfl
-  · have htop0 : st.dfs.top = 0 := by omega
+  · have htop0 : st.dfs.top = 0 := by wr_omega
     have hex_rem : ∃ r, d.Inv st r := ⟨rem, hinv⟩
     rw [htop0]
     sep_step -- return nExp
@@ -158,16 +158,16 @@ theorem refDfsLoop_meetsO (Kst : ℕ) :
   refine ⟨Kst + 110, fun hf hstep V _ _ =>
     (refDfsLoop_meets hf (hstep V)).withCost_mono fun d _ => ?_⟩
   have hpos : 1 ≤ refComputeProfCost d.ro.c d.ro.ell := by
-    unfold refComputeProfCost; dsimp only; omega
+    unfold refComputeProfCost; dsimp only; wr_omega
   have h1 : d.maxSteps * (Kst * refComputeProfCost d.ro.c d.ro.ell + 50) ≤
       (Kst + 50) * (d.maxSteps * refComputeProfCost d.ro.c d.ro.ell) := by
     have : d.maxSteps * (Kst * refComputeProfCost d.ro.c d.ro.ell + 50) ≤
         d.maxSteps * ((Kst + 50) * refComputeProfCost d.ro.c d.ro.ell) :=
-      Nat.mul_le_mul_left d.maxSteps (by nlinarith)
+      Nat.mul_le_mul_left d.maxSteps (by wr_nlinarith)
     have h2 : d.maxSteps * ((Kst + 50) * refComputeProfCost d.ro.c d.ro.ell) =
         (Kst + 50) * (d.maxSteps * refComputeProfCost d.ro.c d.ro.ell) := by ring
-    omega
-  nlinarith
+    wr_omega
+  wr_nlinarith
 
 end RefDfsLoop
 
@@ -323,7 +323,7 @@ theorem refDfsStage_meets {ws : ℕ} {prog : Program} {f copyP loopP : ℕ} {Kco
   have hcap1 : 1 ≤ d.ro.cap := by
     obtain ⟨v, -⟩ := hne
     have := hnidlt v
-    omega
+    wr_omega
   have hAlen : d.A.length ≤ d.ro.cap := by
     have hnd : (d.A.map d.nid).Nodup := hAnd.map hinj
     have hsub : (d.A.map d.nid).toFinset ⊆ Finset.range d.ro.cap := by
@@ -339,11 +339,11 @@ theorem refDfsStage_meets {ws : ℕ} {prog : Program} {f copyP loopP : ℕ} {Kco
       unfold clStateRowWords
       have := Nat.le_mul_of_pos_left (clEntryWords d.ro.c d.ro.ell)
         (clMaxStates_pos d.ro.c d.ro.ell)
-      omega
+      wr_omega
     have h2 : clEntryWords d.ro.c d.ro.ell =
         2 + (d.ro.c + d.ro.ell + 1) + (d.ro.c + d.ro.ell + 1) * (d.ro.c + d.ro.ell + 1) := rfl
     have h3 : d.ro.S_cl = clStateRowWords d.ro.c d.ro.ell := rfl
-    omega
+    wr_omega
   sep_apply refBlock16 pCfg
   sep_step -- mv
   subst hmv
@@ -379,7 +379,7 @@ theorem refDfsStage_meets {ws : ℕ} {prog : Program} {f copyP loopP : ℕ} {Kco
       Assn.list d.addrs.pClState d.ro.clStateFlat * Assn.list d.addrs.pInX d.ro.inX =
       RefDfsROHeap pCfg d.addrs d.ro by rw [RefDfsROHeap_def])
   have hslen : (d.A.map d.nid ++ l2).length = d.ro.cap := by
-    rw [List.length_append, hml, hl2]; omega
+    rw [List.length_append, hml, hl2]; wr_omega
   have hinit := refDfsInv_init (G := d.G) (VG := d.VG) (X := d.X) (AT := d.AT) d.hpref hne
     (nid := d.nid) (ro := d.ro) hAnd hAmem (stack := d.A.map d.nid ++ l2)
     (by rw [List.take_left' hml]) hslen hle hlb hplen hprof
@@ -427,14 +427,14 @@ theorem refDfsStage_meetsO (Kc Kl : ℕ) :
   refine ⟨Kl + Kc + 200, fun hf hcopy hloop V _ _ =>
     (refDfsStage_meets hf hcopy (hloop V)).withCost_mono fun d _ => ?_⟩
   unfold refDfsStageCost
-  set R := (refDfsReach d.G d.VG d.X d.AT d.Tpref).card * refComputeProfCost d.ro.c d.ro.ell
-  have h1 : Kl * (R + 1) ≤ Kl * (R + d.A.length + 1) := Nat.mul_le_mul_left _ (by omega)
-  have h2 : Kc * (d.A.length + 1) ≤ Kc * (R + d.A.length + 1) := Nat.mul_le_mul_left _ (by omega)
-  have h3 : 200 ≤ 200 * (R + d.A.length + 1) := by omega
+  wr_set R := (refDfsReach d.G d.VG d.X d.AT d.Tpref).card * refComputeProfCost d.ro.c d.ro.ell
+  have h1 : Kl * (R + 1) ≤ Kl * (R + d.A.length + 1) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Kc * (d.A.length + 1) ≤ Kc * (R + d.A.length + 1) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : 200 ≤ 200 * (R + d.A.length + 1) := by wr_omega
   have h4 : (Kl + Kc + 200) * (R + d.A.length + 1) =
       Kl * (R + d.A.length + 1) + Kc * (R + d.A.length + 1) + 200 * (R + d.A.length + 1) := by
     ring
-  omega
+  wr_omega
 
 end RefDfsStage
 

@@ -81,7 +81,7 @@ private lemma supRange_eq_finset_sup (m : ℕ → ℕ) (n : ℕ) :
 
 private lemma computable_max_fn {f g : ℕ → ℕ} (hf : Computable f) (hg : Computable g) :
     Computable (fun n => max (f n) (g n)) := by
-  have hmax : ∀ a b : ℕ, max a b = a + (b - a) := fun a b => by omega
+  have hmax : ∀ a b : ℕ, max a b = a + (b - a) := fun a b => by wr_omega
   have heq : (fun n => max (f n) (g n)) = fun n => f n + (g n - f n) := by
     funext n; exact hmax (f n) (g n)
   rw [heq]
@@ -90,7 +90,7 @@ private lemma computable_max_fn {f g : ℕ → ℕ} (hf : Computable f) (hg : Co
 private lemma computable_supRange {m : ℕ → ℕ} (hm : Computable m) :
     Computable (supRange m) := by
   have hstep : Computable (fun p : ℕ × ℕ => max p.2 (m p.1)) := by
-    have hmax : ∀ a b : ℕ, max a b = a + (b - a) := fun a b => by omega
+    have hmax : ∀ a b : ℕ, max a b = a + (b - a) := fun a b => by wr_omega
     have heq : (fun p : ℕ × ℕ => max p.2 (m p.1)) = fun p => p.2 + (m p.1 - p.2) := by
       funext p; exact hmax p.2 (m p.1)
     rw [heq]
@@ -148,7 +148,7 @@ theorem portCliqueGraph_isSimple (s : ℕ) : (portCliqueGraph s).IsSimple := by
   · intro e he
     rw [portCliqueGraph, mem_cliqueEdges_iff] at he
     obtain ⟨i, j, hij, _, rfl⟩ := he
-    simp only [Nat.zero_add]; omega
+    simp only [Nat.zero_add]; wr_omega
   · -- No duplicate undirected edges in `cliqueEdges 0 s`.
     unfold portCliqueGraph cliqueEdges
     rw [List.map_flatMap, List.nodup_flatMap]
@@ -172,15 +172,15 @@ theorem portCliqueGraph_isSimple (s : ℕ) : (portCliqueGraph s).IsSimple := by
       obtain ⟨b, hb, rfl⟩ := List.mem_iff_getElem.mp hk₂
       simp only [Nat.zero_add] at hEq
       have hi1 : i < ((List.range s).drop (i + 1))[a]'ha := by
-        have hlt : i + 1 + a < s := by simp at ha; omega
-        rw [List.getElem_drop, List.getElem_range]; omega
+        have hlt : i + 1 + a < s := by simp at ha; wr_omega
+        rw [List.getElem_drop, List.getElem_range]; wr_omega
       have hj2 : j < ((List.range s).drop (j + 1))[b]'hb := by
-        have hlt : j + 1 + b < s := by simp at hb; omega
-        rw [List.getElem_drop, List.getElem_range]; omega
+        have hlt : j + 1 + b < s := by simp at hb; wr_omega
+        rw [List.getElem_drop, List.getElem_range]; wr_omega
       rw [Sym2.eq_iff] at hEq
       rcases hEq with ⟨hA, _⟩ | ⟨hA, hB⟩
       · exact hij hA.symm
-      · omega
+      · wr_omega
 
 theorem portCliqueGraph_adj_iff {s u v : ℕ} :
     (portCliqueGraph s).adj.Adj u v ↔ u < s ∧ v < s ∧ u ≠ v := by
@@ -243,7 +243,7 @@ theorem small_port_piece_realizes_all {P : Graph} {s : ℕ} (hs : s ≤ 3) (hsn 
     have hunion_sub : b₁ ∪ b₂ ⊆ Finset.range s := Finset.union_subset (T.subset b₁ hb₁) (T.subset b₂ hb₂)
     have hcard := Finset.card_le_card hunion_sub
     rw [Finset.card_union_of_disjoint hdisj, Finset.card_range] at hcard
-    omega
+    wr_omega
   have hC_disj_ports : Disjoint C (Finset.range s) :=
     Finset.disjoint_left.mpr fun v hvC hvS => (Finset.mem_sdiff.mp (hC_sub hvC)).2 hvS
   let B (b : Finset ℕ) : Finset ℕ := if 2 ≤ b.card then C ∪ b else b
@@ -290,7 +290,7 @@ theorem small_port_piece_realizes_all {P : Graph} {s : ℕ} (hs : s ≤ 3) (hsn 
     · -- `b` is a singleton `{x₀}`, hence trivially connected.
       obtain ⟨x₀, hx₀⟩ := T.nonempty b hb
       have hcard1 : b.card = 1 := by
-        have := Finset.one_le_card.mpr ⟨x₀, hx₀⟩; omega
+        have := Finset.one_le_card.mpr ⟨x₀, hx₀⟩; wr_omega
       obtain ⟨y₀, rfl⟩ := Finset.card_eq_one.mp hcard1
       refine { preconnected := fun x y => ?_, nonempty := ⟨⟨y₀, Finset.mem_singleton_self y₀⟩⟩ }
       have hx : x.1 = y₀ := Finset.mem_singleton.mp x.2
@@ -372,12 +372,12 @@ theorem trimNoPortComps_n_bounds {H : Graph} {s : ℕ} (hsn : s ≤ H.n) :
     s ≤ (trimNoPortComps H s).n ∧ (trimNoPortComps H s).n ≤ H.n := by
   constructor
   · by_cases hs0 : s = 0
-    · omega
+    · wr_omega
     · have hlt := Wram.subNewId_lt (n := H.n) (P := keptPortPred H s)
-        (by omega) (keptPortPred_port hsn (by omega : s - 1 < s))
-      rw [trimNoPortComps_newId_port hsn (by omega)] at hlt
+        (by wr_omega) (keptPortPred_port hsn (by wr_omega : s - 1 < s))
+      rw [trimNoPortComps_newId_port hsn (by wr_omega)] at hlt
       change s ≤ (Wram.subOrigV H.n (keptPortPred H s)).length
-      omega
+      wr_omega
   · exact Wram.subOrigV_length_le H.n (keptPortPred H s)
 
 theorem trimNoPortComps_isSimple {H : Graph} (hH : H.IsSimple) (s : ℕ) :
@@ -735,7 +735,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
             rw [← M.branch_inter_names u]
             exact Finset.inter_subset_inter_left hsub_range
           exact Finset.subset_empty.mp (hu ▸ hsub)
-        have h0 := hR.2; omega
+        have h0 := hR.2; wr_omega
       have hM_id : (R_ext.map id (Set.injOn_id _)).HasModel H₀ :=
         ⟨{ branch := M.branch, branch_subset := M.branch_subset,
            branch_connected := M.branch_connected, branch_disjoint := M.branch_disjoint,
@@ -765,7 +765,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
             have ⟨hiM, hiX⟩ := Finset.mem_inter.mp hi
             have hi_lt : i < s := by
               by_contra hge
-              exact hX_priv_not_port i (by omega) (Finset.mem_range.mp hiX) hpS
+              exact hX_priv_not_port i (by wr_omega) (Finset.mem_range.mp hiX) hpS
             rw [hX_ports i hi_lt]
             rw [← M.branch_inter_names u]
             exact Finset.mem_inter.mpr ⟨hiM, Finset.mem_range.mpr hi_lt⟩
@@ -808,7 +808,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
           have hmem : X.idxOf p ∈ R_ext.label u :=
             Finset.mem_image.mpr ⟨p, Finset.mem_inter.mpr ⟨hpM, hsub_X hpS⟩, rfl⟩
           rw [hu] at hmem; exact Finset.notMem_empty _ hmem
-        have h0 := hR.2; omega
+        have h0 := hR.2; wr_omega
       have hMP_map : (R_ext.map (fun i => X.getD i 0) (injOn_getD_of_nodup hnd)).HasModel P :=
         ⟨{ branch := MP.branch, branch_subset := MP.branch_subset,
            branch_connected := MP.branch_connected, branch_disjoint := MP.branch_disjoint,
@@ -863,7 +863,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
         has_join := MH.has_join }⟩
   -- 3. `HasFullPrivateComp (trimNoPortComps H₀ s) s`.
   have hfull : HasFullPrivateComp (trimNoPortComps H₀ s) s := by
-    obtain ⟨j₀, hj₀_ge, hj₀_lt, hj₀_adj⟩ := hX_prot 0 (by omega)
+    obtain ⟨j₀, hj₀_ge, hj₀_lt, hj₀_adj⟩ := hX_prot 0 (by wr_omega)
     let bPriv : Finset ℕ := Finset.Ico s X.length
     have hj₀_mem : j₀ ∈ bPriv := Finset.mem_Ico.mpr ⟨hj₀_ge, hj₀_lt⟩
     let Tpriv : TerminalPartition (Finset.range X.length) :=
@@ -898,7 +898,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
         graph := ⊥
         label := fun _ => bPriv
         label_subset := fun _ i hi => Finset.mem_range.mpr (Finset.mem_Ico.mp hi).2
-        label_disjoint := fun u v huv => absurd (Fin.ext (by omega)) huv }
+        label_disjoint := fun u v huv => absurd (Fin.ext (by wr_omega)) huv }
     have hRpriv_tp : Rpriv.IsTerminalPartition := by
       refine ⟨rfl, ?_⟩
       unfold Row.detail
@@ -912,7 +912,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
         branch_connected := fun _ => hC_conn
         branch_disjoint := fun u v huv => by
           have hu : u.1 < 1 := u.2; have hv : v.1 < 1 := v.2
-          exact absurd (Fin.ext (by omega)) huv
+          exact absurd (Fin.ext (by wr_omega)) huv
         branch_inter_names := fun _ => by
           change C ∩ Finset.image (fun i => X.getD i 0) (Finset.range X.length) =
             Finset.image (fun i => X.getD i 0) bPriv
@@ -936,10 +936,10 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
         Finset.mem_inter.mpr ⟨hv, Finset.mem_range.mpr (lt_of_lt_of_le hlt hX_len)⟩
       rw [hB₀_inter] at hv_in
       have := (Finset.mem_Ico.mp hv_in).1
-      omega
+      wr_omega
     have hj₀_B₀ : j₀ ∈ B₀ := (Finset.mem_inter.mp (hB₀_inter.symm ▸ hj₀_mem)).1
     have hj₀_hw : j₀ < H₀.n ∧ j₀ ∉ Finset.range s :=
-      ⟨hB₀_sub j₀ hj₀_B₀, by simp; omega⟩
+      ⟨hB₀_sub j₀ hj₀_B₀, by simp; wr_omega⟩
     let D₀ : Finset ℕ := H₀.compOff (Finset.range s) j₀ hj₀_hw
     have hB₀_sub_D₀ : B₀ ⊆ D₀ := by
       intro w hw
@@ -963,9 +963,9 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
       exact hwalk q
     -- Preserved edge `0 ~ j₀` in `H₀`.
     have hj₀_adj_H₀ : H₀.adj.Adj 0 j₀ := by
-      have h0 : (0 : ℕ) < X.length := lt_of_lt_of_le (by omega) hX_len
+      have h0 : (0 : ℕ) < X.length := lt_of_lt_of_le (by wr_omega) hX_len
       have := (hH₀.2.2.2.1 0 h0 j₀ hj₀_lt).mpr
-      rw [hX_ports 0 (by omega)] at this
+      rw [hX_ports 0 (by wr_omega)] at this
       exact this hj₀_adj
     -- Every vertex of `D₀` reaches `0 < s` in `H₀`, hence survives `keptPortPred H₀ s`.
     have hD₀_kept : ∀ w ∈ D₀, keptPortPred H₀ s w = true := by
@@ -973,7 +973,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
       obtain ⟨hw_lt, hr⟩ := Graph.mem_compOff_iff.mp hw
       obtain ⟨q⟩ := hr
       have hreach_j₀ : H₀.adj.Reachable w j₀ := ⟨(q.map (SimpleGraph.Embedding.induce _).toHom).reverse⟩
-      exact keptPortPred_eq_true_iff.mpr ⟨hw_lt.1, 0, by omega, hreach_j₀.trans (H₀.adj.adj_symm hj₀_adj_H₀).reachable⟩
+      exact keptPortPred_eq_true_iff.mpr ⟨hw_lt.1, 0, by wr_omega, hreach_j₀.trans (H₀.adj.adj_symm hj₀_adj_H₀).reachable⟩
     let g := Wram.subNewId (keptPortPred H₀ s)
     let f := fun u => (Wram.subOrigV H₀.n (keptPortPred H₀ s)).getD u 0
     let D : Finset ℕ := D₀.image g
@@ -1038,7 +1038,7 @@ theorem trimNoPortComps_spec {m : ℕ → ℕ} {P : Graph} {s : ℕ} (hs : 1 ≤
         intro hlt
         have := trimNoPortComps_newId_port hsH₀ (Finset.mem_range.mp hlt)
         rw [Wram.subNewId_subOrigV_getD hv] at this
-        have := Finset.mem_range.mp hlt; omega
+        have := Finset.mem_range.mp hlt; wr_omega
       have hfv_D₀ : f v ∈ D₀ := by
         obtain ⟨_, hrw⟩ := Graph.mem_compOff_iff.mp hwD₀
         have hstep : (H₀.adj.induce {x : ℕ | x < H₀.n ∧ x ∉ Finset.range s}).Adj
@@ -1622,7 +1622,7 @@ theorem compPieceGraph_adj_iff {G : Graph} {S_list C_list : List ℕ}
     (compPieceGraph G S_list C_list).adj.Adj a b ↔
       ((S_list ++ C_list)[a]'ha ∈ C_list ∨ (S_list ++ C_list)[b]'hb ∈ C_list) ∧
       G.adj.Adj ((S_list ++ C_list)[a]'ha) ((S_list ++ C_list)[b]'hb) := by
-  set verts := S_list ++ C_list
+  wr_set verts := S_list ++ C_list
   have hmemA : verts[a]'ha ∈ verts := List.getElem_mem ha
   have hmemB : verts[b]'hb ∈ verts := List.getElem_mem hb
   have hidxA : verts.idxOf (verts[a]'ha) = a := List.Nodup.idxOf_getElem hnd a ha

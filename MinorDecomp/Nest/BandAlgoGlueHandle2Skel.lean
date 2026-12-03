@@ -230,13 +230,13 @@ public theorem lhFindMinMax_meets {w : ℕ} {p : Program} {fn findIdxP minMaxP :
   sep_enter x with hv1 hv2 hv1w hv2w himW hpB hpO hw
   rcases x with ⟨bank, v1, v2, isMax⟩
   dsimp only [lhFindMinMaxCost] at *
-  set j1 := bank.idxOf v1 with hj1
-  set j2 := bank.idxOf v2 with hj2
+  wr_set j1 := bank.idxOf v1 with hj1
+  wr_set j2 := bank.idxOf v2 with hj2
   have hj1Lt : j1 < bank.length := List.idxOf_lt_length_of_mem hv1
   have hj2Lt : j2 < bank.length := List.idxOf_lt_length_of_mem hv2
-  set bb := if isMax = 0 then min j1 j2 else max j1 j2 with hbb
+  wr_set bb := if isMax = 0 then min j1 j2 else max j1 j2 with hbb
   have hbbLt : bb < bank.length := by
-    simp only [bb]; split_ifs <;> omega
+    simp only [bb]; split_ifs <;> wr_omega
   sep_step from (bank, v1)
   sep_step from (bank, v2)
   sep_step from (j1, j2, isMax)

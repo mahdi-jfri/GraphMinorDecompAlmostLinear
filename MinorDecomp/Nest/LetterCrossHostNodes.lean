@@ -71,9 +71,9 @@ private theorem ring_B_node_in_piece {k : ℕ} (X : LetterChordRing k) {v : ℕ}
   obtain ⟨j, hj⟩ := X.hfs_cover z
   have hfrom_q : ∀ (l : Fin (k + 2)) (w : Fin X.B.F), 2 ≤ l.1 → X.B.SameFace (X.fs l) w →
       X.B.lab w = some v → ∃ i : Fin k, (X.ch i).piece.IsNode v := fun l w hl2 hlw hlab => by
-    let i : Fin k := ⟨l.1 - 2, by omega⟩
-    have hl_eq : l = ⟨i.1 + 2, by omega⟩ := Fin.ext (by simp [i]; omega)
-    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by omega⟩) :=
+    let i : Fin k := ⟨l.1 - 2, by wr_omega⟩
+    have hl_eq : l = ⟨i.1 + 2, by wr_omega⟩ := Fin.ext (by simp [i]; wr_omega)
+    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by wr_omega⟩) :=
       mem_faceLabs_of_sameFace X.hB (hl_eq ▸ hlw) hlab
     rw [← X.hg_labs i] at hmem
     obtain ⟨u, _, hlu⟩ := exists_flag_of_mem_faceLabs hmem
@@ -86,12 +86,12 @@ private theorem ring_B_node_in_piece {k : ℕ} (X : LetterChordRing k) {v : ℕ}
       have hj01 : j = 0 ∨ j = 1 := by
         rcases Nat.eq_zero_or_pos j.1 with h0 | hpos
         · exact Or.inl (Fin.ext (by simp [h0]))
-        · exact Or.inr (Fin.ext (by change j.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by omega)]; omega))
+        · exact Or.inr (Fin.ext (by change j.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega))
       by_contra hnot
       have hl01 : l = 0 ∨ l = 1 := by
         rcases Nat.eq_zero_or_pos l.1 with h0 | hpos
         · exact Or.inl (Fin.ext (by simp [h0]))
-        · exact Or.inr (Fin.ext (by change l.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by omega)]; omega))
+        · exact Or.inr (Fin.ext (by change l.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega))
       rcases hj01 with rfl | rfl <;> rcases hl01 with rfl | rfl
       · exact (X.hfs_simple 0).1 z hj hl
       · exact X.hOT z hj hl
@@ -155,7 +155,7 @@ private theorem unpack_X_sph_core
   cases sph
   dsimp only at hsM hsfo hsft hscs hsrefs
   subst hsM; subst hsfo; subst hsft; subst hscs; subst hsrefs
-  set X0 : LetterChordRing 4 := ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
+  wr_set X0 : LetterChordRing 4 := ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
   dsimp only
   refine ⟨X0.toRing.ft_simple, ?_, ?_, ?_, ?_, ?_⟩
   · intro t
@@ -343,20 +343,20 @@ theorem mem_ft_of_nds :
     constructor
     · by_cases hkl : k = ch.Φ.length
       · subst hkl; exact Or.inr ch.hlast
-      · left; exact List.mem_iff_getElem.mpr ⟨k, by simp [hlen]; omega, by rw [List.getElem_dropLast]⟩
+      · left; exact List.mem_iff_getElem.mpr ⟨k, by simp [hlen]; wr_omega, by rw [List.getElem_dropLast]⟩
     · by_cases hk0 : k = 0
       · subst hk0; exact Or.inr ch.hfirst
       · left
-        refine List.mem_iff_getElem.mpr ⟨ch.Φ.length - k, by simp [hlen]; omega, ?_⟩
+        refine List.mem_iff_getElem.mpr ⟨ch.Φ.length - k, by simp [hlen]; wr_omega, ?_⟩
         rw [List.getElem_dropLast, List.getElem_reverse]
-        congr 1; omega
+        congr 1; wr_omega
   have hW1_e : I.W1.endLab ∈ I.ft := by
     unfold ft letterCrossFt
     have hpos : 0 < I.W1.nds.reverse.dropLast.length := by simp [I.W1.hlen]; exact I.W1.hΦ
     have h0 : I.W1.nds.reverse.dropLast[0]'hpos = I.W1.endLab := by
       rw [List.getElem_dropLast, List.getElem_reverse]
-      refine (?_ : _ = I.W1.nds[I.W1.Φ.length]'(by have := I.W1.hlen; omega)).trans I.W1.hlast
-      congr 1; have := I.W1.hlen; omega
+      refine (?_ : _ = I.W1.nds[I.W1.Φ.length]'(by have := I.W1.hlen; wr_omega)).trans I.W1.hlast
+      congr 1; have := I.W1.hlen; wr_omega
     have hmem : I.W1.endLab ∈ I.W1.nds.reverse.dropLast := h0 ▸ List.getElem_mem hpos
     simp only [List.mem_append]; exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inl hmem))))))
   have hS1_e : I.S1.endLab ∈ I.ft := by
@@ -364,8 +364,8 @@ theorem mem_ft_of_nds :
     have hpos : 0 < I.S1.nds.reverse.dropLast.length := by simp [I.S1.hlen]; exact I.S1.hΦ
     have h0 : I.S1.nds.reverse.dropLast[0]'hpos = I.S1.endLab := by
       rw [List.getElem_dropLast, List.getElem_reverse]
-      refine (?_ : _ = I.S1.nds[I.S1.Φ.length]'(by have := I.S1.hlen; omega)).trans I.S1.hlast
-      congr 1; have := I.S1.hlen; omega
+      refine (?_ : _ = I.S1.nds[I.S1.Φ.length]'(by have := I.S1.hlen; wr_omega)).trans I.S1.hlast
+      congr 1; have := I.S1.hlen; wr_omega
     have hmem : I.S1.endLab ∈ I.S1.nds.reverse.dropLast := h0 ▸ List.getElem_mem hpos
     simp only [List.mem_append]; exact Or.inl (Or.inl (Or.inl (Or.inl (Or.inl (Or.inr hmem)))))
   have hW2_s : I.W2.startLab ∈ I.ft := by

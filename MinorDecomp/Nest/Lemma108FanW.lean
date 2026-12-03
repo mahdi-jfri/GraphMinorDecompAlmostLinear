@@ -80,8 +80,8 @@ theorem region2_off_last {w : ℕ} (hw : w ∈ dr.pic.regionV (2 * x)) :
     w ∉ (outerLast I).verts := by
   have hgt := ArmData.lastRing_gt (dr := dr)
   have := I.x_pos
-  exact (dr.pic.region_off I.cyl.hCyl (m := 2 * x) (by omega) (by omega) _
-    (by show dr.pic.g + 2 * x + 1 < I.t - 2; omega)).1 w hw
+  exact (dr.pic.region_off I.cyl.hCyl (m := 2 * x) (by wr_omega) (by wr_omega) _
+    (by show dr.pic.g + 2 * x + 1 < I.t - 2; wr_omega)).1 w hw
 
 /-- An edge with an end in the region at level `2x` misses `O_{t-1}`. -/
 theorem edge_off_last {e : ℕ} (h : e < I.S.graph.m)
@@ -107,12 +107,12 @@ theorem rail_agree (o : Fin BandKind.planar.openings) (i : Fin x) :
     Fin.ext (by
       rw [I.qRayIdx_natAdd]
       show I.t / 2 + x + _ = I.t / 2 + (x + _)
-      omega)
+      wr_omega)
   rw [← e1, ← e2]
   exact I.qPath_agrees _ (by
     rw [Fin.lt_def]
     show 6 * I.u + 12 < I.t - 2
-    have := I.t_eq; have := I.u_ge; have := I.x_ge; omega) _
+    have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega) _
 
 /-- A gap radial path of `o` up to its cut misses the closed insides of the other opening. -/
 theorem gray_off_inside {o o' : Fin BandKind.planar.openings} (h : o ≠ o')
@@ -145,7 +145,7 @@ theorem tail_split {j : Fin (2 * B - 1)} {w : ℕ} (hw : w ∈ (fc.tail j).verts
       have hl : (fc.tl j).last ∈ (fc.tl j).verts := Path.last_mem_verts (fc.tl_path j).1
       rw [fc.tl_last] at hl
       unfold tgt at hl
-      rwa [show q = dr.e2 v (fc.tlIdx j) by omega]
+      rwa [show q = dr.e2 v (fc.tlIdx j) by wr_omega]
 
 theorem mem_tail_edges {j : Fin (2 * B - 1)} {e : ℕ} :
     e ∈ (fc.tail j).edges ↔ e ∈ (fc.tl j).edges ∨ e ∈ (dr.tpre v (fc.tlIdx j)).edges :=
@@ -188,7 +188,7 @@ theorem arm_side {w : ℕ} (hw : w ∈ ad.armF) (hr : w ∈ dr.pic.regionV (2 * 
   · obtain ⟨j, -, hj2, rfl⟩ := (mem_P3 ad).mp h
     rcases Nat.lt_or_ge j ad.zpos with hj | hj
     · exact absurd hs (ad.preSide_ne hj)
-    · rw [show j = ad.zpos by omega]
+    · rw [show j = ad.zpos by wr_omega]
       rfl
 
 /-- The arm misses the red legs of `v` before their targets. -/
@@ -199,7 +199,7 @@ theorem arm_ne_leg {w : ℕ} (hw : w ∈ ad.armF) (i : Fin x) {q : ℕ} (hq : q 
   rcases (mem_armF ad).mp hw with h | h | h
   · obtain ⟨q', hq', e⟩ := (mem_P1 ad).mp h
     have hm : (dr.rray v i).verts.getD q 0 ∈ (dr.gray ad.V.oa ad.kb0).verts := by
-      rw [← e, List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; omega)]
+      rw [← e, List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; wr_omega)]
       exact List.getElem_mem _
     exact gray_disj (fun e => ad.hoa (dr.pic.gap_eq_opening e)) hm (rray_getD_mem v i hqc)
   · exact pre_not_region hq ((mem_regionV_2x).mpr (Or.inr ⟨ad.V.oa, (ad.Dc_annulus h).1⟩))
@@ -214,19 +214,19 @@ theorem arm_off_leg {w : ℕ} (hw : w ∈ ad.armF) (k : Fin (dr.pc.nG v)) :
   rcases (mem_armF ad).mp hw with h | h | h
   · obtain ⟨q', hq', rfl⟩ := (mem_P1 ad).mp h
     have hm : (dr.gray ad.V.oa ad.kb0).verts.getD q' 0 ∈ (dr.gray ad.V.oa ad.kb0).verts := by
-      rw [List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; omega)]
+      rw [List.getD_eq_getElem _ _ (by have := ad.eb_lt_len; wr_omega)]
       exact List.getElem_mem _
     exact gray_disj (fun e => ad.hoa (dr.pic.gap_eq_opening e)) hm (leg_sub_gray hl)
   · exact hnr ((mem_regionV_2x).mpr (Or.inr ⟨ad.V.oa, (ad.Dc_annulus h).1⟩))
   · obtain ⟨j, -, hj2, rfl⟩ := (mem_P3 ad).mp h
     obtain ⟨m, hm, e⟩ := (leg_verts (dr := dr)).mp hl
-    have hlt := join_lt_entry v k (i := I.lvx) (by simp only [lvx]; omega)
-    exact ad.ne_gap_v hj2 (k := k) (m := m) (by omega) e.symm
+    have hlt := join_lt_entry v k (i := I.lvx) (by simp only [lvx]; wr_omega)
+    exact ad.ne_gap_v hj2 (k := k) (m := m) (by wr_omega) e.symm
 
 /-- The arm misses the closed inside of `v` at level `3x + 1` outside the region at level
 `2x`. -/
 theorem arm_off_core {w : ℕ} (hw : w ∈ ad.armF)
-    (hin : w ∈ (dr.pic.inside v ⟨3 * x + 1, by omega⟩).verts)
+    (hin : w ∈ (dr.pic.inside v ⟨3 * x + 1, by wr_omega⟩).verts)
     (hr : w ∉ dr.pic.regionV (2 * x)) : False := by
   rcases (mem_armF ad).mp hw with h | h | h
   · obtain ⟨q', hq', rfl⟩ := (mem_P1 ad).mp h
@@ -317,7 +317,7 @@ theorem fan_agree : Subgraph.AgreesOn
         (∃ j : Fin (2 * B - 1), e = fc.att j)} }
     (unionPaths ((ad.used fc).toList.map I.cyl.allRadials)) (outerLast I) := by
   have hgt := lastRing_gt (dr := dr)
-  have hj2 : dr.pic.g + I.lv2.1 + 1 < I.t - 2 := by simp only [lv2]; omega
+  have hj2 : dr.pic.g + I.lv2.1 + 1 < I.t - 2 := by simp only [lv2]; wr_omega
   constructor
   · ext w
     constructor
@@ -356,7 +356,7 @@ theorem fan_agree : Subgraph.AgreesOn
         obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp hw
         rw [← List.getD_eq_getElem _ 0 hq] at hO ⊢
         have hlt := lt_entry_of_outer' v (dr.redK v (fc.tlIdx j)) I.lv2
-          (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
+          (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
           hj2 hq hO
         exact Or.inr (Or.inr ⟨j, (fc.mem_tail).mpr
           (Or.inr ((mem_tpre).mpr ⟨q, le_of_lt hlt, rfl⟩))⟩)
@@ -415,10 +415,10 @@ theorem fan_agree : Subgraph.AgreesOn
         rw [allRadials_redRay, ← e'] at he
         obtain ⟨q, hq, rfl⟩ := List.mem_iff_getElem.mp he
         have hlt := edge_lt_entry_of_outer v (dr.redK v (fc.tlIdx j)) I.lv2
-          (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩)
+          (j := ⟨I.t - 2, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩)
           hj2 hq hO
         exact Or.inr (Or.inr (Or.inl ⟨j, (fc.mem_tail_edges).mpr
-          (Or.inr ((mem_tpre_edges).mpr ⟨q, by unfold e2; omega, hq, rfl⟩))⟩))
+          (Or.inr ((mem_tpre_edges).mpr ⟨q, by unfold e2; wr_omega, hq, rfl⟩))⟩))
       · have h := (rail_agree (dr := dr) ad.V.oa i).2
         have he' : e ∈ (I.qPath (dr.railPos (rIdx ad.V.oa i))).toSubgraph.edges ∩
             (outerLast I).edges := by
@@ -457,7 +457,7 @@ noncomputable def fanW : FanWitness I.S I.cyl B x where
     rcases Finset.mem_union.mp hw with h | h
     · exact ad.arm_site h hs
     · exact absurd hs fun hs => dr.pic.site_not_regionV I.cyl.hCyl (m := 2 * x)
-        (by have := I.x_pos; omega) (by omega) (fc.A_region h) hs
+        (by have := I.x_pos; wr_omega) (by wr_omega) (fc.A_region h) hs
   hsrc_off_rails i w hw hs := by
     have hr := (mem_fanRail).mp hw
     rcases Finset.mem_union.mp hs with h | h
@@ -502,11 +502,11 @@ theorem eq_toOp_rev {c : Fin 2} {o : Fin BandKind.planar.openings} (h : o ≠ to
   apply Fin.ext
   show o.1 = c.rev.1
   rw [Fin.val_rev]
-  omega
+  wr_omega
 
 /-- A middle path misses the vortex cells. -/
 theorem rail_off_hole {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side) {i : Fin x} {w : ℕ}
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side) {i : Fin x} {w : ℕ}
     (hr : w ∈ (I.qPath (dr.railPos i)).verts) (o : Fin BandKind.planar.openings) :
     w ∉ (bc.hole o).verts := by
   intro h
@@ -545,44 +545,44 @@ theorem fanRail_sep (o : Fin BandKind.planar.openings) (i : Fin x) {a b : ℕ}
   rcases ha with ⟨r, rfl, hr⟩ | ⟨j, rfl, hj⟩ <;> rcases hb with ⟨r', rfl, hr'⟩ | ⟨j', rfl, hj'⟩
   · have := r0 _ hr; have := r1 _ hr'; have := r.2; have := r'.2
     simp only [I.red_first, I.blue_first]
-    refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-      (by simp only [fanRailRed]; omega) ?_
+    refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+      (by simp only [fanRailRed]; wr_omega) ?_
     simp only [fanRailBlue, fanRailRed]
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have := r0 _ hr; have := b1 _ hj'; have := r.2; have := j'.2
     simp only [I.red_first, I.blue_first]
-    refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-      (by simp only [fanRailRed]; omega) ?_
+    refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+      (by simp only [fanRailRed]; wr_omega) ?_
     simp only [fanRailBlue, fanRailRed]
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have := b0 _ hj; have := r1 _ hr'; have := j.2; have := r'.2
     simp only [I.red_first, I.blue_first]
-    refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-      (by simp only [fanRailRed]; omega) ?_
+    refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+      (by simp only [fanRailRed]; wr_omega) ?_
     simp only [fanRailBlue, fanRailRed]
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have := b0 _ hj; have := b1 _ hj'; have := j.2; have := j'.2
     simp only [I.red_first, I.blue_first]
-    refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-      (by simp only [fanRailRed]; omega) ?_
+    refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+      (by simp only [fanRailRed]; wr_omega) ?_
     simp only [fanRailBlue, fanRailRed]
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- **The fan clause of the witness of side `c`**, for an arm of the other gap
 and the cut of the fan of side `c` at `z`. The side of the assignment gives `A` no side, and gives
 the other vertices of side `c` their side before the fans. -/
 theorem fan_clause {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
     (ad : ArmData sp (toOp c)) (fc : FanCut sp (toOp c) ad.z)
     (hside : ∀ w, side w = some (toOp c) → w ∉ fc.A ∧ preSide sp w = some (toOp c)) :
     Lemma108Witness B x I.cyl I.π dr.famF c (rMap (I := I) (toOp c)) (bMap (I := I) (toOp c))
       (contC bc c) (contC bc 0 ∪ contC bc 1) := by
   refine Or.inr ⟨ad.fanW fc, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · have h := blue_gap (dr := dr) c.rev ⟨0, by have := I.x_ge; omega⟩
+  · have h := blue_gap (dr := dr) c.rev ⟨0, by have := I.x_ge; wr_omega⟩
     rw [← eq_toOp_rev ad.hoa] at h
     exact h
   · intro i

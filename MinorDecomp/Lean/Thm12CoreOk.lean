@@ -42,31 +42,31 @@ theorem core_stOk {w : ℕ} {G : Graph} {T : TreeDecomp} {k : ℕ} (P : ThPar)
   have hbr : buildRoom (stripN G + G.m) T.k (2 * k) ≤ P.room := by
     unfold buildRoom ThPar.room ThPar.N3 ThPar.N
     rw [hPK, hPk, hPn, hPm, show T.k * (2 * k + 1) = T.k * (k + k + 1) by ring]
-    omega
+    wr_omega
   have hroom : T.k + (stripN G + G.m) + 3 ≤ P.room := by
-    have : T.k ≤ T.k * (k + k + 1) := Nat.le_mul_of_pos_right _ (by omega)
+    have : T.k ≤ T.k * (k + k + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
     unfold ThPar.room ThPar.N3 ThPar.N
     rw [hPK, hPk, hPn, hPm]
-    omega
+    wr_omega
   have hC : P.C = P.room * 8 + P.SR + 4 := rfl
   have hbr' : buildRoom ((stripG G 0).n + (stripG G 0).m) (stripT G T).k (2 * k) ≤ P.room := by
     rw [hsm, hsn, hK]; exact hbr
   refine ⟨stripG_isSimple hG, ?_, stripT_isTreeDecomposition hG hT hm,
     stripT_isUnbreakable hG hT hU, hk, ?_, ?_, ?_, ?_, ?_⟩
   · show 3 ≤ (stripG G 0).n + (stripG G 0).m
-    omega
+    wr_omega
   · exact stripT_adh hT hadh
   · show BuildCaps ((stripG G 0).n + (stripG G 0).m) (stripG G 0).n (stripT G T).k (2 * k)
       P.C P.C P.C P.C P.C P.C P.C
-    exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   · show BuildWords w ((stripG G 0).n + (stripG G 0).m) (stripT G T).k (2 * k)
       P.C P.C P.C P.C P.C P.C
-    exact ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega⟩
   · show buildRoom ((stripG G 0).n + (stripG G 0).m) (stripT G T).k (2 * k) ≤ P.room
     exact hbr'
   · show 1 ≤ P.C
-    omega
+    wr_omega
 
 /-- The size of `H(G * I)` plus one is at most `N3 = 3 (n + m + 1)`. -/
 lemma size_strip_le (G : Graph) (P : ThPar) (hG : G.IsValid) (hPn : P.n = G.n)
@@ -76,7 +76,7 @@ lemma size_strip_le (G : Graph) (P : ThPar) (hG : G.IsValid) (hPn : P.n = G.n)
   have hsm : (stripG G 0).m = G.m := stripG_m hG
   have hsn : (stripG G 0).n = stripN G := stripG_n
   unfold ThPar.N3 ThPar.N
-  omega
+  wr_omega
 
 /-- The number of hyperedges of `H(G * I)`. -/
 lemma card_strip (G : Graph) (hG : G.IsValid) :
@@ -119,7 +119,7 @@ theorem core_rtOk {w c44 c45 c47 c48 h : ℕ} {G : Graph} {k : ℕ} {S : SBDStat
   obtain ⟨b44, b45, b47⟩ := thB_le G P hG.1 hPn hPm
   have hN : stripN G + G.m ≤ P.N := by
     have := stripN_le G
-    unfold ThPar.N; omega
+    unfold ThPar.N; wr_omega
   have hcapSum : S.capSum = 6 * P.C := by
     unfold capSum; rw [hR.capN, hR.capTE, hR.capA, hR.capV, hR.capE, hR.capI]; ring
   have hMr : thMr P.k * (stripN G + G.m) ≤ P.M := Nat.mul_le_mul_left _ hN
@@ -130,14 +130,14 @@ theorem core_rtOk {w c44 c45 c47 c48 h : ℕ} {G : Graph} {k : ℕ} {S : SBDStat
     unfold thStRoom ThPar.SR ThPar.eS
     have : (P.e44 + P.e45 + P.e47) * P.N3 = P.e44 * P.N3 + P.e45 * P.N3 + P.e47 * P.N3 := by
       ring
-    omega
+    wr_omega
   have hC : P.C = P.room * 8 + P.SR + 4 := rfl
   have hTT1 := P.TT_le1
   have hMbig : 30 ≤ P.M := by
     have := P.thMr_le_M
     unfold thMr at this
     have : 1 ≤ 2 ^ (16 * (P.k + 1)) := Nat.one_le_two_pow
-    omega
+    wr_omega
   have htop' := htop
   rw [ThPar.top_eq] at htop'
   have hRst : P.e44 * P.N3 + P.c44 * (6 * P.C + 1) ≤ P.Rst ∧
@@ -148,43 +148,43 @@ theorem core_rtOk {w c44 c45 c47 c48 h : ℕ} {G : Graph} {k : ℕ} {S : SBDStat
         P.c44 * (6 * P.C + 1) + P.c45 * (6 * P.C + 1) + P.c47 * (6 * P.C + 1) := by ring
     have e2 : (P.e44 + P.e45 + P.e47) * P.N3 = P.e44 * P.N3 + P.e45 * P.N3 + P.e47 * P.N3 := by
       ring
-    omega
+    wr_omega
   have hU : S.UniCaps := ⟨by rw [hR.capTE, hR.capN], by rw [hR.capA, hR.capN],
     by rw [hR.capV, hR.capN], by rw [hR.capE, hR.capN], by rw [hR.capI, hR.capN]⟩
   refine ⟨hk, ?_, stripG_isSimple hG, fun v hv => stripG_noIso hG hv, hS, hAd, hR.capN, hR.capTE,
     hU, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hw⟩
   · show 3 ≤ (HGraph.ofGraphNat (stripG G 0)).edges.card
-    omega
+    wr_omega
   · -- the room of the store
     show DwCaps w S (thStRoom P.c44 P.c45 P.c47 P.M P.k (HGraph.ofGraphNat (stripG G 0)))
     generalize thStRoom P.c44 P.c45 P.c47 P.M P.k (HGraph.ofGraphNat (stripG G 0)) = U at hroomSt ⊢
-    exact ⟨by rw [hR.capN]; have := hR.nodeNext; omega,
-      by rw [hR.capTE]; have := hR.teNext; omega,
-      by rw [hR.capA]; have := hR.adhNext; omega,
-      by rw [hR.capV]; have := hR.vNext; omega,
-      by rw [hR.capE]; have := hR.edgeNext; omega,
-      by rw [hR.capI]; have := hR.incNext; omega,
-      by rw [hR.capN]; omega, by rw [hR.capTE]; omega, by rw [hR.capA]; omega,
-      by rw [hR.capV]; omega, by have := hR.numEdges; omega, by have := hR.totalInc; omega,
-      by rw [hR.capI]; omega, by omega⟩
+    exact ⟨by rw [hR.capN]; have := hR.nodeNext; wr_omega,
+      by rw [hR.capTE]; have := hR.teNext; wr_omega,
+      by rw [hR.capA]; have := hR.adhNext; wr_omega,
+      by rw [hR.capV]; have := hR.vNext; wr_omega,
+      by rw [hR.capE]; have := hR.edgeNext; wr_omega,
+      by rw [hR.capI]; have := hR.incNext; wr_omega,
+      by rw [hR.capN]; wr_omega, by rw [hR.capTE]; wr_omega, by rw [hR.capA]; wr_omega,
+      by rw [hR.capV]; wr_omega, by have := hR.numEdges; wr_omega, by have := hR.totalInc; wr_omega,
+      by rw [hR.capI]; wr_omega, by wr_omega⟩
   · show dwTotal P.k (HGraph.ofGraphNat (stripG G 0)) ≤ P.M
     have := dwTotal_le_thMc P.k (HGraph.ofGraphNat (stripG G 0))
-    rw [hcard] at this; omega
+    rw [hcard] at this; wr_omega
   · show muTotalU P.k (4 * P.k) (HGraph.ofGraphNat (stripG G 0)) ≤ P.M
     have := muTotalU_le_thMc P.k (HGraph.ofGraphNat (stripG G 0))
-    rw [hcard] at this; omega
+    rw [hcard] at this; wr_omega
   · show muTotalT P.k (HGraph.ofGraphNat (stripG G 0)) ≤ P.M
     have := muTotalT_le_thMc P.k (HGraph.ofGraphNat (stripG G 0))
-    rw [hcard] at this; omega
+    rw [hcard] at this; wr_omega
   · show saBound P.k (HGraph.ofGraphNat (stripG G 0)) ≤ P.M
     have := saBound_le_thMc P.k (HGraph.ofGraphNat (stripG G 0))
-    rw [hcard] at this; omega
+    rw [hcard] at this; wr_omega
   · show thB44 P.c44 P.k (HGraph.ofGraphNat (stripG G 0)) + P.c44 * (S.capSum + 1) ≤ P.Rst
-    rw [hcapSum]; omega
+    rw [hcapSum]; wr_omega
   · show thB45 P.c44 P.c45 P.k (HGraph.ofGraphNat (stripG G 0)) + P.c45 * (S.capSum + 1) ≤ P.Rst
-    rw [hcapSum]; omega
+    rw [hcapSum]; wr_omega
   · show thB47 P.c47 P.k (HGraph.ofGraphNat (stripG G 0)) + P.c47 * (S.capSum + 1) ≤ P.Rst
-    rw [hcapSum]; omega
+    rw [hcapSum]; wr_omega
   · show thTorsoX P.k (ml49Qa (ml47S P.c47 P.k + P.k) P.k) 1 * (3 * P.C) ≤ P.TT
     have h1 := P.thTorsoX_one_le
     have hQ : P.Q = ml49Qa (ml47S P.c47 P.k + P.k) P.k := by
@@ -198,7 +198,7 @@ theorem core_rtOk {w c44 c45 c47 c48 h : ℕ} {G : Graph} {k : ℕ} {S : SBDStat
     have a : (P.k + 3) * ((HGraph.ofGraphNat (stripG G 0)).size + 1) ≤ (P.k + 3) * P.N3 :=
       Nat.mul_le_mul_left _ hs
     have b := Nat.mul_le_mul_left P.c48 (show (P.k + 3) * ((HGraph.ofGraphNat (stripG G 0)).size +
-      1) + P.TT + (6 * P.C + 1) ≤ (P.k + 3) * P.N3 + P.TT + P.C * 6 + 1 by omega)
+      1) + P.TT + (6 * P.C + 1) ≤ (P.k + 3) * P.N3 + P.TT + P.C * 6 + 1 by wr_omega)
     have e : ((P.k + 3) * P.N3 + P.TT + P.C * 6 + 1) * (P.c48 + 1) =
         P.c48 * ((P.k + 3) * P.N3 + P.TT + P.C * 6 + 1) +
           ((P.k + 3) * P.N3 + P.TT + P.C * 6 + 1) := by ring
@@ -207,6 +207,6 @@ theorem core_rtOk {w c44 c45 c47 c48 h : ℕ} {G : Graph} {k : ℕ} {S : SBDStat
           1) + P.TT + (6 * P.C + 1)) := by ring
     unfold ThPar.R48
     rw [e2, e]
-    omega
+    wr_omega
 
 end MinorDecomp

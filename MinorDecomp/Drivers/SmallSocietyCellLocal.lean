@@ -73,8 +73,8 @@ private theorem product_le_one {x y : ℕ} (hx : x ≤ 1) (hy : y ≤ 1) : x * y
 
 private theorem bit_product_eq_one {x y : ℕ} (hx : x ≤ 1) (hy : y ≤ 1) :
     x * y = 1 ↔ x = 1 ∧ y = 1 := by
-  have hx' : x = 0 ∨ x = 1 := by omega
-  have hy' : y = 0 ∨ y = 1 := by omega
+  have hx' : x = 0 ∨ x = 1 := by wr_omega
+  have hy' : y = 0 ∨ y = 1 := by wr_omega
   rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl <;> decide
 
 /-- The six component checks decide the local part of Section 4. -/
@@ -93,13 +93,13 @@ theorem checkedRenditionCell_meets {w : ℕ} {p : Program}
   sep_step from (C.ports, G.n) with hUnique hUniqueOK
   sep_step
   · sep_run
-    refine ⟨fun h => by omega, fun h => ?_⟩
+    refine ⟨fun h => by wr_omega, fun h => ?_⟩
     have hu := hUniqueOK.mpr ⟨h.1, fun v hv => h.2.2.1 _ (h.2.1 _ hv)⟩
-    omega
-  · have hu := hUniqueOK.mp (by omega)
+    wr_omega
+  · have hu := hUniqueOK.mp (by wr_omega)
     sep_step
     sep_step
-    · have hface : C.face < M.F := by omega
+    · have hface : C.face < M.F := by wr_omega
       sep_step
       sep_step from (C.ports, C.verts) with hInc hIncOK
       sep_step from (C.verts, G.n) with hBelowBit hBelowOK
@@ -110,7 +110,7 @@ theorem checkedRenditionCell_meets {w : ℕ} {p : Program}
       have hFits : ∀ x ∈ C.ports, x + 1 < 2 ^ w := by
         intro x hx
         have := hu.2 x hx
-        omega
+        wr_omega
       sep_step from (C.ports, ys)
       sep_step from ⟨M, ⟨C.face, hface⟩, C.ports⟩ with hOrderBit hOrderOK
       have hp1 := product_le_one hInc hBelowBit
@@ -126,8 +126,8 @@ theorem checkedRenditionCell_meets {w : ℕ} {p : Program}
       · rintro ⟨_, hPorts, hVs, ⟨_, hFace⟩, hEs⟩
         exact ⟨⟨⟨hPorts, hVs⟩, hEs⟩, hFace⟩
     · sep_run
-      refine ⟨fun h => by omega, fun h => ?_⟩
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       obtain ⟨hh, _⟩ := h.2.2.2.1
-      omega
+      wr_omega
 
 end MinorDecomp

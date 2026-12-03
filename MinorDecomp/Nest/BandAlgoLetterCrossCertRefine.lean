@@ -162,7 +162,7 @@ theorem letterCrossRefine_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have h1 := hgap_ge k; rw [hℓ] at h1
     have hi : i.1 < 2 * idx.r := by simpa [letterCross_blocks] using i.2
     simp [SurfaceWord.blockCount, SurfaceWord.numHandles, SurfaceWord.numCrosscaps] at h1
-    change i.1 < (idx.gap k).1; omega
+    change i.1 < (idx.gap k).1; wr_omega
   -- 1. Refined annulus `msA` with `LetterKeepsSides` and exact metadata.
   obtain ⟨msA, hmsA_eq, hmsA_sides, hmsA_cl⟩ := letterRefineAnnulus_det sc.ext.rc
   have hmetaA := lcRefineMeta_of_closed sc.ext.rc.hM_out_valid sc.ext.rc.outerCells

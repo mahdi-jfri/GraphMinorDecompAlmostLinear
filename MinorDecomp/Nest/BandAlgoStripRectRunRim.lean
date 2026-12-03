@@ -58,7 +58,7 @@ theorem bandRect_rimRend {S_sub : Society} (hS_sub : S_sub.IsValid)
   intro cs₁ M₁
   obtain ⟨ho_lt, ho_app⟩ := hR_sub.outer_appears
   have hcs₁ : R_sub.map.IsRimCorners ⟨R_sub.outer, ho_lt⟩ S_sub.sites cs₁ :=
-    findRimCornersDet_isRimCorners hR_sub.map_valid.1 hS_sub.2.1 (by omega) ho_app
+    findRimCornersDet_isRimCorners hR_sub.map_valid.1 hS_sub.2.1 (by wr_omega) ho_app
   obtain ⟨hM1_F, emb1, f1, hemb1, hf1, hM1_val, hM1_chi, _, hM1_node, _, hM1_t0,
     _, _, _, hM1_unt, hM1_fl, hM1_lab_f1, hM1_simple, hM1_off, _⟩ :=
     rimFold_spec_ext hR_sub.map_valid hΩ_len4 hS_sub.2.1 hcs₁
@@ -72,9 +72,9 @@ theorem bandRect_rimRend {S_sub : Society} (hS_sub : S_sub.IsValid)
       fun i => by rw [hM1_fl]; exact i.2, hM1_lab_f1⟩
   have hdummy_ge : R_sub.map.F ≤ f_dummy.1 := by
     have h1 : R_sub.map.F ≤ M₁.t2N f1.1 :=
-      ((foldl_addEdgeN_t0N_t2N R_sub.map (rimChords R_sub.map.F cs₁)).2 f1.1 (by omega) f1.2).2
+      ((foldl_addEdgeN_t0N_t2N R_sub.map (rimChords R_sub.map.F cs₁)).2 f1.1 (by wr_omega) f1.2).2
     have h2 : M₁.t2N f1.1 = f_dummy.1 := Map.t2N_val M₁.toMap f1
-    omega
+    wr_omega
   have hdummy_ne_old : ∀ z : Fin R_sub.map.F, ¬ R_sub.map.SameFace ⟨R_sub.outer, ho_lt⟩ z →
       ¬ M₁.SameFace f_dummy (emb1 z) := by
     intro z hz hsf
@@ -87,7 +87,7 @@ theorem bandRect_rimRend {S_sub : Society} (hS_sub : S_sub.IsValid)
     rcases hM1_val.1.sameFace_iff_orbits.mp hsf.symm with ⟨k, hk⟩ | ⟨k, hk⟩
     · rw [hiter k] at hk
       have hlt : (emb1 (R_sub.map.faceStep^[k] z)).1 < R_sub.map.F := by rw [hemb1]; exact (R_sub.map.faceStep^[k] z).2
-      rw [hk] at hlt; omega
+      rw [hk] at hlt; wr_omega
     · have ht0_z : ¬ R_sub.map.SameFace ⟨R_sub.outer, ho_lt⟩ (R_sub.map.t0 z) := fun h =>
         hz (h.trans (R_sub.map.toMap.sameFace_t0 z).symm)
       have hiter0 : ∀ k, M₁.faceStep^[k] (emb1 (R_sub.map.t0 z)) = emb1 (R_sub.map.faceStep^[k] (R_sub.map.t0 z)) := by
@@ -99,7 +99,7 @@ theorem bandRect_rimRend {S_sub : Society} (hS_sub : S_sub.IsValid)
       rw [hM1_t0 z, hiter0 k] at hk
       have hlt : (emb1 (R_sub.map.faceStep^[k] (R_sub.map.t0 z))).1 < R_sub.map.F := by
         rw [hemb1]; exact (R_sub.map.faceStep^[k] (R_sub.map.t0 z)).2
-      rw [hk] at hlt; omega
+      rw [hk] at hlt; wr_omega
   let c_dummy : Cell := { ports := [], verts := [], edges := [], face := f_dummy.1 }
   let R_rim : Rendition := ⟨M₁, f1.1, c_dummy :: R_sub.cells, 0⟩
   have hR_rim_rend : R_rim.IsRendition S_sub := by

@@ -165,7 +165,7 @@ private theorem lcRunHostSubMod_simplePaste_meets {w : ℕ} {p : Program} {idx :
     (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
   exact lbSimplePaste_meets (w := w)
     (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
-    (hMark.withCost_mono fun _ _ => by omega) hRank hEM
+    (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- For `2 ^ w ≤ 2`, the precondition of `lcRunHostCoreSpec` (`24 < 2 ^ w`) never holds. -/
 private theorem lcRunHostCore_meets_of_small {w : ℕ} {p : Program} {fn : ℕ} {body : Stmt}
@@ -179,7 +179,7 @@ private theorem lcRunHostCore_meets_of_small {w : ℕ} {p : Program} {fn : ℕ} 
   simp only [mul_assoc]
   rw [mul_left_comm (⌜ρ = argRegs args⌝ : Assn), Assn.pure_mul_le]
   rintro ⟨-, -, -, -, -, -, -, -, -, hw24⟩
-  omega
+  wr_omega
 
 /-! ## 4. Main Verification Theorems (`lcRunHostSubMod_meets_ext`) -/
 
@@ -232,7 +232,7 @@ public theorem lcRunHostSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase : 
   have hCore : Meets w p (idx "lcRunHostCore")
       ((lcRunHostCoreSpec w).withCost fun x _ => lcRunHostCoreCost x.1 x.2.1) := by
     by_cases hw2 : 2 < 2 ^ w
-    · have hw1 : 1 < 2 ^ w := by omega
+    · have hw1 : 1 < 2 ^ w := by wr_omega
       have hLists := meets_of_eq (hA "lcCrossHostLists" (by decide))
         (lcGlueHostMod_crossHostLists_meets hw1 hGH hBC hBL)
       have hFlags := meets_of_eq (hA "lcCrossHostFlags" (by decide))

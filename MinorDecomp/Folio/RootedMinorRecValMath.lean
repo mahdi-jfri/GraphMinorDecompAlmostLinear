@@ -68,11 +68,11 @@ theorem isBoundedReplacement_empty_nil (m : ℕ → ℕ) (G : Graph) :
     have hdet : 0 < R.detail := by
       unfold Row.detail
       exact Finset.card_pos.mpr ⟨⟨0, hpos⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hlbl⟩⟩
-    have := hR.2; omega
+    have := hR.2; wr_omega
   have hMod : ∀ (H : Graph) (φ : ℕ → ℕ) (hφ : Set.InjOn φ ([] : List ℕ).toFinset),
       (R.map φ hφ).HasModel H := fun H φ hφ => by
     have hzero : ∀ u : Fin (R.map φ hφ).n, False := fun u => by
-      have hu : u.1 < R.n := u.2; omega
+      have hu : u.1 < R.n := u.2; wr_omega
     exact ⟨{
       branch := fun u => (hzero u).elim
       branch_subset := fun u => (hzero u).elim
@@ -95,12 +95,12 @@ theorem bucketPieceGraph_no_port_adj {G : Graph} (hG : G.IsValid) {R : Finset �
     have hvR := ((hComp.2.2.2.2.2.2.2 c hc).2 v).mp hvN |>.2.1
     have hV := (mem_pieceVerts_iff L G.n numC hc).mp hvV
     have hnum_le := hComp.2.1
-    rw [hComp.2.2.1 v hV.1 hvR] at hV; omega
+    rw [hComp.2.2.1 v hV.1 hvR] at hV; wr_omega
   have hNV_nd : (N c ++ pieceVerts L G.n numC c).Nodup :=
     List.nodup_append.mpr ⟨(hComp.2.2.2.2.2.2.2 c hc).1, pieceVerts_nodup L G.n numC hc,
       fun a ha b hb hEq => hNV_disj (hEq ▸ ha) hb⟩
-  have hi' : i < (N c ++ pieceVerts L G.n numC c).length := by simp; omega
-  have hj' : j < (N c ++ pieceVerts L G.n numC c).length := by simp; omega
+  have hi' : i < (N c ++ pieceVerts L G.n numC c).length := by simp; wr_omega
+  have hj' : j < (N c ++ pieceVerts L G.n numC c).length := by simp; wr_omega
   rw [compPieceGraph_adj_iff hNV_nd hi' hj']
   rintro ⟨hmem | hmem, _⟩
   · rw [List.getElem_append_left hi] at hmem
@@ -236,7 +236,7 @@ theorem terminalFolio_and_adj_compactGraph_val {m : ℕ → ℕ} {G : Graph} (hG
         have hmap_lt : ∀ w, mapRepVert N embR c (privOff H_rep N C_R.n c) w < C_R.n → w < (N c).length := by
           intro w hw; unfold mapRepVert at hw; split_ifs at hw with hlt
           · exact hlt
-          · omega
+          · wr_omega
         have he1_lt : e₀.1 < (N c).length := hmap_lt e₀.1 (by
           rcases hjoin with ⟨h1, _⟩ | ⟨h1, _⟩
           · dsimp only at h1; rw [h1]; exact hemb_lt _ hXiR
@@ -823,13 +823,13 @@ theorem genericFolio0_of_clique_compact_val {m : ℕ → ℕ} {G : Graph} (hG : 
     rw [h1, h2]; exact (htf_c' R' hR'_tp).symm
   obtain ⟨KMod, hKMod⟩ := hK
   have hwl := groupedClique_isWellLinked (d := 0) A_asm A_J hG_asm hJ_valid hterm
-    (by omega) hlinked_asm (fun c => by rw [hPJ_g c]; exact hH_le c.1 c.2) hlth
-    (by rw [hX_card]; omega) hKMod
+    (by wr_omega) hlinked_asm (fun c => by rw [hPJ_g c]; exact hH_le c.1 c.2) hlth
+    (by rw [hX_card]; wr_omega) hKMod
   have hXJ_sub : (X.map embR).toFinset ⊆ Finset.range J.n := fun q hq => by
     obtain ⟨v, hv, rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hq)
     exact Finset.mem_range.mpr (lt_of_lt_of_le (hemb_lt v (hXR (List.mem_toFinset.mpr hv)))
       (base_le_privOff H_rep N C_R.n numC))
-  exact (kps_lemma_8_1 hJ_valid hXJ_sub (by omega) hwl).2.1
+  exact (kps_lemma_8_1 hJ_valid hXJ_sub (by wr_omega) hwl).2.1
 
 /-! ## Section 3: Bridging `realizeFromSrcProg` outputs to `IsBoundedReplacement` -/
 
@@ -872,7 +872,7 @@ private lemma foldl_max_le_const_val {α : Type*} (l : List α) (f : α → ℕ)
 theorem extractFolioVecCost_le_bound_rows {J : Graph} {X : List ℕ} {hnd : X.Nodup} {d : ℕ}
     {rows : List ConcreteRow} (hfr : IsFolioRows J X hnd d rows) :
     extractFolioVecCost X.length d (.inl rows) ≤ extractFolioVecCostBound X.length d := by
-  set a := X.length; set K := a + d
+  wr_set a := X.length; wr_set K := a + d
   have hN : rows.foldl (fun acc R => max acc R.graph.n) K = K :=
     foldl_max_le_const_val _ _ K (fun R hR =>
       concreteRow_n_le (hfr.1 R hR).1 (hfr.1 R hR).2.1)
@@ -1193,16 +1193,16 @@ theorem roc_le_rocSupWitness {T_roc : ℕ × ℕ × ℕ → ℕ → ℕ} {C_roc 
   have hC_le : C_roc (h, a, d) k ≤
       maxPrefix (fun (q : ℕ × ℕ × ℕ) h' => C_roc (h', q.1, q.2.1) q.2.2) (a, d, k) (hMax (a, d) + 1) :=
     le_maxPrefix (f := fun (q : ℕ × ℕ × ℕ) h' => C_roc (h', q.1, q.2.1) q.2.2) (q := (a, d, k))
-      (n := h) (k := hMax (a, d) + 1) (by omega)
+      (n := h) (k := hMax (a, d) + 1) (by wr_omega)
   have hJ_real : (J_sz : ℝ) + 2 ≤ ((scale (a, d) + 1 : ℕ) : ℝ) * ((N : ℝ) + 2) := by
-    have hJn : J_sz + 2 ≤ (scale (a, d) + 1) * (N + 2) := by nlinarith
+    have hJn : J_sz + 2 ≤ (scale (a, d) + 1) * (N + 2) := by wr_nlinarith
     exact_mod_cast hJn
   have hexp_pos : (0 : ℝ) ≤ 1 + 1 / ((k : ℝ) + 1) := by positivity
   have hexp_le2 : 1 + 1 / ((k : ℝ) + 1) ≤ (2 : ℝ) := by
     have : 1 / ((k : ℝ) + 1) ≤ 1 := by
-      rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) k]
-    linarith
-  have hs1_ge1 : (1 : ℝ) ≤ ((scale (a, d) + 1 : ℕ) : ℝ) := by exact_mod_cast (by omega : 1 ≤ scale (a, d) + 1)
+      rw [div_le_one (by positivity)]; wr_linarith [Nat.cast_nonneg (α := ℝ) k]
+    wr_linarith
+  have hs1_ge1 : (1 : ℝ) ≤ ((scale (a, d) + 1 : ℕ) : ℝ) := by exact_mod_cast (by wr_omega : 1 ≤ scale (a, d) + 1)
   have hpow_le : (((scale (a, d) + 1 : ℕ) : ℝ)) ^ (1 + 1 / ((k : ℝ) + 1)) ≤
       (((scale (a, d) + 1) * (scale (a, d) + 1) : ℕ) : ℝ) := by
     calc (((scale (a, d) + 1 : ℕ) : ℝ)) ^ (1 + 1 / ((k : ℝ) + 1))
@@ -1252,7 +1252,7 @@ theorem computable_rmValMaxBound {m : ℕ → ℕ} (hm : Computable m) :
     have h2 : Computable (fun q : ℕ × ℕ × ℕ => q.2.2) := Computable.snd.comp Computable.snd
     have hsub := Primrec.nat_sub.to_comp.comp (hm.comp h1) h2
     have hadd := Primrec.nat_add.to_comp.comp h2 hsub
-    exact hadd.of_eq fun p => by dsimp only; omega
+    exact hadd.of_eq fun p => by dsimp only; wr_omega
   have h := Computable.nat_rec Computable.id (Computable.const 0) hstep
   exact h.of_eq fun n => by
     induction n with
@@ -1272,7 +1272,7 @@ theorem realizeFromSrcSpace_le_bound (a d B gn : ℕ) :
   unfold realizeFromSrcSpace realizeSpaceBound
   have h1 := allCanonicalRowSpecs_length_le_bound a d
   have h2 := rowTable_length_le_bound a d
-  omega
+  wr_omega
 
 /-- Elementary closed-form `Primrec` upper bound on `extractFolioVecCostBound a d`. -/
 def extractFolioVecCostPolyBound (a d : ℕ) : ℕ :=
@@ -1290,8 +1290,8 @@ theorem extractFolioVecCostBound_le_poly (a d : ℕ) :
     extractFolioVecCostBound a d ≤ extractFolioVecCostPolyBound a d := by
   unfold extractFolioVecCostBound extractFolioVecCostPolyBound
   have hnr := allCanonicalRowSpecs_length_le_bound a d
-  set K := a + d
-  set perSrc :=
+  wr_set K := a + d
+  wr_set perSrc :=
     (20 * (K * K) + 80 * (K * K) + 100) * 2 +
     (20 * a + 50 * (K + a + 2) + 60 * K + 100) * 2 +
     20 * K + K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) +
@@ -1302,9 +1302,9 @@ theorem extractFolioVecCostBound_le_poly (a d : ℕ) :
       (80 * (1 + 2 * K + a + 1 + 2 * K * K) + 100 * K + 420 + (allCanonicalRowSpecs a d).length * perSrc) ≤
       gfNumRowsBound a d *
       (80 * (1 + 2 * K + a + 1 + 2 * K * K) + 100 * K + 420 + gfNumRowsBound a d * perSrc) :=
-    Nat.mul_le_mul hnr (by omega)
+    Nat.mul_le_mul hnr (by wr_omega)
   dsimp only [K, perSrc] at h2 ⊢
-  omega
+  wr_omega
 
 /-- Elementary closed-form `Primrec` upper bound on `findRealizingGraphBumpCost a d B`. -/
 def findRealizingGraphCostPolyBound (a d B : ℕ) : ℕ :=
@@ -1341,7 +1341,7 @@ theorem realizeFromSrcCost_le_bound_rows {J : Graph} {X : List ℕ} {hnd : X.Nod
   have hfind := findRealizingGraphBumpCost_le_poly X.length d B
   unfold realizeFromSrcCost realizeCostBound buildNamedAdjMatCost buildNamedAdjEdgesCost
   dsimp only
-  omega
+  wr_omega
 
 theorem realizeFromSrcCost_le_bound_generic (a d B gn gm : ℕ) :
     realizeFromSrcCost a d B gn gm (.inr ()) ≤
@@ -1350,7 +1350,7 @@ theorem realizeFromSrcCost_le_bound_generic (a d B gn gm : ℕ) :
   have hfind := findRealizingGraphBumpCost_le_poly a d B
   unfold realizeFromSrcCost realizeCostBound buildNamedAdjMatCost buildNamedAdjEdgesCost
   dsimp only
-  omega
+  wr_omega
 
 /-- Helper: `Primrec` combinator for `realizeSpaceBound`. -/
 theorem primrec_realizeSpaceBound :
@@ -1559,13 +1559,13 @@ theorem computable_rmValLocalLinConst {m T_m tLb : ℕ → ℕ}
       (computable_rmValLocalLinConst_p1 hm hTm htLb)
       computable_rmValLocalLinConst_p2)
     (computable_rmValLocalLinConst_p3 hm)
-  exact h.of_eq fun a => by unfold rmValLocalLinConst; dsimp only; omega
+  exact h.of_eq fun a => by unfold rmValLocalLinConst; dsimp only; wr_omega
 
 theorem computable_rmValHMax {m : ℕ → ℕ} (hm : Computable m) :
     Computable (fun q : ℕ × ℕ => rmValHMax m q.1) := by
   have hmax {f g : ℕ × ℕ → ℕ} (hf : Computable f) (hg : Computable g) :
       Computable (fun q => max (f q) (g q)) := by
-    have heq : (fun q => max (f q) (g q)) = fun q => f q + (g q - f q) := by funext q; omega
+    have heq : (fun q => max (f q) (g q)) = fun q => f q + (g q - f q) := by funext q; wr_omega
     rw [heq]; exact Primrec.nat_add.to_comp.comp hf (Primrec.nat_sub.to_comp.comp hg hf)
   unfold rmValHMax
   exact hmax
@@ -1623,7 +1623,7 @@ theorem rmValRecBudget_mono_arity (m T_m tLb : ℕ → ℕ) (C_roc : ℕ × ℕ 
     | refl => exact le_rfl
     | @step k _ ih =>
       have hk : rmScale (k + 1) = (2 * k + 6) * rmScale k := rfl
-      rw [hk]; nlinarith
+      rw [hk]; wr_nlinarith
   have h1 : alEnvNat (maxWitnessBelow (rmValBaseWitness m T_m tLb C_roc)) (a₁, d) (rmScale a₁ * (N + 1)) ≤
       alEnvNat (maxWitnessBelow (rmValBaseWitness m T_m tLb C_roc)) (a₂, d) (rmScale a₂ * (N + 1)) := by
     refine le_trans (alEnvNat_mono _ _ (Nat.mul_le_mul_right (N + 1) hsc)) ?_
@@ -1637,7 +1637,7 @@ theorem rmValRecBudget_mono_arity (m T_m tLb : ℕ → ℕ) (C_roc : ℕ × ℕ 
   have h2 := Nat.mul_le_mul (Nat.mul_le_mul_left 4 (Nat.add_le_add_right ha 1)) h1
   have h3 := Nat.mul_le_mul_right (N + 1) (Nat.mul_le_mul_left 8 hsc)
   dsimp only
-  omega
+  wr_omega
 
 /-- Key recursive-step inequality for value mode (`a ≥ 1`):
 for any `loc ≤ rmValLocalLinConst m T_m tLb a * (N + 1) + T_roc (h, a, 0) J_sz`
@@ -1653,7 +1653,7 @@ theorem rmValRecBudget_step_ge {m T_m tLb : ℕ → ℕ} {T_roc : ℕ × ℕ × 
     rmValLocalLinConst m T_m tLb a * (N + 1) + T_roc (h, a, 0) J_sz +
       (ss.map (rmValSubBudget T_val a)).sum ≤ T_val (a, 0) N := by
   intro T_val
-  obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by omega⟩
+  obtain ⟨a', rfl⟩ : ∃ a', a = a' + 1 := ⟨a - 1, by wr_omega⟩
   -- `rmValSubBudget T_val (a' + 1) sz ≤ T_val (a', 0) sz` by monotonicity in arity!
   have hsub_le : ∀ sz, rmValSubBudget T_val (a' + 1) sz ≤ T_val (a', 0) sz := fun sz => by
     unfold rmValSubBudget
@@ -1671,10 +1671,10 @@ theorem rmValRecBudget_step_ge {m T_m tLb : ℕ → ℕ} {T_roc : ℕ × ℕ × 
     split_ifs with hpM
     · rcases hpM with ⟨rfl, rfl⟩
       have hM0 : (0 : ℝ) ≤ (M : ℝ) := Nat.cast_nonneg M
-      have hbase : (1 : ℝ) ≤ (M : ℝ) + 2 := by linarith
+      have hbase : (1 : ℝ) ≤ (M : ℝ) + 2 := by wr_linarith
       have hexp : (1 : ℝ) ≤ 1 + 1 / ((k : ℝ) + 1) := by
         have hk : (0 : ℝ) ≤ 1 / ((k : ℝ) + 1) := by positivity
-        linarith
+        wr_linarith
       have h1 : (rmValLocalLinConst m T_m tLb (a' + 1) * (M + 1) : ℝ) ≤
           (2 * rmValLocalLinConst m T_m tLb (a' + 1) : ℝ) * ((M : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
         have hr1 : ((M : ℝ) + 2) ≤ ((M : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
@@ -1682,18 +1682,18 @@ theorem rmValRecBudget_step_ge {m T_m tLb : ℕ → ℕ} {T_roc : ℕ × ℕ × 
             _ ≤ ((M : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) :=
               Real.rpow_le_rpow_of_exponent_le hbase hexp
         have hc0 : (0 : ℝ) ≤ (rmValLocalLinConst m T_m tLb (a' + 1) : ℝ) := Nat.cast_nonneg _
-        nlinarith
+        wr_nlinarith
       have h2 := roc_le_rocSupWitness hroc (hMax := fun q => rmValHMax m q.1)
         (scale := fun q => rmValJScale m q.1) (a := a' + 1) (d := 0) hh hJ k
       have hr0 : (0 : ℝ) ≤ ((M : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) :=
-        Real.rpow_nonneg (by linarith) _
+        Real.rpow_nonneg (by wr_linarith) _
       unfold rmValBaseWitness
       push_cast
-      nlinarith
+      wr_nlinarith
     · rw [Nat.cast_zero]
       exact mul_nonneg (Nat.cast_nonneg _)
-        (Real.rpow_nonneg (by linarith [Nat.cast_nonneg (α := ℝ) M]) _)
-  have hstep := rmRecBudget_step hT_loc_le a' 0 N ss hlen (by omega)
+        (Real.rpow_nonneg (by wr_linarith [Nat.cast_nonneg (α := ℝ) M]) _)
+  have hstep := rmRecBudget_step hT_loc_le a' 0 N ss hlen (by wr_omega)
   simp only [T_loc, and_self, ↓reduceIte] at hstep
   exact le_trans (Nat.add_le_add_left hsum_sub _) hstep
 

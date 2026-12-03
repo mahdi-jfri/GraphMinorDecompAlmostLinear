@@ -48,7 +48,7 @@ theorem cells_length_le_words (cs : List Cell) :
   | cons c cs ih =>
     simp only [List.length_cons, List.flatMap_cons, List.length_append]
     have hc : 0 < c.encode.length := by simp [Cell.encode]
-    omega
+    wr_omega
 
 private theorem tail_layout {out : List ℕ} {i : ℕ} :
     isRenditionTail out i ↔
@@ -59,37 +59,37 @@ private theorem tail_layout {out : List ℕ} {i : ℕ} :
     have hlen : out.length - i = (cs.flatMap Cell.encode).length + 3 := by
       simpa only [List.length_drop, List.length_cons, List.length_append, List.length_nil,
         Nat.add_assoc] using congrArg List.length hc
-    have hstart : i + 1 < out.length := by omega
+    have hstart : i + 1 < out.length := by wr_omega
     have hc' : out.drop (i + 2) = cs.flatMap Cell.encode ++ [center] := by
       rw [← List.drop_drop, hc]
       rfl
     have hCount : out.getD (i + 1) 0 = cs.length := by
       rw [List.getD_eq_getElem _ _ hstart]
       have h := hc
-      rw [List.drop_eq_getElem_cons (show i < out.length by omega),
+      rw [List.drop_eq_getElem_cons (show i < out.length by wr_omega),
         List.drop_eq_getElem_cons hstart] at h
       simp only [List.cons_append, List.cons.injEq] at h
       exact h.2.1
     rw [hCount]
-    refine ⟨by omega, ?_, (checkedCellsEndOffset_eq_iff (by omega) (by omega)).mpr
-      ⟨cs, [center], rfl, hc', by omega⟩⟩
+    refine ⟨by wr_omega, ?_, (checkedCellsEndOffset_eq_iff (by wr_omega) (by wr_omega)).mpr
+      ⟨cs, [center], rfl, hc', by wr_omega⟩⟩
     have := cells_length_le_words cs
-    omega
+    wr_omega
   · rintro ⟨hi, _, hcells⟩
     obtain ⟨cs, suf, hcount, hc, hcur⟩ :=
-      (checkedCellsEndOffset_eq_iff (by omega) (by omega)).mp hcells
+      (checkedCellsEndOffset_eq_iff (by wr_omega) (by wr_omega)).mp hcells
     have hr : out.drop (out.length - 1) = suf := by
       rw [hcur, ← List.drop_drop, hc]
       simp
     have hlen : suf.length = 1 := by
       rw [← hr, List.length_drop]
-      omega
+      wr_omega
     obtain ⟨center, rfl⟩ := List.length_eq_one_iff.mp hlen
     refine ⟨out.getD i 0, center, cs, ?_⟩
-    rw [List.drop_eq_getElem_cons (show i < out.length by omega),
-      List.drop_eq_getElem_cons (show i + 1 < out.length by omega), hc,
-      List.getD_eq_getElem _ _ (show i < out.length by omega), hcount,
-      List.getD_eq_getElem _ _ (show i + 1 < out.length by omega), List.cons_append, List.cons_append]
+    rw [List.drop_eq_getElem_cons (show i < out.length by wr_omega),
+      List.drop_eq_getElem_cons (show i + 1 < out.length by wr_omega), hc,
+      List.getD_eq_getElem _ _ (show i < out.length by wr_omega), hcount,
+      List.getD_eq_getElem _ _ (show i + 1 < out.length by wr_omega), List.cons_append, List.cons_append]
 
 /-- The length guards and the cell-list cursor check the complete rendition suffix. -/
 theorem checkedRenditionTail_meets {w : ℕ} {p : Program} {f cellsEnd : ℕ}
@@ -102,15 +102,15 @@ theorem checkedRenditionTail_meets {w : ℕ} {p : Program} {f cellsEnd : ℕ}
     sep_step
     · sep_run
       rw [tail_layout]
-      omega
+      wr_omega
     · sep_step
-      have hcount : i + 1 < out.length := by omega
+      have hcount : i + 1 < out.length := by wr_omega
       sep_step
       sep_step
       sep_step
       · sep_run
         rw [tail_layout, List.getD_eq_getElem _ _ hcount]
-        omega
+        wr_omega
       · sep_step
         subst k
         sep_step from (out, i + 2, out[i + 1])
@@ -124,6 +124,6 @@ theorem checkedRenditionTail_meets {w : ℕ} {p : Program} {f cellsEnd : ℕ}
           simp [hroom, hcond_2, hcond_3]
   · sep_run
     rw [tail_layout]
-    omega
+    wr_omega
 
 end MinorDecomp

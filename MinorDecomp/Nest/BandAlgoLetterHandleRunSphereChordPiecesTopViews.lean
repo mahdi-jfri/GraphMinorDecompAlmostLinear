@@ -338,7 +338,7 @@ public theorem lhRunChordTop_out_split (hp k : ℕ) :
     Assn.free hp (145 + k) =
       Assn.free hp 80 * Assn.free (hp + 80) 16 * Assn.free (hp + 96) 25 *
       Assn.free (hp + 121) 12 * Assn.free (hp + 133) 12 * Assn.free (hp + 145) k := by
-  rw [show 145 + k = 80 + 16 + 25 + 12 + 12 + k by omega, Assn.free_add', Assn.free_add',
+  rw [show 145 + k = 80 + 16 + 25 + 12 + 12 + k by wr_omega, Assn.free_add', Assn.free_add',
     Assn.free_add', Assn.free_add', Assn.free_add']
 
 /-- The words from `hp` of the run: the first 145 words, the boundaries, and the rest. -/
@@ -347,8 +347,8 @@ public theorem lhRunChordTop_heap_split (hp S R B : ℕ) (h : 145 + B ≤ S) :
       Assn.free hp 80 * Assn.free (hp + 80) 16 * Assn.free (hp + 96) 25 *
       Assn.free (hp + 121) 12 * Assn.free (hp + 133) 12 * Assn.free (hp + 145) B *
       Assn.free (hp + 145 + B) (S + R - 145 - B) := by
-  obtain ⟨k, hk⟩ : ∃ k, S + R = 145 + (B + k) := ⟨S + R - 145 - B, by omega⟩
-  rw [hk, show 145 + (B + k) - 145 - B = k by omega, lhRunChordTop_out_split, Assn.free_add']
+  obtain ⟨k, hk⟩ : ∃ k, S + R = 145 + (B + k) := ⟨S + R - 145 - B, by wr_omega⟩
+  rw [hk, show 145 + (B + k) - 145 - B = k by wr_omega, lhRunChordTop_out_split, Assn.free_add']
   ac_rfl
 
 /-- The nine last summary words, one by one. -/

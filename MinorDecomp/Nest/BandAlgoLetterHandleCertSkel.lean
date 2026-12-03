@@ -91,7 +91,7 @@ private theorem lhGlue_find {a : ℕ} (ha : a ∈ W.ν) :
       simpa using Fintype.card_le_of_injective
         (fun y : {y : Fin pc.piece.F // pc.piece.toMap.SameFaceOrbit (ψ.e W.bdry) y} => y.1)
         Subtype.val_injective
-    omega
+    wr_omega
   have hfind : pc.piece.lab (pc.piece.faceStep^[lcFindFaceRot pc.piece (ψ.e W.bdry)
       pc.piece.F a] (ψ.e W.bdry)) = some a := by
     unfold lcFindFaceRot
@@ -113,7 +113,7 @@ theorem lhGlueFlag_fwd {Q : List ℕ} (hQ : ∃ r, Q = W.ν.rotate r) {a : ℕ}
         pc.piece.F a] W.bdry)).1 := by
   obtain ⟨r, rfl⟩ := hQ
   have haν : a ∈ W.ν := List.mem_rotate.mp (List.mem_of_mem_head? ha)
-  set r' := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
+  wr_set r' := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
   have hP := W.piece_face r'
   have hhead : (W.ν.rotate r').head? = some a := by
     have h := faceLabs_head? hP.1 (W.piece.faceStep^[r'] W.bdry)
@@ -140,7 +140,7 @@ theorem lhGlueFlag_rev {Q : List ℕ} (hQ : ∃ r, Q = ((W.ν.rotate r).rotate 1
   obtain ⟨r, rfl⟩ := hQ
   rw [head?_reverse_rotate_one] at ha
   have haν : a ∈ W.ν := List.mem_rotate.mp (List.mem_of_mem_head? ha)
-  set r' := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
+  wr_set r' := lcFindFaceRot pc.piece (ψ.e W.bdry) pc.piece.F a
   have hP := W.piece_face r'
   have hhead : (W.ν.rotate r').head? = some a := by
     have h := faceLabs_head? hP.1 (W.piece.faceStep^[r'] W.bdry)
@@ -223,7 +223,7 @@ theorem pieceRing_det {pc : Fin 8 → LetterCrossChordDet}
   obtain ⟨fs, hfs, hB, hBχ, hnode, hsimple, hne, hcover, h0, h1, q0, q1, q2, q3, q4, q5, q6, q7⟩ :=
     letterRing8SkelDet_spec _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
       _ _ _ _ _ _ _ _ hnd'
-  have hq : ∀ i : Fin 8, ch.skelDet.faceLabs (fs ⟨i.1 + 2, by omega⟩) =
+  have hq : ∀ i : Fin 8, ch.skelDet.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) =
       (ch.labels.quad i).map some := by
     have hsc : ch.labels.sc = letterNext8 := rfl
     intro i
@@ -249,14 +249,14 @@ theorem pieceRing_det {pc : Fin 8 → LetterCrossChordDet}
   obtain ⟨e5, f5⟩ := lhGlueFlag_rev (ch.S2 1) (ψ 5) (hψb 5) ch.quad5_eq (hhead 5)
   obtain ⟨e6, f6⟩ := lhGlueFlag_fwd ch.W2 (ψ 6) (hψb 6) ch.quad6_eq (hhead 6)
   obtain ⟨e7, f7⟩ := lhGlueFlag_rev (ch.S2 0) (ψ 7) (hψb 7) ch.quad7_eq (hhead 7)
-  set r0 := lcFindFaceRot (pc 0).piece ((ψ 0).e ch.W1.bdry) (pc 0).piece.F (ch.labels.a 0)
-  set r1 := lcFindFaceRot (pc 1).piece ((ψ 1).e (ch.S1 1).bdry) (pc 1).piece.F (ch.labels.a 1)
-  set r2 := lcFindFaceRot (pc 2).piece ((ψ 2).e ch.W4.bdry) (pc 2).piece.F (ch.labels.a 2)
-  set r3 := lcFindFaceRot (pc 3).piece ((ψ 3).e (ch.S1 0).bdry) (pc 3).piece.F (ch.labels.a 3)
-  set r4 := lcFindFaceRot (pc 4).piece ((ψ 4).e ch.W3.bdry) (pc 4).piece.F (ch.labels.a 4)
-  set r5 := lcFindFaceRot (pc 5).piece ((ψ 5).e (ch.S2 1).bdry) (pc 5).piece.F (ch.labels.a 5)
-  set r6 := lcFindFaceRot (pc 6).piece ((ψ 6).e ch.W2.bdry) (pc 6).piece.F (ch.labels.a 6)
-  set r7 := lcFindFaceRot (pc 7).piece ((ψ 7).e (ch.S2 0).bdry) (pc 7).piece.F (ch.labels.a 7)
+  wr_set r0 := lcFindFaceRot (pc 0).piece ((ψ 0).e ch.W1.bdry) (pc 0).piece.F (ch.labels.a 0)
+  wr_set r1 := lcFindFaceRot (pc 1).piece ((ψ 1).e (ch.S1 1).bdry) (pc 1).piece.F (ch.labels.a 1)
+  wr_set r2 := lcFindFaceRot (pc 2).piece ((ψ 2).e ch.W4.bdry) (pc 2).piece.F (ch.labels.a 2)
+  wr_set r3 := lcFindFaceRot (pc 3).piece ((ψ 3).e (ch.S1 0).bdry) (pc 3).piece.F (ch.labels.a 3)
+  wr_set r4 := lcFindFaceRot (pc 4).piece ((ψ 4).e ch.W3.bdry) (pc 4).piece.F (ch.labels.a 4)
+  wr_set r5 := lcFindFaceRot (pc 5).piece ((ψ 5).e (ch.S2 1).bdry) (pc 5).piece.F (ch.labels.a 5)
+  wr_set r6 := lcFindFaceRot (pc 6).piece ((ψ 6).e ch.W2.bdry) (pc 6).piece.F (ch.labels.a 6)
+  wr_set r7 := lcFindFaceRot (pc 7).piece ((ψ 7).e (ch.S2 0).bdry) (pc 7).piece.F (ch.labels.a 7)
   have p0 := ch.W1.piece_face r0
   have p1 := (ch.S1 1).piece_face_rev r1
   have p2 := ch.W4.piece_face r2
@@ -583,7 +583,7 @@ theorem lhPasteCert_nonempty : Nonempty (LetterHandlePasteCert hrun) := by
   choose hm hside ψ hotn hbdry using hspec
   obtain ⟨X, hXB, hfs, hg⟩ := ch.pieceRing_det ψ hbdry
   have hq : ∀ i : Fin 8, (X.toChordRing.toRing.q i).1 = 2 + 4 * i.1 := fun i => by
-    change (X.fs ⟨i.1 + 2, by omega⟩).1 = _
+    change (X.fs ⟨i.1 + 2, by wr_omega⟩).1 = _
     rw [hfs]
     fin_cases i <;> rfl
   have hg' : ∀ i : Fin 8, ((ψ i).e (X.toChordRing.toRing.g i)).1 =

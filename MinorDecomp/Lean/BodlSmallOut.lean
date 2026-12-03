@@ -134,7 +134,7 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
       x.D.treeEdges.length + x.D.treeEdges.length := by
     have := length_encPairs x.D.treeEdges
     simp only [encPairs, List.length_cons] at this
-    omega
+    wr_omega
   have hec := length_smEdgeCells x.T x.D.k x.Il.length
   have hlen : (smallLiftTD x.phl x.N x.Il x.T x.D).encode.length =
       1 + (lfFlat x.phl x.Il (fun _ => []) x.D.bags x.D.bags.length).length +
@@ -153,7 +153,7 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
   subst hK
   sep_apply (show Assn.list ob (List.replicate x.L 0) = Assn.list ob (List.replicate 1 0) *
       Assn.list (ob + 1) (List.replicate (x.L - 1) 0) by
-    rw [← list_replicate_split]; congr 2; omega)
+    rw [← list_replicate_split]; congr 2; wr_omega)
   sep_step
   sep_apply so_adj_nil E x.D.k
   rw [hEn, show x.D.k = x.D.bags.length from rfl]
@@ -174,14 +174,14 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
   have hm0 : ∀ h, (encLists x.D.bags ++ encPairs x.D.treeEdges)[LF.length + 1]'h =
       x.D.treeEdges.length := by
     intro h
-    rw [List.getElem_append_right (by omega)]
-    simp [encPairs, show LF.length + 1 - (encLists x.D.bags).length = 0 by omega]
+    rw [List.getElem_append_right (by wr_omega)]
+    simp [encPairs, show LF.length + 1 - (encLists x.D.bags).length = 0 by wr_omega]
   sep_step
   rw [hm0] at hmT
   subst hmT
   have hR : x.L - 1 - LF.length - SC.length = 1 + (x.D.treeEdges.length + x.D.treeEdges.length) +
       (x.T.length + x.T.length) + (x.L - (smallLiftTD x.phl x.N x.Il x.T x.D).encode.length) := by
-    omega
+    wr_omega
   rw [hR]
   sep_apply (show Assn.list (ob + 1 + LF.length + SC.length) (List.replicate (1 +
       (x.D.treeEdges.length + x.D.treeEdges.length) + (x.T.length + x.T.length) +
@@ -204,7 +204,7 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
       [x.D.treeEdges.length] ++ x.D.treeEdges.flatMap (fun p => [p.1, p.2]) from rfl,
       ← List.append_assoc, Assn.list_append]
     simp only [List.length_append, List.length_singleton]
-    rw [show dd + ((encLists x.D.bags).length + 1) = dd + LF.length + 2 by omega])
+    rw [show dd + ((encLists x.D.bags).length + 1) = dd + LF.length + 2 by wr_omega])
   sep_step from ((x.D.treeEdges.flatMap fun p => [p.1, p.2],
     List.replicate (x.D.treeEdges.length + x.D.treeEdges.length) 0) : List ℕ × List ℕ)
   sep_step from ((x.T, x.D.bags.length) : List ℕ × ℕ)
@@ -215,7 +215,7 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
       [x.D.treeEdges.length] ++ x.D.treeEdges.flatMap (fun p => [p.1, p.2]) from rfl,
       ← List.append_assoc, Assn.list_append (l₁ := encLists x.D.bags ++ [x.D.treeEdges.length])]
     simp only [List.length_append, List.length_singleton]
-    rw [show dd + ((encLists x.D.bags).length + 1) = dd + LF.length + 2 by omega])
+    rw [show dd + ((encLists x.D.bags).length + 1) = dd + LF.length + 2 by wr_omega])
   sep_apply (so_adj_nil E x.D.bags.length).symm
   rw [show (List.replicate 1 0).set 0 (x.D.bags.length + x.Il.length) =
       [x.D.bags.length + x.Il.length] from rfl,
@@ -239,8 +239,8 @@ theorem smOut_meets {w : ℕ} {p : Program} {f bags leaves cp edges : ℕ}
     have hk : x.D.k = x.D.bags.length := rfl
     have hs0 : start (fun _ => ([] : List ℕ)) x.D.bags.length = 0 := by simp [start]
     first
-      | omega
-      | (unfold smOutCost; rw [hSCg, hs0, hcl, hT]; push_cast; omega)
+      | wr_omega
+      | (unfold smOutCost; rw [hSCg, hs0, hcl, hT]; push_cast; wr_omega)
       | simp
 
 end MinorDecomp

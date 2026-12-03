@@ -72,7 +72,7 @@ private theorem pair_body_length (es : List (ℕ × ℕ)) :
   | nil => rfl
   | cons e es ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]
-    omega
+    wr_omega
 
 /-- Relabel the drawing suffix of a Split result, when present. -/
 theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
@@ -89,15 +89,15 @@ theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
   have hC : C.length = 1 + K.length := by simp [C, encList, Nat.add_comm]
   have hD : D.length = 1 + edges.length + edges.length := by
     simp only [D, encPairs, List.length_cons, pair_body_length]
-    omega
-  have hcpos : 0 < C.length := by omega
-  have hdpos : 0 < D.length := by omega
+    wr_omega
+  have hcpos : 0 < C.length := by wr_omega
+  have hdpos : 0 < D.length := by wr_omega
   have hc0 : C[0]'hcpos = K.length := rfl
   have hd0 : D[0]'hdpos = edges.length := rfl
   have htotal : (splitWords K edges E).length = C.length + D.length + tail.length := by
     rw [hf, List.length_append, List.length_append]
-  have hbC : b + C.length < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hbC : b + C.length < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   rw [hf]
   sep_apply Assn.list_append b (C ++ D) tail
   sep_apply Assn.list_append b C D
@@ -105,12 +105,12 @@ theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
   sep_step
   rw [hc0]
   sep_step
-  have hePtr : edgePtr = b + C.length := by omega
+  have hePtr : edgePtr = b + C.length := by wr_omega
   rw [hePtr]
   sep_step
   rw [hd0]
   sep_step
-  have htPtr : tagPtr = b + (C.length + D.length) := by omega
+  have htPtr : tagPtr = b + (C.length + D.length) := by wr_omega
   rw [htPtr]
   cases E with
   | none =>
@@ -119,7 +119,7 @@ theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
     rw [ht]
     sep_apply Assn.list_cons (b + (C.length + D.length)) 0 []
     sep_step
-    have hret : b + (C.length + D.length) + 1 = b + (splitWords K edges none).length := by omega
+    have hret : b + (C.length + D.length) + 1 = b + (splitWords K edges none).length := by wr_omega
     have hmerge : Assn.list b (splitWords K edges none) =
         Assn.list b C * Assn.list (b + C.length) D *
           ((b + (C.length + D.length)) ↦ 0) *
@@ -132,14 +132,14 @@ theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
     have ht : tail = 1 :: A.encode := rfl
     have htlen : tail.length = A.encode.length + 1 := rfl
     obtain ⟨hA, hM, hV⟩ := hlabels A (by simp)
-    have hdrawFit : b + (C.length + D.length) + 1 + A.encode.length < 2 ^ w := by omega
+    have hdrawFit : b + (C.length + D.length) + 1 + A.encode.length < 2 ^ w := by wr_omega
     rw [ht]
     sep_apply Assn.list_cons (b + (C.length + D.length)) 1 A.encode
     sep_step
     sep_step
     sep_step from (labels, A)
-    have hret : finish = b + (splitWords K edges (some A)).length := by omega
-    have hretFit : finish < 2 ^ w := by omega
+    have hret : finish = b + (splitWords K edges (some A)).length := by wr_omega
+    have hretFit : finish < 2 ^ w := by wr_omega
     let B := A.relabel fun v => labels.getD v 0
     have hmerge : Assn.list b (splitWords K edges (some B)) =
         Assn.list b C * Assn.list (b + C.length) D *
@@ -152,7 +152,7 @@ theorem restoreSplitDrawing_meets {w : ℕ} {p : Program} {f drawingP : ℕ}
     sep_run
     change (0 : ℤ) ≤ ((410 * A.encode.length + 320 : ℕ) : ℤ) - 30 -
       ((410 * A.encode.length + 250 : ℕ) : ℤ) - 8
-    omega
+    wr_omega
 
 /-- Copy the tagged embedding record to its place in the decomposition. -/
 wram_def copySplitDrawing (copyP : ℕ) (a, out, len) {
@@ -196,16 +196,16 @@ theorem copySplitDrawing_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hC : C.length = 1 + K.length := by simp [C, encList, Nat.add_comm]
   have hD : D.length = 1 + edges.length + edges.length := by
     simp only [D, encPairs, List.length_cons, pair_body_length]
-    omega
-  have hcpos : 0 < C.length := by omega
-  have hdpos : 0 < D.length := by omega
+    wr_omega
+  have hcpos : 0 < C.length := by wr_omega
+  have hdpos : 0 < D.length := by wr_omega
   have hc0 : C[0]'hcpos = K.length := rfl
   have hd0 : D[0]'hdpos = edges.length := rfl
   have htotal : (splitWords K edges E).length = C.length + D.length + W.length := by
     rw [hf, List.length_append, List.length_append]
-  have hbC : a + C.length < 2 ^ w := by omega
+  have hbC : a + C.length < 2 ^ w := by wr_omega
   have hW : W.length = old.length := hold.symm
-  have hout' : out + W.length < 2 ^ w := by omega
+  have hout' : out + W.length < 2 ^ w := by wr_omega
   rw [hf]
   sep_apply Assn.list_append a (C ++ D) W
   sep_apply Assn.list_append a C D
@@ -213,15 +213,15 @@ theorem copySplitDrawing_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_step
   rw [hc0]
   sep_step
-  have hePtr : edgePtr = a + C.length := by omega
+  have hePtr : edgePtr = a + C.length := by wr_omega
   rw [hePtr]
   sep_step
   rw [hd0]
   sep_step
-  have htPtr : tagPtr = a + (C.length + D.length) := by omega
+  have htPtr : tagPtr = a + (C.length + D.length) := by wr_omega
   rw [htPtr]
   sep_step
-  have hwords : words = W.length := by omega
+  have hwords : words = W.length := by wr_omega
   rw [hwords]
   sep_step from (W, old)
   have hmerge : Assn.list a ((C ++ D) ++ W) =
@@ -283,8 +283,8 @@ theorem emitSplitDrawing_meets {w : ℕ} {p : Program} {f restoreP copyP : ℕ}
       simp only [E', Option.map_some, splitWords, List.length_append, List.length_cons,
         AlmostEmbedding.relabel_encode_length]
   have hb' : b + (splitWords K edges E').length < 2 ^ w := hS.symm ▸ hb
-  have hSfit : (splitWords K edges E').length < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hSfit : (splitWords K edges E').length < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hlen' : old.length = (splitDrawingWords E').length := hlen.trans hW.symm
   have hcost : E.elim 0 (fun A => A.encode.length) ≤ (splitDrawingWords E).length := by
     cases E <;> simp [splitDrawingWords]
@@ -292,8 +292,8 @@ theorem emitSplitDrawing_meets {w : ℕ} {p : Program} {f restoreP copyP : ℕ}
   rw [← hS]
   sep_step from (K, edges, E', old)
   rw [hS]
-  have hret : finish = out + (splitDrawingWords E).length := by omega
-  have hretFit : finish < 2 ^ w := by omega
+  have hret : finish = out + (splitDrawingWords E).length := by wr_omega
+  have hretFit : finish < 2 ^ w := by wr_omega
   sep_run
 
 end MinorDecomp

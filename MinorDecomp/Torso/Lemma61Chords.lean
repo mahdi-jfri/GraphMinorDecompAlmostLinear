@@ -66,7 +66,7 @@ private lemma list_getD_set_eq {l : List ℕ} {i j v : ℕ} (hi : i < l.length) 
     by_cases hj : j < l.length
     · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj,
         List.getElem_set_ne (Ne.symm hji)]
-    · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+    · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 private lemma getD_eq_getElem_of_lt {l : List ℕ} {i : ℕ} (hi : i < l.length) :
     l.getD i 0 = l[i]'hi := List.getD_eq_getElem l 0 hi
@@ -158,7 +158,7 @@ private lemma markRealListFn_isValid_and_adj {M : BaseMap} (hM : M.IsValid)
                 (M.markReal ⟨f, hf⟩).lab ((M.markReal ⟨f, hf⟩).t0 ⟨fs.getD k 0, hf'⟩) = some e'.2) ∨
                ((M.markReal ⟨f, hf⟩).lab ⟨fs.getD k 0, hf'⟩ = some e'.2 ∧
                 (M.markReal ⟨f, hf⟩).lab ((M.markReal ⟨f, hf⟩).t0 ⟨fs.getD k 0, hf'⟩) = some e'.1)) :=
-          fun k hk => hmatch (k + 1) (by simp; omega)
+          fun k hk => hmatch (k + 1) (by simp; wr_omega)
         have hfresh' : ∀ e' ∈ es, ¬ (M.markReal ⟨f, hf⟩).BaseAdj e'.1 e'.2 := by
           intro e' he' hbad
           rcases (hadj1 e'.1 e'.2).mp hbad with hold | ⟨h1', h2'⟩ | ⟨h1', h2'⟩
@@ -196,7 +196,7 @@ private lemma markRealListFn_isValid_and_adj {M : BaseMap} (hM : M.IsValid)
                 (M.markReal ⟨f, hf⟩).lab ((M.markReal ⟨f, hf⟩).t0 ⟨fs.getD k 0, hf'⟩) = some e'.2) ∨
                ((M.markReal ⟨f, hf⟩).lab ⟨fs.getD k 0, hf'⟩ = some e'.2 ∧
                 (M.markReal ⟨f, hf⟩).lab ((M.markReal ⟨f, hf⟩).t0 ⟨fs.getD k 0, hf'⟩) = some e'.1)) :=
-          fun k hk => hmatch (k + 1) (by simp; omega)
+          fun k hk => hmatch (k + 1) (by simp; wr_omega)
         have hfresh' : ∀ e' ∈ es, ¬ (M.markReal ⟨f, hf⟩).BaseAdj e'.1 e'.2 := by
           intro e' he' hbad
           rcases (hadj1 e'.1 e'.2).mp hbad with hold | ⟨h1', h2'⟩ | ⟨h1', h2'⟩
@@ -318,18 +318,18 @@ private lemma mapAddEdge_buf_correct {M : BaseMap} (hM : M.IsValid) {x y : Fin M
   · have hu := u.2
     have hgu := hget u
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · simp only [list_getD_set_eq, List.length_set, h0, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
-      simp only [Map.oldFlag, show u.1 ≠ M.F by omega, show u.1 ≠ M.F + 1 by omega,
-        show u.1 ≠ M.F + 2 by omega, show u.1 ≠ M.F + 3 by omega, ↓reduceIte]
+    · simp only [list_getD_set_eq, List.length_set, h0, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
+      simp only [Map.oldFlag, show u.1 ≠ M.F by wr_omega, show u.1 ≠ M.F + 1 by wr_omega,
+        show u.1 ≠ M.F + 2 by wr_omega, show u.1 ≠ M.F + 3 by wr_omega, ↓reduceIte]
       change a0.getD u.1 0 = (M.toMap.extT0 (M.toMap.oldFlag u)).1
       rw [Map.extT0_old]; exact hgu.1
-    · simp only [list_getD_set_eq, List.length_set, h1, show x.1 < cap by omega,
-        show (M.t1 x).1 < cap by omega, show y.1 < cap by omega, show (M.t1 y).1 < cap by omega,
-        show M.F < cap by omega, show M.F + 1 < cap by omega, show M.F + 2 < cap by omega,
-        show M.F + 3 < cap by omega]
-      simp only [Map.oldFlag, show u.1 ≠ M.F by omega, show u.1 ≠ M.F + 1 by omega,
-        show u.1 ≠ M.F + 2 by omega, show u.1 ≠ M.F + 3 by omega, ↓reduceIte]
+    · simp only [list_getD_set_eq, List.length_set, h1, show x.1 < cap by wr_omega,
+        show (M.t1 x).1 < cap by wr_omega, show y.1 < cap by wr_omega, show (M.t1 y).1 < cap by wr_omega,
+        show M.F < cap by wr_omega, show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega,
+        show M.F + 3 < cap by wr_omega]
+      simp only [Map.oldFlag, show u.1 ≠ M.F by wr_omega, show u.1 ≠ M.F + 1 by wr_omega,
+        show u.1 ≠ M.F + 2 by wr_omega, show u.1 ≠ M.F + 3 by wr_omega, ↓reduceIte]
       by_cases hux : u = x
       · subst hux
         have h1' : u.1 ≠ (M.t1 y).1 := fun h => hdist.2.1 (Fin.ext h)
@@ -359,42 +359,42 @@ private lemma mapAddEdge_buf_correct {M : BaseMap} (hM : M.IsValid) {x y : Fin M
               simp only [h1', h2', h3', h4', ↓reduceIte]
               simp only [u.2, ↓reduceDIte, hux, hutx, huy, huty, ↓reduceIte]
               exact hgu.2.1
-    · simp only [list_getD_set_eq, List.length_set, h2, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
-      simp only [Map.oldFlag, show u.1 ≠ M.F by omega, show u.1 ≠ M.F + 1 by omega,
-        show u.1 ≠ M.F + 2 by omega, show u.1 ≠ M.F + 3 by omega, ↓reduceIte]
+    · simp only [list_getD_set_eq, List.length_set, h2, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
+      simp only [Map.oldFlag, show u.1 ≠ M.F by wr_omega, show u.1 ≠ M.F + 1 by wr_omega,
+        show u.1 ≠ M.F + 2 by wr_omega, show u.1 ≠ M.F + 3 by wr_omega, ↓reduceIte]
       change a2.getD u.1 0 = (M.toMap.extT2 (M.toMap.oldFlag u)).1
       rw [Map.extT2_old]; exact hgu.2.2.1
-    · simp only [list_getD_set_eq, List.length_set, hl, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
-      simp only [Map.oldFlag, show u.1 ≠ M.F by omega, show u.1 ≠ M.F + 1 by omega,
-        show u.1 ≠ M.F + 2 by omega, show u.1 ≠ M.F + 3 by omega, ↓reduceIte]
+    · simp only [list_getD_set_eq, List.length_set, hl, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
+      simp only [Map.oldFlag, show u.1 ≠ M.F by wr_omega, show u.1 ≠ M.F + 1 by wr_omega,
+        show u.1 ≠ M.F + 2 by wr_omega, show u.1 ≠ M.F + 3 by wr_omega, ↓reduceIte]
       simp only [u.2, ↓reduceDIte]
       exact hgu.2.2.2.1
-    · simp only [list_getD_set_eq, List.length_set, hr, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
-      simp only [Map.oldFlag, show u.1 ≠ M.F by omega, show u.1 ≠ M.F + 1 by omega,
-        show u.1 ≠ M.F + 2 by omega, show u.1 ≠ M.F + 3 by omega, ↓reduceIte]
+    · simp only [list_getD_set_eq, List.length_set, hr, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
+      simp only [Map.oldFlag, show u.1 ≠ M.F by wr_omega, show u.1 ≠ M.F + 1 by wr_omega,
+        show u.1 ≠ M.F + 2 by wr_omega, show u.1 ≠ M.F + 3 by wr_omega, ↓reduceIte]
       simp only [u.2, ↓reduceDIte]
       exact hgu.2.2.2.2
   all_goals
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · simp only [list_getD_set_eq, List.length_set, h0, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
+    · simp only [list_getD_set_eq, List.length_set, h0, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
       simp [Map.extT0, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
-    · simp only [list_getD_set_eq, List.length_set, h1, show x.1 < cap by omega,
-        show (M.t1 x).1 < cap by omega, show y.1 < cap by omega, show (M.t1 y).1 < cap by omega,
-        show M.F < cap by omega, show M.F + 1 < cap by omega, show M.F + 2 < cap by omega,
-        show M.F + 3 < cap by omega]
+    · simp only [list_getD_set_eq, List.length_set, h1, show x.1 < cap by wr_omega,
+        show (M.t1 x).1 < cap by wr_omega, show y.1 < cap by wr_omega, show (M.t1 y).1 < cap by wr_omega,
+        show M.F < cap by wr_omega, show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega,
+        show M.F + 3 < cap by wr_omega]
       simp [Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3, Map.oldFlag]
-    · simp only [list_getD_set_eq, List.length_set, h2, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
+    · simp only [list_getD_set_eq, List.length_set, h2, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
       simp [Map.extT2, Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
-    · simp only [list_getD_set_eq, List.length_set, hl, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
+    · simp only [list_getD_set_eq, List.length_set, hl, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
       simp [Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
-    · simp only [list_getD_set_eq, List.length_set, hr, show M.F < cap by omega,
-        show M.F + 1 < cap by omega, show M.F + 2 < cap by omega, show M.F + 3 < cap by omega]
+    · simp only [list_getD_set_eq, List.length_set, hr, show M.F < cap by wr_omega,
+        show M.F + 1 < cap by wr_omega, show M.F + 2 < cap by wr_omega, show M.F + 3 < cap by wr_omega]
       simp [Map.newFlag0, Map.newFlag1, Map.newFlag2, Map.newFlag3]
 
 set_option maxHeartbeats 800000 in
@@ -404,17 +404,17 @@ theorem mapAddEdge_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter s with hM hxy hne hbuf hcap hcapFit hw4
   have hbuf' := hbuf
   rcases hbuf with ⟨hFcap, h0, h1, h2, hl, hr, hget⟩
-  have htx : s.a1[s.x.1]'(by omega) = (s.M.t1 s.x).1 := by
+  have htx : s.a1[s.x.1]'(by wr_omega) = (s.M.t1 s.x).1 := by
     rw [← getD_eq_getElem_of_lt]; exact (hget s.x).2.1
-  have hty : s.a1[s.y.1]'(by omega) = (s.M.t1 s.y).1 := by
+  have hty : s.a1[s.y.1]'(by wr_omega) = (s.M.t1 s.y).1 := by
     rw [← getD_eq_getElem_of_lt]; exact (hget s.y).2.1
-  have hlx : s.al[s.x.1]'(by omega) = labCode (s.M.lab s.x) := by
+  have hlx : s.al[s.x.1]'(by wr_omega) = labCode (s.M.lab s.x) := by
     rw [← getD_eq_getElem_of_lt]; exact (hget s.x).2.2.2.1
-  have hly : s.al[s.y.1]'(by omega) = labCode (s.M.lab s.y) := by
+  have hly : s.al[s.y.1]'(by wr_omega) = labCode (s.M.lab s.y) := by
     rw [← getD_eq_getElem_of_lt]; exact (hget s.y).2.2.2.1
   have hok := mapAddEdge_buf_correct hM hxy hne hbuf' hcap
-  have htx_lt : (s.M.t1 s.x).1 < s.cap := by omega
-  have hty_lt : (s.M.t1 s.y).1 < s.cap := by omega
+  have htx_lt : (s.M.t1 s.x).1 < s.cap := by wr_omega
+  have hty_lt : (s.M.t1 s.y).1 < s.cap := by wr_omega
   sep_step with htx_eq; rw [htx] at htx_eq; subst htx_eq
   sep_step with hty_eq; rw [hty] at hty_eq; subst hty_eq
   sep_step with hlx_eq; rw [hlx] at hlx_eq; subst hlx_eq
@@ -546,8 +546,8 @@ private lemma findPorts_append_corner {M : BaseMap} {f : Fin M.F} {ports : List 
       (∀ i : Fin (found + 1), js' i < step + 1) ∧
       (∀ i : Fin (found + 1), (outL.set found (M.faceStep^[step] f).1).getD i.1 0 = (M.faceStep^[js' i] f).1) ∧
       (∀ i : Fin (found + 1), ∃ idx : Fin ports.length, M.lab (M.faceStep^[js' i] f) = some ports[idx]) ∧
-      (∀ i : Fin found, js' ⟨i.1, by omega⟩ = js i) ∧
-      js' ⟨found, by omega⟩ = step := by
+      (∀ i : Fin found, js' ⟨i.1, by wr_omega⟩ = js i) ∧
+      js' ⟨found, by wr_omega⟩ = step := by
   let js' : Fin (found + 1) → ℕ := fun i =>
     if h : i.1 < found then js ⟨i.1, h⟩ else step
   refine ⟨js', ?_, ?_, ?_, ?_, fun i => by simp [js', i.2], by simp [js']⟩
@@ -557,20 +557,20 @@ private lemma findPorts_append_corner {M : BaseMap} {f : Fin M.F} {ports : List 
     · have ha : a.1 < found := lt_trans hab hb
       simp only [js', ha, hb, ↓reduceDIte]
       exact hmono (Fin.mk_lt_mk.mpr hab)
-    · have ha : a.1 < found := by omega
+    · have ha : a.1 < found := by wr_omega
       simp only [js', ha, hb, ↓reduceDIte]
       exact hlt ⟨a.1, ha⟩
   · intro i
     by_cases hi : i.1 < found
-    · simp only [js', hi, ↓reduceDIte]; have := hlt ⟨i.1, hi⟩; omega
-    · simp only [js', hi, ↓reduceDIte]; omega
+    · simp only [js', hi, ↓reduceDIte]; have := hlt ⟨i.1, hi⟩; wr_omega
+    · simp only [js', hi, ↓reduceDIte]; wr_omega
   · intro i
-    rw [list_getD_set_eq (by omega)]
+    rw [list_getD_set_eq (by wr_omega)]
     by_cases hi : i.1 < found
-    · have hne : i.1 ≠ found := by omega
+    · have hne : i.1 ≠ found := by wr_omega
       simp only [hne, ↓reduceIte, js', hi, ↓reduceDIte]
       exact hget ⟨i.1, hi⟩
-    · have heq : i.1 = found := by omega
+    · have heq : i.1 = found := by wr_omega
       simp only [heq, ↓reduceIte, js', lt_self_iff_false, ↓reduceDIte]
   · intro i
     by_cases hi : i.1 < found
@@ -586,16 +586,16 @@ private lemma findPorts_next_done {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {
     · intro heq
       have hfin : M.faceStep^[step + 1] f = f := Fin.ext heq
       by_contra hne
-      have hlt : step + 1 < M.faceLength f := by omega
+      have hlt : step + 1 < M.faceLength f := by wr_omega
       have h0 := (Function.iterate_eq_iterate_iff_of_lt_minimalPeriod hlt (hM.isClosed.faceLength_pos f)).mp hfin
-      omega
+      wr_omega
     · intro heq
       rw [heq, M.toMap.faceStep_iterate_faceLength f]
   subst hdone_eq
   refine ⟨by split_ifs <;> simp, ?_⟩
   split_ifs with h
-  · simp only [false_iff]; have := hnext_eq_iff.mp h; omega
-  · simp only [true_iff]; have : step + 1 ≠ M.faceLength f := fun he => h (hnext_eq_iff.mpr he); omega
+  · simp only [false_iff]; have := hnext_eq_iff.mp h; wr_omega
+  · simp only [true_iff]; have : step + 1 ≠ M.faceLength f := fun he => h (hnext_eq_iff.mpr he); wr_omega
 
 private lemma findPorts_ports_ne {ports : List ℕ} (hnd : ports.Nodup) {i j : ℕ}
     (hi : i < ports.length) (hj : j < ports.length) (hne : i ≠ j) :
@@ -615,41 +615,41 @@ private lemma findPorts_step_hit0 {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {
     FindPortsInv M f ports (step + 1) (M.faceStep^[step + 1] f).1 (found + 1) 1 got1 got2 done' (outL.set found cur) := by
   have hstep_lt : step < M.faceLength f := hinv.done0_iff.mp rfl
   obtain ⟨hdone_01, hdone_iff⟩ := findPorts_next_done hM hstep_lt hdone_eq
-  have hp01 : ports.getD 0 0 ≠ ports.getD 1 0 := findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+  have hp01 : ports.getD 0 0 ≠ ports.getD 1 0 := findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
   have hp02 : ports.length = 3 → ports.getD 0 0 ≠ ports.getD 2 0 := fun h3 =>
-    findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+    findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
   have hlab0 : M.lab (M.faceStep^[step] f) = some (ports.getD 0 0) := labCode_eq_succ_iff.mp hlv
   have hfound_lt : found < 3 := by
     rcases hlen with h2 | h3
-    · have := hinv.g2_zero h2; have := hinv.found_eq; have := hinv.g1_le; omega
-    · have := hinv.found_eq; have := hinv.g1_le; have := hinv.g2_le; omega
-  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨0, by omega⟩ : Fin ports.length)] := by
-    rw [List.getD_eq_getElem _ _ (show 0 < ports.length by omega)] at hlab0; exact hlab0
+    · have := hinv.g2_zero h2; have := hinv.found_eq; have := hinv.g1_le; wr_omega
+    · have := hinv.found_eq; have := hinv.g1_le; have := hinv.g2_le; wr_omega
+  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨0, by wr_omega⟩ : Fin ports.length)] := by
+    rw [List.getD_eq_getElem _ _ (show 0 < ports.length by wr_omega)] at hlab0; exact hlab0
   obtain ⟨js, hmono, hjs_lt, hjs_get, hjs_mem, _, hg1_ex, hg2_ex⟩ := hinv.corners
   obtain ⟨js', hmono', hlt', hget', hmem', hold', hnew'⟩ :=
     findPorts_append_corner hinv.out_len hfound_lt hmono hjs_lt hjs_get hjs_mem hlab_idx
-  refine ⟨by simp [hinv.out_len], hdone_01, by omega, hdone_iff, rfl, le_rfl, hinv.g1_le, hinv.g2_le,
-    hinv.g2_zero, by have := hinv.found_eq; omega, ?_, ?_, ?_, ?_⟩
-  · exact ⟨fun _ => ⟨step, by omega, hlab0⟩, fun _ => rfl⟩
+  refine ⟨by simp [hinv.out_len], hdone_01, by wr_omega, hdone_iff, rfl, le_rfl, hinv.g1_le, hinv.g2_le,
+    hinv.g2_zero, by have := hinv.found_eq; wr_omega, ?_, ?_, ?_, ?_⟩
+  · exact ⟨fun _ => ⟨step, by wr_omega, hlab0⟩, fun _ => rfl⟩
   · rw [hinv.g1_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab0] at hl; exact absurd (Option.some.inj hl) hp01
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · intro h3; rw [hinv.g2_iff h3]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab0] at hl; exact absurd (Option.some.inj hl) (hp02 h3)
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · refine ⟨js', hmono', hlt', ?_, hmem', ?_, ?_, ?_⟩
     · intro i; rw [hinv.cur_eq]; exact hget' i
-    · intro _; exact ⟨⟨found, by omega⟩, by rw [hnew']; exact hlab0⟩
-    · intro h1; obtain ⟨i, hi⟩ := hg1_ex h1; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
-    · intro h3 h2; obtain ⟨i, hi⟩ := hg2_ex h3 h2; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
+    · intro _; exact ⟨⟨found, by wr_omega⟩, by rw [hnew']; exact hlab0⟩
+    · intro h1; obtain ⟨i, hi⟩ := hg1_ex h1; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
+    · intro h3 h2; obtain ⟨i, hi⟩ := hg2_ex h3 h2; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
 
 /-- Pure step transition for `ordFindPorts`: hit terminal 1. -/
 private lemma findPorts_step_hit1 {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {ports : List ℕ}
@@ -661,41 +661,41 @@ private lemma findPorts_step_hit1 {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {
     FindPortsInv M f ports (step + 1) (M.faceStep^[step + 1] f).1 (found + 1) got0 1 got2 done' (outL.set found cur) := by
   have hstep_lt : step < M.faceLength f := hinv.done0_iff.mp rfl
   obtain ⟨hdone_01, hdone_iff⟩ := findPorts_next_done hM hstep_lt hdone_eq
-  have hp01 : ports.getD 0 0 ≠ ports.getD 1 0 := findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+  have hp01 : ports.getD 0 0 ≠ ports.getD 1 0 := findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
   have hp12 : ports.length = 3 → ports.getD 1 0 ≠ ports.getD 2 0 := fun h3 =>
-    findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+    findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
   have hlab1 : M.lab (M.faceStep^[step] f) = some (ports.getD 1 0) := labCode_eq_succ_iff.mp hlv
   have hfound_lt : found < 3 := by
     rcases hlen with h2 | h3
-    · have := hinv.g2_zero h2; have := hinv.found_eq; have := hinv.g0_le; omega
-    · have := hinv.found_eq; have := hinv.g0_le; have := hinv.g2_le; omega
-  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨1, by omega⟩ : Fin ports.length)] := by
-    rw [List.getD_eq_getElem _ _ (show 1 < ports.length by omega)] at hlab1; exact hlab1
+    · have := hinv.g2_zero h2; have := hinv.found_eq; have := hinv.g0_le; wr_omega
+    · have := hinv.found_eq; have := hinv.g0_le; have := hinv.g2_le; wr_omega
+  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨1, by wr_omega⟩ : Fin ports.length)] := by
+    rw [List.getD_eq_getElem _ _ (show 1 < ports.length by wr_omega)] at hlab1; exact hlab1
   obtain ⟨js, hmono, hjs_lt, hjs_get, hjs_mem, hg0_ex, _, hg2_ex⟩ := hinv.corners
   obtain ⟨js', hmono', hlt', hget', hmem', hold', hnew'⟩ :=
     findPorts_append_corner hinv.out_len hfound_lt hmono hjs_lt hjs_get hjs_mem hlab_idx
-  refine ⟨by simp [hinv.out_len], hdone_01, by omega, hdone_iff, rfl, hinv.g0_le, le_rfl, hinv.g2_le,
-    hinv.g2_zero, by have := hinv.found_eq; omega, ?_, ?_, ?_, ?_⟩
+  refine ⟨by simp [hinv.out_len], hdone_01, by wr_omega, hdone_iff, rfl, hinv.g0_le, le_rfl, hinv.g2_le,
+    hinv.g2_zero, by have := hinv.found_eq; wr_omega, ?_, ?_, ?_, ?_⟩
   · rw [hinv.g0_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab1] at hl; exact absurd (Option.some.inj hl).symm hp01
-      · exact ⟨j, by omega, hl⟩
-  · exact ⟨fun _ => ⟨step, by omega, hlab1⟩, fun _ => rfl⟩
+      · exact ⟨j, by wr_omega, hl⟩
+  · exact ⟨fun _ => ⟨step, by wr_omega, hlab1⟩, fun _ => rfl⟩
   · intro h3; rw [hinv.g2_iff h3]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab1] at hl; exact absurd (Option.some.inj hl) (hp12 h3)
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · refine ⟨js', hmono', hlt', ?_, hmem', ?_, ?_, ?_⟩
     · intro i; rw [hinv.cur_eq]; exact hget' i
-    · intro h0; obtain ⟨i, hi⟩ := hg0_ex h0; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
-    · intro _; exact ⟨⟨found, by omega⟩, by rw [hnew']; exact hlab1⟩
-    · intro h3 h2; obtain ⟨i, hi⟩ := hg2_ex h3 h2; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
+    · intro h0; obtain ⟨i, hi⟩ := hg0_ex h0; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
+    · intro _; exact ⟨⟨found, by wr_omega⟩, by rw [hnew']; exact hlab1⟩
+    · intro h3 h2; obtain ⟨i, hi⟩ := hg2_ex h3 h2; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
 
 /-- Pure step transition for `ordFindPorts`: hit terminal 2. -/
 private lemma findPorts_step_hit2 {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {ports : List ℕ}
@@ -707,38 +707,38 @@ private lemma findPorts_step_hit2 {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {
     FindPortsInv M f ports (step + 1) (M.faceStep^[step + 1] f).1 (found + 1) got0 got1 1 done' (outL.set found cur) := by
   have hstep_lt : step < M.faceLength f := hinv.done0_iff.mp rfl
   obtain ⟨hdone_01, hdone_iff⟩ := findPorts_next_done hM hstep_lt hdone_eq
-  have hp02 : ports.getD 0 0 ≠ ports.getD 2 0 := findPorts_ports_ne hnd (by omega) (by omega) (by omega)
-  have hp12 : ports.getD 1 0 ≠ ports.getD 2 0 := findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+  have hp02 : ports.getD 0 0 ≠ ports.getD 2 0 := findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
+  have hp12 : ports.getD 1 0 ≠ ports.getD 2 0 := findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
   have hlab2 : M.lab (M.faceStep^[step] f) = some (ports.getD 2 0) := labCode_eq_succ_iff.mp hlv
   have hfound_lt : found < 3 := by
-    have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; omega
-  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨2, by omega⟩ : Fin ports.length)] := by
-    rw [List.getD_eq_getElem _ _ (show 2 < ports.length by omega)] at hlab2; exact hlab2
+    have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; wr_omega
+  have hlab_idx : M.lab (M.faceStep^[step] f) = some ports[(⟨2, by wr_omega⟩ : Fin ports.length)] := by
+    rw [List.getD_eq_getElem _ _ (show 2 < ports.length by wr_omega)] at hlab2; exact hlab2
   obtain ⟨js, hmono, hjs_lt, hjs_get, hjs_mem, hg0_ex, hg1_ex, _⟩ := hinv.corners
   obtain ⟨js', hmono', hlt', hget', hmem', hold', hnew'⟩ :=
     findPorts_append_corner hinv.out_len hfound_lt hmono hjs_lt hjs_get hjs_mem hlab_idx
-  refine ⟨by simp [hinv.out_len], hdone_01, by omega, hdone_iff, rfl, hinv.g0_le, hinv.g1_le, le_rfl,
-    fun h2 => by omega, by have := hinv.found_eq; omega, ?_, ?_, ?_, ?_⟩
+  refine ⟨by simp [hinv.out_len], hdone_01, by wr_omega, hdone_iff, rfl, hinv.g0_le, hinv.g1_le, le_rfl,
+    fun h2 => by wr_omega, by have := hinv.found_eq; wr_omega, ?_, ?_, ?_, ?_⟩
   · rw [hinv.g0_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab2] at hl; exact absurd (Option.some.inj hl).symm hp02
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · rw [hinv.g1_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst hjs'; rw [hlab2] at hl; exact absurd (Option.some.inj hl).symm hp12
-      · exact ⟨j, by omega, hl⟩
-  · intro _; exact ⟨fun _ => ⟨step, by omega, hlab2⟩, fun _ => rfl⟩
+      · exact ⟨j, by wr_omega, hl⟩
+  · intro _; exact ⟨fun _ => ⟨step, by wr_omega, hlab2⟩, fun _ => rfl⟩
   · refine ⟨js', hmono', hlt', ?_, hmem', ?_, ?_, ?_⟩
     · intro i; rw [hinv.cur_eq]; exact hget' i
-    · intro h0; obtain ⟨i, hi⟩ := hg0_ex h0; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
-    · intro h1; obtain ⟨i, hi⟩ := hg1_ex h1; exact ⟨⟨i.1, by omega⟩, by rw [hold' i]; exact hi⟩
-    · intro _ _; exact ⟨⟨found, by omega⟩, by rw [hnew']; exact hlab2⟩
+    · intro h0; obtain ⟨i, hi⟩ := hg0_ex h0; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
+    · intro h1; obtain ⟨i, hi⟩ := hg1_ex h1; exact ⟨⟨i.1, by wr_omega⟩, by rw [hold' i]; exact hi⟩
+    · intro _ _; exact ⟨⟨found, by wr_omega⟩, by rw [hnew']; exact hlab2⟩
 
 /-- Pure step transition for `ordFindPorts`: no new terminal found at `step`. -/
 private lemma findPorts_step_miss {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {ports : List ℕ}
@@ -752,42 +752,42 @@ private lemma findPorts_step_miss {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {
   have hstep_lt : step < M.faceLength f := hinv.done0_iff.mp rfl
   obtain ⟨hdone_01, hdone_iff⟩ := findPorts_next_done hM hstep_lt hdone_eq
   obtain ⟨js, hmono, hjs_lt, hjs_get, hjs_mem, hg0_ex, hg1_ex, hg2_ex⟩ := hinv.corners
-  refine ⟨hinv.out_len, hdone_01, by omega, hdone_iff, rfl, hinv.g0_le, hinv.g1_le, hinv.g2_le,
+  refine ⟨hinv.out_len, hdone_01, by wr_omega, hdone_iff, rfl, hinv.g0_le, hinv.g1_le, hinv.g2_le,
     hinv.g2_zero, hinv.found_eq, ?_, ?_, ?_, ?_⟩
   · rw [hinv.g0_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst j
         have hcode : labCode (M.lab (M.faceStep^[step] f)) = ports.getD 0 0 + 1 := by rw [hl]; rfl
         have hg0_ne : got0 ≠ 0 := fun hg0 => hnot0 ⟨hcode, hg0⟩
-        have hg0_1 : got0 = 1 := by have := hinv.g0_le; omega
+        have hg0_1 : got0 = 1 := by have := hinv.g0_le; wr_omega
         exact hinv.g0_iff.mp hg0_1
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · rw [hinv.g1_iff]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst j
         have hcode : labCode (M.lab (M.faceStep^[step] f)) = ports.getD 1 0 + 1 := by rw [hl]; rfl
         have hg1_ne : got1 ≠ 0 := fun hg1 => hnot1 ⟨hcode, hg1⟩
-        have hg1_1 : got1 = 1 := by have := hinv.g1_le; omega
+        have hg1_1 : got1 = 1 := by have := hinv.g1_le; wr_omega
         exact hinv.g1_iff.mp hg1_1
-      · exact ⟨j, by omega, hl⟩
+      · exact ⟨j, by wr_omega, hl⟩
   · intro h3; rw [hinv.g2_iff h3]
     constructor
-    · rintro ⟨j, hj, hl⟩; exact ⟨j, by omega, hl⟩
+    · rintro ⟨j, hj, hl⟩; exact ⟨j, by wr_omega, hl⟩
     · rintro ⟨j, hj, hl⟩
       by_cases hjs' : j = step
       · subst j
         have hcode : labCode (M.lab (M.faceStep^[step] f)) = ports.getD 2 0 + 1 := by rw [hl]; rfl
         have hg2_ne : got2 ≠ 0 := fun hg2 => hnot2 ⟨h3, hcode, hg2⟩
-        have hg2_1 : got2 = 1 := by have := hinv.g2_le; omega
+        have hg2_1 : got2 = 1 := by have := hinv.g2_le; wr_omega
         exact (hinv.g2_iff h3).mp hg2_1
-      · exact ⟨j, by omega, hl⟩
-  · exact ⟨js, hmono, fun i => by have := hjs_lt i; omega, hjs_get, hjs_mem, hg0_ex, hg1_ex, hg2_ex⟩
+      · exact ⟨j, by wr_omega, hl⟩
+  · exact ⟨js, hmono, fun i => by have := hjs_lt i; wr_omega, hjs_get, hjs_mem, hg0_ex, hg1_ex, hg2_ex⟩
 
 private lemma findPorts_finish_pure {M : BaseMap} (hM : M.IsValid) {f : Fin M.F} {ports : List ℕ}
     (hlen : ports.length = 2 ∨ ports.length = 3) (happ : M.AppearsAround f ports)
@@ -796,21 +796,21 @@ private lemma findPorts_finish_pure {M : BaseMap} (hM : M.IsValid) {f : Fin M.F}
     found = ports.length ∧ FoundPortCorners M f ports outL := by
   have hstep_eq : step = M.faceLength f := by
     have hnot : ¬ step < M.faceLength f := fun h => by
-      have := hinv.done0_iff.mpr h; omega
-    have := hinv.step_le; omega
+      have := hinv.done0_iff.mpr h; wr_omega
+    have := hinv.step_le; wr_omega
   have hp0_mem : ports.getD 0 0 ∈ ports := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hp1_mem : ports.getD 1 0 ∈ ports := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hg0 : got0 = 1 := hinv.g0_iff.mpr (hstep_eq ▸ exists_faceStep_lab_of_appearsAround hM happ hp0_mem)
   have hg1 : got1 = 1 := hinv.g1_iff.mpr (hstep_eq ▸ exists_faceStep_lab_of_appearsAround hM happ hp1_mem)
   have hfound_eq : found = ports.length := by
     rcases hlen with h2 | h3
-    · have := hinv.g2_zero h2; have := hinv.found_eq; omega
+    · have := hinv.g2_zero h2; have := hinv.found_eq; wr_omega
     · have hp2_mem : ports.getD 2 0 ∈ ports := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
       have hg2 : got2 = 1 := (hinv.g2_iff h3).mpr (hstep_eq ▸ exists_faceStep_lab_of_appearsAround hM happ hp2_mem)
-      have := hinv.found_eq; omega
+      have := hinv.found_eq; wr_omega
   obtain ⟨js, hmono, hjs_lt, hjs_get, hjs_mem, hg0_ex, hg1_ex, hg2_ex⟩ := hinv.corners
   let js' : Fin ports.length → ℕ := fun i => js ⟨i.1, hfound_eq ▸ i.2⟩
   refine ⟨hfound_eq, hinv.out_len, js', fun a b hab => hmono (Fin.mk_lt_mk.mpr hab),
@@ -819,7 +819,7 @@ private lemma findPorts_finish_pure {M : BaseMap} (hM : M.IsValid) {f : Fin M.F}
     fun i => let ⟨idx, hi⟩ := hjs_mem ⟨i.1, hfound_eq ▸ i.2⟩; ⟨ports[idx], List.getElem_mem idx.2, hi⟩,
     fun p hp => ?_⟩
   rcases List.mem_iff_getElem.mp hp with ⟨k, hk, rfl⟩
-  have hk_cases : k = 0 ∨ k = 1 ∨ (ports.length = 3 ∧ k = 2) := by omega
+  have hk_cases : k = 0 ∨ k = 1 ∨ (ports.length = 3 ∧ k = 2) := by wr_omega
   rcases hk_cases with rfl | rfl | ⟨h3, rfl⟩
   · obtain ⟨i, hi⟩ := hg0_ex hg0
     refine ⟨⟨i.1, hfound_eq ▸ i.2⟩, ?_⟩
@@ -828,7 +828,7 @@ private lemma findPorts_finish_pure {M : BaseMap} (hM : M.IsValid) {f : Fin M.F}
     refine ⟨⟨i.1, hfound_eq ▸ i.2⟩, ?_⟩
     rw [List.getD_eq_getElem _ _ hk] at hi; exact hi
   · have hp2_mem : ports.getD 2 0 ∈ ports := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     have hg2 : got2 = 1 := (hinv.g2_iff h3).mpr (hstep_eq ▸ exists_faceStep_lab_of_appearsAround hM happ hp2_mem)
     obtain ⟨i, hi⟩ := hg2_ex h3 hg2
     refine ⟨⟨i.1, hfound_eq ▸ i.2⟩, ?_⟩
@@ -841,20 +841,20 @@ theorem ordFindPorts_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter s with hM hlen hnd happ hFcap ha0 ha1 hal hget hout0 hpfit hw4 hcapFit
   have hLpos : 0 < s.M.faceLength s.f := hM.isClosed.faceLength_pos s.f
   have hp0_fit : s.ports.getD 0 0 + 1 < 2 ^ w := hpfit _ (by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
   have hp1_fit : s.ports.getD 1 0 + 1 < 2 ^ w := hpfit _ (by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
   have hp2_fit : s.ports.length = 3 → s.ports.getD 2 0 + 1 < 2 ^ w := fun h3 => hpfit _ (by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   have hinv0 : FindPortsInv s.M s.f s.ports 0 s.f.1 0 0 0 0 0 s.out0 :=
     ⟨hout0, Or.inl rfl, Nat.zero_le _, ⟨fun _ => hLpos, fun _ => rfl⟩, rfl,
       Nat.zero_le _, Nat.zero_le _, Nat.zero_le _, fun _ => rfl, rfl,
-      ⟨fun h => by omega, fun ⟨j, hj, _⟩ => by omega⟩,
-      ⟨fun h => by omega, fun ⟨j, hj, _⟩ => by omega⟩,
-      fun _ => ⟨fun h => by omega, fun ⟨j, hj, _⟩ => by omega⟩,
+      ⟨fun h => by wr_omega, fun ⟨j, hj, _⟩ => by wr_omega⟩,
+      ⟨fun h => by wr_omega, fun ⟨j, hj, _⟩ => by wr_omega⟩,
+      fun _ => ⟨fun h => by wr_omega, fun ⟨j, hj, _⟩ => by wr_omega⟩,
       ⟨Fin.elim0, fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i,
-        fun i => Fin.elim0 i, fun h => by omega, fun h => by omega, fun _ h => by omega⟩⟩
+        fun i => Fin.elim0 i, fun h => by wr_omega, fun h => by wr_omega, fun _ h => by wr_omega⟩⟩
   sep_while (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × List ℕ × ℕ) =>
       (⟨[p0p, p1p, plp, s.f.1, s.ports.length, s.ports.getD 0 0, s.ports.getD 1 0, s.ports.getD 2 0, pOut,
          st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2.1, st.2.2.2.2.2.2.1, st.2.2.2.2.2.2.2.2],
@@ -867,33 +867,33 @@ theorem ordFindPorts_meets {w : ℕ} {p : Program} {f : ℕ}
   · subst hcond
     have hstep_lt : step < s.M.faceLength s.f := hinv.done0_iff.mp rfl
     have hcur_eq : cur = (s.M.faceStep^[step] s.f).1 := hinv.cur_eq
-    set z : Fin s.M.F := s.M.faceStep^[step] s.f
+    wr_set z : Fin s.M.F := s.M.faceStep^[step] s.f
     have hcur_lt : cur < s.cap := by rw [hcur_eq]; exact lt_of_lt_of_le z.2 hFcap
-    have hlv_el : s.al[cur]'(by omega) = labCode (s.M.lab z) := by
+    have hlv_el : s.al[cur]'(by wr_omega) = labCode (s.M.lab z) := by
       rw [← getD_eq_getElem_of_lt, hcur_eq]; exact (hget z).2.2
-    have ht0_el : s.a0[cur]'(by omega) = (s.M.t0 z).1 := by
+    have ht0_el : s.a0[cur]'(by wr_omega) = (s.M.t0 z).1 := by
       rw [← getD_eq_getElem_of_lt, hcur_eq]; exact (hget z).1
     have ht0_lt : (s.M.t0 z).1 < s.cap := lt_of_lt_of_le (s.M.t0 z).2 hFcap
-    have ht1_el : s.a1[(s.M.t0 z).1]'(by omega) = (s.M.faceStep z).1 := by
+    have ht1_el : s.a1[(s.M.t0 z).1]'(by wr_omega) = (s.M.faceStep z).1 := by
       rw [← getD_eq_getElem_of_lt]; exact (hget (s.M.t0 z)).2.1
     have hnext_eq : (s.M.faceStep z).1 = (s.M.faceStep^[step + 1] s.f).1 := by
       rw [Function.iterate_succ_apply']
-    have hstep_dec : s.M.faceLength s.f - (step + 1) < s.M.faceLength s.f - step := by omega
+    have hstep_dec : s.M.faceLength s.f - (step + 1) < s.M.faceLength s.f - step := by wr_omega
     have hp01_ne : s.ports.getD 0 0 ≠ s.ports.getD 1 0 :=
-      findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+      findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
     have hp02_ne : s.ports.length = 3 → s.ports.getD 0 0 ≠ s.ports.getD 2 0 := fun h3 =>
-      findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+      findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
     have hp12_ne : s.ports.length = 3 → s.ports.getD 1 0 ≠ s.ports.getD 2 0 := fun h3 =>
-      findPorts_ports_ne hnd (by omega) (by omega) (by omega)
+      findPorts_ports_ne hnd (by wr_omega) (by wr_omega) (by wr_omega)
     have hout_l : outL.length = 3 := hinv.out_len
     have hfound_le : found ≤ 3 := by
-      have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; have := hinv.g2_le; omega
+      have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; have := hinv.g2_le; wr_omega
     -- Read `lv := mem[lab + cur]` and step through the 3 terminal checks.
     sep_step with hlv_eq; rw [hlv_el] at hlv_eq; subst hlv_eq
     sep_step -- if lv == p0 + 1
     · sep_step -- if got0 == 0
       · have hfound_lt : found < 3 := by
-          have := hinv.found_eq; have := hinv.g1_le; have := hinv.g2_le; omega
+          have := hinv.found_eq; have := hinv.g1_le; have := hinv.g2_le; wr_omega
         sep_step; sep_step; sep_step; sep_step; sep_step -- 2 reassocs + store + found++ + got0:=1
         sep_step -- if lv == p1 + 1 (auto-false via hp01_ne) -> hcond_2
         sep_step -- nop
@@ -944,7 +944,7 @@ theorem ordFindPorts_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if lv == p1 + 1 -> hcond_1
       · sep_step -- if got1 == 0 -> hcond_2
         · have hfound_lt : found < 3 := by
-            have := hinv.found_eq; have := hinv.g0_le; have := hinv.g2_le; omega
+            have := hinv.found_eq; have := hinv.g0_le; have := hinv.g2_le; wr_omega
           sep_step; sep_step; sep_step; sep_step; sep_step -- 2 reassocs + store + found++ + got1:=1
           sep_step -- if kPorts == 3 -> hcond_3
           · have hp12' := hp12_ne hcond_3
@@ -991,7 +991,7 @@ theorem ordFindPorts_meets {w : ℕ} {p : Program} {f : ℕ}
           sep_step -- if lv == p2 + 1 -> hcond_3
           · sep_step -- if got2 == 0 -> hcond_4
             · have hfound_lt : found < 3 := by
-                have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; omega
+                have := hinv.found_eq; have := hinv.g0_le; have := hinv.g1_le; wr_omega
               sep_step; sep_step; sep_step; sep_step; sep_step -- 2 reassocs + store + found++ + got2:=1
               sep_step with hcur1; simp only [ht0_el, ht1_el, hnext_eq] at hcur1; subst hcur1
               sep_step -- if cur == f -> hcond_5
@@ -1075,28 +1075,28 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
           M₃.F = M.F + 12 ∧ M₃.IsValid ∧ (∀ z, M₃.real z = false) ∧
           M₃.eulerChar = M.eulerChar ∧ (M₃.IsOrientable ↔ M.IsOrientable) ∧
           (∀ v, M₃.IsNode v ↔ M.IsNode v) ∧
-          M₃.lab ⟨M.F, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ = some u0 ∧
-          M₃.lab (M₃.t0 ⟨M.F, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩) = some u1 ∧
-          M₃.lab ⟨M.F + 4, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ = some u1 ∧
-          M₃.lab (M₃.t0 ⟨M.F + 4, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩) = some u2 ∧
-          M₃.lab ⟨M.F + 8, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ = some u2 ∧
-          M₃.lab (M₃.t0 ⟨M.F + 8, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩) = some u0 ∧
+          M₃.lab ⟨M.F, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ = some u0 ∧
+          M₃.lab (M₃.t0 ⟨M.F, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩) = some u1 ∧
+          M₃.lab ⟨M.F + 4, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ = some u1 ∧
+          M₃.lab (M₃.t0 ⟨M.F + 4, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩) = some u2 ∧
+          M₃.lab ⟨M.F + 8, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ = some u2 ∧
+          M₃.lab (M₃.t0 ⟨M.F + 8, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩) = some u0 ∧
           (∀ a b, a ≠ b →
             ((Joins (u0, u1) a b ∨ Joins (u1, u2) a b ∨ Joins (u2, u0) a b) ↔ a ∈ ports ∧ b ∈ ports)) ∧
           ∀ z : Fin M.F, ¬ M.SameFace f z →
-            M₃.lab ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ = M.lab z ∧
-            M₃.faceStep ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ =
-              ⟨(M.faceStep z).1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ ∧
-            M₃.faceLength ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ = M.faceLength z ∧
+            M₃.lab ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ = M.lab z ∧
+            M₃.faceStep ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ =
+              ⟨(M.faceStep z).1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ ∧
+            M₃.faceLength ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ = M.faceLength z ∧
             (∀ ω, M.AppearsAround z ω →
-              M₃.AppearsAround ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ ω) ∧
+              M₃.AppearsAround ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ ω) ∧
             (∀ w : Fin M.F,
-              M₃.SameFace ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩
-                ⟨w.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ ↔ M.SameFace z w)) := by
+              M₃.SameFace ⟨z.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩
+                ⟨w.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ ↔ M.SameFace z w)) := by
   rcases hfc with ⟨_, js, hmono, hjs_lt, hjs_get, hjs_mem, hports_cov⟩
   have hC := hM.isClosed
-  have hi0 : 0 < ports.length := by omega
-  have hi1 : 1 < ports.length := by omega
+  have hi0 : 0 < ports.length := by wr_omega
+  have hi1 : 1 < ports.length := by wr_omega
   let c0 : Fin M.F := M.faceStep^[js ⟨0, hi0⟩] f
   let c1 : Fin M.F := M.faceStep^[js ⟨1, hi1⟩] f
   have hx0_eq : outL.getD 0 0 = c0.1 := hjs_get ⟨0, hi0⟩
@@ -1135,7 +1135,7 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
   have hu01 : u0 ≠ u1 := fun heq => by
     have h01 := hlab_inj ⟨0, hi0⟩ ⟨1, hi1⟩ (hlab0.trans (heq ▸ hlab1.symm))
     simp at h01
-  have hp01 : js ⟨0, hi0⟩ < js ⟨1, hi1⟩ := hmono (Fin.mk_lt_mk.mpr (by omega))
+  have hp01 : js ⟨0, hi0⟩ < js ⟨1, hi1⟩ := hmono (Fin.mk_lt_mk.mpr (by wr_omega))
   have hc0_to_c1 : M.faceStep^[js ⟨1, hi1⟩ - js ⟨0, hi0⟩] c0 = c1 := by
     dsimp only [c0, c1]
     rw [← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt hp01)]
@@ -1176,7 +1176,7 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
         obtain ⟨ib, hib⟩ := hports_cov b hb
         have hval : ∀ i : Fin ports.length, M.lab (M.faceStep^[js i] f) = some u0 ∨
             M.lab (M.faceStep^[js i] f) = some u1 := fun i => by
-          have : i.1 = 0 ∨ i.1 = 1 := by omega
+          have : i.1 = 0 ∨ i.1 = 1 := by wr_omega
           rcases this with h0 | h1
           · left; exact (show i = ⟨0, hi0⟩ from Fin.ext h0) ▸ hlab0
           · right; exact (show i = ⟨1, hi1⟩ from Fin.ext h1) ▸ hlab1
@@ -1193,7 +1193,7 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
         fun w => Map.addEdge_sameFace_untouched_iff hC hxy' hne' hxz w⟩
   · -- Case `ports.length = 3`
     intro h3
-    have hi2 : 2 < ports.length := by omega
+    have hi2 : 2 < ports.length := by wr_omega
     let c2 : Fin M.F := M.faceStep^[js ⟨2, hi2⟩] f
     have hx2_eq : outL.getD 2 0 = c2.1 := hjs_get ⟨2, hi2⟩
     have hx2 : outL.getD 2 0 < M.F := hx2_eq ▸ c2.2
@@ -1203,18 +1203,18 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
       have h := hlab_inj ⟨1, hi1⟩ ⟨2, hi2⟩ (hlab1.trans (heq ▸ hlab2.symm)); simp at h
     have hu20 : u2 ≠ u0 := fun heq => by
       have h := hlab_inj ⟨2, hi2⟩ ⟨0, hi0⟩ (hlab2.trans (heq ▸ hlab0.symm)); simp at h
-    have hp12 : js ⟨1, hi1⟩ < js ⟨2, hi2⟩ := hmono (Fin.mk_lt_mk.mpr (by omega))
+    have hp12 : js ⟨1, hi1⟩ < js ⟨2, hi2⟩ := hmono (Fin.mk_lt_mk.mpr (by wr_omega))
     have hp2L : js ⟨2, hi2⟩ < M.faceLength f := hjs_lt ⟨2, hi2⟩
     let k1 := js ⟨1, hi1⟩ - js ⟨0, hi0⟩
     let k2 := js ⟨2, hi2⟩ - js ⟨1, hi1⟩
     let k3 := M.faceLength c0 - (js ⟨2, hi2⟩ - js ⟨0, hi0⟩)
-    have hk1_lt : k1 < M.faceLength c0 := by omega
+    have hk1_lt : k1 < M.faceLength c0 := by wr_omega
     have hk12_eq : M.faceStep^[k1 + k2] c0 = c2 := by
-      dsimp only [k1, k2, c0, c2]; rw [← Function.iterate_add_apply]; congr 1; omega
+      dsimp only [k1, k2, c0, c2]; rw [← Function.iterate_add_apply]; congr 1; wr_omega
     -- Step 1: `M₁ = M.addEdge x0 x1`
-    set x0' : Fin M.F := ⟨outL.getD 0 0, hx0⟩
-    set x1' : Fin M.F := ⟨outL.getD 1 0, hx1⟩
-    set x2' : Fin M.F := ⟨outL.getD 2 0, hx2⟩
+    wr_set x0' : Fin M.F := ⟨outL.getD 0 0, hx0⟩
+    wr_set x1' : Fin M.F := ⟨outL.getD 1 0, hx1⟩
+    wr_set x2' : Fin M.F := ⟨outL.getD 2 0, hx2⟩
     have hx0'_eq : x0' = c0 := hfin0
     have hx1'_eq : x1' = c1 := hfin1
     have hx2'_eq : x2' = c2 := hfin2
@@ -1233,18 +1233,18 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
     let y2 : Fin M₁.F := M.toMap.oldFlag x2'
     let y0 : Fin M₁.F := M.toMap.newFlag2
     have hy1_y2 : M₁.faceStep^[k2] y1 = y2 := by
-      have h := hright1.1 k2 (by rw [hx0'_eq]; omega)
+      have h := hright1.1 k2 (by rw [hx0'_eq]; wr_omega)
       have h12' : M.faceStep^[k1 + k2] x0' = x2' := by rw [hx0'_eq, hx2'_eq]; exact hk12_eq
       simpa only [M₁, y1, y2, h12'] using h
     have hy1_y0 : M₁.faceStep^[k2 + k3] y1 = y0 := by
-      have heq : k2 + k3 = M.faceLength x0' - k1 := by rw [hx0'_eq]; omega
+      have heq : k2 + k3 = M.faceLength x0' - k1 := by rw [hx0'_eq]; wr_omega
       rw [heq]; exact hright1.2
     have hlab1_y1 : M₁.lab y1 = some u1 := by simp [M₁, y1, Map.oldFlag, x1'.2]; exact hlab_x1
     have hlab1_y2 : M₁.lab y2 = some u2 := by simp [M₁, y2, Map.oldFlag, x2'.2]; exact hlab_x2
     have hlab1_y0 : M₁.lab y0 = some u0 := by simp [M₁, y0, Map.newFlag2]; exact hlab_x0
     have hy1y2 : M₁.SameFaceOrbit y1 y2 := ⟨k2, hy1_y2⟩
     have hne2 : y1 ≠ y2 := fun h => hu12 (Option.some.inj (hlab1_y1.symm.trans (h ▸ hlab1_y2)))
-    have hk2_lt1 : k2 < M₁.faceLength y1 := by rw [hfl1, hx0'_eq]; omega
+    have hk2_lt1 : k2 < M₁.faceLength y1 := by rw [hfl1, hx0'_eq]; wr_omega
     -- Step 2: `M₂ = M₁.addEdge y1 y2`
     let M₂ := M₁.addEdge y1 y2
     have hV2 : M₂.IsValid := BaseMap.addEdge_isValid hV1 hy1y2 hne2
@@ -1253,7 +1253,7 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
     let z0 : Fin M₂.F := M₁.toMap.oldFlag y0
     have hright2 := Map.addEdge_faceStep_right hC1 hy1y2 hne2 hk2_lt1 hy1_y2
     have hz2_z0 : M₂.faceStep^[k3] z2 = z0 := by
-      have h := hright2.1 k3 (by rw [hfl1, hx0'_eq]; omega)
+      have h := hright2.1 k3 (by rw [hfl1, hx0'_eq]; wr_omega)
       simpa only [M₂, z2, z0, hy1_y0] using h
     have hlab2_z2 : M₂.lab z2 = some u2 := by simp [M₂, z2, Map.oldFlag, y2.2]; exact hlab1_y2
     have hlab2_z0 : M₂.lab z0 = some u0 := by simp [M₂, z0, Map.oldFlag, y0.2]; exact hlab1_y0
@@ -1313,7 +1313,7 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
         obtain ⟨ib, hib⟩ := hports_cov b hb
         have hval : ∀ i : Fin ports.length, M.lab (M.faceStep^[js i] f) = some u0 ∨
             M.lab (M.faceStep^[js i] f) = some u1 ∨ M.lab (M.faceStep^[js i] f) = some u2 := fun i => by
-          have : i.1 = 0 ∨ i.1 = 1 ∨ i.1 = 2 := by omega
+          have : i.1 = 0 ∨ i.1 = 1 ∨ i.1 = 2 := by wr_omega
           rcases this with h0 | h1 | h2'
           · left; exact (show i = ⟨0, hi0⟩ from Fin.ext h0) ▸ hlab0
           · right; left; exact (show i = ⟨1, hi1⟩ from Fin.ext h1) ▸ hlab1
@@ -1336,11 +1336,11 @@ theorem fill_ordinaryCell_raw {M : BaseMap} (hM : M.IsValid) (hreal0 : ∀ z, M.
       have hz2 : ¬ M₂.SameFace z2 (M₁.toMap.oldFlag (M.toMap.oldFlag z)) := hsplit2.2
       have hcast : ∀ a : Fin M.F,
           M₂.toMap.oldFlag (M₁.toMap.oldFlag (M.toMap.oldFlag a)) =
-            ⟨a.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega⟩ := fun _ => Fin.ext rfl
+            ⟨a.1, by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega⟩ := fun _ => Fin.ext rfl
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · rw [← hcast z]
-        have hz1' : z.1 < M₁.F := by dsimp [M₁]; omega
-        have hz2' : z.1 < M₂.F := by dsimp [M₂, M₁]; omega
+        have hz1' : z.1 < M₁.F := by dsimp [M₁]; wr_omega
+        have hz2' : z.1 < M₂.F := by dsimp [M₂, M₁]; wr_omega
         simp only [M₂, M₁, Map.oldFlag, z.2, hz1', hz2', ↓reduceDIte]
       · rw [← hcast z, Map.addEdge_faceStep_untouched hC2 hz2z0 hz2,
           Map.addEdge_faceStep_untouched hC1 hy1y2 hz1,
@@ -1467,24 +1467,24 @@ lemma cell_encode_split (p : ℕ) (c : Cell) :
   unfold Cell.encode encList
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, List.length_append, List.length_cons,
     mul_one, ← Nat.add_assoc]
-  have h1 : p + c.ports.length + 1 = p + 1 + c.ports.length := by omega
-  have h2 : p + c.ports.length + 1 + 1 = p + 1 + c.ports.length + 1 := by omega
-  have h3 : p + c.ports.length + 1 + c.verts.length + 1 = p + 1 + c.ports.length + 1 + c.verts.length := by omega
+  have h1 : p + c.ports.length + 1 = p + 1 + c.ports.length := by wr_omega
+  have h2 : p + c.ports.length + 1 + 1 = p + 1 + c.ports.length + 1 := by wr_omega
+  have h3 : p + c.ports.length + 1 + c.verts.length + 1 = p + 1 + c.ports.length + 1 + c.verts.length := by wr_omega
   have h4 : p + c.ports.length + 1 + c.verts.length + 1 + 1 =
-      p + 1 + c.ports.length + 1 + c.verts.length + 1 := by omega
+      p + 1 + c.ports.length + 1 + c.verts.length + 1 := by wr_omega
   have h5 : p + c.ports.length + 1 + c.verts.length + 1 + c.edges.length + 1 =
-      p + 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length := by omega
+      p + 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length := by wr_omega
   rw [h5, h4, h3, h2, h1]
   ac_rfl
 
 lemma l61_cell_encode_length (c : Cell) :
     c.encode.length = 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length + 1 := by
-  simp [Cell.encode, encList]; omega
+  simp [Cell.encode, encList]; wr_omega
 
 private lemma padList_set_append {cap : ℕ} {xs : List ℕ} {v : ℕ} (h : xs.length < cap) :
     (padList cap xs).set xs.length v = padList cap (xs ++ [v]) := by
   apply List.ext_getElem
-  · simp [padList]; omega
+  · simp [padList]; wr_omega
   · intro i hi1 hi2
     simp only [padList, List.length_append, List.length_replicate, List.length_set] at hi1 hi2 ⊢
     by_cases hix : i = xs.length
@@ -1494,11 +1494,11 @@ private lemma padList_set_append {cap : ℕ} {xs : List ℕ} {v : ℕ} (h : xs.l
       simp
     · rw [List.getElem_set_ne (Ne.symm hix)]
       by_cases hlt : i < xs.length
-      · rw [List.getElem_append_left hlt, List.getElem_append_left (by simp; omega),
+      · rw [List.getElem_append_left hlt, List.getElem_append_left (by simp; wr_omega),
           List.getElem_append_left hlt]
-      · have hgt : xs.length < i := by omega
-        rw [List.getElem_append_right (by omega), List.getElem_replicate,
-          List.getElem_append_right (by simp; omega), List.getElem_replicate]
+      · have hgt : xs.length < i := by wr_omega
+        rw [List.getElem_append_right (by wr_omega), List.getElem_replicate,
+          List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
 
 private lemma padList_set_edge {cap : ℕ} {es : List (ℕ × ℕ)} {u v : ℕ}
     (h : es.length + 1 ≤ cap) :
@@ -1510,10 +1510,10 @@ private lemma padList_set_edge {cap : ℕ} {es : List (ℕ × ℕ)} {u v : ℕ}
   have hl : (edgeCells es).length = es.length + es.length := length_edgeCells es
   have hstep1 : (padList (cap + cap) (edgeCells es)).set (es.length + es.length) u =
       padList (cap + cap) (edgeCells es ++ [u]) := by
-    rw [← hl]; exact padList_set_append (by omega)
+    rw [← hl]; exact padList_set_append (by wr_omega)
   have hl2 : (edgeCells es ++ [u]).length = es.length + es.length + 1 := by simp [hl]
   rw [h1, hstep1, ← hl2]
-  exact padList_set_append (by omega)
+  exact padList_set_append (by wr_omega)
 
 /-- Input bundle for `ordCellDrawOne`. -/
 structure OrdCellDrawInput where
@@ -1610,9 +1610,9 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
   sep_step with hnextPtr; subst hnextPtr -- nextPtr := fPtr + 1
   sep_step -- if kP == 2
   · have h2 : s.c.ports.length = 2 := hcond
-    have hp0_el : s.c.ports[0]'(by omega) = s.c.ports.getD 0 0 := (getD_eq_getElem_of_lt _).symm
-    have hp1_el : s.c.ports[1]'(by omega) = s.c.ports.getD 1 0 := (getD_eq_getElem_of_lt _).symm
-    have hp2_def : s.c.ports.getD 2 0 = 0 := List.getD_eq_default _ _ (by omega)
+    have hp0_el : s.c.ports[0]'(by wr_omega) = s.c.ports.getD 0 0 := (getD_eq_getElem_of_lt _).symm
+    have hp1_el : s.c.ports[1]'(by wr_omega) = s.c.ports.getD 1 0 := (getD_eq_getElem_of_lt _).symm
+    have hp2_def : s.c.ports.getD 2 0 = 0 := List.getD_eq_default _ _ (by wr_omega)
     sep_step with hp0_eq; rw [hp0_el] at hp0_eq; subst hp0_eq -- p0 := mem[cPtr + 1]
     sep_step with hp1_eq; rw [hp1_el] at hp1_eq; subst hp1_eq -- p1 := mem[cPtr + 2]
     sep_step with hf_eq; subst hf_eq -- f := mem[fPtr]
@@ -1628,11 +1628,11 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
       fill_ordinaryCell_raw hM hreal0 hnd (Or.inl h2) hfc
     obtain ⟨hF1_eq, hV1, hreal1, hchi1, hor1, hnode1, hlab1_0, hlab1_1, hadj1, hunt1⟩ := hcase2 h2
     have hout_l : outL.length = 3 := hfc.1
-    have hx0_el : outL[0]'(by omega) = outL.getD 0 0 := (getD_eq_getElem_of_lt _).symm
-    have hx1_el : outL[1]'(by omega) = outL.getD 1 0 := (getD_eq_getElem_of_lt _).symm
-    have hlu0_el : s.al[outL.getD 0 0]'(by omega) = u0 + 1 := by
+    have hx0_el : outL[0]'(by wr_omega) = outL.getD 0 0 := (getD_eq_getElem_of_lt _).symm
+    have hx1_el : outL[1]'(by wr_omega) = outL.getD 1 0 := (getD_eq_getElem_of_lt _).symm
+    have hlu0_el : s.al[outL.getD 0 0]'(by wr_omega) = u0 + 1 := by
       rw [← getD_eq_getElem_of_lt, (hget ⟨outL.getD 0 0, hx0⟩).2.2.2.1, hlu0]; rfl
-    have hlu1_el : s.al[outL.getD 1 0]'(by omega) = u1 + 1 := by
+    have hlu1_el : s.al[outL.getD 1 0]'(by wr_omega) = u1 + 1 := by
       rw [← getD_eq_getElem_of_lt, (hget ⟨outL.getD 1 0, hx1⟩).2.2.2.1, hlu1]; rfl
     sep_step; rw [hx0_el] -- x0 := mem[outC]
     sep_step; rw [hx1_el] -- x1 := mem[outC + 1]
@@ -1643,18 +1643,22 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
     sep_step from ⟨s.M, s.cap, s.a0, s.a1, s.a2, s.al, s.ar, ⟨outL.getD 0 0, hx0⟩, ⟨outL.getD 1 0, hx1⟩⟩
       with hbuf1 hF1_ret -- addEdgeP
     subst hF1_ret
-    set M₁ := s.M.addEdge ⟨outL.getD 0 0, hx0⟩ ⟨outL.getD 1 0, hx1⟩
+    wr_set M₁ := s.M.addEdge ⟨outL.getD 0 0, hx0⟩ ⟨outL.getD 1 0, hx1⟩
     have hpadE_len : (padList (s.eCap + s.eCap) (edgeCells s.candE)).length = s.eCap + s.eCap := by
-      simp [padList, length_edgeCells]; omega
+      simp [padList, length_edgeCells]; wr_omega
     have hpadF_len : (padList s.eCap s.candF).length = s.eCap := by
-      simp [padList]; omega
+      simp [padList]; wr_omega
     sep_step -- mem[candE + mc + mc] := u0
+    -- length preserved after first write
+    have hpadE_len1 : ((padList (s.eCap + s.eCap) (edgeCells s.candE)).set
+        (s.candE.length + s.candE.length) u0).length = s.eCap + s.eCap := by
+      rw [List.length_set, hpadE_len]
     sep_step -- mem[candE + mc + mc + 1] := u1
     sep_step -- mem[candF + mc] := F - 4
     sep_step -- mem[stPtr] := F
     sep_step -- mem[stPtr + 1] := mc + 1
-    rw [padList_set_edge (by omega : s.candE.length + 1 ≤ s.eCap),
-      hce_cf, padList_set_append (by omega : s.candF.length < s.eCap)]
+    rw [padList_set_edge (by wr_omega : s.candE.length + 1 ≤ s.eCap),
+      hce_cf, padList_set_append (by wr_omega : s.candF.length < s.eCap)]
     sep_apply (cell_encode_split cPtr s.c).symm
     have hcost : ordCellDrawCost s.M s.c = 140 * s.M.faceLength ⟨s.c.face, hcf⟩ + 1100 := by
       simp [ordCellDrawCost, h2, hcf]
@@ -1669,39 +1673,39 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
             (([(u0, u1)] : List (ℕ × ℕ)).getD k (0, 0)).1 ≠ (([(u0, u1)] : List (ℕ × ℕ)).getD k (0, 0)).2 ∧
             M₁.lab ⟨([s.M.F] : List ℕ).getD k 0, hf⟩ = some (([(u0, u1)] : List (ℕ × ℕ)).getD k (0, 0)).1 ∧
             M₁.lab (M₁.t0 ⟨([s.M.F] : List ℕ).getD k 0, hf⟩) = some (([(u0, u1)] : List (ℕ × ℕ)).getD k (0, 0)).2) ∧
-        (∀ z : Fin s.M.F, M₁.lab ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₁]; omega)⟩ = s.M.lab z ∧
-          M₁.t0 ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₁]; omega)⟩ =
-            ⟨(s.M.t0 z).1, Nat.lt_of_lt_of_le (s.M.t0 z).2 (by dsimp [M₁]; omega)⟩) ∧
+        (∀ z : Fin s.M.F, M₁.lab ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₁]; wr_omega)⟩ = s.M.lab z ∧
+          M₁.t0 ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₁]; wr_omega)⟩ =
+            ⟨(s.M.t0 z).1, Nat.lt_of_lt_of_le (s.M.t0 z).2 (by dsimp [M₁]; wr_omega)⟩) ∧
         (∀ a b, a ≠ b →
           ((∃ e ∈ ([(u0, u1)] : List (ℕ × ℕ)), Joins e a b) ↔ s.c.IsOrdinary ∧ a ∈ s.c.ports ∧ b ∈ s.c.ports)) ∧
         ∀ u : Fin s.M.F, (s.c.IsOrdinary → ∀ hc : s.c.face < s.M.F, ¬ s.M.SameFace ⟨s.c.face, hc⟩ u) →
-          M₁.lab ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; omega)⟩ = s.M.lab u ∧
-          M₁.faceStep ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; omega)⟩ =
-            ⟨(s.M.faceStep u).1, Nat.lt_of_lt_of_le (s.M.faceStep u).2 (by dsimp [M₁]; omega)⟩ ∧
-          M₁.faceLength ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; omega)⟩ = s.M.faceLength u ∧
-          (∀ ω, s.M.AppearsAround u ω → M₁.AppearsAround ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; omega)⟩ ω) ∧
+          M₁.lab ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; wr_omega)⟩ = s.M.lab u ∧
+          M₁.faceStep ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; wr_omega)⟩ =
+            ⟨(s.M.faceStep u).1, Nat.lt_of_lt_of_le (s.M.faceStep u).2 (by dsimp [M₁]; wr_omega)⟩ ∧
+          M₁.faceLength ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; wr_omega)⟩ = s.M.faceLength u ∧
+          (∀ ω, s.M.AppearsAround u ω → M₁.AppearsAround ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; wr_omega)⟩ ω) ∧
           ∀ v : Fin s.M.F,
-            M₁.SameFace ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; omega)⟩
-              ⟨v.1, Nat.lt_of_lt_of_le v.2 (by dsimp [M₁]; omega)⟩ ↔ s.M.SameFace u v := by
-      refine ⟨by dsimp [M₁]; omega, by dsimp [M₁]; omega, hV1, hreal1, hchi1, hor1, hnode1, rfl, by simp,
+            M₁.SameFace ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₁]; wr_omega)⟩
+              ⟨v.1, Nat.lt_of_lt_of_le v.2 (by dsimp [M₁]; wr_omega)⟩ ↔ s.M.SameFace u v := by
+      refine ⟨by dsimp [M₁]; wr_omega, by dsimp [M₁]; wr_omega, hV1, hreal1, hchi1, hor1, hnode1, rfl, by simp,
         fun k hk => ?_, fun z => ?_, fun a b hab => ?_, fun u hu => ?_⟩
-      · have hk0 : k = 0 := by simp at hk; omega
+      · have hk0 : k = 0 := by simp at hk; wr_omega
         subst hk0
         exact ⟨by simp [M₁], hu01, hlab1_0, hlab1_1⟩
       · exact ⟨by simp [M₁], by
           change M₁.toMap.t0 (s.M.toMap.oldFlag z) = s.M.toMap.oldFlag (s.M.t0 z)
           exact s.M.toMap.extT0_old z⟩
-      · have hord : s.c.IsOrdinary := by unfold Cell.IsOrdinary; omega
+      · have hord : s.c.IsOrdinary := by unfold Cell.IsOrdinary; wr_omega
         simpa [hord] using hadj1 a b hab
-      · exact hunt1 u (hu (by unfold Cell.IsOrdinary; omega) hcf)
+      · exact hunt1 u (hu (by unfold Cell.IsOrdinary; wr_omega) hcf)
     have hce1 : s.candF.length + 1 = (s.candE ++ [(u0, u1)]).length := by simp [hce_cf]
     rw [hce1, ← hF1_eq]
     sep_run
   · sep_step -- if kP == 3
     · have h3 : s.c.ports.length = 3 := hcond_1
-      have hp0_el : s.c.ports[0]'(by omega) = s.c.ports.getD 0 0 := (getD_eq_getElem_of_lt _).symm
-      have hp1_el : s.c.ports[1]'(by omega) = s.c.ports.getD 1 0 := (getD_eq_getElem_of_lt _).symm
-      have hp2_el : s.c.ports[2]'(by omega) = s.c.ports.getD 2 0 := (getD_eq_getElem_of_lt _).symm
+      have hp0_el : s.c.ports[0]'(by wr_omega) = s.c.ports.getD 0 0 := (getD_eq_getElem_of_lt _).symm
+      have hp1_el : s.c.ports[1]'(by wr_omega) = s.c.ports.getD 1 0 := (getD_eq_getElem_of_lt _).symm
+      have hp2_el : s.c.ports[2]'(by wr_omega) = s.c.ports.getD 2 0 := (getD_eq_getElem_of_lt _).symm
       sep_step with hp0_eq; rw [hp0_el] at hp0_eq; subst hp0_eq -- p0 := mem[cPtr + 1]
       sep_step with hp1_eq; rw [hp1_el] at hp1_eq; subst hp1_eq -- p1 := mem[cPtr + 2]
       sep_step with hp2_eq; rw [hp2_el] at hp2_eq; subst hp2_eq -- p2 := mem[cPtr + 3]
@@ -1718,20 +1722,20 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
         fill_ordinaryCell_raw hM hreal0 hnd (Or.inr h3) hfc
       obtain ⟨hx2, u2, hlu2, hu12, hu20, hy1y2, hne2, hz2z0, hne3, hF3_eq, hV3, hreal3, hchi3, hor3,
         hnode3, hl3_0, hl3_1, hl3_2, hl3_3, hl3_4, hl3_5, hadj3, hunt3⟩ := hcase3 h3
-      set M₁ := s.M.addEdge ⟨outL.getD 0 0, hx0⟩ ⟨outL.getD 1 0, hx1⟩
-      set M₂ := M₁.addEdge (s.M.toMap.oldFlag ⟨outL.getD 1 0, hx1⟩) (s.M.toMap.oldFlag ⟨outL.getD 2 0, hx2⟩)
-      set M₃ := M₂.addEdge (M₁.toMap.oldFlag (s.M.toMap.oldFlag ⟨outL.getD 2 0, hx2⟩)) (M₁.toMap.oldFlag s.M.toMap.newFlag2)
+      wr_set M₁ := s.M.addEdge ⟨outL.getD 0 0, hx0⟩ ⟨outL.getD 1 0, hx1⟩
+      wr_set M₂ := M₁.addEdge (s.M.toMap.oldFlag ⟨outL.getD 1 0, hx1⟩) (s.M.toMap.oldFlag ⟨outL.getD 2 0, hx2⟩)
+      wr_set M₃ := M₂.addEdge (M₁.toMap.oldFlag (s.M.toMap.oldFlag ⟨outL.getD 2 0, hx2⟩)) (M₁.toMap.oldFlag s.M.toMap.newFlag2)
       have hV1 : M₁.IsValid := BaseMap.addEdge_isValid hM hxy1 hne1
       have hV2 : M₂.IsValid := BaseMap.addEdge_isValid hV1 hy1y2 hne2
       have hout_l : outL.length = 3 := hfc.1
-      have hx0_el : outL[0]'(by omega) = outL.getD 0 0 := (getD_eq_getElem_of_lt _).symm
-      have hx1_el : outL[1]'(by omega) = outL.getD 1 0 := (getD_eq_getElem_of_lt _).symm
-      have hx2_el : outL[2]'(by omega) = outL.getD 2 0 := (getD_eq_getElem_of_lt _).symm
-      have hlu0_el : s.al[outL.getD 0 0]'(by omega) = u0 + 1 := by
+      have hx0_el : outL[0]'(by wr_omega) = outL.getD 0 0 := (getD_eq_getElem_of_lt _).symm
+      have hx1_el : outL[1]'(by wr_omega) = outL.getD 1 0 := (getD_eq_getElem_of_lt _).symm
+      have hx2_el : outL[2]'(by wr_omega) = outL.getD 2 0 := (getD_eq_getElem_of_lt _).symm
+      have hlu0_el : s.al[outL.getD 0 0]'(by wr_omega) = u0 + 1 := by
         rw [← getD_eq_getElem_of_lt, (hget ⟨outL.getD 0 0, hx0⟩).2.2.2.1, hlu0]; rfl
-      have hlu1_el : s.al[outL.getD 1 0]'(by omega) = u1 + 1 := by
+      have hlu1_el : s.al[outL.getD 1 0]'(by wr_omega) = u1 + 1 := by
         rw [← getD_eq_getElem_of_lt, (hget ⟨outL.getD 1 0, hx1⟩).2.2.2.1, hlu1]; rfl
-      have hlu2_el : s.al[outL.getD 2 0]'(by omega) = u2 + 1 := by
+      have hlu2_el : s.al[outL.getD 2 0]'(by wr_omega) = u2 + 1 := by
         rw [← getD_eq_getElem_of_lt, (hget ⟨outL.getD 2 0, hx2⟩).2.2.2.1, hlu2]; rfl
       sep_step; rw [hx0_el] -- x0 := mem[outC]
       sep_step; rw [hx1_el] -- x1 := mem[outC + 1]
@@ -1753,36 +1757,75 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
         with _ _ hbuf3 hF3_ret -- addEdgeP 3
       subst hF3_ret
       have hpadE_len : (padList (s.eCap + s.eCap) (edgeCells s.candE)).length = s.eCap + s.eCap := by
-        simp [padList, length_edgeCells]; omega
+        simp [padList, length_edgeCells]; wr_omega
       have hpadF_len : (padList s.eCap s.candF).length = s.eCap := by
-        simp [padList]; omega
-      sep_step; sep_step; sep_step; sep_step with hmc1; subst hmc1 -- edge 0 + mc := mc + 1
-      sep_step; sep_step; sep_step; sep_step with hmc2; subst hmc2 -- edge 1 + mc := mc + 1
-      sep_step; sep_step; sep_step; sep_step with hmc3; subst hmc3 -- edge 2 + mc := mc + 1
-      sep_step; sep_step -- mem[stPtr] := F3; mem[stPtr + 1] := mc
-      rw [padList_set_edge (by omega : s.candE.length + 1 ≤ s.eCap)]
+        simp [padList]; wr_omega
+      -- edge 0 + mc := mc + 1
+      sep_step
+      have hpadE_len0a : ((padList (s.eCap + s.eCap) (edgeCells s.candE)).set
+          (s.candE.length + s.candE.length) u0).length = s.eCap + s.eCap := by
+        rw [List.length_set, hpadE_len]
+      sep_step
+      sep_apply (show Assn.list cePtr (((padList (s.eCap + s.eCap) (edgeCells s.candE)).set
+          (s.candE.length + s.candE.length) u0).set (s.candE.length + s.candE.length + 1) u1) =
+        Assn.list cePtr (padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)]))) by
+        rw [padList_set_edge (by wr_omega : s.candE.length + 1 ≤ s.eCap)])
+      have hpadE_len1 : (padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)]))).length =
+          s.eCap + s.eCap := by simp [padList, length_edgeCells]; wr_omega
+      sep_step
+      sep_apply (show Assn.list cfPtr ((padList s.eCap s.candF).set s.candE.length s.M.F) =
+        Assn.list cfPtr (padList s.eCap (s.candF ++ [s.M.F])) by
+        rw [hce_cf, padList_set_append (by wr_omega : s.candF.length < s.eCap)])
+      have hpadF_len1 : (padList s.eCap (s.candF ++ [s.M.F])).length = s.eCap := by
+        simp [padList]; wr_omega
+      sep_step with hmc1; subst hmc1
+      -- edge 1 + mc := mc + 1
+      sep_step
+      have hpadE_len1a : ((padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)]))).set
+          (s.candE.length + s.candE.length + 2) u1).length = s.eCap + s.eCap := by
+        rw [List.length_set, hpadE_len1]
+      sep_step
       have hlen1 : (s.candE ++ [(u0, u1)]).length = s.candE.length + 1 := by simp
-      rw [show s.candE.length + s.candE.length + 2 =
-          (s.candE ++ [(u0, u1)]).length + (s.candE ++ [(u0, u1)]).length by omega,
-        show s.candE.length + s.candE.length + 3 =
-          (s.candE ++ [(u0, u1)]).length + (s.candE ++ [(u0, u1)]).length + 1 by omega,
-        padList_set_edge (by omega : (s.candE ++ [(u0, u1)]).length + 1 ≤ s.eCap)]
+      sep_apply (show Assn.list cePtr (((padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)]))).set
+          (s.candE.length + s.candE.length + 2) u1).set (s.candE.length + s.candE.length + 3) u2) =
+        Assn.list cePtr (padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)] ++ [(u1, u2)]))) by
+        rw [show s.candE.length + s.candE.length + 2 =
+            (s.candE ++ [(u0, u1)]).length + (s.candE ++ [(u0, u1)]).length by wr_omega,
+          show s.candE.length + s.candE.length + 3 =
+            (s.candE ++ [(u0, u1)]).length + (s.candE ++ [(u0, u1)]).length + 1 by wr_omega,
+          padList_set_edge (by wr_omega : (s.candE ++ [(u0, u1)]).length + 1 ≤ s.eCap)])
+      have hpadE_len2 : (padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)] ++ [(u1, u2)]))).length =
+          s.eCap + s.eCap := by simp [padList, length_edgeCells]; wr_omega
+      sep_step
+      have hf1 : (s.candF ++ [s.M.F]).length = s.candF.length + 1 := by simp
+      sep_apply (show Assn.list cfPtr ((padList s.eCap (s.candF ++ [s.M.F])).set
+          (s.candE.length + 1) (s.M.F + 4)) =
+        Assn.list cfPtr (padList s.eCap (s.candF ++ [s.M.F] ++ [s.M.F + 4])) by
+        rw [show s.candE.length + 1 = (s.candF ++ [s.M.F]).length by wr_omega,
+          padList_set_append (by wr_omega : (s.candF ++ [s.M.F]).length < s.eCap)])
+      have hpadF_len2 : (padList s.eCap (s.candF ++ [s.M.F] ++ [s.M.F + 4])).length = s.eCap := by
+        simp [padList]; wr_omega
+      sep_step with hmc2; subst hmc2
+      -- edge 2 + mc := mc + 1
+      sep_step
+      have hpadE_len2a : ((padList (s.eCap + s.eCap) (edgeCells (s.candE ++ [(u0, u1)] ++ [(u1, u2)]))).set
+          (s.candE.length + s.candE.length + 4) u2).length = s.eCap + s.eCap := by
+        rw [List.length_set, hpadE_len2]
+      sep_step; sep_step; sep_step with hmc3; subst hmc3
+      sep_step; sep_step -- mem[stPtr] := F3; mem[stPtr + 1] := mc
       have hlen2 : (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length = s.candE.length + 1 + 1 := by simp
       rw [show s.candE.length + s.candE.length + 4 =
-          (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length by omega,
+          (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length by wr_omega,
         show s.candE.length + s.candE.length + 5 =
-          (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + 1 by omega,
-        padList_set_edge (by omega : (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + 1 ≤ s.eCap)]
+          (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + 1 by wr_omega,
+        padList_set_edge (by wr_omega : (s.candE ++ [(u0, u1)] ++ [(u1, u2)]).length + 1 ≤ s.eCap)]
       rw [show s.candE ++ [(u0, u1)] ++ [(u1, u2)] ++ [(u2, u0)] = s.candE ++ [(u0, u1), (u1, u2), (u2, u0)] by simp]
       have hM1F4 : M₁.F + 4 = s.M.F + 4 + 4 := rfl
-      rw [hM1F4, hce_cf, padList_set_append (by omega : s.candF.length < s.eCap)]
-      have hf1 : (s.candF ++ [s.M.F]).length = s.candF.length + 1 := by simp
-      rw [← hf1, padList_set_append (by omega : (s.candF ++ [s.M.F]).length < s.eCap)]
-      have hf2 : (s.candF ++ [s.M.F]).length + 1 = (s.candF ++ [s.M.F] ++ [s.M.F + 4]).length := by simp
-      rw [hf2,
-        padList_set_append (by omega : (s.candF ++ [s.M.F] ++ [s.M.F + 4]).length < s.eCap)]
+      have hf2 : s.candE.length + 1 + 1 = (s.candF ++ [s.M.F] ++ [s.M.F + 4]).length := by simp [hce_cf]
+      rw [hM1F4, hf2,
+        padList_set_append (by wr_omega : (s.candF ++ [s.M.F] ++ [s.M.F + 4]).length < s.eCap)]
       rw [show s.candF ++ [s.M.F] ++ [s.M.F + 4] ++ [s.M.F + 4 + 4] =
-          s.candF ++ [s.M.F, s.M.F + 4, s.M.F + 8] by simp [show s.M.F + 4 + 4 = s.M.F + 8 by omega]]
+          s.candF ++ [s.M.F, s.M.F + 4, s.M.F + 8] by simp [show s.M.F + 4 + 4 = s.M.F + 8 by wr_omega]]
       sep_apply (cell_encode_split cPtr s.c).symm
       have hcost : ordCellDrawCost s.M s.c = 140 * s.M.faceLength ⟨s.c.face, hcf⟩ + 1100 := by
         simp [ordCellDrawCost, h3, hcf]
@@ -1800,30 +1843,30 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
                 some (([(u0, u1), (u1, u2), (u2, u0)] : List (ℕ × ℕ)).getD k (0, 0)).1 ∧
               M₃.lab (M₃.t0 ⟨([s.M.F, s.M.F + 4, s.M.F + 8] : List ℕ).getD k 0, hf⟩) =
                 some (([(u0, u1), (u1, u2), (u2, u0)] : List (ℕ × ℕ)).getD k (0, 0)).2) ∧
-          (∀ z : Fin s.M.F, M₃.lab ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ = s.M.lab z ∧
-            M₃.t0 ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ =
-              ⟨(s.M.t0 z).1, Nat.lt_of_lt_of_le (s.M.t0 z).2 (by dsimp [M₃, M₂, M₁]; omega)⟩) ∧
+          (∀ z : Fin s.M.F, M₃.lab ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ = s.M.lab z ∧
+            M₃.t0 ⟨z.1, Nat.lt_of_lt_of_le z.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ =
+              ⟨(s.M.t0 z).1, Nat.lt_of_lt_of_le (s.M.t0 z).2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩) ∧
           (∀ a b, a ≠ b →
             ((∃ e ∈ ([(u0, u1), (u1, u2), (u2, u0)] : List (ℕ × ℕ)), Joins e a b) ↔
               s.c.IsOrdinary ∧ a ∈ s.c.ports ∧ b ∈ s.c.ports)) ∧
           ∀ u : Fin s.M.F, (s.c.IsOrdinary → ∀ hc : s.c.face < s.M.F, ¬ s.M.SameFace ⟨s.c.face, hc⟩ u) →
-            M₃.lab ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ = s.M.lab u ∧
-            M₃.faceStep ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ =
-              ⟨(s.M.faceStep u).1, Nat.lt_of_lt_of_le (s.M.faceStep u).2 (by dsimp [M₃, M₂, M₁]; omega)⟩ ∧
-            M₃.faceLength ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ = s.M.faceLength u ∧
-            (∀ ω, s.M.AppearsAround u ω → M₃.AppearsAround ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ ω) ∧
+            M₃.lab ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ = s.M.lab u ∧
+            M₃.faceStep ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ =
+              ⟨(s.M.faceStep u).1, Nat.lt_of_lt_of_le (s.M.faceStep u).2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ ∧
+            M₃.faceLength ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ = s.M.faceLength u ∧
+            (∀ ω, s.M.AppearsAround u ω → M₃.AppearsAround ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ ω) ∧
             ∀ v : Fin s.M.F,
-              M₃.SameFace ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; omega)⟩
-                ⟨v.1, Nat.lt_of_lt_of_le v.2 (by dsimp [M₃, M₂, M₁]; omega)⟩ ↔ s.M.SameFace u v := by
-        refine ⟨by dsimp [M₃, M₂, M₁]; omega, by dsimp [M₃, M₂, M₁]; omega, hV3, hreal3, hchi3, hor3, hnode3,
+              M₃.SameFace ⟨u.1, Nat.lt_of_lt_of_le u.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩
+                ⟨v.1, Nat.lt_of_lt_of_le v.2 (by dsimp [M₃, M₂, M₁]; wr_omega)⟩ ↔ s.M.SameFace u v := by
+        refine ⟨by dsimp [M₃, M₂, M₁]; wr_omega, by dsimp [M₃, M₂, M₁]; wr_omega, hV3, hreal3, hchi3, hor3, hnode3,
           rfl, by simp, fun k hk => ?_, fun z => ?_, fun a b hab => ?_, fun u hu => ?_⟩
-        · have hk3 : k = 0 ∨ k = 1 ∨ k = 2 := by simp at hk; omega
+        · have hk3 : k = 0 ∨ k = 1 ∨ k = 2 := by simp at hk; wr_omega
           rcases hk3 with rfl | rfl | rfl
-          · exact ⟨by simp [M₃, M₂, M₁]; omega, hu01, hl3_0, hl3_1⟩
+          · exact ⟨by simp [M₃, M₂, M₁]; wr_omega, hu01, hl3_0, hl3_1⟩
           · exact ⟨by simp [M₃, M₂, M₁], hu12, hl3_2, hl3_3⟩
           · exact ⟨by simp [M₃, M₂, M₁], hu20, hl3_4, hl3_5⟩
-        · have hz1 : z.1 < M₁.F := by dsimp [M₁]; omega
-          have hz2 : z.1 < M₂.F := by dsimp [M₂, M₁]; omega
+        · have hz1 : z.1 < M₁.F := by dsimp [M₁]; wr_omega
+          have hz2 : z.1 < M₂.F := by dsimp [M₂, M₁]; wr_omega
           refine ⟨by simp [M₃, M₂, M₁, z.2, hz1, hz2], ?_⟩
           have ht1 : M₁.toMap.t0 (s.M.toMap.oldFlag z) = s.M.toMap.oldFlag (s.M.t0 z) := s.M.toMap.extT0_old z
           have ht2 : M₂.toMap.t0 (M₁.toMap.oldFlag (s.M.toMap.oldFlag z)) =
@@ -1833,15 +1876,15 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
               M₂.toMap.oldFlag (M₁.toMap.oldFlag (s.M.toMap.oldFlag (s.M.t0 z))) :=
             (M₂.toMap.extT0_old (M₁.toMap.oldFlag (s.M.toMap.oldFlag z))).trans (congrArg M₂.toMap.oldFlag ht2)
           exact ht3
-        · have hord : s.c.IsOrdinary := by unfold Cell.IsOrdinary; omega
+        · have hord : s.c.IsOrdinary := by unfold Cell.IsOrdinary; wr_omega
           simpa [hord] using hadj3 a b hab
-        · exact hunt3 u (hu (by unfold Cell.IsOrdinary; omega) hcf)
+        · exact hunt3 u (hu (by unfold Cell.IsOrdinary; wr_omega) hcf)
       have hce3 : (s.candF ++ [s.M.F] ++ [s.M.F + 4]).length + 1 =
           (s.candE ++ [(u0, u1), (u1, u2), (u2, u0)]).length := by simp [hce_cf]
       have hF3_eq' : M₂.F + 4 = M₃.F := by simp [M₃, M₂, M₁]
       rw [hce3, hF3_eq']
       sep_run
-      simp [M₁]; omega
+      simp [M₁]; wr_omega
     · sep_apply (cell_encode_split cPtr s.c).symm
       have hpost_pure : ∃ hF : s.M.F ≤ s.M.F,
           s.M.F ≤ s.M.F + 12 ∧ s.M.IsValid ∧ (∀ z, s.M.real z = false) ∧
@@ -1859,17 +1902,17 @@ theorem ordCellDrawOne_meets {w : ℕ} {p : Program} {f findP addEdgeP : ℕ}
             s.M.lab u = s.M.lab u ∧ s.M.faceStep u = s.M.faceStep u ∧ s.M.faceLength u = s.M.faceLength u ∧
             (∀ ω, s.M.AppearsAround u ω → s.M.AppearsAround u ω) ∧
             ∀ v : Fin s.M.F, s.M.SameFace u v ↔ s.M.SameFace u v := by
-        refine ⟨le_rfl, by omega, hM, hreal0, rfl, Iff.rfl, fun _ => Iff.rfl, rfl, by decide,
+        refine ⟨le_rfl, by wr_omega, hM, hreal0, rfl, Iff.rfl, fun _ => Iff.rfl, rfl, by decide,
           fun _ hk => by simp at hk, fun _ => ⟨rfl, rfl⟩, fun a b hab => ?_,
           fun _ _ => ⟨rfl, rfl, rfl, fun _ h => h, fun _ => Iff.rfl⟩⟩
         simp only [List.not_mem_nil, false_and, exists_false, false_iff, not_and]
         intro hord ha hb
         unfold Cell.IsOrdinary at hord
-        have hle1 : s.c.ports.length ≤ 1 := by omega
+        have hle1 : s.c.ports.length ≤ 1 := by wr_omega
         rcases List.mem_iff_getElem.mp ha with ⟨ia, hia, rfl⟩
         rcases List.mem_iff_getElem.mp hb with ⟨ib, hib, rfl⟩
-        have hia0 : ia = 0 := by omega
-        have hib0 : ib = 0 := by omega
+        have hia0 : ia = 0 := by wr_omega
+        have hib0 : ib = 0 := by wr_omega
         subst hia0; subst hib0; exact hab rfl
       have hcost : ordCellDrawCost s.M s.c = 120 := by
         simp [ordCellDrawCost, hcond, hcond_1]
@@ -1937,8 +1980,8 @@ private lemma baseMapBuf_markReal {M : BaseMap} {cap : ℕ} {a0 a1 a2 al ar : Li
   have hz := hget z
   refine ⟨hz.1, hz.2.1, hz.2.2.1, hz.2.2.2.1, ?_⟩
   simp only [list_getD_set_eq, List.length_set, hr,
-    show x.1 < cap by omega, show (M.t0 x).1 < cap by omega,
-    show (M.t2 x).1 < cap by omega, show (M.t0 (M.t2 x)).1 < cap by omega]
+    show x.1 < cap by wr_omega, show (M.t0 x).1 < cap by wr_omega,
+    show (M.t2 x).1 < cap by wr_omega, show (M.t0 (M.t2 x)).1 < cap by wr_omega]
   have h1' : (z == x) = decide (z.1 = x.1) := by
     by_cases h : z = x
     · rw [h]; simp
@@ -1974,7 +2017,7 @@ theorem mapMarkRealList_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some mapMarkRealList) :
     Meets w p f ((mapMarkRealListSpec w).withCost fun s _ => 90 * s.origE.length + 30) := by
   sep_enter s with hM hbuf hlt hoeFit hcapFit hw1
-  set fs := s.origE.map fun k => s.candF.getD k 0
+  wr_set fs := s.origE.map fun k => s.candF.getD k 0
   have hfs_len : fs.length = s.origE.length := List.length_map ..
   sep_step -- j := 0
   sep_while (fun (st : ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -1991,23 +2034,23 @@ theorem mapMarkRealList_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hlt_j := hlt j hcond
     have hMcur_F : (markRealListFn s.M (fs.take j)).F = s.M.F := markRealListFn_F s.M _
     have hk_el : s.origE[j]'hcond = s.origE.getD j 0 := (getD_eq_getElem_of_lt _).symm
-    set k := s.origE.getD j 0
+    wr_set k := s.origE.getD j 0
     have hf_el : s.candF[k]'hlt_j.1 = s.candF.getD k 0 := (getD_eq_getElem_of_lt _).symm
-    set fl := s.candF.getD k 0
+    wr_set fl := s.candF.getD k 0
     have hfl_lt : fl < (markRealListFn s.M (fs.take j)).F := hMcur_F ▸ hlt_j.2
     let x : Fin (markRealListFn s.M (fs.take j)).F := ⟨fl, hfl_lt⟩
     rcases hinv_1 with ⟨hFcap, ha0, ha1, ha2, hal, har, hget⟩
-    have hf0_el : s.a0[fl]'(by omega) = ((markRealListFn s.M (fs.take j)).t0 x).1 := by
+    have hf0_el : s.a0[fl]'(by wr_omega) = ((markRealListFn s.M (fs.take j)).t0 x).1 := by
       rw [← getD_eq_getElem_of_lt]; exact (hget x).1
-    have hf2_el : s.a2[fl]'(by omega) = ((markRealListFn s.M (fs.take j)).t2 x).1 := by
+    have hf2_el : s.a2[fl]'(by wr_omega) = ((markRealListFn s.M (fs.take j)).t2 x).1 := by
       rw [← getD_eq_getElem_of_lt]; exact (hget x).2.2.1
-    have hf2_lt : ((markRealListFn s.M (fs.take j)).t2 x).1 < s.cap := by omega
-    have hf02_el : s.a0[((markRealListFn s.M (fs.take j)).t2 x).1]'(by omega) =
+    have hf2_lt : ((markRealListFn s.M (fs.take j)).t2 x).1 < s.cap := by wr_omega
+    have hf02_el : s.a0[((markRealListFn s.M (fs.take j)).t2 x).1]'(by wr_omega) =
         ((markRealListFn s.M (fs.take j)).t0 ((markRealListFn s.M (fs.take j)).t2 x)).1 := by
       rw [← getD_eq_getElem_of_lt]; exact (hget ((markRealListFn s.M (fs.take j)).t2 x)).1
     have hstep_buf := baseMapBuf_markReal ⟨hFcap, ha0, ha1, ha2, hal, har, hget⟩ x
     have htake : fs.take (j + 1) = fs.take j ++ [fl] := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega : j < fs.length), Option.toList_some]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega : j < fs.length), Option.toList_some]
       congr 1; simp only [fs, List.getElem_map, fl, k]; rw [hk_el]
     have hfn_eq : markRealListFn s.M (fs.take (j + 1)) = (markRealListFn s.M (fs.take j)).markReal x := by
       rw [htake, markRealListFn_append]
@@ -2020,7 +2063,7 @@ theorem mapMarkRealList_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; sep_step; sep_step; sep_step; sep_step
     rw [hfn_eq]
     exact hstep_buf
-  · have hj_eq : j = s.origE.length := by omega
+  · have hj_eq : j = s.origE.length := by wr_omega
     rw [hj_eq, ← hfs_len, List.take_length] at hinv_1
     sep_run
 
@@ -2126,23 +2169,23 @@ private lemma block_split_pack (p F : ℕ) :
         Assn.list (p + 1 + F + F + F + F) b4 := by
   refine Assn.block_le_iff.mpr fun l hl => ?_
   cases l with
-  | nil => simp at hl; omega
+  | nil => simp at hl; wr_omega
   | cons v0 rest =>
-    have hrest : rest.length = 5 * F := by simp at hl; omega
+    have hrest : rest.length = 5 * F := by simp at hl; wr_omega
     let b0 := rest.take F
     let b1 := (rest.drop F).take F
     let b2 := (rest.drop (2 * F)).take F
     let b3 := (rest.drop (3 * F)).take F
     let b4 := (rest.drop (4 * F)).take F
-    have hb0 : b0.length = F := by simp [b0, hrest]; omega
-    have hb1 : b1.length = F := by simp [b1, hrest]; omega
-    have hb2 : b2.length = F := by simp [b2, hrest]; omega
-    have hb3 : b3.length = F := by simp [b3, hrest]; omega
-    have hb4 : b4.length = F := by simp [b4, hrest]; omega
+    have hb0 : b0.length = F := by simp [b0, hrest]; wr_omega
+    have hb1 : b1.length = F := by simp [b1, hrest]; wr_omega
+    have hb2 : b2.length = F := by simp [b2, hrest]; wr_omega
+    have hb3 : b3.length = F := by simp [b3, hrest]; wr_omega
+    have hb4 : b4.length = F := by simp [b4, hrest]; wr_omega
     have hcat : rest = b0 ++ (b1 ++ (b2 ++ (b3 ++ b4))) := by
       have hstep : ∀ k, rest.drop (k * F) = (rest.drop (k * F)).take F ++ rest.drop ((k + 1) * F) := fun k => by
         rw [show (k + 1) * F = k * F + F by ring, ← List.drop_drop, List.take_append_drop]
-      have h5 : rest.drop (5 * F) = [] := List.drop_eq_nil_of_le (by omega)
+      have h5 : rest.drop (5 * F) = [] := List.drop_eq_nil_of_le (by wr_omega)
       have h0' : rest = rest.drop (0 * F) := by simp
       conv_lhs =>
         rw [h0', hstep 0, hstep 1, hstep 2, hstep 3, hstep 4, h5, List.append_nil]
@@ -2162,11 +2205,11 @@ theorem mapPackBase_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   obtain ⟨ht0, ht1, ht2, htl, htr⟩ := baseMap_take_eq hbuf
   rcases hbuf with ⟨hFcap, h0, h1, h2, hl, hr, _⟩
   sep_apply block_split_pack outPtr s.M.F
-  sep_apply list_split_at_len p0 s.a0 s.M.F (by omega)
-  sep_apply list_split_at_len p1 s.a1 s.M.F (by omega)
-  sep_apply list_split_at_len p2 s.a2 s.M.F (by omega)
-  sep_apply list_split_at_len pl s.al s.M.F (by omega)
-  sep_apply list_split_at_len pr s.ar s.M.F (by omega)
+  sep_apply list_split_at_len p0 s.a0 s.M.F (by wr_omega)
+  sep_apply list_split_at_len p1 s.a1 s.M.F (by wr_omega)
+  sep_apply list_split_at_len p2 s.a2 s.M.F (by wr_omega)
+  sep_apply list_split_at_len pl s.al s.M.F (by wr_omega)
+  sep_apply list_split_at_len pr s.ar s.M.F (by wr_omega)
   have htl0 : (s.a0.take s.M.F).length = s.M.F := by rw [ht0]; simp
   have htl1 : (s.a1.take s.M.F).length = s.M.F := by rw [ht1]; simp
   have htl2 : (s.a2.take s.M.F).length = s.M.F := by rw [ht2]; simp
@@ -2183,16 +2226,16 @@ theorem mapPackBase_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_step from (s.al.take s.M.F, b3) -- copy lab
   sep_step with hc4; subst hc4
   sep_step from (s.ar.take s.M.F, b4) -- copy real
-  sep_apply (list_split_at_len p0 s.a0 s.M.F (by omega)).symm
-  sep_apply (list_split_at_len p1 s.a1 s.M.F (by omega)).symm
-  sep_apply (list_split_at_len p2 s.a2 s.M.F (by omega)).symm
-  sep_apply (list_split_at_len pl s.al s.M.F (by omega)).symm
-  sep_apply (list_split_at_len pr s.ar s.M.F (by omega)).symm
+  sep_apply (list_split_at_len p0 s.a0 s.M.F (by wr_omega)).symm
+  sep_apply (list_split_at_len p1 s.a1 s.M.F (by wr_omega)).symm
+  sep_apply (list_split_at_len p2 s.a2 s.M.F (by wr_omega)).symm
+  sep_apply (list_split_at_len pl s.al s.M.F (by wr_omega)).symm
+  sep_apply (list_split_at_len pr s.ar s.M.F (by wr_omega)).symm
   rw [ht0, ht1, ht2, htl, htr]
   sep_apply (baseMap_encode_split outPtr s.M).symm
   sep_run
   rw [List.length_ofFn, List.length_ofFn, List.length_ofFn, List.length_ofFn, List.length_ofFn]
-  clear * -; omega
+  clear * -; wr_omega
 
 /-- Loop over all `cCnt` encoded cells starting at `cellsPtr`, calling `ordCellDrawOne` on each. -/
 wram_def ordCellsDrawLoop (drawOneP : ℕ)
@@ -2313,14 +2356,14 @@ private lemma ordDrawn_snoc {M₀ M M' : BaseMap} {cs : List Cell} {c : Cell}
     OrdDrawn M₀ (cs ++ [c]) M' (candE ++ newE) (candF ++ newF) := by
   rcases hd with ⟨hF1, hF1_le, hV1, hr1, hchi1, hor1, hnode1, hlen1, hle1, hmatch1, hadj1, hunt1⟩
   rcases hstep with ⟨hF2, hF2_le, hV2, hr2, hchi2, hor2, hnode2, hlen2, hle2, hmatch2, hpres, hadj2, hunt2⟩
-  refine ⟨le_trans hF1 hF2, by simp; omega, hV2, hr2, hchi2.trans hchi1, hor2.trans hor1,
-    fun v => (hnode2 v).trans (hnode1 v), by simp [hlen1, hlen2], by simp; omega, ?_, ?_, ?_⟩
+  refine ⟨le_trans hF1 hF2, by simp; wr_omega, hV2, hr2, hchi2.trans hchi1, hor2.trans hor1,
+    fun v => (hnode2 v).trans (hnode1 v), by simp [hlen1, hlen2], by simp; wr_omega, ?_, ?_, ?_⟩
   · intro k hk
     by_cases hlt : k < candE.length
     · obtain ⟨hf, hne, hl1, hl2⟩ := hmatch1 k hlt
       have hfl : (candF ++ newF).getD k 0 = candF.getD k 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by omega),
-          List.getElem_append_left (by omega)]
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+          List.getElem_append_left (by wr_omega)]
       have hel : (candE ++ newE).getD k (0, 0) = candE.getD k (0, 0) := by
         rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ hlt, List.getElem_append_left hlt]
       rw [hfl, hel]
@@ -2328,15 +2371,15 @@ private lemma ordDrawn_snoc {M₀ M M' : BaseMap} {cs : List Cell} {c : Cell}
       · exact (hpres ⟨candF.getD k 0, hf⟩).1.trans hl1
       · rw [(hpres ⟨candF.getD k 0, hf⟩).2]
         exact (hpres (M.t0 ⟨candF.getD k 0, hf⟩)).1.trans hl2
-    · have hk2 : k - candE.length < newE.length := by simp at hk; omega
+    · have hk2 : k - candE.length < newE.length := by simp at hk; wr_omega
       obtain ⟨hf, hne, hl1, hl2⟩ := hmatch2 (k - candE.length) hk2
       have hfl : (candF ++ newF).getD k 0 = newF.getD (k - candE.length) 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by omega),
-          List.getElem_append_right (by omega)]
-        congr 1; omega
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+          List.getElem_append_right (by wr_omega)]
+        congr 1; wr_omega
       have hel : (candE ++ newE).getD k (0, 0) = newE.getD (k - candE.length) (0, 0) := by
         rw [List.getD_eq_getElem _ _ hk, List.getD_eq_getElem _ _ hk2,
-          List.getElem_append_right (by omega)]
+          List.getElem_append_right (by wr_omega)]
       rw [hfl, hel]
       exact ⟨hf, hne, hl1, hl2⟩
   · intro a b hab
@@ -2400,10 +2443,10 @@ private lemma remFaceLen_step (M₀ : BaseMap) (cs : List Cell) {i : ℕ} (hi : 
     | nil => intro a; simp
     | cons x xs ih =>
       intro a
-      set v := if h : x.face < M₀.F then M₀.faceLength ⟨x.face, h⟩ else 0
+      wr_set v := if h : x.face < M₀.F then M₀.faceLength ⟨x.face, h⟩ else 0
       simp only [List.foldl_cons, Nat.zero_add]
       rw [ih (a + v), ih v]
-      omega
+      wr_omega
   unfold remFaceLen
   rw [List.drop_eq_getElem_cons hi, List.foldl_cons, Nat.zero_add, hfold]
 
@@ -2420,17 +2463,17 @@ private lemma remFaceLen_zero_le {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cs : L
     intro k hk
     induction hrem : cs.length - k generalizing k with
     | zero =>
-      have hk_eq : k = cs.length := by omega
+      have hk_eq : k = cs.length := by wr_omega
       subst hk_eq
       simp only [remFaceLen, List.drop_length, List.foldl_nil]
       symm
       apply Finset.sum_eq_zero
       intro j _
-      simp only [show ¬ cs.length ≤ j.1 by omega, ↓reduceIte]
+      simp only [show ¬ cs.length ≤ j.1 by wr_omega, ↓reduceIte]
     | succ d ih =>
-      have hk_lt : k < cs.length := by omega
+      have hk_lt : k < cs.length := by wr_omega
       have hcfk : (cs[k]'hk_lt).face < M₀.F := hface _ (List.getElem_mem hk_lt)
-      rw [remFaceLen_step M₀ cs hk_lt, ih (k + 1) (by omega) (by omega)]
+      rw [remFaceLen_step M₀ cs hk_lt, ih (k + 1) (by wr_omega) (by wr_omega)]
       simp only [hcfk, ↓reduceDIte]
       have hsplit : (∑ j : Fin cs.length, if k ≤ j.1 then
             M₀.faceLength ⟨cs[j].face, hface cs[j] (List.getElem_mem j.2)⟩ else 0) =
@@ -2441,12 +2484,12 @@ private lemma remFaceLen_zero_le {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cs : L
         simp only [le_refl, ↓reduceIte]
         congr 1
         rw [← Finset.add_sum_erase _ _ (Finset.mem_univ (⟨k, hk_lt⟩ : Fin cs.length))]
-        simp only [show ¬ k + 1 ≤ k by omega, ↓reduceIte, Nat.zero_add]
+        simp only [show ¬ k + 1 ≤ k by wr_omega, ↓reduceIte, Nat.zero_add]
         refine Finset.sum_congr rfl fun j hj => ?_
         have hne : j.1 ≠ k := fun he => (Finset.mem_erase.mp hj).1 (Fin.ext he)
         by_cases hlt : k ≤ j.1
-        · simp only [hlt, show k + 1 ≤ j.1 by omega, ↓reduceIte]
-        · simp only [hlt, show ¬ k + 1 ≤ j.1 by omega, ↓reduceIte]
+        · simp only [hlt, show k + 1 ≤ j.1 by wr_omega, ↓reduceIte]
+        · simp only [hlt, show ¬ k + 1 ≤ j.1 by wr_omega, ↓reduceIte]
       rw [hsplit]
   rw [hsum 0 (Nat.zero_le _)]
   simpa using sum_faceLength_distinct_faces hM₀.1 cs hface hdist
@@ -2460,7 +2503,7 @@ theorem ordCellsDrawLoop_meets {w : ℕ} {p : Program} {f drawOneP : ℕ}
   sep_enter s with hM₀ hr0 hbuf0 hFcap hcapFit hw4 hcells hdist heCapFit hcFit hout0
   have hface_all : ∀ c ∈ s.cells, c.face < s.M₀.F := fun c hc => (hcells c hc).2.2.1
   have hrem0 : remFaceLen s.M₀ s.cells 0 ≤ s.M₀.F := remFaceLen_zero_le hM₀ s.cells hface_all hdist
-  set eCap := 3 * s.cells.length
+  wr_set eCap := 3 * s.cells.length
   sep_step -- i := 0
   sep_step -- cur := cellsPtr
   sep_apply (show (stPtr + 1 ↦ 0) = (stPtr + 1 ↦ ([] : List (ℕ × ℕ)).length) from rfl)
@@ -2486,16 +2529,16 @@ theorem ordCellsDrawLoop_meets {w : ℕ} {p : Program} {f drawOneP : ℕ}
     have hd_copy := hinv_2
     have houtc := hinv_3
     rcases hinv_2 with ⟨hF_le, hF_bound, hMc_val, hMc_real0, _, _, _, hlen_ec, hle_ec, _, _, hunt_c⟩
-    set ci := s.cells[i]'hcond
+    wr_set ci := s.cells[i]'hcond
     have hci_mem : ci ∈ s.cells := List.getElem_mem hcond
     obtain ⟨hci_nd, hci_pfit, hci_f0, hci_app0⟩ := hcells ci hci_mem
     have hdist_ci : ∀ c' ∈ s.cells.take i, ∀ hc' : c'.face < s.M₀.F,
         ¬ s.M₀.SameFace ⟨c'.face, hc'⟩ ⟨ci.face, hci_f0⟩ := by
       intro c' hc' hcf'
       rcases List.mem_iff_getElem.mp hc' with ⟨k, hk, rfl⟩
-      have hk_len : k < s.cells.length := by simp at hk; omega
+      have hk_len : k < s.cells.length := by simp at hk; wr_omega
       have hne : (⟨k, hk_len⟩ : Fin s.cells.length) ≠ ⟨i, hcond⟩ := by
-        intro h; have := congrArg Fin.val h; simp at this; simp at hk; omega
+        intro h; have := congrArg Fin.val h; simp at this; simp at hk; wr_omega
       have heq_c : (s.cells.take i)[k]'hk = s.cells[k]'hk_len := List.getElem_take
       have hcf'' : (s.cells[k]'hk_len).face < s.M₀.F := heq_c ▸ hcf'
       simpa [heq_c] using hdist ⟨k, hk_len⟩ ⟨i, hcond⟩ hne hcf'' hci_f0
@@ -2505,16 +2548,16 @@ theorem ordCellsDrawLoop_meets {w : ℕ} {p : Program} {f drawOneP : ℕ}
       hunt_ci.2.2.2.1 ci.ports hci_app0
     have hci_fl_eq : Mcur.faceLength ⟨ci.face, hci_f_cur⟩ = s.M₀.faceLength ⟨ci.face, hci_f0⟩ :=
       hunt_ci.2.2.1
-    have htake_len : (s.cells.take i).length = i := List.length_take_of_le (by omega)
-    have hF_room : Mcur.F + 12 ≤ s.cap := by rw [htake_len] at hF_bound; omega
-    have hE_room : candE.length + 3 ≤ eCap := by rw [htake_len] at hle_ec; dsimp [eCap]; omega
+    have htake_len : (s.cells.take i).length = i := List.length_take_of_le (by wr_omega)
+    have hF_room : Mcur.F + 12 ≤ s.cap := by rw [htake_len] at hF_bound; wr_omega
+    have hE_room : candE.length + 3 ≤ eCap := by rw [htake_len] at hle_ec; dsimp [eCap]; wr_omega
     have hsplit_len : ((s.cells.take i).flatMap Cell.encode).length + ci.encode.length ≤
         (s.cells.flatMap Cell.encode).length := by
       have hcat : s.cells = s.cells.take i ++ [ci] ++ s.cells.drop (i + 1) := by
         rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hcond, List.take_append_drop]
       conv_rhs => rw [hcat, List.flatMap_append, List.flatMap_append, List.flatMap_singleton]
       simp [List.length_append]
-    have hci_fit : cellsPtr + ((s.cells.take i).flatMap Cell.encode).length + ci.encode.length < 2 ^ w := by omega
+    have hci_fit : cellsPtr + ((s.cells.take i).flatMap Cell.encode).length + ci.encode.length < 2 ^ w := by wr_omega
     sep_apply list_split_flatMap_cell cellsPtr s.cells hcond
     sep_step from ⟨Mcur, s.cap, a0c, a1c, a2c, alc, arc, ci, eCap, candE, candF, outc⟩
       with hbuf' hout' hstep_pure hnext_eq <;> try exact ⟨hci_f_cur, hci_app_cur⟩ -- drawOneP
@@ -2523,7 +2566,7 @@ theorem ordCellsDrawLoop_meets {w : ℕ} {p : Program} {f drawOneP : ℕ}
       rw [List.take_add_one, List.getElem?_eq_getElem hcond, Option.toList_some]
       exact ordDrawn_snoc hd_copy hci_f0 hdist_ci hstep_pure
     have hcur_next : cur = cellsPtr + ((s.cells.take (i + 1)).flatMap Cell.encode).length := by
-      rw [hnext_eq, flatMap_encode_take_succ s.cells hcond, List.length_append]; dsimp [ci]; omega
+      rw [hnext_eq, flatMap_encode_take_succ s.cells hcond, List.length_append]; dsimp [ci]; wr_omega
     rw [hcur_next]
     sep_step -- i := i + 1 (last stmt of loop body -> auto sep_entail!)
     have hrem_step := remFaceLen_step s.M₀ s.cells hcond
@@ -2533,10 +2576,10 @@ theorem ordCellsDrawLoop_meets {w : ℕ} {p : Program} {f drawOneP : ℕ}
       unfold ordCellDrawCost
       split_ifs with hc
       · rw [hci_fl_eq]
-      · omega
+      · wr_omega
     dsimp [ci] at hcost_le ⊢
-    clear * - hrem_step hcost_le hcond; omega
-  · have hi_eq : i = s.cells.length := by omega
+    clear * - hrem_step hcost_le hcond; wr_omega
+  · have hi_eq : i = s.cells.length := by wr_omega
     subst hi_eq
     rw [List.take_length] at hinv_2 ⊢
     sep_run
@@ -2601,16 +2644,16 @@ theorem mapLoadNode_meets {w : ℕ} {p : Program} {f copyP fillP : ℕ}
     Meets w p f ((mapLoadNodeSpec w).withCost fun s _ => 90 * s.M.F + 140) := by
   sep_enter s with hFcap h0 h1 h2 hl hr hmapFit hw1
   sep_apply nodeMap_encode_split mapPtr s.M
-  sep_apply list_split_at_len p0 s.a0 s.M.F (by omega)
-  sep_apply list_split_at_len p1 s.a1 s.M.F (by omega)
-  sep_apply list_split_at_len p2 s.a2 s.M.F (by omega)
-  sep_apply list_split_at_len pl s.al s.M.F (by omega)
-  sep_apply list_split_at_len pr s.ar s.M.F (by omega)
-  have ht0_l : (s.a0.take s.M.F).length = s.M.F := List.length_take_of_le (by omega)
-  have ht1_l : (s.a1.take s.M.F).length = s.M.F := List.length_take_of_le (by omega)
-  have ht2_l : (s.a2.take s.M.F).length = s.M.F := List.length_take_of_le (by omega)
-  have htl_l : (s.al.take s.M.F).length = s.M.F := List.length_take_of_le (by omega)
-  have htr_l : (s.ar.take s.M.F).length = s.M.F := List.length_take_of_le (by omega)
+  sep_apply list_split_at_len p0 s.a0 s.M.F (by wr_omega)
+  sep_apply list_split_at_len p1 s.a1 s.M.F (by wr_omega)
+  sep_apply list_split_at_len p2 s.a2 s.M.F (by wr_omega)
+  sep_apply list_split_at_len pl s.al s.M.F (by wr_omega)
+  sep_apply list_split_at_len pr s.ar s.M.F (by wr_omega)
+  have ht0_l : (s.a0.take s.M.F).length = s.M.F := List.length_take_of_le (by wr_omega)
+  have ht1_l : (s.a1.take s.M.F).length = s.M.F := List.length_take_of_le (by wr_omega)
+  have ht2_l : (s.a2.take s.M.F).length = s.M.F := List.length_take_of_le (by wr_omega)
+  have htl_l : (s.al.take s.M.F).length = s.M.F := List.length_take_of_le (by wr_omega)
+  have htr_l : (s.ar.take s.M.F).length = s.M.F := List.length_take_of_le (by wr_omega)
   sep_step -- cur := mapPtr + 1
   sep_step from (List.ofFn (fun z : Fin s.M.F => (s.M.t0 z).1), s.a0.take s.M.F)
   sep_step with hc1; subst hc1
@@ -2648,14 +2691,14 @@ theorem mapLoadNode_meets {w : ℕ} {p : Program} {f copyP fillP : ℕ}
   sep_apply hal'_eq.symm
   sep_apply har'_eq.symm
   have hbuf' : BaseMapBuf ⟨s.M, fun _ => false⟩ s.cap a0' a1' a2' al' ar' := by
-    refine ⟨hFcap, by simp [a0', h0]; omega, by simp [a1', h1]; omega, by simp [a2', h2]; omega,
-      by simp [al', hl]; omega, by simp [ar', hr]; omega, fun z => ?_⟩
+    refine ⟨hFcap, by simp [a0', h0]; wr_omega, by simp [a1', h1]; wr_omega, by simp [a2', h2]; wr_omega,
+      by simp [al', hl]; wr_omega, by simp [ar', hr]; wr_omega, fun z => ?_⟩
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
-    · rw [getD_eq_getElem_of_lt (by simp [a0', h0]; omega)]; dsimp [a0']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
-    · rw [getD_eq_getElem_of_lt (by simp [a1', h1]; omega)]; dsimp [a1']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
-    · rw [getD_eq_getElem_of_lt (by simp [a2', h2]; omega)]; dsimp [a2']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
-    · rw [getD_eq_getElem_of_lt (by simp [al', hl]; omega)]; dsimp [al']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
-    · rw [getD_eq_getElem_of_lt (by simp [ar', hr]; omega)]; dsimp [ar']; rw [List.getElem_append_left (by simp)]; exact List.getElem_replicate _
+    · rw [getD_eq_getElem_of_lt (by simp [a0', h0]; wr_omega)]; dsimp [a0']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
+    · rw [getD_eq_getElem_of_lt (by simp [a1', h1]; wr_omega)]; dsimp [a1']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
+    · rw [getD_eq_getElem_of_lt (by simp [a2', h2]; wr_omega)]; dsimp [a2']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
+    · rw [getD_eq_getElem_of_lt (by simp [al', hl]; wr_omega)]; dsimp [al']; rw [List.getElem_append_left (by simp)]; exact List.getElem_ofFn ..
+    · rw [getD_eq_getElem_of_lt (by simp [ar', hr]; wr_omega)]; dsimp [ar']; rw [List.getElem_append_left (by simp)]; exact List.getElem_replicate _
   sep_run
 
 /-- Full base-map chord-drawing procedure for Lemma 6.1:
@@ -2767,7 +2810,7 @@ private lemma ordCellsMapResult_of_drawn_shadow {n : ℕ} {R : SurfaceRendition}
     OrdCellsMapResult R (markRealListFn M fs) := by
   rcases hd with ⟨hF_le, hF_bound, hM_val, hM_real0, hchi, hor, hnode, hlen_ec, _, hmatch, hadj_cand, hunt⟩
   rcases hsh with ⟨_, hG'_simp, hG'_adj, hoe_len, _, hoe_prop⟩
-  set fs := origE.map fun k => candF.getD k 0
+  wr_set fs := origE.map fun k => candF.getD k 0
   have hfs_len : fs.length = G'.edges.length := by rw [List.length_map, hoe_len]; rfl
   have hmatch_fs : ∀ k (hk : k < fs.length),
       ∃ hf : fs.getD k 0 < M.F,
@@ -2778,11 +2821,11 @@ private lemma ordCellsMapResult_of_drawn_shadow {n : ℕ} {R : SurfaceRendition}
     intro k hk
     have hk' : k < G'.m := by simpa [fs, hoe_len] using hk
     obtain ⟨hok_lt, hjoins⟩ := hoe_prop k hk'
-    set idx := origE.getD k 0
+    wr_set idx := origE.getD k 0
     obtain ⟨hf, hne, hl1, hl2⟩ := hmatch idx hok_lt
     have hfs_k : fs.getD k 0 = candF.getD idx 0 := by
       rw [getD_eq_getElem_of_lt hk]; simp only [fs, List.getElem_map]
-      rw [← getD_eq_getElem_of_lt (by omega : k < origE.length)]
+      rw [← getD_eq_getElem_of_lt (by wr_omega : k < origE.length)]
     rw [hfs_k]
     refine ⟨hf, ?_, ?_⟩
     · rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -2850,7 +2893,7 @@ private lemma surfaceRendition_encode_split (p : ℕ) (R : SurfaceRendition) :
       Assn.list (p + (1 + 4 * R.map.F) + 1) (R.cells.flatMap Cell.encode) := by
   unfold SurfaceRendition.encode
   have hlen : R.map.encode.length = 1 + 4 * R.map.F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   rw [Assn.list_append, hlen, Assn.list_cons, mul_assoc]
 
 private lemma rep_split_eq (a m k : ℕ) :
@@ -2872,37 +2915,37 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
     Meets w p f ((ordCellsBuildMapSpec w).withCost fun s _ =>
       (Kinc + 120) * s.n + 360 * s.R.map.F + (3 * Kinc + 3600) * s.R.cells.length + Kinc + 750) := by
   sep_enter s with hMap hcells hdist hn1Fit hw4 hrFit houtFit hspFit
-  set F0 := s.R.map.F
-  set cCnt := s.R.cells.length
-  set Fcap := F0 + 12 * cCnt
-  set eCap := 3 * cCnt
-  set sp := ordCellsMapSpace s.n F0 cCnt
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set F0 := s.R.map.F
+  wr_set cCnt := s.R.cells.length
+  wr_set Fcap := F0 + 12 * cCnt
+  wr_set eCap := 3 * cCnt
+  wr_set sp := ordCellsMapSpace s.n F0 cCnt
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- Split `R.encode` and read `F0` and `cCnt`
   sep_apply surfaceRendition_encode_split rPtr s.R
   sep_apply nodeMap_encode_split rPtr s.R.map
   sep_step with hF0_1; subst hF0_1 -- F0 := mem[rPtr]
   sep_apply (nodeMap_encode_split rPtr s.R.map).symm
-  have hcellsHdr_eq : rPtr + 1 + F0 + F0 + F0 + F0 = rPtr + (1 + 4 * F0) := by omega
+  have hcellsHdr_eq : rPtr + 1 + F0 + F0 + F0 + F0 = rPtr + (1 + 4 * F0) := by wr_omega
   sep_step with hch; subst hch
   rw [hcellsHdr_eq]
   sep_step with hcCnt_1; subst hcCnt_1 -- cCnt := mem[cellsHdr]
   have hcp_fit : rPtr + (1 + 4 * F0) + 1 < 2 ^ w := by
     have hRlen : s.R.encode.length = 1 + 4 * F0 + 1 + (s.R.cells.flatMap Cell.encode).length := by
-      simp [SurfaceRendition.encode, NodeMap.encode, Map.encode, F0]; omega
-    omega
+      simp [SurfaceRendition.encode, NodeMap.encode, Map.encode, F0]; wr_omega
+    wr_omega
   sep_step with hcp; subst hcp
   sep_step with hFc; subst hFc
   sep_step with hec; subst hec
   -- Split tank `h` into `5 * Fcap + (2 + 2 * eCap) + eCap + 2 + 3` plus work tank `spWork`
-  set spHead := 5 * Fcap + 2 + (eCap + eCap) + eCap + 2 + 3
-  set spWork := sp - spHead
+  wr_set spHead := 5 * Fcap + 2 + (eCap + eCap) + eCap + 2 + 3
+  wr_set spWork := sp - spHead
   have hsp_split : sp + s.r = spHead + (spWork + s.r) := by
-    dsimp [sp, spHead, spWork, ordCellsMapSpace, Fcap, eCap]; omega
+    dsimp [sp, spHead, spWork, ordCellsMapSpace, Fcap, eCap]; wr_omega
   rw [hsp_split]
   sep_apply Assn.tank_take h spHead (spWork + s.r)
   have hhead_sum : spHead = Fcap + (Fcap + (Fcap + (Fcap + (Fcap + (1 + (1 + ((eCap + eCap) + (eCap + (1 + (1 + 3)))))))))) := by
-    dsimp [spHead]; omega
+    dsimp [spHead]; wr_omega
   rw [hhead_sum]
   sep_apply rep_split_eq h Fcap _
   sep_apply rep_split_eq (h + Fcap) Fcap _
@@ -2945,9 +2988,9 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
   have hcells' : ∀ c ∈ s.R.cells, c.ports.Nodup ∧ (∀ p ∈ c.ports, p + 1 < 2 ^ w) ∧
       ∃ hf : c.face < F0, s.R.map.AppearsAround ⟨c.face, hf⟩ c.ports := fun c hc => by
     obtain ⟨h1, h2, h3⟩ := hcells c hc
-    exact ⟨h1, fun p hp => by have := h2 p hp; omega, h3⟩
+    exact ⟨h1, fun p hp => by have := h2 p hp; wr_omega, h3⟩
   have hr_len : s.R.encode.length = 1 + 4 * F0 + 1 + (s.R.cells.flatMap Cell.encode).length := by
-    simp [SurfaceRendition.encode, NodeMap.encode, Map.encode, F0]; omega
+    simp [SurfaceRendition.encode, NodeMap.encode, Map.encode, F0]; wr_omega
   sep_step from ⟨⟨s.R.map, fun _ => false⟩, Fcap, a0', a1', a2', al', ar', s.R.cells, List.replicate 3 0⟩
     with hbuf_d hdrawn hout_d hendC
   sep_apply (surfaceRendition_encode_split rPtr s.R).symm
@@ -2956,7 +2999,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
   sep_step -- mCand := mem[stPtr + 1]
   sep_step -- mem[gCand] := n
   sep_step -- mem[gCand + 1] := mCand
-  set Gcand : Graph := ⟨s.n, candE⟩
+  wr_set Gcand : Graph := ⟨s.n, candE⟩
   have hdrawn_c := hdrawn
   rcases hdrawn with ⟨hF_le, hF_bound, hM_val, hM_real0, _, _, _, hlen_ec, hle_ec, hmatch_d, hadj_d, _⟩
   have hGcand_val : Gcand.IsValid := by
@@ -2980,26 +3023,26 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
       Assn.list (h + Fcap + Fcap + Fcap + Fcap + Fcap) Gcand.encode := (list_encode_eq _ Gcand).symm
   sep_apply hg_enc
   -- Split `spWork + s.r` for `incBuild` (`n + 1 + 4 * mCand`) and `simpleShadow` (`2 + 3 * mCand + n`)
-  set spInc := s.n + 1 + (Gcand.m + Gcand.m) + (Gcand.m + Gcand.m)
-  set spShad := 1 + 1 + (Gcand.m + Gcand.m) + Gcand.m + s.n
-  set spRem := spWork - spInc - spShad
+  wr_set spInc := s.n + 1 + (Gcand.m + Gcand.m) + (Gcand.m + Gcand.m)
+  wr_set spShad := 1 + 1 + (Gcand.m + Gcand.m) + Gcand.m + s.n
+  wr_set spRem := spWork - spInc - spShad
   have hspWork_ge : spInc + spShad ≤ spWork := by
-    dsimp [spInc, spShad, spWork, sp, spHead, ordCellsMapSpace, Fcap, eCap, Gcand, Graph.m]; omega
-  have hwork_eq : spWork + s.r = spInc + (spShad + (spRem + s.r)) := by omega
+    dsimp [spInc, spShad, spWork, sp, spHead, ordCellsMapSpace, Fcap, eCap, Gcand, Graph.m]; wr_omega
+  have hwork_eq : spWork + s.r = spInc + (spShad + (spRem + s.r)) := by wr_omega
   rw [hwork_eq]
   have hwh_addr : h + Fcap + Fcap + Fcap + Fcap + Fcap + 2 + eCap + eCap + eCap + 2 + 3 = h + spHead := by
-    dsimp [spHead]; omega
+    dsimp [spHead]; wr_omega
   rw [hwh_addr]
   have hinc_fit : h + spHead + Gcand.n + 1 + (Gcand.m + Gcand.m) + (Gcand.m + Gcand.m) < 2 ^ w := by
     have hsp_eq : spHead + spWork = sp := by
-      dsimp [spHead, spWork, sp, ordCellsMapSpace, Fcap, eCap]; omega
+      dsimp [spHead, spWork, sp, ordCellsMapSpace, Fcap, eCap]; wr_omega
     have hgn : Gcand.n = s.n := rfl
     dsimp [spInc] at hspWork_ge
-    omega
+    wr_omega
   sep_step from (Gcand, spShad + (spRem + s.r)) with hhInc_eq -- incBuild
   subst hhInc_eq
   have hhInc_assoc : h + spHead + Gcand.n + 1 + (Gcand.m + Gcand.m) + (Gcand.m + Gcand.m) =
-      h + spHead + spInc := by dsimp [spInc, Gcand]; omega
+      h + spHead + spInc := by dsimp [spInc, Gcand]; wr_omega
   rw [hhInc_assoc]
   have hinc_addr :
       incAssn (h + spHead) (h + spHead + Gcand.n + 1) (h + spHead + Gcand.n + 1 + (Gcand.m + Gcand.m)) Gcand =
@@ -3008,7 +3051,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
   have hshad_fit : h + spHead + s.n + 1 + (candE.length + candE.length) < 2 ^ w := by
     have hgn : Gcand.n = s.n := rfl
     have hgm : Gcand.m = candE.length := rfl
-    omega
+    wr_omega
   sep_step from (Gcand, spRem + s.r) -- simpleShadow
   sep_apply hinc_addr.symm
   -- Unpack `simpleShadowAssn` to get `G'` and `origE`
@@ -3028,7 +3071,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
   have hres := ordCellsMapResult_of_drawn_shadow hdrawn_c hsh.1
   have hoe_len : origE.length = G'.m := hsh.1.2.2.2.1
   have hpadF_len : (padList eCap candF).length = eCap := by
-    simp only [padList, List.length_append, List.length_replicate]; dsimp only [eCap]; omega
+    simp only [padList, List.length_append, List.length_replicate]; dsimp only [eCap]; wr_omega
   have hcf_pad_lt : ∀ j < origE.length,
       origE.getD j 0 < (padList eCap candF).length ∧
       (padList eCap candF).getD (origE.getD j 0) 0 < M.F := by
@@ -3036,9 +3079,9 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
     have hj' : j < G'.m := hoe_len ▸ hj
     have hlt_m := (hsh.1.2.2.2.2.2 j hj').1
     have hlt_f : origE.getD j 0 < candF.length := by rw [← hlen_ec]; exact hlt_m
-    refine ⟨by rw [hpadF_len]; dsimp only [eCap]; omega, ?_⟩
+    refine ⟨by rw [hpadF_len]; dsimp only [eCap]; wr_omega, ?_⟩
     have hget_pad : (padList eCap candF).getD (origE.getD j 0) 0 = candF.getD (origE.getD j 0) 0 := by
-      rw [getD_eq_getElem_of_lt (by rw [hpadF_len]; dsimp only [eCap]; omega), getD_eq_getElem_of_lt hlt_f]
+      rw [getD_eq_getElem_of_lt (by rw [hpadF_len]; dsimp only [eCap]; wr_omega), getD_eq_getElem_of_lt hlt_f]
       simp only [padList, List.getElem_append_left hlt_f]
     rw [hget_pad]
     exact (hmatch_d (origE.getD j 0) hlt_m).1
@@ -3052,17 +3095,17 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
     have hlt_m : origE[j]'hj < candE.length := by
       rw [← getD_eq_getElem_of_lt hj]; exact (hsh.1.2.2.2.2.2 j hj').1
     have hlt_f : origE[j]'hj < candF.length := hlen_ec ▸ hlt_m
-    rw [getD_eq_getElem_of_lt (by rw [hpadF_len]; dsimp only [eCap]; omega), getD_eq_getElem_of_lt hlt_f]
+    rw [getD_eq_getElem_of_lt (by rw [hpadF_len]; dsimp only [eCap]; wr_omega), getD_eq_getElem_of_lt hlt_f]
     simp only [padList, List.getElem_append_left hlt_f]
   rw [hfs_pad_eq] at hbuf_real
-  set M' := markRealListFn M (origE.map fun k => candF.getD k 0)
+  wr_set M' := markRealListFn M (origE.map fun k => candF.getD k 0)
   have hM'_F : M'.F = M.F := markRealListFn_F M _
   -- Step 5: split `outPtr` block (`1 + 5 * Fcap = (1 + 5 * M'.F) + 5 * (Fcap - M'.F)`) and call `mapPackBase`
   have hF_bd' : M.F ≤ Fcap := by
     have h1 : M.F ≤ F0 + 12 * cCnt := hF_bound
-    dsimp only [Fcap]; omega
+    dsimp only [Fcap]; wr_omega
   have hout_split : 1 + 5 * Fcap = (1 + 5 * M'.F) + 5 * (Fcap - M'.F) := by
-    rw [hM'_F]; omega
+    rw [hM'_F]; wr_omega
   rw [hout_split]
   sep_apply Assn.block_add outPtr (1 + 5 * M'.F) (5 * (Fcap - M'.F))
   sep_step from ⟨M', Fcap, a0'_1, a1'_1, a2'_1, al'_1, ar'_2⟩ with houtLen_eq -- packP
@@ -3079,7 +3122,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
       have ha := Assn.list_le_block (a := h + spHead) (length_offsets Gcand.n (Wram.incNbrList Gcand))
       have hb : Assn.list (h + spHead + Gcand.n + 1) (targets Gcand.n (Wram.incNbrList Gcand)) ≤
           Assn.block (h + spHead + (Gcand.n + 1)) (Gcand.m + Gcand.m) := by
-        rw [show h + spHead + (Gcand.n + 1) = h + spHead + Gcand.n + 1 by omega]
+        rw [show h + spHead + (Gcand.n + 1) = h + spHead + Gcand.n + 1 by wr_omega]
         exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hGcand_val])
       exact le_trans (Assn.mul_le_mul_of_le ha hb)
         (le_of_eq (Assn.block_add (h + spHead) (Gcand.n + 1) (Gcand.m + Gcand.m)).symm)
@@ -3087,7 +3130,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
         (targets Gcand.n (Wram.incEidList Gcand)) ≤
         Assn.block (h + spHead + (Gcand.n + 1 + (Gcand.m + Gcand.m))) (Gcand.m + Gcand.m) := by
       rw [show h + spHead + (Gcand.n + 1 + (Gcand.m + Gcand.m)) =
-        h + spHead + Gcand.n + 1 + (Gcand.m + Gcand.m) by omega]
+        h + spHead + Gcand.n + 1 + (Gcand.m + Gcand.m) by wr_omega]
       exact Assn.list_le_block (Wram.length_targets_incEidList hGcand_val)
     exact le_trans (Assn.mul_le_mul_of_le h1 h2)
       (le_of_eq (Assn.block_add (h + spHead) (Gcand.n + 1 + (Gcand.m + Gcand.m)) (Gcand.m + Gcand.m)).symm)
@@ -3132,21 +3175,21 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
     dsimp only [Gcand, Graph.m] at hgm_le
     have hce_l : (edgeCells candE).length = candE.length + candE.length := length_edgeCells candE
     rw [hce_l]
-    have hce_ecap : candE.length ≤ eCap := by dsimp [eCap]; omega
-    rw [hba (by omega), hba (by omega), hba (by omega), hba (by omega), hba (by omega),
-      hba (by dsimp [Gcand, Graph.m]; omega), hba (by dsimp [Gcand, Graph.m]; omega),
-      hba (by dsimp [Gcand, Graph.m]; omega), hba (by dsimp [Gcand, Graph.m]; omega),
-      hba (by dsimp [Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; omega),
-      hba (by dsimp [spHead, spInc, spShad, Gcand, Graph.m]; omega)]
-    congr 1; dsimp [sp, spHead, spWork, spInc, spShad, spRem, ordCellsMapSpace, Fcap, eCap, Gcand, Graph.m]; omega
+    have hce_ecap : candE.length ≤ eCap := by dsimp [eCap]; wr_omega
+    rw [hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega), hba (by wr_omega),
+      hba (by dsimp [Gcand, Graph.m]; wr_omega), hba (by dsimp [Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [Gcand, Graph.m]; wr_omega), hba (by dsimp [Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, Gcand, Graph.m]; wr_omega),
+      hba (by dsimp [spHead, spInc, spShad, Gcand, Graph.m]; wr_omega)]
+    congr 1; dsimp [sp, spHead, spWork, spInc, spShad, spRem, ordCellsMapSpace, Fcap, eCap, Gcand, Graph.m]; wr_omega
   sep_apply hmerge
-  have hsp_end : h + spHead + spInc + spShad + spRem = h + sp := by omega
+  have hsp_end : h + spHead + spInc + spShad + spRem = h + sp := by wr_omega
   rw [hsp_end]
   sep_run
   -- Credit bound
@@ -3160,7 +3203,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
     rw [hsz]
     calc Kinc * (s.n + Gcand.m + 1) = Kinc * s.n + Kinc * Gcand.m + Kinc := by ring
       _ ≤ Kinc * s.n + Kinc * (3 * cCnt) + Kinc := by
-        have := Nat.mul_le_mul_left Kinc hm_le; omega
+        have := Nat.mul_le_mul_left Kinc hm_le; wr_omega
       _ = Kinc * s.n + 3 * Kinc * cCnt + Kinc := by ring
   unfold simpleShadowCost
   rw [hGn, horig]
@@ -3168,7 +3211,7 @@ theorem ordCellsBuildMap_meets {w : ℕ} {p : Program}
   have h2 : (3 * Kinc + 3600) * cCnt = 3 * Kinc * cCnt + 3600 * cCnt := by ring
   rw [h1, h2]
   clear * - hm_le hgm_le hM'_le hKmul
-  omega
+  wr_omega
 
 /-! ## 8. Linkable module `lemma61ChordsMod` -/
 

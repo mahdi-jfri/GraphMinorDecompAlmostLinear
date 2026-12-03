@@ -64,17 +64,17 @@ theorem l108M_meets {w : ℕ} {prog : Program} {f dP : ℕ} {D T_D : ℕ → ℕ
   sep_enter ⟨p, B, rem⟩ with hp5 hB2 hfit
   have hTm : lemma108Tm D T_D (p, B) = lemma108M D p B + T_D p + 100 := rfl
   have hM : lemma108M D p B = 512 * (max (D p) p + (2 * B - 1) * (2 * B - 1) + B) := rfl
-  have hDle : D p ≤ lemma108M D p B := by rw [hM]; have := le_max_left (D p) p; omega
+  have hDle : D p ≤ lemma108M D p B := by rw [hM]; have := le_max_left (D p) p; wr_omega
   sep_apply (show Assn.free hp (lemma108Tm D T_D (p, B) + rem) =
-      Assn.free hp (T_D p + (rem + (lemma108M D p B + 100))) by congr 1; omega)
-  have hDw : D p < 2 ^ w := by omega
+      Assn.free hp (T_D p + (rem + (lemma108M D p B + 100))) by congr 1; wr_omega)
+  have hDw : D p < 2 ^ w := by wr_omega
   sep_step from (p, rem + (lemma108M D p B + 100)) with hv1 hv2
   sep_step
   sep_step
   sep_step
   sep_step
   obtain rfl : mv = lemma108M D p B := by
-    rw [hmv, ha, hb, hM, show D p + (p - D p) = max (D p) p by omega]
+    rw [hmv, ha, hb, hM, show D p + (p - D p) = max (D p) p by wr_omega]
   sep_step
   rw [Assn.free_add']
   sep_step
@@ -93,7 +93,7 @@ def lemma108Tinit (_pb : ℕ × ℕ) (s : ℕ) : ℕ :=
 
 /-- The time of the entry that sets up the root state is linear. -/
 theorem lemma108Tinit_linear : LinearCost lemma108Tinit :=
-  ⟨fun _ => 100, Computable.const 100, fun _ s => by show 50 * s + 100 ≤ 100 * (s + 1); omega⟩
+  ⟨fun _ => 100, Computable.const 100, fun _ s => by show 50 * s + 100 ≤ 100 * (s + 1); wr_omega⟩
 
 /-- Set up the root state: write the pointer `hp + 2` and the length of the input at `hp` and
 `hp + 1`, and copy the input to `hp + 2`. -/
@@ -113,14 +113,16 @@ theorem l108Init_meets {w : ℕ} {prog : Program} {f copyP : ℕ} {m : ℕ → �
       ((copyAugWordsSpec w).withCost fun x _ => copyAugWordsCost x.1.length)) :
     Meets w prog f (initEntrySpec w m lemma108Tinit (bankedRootRep m) l108State.rep) := by
   sep_enter ⟨p, B, S, cyl₀, inEnc, rem⟩ with hp5 hB2 hS hroot hinfit hfit
+  -- root input already satisfies the state format
+  have hstRep : l108State.rep p B (m p B ^ (3 * B - 2)) S cyl₀ inEnc := hroot
   have hT : lemma108Tinit (p, B) (S.size + inEnc.length) = 50 * (S.size + inEnc.length) + 100 :=
     rfl
-  set R := 50 * (S.size + inEnc.length) + 100 - 2 - inEnc.length with hR
+  wr_set R := 50 * (S.size + inEnc.length) + 100 - 2 - inEnc.length with hR
   sep_apply (show Assn.free hp (lemma108Tinit (p, B) (S.size + inEnc.length) + rem) =
       (hp ↦ 0) * ((hp + 1 ↦ 0) * (Assn.free (hp + 2) (inEnc.length + 0) *
         Assn.free (hp + 2 + (inEnc.length + 0)) (rem + R))) by
     rw [hT, show 50 * (S.size + inEnc.length) + 100 + rem =
-      (inEnc.length + 0 + (rem + R)) + 1 + 1 by omega, Assn.free_succ, Assn.free_succ,
+      (inEnc.length + 0 + (rem + R)) + 1 + 1 by wr_omega, Assn.free_succ, Assn.free_succ,
       Assn.free_add'])
   sep_step
   sep_step
@@ -135,7 +137,7 @@ theorem l108Init_meets {w : ℕ} {prog : Program} {f copyP : ℕ} {m : ℕ → �
   sep_step
   simp only [Nat.sub_self, Assn.block_zero, one_mul]
   calc _ ≤ Assn.gc * Assn.gc := Assn.mul_le_mul_of_le
-        (Assn.credits_le_gc (by rw [hT]; unfold copyAugWordsCost; push_cast; omega))
+        (Assn.credits_le_gc (by rw [hT]; unfold copyAugWordsCost; push_cast; wr_omega))
         (le_trans (Assn.free_le_block _ _) (Assn.noDebt_block _ _))
     _ = Assn.gc := Assn.gc_mul_gc
 

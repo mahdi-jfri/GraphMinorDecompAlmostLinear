@@ -63,7 +63,7 @@ theorem IsRays.restrict {arcChoice : Fin R.cells.length → Bool} {hN : T.IsNest
   refine ⟨fun i => ⟨(hP.1 _).1, fun k => (hP.1 _).2 ⟨k.1, Nat.lt_of_lt_of_le k.2 ht⟩⟩,
     fun i j hij => hP.2.1 _ _ (fun h => hij (Fin.ext (Fin.mk.inj h))), ?_⟩
   have hsub := ofFn_getElem_sublist (xs := List.ofFn fun i : Fin K => (P i).first)
-    (fun i : Fin u => i.1) (fun i => by simp; omega) (fun i j hij => hij)
+    (fun i : Fin u => i.1) (fun i => by simp; wr_omega) (fun i j hij => hij)
   refine CyclicSublist.of_sublist_left ?_ hP.2.2
   convert hsub using 1
   apply List.ext_getElem (by simp)
@@ -250,12 +250,12 @@ theorem IsRayLinkage.append {S : Society} {K : ℕ} {P : Fin K → Path}
       if k < p₁.length then L₁.getD k ⟨[], []⟩ else L₂.getD (k - p₁.length) ⟨[], []⟩ := by
     intro k
     split_ifs with hk
-    · rw [List.getD_append _ _ _ _ (by omega)]
-    · rw [List.getD_append_right _ _ _ _ (by omega), hlen1]
+    · rw [List.getD_append _ _ _ _ (by wr_omega)]
+    · rw [List.getD_append_right _ _ _ _ (by wr_omega), hlen1]
   have hmem1 : ∀ k < p₁.length, L₁.getD k ⟨[], []⟩ ∈ L₁ := fun k hk => by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hmem2 : ∀ k < p₂.length, L₂.getD k ⟨[], []⟩ ∈ L₂ := fun k hk => by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   refine ⟨⟨fun q hq => ?_, hnd⟩, ⟨by simp [hlen1, hlen2], ?_, ?_⟩, ?_, ?_⟩
   · rcases List.mem_append.mp hq with h | h
     · exact hm1 q h
@@ -264,7 +264,7 @@ theorem IsRayLinkage.append {S : Society} {K : ℕ} {P : Fin K → Path}
     rw [hget k]
     split_ifs with hk1
     · simpa [List.getElem_append_left hk1] using hpath1 k hk1
-    · have hk2 : k - p₁.length < p₂.length := by simp at hk; omega
+    · have hk2 : k - p₁.length < p₂.length := by simp at hk; wr_omega
       have := hpath2 (k - p₁.length) hk2
       simpa [List.getElem_append_right (Nat.le_of_not_lt hk1)] using this
   · intro k₁ hk₁ k₂ hk₂ hne
@@ -272,15 +272,15 @@ theorem IsRayLinkage.append {S : Society} {K : ℕ} {P : Fin K → Path}
     rw [hget k₁, hget k₂]
     split_ifs with h1 h2 h2
     · exact hdisj1 k₁ h1 k₂ h2 hne
-    · exact hdisj _ (hmem1 k₁ h1) _ (hmem2 _ (by omega))
-    · exact (hdisj _ (hmem1 k₂ h2) _ (hmem2 _ (by omega))).symm
-    · exact hdisj2 _ (by omega) _ (by omega) (by omega)
+    · exact hdisj _ (hmem1 k₁ h1) _ (hmem2 _ (by wr_omega))
+    · exact (hdisj _ (hmem1 k₂ h2) _ (hmem2 _ (by wr_omega))).symm
+    · exact hdisj2 _ (by wr_omega) _ (by wr_omega) (by wr_omega)
   · intro k hk
     simp only [List.length_append] at hk
     rw [hget k]
     split_ifs with hk1
     · exact hprop1 k hk1
-    · exact hprop2 _ (by omega)
+    · exact hprop2 _ (by wr_omega)
   · unfold IsCoterminal Subgraph.AgreesOn at hcot1 hcot2 ⊢
     rw [selectedRays_append, (unionPaths_append L₁ L₂).1, (unionPaths_append L₁ L₂).2,
       (unionPaths_append _ _).1, (unionPaths_append _ _).2, Set.union_inter_distrib_right,

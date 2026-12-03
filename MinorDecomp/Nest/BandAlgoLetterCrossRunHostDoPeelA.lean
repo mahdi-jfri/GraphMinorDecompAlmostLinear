@@ -112,7 +112,7 @@ end
 
 private theorem free_split_le_pa (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_pa (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -152,24 +152,24 @@ private theorem peelA_pack_block (p S F fF encL : ℕ) (l1 l2 l3 l4 l5 : List �
         (Assn.block (p + 5 * S) encL * Assn.block (p + 5 * S + encL) (5 * S - encL)) *
         Assn.block (p + 10 * S) (40 * S) := interleave5_1_pa ..
     _ = Assn.block p (50 * S) := by
-        rw [block_merge_pa p F (2 * S - F) rfl, show F + (2 * S - F) = 2 * S by omega,
-          block_merge_pa (p + 2 * S) F (S - F) rfl, show F + (S - F) = S by omega,
-          block_merge_pa (p + 3 * S) fF (S - fF) rfl, show fF + (S - fF) = S by omega,
-          block_merge_pa (p + 4 * S) fF (S - fF) rfl, show fF + (S - fF) = S by omega,
-          block_merge_pa (p + 5 * S) encL (5 * S - encL) rfl, show encL + (5 * S - encL) = 5 * S by omega,
+        rw [block_merge_pa p F (2 * S - F) rfl, show F + (2 * S - F) = 2 * S by wr_omega,
+          block_merge_pa (p + 2 * S) F (S - F) rfl, show F + (S - F) = S by wr_omega,
+          block_merge_pa (p + 3 * S) fF (S - fF) rfl, show fF + (S - fF) = S by wr_omega,
+          block_merge_pa (p + 4 * S) fF (S - fF) rfl, show fF + (S - fF) = S by wr_omega,
+          block_merge_pa (p + 5 * S) encL (5 * S - encL) rfl, show encL + (5 * S - encL) = 5 * S by wr_omega,
           block_merge_pa p (2 * S) S rfl,
-          block_merge_pa p (2 * S + S) S (by omega),
-          block_merge_pa p (2 * S + S + S) S (by omega),
-          block_merge_pa p (2 * S + S + S + S) (5 * S) (by omega),
-          block_merge_pa p (2 * S + S + S + S + 5 * S) (40 * S) (by omega)]
-        congr 1; omega
+          block_merge_pa p (2 * S + S) S (by wr_omega),
+          block_merge_pa p (2 * S + S + S) S (by wr_omega),
+          block_merge_pa p (2 * S + S + S + S) (5 * S) (by wr_omega),
+          block_merge_pa p (2 * S + S + S + S + 5 * S) (40 * S) (by wr_omega)]
+        congr 1; wr_omega
 
 private theorem list16_pa_slots
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ) :
     let L := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15]
     ∃ (_ : L.length = 16),
-      L[0]'(by omega) = a0 ∧ L[1]'(by omega) = a1 ∧ L[2]'(by omega) = a2 ∧
-      L[3]'(by omega) = a3 ∧ L[14]'(by omega) = a14 :=
+      L[0]'(by wr_omega) = a0 ∧ L[1]'(by wr_omega) = a1 ∧ L[2]'(by wr_omega) = a2 ∧
+      L[3]'(by wr_omega) = a3 ∧ L[14]'(by wr_omega) = a14 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunRefineDesc_pa_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -178,9 +178,9 @@ private theorem lcRunRefineDesc_pa_slots (idx : Lemma107Idx) (st : LetterCrossSt
       (letterCrossRectDet idx (letterCrossCropDet idx) st)
     ∃ (D : List ℕ) (_ : D.length = 16),
       D = lcRunRefineDesc idx st pt ∧
-      D[0]'(by omega) = pt.pAT0 ∧ D[1]'(by omega) = pt.pAT1 ∧
-      D[2]'(by omega) = pt.pAT2 ∧ D[3]'(by omega) = pt.pALb ∧
-      D[14]'(by omega) = rf.M_A.F := by
+      D[0]'(by wr_omega) = pt.pAT0 ∧ D[1]'(by wr_omega) = pt.pAT1 ∧
+      D[2]'(by wr_omega) = pt.pAT2 ∧ D[3]'(by wr_omega) = pt.pALb ∧
+      D[14]'(by wr_omega) = rf.M_A.F := by
   dsimp only [lcRunRefineDesc]
   obtain ⟨hL, h0, h1, h2, h3, h14⟩ := list16_pa_slots ..
   exact ⟨_, hL, rfl, h0, h1, h2, h3, h14⟩
@@ -195,10 +195,10 @@ private theorem list75_pa_slots
       a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48, a49, a50, a51, a52, a53, a54, a55, a56,
       a57, a58, a59, a60, a61, a62, a63, a64, a65, a66, a67, a68, a69, a70, a71, a72, a73, a74]
     ∃ (_ : L.length = 75),
-      L[6]'(by omega) = a6 ∧ L[10]'(by omega) = a10 ∧ L[42]'(by omega) = a42 ∧
-      L[49]'(by omega) = a49 ∧ L[51]'(by omega) = a51 ∧ L[52]'(by omega) = a52 ∧
-      L[53]'(by omega) = a53 ∧ L[59]'(by omega) = a59 ∧ L[60]'(by omega) = a60 ∧
-      L[61]'(by omega) = a61 :=
+      L[6]'(by wr_omega) = a6 ∧ L[10]'(by wr_omega) = a10 ∧ L[42]'(by wr_omega) = a42 ∧
+      L[49]'(by wr_omega) = a49 ∧ L[51]'(by wr_omega) = a51 ∧ L[52]'(by wr_omega) = a52 ∧
+      L[53]'(by wr_omega) = a53 ∧ L[59]'(by wr_omega) = a59 ∧ L[60]'(by wr_omega) = a60 ∧
+      L[61]'(by wr_omega) = a61 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunSphereDesc_pa_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -209,11 +209,11 @@ private theorem lcRunSphereDesc_pa_slots (idx : Lemma107Idx) (st : LetterCrossSt
         (letterCrossRectDet idx (letterCrossCropDet idx) st))
     ∃ (D : List ℕ) (_ : D.length = 75),
       D = lcRunSphereDesc idx st pt ∧
-      D[6]'(by omega) = pt.pW1Phi ∧ D[10]'(by omega) = pt.pW2Phi ∧
-      D[42]'(by omega) = sp.fa ∧ D[49]'(by omega) = sp.Ωc.length ∧
-      D[51]'(by omega) = sp.W1.i1 ∧ D[52]'(by omega) = sp.W1.i2 ∧
-      D[53]'(by omega) = sp.W1.Φ.length ∧ D[59]'(by omega) = sp.W2.i1 ∧
-      D[60]'(by omega) = sp.W2.i2 ∧ D[61]'(by omega) = sp.W2.Φ.length := by
+      D[6]'(by wr_omega) = pt.pW1Phi ∧ D[10]'(by wr_omega) = pt.pW2Phi ∧
+      D[42]'(by wr_omega) = sp.fa ∧ D[49]'(by wr_omega) = sp.Ωc.length ∧
+      D[51]'(by wr_omega) = sp.W1.i1 ∧ D[52]'(by wr_omega) = sp.W1.i2 ∧
+      D[53]'(by wr_omega) = sp.W1.Φ.length ∧ D[59]'(by wr_omega) = sp.W2.i1 ∧
+      D[60]'(by wr_omega) = sp.W2.i2 ∧ D[61]'(by wr_omega) = sp.W2.Φ.length := by
   dsimp only [lcRunSphereDesc]
   obtain ⟨hL, h6, h10, h42, h49, h51, h52, h53, h59, h60, h61⟩ := list75_pa_slots ..
   exact ⟨_, hL, rfl, h6, h10, h42, h49, h51, h52, h53, h59, h60, h61⟩
@@ -223,13 +223,13 @@ private theorem free_split_peelA_pa (p S : ℕ) :
       Assn.free p (2 * S) * Assn.free (p + 2 * S) S *
       Assn.free (p + 3 * S) S * Assn.free (p + 4 * S) S *
       Assn.free (p + 5 * S) (5 * S) * Assn.free (p + 10 * S) (40 * S) := by
-  have h1 : 50 * S = 2 * S + (S + (S + (S + (5 * S + 40 * S)))) := by omega
+  have h1 : 50 * S = 2 * S + (S + (S + (S + (5 * S + 40 * S)))) := by wr_omega
   conv_lhs => rw [h1]
   repeat rw [Assn.free_add]
-  have e1 : p + 2 * S + S = p + 3 * S := by omega
-  have e2 : p + 3 * S + S = p + 4 * S := by omega
-  have e3 : p + 4 * S + S = p + 5 * S := by omega
-  have e4 : p + 5 * S + 5 * S = p + 10 * S := by omega
+  have e1 : p + 2 * S + S = p + 3 * S := by wr_omega
+  have e2 : p + 3 * S + S = p + 4 * S := by wr_omega
+  have e3 : p + 4 * S + S = p + 5 * S := by wr_omega
+  have e4 : p + 5 * S + 5 * S = p + 10 * S := by wr_omega
   rw [e1, e2, e3, e4]; simp only [Assn.free]; ac_rfl
 
 private theorem lcFlagsFin_len_pa (M : NodeMap) (Φ : List ℕ) (hΦ : ∀ z ∈ Φ, z < M.F) :
@@ -243,12 +243,12 @@ private theorem lcFlagsFin_len_pa (M : NodeMap) (Φ : List ℕ) (hΦ : ∀ z ∈
 
 private theorem lcRunHostSize_pos_pa (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MA_le_pa (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_A.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem pfA_peel_eq_pa (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (hfa : (letterCrossSphereDet idx (letterCrossCropDet idx)
@@ -301,7 +301,7 @@ private theorem pfA_cycLen_eq_pa (idx : Lemma107Idx) (st : LetterCrossStripOut)
 private theorem pfA_scr_le_pa (x : LcRunHostTwoChordIn) (S : ℕ)
     (hF : x.M.F ≤ S) (hL : x.len ≤ S) (hC : x.cycLen ≤ 4 * S) :
     lcRunHostPeelFarScrSize x ≤ 40 * S := by
-  dsimp only [lcRunHostPeelFarScrSize]; omega
+  dsimp only [lcRunHostPeelFarScrSize]; wr_omega
 
 private theorem pfA_cost_le_pa (x : LcRunHostTwoChordIn) (S : ℕ)
     (hS : 1 ≤ S) (hF : x.M.F ≤ S) (hL : x.len ≤ S)
@@ -310,7 +310,7 @@ private theorem pfA_cost_le_pa (x : LcRunHostTwoChordIn) (S : ℕ)
   dsimp only [lcRunHostPeelFarCost, lcRunHostTwoChordCycleCost, lcPeelCycleCost,
     peelMapSideCost, peelMapScanCost, peelMapBuildCost, markCycleFlagsCost,
     traceSideScanCost, alignCycleBySideCost, collectKeptFlagsCost,
-    copyPeeledTablesCost, rewirePeelT1Cost]; omega
+    copyPeeledTablesCost, rewirePeelT1Cost]; wr_omega
 
 private theorem pfA_tc_eq_pa (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (hfa : (letterCrossSphereDet idx (letterCrossCropDet idx)
@@ -340,11 +340,11 @@ public theorem lcRunHostDoPeelA_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
     Meets w p fn ((lcRunHostDoPeelASpec w).withCost fun x _ => lcRunHostDoPeelACost x.1 x.2.1) := by
   sep_enter ⟨idx, st, ptRf, ptSp⟩ with hFacts hRfF hSpF hhpW hw4
   dsimp only [lcRunHostDoPeelACost] at *
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
   have hS_pos : 1 ≤ S := lcRunHostSize_pos_pa idx st
   obtain ⟨DRf, hDRfL, hDRfEq, hRf0, hRf1, hRf2, hRf3, hRf14⟩ :=
     lcRunRefineDesc_pa_slots idx st ptRf
@@ -400,30 +400,30 @@ public theorem lcRunHostDoPeelA_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   have hpfA_scrLe : lcRunHostPeelFarScrSize pfA ≤ 40 * S :=
     pfA_scr_le_pa pfA S hMA_le hOmC_le hpfA_cycL
   sep_apply (free_split_peelA_pa (hp + 38 + 1577 * S) S)
-  have eA1 : hp + 38 + 1577 * S + 2 * S = hp + 38 + 1579 * S := by omega
-  have eA2 : hp + 38 + 1577 * S + 3 * S = hp + 38 + 1580 * S := by omega
-  have eA3 : hp + 38 + 1577 * S + 4 * S = hp + 38 + 1581 * S := by omega
-  have eA4 : hp + 38 + 1577 * S + 5 * S = hp + 38 + 1582 * S := by omega
-  have eA5 : hp + 38 + 1577 * S + 10 * S = hp + 38 + 1587 * S := by omega
+  have eA1 : hp + 38 + 1577 * S + 2 * S = hp + 38 + 1579 * S := by wr_omega
+  have eA2 : hp + 38 + 1577 * S + 3 * S = hp + 38 + 1580 * S := by wr_omega
+  have eA3 : hp + 38 + 1577 * S + 4 * S = hp + 38 + 1581 * S := by wr_omega
+  have eA4 : hp + 38 + 1577 * S + 5 * S = hp + 38 + 1582 * S := by wr_omega
+  have eA5 : hp + 38 + 1577 * S + 10 * S = hp + 38 + 1587 * S := by wr_omega
   rw [eA1, eA2, eA3, eA4, eA5]
-  sep_apply (free_split_le_pa (hp + 38 + 1577 * S) (rf.M_A.F + rf.M_A.F) (2 * S) (by omega))
+  sep_apply (free_split_le_pa (hp + 38 + 1577 * S) (rf.M_A.F + rf.M_A.F) (2 * S) (by wr_omega))
   sep_apply (free_split_le_pa (hp + 38 + 1579 * S) rf.M_A.F S hMA_le)
   sep_apply (free_split_le_pa (hp + 38 + 1580 * S) rf.M_A.F S hMA_le)
   sep_apply (free_split_le_pa (hp + 38 + 1581 * S) rf.M_A.F S hMA_le)
-  sep_apply (free_split_le_pa (hp + 38 + 1582 * S) (1 + 4 * rf.M_A.F) (5 * S) (by omega))
+  sep_apply (free_split_le_pa (hp + 38 + 1582 * S) (1 + 4 * rf.M_A.F) (5 * S) (by wr_omega))
   sep_apply (free_split_le_pa (hp + 38 + 1587 * S) (lcRunHostPeelFarScrSize pfA) (40 * S) hpfA_scrLe)
-  have hpe1 : pfA.e1 + pfA.len < 2 ^ w := by dsimp only [pfA]; omega
-  have hpe2 : pfA.e2 + pfA.len < 2 ^ w := by dsimp only [pfA]; omega
-  have hps1 : pfA.s1 + pfA.len < 2 ^ w := by dsimp only [pfA]; omega
-  have hps2 : pfA.s2 + pfA.len < 2 ^ w := by dsimp only [pfA]; omega
-  have hpF4 : pfA.M.F + 4 < 2 ^ w := by dsimp only [pfA]; omega
-  have hpSideW : hp + 38 + 1577 * S + pfA.M.F + pfA.M.F < 2 ^ w := by dsimp only [pfA]; omega
-  have hpOtnW : hp + 38 + 1579 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; omega
-  have hpNT0W : hp + 38 + 1580 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; omega
-  have hpNT1W : hp + 38 + 1581 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; omega
-  have hpBdryW : hp + 24 + 1 < 2 ^ w := by omega
-  have hpEncW : hp + 38 + 1582 * S + (1 + 4 * pfA.M.F) < 2 ^ w := by dsimp only [pfA]; omega
-  have hpScrAW : hp + 38 + 1587 * S + lcRunHostPeelFarScrSize pfA < 2 ^ w := by omega
+  have hpe1 : pfA.e1 + pfA.len < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpe2 : pfA.e2 + pfA.len < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hps1 : pfA.s1 + pfA.len < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hps2 : pfA.s2 + pfA.len < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpF4 : pfA.M.F + 4 < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpSideW : hp + 38 + 1577 * S + pfA.M.F + pfA.M.F < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpOtnW : hp + 38 + 1579 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpNT0W : hp + 38 + 1580 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpNT1W : hp + 38 + 1581 * S + pfA.M.F < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpBdryW : hp + 24 + 1 < 2 ^ w := by wr_omega
+  have hpEncW : hp + 38 + 1582 * S + (1 + 4 * pfA.M.F) < 2 ^ w := by dsimp only [pfA]; wr_omega
+  have hpScrAW : hp + 38 + 1587 * S + lcRunHostPeelFarScrSize pfA < 2 ^ w := by wr_omega
   have hpfA_cyc : pfA.M.toMap.IsCycle
       (lcTwoChordCycleDet pfA.M ⟨pfA.f, pfA.hf⟩ pfA.len pfA.s1 pfA.e1 pfA.s2 pfA.e2 pfA.Φ1 pfA.Φ2).1 := by
     change rf.M_A.toMap.IsCycle
@@ -440,7 +440,7 @@ public theorem lcRunHostDoPeelA_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   sep_apply (show Assn.list ptSp.pDesc DSp = Assn.list ptSp.pDesc (lcRunSphereDesc idx st ptSp) by
     rw [hDSpEq])
   rw [hpfA_peel]
-  set farA := lcRunHostFarA idx st
+  wr_set farA := lcRunHostFarA idx st
   sep_apply (free_le_block_pa (hp + 38 + 1577 * S + (rf.M_A.F + rf.M_A.F)) (2 * S - (rf.M_A.F + rf.M_A.F)))
   sep_apply (free_le_block_pa (hp + 38 + 1579 * S + rf.M_A.F) (S - rf.M_A.F))
   sep_apply (free_le_block_pa (hp + 38 + 1580 * S + rf.M_A.F) (S - rf.M_A.F))
@@ -449,29 +449,29 @@ public theorem lcRunHostDoPeelA_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   sep_apply (free_le_block_pa (hp + 38 + 1587 * S + lcRunHostPeelFarScrSize pfA)
     (40 * S - lcRunHostPeelFarScrSize pfA))
   have hEL : farA.1.encode.length ≤ 1 + 4 * rf.M_A.F := by
-    rw [glueNodeMap_encode_length]; omega
+    rw [glueNodeMap_encode_length]; wr_omega
   sep_apply (show Assn.block (hp + 38 + 1577 * S + rf.M_A.F) rf.M_A.F *
       Assn.block (hp + 38 + 1577 * S + (rf.M_A.F + rf.M_A.F)) (2 * S - (rf.M_A.F + rf.M_A.F)) =
       Assn.block (hp + 38 + 1577 * S + rf.M_A.F) (2 * S - rf.M_A.F) by
-    rw [block_merge_pa _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pa _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1580 * S + farA.1.F) (rf.M_A.F - farA.1.F) *
       Assn.block (hp + 38 + 1580 * S + rf.M_A.F) (S - rf.M_A.F) =
       Assn.block (hp + 38 + 1580 * S + farA.1.F) (S - farA.1.F) by
-    rw [block_merge_pa _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pa _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1581 * S + farA.1.F) (rf.M_A.F - farA.1.F) *
       Assn.block (hp + 38 + 1581 * S + rf.M_A.F) (S - rf.M_A.F) =
       Assn.block (hp + 38 + 1581 * S + farA.1.F) (S - farA.1.F) by
-    rw [block_merge_pa _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pa _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1582 * S + farA.1.encode.length)
         (1 + 4 * rf.M_A.F - farA.1.encode.length) *
       Assn.block (hp + 38 + 1582 * S + (1 + 4 * rf.M_A.F)) (5 * S - (1 + 4 * rf.M_A.F)) =
       Assn.block (hp + 38 + 1582 * S + farA.1.encode.length) (5 * S - farA.1.encode.length) by
-    rw [block_merge_pa _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pa _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1587 * S) (lcRunHostPeelFarScrSize pfA) *
       Assn.block (hp + 38 + 1587 * S + lcRunHostPeelFarScrSize pfA)
         (40 * S - lcRunHostPeelFarScrSize pfA) =
       Assn.block (hp + 38 + 1587 * S) (40 * S) by
-    rw [block_merge_pa _ _ _ rfl]; congr 1; omega)
+    rw [block_merge_pa _ _ _ rfl]; congr 1; wr_omega)
   obtain ⟨junkA, hjEq, hjLe⟩ : ∃ J : Assn,
       (Assn.block (hp + 38 + 1577 * S + rf.M_A.F) (2 * S - rf.M_A.F) *
        Assn.block (hp + 38 + 1579 * S + rf.M_A.F) (S - rf.M_A.F) *
@@ -488,7 +488,7 @@ public theorem lcRunHostDoPeelA_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
     refine ⟨_, rfl, ?_⟩
     have hPack := peelA_pack_block (hp + 38 + 1577 * S) S rf.M_A.F farA.1.F farA.1.encode.length
       farA.2.1 farA.2.2.1 (tab farA.1.F farA.1.t0N) (tab farA.1.F farA.1.t1N) farA.1.encode
-      hFarASideL hFarAOtnL (by simp) (by simp) rfl hMA_le hFarAFle (by omega)
+      hFarASideL hFarAOtnL (by simp) (by simp) rfl hMA_le hFarAFle (by wr_omega)
     rw [eA1, eA2, eA3, eA4, eA5] at hPack
     exact hPack
   sep_apply hjEq

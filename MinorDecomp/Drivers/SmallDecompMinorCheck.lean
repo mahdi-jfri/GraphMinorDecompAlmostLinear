@@ -83,7 +83,7 @@ def OwnerMatches (hn gn : ℕ) (branches : List (List ℕ)) (owner : List ℕ) :
 theorem ownerMatches_nil (hn gn : ℕ) :
     OwnerMatches hn gn [] (List.replicate gn hn) := by
   refine ⟨by simp, by simp, by simp, fun v hv => ⟨by simp, ?_⟩⟩
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_replicate]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_replicate]
   simp
 
 theorem ownerMatches_snoc {hn gn : ℕ} {branches : List (List ℕ)} {owner b : List ℕ}
@@ -138,9 +138,9 @@ theorem ownerMatches_snoc {hn gn : ℕ} {branches : List (List ℕ)} {owner b : 
         · simp only [hvb, ↓reduceIte, iff_false]
           intro heq
           by_cases hown : owner.getD v hn = hn
-          · omega
+          · wr_omega
           · rcases Nat.lt_or_ge (owner.getD v hn) branches.length with hlt | hge
-            · omega
+            · wr_omega
             · -- Cannot happen: `owner[v]` is either `< branches.length` or `hn`.
               have : ∃ k < branches.length, v ∈ branches.getD k [] := by
                 by_contra hnone
@@ -148,10 +148,10 @@ theorem ownerMatches_snoc {hn gn : ℕ} {branches : List (List ℕ)} {owner b : 
                 exact hown ((hget v hv).2.mpr hnone)
               obtain ⟨k, hk, hvk⟩ := this
               have := ((hget v hv).1 k hk).mpr hvk
-              omega
+              wr_omega
     · by_cases hvb : v ∈ b
       · simp only [hvb, ↓reduceIte]
-        refine ⟨fun h => by omega, fun hall => ?_⟩
+        refine ⟨fun h => by wr_omega, fun hall => ?_⟩
         have hlast := hall branches.length (by simp)
         rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero] at hlast
         exact (hlast hvb).elim
@@ -164,7 +164,7 @@ theorem ownerMatches_snoc {hn gn : ℕ} {branches : List (List ℕ)} {owner b : 
           · rw [List.getD_append _ _ _ _ hk']; exact hall k hk'
           · rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]; exact hvb
         · intro hall k hk
-          have hk' : k < (branches ++ [b]).length := by simp; omega
+          have hk' : k < (branches ++ [b]).length := by simp; wr_omega
           have := hall k hk'
           rwa [List.getD_append _ _ _ _ hk] at this
 
@@ -204,7 +204,7 @@ def scanBranchVertsSpec (w : ℕ) : Spec (List ℕ × ℕ × ℕ × ℕ × ℕ �
 
 private theorem drop_take_succ {ws : List ℕ} {pos i : ℕ} (h : pos + i < ws.length) :
     (ws.drop pos).take (i + 1) = (ws.drop pos).take i ++ [ws[pos + i]'h] := by
-  have hi : i < (ws.drop pos).length := by simp; omega
+  have hi : i < (ws.drop pos).length := by simp; wr_omega
   rw [List.take_succ_eq_append_getElem hi]
   simp [List.getElem_drop]
 
@@ -227,7 +227,7 @@ private theorem branchAssignOk_snoc {hn gn x : ℕ} {owner b : List ℕ} {v : �
     have hnot : v ∉ b := by
       intro hmem
       simp only [hmem, ↓reduceIte] at hcur
-      omega
+      wr_omega
     simp only [hnot, ↓reduceIte] at hcur
     refine ⟨List.nodup_append.mpr ⟨hok.1, List.nodup_singleton v, fun u hu w hw => ?_⟩, ?_⟩
     · rw [List.mem_singleton.mp hw]; rintro rfl; exact hnot hu
@@ -240,31 +240,31 @@ theorem scanBranchVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some scanBranchVerts) :
     Meets w p f (scanBranchVertsSpec w) := by
   sep_enter ⟨ws, pos, blen, x, hn, gn, owner⟩ with hlen hown hx hhn hcand hownPtr
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_for (fun i (r : ℕ × ℕ) =>
     ⟨[cand, pos, blen, x, hn, gn, ownPtr, i, r.1, r.2],
       i ≤ blen ∧ BranchAssignOk hn gn owner ((ws.drop pos).take i),
       30 * (blen - i) + 20,
       [Assn.list cand ws, Assn.list ownPtr (assignOwner owner x ((ws.drop pos).take i))]⟩)
     with ⟨oldV, oldCur⟩
-  · have hpi : pos + i < ws.length := by omega
-    have hpi_fit : cand + pos + i < 2 ^ w := by omega
-    have hpi_eq : cand + pos + i - cand = pos + i := by omega
+  · have hpi : pos + i < ws.length := by wr_omega
+    have hpi_fit : cand + pos + i < 2 ^ w := by wr_omega
+    have hpi_eq : cand + pos + i - cand = pos + i := by wr_omega
     sep_step
     subst hv
     sep_step
     · have hv_lt : ws[pos + i]'hpi < gn := hcond
       have hcur_len : (assignOwner owner x ((ws.drop pos).take i)).length = gn := by
         rw [assignOwner_length, hown]
-      have hov_fit : ownPtr + ws[pos + i]'hpi < 2 ^ w := by omega
-      have hov_eq : ownPtr + ws[pos + i]'hpi - ownPtr = ws[pos + i]'hpi := by omega
+      have hov_fit : ownPtr + ws[pos + i]'hpi < 2 ^ w := by wr_omega
+      have hov_eq : ownPtr + ws[pos + i]'hpi - ownPtr = ws[pos + i]'hpi := by wr_omega
       sep_step
       subst hcur
       sep_step
       · have hstep : BranchAssignOk hn gn owner ((ws.drop pos).take (i + 1)) := by
           rw [drop_take_succ hpi, branchAssignOk_snoc hown hx hinv_1]
           refine ⟨hv_lt, ?_⟩
-          rw [List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]
           exact hcond_1
         have hown_next : (assignOwner owner x ((ws.drop pos).take i)).set (ws[pos + i]'hpi) x =
             assignOwner owner x ((ws.drop pos).take (i + 1)) := by
@@ -276,38 +276,38 @@ theorem scanBranchVerts_meets {w : ℕ} {p : Program} {f : ℕ}
           have hsub : BranchAssignOk hn gn owner ((ws.drop pos).take (i + 1)) := by
             have htk : (ws.drop pos).take (i + 1) =
                 ((ws.drop pos).take blen).take (i + 1) := by
-              rw [List.take_take, Nat.min_eq_left (by omega)]
+              rw [List.take_take, Nat.min_eq_left (by wr_omega)]
             rw [htk]
             exact ⟨hfull.1.sublist (List.take_sublist _ _),
               fun u hu => hfull.2 u (List.mem_of_mem_take hu)⟩
           rw [drop_take_succ hpi, branchAssignOk_snoc hown hx hinv_1] at hsub
           have heq := hsub.2
-          rw [List.getD_eq_getElem _ _ (by omega)] at heq
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at heq
           exact hcond_1 heq
         have hlen_cur : (assignOwner owner x ((ws.drop pos).take i)).length = gn := by
           rw [assignOwner_length, hown]
         sep_apply Assn.list_le_block (a := ownPtr) hlen_cur
         sep_run
-        · simp only [show (0 : ℕ) ≠ 1 by omega, ↓reduceIte]
-          exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+        · simp only [show (0 : ℕ) ≠ 1 by wr_omega, ↓reduceIte]
+          exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
     · have hnot : ¬ BranchAssignOk hn gn owner ((ws.drop pos).take blen) := by
         intro hfull
         have hmem : ws[pos + i]'hpi ∈ (ws.drop pos).take blen := by
-          have hi : i < ((ws.drop pos).take blen).length := by simp; omega
+          have hi : i < ((ws.drop pos).take blen).length := by simp; wr_omega
           have hget : ((ws.drop pos).take blen)[i]'hi = ws[pos + i]'hpi := by
             simp [List.getElem_take, List.getElem_drop]
           exact hget ▸ List.getElem_mem hi
         have := (hfull.2 _ hmem).1
-        omega
+        wr_omega
       have hlen_cur : (assignOwner owner x ((ws.drop pos).take i)).length = gn := by
         rw [assignOwner_length, hown]
       sep_apply Assn.list_le_block (a := ownPtr) hlen_cur
       sep_run
-      · simp only [show (0 : ℕ) ≠ 1 by omega, ↓reduceIte]
-        exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+      · simp only [show (0 : ℕ) ≠ 1 by wr_omega, ↓reduceIte]
+        exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
   · sep_run
     simp only [↓reduceIte]
-    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
 
 /-! ## Procedure 2: `parseMinorBranches` -/
 
@@ -375,7 +375,7 @@ theorem encLists_prefix_unique {b₁ b₂ : List (List ℕ)} {t₁ t₂ : List �
         simp only [List.flatMap_cons, encList, List.cons_append, List.append_assoc] at he
         injection he with hal hrest2
         have hab := List.append_inj hrest2 hal
-        have ⟨has, hs⟩ := ih bs s₁ s₂ (by simp at hl; omega) hab.2
+        have ⟨has, hs⟩ := ih bs s₁ s₂ (by simp at hl; wr_omega) hab.2
         exact ⟨congrArg₂ List.cons hab.1 has, hs⟩
   exact haux b₁ b₂ t₁ t₂ hlen hrest
 
@@ -388,13 +388,13 @@ theorem exists_minorBranchesParsed_of_dedup {H G : Graph} {M : MinorModel}
   let pos := 1 + (encLists M.branch).length
   have htake : (0 :: M.encode).take pos = 0 :: encLists M.branch := by
     change ((0 :: encLists M.branch) ++ encList M.edge).take pos = 0 :: encLists M.branch
-    exact List.take_left' (by simp [pos]; omega)
+    exact List.take_left' (by simp [pos]; wr_omega)
   have hdrop : (0 :: M.encode).drop pos = encList M.edge := by
     change ((0 :: encLists M.branch) ++ encList M.edge).drop pos = encList M.edge
-    exact List.drop_left' (by simp [pos]; omega)
-  have hpos_ge : 2 ≤ pos := by simp [pos, encLists]; omega
+    exact List.drop_left' (by simp [pos]; wr_omega)
+  have hpos_ge : 2 ≤ pos := by simp [pos, encLists]; wr_omega
   have hpos_le : pos ≤ (0 :: M.encode).length := by
-    simp [pos, MinorModel.encode]; omega
+    simp [pos, MinorModel.encode]; wr_omega
   -- Construct `owner` by folding `assignOwner` over `M.branch`.
   have hown_ex : ∀ (k : ℕ) (hk : k ≤ M.branch.length),
       ∃ owner, OwnerMatches H.n G.n (M.branch.take k) owner := by
@@ -408,7 +408,7 @@ theorem exists_minorBranchesParsed_of_dedup {H G : Graph} {M : MinorModel}
       have htake_k : M.branch.take (k + 1) = M.branch.take k ++ [M.branch[k]'hklt] :=
         List.take_succ_eq_append_getElem hklt
       rw [htake_k]
-      have hlen_k : (M.branch.take k).length = k := by simp; omega
+      have hlen_k : (M.branch.take k).length = k := by simp; wr_omega
       have hb_pos : 0 < (M.branch[k]'hklt).length := by
         obtain ⟨⟨v, hv⟩⟩ := (hconn k (hblen ▸ hklt)).nonempty
         simp only [MinorModel.branchSet, Set.mem_ofPred_eq, List.getD_eq_getElem _ _ hklt] at hv
@@ -422,13 +422,13 @@ theorem exists_minorBranchesParsed_of_dedup {H G : Graph} {M : MinorModel}
         refine ⟨hvlt, (hm.2.2.2 v hvlt).2.mpr fun j hj => ?_⟩
         rw [hlen_k] at hj
         have hjlt : j < M.branch.length := lt_trans hj hklt
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take]
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_take]
         intro hvj
         have hvjs : v ∈ M.branchSet j := by
           simp only [MinorModel.branchSet, Set.mem_ofPred_eq, List.getD_eq_getElem _ _ hjlt]
           exact hvj
         exact Set.disjoint_left.mp (hdisj j (hblen ▸ hjlt) k (hblen ▸ hklt) (Nat.ne_of_lt hj)) hvjs hvs
-      exact ⟨_, ownerMatches_snoc hm (by omega) hb_pos hb_ok⟩
+      exact ⟨_, ownerMatches_snoc hm (by wr_omega) hb_pos hb_ok⟩
   obtain ⟨owner, hm⟩ := hown_ex M.branch.length le_rfl
   rw [List.take_length] at hm
   exact ⟨pos, owner, ⟨hpos_ge, hpos_le, hblen, htake, hm⟩, hdrop⟩
@@ -502,9 +502,9 @@ private theorem parse_fail_of_prefix_mismatch {ws : List ℕ} {hn gn x pos : ℕ
           simp only [List.flatMap_cons, encList, List.cons_append, List.append_assoc] at he
           injection he with hal hr
           have hab := List.append_inj hr hal
-          have ⟨has, hs⟩ := ih bs' s₁ s₂ (by simp at hl; omega) hab.2
+          have ⟨has, hs⟩ := ih bs' s₁ s₂ (by simp at hl; wr_omega) hab.2
           exact ⟨congrArg₂ List.cons hab.1 has, hs⟩
-    exact haux bs (branches.take x) _ _ (by simp [hbs_len, hblen']; omega) heq2
+    exact haux bs (branches.take x) _ _ (by simp [hbs_len, hblen']; wr_omega) heq2
   have hxlt : x < branches.length := hblen' ▸ hx
   have hdrop_cons : branches.drop x = branches[x]'hxlt :: branches.drop (x + 1) :=
     List.drop_eq_getElem_cons hxlt
@@ -512,22 +512,22 @@ private theorem parse_fail_of_prefix_mismatch {ws : List ℕ} {hn gn x pos : ℕ
   simp only [hdrop_cons, List.flatMap_cons, encList, List.cons_append, List.append_assoc] at hdrop_ws
   have hpos_lt : pos < ws.length := by
     have hlen_d : 0 < (ws.drop pos).length := by rw [hdrop_ws]; simp
-    simp at hlen_d; omega
+    simp at hlen_d; wr_omega
   rcases hfail with hge | ⟨hp, hzero | htoolong | hbad⟩
-  · omega
+  · wr_omega
   · have hhd : ws[pos]'hp = (branches[x]'hxlt).length := by
-      have h0 : (ws.drop pos)[0]'(by simp; omega) = ws[pos]'hp := by simp
+      have h0 : (ws.drop pos)[0]'(by simp; wr_omega) = ws[pos]'hp := by simp
       rw [← h0]; simp [hdrop_ws]
     have hpos_b := (hown'.2.1 _ (List.getElem_mem hxlt)).2.1
-    omega
+    wr_omega
   · have hhd : ws[pos]'hp = (branches[x]'hxlt).length := by
-      have h0 : (ws.drop pos)[0]'(by simp; omega) = ws[pos]'hp := by simp
+      have h0 : (ws.drop pos)[0]'(by simp; wr_omega) = ws[pos]'hp := by simp
       rw [← h0]; simp [hdrop_ws]
     have hlen_d : (ws.drop pos).length ≥ 1 + (branches[x]'hxlt).length := by
-      rw [hdrop_ws]; simp; omega
-    simp at hlen_d; omega
+      rw [hdrop_ws]; simp; wr_omega
+    simp at hlen_d; wr_omega
   · have hhd : ws[pos]'hp = (branches[x]'hxlt).length := by
-      have h0 : (ws.drop pos)[0]'(by simp; omega) = ws[pos]'hp := by simp
+      have h0 : (ws.drop pos)[0]'(by simp; wr_omega) = ws[pos]'hp := by simp
       rw [← h0]; simp [hdrop_ws]
     have hseg : (ws.drop (pos + 1)).take (ws[pos]'hp) = branches[x]'hxlt := by
       have hd1 : ws.drop (pos + 1) = (ws.drop pos).tail := by
@@ -541,7 +541,7 @@ private theorem parse_fail_of_prefix_mismatch {ws : List ℕ} {hn gn x pos : ℕ
     rw [htake_eq.1]
     have hjlt : j < x := by simpa [hbs_len] using hj
     have hjbr : j < branches.length := lt_trans hjlt hxlt
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_take]
     intro hvj
     have hvi : v ∈ branches.getD j [] := by rw [List.getD_eq_getElem _ _ hjbr]; exact hvj
     have hvx : v ∈ branches.getD x [] := by rw [List.getD_eq_getElem _ _ hxlt]; exact hv
@@ -556,14 +556,14 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
   sep_step
   · -- `ws.length < 2`
     have hno : ¬ ∃ pos branches owner, MinorBranchesParsed ws pos hn gn branches owner := by
-      rintro ⟨pos, _, _, hge, hle, _⟩; omega
+      rintro ⟨pos, _, _, hge, hle, _⟩; wr_omega
     sep_apply Assn.list_le_block (a := ownPtr) (List.length_replicate (n := gn) (a := hn))
     sep_run
     simp only [↓reduceIte]
-    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
   · -- `2 ≤ ws.length`
-    have h0lt : 0 < ws.length := by omega
-    have h1lt : 1 < ws.length := by omega
+    have h0lt : 0 < ws.length := by wr_omega
+    have h1lt : 1 < ws.length := by wr_omega
     sep_step -- `skip` after `if len < 2`
     sep_step -- `tag := mem[cand]`
     sep_step -- `if tag == 0`
@@ -597,14 +597,14 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
               sep_apply Assn.list_le_block (a := ownPtr) hown_bs.1
               sep_run
               simp only [↓reduceIte]
-              exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+              exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
             · -- `blen ≠ 0`
               have hbl_pos : 0 < ws[pos]'hpl := Nat.pos_of_ne_zero hcond_4
               sep_step -- `skip`
               sep_step -- `rem := len - pos`
               sep_step -- `if blen < rem`
               · -- `blen < ws.length - pos`: call `scanV`
-                have hfit_b : pos + 1 + ws[pos]'hpl ≤ ws.length := by omega
+                have hfit_b : pos + 1 + ws[pos]'hpl ≤ ws.length := by wr_omega
                 have hown_len : own.length = gn := hown_bs.1
                 sep_step from (ws, pos + 1, ws[pos]'hpl, x, hn, gn, own)
                 sep_step -- `if ok == 0`
@@ -614,24 +614,24 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
                     have hiff : ok = 1 ↔ BranchAssignOk hn gn own ((ws.drop (pos + 1)).take (ws[pos]'hpl)) := by
                       assumption
                     have := hiff.mpr hgood
-                    omega
+                    wr_omega
                   have hno := parse_fail_of_prefix_mismatch hhi hbs_len htake_pos hinv_2 hown_bs
                     (Or.inr ⟨hpl, Or.inr (Or.inr hbad)⟩)
-                  simp only [show ok ≠ 1 by omega, ↓reduceIte] at *
+                  simp only [show ok ≠ 1 by wr_omega, ↓reduceIte] at *
                   sep_run
                   · simp only [↓reduceIte]
-                    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+                    exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
                   · exact fun _ => hno
                 · -- `ok = 1`: advance `pos` and `bs`.
                   have hok_bit : ok = 0 ∨ ok = 1 := by assumption
-                  have hok1 : ok = 1 := by rcases hok_bit with h | h <;> omega
+                  have hok1 : ok = 1 := by rcases hok_bit with h | h <;> wr_omega
                   have hiff : ok = 1 ↔ BranchAssignOk hn gn own ((ws.drop (pos + 1)).take (ws[pos]'hpl)) := by
                     assumption
                   have hgood : BranchAssignOk hn gn own ((ws.drop (pos + 1)).take (ws[pos]'hpl)) :=
                     hiff.mp hok1
                   simp only [hok1, ↓reduceIte] at *
                   let b := (ws.drop (pos + 1)).take (ws[pos]'hpl)
-                  have hb_len : b.length = ws[pos]'hpl := by simp [b]; omega
+                  have hb_len : b.length = ws[pos]'hpl := by simp [b]; wr_omega
                   have htake_next : ws.take (pos + 1 + ws[pos]'hpl) =
                       0 :: hn :: (bs ++ [b]).flatMap encList := by
                     have h1 : ws.take (pos + 1 + ws[pos]'hpl) =
@@ -645,26 +645,26 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
                     simp [List.cons_append]
                   have hown_next : OwnerMatches hn gn (bs ++ [b]) (assignOwner own x b) := by
                     rw [← hbs_len]
-                    exact ownerMatches_snoc hown_bs (by omega) (by omega) hgood
+                    exact ownerMatches_snoc hown_bs (by wr_omega) (by wr_omega) hgood
                   sep_run
                   exact ⟨bs ++ [b], by simp [hbs_len], htake_next, hown_next⟩
               · -- `ws.length - pos ≤ blen`: fail.
                 have hno := parse_fail_of_prefix_mismatch hhi hbs_len htake_pos hinv_2 hown_bs
-                  (Or.inr ⟨hpl, Or.inr (Or.inl (by omega))⟩)
+                  (Or.inr ⟨hpl, Or.inr (Or.inl (by wr_omega))⟩)
                 sep_apply Assn.list_le_block (a := ownPtr) hown_bs.1
                 sep_run
                 simp only [↓reduceIte]
-                exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+                exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
           · -- `ws.length ≤ pos`: fail.
             have hno := parse_fail_of_prefix_mismatch hhi hbs_len htake_pos hinv_2 hown_bs
-              (Or.inl (by omega))
+              (Or.inl (by wr_omega))
             sep_apply Assn.list_le_block (a := ownPtr) hown_bs.1
             sep_run
             simp only [↓reduceIte]
-            exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+            exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
         · -- Exit loop: `x = hn`, return `pos ≥ 2`.
           obtain ⟨bs, hbs_len, htake_pos, hown_bs⟩ := hinv_3
-          have hpos_ne : pos ≠ 0 := by omega
+          have hpos_ne : pos ≠ 0 := by wr_omega
           have hparsed : MinorBranchesParsed ws pos hn gn bs own := by
             refine ⟨hinv_1, hinv_2, hbs_len, ?_, hown_bs⟩
             rw [htake_pos, encLists, hbs_len]
@@ -672,7 +672,7 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
           simp only [hpos_ne, ↓reduceIte]
           exact le_trans (mul_comm _ _).le (Assn.mul_le_mul_of_le
             (Assn.le_iSup_of bs (Assn.le_iSup_of own (by simp [hparsed])))
-            (Assn.noDebt_credits (by omega)).le_gc)
+            (Assn.noDebt_credits (by wr_omega)).le_gc)
         · -- Entry of `for` loop.
           refine ⟨[], rfl, ?_, ownerMatches_nil hn gn⟩
           rw [List.take_succ_eq_append_getElem h1lt, List.take_succ_eq_append_getElem h0lt]
@@ -681,24 +681,24 @@ theorem parseMinorBranches_meets {w : ℕ} {p : Program} {f scanV : ℕ}
         have hno : ¬ ∃ pos branches owner, MinorBranchesParsed ws pos hn gn branches owner := by
           rintro ⟨pos, branches, _, hge, hle, hblen, htake, _⟩
           have h1 := congrArg (fun l => l.getD 1 0) htake
-          rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take, encLists, hblen] at h1
+          rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_take, encLists, hblen] at h1
           simp only [List.getD_cons_succ, List.getD_cons_zero] at h1
           exact hcond_2 h1
         sep_apply Assn.list_le_block (a := ownPtr) (List.length_replicate (n := gn) (a := hn))
         sep_run
         simp only [↓reduceIte]
-        exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+        exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
     · -- `ws[0] ≠ 0`
       have hno : ¬ ∃ pos branches owner, MinorBranchesParsed ws pos hn gn branches owner := by
         rintro ⟨pos, branches, _, hge, hle, _, htake, _⟩
         have h0 := congrArg (fun l => l.getD 0 0) htake
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_take] at h0
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_take] at h0
         simp only [List.getD_cons_zero] at h0
         exact hcond_1 h0
       sep_apply Assn.list_le_block (a := ownPtr) (List.length_replicate (n := gn) (a := hn))
       sep_run
       simp only [↓reduceIte]
-      exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by omega)).le_gc)
+      exact (mul_comm _ _).le.trans (Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (by wr_omega)).le_gc)
 
 /-! ## Procedure 3: `relaxBranchOnce`, `checkBranchReach`, `checkMinorConnectivity` -/
 
@@ -768,7 +768,7 @@ private theorem reachSound_set_of_adj {G : Graph} {S : Set ℕ} {s : ℕ} {hs : 
   · subst hyv
     obtain ⟨huS, hru_r⟩ := hS.2 u hu_lt hru
     exact ⟨hvS, hru_r.trans (SimpleGraph.Adj.reachable (show (G.adj.induce S).Adj ⟨u, huS⟩ ⟨y, hvS⟩ from hadj))⟩
-  · rw [List.getD_eq_getElem _ _ (by simp [hS.1]; omega), List.getElem_set_ne (Ne.symm hyv),
+  · rw [List.getD_eq_getElem _ _ (by simp [hS.1]; wr_omega), List.getElem_set_ne (Ne.symm hyv),
       ← List.getD_eq_getElem _ _ (by rw [hS.1]; exact hy)] at hget
     exact hS.2 y hy hget
 
@@ -783,7 +783,7 @@ private theorem reach_set_mono {n : ℕ} {reach : List ℕ} (hlen : reach.length
     exact h
 
 private theorem edgeCells_getElem_even (E : List (ℕ × ℕ)) {j : ℕ} (hj : j < E.length) :
-    (edgeCells E)[2 * j]'(by rw [length_edgeCells]; omega) = (E[j]'hj).1 := by
+    (edgeCells E)[2 * j]'(by rw [length_edgeCells]; wr_omega) = (E[j]'hj).1 := by
   induction E generalizing j with
   | nil => simp at hj
   | cons e es ih =>
@@ -792,11 +792,11 @@ private theorem edgeCells_getElem_even (E : List (ℕ × ℕ)) {j : ℕ} (hj : j
     | succ j =>
       have hj' : j < es.length := by simpa using hj
       have hcons : edgeCells (e :: es) = e.1 :: e.2 :: edgeCells es := rfl
-      simp only [hcons, show 2 * (j + 1) = (2 * j) + 2 by omega, List.getElem_cons_succ]
+      simp only [hcons, show 2 * (j + 1) = (2 * j) + 2 by wr_omega, List.getElem_cons_succ]
       exact ih hj'
 
 private theorem edgeCells_getElem_odd (E : List (ℕ × ℕ)) {j : ℕ} (hj : j < E.length) :
-    (edgeCells E)[2 * j + 1]'(by rw [length_edgeCells]; omega) = (E[j]'hj).2 := by
+    (edgeCells E)[2 * j + 1]'(by rw [length_edgeCells]; wr_omega) = (E[j]'hj).2 := by
   induction E generalizing j with
   | nil => simp at hj
   | cons e es ih =>
@@ -805,7 +805,7 @@ private theorem edgeCells_getElem_odd (E : List (ℕ × ℕ)) {j : ℕ} (hj : j 
     | succ j =>
       have hj' : j < es.length := by simpa using hj
       have hcons : edgeCells (e :: es) = e.1 :: e.2 :: edgeCells es := rfl
-      simp only [hcons, show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by omega, List.getElem_cons_succ]
+      simp only [hcons, show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by wr_omega, List.getElem_cons_succ]
       exact ih hj'
 
 theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -813,7 +813,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (relaxBranchOnceSpec w) := by
   sep_enter ⟨G, owner, reach₀, x, s, S⟩ with hG hown hreach0 hSown hsSound hw1 hgPtr hownPtr hrPtr
   obtain ⟨hs, hsound0⟩ := hsSound
-  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; omega
+  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; wr_omega
   sep_for (fun j (st : List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     let rcur := st.1
     ⟨[gPtr, G.m, ownPtr, rPtr, x, j, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1,
@@ -823,17 +823,17 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list gPtr G.encode, Assn.list ownPtr owner, Assn.list rPtr rcur]⟩)
     with ⟨rcur, oldU, oldV, oldOu, oldOv, oldRu, oldRv⟩
   · have hjlt : j < G.m := hhi
-    have hu_idx : 2 + j + j < G.encode.length := by omega
-    have hv_idx : 2 + j + j + 1 < G.encode.length := by omega
+    have hu_idx : 2 + j + j < G.encode.length := by wr_omega
+    have hv_idx : 2 + j + j + 1 < G.encode.length := by wr_omega
     have hu_eq : G.encode[2 + j + j]'hu_idx = (G.edge ⟨j, hjlt⟩).1 := by
       have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
       have h2 := edgeCells_getElem_even G.edges hjlt
-      simp only [h1, List.getElem_cons_succ, show 2 + j + j = 2 * j + 2 by omega]
+      simp only [h1, List.getElem_cons_succ, show 2 + j + j = 2 * j + 2 by wr_omega]
       simpa [Graph.edge] using h2
     have hv_eq : G.encode[2 + j + j + 1]'hv_idx = (G.edge ⟨j, hjlt⟩).2 := by
       have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
       have h2 := edgeCells_getElem_odd G.edges hjlt
-      simp only [h1, List.getElem_cons_succ, show 2 + j + j + 1 = (2 * j + 1) + 2 by omega]
+      simp only [h1, List.getElem_cons_succ, show 2 + j + j + 1 = (2 * j + 1) + 2 by wr_omega]
       simpa [Graph.edge] using h2
     let e := G.edge ⟨j, hjlt⟩
     have he_mem : e ∈ G.edges := List.getElem_mem hjlt
@@ -841,51 +841,52 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
     have he_ne : e.1 ≠ e.2 := hG.2.1 e he_mem
     have hadj_uv : G.adj.Adj e.1 e.2 := ⟨he_ne, e, he_mem, Or.inl ⟨rfl, rfl⟩⟩
     have hadj_vu : G.adj.Adj e.2 e.1 := hadj_uv.symm
-    have hgu_fit : gPtr + 2 + j + j < 2 ^ w := by omega
-    have hgv_fit : gPtr + 2 + j + j + 1 < 2 ^ w := by omega
-    have hgu_sub : gPtr + 2 + j + j - gPtr = 2 + j + j := by omega
-    have hgv_sub : gPtr + 2 + j + j + 1 - gPtr = 2 + j + j + 1 := by omega
-    have hu_eq' : G.encode[j + j + 2]'(by omega) = (G.edge ⟨j, hjlt⟩).1 := by
+    have hgu_fit : gPtr + 2 + j + j < 2 ^ w := by wr_omega
+    have hgv_fit : gPtr + 2 + j + j + 1 < 2 ^ w := by wr_omega
+    have hgu_sub : gPtr + 2 + j + j - gPtr = 2 + j + j := by wr_omega
+    have hgv_sub : gPtr + 2 + j + j + 1 - gPtr = 2 + j + j + 1 := by wr_omega
+    have hu_eq' : G.encode[j + j + 2]'(by wr_omega) = (G.edge ⟨j, hjlt⟩).1 := by
       have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
       have h2 := edgeCells_getElem_even G.edges hjlt
-      simp only [h1, List.getElem_cons_succ, show j + j = 2 * j by omega]
+      simp only [h1, List.getElem_cons_succ, show j + j = 2 * j by wr_omega]
       simpa [Graph.edge] using h2
-    have hv_eq' : G.encode[j + j + 3]'(by omega) = (G.edge ⟨j, hjlt⟩).2 := by
+    have hv_eq' : G.encode[j + j + 3]'(by wr_omega) = (G.edge ⟨j, hjlt⟩).2 := by
       have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
       have h2 := edgeCells_getElem_odd G.edges hjlt
-      simp only [h1, List.getElem_cons_succ, show j + j + 1 = 2 * j + 1 by omega]
+      simp only [h1, List.getElem_cons_succ, show j + j + 1 = 2 * j + 1 by wr_omega]
       simpa [Graph.edge] using h2
     sep_step
     rw [hu_eq'] at hu; subst hu
     sep_step
     rw [hv_eq'] at hv; subst hv
-    have hou_fit : ownPtr + e.1 < 2 ^ w := by omega
-    have hov_fit : ownPtr + e.2 < 2 ^ w := by omega
-    have he1_own : e.1 < owner.length := by omega
-    have he2_own : e.2 < owner.length := by omega
+    have hou_fit : ownPtr + e.1 < 2 ^ w := by wr_omega
+    have hov_fit : ownPtr + e.2 < 2 ^ w := by wr_omega
+    have he1_own : e.1 < owner.length := by wr_omega
+    have he2_own : e.2 < owner.length := by wr_omega
     sep_step; subst hou
     sep_step; subst hov
     have hcur_len : rcur.length = G.n := hinv_1.1
-    have hru_fit : rPtr + e.1 < 2 ^ w := by omega
-    have hrv_fit : rPtr + e.2 < 2 ^ w := by omega
-    have he1_rcur : e.1 < rcur.length := by omega
-    have he2_rcur : e.2 < rcur.length := by omega
+    have hru_fit : rPtr + e.1 < 2 ^ w := by wr_omega
+    have hrv_fit : rPtr + e.2 < 2 ^ w := by wr_omega
+    have he1_rcur : e.1 < rcur.length := by wr_omega
+    have he2_rcur : e.2 < rcur.length := by wr_omega
     sep_step
     · -- `owner[e.1] = x`
       have he1S : e.1 ∈ S := (hSown e.1 he_val.1).mp (by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond)
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond)
       sep_step
       · -- `owner[e.2] = x`
         have he2S : e.2 ∈ S := (hSown e.2 he_val.2).mp (by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_1)
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_1)
         sep_step; subst hru
         sep_step
         · -- `rcur[e.1] = 1` → set `rcur[e.2] := 1`
           have hs1 : ReachSound G S s hs (rcur.set e.2 1) :=
             reachSound_set_of_adj hinv_1 he_val.1 he_val.2 he2S
-              (by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_2) hadj_uv
+              (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_2) hadj_uv
           have hrc1_len : (rcur.set e.2 1).length = G.n := by simp [hcur_len]
-          have he2_rc1 : e.2 < (rcur.set e.2 1).length := by omega
+          have he1_rc1 : e.1 < (rcur.set e.2 1).length := by wr_omega
+          have he2_rc1 : e.2 < (rcur.set e.2 1).length := by wr_omega
           sep_step
           sep_step; subst hrv
           sep_step
@@ -893,7 +894,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
             let rnext := (rcur.set e.2 1).set e.1 1
             have hs2 : ReachSound G S s hs rnext :=
               reachSound_set_of_adj hs1 he_val.2 he_val.1 he1S
-                (by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_3) hadj_vu
+                (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_3) hadj_vu
             have hexp : ReachExpandedPrefix G S reach₀ rnext (j + 1) := by
               refine ⟨fun v hv hr0 => reach_set_mono hrc1_len hv
                 (reach_set_mono hcur_len hv (hinv_2.1 v hv hr0)), fun k hk hklt h1 h2 => ?_⟩
@@ -908,11 +909,11 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
                     List.getElem_set_self]
             sep_run
           · -- `(rcur.set e.2 1)[e.2] ≠ 1` (impossible, since we just set it to 1!)
-            have : (rcur.set e.2 1)[e.2]'(by omega) = 1 := by simp
+            have : (rcur.set e.2 1)[e.2]'(by wr_omega) = 1 := by simp
             exact (hcond_3 this).elim
         · -- `rcur[e.1] ≠ 1`
           have hne_u : reach₀.getD e.1 0 ≠ 1 := fun h =>
-            hcond_2 (by have := hinv_2.1 e.1 he_val.1 h; rwa [List.getD_eq_getElem _ _ (by omega)] at this)
+            hcond_2 (by have := hinv_2.1 e.1 he_val.1 h; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this)
           sep_step
           sep_step; subst hrv
           sep_step
@@ -920,7 +921,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
             let rnext := rcur.set e.1 1
             have hs1 : ReachSound G S s hs rnext :=
               reachSound_set_of_adj hinv_1 he_val.2 he_val.1 he1S
-                (by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond_3) hadj_vu
+                (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_3) hadj_vu
             have hexp : ReachExpandedPrefix G S reach₀ rnext (j + 1) := by
               refine ⟨fun v hv hr0 => reach_set_mono hcur_len hv (hinv_2.1 v hv hr0),
                 fun k hk hklt h1 h2 => ?_⟩
@@ -935,7 +936,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
             sep_run
           · -- `rcur[e.2] ≠ 1`
             have hne_v : reach₀.getD e.2 0 ≠ 1 := fun h =>
-              hcond_3 (by have := hinv_2.1 e.2 he_val.2 h; rwa [List.getD_eq_getElem _ _ (by omega)] at this)
+              hcond_3 (by have := hinv_2.1 e.2 he_val.2 h; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this)
             have hexp : ReachExpandedPrefix G S reach₀ rcur (j + 1) := by
               refine ⟨hinv_2.1, fun k hk hklt h1 h2 => ?_⟩
               rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hk) with hk' | rfl
@@ -944,7 +945,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
             sep_run
       · -- `owner[e.2] ≠ x`
         have he2nS : e.2 ∉ S := fun h =>
-          hcond_1 (by have := (hSown e.2 he_val.2).mpr h; rwa [List.getD_eq_getElem _ _ (by omega)] at this)
+          hcond_1 (by have := (hSown e.2 he_val.2).mpr h; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this)
         have hexp : ReachExpandedPrefix G S reach₀ rcur (j + 1) := by
           refine ⟨hinv_2.1, fun k hk hklt h1 h2 => ?_⟩
           rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hk) with hk' | rfl
@@ -953,7 +954,7 @@ theorem relaxBranchOnce_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_run
     · -- `owner[e.1] ≠ x`
       have he1nS : e.1 ∉ S := fun h =>
-        hcond (by have := (hSown e.1 he_val.1).mpr h; rwa [List.getD_eq_getElem _ _ (by omega)] at this)
+        hcond (by have := (hSown e.1 he_val.1).mpr h; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this)
       have hexp : ReachExpandedPrefix G S reach₀ rcur (j + 1) := by
         refine ⟨hinv_2.1, fun k hk hklt h1 h2 => ?_⟩
         rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hk) with hk' | rfl
@@ -987,7 +988,7 @@ private theorem reach_of_walk_length {G : Graph} {S : Set ℕ} {s : ℕ} {hs : s
   | @cons _ u _ hadj q =>
     have hqlen : q.reverse.length ≤ k := by
       rw [hrev, SimpleGraph.Walk.length_cons] at hrevlen
-      simpa using (by omega : q.length ≤ k)
+      simpa using (by wr_omega : q.length ≤ k)
     have hru : reach.getD u.1 0 = 1 := hwalk u.1 u.2 q.reverse hqlen
     obtain ⟨_, e, he, hjoins⟩ := hadj.symm
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp he
@@ -1018,7 +1019,7 @@ private theorem exists_short_walk_of_reachable {G : Graph} {b : List ℕ} {s v :
   have hc := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup hsup_nd, List.toFinset_card_of_nodup hnd,
     List.length_map, SimpleGraph.Walk.length_support] at hc
-  omega
+  wr_omega
 
 def checkBranchReachSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ × ℕ × ℕ × List ℕ) where
   pre := fun (G, owner, reach₀, x, s, b) args => ⨆ (gPtr : ℕ) (ownPtr : ℕ) (rPtr : ℕ),
@@ -1158,21 +1159,21 @@ private theorem parsed_branch_slice {ws : List ℕ} {posEnd hn gn x : ℕ}
   have hpos_le : 2 + pre.length + 1 + (branches[x]'hxlt).length ≤ posEnd := by
     have hl := congrArg List.length hws
     simp only [List.length_take, Nat.min_eq_left hle, List.length_append, List.length_cons] at hl
-    omega
-  refine ⟨hpos_le, ⟨by dsimp only [pre] at hpos_le; omega, ?_⟩, fun i hi => ⟨by dsimp only [pre] at hpos_le; omega, ?_⟩⟩
-  · have h1 : (ws.take posEnd)[2 + pre.length]'(by simp only [List.length_take, Nat.min_eq_left hle]; omega) =
-        ws[2 + pre.length]'(by omega) := List.getElem_take
+    wr_omega
+  refine ⟨hpos_le, ⟨by dsimp only [pre] at hpos_le; wr_omega, ?_⟩, fun i hi => ⟨by dsimp only [pre] at hpos_le; wr_omega, ?_⟩⟩
+  · have h1 : (ws.take posEnd)[2 + pre.length]'(by simp only [List.length_take, Nat.min_eq_left hle]; wr_omega) =
+        ws[2 + pre.length]'(by wr_omega) := List.getElem_take
     rw [← h1]
     simp only [hws]
-    rw [List.getElem_append_right (by simp only [List.length_cons]; omega)]
-    simp only [List.length_cons, show 2 + pre.length - (pre.length + 1 + 1) = 0 by omega,
+    rw [List.getElem_append_right (by simp only [List.length_cons]; wr_omega)]
+    simp only [List.length_cons, show 2 + pre.length - (pre.length + 1 + 1) = 0 by wr_omega,
       List.cons_append, List.getElem_cons_zero]
-  · have h1 : (ws.take posEnd)[2 + pre.length + 1 + i]'(by simp only [List.length_take, Nat.min_eq_left hle]; omega) =
-        ws[2 + pre.length + 1 + i]'(by omega) := List.getElem_take
+  · have h1 : (ws.take posEnd)[2 + pre.length + 1 + i]'(by simp only [List.length_take, Nat.min_eq_left hle]; wr_omega) =
+        ws[2 + pre.length + 1 + i]'(by wr_omega) := List.getElem_take
     rw [← h1]
     simp only [hws]
-    rw [List.getElem_append_right (by simp only [List.length_cons]; omega)]
-    simp only [List.length_cons, show 2 + pre.length + 1 + i - (pre.length + 1 + 1) = i + 1 by omega,
+    rw [List.getElem_append_right (by simp only [List.length_cons]; wr_omega)]
+    simp only [List.length_cons, show 2 + pre.length + 1 + i - (pre.length + 1 + 1) = i + 1 by wr_omega,
       List.cons_append, List.getElem_cons_succ]
     rw [List.getElem_append_left hi]
 
@@ -1212,11 +1213,11 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
     let b := branches[x]'hxlt
     have hslice := parsed_branch_slice hparsed hhi
     obtain ⟨hpos_le, ⟨hpos_lt, hblen_val⟩, hget_b⟩ := hslice
-    have hblen_val' : ws[pos]'(by omega) = b.length := by convert hblen_val using 2
+    have hblen_val' : ws[pos]'(by wr_omega) = b.length := by convert hblen_val using 2
     have hget_b' : ∀ i (hi : i < b.length), ∃ h2 : pos + 1 + i < ws.length, ws[pos + 1 + i]'h2 = b[i]'hi := by
       intro i hi
       obtain ⟨h2, heq⟩ := hget_b i hi
-      exact ⟨by omega, by convert heq using 2; omega⟩
+      exact ⟨by wr_omega, by convert heq using 2; wr_omega⟩
     have hb_prop := hparsed.2.2.2.2.2.1 b (List.getElem_mem hxlt)
     have hb_pos : 0 < b.length := hb_prop.2.1
     have hs_get := hget_b' 0 hb_pos
@@ -1224,18 +1225,18 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
     let s := b[0]'hb_pos
     have hs_mem : s ∈ ({v | v ∈ b} : Set ℕ) := List.getElem_mem hb_pos
     have hs_lt_gn : s < G.n := hb_prop.2.2 s hs_mem
-    have hpos_fit : cand + pos < 2 ^ w := by omega
-    have hs_fit : cand + pos + 1 < 2 ^ w := by omega
+    have hpos_fit : cand + pos < 2 ^ w := by wr_omega
+    have hs_fit : cand + pos + 1 < 2 ^ w := by wr_omega
     sep_step
     rw [hblen_val'] at *
     sep_step
-    have hs_val : ws[pos + 1]'(by omega) = s := by convert hs_eq using 2
+    have hs_val : ws[pos + 1]'(by wr_omega) = s := by convert hs_eq using 2
     rw [hs_val] at hs_1; subst hs_1
     -- Unpack `Assn.block rPtr G.n` for `fill`.
     sep_apply (show Assn.block rPtr G.n = ⨆ ys : List ℕ, ⌜ys.length = G.n⌝ * Assn.list rPtr ys from rfl)
     sep_step from (ys, 0)
     rw [h]
-    have hrs_fit : rPtr + s < 2 ^ w := by omega
+    have hrs_fit : rPtr + s < 2 ^ w := by wr_omega
     sep_step
     -- Call `checkReach` with `reach₀ = (List.replicate G.n 0).set s 1`.
     let reach₀ := (List.replicate G.n 0).set s 1
@@ -1244,17 +1245,17 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
       have hown_v := (hparsed.2.2.2.2.2.2.2 v hv).1 x hxlt
       rw [List.getD_eq_getElem _ _ hxlt] at hown_v
       have hlen_o : owner.length = G.n := hparsed.2.2.2.2.1
-      rw [List.getD_eq_getElem _ _ (by omega)] at hown_v ⊢
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hown_v ⊢
       exact hown_v
     have hsound0 : ReachSound G {u | u ∈ b} s hs_mem reach₀ := by
       refine ⟨by simp [reach₀], fun v hv hrv => ?_⟩
       by_cases hvs : v = s
       · subst hvs; exact ⟨hs_mem, SimpleGraph.Reachable.refl _⟩
-      · rw [List.getD_eq_getElem _ _ (by simp [reach₀]; omega),
+      · rw [List.getD_eq_getElem _ _ (by simp [reach₀]; wr_omega),
           List.getElem_set_ne (Ne.symm hvs), List.getElem_replicate] at hrv
-        omega
+        wr_omega
     have hrs0 : reach₀.getD s 0 = 1 := by
-      rw [List.getD_eq_getElem _ _ (by simp [reach₀]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [reach₀]; wr_omega)]
       simp [reach₀]
     have hinit_ex : ∃ hs : s ∈ ({u | u ∈ b} : Set ℕ),
         reach₀.getD s 0 = 1 ∧ ReachSound G {u | u ∈ b} s hs reach₀ := ⟨hs_mem, hrs0, hsound0⟩
@@ -1284,12 +1285,12 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
       with ⟨oldV2, oldRv2⟩
     · have hi_b : i < b.length := hhi_1
       obtain ⟨hvi_lt, hvi_eq⟩ := hget_b' i hi_b
-      have hvi_fit : cand + pos + 1 + i < 2 ^ w := by omega
-      have hvi_eq' : ws[pos + i + 1]'(by omega) = b[i]'hi_b := by convert hvi_eq using 2; omega
+      have hvi_fit : cand + pos + 1 + i < 2 ^ w := by wr_omega
+      have hvi_eq' : ws[pos + i + 1]'(by wr_omega) = b[i]'hi_b := by convert hvi_eq using 2; wr_omega
       sep_step
       rw [hvi_eq'] at hv; subst hv
       have hbi_lt : b[i]'hi_b < G.n := hb_prop.2.2 _ (List.getElem_mem hi_b)
-      have hri_fit : rPtr + b[i]'hi_b < 2 ^ w := by omega
+      have hri_fit : rPtr + b[i]'hi_b < 2 ^ w := by wr_omega
       sep_step
       subst hrv
       sep_step
@@ -1299,7 +1300,7 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
           rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hki) with hk' | rfl
           · have hprev : ∀ k (hk : k < b.length), k < i → reach.getD (b[k]'hk) 0 = 1 := by assumption
             exact hprev k hk hk'
-          · rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond
+          · rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond
         sep_run
       · -- `reach[b[i]] ≠ 1`: branch `x` is NOT connected!
         have hnot_conn : ¬ ∀ y < hn, G.IsConnectedSet {v | v ∈ branches.getD y []} := by
@@ -1308,11 +1309,11 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
           rw [List.getD_eq_getElem _ _ hxlt] at hcx
           have hr_bi := ((connected_iff_all_reachable hs').mp hcx) (b[i]'hi_b) (List.getElem_mem hi_b)
           have h1 := (hreach_iff' (b[i]'hi_b) (List.getElem_mem hi_b)).mpr hr_bi
-          rw [List.getD_eq_getElem _ _ (by omega)] at h1
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1
           exact hcond h1
         sep_apply Assn.list_le_block (a := rPtr) hreach_len
         sep_run
-        exact ⟨fun h => by omega, fun hall => (hnot_conn hall).elim⟩
+        exact ⟨fun h => by wr_omega, fun hall => (hnot_conn hall).elim⟩
     · -- All `i < b.length` passed!
       have hall_i : ∀ k (hk : k < b.length), k < b.length → reach.getD (b[k]'hk) 0 = 1 := by assumption
       have hconn_x : G.IsConnectedSet {v | v ∈ b} := by
@@ -1323,11 +1324,11 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
       have hpos_next : pos + 1 + b.length = 2 + ((branches.take (x + 1)).flatMap encList).length := by
         rw [hinv_1, List.take_succ_eq_append_getElem hxlt, List.flatMap_append, List.flatMap_cons,
           List.flatMap_nil, List.append_nil, encList, List.length_append, List.length_cons]
-        dsimp only [b]; omega
+        dsimp only [b]; wr_omega
       have hpos_next_fit : pos + 1 + b.length < 2 ^ w := by
         have hle' := hparsed.2.1
         dsimp only [b] at hpos_le ⊢
-        omega
+        wr_omega
       have hall_x1 : ∀ y < x + 1, G.IsConnectedSet {v | v ∈ branches.getD y []} := by
         intro y hy
         rcases Nat.lt_or_eq_of_le (Nat.le_of_lt_succ hy) with hy' | rfl
@@ -1336,13 +1337,13 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
       sep_apply Assn.list_le_block (a := rPtr) hreach_len
       sep_run
       dsimp only [outerNextCred]
-      have hsub2 : ((hn - (x + 1) : ℕ) : ℤ) = (hn : ℤ) - (x + 1 : ℕ) := by omega
+      have hsub2 : ((hn - (x + 1) : ℕ) : ℤ) = (hn : ℤ) - (x + 1 : ℕ) := by wr_omega
       rw [hsub2]
-      linarith
+      wr_linarith
     · dsimp only [outerNextCred]
       rw [hrem_split, Nat.cast_add]
       have hsub0 : (b.length - 0 : ℕ) = b.length := Nat.sub_zero _
-      have hsub2 : ((hn - (x + 1) : ℕ) : ℤ) = (hn : ℤ) - x - 1 := by omega
+      have hsub2 : ((hn - (x + 1) : ℕ) : ℤ) = (hn : ℤ) - x - 1 := by wr_omega
       have hgn_nn : (0 : ℤ) ≤ G.n := Nat.cast_nonneg _
       have hgm_nn : (0 : ℤ) ≤ G.m := Nat.cast_nonneg _
       have hbl_nn : (0 : ℤ) ≤ b.length := Nat.cast_nonneg _
@@ -1350,13 +1351,13 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
       rw [hsub0, hsub2]
       simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
       ring_nf
-      linarith only [hgn_nn, hgm_nn, hbl_nn, hrem_nn]
+      wr_linarith only [hgn_nn, hgm_nn, hbl_nn, hrem_nn]
   · sep_run
     · have hnn : (0 : ℤ) ≤ (((branches.drop hn).map List.length).sum : ℕ) := Nat.cast_nonneg _
       have hgm_nn : (0 : ℤ) ≤ G.m := Nat.cast_nonneg _
       have hprod : (0 : ℤ) ≤ (110 * (G.m : ℤ) + 200) * (((branches.drop hn).map List.length).sum : ℕ) :=
-        mul_nonneg (by linarith) hnn
-      linarith only [hprod]
+        mul_nonneg (by wr_linarith) hnn
+      wr_linarith only [hprod]
     · exact iff_of_true rfl hinv_2
   · simp only [List.drop_zero]
     have hsumZ : (((branches.map List.length).sum : ℕ) : ℤ) ≤ (G.n : ℤ) := Int.ofNat_le.mpr hsum_all
@@ -1369,13 +1370,13 @@ theorem checkMinorConnectivity_meets {w : ℕ} {p : Program} {f fill checkReach 
     have h1 : (110 * (G.m : ℤ) + 200) * (((branches.map List.length).sum : ℕ) : ℤ) ≤
         (110 * (G.m : ℤ) + 220) * (G.n : ℤ) := by
       have ha : (110 * (G.m : ℤ) + 200) * (((branches.map List.length).sum : ℕ) : ℤ) ≤
-          (110 * (G.m : ℤ) + 200) * (G.n : ℤ) := mul_le_mul_of_nonneg_left hsumZ (by linarith)
-      linarith only [ha, hgn_nn]
+          (110 * (G.m : ℤ) + 200) * (G.n : ℤ) := mul_le_mul_of_nonneg_left hsumZ (by wr_linarith)
+      wr_linarith only [ha, hgn_nn]
     have h2 : (hn : ℤ) * (14 * (G.n : ℤ) + 150) + (hn : ℤ) * 9 ≤
         ((hn : ℤ) + 1) * (14 * (G.n : ℤ) + 180) := by
-      have : (0 : ℤ) ≤ (hn : ℤ) * 21 + 14 * (G.n : ℤ) + 180 := by linarith
-      nlinarith only [this, hhn_nn, hgn_nn]
-    linarith only [h1, h2]
+      have : (0 : ℤ) ≤ (hn : ℤ) * 21 + 14 * (G.n : ℤ) + 180 := by wr_linarith
+      wr_nlinarith only [this, hhn_nn, hgn_nn]
+    wr_linarith only [h1, h2]
 
 /-! ## Procedure 4: `pairMatches` and `checkMinorEdges` -/
 
@@ -1470,8 +1471,8 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
     (hmatch_fn : Meets w p pMatch (pairMatchesSpec w)) :
     Meets w p f (checkMinorEdgesSpec w) := by
   sep_enter ⟨H, G, ws, pos, branches, owner⟩ with hH hG hpos_le hblen hown hw1 hcand hhPtr hgPtr hownPtr
-  have hHenc : H.encode.length = 2 + H.m + H.m := by rw [graph_encode_length]; omega
-  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; omega
+  have hHenc : H.encode.length = 2 + H.m + H.m := by rw [graph_encode_length]; wr_omega
+  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; wr_omega
   sep_step
   · -- `pos < ws.length`
     have hpos_lt : pos < ws.length := hcond
@@ -1482,7 +1483,7 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
       sep_step
       · -- `ws.length - pos = H.m + 1`
         let edges := ws.drop (pos + 1)
-        have hed_len : edges.length = H.m := by simp [edges]; omega
+        have hed_len : edges.length = H.m := by simp [edges]; wr_omega
         have hdrop_eq : ws.drop pos = encList edges := by
           rw [List.drop_eq_getElem_cons hpos_lt, encList, hed_len, hcond_1]
         sep_for (fun j (r : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -1498,8 +1499,8 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
             [Assn.list cand ws, Assn.list hPtr H.encode, Assn.list gPtr G.encode, Assn.list ownPtr owner]⟩)
           with ⟨oldGe, oldHx, oldHy, oldGu, oldGv, oldOu, oldOv, oldOk⟩
         · have hjlt : j < H.m := hhi
-          have hge_idx : pos + j + 1 < ws.length := by omega
-          have hge_fit : cand + pos + 1 + j < 2 ^ w := by omega
+          have hge_idx : pos + j + 1 < ws.length := by wr_omega
+          have hge_fit : cand + pos + 1 + j < 2 ^ w := by wr_omega
           sep_step
           subst hge
           sep_step
@@ -1507,28 +1508,28 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
             let ge := ws[pos + j + 1]'hge_idx
             have hge_lt : ge < G.m := hcond_3
             have hge_eq : edges.getD j 0 = ge := by
-              rw [List.getD_eq_getElem _ _ (by omega)]
+              rw [List.getD_eq_getElem _ _ (by wr_omega)]
               simp only [edges, ge, List.getElem_drop]
-              congr 1; omega
-            have hx_eq : H.encode[j + j + 2]'(by omega) = (H.edge ⟨j, hjlt⟩).1 := by
+              congr 1; wr_omega
+            have hx_eq : H.encode[j + j + 2]'(by wr_omega) = (H.edge ⟨j, hjlt⟩).1 := by
               have h1 : H.encode = H.n :: H.m :: edgeCells H.edges := rfl
               have h2 := edgeCells_getElem_even H.edges hjlt
-              simp only [h1, List.getElem_cons_succ, show j + j = 2 * j by omega]
+              simp only [h1, List.getElem_cons_succ, show j + j = 2 * j by wr_omega]
               simpa [Graph.edge] using h2
-            have hy_eq : H.encode[j + j + 3]'(by omega) = (H.edge ⟨j, hjlt⟩).2 := by
+            have hy_eq : H.encode[j + j + 3]'(by wr_omega) = (H.edge ⟨j, hjlt⟩).2 := by
               have h1 : H.encode = H.n :: H.m :: edgeCells H.edges := rfl
               have h2 := edgeCells_getElem_odd H.edges hjlt
-              simp only [h1, List.getElem_cons_succ, show j + j + 1 = 2 * j + 1 by omega]
+              simp only [h1, List.getElem_cons_succ, show j + j + 1 = 2 * j + 1 by wr_omega]
               simpa [Graph.edge] using h2
-            have hu_eq : G.encode[ge + ge + 2]'(by omega) = (G.edge ⟨ge, hge_lt⟩).1 := by
+            have hu_eq : G.encode[ge + ge + 2]'(by wr_omega) = (G.edge ⟨ge, hge_lt⟩).1 := by
               have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
               have h2 := edgeCells_getElem_even G.edges hge_lt
-              simp only [h1, List.getElem_cons_succ, show ge + ge = 2 * ge by omega]
+              simp only [h1, List.getElem_cons_succ, show ge + ge = 2 * ge by wr_omega]
               simpa [Graph.edge] using h2
-            have hv_eq : G.encode[ge + ge + 3]'(by omega) = (G.edge ⟨ge, hge_lt⟩).2 := by
+            have hv_eq : G.encode[ge + ge + 3]'(by wr_omega) = (G.edge ⟨ge, hge_lt⟩).2 := by
               have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
               have h2 := edgeCells_getElem_odd G.edges hge_lt
-              simp only [h1, List.getElem_cons_succ, show ge + ge + 1 = 2 * ge + 1 by omega]
+              simp only [h1, List.getElem_cons_succ, show ge + ge + 1 = 2 * ge + 1 by wr_omega]
               simpa [Graph.edge] using h2
             have hHe := hH.1 _ (List.getElem_mem hjlt)
             have hGe := hG.1 _ (List.getElem_mem hge_lt)
@@ -1539,14 +1540,14 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
             let gvV := (G.edge ⟨ge, hge_lt⟩).2
             have hgu_lt : guV < G.n := hGe.1
             have hgv_lt : gvV < G.n := hGe.2
-            have hhx_fit : hPtr + 2 + j + j < 2 ^ w := by omega
-            have hhy_fit : hPtr + 2 + j + j + 1 < 2 ^ w := by omega
-            have hgu_fit : gPtr + 2 + ge + ge < 2 ^ w := by omega
-            have hgv_fit : gPtr + 2 + ge + ge + 1 < 2 ^ w := by omega
-            have hou_fit : ownPtr + guV < 2 ^ w := by omega
-            have hov_fit : ownPtr + gvV < 2 ^ w := by omega
-            have hgu_own : guV < owner.length := by omega
-            have hgv_own : gvV < owner.length := by omega
+            have hhx_fit : hPtr + 2 + j + j < 2 ^ w := by wr_omega
+            have hhy_fit : hPtr + 2 + j + j + 1 < 2 ^ w := by wr_omega
+            have hgu_fit : gPtr + 2 + ge + ge < 2 ^ w := by wr_omega
+            have hgv_fit : gPtr + 2 + ge + ge + 1 < 2 ^ w := by wr_omega
+            have hou_fit : ownPtr + guV < 2 ^ w := by wr_omega
+            have hov_fit : ownPtr + gvV < 2 ^ w := by wr_omega
+            have hgu_own : guV < owner.length := by wr_omega
+            have hgv_own : gvV < owner.length := by wr_omega
             sep_step; rw [hx_eq] at hhx; subst hhx
             sep_step; rw [hy_eq] at hhy; subst hhy
             sep_step; rw [hu_eq] at hgu; subst hgu
@@ -1554,18 +1555,18 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
             sep_step; subst hou
             sep_step; subst hov
             have hjoin_iff :
-                ((owner[guV]'(by omega) = hxV ∧ owner[gvV]'(by omega) = hyV) ∨
-                 (owner[guV]'(by omega) = hyV ∧ owner[gvV]'(by omega) = hxV)) ↔
+                ((owner[guV]'(by wr_omega) = hxV ∧ owner[gvV]'(by wr_omega) = hyV) ∨
+                 (owner[guV]'(by wr_omega) = hyV ∧ owner[gvV]'(by wr_omega) = hxV)) ↔
                 ∃ a ∈ branches.getD hxV [], ∃ b ∈ branches.getD hyV [],
                   Joins (G.edge ⟨ge, hge_lt⟩) a b := by
-              have hgu_m : ∀ k < H.n, owner[guV]'(by omega) = k ↔ guV ∈ branches.getD k [] := by
+              have hgu_m : ∀ k < H.n, owner[guV]'(by wr_omega) = k ↔ guV ∈ branches.getD k [] := by
                 intro k hk
                 have := (hown.2.2.2 guV hGe.1).1 k (hblen ▸ hk)
-                rwa [List.getD_eq_getElem _ _ (by omega)] at this
-              have hgv_m : ∀ k < H.n, owner[gvV]'(by omega) = k ↔ gvV ∈ branches.getD k [] := by
+                rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+              have hgv_m : ∀ k < H.n, owner[gvV]'(by wr_omega) = k ↔ gvV ∈ branches.getD k [] := by
                 intro k hk
                 have := (hown.2.2.2 gvV hGe.2).1 k (hblen ▸ hk)
-                rwa [List.getD_eq_getElem _ _ (by omega)] at this
+                rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
               constructor
               · rintro (⟨h1, h2⟩ | ⟨h1, h2⟩)
                 · exact ⟨guV, (hgu_m hxV hHe.1).mp h1, gvV, (hgv_m hyV hHe.2).mp h2, Or.inl ⟨rfl, rfl⟩⟩
@@ -1573,11 +1574,11 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
               · rintro ⟨a, ha, b, hb, ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩⟩
                 · exact Or.inl ⟨(hgu_m hxV hHe.1).mpr ha, (hgv_m hyV hHe.2).mpr hb⟩
                 · exact Or.inr ⟨(hgu_m hyV hHe.2).mpr hb, (hgv_m hxV hHe.1).mpr ha⟩
-            sep_step from (owner[guV]'(by omega), owner[gvV]'(by omega), hxV, hyV)
+            sep_step from (owner[guV]'(by wr_omega), owner[gvV]'(by wr_omega), hxV, hyV)
             have hpm_r : ok = 0 ∨ ok = 1 := by assumption
             have hpm_iff : ok = 1 ↔
-                (owner[guV]'(by omega) = hxV ∧ owner[gvV]'(by omega) = hyV) ∨
-                (owner[guV]'(by omega) = hyV ∧ owner[gvV]'(by omega) = hxV) := by assumption
+                (owner[guV]'(by wr_omega) = hxV ∧ owner[gvV]'(by wr_omega) = hyV) ∨
+                (owner[guV]'(by wr_omega) = hyV ∧ owner[gvV]'(by wr_omega) = hxV) := by assumption
             sep_step
             · -- `ok = 0`: edge `j` does not join the branches of `H.edge j`.
               have hno : ¬ MinorEdgesMatch H G ws pos branches := by
@@ -1591,10 +1592,10 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
                   refine ⟨a, ha, b, hb, ?_⟩
                   simpa only [hge_eq] using hjn
                 have hok1 := hpm_iff.mpr (hjoin_iff.mpr hjn')
-                omega
+                wr_omega
               sep_run
             · -- `ok ≠ 0`, so `ok = 1`.
-              have hok1 : ok = 1 := by rcases hpm_r with h | h <;> omega
+              have hok1 : ok = 1 := by rcases hpm_r with h | h <;> wr_omega
               have hjn_j : ∃ a ∈ branches.getD hxV [], ∃ b ∈ branches.getD hyV [],
                   Joins (G.edge ⟨ge, hge_lt⟩) a b := hjoin_iff.mp (hpm_iff.mp hok1)
               have hstep_j : ∀ i (hi : i < j + 1), ∀ (hiH : i < H.m),
@@ -1615,11 +1616,11 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
               injection hdeq with _ heq
               subst heq
               obtain ⟨hge_ok, _⟩ := hmatch ⟨j, hjlt⟩
-              rw [List.getD_eq_getElem _ _ (by omega)] at hge_ok
+              rw [List.getD_eq_getElem _ _ (by wr_omega)] at hge_ok
               simp only [edges, List.getElem_drop] at hge_ok
-              have hge_eq' : ws[pos + 1 + j]'(by omega) = ws[pos + j + 1]'hge_idx := by
-                congr 1; omega
-              omega
+              have hge_eq' : ws[pos + 1 + j]'(by wr_omega) = ws[pos + j + 1]'hge_idx := by
+                congr 1; wr_omega
+              wr_omega
             sep_run
         · have hmatch_all : MinorEdgesMatch H G ws pos branches :=
             ⟨edges, hed_len, hdrop_eq, fun j => hinv_1 j.1 j.2 j.2⟩
@@ -1628,19 +1629,19 @@ theorem checkMinorEdges_meets {w : ℕ} {p : Program} {f pMatch : ℕ}
           rintro ⟨edge', helen', hdeq, _⟩
           have hl := congrArg List.length hdeq
           simp [encList, helen'] at hl
-          omega
+          wr_omega
         sep_run
     · have hno : ¬ MinorEdgesMatch H G ws pos branches := by
         rintro ⟨edge', helen', hdeq, _⟩
         have h0 := congrArg (fun l => l.getD 0 0) hdeq
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_drop, encList, helen'] at h0
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_drop, encList, helen'] at h0
         simp only [Nat.add_zero, List.getD_cons_zero] at h0
         exact hcond_1 h0
       sep_run
   · have hno : ¬ MinorEdgesMatch H G ws pos branches := by
       rintro ⟨edge', _, hdeq, _⟩
       have hl := congrArg List.length hdeq
-      simp [encList] at hl; omega
+      simp [encList] at hl; wr_omega
     sep_run
 
 /-! ## Procedure 5: `checkTaggedMinor` -/
@@ -1745,12 +1746,12 @@ theorem checkTaggedMinor_meets {w : ℕ} {p : Program} {f fill parseBr checkConn
   have hfillSpec := WordRAM.Std.fill_meets (w := w) hfill
   sep_enter ⟨H, G, ws⟩ with hH hG hw2 hHn hcand hhPtr hgPtr hscr
   unfold checkTaggedMinorCost
-  have hHenc : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-  have hGenc : 2 ≤ G.encode.length := by rw [graph_encode_length]; omega
-  have hH0 : H.encode[0]'(by omega) = H.n := rfl
-  have hH1 : H.encode[1]'(by omega) = H.m := rfl
-  have hG0 : G.encode[0]'(by omega) = G.n := rfl
-  have hG1 : G.encode[1]'(by omega) = G.m := rfl
+  have hHenc : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+  have hGenc : 2 ≤ G.encode.length := by rw [graph_encode_length]; wr_omega
+  have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
+  have hH1 : H.encode[1]'(by wr_omega) = H.m := rfl
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := rfl
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := rfl
   sep_step
   rw [hH0] at hhn; subst hhn
   sep_step
@@ -1763,7 +1764,7 @@ theorem checkTaggedMinor_meets {w : ℕ} {p : Program} {f fill parseBr checkConn
   sep_step
   have hblk_split : Assn.block scratch (2 * G.n) =
       Assn.block scratch G.n * Assn.block (scratch + G.n) G.n := by
-    rw [show 2 * G.n = G.n + G.n by omega, Assn.block_add]
+    rw [show 2 * G.n = G.n + G.n by wr_omega, Assn.block_add]
   sep_apply hblk_split
   sep_apply (show Assn.block scratch G.n = ⨆ ys : List ℕ, ⌜ys.length = G.n⌝ * Assn.list scratch ys from rfl)
   sep_step from (ys, H.n)
@@ -1795,12 +1796,12 @@ theorem checkTaggedMinor_meets {w : ℕ} {p : Program} {f fill parseBr checkConn
         have hokC1 : okC = 1 := hokC_iff.mpr fun x hx => by
           rw [hbeq]
           exact hM.1.2.2.2.1 x hx
-        omega
+        wr_omega
       sep_apply Assn.list_le_block (a := scratch) hown_len
       sep_apply hblk_split.symm
       sep_run
     · -- `okC = 1`: all branches are connected.
-      have hokC1 : okC = 1 := by rcases hokC_r with h | h <;> omega
+      have hokC1 : okC = 1 := by rcases hokC_r with h | h <;> wr_omega
       have hconn_ok : ∀ x < H.n, G.IsConnectedSet {v | v ∈ branches.getD x []} := hokC_iff.mp hokC1
       sep_step -- `skip` after `if okC == 0`
       have hpos_le : pos ≤ ws.length := hmp.2.1

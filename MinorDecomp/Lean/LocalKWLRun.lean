@@ -30,19 +30,19 @@ private lemma kwChip_cost_le {n x s1 k r p T : ℕ} (hk : 1 ≤ k) (hn : n ≤ T
     lcChipBound n x s1 (x + k - 1) r p ≤
       (T + 1) * (r + 1) + (p + 1) * (s1 + 2) ^ (k + r + 2) * (r + 1) ^ 2 * (x + k) := by
   unfold lcChipBound
-  rw [show x + k - 1 + 1 - x = k by omega, show x + k - 1 + 1 = x + k by omega]
-  have h1 : (n + 1) * (r + 1) ≤ (T + 1) * (r + 1) := Nat.mul_le_mul_right _ (by omega)
-  omega
+  rw [show x + k - 1 + 1 - x = k by wr_omega, show x + k - 1 + 1 = x + k by wr_omega]
+  have h1 : (n + 1) * (r + 1) ≤ (T + 1) * (r + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+  wr_omega
 
 private lemma kwCount_le (G : HGraph ℕ ℕ) {s1 k : ℕ} (I Z : List ℕ) (hk : 1 ≤ k) :
     lcBound G s1 (Z.length + k - 1) I Z ≤ 2 * (s1 + 2) ^ (k + 1) := by
   have h := lcBound_le_pow G s1 (Z.length + k - 1) I Z
-  rwa [show Z.length + k - 1 + 1 - Z.length = k by omega] at h
+  rwa [show Z.length + k - 1 + 1 - Z.length = k by wr_omega] at h
 
 private lemma kwBound_le_tree (G : HGraph ℕ ℕ) {s1 k : ℕ} (I Z : List ℕ) (hk : 1 ≤ k) :
     lcBound G s1 (Z.length + k - 1) I Z ≤ chipTreeMaxNodes (s1 + 1) k := by
   unfold lcBound
-  exact chipTreeMaxNodes_mono (by omega) (by omega)
+  exact chipTreeMaxNodes_mono (by wr_omega) (by wr_omega)
 
 /-- The cost of the call of Lemma 7.3, for `|Z| = z`. -/
 @[expose] def kwChipTerm (z s1 k r p T : ℕ) : ℕ :=
@@ -60,7 +60,7 @@ lemma kwRunCost_mono {a z z' s1 k r p T : ℕ} (h : z ≤ z') :
   unfold kwRunCost kwChipTerm
   have := Nat.mul_le_mul_left ((p + 1) * (s1 + 2) ^ (k + r + 2) * (r + 1) ^ 2)
     (Nat.add_le_add_right h k)
-  omega
+  wr_omega
 
 /-- The two ends of `kwRun`: `0`, with the best value at most `kwSum(B) + 1` for every
 candidate `B` with `LcCond`, or `1`, with a multiplicity-`p`-violator. -/
@@ -257,9 +257,9 @@ theorem kwRun_meetsOn {w : ℕ} {p : Program} {f chipP scanP : ℕ} (R : Set ℕ
   have hrOk : (LcRecIn.mk L S I irest Z zrest vOut bdOut cb mb qb [] out s1 (Z.length + k - 1) r p
       (p * (s1 + 1) ^ r)).Ok w := by
     rw [← hT]
-    refine ⟨hV, hIn, hIE, hZn, hrk, by rw [hT], hn, by dsimp only; omega, hvO, hbO, hcb, hmb, hqb,
+    refine ⟨hV, hIn, hIE, hZn, hrk, by rw [hT], hn, by dsimp only; wr_omega, hvO, hbO, hcb, hmb, hqb,
       (Nat.mul_le_mul_right _ (kwBound_le_tree S.toHGraph I _ hk)).trans hout, hwI,
-      by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by simp; omega, hA⟩
+      by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, by simp; wr_omega, hA⟩
   have hrOk' : (LcChipIn.mk L S I irest Z zrest vOut bdOut cb mb qb out s1 (Z.length + k - 1) r
       p).toRec.Ok w := hrOk
   have hqP' : qP + (p * (s1 + 1) ^ r + 1) < 2 ^ w := by rw [← hT]; exact hqP
@@ -275,10 +275,10 @@ theorem kwRun_meetsOn {w : ℕ} {p : Program} {f chipP scanP : ℕ} (R : Set ℕ
     have hc1 : c = 1 := by assumption
     have hfin : KwRunOut S.toHGraph s1 k p A I Z 1 mb' bv := by
       rcases hlo with ⟨hc0, -⟩ | ⟨-, hnd, hM⟩
-      · omega
+      · wr_omega
       · exact Or.inr ⟨rfl, hnd, hM⟩
     sep_run
-    all_goals unfold kwRunCost; omega
+    all_goals unfold kwRunCost; wr_omega
   · -- the list `As`: test each set
     have hc1 : c ≠ 1 := by assumption
     obtain ⟨-, As, hok, hout', hpos'⟩ := hlo.resolve_right fun h => hc1 h.1
@@ -288,7 +288,7 @@ theorem kwRun_meetsOn {w : ℕ} {p : Program} {f chipP scanP : ℕ} (R : Set ℕ
     have hEl : (lcEnc As).length ≤ out.length := by
       have := length_lcEnc_of_ok hok
       have := (Nat.mul_le_mul_right (T + 1) (kwBound_le_tree S.toHGraph I Z hk)).trans hout
-      omega
+      wr_omega
     have hcnt' : As.length ≤ 2 * (s1 + 2) ^ (k + 1) :=
       hok.count.trans (kwCount_le S.toHGraph I Z hk)
     have hsc : As.length * kwOneBound A.length T r ≤ 2 * kwScanTerm A.length s1 k r T := by
@@ -305,13 +305,13 @@ theorem kwRun_meetsOn {w : ℕ} {p : Program} {f chipP scanP : ℕ} (R : Set ℕ
     have hbO' : bdOut'.length = bdOut.length := by assumption
     have hsOk : (KwScanIn.mk L S A arest As (out.drop (lcEnc As).length) vOut' bdOut' best bv bl
         (s1 + 1) k T r).Ok w := by
-      refine ⟨hV, hAn, hAE, hAs, hrk, hTa, hTb, ?_, ?_, by dsimp only; omega, ?_, by
-        dsimp only; omega, by dsimp only; omega, by dsimp only; omega, hbest, hA⟩ <;> dsimp only
+      refine ⟨hV, hAn, hAE, hAs, hrk, hTa, hTb, ?_, ?_, by dsimp only; wr_omega, ?_, by
+        dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, hbest, hA⟩ <;> dsimp only
       · rw [hvO']; exact le_trans (Nat.mul_le_mul_left _ hAI) hvO
       · rw [hbO']; exact le_trans (Nat.mul_le_mul_left _ hAI) hbO
-      · simp; omega
+      · simp; wr_omega
     have hoP : outP + ((lcEnc As).length + (out.drop (lcEnc As).length).length) < 2 ^ w := by
-      simp; omega
+      simp; wr_omega
     sep_step from (KwScanIn.mk L S A arest As (out.drop (lcEnc As).length) vOut' bdOut' best bv
       bl (s1 + 1) k T r)
     have hsc' : ∀ B ∈ As, KwCand S.toHGraph (s1 + 1) k A.toFinset B.toFinset →
@@ -321,7 +321,7 @@ theorem kwRun_meetsOn {w : ℕ} {p : Program} {f chipP scanP : ℕ} (R : Set ℕ
       obtain ⟨B', hB', rfl⟩ := hok.complete B hB
       exact hsc' B' hB' hc
     sep_run
-    all_goals unfold kwRunCost; omega
+    all_goals unfold kwRunCost; wr_omega
 
 theorem kwRun_meets {w : ℕ} {p : Program} {f chipP scanP : ℕ}
     (hp : p.procs[f]? = some (kwRun chipP scanP))

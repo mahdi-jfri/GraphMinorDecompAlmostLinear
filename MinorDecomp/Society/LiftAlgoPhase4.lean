@@ -117,7 +117,7 @@ private lemma phase4a_free_split (hp F : ℕ) :
     Assn.list (hp + (F + F + F)) (List.replicate F 0) *
     Assn.list (hp + (F + F + F + F)) (List.replicate F 0) *
     Assn.list (hp + (F + F + F + F + F)) (List.replicate F 0) := by
-  have hsum : 6 * F = F + F + F + F + F + F := by omega
+  have hsum : 6 * F = F + F + F + F + F + F := by wr_omega
   rw [hsum,
     lift_free_split hp (F + F + F + F + F) F,
     lift_free_split hp (F + F + F + F) F,
@@ -141,7 +141,7 @@ theorem lift_phase4a_meets {w : ℕ} {prog : Program}
   let F := R_cap.map.F
   have hRlen := rendition_encode_length_eq R_cap
   have houter : R_cap.outer < F := hDM.2.1.choose
-  have hCD_pos : 0 < C_D.length := by have := hACV.hCD_len; omega
+  have hCD_pos : 0 < C_D.length := by have := hACV.hCD_len; wr_omega
   have ht012 : ∀ u < F, (rendT0 R_cap).getD u 0 < F ∧ (rendT1 R_cap).getD u 0 < F ∧ (rendT2 R_cap).getD u 0 < F := by
     intro u hu
     rw [rendT0_getD R_cap ⟨u, hu⟩, rendT1_getD R_cap ⟨u, hu⟩, rendT2_getD R_cap ⟨u, hu⟩]
@@ -160,7 +160,7 @@ theorem lift_phase4a_meets {w : ℕ} {prog : Program}
   sep_apply (phase4a_free_split hp F)
   have hcd_map_len : (C_D.map Fin.val).length = C_D.length := List.length_map _
   have hcd_lt : ∀ i < (C_D.map Fin.val).length, (C_D.map Fin.val).getD i 0 < F := by
-    intro i hi; rw [List.getD_eq_getElem _ _ hi, List.getElem_map]; exact (C_D[i]'(by omega)).2
+    intro i hi; rw [List.getD_eq_getElem _ _ hi, List.getElem_map]; exact (C_D[i]'(by wr_omega)).2
   sep_step from (F, rendT0 R_cap, rendT1 R_cap, rendT2 R_cap, C_D.map Fin.val,
     List.replicate F 0, List.replicate F 0)
   focus
@@ -190,13 +190,13 @@ theorem lift_phase4a_meets {w : ℕ} {prog : Program}
           | exact hks_def.symm | exact hnf_def.symm
       all_goals
         try simp only [rendT2_length]
-        first | done | rfl | omega | exact fun z hz => (ht012 z hz).2.2
+        first | done | rfl | wr_omega | exact fun z hz => (ht012 z hz).2.2
     all_goals
       try simp only [rendT0_length, rendT1_length, rendT2_length]
       first | done | rfl
   all_goals
     try simp only [rendT0_length, rendT1_length, rendT2_length]
-    first | done | rfl | omega | exact fun z hz => ⟨(ht012 z hz).1, (ht012 z hz).2.2⟩
+    first | done | rfl | wr_omega | exact fun z hz => ⟨(ht012 z hz).1, (ht012 z hz).2.2⟩
 
 /-! ## Phase 4b1: emit `M_out_G`, write `outer`, and initialize `st2` -/
 
@@ -311,7 +311,7 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
     rw [rendT0_getD R_cap ⟨u, hu⟩, rendT1_getD R_cap ⟨u, hu⟩, rendT2_getD R_cap ⟨u, hu⟩]
     exact ⟨(R_cap.map.t0 ⟨u, hu⟩).2, (R_cap.map.t1 ⟨u, hu⟩).2, (R_cap.map.t2 ⟨u, hu⟩).2⟩
   have hlab_pos : ∀ z < F, 0 < (rendLab R_cap).getD z 0 := fun z hz => by
-    rw [(hDMp.2 ⟨z, hz⟩).2.1]; omega
+    rw [(hDMp.2 ⟨z, hz⟩).2.1]; wr_omega
   have hks_sp := phase4_kept_newFlag_spec (R_cap := R_cap) vis
   dsimp only at hks_sp
   rw [← hks_def, ← hnf_def] at hks_sp
@@ -319,14 +319,14 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
   have hks_le_F : ks.length ≤ F := hks_def.symm ▸ keptOutPrefix_length_le (rendT2 R_cap) vis F
   have hks_lt : ∀ i < ks.length, (ks ++ (List.replicate F 0).drop ks.length).getD i 0 < F := by
     intro i hi
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hi]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hi]
     have h1 : ks[i]'hi = ((LiftInputData.keptOutFlags R_cap.map.toMap
         (fun z => decide (vis.getD z.1 0 ≠ 0))).map Fin.val)[i]'(by rw [← hks_sp.1]; exact hi) := by
       congr 1; exact hks_sp.1
     rw [h1, List.getElem_map]; exact (_ : Fin F).2
   have hks_getD_eq : ∀ i < ks.length, (ks ++ (List.replicate F 0).drop ks.length).getD i 0 = ks.getD i 0 := by
     intro i hi
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hi, ← List.getD_eq_getElem _ _ hi]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hi, ← List.getD_eq_getElem _ _ hi]
   obtain ⟨_, hkept_b, _, _⟩ := phase4_emit_bounds D hD hBG hR hDCS hDM hACV vis hSO_iff
   dsimp only at hkept_b
   rw [← hks_def] at hkept_b
@@ -388,7 +388,7 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
           markMapVertsPrefix (rendLab R_cap) ks D.J.n D.baseG (List.replicate D.G.n 0) k := by
         intro k; induction k with
         | zero => intro _; rfl
-        | succ k ih => intro hk; unfold markMapVertsPrefix; rw [ih (by omega), hks_getD_eq k (by omega)]
+        | succ k ih => intro hk; unfold markMapVertsPrefix; rw [ih (by wr_omega), hks_getD_eq k (by wr_omega)]
       exact hgen ks.length (le_refl _)
     sep_apply (congrArg (Assn.list (hp + 6 * F)) hinV1_eq)
     obtain ⟨mapWords, hmw_def⟩ : ∃ mapWords,
@@ -398,13 +398,13 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
         ((List.range ks.length).map fun i => newFlag.getD ((rendT2 R_cap).getD (ks.getD i 0) 0) 0) ++
         ((List.range ks.length).map fun i => toGNum D.J.n D.baseG ((rendLab R_cap).getD (ks.getD i 0) 0 - 1) + 1) =
       mapWords := ⟨_, rfl⟩
-    have hmw_len : mapWords.length = 1 + 4 * ks.length := by rw [← hmw_def]; simp; omega
+    have hmw_len : mapWords.length = 1 + 4 * ks.length := by rw [← hmw_def]; simp; wr_omega
     sep_apply (congrArg (fun xs => Assn.list (hp + 6 * F + D.G.n + D.G.m + 2)
       (xs ++ (List.replicate outCap 0).drop (1 + 4 * ks.length))) (hmapW_eq.trans hmw_def))
     have houtBuf_addr : hp + 6 * F + D.G.n + D.G.m + 2 =
-        hp + F + F + F + F + F + F + D.G.n + D.G.m + 2 := by omega
+        hp + F + F + F + F + F + F + D.G.n + D.G.m + 2 := by wr_omega
     have hst2_addr : hp + 6 * F + D.G.n + D.G.m =
-        hp + F + F + F + F + F + F + D.G.n + D.G.m := by omega
+        hp + F + F + F + F + F + F + D.G.n + D.G.m := by wr_omega
     rw [houtBuf_addr, hst2_addr]
     have hnf_outer : newFlag[R_cap.outer]'(by rw [hnf_len]; exact houter) =
         newFlag.getD R_cap.outer 0 := (List.getD_eq_getElem newFlag 0 (by rw [hnf_len]; exact houter)).symm
@@ -413,12 +413,12 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
           (newFlag.getD R_cap.outer 0) =
         (mapWords ++ [newFlag.getD R_cap.outer 0, 0]) ++
           (List.replicate outCap 0).drop (1 + 4 * ks.length + 2) := by
-      rw [lift_set_append_drop (by simp [outCap, hRlen]; omega) hmw_len]
+      rw [lift_set_append_drop (by simp [outCap, hRlen]; wr_omega) hmw_len]
       have hdrop1 : (List.replicate outCap 0).drop (1 + 4 * ks.length + 1) =
           0 :: (List.replicate outCap 0).drop (1 + 4 * ks.length + 2) := by
         rw [List.drop_replicate, List.drop_replicate,
           show outCap - (1 + 4 * ks.length + 1) = (outCap - (1 + 4 * ks.length + 2)) + 1 by
-            simp [outCap, hRlen]; omega, List.replicate_succ]
+            simp [outCap, hRlen]; wr_omega, List.replicate_succ]
       rw [hdrop1]; simp [List.append_assoc]
     sep_step -- mem[outBuf + off] := mem[newFlag + outer]
     rw [hnf_outer, hset_outer]
@@ -432,7 +432,7 @@ theorem lift_phase4b1_meets {w : ℕ} {prog : Program} {f emitMapP : ℕ}
   all_goals
     try simp only [rendT0_length, rendT2_length, rendLab_length, List.length_replicate]
     first
-    | done | omega
+    | done | wr_omega
     | exact fun i hi => by rw [hks_getD_eq i hi]; exact hkept_b i hi
 
 /-! ## Phase 4b2: emit `ordCells_G`, `c_new_G`, patch counts, write `out2` -/
@@ -558,7 +558,7 @@ private lemma phase4b_scratch_le_block {a nG mG : ℕ} {lV lE lSt : List ℕ}
   calc _ ≤ Assn.block a nG * Assn.block (a + nG) mG * Assn.block (a + nG + mG) 2 :=
         mul_le_mul' (mul_le_mul' b0 b1) b2
     _ = Assn.block a (nG + mG + 2) := by
-        rw [lift_block_merge rfl, lift_block_merge (by omega)]
+        rw [lift_block_merge rfl, lift_block_merge (by wr_omega)]
 
 set_option maxHeartbeats 1600000 in
 theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP : ℕ}
@@ -578,7 +578,7 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
   let F := R_cap.map.F
   let outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
   have hRlen := rendition_encode_length_eq R_cap
-  have hCD_pos : 0 < C_D.length := by have := hACV.hCD_len; omega
+  have hCD_pos : 0 < C_D.length := by have := hACV.hCD_len; wr_omega
   have hcells_4 := four_mul_length_le_flatMap_encode R_cap.cells
   have hCK_CO_len : D.capKind.length = D.capOrig.length := by
     simp [LiftInputData.capKind, LiftInputData.capOrig]
@@ -599,10 +599,10 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
   obtain ⟨inV1, hinV1_def⟩ : ∃ inV1,
     markMapVertsPrefix (rendLab R_cap) ks D.J.n D.baseG (List.replicate D.G.n 0) ks.length = inV1 := ⟨_, rfl⟩
   rw [hmw_def, hinV1_def]
-  have hmw_len : mapWords.length = 1 + 4 * ks.length := by rw [← hmw_def]; simp; omega
+  have hmw_len : mapWords.length = 1 + 4 * ks.length := by rw [← hmw_def]; simp; wr_omega
   have hinV1_len : inV1.length = D.G.n := by rw [← hinV1_def, markMapVertsPrefix_length, List.length_replicate]
-  set outPref1 := mapWords ++ [newFlag.getD R_cap.outer 0, 0]
-  set outTail1 := (List.replicate outCap 0).drop (1 + 4 * ks.length + 2)
+  wr_set outPref1 := mapWords ++ [newFlag.getD R_cap.outer 0, 0]
+  wr_set outTail1 := (List.replicate outCap 0).drop (1 + 4 * ks.length + 2)
   have houtP1_len : outPref1.length = 1 + 4 * ks.length + 2 := by simp [outPref1, hmw_len]
   have houtT1_len : outTail1.length = outCap - (1 + 4 * ks.length + 2) := by simp [outTail1]
   sep_step; subst hF_1
@@ -623,7 +623,7 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
     obtain ⟨stOrd, hstOrd_def⟩ : ∃ stOrd, emitOrdCellsState vis newFlag D.capKind D.capOrig D.J.n D.baseG
       R_cap.cells inV1 (List.replicate D.G.m 0) = stOrd := ⟨_, rfl⟩
     rw [hstOrd_def]
-    set encOrd := stOrd.1.flatMap Cell.encode
+    wr_set encOrd := stOrd.1.flatMap Cell.encode
     have hstOrd_b := hstOrd_def ▸ emitOrdCellsState_len_le vis newFlag D.capKind D.capOrig D.J.n D.baseG
       R_cap.cells inV1 (List.replicate D.G.m 0)
     have hencOrd_le : encOrd.length ≤ (R_cap.cells.flatMap Cell.encode).length := hstOrd_b.2.1
@@ -634,13 +634,13 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
         | cons c cs ih =>
           simp only [List.length_cons, List.flatMap_cons, List.length_append]
           have : 1 ≤ c.encode.length := by
-            unfold Cell.encode encList; simp only [List.length_append, List.length_cons]; omega
-          omega
+            unfold Cell.encode encList; simp only [List.length_append, List.length_cons]; wr_omega
+          wr_omega
       exact h1 stOrd.1
     have hstOrd_Vlen : stOrd.2.1.length = D.G.n := hstOrd_b.2.2.1.trans hinV1_len
     have hstOrd_Elen : stOrd.2.2.length = D.G.m := hstOrd_b.2.2.2.trans List.length_replicate
     have hst2_addr : hp + 6 * F + D.G.n + D.G.m =
-        hp + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + D.G.n + D.G.m := by omega
+        hp + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + R_cap.map.F + D.G.n + D.G.m := by wr_omega
     sep_step; subst hnumOrd
     sep_step; subst hcurOut
     have hpatch_numOrd :
@@ -649,15 +649,15 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
           outTail1.drop encOrd.length := by
       rw [List.append_assoc, List.set_append_left _ _ (by simp [outPref1, hmw_len])]
       dsimp only [outPref1]
-      rw [List.set_append_right _ _ (by omega), show 1 + 4 * ks.length + 1 - mapWords.length = 1 by omega]
+      rw [List.set_append_right _ _ (by wr_omega), show 1 + 4 * ks.length + 1 - mapWords.length = 1 by wr_omega]
       simp [List.append_assoc]
     sep_step -- mem[outBuf + numOrdSlot] := numOrd + 1
     rw [hpatch_numOrd]
     have hhead0 : ∀ (l : List ℕ) (h : 0 < l.length), l[0]'h = l.head! := fun | _ :: _, _ => rfl
-    have hstkF0_eq : (C_D.map Fin.val)[0]'(by simp; omega) = (C_D.map Fin.val).head! := hhead0 _ (by simp; omega)
+    have hstkF0_eq : (C_D.map Fin.val)[0]'(by simp; wr_omega) = (C_D.map Fin.val).head! := hhead0 _ (by simp; wr_omega)
     have hstkF0_lt : (C_D.map Fin.val).head! < F := by
       rw [← hstkF0_eq, List.getElem_map]; exact (C_D[0]'hCD_pos).2
-    have hnf_faceV : newFlag[(C_D.map Fin.val)[0]'(by simp; omega)]'(by rw [hnf_len, hstkF0_eq]; exact hstkF0_lt) =
+    have hnf_faceV : newFlag[(C_D.map Fin.val)[0]'(by simp; wr_omega)]'(by rw [hnf_len, hstkF0_eq]; exact hstkF0_lt) =
         newFlag.getD (C_D.map Fin.val).head! 0 := by
       simp only [hstkF0_eq]
       exact (List.getD_eq_getElem newFlag 0 (by rw [hnf_len]; exact hstkF0_lt)).symm
@@ -680,14 +680,14 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
         have hlt1 := List.idxOf_lt_length_of_mem hmem
         have hks_l : ks.length = (LiftInputData.keptOutFlags R_cap.map.toMap (fun z => decide (vis.getD z.1 0 ≠ 0))).length :=
           hks_sp.2.1
-        omega
+        wr_omega
     -- Call 2: `emitVortexCell`
-    set outPref2 := mapWords ++ [newFlag.getD R_cap.outer 0, stOrd.1.length + 1] ++ encOrd
-    set outTail2 := outTail1.drop encOrd.length
+    wr_set outPref2 := mapWords ++ [newFlag.getD R_cap.outer 0, stOrd.1.length + 1] ++ encOrd
+    wr_set outTail2 := outTail1.drop encOrd.length
     have houtP2_len : outPref2.length = outPref1.length + encOrd.length := by
-      simp [outPref2, outPref1, hmw_len]; omega
+      simp [outPref2, outPref1, hmw_len]; wr_omega
     have houtT2_len : outTail2.length = outCap - (outPref1.length + encOrd.length) := by
-      simp [outTail2, houtT1_len, houtP1_len]; omega
+      simp [outTail2, houtT1_len, houtP1_len]; wr_omega
     sep_step from (D_algo, D.J.n, D.baseG, D.G.n, D.G.m, stOrd.2.1, stOrd.2.2,
       newFlag.getD (C_D.map Fin.val).head! 0, outPref2, outTail2)
     focus
@@ -706,15 +706,15 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
           le_trans (List.length_filter_le _ _) (by simp)
         rw [← hcV_def]
         simp only [Cell.encode, encList, List.length_append, List.length_cons,
-          List.length_nil, List.length_map]; omega
+          List.length_nil, List.length_map]; wr_omega
       have hdrop_pos : 0 < (outTail2.drop cV.encode.length).length := by
-        rw [List.length_drop, houtT2_len, houtP1_len]; omega
+        rw [List.length_drop, houtT2_len, houtP1_len]; wr_omega
       have hset_center :
           (outPref2 ++ cV.encode ++ outTail2.drop cV.encode.length).set
             (outPref2.length + cV.encode.length) stOrd.1.length =
           (outPref2 ++ cV.encode ++ [stOrd.1.length]) ++
             outTail2.drop (cV.encode.length + 1) := by
-        rw [lift_set_append_drop (by omega) (List.length_append ..), List.drop_drop]
+        rw [lift_set_append_drop (by wr_omega) (List.length_append ..), List.drop_drop]
       sep_step -- mem[outBuf + endPos] := numOrd
       rw [hset_center]
       obtain ⟨R_G, hRG_def⟩ : ∃ R_G, D.R_G_algo R_cap C_D D_algo (fun z => decide (vis.getD z.1 0 ≠ 0)) = R_G := ⟨_, rfl⟩
@@ -726,15 +726,15 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
         rw [← hmw_def, ← hstOrd_def, ← hinV1_def, hks_def, hnf_def]
         exact phase4_output_eq_R_G_algo D hR hDM hACV cdT1 vis hcdT1_eq hSO_iff
       have hRG_len_eq : R_G.encode.length = outPref2.length + cV.encode.length + 1 := by
-        rw [← hout_eq_RG]; simp [List.length_append]; omega
+        rw [← hout_eq_RG]; simp [List.length_append]; wr_omega
       have hRG_len_le : R_G.encode.length ≤ outCap := by
-        rw [hRG_len_eq, houtP2_len, houtP1_len]; omega
+        rw [hRG_len_eq, houtP2_len, houtP1_len]; wr_omega
       sep_apply (congrArg (fun xs => Assn.list (hp + F + F + F + F + F + F + D.G.n + D.G.m + 2)
         (xs ++ outTail2.drop (cV.encode.length + 1))) hout_eq_RG)
       sep_apply Assn.list_append (hp + F + F + F + F + F + F + D.G.n + D.G.m + 2)
         R_G.encode (outTail2.drop (cV.encode.length + 1))
       have htail_len : (outTail2.drop (cV.encode.length + 1)).length = outCap - R_G.encode.length := by
-        rw [List.length_drop, houtT2_len, hRG_len_eq, houtP2_len]; omega
+        rw [List.length_drop, houtT2_len, hRG_len_eq, houtP2_len]; wr_omega
       sep_apply lift_list_le_block_eq
         (a := hp + F + F + F + F + F + F + D.G.n + D.G.m + 2 + R_G.encode.length)
         (l := outTail2.drop (cV.encode.length + 1)) (n := outCap - R_G.encode.length) htail_len
@@ -748,7 +748,7 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
           [hp + (6 * F + D.G.n + D.G.m + 2), R_G.encode.length] := by
         rcases List.length_eq_two.mp hout2l with ⟨a0, b0, rfl⟩
         simp only [List.set_cons_zero, List.set_cons_succ, List.cons.injEq, and_true]
-        exact ⟨by omega, hRG_len_eq.symm⟩
+        exact ⟨by wr_omega, hRG_len_eq.symm⟩
       rw [hout2_set]
       sep_run
       all_goals
@@ -756,10 +756,10 @@ theorem lift_phase4b2_meets {w : ℕ} {prog : Program} {f emitOrdP emitVortexP :
         | exact hRG_corr'.1 | exact hRG_corr'.2.1 | exact hRG_corr'.2.2
     all_goals
       try simp only [houtP2_len, houtT2_len, houtP1_len, List.length_append]
-      first | done | omega
+      first | done | wr_omega
   all_goals
     try simp only [hinV1_len, houtP1_len, houtT1_len, List.length_append, List.length_replicate]
-    first | done | omega | exact fun c hc => (hR.2.2.2.2.1 c hc).2.2.2.choose
+    first | done | wr_omega | exact fun c hc => (hR.2.2.2.2.1 c hc).2.2.2.choose
 
 /-! ## Top-level Phase 4 wrapper `lift_phase4` -/
 
@@ -839,8 +839,8 @@ private lemma phase4_tail_free_split (hp F nG mG outCap : ℕ) :
   rw [lift_free_split (hp + 6 * F) (nG + mG + 2) outCap,
     lift_free_split (hp + 6 * F) (nG + mG) 2,
     lift_free_split (hp + 6 * F) nG mG]
-  have h1 : hp + 6 * F + (nG + mG) = hp + 6 * F + nG + mG := by omega
-  have h2 : hp + 6 * F + (nG + mG + 2) = hp + 6 * F + nG + mG + 2 := by omega
+  have h1 : hp + 6 * F + (nG + mG) = hp + 6 * F + nG + mG := by wr_omega
+  have h2 : hp + 6 * F + (nG + mG + 2) = hp + 6 * F + nG + mG + 2 := by wr_omega
   rw [h1, h2]; rfl
 
 private lemma phase4_merge_blocks {hp F nG mG : ℕ} {l0 l2 l4 l5 : List ℕ}
@@ -859,9 +859,9 @@ private lemma phase4_merge_blocks {hp F nG mG : ℕ} {l0 l2 l4 l5 : List ℕ}
         exact mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
           (mul_le_mul' b0 (le_refl _)) b2) (le_refl _)) b4) b5) (le_refl _)
     _ = Assn.block hp (6 * F + nG + mG + 2) := by
-        rw [lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega),
-          lift_block_merge (by omega), lift_block_merge (by omega), lift_block_merge (by omega)]
-        congr 1; omega
+        rw [lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega),
+          lift_block_merge (by wr_omega), lift_block_merge (by wr_omega), lift_block_merge (by wr_omega)]
+        congr 1; wr_omega
 
 theorem lift_phase4_meets {w : ℕ} {prog : Program} {f p4a p4b1 p4b2 : ℕ}
     (hproc : prog.procs[f]? = some (lift_phase4 p4a p4b1 p4b2))
@@ -879,7 +879,7 @@ theorem lift_phase4_meets {w : ℕ} {prog : Program} {f p4a p4b1 p4b2 : ℕ}
   dsimp only at *
   let F := R_cap.map.F
   let outCap := 2 * R_cap.encode.length + D.G.n + D.G.m + 10
-  have hfree : 6 * F + D.G.n + D.G.m + 2 + outCap = 6 * F + (D.G.n + D.G.m + 2 + outCap) := by omega
+  have hfree : 6 * F + D.G.n + D.G.m + 2 + outCap = 6 * F + (D.G.n + D.G.m + 2 + outCap) := by wr_omega
   sep_apply (congrArg (Assn.free hp) hfree)
   sep_apply lift_free_split hp (6 * F) (D.G.n + D.G.m + 2 + outCap)
   sep_apply (phase4_tail_free_split hp F D.G.n D.G.m outCap)
@@ -898,7 +898,7 @@ theorem lift_phase4_meets {w : ℕ} {prog : Program} {f p4a p4b1 p4b2 : ℕ}
           have hsp := phase4_kept_newFlag_spec (R_cap := R_cap) vis
           dsimp only at hsp; rw [← hnf_def] at hsp; exact hsp.2.2.1
         sep_apply phase4_merge_blocks (hp := hp) (F := F) (nG := D.G.n) (mG := D.G.m)
-          hcdT1l hvisLen (by simp; omega) hnf_l
+          hcdT1l hvisLen (by simp; wr_omega) hnf_l
         sep_run
 
 end

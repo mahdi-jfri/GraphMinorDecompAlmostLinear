@@ -34,18 +34,18 @@ private lemma free_split_main (hp tblLen lkScrSz p1ScrSz p2ScrSz jM outCap remSp
       Assn.gc := by
   have h1 : 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM + 2 * jM + outCap + remSp + r =
       1 + (1 + (tblLen + (lkScrSz + (p1ScrSz + (p2ScrSz + (2 * jM + (2 * jM + (outCap + (r + remSp))))))))) := by
-    omega
+    wr_omega
   rw [h1]
-  rw [roc_free_split_eq (b := hp + 1) (by omega),
-      roc_free_split_eq (b := hp + 2) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap) (by omega),
-      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap + r) (by omega)]
+  rw [roc_free_split_eq (b := hp + 1) (by wr_omega),
+      roc_free_split_eq (b := hp + 2) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap) (by wr_omega),
+      roc_free_split_eq (b := hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap + r) (by wr_omega)]
   have hb : ∀ a n, Assn.free a n ≤ Assn.block a n := fun a n => Assn.list_le_block List.length_replicate
   have h1c : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free, Assn.list]
   simp only [h1c, ← mul_assoc]
@@ -64,30 +64,30 @@ private lemma rocLiftBag_space_le_bud {a d' eMax jN jM bLen oeLen tblLen deg rN 
     2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM + 2 * jM + outCap ≤
       rocLiftBagConst (a, d', eMax) * (jN + jM + tblLen + deg + reqLen + 1) := by
   intro lkScrSz p1ScrSz p2ScrSz oneTaskCap outCap
-  set sz := jN + jM + tblLen + deg + reqLen + 1
+  wr_set sz := jN + jM + tblLen + deg + reqLen + 1
   have hlk : lkScrSz ≤ tableLookupScratch a (a + d') := by
     unfold lkScrSz tableLookupScratch rowIsoScratch
-    have := Nat.mul_le_mul hrN hrN; omega
+    have := Nat.mul_le_mul hrN hrN; wr_omega
   have hC : 25 + oneTaskCap + tableLookupScratch a (a + d') + p2ScrSz ≤ rocLiftBagConst (a, d', eMax) :=
     rocLiftBagConst_ge_sp a d' eMax
   dsimp only [outCap]
-  set S_lk := tableLookupScratch a (a + d')
-  set S_p2 := p2ScrSz
-  set S_ot := oneTaskCap
+  wr_set S_lk := tableLookupScratch a (a + d')
+  wr_set S_p2 := p2ScrSz
+  wr_set S_ot := oneTaskCap
   clear_value S_lk S_p2 S_ot
   have h1 : 2 + tblLen + lkScrSz + p1ScrSz + S_p2 + 2 * jM + 2 * jM +
       ((1 + 2 * bLen) + (1 + 2 * oeLen) + (1 + 2 * oeLen) + 1 + deg * S_ot) ≤
       25 * (jN + jM + tblLen + deg + 1) + deg * S_ot + S_lk + S_p2 := by
-    unfold p1ScrSz rocPhase1ScrSize; omega
+    unfold p1ScrSz rocPhase1ScrSize; wr_omega
   have h2 : 25 * (jN + jM + tblLen + deg + 1) + deg * S_ot + S_lk + S_p2 ≤
       (25 + S_ot + S_lk + S_p2) * sz := by
-    have hm1 : 25 * (jN + jM + tblLen + deg + 1) ≤ 25 * sz := Nat.mul_le_mul_left 25 (by omega)
+    have hm1 : 25 * (jN + jM + tblLen + deg + 1) ≤ 25 * sz := Nat.mul_le_mul_left 25 (by wr_omega)
     have hm2 : deg * S_ot ≤ S_ot * sz := by
-      rw [Nat.mul_comm deg S_ot]; exact Nat.mul_le_mul_left S_ot (by omega)
-    have hm3 : S_lk ≤ S_lk * sz := Nat.le_mul_of_pos_right _ (by omega)
-    have hm4 : S_p2 ≤ S_p2 * sz := Nat.le_mul_of_pos_right _ (by omega)
+      rw [Nat.mul_comm deg S_ot]; exact Nat.mul_le_mul_left S_ot (by wr_omega)
+    have hm3 : S_lk ≤ S_lk * sz := Nat.le_mul_of_pos_right _ (by wr_omega)
+    have hm4 : S_p2 ≤ S_p2 * sz := Nat.le_mul_of_pos_right _ (by wr_omega)
     have hdist : (25 + S_ot + S_lk + S_p2) * sz = 25 * sz + S_ot * sz + S_lk * sz + S_p2 * sz := by ring
-    omega
+    wr_omega
   exact le_trans h1 (le_trans h2 (Nat.mul_le_mul_right sz hC))
 
 private lemma rocLiftBag_time_le_bud {a d' eMax jN jM tblLen deg reqLen wLen usedLen trSum jnSum rLabLen : ℕ}
@@ -103,28 +103,28 @@ private lemma rocLiftBag_time_le_bud {a d' eMax jN jM tblLen deg reqLen wLen use
     rocLiftBagPhase1Cost jN jM deg wLen +
     rocLiftBagPhase2WrapCost eMax usedLen trSum jnSum + 600 ≤
       rocLiftBagConst (a, d', eMax) * (jN + jM + tblLen + deg + reqLen + 1) := by
-  set sz := jN + jM + tblLen + deg + reqLen + 1
+  wr_set sz := jN + jM + tblLen + deg + reqLen + 1
   have h1 := rocBag_measureTblCost_le hlen (fun e he => (hent e he).1)
   have h2 := rocBag_tableLookupCost_le hRn hRm hlen hent
   rw [← htbl_eq] at h2
   have h3 : rmSkipEncListsCost rLabLen ≤ 35 * (a + d') + 60 := by
-    unfold rmSkipEncListsCost; omega
+    unfold rmSkipEncListsCost; wr_omega
   have h4 : rocLiftBagPhase1Cost jN jM deg wLen ≤ 28 * jN + 298 * jM + 354 * deg + 245 * tblLen + 1400 := by
-    unfold rocLiftBagPhase1Cost; omega
+    unfold rocLiftBagPhase1Cost; wr_omega
   have h5 : rocLiftBagPhase2WrapCost eMax usedLen trSum jnSum ≤
       deg * rocChildPerBaseCost eMax + jM * rocChildPerTrCost + jM * rocChildPerJnCost eMax + 230 := by
     unfold rocLiftBagPhase2WrapCost rocEmitAllChildTasksCost
     have := Nat.mul_le_mul_right (rocChildPerBaseCost eMax) hused
     have := Nat.mul_le_mul_right rocChildPerTrCost htr
     have := Nat.mul_le_mul_right (rocChildPerJnCost eMax) hjn
-    omega
-  set A := rocRowCountBound a d' * (rocTableLookupBasePer a d' + 105 * (a + d') + 400)
-  set B := rocChildPerBaseCost eMax
-  set C0 := rocChildPerTrCost
-  set D := rocChildPerJnCost eMax
-  set E := 35 * (a + d') + 5000
+    wr_omega
+  wr_set A := rocRowCountBound a d' * (rocTableLookupBasePer a d' + 105 * (a + d') + 400)
+  wr_set B := rocChildPerBaseCost eMax
+  wr_set C0 := rocChildPerTrCost
+  wr_set D := rocChildPerJnCost eMax
+  wr_set E := 35 * (a + d') + 5000
   have hC : A + B + C0 + D + E ≤ rocLiftBagConst (a, d', eMax) := by
-    unfold rocLiftBagConst A B C0 D E; dsimp only; omega
+    unfold rocLiftBagConst A B C0 D E; dsimp only; wr_omega
   have hrc_mul : rocRowCountBound a d' * (rocTableLookupBasePer a d' + 50 * tblLen) +
       rocRowCountBound a d' * (105 * (a + d') + 340) ≤ A * (tblLen + 1) := by
     have heq : rocRowCountBound a d' * (rocTableLookupBasePer a d' + 50 * tblLen) +
@@ -133,13 +133,13 @@ private lemma rocLiftBag_time_le_bud {a d' eMax jN jM tblLen deg reqLen wLen use
     rw [heq]
     have hle : rocTableLookupBasePer a d' + 105 * (a + d') + 340 + 50 * tblLen ≤
         (rocTableLookupBasePer a d' + 105 * (a + d') + 400) * (tblLen + 1) := by
-      set bp := rocTableLookupBasePer a d'
+      wr_set bp := rocTableLookupBasePer a d'
       clear_value bp
       have hd : (bp + 105 * (a + d') + 400) * (tblLen + 1) =
           (bp + 105 * (a + d') + 400) * tblLen + (bp + 105 * (a + d') + 400) := by ring
       have h50 : 50 * tblLen ≤ (bp + 105 * (a + d') + 400) * tblLen :=
-        Nat.mul_le_mul_right tblLen (by omega)
-      omega
+        Nat.mul_le_mul_right tblLen (by wr_omega)
+      wr_omega
     calc rocRowCountBound a d' * (rocTableLookupBasePer a d' + 105 * (a + d') + 340 + 50 * tblLen)
         ≤ rocRowCountBound a d' * ((rocTableLookupBasePer a d' + 105 * (a + d') + 400) * (tblLen + 1)) :=
           Nat.mul_le_mul_left _ hle
@@ -163,16 +163,16 @@ private lemma rocLiftBag_time_le_bud {a d' eMax jN jM tblLen deg reqLen wLen use
       (28 * jN + 298 * jM + 354 * deg + 245 * tblLen + 35 * (a + d') + 2600) ≤
       (A + B + C0 + D + E) * sz := by
     clear hmulC h12 h3 h4 h5'
-    have hmA : A * (tblLen + 1) ≤ A * sz := Nat.mul_le_mul_left A (by omega)
-    have hmB : deg * B ≤ B * sz := by rw [Nat.mul_comm deg B]; exact Nat.mul_le_mul_left B (by omega)
-    have hmC : jM * C0 ≤ C0 * sz := by rw [Nat.mul_comm jM C0]; exact Nat.mul_le_mul_left C0 (by omega)
-    have hmD : jM * D ≤ D * sz := by rw [Nat.mul_comm jM D]; exact Nat.mul_le_mul_left D (by omega)
+    have hmA : A * (tblLen + 1) ≤ A * sz := Nat.mul_le_mul_left A (by wr_omega)
+    have hmB : deg * B ≤ B * sz := by rw [Nat.mul_comm deg B]; exact Nat.mul_le_mul_left B (by wr_omega)
+    have hmC : jM * C0 ≤ C0 * sz := by rw [Nat.mul_comm jM C0]; exact Nat.mul_le_mul_left C0 (by wr_omega)
+    have hmD : jM * D ≤ D * sz := by rw [Nat.mul_comm jM D]; exact Nat.mul_le_mul_left D (by wr_omega)
     have hmE : 28 * jN + 298 * jM + 354 * deg + 245 * tblLen + 35 * (a + d') + 2600 ≤ E * sz := by
-      have h1' : E * (jN + jM + tblLen + deg + 1) ≤ E * sz := Nat.mul_le_mul_left E (by omega)
+      have h1' : E * (jN + jM + tblLen + deg + 1) ≤ E * sz := Nat.mul_le_mul_left E (by wr_omega)
       have h2' : E * (jN + jM + tblLen + deg + 1) = E * (jN + jM + tblLen + deg) + E := by ring
       have h3' : 354 * (jN + jM + tblLen + deg) ≤ E * (jN + jM + tblLen + deg) :=
         Nat.mul_le_mul_right _ hE1
-      omega
+      wr_omega
     have hdist : (A + B + C0 + D + E) * sz = A * sz + B * sz + C0 * sz + D * sz + E * sz := by ring
     rw [hdist]
     exact Nat.add_le_add (Nat.add_le_add (Nat.add_le_add (Nat.add_le_add hmA hmB) hmC) hmD) hmE
@@ -189,7 +189,7 @@ private lemma rocLiftBag_time_le_bud {a d' eMax jN jM tblLen deg reqLen wLen use
         A * (tblLen + 1) + deg * B + jM * C0 + jM * D +
         (28 * jN + 298 * jM + 354 * deg + 245 * tblLen + 35 * (a + d') + 2600) := by
       clear h12 h3 h4 h5' hmulC hlin hsum hsum'
-      omega
+      wr_omega
     exact le_trans hsum' hrhs
   exact le_trans hfin (le_trans hlin hmulC)
 
@@ -319,8 +319,8 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   let rM := inp.req.row.graph.m
   let tblLen := (encodeFolioTable V.tbl).length
   let sz := V.J.size + tblLen + deg + inp.req.encode.length + 1
-  set C := rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) with hC_def
-  set bud := C * (inp.V.J.size + (encodeFolioTable inp.V.tbl).length + inp.V.chSeps.length + inp.req.encode.length + 1) with hbud_def
+  wr_set C := rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) with hC_def
+  wr_set bud := C * (inp.V.J.size + (encodeFolioTable inp.V.tbl).length + inp.V.chSeps.length + inp.req.encode.length + 1) with hbud_def
   obtain ⟨hbPtrW, hoePtrW, hsPtrW, hscOffW, hscValW, hbasePtrW, hchGPtrArrW, hchGW, hjPtrW, htblPtrW, hw1⟩ := hbdW
   refine roc_se_list_vals_lt (ptr := inp.bPtr) (xs := inp.V.B) (by simp) fun hBW => ?_
   refine roc_se_list_vals_lt (ptr := inp.oePtr) (xs := inp.V.ownedE) (by simp) fun hOEW => ?_
@@ -342,36 +342,36 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
     exact ⟨heR', hen, hem, heW.1, heW.2.1, heW.2.2.1, rocBag_witness_len_le_folioTable he⟩
   have hbLen_le : V.B.length ≤ jN := V.hJ_n
   have hoeLen_le : V.ownedE.length ≤ jM := by
-    rw [show jM = V.J.m from rfl, rocBag_J_m_eq V]; unfold rocBagChEdgeOff; omega
+    rw [show jM = V.J.m from rfl, rocBag_J_m_eq V]; unfold rocBagChEdgeOff; wr_omega
   have hJsize : V.J.size = jN + jM := rfl
   -- Bump space sizes and `vEnd ≤ inp.hp + bud`
-  set lkScrSz := tableLookupScratch a rN
-  set p1ScrSz := rocPhase1ScrSize jN jM deg
-  set p2ScrSz := rocPhase2ScrSize eMax
-  set oneTaskCap := rocOneTaskCap eMax
-  set outCap := (1 + 2 * V.B.length) + (1 + 2 * V.ownedE.length) + (1 + 2 * V.ownedE.length) + 1 + deg * oneTaskCap
-  set totSp := 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM + 2 * jM + outCap
+  wr_set lkScrSz := tableLookupScratch a rN
+  wr_set p1ScrSz := rocPhase1ScrSize jN jM deg
+  wr_set p2ScrSz := rocPhase2ScrSize eMax
+  wr_set oneTaskCap := rocOneTaskCap eMax
+  wr_set outCap := (1 + 2 * V.B.length) + (1 + 2 * V.ownedE.length) + (1 + 2 * V.ownedE.length) + 1 + deg * oneTaskCap
+  wr_set totSp := 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM + 2 * jM + outCap
   have hlkScr_le : lkScrSz ≤ tableLookupScratch a K := by
     unfold lkScrSz tableLookupScratch rowIsoScratch
-    have := Nat.mul_le_mul hrN_le hrN_le; omega
+    have := Nat.mul_le_mul hrN_le hrN_le; wr_omega
   have hC_ge : 25 + oneTaskCap + tableLookupScratch a K + p2ScrSz ≤ C :=
     rocLiftBagConst_ge_sp a d' eMax
   have hC_5000 : 5000 ≤ C := rocLiftBagConst_ge_5000 a d' eMax
   have hC_le_bud : C ≤ bud := by
     calc C = C * 1 := (Nat.mul_one C).symm
-      _ ≤ C * sz := Nat.mul_le_mul_left C (by dsimp only [sz]; omega)
+      _ ≤ C * sz := Nat.mul_le_mul_left C (by dsimp only [sz]; wr_omega)
   have htotSp_le_bud : totSp ≤ bud :=
     rocLiftBag_space_le_bud hbLen_le hoeLen_le hrN_le
   have houtCap_le_bud_raw : True →
       inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap ≤
         inp.hp + rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) *
           (inp.V.J.size + (encodeFolioTable inp.V.tbl).length + inp.V.chSeps.length + inp.req.encode.length + 1) := fun _ => by
-    rw [← hC_def, ← hbud_def]; dsimp only [totSp] at htotSp_le_bud; omega
+    rw [← hC_def, ← hbud_def]; dsimp only [totSp] at htotSp_le_bud; wr_omega
   have hhpW' : inp.hp + bud + inp.r < 2 ^ w := hhpW
-  have hC_ltW : C < 2 ^ w := by omega
+  have hC_ltW : C < 2 ^ w := by wr_omega
   have hK2_ltC : K * K + 4 ≤ C := by
-    have : 2 * (K * K) ≤ tableLookupScratch a K := by unfold tableLookupScratch rowIsoScratch; omega
-    omega
+    have : 2 * (K * K) ≤ tableLookupScratch a K := by unfold tableLookupScratch rowIsoScratch; wr_omega
+    wr_omega
   have htot_tm_fn : ∀ (wLen usedLen trSum jnSum : ℕ),
       wLen ≤ tblLen → usedLen ≤ deg → trSum ≤ jM → jnSum ≤ jM →
       rocMeasureFolioTblCost V.tbl + tableLookupCost a inp.req.row V.tbl +
@@ -382,13 +382,13 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
       rocLiftBag_time_le_bud rfl hrN_le hrM_le hR.2.1 htbl_len_le
         (fun e he => ⟨(htbl_ent e he).2.1, (htbl_ent e he).2.2.1⟩) hw hu ht hj
   have hrc_ltC : rocRowCountBound a d' + 4 ≤ C := rocLiftBagConst_ge_rc a d' eMax
-  set rcB := rocRowCountBound a d' with hrcB_def
+  wr_set rcB := rocRowCountBound a d' with hrcB_def
   have htbl_len_le' : V.tbl.length ≤ rcB := htbl_len_le
   have hrc_ltC' : rcB + 4 ≤ C := hrc_ltC
   clear htbl_len_le hrc_ltC
   have heMax2_ltC : 2 * (eMax * eMax) + 4 ≤ C := by
     have : 3 * (eMax * eMax) + 5 * eMax + 6 = oneTaskCap := (rocOneTaskCap_eq eMax).symm
-    omega
+    wr_omega
   -- Linear identities exposing all local abbreviations to `omega` without unfolding exponentials
   have hK_le_K2 : K ≤ K * K := Nat.le_mul_self K
   have hK_def : K = a + d' := rfl
@@ -408,16 +408,16 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   have hp1Scr_eq : p1ScrSz = 2 * jN + 9 * jM + 4 * deg + 5 := by
     unfold p1ScrSz rocPhase1ScrSize; ring
   have houtCap_eq : outCap = 4 + 2 * inp.V.B.length + 4 * inp.V.ownedE.length + inp.V.chSeps.length * oneTaskCap := by
-    dsimp only [outCap, deg, V]; omega
+    dsimp only [outCap, deg, V]; wr_omega
   have htotSp_eq : totSp = 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM + outCap := by
-    dsimp only [totSp]; omega
+    dsimp only [totSp]; wr_omega
   -- Erase `rocLiftBagConst` / `rocRowCountBound` completely from context before any `sep_step` or `omega`
   clear_value C bud rcB
   clear hC_def hbud_def hrcB_def
   -- Split `V.J.encode` and `inp.req.encode` (keep `Assn.free inp.hp (bud + inp.r)` folded until `lookupP`)
-  set remSp := bud - totSp
+  wr_set remSp := bud - totSp
   have hbud_sp : bud + inp.r = 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM + 2 * jM + outCap + remSp + inp.r := by
-    omega
+    wr_omega
   have hreq_enc_len := liftReq_encode_len inp.req
   have hR_enc_len : inp.req.row.encode.length = 2 + 2 * rM + (encLists inp.req.row.labels).length := by
     show (inp.req.row.graph.encode ++ encLists inp.req.row.labels).length = _
@@ -447,7 +447,7 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
       show Assn.list inp.reqPtr (inp.req.row.graph.encode ++ encLists inp.req.row.labels) = _
       rw [Assn.list_append, graph_encode_len_main, Nat.add_assoc]
     rw [h1, List.length_append, List.length_cons, hbrLen]
-    have ha1 : inp.reqPtr + (inp.req.row.encode.length + (rN + 1)) = inp.reqPtr + inp.req.row.encode.length + 1 + rN := by omega
+    have ha1 : inp.reqPtr + (inp.req.row.encode.length + (rN + 1)) = inp.reqPtr + inp.req.row.encode.length + 1 + rN := by wr_omega
     rw [ha1]; simp only [mul_assoc]
   have hreq_row_join : Assn.list inp.reqPtr inp.req.row.graph.encode *
       Assn.list (inp.reqPtr + 2 + 2 * rM) (encLists inp.req.row.labels) =
@@ -468,12 +468,12 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   sep_apply hr_enc_split.symm
   -- 2. Locate brIdsData, jnIdsData via skipEncP
   sep_apply (show Assn.list (inp.reqPtr + 2 + 2 * rM) (encLists inp.req.row.labels) =
-      Assn.list (inp.reqPtr + 2 + rM + rM) (encLists inp.req.row.labels) by congr 1; omega)
+      Assn.list (inp.reqPtr + 2 + rM + rM) (encLists inp.req.row.labels) by congr 1; wr_omega)
   sep_step from inp.req.row.labels -- brIdsPtr := skipEncP(...)
-  have hbrPtr_v : brIdsPtr = inp.reqPtr + inp.req.row.encode.length := by rw [‹brIdsPtr = _›]; omega
+  have hbrPtr_v : brIdsPtr = inp.reqPtr + inp.req.row.encode.length := by rw [‹brIdsPtr = _›]; wr_omega
   subst hbrPtr_v
   sep_apply (show Assn.list (inp.reqPtr + 2 + rM + rM) (encLists inp.req.row.labels) =
-      Assn.list (inp.reqPtr + 2 + 2 * rM) (encLists inp.req.row.labels) by congr 1; omega)
+      Assn.list (inp.reqPtr + 2 + 2 * rM) (encLists inp.req.row.labels) by congr 1; wr_omega)
   sep_step -- brIdsData := brIdsPtr + 1
   sep_step -- jnIdsData := brIdsData + rN + 1
   -- 3. Measure folio table length
@@ -498,14 +498,14 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   subst honeCap_v
   sep_step -- outCap := 4 + 2 * bLen + 4 * oeLen + deg * oneTaskCap
   sep_step -- vEnd := outPtr + outCap
-  have htblLen_v : tblLen_1 = tblLen := by omega
+  have htblLen_v : tblLen_1 = tblLen := by wr_omega
   subst htblLen_v
-  have hwJBuf_v : wJBuf = inp.hp + 2 := by omega
+  have hwJBuf_v : wJBuf = inp.hp + 2 := by wr_omega
   subst hwJBuf_v
   have hlkScrSz_v : lkScrSz_1 = lkScrSz := by
     rw [‹lkScrSz_1 = _›]; dsimp only [lkScrSz, a, rN, V]; unfold tableLookupScratch rowIsoScratch; ring
   subst hlkScrSz_v
-  have hscrBase_v : scrBase = inp.hp + 2 + tblLen + lkScrSz := by omega
+  have hscrBase_v : scrBase = inp.hp + 2 + tblLen + lkScrSz := by wr_omega
   subst hscrBase_v
   have hp1ScrSz_v : p1ScrSz_1 = p1ScrSz := by
     rw [‹p1ScrSz_1 = _›]; dsimp only [p1ScrSz, jN, jM, deg, V]; unfold rocPhase1ScrSize; ring
@@ -513,11 +513,11 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   have hp2ScrSz_v : p2ScrSz_1 = p2ScrSz := by
     rw [‹p2ScrSz_1 = _›]; dsimp only [p2ScrSz]; rw [rocPhase2ScrSize_eq]; dsimp only [eMax]; ring
   subst hp2ScrSz_v
-  have htrLoc_v : trLocPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz := by omega
+  have htrLoc_v : trLocPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz := by wr_omega
   subst htrLoc_v
-  have hjnLoc_v : jnLocPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM := by omega
+  have hjnLoc_v : jnLocPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 2 * jM := by wr_omega
   subst hjnLoc_v
-  have houtPtr_v : outPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM := by omega
+  have houtPtr_v : outPtr = inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM := by wr_omega
   subst houtPtr_v
   have houtCap_v : outCap_1 = outCap := by
     rw [‹outCap_1 = _›]; dsimp only [outCap, deg, V]; ring
@@ -559,7 +559,7 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   have hused_le : usedList.length ≤ deg := by simpa only [p1In] using ‹usedList.length ≤ p1In.V.chSeps.length›
   have hstTr_le : start trFn deg ≤ jM := by simpa only [p1In] using ‹start trFn p1In.V.chSeps.length ≤ p1In.V.J.m›
   have hstJn_le : start jnFn deg ≤ jM := by simpa only [p1In] using ‹start jnFn p1In.V.chSeps.length ≤ p1In.V.J.m›
-  set ctxEnc := rocEncPairs ctxV ++ rocEncPairs ctxE ++ rocEncPairs ctxJ
+  wr_set ctxEnc := rocEncPairs ctxV ++ rocEncPairs ctxE ++ rocEncPairs ctxJ
   have hctxEnc_le : ctxEnc.length ≤ (1 + 2 * V.B.length) + (1 + 2 * V.ownedE.length) + (1 + 2 * V.ownedE.length) := by
     simpa only [ctxEnc, p1In] using
       ‹(rocEncPairs ctxV ++ rocEncPairs ctxE ++ rocEncPairs ctxJ).length ≤
@@ -569,11 +569,11 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
       ‹tasksHdr = p1In.outPtr + (rocEncPairs ctxV ++ rocEncPairs ctxE ++ rocEncPairs ctxJ).length›
   subst htasksHdr_eq
   -- 7. Phase 2 wrapper: emit all child tasks and collapse Phase 1 scratch
-  set scrB := inp.hp + 2 + tblLen + lkScrSz
-  set outP := inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM
+  wr_set scrB := inp.hp + 2 + tblLen + lkScrSz
+  wr_set outP := inp.hp + 2 + tblLen + lkScrSz + p1ScrSz + p2ScrSz + 4 * jM
   have husedCap_le : 1 + usedList.length * oneTaskCap ≤ outCap - ctxEnc.length := by
     have hmul : usedList.length * oneTaskCap ≤ deg * oneTaskCap := Nat.mul_le_mul_right _ hused_le
-    dsimp only [outCap]; omega
+    dsimp only [outCap]; wr_omega
   let p2In : RocLiftBagPhase2WrapInput :=
     { G := inp.G, d' := d', eMax := eMax, V := V, req := inp.req,
       numBr := inp.numBr, numJn := inp.numJn, W_J := W_J,
@@ -591,7 +591,7 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
       tasksHdr := outP + ctxEnc.length,
       tasksRemCap := outCap - ctxEnc.length }
   sep_step from p2In -- outEnd := phase2P(...)
-  set encTasks := tasks.flatMap fun p => p.1 :: p.2.encode
+  wr_set encTasks := tasks.flatMap fun p => p.1 :: p.2.encode
   have hencTasks_le : 1 + encTasks.length ≤ outCap - ctxEnc.length := by
     simpa only [encTasks, p2In] using
       ‹1 + (tasks.flatMap fun p => p.1 :: p.2.encode).length ≤ p2In.tasksRemCap›
@@ -608,14 +608,14 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
   have hout_enc : out.encode = ctxEnc ++ [tasks.length] ++ encTasks := rfl
   have hout_enc_len : out.encode.length = ctxEnc.length + 1 + encTasks.length := by
     rw [hout_enc, List.length_append, List.length_append, List.length_singleton]
-  have hout_le_cap : out.encode.length ≤ outCap := by omega
+  have hout_le_cap : out.encode.length ≤ outCap := by wr_omega
   have hisStep : IsBagLiftStep V inp.req inp.numBr inp.numJn out :=
     rocBagLift_isBagLiftStep hG V ⟨hR, hRdet, hbrLen, hjnLen, hbrIdsLe, hjnIdsLe⟩
       hWJ_val hScan htasks_fst htasks_spec
   -- 8. Write (outPtr, out.encode.length) into hp, hp + 1 and return vEnd
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outEnd - outPtr
-  have houtDiff : outP + ctxEnc.length + 1 + encTasks.length - outP = out.encode.length := by omega
+  have houtDiff : outP + ctxEnc.length + 1 + encTasks.length - outP = out.encode.length := by wr_omega
   sep_apply (show (inp.hp + 1 ↦ outP + ctxEnc.length + 1 + encTasks.length - outP) =
       (inp.hp + 1 ↦ out.encode.length) by rw [houtDiff])
   -- Reassemble `inp.req.encode`, `out.encode`, scratch block `[hp+2, outP)`, trailing block
@@ -630,7 +630,7 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
       Assn.list_cons, Assn.list_nil, mul_one, hlen1, ← Nat.add_assoc])
   sep_apply (show Assn.block (outP + ctxEnc.length + 1 + encTasks.length) (outCap - ctxEnc.length - (1 + encTasks.length)) =
       Assn.block (outP + out.encode.length) (outP + outCap - (outP + out.encode.length)) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   have hscr_col :
       Assn.list (inp.hp + 2) W_J.encode *
       Assn.block (inp.hp + 2 + W_J.encode.length) (tblLen - W_J.encode.length) *
@@ -658,8 +658,8 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
           · exact le_rfl
       _ = Assn.block (inp.hp + 2) (outP - (inp.hp + 2)) := by
           unfold scrB outP
-          repeat rw [roc_block_add_eq (by omega)]
-          congr 1; omega
+          repeat rw [roc_block_add_eq (by wr_omega)]
+          congr 1; wr_omega
   sep_apply hscr_col
   have htot_tm := htot_tm_fn W_J.encode.length usedList.length (start trFn deg) (start jnFn deg)
     hWJ_len_le hused_le hstTr_le hstJn_le
@@ -673,10 +673,10 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
         outP + outCap ≤ inp.hp + rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) *
           (inp.V.J.size + (encodeFolioTable inp.V.tbl).length + inp.V.chSeps.length + inp.req.encode.length + 1) ∧
         IsBagLiftStep inp.V inp.req inp.numBr inp.numJn out :=
-      ⟨trivial, by dsimp only [outP]; omega, by omega, by simpa only [outP] using houtCap_le_bud_raw trivial, hisStep⟩
+      ⟨trivial, by dsimp only [outP]; wr_omega, by wr_omega, by simpa only [outP] using houtCap_le_bud_raw trivial, hisStep⟩
     rw [eq_true hpure, Assn.pure_true, one_mul]
     refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-      simp only [Expr.size]; dsimp only [p1In, p2In]; dsimp only [jN, jM, deg] at htot_tm; omega)) le_rfl) ?_
+      simp only [Expr.size]; dsimp only [p1In, p2In]; dsimp only [jN, jM, deg] at htot_tm; wr_omega)) le_rfl) ?_
     simp only [List.prod_cons, List.prod_nil, mul_one]
     dsimp only [p1In, p2In, V]
     generalize Assn.list inp.bPtr inp.V.B = _A0
@@ -711,15 +711,15 @@ private theorem rocLiftBagCore_meets {w : ℕ} {prog : Program}
     try dsimp only [scrB]
     try dsimp only [outP]
     try dsimp only [out]
-    try omega
-    try (dsimp only [outCap]; omega)
+    try wr_omega
+    try (dsimp only [outCap]; wr_omega)
     try (intro e he; obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := htbl_ent e he
-         exact ⟨h1.2.1, h4, h5, h6, by omega, by omega⟩)
+         exact ⟨h1.2.1, h4, h5, h6, by wr_omega, by wr_omega⟩)
     try (intro e he; obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := htbl_ent e he
-         exact ⟨h1, h4, h5, h6, h7, by omega, by omega⟩)
-    try (rw [hR.2.1]; omega)
-    try (have := rowWitness_encode_len_split W_J; omega)
-    try (push_cast; omega)
+         exact ⟨h1, h4, h5, h6, h7, by wr_omega, by wr_omega⟩)
+    try (rw [hR.2.1]; wr_omega)
+    try (have := rowWitness_encode_len_split W_J; wr_omega)
+    try (push_cast; wr_omega)
 
 /-! ## Section 3: Top-Level `rocLiftBagStepProg` and Verification against `liftBagStepSpec` -/
 
@@ -744,7 +744,7 @@ wram_def rocLiftBagStepProg (coreP : ℕ)
 
 private lemma int_sub_100_le {n : ℕ} (h : 5000 ≤ n) :
     (0 : ℤ) ≤ (n : ℤ) - 70 - ((n - 100 : ℕ) : ℤ) - 22 := by
-  omega
+  wr_omega
 
 /-- Verification of `rocLiftBagStepProg` against `liftBagStepSpec w rocLiftBagConst`. -/
 theorem rocLiftBagStep_meets {w : ℕ} {prog : Program}
@@ -768,8 +768,8 @@ theorem rocLiftBagStep_meets {w : ℕ} {prog : Program}
   let sz := inp.V.J.size + tblLen + inp.V.chSeps.length + inp.req.encode.length + 1
   have hbud_ge : 5000 ≤ rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) * sz := by
     have hC := rocLiftBagConst_ge_5000 inp.V.S.length inp.d' inp.eMax
-    calc 5000 ≤ rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) * 1 := by omega
-      _ ≤ rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) * sz := Nat.mul_le_mul_left _ (by dsimp only [sz]; omega)
+    calc 5000 ≤ rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) * 1 := by wr_omega
+      _ ≤ rocLiftBagConst (inp.V.S.length, inp.d', inp.eMax) * sz := Nat.mul_le_mul_left _ (by dsimp only [sz]; wr_omega)
   have hbd_def : bagDescAssn inp.descPtr inp.V inp.bPtr inp.oePtr inp.sPtr inp.scOffPtr inp.scValPtr
       inp.basePtr inp.chGPtrArr inp.jPtr inp.tblPtr inp.chGPtrs =
       (inp.descPtr ↦ inp.V.B.length) *
@@ -814,7 +814,7 @@ theorem rocLiftBagStep_meets {w : ℕ} {prog : Program}
   sep_apply hbd_def.symm
   sep_step -- return vEnd
   all_goals
-    try omega
+    try wr_omega
     try exact hG
     try exact hchPtrLen
     try exact hreqVal

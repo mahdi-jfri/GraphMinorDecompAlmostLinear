@@ -41,8 +41,8 @@ theorem letterSteps_lt_of_lt {len ci2 pi1 : ℕ} (h1 : pi1 < len) (h2 : ci2 < le
   unfold letterSteps
   by_cases h : ci2 + len - pi1 < len
   · simp [h, Nat.mod_eq_of_lt h]
-  · simp [h, Nat.mod_eq_sub_mod (by omega : len ≤ ci2 + len - pi1),
-      Nat.mod_eq_of_lt (by omega : ci2 + len - pi1 - len < len)]
+  · simp [h, Nat.mod_eq_sub_mod (by wr_omega : len ≤ ci2 + len - pi1),
+      Nat.mod_eq_of_lt (by wr_omega : ci2 + len - pi1 - len < len)]
 
 /-- Prefix of `lhFarCycleDet.1` over the first `j` chords. -/
 @[expose] def lhFarCyclePref (M : NodeMap) (f : Fin M.F) (len : ℕ)
@@ -154,14 +154,14 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
   sep_enter x with hcap hpi1 hci2 hlohi hhiL hΦF hrm hci2W hp0 hp1 hpPF hpC hw
   rcases x with ⟨M, cap, f, len, pi1, ci2, phiFlat, lo, hi, pref, mRem⟩
   dsimp only [lhFarCycleStepCost] at *
-  set Φ := (phiFlat.drop lo).take (hi - lo) with hΦdef
-  have hΦL : Φ.length = hi - lo := by simp [Φ]; omega
-  set stp := letterSteps len ci2 pi1 with hstp
-  have hstpLt : stp < len := Nat.mod_lt _ (by omega)
+  wr_set Φ := (phiFlat.drop lo).take (hi - lo) with hΦdef
+  have hΦL : Φ.length = hi - lo := by simp [Φ]; wr_omega
+  wr_set stp := letterSteps len ci2 pi1 with hstp
+  have hstpLt : stp < len := Nat.mod_lt _ (by wr_omega)
   have hstpEq : stp = if ci2 + len - pi1 < len then ci2 + len - pi1 else ci2 + len - pi1 - len :=
     letterSteps_lt_of_lt hpi1 hci2
-  set arc := (letterArcFlags M.toMap f pi1 stp).map Fin.val with harc
-  set revCh := ((lcFlagsFin M Φ).reverse.map M.t0).map Fin.val with hrevCh
+  wr_set arc := (letterArcFlags M.toMap f pi1 stp).map Fin.val with harc
+  wr_set revCh := ((lcFlagsFin M Φ).reverse.map M.t0).map Fin.val with hrevCh
   have harcL : arc.length = stp := by simp [arc, letterArcFlags]
   have hrevL : revCh.length = hi - lo := by
     simp [revCh, glue_lcFlagsFin_length M Φ hΦF, hΦL]
@@ -172,7 +172,7 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
   rw [hpieceL] at hrm
   sep_step; sep_step; sep_step
   · have hstp1 : ci2 + len - pi1 = stp := by
-      rw [hstpEq]; simp [show ci2 + len - pi1 < len by omega]
+      rw [hstpEq]; simp [show ci2 + len - pi1 < len by wr_omega]
     sep_step
     rw [hd, hstp1]
     sep_step from (⟨M, cap, f, pi1⟩ : Σ M : NodeMap, ℕ × Fin M.F × ℕ)
@@ -184,13 +184,13 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
        [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N),
         Assn.list pPhiF phiFlat,
         Assn.list pCyc ((pref ++ arc.take r) ++ List.replicate (mRem - r) 0)]⟩) with t0
-    · have hr : r < stp := by omega
+    · have hr : r < stp := by wr_omega
       have haT : arc.take (r + 1) = arc.take r ++ [(M.faceStep^[pi1 + r] f).1] := by
-        rw [List.take_succ_eq_append_getElem (by omega)]
+        rw [List.take_succ_eq_append_getElem (by wr_omega)]
         simp [arc, letterArcFlags]
       sep_step
-      rw [glue_set_after (pref ++ arc.take r) (M.faceStep^[pi1 + r] f).1 (by omega)
-        (by simp; omega), show mRem - r - 1 = mRem - (r + 1) by omega,
+      rw [glue_set_after (pref ++ arc.take r) (M.faceStep^[pi1 + r] f).1 (by wr_omega)
+        (by simp; wr_omega), show mRem - r - 1 = mRem - (r + 1) by wr_omega,
         List.append_assoc pref, ← haT]
       sep_step
       sep_step
@@ -198,14 +198,14 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
         rw [ht, surf_getElem_tab]; simp [Map.t0N, (M.faceStep^[pi1 + r] f).2]
       subst htn
       have hzn : (tab cap M.t1N)[(M.t0 (M.faceStep^[pi1 + r] f)).1]'(by
-          simp; have := (M.t0 (M.faceStep^[pi1 + r] f)).2; omega) =
+          simp; have := (M.t0 (M.faceStep^[pi1 + r] f)).2; wr_omega) =
           (M.faceStep^[pi1 + (r + 1)] f).1 := by
         rw [surf_getElem_tab]
         simp only [Map.t1N, (M.t0 (M.faceStep^[pi1 + r] f)).2, ↓reduceDIte]
-        rw [show pi1 + (r + 1) = (pi1 + r) + 1 by omega, Function.iterate_succ_apply']
+        rw [show pi1 + (r + 1) = (pi1 + r) + 1 by wr_omega, Function.iterate_succ_apply']
         rfl
       sep_step
-    · rw [List.take_of_length_le (by omega)]
+    · rw [List.take_of_length_le (by wr_omega)]
       sep_step
       sep_for (fun r (st : ℕ × ℕ) =>
         ⟨[pT0, pT1, f.1, len, pi1, ci2, pPhiF, lo, hi, pCyc, pref.length + stp + r,
@@ -215,22 +215,22 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
           Assn.list pPhiF phiFlat,
           Assn.list pCyc ((pref ++ arc ++ revCh.take r) ++
             List.replicate (mRem - stp - r) 0)]⟩) with ⟨t1, w0⟩
-      · have hr : r < hi - lo := by omega
-        have hidx : hi - 1 - r < phiFlat.length := by omega
+      · have hr : r < hi - lo := by wr_omega
+        have hidx : hi - 1 - r < phiFlat.length := by wr_omega
         have hΦval : (lcFlagsFin M Φ).map Fin.val = Φ := glue_lcFlagsFin_map_val M Φ hΦF
-        have hΦget : phiFlat[hi - 1 - r]'hidx = Φ[hi - lo - 1 - r]'(by omega) := by
+        have hΦget : phiFlat[hi - 1 - r]'hidx = Φ[hi - lo - 1 - r]'(by wr_omega) := by
           simp only [Φ, List.getElem_take, List.getElem_drop]
-          congr 1; omega
+          congr 1; wr_omega
         have hwf : phiFlat[hi - 1 - r]'hidx < M.F := by
           rw [hΦget]; exact hΦF _ (List.getElem_mem _)
-        have hrevGet : revCh[r]'(by omega) = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
+        have hrevGet : revCh[r]'(by wr_omega) = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
           have hCL := glue_lcFlagsFin_length M Φ hΦF
-          have hrev_idx : ((lcFlagsFin M Φ).reverse[r]'(by simp [hCL, hΦL]; omega)).1 =
+          have hrev_idx : ((lcFlagsFin M Φ).reverse[r]'(by simp [hCL, hΦL]; wr_omega)).1 =
               phiFlat[hi - 1 - r]'hidx := by
             rw [List.getElem_reverse]
             have h1 : ((lcFlagsFin M Φ).map Fin.val)[(lcFlagsFin M Φ).length - 1 - r]'(by
-                simp [hCL, hΦL]; omega) =
-                ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - r]'(by omega)).1 :=
+                simp [hCL, hΦL]; wr_omega) =
+                ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - r]'(by wr_omega)).1 :=
               List.getElem_map ..
             rw [← h1]
             simp only [hΦval, hCL, hΦL, hΦget]
@@ -238,25 +238,25 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
           congr 2; exact Fin.ext hrev_idx
         have hrevT : revCh.take (r + 1) =
             revCh.take r ++ [(M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1] := by
-          rw [List.take_succ_eq_append_getElem (by omega), hrevGet]
+          rw [List.take_succ_eq_append_getElem (by wr_omega), hrevGet]
         sep_step
         subst w_1
         sep_step
         have ht' : t = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
           rw [ht, surf_getElem_tab]; simp [Map.t0N, hwf]
         sep_step
-        rw [glue_set_after (pref ++ arc ++ revCh.take r) t (by omega)
-          (by simp [harcL]; omega), ht',
-          show mRem - stp - r - 1 = mRem - stp - (r + 1) by omega,
+        rw [glue_set_after (pref ++ arc ++ revCh.take r) t (by wr_omega)
+          (by simp [harcL]; wr_omega), ht',
+          show mRem - stp - r - 1 = mRem - stp - (r + 1) by wr_omega,
           List.append_assoc (pref ++ arc), ← hrevT]
         sep_step
-      · rw [List.take_of_length_le (by omega), List.append_assoc pref, ← hpiece,
+      · rw [List.take_of_length_le (by wr_omega), List.append_assoc pref, ← hpiece,
           show mRem - stp - (hi - lo) =
-            mRem - ((lhFarPieceFlags M f len pi1 ci2 Φ).map Fin.val).length by omega]
+            mRem - ((lhFarPieceFlags M f len pi1 ci2 Φ).map Fin.val).length by wr_omega]
         sep_run
-        rw [← hΦdef, hpieceL]; omega
+        rw [← hΦdef, hpieceL]; wr_omega
   · have hstp2 : ci2 + len - pi1 - len = stp := by
-      rw [hstpEq]; simp [show ¬(ci2 + len - pi1 < len) by omega]
+      rw [hstpEq]; simp [show ¬(ci2 + len - pi1 < len) by wr_omega]
     sep_step
     rw [hd, hstp2]
     sep_step from (⟨M, cap, f, pi1⟩ : Σ M : NodeMap, ℕ × Fin M.F × ℕ)
@@ -268,13 +268,13 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
        [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N),
         Assn.list pPhiF phiFlat,
         Assn.list pCyc ((pref ++ arc.take r) ++ List.replicate (mRem - r) 0)]⟩) with t0
-    · have hr : r < stp := by omega
+    · have hr : r < stp := by wr_omega
       have haT : arc.take (r + 1) = arc.take r ++ [(M.faceStep^[pi1 + r] f).1] := by
-        rw [List.take_succ_eq_append_getElem (by omega)]
+        rw [List.take_succ_eq_append_getElem (by wr_omega)]
         simp [arc, letterArcFlags]
       sep_step
-      rw [glue_set_after (pref ++ arc.take r) (M.faceStep^[pi1 + r] f).1 (by omega)
-        (by simp; omega), show mRem - r - 1 = mRem - (r + 1) by omega,
+      rw [glue_set_after (pref ++ arc.take r) (M.faceStep^[pi1 + r] f).1 (by wr_omega)
+        (by simp; wr_omega), show mRem - r - 1 = mRem - (r + 1) by wr_omega,
         List.append_assoc pref, ← haT]
       sep_step
       sep_step
@@ -282,14 +282,14 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
         rw [ht, surf_getElem_tab]; simp [Map.t0N, (M.faceStep^[pi1 + r] f).2]
       subst htn
       have hzn : (tab cap M.t1N)[(M.t0 (M.faceStep^[pi1 + r] f)).1]'(by
-          simp; have := (M.t0 (M.faceStep^[pi1 + r] f)).2; omega) =
+          simp; have := (M.t0 (M.faceStep^[pi1 + r] f)).2; wr_omega) =
           (M.faceStep^[pi1 + (r + 1)] f).1 := by
         rw [surf_getElem_tab]
         simp only [Map.t1N, (M.t0 (M.faceStep^[pi1 + r] f)).2, ↓reduceDIte]
-        rw [show pi1 + (r + 1) = (pi1 + r) + 1 by omega, Function.iterate_succ_apply']
+        rw [show pi1 + (r + 1) = (pi1 + r) + 1 by wr_omega, Function.iterate_succ_apply']
         rfl
       sep_step
-    · rw [List.take_of_length_le (by omega)]
+    · rw [List.take_of_length_le (by wr_omega)]
       sep_step
       sep_for (fun r (st : ℕ × ℕ) =>
         ⟨[pT0, pT1, f.1, len, pi1, ci2, pPhiF, lo, hi, pCyc, pref.length + stp + r,
@@ -299,22 +299,22 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
           Assn.list pPhiF phiFlat,
           Assn.list pCyc ((pref ++ arc ++ revCh.take r) ++
             List.replicate (mRem - stp - r) 0)]⟩) with ⟨t1, w0⟩
-      · have hr : r < hi - lo := by omega
-        have hidx : hi - 1 - r < phiFlat.length := by omega
+      · have hr : r < hi - lo := by wr_omega
+        have hidx : hi - 1 - r < phiFlat.length := by wr_omega
         have hΦval : (lcFlagsFin M Φ).map Fin.val = Φ := glue_lcFlagsFin_map_val M Φ hΦF
-        have hΦget : phiFlat[hi - 1 - r]'hidx = Φ[hi - lo - 1 - r]'(by omega) := by
+        have hΦget : phiFlat[hi - 1 - r]'hidx = Φ[hi - lo - 1 - r]'(by wr_omega) := by
           simp only [Φ, List.getElem_take, List.getElem_drop]
-          congr 1; omega
+          congr 1; wr_omega
         have hwf : phiFlat[hi - 1 - r]'hidx < M.F := by
           rw [hΦget]; exact hΦF _ (List.getElem_mem _)
-        have hrevGet : revCh[r]'(by omega) = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
+        have hrevGet : revCh[r]'(by wr_omega) = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
           have hCL := glue_lcFlagsFin_length M Φ hΦF
-          have hrev_idx : ((lcFlagsFin M Φ).reverse[r]'(by simp [hCL, hΦL]; omega)).1 =
+          have hrev_idx : ((lcFlagsFin M Φ).reverse[r]'(by simp [hCL, hΦL]; wr_omega)).1 =
               phiFlat[hi - 1 - r]'hidx := by
             rw [List.getElem_reverse]
             have h1 : ((lcFlagsFin M Φ).map Fin.val)[(lcFlagsFin M Φ).length - 1 - r]'(by
-                simp [hCL, hΦL]; omega) =
-                ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - r]'(by omega)).1 :=
+                simp [hCL, hΦL]; wr_omega) =
+                ((lcFlagsFin M Φ)[(lcFlagsFin M Φ).length - 1 - r]'(by wr_omega)).1 :=
               List.getElem_map ..
             rw [← h1]
             simp only [hΦval, hCL, hΦL, hΦget]
@@ -322,23 +322,23 @@ public theorem lhFarCycleStep_meets {w : ℕ} {p : Program} {fn facePowP : ℕ}
           congr 2; exact Fin.ext hrev_idx
         have hrevT : revCh.take (r + 1) =
             revCh.take r ++ [(M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1] := by
-          rw [List.take_succ_eq_append_getElem (by omega), hrevGet]
+          rw [List.take_succ_eq_append_getElem (by wr_omega), hrevGet]
         sep_step
         subst w_1
         sep_step
         have ht' : t = (M.t0 ⟨phiFlat[hi - 1 - r]'hidx, hwf⟩).1 := by
           rw [ht, surf_getElem_tab]; simp [Map.t0N, hwf]
         sep_step
-        rw [glue_set_after (pref ++ arc ++ revCh.take r) t (by omega)
-          (by simp [harcL]; omega), ht',
-          show mRem - stp - r - 1 = mRem - stp - (r + 1) by omega,
+        rw [glue_set_after (pref ++ arc ++ revCh.take r) t (by wr_omega)
+          (by simp [harcL]; wr_omega), ht',
+          show mRem - stp - r - 1 = mRem - stp - (r + 1) by wr_omega,
           List.append_assoc (pref ++ arc), ← hrevT]
         sep_step
-      · rw [List.take_of_length_le (by omega), List.append_assoc pref, ← hpiece,
+      · rw [List.take_of_length_le (by wr_omega), List.append_assoc pref, ← hpiece,
           show mRem - stp - (hi - lo) =
-            mRem - ((lhFarPieceFlags M f len pi1 ci2 Φ).map Fin.val).length by omega]
+            mRem - ((lhFarPieceFlags M f len pi1 ci2 Φ).map Fin.val).length by wr_omega]
         sep_run
-        rw [← hΦdef, hpieceL]; omega
+        rw [← hΦdef, hpieceL]; wr_omega
 
 @[expose] public section
 
@@ -428,7 +428,7 @@ def lhFarCycleProcCost (x : FarCycleInput) : ℕ :=
 end
 
 private lemma list_getLastD_eq {α : Type*} (l : List α) (d : α) (h : 0 < l.length) :
-    l.getLastD d = l[l.length - 1]'(by omega) := by
+    l.getLastD d = l[l.length - 1]'(by wr_omega) := by
   cases l with
   | nil => simp at h
   | cons a as =>
@@ -437,12 +437,12 @@ private lemma list_getLastD_eq {α : Type*} (l : List α) (d : α) (h : 0 < l.le
     | cons b bs ih => simpa using ih b
 
 private lemma csrListOffs_getElem (xss : List (List ℕ)) (j : ℕ) (hj : j ≤ xss.length) :
-    (csrListOffs xss)[j]'(by simp [csrListOffs]; omega) = (xss.take j).flatten.length := by
+    (csrListOffs xss)[j]'(by simp [csrListOffs]; wr_omega) = (xss.take j).flatten.length := by
   cases j with
   | zero => simp [csrListOffs]
   | succ m =>
     simp only [csrListOffs, List.getElem_ofFn, List.length_flatten,
-      List.take_succ_eq_append_getElem (by omega : m < xss.length), List.map_append,
+      List.take_succ_eq_append_getElem (by wr_omega : m < xss.length), List.map_append,
       List.sum_append, List.map_singleton, List.sum_singleton]
 
 private lemma lhFarCyclePref_length_le (M : NodeMap) (f : Fin M.F) (len : ℕ)
@@ -457,7 +457,7 @@ private lemma lhFarCyclePref_length_le (M : NodeMap) (f : Fin M.F) (len : ℕ)
       rw [List.take_range, Nat.min_eq_left hj], List.take_append_drop]
   have h2 := congrArg List.length h1
   rw [lhFarCyclePref_full, List.length_append] at h2
-  omega
+  wr_omega
 
 set_option maxHeartbeats 6000000 in
 public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP : ℕ}
@@ -470,15 +470,15 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
   sep_enter x with hcap hk hchs hcapC h2len hp0 hp1 hp2 hpI1 hpI2 hpPF hpPO hpC hpOM hw
   rcases x with ⟨M, cap, f, len, chs, capCyc⟩
   dsimp only [lhFarCycleProcCost] at *
-  set k := chs.length with hkdef
-  set i1s := chs.map (·.1) with hi1s
-  set i2s := chs.map (·.2.1) with hi2s
-  set phis := chs.map (·.2.2) with hphis
+  wr_set k := chs.length with hkdef
+  wr_set i1s := chs.map (·.1) with hi1s
+  wr_set i2s := chs.map (·.2.1) with hi2s
+  wr_set phis := chs.map (·.2.2) with hphis
   have hi1L : i1s.length = k := by simp [i1s, k]
   have hi2L : i2s.length = k := by simp [i2s, k]
   have hphisL : phis.length = k := by simp [phis, k]
   have hpoL : (csrListOffs phis).length = k + 1 := by simp [csrListOffs, phis, k]
-  set tc := lhFarCycleDet M f len chs with htc
+  wr_set tc := lhFarCycleDet M f len chs with htc
   sep_step
   sep_apply (show Assn.free pCyc capCyc = Assn.list pCyc (List.replicate capCyc 0) from rfl)
   sep_for (fun j (st : ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -494,46 +494,46 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
       Assn.list pCyc (pref ++ List.replicate (capCyc - pref.length) 0),
       Assn.free pOutMeta 2]⟩)
     with ⟨pr0, pi0, ci0, lo0, hi0⟩
-  · have hj : j < k := by omega
-    set pref := (lhFarCyclePref M f len chs j).map Fin.val with hpref
+  · have hj : j < k := by wr_omega
+    wr_set pref := (lhFarCyclePref M f len chs j).map Fin.val with hpref
     have hprefLe : pref.length ≤ tc.1.length := by
-      simpa [pref] using lhFarCyclePref_length_le M f len chs j (by omega)
+      simpa [pref] using lhFarCyclePref_length_le M f len chs j (by wr_omega)
     have hnextLe : (lhFarCyclePref M f len chs (j + 1)).length ≤ tc.1.length :=
-      lhFarCyclePref_length_le M f len chs (j + 1) (by omega)
+      lhFarCyclePref_length_le M f len chs (j + 1) (by wr_omega)
     have hsl := glue_flatten_slice phis (by simpa [phis] using hj) []
     simp only [List.append_nil] at hsl
     have htakeS : (phis.take (j + 1)).flatten.length =
         (phis.take j).flatten.length + (chs[j]'hj).2.2.length := by
       rw [glueFlat_take_succ phis (by simpa [phis] using hj), List.length_append]; simp [phis]
     have htakeLe := glueFlat_take_length_le phis (j + 1)
-    have hlo_eq : (csrListOffs phis)[j]'(by simp [csrListOffs, phis]; omega) =
-        (phis.take j).flatten.length := csrListOffs_getElem phis j (by omega)
-    have hhi_eq : (csrListOffs phis)[j + 1]'(by simp [csrListOffs, phis]; omega) =
+    have hlo_eq : (csrListOffs phis)[j]'(by simp [csrListOffs, phis]; wr_omega) =
+        (phis.take j).flatten.length := csrListOffs_getElem phis j (by wr_omega)
+    have hhi_eq : (csrListOffs phis)[j + 1]'(by simp [csrListOffs, phis]; wr_omega) =
         (phis.take j).flatten.length + (chs[j]'hj).2.2.length := by
-      rw [csrListOffs_getElem phis (j + 1) (by omega)]; exact htakeS
+      rw [csrListOffs_getElem phis (j + 1) (by wr_omega)]; exact htakeS
     have hΦeq : (phis.flatten.drop (phis.take j).flatten.length).take (chs[j]'hj).2.2.length =
         (chs[j]'hj).2.2 := by simpa [phis] using hsl.1
     have hcj := hchs (chs[j]'hj) (List.getElem_mem hj)
     sep_step; sep_step
     · have hj0 : j = 0 := by assumption
-      have hprIdx : (j + k - 1) % k = k - 1 := by rw [hj0, Nat.zero_add, Nat.mod_eq_of_lt (by omega)]
-      have hcpr := hchs (chs[k - 1]'(by omega)) (List.getElem_mem _)
+      have hprIdx : (j + k - 1) % k = k - 1 := by rw [hj0, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]
+      have hcpr := hchs (chs[k - 1]'(by wr_omega)) (List.getElem_mem _)
       sep_step; sep_step; sep_step; sep_step; sep_step
       have hlo' : lo = (phis.take j).flatten.length := hlo_1.trans hlo_eq
       have hhi' : hi = (phis.take j).flatten.length + (chs[j]'hj).2.2.length := hhi_1.trans hhi_eq
       subst hlo' hhi'
       have hsub : (phis.take j).flatten.length + (chs[j]'hj).2.2.length -
-          (phis.take j).flatten.length = (chs[j]'hj).2.2.length := by omega
-      have hpi1_val : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 = i1s[k - 1]'(by omega) := by
-        rw [hprIdx, List.getD_eq_getElem _ _ (by omega)]; simp [i1s]
-      have hci2_val : (chs.getD j (0, 0, [])).2.1 = i2s[j]'(by omega) := by
+          (phis.take j).flatten.length = (chs[j]'hj).2.2.length := by wr_omega
+      have hpi1_val : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 = i1s[k - 1]'(by wr_omega) := by
+        rw [hprIdx, List.getD_eq_getElem _ _ (by wr_omega)]; simp [i1s]
+      have hci2_val : (chs.getD j (0, 0, [])).2.1 = i2s[j]'(by wr_omega) := by
         rw [List.getD_eq_getElem _ _ hj]; simp [i2s]
       have hsuccP : (lhFarCyclePref M f len chs (j + 1)).map Fin.val =
           pref ++ (lhFarPieceFlags M f len (chs.getD ((j + k - 1) % k) (0, 0, [])).1
             (chs.getD j (0, 0, [])).2.1 (chs[j]'hj).2.2).map Fin.val := by
         rw [lhFarCyclePref_succ, List.map_append, List.getD_eq_getElem _ _ hj]
       have hpi1Lt : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 < len := by
-        rw [hprIdx, List.getD_eq_getElem _ _ (by omega)]; exact hcpr.1
+        rw [hprIdx, List.getD_eq_getElem _ _ (by wr_omega)]; exact hcpr.1
       have hci2Lt : (chs.getD j (0, 0, [])).2.1 < len := by
         rw [List.getD_eq_getElem _ _ hj]; exact hcj.2.1
       have hΦF' : ∀ z ∈ (phis.flatten.drop (phis.take j).flatten.length).take
@@ -547,7 +547,7 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
               (phis.take j).flatten.length))).map Fin.val).length ≤ capCyc - pref.length := by
         rw [hsub, hΦeq]
         have hlenS := congrArg List.length hsuccP
-        rw [List.length_append, List.length_map] at hlenS; omega
+        rw [List.length_append, List.length_map] at hlenS; wr_omega
       sep_step from (⟨M, cap, f, len, (chs.getD ((j + k - 1) % k) (0, 0, [])).1,
         (chs.getD j (0, 0, [])).2.1, phis.flatten, (phis.take j).flatten.length,
         (phis.take j).flatten.length + (chs[j]'hj).2.2.length, pref, capCyc - pref.length⟩ :
@@ -560,28 +560,28 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
       · have hlin : (130 * (len : ℤ) + 170) * ((k : ℤ) - j) =
             (130 * (len : ℤ) + 170) * ((k : ℤ) - ((j + 1 : ℕ) : ℤ)) + (130 * (len : ℤ) + 170) := by
           push_cast; ring
-        omega
+        wr_omega
       · rw [h_2, hsub, hΦeq, hsuccP, List.length_append]
-    · have hjpos : 0 < j := by omega
+    · have hjpos : 0 < j := by wr_omega
       have hprIdx : (j + k - 1) % k = j - 1 := by
-        rw [show j + k - 1 = (j - 1) + k by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      have hcpr := hchs (chs[j - 1]'(by omega)) (List.getElem_mem _)
+        rw [show j + k - 1 = (j - 1) + k by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      have hcpr := hchs (chs[j - 1]'(by wr_omega)) (List.getElem_mem _)
       sep_step; sep_step; sep_step; sep_step; sep_step
       have hlo' : lo = (phis.take j).flatten.length := hlo_1.trans hlo_eq
       have hhi' : hi = (phis.take j).flatten.length + (chs[j]'hj).2.2.length := hhi_1.trans hhi_eq
       subst hlo' hhi'
       have hsub : (phis.take j).flatten.length + (chs[j]'hj).2.2.length -
-          (phis.take j).flatten.length = (chs[j]'hj).2.2.length := by omega
-      have hpi1_val : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 = i1s[j - 1]'(by omega) := by
-        rw [hprIdx, List.getD_eq_getElem _ _ (by omega)]; simp [i1s]
-      have hci2_val : (chs.getD j (0, 0, [])).2.1 = i2s[j]'(by omega) := by
+          (phis.take j).flatten.length = (chs[j]'hj).2.2.length := by wr_omega
+      have hpi1_val : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 = i1s[j - 1]'(by wr_omega) := by
+        rw [hprIdx, List.getD_eq_getElem _ _ (by wr_omega)]; simp [i1s]
+      have hci2_val : (chs.getD j (0, 0, [])).2.1 = i2s[j]'(by wr_omega) := by
         rw [List.getD_eq_getElem _ _ hj]; simp [i2s]
       have hsuccP : (lhFarCyclePref M f len chs (j + 1)).map Fin.val =
           pref ++ (lhFarPieceFlags M f len (chs.getD ((j + k - 1) % k) (0, 0, [])).1
             (chs.getD j (0, 0, [])).2.1 (chs[j]'hj).2.2).map Fin.val := by
         rw [lhFarCyclePref_succ, List.map_append, List.getD_eq_getElem _ _ hj]
       have hpi1Lt : (chs.getD ((j + k - 1) % k) (0, 0, [])).1 < len := by
-        rw [hprIdx, List.getD_eq_getElem _ _ (by omega)]; exact hcpr.1
+        rw [hprIdx, List.getD_eq_getElem _ _ (by wr_omega)]; exact hcpr.1
       have hci2Lt : (chs.getD j (0, 0, [])).2.1 < len := by
         rw [List.getD_eq_getElem _ _ hj]; exact hcj.2.1
       have hΦF' : ∀ z ∈ (phis.flatten.drop (phis.take j).flatten.length).take
@@ -595,7 +595,7 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
               (phis.take j).flatten.length))).map Fin.val).length ≤ capCyc - pref.length := by
         rw [hsub, hΦeq]
         have hlenS := congrArg List.length hsuccP
-        rw [List.length_append, List.length_map] at hlenS; omega
+        rw [List.length_append, List.length_map] at hlenS; wr_omega
       sep_step from (⟨M, cap, f, len, (chs.getD ((j + k - 1) % k) (0, 0, [])).1,
         (chs.getD j (0, 0, [])).2.1, phis.flatten, (phis.take j).flatten.length,
         (phis.take j).flatten.length + (chs[j]'hj).2.2.length, pref, capCyc - pref.length⟩ :
@@ -608,21 +608,21 @@ public theorem lhFarCycleProc_meets {w : ℕ} {p : Program} {fn facePowP stepP :
       · have hlin : (130 * (len : ℤ) + 170) * ((k : ℤ) - j) =
             (130 * (len : ℤ) + 170) * ((k : ℤ) - ((j + 1 : ℕ) : ℤ)) + (130 * (len : ℤ) + 170) := by
           push_cast; ring
-        omega
+        wr_omega
       · rw [h_2, hsub, hΦeq, hsuccP, List.length_append]
   · rw [lhFarCyclePref_full]
-    have hlast := hchs (chs[k - 1]'(by omega)) (List.getElem_mem _)
-    have hlastEq : (chs.getLastD (0, 0, [])).1 = (chs[k - 1]'(by omega)).1 := by
+    have hlast := hchs (chs[k - 1]'(by wr_omega)) (List.getElem_mem _)
+    have hlastEq : (chs.getLastD (0, 0, [])).1 = (chs[k - 1]'(by wr_omega)).1 := by
       rw [list_getLastD_eq chs (0, 0, []) hk]
     have hlastLt : (chs.getLastD (0, 0, [])).1 < len := by rw [hlastEq]; exact hlast.1
     have htakeFull : (phis.take k).flatten.length = phis.flatten.length := by
-      rw [List.take_of_length_le (by omega)]
+      rw [List.take_of_length_le (by wr_omega)]
     sep_step
     have hlI1 : lastI1 = (chs.getLastD (0, 0, [])).1 := by
       rw [hlastI1, hlastEq]; simp [i1s]
     subst hlI1
     sep_step from (⟨M, cap, f, (chs.getLastD (0, 0, [])).1⟩ : Σ M : NodeMap, ℕ × Fin M.F × ℕ)
-    set w0 : Fin M.F := M.faceStep^[(chs.getLastD (0, 0, [])).1] f with hw0
+    wr_set w0 : Fin M.F := M.faceStep^[(chs.getLastD (0, 0, [])).1] f with hw0
     have hw' : w_1 = w0.1 := by assumption
     subst hw'
     sep_step

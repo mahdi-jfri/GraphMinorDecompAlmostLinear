@@ -41,7 +41,7 @@ lemma isBigChip_lcCond {G : HGraph ℕ ℕ} {h k e : ℕ} {C : Finset ℕ}
     (hbig : G.IsBigChip h k C) (he : e ∈ C) :
     LcCond G h (k - 1) ({e} : Finset ℕ) ∅ C := by
   obtain ⟨hCG, hlam, _, hVle, hic, _⟩ := hbig
-  refine ⟨Finset.singleton_subset_iff.mpr he, hCG, hVle, Finset.empty_subset _, by omega, ?_⟩
+  refine ⟨Finset.singleton_subset_iff.mpr he, hCG, hVle, Finset.empty_subset _, by wr_omega, ?_⟩
   intro K hK
   have hKeq : K = C := by
     by_contra hne
@@ -75,7 +75,7 @@ lemma isBigChip_of_lcSound {G : HGraph ℕ ℕ} {h k T e : ℕ} {A : List ℕ}
     G.IsBigChip h k A.toFinset := by
   obtain ⟨_, _, _, hAG, hVle, _, hlam⟩ := hsnd
   obtain ⟨x, hxA, hxSz⟩ := hbigE
-  refine ⟨hAG, by omega, hdrop, hVle, hic, x, List.mem_toFinset.mpr hxA, ?_⟩
+  refine ⟨hAG, by wr_omega, hdrop, hVle, hic, x, List.mem_toFinset.mpr hxA, ?_⟩
   rw [hnorm.lam_singleton (hAG (List.mem_toFinset.mpr hxA))]
   exact hxSz
 
@@ -176,18 +176,18 @@ theorem tubrAnyGeSize_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; sep_step; rw [hsz_g] at hsz; subst hsz
     sep_step
     · sep_step; sep_step
-      refine ⟨by omega, hinv.hfound, ?_⟩
+      refine ⟨by wr_omega, hinv.hfound, ?_⟩
       rw [htake]; constructor
       · intro h1; obtain ⟨e', he', hge⟩ := hinv.hiff.mp h1; exact ⟨e', List.mem_append_left _ he', hge⟩
       · rintro ⟨e', he', hge⟩
         rw [List.mem_append, List.mem_singleton] at he'
         rcases he' with h1 | rfl
         · exact hinv.hiff.mpr ⟨e', h1, hge⟩
-        · omega
+        · wr_omega
     · sep_step; sep_step
-      refine ⟨by omega, Or.inr rfl, ?_⟩
-      rw [htake]; exact ⟨fun _ => ⟨A[i]'hi_lt, List.mem_append_right _ (List.mem_singleton_self _), by omega⟩, fun _ => rfl⟩
-  · have hi_eq : i = A.length := by have := hinv.hi; omega
+      refine ⟨by wr_omega, Or.inr rfl, ?_⟩
+      rw [htake]; exact ⟨fun _ => ⟨A[i]'hi_lt, List.mem_append_right _ (List.mem_singleton_self _), by wr_omega⟩, fun _ => rfl⟩
+  · have hi_eq : i = A.length := by have := hinv.hi; wr_omega
     subst hi_eq
     have hiff := hinv.hiff; rw [List.take_length] at hiff
     have hor := hinv.hfound
@@ -251,7 +251,7 @@ private lemma bf_validSLL_cons_tail {s cap : ℕ} {nxt : List ℕ} {sl : ℕ} {r
       have hstep := hsll.step 0 (by simp)
       simpa using hstep
   · intro i hi
-    have hstep := hsll.step (i + 1) (by simp at hi ⊢; omega)
+    have hstep := hsll.step (i + 1) (by simp at hi ⊢; wr_omega)
     simpa using hstep
   · intro hne
     have hlast := hsll.last_zero (by simp)
@@ -263,7 +263,7 @@ private lemma bf_validSLL_zero_eq_nil {nxt : List ℕ} {cap : ℕ} {slots : List
   | nil => rfl
   | cons sl rest =>
     have := bf_validSLL_cons_tail hsll
-    omega
+    wr_omega
 
 theorem tubrExtractInc_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some tubrExtractInc) :
@@ -294,7 +294,7 @@ theorem tubrExtractInc_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hlen_d : dstC.length = dst.length := hinv.len_dst
     have hrem_ne : rem ≠ [] := by
       intro hemp; subst hemp
-      have := hinv.sll.head_eq; simp at this; omega
+      have := hinv.sll.head_eq; simp at this; wr_omega
     obtain ⟨s0, rem', hrem_eq⟩ := List.exists_cons_of_ne_nil hrem_ne
     subst hrem_eq
     obtain ⟨hs0_eq, hs0_pos, hs0_lt, hsll'⟩ := bf_validSLL_cons_tail hinv.sll
@@ -304,8 +304,8 @@ theorem tubrExtractInc_meets {w : ℕ} {p : Program} {f : ℕ}
     have hs0_eiN : s0 < S.eiNext.length := by rw [hV.len_eiNext]; exact hs0_capI
     have hsz_lt_card : sz < (S.toHGraph.inc e).card := by
       have h1 := congrArg List.length hinv.split
-      simp only [List.length_append, List.length_cons, hcard_eq, ← hinv.sz_eq] at h1; omega
-    have hsz_lt_dst : sz < dstC.length := by omega
+      simp only [List.length_append, List.length_cons, hcard_eq, ← hinv.sz_eq] at h1; wr_omega
+    have hsz_lt_dst : sz < dstC.length := by wr_omega
     have hdstP' : dstP + dstC.length < 2 ^ w := by rw [hlen_d]; exact hdstP
     have hv_g : S.incV[s0]'hs0_incV = S.incV.getD s0 0 := (List.getD_eq_getElem _ _ _).symm
     have hn_g : S.eiNext[s0]'hs0_eiN = S.eiNext.getD s0 0 := (List.getD_eq_getElem _ _ _).symm
@@ -320,7 +320,7 @@ theorem tubrExtractInc_meets {w : ℕ} {p : Program} {f : ℕ}
       List.getElem_set_self, Option.toList_some, List.take_set_of_le (le_refl _), hinv.pref,
       List.map_append, List.map_singleton]
   · have hlen_d : dstC.length = dst.length := hinv.len_dst
-    have hsl0 : sl = 0 := by omega
+    have hsl0 : sl = 0 := by wr_omega
     subst hsl0
     have hrem_nil : rem = [] := bf_validSLL_zero_eq_nil hinv.sll
     subst hrem_nil
@@ -477,7 +477,7 @@ private lemma bf_list_map_sum_le_mul {f : ℕ → ℕ} {B : ℕ} {l : List ℕ}
     have hx := h x List.mem_cons_self
     have hxs := ih fun y hy => h y (List.mem_cons_of_mem x hy)
     simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.add_mul, Nat.one_mul]
-    omega
+    wr_omega
 
 private lemma tubrBigScanStepCost_arith {r T aLen sumInc : ℕ}
     (haLen : aLen ≤ T) (hsum : sumInc ≤ r * T) :
@@ -487,7 +487,7 @@ private lemma tubrBigScanStepCost_arith {r T aLen sumInc : ℕ}
   have hmul : (r + 1) * T = r * T + T := by rw [Nat.add_mul, Nat.one_mul]
   have hmul2 : 700 * (r + 1) * T = 700 * (r * T) + 700 * T := by
     rw [Nat.mul_assoc, hmul, Nat.mul_add]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP : ℕ}
@@ -504,7 +504,7 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
   have hsnd := hOk.hsnd; have hvOL := hOk.hvOL; have hbdOL := hOk.hbdOL
   have hqBL := hOk.hqBL; have hcBL := hOk.hcBL
   have hTW := hOk.hTW; have hrTW := hOk.hrTW; have hkW := hOk.hkW; have h2W := hOk.h2W
-  have h1W : 1 < 2 ^ w := by omega
+  have h1W : 1 < 2 ^ w := by wr_omega
   have hdescP := hOk.hdescP; have hvDegP := hOk.hvDegP; have hvIHP := hOk.hvIHP
   have hvMP := hOk.hvMP; have heIHP := hOk.heIHP; have heMP := hOk.heMP; have heSP := hOk.heSP
   have hincVP := hOk.hincVP; have hincEP := hOk.hincEP; have hviNP := hOk.hviNP; have heiNP := hOk.heiNP
@@ -538,7 +538,7 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
     have hrem_ne : rem ≠ [] := by
       intro hemp
       have h1 := hinv.hsplit; rw [hemp, List.append_nil] at h1
-      have := hinv.hidx; rw [h1] at this; omega
+      have := hinv.hidx; rw [h1] at this; wr_omega
     obtain ⟨A, rem', hrem_eq⟩ := List.exists_cons_of_ne_nil hrem_ne
     subst hrem_eq
     have hAs_eq : done ++ (A :: rem') = I.As := hinv.hsplit
@@ -575,8 +575,8 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
       exact lt_of_lt_of_le (hV.mem_edges_iff.mp (hA_sub (List.mem_toFinset.mpr he))).1 hV.edgeNext_le
     have haPtr_bd : outP + idx + 1 + A.length < 2 ^ w := by
       have hlen_tot : idx + 1 + A.length ≤ (lcEnc I.As ++ I.orest).length := by
-        rw [henc_split, hidx_eq]; simp; omega
-      omega
+        rw [henc_split, hidx_eq]; simp; wr_omega
+      wr_omega
     have heSP' : I.L.eSizeP + I.S.eSize.length < 2 ^ w := by rw [heSize_len]; exact heSP
     sep_apply (hgAssn_split_eSize_bf I.L I.S)
     sep_step from (I.S.eSize, A, I.k - 1)
@@ -593,13 +593,13 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
       unfold edgeSetWork
       have hsp : (A.map fun e => (I.S.toHGraph.inc e).card + 1).sum =
           (A.map fun e => (I.S.toHGraph.inc e).card).sum + A.length := by
-        induction A with | nil => simp | cons _ _ ih => simp; omega
+        induction A with | nil => simp | cons _ _ ih => simp; wr_omega
       rw [hsp]
     have hrem_mul : tubrBigScanStepCost I.r I.T * (A :: rem').length =
         tubrBigScanStepCost I.r I.T * rem'.length + tubrBigScanStepCost I.r I.T := by
       simp [Nat.mul_succ]
     have hidx_next : idx + 1 + A.length = (lcEnc (done ++ [A])).length := by
-      rw [lcEnc_append, lcEnc_single, List.length_append, List.length_cons, hidx_eq]; omega
+      rw [lcEnc_append, lcEnc_single, List.length_append, List.length_cons, hidx_eq]; wr_omega
     have hsplit_next : (done ++ [A]) ++ rem' = I.As := by
       rw [List.append_assoc]; exact hAs_eq
     have hlen_vO := hinv.len_vOut; have hlen_bdO := hinv.len_bdOut; have hlen_qB := hinv.len_qBuf
@@ -641,8 +641,8 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
           sep_step; sep_step -- peel & hi := lo + aLen
           have hlo_hi : idx + 1 ≤ idx + 1 + A.length := Nat.le_add_right _ _
           have hhi_le : idx + 1 + A.length ≤ (lcEnc I.As ++ I.orest).length := by
-            rw [henc_split, hidx_eq]; simp; omega
-          have hcs_len : 0 + (idx + 1 + A.length - (idx + 1)) ≤ I.cBuf.length := by omega
+            rw [henc_split, hidx_eq]; simp; wr_omega
+          have hcs_len : 0 + (idx + 1 + A.length - (idx + 1)) ≤ I.cBuf.length := by wr_omega
           sep_step -- peel `;;`
           sep_step from (lcEnc I.As ++ I.orest, I.cBuf, idx + 1, idx + 1 + A.length, 0)
           have hdst'_len : dst'.length = I.cBuf.length := by assumption
@@ -656,7 +656,7 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
               rw [henc_split, show lcEnc done ++ (A.length :: A) ++ (lcEnc rem' ++ I.orest) =
                 (lcEnc done ++ [A.length]) ++ (A ++ (lcEnc rem' ++ I.orest)) by simp [List.append_assoc]]
               have hlen1 : (lcEnc done ++ [A.length]).length = idx + 1 := by simp [hidx_eq]
-              rw [show idx + 1 + A.length - (idx + 1) = A.length by omega,
+              rw [show idx + 1 + A.length - (idx + 1) = A.length by wr_omega,
                 ← hlen1, List.drop_left, List.take_left]
             rw [← h1, hdst'_cop, h2]
           sep_step; sep_step -- peel & vDrop := vLen - bdLen
@@ -670,16 +670,16 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
                by rw [htake_eq, hICp.vLen_eq, hICp.bdLen_eq],
                by rw [htake_eq, hICp.bdLen_eq],
                hICp.bd_nd, by rw [htake_eq]; exact hICp.bd_set⟩,
-             fun h => by omega⟩
+             fun h => by wr_omega⟩
           have hcost_ret : 45 * A.length + 30 + (580 * edgeSetWork I.S.toHGraph A + 550) +
               (40 * (idx + 1 + A.length - (idx + 1)) + 25) + 180 ≤
               tubrBigScanStepCost I.r I.T * (A :: rem').length := by
-            rw [hstep_eSW, show idx + 1 + A.length - (idx + 1) = A.length by omega, hrem_mul]
-            omega
+            rw [hstep_eSW, show idx + 1 + A.length - (idx + 1) = A.length by wr_omega, hrem_mul]
+            wr_omega
           sep_run
         · -- `vLen ≤ bdLen`: NOT a bigchip!
           have hA_notBig : ¬ I.S.toHGraph.IsBigChip I.h I.k A.toFinset := fun hbig => by
-            have := hbig.2.2.1; rw [← hICp.vLen_eq, ← hICp.bdLen_eq] at this; omega
+            have := hbig.2.2.1; rw [← hICp.vLen_eq, ← hICp.bdLen_eq] at this; wr_omega
           sep_apply hout_sp.symm
           sep_step; sep_step -- nop; idx := idx + 1 + aLen
           sep_exists (done ++ [A], rem', idx + 1 + A.length, vOut', bdOut', qBuf',
@@ -725,14 +725,14 @@ theorem tubrBigScan_meets {w : ℕ} {p : Program} {f anyGeP checkICP copySliceP 
           List.length_cons] at h1
         have h2 : idx = (List.flatMap (fun A => A.length :: A) done).length := hinv.hidx
         unfold lcEnc at hcond
-        omega
+        wr_omega
     subst hrem_nil
     have hdone_eq : done = I.As := by simpa using hinv.hsplit
     subst hdone_eq
     sep_apply hresPack.symm
     have hPost : BigScanPost I 0 r0 r1 r2 vOutC bdOutC qBufC I.cBuf :=
       ⟨Or.inl rfl, hinv.len_vOut, hinv.len_bdOut, hinv.len_qBuf, rfl,
-       fun h => by omega, fun _ => hinv.none_done⟩
+       fun h => by wr_omega, fun _ => hinv.none_done⟩
     sep_run
   · exact ⟨rfl, rfl, rfl, rfl, rfl, fun _ h => by simp at h⟩
 
@@ -895,11 +895,13 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
   have hk := hOk.hk; have hrk := hOk.hrk; have hnoMultNe := hOk.hnoMultNe
   obtain ⟨hdescP, hvDegP, hvIHP, hvMP, heIHP, hincVP, hincEP, hviNP, heiNP⟩ := hOk.hA
   have heMP := hOk.heMP; have heSP := hOk.heSP
-  have h1W : 1 < 2 ^ w := by have := hOk.hw3; omega
-  have h2W : 2 < 2 ^ w := by have := hOk.hw3; omega
-  set h := chipH I.k
-  set B := tubrEnumEdgeBound h I.k
-  set T := tubrEnumT h I.r
+  have h1W : 1 < 2 ^ w := by have := hOk.hw3; wr_omega
+  have h2W : 2 < 2 ^ w := by have := hOk.hw3; wr_omega
+  wr_set h := chipH I.k
+  wr_set B := tubrEnumEdgeBound h I.k
+  wr_set T := tubrEnumT h I.r
+  -- queue buffer bound with tubrEnumT unfolded
+  have hqP_unfold : qP + (3 * (h + 1) ^ I.r + 1) < 2 ^ w := hqP
   -- Read `eSizeP, eIncHP, incVP, eiNextP` from `hgDescP`.
   have hscr0 :
       Assn.list emP (List.replicate I.S.capE 0) * Assn.list iP I.iBuf * Assn.list xP I.xBuf *
@@ -923,7 +925,7 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
   sep_apply (hgAssn_split_desc_bf I.L I.S).symm
   sep_apply hscr0.symm
   -- Write `mem[iP] := e`, `km1 := k - 1`, call `lcChipP`.
-  have hi_pos : 0 < I.iBuf.length := by have := hOk.hiBuf; omega
+  have hi_pos : 0 < I.iBuf.length := by have := hOk.hiBuf; wr_omega
   sep_step -- mem[iP] := e
   sep_step; subst hkm1 -- km1 := k - 1
   have hcResPack : Assn.list cBufP I.cBuf * (resP ↦ r0) * (resP + 1 ↦ r1) * (resP + 2 ↦ r2) =
@@ -940,20 +942,20 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
     refine ⟨hV, List.nodup_singleton I.e,
       fun x hx => by simp only [LcChipIn.toRec, List.mem_singleton] at hx; rw [hx]; exact he,
       List.nodup_nil, hrk, le_refl _,
-      by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop, h]; have := hOk.hiBuf; dsimp only [tubrEnumT] at this ⊢; omega,
-      by simp only [LcChipIn.toRec, List.length_nil]; have := hOk.hxBuf; omega,
+      by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop, h]; have := hOk.hiBuf; dsimp only [tubrEnumT] at this ⊢; wr_omega,
+      by simp only [LcChipIn.toRec, List.length_nil]; have := hOk.hxBuf; wr_omega,
       by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop]
-         have : 1 + (I.iBuf.length - 1) = I.iBuf.length := by omega
+         have : 1 + (I.iBuf.length - 1) = I.iBuf.length := by wr_omega
          rw [this]; exact hOk.hvO,
       by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop]
-         have : 1 + (I.iBuf.length - 1) = I.iBuf.length := by omega
+         have : 1 + (I.iBuf.length - 1) = I.iBuf.length := by wr_omega
          rw [this]; exact hOk.hbO,
       by simp only [LcChipIn.toRec]; exact hOk.hcb,
       by simp only [LcChipIn.toRec]; exact hOk.hmb,
       by simp only [LcChipIn.toRec]; exact hOk.hqb,
       ?_,
-      by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop]; have := hOk.hwI; omega,
-      by simp only [LcChipIn.toRec]; have := hOk.hwk; omega,
+      by simp only [LcChipIn.toRec, List.length_singleton, List.length_drop]; have := hOk.hwI; wr_omega,
+      by simp only [LcChipIn.toRec]; have := hOk.hwk; wr_omega,
       by simp only [LcChipIn.toRec]; exact hOk.hwh,
       by simp only [LcChipIn.toRec]; exact hOk.hwT,
       by simp only [LcChipIn.toRec, List.length_nil, Nat.zero_add]; exact hOk.hwO,
@@ -961,11 +963,11 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
     simp only [LcChipIn.toRec]
     have hbd := lcBound_le_pow I.S.toHGraph h (I.k - 1) [I.e] []
     simp only [List.length_nil] at hbd
-    have hexp : I.k - 1 + 1 - 0 + 1 = I.k + 1 := by omega
+    have hexp : I.k - 1 + 1 - 0 + 1 = I.k + 1 := by wr_omega
     rw [hexp] at hbd
     exact le_trans (Nat.mul_le_mul_right (T + 1) hbd) hOk.hout
   have hiP_lc : iP + (([I.e] : List ℕ).length + (I.iBuf.drop 1).length) < 2 ^ w := by
-    simp; omega
+    simp; wr_omega
   have hxP_lc : xP + (([] : List ℕ).length + I.xBuf.length) < 2 ^ w := by simpa using hxP
   sep_step from (LcChipIn.mk I.L I.S [I.e] (I.iBuf.drop 1) [] I.xBuf
     I.vOut I.bdOut I.cb I.mb I.qb I.out h (I.k - 1) I.r 3)
@@ -980,32 +982,32 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
   have hqb'_len : qb'.length = I.qb.length := by assumption
   have hout'_len : out'.length = I.out.length := by assumption
   have hiBuf'_len : ([I.e] ++ irest').length = I.iBuf.length := by
-    simp [hirest'_len]; omega
+    simp [hirest'_len]; wr_omega
   sep_apply hcResPack.symm
   sep_step -- if c == 1
   · -- Branch `c = 1`: `mb'` is a multiplicity-`3`-violator of `I.S.toHGraph`!
     rcases hlc_out with ⟨hc0, _⟩ | ⟨_, hmb_nd, hmb_viol⟩
-    · omega
+    · wr_omega
     have hmb4 : mb'.length = 4 := hmb'_len.trans hOk.hmb
-    have hmbP_bd : mP + mb'.length < 2 ^ w := by omega
-    have he0_lt : 0 < mb'.length := by omega
-    have he1_lt : 1 < mb'.length := by omega
-    have he2_lt : 2 < mb'.length := by omega
-    set e0 := mb'[0]'he0_lt
-    set e1 := mb'[1]'he1_lt
-    set e2 := mb'[2]'he2_lt
+    have hmbP_bd : mP + mb'.length < 2 ^ w := by wr_omega
+    have he0_lt : 0 < mb'.length := by wr_omega
+    have he1_lt : 1 < mb'.length := by wr_omega
+    have he2_lt : 2 < mb'.length := by wr_omega
+    wr_set e0 := mb'[0]'he0_lt
+    wr_set e1 := mb'[1]'he1_lt
+    wr_set e2 := mb'[2]'he2_lt
     have he0_in : e0 ∈ mb'.toFinset := List.mem_toFinset.mpr (List.getElem_mem he0_lt)
     have he1_in : e1 ∈ mb'.toFinset := List.mem_toFinset.mpr (List.getElem_mem he1_lt)
     have he2_in : e2 ∈ mb'.toFinset := List.mem_toFinset.mpr (List.getElem_mem he2_lt)
     have hne01 : e0 ≠ e1 := fun heq => by
       have hinj := List.nodup_iff_injective_getElem.mp hmb_nd
-      have := congrArg Fin.val (@hinj ⟨0, he0_lt⟩ ⟨1, he1_lt⟩ heq); dsimp only at this; omega
+      have := congrArg Fin.val (@hinj ⟨0, he0_lt⟩ ⟨1, he1_lt⟩ heq); dsimp only at this; wr_omega
     have hne02 : e0 ≠ e2 := fun heq => by
       have hinj := List.nodup_iff_injective_getElem.mp hmb_nd
-      have := congrArg Fin.val (@hinj ⟨0, he0_lt⟩ ⟨2, he2_lt⟩ heq); dsimp only at this; omega
+      have := congrArg Fin.val (@hinj ⟨0, he0_lt⟩ ⟨2, he2_lt⟩ heq); dsimp only at this; wr_omega
     have hne12 : e1 ≠ e2 := fun heq => by
       have hinj := List.nodup_iff_injective_getElem.mp hmb_nd
-      have := congrArg Fin.val (@hinj ⟨1, he1_lt⟩ ⟨2, he2_lt⟩ heq); dsimp only at this; omega
+      have := congrArg Fin.val (@hinj ⟨1, he1_lt⟩ ⟨2, he2_lt⟩ heq); dsimp only at this; wr_omega
     have he0_G : e0 ∈ I.S.toHGraph.edges := hmb_viol.1 he0_in
     have he1_G : e1 ∈ I.S.toHGraph.edges := hmb_viol.1 he1_in
     have he2_G : e2 ∈ I.S.toHGraph.edges := hmb_viol.1 he2_in
@@ -1021,9 +1023,9 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
       rw [hbdOut'_len]
       have h1 : I.r ≤ I.r * I.iBuf.length := Nat.le_mul_of_pos_right _ hi_pos
       have h2 := hOk.hbO
-      omega
+      wr_omega
     have hbdOutP' : bdOutP + bdOut'.length < 2 ^ w := by rw [hbdOut'_len]; exact hbdOutP
-    have hszW_e0 : (I.S.toHGraph.inc e0).card + 1 < 2 ^ w := by have := hOk.hwk; omega
+    have hszW_e0 : (I.S.toHGraph.inc e0).card + 1 < 2 ^ w := by have := hOk.hwk; wr_omega
     -- Pack everything except `eIncHead, incV, eiNext, bdOut'` for `extractIncP`.
     sep_apply (hgAssn_split_inc_bf I.L I.S)
     have hexPack :
@@ -1052,7 +1054,7 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
     sep_apply (hgAssn_split_inc_bf I.L I.S).symm
     sep_step; sep_step; sep_step -- mem[resP] := 2; mem[resP + 1] := 0; mem[resP + 2] := bdLen
     -- Prove `BigFindPost` for `C = [e0, e1]`!
-    set cBuf' := (I.cBuf.set 0 e0).set 1 e1
+    wr_set cBuf' := (I.cBuf.set 0 e0).set 1 e1
     have hcBuf'_len : cBuf'.length = I.cBuf.length := by simp [cBuf']
     have htk2 : cBuf'.take 2 = [e0, e1] := by
       dsimp only [cBuf']
@@ -1103,14 +1105,14 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
       ⟨Or.inr rfl, hiBuf'_len, hxrest'_len, hvOut'_len, hbd2_len.trans hbdOut'_len,
        hcb'_len, hmb'_len, hqb'_len, hout'_len, hcBuf'_len,
        fun _ => ⟨le_max_left 2 _, hC_nd, by rw [hC_fs]; exact hC_chip,
-         by rw [hC_fs, hC_ev, hC_lam]; omega, by rw [hC_fs, hC_lam]; exact hbdLen_eq,
+         by rw [hC_fs, hC_ev, hC_lam]; wr_omega, by rw [hC_fs, hC_lam]; exact hbdLen_eq,
          hbd2_nd, by rw [hC_fs, hC_bd]; exact hbd2_set⟩,
-       fun h => by omega⟩
+       fun h => by wr_omega⟩
     have hcost1 : 30000 * lcChipBound 1 0 h (I.k - 1) I.r 3 + (45 * (I.S.toHGraph.inc e0).card + 35) + 120 ≤
         tubrBigFindCost h I.k I.r := by
       unfold tubrBigFindCost
       have : 45 * (I.S.toHGraph.inc e0).card ≤ 45 * I.r := Nat.mul_le_mul_left 45 hcard_le_r
-      omega
+      wr_omega
     simp only [List.length_singleton, List.length_nil]
     sep_run
   · -- Branch `c ≠ 1`: `lcChip` returned `c = 0` with `As`! Call `tubrBigScan`!
@@ -1120,7 +1122,7 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
       have hAs_leB : As.length ≤ B := by
         have h1 := lcBound_le_pow I.S.toHGraph h (I.k - 1) [I.e] []
         simp only [List.length_nil] at h1
-        have hexp : I.k - 1 + 1 - 0 + 1 = I.k + 1 := by omega
+        have hexp : I.k - 1 + 1 - 0 + 1 = I.k + 1 := by wr_omega
         rw [hexp] at h1
         exact le_trans hAs_len h1
       have hpos'_val : pos' = (lcEnc As).length := by simpa using hpos'_eq
@@ -1138,10 +1140,10 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
         ⟨I.L, I.S, As, I.out.drop (lcEnc As).length, I.e, h, I.k, I.r, T, vOut', bdOut', qb', I.cBuf⟩
       have hScanOk : scanIn.Ok w :=
         ⟨hV, hnorm, hk, hrk, hAs_snd,
-         by dsimp only [scanIn, T, h]; rw [hvOut'_len]; exact le_trans (Nat.mul_le_mul_left I.r (by have := hOk.hiBuf; omega)) hOk.hvO,
-         by dsimp only [scanIn, T, h]; rw [hbdOut'_len]; exact le_trans (Nat.mul_le_mul_left I.r (by have := hOk.hiBuf; omega)) hOk.hbO,
+         by dsimp only [scanIn, T, h]; rw [hvOut'_len]; exact le_trans (Nat.mul_le_mul_left I.r (by have := hOk.hiBuf; wr_omega)) hOk.hvO,
+         by dsimp only [scanIn, T, h]; rw [hbdOut'_len]; exact le_trans (Nat.mul_le_mul_left I.r (by have := hOk.hiBuf; wr_omega)) hOk.hbO,
          by dsimp only [scanIn, T, h]; rw [hqb'_len, hOk.hqb], le_trans (le_max_right 2 T) hOk.hcBuf,
-         hOk.hwT, hOk.hwrT, by dsimp only [scanIn]; have := hOk.hwk; omega, h2W,
+         hOk.hwT, hOk.hwrT, by dsimp only [scanIn]; have := hOk.hwk; wr_omega, h2W,
          hdescP, hvDegP, hvIHP, hvMP, heIHP, heMP, heSP, hincVP, hincEP, hviNP, heiNP⟩
       have houtP' : outP + (lcEnc As ++ I.out.drop (lcEnc As).length).length < 2 ^ w := by
         rw [← hout'_val, hout'_len]; exact houtP
@@ -1170,7 +1172,7 @@ theorem tubrBigFind_meets {w : ℕ} {p : Program} {f lcChipP bigScanP extractInc
         have h1 : tubrBigScanStepCost I.r T * As.length ≤ tubrBigScanStepCost I.r T * B :=
           Nat.mul_le_mul_left _ hAs_leB
         dsimp only [B, T] at h1 ⊢
-        omega
+        wr_omega
       dsimp only [scanIn] at *
       simp only [List.length_singleton, List.length_nil]
       sep_run

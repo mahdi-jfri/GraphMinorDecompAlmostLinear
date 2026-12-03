@@ -224,7 +224,7 @@ theorem cyl_meets_cost_mono {α : Type*} {w : ℕ} {p : Program} {f : ℕ} {S : 
   have h1 : ($ (c₂ x args : ℤ) : Assn) =
       $ (c₁ x args : ℤ) * $ ((c₂ x args - c₁ x args : ℕ) : ℤ) := by
     rw [← Assn.credits_add]; congr 1
-    have := hle x args; omega
+    have := hle x args; wr_omega
   have hgc : ($ ((c₂ x args - c₁ x args : ℕ) : ℤ) : Assn) ≤ Assn.gc :=
     fun _ _ ⟨_, hc⟩ => hc ▸ Int.natCast_nonneg _
   rw [h1, ← mul_assoc]
@@ -350,7 +350,7 @@ theorem cylCompTorsoMod_placed_meets {w : ℕ} {m_rm : ℕ → ℕ} {T_rm : ℕ 
   have htStep := cylTorsoOneStep_meets
     (hp.get (n := "cyl_torsoOneStep")
       (b := fun idx => cylTorsoOneStep (idx "cmp_emitSmallClique") (idx "cyl_fillVal"))
-      (by simp [cylCompTorsoMod])) hclq (cyl_meets_cost_mono (fun _ _ => by omega) hfv)
+      (by simp [cylCompTorsoMod])) hclq (cyl_meets_cost_mono (fun _ _ => by wr_omega) hfv)
   have htLoop := cylTorsoLoop_meets
     (hp.get (n := "cyl_torsoLoop") (b := fun idx => cylTorsoLoop (idx "cyl_torsoOneStep"))
       (by simp [cylCompTorsoMod])) htStep

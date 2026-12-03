@@ -65,25 +65,25 @@ theorem flatTestAvailablePair_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨labels, blocked, u, v⟩ with hu hv hua hvb hfit hw
   have hgu := List.getD_eq_getElem labels 0 hu
   have hgv := List.getD_eq_getElem labels 0 hv
-  have hca : labels.getD u 0 ≠ 0 → labels.getD u 0 - 1 < blocked.length := by omega
-  have hcb : labels.getD v 0 ≠ 0 → labels.getD v 0 - 1 < blocked.length := by omega
+  have hca : labels.getD u 0 ≠ 0 → labels.getD u 0 - 1 < blocked.length := by wr_omega
+  have hcb : labels.getD v 0 ≠ 0 → labels.getD v 0 - 1 < blocked.length := by wr_omega
   dsimp only [Spec.withCost, flatTestAvailablePairSpec, FlatAvailablePair]
   simp only [hgu, hgv]
   sep_run
   all_goals
     subst_vars
-    try have huc : labels[u] - 1 < blocked.length := by omega
-    try have hvc : labels[v] - 1 < blocked.length := by omega
+    try have huc : labels[u] - 1 < blocked.length := by wr_omega
+    try have hvc : labels[v] - 1 < blocked.length := by wr_omega
     try rw [List.getD_eq_getElem blocked 0 huc]
     try rw [List.getD_eq_getElem blocked 0 hvc]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- Independent terminal columns give distinct endpoints. -/
 theorem FlatAvailablePair.ne {labels blocked : List ℕ} {u v : ℕ}
     (h : FlatAvailablePair labels blocked u v) : u ≠ v := by
   intro heq
   subst v
-  rcases h.2.2.2.2 with hind | hind <;> omega
+  rcases h.2.2.2.2 with hind | hind <;> wr_omega
 
 /-- Availability and independence are symmetric in the two endpoints. -/
 theorem FlatAvailablePair.symm {labels blocked : List ℕ} {u v : ℕ}

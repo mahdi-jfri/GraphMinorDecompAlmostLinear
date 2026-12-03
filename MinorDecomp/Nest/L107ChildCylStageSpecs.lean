@@ -42,7 +42,7 @@ def L107CylCoreInput.toPeelInput (s : L107CylCoreInput) : L107PeelInput where
   n := s.n
   B := s.d.sph s.o
   m := s.m
-  hm := by have := s.hmq; omega
+  hm := by have := s.hmq; wr_omega
 
 /-- Canonical `L107SphereChildData` witness chosen for `s : L107CylCoreInput`. -/
 noncomputable def L107CylCoreInput.chData (s : L107CylCoreInput) :=
@@ -208,7 +208,7 @@ noncomputable def l107Stage2SetsBody (s : L107CylCoreInput) (bSets : ℕ) : Assn
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -342,7 +342,7 @@ noncomputable def l107Stage3RayHeap (s : L107CylCoreInput) (bRay : ℕ) : Assn :
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let nE := s.S.graph.m
-  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; omega
+  let hmq : s.m + s.q ≤ 3 * s.n := by have := s.hmq; wr_omega
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let E_ctr := setList nE (s.d.ctrE s.m s.Z₂ s.side s.o)
   let masksFlat := (List.ofFn fun i : Fin s.q =>
@@ -386,7 +386,7 @@ noncomputable def l107ChildCylStage3Spec (w : ℕ) : Spec L107CylCoreInput where
     let nE := s.S.graph.m
     let nG := s.nG s.o
     let outReg := s.outReg
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP hm s.o k
@@ -455,7 +455,7 @@ noncomputable def l107Stage4MapsHeap (s : L107CylCoreInput) (bMaps : ℕ) : Assn
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let cap := l107CylCap sphLen
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let nV := s.S.graph.n
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let M_c := B.l107PeelMap s.m hm
@@ -523,7 +523,7 @@ noncomputable def l107ChildCylStage4Spec (w : ℕ) : Spec L107CylCoreInput where
 noncomputable def L107CylCoreInput.emitP03In (s : L107CylCoreInput) (otn : List ℕ)
     (bodyCap : ℕ) : L107EmitP0To3Input :=
   let B := s.d.sph s.o
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
@@ -724,7 +724,7 @@ noncomputable def l107ChildCylStage6Spec (w : ℕ) : Spec L107CylCoreInput where
     let nE := s.S.graph.m
     let nG := s.nG s.o
     let outReg := s.outReg
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP hm s.o k
@@ -766,7 +766,7 @@ noncomputable def l107ChildCylStage6Spec (w : ℕ) : Spec L107CylCoreInput where
     let nE := s.S.graph.m
     let nG := s.nG s.o
     let outReg := s.outReg
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP hm s.o k

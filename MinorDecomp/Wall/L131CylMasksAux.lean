@@ -87,7 +87,7 @@ theorem cm_pull_free_to_tank {w : ℕ} {p : Program} {names : List String} {l : 
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -124,7 +124,7 @@ lemma cm_flatten_mask_append (R : Rendition) (m : ℕ) (sides : List (List ℕ))
   simp [List.map_append, List.flatten_append]
 
 lemma cm_ofFn_getElem {σ : ℕ} (sides : List (List ℕ)) (hlen : sides.length = σ) :
-    List.ofFn (fun i : Fin σ => sides[i.1]'(by omega)) = sides := by
+    List.ofFn (fun i : Fin σ => sides[i.1]'(by wr_omega)) = sides := by
   apply List.ext_getElem
   · simp [hlen]
   · intro i h1 h2; simp
@@ -141,7 +141,7 @@ lemma cm_side_merge_block {pOnC pScan F' : ℕ} {onC side : List ℕ}
     _ = Assn.block pOnC (F' + F') * Assn.block (pOnC + (F' + F')) F' := by
         rw [← Assn.block_add, Nat.add_assoc]
     _ = Assn.block pOnC (3 * F') := by
-        rw [← Assn.block_add, show F' + F' + F' = 3 * F' by omega]
+        rw [← Assn.block_add, show F' + F' + F' = 3 * F' by wr_omega]
 
 lemma cm_buf_split (buf σ encLen F' rem : ℕ) :
     Assn.free buf (l131CylMasksSpace σ encLen F' + rem) =
@@ -155,7 +155,7 @@ lemma cm_buf_split (buf σ encLen F' rem : ℕ) :
   unfold l131CylMasksSpace
   rw [cm_free_split]
   have h1 : σ + 6 + 2 * encLen + 3 * F' =
-      ((((σ + 6) + encLen) + encLen) + F') + 2 * F' := by omega
+      ((((σ + 6) + encLen) + encLen) + F') + 2 * F' := by wr_omega
   rw [h1]
   simp only [cm_free_split, Nat.add_assoc]
   ac_rfl
@@ -167,23 +167,23 @@ lemma cm_hdr_merge (buf σ : ℕ) (starts td : List ℕ) (h1 : starts.length = �
 lemma cm_trace_cost_le (len : ℕ) : traceGndFromDescCost len = 290 * len + 165 := by
   unfold traceGndFromDescCost traceGroundedCycleCost collectNodePositionsCost
     traceGroundedStepCost lookupChordCost
-  omega
+  wr_omega
 
 lemma cm_iter_budget {F' m encLen len trLen : ℕ} (hlen : len ≤ encLen) (htr : trLen ≤ len) :
     traceGndFromDescCost len + markCycleFlagsCost trLen + traceSideScanCost F' + 2 * F' +
       l131MaskRowCost m + 20 * trLen + 45 * F' + 140 ≤ 550 * (F' + m + encLen + 1) := by
   rw [cm_trace_cost_le]
   unfold markCycleFlagsCost traceSideScanCost l131MaskRowCost
-  omega
+  wr_omega
 
 lemma cm_entry_budget {σ F' m encLen : ℕ} (hge : 2 * σ + 1 ≤ encLen) :
     σ * (550 * (F' + m + encLen + 1)) + 25 * (σ + 6) + 20 * (encLen + 1) + 250 ≤
       1000 * (σ + 1) * (F' + m + encLen + 1) := by
   have ha : σ * (550 * (F' + m + encLen + 1)) ≤ σ * (1000 * (F' + m + encLen + 1)) :=
-    Nat.mul_le_mul_left σ (by omega)
+    Nat.mul_le_mul_left σ (by wr_omega)
   have hb : 1000 * (σ + 1) * (F' + m + encLen + 1) =
       σ * (1000 * (F' + m + encLen + 1)) + 1000 * (F' + m + encLen + 1) := by ring
-  have hc : 25 * (σ + 6) + 20 * (encLen + 1) + 250 ≤ 1000 * (F' + m + encLen + 1) := by omega
+  have hc : 25 * (σ + 6) + 20 * (encLen + 1) + 250 ≤ 1000 * (F' + m + encLen + 1) := by wr_omega
   have hd : σ * (550 * (F' + m + encLen + 1)) + 25 * (σ + 6) + 20 * (encLen + 1) + 250 =
       σ * (550 * (F' + m + encLen + 1)) + (25 * (σ + 6) + 20 * (encLen + 1) + 250) := by
     simp only [Nat.add_assoc]

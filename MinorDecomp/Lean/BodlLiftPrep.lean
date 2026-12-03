@@ -55,7 +55,7 @@ private lemma lp_split4 (W a b c d : ℕ) :
         Assn.list (W + a + b) (List.replicate c 0) *
         Assn.list (W + a + b + c) (List.replicate d 0) := by
   rw [list_replicate_split W (a + (b + c)) d, list_replicate_split W a (b + c),
-    list_replicate_split (W + a) b c, show W + (a + (b + c)) = W + a + b + c by omega]
+    list_replicate_split (W + a) b c, show W + (a + (b + c)) = W + a + b + c by wr_omega]
   simp only [mul_assoc]
 
 private lemma lp_join (X a t K n' : ℕ) (L ord par top : List ℕ) (hL : L.length = a)
@@ -64,7 +64,7 @@ private lemma lp_join (X a t K n' : ℕ) (L ord par top : List ℕ) (hL : L.leng
         Assn.list (X + a + t + K) par * Assn.list (X + a + t + K + K) top ≤
       Assn.block X (a + (t + (K + K + n'))) := by
   rw [Assn.block_add X a, Assn.block_add (X + a) t, Assn.block_add (X + a + t) (K + K),
-    Assn.block_add (X + a + t) K K, show X + a + t + (K + K) = X + a + t + K + K by omega]
+    Assn.block_add (X + a + t) K K, show X + a + t + (K + K) = X + a + t + K + K by wr_omega]
   simp only [← mul_assoc]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.mul_le_mul_of_le (Assn.list_le_block hL) le_rfl) (Assn.list_le_block ho))
@@ -157,10 +157,10 @@ theorem lfPrep_meets {w : ℕ} {p : Program} {f ibd mnb tdl qry : ℕ}
     Assn.list (W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m))
       (List.replicate (targets x.G.n (incNbrList x.G)).length 0) by
     rw [hnb, show W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m)) =
-      W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) by omega])
+      W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) by wr_omega])
   sep_step from ((targets x.G.n (incNbrList x.G), x.psl) : List ℕ × List ℕ)
   rw [show W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m)) + (x.G.m + x.G.m) =
-    W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) + (x.G.m + x.G.m) by omega]
+    W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) + (x.G.m + x.G.m) by wr_omega]
   sep_step from ((x.G', x.D) : Graph × TreeDecomp)
   have hK0 : ∀ h, x.D.encode[0]'h = x.D.k := fun h => by
     simp [TreeDecomp.encode, encLists]; rfl
@@ -176,7 +176,7 @@ theorem lfPrep_meets {w : ℕ} {p : Program} {f ibd mnb tdl qry : ℕ}
   rw [show W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) + (x.G.m + x.G.m) +
       (tdLoadA x.D + (x.D.k + x.D.k + x.G'.n)) =
     W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) + (x.G.m + x.G.m) + tdLoadA x.D + x.D.k +
-      x.D.k + x.G'.n by omega]
+      x.D.k + x.G'.n by wr_omega]
   have hF : ∀ u ∈ x.Il, ∀ v ∈ lfNb x.G x.psl u, v < x.G'.n := by
     intro u hu v hv
     obtain ⟨y, hy, rfl⟩ := List.mem_map.mp hv
@@ -193,13 +193,13 @@ theorem lfPrep_meets {w : ℕ} {p : Program} {f ibd mnb tdl qry : ℕ}
     (tdLoadA x.D) x.D.k x.G'.n (targets x.G.n (lfNb x.G x.psl)) ord par top hLn h_1.ord_len
     h_1.par_len h_2.len_top
   rw [show W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) =
-    W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m)) by omega]
+    W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m)) by wr_omega]
   rw [show W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m)) + (x.G.m + x.G.m) + tdLoadA x.D +
-      x.D.k + x.D.k + x.G'.n = W + lfPrepB x.G x.D x.G'.n by unfold lfPrepB; omega]
+      x.D.k + x.D.k + x.G'.n = W + lfPrepB x.G x.D x.G'.n by unfold lfPrepB; wr_omega]
   sep_step
   simp only [lfPrepCost, incBuildCost]
   rw [hnb]
   push_cast
-  omega
+  wr_omega
 
 end MinorDecomp

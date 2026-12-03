@@ -85,10 +85,10 @@ theorem letterChildCylMapW_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
       Assn.list (pM + 1 + M.F) (List.replicate M.F 0) *
       Assn.list (pM + 1 + 2 * M.F) (List.replicate M.F 0) *
       Assn.list (pM + 1 + 3 * M.F) (List.replicate M.F 0) by
-    rw [show 1 + 4 * M.F = (M.F + (M.F + (M.F + M.F))) + 1 by omega, Assn.free_succ,
+    rw [show 1 + 4 * M.F = (M.F + (M.F + (M.F + M.F))) + 1 by wr_omega, Assn.free_succ,
       Assn.free_add, Assn.free_add, Assn.free_add, Assn.free,
-      show pM + 1 + M.F + M.F = pM + 1 + 2 * M.F by omega,
-      show pM + 1 + 2 * M.F + M.F = pM + 1 + 3 * M.F by omega]
+      show pM + 1 + M.F + M.F = pM + 1 + 2 * M.F by wr_omega,
+      show pM + 1 + 2 * M.F + M.F = pM + 1 + 3 * M.F by wr_omega]
     simp only [mul_assoc])
   sep_step
   sep_step from (mapT0Table M.toMap, List.replicate M.F 0)
@@ -102,8 +102,8 @@ theorem letterChildCylMapW_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
     rw [nodeMap_encode_eq_tables, Assn.list_cons, Assn.list_append, Assn.list_append,
       Assn.list_append]
     simp only [List.length_append, h0, h1, h2]
-    rw [show pM + 1 + (M.F + M.F) = pM + 1 + 2 * M.F by omega,
-      show pM + 1 + (M.F + M.F + M.F) = pM + 1 + 3 * M.F by omega]
+    rw [show pM + 1 + (M.F + M.F) = pM + 1 + 2 * M.F by wr_omega,
+      show pM + 1 + (M.F + M.F + M.F) = pM + 1 + 3 * M.F by wr_omega]
     simp only [mul_assoc])
   dsimp only [letterChildCylMapWCost]
   sep_run
@@ -250,12 +250,12 @@ theorem letterChildCyl_lookup10_take (tbl : List ℕ) {N k : ℕ} (hk : k < N) (
   have key : ∀ j < 10, (tbl.take (10 * N)).getD (10 * k + j) 0 = tbl.getD (10 * k + j) 0 := by
     intro j hj
     simp only [List.getD_eq_getElem?_getD, List.getElem?_take]
-    rw [ite_eq_left (by omega)]
-  have k0 := key 0 (by omega)
+    rw [ite_eq_left (by wr_omega)]
+  have k0 := key 0 (by wr_omega)
   simp only [Nat.add_zero] at k0
   unfold lpChordLookup10
-  simp only [k0, key 1 (by omega), key 2 (by omega), key 3 (by omega), key 4 (by omega),
-    key 5 (by omega), key 6 (by omega), key 7 (by omega), key 8 (by omega), key 9 (by omega)]
+  simp only [k0, key 1 (by wr_omega), key 2 (by wr_omega), key 3 (by wr_omega), key 4 (by wr_omega),
+    key 5 (by wr_omega), key 6 (by wr_omega), key 7 (by wr_omega), key 8 (by wr_omega), key 9 (by wr_omega)]
 
 /-- Two lists side by side are a block of their total length. -/
 theorem letterChildCyl_list_list_le_block {a b n : ℕ} {l₁ l₂ : List ℕ} (hb : b = a + l₁.length)
@@ -316,8 +316,8 @@ theorem letterChildCylSphW_meets {w : ℕ} {p : Program} {fn mapW packP : ℕ}
   sep_apply (show Assn.free pW (1 + 4 * sp.M.F + 25 + (lpSphereWords sp).length) =
       Assn.free pW (1 + 4 * sp.M.F) * Assn.free (pW + 1 + 4 * sp.M.F) 25 *
       Assn.free (pW + 1 + 4 * sp.M.F + 25) (lpSphereWords sp).length by
-    rw [Assn.free_add', Assn.free_add', show pW + (1 + 4 * sp.M.F) = pW + 1 + 4 * sp.M.F by omega,
-      show pW + (1 + 4 * sp.M.F + 25) = pW + 1 + 4 * sp.M.F + 25 by omega])
+    rw [Assn.free_add', Assn.free_add', show pW + (1 + 4 * sp.M.F) = pW + 1 + 4 * sp.M.F by wr_omega,
+      show pW + (1 + 4 * sp.M.F + 25) = pW + 1 + 4 * sp.M.F + 25 by wr_omega])
   sep_step from sp.M
   sep_apply (letterChildCyl_free25 (pW + 1 + 4 * sp.M.F))
   iterate 26 sep_step
@@ -325,7 +325,7 @@ theorem letterChildCylSphW_meets {w : ℕ} {p : Program} {fn mapW packP : ℕ}
     pFA pFB pCh pDvF pDvO pDeF pDeO pGfF pGfO (1 + 4 * sp.M.F) sp.fOpen sp.fOut sp.ports.length
     sp.cells.length sp.D.length sp.Γ.length)
   have htl : (chTab.take (10 * sp.cells.length)).length = 10 * sp.cells.length := by
-    simp only [List.length_take]; omega
+    simp only [List.length_take]; wr_omega
   have hsplit : Assn.list pCh chTab = Assn.list pCh (chTab.take (10 * sp.cells.length)) *
       Assn.list (pCh + 10 * sp.cells.length) (chTab.drop (10 * sp.cells.length)) := by
     have h := Assn.list_append pCh (chTab.take (10 * sp.cells.length))
@@ -362,7 +362,7 @@ theorem letterChildCylSphW_meets {w : ℕ} {p : Program} {fn mapW packP : ℕ}
     (l₂ := [sp.M.encode.length, sp.fOpen, sp.fOut, sp.ports.length, sp.cells.length,
       sp.D.length, sp.Γ.length]) (by simp) (by simp))
   sep_apply (letterChildCyl_list_block_le_block (a := pW) (l := sp.M.encode)
-    (b := pS) (n := 25) (m := 1 + 4 * sp.M.F + 25) (by omega) (by omega))
+    (b := pS) (n := 25) (m := 1 + 4 * sp.M.F + 25) (by wr_omega) (by wr_omega))
   sep_run
 end
 

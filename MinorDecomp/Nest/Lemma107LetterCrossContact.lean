@@ -40,7 +40,7 @@ theorem letterSubpath_edges_mono {P : Path} {lo lo' hi : ℕ} (hlo : lo' ≤ lo)
     ∀ e ∈ (P.subpath lo hi).edges, e ∈ (P.subpath lo' hi).edges := by
   intro e he
   obtain ⟨q, hq1, hq2, hq, rfl⟩ := (Path.mem_subpath_edges_iff hlh hhi e).mp he
-  exact (Path.mem_subpath_edges_iff (by omega) hhi _).mpr ⟨q, by omega, hq2, hq, rfl⟩
+  exact (Path.mem_subpath_edges_iff (by wr_omega) hhi _).mpr ⟨q, by wr_omega, hq2, hq, rfl⟩
 
 section Ring
 
@@ -71,7 +71,7 @@ theorem letterFirst_spec {P : Path} (hP : T.IsOrthogonal arcChoice hs
       (fun m => T.fullTrace hR (hN.grounded m) (hN.avoids_center m)) C P) :
     ∃ hf : letterFirst rc.Ω_g P < P.verts.length,
       P.verts[letterFirst rc.Ω_g P] ∈ rc.Ω_g ∧
-      (∀ t (ht : t < letterFirst rc.Ω_g P), P.verts[t]'(by omega) ∉ rc.Ω_g) ∧
+      (∀ t (ht : t < letterFirst rc.Ω_g P), P.verts[t]'(by wr_omega) ∉ rc.Ω_g) ∧
       (P.subpath 0 (letterFirst rc.Ω_g P)).IsPathIn S.graph
         (T.outerSubgraph arcChoice rc.Γ_g).verts (T.outerSubgraph arcChoice rc.Γ_g).edges ∧
       ∀ r : Fin s, g < r → ∀ v ∈ P.verts, v ∈ (C r).verts →
@@ -83,7 +83,7 @@ theorem letterFirst_spec {P : Path} (hP : T.IsOrthogonal arcChoice hs
     hN.separates g ((T.posTrace_sameFaceSide_iff _ _ _).mp (rc.hΓ_eq ▸ h))
   obtain ⟨fg, hfg, hΩ, _, hPout, _, _, hnotI, hr⟩ :=
     trimGapRadialAtCrop T hR hCyl arcChoice hs hN rc hP
-  have hpre : ∀ t (ht : t < fg), P.verts[t]'(by omega) ∉ rc.Ω_g := fun t ht hvΩ =>
+  have hpre : ∀ t (ht : t < fg), P.verts[t]'(by wr_omega) ∉ rc.Ω_g := fun t ht hvΩ =>
     hnotI t ht ((T.inner_outer_partition hR hCyl arcChoice hΓg_cyc hΓg_sep).2.2.1 ▸
       (rc.hΩ_track _).mp hvΩ).1
   have heq : letterFirst rc.Ω_g P = fg := by
@@ -91,7 +91,7 @@ theorem letterFirst_spec {P : Path} (hP : T.IsOrthogonal arcChoice hs
     rw [List.findIdx_eq hfg]
     exact ⟨decide_eq_true hΩ, fun j hj => decide_eq_false (hpre j hj)⟩
   have key : ∀ f, f = fg → ∃ hf : f < P.verts.length, P.verts[f] ∈ rc.Ω_g ∧
-      (∀ t (ht : t < f), P.verts[t]'(by omega) ∉ rc.Ω_g) ∧
+      (∀ t (ht : t < f), P.verts[t]'(by wr_omega) ∉ rc.Ω_g) ∧
       (P.subpath 0 f).IsPathIn S.graph
         (T.outerSubgraph arcChoice rc.Γ_g).verts (T.outerSubgraph arcChoice rc.Γ_g).edges ∧
       ∀ r : Fin s, g < r → ∀ v ∈ P.verts, v ∈ (C r).verts → v ∈ (P.subpath 0 f).verts := by
@@ -105,7 +105,7 @@ theorem letterFirst_le {P : Path} {b : ℕ} (hb : b < P.verts.length) (hΩ : P.v
     letterFirst rc.Ω_g P ≤ b := by
   by_contra h
   have := List.not_of_lt_findIdx (p := fun v => decide (v ∈ rc.Ω_g)) (xs := P.verts) (i := b)
-    (by unfold letterFirst at h; omega)
+    (by unfold letterFirst at h; wr_omega)
   simp only [decide_eq_false_iff_not] at this
   exact this hΩ
 
@@ -120,7 +120,7 @@ theorem letterFirst_gt {P : Path} (hP : T.IsOrthogonal arcChoice hs
   have hqa : q = a := (List.Nodup.getElem_inj_iff hP.1.1.2.1).mp hqe
   subst hqa
   by_contra hge
-  have hfq : letterFirst rc.Ω_g P = q := by omega
+  have hfq : letterFirst rc.Ω_g P = q := by wr_omega
   have hfΩ' : P.verts[q] ∈ rc.Ω_g := by simpa only [hfq] using hfΩ
   exact letterΩ_not_C rc hfΩ' (ne_of_lt hgr) hC
 
@@ -144,9 +144,9 @@ theorem letterAnnPath {U V A : Path}
     (hV_off : ∀ t (ht : t < V.verts.length), aV < t → t ≤ letterFirst rc.Ω_g V →
       V.verts[t] ∉ (C r).verts)
     (hAf : A.first = U.verts[aU]'(by
-      have := (letterFirst_spec rc hCyl hU).1; omega))
+      have := (letterFirst_spec rc hCyl hU).1; wr_omega))
     (hAl : A.last = V.verts[aV]'(by
-      have := (letterFirst_spec rc hCyl hV).1; omega))
+      have := (letterFirst_spec rc hCyl hV).1; wr_omega))
     (hA_C : ∀ v ∈ A.verts, v ∈ (C r).verts)
     (hA_E : ∀ e ∈ A.edges, e ∈ (T.outerSubgraph arcChoice rc.Γ_g).edges) :
     let Q := (((U.subpath aU (letterFirst rc.Ω_g U)).reverse).append A).append
@@ -161,8 +161,8 @@ theorem letterAnnPath {U V A : Path}
   intro Q
   obtain ⟨hfU, hUΩ, hUpre, hUout, -⟩ := letterFirst_spec rc hCyl hU
   obtain ⟨hfV, hVΩ, hVpre, hVout, -⟩ := letterFirst_spec rc hCyl hV
-  set fU := letterFirst rc.Ω_g U with hfU_def
-  set fV := letterFirst rc.Ω_g V with hfV_def
+  wr_set fU := letterFirst rc.Ω_g U with hfU_def
+  wr_set fV := letterFirst rc.Ω_g V with hfV_def
   have hUp := hU.1.1
   have hVp := hV.1.1
   have hUs := Path.subpath_isPathIn hUp (le_of_lt haU) hfU
@@ -227,18 +227,18 @@ theorem letterAnnPath {U V A : Path}
       change 2 ≤ ((U.subpath aU fU).reverse.verts ++ A.verts.tail).length
       simp only [Path.reverse, List.length_append, List.length_reverse,
         Path.subpath_verts_length]
-      omega
+      wr_omega
     simp only [List.length_append]
-    omega
+    wr_omega
   · intro e he
     rcases (Path.mem_append_edges_iff _ _ e).mp he with he1 | he3
     · rcases (Path.mem_append_edges_iff _ _ e).mp he1 with heU | heA
       · have heU' : e ∈ (U.subpath aU fU).edges := List.mem_reverse.mp heU
         exact letterPath_edge_mem hUout e (letterSubpath_edges_mono (Nat.zero_le _)
-          (le_of_lt haU) (by have := hUp.2.2.1; omega) e heU')
+          (le_of_lt haU) (by have := hUp.2.2.1; wr_omega) e heU')
       · exact hA_E e heA
     · exact letterPath_edge_mem hVout e (letterSubpath_edges_mono (Nat.zero_le _)
-        (le_of_lt haV) (by have := hVp.2.2.1; omega) e he3)
+        (le_of_lt haV) (by have := hVp.2.2.1; wr_omega) e he3)
   · intro v hv hvΩ
     rcases (hQ_verts v).mp hv with hvU | hvA | hvV
     · obtain ⟨t, -, ht2, ht, rfl⟩ := (Path.mem_subpath_verts_iff (le_of_lt haU) hfU v).mp hvU

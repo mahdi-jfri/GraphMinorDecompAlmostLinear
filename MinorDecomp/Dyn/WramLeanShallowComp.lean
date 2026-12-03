@@ -31,7 +31,7 @@ private lemma getD_set_ne_c {l : List ℕ} {i j d v : ℕ} (hne : i ≠ j) :
     (l.set i v).getD j d = l.getD j d := by
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj, List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Single-step **Compress** preservation on `RcCoreInv`: given an active cluster `u` with
 unique active child `v`, executing `rcApplyCompOneModel` erases `v` from `actSet`, increments
@@ -65,13 +65,13 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
     split_ifs at huc with h1 h2
     · exact Or.inl ⟨huc, h1.2⟩
     · exact Or.inr ⟨h2.1, huc⟩
-    · omega
+    · wr_omega
   have hz_lt_cap : z < capOut := by
     have h2 : 2 ≤ actSet.card := Finset.one_lt_card.mpr ⟨u, hu_a, v, hv_a, huv⟩
-    have := hI.hnext; have := hI.hcap; omega
+    have := hI.hnext; have := hI.hcap; wr_omega
   have hcard_er : (actSet.erase v).card + 1 = actSet.card := Finset.card_erase_add_one hv_a
   have hroot_ne_v : Dbin.tree.root.1 ≠ v := by
-    intro h; rw [← h, hI.hroot_eq.2] at hpar_v; omega
+    intro h; rw [← h, hI.hroot_eq.2] at hpar_v; wr_omega
   have hst_ok := hI.hOk
   rcases hst_ok with ⟨hcp_l, hcl_l, hcr_l, hon_l, hbbl_l, hbbag_l, hop_l, hol_l, hor_l, hobl_l, hobag_l, _, hon_lt, hbot_ok⟩
   obtain ⟨bot, outNs, bt, hcl_all, hdisj_ns, hbi_ns, hsum_bt⟩ := hI.hclusters
@@ -87,8 +87,8 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
     · have hlt : st.cRight.getD u m < m := by rw [hr]; exact hv_lt
       have heq : (⟨v, hv_lt⟩ : Fin m) = ⟨st.cRight.getD u m, hlt⟩ := Fin.ext hr.symm
       rw [heq]; exact hparRU hlt
-  set lv := st.cLeft.getD v m
-  set rv := st.cRight.getD v m
+  wr_set lv := st.cLeft.getD v m
+  wr_set rv := st.cRight.getD v m
   -- Exact formulas for `st'.cPar`, `st'.cLeft`, `st'.cRight`!
   have hcPar_eq : ∀ x ∈ actSet.erase v,
       st'.cPar.getD x m = if st.cPar.getD x m = v then u else st.cPar.getD x m := by
@@ -115,15 +115,15 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
       by_cases hxl : x = lv
       · subst x
         rw [if_pos (hpar_iff.mpr (Or.inl rfl)), if_pos hx_lt]
-        exact getD_set_eq_c (by omega)
+        exact getD_set_eq_c (by wr_omega)
       · have hne_pv : st.cPar.getD x m ≠ v := fun h => by rcases hpar_iff.mp h with h1 | h2 <;> [exact hxl h1; exact hxr h2]
         by_cases hlv : lv < m
         · rw [if_pos hlv, getD_set_ne_c (Ne.symm hxl), if_neg hne_pv]
         · rw [if_neg hlv, if_neg hne_pv]
   have hcLeft_u : st'.cLeft.getD u m = lv := by
-    dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by omega)
+    dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by wr_omega)
   have hcRight_u : st'.cRight.getD u m = rv := by
-    dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by omega)
+    dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by wr_omega)
   have hcLeft_ne : ∀ x, x ≠ u → st'.cLeft.getD x m = st.cLeft.getD x m := fun x hx => by
     dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (Ne.symm hx)
   have hcRight_ne : ∀ x, x ≠ u → st'.cRight.getD x m = st.cRight.getD x m := fun x hx => by
@@ -152,7 +152,7 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
           by_cases hl : lv < m
           · rw [if_pos hl]
             by_cases hxl : lv = x
-            · subst x; rw [getD_set_eq_c (by omega)]; exact le_of_lt hu_lt
+            · subst x; rw [getD_set_eq_c (by wr_omega)]; exact le_of_lt hu_lt
             · rw [getD_set_ne_c hxl]; exact (hI.hTree.bounds x hx).1
           · rw [if_neg hl]; exact (hI.hTree.bounds x hx).1
       · by_cases hxu : x = u
@@ -206,8 +206,8 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
           have hchb := (hI.hTree.par_iff_ch u hu_a b hba).mp hbu
           rcases hch_v with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rcases hchb with h1 | h2
           · exact hbv (h1.symm.trans hl)
-          · have := hsub' b hb; omega
-          · have := hsub' b hb; omega
+          · have := hsub' b hb; wr_omega
+          · have := hsub' b hb; wr_omega
           · exact hbv (h2.symm.trans hr)
         rw [← hI.hTree.par_iff_ch v hv_a b hba]
         by_cases hpv : st.cPar.getD b m = v
@@ -220,19 +220,19 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
           exact ⟨fun h => absurd h.symm hau, fun h => absurd (hpv.symm.trans h) hva⟩
         · rw [if_neg hpv]
     · obtain ⟨r, hr_a, hr_p, hr_r⟩ := hI.hTree.root_unique
-      have hr_v : r ≠ v := by intro h; subst h; have := (hr_p r hr_a).mpr rfl; omega
+      have hr_v : r ≠ v := by intro h; subst h; have := (hr_p r hr_a).mpr rfl; wr_omega
       refine ⟨r, Finset.mem_erase.mpr ⟨hr_v, hr_a⟩, ?_, ?_⟩
       · intro x hx
         rw [hcPar_eq x hx]
         split_ifs with hpv
         · constructor
-          · intro h; omega
-          · intro hrx; subst x; have := (hr_p r hr_a).mpr rfl; omega
+          · intro h; wr_omega
+          · intro hrx; subst x; have := (hr_p r hr_a).mpr rfl; wr_omega
         · exact hr_p x (Finset.mem_of_mem_erase hx)
       · intro x hx
         -- Climb in old tree; every step `y ↦ v ↦ u` takes 1 step in new tree!
-        set fOld : Option ℕ → Option ℕ := fun o => o.bind fun y => if st.cPar.getD y m < m then some (st.cPar.getD y m) else none
-        set fNew : Option ℕ → Option ℕ := fun o => o.bind fun y => if st'.cPar.getD y m < m then some (st'.cPar.getD y m) else none
+        wr_set fOld : Option ℕ → Option ℕ := fun o => o.bind fun y => if st.cPar.getD y m < m then some (st.cPar.getD y m) else none
+        wr_set fNew : Option ℕ → Option ℕ := fun o => o.bind fun y => if st'.cPar.getD y m < m then some (st'.cPar.getD y m) else none
         have hreach : ∀ k (y : ℕ), y ∈ actSet.erase v → fOld^[k] (some y) = some r →
             ∃ d, fNew^[d] (some y) = some r := by
           intro k
@@ -260,7 +260,7 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
                     have hstep2 : fOld (some (st.cPar.getD y m)) = some u := by
                       dsimp only [fOld]; rw [Option.bind_some, hpy_v, hpar_v, if_pos hu_lt]
                     rw [hstep2] at hfk
-                    obtain ⟨d, hd⟩ := ih k2 (by omega) u (Finset.mem_erase.mpr ⟨huv, hu_a⟩) hfk
+                    obtain ⟨d, hd⟩ := ih k2 (by wr_omega) u (Finset.mem_erase.mpr ⟨huv, hu_a⟩) hfk
                     refine ⟨d + 1, ?_⟩
                     rw [Function.iterate_succ_apply]
                     have hnew : fNew (some y) = some u := by
@@ -268,7 +268,7 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
                     rw [hnew]; exact hd
                 · have hpy_mem : st.cPar.getD y m ∈ actSet.erase v :=
                     Finset.mem_erase.mpr ⟨hpy_v, hI.hTree.par_mem y hya hpy_lt⟩
-                  obtain ⟨d, hd⟩ := ih k1 (by omega) _ hpy_mem hfk
+                  obtain ⟨d, hd⟩ := ih k1 (by wr_omega) _ hpy_mem hfk
                   refine ⟨d + 1, ?_⟩
                   rw [Function.iterate_succ_apply]
                   have hnew : fNew (some y) = some (st.cPar.getD y m) := by
@@ -283,8 +283,8 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
         obtain ⟨k, hk⟩ := hr_r x (Finset.mem_of_mem_erase hx)
         exact hreach k x hx hk
   -- BagZ = `Dbin.bag u ∪ Dbin.bag v ∪ Dbin.bag (bot v)`!
-  set B3 := 3 * B0
-  set bagZSet : Finset ℕ := Dbin.bag ⟨u, hu_lt⟩ ∪ Dbin.bag ⟨v, hv_lt⟩ ∪ Dbin.bag (bot v)
+  wr_set B3 := 3 * B0
+  wr_set bagZSet : Finset ℕ := Dbin.bag ⟨u, hu_lt⟩ ∪ Dbin.bag ⟨v, hv_lt⟩ ∪ Dbin.bag (bot v)
   have hbagZ_eq :
       sortedUnion (sortedUnion ((flatRow topBag B0 u).take (topBL.getD u 0))
         ((flatRow topBag B0 v).take (topBL.getD v 0)))
@@ -297,16 +297,16 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
     calc bagZSet.card ≤ (Dbin.bag ⟨u, hu_lt⟩ ∪ Dbin.bag ⟨v, hv_lt⟩).card + (Dbin.bag (bot v)).card := Finset.card_union_le _ _
       _ ≤ (Dbin.bag ⟨u, hu_lt⟩).card + (Dbin.bag ⟨v, hv_lt⟩).card + (Dbin.bag (bot v)).card :=
           Nat.add_le_add_right (Finset.card_union_le _ _) _
-      _ ≤ B0 + B0 + B0 := by have := hW ⟨u, hu_lt⟩; have := hW ⟨v, hv_lt⟩; have := hW (bot v); omega
-      _ = B3 := by omega
+      _ ≤ B0 + B0 + B0 := by have := hW ⟨u, hu_lt⟩; have := hW ⟨v, hv_lt⟩; have := hW (bot v); wr_omega
+      _ = B3 := by wr_omega
   have hrowV_len : (flatRow st.botBag B0 v).length = B0 := by
     unfold flatRow; rw [List.length_take, List.length_drop, hbbag_l]
-    have : (v + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 (by omega)
+    have : (v + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 (by wr_omega)
     have : v * B0 + B0 = (v + 1) * B0 := by ring
-    omega
+    wr_omega
   have hOk' : RcPassStateOk m capOut B0 st' := by
     have hrow_len : (bagZSet.sort (· ≤ ·) ++ List.replicate (B3 - (bagZSet.sort (· ≤ ·)).length) 0).length = B3 := by
-      simp [Finset.length_sort]; omega
+      simp [Finset.length_sort]; wr_omega
     refine ⟨hTree'.lenP, hTree'.lenL, hTree'.lenR, by simp [st', res, rcApplyCompOneModel, hon_l],
       by simp [st', res, rcApplyCompOneModel, hbbl_l],
       flatSetRow_length hbbag_l hrowV_len hu_lt,
@@ -314,18 +314,18 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
       by simp [st', res, rcApplyCompOneModel, hol_l],
       by simp [st', res, rcApplyCompOneModel, hor_l],
       by simp [st', res, rcApplyCompOneModel, hobl_l],
-      ?_, by dsimp only [st']; omega, ?_, ?_⟩
+      ?_, by dsimp only [st']; wr_omega, ?_, ?_⟩
     · dsimp only [st', res, rcApplyCompOneModel]; rw [hbagZ_eq]
       exact flatSetRow_length hobag_l hrow_len hz_lt_cap
     · intro x hx
       dsimp only [st', res, rcApplyCompOneModel]
       by_cases hxu : x = u
-      · subst x; rw [getD_set_eq_c (by omega)]; exact hz_lt_cap
+      · subst x; rw [getD_set_eq_c (by wr_omega)]; exact hz_lt_cap
       · rw [getD_set_ne_c (Ne.symm hxu)]; exact hon_lt x hx
     · intro x hx
       dsimp only [st', res, rcApplyCompOneModel]
       by_cases hxu : x = u
-      · subst x; rw [getD_set_eq_c (by omega), flatRow_flatSetRow_self hbbag_l hrowV_len hu_lt]
+      · subst x; rw [getD_set_eq_c (by wr_omega), flatRow_flatSetRow_self hbbag_l hrowV_len hu_lt]
         exact hbot_ok v hv_lt
       · rw [getD_set_ne_c (Ne.symm hxu), flatRow_flatSetRow_ne hbbag_l hrowV_len hu_lt hx hxu]
         exact hbot_ok x hx
@@ -392,19 +392,19 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
     intro c hc
     have hsubC := (hcl_all c hc).2.2.2.2.2.1
     have hrow_len : (bagZSet.sort (· ≤ ·) ++ List.replicate (B3 - (bagZSet.sort (· ≤ ·)).length) 0).length = B3 := by
-      simp [Finset.length_sort]; omega
+      simp [Finset.length_sort]; wr_omega
     have hnu_mem : st.outNode.getD u 0 ∈ outNs u := hsubU.root_mem
     have hnv_mem : st.outNode.getD v 0 ∈ outNs v := hsubV.root_mem
-    refine hsubC.preserve_append (by omega) ?_ ?_ ?_ ?_ ?_
+    refine hsubC.preserve_append (by wr_omega) ?_ ?_ ?_ ?_ ?_
     · intro y hy; have hylt := hsubC.nodes_lt y hy
-      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by omega)
+      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by wr_omega)
     · intro y hy; have hylt := hsubC.nodes_lt y hy
       dsimp only [st', res, rcApplyCompOneModel]; rw [hbagZ_eq]
-      exact flatRow_flatSetRow_ne hobag_l hrow_len hz_lt_cap (lt_trans hylt hz_lt_cap) (by omega)
+      exact flatRow_flatSetRow_ne hobag_l hrow_len hz_lt_cap (lt_trans hylt hz_lt_cap) (by wr_omega)
     · intro y hy; have hylt := hsubC.nodes_lt y hy
-      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by omega)
+      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by wr_omega)
     · intro y hy; have hylt := hsubC.nodes_lt y hy
-      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by omega)
+      dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_ne_c (by wr_omega)
     · intro y hy hy_ne; have hylt := hsubC.nodes_lt y hy
       have hy_ne_nu : y ≠ st.outNode.getD u 0 := by
         intro heq; subst heq
@@ -417,11 +417,11 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
         · exact hy_ne (by rw [hcv])
         · exact Finset.disjoint_left.mp (hdisj_ns c hc v hv_a hcv) hy hnv_mem
       dsimp only [st', res, rcApplyCompOneModel]
-      rw [getD_set_ne_c hy_ne_nv.symm, getD_set_ne_c hy_ne_nu.symm, getD_set_ne_c (by omega)]
+      rw [getD_set_ne_c hy_ne_nv.symm, getD_set_ne_c hy_ne_nu.symm, getD_set_ne_c (by wr_omega)]
   have hsubU' : FlatOutSubtree st'.out capOut B3 (z + 1) z (insert z (outNs u ∪ outNs v))
       (BTree.binary bagZSet (bt u) (bt v)) := by
     have hrow_len : (bagZSet.sort (· ≤ ·) ++ List.replicate (B3 - (bagZSet.sort (· ≤ ·)).length) 0).length = B3 := by
-      simp [Finset.length_sort]; omega
+      simp [Finset.length_sort]; wr_omega
     have hnu_ne_nv : st.outNode.getD u 0 ≠ st.outNode.getD v 0 := fun h =>
       Finset.disjoint_left.mp (hdisj_ns u hu_a v hv_a huv) hsubU.root_mem (h ▸ hsubV.root_mem)
     refine .binary (Nat.lt_succ_self z) hbagZ_card ?_ ?_ ?_ ?_ ?_ ?_
@@ -429,19 +429,19 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
       (fun h => Nat.lt_irrefl z (hsubU.nodes_lt z h))
       (fun h => Nat.lt_irrefl z (hsubV.nodes_lt z h))
       (hpres_sub u hu_a) (hpres_sub v hv_a)
-    · dsimp only [st', res, rcApplyCompOneModel]; rw [hbagZ_eq, getD_set_eq_c (by omega), Finset.length_sort]
+    · dsimp only [st', res, rcApplyCompOneModel]; rw [hbagZ_eq, getD_set_eq_c (by wr_omega), Finset.length_sort]
     · dsimp only [st', res, rcApplyCompOneModel]; rw [hbagZ_eq, flatRow_flatSetRow_self hobag_l hrow_len hz_lt_cap]
       exact encodeBagRow_eq_of_sort
-    · dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by omega)
-    · dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by omega)
+    · dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by wr_omega)
+    · dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by wr_omega)
     · dsimp only [st', res, rcApplyCompOneModel]
       rw [getD_set_ne_c hnu_ne_nv.symm, getD_set_eq_c (by rw [List.length_set, hop_l]; exact hon_lt u hu_lt)]
     · dsimp only [st', res, rcApplyCompOneModel]
       exact getD_set_eq_c (by rw [List.length_set, List.length_set, hop_l]; exact hon_lt v hv_lt)
   have hroot_par' : st'.cPar.getD Dbin.tree.root.1 m = m := by
-    rw [hcPar_eq _ (Finset.mem_erase.mpr ⟨hroot_ne_v, hI.hroot_eq.1⟩), hI.hroot_eq.2, if_neg (by omega)]
+    rw [hcPar_eq _ (Finset.mem_erase.mpr ⟨hroot_ne_v, hI.hroot_eq.1⟩), hI.hroot_eq.2, if_neg (by wr_omega)]
   refine ⟨hI.hm_pos, hI.hcap, hI.htop_bl_len, hI.htop_bag_len, hI.htop_eq, hTree', hOk',
-    by dsimp only [st']; have := hI.hnext; omega,
+    by dsimp only [st']; have := hI.hnext; wr_omega,
     ⟨Finset.mem_erase.mpr ⟨hroot_ne_v, hI.hroot_eq.1⟩, hroot_par'⟩,
     ⟨bot', outNs', bt', ?_, ?_, ?_, ?_⟩⟩
   · intro c hc
@@ -450,9 +450,9 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
     by_cases hcu : c = u
     · subst c
       have hon_u : st'.outNode.getD u 0 = z := by
-        dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by omega)
+        dsimp only [st', res, rcApplyCompOneModel]; exact getD_set_eq_c (by wr_omega)
       have hbl_u' : st'.botBL.getD u 0 = (Dbin.bag (bot v)).card := by
-        dsimp only [st', res, rcApplyCompOneModel]; rw [getD_set_eq_c (by omega)]; exact hblV
+        dsimp only [st', res, rcApplyCompOneModel]; rw [getD_set_eq_c (by wr_omega)]; exact hblV
       have hbag_u' : flatRow st'.botBag B0 u = encodeBagRow B0 (Dbin.bag (bot v)) := by
         dsimp only [st', res, rcApplyCompOneModel]; rw [flatRow_flatSetRow_self hbbag_l hrowV_len hu_lt]; exact hbagV
       refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -477,7 +477,7 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
         rcases hx with hxU | hxV
         · exact btree_existsBag_left (hexU x hxU)
         · exact btree_existsBag_right (hexV x hxV)
-      · simp only [bt', ↓reduceIte]; rw [hbt_cp.2.2.2.2]; omega
+      · simp only [bt', ↓reduceIte]; rw [hbt_cp.2.2.2.2]; wr_omega
     · have hC := hcl_all c hca
       rcases hC with ⟨hbotC, hblC, hbagC, hparLC, hparRC, _, hconnC, hverC, hrtC, hallC, hexC, hhC⟩
       have hcovC_eq : rcClusterCov Dbin st'.cLeft st'.cRight ⟨c, hc_lt⟩ =
@@ -568,9 +568,9 @@ lemma rcCoreInv_comp_one {m capOut B0 sumLim : ℕ} {G : SimpleGraph ℕ} {VG : 
             ∑ c ∈ (actSet.erase v).erase u, btreeHeightSum (bt c)) := by
         rw [← Finset.add_sum_erase _ _ hv_a, ← Finset.add_sum_erase _ _ hu_er]
       simp only [bt', ↓reduceIte, btreeHeightSum]
-      omega
+      wr_omega
     rw [hsum_new, hbt_cp.2.2.2.2]
-    omega
+    wr_omega
 
 end CompOne
 

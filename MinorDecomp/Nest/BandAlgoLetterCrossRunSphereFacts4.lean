@@ -87,7 +87,7 @@ private lemma part_mem_le_cylEnc (idx : Lemma107Idx) {l : List ℕ}
   have h1 : l.length ≤ ((cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).map List.length).sum :=
     List.le_sum_of_mem (List.mem_map_of_mem hl)
   change l.length ≤ (encParts (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P)).length
-  rw [encParts_length]; omega
+  rw [encParts_length]; wr_omega
 
 theorem lcRun_ring_verts_le_cylEnc (idx : Lemma107Idx) (m : Fin idx.s) :
     (idx.C m).verts.length ≤ idx.cylEnc.length :=
@@ -100,18 +100,18 @@ theorem lcRun_ray_verts_le_cylEnc (idx : Lemma107Idx) (k : Fin idx.K) :
 theorem lcRun_path_verts_le_txEncode {Ps : List Path} {R : Path} (hR : R ∈ Ps) :
     R.verts.length ≤ (Transaction.mk Ps).encode.length := by
   have h1 : R.verts.length ≤ R.encode.length := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   have h2 : R.encode.length ≤ (Ps.flatMap Path.encode).length := by
     induction Ps with
     | nil => simp at hR
     | cons p ps ih =>
       simp only [List.flatMap_cons, List.length_append]
       rcases List.mem_cons.mp hR with rfl | hmem
-      · omega
-      · have := ih hmem; omega
+      · wr_omega
+      · have := ih hmem; wr_omega
   have h3 : (Transaction.mk Ps).encode.length = (Ps.flatMap Path.encode).length + 1 := by
     simp [Transaction.encode]
-  omega
+  wr_omega
 
 theorem lcRun_rotate_split_bounds {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 y1 x0 : ℕ}
     {Xb_tail inG1 Yb_tail inG2 : List ℕ}
@@ -124,11 +124,11 @@ theorem lcRun_rotate_split_bounds {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 y1 
   intro L a0 b0
   let Xb := x1 :: Xb_tail; let Yb := y1 :: Yb_tail
   have hpos : 0 < Ω.length := by
-    have := congrArg List.length hrot; simp at this; omega
+    have := congrArg List.length hrot; simp at this; wr_omega
   obtain ⟨g2a, g2b, hg2⟩ := List.mem_iff_append.mp hx0
   have hS : Ω.rotate shift = (Xb ++ inG1 ++ Yb ++ g2a) ++ (x0 :: g2b) := by
     rw [hrot, hg2]; simp [Xb, Yb, List.append_assoc]
-  set k := (Xb ++ inG1 ++ Yb ++ g2a).length
+  wr_set k := (Xb ++ inG1 ++ Yb ++ g2a).length
   have hSk : Ω.rotate (shift + k) = (x0 :: g2b) ++ (Xb ++ inG1 ++ Yb ++ g2a) := by
     rw [← List.rotate_rotate, hS, List.rotate_append_length_eq]
   have hget_x0 : (Ω.rotate (shift + k))[0]'(by rw [List.length_rotate]; exact hpos) = x0 := by
@@ -154,7 +154,7 @@ theorem lcRun_rotate_split_bounds {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 y1 
     have hL2 : L = ((x0 :: g2b) ++ Xb ++ inG1) ++ (y1 :: (Yb_tail ++ g2a)) := by
       rw [hL]; simp [Yb, List.append_assoc]
     have hlen : ((x0 :: g2b) ++ Xb ++ inG1).length = (x0 :: g2b).length + Xb.length + inG1.length := by
-      simp [List.length_append]; omega
+      simp [List.length_append]; wr_omega
     have hlt : ((x0 :: g2b) ++ Xb ++ inG1).length < L.length := by rw [hL2]; simp
     have hget : L[((x0 :: g2b) ++ Xb ++ inG1).length]'hlt = y1 := by simp [hL2]
     have := List.Nodup.idxOf_getElem hL_nd ((x0 :: g2b) ++ Xb ++ inG1).length hlt
@@ -162,10 +162,10 @@ theorem lcRun_rotate_split_bounds {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 y1 
   have hL_len : Ω.length = (x0 :: g2b).length + Xb.length + inG1.length + Yb.length + g2a.length := by
     have := congrArg List.length hL
     simp only [L, List.length_rotate, List.length_append] at this
-    omega
+    wr_omega
   have hXb_len : Xb.length = Xb_tail.length + 1 := rfl
   have hYb_len : Yb.length = Yb_tail.length + 1 := rfl
-  omega
+  wr_omega
 
 theorem lcRun_chord_piece_props {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     (ch : LetterChord M f Ω) {pc : LetterCrossChordDet} {trΦ trNds : List ℕ}
@@ -192,12 +192,12 @@ theorem lcRun_chord_piece_props {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
   have hpc' : pc = lcBuildChordPiece M f.1 Ω (ch.Φ.map Fin.val) ch.nds := by
     rw [hpc, hΦ_eq, hnds_eq]
   have hi1 : Ω.idxOf (ch.nds.getD 0 0) = ch.i₁ := by
-    rw [List.getD_eq_getElem _ _ (by have := ch.hlen; omega), ch.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := ch.hlen; wr_omega), ch.hfirst]
     exact List.Nodup.idxOf_getElem ch.hΩnd ch.i₁ ch.hi₁
   have hi2 : Ω.idxOf (ch.nds.getLastD 0) = ch.i₂ := by
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, ch.hlen,
-      show ch.Φ.length + 1 - 1 = ch.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [ch.hlen]; omega), Option.getD_some, ch.hlast]
+      show ch.Φ.length + 1 - 1 = ch.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [ch.hlen]; wr_omega), Option.getD_some, ch.hlast]
     exact List.Nodup.idxOf_getElem ch.hΩnd ch.i₂ ch.hi₂
   have hpl : pc.piece = (lcPeelDet M ch.C ch.side).1 ∧
       pc.side = (lcPeelDet M ch.C ch.side).2.1 ∧
@@ -219,7 +219,7 @@ theorem lcRun_chord_piece_props {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     intro z hz
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hz
     have hpos : 0 < (keptFlagsBySide M.toMap (lcSideMaskDet M.toMap ch.C ch.side)).length := by
-      omega
+      wr_omega
     have hget : pc.otn[k]'hk = pc.otn.getD k 0 := (List.getD_eq_getElem _ _ hk).symm
     rw [hget, hpl.2.2, hF_eq]
     exact oldToNewTable_lt hpos k
@@ -230,8 +230,8 @@ theorem lcRun_chord_piece_props {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     intro z hz; rw [hm.1] at hz
     obtain ⟨w, _, rfl⟩ := List.mem_map.mp hz; exact w.2
   have hnds_ge2 : 2 ≤ pc.nds.length := by
-    rw [hm.2.1, ch.hlen]; have := ch.hΦ; omega
-  exact ⟨hcyc, by have := ch.hi₁; omega, hm.2.2.1 ▸ ch.hi₁, hm.2.2.2 ▸ ch.hi₂,
+    rw [hm.2.1, ch.hlen]; have := ch.hΦ; wr_omega
+  exact ⟨hcyc, by have := ch.hi₁; wr_omega, hm.2.2.1 ▸ ch.hi₁, hm.2.2.2 ▸ ch.hi₂,
     hΦ_lt, hbdry_lt, hF_le, hotn_len, hotn_lt, hside_len, hnds_ge2⟩
 
 theorem lcRun_nodup_faceLabs_length_le_F {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
@@ -269,7 +269,7 @@ theorem lcRun_midPath_edges_le (radX : Path) (ax bx : ℕ) (mid : Path) (radY : 
       radX.edges.length + mid.edges.length + radY.edges.length := by
   simp only [lcMidPath, Path.append, Path.reverse, List.length_append, List.length_reverse,
     Path.subpath_edges_length]
-  omega
+  wr_omega
 
 theorem lcRun_midPath_verts_pos (radX : Path) (ax bx : ℕ) (mid : Path) (radY : Path) (ay by_ : ℕ)
     (hmid : mid.edges.length + 1 = mid.verts.length) :
@@ -278,7 +278,7 @@ theorem lcRun_midPath_verts_pos (radX : Path) (ax bx : ℕ) (mid : Path) (radY :
       (lcMidPath radX ax bx mid radY ay by_).verts.length - 1 := by
   simp only [lcMidPath, Path.append, Path.reverse, List.length_append, List.length_tail,
     List.length_reverse, Path.subpath_verts_length, Path.subpath_edges_length]
-  omega
+  wr_omega
 
 theorem lcRun_gluePathsToCycle_lengths (segs : List Path)
     (h : ∀ P ∈ segs, 1 ≤ P.verts.length ∧ P.edges.length = P.verts.length - 1) :
@@ -293,7 +293,7 @@ theorem lcRun_gluePathsToCycle_lengths (segs : List Path)
       have hPs := ih (fun Q hQ => h Q (List.mem_cons_of_mem P hQ))
       simp only [List.flatMap_cons, List.length_append, List.length_dropLast, List.map_cons,
         List.sum_cons]
-      omega
+      wr_omega
   have h2 : (segs.flatMap fun P => P.edges).length =
       (segs.map fun P => P.edges.length).sum := by
     clear h h1
@@ -303,7 +303,7 @@ theorem lcRun_gluePathsToCycle_lengths (segs : List Path)
       simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons, ih]
   unfold gluePathsToCycle
   dsimp only
-  omega
+  wr_omega
 
 theorem lcRun_markListMask_getD_iff (N : ℕ) (ls : List ℕ) {i : ℕ} (hi : i < N) :
     (markListMask N ls).getD i 0 = 1 ↔ i ∈ ls := by
@@ -353,7 +353,7 @@ theorem lcRun_ring4_bounds {G : Graph} {M_A M_R : NodeMap}
     have h10 := hslY 1 (min (Yb.idxOf (w1n.getD 0 0)) (Yb.idxOf (s1n.getLastD 0)))
     have h11 := hslX 1 (min (Xb.idxOf (w2n.getD 0 0)) (Xb.idxOf (s1n.getD 0 0)))
     have h12 := hslY (max (Yb.idxOf (w2n.getLastD 0)) (Yb.idxOf (s2n.getD 0 0)) + 1) (Yb.length - 1)
-    omega
+    wr_omega
   · intro c hc_mem
     unfold lcCrossRing4Corners at hc_mem
     dsimp only [rIn] at hc_mem
@@ -361,12 +361,12 @@ theorem lcRun_ring4_bounds {G : Graph} {M_A M_R : NodeMap}
       by_cases hi : i < Xb.length
       · rw [List.getD_eq_getElem _ _ hi]; exact hXb _ (List.getElem_mem hi)
       · rw [List.getD_eq_default _ _ (Nat.le_of_not_lt hi)]
-        have := hXb _ (List.getElem_mem hXpos); omega
+        have := hXb _ (List.getElem_mem hXpos); wr_omega
     have hgetY : ∀ i, Yb.getD i 0 < G.n := fun i => by
       by_cases hi : i < Yb.length
       · rw [List.getD_eq_getElem _ _ hi]; exact hYb _ (List.getElem_mem hi)
       · rw [List.getD_eq_default _ _ (Nat.le_of_not_lt hi)]
-        have := hYb _ (List.getElem_mem hYpos); omega
+        have := hYb _ (List.getElem_mem hYpos); wr_omega
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hc_mem
     rcases hc_mem with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
     · exact hc.1
@@ -624,10 +624,10 @@ theorem lcRun_banks_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs : 0 < idx
     rw [hfa_eq]; exact (rf.M_A.faceStep^[cr.Ω_g.idxOf rc2.x1] ⟨cr.hole_out, hhole_lt⟩).2
   have h1 : (cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)).idxOf rc2.x1 + (rc2.inX.length + 2) ≤
       (cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)).idxOf rc2.y1 := by
-    rw [hΩ_g_eq, hx1, hy1]; dsimp only [su] at hab hlenX; omega
+    rw [hΩ_g_eq, hx1, hy1]; dsimp only [su] at hab hlenX; wr_omega
   have h2 : (cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)).idxOf rc2.y1 + (rc2.inY.length + 2) ≤
       cr.Ω_g.length := by
-    rw [hΩ_g_eq, hy1]; dsimp only [su] at hb_le hlenY; omega
+    rw [hΩ_g_eq, hy1]; dsimp only [su] at hb_le hlenY; wr_omega
   exact ⟨h1, h2,
     hΩc_sub _ (by rw [hΩc_su, su.Ωc_eq]; exact List.mem_append_right _ hx0_inG2),
     hΩc_sub _ (by rw [hΩc, hXb]; simp),

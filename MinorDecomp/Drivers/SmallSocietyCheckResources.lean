@@ -50,7 +50,7 @@ theorem societyAnswerCheckCost_le (q : ℕ) (S : Society) (n : ℕ) (hS : S.IsVa
     decodedCrookedBudget, pathListRoundCost, segmentPairCost, checkerSizeSociety, Graph.m,
     List.length_replicate]
   gcongr
-  omega
+  wr_omega
 
 /-- The candidate length can be replaced by the largest length under test. -/
 theorem smallSocietyCheckTime_mono (q N : ℕ) {l n : ℕ} (h : l ≤ n) :
@@ -58,7 +58,7 @@ theorem smallSocietyCheckTime_mono (q N : ℕ) {l n : ℕ} (h : l ≤ n) :
   have hR := renditionArraysBudget_mono (checkerSizeSociety N) (d := 36 * q - 32) h
   have hT := decodedCrookedBudget_le (k := q) (ns := (checkerSizeSociety N).sites.length) h h h
   unfold smallSocietyCheckTime societyAnswerCheckCost taggedRenditionCost
-  omega
+  wr_omega
 
 /-- Fixed degree in the polynomial memory budget of the checker. -/
 def smallSocietyCheckDegree : ℕ := 4
@@ -66,10 +66,10 @@ def smallSocietyCheckDegree : ℕ := 4
 private theorem checker_scaled_bound {x : ℕ} (h : 4 ≤ x) : 100 * x ≤ x ^ 5 := by
   have hh : 4 ^ 4 ≤ x ^ 4 := Nat.pow_le_pow_left h _
   rw [show x ^ 5 = x ^ 4 * x from Nat.pow_succ _ _]
-  exact Nat.mul_le_mul_right x (by omega)
+  exact Nat.mul_le_mul_right x (by wr_omega)
 
 theorem checkerSpace_scaled {q N n : ℕ} (hq : 4 ≤ q) :
     100 * (q + (N + n) + 2) ≤ smallSocietySpace smallSocietyCheckDegree q (N + n) := by
-  exact checker_scaled_bound (by omega)
+  exact checker_scaled_bound (by wr_omega)
 
 end MinorDecomp

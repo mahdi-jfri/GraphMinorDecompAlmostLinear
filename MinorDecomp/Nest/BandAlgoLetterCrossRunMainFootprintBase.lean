@@ -232,7 +232,7 @@ public lemma lcAddrLt_list {w p : ℕ} {xs : List ℕ} (h : p + xs.length < 2 ^ 
     LcAddrLt w (Assn.list p xs) := by
   intro h0 c0 hh a ha
   have hm := (lcFixedDom_list p xs h0 c0 hh a).mp ha
-  simp only [Set.mem_Ico] at hm; omega
+  simp only [Set.mem_Ico] at hm; wr_omega
 
 public lemma lcAddrLt_free {w p n : ℕ} (h : p + n < 2 ^ w) : LcAddrLt w (Assn.free p n) := by
   simpa [Assn.free] using lcAddrLt_list (xs := List.replicate n 0) (by simpa using h)
@@ -304,7 +304,7 @@ public lemma lcFinset_Ico_card_disj2 {a₁ n₁ a₂ n₂ hp L : ℕ}
       Set.disjoint_left.mp hd (Finset.mem_Ico.mp hx1) (Finset.mem_Ico.mp hx2)
   have hcard := Finset.card_le_card hsub
   rw [Finset.card_union_of_disjoint hdisj, Nat.card_Ico, Nat.card_Ico, Nat.card_Ico] at hcard
-  omega
+  wr_omega
 
 public lemma lcPeel_mul {w : ℕ} {P Q : Assn} {h : Heap} {c : ℤ} {mem : ℕ → ℕ}
     (hh : (P * Q) h c) (hAddr : ∀ a, h a ≠ none → a + 1 < 2 ^ w) (hin : h.In mem) :
@@ -321,15 +321,15 @@ private lemma list_end_lt_single {w p : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ
     (hh : Assn.list p xs h c) (hAddr : ∀ a, h a ≠ none → a + 1 < 2 ^ w)
     (hp : p < 2 ^ w) : p + xs.length < 2 ^ w := by
   rcases Nat.eq_zero_or_pos xs.length with h0 | hpos
-  · omega
-  · have hmem : p + xs.length - 1 ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; omega
-    have := hAddr (p + xs.length - 1) (owns_list p xs h c hh _ hmem); omega
+  · wr_omega
+  · have hmem : p + xs.length - 1 ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; wr_omega
+    have := hAddr (p + xs.length - 1) (owns_list p xs h c hh _ hmem); wr_omega
 
 private lemma list_elem_lt_single {w p : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ} {mem : ℕ → ℕ}
     (hh : Assn.list p xs h c) (hin : h.In mem) (hwo : ∀ a, mem a < 2 ^ w)
     {i : ℕ} (hi : i < xs.length) : xs[i] < 2 ^ w := by
   rw [Assn.list_eq_cells] at hh; obtain ⟨rfl, -⟩ := hh
-  have hmem : p + i ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; omega
+  have hmem : p + i ∈ Set.Ico p (p + xs.length) := by simp only [Set.mem_Ico]; wr_omega
   have heq : Heap.restrict (Set.Ico p (p + xs.length)) (fun a => xs.getD (a - p) 0) (p + i) =
       some (xs[i]) := by
     rw [Heap.restrict_apply_of_mem hmem]; simp [hi]
@@ -378,7 +378,7 @@ public lemma lcAddrLt_cropTabs {w : ℕ} {idx : Lemma107Idx} {pt : LcRunCropPtrs
         | (rw [mapT0Table_length]; exact h4) | (rw [mapT1Table_length]; exact h5)
         | (rw [mapT2Table_length]; exact h6) | (rw [nodeMapLabEnc_length]; exact h7)
         | (rw [List.length_map]; exact h8) | (rw [List.length_map]; exact h9)
-        | exact h10 | (simp only [csrListOffs, List.length_ofFn, List.length_map]; omega)
+        | exact h10 | (simp only [csrListOffs, List.length_ofFn, List.length_map]; wr_omega)
         | exact h12 | exact h14 | exact h16 | exact h17
         | (simp only [List.length_map]; split_ifs at h18 ⊢ <;> simpa using h18)
         | exact h19 | exact h20 | (rw [hbXL]; exact h21) | (rw [hbYL]; exact h22)
@@ -422,38 +422,38 @@ public lemma lcCropTabs_fits_of_addrLt {w : ℕ} {idx : Lemma107Idx} {pt : LcRun
   have hDL : (lcRunCropDesc idx pt).length = 46 := rfl
   have hpD : pt.pDesc + 46 < 2 ^ w := by
     have hmem : pt.pDesc + 45 ∈ Set.Ico pt.pDesc (pt.pDesc + (lcRunCropDesc idx pt).length) := by
-      simp only [Set.mem_Ico, hDL]; omega
-    have := hA0 (pt.pDesc + 45) (owns_list _ _ h0 c0 hh0 _ hmem); omega
-  have hs : ∀ i (hi : i < 46), (lcRunCropDesc idx pt)[i]'(by omega) < 2 ^ w := fun i hi =>
-    list_elem_lt_single hh0 hin0 hwo (by omega)
+      simp only [Set.mem_Ico, hDL]; wr_omega
+    have := hA0 (pt.pDesc + 45) (owns_list _ _ h0 c0 hh0 _ hmem); wr_omega
+  have hs : ∀ i (hi : i < 46), (lcRunCropDesc idx pt)[i]'(by wr_omega) < 2 ^ w := fun i hi =>
+    list_elem_lt_single hh0 hin0 hwo (by wr_omega)
   dsimp only [LcRunCropPtrs.Fits]
   refine ⟨hpD,
-    list_end_lt_single hh1 hA1 (hs 0 (by omega)),
-    by rw [← hvL]; exact list_end_lt_single hh2 hA2 (hs 1 (by omega)),
-    by rw [← heL]; exact list_end_lt_single hh3 hA3 (hs 2 (by omega)),
-    by rw [← mapT0Table_length]; exact list_end_lt_single hh4 hA4 (hs 3 (by omega)),
-    by rw [← mapT1Table_length]; exact list_end_lt_single hh5 hA5 (hs 4 (by omega)),
-    by rw [← mapT2Table_length]; exact list_end_lt_single hh6 hA6 (hs 5 (by omega)),
-    by rw [← nodeMapLabEnc_length]; exact list_end_lt_single hh7 hA7 (hs 6 (by omega)),
-    by simpa using list_end_lt_single hh8 hA8 (hs 7 (by omega)),
-    by simpa using list_end_lt_single hh9 hA9 (hs 8 (by omega)),
-    list_end_lt_single hh10 hA10 (hs 9 (by omega)),
-    by have := list_end_lt_single hh11 hA11 (hs 10 (by omega)); simp [csrListOffs] at this; omega,
-    list_end_lt_single hh12 hA12 (hs 11 (by omega)),
-    by have := list_end_lt_single hh13 hA13 (hs 12 (by omega)); simp [csrListOffs] at this; omega,
-    list_end_lt_single hh14 hA14 (hs 13 (by omega)),
-    by have := list_end_lt_single hh15 hA15 (hs 14 (by omega)); simp [csrListOffs] at this; omega,
-    list_end_lt_single hh16 hA16 (hs 15 (by omega)),
-    list_end_lt_single hh17 hA17 (hs 16 (by omega)),
-    by have := list_end_lt_single hh18 hA18 (hs 17 (by omega)); simp only [List.length_map] at this; split_ifs at this ⊢ <;> simpa using this,
-    list_end_lt_single hh19 hA19 (hs 18 (by omega)),
-    list_end_lt_single hh20 hA20 (hs 19 (by omega)),
-    by rw [← hbXL]; exact list_end_lt_single hh21 hA21 (hs 20 (by omega)),
-    by rw [← hbYL]; exact list_end_lt_single hh22 hA22 (hs 21 (by omega)),
-    list_end_lt_single hh23 hA23 (hs 22 (by omega)),
-    list_end_lt_single hh24 hA24 (hs 23 (by omega)),
-    list_end_lt_single hh25 hA25 (hs 24 (by omega)),
-    list_end_lt_single hh26 hA26 (hs 25 (by omega))⟩
+    list_end_lt_single hh1 hA1 (hs 0 (by wr_omega)),
+    by rw [← hvL]; exact list_end_lt_single hh2 hA2 (hs 1 (by wr_omega)),
+    by rw [← heL]; exact list_end_lt_single hh3 hA3 (hs 2 (by wr_omega)),
+    by rw [← mapT0Table_length]; exact list_end_lt_single hh4 hA4 (hs 3 (by wr_omega)),
+    by rw [← mapT1Table_length]; exact list_end_lt_single hh5 hA5 (hs 4 (by wr_omega)),
+    by rw [← mapT2Table_length]; exact list_end_lt_single hh6 hA6 (hs 5 (by wr_omega)),
+    by rw [← nodeMapLabEnc_length]; exact list_end_lt_single hh7 hA7 (hs 6 (by wr_omega)),
+    by simpa using list_end_lt_single hh8 hA8 (hs 7 (by wr_omega)),
+    by simpa using list_end_lt_single hh9 hA9 (hs 8 (by wr_omega)),
+    list_end_lt_single hh10 hA10 (hs 9 (by wr_omega)),
+    by have := list_end_lt_single hh11 hA11 (hs 10 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    list_end_lt_single hh12 hA12 (hs 11 (by wr_omega)),
+    by have := list_end_lt_single hh13 hA13 (hs 12 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    list_end_lt_single hh14 hA14 (hs 13 (by wr_omega)),
+    by have := list_end_lt_single hh15 hA15 (hs 14 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    list_end_lt_single hh16 hA16 (hs 15 (by wr_omega)),
+    list_end_lt_single hh17 hA17 (hs 16 (by wr_omega)),
+    by have := list_end_lt_single hh18 hA18 (hs 17 (by wr_omega)); simp only [List.length_map] at this; split_ifs at this ⊢ <;> simpa using this,
+    list_end_lt_single hh19 hA19 (hs 18 (by wr_omega)),
+    list_end_lt_single hh20 hA20 (hs 19 (by wr_omega)),
+    by rw [← hbXL]; exact list_end_lt_single hh21 hA21 (hs 20 (by wr_omega)),
+    by rw [← hbYL]; exact list_end_lt_single hh22 hA22 (hs 21 (by wr_omega)),
+    list_end_lt_single hh23 hA23 (hs 22 (by wr_omega)),
+    list_end_lt_single hh24 hA24 (hs 23 (by wr_omega)),
+    list_end_lt_single hh25 hA25 (hs 24 (by wr_omega)),
+    list_end_lt_single hh26 hA26 (hs 25 (by wr_omega))⟩
 
 public lemma lcAddrLt_rectTabs {w : ℕ} {idx : Lemma107Idx} {st : LetterCrossStripOut}
     {pt : LcRunRectPtrs}
@@ -472,7 +472,7 @@ public lemma lcAddrLt_rectTabs {w : ℕ} {idx : Lemma107Idx} {st : LetterCrossSt
         | (rw [mapT0Table_length]; exact h5) | (rw [mapT1Table_length]; exact h6)
         | (rw [mapT2Table_length]; exact h7) | (rw [nodeMapLabEnc_length]; exact h8)
         | (rw [List.length_map]; exact h9) | (rw [List.length_map]; exact h10)
-        | exact h11 | (simp only [csrListOffs, List.length_ofFn, List.length_map]; omega)
+        | exact h11 | (simp only [csrListOffs, List.length_ofFn, List.length_map]; wr_omega)
         | exact h13 | exact h15
         | (rw [hrm.1]; exact h17) | (rw [hrm.2]; exact h18)
         | exact h19 | exact h20 | exact h21 | exact h22)
@@ -512,34 +512,34 @@ public lemma lcRectTabs_fits_of_addrLt {w : ℕ} {idx : Lemma107Idx} {st : Lette
   have hDL : (lcRunRectDesc idx st pt).length = 38 := rfl
   have hpD : pt.pDesc + 38 < 2 ^ w := by
     have hmem : pt.pDesc + 37 ∈ Set.Ico pt.pDesc (pt.pDesc + (lcRunRectDesc idx st pt).length) := by
-      simp only [Set.mem_Ico, hDL]; omega
-    have := hA0 (pt.pDesc + 37) (owns_list _ _ h0 c0 hh0 _ hmem); omega
-  have hs : ∀ i (hi : i < 38), (lcRunRectDesc idx st pt)[i]'(by omega) < 2 ^ w := fun i hi =>
-    list_elem_lt_single hh0 hin0 hwo (by omega)
+      simp only [Set.mem_Ico, hDL]; wr_omega
+    have := hA0 (pt.pDesc + 37) (owns_list _ _ h0 c0 hh0 _ hmem); wr_omega
+  have hs : ∀ i (hi : i < 38), (lcRunRectDesc idx st pt)[i]'(by wr_omega) < 2 ^ w := fun i hi =>
+    list_elem_lt_single hh0 hin0 hwo (by wr_omega)
   dsimp only [LcRunRectPtrs.Fits]
   refine ⟨hpD,
-    list_end_lt_single hh1 hA1 (hs 0 (by omega)),
-    by rw [← markListMask_length idx.S.graph.n]; exact list_end_lt_single hh2 hA2 (hs 1 (by omega)),
-    list_end_lt_single hh3 hA3 (hs 2 (by omega)),
-    list_end_lt_single hh4 hA4 (hs 3 (by omega)),
-    by rw [← mapT0Table_length]; exact list_end_lt_single hh5 hA5 (hs 4 (by omega)),
-    by rw [← mapT1Table_length]; exact list_end_lt_single hh6 hA6 (hs 5 (by omega)),
-    by rw [← mapT2Table_length]; exact list_end_lt_single hh7 hA7 (hs 6 (by omega)),
-    by rw [← nodeMapLabEnc_length]; exact list_end_lt_single hh8 hA8 (hs 7 (by omega)),
-    by simpa using list_end_lt_single hh9 hA9 (hs 8 (by omega)),
-    by simpa using list_end_lt_single hh10 hA10 (hs 9 (by omega)),
-    list_end_lt_single hh11 hA11 (hs 10 (by omega)),
-    by have := list_end_lt_single hh12 hA12 (hs 11 (by omega)); simp [csrListOffs] at this; omega,
-    list_end_lt_single hh13 hA13 (hs 12 (by omega)),
-    by have := list_end_lt_single hh14 hA14 (hs 13 (by omega)); simp [csrListOffs] at this; omega,
-    list_end_lt_single hh15 hA15 (hs 14 (by omega)),
-    by have := list_end_lt_single hh16 hA16 (hs 15 (by omega)); simp [csrListOffs] at this; omega,
-    by rw [← hrm.1]; exact list_end_lt_single hh17 hA17 (hs 16 (by omega)),
-    by rw [← hrm.2]; exact list_end_lt_single hh18 hA18 (hs 17 (by omega)),
-    list_end_lt_single hh19 hA19 (hs 18 (by omega)),
-    list_end_lt_single hh20 hA20 (hs 19 (by omega)),
-    list_end_lt_single hh21 hA21 (hs 20 (by omega)),
-    list_end_lt_single hh22 hA22 (hs 21 (by omega))⟩
+    list_end_lt_single hh1 hA1 (hs 0 (by wr_omega)),
+    by rw [← markListMask_length idx.S.graph.n]; exact list_end_lt_single hh2 hA2 (hs 1 (by wr_omega)),
+    list_end_lt_single hh3 hA3 (hs 2 (by wr_omega)),
+    list_end_lt_single hh4 hA4 (hs 3 (by wr_omega)),
+    by rw [← mapT0Table_length]; exact list_end_lt_single hh5 hA5 (hs 4 (by wr_omega)),
+    by rw [← mapT1Table_length]; exact list_end_lt_single hh6 hA6 (hs 5 (by wr_omega)),
+    by rw [← mapT2Table_length]; exact list_end_lt_single hh7 hA7 (hs 6 (by wr_omega)),
+    by rw [← nodeMapLabEnc_length]; exact list_end_lt_single hh8 hA8 (hs 7 (by wr_omega)),
+    by simpa using list_end_lt_single hh9 hA9 (hs 8 (by wr_omega)),
+    by simpa using list_end_lt_single hh10 hA10 (hs 9 (by wr_omega)),
+    list_end_lt_single hh11 hA11 (hs 10 (by wr_omega)),
+    by have := list_end_lt_single hh12 hA12 (hs 11 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    list_end_lt_single hh13 hA13 (hs 12 (by wr_omega)),
+    by have := list_end_lt_single hh14 hA14 (hs 13 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    list_end_lt_single hh15 hA15 (hs 14 (by wr_omega)),
+    by have := list_end_lt_single hh16 hA16 (hs 15 (by wr_omega)); simp [csrListOffs] at this; wr_omega,
+    by rw [← hrm.1]; exact list_end_lt_single hh17 hA17 (hs 16 (by wr_omega)),
+    by rw [← hrm.2]; exact list_end_lt_single hh18 hA18 (hs 17 (by wr_omega)),
+    list_end_lt_single hh19 hA19 (hs 18 (by wr_omega)),
+    list_end_lt_single hh20 hA20 (hs 19 (by wr_omega)),
+    list_end_lt_single hh21 hA21 (hs 20 (by wr_omega)),
+    list_end_lt_single hh22 hA22 (hs 21 (by wr_omega))⟩
 
 public lemma lcHeapCard_cropTabs (idx : Lemma107Idx) (pt : LcRunCropPtrs) :
     LcHeapCard (lcCropTabsCard idx) (lcRunCropTabs idx pt) := by

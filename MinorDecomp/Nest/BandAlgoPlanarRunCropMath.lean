@@ -57,7 +57,7 @@ private lemma lcNodeMaskDet_len_bits (M : NodeMap) (n : ℕ) :
         · rw [ite_eq_left hlt, List.getD_eq_getElem _ _ (by simp [hlen, hv]), List.getElem_set]
           by_cases heq : M.labN z - 1 = v
           · rw [ite_eq_left heq]; exact Or.inr rfl
-          · rw [ite_eq_right heq, ← List.getD_eq_getElem acc 0 (by omega)]; exact hbits v hv
+          · rw [ite_eq_right heq, ← List.getD_eq_getElem acc 0 (by wr_omega)]; exact hbits v hv
         · rw [ite_eq_right hlt]; exact hbits v hv
 
 private lemma lcEdgeCellTabDet_len (cells : List Cell) (m : ℕ) :
@@ -98,12 +98,12 @@ private lemma oldToNewTable_congr {M : Map} {s₁ s₂ : List ℕ}
   induction k with
   | zero => rfl
   | succ k ih =>
-    have hlt : k < M.F := by omega
-    simp only [oldToNewPrefix, ih (by omega), hlt, ↓reduceDIte]
+    have hlt : k < M.F := by wr_omega
+    simp only [oldToNewPrefix, ih (by wr_omega), hlt, ↓reduceDIte]
     have hk_eq : ((s₁.getD k 0 == 1) || (s₁.getD (M.t2 ⟨k, hlt⟩).1 0 == 1)) =
         ((s₂.getD k 0 == 1) || (s₂.getD (M.t2 ⟨k, hlt⟩).1 0 == 1)) := by
       rw [Bool.eq_iff_iff]; simp only [Bool.or_eq_true, beq_iff_eq, h ⟨k, hlt⟩, h (M.t2 ⟨k, hlt⟩)]
-    rw [hk_eq, hkept_pref k (by omega)]
+    rw [hk_eq, hkept_pref k (by wr_omega)]
 
 /-! ## 2. Cycle Trace Alignment for `layerTraceCycle` -/
 
@@ -150,7 +150,7 @@ theorem lpCropTrace_ring_eq (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plan
     have hec : edgeCellTab.getD (I.C i).edges[j] 0 = (Rendition.cellOfEdge I.hR he_m).1 := by
       simpa [lcEdgeCellFn_eq_tabDet, edgeCellTab] using lcEdgeCellFn_rendition I.hR he_m
     rw [hElen, hClen, hec]
-    exact ⟨he_m, by have := (Rendition.cellOfEdge I.hR he_m).2; omega⟩
+    exact ⟨he_m, by have := (Rendition.cellOfEdge I.hR he_m).2; wr_omega⟩
   have hisNode_eq : (fun v => decide (isNodeTab.getD v 0 ≠ 0)) = lcIsNodeFn I.T.map I.S.graph.n := by
     funext v
     rw [lcIsNodeFn_eq_maskDet]
@@ -159,7 +159,7 @@ theorem lpCropTrace_ring_eq (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plan
     · rcases hNbits v hv with h0 | h1
       · rw [show isNodeTab.getD v 0 = 0 from h0]; rfl
       · rw [show isNodeTab.getD v 0 = 1 from h1]; rfl
-    · have h0 : isNodeTab.getD v 0 = 0 := List.getD_eq_default _ _ (by dsimp [isNodeTab]; omega)
+    · have h0 : isNodeTab.getD v 0 = 0 := List.getD_eq_default _ _ (by dsimp [isNodeTab]; wr_omega)
       rw [h0]; simp
   have hps : ((List.range (I.C i).verts.length).filter fun idx =>
       lcIsNodeFn I.T.map I.S.graph.n ((I.C i).verts.getD idx 0)) =
@@ -185,7 +185,7 @@ theorem lpCropTrace_ring_eq (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plan
     intro ch hch
     unfold traceCycleDet traceCycleNodeIdxs TracedMap.fullTrace
     rw [hps]
-    set ps := nodePositions I.R (I.C i)
+    wr_set ps := nodePositions I.R (I.C i)
     apply List.ext_getElem (by simp)
     intro j h1 h2
     have hj : j < ps.length := by simpa using h1
@@ -486,7 +486,7 @@ theorem lpCropCycleAndSide_facts (I : Lemma107PlanarInput)
       have hsf_lt : shrunk.getD k 0 < I.T.map.F := by
         by_cases hk : k < I.R.cells.length
         · rw [List.getD_eq_getElem _ _ (by simp [shrunk, hk])]; simp [shrunk]
-        · rw [List.getD_eq_default _ _ (by simp [shrunk]; omega)]
+        · rw [List.getD_eq_default _ _ (by simp [shrunk]; wr_omega)]
           exact Nat.lt_of_le_of_lt (Nat.zero_le _) I.T.outerFlag.2
       have hb : (side.getD (shrunk.getD k 0) 0 == 1) = (cr.sideOut_g.getD (shrunk.getD k 0) 0 == 1) := by
         rw [Bool.eq_iff_iff]; simp only [beq_iff_eq]; exact hiff ⟨shrunk.getD k 0, hsf_lt⟩
@@ -511,7 +511,7 @@ theorem lpCropCycleAndSide_facts (I : Lemma107PlanarInput)
       let f0 := (alignCycleBySide I.T.map.toMap Γf cr.sideOut_g).getD 0 I.T.outerFlag
       have hf0_in : cr.sideOut_g.getD f0.1 0 = 1 := by
         by_cases hne : (alignCycleBySide I.T.map.toMap Γf cr.sideOut_g).length = 0
-        · have h0 : f0 = I.T.outerFlag := List.getD_eq_default _ _ (by omega)
+        · have h0 : f0 = I.T.outerFlag := List.getD_eq_default _ _ (by wr_omega)
           rw [h0]; exact (hsideOut_iff I.T.outerFlag).mpr (Relation.EqvGen.refl _)
         · have hpos : 0 < (alignCycleBySide I.T.map.toMap Γf cr.sideOut_g).length := Nat.pos_of_ne_zero hne
           have hmem : f0 ∈ alignCycleBySide I.T.map.toMap Γf cr.sideOut_g := by

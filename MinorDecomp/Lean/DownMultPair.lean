@@ -145,10 +145,10 @@ private lemma pair_room {w M U K sumC : ℕ} {L : SBDLayout} {S0 S : SBDState} {
   have e5 := hR.capI
   have hnN := hV.nodeNext_le; have htN := hV.teNext_le; have haN := hV.adhNext_le
   have hvN := hV.vNext_le
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, fun lv hlv => ?_, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, fun lv hlv => ?_, by wr_omega, by wr_omega⟩
   have := vDeg_le_capI' hV.hg_valid hlv
-  omega
+  wr_omega
 
 /-- The room used by a pair split. -/
 lemma DwRes.pair {L : SBDLayout} {w U K : ℕ} {S0 S S' : SBDState} {G : HGraph ℕ ℕ} {t g e : ℕ}
@@ -171,10 +171,10 @@ lemma DwRes.pair {L : SBDLayout} {w U K : ℕ} {S0 S S' : SBDState} {G : HGraph 
   have p1 := hSp.nodeNext_eq; have p2 := hSp.teNext_eq
   simp only [List.length_cons, List.length_nil] at h16
   exact ⟨hA, hSp.capTE_eq.trans hR.capTE, hSp.capA_eq.trans hR.capA, h9.trans hR.capV,
-    h10.trans hR.capE, h11.trans hR.capI, by have := hR.nodeNext; omega,
-    by have := hR.teNext; omega, by have := hR.adhNext; omega, by have := hR.vNext; omega,
-    by have := hR.edgeNext; omega, by have := hR.incNext; omega,
-    by have := hR.numEdges; omega, by have := hR.totalInc; omega, hSp.capN_eq.trans hR.capN⟩
+    h10.trans hR.capE, h11.trans hR.capI, by have := hR.nodeNext; wr_omega,
+    by have := hR.teNext; wr_omega, by have := hR.adhNext; wr_omega, by have := hR.vNext; wr_omega,
+    by have := hR.edgeNext; wr_omega, by have := hR.incNext; wr_omega,
+    by have := hR.numEdges; wr_omega, by have := hR.totalInc; wr_omega, hSp.capN_eq.trans hR.capN⟩
 
 set_option maxHeartbeats 1600000 in
 theorem muPair_meets {w : ℕ} {p : Program} {f splitP : ℕ}
@@ -187,14 +187,14 @@ theorem muPair_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   obtain ⟨hcPw, hvOw, hbdw, hgbdw, htcw, hmow, hohw, ho2w, hom2w⟩ := hsc
   have hV := hVA.1
   have hAd := hR.addrs
-  set sumC := ([g, e].map fun x => (S.hg.toHGraph.inc x).card).sum with hsumC
+  wr_set sumC := ([g, e].map fun x => (S.hg.toHGraph.inc x).card).sum with hsumC
   have hsumC' : sumC = (S.hg.toHGraph.inc g).card + (S.hg.toHGraph.inc e).card := by
     simp [hsumC]
-  have hsK : sumC ≤ sc.K := by omega
+  have hsK : sumC ≤ sc.K := by wr_omega
   obtain ⟨q1, q2, q3, q4, q5, q6, q7, q8, q9, q10, q11, q12, q13, q14, q15, q16⟩ :=
     pair_room (t := t) hV hcap hR hcN hU hsK hsz
   have hwork : edgeSetWork S.hg.toHGraph [g, e] ≤ sc.K + 3 := by
-    unfold edgeSetWork; simp; omega
+    unfold edgeSetWork; simp; wr_omega
   have hD := hAd.descP; have hH := hAd.hdrP; have hTE := hAd.hTorsoEP
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
@@ -233,7 +233,7 @@ theorem muPair_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   have hcN' : S'.capN = S0.capN := hSp.capN_eq.trans hcN
   have hlT : S'.hTorsoE.length = 2 * S'.capTE := hVA'.1.len_hTorsoE
   have hcTE : S'.capTE = S.capTE := hSp.capTE_eq
-  have hi : 2 * S.teNext < S'.hTorsoE.length := by omega
+  have hi : 2 * S.teNext < S'.hTorsoE.length := by wr_omega
   have hTE' : L.hTorsoEP + S'.hTorsoE.length < 2 ^ w := by
     rw [hlT, hcTE]; exact hTE
   have hget : S'.hTorsoE[2 * S.teNext]'hi = S'.hTorsoE.getD (2 * S.teNext) 0 :=
@@ -245,11 +245,11 @@ theorem muPair_meets {w : ℕ} {p : Program} {f splitP : ℕ}
   sep_apply (sbdEdgeAssn_unfold L S').symm
   sep_apply (sbdAssn_unfold L S').symm
   sep_apply (Assn.list_le_block (a := sc.cP) (l := [g, e]) (n := 2) rfl)
-  sep_apply (Assn.list_le_block (a := sc.vOutP) (l := vOut') (n := sc.K) (by omega))
-  sep_apply (Assn.list_le_block (a := sc.bdOutP) (l := bdOut') (n := sc.K) (by omega))
-  sep_apply (Assn.list_le_block (a := sc.gBdOutP) (l := gBdOut') (n := sc.K) (by omega))
-  sep_apply (Assn.list_le_block (a := sc.tcP) (l := touched') (n := 2 * sc.K) (by omega))
-  sep_apply (Assn.list_le_block (a := sc.moP) (l := mapOut') (n := 2) (by omega))
+  sep_apply (Assn.list_le_block (a := sc.vOutP) (l := vOut') (n := sc.K) (by wr_omega))
+  sep_apply (Assn.list_le_block (a := sc.bdOutP) (l := bdOut') (n := sc.K) (by wr_omega))
+  sep_apply (Assn.list_le_block (a := sc.gBdOutP) (l := gBdOut') (n := sc.K) (by wr_omega))
+  sep_apply (Assn.list_le_block (a := sc.tcP) (l := touched') (n := 2 * sc.K) (by wr_omega))
+  sep_apply (Assn.list_le_block (a := sc.moP) (l := mapOut') (n := 2) (by wr_omega))
   sep_apply (cells_le_block_two sc.ohP a0' a1')
   sep_apply (cells_le_block_two sc.o2P b0' b1')
   sep_apply (cells_le_block_two sc.om2P c0' c1')

@@ -150,8 +150,8 @@ end
 private lemma lcRunCropWriteDesc_work_getElems (idx : Lemma107Idx) (wp : LcRunCropWorkPtrs)
     {D : List ℕ} (hD : lcRunCropWorkDesc idx wp = D) :
     ∃ hL : D.length = 30,
-    D[22]'(by omega) = idx.R.cells.length ∧ D[25]'(by omega) = idx.T.map.F ∧
-    D[28]'(by omega) = idx.R.encode.length := by
+    D[22]'(by wr_omega) = idx.R.cells.length ∧ D[25]'(by wr_omega) = idx.T.map.F ∧
+    D[28]'(by wr_omega) = idx.R.encode.length := by
   subst hD; exact ⟨rfl, rfl, rfl, rfl⟩
 
 section WriteDescProof
@@ -162,21 +162,21 @@ attribute [local irreducible] letterCrossCropDet cylParts encParts Lemma107Idx.c
 private lemma lcRunCropWriteDesc_trace_getElems (idx : Lemma107Idx) (tp : LcRunCropTracePtrs)
     {TD : List ℕ} (hTD : lcRunCropTraceDesc idx tp = TD) :
     ∃ hL : TD.length = 10,
-    TD[1]'(by omega) = tp.pOmG ∧ TD[2]'(by omega) = (letterCrossCropDet idx).Ω_g.length ∧
-    TD[3]'(by omega) = tp.pVMask ∧ TD[4]'(by omega) = tp.pEMask ∧
-    TD[5]'(by omega) = tp.pBX0 ∧ TD[6]'(by omega) = tp.pBY0 ∧
-    TD[7]'(by omega) = tp.pExt := by
+    TD[1]'(by wr_omega) = tp.pOmG ∧ TD[2]'(by wr_omega) = (letterCrossCropDet idx).Ω_g.length ∧
+    TD[3]'(by wr_omega) = tp.pVMask ∧ TD[4]'(by wr_omega) = tp.pEMask ∧
+    TD[5]'(by wr_omega) = tp.pBX0 ∧ TD[6]'(by wr_omega) = tp.pBY0 ∧
+    TD[7]'(by wr_omega) = tp.pExt := by
   subst hTD; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private lemma lcRun_desc_tail6 (A : List ℕ) (hA : A.length = 40) (a b c d e f : ℕ) :
     (((((((A ++ List.replicate 6 0).set 40 a).set 41 b).set 42 c).set 43 d).set 44 e).set 45 f) =
       A ++ [a, b, c, d, e, f] := by
-  rw [glue_set_after A a (by omega) hA.symm]
-  rw [glue_set_after (A ++ [a]) b (by omega) (by simp [hA])]
-  rw [glue_set_after (A ++ [a] ++ [b]) c (by omega) (by simp [hA])]
-  rw [glue_set_after (A ++ [a] ++ [b] ++ [c]) d (by omega) (by simp [hA])]
-  rw [glue_set_after (A ++ [a] ++ [b] ++ [c] ++ [d]) e (by omega) (by simp [hA])]
-  rw [glue_set_after (A ++ [a] ++ [b] ++ [c] ++ [d] ++ [e]) f (by omega) (by simp [hA])]
+  rw [glue_set_after A a (by wr_omega) hA.symm]
+  rw [glue_set_after (A ++ [a]) b (by wr_omega) (by simp [hA])]
+  rw [glue_set_after (A ++ [a] ++ [b]) c (by wr_omega) (by simp [hA])]
+  rw [glue_set_after (A ++ [a] ++ [b] ++ [c]) d (by wr_omega) (by simp [hA])]
+  rw [glue_set_after (A ++ [a] ++ [b] ++ [c] ++ [d]) e (by wr_omega) (by simp [hA])]
+  rw [glue_set_after (A ++ [a] ++ [b] ++ [c] ++ [d] ++ [e]) f (by wr_omega) (by simp [hA])]
   simp [List.append_assoc]
 
 set_option maxHeartbeats 800000 in
@@ -272,12 +272,12 @@ public theorem lcRunCropWriteDesc_meets {w : ℕ} {p : Program} {fn write10 : �
     rw [← hLinks.2.2]; rfl
   rw [hdesc_eq]
   dsimp only [lcWrite10Cost, lcRunCropWriteDescCost] at *
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, lcRunCropWriteDescSpec]
   rw [hLinks.1, hLinks.2.1, hLinks.2.2]
   sep_exists pMeta, pPostMeta, pOutMap, pOutCells, pSgG, pSgSites, pR0Verts,
     pKeptV, pKeptE, pXsub, pYsub, pPcrop, pMCI0, pDesc
-  simp only [Expr.size]; omega
+  simp only [Expr.size]; wr_omega
 
 end WriteDescProof
 

@@ -150,8 +150,8 @@ lemma lhRunOut_list_split3 (p : ℕ) (xs : List ℕ) {off len : ℕ} (h : off + 
       Assn.list (p + off + len) (xs.drop (off + len)) := by
   have hxs : xs = xs.take off ++ (xs.drop off).take len ++ xs.drop (off + len) := by
     rw [List.append_assoc, ← List.drop_drop, List.take_append_drop, List.take_append_drop]
-  have h1 : (xs.take off).length = off := by simp; omega
-  have h2 : ((xs.drop off).take len).length = len := by simp; omega
+  have h1 : (xs.take off).length = off := by simp; wr_omega
+  have h2 : ((xs.drop off).take len).length = len := by simp; wr_omega
   conv_lhs => rw [hxs]
   rw [Assn.list_append, Assn.list_append, List.length_append, h1, h2, Nat.add_assoc]
 
@@ -226,16 +226,16 @@ lemma lhRunOut_auxTabs_le_block (idx : Lemma107Idx) (st : LetterHandleStripOut)
               Assn.block (pDesc + (7 + n + m + idx.n + idx.n + idx.n)) (lhOutD idx st).opening.length ≤
               Assn.block pDesc (7 + n + m + idx.n + idx.n + idx.n + (lhOutD idx st).opening.length) :=
             lhRunOut_block_add pDesc _ _
-          have ha1 : pEout = pDesc + (7 + n) := by dsimp only [pEout, pVout]; omega
-          have ha2 : pCut = pDesc + (7 + n + m) := by dsimp only [pCut, pEout, pVout]; omega
+          have ha1 : pEout = pDesc + (7 + n) := by dsimp only [pEout, pVout]; wr_omega
+          have ha2 : pCut = pDesc + (7 + n + m) := by dsimp only [pCut, pEout, pVout]; wr_omega
           have ha3 : pJoin = pDesc + (7 + n + m + idx.n) := by
-            dsimp only [pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pJoin, pCut, pEout, pVout]; wr_omega
           have ha4 : pSel = pDesc + (7 + n + m + idx.n + idx.n) := by
-            dsimp only [pSel, pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pSel, pJoin, pCut, pEout, pVout]; wr_omega
           have ha5 : pOpen = pDesc + (7 + n + m + idx.n + idx.n + idx.n) := by
-            dsimp only [pOpen, pSel, pJoin, pCut, pEout, pVout]; omega
+            dsimp only [pOpen, pSel, pJoin, pCut, pEout, pVout]; wr_omega
           have ha6 : 7 + n + m + idx.n + idx.n + idx.n + (lhOutD idx st).opening.length =
-              7 + n + m + 3 * idx.n + (lhOutD idx st).opening.length := by omega
+              7 + n + m + 3 * idx.n + (lhOutD idx st).opening.length := by wr_omega
           rw [show pVout = pDesc + 7 from rfl, ha1, ha2, ha3, ha4, ha5]
           calc _ ≤ Assn.block pDesc (7 + n) * Assn.block (pDesc + (7 + n)) m *
                     Assn.block (pDesc + (7 + n + m)) idx.n *

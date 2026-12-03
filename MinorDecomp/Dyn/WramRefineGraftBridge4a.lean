@@ -57,23 +57,23 @@ public lemma installNodesModel_getD {cap B m : ℕ}
         flatRow g'.edgesFlat (B * B) s = flatRow g.edgesFlat (B * B) s) := by
   have hnod_inj : ∀ i1 < m, ∀ i2 < m, nodes.getD i1 0 = nodes.getD i2 0 → i1 = i2 := by
     intro i1 h1 i2 h2 heq
-    have hg1 : (nodes.take m)[i1]'(by rw [List.length_take]; omega) = nodes.getD i1 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-    have hg2 : (nodes.take m)[i2]'(by rw [List.length_take]; omega) = nodes.getD i2 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+    have hg1 : (nodes.take m)[i1]'(by rw [List.length_take]; wr_omega) = nodes.getD i1 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hg2 : (nodes.take m)[i2]'(by rw [List.length_take]; wr_omega) = nodes.getD i2 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
     exact (List.Nodup.getElem_inj_iff hnd).mp (hg1.trans (heq.trans hg2.symm))
   intro k; induction k with
-  | zero => intro _; exact ⟨fun _ h => by omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
+  | zero => intro _; exact ⟨fun _ h => by wr_omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hprev_in, hprev_out⟩ := ih (by omega)
+    obtain ⟨hprev_in, hprev_out⟩ := ih (by wr_omega)
     obtain ⟨hpL, hlL, hrL, hblL, hbfL, hefL⟩ :=
-      installNodesModel_lengths hpar hl hr hbl hbag hedg hnBag hnEdg hx_lt (k := k) (by omega)
-    set gK := installNodesModel B nodes nPar nLeft nRight nBL nBag nEdges g k
-    set xk := nodes.getD k 0
-    have hxk : xk < cap := hx_lt k (by omega)
-    have hbag_row_len : (flatRow nBag B k).length = B := flatRow_length hnBag (by omega)
-    have hedg_row_len : (flatRow nEdges (B * B) k).length = B * B := flatRow_length hnEdg (by omega)
+      installNodesModel_lengths hpar hl hr hbl hbag hedg hnBag hnEdg hx_lt (k := k) (by wr_omega)
+    wr_set gK := installNodesModel B nodes nPar nLeft nRight nBL nBag nEdges g k
+    wr_set xk := nodes.getD k 0
+    have hxk : xk < cap := hx_lt k (by wr_omega)
+    have hbag_row_len : (flatRow nBag B k).length = B := flatRow_length hnBag (by wr_omega)
+    have hedg_row_len : (flatRow nEdges (B * B) k).length = B * B := flatRow_length hnEdg (by wr_omega)
     have hset_get : ∀ (L : List ℕ) (dflt x v s : ℕ), L.length = cap → x < cap → s < cap →
         (L.set x v).getD s dflt = if s = x then v else L.getD s dflt := fun L dflt x v s hL hx hs => by
       by_cases hsx : s = x
@@ -85,7 +85,7 @@ public lemma installNodesModel_getD {cap B m : ℕ}
     dsimp only [installNodesModel, installOneNode]
     constructor
     · intro i hi
-      have hsi : nodes.getD i 0 < cap := hx_lt i (by omega)
+      have hsi : nodes.getD i 0 < cap := hx_lt i (by wr_omega)
       by_cases hik : i = k
       · subst hik
         have hself : nodes.getD i 0 = xk := rfl
@@ -95,8 +95,8 @@ public lemma installNodesModel_getD {cap B m : ℕ}
           by rw [hset_get _ _ _ _ _ hblL hxk hsi]; simp only [hself, ↓reduceIte],
           flatRow_flatSetRow_self hbfL hbag_row_len hxk,
           flatRow_flatSetRow_self hefL hedg_row_len hxk⟩
-      · have hne : nodes.getD i 0 ≠ xk := fun he => hik (hnod_inj i (by omega) k (by omega) he)
-        have hp := hprev_in i (by omega)
+      · have hne : nodes.getD i 0 ≠ xk := fun he => hik (hnod_inj i (by wr_omega) k (by wr_omega) he)
+        have hp := hprev_in i (by wr_omega)
         refine ⟨by rw [hset_get _ _ _ _ _ hpL hxk hsi]; simp only [hne, ↓reduceIte]; exact hp.1,
           by rw [hset_get _ _ _ _ _ hlL hxk hsi]; simp only [hne, ↓reduceIte]; exact hp.2.1,
           by rw [hset_get _ _ _ _ _ hrL hxk hsi]; simp only [hne, ↓reduceIte]; exact hp.2.2.1,
@@ -123,29 +123,29 @@ public lemma reattachAppsModel_getD {cap m : ℕ} {appNodes appNewPar parList : 
       (∀ s < cap, (∀ i < k, appNodes.getD i 0 ≠ s) → p'.getD s cap = parList.getD s cap) := by
   have hnod_inj : ∀ i1 < m, ∀ i2 < m, appNodes.getD i1 0 = appNodes.getD i2 0 → i1 = i2 := by
     intro i1 h1 i2 h2 heq
-    have hg1 : (appNodes.take m)[i1]'(by rw [List.length_take]; omega) = appNodes.getD i1 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-    have hg2 : (appNodes.take m)[i2]'(by rw [List.length_take]; omega) = appNodes.getD i2 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+    have hg1 : (appNodes.take m)[i1]'(by rw [List.length_take]; wr_omega) = appNodes.getD i1 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hg2 : (appNodes.take m)[i2]'(by rw [List.length_take]; wr_omega) = appNodes.getD i2 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
     exact (List.Nodup.getElem_inj_iff hnd).mp (hg1.trans (heq.trans hg2.symm))
   intro k; induction k with
-  | zero => intro _; exact ⟨fun _ h => by omega, fun _ _ _ => rfl⟩
+  | zero => intro _; exact ⟨fun _ h => by wr_omega, fun _ _ _ => rfl⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hin, hout⟩ := ih (by omega)
+    obtain ⟨hin, hout⟩ := ih (by wr_omega)
     have hpL : (reattachAppsModel appNodes appNewPar parList k).length = cap := by
       rw [reattachAppsModel_length, hpar]
     dsimp only [reattachAppsModel]
     constructor
     · intro i hi
-      have hsi : appNodes.getD i 0 < cap := hlt i (by omega)
+      have hsi : appNodes.getD i 0 < cap := hlt i (by wr_omega)
       by_cases hik : i = k
       · subst hik
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hsi), List.getElem_set_self]
-      · have hne : appNodes.getD i 0 ≠ appNodes.getD k 0 := fun he => hik (hnod_inj i (by omega) k (by omega) he)
+      · have hne : appNodes.getD i 0 ≠ appNodes.getD k 0 := fun he => hik (hnod_inj i (by wr_omega) k (by wr_omega) he)
         rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hsi),
           List.getElem_set_ne (Ne.symm hne), ← List.getD_eq_getElem _ _ (by rw [hpL]; exact hsi)]
-        exact hin i (by omega)
+        exact hin i (by wr_omega)
     · intro s hs hnot
       have hne : s ≠ appNodes.getD k 0 := Ne.symm (hnot k (Nat.lt_succ_self k))
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hs),
@@ -172,14 +172,14 @@ public lemma refGraftRetireExpModel_spec {nFree0 cap nExp : ℕ}
   intro k; induction k with
   | zero =>
     intro _; dsimp only [refGraftRetireExpModel]
-    exact ⟨fun _ h => by omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl⟩,
+    exact ⟨fun _ h => by wr_omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl⟩,
       by simp only [Nat.add_zero, List.take_zero, List.append_nil]⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hin, hout, htake⟩ := ih (by omega)
+    obtain ⟨hin, hout, htake⟩ := ih (by wr_omega)
     obtain ⟨hbL, hpL, hlL, hrL, hfL⟩ := refGraftRetireExpModel_lengths nFree0 cap expNodes bl0 par0 left0 right0 free0 k
     rw [hbl] at hbL; rw [hpar] at hpL; rw [hl] at hlL; rw [hr] at hrL; rw [hfr] at hfL
-    have htk : expNodes.getD k 0 < cap := hexp_lt k (by omega)
+    have htk : expNodes.getD k 0 < cap := hexp_lt k (by wr_omega)
     have hset_get : ∀ (L : List ℕ) (dflt x v s : ℕ), L.length = cap → x < cap → s < cap →
         (L.set x v).getD s dflt = if s = x then v else L.getD s dflt := fun L dflt x v s hL hx hs => by
       by_cases hsx : s = x
@@ -191,14 +191,14 @@ public lemma refGraftRetireExpModel_spec {nFree0 cap nExp : ℕ}
     dsimp only [refGraftRetireExpModel]
     refine ⟨?_, ?_, ?_⟩
     · intro i hi
-      have hsi := hexp_lt i (by omega)
+      have hsi := hexp_lt i (by wr_omega)
       by_cases heq : expNodes.getD i 0 = expNodes.getD k 0
       · exact ⟨by rw [hset_get _ _ _ _ _ hbL htk hsi]; simp only [heq, ↓reduceIte],
           by rw [hset_get _ _ _ _ _ hpL htk hsi]; simp only [heq, ↓reduceIte],
           by rw [hset_get _ _ _ _ _ hlL htk hsi]; simp only [heq, ↓reduceIte],
           by rw [hset_get _ _ _ _ _ hrL htk hsi]; simp only [heq, ↓reduceIte]⟩
       · have hik : i ≠ k := fun h => heq (by rw [h])
-        have hp := hin i (by omega)
+        have hp := hin i (by wr_omega)
         exact ⟨by rw [hset_get _ _ _ _ _ hbL htk hsi]; simp only [heq, ↓reduceIte]; exact hp.1,
           by rw [hset_get _ _ _ _ _ hpL htk hsi]; simp only [heq, ↓reduceIte]; exact hp.2.1,
           by rw [hset_get _ _ _ _ _ hlL htk hsi]; simp only [heq, ↓reduceIte]; exact hp.2.2.1,
@@ -210,30 +210,30 @@ public lemma refGraftRetireExpModel_spec {nFree0 cap nExp : ℕ}
         by rw [hset_get _ _ _ _ _ hpL htk hs]; simp only [hne, ↓reduceIte]; exact hp.2.1,
         by rw [hset_get _ _ _ _ _ hlL htk hs]; simp only [hne, ↓reduceIte]; exact hp.2.2.1,
         by rw [hset_get _ _ _ _ _ hrL htk hs]; simp only [hne, ↓reduceIte]; exact hp.2.2.2⟩
-    · set frK := (refGraftRetireExpModel nFree0 cap expNodes k (bl0, par0, left0, right0, free0)).2.2.2.2
+    · wr_set frK := (refGraftRetireExpModel nFree0 cap expNodes k (bl0, par0, left0, right0, free0)).2.2.2.2
       apply List.ext_getElem
-      · simp only [List.length_take, List.length_set, List.length_append, hfL, hfr]; omega
+      · simp only [List.length_take, List.length_set, List.length_append, hfL, hfr]; wr_omega
       · intro j hj1 hj2
         rw [List.getElem_take, List.getElem_set]
-        have hj_lt : j < nFree0 + (k + 1) := by rw [List.length_take, List.length_set, hfL] at hj1; omega
+        have hj_lt : j < nFree0 + (k + 1) := by rw [List.length_take, List.length_set, hfL] at hj1; wr_omega
         by_cases hjk : j = nFree0 + k
         · subst hjk; simp only [↓reduceIte]
-          have hlen1 : (free0.take nFree0).length = nFree0 := by rw [List.length_take, hfr]; omega
-          rw [List.getElem_append_right (by omega), List.getElem_take,
-            List.getD_eq_getElem _ _ (by omega)]
-          congr 1; omega
+          have hlen1 : (free0.take nFree0).length = nFree0 := by rw [List.length_take, hfr]; wr_omega
+          rw [List.getElem_append_right (by wr_omega), List.getElem_take,
+            List.getD_eq_getElem _ _ (by wr_omega)]
+          congr 1; wr_omega
         · simp only [Ne.symm hjk, ↓reduceIte]
-          have hlt : j < nFree0 + k := by omega
-          have hget : frK[j]'(by omega) = (free0.take nFree0 ++ expNodes.take k)[j]'(by
-              rw [List.length_append, List.length_take, List.length_take, hfr]; omega) := by
-            have h1 : frK[j]'(by omega) = (frK.take (nFree0 + k))[j]'(by rw [List.length_take, hfL]; omega) := by
+          have hlt : j < nFree0 + k := by wr_omega
+          have hget : frK[j]'(by wr_omega) = (free0.take nFree0 ++ expNodes.take k)[j]'(by
+              rw [List.length_append, List.length_take, List.length_take, hfr]; wr_omega) := by
+            have h1 : frK[j]'(by wr_omega) = (frK.take (nFree0 + k))[j]'(by rw [List.length_take, hfL]; wr_omega) := by
               rw [List.getElem_take]
             rw [h1]; simp only [htake]
           rw [hget]
-          have hlen1 : (free0.take nFree0).length = nFree0 := by rw [List.length_take, hfr]; omega
+          have hlen1 : (free0.take nFree0).length = nFree0 := by rw [List.length_take, hfr]; wr_omega
           by_cases hjn : j < nFree0
-          · rw [List.getElem_append_left (by omega), List.getElem_append_left (by omega)]
-          · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega),
+          · rw [List.getElem_append_left (by wr_omega), List.getElem_append_left (by wr_omega)]
+          · rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega),
               List.getElem_take, List.getElem_take]
 
 /-- The adjacency encoding of a `FinGraph` with empty edge set is all zeros. -/
@@ -454,8 +454,8 @@ public lemma refGraft_phase4a_kept_height {m ms capIn capX : ℕ}
             rw [List.mem_iff_getElem] at hmem; obtain ⟨bIdx, hbIdx, hbEq⟩ := hmem
             rw [List.length_take] at hbIdx
             have hbEq' : blkL.getD bIdx 0 = nid z.1 := by
-              rw [List.getD_eq_getElem _ _ (by omega)]; rwa [List.getElem_take] at hbEq
-            obtain ⟨p, _, hp_eq⟩ := out3b.hpar_blk bIdx (by omega) z.1 hbEq' hzb
+              rw [List.getD_eq_getElem _ _ (by wr_omega)]; rwa [List.getElem_take] at hbEq
+            obtain ⟨p, _, hp_eq⟩ := out3b.hpar_blk bIdx (by wr_omega) z.1 hbEq' hzb
             have hz_eq : z = ⟨z.1, z.1, hzb, AT.tree.ancestor_refl z.1⟩ := rfl
             rw [hz_eq, hp_eq] at hpw_loc; cases hpw_loc
           · obtain ⟨q, hqp, hparq⟩ := out3b.hpar_kept_nonblk z hzb
@@ -472,8 +472,8 @@ public lemma refGraft_phase4a_kept_height {m ms capIn capX : ℕ}
             (AT.tree.ancestor_trans hbx.2 (AT.tree.ancestor_of_parent hcp)) (AT.tree.ancestor_refl c)
           subst hbc_eq
           have := AT.tree.depth_le_of_ancestor hbx.2
-          have := AT.tree.depth_eq_succ_of_parent hcp; omega
-        set cz : KeptT := ⟨c, x.2.choose, x.2.choose_spec.1,
+          have := AT.tree.depth_eq_succ_of_parent hcp; wr_omega
+        wr_set cz : KeptT := ⟨c, x.2.choose, x.2.choose_spec.1,
           AT.tree.ancestor_trans x.2.choose_spec.2 (AT.tree.ancestor_of_parent hcp)⟩
         obtain ⟨q, hqp, hparq⟩ := out3b.hpar_kept_nonblk cz hcb
         have hqx : q = x := Subtype.ext (Option.some.inj (hqp.symm.trans hcp))
@@ -498,7 +498,7 @@ public lemma refGraft_phase4a_kept_height {m ms capIn capX : ℕ}
         rw [← h, AT.tree.height_eq_succ_sup_children hch0_ne]
         have hle : AT.tree.height c.1 ≤ (AT.tree.children x.1).sup AT.tree.height :=
           Finset.le_sup (f := AT.tree.height) c.2
-        omega
+        wr_omega
       exact ih (AT.tree.height c.1) hlt _ rfl
 
 /-- Geometry invariants (`hnode`) for newly allocated nodes `Sum.inl u` after Phase 4a installation. -/
@@ -568,18 +568,18 @@ public lemma refGraft_phase4a_hnode_new {m ms capIn capX : ℕ}
         refGraftRemapOne out3b.kNew localCap S_base cap allocIds blkL x = blkL.getD bIdx 0) := by
     intro x; have := out3b.hkNew_le
     refine ⟨fun h => by unfold refGraftRemapOne; simp [h],
-      fun h => by unfold refGraftRemapOne; simp [show x ≠ localCap by omega, h],
+      fun h => by unfold refGraftRemapOne; simp [show x ≠ localCap by wr_omega, h],
       fun bIdx hbIdx h => by
         unfold refGraftRemapOne; rw [h]
-        simp only [show S_base + bIdx ≠ localCap by omega, show ¬ S_base + bIdx < out3b.kNew by omega,
+        simp only [show S_base + bIdx ≠ localCap by wr_omega, show ¬ S_base + bIdx < out3b.kNew by wr_omega,
           ↓reduceIte, Nat.add_sub_cancel_left]⟩
   have hgetD_0_eq : ∀ (L : List ℕ) (i : ℕ), L.length = localCap → i < localCap → L.getD i 0 = L.getD i localCap :=
-    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    fun L i hL hi => by rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   have hny : nid' y = allocIds.getD u.1 0 := hnid'_inl y u hy
   have hbag_y : D'_td.bag y = out3b.D_loc.bag (Sum.inl u) := by dsimp only [D'_td, rootedTDTransport]; rw [hy]
   obtain ⟨hbl_u, hcard_u, hrow_u⟩ := out3b.hbag_new u
   obtain ⟨hp2, hl2, hr2, hbl2, hbf2⟩ := hg2_u
-  have hu_loc : u.1 < localCap := by have := out3b.hkNew_le; omega
+  have hu_loc : u.1 < localCap := by have := out3b.hkNew_le; wr_omega
   have hch_u := out3b.hch_new u
   have hnp_eq : nPar.getD u.1 0 = refGraftRemapOne out3b.kNew localCap S_base cap allocIds blkL
       (out3b.locPar.getD u.1 localCap) := by
@@ -646,10 +646,10 @@ public lemma refGraft_phase4a_hnode_new {m ms capIn capX : ℕ}
       exact Ne.symm (halloc_ne_nid v2.1 v2.2 b1)
     · rw [h1e, h2e, (hremap_eval (S_base + i1)).2.2 i1 hi1 rfl, (hremap_eval (S_base + i2)).2.2 i2 hi2 rfl]
       intro he
-      have hg1 : (blkL.take nBlk)[i1]'(by rw [List.length_take]; omega) = blkL.getD i1 0 := by
-        rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-      have hg2 : (blkL.take nBlk)[i2]'(by rw [List.length_take]; omega) = blkL.getD i2 0 := by
-        rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+      have hg1 : (blkL.take nBlk)[i1]'(by rw [List.length_take]; wr_omega) = blkL.getD i1 0 := by
+        rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
+      have hg2 : (blkL.take nBlk)[i2]'(by rw [List.length_take]; wr_omega) = blkL.getD i2 0 := by
+        rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       have hi_eq := (List.Nodup.getElem_inj_iff hblkL_nd).mp (hg1.trans (he.trans hg2.symm))
       exact hne_loc (by rw [h1e, h2e, hi_eq])
   · intro c hcp

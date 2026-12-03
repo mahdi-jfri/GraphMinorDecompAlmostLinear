@@ -104,7 +104,7 @@ theorem extractLocalRowPhase1_meets {w : ℕ} {prog : Program} {f trMatP partsP 
     Meets w prog f ((extractLocalRowPhase1Spec w).withCost fun x _ =>
       extractLocalRowPhase1Cost x.1 x.2.1 x.2.2.2.2.length) := by
   sep_enter ⟨a_i, n_i, rN_J, brOfLoc, trEdges⟩ with ha_le hbr_len hbr_le htr_br hbrW htrW hpoW hpbW hpadW htmW hqW hpcW hnnW hrNW h2trW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hni_le_nn : n_i ≤ n_i * n_i := Nat.le_mul_self n_i
   have htrFlat_len : (trEdges.flatMap fun e => [e.1, e.2]).length = 2 * trEdges.length := pairFlat_length trEdges
   sep_step from (n_i, trEdges) -- trMatP
@@ -132,7 +132,7 @@ theorem extractLocalRowPhase1_meets {w : ℕ} {prog : Program} {f trMatP partsP 
       ‹padPorts.length ≤ a_i›,
       ‹padPorts = (List.range a_i).filter fun p => partOf.getD p n_i == n_i›⟩
   sep_step -- return numParts
-  unfold extractLocalRowPhase1Cost; push_cast; omega
+  unfold extractLocalRowPhase1Cost; push_cast; wr_omega
 
 /-! ## Section 2: Phase 2 (`emitLocalEdges` + header + `emitLocalLabels`) -/
 
@@ -210,12 +210,12 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
     Meets w prog f ((extractLocalRowPhase2Spec w).withCost fun x _ =>
       extractLocalRowPhase2Cost x.1 x.2.1 x.2.2.1 x.2.2.2.2.1.length x.2.2.2.2.2.length) := by
   sep_enter ⟨a_i, n_i, numParts, partOf, padPorts, jnEdges⟩ with ha_le hnp_le hpo_len hpad_eq hjn_lt hjnW hpoW hpadW hpmW hrW hnnW h2nnW h2naW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hjnFlat_len : (jnEdges.flatMap fun e => [e.1, e.2]).length = 2 * jnEdges.length := pairFlat_length jnEdges
   have hpad_le : padPorts.length ≤ a_i := by
     rw [hpad_eq]; simpa using List.length_filter_le (fun p => partOf.getD p n_i == n_i) (List.range a_i)
   have hcap_def : extractLocalRowOutCap a_i n_i = 2 + 2 * n_i * n_i + (1 + 2 * n_i + a_i) := by
-    unfold extractLocalRowOutCap; omega
+    unfold extractLocalRowOutCap; wr_omega
   sep_apply (show Assn.block rOut (extractLocalRowOutCap a_i n_i) =
       Assn.block rOut 2 *
       Assn.block (rOut + 2) (2 * n_i * n_i) *
@@ -237,18 +237,18 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
   sep_step -- mem[rOut] := rN
   sep_step -- mem[rOut + 1] := rM
   sep_step -- ePos := rOut + 2 + rM + rM
-  set labCap := 2 * n_i * n_i - (edges.flatMap fun e => [e.1, e.2]).length + (1 + 2 * n_i + a_i)
+  wr_set labCap := 2 * n_i * n_i - (edges.flatMap fun e => [e.1, e.2]).length + (1 + 2 * n_i + a_i)
   sep_apply (show Assn.block (rOut + 2 + (edges.flatMap fun e => [e.1, e.2]).length)
         (2 * n_i * n_i - (edges.flatMap fun e => [e.1, e.2]).length) *
       Assn.block (rOut + 2 + 2 * n_i * n_i) (1 + 2 * n_i + a_i) =
       Assn.block (rOut + 2 + edges.length + edges.length) labCap by
-    have haddr : rOut + 2 + (edges.flatMap fun e => [e.1, e.2]).length = rOut + 2 + edges.length + edges.length := by omega
+    have haddr : rOut + 2 + (edges.flatMap fun e => [e.1, e.2]).length = rOut + 2 + edges.length + edges.length := by wr_omega
     rw [haddr, show rOut + 2 + 2 * n_i * n_i =
-        (rOut + 2 + edges.length + edges.length) + (2 * n_i * n_i - (edges.flatMap fun e => [e.1, e.2]).length) by omega]
+        (rOut + 2 + edges.length + edges.length) + (2 * n_i * n_i - (edges.flatMap fun e => [e.1, e.2]).length) by wr_omega]
     rw [← Assn.block_add])
   sep_step from (a_i, n_i, numParts, partOf, padPorts, labCap) -- labelsP
-  set G_i : Graph := ⟨numParts + padPorts.length, edges⟩
-  set L_i : List (List ℕ) := localLabelsOf a_i n_i numParts partOf padPorts
+  wr_set G_i : Graph := ⟨numParts + padPorts.length, edges⟩
+  wr_set L_i : List (List ℕ) := localLabelsOf a_i n_i numParts partOf padPorts
   obtain ⟨R_i, hRi_def⟩ : ∃ R : ConcreteRow, R = ⟨G_i, L_i⟩ := ⟨⟨G_i, L_i⟩, rfl⟩
   have hR_enc : R_i.encode = [numParts + padPorts.length, edges.length] ++
       (edges.flatMap fun e => [e.1, e.2]) ++ encLists L_i := by
@@ -257,7 +257,7 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
     rw [hR_enc, List.length_append, List.length_append]; simp [heFlat_len]
   have hR_enc_le : R_i.encode.length ≤ extractLocalRowOutCap a_i n_i := by
     have := encLists_localLabelsOf_length_le ha_le hnp_le hpad_eq
-    unfold extractLocalRowOutCap; omega
+    unfold extractLocalRowOutCap; wr_omega
   have hhdr_eq : (hdr0.set 0 (numParts + padPorts.length)).set 1 edges.length = [numParts + padPorts.length, edges.length] := by
     cases hdr0 with
     | nil => simp at hhdr0
@@ -272,16 +272,16 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
       Assn.list rOut R_i.encode by
     rw [hhdr_eq, hR_enc, Assn.list_append, Assn.list_append]
     simp only [List.length_append, heFlat_len, List.length_cons, List.length_nil]
-    congr 1; congr 1; omega)
+    congr 1; congr 1; wr_omega)
   sep_apply (show Assn.block (rOut + 2 + edges.length + edges.length + (encLists L_i).length) (labCap - (encLists L_i).length) =
       Assn.block (rOut + R_i.encode.length) (extractLocalRowOutCap a_i n_i - R_i.encode.length) by
-    congr 1 <;> omega)
+    congr 1 <;> wr_omega)
   have hp2 : phase2PostProp a_i n_i numParts partOf padPorts jnEdges R_i := by
     rw [hRi_def]
     refine ⟨rfl, ?_, localLabelsOf_length a_i n_i numParts partOf padPorts, ?_, ?_, ?_, ?_, hRi_def ▸ hR_enc_le⟩
     · refine ⟨fun e he => ?_, fun e he => ?_, ?_⟩
       · have h := ‹∀ e ∈ edges, e.1 < numParts ∧ e.2 < numParts ∧ e.1 ≠ e.2 ∧ _› e he
-        dsimp only [G_i]; exact ⟨by omega, by omega⟩
+        dsimp only [G_i]; exact ⟨by wr_omega, by wr_omega⟩
       · exact (‹∀ e ∈ edges, e.1 < numParts ∧ e.2 < numParts ∧ e.1 ≠ e.2 ∧ _› e he).2.2.1
       · rw [List.nodup_iff_injective_getElem]
         intro i₁ i₂ hEq
@@ -294,11 +294,11 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
         exact hpair (by simpa [Prod.ext_iff] using hEq)
     · intro idx hidx
       simp only [L_i, localLabelsOf]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by simp; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       simp
     · intro t ht
       simp only [L_i, localLabelsOf]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_right (by simp)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_right (by simp)]
       simp only [List.length_map, List.length_range, Nat.add_sub_cancel_left, List.getElem_map]
       rw [List.getD_eq_getElem _ _ ht]
     · intro e he
@@ -312,7 +312,7 @@ theorem extractLocalRowPhase2_meets {w : ℕ} {prog : Program} {f edgesP labelsP
         partOf.getD je.1 n_i ≠ partOf.getD je.2 n_i → _› je hje h1 h2 hne
       exact ⟨hne, e, he, hcases⟩
   sep_step -- return 0
-  unfold extractLocalRowPhase2Cost; push_cast; omega
+  unfold extractLocalRowPhase2Cost; push_cast; wr_omega
 
 /-! ## Section 3: Main `extractLocalRowDecompProg` (2 calls!) and `liftLocalDecompMod` -/
 
@@ -332,7 +332,7 @@ private lemma extractLocalRowDecompCost_dom (a_i n_i numParts padLen trLen jnLen
       65 * (n_i * n_i * n_i) + 50 * (n_i * n_i) + 110 * n_i := by ring
   have h3 : n_i * (55 * a_i + 60) = 55 * (n_i * a_i) + 60 * n_i := by ring
   have h4 : 120 * n_i * a_i = 120 * (n_i * a_i) := by ring
-  omega
+  wr_omega
 
 private lemma extractLocalRowScratch_split (n_i : ℕ) (scratch : ℕ) :
     Assn.block scratch (extractLocalRowScratch n_i) =
@@ -364,26 +364,26 @@ theorem extractLocalRowDecomp_meets {w : ℕ} {prog : Program} {f phase1P phase2
     Meets w prog f ((extractLocalRowSpec w).withCost fun x _ =>
       extractLocalRowDecompCost x.1 x.2.1 x.2.2.2.2.1.length x.2.2.2.2.2.length) := by
   sep_enter ⟨a_i, n_i, rN_J, brOfLoc, trEdges, jnEdges⟩ with ha_le hbr_len hbr_le htr_br hjn_lt hbrW htrW hjnW hpoW hpbW hpadW hrW hscrW hnnW hrNW h2trW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hni_le_nn : n_i ≤ n_i * n_i := Nat.le_mul_self n_i
   have htrFlat_len : (trEdges.flatMap fun e => [e.1, e.2]).length = 2 * trEdges.length := pairFlat_length trEdges
   have hjnFlat_len : (jnEdges.flatMap fun e => [e.1, e.2]).length = 2 * jnEdges.length := pairFlat_length jnEdges
-  have hcap_ge1 : 1 ≤ extractLocalRowOutCap a_i n_i := by unfold extractLocalRowOutCap; omega
+  have hcap_ge1 : 1 ≤ extractLocalRowOutCap a_i n_i := by unfold extractLocalRowOutCap; wr_omega
   have hscr_def : extractLocalRowScratch n_i = n_i * n_i + n_i + n_i * n_i := rfl
   have h2nnW : 2 * n_i * n_i + 4 < 2 ^ w := by
     unfold extractLocalRowOutCap at hrW
     rcases Nat.eq_zero_or_pos n_i with rfl | hn_pos
-    · simp at hnnW ⊢; omega
+    · simp at hnnW ⊢; wr_omega
     · have : 2 * n_i * n_i = 2 * (n_i * n_i) := by ring
-      omega
+      wr_omega
   have h2naW : n_i * 2 + a_i + 4 < 2 ^ w := by
     unfold extractLocalRowOutCap at hrW
     rcases Nat.eq_zero_or_pos n_i with rfl | hn_pos
-    · have : a_i = 0 := by omega
-      subst this; simp at hnnW ⊢; omega
+    · have : a_i = 0 := by wr_omega
+      subst this; simp at hnnW ⊢; wr_omega
     · have h1 : 1 ≤ n_i * n_i := Nat.mul_pos hn_pos hn_pos
       have : 2 * n_i * n_i = 2 * (n_i * n_i) := by ring
-      omega
+      wr_omega
   sep_apply (extractLocalRowScratch_split n_i scratch)
   sep_apply (show Assn.block rOut (extractLocalRowOutCap a_i n_i) =
       Assn.block rOut 1 * Assn.block (rOut + 1) (extractLocalRowOutCap a_i n_i - 1) by
@@ -431,7 +431,7 @@ theorem extractLocalRowDecomp_meets {w : ℕ} {prog : Program} {f phase1P phase2
   have hdomZ : (extractLocalRowPhase1Cost a_i n_i trEdges.length : ℤ) +
       extractLocalRowPhase2Cost a_i n_i numParts padPorts.length jnEdges.length + 100 ≤
       extractLocalRowDecompCost a_i n_i trEdges.length jnEdges.length := by exact_mod_cast hdom
-  omega
+  wr_omega
 
 /-- Deterministic linkable module containing the verified decomposed `rm_extractLocalRow` and its helpers. -/
 def liftLocalDecompMod : Module String := ⟨[

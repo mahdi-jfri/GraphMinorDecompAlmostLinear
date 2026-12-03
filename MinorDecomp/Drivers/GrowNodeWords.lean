@@ -63,14 +63,14 @@ theorem emitGrowNode_meets {w : ℕ} {p : Program} {f bagP drawingP : ℕ}
     Meets w p f ((emitGrowNodeSpec w).withCost
       fun x _ => 90 * x.2.1.length + 427 * (splitDrawingWords x.2.2.2.2.1).length + 580) := by
   sep_enter ⟨labels, marks, K, edges, E, old⟩ with hw ha hn hbag hs hout hlen hvals hlabels
-  have hw1 : 1 < 2 ^ w := by omega
-  have hlenFit : (splitWords K edges E).length < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hlenFit : (splitWords K edges E).length < 2 ^ w := by wr_omega
   have hxs : (growCentreVertices marks).length ≤ marks.length :=
     Wram.subOrigV_length_le _ _
   sep_step from (labels, marks)
   sep_step from (labels, K, edges, E, old)
-  have hnextBagFit : nextBag < 2 ^ w := by omega
-  have hnextDrawingFit : nextDrawing < 2 ^ w := by omega
+  have hnextBagFit : nextBag < 2 ^ w := by wr_omega
+  have hnextDrawingFit : nextDrawing < 2 ^ w := by wr_omega
   rw [hnextBag, hnextDrawing]
   sep_run
 

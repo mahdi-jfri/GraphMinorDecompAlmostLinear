@@ -134,7 +134,7 @@ theorem connChipPostSetup_meets {w : ℕ} {prog : Program} {f initLabP enqEdgesP
   have hNodeQW : A.nodeQ + (A.qCap + 2) < 2 ^ w := hWB.hEdgeQ
   have hEdgeQW : A.edgeQ + (A.qCap + 2) < 2 ^ w := hWB.hOutPair
   have hFwd0mW : A.fwd0P + (List.range A.m).length < 2 ^ w := by
-    rw [List.length_range]; have := hWB.hEm; unfold ConnChipPostStarAddrs.emP at this; omega
+    rw [List.length_range]; have := hWB.hEm; unfold ConnChipPostStarAddrs.emP at this; wr_omega
   clear hWB
   sep_apply (show Assn.list (A.toCfg G0 L kB).cfgP (A.toCfg G0 L kB).cfgList = Assn.list A.cfgP C.cfgList from rfl)
   sep_apply postStarRestBox_unfold A G0 L kB rem
@@ -151,7 +151,7 @@ theorem connChipPostSetup_meets {w : ℕ} {prog : Program} {f initLabP enqEdgesP
   sep_step -- mem[fwdTableP] := fwd0P
   -- Split `F0` into its `m`-prefix (`List.range m`) and suffix for `enqEdgesP`.
   let F0 := affList (List.replicate (2 * (A.m + 1)) 0) 1 0 1 0 A.m
-  have hF0_take : F0.take A.m = List.range A.m := affList_identity_take A.m (2 * (A.m + 1)) (by omega)
+  have hF0_take : F0.take A.m = List.range A.m := affList_identity_take A.m (2 * (A.m + 1)) (by wr_omega)
   have hF0_split : Assn.list A.fwd0P F0 =
       Assn.list A.fwd0P (List.range A.m) * Assn.list (A.fwd0P + A.m) (F0.drop A.m) := by
     conv_lhs => rw [← List.take_append_drop A.m F0, hF0_take]
@@ -234,7 +234,7 @@ theorem connChipPostRun_meets {w : ℕ} {prog : Program} {f loopP clampP : ℕ}
     Meets w prog f ((connChipPostRunSpec w).withCost fun I _ => connChipPostRunCost I) := by
   sep_enter I with hL_eq hG0_eq hVA_src ht_ex hG0_rank hStatic hInv0
   obtain ⟨ht_cap, ht_act, ht_deg⟩ := ht_ex
-  have hw1 : 1 < 2 ^ w := by have := hStatic.h17; omega
+  have hw1 : 1 < 2 ^ w := by have := hStatic.h17; wr_omega
   -- Step 1: Call `loopP(cfgP, stateP)` and garbage-collect all non-SBD loop state.
   sep_step from (I.C, I.st0) with hInv' hQempty
   sep_apply stateAssn_gc_to_sbd I.C st'
@@ -286,27 +286,27 @@ theorem connChipPostRun_meets {w : ℕ} {prog : Program} {f loopP clampP : ℕ}
       hPostAll.2.1.trans_le hLoopPost'.2.2⟩
   have hNodeFin : Sfin.nodeNext ≤ 2 * I.C.m + 1 := by
     have h1 : Sfin.nodeNext = st'.S.nodeNext := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
-    rw [h1, hInv'.hSplits_eq]; have := hInv'.hSplits_le; omega
+    rw [h1, hInv'.hSplits_eq]; have := hInv'.hSplits_le; wr_omega
   have hTeFin : Sfin.teNext ≤ 2 * I.C.m + 1 := by
     have h1 : Sfin.teNext = st'.S.teNext := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
-    rw [h1, hInv'.hTe_eq]; have := hInv'.hSplits_le; omega
+    rw [h1, hInv'.hTe_eq]; have := hInv'.hSplits_le; wr_omega
   have hVNextFin : Sfin.vNext ≤ I.capV := by
     have h1 : Sfin.vNext ≤ st'.S.vNext := hClamp.2.2.2.1
-    have h2 := hSV'.vNext_le; omega
+    have h2 := hSV'.vNext_le; wr_omega
   have hAdhFin : Sfin.adhNext ≤ I.capA := by
     have h1 : Sfin.adhNext = st'.S.adhNext := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
-    have h2 := hSV'.adhNext_le; omega
+    have h2 := hSV'.adhNext_le; wr_omega
   have hEdgeFin : Sfin.hg.edgeNext ≤ I.capE := by
     have h1 : Sfin.hg.edgeNext = st'.S.hg.edgeNext := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
-    have h2 := hSV'.hg_valid.edgeNext_le; omega
+    have h2 := hSV'.hg_valid.edgeNext_le; wr_omega
   have hIncFin : Sfin.hg.incNext ≤ I.capI := by
     have h1 : Sfin.hg.incNext = st'.S.hg.incNext := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
-    have h2 := hSV'.hg_valid.incNext_le; omega
-  have hSt'_vNext_le : st'.S.vNext ≤ I.capV := by have := hSV'.vNext_le; omega
+    have h2 := hSV'.hg_valid.incNext_le; wr_omega
+  have hSt'_vNext_le : st'.S.vNext ≤ I.capV := by have := hSV'.vNext_le; wr_omega
   have hCapVGFin : Sfin.capVG = I.C.capVG0 := by
     have h1 : Sfin.capVG = st'.S.capVG := by unfold Sfin sbdClampVGlobState; split_ifs <;> rfl
     rw [h1, hInv'.hCapVG]
-  refine SE.ret (EvalsTo.const (show 0 < 2 ^ w by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (show 0 < 2 ^ w by wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, connChipPostRunSpec, Expr.size, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of Sfin le_rfl) le_rfl)
   rw [postRun_pure_eq_one ⟨rfl, rfl, hFinStruct, hClamp.2.2.1,
@@ -315,7 +315,7 @@ theorem connChipPostRun_meets {w : ℕ} {prog : Program} {f loopP clampP : ℕ}
   have hCred : ($ ((connChipPostRunCost I : ℤ) - ↑(connChipLoopCost I.C I.st0) - 4 -
       ↑(45 * st'.S.vNext + 80) - 4 - ↑(1 + 1))) ≤ Assn.gc := by
     apply Assn.credits_le_gc
-    unfold connChipPostRunCost; push_cast; omega
+    unfold connChipPostRunCost; push_cast; wr_omega
   calc ($ _) * sbdAssn starL Sfin
       = sbdAssn starL Sfin * ($ _) := mul_comm _ _
     _ ≤ sbdAssn starL Sfin * Assn.gc := Assn.mul_le_mul_of_le le_rfl hCred
@@ -550,11 +550,11 @@ private lemma initState_inv_ready {w : ℕ} {I : ConnChipRunFromStarIn} {curP ge
   have hm3 : 3 ≤ m := hOk.hm3
   have hT_pos : 3 ≤ A.T := by
     change 3 ≤ 3 * (I.s + 1) ^ I.r
-    have := Nat.one_le_pow I.r (I.s + 1) (by omega); omega
+    have := Nat.one_le_pow I.r (I.s + 1) (by wr_omega); wr_omega
   have hNextEq : A.nextWorkP = curP + connChipPostStarSpace I.s I.kB I.r m I.x.capN I.x.capE :=
     A.nextWorkP_eq I.kB rfl rfl
   have hWB : A.WordBounds w :=
-    A.wordBounds_of_nextWorkP (show 1 ≤ A.m by change 1 ≤ m; omega)
+    A.wordBounds_of_nextWorkP (show 1 ≤ A.m by change 1 ≤ m; wr_omega)
       (ConnChipPostStarAddrs.stride_pos I.s I.kB I.r)
       (by rw [hNextEq]; exact hOk.hTankAddr)
   have hStatic : C.StaticOk w :=
@@ -574,21 +574,21 @@ private lemma initState_inv_ready {w : ℕ} {I : ConnChipRunFromStarIn} {curP ge
       ⟨hOk.hFits.1, hOk.hFits.2.1, hOk.hFits.2.2.1, hOk.hFits.2.2.2.1,
         by change m + 2 * m + 4 < 2 ^ w
            have h1 : m + 2 * m + 4 ≤ A.qCap + 2 := by
-             change m + 2 * m + 4 ≤ m + (A.T + 2) * m + 2; nlinarith only [hm3, hT_pos]
-           have h2 := hWB.hQCap; omega,
+             change m + 2 * m + 4 ≤ m + (A.T + 2) * m + 2; wr_nlinarith only [hm3, hT_pos]
+           have h2 := hWB.hQCap; wr_omega,
         hOk.hFits.2.2.2.2.1,
         by have h1 := hOk.hCaps.2.2.2.2.1
            have h2 : A.capE + 2 * (m + 1) ≤ A.emP :=
              Nat.add_le_add_right (Nat.le_add_left _ _) _
            have h3 := hWB.hEm
            change m + m * (A.T + 2) + 4 < 2 ^ w
-           dsimp only [A, ConnChipPostStarAddrs.mkStd, m] at h2 hm3 h3 ⊢; linarith only [h1, h2, h3, hm3],
+           dsimp only [A, ConnChipPostStarAddrs.mkStd, m] at h2 hm3 h3 ⊢; wr_linarith only [h1, h2, h3, hm3],
         by have h1 := hOk.hFits.2.2.2.2.1
            have h2 : I.r ≤ m * (3 * A.T * I.r) := by
              rw [← Nat.mul_assoc]
-             exact Nat.le_mul_of_pos_left I.r (Nat.mul_pos (by omega) (by omega))
+             exact Nat.le_mul_of_pos_left I.r (Nat.mul_pos (by wr_omega) (by wr_omega))
            change I.copy.toHGraph.size + I.r + 1 < 2 ^ w
-           dsimp only [A, ConnChipPostStarAddrs.mkStd, m] at h2; linarith only [h1, h2]⟩
+           dsimp only [A, ConnChipPostStarAddrs.mkStd, m] at h2; wr_linarith only [h1, h2]⟩
       ⟨hOk.hStarAddrs, hWB.hFwdT, hWB.hRev, hWB.hFwd0⟩
       ⟨Nat.mul_le_mul_right _ (connChipQueueBudget_initial (m := m) (remaining := m) (T := A.T) le_rfl),
         hWB.hLocalP, le_rfl, hWB.hFwdP, le_rfl, hWB.hNextW⟩
@@ -634,32 +634,32 @@ private lemma initState_assn_ready {w : ℕ} {I : ConnChipRunFromStarIn} {curP g
       Assn.list A.fwd0P (affList (List.replicate (2 * (A.m + 1)) 0) 1 0 1 0 A.m) =
       connChipRegistryAssn st0.S st0.locals st0.S.nodeNext := by
     rw [hM]
-    have hNpos : 0 < st0.S.nodeNext := by omega
+    have hNpos : 0 < st0.S.nodeNext := by wr_omega
     have hRes := (I.x.starInput I.copy I.vs I.bd I.n I.dstH I.starH).result_eq hOk.hLoopInv
     have h0act : st0.S.nActive.getD 0 0 = 1 := by
       change ((I.x.starInput I.copy I.vs I.bd I.n I.dstH I.starH).result I.q).nActive.getD 0 0 = 1
       rw [hRes]; change (affList I.x.fresh.nActive 1 0 0 1 (m + 1)).getD 0 0 = 1
       have hlen : I.x.fresh.nActive.length = I.x.capN := hOk.hStarData.1.len_nActive
       have := getD_affList_hit (xs := I.x.fresh.nActive) (s := 1) (o := 0) (c := 0) (d := 1)
-        (n := m + 1) (i := 0) (p := 0) (by omega) (by omega) (by omega) (by have := hOk.hCaps.1; omega)
+        (n := m + 1) (i := 0) (p := 0) (by wr_omega) (by wr_omega) (by wr_omega) (by have := hOk.hCaps.1; wr_omega)
       simpa only [Nat.zero_mul, Nat.zero_add] using this
     have h0leaf : st0.S.nIsLeaf.getD 0 0 = 0 := by
       change ((I.x.starInput I.copy I.vs I.bd I.n I.dstH I.starH).result I.q).nIsLeaf.getD 0 0 = 0
       rw [hRes]; change (affList I.x.fresh.nIsLeaf 1 1 0 1 m).getD 0 0 = 0
       rw [getD_affList_miss (xs := I.x.fresh.nIsLeaf) (s := 1) (o := 1) (c := 0) (d := 1) (n := m) (p := 0)
-        (fun j _ => by omega)]
+        (fun j _ => by wr_omega)]
       exact hOk.hStarData.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have hRest : ∀ u, 0 < u → u < st0.S.nodeNext → ¬ (st0.S.nActive.getD u 0 = 1 ∧ st0.S.nIsLeaf.getD u 0 = 0) := by
       intro u hu0 huN ⟨_, hnl⟩
-      have huM : u < m + 1 := by omega
+      have huM : u < m + 1 := by wr_omega
       have h1 : st0.S.nIsLeaf.getD u 0 = 1 := by
         change ((I.x.starInput I.copy I.vs I.bd I.n I.dstH I.starH).result I.q).nIsLeaf.getD u 0 = 1
         rw [hRes]; change (affList I.x.fresh.nIsLeaf 1 1 0 1 m).getD u 0 = 1
         have hlen : I.x.fresh.nIsLeaf.length = I.x.capN := hOk.hStarData.1.len_nIsLeaf
         have := getD_affList_hit (xs := I.x.fresh.nIsLeaf) (s := 1) (o := 1) (c := 0) (d := 1)
-          (n := m) (i := u - 1) (p := u) (by omega) (by omega) (by omega) (by have := hOk.hCaps.1; omega)
+          (n := m) (i := u - 1) (p := u) (by wr_omega) (by wr_omega) (by wr_omega) (by have := hOk.hCaps.1; wr_omega)
         simpa only [Nat.zero_mul, Nat.zero_add] using this
-      omega
+      wr_omega
     exact connChipRegistryAssn_initial_star (E0 := st0.locals 0) hNpos ⟨h0act, h0leaf⟩ hRest
   exact assemble_setup_stateAssn A (I.S_src.torsoHGraph I.t) starL I.kB I.dstH copyL I.copy st0
     hReg0 (by dsimp only [st0, ConnChipRunFromStarIn.initState]; rw [hM]) rfl
@@ -692,14 +692,14 @@ theorem connChipRunFromStar_meets {w : ℕ} {prog : Program} {f layoutP setupP r
   have hAssn := initState_assn_ready A rfl rfl rfl rfl rfl hOk (by have h := hInv0.hSplits_eq; exact h)
   have hNextEq : A.nextWorkP = curP + connChipPostStarSpace I.s I.kB I.r m I.x.capN I.x.capE :=
     A.nextWorkP_eq I.kB rfl rfl
-  have hm1 : 1 ≤ A.m := by change 1 ≤ m; have := hOk.hm3; omega
+  have hm1 : 1 ≤ A.m := by change 1 ≤ m; have := hOk.hm3; wr_omega
   have hks : I.kB + 1 ≤ A.s := hOk.hks
   have hGeomW : geomP + 5 < 2 ^ w := hOk.hGeomAddr
   have hTankW : A.curP + connChipPostStarSpace A.s I.kB A.r A.m A.capN A.capE + 2 < 2 ^ w := hOk.hTankAddr
-  have hCapN_pos : 0 < I.x.capN := by have := hOk.hCaps.1; omega
-  have hm_capE : m ≤ I.x.capE := by have := hOk.hCaps.2.2.2.2.1; omega
+  have hCapN_pos : 0 < I.x.capN := by have := hOk.hCaps.1; wr_omega
+  have hm_capE : m ≤ I.x.capE := by have := hOk.hCaps.2.2.2.2.1; wr_omega
   have hm_qCap : m ≤ A.qCap := Nat.le_add_right _ _
-  have hw1 : 1 < 2 ^ w := by have := hOk.hFits.2.2.2.2.2.2.2.2; omega
+  have hw1 : 1 < 2 ^ w := by have := hOk.hFits.2.2.2.2.2.2.2.2; wr_omega
   have hStateW : curP + 25 < 2 ^ w := hWB.hState
   -- Step 1: Call `layoutP`.
   sep_apply (show (geomP ↦ 3 * (I.s + 1) ^ I.r) = (geomP ↦ A.T) from rfl)
@@ -748,7 +748,7 @@ theorem connChipRunFromStar_meets {w : ℕ} {prog : Program} {f layoutP setupP r
         200 * (m : ℤ) + 45 * (I.x.capV : ℤ) + 950 := by
       unfold connChipRunFromStarCost; dsimp only [A, ConnChipPostStarAddrs.mkStd]; push_cast; ring
     push_cast
-    linarith only [hL, hRunDef, hDef]
+    wr_linarith only [hL, hRunDef, hDef]
   have hCredLe : ($ ((connChipRunFromStarCost I.s I.kB I.r m I.x.capV : ℤ) -
       ↑500 - 11 - ↑(180 * m + 220) - 6 - ↑(connChipPostRunCost Irun) - 8 - ↑(1 + 1))) ≤ Assn.gc :=
     Assn.credits_le_gc hRemCred

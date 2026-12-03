@@ -71,12 +71,12 @@ theorem liftOnePieceP1FillBr_meets {w : ℕ} {prog : Program} {f fillBrP : ℕ}
       liftOnePieceP1FillBrCost (x.1.repN.getD x.2.2.2.2.2.2.2 0)) := by
   sep_enter ⟨gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, i⟩ with
     hi hSc hgBrW hpoW hpdW hrnW hrpoW hbrW hjnW hmaxW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hgb_len : gBrOf.length = gl.CG.J.n := hSc.gBrOf_len
   let fi : Fin gl.c := ⟨i, hi⟩
-  set a_i := (gl.CG.ports fi).length
-  set n_i := (gl.CG.repPiece fi).n
-  set privOff := gl.repPrivOff.getD i 0
+  wr_set a_i := (gl.CG.ports fi).length
+  wr_set n_i := (gl.CG.repPiece fi).n
+  wr_set privOff := gl.repPrivOff.getD i 0
   have ha_le_n : a_i ≤ n_i := gl.CG.repPiece_ge fi
   have hn_le_max : n_i ≤ gl.maxRepN := gl.maxRepN_ge fi
   have hportsFn_i : gl.portsFn i = gl.CG.ports fi := by simp [GlueLayout.portsFn, hi, fi]
@@ -88,12 +88,12 @@ theorem liftOnePieceP1FillBr_meets {w : ℕ} {prog : Program} {f fillBrP : ℕ}
   have hpo_off_len : (offsets gl.c gl.portsFn).length = gl.c + 1 := length_offsets gl.c gl.portsFn
   have hrn_len : gl.repN.length = gl.c := gl.repN_len
   have hrpo_len : gl.repPrivOff.length = gl.c := gl.repPrivOff_len
-  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by omega) = start gl.portsFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by omega) = start gl.portsFn i + a_i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ, hportsFn_i]
+  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by wr_omega) = start gl.portsFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by wr_omega) = start gl.portsFn i + a_i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ, hportsFn_i]
   have hpd_sliceW : portsDataPtr + start gl.portsFn i + a_i < 2 ^ w := by
-    have := start_mono gl.portsFn (show i + 1 ≤ gl.c by omega); rw [start_succ, hportsFn_i] at this; omega
+    have := start_mono gl.portsFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ, hportsFn_i] at this; wr_omega
   have hports_lt_gb : ∀ p ∈ gl.CG.ports fi, p < gBrOf.length := fun p hp => by
     rw [hSc.gBrOf_len]; exact lt_of_lt_of_le (gl.CG.ports_lt fi p hp) gl.CG.u_le_Jn
   have hpriv_le_gb : privOff + (n_i - a_i) ≤ gBrOf.length := by
@@ -107,7 +107,7 @@ theorem liftOnePieceP1FillBr_meets {w : ℕ} {prog : Program} {f fillBrP : ℕ}
   have hpE_eq : pE = start gl.portsFn i + a_i := by rw [‹pE = _›]; exact hpo_u1
   subst hpE_eq
   sep_step -- a_i
-  have hai_eq : a_i_1 = a_i := by omega
+  have hai_eq : a_i_1 = a_i := by wr_omega
   subst hai_eq
   sep_step -- n_i
   have hni_eq : n_i_1 = n_i := by rw [‹n_i_1 = _›]; exact hrepN_i
@@ -131,7 +131,7 @@ theorem liftOnePieceP1FillBr_meets {w : ℕ} {prog : Program} {f fillBrP : ℕ}
   sep_apply (show Assn.block (brOfLoc + n_i) (gl.maxRepN - n_i) =
       Assn.block (brOfLoc + gl.repN.getD i 0) (gl.maxRepN - gl.repN.getD i 0) by rw [hrepN_eq])
   sep_step -- return 0
-  unfold liftOnePieceP1FillBrCost; rw [hrepN_eq]; push_cast; omega
+  unfold liftOnePieceP1FillBrCost; rw [hrepN_eq]; push_cast; wr_omega
 
 /-! ## Section 2: `liftOnePieceP1ExtPairsProg` -/
 
@@ -198,24 +198,24 @@ theorem liftOnePieceP1ExtPairs_meets {w : ℕ} {prog : Program} {f extTrP extJnP
       liftOnePieceP1ExtPairsCost (trFn i).length (jnFn i).length) := by
   sep_enter ⟨gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i⟩ with
     hi hWJ hSc htrCap hjnCap hjeW heluW helvW htoW htdW hjoW hjdW htrLW hjnLW h2trW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have helu_len : gl.eLocU.length = gl.CG.J.m := gl.eLocU_len
   have helv_len : gl.eLocV.length = gl.CG.J.m := gl.eLocV_len
   let fi : Fin gl.c := ⟨i, hi⟩
   have hto_off_len : (offsets gl.c trFn).length = gl.c + 1 := length_offsets gl.c trFn
   have hjo_off_len : (offsets gl.c jnFn).length = gl.c + 1 := length_offsets gl.c jnFn
-  have hto_u : (offsets gl.c trFn)[i]'(by omega) = start trFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hto_u1 : (offsets gl.c trFn)[i + 1]'(by omega) = start trFn i + (trFn i).length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ]
-  have hjo_u : (offsets gl.c jnFn)[i]'(by omega) = start jnFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by omega) = start jnFn i + (jnFn i).length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ]
+  have hto_u : (offsets gl.c trFn)[i]'(by wr_omega) = start trFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hto_u1 : (offsets gl.c trFn)[i + 1]'(by wr_omega) = start trFn i + (trFn i).length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ]
+  have hjo_u : (offsets gl.c jnFn)[i]'(by wr_omega) = start jnFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hjo_u1 : (offsets gl.c jnFn)[i + 1]'(by wr_omega) = start jnFn i + (jnFn i).length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ]
   have htd_sliceW : trDataPtr + start trFn i + (trFn i).length < 2 ^ w := by
-    have := start_mono trFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono trFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have hjd_sliceW : jnDataPtr + start jnFn i + (jnFn i).length < 2 ^ w := by
-    have := start_mono jnFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono jnFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have htr_lt_jm : ∀ eid ∈ trFn i, eid < gl.CG.J.m := fun eid heid => by
     obtain ⟨u, hu, hbt, _⟩ := (hSc.tr_mem fi eid).mp heid
     exact (hWJ.2.2.2.1 u hu).2.2.2.2.1 eid hbt |>.1
@@ -233,7 +233,7 @@ theorem liftOnePieceP1ExtPairs_meets {w : ℕ} {prog : Program} {f extTrP extJnP
   have htrE_eq : trE = start trFn i + (trFn i).length := by rw [‹trE = _›]; exact hto_u1
   subst htrE_eq
   sep_step -- trLen
-  have htrLen_eq : trLen = (trFn i).length := by omega
+  have htrLen_eq : trLen = (trFn i).length := by wr_omega
   subst htrLen_eq
   sep_step -- jnS
   have hjnS_eq : jnS = start jnFn i := by rw [‹jnS = _›]; exact hjo_u
@@ -242,7 +242,7 @@ theorem liftOnePieceP1ExtPairs_meets {w : ℕ} {prog : Program} {f extTrP extJnP
   have hjnE_eq : jnE = start jnFn i + (jnFn i).length := by rw [‹jnE = _›]; exact hjo_u1
   subst hjnE_eq
   sep_step -- jnLen
-  have hjnLen_eq : jnLen = (jnFn i).length := by omega
+  have hjnLen_eq : jnLen = (jnFn i).length := by wr_omega
   subst hjnLen_eq
   have htr_rejoin := targets_rejoin_piece trDataPtr gl.c i trFn hi
   have hjn_rejoin := targets_rejoin_piece jnDataPtr gl.c i jnFn hi
@@ -250,14 +250,14 @@ theorem liftOnePieceP1ExtPairs_meets {w : ℕ} {prog : Program} {f extTrP extJnP
   sep_apply (show Assn.block trLoc (2 * trCap) =
       Assn.block trLoc (2 * (trFn i).length) *
       Assn.block (trLoc + 2 * (trFn i).length) (2 * trCap - 2 * (trFn i).length) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_step from (gl.CG.J.m, gl.eLocU, gl.eLocV, trFn i) -- extTrP
   sep_apply htr_rejoin
   sep_apply hjn_rejoin.symm
   sep_apply (show Assn.block jnLoc (2 * jnCap) =
       Assn.block jnLoc (2 * (jnFn i).length) *
       Assn.block (jnLoc + 2 * (jnFn i).length) (2 * jnCap - 2 * (jnFn i).length) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_step from (gl.CG.J.m, W_J.joinEdges, gl.eLocU, gl.eLocV, jnFn i) -- extJnP
   sep_apply hjn_rejoin
   sep_apply (show Assn.list trOffPtr (offsets gl.c trFn) * Assn.list trDataPtr (targets gl.c trFn) =
@@ -265,6 +265,6 @@ theorem liftOnePieceP1ExtPairs_meets {w : ℕ} {prog : Program} {f extTrP extJnP
   sep_apply (show Assn.list jnOffPtr (offsets gl.c jnFn) * Assn.list jnDataPtr (targets gl.c jnFn) =
       Assn.adj jnOffPtr jnDataPtr gl.c jnFn from rfl)
   sep_step -- return 0
-  unfold liftOnePieceP1ExtPairsCost; push_cast; omega
+  unfold liftOnePieceP1ExtPairsCost; push_cast; wr_omega
 
 end MinorDecomp

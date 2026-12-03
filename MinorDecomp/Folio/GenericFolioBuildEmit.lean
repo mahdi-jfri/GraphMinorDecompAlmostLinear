@@ -75,7 +75,7 @@ private lemma runEmit_repack_suffix (k δ n p2 : ℕ)
       Assn.list (q + (K + 1) + n + (K + 1) + n + K * K) headL *
       Assn.list (q + (K + 1) + n + (K + 1) + n + K * K + K) omL ≤
     Assn.block p2 (gfPhase3Space k δ n) := by
-  dsimp only; set K := k + δ; set q := p2 + 4 * n + 4 * K + k + 2
+  dsimp only; wr_set K := k + δ; wr_set q := p2 + 4 * n + 4 * K + k + 2
   have hb10 := Assn.list_le_block (a := q) h10
   have hb11 := Assn.list_le_block (a := q + (K + 1)) h11
   have hb12 := Assn.list_le_block (a := q + (K + 1) + n) h12
@@ -90,8 +90,8 @@ private lemma runEmit_repack_suffix (k δ n p2 : ℕ)
         Assn.block (q + (K + 1) + n + (K + 1) + n + K * K) K *
         Assn.block (q + (K + 1) + n + (K + 1) + n + K * K + K) 2 := by gcongr
     _ = Assn.block p2 (gfPhase3Space k δ n) := by
-        repeat rw [block_mul_block (by omega)]
-        unfold gfPhase3Space; congr 1; dsimp only [K]; omega
+        repeat rw [block_mul_block (by wr_omega)]
+        unfold gfPhase3Space; congr 1; dsimp only [K]; wr_omega
 
 private def gfEmitAllRowsSpecAbs (w k δ nr : ℕ) (outCapFn : ℕ → ℕ) (rt : List ℕ) :
     Spec (EmitAllInput k δ) where
@@ -183,15 +183,15 @@ private theorem gfRunEmit_meets_abs {w k δ nr : ℕ} {outCapFn costEmit : ℕ �
       }.withCost fun x _ => costEmit x.1.n + 160) := by
   sep_enter ⟨G, X, C, cVTailOut, cTTailOut, om1, rowTbl, work2⟩
     with hG hXcard hcVTail hcTTail hscV hscT hom1 hrowTbl_fit hwork2_fit hhdr_fit hnr_w hKK_w
-  have hw1 : 1 < 2 ^ w := by omega
-  have hrowLen_w : rt.length < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hrowLen_w : rt.length < 2 ^ w := by wr_omega
   have hwork2_fit' : work2 + (6 * G.n + 7 * (k + δ) + k + (k + δ) * (k + δ) + 6) + outCapFn G.n < 2 ^ w := by
     unfold gfPhase3Space at hwork2_fit; dsimp only at hwork2_fit; exact hwork2_fit
   have houtCap_eq : nr * (2 * G.n + 4 * (k + δ) + (k + δ) * (k + δ) + 10) + 1 = outCapFn G.n :=
     houtCap_fn G.n
-  have honeCap_w : 2 * G.n + 4 * (k + δ) + (k + δ) * (k + δ) + 10 < 2 ^ w := by omega
+  have honeCap_w : 2 * G.n + 4 * (k + δ) + (k + δ) * (k + δ) + 10 < 2 ^ w := by wr_omega
   have houtCap_mul_w : nr * (2 * G.n + 4 * (k + δ) + (k + δ) * (k + δ) + 10) + 1 < 2 ^ w := by
-    rw [houtCap_eq]; omega
+    rw [houtCap_eq]; wr_omega
   generalize houtPtr_def : work2 + gfPhase3Space k δ G.n = outPtr0 at *
   generalize hPost : (fun (o : Outcome) (_ : Regs) =>
       ({ pre := _, post := fun ⟨G, X, _, _, _, _, rowTbl, work2⟩ args v =>
@@ -215,7 +215,7 @@ private theorem gfRunEmit_meets_abs {w k δ nr : ℕ} {outCapFn costEmit : ℕ �
   subst cVOff cVBuf cTOff cTBuf joinMat headBuf om2
   have houtPtr_eq : work2 + 4 * G.n + 4 * (k + δ) + k + 2 + (k + δ + 1) + G.n +
       (k + δ + 1) + G.n + (k + δ) * (k + δ) + (k + δ) + 2 = outPtr0 := by
-    rw [← houtPtr_def]; unfold gfPhase3Space; dsimp only; omega
+    rw [← houtPtr_def]; unfold gfPhase3Space; dsimp only; wr_omega
   sep_step -- outPtr := om2 + 2
   sep_step -- outCap := ...
   have hout0_free : Assn.free outPtr0 (outCapFn G.n) = Assn.list outPtr0 (List.replicate (outCapFn G.n) 0) := rfl
@@ -223,23 +223,23 @@ private theorem gfRunEmit_meets_abs {w k δ nr : ℕ} {outCapFn costEmit : ℕ �
   have houtPtr_reg : outPtr = outPtr0 := by rw [houtPtr]; exact houtPtr_eq
   sep_apply (congrArg (fun a => Assn.list a (List.replicate (outCapFn G.n) 0)) houtPtr_reg.symm)
   have hout_cap_ge : outCapFn G.n ≤ (List.replicate (outCapFn G.n) 0).length := by simp
-  have hout_cap_w : (List.replicate (outCapFn G.n) 0).length < 2 ^ w := by simp; omega
+  have hout_cap_w : (List.replicate (outCapFn G.n) 0).length < 2 ^ w := by simp; wr_omega
   sep_step from (⟨G, X, C, ⟨cVTailOut, cTTailOut, List.replicate (k + δ) 0, List.replicate (outCapFn G.n) 0, om1⟩⟩ : EmitAllInput k δ)
   clear hemit
   have hhdr_free : Assn.free hdr 2 = Assn.list hdr [0, 0] := rfl
   sep_apply hhdr_free
-  have houtPtr_w : outPtr < 2 ^ w := by rw [houtPtr_reg]; omega
-  have houtLen_w : out.length < 2 ^ w := by omega
+  have houtPtr_w : outPtr < 2 ^ w := by rw [houtPtr_reg]; wr_omega
+  have houtLen_w : out.length < 2 ^ w := by wr_omega
   sep_step -- mem[hdr] := outPtr
   sep_step -- mem[hdr + 1] := outLen
   have hv_eq : outPtr + outCap = outPtr0 + outCapFn G.n := by rw [houtPtr_reg, houtCap, houtCap_eq]
-  have hv_w : outPtr + outCap < 2 ^ w := by rw [hv_eq]; omega
+  have hv_w : outPtr + outCap < 2 ^ w := by rw [hv_eq]; wr_omega
   sep_step -- v := outPtr + outCap
   sep_apply (runEmit_repack_suffix k δ G.n work2
     (length_offsets (k + δ) C.cV)
-    (by rw [List.length_append, length_targets]; omega)
+    (by rw [List.length_append, length_targets]; wr_omega)
     (length_offsets (k + δ) C.cT)
-    (by rw [List.length_append, length_targets]; omega)
+    (by rw [List.length_append, length_targets]; wr_omega)
     C.joinMat_len
     (by assumption : head1.length = k + δ)
     (by assumption : om1_1.length = 2))
@@ -258,7 +258,6 @@ private theorem gfRunEmit_meets_abs {w k δ nr : ℕ} {outCapFn costEmit : ℕ �
   have hout_valid : IsGenericFolioOutput G X δ out :=
     (by assumption : X.card = k → IsGenericFolioOutput G X δ out) hXcard
   sep_exists hdr, out
-  omega
 
 theorem gfRunEmit_meets {w k δ : ℕ} {p : Program} {f emitAllP : ℕ}
     (hp : p.procs[f]? = some (gfRunEmit emitAllP))
@@ -359,7 +358,8 @@ theorem gfRunBuildEmit_meets {w k δ : ℕ} {p : Program} {f runBuildP runEmitP 
   refine SE.ret (EvalsTo.reg 19) (by rfl : (((Expr.reg 19).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   unfold gfRunBuildEmitSpec; dsimp only [Spec.withCost]
   sep_exists gAddr, brOff, brVerts, clEdges, availA, wBuf, winFlow, resMeta, hdr, out
-  unfold gfRunBuildEmitCost gfRunBuildCost gfRunEmitCost; dsimp only; push_cast; omega
+  · unfold gfRunBuildEmitCost gfRunBuildCost gfRunEmitCost; dsimp only; push_cast; wr_omega
+  · simpa [argRegs] using hv
 
 end
 

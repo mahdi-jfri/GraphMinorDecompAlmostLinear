@@ -44,7 +44,7 @@ theorem bandRect_cellBase_mono (F0 : ℕ) (cells : List Cell) (center : ℕ) {k 
     · refine le_trans (ih (Nat.lt_succ_iff.mp h)) ?_
       rw [lcRefineCellBase_succ]
       dsimp only
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     · rw [h]
 
 /-- Refining all cells, with no center, refines the cells in their order. -/
@@ -75,7 +75,7 @@ theorem bandRect_faceAs_lt {M : NodeMap} (hM : M.IsValid) (cs : List Cell)
   have hF : (refineOrdCellsDet M cs cs.length).F = lcRefineCellBase M.F cs cs.length cs.length := by
     rw [bandRect_refineOrdCellsDet_all, lcRefineCellBase_self_eq hM cs hcs hdist _ le_rfl,
       List.take_length]
-  have hmono := bandRect_cellBase_mono M.F cs cs.length (show k + 1 ≤ cs.length by omega)
+  have hmono := bandRect_cellBase_mono M.F cs cs.length (show k + 1 ≤ cs.length by wr_omega)
   have hsucc := lcRefineCellBase_succ M.F cs cs.length k
   have h0 := bandRect_cellBase_mono M.F cs cs.length (Nat.zero_le cs.length)
   rw [lcRefineCellBase_zero] at h0
@@ -87,13 +87,13 @@ theorem bandRect_faceAs_lt {M : NodeMap} (hM : M.IsValid) (cs : List Cell)
   unfold lcCellRefMeta
   split_ifs at hsucc ⊢ with h2 h3
   · dsimp only
-    omega
+    wr_omega
   · dsimp only
-    omega
+    wr_omega
   · obtain ⟨-, -, hf, -⟩ := hcs (cs.getD k emptyCell)
       (by rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk)
     try dsimp only
-    omega
+    wr_omega
 
 namespace BandStripRectInput
 
@@ -118,7 +118,7 @@ theorem faceAs_lt (h : BandStripFacts x) (g : x.Guards) :
       (cellsTrG g).length = x.MtrG g.hOut := refine_M g
   rw [hfa, hM] at hlt
   have := g.hrim
-  omega
+  wr_omega
 
 /-- **The boundary cycle map has four more flags for each society vertex** than the traced map: the
 corners `csTrH` are boundary cycle corners (`findRimCornersDet_isRimCorners`), and the boundary
@@ -128,7 +128,7 @@ theorem MrimH_F (h : BandStripFacts x) (g : x.Guards) :
   have cf := cutFacts_of h
   obtain ⟨hval, -, happ, -, -⟩ := mtr_facts h g
   have hrc := findRimCornersDet_isRimCorners hval.1 cf.hSst.2.1
-    (by have := cf.hsites4; omega) happ
+    (by have := cf.hsites4; wr_omega) happ
   unfold MrimH csTrH
   exact (rimFold_spec_ext hval cf.hsites4 cf.hSst.2.1 hrc).1
 

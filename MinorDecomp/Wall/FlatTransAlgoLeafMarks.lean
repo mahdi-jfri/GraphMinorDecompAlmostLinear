@@ -56,7 +56,7 @@ theorem flatMarkLeafColumn_meets {w : ℕ} {p : Program} {f : ℕ}
   dsimp only [Spec.withCost, flatMarkLeafColumnSpec]
   unfold flatLeafMarks
   sep_run
-  all_goals split_ifs <;> first | rfl | omega
+  all_goals split_ifs <;> first | rfl | wr_omega
 
 /-- Leaf-column marking is deterministic. -/
 theorem flatMarkLeafColumn_noRand : flatMarkLeafColumn.NoRand := by
@@ -79,7 +79,7 @@ theorem flatLeafMarks_getD {marks : List ℕ} {col j : ℕ}
   all_goals rw [List.getD_eq_getElem _ 0 (by simpa only [List.length_set] using hj)]
   all_goals try rw [List.getD_eq_getElem marks 0 hj]
   all_goals simp only [List.getElem_set]
-  all_goals split_ifs <;> omega
+  all_goals split_ifs <;> wr_omega
 
 end
 

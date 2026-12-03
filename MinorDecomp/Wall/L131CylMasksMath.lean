@@ -56,7 +56,7 @@ public section
 private lemma c1_cycle_encode_length (C : Cycle) :
     C.encode.length = 1 + C.verts.length + 1 + C.edges.length := by
   simp only [Cycle.encode, encList, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 lemma flatMap_cycle_encode_length (Cs : List Cycle) :
     (Cs.flatMap Cycle.encode).length = (Cs.map fun C => C.encode.length).sum := by
@@ -71,13 +71,13 @@ lemma l131RingStart_succ (Cs : List Cycle) {i : ℕ} (hi : i < Cs.length) :
   rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some,
     List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
     c1_cycle_encode_length]
-  omega
+  wr_omega
 
 lemma l131RingStart_end (Cs : List Cycle) :
     l131RingStart Cs Cs.length = (encodeCycles Cs).length := by
   unfold l131RingStart encodeCycles
   rw [List.take_length, List.length_cons, flatMap_cycle_encode_length]
-  omega
+  wr_omega
 
 lemma l131RingStart_mono (Cs : List Cycle) {i j : ℕ} (hij : i ≤ j) :
     l131RingStart Cs i ≤ l131RingStart Cs j := by
@@ -85,9 +85,9 @@ lemma l131RingStart_mono (Cs : List Cycle) {i j : ℕ} (hij : i ≤ j) :
   | refl => exact le_rfl
   | @step k _ ih =>
     by_cases hk : k < Cs.length
-    · rw [l131RingStart_succ Cs hk]; omega
-    · have h1 : Cs.take (k + 1) = Cs := List.take_of_length_le (by omega)
-      have h2 : Cs.take k = Cs := List.take_of_length_le (by omega)
+    · rw [l131RingStart_succ Cs hk]; wr_omega
+    · have h1 : Cs.take (k + 1) = Cs := List.take_of_length_le (by wr_omega)
+      have h2 : Cs.take k = Cs := List.take_of_length_le (by wr_omega)
       unfold l131RingStart at ih ⊢
       rw [h2] at ih
       rw [show k.succ = k + 1 from rfl, h1]
@@ -102,9 +102,9 @@ lemma encodeCycles_length_ge (Cs : List Cycle) :
   | zero => intro _; simp [l131RingStart]
   | succ k ih =>
     intro hk
-    have h1 := ih (by omega)
-    rw [l131RingStart_succ Cs (by omega)]
-    omega
+    have h1 := ih (by wr_omega)
+    rw [l131RingStart_succ Cs (by wr_omega)]
+    wr_omega
 
 /-- Decomposition of `encodeCycles Cs` around cycle `i < Cs.length`. -/
 lemma encodeCycles_split_at (Cs : List Cycle) {i : ℕ} (hi : i < Cs.length) :
@@ -126,7 +126,7 @@ lemma encodeCycles_split_at (Cs : List Cycle) {i : ℕ} (hi : i < Cs.length) :
     rw [← hCs]
     simp only [List.cons_append, List.nil_append, List.append_assoc]
   · simp only [pref, List.length_cons, flatMap_cycle_encode_length, l131RingStart]
-    omega
+    wr_omega
 
 lemma encodeCycles_getD_vLen (Cs : List Cycle) {i : ℕ} (hi : i < Cs.length) :
     (encodeCycles Cs).getD (l131RingStart Cs i) 0 = (Cs[i]'hi).verts.length := by
@@ -213,7 +213,7 @@ lemma l131PinShrunk_false_eq_tables (R : Rendition) {i : ℕ} (hi : i < R.cells.
   intro nC fP np
   have hnp : np = (R.cells[i]'hi).ports.length := by
     dsimp only [np]
-    rw [offsets_getD fP (by omega : i + 1 ≤ nC), offsets_getD fP (by omega : i ≤ nC),
+    rw [offsets_getD fP (by wr_omega : i + 1 ≤ nC), offsets_getD fP (by wr_omega : i ≤ nC),
       start_succ, Nat.add_sub_cancel_left]
     simp only [fP, List.getD_eq_getElem _ _ hi]
   have hface : (R.cells.map Cell.face).getD i 0 = (R.cells[i]'hi).face := by
@@ -229,8 +229,8 @@ lemma l131PinShrunk_false_eq_tables (R : Rendition) {i : ℕ} (hi : i < R.cells.
 private lemma refineCellAtCorners_F_bounds (M : NodeMap) (cs : List (Fin M.F)) :
     M.F ≤ (refineCellAtCorners M cs).F ∧ (refineCellAtCorners M cs).F ≤ M.F + 12 := by
   match cs with
-  | [x₀, x₁] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; omega
-  | [x₀, x₁, x₂] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; omega
+  | [x₀, x₁] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; wr_omega
+  | [x₀, x₁, x₂] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; wr_omega
   | [] | [_] | _ :: _ :: _ :: _ :: _ => simp [refineCellAtCorners]
 
 private lemma refineCellDet_F_ge (M : NodeMap) (c : Cell) : M.F ≤ (refineCellDet M c).F := by
@@ -274,11 +274,11 @@ private lemma refineOrdPrefix_F_mono (M : NodeMap) (cells : List Cell) (center :
   induction hjk with
   | refl => exact le_rfl
   | @step m _ ih =>
-    have hm : m < cells.length := by omega
+    have hm : m < cells.length := by wr_omega
     rw [refineOrdPrefix_succ_m M cells center hm]
     split_ifs
-    · exact ih (by omega)
-    · exact le_trans (ih (by omega)) (refineCellDet_F_ge _ _)
+    · exact ih (by wr_omega)
+    · exact le_trans (ih (by wr_omega)) (refineCellDet_F_ge _ _)
 
 lemma l131PinMap_F_ge (R : Rendition) : R.map.F ≤ (l131PinMap R).F := by
   unfold l131PinMap refineOrdCellsDet
@@ -331,13 +331,13 @@ private lemma refineOrdPrefix_cell_ready {S : Society} {R : Rendition}
     simp only [ordPref, List.mem_filter] at hj
     have hj_lt : j.1 < i := by
       obtain ⟨k, hk, hget⟩ := List.getElem_of_mem hj.1
-      have hk' : k < i := by simp at hk; omega
+      have hk' : k < i := by simp at hk; wr_omega
       have hval : j.1 = k := by
         have := congrArg Fin.val hget
         simp [List.getElem_take, List.getElem_finRange] at this
-        omega
-      omega
-    have hj_ne : j ≠ ⟨i, hi⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; omega
+        wr_omega
+      wr_omega
+    have hj_ne : j ≠ ⟨i, hi⟩ := fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega
     exact hR.cells_face_disjoint hj_ne hcf hfi0
   refine ⟨by rw [hMi_eq]; exact ms.valid.1, hF_le, ?_⟩
   rw [hMi_eq]
@@ -352,7 +352,7 @@ lemma l131PinBase_add_four_le {S : Society} {R : Rendition}
   obtain ⟨hnd, _, _, _, _⟩ := hR.cell_props (List.getElem_mem hi)
   have hscan := (scanFaceCornersDet_spec hMi_val hnd happ).1
   have hlen : (scanFaceCornersDet (refineOrdPrefix R.map R.cells R.center i) ⟨(R.cells[i]'hi).face, hfi⟩
-      (R.cells[i]'hi).ports).length = 2 := by omega
+      (R.cells[i]'hi).ports).length = 2 := by wr_omega
   have hstep : (refineOrdPrefix R.map R.cells R.center (i + 1)).F = l131PinBase R i + 4 := by
     rw [refineOrdPrefix_succ_m R.map R.cells R.center hi, ite_eq_right hne]
     unfold refineCellDet l131PinBase
@@ -367,10 +367,10 @@ lemma l131PinBase_add_four_le {S : Society} {R : Rendition}
         cases l2 with
         | cons _ _ => simp [hres] at hlen
         | nil => rfl
-  have hmono := refineOrdPrefix_F_mono R.map R.cells R.center (by omega : i + 1 ≤ R.cells.length) le_rfl
+  have hmono := refineOrdPrefix_F_mono R.map R.cells R.center (by wr_omega : i + 1 ≤ R.cells.length) le_rfl
   rw [refineOrdPrefix_full_m] at hmono
   change _ ≤ (refineOrdCellsDet R.map R.cells R.center).F
-  omega
+  wr_omega
 
 /-- For a non-centre cell with 3 terminals, `l131PinBase R i + 12 ≤ (l131PinMap R).F`. -/
 lemma l131PinBase_add_twelve_le {S : Society} {R : Rendition}
@@ -381,7 +381,7 @@ lemma l131PinBase_add_twelve_le {S : Society} {R : Rendition}
   obtain ⟨hnd, _, _, _, _⟩ := hR.cell_props (List.getElem_mem hi)
   have hscan := (scanFaceCornersDet_spec hMi_val hnd happ).1
   have hlen : (scanFaceCornersDet (refineOrdPrefix R.map R.cells R.center i) ⟨(R.cells[i]'hi).face, hfi⟩
-      (R.cells[i]'hi).ports).length = 3 := by omega
+      (R.cells[i]'hi).ports).length = 3 := by wr_omega
   have hstep : (refineOrdPrefix R.map R.cells R.center (i + 1)).F = l131PinBase R i + 12 := by
     rw [refineOrdPrefix_succ_m R.map R.cells R.center hi, ite_eq_right hne]
     unfold refineCellDet l131PinBase
@@ -402,10 +402,10 @@ lemma l131PinBase_add_twelve_le {S : Society} {R : Rendition}
             change (((_ : NodeMap).addEdge _ _).addEdge _ _).F = _
             have h1 : ∀ (N : NodeMap) (x y : Fin N.F), (N.addEdge x y).F = N.F + 4 := fun _ _ _ => rfl
             rw [h1, h1, h1]
-  have hmono := refineOrdPrefix_F_mono R.map R.cells R.center (by omega : i + 1 ≤ R.cells.length) le_rfl
+  have hmono := refineOrdPrefix_F_mono R.map R.cells R.center (by wr_omega : i + 1 ≤ R.cells.length) le_rfl
   rw [refineOrdPrefix_full_m] at hmono
   change _ ≤ (refineOrdCellsDet R.map R.cells R.center).F
-  omega
+  wr_omega
 
 lemma l131CenterFace_lt_F {S : Society} {R : Rendition}
     (hR : R.IsRendition S) (hCyl : R.IsCylindrical) :
@@ -423,8 +423,8 @@ lemma l131PinShrunk_lt_F {S : Society} {R : Rendition}
   have hF_ge := l131PinMap_F_ge R
   split_ifs with h1 h2 h3
   · exact Nat.lt_of_lt_of_le hf hF_ge
-  · have := l131PinBase_add_four_le hR hCyl hi h1 h2; omega
-  · have := l131PinBase_add_twelve_le hR hCyl hi h1 h3; omega
+  · have := l131PinBase_add_four_le hR hCyl hi h1 h2; wr_omega
+  · have := l131PinBase_add_twelve_le hR hCyl hi h1 h3; wr_omega
   · exact Nat.lt_of_lt_of_le hf hF_ge
 
 lemma l131EdgeToCell_spec {S : Society} {R : Rendition} (hR : R.IsRendition S)
@@ -529,12 +529,12 @@ lemma l131Cyl_traceGnd_pre {S : Society} {R : Rendition}
     by_cases hp2 : (R.cells[eToC.getD (C.edges.getD (ps.getD idx 0) 0) 0]'hci).ports.length = 2
     · rw [ite_eq_left hp2]
       have h4 := l131PinBase_add_four_le hR hCyl hci hne hp2
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     · rw [ite_eq_right hp2]
       by_cases hp3 : (R.cells[eToC.getD (C.edges.getD (ps.getD idx 0) 0) 0]'hci).ports.length = 3
       · rw [ite_eq_left hp3]
         have h12 := l131PinBase_add_twelve_le hR hCyl hci hne hp3
-        dsimp only; split_ifs <;> omega
+        dsimp only; split_ifs <;> wr_omega
       · rw [ite_eq_right hp3]
         obtain ⟨_, _, _, hf, _⟩ := hR.cell_props (List.getElem_mem hci)
         exact Nat.lt_of_lt_of_le hf (l131PinMap_F_ge R)

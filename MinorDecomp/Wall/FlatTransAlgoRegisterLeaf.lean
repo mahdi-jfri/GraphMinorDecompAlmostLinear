@@ -50,7 +50,7 @@ theorem flatRegisterPathLeaf_meets {w : ℕ} {p : Program} {f markP : ℕ}
   sep_enter ⟨verts, labels, marks, index⟩ with hi hv hlabel hbound hspace hw
   have hgetV := List.getD_eq_getElem verts 0 hi
   have hgetL := List.getD_eq_getElem labels 0 hv
-  have hc : labels.getD (verts.getD index 0) 0 - 1 < marks.length := by omega
+  have hc : labels.getD (verts.getD index 0) 0 - 1 < marks.length := by wr_omega
   sep_step
   sep_step
   sep_step

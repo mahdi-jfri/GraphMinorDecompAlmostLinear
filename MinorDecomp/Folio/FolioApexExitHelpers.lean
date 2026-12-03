@@ -54,15 +54,15 @@ private lemma list_set_pad_one (pre : List ℕ) (rem x : ℕ) (hrem : 0 < rem) :
     (pre ++ List.replicate rem 0).set pre.length x =
       (pre ++ [x]) ++ List.replicate (rem - 1) 0 := by
   rw [List.set_append, ite_eq_right (Nat.lt_irrefl _), Nat.sub_self,
-      show rem = (rem - 1) + 1 by omega, List.replicate_succ, List.set_cons_zero]
+      show rem = (rem - 1) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero]
   simp [List.append_assoc]
 
 private lemma list_set_pad_two (pre : List ℕ) (rem u v : ℕ) (hrem : 2 ≤ rem) :
     ((pre ++ List.replicate rem 0).set pre.length u).set (pre.length + 1) v =
       (pre ++ [u, v]) ++ List.replicate (rem - 2) 0 := by
-  rw [list_set_pad_one pre rem u (by omega)]
+  rw [list_set_pad_one pre rem u (by wr_omega)]
   have hlen : (pre ++ [u]).length = pre.length + 1 := by simp
-  rw [← hlen, list_set_pad_one (pre ++ [u]) (rem - 1) v (by omega)]
+  rw [← hlen, list_set_pad_one (pre ++ [u]) (rem - 1) v (by wr_omega)]
   simp [List.append_assoc, Nat.sub_sub]
 
 private lemma edgeCells_append' (xs ys : List (ℕ × ℕ)) :
@@ -94,7 +94,7 @@ lemma block_merge_eq' {a b n m : ℕ} (h : b = a + n) :
 lemma block_merge2' {a b c : ℕ} (h1 : a ≤ b) (h2 : b ≤ c) :
     Assn.block a (b - a) * Assn.block b (c - b) = Assn.block a (c - a) := by
   have h := Assn.block_add a (b - a) (c - b)
-  rw [Nat.add_sub_of_le h1, show (b - a) + (c - b) = c - a by omega] at h
+  rw [Nat.add_sub_of_le h1, show (b - a) + (c - b) = c - a by wr_omega] at h
   exact h.symm
 
 lemma free_le_block' (a n : ℕ) : Assn.free a n ≤ Assn.block a n :=
@@ -112,29 +112,29 @@ private lemma encLists_length' (ls : List (List ℕ)) :
   simp only [List.length_cons, List.length_flatMap]
   induction ls with
   | nil => simp
-  | cons x tl ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+  | cons x tl ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
 
 private lemma flatMap_encList_length' (ls : List (List ℕ)) :
     (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
-  have := encLists_length' ls; unfold encLists at this; simp only [List.length_cons] at this; omega
+  have := encLists_length' ls; unfold encLists at this; simp only [List.length_cons] at this; wr_omega
 
 private lemma treeDecomp_encode_length' (D : TreeDecomp) :
     D.encode.length = 2 + D.k + bagTotalSize D + 2 * D.treeEdges.length := by
   unfold TreeDecomp.encode TreeDecomp.k bagTotalSize
-  rw [List.length_append, encLists_length', encPairs_length]; omega
+  rw [List.length_append, encLists_length', encPairs_length]; wr_omega
 
 lemma decompSize_le_encode_length (D : TreeDecomp) :
     decompSize D ≤ D.encode.length := by
-  have := treeDecomp_encode_length' D; unfold decompSize; omega
+  have := treeDecomp_encode_length' D; unfold decompSize; wr_omega
 
 private lemma encLists_get_len (ls : List (List ℕ)) (rest : List ℕ) {t : ℕ} (ht : t < ls.length) :
     let pos := 1 + ((ls.take t).flatMap encList).length
     (encLists ls ++ rest)[pos]'(by
       dsimp only [pos]
-      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by omega)]
+      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by wr_omega)]
       have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop t ls)
       simp only [List.map_append, List.sum_append] at hsp
-      omega) = (ls[t]'ht).length := by
+      wr_omega) = (ls[t]'ht).length := by
   intro pos
   have hsplit : ls = ls.take t ++ ls[t]'ht :: ls.drop (t + 1) := by
     rw [← List.drop_eq_getElem_cons ht, List.take_append_drop]
@@ -146,13 +146,13 @@ private lemma encLists_get_len (ls : List (List ℕ)) (rest : List ℕ) {t : ℕ
       conv_lhs => rw [hsplit]
       rw [List.flatMap_append, List.flatMap_cons]; simp [encList, List.append_assoc]
     unfold encLists; rw [heq1]; simp [List.append_assoc]
-  have hlen1 : (ls.length :: (ls.take t).flatMap encList).length = pos := by simp [pos]; omega
+  have hlen1 : (ls.length :: (ls.take t).flatMap encList).length = pos := by simp [pos]; wr_omega
   simp only [henc]
   have hlt1 : pos < ((ls.length :: (ls.take t).flatMap encList) ++ ((ls[t]'ht).length :: ls[t]'ht)).length := by
-    rw [List.length_append, hlen1, List.length_cons]; omega
+    rw [List.length_append, hlen1, List.length_cons]; wr_omega
   have hlt2 : pos < (((ls.length :: (ls.take t).flatMap encList) ++ ((ls[t]'ht).length :: ls[t]'ht)) ++
-      (ls.drop (t + 1)).flatMap encList).length := by rw [List.length_append]; omega
-  rw [List.getElem_append_left hlt2, List.getElem_append_left hlt1, List.getElem_append_right (by omega)]
+      (ls.drop (t + 1)).flatMap encList).length := by rw [List.length_append]; wr_omega
+  rw [List.getElem_append_left hlt2, List.getElem_append_left hlt1, List.getElem_append_right (by wr_omega)]
   simp [hlen1]
 
 private lemma encLists_get_elem (ls : List (List ℕ)) (rest : List ℕ) {t i : ℕ}
@@ -160,11 +160,11 @@ private lemma encLists_get_elem (ls : List (List ℕ)) (rest : List ℕ) {t i : 
     let pos := 1 + ((ls.take t).flatMap encList).length + 1 + i
     (encLists ls ++ rest)[pos]'(by
       dsimp only [pos]
-      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by omega)]
+      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by wr_omega)]
       have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop t ls)
       rw [List.drop_eq_getElem_cons ht] at hsp
       simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at hsp
-      omega) = (ls[t]'ht)[i]'hi := by
+      wr_omega) = (ls[t]'ht)[i]'hi := by
   intro pos
   have hsplit : ls = ls.take t ++ ls[t]'ht :: ls.drop (t + 1) := by
     rw [← List.drop_eq_getElem_cons ht, List.take_append_drop]
@@ -177,34 +177,34 @@ private lemma encLists_get_elem (ls : List (List ℕ)) (rest : List ℕ) {t i : 
       rw [List.flatMap_append, List.flatMap_cons]; simp [encList, List.append_assoc]
     unfold encLists; rw [heq1]; simp [List.append_assoc]
   have hlen1 : (ls.length :: (ls.take t).flatMap encList ++ [(ls[t]'ht).length]).length =
-      1 + ((ls.take t).flatMap encList).length + 1 := by simp; omega
+      1 + ((ls.take t).flatMap encList).length + 1 := by simp; wr_omega
   simp only [henc]
   have hlt1 : pos < ((ls.length :: (ls.take t).flatMap encList ++ [(ls[t]'ht).length]) ++ (ls[t]'ht)).length := by
-    rw [List.length_append, hlen1]; omega
+    rw [List.length_append, hlen1]; wr_omega
   have hlt2 : pos < (((ls.length :: (ls.take t).flatMap encList ++ [(ls[t]'ht).length]) ++ (ls[t]'ht)) ++
-      (ls.drop (t + 1)).flatMap encList).length := by rw [List.length_append]; omega
-  rw [List.getElem_append_left hlt2, List.getElem_append_left hlt1, List.getElem_append_right (by omega)]
+      (ls.drop (t + 1)).flatMap encList).length := by rw [List.length_append]; wr_omega
+  rw [List.getElem_append_left hlt2, List.getElem_append_left hlt1, List.getElem_append_right (by wr_omega)]
   have hsub : pos - (ls.length :: (ls.take t).flatMap encList ++ [(ls[t]'ht).length]).length = i := by
-    rw [hlen1]; dsimp only [pos]; omega
+    rw [hlen1]; dsimp only [pos]; wr_omega
   simp only [hsub]
 
 private lemma encode_get_treeEdges_len' (D : TreeDecomp) :
     let pos := (encLists D.bags).length
-    D.encode[pos]'(by unfold TreeDecomp.encode; rw [List.length_append, encPairs_length]; omega) =
+    D.encode[pos]'(by unfold TreeDecomp.encode; rw [List.length_append, encPairs_length]; wr_omega) =
       D.treeEdges.length := by
   intro pos; unfold TreeDecomp.encode encPairs; rw [List.getElem_append_right le_rfl]; simp
 
 private lemma encode_get_treeEdges_cell' (D : TreeDecomp) {j : ℕ} (hj : j < 2 * D.treeEdges.length) :
     let pos := (encLists D.bags).length + 1 + j
-    D.encode[pos]'(by unfold TreeDecomp.encode; rw [List.length_append, encPairs_length]; omega) =
-      (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega) := by
+    D.encode[pos]'(by unfold TreeDecomp.encode; rw [List.length_append, encPairs_length]; wr_omega) =
+      (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega) := by
   intro pos
   have henc : D.encode = (encLists D.bags ++ [D.treeEdges.length]) ++ edgeCells D.treeEdges := by
     simp [TreeDecomp.encode, encPairs, edgeCells, List.append_assoc]
   have hlen1 : (encLists D.bags ++ [D.treeEdges.length]).length = (encLists D.bags).length + 1 := by simp
   simp only [henc]
-  rw [List.getElem_append_right (by omega)]
-  have hsub : pos - (encLists D.bags ++ [D.treeEdges.length]).length = j := by rw [hlen1]; dsimp only [pos]; omega
+  rw [List.getElem_append_right (by wr_omega)]
+  have hsub : pos - (encLists D.bags ++ [D.treeEdges.length]).length = j := by rw [hlen1]; dsimp only [pos]; wr_omega
   simp only [hsub]
 
 /-! ## Section 2: Helper procedures and their specifications -/
@@ -727,25 +727,25 @@ theorem folioApexExtractQuotVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexExtractQuotVert) :
     Meets w prog f (folioApexExtractQuotVertSpec w) := by
   sep_enter arg with h10 hVal hu hexpLen hexpBin hcap hoS hnbS hexpP hnewIdP hqEdgesP
-  set nbrs := incNbrList arg.H arg.u
-  set lo0 := start (incNbrList arg.H) arg.u
-  set iu := qNewId arg.exposed arg.u
+  wr_set nbrs := incNbrList arg.H arg.u
+  wr_set lo0 := start (incNbrList arg.H) arg.u
+  wr_set iu := qNewId arg.exposed arg.u
   let stepFn (v : ℕ) : Option (ℕ × ℕ) :=
     if arg.u < v ∧ arg.exposed.getD v 0 = 1 then some (iu, qNewId arg.exposed v) else none
   sep_apply (adj_eq oS nbS arg.H.n (incNbrList arg.H)).symm
   have hlo_len := length_offsets arg.H.n (incNbrList arg.H)
   have hnb_len := length_targets arg.H.n (incNbrList arg.H)
-  have hO0 : (offsets arg.H.n (incNbrList arg.H))[arg.u]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets arg.H.n (incNbrList arg.H))[arg.u + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets arg.H.n (incNbrList arg.H))[arg.u]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets arg.H.n (incNbrList arg.H))[arg.u + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step -- lo
   sep_step -- hi
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
   have hfm_mono : ∀ k ≤ nbrs.length, ((nbrs.take k).filterMap stepFn).length ≤ (nbrs.filterMap stepFn).length := by
     intro k hk
     have hsp := congrArg (fun l => (l.filterMap stepFn).length) (List.take_append_drop k nbrs)
-    rw [List.filterMap_append, List.length_append] at hsp; omega
+    rw [List.filterMap_append, List.length_append] at hsp; wr_omega
   sep_for (fun idx (tmp : ℕ × ℕ × ℕ) =>
     let cur := arg.pre ++ (nbrs.take (idx - lo0)).filterMap stepFn
     ⟨[oS, nbS, expP, newIdP, qEdgesP, arg.u, iu, cur.length, lo0, lo0 + nbrs.length, idx,
@@ -758,30 +758,30 @@ theorem folioApexExtractQuotVert_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list newIdP (qNewIdArr arg.H.n arg.exposed),
        Assn.list qEdgesP (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0)]⟩)
     with ⟨v_t, ev_t, iv_t⟩
-  · set j := idx - lo0
-    have hj_lt : j < nbrs.length := by omega
-    have hlo_eq : lo0 + j = idx := by omega
-    set vj := nbrs[j]'hj_lt
+  · wr_set j := idx - lo0
+    have hj_lt : j < nbrs.length := by wr_omega
+    have hlo_eq : lo0 + j = idx := by wr_omega
+    wr_set vj := nbrs[j]'hj_lt
     have hidx_lt : idx < (targets arg.H.n (incNbrList arg.H)).length := by
       rw [hnb_len]
-      have hst := start_mono (incNbrList arg.H) (show arg.u + 1 ≤ arg.H.n by omega)
+      have hst := start_mono (incNbrList arg.H) (show arg.u + 1 ≤ arg.H.n by wr_omega)
       rw [start_succ] at hst
-      dsimp only [lo0, nbrs] at *; omega
+      dsimp only [lo0, nbrs] at *; wr_omega
     have hget_nb : (targets arg.H.n (incNbrList arg.H))[idx]'hidx_lt = vj := by
       have h1 := targets_getD (n := arg.H.n) (G := incNbrList arg.H) hu (show j < (incNbrList arg.H arg.u).length from hj_lt)
       rw [← List.getD_eq_getElem _ 0, ← hlo_eq, h1, List.getD_eq_getElem _ _ hj_lt]
     have hvj_lt : vj < arg.H.n := incNbrList_lt hVal (List.getElem_mem hj_lt)
-    set cur := arg.pre ++ (nbrs.take j).filterMap stepFn
+    wr_set cur := arg.pre ++ (nbrs.take j).filterMap stepFn
     have hcap' : arg.pre.length + (nbrs.filterMap stepFn).length ≤ arg.capE := hcap
     have hcur_le : cur.length ≤ arg.capE := by
       simp only [cur, List.length_append]
-      have h1 := hfm_mono j (by omega); omega
+      have h1 := hfm_mono j (by wr_omega); wr_omega
     have htake : nbrs.take (idx + 1 - lo0) = nbrs.take j ++ [vj] := by
-      rw [show idx + 1 - lo0 = j + 1 by omega]; exact List.take_succ_eq_append_getElem hj_lt
+      rw [show idx + 1 - lo0 = j + 1 by wr_omega]; exact List.take_succ_eq_append_getElem hj_lt
     sep_step -- v := mem[nbS + idx]
     rw [hget_nb] at hv; subst hv
     sep_step -- if u < vj
-    · have hvj_exp : vj < arg.exposed.length := by omega
+    · have hvj_exp : vj < arg.exposed.length := by wr_omega
       sep_step -- seq_assoc
       sep_step -- ev := mem[expP + vj]
       subst hev
@@ -795,28 +795,28 @@ theorem folioApexExtractQuotVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_eq]
           simp [cur, List.append_assoc]
         have hcur_lt_cap : cur.length < arg.capE := by
-          have h1 := hfm_mono (j + 1) (by omega)
+          have h1 := hfm_mono (j + 1) (by wr_omega)
           have h2 : ((nbrs.take (j + 1)).filterMap stepFn).length =
               ((nbrs.take j).filterMap stepFn).length + 1 := by
             rw [List.take_succ_eq_append_getElem hj_lt, List.filterMap_append, List.filterMap_cons,
                 List.filterMap_nil, hstep_eq]; simp
           simp only [cur, List.length_append] at *
-          omega
+          wr_omega
         have hvj_nid : vj < (qNewIdArr arg.H.n arg.exposed).length := by rw [qNewIdArr_length]; exact hvj_lt
         have hiv_get : (qNewIdArr arg.H.n arg.exposed)[vj]'hvj_nid =
             qNewId arg.exposed vj := qNewIdArr_getElem hvj_lt hev1
         have hiu_lt : iu < 2 ^ w := by
           have : iu ≤ arg.H.n := by
             have := List.length_filter_le (fun w => decide (arg.exposed.getD w 0 = 1)) (List.range arg.u)
-            simp only [List.length_range] at this; unfold iu qNewId; omega
-          omega
+            simp only [List.length_range] at this; unfold iu qNewId; wr_omega
+          wr_omega
         have hiv_lt : qNewId arg.exposed vj < 2 ^ w := by
           have : qNewId arg.exposed vj ≤ arg.H.n := by
             have := List.length_filter_le (fun w => decide (arg.exposed.getD w 0 = 1)) (List.range vj)
-            simp only [List.length_range] at this; unfold qNewId; omega
-          omega
+            simp only [List.length_range] at this; unfold qNewId; wr_omega
+          wr_omega
         have hbuf_len : (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0).length = 2 * arg.capE := by
-          rw [List.length_append, length_edgeCells, List.length_replicate]; omega
+          rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
         sep_step -- seq_assoc
         sep_step -- iv := mem[newIdP + vj]
         rw [hiv_get] at hiv; subst hiv
@@ -830,26 +830,26 @@ theorem folioApexExtractQuotVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             edgeCells (cur ++ [(iu, qNewId arg.exposed vj)]) ++
               List.replicate (2 * arg.capE - 2 * (cur ++ [(iu, qNewId arg.exposed vj)]).length) 0 := by
           have hlen_ec : (edgeCells cur).length = cur.length + cur.length := length_edgeCells cur
-          have hset := list_set_pad_two (edgeCells cur) (2 * arg.capE - 2 * cur.length) iu (qNewId arg.exposed vj) (by omega)
+          have hset := list_set_pad_two (edgeCells cur) (2 * arg.capE - 2 * cur.length) iu (qNewId arg.exposed vj) (by wr_omega)
           rw [hlen_ec] at hset
           rw [hset]; conv_rhs => rw [edgeCells_append', edgeCells_singleton']
           simp only [List.length_append, List.length_singleton, List.append_assoc,
-            show 2 * arg.capE - 2 * cur.length - 2 = 2 * arg.capE - 2 * (cur.length + 1) by omega]
+            show 2 * arg.capE - 2 * cur.length - 2 = 2 * arg.capE - 2 * (cur.length + 1) by wr_omega]
         rw [hbuf_upd, ← hcur_next]
         have hcur_len_eq : cur.length + 1 = (arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn).length := by
           rw [hcur_next]; simp
         rw [hcur_len_eq]
         sep_run
-      · have hev0 : arg.exposed.getD vj 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hvj_exp]; omega
-        have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by omega)]
+      · have hev0 : arg.exposed.getD vj 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hvj_exp]; wr_omega
+        have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by wr_omega)]
         have hcur_next : arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn = cur := by
           rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_none]; simp [cur]
         rw [hcur_next]; sep_run
-    · have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by omega)]
+    · have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by wr_omega)]
       have hcur_next : arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn = cur := by
         rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_none]; simp [cur]
       rw [hcur_next]; sep_run
-  · have hfin : lo0 + nbrs.length - lo0 = nbrs.length := by omega
+  · have hfin : lo0 + nbrs.length - lo0 = nbrs.length := by wr_omega
     rw [hfin, List.take_length]
     sep_apply adj_eq oS nbS arg.H.n (incNbrList arg.H)
     sep_run
@@ -861,13 +861,13 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
     (hVert : Meets w prog pVert (folioApexExtractQuotVertSpec w)) :
     Meets w prog f (folioApexExtractQuotientSpec w ctx t alive exposed hasY origV s) := by
   sep_enter r with h10 hinv horigLen horigW hoS hnbS hinXP hexpP hhasYP horigVP hhF
-  set nExp := (qVerts ctx.n₀ exposed).length
-  set capE := ctx.m₀ + ctx.n₀
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set capE := ctx.m₀ + ctx.n₀
   have hsp_eq : folioApexExtractQuotSpace ctx.n₀ ctx.m₀ =
       2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1) + 2 + 2 * capE := by
-    unfold folioApexExtractQuotSpace; dsimp only [capE]; omega
+    unfold folioApexExtractQuotSpace; dsimp only [capE]; wr_omega
   rw [show folioApexExtractQuotSpace ctx.n₀ ctx.m₀ + r =
-      2 + (ctx.n₀ + ((ctx.n₀ + 1) + ((ctx.n₀ + 1) + (1 + (1 + (2 * capE + r)))))) by omega]
+      2 + (ctx.n₀ + ((ctx.n₀ + 1) + ((ctx.n₀ + 1) + (1 + (1 + (2 * capE + r)))))) by wr_omega]
   sep_apply Assn.free_add' h 2 (ctx.n₀ + ((ctx.n₀ + 1) + ((ctx.n₀ + 1) + (1 + (1 + (2 * capE + r))))))
   sep_apply Assn.free_add' (h + 2) ctx.n₀ ((ctx.n₀ + 1) + ((ctx.n₀ + 1) + (1 + (1 + (2 * capE + r)))))
   sep_apply Assn.free_add' (h + 2 + ctx.n₀) (ctx.n₀ + 1) ((ctx.n₀ + 1) + (1 + (1 + (2 * capE + r))))
@@ -875,13 +875,13 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1)) 1 (1 + (2 * capE + r))
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1) + 1) 1 (2 * capE + r)
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1) + 1 + 1) (2 * capE) r
-  set newIdP := h + 2
-  set vlAddr := newIdP + ctx.n₀
-  set qToGAddr := vlAddr + ctx.n₀ + 1
-  set qAddr := qToGAddr + ctx.n₀ + 1
-  have hqAddr_eq : h + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1) = qAddr := by dsimp [qAddr, qToGAddr, vlAddr, newIdP]; omega
-  rw [hqAddr_eq, show vlAddr + (ctx.n₀ + 1) = qToGAddr by dsimp [qToGAddr]; omega,
-      show qAddr + 1 + 1 = qAddr + 2 by omega]
+  wr_set newIdP := h + 2
+  wr_set vlAddr := newIdP + ctx.n₀
+  wr_set qToGAddr := vlAddr + ctx.n₀ + 1
+  wr_set qAddr := qToGAddr + ctx.n₀ + 1
+  have hqAddr_eq : h + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1) = qAddr := by dsimp [qAddr, qToGAddr, vlAddr, newIdP]; wr_omega
+  rw [hqAddr_eq, show vlAddr + (ctx.n₀ + 1) = qToGAddr by dsimp [qToGAddr]; wr_omega,
+      show qAddr + 1 + 1 = qAddr + 2 by wr_omega]
   sep_step; sep_step; sep_step; sep_step; sep_step
   -- Pass 1: build `newId`, `vLabQ`, `qToG`
   let qvP (k : ℕ) := (List.range k).filter fun u => decide (exposed.getD u 0 = 1)
@@ -906,10 +906,10 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
        Assn.free qAddr 1, Assn.free (qAddr + 1) 1, Assn.free (qAddr + 2) (2 * capE),
        Assn.free (qAddr + 2 + 2 * capE) r]⟩)
     with ⟨eu_t, ix_t, og_t⟩
-  · have hqvu_le := hqv_le u (by omega)
-    have hnid_len : (nidP u).length = ctx.n₀ := by simp [nidP]; omega
-    have hvl_len : (vlP u).length = ctx.n₀ + 1 := by simp [vlP]; omega
-    have hog_len : (ogP u).length = ctx.n₀ + 1 := by simp [ogP]; omega
+  · have hqvu_le := hqv_le u (by wr_omega)
+    have hnid_len : (nidP u).length = ctx.n₀ := by simp [nidP]; wr_omega
+    have hvl_len : (vlP u).length = ctx.n₀ + 1 := by simp [vlP]; wr_omega
+    have hog_len : (ogP u).length = ctx.n₀ + 1 := by simp [ogP]; wr_omega
     have hu_exp : u < exposed.length := by rw [hinv.exposed_len]; exact hhi
     sep_step -- eu := mem[expP + u]
     sep_step -- if eu
@@ -921,11 +921,11 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
       have hnid_step : (nidP u).set u (qvP u).length = nidP (u + 1) := by
         have hlen1 : ((List.range u).map fun w => if exposed.getD w 0 = 1 then qNewId exposed w else 0).length = u := by simp
         have hset := list_set_pad_one ((List.range u).map fun w => if exposed.getD w 0 = 1 then qNewId exposed w else 0)
-          (ctx.n₀ - u) (qvP u).length (by omega)
+          (ctx.n₀ - u) (qvP u).length (by wr_omega)
         rw [hlen1] at hset
         unfold nidP
         rw [hset, List.range_succ, List.map_append, List.map_singleton, ite_eq_left hexp1,
-            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by omega]
+            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by wr_omega]
         rfl
       have hix_get : ctx.inX[u]'(by rw [ctx.hInX_len]; exact hhi) = ctx.inX.getD u 0 :=
         (List.getD_eq_getElem _ _ _).symm
@@ -934,19 +934,19 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
       have hvl_step : (vlP u).set (qvP u).length (ctx.inX.getD u 0) = vlP (u + 1) := by
         have hlen1 : ((qvP u).map fun w => ctx.inX.getD w 0).length = (qvP u).length := by simp
         have hset := list_set_pad_one ((qvP u).map fun w => ctx.inX.getD w 0)
-          (ctx.n₀ + 1 - (qvP u).length) (ctx.inX.getD u 0) (by omega)
+          (ctx.n₀ + 1 - (qvP u).length) (ctx.inX.getD u 0) (by wr_omega)
         rw [hlen1] at hset
         unfold vlP
         rw [hset, hqv_step, List.map_append, List.map_singleton, List.length_append, List.length_singleton,
-            show ctx.n₀ + 1 - (qvP u).length - 1 = ctx.n₀ + 1 - ((qvP u).length + 1) by omega]
+            show ctx.n₀ + 1 - (qvP u).length - 1 = ctx.n₀ + 1 - ((qvP u).length + 1) by wr_omega]
       have hog_step : (ogP u).set (qvP u).length (origV.getD u 0) = ogP (u + 1) := by
         have hlen1 : ((qvP u).map fun w => origV.getD w 0).length = (qvP u).length := by simp
         have hset := list_set_pad_one ((qvP u).map fun w => origV.getD w 0)
-          (ctx.n₀ + 1 - (qvP u).length) (origV.getD u 0) (by omega)
+          (ctx.n₀ + 1 - (qvP u).length) (origV.getD u 0) (by wr_omega)
         rw [hlen1] at hset
         unfold ogP
         rw [hset, hqv_step, List.map_append, List.map_singleton, List.length_append, List.length_singleton,
-            show ctx.n₀ + 1 - (qvP u).length - 1 = ctx.n₀ + 1 - ((qvP u).length + 1) by omega]
+            show ctx.n₀ + 1 - (qvP u).length - 1 = ctx.n₀ + 1 - ((qvP u).length + 1) by wr_omega]
       have hu_inX : u < ctx.inX.length := by rw [ctx.hInX_len]; exact hhi
       have hu_orig : u < origV.length := by rw [horigLen]; exact hhi
       sep_step; sep_step -- seq_assoc + mem[newIdP + u] := nExp
@@ -960,14 +960,14 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
       subst hnExp_1
       rw [hnid_step, hvl_step, hog_step, show (qvP u).length + 1 = (qvP (u + 1)).length by rw [hqv_step]; simp]
       sep_run
-    · have hexp0 : exposed.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_exp]; omega
+    · have hexp0 : exposed.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_exp]; wr_omega
       have hqv_step : qvP (u + 1) = qvP u := by
         simp only [qvP, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil,
           decide_eq_false hexp0, Bool.false_eq_true, ↓reduceIte, List.append_nil]
       have hnid_step : nidP (u + 1) = nidP u := by
         unfold nidP
         rw [List.range_succ, List.map_append, List.map_singleton, ite_eq_right hexp0,
-            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega,
+            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega,
             List.replicate_succ, List.cons_append, List.nil_append]
       have hvl_eq : vlP (u + 1) = vlP u := by simp [vlP, hqv_step]
       have hog_eq : ogP (u + 1) = ogP u := by simp [ogP, hqv_step]
@@ -983,21 +983,21 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
       have hlen1 : ((qVerts ctx.n₀ exposed).map fun u => ctx.inX.getD u 0).length = nExp := by simp [nExp]
       have hne_le := qVerts_length_le ctx.n₀ exposed
       have hset := list_set_pad_one ((qVerts ctx.n₀ exposed).map fun u => ctx.inX.getD u 0)
-        (ctx.n₀ + 1 - nExp) 0 (by omega)
+        (ctx.n₀ + 1 - nExp) 0 (by wr_omega)
       rw [hlen1] at hset
-      rw [hqv_fin, hset, show ctx.n₀ + 1 - nExp - 1 = ctx.n₀ + 1 - (nExp + 1) by omega]
+      rw [hqv_fin, hset, show ctx.n₀ + 1 - nExp - 1 = ctx.n₀ + 1 - (nExp + 1) by wr_omega]
     have hog_fin : (ogP ctx.n₀).set nExp 0 =
         folioApexQuotOrigV origV ctx.n₀ exposed ++ List.replicate (ctx.n₀ + 1 - (nExp + 1)) 0 := by
       unfold ogP folioApexQuotOrigV
       have hlen1 : ((qVerts ctx.n₀ exposed).map fun u => origV.getD u 0).length = nExp := by simp [nExp]
       have hne_le := qVerts_length_le ctx.n₀ exposed
       have hset := list_set_pad_one ((qVerts ctx.n₀ exposed).map fun u => origV.getD u 0)
-        (ctx.n₀ + 1 - nExp) 0 (by omega)
+        (ctx.n₀ + 1 - nExp) 0 (by wr_omega)
       rw [hlen1] at hset
-      rw [hqv_fin, hset, show ctx.n₀ + 1 - nExp - 1 = ctx.n₀ + 1 - (nExp + 1) by omega]
+      rw [hqv_fin, hset, show ctx.n₀ + 1 - nExp - 1 = ctx.n₀ + 1 - (nExp + 1) by wr_omega]
     have hne_le := qVerts_length_le ctx.n₀ exposed
-    have hvl_len : (vlP ctx.n₀).length = ctx.n₀ + 1 := by simp [vlP, hqv_fin]; omega
-    have hog_len : (ogP ctx.n₀).length = ctx.n₀ + 1 := by simp [ogP, hqv_fin]; omega
+    have hvl_len : (vlP ctx.n₀).length = ctx.n₀ + 1 := by simp [vlP, hqv_fin]; wr_omega
+    have hog_len : (ogP ctx.n₀).length = ctx.n₀ + 1 := by simp [ogP, hqv_fin]; wr_omega
     sep_step -- mem[vlAddr + nExp] := 0
     sep_step -- mem[qToGAddr + nExp] := 0
     rw [hvl_fin, hog_fin]
@@ -1013,7 +1013,7 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
         | zero => simp [start]
         | succ m ih => rw [List.range_succ, List.map_append, List.sum_append, ih, start_succ]; simp
       simp only [remDeg, Nat.sub_zero, Nat.zero_add, hsum ctx.n₀]
-      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀, FolioApexCompCtx.m₀] at *; omega
+      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀, FolioApexCompCtx.m₀] at *; wr_omega
     have hqE_le_cap : ∀ k ≤ ctx.n₀, (qE_pre k).length ≤ capE := fun k hk => by
       have h1 : (qE_pre k).length ≤ (qEdgesExp ctx.H exposed).length := by
         have hsp : List.range ctx.n₀ = List.range k ++ (List.range (ctx.n₀ - k)).map (k + ·) := by
@@ -1022,10 +1022,10 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
         have h2 := congrArg (fun l => (l.flatMap fun u => qEdgesVert ctx.H exposed u).length) hsp
         rw [List.flatMap_append, List.length_append] at h2
         dsimp only [qE_pre, qEdgesExp, FolioApexCompCtx.n₀] at h2 ⊢
-        omega
+        wr_omega
       have h2 := folioApexQuotGraph_m_le (ctx := ctx) (exposed := exposed) (hasY := hasY)
       change (qEdgesExp ctx.H exposed ++ qEdgesY ctx.n₀ exposed hasY).length ≤ capE at h2
-      rw [List.length_append] at h2; omega
+      rw [List.length_append] at h2; wr_omega
     have hbuf0 : Assn.free (qAddr + 2) (2 * capE) =
         Assn.list (qAddr + 2) (edgeCells (qE_pre 0) ++ List.replicate (2 * capE - 2 * (qE_pre 0).length) 0) := by
       simp [Assn.free, qE_pre, edgeCells]
@@ -1046,9 +1046,9 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
       with ⟨eu2, iu2⟩
     · have hrem_step : remDeg u = (incNbrList ctx.H u).length + remDeg (u + 1) := by
         unfold remDeg
-        rw [show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.range_succ_eq_map,
+        rw [show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.range_succ_eq_map,
             List.map_cons, List.map_map, List.sum_cons, Nat.add_zero]
-        congr 2; apply List.map_congr_left; intro j _; dsimp; rw [show u + (j + 1) = u + 1 + j by omega]
+        congr 2; apply List.map_congr_left; intro j _; dsimp; rw [show u + (j + 1) = u + 1 + j by wr_omega]
       have hu_exp : u < exposed.length := by rw [hinv.exposed_len]; exact hhi
       sep_step -- eu := mem[expP + u]
       sep_step -- if eu
@@ -1064,7 +1064,7 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
             List.append_nil, qEdgesVert, hexp1, ↓reduceIte]
         have hcap_u : (qE_pre u).length + ((incNbrList ctx.H u).filterMap fun v =>
             if u < v ∧ exposed.getD v 0 = 1 then some (qNewId exposed u, qNewId exposed v) else none).length ≤ capE := by
-          have := hqE_le_cap (u + 1) (by omega)
+          have := hqE_le_cap (u + 1) (by wr_omega)
           rw [hqE_step, List.length_append] at this; exact this
         have hHval : ctx.H.IsValid := ctx.hValid
         have hexpLenH : exposed.length = ctx.H.n := hinv.exposed_len
@@ -1073,12 +1073,17 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
         sep_step -- iu := mem[newIdP + u]
         rw [hiu_get] at hiu; subst hiu
         sep_apply (show Assn.adj oS nbS ctx.n₀ (incNbrList ctx.H) = Assn.adj oS nbS ctx.H.n (incNbrList ctx.H) from rfl)
+        have hoS_H : oS + ctx.H.n + 1 < 2 ^ w := by change oS + ctx.n₀ + 1 < 2 ^ w; wr_omega
+        have hnbS_H : nbS + start (incNbrList ctx.H) ctx.H.n < 2 ^ w := by
+          change nbS + start (incNbrList ctx.H) ctx.n₀ < 2 ^ w; wr_omega
+        have hexpP_H : expP + ctx.H.n < 2 ^ w := by change expP + ctx.n₀ < 2 ^ w; wr_omega
+        have hnewIdP_H : newIdP + ctx.H.n < 2 ^ w := by change newIdP + ctx.n₀ < 2 ^ w; wr_omega
         sep_step from (⟨ctx.H, exposed, u, qE_pre u, capE⟩ : FolioApexExtQVertArg)
         sep_apply (show Assn.adj oS nbS ctx.H.n (incNbrList ctx.H) = Assn.adj oS nbS ctx.n₀ (incNbrList ctx.H) from rfl)
         subst hcnt
         rw [← hqE_step]
         sep_run
-      · have hexp0 : exposed.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_exp]; omega
+      · have hexp0 : exposed.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_exp]; wr_omega
         have hqE_step : qE_pre (u + 1) = qE_pre u := by
           simp only [qE_pre, List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
             List.append_nil, qEdgesVert, ite_eq_right hexp0]
@@ -1097,10 +1102,10 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
           have h2 := congrArg (fun l => (l.filterMap fun u =>
             if hasY.getD u 0 = 1 then some (qNewId exposed u, nExp) else none).length) hsp
           rw [List.filterMap_append, List.length_append] at h2
-          dsimp only [qY_pre, qEdgesY, nExp] at h2 ⊢; omega
+          dsimp only [qY_pre, qEdgesY, nExp] at h2 ⊢; wr_omega
         have h2 := folioApexQuotGraph_m_le (ctx := ctx) (exposed := exposed) (hasY := hasY)
         change (qEdgesExp ctx.H exposed ++ qEdgesY ctx.n₀ exposed hasY).length ≤ capE at h2
-        rw [List.length_append] at h2 ⊢; omega
+        rw [List.length_append] at h2 ⊢; wr_omega
       have hqY0 : qEdgesExp ctx.H exposed = qEdgesExp ctx.H exposed ++ qY_pre 0 := by simp [qY_pre]
       rw [hqY0]
       sep_for (fun u (tmp : ℕ × ℕ) =>
@@ -1118,7 +1123,7 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
            Assn.list (qAddr + 2) (edgeCells cur ++ List.replicate (2 * capE - 2 * cur.length) 0),
            Assn.free (qAddr + 2 + 2 * capE) r]⟩)
         with ⟨iu3, hy3⟩
-      · set cur := qEdgesExp ctx.H exposed ++ qY_pre u
+      · wr_set cur := qEdgesExp ctx.H exposed ++ qY_pre u
         have hu_hy : u < hasY.length := by rw [hinv.hasY_len]; exact hhi
         sep_step -- hy := mem[hasYP + u]
         sep_step -- if hy
@@ -1132,12 +1137,12 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
             simp only [qY_pre, cur, List.range_succ, List.filterMap_append, List.filterMap_cons,
               List.filterMap_nil, hhy1, ↓reduceIte, List.append_assoc]
           have hcur_lt : cur.length < capE := by
-            have := hqY_le_cap (u + 1) (by omega)
-            rw [hqY_step, List.length_append, List.length_singleton] at this; omega
+            have := hqY_le_cap (u + 1) (by wr_omega)
+            rw [hqY_step, List.length_append, List.length_singleton] at this; wr_omega
           have hiu_lt : qNewId exposed u < 2 ^ w := by
-            have := qNewId_lt hhi hexp1; omega
+            have := qNewId_lt hhi hexp1; wr_omega
           have hbuf_len : (edgeCells cur ++ List.replicate (2 * capE - 2 * cur.length) 0).length = 2 * capE := by
-            rw [List.length_append, length_edgeCells, List.length_replicate]; omega
+            rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
           sep_step; sep_step -- seq_assoc + iu := mem[newIdP + u]
           rw [hiu_get] at hiu; subst hiu
           sep_step; sep_step -- seq_assoc + mem[...] := iu
@@ -1150,22 +1155,22 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
               edgeCells (cur ++ [(qNewId exposed u, nExp)]) ++
                 List.replicate (2 * capE - 2 * (cur ++ [(qNewId exposed u, nExp)]).length) 0 := by
             have hlen_ec : (edgeCells cur).length = cur.length + cur.length := length_edgeCells cur
-            have hset := list_set_pad_two (edgeCells cur) (2 * capE - 2 * cur.length) (qNewId exposed u) nExp (by omega)
+            have hset := list_set_pad_two (edgeCells cur) (2 * capE - 2 * cur.length) (qNewId exposed u) nExp (by wr_omega)
             rw [hlen_ec] at hset
             rw [hset]; conv_rhs => rw [edgeCells_append', edgeCells_singleton']
             simp only [List.length_append, List.length_singleton, List.append_assoc,
-              show 2 * capE - 2 * cur.length - 2 = 2 * capE - 2 * (cur.length + 1) by omega]
+              show 2 * capE - 2 * cur.length - 2 = 2 * capE - 2 * (cur.length + 1) by wr_omega]
           rw [hbuf_upd, ← hqY_step,
               show cur.length + 1 = (qEdgesExp ctx.H exposed ++ qY_pre (u + 1)).length by rw [hqY_step]; simp]
           sep_run
-        · have hhy0 : hasY.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_hy]; omega
+        · have hhy0 : hasY.getD u 0 ≠ 1 := by rw [List.getD_eq_getElem _ 0 hu_hy]; wr_omega
           have hqY_step : qEdgesExp ctx.H exposed ++ qY_pre (u + 1) = cur := by
             simp only [qY_pre, cur, List.range_succ, List.filterMap_append, List.filterMap_cons,
               List.filterMap_nil, ite_eq_right hhy0, List.append_nil]
           rw [← hqY_step]
           sep_run
       · -- Final stores: `Q.n, Q.m, h[0], h[1]`
-        set Q := folioApexQuotGraph ctx exposed hasY
+        wr_set Q := folioApexQuotGraph ctx exposed hasY
         have hE_fin : qEdgesExp ctx.H exposed ++ qY_pre ctx.n₀ = Q.edges := rfl
         rw [hE_fin]
         sep_apply Assn.free_add' h 1 1
@@ -1189,11 +1194,11 @@ theorem folioApexExtractQuotient_meets {w : ℕ} {prog : Program} {f pVert : ℕ
         have hog_l : (folioApexQuotOrigV origV ctx.n₀ exposed).length = nExp + 1 := by simp [folioApexQuotOrigV, nExp]
         have hq_tail : Assn.block (qAddr + 2 + (edgeCells Q.edges).length) (2 * capE - 2 * Q.edges.length) =
             Assn.block (qAddr + Q.encode.length) (2 + 2 * capE - Q.encode.length) := by
-          rw [length_edgeCells, hQ_enc]; unfold Graph.m; congr 1 <;> omega
+          rw [length_edgeCells, hQ_enc]; unfold Graph.m; congr 1 <;> wr_omega
         have hret_eq : qAddr + 2 + 2 * capE = h + folioApexExtractQuotSpace ctx.n₀ ctx.m₀ := by
-          dsimp [qAddr, qToGAddr, vlAddr, newIdP, capE]; unfold folioApexExtractQuotSpace; omega
+          dsimp [qAddr, qToGAddr, vlAddr, newIdP, capE]; unfold folioApexExtractQuotSpace; wr_omega
         have hret_eq2 : qAddr + 2 + ctx.m₀ + ctx.m₀ + ctx.n₀ + ctx.n₀ = h + folioApexExtractQuotSpace ctx.n₀ ctx.m₀ := by
-          dsimp [qAddr, qToGAddr, vlAddr, newIdP]; unfold folioApexExtractQuotSpace; omega
+          dsimp [qAddr, qToGAddr, vlAddr, newIdP]; unfold folioApexExtractQuotSpace; wr_omega
         rw [hvl_l, hog_l, hq_tail, hret_eq]
         sep_run
 
@@ -1204,22 +1209,22 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexUnpackTd) :
     Meets w prog f (folioApexUnpackTdSpec w) := by
   sep_enter ⟨D, r⟩ with hencF hhF hw1
-  set L := D.encode.length
+  wr_set L := D.encode.length
   have hL_eq : L = 2 + D.k + bagTotalSize D + 2 * D.treeEdges.length := treeDecomp_encode_length' D
-  have hL_ge : 2 ≤ L := by omega
-  have hDk_lt : D.k + 1 ≤ L := by omega
-  have hbag_le : bagTotalSize D ≤ L := by omega
-  have hte_le : 2 * D.treeEdges.length ≤ L := by omega
-  have hsp_eq : folioApexUnpackTdSpace L = 4 + L + L + L := by unfold folioApexUnpackTdSpace; omega
-  rw [show folioApexUnpackTdSpace L + r = 4 + (L + (L + (L + r))) by omega]
+  have hL_ge : 2 ≤ L := by wr_omega
+  have hDk_lt : D.k + 1 ≤ L := by wr_omega
+  have hbag_le : bagTotalSize D ≤ L := by wr_omega
+  have hte_le : 2 * D.treeEdges.length ≤ L := by wr_omega
+  have hsp_eq : folioApexUnpackTdSpace L = 4 + L + L + L := by unfold folioApexUnpackTdSpace; wr_omega
+  rw [show folioApexUnpackTdSpace L + r = 4 + (L + (L + (L + r))) by wr_omega]
   sep_apply Assn.free_add' h 4 (L + (L + (L + r)))
   sep_apply Assn.free_add' (h + 4) L (L + (L + r))
   sep_apply Assn.free_add' (h + 4 + L) L (L + r)
   sep_apply Assn.free_add' (h + 4 + L + L) L r
-  set boAddr := h + 4
-  set beAddr := boAddr + L
-  set teAddr := beAddr + L
-  have h0_lt : 0 < L := by omega
+  wr_set boAddr := h + 4
+  wr_set beAddr := boAddr + L
+  wr_set teAddr := beAddr + L
+  have h0_lt : 0 < L := by wr_omega
   have hget0 : D.encode[0]'h0_lt = D.k := by rfl
   sep_step -- kBags := mem[encAddr]
   rw [hget0] at hkBags; subst hkBags
@@ -1232,10 +1237,10 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
     unfold TreeDecomp.k at ht
     rw [encLists_length', flatMap_encList_length', List.length_take_of_le ht]
     have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop t D.bags)
-    simp only [List.map_append, List.sum_append] at hsp; omega
+    simp only [List.map_append, List.sum_append] at hsp; wr_omega
   have hoff_le : ∀ t ≤ D.k, ((D.bags.take t).map List.length).sum ≤ bagTotalSize D := fun t _ => by
     have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop t D.bags)
-    simp only [List.map_append, List.sum_append] at hsp; unfold bagTotalSize; omega
+    simp only [List.map_append, List.sum_append] at hsp; unfold bagTotalSize; wr_omega
   have hbo0 : Assn.free boAddr L = Assn.list boAddr (boP 0) := by simp [Assn.free, boP]
   have hbe0 : Assn.free beAddr L = Assn.list beAddr (beP 0) := by simp [Assn.free, beP]
   rw [hbo0, hbe0]
@@ -1249,28 +1254,28 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list boAddr (boP t), Assn.list beAddr (beP t),
        Assn.free teAddr L, Assn.free (teAddr + L) r]⟩)
     with ⟨bl_t, i_t, x_t⟩
-  · set posT := 1 + ((D.bags.take t).flatMap encList).length
-    set offT := ((D.bags.take t).map List.length).sum
+  · wr_set posT := 1 + ((D.bags.take t).flatMap encList).length
+    wr_set offT := ((D.bags.take t).map List.length).sum
     have ht_lt : t < D.bags.length := hhi
-    set bt := D.bags[t]'ht_lt
+    wr_set bt := D.bags[t]'ht_lt
     have hpos_bound : posT + 1 + bt.length ≤ (encLists D.bags).length := by
-      have h1 := hpos_le (t + 1) (by omega)
+      have h1 := hpos_le (t + 1) (by wr_omega)
       have h2 : (D.bags.take (t + 1)).flatMap encList = (D.bags.take t).flatMap encList ++ (bt.length :: bt) := by
         rw [List.take_succ_eq_append_getElem ht_lt, List.flatMap_append, List.flatMap_singleton]; rfl
-      rw [h2, List.length_append, List.length_cons] at h1; dsimp [posT]; omega
+      rw [h2, List.length_append, List.length_cons] at h1; dsimp [posT]; wr_omega
     have hoff_bound : offT + bt.length ≤ bagTotalSize D := by
-      have h1 := hoff_le (t + 1) (by omega)
+      have h1 := hoff_le (t + 1) (by wr_omega)
       rw [List.take_succ_eq_append_getElem ht_lt, List.map_append, List.sum_append] at h1
-      simp only [List.map_singleton, List.sum_singleton] at h1; dsimp [offT]; omega
-    have hbo_len : (boP t).length = L := by simp [boP]; omega
+      simp only [List.map_singleton, List.sum_singleton] at h1; dsimp [offT]; wr_omega
+    have hbo_len : (boP t).length = L := by simp [boP]; wr_omega
     have hbo_step : (boP t).set t offT = boP (t + 1) := by
       have hlen1 : ((List.range t).map fun i => ((D.bags.take i).map List.length).sum).length = t := by simp
-      have hset := list_set_pad_one ((List.range t).map fun i => ((D.bags.take i).map List.length).sum) (L - t) offT (by omega)
+      have hset := list_set_pad_one ((List.range t).map fun i => ((D.bags.take i).map List.length).sum) (L - t) offT (by wr_omega)
       rw [hlen1] at hset
       unfold boP; rw [hset, List.range_succ, List.map_append, List.map_singleton]; rfl
     have hpos_lt : posT < D.encode.length := by
       have hL' : D.encode.length = 2 + D.k + bagTotalSize D + 2 * D.treeEdges.length := hL_eq
-      have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega
+      have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega
     have hbl_get : D.encode[posT]'hpos_lt = bt.length := by
       exact encLists_get_len D.bags (encPairs D.treeEdges) ht_lt
     sep_step -- mem[boAddr + t] := off
@@ -1292,21 +1297,21 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
       with xv
     · have hpos_el_lt : posT + 1 + i < D.encode.length := by
         have hL' : D.encode.length = 2 + D.k + bagTotalSize D + 2 * D.treeEdges.length := hL_eq
-        have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega
+        have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega
       have hget_el : D.encode[posT + 1 + i]'hpos_el_lt = bt[i]'hhi_1 :=
         encLists_get_elem D.bags (encPairs D.treeEdges) ht_lt hhi_1
       have hbeIn_len : (beIn i).length = L := by
-        simp only [beIn, List.length_append, List.length_flatten, List.length_take_of_le (by omega : i ≤ bt.length),
-          List.length_replicate]; dsimp [offT]; omega
+        simp only [beIn, List.length_append, List.length_flatten, List.length_take_of_le (by wr_omega : i ≤ bt.length),
+          List.length_replicate]; dsimp [offT]; wr_omega
       have hbeIn_step : (beIn i).set (offT + i) (bt[i]'hhi_1) = beIn (i + 1) := by
         have hlen1 : ((D.bags.take t).flatten ++ bt.take i).length = offT + i := by
-          rw [List.length_append, List.length_flatten, List.length_take_of_le (by omega)]
-        have hset := list_set_pad_one ((D.bags.take t).flatten ++ bt.take i) (L - (offT + i)) (bt[i]'hhi_1) (by omega)
+          rw [List.length_append, List.length_flatten, List.length_take_of_le (by wr_omega)]
+        have hset := list_set_pad_one ((D.bags.take t).flatten ++ bt.take i) (L - (offT + i)) (bt[i]'hhi_1) (by wr_omega)
         rw [hlen1] at hset
         unfold beIn
         rw [hset, List.append_assoc ((D.bags.take t).flatten),
             ← List.take_succ_eq_append_getElem hhi_1,
-            show L - (offT + i) - 1 = L - (offT + (i + 1)) by omega]
+            show L - (offT + i) - 1 = L - (offT + (i + 1)) by wr_omega]
       sep_step -- x := mem[encAddr + pos]
       rw [hget_el] at hx; subst hx
       sep_step -- mem[beAddr + off] := x
@@ -1315,7 +1320,7 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hpos_next : posT + 1 + bt.length = 1 + ((D.bags.take (t + 1)).flatMap encList).length := by
         rw [List.take_succ_eq_append_getElem ht_lt, List.flatMap_append, List.flatMap_singleton]
         simp only [encList, List.length_append, List.length_cons]
-        dsimp only [posT, bt]; omega
+        dsimp only [posT, bt]; wr_omega
       have hoff_next : offT + bt.length = ((D.bags.take (t + 1)).map List.length).sum := by
         rw [List.take_succ_eq_append_getElem ht_lt, List.map_append, List.sum_append]
         simp [offT, bt]
@@ -1326,27 +1331,27 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step
   · -- After outer bag loop
     have hpos_end : 1 + ((D.bags.take D.k).flatMap encList).length = (encLists D.bags).length := by
-      unfold TreeDecomp.k; rw [List.take_length]; unfold encLists; simp; omega
+      unfold TreeDecomp.k; rw [List.take_length]; unfold encLists; simp; wr_omega
     have hoff_end : ((D.bags.take D.k).map List.length).sum = bagTotalSize D := by
       unfold TreeDecomp.k; rw [List.take_length]; rfl
     rw [hpos_end, hoff_end]
     have hbo_fin : (boP D.k).set D.k (bagTotalSize D) = bagOffsets D ++ List.replicate (L - (D.k + 1)) 0 := by
       have hlen1 : ((List.range D.k).map fun i => ((D.bags.take i).map List.length).sum).length = D.k := by simp
-      have hset := list_set_pad_one ((List.range D.k).map fun i => ((D.bags.take i).map List.length).sum) (L - D.k) (bagTotalSize D) (by omega)
+      have hset := list_set_pad_one ((List.range D.k).map fun i => ((D.bags.take i).map List.length).sum) (L - D.k) (bagTotalSize D) (by wr_omega)
       rw [hlen1] at hset
       unfold boP bagOffsets
       rw [hset, List.range_succ, List.map_append, List.map_singleton]
       congr 1; congr 1
       simp only [List.singleton_inj]
       unfold TreeDecomp.k bagTotalSize; rw [List.take_length]
-    have hbo_len : (boP D.k).length = L := by simp [boP]; omega
+    have hbo_len : (boP D.k).length = L := by simp [boP]; wr_omega
     have hbe_fin : beP D.k = D.bags.flatten ++ List.replicate (L - bagTotalSize D) 0 := by
       unfold beP TreeDecomp.k; rw [List.take_length]; rfl
     rw [hbe_fin]
     sep_step -- mem[boAddr + kBags] := off
     rw [hbo_fin]
     have hmT_lt : (encLists D.bags).length < D.encode.length := by
-      have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+      have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
     have hmT_get : D.encode[(encLists D.bags).length]'hmT_lt =
         D.treeEdges.length := encode_get_treeEdges_len' D
     sep_step -- mT := mem[encAddr + pos]
@@ -1358,7 +1363,7 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hte0 : Assn.free teAddr L = Assn.list teAddr (teP 0) := by simp [Assn.free, teP]
     rw [hte0]
     have hL_diff : L - (encLists D.bags).length = 1 + 2 * D.treeEdges.length := by
-      rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+      rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
     sep_for (fun j (xv : ℕ) =>
       ⟨[encAddr, L, h, D.k, boAddr, beAddr, teAddr, (encLists D.bags).length + 1 + j, bagTotalSize D,
         D.k, bl_t, i_t, xv, D.treeEdges.length, D.treeEdges.length + D.treeEdges.length, j],
@@ -1369,21 +1374,21 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
          Assn.list beAddr (D.bags.flatten ++ List.replicate (L - bagTotalSize D) 0),
          Assn.list teAddr (teP j), Assn.free (teAddr + L) r]⟩)
       with xv
-    · have hj2 : j < 2 * D.treeEdges.length := by omega
-      have hj_ec : j ≤ (edgeCells D.treeEdges).length := by rw [length_edgeCells]; omega
+    · have hj2 : j < 2 * D.treeEdges.length := by wr_omega
+      have hj_ec : j ≤ (edgeCells D.treeEdges).length := by rw [length_edgeCells]; wr_omega
       have hte_pos_lt : (encLists D.bags).length + 1 + j < D.encode.length := by
-        have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+        have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
       have hget_te : D.encode[(encLists D.bags).length + 1 + j]'hte_pos_lt =
-          (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega) := encode_get_treeEdges_cell' D hj2
+          (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega) := encode_get_treeEdges_cell' D hj2
       have hte_len : (teP j).length = L := by
-        simp only [teP, List.length_append, List.length_take_of_le hj_ec, List.length_replicate]; omega
-      have hte_step : (teP j).set j ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega)) = teP (j + 1) := by
+        simp only [teP, List.length_append, List.length_take_of_le hj_ec, List.length_replicate]; wr_omega
+      have hte_step : (teP j).set j ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega)) = teP (j + 1) := by
         have hlen1 : ((edgeCells D.treeEdges).take j).length = j := List.length_take_of_le hj_ec
-        have hset := list_set_pad_one ((edgeCells D.treeEdges).take j) (L - j) ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega)) (by omega)
+        have hset := list_set_pad_one ((edgeCells D.treeEdges).take j) (L - j) ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega)) (by wr_omega)
         rw [hlen1] at hset
         unfold teP
-        rw [hset, ← List.take_succ_eq_append_getElem (by rw [length_edgeCells]; omega),
-            show L - j - 1 = L - (j + 1) by omega]
+        rw [hset, ← List.take_succ_eq_append_getElem (by rw [length_edgeCells]; wr_omega),
+            show L - j - 1 = L - (j + 1) by wr_omega]
       sep_step -- x := mem[encAddr + pos]
       rw [hget_te] at hx; subst hx
       sep_step -- mem[teAddr + j] := x
@@ -1392,7 +1397,7 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hte_fin : teP (D.treeEdges.length + D.treeEdges.length) =
           edgeCells D.treeEdges ++ List.replicate (L - 2 * D.treeEdges.length) 0 := by
         have heq_ec : D.treeEdges.length + D.treeEdges.length = (edgeCells D.treeEdges).length := (length_edgeCells D.treeEdges).symm
-        unfold teP; rw [heq_ec, List.take_length, length_edgeCells]; congr 2; omega
+        unfold teP; rw [heq_ec, List.take_length, length_edgeCells]; congr 2; wr_omega
       rw [hte_fin]
       have hhdr_sp : Assn.free h 4 = (h ↦ 0) * (h + 1 ↦ 0) * (h + 2 ↦ 0) * (h + 3 ↦ 0) := by
         simp [Assn.free, Assn.list, mul_assoc]
@@ -1402,9 +1407,9 @@ theorem folioApexUnpackTd_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_apply list_pad_split' beAddr D.bags.flatten (L - bagTotalSize D)
       sep_apply list_pad_split' teAddr (edgeCells D.treeEdges) (L - 2 * D.treeEdges.length)
       have hte_end : teAddr + L = h + folioApexUnpackTdSpace D.encode.length := by
-        dsimp [teAddr, beAddr, boAddr, L]; unfold folioApexUnpackTdSpace; omega
+        dsimp [teAddr, beAddr, boAddr, L]; unfold folioApexUnpackTdSpace; wr_omega
       rw [length_bagOffsets, length_flatten_bags, length_edgeCells,
-          show D.treeEdges.length + D.treeEdges.length = 2 * D.treeEdges.length by omega,
+          show D.treeEdges.length + D.treeEdges.length = 2 * D.treeEdges.length by wr_omega,
           hte_end]
       sep_run
 
@@ -1414,24 +1419,24 @@ theorem folioApexUnpackWitness_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexUnpackWitness) :
     Meets w prog f (folioApexUnpackWitnessSpec w) := by
   sep_enter ⟨vLists, rest, remV⟩ with hw1 hwitF hboF hbvF
-  set N := vLists.length
+  wr_set N := vLists.length
   let B (b : ℕ) := vLists.getD b []
   have hstart_eq : ∀ k ≤ N, start B k = ((vLists.take k).map List.length).sum := fun k => by
     induction k with
     | zero => intro _; simp [start]
     | succ k ih =>
       intro hk
-      rw [start_succ, ih (by omega), List.take_succ_eq_append_getElem (by omega : k < vLists.length),
+      rw [start_succ, ih (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega : k < vLists.length),
           List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
-          show B k = vLists[k]'(by omega) from List.getD_eq_getElem _ _ (by omega)]
+          show B k = vLists[k]'(by wr_omega) from List.getD_eq_getElem _ _ (by wr_omega)]
   have htargets_eq : ∀ k ≤ N, targets k B = (vLists.take k).flatten := fun k => by
     induction k with
     | zero => intro _; simp [targets]
     | succ k ih =>
       intro hk
-      rw [targets_succ, ih (by omega), List.take_succ_eq_append_getElem (by omega : k < vLists.length),
+      rw [targets_succ, ih (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega : k < vLists.length),
           List.flatten_append, List.flatten_singleton,
-          show B k = vLists[k]'(by omega) from List.getD_eq_getElem _ _ (by omega)]
+          show B k = vLists[k]'(by wr_omega) from List.getD_eq_getElem _ _ (by wr_omega)]
   sep_apply Assn.free_add' bVerts (start B N) remV
   sep_step; sep_step
   let offP (k : ℕ) := (List.range k).map (start B) ++ List.replicate (N + 1 - k) 0
@@ -1450,23 +1455,23 @@ theorem folioApexUnpackWitness_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list bOff (offP b), Assn.list bVerts (bvP b),
        Assn.free (bVerts + start B N) remV]⟩)
     with ⟨len_t, j_t, x_t⟩
-  · set posB := 1 + ((vLists.take b).flatMap encList).length
+  · wr_set posB := 1 + ((vLists.take b).flatMap encList).length
     have hb_lt : b < vLists.length := hhi
-    set vb := vLists[b]'hb_lt
+    wr_set vb := vLists[b]'hb_lt
     have hBb : B b = vb := List.getD_eq_getElem _ _ hb_lt
     have hsb_le : start B b + vb.length ≤ start B N := by
-      rw [← hBb, ← start_succ]; exact start_mono B (by omega)
-    have hoff_len : (offP b).length = N + 1 := by simp [offP]; omega
+      rw [← hBb, ← start_succ]; exact start_mono B (by wr_omega)
+    have hoff_len : (offP b).length = N + 1 := by simp [offP]; wr_omega
     have hoff_step : (offP b).set b (start B b) = offP (b + 1) := by
       have hlen1 : ((List.range b).map (start B)).length = b := by simp
-      have hset := list_set_pad_one ((List.range b).map (start B)) (N + 1 - b) (start B b) (by omega)
+      have hset := list_set_pad_one ((List.range b).map (start B)) (N + 1 - b) (start B b) (by wr_omega)
       rw [hlen1] at hset
       unfold offP; rw [hset, List.range_succ, List.map_append, List.map_singleton]; rfl
     have hposB_lt : posB < (encLists vLists ++ rest).length := by
       dsimp only [posB]
-      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by omega)]
+      rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by wr_omega)]
       have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop b vLists)
-      simp only [List.map_append, List.sum_append] at hsp; omega
+      simp only [List.map_append, List.sum_append] at hsp; wr_omega
     have hlen_get : (encLists vLists ++ rest)[posB]'hposB_lt = vb.length :=
       encLists_get_len vLists rest hb_lt
     sep_step -- mem[bOff + b] := off
@@ -1487,27 +1492,27 @@ theorem folioApexUnpackWitness_meets {w : ℕ} {prog : Program} {f : ℕ}
       with xv
     · have hpos_el_lt : posB + 1 + j < (encLists vLists ++ rest).length := by
         dsimp only [posB]
-        rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by omega)]
+        rw [List.length_append, encLists_length', flatMap_encList_length', List.length_take_of_le (by wr_omega)]
         have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop b vLists)
         rw [List.drop_eq_getElem_cons hb_lt] at hsp
         simp only [List.map_append, List.map_cons, List.sum_append, List.sum_cons] at hsp
-        dsimp only [vb] at hhi_1; omega
+        dsimp only [vb] at hhi_1; wr_omega
       have hget_el : (encLists vLists ++ rest)[posB + 1 + j]'hpos_el_lt =
           vb[j]'hhi_1 := encLists_get_elem vLists rest hb_lt hhi_1
       have hj_le_vb : j ≤ vb.length := Nat.le_of_lt hhi_1
       have hbvIn_len : (bvIn j).length = start B N := by
         simp only [bvIn, List.length_append, length_targets, List.length_take_of_le hj_le_vb,
-          List.length_replicate]; omega
+          List.length_replicate]; wr_omega
       have hbvIn_step : (bvIn j).set (start B b + j) (vb[j]'hhi_1) = bvIn (j + 1) := by
         have hlen1 : (targets b B ++ vb.take j).length = start B b + j := by
           rw [List.length_append, length_targets, List.length_take_of_le hj_le_vb]
-        have hset := list_set_pad_one (targets b B ++ vb.take j) (start B N - (start B b + j)) (vb[j]'hhi_1) (by omega)
+        have hset := list_set_pad_one (targets b B ++ vb.take j) (start B N - (start B b + j)) (vb[j]'hhi_1) (by wr_omega)
         rw [hlen1] at hset
         unfold bvIn
         rw [hset, List.append_assoc (targets b B),
             ← List.take_succ_eq_append_getElem hhi_1,
-            show start B N - (start B b + j) - 1 = start B N - (start B b + (j + 1)) by omega]
-      have hsb_w : start B b + j + 1 < 2 ^ w := by dsimp only [B] at hsb_le ⊢; omega
+            show start B N - (start B b + j) - 1 = start B N - (start B b + (j + 1)) by wr_omega]
+      have hsb_w : start B b + j + 1 < 2 ^ w := by dsimp only [B] at hsb_le ⊢; wr_omega
       sep_step -- x := mem[witAddr + pos]
       rw [hget_el] at hx; subst hx
       sep_step -- mem[bVerts + off] := x
@@ -1516,7 +1521,7 @@ theorem folioApexUnpackWitness_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hpos_next : posB + 1 + vb.length = 1 + ((vLists.take (b + 1)).flatMap encList).length := by
         rw [List.take_succ_eq_append_getElem hb_lt, List.flatMap_append, List.flatMap_singleton]
         simp only [encList, List.length_append, List.length_cons]
-        dsimp only [posB, vb]; omega
+        dsimp only [posB, vb]; wr_omega
       have hsb_next : start B b + vb.length = start B (b + 1) := by rw [start_succ, hBb]
       have hbv_fin : bvIn vb.length = bvP (b + 1) := by
         simp only [bvIn, bvP, List.take_length, hsb_next, targets_succ, hBb]
@@ -1525,10 +1530,10 @@ theorem folioApexUnpackWitness_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hoff_len : (offP N).length = N + 1 := by simp [offP]
     have hoff_fin : (offP N).set N (start B N) = offsets N B := by
       have hlen1 : ((List.range N).map (start B)).length = N := by simp
-      have hset := list_set_pad_one ((List.range N).map (start B)) 1 (start B N) (by omega)
+      have hset := list_set_pad_one ((List.range N).map (start B)) 1 (start B N) (by wr_omega)
       rw [hlen1] at hset
       unfold offP offsets
-      rw [show N + 1 - N = 1 by omega, hset, List.range_succ, List.map_append, List.map_singleton]
+      rw [show N + 1 - N = 1 by wr_omega, hset, List.range_succ, List.map_append, List.map_singleton]
       simp
     have hbv_fin : bvP N = targets N B := by simp [bvP]
     rw [hbv_fin]
@@ -1555,25 +1560,25 @@ theorem folioApexBuildSuffixU_meets {w : ℕ} {prog : Program} {f : ℕ}
       45 * (expOrd.length - t - i) + 15,
       [Assn.list expOrdP (padList n₀ expOrd), Assn.list origVP origV, Assn.list uDst (uP i)]⟩)
     with ⟨vt, gt⟩
-  · have hti_lt : t + i < expOrd.length := by omega
-    have hti_pad : t + i < (padList n₀ expOrd).length := by rw [length_padList hcn]; omega
+  · have hti_lt : t + i < expOrd.length := by wr_omega
+    have hti_pad : t + i < (padList n₀ expOrd).length := by rw [length_padList hcn]; wr_omega
     have hget_e : (padList n₀ expOrd)[t + i]'hti_pad = expOrd[t + i]'hti_lt := by
       unfold padList; exact List.getElem_append_left hti_lt
     have hv_lt : expOrd[t + i]'hti_lt < n₀ := hexpLt _ (List.getElem_mem hti_lt)
     have hget_g : origV[expOrd[t + i]'hti_lt]'(by rw [horigLen]; exact hv_lt) =
         origV.getD (expOrd[t + i]'hti_lt) 0 := (List.getD_eq_getElem _ _ _).symm
-    have hi_le_drop : i ≤ (expOrd.drop t).length := by rw [List.length_drop]; omega
-    have hi_lt_drop : i < (expOrd.drop t).length := by rw [List.length_drop]; omega
+    have hi_le_drop : i ≤ (expOrd.drop t).length := by rw [List.length_drop]; wr_omega
+    have hi_lt_drop : i < (expOrd.drop t).length := by rw [List.length_drop]; wr_omega
     have hu_len : (uP i).length = expOrd.length - t := by
       simp only [uP, List.length_append, List.length_map,
-        List.length_take_of_le hi_le_drop, List.length_replicate]; omega
+        List.length_take_of_le hi_le_drop, List.length_replicate]; wr_omega
     have hu_step : (uP i).set i (origV.getD (expOrd[t + i]'hti_lt) 0) = uP (i + 1) := by
       have hlen1 : (((expOrd.drop t).take i).map fun v => origV.getD v 0).length = i := by
         rw [List.length_map, List.length_take_of_le hi_le_drop]
       have hdrop_get : (expOrd.drop t)[i]'hi_lt_drop = expOrd[t + i]'hti_lt :=
         List.getElem_drop
       have hset := list_set_pad_one (((expOrd.drop t).take i).map fun v => origV.getD v 0)
-        (expOrd.length - t - i) (origV.getD (expOrd[t + i]'hti_lt) 0) (by omega)
+        (expOrd.length - t - i) (origV.getD (expOrd[t + i]'hti_lt) 0) (by wr_omega)
       rw [hlen1] at hset
       unfold uP
       rw [hset]
@@ -1581,7 +1586,7 @@ theorem folioApexBuildSuffixU_meets {w : ℕ} {prog : Program} {f : ℕ}
           ((expOrd.drop t).take i).map (fun v => origV.getD v 0) ++ [origV.getD (expOrd[t + i]'hti_lt) 0] := by
         rw [List.take_succ_eq_append_getElem hi_lt_drop,
             List.map_append, List.map_singleton, hdrop_get]
-      rw [← htake_s, show expOrd.length - t - i - 1 = expOrd.length - t - (i + 1) by omega]
+      rw [← htake_s, show expOrd.length - t - i - 1 = expOrd.length - t - (i + 1) by wr_omega]
     sep_step -- v := mem[expOrdP + t + i]
     rw [hget_e] at hv; subst hv
     sep_step -- g := mem[origVP + v]
@@ -1604,9 +1609,9 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexExtractCompVert) :
     Meets w prog f (folioApexExtractCompVertSpec w) := by
   sep_enter arg with h10 hVal hu hcap hoS hnbS hkeepP hnewIdP hfEdgesP
-  set nbrs := incNbrList arg.H arg.u
-  set lo0 := start (incNbrList arg.H) arg.u
-  set iu := cNewId arg.alive arg.inX arg.u
+  wr_set nbrs := incNbrList arg.H arg.u
+  wr_set lo0 := start (incNbrList arg.H) arg.u
+  wr_set iu := cNewId arg.alive arg.inX arg.u
   let stepFn (v : ℕ) : Option (ℕ × ℕ) :=
     if arg.u < v ∧ arg.alive.getD v 0 = 1 ∧ arg.inX.getD v 0 = 0 then
       some (iu, cNewId arg.alive arg.inX v)
@@ -1614,16 +1619,16 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_apply (adj_eq oS nbS arg.H.n (incNbrList arg.H)).symm
   have hlo_len := length_offsets arg.H.n (incNbrList arg.H)
   have hnb_len := length_targets arg.H.n (incNbrList arg.H)
-  have hO0 : (offsets arg.H.n (incNbrList arg.H))[arg.u]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets arg.H.n (incNbrList arg.H))[arg.u + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets arg.H.n (incNbrList arg.H))[arg.u]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets arg.H.n (incNbrList arg.H))[arg.u + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step; sep_step
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
   have hfm_mono : ∀ k ≤ nbrs.length, ((nbrs.take k).filterMap stepFn).length ≤ (nbrs.filterMap stepFn).length := by
     intro k hk
     have hsp := congrArg (fun l => (l.filterMap stepFn).length) (List.take_append_drop k nbrs)
-    rw [List.filterMap_append, List.length_append] at hsp; omega
+    rw [List.filterMap_append, List.length_append] at hsp; wr_omega
   sep_for (fun idx (tmp : ℕ × ℕ × ℕ) =>
     let cur := arg.pre ++ (nbrs.take (idx - lo0)).filterMap stepFn
     ⟨[oS, nbS, keepP, newIdP, fEdgesP, arg.u, iu, cur.length, lo0, lo0 + nbrs.length, idx,
@@ -1636,26 +1641,26 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list newIdP (cNewIdArr arg.H.n arg.alive arg.inX),
        Assn.list fEdgesP (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0)]⟩)
     with ⟨vt, kvt, ivt⟩
-  · set j := idx - lo0
-    have hj_lt : j < nbrs.length := by omega
-    have hlo_eq : lo0 + j = idx := by omega
-    set vj := nbrs[j]'hj_lt
+  · wr_set j := idx - lo0
+    have hj_lt : j < nbrs.length := by wr_omega
+    have hlo_eq : lo0 + j = idx := by wr_omega
+    wr_set vj := nbrs[j]'hj_lt
     have hidx_lt : idx < (targets arg.H.n (incNbrList arg.H)).length := by
       rw [hnb_len]
-      have hst := start_mono (incNbrList arg.H) (show arg.u + 1 ≤ arg.H.n by omega)
+      have hst := start_mono (incNbrList arg.H) (show arg.u + 1 ≤ arg.H.n by wr_omega)
       rw [start_succ] at hst
-      dsimp only [lo0, nbrs] at *; omega
+      dsimp only [lo0, nbrs] at *; wr_omega
     have hget_nb : (targets arg.H.n (incNbrList arg.H))[idx]'hidx_lt = vj := by
       have h1 := targets_getD (n := arg.H.n) (G := incNbrList arg.H) hu (show j < (incNbrList arg.H arg.u).length from hj_lt)
       rw [← List.getD_eq_getElem _ 0, ← hlo_eq, h1, List.getD_eq_getElem _ _ hj_lt]
     have hvj_lt : vj < arg.H.n := incNbrList_lt hVal (List.getElem_mem hj_lt)
-    set cur := arg.pre ++ (nbrs.take j).filterMap stepFn
+    wr_set cur := arg.pre ++ (nbrs.take j).filterMap stepFn
     have hcap' : arg.pre.length + (nbrs.filterMap stepFn).length ≤ arg.capE := hcap
     have hcur_le : cur.length ≤ arg.capE := by
       simp only [cur, List.length_append]
-      have h1 := hfm_mono j (by omega); omega
+      have h1 := hfm_mono j (by wr_omega); wr_omega
     have htake : nbrs.take (idx + 1 - lo0) = nbrs.take j ++ [vj] := by
-      rw [show idx + 1 - lo0 = j + 1 by omega]; exact List.take_succ_eq_append_getElem hj_lt
+      rw [show idx + 1 - lo0 = j + 1 by wr_omega]; exact List.take_succ_eq_append_getElem hj_lt
     sep_step -- v := mem[nbS + idx]
     rw [hget_nb] at hv; subst hv
     sep_step -- if u < vj
@@ -1667,7 +1672,7 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [hkv_get] at hkv; subst hkv
       sep_step -- if kv
       · have hkeep1 : arg.alive.getD vj 0 = 1 ∧ arg.inX.getD vj 0 = 0 := by
-          by_contra hnot; rw [ite_eq_right hnot] at hcond_1; omega
+          by_contra hnot; rw [ite_eq_right hnot] at hcond_1; wr_omega
         have hstep_eq : stepFn vj = some (iu, cNewId arg.alive arg.inX vj) := by
           simp only [stepFn, hcond, hkeep1, and_self, ↓reduceIte]
         have hcur_next : arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn =
@@ -1675,25 +1680,25 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_eq]
           simp [cur, List.append_assoc]
         have hcur_lt_cap : cur.length < arg.capE := by
-          have h1 := hfm_mono (j + 1) (by omega)
+          have h1 := hfm_mono (j + 1) (by wr_omega)
           have h2 : ((nbrs.take (j + 1)).filterMap stepFn).length =
               ((nbrs.take j).filterMap stepFn).length + 1 := by
             rw [List.take_succ_eq_append_getElem hj_lt, List.filterMap_append, List.filterMap_cons,
                 List.filterMap_nil, hstep_eq]; simp
           simp only [cur, List.length_append] at *
-          omega
+          wr_omega
         have hvj_nid : vj < (cNewIdArr arg.H.n arg.alive arg.inX).length := by rw [cNewIdArr_length]; exact hvj_lt
         have hiv_get : (cNewIdArr arg.H.n arg.alive arg.inX)[vj]'hvj_nid =
             cNewId arg.alive arg.inX vj := by
           simp only [cNewIdArr, List.getElem_map, List.getElem_range, ite_eq_left hkeep1]
         have hiu_lt : iu < 2 ^ w := by
           have := List.length_filter_le (fun w => decide (arg.alive.getD w 0 = 1 ∧ arg.inX.getD w 0 = 0)) (List.range arg.u)
-          simp only [List.length_range] at this; unfold iu cNewId; omega
+          simp only [List.length_range] at this; unfold iu cNewId; wr_omega
         have hiv_lt : cNewId arg.alive arg.inX vj < 2 ^ w := by
           have := List.length_filter_le (fun w => decide (arg.alive.getD w 0 = 1 ∧ arg.inX.getD w 0 = 0)) (List.range vj)
-          simp only [List.length_range] at this; unfold cNewId; omega
+          simp only [List.length_range] at this; unfold cNewId; wr_omega
         have hbuf_len : (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0).length = 2 * arg.capE := by
-          rw [List.length_append, length_edgeCells, List.length_replicate]; omega
+          rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
         sep_step -- seq_assoc
         sep_step -- iv := mem[newIdP + vj]
         rw [hiv_get] at hiv; subst hiv
@@ -1707,25 +1712,25 @@ theorem folioApexExtractCompVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             edgeCells (cur ++ [(iu, cNewId arg.alive arg.inX vj)]) ++
               List.replicate (2 * arg.capE - 2 * (cur ++ [(iu, cNewId arg.alive arg.inX vj)]).length) 0 := by
           have hlen_ec : (edgeCells cur).length = cur.length + cur.length := length_edgeCells cur
-          have hset := list_set_pad_two (edgeCells cur) (2 * arg.capE - 2 * cur.length) iu (cNewId arg.alive arg.inX vj) (by omega)
+          have hset := list_set_pad_two (edgeCells cur) (2 * arg.capE - 2 * cur.length) iu (cNewId arg.alive arg.inX vj) (by wr_omega)
           rw [hlen_ec] at hset
           rw [hset]; conv_rhs => rw [edgeCells_append', edgeCells_singleton']
           simp only [List.length_append, List.length_singleton, List.append_assoc,
-            show 2 * arg.capE - 2 * cur.length - 2 = 2 * arg.capE - 2 * (cur.length + 1) by omega]
+            show 2 * arg.capE - 2 * cur.length - 2 = 2 * arg.capE - 2 * (cur.length + 1) by wr_omega]
         rw [hbuf_upd, ← hcur_next,
             show cur.length + 1 = (arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn).length by rw [hcur_next]; simp]
         sep_run
       · have hkeep0 : ¬ (arg.alive.getD vj 0 = 1 ∧ arg.inX.getD vj 0 = 0) := by
-          intro hk; rw [ite_eq_left hk] at hcond_1; omega
+          intro hk; rw [ite_eq_left hk] at hcond_1; wr_omega
         have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by intro h; exact hkeep0 h.2)]
         have hcur_next : arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn = cur := by
           rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_none]; simp [cur]
         rw [hcur_next]; sep_run
-    · have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by omega)]
+    · have hstep_none : stepFn vj = none := by unfold stepFn; rw [ite_eq_right (by wr_omega)]
       have hcur_next : arg.pre ++ (nbrs.take (idx + 1 - lo0)).filterMap stepFn = cur := by
         rw [htake, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, hstep_none]; simp [cur]
       rw [hcur_next]; sep_run
-  · have hfin : lo0 + nbrs.length - lo0 = nbrs.length := by omega
+  · have hfin : lo0 + nbrs.length - lo0 = nbrs.length := by wr_omega
     rw [hfin, List.take_length]
     sep_apply adj_eq oS nbS arg.H.n (incNbrList arg.H)
     sep_run
@@ -1738,9 +1743,9 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
     Meets w prog f (folioApexExtractCompResSpec w ctx alive exposed hasY origV s) := by
   sep_enter ⟨uRem, r⟩ with h10 hinv horigLen horigW hoS hnbS halP hinXP horigVP huDst hhF
   have hsp_eq : folioApexExtractCompSpace ctx.n₀ ctx.m₀ = 2 + ctx.n₀ + ctx.n₀ + 2 + 2 * ctx.m₀ := by
-    unfold folioApexExtractCompSpace; omega
+    unfold folioApexExtractCompSpace; wr_omega
   rw [show folioApexExtractCompSpace ctx.n₀ ctx.m₀ + r =
-      2 + (ctx.n₀ + (ctx.n₀ + (1 + (1 + (2 * ctx.m₀ + r))))) by omega]
+      2 + (ctx.n₀ + (ctx.n₀ + (1 + (1 + (2 * ctx.m₀ + r))))) by wr_omega]
   sep_apply Assn.free_add' uDst ctx.c uRem
   sep_apply Assn.free_add' h 2 (ctx.n₀ + (ctx.n₀ + (1 + (1 + (2 * ctx.m₀ + r)))))
   sep_apply Assn.free_add' (h + 2) ctx.n₀ (ctx.n₀ + (1 + (1 + (2 * ctx.m₀ + r))))
@@ -1748,10 +1753,10 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + ctx.n₀) 1 (1 + (2 * ctx.m₀ + r))
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + ctx.n₀ + 1) 1 (2 * ctx.m₀ + r)
   sep_apply Assn.free_add' (h + 2 + ctx.n₀ + ctx.n₀ + 1 + 1) (2 * ctx.m₀) r
-  set keepP := h + 2
-  set newIdP := keepP + ctx.n₀
-  set fAddr := newIdP + ctx.n₀
-  rw [show fAddr + 1 + 1 = fAddr + 2 by omega]
+  wr_set keepP := h + 2
+  wr_set newIdP := keepP + ctx.n₀
+  wr_set fAddr := newIdP + ctx.n₀
+  rw [show fAddr + 1 + 1 = fAddr + 2 by wr_omega]
   sep_step; sep_step; sep_step; sep_step
   -- Pass 1: build `keep`, `newId`, `U_i`
   let cvP (k : ℕ) := (List.range k).filter fun u => decide (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0)
@@ -1767,7 +1772,7 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
         rwa [Nat.add_sub_of_le hk] at h
       have h2 := congrArg (fun l => (l.filter fun u => decide (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0)).length) hsp
       rw [List.filter_append, List.length_append] at h2
-      dsimp only [cvP, cVerts]; omega
+      dsimp only [cvP, cVerts]; wr_omega
     exact h1.trans (cVerts_length_le_c hinv)
   have hkp0 : Assn.free keepP ctx.n₀ = Assn.list keepP (kpP 0) := by simp [Assn.free, kpP]
   have hnid0 : Assn.free newIdP ctx.n₀ = Assn.list newIdP (nidP 0) := by simp [Assn.free, nidP]
@@ -1788,41 +1793,41 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
   · have hu_al : u < alive.length := by rw [hinv.alive_len]; exact hhi
     have hu_inX : u < ctx.inX.length := by rw [ctx.hInX_len]; exact hhi
     have hu_orig : u < origV.length := by rw [horigLen]; exact hhi
-    have hkp_len : (kpP u).length = ctx.n₀ := by simp [kpP]; omega
-    have hnid_len : (nidP u).length = ctx.n₀ := by simp [nidP]; omega
+    have hkp_len : (kpP u).length = ctx.n₀ := by simp [kpP]; wr_omega
+    have hnid_len : (nidP u).length = ctx.n₀ := by simp [nidP]; wr_omega
     have huG_len : (uGP u).length = ctx.c := by
-      have := hcv_le_c u (by omega); simp [uGP]; omega
+      have := hcv_le_c u (by wr_omega); simp [uGP]; wr_omega
     sep_step -- au := mem[aliveP + u]
     sep_step -- ix := mem[inXP + u]
     sep_step -- if au
     · have hal1 : alive.getD u 0 = 1 :=
         (hinv.alive_bin u hhi).resolve_left (by rw [List.getD_eq_getElem _ 0 hu_al]; exact hcond)
       sep_step -- if ix == 0
-      · have hin0 : ctx.inX.getD u 0 = 0 := by rw [List.getD_eq_getElem _ 0 hu_inX]; omega
+      · have hin0 : ctx.inX.getD u 0 = 0 := by rw [List.getD_eq_getElem _ 0 hu_inX]; wr_omega
         have hcv_step : cvP (u + 1) = cvP u ++ [u] := by
           simp only [cvP, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil,
             hal1, hin0, and_self, decide_true, ↓reduceIte]
         have hcv_lt : (cvP u).length < ctx.c := by
-          have := hcv_le_c (u + 1) (by omega); rw [hcv_step, List.length_append, List.length_singleton] at this; omega
+          have := hcv_le_c (u + 1) (by wr_omega); rw [hcv_step, List.length_append, List.length_singleton] at this; wr_omega
         have hkp_step : (kpP u).set u 1 = kpP (u + 1) := by
           have hlen1 : ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then 1 else 0).length = u := by simp
-          have hset := list_set_pad_one ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then 1 else 0) (ctx.n₀ - u) 1 (by omega)
+          have hset := list_set_pad_one ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then 1 else 0) (ctx.n₀ - u) 1 (by wr_omega)
           rw [hlen1] at hset
           unfold kpP; rw [hset, List.range_succ, List.map_append, List.map_singleton, ite_eq_left ⟨hal1, hin0⟩,
-            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by omega]
+            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by wr_omega]
         have hnid_step : (nidP u).set u (cvP u).length = nidP (u + 1) := by
           have hlen1 : ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then cNewId alive ctx.inX w else 0).length = u := by simp
-          have hset := list_set_pad_one ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then cNewId alive ctx.inX w else 0) (ctx.n₀ - u) (cvP u).length (by omega)
+          have hset := list_set_pad_one ((List.range u).map fun w => if alive.getD w 0 = 1 ∧ ctx.inX.getD w 0 = 0 then cNewId alive ctx.inX w else 0) (ctx.n₀ - u) (cvP u).length (by wr_omega)
           rw [hlen1] at hset
           unfold nidP; rw [hset, List.range_succ, List.map_append, List.map_singleton, ite_eq_left ⟨hal1, hin0⟩,
-            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by omega]; rfl
+            show ctx.n₀ - u - 1 = ctx.n₀ - (u + 1) by wr_omega]; rfl
         have hog_get : origV[u]'(by rw [horigLen]; exact hhi) = origV.getD u 0 := (List.getD_eq_getElem _ _ _).symm
         have huG_step : (uGP u).set (cvP u).length (origV.getD u 0) = uGP (u + 1) := by
           have hlen1 : ((cvP u).map fun w => origV.getD w 0).length = (cvP u).length := by simp
-          have hset := list_set_pad_one ((cvP u).map fun w => origV.getD w 0) (ctx.c - (cvP u).length) (origV.getD u 0) (by omega)
+          have hset := list_set_pad_one ((cvP u).map fun w => origV.getD w 0) (ctx.c - (cvP u).length) (origV.getD u 0) (by wr_omega)
           rw [hlen1] at hset
           unfold uGP; rw [hset, hcv_step, List.map_append, List.map_singleton, List.length_append, List.length_singleton,
-            show ctx.c - (cvP u).length - 1 = ctx.c - ((cvP u).length + 1) by omega]
+            show ctx.c - (cvP u).length - 1 = ctx.c - ((cvP u).length + 1) by wr_omega]
         sep_step; sep_step -- seq_assoc + mem[keepP + u] := 1
         sep_step; sep_step -- seq_assoc + mem[newIdP + u] := nC
         sep_step; sep_step -- seq_assoc + og := mem[origVP + u]
@@ -1832,29 +1837,29 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
         subst hnC
         rw [hkp_step, hnid_step, huG_step, show (cvP u).length + 1 = (cvP (u + 1)).length by rw [hcv_step]; simp]
         sep_run
-      · have hnot : ¬ (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0) := by rw [List.getD_eq_getElem _ 0 hu_inX]; omega
+      · have hnot : ¬ (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0) := by rw [List.getD_eq_getElem _ 0 hu_inX]; wr_omega
         have hcv_step : cvP (u + 1) = cvP u := by
           simp only [cvP, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil,
             decide_eq_false hnot, Bool.false_eq_true, ↓reduceIte, List.append_nil]
         have hkp_step : kpP (u + 1) = kpP u := by
           unfold kpP; rw [List.range_succ, List.map_append, List.map_singleton, ite_eq_right hnot,
-            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.replicate_succ, List.cons_append, List.nil_append]
+            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.replicate_succ, List.cons_append, List.nil_append]
         have hnid_step : nidP (u + 1) = nidP u := by
           unfold nidP; rw [List.range_succ, List.map_append, List.map_singleton, ite_eq_right hnot,
-            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.replicate_succ, List.cons_append, List.nil_append]
+            List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.replicate_succ, List.cons_append, List.nil_append]
         have huG_eq : uGP (u + 1) = uGP u := by simp [uGP, hcv_step]
         rw [← hcv_step, ← hkp_step, ← hnid_step, ← huG_eq]
         sep_run
-    · have hnot : ¬ (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0) := by rw [List.getD_eq_getElem _ 0 hu_al]; omega
+    · have hnot : ¬ (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0) := by rw [List.getD_eq_getElem _ 0 hu_al]; wr_omega
       have hcv_step : cvP (u + 1) = cvP u := by
         simp only [cvP, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil,
           decide_eq_false hnot, Bool.false_eq_true, ↓reduceIte, List.append_nil]
       have hkp_step : kpP (u + 1) = kpP u := by
         unfold kpP; rw [List.range_succ, List.map_append, List.map_singleton, ite_eq_right hnot,
-          List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.replicate_succ, List.cons_append, List.nil_append]
+          List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.replicate_succ, List.cons_append, List.nil_append]
       have hnid_step : nidP (u + 1) = nidP u := by
         unfold nidP; rw [List.range_succ, List.map_append, List.map_singleton, ite_eq_right hnot,
-          List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.replicate_succ, List.cons_append, List.nil_append]
+          List.append_assoc, show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.replicate_succ, List.cons_append, List.nil_append]
       have huG_eq : uGP (u + 1) = uGP u := by simp [uGP, hcv_step]
       rw [← hcv_step, ← hkp_step, ← hnid_step, ← huG_eq]
       sep_run
@@ -1865,8 +1870,8 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
     have huG_fin : uGP ctx.n₀ = folioApexCompU origV ctx alive ++ List.replicate (ctx.c - (folioApexCompU origV ctx alive).length) 0 := by
       simp [uGP, folioApexCompU, hcv_fin]
     rw [hcv_fin, hkp_fin, hnid_fin, huG_fin]
-    set F := folioApexCompResGraph ctx alive
-    set U_i := folioApexCompU origV ctx alive
+    wr_set F := folioApexCompResGraph ctx alive
+    wr_set U_i := folioApexCompU origV ctx alive
     sep_step; sep_step
     let fE_pre (k : ℕ) : List (ℕ × ℕ) := (List.range k).flatMap fun u => cEdgesVert ctx.H alive ctx.inX u
     let remDeg (k : ℕ) : ℕ := ((List.range (ctx.n₀ - k)).map fun j => (incNbrList ctx.H (k + j)).length).sum
@@ -1877,14 +1882,14 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
         | zero => simp [start]
         | succ m ih => rw [List.range_succ, List.map_append, List.sum_append, ih, start_succ]; simp
       simp only [remDeg, Nat.sub_zero, Nat.zero_add, hsum ctx.n₀]
-      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀, FolioApexCompCtx.m₀] at *; omega
+      have := start_incNbrList_eq ctx.hValid; dsimp [FolioApexCompCtx.n₀, FolioApexCompCtx.m₀] at *; wr_omega
     have hfE_le : ∀ k ≤ ctx.n₀, (fE_pre k).length ≤ ctx.m₀ := fun k hk => by
       have h1 : (fE_pre k).length ≤ F.m := by
         have hsp : List.range ctx.n₀ = List.range k ++ (List.range (ctx.n₀ - k)).map (k + ·) := by
           have h := List.range_add (n := k) (m := ctx.n₀ - k); rwa [Nat.add_sub_of_le hk] at h
         have h2 := congrArg (fun l => (l.flatMap fun u => cEdgesVert ctx.H alive ctx.inX u).length) hsp
         rw [List.flatMap_append, List.length_append] at h2
-        dsimp only [fE_pre, F, folioApexCompResGraph, Graph.m, FolioApexCompCtx.n₀] at h2 ⊢; omega
+        dsimp only [fE_pre, F, folioApexCompResGraph, Graph.m, FolioApexCompCtx.n₀] at h2 ⊢; wr_omega
       exact h1.trans folioApexCompResGraph_m_le
     have hbuf0 : Assn.free (fAddr + 2) (2 * ctx.m₀) =
         Assn.list (fAddr + 2) (edgeCells (fE_pre 0) ++ List.replicate (2 * ctx.m₀ - 2 * (fE_pre 0).length) 0) := by
@@ -1906,9 +1911,9 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
       with ⟨ku2, iu2⟩
     · have hrem_step : remDeg u = (incNbrList ctx.H u).length + remDeg (u + 1) := by
         unfold remDeg
-        rw [show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by omega, List.range_succ_eq_map,
+        rw [show ctx.n₀ - u = (ctx.n₀ - (u + 1)) + 1 by wr_omega, List.range_succ_eq_map,
             List.map_cons, List.map_map, List.sum_cons, Nat.add_zero]
-        congr 2; apply List.map_congr_left; intro j _; dsimp; rw [show u + (j + 1) = u + 1 + j by omega]
+        congr 2; apply List.map_congr_left; intro j _; dsimp; rw [show u + (j + 1) = u + 1 + j by wr_omega]
       have hHval : ctx.H.IsValid := ctx.hValid
       have hku_len : u < (cKeepArr ctx.n₀ alive ctx.inX).length := by rw [cKeepArr_length]; exact hhi
       have hku_get : (cKeepArr ctx.n₀ alive ctx.inX)[u]'hku_len =
@@ -1917,7 +1922,7 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
       rw [hku_get] at hku; subst hku
       sep_step -- if ku
       · have hkeep1 : alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0 := by
-          by_contra hnot; rw [ite_eq_right hnot] at hcond; omega
+          by_contra hnot; rw [ite_eq_right hnot] at hcond; wr_omega
         have hu_nid : u < (cNewIdArr ctx.n₀ alive ctx.inX).length := by rw [cNewIdArr_length]; exact hhi
         have hiu_get : (cNewIdArr ctx.n₀ alive ctx.inX)[u]'hu_nid =
             cNewId alive ctx.inX u := by
@@ -1933,7 +1938,7 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
             if u < v ∧ alive.getD v 0 = 1 ∧ ctx.inX.getD v 0 = 0 then
               some (cNewId alive ctx.inX u, cNewId alive ctx.inX v)
             else none).length ≤ ctx.m₀ := by
-          have := hfE_le (u + 1) (by omega); rw [hfE_step, List.length_append] at this; exact this
+          have := hfE_le (u + 1) (by wr_omega); rw [hfE_step, List.length_append] at this; exact this
         have hHval : ctx.H.IsValid := ctx.hValid
         have hexpLenH : exposed.length = ctx.H.n := hinv.exposed_len
         have hexpBinH : ∀ v < ctx.H.n, exposed.getD v 0 = 0 ∨ exposed.getD v 0 = 1 := hinv.exposed_bin
@@ -1941,13 +1946,18 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
         sep_step -- iu := mem[newIdP + u]
         rw [hiu_get] at hiu; subst hiu
         sep_apply (show Assn.adj oS nbS ctx.n₀ (incNbrList ctx.H) = Assn.adj oS nbS ctx.H.n (incNbrList ctx.H) from rfl)
+        have hoS_H : oS + ctx.H.n + 1 < 2 ^ w := by change oS + ctx.n₀ + 1 < 2 ^ w; wr_omega
+        have hnbS_H : nbS + start (incNbrList ctx.H) ctx.H.n < 2 ^ w := by
+          change nbS + start (incNbrList ctx.H) ctx.n₀ < 2 ^ w; wr_omega
+        have hkeepP_H : keepP + ctx.H.n < 2 ^ w := by change keepP + ctx.n₀ < 2 ^ w; wr_omega
+        have hnewIdP_H : newIdP + ctx.H.n < 2 ^ w := by change newIdP + ctx.n₀ < 2 ^ w; wr_omega
         sep_step from (⟨ctx.H, alive, ctx.inX, u, fE_pre u, ctx.m₀⟩ : FolioApexExtCVertArg)
         sep_apply (show Assn.adj oS nbS ctx.H.n (incNbrList ctx.H) = Assn.adj oS nbS ctx.n₀ (incNbrList ctx.H) from rfl)
         subst hcnt
         rw [← hfE_step]
         sep_run
       · have hkeep0 : ¬ (alive.getD u 0 = 1 ∧ ctx.inX.getD u 0 = 0) := by
-          intro hk; rw [ite_eq_left hk] at hcond; omega
+          intro hk; rw [ite_eq_left hk] at hcond; wr_omega
         have hfE_step : fE_pre (u + 1) = fE_pre u := by
           simp only [fE_pre, List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
             List.append_nil, cEdgesVert, ite_eq_right hkeep0]
@@ -1965,7 +1975,7 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
       have hu_free_merge : Assn.list (uDst + U_i.length) (List.replicate (ctx.c - U_i.length) 0) *
           Assn.free (uDst + ctx.c) uRem = Assn.free (uDst + U_i.length) (ctx.c - U_i.length + uRem) := by
         change Assn.free (uDst + U_i.length) (ctx.c - U_i.length) * Assn.free (uDst + ctx.c) uRem = _
-        rw [show uDst + ctx.c = uDst + U_i.length + (ctx.c - U_i.length) by omega]
+        rw [show uDst + ctx.c = uDst + U_i.length + (ctx.c - U_i.length) by wr_omega]
         exact (Assn.free_add' (uDst + U_i.length) (ctx.c - U_i.length) uRem).symm
       sep_apply hu_free_merge
       sep_apply Assn.list_le_block (cKeepArr_length ctx.n₀ alive ctx.inX)
@@ -1980,12 +1990,12 @@ theorem folioApexExtractCompRes_meets {w : ℕ} {prog : Program} {f pVert : ℕ}
       sep_apply (graph_encode_split' F fAddr).symm
       have hf_tail : Assn.block (fAddr + 2 + (edgeCells F.edges).length) (2 * ctx.m₀ - 2 * F.edges.length) =
           Assn.block (fAddr + F.encode.length) (2 + 2 * ctx.m₀ - F.encode.length) := by
-        rw [length_edgeCells, hF_enc]; unfold Graph.m; congr 1 <;> omega
-      rw [hf_tail, show ctx.n₀ + ctx.n₀ = 2 * ctx.n₀ by omega]
+        rw [length_edgeCells, hF_enc]; unfold Graph.m; congr 1 <;> wr_omega
+      rw [hf_tail, show ctx.n₀ + ctx.n₀ = 2 * ctx.n₀ by wr_omega]
       have hret_eq : fAddr + 2 + 2 * ctx.m₀ = h + folioApexExtractCompSpace ctx.n₀ ctx.m₀ := by
-        dsimp [fAddr, newIdP, keepP]; unfold folioApexExtractCompSpace; omega
-      have hret_eq2 : fAddr + 2 + ctx.m₀ + ctx.m₀ = h + folioApexExtractCompSpace ctx.n₀ ctx.m₀ := by omega
-      have hfAddr_eq : fAddr = h + 2 + 2 * ctx.n₀ := by dsimp [fAddr, newIdP, keepP]; omega
+        dsimp [fAddr, newIdP, keepP]; unfold folioApexExtractCompSpace; wr_omega
+      have hret_eq2 : fAddr + 2 + ctx.m₀ + ctx.m₀ = h + folioApexExtractCompSpace ctx.n₀ ctx.m₀ := by wr_omega
+      have hfAddr_eq : fAddr = h + 2 + 2 * ctx.n₀ := by dsimp [fAddr, newIdP, keepP]; wr_omega
       rw [hret_eq, hfAddr_eq]
       sep_run
 
@@ -1996,8 +2006,8 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexMapTdBags) :
     Meets w prog f (folioApexMapTdBagsSpec w) := by
   sep_enter ⟨D, U, rem⟩ with hw1 hbagLt hencF huF houtF
-  set L := D.encode.length
-  set D' := folioApexMapTd U D
+  wr_set L := D.encode.length
+  wr_set D' := folioApexMapTd U D
   have hL_eq : L = 2 + D.k + bagTotalSize D + 2 * D.treeEdges.length := treeDecomp_encode_length' D
   have hL'_eq : D'.encode.length = L := by
     dsimp only [L]
@@ -2007,7 +2017,7 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
     simp only [D', folioApexMapTd, List.length_cons, List.length_map, List.length_flatMap, List.map_map]
     congr 1; congr 1; apply List.map_congr_left; intro b _; simp
   sep_apply Assn.free_add' outAddr L rem
-  have h0_lt : 0 < L := by omega
+  have h0_lt : 0 < L := by wr_omega
   sep_step -- kBags := mem[encAddr]
   have hk0 : D.encode[0]'h0_lt = D.k := rfl
   rw [hk0] at hkBags; subst hkBags
@@ -2023,14 +2033,14 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
       simp only [List.map_cons, List.flatMap_cons, List.length_append, encList, List.length_cons, mapB, List.length_map]
       rw [ih]
   have hout0 : (List.replicate L 0).set 0 D.k = outP 0 := by
-    have := list_set_pad_one [] L D.k (by omega)
+    have := list_set_pad_one [] L D.k (by wr_omega)
     simpa [outP] using this
   rw [hout0]
   have hpos_le : ∀ t ≤ D.k, 1 + ((D.bags.take t).flatMap encList).length ≤ (encLists D.bags).length := fun t ht => by
     unfold TreeDecomp.k at ht
     rw [encLists_length', flatMap_encList_length', List.length_take_of_le ht]
     have hsp := congrArg (fun l => (l.map List.length).sum) (List.take_append_drop t D.bags)
-    simp only [List.map_append, List.sum_append] at hsp; omega
+    simp only [List.map_append, List.sum_append] at hsp; wr_omega
   sep_for (fun t (tmp : ℕ × ℕ × ℕ × ℕ) =>
     let posT := 1 + ((D.bags.take t).flatMap encList).length
     ⟨[encAddr, uGAddr, outAddr, D.k, posT, t, tmp.1, tmp.2.1, tmp.2.2.1, tmp.2.2.2, 0, 0, 0],
@@ -2039,35 +2049,35 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
       [Assn.list encAddr D.encode, Assn.list uGAddr U,
        Assn.list outAddr (outP t), Assn.free (outAddr + L) rem]⟩)
     with ⟨bl_t, i_t, j_t, v_t⟩
-  · set posT := 1 + ((D.bags.take t).flatMap encList).length
+  · wr_set posT := 1 + ((D.bags.take t).flatMap encList).length
     have ht_lt : t < D.bags.length := hhi
-    set bt := D.bags[t]'ht_lt
+    wr_set bt := D.bags[t]'ht_lt
     have hpos_bound : posT + 1 + bt.length ≤ (encLists D.bags).length := by
-      have h1 := hpos_le (t + 1) (by omega)
+      have h1 := hpos_le (t + 1) (by wr_omega)
       have h2 : (D.bags.take (t + 1)).flatMap encList = (D.bags.take t).flatMap encList ++ (bt.length :: bt) := by
         rw [List.take_succ_eq_append_getElem ht_lt, List.flatMap_append, List.flatMap_singleton]; rfl
-      rw [h2, List.length_append, List.length_cons] at h1; dsimp [posT]; omega
+      rw [h2, List.length_append, List.length_cons] at h1; dsimp [posT]; wr_omega
     have hpos_lt : posT < D.encode.length := by
       have hL' : D.encode.length = L := rfl
-      have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega
+      have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega
     have hbl_get : D.encode[posT]'hpos_lt = bt.length :=
       encLists_get_len D.bags (encPairs D.treeEdges) ht_lt
     have hout_len : (outP t).length = L := by
       simp only [outP, List.length_append, List.length_cons, hmap_fl_len, List.length_replicate]
-      have := hpos_le t (by omega); have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega
+      have := hpos_le t (by wr_omega); have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega
     let outIn (i : ℕ) :=
       (D.k :: ((D.bags.take t).map mapB).flatMap encList ++ [bt.length] ++ (bt.take i).map fun j => U.getD j 0) ++
       List.replicate (L - (posT + 1 + i)) 0
     have hout_set_bl : (outP t).set posT bt.length = outIn 0 := by
       have hlen1 : (D.k :: ((D.bags.take t).map mapB).flatMap encList).length = posT := by
-        rw [List.length_cons, hmap_fl_len]; dsimp [posT]; omega
+        rw [List.length_cons, hmap_fl_len]; dsimp [posT]; wr_omega
       have hset := list_set_pad_one (D.k :: ((D.bags.take t).map mapB).flatMap encList) (L - posT) bt.length
-        (by have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega)
+        (by have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega)
       rw [hlen1] at hset
       unfold outP outIn
       rw [hset]
       simp only [List.take_zero, List.map_nil, List.append_nil, Nat.add_zero,
-        show L - posT - 1 = L - (posT + 1) by omega]
+        show L - posT - 1 = L - (posT + 1) by wr_omega]
     sep_step -- blen := mem[encAddr + pos]
     rw [hbl_get] at hblen; subst hblen
     sep_step -- mem[outAddr + pos] := blen
@@ -2081,7 +2091,7 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
          Assn.list outAddr (outIn i), Assn.free (outAddr + L) rem]⟩)
       with ⟨jv, vv⟩
     · have hpos_el_lt : posT + 1 + i < D.encode.length := by
-        have hL' : D.encode.length = L := rfl; have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega
+        have hL' : D.encode.length = L := rfl; have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega
       have hget_el : D.encode[posT + 1 + i]'hpos_el_lt = bt[i]'hhi_1 :=
         encLists_get_elem D.bags (encPairs D.treeEdges) ht_lt hhi_1
       have hbt_lt : bt[i]'hhi_1 < U.length := hbagLt bt (List.getElem_mem ht_lt) _ (List.getElem_mem hhi_1)
@@ -2090,23 +2100,23 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
       have houtIn_len : (outIn i).length = L := by
         simp only [outIn, List.length_append, List.length_cons, hmap_fl_len,
           List.length_map, List.length_take_of_le hi_le_bt, List.length_replicate]
-        have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; dsimp [posT]; omega
+        have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; dsimp [posT]; wr_omega
       have houtIn_step : (outIn i).set (posT + 1 + i) (U.getD (bt[i]'hhi_1) 0) = outIn (i + 1) := by
         have hlen1 : (D.k :: ((D.bags.take t).map mapB).flatMap encList ++ [bt.length] ++
             (bt.take i).map fun j => U.getD j 0).length = posT + 1 + i := by
           simp only [List.length_append, List.length_cons, hmap_fl_len,
             List.length_map, List.length_take_of_le hi_le_bt]
-          dsimp [posT]; omega
+          dsimp [posT]; wr_omega
         have hset := list_set_pad_one (D.k :: ((D.bags.take t).map mapB).flatMap encList ++ [bt.length] ++
             (bt.take i).map fun j => U.getD j 0) (L - (posT + 1 + i)) (U.getD (bt[i]'hhi_1) 0)
-            (by have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; omega)
+            (by have := encLists_length' D.bags; unfold TreeDecomp.k bagTotalSize at *; wr_omega)
         rw [hlen1] at hset
         unfold outIn
         rw [hset, List.append_assoc (D.k :: ((D.bags.take t).map mapB).flatMap encList ++ [bt.length])]
         have htake_b : (bt.take (i + 1)).map (fun j => U.getD j 0) =
             (bt.take i).map (fun j => U.getD j 0) ++ [U.getD (bt[i]'hhi_1) 0] := by
           rw [List.take_succ_eq_append_getElem hhi_1, List.map_append, List.map_singleton]
-        rw [← htake_b, show L - (posT + 1 + i) - 1 = L - (posT + 1 + (i + 1)) by omega]
+        rw [← htake_b, show L - (posT + 1 + i) - 1 = L - (posT + 1 + (i + 1)) by wr_omega]
       sep_step -- j := mem[encAddr + pos]
       rw [hget_el] at hj; subst hj
       sep_step -- v := mem[uGAddr + j]
@@ -2117,7 +2127,7 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
     · have hpos_next : posT + 1 + bt.length = 1 + ((D.bags.take (t + 1)).flatMap encList).length := by
         rw [List.take_succ_eq_append_getElem ht_lt, List.flatMap_append, List.flatMap_singleton]
         simp only [encList, List.length_append, List.length_cons]
-        dsimp only [posT, bt]; omega
+        dsimp only [posT, bt]; wr_omega
       have hout_fin : outIn bt.length = outP (t + 1) := by
         simp only [outIn, outP, hpos_next, List.take_length]
         congr 1
@@ -2127,16 +2137,16 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [hpos_next, hout_fin]
       sep_run
   · have hpos_end : 1 + ((D.bags.take D.k).flatMap encList).length = (encLists D.bags).length := by
-      unfold TreeDecomp.k; rw [List.take_length]; unfold encLists; simp; omega
+      unfold TreeDecomp.k; rw [List.take_length]; unfold encLists; simp; wr_omega
     rw [hpos_end]
     have hout_mid : outP D.k = encLists D'.bags ++ List.replicate (L - (encLists D.bags).length) 0 := by
       unfold outP TreeDecomp.k; rw [List.take_length]
-      have heq_p : 1 + (D.bags.flatMap encList).length = (encLists D.bags).length := by unfold encLists; simp; omega
+      have heq_p : 1 + (D.bags.flatMap encList).length = (encLists D.bags).length := by unfold encLists; simp; wr_omega
       rw [heq_p]; congr 1
       simp [D', folioApexMapTd, encLists, mapB]
     rw [hout_mid]
     have hmT_lt : (encLists D.bags).length < D.encode.length := by
-      have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+      have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
     have hmT_get : D.encode[(encLists D.bags).length]'hmT_lt =
         D.treeEdges.length := encode_get_treeEdges_len' D
     have hlen_encL : (encLists D'.bags).length = (encLists D.bags).length := by
@@ -2147,10 +2157,10 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hout_set_mT : (encLists D'.bags ++ List.replicate (L - (encLists D.bags).length) 0).set
         (encLists D.bags).length D.treeEdges.length = teOut 0 := by
       have hset := list_set_pad_one (encLists D'.bags) (L - (encLists D.bags).length) D.treeEdges.length
-        (by rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega)
+        (by rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega)
       rw [hlen_encL] at hset
       rw [hset]; simp only [teOut, List.take_zero, List.append_nil, Nat.add_zero,
-        show L - (encLists D.bags).length - 1 = L - ((encLists D.bags).length + 1) by omega]
+        show L - (encLists D.bags).length - 1 = L - ((encLists D.bags).length + 1) by wr_omega]
     sep_step -- mT := mem[encAddr + pos]
     rw [hmT_get] at hmT; subst hmT
     sep_step -- mem[outAddr + pos] := mT
@@ -2159,7 +2169,7 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step -- mT2 := mT + mT
     subst hmT2
     have hL_diff : L - (encLists D.bags).length = 1 + 2 * D.treeEdges.length := by
-      rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+      rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
     sep_for (fun j (xv : ℕ) =>
       ⟨[encAddr, uGAddr, outAddr, D.k, (encLists D.bags).length + 1 + j, D.k, bl_t, i_t, j, v_t,
         D.treeEdges.length, D.treeEdges.length + D.treeEdges.length, xv],
@@ -2168,37 +2178,37 @@ theorem folioApexMapTdBags_meets {w : ℕ} {prog : Program} {f : ℕ}
         [Assn.list encAddr D.encode, Assn.list uGAddr U,
          Assn.list outAddr (teOut j), Assn.free (outAddr + L) rem]⟩)
       with xv
-    · have hj2 : j < 2 * D.treeEdges.length := by omega
-      have hj_ec : j ≤ (edgeCells D.treeEdges).length := by rw [length_edgeCells]; omega
+    · have hj2 : j < 2 * D.treeEdges.length := by wr_omega
+      have hj_ec : j ≤ (edgeCells D.treeEdges).length := by rw [length_edgeCells]; wr_omega
       have hte_pos_lt : (encLists D.bags).length + 1 + j < D.encode.length := by
-        have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+        have hL' : D.encode.length = L := rfl; rw [hL', hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
       have hget_te : D.encode[(encLists D.bags).length + 1 + j]'hte_pos_lt =
-          (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega) := encode_get_treeEdges_cell' D hj2
+          (edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega) := encode_get_treeEdges_cell' D hj2
       have hte_len : (teOut j).length = L := by
         simp only [teOut, List.length_append, hlen_encL, List.length_singleton,
           List.length_take_of_le hj_ec, List.length_replicate]
-        rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+        rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
       have hte_step : (teOut j).set ((encLists D.bags).length + 1 + j)
-          ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega)) = teOut (j + 1) := by
+          ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega)) = teOut (j + 1) := by
         have hlen1 : (encLists D'.bags ++ [D.treeEdges.length] ++ (edgeCells D.treeEdges).take j).length =
             (encLists D.bags).length + 1 + j := by
           simp only [List.length_append, hlen_encL, List.length_singleton,
             List.length_take_of_le hj_ec]
         have hset := list_set_pad_one (encLists D'.bags ++ [D.treeEdges.length] ++ (edgeCells D.treeEdges).take j)
-          (L - ((encLists D.bags).length + 1 + j)) ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; omega))
-          (by rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega)
+          (L - ((encLists D.bags).length + 1 + j)) ((edgeCells D.treeEdges)[j]'(by rw [length_edgeCells]; wr_omega))
+          (by rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega)
         rw [hlen1] at hset
         unfold teOut
         rw [hset, List.append_assoc (encLists D'.bags ++ [D.treeEdges.length]),
-            ← List.take_succ_eq_append_getElem (by rw [length_edgeCells]; omega),
-            show L - ((encLists D.bags).length + 1 + j) - 1 = L - ((encLists D.bags).length + 1 + (j + 1)) by omega]
+            ← List.take_succ_eq_append_getElem (by rw [length_edgeCells]; wr_omega),
+            show L - ((encLists D.bags).length + 1 + j) - 1 = L - ((encLists D.bags).length + 1 + (j + 1)) by wr_omega]
       sep_step -- x := mem[encAddr + pos]
       rw [hget_te] at hx; subst hx
       sep_step -- mem[outAddr + pos] := x
       rw [hte_step]
       sep_step -- pos := pos + 1
     · have hfin_pos : (encLists D.bags).length + 1 + (D.treeEdges.length + D.treeEdges.length) = L := by
-        rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; omega
+        rw [hL_eq, encLists_length']; unfold TreeDecomp.k bagTotalSize; wr_omega
       have hfin_out : teOut (D.treeEdges.length + D.treeEdges.length) = D'.encode := by
         unfold teOut TreeDecomp.encode encPairs
         rw [hfin_pos, Nat.sub_self, List.replicate_zero, List.append_nil,

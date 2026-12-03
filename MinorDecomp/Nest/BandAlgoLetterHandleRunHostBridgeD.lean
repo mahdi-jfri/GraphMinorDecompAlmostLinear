@@ -38,8 +38,8 @@ private lemma lcPasteNDet_F_le (M₁ M₂ : NodeMap) (x₁ x₂ : ℕ) :
   · have hc1 := surfCount_le (M₁.outFace ⟨x₁, h.choose⟩) M₁.F
     have hc2 := surfCount_le (M₂.outFace ⟨x₂, h.choose_spec.choose⟩) M₂.F
     change surfCount _ M₁.F + surfCount _ M₂.F ≤ M₁.F + M₂.F
-    omega
-  · simp only; omega
+    wr_omega
+  · simp only; wr_omega
 
 private lemma foldl_pasteStep_F_le (pcs : List (ℕ × NodeMap × ℕ))
     (init : NodeMap × (ℕ → ℕ) × List (ℕ → ℕ)) :
@@ -52,7 +52,7 @@ private lemma foldl_pasteStep_F_le (pcs : List (ℕ × NodeMap × ℕ))
     have h1 := ih (letterPasteStepDet init pc)
     have h2 : (letterPasteStepDet init pc).1.F ≤ init.1.F + pc.2.1.F :=
       lcPasteNDet_F_le init.1 pc.2.1 (init.2.1 pc.1) pc.2.2
-    omega
+    wr_omega
 
 theorem letterPasteRingDet_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ)) :
     (letterPasteRingDet B pcs).1.F ≤ lhRunPasteTotF B pcs := by
@@ -61,7 +61,7 @@ theorem letterPasteRingDet_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ
 
 theorem nodeMap_encode_length_eq (M : NodeMap) : M.encode.length = 1 + 4 * M.F := by
   simp only [NodeMap.encode, Map.encode, List.length_append, List.length_cons, List.length_ofFn]
-  omega
+  wr_omega
 
 private lemma range_map_getD {F z : ℕ} {f : ℕ → ℕ} (hz : z < F) :
     ((List.range F).map f).getD z 0 = f z := by
@@ -79,9 +79,9 @@ private lemma lhFarCells_mp_congr (cs : List Cell) (fAs fBs side otn : List ℕ)
   refine List.map_congr_left fun k hk => ?_
   have hklt : k < cs.length := List.mem_range.mp (List.mem_of_mem_filter hk)
   have hA : fAs.getD k 0 < otn.length := by
-    rw [List.getD_eq_getElem _ 0 (by omega)]; exact hfAsB _ (List.getElem_mem _)
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact hfAsB _ (List.getElem_mem _)
   have hB : fBs.getD k 0 < otn.length := by
-    rw [List.getD_eq_getElem _ 0 (by omega)]; exact hfBsB _ (List.getElem_mem _)
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact hfBsB _ (List.getElem_mem _)
   have hidx : (if side.getD (fAs.getD k 0) 0 = 1 then fAs.getD k 0 else fBs.getD k 0) <
       otn.length := by
     split_ifs <;> assumption
@@ -103,7 +103,7 @@ private lemma lhHostRend_encode_length (M : NodeMap) (outer holeFace : ℕ)
       4 * M.F + 2 * top.length + (rest.flatMap Cell.encode).length + 8 := by
   simp only [lhHostRend, Rendition.encode, nodeMap_encode_length_eq, List.flatMap_cons,
     Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-! ## 2. Call 5 (`lhRunHostDoEmit`) Input Constructor and `hostRend = hs.H` -/
 
@@ -322,7 +322,7 @@ private lemma enc4_le_4S {eN eA eRA eRB n1 n2 n3 n4 a1 a2 a3 a4 b1 b2 b3 b4 c1 c
     (h1 : eN ≤ 4 * n1 + n2 + n3 + n4) (h2 : eA ≤ 4 * a1 + a2 + a3 + a4)
     (h3 : eRA ≤ 4 * b1 + b2 + b3 + b4) (h4 : eRB ≤ 4 * c1 + c2 + c3 + c4)
     (hS : (a1 + a2 + a3 + a4) + (b1 + b2 + b3 + b4) + (c1 + c2 + c3 + c4) + (n1 + n2 + n3 + n4) ≤ S) :
-    eN + eA + eRA + eRB ≤ 4 * S := by omega
+    eN + eA + eRA + eRB ≤ 4 * S := by wr_omega
 
 theorem LhRunHostCtx.emit_rest_enc_le (c : LhRunHostCtx) (pFinal : ℕ) :
     ((c.doEmitIn pFinal).cells.nearD.near.emN.flatMap Cell.encode).length +
@@ -356,31 +356,31 @@ private lemma buf_plus_lt {hp S k len w : ℕ} (hk : k ≤ 742) (hl : len ≤ S)
     (hHeap : hp + (16 + 3203 * S) < 2 ^ w) :
     hp + 16 + k * S + len < 2 ^ w := by
   have : k * S ≤ 742 * S := Nat.mul_le_mul_right S hk
-  omega
+  wr_omega
 
-private lemma le_of_add4_1 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : a ≤ S := by omega
-private lemma le_of_add4_2 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : b ≤ S := by omega
-private lemma le_of_add4_3 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : c ≤ S := by omega
-private lemma le_of_add4_4 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : d ≤ S := by omega
+private lemma le_of_add4_1 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : a ≤ S := by wr_omega
+private lemma le_of_add4_2 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : b ≤ S := by wr_omega
+private lemma le_of_add4_3 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : c ≤ S := by wr_omega
+private lemma le_of_add4_4 {a b c d S : ℕ} (h : a + b + c + d ≤ S) : d ≤ S := by wr_omega
 private lemma cellFlat_sum4_le {a1 a2 a3 a4 b1 b2 b3 b4 c1 c2 c3 c4 d1 d2 d3 d4 S : ℕ}
     (h : (a1 + a2 + a3 + a4) + (b1 + b2 + b3 + b4) + (c1 + c2 + c3 + c4) + (d1 + d2 + d3 + d4) ≤ S) :
-    d1 + a1 + b1 + c1 ≤ S := by omega
+    d1 + a1 + b1 + c1 ≤ S := by wr_omega
 private lemma lt_2w_of_le_21S {x S hp w : ℕ} (hx : x < 21 * S)
-    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : x < 2 ^ w := by omega
+    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : x < 2 ^ w := by wr_omega
 private lemma lt_2w_of_le_S1 {x S hp w : ℕ} (hS12 : 12 ≤ S) (hx : x ≤ S)
-    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : x + 1 < 2 ^ w := by omega
+    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : x + 1 < 2 ^ w := by wr_omega
 private lemma hpHM_lt_of_ret {pFinal len ret hp S w : ℕ}
     (hFinal : pFinal + len ≤ ret) (hRet : ret ≤ hp + 16 + 781 * S + 2100 * S)
-    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : pFinal + len < 2 ^ w := by omega
+    (hHeap : hp + (16 + 3203 * S) < 2 ^ w) : pFinal + len < 2 ^ w := by wr_omega
 private lemma hpHE_lt_of_le {a b cap W : ℕ} (hb : b ≤ cap) (h : a + cap < W) :
-    a + b < W := by omega
+    a + b < W := by wr_omega
 private lemma restEnc_le_20S {a b c d S : ℕ} (h : a + b + c + d ≤ 4 * S) :
-    a + b + c + d ≤ 20 * S := by omega
+    a + b + c + d ≤ 20 * S := by wr_omega
 private lemma restLen_le_S {mN mA mRA mRB nN nA nRA nRB S : ℕ}
     (h1 : mN ≤ nN) (h2 : mA ≤ nA) (h3 : mRA ≤ nRA) (h4 : mRB ≤ nRB)
-    (hS : nN + nA + nRA + nRB ≤ S) : mN + (mA + mRA + mRB) ≤ S := by omega
-private lemma desc_ge_of_eq {n k m : ℕ} (h1 : n = m) (h2 : k ≤ m) : k ≤ n := by omega
-private lemma desc_lt_of_eq {n k m : ℕ} (h1 : n = m) (h2 : k < m) : k < n := by omega
+    (hS : nN + nA + nRA + nRB ≤ S) : mN + (mA + mRA + mRB) ≤ S := by wr_omega
+private lemma desc_ge_of_eq {n k m : ℕ} (h1 : n = m) (h2 : k ≤ m) : k ≤ n := by wr_omega
+private lemma desc_lt_of_eq {n k m : ℕ} (h1 : n = m) (h2 : k < m) : k < n := by wr_omega
 
 private lemma emit_arith {w hp S fA fRA fRB fN nN nA nRA nRB mN mA mRA encN encA encRA encRB
     hF gLen : ℕ}
@@ -408,7 +408,7 @@ private lemma emit_arith {w hp S fA fRA fRB fN nN nA nRA nRB mN mA mRA encN encA
     encN ≤ 20 * S ∧ encA ≤ 20 * S - encN ∧ encRA ≤ 20 * S - encN - encA ∧
     encRB ≤ 20 * S - encN - encA - encRA ∧
     nN < 2 ^ w ∧ 65 < 2 ^ w ∧ 8 < 2 ^ w ∧ hp + 3 < 2 ^ w ∧ 0 < S ∧ nN ≤ S := by
-  omega
+  wr_omega
 
 theorem LhRunHostCtx.doEmit_ok (c : LhRunHostCtx) {w pFinal ret : ℕ}
     (hP : c.Pre w)

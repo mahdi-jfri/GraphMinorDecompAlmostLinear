@@ -101,8 +101,8 @@ theorem lpLeaves_refine {n : ℕ} {R : Finset ℕ} {Xs : List (List ℕ)} {rem :
       exact h3 ⟨h1, h4⟩
   · intro i hi
     rw [length_lpLeaves] at hi
-    rw [getD_lpLeaves (by simp; omega), getD_lpLeaves hi,
-      List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hi,
+    rw [getD_lpLeaves (by simp; wr_omega), getD_lpLeaves hi,
+      List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hi,
       ← List.getD_eq_getElem _ [] hi]
     ext v
     simp only [List.mem_toFinset, List.mem_filter, decide_eq_true_eq, Finset.mem_inter,
@@ -110,15 +110,15 @@ theorem lpLeaves_refine {n : ℕ} {R : Finset ℕ} {Xs : List (List ℕ)} {rem :
     constructor
     · rintro ⟨hv, hle⟩
       have hvn := hXs i hi v hv
-      rw [getD_lpRem (by omega)] at hle
+      rw [getD_lpRem (by wr_omega)] at hle
       by_cases hP : v ∈ X.toFinset \ S
-      · simp only [hP, ↓reduceIte] at hle; omega
+      · simp only [hP, ↓reduceIte] at hle; wr_omega
       · simp only [hP, ↓reduceIte] at hle
         exact ⟨⟨hv, hle⟩, hvn, by simpa using hP⟩
     · rintro ⟨⟨hv, hle⟩, hvn, hP⟩
       have hP' : v ∉ X.toFinset \ S := by simpa using hP
       refine ⟨hv, ?_⟩
-      rw [getD_lpRem (by omega)]
+      rw [getD_lpRem (by wr_omega)]
       simp only [hP', ↓reduceIte]
       exact hle
   · rw [length_lpLeaves, getD_lpLeaves (by simp), List.getD_eq_getElem _ _ (by simp),
@@ -234,7 +234,7 @@ theorem lpState_refine {G : Graph} (hG : G.IsValid) {s k : ℕ} (hs : k ≤ s) (
   have hn : 0 < G.n := by
     have := h.two_mul_le hs hk hunbr hbig
     have := Finset.card_le_card h.rn
-    simp at this; omega
+    simp at this; wr_omega
   obtain ⟨Y, hY, hXY⟩ := hcut
   have hSX : Sl.toFinset ⊆ Xl.toFinset := by rw [← hXY]; exact Finset.inter_subset_left
   have hXY' : Xl.toFinset \ Y = Xl.toFinset \ Sl.toFinset := by
@@ -273,29 +273,29 @@ theorem lpState_refine {G : Graph} (hG : G.IsValid) {s k : ℕ} (hs : k ≤ s) (
   · intro i hi v hv
     simp only [List.length_append, List.length_singleton] at hi
     by_cases hiL : i < Xs.length
-    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hiL,
+    · rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hiL,
         ← List.getD_eq_getElem _ [] hiL] at hv
       exact h.xn i hiL v hv
-    · obtain rfl : i = Xs.length := by omega
+    · obtain rfl : i = Xs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_right (le_refl _)] at hv
       simp only [Nat.sub_self, List.getElem_cons_zero] at hv
       exact hXn v hv
   · intro i hi
     simp only [List.length_append, List.length_singleton] at hi
     by_cases hiL : i < Xs.length
-    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hiL,
+    · rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hiL,
         ← List.getD_eq_getElem _ [] hiL]
       exact h.nd i hiL
-    · obtain rfl : i = Xs.length := by omega
+    · obtain rfl : i = Xs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_right (le_refl _)]
       simpa only [Nat.sub_self, List.getElem_cons_zero] using hXnd
   · intro i hi
     simp only [List.length_append, List.length_singleton] at hi
     by_cases hiL : i < Xs.length
-    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left hiL,
+    · rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left hiL,
         ← List.getD_eq_getElem _ [] hiL]
       exact h.sz i hiL
-    · obtain rfl : i = Xs.length := by omega
+    · obtain rfl : i = Xs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_right (le_refl _)]
       simpa only [Nat.sub_self, List.getElem_cons_zero] using hXs
   · intro v
@@ -305,9 +305,9 @@ theorem lpState_refine {G : Graph} (hG : G.IsValid) {s k : ℕ} (hs : k ≤ s) (
       split_ifs
       · exact le_refl _
       · exact (h.remLe v).trans (Nat.le_succ _)
-    · rw [List.getD_eq_default _ _ (by simp; omega)]; exact Nat.zero_le _
+    · rw [List.getD_eq_default _ _ (by simp; wr_omega)]; exact Nat.zero_le _
   · have := h.count
     simp only [List.length_append, List.length_singleton]
-    omega
+    wr_omega
 
 end MinorDecomp

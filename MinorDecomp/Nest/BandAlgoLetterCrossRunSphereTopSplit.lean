@@ -343,12 +343,12 @@ private lemma lcRunSph_prepOut_noDebt (x : LcRunSpherePrepInput) (pBuf : ℕ) :
 
 private lemma lcRunSph_pWork_eq (hp n nG mG S : ℕ) :
     lcRunSphChordsPtr hp n nG mG + 24 + 14 * S + 137 = lcRunSphWorkPtr hp n nG mG S := by
-  unfold lcRunSphWorkPtr; omega
+  unfold lcRunSphWorkPtr; wr_omega
 
 private lemma lcRunSph_pMeta_eq (pWork S k : ℕ) :
     (lcRunChordPieceBufPtrs (pWork + 33 * S + 15 + k * lcRunChordPieceBlockSpace S) S).pMeta =
       (pWork + 33 * S + 15 + 37 * S + 12) + k * lcRunChordPieceBlockSpace S := by
-  unfold lcRunChordPieceBufPtrs lcRunChordPieceBlockSpace; dsimp only; omega
+  unfold lcRunChordPieceBufPtrs lcRunChordPieceBlockSpace; dsimp only; wr_omega
 
 private lemma lcRunSph_chords_keep_aux
     {xb yb g1 g2 om lam bm p0 p1 p2 p3 ro k0 k1 k2 k3 : Assn}
@@ -466,9 +466,9 @@ theorem lcRunSph_split_chords (idx : Lemma107Idx) (st : LetterCrossStripOut)
         ptCrop.pOmG ptRect.pInX ptRect.pInY ptRect.pInR ptRect.pInL ptRect.pSelAll ptRect.pRailsS
         ptRef.pAT0 ptRef.pAT1 ptRef.pAT2 ptRef.pALb ptRef.pChordA
         ptRef.pRT0 ptRef.pRT1 ptRef.pRT2 ptRef.pRLb ptRef.pChordR * R := by
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
   have h1 : ∃ r, lcRunInputTabs idx ptIn = Assn.list ptIn.cylPtr idx.cylEnc * r := by
     unfold lcRunInputTabs; exact split_input_cyl
   have h2 : ∃ r, lcRunCropTabs idx ptCrop =
@@ -525,14 +525,14 @@ theorem lcRunSph_split_map (idx : Lemma107Idx) (st : LetterCrossStripOut)
   obtain ⟨ht0, hu0, ht1, hu1, ht2, hu2, ht3, hu3⟩ :=
     lcRunSph_piece_tgt_use idx st hF.hMA_val.2.2 hF.hMR_val.2.2
   dsimp only
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set pPrep := lcRunSphPrepPtr hp
-  set pChBuf := lcRunSphChordsPtr hp idx.n idx.S.graph.n idx.S.graph.m
-  set S := lcRunSphereSize idx st
-  set pDescBuf := pChBuf + 24 + 14 * S
-  set pWork := pDescBuf + 137
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set pPrep := lcRunSphPrepPtr hp
+  wr_set pChBuf := lcRunSphChordsPtr hp idx.n idx.S.graph.n idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
+  wr_set pDescBuf := pChBuf + 24 + 14 * S
+  wr_set pWork := pDescBuf + 137
   have hCr : ∃ r, lcRunCropTabs idx ptCrop =
       (Assn.list ptCrop.pDesc (lcRunCropDesc idx ptCrop) *
        (Assn.list ptCrop.pOutFace (cr.outerCells.map Cell.face) *
@@ -667,11 +667,11 @@ theorem lcRunSph_split_levels (idx : Lemma107Idx) (st : LetterCrossStripOut)
     lcRunSph_map_out_eq idx st ptCrop ptRect ptRef hF
   have hELeq : hEL = hEL' := Subsingleton.elim _ _
   subst hELeq
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunSphereSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunSphereSize idx st
   have h1 : ∃ r, lcRunInputTabs idx ptIn = Assn.list ptIn.cylPtr idx.cylEnc * r := by
     unfold lcRunInputTabs; exact split_input_cyl
   have h2 : ∃ r, lcRunCropTabs idx ptCrop =
@@ -765,18 +765,18 @@ theorem lcRunSph_split_desc (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hELeq : hEL = hEL' := Subsingleton.elim _ _
   subst hELeq
   dsimp only
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set nG := idx.S.graph.n; set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
-  set pPrep := lcRunSphPrepPtr hp
-  set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
-  set pDescBuf := pChBuf + 24 + 14 * S
-  set pWork := pDescBuf + 137
-  set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
-  set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set nG := idx.S.graph.n; wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
+  wr_set pPrep := lcRunSphPrepPtr hp
+  wr_set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
+  wr_set pDescBuf := pChBuf + 24 + 14 * S
+  wr_set pWork := pDescBuf + 137
+  wr_set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
+  wr_set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
   have hPW : pWork = lcRunSphWorkPtr hp idx.n nG mG S := lcRunSph_pWork_eq hp idx.n nG mG S
   have hRc : ∃ r, lcRunRectTabs idx st ptRect =
       Assn.list ptRect.pDesc (lcRunRectDesc idx st ptRect) * r := by
@@ -899,19 +899,19 @@ theorem lcRunSph_repack_tabs (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hELeq : hEL = hEL' := Subsingleton.elim _ _
   subst hELeq
   dsimp only
-  set nG := idx.S.graph.n; set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
-  set pPrep := lcRunSphPrepPtr hp
-  set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
-  set pDescBuf := pChBuf + 24 + 14 * S
-  set pWork := pDescBuf + 137
-  set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
-  set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
-  set ptSp := lcRunSphereBuildPtrs hp idx.n nG mG S
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set nG := idx.S.graph.n; wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
+  wr_set pPrep := lcRunSphPrepPtr hp
+  wr_set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
+  wr_set pDescBuf := pChBuf + 24 + 14 * S
+  wr_set pWork := pDescBuf + 137
+  wr_set pMapBuf := lcRunSphMapPtr hp idx.n nG mG S
+  wr_set pLvlBuf := lcRunSphLvlPtr hp idx.n nG mG S
+  wr_set ptSp := lcRunSphereBuildPtrs hp idx.n nG mG S
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
   have hPW : pWork = lcRunSphWorkPtr hp idx.n nG mG S := lcRunSph_pWork_eq hp idx.n nG mG S
   -- 1. ChordsOut → 14 chord/bank lists * gc
   have hChKeep :

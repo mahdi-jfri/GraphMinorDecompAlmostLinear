@@ -106,15 +106,15 @@ theorem kpRefOne_meets {w : ℕ} {p : Program} {f partP shiftP : ℕ}
   sep_apply (list_split fP (xs := F) (h := C.length) hF)
   sep_apply (list_split tP (xs := T) (h := C.length) hT)
   sep_apply (list_split stP (xs := stk) (h := C.length) hstk)
-  have hFl : (F.take C.length).length = C.length := by simp; omega
-  have hTl : (T.take C.length).length = C.length := by simp; omega
-  have hsl : (stk.take C.length).length = C.length := by simp; omega
-  have hZl : (Z.take C.length).length = C.length := by simp; omega
-  have ha1 : aP + X.length + C.length < 2 ^ w := by omega
-  have hf1 : fP + C.length < 2 ^ w := by omega
-  have ht1 : tP + C.length < 2 ^ w := by omega
-  have hs1 : stP + C.length < 2 ^ w := by omega
-  have ho1 : foP + P.length + C.length < 2 ^ w := by omega
+  have hFl : (F.take C.length).length = C.length := by simp; wr_omega
+  have hTl : (T.take C.length).length = C.length := by simp; wr_omega
+  have hsl : (stk.take C.length).length = C.length := by simp; wr_omega
+  have hZl : (Z.take C.length).length = C.length := by simp; wr_omega
+  have ha1 : aP + X.length + C.length < 2 ^ w := by wr_omega
+  have hf1 : fP + C.length < 2 ^ w := by wr_omega
+  have ht1 : tP + C.length < 2 ^ w := by wr_omega
+  have hs1 : stP + C.length < 2 ^ w := by wr_omega
+  have ho1 : foP + P.length + C.length < 2 ^ w := by wr_omega
   sep_step from (⟨L, S, C, r, NB⟩ : PwPartIn)
   have hperm : D.flatten.Perm C := by assumption
   have hDne : ∀ E ∈ D, E ≠ [] := by assumption
@@ -126,9 +126,9 @@ theorem kpRefOne_meets {w : ℕ} {p : Program} {f partP shiftP : ℕ}
   have hDl := kp_length_le_flatten hDne
   have hDf : D.flatten.length = C.length := hperm.length_eq
   have hsx : ∀ y ∈ o_1.take D.length, y + X.length < 2 ^ w := by
-    rw [hot]; intro y hy; have := pwEnds_le 0 D y hy; omega
-  have hcw : D.length + 1 < 2 ^ w := by have := hctx.w1; omega
-  have hDo : D.length ≤ o_1.length := by omega
+    rw [hot]; intro y hy; have := pwEnds_le 0 D y hy; wr_omega
+  have hcw : D.length + 1 < 2 ^ w := by have := hctx.w1; wr_omega
+  have hDo : D.length ≤ o_1.length := by wr_omega
   sep_step from (o_1, D.length, X.length)
   have hmap : (o_1.map (· + X.length)).take D.length = pwEnds X.length D := by
     rw [← List.map_take, hot, pwEnds_shift, Nat.zero_add]
@@ -138,7 +138,7 @@ theorem kpRefOne_meets {w : ℕ} {p : Program} {f partP shiftP : ℕ}
   sep_apply (list_join (aP + X.length) (xs := D.flatten) (ys := Y) hDf)
   sep_apply (Assn.list_append aP X (D.flatten ++ Y)).symm
   sep_apply (list_join (foP + P.length) (xs := pwEnds X.length D ++ o_1.drop D.length)
-    (ys := Z.drop C.length) (h := C.length) (by simp; omega))
+    (ys := Z.drop C.length) (h := C.length) (by simp; wr_omega))
   sep_apply (show Assn.list foP P * Assn.list (foP + P.length)
       ((pwEnds X.length D ++ o_1.drop D.length) ++ Z.drop C.length) =
       Assn.list foP (P ++ (pwEnds X.length D ++ (o_1.drop D.length ++ Z.drop C.length))) by
@@ -147,11 +147,11 @@ theorem kpRefOne_meets {w : ℕ} {p : Program} {f partP shiftP : ℕ}
   sep_apply (list_join tP (xs := T_1) (ys := T.drop C.length) hT1)
   sep_apply (list_join stP (xs := stk_1) (ys := stk.drop C.length) hs1')
   have hZ' : D.length + (o_1.drop D.length ++ Z.drop C.length).length = Z.length := by
-    simp; omega
-  have hF' : (F_1 ++ F.drop C.length).length = F.length := by simp; omega
-  have hT' : (T_1 ++ T.drop C.length).length = T.length := by simp; omega
-  have hs' : (stk_1 ++ stk.drop C.length).length = stk.length := by simp; omega
+    simp; wr_omega
+  have hF' : (F_1 ++ F.drop C.length).length = F.length := by simp; wr_omega
+  have hT' : (T_1 ++ T.drop C.length).length = T.length := by simp; wr_omega
+  have hs' : (stk_1 ++ stk.drop C.length).length = stk.length := by simp; wr_omega
   sep_run
-  all_goals unfold kpRefOneCost; omega
+  all_goals unfold kpRefOneCost; wr_omega
 
 end MinorDecomp

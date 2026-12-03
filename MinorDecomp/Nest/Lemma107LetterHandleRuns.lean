@@ -30,14 +30,14 @@ namespace MinorDecomp
 /-- A place of the reverse of a list. -/
 theorem letter_getD_reverse {l : List ℕ} {d : ℕ} (hd : d < l.length) :
     l.reverse.getD d 0 = l.getD (l.length - 1 - d) 0 := by
-  rw [List.getD_eq_getElem _ _ (by simpa using hd), List.getD_eq_getElem _ _ (by omega),
+  rw [List.getD_eq_getElem _ _ (by simpa using hd), List.getD_eq_getElem _ _ (by wr_omega),
     List.getElem_reverse]
 
 /-- A place of a part of a path. -/
 theorem letterSubpath_getD {P : Path} {lo hi d : ℕ} (hd : d ≤ hi - lo) :
     (P.subpath lo hi).verts.getD d 0 = P.verts.getD (lo + d) 0 := by
   simp only [Path.subpath, List.getD_eq_getElem?_getD, List.getElem?_map,
-    List.getElem?_range (by omega : d < hi - lo + 1), Option.map_some, Option.getD_some]
+    List.getElem?_range (by wr_omega : d < hi - lo + 1), Option.map_some, Option.getD_some]
 
 /-- The number of vertices of a part of a path. -/
 theorem letterSubpath_length {P : Path} {lo hi : ℕ} :
@@ -65,7 +65,7 @@ theorem mem_of (h : LetterRun V E W eb ea s m) {v : ℕ} (hv : v ∈ W) :
     ∃ x, s ≤ x ∧ x < s + m ∧ V.getD x 0 = v := by
   obtain ⟨d, hd, rfl⟩ := List.mem_iff_getElem.mp hv
   have hdm : d < m := h.len ▸ hd
-  exact ⟨s + d, by omega, by omega, by rw [h.verts d hdm, List.getD_eq_getElem _ _ hd]⟩
+  exact ⟨s + d, by wr_omega, by wr_omega, by rw [h.verts d hdm, List.getD_eq_getElem _ _ hd]⟩
 
 /-- In a walk with distinct vertices, the vertex at a place is in a run exactly when the place
 is. -/
@@ -74,13 +74,13 @@ theorem mem_iff (h : LetterRun V E W eb ea s m) (hnd : V.Nodup) {x : ℕ} (hx : 
   constructor
   · intro hw
     obtain ⟨y, hy1, hy2, hy⟩ := h.mem_of hw
-    have hyl : y < V.length := by have := h.le; omega
+    have hyl : y < V.length := by have := h.le; wr_omega
     rw [List.getD_eq_getElem _ _ hyl, List.getD_eq_getElem _ _ hx] at hy
     have := hnd.getElem_inj_iff.mp hy
-    omega
+    wr_omega
   · rintro ⟨h1, h2⟩
-    rw [show x = s + (x - s) by omega, h.verts _ (by omega),
-      List.getD_eq_getElem _ _ (by rw [h.len]; omega)]
+    rw [show x = s + (x - s) by wr_omega, h.verts _ (by wr_omega),
+      List.getD_eq_getElem _ _ (by rw [h.len]; wr_omega)]
     exact List.getElem_mem _
 
 /-- **A run read backwards** is a run of the reversed walk, with the two edges swapped. -/
@@ -90,17 +90,17 @@ theorem reverse (h : LetterRun V E W eb ea s m) (hlt : s + m < V.length)
       V.length - (s + m) + m < V.reverse.length := by
   have h1 := h.one_le
   have h2 := h.pos
-  refine ⟨⟨by omega, h2, by simp; omega, by simp [h.len], fun d hd => ?_, ?_, ?_⟩,
-    by simp; omega⟩
-  · rw [letter_getD_reverse (by omega), letter_getD_reverse (by rw [h.len]; omega), h.len,
-      show V.length - 1 - (V.length - (s + m) + d) = s + (m - 1 - d) by omega,
-      h.verts _ (by omega)]
-  · rw [letter_getD_reverse (by omega), ← h.edge_out]
+  refine ⟨⟨by wr_omega, h2, by simp; wr_omega, by simp [h.len], fun d hd => ?_, ?_, ?_⟩,
+    by simp; wr_omega⟩
+  · rw [letter_getD_reverse (by wr_omega), letter_getD_reverse (by rw [h.len]; wr_omega), h.len,
+      show V.length - 1 - (V.length - (s + m) + d) = s + (m - 1 - d) by wr_omega,
+      h.verts _ (by wr_omega)]
+  · rw [letter_getD_reverse (by wr_omega), ← h.edge_out]
     congr 1
-    omega
-  · rw [letter_getD_reverse (by omega), ← h.edge_in]
+    wr_omega
+  · rw [letter_getD_reverse (by wr_omega), ← h.edge_in]
     congr 1
-    omega
+    wr_omega
 
 end LetterRun
 
@@ -134,27 +134,27 @@ theorem LetterRun.glue {L : List Path} {k : ℕ} (hk : k < L.length)
     congr 1
     refine List.map_congr_left (fun P hP => ?_)
     have := hL P (List.mem_of_mem_take hP)
-    omega
-  set o := ((L.take k).flatMap (fun P => P.verts.dropLast)).length with ho
+    wr_omega
+  wr_set o := ((L.take k).flatMap (fun P => P.verts.dropLast)).length with ho
   have h1 := h.one_le
   have h2 := h.pos
-  refine ⟨o + s, ⟨by omega, h2, ?_, h.len, fun d hd => ?_, ?_, ?_⟩⟩
+  refine ⟨o + s, ⟨by wr_omega, h2, ?_, h.len, fun d hd => ?_, ?_, ?_⟩⟩
   · rw [hv]
     simp only [List.length_append, List.length_dropLast]
-    omega
+    wr_omega
   · rw [hv, ← h.verts d hd, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      show o + s + d = ((L.take k).flatMap (fun P => P.verts.dropLast)).length + (s + d) by omega,
-      List.getElem?_append_right (by omega), List.getElem?_append_left (by simp; omega),
+      show o + s + d = ((L.take k).flatMap (fun P => P.verts.dropLast)).length + (s + d) by wr_omega,
+      List.getElem?_append_right (by wr_omega), List.getElem?_append_left (by simp; wr_omega),
       List.getElem?_dropLast]
-    simp only [Nat.add_sub_cancel_left, show s + d < L[k].verts.length - 1 by omega, ↓reduceIte]
+    simp only [Nat.add_sub_cancel_left, show s + d < L[k].verts.length - 1 by wr_omega, ↓reduceIte]
   · rw [he, ← h.edge_in, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-      show o + s - 1 = ((L.take k).flatMap (fun P => P.edges)).length + (s - 1) by omega,
-      List.getElem?_append_right (by omega), List.getElem?_append_left (by omega)]
+      show o + s - 1 = ((L.take k).flatMap (fun P => P.edges)).length + (s - 1) by wr_omega,
+      List.getElem?_append_right (by wr_omega), List.getElem?_append_left (by wr_omega)]
     simp only [Nat.add_sub_cancel_left]
   · rw [he, ← h.edge_out, List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
       show o + s + m - 1 = ((L.take k).flatMap (fun P => P.edges)).length + (s + m - 1) by
-        omega,
-      List.getElem?_append_right (by omega), List.getElem?_append_left (by omega)]
+        wr_omega,
+      List.getElem?_append_right (by wr_omega), List.getElem?_append_left (by wr_omega)]
     simp only [Nat.add_sub_cancel_left]
 
 section Mid
@@ -172,15 +172,15 @@ theorem letterRun_midX (hf1 : ax < f) (hf2 : f ≤ bx) (hM : 2 ≤ Mid.verts.len
     f - ax + (bx - f + 1) < (letterMid X ax bx Mid Y ay by_).verts.length := by
   have hL := letterMid_verts_length (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx)
     (ay := ay) (by_ := by_)
-  refine ⟨⟨by omega, by omega, by omega, letterSubpath_length, fun d hd => ?_, ?_, ?_⟩,
-    by omega⟩
-  · rw [letterMid_verts_X (by omega), letterSubpath_getD (by omega)]
+  refine ⟨⟨by wr_omega, by wr_omega, by wr_omega, letterSubpath_length, fun d hd => ?_, ?_, ?_⟩,
+    by wr_omega⟩
+  · rw [letterMid_verts_X (by wr_omega), letterSubpath_getD (by wr_omega)]
     congr 1
-    omega
-  · rw [letterMid_edges_X (by omega)]
+    wr_omega
+  · rw [letterMid_edges_X (by wr_omega)]
     congr 1
-    omega
-  · rw [show f - ax + (bx - f + 1) - 1 = bx - ax + 0 by omega, letterMid_edges_mid (by omega)]
+    wr_omega
+  · rw [show f - ax + (bx - f + 1) - 1 = bx - ax + 0 by wr_omega, letterMid_edges_mid (by wr_omega)]
 
 /-- **The run of a path middle on its last radial path**, from the restriction point `by_` back to
 the first contact `f`. The last edge of `Mid` comes before it, and the edge of `Y` into `f` after
@@ -198,30 +198,30 @@ theorem letterRun_midY (hf1 : ay < f) (hf2 : f ≤ by_) (hM : 2 ≤ Mid.verts.le
     (ay := ay) (by_ := by_)
   have hE := letterMid_edges_length (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx)
     (ay := ay) (by_ := by_)
-  refine ⟨⟨by omega, by omega, by omega, by simp [letterSubpath_length], fun d hd => ?_, ?_, ?_⟩,
-    by omega⟩
-  · rw [letter_getD_reverse (by rw [letterSubpath_length]; omega), letterSubpath_length,
-      letterSubpath_getD (by omega)]
+  refine ⟨⟨by wr_omega, by wr_omega, by wr_omega, by simp [letterSubpath_length], fun d hd => ?_, ?_, ?_⟩,
+    by wr_omega⟩
+  · rw [letter_getD_reverse (by rw [letterSubpath_length]; wr_omega), letterSubpath_length,
+      letterSubpath_getD (by wr_omega)]
     rcases Nat.eq_zero_or_pos d with rfl | hd0
     · rw [Nat.add_zero, letterMid_verts_midLast hM, hlast]
       congr 1
-      omega
+      wr_omega
     · have key := letterMid_verts_Y (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx)
-        (ay := ay) (by_ := by_) (d := by_ - ay - d) (by omega)
+        (ay := ay) (by_ := by_) (d := by_ - ay - d) (by wr_omega)
       rw [show (letterMid X ax bx Mid Y ay by_).verts.length - 1 - (by_ - ay) + d =
-        (letterMid X ax bx Mid Y ay by_).verts.length - 1 - (by_ - ay - d) by omega, key]
+        (letterMid X ax bx Mid Y ay by_).verts.length - 1 - (by_ - ay - d) by wr_omega, key]
       congr 1
-      omega
+      wr_omega
   · have key := letterMid_edges_midLast (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx)
-      (ay := ay) (by_ := by_) (by omega)
+      (ay := ay) (by_ := by_) (by wr_omega)
     rw [show (letterMid X ax bx Mid Y ay by_).verts.length - 1 - (by_ - ay) - 1 =
-      (letterMid X ax bx Mid Y ay by_).edges.length - 1 - (by_ - ay) by omega, key]
+      (letterMid X ax bx Mid Y ay by_).edges.length - 1 - (by_ - ay) by wr_omega, key]
   · have key := letterMid_edges_Y (X := X) (Mid := Mid) (Y := Y) (ax := ax) (bx := bx)
-      (ay := ay) (by_ := by_) (d := f - 1 - ay) (by omega)
+      (ay := ay) (by_ := by_) (d := f - 1 - ay) (by wr_omega)
     rw [show (letterMid X ax bx Mid Y ay by_).verts.length - 1 - (by_ - ay) + (by_ - f + 1) - 1 =
-      (letterMid X ax bx Mid Y ay by_).edges.length - 1 - (f - 1 - ay) by omega, key]
+      (letterMid X ax bx Mid Y ay by_).edges.length - 1 - (f - 1 - ay) by wr_omega, key]
     congr 1
-    omega
+    wr_omega
 
 end Mid
 

@@ -102,7 +102,7 @@ theorem sat_exVRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ}
       (exVRange base k φ).Sat C env ↔
         ∃ f : Fin k → ℕ, (∀ i, f i < C.n) ∧
           φ.Sat C { env with vEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by omega⟩ else env.vEnv v }
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vEnv v }
   | 0, env, φ => by
     simp only [exVRange]
     constructor
@@ -116,31 +116,31 @@ theorem sat_exVRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ}
     constructor
     · rintro ⟨a, ha, f, hf, hsat⟩
       let g : Fin (k + 1) → ℕ := fun i =>
-        if h : i.1 = 0 then a else f ⟨i.1 - 1, by omega⟩
+        if h : i.1 = 0 then a else f ⟨i.1 - 1, by wr_omega⟩
       refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact ha; exact hf _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp [g]
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | omega | exact congrArg f (Fin.ext (by dsimp; omega))) | omega
-        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | omega
+        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | wr_omega | exact congrArg f (Fin.ext (by dsimp; wr_omega))) | wr_omega
+        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
     · rintro ⟨g, hg, hsat⟩
-      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by omega⟩, fun i => hg _, ?_⟩
+      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; omega)) | omega
-        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | omega
+        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
+        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
 
 theorem sat_exVSRange' {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
     ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
       (exVSRange base k φ).Sat C env ↔
         ∃ f : Fin k → Finset ℕ, (∀ i, f i ⊆ Finset.range C.n) ∧
           φ.Sat C { env with vsEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by omega⟩ else env.vsEnv v }
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.vsEnv v }
   | 0, env, φ => by
     simp only [exVSRange]
     constructor
@@ -154,31 +154,31 @@ theorem sat_exVSRange' {numColors : ℕ} {C : ColoredGraph numColors} {base : �
     constructor
     · rintro ⟨S, hS, f, hf, hsat⟩
       let g : Fin (k + 1) → Finset ℕ := fun i =>
-        if h : i.1 = 0 then S else f ⟨i.1 - 1, by omega⟩
+        if h : i.1 = 0 then S else f ⟨i.1 - 1, by wr_omega⟩
       refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact hS; exact hf _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp [g]
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | omega | exact congrArg f (Fin.ext (by dsimp; omega))) | omega
-        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | omega
+        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | wr_omega | exact congrArg f (Fin.ext (by dsimp; wr_omega))) | wr_omega
+        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
     · rintro ⟨g, hg, hsat⟩
-      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by omega⟩, fun i => hg _, ?_⟩
+      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; omega)) | omega
-        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | omega
+        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
+        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
 
 theorem sat_exESRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ} :
     ∀ (k : ℕ) (env : MSO2Formula.Env) (φ : MSO2Formula numColors),
       (exESRange base k φ).Sat C env ↔
         ∃ f : Fin k → Finset (Sym2 ℕ), (∀ i, f i ⊆ C.edges) ∧
           φ.Sat C { env with esEnv := fun v =>
-            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by omega⟩ else env.esEnv v }
+            if h : base ≤ v ∧ v < base + k then f ⟨v - base, by wr_omega⟩ else env.esEnv v }
   | 0, env, φ => by
     simp only [exESRange]
     constructor
@@ -192,24 +192,24 @@ theorem sat_exESRange {numColors : ℕ} {C : ColoredGraph numColors} {base : ℕ
     constructor
     · rintro ⟨S, hS, f, hf, hsat⟩
       let g : Fin (k + 1) → Finset (Sym2 ℕ) := fun i =>
-        if h : i.1 = 0 then S else f ⟨i.1 - 1, by omega⟩
+        if h : i.1 = 0 then S else f ⟨i.1 - 1, by wr_omega⟩
       refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact hS; exact hf _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp [g]
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | omega | exact congrArg f (Fin.ext (by dsimp; omega))) | omega
-        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | omega
+        · split_ifs <;> first | (dsimp only [g]; split_ifs <;> first | wr_omega | exact congrArg f (Fin.ext (by dsimp; wr_omega))) | wr_omega
+        · split_ifs <;> first | exact (Function.update_of_ne hv _ _).symm | wr_omega
     · rintro ⟨g, hg, hsat⟩
-      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by omega⟩, fun i => hg _, ?_⟩
+      refine ⟨g ⟨0, Nat.zero_lt_succ k⟩, hg _, fun i => g ⟨i.1 + 1, by wr_omega⟩, fun i => hg _, ?_⟩
       convert hsat using 2
       funext v
       by_cases hv : v = base
       · subst hv; simp
       · by_cases hr : base + 1 ≤ v ∧ v < base + 1 + k
-        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; omega)) | omega
-        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | omega
+        · split_ifs <;> first | exact congrArg g (Fin.ext (by dsimp; wr_omega)) | wr_omega
+        · split_ifs <;> first | exact Function.update_of_ne hv _ _ | wr_omega
 
 theorem sat_vAvoidsColors {numColors : ℕ} {C : ColoredGraph numColors} {env : MSO2Formula.Env}
     {k : ℕ} {hk : k ≤ numColors} {v : ℕ} :
@@ -606,15 +606,15 @@ theorem sat_simplePathForm {numColors : ℕ} {C : ColoredGraph numColors} {env :
       intro x hx
       refine (Finset.eq_of_subset_of_card_le (Finset.filter_subset_filter _ hwE_edges_sub) ?_).symm
       by_cases hxu : x = env.vEnv u
-      · subst hxu; omega
+      · subst hxu; wr_omega
       · by_cases hxv : x = env.vEnv v
-        · subst hxv; omega
+        · subst hxv; wr_omega
         · have hxP : x ∈ env.vsEnv P := hwE_sub_P (List.mem_toFinset.mpr hx)
           have hd2 := hdeg2 x (Finset.mem_range.mp (hP hxP)) ⟨hxP, hxu, hxv⟩
           rw [sat_vDeg2InE (env := { env with vEnv := Function.update env.vEnv vt₁ x }) hE] at hd2
           simp only [Function.update_self] at hd2
           have hw2 := hw_int2 x hx hxu hxv
-          omega
+          wr_omega
     -- Therefore no `E`-edge leaves `wE.support.toFinset`, so by `hconn`, `wE.support.toFinset = env.vsEnv P`!
     have hP_eq : wE.support.toFinset = env.vsEnv P := by
       apply Finset.Subset.antisymm hwE_sub_P
@@ -987,7 +987,7 @@ private lemma walk_to_pathIn {G : Graph} (hG : G.IsValid) {V : Set ℕ} {a b : �
         have hge : G.edge ⟨eIdx, heIdx⟩ = e := heEq
         rw [hge]; exact hj
       | succ j =>
-        have hjlt : j < P.edges.length := by simp [P'] at hi; omega
+        have hjlt : j < P.edges.length := by simp [P'] at hi; wr_omega
         exact hP.2.2.2.2 ⟨j, hjlt⟩
     · cases hv : P.verts with
       | nil => exact absurd hv hP.1
@@ -1018,13 +1018,13 @@ private lemma pathIn_to_walk {G : Graph} {V : Set ℕ} {E : Set ℕ} {P : Path}
       exact hgen _ h0
     | succ k ih =>
       intro hk
-      obtain ⟨w, hw⟩ := ih (by omega)
-      have hkE : k < P.edges.length := by have := hP.2.2.1; omega
+      obtain ⟨w, hw⟩ := ih (by wr_omega)
+      have hkE : k < P.edges.length := by have := hP.2.2.1; wr_omega
       obtain ⟨he_lt, _, hjoin⟩ := hP.2.2.2.2 ⟨k, hkE⟩
-      rw [List.getD_eq_getElem _ _ (by omega : k < P.verts.length), List.getD_eq_getElem _ _ hk] at hjoin
-      have hne : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun heq => by
-        have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; omega
-      have hadj : G.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) :=
+      rw [List.getD_eq_getElem _ _ (by wr_omega : k < P.verts.length), List.getD_eq_getElem _ _ hk] at hjoin
+      have hne : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun heq => by
+        have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; wr_omega
+      have hadj : G.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) :=
         ⟨hne, G.edge ⟨P.edges[k]'hkE, he_lt⟩, List.getElem_mem he_lt, hjoin⟩
       refine ⟨w.append (.cons hadj .nil), fun x hx => ?_⟩
       rw [SimpleGraph.Walk.support_append, List.mem_append] at hx
@@ -1034,17 +1034,17 @@ private lemma pathIn_to_walk {G : Graph} {V : Set ℕ} {E : Set ℕ} {P : Path}
           List.mem_singleton] at h2
         exact h2 ▸ List.getElem_mem hk
   have hlen_pos : 0 < P.verts.length := List.length_pos_of_ne_nil hP.1
-  have hlast : P.verts[P.verts.length - 1]'(by omega) = P.last := by
+  have hlast : P.verts[P.verts.length - 1]'(by wr_omega) = P.last := by
     have hgl : ∀ l : List ℕ, (hl : l ≠ []) → l.getLast hl = l.getLastD 0 := fun l hl => by
       induction l with | nil => exact absurd rfl hl | cons a tl ih =>
         cases tl with | nil => rfl | cons b bs => exact ih (by simp)
     rw [← List.getLast_eq_getElem hP.1, hgl _ hP.1]; rfl
-  obtain ⟨w, hw⟩ := hwalk (P.verts.length - 1) (by omega)
+  obtain ⟨w, hw⟩ := hwalk (P.verts.length - 1) (by wr_omega)
   let w' : G.adj.Walk P.first P.last := (hlast ▸ w).toPath.1
   refine ⟨w', (hlast ▸ w).toPath.2, fun x hx => ?_⟩
   have h1 := SimpleGraph.Walk.support_toPath_subset_support (hlast ▸ w) hx
   have hsup_eq : (hlast ▸ w).support = w.support := by
-    generalize h : P.verts[P.verts.length - 1]'(by omega) = z at hlast w
+    generalize h : P.verts[P.verts.length - 1]'(by wr_omega) = z at hlast w
     subst hlast; rfl
   exact hw x (hsup_eq ▸ h1)
 
@@ -1182,11 +1182,11 @@ theorem sat_vInDiskForm {numColors : ℕ} {C : ColoredGraph numColors} {env : MS
     (hCell_eq : ∀ (i j : Fin (2 * q)),
       W_ws.cell i j = PG.Part
         ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2)
-          have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2)
+          have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2)
-          have := j.2; omega⟩) :
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2)
+          have := j.2; wr_omega⟩) :
     (vInDiskForm (numColors := numColors) vsPartBase q PG.bi PG.bj ℓ v).Sat C env ↔
       env.vEnv v ∈ W_ws.diskVerts ℓ := by
   simp only [vInDiskForm, sat_disj, List.mem_map, wsDiskCellVsList, List.mem_flatMap, List.mem_range]
@@ -1194,10 +1194,10 @@ theorem sat_vInDiskForm {numColors : ℕ} {C : ColoredGraph numColors} {env : MS
   constructor
   · rintro ⟨_, ⟨_, ⟨di, hdi, dj, hdj, rfl⟩, rfl⟩, hmem⟩
     simp only [MSO2Formula.Sat, wsCellVs] at hmem
-    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
-    let i : Fin (2 * q) := ⟨q - 1 - ℓ + di, by omega⟩
-    let j : Fin (2 * q) := ⟨q - 1 - ℓ + dj, by omega⟩
+    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
+    let i : Fin (2 * q) := ⟨q - 1 - ℓ + di, by wr_omega⟩
+    let j : Fin (2 * q) := ⟨q - 1 - ℓ + dj, by wr_omega⟩
     have hci : env.vEnv v ∈ W_ws.cell i j := by
       rw [hCell_eq i j, ← hPart_eq]
       simpa [i, j, Nat.add_assoc] using hmem
@@ -1207,55 +1207,55 @@ theorem sat_vInDiskForm {numColors : ℕ} {C : ColoredGraph numColors} {env : MS
     let ti := if i.1 < q then q - 1 - i.1 else i.1 - q
     let tj := if j.1 < q then q - 1 - j.1 else j.1 - q
     let t := max ti tj
-    refine ⟨t, by dsimp only [t, ti, tj, i, j]; split_ifs <;> omega, ?_⟩
+    refine ⟨t, by dsimp only [t, ti, tj, i, j]; split_ifs <;> wr_omega, ?_⟩
     rw [W_ws.mem_frameVerts_iff]
-    refine ⟨i, j, ⟨by dsimp only [t, ti, tj, i, j]; split_ifs <;> omega, ?_⟩, hci⟩
+    refine ⟨i, j, ⟨by dsimp only [t, ti, tj, i, j]; split_ifs <;> wr_omega, ?_⟩, hci⟩
     rcases le_total ti tj with hle | hle
     · have ht : t = tj := max_eq_right hle
       rw [ht]
       dsimp only [ti, tj] at hle ⊢
       by_cases hi : i.1 < q <;> by_cases hj : j.1 < q <;> simp only [hi, hj, ↓reduceIte] at hle ⊢
-      · exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega⟩))
-      · exact Or.inr (Or.inr (Or.inr ⟨by omega, by omega, by omega⟩))
-      · exact Or.inr (Or.inr (Or.inl ⟨by omega, by omega, by omega⟩))
-      · exact Or.inr (Or.inr (Or.inr ⟨by omega, by omega, by omega⟩))
+      · exact Or.inr (Or.inr (Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩))
+      · exact Or.inr (Or.inr (Or.inr ⟨by wr_omega, by wr_omega, by wr_omega⟩))
+      · exact Or.inr (Or.inr (Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩))
+      · exact Or.inr (Or.inr (Or.inr ⟨by wr_omega, by wr_omega, by wr_omega⟩))
     · have ht : t = ti := max_eq_left hle
       rw [ht]
       dsimp only [ti, tj] at hle ⊢
       by_cases hi : i.1 < q <;> by_cases hj : j.1 < q <;> simp only [hi, hj, ↓reduceIte] at hle ⊢
-      · exact Or.inl ⟨by omega, by omega, by omega⟩
-      · exact Or.inl ⟨by omega, by omega, by omega⟩
-      · exact Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)
-      · exact Or.inr (Or.inl ⟨by omega, by omega, by omega⟩)
+      · exact Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · exact Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · exact Or.inr (Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩)
+      · exact Or.inr (Or.inl ⟨by wr_omega, by wr_omega, by wr_omega⟩)
   · rintro ⟨t, ht, hfr⟩
     rw [W_ws.mem_frameVerts_iff] at hfr
     obtain ⟨i, j, ⟨_, hside⟩, hvij⟩ := hfr
     have hi_lo : q - 1 - ℓ ≤ i.1 := by
-      rcases hside with ⟨h, _, _⟩ | ⟨h, _, _⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> omega
+      rcases hside with ⟨h, _, _⟩ | ⟨h, _, _⟩ | ⟨_, h, _⟩ | ⟨_, h, _⟩ <;> wr_omega
     have hi_hi : i.1 ≤ q + ℓ := by
-      rcases hside with ⟨h, _, _⟩ | ⟨h, _, _⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩ <;> omega
+      rcases hside with ⟨h, _, _⟩ | ⟨h, _, _⟩ | ⟨_, _, h⟩ | ⟨_, _, h⟩ <;> wr_omega
     have hj_lo : q - 1 - ℓ ≤ j.1 := by
-      rcases hside with ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨h, _, _⟩ | ⟨h, _, _⟩ <;> omega
+      rcases hside with ⟨_, h, _⟩ | ⟨_, h, _⟩ | ⟨h, _, _⟩ | ⟨h, _, _⟩ <;> wr_omega
     have hj_hi : j.1 ≤ q + ℓ := by
-      rcases hside with ⟨_, _, h⟩ | ⟨_, _, h⟩ | ⟨h, _, _⟩ | ⟨h, _, _⟩ <;> omega
+      rcases hside with ⟨_, _, h⟩ | ⟨_, _, h⟩ | ⟨h, _, _⟩ | ⟨h, _, _⟩ <;> wr_omega
     refine ⟨.vMem v (wsCellVs vsPartBase q PG.bi PG.bj i.1 j.1),
       ⟨wsCellVs vsPartBase q PG.bi PG.bj i.1 j.1,
-        ⟨i.1 - (q - 1 - ℓ), by omega, j.1 - (q - 1 - ℓ), by omega, by
-          simp only [show q - 1 - ℓ + (i.1 - (q - 1 - ℓ)) = i.1 by omega,
-                     show q - 1 - ℓ + (j.1 - (q - 1 - ℓ)) = j.1 by omega]⟩, rfl⟩, ?_⟩
+        ⟨i.1 - (q - 1 - ℓ), by wr_omega, j.1 - (q - 1 - ℓ), by wr_omega, by
+          simp only [show q - 1 - ℓ + (i.1 - (q - 1 - ℓ)) = i.1 by wr_omega,
+                     show q - 1 - ℓ + (j.1 - (q - 1 - ℓ)) = j.1 by wr_omega]⟩, rfl⟩, ?_⟩
     simp only [MSO2Formula.Sat, wsCellVs]
     rw [hCell_eq i j] at hvij
-    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
+    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
     have hpeq := hPart_eq
-      ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by have := i.2; omega⟩
-      ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by have := j.2; omega⟩
+      ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by have := i.2; wr_omega⟩
+      ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by have := j.2; wr_omega⟩
     have hidx_eq : vsPartBase + (q + 2 + PG.bi.1 * (2 * q + 4) + i.1 + 2) * (8 * (q + 2)) +
         (q + 2 + PG.bj.1 * (2 * q + 4) + j.1 + 2) =
       vsPartBase + (q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2)) * (8 * (q + 2)) +
         (q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2)) := by
-      have hi_a : q + 2 + PG.bi.1 * (2 * q + 4) + i.1 + 2 = q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2) := by omega
-      have hj_a : q + 2 + PG.bj.1 * (2 * q + 4) + j.1 + 2 = q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2) := by omega
+      have hi_a : q + 2 + PG.bi.1 * (2 * q + 4) + i.1 + 2 = q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2) := by wr_omega
+      have hj_a : q + 2 + PG.bj.1 * (2 * q + 4) + j.1 + 2 = q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2) := by wr_omega
       rw [hi_a, hj_a]
     rw [hidx_eq, hpeq]
     exact hvij
@@ -1280,11 +1280,11 @@ theorem sat_vInDiskExtForm {numColors : ℕ} {C : ColoredGraph numColors} {env :
     (hCell_eq : ∀ (i j : Fin (2 * q)),
       W_ws.cell i j = PG.Part
         ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2)
-          have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2)
+          have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2)
-          have := j.2; omega⟩)
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2)
+          have := j.2; wr_omega⟩)
     (hdiskExt_iff : ∀ x, x ∈ I.diskExtVerts W_ws ℓ ↔
       x ∈ W_ws.diskVerts ℓ ∨
         (x < W.compassGraph.n ∧ x ∈ W.compassVerts ∧ x ∉ PG.Z ∧

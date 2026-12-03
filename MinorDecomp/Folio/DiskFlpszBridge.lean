@@ -61,31 +61,31 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
       ∀ (i j : Fin (2 * q)),
         W_ws.cell i j =
           PG.Part ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-            have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2)
-            have := i.2; omega⟩
+            have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2)
+            have := i.2; wr_omega⟩
                   ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-            have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2)
-            have := j.2; omega⟩ := by
+            have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2)
+            have := j.2; wr_omega⟩ := by
   classical
   let N := 8 * (q + 2)
   let m := 2 * q + 4
   let r₀ := q + 2 + PG.bi.1 * m
   let c₀ := q + 2 + PG.bj.1 * m
-  have hr₀_ge : q + 2 ≤ r₀ := by dsimp only [r₀]; omega
-  have hc₀_ge : q + 2 ≤ c₀ := by dsimp only [c₀]; omega
-  have hbi_mul : PG.bi.1 * m ≤ 2 * m := Nat.mul_le_mul_right m (by have := PG.bi.2; omega)
-  have hbj_mul : PG.bj.1 * m ≤ 2 * m := Nat.mul_le_mul_right m (by have := PG.bj.2; omega)
+  have hr₀_ge : q + 2 ≤ r₀ := by dsimp only [r₀]; wr_omega
+  have hc₀_ge : q + 2 ≤ c₀ := by dsimp only [c₀]; wr_omega
+  have hbi_mul : PG.bi.1 * m ≤ 2 * m := Nat.mul_le_mul_right m (by have := PG.bi.2; wr_omega)
+  have hbj_mul : PG.bj.1 * m ≤ 2 * m := Nat.mul_le_mul_right m (by have := PG.bj.2; wr_omega)
   have hr₀_hi : r₀ + m ≤ 7 * (q + 2) := by
     have hm : m = 2 * q + 4 := rfl
     have hr : r₀ = q + 2 + PG.bi.1 * m := rfl
-    omega
+    wr_omega
   have hc₀_hi : c₀ + m ≤ 7 * (q + 2) := by
     have hm : m = 2 * q + 4 := rfl
     have hc : c₀ = q + 2 + PG.bj.1 * m := rfl
-    omega
+    wr_omega
   let M (i j : Fin m) : Finset ℕ :=
-    PG.Part ⟨r₀ + i.1, by have := i.2; omega⟩
-            ⟨c₀ + j.1, by have := j.2; omega⟩
+    PG.Part ⟨r₀ + i.1, by have := i.2; wr_omega⟩
+            ⟨c₀ + j.1, by have := j.2; wr_omega⟩
   let M_union : Finset ℕ := Finset.univ.biUnion fun p : Fin m × Fin m => M p.1 p.2
   have hM_sub_D : ∀ i j : Fin m, M i j ⊆ PG.D := fun i j => PG.hP_sub _ _
   have hMu_sub_D : M_union ⊆ PG.D := by
@@ -98,7 +98,7 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
     exact Finset.disjoint_left.mp (hM_disj_B i j) hbij hb
   have hDisj_D_Fr : Disjoint PG.D DG.Fresh := by
     rw [Finset.disjoint_left]; intro x hxD hxF
-    have h1 := hfresh x hxD; have h2 := DG.hFresh_ge x hxF; omega
+    have h1 := hfresh x hxD; have h2 := DG.hFresh_ge x hxF; wr_omega
   let S := setTorso W.compassSociety.graph PG.Z
   -- Lift any walk in `S` staying inside `PG.D` to a walk in `DG.Γ.adj` with the same support!
   have hlift_S : ∀ {u v : ℕ} (w : S.Walk u v), (∀ x ∈ w.support, x ∈ PG.D) →
@@ -130,8 +130,8 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
     · exact Finset.mem_union_left _ (hM_sub_D i j hv)
   have hcell_ne : ∀ i j : Fin m, (cell i j).Nonempty := by
     intro i j
-    obtain ⟨v, hv⟩ := PG.hP_ne ⟨r₀ + i.1, by have := i.2; dsimp only [r₀, m] at hr₀_hi ⊢; omega⟩
-      ⟨c₀ + j.1, by have := j.2; dsimp only [c₀, m] at hc₀_hi ⊢; omega⟩
+    obtain ⟨v, hv⟩ := PG.hP_ne ⟨r₀ + i.1, by have := i.2; dsimp only [r₀, m] at hr₀_hi ⊢; wr_omega⟩
+      ⟨c₀ + j.1, by have := j.2; dsimp only [c₀, m] at hc₀_hi ⊢; wr_omega⟩
     dsimp only [cell]
     split_ifs
     · exact ⟨v, Finset.mem_union_left _ (Finset.mem_union_left _ hv)⟩
@@ -142,7 +142,7 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
     intro heq; apply hne
     have h1 : r₀ + i₁.1 = r₀ + i₂.1 := congrArg (fun p => p.1.1) heq
     have h2 : c₀ + j₁.1 = c₀ + j₂.1 := congrArg (fun p => p.2.1) heq
-    exact Prod.ext (Fin.ext (by change i₁.1 = i₂.1; omega)) (Fin.ext (by change j₁.1 = j₂.1; omega))
+    exact Prod.ext (Fin.ext (by change i₁.1 = i₂.1; wr_omega)) (Fin.ext (by change j₁.1 = j₂.1; wr_omega))
   have hcell_disj : ∀ (i₁ j₁ i₂ j₂ : Fin m), (i₁, j₁) ≠ (i₂, j₂) → Disjoint (cell i₁ j₁) (cell i₂ j₂) := by
     intro i₁ j₁ i₂ j₂ hne
     rw [Finset.disjoint_left]
@@ -170,14 +170,14 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
   -- and then up to `(0, 0)`, and `(r₀, c₀)` steps up to `(r₀ - 1, c₀)` which is `< r₀`!).
   let inOuter (p : Fin N × Fin N) : Prop :=
     (p.1.1 = r₀ ∧ p.2.1 = c₀) ∨ p.1.1 < r₀ ∨ r₀ + m ≤ p.1.1 ∨ p.2.1 < c₀ ∨ c₀ + m ≤ p.2.1
-  have hcell00_eq : ∀ v, v ∈ M ⟨0, by omega⟩ ⟨0, by omega⟩ ∪ (PG.D \ M_union) ↔
+  have hcell00_eq : ∀ v, v ∈ M ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ ∪ (PG.D \ M_union) ↔
       ∃ p : Fin N × Fin N, inOuter p ∧ v ∈ PG.Part p.1 p.2 := by
     intro v
     constructor
     · intro hv
       rcases Finset.mem_union.mp hv with hv0 | hvO
-      · exact ⟨(⟨r₀, by dsimp only [N]; omega⟩,
-          ⟨c₀, by dsimp only [N]; omega⟩), Or.inl ⟨rfl, rfl⟩, by simpa [M] using hv0⟩
+      · exact ⟨(⟨r₀, by dsimp only [N]; wr_omega⟩,
+          ⟨c₀, by dsimp only [N]; wr_omega⟩), Or.inl ⟨rfl, rfl⟩, by simpa [M] using hv0⟩
       · obtain ⟨hvD, hvnotM⟩ := Finset.mem_sdiff.mp hvO
         obtain ⟨r, c, hvrc⟩ := PG.hP_cov v hvD
         refine ⟨(r, c), ?_, hvrc⟩
@@ -187,44 +187,44 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
         have hc_lo : c₀ ≤ c.1 := by by_contra h; exact hnot (Or.inr (Or.inr (Or.inr (Or.inl (Nat.lt_of_not_ge h)))))
         have hc_hi' : c.1 < c₀ + m := by by_contra h; exact hnot (Or.inr (Or.inr (Or.inr (Or.inr (Nat.le_of_not_lt h)))))
         apply hvnotM
-        refine Finset.mem_biUnion.mpr ⟨(⟨r.1 - r₀, by omega⟩, ⟨c.1 - c₀, by omega⟩), Finset.mem_univ _, ?_⟩
+        refine Finset.mem_biUnion.mpr ⟨(⟨r.1 - r₀, by wr_omega⟩, ⟨c.1 - c₀, by wr_omega⟩), Finset.mem_univ _, ?_⟩
         dsimp only [M]
-        have hr_eq : (⟨r₀ + (r.1 - r₀), by omega⟩ : Fin (8 * (q + 2))) = r :=
-          Fin.ext (by change r₀ + (r.1 - r₀) = r.1; omega)
-        have hc_eq : (⟨c₀ + (c.1 - c₀), by omega⟩ : Fin (8 * (q + 2))) = c :=
-          Fin.ext (by change c₀ + (c.1 - c₀) = c.1; omega)
+        have hr_eq : (⟨r₀ + (r.1 - r₀), by wr_omega⟩ : Fin (8 * (q + 2))) = r :=
+          Fin.ext (by change r₀ + (r.1 - r₀) = r.1; wr_omega)
+        have hc_eq : (⟨c₀ + (c.1 - c₀), by wr_omega⟩ : Fin (8 * (q + 2))) = c :=
+          Fin.ext (by change c₀ + (c.1 - c₀) = c.1; wr_omega)
         rwa [hr_eq, hc_eq]
     · rintro ⟨⟨r, c⟩, hp, hvrc⟩
       dsimp only [inOuter] at hp
       rcases hp with ⟨hr, hc⟩ | hout
       · refine Finset.mem_union_left _ ?_
         dsimp only [M]
-        have hr_eq : (⟨r₀ + 0, by omega⟩ : Fin (8 * (q + 2))) = r :=
-          Fin.ext (by change r₀ + 0 = r.1; omega)
-        have hc_eq : (⟨c₀ + 0, by omega⟩ : Fin (8 * (q + 2))) = c :=
-          Fin.ext (by change c₀ + 0 = c.1; omega)
+        have hr_eq : (⟨r₀ + 0, by wr_omega⟩ : Fin (8 * (q + 2))) = r :=
+          Fin.ext (by change r₀ + 0 = r.1; wr_omega)
+        have hc_eq : (⟨c₀ + 0, by wr_omega⟩ : Fin (8 * (q + 2))) = c :=
+          Fin.ext (by change c₀ + 0 = c.1; wr_omega)
         rwa [hr_eq, hc_eq]
       · refine Finset.mem_union_right _ ?_
         refine Finset.mem_sdiff.mpr ⟨PG.hP_sub r c hvrc, fun hvm => ?_⟩
         rcases Finset.mem_biUnion.mp hvm with ⟨⟨i, j⟩, _, hvij⟩
-        have heq : (r, c) = (⟨r₀ + i.1, by have := i.2; omega⟩,
-            ⟨c₀ + j.1, by have := j.2; omega⟩) := by
+        have heq : (r, c) = (⟨r₀ + i.1, by have := i.2; wr_omega⟩,
+            ⟨c₀ + j.1, by have := j.2; wr_omega⟩) := by
           by_contra hne
           exact Finset.disjoint_left.mp (PG.hP_disj _ _ _ _ hne) hvrc hvij
         have h1 : r.1 = r₀ + i.1 := congrArg (fun p => p.1.1) heq
         have h2 : c.1 = c₀ + j.1 := congrArg (fun p => p.2.1) heq
         have := i.2; have := j.2
-        omega
+        wr_omega
   -- Grid-connectivity of `inOuter` to `(0, 0)`:
   have hinOuter_step : ∀ (p₁ p₂ : Fin N × Fin N), inOuter p₁ → inOuter p₂ → CellGridAdj p₁ p₂ →
       ∀ x ∈ PG.Part p₁.1 p₁.2, ∀ y ∈ PG.Part p₂.1 p₂.2,
-        ∃ w : DG.Γ.adj.Walk x y, ∀ z ∈ w.support, z ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+        ∃ w : DG.Γ.adj.Walk x y, ∀ z ∈ w.support, z ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
     intro p₁ p₂ hp1 hp2 hga x hx y hy
     obtain ⟨a, ha, b, hb, hab⟩ := PG.hP_adj p₁ p₂ hga
     obtain ⟨w1, hw1⟩ := PG.hP_conn p₁.1 p₁.2 x hx a ha
     obtain ⟨w2, hw2⟩ := PG.hP_conn p₂.1 p₂.2 b hb y hy
     let ws : S.Walk x y := w1.append (SimpleGraph.Walk.cons hab w2)
-    have hws_sub : ∀ z ∈ ws.support, z ∈ M ⟨0, by omega⟩ ⟨0, by omega⟩ ∪ (PG.D \ M_union) := by
+    have hws_sub : ∀ z ∈ ws.support, z ∈ M ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ ∪ (PG.D \ M_union) := by
       intro z hz
       rw [SimpleGraph.Walk.support_append, List.mem_append] at hz
       rcases hz with h1 | h2
@@ -243,73 +243,73 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
       exact Finset.mem_union_left _ (hws_sub z (hwΓ z hz))⟩
   have hGridReach : ∀ p : Fin N × Fin N, inOuter p →
       Relation.ReflTransGen (fun p₁ p₂ : Fin N × Fin N => inOuter p₁ ∧ inOuter p₂ ∧ CellGridAdj p₁ p₂)
-        p (⟨0, by dsimp only [N]; omega⟩, ⟨0, by dsimp only [N]; omega⟩) := by
-    let p00 : Fin N × Fin N := (⟨0, by dsimp only [N]; omega⟩, ⟨0, by dsimp only [N]; omega⟩)
+        p (⟨0, by dsimp only [N]; wr_omega⟩, ⟨0, by dsimp only [N]; wr_omega⟩) := by
+    let p00 : Fin N × Fin N := (⟨0, by dsimp only [N]; wr_omega⟩, ⟨0, by dsimp only [N]; wr_omega⟩)
     -- Walk left to col 0 along a fixed row `r` when every `(r, c')` (`c' ≤ c`) is in `inOuter`:
     have hwalk_col0 : ∀ (r c : Fin N), (∀ (k : ℕ) (hk : k ≤ c.1), inOuter (r, ⟨k, lt_of_le_of_lt hk c.2⟩)) →
         Relation.ReflTransGen (fun p₁ p₂ => inOuter p₁ ∧ inOuter p₂ ∧ CellGridAdj p₁ p₂)
-          (r, c) (r, ⟨0, by dsimp only [N]; omega⟩) := by
+          (r, c) (r, ⟨0, by dsimp only [N]; wr_omega⟩) := by
       intro r ⟨c, hc⟩
       induction c with
       | zero => intro _; exact .refl
       | succ c ih =>
         intro hall
-        have hstep : inOuter (r, ⟨c + 1, hc⟩) ∧ inOuter (r, ⟨c, by omega⟩) ∧
-            CellGridAdj (r, ⟨c + 1, hc⟩) (r, ⟨c, by omega⟩) :=
-          ⟨hall (c + 1) le_rfl, hall c (Nat.le_succ c), by dsimp only [CellGridAdj]; omega⟩
-        exact Relation.ReflTransGen.head hstep (ih (by omega) (fun k hk => hall k (Nat.le_succ_of_le hk)))
+        have hstep : inOuter (r, ⟨c + 1, hc⟩) ∧ inOuter (r, ⟨c, by wr_omega⟩) ∧
+            CellGridAdj (r, ⟨c + 1, hc⟩) (r, ⟨c, by wr_omega⟩) :=
+          ⟨hall (c + 1) le_rfl, hall c (Nat.le_succ c), by dsimp only [CellGridAdj]; wr_omega⟩
+        exact Relation.ReflTransGen.head hstep (ih (by wr_omega) (fun k hk => hall k (Nat.le_succ_of_le hk)))
     -- Walk up to row 0 along a fixed col `c` when every `(r', c)` (`r' ≤ r`) is in `inOuter`:
     have hwalk_row0 : ∀ (r c : Fin N), (∀ (k : ℕ) (hk : k ≤ r.1), inOuter (⟨k, lt_of_le_of_lt hk r.2⟩, c)) →
         Relation.ReflTransGen (fun p₁ p₂ => inOuter p₁ ∧ inOuter p₂ ∧ CellGridAdj p₁ p₂)
-          (r, c) (⟨0, by dsimp only [N]; omega⟩, c) := by
+          (r, c) (⟨0, by dsimp only [N]; wr_omega⟩, c) := by
       intro ⟨r, hr⟩ c
       induction r with
       | zero => intro _; exact .refl
       | succ r ih =>
         intro hall
-        have hstep : inOuter (⟨r + 1, hr⟩, c) ∧ inOuter (⟨r, by omega⟩, c) ∧
-            CellGridAdj (⟨r + 1, hr⟩, c) (⟨r, by omega⟩, c) :=
-          ⟨hall (r + 1) le_rfl, hall r (Nat.le_succ r), by dsimp only [CellGridAdj]; omega⟩
-        exact Relation.ReflTransGen.head hstep (ih (by omega) (fun k hk => hall k (Nat.le_succ_of_le hk)))
+        have hstep : inOuter (⟨r + 1, hr⟩, c) ∧ inOuter (⟨r, by wr_omega⟩, c) ∧
+            CellGridAdj (⟨r + 1, hr⟩, c) (⟨r, by wr_omega⟩, c) :=
+          ⟨hall (r + 1) le_rfl, hall r (Nat.le_succ r), by dsimp only [CellGridAdj]; wr_omega⟩
+        exact Relation.ReflTransGen.head hstep (ih (by wr_omega) (fun k hk => hall k (Nat.le_succ_of_le hk)))
     have hrow0_to_00 : ∀ c : Fin N,
         Relation.ReflTransGen (fun p₁ p₂ => inOuter p₁ ∧ inOuter p₂ ∧ CellGridAdj p₁ p₂)
-          (⟨0, by dsimp only [N]; omega⟩, c) p00 := fun c =>
-      hwalk_col0 ⟨0, by dsimp only [N]; omega⟩ c (fun _ _ => Or.inr (Or.inl (by change 0 < r₀; omega)))
+          (⟨0, by dsimp only [N]; wr_omega⟩, c) p00 := fun c =>
+      hwalk_col0 ⟨0, by dsimp only [N]; wr_omega⟩ c (fun _ _ => Or.inr (Or.inl (by change 0 < r₀; wr_omega)))
     have hcol0_to_00 : ∀ r : Fin N,
         Relation.ReflTransGen (fun p₁ p₂ => inOuter p₁ ∧ inOuter p₂ ∧ CellGridAdj p₁ p₂)
-          (r, ⟨0, by dsimp only [N]; omega⟩) p00 := fun r =>
-      hwalk_row0 r ⟨0, by dsimp only [N]; omega⟩ (fun _ _ => Or.inr (Or.inr (Or.inr (Or.inl (by change 0 < c₀; omega)))))
+          (r, ⟨0, by dsimp only [N]; wr_omega⟩) p00 := fun r =>
+      hwalk_row0 r ⟨0, by dsimp only [N]; wr_omega⟩ (fun _ _ => Or.inr (Or.inr (Or.inr (Or.inl (by change 0 < c₀; wr_omega)))))
     intro ⟨r, c⟩ hp
     dsimp only [inOuter] at hp
     rcases hp with ⟨hr, hc⟩ | hr_lo | hr_hi | hc_lo | hc_hi
-    · let pup : Fin N × Fin N := (⟨r₀ - 1, by dsimp only [N]; omega⟩, c)
+    · let pup : Fin N × Fin N := (⟨r₀ - 1, by dsimp only [N]; wr_omega⟩, c)
       have hstep : inOuter (r, c) ∧ inOuter pup ∧ CellGridAdj (r, c) pup :=
-        ⟨Or.inl ⟨hr, hc⟩, Or.inr (Or.inl (by change r₀ - 1 < r₀; omega)),
-          by change Int.natAbs ((r.1 : ℤ) - (r₀ - 1 : ℕ)) + Int.natAbs ((c.1 : ℤ) - c.1) = 1; omega⟩
+        ⟨Or.inl ⟨hr, hc⟩, Or.inr (Or.inl (by change r₀ - 1 < r₀; wr_omega)),
+          by change Int.natAbs ((r.1 : ℤ) - (r₀ - 1 : ℕ)) + Int.natAbs ((c.1 : ℤ) - c.1) = 1; wr_omega⟩
       exact Relation.ReflTransGen.head hstep
-        ((hwalk_row0 pup.1 c (fun k hk => Or.inr (Or.inl (by change k < r₀; change k ≤ r₀ - 1 at hk; omega)))).trans
+        ((hwalk_row0 pup.1 c (fun k hk => Or.inr (Or.inl (by change k < r₀; change k ≤ r₀ - 1 at hk; wr_omega)))).trans
           (hrow0_to_00 c))
-    · exact (hwalk_row0 r c (fun k hk => Or.inr (Or.inl (by change k < r₀; omega)))).trans (hrow0_to_00 c)
+    · exact (hwalk_row0 r c (fun k hk => Or.inr (Or.inl (by change k < r₀; wr_omega)))).trans (hrow0_to_00 c)
     · exact (hwalk_col0 r c (fun k _ => Or.inr (Or.inr (Or.inl hr_hi)))).trans (hcol0_to_00 r)
     · exact (hwalk_row0 r c (fun k _ => Or.inr (Or.inr (Or.inr (Or.inl hc_lo))))).trans (hrow0_to_00 c)
     · exact (hwalk_row0 r c (fun k _ => Or.inr (Or.inr (Or.inr (Or.inr hc_hi))))).trans (hrow0_to_00 c)
-  have hcell00_conn : ∀ u ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩, ∀ v ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩,
-      ∃ w : DG.Γ.adj.Walk u v, ∀ x ∈ w.support, x ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ := by
-    obtain ⟨v₀, hv₀⟩ := PG.hP_ne ⟨0, by omega⟩ ⟨0, by omega⟩
-    have hv₀_00 : v₀ ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+  have hcell00_conn : ∀ u ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩, ∀ v ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩,
+      ∃ w : DG.Γ.adj.Walk u v, ∀ x ∈ w.support, x ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
+    obtain ⟨v₀, hv₀⟩ := PG.hP_ne ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩
+    have hv₀_00 : v₀ ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
       dsimp only [cell]; simp only [and_self, ↓reduceIte]
       exact Finset.mem_union_left _ ((hcell00_eq v₀).mpr
-        ⟨(⟨0, by dsimp only [N]; omega⟩, ⟨0, by dsimp only [N]; omega⟩),
-          Or.inr (Or.inl (by dsimp only; omega)), hv₀⟩)
+        ⟨(⟨0, by dsimp only [N]; wr_omega⟩, ⟨0, by dsimp only [N]; wr_omega⟩),
+          Or.inr (Or.inl (by dsimp only; wr_omega)), hv₀⟩)
     have hreach_from_cell : ∀ (p : Fin N × Fin N), inOuter p →
         ∀ u ∈ PG.Part p.1 p.2,
-          ∃ w : DG.Γ.adj.Walk u v₀, ∀ x ∈ w.support, x ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+          ∃ w : DG.Γ.adj.Walk u v₀, ∀ x ∈ w.support, x ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
       intro p hp
       have hchain := hGridReach p hp
       suffices ∀ (p₁ p₂ : Fin N × Fin N),
           Relation.ReflTransGen (fun a b => inOuter a ∧ inOuter b ∧ CellGridAdj a b) p₁ p₂ →
           inOuter p₁ → ∀ x ∈ PG.Part p₁.1 p₁.2, ∀ y ∈ PG.Part p₂.1 p₂.2,
-            ∃ w : DG.Γ.adj.Walk x y, ∀ z ∈ w.support, z ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ from
+            ∃ w : DG.Γ.adj.Walk x y, ∀ z ∈ w.support, z ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ from
         fun u hu => this p _ hchain hp u hu v₀ hv₀
       intro p₁ p₂ hr
       induction hr with
@@ -331,15 +331,15 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
         rcases hz with h1 | h2
         · exact hw1 z h1
         · exact hw2 z (List.mem_of_mem_tail h2)
-    have hreach_all : ∀ u ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩,
-        ∃ w : DG.Γ.adj.Walk u v₀, ∀ x ∈ w.support, x ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+    have hreach_all : ∀ u ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩,
+        ∃ w : DG.Γ.adj.Walk u v₀, ∀ x ∈ w.support, x ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
       intro u hu
       dsimp only [cell] at hu; simp only [and_self, ↓reduceIte] at hu
       rcases Finset.mem_union.mp hu with huD | huFr
       · obtain ⟨p, hp, hup⟩ := (hcell00_eq u).mp huD
         exact hreach_from_cell p hp u hup
       · obtain ⟨b, hbB, wb, hwb⟩ := DG.hC_conn_fresh u huFr
-        have hb0 : b ∈ M ⟨0, by omega⟩ ⟨0, by omega⟩ ∪ (PG.D \ M_union) :=
+        have hb0 : b ∈ M ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ ∪ (PG.D \ M_union) :=
           Finset.mem_union_right _ (hB_sub_out hbB)
         obtain ⟨p, hp, hbp⟩ := (hcell00_eq b).mp hb0
         obtain ⟨w2, hw2⟩ := hreach_from_cell p hp b hbp
@@ -365,8 +365,8 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
       ∃ w : DG.Γ.adj.Walk u v, ∀ x ∈ w.support, x ∈ cell i j := by
     intro i j u hu v hv
     by_cases h00 : i.1 = 0 ∧ j.1 = 0
-    · have hi : i = ⟨0, by omega⟩ := Fin.ext h00.1
-      have hj : j = ⟨0, by omega⟩ := Fin.ext h00.2
+    · have hi : i = ⟨0, by wr_omega⟩ := Fin.ext h00.1
+      have hj : j = ⟨0, by wr_omega⟩ := Fin.ext h00.2
       rw [hi, hj] at hu hv ⊢; exact hcell00_conn u hu v hv
     · dsimp only [cell] at hu hv ⊢
       simp only [h00, ↓reduceIte] at hu hv ⊢
@@ -376,11 +376,11 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
   have hcell_adj : ∀ p₁ p₂ : Fin m × Fin m, CellGridAdj p₁ p₂ →
       ∃ u ∈ cell p₁.1 p₁.2, ∃ v ∈ cell p₂.1 p₂.2, DG.Γ.adj.Adj u v := by
     intro p₁ p₂ hga
-    let q₁ : Fin N × Fin N := (⟨r₀ + p₁.1.1, by have := p₁.1.2; dsimp only [r₀, N, m] at hr₀_hi ⊢; omega⟩,
-      ⟨c₀ + p₁.2.1, by have := p₁.2.2; dsimp only [c₀, N, m] at hc₀_hi ⊢; omega⟩)
-    let q₂ : Fin N × Fin N := (⟨r₀ + p₂.1.1, by have := p₂.1.2; dsimp only [r₀, N, m] at hr₀_hi ⊢; omega⟩,
-      ⟨c₀ + p₂.2.1, by have := p₂.2.2; dsimp only [c₀, N, m] at hc₀_hi ⊢; omega⟩)
-    have hga' : CellGridAdj q₁ q₂ := by dsimp only [CellGridAdj, q₁, q₂] at hga ⊢; omega
+    let q₁ : Fin N × Fin N := (⟨r₀ + p₁.1.1, by have := p₁.1.2; dsimp only [r₀, N, m] at hr₀_hi ⊢; wr_omega⟩,
+      ⟨c₀ + p₁.2.1, by have := p₁.2.2; dsimp only [c₀, N, m] at hc₀_hi ⊢; wr_omega⟩)
+    let q₂ : Fin N × Fin N := (⟨r₀ + p₂.1.1, by have := p₂.1.2; dsimp only [r₀, N, m] at hr₀_hi ⊢; wr_omega⟩,
+      ⟨c₀ + p₂.2.1, by have := p₂.2.2; dsimp only [c₀, N, m] at hc₀_hi ⊢; wr_omega⟩)
+    have hga' : CellGridAdj q₁ q₂ := by dsimp only [CellGridAdj, q₁, q₂] at hga ⊢; wr_omega
     obtain ⟨u, hu, v, hv, huv⟩ := PG.hP_adj q₁ q₂ hga'
     have hu_c : u ∈ cell p₁.1 p₁.2 := by
       dsimp only [cell]; split_ifs
@@ -391,7 +391,7 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
       · exact Finset.mem_union_left _ (Finset.mem_union_left _ hv)
       · exact hv
     exact ⟨u, hu_c, v, hv_c, (DG.hΓ_adj_D u (hM_sub_D _ _ hu) v (hM_sub_D _ _ hv)).mpr huv⟩
-  have houter_cell : ∃ v ∈ cell ⟨0, by omega⟩ ⟨0, by omega⟩, DG.Γ.OnOuterFace v := by
+  have houter_cell : ∃ v ∈ cell ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩, DG.Γ.OnOuterFace v := by
     obtain ⟨b, hb⟩ := PG.hB_ne
     refine ⟨b, ?_, (DG.hC_onOuter b).mpr (Finset.mem_union_left _ hb)⟩
     dsimp only [cell]; simp only [and_self, ↓reduceIte]
@@ -410,15 +410,15 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
         dsimp only [cell]; split_ifs
         · exact Finset.mem_union_left _ (Finset.mem_union_left _ hvij)
         · exact hvij
-      · apply hnone ⟨0, by omega⟩ ⟨0, by omega⟩
+      · apply hnone ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩
         dsimp only [cell]; simp only [and_self, ↓reduceIte]
         exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_sdiff.mpr ⟨hvD, hvm⟩))
-    · apply hnone ⟨0, by omega⟩ ⟨0, by omega⟩
+    · apply hnone ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩
       dsimp only [cell]; simp only [and_self, ↓reduceIte]
       exact Finset.mem_union_right _ hvFr
   let amb : GridPartition DG.Γ (2 * q + 4) (2 * q + 4) :=
-    { a_pos := by omega
-      b_pos := by omega
+    { a_pos := by wr_omega
+      b_pos := by wr_omega
       cell := cell
       cell_sub := hcell_sub
       cell_nonempty := hcell_ne
@@ -430,13 +430,13 @@ public theorem buildWorkspaceFromPublicGrid {G_clean : Graph} {q : ℕ} (hq : 1 
   let W_ws : Workspace DG.Γ (2 * q) := ⟨amb⟩
   refine ⟨W_ws, fun v hv => ?_, fun i j => ?_⟩
   · rcases (W_ws.mem_verts_iff v).mp hv with ⟨i, j, hvij⟩
-    change v ∈ cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ at hvij
+    change v ∈ cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ at hvij
     dsimp only [cell] at hvij
-    simp only [show ¬ (i.1 + 2 = 0 ∧ j.1 + 2 = 0) by omega, ↓reduceIte] at hvij
+    simp only [show ¬ (i.1 + 2 = 0 ∧ j.1 + 2 = 0) by wr_omega, ↓reduceIte] at hvij
     exact hM_sub_D _ _ hvij
-  · change cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ = _
+  · change cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ = _
     dsimp only [cell, M, r₀, c₀]
-    simp only [show ¬ (i.1 + 2 = 0 ∧ j.1 + 2 = 0) by omega, ↓reduceIte]
+    simp only [show ¬ (i.1 + 2 = 0 ∧ j.1 + 2 = 0) by wr_omega, ↓reduceIte]
     rfl
 
 /-! ## Section 2: Normalized `C`-flat decomposition and `FlpszInstance` -/
@@ -515,7 +515,7 @@ public theorem buildFlpszInstance {F G_clean : Graph} (hF : F.IsValid)
     rw [Finset.disjoint_left]; intro v hvU hvFr
     have h1 := Finset.mem_range.mp (hU hvU)
     have h2 := DG.hFresh_ge v hvFr
-    omega
+    wr_omega
   have hDisj_A_Fr : Disjoint A DG.Fresh := by
     have hA_sub_U : A ⊆ U_cur := Finset.union_subset hXU (hA_wall_sub.trans Finset.sdiff_subset)
     exact Disjoint.mono_left hA_sub_U hDisj_U_Fr
@@ -950,7 +950,7 @@ public theorem buildFlpszInstance {F G_clean : Graph} (hF : F.IsValid)
         obtain ⟨hwlt, _, hwnZ, _, _⟩ := (hRet_spec w).mp hw
         have hlt4 := PG.hZ.2.2.1 w hwlt hwnZ
         dsimp only [Wall.compassSociety] at hlt4
-        omega
+        wr_omega
       flap_attach_two := by
         intro H hH u v heq hne
         rcases List.mem_map.mp hH with ⟨K, hK, rfl⟩
@@ -1214,9 +1214,9 @@ private lemma up_noose_index_bounds {lam η μ q s : ℕ}
     q - 1 - (lam * s - 1) < 2 * q ∧
     q - 1 - (lam * s - 1) ≤ q + (lam * s - 1) := by
   have h1 : lam * s ≤ q :=
-    le_trans (Nat.mul_le_mul_left lam (by omega : s ≤ q / lam)) (Nat.mul_div_le q lam)
+    le_trans (Nat.mul_le_mul_left lam (by wr_omega : s ≤ q / lam)) (Nat.mul_div_le q lam)
   have h2 : 1 ≤ lam * s := Nat.mul_pos hlam hs1
-  omega
+  wr_omega
 
 /-- Given ANY `μ`-redundancy stamp `s` of `(I, W_ws)` and ANY vertex `z` in an upper cell `(r', c')`
 of `Frame[lam * s - 1]`, deleting `z` from `U_cur` preserves `folioOn F U_cur X d`.
@@ -1323,7 +1323,7 @@ public theorem folioOn_erase_of_redundantStamp {F : Graph} (hF : F.IsValid)
     rw [Finset.disjoint_left]; intro x hxW hxFr
     have h1 := Finset.mem_range.mp (hU (Finset.mem_sdiff.mp (hW_sub hxW)).1)
     have h2 := hFresh_ge x hxFr
-    omega
+    wr_omega
   have hreg_disj_Fr : Disjoint (I.extRegion W_ws.verts ∪ I.diskExtVerts W_ws (q - 1)) Fresh := by
     refine Finset.disjoint_union_left.mpr ⟨?_, ?_⟩
     · rw [Finset.disjoint_left]; intro x hxE hxFr
@@ -1361,7 +1361,7 @@ public theorem folioOn_erase_of_redundantStamp {F : Graph} (hF : F.IsValid)
       have hxU : x ∈ U_cur := hlift_real_sub hInF.2.some hxS1
       have h1 := Finset.mem_range.mp (hU hxU)
       have h2 := hFresh_ge x hxFr
-      omega
+      wr_omega
   let F_del := F_r.deleteVerts {z}
   have hFdel_verts : ∀ x, x ∈ F_del.graph.verts ↔ x ∈ U_cur.erase z := by
     intro x

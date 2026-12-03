@@ -56,14 +56,14 @@ theorem growRootSetup_meets {w : ℕ} {p : Program} {f rangeP setupP : ℕ}
       growNodeSetupCost J [] [] + 25 * J.n + 130) := by
   have hrange := ordInitRange_meets (w := w) hr
   sep_enter J with hJ hw hj hspace
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hj0 : 0 < J.encode.length := by simp [Graph.encode]
   have hhead : J.encode[0]'hj0 = J.n := rfl
   have hm : h + 3 + J.n + growNodeSetupTank J + bucketSpace J.n J.m J.n < 2 ^ w := by
     simpa only [growNodeSetupSpace, Nat.add_assoc] using hspace
   have hsfit : h + (splitWords [] [] none).length < 2 ^ w := by
     change h + 3 < 2 ^ w
-    omega
+    wr_omega
   have hempty : ∀ v ∈ ([] : List ℕ), v < J.n := fun _ hv => (List.not_mem_nil hv).elim
   have hset : (↑(([] : List ℕ).toFinset ∪ ([] : List ℕ).toFinset) : Set ℕ) = ∅ := by simp
   sep_step
@@ -103,7 +103,7 @@ theorem growRootSetup_meets {w : ℕ} {p : Program} {f rangeP setupP : ℕ}
     calc _ ≤ Assn.block h 3 * Assn.block (h + 3) J.n *
               Assn.block (h + 3 + J.n) (growNodeSetupSpace J) := by gcongr
       _ = Assn.block h (3 + J.n + growNodeSetupSpace J) := by
-          rw [block_merge_eq rfl, block_merge_eq (by omega)]
+          rw [block_merge_eq rfl, block_merge_eq (by wr_omega)]
   sep_apply (show Assn.list h (splitWords [] [] none) *
       Assn.list (h + 3 + J.n) (growCentreMask J.n [] []) * growDead Dead = growDead DeadRoot from
     hDeadRoot_eq.symm)

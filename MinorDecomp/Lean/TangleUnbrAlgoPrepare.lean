@@ -130,7 +130,7 @@ theorem connChipPrepareTorso_meets {w : ℕ} {prog : Program} {f collectP initP 
     calc Assn.list cPtr A = Assn.list cPtr (x.init.C ++ A.drop x.init.C.length) :=
           congrArg (Assn.list cPtr) hABuf
          _ = _ := Assn.list_append _ _ _
-  have hCbuf : cPtr + x.init.C.length < 2 ^ w := by omega
+  have hCbuf : cPtr + x.init.C.length < 2 ^ w := by wr_omega
   sep_apply hsplit
   sep_step from x.init
     with hV' hun' hr' hcapV hcapE hcapI hNext hvLen hbdLen hvOLen hbOLen hvnd hvset hedges hmap hverts

@@ -26,17 +26,17 @@ lemma deltaTableList_getElem_av {σ n : ℕ} (A : DTA (Fin σ × (Fin n → Bool
         (deltaTableList A).length := by
       rw [length_deltaTableList]
       have hsym : a.1 * 2 ^ n + v.1 + 1 ≤ σ * 2 ^ n := by
-        have := Nat.mul_le_mul_right (2 ^ n) (show a.1 + 1 ≤ σ by omega)
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        have := Nat.mul_le_mul_right (2 ^ n) (show a.1 + 1 ≤ σ by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have h1 : (a.1 * 2 ^ n + v.1) * A.numStates + ql.1 + 1 ≤ σ * 2 ^ n * A.numStates := by
         have := Nat.mul_le_mul_right A.numStates hsym
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have h2 := Nat.mul_le_mul_right A.numStates h1
       rw [Nat.add_mul, Nat.one_mul] at h2
       have h3 : (a.1 * 2 ^ n + v.1) * A.numStates * A.numStates + ql.1 * A.numStates + qr.1 =
           ((a.1 * 2 ^ n + v.1) * A.numStates + ql.1) * A.numStates + qr.1 := by ring
       have h4 : σ * 2 ^ n * A.numStates * A.numStates = σ * (2 ^ n * A.numStates * A.numStates) := by ring
-      omega
+      wr_omega
     (deltaTableList A)[(a.1 * 2 ^ n + v.1) * A.numStates * A.numStates + ql.1 * A.numStates + qr.1]'hidx =
       (A.delta (a, decodeBits n v) ql qr).1 := by
   intro hidx
@@ -96,11 +96,11 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((dtaBuildAndDeltaSpec ws).withCost fun ⟨σ, n, A, B⟩ _ =>
       140 * (σ * 2 ^ n * ((A.numStates * B.numStates) * (A.numStates * B.numStates))) + 60) := by
   sep_enter ⟨σ, n, A, B⟩ with hws
-  set Q := A.numStates * B.numStates
+  wr_set Q := A.numStates * B.numStates
   sep_apply (show Assn.block pDelOut (σ * 2 ^ n * (Q * Q)) =
     ⨆ out0 : List ℕ, ⌜out0.length = σ * 2 ^ n * (Q * Q)⌝ * Assn.list pDelOut out0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hQ1_pos : 0 < A.numStates := A.init.pos
   have hQ2_pos : 0 < B.numStates := B.init.pos
   have hQ_pos : 0 < Q := Nat.mul_pos hQ1_pos hQ2_pos
@@ -117,7 +117,7 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have := hwords_2 (List.ne_nil_of_length_pos (by rw [hdel2_len]; exact Nat.mul_pos hpos (Nat.mul_pos hQ2_pos hQ2_pos)))
     rw [hdel2_len] at this; exact this
   have hpO_end : 0 < σ * 2 ^ n * (Q * Q) → pDelOut + σ * 2 ^ n * (Q * Q) ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- Q := Q1 * Q2
   have hQ_eq : Q_1 = Q := hQ_1
   subst hQ_eq
@@ -142,15 +142,15 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
     change idx ≤ σ * 2 ^ n * (Q * Q) at hidx_le
     change out.length = σ * 2 ^ n * (Q * Q) at hout_len
     have hsym_pos : 0 < σ * 2 ^ n := by
-      by_contra h0; simp [show σ * 2 ^ n = 0 by omega] at hcond
-    set sym := idx / (Q * Q)
-    set rem := idx % (Q * Q)
-    set ql := rem / Q
-    set qr := rem % Q
-    set ql1 := ql / B.numStates
-    set ql2 := ql % B.numStates
-    set qr1 := qr / B.numStates
-    set qr2 := qr % B.numStates
+      by_contra h0; simp [show σ * 2 ^ n = 0 by wr_omega] at hcond
+    wr_set sym := idx / (Q * Q)
+    wr_set rem := idx % (Q * Q)
+    wr_set ql := rem / Q
+    wr_set qr := rem % Q
+    wr_set ql1 := ql / B.numStates
+    wr_set ql2 := ql % B.numStates
+    wr_set qr1 := qr / B.numStates
+    wr_set qr2 := qr % B.numStates
     have hsym_lt : sym < σ * 2 ^ n := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hcond)
     have hrem_lt : rem < Q * Q := Nat.mod_lt idx hQQ_pos
     have hql_lt : ql < Q := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hrem_lt)
@@ -161,20 +161,20 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hqr2_lt : qr2 < B.numStates := Nat.mod_lt qr hQ2_pos
     have hi1_lt : (sym * A.numStates + ql1) * A.numStates + qr1 < σ * 2 ^ n * (A.numStates * A.numStates) := by
       have ha : sym * A.numStates + ql1 + 1 ≤ σ * 2 ^ n * A.numStates := by
-        have := Nat.mul_le_mul_right A.numStates (show sym + 1 ≤ σ * 2 ^ n by omega)
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        have := Nat.mul_le_mul_right A.numStates (show sym + 1 ≤ σ * 2 ^ n by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have hb := Nat.mul_le_mul_right A.numStates ha
       rw [Nat.add_mul, Nat.one_mul] at hb
       have hc : σ * 2 ^ n * A.numStates * A.numStates = σ * 2 ^ n * (A.numStates * A.numStates) := by ring
-      omega
+      wr_omega
     have hi2_lt : (sym * B.numStates + ql2) * B.numStates + qr2 < σ * 2 ^ n * (B.numStates * B.numStates) := by
       have ha : sym * B.numStates + ql2 + 1 ≤ σ * 2 ^ n * B.numStates := by
-        have := Nat.mul_le_mul_right B.numStates (show sym + 1 ≤ σ * 2 ^ n by omega)
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        have := Nat.mul_le_mul_right B.numStates (show sym + 1 ≤ σ * 2 ^ n by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have hb := Nat.mul_le_mul_right B.numStates ha
       rw [Nat.add_mul, Nat.one_mul] at hb
       have hc : σ * 2 ^ n * B.numStates * B.numStates = σ * 2 ^ n * (B.numStates * B.numStates) := by ring
-      omega
+      wr_omega
     have hQ1_le_Q : A.numStates * A.numStates ≤ Q * Q :=
       Nat.mul_le_mul (Nat.le_mul_of_pos_right _ hQ2_pos) (Nat.le_mul_of_pos_right _ hQ2_pos)
     have hQ2_le_Q : B.numStates * B.numStates ≤ Q * Q :=
@@ -197,8 +197,8 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
       deltaTableList_lt B _ (List.getElem_mem hidx2_lt)
     have hval_lt : (deltaTableList A)[(sym * A.numStates + ql1) * A.numStates + qr1]'hidx1_lt * B.numStates +
         (deltaTableList B)[(sym * B.numStates + ql2) * B.numStates + qr2]'hidx2_lt < Q := by
-      have := Nat.mul_le_mul_right B.numStates (show (deltaTableList A)[(sym * A.numStates + ql1) * A.numStates + qr1]'hidx1_lt + 1 ≤ A.numStates by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have := Nat.mul_le_mul_right B.numStates (show (deltaTableList A)[(sym * A.numStates + ql1) * A.numStates + qr1]'hidx1_lt + 1 ≤ A.numStates by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     sep_step -- sym := idx / QQ
     sep_step -- rem := idx % QQ
     sep_step -- ql := rem / Q
@@ -222,17 +222,17 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
                       (deltaTableList B)[(sym * B.numStates + ql2) * B.numStates + qr2]'hidx2_lt)) := by
       rw [DtaAndDelInv_def]
       have hQQ_eq : Q * Q = A.numStates * B.numStates * (A.numStates * B.numStates) := rfl
-      refine ⟨by rw [← hQQ_eq]; omega, by simp [hout_len, hQQ_eq], fun i hi => ?_⟩
+      refine ⟨by rw [← hQQ_eq]; wr_omega, by simp [hout_len, hQQ_eq], fun i hi => ?_⟩
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega),
-          List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]
+      · rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega),
+          List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]
         exact hprev i hilt
-      · rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega),
+      · rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega),
           List.getElem_set_self, List.getD_eq_getElem _ _ (by
             rw [length_deltaTableList]; dsimp only [DTA.and]
             have : σ * (2 ^ n * (A.numStates * B.numStates) * (A.numStates * B.numStates)) = σ * 2 ^ n * (Q * Q) := by
               dsimp only [Q]; ring
-            omega)]
+            wr_omega)]
         have hpow_pos : 0 < 2 ^ n := Nat.two_pow_pos n
         have ha_lt : sym / 2 ^ n < σ := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hsym_lt)
         have hv_lt : sym % 2 ^ n < 2 ^ n := Nat.mod_lt sym hpow_pos
@@ -267,14 +267,14 @@ theorem dtaBuildAndDelta_meets {ws : ℕ} {prog : Program} {f : ℕ}
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
     change idx ≤ σ * 2 ^ n * (Q * Q) at hidx_le
     change out.length = σ * 2 ^ n * (Q * Q) at hout_len
-    have hidx_eq : idx = σ * 2 ^ n * (Q * Q) := by omega
+    have hidx_eq : idx = σ * 2 ^ n * (Q * Q) := by wr_omega
     subst hidx_eq
     have hout_eq : out = deltaTableList (A.and B) := by
       apply List.ext_getElem
       · rw [length_deltaTableList]; dsimp only [DTA.and]; rw [hout_len]; ring
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (deltaTableList (A.and B)) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pDelOut out = Assn.list pDelOut (deltaTableList (A.and B)) from congrArg _ hout_eq)
     sep_step -- return 0
 

@@ -91,8 +91,8 @@ lemma dedupFirstAux_length_le (acc xs : List ℕ) :
   | cons v vs ih =>
     unfold dedupFirstAux
     split_ifs
-    · have := ih acc; simp; omega
-    · have := ih (acc ++ [v]); simp at this ⊢; omega
+    · have := ih acc; simp; wr_omega
+    · have := ih (acc ++ [v]); simp at this ⊢; wr_omega
 
 lemma dedupFirst_length_le (xs : List ℕ) : (dedupFirst xs).length ≤ xs.length := by
   simpa [dedupFirst] using dedupFirstAux_length_le [] xs
@@ -144,7 +144,7 @@ lemma isVmapFor_snoc {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n origV vm
     fun x hx => by
       rcases List.mem_append.mp hx with h1 | h2
       · exact hlt x h1
-      · simp only [List.mem_singleton] at h2; omega,
+      · simp only [List.mem_singleton] at h2; wr_omega,
     fun i hi => ?_, fun u hu hunot => ?_⟩
   · simp only [List.length_append, List.length_singleton] at hi
     by_cases hilt : i < origV.length
@@ -152,9 +152,9 @@ lemma isVmapFor_snoc {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n origV vm
       have hx_lt : origV[i]'hilt < n := hlt _ (List.getElem_mem hilt)
       have hne : origV[i]'hilt ≠ v := fun heq => hv_not (heq ▸ List.getElem_mem hilt)
       rw [List.getD_eq_getElem _ _ (by simp [hlen, hx_lt]),
-        List.getElem_set_ne hne.symm, ← List.getD_eq_getElem _ _ (by omega)]
+        List.getElem_set_ne hne.symm, ← List.getD_eq_getElem _ _ (by wr_omega)]
       exact hhit i hilt
-    · have hi_eq : i = origV.length := by omega
+    · have hi_eq : i = origV.length := by wr_omega
       subst hi_eq
       rw [List.getElem_append_right le_rfl]
       simp only [Nat.sub_self, List.getElem_cons_zero]
@@ -162,7 +162,7 @@ lemma isVmapFor_snoc {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n origV vm
   · have hu_ne : u ≠ v := fun heq => hunot (by simp [heq])
     have hu_old : u ∉ origV := fun h => hunot (List.mem_append_left _ h)
     rw [List.getD_eq_getElem _ _ (by simp [hlen, hu]),
-      List.getElem_set_ne hu_ne.symm, ← List.getD_eq_getElem _ _ (by omega)]
+      List.getElem_set_ne hu_ne.symm, ← List.getD_eq_getElem _ _ (by wr_omega)]
     exact hmiss u hu hu_old
 
 lemma isVmapFor_mem_iff_ne {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n origV vm)
@@ -172,7 +172,7 @@ lemma isVmapFor_mem_iff_ne {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n or
   constructor
   · intro hmem
     rcases List.mem_iff_getElem.mp hmem with ⟨i, hi, rfl⟩
-    rw [hvm.2.2.2.1 i hi]; omega
+    rw [hvm.2.2.2.1 i hi]; wr_omega
   · intro hne
     by_contra hnot
     exact hne (hvm.2.2.2.2 u hu hnot)
@@ -197,12 +197,12 @@ lemma isVmapFor_clear_step {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n or
     · rfl
     · exact hvm.2.2.2.2 u hu h
   | succ k ih =>
-    have hlt : k < origV.length := by omega
-    obtain ⟨hlen, hget⟩ := ih (by omega)
+    have hlt : k < origV.length := by wr_omega
+    obtain ⟨hlen, hget⟩ := ih (by wr_omega)
     have htake : origV.take (k + 1) = origV.take k ++ [origV[k]'hlt] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some]
     rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    set arr := (origV.take k).foldl (fun a v => a.set v n) vm
+    wr_set arr := (origV.take k).foldl (fun a v => a.set v n) vm
     have hvk_lt : origV[k]'hlt < n := hvm.2.2.1 _ (List.getElem_mem hlt)
     refine ⟨by simp [hlen], fun u hu => ?_⟩
     by_cases huv : u = origV[k]'hlt
@@ -212,13 +212,13 @@ lemma isVmapFor_clear_step {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n or
         intro hm
         rcases List.mem_iff_getElem.mp hm with ⟨j, hj, hjeq⟩
         rw [List.getElem_drop] at hjeq
-        have hlt2 : k + 1 + j < origV.length := by simp at hj; omega
+        have hlt2 : k + 1 + j < origV.length := by simp at hj; wr_omega
         have := (List.nodup_iff_injective_getElem.mp hvm.2.1)
           (a₁ := ⟨k + 1 + j, hlt2⟩) (a₂ := ⟨k, hlt⟩) hjeq
-        have := congrArg Fin.val this; dsimp at this; omega
+        have := congrArg Fin.val this; dsimp at this; wr_omega
       simp [hnot]
     · rw [List.getD_eq_getElem _ _ (by simp [hlen, hu]),
-        List.getElem_set_ne (Ne.symm huv), ← List.getD_eq_getElem _ _ (by omega), hget u hu]
+        List.getElem_set_ne (Ne.symm huv), ← List.getD_eq_getElem _ _ (by wr_omega), hget u hu]
       have hdrop : origV.drop k = origV[k]'hlt :: origV.drop (k + 1) := List.drop_eq_getElem_cons hlt
       simp only [hdrop, List.mem_cons, huv, false_or]
 
@@ -233,23 +233,23 @@ lemma isVmapFor_clear_all {n : ℕ} {origV vm : List ℕ} (hvm : IsVmapFor n ori
     rw [List.getElem_replicate, ← List.getD_eq_getElem _ _ hi1]
     exact hvm.2.2.2.2 i (by simpa [hvm.1] using hi1) List.not_mem_nil
   | succ m =>
-    have hstep := isVmapFor_clear_step hvm (k := m) (by omega)
-    have htake : origV = origV.take m ++ [origV[m]'(by omega)] := by
+    have hstep := isVmapFor_clear_step hvm (k := m) (by wr_omega)
+    have htake : origV = origV.take m ++ [origV[m]'(by wr_omega)] := by
       conv_lhs => rw [← List.take_length (l := origV), h]
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some]
     conv_lhs => rw [htake, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    set arr := (origV.take m).foldl (fun a v => a.set v n) vm
-    have hvk_lt : origV[m]'(by omega) < n := hvm.2.2.1 _ (List.getElem_mem _)
+    wr_set arr := (origV.take m).foldl (fun a v => a.set v n) vm
+    have hvk_lt : origV[m]'(by wr_omega) < n := hvm.2.2.1 _ (List.getElem_mem _)
     apply List.ext_getElem (by simp [hstep.1])
     intro u hu1 hu2
     have hun : u < n := by simpa [hstep.1] using hu1
     rw [List.getElem_replicate]
-    by_cases huv : u = origV[m]'(by omega)
+    by_cases huv : u = origV[m]'(by wr_omega)
     · simp only [huv]
       exact List.getElem_set_self (by simpa [hstep.1] using hvk_lt)
-    · rw [List.getElem_set_ne (Ne.symm huv), ← List.getD_eq_getElem _ _ (by omega), hstep.2 u hun]
-      have hdrop : origV.drop m = [origV[m]'(by omega)] := by
-        rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_nil_of_le (by omega)]
+    · rw [List.getElem_set_ne (Ne.symm huv), ← List.getD_eq_getElem _ _ (by wr_omega), hstep.2 u hun]
+      have hdrop : origV.drop m = [origV[m]'(by wr_omega)] := by
+        rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_nil_of_le (by wr_omega)]
       simp [hdrop, huv]
 
 /-! ## 2. Compact local vortex society and depth preservation -/
@@ -324,7 +324,7 @@ theorem mkLocalVortexSociety_depth_le {J : Graph} {A : Finset ℕ} {R : SurfaceR
     {origV vm : List ℕ} (hvm : IsVmapFor J.n origV vm)
     (horig_eq : origV.toFinset = c.verts.toFinset) :
     (mkLocalVortexSociety J c origV vm).depth ≤ (c.toSociety J).depth := by
-  set Sloc := mkLocalVortexSociety J c origV vm
+  wr_set Sloc := mkLocalVortexSociety J c origV vm
   have hmem_orig : ∀ v, v ∈ origV ↔ v ∈ c.verts := fun v => by
     have := Finset.ext_iff.mp horig_eq v; simpa using this
   have horig_inj : ∀ x y, x < origV.length → y < origV.length →
@@ -372,8 +372,8 @@ theorem mkLocalVortexSociety_depth_le {J : Graph} {A : Finset ℕ} {R : SurfaceR
       obtain ⟨hjm, hc1, hc2⟩ := hR.cell_edge_ends hc hce_mem
       have hl1 := (isVmapFor_getD_lt hvm ((hmem_orig _).mpr hc1)).2
       have hl2 := (isVmapFor_getD_lt hvm ((hmem_orig _).mpr hc2)).2
-      have hi_v : i.1 < P.verts.length := by omega
-      have hi1_v : i.1 + 1 < P.verts.length := by omega
+      have hi_v : i.1 < P.verts.length := by wr_omega
+      have hi1_v : i.1 + 1 < P.verts.length := by wr_omega
       have hget_i : (liftLocalPath origV P).verts.getD i.1 0 = origV.getD (P.verts.getD i.1 0) 0 := by
         rw [List.getD_eq_getElem _ _ (by simp [liftLocalPath, hi_v]),
           List.getD_eq_getElem _ _ hi_v]; simp [liftLocalPath]
@@ -428,11 +428,11 @@ theorem mkLocalVortexSociety_depth_le {J : Graph} {A : Finset ℕ} {R : SurfaceR
     let B' : Set ℕ := {v | ∃ j < lenB, c.ports.getD ((iB + j) % c.ports.length) 0 = v}
     have hports_pos : ∀ k < lenA, (iA + k) % c.ports.length < c.ports.length := fun k _ => by
       by_cases hp0 : c.ports.length = 0
-      · rw [hslen, hp0] at hlenA; omega
+      · rw [hslen, hp0] at hlenA; wr_omega
       · exact Nat.mod_lt _ (Nat.pos_of_ne_zero hp0)
     have hports_posB : ∀ k < lenB, (iB + k) % c.ports.length < c.ports.length := fun k _ => by
       by_cases hp0 : c.ports.length = 0
-      · rw [hslen, hp0] at hlenB; omega
+      · rw [hslen, hp0] at hlenB; wr_omega
       · exact Nat.mod_lt _ (Nat.pos_of_ne_zero hp0)
     refine ⟨A', B', ⟨iA, lenA, hslen ▸ hlenA, rfl⟩, ⟨iB, lenB, hslen ▸ hlenB, rfl⟩, ?_, ?_⟩
     · rw [Set.disjoint_left]
@@ -442,10 +442,10 @@ theorem mkLocalVortexSociety_depth_le {J : Graph} {A : Finset ℕ} {R : SurfaceR
       have h1_eq := hsite_lift _ hk1
       have h2_eq := hsite_lift _ hk2
       have hlt1 : Sloc.sites.getD ((iA + j1) % c.ports.length) 0 < origV.length := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         exact (mkLocalVortexSociety_isValid hR hc hvm horig_eq).2.2 _ (List.getElem_mem _)
       have hlt2 : Sloc.sites.getD ((iB + j2) % c.ports.length) 0 < origV.length := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         exact (mkLocalVortexSociety_isValid hR hc hvm horig_eq).2.2 _ (List.getElem_mem _)
       have hloc_eq := horig_inj _ _ hlt1 hlt2 (by rw [h1_eq, h2_eq, h2])
       exact Set.disjoint_left.mp hAB_disj ⟨j1, hj1, by rw [hslen]⟩ ⟨j2, hj2, by rw [hslen, hloc_eq]⟩
@@ -486,7 +486,7 @@ lemma length_cliquePairs_le (xs : List ℕ) :
   have hle : ∀ k ∈ (List.range xs.length).map (fun a => (cliquePairsFrom xs a).length), k ≤ xs.length := by
     intro k hk
     rcases List.mem_map.mp hk with ⟨a, _, rfl⟩
-    rw [length_cliquePairsFrom]; omega
+    rw [length_cliquePairsFrom]; wr_omega
   have hsum : ∀ ls : List ℕ, (∀ k ∈ ls, k ≤ xs.length) → ls.sum ≤ ls.length * xs.length := by
     intro ls hls
     induction ls with
@@ -495,7 +495,7 @@ lemma length_cliquePairs_le (xs : List ℕ) :
       simp only [List.sum_cons, List.length_cons, Nat.succ_mul]
       have ha := hls a (List.mem_cons_self ..)
       have ht := ih fun k hk => hls k (List.mem_cons_of_mem a hk)
-      omega
+      wr_omega
   have := hsum _ hle
   simpa using this
 
@@ -504,20 +504,20 @@ lemma mem_cliquePairs_iff {xs : List ℕ} {e : ℕ × ℕ} :
   simp only [cliquePairs, cliquePairsFrom, List.mem_flatMap, List.mem_range, List.mem_map]
   constructor
   · rintro ⟨a, ha, d, hd, rfl⟩
-    exact ⟨a, a + 1 + d, by omega, by omega, rfl⟩
+    exact ⟨a, a + 1 + d, by wr_omega, by wr_omega, rfl⟩
   · rintro ⟨a, b, hab, hb, rfl⟩
-    exact ⟨a, by omega, b - (a + 1), by omega, by congr 2; omega⟩
+    exact ⟨a, by wr_omega, b - (a + 1), by wr_omega, by congr 2; wr_omega⟩
 
 lemma joins_cliquePairs_iff {xs : List ℕ} (hnd : xs.Nodup) {u v : ℕ} :
     (∃ e ∈ cliquePairs xs, Joins e u v) ↔ u ≠ v ∧ u ∈ xs ∧ v ∈ xs := by
   constructor
   · rintro ⟨e, he, hJ⟩
     rcases mem_cliquePairs_iff.mp he with ⟨a, b, hab, hb, rfl⟩
-    have ha : a < xs.length := by omega
+    have ha : a < xs.length := by wr_omega
     rw [List.getD_eq_getElem _ _ ha, List.getD_eq_getElem _ _ hb] at hJ
     have hne : xs[a]'ha ≠ xs[b]'hb := fun heq => by
       have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨a, ha⟩) (a₂ := ⟨b, hb⟩) heq
-      have := congrArg Fin.val this; dsimp at this; omega
+      have := congrArg Fin.val this; dsimp at this; wr_omega
     rcases hJ with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
     · exact ⟨hne, List.getElem_mem ha, List.getElem_mem hb⟩
     · exact ⟨hne.symm, List.getElem_mem hb, List.getElem_mem ha⟩
@@ -575,13 +575,13 @@ lemma vortex_encode_length (W : Vortex) :
   have hpairs : (W.edges.flatMap fun e => [e.1, e.2]).length = 2 * W.edges.length := by
     induction W.edges with
     | nil => simp
-    | cons e es ih => simp [ih]; omega
+    | cons e es ih => simp [ih]; wr_omega
   have hlists : (W.bags.flatMap encList).length = W.bags.length + (W.bags.map List.length).sum := by
     induction W.bags with
     | nil => simp
-    | cons b bs ih => simp [encList, ih]; omega
+    | cons b bs ih => simp [encList, ih]; wr_omega
   simp only [List.length_append, List.length_cons, List.length_nil, hpairs, hlists]
-  omega
+  wr_omega
 
 /-- Pure lifting lemma: any output `(Ds_loc, Ps_loc, retAll_loc)` satisfying `orderedBagsSpec` on
 `mkLocalVortexSociety J c origV vm` lifts via `liftedVortex` to `VortexResult J c σ W`. -/
@@ -604,9 +604,9 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
     (hret_len : retAll_loc.length ≤ origV.length)
     (hret_fin : retAll_loc.toFinset = retainedSet (mkLocalVortexSociety J c origV vm).sites (ordBagsOf Ds_loc Ps_loc)) :
     VortexResult J c σ (liftedVortex c origV retAll_loc Ds_loc) := by
-  set Sloc := mkLocalVortexSociety J c origV vm
-  set Bloc := ordBagsOf Ds_loc Ps_loc
-  set W := liftedVortex c origV retAll_loc Ds_loc
+  wr_set Sloc := mkLocalVortexSociety J c origV vm
+  wr_set Bloc := ordBagsOf Ds_loc Ps_loc
+  wr_set W := liftedVortex c origV retAll_loc Ds_loc
   have hslen : Sloc.sites.length = c.ports.length := by simp [Sloc, mkLocalVortexSociety]
   have hBloc_len : Bloc.length = c.ports.length := by
     simp [Bloc, ordBagsOf, hDs_len, hPs_len, hslen]
@@ -630,8 +630,8 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
     intro i
     by_cases hi : i < Bloc.length
     · rw [List.getD_eq_getElem _ _ (by simp [B, hi]), List.getD_eq_getElem _ _ hi]; simp [B]
-    · rw [List.getD_eq_default _ _ (by simp [B]; omega),
-        List.getD_eq_default _ _ (by omega)]; simp
+    · rw [List.getD_eq_default _ _ (by simp [B]; wr_omega),
+        List.getD_eq_default _ _ (by wr_omega)]; simp
   have hf_inter : ∀ {S₁ S₂ : Finset ℕ},
       (∀ x ∈ S₁, x < origV.length) → (∀ x ∈ S₂, x < origV.length) →
       S₁.image f ∩ S₂.image f = (S₁ ∩ S₂).image f := by
@@ -647,7 +647,7 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
     intro i x hx
     by_cases hi : i < Bloc.length
     · rw [List.getD_eq_getElem _ _ hi] at hx; exact hBloc_lt ⟨i, hi⟩ x hx
-    · rw [List.getD_eq_default _ _ (by omega)] at hx; exact absurd hx (Finset.notMem_empty x)
+    · rw [List.getD_eq_default _ _ (by wr_omega)] at hx; exact absurd hx (Finset.notMem_empty x)
   have hsite_f : ∀ i : Fin c.ports.length, f (Sloc.sites.getD i.1 0) = c.ports.getD i.1 0 := by
     intro i
     rw [List.getD_eq_getElem _ _ (by rw [hslen]; exact i.2), List.getD_eq_getElem _ _ i.2]
@@ -712,13 +712,13 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
       · left; rw [List.getD_eq_getElem _ _ (by rw [hslen]; exact i.2)]; exact List.getElem_mem _
       · split_ifs at hL with h0
         · exact absurd hL (Finset.notMem_empty y)
-        · right; refine ⟨i.1 - 1, by omega, ?_⟩; rwa [Nat.sub_add_cancel (by omega)]
+        · right; refine ⟨i.1 - 1, by wr_omega, ?_⟩; rwa [Nat.sub_add_cancel (by wr_omega)]
       · right
         have hi1 : i.1 + 1 < Bloc.length := by
           by_contra hge
           rw [List.getD_eq_default _ _ (Nat.le_of_not_lt hge)] at hR
           exact Finset.notMem_empty y (Finset.mem_inter.mp hR).2
-        exact ⟨i.1, by omega, hR⟩
+        exact ⟨i.1, by wr_omega, hR⟩
     exact hret_lt x (List.mem_toFinset.mp (hret_fin.symm ▸ hsub_ret hx'))
   have hW_verts_nd : W.verts.Nodup :=
     hret_nd.map_on fun x hx y hy heq => horig_inj x y (hret_lt x hx) (hret_lt y hy) heq
@@ -797,7 +797,7 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
     intro i hi
     have hi' : i + 1 < Bloc.length := by simpa [B] using hi
     simp only [B, List.getElem_map]
-    have hlt1 : ∀ x ∈ Bloc[i]'(by omega), x < origV.length := hBloc_lt ⟨i, by omega⟩
+    have hlt1 : ∀ x ∈ Bloc[i]'(by wr_omega), x < origV.length := hBloc_lt ⟨i, by wr_omega⟩
     have hlt2 : ∀ x ∈ Bloc[i + 1]'hi', x < origV.length := hBloc_lt ⟨i + 1, hi'⟩
     rw [hf_inter hlt1 hlt2]
     exact Finset.card_image_le.trans (hadh i hi')
@@ -864,33 +864,33 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
         Finset.mem_range] at hv
       rcases hv with hvP | ⟨i, hi, hvi⟩
       · rcases List.mem_iff_getElem.mp hvP with ⟨k, hk, rfl⟩
-        refine ⟨W.bags[k]'(by omega), List.getElem_mem _, ?_⟩
-        rw [← List.mem_toFinset, ← List.getD_eq_getElem _ _ (by omega), hW_bags_fin ⟨k, hk⟩]
+        refine ⟨W.bags[k]'(by wr_omega), List.getElem_mem _, ?_⟩
+        rw [← List.mem_toFinset, ← List.getD_eq_getElem _ _ (by wr_omega), hW_bags_fin ⟨k, hk⟩]
         simp only [retainedBag, Finset.mem_union, Finset.mem_singleton]
         exact Or.inl (Or.inl (List.getD_eq_getElem _ _ hk).symm)
-      · have hi' : i < c.ports.length := by omega
-        refine ⟨W.bags[i]'(by omega), List.getElem_mem _, ?_⟩
-        rw [← List.mem_toFinset, ← List.getD_eq_getElem _ _ (by omega), hW_bags_fin ⟨i, hi'⟩]
+      · have hi' : i < c.ports.length := by wr_omega
+        refine ⟨W.bags[i]'(by wr_omega), List.getElem_mem _, ?_⟩
+        rw [← List.mem_toFinset, ← List.getD_eq_getElem _ _ (by wr_omega), hW_bags_fin ⟨i, hi'⟩]
         exact Finset.mem_union_right _ hvi
     · intro e he
       simp only [W, liftedVortex, List.mem_flatMap] at he
       rcases he with ⟨b, hb, he_cp⟩
       rcases mem_cliquePairs_iff.mp he_cp with ⟨a, c_idx, hac, hc_lt, rfl⟩
       refine ⟨b, hb, ?_, ?_⟩
-      · rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      · rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
       · rw [List.getD_eq_getElem _ _ hc_lt]; exact List.getElem_mem _
     · intro v i j l hij hjl hi hl
       have hl_lt : l < W.bags.length := by
-        by_contra hge; rw [List.getD_eq_default _ _ (by omega)] at hl; exact List.not_mem_nil hl
+        by_contra hge; rw [List.getD_eq_default _ _ (by wr_omega)] at hl; exact List.not_mem_nil hl
       have hl_p : l < c.ports.length := hW_bags_len ▸ hl_lt
-      have hi_p : i < c.ports.length := by omega
-      have hj_p : j < c.ports.length := by omega
+      have hi_p : i < c.ports.length := by wr_omega
+      have hj_p : j < c.ports.length := by wr_omega
       rw [← List.mem_toFinset, hW_bags_fin ⟨i, hi_p⟩, hDi_eq_inter ⟨i, hi_p⟩, Finset.mem_inter] at hi
       rw [← List.mem_toFinset, hW_bags_fin ⟨l, hl_p⟩, hDi_eq_inter ⟨l, hl_p⟩, Finset.mem_inter] at hl
       rw [← List.mem_toFinset, hW_bags_fin ⟨j, hj_p⟩, hDi_eq_inter ⟨j, hj_p⟩, Finset.mem_inter]
       refine ⟨hi.1, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by omega)] at hi hl ⊢
-      exact hB_int v ⟨i, by omega⟩ ⟨j, by omega⟩ ⟨l, by omega⟩ hij hjl hi.2 hl.2
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hi hl ⊢
+      exact hB_int v ⟨i, by wr_omega⟩ ⟨j, by wr_omega⟩ ⟨l, by wr_omega⟩ hij hjl hi.2 hl.2
   -- Encoding-size bound `W.encode.length ≤ 5 + (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) * c.verts.toFinset.card`
   have hW_enc_le : W.encode.length ≤
       5 + (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) * c.verts.toFinset.card := by
@@ -901,7 +901,7 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
       exact Finset.card_le_card fun v hv =>
         List.mem_toFinset.mpr (hR.cell_ports_subset_verts hc (List.mem_toFinset.mp hv))
     have hverts_le : W.verts.length ≤ c.verts.toFinset.card := by
-      simp only [W, liftedVortex, List.length_map]; omega
+      simp only [W, liftedVortex, List.length_map]; wr_omega
     have hbags_sum : (W.bags.map List.length).sum ≤ (2 * σ + 1) * c.ports.length := by
       have hall : ∀ b ∈ W.bags, b.length ≤ 2 * σ + 1 := by
         intro b hb
@@ -919,7 +919,7 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
           simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.mul_succ]
           have h1 := hbs b (List.mem_cons_self ..)
           have h2 := ih fun x hx => hbs x (List.mem_cons_of_mem b hx)
-          omega
+          wr_omega
       simpa [hW_bags_len] using hsum W.bags hall
     have hedges_le : W.edges.length ≤ (2 * σ + 1) ^ 2 * c.ports.length := by
       have hall : ∀ b ∈ W.bags, (cliquePairs b).length ≤ (2 * σ + 1) ^ 2 := by
@@ -943,7 +943,7 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
           simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.mul_succ]
           have h1 := hbs b (List.mem_cons_self ..)
           have h2 := ih fun x hx => hbs x (List.mem_cons_of_mem b hx)
-          omega
+          wr_omega
       change (W.bags.flatMap cliquePairs).length ≤ (2 * σ + 1) ^ 2 * c.ports.length
       rw [← hW_bags_len]; exact hsum W.bags hall
     rw [vortex_encode_length W]
@@ -953,12 +953,12 @@ theorem vortexResult_of_orderedBags {J : Graph} {A : Finset ℕ} {R : SurfaceRen
         (2 * (2 * σ + 1) ^ 2 + 2 * σ + 3) * c.verts.toFinset.card :=
       Nat.mul_le_mul_left _ ht_le
     have h4 : 2 * W.edges.length ≤ 2 * (2 * σ + 1) ^ 2 * c.ports.length := by
-      have := Nat.mul_le_mul_left 2 hedges_le; linarith
+      have := Nat.mul_le_mul_left 2 hedges_le; wr_linarith
     have h5 : (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) * c.verts.toFinset.card =
         (2 * (2 * σ + 1) ^ 2 + 2 * σ + 3) * c.verts.toFinset.card + c.verts.toFinset.card := by ring
     have h6 : (2 * (2 * σ + 1) ^ 2 + 2 * σ + 3) * c.ports.length =
         2 * (2 * σ + 1) ^ 2 * c.ports.length + (2 * σ + 1) * c.ports.length + 2 * c.ports.length := by ring
-    omega
+    wr_omega
   exact ⟨rfl, rfl, hW_verts_nd, hW_verts_sub, hW_pd, hW_bags_card, hW_enc_le,
     B, hB_len, hB_sub, hB_sites, hB_vcov, hB_ecov, hB_int, hB_adh,
     hW_verts_fin, hW_bags_fin, hW_edges_joins⟩
@@ -975,7 +975,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
     (hA_card : A.card ≤ σ) (hbreadth : R.breadth ≤ σ) (hdisj : R.DisjointVortexDisks)
     {M' : BaseMap} (hM' : OrdCellsMapResult R M')
     {vortices : List Vortex} (hlen_v : vortices.length = R.vortices.length)
-    (hvort : ∀ i : Fin R.vortices.length, VortexResult J R.vortices[i] σ (vortices[i.1]'(by omega))) :
+    (hvort : ∀ i : Fin R.vortices.length, VortexResult J R.vortices[i] σ (vortices[i.1]'(by wr_omega))) :
     let K₀ : Finset ℕ := A ∪ (Finset.range J.n).filter (fun v => R.map.IsNode v) ∪
       (vortices.flatMap Vortex.verts).toFinset
     let E₀ : AlmostEmbedding := ⟨[], M', vortices⟩
@@ -1001,7 +1001,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
   -- Extract the `B` path decomposition witness for each vortex `i : Fin R.vortices.length`.
   have hB_ex : ∀ i : Fin R.vortices.length, ∃ B : List (Finset ℕ),
       let c := R.vortices[i]
-      let W := vortices[i.1]'(by omega)
+      let W := vortices[i.1]'(by wr_omega)
       B.length = c.ports.length ∧
       (∀ k : Fin B.length, B[k] ⊆ c.verts.toFinset) ∧
       (∀ k : Fin c.ports.length, c.ports[k] ∈ B.getD k.1 ∅) ∧
@@ -1035,7 +1035,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
       have hi : idx < R.vortices.length := hlen_v ▸ hidx
       exact ⟨⟨idx, hi⟩, hW_D ⟨idx, hi⟩ ▸ List.mem_toFinset.mpr hvW⟩
     · rintro ⟨i, hv⟩
-      exact ⟨vortices[i.1]'(by omega), List.getElem_mem _,
+      exact ⟨vortices[i.1]'(by wr_omega), List.getElem_mem _,
         List.mem_toFinset.mp ((hW_D i).symm ▸ hv)⟩
   have hD_sub_verts : ∀ i : Fin R.vortices.length,
       retainedSet R.vortices[i].ports (B i) ⊆ R.vortices[i].verts.toFinset :=
@@ -1098,16 +1098,16 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
     rw [Finset.mem_union]
     rcases lt_or_gt_of_ne hne with hlt | hgt
     · left; unfold leftAdhesion
-      have hk1 : k₁.1 ≠ 0 := by omega
+      have hk1 : k₁.1 ≠ 0 := by wr_omega
       simp only [hk1, ↓reduceIte]
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ k₁.2, Finset.mem_inter]
-      exact ⟨hB_int i v k₂ ⟨k₁.1 - 1, by omega⟩ k₁ (by change k₂.1 ≤ k₁.1 - 1; omega)
-        (by change k₁.1 - 1 ≤ k₁.1; omega) h2 h1, h1⟩
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ k₁.2, Finset.mem_inter]
+      exact ⟨hB_int i v k₂ ⟨k₁.1 - 1, by wr_omega⟩ k₁ (by change k₂.1 ≤ k₁.1 - 1; wr_omega)
+        (by change k₁.1 - 1 ≤ k₁.1; wr_omega) h2 h1, h1⟩
     · right; unfold rightAdhesion
-      have hk1 : k₁.1 + 1 < (B i).length := by omega
+      have hk1 : k₁.1 + 1 < (B i).length := by wr_omega
       rw [List.getD_eq_getElem _ _ k₁.2, List.getD_eq_getElem _ _ hk1, Finset.mem_inter]
-      exact ⟨h1, hB_int i v k₁ ⟨k₁.1 + 1, hk1⟩ k₂ (by change k₁.1 ≤ k₁.1 + 1; omega)
-        (by change k₁.1 + 1 ≤ k₂.1; omega) h1 h2⟩
+      exact ⟨h1, hB_int i v k₁ ⟨k₁.1 + 1, hk1⟩ k₂ (by change k₁.1 ≤ k₁.1 + 1; wr_omega)
+        (by change k₁.1 + 1 ≤ k₂.1; wr_omega) h1 h2⟩
   have hDi_inter : ∀ (i : Fin R.vortices.length) (k : Fin R.vortices[i].ports.length),
       retainedBag R.vortices[i].ports (B i) k.1 =
         retainedSet R.vortices[i].ports (B i) ∩ (B i).getD k.1 ∅ := by
@@ -1124,13 +1124,13 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
         by_cases hk0 : k.1 = 0
         · simp [hk0] at hvL
         · simp only [hk0, ↓reduceIte, Finset.mem_inter] at hvL
-          exact ⟨Or.inr ⟨k.1 - 1, by omega, by rwa [Nat.sub_add_cancel (by omega)]⟩, hvL.2⟩
+          exact ⟨Or.inr ⟨k.1 - 1, by wr_omega, by rwa [Nat.sub_add_cancel (by wr_omega)]⟩, hvL.2⟩
       · unfold rightAdhesion at hvR
         rw [Finset.mem_inter] at hvR
         have hk1 : k.1 + 1 < (B i).length := by
           by_contra hge; rw [List.getD_eq_default _ _ (Nat.le_of_not_lt hge)] at hvR
           exact Finset.notMem_empty v hvR.2
-        exact ⟨Or.inr ⟨k.1, by omega, hvR⟩, hvR.1⟩
+        exact ⟨Or.inr ⟨k.1, by wr_omega, hvR⟩, hvR.1⟩
     · rintro ⟨hvD, hvBk⟩
       by_cases hvy : v = R.vortices[i].ports.getD k.1 0
       · exact Or.inl (Or.inl hvy)
@@ -1144,10 +1144,10 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
             have hjB : j < (B i).length := (hB_len i).symm ▸ hj
             rw [List.getD_eq_getElem _ _ hjB] at hvBj
             exact ⟨⟨j, hjB⟩, hvBj, hne⟩
-          · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hvm
+          · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hvm
             by_cases hmk : m = k.1
-            · exact ⟨⟨m + 1, by omega⟩, hvm.2, by dsimp; omega⟩
-            · exact ⟨⟨m, by omega⟩, hvm.1, hmk⟩
+            · exact ⟨⟨m + 1, by wr_omega⟩, hvm.2, by dsimp; wr_omega⟩
+            · exact ⟨⟨m, by wr_omega⟩, hvm.1, hmk⟩
         rcases hother with ⟨j, hvBj, hne⟩
         rcases Finset.mem_union.mp (hmem_adj_of_other i hvBk' hvBj hne) with hL | hR
         · exact Or.inl (Or.inr hL)
@@ -1233,7 +1233,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
       · have h1 := Finset.card_le_card hnbr_sub
         have h2 := Finset.card_union_le A c.ports.toFinset
         have h3 := List.toFinset_card_le c.ports
-        unfold Cell.IsOrdinary at hcord; omega
+        unfold Cell.IsOrdinary at hcord; wr_omega
       · intro a ha b hb hne haA hbA
         have haP : a ∈ c.ports := List.mem_toFinset.mp ((Finset.mem_union.mp (hnbr_sub ha)).resolve_left haA)
         have hbP : b ∈ c.ports := List.mem_toFinset.mp ((Finset.mem_union.mp (hnbr_sub hb)).resolve_left hbA)
@@ -1321,11 +1321,11 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
       · have h1 := Finset.card_le_card hnbr_sub
         have h2 := Finset.card_union_le A (retainedBag R.vortices[vi].ports (B vi) k.1)
         have h3 := retainedBag_card_le (Ω := R.vortices[vi].ports) (hB_adh vi) k.1
-        omega
+        wr_omega
       · intro a ha b hb hne haA hbA
         have haD := (Finset.mem_union.mp (hnbr_sub ha)).resolve_left haA
         have hbD := (Finset.mem_union.mp (hnbr_sub hb)).resolve_left hbA
-        exact ⟨hne, Or.inr ⟨vortices[vi.1]'(by omega), List.getElem_mem _,
+        exact ⟨hne, Or.inr ⟨vortices[vi.1]'(by wr_omega), List.getElem_mem _,
           (hW_edges vi a b).mpr ⟨hne, k, haD, hbD⟩⟩⟩
   -- `deleteSet (J.torso K₀) A ≤ L`
   have htorso_le : deleteSet (J.torso K₀) A ≤ L := by
@@ -1361,7 +1361,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
         have hbD : b ∈ retainedBag R.vortices[vi].ports (B vi) k.1 := by
           rw [hDi_inter vi ⟨k.1, hk_p⟩, Finset.mem_inter, List.getD_eq_getElem _ _ k.2]
           exact ⟨hvort_inter_K₀ vi b hab_c.2 (Finset.mem_sdiff.mpr ⟨hbK, hbA⟩), hab_bag.2⟩
-        exact ⟨hne, Or.inr ⟨vortices[vi.1]'(by omega), List.getElem_mem _,
+        exact ⟨hne, Or.inr ⟨vortices[vi.1]'(by wr_omega), List.getElem_mem _,
           (hW_edges vi a b).mpr ⟨hne, ⟨k.1, hk_p⟩, haD, hbD⟩⟩⟩
     · exact (hcomp_bound_and_clique w hw).2 a haN b hbN hne haA hbA
   -- Untouched vortex faces
@@ -1396,7 +1396,7 @@ theorem lemma61Algo_correct {J : Graph} (hJ : J.IsValid) {A : Finset ℕ} (hA : 
     · intro v hv _
       rcases (hK₀_sdiff_A v).mp hv with hvn | ⟨i, hvD⟩
       · exact Or.inl ((hM'_node v).mpr hvn)
-      · exact Or.inr ⟨vortices[i.1]'(by omega), List.getElem_mem _,
+      · exact Or.inr ⟨vortices[i.1]'(by wr_omega), List.getElem_mem _,
           List.mem_toFinset.mp ((hW_D i).symm ▸ hvD)⟩
     · intro u v huv _ _; exact huv.2
     · intro i j hij v hvi hvj
@@ -1496,14 +1496,14 @@ theorem sum_vortex_card_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition}
       apply List.ext_getElem (by simp)
       intro i hi1 hi2; simp
     rw [h1, List.sum_ofFn]
-  omega
+  wr_omega
 
 /-- Sum of `c.encode.length` over all cells of `R` is bounded by `R.encode.length`. -/
 lemma sum_cells_encode_le (R : SurfaceRendition) :
     (R.cells.flatMap Cell.encode).length ≤ R.encode.length := by
   unfold SurfaceRendition.encode
   simp only [List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 /-- Upper bound on the total encoded length of `E₀.encode` produced by Lemma 6.1. -/
 def lemma61E0Cap (σ n F0 cCnt : ℕ) : ℕ :=
@@ -1535,9 +1535,9 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
         86 * c.verts.toFinset.card + 10 := by
     intro c hc
     have hc_mem := (SurfaceRendition.mem_vortices_iff.mp hc).1
-    set nLoc := c.verts.toFinset.card
-    set mLoc := c.edges.length
-    set t := c.ports.length
+    wr_set nLoc := c.verts.toFinset.card
+    wr_set mLoc := c.edges.length
+    wr_set t := c.ports.length
     have ht_le : t ≤ nLoc := by
       dsimp only [t, nLoc]
       rw [← List.toFinset_card_of_nodup (hR.cell_ports_nodup hc_mem)]
@@ -1550,9 +1550,9 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
     have hcl_le : Nat.clog 2 t + 1 ≤ Nat.clog 2 J.n + 1 :=
       Nat.add_le_add_right (Nat.clog_mono_right 2 (ht_le.trans hn_le)) 1
     have hw_le : nLoc + mLoc + (σ + 1) * (t - 1) ≤ (σ + 2) * nLoc + mLoc := by
-      have h1 : (σ + 1) * (t - 1) ≤ (σ + 1) * nLoc := Nat.mul_le_mul_left _ (by omega)
+      have h1 : (σ + 1) * (t - 1) ≤ (σ + 1) * nLoc := Nat.mul_le_mul_left _ (by wr_omega)
       have h2 : (σ + 2) * nLoc = (σ + 1) * nLoc + nLoc := by ring
-      omega
+      wr_omega
     have hmul : (nLoc + mLoc + (σ + 1) * (t - 1)) * (Nat.clog 2 t + 1) ≤
         ((σ + 2) * nLoc + mLoc) * (Nat.clog 2 J.n + 1) :=
       Nat.mul_le_mul hw_le hcl_le
@@ -1561,7 +1561,7 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
         40 * (((σ + 2) * nLoc + mLoc) * (Nat.clog 2 J.n + 1)) := Nat.mul_le_mul_left 40 hmul
     have hring : 40 * (((σ + 2) * nLoc + mLoc) * (Nat.clog 2 J.n + 1)) =
         40 * ((σ + 2) * nLoc + mLoc) * (Nat.clog 2 J.n + 1) := by ring
-    omega
+    wr_omega
   -- Sum over `R.vortices`:
   have hsum_step : ∀ (cs : List Cell),
       (∀ c ∈ cs, orderedBagsSpace σ c.verts.toFinset.card c.edges.length c.ports.length ≤
@@ -1585,7 +1585,7 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
           40 * ((σ + 2) * c.verts.toFinset.card + c.edges.length) * (Nat.clog 2 J.n + 1) +
           40 * ((σ + 2) * (ts.map fun x => x.verts.toFinset.card).sum +
             (ts.map fun x => x.edges.length).sum) * (Nat.clog 2 J.n + 1) := by ring
-      omega
+      wr_omega
   have htot := hsum_step R.vortices hcell
   have hcard_le := sum_vortex_card_le hR hdisj
   have hlen_le : R.vortices.length ≤ R.cells.length := List.length_filter_le _ _
@@ -1598,7 +1598,7 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
         | nil => simp
         | cons a t ih =>
           simp only [List.filter_cons, List.map_cons, List.sum_cons]
-          cases p a <;> simp [List.map_cons, List.sum_cons] <;> omega
+          cases p a <;> simp [List.map_cons, List.sum_cons] <;> wr_omega
       exact haux R.cells _
     have hflat : (R.cells.map fun c => c.encode.length).sum = (R.cells.flatMap Cell.encode).length := by
       rw [List.length_flatMap]
@@ -1611,8 +1611,8 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
       | cons c ts ih =>
         simp only [List.map_cons, List.sum_cons]
         have hc_e : c.edges.length ≤ c.encode.length := by
-          unfold Cell.encode encList; simp; omega
-        omega
+          unfold Cell.encode encList; simp; wr_omega
+        wr_omega
     exact (h1 R.vortices).trans henc_le
   have hmul_le : 40 * ((σ + 2) * (R.vortices.map fun c => c.verts.toFinset.card).sum +
         (R.vortices.map fun c => c.edges.length).sum) * (Nat.clog 2 J.n + 1) ≤
@@ -1620,7 +1620,7 @@ theorem sum_vortex_workSpace_le {J : Graph} {A : Finset ℕ} {R : SurfaceRenditi
     refine Nat.mul_le_mul_right _ (Nat.mul_le_mul_left 40 ?_)
     exact Nat.add_le_add (Nat.mul_le_mul_left _ hcard_le) hedges_le
   unfold lemma61VortWorkSpace
-  omega
+  wr_omega
 
 /-- Sum of `orderedBagsCostShape` across all vortex cells is
 `O((σ + 1)^2 * (J.n + R.encode.length + 1) * (Nat.log 2 (J.n + 1) + 1))`. -/
@@ -1634,9 +1634,9 @@ theorem sum_vortex_ordCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition
         (σ + 1) * ((σ + 2) * c.verts.toFinset.card + c.edges.length) * Nat.log 2 (J.n + 1) := by
     intro c hc
     have hc_mem := (SurfaceRendition.mem_vortices_iff.mp hc).1
-    set nLoc := c.verts.toFinset.card
-    set mLoc := c.edges.length
-    set t := c.ports.length
+    wr_set nLoc := c.verts.toFinset.card
+    wr_set mLoc := c.edges.length
+    wr_set t := c.ports.length
     have ht_le : t ≤ nLoc := by
       dsimp only [t, nLoc]
       rw [← List.toFinset_card_of_nodup (hR.cell_ports_nodup hc_mem)]
@@ -1646,11 +1646,11 @@ theorem sum_vortex_ordCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition
       have hsub : c.verts.toFinset ⊆ Finset.range J.n := fun v hv =>
         Finset.sdiff_subset (hR.cell_verts_subset hc_mem (List.mem_toFinset.mp hv))
       exact (Finset.card_le_card hsub).trans (by simp)
-    have hlog_le : Nat.log 2 (t + 1) ≤ Nat.log 2 (J.n + 1) := Nat.log_mono_right (by omega)
+    have hlog_le : Nat.log 2 (t + 1) ≤ Nat.log 2 (J.n + 1) := Nat.log_mono_right (by wr_omega)
     have hw_le : nLoc + mLoc + (σ + 1) * t ≤ (σ + 2) * nLoc + mLoc := by
       have h1 : (σ + 1) * t ≤ (σ + 1) * nLoc := Nat.mul_le_mul_left _ ht_le
       have h2 : (σ + 2) * nLoc = (σ + 1) * nLoc + nLoc := by ring
-      omega
+      wr_omega
     unfold orderedBagsCostShape
     exact Nat.mul_le_mul (Nat.mul_le_mul_left _ hw_le) hlog_le
   have hsum_step : ∀ cs : List Cell,
@@ -1671,7 +1671,7 @@ theorem sum_vortex_ordCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition
           (σ + 1) * ((σ + 2) * c.verts.toFinset.card + c.edges.length) * Nat.log 2 (J.n + 1) +
           (σ + 1) * ((σ + 2) * (ts.map fun x => x.verts.toFinset.card).sum +
             (ts.map fun x => x.edges.length).sum) * Nat.log 2 (J.n + 1) := by ring
-      omega
+      wr_omega
   have htot := hsum_step R.vortices hcell
   have hcard_le := sum_vortex_card_le hR hdisj
   have hedges_le : (R.vortices.map fun c => c.edges.length).sum ≤ R.encode.length := by
@@ -1681,8 +1681,8 @@ theorem sum_vortex_ordCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition
       | nil => simp
       | cons c ts ih =>
         simp only [List.map_cons, List.sum_cons]
-        have hc_e : c.edges.length ≤ c.encode.length := by unfold Cell.encode encList; simp; omega
-        omega
+        have hc_e : c.edges.length ≤ c.encode.length := by unfold Cell.encode encList; simp; wr_omega
+        wr_omega
     have h2 : (R.vortices.map fun c => c.encode.length).sum ≤ (R.cells.map fun c => c.encode.length).sum := by
       have haux : ∀ (l : List Cell) (p : Cell → Bool),
           ((l.filter p).map fun c => c.encode.length).sum ≤ (l.map fun c => c.encode.length).sum := by
@@ -1691,7 +1691,7 @@ theorem sum_vortex_ordCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition
         | nil => simp
         | cons a t ih =>
           simp only [List.filter_cons, List.map_cons, List.sum_cons]
-          cases p a <;> simp [List.map_cons, List.sum_cons] <;> omega
+          cases p a <;> simp [List.map_cons, List.sum_cons] <;> wr_omega
       exact haux R.cells _
     exact ((h1 R.vortices).trans h2).trans (by rw [← List.length_flatMap]; exact sum_cells_encode_le R)
   exact htot.trans (Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _

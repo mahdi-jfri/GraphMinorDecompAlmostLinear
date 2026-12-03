@@ -56,7 +56,7 @@ theorem open_rows (h : Lemma131Out p hσ W Z R_sph Γ f_e f_ext S_w R_w hR_w hCy
   have : R_sph.cells[k].ports.length ≤ 3 := hcord
   obtain rfl : (⟨k, hk⟩ : Fin R_sph.cells.length) = i₀ := Fin.ext hki
   have h4'' : 4 ≤ R_sph.cells[k].ports.length := h4'
-  omega
+  wr_omega
 
 end Lemma131Out
 
@@ -225,7 +225,7 @@ private theorem free_cut (h n r h' : ℕ) (e : h + n = h') :
 
 private theorem free_rem (a R r : ℕ) (h : r ≤ R) :
     Assn.free a R = Assn.free a r * Assn.free (a + r) (R - r) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 private theorem free_one (a : ℕ) : Assn.free a 1 = (a ↦ 0) := by
   rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
@@ -242,40 +242,40 @@ theorem openWrite_meets {w : ℕ} {prog : Program} {f sliceP copyP : ℕ}
   sep_enter ⟨ls, rw, i, rem⟩ with h6 hw ho hvr hi hhp hy
   -- the starts of the parts
   have hPL : partStart ls ls.length = (encParts ls).length := partStart_length ls
-  have h01 : partStart ls 0 ≤ partStart ls 1 := partStart_mono ls (by omega)
-  have h12 : partStart ls 1 ≤ partStart ls 2 := partStart_mono ls (by omega)
-  have h23 : partStart ls 2 ≤ partStart ls 3 := partStart_mono ls (by omega)
-  have h34 : partStart ls 3 ≤ partStart ls 4 := partStart_mono ls (by omega)
-  have h45 : partStart ls 4 ≤ partStart ls 5 := partStart_mono ls (by omega)
-  have h56 : partStart ls 5 ≤ partStart ls 6 := partStart_mono ls (by omega)
+  have h01 : partStart ls 0 ≤ partStart ls 1 := partStart_mono ls (by wr_omega)
+  have h12 : partStart ls 1 ≤ partStart ls 2 := partStart_mono ls (by wr_omega)
+  have h23 : partStart ls 2 ≤ partStart ls 3 := partStart_mono ls (by wr_omega)
+  have h34 : partStart ls 3 ≤ partStart ls 4 := partStart_mono ls (by wr_omega)
+  have h45 : partStart ls 4 ≤ partStart ls 5 := partStart_mono ls (by wr_omega)
+  have h56 : partStart ls 5 ≤ partStart ls 6 := partStart_mono ls (by wr_omega)
   have h6L : partStart ls 6 ≤ partStart ls ls.length := partStart_mono ls h6
   have hA0 : (ls.getD 0 []).length = partStart ls 1 - partStart ls 0 := by
     have : partStart ls 1 = partStart ls 0 + (ls.getD 0 []).length :=
-      partStart_succ ls (by omega)
-    omega
+      partStart_succ ls (by wr_omega)
+    wr_omega
   have hA2 : (ls.getD 2 []).length = partStart ls 3 - partStart ls 2 := by
     have : partStart ls 3 = partStart ls 2 + (ls.getD 2 []).length :=
-      partStart_succ ls (by omega)
-    omega
+      partStart_succ ls (by wr_omega)
+    wr_omega
   have hA3 : (ls.getD 3 []).length = partStart ls 4 - partStart ls 3 := by
     have : partStart ls 4 = partStart ls 3 + (ls.getD 3 []).length :=
-      partStart_succ ls (by omega)
-    omega
+      partStart_succ ls (by wr_omega)
+    wr_omega
   have hA5 : (ls.getD 5 []).length = partStart ls 6 - partStart ls 5 := by
     have : partStart ls 6 = partStart ls 5 + (ls.getD 5 []).length :=
-      partStart_succ ls (by omega)
-    omega
+      partStart_succ ls (by wr_omega)
+    wr_omega
   have hA6 : ((ls.drop 6).take (ls.length - 6)).flatten.length =
       partStart ls ls.length - partStart ls 6 := by
     have h := congrArg List.length (encParts_slice ls h6)
     rw [List.length_take, List.length_drop, ← hPL, Nat.min_def] at h
-    split at h <;> omega
+    split at h <;> wr_omega
   have hOW : (openWords ls rw).length = (partStart ls 1 - partStart ls 0) +
       ((partStart ls 6 - partStart ls 5) + 1 + (partStart ls ls.length - partStart ls 6)) +
       (partStart ls 3 - partStart ls 2) + (partStart ls 4 - partStart ls 3) + rw.length := by
     simp only [openWords, stageWords, List.length_append, List.length_cons, hA0, hA2, hA3, hA5,
       hA6]
-    omega
+    wr_omega
   -- the free memory
   have hfree : Assn.free y ((openWords ls rw).length + rem) =
       Assn.list y (List.replicate (partStart ls 1 - partStart ls 0) 0) *
@@ -302,7 +302,7 @@ theorem openWrite_meets {w : ℕ} {prog : Program} {f sliceP copyP : ℕ}
         (partStart ls 3 - partStart ls 2) + (partStart ls 4 - partStart ls 3) + rw.length + rem =
         (partStart ls 1 - partStart ls 0) + ((partStart ls 6 - partStart ls 5) + (1 +
         ((partStart ls ls.length - partStart ls 6) + ((partStart ls 3 - partStart ls 2) +
-        ((partStart ls 4 - partStart ls 3) + (rw.length + rem)))))) by omega]
+        ((partStart ls 4 - partStart ls 3) + (rw.length + rem)))))) by wr_omega]
     rw [free_cut _ (partStart ls 1 - partStart ls 0) _ _ rfl, free_cut _ (partStart ls 6 -
       partStart ls 5) _ _ rfl, free_cut _ 1 _ _ rfl, free_cut _ (partStart ls ls.length -
       partStart ls 6) _ _ rfl, free_cut _ (partStart ls 3 - partStart ls 2) _ _ rfl,
@@ -324,20 +324,20 @@ theorem openWrite_meets {w : ℕ} {prog : Program} {f sliceP copyP : ℕ}
   -- the parts
   sep_step from ((encParts ls), List.replicate (partStart ls 1 - partStart ls 0) 0,
     partStart ls 0, 0, partStart ls 1 - partStart ls 0)
-  rw [slice_fresh, encParts_part' ls (i := 0) (j := 1) (by omega) rfl]
+  rw [slice_fresh, encParts_part' ls (i := 0) (j := 1) (by wr_omega) rfl]
   sep_step from ((encParts ls), List.replicate (partStart ls 6 - partStart ls 5) 0,
     partStart ls 5, 0, partStart ls 6 - partStart ls 5)
-  rw [slice_fresh, encParts_part' ls (i := 5) (j := 6) (by omega) rfl]
+  rw [slice_fresh, encParts_part' ls (i := 5) (j := 6) (by wr_omega) rfl]
   sep_step
   sep_step from ((encParts ls), List.replicate (partStart ls ls.length - partStart ls 6) 0,
     partStart ls 6, 0, partStart ls ls.length - partStart ls 6)
   rw [slice_fresh, encParts_slice ls h6]
   sep_step from ((encParts ls), List.replicate (partStart ls 3 - partStart ls 2) 0,
     partStart ls 2, 0, partStart ls 3 - partStart ls 2)
-  rw [slice_fresh, encParts_part' ls (i := 2) (j := 3) (by omega) rfl]
+  rw [slice_fresh, encParts_part' ls (i := 2) (j := 3) (by wr_omega) rfl]
   sep_step from ((encParts ls), List.replicate (partStart ls 4 - partStart ls 3) 0,
     partStart ls 3, 0, partStart ls 4 - partStart ls 3)
-  rw [slice_fresh, encParts_part' ls (i := 3) (j := 4) (by omega) rfl]
+  rw [slice_fresh, encParts_part' ls (i := 3) (j := 4) (by wr_omega) rfl]
   sep_step from (rw, List.replicate rw.length 0)
   -- the header
   sep_step
@@ -366,7 +366,7 @@ theorem openWrite_meets {w : ℕ} {prog : Program} {f sliceP copyP : ℕ}
       List.length_cons, hA0, hA2, hA3, hA5, hA6, Nat.add_assoc, Nat.add_comm, Nat.add_left_comm,
       mul_assoc])
   sep_step
-  all_goals first | omega | (simp only [openWriteCost]; omega)
+  all_goals first | wr_omega | (simp only [openWriteCost]; wr_omega)
 
 set_option maxHeartbeats 2000000 in
 /-- **Opening the wall disk** (Lemma 10.1, step 1): `surfOpen` meets `openSpec`. -/
@@ -399,34 +399,34 @@ theorem surfOpen_meets {w : ℕ} {prog : Program} {f sliceP restrP writeP : ℕ}
     rw [List.take_of_length_le (by simp), ← hls]
     rfl
   -- the starts of the parts
-  have hEl : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; omega
+  have hEl : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; wr_omega
   have hPL : partStart ls ls.length = (encParts ls).length := partStart_length ls
   have hOB : openBud (encParts ls).length = 400 * (encParts ls).length + 1000 := rfl
   have hP1 : partStart ls 1 = partStart ls 0 + Zl.length := by
-    have := partStart_succ ls (i := 0) (by omega); rwa [hl0] at this
+    have := partStart_succ ls (i := 0) (by wr_omega); rwa [hl0] at this
   have hP2 : partStart ls 2 = partStart ls 1 + 1 := by
-    have := partStart_succ ls (i := 1) (by omega); rwa [hl1] at this
+    have := partStart_succ ls (i := 1) (by wr_omega); rwa [hl1] at this
   have hP3 : partStart ls 3 = partStart ls 2 + vs.length := by
-    have := partStart_succ ls (i := 2) (by omega); rwa [hl2] at this
+    have := partStart_succ ls (i := 2) (by wr_omega); rwa [hl2] at this
   have hP4 : partStart ls 4 = partStart ls 3 + es.length := by
-    have := partStart_succ ls (i := 3) (by omega); rwa [hl3, List.length_map] at this
+    have := partStart_succ ls (i := 3) (by wr_omega); rwa [hl3, List.length_map] at this
   obtain ⟨cd, hcd⟩ : ∃ cd : CylData,
       cd = ⟨S_w, R_w, T_w, hR_w, fun _ => false, σ, C_w, hN_w, σ, P_w⟩ := ⟨_, rfl⟩
   have hcde : cd.enc = encodeCylinder T_w hR_w (fun _ => false) hN_w P_w := by rw [hcd]; rfl
   have hP5 : partStart ls 5 = partStart ls 4 + cd.enc.length := by
-    have := partStart_succ ls (i := 4) (by omega); rwa [hl4, ← hcde] at this
+    have := partStart_succ ls (i := 4) (by wr_omega); rwa [hl4, ← hcde] at this
   have hP6 : partStart ls 6 = partStart ls 5 + R_sph.map.encode.length := by
-    have := partStart_succ ls (i := 5) (by omega); rwa [hl5] at this
+    have := partStart_succ ls (i := 5) (by wr_omega); rwa [hl5] at this
   have hP7 : partStart ls ls.length - partStart ls 6 =
       (R_sph.cells.flatMap Cell.encode).length := by
-    have h7 := congrArg List.length (encParts_slice ls (show 6 ≤ ls.length by omega))
+    have h7 := congrArg List.length (encParts_slice ls (show 6 ≤ ls.length by wr_omega))
     rw [List.length_take, List.length_drop, hl6, hPL, Nat.min_def] at h7
-    split at h7 <;> omega
+    split at h7 <;> wr_omega
   have hP0 : ls.length + 2 = partStart ls 0 := by simp [partStart]
   have hP16 : partStart ls 6 ≤ partStart ls ls.length :=
-    partStart_mono ls (show 6 ≤ ls.length by omega)
+    partStart_mono ls (show 6 ≤ ls.length by wr_omega)
   -- the stage
-  have h4 : 4 ≤ σ := by omega
+  have h4 : 4 ≤ σ := by wr_omega
   obtain ⟨St, hSt⟩ : ∃ St, St = h.stage M h4 hs₀ hs₀pos := ⟨_, rfl⟩
   have hLst : St.IsListed := by rw [hSt]; exact h.stage_isListed M h4 hs₀ hs₀pos
   have hRw : St.R.words = R_sph.words := by rw [hSt]; rfl
@@ -440,71 +440,71 @@ theorem surfOpen_meets {w : ℕ} {prog : Program} {f sliceP restrP writeP : ℕ}
   -- the memory
   obtain ⟨R1, hR1⟩ : ∃ R1, R1 = openBud (encParts ls).length + rem - (7 + 3 * cd.enc.length) :=
     ⟨_, rfl⟩
-  have hcdL : cd.enc.length ≤ (encParts ls).length := by omega
+  have hcdL : cd.enc.length ≤ (encParts ls).length := by wr_omega
   have hfree : Assn.free hp (openBud (encParts ls).length + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) *
       ((hp + 2 ↦ 0) * ((hp + 3 ↦ 0) * ((hp + 4 ↦ 0) * ((hp + 5 ↦ 0) * ((hp + 6 ↦ 0) *
       (Assn.list (hp + 7) (List.replicate (partStart ls 5 - partStart ls 4) 0) *
       Assn.free (hp + 7 + (partStart ls 5 - partStart ls 4)) (2 * cd.enc.length + R1)))))))) := by
     conv_lhs => rw [show openBud (encParts ls).length + rem = 1 + (1 + (1 + (1 + (1 + (1 + (1 +
       ((partStart ls 5 - partStart ls 4) + (2 * cd.enc.length + R1)))))))) by
-        omega]
-    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega),
-      free_cut (hp + 2) 1 _ (hp + 3) (by omega), free_cut (hp + 3) 1 _ (hp + 4) (by omega),
-      free_cut (hp + 4) 1 _ (hp + 5) (by omega), free_cut (hp + 5) 1 _ (hp + 6) (by omega),
-      free_cut (hp + 6) 1 _ (hp + 7) (by omega),
+        wr_omega]
+    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega),
+      free_cut (hp + 2) 1 _ (hp + 3) (by wr_omega), free_cut (hp + 3) 1 _ (hp + 4) (by wr_omega),
+      free_cut (hp + 4) 1 _ (hp + 5) (by wr_omega), free_cut (hp + 5) 1 _ (hp + 6) (by wr_omega),
+      free_cut (hp + 6) 1 _ (hp + 7) (by wr_omega),
       free_cut (hp + 7) (partStart ls 5 - partStart ls 4) _ _ rfl,
       free_one, free_one, free_one, free_one, free_one, free_one, free_one]
     rfl
   sep_apply hfree
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- the starts of the parts
   sep_step
-  have e := hnp.trans (getElem_of_getD (encParts_getD_zero ls) (by omega)); subst e
+  have e := hnp.trans (getElem_of_getD (encParts_getD_zero ls) (by wr_omega)); subst e
   sep_step
   have e := hs0.trans (getElem_of_getD' (show 1 = 0 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs1.trans (getElem_of_getD' (show 2 = 1 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs2.trans (getElem_of_getD' (show 3 = 2 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs3.trans (getElem_of_getD' (show 4 = 3 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs4.trans (getElem_of_getD' (show 5 = 4 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs5.trans (getElem_of_getD' (show 6 = 5 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hs6.trans (getElem_of_getD' (show 7 = 6 + 1 from rfl)
-    (encParts_getD_start ls (by omega)) (by omega)); subst e
+    (encParts_getD_start ls (by wr_omega)) (by wr_omega)); subst e
   sep_step
   have e := hen.trans (getElem_of_getD' (show ls.length + 1 = ls.length + 1 from rfl)
-    (encParts_getD_start ls le_rfl) (by omega)); subst e
+    (encParts_getD_start ls le_rfl) (by wr_omega)); subst e
   sep_step
   have hi0v : (encParts ls).getD (partStart ls 1 + 0) 0 = i₀.1 := by
-    rw [encParts_getD_part ls (by omega) (by rw [hl1]; simp), hl1]; rfl
+    rw [encParts_getD_part ls (by wr_omega) (by rw [hl1]; simp), hl1]; rfl
   have e := hi0.trans (getElem_of_getD' (show partStart ls 1 = partStart ls 1 + 0 from rfl)
-    hi0v (by omega)); subst e
+    hi0v (by wr_omega)); subst e
   -- the working cylinder, cut to `s₀` cycles and radial paths
   sep_step
-  have hm4 : partStart ls 5 - partStart ls 4 = cd.enc.length := by omega
+  have hm4 : partStart ls 5 - partStart ls 4 = cd.enc.length := by wr_omega
   have hr4 : (List.replicate (partStart ls 5 - partStart ls 4) 0).length =
       partStart ls 5 - partStart ls 4 := List.length_replicate
   sep_step from ((encParts ls), List.replicate (partStart ls 5 - partStart ls 4) 0,
     partStart ls 4, 0, partStart ls 5 - partStart ls 4)
-  rw [slice_fresh, encParts_part' ls (i := 4) (j := 5) (by omega) rfl, hl4, ← hcde]
+  rw [slice_fresh, encParts_part' ls (i := 4) (j := 5) (by wr_omega) rfl, hl4, ← hcde]
   sep_step
   try subst hhq
   sep_apply (show Assn.free (hp + 7 + (partStart ls 5 - partStart ls 4)) (2 * cd.enc.length + R1) =
       Assn.free (hp + 7 + cd.enc.length) (2 * cd.enc.length + R1) by rw [hm4])
-  have hcs : s₀ ≤ cd.s := by rw [hcd]; show s₀ ≤ σ; omega
-  have hcK : s₀ ≤ cd.K := by rw [hcd]; show s₀ ≤ σ; omega
-  have hcyw : hp + 7 + cd.enc.length < 2 ^ w := by omega
-  have hrw : hp + 7 + cd.enc.length + 2 * cd.enc.length + R1 < 2 ^ w := by omega
+  have hcs : s₀ ≤ cd.s := by rw [hcd]; show s₀ ≤ σ; wr_omega
+  have hcK : s₀ ≤ cd.K := by rw [hcd]; show s₀ ≤ σ; wr_omega
+  have hcyw : hp + 7 + cd.enc.length < 2 ^ w := by wr_omega
+  have hrw : hp + 7 + cd.enc.length + 2 * cd.enc.length + R1 < 2 ^ w := by wr_omega
   sep_step from (cd, s₀, s₀, R1)
   obtain ⟨ls', hls'⟩ : ∃ ls', cd.restrictWords s₀ s₀ = encParts ls' := ⟨_, rfl⟩
   have hrw0 : (cd.restrictWords s₀ s₀).getD 0 0 = ls'.length := by rw [hls', encParts_getD_zero]
@@ -512,61 +512,61 @@ theorem surfOpen_meets {w : ℕ} {prog : Program} {f sliceP restrP writeP : ℕ}
       (cd.restrictWords s₀ s₀).length := by
     rw [hls', encParts_getD_start ls' le_rfl, partStart_length]
   have hrwlen : ls'.length + 2 ≤ (cd.restrictWords s₀ s₀).length := by
-    rw [hls', encParts_length]; omega
+    rw [hls', encParts_length]; wr_omega
   sep_step
-  have e := hk2.trans (getElem_of_getD hrw0 (by omega)); subst e
+  have e := hk2.trans (getElem_of_getD hrw0 (by wr_omega)); subst e
   sep_step
-  have e := hcl.trans (getElem_of_getD hrwL (by omega)); subst e
+  have e := hcl.trans (getElem_of_getD hrwL (by wr_omega)); subst e
   sep_step
   try subst hy
   rw [hm4] at *
   -- the words of stage `0`
   have hOWeq : openWords ls (cd.restrictWords s₀ s₀) =
       stageWords Zl St.R.words St.emb.vList St.emb.eList St.cylWords := by
-    rw [openWords, hl0, hl5, hl2, hl3, hl6, show ls.length - 6 = R_sph.cells.length by omega,
+    rw [openWords, hl0, hl5, hl2, hl3, hl6, show ls.length - 6 = R_sph.cells.length by wr_omega,
       hRw, hvl, hel, hcw]
     rfl
   have hOWl : (openWords ls (cd.restrictWords s₀ s₀)).length ≤
       (encParts ls).length + 1 + (cd.restrictWords s₀ s₀).length := by
     have hA6 : ((ls.drop 6).take (ls.length - 6)).flatten.length =
         partStart ls ls.length - partStart ls 6 := by
-      have h := congrArg List.length (encParts_slice ls (show 6 ≤ ls.length by omega))
+      have h := congrArg List.length (encParts_slice ls (show 6 ≤ ls.length by wr_omega))
       rw [List.length_take, List.length_drop, ← hPL, Nat.min_def] at h
-      split at h <;> omega
+      split at h <;> wr_omega
     have hA0 : (ls.getD 0 []).length = partStart ls 1 - partStart ls 0 := by
       have : partStart ls 1 = partStart ls 0 + (ls.getD 0 []).length :=
-        partStart_succ ls (by omega)
-      omega
+        partStart_succ ls (by wr_omega)
+      wr_omega
     have hA2 : (ls.getD 2 []).length = partStart ls 3 - partStart ls 2 := by
       have : partStart ls 3 = partStart ls 2 + (ls.getD 2 []).length :=
-        partStart_succ ls (by omega)
-      omega
+        partStart_succ ls (by wr_omega)
+      wr_omega
     have hA3 : (ls.getD 3 []).length = partStart ls 4 - partStart ls 3 := by
       have : partStart ls 4 = partStart ls 3 + (ls.getD 3 []).length :=
-        partStart_succ ls (by omega)
-      omega
+        partStart_succ ls (by wr_omega)
+      wr_omega
     have hA5 : (ls.getD 5 []).length = partStart ls 6 - partStart ls 5 := by
       have : partStart ls 6 = partStart ls 5 + (ls.getD 5 []).length :=
-        partStart_succ ls (by omega)
-      omega
+        partStart_succ ls (by wr_omega)
+      wr_omega
     simp only [openWords, stageWords, List.length_append, List.length_cons, hA0, hA2, hA3, hA5,
       hA6]
-    omega
+    wr_omega
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = R1 - (openWords ls (cd.restrictWords s₀ s₀)).length := ⟨_, rfl⟩
   sep_apply (show Assn.free (hp + 7 + cd.enc.length + 2 * cd.enc.length) R1 =
       Assn.free (hp + 7 + cd.enc.length + 2 * cd.enc.length)
         ((openWords ls (cd.restrictWords s₀ s₀)).length + R2) by
-    rw [show (openWords ls (cd.restrictWords s₀ s₀)).length + R2 = R1 by omega])
+    rw [show (openWords ls (cd.restrictWords s₀ s₀)).length + R2 = R1 by wr_omega])
   have hyw : hp + 7 + cd.enc.length + 2 * cd.enc.length +
-      (openWords ls (cd.restrictWords s₀ s₀)).length + R2 < 2 ^ w := by omega
+      (openWords ls (cd.restrictWords s₀ s₀)).length + R2 < 2 ^ w := by wr_omega
   sep_step from (ls, cd.restrictWords s₀ s₀, i₀.1, R2)
-  have hZL : partStart ls 1 - partStart ls 0 = Zl.length := by omega
+  have hZL : partStart ls 1 - partStart ls 0 = Zl.length := by wr_omega
   have hML : partStart ls 6 - partStart ls 5 + 1 + (partStart ls ls.length - partStart ls 6) =
       St.R.words.length := by
-    rw [hRw]; simp only [SurfaceRendition.words, List.length_append, List.length_cons]; omega
-  have hVL : partStart ls 3 - partStart ls 2 = St.emb.vList.length := by rw [hvl]; omega
+    rw [hRw]; simp only [SurfaceRendition.words, List.length_append, List.length_cons]; wr_omega
+  have hVL : partStart ls 3 - partStart ls 2 = St.emb.vList.length := by rw [hvl]; wr_omega
   have hEL : partStart ls 4 - partStart ls 3 = St.emb.eList.length := by
-    rw [hel, List.length_map]; omega
+    rw [hel, List.length_map]; wr_omega
   sep_apply (show (hp + 1 ↦ partStart ls 1 - partStart ls 0) = (hp + 1 ↦ Zl.length) by
     rw [hZL])
   sep_apply (show (hp + 2 ↦ partStart ls 6 - partStart ls 5 + 1 +
@@ -585,10 +585,10 @@ theorem surfOpen_meets {w : ℕ} {prog : Program} {f sliceP restrP writeP : ℕ}
   have hAeq : Zl.toFinset = St.A := by rw [hA, hZeq]
   have hOWL : (stageWords Zl St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       (openWords ls (cd.restrictWords s₀ s₀)).length := by rw [hOWeq]
-  sep_apply (free_rem v R2 rem (by omega))
+  sep_apply (free_rem v R2 rem (by wr_omega))
   sep_step
   all_goals first
     | exact ⟨rows, hinj, hrows⟩
-    | omega | (simp only [openWriteCost, openBud]; omega)
+    | wr_omega | (simp only [openWriteCost, openBud]; wr_omega)
 
 end MinorDecomp

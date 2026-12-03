@@ -29,7 +29,7 @@ theorem c1r_eps_length_le (eps : List Path) : eps.length ≤ (eps.flatMap Path.e
   | nil => simp
   | cons P eps ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Path.encode, encList]
-    omega
+    wr_omega
 
 /-- The words at the front of the words of a wall, and the number of paths. -/
 theorem c1r_enc_facts {Q : ℕ} {vm : List ℕ} {eps : List Path} {enc : List ℕ}
@@ -38,13 +38,13 @@ theorem c1r_enc_facts {Q : ℕ} {vm : List ℕ} {eps : List Path} {enc : List �
       enc.getD 0 0 = Q ∧ enc.getD 1 0 = vm.length ∧
       (∀ u < vm.length, enc.getD (2 + u) 0 = vm.getD u 0) ∧ eps.length < enc.length := by
   have hlen : enc.length = 3 + vm.length + (eps.flatMap Path.encode).length := by
-    rw [henc]; simp [encList]; omega
+    rw [henc]; simp [encList]; wr_omega
   refine ⟨hlen, by rw [henc]; rfl, by rw [henc]; rfl, fun u hu => ?_, ?_⟩
-  · rw [henc, show 2 + u = u + 1 + 1 by omega]
+  · rw [henc, show 2 + u = u + 1 + 1 by wr_omega]
     simp only [encList, List.cons_append, List.getD_cons_succ]
     rw [List.getD_append _ _ _ _ hu]
   · have := c1r_eps_length_le eps
-    omega
+    wr_omega
 
 /-- The image of every grid vertex that is not a corner is a vertex of `G`. -/
 theorem c1r_first_lt {G : Graph} {Q : ℕ} (W : Wall G Q Q) {vm : List ℕ}
@@ -88,11 +88,11 @@ theorem c1r_second_paths {G : Graph} {Q : ℕ} (W : Wall G Q Q) {vm : List ℕ} 
   · rcases hends with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1, hL] <;> assumption
   · rcases hends with ⟨-, h2⟩ | ⟨-, h2⟩ <;> rw [h2, hL] <;> assumption
   · rcases hends with ⟨h1, -⟩ | ⟨h1, -⟩
-    · rw [h1, hiu]; omega
-    · rw [h1, hiv]; omega
+    · rw [h1, hiu]; wr_omega
+    · rw [h1, hiv]; wr_omega
   · rcases hends with ⟨-, h2⟩ | ⟨-, h2⟩
-    · rw [h2, hiv]; omega
-    · rw [h2, hiu]; omega
+    · rw [h2, hiv]; wr_omega
+    · rw [h2, hiu]; wr_omega
   · rw [hslot]
     exact (c1rSlotOfPair_spec W hE).1
 
@@ -137,22 +137,22 @@ theorem c1r_columns {G : Graph} {Q : ℕ} (W : Wall G Q Q) (hQ : 2 ≤ Q) {enc v
   have hs := c1rTab_spec W hQ henc hin hall hinv
   simp only [c1rNH, c1rNV] at hs
   refine ⟨fun e he => ?_, fun e he => ?_, fun e he => ?_, fun e he => ?_⟩
-  · obtain ⟨h1, h2, -, -⟩ := hs e (by omega)
+  · obtain ⟨h1, h2, -, -⟩ := hs e (by wr_omega)
     have hv : c1rSlotVerts W e = wallHorizVerts W e := by
       simp [c1rSlotVerts, c1rNH, he]
     rw [Nat.zero_add]
     exact ⟨h1, h2.trans hv⟩
-  · obtain ⟨-, -, h3, h4⟩ := hs e (by omega)
+  · obtain ⟨-, -, h3, h4⟩ := hs e (by wr_omega)
     have hv : c1rSlotEdges W e = wallHorizEdges W e := by
       simp [c1rSlotEdges, c1rNH, he]
-    rw [show 2 + 4 * e = 4 * e + 2 by omega, show 4 * e + 2 + 1 = 4 * e + 3 by omega]
+    rw [show 2 + 4 * e = 4 * e + 2 by wr_omega, show 4 * e + 2 + 1 = 4 * e + 3 by wr_omega]
     exact ⟨h3, h4.trans hv⟩
-  · obtain ⟨h1, h2, -, -⟩ := hs (Q * (2 * Q - 1) + e) (by omega)
+  · obtain ⟨h1, h2, -, -⟩ := hs (Q * (2 * Q - 1) + e) (by wr_omega)
     have hv : c1rSlotVerts W (Q * (2 * Q - 1) + e) = wallVertVerts W e := by
       simp [c1rSlotVerts, c1rNH]
     rw [show 4 * (Q * (2 * Q - 1)) + 4 * e = 4 * (Q * (2 * Q - 1) + e) by ring]
     exact ⟨h1, h2.trans hv⟩
-  · obtain ⟨-, -, h3, h4⟩ := hs (Q * (2 * Q - 1) + e) (by omega)
+  · obtain ⟨-, -, h3, h4⟩ := hs (Q * (2 * Q - 1) + e) (by wr_omega)
     have hv : c1rSlotEdges W (Q * (2 * Q - 1) + e) = wallVertEdges W e := by
       simp [c1rSlotEdges, c1rNH]
     rw [show 4 * (Q * (2 * Q - 1)) + 2 + 4 * e = 4 * (Q * (2 * Q - 1) + e) + 2 by ring,

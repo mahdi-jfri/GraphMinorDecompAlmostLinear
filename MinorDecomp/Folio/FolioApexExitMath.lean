@@ -59,7 +59,7 @@ structure FolioApexCompEmbed (G : Graph) (X : List ℕ) (ctx : FolioApexCompCtx)
 
 lemma incNbrList_nodup_of_isSimple {H : Graph} (hS : H.IsSimple) (u : ℕ) :
     (incNbrList H u).Nodup := by
-  set L := (dirIncidences H).filter fun t => t.1 = u
+  wr_set L := (dirIncidences H).filter fun t => t.1 = u
   have hdir_nd : L.Nodup := by
     have hdir_all : (dirIncidences H).Nodup := by
       have h : ∀ k ≤ H.m, ((List.range k).flatMap fun j =>
@@ -71,7 +71,7 @@ lemma incNbrList_nodup_of_isSimple {H : Graph} (hS : H.IsSimple) (u : ℕ) :
         | succ k ih =>
           intro hk
           rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.nodup_append]
-          refine ⟨ih (by omega), ?_, ?_⟩
+          refine ⟨ih (by wr_omega), ?_, ?_⟩
           · have hne : (H.edges.getD k (0, 0)).1 ≠ (H.edges.getD k (0, 0)).2 := by
               rw [List.getD_eq_getElem _ _ hk]; exact hS.2.1 _ (List.getElem_mem hk)
             rw [List.nodup_cons, List.mem_singleton]
@@ -80,7 +80,7 @@ lemma incNbrList_nodup_of_isSimple {H : Graph} (hS : H.IsSimple) (u : ℕ) :
             subst heq
             simp only [List.mem_flatMap, List.mem_range, List.mem_cons, List.not_mem_nil, or_false] at ha hb
             obtain ⟨j, hj, rfl | rfl⟩ := ha <;> rcases hb with hb | hb <;>
-              (have := congrArg (fun t => t.2.2) hb; dsimp at this; omega)
+              (have := congrArg (fun t => t.2.2) hb; dsimp at this; wr_omega)
       exact h H.m le_rfl
     exact hdir_all.filter _
   rw [incNbrList, incidences, List.map_map]
@@ -170,7 +170,7 @@ private lemma sum_filter_lt_incNbrList_le {H : Graph} (hS : H.IsSimple) :
     have heq : L[i.1]'hi = L[j.1]'hj := by
       rcases Sym2.eq_iff.mp hEq with ⟨ha, hb⟩ | ⟨ha, hb⟩
       · exact Prod.ext ha hb
-      · omega
+      · wr_omega
     exact Fin.ext ((List.Nodup.getElem_inj_iff hL_nd).mp heq)
   have hsub : (L.map fun e => s(e.1, e.2)).toFinset ⊆ (H.edges.map fun e => s(e.1, e.2)).toFinset := by
     intro x hx
@@ -199,13 +199,13 @@ lemma filter_range_prefix_len_lt {n u : ℕ} {p : ℕ → Bool} (hu : u < n) (hp
     have h1 : List.range (u + (n - u)) = List.range u ++ (List.range (n - u)).map (u + ·) :=
       List.range_add
     rw [Nat.add_sub_of_le (le_of_lt hu)] at h1
-    rw [h1, show n - u = (n - (u + 1)) + 1 by omega, List.range_succ_eq_map, List.map_cons,
+    rw [h1, show n - u = (n - (u + 1)) + 1 by wr_omega, List.range_succ_eq_map, List.map_cons,
       List.map_map]
     simp only [Nat.add_zero, Function.comp_def]
-    congr 2; apply List.map_congr_left; intro x _; omega
+    congr 2; apply List.map_congr_left; intro x _; wr_omega
   rw [hsp, List.filter_append, List.filter_cons, hp]
   simp only [↓reduceIte, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 lemma filter_range_getElem_prefix {n u : ℕ} {p : ℕ → Bool} (hu : u < n) (hp : p u = true) :
     ((List.range n).filter p)[((List.range u).filter p).length]'(filter_range_prefix_len_lt hu hp) = u := by
@@ -213,10 +213,10 @@ lemma filter_range_getElem_prefix {n u : ℕ} {p : ℕ → Bool} (hu : u < n) (h
     have h1 : List.range (u + (n - u)) = List.range u ++ (List.range (n - u)).map (u + ·) :=
       List.range_add
     rw [Nat.add_sub_of_le (le_of_lt hu)] at h1
-    rw [h1, show n - u = (n - (u + 1)) + 1 by omega, List.range_succ_eq_map, List.map_cons,
+    rw [h1, show n - u = (n - (u + 1)) + 1 by wr_omega, List.range_succ_eq_map, List.map_cons,
       List.map_map]
     simp only [Nat.add_zero, Function.comp_def]
-    congr 2; apply List.map_congr_left; intro x _; omega
+    congr 2; apply List.map_congr_left; intro x _; wr_omega
   have hfilt : (List.range n).filter p =
       (List.range u).filter p ++ u :: ((List.range (n - (u + 1))).map (· + (u + 1))).filter p := by
     rw [hsp, List.filter_append, List.filter_cons, hp]; rfl
@@ -225,7 +225,7 @@ lemma filter_range_getElem_prefix {n u : ℕ} {p : ℕ → Bool} (hu : u < n) (h
 lemma filter_range_prefix_of_getElem {n i : ℕ} {p : ℕ → Bool}
     (hi : i < ((List.range n).filter p).length) :
     ((List.range (((List.range n).filter p)[i]'hi)).filter p).length = i := by
-  set u := ((List.range n).filter p)[i]'hi
+  wr_set u := ((List.range n).filter p)[i]'hi
   obtain ⟨hu_r, hu_p⟩ := List.mem_filter.mp (List.getElem_mem hi)
   have h1 := filter_range_getElem_prefix (List.mem_range.mp hu_r) hu_p
   exact (List.Nodup.getElem_inj_iff (filter_range_nodup n p)).mp h1
@@ -234,9 +234,9 @@ lemma filter_range_prefix_inj {u v : ℕ} {p : ℕ → Bool}
     (hu : p u = true) (hv : p v = true)
     (heq : ((List.range u).filter p).length = ((List.range v).filter p).length) : u = v := by
   rcases lt_trichotomy u v with hlt | rfl | hgt
-  · have := filter_range_prefix_len_lt hlt hu; omega
+  · have := filter_range_prefix_len_lt hlt hu; wr_omega
   · rfl
-  · have := filter_range_prefix_len_lt hgt hv; omega
+  · have := filter_range_prefix_len_lt hgt hv; wr_omega
 
 lemma filter_range_getD_mem {n i : ℕ} {p : ℕ → Bool}
     (hi : i < ((List.range n).filter p).length) :
@@ -256,7 +256,7 @@ private lemma nodup_sym2_of_lt_nodup {L : List (ℕ × ℕ)} (hlt : ∀ e ∈ L,
   have heq : L[i.1]'hi = L[j.1]'hj := by
     rcases Sym2.eq_iff.mp hEq with ⟨ha, hb⟩ | ⟨ha, hb⟩
     · exact Prod.ext ha hb
-    · omega
+    · wr_omega
   exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp heq)
 
 /-! ## Section 2: Marker-hit compressed quotient graph `folioApexQuotGraph` -/
@@ -357,20 +357,20 @@ theorem folioApexQuotGraph_m_le {ctx : FolioApexCompCtx} {exposed hasY : List �
           simp only [List.filterMap_cons]
           by_cases h1 : u < v
           · by_cases h2 : exposed.getD v 0 = 1
-            · rw [ite_eq_left ⟨h1, h2⟩, ite_eq_left h1]; simp only [List.length_cons]; omega
-            · rw [ite_eq_right (fun h => h2 h.2), ite_eq_left h1]; simp only [List.length_cons]; omega
+            · rw [ite_eq_left ⟨h1, h2⟩, ite_eq_left h1]; simp only [List.length_cons]; wr_omega
+            · rw [ite_eq_right (fun h => h2 h.2), ite_eq_left h1]; simp only [List.length_cons]; wr_omega
           · rw [ite_eq_right (fun h => h1 h.1), ite_eq_right h1]; exact ih
       · simp
     exact hle.trans (sum_filter_lt_incNbrList_le ctx.hSimple)
   have h2 : (qEdgesY ctx.n₀ exposed hasY).length ≤ ctx.n₀ := by
     unfold qEdgesY
     exact (List.length_filterMap_le _ _).trans (by simp)
-  omega
+  wr_omega
 
 theorem folioApexQuotGraph_isSimple {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed hasY : List ℕ}
     {s : ColoredGraph (ctx.a + 1)} (hinv : FolioApexSweepInv ctx t alive exposed hasY s) :
     (folioApexQuotGraph ctx exposed hasY).IsSimple := by
-  set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
   have hlt_exp : ∀ e ∈ qEdgesExp ctx.H exposed, e.1 < e.2 ∧ e.2 < nExp := by
     intro e he
     simp only [qEdgesExp, List.mem_flatMap, List.mem_range, qEdgesVert] at he
@@ -394,13 +394,13 @@ theorem folioApexQuotGraph_isSimple {ctx : FolioApexCompCtx} {t : ℕ} {alive ex
     simp only [folioApexQuotGraph, List.mem_append] at he
     rcases he with h | h
     · exact (hlt_exp e h).1
-    · have := hlt_Y e h; omega
+    · have := hlt_Y e h; wr_omega
   have hval : (folioApexQuotGraph ctx exposed hasY).IsValid := fun e he => by
     simp only [folioApexQuotGraph, List.mem_append] at he
     change e.1 < nExp + 1 ∧ e.2 < nExp + 1
     rcases he with h | h
-    · have := hlt_exp e h; exact ⟨by omega, by omega⟩
-    · have := hlt_Y e h; exact ⟨by omega, by omega⟩
+    · have := hlt_exp e h; exact ⟨by wr_omega, by wr_omega⟩
+    · have := hlt_Y e h; exact ⟨by wr_omega, by wr_omega⟩
   have hnd_exp : (qEdgesExp ctx.H exposed).Nodup := by
     refine List.nodup_flatMap.mpr ⟨fun u _ => ?_, ?_⟩
     · simp only [qEdgesVert]
@@ -434,24 +434,24 @@ theorem folioApexQuotGraph_isSimple {ctx : FolioApexCompCtx} {t : ℕ} {alive ex
         rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
         split_ifs with hyk
         · rw [List.nodup_append]
-          refine ⟨ih (by omega), List.nodup_singleton _, ?_⟩
+          refine ⟨ih (by wr_omega), List.nodup_singleton _, ?_⟩
           intro a ha b hb heq
           simp only [List.mem_singleton] at hb; subst hb; subst heq
           simp only [List.mem_filterMap, List.mem_range] at ha
           obtain ⟨u, hu, hfu⟩ := ha
           split_ifs at hfu with hyu
           simp only [Option.some.injEq] at hfu
-          have hexp_u := ((hinv.hasY_iff u (by omega)).mp hyu).1
-          have hexp_k := ((hinv.hasY_iff k (by omega)).mp hyk).1
+          have hexp_u := ((hinv.hasY_iff u (by wr_omega)).mp hyu).1
+          have hexp_k := ((hinv.hasY_iff k (by wr_omega)).mp hyk).1
           have := qNewId_inj hexp_u hexp_k (congrArg Prod.fst hfu)
-          omega
-        · simpa using ih (by omega)
+          wr_omega
+        · simpa using ih (by wr_omega)
     exact haux ctx.n₀ le_rfl
   have hnd_all : (folioApexQuotGraph ctx exposed hasY).edges.Nodup := by
     rw [folioApexQuotGraph, List.nodup_append]
     refine ⟨hnd_exp, hnd_Y', fun a ha b hb heq => ?_⟩
     subst heq
-    have h1 := hlt_exp a ha; have h2 := hlt_Y a hb; omega
+    have h1 := hlt_exp a ha; have h2 := hlt_Y a hb; wr_omega
   exact ⟨hval, fun e he => Nat.ne_of_lt (hlt_all e he), nodup_sym2_of_lt_nodup hlt_all hnd_all⟩
 
 /-- Map from compressed quotient vertices `0 .. nExp` back to `s`-vertices `0 .. n₀`. -/
@@ -463,7 +463,7 @@ theorem folioApexQuotGraph_adj_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive exp
     {a b : ℕ} (ha : a < (folioApexQuotGraph ctx exposed hasY).n) (hb : b < (folioApexQuotGraph ctx exposed hasY).n) :
     (folioApexQuotGraph ctx exposed hasY).adj.Adj a b ↔
       s.adj.Adj (qBack ctx.n₀ exposed a) (qBack ctx.n₀ exposed b) := by
-  set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
   have ha' : a < nExp + 1 := ha
   have hb' : b < nExp + 1 := hb
   constructor
@@ -481,7 +481,7 @@ theorem folioApexQuotGraph_adj_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive exp
         have hv_lt : v < ctx.n₀ := incNbrList_lt ctx.hValid hv
         have hu_id : qNewId exposed u < (qVerts ctx.n₀ exposed).length := qNewId_lt hu_lt hexp_u
         have hv_id : qNewId exposed v < (qVerts ctx.n₀ exposed).length := qNewId_lt hv_lt hcond.2
-        have hadj_H : ctx.H.adj.Adj u v := adj_iff_mem_incNbrList.mpr ⟨by omega, hv⟩
+        have hadj_H : ctx.H.adj.Adj u v := adj_iff_mem_incNbrList.mpr ⟨by wr_omega, hv⟩
         rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
         · dsimp only
           rw [qBack, qBack, ite_eq_left hu_id, ite_eq_left hv_id,
@@ -528,28 +528,28 @@ theorem folioApexQuotGraph_adj_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive exp
           refine List.mem_filterMap.mpr ⟨(qVerts ctx.n₀ exposed).getD a 0,
             (adj_iff_mem_incNbrList.mp hH.symm).2, ?_⟩
           rw [ite_eq_left ⟨hgt, haM.2⟩, qNewId_qVerts_getD hb_lt, qNewId_qVerts_getD ha_lt]
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
     · have haM := qVerts_getD_mem ha_lt
       rw [qBack, qBack, ite_eq_left ha_lt, ite_eq_right (Nat.lt_irrefl _)] at hadj_s
       rcases hadj_s with ⟨_, hlt, _⟩ | ⟨_, _, hy⟩ | ⟨_, hEq, _⟩
-      · omega
-      · refine ⟨by omega, (a, nExp), ?_, Or.inl ⟨rfl, rfl⟩⟩
+      · wr_omega
+      · refine ⟨by wr_omega, (a, nExp), ?_, Or.inl ⟨rfl, rfl⟩⟩
         simp only [folioApexQuotGraph, List.mem_append, qEdgesY, List.mem_filterMap, List.mem_range]
         right; refine ⟨(qVerts ctx.n₀ exposed).getD a 0, haM.1, ?_⟩
         rw [ite_eq_left hy, qNewId_qVerts_getD ha_lt]
-      · omega
+      · wr_omega
     · have hbM := qVerts_getD_mem hb_lt
       rw [qBack, qBack, ite_eq_right (Nat.lt_irrefl _), ite_eq_left hb_lt] at hadj_s
       rcases hadj_s with ⟨hlt, _⟩ | ⟨_, hEq, _⟩ | ⟨_, _, hy⟩
-      · omega
-      · omega
-      · refine ⟨by omega, (b, nExp), ?_, Or.inr ⟨rfl, rfl⟩⟩
+      · wr_omega
+      · wr_omega
+      · refine ⟨by wr_omega, (b, nExp), ?_, Or.inr ⟨rfl, rfl⟩⟩
         simp only [folioApexQuotGraph, List.mem_append, qEdgesY, List.mem_filterMap, List.mem_range]
         right; refine ⟨(qVerts ctx.n₀ exposed).getD b 0, hbM.1, ?_⟩
         rw [ite_eq_left hy, qNewId_qVerts_getD hb_lt]
     · rw [qBack, ite_eq_right (Nat.lt_irrefl _)] at hadj_s
-      rcases hadj_s with ⟨hlt, _⟩ | ⟨hlt, _⟩ | ⟨hlt, _⟩ <;> omega
+      rcases hadj_s with ⟨hlt, _⟩ | ⟨hlt, _⟩ | ⟨hlt, _⟩ <;> wr_omega
 
 private def treeIsoSameEdges' {D D' : TreeDecomp} (hk : D'.k = D.k)
     (he : D'.treeEdges = D.treeEdges) : D'.tree ≃g D.tree where
@@ -583,8 +583,8 @@ theorem folioApexQuotGraph_tw {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
     {s : ColoredGraph (ctx.a + 1)} (hinv : FolioApexSweepInv ctx t alive exposed hasY s) :
     ∃ D : TreeDecomp, D.IsTreeDecomposition (folioApexQuotGraph ctx exposed hasY) ∧ D.WidthAtMost ctx.kDyn := by
   classical
-  set Q := folioApexQuotGraph ctx exposed hasY
-  set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set Q := folioApexQuotGraph ctx exposed hasY
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
   have hQs : Q.IsSimple := folioApexQuotGraph_isSimple hinv
   obtain ⟨G₀, D, hG₀n, hG₀adj, hD, hDw⟩ := hinv.s_tw
   let back : ℕ → Option ℕ := fun x =>
@@ -595,7 +595,7 @@ theorem folioApexQuotGraph_tw {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
     rcases lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hlt | rfl
     · have hm := qVerts_getD_mem hlt
       rw [qBack, ite_eq_left hlt]
-      simp only [back, show (qVerts ctx.n₀ exposed).getD i 0 ≠ ctx.n₀ by omega,
+      simp only [back, show (qVerts ctx.n₀ exposed).getD i 0 ≠ ctx.n₀ by wr_omega,
         hm.1, hm.2, and_self, qNewId_qVerts_getD hlt, ↓reduceIte]
     · rw [qBack, ite_eq_right (Nat.lt_irrefl _)]
       simp only [back, ↓reduceIte]; rfl
@@ -625,10 +625,10 @@ theorem folioApexQuotGraph_tw {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed 
   have hqBack_lt : ∀ i < Q.n, qBack ctx.n₀ exposed i < G₀.n := fun i hi => by
     have hgn : G₀.n = ctx.n₀ + 1 := hG₀n.trans hinv.s_n
     rcases lt_or_eq_of_le (Nat.le_of_lt_succ hi) with hlt | rfl
-    · have hm := qVerts_getD_mem hlt; simp only [qBack, hlt, ↓reduceIte]; omega
-    · simp only [qBack, lt_irrefl, ↓reduceIte]; omega
+    · have hm := qVerts_getD_mem hlt; simp only [qBack, hlt, ↓reduceIte]; wr_omega
+    · simp only [qBack, lt_irrefl, ↓reduceIte]; wr_omega
   refine ⟨D', ⟨fun e he => by simpa [hk] using hD.1 e he, hD.2.1, isTree_of_iso' iso hD.2.2.1,
-    fun h0 => by exfalso; change nExp + 1 = 0 at h0; omega, ?_, ?_, ?_, ?_⟩, ?_⟩
+    fun h0 => by exfalso; change nExp + 1 = 0 at h0; wr_omega, ?_, ?_, ?_, ?_⟩, ?_⟩
   · intro j i hi; exact ((hbag_iff j.1 (by rw [← hk]; exact j.2) i).mp hi).1
   · intro i hi
     obtain ⟨j, hj⟩ := hD.2.2.2.2.2.1 _ (hqBack_lt i hi)
@@ -672,11 +672,11 @@ theorem folioApexQuotLabelled_isValid {ctx : FolioApexCompCtx} {t : ℕ} {alive 
     simp only [folioApexQuotLabelled, folioApexQuotVLab, List.mem_append, List.mem_map, List.mem_singleton] at hc
     rcases hc with ⟨u, hu, rfl⟩ | rfl
     · have hu_lt : u < ctx.n₀ := List.mem_range.mp (List.mem_filter.mp hu).1
-      rcases ctx.hInX_bin u hu_lt with h0 | h1 <;> omega
-    · omega
+      rcases ctx.hInX_bin u hu_lt with h0 | h1 <;> wr_omega
+    · wr_omega
   · intro c hc
     simp only [folioApexQuotLabelled, List.mem_replicate] at hc
-    omega
+    wr_omega
 
 /-- Vertex-label `1` set of `folioApexQuotLabelled` as a finset. -/
 def folioApexQuotXSet (ctx : FolioApexCompCtx) (exposed : List ℕ) : Finset ℕ :=
@@ -688,7 +688,7 @@ theorem folioApexQuotLabelled_vLab_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive
     (v : ℕ) (hv : v < (folioApexQuotLabelled ctx exposed hasY).graph.n) :
     (folioApexQuotLabelled ctx exposed hasY).vLabAt v ((folioApexQuotLabelled_isValid hinv).2.1.symm ▸ hv) = 1 ↔
       v ∈ folioApexQuotXSet ctx exposed := by
-  set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
   have hv' : v < nExp + 1 := hv
   simp only [LabelledGraph.vLabAt, folioApexQuotLabelled, folioApexQuotVLab, folioApexQuotXSet, Finset.mem_filter,
     Finset.mem_range, folioApexQuotGraph]
@@ -701,7 +701,7 @@ theorem folioApexQuotLabelled_vLab_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive
     rw [hget]
     constructor
     · intro h1
-      exact ⟨hv', hlt', mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hm.1, by omega⟩⟩
+      exact ⟨hv', hlt', mem_inXSet.mpr ⟨by rw [ctx.hInX_len]; exact hm.1, by wr_omega⟩⟩
     · rintro ⟨_, _, hx⟩
       have hne := (mem_inXSet.mp hx).2
       exact (ctx.hInX_bin _ hm.1).resolve_left hne
@@ -717,9 +717,9 @@ theorem folioApexQuotLabelled_sat_exists {ctx : FolioApexCompCtx} {t : ℕ} {ali
       (apexGridBagFormula ctx.p).Satisfies (folioApexQuotLabelled ctx exposed hasY) A := by
   classical
   obtain ⟨M, hM, hOff⟩ := hApex
-  set Q := folioApexQuotGraph ctx exposed hasY
-  set L := folioApexQuotLabelled ctx exposed hasY
-  set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set Q := folioApexQuotGraph ctx exposed hasY
+  wr_set L := folioApexQuotLabelled ctx exposed hasY
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
   have hLval : L.IsValid 2 1 := folioApexQuotLabelled_isValid hinv
   have hapex_n : (apexGrid ctx.p).n = ctx.p * ctx.p + 1 := rfl
   have hp2 : 2 ≤ ctx.p := ctx.hp
@@ -747,8 +747,8 @@ theorem folioApexQuotLabelled_sat_exists {ctx : FolioApexCompCtx} {t : ℕ} {ali
           by_cases hbp : b < ctx.p * ctx.p
           · obtain ⟨hidx, heq⟩ := apexGrid_edges_apex hbp
             exact ⟨⟨apexEdgeIdx ctx.p b, hidx⟩, Or.inl (by rw [heq])⟩
-          · have hb_eq : b = ctx.p * ctx.p := by omega
-            have h0 : 0 < ctx.p * ctx.p := by nlinarith
+          · have hb_eq : b = ctx.p * ctx.p := by wr_omega
+            have h0 : 0 < ctx.p * ctx.p := by wr_nlinarith
             obtain ⟨hidx, heq⟩ := apexGrid_edges_apex h0
             exact ⟨⟨apexEdgeIdx ctx.p 0, hidx⟩, Or.inr (by rw [heq]; exact hb_eq.symm)⟩
         obtain ⟨j, hj_inc⟩ := hex_e
@@ -780,7 +780,7 @@ theorem folioApexQuotLabelled_sat_exists {ctx : FolioApexCompCtx} {t : ℕ} {ali
     intro b hb v hv
     rcases hdeg_pos b hb v hv with rfl | ⟨hv1, hv2⟩
     · simp only [fwd, ↓reduceIte]; exact Nat.lt_succ_self nExp
-    · simp only [fwd, show v ≠ ctx.n₀ by omega, ↓reduceIte]
+    · simp only [fwd, show v ≠ ctx.n₀ by wr_omega, ↓reduceIte]
       exact Nat.lt_succ_of_lt (qNewId_lt hv1 hv2)
   have hqBack_fwd : ∀ b (hb : b < ctx.p * ctx.p + 1), ∀ v ∈ M.branchSet b,
       qBack ctx.n₀ exposed (fwd v) = v := by
@@ -788,7 +788,7 @@ theorem folioApexQuotLabelled_sat_exists {ctx : FolioApexCompCtx} {t : ℕ} {ali
     rcases hdeg_pos b hb v hv with rfl | ⟨hv1, hv2⟩
     · simp only [fwd, ↓reduceIte]; rw [qBack, ite_eq_right (Nat.lt_irrefl _)]
     · have hlt := qNewId_lt hv1 hv2
-      simp only [fwd, show v ≠ ctx.n₀ by omega, ↓reduceIte]
+      simp only [fwd, show v ≠ ctx.n₀ by wr_omega, ↓reduceIte]
       rw [qBack, ite_eq_left hlt, qVerts_getD_qNewId hv1 hv2]
   have hfwd_inj : ∀ b₁ (hb₁ : b₁ < ctx.p * ctx.p + 1) b₂ (hb₂ : b₂ < ctx.p * ctx.p + 1),
       ∀ u ∈ M.branchSet b₁, ∀ v ∈ M.branchSet b₂, fwd u = fwd v → u = v := by
@@ -879,11 +879,11 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
       (folioApexQuotOrigV origV ctx.n₀ exposed)
       ((ctx.expOrd.drop t).map fun v => origV.getD v 0)
       (qVerts ctx.n₀ exposed).length ctx.p (fun b => vLists.getD b []) := by
-  set nExp := (qVerts ctx.n₀ exposed).length
-  set Q := folioApexQuotGraph ctx exposed hasY
-  set L := folioApexQuotLabelled ctx exposed hasY
-  set U := (ctx.expOrd.drop t).map fun v => origV.getD v 0
-  set qOrig := folioApexQuotOrigV origV ctx.n₀ exposed
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set Q := folioApexQuotGraph ctx exposed hasY
+  wr_set L := folioApexQuotLabelled ctx exposed hasY
+  wr_set U := (ctx.expOrd.drop t).map fun v => origV.getD v 0
+  wr_set qOrig := folioApexQuotOrigV origV ctx.n₀ exposed
   have hLval := folioApexQuotLabelled_isValid hinv
   obtain ⟨hAVal, hAConnDisj, hADisj, hAJoin⟩ :=
     (apexGridBagFormula_satisfies_iff hLval (folioApexQuotLabelled_vLab_iff hinv) A).mp hSat
@@ -892,7 +892,7 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     have hq0 : q < (qVerts ctx.n₀ exposed).length := hq
     have hq' : q < ((qVerts ctx.n₀ exposed).map fun u => origV.getD u 0).length := by simp [hq0]
     dsimp only [qOrig, folioApexQuotOrigV]
-    rw [List.getD_eq_getElem _ _ (by simp; omega),
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_append_left hq', List.getElem_map, List.getD_eq_getElem _ _ hq0]
   have horig_inj_H : ∀ q₁ < ctx.n₀, ∀ q₂ < ctx.n₀, origV.getD q₁ 0 = origV.getD q₂ 0 → q₁ = q₂ := by
     intro q₁ h₁ q₂ h₂ heq
@@ -918,7 +918,7 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     exact mt (hEmb.horig_X v hvm.1).mp hvm.2
   · -- `hU_conn`
     have hSconn : ctx.H.IsConnectedSet (suffixSet ctx.expOrd t : Set ℕ) :=
-      (suffix_connected_of_bfsDiscovery ctx.hBfs (by change t < ctx.c; omega)).2.2
+      (suffix_connected_of_bfsDiscovery ctx.hBfs (by change t < ctx.c; wr_omega)).2.2
     obtain ⟨⟨v₀, hv₀⟩⟩ := hSconn.nonempty
     have hv₀_mem : origV.getD v₀ 0 ∈ U.toFinset := by
       rw [List.mem_toFinset]; exact List.mem_map.mpr ⟨v₀, List.mem_toFinset.mp hv₀, rfl⟩
@@ -952,7 +952,7 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     simp [qOrig, folioApexQuotOrigV, Q, folioApexQuotGraph]
   · -- `horig_lt`
     intro q hq hne
-    have hq' : q < nExp := by change q < nExp + 1 at hq; omega
+    have hq' : q < nExp := by change q < nExp + 1 at hq; wr_omega
     rw [hqOrig_get q hq']
     have hm := qVerts_getD_mem hq'
     refine ⟨hEmb.horig_lt _ hm.1, fun hmem => ?_⟩
@@ -963,8 +963,8 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     exact hnotS (hv_eq ▸ List.mem_toFinset.mpr hv)
   · -- `horig_inj`
     intro q₁ hq₁ q₂ hq₂ hne₁ hne₂ heq
-    have h₁ : q₁ < nExp := by change q₁ < nExp + 1 at hq₁; omega
-    have h₂ : q₂ < nExp := by change q₂ < nExp + 1 at hq₂; omega
+    have h₁ : q₁ < nExp := by change q₁ < nExp + 1 at hq₁; wr_omega
+    have h₂ : q₂ < nExp := by change q₂ < nExp + 1 at hq₂; wr_omega
     rw [hqOrig_get q₁ h₁, hqOrig_get q₂ h₂] at heq
     have hu_eq := horig_inj_H _ (qVerts_getD_mem h₁).1 _ (qVerts_getD_mem h₂).1 heq
     have h1 := qNewId_qVerts_getD h₁
@@ -979,12 +979,12 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
       have ⟨_, e, he, hj⟩ := hadj
       have hv := (folioApexQuotGraph_isSimple hinv).1 e he
       change e.1 < nExp + 1 ∧ e.2 < nExp + 1 at hv
-      rcases hj with ⟨rfl, _⟩ | ⟨_, rfl⟩ <;> omega
+      rcases hj with ⟨rfl, _⟩ | ⟨_, rfl⟩ <;> wr_omega
     have hlt₂ : q₂ < (qVerts ctx.n₀ exposed).length := by
       have ⟨_, e, he, hj⟩ := hadj
       have hv := (folioApexQuotGraph_isSimple hinv).1 e he
       change e.1 < nExp + 1 ∧ e.2 < nExp + 1 at hv
-      rcases hj with ⟨_, rfl⟩ | ⟨rfl, _⟩ <;> omega
+      rcases hj with ⟨_, rfl⟩ | ⟨rfl, _⟩ <;> wr_omega
     rw [hqOrig_get q₁ hlt₁, hqOrig_get q₂ hlt₂]
     have hs := (folioApexQuotGraph_adj_iff hinv (Nat.lt_succ_of_lt hlt₁) (Nat.lt_succ_of_lt hlt₂)).mp hadj
     rw [qBack, qBack, ite_eq_left hlt₁, ite_eq_left hlt₂] at hs
@@ -993,23 +993,23 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     have hm₂ := qVerts_getD_mem hlt₂
     rcases hs with ⟨_, _, _, _, hH⟩ | ⟨_, heq, _⟩ | ⟨_, heq, _⟩
     · exact (hEmb.horig_adj _ hm₁.1 _ hm₂.1).mp hH
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
   · -- `hQ_adj_y`
     intro q hne hadj
     have hlt : q < (qVerts ctx.n₀ exposed).length := by
       have ⟨_, e, he, hj⟩ := hadj
       have hv := (folioApexQuotGraph_isSimple hinv).1 e he
       change e.1 < nExp + 1 ∧ e.2 < nExp + 1 at hv
-      rcases hj with ⟨_, rfl⟩ | ⟨rfl, _⟩ <;> omega
+      rcases hj with ⟨_, rfl⟩ | ⟨rfl, _⟩ <;> wr_omega
     rw [hqOrig_get q hlt]
     have hs := (folioApexQuotGraph_adj_iff hinv (Nat.lt_succ_self nExp) (Nat.lt_succ_of_lt hlt)).mp hadj
     rw [qBack, qBack, ite_eq_right (Nat.lt_irrefl _), ite_eq_left hlt] at hs
     rw [hinv.s_adj] at hs
     have hm := qVerts_getD_mem hlt
     rcases hs with ⟨h1, _⟩ | ⟨_, heq, _⟩ | ⟨_, _, hy⟩
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
     · have hln : t < ctx.lastNbr1.getD ((qVerts ctx.n₀ exposed).getD q 0) 0 :=
         ((hinv.hasY_iff _ hm.1).mp hy).2
       have hml : (mkExpOrd ctx.disc).length = ctx.c := ctx.expOrd_len
@@ -1032,7 +1032,7 @@ theorem folioApexValidQuotientBranches_of_bagQuery {G : Graph} {X origV : List �
     intro b hb q hq hne
     have hqm : q ∈ A.vSets ⟨b, hb⟩ := by rw [← (hB_fin b hb).2]; exact List.mem_toFinset.mpr hq
     have hq_lt : q < nExp + 1 := Finset.mem_range.mp (hAVal.1 ⟨b, hb⟩ hqm)
-    have hq' : q < nExp := by omega
+    have hq' : q < nExp := by wr_omega
     rw [hqOrig_get q hq']
     intro hx
     have hqx : q ∈ folioApexQuotXSet ctx exposed := by
@@ -1064,15 +1064,15 @@ theorem start_witness_le {nExp N : ℕ} {A : Mso.Assignment N 0} {vLists eLists 
     | succ k ih =>
       intro hk
       have hk' : k < N := hk
-      rw [start_succ, ih (by omega), Finset.range_add_one, Finset.biUnion_insert,
+      rw [start_succ, ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert,
           dite_eq_left hk']
       have hdisj_k : Disjoint (A.vSets ⟨k, hk⟩)
           ((Finset.range k).biUnion fun i => if h : i < N then A.vSets ⟨i, h⟩ else ∅) := by
         rw [Finset.disjoint_biUnion_right]
         intro i hi
         have hik : i < k := Finset.mem_range.mp hi
-        rw [dite_eq_left (by omega)]
-        exact hDisj ⟨k, hk⟩ ⟨i, by omega⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; omega)
+        rw [dite_eq_left (by wr_omega)]
+        exact hDisj ⟨k, hk⟩ ⟨i, by wr_omega⟩ (fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega)
       rw [Finset.card_union_of_disjoint hdisj_k]
       obtain ⟨hkl, hnd, hfin⟩ := hWit.2.2.1 ⟨k, hk⟩
       rw [List.getD_eq_getElem _ _ hkl, ← List.toFinset_card_of_nodup hnd, hfin, Nat.add_comm]
@@ -1094,7 +1094,7 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
     (hStart : start B (p * p + 1) ≤ nExp + 1) :
     expandedBranchesEncLen origV U nExp (p * p + 1) B ≤ (p * p + 2) + (nExp + 1) + U.length ∧
     folioApexExpandOutLen G origV U nExp p B ≤ nExp + U.length + 4 * p * p + 6 := by
-  set N := p * p + 1
+  wr_set N := p * p + 1
   have hle_l : ∀ (l : List ℕ), l.Nodup → (expandBranch origV U nExp l).length ≤
       l.length + (if nExp ∈ l then U.length else 0) := by
     intro l
@@ -1111,11 +1111,11 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
         have hnot : x ∉ tl := hnd.1
         rw [ite_eq_right hnot] at ih'
         rw [ite_eq_left rfl, ite_eq_left (Or.inl rfl)]
-        omega
+        wr_omega
       · have hne : nExp ≠ x := Ne.symm hx
         rw [ite_eq_right hx]
         simp only [hne, false_or, List.length_singleton]
-        omega
+        wr_omega
   have hle_b : ∀ b < N, (expandBranch origV U nExp (B b)).length ≤
       (B b).length + (if nExp ∈ B b then U.length else 0) :=
     fun b hb => hle_l (B b) (hB_nd b hb)
@@ -1126,7 +1126,7 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
     · obtain ⟨b₀, hb₀, hm₀⟩ := hex
       have huniq : ∀ b < k, nExp ∈ B b → b = b₀ := fun b hb hm => by
         by_contra hne
-        exact Finset.disjoint_left.mp (hB_disj b (by omega) b₀ (by omega) hne)
+        exact Finset.disjoint_left.mp (hB_disj b (by wr_omega) b₀ (by wr_omega) hne)
           (List.mem_toFinset.mpr hm) (List.mem_toFinset.mpr hm₀)
       have haux : ∀ m ≤ k, ((List.range m).map fun b => if nExp ∈ B b then U.length else 0).sum =
           if b₀ < m then U.length else 0 := by
@@ -1135,13 +1135,13 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
         | zero => intro _; simp
         | succ m ih =>
           intro hm
-          rw [List.range_succ, List.map_append, List.sum_append, ih (by omega),
+          rw [List.range_succ, List.map_append, List.sum_append, ih (by wr_omega),
               List.map_singleton, List.sum_singleton]
           by_cases hmb : m = b₀
           · subst hmb; simp [hm₀]
-          · have hnot : nExp ∉ B m := fun h => hmb (huniq m (by omega) h)
+          · have hnot : nExp ∉ B m := fun h => hmb (huniq m (by wr_omega) h)
             simp only [hnot, ↓reduceIte, Nat.add_zero]
-            split_ifs <;> omega
+            split_ifs <;> wr_omega
       rw [haux k le_rfl, ite_eq_left hb₀]
     · have hzero : ∀ m ≤ k, ((List.range m).map fun b => if nExp ∈ B b then U.length else 0).sum = 0 := by
         intro m
@@ -1149,10 +1149,10 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
         | zero => intro _; simp
         | succ m ih =>
           intro hm
-          have hnot : nExp ∉ B m := fun h => hex ⟨m, by omega, h⟩
-          rw [List.range_succ, List.map_append, List.sum_append, ih (by omega),
+          have hnot : nExp ∉ B m := fun h => hex ⟨m, by wr_omega, h⟩
+          rw [List.range_succ, List.map_append, List.sum_append, ih (by wr_omega),
               List.map_singleton, List.sum_singleton, ite_eq_right hnot]
-      rw [hzero k le_rfl]; omega
+      rw [hzero k le_rfl]; wr_omega
   have hsum_exp : ((List.range N).map fun b => (expandBranch origV U nExp (B b)).length).sum ≤
       start B N + U.length := by
     have h1 : ∀ k ≤ N, ((List.range k).map fun b => (expandBranch origV U nExp (B b)).length).sum ≤
@@ -1164,9 +1164,9 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
         intro hk
         rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
             start_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-        have := ih (by omega)
+        have := ih (by wr_omega)
         have := hle_b k hk
-        omega
+        wr_omega
     exact (h1 N le_rfl).trans (Nat.add_le_add_left (hsum_in N le_rfl) _)
   have hbr_len : expandedBranchesEncLen origV U nExp N B =
       1 + N + ((List.range N).map fun b => (expandBranch origV U nExp (B b)).length).sum := by
@@ -1175,16 +1175,16 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
     have haux : ∀ (ls : List (List ℕ)), (ls.map fun x => x.length + 1).sum = ls.length + (ls.map List.length).sum := by
       intro ls; induction ls with
       | nil => simp
-      | cons a tl ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+      | cons a tl ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
     have := haux ((List.range N).map fun b => expandBranch origV U nExp (B b))
     simp only [List.length_map, List.length_range, List.map_map, Function.comp_def] at this ⊢
-    omega
+    wr_omega
   have h1 : expandedBranchesEncLen origV U nExp N B ≤ (p * p + 2) + (nExp + 1) + U.length := by
-    rw [hbr_len]; dsimp only [N] at hsum_exp hStart ⊢; omega
+    rw [hbr_len]; dsimp only [N] at hsum_exp hStart ⊢; wr_omega
   have h2 : folioApexExpandOutLen G origV U nExp p B ≤ nExp + U.length + 4 * p * p + 6 := by
     unfold folioApexExpandOutLen expandedApexModel MinorModel.encode
     rw [List.length_append]
-    set brOf := (List.range (p * p + 1)).foldl
+    wr_set brOf := (List.range (p * p + 1)).foldl
       (fun arr b => markBranch arr b (((List.range (p * p + 1)).map fun b =>
         expandBranch origV U nExp (B b)).getD b [])) (List.replicate G.n (p * p + 1))
     have he_len : (encList (scanApexJoinsPrefix G p brOf G.m)).length = 1 + apexEdgeCount p := by
@@ -1197,14 +1197,14 @@ theorem folioApexExpandOutLen_le {G : Graph} {origV U : List ℕ} {nExp p : ℕ}
               joinScanStep p brOf (scanApexJoinsPrefix G p brOf k) k (G.edges.getD k (0, 0)) := by
             simp [scanApexJoinsPrefix, List.range_succ]
           rw [hstep]; unfold joinScanStep; dsimp only; split_ifs <;> simp [ih]
-      simp only [List.length_cons, hsc G.m]; omega
+      simp only [List.length_cons, hsc G.m]; wr_omega
     have hae : apexEdgeCount p ≤ 3 * (p * p) := by
       unfold apexEdgeCount
       have hsub : p * (p - 1) ≤ p * p := Nat.mul_le_mul_left p (Nat.sub_le p 1)
-      omega
+      wr_omega
     have h4p : 4 * p * p = 4 * (p * p) := Nat.mul_assoc 4 p p
     change 1 + (expandedBranchesEncLen origV U nExp N B + _) ≤ _
-    rw [he_len, h4p]; omega
+    rw [he_len, h4p]; wr_omega
   exact ⟨h1, h2⟩
 
 /-! ## Section 3: Component-completion compressed residual graph `folioApexCompResGraph` -/
@@ -1247,7 +1247,7 @@ lemma cVerts_mem_iff {ctx : FolioApexCompCtx} {t : ℕ} {alive exposed hasY : Li
     folioApexAliveSet, Finset.mem_filter, Finset.mem_range, FolioApexCompCtx.xSet, mem_inXSet, ctx.hInX_len]
   constructor
   · rintro ⟨hu, hal, hin⟩
-    exact ⟨⟨hu, by omega⟩, fun h => h.2 hin⟩
+    exact ⟨⟨hu, by wr_omega⟩, fun h => h.2 hin⟩
   · rintro ⟨⟨hu, hal⟩, hnotX⟩
     have hal1 : alive.getD u 0 = 1 := (hinv.alive_bin u hu).resolve_left hal
     have hin0 : ctx.inX.getD u 0 = 0 := by
@@ -1329,15 +1329,15 @@ theorem folioApexCompResGraph_m_le {ctx : FolioApexCompCtx} {alive : List ℕ} :
         simp only [List.filterMap_cons]
         by_cases h1 : u < v
         · by_cases h2 : alive.getD v 0 = 1 ∧ ctx.inX.getD v 0 = 0
-          · rw [ite_eq_left ⟨h1, h2⟩, ite_eq_left h1]; simp only [List.length_cons]; omega
-          · rw [ite_eq_right (fun h => h2 h.2), ite_eq_left h1]; simp only [List.length_cons]; omega
+          · rw [ite_eq_left ⟨h1, h2⟩, ite_eq_left h1]; simp only [List.length_cons]; wr_omega
+          · rw [ite_eq_right (fun h => h2 h.2), ite_eq_left h1]; simp only [List.length_cons]; wr_omega
         · rw [ite_eq_right (fun h => h1 h.1), ite_eq_right h1]; exact ih
     · simp
   exact hle.trans (sum_filter_lt_incNbrList_le ctx.hSimple)
 
 theorem folioApexCompResGraph_isSimple {ctx : FolioApexCompCtx} {alive : List ℕ} :
     (folioApexCompResGraph ctx alive).IsSimple := by
-  set nC := (cVerts ctx.n₀ alive ctx.inX).length
+  wr_set nC := (cVerts ctx.n₀ alive ctx.inX).length
   have hlt : ∀ e ∈ (folioApexCompResGraph ctx alive).edges, e.1 < e.2 ∧ e.2 < nC := by
     intro e he
     simp only [folioApexCompResGraph, List.mem_flatMap, List.mem_range, cEdgesVert] at he
@@ -1372,7 +1372,7 @@ theorem folioApexCompResGraph_isSimple {ctx : FolioApexCompCtx} {alive : List �
           exact hne (cNewId_inj hk₁ hk₂ (congrArg Prod.fst (h₁.trans h₂.symm)))
         · simp at he₂
       · simp at he₁
-  exact ⟨fun e he => by change e.1 < nC ∧ e.2 < nC; have := hlt e he; omega,
+  exact ⟨fun e he => by change e.1 < nC ∧ e.2 < nC; have := hlt e he; wr_omega,
     fun e he => Nat.ne_of_lt (hlt e he).1,
     nodup_sym2_of_lt_nodup (fun e he => (hlt e he).1) hnd⟩
 
@@ -1393,7 +1393,7 @@ theorem folioApexCompResGraph_adj_iff {ctx : FolioApexCompCtx} {alive : List ℕ
       split_ifs at hfv with hc
       simp only [Option.some.injEq] at hfv; subst hfv
       have hv_lt : v < ctx.n₀ := incNbrList_lt ctx.hValid hv
-      have hadjH : ctx.H.adj.Adj u v := adj_iff_mem_incNbrList.mpr ⟨by omega, hv⟩
+      have hadjH : ctx.H.adj.Adj u v := adj_iff_mem_incNbrList.mpr ⟨by wr_omega, hv⟩
       rcases hjoin with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · rwa [cVerts_getD_cNewId hu huk, cVerts_getD_cNewId hv_lt hc.2]
       · rw [cVerts_getD_cNewId hv_lt hc.2, cVerts_getD_cNewId hu huk]; exact hadjH.symm
@@ -1421,7 +1421,7 @@ theorem folioApexCompResGraph_adj_iff {ctx : FolioApexCompCtx} {alive : List ℕ
 theorem folioApexCompResGraph_tw {ctx : FolioApexCompCtx} {alive exposed hasY : List ℕ}
     {s : ColoredGraph (ctx.a + 1)} (hinv : FolioApexSweepInv ctx (ctx.c - 1) alive exposed hasY s) :
     ∃ D : TreeDecomp, D.IsTreeDecomposition (folioApexCompResGraph ctx alive) ∧ D.WidthAtMost ctx.kDyn := by
-  set U_comp := folioApexAliveSet alive ctx.n₀ \ ctx.xSet
+  wr_set U_comp := folioApexAliveSet alive ctx.n₀ \ ctx.xSet
   refine folioApexCompRes_tw_of_final_sweep ctx.hValid folioApexCompResGraph_isSimple.1
     ((cVerts_mem_iff hinv _).mp (cVerts_nonempty_final hinv))
     (Finset.sdiff_subset.trans (Finset.filter_subset _ _))
@@ -1480,9 +1480,9 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
     D_i.WidthAtMost (3 * ctx.kDyn + 2) ∧
     D_i.encode.length = D_loc.encode.length ∧
     (∀ e ∈ D_i.treeEdges, e.1 < D_i.k ∧ e.2 < D_i.k) := by
-  set cv := cVerts ctx.n₀ alive ctx.inX
-  set U_i := folioApexCompU origV ctx alive
-  set D_i := folioApexMapTd U_i D_loc
+  wr_set cv := cVerts ctx.n₀ alive ctx.inX
+  wr_set U_i := folioApexCompU origV ctx alive
+  wr_set D_i := folioApexMapTd U_i D_loc
   have hU_len : U_i.length = cv.length := by simp [U_i, folioApexCompU, cv]
   have horig_inj : ∀ q₁ < ctx.n₀, ∀ q₂ < ctx.n₀, origV.getD q₁ 0 = origV.getD q₂ 0 → q₁ = q₂ := by
     intro q₁ h₁ q₂ h₂ heq
@@ -1512,11 +1512,11 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
     exact mt (hEmb.horig_X u (List.mem_range.mp (List.mem_filter.mp hu).1)).mp (Finset.mem_sdiff.mp hm).2
   have hk : D_i.k = D_loc.k := by simp [D_i, folioApexMapTd, TreeDecomp.k]
   have hU_get : ∀ j < cv.length, U_i.getD j 0 = origV.getD (cv.getD j 0) 0 := fun j hj => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj]
     simp [U_i, folioApexCompU, cv]
   have hU_inj : ∀ j₁ < cv.length, ∀ j₂ < cv.length, U_i.getD j₁ 0 = U_i.getD j₂ 0 → j₁ = j₂ := by
     intro j₁ h₁ j₂ h₂ heq
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at heq
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at heq
     exact (List.Nodup.getElem_inj_iff hU_nd).mp heq
   have hbag : ∀ t < D_loc.k, D_i.bag t = (D_loc.bag t).image fun j => U_i.getD j 0 := fun t ht => by
     have ht' : t < D_loc.bags.length := ht
@@ -1538,11 +1538,11 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
       rw [hbag t.1 ht, Finset.mem_image] at hv
       obtain ⟨j, hj, rfl⟩ := hv
       have hj_lt : j < cv.length := hTD.2.2.2.2.1 ⟨t.1, ht⟩ j hj
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact List.mem_toFinset.mpr (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.mem_toFinset.mpr (List.getElem_mem (by wr_omega))
     · intro v hv
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp hv)
-      have hj' : j < cv.length := by omega
+      have hj' : j < cv.length := by wr_omega
       obtain ⟨t, ht⟩ := hTD.2.2.2.2.2.1 j hj'
       refine ⟨⟨t.1, by rw [hk]; exact t.2⟩, ?_⟩
       rw [hbag t.1 t.2, Finset.mem_image]
@@ -1550,8 +1550,8 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
     · intro u hu v hv hadjG
       obtain ⟨iu, hiu, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp hu)
       obtain ⟨iv, hiv, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp hv)
-      have hiu' : iu < cv.length := by omega
-      have hiv' : iv < cv.length := by omega
+      have hiu' : iu < cv.length := by wr_omega
+      have hiv' : iv < cv.length := by wr_omega
       have hGu : U_i[iu]'hiu = origV.getD (cv.getD iu 0) 0 := by
         rw [← List.getD_eq_getElem _ _ hiu, hU_get iu hiu']
       have hGv : U_i[iv]'hiv = origV.getD (cv.getD iv 0) 0 := by
@@ -1572,7 +1572,7 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
         · exact ⟨iv, h1 ▸ ht1, List.getD_eq_getElem _ _ hiv⟩
     · intro v hv
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp hv)
-      have hj' : j < cv.length := by omega
+      have hj' : j < cv.length := by wr_omega
       refine induce_conn_of_iso' iso (T := {t : Fin D_loc.k | j ∈ D_loc.bag t.1})
         (fun t => ?_) (hTD.2.2.2.2.2.2.2 j hj')
       have ht : t.1 < D_loc.k := by rw [← hk]; exact t.2
@@ -1589,7 +1589,7 @@ theorem folioApexMapTd_valid {G : Graph} {X origV : List ℕ} {ctx : FolioApexCo
     rw [hbag t.1 ht]
     have h1 := Finset.card_image_le (s := D_loc.bag t.1) (f := fun j => U_i.getD j 0)
     have h2 : (D_loc.bag t.1).card ≤ widthTestBound ctx.kDyn := hW ⟨t.1, ht⟩
-    unfold widthTestBound at h2; omega
+    unfold widthTestBound at h2; wr_omega
   have hEncLen : D_i.encode.length = D_loc.encode.length := by
     unfold TreeDecomp.encode encLists encList
     rw [List.length_append, List.length_append]
@@ -1611,8 +1611,8 @@ theorem folioApexCompU_folio_eq {G : Graph} {X origV : List ℕ} {ctx : FolioApe
     folioOn G (X.toFinset ∪ U_i.toFinset) X.toFinset ctx.d =
       folioOn G (X.toFinset ∪ C_i) X.toFinset ctx.d := by
   classical
-  set U_i := folioApexCompU origV ctx alive
-  set C_i := (ctx.disc.map fun v => origV.getD v 0).toFinset
+  wr_set U_i := folioApexCompU origV ctx alive
+  wr_set C_i := (ctx.disc.map fun v => origV.getD v 0).toFinset
   have horig_inj : ∀ q₁ < ctx.n₀, ∀ q₂ < ctx.n₀, origV.getD q₁ 0 = origV.getD q₂ 0 → q₁ = q₂ := by
     intro q₁ h₁ q₂ h₂ heq
     rw [List.getD_eq_getElem _ _ (by rw [hEmb.horig_len]; exact h₁),

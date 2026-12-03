@@ -43,7 +43,7 @@ structure SideCut (sp : dr.Sep) (c : Fin 2) where
   A_off_rim : ∀ a ∈ A, ∀ o', a ∉ (dr.pic.Dcyc o' I.lv2).verts
   closed : ∀ u ∈ A, u ∉ S → ∀ v ∈ HV sp (toOp c), (dr.GH (toOp c)).adj.Adj u v → v ∈ A
   witness : ∀ {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side),
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side),
     (∀ w, side w = some (toOp c) → w ∉ A ∧ preSide sp w = some (toOp c)) →
     Lemma108Witness B x I.cyl I.π dr.famF c (rMap (I := I) (toOp c)) (bMap (I := I) (toOp c))
       (contC bc c) (contC bc 0 ∪ contC bc 1)
@@ -89,7 +89,7 @@ theorem exists_out (dr : I.Drawn D) (hM : M = lemma108M D p B) (ht : 2 ≤ M * x
     have h2 := I.hB
     rw [hM] at h1
     unfold lemma108M at h1
-    omega
+    wr_omega
   obtain ⟨sp⟩ := dr.exists_Sep hBx
   have sc : (c : Fin 2) → SideCut sp c := fun c => Classical.choice (exists_sideCut sp hBx c)
   obtain ⟨bc⟩ := (cutsOf sc).children

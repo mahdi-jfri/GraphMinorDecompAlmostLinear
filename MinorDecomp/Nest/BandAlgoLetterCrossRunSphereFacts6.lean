@@ -55,15 +55,15 @@ private lemma lcRun_x0_inG2_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs :
     have hx0_r : cr.x0 ∈ (idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) ⟨0, hr_pos⟩)).verts := by
       rw [hx0_eq]; exact List.getElem_mem _
     have hx1_r : rc2.x1 ∈ (idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩)
-        (sc.ext.sel ⟨1, by omega⟩))).verts := by
-      have h1 : rc2.x1 = su.cX ⟨1, by omega⟩ := hx1_eq.trans su.x1_eq
+        (sc.ext.sel ⟨1, by wr_omega⟩))).verts := by
+      have h1 : rc2.x1 = su.cX ⟨1, by wr_omega⟩ := hx1_eq.trans su.x1_eq
       rw [h1]; exact List.getElem_mem _
-    have hsel1 : 0 < (sc.ext.sel ⟨1, by omega⟩).1 := by
-      have h01 : sc.ext.sel ⟨0, by omega⟩ < sc.ext.sel ⟨1, by omega⟩ :=
-        sc.ext.hsel_mono (Fin.mk_lt_mk.mpr (by omega))
+    have hsel1 : 0 < (sc.ext.sel ⟨1, by wr_omega⟩).1 := by
+      have h01 : sc.ext.sel ⟨0, by wr_omega⟩ < sc.ext.sel ⟨1, by wr_omega⟩ :=
+        sc.ext.hsel_mono (Fin.mk_lt_mk.mpr (by wr_omega))
       exact Nat.lt_of_le_of_lt (Nat.zero_le _) h01
-    exact Set.disjoint_left.mp (su.disj_XX (i := ⟨0, hr_pos⟩) (j := sc.ext.sel ⟨1, by omega⟩)
-      (fun h => by have h1 := congrArg Fin.val h; dsimp at h1; omega)) hx0_r (heq ▸ hx1_r)
+    exact Set.disjoint_left.mp (su.disj_XX (i := ⟨0, hr_pos⟩) (j := sc.ext.sel ⟨1, by wr_omega⟩)
+      (fun h => by have h1 := congrArg Fin.val h; dsimp at h1; wr_omega)) hx0_r (heq ▸ hx1_r)
   let L := cr.Ω_g.rotate (cr.Ω_g.idxOf cr.x0)
   have hL_pos : 0 < L.length := by rw [List.length_rotate]; exact List.length_pos_of_mem hx0_mem_Ω
   have hL0 : L[0]'hL_pos = cr.x0 := by
@@ -72,7 +72,7 @@ private lemma lcRun_x0_inG2_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs :
     simp only [Nat.mod_eq_of_lt (List.idxOf_lt_length_of_mem hx0_mem_Ω), List.getElem_idxOf]
   have ha0_pos : 0 < L.idxOf rc2.x1 := by
     by_contra h0
-    have h0' : L.idxOf rc2.x1 = 0 := by omega
+    have h0' : L.idxOf rc2.x1 = 0 := by wr_omega
     have hx1_mem : rc2.x1 ∈ L := by
       rw [List.mem_rotate, hΩ_g_eq]
       have : rc2.x1 ∈ su.Ωc := by rw [← hΩc_su, hΩc, hXb]; simp
@@ -122,12 +122,12 @@ private lemma lcRun_ring4_of_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs 
   have hS2p := su.rail_props su.bS su.bS_inner.1 su.bS_inner.2
   have hΩc_len_le : sp.Xb.length + sp.inG1.length + sp.Yb.length + sp.inG2.length ≤ rf.M_A.F := by
     have hlen : sp.Ωc.length = sp.Xb.length + sp.inG1.length + sp.Yb.length + sp.inG2.length := by
-      rw [hΩc]; simp [List.length_append]; omega
+      rw [hΩc]; simp [List.length_append]; wr_omega
     rw [← hlen, hΩc_su, hM_A]
     exact lcRun_nodup_faceLabs_length_le_F ch.W1.hΩ ch.W1.hΩnd
   have hΛ_len_le : sp.Xb.length + rc2.inR.length + sp.Yb.length + rc2.inL.length ≤ rf.M_R.F := by
     have hlen : sp.Λ.length = sp.Xb.length + rc2.inR.length + sp.Yb.length + rc2.inL.length := by
-      rw [hΛ]; simp [List.length_append]; omega
+      rw [hΛ]; simp [List.length_append]; wr_omega
     rw [← hlen, hΛ_su, hM_R]
     exact lcRun_nodup_faceLabs_length_le_F ch.S1.hΩ ch.S1.hΩnd
   have htd_le : ∀ {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (c : LetterChord M f Ω),
@@ -136,7 +136,7 @@ private lemma lcRun_ring4_of_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs 
     have h1 : c.Φ.length ≤ c.C.length := by change c.Φ.length ≤ (c.Φ ++ _).length; simp
     have h2 : c.C.length ≤ M.F := lcRun_map_isCycle_length_le_F c.isCycle
     have h3 : c.nds.length = c.Φ.length + 1 := c.hlen
-    simp only [List.length_dropLast, List.length_tail]; omega
+    simp only [List.length_dropLast, List.length_tail]; wr_omega
   exact lcRun_ring4_bounds hMA_S hMR_S hΩc_len_le hΛ_len_le
     (by rw [hW1_m.2.1, hM_A]; exact htd_le ch.W1)
     (by rw [hS1_m.2.1, hM_R]; exact htd_le ch.S1)
@@ -148,9 +148,9 @@ private lemma lcRun_ring4_of_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs 
     (fun v hv => hOmG_lt v (by rw [hΩ_g_eq]; exact su.mem_Ωc.mp (by rw [← hΩc_su, hΩc]; simp [hv])))
     (fun v hv => hOmG_lt v (by rw [hΩ_g_eq]; exact su.mem_Ωc.mp (by rw [← hΩc_su, hΩc]; simp [hv])))
     (fun v hv => by rw [hinR] at hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-                    exact sc.ext.rc.emb.hv_lt u ((sc.ext.hst_paths ⟨8 * idx.n - 2, by omega⟩).2.2.2.1 u (lcRun_tail_dropLast_mem (rc.prep.rect.hR_sub u hu))))
+                    exact sc.ext.rc.emb.hv_lt u ((sc.ext.hst_paths ⟨8 * idx.n - 2, by wr_omega⟩).2.2.2.1 u (lcRun_tail_dropLast_mem (rc.prep.rect.hR_sub u hu))))
     (fun v hv => by rw [hinL] at hv; obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-                    exact sc.ext.rc.emb.hv_lt u ((sc.ext.hst_paths ⟨1, by omega⟩).2.2.2.1 u (lcRun_tail_dropLast_mem (rc.prep.rect.hL_sub u hu))))
+                    exact sc.ext.rc.emb.hv_lt u ((sc.ext.hst_paths ⟨1, by wr_omega⟩).2.2.2.1 u (lcRun_tail_dropLast_mem (rc.prep.rect.hL_sub u hu))))
     (fun v hv => by rw [hW1_m.2.1] at hv; exact hW1p.1.2.2.2.1 v (ch.W1_sub.subset hv))
     (fun v hv => by rw [hS1_m.2.1] at hv; exact hS1p.1.2.2.2.1 v (ch.S1_sub.subset hv))
     (fun v hv => by rw [hW2_m.2.1] at hv; exact hW2p.1.2.2.2.1 v (ch.W2_sub.subset hv))
@@ -347,7 +347,7 @@ private theorem lcRun_levelOf_fvar {idx : Lemma107Idx} {hn10 : 10 ≤ idx.n} {hs
   obtain ⟨hC, hL⟩ := lcRun_level_fvar cr rc2 sp hsHost chTab S_sz shC hg_room
     hS_cyl hS_rails hRailsS hradX_eq hradY_eq hbx_eq hby_eq hring_eq hax_eq hay_eq
     hD_eq hΓ_eq hchTab_len hchTab_lookup i hi
-  exact ⟨hi, by clear * - hi hg_room; omega, hC, hL⟩
+  exact ⟨hi, by clear * - hi hg_room; wr_omega, hC, hL⟩
 
 public section
 
@@ -385,7 +385,7 @@ theorem lcRunSphereFacts_of_valid (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
       (∀ v ∈ Ci.verts, v < idx.S.graph.n) ∧ (∀ e ∈ Ci.edges, e < idx.S.graph.m) ∧
       Ci.verts.length ≤ idx.cylEnc.length := by
     intro i hi
-    have hlt : (letterCrossCropDet idx).g + 1 + i < idx.s := by clear * - hi hg_room; omega
+    have hlt : (letterCrossCropDet idx).g + 1 + i < idx.s := by clear * - hi hg_room; wr_omega
     have hgc := (idx.hN.grounded ⟨(letterCrossCropDet idx).g + 1 + i, hlt⟩).1
     exact ⟨hlt, hgc.2.1, hgc.1, hgc.2.2.2.2.1, lcRun_cycle_edges_lt hgc,
       lcRun_ring_verts_le_cylEnc idx ⟨(letterCrossCropDet idx).g + 1 + i, hlt⟩⟩
@@ -544,14 +544,14 @@ theorem lcRunSphereFacts_of_valid (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
        if h : j < idx.K then idx.P ⟨j, h⟩ else ⟨[], []⟩) = su.radX k := fun k => by
     have hsel : (letterCrossRectDet idx (letterCrossCropDet idx) st).selAll.getD k.1 0 = (sc.ext.sel k).1 := by
       rw [sc.hselAll, List.getD_eq_getElem _ _ (by simp [k.2]), List.getElem_ofFn]
-    have hlt : (sc.ext.sel k).1 < idx.K := by have h1 := (sc.ext.sel k).2; clear * - h1 h2r_K; omega
+    have hlt : (sc.ext.sel k).1 < idx.K := by have h1 := (sc.ext.sel k).2; clear * - h1 h2r_K; wr_omega
     simp only [hsel, dite_eq_left hlt]; rfl
   have hradY_eq : ∀ k : Fin (8 * idx.n),
       (let j := (letterCrossRectDet idx (letterCrossCropDet idx) st).selAll.getD k.1 0
        if h : idx.r + j < idx.K then idx.P ⟨idx.r + j, h⟩ else ⟨[], []⟩) = su.radY k := fun k => by
     have hsel : (letterCrossRectDet idx (letterCrossCropDet idx) st).selAll.getD k.1 0 = (sc.ext.sel k).1 := by
       rw [sc.hselAll, List.getD_eq_getElem _ _ (by simp [k.2]), List.getElem_ofFn]
-    have hlt : idx.r + (sc.ext.sel k).1 < idx.K := by have h1 := (sc.ext.sel k).2; clear * - h1 h2r_K; omega
+    have hlt : idx.r + (sc.ext.sel k).1 < idx.K := by have h1 := (sc.ext.sel k).2; clear * - h1 h2r_K; wr_omega
     simp only [hsel, dite_eq_left hlt]; rfl
   have hbx_eq : ∀ k : Fin (8 * idx.n),
       (letterCrossCropDet idx).bX0.getD ((letterCrossRectDet idx (letterCrossCropDet idx) st).selAll.getD k.1 0) 0 =
@@ -619,7 +619,7 @@ theorem lcRunSphereFacts_of_valid (idx : Lemma107Idx) (hℓ : idx.ℓ = .crossca
       (letterCrossRefineDet (letterCrossCropDet idx)
         (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_R.F ≤ lcRunStageSize idx st ∧
       (Transaction.mk (letterCrossRectDet idx (letterCrossCropDet idx) st).rails_S).encode.length ≤
-        lcRunStageSize idx st := by clear * - ; unfold lcRunStageSize; dsimp only; omega
+        lcRunStageSize idx st := by clear * - ; unfold lcRunStageSize; dsimp only; wr_omega
   have hRing4 := lcRun_ring4_of_fvar (rfc := rfc) (letterCrossCropDet idx)
     (letterCrossRectDet idx (letterCrossCropDet idx) st)
     (letterCrossRefineDet (letterCrossCropDet idx) (letterCrossRectDet idx (letterCrossCropDet idx) st))

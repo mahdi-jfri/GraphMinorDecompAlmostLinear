@@ -30,11 +30,11 @@ open WordRAM WordRAM.Sep WordRAM.Std
 /-- Reading the parts `a, …, a + n - 1` of `ls` one by one gives the slice of `ls`. -/
 theorem map_range'_getD (ls : List (List ℕ)) {a n : ℕ} (h : a + n ≤ ls.length) :
     (List.range' a n).map (fun i => ls.getD i []) = (ls.drop a).take n := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 h2
   simp only [List.length_map, List.length_range'] at h1
   rw [List.getElem_map, List.getElem_range', List.getElem_take, List.getElem_drop,
-    List.getD_eq_getElem _ _ (by omega)]
+    List.getD_eq_getElem _ _ (by wr_omega)]
   simp
 
 private theorem seg (pre l post : List (List ℕ)) {n : ℕ} (hn : n ≤ l.length) :
@@ -64,23 +64,23 @@ theorem cylParts_restrict {s' K' : ℕ} (hs' : s' ≤ s) (hK' : K' ≤ K) :
       [s', K', R.cells.length] :: (restrictSel s K s' K' R.cells.length).map
         (fun i => (cylParts T hR arcChoice hN P).getD i []) := by
   have hlen := cylParts_length T hR arcChoice hN P
-  set ls := cylParts T hR arcChoice hN P with hls
+  wr_set ls := cylParts T hR arcChoice hN P with hls
   unfold restrictSel
   simp only [List.map_append]
-  rw [map_range'_getD ls (by omega), map_range'_getD ls (by omega), map_range'_getD ls (by omega),
-    map_range'_getD ls (by omega), map_range'_getD ls (by omega), map_range'_getD ls (by omega)]
-  set H : List (List ℕ) := [S.graph.encode, S.sites, R.encode, T.map.encode,
+  rw [map_range'_getD ls (by wr_omega), map_range'_getD ls (by wr_omega), map_range'_getD ls (by wr_omega),
+    map_range'_getD ls (by wr_omega), map_range'_getD ls (by wr_omega), map_range'_getD ls (by wr_omega)]
+  wr_set H : List (List ℕ) := [S.graph.encode, S.sites, R.encode, T.map.encode,
       [T.outerFlag.1, T.centerFlag.1],
       List.ofFn (fun i => (T.shrunkFace (fun _ => false) i).1),
       List.ofFn (fun i => (T.shrunkFace (fun _ => true) i).1),
       List.ofFn (fun i => (arcChoice i).toNat)] with hH
-  set A := List.ofFn (fun i => (C i).verts) with hA
-  set B := List.ofFn (fun i => (C i).edges) with hB
-  set D := List.ofFn (fun k => (P k).verts) with hD
-  set E := List.ofFn (fun k => (P k).edges) with hE
-  set F := List.ofFn (fun i => T.innerMask arcChoice
+  wr_set A := List.ofFn (fun i => (C i).verts) with hA
+  wr_set B := List.ofFn (fun i => (C i).edges) with hB
+  wr_set D := List.ofFn (fun k => (P k).verts) with hD
+  wr_set E := List.ofFn (fun k => (P k).edges) with hE
+  wr_set F := List.ofFn (fun i => T.innerMask arcChoice
       (T.fullTrace hR (hN.grounded i) (hN.avoids_center i))) with hF
-  set G := List.ofFn T.chordWords with hG
+  wr_set G := List.ofFn T.chordWords with hG
   have hls' : ls = [s, K, R.cells.length] :: (H ++ A ++ B ++ D ++ E ++ F ++ G) := by
     simp only [hls, cylParts, H, A, B, D, E, F, G]; rfl
   have hHl : H.length = 8 := rfl
@@ -104,37 +104,37 @@ theorem cylParts_restrict {s' K' : ℕ} (hs' : s' ≤ s) (hK' : K' ≤ K) :
     rw [hls']; simp only [List.append_assoc, List.cons_append, List.nil_append, List.append_nil]
   have h1 : (ls.drop 1).take (8 + s') = H ++ A.take s' := by
     have := seg [[s, K, R.cells.length]] (H ++ A) (B ++ D ++ E ++ F ++ G)
-      (n := 8 + s') (by simp only [List.length_append]; omega)
+      (n := 8 + s') (by simp only [List.length_append]; wr_omega)
     rw [← e1] at this
     rw [show (1 : ℕ) = [[s, K, R.cells.length]].length from rfl, this, List.take_append,
-      List.take_of_length_le (by omega), hHl, Nat.add_sub_cancel_left]
+      List.take_of_length_le (by wr_omega), hHl, Nat.add_sub_cancel_left]
   have h2 : (ls.drop (9 + s)).take s' = B.take s' := by
-    have := seg ([[s, K, R.cells.length]] ++ H ++ A) B (D ++ E ++ F ++ G) (n := s') (by omega)
+    have := seg ([[s, K, R.cells.length]] ++ H ++ A) B (D ++ E ++ F ++ G) (n := s') (by wr_omega)
     rw [← e2] at this
     rw [show 9 + s = ([[s, K, R.cells.length]] ++ H ++ A).length by
-      simp only [List.length_append]; simp only [List.length_singleton]; omega, this]
+      simp only [List.length_append]; simp only [List.length_singleton]; wr_omega, this]
   have h3 : (ls.drop (9 + 2 * s)).take K' = D.take K' := by
-    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B) D (E ++ F ++ G) (n := K') (by omega)
+    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B) D (E ++ F ++ G) (n := K') (by wr_omega)
     rw [← e3] at this
     rw [show 9 + 2 * s = ([[s, K, R.cells.length]] ++ H ++ A ++ B).length by
-      simp only [List.length_append]; simp only [List.length_singleton]; omega, this]
+      simp only [List.length_append]; simp only [List.length_singleton]; wr_omega, this]
   have h4 : (ls.drop (9 + 2 * s + K)).take K' = E.take K' := by
-    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D) E (F ++ G) (n := K') (by omega)
+    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D) E (F ++ G) (n := K') (by wr_omega)
     rw [← e4] at this
     rw [show 9 + 2 * s + K = ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D).length by
-      simp only [List.length_append]; simp only [List.length_singleton]; omega, this]
+      simp only [List.length_append]; simp only [List.length_singleton]; wr_omega, this]
   have h5 : (ls.drop (9 + 2 * s + 2 * K)).take s' = F.take s' := by
-    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D ++ E) F G (n := s') (by omega)
+    have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D ++ E) F G (n := s') (by wr_omega)
     rw [← e5] at this
     rw [show 9 + 2 * s + 2 * K = ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D ++ E).length by
-      simp only [List.length_append]; simp only [List.length_singleton]; omega, this]
+      simp only [List.length_append]; simp only [List.length_singleton]; wr_omega, this]
   have h6 : (ls.drop (9 + 3 * s + 2 * K)).take R.cells.length = G := by
     have := seg ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D ++ E ++ F) G [] (n := R.cells.length)
-      (by omega)
+      (by wr_omega)
     rw [← e6] at this
     rw [show 9 + 3 * s + 2 * K = ([[s, K, R.cells.length]] ++ H ++ A ++ B ++ D ++ E ++ F).length by
-      simp only [List.length_append]; simp only [List.length_singleton]; omega, this,
-      List.take_of_length_le (by omega)]
+      simp only [List.length_append]; simp only [List.length_singleton]; wr_omega, this,
+      List.take_of_length_le (by wr_omega)]
   rw [h1, h2, h3, h4, h5, h6, hA, hB, hD, hE, hF, take_ofFn _ hs', take_ofFn _ hs',
     take_ofFn _ hK', take_ofFn _ hK', take_ofFn _ hs']
   rfl
@@ -206,18 +206,18 @@ theorem copyParts_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     Meets w p f ((copyPartsSpec w).withCost fun x _ =>
       80 * x.2.length + 21 * (selParts x.1 x.2).flatten.length + 50) := by
   sep_enter ⟨ls, sel⟩ with hw hsel hsrc hselp hout
-  set L := selParts ls sel with hL
+  wr_set L := selParts ls sel with hL
   have hLlen : L.length = sel.length := by simp [L, selParts]
   have hElen : (encParts L).length = sel.length + 2 + L.flatten.length := by
     rw [encParts_length, hLlen, List.length_flatten]
-  set F := L.flatten.length with hF
-  set PS := partStarts (sel.length + 2) L with hPS
+  wr_set F := L.flatten.length with hF
+  wr_set PS := partStarts (sel.length + 2) L with hPS
   have hPSlen : PS.length = sel.length + 1 := by rw [hPS, partStarts_length, hLlen]
   have hfree : Assn.free out (encParts L).length = (out ↦ 0) *
       (Assn.list (out + 1) (PS.take 0 ++ (List.replicate (sel.length + 1) 0).drop 0) *
       Assn.list (out + sel.length + 2) ((L.take 0).flatten ++ List.replicate (F - 0) 0)) := by
-    rw [hElen, show sel.length + 2 + F = 1 + ((sel.length + 1) + F) by omega,
-      free_cut out 1 _ (out + 1) rfl, free_cut (out + 1) (sel.length + 1) F (out + sel.length + 2) (by omega),
+    rw [hElen, show sel.length + 2 + F = 1 + ((sel.length + 1) + F) by wr_omega,
+      free_cut out 1 _ (out + 1) rfl, free_cut (out + 1) (sel.length + 1) F (out + sel.length + 2) (by wr_omega),
       free_one]
     simp only [Assn.free, List.take_zero, List.drop_zero, List.nil_append, List.flatten_nil,
       Nat.sub_zero]
@@ -237,34 +237,34 @@ theorem copyParts_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   · have hi : sel[i] < ls.length := hsel _ (List.getElem_mem hhi)
     have hps : ∀ j ≤ ls.length, partStart ls j ≤ (encParts ls).length := fun j hj =>
       (partStart_length ls) ▸ partStart_mono ls hj
-    have hls2 : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; omega
+    have hls2 : ls.length + 2 ≤ (encParts ls).length := by rw [encParts_length]; wr_omega
     sep_step
     sep_step
     sep_step
     have e1 := hst.trans (getElem_of_getD' (show sel[i] + 1 = sel[i] + 1 from rfl)
-      (encParts_getD_start ls hi.le) (by omega))
+      (encParts_getD_start ls hi.le) (by wr_omega))
     subst e1
-    have e2 := hen.trans (getElem_of_getD' (show sel[i] + 2 = (sel[i] + 1) + 1 by omega)
-      (encParts_getD_start ls hi) (by omega))
+    have e2 := hen.trans (getElem_of_getD' (show sel[i] + 2 = (sel[i] + 1) + 1 by wr_omega)
+      (encParts_getD_start ls hi) (by wr_omega))
     subst e2
-    have hLi : L[i]'(by omega) = ls.getD sel[i] [] := by simp [L, selParts]
+    have hLi : L[i]'(by wr_omega) = ls.getD sel[i] [] := by simp [L, selParts]
     have hlenp : partStart ls (sel[i] + 1) - partStart ls sel[i] = (ls.getD sel[i] []).length := by
-      rw [partStart_succ ls hi]; omega
+      rw [partStart_succ ls hi]; wr_omega
     have hdp : (L.take (i + 1)).flatten.length = (L.take i).flatten.length +
         (ls.getD sel[i] []).length := by
-      rw [flatten_take_succ (by omega), List.length_append, hLi]
+      rw [flatten_take_succ (by wr_omega), List.length_append, hLi]
     have hdpF := flatten_take_length_le L (i + 1)
     have hpsle := hps (sel[i] + 1) hi
-    have hmono := partStart_mono ls (show sel[i] ≤ sel[i] + 1 by omega)
-    have hPSi : PS[i]'(by omega) = sel.length + 2 + (L.take i).flatten.length := by
-      have h1 := partStarts_getD (sel.length + 2) L (i := i) (by rw [hLlen]; omega)
-      rw [← hPS, List.getD_eq_getElem _ _ (by rw [hPSlen]; omega)] at h1
+    have hmono := partStart_mono ls (show sel[i] ≤ sel[i] + 1 by wr_omega)
+    have hPSi : PS[i]'(by wr_omega) = sel.length + 2 + (L.take i).flatten.length := by
+      have h1 := partStarts_getD (sel.length + 2) L (i := i) (by rw [hLlen]; wr_omega)
+      rw [← hPS, List.getD_eq_getElem _ _ (by rw [hPSlen]; wr_omega)] at h1
       rw [h1, List.length_flatten]
     sep_step
     have hH : (PS.take i ++ (List.replicate (sel.length + 1) 0).drop i).set
         i (sel.length + 2 + (L.take i).flatten.length) =
         PS.take (i + 1) ++ (List.replicate (sel.length + 1) 0).drop (i + 1) :=
-      set_take_append_drop (by omega) (by simp; omega) hPSi
+      set_take_append_drop (by wr_omega) (by simp; wr_omega) hPSi
     rw [hH]
     sep_step from (encParts ls, (L.take i).flatten ++
       List.replicate (F - (L.take i).flatten.length) 0, partStart ls sel[i],
@@ -278,25 +278,25 @@ theorem copyParts_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         (L.take (i + 1)).flatten ++ List.replicate (F - (L.take (i + 1)).flatten.length) 0 := by
       have hrep : F - (L.take i).flatten.length - ((L.take i).flatten.length +
           (partStart ls (sel[i] + 1) - partStart ls sel[i]) - (L.take i).flatten.length) =
-          F - (L.take (i + 1)).flatten.length := by omega
+          F - (L.take (i + 1)).flatten.length := by wr_omega
       rw [List.take_left' rfl, encParts_part ls hi, List.drop_append,
-        List.drop_eq_nil_of_le (by omega), List.nil_append, List.drop_replicate, hrep,
-        flatten_take_succ (L := L) (i := i) (by omega), hLi, List.append_assoc]
+        List.drop_eq_nil_of_le (by wr_omega), List.nil_append, List.drop_replicate, hrep,
+        flatten_take_succ (L := L) (i := i) (by wr_omega), hLi, List.append_assoc]
     rw [hD]
     sep_step
-  · have hPSn : PS[sel.length]'(by omega) =
+  · have hPSn : PS[sel.length]'(by wr_omega) =
         sel.length + 2 + (L.take sel.length).flatten.length := by
       have h1 := partStarts_getD (sel.length + 2) L (i := sel.length) (by rw [hLlen])
-      rw [← hPS, List.getD_eq_getElem _ _ (by rw [hPSlen]; omega)] at h1
+      rw [← hPS, List.getD_eq_getElem _ _ (by rw [hPSlen]; wr_omega)] at h1
       rw [h1, List.length_flatten]
-    have hLt : L.take sel.length = L := List.take_of_length_le (by omega)
+    have hLt : L.take sel.length = L := List.take_of_length_le (by wr_omega)
     have hval : sel.length + 2 + (L.take sel.length).flatten.length < 2 ^ w := by
-      rw [hLt]; omega
+      rw [hLt]; wr_omega
     sep_step
     have hH : (PS.take sel.length ++ (List.replicate (sel.length + 1) 0).drop sel.length).set
         sel.length (sel.length + 2 + (L.take sel.length).flatten.length) = PS := by
-      rw [set_take_append_drop (by omega) (by simp; omega) hPSn,
-        List.take_of_length_le (by omega), List.drop_of_length_le (by simp), List.append_nil]
+      rw [set_take_append_drop (by wr_omega) (by simp; wr_omega) hPSn,
+        List.take_of_length_le (by wr_omega), List.drop_of_length_le (by simp), List.append_nil]
     rw [hH]
     sep_apply (show (out ↦ sel.length) * Assn.list (out + 1) PS *
         Assn.list (out + sel.length + 2)
@@ -304,9 +304,9 @@ theorem copyParts_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         = Assn.list out (encParts L) by
       rw [hLt, Nat.sub_self, List.replicate_zero, List.append_nil, encParts, hLlen, ← hPS,
         Assn.list_append, Assn.list_cons, List.length_cons, hPSlen,
-        show out + (sel.length + 1 + 1) = out + sel.length + 2 by omega])
+        show out + (sel.length + 1 + 1) = out + sel.length + 2 by wr_omega])
     sep_run
     all_goals (try rw [hLt])
-    all_goals omega
+    all_goals wr_omega
 
 end MinorDecomp

@@ -92,16 +92,16 @@ def LetterHandleInputStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = su.openPorts →
     (∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) →
     Nonempty (LetterHandleHostInput S su.Zs su.Vout su.Eout sph) ∧
     ((∀ v ∈ su.Vout, v ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
       ∀ e ∈ su.Eout, e ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).edges) ∧
+        have := bandStep_g_room hn hc_room; wr_omega⟩).edges) ∧
     ∀ (φ : Fin 2) (t : Fin n),
-      ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by omega⟩)).verts, v ∉ su.Vout
+      ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩)).verts, v ∉ su.Vout
 
 /-- **The gap radial paths of a handle** (Lemma 10.7). Take the restriction `su`
 of a handle band whose gap radial paths are `P (gap 0 k)` (as `LetterHandleSetupStatement` gives
@@ -133,7 +133,7 @@ def LetterHandleRaysStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = su.openPorts →
   ∀ (Z : Finset ℕ), (∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u) →
     (∀ v ∈ (T.outerSubgraph arcChoice su.ext.rc.Γ_g).verts,
@@ -149,10 +149,10 @@ def LetterHandleRaysStatement : Prop :=
     (∀ o k (i : Fin (3 * n + 2)),
       (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
         (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts)) ∧
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
       ∀ j < (P (gap o k)).verts.length,
         (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts →
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
         j < cut o k) ∧
     (∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
       ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)) ∧
@@ -178,7 +178,7 @@ def LetterHandleRaysStatement : Prop :=
         (sph.D i).verts.reverse) ∧
     (∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
       v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-        have := bandStep_g_room hn hc_room; omega⟩).verts)
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts)
 
 end
 

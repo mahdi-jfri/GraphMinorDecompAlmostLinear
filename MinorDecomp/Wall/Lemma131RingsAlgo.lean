@@ -119,7 +119,7 @@ private lemma targets_len_rings (g : ℕ → List ℕ) (k : ℕ) : (targets k g)
 private lemma targets_drop_take_rings (n : ℕ) (g : ℕ → List ℕ) {i : ℕ} (hi : i < n) :
     ((targets n g).drop (start g i)).take (g i).length = g i := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     have hsp : targets (m + 1) g = targets m g ++ g m := by
       change (List.range (m + 1)).flatMap g = (List.range m).flatMap g ++ g m
@@ -128,12 +128,12 @@ private lemma targets_drop_take_rings (n : ℕ) (g : ℕ → List ℕ) {i : ℕ}
     rw [hsp]
     by_cases him : i < m
     · have hle : start g i + (g i).length ≤ (targets m g).length := by
-        rw [hml, ← start_succ]; exact start_mono g (by omega)
-      rw [List.drop_append_of_le_length (by omega), List.take_append_of_le_length (by simp; omega)]
+        rw [hml, ← start_succ]; exact start_mono g (by wr_omega)
+      rw [List.drop_append_of_le_length (by wr_omega), List.take_append_of_le_length (by simp; wr_omega)]
       exact ih him
-    · have heq : i = m := by omega
+    · have heq : i = m := by wr_omega
       subst heq
-      rw [List.drop_append_of_le_length (by omega), List.drop_of_length_le (by rw [hml]),
+      rw [List.drop_append_of_le_length (by wr_omega), List.drop_of_length_le (by rw [hml]),
           List.nil_append, List.take_length]
 
 private lemma targets_getD_rings (n : ℕ) (g : ℕ → List ℕ) {i t : ℕ} (hi : i < n)
@@ -141,12 +141,12 @@ private lemma targets_getD_rings (n : ℕ) (g : ℕ → List ℕ) {i t : ℕ} (h
     (targets n g).getD (start g i + t) 0 = (g i)[t]'ht := by
   have hdt := targets_drop_take_rings n g hi
   have hle : start g i + (g i).length ≤ (targets n g).length := by
-    rw [targets_len_rings, ← start_succ]; exact start_mono g (by omega)
-  have hget : (targets n g)[start g i + t]'(by omega) = (g i)[t]'ht := by
+    rw [targets_len_rings, ← start_succ]; exact start_mono g (by wr_omega)
+  have hget : (targets n g)[start g i + t]'(by wr_omega) = (g i)[t]'ht := by
     have h1 : (((targets n g).drop (start g i)).take (g i).length)[t]'(by rw [hdt]; exact ht) =
         (g i)[t]'ht := by simp [hdt]
     simpa [List.getElem_take, List.getElem_drop] using h1
-  rw [List.getD_eq_getElem _ _ (by omega), hget]
+  rw [List.getD_eq_getElem _ _ (by wr_omega), hget]
 
 public theorem emitWorkOrdCells_meets {w : ℕ} {p : Program} {f emitCellRelP : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some (emitWorkOrdCells emitCellRelP))
@@ -175,14 +175,14 @@ public theorem emitWorkOrdCells_meets {w : ℕ} {p : Program} {f emitCellRelP : 
   have henc_le : ∀ t ≤ idxs.length, (S.encoded t).length ≤ totLen := fun t ht => by
     have hsp : List.range idxs.length = List.range t ++ (List.range idxs.length).drop t := by
       have htk : (List.range idxs.length).take t = List.range t := by
-        apply List.ext_getElem; · simp; omega
+        apply List.ext_getElem; · simp; wr_omega
         · intro _ _ _; simp
       rw [← htk, List.take_append_drop]
     have : totLen = (S.encoded t).length +
         (((List.range idxs.length).drop t).map S.mkCell |>.flatMap Cell.encode).length := by
       dsimp only [totLen, EmitWorkOrdInput.encoded]
       conv_lhs => rw [hsp]; simp only [List.map_append, List.flatMap_append, List.length_append]
-    omega
+    wr_omega
   have hinit0 : Assn.list pOut pref * Assn.free (pOut + pref.length) rem =
       Assn.list pOut (pref ++ S.encoded 0) *
       Assn.free (pOut + (pref.length + (S.encoded 0).length)) (rem - (S.encoded 0).length) := by
@@ -203,42 +203,42 @@ public theorem emitWorkOrdCells_meets {w : ℕ} {p : Program} {f emitCellRelP : 
       Assn.list pCF cellFace, Assn.list pVTW vToWork,
       Assn.list pOut (pref ++ S.encoded t),
       Assn.free (pOut + (pref.length + (S.encoded t).length)) (rem - (S.encoded t).length)]⟩) with st
-  · have ht : t < idxs.length := by omega
+  · have ht : t < idxs.length := by wr_omega
     let i0 := idxs[t]'ht
     have hi0_ok := hidxOk i0 (List.getElem_mem ht)
     have hi0 : i0 < nC := hi0_ok.1
     have hi0_g : idxs.getD t 0 = i0 := List.getD_eq_getElem _ _ ht
-    have hP0 : (offsets nC fP)[i0]'(by rw [hPO_l]; omega) = start fP i0 := by simp [offsets]
-    have hP1 : (offsets nC fP)[i0 + 1]'(by rw [hPO_l]; omega) = start fP (i0 + 1) := by simp [offsets]
+    have hP0 : (offsets nC fP)[i0]'(by rw [hPO_l]; wr_omega) = start fP i0 := by simp [offsets]
+    have hP1 : (offsets nC fP)[i0 + 1]'(by rw [hPO_l]; wr_omega) = start fP (i0 + 1) := by simp [offsets]
     have hPL : start fP (i0 + 1) - start fP i0 = (fP i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hV0 : (offsets nC fV)[i0]'(by rw [hVO_l]; omega) = start fV i0 := by simp [offsets]
-    have hV1 : (offsets nC fV)[i0 + 1]'(by rw [hVO_l]; omega) = start fV (i0 + 1) := by simp [offsets]
+    have hV0 : (offsets nC fV)[i0]'(by rw [hVO_l]; wr_omega) = start fV i0 := by simp [offsets]
+    have hV1 : (offsets nC fV)[i0 + 1]'(by rw [hVO_l]; wr_omega) = start fV (i0 + 1) := by simp [offsets]
     have hVL : start fV (i0 + 1) - start fV i0 = (fV i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hE0 : (offsets (idxs.length + 1) fE)[t + 1]'(by rw [hBO_l]; omega) = start fE (t + 1) := by simp [offsets]
-    have hE1 : (offsets (idxs.length + 1) fE)[t + 1 + 1]'(by rw [hBO_l]; omega) = start fE (t + 2) := by simp [offsets]
+    have hE0 : (offsets (idxs.length + 1) fE)[t + 1]'(by rw [hBO_l]; wr_omega) = start fE (t + 1) := by simp [offsets]
+    have hE1 : (offsets (idxs.length + 1) fE)[t + 1 + 1]'(by rw [hBO_l]; wr_omega) = start fE (t + 2) := by simp [offsets]
     have hEL : start fE (t + 2) - start fE (t + 1) = (fE (t + 1)).length := by rw [start_succ, Nat.add_sub_cancel_left]
-    have hfc_g : cellFace[i0]'(by omega) = cellFace.getD i0 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hfc_g : cellFace[i0]'(by wr_omega) = cellFace.getD i0 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hclen : (S.mkCell t).encode.length = (fP i0).length + (fV i0).length + (fE (t + 1)).length + 4 := by
       simp only [EmitWorkOrdInput.mkCell, S, cell_encode_length, List.length_map]; rw [hi0_g]
     have henc1 : (S.encoded (t + 1)).length =
         (S.encoded t).length + ((fP i0).length + (fV i0).length + (fE (t + 1)).length + 4) := by
       rw [henc_step, List.length_append, hclen]
-    have henc1_le : (S.encoded (t + 1)).length ≤ totLen := henc_le (t + 1) (by omega)
+    have henc1_le : (S.encoded (t + 1)).length ≤ totLen := henc_le (t + 1) (by wr_omega)
     have htot_le : totLen ≤ rem := hrem
-    have hrem_t : (fP i0).length + (fV i0).length + (fE (t + 1)).length + 4 ≤ rem - (S.encoded t).length := by omega
+    have hrem_t : (fP i0).length + (fV i0).length + (fE (t + 1)).length + 4 ≤ rem - (S.encoded t).length := by wr_omega
     have hP_le : start fP i0 + (fP i0).length ≤ (targets nC fP).length := by
-      rw [hPD_l, ← start_succ]; exact start_mono fP (by omega)
+      rw [hPD_l, ← start_succ]; exact start_mono fP (by wr_omega)
     have hV_le : start fV i0 + (fV i0).length ≤ (targets nC fV).length := by
-      rw [hVD_l, ← start_succ]; exact start_mono fV (by omega)
+      rw [hVD_l, ← start_succ]; exact start_mono fV (by wr_omega)
     have hE_le : start fE (t + 1) + (fE (t + 1)).length ≤ (targets (idxs.length + 1) fE).length := by
-      rw [hBD_l, ← start_succ]; exact start_mono fE (by omega)
+      rw [hBD_l, ← start_succ]; exact start_mono fE (by wr_omega)
     have hpRelOk : ∀ u < (fP i0).length, (targets nC fP).getD (start fP i0 + u) 0 < vToWork.length := by
       intro u hu; rw [targets_getD_rings nC fP hi0 hu]; exact hi0_ok.2.1 _ (List.getElem_mem hu)
     have hvRelOk : ∀ u < (fV i0).length, (targets nC fV).getD (start fV i0 + u) 0 < vToWork.length := by
       intro u hu; rw [targets_getD_rings nC fV hi0 hu]; exact hi0_ok.2.2.1 _ (List.getElem_mem hu)
     have hpref_l : (pref ++ S.encoded t).length = pref.length + (S.encoded t).length := List.length_append
     have hpo_t : pOut + (pref ++ S.encoded t).length + (rem - (S.encoded t).length) < 2 ^ w := by
-      rw [hpref_l]; have := henc_le t (by omega); omega
+      rw [hpref_l]; have := henc_le t (by wr_omega); wr_omega
     have hfc_w : cellFace.getD i0 0 < 2 ^ w := hi0_ok.2.2.2
     sep_step
     sep_step; (try subst p0); rw [hP0]
@@ -265,17 +265,17 @@ public theorem emitWorkOrdCells_meets {w : ℕ} {p : Program} {f emitCellRelP : 
         S.mkCell t := by
       simp only [EmitCellRelabInput.toCell, EmitWorkOrdInput.mkCell, S, hi0_g,
         targets_drop_take_rings nC fP hi0, targets_drop_take_rings nC fV hi0,
-        targets_drop_take_rings (idxs.length + 1) fE (by omega : t + 1 < idxs.length + 1)]
+        targets_drop_take_rings (idxs.length + 1) fE (by wr_omega : t + 1 < idxs.length + 1)]
     rw [hcell_eq, List.append_assoc, ← henc_step, hpref_l, Nat.add_assoc, ← henc1, Nat.sub_sub, ← henc1]
     sep_step -- b1 := 0
     · dsimp only [emitCellRelabelCost, emitRelabelSliceCost, emitSliceCost]
-      clear * - ht henc1 henc1_le; omega
+      clear * - ht henc1 henc1_le; wr_omega
   · sep_apply hadjP.symm; sep_apply hadjV.symm; sep_apply hadjE.symm
     sep_step
   · have h0 : (S.encoded 0).length = 0 := rfl
     have htot_eq : (S.encoded idxs.length).length =
         (EmitWorkOrdInput.mk idxs nC fP fV fE cellFace vToWork pref rem |>.encoded idxs.length).length := rfl
-    dsimp only [totLen]; rw [h0, htot_eq]; clear * -; omega
+    dsimp only [totLen]; rw [h0, htot_eq]; clear * -; wr_omega
 
 /-! ## 2. `emitRelabCycle` and `zeroFour` -/
 
@@ -362,7 +362,7 @@ public theorem emitRelabCycle_meets {w : ℕ} {p : Program} {f relSliceP sliceP 
     simp [vs']
   rw [hvs'_eq]
   have h1l : (pref ++ encList vs').length = pref.length + vs.length + 1 := by
-    simp [encList, vs']; omega
+    simp [encList, vs']; wr_omega
   rw [← h1l]
   sep_step from (es, 0, vs.length, pref ++ encList vs', rem - (vs.length + 1))
   try subst pos
@@ -370,8 +370,8 @@ public theorem emitRelabCycle_meets {w : ℕ} {p : Program} {f relSliceP sliceP 
   rw [hes_eq, List.append_assoc]
   have hcyc : encList vs' ++ encList es = (EmitRelabCycInput.mk vs es vToWork pref rem).toCycle.encode := rfl
   rw [hcyc, h1l, Nat.sub_sub,
-      show pref.length + vs.length + 1 + vs.length + 1 = pref.length + (2 * vs.length + 2) by omega,
-      show vs.length + 1 + (vs.length + 1) = 2 * vs.length + 2 by omega]
+      show pref.length + vs.length + 1 + vs.length + 1 = pref.length + (2 * vs.length + 2) by wr_omega,
+      show vs.length + 1 + (vs.length + 1) = 2 * vs.length + 2 by wr_omega]
   sep_step
 
 public theorem zeroFour_meets {w : ℕ} {p : Program} {f zeroP : ℕ} (_hw : 1 < 2 ^ w)
@@ -606,7 +606,7 @@ public theorem liftOneRing_meets {w : ℕ} {p : Program} {f emitCoordsP traceDes
   have hcs_def : elemWallLayerCoords d.h ell = layerCoords d.h ell := (layerCoords_def d.h ell).symm
   have hcs_len : (layerCoords d.h ell).length = 8 * (d.h - 1 - 2 * ell) - 2 := by
     rw [layerCoords_def]; exact elemWallLayerCoords_length hll
-  have hcs_le : (layerCoords d.h ell).length ≤ capC := by omega
+  have hcs_le : (layerCoords d.h ell).length ≤ capC := by wr_omega
   have hcs_l : ((layerCoords d.h ell).map Prod.fst).length = (layerCoords d.h ell).length := List.length_map ..
   have hcs_r : ((layerCoords d.h ell).map Prod.snd).length = (layerCoords d.h ell).length := List.length_map ..
   have hvs_eq : wallCoordCycleV d.gHV d.gVV d.bt d.Q d.rInt d.jInt
@@ -621,18 +621,18 @@ public theorem liftOneRing_meets {w : ℕ} {p : Program} {f emitCoordsP traceDes
     rw [← hvs_eq, ← hes_eq]; exact wallCoordCycleV_length_eq (bt := d.bt) hVal le_rfl
   have hcyc_len : (layerLiftedCycle d vToWork eToWork ell).encode.length =
       2 * (layerRawEs d eToWork ell).length + 2 := by
-    rw [layerLiftedCycle_def, cycle_encode_length]; simp only [List.length_map]; omega
+    rw [layerLiftedCycle_def, cycle_encode_length]; simp only [List.length_map]; wr_omega
   have hwd_unp : d.assn pWD = Assn.list pWD d.words *
       wallReadAssn d.pOH d.pVH d.pOHE d.pHE d.pOV d.pVV d.pOVE d.pVE d.pBT d.Q d.gHV d.gHE d.gVV d.gVE d.bt := rfl
   have hwd_len : d.words.length = 13 := rfl
-  have hwd_12 : d.words[12]'(by omega) = d.h := rfl
+  have hwd_12 : d.words[12]'(by wr_omega) = d.h := rfl
   sep_apply hwd_unp
   sep_step; (try subst h); rw [hwd_12]
   sep_apply hwd_unp.symm
   sep_step from (d.h, ell, capC)
   try subst cLen
   rw [hcs_def]
-  have hLfit : ((layerCoords d.h ell).map Prod.fst).length + 1 < 2 ^ w := by rw [hcs_l]; omega
+  have hLfit : ((layerCoords d.h ell).map Prod.fst).length + 1 < 2 ^ w := by rw [hcs_l]; wr_omega
   have hcapV_es : (wallCoordCycleE d.gHV d.gHE d.gVV d.gVE d.bt eToWork d.Q d.rInt d.jInt
       ((layerCoords d.h ell).map Prod.fst) ((layerCoords d.h ell).map Prod.snd)
       ((layerCoords d.h ell).map Prod.fst).length).length ≤ capV := by rw [hes_eq]; exact hcapV
@@ -658,7 +658,7 @@ public theorem liftOneRing_meets {w : ℕ} {p : Program} {f emitCoordsP traceDes
   sep_step
   · dsimp only [emitLayerCoordsCost, traceFromWallDescCost, traceWallCoordCycleCost,
       emitRelabCycleCost, emitRelabelSliceCost, emitSliceCost, zeroFourCost]
-    clear * - hcs_len hll; omega
+    clear * - hcs_len hll; wr_omega
 
 @[expose] public section
 
@@ -739,22 +739,22 @@ public theorem liftAllRings_meets {w : ℕ} {p : Program} {f liftOneP : ℕ} (hw
   have hpref_le : ∀ k ≤ sigma, (pref k).length ≤ (encodeCycles (rings sigma)).length := fun k hk => by
     have hsp : List.range sigma = List.range k ++ (List.range sigma).drop k := by
       have htk : (List.range sigma).take k = List.range k := by
-        apply List.ext_getElem; · simp; omega
+        apply List.ext_getElem; · simp; wr_omega
         · intro _ _ _; simp
       rw [← htk, List.take_append_drop]
     have : (encodeCycles (rings sigma)).length = (pref k).length +
         (((List.range sigma).drop k).map ring |>.flatMap Cycle.encode).length := by
       rw [← hpref_fin]; simp only [pref, rings, List.length_cons]
       conv_lhs => rw [hsp]; simp only [List.map_append, List.flatMap_append, List.length_append]
-      omega
-    omega
+      wr_omega
+    wr_omega
   have hrem_pos : 1 ≤ rem := by
     have : 1 ≤ (encodeCycles (rings sigma)).length := by simp [encodeCycles]
     have : (encodeCycles (rings sigma)).length ≤ rem := hrem
-    omega
+    wr_omega
   have hsp0 : Assn.free pOut rem = (pOut ↦ 0) * Assn.free (pOut + 1) (rem - 1) := by
     have h1 := Assn.free_add' pOut 1 (rem - 1)
-    rw [show 1 + (rem - 1) = rem by omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 1 + (rem - 1) = rem by wr_omega, Assn.free_succ, Assn.free_zero, mul_one] at h1
     exact h1
   sep_apply hsp0
   sep_step -- mem[pOut + 0] := sigma
@@ -770,15 +770,15 @@ public theorem liftAllRings_meets {w : ℕ} {p : Program} {f liftOneP : ℕ} (hw
      [d.assn pWD, Assn.list pVTW vToWork, Assn.list pETW eToWork,
       Assn.free pCR capC, Assn.free pCC capC, Assn.free pDV capV, Assn.free pDE capV,
       Assn.list pOut (pref r), Assn.free (pOut + (pref r).length) (rem - (pref r).length)]⟩) with ell_v
-  · have hr : r < sigma := by omega
+  · have hr : r < sigma := by wr_omega
     obtain ⟨hVal_r, hcapV_r, hvOk_r⟩ := hAll r hr
-    have hlen1 := hpref_le (r + 1) (by omega)
+    have hlen1 := hpref_le (r + 1) (by wr_omega)
     have hstep_len : (pref (r + 1)).length = (pref r).length + (ring r).encode.length := by
       rw [hpref_step, List.length_append]
     have hrem_tot : (encodeCycles (rings sigma)).length ≤ rem := hrem
-    have hrem_r : (ring r).encode.length ≤ rem - (pref r).length := by omega
+    have hrem_r : (ring r).encode.length ≤ rem - (pref r).length := by wr_omega
     have hpo_r : pOut + (pref r).length + (rem - (pref r).length) < 2 ^ w := by
-      have := hpref_le r (by omega); omega
+      have := hpref_le r (by wr_omega); wr_omega
     sep_step -- ell := r + 4
     sep_step from (⟨pWD, d, r + 4, vToWork, eToWork, capC, capV, pref r, rem - (pref r).length⟩ : LiftRingInput)
     try subst pos
@@ -786,12 +786,12 @@ public theorem liftAllRings_meets {w : ℕ} {p : Program} {f liftOneP : ℕ} (hw
     sep_step -- ell := 0
     · have hcost_le : liftOneRingCost d.h (layerRawEs d eToWork (r + 4)).length ≤
           liftOneRingCost d.h capV := by
-        dsimp only [liftOneRingCost]; omega
+        dsimp only [liftOneRingCost]; wr_omega
       have hmul : ((sigma : ℤ) - r) * ((liftOneRingCost d.h capV : ℤ) + 30) =
           (liftOneRingCost d.h capV : ℤ) + 30 +
           ((sigma : ℤ) - ((r + 1 : ℕ) : ℤ)) * ((liftOneRingCost d.h capV : ℤ) + 30) := by
         push_cast; ring
-      omega
+      wr_omega
   · have hrings_eq : rings sigma =
         (LiftAllRingsInput.mk pWD d sigma vToWork eToWork capC capV rem).rings sigma := rfl
     rw [hpref_fin, hrings_eq]

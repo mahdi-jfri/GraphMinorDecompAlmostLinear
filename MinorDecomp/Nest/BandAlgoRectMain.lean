@@ -175,14 +175,14 @@ public theorem rectLookupChord_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some rectLookupChord) :
     Meets w p fn ((rectLookupChordSpec w).withCost fun _ _ => 100) := by
   sep_enter ⟨tbl, cell, u, v⟩ with hlen hpCh hw10
-  have hget : ∀ k (hk : k < 10), tbl.getD (10 * cell + k) 0 = tbl[10 * cell + k]'(by omega) :=
-    fun k hk => List.getD_eq_getElem tbl 0 (by omega)
+  have hget : ∀ k (hk : k < 10), tbl.getD (10 * cell + k) 0 = tbl[10 * cell + k]'(by wr_omega) :=
+    fun k hk => List.getD_eq_getElem tbl 0 (by wr_omega)
   sep_run
   all_goals first
-    | omega
+    | wr_omega
     | (unfold chordLookup10
-       simp only [hget 1 (by omega), hget 2 (by omega), hget 3 (by omega), hget 4 (by omega),
-         hget 5 (by omega), hget 6 (by omega), hget 7 (by omega), hget 8 (by omega), hget 9 (by omega)]
+       simp only [hget 1 (by wr_omega), hget 2 (by wr_omega), hget 3 (by wr_omega), hget 4 (by wr_omega),
+         hget 5 (by wr_omega), hget 6 (by wr_omega), hget 7 (by wr_omega), hget 8 (by wr_omega), hget 9 (by wr_omega)]
        split_ifs <;> simp_all)
 
 set_option maxHeartbeats 800000 in
@@ -216,7 +216,7 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
     let ip := idxsPref idx
     let np := ndsPref idx
     let pp := phiPref idx
-    let prev := if h : 0 < ip.length then ip[ip.length - 1]'(by omega) else 0
+    let prev := if h : 0 < ip.length then ip[ip.length - 1]'(by wr_omega) else 0
     ⟨[pVerts, x.P.verts.length, pEdges, pIsNode, pEdgeCell, pChords, pOutPhi, pOutNds,
       ip.length, prev, idx,
       st.1, st.2.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2.1, st.2.2.2.2.2.2],
@@ -228,9 +228,9 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
       Assn.list pOutPhi pp, Assn.free (pOutPhi + pp.length) (x.P.verts.length - pp.length),
       Assn.list pOutNds np, Assn.free (pOutNds + np.length) (x.P.verts.length - np.length)]⟩) with
     ⟨v0, f0, n0, u0, e0, c0, ch0⟩
-  · have hk_lt : idx < x.P.verts.length := by omega
+  · have hk_lt : idx < x.P.verts.length := by wr_omega
     have hvk_lt : x.P.verts[idx] < x.isNodeTab.length := hv_lt _ (List.getElem_mem hk_lt)
-    have hlen_ip : (idxsPref idx).length ≤ idx := hlen_le idx (by omega)
+    have hlen_ip : (idxsPref idx).length ≤ idx := hlen_le idx (by wr_omega)
     have hstep_ip : idxsPref (idx + 1) =
         if x.isNodeTab[x.P.verts[idx]] = 0 then idxsPref idx else idxsPref idx ++ [idx] := by
       dsimp only [idxsPref, isNode]
@@ -245,12 +245,12 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
       have hip_eq : idxsPref (idx + 1) = idxsPref idx := by rw [hstep_ip, ite_eq_left hflag0]
       have hnds_eq0 : ndsPref (idx + 1) = ndsPref idx := by simp only [ndsPref, hip_eq]
       have hphi_eq0 : phiPref (idx + 1) = phiPref idx := by simp only [phiPref, hip_eq]
-      have hprev_eq0 : (if h : 0 < (idxsPref (idx + 1)).length then (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by omega) else 0) =
-          (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by omega) else 0) := by
+      have hprev_eq0 : (if h : 0 < (idxsPref (idx + 1)).length then (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by wr_omega) else 0) =
+          (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by wr_omega) else 0) := by
         simp only [hip_eq]
       have hprev_next : 0 < (idxsPref (idx + 1)).length →
-          (if h : 0 < (idxsPref (idx + 1)).length then (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by omega) else 0) < idx + 1 := by
-        intro hpos; simp only [hip_eq] at hpos ⊢; have := hinv_1 hpos; omega
+          (if h : 0 < (idxsPref (idx + 1)).length then (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by wr_omega) else 0) < idx + 1 := by
+        intro hpos; simp only [hip_eq] at hpos ⊢; have := hinv_1 hpos; wr_omega
       sep_apply (show Assn.list pOutPhi (phiPref idx) *
           Assn.free (pOutPhi + (phiPref idx).length) (x.P.verts.length - (phiPref idx).length) =
           Assn.list pOutPhi (phiPref (idx + 1)) *
@@ -267,7 +267,7 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
         dsimp only [ndsPref]; rw [hip_eq, List.map_append, List.map_singleton, List.getD_eq_getElem _ _ hk_lt]
       have hnds_len1 : (ndsPref (idx + 1)).length = (ndsPref idx).length + 1 := by rw [hnds_eq]; simp
       have hprev_eq_idx : (if h : 0 < (idxsPref (idx + 1)).length then
-          (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by omega) else 0) = idx := by
+          (idxsPref (idx + 1))[(idxsPref (idx + 1)).length - 1]'(by wr_omega) else 0) = idx := by
         have hpos1 : 0 < (idxsPref (idx + 1)).length := by rw [hip_eq]; simp
         rw [dite_eq_left hpos1]
         simp only [hip_eq, List.length_append, List.length_singleton, Nat.add_sub_cancel,
@@ -275,8 +275,8 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
       have hfree_nds : Assn.free (pOutNds + (ndsPref idx).length) (x.P.verts.length - (ndsPref idx).length) =
           Assn.list (pOutNds + (idxsPref idx).length) [0] *
           Assn.free (pOutNds + ((ndsPref idx).length + 1)) (x.P.verts.length - ((ndsPref idx).length + 1)) := by
-        have hlt : (ndsPref idx).length < x.P.verts.length := by omega
-        rw [hnds_len, show x.P.verts.length - (idxsPref idx).length = 1 + (x.P.verts.length - ((idxsPref idx).length + 1)) by omega,
+        have hlt : (ndsPref idx).length < x.P.verts.length := by wr_omega
+        rw [hnds_len, show x.P.verts.length - (idxsPref idx).length = 1 + (x.P.verts.length - ((idxsPref idx).length + 1)) by wr_omega,
             Assn.free_add']; simp [Assn.free, Nat.add_assoc]
       sep_apply hfree_nds
       sep_step
@@ -292,14 +292,14 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
             Assn.list pOutPhi (phiPref (idx + 1)) *
             Assn.free (pOutPhi + (phiPref (idx + 1)).length) (x.P.verts.length - (phiPref (idx + 1)).length) by rw [hphi_eq])
         sep_run
-      · have hpos_ip : 0 < (idxsPref idx).length := by omega
-        have hprev_lt : (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by omega) else 0) < idx :=
+      · have hpos_ip : 0 < (idxsPref idx).length := by wr_omega
+        have hprev_lt : (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by wr_omega) else 0) < idx :=
           hinv_1 hpos_ip
-        set prev := (idxsPref idx)[(idxsPref idx).length - 1]'(by omega)
-        have hprev_eq : (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by omega) else 0) = prev :=
+        wr_set prev := (idxsPref idx)[(idxsPref idx).length - 1]'(by wr_omega)
+        have hprev_eq : (if h : 0 < (idxsPref idx).length then (idxsPref idx)[(idxsPref idx).length - 1]'(by wr_omega) else 0) = prev :=
           dite_eq_left hpos_ip
         have hp_lt_k : prev < idx := hprev_eq ▸ hprev_lt
-        have hp_lt_e : prev < x.P.edges.length := by omega
+        have hp_lt_e : prev < x.P.edges.length := by wr_omega
         obtain ⟨he_lt', hch_lt⟩ := he_lt _ (List.getElem_mem hp_lt_e)
         have hbase_lt : 10 * x.edgeCellTab[x.P.edges[prev]] + 10 ≤ x.chordTab.length := by
           rwa [List.getD_eq_getElem _ _ he_lt'] at hch_lt
@@ -311,8 +311,8 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
         have hfree_phi : Assn.free (pOutPhi + (phiPref idx).length) (x.P.verts.length - (phiPref idx).length) =
             Assn.list (pOutPhi + (phiPref idx).length) [0] *
             Assn.free (pOutPhi + ((phiPref idx).length + 1)) (x.P.verts.length - ((phiPref idx).length + 1)) := by
-          have hlt : (phiPref idx).length < x.P.verts.length := by simp [phiPref]; omega
-          rw [show x.P.verts.length - (phiPref idx).length = 1 + (x.P.verts.length - ((phiPref idx).length + 1)) by omega,
+          have hlt : (phiPref idx).length < x.P.verts.length := by simp [phiPref]; wr_omega
+          rw [show x.P.verts.length - (phiPref idx).length = 1 + (x.P.verts.length - ((phiPref idx).length + 1)) by wr_omega,
               Assn.free_add']; simp [Assn.free, Nat.add_assoc]
         sep_apply hfree_phi
         have hphi_len : (phiPref idx).length = (idxsPref idx).length - 1 := by simp [phiPref]
@@ -320,28 +320,28 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
             phiPref idx ++ [chordLookup10 x.chordTab x.edgeCellTab[x.P.edges[prev]] x.P.verts[prev] x.P.verts[idx]] := by
           dsimp only [phiPref]
           have hlen1 : (idxsPref (idx + 1)).length - 1 = ((idxsPref idx).length - 1) + 1 := by
-            rw [hip_eq, List.length_append]; simp; omega
+            rw [hip_eq, List.length_append]; simp; wr_omega
           rw [hlen1, List.range_succ, List.map_append, List.map_singleton]
           congr 1
           · apply List.map_congr_left
             intro j hj
             rw [List.mem_range] at hj
             have hgj : (idxsPref (idx + 1)).getD j 0 = (idxsPref idx).getD j 0 := by
-              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; omega), List.getElem_append_left (by omega),
-                  ← List.getD_eq_getElem _ 0 (by omega)]
+              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+                  ← List.getD_eq_getElem _ 0 (by wr_omega)]
             have hgj1 : (idxsPref (idx + 1)).getD (j + 1) 0 = (idxsPref idx).getD (j + 1) 0 := by
-              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; omega), List.getElem_append_left (by omega),
-                  ← List.getD_eq_getElem _ 0 (by omega)]
+              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+                  ← List.getD_eq_getElem _ 0 (by wr_omega)]
             rw [hgj, hgj1]
           · congr 1
             have hga : (idxsPref (idx + 1)).getD ((idxsPref idx).length - 1) 0 = prev := by
-              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp), List.getElem_append_left (by omega)]
+              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp), List.getElem_append_left (by wr_omega)]
             have hgb : (idxsPref (idx + 1)).getD ((idxsPref idx).length - 1 + 1) 0 = idx := by
-              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; omega), List.getElem_append_right (by omega)]
-              simp [show (idxsPref idx).length - 1 + 1 - (idxsPref idx).length = 0 by omega]
+              rw [hip_eq, List.getD_eq_getElem _ 0 (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
+              simp [show (idxsPref idx).length - 1 + 1 - (idxsPref idx).length = 0 by wr_omega]
             rw [hga, hgb]
             change chordOf (edgeCell (x.P.edges.getD prev 0)) (x.P.verts.getD prev 0) (x.P.verts.getD idx 0) = _
-            rw [List.getD_eq_getElem _ 0 hp_lt_e, List.getD_eq_getElem _ 0 (by omega : prev < x.P.verts.length),
+            rw [List.getD_eq_getElem _ 0 hp_lt_e, List.getD_eq_getElem _ 0 (by wr_omega : prev < x.P.verts.length),
                 List.getD_eq_getElem _ 0 hk_lt]
             dsimp only [chordOf, edgeCell]
             rw [List.getD_eq_getElem _ 0 he_lt']
@@ -357,9 +357,9 @@ public theorem rectTraceRail_meets {w : ℕ} {p : Program} {fn lookupChord : ℕ
       | (simp only [tracePathDet, ndsPref, phiPref, idxsPref, isNode, edgeCell, chordOf, List.length_map, List.length_range]; done)
       | (have := hlen_le x.P.verts.length le_rfl
          simp only [tracePathDet, ndsPref, phiPref, idxsPref, isNode, edgeCell, chordOf, List.length_map, List.length_range] at *
-         omega)
+         wr_omega)
       | (dsimp only [tracePathDet, ndsPref, phiPref, idxsPref, isNode, edgeCell, chordOf]; sep_entail)
-  · dsimp only [rectTraceRailCost]; omega
+  · dsimp only [rectTraceRailCost]; wr_omega
   · simp [idxsPref]
 
 /-! ## 2. Boundary Cycle Arc Walk, Peel Table Conversion, and Relabeling (`O(F + len)`) -/
@@ -488,9 +488,9 @@ public theorem rectWalkRimArc_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list t0 (tab x.cap x.M.t0N), Assn.list t1 (tab x.cap x.M.t1N), Assn.free out x.len]⟩) with y0
   · have hz := (x.M.faceStep^[i] x.rRim).2
     have hz0 := (x.M.t0 (x.M.faceStep^[i] x.rRim)).2
-    have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[i] x.rRim).1]'(by simp; omega) =
+    have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[i] x.rRim).1]'(by simp; wr_omega) =
         (x.M.t0 (x.M.faceStep^[i] x.rRim)).1 := by simp [Map.t0N_val]
-    have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[i] x.rRim)).1]'(by simp; omega) =
+    have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[i] x.rRim)).1]'(by simp; wr_omega) =
         (x.M.faceStep^[i + 1] x.rRim).1 := by
       simp only [surf_getElem_tab, Map.t1N_val, Function.iterate_succ_apply']; rfl
     sep_step; rw [gt0] at hy
@@ -508,24 +508,24 @@ public theorem rectWalkRimArc_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.list out (acc ++ List.replicate (x.len - j) 0)]⟩) with y1
     · have hz := (x.M.faceStep^[x.start + j] x.rRim).2
       have hz0 := (x.M.t0 (x.M.faceStep^[x.start + j] x.rRim)).2
-      have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[x.start + j] x.rRim).1]'(by simp; omega) =
+      have gt0 : (tab x.cap x.M.t0N)[(x.M.faceStep^[x.start + j] x.rRim).1]'(by simp; wr_omega) =
           (x.M.t0 (x.M.faceStep^[x.start + j] x.rRim)).1 := by simp [Map.t0N_val]
-      have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[x.start + j] x.rRim)).1]'(by simp; omega) =
+      have gt1 : (tab x.cap x.M.t1N)[(x.M.t0 (x.M.faceStep^[x.start + j] x.rRim)).1]'(by simp; wr_omega) =
           (x.M.faceStep^[x.start + (j + 1)] x.rRim).1 := by
-        simp only [surf_getElem_tab, Map.t1N_val, show x.start + (j + 1) = (x.start + j) + 1 by omega,
+        simp only [surf_getElem_tab, Map.t1N_val, show x.start + (j + 1) = (x.start + j) + 1 by wr_omega,
           Function.iterate_succ_apply']; rfl
       have hset : (((List.range j).map fun d => (x.M.faceStep^[x.start + d] x.rRim).1) ++
           List.replicate (x.len - j) 0).set j (x.M.faceStep^[x.start + j] x.rRim).1 =
           ((List.range (j + 1)).map fun d => (x.M.faceStep^[x.start + d] x.rRim).1) ++
             List.replicate (x.len - (j + 1)) 0 := by
         have hs := surf_set_acc ((List.range j).map fun d => (x.M.faceStep^[x.start + d] x.rRim).1)
-          (r := x.len - j) (by omega) (x.M.faceStep^[x.start + j] x.rRim).1
+          (r := x.len - j) (by wr_omega) (x.M.faceStep^[x.start + j] x.rRim).1
         simpa [List.range_succ, List.map_append, List.map_singleton, Nat.sub_sub] using hs
       sep_step; rw [hset]
       sep_step; rw [gt0] at hy
       sep_step
     · sep_run
-  · dsimp only [rectWalkRimArcCost]; omega
+  · dsimp only [rectWalkRimArcCost]; wr_omega
 
 public theorem rectUnpackPeelTables_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some rectUnpackPeelTables) :
@@ -557,7 +557,7 @@ public theorem rectUnpackPeelTables_meets {w : ℕ} {p : Program} {fn : ℕ}
   have hset_pref : ∀ (k : ℕ) (hk : k < M.F) (f : Fin M.F → ℕ),
       (pref k f).set k (f ⟨k, hk⟩) = pref (k + 1) f := fun k hk f => by
     have hs := surf_set_acc ((List.range k).map fun z => if h : z < M.F then f ⟨z, h⟩ else 0)
-      (r := M.F - k) (by omega) (f ⟨k, hk⟩)
+      (r := M.F - k) (by wr_omega) (f ⟨k, hk⟩)
     simpa [pref, List.range_succ, List.map_append, List.map_singleton, dite_eq_left hk, Nat.sub_sub] using hs
   sep_apply (show Assn.free pT0 M.F = Assn.list pT0 (pref 0 fun z => (M.t0 z).1) by simp [pref, Assn.free])
   sep_apply (show Assn.free pT1 M.F = Assn.list pT1 (pref 0 fun z => (M.t1 z).1) by simp [pref, Assn.free])
@@ -572,19 +572,19 @@ public theorem rectUnpackPeelTables_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list pT1 (pref z fun x => (M.t1 x).1),
       Assn.list pT2 (pref z fun x => (M.t2 x).1),
       Assn.list pLab (pref z fun x => (M.lab x).getD 0)]⟩) with ⟨w0, w1, w2, cw⟩
-  · have hz_lt : z < M.F := by omega
-    have hpref_len : ∀ f, (pref z f).length = M.F := fun _ => by simp [pref]; omega
+  · have hz_lt : z < M.F := by wr_omega
+    have hpref_len : ∀ f, (pref z f).length = M.F := fun _ => by simp [pref]; wr_omega
     have hpt0 : (pref z fun x => (M.t0 x).1).length = M.F := hpref_len (fun x => (M.t0 x).1)
     have hpt1 : (pref z fun x => (M.t1 x).1).length = M.F := hpref_len (fun x => (M.t1 x).1)
     have hpt2 : (pref z fun x => (M.t2 x).1).length = M.F := hpref_len (fun x => (M.t2 x).1)
     have hplb : (pref z fun x => (M.lab x).getD 0).length = M.F := hpref_len (fun x => (M.lab x).getD 0)
-    have gt0 : (tab cap M.t0N)[z]'(by simp; omega) = (M.t0 ⟨z, hz_lt⟩).1 := by
+    have gt0 : (tab cap M.t0N)[z]'(by simp; wr_omega) = (M.t0 ⟨z, hz_lt⟩).1 := by
       simp [Map.t0N_val M.toMap ⟨z, hz_lt⟩]
-    have gt1 : (tab cap M.t1N)[z]'(by simp; omega) = (M.t1 ⟨z, hz_lt⟩).1 := by
+    have gt1 : (tab cap M.t1N)[z]'(by simp; wr_omega) = (M.t1 ⟨z, hz_lt⟩).1 := by
       simp [Map.t1N_val M.toMap ⟨z, hz_lt⟩]
-    have gt2 : (tab cap M.t2N)[z]'(by simp; omega) = (M.t2 ⟨z, hz_lt⟩).1 := by
+    have gt2 : (tab cap M.t2N)[z]'(by simp; wr_omega) = (M.t2 ⟨z, hz_lt⟩).1 := by
       simp [Map.t2N_val M.toMap ⟨z, hz_lt⟩]
-    have glb : (tab cap M.labN)[z]'(by simp; omega) = labCode (M.lab ⟨z, hz_lt⟩) := by
+    have glb : (tab cap M.labN)[z]'(by simp; wr_omega) = labCode (M.lab ⟨z, hz_lt⟩) := by
       simp [NodeMap.labN, hz_lt]
     sep_step; rw [gt0] at hv0
     sep_step; rw [hv0, hset_pref z hz_lt (fun x => (M.t0 x).1)]
@@ -597,20 +597,20 @@ public theorem rectUnpackPeelTables_meets {w : ℕ} {p : Program} {fn : ℕ}
     · have hget0 : (M.lab ⟨z, hz_lt⟩).getD 0 = 0 := by
         cases h : M.lab ⟨z, hz_lt⟩ with
         | none => rfl
-        | some u => simp [h, labCode] at hc; omega
+        | some u => simp [h, labCode] at hc; wr_omega
       have hset0 : (pref z fun x => (M.lab x).getD 0).set z 0 = pref (z + 1) (fun x => (M.lab x).getD 0) := by
         have := hset_pref z hz_lt (fun x => (M.lab x).getD 0); rwa [hget0] at this
       sep_step
     · have hget1 : c - 1 = (M.lab ⟨z, hz_lt⟩).getD 0 := by
         cases h : M.lab ⟨z, hz_lt⟩ with
         | none => simp [h, labCode] at hc; exact absurd hc hcond
-        | some u => simp [h, labCode] at hc ⊢; omega
+        | some u => simp [h, labCode] at hc ⊢; wr_omega
       have hset1 : (pref z fun x => (M.lab x).getD 0).set z (c - 1) = pref (z + 1) (fun x => (M.lab x).getD 0) := by
         have := hset_pref z hz_lt (fun x => (M.lab x).getD 0); rwa [← hget1] at this
       sep_step
   · rw [hprefF_t0, hprefF_t1, hprefF_t2, hprefF_lb]
     sep_run
-  · dsimp only [rectUnpackPeelTablesCost]; omega
+  · dsimp only [rectUnpackPeelTablesCost]; wr_omega
 
 public theorem rectRelabelLab_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some rectRelabelLab) :
@@ -639,10 +639,10 @@ public theorem rectRelabelLab_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[pLab, M.F, pEmbV, pOut, z, st.1, st.2],
      z ≤ M.F, 20 * (M.F - z) + 2,
      [Assn.list pLab (nodeMapLabTable M), Assn.list pEmbV embV, Assn.list pOut (pref z)]⟩) with ⟨u0, v0⟩
-  · have hz_lt : z < M.F := by omega
+  · have hz_lt : z < M.F := by wr_omega
     have hlen_lab : (nodeMapLabTable M).length = M.F := by simp [nodeMapLabTable]
-    have hpref_len : (pref z).length = M.F := by simp [pref]; omega
-    have gu : (nodeMapLabTable M)[z]'(by omega) = (M.lab ⟨z, hz_lt⟩).getD 0 := by
+    have hpref_len : (pref z).length = M.F := by simp [pref]; wr_omega
+    have gu : (nodeMapLabTable M)[z]'(by wr_omega) = (M.lab ⟨z, hz_lt⟩).getD 0 := by
       simp [nodeMapLabTable]
     have hult : (M.lab ⟨z, hz_lt⟩).getD 0 < embV.length := hlt ⟨z, hz_lt⟩
     sep_step; rw [gu] at hu
@@ -653,12 +653,12 @@ public theorem rectRelabelLab_meets {w : ℕ} {p : Program} {fn : ℕ}
       rw [hv_eq]
       have hs := surf_set_acc
         ((List.range z).map fun i => if h : i < M.F then embV.getD ((M.lab ⟨i, h⟩).getD 0) 0 else 0)
-        (r := M.F - z) (by omega) (embV.getD ((M.lab ⟨z, hz_lt⟩).getD 0) 0)
+        (r := M.F - z) (by wr_omega) (embV.getD ((M.lab ⟨z, hz_lt⟩).getD 0) 0)
       simpa [pref, List.range_succ, List.map_append, List.map_singleton, dite_eq_left hz_lt, Nat.sub_sub] using hs
     sep_run
   · rw [hprefF]
     sep_run
-  · dsimp only [rectRelabelLabCost]; omega
+  · dsimp only [rectRelabelLabCost]; wr_omega
 
 /-! ## 3. Full Rectangle Cut Orchestrator (`bandRectCutMain`) and `bandRectMod` -/
 
@@ -749,8 +749,8 @@ def bandRectCutSpec (w : ℕ) : Spec BandRectCutInput where
           csL = findRimCornersDet x.M_tr x.fOut x.ω →
           let M_rim := x.M_tr.rimFold csL
           ∀ (hF : M_rim.F = Frim) (hm4' : 4 ≤ m),
-            let r_rim : Fin M_rim.F := ⟨F + 2, by dsimp only [Frim] at hF; omega⟩
-            let lift : Fin F → Fin M_rim.F := fun z => ⟨z.1, by dsimp only [Frim] at hF; omega⟩
+            let r_rim : Fin M_rim.F := ⟨F + 2, by dsimp only [Frim] at hF; wr_omega⟩
+            let lift : Fin F → Fin M_rim.F := fun z => ⟨z.1, by dsimp only [Frim] at hF; wr_omega⟩
             M_rim.toMap.IsCycle (rectBoundaryCycleDet M_rim r_rim x.lenX x.i1 x.iR x.jR x.j1
               (x.ΦR.map lift) (x.ΦL.map lift))) ∧
         (∀ z : Fin F, (x.M_tr.lab z).getD 0 < x.embV.length) ∧
@@ -789,8 +789,8 @@ def bandRectCutSpec (w : ℕ) : Spec BandRectCutInput where
       (pEmbV : ℕ) (pRectLab : ℕ) (csL : List ℕ) (side : List ℕ),
       let M_rim := x.M_tr.rimFold csL
       ⨆ (hF : M_rim.F = Frim) (hm4' : 4 ≤ m),
-        let r_rim : Fin M_rim.F := ⟨F + 2, by dsimp only [Frim] at hF; omega⟩
-        let lift : Fin F → Fin M_rim.F := fun z => ⟨z.1, by dsimp only [Frim] at hF; omega⟩
+        let r_rim : Fin M_rim.F := ⟨F + 2, by dsimp only [Frim] at hF; wr_omega⟩
+        let lift : Fin F → Fin M_rim.F := fun z => ⟨z.1, by dsimp only [Frim] at hF; wr_omega⟩
         let Γ_rect := rectBoundaryCycleDet M_rim r_rim x.lenX x.i1 x.iR x.jR x.j1
           (x.ΦR.map lift) (x.ΦL.map lift)
         let f_side := rectInteriorSeedDet M_rim r_rim x.i1
@@ -829,7 +829,7 @@ end
 
 private theorem free_split_le' (base a b : ℕ) (h : a ≤ b) :
     Assn.free base b = Assn.free base a * Assn.free (base + a) (b - a) := by
-  have h1 : b = a + (b - a) := by omega
+  have h1 : b = a + (b - a) := by wr_omega
   conv_lhs => rw [h1]
   exact Assn.free_add' base a (b - a)
 
@@ -860,14 +860,14 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
     NodeMap.IsFirstRimCorners.eq_findRimCornersDet hMcl
       (by assumption : x.M_tr.IsFirstRimCorners x.fOut x.ω csL)
   have hcsLen : csL.length = x.ω.length := hrc.length_eq
-  set M_rim := x.M_tr.rimFold csL
+  wr_set M_rim := x.M_tr.rimFold csL
   obtain ⟨hFrim_eq, emb, f', hemb, hf', hMr_val, hMr_chi, _, hMr_node, hMr_lab, _, _, _, _, _, _, _, _, _, _⟩ :=
     rimFold_spec_ext hMval hm4 hωnd hrc
   change M_rim.F = x.M_tr.F + 4 * x.ω.length at hFrim_eq
   sep_step from (x.M_tr, x.cap, csL)
   rw [hFrim_eq] at hFrim
-  let r_rim : Fin M_rim.F := ⟨x.M_tr.F + 2, by omega⟩
-  let lift : Fin x.M_tr.F → Fin M_rim.F := fun z => ⟨z.1, by omega⟩
+  let r_rim : Fin M_rim.F := ⟨x.M_tr.F + 2, by wr_omega⟩
+  let lift : Fin x.M_tr.F → Fin M_rim.F := fun z => ⟨z.1, by wr_omega⟩
   sep_step; sep_step; sep_step
   sep_step from (⟨M_rim.toMap, x.cap, r_rim, x.i1, x.iR - x.i1⟩ : RectWalkRimArcInput)
   sep_step from (⟨M_rim.toMap, x.cap, r_rim, x.lenX + x.jR, x.j1 - x.jR⟩ : RectWalkRimArcInput)
@@ -891,18 +891,18 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
     simp only [List.length_append, List.length_map, List.length_range, Nat.add_assoc]
   sep_apply hΓ_merge
   have hΓ_len : Γ_rect.length = (x.iR - x.i1) + x.ΦR.length + (x.j1 - x.jR) + x.ΦL.length := by
-    simp [Γ_rect, rectBoundaryCycleDet]; omega
-  have hΓ_pos : 0 < Γ_rect.length := by omega
-  have hΓ0 : (Γ_rect.map Fin.val)[0]'(by simp; omega) = (M_rim.faceStep^[x.i1] r_rim).1 := by
+    simp [Γ_rect, rectBoundaryCycleDet]; wr_omega
+  have hΓ_pos : 0 < Γ_rect.length := by wr_omega
+  have hΓ0 : (Γ_rect.map Fin.val)[0]'(by simp; wr_omega) = (M_rim.faceStep^[x.i1] r_rim).1 := by
     rw [List.getElem_map]
     simp only [Γ_rect, rectBoundaryCycleDet]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-        List.getElem_append_left (by simp; omega)]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega)]
     simp
   sep_step; have hz0' : z0 = (M_rim.faceStep^[x.i1] r_rim).1 := by simpa only [hΓ0] using hz0
   have hz0_lt : z0 < x.cap := by
-    rw [hz0']; exact Nat.lt_of_lt_of_le (M_rim.faceStep^[x.i1] r_rim).2 (by omega)
-  have ht2_z0 : (tab x.cap M_rim.t2N)[(M_rim.faceStep^[x.i1] r_rim).1]'(by simp; omega) =
+    rw [hz0']; exact Nat.lt_of_lt_of_le (M_rim.faceStep^[x.i1] r_rim).2 (by wr_omega)
+  have ht2_z0 : (tab x.cap M_rim.t2N)[(M_rim.faceStep^[x.i1] r_rim).1]'(by simp; wr_omega) =
       (rectInteriorSeedDet M_rim r_rim x.i1).1 := by
     simp [rectInteriorSeedDet, Map.t2N_val]
   sep_step; have hfSide' : fSide = (rectInteriorSeedDet M_rim r_rim x.i1).1 := by
@@ -917,9 +917,9 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
       M_rim.toMap.SameFaceSide Γ_rect (rectInteriorSeedDet M_rim r_rim x.i1) z := by assumption
   have hside_bin : ∀ z < M_rim.F, side.getD z 0 = 0 ∨ side.getD z 0 = 1 := by assumption
   -- Prepare `rectRelabelLab` preconditions on `M_sp`:
-  set C' := M_rim.toMap.alignCycleToSide Γ_rect (rectInteriorSeedDet M_rim r_rim x.i1)
-  set kept := keptFlagsBySide M_rim.toMap side
-  set M_sp := concretePeelMap M_rim C' kept
+  wr_set C' := M_rim.toMap.alignCycleToSide Γ_rect (rectInteriorSeedDet M_rim r_rim x.i1)
+  wr_set kept := keptFlagsBySide M_rim.toMap side
+  wr_set M_sp := concretePeelMap M_rim C' kept
   have hMsp_le : M_sp.F ≤ M_rim.F := by
     dsimp only [M_sp, concretePeelMap, kept, keptFlagsBySide]
     exact le_trans (List.length_filter_le _ _) (by simp)
@@ -928,7 +928,7 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
     cases h : M_sp.lab z with
     | none =>
       have hpos_emb : 0 < x.embV.length := by
-        have := hlab_lt x.fOut; omega
+        have := hlab_lt x.fOut; wr_omega
       simpa using hpos_emb
     | some u =>
       have hu_mr : M_rim.IsNode u := by
@@ -963,7 +963,7 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
             unfold NodeMap.addEdgeN; split_ifs
             · exact Nat.le_add_right K.F 4
             · exact le_rfl
-          rw [List.foldl_cons, ih0 (K.addEdgeN e0) q (by omega)]
+          rw [List.foldl_cons, ih0 (K.addEdgeN e0) q (by wr_omega)]
           unfold NodeMap.addEdgeN; split_ifs
           · rw [surf_addEdge_labN, ite_eq_left hq0]
           · rfl
@@ -973,11 +973,11 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
         obtain ⟨f₂, idx, _, _, _, _, hidx_lab, hcs_eq⟩ := hrc
         intro k
         induction k with
-        | zero => intro _ z' h1 h2; simp at h2; omega
+        | zero => intro _ z' h1 h2; simp at h2; wr_omega
         | succ k ih =>
           intro hk z' h1 h2
-          rw [NodeMap.foldl_rimChords_take_succ x.M_tr csL (by omega)] at h2 ⊢
-          set Mk := ((rimChords x.M_tr.F csL).take k).foldl NodeMap.addEdgeN x.M_tr
+          rw [NodeMap.foldl_rimChords_take_succ x.M_tr csL (by wr_omega)] at h2 ⊢
+          wr_set Mk := ((rimChords x.M_tr.F csL).take k).foldl NodeMap.addEdgeN x.M_tr
           have hlab_cs : ∀ i (hi : i < csL.length), Mk.labN (csL.getD i 0) ≠ 0 := by
             intro i hi
             have hi' : i < x.ω.length := hcsLen ▸ hi
@@ -993,28 +993,28 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
           · rw [dite_eq_left hxy] at h2 ⊢
             rw [surf_addEdge_labN]
             by_cases hzMk : z' < Mk.F
-            · rw [ite_eq_left hzMk]; exact ih (by omega) z' h1 hzMk
+            · rw [ite_eq_left hzMk]; exact ih (by wr_omega) z' h1 hzMk
             · rw [ite_eq_right hzMk]
               have hy_ne0 : Mk.labN yEnd ≠ 0 := by
                 dsimp only [yEnd]
                 split_ifs with hlt
                 · exact hlab_cs (k + 1) hlt
-                · exact ih (by omega) (x.M_tr.F + 2) (by omega) (by simpa [yEnd, hlt] using hxy.2)
+                · exact ih (by wr_omega) (x.M_tr.F + 2) (by wr_omega) (by simpa [yEnd, hlt] using hxy.2)
               have h2' : z' < Mk.F + 4 := h2
-              have hx_ne0 := hlab_cs k (by omega)
-              split_ifs <;> first | exact hx_ne0 | exact hy_ne0 | omega
+              have hx_ne0 := hlab_cs k (by wr_omega)
+              split_ifs <;> first | exact hx_ne0 | exact hy_ne0 | wr_omega
           · rw [dite_eq_right hxy] at h2 ⊢
-            exact ih (by omega) z' h1 h2
-      have hne0 := hnew_some csL.length le_rfl (e.symm z).1.1 (by omega) (by
+            exact ih (by wr_omega) z' h1 h2
+      have hne0 := hnew_some csL.length le_rfl (e.symm z).1.1 (by wr_omega) (by
         rw [List.take_of_length_le (by rw [rimChords_length])]; exact (e.symm z).1.2)
       rw [List.take_of_length_le (by rw [rimChords_length])] at hne0
       have h0 : M_rim.labN (e.symm z).1.1 = 0 := by
         simp [NodeMap.labN, hmr_none, labCode]
       exact absurd h0 hne0
-  sep_apply (free_split_le' pRectLab M_sp.F (x.M_tr.F + 4 * x.ω.length) (by omega))
+  sep_apply (free_split_le' pRectLab M_sp.F (x.M_tr.F + 4 * x.ω.length) (by wr_omega))
   sep_step from (M_sp, x.embV)
   -- Show `relabelNodeMap M_sp (fun u => x.embV.getD u 0) = rectPeelMapDet M_rim Γ_rect side (fun u => x.embV.getD u 0)`:
-  set M_rect := rectPeelMapDet M_rim Γ_rect side (fun u => x.embV.getD u 0)
+  wr_set M_rect := rectPeelMapDet M_rim Γ_rect side (fun u => x.embV.getD u 0)
   have hrect_eq : relabelNodeMap M_sp (fun u => x.embV.getD u 0) = M_rect := by
     unfold M_rect rectPeelMapDet
     have halign : alignCycleBySideDet M_rim.toMap Γ_rect side = C' := by
@@ -1059,17 +1059,17 @@ public theorem bandRectCutMain_meets {w : ℕ} {p : Program}
     rw [hΓ_len, hFrim_eq]
   have hcost_cor : pcCornersCost argC.snd.2.2.1.length argC.fst.F = pcCornersCost x.ω.length x.M_tr.F := rfl
   have hcost_rel : rectRelabelLabCost M_sp.F ≤ rectRelabelLabCost (x.M_tr.F + 4 * x.ω.length) := by
-    dsimp only [rectRelabelLabCost]; omega
+    dsimp only [rectRelabelLabCost]; wr_omega
   sep_run
   all_goals first
     | exact hFrim_eq
     | exact hm4
     | (rw [← hrect_F]; exact hFrect)
-    | (rw [← hrect_F]; omega)
+    | (rw [← hrect_F]; wr_omega)
     | exact hside_iff
     | (rw [← hFrim_eq]; exact hside_bin)
-    | (dsimp only [argC]; omega)
-    | (try dsimp only [bandRectCutCost]; omega)
+    | (dsimp only [argC]; wr_omega)
+    | (try dsimp only [bandRectCutCost]; wr_omega)
 
 @[expose] public section
 
@@ -1145,7 +1145,7 @@ public theorem bandRectMod_cut_meets {w : ℕ} {p : Program} {idx : String → �
     (hw2 : 2 < 2 ^ w) (hpl : bandRectMod.Placed p idx) :
     Meets w p (idx "bandCutRect")
       ((bandRectCutSpec w).withCost fun x _ => bandRectCutCost x) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hPer := pcPeriod_meets (w := w) (hpl.get (n := "br.pcPeriod") (by simp [bandRectMod]; rfl))
   have hKey := pcKey_meets (w := w) (hpl.get (n := "br.pcKey") (by simp [bandRectMod]; rfl))
   have hStp := pcStep_meets (w := w) (hpl.get (n := "br.pcStep") (by simp [bandRectMod]; rfl))

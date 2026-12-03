@@ -98,7 +98,7 @@ theorem rocInitWriteTrCtx_meets {w : ℕ} {p : Program} {f : ℕ}
   rw [rt_pure_eq_one (⟨rfl, rfl⟩ : _ = _ ∧ (0 : ℕ) = 0), one_mul]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm ($ _)]
-  exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
 
 /-- Write the 18-word `rtCtx` record at `endHp[0..17]` and the 4-word `rtSt` record at
 `endHp[31..34]`. -/
@@ -206,7 +206,7 @@ theorem rocInitWriteRtCtx_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter inp with hPre
   rcases hPre with ⟨hincW, hbrW, hrTblW, houtW, hw1⟩
   have h18 : Assn.free inp.endHp 18 = Assn.free inp.endHp 9 * Assn.free (inp.endHp + 9) 9 := by
-    rw [show (18 : ℕ) = 9 + 9 by omega, Assn.free_add']
+    rw [show (18 : ℕ) = 9 + 9 by wr_omega, Assn.free_add']
   sep_apply h18
   sep_apply rt_free9_split inp.endHp
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -265,7 +265,7 @@ theorem rocInitWriteRtCtx_meets {w : ℕ} {p : Program} {f : ℕ}
     subst incBase visA vBufA teBufA rootsA qLensA tLensA jArrA stkBagA stkReqA
     simp only [List.cons_append, List.nil_append]
     rw [show inp.endHp + 39 + inp.n + 1 + (inp.m + inp.m) =
-      inp.endHp + 39 + inp.n + 1 + inp.m + inp.m by omega]
+      inp.endHp + 39 + inp.n + 1 + inp.m + inp.m by wr_omega]
   sep_apply hfold1
   sep_apply rt_free4_split (inp.endHp + 31)
   sep_step; sep_step; sep_step; sep_step
@@ -280,6 +280,6 @@ theorem rocInitWriteRtCtx_meets {w : ℕ} {p : Program} {f : ℕ}
   rw [rt_pure_eq_one (⟨rfl, rfl⟩ : _ = _ ∧ (0 : ℕ) = 0), one_mul]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm ($ _)]
-  exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
 
 end MinorDecomp

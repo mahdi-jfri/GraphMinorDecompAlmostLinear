@@ -52,7 +52,7 @@ theorem lcPow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
   sep_for (fun i (t : ℕ) => ⟨[p, s1, r, t, i], i ≤ r ∧ t = p * s1 ^ i, (r - i) * 10 + 5, []⟩)
     with t
   · have hle : p * s1 ^ (i + 1) ≤ p * s1 ^ r :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hs1 (by omega))
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_right hs1 (by wr_omega))
     have hts : t * s1 = p * s1 ^ (i + 1) := by rw [hinv_1, pow_succ, Nat.mul_assoc]
     sep_step
   · sep_run
@@ -66,7 +66,7 @@ theorem lcPow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
 /-- The number of listed sets is `s^{O(kB + 1 - |X|)}`. -/
 lemma lcBound_le_pow (G : HGraph ℕ ℕ) (s kB : ℕ) (I X : List ℕ) :
     lcBound G s kB I X ≤ 2 * (s + 2) ^ ((kB + 1 - X.length) + 1) :=
-  (chipTreeMaxNodes_mono (by omega) le_rfl).trans
+  (chipTreeMaxNodes_mono (by wr_omega) le_rfl).trans
     (chipTreeMaxNodes_le_pow (s + 1) (kB + 1 - X.length))
 
 private lemma lcNodeCost_le (s kB r p : ℕ) :
@@ -76,46 +76,46 @@ private lemma lcNodeCost_le (s kB r p : ℕ) :
   rw [← hT]
   obtain ⟨M, hM⟩ : ∃ M, M = (p + 1) * (s + 2) ^ (r + 1) * (r + 1) ^ 2 * (kB + 1) := ⟨_, rfl⟩
   rw [← hM]
-  have hp1 : 1 ≤ (s + 2) ^ r := Nat.one_le_pow _ _ (by omega)
+  have hp1 : 1 ≤ (s + 2) ^ r := Nat.one_le_pow _ _ (by wr_omega)
   have hT1 : T + 1 ≤ (p + 1) * (s + 2) ^ r := by
     have : p * (s + 1) ^ r ≤ p * (s + 2) ^ r :=
-      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by omega) _)
-    rw [Nat.add_mul, Nat.one_mul]; omega
-  have hR : 1 ≤ (r + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
-  have hsr : (s + 2) ^ r ≤ (s + 2) ^ (r + 1) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hs2 : s + 2 ≤ (s + 2) ^ (r + 1) := Nat.le_self_pow (by omega) _
+      Nat.mul_le_mul_left _ (Nat.pow_le_pow_left (by wr_omega) _)
+    rw [Nat.add_mul, Nat.one_mul]; wr_omega
+  have hR : 1 ≤ (r + 1) ^ 2 := Nat.one_le_pow _ _ (by wr_omega)
+  have hsr : (s + 2) ^ r ≤ (s + 2) ^ (r + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hs2 : s + 2 ≤ (s + 2) ^ (r + 1) := Nat.le_self_pow (by wr_omega) _
   have hA : (T + 1) * (r + 1) ^ 2 ≤ M := by
     rw [hM]
     calc (T + 1) * (r + 1) ^ 2 ≤ ((p + 1) * (s + 2) ^ (r + 1)) * (r + 1) ^ 2 :=
           Nat.mul_le_mul_right _ (hT1.trans (Nat.mul_le_mul_left _ hsr))
-      _ ≤ _ := Nat.le_mul_of_pos_right _ (by omega)
+      _ ≤ _ := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hB : (s + 2) * (r + 1) ^ 2 ≤ M := by
     rw [hM]
     calc (s + 2) * (r + 1) ^ 2 ≤ ((p + 1) * (s + 2) ^ (r + 1)) * (r + 1) ^ 2 :=
-          Nat.mul_le_mul_right _ (hs2.trans (Nat.le_mul_of_pos_left _ (by omega)))
-      _ ≤ _ := Nat.le_mul_of_pos_right _ (by omega)
+          Nat.mul_le_mul_right _ (hs2.trans (Nat.le_mul_of_pos_left _ (by wr_omega)))
+      _ ≤ _ := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hC : (s + 2) * (kB + 1) ≤ M := by
     rw [hM]
     have h1 : s + 2 ≤ (p + 1) * (s + 2) ^ (r + 1) * (r + 1) ^ 2 :=
-      (hs2.trans (Nat.le_mul_of_pos_left _ (by omega))).trans (Nat.le_mul_of_pos_right _ hR)
+      (hs2.trans (Nat.le_mul_of_pos_left _ (by wr_omega))).trans (Nat.le_mul_of_pos_right _ hR)
     exact Nat.mul_le_mul_right _ h1
   have hpM : p + 1 ≤ M := by
     rw [hM]
     have h1 : 1 ≤ (s + 2) ^ (r + 1) * (r + 1) ^ 2 * (kB + 1) :=
-      Nat.mul_pos (Nat.mul_pos (Nat.pow_pos (by omega)) hR) (by omega)
+      Nat.mul_pos (Nat.mul_pos (Nat.pow_pos (by wr_omega)) hR) (by wr_omega)
     calc p + 1 = (p + 1) * 1 := by ring
       _ ≤ (p + 1) * ((s + 2) ^ (r + 1) * (r + 1) ^ 2 * (kB + 1)) := Nat.mul_le_mul_left _ h1
       _ = _ := by ring
   have h1 : (T + 1) * (r + 1) ≤ (T + 1) * (r + 1) ^ 2 :=
-    Nat.mul_le_mul_left _ (Nat.le_self_pow (by omega) _)
+    Nat.mul_le_mul_left _ (Nat.le_self_pow (by wr_omega) _)
   have h2 : T * (r + 1) ≤ (T + 1) * (r + 1) ^ 2 :=
-    (Nat.mul_le_mul_right _ (by omega)).trans h1
+    (Nat.mul_le_mul_right _ (by wr_omega)).trans h1
   have h3 : r * (2 * ((T + 1) * (60 * r + 120)) + 40 * (s + 1) + 150) ≤
       240 * ((T + 1) * (r + 1) ^ 2) + 190 * ((s + 2) * (r + 1) ^ 2) := by
     have e : r * (2 * ((T + 1) * (60 * r + 120)) + 40 * (s + 1) + 150) =
         2 * ((T + 1) * (r * (60 * r + 120))) + r * (40 * (s + 1) + 150) := by ring
     have h4 : r * (60 * r + 120) ≤ 120 * (r + 1) ^ 2 := by
-      calc r * (60 * r + 120) ≤ (r + 1) * (120 * (r + 1)) := Nat.mul_le_mul (by omega) (by omega)
+      calc r * (60 * r + 120) ≤ (r + 1) * (120 * (r + 1)) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
         _ = 120 * (r + 1) ^ 2 := by ring
     have h5 : (T + 1) * (r * (60 * r + 120)) ≤ 120 * ((T + 1) * (r + 1) ^ 2) := by
       calc (T + 1) * (r * (60 * r + 120)) ≤ (T + 1) * (120 * (r + 1) ^ 2) :=
@@ -123,18 +123,18 @@ private lemma lcNodeCost_le (s kB r p : ℕ) :
         _ = _ := by ring
     have h6 : r * (40 * (s + 1) + 150) ≤ 190 * ((s + 2) * (r + 1) ^ 2) := by
       calc r * (40 * (s + 1) + 150) ≤ (r + 1) ^ 2 * (190 * (s + 2)) :=
-            Nat.mul_le_mul ((Nat.le_succ r).trans (Nat.le_self_pow (by omega) _)) (by omega)
+            Nat.mul_le_mul ((Nat.le_succ r).trans (Nat.le_self_pow (by wr_omega) _)) (by wr_omega)
         _ = _ := by ring
-    omega
+    wr_omega
   have h7 : s * (30 * kB + 80) + kB * (30 * s + 80) ≤ 80 * ((s + 2) * (kB + 1)) := by
     have e : s * (30 * kB + 80) + kB * (30 * s + 80) = 60 * (s * kB) + 80 * s + 80 * kB := by
       ring
     have e2 : (s + 2) * (kB + 1) = s * kB + s + 2 * kB + 2 := by ring
-    omega
-  have hsM : s + 2 ≤ M := (Nat.le_mul_of_pos_right _ (by omega)).trans hC
+    wr_omega
+  have hsM : s + 2 ≤ M := (Nat.le_mul_of_pos_right _ (by wr_omega)).trans hC
   have hTA : T + 1 ≤ (T + 1) * (r + 1) ^ 2 := Nat.le_mul_of_pos_right _ hR
   unfold lcNodeCost lcViolBound
-  omega
+  wr_omega
 
 /-- **The cost of Lemma 7.3** is `O(|I| r) + p s^{O(k + r)}`. -/
 lemma lcRecCost_le_chip {G : HGraph ℕ ℕ} {I X : List ℕ} {s kB r p : ℕ}
@@ -151,7 +151,7 @@ lemma lcRecCost_le_chip {G : HGraph ℕ ℕ} {I X : List ℕ} {s kB r p : ℕ}
     ring
   have e2 : (I.length + 1) * (r + 1) = I.length * (r + 1) + (r + 1) := by ring
   unfold lcRecCost lcChipBound
-  omega
+  wr_omega
 
 /-! ## The program -/
 

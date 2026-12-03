@@ -322,7 +322,7 @@ private lemma skel_copy_append (pref S : List ℕ) (rem : ℕ) :
   have h2 : (S.drop 0).take S.length = S := by simp
   have h3 : (pref ++ List.replicate rem 0).drop (pref.length + S.length) =
       List.replicate (rem - S.length) 0 := by
-    rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append,
+    rw [List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
       Nat.add_sub_cancel_left, List.drop_replicate]
   rw [h1, h2, h3, List.append_assoc]
 
@@ -352,27 +352,27 @@ private lemma skel_csrEdgeLists_6 (l0 l1 l2 l3 l4 l5 : List ℕ) :
   · simp only [offs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
       List.getElem_cons_succ, List.getElem_cons_zero]
     have heq : flat = l0 ++ l1 ++ (l2 ++ l3 ++ l4 ++ l5) := by simp [flat, List.append_assoc]
-    rw [heq, show o2 - o1 = l1.length by omega]; exact hslice l0 l1 (l2 ++ l3 ++ l4 ++ l5)
+    rw [heq, show o2 - o1 = l1.length by wr_omega]; exact hslice l0 l1 (l2 ++ l3 ++ l4 ++ l5)
   · simp only [offs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
       List.getElem_cons_succ, List.getElem_cons_zero]
     have heq : flat = (l0 ++ l1) ++ l2 ++ (l3 ++ l4 ++ l5) := by simp [flat, List.append_assoc]
     have hlen : o2 = (l0 ++ l1).length := by simp [o1, o2]
-    rw [heq, show o3 - o2 = l2.length by omega, hlen]; exact hslice (l0 ++ l1) l2 (l3 ++ l4 ++ l5)
+    rw [heq, show o3 - o2 = l2.length by wr_omega, hlen]; exact hslice (l0 ++ l1) l2 (l3 ++ l4 ++ l5)
   · simp only [offs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
       List.getElem_cons_succ, List.getElem_cons_zero]
     have heq : flat = (l0 ++ l1 ++ l2) ++ l3 ++ (l4 ++ l5) := by simp [flat, List.append_assoc]
-    have hlen : o3 = (l0 ++ l1 ++ l2).length := by simp [o1, o2, o3]; omega
-    rw [heq, show o4 - o3 = l3.length by omega, hlen]; exact hslice (l0 ++ l1 ++ l2) l3 (l4 ++ l5)
+    have hlen : o3 = (l0 ++ l1 ++ l2).length := by simp [o1, o2, o3]; wr_omega
+    rw [heq, show o4 - o3 = l3.length by wr_omega, hlen]; exact hslice (l0 ++ l1 ++ l2) l3 (l4 ++ l5)
   · simp only [offs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
       List.getElem_cons_succ, List.getElem_cons_zero]
     have heq : flat = (l0 ++ l1 ++ l2 ++ l3) ++ l4 ++ l5 := by simp [flat, List.append_assoc]
-    have hlen : o4 = (l0 ++ l1 ++ l2 ++ l3).length := by simp [o1, o2, o3, o4]; omega
-    rw [heq, show o5 - o4 = l4.length by omega, hlen]; exact hslice (l0 ++ l1 ++ l2 ++ l3) l4 l5
+    have hlen : o4 = (l0 ++ l1 ++ l2 ++ l3).length := by simp [o1, o2, o3, o4]; wr_omega
+    rw [heq, show o5 - o4 = l4.length by wr_omega, hlen]; exact hslice (l0 ++ l1 ++ l2 ++ l3) l4 l5
   · simp only [offs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD_some,
       List.getElem_cons_succ, List.getElem_cons_zero]
     have heq : flat = (l0 ++ l1 ++ l2 ++ l3 ++ l4) ++ l5 ++ [] := by simp [flat, List.append_assoc]
-    have hlen : o5 = (l0 ++ l1 ++ l2 ++ l3 ++ l4).length := by simp [o1, o2, o3, o4, o5]; omega
-    rw [heq, show o6 - o5 = l5.length by omega, hlen]; exact hslice (l0 ++ l1 ++ l2 ++ l3 ++ l4) l5 []
+    have hlen : o5 = (l0 ++ l1 ++ l2 ++ l3 ++ l4).length := by simp [o1, o2, o3, o4, o5]; wr_omega
+    rw [heq, show o6 - o5 = l5.length by wr_omega, hlen]; exact hslice (l0 ++ l1 ++ l2 ++ l3 ++ l4) l5 []
 
 private lemma planarBaseVCls_lt : ∀ z < 24, planarBaseVCls.getD z 0 < 4 := by decide
 
@@ -388,7 +388,7 @@ private lemma skel_build_free_split (pWk flatLen BF : ℕ) :
       Assn.free (pWk + 24 + 24 + 4 + 7 + flatLen + BF) BF *
       Assn.free (pWk + 24 + 24 + 4 + 7 + flatLen + BF + BF) BF *
       Assn.free (pWk + 24 + 24 + 4 + 7 + flatLen + BF + BF + BF) BF := by
-  rw [show 59 + flatLen + 4 * BF = 24 + 24 + 4 + 7 + flatLen + BF + BF + BF + BF by omega]
+  rw [show 59 + flatLen + 4 * BF = 24 + 24 + 4 + 7 + flatLen + BF + BF + BF + BF by wr_omega]
   simp only [Assn.free_add']
   have h7 : Assn.free (pWk + 24 + 24 + 4) 7 =
       Assn.list (pWk + 24 + 24 + 4) [0, 0, 0, 0] * Assn.list (pWk + 24 + 24 + 4 + 4) [0, 0, 0] := by
@@ -411,16 +411,16 @@ public theorem lpRunRefBandSkelGaps_meets {w : ℕ} {p : Program}
     Meets w p fn ((lpRunRefBandSkelGapsSpec w).withCost fun x _ => lpRunRefBandSkelGapsCost x.Ω.length) := by
   sep_enter x with hHoleLt hSl1 hSl2 hOmEq hpOm hpT0 hpT1 hpRot hpG1 hpMeta h2Om hw4
   dsimp only [lpRunRefBandSkelGapsCost] at *
-  set shift := x.shift with hshDef
-  set rotΩ := x.rotΩ with hrotDef
-  set iYR := x.iYR with hiYRDef
-  set inG1 := x.inG1 with hG1Def
-  set inG2 := x.inG2 with hG2Def
+  wr_set shift := x.shift with hshDef
+  wr_set rotΩ := x.rotΩ with hrotDef
+  wr_set iYR := x.iYR with hiYRDef
+  wr_set inG1 := x.inG1 with hG1Def
+  wr_set inG2 := x.inG2 with hG2Def
   have hshLe : shift ≤ x.Ω.length := List.idxOf_le_length
   have hrotLen : rotΩ.length = x.Ω.length := List.length_rotate x.Ω shift
   have hG1Len : inG1.length = iYR - (x.inX.length + 2) := by
     simp only [hG1Def, LpRunRefBandSkelInput.inG1, lcSlice, List.length_take, List.length_drop,
-      ← hrotDef, hrotLen, ← hiYRDef]; omega
+      ← hrotDef, hrotLen, ← hiYRDef]; wr_omega
   have hG2Len : inG2.length = x.Ω.length - (iYR + x.inY.length + 2) := by
     simp only [hG2Def, LpRunRefBandSkelInput.inG2, List.length_drop, ← hrotDef, hrotLen, ← hiYRDef]
   have hG1Eq : (rotΩ.drop (x.inX.length + 2)).take inG1.length = inG1 := by rw [hG1Len]; rfl
@@ -475,8 +475,8 @@ public theorem lpRunRefBandSkelBuild_meets {w : ℕ} {p : Program}
       lpRunRefBandSkelBuildCost x.flatL.length) := by
   sep_enter x with hCnrLt hFlatLt hpX hpG1 hpY hpG2 hpR hpL houtB hpWk hBFw hw24
   dsimp only [lpRunRefBandSkelBuildCost] at *
-  set flatL := x.flatL with hflatDef
-  set BF := x.BF with hBFDef
+  wr_set flatL := x.flatL with hflatDef
+  wr_set BF := x.BF with hBFDef
   have hflatLen : flatL.length = x.inX.length + x.inG1.length + x.inY.length + x.inG2.length +
       x.inR.length + x.inL.length := by
     simp only [hflatDef, LpRunRefBandSkelBuildInput.flatL, List.length_append]
@@ -492,7 +492,7 @@ public theorem lpRunRefBandSkelBuild_meets {w : ℕ} {p : Program}
   simp only [List.set_cons_zero]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   simp only [List.set_cons_zero]
-  set offsL : List ℕ := [0, x.inX.length, x.inX.length + x.inG1.length,
+  wr_set offsL : List ℕ := [0, x.inX.length, x.inX.length + x.inG1.length,
     x.inX.length + x.inG1.length + x.inY.length,
     x.inX.length + x.inG1.length + x.inY.length + x.inG2.length,
     x.inX.length + x.inG1.length + x.inY.length + x.inG2.length + x.inR.length, flatL.length]
@@ -519,32 +519,32 @@ public theorem lpRunRefBandSkelBuild_meets {w : ℕ} {p : Program}
     (x.inX ++ x.inG1) ++ List.replicate (flatL.length - x.inX.length - x.inG1.length) 0,
     x.inX.length + x.inG1.length)
   rw [← hL2, skel_copy_append (x.inX ++ x.inG1) x.inY _, hL2]
-  have hL3 : (x.inX ++ x.inG1 ++ x.inY).length = x.inX.length + x.inG1.length + x.inY.length := by simp; omega
+  have hL3 : (x.inX ++ x.inG1 ++ x.inY).length = x.inX.length + x.inG1.length + x.inY.length := by simp; wr_omega
   sep_step from (x.inG2, 0, x.inG2.length,
     (x.inX ++ x.inG1 ++ x.inY) ++ List.replicate (flatL.length - x.inX.length - x.inG1.length - x.inY.length) 0,
     x.inX.length + x.inG1.length + x.inY.length)
   rw [← hL3, skel_copy_append (x.inX ++ x.inG1 ++ x.inY) x.inG2 _, hL3]
   have hL4 : (x.inX ++ x.inG1 ++ x.inY ++ x.inG2).length =
-      x.inX.length + x.inG1.length + x.inY.length + x.inG2.length := by simp; omega
+      x.inX.length + x.inG1.length + x.inY.length + x.inG2.length := by simp; wr_omega
   sep_step from (x.inR, 0, x.inR.length,
     (x.inX ++ x.inG1 ++ x.inY ++ x.inG2) ++
       List.replicate (flatL.length - x.inX.length - x.inG1.length - x.inY.length - x.inG2.length) 0,
     x.inX.length + x.inG1.length + x.inY.length + x.inG2.length)
   rw [← hL4, skel_copy_append (x.inX ++ x.inG1 ++ x.inY ++ x.inG2) x.inR _, hL4]
   have hL5 : (x.inX ++ x.inG1 ++ x.inY ++ x.inG2 ++ x.inR).length =
-      x.inX.length + x.inG1.length + x.inY.length + x.inG2.length + x.inR.length := by simp; omega
+      x.inX.length + x.inG1.length + x.inY.length + x.inG2.length + x.inR.length := by simp; wr_omega
   sep_step from (x.inL, 0, x.inL.length,
     (x.inX ++ x.inG1 ++ x.inY ++ x.inG2 ++ x.inR) ++
       List.replicate (flatL.length - x.inX.length - x.inG1.length - x.inY.length - x.inG2.length - x.inR.length) 0,
     x.inX.length + x.inG1.length + x.inY.length + x.inG2.length + x.inR.length)
   rw [← hL5, skel_copy_append (x.inX ++ x.inG1 ++ x.inY ++ x.inG2 ++ x.inR) x.inL _,
-    show flatL.length - x.inX.length - x.inG1.length - x.inY.length - x.inG2.length - x.inR.length - x.inL.length = 0 by omega,
+    show flatL.length - x.inX.length - x.inG1.length - x.inY.length - x.inG2.length - x.inR.length - x.inL.length = 0 by wr_omega,
     List.replicate_zero, List.append_nil]
   have hmono : ∀ e < 6, offsL.getD e 0 ≤ offsL.getD (e + 1) 0 := by
     intro e he
     interval_cases e
     all_goals (simp only [offsL, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ,
-      Option.getD_some]; omega)
+      Option.getD_some]; wr_omega)
   have hcsr : csrEdgeLists 6 offsL flatL = [x.inX, x.inG1, x.inY, x.inG2, x.inR, x.inL] := by
     have h6 := skel_csrEdgeLists_6 x.inX x.inG1 x.inY x.inG2 x.inR x.inL
     dsimp only at h6
@@ -560,6 +560,16 @@ public theorem lpRunRefBandSkelBuild_meets {w : ℕ} {p : Program}
   have ht1eq : ∀ z < 24, planarBaseT1.getD z 0 = planarBaseMap.t1N z := planarBaseT1_eq
   have hvlt : ∀ z < 24, planarBaseVCls.getD z 0 < [x.x1, x.xR, x.yR, x.y1].length :=
     planarBaseVCls_lt
+  -- base tables and offsets fit in a word
+  have hT1W : pWk + planarBaseT1.length < 2 ^ w := by
+    have : planarBaseT1.length = 24 := by decide
+    wr_omega
+  have hVCW : pWk + 24 + planarBaseVCls.length < 2 ^ w := by
+    have : planarBaseVCls.length = 24 := by decide
+    wr_omega
+  have hOffsW : pCnr + 4 + offsL.length < 2 ^ w := by
+    have : offsL.length = 7 := rfl
+    wr_omega
   sep_step from (planarBaseMap, 6, BF, planarBaseT1, planarBaseVCls, [x.x1, x.xR, x.yR, x.y1],
     offsL, flatL)
   have hB_le : 4 * (csrEdgeLists 6 offsL flatL).length ≤ planarBaseMap.F := by
@@ -584,11 +594,11 @@ public theorem lpRunRefBandSkel_meets {w : ℕ} {p : Program} {fn gapsP buildP :
   sep_enter x with hHoleLt hSl1 hSl2 hOmEq hCnrLt hFlatLt hpOm hpT0 hpT1
     hpX hpY hpR hpL hpMeta hhp h2Om hBFw hw24
   dsimp only [lpRunRefBandSkelCost, lpRunRefBandSkelSpace] at *
-  have hgTot : x.Ω.length - 4 - x.inX.length - x.inY.length = x.inG1.length + x.inG2.length := by omega
+  have hgTot : x.Ω.length - 4 - x.inX.length - x.inY.length = x.inG1.length + x.inG2.length := by wr_omega
   have hflatLen : x.flatL.length = x.inX.length + x.inG1.length + x.inY.length + x.inG2.length +
       x.inR.length + x.inL.length := by
     simp only [LpRunRefBandSkelInput.flatL, List.length_append]
-  have hflatEq : x.Ω.length - 4 + x.inR.length + x.inL.length = x.flatL.length := by omega
+  have hflatEq : x.Ω.length - 4 + x.inR.length + x.inL.length = x.flatL.length := by wr_omega
   have hBFdef : 24 + 4 * x.flatL.length = x.BF := rfl
   sep_apply (show Assn.free pMeta 8 = Assn.free pMeta 4 * Assn.list (pMeta + 4) [0, 0, 0, 0] by
     rw [show Assn.list (pMeta + 4) [0, 0, 0, 0] = Assn.free (pMeta + 4) 4 from rfl, ← Assn.free_add'])
@@ -602,10 +612,10 @@ public theorem lpRunRefBandSkel_meets {w : ℕ} {p : Program} {fn gapsP buildP :
     have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
       fun a m n => (Assn.free_add' a m n).symm
     rw [show hp_1 + (x.inG1.length + x.inG2.length) + 1 + 4 * x.BF + x.Ω.length =
-        hp_1 + ((x.inG1.length + x.inG2.length) + (1 + 4 * x.BF) + x.Ω.length) by omega]
+        hp_1 + ((x.inG1.length + x.inG2.length) + (1 + 4 * x.BF) + x.Ω.length) by wr_omega]
     rw [show hp_1 + (x.inG1.length + x.inG2.length) + 1 + 4 * x.BF =
-        hp_1 + ((x.inG1.length + x.inG2.length) + (1 + 4 * x.BF)) by omega]
-    rw [hjoin, hjoin, hjoin]; congr 1; omega)
+        hp_1 + ((x.inG1.length + x.inG2.length) + (1 + 4 * x.BF)) by wr_omega]
+    rw [hjoin, hjoin, hjoin]; congr 1; wr_omega)
   sep_step; rw [hgTot] at hgTot_1; subst gTot
   sep_step; rw [hflatEq] at hflatLen_1; subst flatLen
   sep_step; rw [hBFdef] at hBF; subst BF
@@ -636,11 +646,11 @@ public theorem lpRunRefBandSkel_meets {w : ℕ} {p : Program} {fn gapsP buildP :
       Assn.list pMeta [x.shift, x.inG1.length, x.inG2.length, x.x1Face,
         hp_1, hp_1 + x.inG1.length, hp_1 + x.inG1.length + x.inG2.length, x.BF] by
     rw [show pMeta + 4 = pMeta + [x.shift, x.inG1.length, x.inG2.length, x.x1Face].length from rfl,
-      ← Assn.list_append, show hp_1 + (x.inG1.length + x.inG2.length) = hp_1 + x.inG1.length + x.inG2.length by omega]; rfl)
+      ← Assn.list_append, show hp_1 + (x.inG1.length + x.inG2.length) = hp_1 + x.inG1.length + x.inG2.length by wr_omega]; rfl)
   sep_apply (show Assn.list (hp_1 + (x.inG1.length + x.inG2.length)) x.B.encode =
-      Assn.list (hp_1 + x.inG1.length + x.inG2.length) x.B.encode by congr 1; omega)
+      Assn.list (hp_1 + x.inG1.length + x.inG2.length) x.B.encode by congr 1; wr_omega)
   dsimp only [lpRunRefBandSkelGapsCost, lpRunRefBandSkelBuildCost] at *
   sep_step
-  dsimp only [lpRunRefBandSkelSpace]; omega
+  dsimp only [lpRunRefBandSkelSpace]; wr_omega
 
 end MinorDecomp

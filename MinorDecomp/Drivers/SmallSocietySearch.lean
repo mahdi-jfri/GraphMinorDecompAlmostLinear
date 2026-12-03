@@ -39,16 +39,16 @@ private theorem searchInfoZeros (info : ℕ) :
     Assn.free info 5 = (info ↦ 0) * ((info + 1) ↦ 0) * ((info + 2) ↦ 0) *
       ((info + 3) ↦ 0) * ((info + 4) ↦ 0) := by
   simp only [Assn.free, List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil, mul_one]
-  rw [show info + 1 + 1 = info + 2 by omega, show info + 2 + 1 = info + 3 by omega,
-    show info + 3 + 1 = info + 4 by omega]
+  rw [show info + 1 + 1 = info + 2 by wr_omega, show info + 2 + 1 = info + 3 by wr_omega,
+    show info + 3 + 1 = info + 4 by wr_omega]
   ac_rfl
 
 private theorem searchInfoWords (info : ℕ) (x : SmallCandidateData) :
     (info ↦ x.order) * ((info + 1) ↦ x.input) * ((info + 2) ↦ x.society.encode.length) *
       ((info + 3) ↦ x.scratch) * ((info + 4) ↦ x.limit) = Assn.list info x.fields := by
   simp only [SmallCandidateData.fields, Assn.list_cons, Assn.list_nil, mul_one]
-  rw [show info + 1 + 1 = info + 2 by omega, show info + 2 + 1 = info + 3 by omega,
-    show info + 3 + 1 = info + 4 by omega]
+  rw [show info + 1 + 1 = info + 2 by wr_omega, show info + 2 + 1 = info + 3 by wr_omega,
+    show info + 3 + 1 = info + 4 by wr_omega]
   ac_rfl
 
 theorem writeSmallSearchContext_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -84,16 +84,16 @@ theorem smallSearchEnd_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (smallSearchEndSpec w) := by
   sep_enter ⟨sh, q, size, lim⟩ with hfit
   let t := q + (size + lim) + 2
-  have ht1 : 1 ≤ t := by dsimp [t]; omega
+  have ht1 : 1 ≤ t := by dsimp [t]; wr_omega
   have h1 : t < 2 ^ w :=
-    lt_of_le_of_lt (Nat.le_self_pow (by decide : 5 ≠ 0) t) (by dsimp [t]; omega)
+    lt_of_le_of_lt (Nat.le_self_pow (by decide : 5 ≠ 0) t) (by dsimp [t]; wr_omega)
   have h2 : t * t < 2 ^ w := by
     rw [← pow_two]
-    exact lt_of_le_of_lt (Nat.pow_le_pow_right ht1 (by decide : 2 ≤ 5)) (by dsimp [t]; omega)
+    exact lt_of_le_of_lt (Nat.pow_le_pow_right ht1 (by decide : 2 ≤ 5)) (by dsimp [t]; wr_omega)
   have h4eq : t * t * (t * t) = t ^ 4 := by ring
   have h4 : t * t * (t * t) < 2 ^ w := by
     rw [h4eq]
-    exact lt_of_le_of_lt (Nat.pow_le_pow_right ht1 (by decide : 4 ≤ 5)) (by dsimp [t]; omega)
+    exact lt_of_le_of_lt (Nat.pow_le_pow_right ht1 (by decide : 4 ≤ 5)) (by dsimp [t]; wr_omega)
   have h5eq : t * t * (t * t) * t = t ^ 5 := by ring
   sep_step
   sep_step
@@ -102,7 +102,7 @@ theorem smallSearchEnd_meets {w : ℕ} {p : Program} {f : ℕ}
   · sep_run
     rw [hres, ht4, ht_1]
     dsimp only [t] at h5eq; rw [h5eq]
-  · rw [ht4, ht_1]; dsimp only [t] at h5eq; rw [h5eq]; omega
+  · rw [ht4, ht_1]; dsimp only [t] at h5eq; rw [h5eq]; wr_omega
   · rw [ht4, ht_1]; dsimp only [t] at h5eq; rw [h5eq]; exact hfit
 
 /-- The entry procedure keeps the first accepted candidate in the output buffer. -/
@@ -130,7 +130,7 @@ private theorem searchFreeLayout (h L W space r : ℕ) (hs : 2 + L + 5 + W ≤ s
       Assn.free (h + 2 + L + 5 + W) r *
       Assn.free (h + 2 + L + 5 + W + r) (space - (2 + L + 5 + W)) := by
   conv_lhs =>
-    rw [show space + r = 2 + L + 5 + W + r + (space - (2 + L + 5 + W)) by omega,
+    rw [show space + r = 2 + L + 5 + W + r + (space - (2 + L + 5 + W)) by wr_omega,
       Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
       show Assn.free h 2 = (h ↦ 0) * ((h + 1) ↦ 0) by simp [Assn.free, Assn.list_cons]]
   simp only [Nat.add_assoc]
@@ -138,9 +138,9 @@ private theorem searchFreeLayout (h L W space r : ℕ) (hs : 2 + L + 5 + W ≤ s
 private theorem searchPostTail (b L W n : ℕ) (hn : n ≤ L) :
     Assn.block (b + n) (L - n) * Assn.block (b + L) 5 * Assn.block (b + L + 5) W =
       Assn.block (b + n) (b + L + 5 + W - (b + n)) := by
-  rw [show b + L + 5 + W - (b + n) = L - n + 5 + W by omega,
-    Assn.block_add, Assn.block_add, show b + n + (L - n) = b + L by omega,
-    show b + n + (L - n + 5) = b + L + 5 by omega]
+  rw [show b + L + 5 + W - (b + n) = L - n + 5 + W by wr_omega,
+    Assn.block_add, Assn.block_add, show b + n + (L - n) = b + L by wr_omega,
+    show b + n + (L - n + 5) = b + L + 5 by wr_omega]
 
 /-- A bounded answer is sufficient for the exhaustive search to meet its entry specification. -/
 theorem smallSocietySearch_meets {w : ℕ} {p : Program} {f writeCtx scan calcEnd : ℕ}
@@ -174,19 +174,19 @@ theorem smallSocietySearch_meets {w : ℕ} {p : Program} {f writeCtx scan calcEn
         Assn.list (a + 2) (edgeCells S.graph.edges ++ encList S.sites) := by
     change Assn.list a (S.graph.n :: S.graph.m :: (edgeCells S.graph.edges ++ encList S.sites)) = _
     simp only [Assn.list_cons]
-    rw [show a + 1 + 1 = a + 2 by omega, mul_assoc]
+    rw [show a + 1 + 1 = a + 2 by wr_omega, mul_assoc]
   have hSize : S.graph.n + S.graph.m = S.size := rfl
   have hUsed : 2 + L + 5 + W ≤ space := hSpaceEq ▸ smallSocietySearchUsed_le hq
   have hHeap : h + space + r < 2 ^ w := by simpa only [Nat.add_assoc] using hh
-  have hOut : sh + W ≤ h + space := by dsimp only [sh, info, b]; omega
-  have hFit : sh + W < 2 ^ w := by omega
-  have hLenFit : b + L + 1 < 2 ^ w := by dsimp only [sh, info] at hFit; omega
+  have hOut : sh + W ≤ h + space := by dsimp only [sh, info, b]; wr_omega
+  have hFit : sh + W < 2 ^ w := by wr_omega
+  have hLenFit : b + L + 1 < 2 ^ w := by dsimp only [sh, info] at hFit; wr_omega
   have hLim : 200 * (S.size + 2) = L := rfl
-  have hw : 1 < 2 ^ w := by dsimp only [b] at hLenFit; omega
-  have hInfoFit : info + 5 < 2 ^ w := by dsimp only [sh] at hFit; omega
+  have hw : 1 < 2 ^ w := by dsimp only [b] at hLenFit; wr_omega
+  have hInfoFit : info + 5 < 2 ^ w := by dsimp only [sh] at hFit; wr_omega
   have hWord : 200 < 2 ^ w := by
-    have hl : 400 ≤ L := by unfold L smallSocietyWordBound; omega
-    omega
+    have hl : 400 ≤ L := by unfold L smallSocietyWordBound; wr_omega
+    wr_omega
   have hEnv : Assn.list info x.fields * Assn.list a S.encode * Assn.block sh W ≤
       smallCandidateFrame w x info := by
     unfold smallCandidateFrame
@@ -239,14 +239,14 @@ theorem smallSocietySearch_meets {w : ℕ} {p : Program} {f writeCtx scan calcEn
   sep_step
   sep_step from (sh, q, S.size, L)
   have hEndW : outEnd = sh + W := by assumption
-  have hLenEq : found - 1 = ws.length := by omega
+  have hLenEq : found - 1 = ws.length := by wr_omega
   rw [hLenEq]
   sep_apply hDrop
   clear hEnd hEndFit
   sep_step
   all_goals first
-    | omega
-    | (dsimp only [x, sh, info, b]; omega)
+    | wr_omega
+    | (dsimp only [x, sh, info, b]; wr_omega)
     | (simp only [Nat.sub_self, Assn.block_zero]; sep_entail)
 
 end MinorDecomp

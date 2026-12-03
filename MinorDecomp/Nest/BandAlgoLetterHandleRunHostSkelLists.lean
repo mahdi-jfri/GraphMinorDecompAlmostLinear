@@ -246,7 +246,7 @@ private lemma lists_load_bounds {pA pB pSp pScr w : ℕ}
     pSp + 23 < 2 ^ w ∧ pScr + 16 < 2 ^ w ∧ pScr + 16 + 2 < 2 ^ w ∧
     pA + 9 < 2 ^ w ∧ pA + 11 < 2 ^ w ∧ pA + 34 < 2 ^ w ∧ pA + 36 < 2 ^ w ∧
     pB + 9 < 2 ^ w ∧ pB + 11 < 2 ^ w ∧ pB + 34 < 2 ^ w ∧ pB + 36 < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] lhHostIdxs lhHostCorners LhRunHostEnds8In.ChDOk
 

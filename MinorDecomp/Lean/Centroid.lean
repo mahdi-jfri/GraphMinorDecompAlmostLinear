@@ -79,22 +79,22 @@ theorem centroidBagWt_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list ownPtr x.ownL, Assn.list wtPtr x.wtL,
       Assn.list subPtr (bagWtList x.D x.owner x.wt v)]⟩) with t
   · obtain ⟨hown_v, hwt_v⟩ := h_2 v hhi
-    have hown_el : x.ownL[v]'(by omega) = (x.owner v).1 := by
-      rw [← hown_v, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    have hwt_el : x.wtL[v]'(by omega) = x.wt v := by
-      rw [← hwt_v, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+    have hown_el : x.ownL[v]'(by wr_omega) = (x.owner v).1 := by
+      rw [← hown_v, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
+    have hwt_el : x.wtL[v]'(by wr_omega) = x.wt v := by
+      rw [← hwt_v, List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     have hblen := length_bagWtList x.D x.owner x.wt v
     have hlt_k : (x.owner v).1 < x.D.k := (x.owner v).2
-    have hsub_el : (bagWtList x.D x.owner x.wt v)[(x.owner v).1]'(by omega) =
+    have hsub_el : (bagWtList x.D x.owner x.wt v)[(x.owner v).1]'(by wr_omega) =
         bagWt v x.D x.owner x.wt (x.owner v).1 :=
-      bagWtList_getElem x.D x.owner x.wt v (by omega)
+      bagWtList_getElem x.D x.owner x.wt v (by wr_omega)
     have hfit : bagWt v x.D x.owner x.wt (x.owner v).1 + x.wt v < 2 ^ w := by
       have h1 : bagWt v x.D x.owner x.wt (x.owner v).1 + x.wt v =
           bagWt (v + 1) x.D x.owner x.wt (x.owner v).1 := by
         rw [bagWt_succ, if_pos rfl]
-      have h2 := bagWt_mono (by omega : v + 1 ≤ x.G.n) x.D x.owner x.wt (x.owner v).1
+      have h2 := bagWt_mono (by wr_omega : v + 1 ≤ x.G.n) x.D x.owner x.wt (x.owner v).1
       have h3 := bagWt_le_total x.G x.D x.owner x.wt (x.owner v).1
-      omega
+      wr_omega
     sep_step with ht_eq
     rw [hown_el] at ht_eq
     subst ht_eq
@@ -138,10 +138,10 @@ theorem centroidBfsScan_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_apply (adj_eq o b k Tadj).symm
   have hlo := length_offsets k Tadj
   have hP := h_2.len
-  have hO0 : (offsets k Tadj)[u]'(by omega) = start Tadj u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD Tadj (by omega)]
-  have hO1 : (offsets k Tadj)[u + 1]'(by omega) = start Tadj u + (Tadj u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD Tadj (by omega), start_succ]
+  have hO0 : (offsets k Tadj)[u]'(by wr_omega) = start Tadj u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD Tadj (by wr_omega)]
+  have hO1 : (offsets k Tadj)[u + 1]'(by wr_omega) = start Tadj u + (Tadj u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD Tadj (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -160,10 +160,10 @@ theorem centroidBfsScan_meets {w : ℕ} {p : Program} {f : ℕ}
     [Assn.list o (offsets k Tadj), Assn.list b (targets k Tadj),
       Assn.list parPtr (tscan k u (P, Qs) ((Tadj u).take (j - start Tadj u))).1,
       Assn.list ordPtr (qcells k (tscan k u (P, Qs) ((Tadj u).take (j - start Tadj u))).2)]⟩) with v
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start Tadj u + r := ⟨j - start Tadj u, by omega⟩
-    have hr : r < (Tadj u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start Tadj u + r := ⟨j - start Tadj u, by wr_omega⟩
+    have hr : r < (Tadj u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start Tadj u + r + 1 - start Tadj u = r + 1 by omega, tscan_take_succ hr]
+    rw [show start Tadj u + r + 1 - start Tadj u = r + 1 by wr_omega, tscan_take_succ hr]
     have hsub : ∀ x ∈ (Tadj u).take r, x < k := fun x hx => h_1 u h x (List.mem_of_mem_take hx)
     have hgS := (tscan_spec h hsub h_2).1
     generalize tscan k u (P, Qs) ((Tadj u).take r) = S at hgS ⊢
@@ -171,17 +171,17 @@ theorem centroidBfsScan_meets {w : ℕ} {p : Program} {f : ℕ}
     simp only at hgS ⊢
     have hlt := length_targets k Tadj
     have hsu := start_succ Tadj u
-    have hsn := start_mono Tadj (show u + 1 ≤ k by omega)
-    have hT : (targets k Tadj)[start Tadj u + r]'(by omega) = (Tadj u).getD r 0 := by
+    have hsn := start_mono Tadj (show u + 1 ≤ k by wr_omega)
+    have hT : (targets k Tadj)[start Tadj u + r]'(by wr_omega) = (Tadj u).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD h hr]
     have hv : (Tadj u).getD r 0 < k := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
       exact h_1 u h _ (List.getElem_mem hr)
     have hP' := hgS.len
     have hql := length_qcells k Q'
-    have hget : P'[(Tadj u).getD r 0]'(by omega) = P'.getD ((Tadj u).getD r 0) 0 := by
+    have hget : P'[(Tadj u).getD r 0]'(by wr_omega) = P'.getD ((Tadj u).getD r 0) 0 := by
       symm
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     sep_step
     rw [hT] at hv_1
     subst hv_1
@@ -240,6 +240,7 @@ theorem centroidBfs_meets {w : ℕ} {p : Program} {f scanP : ℕ}
   sep_apply (congrArg (Assn.list parPtr) (fillD_zero D.k)).symm
   sep_apply (congrArg (Assn.list ordPtr) (qcells_nil D.k)).symm
   have hq0 := length_qcells D.k []
+  have hf0 := length_fillD D.k 0
   sep_for fun i => ⟨[o, b, D.k, parPtr, ordPtr, i, 0, 0, 0],
     i ≤ D.k ∧ (fillD D.k i).length = D.k,
     20 * (D.k - i) + (70 * D.k + 45 * start Tadj D.k + 45),
@@ -278,22 +279,22 @@ theorem centroidBfs_meets {w : ℕ} {p : Program} {f scanP : ℕ}
       have hpre : (tscan D.k (Qs.getD hd 0) (P, Qs) (Tadj (Qs.getD hd 0))).2.take (hd + 1) =
           Qs.take (hd + 1) := by
         obtain ⟨new, hnew, -⟩ := (tscan_spec huk (h_1.1 _ huk) hgood).2.1
-        rw [hnew, List.take_append_of_le_length (by omega)]
+        rw [hnew, List.take_append_of_le_length (by wr_omega)]
       rw [hpre] at hdeg'
       sep_step
       rw [qcells_getElem] at hu_1
       subst hu_1
       have hTadj_lt := h_1.1
       sep_run
-      rw [hpre]; push_cast; omega
-    · obtain rfl : hd = Qs.length := by have := hinv_2.hd_le; omega
+      rw [hpre]; push_cast; wr_omega
+    · obtain rfl : hd = Qs.length := by have := hinv_2.hd_le; wr_omega
       obtain ⟨hlen, hR⟩ := hinv_2.toRootedOrder h h_1
       have hqeq : qcells D.k Qs = Qs := qcells_eq_of_length hlen
       rw [hqeq]
       have hdeg := degsum_le (G := Tadj) (hinv_2.good.nodup.sublist (List.take_sublist Qs.length _))
         (fun x hx => hinv_2.good.lt x (List.mem_of_mem_take hx))
       sep_step
-  · simp only [centroidBfsCost]; push_cast; omega
+  · simp only [centroidBfsCost]; push_cast; wr_omega
 
 /-! ## Pass 3: Bottom-up subtree sums -/
 
@@ -344,30 +345,30 @@ theorem centroidSubtreeSums_meets {w : ℕ} {p : Program} {f : ℕ}
         [Assn.list ordPtr x.ord, Assn.list parPtr x.par,
           Assn.list subPtr (subAt x.G x.D x.owner x.wt x.hR s.1)]⟩ : SInv))
     (fun s => s.1) from (x.D.k, 0, 0) with ⟨i, u0, p0⟩
-  · obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by omega⟩
-    have hj1 : 0 < j := by omega
-    have hj2 : j < x.D.k := by omega
+  · obtain ⟨j, rfl⟩ : ∃ j, i = j + 1 := ⟨i - 1, by wr_omega⟩
+    have hj1 : 0 < j := by wr_omega
+    have hj2 : j < x.D.k := by wr_omega
     have hord_len := x.hR.ord_len
     have hpar_len := x.hR.par_len
     have hsub_len := length_subAt x.G x.D x.owner x.wt x.hR (j + 1)
-    have hu_el : x.ord[j]'(by omega) = x.ord.getD j 0 := by
+    have hu_el : x.ord[j]'(by wr_omega) = x.ord.getD j 0 := by
       symm
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     have hu_lt : x.ord.getD j 0 < x.D.k := by
       rw [← hu_el]; exact x.hR.ord_lt _ (List.getElem_mem _)
-    have hp_el : x.par[x.ord.getD j 0]'(by omega) = x.par.getD (x.ord.getD j 0) 0 := by
+    have hp_el : x.par[x.ord.getD j 0]'(by wr_omega) = x.par.getD (x.ord.getD j 0) 0 := by
       symm
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     have hp_lt : x.par.getD (x.ord.getD j 0) 0 < x.D.k := x.hR.par_lt ⟨x.ord.getD j 0, hu_lt⟩
     have hstep_eq := subAt_step x.G x.D x.owner x.wt h x.hR hj1 hj2
-    have hsub_p : (subAt x.G x.D x.owner x.wt x.hR (j + 1))[x.par.getD (x.ord.getD j 0) 0]'(by omega) =
+    have hsub_p : (subAt x.G x.D x.owner x.wt x.hR (j + 1))[x.par.getD (x.ord.getD j 0) 0]'(by wr_omega) =
         (subAt x.G x.D x.owner x.wt x.hR (j + 1)).getD (x.par.getD (x.ord.getD j 0) 0) 0 := by
       symm
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
-    have hsub_u : (subAt x.G x.D x.owner x.wt x.hR (j + 1))[x.ord.getD j 0]'(by omega) =
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
+    have hsub_u : (subAt x.G x.D x.owner x.wt x.hR (j + 1))[x.ord.getD j 0]'(by wr_omega) =
         (subAt x.G x.D x.owner x.wt x.hR (j + 1)).getD (x.ord.getD j 0) 0 := by
       symm
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega), Option.getD_some]
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega), Option.getD_some]
     have hfit : (subAt x.G x.D x.owner x.wt x.hR (j + 1)).getD (x.par.getD (x.ord.getD j 0) 0) 0 +
         (subAt x.G x.D x.owner x.wt x.hR (j + 1)).getD (x.ord.getD j 0) 0 < 2 ^ w := by
       have hnew_at_p : (subAt x.G x.D x.owner x.wt x.hR j).getD (x.par.getD (x.ord.getD j 0) 0) 0 =
@@ -381,7 +382,7 @@ theorem centroidSubtreeSums_meets {w : ℕ} {p : Program} {f : ℕ}
         ⟨x.par.getD (x.ord.getD j 0) 0, hp_lt⟩
       have h2 := subWt_le_total x.G x.D x.owner x.wt x.hR ⟨x.par.getD (x.ord.getD j 0) 0, hp_lt⟩
       dsimp only at h1
-      omega
+      wr_omega
     sep_step
     sep_step with hu
     rw [hu_el] at hu
@@ -391,7 +392,7 @@ theorem centroidSubtreeSums_meets {w : ℕ} {p : Program} {f : ℕ}
     subst hp_1
     sep_run
     · rw [hsub_p, hsub_u]; exact hstep_eq
-  · obtain rfl : i = 1 := by omega
+  · obtain rfl : i = 1 := by wr_omega
     sep_run
 
 /-! ## Pass 4: Top-down centroid walk -/

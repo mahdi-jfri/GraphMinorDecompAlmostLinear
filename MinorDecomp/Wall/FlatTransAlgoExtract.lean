@@ -63,7 +63,7 @@ theorem flatExtractCleanBlocks_meets {w : ℕ} {p : Program} {f markP collectP :
     simp [flatBlockFlags]
   have hprod : (flatBlockFlags marks B (M + k)).length * B < 2 ^ w := by
     rw [hflags]
-    omega
+    wr_omega
   have hcount := flatCleanStarts_count hB hbound Y hY hmarks
   sep_step from (marks, B, M + k, oldFlags)
   sep_step from (flatBlockFlags marks B (M + k), B, oldStarts)

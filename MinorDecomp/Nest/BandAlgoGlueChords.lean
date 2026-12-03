@@ -45,31 +45,31 @@ theorem lcSubpath_verts_eq_slice {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi)
     (hhi : hi < P.verts.length) :
     (P.subpath lo hi).verts = (P.verts.drop lo).take (hi - lo + 1) := by
   apply List.ext_getElem
-  · simp [Path.subpath]; omega
+  · simp [Path.subpath]; wr_omega
   · intro i h1 h2
     simp only [Path.subpath, List.getElem_map, List.getElem_range, List.getElem_take,
       List.getElem_drop]
-    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; omega)
+    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; wr_omega)
 
 theorem lcSubpath_edges_eq_slice {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi)
     (hhi : hi ≤ P.edges.length) :
     (P.subpath lo hi).edges = (P.edges.drop lo).take (hi - lo) := by
   apply List.ext_getElem
-  · simp [Path.subpath]; omega
+  · simp [Path.subpath]; wr_omega
   · intro i h1 h2
     simp only [Path.subpath, List.getElem_map, List.getElem_range, List.getElem_take,
       List.getElem_drop]
-    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; omega)
+    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; wr_omega)
 
 theorem lcSubpath_verts_tail_eq_slice {P : Path} {lo hi : ℕ} (hlo : lo ≤ hi)
     (hhi : hi < P.verts.length) :
     (P.subpath lo hi).verts.tail = (P.verts.drop (lo + 1)).take (hi - lo) := by
   rw [lcSubpath_verts_eq_slice hlo hhi]
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro i h1 h2
     simp only [List.getElem_tail, List.getElem_take, List.getElem_drop]
-    congr 1; omega
+    congr 1; wr_omega
 
 theorem lcReverse_tail_eq_take_reverse {l : List ℕ} (hl : 0 < l.length) :
     l.reverse.tail = (l.take (l.length - 1)).reverse := by
@@ -77,7 +77,7 @@ theorem lcReverse_tail_eq_take_reverse {l : List ℕ} (hl : 0 < l.length) :
   · simp
   · intro i h1 h2
     simp only [List.getElem_tail, List.getElem_reverse, List.getElem_take, List.length_take]
-    congr 1; omega
+    congr 1; wr_omega
 
 theorem lcChordPathDet_verts_length {r1 arc r2 : Path} {a1 f1 a2 f2 : ℕ}
     (ha : arc.edges.length + 1 = arc.verts.length) :
@@ -85,7 +85,7 @@ theorem lcChordPathDet_verts_length {r1 arc r2 : Path} {a1 f1 a2 f2 : ℕ}
       (f1 - a1) + arc.edges.length + (f2 - a2) + 1 := by
   simp only [lcChordPathDet, Path.append, Path.reverse, List.length_append, List.length_tail,
     List.length_reverse, Path.subpath_verts_length]
-  omega
+  wr_omega
 
 theorem lcChordPathDet_edges_length (r1 arc r2 : Path) (a1 f1 a2 f2 : ℕ) :
     (lcChordPathDet r1 a1 f1 arc r2 a2 f2).edges.length =
@@ -107,7 +107,7 @@ theorem lcCycleArcAvoiding_edges_le {C : Cycle} {u v : ℕ} {av : List ℕ}
   have hiv : C.verts.idxOf v < C.verts.length := List.idxOf_lt_length_of_mem hv
   unfold lcCycleArcAvoiding
   dsimp only
-  split_ifs <;> simp <;> omega
+  split_ifs <;> simp <;> wr_omega
 
 end
 
@@ -152,12 +152,12 @@ public theorem lcWalkFace_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[pT0, pT1, f.1, steps, (M.faceStep^[i] f).1, i, t00],
      i ≤ steps, 40 * (steps - i) + 15,
      [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N)]⟩) with t00
-  · set c := M.faceStep^[i] f with hc
+  · wr_set c := M.faceStep^[i] f with hc
     have hcF : c.1 < M.F := c.2
     have ht0F : (M.t0 c).1 < M.F := (M.t0 c).2
-    have ht0v : (tab cap M.t0N)[c.1]'(by simp; omega) = (M.t0 c).1 := by
+    have ht0v : (tab cap M.t0N)[c.1]'(by simp; wr_omega) = (M.t0 c).1 := by
       simp [tab, Map.t0N, hcF]
-    have ht1v : (tab cap M.t1N)[(M.t0 c).1]'(by simp; omega) = (M.t1 (M.t0 c)).1 := by
+    have ht1v : (tab cap M.t1N)[(M.t0 c).1]'(by simp; wr_omega) = (M.t1 (M.t0 c)).1 := by
       simp [tab, Map.t1N, ht0F]
     have hstep : (M.faceStep^[i + 1] f).1 = (M.t1 (M.t0 c)).1 := by
       rw [Function.iterate_succ_apply']; simp [Map.faceStep, c]
@@ -242,6 +242,7 @@ public theorem lcGlueFlag_meets {w : ℕ} {p : Program} {fn : ℕ}
   let pred : ℕ → Bool := fun r => M.lab (M.faceStep^[r] f) == some target
   let pref (k : ℕ) : Option ℕ := (List.range k).find? pred
   sep_step; sep_step; sep_step; sep_step
+  have hres0 : res = (M.faceStep^[(pref 0).getD 0] f).1 := hres
   sep_for (fun r (st : ℕ × ℕ) =>
     ⟨[pT0, pT1, pLab, f.1, len, target, useT1,
       (M.faceStep^[r] f).1, (M.faceStep^[(pref r).getD 0] f).1,
@@ -249,14 +250,14 @@ public theorem lcGlueFlag_meets {w : ℕ} {p : Program} {fn : ℕ}
      r ≤ len, 80 * (len - r) + 30,
      [Assn.list pT0 (tab cap M.t0N), Assn.list pT1 (tab cap M.t1N),
       Assn.list pLab (tab cap M.labN)]⟩) with ⟨lv0, t00⟩
-  · set c := M.faceStep^[r] f with hc
+  · wr_set c := M.faceStep^[r] f with hc
     have hcF : c.1 < M.F := c.2
     have ht0F : (M.t0 c).1 < M.F := (M.t0 c).2
-    have ht0v : (tab cap M.t0N)[c.1]'(by simp; omega) = (M.t0 c).1 := by
+    have ht0v : (tab cap M.t0N)[c.1]'(by simp; wr_omega) = (M.t0 c).1 := by
       simp [tab, Map.t0N, hcF]
-    have ht1v : (tab cap M.t1N)[(M.t0 c).1]'(by simp; omega) = (M.t1 (M.t0 c)).1 := by
+    have ht1v : (tab cap M.t1N)[(M.t0 c).1]'(by simp; wr_omega) = (M.t1 (M.t0 c)).1 := by
       simp [tab, Map.t1N, ht0F]
-    have hlvEq : (tab cap M.labN)[c.1]'(by simp; omega) = M.labN c.1 := by
+    have hlvEq : (tab cap M.labN)[c.1]'(by simp; wr_omega) = M.labN c.1 := by
       simp [tab]
     have hstep : (M.faceStep^[r + 1] f).1 = (M.t1 (M.t0 c)).1 := by
       rw [Function.iterate_succ_apply']; simp [Map.faceStep, c]
@@ -271,10 +272,10 @@ public theorem lcGlueFlag_meets {w : ℕ} {p : Program} {fn : ℕ}
         have hps : pref (r + 1) = some r := by
           simp only [pref, list_find_range_succ]
           rw [show (List.range r).find? pred = none from hnone, hpred]; rfl
-        have hlv_eq : (tab cap M.labN)[c.1]'(by simp; omega) = target + 1 := by rw [hlvEq, hlab]
+        have hlv_eq : (tab cap M.labN)[c.1]'(by simp; wr_omega) = target + 1 := by rw [hlvEq, hlab]
         rw [hps]; simp only [Option.getD_some, Option.isSome_some, ↓reduceIte]
         sep_run
-        all_goals first | omega | (have ht0' : t0c = (M.t0 c).1 := ht0c.trans ht0v; subst ht0'; rw [ht1v, ← hstep])
+        all_goals first | wr_omega | (have ht0' : t0c = (M.t0 c).1 := ht0c.trans ht0v; subst ht0'; rw [ht1v, ← hstep])
       · have hpred : pred r = false := by
           cases hp' : pred r with
           | false => rfl
@@ -282,7 +283,7 @@ public theorem lcGlueFlag_meets {w : ℕ} {p : Program} {fn : ℕ}
         have hps : pref (r + 1) = none := by
           simp only [pref, list_find_range_succ]
           rw [show (List.range r).find? pred = none from hnone, hpred]; rfl
-        have hlv_ne : (tab cap M.labN)[c.1]'(by simp; omega) ≠ target + 1 := by rw [hlvEq]; exact hlab
+        have hlv_ne : (tab cap M.labN)[c.1]'(by simp; wr_omega) ≠ target + 1 := by rw [hlvEq]; exact hlab
         sep_step
         sep_step; sep_step; sep_step
         rw [ht0v] at ht0c; subst ht0c
@@ -302,9 +303,9 @@ public theorem lcGlueFlag_meets {w : ℕ} {p : Program} {fn : ℕ}
       rw [hv, hps]
       sep_step
   · have hrot : (pref len).getD 0 = lcFindFaceRot M f len target := rfl
-    set z := M.faceStep^[lcFindFaceRot M f len target] f with hz
+    wr_set z := M.faceStep^[lcFindFaceRot M f len target] f with hz
     have hzF : z.1 < M.F := z.2
-    have ht1z : (tab cap M.t1N)[z.1]'(by simp; omega) = (M.t1 z).1 := by
+    have ht1z : (tab cap M.t1N)[z.1]'(by simp; wr_omega) = (M.t1 z).1 := by
       simp [tab, Map.t1N, hzF]
     rw [hrot]
     sep_step

@@ -65,10 +65,10 @@ private theorem flatten_length_le (Γs : List (List ℕ)) (N : ℕ)
   | cons γ Γs ih =>
     have h0 : γ.length ≤ N := by simpa using h 0 (by simp)
     have ih' := ih fun i hi => by
-      simpa using h (i + 1) (by simp only [List.length_cons]; omega)
+      simpa using h (i + 1) (by simp only [List.length_cons]; wr_omega)
     have hm : (Γs.length + 1) * N = Γs.length * N + N := by ring
     rw [List.flatten_cons, List.length_append, List.length_cons, hm]
-    omega
+    wr_omega
 
 /-- The sum over `k < N` of `a f(k) + b`. -/
 private theorem sum_range_map (f : ℕ → ℕ) (a b N : ℕ) :
@@ -105,7 +105,7 @@ private theorem trace_length_le {G : Graph} {M : NodeMap} {Γ : List ℕ} {D : C
   rw [List.length_map] at h hl
   have hf := List.length_filter_le (fun v => decide (M.IsNode v)) D.verts
   have hn := nodup_length_le hnd hlt
-  omega
+  wr_omega
 
 /-- The traces of both openings have at most `(3n + 2)` times the vertices of the graph, and the
 top level cycles at most the vertices of the graph. -/
@@ -120,22 +120,22 @@ private theorem traces_le {I : Lemma107PlanarInput} {st : PlanarStripOut} {cc : 
   have hl2 := cycc.hΓ2_len
   have hA1 : cyc.Γ1.flatten.length ≤ cyc.Γ1.length * I.S.graph.n := by
     refine flatten_length_le _ _ fun i hi => ?_
-    obtain ⟨h1, -, -, -, -, h6⟩ := cycc.hΓ1_spec ⟨i, by omega⟩
+    obtain ⟨h1, -, -, -, -, h6⟩ := cycc.hΓ1_spec ⟨i, by wr_omega⟩
     exact trace_length_le ((bc.G.sph _).D_cyc _) h1 h6
   have hA2 : cyc.Γ2.flatten.length ≤ cyc.Γ2.length * I.S.graph.n := by
     refine flatten_length_le _ _ fun i hi => ?_
-    obtain ⟨h1, -, -, -, -, h6⟩ := cycc.hΓ2_spec ⟨i, by omega⟩
+    obtain ⟨h1, -, -, -, -, h6⟩ := cycc.hΓ2_spec ⟨i, by wr_omega⟩
     exact trace_length_le ((bc.G.sph _).D_cyc _) h1 h6
   rw [hl1] at hA1
   rw [hl2] at hA2
   have hD1 : cyc.D1.getD (3 * I.n + 1) ⟨[], []⟩ =
-      (bc.G.sph ⟨0, by decide⟩).D ⟨3 * I.n + 1, by omega⟩ :=
-    cycc.hD1_get ⟨3 * I.n + 1, by omega⟩
+      (bc.G.sph ⟨0, by decide⟩).D ⟨3 * I.n + 1, by wr_omega⟩ :=
+    cycc.hD1_get ⟨3 * I.n + 1, by wr_omega⟩
   have hD2 : cyc.D2.getD (3 * I.n + 1) ⟨[], []⟩ =
-      (bc.G.sph ⟨1, by decide⟩).D ⟨3 * I.n + 1, by omega⟩ :=
-    cycc.hD2_get ⟨3 * I.n + 1, by omega⟩
-  obtain ⟨-, -, hnd1, -, hlt1, -⟩ := (bc.G.sph ⟨0, by decide⟩).D_cyc ⟨3 * I.n + 1, by omega⟩
-  obtain ⟨-, -, hnd2, -, hlt2, -⟩ := (bc.G.sph ⟨1, by decide⟩).D_cyc ⟨3 * I.n + 1, by omega⟩
+      (bc.G.sph ⟨1, by decide⟩).D ⟨3 * I.n + 1, by wr_omega⟩ :=
+    cycc.hD2_get ⟨3 * I.n + 1, by wr_omega⟩
+  obtain ⟨-, -, hnd1, -, hlt1, -⟩ := (bc.G.sph ⟨0, by decide⟩).D_cyc ⟨3 * I.n + 1, by wr_omega⟩
+  obtain ⟨-, -, hnd2, -, hlt2, -⟩ := (bc.G.sph ⟨1, by decide⟩).D_cyc ⟨3 * I.n + 1, by wr_omega⟩
   rw [hD1, hD2]
   exact ⟨hA1, hA2, nodup_length_le hnd1 hlt1, nodup_length_le hnd2 hlt2⟩
 
@@ -155,7 +155,7 @@ private theorem cap_le_cards (I : Lemma107PlanarInput) (st : PlanarStripOut) (su
       6 * ((3 * I.n + 2) * I.S.graph.n) + 3 * I.n + 30 := by
   unfold lpRunSpheresCapOf lpRefBandTabsCard lpRectTabsCard
   simp only [lpRunRB]
-  omega
+  wr_omega
 
 /-- The arithmetic of the bound on the slot size. -/
 private theorem cap_arith (A n E gn S R1 R2 : ℕ) (hgn : gn ≤ E)
@@ -167,16 +167,16 @@ private theorem cap_arith (A n E gn S R1 R2 : ℕ) (hgn : gn ≤ E)
   have e2 : (12000 * A + 50004) * (E + 1) = 12000 * (A * (E + 1)) + 50004 * (E + 1) := by ring
   have e3 : 12000000 * ((A + 10) * ((n + 1) * (E + 1))) =
       12000000 * (A * ((n + 1) * (E + 1))) + 120000000 * ((n + 1) * (E + 1)) := by ring
-  have hPE : E + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_left _ (by omega)
-  have hPn : n + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hPE : E + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hPn : n + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hAE : A * (E + 1) ≤ A * ((n + 1) * (E + 1)) := Nat.mul_le_mul_left _ hPE
   have hg : (3 * n + 2) * gn ≤ 3 * ((n + 1) * (E + 1)) := by
-    calc (3 * n + 2) * gn ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by omega) (by omega)
+    calc (3 * n + 2) * gn ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
       _ = 3 * ((n + 1) * (E + 1)) := by ring
   rw [e1] at h1
   rw [e2] at h2
   rw [e3]
-  omega
+  wr_omega
 
 /-! ## 4. The spheres, the host and the band outputs -/
 
@@ -195,7 +195,7 @@ private theorem sph_bounds (z : LpRunSphStIn) (o : ℕ) (h : (z.sph o).Ok) :
   rw [sph_S] at hSO hSE
   rw [hp, h.hports]
   simp only [bandOpeningDet, List.length_append, List.length_singleton, List.length_reverse]
-  omega
+  wr_omega
 
 /-- The time of the host peel is at most `2000` slots. Its tables fit in a slot
 (`LpRunHostIn.Ok`), and its time is linear in them. -/
@@ -209,7 +209,7 @@ private theorem host_cost_le (x : LpRunHostIn) (h : x.Ok) : lpRunHostCost x ≤ 
   simp only [lpRunHostCost, lcPeelCycleCost, peelMapSideCost, peelMapScanCost, peelMapBuildCost,
     markCycleFlagsCost, traceSideScanCost, alignCycleBySideCost, collectKeptFlagsCost,
     copyPeeledTablesCost, rewirePeelT1Cost]
-  omega
+  wr_omega
 
 /-- The gap radial paths of one opening have at most `E` vertices together. They are distinct radial
 paths of the input (`StrictMono`), and all the radial paths together have at most `E` vertices. -/
@@ -256,7 +256,7 @@ private theorem cuts_cost_le {I : Lemma107PlanarInput} (o : ℕ) (ho : o < 2)
   rw [hnG]
   calc _ ≤ 160 * I.enc.length + 275 * I.nG ⟨o, ho⟩ + 30 :=
         Nat.add_le_add_right (sum_range_le _ 160 275 _ _ hsum) 30
-    _ ≤ 435 * I.enc.length + 30 := by omega
+    _ ≤ 435 * I.enc.length + 30 := by wr_omega
 
 /-- The time of the band outputs is at most `340 S + 1500 E + 1500`, when the terminals and the
 flags of the two spheres fit in a slot, the top level cycles have at most `E` vertices, and the
@@ -269,7 +269,7 @@ private theorem band_cost_le (x : LpRunBandIn) {S E : ℕ} (hp0 : x.ports0.lengt
     (hc1 : lpRunSpheresCutsCost x.cuts1 ≤ 435 * E + 30) :
     lpRunSpheresBandCost x ≤ 340 * S + 1500 * E + 1500 := by
   simp only [lpRunSpheresBandCost, lpRunSpheresOutCost, lpRunSpheresMarksCost]
-  omega
+  wr_omega
 
 /-! ## 5. The fact 7 -/
 
@@ -287,32 +287,32 @@ private theorem final_arith (A n E S gn gm g0 g1 hc bc : ℕ)
         (10000000000000 * A + 100000000000000) * (n + 1) * (n + 1) * (E + 1) := by
   have hB : (10000000000000 * A + 100000000000000) * (n + 1) * (n + 1) * (E + 1) =
       10000000000000 * ((n + 1) * ((A + 10) * ((n + 1) * (E + 1)))) := by ring
-  have hPE : E + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  have hPE : E + 1 ≤ (n + 1) * (E + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have hPY : (n + 1) * (E + 1) ≤ (A + 10) * ((n + 1) * (E + 1)) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hYZ : (A + 10) * ((n + 1) * (E + 1)) ≤ (n + 1) * ((A + 10) * ((n + 1) * (E + 1))) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hnS : (n + 1) * S ≤ 12000000 * ((n + 1) * ((A + 10) * ((n + 1) * (E + 1)))) := by
     calc (n + 1) * S ≤ (n + 1) * (12000000 * ((A + 10) * ((n + 1) * (E + 1)))) :=
           Nat.mul_le_mul_left _ hS
       _ = 12000000 * ((n + 1) * ((A + 10) * ((n + 1) * (E + 1)))) := by ring
   have h1 : (3 * n + 2) * gn ≤ 3 * ((n + 1) * (E + 1)) := by
-    calc (3 * n + 2) * gn ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by omega) (by omega)
+    calc (3 * n + 2) * gn ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
       _ = 3 * ((n + 1) * (E + 1)) := by ring
   have h2 : (3 * n + 2) * gm ≤ 3 * ((n + 1) * (E + 1)) := by
-    calc (3 * n + 2) * gm ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by omega) (by omega)
+    calc (3 * n + 2) * gm ≤ (3 * (n + 1)) * (E + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
       _ = 3 * ((n + 1) * (E + 1)) := by ring
   have h3 : (3 * n + 2) * (5 * S) ≤ 15 * ((n + 1) * S) := by
-    calc (3 * n + 2) * (5 * S) ≤ (3 * (n + 1)) * (5 * S) := Nat.mul_le_mul_right _ (by omega)
+    calc (3 * n + 2) * (5 * S) ≤ (3 * (n + 1)) * (5 * S) := Nat.mul_le_mul_right _ (by wr_omega)
       _ = 15 * ((n + 1) * S) := by ring
   have h4 : (3 * n + 2) * (1500 * S + 1600) ≤
       4500 * ((n + 1) * S) + 4800 * ((n + 1) * (E + 1)) := by
     calc (3 * n + 2) * (1500 * S + 1600) ≤ (3 * (n + 1)) * (1500 * S + 1600 * (E + 1)) :=
-          Nat.mul_le_mul (by omega) (by omega)
+          Nat.mul_le_mul (by wr_omega) (by wr_omega)
       _ = 4500 * ((n + 1) * S) + 4800 * ((n + 1) * (E + 1)) := by ring
   unfold lpRunSphSpace lpRunBandSpace lpRunSpheresSphCost
   rw [hB]
-  constructor <;> omega
+  constructor <;> wr_omega
 
 /-- **Fact 7.** The memory and the time of stage (e), with `500` steps for the wrapper, are
 at most the budget `planarPictureCost (lpRunSpheresC C_strip) I`. -/

@@ -114,10 +114,10 @@ end
 private lemma lcRunCropDoPostB_work_getElems (idx : Lemma107Idx) (wp : LcRunCropWorkPtrs)
     {D : List ℕ} (hD : lcRunCropWorkDesc idx wp = D) :
     ∃ hL : D.length = 30,
-    D[11]'(by omega) = wp.pPF ∧ D[12]'(by omega) = wp.pPO ∧ D[13]'(by omega) = wp.pVF ∧
-    D[14]'(by omega) = wp.pVO ∧ D[15]'(by omega) = wp.pEF ∧ D[16]'(by omega) = wp.pEO ∧
-    D[19]'(by omega) = wp.pShr ∧ D[22]'(by omega) = idx.R.cells.length ∧
-    D[28]'(by omega) = idx.R.encode.length := by
+    D[11]'(by wr_omega) = wp.pPF ∧ D[12]'(by wr_omega) = wp.pPO ∧ D[13]'(by wr_omega) = wp.pVF ∧
+    D[14]'(by wr_omega) = wp.pVO ∧ D[15]'(by wr_omega) = wp.pEF ∧ D[16]'(by wr_omega) = wp.pEO ∧
+    D[19]'(by wr_omega) = wp.pShr ∧ D[22]'(by wr_omega) = idx.R.cells.length ∧
+    D[28]'(by wr_omega) = idx.R.encode.length := by
   subst hD; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private lemma lcRun_postMeta_set6 (a b c d e f : ℕ) :
@@ -154,8 +154,8 @@ private lemma lcRun_outerCells_le (cells : List Cell) (shrunk : List ℕ) (M : M
     induction k with
     | zero => simp
     | succ k ih =>
-      have hk_lt : k < cells.length := by omega
-      obtain ⟨h1, h2, h3, h4⟩ := ih (by omega)
+      have hk_lt : k < cells.length := by wr_omega
+      obtain ⟨h1, h2, h3, h4⟩ := ih (by wr_omega)
       dsimp only at h1 h2 h3 h4 ⊢
       rw [List.range_succ, List.filterMap_append, List.take_succ_eq_append_getElem hk_lt]
       simp only [List.filterMap_cons, List.filterMap_nil, List.length_append, List.map_append,
@@ -163,9 +163,9 @@ private lemma lcRun_outerCells_le (cells : List Cell) (shrunk : List ℕ) (M : M
       split_ifs
       · simp only [List.length_singleton, List.map_singleton, List.flatten_singleton,
           List.getD_eq_getElem _ _ hk_lt]
-        exact ⟨by omega, by omega, by omega, by omega⟩
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
       · simp only [List.length_nil, List.map_nil, List.flatten_nil, Nat.add_zero]
-        exact ⟨by omega, by omega, by omega, by omega⟩
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   simpa [O, cropOuterCellsDet, List.take_length] using haux cells.length (le_refl _)
 
 private def lcCropD2RestCells (idx : Lemma107Idx) (wp : LcRunCropWorkPtrs) : Assn :=
@@ -219,11 +219,11 @@ public theorem lcRunCropDoPostB_meets {w : ℕ} {p : Program}
       Assn.free qVF rCap * Assn.free (qVF + rCap) (nc + 1) *
       Assn.free qEF rCap * Assn.free (qEF + rCap) (nc + 1) := by
     have hsum : 2 * nc + 3 * (rCap + nc + 1) =
-        nc + nc + rCap + (nc + 1) + rCap + (nc + 1) + rCap + (nc + 1) := by omega
+        nc + nc + rCap + (nc + 1) + rCap + (nc + 1) + rCap + (nc + 1) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
         Assn.free_add', Assn.free_add', Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (apply congrArg (fun p => Assn.free p _); dsimp only [nc, rCap]; omega)
+    all_goals first | rfl | (apply congrArg (fun p => Assn.free p _); dsimp only [nc, rCap]; wr_omega)
   sep_apply hOC_sp
   have hCellsUnp : lcRunCropCellsAssn idx wp = lcCropD2RestCells idx wp *
       Assn.list wp.pPF ((idx.R.cells.map Cell.ports).flatten ++ List.replicate (rCap - (idx.R.cells.map Cell.ports).flatten.length) 0) *
@@ -289,7 +289,7 @@ public theorem lcRunCropDoPostB_meets {w : ℕ} {p : Program}
   dsimp only [Spec.withCost, lcRunCropDoPostBSpec]
   rw [hLinks.2]
   sep_exists pSide, pOTN, pOutCells, pPostMeta
-  simp only [Expr.size]; omega
+  simp only [Expr.size]; wr_omega
 
 end DoPostBProof
 

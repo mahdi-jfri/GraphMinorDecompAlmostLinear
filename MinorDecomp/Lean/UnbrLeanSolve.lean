@@ -53,7 +53,7 @@ theorem SE.ml_tank_at {w : ℕ} {p : Program} {names : List String} {l : List �
     conv_lhs => rw [h1]
     rw [List.prod_append, List.prod_cons, List.prod_append, List.prod_cons, Assn.tank, Assn.free]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -335,19 +335,19 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
   obtain ⟨r0, r1, r2, r3, hr4⟩ := ml_list_four hrv
   sep_apply (show Assn.list rv x.rv0 = Assn.list rv [r0, r1, r2, r3] by rw [hr4])
   have hV : x.H.IsValid := hS.1
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   obtain ⟨hfits, h4P, hkk, hss, h15⟩ := hMW
   have hfits' : x.P * (x.H.n + x.P + 2) < 2 ^ w := hfits
   have hPn : x.P * x.H.n < 2 ^ w :=
-    Nat.lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) hfits'
+    Nat.lt_of_le_of_lt (Nat.mul_le_mul_left _ (by wr_omega)) hfits'
   have hPP : x.P * x.P < 2 ^ w :=
-    Nat.lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) hfits'
+    Nat.lt_of_le_of_lt (Nat.mul_le_mul_left _ (by wr_omega)) hfits'
   clear hfits'
-  have hk2 : 2 * x.k < 2 ^ w := by omega
-  have hge2 : ge + 1 + 1 < 2 ^ w := by omega
-  have hrv1 : rv + 1 < 2 ^ w := by omega
-  have hrv2 : rv + 2 < 2 ^ w := by omega
-  have hrv3 : rv + 3 < 2 ^ w := by omega
+  have hk2 : 2 * x.k < 2 ^ w := by wr_omega
+  have hge2 : ge + 1 + 1 < 2 ^ w := by wr_omega
+  have hrv1 : rv + 1 < 2 ^ w := by wr_omega
+  have hrv2 : rv + 2 < 2 ^ w := by wr_omega
+  have hrv3 : rv + 3 < 2 ^ w := by wr_omega
   -- the ends of the arrays of the work area are words
   have hW' := hW
   unfold mlZ mlI at hW'
@@ -355,39 +355,39 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
       (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) + slMinSpace x.H.n x.H.m x.P < 2 ^ w := by
-      clear * - hW'; omega
+      clear * - hW'; wr_omega
   have hc2 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
       x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m) < 2 ^ w := by
-    clear * - hW'; omega
+    clear * - hW'; wr_omega
   have hc1 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m +
       x.H.m) < 2 ^ w := by
-    clear * - hW'; omega
+    clear * - hW'; wr_omega
   have hbie : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
-      x.H.n + 1 + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; omega
+      x.H.n + 1 + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; wr_omega
   have hib2 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
-      x.H.n + 1 < 2 ^ w := by clear * - hW'; omega
+      x.H.n + 1 < 2 ^ w := by clear * - hW'; wr_omega
   have hib1 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
-      x.H.n < 2 ^ w := by clear * - hW'; omega
+      x.H.n < 2 ^ w := by clear * - hW'; wr_omega
   have hnb2 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
-      x.P + x.P + x.P * x.H.n + x.P * x.P + x.H.n + 1 < 2 ^ w := by clear * - hW'; omega
+      x.P + x.P + x.P * x.H.n + x.P * x.P + x.H.n + 1 < 2 ^ w := by clear * - hW'; wr_omega
   have hnb1 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
-      x.P + x.P + x.P * x.H.n + x.P * x.P + x.H.n < 2 ^ w := by clear * - hW'; omega
+      x.P + x.P + x.P * x.H.n + x.P * x.P + x.H.n < 2 ^ w := by clear * - hW'; wr_omega
   have hb26 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) +
-      (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) < 2 ^ w := by clear * - hW'; omega
+      (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m)) < 2 ^ w := by clear * - hW'; wr_omega
   have hb25 : W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s + x.H.n + x.H.n +
       x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n + x.H.n + x.P +
       x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m +
@@ -452,18 +452,18 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
       (Nat.le_add_right _ _) hb3
   have hb1 : W + x.P * x.H.n + x.P * x.P < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hb2
   have hb0 : W + x.P * x.H.n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hb1
-  have hI4 : x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; omega
-  have hI3 : x.H.n + 1 + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; omega
-  have hI2 : x.H.m + x.H.m < 2 ^ w := by clear * - hW'; omega
-  have hI1 : x.H.n + 1 < 2 ^ w := by clear * - hW'; omega
-  have hnw : x.H.n < 2 ^ w := by clear * - hW'; omega
+  have hI4 : x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; wr_omega
+  have hI3 : x.H.n + 1 + (x.H.m + x.H.m) < 2 ^ w := by clear * - hW'; wr_omega
+  have hI2 : x.H.m + x.H.m < 2 ^ w := by clear * - hW'; wr_omega
+  have hI1 : x.H.n + 1 < 2 ^ w := by clear * - hW'; wr_omega
+  have hnw : x.H.n < 2 ^ w := by clear * - hW'; wr_omega
   have hfs : Flow.flowSpace x.H.n ≤ slMinSpace x.H.n x.H.m x.P := by
-    unfold Flow.flowSpace slMinSpace; omega
+    unfold Flow.flowSpace slMinSpace; wr_omega
   have hSW : SlWords w x.H.n x.P x.s x.k (W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s +
       x.H.n + x.s + x.H.n + x.H.n + x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 +
       x.H.n + x.H.n + x.H.n + x.P + x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m +
       x.H.m) + (x.H.m + x.H.m)) + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m + x.H.m))) :=
-    ⟨hfits, by clear * - hb27 hfs; omega, hkk, hss, h15⟩
+    ⟨hfits, by clear * - hb27 hfs; wr_omega, hkk, hss, h15⟩
   clear hW'
   -- the addresses of the arrays
   sep_step
@@ -530,17 +530,17 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
     hb20 hb21 hb22 hb23 hb24 hb25 hb26 hb27 hc1 hc2 hbie hib1 hib2 hnb1 hnb2 hI1 hI2 hI3 hSW hRW hq
   simp only [SlScratch.Fits] at h
   obtain ⟨hbl, hobl, hvbl, hz1, hz2, hzd⟩ := h
-  have hzd' : Zd.length = 2 * x.k := by omega
+  have hzd' : Zd.length = 2 * x.k := by wr_omega
   -- the number of nodes is at most `P`
-  have hKP : D.k ≤ x.P := by omega
+  have hKP : D.k ≤ x.P := by wr_omega
   have hKn : D.k * x.H.n ≤ x.P * x.H.n := Nat.mul_le_mul_right _ hKP
   have hKK : D.k * D.k ≤ x.P * x.P := Nat.mul_le_mul hKP hKP
-  have hKnw : D.k * x.H.n < 2 ^ w := by omega
-  have hKKw : D.k * D.k < 2 ^ w := by omega
-  have hKw : D.k < 2 ^ w := by omega
+  have hKnw : D.k * x.H.n < 2 ^ w := by wr_omega
+  have hKKw : D.k * D.k < 2 ^ w := by wr_omega
+  have hKw : D.k < 2 ^ w := by wr_omega
   have hKL : D.k * (x.H.n + 1) ≤ x.Lb := le_trans (Nat.mul_le_mul_right _ hKP) hLb
-  have hKLe : 2 * (D.k * D.k) ≤ x.Le := by omega
-  have hoK : x.o + D.k < 2 ^ w := by omega
+  have hKLe : 2 * (D.k * D.k) ≤ x.Le := by wr_omega
+  have hoK : x.o + D.k < 2 ^ w := by wr_omega
   -- writing out
   sep_step from ((D, x.H.n, x.φ, x.Lb) : TreeDecomp × ℕ × List ℕ × ℕ)
   sep_step from ((D, x.o, x.Le) : TreeDecomp × ℕ × ℕ)
@@ -574,7 +574,7 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
   sep_apply assn_list_replicate_join W (D.k * x.H.n) ((x.P - D.k) * x.H.n) (x.P * x.H.n) 0
     (by rw [← Nat.add_mul, Nat.add_sub_cancel' hKP])
   sep_apply assn_list_replicate_join (W + x.P * x.H.n) (D.k * D.k) (x.P * x.P - D.k * D.k)
-    (x.P * x.P) 0 (by omega)
+    (x.P * x.P) 0 (by wr_omega)
   sep_apply ml_tank_le_free_gc (W + x.P * x.H.n + x.P * x.P + x.H.n + x.H.n + x.s + x.H.n + x.s +
       x.H.n + x.H.n + x.H.n + 2 * x.k + x.H.n + x.H.n + x.H.n + x.H.n + x.H.n + 2 + x.H.n + x.H.n
       + x.H.n + x.P + x.P + x.P + x.P * x.H.n + x.P * x.P + (x.H.n + 1 + (x.H.m + x.H.m) + (x.H.m
@@ -582,7 +582,7 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
   sep_apply (mlZ_split W x.H.n x.H.m x.P x.s x.k).symm
   have hc1 : D.k * (40 * x.H.n + 70) ≤ x.P * (40 * x.H.n + 70) := Nat.mul_le_mul_right _ hKP
   have hc2 : D.k * (70 * D.k + 60) ≤ x.P * (70 * x.P + 60) :=
-    Nat.mul_le_mul hKP (by omega)
+    Nat.mul_le_mul hKP (by wr_omega)
   have hc3 : D.k * (40 * x.H.n + 60) ≤ x.P * (40 * x.H.n + 60) := Nat.mul_le_mul_right _ hKP
   subst hc he hr
   sep_step
@@ -590,6 +590,6 @@ theorem mlRun_meets {w : ℕ} {p : Program} {f ibd fl sll bo eo ro : ℕ}
   unfold mlRunCost mlI
   zify at hc1 hc2 hc3 hKn hKK
   push_cast
-  linarith
+  wr_linarith
 
 end MinorDecomp

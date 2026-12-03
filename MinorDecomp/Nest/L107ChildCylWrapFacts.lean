@@ -57,13 +57,13 @@ public section
 theorem wordSeg_length {W : List ℕ} {a b : ℕ} (hab : a ≤ b) (hb : b ≤ W.length) :
     (wordSeg W a b).length = b - a := by
   simp only [wordSeg, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 theorem wordSeg_getD {W : List ℕ} {a b j : ℕ} (hj : a + j < b) (hb : b ≤ W.length) :
     (wordSeg W a b).getD j 0 = W.getD (a + j) 0 := by
   unfold wordSeg
-  rw [List.getD_eq_getElem _ _ (by simp only [List.length_take, List.length_drop]; omega),
-    List.getD_eq_getElem _ _ (by omega), List.getElem_take, List.getElem_drop]
+  rw [List.getD_eq_getElem _ _ (by simp only [List.length_take, List.length_drop]; wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take, List.getElem_drop]
 
 /-- Cutting the words from `a` to `c` at `b`. -/
 theorem assn_wordSeg_split (p : ℕ) (W : List ℕ) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
@@ -72,9 +72,9 @@ theorem assn_wordSeg_split (p : ℕ) (W : List ℕ) {a b c : ℕ} (hab : a ≤ b
       Assn.list (p + a) (wordSeg W a b) * Assn.list (p + b) (wordSeg W b c) := by
   have h : wordSeg W a c = wordSeg W a b ++ wordSeg W b c := by
     unfold wordSeg
-    rw [show c - a = (b - a) + (c - b) by omega, List.take_add, List.drop_drop,
-      show a + (b - a) = b by omega]
-  rw [h, Assn.list_append, wordSeg_length hab (by omega), show p + a + (b - a) = p + b by omega]
+    rw [show c - a = (b - a) + (c - b) by wr_omega, List.take_add, List.drop_drop,
+      show a + (b - a) = b by wr_omega]
+  rw [h, Assn.list_append, wordSeg_length hab (by wr_omega), show p + a + (b - a) = p + b by wr_omega]
 
 /-- A word of the header of a list of parts, read in the words before a part: the start of part
 `i`. -/
@@ -82,8 +82,8 @@ theorem l107w_header_getElem (ls : List (List ℕ)) {A i j : ℕ} (hA : A ≤ (e
     (hi : i ≤ ls.length) (hj : j = i + 1) (h : j < (wordSeg (encParts ls) 0 A).length) :
     (wordSeg (encParts ls) 0 A)[j] = partStart ls i := by
   subst hj
-  have hA' : i + 1 < A := by rw [wordSeg_length (Nat.zero_le _) hA] at h; omega
-  rw [← List.getD_eq_getElem _ 0 h, wordSeg_getD (by omega) hA, Nat.zero_add,
+  have hA' : i + 1 < A := by rw [wordSeg_length (Nat.zero_le _) hA] at h; wr_omega
+  rw [← List.getD_eq_getElem _ 0 h, wordSeg_getD (by wr_omega) hA, Nat.zero_add,
     encParts_getD_start ls hi]
 
 /-- Part `i` of a list of parts is the words from its start to the start of the next one. -/
@@ -98,9 +98,9 @@ theorem l107w_partStart_mono (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) 
     partStart ls i ≤ partStart ls j := by
   unfold partStart
   have h : ls.take j = ls.take i ++ (ls.drop i).take (j - i) := by
-    rw [← List.take_add]; congr 1; omega
+    rw [← List.take_add]; congr 1; wr_omega
   rw [h, List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 /-- **The words of a list of parts, cut around six parts** `i1 < … < i6`, where `i6` is the last
 part: the words before part `i1`, then each part and the words up to the next one. -/
@@ -125,26 +125,26 @@ theorem assn_encParts_split6 (p : ℕ) (ls : List (List ℕ)) {i1 i2 i3 i4 i5 i6
       Assn.list (p + partStart ls (i5 + 1))
         (wordSeg (encParts ls) (partStart ls (i5 + 1)) (partStart ls i6)) *
       Assn.list (p + partStart ls i6) (ls.getD i6 []) := by
-  set W := encParts ls with hW
+  wr_set W := encParts ls with hW
   have hL : partStart ls (i6 + 1) = W.length := by rw [h6, partStart_length]
   have m := fun a b (h : a ≤ b) => l107w_partStart_mono ls h
   have hc := hL.le
   have e0 : Assn.list p W = Assn.list (p + 0) (wordSeg W 0 (partStart ls (i6 + 1))) := by
     rw [hL, Nat.add_zero]; simp [wordSeg]
   rw [e0,
-    assn_wordSeg_split p W (b := partStart ls i1) (Nat.zero_le _) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls (i1 + 1)) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls i2) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls (i2 + 1)) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls i3) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls (i3 + 1)) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls i4) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls (i4 + 1)) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls i5) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls (i5 + 1)) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    assn_wordSeg_split p W (b := partStart ls i6) (m _ _ (by omega)) (m _ _ (by omega)) hc,
-    hW, wordSeg_part ls (by omega), wordSeg_part ls (by omega), wordSeg_part ls (by omega),
-    wordSeg_part ls (by omega), wordSeg_part ls (by omega), wordSeg_part ls (by omega),
+    assn_wordSeg_split p W (b := partStart ls i1) (Nat.zero_le _) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls (i1 + 1)) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls i2) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls (i2 + 1)) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls i3) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls (i3 + 1)) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls i4) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls (i4 + 1)) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls i5) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls (i5 + 1)) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    assn_wordSeg_split p W (b := partStart ls i6) (m _ _ (by wr_omega)) (m _ _ (by wr_omega)) hc,
+    hW, wordSeg_part ls (by wr_omega), wordSeg_part ls (by wr_omega), wordSeg_part ls (by wr_omega),
+    wordSeg_part ls (by wr_omega), wordSeg_part ls (by wr_omega), wordSeg_part ls (by wr_omega),
     Nat.add_zero]
   simp only [mul_assoc]
 
@@ -165,7 +165,7 @@ private theorem getD_three {a b c : List ℕ} {i : ℕ} (hi : i = 2) : [a, b, c]
 /-- Closes a goal about the lengths of the parts of a drawing. -/
 local macro "len_tac" : tactic =>
   `(tactic| (simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn,
-    l107w_flatten_length]; omega))
+    l107w_flatten_length]; wr_omega))
 
 namespace BandSphereData
 
@@ -272,7 +272,7 @@ theorem idx_order (o : Fin κ.openings) :
       l107wCoreEIdx n κ.openings κ.families o.1 < l107wRevIdx n κ.openings κ.families := by
   have ho := o.2
   simp only [l107wCutIdx, l107wJoinIdx, l107wSphIdx, l107wCoreVIdx, l107wCoreEIdx, l107wRevIdx]
-  omega
+  wr_omega
 
 /-- The words of the drawing between the six parts that the core reads at opening `o`, after the
 first of them. -/
@@ -312,7 +312,7 @@ theorem words_split (p : ℕ) (o : Fin κ.openings) :
       d.coreGaps p o := by
   obtain ⟨h1, h2, h3, h4, h5⟩ := idx_order (n := n) κ o
   have h6 : l107wRevIdx n κ.openings κ.families + 1 = d.parts.length := by
-    rw [parts_length_eq]; simp only [l107wRevIdx]; omega
+    rw [parts_length_eq]; simp only [l107wRevIdx]; wr_omega
   unfold BandSphereData.words coreGaps
   rw [assn_encParts_split6 p d.parts h1 h2 h3 h4 h5 h6]
   have e1 : d.parts.getD (l107wCutIdx o.1) [] = List.ofFn fun k => d.cut o k := d.parts_getD_cut o

@@ -58,7 +58,7 @@ lemma elemWallLayerCoords_length {h ℓ : ℕ} (hl : 2 * ℓ + 2 < h) :
           (h - 1 - ℓ - 1 - k, 2 * ℓ + ℓ % 2)]).length = 2 := by
       intro k; split_ifs <;> rfl
     simp [hconst]; ring
-  rw [hlenR, hlenL]; omega
+  rw [hlenR, hlenL]; wr_omega
 
 lemma list_set_prefix_step {D pref : List ℕ} {v : ℕ}
     (hlen : pref.length < D.length) :
@@ -66,7 +66,7 @@ lemma list_set_prefix_step {D pref : List ℕ} {v : ℕ}
       (pref ++ [v]) ++ D.drop (pref.length + 1) := by
   have hdrop : D.drop pref.length = D[pref.length]'hlen :: D.drop (pref.length + 1) := by
     rw [List.drop_eq_getElem_cons hlen]
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, hdrop, List.set_cons_zero]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, hdrop, List.set_cons_zero]
   simp [List.append_assoc]
 
 lemma append_seg_prefix {D pref seg : List ℕ}
@@ -75,7 +75,7 @@ lemma append_seg_prefix {D pref seg : List ℕ}
       (pref ++ D.drop pref.length).drop (pref.length + seg.length) =
       (pref ++ seg) ++ D.drop (pref.length + seg.length) := by
   have hnil : pref.drop (pref.length + seg.length) = [] :=
-    List.drop_eq_nil_of_le (by omega)
+    List.drop_eq_nil_of_le (by wr_omega)
   rw [List.take_left' rfl, List.drop_append, hnil, List.nil_append,
       Nat.add_sub_cancel_left, List.drop_drop, List.append_assoc]
 
@@ -100,7 +100,7 @@ lemma layerRunVCoords_length (startRow dir colEq colNe par count : ℕ) :
   | succ k ih =>
     unfold layerRunVCoords at ih ⊢
     simp only [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
-    rw [ih]; split_ifs <;> simp <;> omega
+    rw [ih]; split_ifs <;> simp <;> wr_omega
 
 lemma elemWallLayerCoords_eq_runs {h ℓ : ℕ} :
     let b := h - 1 - ℓ
@@ -170,26 +170,26 @@ theorem emitLayerRunH_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        [Assn.list pR (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)),
         Assn.list pC (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k))]⟩)
     · have hlR : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)).length =
-          dstR.length := by simp [layerRunHCoords_length]; omega
+          dstR.length := by simp [layerRunHCoords_length]; wr_omega
       have hlC : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k)).length =
-          dstC.length := by simp [layerRunHCoords_length]; omega
+          dstC.length := by simp [layerRunHCoords_length]; wr_omega
       have hsetR : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)).set
           (pos + k) row = dstR.take pos ++ (layerRunHCoords row startCol dir (k + 1)).map Prod.fst ++
           dstR.drop (pos + (k + 1)) := by
-        have hdrop : dstR.drop (pos + k) = dstR[pos + k]'(by omega) :: dstR.drop (pos + (k + 1)) := by
-          rw [List.drop_eq_getElem_cons (by omega)]; rfl
+        have hdrop : dstR.drop (pos + k) = dstR[pos + k]'(by wr_omega) :: dstR.drop (pos + (k + 1)) := by
+          rw [List.drop_eq_getElem_cons (by wr_omega)]; rfl
         have hpl : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst).length = pos + k := by
-          simp [layerRunHCoords_length]; omega
-        rw [List.set_append, ite_eq_right (by rw [hpl]; omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
+          simp [layerRunHCoords_length]; wr_omega
+        rw [List.set_append, ite_eq_right (by rw [hpl]; wr_omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
         simp [layerRunHCoords, List.range_succ, List.append_assoc]
       have hsetC : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k)).set
           (pos + k) (startCol + k) = dstC.take pos ++ (layerRunHCoords row startCol dir (k + 1)).map Prod.snd ++
           dstC.drop (pos + (k + 1)) := by
-        have hdrop : dstC.drop (pos + k) = dstC[pos + k]'(by omega) :: dstC.drop (pos + (k + 1)) := by
-          rw [List.drop_eq_getElem_cons (by omega)]; rfl
+        have hdrop : dstC.drop (pos + k) = dstC[pos + k]'(by wr_omega) :: dstC.drop (pos + (k + 1)) := by
+          rw [List.drop_eq_getElem_cons (by wr_omega)]; rfl
         have hpl : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd).length = pos + k := by
-          simp [layerRunHCoords_length]; omega
-        rw [List.set_append, ite_eq_right (by rw [hpl]; omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
+          simp [layerRunHCoords_length]; wr_omega
+        rw [List.set_append, ite_eq_right (by rw [hpl]; wr_omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
         simp [layerRunHCoords, hcond, List.range_succ, List.append_assoc]
       sep_step; rw [hsetR]
       sep_step
@@ -201,26 +201,26 @@ theorem emitLayerRunH_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        [Assn.list pR (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)),
         Assn.list pC (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k))]⟩)
     · have hlR : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)).length =
-          dstR.length := by simp [layerRunHCoords_length]; omega
+          dstR.length := by simp [layerRunHCoords_length]; wr_omega
       have hlC : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k)).length =
-          dstC.length := by simp [layerRunHCoords_length]; omega
+          dstC.length := by simp [layerRunHCoords_length]; wr_omega
       have hsetR : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst ++ dstR.drop (pos + k)).set
           (pos + k) row = dstR.take pos ++ (layerRunHCoords row startCol dir (k + 1)).map Prod.fst ++
           dstR.drop (pos + (k + 1)) := by
-        have hdrop : dstR.drop (pos + k) = dstR[pos + k]'(by omega) :: dstR.drop (pos + (k + 1)) := by
-          rw [List.drop_eq_getElem_cons (by omega)]; rfl
+        have hdrop : dstR.drop (pos + k) = dstR[pos + k]'(by wr_omega) :: dstR.drop (pos + (k + 1)) := by
+          rw [List.drop_eq_getElem_cons (by wr_omega)]; rfl
         have hpl : (dstR.take pos ++ (layerRunHCoords row startCol dir k).map Prod.fst).length = pos + k := by
-          simp [layerRunHCoords_length]; omega
-        rw [List.set_append, ite_eq_right (by rw [hpl]; omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
+          simp [layerRunHCoords_length]; wr_omega
+        rw [List.set_append, ite_eq_right (by rw [hpl]; wr_omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
         simp [layerRunHCoords, List.range_succ, List.append_assoc]
       have hsetC : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd ++ dstC.drop (pos + k)).set
           (pos + k) (startCol - k) = dstC.take pos ++ (layerRunHCoords row startCol dir (k + 1)).map Prod.snd ++
           dstC.drop (pos + (k + 1)) := by
-        have hdrop : dstC.drop (pos + k) = dstC[pos + k]'(by omega) :: dstC.drop (pos + (k + 1)) := by
-          rw [List.drop_eq_getElem_cons (by omega)]; rfl
+        have hdrop : dstC.drop (pos + k) = dstC[pos + k]'(by wr_omega) :: dstC.drop (pos + (k + 1)) := by
+          rw [List.drop_eq_getElem_cons (by wr_omega)]; rfl
         have hpl : (dstC.take pos ++ (layerRunHCoords row startCol dir k).map Prod.snd).length = pos + k := by
-          simp [layerRunHCoords_length]; omega
-        rw [List.set_append, ite_eq_right (by rw [hpl]; omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
+          simp [layerRunHCoords_length]; wr_omega
+        rw [List.set_append, ite_eq_right (by rw [hpl]; wr_omega), hpl, Nat.sub_self, hdrop, List.set_cons_zero]
         simp [layerRunHCoords, hcond, List.range_succ, List.append_assoc]
       sep_step; rw [hsetR]
       sep_step
@@ -273,12 +273,12 @@ private lemma set_two_entries {D pref : List ℕ} {pos m a b : ℕ}
     (hpl : pref.length = m) (hcap : pos + m + 2 ≤ D.length) :
     ((D.take pos ++ pref ++ D.drop (pos + m)).set (pos + m) a).set (pos + m + 1) b =
       D.take pos ++ (pref ++ [a, b]) ++ D.drop (pos + (m + 2)) := by
-  have hd1 : D.drop (pos + m) = D[pos + m]'(by omega) :: D[pos + m + 1]'(by omega) :: D.drop (pos + (m + 2)) := by
-    rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega)]; rfl
-  have hlen1 : (D.take pos ++ pref).length = pos + m := by simp [hpl]; omega
-  rw [List.set_append, ite_eq_right (by rw [hlen1]; omega), hlen1, Nat.sub_self, hd1, List.set_cons_zero]
-  rw [List.set_append, ite_eq_right (by rw [hlen1]; omega), hlen1,
-      show pos + m + 1 - (pos + m) = 1 by omega, List.set_cons_succ, List.set_cons_zero]
+  have hd1 : D.drop (pos + m) = D[pos + m]'(by wr_omega) :: D[pos + m + 1]'(by wr_omega) :: D.drop (pos + (m + 2)) := by
+    rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega)]; rfl
+  have hlen1 : (D.take pos ++ pref).length = pos + m := by simp [hpl]; wr_omega
+  rw [List.set_append, ite_eq_right (by rw [hlen1]; wr_omega), hlen1, Nat.sub_self, hd1, List.set_cons_zero]
+  rw [List.set_append, ite_eq_right (by rw [hlen1]; wr_omega), hlen1,
+      show pos + m + 1 - (pos + m) = 1 by wr_omega, List.set_cons_succ, List.set_cons_zero]
   simp [List.append_assoc]
 
 theorem emitLayerRunV_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -304,15 +304,15 @@ theorem emitLayerRunV_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     have hlC_m : ((layerRunVCoords startRow dir colEq colNe par k).map Prod.snd).length = 2 * k := by
       simp [layerRunVCoords_length]
     have hcurR : (dstR.take pos ++ (layerRunVCoords startRow dir colEq colNe par k).map Prod.fst ++
-        dstR.drop (pos + 2 * k)).length = dstR.length := by simp [hlR_m]; omega
+        dstR.drop (pos + 2 * k)).length = dstR.length := by simp [hlR_m]; wr_omega
     have hcurC : (dstC.take pos ++ (layerRunVCoords startRow dir colEq colNe par k).map Prod.snd ++
-        dstC.drop (pos + 2 * k)).length = dstC.length := by simp [hlC_m]; omega
+        dstC.drop (pos + 2 * k)).length = dstC.length := by simp [hlC_m]; wr_omega
     let iv := if dir = 1 then startRow + k else startRow - k
     have hsetR : ((dstR.take pos ++ (layerRunVCoords startRow dir colEq colNe par k).map Prod.fst ++
         dstR.drop (pos + 2 * k)).set (pos + 2 * k) iv).set (pos + 2 * k + 1) iv =
         dstR.take pos ++ (layerRunVCoords startRow dir colEq colNe par (k + 1)).map Prod.fst ++
         dstR.drop (pos + 2 * (k + 1)) := by
-      rw [set_two_entries hlR_m (by omega), show 2 * k + 2 = 2 * (k + 1) by omega]
+      rw [set_two_entries hlR_m (by wr_omega), show 2 * k + 2 = 2 * (k + 1) by wr_omega]
       congr 2; simp only [layerRunVCoords, List.range_succ, List.flatMap_append, List.map_append,
         List.flatMap_singleton, iv]; split_ifs <;> rfl
     have hsetC_eq : iv % 2 = par →
@@ -321,7 +321,7 @@ theorem emitLayerRunV_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         dstC.take pos ++ (layerRunVCoords startRow dir colEq colNe par (k + 1)).map Prod.snd ++
         dstC.drop (pos + 2 * (k + 1)) := by
       intro hpar_eq
-      rw [set_two_entries hlC_m (by omega), show 2 * k + 2 = 2 * (k + 1) by omega]
+      rw [set_two_entries hlC_m (by wr_omega), show 2 * k + 2 = 2 * (k + 1) by wr_omega]
       congr 2; simp only [layerRunVCoords, List.range_succ, List.flatMap_append, List.map_append,
         List.flatMap_singleton]
       change _ = _ ++ List.map Prod.snd (if iv % 2 = par then [(iv, colEq), (iv, colNe)] else [(iv, colNe), (iv, colEq)])
@@ -332,7 +332,7 @@ theorem emitLayerRunV_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         dstC.take pos ++ (layerRunVCoords startRow dir colEq colNe par (k + 1)).map Prod.snd ++
         dstC.drop (pos + 2 * (k + 1)) := by
       intro hpar_ne
-      rw [set_two_entries hlC_m (by omega), show 2 * k + 2 = 2 * (k + 1) by omega]
+      rw [set_two_entries hlC_m (by wr_omega), show 2 * k + 2 = 2 * (k + 1) by wr_omega]
       congr 2; simp only [layerRunVCoords, List.range_succ, List.flatMap_append, List.map_append,
         List.flatMap_singleton]
       change _ = _ ++ List.map Prod.snd (if iv % 2 = par then [(iv, colEq), (iv, colNe)] else [(iv, colNe), (iv, colEq)])
@@ -402,9 +402,9 @@ private lemma emitLayer_append_step {D : List ℕ} {A B : List (ℕ × ℕ)} {nA
   have hlBf : (B.map Prod.fst).length = nB := by rw [List.length_map, hB]
   have hlBs : (B.map Prod.snd).length = nB := by rw [List.length_map, hB]
   constructor
-  · have h := append_seg_prefix (D := D) (pref := A.map Prod.fst) (seg := B.map Prod.fst) (by omega)
+  · have h := append_seg_prefix (D := D) (pref := A.map Prod.fst) (seg := B.map Prod.fst) (by wr_omega)
     rw [hlAf, hlBf, ← List.map_append] at h; exact h
-  · have h := append_seg_prefix (D := D) (pref := A.map Prod.snd) (seg := B.map Prod.snd) (by omega)
+  · have h := append_seg_prefix (D := D) (pref := A.map Prod.snd) (seg := B.map Prod.snd) (by wr_omega)
     rw [hlAs, hlBs, ← List.map_append] at h; exact h
 
 theorem emitLayerCoords_meets {w : ℕ} {p : Program} {f runHP runVP : ℕ} (hw : 1 < 2 ^ w)
@@ -422,7 +422,7 @@ theorem emitLayerCoords_meets {w : ℕ} {p : Program} {f runHP runVP : ℕ} (hw 
   let D := List.replicate cap 0
   have hDlen : D.length = cap := List.length_replicate
   have hlenCs : (elemWallLayerCoords h ell).length = 2 * nTB0 + 4 * nRL0 := by
-    rw [elemWallLayerCoords_length hl]; dsimp only [nTB0, nRL0, b0]; omega
+    rw [elemWallLayerCoords_length hl]; dsimp only [nTB0, nRL0, b0]; wr_omega
   let c1 := layerRunHCoords ell (2 * ell + pp) 1 nTB0
   let c2 := layerRunVCoords (ell + 1) 1 (2 * b0 + qq) (2 * b0 + pp) pp nRL0
   let c3 := layerRunHCoords b0 (2 * b0 + qq) 0 nTB0
@@ -450,30 +450,30 @@ theorem emitLayerCoords_meets {w : ℕ} {p : Program} {f runHP runVP : ℕ} (hw 
   have h1C : D.take 0 ++ c1.map Prod.snd ++ D.drop (0 + nTB0) = c1.map Prod.snd ++ D.drop nTB0 := by simp
   rw [h1R, h1C, Nat.zero_add]
   have hl1R : (c1.map Prod.fst ++ D.drop nTB0).length = cap := by
-    rw [List.length_append, List.length_map, hc1l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc1l, List.length_drop, hDlen]; wr_omega
   have hl1C : (c1.map Prod.snd ++ D.drop nTB0).length = cap := by
-    rw [List.length_append, List.length_map, hc1l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc1l, List.length_drop, hDlen]; wr_omega
   sep_step -- runVP (right)
   try subst pos
-  obtain ⟨h2R, h2C⟩ := emitLayer_append_step (D := D) hc1l hc2l (by omega)
+  obtain ⟨h2R, h2C⟩ := emitLayer_append_step (D := D) hc1l hc2l (by wr_omega)
   rw [h2R, h2C]
   have hl2R : ((c1 ++ c2).map Prod.fst ++ D.drop (nTB0 + 2 * nRL0)).length = cap := by
-    rw [List.length_append, List.length_map, hc12l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc12l, List.length_drop, hDlen]; wr_omega
   have hl2C : ((c1 ++ c2).map Prod.snd ++ D.drop (nTB0 + 2 * nRL0)).length = cap := by
-    rw [List.length_append, List.length_map, hc12l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc12l, List.length_drop, hDlen]; wr_omega
   sep_step -- runHP (bottom)
   try subst pos
-  obtain ⟨h3R, h3C⟩ := emitLayer_append_step (D := D) hc12l hc3l (by omega)
+  obtain ⟨h3R, h3C⟩ := emitLayer_append_step (D := D) hc12l hc3l (by wr_omega)
   rw [h3R, h3C]
   have hl3R : ((c1 ++ c2 ++ c3).map Prod.fst ++ D.drop (nTB0 + 2 * nRL0 + nTB0)).length = cap := by
-    rw [List.length_append, List.length_map, hc123l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc123l, List.length_drop, hDlen]; wr_omega
   have hl3C : ((c1 ++ c2 ++ c3).map Prod.snd ++ D.drop (nTB0 + 2 * nRL0 + nTB0)).length = cap := by
-    rw [List.length_append, List.length_map, hc123l, List.length_drop, hDlen]; omega
+    rw [List.length_append, List.length_map, hc123l, List.length_drop, hDlen]; wr_omega
   sep_step -- runVP (left)
   try subst pos
-  obtain ⟨h4R, h4C⟩ := emitLayer_append_step (D := D) hc123l hc4l (by omega)
+  obtain ⟨h4R, h4C⟩ := emitLayer_append_step (D := D) hc123l hc4l (by wr_omega)
   have hcs : c1 ++ c2 ++ c3 ++ c4 = elemWallLayerCoords h ell := (elemWallLayerCoords_eq_runs (h := h) (ℓ := ell)).symm
-  have hlen4 : nTB0 + 2 * nRL0 + nTB0 + 2 * nRL0 = (elemWallLayerCoords h ell).length := by omega
+  have hlen4 : nTB0 + 2 * nRL0 + nTB0 + 2 * nRL0 = (elemWallLayerCoords h ell).length := by wr_omega
   rw [h4R, h4C, hcs, hlen4]
   have hsplitR : Assn.list pR ((elemWallLayerCoords h ell).map Prod.fst ++ D.drop (elemWallLayerCoords h ell).length) =
       Assn.list pR ((elemWallLayerCoords h ell).map Prod.fst) *
@@ -486,7 +486,7 @@ theorem emitLayerCoords_meets {w : ℕ} {p : Program} {f runHP runVP : ℕ} (hw 
   sep_apply hsplitR
   sep_apply hsplitC
   sep_step -- return pos
-  dsimp only [emitLayerRunHCost, emitLayerRunVCost, nTB0, nRL0, b0]; clear * - hl; omega
+  dsimp only [emitLayerRunHCost, emitLayerRunVCost, nTB0, nRL0, b0]; clear * - hl; wr_omega
 
 /-! ## 2. `traceWallCoordCycle`: trace any wall coordinate cycle via `appH`/`appV` -/
 
@@ -619,7 +619,7 @@ theorem appendWallCoordEdge_meets {w : ℕ} {p : Program} {f appH appV : ℕ} (h
   obtain ⟨hr1_lt, hc1_lt, hval_if⟩ := hVal
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   sep_step -- if r1 == r2
   · rw [ite_eq_left hcond] at hval_if
     obtain ⟨hcM_lt, hgv_len, hge_lt⟩ := hval_if
@@ -641,7 +641,7 @@ theorem appendWallCoordEdge_meets {w : ℕ} {p : Program} {f appH appV : ℕ} (h
     try subst pos_1
     rw [← hsegV, ← hsegE, ← hlenE]
     sep_step -- return pos
-    dsimp only [appendHorizEdgeCost]; rw [hlenE]; omega
+    dsimp only [appendHorizEdgeCost]; rw [hlenE]; wr_omega
   · rw [ite_eq_right hcond] at hval_if
     obtain ⟨hrM_lt, hgv_len, hge_lt⟩ := hval_if
     have hsegV : wallPairSegV gHV gVV bt Q r1 c1 r2 c2 =
@@ -662,7 +662,7 @@ theorem appendWallCoordEdge_meets {w : ℕ} {p : Program} {f appH appV : ℕ} (h
     try subst pos_1
     rw [← hsegV, ← hsegE, ← hlenE]
     sep_step -- return pos
-    dsimp only [appendVertEdgeCost]; rw [hlenE]; omega
+    dsimp only [appendVertEdgeCost]; rw [hlenE]; wr_omega
 
 /-- Pure single-step oriented vertex segment for cyclic coordinate step `k` in `(rInt, jInt)` of `W₀`. -/
 def wallStepSegV (gHV gVV : ℕ → List ℕ) (bt : List ℕ) (Q rInt jInt : ℕ)
@@ -707,7 +707,7 @@ lemma wallCoordCycleV_length_eq {gHV gHE gVV gVE : ℕ → List ℕ} {bt eMap : 
   | succ m ih =>
     simp only [wallCoordCycleV, wallCoordCycleE, List.range_succ, List.flatMap_append,
       List.length_append, List.flatMap_singleton]
-    exact congrArg₂ (· + ·) (ih (by omega)) (wallPairSegV_length_eq (hV.2.2 m (by omega)))
+    exact congrArg₂ (· + ·) (ih (by wr_omega)) (wallPairSegV_length_eq (hV.2.2 m (by wr_omega)))
 
 /-- Word-RAM procedure `traceWallCoordCycle`: walks cyclic wall coordinates `(cR, cC)` of length `L`
 calling `stepP` (`appendWallCoordEdge`) to write the cycle's vertices and remapped edges into
@@ -803,7 +803,7 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
   have hcClen : cC.length = cR.length := hVal.2.1.symm
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   let prefV (k : ℕ) := wallCoordCycleV gHV gVV bt Q rInt jInt cR cC k
   let prefE (k : ℕ) := wallCoordCycleE gHV gHE gVV gVE bt eMap Q rInt jInt cR cC k
   let tot := (prefE cR.length).length
@@ -812,7 +812,7 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
     intro a b hab
     obtain ⟨d, rfl⟩ := Nat.exists_eq_add_of_le hab
     simp only [prefE, wallCoordCycleE, List.range_add, List.flatMap_append, List.length_append]
-    omega
+    wr_omega
   have hpref0V : Assn.free pDV cap = Assn.list pDV (prefV 0 ++ D.drop (prefE 0).length) := by
     simp [Assn.free, prefV, prefE, wallCoordCycleV, wallCoordCycleE, D]
   have hpref0E : Assn.free pDE cap = Assn.list pDE (prefE 0 ++ D.drop (prefE 0).length) := by
@@ -831,7 +831,7 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
       Assn.list pBT bt, Assn.list pCR cR, Assn.list pCC cC, Assn.list pEM eMap,
       Assn.list pDV (prefV k ++ D.drop (prefE k).length),
       Assn.list pDE (prefE k ++ D.drop (prefE k).length)]⟩) with st
-  · have hk : k < cR.length := by omega
+  · have hk : k < cR.length := by wr_omega
     have hkn : (k + 1) % cR.length < cR.length := Nat.mod_lt _ hLpos
     have hpair := hVal.2.2 k hk
     have hpairNext := hVal.2.2 ((k + 1) % cR.length) hkn
@@ -839,21 +839,21 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
     have hc1_lt : jInt + cC.getD k 0 < 2 * Q := hpair.2.1
     have hr2_lt : rInt + cR.getD ((k + 1) % cR.length) 0 < Q := hpairNext.1
     have hc2_lt : jInt + cC.getD ((k + 1) % cR.length) 0 < 2 * Q := hpairNext.2.1
-    have hlenV_eq : (prefV k).length = (prefE k).length := wallCoordCycleV_length_eq hVal (by omega)
+    have hlenV_eq : (prefV k).length = (prefE k).length := wallCoordCycleV_length_eq hVal (by wr_omega)
     have hcurV_len : (prefV k ++ D.drop (prefE k).length).length = cap := by
-      have := hpref_mono k cR.length (by omega)
-      simp [hlenV_eq, hDlen]; omega
+      have := hpref_mono k cR.length (by wr_omega)
+      simp [hlenV_eq, hDlen]; wr_omega
     have hcurE_len : (prefE k ++ D.drop (prefE k).length).length = cap := by
-      have := hpref_mono k cR.length (by omega)
-      simp [hDlen]; omega
-    have hDV_lt : pDV + (prefV k ++ D.drop (prefE k).length).length < 2 ^ w := by omega
-    have hDE_lt : pDE + (prefE k ++ D.drop (prefE k).length).length < 2 ^ w := by omega
+      have := hpref_mono k cR.length (by wr_omega)
+      simp [hDlen]; wr_omega
+    have hDV_lt : pDV + (prefV k ++ D.drop (prefE k).length).length < 2 ^ w := by wr_omega
+    have hDE_lt : pDE + (prefE k ++ D.drop (prefE k).length).length < 2 ^ w := by wr_omega
     have hr1_eq : cR[k]'hk = cR.getD k 0 := (List.getD_eq_getElem _ _ hk).symm
-    have hc1_eq : cC[k]'(by omega) = cC.getD k 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hc1_eq : cC[k]'(by wr_omega) = cC.getD k 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hr2_eq : cR[(k + 1) % cR.length]'hkn = cR.getD ((k + 1) % cR.length) 0 :=
       (List.getD_eq_getElem _ _ hkn).symm
-    have hc2_eq : cC[(k + 1) % cR.length]'(by omega) = cC.getD ((k + 1) % cR.length) 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hc2_eq : cC[(k + 1) % cR.length]'(by wr_omega) = cC.getD ((k + 1) % cR.length) 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hsuccV : prefV (k + 1) = prefV k ++ wallPairSegV gHV gVV bt Q
         (rInt + cR.getD k 0) (jInt + cC.getD k 0)
         (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0) := by
@@ -868,26 +868,26 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
           (rInt + cR.getD k 0) (jInt + cC.getD k 0)
           (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0)).length := by
       rw [hsuccE, List.length_append]
-    have hnext_le : (prefE (k + 1)).length ≤ tot := hpref_mono (k + 1) cR.length (by omega)
+    have hnext_le : (prefE (k + 1)).length ≤ tot := hpref_mono (k + 1) cR.length (by wr_omega)
     have hposV_le : (prefE k).length +
         (wallPairSegE gHV gHE gVV gVE bt eMap Q
           (rInt + cR.getD k 0) (jInt + cC.getD k 0)
           (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0)).length ≤
-        (prefV k ++ D.drop (prefE k).length).length := by omega
+        (prefV k ++ D.drop (prefE k).length).length := by wr_omega
     have hposE_le : (prefE k).length +
         (wallPairSegE gHV gHE gVV gVE bt eMap Q
           (rInt + cR.getD k 0) (jInt + cC.getD k 0)
           (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0)).length ≤
-        (prefE k ++ D.drop (prefE k).length).length := by omega
+        (prefE k ++ D.drop (prefE k).length).length := by wr_omega
     have happV_eq := append_seg_prefix (D := D) (pref := prefV k)
       (seg := wallPairSegV gHV gVV bt Q (rInt + cR.getD k 0) (jInt + cC.getD k 0)
         (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0))
-      (by rw [hlenV_eq, hseg_len_eq, hDlen]; omega)
+      (by rw [hlenV_eq, hseg_len_eq, hDlen]; wr_omega)
     rw [hlenV_eq, hseg_len_eq] at happV_eq
     have happE_eq := append_seg_prefix (D := D) (pref := prefE k)
       (seg := wallPairSegE gHV gHE gVV gVE bt eMap Q (rInt + cR.getD k 0) (jInt + cC.getD k 0)
         (rInt + cR.getD ((k + 1) % cR.length) 0) (jInt + cC.getD ((k + 1) % cR.length) 0))
-      (by rw [hDlen]; omega)
+      (by rw [hDlen]; wr_omega)
     sep_step; try subst r1
     sep_step; try subst c1
     sep_step; try subst kn
@@ -900,7 +900,7 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
     try subst pos
     rw [happV_eq, ← hsuccV, happE_eq, ← hsuccE, ← hlen_succE]
     sep_step -- kn := 0
-    · dsimp only [appendWallCoordEdgeCost]; clear * - hlen_succE hnext_le hk; omega
+    · dsimp only [appendWallCoordEdgeCost]; clear * - hlen_succE hnext_le hk; wr_omega
   · -- Post-loop: split free tails and return pos
     have hlen_fin : (prefV cR.length).length = tot := wallCoordCycleV_length_eq hVal le_rfl
     have hsplitV : Assn.list pDV (prefV cR.length ++ D.drop tot) =
@@ -912,6 +912,6 @@ theorem traceWallCoordCycle_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 
     sep_apply hsplitV
     sep_apply hsplitE
     sep_step -- return pos
-  · clear * -; dsimp only [prefE, wallCoordCycleE, tot]; simp; omega
+  · clear * -; dsimp only [prefE, wallCoordCycleE, tot]; simp; wr_omega
 
 end MinorDecomp.Wall

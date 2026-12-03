@@ -121,13 +121,13 @@ theorem tdsLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     (fun q => q.1)
     from (X.D.k, S, ar, cb, vOut, bdOut, gBdOut, touched, mapOut, a0, a1, b0, b1, c0, c1)
     with ⟨j, Sc, arc, cbc, vOc, bOc, gOc, tOc, mOc, e0, e1, f0, f1, g0, g1⟩
-  · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by omega⟩
+  · obtain ⟨j, rfl⟩ : ∃ j', j = j' + 1 := ⟨j - 1, by wr_omega⟩
     have hrs := X.remW_succ (c := c) (fun b => X.wB G b + (X.kidsI b).card) j
     have hsc : (StepIn.mk G X z c L S0 Sc arc cbc vOc bOc gOc tOc mOc M j).cost =
         1740 * X.splitW c (fun b => X.wB G b + (X.kidsI b).card) j + 4100 := rfl
     sep_step
     sep_step from (StepIn.mk G X z c L S0 Sc arc cbc vOc bOc gOc tOc mOc M j)
-  · obtain rfl : j = 0 := by omega
+  · obtain rfl : j = 0 := by wr_omega
     sep_run
 
 end MinorDecomp

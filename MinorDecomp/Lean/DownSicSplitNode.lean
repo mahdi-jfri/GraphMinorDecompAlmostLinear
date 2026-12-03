@@ -74,25 +74,25 @@ lemma scPartCost_le {b kk n s : ℕ} (hb : b ≤ kk) (hs : s ≤ kk * n) :
   have h6 : 1 ≤ 6 ^ kk := Nat.one_le_pow _ _ (by norm_num)
   have hbk : 2 ^ b ≤ 2 ^ kk := Nat.pow_le_pow_right (by norm_num) hb
   generalize hQ : (kk + 1) * (kk + 1) = Q
-  have hQ1 : kk * kk + 1 ≤ Q := by rw [← hQ]; nlinarith
+  have hQ1 : kk * kk + 1 ≤ Q := by rw [← hQ]; wr_nlinarith
   generalize hW : 32000 * Q * 6 ^ kk * (Q * (n + 1)) = W
   have e2 : 32000 * (Q * (n + 1)) ≤ W := by
     rw [← hW]
     calc 32000 * (Q * (n + 1)) = 32000 * 1 * 1 * (Q * (n + 1)) := by ring
-      _ ≤ 32000 * Q * 6 ^ kk * (Q * (n + 1)) := by gcongr <;> omega
+      _ ≤ 32000 * Q * 6 ^ kk * (Q * (n + 1)) := by gcongr <;> wr_omega
   have e1 : (40 * b + 1800) * s ≤ 1840 * (Q * n) := by
-    have h1 : (40 * b + 1800) * s ≤ (40 * kk + 1800) * (kk * n) := Nat.mul_le_mul (by omega) hs
-    have h3 : (40 * kk + 1800) * kk ≤ 1840 * Q := by nlinarith
+    have h1 : (40 * b + 1800) * s ≤ (40 * kk + 1800) * (kk * n) := Nat.mul_le_mul (by wr_omega) hs
+    have h3 : (40 * kk + 1800) * kk ≤ 1840 * Q := by wr_nlinarith
     calc (40 * b + 1800) * s ≤ (40 * kk + 1800) * (kk * n) := h1
       _ = (40 * kk + 1800) * kk * n := by ring
       _ ≤ 1840 * Q * n := Nat.mul_le_mul_right n h3
       _ = 1840 * (Q * n) := by ring
-  have e3 : n ≤ Q * n := Nat.le_mul_of_pos_left _ (by omega)
+  have e3 : n ≤ Q * n := Nat.le_mul_of_pos_left _ (by wr_omega)
   have e4 : Q * (n + 1) = Q * n + Q := by ring
   have e5 : 2 * W + 660 * 2 ^ kk ≤ 2 * 2 ^ kk * (W + 100 * n + 300 + 30) := by
-    have : W ≤ 2 ^ kk * W := Nat.le_mul_of_pos_left _ (by omega)
-    nlinarith
-  omega
+    have : W ≤ 2 ^ kk * W := Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_nlinarith
+  wr_omega
 
 namespace SBDState
 
@@ -180,7 +180,7 @@ private lemma sc_edgeSetWork_eq (H : HGraph ℕ ℕ) (C : List ℕ) :
   unfold edgeSetWork lsSumInc
   induction C with
   | nil => simp
-  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
 
 private lemma sc_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C ≠ []) :
     D.length ≤ D.flatten.length := by
@@ -190,7 +190,7 @@ private lemma sc_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C �
     have h1 := List.length_pos_of_ne_nil (hne C (List.mem_cons_self ..))
     have h2 := ih fun C' h => hne C' (List.mem_cons_of_mem _ h)
     simp only [List.length_cons, List.flatten_cons, List.length_append]
-    omega
+    wr_omega
 
 private lemma sc_off_fold (a : ℕ) {o E : List ℕ} {m : ℕ} (h : o.take m = E) :
     (a ↦ 0) * Assn.list (a + 1) (o.take m) = Assn.list a (0 :: E) := by
@@ -230,12 +230,12 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     hgbdo htc hmo hAd hw1 hw2 haP hfP htP hstP houtP hhP hblkP hnoP hvOP hbdOP hgbdOP htcP hmoP
     hohP ho2P hom2P
   have hV := hVA.1
-  set yN : S.ActiveNode := ⟨y, hyc, hya⟩
+  wr_set yN : S.ActiveNode := ⟨y, hyc, hya⟩
   have ht : 2 ≤ S.activeTree.degree yN := by
     by_contra hlt
-    have h1 := (hV.leaf_flag yN).1.mpr (by omega)
+    have h1 := (hV.leaf_flag yN).1.mpr (by wr_omega)
     change S.nIsLeaf.getD y 0 = 1 at h1
-    omega
+    wr_omega
   obtain ⟨hpv, hp_in, hp_edge, hnd, hset, hpmem, hpar, hlen⟩ := hV.childArena_facts yN hyr ht
   have hlen' : (S.childArena y).length + 1 = (S.nodeHalfEdges y).length := hlen
   have hnd' : (S.childArena y).Nodup := hnd
@@ -243,11 +243,11 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     rw [(hV.node_dll y hyc hya).2.1]; exact sbd_node_deg_eq hV yN
   obtain ⟨hpaT, hpaset, -⟩ := parArena_facts hV yN hyr ht
   have hpaset' : (S.childArena y).toFinset = S.torsoEdgeSet y \ {S.parArena y} := hpaset
-  set Ar := S.childArena y with hAr
+  wr_set Ar := S.childArena y with hAr
   have hAne : Ar ≠ [] := by
     intro h0
     have : Ar.length = 0 := by rw [h0]; rfl
-    omega
+    wr_omega
   have hsubT : ∀ e ∈ Ar, e ∈ S.torsoEdgeSet y := by
     intro e he
     have : e ∈ Ar.toFinset := List.mem_toFinset.mpr he
@@ -263,17 +263,17 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
       S.hg.toHGraph.edgeVerts (S.hg.toHGraph.intComp Ar.toFinset e) ∩
         S.hg.toHGraph.inc (S.parArena y) := by
     intro e _; rw [hpaset']; exact arena_bd_intComp hV ht hpaT e
-  have hpb : 10 ≤ pwBlk sI sQ := by unfold pwBlk; omega
+  have hpb : 10 ≤ pwBlk sI sQ := by unfold pwBlk; wr_omega
   have hNBk : 2 * 2 ^ kk * 10 ≤ NB * pwBlk sI sQ := Nat.mul_le_mul hNB hpb
-  have h2kk : 2 ^ kk < 2 ^ w := by omega
+  have h2kk : 2 ^ kk < 2 ^ w := by wr_omega
   have hbw : 2 ^ (S.hg.toHGraph.inc (S.parArena y)).card < 2 ^ w :=
     lt_of_le_of_lt (Nat.pow_le_pow_right (by norm_num) hbk) h2kk
   have hctx : ScPartCtx w L.hgL S.hg Ar (S.parArena y) sI :=
     ⟨⟨hV.hg_valid, hpaE, hbw, hAd.hgDescP, hAd.hgVMarkP, hAd.hgEIncHeadP, hAd.hgIncVP,
-      hAd.hgEiNextP⟩, hnd', hsub, hbdK, by omega, by omega, hAd.hgVDegP⟩
+      hAd.hgEiNextP⟩, hnd', hsub, hbdK, by wr_omega, by wr_omega, hAd.hgVDegP⟩
   have hnsI : Ar.length ≤ sI := by
-    have : Ar.length ≤ kk * Ar.length := Nat.le_mul_of_pos_left _ (by omega)
-    omega
+    have : Ar.length ≤ kk * Ar.length := Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   have hwords : scPartWords Ar.length sI (S.hg.toHGraph.inc (S.parArena y)).card ≤
       NB * pwBlk sI sQ := by
     unfold scPartWords
@@ -282,10 +282,10 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     have h1 : 2 * 2 ^ kk * pwBlk sI sQ ≤ NB * pwBlk sI sQ := Nat.mul_le_mul_right _ hNB
     have h3 : 2 * pwBlk sI sQ ≤ 2 * 2 ^ kk * pwBlk sI sQ := by
       have : 1 ≤ 2 ^ kk := Nat.one_le_two_pow
-      nlinarith
+      wr_nlinarith
     have h4 : 2 * 2 ^ kk * 10 ≤ 2 * 2 ^ kk * pwBlk sI sQ := Nat.mul_le_mul_left _ hpb
     unfold pwBlk at h1 h3 h4 ⊢
-    omega
+    wr_omega
   have hcost := scPartCost_le (n := Ar.length) hbk hsumI
   have hpvE := ((hV.node_dll y hyc hya).2.2.1 hpv).mp hp_in
   have hteL : S.nParEdge.getD y 0 < S.capTE := by
@@ -309,26 +309,26 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
   have h2te : 2 * te + 1 < 2 ^ w := by
     have h1 := hFam.teW
     have h2 : te < S.teNext := by rw [hteG]; have := hpvE.1.1.2.1; rwa [hp_edge] at this
-    omega
+    wr_omega
   sep_step
-  have hh0 : 2 * te < S.hNode.length := by rw [hV.len_hNode]; omega
+  have hh0 : 2 * te < S.hNode.length := by rw [hV.len_hNode]; wr_omega
   sep_step
   sep_step
   have hhT : hh < S.hTorsoE.length := by
-    rw [hV.len_hTorsoE, hhh]; split_ifs <;> omega
+    rw [hV.len_hTorsoE, hhh]; split_ifs <;> wr_omega
   sep_step
   have hpa : ep = S.parArena y := by
     rw [hep, ← List.getD_eq_getElem _ 0 hhT, hhh, hz, ← List.getD_eq_getElem _ 0 hh0, hteG,
       parArena_eq_sub]
-  have hout1 : outP + 1 < 2 ^ w := by omega
+  have hout1 : outP + 1 < 2 ^ w := by wr_omega
   sep_step
   sep_apply (sbdNodeAssn_unfold L S).symm
   sep_apply (sbdEdgeAssn_unfold L S).symm
   sep_apply (sbdArenaAssn_unfold L S)
-  sep_apply (list_split aP (xs := A) (h := Ar.length) (by omega))
+  sep_apply (list_split aP (xs := A) (h := Ar.length) (by wr_omega))
   rw [h_1]
-  have houtP' : outP + 1 + Ar.length < 2 ^ w := by omega
-  have haP' : aP + Ar.length < 2 ^ w := by omega
+  have houtP' : outP + 1 + Ar.length < 2 ^ w := by wr_omega
+  have haP' : aP + Ar.length < 2 ^ w := by wr_omega
   subst hpa
   sep_step from ((L.hgL, S.hg, Ar, S.parArena y) : HGLayout × HGState × List ℕ × ℕ)
   have hsic : ∀ C ∈ D, S.hg.toHGraph.IsSemiInternallyConnected C.toFinset :=
@@ -344,17 +344,17 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     have h1 : lsSumInc S.hg.toHGraph D.flatten = lsSumInc S.hg.toHGraph Ar := hsumE
     rw [sc_edgeSetWork_eq, hDflat, h1]
   have hAj : (D.flatten ++ List.drop Ar.length A).take Ar.length = D.flatten := by
-    rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+    rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
   have hAl : (D.flatten ++ List.drop Ar.length A).length = A0.length := by
-    rw [List.length_append, List.length_drop]; omega
+    rw [List.length_append, List.length_drop]; wr_omega
   sep_apply (sbdArenaAssn_unfold L S).symm
   sep_apply (sbdAssn_unfold L S).symm
   sep_step -- if 1 < h
   · -- At least two parts: split `y` by them.
-    have hD2 : 2 ≤ D.length := by omega
+    have hD2 : 2 ≤ D.length := by wr_omega
     sep_step
     sep_step -- mem[outP] := 0
-    sep_apply (list_split (outP + 1) (xs := o_1) (h := D.length) (by omega))
+    sep_apply (list_split (outP + 1) (xs := o_1) (h := D.length) (by wr_omega))
     sep_apply (sc_off_fold outP h_8)
     sep_apply (scFam_buf_unfold ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut,
       gBdOut, touched, mapOut⟩ D outP aP nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P
@@ -371,9 +371,9 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     have hF11 := hFam.vW; have hF12 := hFam.sW; have hF13 := hFam.numW; have hF14 := hFam.totW
     have hF16 := hFam.szW; have hF17 := hFam.cW
     have hF15 : ∀ lv < S.hg.capV, S.hg.vDeg.getD lv 0 + D.flatten.length + 2 * D.length + 3 <
-        2 ^ w := fun lv hlv => by have := hFam.degW lv hlv; omega
-    have hoff : outP + (0 :: pwEnds 0 D).length < 2 ^ w := by simp; omega
-    have hedg : aP + D.flatten.length < 2 ^ w := by omega
+        2 ^ w := fun lv hlv => by have := hFam.degW lv hlv; wr_omega
+    have hoff : outP + (0 :: pwEnds 0 D).length < 2 ^ w := by simp; wr_omega
+    have hedg : aP + D.flatten.length < 2 ^ w := by wr_omega
     sep_step from (dwFam ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut, gBdOut,
       touched, mapOut⟩ D)
     sep_apply (scFam_buf_unfold ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut,
@@ -384,7 +384,7 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
       (length_pwEnds 0 D))
     sep_apply (list_join aP (xs := D.flatten) (ys := A.drop Ar.length) hDflat)
     have hoj : (pwEnds 0 D ++ o_1.drop D.length).take D.length = pwEnds 0 D := by simp
-    have hol : (pwEnds 0 D ++ o_1.drop D.length).length = Ar.length := by simp; omega
+    have hol : (pwEnds 0 D ++ o_1.drop D.length).length = Ar.length := by simp; wr_omega
     sep_step
     all_goals (try (refine Or.inr ⟨hD2, ?_⟩; assumption))
     all_goals (try dsimp only [dwFam])
@@ -393,7 +393,7 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     all_goals (try (unfold dwSplitCost))
     all_goals (try assumption)
     all_goals (try rw [hsumE])
-    all_goals omega
+    all_goals wr_omega
   · -- One part: nothing to split.
     sep_apply (list_join aP (xs := D.flatten) (ys := A.drop Ar.length) hDflat)
     sep_step
@@ -401,7 +401,7 @@ theorem scSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     all_goals (try (refine Or.inl ⟨hcond, ?_⟩; rfl))
     all_goals (try (unfold dwSplitCost))
     all_goals (try assumption)
-    all_goals omega
+    all_goals wr_omega
 
 end SBDState
 

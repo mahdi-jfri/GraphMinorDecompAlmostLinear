@@ -54,62 +54,62 @@ lemma refGraftMod_cost_arith {B P s r mX nTot nBlk numV nEdges numComps ms kNew 
   have hBB : B ≤ B * B := Nat.le_mul_self B
   have hP1 : B * B + 1 ≤ P := hP ▸ Nat.le_mul_of_pos_left _ (Nat.succ_pos B)
   have hP2 : B + 1 ≤ P := hP ▸ Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-  have hP3 : (B + 1) * (B + 1) ≤ P := hP ▸ Nat.mul_le_mul_left _ (by omega)
+  have hP3 : (B + 1) * (B + 1) ≤ P := hP ▸ Nat.mul_le_mul_left _ (by wr_omega)
   have hP4 : B * B * (B + 1) ≤ P := by
     rw [hP, Nat.mul_comm (B * B)]
-    exact Nat.mul_le_mul_left _ (by omega)
-  have hsP : 1 ≤ s * P := Nat.mul_le_mul (by omega : 1 ≤ s) (by omega : 1 ≤ P)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
+  have hsP : 1 ≤ s * P := Nat.mul_le_mul (by wr_omega : 1 ≤ s) (by wr_omega : 1 ≤ P)
   -- each count is at most `s P`
   have hsB : s * B + s = s * (B + 1) := by ring
   have hs1 : s * (B + 1) ≤ s * P := Nat.mul_le_mul_left _ hP2
-  have hrB : r * B ≤ s * B := Nat.mul_le_mul_right _ (by omega)
-  have hTB : nTot * B ≤ s * B := Nat.mul_le_mul_right _ (by omega)
-  have a1 : nTot * (B * B + 1) ≤ s * P := Nat.mul_le_mul (by omega) hP1
-  have a2 : nBlk * (B + 1) ≤ s * P := Nat.mul_le_mul (by omega) hP2
-  have a3 : nBlk * (B * B + 1) ≤ s * P := Nat.mul_le_mul (by omega) hP1
-  have a4 : nTot * P ≤ s * P := Nat.mul_le_mul_right _ (by omega)
-  have aV : numV ≤ s * P := by omega
-  have aC : numComps ≤ s * (B + 1) := by omega
+  have hrB : r * B ≤ s * B := Nat.mul_le_mul_right _ (by wr_omega)
+  have hTB : nTot * B ≤ s * B := Nat.mul_le_mul_right _ (by wr_omega)
+  have a1 : nTot * (B * B + 1) ≤ s * P := Nat.mul_le_mul (by wr_omega) hP1
+  have a2 : nBlk * (B + 1) ≤ s * P := Nat.mul_le_mul (by wr_omega) hP2
+  have a3 : nBlk * (B * B + 1) ≤ s * P := Nat.mul_le_mul (by wr_omega) hP1
+  have a4 : nTot * P ≤ s * P := Nat.mul_le_mul_right _ (by wr_omega)
+  have aV : numV ≤ s * P := by wr_omega
+  have aC : numComps ≤ s * (B + 1) := by wr_omega
   have a5 : nEdges * (B + 1) ≤ s * P := calc
     nEdges * (B + 1) ≤ nTot * (B * B) * (B + 1) := Nat.mul_le_mul_right _ hE
     _ = nTot * (B * B * (B + 1)) := by ring
-    _ ≤ s * P := Nat.mul_le_mul (by omega) hP4
+    _ ≤ s * P := Nat.mul_le_mul (by wr_omega) hP4
   have a6 : (mX + 3 * (r * B) + r + nBlk) * (B + 1) ≤ 3 * (s * P) := calc
     (mX + 3 * (r * B) + r + nBlk) * (B + 1) ≤ (3 * (s * (B + 1))) * (B + 1) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     _ = 3 * (s * ((B + 1) * (B + 1))) := by ring
     _ ≤ 3 * (s * P) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hP3)
   have a7 : (mX + ms) * (B + 1) ≤ 2 * (s * P) := calc
-    (mX + ms) * (B + 1) ≤ (2 * s) * (B + 1) := Nat.mul_le_mul_right _ (by omega)
+    (mX + ms) * (B + 1) ≤ (2 * s) * (B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     _ = 2 * (s * (B + 1)) := by ring
     _ ≤ 2 * (s * P) := Nat.mul_le_mul_left _ hs1
   have a8 : numComps * (B * B + 1) ≤ s * P := calc
     numComps * (B * B + 1) ≤ (s * (B + 1)) * (B * B + 1) := Nat.mul_le_mul_right _ aC
     _ = s * P := by rw [hP, Nat.mul_assoc]
   have a9 : 4 * (s + 1) * (B * B + 1) ≤ 8 * (s * P) := calc
-    4 * (s + 1) * (B * B + 1) ≤ (8 * s) * (B * B + 1) := Nat.mul_le_mul_right _ (by omega)
+    4 * (s + 1) * (B * B + 1) ≤ (8 * s) * (B * B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     _ = 8 * (s * (B * B + 1)) := by ring
     _ ≤ 8 * (s * P) := Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ hP1)
   have a10 : kNew * (B * B + 1) ≤ 3 * (s * P) := calc
-    kNew * (B * B + 1) ≤ (3 * (s * (B + 1))) * (B * B + 1) := Nat.mul_le_mul_right _ (by omega)
+    kNew * (B * B + 1) ≤ (3 * (s * (B + 1))) * (B * B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
     _ = 3 * (s * ((B + 1) * (B * B + 1))) := by ring
     _ = 3 * (s * P) := by rw [hP]
   -- the cost of each stage
-  have t1 : nTot * (B * B + 1) + nBlk * (B + 1) + 1 ≤ 2 * (s * P + 1) := by omega
+  have t1 : nTot * (B * B + 1) + nBlk * (B + 1) + 1 ≤ 2 * (s * P + 1) := by wr_omega
   have t2 : numComps + nEdges * (B + 1) + nBlk * (B * B + 1) + nTot * P +
-      (mX + 3 * (r * B) + r + nBlk) * (B + 1) + 1 ≤ 7 * (s * P + 1) := by omega
+      (mX + 3 * (r * B) + r + nBlk) * (B + 1) + 1 ≤ 7 * (s * P + 1) := by wr_omega
   have t3 : (mX + ms) * (B + 1) + numComps * (B * B + 1) + (2 * numComps + 2) + 1 ≤
-      8 * (s * P + 1) := by omega
-  have t4 : 4 * (s + 1) * (B * B + 1) + 1 ≤ 9 * (s * P + 1) := by omega
-  have t5 : kNew * (B * B + 1) + nBlk + nTot + 1 ≤ 5 * (s * P + 1) := by omega
-  have t6 : kNew * (B * B + 1) + nEdges * (B + 1) + 1 ≤ 4 * (s * P + 1) := by omega
+      8 * (s * P + 1) := by wr_omega
+  have t4 : 4 * (s + 1) * (B * B + 1) + 1 ≤ 9 * (s * P + 1) := by wr_omega
+  have t5 : kNew * (B * B + 1) + nBlk + nTot + 1 ≤ 5 * (s * P + 1) := by wr_omega
+  have t6 : kNew * (B * B + 1) + nEdges * (B + 1) + 1 ≤ 4 * (s * P + 1) := by wr_omega
   have m1 := Nat.mul_le_mul_left K1 t1
   have m2 := Nat.mul_le_mul_left K2 t2
   have m3 := Nat.mul_le_mul_left K3 t3
   have m4 := Nat.mul_le_mul_left Kf t4
   have m5 := Nat.mul_le_mul_left Kg t5
   have m6 := Nat.mul_le_mul_left Ka t6
-  linarith [m1, m2, m3, m4, m5, m6, aV, hsP]
+  wr_linarith [m1, m2, m3, m4, m5, m6, aV, hsP]
 
 
 /-- **The costs of the stages of a run** add up to at most a constant times `refGraftCost`. -/
@@ -126,7 +126,7 @@ lemma RefGraftRun.top_cost_le {ws : ℕ} (R : RefGraftRun ws) (K1 K2 K3 Kf Kg Ka
       (R.d.localCap + R.d.maxNodes) * (dynBagCap R.d.k + 1) + 1 := rfl
   have e2' : R.d.localCap + R.d.maxNodes =
       R.d.mX + 3 * (R.d.nReach * dynBagCap R.d.k) + R.d.nReach + R.d.BV.length := by
-    unfold RefGraftIn.localCap RefGraftIn.sBase RefGraftIn.maxNodes; omega
+    unfold RefGraftIn.localCap RefGraftIn.sBase RefGraftIn.maxNodes; wr_omega
   have e3 : refGraftPhase3Cost R.d3 = (expandSubBase R.d.sBL R.d.ms R.d.ms + R.d.ms) *
     (dynBagCap R.d.k + 1) +
       R.p1.numComps * (dynBagCap R.d.k * dynBagCap R.d.k + 1) + (2 * R.p1.numComps + 2) + 1 := rfl
@@ -211,7 +211,7 @@ theorem refGraftComponents_pre_le {ws : ℕ} (d : RefGraftIn) (args : List ℕ) 
     _ ≤ _ := by
       rw [Assn.pure_mul_le]
       rintro ⟨hargs, hp, hws⟩
-      refine refGraftMod_pre_ex hp (by omega) fun ⟨R, ord0⟩ hx hl => ?_
+      refine refGraftMod_pre_ex hp (by wr_omega) fun ⟨R, ord0⟩ hx hl => ?_
       dsimp only at hx hl
       subst hx
       dsimp only [refGraftComponentsRawSpec]
@@ -232,9 +232,9 @@ lemma refGraftMod_list_join {p k N : ℕ} {a b : List ℕ} (ha : a.length = k)
 
 /-- The rest of a buffer after its first `k` words. -/
 lemma RefGraftRun.drop_len {ws : ℕ} (R : RefGraftRun ws) (i : ℕ) {k : ℕ} (hk : k ≤ R.d.bufLen)
-    (hi : i < 53 := by omega) : k + ((R.s i).drop k).length = R.d.bufLen := by
+    (hi : i < 53 := by wr_omega) : k + ((R.s i).drop k).length = R.d.bufLen := by
   rw [List.length_drop, R.sL i hi]
-  omega
+  wr_omega
 
 /-- The queue of Phase 1 fills buffer `0`. -/
 lemma RefGraftRun.expOrd_len {ws : ℕ} (R : RefGraftRun ws) :
@@ -292,12 +292,12 @@ theorem refGraftComponents_post_le {ws : ℕ} (x : RefGraftRun ws × List ℕ) (
         R.d.xBag.length = R.d.xBag.length ∧ R.d.subBase.length = R.d.subBase.length := by
     refine ⟨hargs, ?_, R.ordOut_len hord, hD', R.hp.inF_len, R.inF_zero, R.p1.hinBlk_len,
       R.inBlk_zero, rfl, rfl, rfl, rfl, rfl, rfl⟩
-    have := R.kNew_le_nFree; have := R.hp.rep.free_sum; omega
+    have := R.kNew_le_nFree; have := R.hp.rep.free_sum; wr_omega
   obtain ⟨-, -, -, -, hcL, hcBL, -⟩ := R.buf2
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
-  have h3L : 3 ≤ R.d.bufLen := by omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
+  have h3L : 3 ≤ R.d.bufLen := by wr_omega
   have hBL : dynBagCap R.d.k ≤ R.d.bufLen := by
-    have := R.bufLen_eq; have := Nat.le_mul_self (dynBagCap R.d.k); omega
+    have := R.bufLen_eq; have := Nat.le_mul_self (dynBagCap R.d.k); wr_omega
   have hG : (Assn.list (pScr) R.p1.expOrd *
         Assn.list (pScr + R.d.bufLen) R.p1.vOf *
         Assn.list (pScr + 2 * R.d.bufLen) R.p1.edgeU *

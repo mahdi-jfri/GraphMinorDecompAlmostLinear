@@ -45,7 +45,7 @@ lemma refBagLen_le (hv : RefDynValid M k φ h a s D nid W) :
     exact hv.width_all v
   · push Not at hex
     rw [(hv.retired_zero x hx hex).1]
-    omega
+    wr_omega
 
 /-- The prefix has at most `cap` nodes, since their names are distinct and below `cap`. -/
 lemma refWl_length_le (hv : RefDynValid M k φ h a s D nid W) {Wl : List (Fin m)}
@@ -72,9 +72,9 @@ lemma refBagEntry_mem {bag : List ℕ} {B x j : ℕ} {S : Finset ℕ}
     bag.getD (x * B + j) 0 ∈ S := by
   have hjB : j < B := lt_of_lt_of_le hj hS
   have hfl : j < (flatRow bag B x).length := by
-    rw [flatRow, List.length_take, List.length_drop]; omega
+    rw [flatRow, List.length_take, List.length_drop]; wr_omega
   have hget := refFlatRow_getElem hjB hlen hfl
-  rw [List.getD_eq_getElem _ 0 (by omega), ← hget]
+  rw [List.getD_eq_getElem _ 0 (by wr_omega), ← hget]
   have hsort : j < (S.sort (· ≤ ·)).length := by rw [Finset.length_sort]; exact hj
   have he : (flatRow bag B x)[j]'hfl = (S.sort (· ≤ ·))[j]'hsort := by
     have h2 : (flatRow bag B x).take S.card = S.sort (· ≤ ·) := by
@@ -110,7 +110,7 @@ lemma refFront_prefMap (hv : RefDynValid M k φ h a s D nid W) {Wl : List (Fin m
     have hlt : nid v < h.cap := hR.nid_lt v
     have := Nat.mul_le_mul_right (dynEllAut k + 1) hlt
     rw [Nat.succ_mul] at this
-    omega
+    wr_omega
   rw [hbl] at hj
   have hmem := refBagEntry_mem hrow (hv.width_all v) hlen hj
   have hX := hsub v hvW' hmem
@@ -157,7 +157,7 @@ lemma refX_card_le {V : Type*} [Fintype V] [DecidableEq V] {ws : ℕ} {tc : Zeta
   have hbag : ∀ v, (tc.ctx.AT.bag v).card ≤ clMaxVerts tc.ctx.c tc.ctx.ell := fun v => by
     have := hW v
     unfold clMaxVerts
-    omega
+    wr_omega
   have hpiece : ∀ a ∈ tc.ctx.AT.tree.appendices tc.ctx.Tpref,
       (decodeLamEntry tc lamIdx a).2.verts.card ≤ clMaxVerts tc.ctx.c tc.ctx.ell := by
     intro a ha

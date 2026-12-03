@@ -232,18 +232,18 @@ lemma refGraftWeightedLTree_map {α β : Type*} (wA : α → ℕ) (wB : β → �
   unfold refGraftWeightedLTree
   dsimp only []
   rw [List.length_map, hQ]
-  set Q := (xs.map wA).sum
-  set Ck := LTree.ceilLog2 xs.length
-  set GA : ℕ → List α := fun i => xs.filter fun a => decide (refGraftCappedBucket xs.length Q (wA a) = i)
-  set GB : ℕ → List β := fun i => (xs.map f).filter fun b => decide (refGraftCappedBucket xs.length Q (wB b) = i)
+  wr_set Q := (xs.map wA).sum
+  wr_set Ck := LTree.ceilLog2 xs.length
+  wr_set GA : ℕ → List α := fun i => xs.filter fun a => decide (refGraftCappedBucket xs.length Q (wA a) = i)
+  wr_set GB : ℕ → List β := fun i => (xs.map f).filter fun b => decide (refGraftCappedBucket xs.length Q (wB b) = i)
   have hGB_eq : ∀ i, GB i = (GA i).map f := fun i => by
     dsimp only [GA, GB]
     rw [List.filter_map]
     congr 1
     exact List.filter_congr fun a ha => by simp [Function.comp, hw a ha]
-  set tsA := (List.range (Ck + 1)).filterMap fun i =>
+  wr_set tsA := (List.range (Ck + 1)).filterMap fun i =>
     if h : GA i = [] then none else some (refGraftHeapLTree (GA i) h)
-  set tsB := (List.range (Ck + 1)).filterMap fun i =>
+  wr_set tsB := (List.range (Ck + 1)).filterMap fun i =>
     if h : GB i = [] then none else some (refGraftHeapLTree (GB i) h)
   have hts_map : tsA.map (LTree.map f) = tsB := by
     dsimp only [tsA, tsB]
@@ -290,7 +290,7 @@ noncomputable def refGraftUnitLocSet {G : SimpleGraph ℕ} {VG : Finset ℕ} {AT
   match (p1.eUnit ⟨cid, hcid⟩).1 with
   | RefGraftUnit.unblocked C =>
     ((Finset.range cn.nCN).filter fun e => cn.ownerCid e = cid).attach.image
-      (fun ⟨e, he⟩ => Sum.inl ⟨mX + e, by have := Finset.mem_range.mp (Finset.mem_filter.mp he).1; omega⟩) ∪
+      (fun ⟨e, he⟩ => Sum.inl ⟨mX + e, by have := Finset.mem_range.mp (Finset.mem_filter.mp he).1; wr_omega⟩) ∪
     Finset.univ.filter (fun v =>
       match v with
       | Sum.inl _ => False
@@ -314,8 +314,8 @@ noncomputable def refGraftUnitLocRoot {G : SimpleGraph ℕ} {VG : Finset ℕ} {A
     have hC_ex := (p1.hisUnb_iff cid hcid).mp hu
     have hr := (p2b.hroot_unb cid hcid hC_ex.choose hC_ex.choose_spec).1
     have he_lt := cn.hchain_lt cid hcid (cn.compCount.getD cid 0 - 1)
-      (by have := cn.hunb_pos cid hcid hC_ex.choose hC_ex.choose_spec; omega)
-    Sum.inl ⟨p2b.unitRoot.getD cid 0, by rw [hr]; omega⟩
+      (by have := cn.hunb_pos cid hcid hC_ex.choose hC_ex.choose_spec; wr_omega)
+    Sum.inl ⟨p2b.unitRoot.getD cid 0, by rw [hr]; wr_omega⟩
   else
     have hb_ex := (p1.hisUnb_zero_iff cid hcid).mp ((p1.hisUnb_bool cid hcid).resolve_left hu)
     have hb_mem : hb_ex.choose ∈ blockages G VG AT.toRootedTD Tpref X := by
@@ -400,7 +400,7 @@ lemma refGraftUnitLocSet_disjoint
         Finset.mem_univ, true_and] at hv1 hv2
       rcases hv1 with ⟨⟨e1, he1⟩, rfl⟩ | hR1 <;> rcases hv2 with ⟨⟨e2, he2⟩, hEq⟩ | hR2
       · simp only [Sum.inl.injEq, Fin.mk.injEq] at hEq
-        have he_eq : e1 = e2 := by omega
+        have he_eq : e1 = e2 := by wr_omega
         have ho1 := (Finset.mem_filter.mp he1).2
         have ho2 := (Finset.mem_filter.mp he2).2
         exact hne12 (ho1.symm.trans (he_eq ▸ ho2))
@@ -565,7 +565,7 @@ lemma refGraft_unit_real
       ∀ k (hk : k < cn.compCount.getD cid 0),
         let e := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k
         ∀ t : V, cn.cnNode.getD e 0 = nid t →
-          bagLoc (Sum.inl ⟨mX + e, by have := cn.hchain_lt cid hcid k hk; omega⟩) =
+          bagLoc (Sum.inl ⟨mX + e, by have := cn.hchain_lt cid hcid k hk; wr_omega⟩) =
             compBag G VG AT.toRootedTD Tpref X C t)
     (hbagLoc_inr : ∀ x : { x : V // ∃ b ∈ blockages G VG AT.toRootedTD Tpref X, AT.tree.Ancestor b x },
       bagLoc (Sum.inr x) = AT.bag x.1) :
@@ -581,15 +581,15 @@ lemma refGraft_unit_real
     have hmem : nid b ∈ blkL.take nBlk := (hblkL_mem (nid b)).mpr ⟨b, hb, rfl⟩
     rw [List.mem_iff_getElem] at hmem; obtain ⟨i, hi, heq⟩ := hmem
     rw [List.length_take] at hi
-    refine ⟨i, by omega, ?_⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]; rwa [List.getElem_take] at heq
+    refine ⟨i, by wr_omega, ?_⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; rwa [List.getElem_take] at heq
   have hnTot_le : nTot ≤ p1.expOrd.length := by
     by_contra hlt; push Not at hlt
     have hcard : (p1.expOrd.take nTot).length = nTot := by
       have htoF : (p1.expOrd.take nTot).toFinset = (exploration G VG D Tpref X).image nid := by
         ext s; rw [List.mem_toFinset, Finset.mem_image, p1.hexp_mem]
       rw [← List.toFinset_card_of_nodup p1.hexp_nd, htoF, Finset.card_image_of_injective _ hnid_inj, p1.hnTot]
-    rw [List.length_take] at hcard; omega
+    rw [List.length_take] at hcard; wr_omega
   intro cid hcid p hpar_r
   rcases p1.hisUnb_bool cid hcid with hu | hb
   · obtain ⟨C, hC⟩ := (p1.hisUnb_iff cid hcid).mp hu
@@ -599,7 +599,7 @@ lemma refGraft_unit_real
       rcases hm with ⟨C', hC', hEq⟩ | ⟨_, _, hEq⟩; · cases hEq; exact hC'
       · cases hEq
     have hcol := (mem_collectedComps_iff hAT.1 hpref hne hmin).mp hC_mem.1
-    set DC := compTD hAT.1 hpref hne hmin hcol
+    wr_set DC := compTD hAT.1 hpref hne hmin hcol
     have hnode_mem : ∀ t : { t : V // t ∈ compNodes G VG D Tpref X C },
         (t.1 ∈ exploration G VG D Tpref X ∧
           ∃ k < cn.compCount.getD cid 0, cn.cnNode.getD (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k) 0 = nid t.1) ∨
@@ -617,7 +617,7 @@ lemma refGraft_unit_real
       if htE : t.1 ∈ exploration G VG D Tpref X then
         have hex := (hnode_mem t).elim And.right (fun h => absurd htE h.1)
         let e := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hex.choose
-        Sum.inl ⟨mX + e, by have := cn.hchain_lt cid hcid hex.choose hex.choose_spec.1; omega⟩
+        Sum.inl ⟨mX + e, by have := cn.hchain_lt cid hcid hex.choose hex.choose_spec.1; wr_omega⟩
       else
         have hex := (hnode_mem t).elim (fun h => absurd h.1 htE) And.right
         Sum.inr ⟨t.1, hex.choose, (assocBlockages_spec hAT.1 hpref hne hmin hcol hC_mem.2 hex.choose_spec.1).1,
@@ -628,27 +628,27 @@ lemma refGraft_unit_real
       intro k1 h1 k2 h2 heq; by_contra hne12
       have he1 := cn.hchain_expIdx_lt _ (cn.hchain_lt cid hcid k1 h1)
       have he2 := cn.hchain_expIdx_lt _ (cn.hchain_lt cid hcid k2 h2)
-      have hg1 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k1)]'(by rw [List.length_take]; omega) =
+      have hg1 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k1)]'(by rw [List.length_take]; wr_omega) =
           cn.cnNode.getD (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k1) 0 := by
-        rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by omega), he1.2]
-      have hg2 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k2)]'(by rw [List.length_take]; omega) =
+        rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by wr_omega), he1.2]
+      have hg2 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k2)]'(by rw [List.length_take]; wr_omega) =
           cn.cnNode.getD (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k2) 0 := by
-        rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by omega), he2.2]
+        rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by wr_omega), he2.2]
       have hexp_eq := (List.Nodup.getElem_inj_iff p1.hexp_nd).mp (hg1.trans (heq.trans hg2.symm))
       rcases Nat.lt_or_gt_of_ne hne12 with hlt | hgt
-      · have := cn.hchain_strictDec cid hcid k1 k2 hlt h2; omega
-      · have := cn.hchain_strictDec cid hcid k2 k1 hgt h1; omega
+      · have := cn.hchain_strictDec cid hcid k1 k2 hlt h2; wr_omega
+      · have := cn.hchain_strictDec cid hcid k2 k1 hgt h1; wr_omega
     have hrealC := RefGraftBTreeReal.of_rootedTDToBTree (par := parLoc) (bag := bagLoc)
       DC (compTree_isBinary hAT.1 hbin hpref hne hmin hcol) (fun _ => none) fC
-      (fun _ => Sum.inl ⟨0, by omega⟩) (fun _ => ∅) DC.tree.root
+      (fun _ => Sum.inl ⟨0, by wr_omega⟩) (fun _ => ∅) DC.tree.root
       (fun x _ y _ hxy => by
         dsimp only [fC] at hxy
         by_cases hx : x.1 ∈ exploration G VG D Tpref X <;> by_cases hy : y.1 ∈ exploration G VG D Tpref X
         · simp only [hx, hy, ↓reduceDIte, Sum.inl.injEq, Fin.mk.injEq] at hxy
-          set hexX := (hnode_mem x).elim And.right (fun h => absurd hx h.1)
-          set hexY := (hnode_mem y).elim And.right (fun h => absurd hy h.1)
+          wr_set hexX := (hnode_mem x).elim And.right (fun h => absurd hx h.1)
+          wr_set hexY := (hnode_mem y).elim And.right (fun h => absurd hy h.1)
           have he_eq : refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexX.choose =
-              refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexY.choose := by omega
+              refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexY.choose := by wr_omega
           exact Subtype.ext (hnid_inj (hexX.choose_spec.2.symm.trans (by rw [he_eq]; exact hexY.choose_spec.2)))
         · simp only [hx, hy, ↓reduceDIte] at hxy; cases hxy
         · simp only [hx, hy, ↓reduceDIte] at hxy; cases hxy
@@ -657,7 +657,7 @@ lemma refGraft_unit_real
         dsimp only [fC, DC, compTD]
         by_cases hw : w.1 ∈ exploration G VG D Tpref X
         · simp only [hw, ↓reduceDIte]
-          set hex := (hnode_mem w).elim And.right (fun h => absurd hw h.1)
+          wr_set hex := (hnode_mem w).elim And.right (fun h => absurd hw h.1)
           exact hbagLoc_cn cid hcid C hC hex.choose hex.choose_spec.1 w.1 hex.choose_spec.2
         · simp only [hw, ↓reduceDIte]; rw [hbagLoc_inr]
           unfold compBag; exact (ite_eq_right (fun h => absurd h.2 hw)).symm)
@@ -676,10 +676,10 @@ lemma refGraft_unit_real
         · have hpE : pW.1 ∈ exploration G VG D Tpref X :=
             D.tree.ancestor_mem_of_isPrefix (exploration_isPrefix G VG D Tpref X) hw (D.tree.ancestor_of_parent hpw_spec.2)
           dsimp only [fC]; simp only [hw, hpE, ↓reduceDIte]
-          set hexW := (hnode_mem w).elim And.right (fun h => absurd hw h.1)
-          set hexP := (hnode_mem pW).elim And.right (fun h => absurd hpE h.1)
-          set eW := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexW.choose
-          set eP := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexP.choose
+          wr_set hexW := (hnode_mem w).elim And.right (fun h => absurd hw h.1)
+          wr_set hexP := (hnode_mem pW).elim And.right (fun h => absurd hpE h.1)
+          wr_set eW := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexW.choose
+          wr_set eP := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexP.choose
           have heW_lt : eW < cn.nCN := cn.hchain_lt cid hcid hexW.choose hexW.choose_spec.1
           have heP_lt : eP < cn.nCN := cn.hchain_lt cid hcid hexP.choose hexP.choose_spec.1
           obtain ⟨kp, hkp_lt, hkp_nid, hkp_par⟩ :=
@@ -694,18 +694,18 @@ lemma refGraft_unit_real
               have hr' := p2b.hroot_unb c' hc' C' hC'
               have he'_eq : refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexW.choose =
                   refGraftChainAt cn.cnNext (cn.compHead.getD c' 0) (cn.compCount.getD c' 0 - 1) := by
-                rw [hr'.1] at heq; dsimp only [eW] at heq; omega
+                rw [hr'.1] at heq; dsimp only [eW] at heq; wr_omega
               have hcid_eq : cid = c' := by
                 have ho1 := cn.hchain_owner cid hcid hexW.choose hexW.choose_spec.1
-                have ho2 := cn.hchain_owner c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; omega)
+                have ho2 := cn.hchain_owner c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; wr_omega)
                 rw [← ho1, he'_eq, ho2]
               subst hcid_eq
               have hCeq : C = C' := by have := hC.symm.trans hC'; cases this; rfl
               subst hCeq
               exact hpw_spec.1 (hnid_inj (hexW.choose_spec.2.symm.trans (by rw [he'_eq]; exact hr'.2.1)))
             · obtain ⟨b', hb'_eq, hbIdx', hbEq', _⟩ := (p1.hisUnb_zero_iff c' hc').mp hb'
-              rw [(p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1] at heq; omega
-          exact hparLoc_inl ⟨mX + eW, by omega⟩ ⟨mX + eP, by omega⟩
+              rw [(p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1] at heq; wr_omega
+          exact hparLoc_inl ⟨mX + eW, by wr_omega⟩ ⟨mX + eP, by wr_omega⟩
             ((hpar_cn_eq eW heW_lt heW_nr).trans hkp_par)
         · dsimp only [fC]; simp only [hw, ↓reduceDIte]
           by_cases hwb : w.1 ∈ blockages G VG D Tpref X
@@ -714,8 +714,8 @@ lemma refGraft_unit_real
               obtain ⟨p', hp'E, hp'w⟩ := hApp.2; rw [hp'w] at hpw_spec; cases hpw_spec.2; exact hp'E
             simp only [hpE, ↓reduceDIte]
             obtain ⟨bIdx, hbIdx, hbEq⟩ := hblk_idx_ex w.1 hwb
-            set hexP := (hnode_mem pW).elim And.right (fun h => absurd hpE h.1)
-            set eP := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexP.choose
+            wr_set hexP := (hnode_mem pW).elim And.right (fun h => absurd hpE h.1)
+            wr_set eP := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexP.choose
             have heP_lt : eP < cn.nCN := cn.hchain_lt cid hcid hexP.choose hexP.choose_spec.1
             have hb_assoc : w.1 ∈ assocBlockages G VG D Tpref X C := by
               obtain ⟨b', hb'A, hanc'⟩ := (hnode_mem w).elim (fun h => absurd h.1 hw) And.right
@@ -726,12 +726,12 @@ lemma refGraft_unit_real
               rcases p1.hisUnb_bool c' hc' with hu' | hb'
               · obtain ⟨C', hC'⟩ := (p1.hisUnb_iff c' hc').mp hu'
                 have hr' := (p2b.hroot_unb c' hc' C' hC').1
-                have he' := cn.hchain_lt c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; omega)
-                rw [hr'] at heq; omega
+                have he' := cn.hchain_lt c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; wr_omega)
+                rw [hr'] at heq; wr_omega
               · obtain ⟨b', hb'_eq, hbIdx', hbEq', _⟩ := (p1.hisUnb_zero_iff c' hc').mp hb'
                 have hr' := (p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1
                 rw [hr'] at heq
-                have hi_eq : bIdx = p1.blkOfCid.getD c' 0 := by omega
+                have hi_eq : bIdx = p1.blkOfCid.getD c' 0 := by wr_omega
                 have hbw_eq : w.1 = b' := hnid_inj (hbEq.symm.trans (hi_eq ▸ hbEq'))
                 subst hbw_eq
                 have hm' := (p1.eUnit ⟨c', hc'⟩).2; rw [hb'_eq] at hm'
@@ -765,7 +765,7 @@ lemma refGraft_unit_real
             have heq_sub : (⟨w.1, _⟩ : { x : V // ∃ b ∈ blockages G VG D Tpref X, D.tree.Ancestor b x }) =
                 ⟨w.1, w.1, hwb, AT.tree.ancestor_refl w.1⟩ := rfl
             rw [heq_sub]
-            exact hparLoc_blk w.1 hwb bIdx hbIdx hbEq ⟨mX + eP, by omega⟩
+            exact hparLoc_blk w.1 hwb bIdx hbIdx hbEq ⟨mX + eP, by wr_omega⟩
               ((hpar_blk_eq bIdx hbIdx hb_nr).trans hp2b_par)
           · have hpNE : pW.1 ∉ exploration G VG D Tpref X := by
               obtain ⟨b', hb'A, hanc'⟩ := (hnode_mem w).elim (fun h => absurd h.1 hw) And.right
@@ -781,13 +781,13 @@ lemma refGraft_unit_real
       DC.tree.root (DC.tree.self_mem_subtree _) (some (Sum.inl p)) (by
         have hr_mem : DC.tree.root.1 ∈ exploration G VG D Tpref X :=
           ((cn.hunb_chain_iff cid hcid C hC (homeBag G VG D Tpref X C)).mp
-            ⟨cn.compCount.getD cid 0 - 1, by have := cn.hunb_pos cid hcid C hC; omega,
+            ⟨cn.compCount.getD cid 0 - 1, by have := cn.hunb_pos cid hcid C hC; wr_omega,
               cn.hunb_last_home cid hcid C hC⟩).1
         dsimp only [fC]; simp only [hr_mem, ↓reduceDIte]
-        set hexR := (hnode_mem DC.tree.root).elim And.right (fun h => absurd hr_mem h.1)
+        wr_set hexR := (hnode_mem DC.tree.root).elim And.right (fun h => absurd hr_mem h.1)
         have hlast_eq : hexR.choose = cn.compCount.getD cid 0 - 1 :=
           hnode_inj_cid hexR.choose hexR.choose_spec.1 (cn.compCount.getD cid 0 - 1)
-            (by have := cn.hunb_pos cid hcid C hC; omega)
+            (by have := cn.hunb_pos cid hcid C hC; wr_omega)
             (hexR.choose_spec.2.trans (cn.hunb_last_home cid hcid C hC).symm)
         have he_eq : mX + refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hexR.choose = p2b.unitRoot.getD cid 0 := by
           rw [hlast_eq, ← (p2b.hroot_unb cid hcid C hC).1]
@@ -795,13 +795,13 @@ lemma refGraft_unit_real
     have hfC_root : fC DC.tree.root = refGraftUnitLocRoot p1 cn p2b hmX_cn_le cid hcid := by
       have hr_mem : DC.tree.root.1 ∈ exploration G VG D Tpref X :=
         ((cn.hunb_chain_iff cid hcid C hC (homeBag G VG D Tpref X C)).mp
-          ⟨cn.compCount.getD cid 0 - 1, by have := cn.hunb_pos cid hcid C hC; omega,
+          ⟨cn.compCount.getD cid 0 - 1, by have := cn.hunb_pos cid hcid C hC; wr_omega,
             cn.hunb_last_home cid hcid C hC⟩).1
       dsimp only [fC, refGraftUnitLocRoot]; simp only [hr_mem, hu, ↓reduceDIte, Sum.inl.injEq, Fin.mk.injEq]
-      set hexR := (hnode_mem DC.tree.root).elim And.right (fun h => absurd hr_mem h.1)
+      wr_set hexR := (hnode_mem DC.tree.root).elim And.right (fun h => absurd hr_mem h.1)
       have hlast_eq : hexR.choose = cn.compCount.getD cid 0 - 1 :=
         hnode_inj_cid hexR.choose hexR.choose_spec.1 (cn.compCount.getD cid 0 - 1)
-          (by have := cn.hunb_pos cid hcid C hC; omega)
+          (by have := cn.hunb_pos cid hcid C hC; wr_omega)
           (hexR.choose_spec.2.trans (cn.hunb_last_home cid hcid C hC).symm)
       rw [hlast_eq, ← (p2b.hroot_unb cid hcid C hC).1]
     have hS_eq : (DC.tree.subtree DC.tree.root).image fC ∪ (DC.tree.subtree DC.tree.root).biUnion (fun _ => ∅) =
@@ -818,8 +818,8 @@ lemma refGraft_unit_real
         dsimp only [fC]
         by_cases ht : t.1 ∈ exploration G VG D Tpref X
         · simp only [ht, ↓reduceDIte]; left
-          set hex := (hnode_mem t).elim And.right (fun h => absurd ht h.1)
-          set e := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hex.choose
+          wr_set hex := (hnode_mem t).elim And.right (fun h => absurd ht h.1)
+          wr_set e := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) hex.choose
           have he_mem : e ∈ (Finset.range cn.nCN).filter fun e => cn.ownerCid e = cid :=
             Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (cn.hchain_lt cid hcid hex.choose hex.choose_spec.1),
               cn.hchain_owner cid hcid hex.choose hex.choose_spec.1⟩
@@ -833,8 +833,8 @@ lemma refGraft_unit_real
           rw [he_f.2] at hk_lt hke
           have hexp := cn.hchain_expIdx_lt e he_lt
           have hmem_exp : cn.cnNode.getD e 0 ∈ p1.expOrd.take nTot := by
-            rw [hexp.2, List.getD_eq_getElem _ _ (by omega)]
-            have : p1.expOrd[cn.expIdxOf e]'(by omega) = (p1.expOrd.take nTot)[cn.expIdxOf e]'(by rw [List.length_take]; omega) := by
+            rw [hexp.2, List.getD_eq_getElem _ _ (by wr_omega)]
+            have : p1.expOrd[cn.expIdxOf e]'(by wr_omega) = (p1.expOrd.take nTot)[cn.expIdxOf e]'(by rw [List.length_take]; wr_omega) := by
               rw [List.getElem_take]
             rw [this]; exact List.getElem_mem _
           obtain ⟨t, htE, htnid⟩ := (p1.hexp_mem _).mp hmem_exp
@@ -845,7 +845,7 @@ lemma refGraft_unit_real
           refine ⟨⟨t, ht_cn⟩, ?_⟩
           have htE' : t ∈ exploration G VG D Tpref X := htE
           dsimp only [fC]; simp only [htE', ↓reduceDIte, Sum.inl.injEq, Fin.mk.injEq]
-          set hex := (hnode_mem ⟨t, ht_cn⟩).elim And.right (fun h => absurd htE h.1)
+          wr_set hex := (hnode_mem ⟨t, ht_cn⟩).elim And.right (fun h => absurd htE h.1)
           have hk_eq := hnode_inj_cid hex.choose hex.choose_spec.1 k hk_lt (hex.choose_spec.2.trans (by rw [hke, htnid]))
           rw [hk_eq, hke]
         · cases v with
@@ -872,9 +872,9 @@ lemma refGraft_unit_real
       · cases hEq; exact hb'.1
     let fB : V → RefGraftLocV G VG D Tpref X kNew := fun x =>
       if h : ∃ b' ∈ blockages G VG D Tpref X, D.tree.Ancestor b' x then Sum.inr ⟨x, h⟩
-      else Sum.inl ⟨0, by omega⟩
+      else Sum.inl ⟨0, by wr_omega⟩
     have hrealB := RefGraftBTreeReal.of_rootedTDToBTree (par := parLoc) (bag := bagLoc)
-      D hbin (fun _ => none) fB (fun _ => Sum.inl ⟨0, by omega⟩) (fun _ => ∅) b
+      D hbin (fun _ => none) fB (fun _ => Sum.inl ⟨0, by wr_omega⟩) (fun _ => ∅) b
       (fun x hx y hy hxy => by
         have hx' : ∃ b' ∈ blockages G VG D Tpref X, D.tree.Ancestor b' x := ⟨b, hb_mem, (D.tree.mem_subtree_iff).mp hx⟩
         have hy' : ∃ b' ∈ blockages G VG D Tpref X, D.tree.Ancestor b' y := ⟨b, hb_mem, (D.tree.mem_subtree_iff).mp hy⟩
@@ -886,7 +886,7 @@ lemma refGraft_unit_real
         have hw_anc := (D.tree.mem_subtree_iff).mp hw
         have hp_anc := (D.tree.mem_subtree_iff).mp hpW
         have hne_wb : w ≠ b := fun he => by
-          subst he; have := D.tree.depth_le_of_ancestor hp_anc; have := D.tree.depth_eq_succ_of_parent hpw; omega
+          subst he; have := D.tree.depth_le_of_ancestor hp_anc; have := D.tree.depth_eq_succ_of_parent hpw; wr_omega
         have hwnb : w ∉ blockages G VG D Tpref X := fun hwb =>
           hne_wb (refGraft_blockages_eq_of_common_desc hpref hne hwb hb_mem (D.tree.ancestor_refl w) hw_anc)
         have hw' : ∃ b' ∈ blockages G VG D Tpref X, D.tree.Ancestor b' w := ⟨b, hb_mem, hw_anc⟩
@@ -901,7 +901,7 @@ lemma refGraft_unit_real
         dsimp only [fB]; simp only [hb', ↓reduceDIte]
         have hr_eq := (p2b.hroot_blk cid hcid b hb_eq _ hbIdx hbEq).1
         exact hparLoc_blk b hb_mem _ hbIdx hbEq p (hr_eq ▸ hpar_r))
-    have hne1 : p1.isUnb.getD cid 0 ≠ 1 := by omega
+    have hne1 : p1.isUnb.getD cid 0 ≠ 1 := by wr_omega
     have hfB_root : fB b = refGraftUnitLocRoot p1 cn p2b hmX_cn_le cid hcid := by
       have hb' : ∃ b' ∈ blockages G VG D Tpref X, D.tree.Ancestor b' b := ⟨b, hb_mem, D.tree.ancestor_refl b⟩
       dsimp only [fB, refGraftUnitLocRoot]; simp only [hb', hne1, ↓reduceDIte, Sum.inr.injEq, Subtype.mk.injEq]

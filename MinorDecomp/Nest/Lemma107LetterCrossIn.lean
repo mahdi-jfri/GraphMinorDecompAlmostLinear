@@ -37,10 +37,10 @@ section Blk
 variable {K r : ℕ} (blk : Fin ((BandKind.letter .crosscap).blocks * r) → Fin K)
 
 /-- The radial path of position `j` of boundary `X`: block position `j`. -/
-def letterBlkX (j : Fin r) : Fin K := blk ⟨j.1, by rw [letterCross_blocks]; omega⟩
+def letterBlkX (j : Fin r) : Fin K := blk ⟨j.1, by rw [letterCross_blocks]; wr_omega⟩
 
 /-- The radial path of position `j` of boundary `Y`: block position `r + j`. -/
-def letterBlkY (j : Fin r) : Fin K := blk ⟨r + j.1, by rw [letterCross_blocks]; omega⟩
+def letterBlkY (j : Fin r) : Fin K := blk ⟨r + j.1, by rw [letterCross_blocks]; wr_omega⟩
 
 /-- The radial path pairs of a crosscap: the `X` radial path `j` with the `Y` radial path `j`. -/
 theorem letterCross_bandRayPairs :
@@ -53,8 +53,8 @@ theorem letterCross_bandRayPairs :
   simp only [List.getElem_map, List.getElem_range, List.getElem_finRange, Function.comp_apply,
     blkIdx, letterBlkX, letterBlkY]
   simp only [List.length_map, List.length_range] at h1
-  have h3 : i < (BandKind.letter .crosscap).blocks * r := by rw [letterCross_blocks]; omega
-  have h4 : r + i < (BandKind.letter .crosscap).blocks * r := by rw [letterCross_blocks]; omega
+  have h3 : i < (BandKind.letter .crosscap).blocks * r := by rw [letterCross_blocks]; wr_omega
+  have h4 : r + i < (BandKind.letter .crosscap).blocks * r := by rw [letterCross_blocks]; wr_omega
   simp only [h3, h4, ↓reduceDIte]
   rfl
 
@@ -62,8 +62,8 @@ theorem letterCross_bandRayPairs :
 radial paths. -/
 def letterCrossIdx {g2 : ℕ} (gp : Fin g2 → Fin K) (t : Fin (r + 0 + r + g2)) : Fin K :=
   if h : t.1 < r then letterBlkX blk ⟨t.1, h⟩
-  else if h2 : t.1 < r + r then letterBlkY blk ⟨t.1 - r, by omega⟩
-  else gp ⟨t.1 - (r + r), by have := t.2; omega⟩
+  else if h2 : t.1 < r + r then letterBlkY blk ⟨t.1 - r, by wr_omega⟩
+  else gp ⟨t.1 - (r + r), by have := t.2; wr_omega⟩
 
 /-- The radial path indices come in increasing order. -/
 theorem letterCrossIdx_strictMono (hblk : StrictMono blk) {g2 : ℕ} {gp : Fin g2 → Fin K}
@@ -79,20 +79,20 @@ theorem letterCrossIdx_strictMono (hblk : StrictMono blk) {g2 : ℕ} {gp : Fin g
       exact hblk (Fin.mk_lt_mk.mpr hab')
     · by_cases hb2 : b.1 < r + r
       · simp only [ha1, hb1, hb2, ↓reduceDIte]
-        exact hblk (Fin.mk_lt_mk.mpr (by omega))
+        exact hblk (Fin.mk_lt_mk.mpr (by wr_omega))
       · simp only [ha1, hb1, hb2, ↓reduceDIte]
         exact hin _ _
   · by_cases ha2 : a.1 < r + r
-    · have hb1 : ¬ b.1 < r := by omega
+    · have hb1 : ¬ b.1 < r := by wr_omega
       by_cases hb2 : b.1 < r + r
       · simp only [ha1, ha2, hb1, hb2, ↓reduceDIte]
-        exact hblk (Fin.mk_lt_mk.mpr (by omega))
+        exact hblk (Fin.mk_lt_mk.mpr (by wr_omega))
       · simp only [ha1, ha2, hb1, hb2, ↓reduceDIte]
         exact hin _ _
-    · have hb1 : ¬ b.1 < r := by omega
-      have hb2 : ¬ b.1 < r + r := by omega
+    · have hb1 : ¬ b.1 < r := by wr_omega
+      have hb2 : ¬ b.1 < r + r := by wr_omega
       simp only [ha1, ha2, hb1, hb2, ↓reduceDIte]
-      exact hgp (Fin.mk_lt_mk.mpr (by omega))
+      exact hgp (Fin.mk_lt_mk.mpr (by wr_omega))
 
 end Blk
 
@@ -107,18 +107,18 @@ theorem letterCross_all_eq :
     List.ofFn (fun j => P (letterBlkX blk j)) ++ List.ofFn (Fin.elim0 : Fin 0 → Path) ++
         List.ofFn (fun j => P (letterBlkY blk j)) ++ List.ofFn (fun k => P (gp k)) =
       List.ofFn fun t => P (letterCrossIdx blk gp t) := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro t h1 h2
   simp only [List.length_append, List.length_ofFn] at h1
   simp only [List.getElem_ofFn, letterCrossIdx]
   by_cases ht1 : t < r
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-      List.getElem_append_left (by simp; omega)]
+  · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_left (by simp; wr_omega)]
     simp [ht1]
   · by_cases ht2 : t < r + r
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp [ht1, ht2]
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_append, List.length_ofFn, List.getElem_ofFn, ht1, ht2,
         ↓reduceDIte]
       congr 2
@@ -148,7 +148,7 @@ theorem letterCrossSel_nodup (hblk : StrictMono blk) : (letterCrossSel blk).Nodu
     intro h
     have h1 : j.1 = r + j.1 := Fin.mk.inj_iff.mp (hblk.injective h)
     have := j.2
-    omega
+    wr_omega
   · refine List.Pairwise.imp_of_mem ?_ (List.nodup_finRange r)
     intro j j' _ _ hjj u hu hu'
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hu hu'
@@ -157,7 +157,7 @@ theorem letterCrossSel_nodup (hblk : StrictMono blk) : (letterCrossSel blk).Nodu
     · have h1 := Fin.mk.inj_iff.mp (hblk.injective h)
       have := j.2
       have := j'.2
-      omega
+      wr_omega
 
 /-- The `X` radial path `j` is selected. -/
 theorem letterBlkX_mem_sel (j : Fin r) : letterBlkX blk j ∈ letterCrossSel blk :=
@@ -186,9 +186,9 @@ theorem letterCross_all_disj :
     ∀ a b : Fin all.length, a ≠ b → Disjoint {v | v ∈ all[a].verts} {v | v ∈ all[b].verts} := by
   intro all a b hab
   have heq := letterCross_all_eq P blk gp
-  have ha : all[a] = P (letterCrossIdx blk gp ⟨a.1, by have := a.2; simp [all] at this; omega⟩) :=
+  have ha : all[a] = P (letterCrossIdx blk gp ⟨a.1, by have := a.2; simp [all] at this; wr_omega⟩) :=
     by simp only [all, Fin.getElem_fin, List.getElem_of_eq heq, List.getElem_ofFn]
-  have hb : all[b] = P (letterCrossIdx blk gp ⟨b.1, by have := b.2; simp [all] at this; omega⟩) :=
+  have hb : all[b] = P (letterCrossIdx blk gp ⟨b.1, by have := b.2; simp [all] at this; wr_omega⟩) :=
     by simp only [all, Fin.getElem_fin, List.getElem_of_eq heq, List.getElem_ofFn]
   rw [ha, hb]
   refine hP.2.1 _ _ fun h => hab (Fin.ext ?_)
@@ -238,8 +238,8 @@ theorem letterCross_L_spec (j : Fin r) :
     (L.getD j.1 ⟨[], []⟩).first = (P (letterBlkX blk j)).first ∧
     (L.getD j.1 ⟨[], []⟩).last = (P (letterBlkY blk j)).first := by
   have hlen := letterCross_pairs_len blk
-  obtain ⟨hpath, hf, hl, -⟩ := hlink.2.1.2.1 j.1 (by omega)
-  have hpj : (bandRayPairs (.letter .crosscap) r blk)[j.1]'(by omega) =
+  obtain ⟨hpath, hf, hl, -⟩ := hlink.2.1.2.1 j.1 (by wr_omega)
+  have hpj : (bandRayPairs (.letter .crosscap) r blk)[j.1]'(by wr_omega) =
       ((letterBlkX blk j).1, (letterBlkY blk j).1) := by
     simp only [letterCross_bandRayPairs, List.getElem_map, List.getElem_finRange]
     rfl
@@ -253,7 +253,7 @@ omit hL in
 theorem letterCross_L_disj (i j : ℕ) (hi : i < r) (hj : j < r) (hij : i ≠ j) :
     Disjoint {v | v ∈ (L.getD i ⟨[], []⟩).verts} {v | v ∈ (L.getD j ⟨[], []⟩).verts} := by
   have hlen := letterCross_pairs_len blk
-  exact hlink.2.1.2.2 i (by omega) j (by omega) hij
+  exact hlink.2.1.2.2 i (by wr_omega) j (by wr_omega) hij
 
 omit hL in
 /-- The linkage agrees with its boundary radial paths on `O`. -/
@@ -284,7 +284,7 @@ theorem letterCross_L_path :
   have hLlen := letterCross_L_len hL
   intro q hq
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hq
-  have h := (letterCross_L_spec hlink ⟨i, by omega⟩).1
+  have h := (letterCross_L_spec hlink ⟨i, by wr_omega⟩).1
   rwa [List.getD_eq_getElem _ _ hi] at h
 
 /-- The paths of the linkage are disjoint, by place in the list. -/
@@ -292,7 +292,7 @@ theorem letterCross_L_disj' :
     ∀ i j : Fin L.length, i ≠ j → Disjoint {v | v ∈ L[i].verts} {v | v ∈ L[j].verts} := by
   have hLlen := letterCross_L_len hL
   intro i j hij
-  have h := letterCross_L_disj hlink i.1 j.1 (by omega) (by omega) (fun h => hij (Fin.ext h))
+  have h := letterCross_L_disj hlink i.1 j.1 (by wr_omega) (by wr_omega) (fun h => hij (Fin.ext h))
   rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ j.2] at h
 
 include hblk in
@@ -310,13 +310,13 @@ theorem letterCross_P_in_crop : ∀ j : Fin r, L.getD j.1 ⟨[], []⟩ ∈ L ∧
   obtain ⟨b, hb, hbe⟩ := List.mem_iff_getElem.mp (letterBlkY_mem_sel blk j)
   obtain ⟨-, hf, hl⟩ := letterCross_L_spec hlink j
   refine ⟨?_, ⟨a, ha⟩, ⟨b, hb⟩, fun h => ?_, by simp [hae], by simp [hbe], hf, hl⟩
-  · rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+  · rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   · have hab : a = b := congrArg Fin.val h
     subst hab
     have h1 : letterBlkX blk j = letterBlkY blk j := hae.symm.trans hbe
     have h2 : j.1 = r + j.1 := Fin.mk.inj_iff.mp (hblk.injective h1)
     have := j.2
-    omega
+    wr_omega
 
 omit hL in
 /-- The paths of the family are disjoint. -/

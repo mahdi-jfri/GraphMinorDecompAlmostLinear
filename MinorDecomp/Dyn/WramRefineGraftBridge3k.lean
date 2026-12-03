@@ -100,12 +100,12 @@ public lemma refGraftBuildCompTreesModel_lr_le {cap mX S_base localCap B numV ma
   | zero => intro _; exact ⟨hl0, hr0, hle0⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hl_k, hr_k, hle_k⟩ := ih (by omega)
-    have hvk := hvalid k (by omega)
+    obtain ⟨hl_k, hr_k, hle_k⟩ := ih (by wr_omega)
+    have hvk := hvalid k (by wr_omega)
     rw [RefGraftOneCompValid_def] at hvk
     dsimp only [refGraftBuildCompTreesModel, refGraftBuildOneCompModel]
     split_ifs with hu
-    · set os := refGraftBuildCompTreesModel cap mX S_base localCap B numV
+    · wr_set os := refGraftBuildCompTreesModel cap mX S_base localCap B numV
           cnNode cnNext leftL rightL bagLen bagFlat height inX inBlk mapV compId ifaceLen ifaceFlat
           isUnb blkOfCid blk compHead compCount k os0
       have hunb : RefGraftUnbCompValid cap mX S_base localCap B numV maxNodes numComps k
@@ -123,8 +123,8 @@ public lemma refGraftBuildCompTreesModel_lr_le {cap mX S_base localCap B numV ma
         | zero => intro _; exact ⟨hl_k, hr_k, hle_k⟩
         | succ s ihs =>
           intro hs
-          obtain ⟨hls, hrs, hles⟩ := ihs (by omega)
-          have hns := hunb.2.2.2.2.2.2.1 s (by omega)
+          obtain ⟨hls, hrs, hles⟩ := ihs (by wr_omega)
+          have hns := hunb.2.2.2.2.2.2.1 s (by wr_omega)
           dsimp only [refGraftBuildOneTreeModel, refGraftBuildOneNodeModel]
           have hch_all := hns.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
           have hchL := hch_all (leftL.getD (cnNode.getD (refGraftChainAt cnNext (compHead.getD k 0) s) 0) cap) (by simp)
@@ -246,25 +246,25 @@ public lemma refGraft_phase3b_spec
       have htoF : (p1.expOrd.take nTot).toFinset = (exploration G VG D Tpref X).image nid := by
         ext s; rw [List.mem_toFinset, Finset.mem_image, p1.hexp_mem]
       rw [← List.toFinset_card_of_nodup p1.hexp_nd, htoF, Finset.card_image_of_injective _ hnid_inj, p1.hnTot]
-    rw [List.length_take] at hcard; omega
+    rw [List.length_take] at hcard; wr_omega
   have hblk_idx_ex : ∀ b ∈ blockages G VG D Tpref X, ∃ bIdx < nBlk, blkL.getD bIdx 0 = nid b := fun b hb => by
     have hmem : nid b ∈ blkL.take nBlk := (hblkL_mem (nid b)).mpr ⟨b, hb, rfl⟩
     rw [List.mem_iff_getElem] at hmem; obtain ⟨i, hi, heq⟩ := hmem
     rw [List.length_take] at hi
-    refine ⟨i, by omega, ?_⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]; rwa [List.getElem_take] at heq
+    refine ⟨i, by wr_omega, ?_⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; rwa [List.getElem_take] at heq
   have hblk_idx_uniq : ∀ i1 < nBlk, ∀ i2 < nBlk, blkL.getD i1 0 = blkL.getD i2 0 → i1 = i2 := by
     intro i1 h1 i2 h2 heq
-    have hg1 : (blkL.take nBlk)[i1]'(by rw [List.length_take]; omega) = blkL.getD i1 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-    have hg2 : (blkL.take nBlk)[i2]'(by rw [List.length_take]; omega) = blkL.getD i2 0 := by
-      rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+    have hg1 : (blkL.take nBlk)[i1]'(by rw [List.length_take]; wr_omega) = blkL.getD i1 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hg2 : (blkL.take nBlk)[i2]'(by rw [List.length_take]; wr_omega) = blkL.getD i2 0 := by
+      rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
     exact (List.Nodup.getElem_inj_iff hblkL_nd).mp (hg1.trans (heq.trans hg2.symm))
   have hblk_of_idx : ∀ bIdx < nBlk, ∃ b ∈ blockages G VG D Tpref X, blkL.getD bIdx 0 = nid b := by
     intro bIdx hbIdx
     have hmem : blkL.getD bIdx 0 ∈ blkL.take nBlk := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have : blkL[bIdx]'(by omega) = (blkL.take nBlk)[bIdx]'(by rw [List.length_take]; omega) := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have : blkL[bIdx]'(by wr_omega) = (blkL.take nBlk)[bIdx]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨b, hb, hbn⟩ := (hblkL_mem _).mp hmem
@@ -275,16 +275,16 @@ public lemma refGraft_phase3b_spec
     intro cid' hcid' k1 h1 k2 h2 heq; by_contra hne12
     have he1 := cn.hchain_expIdx_lt _ (cn.hchain_lt cid' hcid' k1 h1)
     have he2 := cn.hchain_expIdx_lt _ (cn.hchain_lt cid' hcid' k2 h2)
-    have hg1 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k1)]'(by rw [List.length_take]; omega) =
+    have hg1 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k1)]'(by rw [List.length_take]; wr_omega) =
         cn.cnNode.getD (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k1) 0 := by
-      rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by omega), he1.2]
-    have hg2 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k2)]'(by rw [List.length_take]; omega) =
+      rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by wr_omega), he1.2]
+    have hg2 : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k2)]'(by rw [List.length_take]; wr_omega) =
         cn.cnNode.getD (refGraftChainAt cn.cnNext (cn.compHead.getD cid' 0) k2) 0 := by
-      rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by omega), he2.2]
+      rw [List.getElem_take, ← List.getD_eq_getElem _ _ (by wr_omega), he2.2]
     have hexp_eq := (List.Nodup.getElem_inj_iff p1.hexp_nd).mp (hg1.trans (heq.trans hg2.symm))
     rcases Nat.lt_or_gt_of_ne hne12 with hlt | hgt
-    · have := cn.hchain_strictDec cid' hcid' k1 k2 hlt h2; omega
-    · have := cn.hchain_strictDec cid' hcid' k2 k1 hgt h1; omega
+    · have := cn.hchain_strictDec cid' hcid' k1 k2 hlt h2; wr_omega
+    · have := cn.hchain_strictDec cid' hcid' k2 k1 hgt h1; wr_omega
   have hcn_info : ∀ e < cn.nCN,
       ∃ (cid : ℕ) (hcid : cid < p1.numComps) (C : Finset ℕ) (k' : ℕ) (hk' : k' < cn.compCount.getD cid 0) (t : V),
         cid = cn.ownerCid e ∧
@@ -298,7 +298,7 @@ public lemma refGraft_phase3b_spec
       rcases p1.hisUnb_bool _ hcid_lt with hu | hb
       · exact hu
       · obtain ⟨b, hb_eq, _, _, _⟩ := (p1.hisUnb_zero_iff _ hcid_lt).mp hb
-        have := cn.hblk_zero _ hcid_lt b hb_eq; omega
+        have := cn.hblk_zero _ hcid_lt b hb_eq; wr_omega
     obtain ⟨C, hC⟩ := (p1.hisUnb_iff _ hcid_lt).mp hcid_unb
     have hCm : C ∈ collectedComps G VG D Tpref X ∧ IsUnblocked G VG D Tpref X C := by
       have hm := (p1.eUnit ⟨cn.ownerCid e, hcid_lt⟩).2; rw [hC] at hm
@@ -307,8 +307,8 @@ public lemma refGraft_phase3b_spec
       · cases hE
     have hexp := cn.hchain_expIdx_lt e he
     have hmem_exp : cn.cnNode.getD e 0 ∈ p1.expOrd.take nTot := by
-      rw [hexp.2, List.getD_eq_getElem _ _ (by omega)]
-      have : p1.expOrd[cn.expIdxOf e]'(by omega) = (p1.expOrd.take nTot)[cn.expIdxOf e]'(by rw [List.length_take]; omega) := by
+      rw [hexp.2, List.getD_eq_getElem _ _ (by wr_omega)]
+      have : p1.expOrd[cn.expIdxOf e]'(by wr_omega) = (p1.expOrd.take nTot)[cn.expIdxOf e]'(by rw [List.length_take]; wr_omega) := by
         rw [List.getElem_take]
       rw [this]; exact List.getElem_mem _
     obtain ⟨t, _, htn⟩ := (p1.hexp_mem _).mp hmem_exp
@@ -318,25 +318,25 @@ public lemma refGraft_phase3b_spec
     intro cid hcid
     rcases p1.hisUnb_bool cid hcid with hu | hb
     · obtain ⟨C, hC⟩ := (p1.hisUnb_iff cid hcid).mp hu
-      have he := cn.hchain_lt cid hcid (cn.compCount.getD cid 0 - 1) (by have := cn.hunb_pos cid hcid C hC; omega)
-      rw [(p2b.hroot_unb cid hcid C hC).1]; exact Or.inl (by omega)
+      have he := cn.hchain_lt cid hcid (cn.compCount.getD cid 0 - 1) (by have := cn.hunb_pos cid hcid C hC; wr_omega)
+      rw [(p2b.hroot_unb cid hcid C hC).1]; exact Or.inl (by wr_omega)
     · obtain ⟨b, hb_eq, hbIdx, hbEq, _⟩ := (p1.hisUnb_zero_iff cid hcid).mp hb
-      rw [(p2b.hroot_blk cid hcid b hb_eq _ hbIdx hbEq).1]; exact Or.inr (by omega)
+      rw [(p2b.hroot_blk cid hcid b hb_eq _ hbIdx hbEq).1]; exact Or.inr (by wr_omega)
   have hpar_dx_eq : ∀ u < mX, st.locPar.getD u localCap = st0.locPar.getD u localCap := fun u hu =>
-    core.hwt_par_u u (by omega) (fun cid hcid _ => by
+    core.hwt_par_u u (by wr_omega) (fun cid hcid _ => by
       rcases p1.hisUnb_bool cid hcid with hu' | hb'
       · obtain ⟨C, hC⟩ := (p1.hisUnb_iff cid hcid).mp hu'
-        rw [(p2b.hroot_unb cid hcid C hC).1]; omega
+        rw [(p2b.hroot_unb cid hcid C hC).1]; wr_omega
       · obtain ⟨b, hb_eq, hbIdx, hbEq, _⟩ := (p1.hisUnb_zero_iff cid hcid).mp hb'
-        rw [(p2b.hroot_blk cid hcid b hb_eq _ hbIdx hbEq).1]; omega) (by omega)
+        rw [(p2b.hroot_blk cid hcid b hb_eq _ hbIdx hbEq).1]; wr_omega) (by wr_omega)
   have hpar_cn_eq : ∀ e < cn.nCN, (∀ cid < p1.numComps, mX + e ≠ p2b.unitRoot.getD cid 0) →
       st.locPar.getD (mX + e) localCap = p2b.locPar.getD (mX + e) localCap := fun e he hnr =>
-    (core.hwt_par_u (mX + e) (by omega) (fun cid hcid _ => hnr cid hcid) (by omega)).trans
-      (hst0_hi (mX + e) (by omega) (by omega)).1
+    (core.hwt_par_u (mX + e) (by wr_omega) (fun cid hcid _ => hnr cid hcid) (by wr_omega)).trans
+      (hst0_hi (mX + e) (by wr_omega) (by wr_omega)).1
   have hpar_blk_eq : ∀ bIdx < nBlk, (∀ cid < p1.numComps, S_base + bIdx ≠ p2b.unitRoot.getD cid 0) →
       st.locPar.getD (S_base + bIdx) localCap = p2b.locPar.getD (S_base + bIdx) localCap := fun bIdx hbIdx hnr =>
-    (core.hwt_par_u (S_base + bIdx) (by omega) (fun cid hcid _ => hnr cid hcid) (by omega)).trans
-      (hst0_hi (S_base + bIdx) (by omega) (by omega)).1
+    (core.hwt_par_u (S_base + bIdx) (by wr_omega) (fun cid hcid _ => hnr cid hcid) (by wr_omega)).trans
+      (hst0_hi (S_base + bIdx) (by wr_omega) (by wr_omega)).1
   -- Reusable helper: any `unitRoot[cid]` has `st.locPar` inside leaf `targetLeaf[cid]`'s `Ico` (hence `≥ mX + cn.nCN`)
   have hpar_unitRoot_mem : ∀ cid (hcid : cid < p1.numComps),
       let j := p3a.targetLeaf.getD cid 0
@@ -345,7 +345,7 @@ public lemma refGraft_phase3b_spec
       baseJ ≤ st.locPar.getD (p2b.unitRoot.getD cid 0) localCap ∧
       st.locPar.getD (p2b.unitRoot.getD cid 0) localCap < baseJ + kJ := by
     intro cid hcid
-    set j := p3a.targetLeaf.getD cid 0
+    wr_set j := p3a.targetLeaf.getD cid 0
     have hj_lt : j < mX := htgt_lt cid hcid
     have hj_pos : 0 < p3a.leafCount.getD j 0 := by
       rw [p3a.hgroup_cnt j hj_lt]
@@ -367,8 +367,8 @@ public lemma refGraft_phase3b_spec
         (List.ne_nil_of_length_pos (by rw [← p3a.hgroup_cnt j hj_lt]; exact hj_pos)) hpos_c).1.mem_iff.mpr
         ((refGraftLeafComps_mem_iff ..).mpr ⟨hcid, rfl⟩)
     rcases (hflatJ.internal_children).2.2.2 _ hmemL with hp1 | hp2
-    · rw [hp1, hst0_nf]; exact ⟨by omega, by omega⟩
-    · have hI := Finset.mem_Ico.mp hp2; rw [hst0_nf] at hI; exact ⟨hI.1, by omega⟩
+    · rw [hp1, hst0_nf]; exact ⟨by wr_omega, by wr_omega⟩
+    · have hI := Finset.mem_Ico.mp hp2; rw [hst0_nf] at hI; exact ⟨hI.1, by wr_omega⟩
   -- Reusable helper: an associated blockage `b ∈ assocBlockages C` is NEVER any `unitRoot`
   have hblk_assoc_not_root : ∀ (cid : ℕ) (hcid : cid < p1.numComps) (C : Finset ℕ),
       (p1.eUnit ⟨cid, hcid⟩).1 = RefGraftUnit.unblocked C →
@@ -377,11 +377,11 @@ public lemma refGraft_phase3b_spec
     intro cid hcid C hC bIdx hbIdx b hbEq hbA c' hc' heq
     rcases p1.hisUnb_bool c' hc' with hu' | hb'
     · obtain ⟨C', hC'⟩ := (p1.hisUnb_iff c' hc').mp hu'
-      have he' := cn.hchain_lt c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; omega)
-      rw [(p2b.hroot_unb c' hc' C' hC').1] at heq; omega
+      have he' := cn.hchain_lt c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; wr_omega)
+      rw [(p2b.hroot_unb c' hc' C' hC').1] at heq; wr_omega
     · obtain ⟨b', hb'_eq, hbIdx', hbEq', _⟩ := (p1.hisUnb_zero_iff c' hc').mp hb'
       rw [(p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1] at heq
-      have hi_eq : bIdx = p1.blkOfCid.getD c' 0 := by omega
+      have hi_eq : bIdx = p1.blkOfCid.getD c' 0 := by wr_omega
       have hbb' : b = b' := hnid_inj (hbEq.symm.trans (hi_eq ▸ hbEq'))
       subst hbb'
       have hm' := (p1.eUnit ⟨c', hc'⟩).2; rw [hb'_eq] at hm'
@@ -415,7 +415,7 @@ public lemma refGraft_phase3b_spec
     · exact hall t ⟨v, hvC, Finset.mem_biUnion.mpr ⟨t, htE, hvt⟩, hvt⟩
     · obtain ⟨w, hwC, hwE⟩ := hunb; exact absurd hwE (hblk w hwC)
   -- Parent bounds from `core.D_loc`
-  have hpar_lt_kNew : ∀ u : Fin kNew, u ≠ ⟨DX.tree.root.1, by omega⟩ → st.locPar.getD u.1 localCap < kNew := by
+  have hpar_lt_kNew : ∀ u : Fin kNew, u ≠ ⟨DX.tree.root.1, by wr_omega⟩ → st.locPar.getD u.1 localCap < kNew := by
     intro u hne_r
     have hmem_ne : Sum.inl u ≠ core.D_loc.tree.root := by
       rw [core.hD_root]; intro h; exact hne_r (Sum.inl.inj h)
@@ -433,7 +433,7 @@ public lemma refGraft_phase3b_spec
   -- Package `RefGraftLocalTDOut`
   refine ⟨{
     kNew := kNew
-    rootLoc := ⟨DX.tree.root.1, by omega⟩
+    rootLoc := ⟨DX.tree.root.1, by wr_omega⟩
     locPar := st.locPar
     locLeft := st.locLeft
     locRight := st.locRight
@@ -476,16 +476,16 @@ public lemma refGraft_phase3b_spec
       · by_cases hcs : cU < S_base
         · exfalso
           have h1 := core.hwt_par_u cU hcU (fun cid hcid _ => by
-            rcases hroots_disj cid hcid with h1 | h2 <;> omega) (by omega)
-          have h2 := (hst0_hi cU hcU (by omega)).1
-          have h3 := (p2b.hint_untouched cU (by omega) hcs).1
-          rw [h1, h2, h3] at hpU; have := u.2; omega
+            rcases hroots_disj cid hcid with h1 | h2 <;> wr_omega) (by wr_omega)
+          have h2 := (hst0_hi cU hcU (by wr_omega)).1
+          have h3 := (p2b.hint_untouched cU (by wr_omega) hcs).1
+          rw [h1, h2, h3] at hpU; have := u.2; wr_omega
         · right
-          set bIdx := cU - S_base
-          have hbIdx : bIdx < nBlk := by omega
+          wr_set bIdx := cU - S_base
+          have hbIdx : bIdx < nBlk := by wr_omega
           obtain ⟨b, hbB, hbEq⟩ := hblk_of_idx bIdx hbIdx
-          refine ⟨bIdx, hbIdx, b, hbB, by omega, hbEq, ?_⟩
-          have hpU' : st.locPar.getD (S_base + bIdx) localCap = u.1 := by convert hpU using 2; omega
+          refine ⟨bIdx, hbIdx, b, hbB, by wr_omega, hbEq, ?_⟩
+          have hpU' : st.locPar.getD (S_base + bIdx) localCap = u.1 := by convert hpU using 2; wr_omega
           rw [core.hD_par_blk b hbB bIdx hbIdx hbEq, dite_eq_left (by rw [hpU']; exact u.2)]
           congr 2; exact Fin.ext hpU'
     have hpar_of_child_inl : ∀ v : Fin kNew, core.D_loc.tree.parent (Sum.inl v) = some (Sum.inl u) →
@@ -533,7 +533,7 @@ public lemma refGraft_phase3b_spec
         · cases hE
         · have hb_eq : b1 = b2 := congrArg Subtype.val (Sum.inr.inj hE)
           have hi_eq := hblk_idx_uniq i1 hi1 i2 hi2 (hb1.trans (hb_eq ▸ hb2.symm))
-          exact hne_lr (by omega)
+          exact hne_lr (by wr_omega)
       have hch_eq : core.D_loc.tree.children (Sum.inl u) = {w1, w2} := by
         have hsub : ({w1, w2} : Finset _) ⊆ core.D_loc.tree.children (Sum.inl u) := by
           intro w hw; rcases Finset.mem_insert.mp hw with rfl | hw'
@@ -561,14 +561,14 @@ public lemma refGraft_phase3b_spec
           · rw [hw] at h1
             have hx_eq : x.1 = b1 := congrArg Subtype.val (Sum.inr.inj h1)
             have hi_eq := hblk_idx_uniq bIdx hbIdx i1 hi1 (hbEq.trans (hx_eq ▸ hb1.symm))
-            exact Or.inl (by omega)
+            exact Or.inl (by wr_omega)
         · rw [Finset.mem_singleton] at h2
           rcases hspec2 with ⟨_, hw, _⟩ | ⟨i2, hi2, b2, _, hw, hb2, rfl⟩
           · rw [hw] at h2; cases h2
           · rw [hw] at h2
             have hx_eq : x.1 = b2 := congrArg Subtype.val (Sum.inr.inj h2)
             have hi_eq := hblk_idx_uniq bIdx hbIdx i2 hi2 (hbEq.trans (hx_eq ▸ hb2.symm))
-            exact Or.inr (by omega)
+            exact Or.inr (by wr_omega)
     have hpar_nonroot_cn_range : ∀ e < cn.nCN,
         (∀ cid < p1.numComps, mX + e ≠ p2b.unitRoot.getD cid 0) →
         mX ≤ st.locPar.getD (mX + e) localCap ∧
@@ -578,7 +578,7 @@ public lemma refGraft_phase3b_spec
       obtain ⟨cid, hcid, C, k', hk', t, _, hC, hC_col, hC_unb, hke, htn⟩ := hcn_info e he
       by_cases hth : t = homeBag G VG D Tpref X C
       · rw [← hke, (p2b.hnode_par cid hcid C hC k' hk' t (by rw [hke]; exact htn)).1 hth]
-        exact ⟨by omega, Or.inr rfl⟩
+        exact ⟨by wr_omega, Or.inr rfl⟩
       · have hne_r : t ≠ AT.tree.root := by
           intro hr; subst hr
           have hcol := (mem_collectedComps_iff hAT.1 hpref hne hmin).mp hC_col
@@ -588,7 +588,7 @@ public lemma refGraft_phase3b_spec
         obtain ⟨kp, hkp_lt, _, hkp_p⟩ :=
           (p2b.hnode_par cid hcid C hC k' hk' t (by rw [hke]; exact htn)).2 p' hp' hth
         have := cn.hchain_lt cid hcid kp hkp_lt
-        rw [← hke, hkp_p]; exact ⟨by omega, Or.inl (by omega)⟩
+        rw [← hke, hkp_p]; exact ⟨by wr_omega, Or.inl (by wr_omega)⟩
     have hpar_nonroot_blk_range : ∀ bIdx < nBlk,
         (∀ cid < p1.numComps, S_base + bIdx ≠ p2b.unitRoot.getD cid 0) →
         mX ≤ st.locPar.getD (S_base + bIdx) localCap ∧
@@ -598,23 +598,23 @@ public lemma refGraft_phase3b_spec
       obtain ⟨b, _, hbEq⟩ := hblk_of_idx bIdx hbIdx
       rcases p2b.hblk_par bIdx hbIdx b hbEq with
         ⟨c', hc', _, _, _, kp, hkp_lt, _, _, _, hp_e⟩ | ⟨_, _, _, hp_l⟩
-      · have := cn.hchain_lt c' hc' kp hkp_lt; rw [hp_e]; exact ⟨by omega, Or.inl (by omega)⟩
-      · rw [hp_l]; exact ⟨by omega, Or.inr rfl⟩
+      · have := cn.hchain_lt c' hc' kp hkp_lt; rw [hp_e]; exact ⟨by wr_omega, Or.inl (by wr_omega)⟩
+      · rw [hp_l]; exact ⟨by wr_omega, Or.inr rfl⟩
     have hpar_ge_mX_of_cn : ∀ e < cn.nCN, mX ≤ st.locPar.getD (mX + e) localCap := fun e he => by
       by_cases hrt : ∃ cid < p1.numComps, mX + e = p2b.unitRoot.getD cid 0
       · obtain ⟨cid, hcid, heq⟩ := hrt
-        have := (hpar_unitRoot_mem cid hcid).1; rw [heq]; omega
+        have := (hpar_unitRoot_mem cid hcid).1; rw [heq]; wr_omega
       · push Not at hrt; exact (hpar_nonroot_cn_range e he hrt).1
     have hpar_ge_mX_of_blk : ∀ bIdx < nBlk, mX ≤ st.locPar.getD (S_base + bIdx) localCap := fun bIdx hbIdx => by
       by_cases hrt : ∃ cid < p1.numComps, S_base + bIdx = p2b.unitRoot.getD cid 0
       · obtain ⟨cid, hcid, heq⟩ := hrt
-        have := (hpar_unitRoot_mem cid hcid).1; rw [heq]; omega
+        have := (hpar_unitRoot_mem cid hcid).1; rw [heq]; wr_omega
       · push Not at hrt; exact (hpar_nonroot_blk_range bIdx hbIdx hrt).1
     -- Split `u : Fin kNew` into the 3 disjoint ranges
     by_cases hu1 : u.1 < mX
     · -- Range 1: `u < mX`
       by_cases hcnt0 : p3a.leafCount.getD u.1 0 = 0
-      · have hlr := core.hwt_lr_u u.1 (by omega) (fun j _ hj => by intro h; subst h; omega) (by omega)
+      · have hlr := core.hwt_lr_u u.1 (by wr_omega) (fun j _ hj => by intro h; subst h; wr_omega) (by wr_omega)
         have hdx := hst0_dx ⟨u.1, hu1⟩
         have hL_eq : st.locLeft.getD u.1 localCap = st0.locLeft.getD u.1 localCap := hlr.1
         have hR_eq : st.locRight.getD u.1 localCap = st0.locRight.getD u.1 localCap := hlr.2
@@ -636,41 +636,41 @@ public lemma refGraft_phase3b_spec
           · rw [hpar_dx_eq v.1 hv1] at hpv
             have hdv := (hst0_dx ⟨v.1, hv1⟩).1
             cases hpDX : DX.tree.parent ⟨v.1, hv1⟩ with
-            | none => rw [hpDX] at hdv; rw [hdv] at hpv; omega
+            | none => rw [hpDX] at hdv; rw [hdv] at hpv; wr_omega
             | some pDX =>
               rw [hpDX] at hdv; rw [hdv] at hpv
               have hp_eq : pDX = ⟨u.1, hu1⟩ := Fin.ext hpv
               rw [hL_eq, hR_eq]; exact hdx.2.2.2.2.1 ⟨v.1, hv1⟩ (hp_eq ▸ hpDX)
           · exfalso
             by_cases hv2 : v.1 < mX + cn.nCN
-            · have := hpar_ge_mX_of_cn (v.1 - mX) (by omega)
-              rw [show mX + (v.1 - mX) = v.1 by omega, hpv] at this; omega
+            · have := hpar_ge_mX_of_cn (v.1 - mX) (by wr_omega)
+              rw [show mX + (v.1 - mX) = v.1 by wr_omega, hpv] at this; wr_omega
             · have hlt_s : v.1 - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-                rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; omega
+                rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; wr_omega
               obtain ⟨j, hj_lt, hlo, hhi⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s
-              have hj_pos : 0 < p3a.leafCount.getD j 0 := by omega
+              have hj_pos : 0 < p3a.leafCount.getD j 0 := by wr_omega
               obtain ⟨_, _, hflatJ, hp_uJ, _, _, _, _, _⟩ := core.hwt_done j hj_lt hj_pos
               by_cases hve : v.1 = st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)
-              · rw [hve, hp_uJ] at hpv; subst hpv; omega
+              · rw [hve, hp_uJ] at hpv; subst hpv; wr_omega
               · have hv_mem : v.1 ∈ Finset.Ico (st0.nextFree + refGraftLeafCountSum p3a.leafCount j)
                     (st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)) := by
-                  rw [Finset.mem_Ico]; omega
+                  rw [Finset.mem_Ico]; wr_omega
                 rcases (hflatJ.internal_children).2.2.1 v.1 hv_mem |>.2.2.2.2.2.2.2 with h1 | h2
-                · rw [hpv] at h1; omega
-                · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; omega
+                · rw [hpv] at h1; wr_omega
+                · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; wr_omega
         · intro x hxp
           obtain ⟨bIdx, hbIdx, _, hp_b⟩ := hpar_of_child_inr x hxp
-          have := hpar_ge_mX_of_blk bIdx hbIdx; omega
+          have := hpar_ge_mX_of_blk bIdx hbIdx; wr_omega
       · have hu_pos : 0 < p3a.leafCount.getD u.1 0 := Nat.pos_of_ne_zero hcnt0
         obtain ⟨_, _, _, hp_uU, _, _, hl_u, hr_u, _⟩ := core.hwt_done u.1 hu1 hu_pos
         have huE_lt : st0.nextFree + refGraftLeafCountSum p3a.leafCount u.1 + (p3a.leafCount.getD u.1 0 - 1) < kNew := by
           have h1 := refGraftLeafCountSum_mono p3a.leafCount (Nat.succ_le_of_lt hu1)
-          rw [refGraftLeafCountSum_succ] at h1; dsimp only [kNew]; omega
-        refine ⟨by rw [hl_u]; omega, by rw [hr_u], fun _ h2 => absurd h2 (by rw [hr_u]; omega), ?_, ?_, ?_⟩
+          rw [refGraftLeafCountSum_succ] at h1; dsimp only [kNew]; wr_omega
+        refine ⟨by rw [hl_u]; wr_omega, by rw [hr_u], fun _ h2 => absurd h2 (by rw [hr_u]; wr_omega), ?_, ?_, ?_⟩
         · intro cU hcU hlr
           rcases hlr with rfl | rfl
           · exact hchild_of_par _ hcU (by rw [hl_u]; exact hp_uU)
-          · omega
+          · wr_omega
         · intro v hvp
           have hpv := hpar_of_child_inl v hvp
           by_cases hv1 : v.1 < mX
@@ -678,7 +678,7 @@ public lemma refGraft_phase3b_spec
             rw [hpar_dx_eq v.1 hv1] at hpv
             have hdv := (hst0_dx ⟨v.1, hv1⟩).1
             cases hpDX : DX.tree.parent ⟨v.1, hv1⟩ with
-            | none => rw [hpDX] at hdv; rw [hdv] at hpv; omega
+            | none => rw [hpDX] at hdv; rw [hdv] at hpv; wr_omega
             | some pDX =>
               rw [hpDX] at hdv; rw [hdv] at hpv
               have hp_eq : pDX = ⟨u.1, hu1⟩ := Fin.ext hpv
@@ -687,32 +687,32 @@ public lemma refGraft_phase3b_spec
               have : (⟨v.1, hv1⟩ : Fin mX) ∈ DX.tree.children ⟨u.1, hu1⟩ := (DX.tree.mem_children_iff).mpr (hp_eq ▸ hpDX)
               rw [hch0] at this; exact Finset.notMem_empty _ this
           · by_cases hv2 : v.1 < mX + cn.nCN
-            · exfalso; have := hpar_ge_mX_of_cn (v.1 - mX) (by omega)
-              rw [show mX + (v.1 - mX) = v.1 by omega, hpv] at this; omega
+            · exfalso; have := hpar_ge_mX_of_cn (v.1 - mX) (by wr_omega)
+              rw [show mX + (v.1 - mX) = v.1 by wr_omega, hpv] at this; wr_omega
             · have hlt_s : v.1 - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-                rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; omega
+                rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; wr_omega
               obtain ⟨j, hj_lt, hlo, hhi⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s
-              have hj_pos : 0 < p3a.leafCount.getD j 0 := by omega
+              have hj_pos : 0 < p3a.leafCount.getD j 0 := by wr_omega
               obtain ⟨_, _, hflatJ, hp_uJ, _, _, _, _, _⟩ := core.hwt_done j hj_lt hj_pos
               by_cases hve : v.1 = st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)
               · rw [hve, hp_uJ] at hpv; subst hpv; left; rw [hl_u]; exact hve
               · exfalso
                 have hv_mem : v.1 ∈ Finset.Ico (st0.nextFree + refGraftLeafCountSum p3a.leafCount j)
                     (st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)) := by
-                  rw [Finset.mem_Ico]; omega
+                  rw [Finset.mem_Ico]; wr_omega
                 rcases (hflatJ.internal_children).2.2.1 v.1 hv_mem |>.2.2.2.2.2.2.2 with h1 | h2
-                · rw [hpv] at h1; omega
-                · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; omega
+                · rw [hpv] at h1; wr_omega
+                · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; wr_omega
         · intro x hxp
           obtain ⟨bIdx, hbIdx, _, hp_b⟩ := hpar_of_child_inr x hxp
-          have := hpar_ge_mX_of_blk bIdx hbIdx; omega
+          have := hpar_ge_mX_of_blk bIdx hbIdx; wr_omega
     · by_cases hu2 : u.1 < mX + cn.nCN
       · -- Range 2: `mX ≤ u < mX + cn.nCN`
-        set e := u.1 - mX
-        have he_lt : e < cn.nCN := by omega
-        have hu_eq : u.1 = mX + e := by omega
-        have hlr := core.hwt_lr_u u.1 (by omega) (fun j hj _ => by omega) (by omega)
-        have hhi := hst0_hi u.1 (by omega) (by omega)
+        wr_set e := u.1 - mX
+        have he_lt : e < cn.nCN := by wr_omega
+        have hu_eq : u.1 = mX + e := by wr_omega
+        have hlr := core.hwt_lr_u u.1 (by wr_omega) (fun j hj _ => by wr_omega) (by wr_omega)
+        have hhi := hst0_hi u.1 (by wr_omega) (by wr_omega)
         have hL_eq : st.locLeft.getD u.1 localCap = p2b.locLeft.getD (mX + e) localCap := by
           rw [hlr.1, hhi.2.1, hu_eq]
         have hR_eq : st.locRight.getD u.1 localCap = p2b.locRight.getD (mX + e) localCap := by
@@ -728,30 +728,30 @@ public lemma refGraft_phase3b_spec
           rw [hL_eq, hR_eq] at hlr_c
           rcases (hch_p2.2 cU hcU).mp hlr_c with
             ⟨k2, hk2, ch, rfl, hch_nid, hch_par⟩ | ⟨bIdx, hbIdx, b, rfl, hbEq, hbA, hb_par⟩
-          · set e2 := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k2
+          · wr_set e2 := refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k2
             have he2_lt := cn.hchain_lt cid hcid k2 hk2
             have hsp := (cn.hunb_chain_iff cid hcid C hC t).mp ⟨k', hk', by rw [hke]; exact htn⟩
             have hch_ne_home : ch ≠ homeBag G VG D Tpref X C := by
               intro hhe; subst hhe
               have := AT.tree.depth_le_of_ancestor (hhome_anc hcol hC_unb hsp.1 hsp.2)
-              have := AT.tree.depth_eq_succ_of_parent hch_par; omega
+              have := AT.tree.depth_eq_succ_of_parent hch_par; wr_omega
             have he2_nr : ∀ c' < p1.numComps, mX + e2 ≠ p2b.unitRoot.getD c' 0 := by
               intro c' hc' heq
               rcases p1.hisUnb_bool c' hc' with hu' | hb'
               · obtain ⟨C', hC'⟩ := (p1.hisUnb_iff c' hc').mp hu'
                 have hr' := p2b.hroot_unb c' hc' C' hC'
                 have he'_eq : e2 = refGraftChainAt cn.cnNext (cn.compHead.getD c' 0) (cn.compCount.getD c' 0 - 1) := by
-                  rw [hr'.1] at heq; omega
+                  rw [hr'.1] at heq; wr_omega
                 have hc_eq : cid = c' := by
                   have ho1 := cn.hchain_owner cid hcid k2 hk2
-                  have ho2 := cn.hchain_owner c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; omega)
+                  have ho2 := cn.hchain_owner c' hc' (cn.compCount.getD c' 0 - 1) (by have := cn.hunb_pos c' hc' C' hC'; wr_omega)
                   rw [← ho1]; dsimp only [e2] at he'_eq; rw [he'_eq, ho2]
                 subst hc_eq
                 have hC_eq : C = C' := by have := hC.symm.trans hC'; cases this; rfl
                 subst hC_eq
                 exact hch_ne_home (hnid_inj (hch_nid.symm.trans (by rw [he'_eq]; exact hr'.2.1)))
               · obtain ⟨b', hb'_eq, hbIdx', hbEq', _⟩ := (p1.hisUnb_zero_iff c' hc').mp hb'
-                rw [(p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1] at heq; omega
+                rw [(p2b.hroot_blk c' hc' b' hb'_eq _ hbIdx' hbEq').1] at heq; wr_omega
             obtain ⟨kp, hkp_lt, hkp_nid, hkp_par⟩ :=
               (p2b.hnode_par cid hcid C hC k2 hk2 ch hch_nid).2 t hch_par hch_ne_home
             have hkp_eq : kp = k' := hnode_inj_c cid hcid kp hkp_lt k' hk' (hkp_nid.trans (by rw [hke]; exact htn.symm))
@@ -778,34 +778,34 @@ public lemma refGraft_phase3b_spec
             rw [hpar_dx_eq v.1 hlt] at hpv
             have hdv := (hst0_dx ⟨v.1, hlt⟩).1
             cases hpDX : DX.tree.parent ⟨v.1, hlt⟩ with
-            | none => rw [hpDX] at hdv; rw [hdv] at hpv; omega
-            | some pDX => rw [hpDX] at hdv; rw [hdv] at hpv; have := pDX.2; omega
+            | none => rw [hpDX] at hdv; rw [hdv] at hpv; wr_omega
+            | some pDX => rw [hpDX] at hdv; rw [hdv] at hpv; have := pDX.2; wr_omega
           have hv_lt : v.1 < mX + cn.nCN := by
             by_contra hge; push Not at hge
             have hlt_s : v.1 - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-              rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; omega
+              rw [hsum_mX]; have := v.2; dsimp only [kNew] at this; wr_omega
             obtain ⟨j, hj_lt, hlo, hhi⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s
-            have hj_pos : 0 < p3a.leafCount.getD j 0 := by omega
+            have hj_pos : 0 < p3a.leafCount.getD j 0 := by wr_omega
             obtain ⟨_, _, hflatJ, hp_uJ, _, _, _, _, _⟩ := core.hwt_done j hj_lt hj_pos
             by_cases hve : v.1 = st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)
-            · rw [hve, hp_uJ] at hpv; omega
+            · rw [hve, hp_uJ] at hpv; wr_omega
             · have hv_mem : v.1 ∈ Finset.Ico (st0.nextFree + refGraftLeafCountSum p3a.leafCount j)
                   (st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)) := by
-                rw [Finset.mem_Ico]; omega
+                rw [Finset.mem_Ico]; wr_omega
               rcases (hflatJ.internal_children).2.2.1 v.1 hv_mem |>.2.2.2.2.2.2.2 with h1 | h2
-              · rw [hpv] at h1; omega
-              · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; omega
-          set e2 := v.1 - mX
-          have he2_lt : e2 < cn.nCN := by omega
-          have hv_eq : v.1 = mX + e2 := by omega
+              · rw [hpv] at h1; wr_omega
+              · rw [hpv] at h2; have := (Finset.mem_Ico.mp h2).1; wr_omega
+          wr_set e2 := v.1 - mX
+          have he2_lt : e2 < cn.nCN := by wr_omega
+          have hv_eq : v.1 = mX + e2 := by wr_omega
           have he2_nr : ∀ c' < p1.numComps, mX + e2 ≠ p2b.unitRoot.getD c' 0 := fun c' hc' heq => by
-            have := (hpar_unitRoot_mem c' hc').1; rw [← heq, ← hv_eq, hpv] at this; omega
+            have := (hpar_unitRoot_mem c' hc').1; rw [← heq, ← hv_eq, hpv] at this; wr_omega
           have hp2_e2 : p2b.locPar.getD (mX + e2) localCap = mX + e := by
             rw [← hpar_cn_eq e2 he2_lt he2_nr, ← hv_eq, hpv, hu_eq]
           obtain ⟨cid2, hc2_lt, C2, k2, hk2, ch, _, hC2, hC2_col, hC2_unb, hke2, hchn⟩ := hcn_info e2 he2_lt
           have hch_ne_h : ch ≠ homeBag G VG D Tpref X C2 := fun hhe => by
             have h1 := (p2b.hnode_par cid2 hc2_lt C2 hC2 k2 hk2 ch (by rw [hke2]; exact hchn)).1 hhe
-            rw [hke2, hp2_e2] at h1; omega
+            rw [hke2, hp2_e2] at h1; wr_omega
           have hch_ne_r : ch ≠ AT.tree.root := by
             intro hr; subst hr
             have hcol2 := (mem_collectedComps_iff hAT.1 hpref hne hmin).mp hC2_col
@@ -815,23 +815,23 @@ public lemma refGraft_phase3b_spec
           obtain ⟨kp, hkp_lt, hkp_nid, hkp_par⟩ :=
             (p2b.hnode_par cid2 hc2_lt C2 hC2 k2 hk2 ch (by rw [hke2]; exact hchn)).2 p' hp' hch_ne_h
           rw [hke2, hp2_e2] at hkp_par
-          have he_kp : e = refGraftChainAt cn.cnNext (cn.compHead.getD cid2 0) kp := by omega
+          have he_kp : e = refGraftChainAt cn.cnNext (cn.compHead.getD cid2 0) kp := by wr_omega
           have hc_eq : cid = cid2 := by rw [hcid_eq, he_kp, cn.hchain_owner cid2 hc2_lt kp hkp_lt]
           subst hc_eq
           have hp'_eq : p' = t := hnid_inj (hkp_nid.symm.trans (by rw [← he_kp]; exact htn))
           subst hp'_eq
           rw [hL_eq, hR_eq]
-          exact (hch_p2.2 v.1 (by omega)).mpr (Or.inl ⟨k2, hk2, ch, by rw [hv_eq, hke2], by rw [hke2]; exact hchn, hp'⟩)
+          exact (hch_p2.2 v.1 (by wr_omega)).mpr (Or.inl ⟨k2, hk2, ch, by rw [hv_eq, hke2], by rw [hke2]; exact hchn, hp'⟩)
         · intro x hxp
           obtain ⟨bIdx, hbIdx, hbEq, hp_b⟩ := hpar_of_child_inr x hxp
           have hb_nr : ∀ c' < p1.numComps, S_base + bIdx ≠ p2b.unitRoot.getD c' 0 := fun c' hc' heq => by
-            have := (hpar_unitRoot_mem c' hc').1; rw [← heq, hp_b] at this; omega
+            have := (hpar_unitRoot_mem c' hc').1; rw [← heq, hp_b] at this; wr_omega
           have hp2_b : p2b.locPar.getD (S_base + bIdx) localCap = mX + e := by
             rw [← hpar_blk_eq bIdx hbIdx hb_nr, hp_b, hu_eq]
           rcases p2b.hblk_par bIdx hbIdx x.1 hbEq with
             ⟨c', hc', C', hC', hbA', kp, hkp_lt, p', hp'b, hkp_nid, hpar_eq⟩ | ⟨_, _, _, hp_loc⟩
           · rw [hp2_b] at hpar_eq
-            have he_kp : e = refGraftChainAt cn.cnNext (cn.compHead.getD c' 0) kp := by omega
+            have he_kp : e = refGraftChainAt cn.cnNext (cn.compHead.getD c' 0) kp := by wr_omega
             have hc_eq : cid = c' := by rw [hcid_eq, he_kp, cn.hchain_owner c' hc' kp hkp_lt]
             subst hc_eq
             have hC_eq : C = C' := by have := hC.symm.trans hC'; cases this; rfl
@@ -840,13 +840,13 @@ public lemma refGraft_phase3b_spec
             subst hp'_eq
             refine ⟨bIdx, hbIdx, hbEq, ?_⟩
             rw [hL_eq, hR_eq]
-            exact (hch_p2.2 (S_base + bIdx) (by omega)).mpr (Or.inr ⟨bIdx, hbIdx, x.1, rfl, hbEq, hbA', hp'b⟩)
-          · rw [hp2_b] at hp_loc; omega
+            exact (hch_p2.2 (S_base + bIdx) (by wr_omega)).mpr (Or.inr ⟨bIdx, hbIdx, x.1, rfl, hbEq, hbA', hp'b⟩)
+          · rw [hp2_b] at hp_loc; wr_omega
       · -- Range 3: `mX + cn.nCN ≤ u < kNew`
         have hlt_s : u.1 - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-          rw [hsum_mX]; have := u.2; dsimp only [kNew] at this; omega
+          rw [hsum_mX]; have := u.2; dsimp only [kNew] at this; wr_omega
         obtain ⟨j, hj_lt, hlo, hhi⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s
-        have hj_pos : 0 < p3a.leafCount.getD j 0 := by omega
+        have hj_pos : 0 < p3a.leafCount.getD j 0 := by wr_omega
         obtain ⟨rootJ, hrootJ_lt, hflatJ, _, hl_uJ, hr_uJ, _, _, _⟩ := core.hwt_done j hj_lt hj_pos
         by_cases hue : u.1 = st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)
         · have hL_eq : st.locLeft.getD u.1 localCap = rootJ := hue ▸ hl_uJ
@@ -861,14 +861,14 @@ public lemma refGraft_phase3b_spec
                   (List.ne_nil_of_length_pos (by rw [← p3a.hgroup_cnt j hj_lt]; exact hj_pos))).map (fun c => p2b.unitRoot.getD c 0)).leaves := by
               by_cases hrt : ∃ cid' < p1.numComps, cU = p2b.unitRoot.getD cid' 0
               · obtain ⟨cid', hcid', hEq⟩ := hrt
-                set j' := p3a.targetLeaf.getD cid' 0
+                wr_set j' := p3a.targetLeaf.getD cid' 0
                 have hj'_lt : j' < mX := htgt_lt cid' hcid'
                 have hj'_eq : j' = j := by
                   by_contra hne_jj
                   have h1 := hpar_unitRoot_mem cid' hcid'; rw [← hEq, hpcU] at h1
                   have hu_j : u.1 ∈ Finset.Ico (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j)
                       (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j + p3a.leafCount.getD j 0) :=
-                    Finset.mem_Ico.mpr ⟨by omega, by omega⟩
+                    Finset.mem_Ico.mpr ⟨by wr_omega, by wr_omega⟩
                   have hu_j' : u.1 ∈ Finset.Ico (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j')
                       (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j' + p3a.leafCount.getD j' 0) :=
                     Finset.mem_Ico.mpr h1
@@ -893,58 +893,58 @@ public lemma refGraft_phase3b_spec
                   · rw [hpar_dx_eq cU h1] at hpcU
                     have hdx := (hst0_dx ⟨cU, h1⟩).1
                     cases hpDX : DX.tree.parent ⟨cU, h1⟩ with
-                    | none => rw [hpDX] at hdx; rw [hdx] at hpcU; omega
-                    | some pDX => rw [hpDX] at hdx; rw [hdx] at hpcU; have := pDX.2; omega
-                  · have hr := (hpar_nonroot_cn_range (cU - mX) (by omega)
-                      (fun c' hc' => by convert hrt c' hc' using 1; omega)).2
-                    rw [show mX + (cU - mX) = cU by omega, hpcU] at hr; have := u.2; omega
+                    | none => rw [hpDX] at hdx; rw [hdx] at hpcU; wr_omega
+                    | some pDX => rw [hpDX] at hdx; rw [hdx] at hpcU; have := pDX.2; wr_omega
+                  · have hr := (hpar_nonroot_cn_range (cU - mX) (by wr_omega)
+                      (fun c' hc' => by convert hrt c' hc' using 1; wr_omega)).2
+                    rw [show mX + (cU - mX) = cU by wr_omega, hpcU] at hr; have := u.2; wr_omega
                 have hcU_lt : cU < kNew := by
                   by_contra hge; push Not at hge
                   by_cases hcs : cU < S_base
-                  · have h1 := core.hwt_par_u cU hcU (fun c' hc' _ => hrt c' hc') (by omega)
-                    have h2 := (hst0_hi cU hcU (by omega)).1
-                    have h3 := (p2b.hint_untouched cU (by omega) hcs).1
-                    rw [h1, h2, h3] at hpcU; have := u.2; omega
-                  · have hr := (hpar_nonroot_blk_range (cU - S_base) (by omega)
-                      (fun c' hc' => by convert hrt c' hc' using 1; omega)).2
-                    rw [show S_base + (cU - S_base) = cU by omega, hpcU] at hr; have := u.2; omega
+                  · have h1 := core.hwt_par_u cU hcU (fun c' hc' _ => hrt c' hc') (by wr_omega)
+                    have h2 := (hst0_hi cU hcU (by wr_omega)).1
+                    have h3 := (p2b.hint_untouched cU (by wr_omega) hcs).1
+                    rw [h1, h2, h3] at hpcU; have := u.2; wr_omega
+                  · have hr := (hpar_nonroot_blk_range (cU - S_base) (by wr_omega)
+                      (fun c' hc' => by convert hrt c' hc' using 1; wr_omega)).2
+                    rw [show S_base + (cU - S_base) = cU by wr_omega, hpcU] at hr; have := u.2; wr_omega
                 have hlt_s' : cU - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-                  rw [hsum_mX]; dsimp only [kNew] at hcU_lt; omega
+                  rw [hsum_mX]; dsimp only [kNew] at hcU_lt; wr_omega
                 obtain ⟨j', hj'_lt, hlo', hhi'⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s'
-                have hj'_pos : 0 < p3a.leafCount.getD j' 0 := by omega
+                have hj'_pos : 0 < p3a.leafCount.getD j' 0 := by wr_omega
                 obtain ⟨_, _, hflatJ', hp_u', _, _, _, _, _⟩ := core.hwt_done j' hj'_lt hj'_pos
                 have hcU_ne_uE : cU ≠ st0.nextFree + refGraftLeafCountSum p3a.leafCount j' + (p3a.leafCount.getD j' 0 - 1) := by
-                  intro he; rw [he, hp_u'] at hpcU; omega
+                  intro he; rw [he, hp_u'] at hpcU; wr_omega
                 have hcU_mem' : cU ∈ Finset.Ico (st0.nextFree + refGraftLeafCountSum p3a.leafCount j')
                     (st0.nextFree + refGraftLeafCountSum p3a.leafCount j' + (p3a.leafCount.getD j' 0 - 1)) := by
-                  rw [Finset.mem_Ico]; omega
+                  rw [Finset.mem_Ico]; wr_omega
                 have hj'_eq : j' = j := by
                   by_contra hne_jj
                   have hu_j : u.1 ∈ Finset.Ico (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j)
                       (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j + p3a.leafCount.getD j 0) :=
-                    Finset.mem_Ico.mpr ⟨by omega, by omega⟩
+                    Finset.mem_Ico.mpr ⟨by wr_omega, by wr_omega⟩
                   have hu_j' : u.1 ∈ Finset.Ico (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j')
                       (mX + cn.nCN + refGraftLeafCountSum p3a.leafCount j' + p3a.leafCount.getD j' 0) := by
                     rcases (hflatJ'.internal_children).2.2.1 cU hcU_mem' |>.2.2.2.2.2.2.2 with hp1 | hp2
-                    · rw [hpcU, hst0_nf] at hp1; exact Finset.mem_Ico.mpr ⟨by omega, by omega⟩
-                    · have hI := Finset.mem_Ico.mp hp2; rw [hpcU, hst0_nf] at hI; exact Finset.mem_Ico.mpr ⟨hI.1, by omega⟩
+                    · rw [hpcU, hst0_nf] at hp1; exact Finset.mem_Ico.mpr ⟨by wr_omega, by wr_omega⟩
+                    · have hI := Finset.mem_Ico.mp hp2; rw [hpcU, hst0_nf] at hI; exact Finset.mem_Ico.mpr ⟨hI.1, by wr_omega⟩
                   exact Finset.disjoint_left.mp
                     (refGraftLeafCountSum_Ico_disjoint p3a.leafCount (mX + cn.nCN) hne_jj) hu_j' hu_j
                 subst hj'_eq; exact Or.inl hcU_mem'
             exact hflatJ.par_eq_expPar_eq_root (by simp [Finset.mem_Ico]) cU hmem_j (hpcU.trans hue)
-          refine ⟨by omega, by omega, fun _ h2 => absurd h2 (by omega), ?_, ?_, ?_⟩
+          refine ⟨by wr_omega, by wr_omega, fun _ h2 => absurd h2 (by wr_omega), ?_, ?_, ?_⟩
           · intro cU hcU hlr
             rcases hlr with rfl | rfl
             · exact hchild_of_par _ hcU (hL_eq ▸ hpar_rJ)
-            · omega
-          · intro v hvp; left; rw [hL_eq]; exact huniq_rJ v.1 (by omega) (hpar_of_child_inl v hvp)
+            · wr_omega
+          · intro v hvp; left; rw [hL_eq]; exact huniq_rJ v.1 (by wr_omega) (hpar_of_child_inl v hvp)
           · intro x hxp
             obtain ⟨bIdx, hbIdx, hbEq, hp_b⟩ := hpar_of_child_inr x hxp
-            exact ⟨bIdx, hbIdx, hbEq, Or.inl (by rw [hL_eq]; exact huniq_rJ (S_base + bIdx) (by omega) hp_b)⟩
+            exact ⟨bIdx, hbIdx, hbEq, Or.inl (by rw [hL_eq]; exact huniq_rJ (S_base + bIdx) (by wr_omega) hp_b)⟩
         · -- Internal node of `ltJ`: both children `< localCap` and distinct → binary gives converse!
           have hu_mem : u.1 ∈ Finset.Ico (st0.nextFree + refGraftLeafCountSum p3a.leafCount j)
               (st0.nextFree + refGraftLeafCountSum p3a.leafCount j + (p3a.leafCount.getD j 0 - 1)) := by
-            rw [Finset.mem_Ico]; omega
+            rw [Finset.mem_Ico]; wr_omega
           obtain ⟨hl_lt, hr_lt, hne_lr, hpl, hpr, _, _, _⟩ := (hflatJ.internal_children).2.2.1 u.1 hu_mem
           obtain ⟨hcv1, hcv2⟩ := hconv_of_two _ _ hl_lt hr_lt hne_lr hpl hpr
           refine ⟨le_of_lt hl_lt, le_of_lt hr_lt, fun _ _ => hne_lr, ?_, hcv1, hcv2⟩
@@ -955,7 +955,7 @@ public lemma refGraft_phase3b_spec
   · -- `hbag_new`
     intro u
     by_cases hu1 : u.1 < mX
-    · have hbu := core.hwt_bag_u u.1 (by omega) (by omega)
+    · have hbu := core.hwt_bag_u u.1 (by wr_omega) (by wr_omega)
       have hdx := hst0_dx ⟨u.1, hu1⟩
       have hbag_u : core.D_loc.bag (Sum.inl u) = DX.bag ⟨u.1, hu1⟩ := by
         rw [core.hD_bag_inl, hbu.2, hdx.2.2.2.2.2.2.2.2.2, hbu.1, hdx.2.2.2.2.2.2.2.1]
@@ -963,30 +963,30 @@ public lemma refGraft_phase3b_spec
       rw [hbag_u]
       exact ⟨hbu.1.trans hdx.2.2.2.2.2.2.2.1, hdx.2.2.2.2.2.2.2.2.1, hbu.2.trans hdx.2.2.2.2.2.2.2.2.2⟩
     · by_cases hu2 : u.1 < mX + cn.nCN
-      · set e := u.1 - mX
-        have he_lt : e < cn.nCN := by omega
-        have hu_eq : u.1 = mX + e := by omega
+      · wr_set e := u.1 - mX
+        have he_lt : e < cn.nCN := by wr_omega
+        have hu_eq : u.1 = mX + e := by wr_omega
         obtain ⟨cid, hcid, C, k', hk', t, _, hC, _, _, hke, htn⟩ := hcn_info e he_lt
-        have hbu := core.hwt_bag_u u.1 (by omega) (by omega)
-        have hhi := hst0_hi u.1 (by omega) (by omega)
+        have hbu := core.hwt_bag_u u.1 (by wr_omega) (by wr_omega)
+        have hhi := hst0_hi u.1 (by wr_omega) (by wr_omega)
         have hnb := p2b.hnode_bag cid hcid C hC k' hk' t (by rw [hke]; exact htn)
         rw [hke] at hnb
         have hcard_le : (compBag G VG D Tpref X C t).card ≤ B := by
           have hlen_enc : (encodeBagRow B (compBag G VG D Tpref X C t)).length = B := by
-            rw [← hnb.2]; exact flatRow_length p2b.hbag_len (by omega)
+            rw [← hnb.2]; exact flatRow_length p2b.hbag_len (by wr_omega)
           unfold encodeBagRow at hlen_enc
-          rw [List.length_append, Finset.length_sort, List.length_replicate] at hlen_enc; omega
+          rw [List.length_append, Finset.length_sort, List.length_replicate] at hlen_enc; wr_omega
         have hbag_u : core.D_loc.bag (Sum.inl u) = compBag G VG D Tpref X C t := by
           rw [core.hD_bag_inl, hbu.2, hhi.2.2.2.2, hbu.1, hhi.2.2.2.1, hu_eq, hnb.2, hnb.1]
           exact refGraft_encodeBagRow_take_toFinset
         rw [hbag_u]
         exact ⟨by rw [hbu.1, hhi.2.2.2.1, hu_eq, hnb.1], hcard_le, by rw [hbu.2, hhi.2.2.2.2, hu_eq, hnb.2]⟩
       · have hlt_s : u.1 - (mX + cn.nCN) < refGraftLeafCountSum p3a.leafCount mX := by
-          rw [hsum_mX]; have := u.2; dsimp only [kNew] at this; omega
+          rw [hsum_mX]; have := u.2; dsimp only [kNew] at this; wr_omega
         obtain ⟨j, hj_lt, hlo, hhi⟩ := refGraftLeafCountSum_exists_bucket p3a.leafCount mX _ hlt_s
-        have hj_pos : 0 < p3a.leafCount.getD j 0 := by omega
+        have hj_pos : 0 < p3a.leafCount.getD j 0 := by wr_omega
         obtain ⟨_, _, _, _, _, _, _, _, hbagJ⟩ := core.hwt_done j hj_lt hj_pos
-        have hb := hbagJ u.1 (by rw [hst0_nf]; omega)
+        have hb := hbagJ u.1 (by rw [hst0_nf]; wr_omega)
         have hdx := hst0_dx ⟨j, hj_lt⟩
         have hbag_u : core.D_loc.bag (Sum.inl u) = DX.bag ⟨j, hj_lt⟩ := by
           rw [core.hD_bag_inl, hb.2, hdx.2.2.2.2.2.2.2.2.2, hb.1, hdx.2.2.2.2.2.2.2.1]
@@ -997,7 +997,7 @@ public lemma refGraft_phase3b_spec
     intro b hb
     obtain ⟨bIdx, hbIdx, hbEq⟩ := hblk_idx_ex b hb
     have hpb_lt := hpar_blk_lt_kNew b hb bIdx hbIdx hbEq
-    set p : Fin kNew := ⟨st.locPar.getD (S_base + bIdx) localCap, hpb_lt⟩
+    wr_set p : Fin kNew := ⟨st.locPar.getD (S_base + bIdx) localCap, hpb_lt⟩
     have hpar_eq : core.D_loc.tree.parent (Sum.inr ⟨b, b, hb, AT.tree.ancestor_refl b⟩) = some (Sum.inl p) := by
       rw [core.hD_par_blk b hb bIdx hbIdx hbEq, dite_eq_left hpb_lt]
     dsimp only [RootedTD.adhesion]; rw [hpar_eq]; dsimp only; rw [core.hD_bag_inr]
@@ -1008,8 +1008,8 @@ public lemma refGraft_phase3b_spec
       have hp_eq : p.1 = mX + refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) kp :=
         (hpar_blk_eq bIdx hbIdx hnr).trans hp2_par
       have he_lt := cn.hchain_lt cid hcid kp hkp_lt
-      have hbu := core.hwt_bag_u p.1 (by omega) (by omega)
-      have hhi := hst0_hi p.1 (by omega) (by omega)
+      have hbu := core.hwt_bag_u p.1 (by wr_omega) (by wr_omega)
+      have hhi := hst0_hi p.1 (by wr_omega) (by wr_omega)
       have hnb := p2b.hnode_bag cid hcid C hC kp hkp_lt pW hkp_nid
       have hbag_p : core.D_loc.bag (Sum.inl p) = compBag G VG D Tpref X C pW := by
         rw [core.hD_bag_inl, hbu.2, hhi.2.2.2.2, hbu.1, hhi.2.2.2.1, hp_eq, hnb.2, hnb.1]
@@ -1023,7 +1023,7 @@ public lemma refGraft_phase3b_spec
       rw [hbag_p]
       have := refGraft_blk_adh_eq_inter_compBag hAT.1 hpref hne hmin hcol hCm.2 hbA hpWb
       simpa [RootedTD.adhesion, hpWb] using this
-    · set j : Fin mX := ⟨p3a.targetLeaf.getD cid 0, htgt_lt cid hcid⟩
+    · wr_set j : Fin mX := ⟨p3a.targetLeaf.getD cid 0, htgt_lt cid hcid⟩
       have hj_pos : 0 < p3a.leafCount.getD j.1 0 := by
         rw [p3a.hgroup_cnt j.1 j.2]
         exact List.length_pos_iff_exists_mem.mpr ⟨cid, (refGraftLeafComps_mem_iff ..).mpr ⟨hcid, rfl⟩⟩

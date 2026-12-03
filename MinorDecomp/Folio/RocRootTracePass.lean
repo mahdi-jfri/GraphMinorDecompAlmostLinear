@@ -61,10 +61,10 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
     Meets w p f (rocPassModelSpec w
       (rocPassModelBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q C_lift)) := by
   sep_enter ⟨G, X, d, h, r⟩ with hh2 hG hXnd hXlt hgW hxW hhpW
-  set coreBud := rocPostCoreBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
+  wr_set coreBud := rocPostCoreBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q
     (h, X.length, d) G.size
-  set traceBud := rocRootTraceBud C_lean C'_lean eBound C_tg T_bag C_lift (h, X.length, d) G.size
-  set bud := rocPassModelBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q C_lift
+  wr_set traceBud := rocRootTraceBud C_lean C'_lean eBound C_tg T_bag C_lift (h, X.length, d) G.size
+  wr_set bud := rocPassModelBud C_lean C'_lean eBound C_tg T_bag T_m T_t T_e T_q C_lift
     (h, X.length, d) G.size
   have hbud_eq : bud = coreBud + traceBud + 600 := rfl
   have hfree0 : Assn.free hp_1 (bud + r) =
@@ -72,9 +72,9 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
       Assn.free (hp_1 + 2) (coreBud + (traceBud + 598 + r)) := by
     have hf1 : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by
       rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-    rw [show bud + r = 1 + (1 + (coreBud + (traceBud + 598 + r))) by omega,
+    rw [show bud + r = 1 + (1 + (coreBud + (traceBud + 598 + r))) by wr_omega,
       Assn.free_add' hp_1 1 _, Assn.free_add' (hp_1 + 1) 1 _, hf1, hf1,
-      show hp_1 + 1 + 1 = hp_1 + 2 by omega]
+      show hp_1 + 1 + 1 = hp_1 + 2 by wr_omega]
     ac_rfl
   sep_apply hfree0
   sep_step from ⟨1, h, d, G, X, g, xPtr, hp_1 + 2, traceBud + 598 + r⟩ -- endHp := coreP(...)
@@ -113,9 +113,9 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
           Assn.list (hp2 + G.n + out.D.k) st.descPtrs *
           rocPostLoopWork out (hp2 + G.n + out.D.k + out.D.k + 3) out.D.k st) := by
       unfold rocPostCoreAssn rocPrepTreeAssn rocPrepHdr0 rocPrepHdr2 rocPostStateArrays
-      rw [rocTopOp_eq, show hp_1 + 2 + 1 = hp_1 + 3 by omega]; ac_rfl
+      rw [rocTopOp_eq, show hp_1 + 2 + 1 = hp_1 + 3 by wr_omega]; ac_rfl
     have hhp1_le_hp2 : hp1 ≤ hp2 := by
-      rcases out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; omega
+      rcases out.hlayout with ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩; wr_omega
     sep_apply hcore_un
     sep_step -- hp1 := mem[hp + 2]
     sep_step -- hp2 := mem[hp + 3]
@@ -132,14 +132,14 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
     · -- Folio branch (`flag = 0`): call `rocTraceRootTable`
       have hfree_tr : Assn.free endHp (traceBud + 598 + r) ≤
           Assn.free endHp (traceBud + r) * Assn.gc := by
-        rw [show traceBud + 598 + r = (traceBud + r) + 598 by omega, Assn.free_add']
+        rw [show traceBud + 598 + r = (traceBud + r) + 598 by wr_omega, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
       sep_apply hfree_tr
       let trInp : RocTraceTableInput C_lean C'_lean eBound C_tg T_bag :=
         ⟨G, X, h, d, g, xPtr, hp_1 + 2, hp1, hp2, hp_1, r, hG, hXnd, out, st, hinv, hfl0⟩
       have hTrPre : RocTraceTablePre w C_lift trInp :=
         ⟨rfl, hhp1_lo, hhp1_bo, hoe_hp2, hbase_end, hend_loop, hk_le, hb_le, hgW,
-         by dsimp only [trInp, endHp] at *; omega⟩
+         by dsimp only [trInp, endHp] at *; wr_omega⟩
       sep_step from trInp -- retV := traceP(...)
       · refine SE.ret (v := retV) (EvalsTo.reg _) rfl rfl ?_
         dsimp only [argRegs, Outcome.value, rocPassModelSpec, Expr.size]
@@ -147,7 +147,7 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
         have hans : IsRowsOrCliquePassAnswer G X d h (0 :: encodeFolioTable entries) :=
           Or.inl ⟨entries, hXnd, rfl, ‹_›⟩
         have hret_le : retV ≤ hp_1 + bud := by
-          have : retV ≤ endHp + traceBud := ‹_›; omega
+          have : retV ≤ endHp + traceBud := ‹_›; wr_omega
         have hpure : [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
             hp_1 + 2 ≤ outPtr ∧ outPtr + (0 :: encodeFolioTable entries).length ≤ retV ∧
             retV ≤ hp_1 + bud ∧ IsRowsOrCliquePassAnswer G X d h (0 :: encodeFolioTable entries) :=
@@ -156,7 +156,7 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
         simp only [List.prod_cons, List.prod_nil, mul_one, List.length_cons]
         dsimp only [trInp]
         rw [mul_comm ($ _)]
-        exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+        exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
     · -- Early clique branch (`flag = 1`): emit `[1]`
       have hfl1 : st.flag = 1 := by
         rcases hinv.2.1 with h0 | h1
@@ -170,7 +170,7 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
           (endHp ↦ 0) * Assn.free (endHp + 1) (traceBud + 597 + r) := by
         have hf1 : Assn.free endHp 1 = (endHp ↦ 0) := by
           rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
-        rw [show traceBud + 598 + r = 1 + (traceBud + 597 + r) by omega,
+        rw [show traceBud + 598 + r = 1 + (traceBud + 597 + r) by wr_omega,
           Assn.free_add' endHp 1 _, hf1]
       have hfree_drop : Assn.free (endHp + 1) (traceBud + 597 + r) ≤
           Assn.free (endHp + 1) r * Assn.gc := by
@@ -182,7 +182,7 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
       sep_step -- mem[hp] := endHp
       sep_step -- mem[hp + 1] := 1
       sep_step -- retV := endHp + 1
-      have hret_eq : retV = endHp + 1 := by omega
+      have hret_eq : retV = endHp + 1 := by wr_omega
       subst hret_eq
       sep_apply hfree_drop
       have hlist1 : (endHp ↦ 1) = Assn.list endHp [1] := by
@@ -195,12 +195,12 @@ theorem rocPassModel_meets {w : ℕ} {p : Program} {f coreP traceP : ℕ}
       have hpure : [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
           hp_1 + 2 ≤ endHp ∧ endHp + ([1] : List ℕ).length ≤ endHp + 1 ∧
           endHp + 1 ≤ hp_1 + bud ∧ IsRowsOrCliquePassAnswer G X d h [1] :=
-        ⟨rfl, by omega, by simp, by omega, hans⟩
+        ⟨rfl, by wr_omega, by simp, by wr_omega, hans⟩
       rw [rt_pure_eq_one hpure, one_mul,
         show endHp + 1 - (endHp + ([1] : List ℕ).length) = 0 by simp, Assn.block_zero]
       simp only [List.prod_cons, List.prod_nil, mul_one]
       rw [mul_comm ($ _)]
-      exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+      exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
 
 /-- Deterministic `Module String` bundling all top-level root-tracing and model-mode pass
 procedures of the rows-or-clique step of Lemma 14.1. -/

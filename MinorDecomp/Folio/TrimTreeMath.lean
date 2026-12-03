@@ -44,7 +44,7 @@ theorem trim_isAcyclic_add_pendant {V : Type*} [DecidableEq V] {H H' : SimpleGra
       have hx : x = a := hnb x hbx
       subst x
       have hq_pos : 0 < q.length := by
-        rw [h1, SimpleGraph.Walk.length_cons] at hlen3; omega
+        rw [h1, SimpleGraph.Walk.length_cons] at hlen3; wr_omega
       have hlast_in : s(a, b) ∈ q.edges := by
         have hrev : ∀ {u w : V} (r : H'.Walk u w), 0 < r.length →
             ∃ z, H'.Adj z w ∧ s(z, w) ∈ r.edges := by
@@ -143,13 +143,13 @@ theorem vIdxPrefix_succ {n : ℕ} {B : List ℕ} (hnd : B.Nodup) (hlt : ∀ v �
       intro j hj
       have hj_lt : j < k := List.mem_range.mp hj
       simp only [beq_iff_eq]
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       intro heq
-      have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by omega⟩) (a₂ := ⟨k, hk⟩) heq
-      have : j = k := congrArg Fin.val this; omega
+      have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨k, hk⟩) heq
+      have : j = k := congrArg Fin.val this; wr_omega
     rw [hnone, Option.none_or, List.find?_cons, List.getD_eq_getElem _ _ hk]
     simp
-  · rw [List.getElem_set_ne (by omega)]
+  · rw [List.getElem_set_ne (by wr_omega)]
     simp only [vIdxPrefix, List.getElem_map, List.getElem_range]
     rw [List.range_succ, List.find?_append]
     cases hf : (List.range k).find? (fun j => B.getD j n == v) with
@@ -214,7 +214,7 @@ theorem vIdxClearPrefix_full (n : ℕ) (B : List ℕ) :
     rw [List.find?_eq_none]
     intro j hj
     have := List.mem_range.mp hj
-    simp [show ¬ (B.length ≤ j) by omega]
+    simp [show ¬ (B.length ≤ j) by wr_omega]
   rw [hnone]
 
 private lemma list_find?_congr {α : Type*} {l : List α} {p q : α → Bool}
@@ -246,9 +246,9 @@ theorem vIdxClearPrefix_succ {n : ℕ} {B : List ℕ} (hnd : B.Nodup) (hlt : ∀
       intro hge heq
       rw [List.getD_eq_getElem _ _ hj_lt] at heq
       have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, hj_lt⟩) (a₂ := ⟨k, hk⟩) heq
-      have : j = k := congrArg Fin.val this; omega
+      have : j = k := congrArg Fin.val this; wr_omega
     rw [hnone]
-  · rw [List.getElem_set_ne (by omega)]
+  · rw [List.getElem_set_ne (by wr_omega)]
     simp only [vIdxClearPrefix, List.getElem_map, List.getElem_range]
     have heq_f : ∀ j ∈ List.range B.length,
         (decide (k + 1 ≤ j) && (B.getD j n == v)) = (decide (k ≤ j) && (B.getD j n == v)) := by
@@ -258,7 +258,7 @@ theorem vIdxClearPrefix_succ {n : ℕ} {B : List ℕ} (hnd : B.Nodup) (hlt : ∀
       · subst hjk
         rw [List.getD_eq_getElem _ _ hk, beq_eq_false_iff_ne.mpr (Ne.symm hveq)]
         simp
-      · by_cases hge : k ≤ j <;> simp [hge, show k + 1 ≤ j ↔ k ≤ j by omega]
+      · by_cases hge : k ≤ j <;> simp [hge, show k + 1 ≤ j ↔ k ≤ j by wr_omega]
     rw [list_find?_congr heq_f]
 
 /-! ## Section 3: Local CSR degree and prefix-sum arrays -/
@@ -327,19 +327,19 @@ theorem sum_localDeg_le (G : Graph) (B E : List ℕ) (j : ℕ) :
       simp only [List.mem_map, List.mem_range] at ha
       obtain ⟨k, _, rfl⟩ := ha
       simp [localDeg]
-    omega
+    wr_omega
   | succ j ih =>
     by_cases hj : j < E.length
-    · set e := G.edges.getD (E[j]'hj) (0, 0)
-      set iu := (vIdxPrefix G.n B B.length).getD e.1 G.n
-      set iv := (vIdxPrefix G.n B B.length).getD e.2 G.n
+    · wr_set e := G.edges.getD (E[j]'hj) (0, 0)
+      wr_set iu := (vIdxPrefix G.n B B.length).getD e.1 G.n
+      wr_set iv := (vIdxPrefix G.n B B.length).getD e.2 G.n
       have hmap : (List.range B.length).map (localDeg G B E (j + 1)) =
           (List.range B.length).map fun k =>
             localDeg G B E j k + if iu < B.length ∧ iv < B.length ∧ iu ≠ iv ∧ (iu = k ∨ iv = k) then 1 else 0 := by
         apply List.map_congr_left; intro k _; exact localDeg_succ G B E hj k
       have hsum_add : ∀ (l : List ℕ) (f g : ℕ → ℕ),
           (l.map fun x => f x + g x).sum = (l.map f).sum + (l.map g).sum := by
-        intro l f g; induction l with | nil => simp | cons x xs ih' => simp [ih']; omega
+        intro l f g; induction l with | nil => simp | cons x xs ih' => simp [ih']; wr_omega
       rw [hmap, hsum_add]
       have hinc : ((List.range B.length).map fun k =>
           if iu < B.length ∧ iv < B.length ∧ iu ≠ iv ∧ (iu = k ∨ iv = k) then 1 else 0).sum ≤ 2 := by
@@ -355,22 +355,22 @@ theorem sum_localDeg_le (G : Graph) (B E : List ℕ) (j : ℕ) :
                 have hz : ((List.range m).map fun k => if k = m then 1 else 0).sum = 0 := by
                   rw [List.sum_eq_zero_iff]; intro a ha
                   simp only [List.mem_map, List.mem_range] at ha
-                  obtain ⟨k, hk, rfl⟩ := ha; simp [show k ≠ m by omega]
+                  obtain ⟨k, hk, rfl⟩ := ha; simp [show k ≠ m by wr_omega]
                 simp [hz]
               · simp [hmx]; exact ihm
           exact this B.length
         have hpt : ((List.range B.length).map fun k =>
             if iu < B.length ∧ iv < B.length ∧ iu ≠ iv ∧ (iu = k ∨ iv = k) then 1 else 0).sum ≤
             ((List.range B.length).map fun k => (if k = iu then 1 else 0) + (if k = iv then 1 else 0)).sum :=
-          list_map_sum_le fun k _ => by split_ifs <;> omega
+          list_map_sum_le fun k _ => by split_ifs <;> wr_omega
         have := hsum_add (List.range B.length) (fun k => if k = iu then 1 else 0) (fun k => if k = iv then 1 else 0)
-        have h1 := hle1 iu; have h2 := hle1 iv; omega
-      omega
+        have h1 := hle1 iu; have h2 := hle1 iv; wr_omega
+      wr_omega
     · have heq : E.take (j + 1) = E.take j := by
-        rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)]
+        rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega)]
       have : (List.range B.length).map (localDeg G B E (j + 1)) = (List.range B.length).map (localDeg G B E j) := by
         apply List.map_congr_left; intro k _; unfold localDeg; rw [heq]
-      rw [this]; omega
+      rw [this]; wr_omega
 
 /-- Prefix sums of `localDeg G B E E.length` up to index `k ≤ B.length`. -/
 def localOff (G : Graph) (B E : List ℕ) (k : ℕ) : ℕ :=
@@ -385,7 +385,7 @@ theorem localOff_mono (G : Graph) (B E : List ℕ) {k₁ k₂ : ℕ} (h : k₁ �
     localOff G B E k₁ ≤ localOff G B E k₂ := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => rw [localOff_succ]; omega
+  | step _ ih => rw [localOff_succ]; wr_omega
 
 theorem localOff_le_two_mul (G : Graph) (B E : List ℕ) {k : ℕ} (hk : k ≤ B.length) :
     localOff G B E k ≤ 2 * E.length :=
@@ -422,38 +422,38 @@ theorem localDegList_succ_inc {G : Graph} {B E : List ℕ} {j : ℕ} (hj : j < E
   have hx_lt : x < B.length := by simpa [localDegList] using hx
   by_cases hxv : x = iv
   · subst x
-    rw [List.getElem_set_self (by simp [localDegList]; omega)]
+    rw [List.getElem_set_self (by simp [localDegList]; wr_omega)]
     simp only [localDegList, List.getElem_map, List.getElem_range]
     rw [localDeg_succ G B E hj iv, ← hiu, ← hiv]
     simp only [hiu_lt, hiv_lt, hne, ne_eq, not_false_eq_true, or_true, and_self, ↓reduceIte]
-  · rw [List.getElem_set_ne (by omega)]
+  · rw [List.getElem_set_ne (by wr_omega)]
     by_cases hxu : x = iu
     · subst x
-      rw [List.getElem_set_self (by simp [localDegList]; omega)]
+      rw [List.getElem_set_self (by simp [localDegList]; wr_omega)]
       simp only [localDegList, List.getElem_map, List.getElem_range]
       rw [localDeg_succ G B E hj iu, ← hiu, ← hiv]
       simp only [hiu_lt, hiv_lt, hne, ne_eq, not_false_eq_true, true_or, and_self, ↓reduceIte]
-    · rw [List.getElem_set_ne (by omega)]
+    · rw [List.getElem_set_ne (by wr_omega)]
       simp only [localDegList, List.getElem_map, List.getElem_range]
       rw [localDeg_succ G B E hj x, ← hiu, ← hiv]
-      rw [ite_eq_right (fun ⟨_, _, _, h⟩ => by omega), Nat.add_zero]
+      rw [ite_eq_right (fun ⟨_, _, _, h⟩ => by wr_omega), Nat.add_zero]
 
 theorem graph_encode_len_trim (G : Graph) : G.encode.length = 2 + 2 * G.m := by
   have hflat : ∀ (es : List (ℕ × ℕ)), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
     intro es; induction es with
     | nil => simp
-    | cons _ t ih => simp [ih]; omega
+    | cons _ t ih => simp [ih]; wr_omega
   change (G.n :: G.m :: G.edges.flatMap fun e => [e.1, e.2]).length = 2 + 2 * G.edges.length
-  simp only [List.length_cons, hflat]; omega
+  simp only [List.length_cons, hflat]; wr_omega
 
 theorem graph_enc_edge1_getD (G : Graph) {eid : ℕ} (heid : eid < G.m) :
-    G.encode[2 + eid + eid]'(by rw [graph_encode_len_trim]; omega) = (G.edges.getD eid (0, 0)).1 := by
+    G.encode[2 + eid + eid]'(by rw [graph_encode_len_trim]; wr_omega) = (G.edges.getD eid (0, 0)).1 := by
   rw [List.getD_eq_getElem _ _ heid]
   have hflat : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
       (es.flatMap fun e => [e.1, e.2])[2 * k]'(by
         have : (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
-          clear hk; induction es with | nil => simp | cons _ t ih => simp [ih]; omega
-        omega) = (es[k]'hk).1 := by
+          clear hk; induction es with | nil => simp | cons _ t ih => simp [ih]; wr_omega
+        wr_omega) = (es[k]'hk).1 := by
     intro es; induction es with
     | nil => intro _ hk; simp at hk
     | cons _ t ih =>
@@ -462,20 +462,20 @@ theorem graph_enc_edge1_getD (G : Graph) {eid : ℕ} (heid : eid < G.m) :
       | succ k =>
         have hk' : k < t.length := by simpa using hk
         have := ih k hk'
-        simpa [List.flatMap_cons, show 2 * (k + 1) = (2 * k + 1) + 1 by omega] using this
-  have hidx : 2 + eid + eid = (2 * eid + 1) + 1 := by omega
+        simpa [List.flatMap_cons, show 2 * (k + 1) = (2 * k + 1) + 1 by wr_omega] using this
+  have hidx : 2 + eid + eid = (2 * eid + 1) + 1 := by wr_omega
   change (G.n :: G.m :: G.edges.flatMap fun e => [e.1, e.2])[2 + eid + eid]'_ = _
   simp only [hidx, List.getElem_cons_succ]
   exact hflat G.edges eid heid
 
 theorem graph_enc_edge2_getD (G : Graph) {eid : ℕ} (heid : eid < G.m) :
-    G.encode[2 + eid + eid + 1]'(by rw [graph_encode_len_trim]; omega) = (G.edges.getD eid (0, 0)).2 := by
+    G.encode[2 + eid + eid + 1]'(by rw [graph_encode_len_trim]; wr_omega) = (G.edges.getD eid (0, 0)).2 := by
   rw [List.getD_eq_getElem _ _ heid]
   have hflat : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
       (es.flatMap fun e => [e.1, e.2])[2 * k + 1]'(by
         have : (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
-          clear hk; induction es with | nil => simp | cons _ t ih => simp [ih]; omega
-        omega) = (es[k]'hk).2 := by
+          clear hk; induction es with | nil => simp | cons _ t ih => simp [ih]; wr_omega
+        wr_omega) = (es[k]'hk).2 := by
     intro es; induction es with
     | nil => intro _ hk; simp at hk
     | cons _ t ih =>
@@ -484,8 +484,8 @@ theorem graph_enc_edge2_getD (G : Graph) {eid : ℕ} (heid : eid < G.m) :
       | succ k =>
         have hk' : k < t.length := by simpa using hk
         have := ih k hk'
-        simpa [List.flatMap_cons, show 2 * (k + 1) + 1 = ((2 * k + 1) + 1) + 1 by omega] using this
-  have hidx : 2 + eid + eid + 1 = ((2 * eid + 1) + 1) + 1 := by omega
+        simpa [List.flatMap_cons, show 2 * (k + 1) + 1 = ((2 * k + 1) + 1) + 1 by wr_omega] using this
+  have hidx : 2 + eid + eid + 1 = ((2 * eid + 1) + 1) + 1 := by wr_omega
   change (G.n :: G.m :: G.edges.flatMap fun e => [e.1, e.2])[2 + eid + eid + 1]'_ = _
   simp only [hidx, List.getElem_cons_succ]
   exact hflat G.edges eid heid

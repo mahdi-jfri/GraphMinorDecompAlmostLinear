@@ -32,7 +32,7 @@ namespace MinorDecomp
 lemma wsW_bound {s a : ℕ} (ha : a < s) : 320 * (a * s) + 370 * a + 440 ≤ wsW s := by
   unfold wsW
   have h1 : a * s ≤ s * s := Nat.mul_le_mul_right s ha.le
-  nlinarith
+  wr_nlinarith
 
 /-- A call with a branching of the second type: the scan, the test, the branches and `200`
 steps fit in the cost of the call. -/
@@ -40,11 +40,11 @@ lemma wsRecCost_free {s k a b c : ℕ} (ha : a < s) (hb : b < k) (hc : c ≤ k) 
     a * (45 * s + 60) + 20 + (a * (115 * s + 240) + 200) +
         (a * (s * wsBrTurn s k a b c + 70) + 20) + 200 ≤ wsRecCost s k a b c := by
   unfold wsBrTurn wsRecCost
-  rw [show 2 * k - (b + 1) - c = 2 * k - b - c - 1 by omega,
-    show 2 * k - b - (c + 1) = 2 * k - b - c - 1 by omega]
+  rw [show 2 * k - (b + 1) - c = 2 * k - b - c - 1 by wr_omega,
+    show 2 * k - b - (c + 1) = 2 * k - b - c - 1 by wr_omega]
   have hf := wsTree_free (s := s) (d := s - (a + 1)) (β := 2 * k - b - c) (q := 2 * (a * s))
-    (by omega) (by nlinarith [Nat.mul_le_mul_right s ha.le])
-  rw [show s - (a + 1) + 1 = s - a by omega] at hf
+    (by wr_omega) (by wr_nlinarith [Nat.mul_le_mul_right s ha.le])
+  rw [show s - (a + 1) + 1 = s - a by wr_omega] at hf
   generalize wsTree s (s - (a + 1)) (2 * k - b - c - 1) = X at *
   generalize wsTree s (s - a) (2 * k - b - c) = Y at *
   have hW := wsW_bound ha
@@ -55,7 +55,7 @@ lemma wsRecCost_free {s k a b c : ℕ} (ha : a < s) (hb : b < k) (hc : c ≤ k) 
   have e2 : W * (1 + 2 * (a * s) * X) = W + 2 * (a * s) * (W * X) := by ring
   rw [e]
   rw [e2] at hY
-  nlinarith
+  wr_nlinarith
 
 /-- A call with a branching of the first type: the scan, the two children and `200` steps fit in
 the cost of the call. -/
@@ -64,9 +64,9 @@ lemma wsRecCost_forced {s k a b c : ℕ} (ha : a < s) (hb : b < k) (hc : c ≤ k
         (wsRecCost s k (a + 1) (b + 1) c + wsRecCost s k (a + 1) b c + 80) + 200 ≤
       wsRecCost s k a b c := by
   unfold wsRecCost
-  rw [show 2 * k - (b + 1) - c = 2 * k - b - c - 1 by omega]
-  have hf := wsTree_forced s (s - (a + 1)) (β := 2 * k - b - c) (by omega)
-  rw [show s - (a + 1) + 1 = s - a by omega] at hf
+  rw [show 2 * k - (b + 1) - c = 2 * k - b - c - 1 by wr_omega]
+  have hf := wsTree_forced s (s - (a + 1)) (β := 2 * k - b - c) (by wr_omega)
+  rw [show s - (a + 1) + 1 = s - a by wr_omega] at hf
   generalize wsTree s (s - (a + 1)) (2 * k - b - c - 1) = X at *
   generalize wsTree s (s - (a + 1)) (2 * k - b - c) = X' at *
   generalize wsTree s (s - a) (2 * k - b - c) = Y at *
@@ -75,13 +75,13 @@ lemma wsRecCost_forced {s k a b c : ℕ} (ha : a < s) (hb : b < k) (hc : c ≤ k
   have hY := Nat.mul_le_mul_left W hf
   have e2 : W * (1 + X' + X) = W + W * X' + W * X := by ring
   rw [e2] at hY
-  have : a * (45 * s + 60) ≤ 320 * (a * s) + 370 * a := by nlinarith
-  omega
+  have : a * (45 * s + 60) ≤ 320 * (a * s) + 370 * a := by wr_nlinarith
+  wr_omega
 
 lemma wsRecCost_ge (s k a b c : ℕ) : 400 ≤ wsRecCost s k a b c := by
   unfold wsRecCost wsW
   have h1 := one_le_wsTree s (s - a) (2 * k - b - c)
-  have h2 : 400 ≤ 400 * (s + 1) * (s + 1) := by nlinarith
+  have h2 : 400 ≤ 400 * (s + 1) * (s + 1) := by wr_nlinarith
   calc 400 ≤ 400 * (s + 1) * (s + 1) := h2
     _ ≤ 400 * (s + 1) * (s + 1) * wsTree s (s - a) (2 * k - b - c) := Nat.le_mul_of_pos_right _ h1
 
@@ -132,7 +132,7 @@ theorem wsRec_meets {w : ℕ} {p : Program} {f scan test two br br1 : ℕ}
   have hprune : (s ≤ Dl.length ∨ k ≤ R.card) → WsNone G s k v X Dl.toFinset R := by
     intro h D₂ R₂ hp₂ he
     have := wsExt_card hp₂ he
-    omega
+    wr_omega
   have hDL : ∀ u ∈ Dl, u < G.n ∧ (N u).length < s := fun u hu =>
     (hN.mem_lowDeg hG).mp (hS.2.1 (List.mem_toFinset.mpr hu))
   have hNn : ∀ x < G.n, ∀ y ∈ N x, y < G.n := fun x hx y hy =>
@@ -141,7 +141,7 @@ theorem wsRec_meets {w : ℕ} {p : Program} {f scan test two br br1 : ℕ}
   · sep_step
     · have hDs : Dl.length < s := hcond
       have hRk : R.card < k := hcond_1
-      have hμ' : s - (Dl.length + 1) < M := by omega
+      have hμ' : s - (Dl.length + 1) < M := by wr_omega
       sep_step
       sep_step from (G.n, N, s, Dl, buf, R)
       rename' h => hs0, h_1 => hs1
@@ -155,12 +155,12 @@ theorem wsRec_meets {w : ℕ} {p : Program} {f scan test two br br1 : ℕ}
           have hbN : b ∈ N a := ((hN a han).2 b).mpr hab
           have hbs := ((hN.mem_lowDeg hG).mp (Finset.mem_sdiff.mp hb).1).2
           have := hs0 hcond_2 a ha b hbN (Finset.mem_sdiff.mp hb).2
-          omega
-        have hpair : IsWSPair G s k v Dl.toFinset R := hS.isWSPair (by omega) hRk hcl0
+          wr_omega
+        have hpair : IsWSPair G s k v Dl.toFinset R := hS.isWSPair (by wr_omega) hRk hcl0
         sep_step
         sep_step from (G.n, N, s, k, X, Dl, buf, R, ob)
         rename' h => hobl, h_1 => ht1, h_2 => ht0
-        have hob' : ob'.length = s := by omega
+        have hob' : ob'.length = s := by wr_omega
         have hDn : Dl.toFinset ⊆ Finset.range G.n := fun u hu =>
           Finset.mem_range.mpr (hDL u (List.mem_toFinset.mp hu)).1
         have hfc := wsRecCost_free hDs hRk hPk
@@ -229,7 +229,7 @@ theorem wsRec_meets {w : ℕ} {p : Program} {f scan test two br br1 : ℕ}
         obtain ⟨e1, e2⟩ := wsExt_insert he hyD₂
         by_cases hyR : y - 1 ∈ R₂
         · exact n1 D₂ R₂ hp₂ (e1 hyR)
-        · exact n2 (by simp; omega) D₂ R₂ hp₂ (e2 hyR)
+        · exact n2 (by simp; wr_omega) D₂ R₂ hp₂ (e2 hyR)
     · sep_run
   · sep_run
 

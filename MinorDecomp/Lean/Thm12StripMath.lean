@@ -189,14 +189,14 @@ lemma stripG_isValid (hG : G.IsSimple) : (stripG G k).IsValid := (stripG_elim hG
 
 lemma stripG_isSimple (hG : G.IsSimple) : (stripG G k).IsSimple := by
   classical
-  set φl := elPhi G.n (isoList G) with hφl
+  wr_set φl := elPhi G.n (isoList G) with hφl
   have hidx : ∀ a ∈ φl, ∀ b ∈ φl, φl.idxOf a = φl.idxOf b → a = b := by
     intro a ha b hb h
     have ha' := List.getElem_idxOf (List.idxOf_lt_length_of_mem ha)
     have hb' := List.getElem_idxOf (List.idxOf_lt_length_of_mem hb)
     rw [← ha', ← hb']
     simp only [h]
-  set L := G.edges.filter (fun e => decide (e.1 ∈ φl ∧ e.2 ∈ φl)) with hL
+  wr_set L := G.edges.filter (fun e => decide (e.1 ∈ φl ∧ e.2 ∈ φl)) with hL
   have hLmem : ∀ e ∈ L, e ∈ G.edges ∧ e.1 ∈ φl ∧ e.2 ∈ φl := by
     intro e he
     have := List.mem_filter.mp he
@@ -273,15 +273,15 @@ lemma HGraph.ofGraphNat_isNormal {G : Graph} (hG : G.IsValid)
   rw [HGraph.ofGraphNat_verts hG, Finset.mem_range] at hv
   obtain ⟨e, he, hve⟩ := hno v hv
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem he
-  refine Finset.one_lt_card.mpr ⟨v, ?_, G.n + j, ?_, by omega⟩
+  refine Finset.one_lt_card.mpr ⟨v, ?_, G.n + j, ?_, by wr_omega⟩
   · refine Finset.mem_filter.mpr ⟨?_, ?_⟩
-    · simp only [HGraph.ofGraphNat, Finset.mem_range]; omega
+    · simp only [HGraph.ofGraphNat, Finset.mem_range]; wr_omega
     · simp [HGraph.ofGraphNat, hv]
   · refine Finset.mem_filter.mpr ⟨?_, ?_⟩
-    · simp only [HGraph.ofGraphNat, Finset.mem_range, Graph.m]; omega
+    · simp only [HGraph.ofGraphNat, Finset.mem_range, Graph.m]; wr_omega
     · have hget : G.edges.getD (G.n + j - G.n) (0, 0) = G.edges[j] := by
-        rw [show G.n + j - G.n = j by omega, List.getD_eq_getElem _ _ hj]
-      simp only [HGraph.ofGraphNat, show ¬ G.n + j < G.n by omega, ite_false, hget]
+        rw [show G.n + j - G.n = j by wr_omega, List.getD_eq_getElem _ _ hj]
+      simp only [HGraph.ofGraphNat, show ¬ G.n + j < G.n by wr_omega, ite_false, hget]
       rcases hve with h | h
       · rw [h]; exact Finset.mem_insert_self _ _
       · rw [h]; exact Finset.mem_insert_of_mem (Finset.mem_singleton_self _)
@@ -316,7 +316,7 @@ lemma mem_stripT_bag (hT : ∀ t : Fin T.k, ∀ v ∈ T.bag t, v < G.n) {t x : �
     have htk : t < T.k := by
       by_contra h
       simp [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by
-        simp [TreeDecomp.k] at h; omega)] at hvb
+        simp [TreeDecomp.k] at h; wr_omega)] at hvb
     have hvn : v < G.n := hT ⟨t, htk⟩ v (List.mem_toFinset.mpr hvb)
     have hvl : v ∉ isoList G := fun h => hvne (mem_isoList.mp h).2
     obtain ⟨h1, h2⟩ := stripPsi_spec hvn hvl
@@ -344,7 +344,7 @@ lemma stripT_adj (i j : Fin T.k) :
 theorem stripT_isTreeDecomposition {k : ℕ} (hG : G.IsSimple) (hT : T.IsTreeDecomposition G)
     (hm : 1 ≤ G.m) : (stripT G T).IsTreeDecomposition (stripG G k) := by
   have hb := hT.2.2.2.2.1
-  set σ := stripTEquiv G T
+  wr_set σ := stripTEquiv G T
   have hadj := stripT_adj (G := G) (T := T)
   have hσb : ∀ (i : Fin T.k) x, x ∈ (stripT G T).bag (σ i) ↔
       x < stripN G ∧ stripPhi G x ∈ T.bag i := fun i x => by
@@ -354,7 +354,7 @@ theorem stripT_isTreeDecomposition {k : ℕ} (hG : G.IsSimple) (hT : T.IsTreeDec
   refine ⟨fun e he => ?_, hT.2.1, (TreeDecomp.treeIsoOfEquiv σ hadj).isTree_iff.mp hT.2.2.1,
     fun h0 => ?_, fun t x hx => ?_, fun x hx => ?_, fun e he => ?_, fun x hx => ?_⟩
   · rw [stripT_treeEdges] at he; rw [hk]; exact hT.1 e he
-  · have := two_le_stripN hG hm; rw [stripG_n] at h0; omega
+  · have := two_le_stripN hG hm; rw [stripG_n] at h0; wr_omega
   · exact ((mem_stripT_bag hb).mp hx).1
   · rw [stripG_n] at hx
     obtain ⟨h1, _⟩ := stripPhi_mem (G := G) hx
@@ -389,7 +389,7 @@ theorem stripT_adh (hT : T.IsTreeDecomposition G) {a : ℕ}
     ∀ s t : Fin (stripT G T).k, (stripT G T).tree.Adj s t →
       ((stripT G T).bag s ∩ (stripT G T).bag t).card ≤ a := by
   have hb := hT.2.2.2.2.1
-  set σ := stripTEquiv G T
+  wr_set σ := stripTEquiv G T
   intro s t hst
   obtain ⟨s', rfl⟩ := σ.surjective s
   obtain ⟨t', rfl⟩ := σ.surjective t
@@ -409,15 +409,15 @@ theorem stripT_isUnbreakable {k s k' : ℕ} (hG : G.IsSimple) (hT : T.IsTreeDeco
     (hU : T.IsUnbreakable G s k') : (stripT G T).IsUnbreakable (stripG G k) s k' := by
   classical
   have hb := hT.2.2.2.2.1
-  set σ := stripTEquiv G T
+  wr_set σ := stripTEquiv G T
   intro t A0 B0 hsep hord
   obtain ⟨t', rfl⟩ := σ.surjective t
   have hA0 : ∀ x ∈ A0, x < stripN G := fun x hx =>
     Finset.mem_range.mp (hsep.subset_range_left hx)
   have hB0 : ∀ x ∈ B0, x < stripN G := fun x hx =>
     Finset.mem_range.mp (hsep.subset_range_right hx)
-  set A := A0.image (stripPhi G) ∪ (isoList G).toFinset with hA
-  set B := B0.image (stripPhi G) with hB
+  wr_set A := A0.image (stripPhi G) ∪ (isoList G).toFinset with hA
+  wr_set B := B0.image (stripPhi G) with hB
   have hmemA : ∀ x ∈ A0, stripPhi G x ∈ A := fun x hx =>
     Finset.mem_union_left _ (Finset.mem_image_of_mem _ hx)
   have hmemB : ∀ x ∈ B0, stripPhi G x ∈ B := fun x hx => Finset.mem_image_of_mem _ hx
@@ -528,7 +528,7 @@ lemma liftTD_bag_new' {t : ℕ} (ht : D0.k ≤ t) (hi : t - D0.k < (isoList G).l
 lemma liftTD_inter_new (hD0 : D0.IsTreeDecomposition (stripG G k')) {t u : Fin (liftTD G D0).k}
     (ht : D0.k ≤ t.1) (hut : u ≠ t) : (liftTD G D0).bag t ∩ (liftTD G D0).bag u = ∅ := by
   have hk : (liftTD G D0).k = D0.k + (isoList G).length := liftTD_k
-  have hi : t.1 - D0.k < (isoList G).length := by have := t.2; omega
+  have hi : t.1 - D0.k < (isoList G).length := by have := t.2; wr_omega
   have htb : (liftTD G D0).bag t = {(isoList G).getD (t.1 - D0.k) 0} := liftTD_bag_new' ht hi
   rw [htb, Finset.singleton_inter_of_notMem]
   intro hw
@@ -537,13 +537,13 @@ lemma liftTD_inter_new (hD0 : D0.IsTreeDecomposition (stripG G k')) {t u : Fin (
     obtain ⟨x, hx, hxw⟩ := Finset.mem_image.mp hw
     have hxn : x < stripN G := hD0.2.2.2.2.1 ⟨u.1, hu⟩ x hx
     exact (stripPhi_mem (G := G) hxn).2 (by simp only [stripPhi]; rw [hxw]; exact getD_mem_of_lt hi)
-  · have hj : u.1 - D0.k < (isoList G).length := by have := u.2; omega
+  · have hj : u.1 - D0.k < (isoList G).length := by have := u.2; wr_omega
     have hub : (liftTD G D0).bag u = {(isoList G).getD (u.1 - D0.k) 0} :=
-      liftTD_bag_new' (by omega) hj
+      liftTD_bag_new' (by wr_omega) hj
     rw [hub, Finset.mem_singleton] at hw
     rw [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ hj] at hw
     have := (nodup_isoList G).getElem_inj_iff.mp hw
-    exact hut (Fin.ext (by omega))
+    exact hut (Fin.ext (by wr_omega))
 
 /-- From a new leaf `t` to any other node there is a path adhesion that is empty: the first edge
 of the path leaves `t`. -/
@@ -552,7 +552,7 @@ lemma liftTD_pathAdh_new (hD0 : D0.IsTreeDecomposition (stripG G k'))
     (hne : t ≠ t') :
     (liftTD G D0).IsPathAdhesion t t' ∅ ∧ (liftTD G D0).IsPathAdhesion t' t ∅ := by
   obtain ⟨p⟩ := hT.connected.preconnected t t'
-  set q := p.toPath with hq
+  wr_set q := p.toPath with hq
   have hqp : q.1.IsPath := q.2
   cases hc : q.1 with
   | nil => exact absurd rfl hne
@@ -585,7 +585,7 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
   have hSimp : ∀ w ∈ isoList G, G.IsIkSimplicial k w ∧ (G.nbrFinset w).card < k :=
     fun w hw => by
       rw [Graph.IsIkSimplicial, nbrFinset_of_mem_isoList hw]
-      exact ⟨⟨isoList_lt hw, by simp⟩, by simp; omega⟩
+      exact ⟨⟨isoList_lt hw, by simp⟩, by simp; wr_omega⟩
   have hTD : (liftTD G D0).IsTreeDecomposition G :=
     smallLiftTD_isTreeDecomposition hG.1 (isIndepSet_isoList G) (nodup_isoList G) he hN hD0t htw
   refine ⟨hTD, smallLiftTD_adhesion hSimp he hN hD0 fun i hi => (htw i hi).1, ?_⟩
@@ -596,7 +596,7 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
       X ⊆ (liftTD G D0).bag t → X.card ≤ 1 := fun t X ht hX => by
     have hi : t.1 - D0.k < (isoList G).length := by
       have := t.2; have := liftTD_k (G := G) (D0 := D0)
-      omega
+      wr_omega
     have htb : (liftTD G D0).bag t = {(isoList G).getD (t.1 - D0.k) 0} := liftTD_bag_new' ht hi
     rw [htb] at hX
     exact (Finset.card_le_card hX).trans (by simp)
@@ -605,14 +605,14 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
     have hS0 : S.card = 0 := by
       have := hsmall t₁ X₁ h₁ hX₁
       have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_left _ _))
-      omega
+      wr_omega
     by_cases h12 : t₁ = t₂
     · subst h12
       exfalso
       have hc1 : 0 < X₁.card := by
-        have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_left _ _)); omega
+        have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_left _ _)); wr_omega
       have hc2 : 0 < X₂.card := by
-        have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_right _ _)); omega
+        have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_right _ _)); wr_omega
       obtain ⟨a, ha⟩ := Finset.card_pos.mp hc1
       obtain ⟨b, hb⟩ := Finset.card_pos.mp hc2
       have hab : a = b := by
@@ -620,7 +620,7 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
         have h2 := hX₂ hb
         have hi : t₁.1 - D0.k < (isoList G).length := by
           have := t₁.2; have := liftTD_k (G := G) (D0 := D0)
-          omega
+          wr_omega
         have htb : (liftTD G D0).bag t₁ = {(isoList G).getD (t₁.1 - D0.k) 0} :=
           liftTD_bag_new' h₁ hi
         rw [htb, Finset.mem_singleton] at h1 h2
@@ -636,14 +636,14 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
     have hS0 : S.card = 0 := by
       have := hsmall t₂ X₂ h₂ hX₂
       have := lt_of_lt_of_le hcard (min_le_of_right_le (min_le_right _ _))
-      omega
+      wr_omega
     have h12 : t₂ ≠ t₁ := fun h => h₁ (h ▸ h₂)
     exact ⟨∅, (liftTD_pathAdh_new hD0t hTr h₂ h12).2, by simp⟩
   -- both nodes are old: use the leanness of `D₀`
   push Not at h₁ h₂
   have hKle : D0.k ≤ (liftTD G D0).k := by
     have := liftTD_k (G := G) (D0 := D0)
-    omega
+    wr_omega
   let g : D0.tree →g (liftTD G D0).tree :=
     ⟨Fin.castLE hKle, fun {i j} h => smallLiftTD_adj.mpr
       ⟨fun hij => h.ne (Fin.ext (by simpa using congrArg Fin.val hij)),
@@ -657,9 +657,9 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
   have hbn : ∀ (c : Fin D0.k), ∀ x ∈ D0.bag c, x < stripN G := fun c x hx =>
     hD0t.2.2.2.2.1 c x hx
   -- the sets and the separator, pulled back by `φ`
-  set Y₁ := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X₁
-  set Y₂ := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X₂
-  set S' := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ S
+  wr_set Y₁ := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X₁
+  wr_set Y₂ := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X₂
+  wr_set S' := (Finset.range (stripN G)).filter fun x => stripPhi G x ∈ S
   have hY : ∀ (c : Fin D0.k) (X : Finset ℕ), X ⊆ (liftTD G D0).bag (g c) →
       ((Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X) ⊆ D0.bag c ∧
         X.card ≤ ((Finset.range (stripN G)).filter fun x => stripPhi G x ∈ X).card := by
@@ -704,7 +704,7 @@ theorem liftTD_isLean (hG : G.IsSimple) (hk : 1 ≤ k) (hD0 : D0.IsLean (stripG 
     have hc₁' : X₁.card ≤ Y₁.card := hc₁
     have hc₂' : X₂.card ≤ Y₂.card := hc₂
     simp only [lt_min_iff]
-    omega
+    wr_omega
   obtain ⟨A0, ⟨p, hp, u, v, huv, rfl⟩, hA0⟩ := hD0.2.2 a b Y₁ Y₂ hY₁ hY₂ S' hsep' hcard'
   refine ⟨(liftTD G D0).bag (g u) ∩ (liftTD G D0).bag (g v),
     ⟨p.map g, hp.map hginj, g u, g v, ?_, rfl⟩, ?_⟩

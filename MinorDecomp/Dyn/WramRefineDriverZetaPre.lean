@@ -124,7 +124,7 @@ lemma refZetaDPIso_val_le {c k ℓ n : ℕ} {G : SimpleGraph ℕ} {AT : Annotate
     (h : zetaDPIso c k ℓ AT hbin Tpref (refClosureRun c ℓ AT hAT hbin) x q W' = dpVal s d) :
     s ≤ n ∧ d ≤ n * Fintype.card V := by
   unfold zetaDPIso at h
-  set S := Finset.univ.filter fun q' => BKCharIso q q'
+  wr_set S := Finset.univ.filter fun q' => BKCharIso q q'
   have hSne : S.Nonempty := by
     by_contra hne
     rw [Finset.not_nonempty_iff_eq_empty] at hne
@@ -315,13 +315,13 @@ theorem refZetaCtx_valid {ws M k numColors m : ℕ} {φ : MSO2Formula numColors}
   have hhi : 2 * (s.n * m) / (h.cap + 1) ≤ 2 * s.n := by
     refine Nat.div_le_of_le_mul ?_
     rw [show 2 * (s.n * m) = 2 * s.n * m by ring, Nat.mul_comm (h.cap + 1)]
-    exact Nat.mul_le_mul_left _ (by omega)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
   unfold ZetaTDCtx.Valid
   refine ⟨RefZetaCfgIn.cfg_dimsValid rfl, rfl, rfl, rfl, rfl, hR.nid_inj, hR.nid_lt, hpl, hll,
     hrl, hbll, hbag, hedg, hv.dep_len, hstl, hiL, hR.parent_eq, fun v => ?_, fun v => ?_,
     hdep, fun x hx => ?_, hisApp, fun v hv' q W' sv dv hval => ?_, by
-      change 2 * s.n < 2 ^ ws; omega, by
-      change 2 * (s.n * m) / (h.cap + 1) < 2 ^ ws; omega, hws2⟩
+      change 2 * s.n < 2 ^ ws; wr_omega, by
+      change 2 * (s.n * m) / (h.cap + 1) < 2 ^ ws; wr_omega, hws2⟩
   · obtain ⟨h00, h10, h01, h11, hlle, hrle⟩ := hR.children_eq v
     exact refChildren_zetaFormat hR.nid_inj h00 h10 h01 h11 hlle hrle
   · refine ⟨hR.bagLen_eq v, hR.bag_eq v, ?_, ?_⟩
@@ -339,7 +339,7 @@ theorem refZetaCtx_valid {ws M k numColors m : ℕ} {φ : MSO2Formula numColors}
     have hcard : p.2.verts.card - (D.adhesion x).card ≤ Y.card := by
       rw [hverts]
       have := Finset.card_union_le Y (D.adhesion x)
-      omega
+      wr_omega
     have h1 : p.1 + D.tree.depth x * (p.2.verts.card - (D.adhesion x).card) ≤
         leanSmallClosureC k * m :=
       calc _ ≤ p.1 + D.tree.depth x * Y.card := by gcongr
@@ -347,7 +347,7 @@ theorem refZetaCtx_valid {ws M k numColors m : ℕ} {φ : MSO2Formula numColors}
         _ ≤ leanSmallClosureC k * m := by
           rw [Fintype.card_fin]; exact Nat.mul_le_mul_right _ hYle
     change p.1 + D.tree.depth x * (p.2.verts.card - (D.adhesion x).card) < 2 ^ ws
-    omega
+    wr_omega
   · have := refZetaDPIso_val_le hv.isAnn hv.isBin hpref hv' hval
     rw [Fintype.card_fin] at this
     exact this
@@ -387,11 +387,11 @@ lemma refChild_of_slot (hv : RefDynValid M k φ h a s D nid W) (w : Fin m) {x : 
   obtain ⟨-, -, -, h0, h1, h2⟩ := refChildSlots hv w
   rcases D.tree.binary_children_cases hv.isBin w with hc | ⟨y, hc⟩ | ⟨y, z, hyz, hc⟩
   · obtain ⟨hl, hr⟩ := h0 hc
-    rcases hx with rfl | rfl <;> omega
+    rcases hx with rfl | rfl <;> wr_omega
   · rcases h1 y hc with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rcases hx with rfl | rfl
     · exact ⟨y, by simp [hc], hl.symm⟩
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
     · exact ⟨y, by simp [hc], hr.symm⟩
   · rcases h2 y z hyz hc with ⟨hl, hr⟩ | ⟨hl, hr⟩ <;> rcases hx with rfl | rfl
     · exact ⟨y, by simp [hc], hl.symm⟩
@@ -464,7 +464,7 @@ theorem refPrepApps_lift (hv : RefDynValid M k φ h a s D nid W) {Wl : List (Fin
       obtain ⟨-, hrle, hne, -⟩ := refChildSlots hv w
       rcases Nat.lt_or_ge (a.right.getD (nid w) h.cap) h.cap with hr | hr
       · exact hne hl hr
-      · omega
+      · wr_omega
   refine ⟨A, List.Nodup.of_map nid (hA ▸ hLnd), fun y => ⟨hAP y, fun hy => ?_⟩, hA⟩
   obtain ⟨hyW, w, hwW, hpw⟩ := (D.tree.mem_appendices_iff).mp hy
   have hyL : nid y ∈ refPrepApps (refPrepIn h a nid Wl isApp0) := by
@@ -495,17 +495,17 @@ theorem refOrder_bottomUp {Wl A : List (Fin m)} (hW : RefPrefixOk D Wl) (hA : A.
       have hlt : i < A.length := Nat.lt_of_not_le hlt'
       rw [List.getElem_append_left hlt] at hnot
       exact hnot ((hAmem _).mp (List.getElem_mem hlt))
-    have hj : i - A.length < Wl.length := by rw [List.length_append] at hi; omega
+    have hj : i - A.length < Wl.length := by rw [List.length_append] at hi; wr_omega
     rw [List.getElem_append_right hiA] at hnot hch
     by_cases hchW : ch ∈ Wl
     · obtain ⟨j, hjl, rfl⟩ := List.getElem_of_mem hchW
       have hjlt := hW.bottomUp j (i - A.length) hjl hj ((D.tree.mem_children_iff).mp hch)
-      have hidx : A.length + j < i := by omega
-      have hget : (A ++ Wl)[A.length + j]'(by rw [List.length_append]; omega) = Wl[j] := by
-        rw [List.getElem_append_right (by omega)]
+      have hidx : A.length + j < i := by wr_omega
+      have hget : (A ++ Wl)[A.length + j]'(by rw [List.length_append]; wr_omega) = Wl[j] := by
+        rw [List.getElem_append_right (by wr_omega)]
         simp
       rw [← hget]
-      exact List.mem_iff_getElem.mpr ⟨A.length + j, by rw [List.length_take]; omega,
+      exact List.mem_iff_getElem.mpr ⟨A.length + j, by rw [List.length_take]; wr_omega,
         by rw [List.getElem_take]⟩
     · have hchA : ch ∈ A := (hAmem ch).mpr ((D.tree.mem_appendices_iff).mpr
         ⟨fun h' => hchW (List.mem_toFinset.mp h'), _, List.mem_toFinset.mpr (List.getElem_mem hj),
@@ -581,12 +581,12 @@ theorem refZetaStagePre_of_dyn {ws : ℕ} (hv : RefDynValid M k φ h a s D nid W
           (hWW ▸ List.toFinset_nonempty_iff Wl |>.mpr hW.ne) pIsApp isApp,
         A ++ Wl, tabs0, lens0⟩, s.n, selIdx0, lamIdx0, List.replicate s.n 0, vToX0⟩ := by
   subst hWW
-  refine ⟨refZetaCtx_valid hv _ _ hiL hisApp hdep (by omega) (by dsimp only at hws2 ⊢; omega),
+  refine ⟨refZetaCtx_valid hv _ _ hiL hisApp hdep (by wr_omega) (by dsimp only at hws2 ⊢; wr_omega),
     refOrder_bottomUp hW hA hAmem, htabs, hlens, hsel, hlam, refMarkSetRep_zero hvToX, rfl, ?_,
     fun v _ x hx => Finset.mem_range.mp (hv.isAnn.1.1 v hx),
     fun a' _ p hp x hx => Finset.mem_range.mp (refClosureRun_verts_mem hv.isAnn hv.isBin a' p hp
-      x hx), by change (A ++ Wl).length + 64 < 2 ^ ws; omega, hws2⟩
-  have hkl : k ≤ dynEllAut k := by unfold dynEllAut leanDynWidth; omega
+      x hx), by change (A ++ Wl).length + 64 < 2 ^ ws; wr_omega, hws2⟩
+  have hkl : k ≤ dynEllAut k := by unfold dynEllAut leanDynWidth; wr_omega
   obtain ⟨Y, hY1, hY2⟩ := lemma_4_2_unconditional hkl htw hv.isAnn.1 hv.width_all hW.isPrefix
   refine ⟨Y, hY1, ?_⟩
   have hc : 8 * (dynEllAut k + 1) ^ 4 = leanSmallClosureC k := by

@@ -39,23 +39,23 @@ private lemma graph_encode_getD'' (H : Graph) :
     intro ps; induction ps with
     | nil => exact ⟨rfl, fun j => Fin.elim0 j⟩
     | cons p tl ih =>
-      refine ⟨by simp [List.flatMap_cons, ih.1]; omega, fun ⟨j, hj⟩ => ?_⟩
+      refine ⟨by simp [List.flatMap_cons, ih.1]; wr_omega, fun ⟨j, hj⟩ => ?_⟩
       cases j with
       | zero => simp [List.flatMap_cons]
       | succ j =>
-        have hj' : j < tl.length := by simp at hj; omega
+        have hj' : j < tl.length := by simp at hj; wr_omega
         have h := ih.2 ⟨j, hj'⟩
-        simpa [List.flatMap_cons, show 2 * (j + 1) = (2 * j) + 2 by omega,
-          show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by omega] using h
+        simpa [List.flatMap_cons, show 2 * (j + 1) = (2 * j) + 2 by wr_omega,
+          show 2 * (j + 1) + 1 = (2 * j + 1) + 2 by wr_omega] using h
   have hf := hflat H.edges
-  refine ⟨rfl, rfl, by simp [Graph.encode, encPairs, Graph.m, hf.1]; omega, fun j => ?_⟩
+  refine ⟨rfl, rfl, by simp [Graph.encode, encPairs, Graph.m, hf.1]; wr_omega, fun j => ?_⟩
   have h := hf.2 j
   have h1 : H.encode.getD (2 + 2 * j.1) 0 =
       (H.edges.flatMap fun p => [p.1, p.2]).getD (2 * j.1) 0 := by
-    simp only [Graph.encode, encPairs, show 2 + 2 * j.1 = (2 * j.1) + 2 by omega]; rfl
+    simp only [Graph.encode, encPairs, show 2 + 2 * j.1 = (2 * j.1) + 2 by wr_omega]; rfl
   have h2 : H.encode.getD (2 + 2 * j.1 + 1) 0 =
       (H.edges.flatMap fun p => [p.1, p.2]).getD (2 * j.1 + 1) 0 := by
-    simp only [Graph.encode, encPairs, show 2 + 2 * j.1 + 1 = (2 * j.1 + 1) + 2 by omega]; rfl
+    simp only [Graph.encode, encPairs, show 2 + 2 * j.1 + 1 = (2 * j.1 + 1) + 2 by wr_omega]; rfl
   exact ⟨h1.trans h.1, h2.trans h.2⟩
 
 /-- The map whose flag tables are `xs`, `ys` and `zs`, with each entry read modulo `F`. -/
@@ -148,12 +148,12 @@ theorem exists_embedCand_iff {H : Graph} (hV : H.IsValid) (g : ℕ) (ori : Bool)
       (∀ v ∈ ws, v < F) ∧ EmbedCand H F g ori ws) ↔ H.EmbedsIn (2 - (g : ℤ)) (ori = true) := by
   constructor
   · rintro ⟨F, hF, -, ws, -, -, hlen, hv0, hv1, hv2, hp, hc⟩
-    set M := tableMap F (ws.take F) ((ws.drop F).take F) ((ws.drop (2 * F)).take F) with hM
-    set tl := ws.drop (3 * F) with htl
-    have hl0 : (ws.take F).length = F := by simp; omega
-    have hl1 : ((ws.drop F).take F).length = F := by simp; omega
-    have hl2 : ((ws.drop (2 * F)).take F).length = F := by simp; omega
-    have htll : tl.length = H.n + H.m := by simp [htl]; omega
+    wr_set M := tableMap F (ws.take F) ((ws.drop F).take F) ((ws.drop (2 * F)).take F) with hM
+    wr_set tl := ws.drop (3 * F) with htl
+    have hl0 : (ws.take F).length = F := by simp; wr_omega
+    have hl1 : ((ws.drop F).take F).length = F := by simp; wr_omega
+    have hl2 : ((ws.drop (2 * F)).take F).length = F := by simp; wr_omega
+    have htll : tl.length = H.n + H.m := by simp [htl]; wr_omega
     have e0 : List.ofFn (fun i => (M.t0 i).val) = ws.take F := ofFn_of_valid hl0 hv0
     have e1 : List.ofFn (fun i => (M.t1 i).val) = (ws.drop F).take F := ofFn_of_valid hl1 hv1
     have e2 : List.ofFn (fun i => (M.t2 i).val) = (ws.drop (2 * F)).take F :=
@@ -164,22 +164,22 @@ theorem exists_embedCand_iff {H : Graph} (hV : H.IsValid) (g : ℕ) (ori : Bool)
     have ip := (flagPair_iff' M.t0 M.t2).mp (by rw [e0, e2]; exact hp)
     obtain ⟨hbel, heul, hinj1, hinj2, hends, hori, hconn⟩ := hc
     have hlt : ∀ i < H.n + H.m, tl.getD i 0 < F := fun i hi => by
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact hbel _ (List.getElem_mem _)
     let φ : ℕ → Fin M.F := fun u => ⟨tl.getD u 0 % F, Nat.mod_lt _ hF⟩
     let ψ : Fin H.m → Fin M.F := fun j => ⟨tl.getD (H.n + j) 0 % F, Nat.mod_lt _ hF⟩
     have hφ : ∀ u < H.n, (φ u).val = tl.getD u 0 := fun u hu =>
-      Nat.mod_eq_of_lt (hlt u (by omega))
+      Nat.mod_eq_of_lt (hlt u (by wr_omega))
     have hψ : ∀ j : Fin H.m, (ψ j).val = tl.getD (H.n + j) 0 := fun j =>
-      Nat.mod_eq_of_lt (hlt _ (by omega))
+      Nat.mod_eq_of_lt (hlt _ (by wr_omega))
     refine ⟨M, ⟨hF, fun x => ⟨i0.1 x, i1.1 x, i2.1 x⟩, fun x => ⟨i0.2 x, i1.2 x, i2.2 x⟩, ip,
       hconn⟩, heul, hori, φ, ψ, ?_, ?_, ?_⟩
     · intro u hu v hv hsame
-      exact hinj1 u (by simp; omega) v (by simp; omega) (φ u) (φ v)
+      exact hinj1 u (by simp; wr_omega) v (by simp; wr_omega) (φ u) (φ v)
         (by rw [getD_take_of_lt hu, hφ u hu]) (by rw [getD_take_of_lt hv, hφ v hv])
         (Quot.eqvGen_exact hsame)
     · intro i j hsame
-      exact Fin.ext (hinj2 i.val (by simp; omega) j.val (by simp; omega) (ψ i) (ψ j)
+      exact Fin.ext (hinj2 i.val (by simp; wr_omega) j.val (by simp; wr_omega) (ψ i) (ψ j)
         (by rw [getD_drop', hψ i]) (by rw [getD_drop', hψ j]) (Quot.eqvGen_exact hsame))
     · intro j
       have hv1 : (H.edge j).1 < H.n := (hV _ (List.getElem_mem j.isLt)).1
@@ -189,8 +189,8 @@ theorem exists_embedCand_iff {H : Graph} (hV : H.IsValid) (g : ℕ) (ori : Bool)
       exact ⟨Quot.eqvGen_sound h.1, Quot.eqvGen_sound h.2⟩
   · intro hemb
     obtain ⟨M, hMF, hcl, hχ, ho, φ, ψ, hvi, hei, hends⟩ :=
-      (embedsIn_iff_exists_bounded hV (show (2 : ℤ) - g ≤ 2 by omega) ori).mp hemb
-    have hg : (2 - ((2 : ℤ) - g)).toNat = g := by omega
+      (embedsIn_iff_exists_bounded hV (show (2 : ℤ) - g ≤ 2 by wr_omega) ori).mp hemb
+    have hg : (2 - ((2 : ℤ) - g)).toNat = g := by wr_omega
     rw [hg] at hMF
     obtain ⟨hF, hinv, hfix, hpair, hconn⟩ := hcl
     let A := List.ofFn fun i => (M.t0 i).val
@@ -209,19 +209,19 @@ theorem exists_embedCand_iff {H : Graph} (hV : H.IsValid) (g : ℕ) (ori : Bool)
     have d2 : (A ++ (B ++ (C ++ (P ++ Q)))).drop (2 * M.F) = C ++ (P ++ Q) := by
       rw [two_mul, ← List.drop_drop, d1, List.drop_left' hB]
     have d3 : (A ++ (B ++ (C ++ (P ++ Q)))).drop (3 * M.F) = P ++ Q := by
-      rw [show 3 * M.F = 2 * M.F + M.F by omega, ← List.drop_drop, d2, List.drop_left' hC]
+      rw [show 3 * M.F = 2 * M.F + M.F by wr_omega, ← List.drop_drop, d2, List.drop_left' hC]
     have t1 : ((A ++ (B ++ (C ++ (P ++ Q)))).drop M.F).take M.F = B := by
       rw [d1, List.take_left' hB]
     have t2 : ((A ++ (B ++ (C ++ (P ++ Q)))).drop (2 * M.F)).take M.F = C := by
       rw [d2, List.take_left' hC]
     have hPQ : ∀ i < H.n, (P ++ Q).getD i 0 = (φ i).val := fun i hi => by
-      rw [List.getD_eq_getElem _ _ (by simp [hP, hQ]; omega), List.getElem_append_left (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [hP, hQ]; wr_omega), List.getElem_append_left (by wr_omega)]
       simp [P]
     have hPQ' : ∀ j : Fin H.m, (P ++ Q).getD (H.n + j) 0 = (ψ j).val := fun j => by
-      rw [List.getD_eq_getElem _ _ (by simp [hP, hQ]), List.getElem_append_right (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [hP, hQ]), List.getElem_append_right (by wr_omega)]
       simp [Q, hP]
-    refine ⟨M.F, hF, hMF, A ++ (B ++ (C ++ (P ++ Q))), by simp [hA, hB, hC, hP, hQ]; omega,
-      fun v hv => ?_, by simp [hA, hB, hC, hP, hQ]; omega, ?_⟩
+    refine ⟨M.F, hF, hMF, A ++ (B ++ (C ++ (P ++ Q))), by simp [hA, hB, hC, hP, hQ]; wr_omega,
+      fun v hv => ?_, by simp [hA, hB, hC, hP, hQ]; wr_omega, ?_⟩
     · simp only [List.mem_append, List.mem_ofFn, A, B, C, P, Q] at hv
       rcases hv with ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ | ⟨i, rfl⟩ <;> exact Fin.isLt _
     rw [t0, t1, t2, d3, tableMap_ofFn]
@@ -326,9 +326,9 @@ theorem embedCandTest_meets {w : ℕ} {p : Program} {f inv pair mapTest : ℕ}
   have hwk := d.hwk
   have hfit := d.hfit
   obtain ⟨e0, e1, elen, -⟩ := graph_encode_getD'' d.H
-  have g0 : d.H.encode[0]'(by omega) = d.H.n := by rw [← e0, List.getD_eq_getElem]
-  have g1 : d.H.encode[1]'(by omega) = d.H.m := by rw [← e1, List.getD_eq_getElem]
-  have hEM : 300 ≤ embedMapCost d.F d.H.n d.H.m := by unfold embedMapCost; omega
+  have g0 : d.H.encode[0]'(by wr_omega) = d.H.n := by rw [← e0, List.getD_eq_getElem]
+  have g1 : d.H.encode[1]'(by wr_omega) = d.H.m := by rw [← e1, List.getD_eq_getElem]
+  have hEM : 300 ≤ embedMapCost d.F d.H.n d.H.m := by unfold embedMapCost; wr_omega
   unfold embedCandCost
   sep_step; simp only [List.getElem_cons_zero] at hhPtr; subst hhPtr
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hnf; subst hnf
@@ -343,16 +343,16 @@ theorem embedCandTest_meets {w : ℕ} {p : Program} {f inv pair mapTest : ℕ}
   subst hhm'
   sep_step
   · have hlen : ws.length = 3 * d.F + d.H.n + d.H.m := by assumption
-    have hl0 : (ws.take d.F).length = d.F := by simp; omega
-    have hl1 : ((ws.drop d.F).take d.F).length = d.F := by simp; omega
-    have hl2 : ((ws.drop (2 * d.F)).take d.F).length = d.F := by simp; omega
-    have hl3 : (ws.drop (3 * d.F)).length = d.H.n + d.H.m := by simp; omega
+    have hl0 : (ws.take d.F).length = d.F := by simp; wr_omega
+    have hl1 : ((ws.drop d.F).take d.F).length = d.F := by simp; wr_omega
+    have hl2 : ((ws.drop (2 * d.F)).take d.F).length = d.F := by simp; wr_omega
+    have hl3 : (ws.drop (3 * d.F)).length = d.H.n + d.H.m := by simp; wr_omega
     have hws : ws.take d.F ++ ((ws.drop d.F).take d.F ++ ((ws.drop (2 * d.F)).take d.F ++
         ws.drop (3 * d.F))) = ws := by
       have f2 : ws.drop (3 * d.F) = (ws.drop (2 * d.F)).drop d.F := by
-        rw [List.drop_drop]; congr 1; omega
+        rw [List.drop_drop]; congr 1; wr_omega
       have f1 : ws.drop (2 * d.F) = (ws.drop d.F).drop d.F := by
-        rw [List.drop_drop]; congr 1; omega
+        rw [List.drop_drop]; congr 1; wr_omega
       rw [f2, List.take_append_drop, f1, List.take_append_drop, List.take_append_drop]
     have hsplit : Assn.list a ws = Assn.list a (ws.take d.F) *
         (Assn.list (a + d.F) ((ws.drop d.F).take d.F) *
@@ -370,38 +370,38 @@ theorem embedCandTest_meets {w : ℕ} {p : Program} {f inv pair mapTest : ℕ}
     · sep_apply hsplit.symm
       sep_run
       all_goals first
-        | exact ⟨fun h => by omega, fun h => by have := hv0.mpr h.2.1; omega⟩
+        | exact ⟨fun h => by wr_omega, fun h => by have := hv0.mpr h.2.1; wr_omega⟩
         | (unfold embedFrame; sep_entail)
-    have hV0 := hv0.mp (by omega)
+    have hV0 := hv0.mp (by wr_omega)
     sep_step
     sep_step from ((ws.drop d.F).take d.F) with _ hr1 hv1
     sep_step
     · sep_apply hsplit.symm
       sep_run
       all_goals first
-        | exact ⟨fun h => by omega, fun h => by have := hv1.mpr h.2.2.1; omega⟩
+        | exact ⟨fun h => by wr_omega, fun h => by have := hv1.mpr h.2.2.1; wr_omega⟩
         | (unfold embedFrame; sep_entail)
-    have hV1 := hv1.mp (by omega)
+    have hV1 := hv1.mp (by wr_omega)
     sep_step
     sep_step from ((ws.drop (2 * d.F)).take d.F) with _ hr2 hv2
     sep_step
     · sep_apply hsplit.symm
       sep_run
       all_goals first
-        | exact ⟨fun h => by omega, fun h => by have := hv2.mpr h.2.2.2.1; omega⟩
+        | exact ⟨fun h => by wr_omega, fun h => by have := hv2.mpr h.2.2.2.1; wr_omega⟩
         | (unfold embedFrame; sep_entail)
-    have hV2 := hv2.mp (by omega)
+    have hV2 := hv2.mp (by wr_omega)
     sep_step
     sep_step from (ws.take d.F, (ws.drop (2 * d.F)).take d.F) with _ hr3 hvp
     sep_step
     · sep_apply hsplit.symm
       sep_run
       all_goals first
-        | exact ⟨fun h => by omega, fun h => by have := hvp.mpr h.2.2.2.2.1; omega⟩
+        | exact ⟨fun h => by wr_omega, fun h => by have := hvp.mpr h.2.2.2.2.1; wr_omega⟩
         | (unfold embedFrame; sep_entail)
-    have hVP := hvp.mp (by omega)
+    have hVP := hvp.mp (by wr_omega)
     sep_step
-    set M := tableMap d.F (ws.take d.F) ((ws.drop d.F).take d.F) ((ws.drop (2 * d.F)).take d.F)
+    wr_set M := tableMap d.F (ws.take d.F) ((ws.drop d.F).take d.F) ((ws.drop (2 * d.F)).take d.F)
       with hM
     have e0 : List.ofFn (fun i => (M.t0 i).val) = ws.take d.F := ofFn_of_valid hl0 hV0
     have e1 : List.ofFn (fun i => (M.t1 i).val) = (ws.drop d.F).take d.F := ofFn_of_valid hl1 hV1
@@ -436,7 +436,7 @@ theorem embedCandTest_meets {w : ℕ} {p : Program} {f inv pair mapTest : ℕ}
   · sep_run
     all_goals first
       | (unfold embedFrame; sep_entail)
-      | exact ⟨fun h => by omega, fun h => absurd h.1 (by assumption)⟩
+      | exact ⟨fun h => by wr_omega, fun h => absurd h.1 (by assumption)⟩
 
 
 /-- The five work blocks of `embedMapTest` form one block of `7 * F + 5` words. -/
@@ -468,7 +468,7 @@ def embedTestCost (n m g : ℕ) : ℕ :=
 theorem embedRoundCost_mono {F B n m : ℕ} (h : F ≤ B) (hF : 0 < F) :
     embedRoundCost F n m ≤ embedRoundCost B n m := by
   unfold embedRoundCost embedCandCost embedMapCost
-  have hB : 1 ≤ B := by omega
+  have hB : 1 ≤ B := by wr_omega
   gcongr
 
 
@@ -518,11 +518,11 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
   have hFillSpec := WordRAM.Std.fill_meets (w := w) hFill
   sep_enter ⟨H, g, ori⟩ with hV hh hwork
   obtain ⟨e0, e1, elen, -⟩ := graph_encode_getD'' H
-  have g0 : H.encode[0]'(by omega) = H.n := by rw [← e0, List.getD_eq_getElem]
-  have g1 : H.encode[1]'(by omega) = H.m := by rw [← e1, List.getD_eq_getElem]
-  set B := 4 * (H.n + H.m + g + 1) with hB
+  have g0 : H.encode[0]'(by wr_omega) = H.n := by rw [← e0, List.getD_eq_getElem]
+  have g1 : H.encode[1]'(by wr_omega) = H.m := by rw [← e1, List.getD_eq_getElem]
+  wr_set B := 4 * (H.n + H.m + g + 1) with hB
   have hsp : embedSpace H.n H.m g = 5 + ((3 * B + H.n + H.m) + (7 * B + 5)) := by
-    unfold embedSpace; omega
+    unfold embedSpace; wr_omega
   have hsplit0 : Assn.block work (embedSpace H.n H.m g) = Assn.block work 5 *
       (Assn.block (work + 5) (3 * B + H.n + H.m) *
       Assn.block (work + 5 + (3 * B + H.n + H.m)) (7 * B + 5)) := by
@@ -563,8 +563,8 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
         Assn.block (work + 5 + (3 * B + H.n + H.m)) (7 * B + 5),
         Assn.list work [hPtr, k, g, ori.toNat, work + 5 + 3 * B + H.n + H.m]]⟩)
     with ⟨oldT, oldNf, oldLen, oldR⟩
-  · have hFB : k + 1 ≤ B := by omega
-    have hRF := embedRoundCost_mono (n := H.n) (m := H.m) hFB (by omega)
+  · have hFB : k + 1 ≤ B := by wr_omega
+    have hRF := embedRoundCost_mono (n := H.n) (m := H.m) hFB (by wr_omega)
     have hsp' := hsp
     sep_step
     sep_step
@@ -576,14 +576,14 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
         Assn.block (work + 5) (3 * (k + 1) + H.n + H.m) *
         Assn.block (work + 5 + (3 * (k + 1) + H.n + H.m))
           (3 * B + H.n + H.m - (3 * (k + 1) + H.n + H.m)) := by
-      rw [← Assn.block_add]; congr 1; omega
+      rw [← Assn.block_add]; congr 1; wr_omega
     have hsplitW : Assn.block (work + 5 + (3 * B + H.n + H.m)) (7 * B + 5) =
         embedMapWork (work + 5 + 3 * B + H.n + H.m) (k + 1) *
         Assn.block (work + 5 + 3 * B + H.n + H.m + (7 * (k + 1) + 5))
           (7 * B + 5 - (7 * (k + 1) + 5)) := by
       rw [embedMapWork_eq, ← Assn.block_add, show work + 5 + (3 * B + H.n + H.m) =
-        work + 5 + 3 * B + H.n + H.m by omega]
-      congr 1; omega
+        work + 5 + 3 * B + H.n + H.m by wr_omega]
+      congr 1; wr_omega
     sep_apply hsplitC
     sep_apply hsplitW
     sep_apply (show Assn.block (work + 5) (3 * (k + 1) + H.n + H.m) = ⨆ cs : List ℕ,
@@ -592,7 +592,7 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
     sep_step from (cs, 0)
     rw [hcs]
     let d : EmbedData w := ⟨H, k + 1, g, ori, hPtr, work + 5 + 3 * B + H.n + H.m, hV,
-      by omega, hh, by omega, by omega⟩
+      by wr_omega, hh, by wr_omega, by wr_omega⟩
     sep_apply (show Assn.list work [hPtr, k + 1, g, ori.toNat, work + 5 + 3 * B + H.n + H.m] *
         Assn.list hPtr H.encode * embedMapWork (work + 5 + 3 * B + H.n + H.m) (k + 1) ≤
         embedFrame d work by unfold embedFrame; sep_entail)
@@ -612,8 +612,8 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
           (k + 1) ^ (3 * (k + 1) + H.n + H.m) + 50 : ℕ) : ℤ) + 14 * (3 * (k + 1) + H.n + H.m) +
           10 + 60 := by
         unfold embedRoundCost; push_cast; ring
-      linarith
-    have hd : (1 : ℤ) ≤ B - k := by omega
+      wr_linarith
+    have hd : (1 : ℤ) ≤ B - k := by wr_omega
     have hm := mul_le_mul_of_nonneg_left hd hRB
     have hdF : d.F = k + 1 := rfl
     have hdH : d.H = H := rfl
@@ -625,20 +625,20 @@ theorem embedTest_meets {w : ℕ} {p : Program} {f fill scanE : ℕ}
       all_goals first
         | (refine ⟨fun _ => ?_, fun _ => rfl⟩
            obtain ⟨ws, hl, hv, hc⟩ := hgood.mp (by assumption)
-           exact (exists_embedCand_iff hV g ori).mp ⟨k + 1, by omega, hFB, ws, hl, hv, hc⟩)
-        | (simp only [hdF, hdH]; push_cast at hcost ⊢; nlinarith only [hcost, hm])
+           exact (exists_embedCand_iff hV g ori).mp ⟨k + 1, by wr_omega, hFB, ws, hl, hv, hc⟩)
+        | (simp only [hdF, hdH]; push_cast at hcost ⊢; wr_nlinarith only [hcost, hm])
     · sep_run
       all_goals first
         | (intro F hF hFk ws hl hv hc
            rcases Nat.lt_or_eq_of_le hFk with hlt | rfl
-           · exact hinv_1 F hF (by omega) ws hl hv hc
+           · exact hinv_1 F hF (by wr_omega) ws hl hv hc
            · exact (by assumption : r ≠ 1) (hgood.mpr ⟨ws, hl, hv, hc⟩))
-        | (simp only [hdF, hdH]; push_cast at hcost ⊢; nlinarith only [hcost, hm])
+        | (simp only [hdF, hdH]; push_cast at hcost ⊢; wr_nlinarith only [hcost, hm])
   · sep_apply (Assn.list_le_block (a := work)
       (show [hPtr, B, g, ori.toNat, work + 5 + 3 * B + H.n + H.m].length = 5 from rfl))
     sep_apply hsplit0.symm
     sep_run
-    refine ⟨fun h => by omega, fun h => False.elim ?_⟩
+    refine ⟨fun h => by wr_omega, fun h => False.elim ?_⟩
     obtain ⟨F, hF, hFB, ws, hl, hv, hc⟩ := (exists_embedCand_iff hV g ori).mpr h
     exact hinv_1 F hF hFB ws hl hv hc
 

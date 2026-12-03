@@ -250,7 +250,7 @@ public theorem lhRunHostEmitFar3_meets {w : ℕ} {p : Program} {fn emitOneP : �
     have hA := hOkA; rw [LhRunHostEmitOneIn.Ok] at hA
     have : x.bA.oPF + 6 ≤ x.bA.cellD.length := hA.2.1
     have : x.bA.pCellD + x.bA.cellD.length < 2 ^ w := hA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
   have hL1 : x.bA.pref.length + (x.bA.emitted.flatMap Cell.encode).length = x.bRA.pref.length := by
     rw [hRApref, List.length_append]
   have hL2 : x.bRA.pref.length + (x.bRA.emitted.flatMap Cell.encode).length = x.bRB.pref.length := by
@@ -260,14 +260,14 @@ public theorem lhRunHostEmitFar3_meets {w : ℕ} {p : Program} {fn emitOneP : �
     rw [hRBpref, hRApref]; simp [List.flatMap_append, List.append_assoc]
   have hMSub : x.bRB.mOut - (x.bRB.emitted.flatMap Cell.encode).length =
       x.bA.mOut - ((x.bA.emitted ++ x.bRA.emitted ++ x.bRB.emitted).flatMap Cell.encode).length := by
-    rw [hRBm, hRAm]; simp [List.flatMap_append]; omega
+    rw [hRBm, hRAm]; simp [List.flatMap_append]; wr_omega
   have hCnt : x.bRB.cnt0 + x.bRB.emitted.length =
       x.bA.cnt0 + (x.bA.emitted ++ x.bRA.emitted ++ x.bRB.emitted).length := by
-    rw [hRBcnt, hRAcnt]; simp; omega
+    rw [hRBcnt, hRAcnt]; simp; wr_omega
   have hLen : x.bRB.pref.length + (x.bRB.emitted.flatMap Cell.encode).length =
       x.bA.pref.length +
       ((x.bA.emitted ++ x.bRA.emitted ++ x.bRB.emitted).flatMap Cell.encode).length := by
-    rw [hRBpref, hRApref]; simp [List.flatMap_append]; omega
+    rw [hRBpref, hRApref]; simp [List.flatMap_append]; wr_omega
   sep_step from x.bA
   rw [← hRApref, ← hRAcnt, ← hRAm, hL1, ← hRApC, ← hRApCur]
   sep_step from x.bRA
@@ -334,7 +334,7 @@ private lemma emitNear_direct {w : ℕ} {p : Program} {emitNearP : ℕ}
     refine ⟨⟨hargs, hOk.hsfaL, hOk.hsfaB, hOk.hotnB, hOk.hemC, hOk.hncW,
       hOk.hpSLb, hOk.hpGT, hOk.hpSPF, hOk.hpSPO, hOk.hpSVF, hOk.hpSVO,
       hOk.hpSEF, hOk.hpSEO, hOk.hpSFA, hOk.hpSN, hOk.hpON, hOk.hpMN,
-      hOk.hpTop, hOk.hpSFB, hOk.hpCur, hOk.hpCells, by have := hOk.hw65; omega⟩, ?_⟩
+      hOk.hpTop, hOk.hpSFB, hOk.hpCur, hOk.hpCells, by have := hOk.hw65; wr_omega⟩, ?_⟩
     rw [LhRunHostEmitNearDIn.roTabs, LhRunHostEmitNearDIn.roBase] at hmem
     simp only [mul_assoc] at hmem
     exact hmem
@@ -387,17 +387,17 @@ public theorem lhRunHostEmitNearD_meets {w : ℕ} {p : Program} {fn emitNearP : 
   dsimp only [lhRunHostEmitNearDCost] at *
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  rw [getElem_of_getD (by omega) hOk.hSp15] at hnSphC; subst hnSphC
-  rw [getElem_of_getD (by omega) hOk.hSp19] at hgamLen; subst hgamLen
-  rw [getElem_of_getD (by omega) hOk.hSp38] at hpSphLb; subst hpSphLb
-  rw [getElem_of_getD (by omega) hOk.hSp43] at hpSphPF; subst hpSphPF
-  rw [getElem_of_getD (by omega) hOk.hSp44] at hpSphPO; subst hpSphPO
-  rw [getElem_of_getD (by omega) hOk.hSp45] at hpSphVF; subst hpSphVF
-  rw [getElem_of_getD (by omega) hOk.hSp46] at hpSphVO; subst hpSphVO
-  rw [getElem_of_getD (by omega) hOk.hSp47] at hpSphEF; subst hpSphEF
-  rw [getElem_of_getD (by omega) hOk.hSp48] at hpSphEO; subst hpSphEO
-  rw [getElem_of_getD (by omega) hOk.hSp49] at hpSphFA; subst hpSphFA
-  rw [getElem_of_getD (by omega) hOk.hSp64] at hpGamTop; subst hpGamTop
+  rw [getElem_of_getD (by wr_omega) hOk.hSp15] at hnSphC; subst hnSphC
+  rw [getElem_of_getD (by wr_omega) hOk.hSp19] at hgamLen; subst hgamLen
+  rw [getElem_of_getD (by wr_omega) hOk.hSp38] at hpSphLb; subst hpSphLb
+  rw [getElem_of_getD (by wr_omega) hOk.hSp43] at hpSphPF; subst hpSphPF
+  rw [getElem_of_getD (by wr_omega) hOk.hSp44] at hpSphPO; subst hpSphPO
+  rw [getElem_of_getD (by wr_omega) hOk.hSp45] at hpSphVF; subst hpSphVF
+  rw [getElem_of_getD (by wr_omega) hOk.hSp46] at hpSphVO; subst hpSphVO
+  rw [getElem_of_getD (by wr_omega) hOk.hSp47] at hpSphEF; subst hpSphEF
+  rw [getElem_of_getD (by wr_omega) hOk.hSp48] at hpSphEO; subst hpSphEO
+  rw [getElem_of_getD (by wr_omega) hOk.hSp49] at hpSphFA; subst hpSphFA
+  rw [getElem_of_getD (by wr_omega) hOk.hSp64] at hpGamTop; subst hpGamTop
   sep_step from x
   sep_run
 

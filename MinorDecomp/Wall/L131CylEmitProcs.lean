@@ -30,7 +30,7 @@ private lemma l131Emit_set_pref {D pref : List ℕ} {i v : ℕ}
     (hi : pref.length = i) (hlt : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
   subst hi
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
@@ -45,12 +45,12 @@ private lemma l131Emit_free_split_map4 (pOut pos F : ℕ) :
   have h2 := Assn.free_add (pOut + (pos + 1)) F (3 * F)
   have h3 := Assn.free_add (pOut + (pos + 1 + F)) F (2 * F)
   have h4 := Assn.free_add (pOut + (pos + 1 + F + F)) F F
-  rw [show 1 + 4 * F = 1 + 4 * F from rfl, h1, show pOut + pos + 1 = pOut + (pos + 1) by omega,
-      show 4 * F = F + 3 * F by omega, h2, show pOut + (pos + 1) + F = pOut + (pos + 1 + F) by omega,
-      show 3 * F = F + 2 * F by omega, h3,
-      show pOut + (pos + 1 + F) + F = pOut + (pos + 1 + F + F) by omega,
-      show 2 * F = F + F by omega, h4,
-      show pOut + (pos + 1 + F + F) + F = pOut + (pos + 1 + F + F + F) by omega]
+  rw [show 1 + 4 * F = 1 + 4 * F from rfl, h1, show pOut + pos + 1 = pOut + (pos + 1) by wr_omega,
+      show 4 * F = F + 3 * F by wr_omega, h2, show pOut + (pos + 1) + F = pOut + (pos + 1 + F) by wr_omega,
+      show 3 * F = F + 2 * F by wr_omega, h3,
+      show pOut + (pos + 1 + F) + F = pOut + (pos + 1 + F + F) by wr_omega,
+      show 2 * F = F + F by wr_omega, h4,
+      show pOut + (pos + 1 + F + F) + F = pOut + (pos + 1 + F + F + F) by wr_omega]
   simp only [D, mul_assoc, Assn.free]
 
 private lemma nodeMap_encode_eq_tables (M : NodeMap) :
@@ -265,16 +265,16 @@ public theorem l131RendLen_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ nC,
      40 * (nC - i) + 20,
      [Assn.list pR R.encode]⟩) with st
-  · have hi : i < nC := by omega
+  · have hi : i < nC := by wr_omega
     obtain ⟨hnext, hlt, hkp, _, hkv, hke, _, _⟩ := c1_rendition_encode_cell_slice R i hi
-    have hkp' : R.encode[cellEncOffset R i]'(by omega) = (R.cells[i]'hi).ports.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hkp
-    have hkv' : R.encode[cellEncOffset R i + 1 + (R.cells[i]'hi).ports.length]'(by omega) =
+    have hkp' : R.encode[cellEncOffset R i]'(by wr_omega) = (R.cells[i]'hi).ports.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hkp
+    have hkv' : R.encode[cellEncOffset R i + 1 + (R.cells[i]'hi).ports.length]'(by wr_omega) =
         (R.cells[i]'hi).verts.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hkv
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hkv
     have hke' : R.encode[cellEncOffset R i + 1 + (R.cells[i]'hi).ports.length + 1 +
-        (R.cells[i]'hi).verts.length]'(by omega) = (R.cells[i]'hi).edges.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hke
+        (R.cells[i]'hi).verts.length]'(by wr_omega) = (R.cells[i]'hi).edges.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hke
     sep_step; subst kp; rw [hkp']
     sep_step; try subst pos
     sep_step; subst kv; rw [hkv']
@@ -282,10 +282,10 @@ public theorem l131RendLen_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; subst ke; rw [hke']
     sep_step
   · have hfin : cellEncOffset R nC + 1 = R.encode.length := by
-      simp only [cellEncOffset, nC, List.take_length]; omega
+      simp only [cellEncOffset, nC, List.take_length]; wr_omega
     have hfin_lt : cellEncOffset R R.cells.length + 1 < 2 ^ w := by
       have : cellEncOffset R R.cells.length + 1 = R.encode.length := hfin
-      omega
+      wr_omega
     sep_step
     sep_step
 
@@ -298,7 +298,7 @@ public theorem l131EmitCopy_meets {w : ℕ} {p : Program} {f : ℕ}
   let D := List.replicate len 0
   let slPref (k : ℕ) := (S.drop off).take k
   have hDlen : D.length = len := List.length_replicate
-  have hsl_len : ∀ k ≤ len, (slPref k).length = k := fun k hk => by simp [slPref]; omega
+  have hsl_len : ∀ k ≤ len, (slPref k).length = k := fun k hk => by simp [slPref]; wr_omega
   have hinit : Assn.free (pOut + pos) len = Assn.list (pOut + pos) (slPref 0 ++ D.drop 0) := by
     simp [Assn.free, slPref, D]
   sep_apply hinit
@@ -309,15 +309,15 @@ public theorem l131EmitCopy_meets {w : ℕ} {p : Program} {f : ℕ}
      20 * (len - k) + 18,
      [Assn.list pS S, Assn.list pHdr (H.set (j + 1) pos),
       Assn.list (pOut + pos) (slPref k ++ D.drop k)]⟩) with st
-  · have hk : k < len := by omega
-    have hidx : off + k < S.length := by omega
+  · have hk : k < len := by wr_omega
+    have hidx : off + k < S.length := by wr_omega
     have hcur_len : (slPref k ++ D.drop k).length = len := by
-      simp [hsl_len k (le_of_lt hk), hDlen]; omega
+      simp [hsl_len k (le_of_lt hk), hDlen]; wr_omega
     have hset : (slPref k ++ D.drop k).set k (S[off + k]'hidx) = slPref (k + 1) ++ D.drop (k + 1) := by
-      rw [l131Emit_set_pref (hsl_len k (le_of_lt hk)) (by omega)]
+      rw [l131Emit_set_pref (hsl_len k (le_of_lt hk)) (by wr_omega)]
       congr 1
       dsimp only [slPref]
-      rw [List.take_succ_eq_append_getElem (by simp; omega), List.getElem_drop]
+      rw [List.take_succ_eq_append_getElem (by simp; wr_omega), List.getElem_drop]
     sep_step; try subst v
     sep_step
   · have hfin : slPref len ++ D.drop len = (S.drop off).take len := by simp [slPref, D]
@@ -369,23 +369,23 @@ public theorem l131EmitNodeMapCodes_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list (pOut + (pos + 1 + F)) ((mapT1Table M.toMap).take z ++ D.drop z),
       Assn.list (pOut + (pos + 1 + F + F)) ((mapT2Table M.toMap).take z ++ D.drop z),
       Assn.list (pOut + (pos + 1 + F + F + F)) ((nodeMapLabCodeTable M).take z ++ D.drop z)]⟩) with st
-  · have hz : z < F := by omega
-    have hset0 : ((mapT0Table M.toMap).take z ++ D.drop z).set z ((mapT0Table M.toMap)[z]'(by omega)) =
+  · have hz : z < F := by wr_omega
+    have hset0 : ((mapT0Table M.toMap).take z ++ D.drop z).set z ((mapT0Table M.toMap)[z]'(by wr_omega)) =
         (mapT0Table M.toMap).take (z + 1) ++ D.drop (z + 1) := by
-      rw [l131Emit_set_pref (by simp [hT0_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
-    have hset1 : ((mapT1Table M.toMap).take z ++ D.drop z).set z ((mapT1Table M.toMap)[z]'(by omega)) =
+      rw [l131Emit_set_pref (by simp [hT0_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
+    have hset1 : ((mapT1Table M.toMap).take z ++ D.drop z).set z ((mapT1Table M.toMap)[z]'(by wr_omega)) =
         (mapT1Table M.toMap).take (z + 1) ++ D.drop (z + 1) := by
-      rw [l131Emit_set_pref (by simp [hT1_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
-    have hset2 : ((mapT2Table M.toMap).take z ++ D.drop z).set z ((mapT2Table M.toMap)[z]'(by omega)) =
+      rw [l131Emit_set_pref (by simp [hT1_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
+    have hset2 : ((mapT2Table M.toMap).take z ++ D.drop z).set z ((mapT2Table M.toMap)[z]'(by wr_omega)) =
         (mapT2Table M.toMap).take (z + 1) ++ D.drop (z + 1) := by
-      rw [l131Emit_set_pref (by simp [hT2_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
-    have hset3 : ((nodeMapLabCodeTable M).take z ++ D.drop z).set z ((nodeMapLabCodeTable M)[z]'(by omega)) =
+      rw [l131Emit_set_pref (by simp [hT2_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
+    have hset3 : ((nodeMapLabCodeTable M).take z ++ D.drop z).set z ((nodeMapLabCodeTable M)[z]'(by wr_omega)) =
         (nodeMapLabCodeTable M).take (z + 1) ++ D.drop (z + 1) := by
-      rw [l131Emit_set_pref (by simp [hLC_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
+      rw [l131Emit_set_pref (by simp [hLC_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
     sep_step; try subst a0
     sep_step; rw [hset0]
     sep_step; try subst a1
@@ -411,10 +411,10 @@ public theorem l131EmitNodeMapCodes_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [nodeMap_encode_eq_tables, Assn.list_cons, Assn.list_append, Assn.list_append,
           Assn.list_append]
       simp only [List.length_append, hT0_l, hT1_l, hT2_l,
-        show pOut + pos + 1 = pOut + (pos + 1) by omega,
-        show pOut + (pos + 1) + F = pOut + (pos + 1 + F) by omega,
-        show pOut + (pos + 1) + (F + F) = pOut + (pos + 1 + F + F) by omega,
-        show pOut + (pos + 1) + (F + F + F) = pOut + (pos + 1 + F + F + F) by omega,
+        show pOut + pos + 1 = pOut + (pos + 1) by wr_omega,
+        show pOut + (pos + 1) + F = pOut + (pos + 1 + F) by wr_omega,
+        show pOut + (pos + 1) + (F + F) = pOut + (pos + 1 + F + F) by wr_omega,
+        show pOut + (pos + 1) + (F + F + F) = pOut + (pos + 1 + F + F + F) by wr_omega,
         mul_assoc]
       rfl
     sep_apply hjoin
@@ -451,7 +451,7 @@ public theorem l131EmitShrunk_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step; subst pPO; rw [hdesc6]
   sep_step; subst pFace; rw [hdesc8]
   sep_step; subst pBase; rw [hdesc9]
-  have hb_lt : (if b then 1 else 0) + (if b then 1 else 0) < 2 ^ w := by split_ifs <;> omega
+  have hb_lt : (if b then 1 else 0) + (if b then 1 else 0) < 2 ^ w := by split_ifs <;> wr_omega
   sep_step; subst add2
   let add2V : ℕ := if b then 2 else 0
   have hadd2 : (if b then 1 else 0) + (if b then 1 else 0) = add2V := by cases b <;> rfl
@@ -466,27 +466,27 @@ public theorem l131EmitShrunk_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list pt.pFace (R.cells.map Cell.face),
       Assn.list pt.pBase ((List.range nC).map (l131PinBase R)),
       Assn.list (pOut + pos) (tgt.take i ++ D.drop i)]⟩) with st
-  · have hi : i < nC := by omega
+  · have hi : i < nC := by wr_omega
     have hset_val : ∀ v, v = l131PinShrunk R b i →
         (tgt.take i ++ D.drop i).set i v = tgt.take (i + 1) ++ D.drop (i + 1) := by
       intro v hv
-      rw [l131Emit_set_pref (by simp [htgt_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
+      rw [l131Emit_set_pref (by simp [htgt_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
       congr 2; simp [tgt, hv]
     sep_step
     · -- i = R.center
-      have hval : (R.cells.map Cell.face)[i]'(by omega) = l131PinShrunk R b i := by
+      have hval0 : (R.cells.map Cell.face)[i]'(by wr_omega) = l131PinShrunk R b i := by
         unfold l131PinShrunk; rw [dite_eq_left hhi, ite_eq_left hcond]; simp
       sep_step; try subst fc
       sep_step
-      exact hset_val _ hval
+      exact hset_val _ hval0
     · -- i ≠ R.center
-      have hPO_i : (offsets nC fP)[i]'(by omega) = start fP i := by simp [offsets, fP]
-      have hPO_i1 : (offsets nC fP)[i + 1]'(by omega) = start fP (i + 1) := by simp [offsets, fP]
+      have hPO_i : (offsets nC fP)[i]'(by wr_omega) = start fP i := by simp [offsets, fP]
+      have hPO_i1 : (offsets nC fP)[i + 1]'(by wr_omega) = start fP (i + 1) := by simp [offsets, fP]
       have hkp_eq : start fP (i + 1) - start fP i = (R.cells[i]'hi).ports.length := by
         rw [start_succ, Nat.add_sub_cancel_left]
         dsimp only [fP]; rw [List.getD_eq_getElem _ _ hi]
-      have hstart_le : start fP i ≤ start fP (i + 1) := start_mono fP (by omega)
+      have hstart_le : start fP i ≤ start fP (i + 1) := start_mono fP (by wr_omega)
       sep_step; subst p0; rw [hPO_i]
       sep_step; subst p1; rw [hPO_i1]
       sep_step; subst kp; rw [hkp_eq]
@@ -494,24 +494,24 @@ public theorem l131EmitShrunk_meets {w : ℕ} {p : Program} {f : ℕ}
       dsimp only [Fin.getElem_fin] at hb2 hb3
       sep_step
       · -- kp = 2
-        have hbase_g : ((List.range nC).map (l131PinBase R))[i]'(by omega) = l131PinBase R i := by simp
+        have hbase_g : ((List.range nC).map (l131PinBase R))[i]'(by wr_omega) = l131PinBase R i := by simp
         have hfit : l131PinBase R i + add2V < 2 ^ w := by
-          have := hb2 hcond_1; dsimp only [add2V]; cases b <;> simp <;> omega
+          have := hb2 hcond_1; dsimp only [add2V]; cases b <;> simp <;> wr_omega
         have hval : l131PinBase R i + add2V = l131PinShrunk R b i := by
           unfold l131PinShrunk; rw [dite_eq_left hhi, ite_eq_right hcond, ite_eq_left hcond_1]
         sep_step; subst bs; rw [hbase_g]
         sep_step
       · sep_step
         · -- kp = 3
-          have hbase_g : ((List.range nC).map (l131PinBase R))[i]'(by omega) = l131PinBase R i := by simp
-          have hfit : l131PinBase R i + 2 < 2 ^ w := by have := hb3 hcond_2; omega
+          have hbase_g : ((List.range nC).map (l131PinBase R))[i]'(by wr_omega) = l131PinBase R i := by simp
+          have hfit : l131PinBase R i + 2 < 2 ^ w := by have := hb3 hcond_2; wr_omega
           have hval : l131PinBase R i + 2 = l131PinShrunk R b i := by
             unfold l131PinShrunk
             rw [dite_eq_left hhi, ite_eq_right hcond, ite_eq_right hcond_1, ite_eq_left hcond_2]
           sep_step; subst bs; rw [hbase_g]
           sep_step
         · -- kp ∉ {2, 3}
-          have hval : (R.cells.map Cell.face)[i]'(by omega) = l131PinShrunk R b i := by
+          have hval : (R.cells.map Cell.face)[i]'(by wr_omega) = l131PinShrunk R b i := by
             unfold l131PinShrunk
             rw [dite_eq_left hhi, ite_eq_right hcond, ite_eq_right hcond_1, ite_eq_right hcond_2]
             simp

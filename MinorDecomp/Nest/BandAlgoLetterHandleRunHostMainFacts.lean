@@ -46,7 +46,7 @@ public theorem lhRunHostSize_pos (idx : Lemma107Idx) (st : LetterHandleStripOut)
     1 ≤ lhRunHostSize idx st := by
   unfold lhRunHostSize
   dsimp only
-  omega
+  wr_omega
 
 /-- **The Stage (e) size splits into Stage (a)–(c) and Stage (d) parts.** Each term of
 `lhRunHostSize idx st` is a term of `lhRunSphereSize idx st` (map sizes of the refined maps, the
@@ -57,7 +57,7 @@ public theorem lhRunHostSize_le_sph (idx : Lemma107Idx) (st : LetterHandleStripO
     lhRunHostSize idx st ≤ lhRunSphereSize idx st + lhRunSphTabsSize idx st := by
   unfold lhRunHostSize lhRunSphereSize lhRunSphTabsSize
   dsimp only [lhRcD]
-  omega
+  wr_omega
 
 /-- The Stage (e) space is at most `4000` times the size: `16 + 3203 * S ≤ 4000 * S` since
 `1 ≤ S` (`lhRunHostSize_pos`). -/
@@ -65,13 +65,13 @@ public theorem lhRunHostSpace_le (idx : Lemma107Idx) (st : LetterHandleStripOut)
     lhRunHostSpace idx st ≤ 4000 * lhRunHostSize idx st := by
   have h1 := lhRunHostSize_pos idx st
   unfold lhRunHostSpace
-  omega
+  wr_omega
 
 /-- The Stage (e) time is at most `200000` times the size. -/
 public theorem lhRunHostCost_le (idx : Lemma107Idx) (st : LetterHandleStripOut) :
     lhRunHostCost idx st ≤ 200000 * lhRunHostSize idx st := by
   unfold lhRunHostCost
-  omega
+  wr_omega
 
 /-- Computability of `lhRunHostCapC C_strip` from `Computable C_strip`. -/
 public theorem lhRunHostCapC_computable {C_strip : ℕ → ℕ}
@@ -104,14 +104,14 @@ public theorem lhRunHost_budget_of_bounds {C_strip : ℕ → ℕ}
     lhRunHostCost idx st ≤ lemma107Cost (lhRunHostCapC C_strip) idx := by
   have hSz : lhRunSphereSize idx st ≤ lhRunSphereSpace idx st := by
     unfold lhRunSphereSpace
-    exact Nat.le_mul_of_pos_left _ (by omega)
+    exact Nat.le_mul_of_pos_left _ (by wr_omega)
   have hS : lhRunHostSize idx st ≤ 2 * lemma107Cost (lhRunSphereCapC C_strip) idx := by
     have := lhRunHostSize_le_sph idx st
-    omega
+    wr_omega
   have hSp := lhRunHostSpace_le idx st
   have hCo := lhRunHostCost_le idx st
   rw [lhRunHostCapC_cost]
-  constructor <;> omega
+  constructor <;> wr_omega
 
 /-- **The facts of Stage (e) from the pre of the run.** The pure part of the pre of
 `lhRunMainHostSpec` gives `LhRunHostCtx.Pre`: the stage facts `LhRunHostFacts` come from
@@ -137,6 +137,6 @@ public theorem LhRunHostCtx.pre_of_main {w rem : ℕ} (c : LhRunHostCtx)
   hRc1 := hRc1
   hRef := hRef
   hSp := hSp
-  hHeap := by omega
+  hHeap := by wr_omega
 
 end MinorDecomp

@@ -146,10 +146,10 @@ theorem scannedCount_le {G : Graph} (hG : G.IsSimple) {curIdx : List ℕ}
   | succ k ih =>
     rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
       start_succ]
-    have h1 := ih (by omega)
-    have h2 := hb k (by omega)
+    have h1 := ih (by wr_omega)
+    have h2 := hb k (by wr_omega)
     rw [start_succ] at h2
-    omega
+    wr_omega
 
 theorem scannedCount_set_succ {G : Graph} {curIdx : List ℕ} {u : ℕ}
     (hu : u < G.n) (hlen : curIdx.length = G.n)
@@ -167,18 +167,18 @@ theorem scannedCount_set_succ {G : Graph} {curIdx : List ℕ} {u : ℕ}
   | zero => simp
   | succ k ih =>
     rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton,
-      List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by omega)]
+      List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by wr_omega)]
     by_cases huk : k = u
     · subst huk
-      rw [getD_set_self' (by omega)]
+      rw [getD_set_self' (by wr_omega)]
       simp only [lt_irrefl, ↓reduceIte, Nat.lt_succ_self]
-      omega
+      wr_omega
     · rw [getD_set_ne' huk]
       by_cases hlt : u < k
-      · have hlt' : u < k + 1 := by omega
-        simp only [hlt, hlt', ↓reduceIte]; omega
-      · have hlt' : ¬ u < k + 1 := by omega
-        simp only [hlt, hlt', ↓reduceIte]; omega
+      · have hlt' : u < k + 1 := by wr_omega
+        simp only [hlt, hlt', ↓reduceIte]; wr_omega
+      · have hlt' : ¬ u < k + 1 := by wr_omega
+        simp only [hlt, hlt', ↓reduceIte]; wr_omega
 
 theorem scannedCount_init (G : Graph) :
     scannedCount G ((incOffsets G).take G.n) = 0 := by
@@ -188,9 +188,9 @@ theorem scannedCount_init (G : Graph) :
   simp only [List.mem_map, List.mem_range] at hx
   obtain ⟨u, hu, rfl⟩ := hx
   have hget : ((incOffsets G).take G.n).getD u 0 = start (incNbrList G) u := by
-    rw [List.getD_eq_getElem _ _ (by simp [length_incOffsets]; omega), List.getElem_take,
-      ← List.getD_eq_getElem _ 0 (by rw [length_incOffsets]; omega)]
-    exact offsets_getD _ (by omega)
+    rw [List.getD_eq_getElem _ _ (by simp [length_incOffsets]; wr_omega), List.getElem_take,
+      ← List.getD_eq_getElem _ 0 (by rw [length_incOffsets]; wr_omega)]
+    exact offsets_getD _ (by wr_omega)
   rw [hget, Nat.sub_self]
 
 /-- In `incArrays`, entry `k` in `[start u, start (u + 1))` gives `(incNbrs[k], incEdges[k]) ∈ incidences G u`. -/
@@ -199,10 +199,10 @@ theorem incArrays_mem {G : Graph} (hG : G.IsSimple) {u k : ℕ} (hu : u < G.n)
     ∃ hj : (incEdges G).getD k 0 < G.m,
       Joins (G.edge ⟨(incEdges G).getD k 0, hj⟩) u ((incNbrs G).getD k 0) ∧
       (incNbrs G).getD k 0 < G.n ∧ (incNbrs G).getD k 0 ≠ u := by
-  set r := k - start (incNbrList G) u
-  have hk_eq : k = start (incNbrList G) u + r := by omega
+  wr_set r := k - start (incNbrList G) u
+  have hk_eq : k = start (incNbrList G) u + r := by wr_omega
   have hr_lt : r < (incidences G u).length := by
-    rw [start_succ, length_incNbrList] at hhi; omega
+    rw [start_succ, length_incNbrList] at hhi; wr_omega
   have hnb : (incNbrs G).getD k 0 = ((incidences G u)[r]'hr_lt).1 := by
     rw [hk_eq, incNbrs, targets_getD hu (by rw [length_incNbrList]; exact hr_lt)]
     rw [incNbrList, List.getD_eq_getElem _ _ (by simp; exact hr_lt), List.getElem_map]
@@ -231,7 +231,7 @@ theorem exists_inc_of_joins {G : Graph} (hG : G.IsSimple) {u v e : ℕ}
   have hmem : (v, e) ∈ incidences G u := (mem_incidences_iff hG).mpr ⟨he, hjoins⟩
   obtain ⟨r, hr, hget⟩ := List.mem_iff_getElem.mp hmem
   refine ⟨hu, start (incNbrList G) u + r, Nat.le_add_right _ _, ?_, ?_⟩
-  · rw [start_succ, length_incNbrList]; omega
+  · rw [start_succ, length_incNbrList]; wr_omega
   · rw [incEdges, ← start_incEdgeList, targets_getD hu (by rw [length_incEdgeList]; exact hr),
       incEdgeList, List.getD_eq_getElem _ _ (by simp; exact hr), List.getElem_map, hget]
 
@@ -243,22 +243,22 @@ theorem Inv.stack_anc {G : Graph} {st : DfsState} (hinv : st.Inv G) {i j : ℕ}
   induction hij with
   | refl => exact Relation.ReflTransGen.refl
   | @step k _ ih =>
-    obtain ⟨e, he, hpe, _, hsrc, _⟩ := hinv.stack_step k (by omega)
+    obtain ⟨e, he, hpe, _, hsrc, _⟩ := hinv.stack_step k (by wr_omega)
     have hk1_act : st.stack.getD (k + 1) 0 ∈ st.stack.take st.sp := by
       have hlt : k + 1 < (st.stack.take st.sp).length := by
-        rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; omega
+        rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; wr_omega
       have : (st.stack.take st.sp)[k + 1]'hlt = st.stack.getD (k + 1) 0 := by
-        rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; omega)]
+        rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; wr_omega)]
       exact this ▸ List.getElem_mem hlt
     have hk1_lt : st.stack.getD (k + 1) 0 < G.n := hinv.active_lt _ hk1_act
     have hpe_eq : st.parentEdge.getD (st.stack.getD (k + 1) 0) G.m =
         st.parentEdge.getD (st.stack.getD (k + 1) 0) 0 := by
-      set w := st.stack.getD (k + 1) 0
+      wr_set w := st.stack.getD (k + 1) 0
       rw [List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hk1_lt),
         List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hk1_lt)]
     have hopt : parentOpt G.m st.parentEdge (st.stack.getD (k + 1) 0) = some e := by
       unfold parentOpt; rw [hpe_eq, hpe]; simp [he]
-    exact Relation.ReflTransGen.tail (ih (by omega)) ⟨e, hopt, hsrc⟩
+    exact Relation.ReflTransGen.tail (ih (by wr_omega)) ⟨e, hopt, hsrc⟩
 
 /-- If `IsAnc` holds before setting `parentEdge[v] := e` for an unvisited `v` (and setting
 `edgeSrc[e] := u` for an unoriented `e`), it still holds after, provided the ancestor path only
@@ -277,7 +277,7 @@ theorem isAnc_mono_set {m : ℕ} {pe src : List ℕ} {v e u a b : ℕ}
     injection hpe' with heq
     subst heq
     have hy_ne : y ≠ v := by
-      intro h; subst h; omega
+      intro h; subst h; wr_omega
     have he'_ne : pe.getD y m ≠ e := he_unused y
     have hpe_new : parentOpt m (pe.set v e) y = some (pe.getD y m) := by
       unfold parentOpt
@@ -339,7 +339,7 @@ theorem Inv.sp_add_post_lt_of_unvis {G : Graph} {st : DfsState} (hinv : st.Inv G
   have hnot : v ∉ st.stack.take st.sp ++ st.postOrder.take st.postCnt := by
     intro hm
     have hlt := (hinv.visited_iff v hv).mpr (List.mem_append.mp hm)
-    omega
+    wr_omega
   have hnd : (v :: (st.stack.take st.sp ++ st.postOrder.take st.postCnt)).Nodup :=
     List.nodup_cons.mpr ⟨hnot, List.nodup_append.mpr ⟨hinv.active_nodup, hinv.done_nodup,
       fun a ha b hb heq => hinv.active_done_disj a ha (heq ▸ hb)⟩⟩
@@ -353,7 +353,7 @@ theorem Inv.sp_add_post_lt_of_unvis {G : Graph} {st : DfsState} (hinv : st.Inv G
   have hlen := length_le_of_nodup' hnd hlt
   rw [List.length_cons, List.length_append, List.length_take, List.length_take, hinv.len_stk,
     hinv.len_post, Nat.min_eq_left hinv.sp_le, Nat.min_eq_left hinv.post_le] at hlen
-  omega
+  wr_omega
 
 /-- Helper: an unoriented edge `e < G.m` cannot appear as `parentEdge[x]` for any `x`. -/
 theorem Inv.parentEdge_ne_of_unoriented {G : Graph} {st : DfsState} (hinv : st.Inv G)
@@ -366,25 +366,25 @@ theorem Inv.parentEdge_ne_of_unoriented {G : Graph} {st : DfsState} (hinv : st.I
         List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hx)]
     rw [hpe_eq]
     split_ifs at hps with hh
-    · omega
+    · wr_omega
     · rcases hps with ⟨hpm, _⟩ | ⟨e', _, hpe', hk1, _, _⟩
-      · omega
-      · intro h; subst h; rw [hpe'] at h0; omega
-  · rw [List.getD_eq_default _ _ (by rw [hinv.len_pe]; omega)]; omega
+      · wr_omega
+      · intro h; subst h; rw [hpe'] at h0; wr_omega
+  · rw [List.getD_eq_default _ _ (by rw [hinv.len_pe]; wr_omega)]; wr_omega
 
 /-- Helper: `take (k + 1)` of `l.set k x` when `k < l.length` equals `l.take k ++ [x]`. -/
 private theorem take_set_succ {l : List ℕ} {k x : ℕ} (hk : k < l.length) :
     (l.set k x).take (k + 1) = l.take k ++ [x] := by
   apply List.ext_getElem
-  · simp [hk]; omega
+  · simp [hk]; wr_omega
   · intro i hi _
-    rw [List.length_take, List.length_set, Nat.min_eq_left (by omega)] at hi
+    rw [List.length_take, List.length_set, Nat.min_eq_left (by wr_omega)] at hi
     rw [List.getElem_take]
     by_cases hik : i = k
     · subst hik
       rw [List.getElem_set_self, List.getElem_append_right (by simp)]
       simp [Nat.min_eq_left (le_of_lt hk)]
-    · rw [List.getElem_set_ne (Ne.symm hik), List.getElem_append_left (by simp; omega),
+    · rw [List.getElem_set_ne (Ne.symm hik), List.getElem_append_left (by simp; wr_omega),
         List.getElem_take]
 
 /-! ### Transition 0: initial state -/
@@ -396,9 +396,9 @@ theorem Inv.init (G : Graph) :
       List.replicate G.n 0, List.replicate G.n 0, 0, 0⟩ := by
   have hcur : ∀ u < G.n, ((incOffsets G).take G.n).getD u 0 = start (incNbrList G) u := by
     intro u hu
-    rw [List.getD_eq_getElem _ _ (by simp [length_incOffsets]; omega), List.getElem_take,
-      ← List.getD_eq_getElem _ 0 (by rw [length_incOffsets]; omega)]
-    exact offsets_getD (n := G.n) (incNbrList G) (by omega)
+    rw [List.getD_eq_getElem _ _ (by simp [length_incOffsets]; wr_omega), List.getElem_take,
+      ← List.getD_eq_getElem _ 0 (by rw [length_incOffsets]; wr_omega)]
+    exact offsets_getD (n := G.n) (incNbrList G) (by wr_omega)
   have hrep : ∀ (k v i : ℕ), i < k → (List.replicate k v).getD i 0 = v := by
     intro k v i hi
     rw [List.getD_eq_getElem _ _ (by simp; exact hi), List.getElem_replicate]
@@ -406,13 +406,13 @@ theorem Inv.init (G : Graph) :
     by simp, Nat.zero_le _, Nat.zero_le _, ?_, ?_, by simp, by simp, by simp, by simp, by simp,
     ?_, ?_, by simp, by simp, by simp, by simp, ?_, ?_, ?_, ?_, ?_⟩
   · intro u hu; rw [hcur u hu]; exact ⟨le_rfl, start_mono _ (Nat.le_succ u)⟩
-  · intro u hu j hlo hhi; rw [hcur u hu] at hhi; omega
+  · intro u hu j hlo hhi; rw [hcur u hu] at hhi; wr_omega
   · intro v hv; rw [hrep G.n G.n v hv]
   · intro v hv; rw [hrep G.n G.n v hv]; simp
-  · intro e he; rw [hrep G.m 0 e he]; omega
+  · intro e he; rw [hrep G.m 0 e he]; wr_omega
   · intro e he hne; rw [hrep G.m 0 e he] at hne; exact absurd rfl hne
-  · intro e he h1; rw [hrep G.m 0 e he] at h1; omega
-  · intro e he h2; rw [hrep G.m 0 e he] at h2; omega
+  · intro e he h1; rw [hrep G.m 0 e he] at h1; wr_omega
+  · intro e he h2; rw [hrep G.m 0 e he] at h2; wr_omega
   · intro v hv; rw [hrep G.n G.n v hv, hrep G.n G.m v hv]; simp
 
 /-! ### Transition 1: starting a new DFS tree at an unvisited root `r` -/
@@ -425,14 +425,14 @@ theorem Inv.startRoot {G : Graph} {st : DfsState} (hinv : st.Inv G)
       stack := st.stack.set 0 r
       sp := 1 } := by
   have hnot_done : r ∉ st.postOrder.take st.postCnt := fun hm => by
-    have := (hinv.visited_iff r hr).mpr (Or.inr hm); omega
+    have := (hinv.visited_iff r hr).mpr (Or.inr hm); wr_omega
   have hstk1 : (st.stack.set 0 r).take 1 = [r] := by
-    simpa using take_set_succ (l := st.stack) (k := 0) (x := r) (by rw [hinv.len_stk]; omega)
+    simpa using take_set_succ (l := st.stack) (k := 0) (x := r) (by rw [hinv.len_stk]; wr_omega)
   have hps_r : st.parentEdge.getD r 0 = G.m := by
     have hps := hinv.parent_spec r hr
     simp only [hunvis, ↓reduceIte] at hps; exact hps
   refine ⟨hinv.len_cur, by simp [hinv.len_h], hinv.len_pe, hinv.len_src, hinv.len_dst,
-    hinv.len_kind, by simp [hinv.len_stk], hinv.len_post, by dsimp only; omega, hinv.post_le,
+    hinv.len_kind, by simp [hinv.len_stk], hinv.len_post, by dsimp only; wr_omega, hinv.post_le,
     hinv.cur_bounds, hinv.scanned_oriented, ?_, hinv.done_nodup, ?_, ?_, hinv.done_lt,
     ?_, ?_, hinv.done_finished, ?_, ?_, ?_, hinv.edge_kind_le, ?_, ?_, hinv.back_spec, ?_⟩
   · rw [hstk1]; exact List.nodup_singleton r
@@ -440,49 +440,49 @@ theorem Inv.startRoot {G : Graph} {st : DfsState} (hinv : st.Inv G)
   · intro x hx; rw [hstk1, List.mem_singleton] at hx; subst hx; exact hr
   · intro v hv
     by_cases hvr : v = r
-    · subst hvr; rw [getD_set_self' (by rw [hinv.len_h]; exact hv)]; omega
+    · subst hvr; rw [getD_set_self' (by rw [hinv.len_h]; exact hv)]; wr_omega
     · rw [getD_set_ne' hvr]; exact hinv.height_bound v hv
   · intro v hv
     dsimp only
     rw [hstk1, List.mem_singleton]
     by_cases hvr : v = r
-    · subst hvr; rw [getD_set_self' (by rw [hinv.len_h]; exact hv)]; exact ⟨fun _ => Or.inl rfl, fun _ => by omega⟩
+    · subst hvr; rw [getD_set_self' (by rw [hinv.len_h]; exact hv)]; exact ⟨fun _ => Or.inl rfl, fun _ => by wr_omega⟩
     · rw [getD_set_ne' hvr, hinv.visited_iff v hv, hsp0, List.take_zero]
       simp [hvr]
   · intro i hi
     dsimp only at hi ⊢
-    have hi0 : i = 0 := by omega
+    have hi0 : i = 0 := by wr_omega
     subst hi0
-    rw [getD_set_self' (by rw [hinv.len_stk]; omega),
+    rw [getD_set_self' (by rw [hinv.len_stk]; wr_omega),
       getD_set_self' (by rw [hinv.len_h]; exact hr)]
   · intro _
     dsimp only
-    rw [getD_set_self' (by rw [hinv.len_stk]; omega)]
+    rw [getD_set_self' (by rw [hinv.len_stk]; wr_omega)]
     exact hps_r
-  · intro i hi; dsimp only at hi; omega
+  · intro i hi; dsimp only at hi; wr_omega
   · intro e he hne
     obtain ⟨hj, hs, hd⟩ := hinv.edge_oriented e he hne
     refine ⟨hj, ?_, ?_⟩
     · by_cases h : st.edgeSrc.getD e 0 = r
-      · rw [h, getD_set_self' (by rw [hinv.len_h]; exact hr)]; omega
+      · rw [h, getD_set_self' (by rw [hinv.len_h]; exact hr)]; wr_omega
       · rw [getD_set_ne' h]; exact hs
     · by_cases h : st.edgeDst.getD e 0 = r
-      · rw [h, getD_set_self' (by rw [hinv.len_h]; exact hr)]; omega
+      · rw [h, getD_set_self' (by rw [hinv.len_h]; exact hr)]; wr_omega
       · rw [getD_set_ne' h]; exact hd
   · intro e he h1
     dsimp only at h1 ⊢
     obtain ⟨hpe, hh, hpost⟩ := hinv.tree_spec e he h1
-    have hne : st.edgeKind.getD e 0 ≠ 0 := by omega
+    have hne : st.edgeKind.getD e 0 ≠ 0 := by wr_omega
     obtain ⟨_, hs, hd⟩ := hinv.edge_oriented e he hne
-    have hsr : st.edgeSrc.getD e 0 ≠ r := fun h => by rw [h] at hs; omega
-    have hdr : st.edgeDst.getD e 0 ≠ r := fun h => by rw [h] at hd; omega
+    have hsr : st.edgeSrc.getD e 0 ≠ r := fun h => by rw [h] at hs; wr_omega
+    have hdr : st.edgeDst.getD e 0 ≠ r := fun h => by rw [h] at hd; wr_omega
     rw [getD_set_ne' hdr, getD_set_ne' hsr]
     exact ⟨hpe, hh, hpost⟩
   · intro v hv
     by_cases hvr : v = r
     · subst hvr
       rw [getD_set_self' (by rw [hinv.len_h]; exact hr)]
-      rw [ite_eq_right (by omega)]
+      rw [ite_eq_right (by wr_omega)]
       exact Or.inl ⟨hps_r, rfl⟩
     · rw [getD_set_ne' hvr]
       have hps := hinv.parent_spec v hv
@@ -491,8 +491,8 @@ theorem Inv.startRoot {G : Graph} {st : DfsState} (hinv : st.Inv G)
       · rcases hps with h0 | ⟨e, he, hpe, hk1, hdst, hh'⟩
         · exact Or.inl h0
         · refine Or.inr ⟨e, he, hpe, hk1, hdst, ?_⟩
-          have hs_lt := (hinv.edge_oriented e he (by omega)).2.1
-          have hsr : st.edgeSrc.getD e 0 ≠ r := fun h => by rw [h] at hs_lt; omega
+          have hs_lt := (hinv.edge_oriented e he (by wr_omega)).2.1
+          have hsr : st.edgeSrc.getD e 0 ≠ r := fun h => by rw [h] at hs_lt; wr_omega
           rw [getD_set_ne' hsr]; exact hh'
 
 /-! ### Transition 2: scanning one incidence of the stack top `u = stack[sp - 1]` -/
@@ -506,12 +506,12 @@ theorem Inv.stepSkip {G : Graph} {st : DfsState} (hinv : st.Inv G)
     Inv G { st with
       curIdx := st.curIdx.set (st.stack.getD (st.sp - 1) 0)
         (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0 + 1) } := by
-  set u := st.stack.getD (st.sp - 1) 0
+  wr_set u := st.stack.getD (st.sp - 1) 0
   have hu_act : u ∈ st.stack.take st.sp := by
     have hlt : st.sp - 1 < (st.stack.take st.sp).length := by
-      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; omega
+      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; wr_omega
     have : (st.stack.take st.sp)[st.sp - 1]'hlt = u := by
-      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; omega)]
+      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; wr_omega)]
     exact this ▸ List.getElem_mem hlt
   have hu_lt : u < G.n := hinv.active_lt u hu_act
   have hu_not_done : u ∉ st.postOrder.take st.postCnt := hinv.active_done_disj u hu_act
@@ -525,7 +525,7 @@ theorem Inv.stepSkip {G : Graph} {st : DfsState} (hinv : st.Inv G)
     · subst hxu
       rw [getD_set_self' (by rw [hinv.len_cur]; exact hx)]
       have ⟨hlo, _⟩ := hinv.cur_bounds u hx
-      omega
+      wr_omega
     · rw [getD_set_ne' hxu]; exact hinv.cur_bounds x hx
   · intro x hx j hlo hhi
     by_cases hxu : x = u
@@ -563,22 +563,22 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
   intro u k v e
   have hu_act : u ∈ st.stack.take st.sp := by
     have hlt : st.sp - 1 < (st.stack.take st.sp).length := by
-      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; omega
+      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; wr_omega
     have : (st.stack.take st.sp)[st.sp - 1]'hlt = u := by
-      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; omega)]
+      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; wr_omega)]
     exact this ▸ List.getElem_mem hlt
   have hu_lt : u < G.n := hinv.active_lt u hu_act
   have hu_not_done : u ∉ st.postOrder.take st.postCnt := hinv.active_done_disj u hu_act
   have hk_lo : start (incNbrList G) u ≤ k := (hinv.cur_bounds u hu_lt).1
   obtain ⟨he_lt, hjoins, hv_lt, hvu_ne⟩ := incArrays_mem hG hu_lt hk_lo hk_lt
   have hsp_lt : st.sp < G.n := by
-    have := hinv.sp_add_post_lt_of_unvis hv_lt hv_unvis; omega
+    have := hinv.sp_add_post_lt_of_unvis hv_lt hv_unvis; wr_omega
   have hv_unvis' : st.height.getD v 0 = G.n := hv_unvis
   have hv_not_act : v ∉ st.stack.take st.sp := fun hm => by
-    have := (hinv.visited_iff v hv_lt).mpr (Or.inl hm); omega
+    have := (hinv.visited_iff v hv_lt).mpr (Or.inl hm); wr_omega
   have hv_not_done : v ∉ st.postOrder.take st.postCnt := fun hm => by
-    have := (hinv.visited_iff v hv_lt).mpr (Or.inr hm); omega
-  have hu_h : st.height.getD u 0 = st.sp - 1 := hinv.stack_height (st.sp - 1) (by omega)
+    have := (hinv.visited_iff v hv_lt).mpr (Or.inr hm); wr_omega
+  have hu_h : st.height.getD u 0 = st.sp - 1 := hinv.stack_height (st.sp - 1) (by wr_omega)
   have hstk_take : (st.stack.set st.sp v).take (st.sp + 1) = st.stack.take st.sp ++ [v] :=
     take_set_succ (by rw [hinv.len_stk]; exact hsp_lt)
   have hv_pe_old : st.parentEdge.getD v G.m = G.m := by
@@ -590,7 +590,7 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
     hinv.parentEdge_ne_of_unoriented he_lt hunori
   refine ⟨by simp [hinv.len_cur], by simp [hinv.len_h], by simp [hinv.len_pe],
     by simp [hinv.len_src], by simp [hinv.len_dst], by simp [hinv.len_kind],
-    by simp [hinv.len_stk], hinv.len_post, by dsimp only; omega, hinv.post_le,
+    by simp [hinv.len_stk], hinv.len_post, by dsimp only; wr_omega, hinv.post_le,
     ?_, ?_, ?_, hinv.done_nodup, ?_, ?_, hinv.done_lt, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro x hx
     dsimp only
@@ -599,7 +599,7 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
       have ⟨hlo, _⟩ := hinv.cur_bounds u hx
       have hk_lt' : st.curIdx.getD u 0 < start (incNbrList G) (u + 1) := hk_lt
       have hk_def : k = st.curIdx.getD u 0 := rfl
-      omega
+      wr_omega
     · rw [getD_set_ne' hxu]; exact hinv.cur_bounds x hx
   · intro x hx j hlo hhi
     dsimp only at hhi ⊢
@@ -608,12 +608,12 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
       rw [getD_set_self' (by rw [hinv.len_cur]; exact hx)] at hhi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hhi with hlt | rfl
       · by_cases heq : (incEdges G).getD j 0 = e
-        · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+        · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
         · rw [getD_set_ne' heq]; exact hinv.scanned_oriented u hx j hlo hlt
-      · rw [getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+      · rw [getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
     · rw [getD_set_ne' hxu] at hhi
       by_cases heq : (incEdges G).getD j 0 = e
-      · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+      · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
       · rw [getD_set_ne' heq]; exact hinv.scanned_oriented x hx j hlo hhi
   · rw [hstk_take, List.nodup_append]
     exact ⟨hinv.active_nodup, List.nodup_singleton v, fun a ha b hb heq => by
@@ -631,14 +631,14 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
   · intro x hx
     dsimp only
     by_cases hxv : x = v
-    · subst hxv; rw [getD_set_self' (by rw [hinv.len_h]; exact hx)]; omega
+    · subst hxv; rw [getD_set_self' (by rw [hinv.len_h]; exact hx)]; wr_omega
     · rw [getD_set_ne' hxv]; exact hinv.height_bound x hx
   · intro x hx
     dsimp only
     rw [hstk_take, List.mem_append, List.mem_singleton]
     by_cases hxv : x = v
     · subst hxv; rw [getD_set_self' (by rw [hinv.len_h]; exact hx)]
-      exact ⟨fun _ => Or.inl (Or.inr rfl), fun _ => by omega⟩
+      exact ⟨fun _ => Or.inl (Or.inr rfl), fun _ => by wr_omega⟩
     · rw [getD_set_ne' hxv, hinv.visited_iff x hx]; simp [hxv]
   · intro x hx
     dsimp only
@@ -647,25 +647,25 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
   · intro i hi
     dsimp only at hi ⊢
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-    · rw [getD_set_ne' (l := st.stack) (by omega)]
+    · rw [getD_set_ne' (l := st.stack) (by wr_omega)]
       have hxi_act : st.stack.getD i 0 ∈ st.stack.take st.sp := by
         have hlt' : i < (st.stack.take st.sp).length := by
           rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; exact hlt
         have : (st.stack.take st.sp)[i]'hlt' = st.stack.getD i 0 := by
-          rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; omega)]
+          rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; wr_omega)]
         exact this ▸ List.getElem_mem hlt'
       have hne : st.stack.getD i 0 ≠ v := fun h => hv_not_act (h ▸ hxi_act)
       rw [getD_set_ne' hne]; exact hinv.stack_height i hlt
     · rw [getD_set_self' (l := st.stack) (by rw [hinv.len_stk]; exact hsp_lt),
-        getD_set_self' (by rw [hinv.len_h]; exact hv_lt)]; omega
+        getD_set_self' (by rw [hinv.len_h]; exact hv_lt)]; wr_omega
   · intro _
     dsimp only
-    rw [getD_set_ne' (l := st.stack) (by omega)]
+    rw [getD_set_ne' (l := st.stack) (by wr_omega)]
     have h0_act : st.stack.getD 0 0 ∈ st.stack.take st.sp := by
       have hlt' : 0 < (st.stack.take st.sp).length := by
-        rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; omega
+        rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; wr_omega
       have : (st.stack.take st.sp)[0]'hlt' = st.stack.getD 0 0 := by
-        rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; omega)]
+        rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; wr_omega)]
       exact this ▸ List.getElem_mem hlt'
     have hne : st.stack.getD 0 0 ≠ v := fun h => hv_not_act (h ▸ h0_act)
     rw [getD_set_ne' hne]; exact hinv.stack_root hsp
@@ -679,26 +679,26 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
         have hlt' : i + 1 < (st.stack.take st.sp).length := by
           rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; exact hlt
         have : (st.stack.take st.sp)[i + 1]'hlt' = st.stack.getD (i + 1) 0 := by
-          rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; omega)]
+          rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; wr_omega)]
         exact this ▸ List.getElem_mem hlt'
       have hne_v : st.stack.getD (i + 1) 0 ≠ v := fun h => hv_not_act (h ▸ hact)
       refine ⟨e', he', ?_, ?_, ?_, ?_⟩
-      · rw [getD_set_ne' (l := st.stack) (by omega), getD_set_ne' hne_v]; exact hpe'
+      · rw [getD_set_ne' (l := st.stack) (by wr_omega), getD_set_ne' hne_v]; exact hpe'
       · rw [getD_set_ne' he'_ne]; exact hk1
-      · rw [getD_set_ne' he'_ne, getD_set_ne' (l := st.stack) (by omega)]; exact hsrc'
-      · rw [getD_set_ne' he'_ne, getD_set_ne' (l := st.stack) (by omega)]; exact hdst'
-    · have hi_eq : i = st.sp - 1 := by omega
+      · rw [getD_set_ne' he'_ne, getD_set_ne' (l := st.stack) (by wr_omega)]; exact hsrc'
+      · rw [getD_set_ne' he'_ne, getD_set_ne' (l := st.stack) (by wr_omega)]; exact hdst'
+    · have hi_eq : i = st.sp - 1 := by wr_omega
       refine ⟨e, he_lt, ?_, ?_, ?_, ?_⟩
-      · rw [show i + 1 = st.sp by omega, getD_set_self' (by rw [hinv.len_stk]; exact hsp_lt),
+      · rw [show i + 1 = st.sp by wr_omega, getD_set_self' (by rw [hinv.len_stk]; exact hsp_lt),
           getD_set_self' (by rw [hinv.len_pe]; exact hv_lt)]
       · rw [getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]
-      · rw [getD_set_self' (by rw [hinv.len_src]; exact he_lt), getD_set_ne' (by omega), hi_eq]
+      · rw [getD_set_self' (by rw [hinv.len_src]; exact he_lt), getD_set_ne' (by wr_omega), hi_eq]
       · rw [getD_set_self' (by rw [hinv.len_dst]; exact he_lt),
-          show i + 1 = st.sp by omega, getD_set_self' (by rw [hinv.len_stk]; exact hsp_lt)]
+          show i + 1 = st.sp by wr_omega, getD_set_self' (by rw [hinv.len_stk]; exact hsp_lt)]
   · intro e' he'
     dsimp only
     by_cases heq : e' = e
-    · subst heq; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')]; omega
+    · subst heq; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')]; wr_omega
     · rw [getD_set_ne' heq]; exact hinv.edge_kind_le e' he'
   · intro e' he' hne
     dsimp only at hne ⊢
@@ -707,14 +707,14 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
       rw [getD_set_self' (by rw [hinv.len_src]; exact he'),
         getD_set_self' (by rw [hinv.len_dst]; exact he'),
         getD_set_ne' (Ne.symm hvu_ne), getD_set_self' (by rw [hinv.len_h]; exact hv_lt)]
-      exact ⟨hjoins, by omega, by omega⟩
+      exact ⟨hjoins, by wr_omega, by wr_omega⟩
     · rw [getD_set_ne' heq] at hne
       rw [getD_set_ne' heq, getD_set_ne' heq]
       obtain ⟨hj, hs, hd⟩ := hinv.edge_oriented e' he' hne
       refine ⟨hj, ?_, ?_⟩
-      · have : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs; omega
+      · have : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs; wr_omega
         rw [getD_set_ne' this]; exact hs
-      · have : st.edgeDst.getD e' 0 ≠ v := fun h => by rw [h] at hd; omega
+      · have : st.edgeDst.getD e' 0 ≠ v := fun h => by rw [h] at hd; wr_omega
         rw [getD_set_ne' this]; exact hd
   · intro e' he' h1
     dsimp only at h1 ⊢
@@ -729,15 +729,15 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
     · rw [getD_set_ne' heq] at h1
       rw [getD_set_ne' heq, getD_set_ne' heq]
       obtain ⟨hpe', hh', hpost⟩ := hinv.tree_spec e' he' h1
-      obtain ⟨_, hs, hd⟩ := hinv.edge_oriented e' he' (by omega)
-      have hsv : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs; omega
-      have hdv : st.edgeDst.getD e' 0 ≠ v := fun h => by rw [h] at hd; omega
+      obtain ⟨_, hs, hd⟩ := hinv.edge_oriented e' he' (by wr_omega)
+      have hsv : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs; wr_omega
+      have hdv : st.edgeDst.getD e' 0 ≠ v := fun h => by rw [h] at hd; wr_omega
       rw [getD_set_ne' hdv, getD_set_ne' hdv, getD_set_ne' hsv]
       exact ⟨hpe', hh', hpost⟩
   · intro e' he' h2
     dsimp only at h2 ⊢
     have heq : e' ≠ e := by
-      intro h; subst h; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')] at h2; omega
+      intro h; subst h; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')] at h2; wr_omega
     rw [getD_set_ne' heq] at h2
     rw [getD_set_ne' heq, getD_set_ne' heq]
     exact isAnc_mono_set hv_pe_old he_unused (hinv.back_spec e' he' h2)
@@ -747,7 +747,7 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
     · subst hxv
       rw [getD_set_self' (by rw [hinv.len_h]; exact hx),
         getD_set_self' (by rw [hinv.len_pe]; exact hx),
-        ite_eq_right (by omega)]
+        ite_eq_right (by wr_omega)]
       refine Or.inr ⟨e, he_lt, rfl, getD_set_self' (by rw [hinv.len_kind]; exact he_lt),
         getD_set_self' (by rw [hinv.len_dst]; exact he_lt), ?_⟩
       rw [getD_set_self' (by rw [hinv.len_src]; exact he_lt), getD_set_ne' (Ne.symm hvu_ne)]
@@ -759,8 +759,8 @@ theorem Inv.stepTree {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
         · exact Or.inl h0
         · have he'_ne : e' ≠ e := fun h => by
             rw [h] at hk1; exact absurd (hk1.symm.trans hunori) (by decide)
-          have hs_lt := (hinv.edge_oriented e' he' (by omega)).2.1
-          have hsv : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs_lt; omega
+          have hs_lt := (hinv.edge_oriented e' he' (by wr_omega)).2.1
+          have hsv : st.edgeSrc.getD e' 0 ≠ v := fun h => by rw [h] at hs_lt; wr_omega
           refine Or.inr ⟨e', he', hpe', ?_, ?_, ?_⟩
           · rw [getD_set_ne' he'_ne]; exact hk1
           · rw [getD_set_ne' he'_ne]; exact hdst'
@@ -785,9 +785,9 @@ theorem Inv.stepBack {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
   intro u k v e
   have hu_act : u ∈ st.stack.take st.sp := by
     have hlt : st.sp - 1 < (st.stack.take st.sp).length := by
-      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; omega
+      rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le]; wr_omega
     have : (st.stack.take st.sp)[st.sp - 1]'hlt = u := by
-      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; omega)]
+      rw [List.getElem_take, ← List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; wr_omega)]
     exact this ▸ List.getElem_mem hlt
   have hu_lt : u < G.n := hinv.active_lt u hu_act
   have hu_not_done : u ∉ st.postOrder.take st.postCnt := hinv.active_done_disj u hu_act
@@ -813,15 +813,15 @@ theorem Inv.stepBack {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
     rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le] at hidx_lt; exact hidx_lt
   have hv_stk : st.stack.getD idx 0 = v := by
     rw [List.getElem_take] at hv_idx
-    rw [List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; omega)]; exact hv_idx
+    rw [List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; have := hinv.sp_le; wr_omega)]; exact hv_idx
   have hv_anc_u : IsAnc (parentOpt G.m st.parentEdge) (fun x => st.edgeSrc.getD x 0) v u := by
     rw [← hv_stk]
-    exact hinv.stack_anc (by omega) (by omega)
+    exact hinv.stack_anc (by wr_omega) (by wr_omega)
   have hu_vis : st.height.getD u 0 < G.n := by
-    have h1 := hinv.stack_height (st.sp - 1) (by omega)
+    have h1 := hinv.stack_height (st.sp - 1) (by wr_omega)
     have h2 := hinv.sp_le
     change st.height.getD (st.stack.getD (st.sp - 1) 0) 0 < G.n
-    omega
+    wr_omega
   refine ⟨by simp [hinv.len_cur], hinv.len_h, hinv.len_pe, by simp [hinv.len_src],
     by simp [hinv.len_dst], by simp [hinv.len_kind], hinv.len_stk, hinv.len_post,
     hinv.sp_le, hinv.post_le, ?_, ?_, hinv.active_nodup, hinv.done_nodup,
@@ -831,7 +831,7 @@ theorem Inv.stepBack {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
     by_cases hxu : x = u
     · subst hxu; rw [getD_set_self' (by rw [hinv.len_cur]; exact hx)]
       have hk_lt' : k < start (incNbrList G) (u + 1) := hk_lt
-      omega
+      wr_omega
     · rw [getD_set_ne' hxu]; exact hinv.cur_bounds x hx
   · intro x hx j hlo hhi
     by_cases hxu : x = u
@@ -839,12 +839,12 @@ theorem Inv.stepBack {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
       rw [getD_set_self' (by rw [hinv.len_cur]; exact hx)] at hhi
       rcases Nat.lt_succ_iff_lt_or_eq.mp hhi with hlt | rfl
       · by_cases heq : (incEdges G).getD j 0 = e
-        · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+        · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
         · rw [getD_set_ne' heq]; exact hinv.scanned_oriented u hx j hlo hlt
-      · rw [getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+      · rw [getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
     · rw [getD_set_ne' hxu] at hhi
       by_cases heq : (incEdges G).getD j 0 = e
-      · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; omega
+      · rw [heq, getD_set_self' (by rw [hinv.len_kind]; exact he_lt)]; wr_omega
       · rw [getD_set_ne' heq]; exact hinv.scanned_oriented x hx j hlo hhi
   · intro x hx
     have hxu : x ≠ u := fun h => hu_not_done (h ▸ hx)
@@ -870,7 +870,7 @@ theorem Inv.stepBack {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.In
       exact hinv.edge_oriented e' he' hne
   · intro e' he' h1
     have heq : e' ≠ e := by
-      intro h; subst h; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')] at h1; omega
+      intro h; subst h; rw [getD_set_self' (by rw [hinv.len_kind]; exact he')] at h1; wr_omega
     rw [getD_set_ne' heq] at h1
     rw [getD_set_ne' heq, getD_set_ne' heq]
     exact hinv.tree_spec e' he' h1
@@ -910,14 +910,14 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       postCnt := st.postCnt + 1 } := by
   intro u
   have hsp_post : st.sp + st.postCnt ≤ G.n := hinv.sp_add_post_le
-  have hpost_lt : st.postCnt < G.n := by omega
+  have hpost_lt : st.postCnt < G.n := by wr_omega
   have hstk_split : st.stack.take st.sp = st.stack.take (st.sp - 1) ++ [u] := by
-    have hsp1 : st.sp = (st.sp - 1) + 1 := by omega
+    have hsp1 : st.sp = (st.sp - 1) + 1 := by wr_omega
     conv_lhs => rw [hsp1]
-    rw [List.take_add_one, List.getElem?_eq_getElem (by rw [hinv.len_stk]; omega),
+    rw [List.take_add_one, List.getElem?_eq_getElem (by rw [hinv.len_stk]; wr_omega),
       Option.toList_some]
     exact congrArg (fun x => st.stack.take (st.sp - 1) ++ [x])
-      (List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; omega)).symm
+      (List.getD_eq_getElem st.stack 0 (by rw [hinv.len_stk]; wr_omega)).symm
   have hu_act : u ∈ st.stack.take st.sp := by rw [hstk_split]; simp
   have hu_lt : u < G.n := hinv.active_lt u hu_act
   have hu_not_done : u ∉ st.postOrder.take st.postCnt := hinv.active_done_disj u hu_act
@@ -929,7 +929,7 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       st.postOrder.take st.postCnt ++ [u] :=
     take_set_succ (by rw [hinv.len_post]; exact hpost_lt)
   refine ⟨hinv.len_cur, hinv.len_h, hinv.len_pe, hinv.len_src, hinv.len_dst, hinv.len_kind,
-    hinv.len_stk, by simp [hinv.len_post], by dsimp only; omega, by dsimp only; omega, hinv.cur_bounds,
+    hinv.len_stk, by simp [hinv.len_post], by dsimp only; wr_omega, by dsimp only; wr_omega, hinv.cur_bounds,
     hinv.scanned_oriented, ?_, ?_, ?_, ?_, ?_, hinv.height_bound, ?_, ?_, ?_, ?_, ?_,
     hinv.edge_kind_le, hinv.edge_oriented, ?_, hinv.back_spec, hinv.parent_spec⟩
   · have hnd := hinv.active_nodup; rw [hstk_split, List.nodup_append] at hnd; exact hnd.1
@@ -955,9 +955,9 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
     rcases hv with h1 | rfl
     · exact hinv.done_finished v h1
     · exact hk_end
-  · intro i hi; dsimp only at hi ⊢; exact hinv.stack_height i (by omega)
-  · intro hsp'; dsimp only at hsp' ⊢; exact hinv.stack_root (by omega)
-  · intro i hi; dsimp only at hi ⊢; exact hinv.stack_step i (by omega)
+  · intro i hi; dsimp only at hi ⊢; exact hinv.stack_height i (by wr_omega)
+  · intro hsp'; dsimp only at hsp' ⊢; exact hinv.stack_root (by wr_omega)
+  · intro i hi; dsimp only at hi ⊢; exact hinv.stack_step i (by wr_omega)
   · intro e he h1
     dsimp only at h1 ⊢
     obtain ⟨hpe, hh, hpost⟩ := hinv.tree_spec e he h1
@@ -968,15 +968,15 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       refine ⟨Or.inl hdst_old, ?_⟩
       rw [List.idxOf_append_of_mem hdst_old, List.idxOf_append_of_mem hsrc_old]
       exact hidx_lt
-    · obtain ⟨hjoins, _, hdst_vis⟩ := hinv.edge_oriented e he (by omega)
+    · obtain ⟨hjoins, _, hdst_vis⟩ := hinv.edge_oriented e he (by wr_omega)
       have hv_e := hG.1 _ (List.getElem_mem he)
       have hdst_lt : st.edgeDst.getD e 0 < G.n := by
         rcases hjoins with ⟨_, h2⟩ | ⟨h1', _⟩
         · exact h2 ▸ hv_e.2
         · exact h1' ▸ hv_e.1
-      have hu_h : st.height.getD u 0 = st.sp - 1 := hinv.stack_height (st.sp - 1) (by omega)
+      have hu_h : st.height.getD u 0 = st.sp - 1 := hinv.stack_height (st.sp - 1) (by wr_omega)
       have hdst_h : st.height.getD (st.edgeDst.getD e 0) 0 = st.sp := by
-        rw [hh, hsrc_u, hu_h]; omega
+        rw [hh, hsrc_u, hu_h]; wr_omega
       have hdst_not_act : st.edgeDst.getD e 0 ∉ st.stack.take st.sp := by
         intro hm
         obtain ⟨idx, hidx_lt, hget⟩ := List.mem_iff_getElem.mp hm
@@ -984,10 +984,10 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
           rw [List.length_take, hinv.len_stk, Nat.min_eq_left hinv.sp_le] at hidx_lt; exact hidx_lt
         rw [List.getElem_take] at hget
         have hstk_eq : st.stack.getD idx 0 = st.edgeDst.getD e 0 := by
-          rw [List.getD_eq_getElem _ _ (by rw [hinv.len_stk]; omega)]; exact hget
+          rw [List.getD_eq_getElem _ _ (by rw [hinv.len_stk]; wr_omega)]; exact hget
         have hidx_h := hinv.stack_height idx hidx_sp
         rw [hstk_eq, hdst_h] at hidx_h
-        omega
+        wr_omega
       have hdst_old : st.edgeDst.getD e 0 ∈ st.postOrder.take st.postCnt := by
         rcases (hinv.visited_iff _ hdst_lt).mp hdst_vis with h | h
         · exact absurd h hdst_not_act
@@ -996,7 +996,7 @@ theorem Inv.stepPop {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       rw [hsrc_u, List.idxOf_append_of_mem hdst_old, List.idxOf_append_of_notMem hu_not_done]
       simp only [List.idxOf_cons_self]
       have := List.idxOf_lt_length_of_mem hdst_old
-      omega
+      wr_omega
 
 /-! ### Constructing `DfsForest G` at completion -/
 
@@ -1027,7 +1027,7 @@ def Inv.toDfsForest {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       Or.inl ⟨rfl, rfl⟩
     obtain ⟨hu_lt, j, hj_lo, hj_hi, hje⟩ := exists_inc_of_joins hG he hjoins
     have hfin := hinv.done_finished _ (hall_done _ hu_lt)
-    have hori := hinv.scanned_oriented _ hu_lt j hj_lo (by omega)
+    have hori := hinv.scanned_oriented _ hu_lt j hj_lo (by wr_omega)
     rwa [hje] at hori
   refine
     { height := fun v => st.height.getD v 0
@@ -1044,7 +1044,7 @@ def Inv.toDfsForest {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       postOrder_child_lt := fun e he ht => ?_ }
   · have hps := hinv.parent_spec v hv
     have hv_vis := hall v hv
-    rw [ite_eq_right (by omega)] at hps
+    rw [ite_eq_right (by wr_omega)] at hps
     have hpe_eq : st.parentEdge.getD v G.m = st.parentEdge.getD v 0 := by
       rw [List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hv),
         List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hv)]
@@ -1057,9 +1057,9 @@ def Inv.toDfsForest {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
       rw [hsome]; exact ⟨he, decide_eq_true hk1, hdst, hh'⟩
   · have hk1 : st.edgeKind.getD e 0 = 1 := of_decide_eq_true ht
     obtain ⟨hpe, _, _⟩ := hinv.tree_spec e he hk1
-    have hjoins := (hinv.edge_oriented e he (by omega)).1
+    have hjoins := (hinv.edge_oriented e he (by wr_omega)).1
     have hv_e := hG.1 _ (List.getElem_mem he)
-    set d := st.edgeDst.getD e 0
+    wr_set d := st.edgeDst.getD e 0
     have hdst_lt : d < G.n := by
       rcases hjoins with ⟨_, h2⟩ | ⟨h1', _⟩
       · exact h2 ▸ hv_e.2
@@ -1071,9 +1071,9 @@ def Inv.toDfsForest {G : Graph} (hG : G.IsSimple) {st : DfsState} (hinv : st.Inv
   · have hne1 : st.edgeKind.getD e 0 ≠ 1 := of_decide_eq_false hb
     have hne0 := hall_ori e he
     have hle2 := hinv.edge_kind_le e he
-    exact hinv.back_spec e he (by omega)
+    exact hinv.back_spec e he (by wr_omega)
   · have hk1 : st.edgeKind.getD e 0 = 1 := of_decide_eq_true ht
-    have hjoins := (hinv.edge_oriented e he (by omega)).1
+    have hjoins := (hinv.edge_oriented e he (by wr_omega)).1
     have hv_e := hG.1 _ (List.getElem_mem he)
     have hsrc_lt : st.edgeSrc.getD e 0 < G.n := by
       rcases hjoins with ⟨h1', _⟩ | ⟨_, h2⟩
@@ -1161,7 +1161,7 @@ private theorem height_mono_set {ht : List ℕ} {n x v : ℕ} (hlen : ht.length 
     ∀ u < n, ht.getD u 0 < n → (ht.set x v).getD u 0 < n := by
   intro u hu hlt
   by_cases hux : u = x
-  · subst hux; rw [DfsState.getD_set_self' (by omega)]; exact hv
+  · subst hux; rw [DfsState.getD_set_self' (by wr_omega)]; exact hv
   · rw [DfsState.getD_set_ne' hux]; exact hlt
 
 set_option maxHeartbeats 600000 in
@@ -1188,13 +1188,13 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step
   sep_step
   sep_step
-  set st1 : DfsState := { st0 with height := st0.height.set r 0, stack := st0.stack.set 0 r, sp := 1 }
+  wr_set st1 : DfsState := { st0 with height := st0.height.set r 0, stack := st0.stack.set 0 r, sp := 1 }
   have hinv1 : st1.Inv G := hinv0.startRoot hsp0 hr hunvis
   have hrem1 : st1.remWork G = st0.remWork G := rfl
   have hr_vis1 : st1.height.getD r 0 < G.n := by
-    simp only [st1]; rw [DfsState.getD_set_self' (by omega)]; omega
+    simp only [st1]; rw [DfsState.getD_set_self' (by wr_omega)]; wr_omega
   have hmono1 : ∀ v < G.n, st0.height.getD v 0 < G.n → st1.height.getD v 0 < G.n :=
-    height_mono_set hht0 hr (by omega)
+    height_mono_set hht0 hr (by wr_omega)
   have hfold1 :
       Assn.list cur st0.curIdx * Assn.list ht (st0.height.set r 0) * Assn.list pe st0.parentEdge *
       Assn.list esrc st0.edgeSrc * Assn.list edst st0.edgeDst * Assn.list ekind st0.edgeKind *
@@ -1234,17 +1234,17 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
     have hsp_post := hinv_st.sp_add_post_le
     have hu_act : st.stack.getD (st.sp - 1) 0 ∈ st.stack.take st.sp := by
       have hlt : st.sp - 1 < (st.stack.take st.sp).length := by
-        rw [List.length_take, hstk_len, Nat.min_eq_left hsp_le]; omega
+        rw [List.length_take, hstk_len, Nat.min_eq_left hsp_le]; wr_omega
       have : (st.stack.take st.sp)[st.sp - 1]'hlt = st.stack.getD (st.sp - 1) 0 := by
-        rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by omega)]
+        rw [List.getElem_take, ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact this ▸ List.getElem_mem hlt
     have hu_lt : st.stack.getD (st.sp - 1) 0 < G.n := hinv_st.active_lt _ hu_act
-    have hstk_get : st.stack[st.sp - 1]'(by omega) = st.stack.getD (st.sp - 1) 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hu_lt' : st.stack[st.sp - 1]'(by omega) < G.n := by rw [hstk_get]; exact hu_lt
+    have hstk_get : st.stack[st.sp - 1]'(by wr_omega) = st.stack.getD (st.sp - 1) 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hu_lt' : st.stack[st.sp - 1]'(by wr_omega) < G.n := by rw [hstk_get]; exact hu_lt
     have hcur_bounds := hinv_st.cur_bounds (st.stack.getD (st.sp - 1) 0) hu_lt
     have hscan_le := DfsState.scannedCount_le hG hinv_st.cur_bounds
-    have hstk_idx : st.sp - 1 < st.stack.length := by omega
+    have hstk_idx : st.sp - 1 < st.stack.length := by wr_omega
     sep_step -- u := mem[stk + sp - 1]
     have hu_eq : u = st.stack.getD (st.sp - 1) 0 := hu.trans hstk_get
     have hu_lt_u : u < G.n := by rw [hu_eq]; exact hu_lt
@@ -1258,14 +1258,14 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [hendU, ← List.getD_eq_getElem _ 0, hu_eq]
         exact offsets_getD (n := G.n) (incNbrList G) (Nat.succ_le_of_lt hu_lt)
       have hk_lt_start : st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0 <
-          start (incNbrList G) (st.stack.getD (st.sp - 1) 0 + 1) := by omega
+          start (incNbrList G) (st.stack.getD (st.sp - 1) 0 + 1) := by wr_omega
       have hk_lt_2m : k < 2 * G.m := by
-        have hm := start_mono (incNbrList G) (show st.stack.getD (st.sp - 1) 0 + 1 ≤ G.n by omega)
-        rw [start_incNbrList_n hG] at hm; omega
+        have hm := start_mono (incNbrList G) (show st.stack.getD (st.sp - 1) 0 + 1 ≤ G.n by wr_omega)
+        rw [start_incNbrList_n hG] at hm; wr_omega
       obtain ⟨he_lt, _, hv_lt, _⟩ := DfsState.incArrays_mem hG hu_lt hcur_bounds.1 hk_lt_start
-      have hnb_eq : (incNbrs G)[k]'(by omega) = (incNbrs G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0 := by
+      have hnb_eq : (incNbrs G)[k]'(by wr_omega) = (incNbrs G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0 := by
         rw [← List.getD_eq_getElem _ 0, hk_eq]
-      have hed_eq : (incEdges G)[k]'(by omega) = (incEdges G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0 := by
+      have hed_eq : (incEdges G)[k]'(by wr_omega) = (incEdges G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0 := by
         rw [← List.getD_eq_getElem _ 0, hk_eq]
       have hscan_succ : DfsState.scannedCount G (st.curIdx.set u (k + 1)) =
           DfsState.scannedCount G st.curIdx + 1 := by
@@ -1277,11 +1277,11 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
           intro x hx
           by_cases hxu : x = u
           · subst hxu
-            rw [DfsState.getD_set_self' (by omega), hu_eq, hk_eq]
-            exact ⟨by omega, by omega⟩
+            rw [DfsState.getD_set_self' (by wr_omega), hu_eq, hk_eq]
+            exact ⟨by wr_omega, by wr_omega⟩
           · rw [DfsState.getD_set_ne' hxu]; exact hinv_st.cur_bounds x hx
         have := DfsState.scannedCount_le hG hcur_b'
-        omega
+        wr_omega
       sep_step -- mem[cur + u] := k + 1
       sep_step -- v := mem[nb + k]
       sep_step -- e := mem[ed + k]
@@ -1294,30 +1294,30 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if mem[ekind + e] == 0
       · -- Edge `e` is unoriented
         have hunori : st.edgeKind.getD ((incEdges G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0) 0 = 0 := by
-          rw [← he_eq, List.getD_eq_getElem _ _ (by omega)]; exact hcond_2
+          rw [← he_eq, List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_2
         sep_step -- mem[esrc + e] := u
         sep_step -- mem[edst + e] := v
         sep_step -- if mem[ht + v] == n
         · -- Tree edge: `height[v] == n`
           have hv_unvis : st.height.getD ((incNbrs G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0) 0 = G.n := by
-            rw [← hv_eq, List.getD_eq_getElem _ _ (by omega)]; exact hcond_3
+            rw [← hv_eq, List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_3
           have hsp_lt : st.sp < G.n := by
-            have := hinv_st.sp_add_post_lt_of_unvis hv_lt hv_unvis; omega
-          have hu_ht_lt : st.height[u]'(by omega) + 1 < G.n := by
-            rw [← List.getD_eq_getElem _ 0, hu_eq, hinv_st.stack_height (st.sp - 1) (by omega)]; omega
+            have := hinv_st.sp_add_post_lt_of_unvis hv_lt hv_unvis; wr_omega
+          have hu_ht_lt : st.height[u]'(by wr_omega) + 1 < G.n := by
+            rw [← List.getD_eq_getElem _ 0, hu_eq, hinv_st.stack_height (st.sp - 1) (by wr_omega)]; wr_omega
           sep_step -- mem[ekind + e] := 1
           sep_step -- mem[ht + v] := mem[ht + u] + 1
           sep_step -- mem[pe + v] := e
           sep_step -- mem[stk + sp] := v
           sep_step -- sp := sp + 1
           have hnext_inv := hinv_st.stepTree hG hsp hk_lt_start hunori hv_unvis
-          set st' : DfsState :=
+          wr_set st' : DfsState :=
             { st with
               curIdx := st.curIdx.set u (k + 1)
               edgeSrc := st.edgeSrc.set e u
               edgeDst := st.edgeDst.set e v
               edgeKind := st.edgeKind.set e 1
-              height := st.height.set v (st.height[u]'(by omega) + 1)
+              height := st.height.set v (st.height[u]'(by wr_omega) + 1)
               parentEdge := st.parentEdge.set v e
               stack := st.stack.set st.sp v
               sp := st.sp + 1 }
@@ -1337,9 +1337,9 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
               sp := st.sp + 1 } := by
             simp only [st', ← List.getD_eq_getElem _ 0, hu_eq, hk_eq, hv_eq, he_eq]
           have hrem' : st'.remWork G + 1 = st.remWork G := by
-            simp only [DfsState.remWork, st', hscan_succ]; omega
+            simp only [DfsState.remWork, st', hscan_succ]; wr_omega
           have hfold' :
-              Assn.list cur (st.curIdx.set u (k + 1)) * Assn.list ht (st.height.set v (st.height[u]'(by omega) + 1)) *
+              Assn.list cur (st.curIdx.set u (k + 1)) * Assn.list ht (st.height.set v (st.height[u]'(by wr_omega) + 1)) *
               Assn.list pe (st.parentEdge.set v e) * Assn.list esrc (st.edgeSrc.set e u) *
               Assn.list edst (st.edgeDst.set e v) * Assn.list ekind (st.edgeKind.set e 1) *
               Assn.list stk (st.stack.set st.sp v) * Assn.list post st.postOrder =
@@ -1354,11 +1354,11 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
         · -- Back edge: `height[v] ≠ n`, hence `< n`
           have hv_vis : st.height.getD ((incNbrs G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0) 0 < G.n := by
             have hle := hinv_st.height_bound _ hv_lt
-            rw [← hv_eq, List.getD_eq_getElem _ _ (by omega)] at hle ⊢
-            omega
+            rw [← hv_eq, List.getD_eq_getElem _ _ (by wr_omega)] at hle ⊢
+            wr_omega
           sep_step -- mem[ekind + e] := 2
           have hnext_inv := hinv_st.stepBack hG hsp hk_lt_start hunori hv_vis
-          set st' : DfsState :=
+          wr_set st' : DfsState :=
             { st with
               curIdx := st.curIdx.set u (k + 1)
               edgeSrc := st.edgeSrc.set e u
@@ -1374,7 +1374,7 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
               edgeKind := st.edgeKind.set ((incEdges G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0) 2 } := by
             simp only [st', hu_eq, hk_eq, hv_eq, he_eq]
           have hrem' : st'.remWork G + 1 = st.remWork G := by
-            simp only [DfsState.remWork, st', hscan_succ]; omega
+            simp only [DfsState.remWork, st', hscan_succ]; wr_omega
           have hfold' :
               Assn.list cur (st.curIdx.set u (k + 1)) * Assn.list ht st.height *
               Assn.list pe st.parentEdge * Assn.list esrc (st.edgeSrc.set e u) *
@@ -1387,15 +1387,15 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [hst'_eq]; exact hnext_inv
       · -- Already oriented edge: `skip`
         have hori : st.edgeKind.getD ((incEdges G).getD (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0) 0) 0 ≠ 0 := by
-          rw [← he_eq, List.getD_eq_getElem _ _ (by omega)]; exact hcond_2
+          rw [← he_eq, List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond_2
         have hnext_inv := hinv_st.stepSkip hsp hk_lt_start hori
-        set st' : DfsState := { st with curIdx := st.curIdx.set u (k + 1) }
+        wr_set st' : DfsState := { st with curIdx := st.curIdx.set u (k + 1) }
         have hst'_eq : st' = { st with
             curIdx := st.curIdx.set (st.stack.getD (st.sp - 1) 0)
               (st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0 + 1) } := by
           simp only [st', hu_eq, hk_eq]
         have hrem' : st'.remWork G + 1 = st.remWork G := by
-          simp only [DfsState.remWork, st', hscan_succ]; omega
+          simp only [DfsState.remWork, st', hscan_succ]; wr_omega
         have hfold' :
             Assn.list cur (st.curIdx.set u (k + 1)) * Assn.list ht st.height *
             Assn.list pe st.parentEdge * Assn.list esrc st.edgeSrc *
@@ -1413,12 +1413,12 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [hendU, ← List.getD_eq_getElem _ 0, hu_eq]
         exact offsets_getD (n := G.n) (incNbrList G) (Nat.succ_le_of_lt hu_lt)
       have hk_end : st.curIdx.getD (st.stack.getD (st.sp - 1) 0) 0 =
-          start (incNbrList G) (st.stack.getD (st.sp - 1) 0 + 1) := by omega
+          start (incNbrList G) (st.stack.getD (st.sp - 1) 0 + 1) := by wr_omega
       sep_step -- sp := sp - 1
       sep_step -- mem[post + pcnt] := u
       sep_step -- pcnt := pcnt + 1
       have hnext_inv := hinv_st.stepPop hG hsp hk_end
-      set st' : DfsState :=
+      wr_set st' : DfsState :=
         { st with postOrder := st.postOrder.set st.postCnt u, sp := st.sp - 1, postCnt := st.postCnt + 1 }
       have hst'_eq : st' = { st with
           postOrder := st.postOrder.set st.postCnt (st.stack.getD (st.sp - 1) 0)
@@ -1426,7 +1426,7 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
           postCnt := st.postCnt + 1 } := by
         simp only [st', hu_eq]
       have hrem' : st'.remWork G + 1 = st.remWork G := by
-        simp only [DfsState.remWork, st']; omega
+        simp only [DfsState.remWork, st']; wr_omega
       have hfold' :
           Assn.list cur st.curIdx * Assn.list ht st.height *
           Assn.list pe st.parentEdge * Assn.list esrc st.edgeSrc *
@@ -1438,7 +1438,7 @@ theorem dfsFromRoot_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- skip
       rw [hst'_eq]; exact hnext_inv
   · -- Loop exit: `sp = 0`
-    have hsp_zero : st.sp = 0 := by omega
+    have hsp_zero : st.sp = 0 := by wr_omega
     sep_run
     exact ⟨hinv, hsp_zero, hinv_1, hinv_2⟩
 
@@ -1498,14 +1498,14 @@ theorem dfsOrient_meets {w : ℕ} {p : Program} {f copyP fillP rootP : ℕ}
   -- Split `incOffsets G` (length `n + 1`) into its first `n` cells and the last cell to call `copy`.
   have hoff_split : incOffsets G = (incOffsets G).take G.n ++ [start (incNbrList G) G.n] := by
     have hlen : (incOffsets G).length = G.n + 1 := length_incOffsets G
-    have hlast : (incOffsets G)[G.n]'(by omega) = start (incNbrList G) G.n := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]
+    have hlast : (incOffsets G)[G.n]'(by wr_omega) = start (incNbrList G) G.n := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact offsets_getD (n := G.n) (incNbrList G) le_rfl
     conv_lhs => rw [← List.take_append_drop G.n (incOffsets G)]
     congr 1
-    rw [List.drop_eq_getElem_cons (by omega), List.drop_of_length_le (by omega), hlast]
+    rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_of_length_le (by wr_omega), hlast]
   have htake_len : ((incOffsets G).take G.n).length = G.n := by
-    rw [List.length_take, length_incOffsets]; omega
+    rw [List.length_take, length_incOffsets]; wr_omega
   sep_apply (congrArg (Assn.list o) hoff_split)
   sep_apply Assn.list_append o ((incOffsets G).take G.n) [start (incNbrList G) G.n]
   sep_step -- copyP(o, cur, n)
@@ -1518,13 +1518,13 @@ theorem dfsOrient_meets {w : ℕ} {p : Program} {f copyP fillP rootP : ℕ}
   sep_step -- fillP(ht, n, n)
   sep_step -- fillP(pe, n, m)
   sep_step -- pcnt := 0
-  set st0 : DfsState :=
+  wr_set st0 : DfsState :=
     ⟨(incOffsets G).take G.n, List.replicate G.n G.n, List.replicate G.n G.m,
       List.replicate G.m 0, List.replicate G.m 0, List.replicate G.m 0,
       List.replicate G.n 0, List.replicate G.n 0, 0, 0⟩
   have hinv0 : st0.Inv G := DfsState.Inv.init G
   have hrem0 : st0.remWork G = 2 * G.m + G.n := by
-    simp only [DfsState.remWork, st0, DfsState.scannedCount_init]; omega
+    simp only [DfsState.remWork, st0, DfsState.scannedCount_init]; wr_omega
   have hfold_st0 :
       Assn.list cur ((incOffsets G).take G.n) * Assn.list ht (List.replicate G.n G.n) *
       Assn.list pe (List.replicate G.n G.m) * Assn.list esrc (List.replicate G.m 0) *
@@ -1548,7 +1548,7 @@ theorem dfsOrient_meets {w : ℕ} {p : Program} {f copyP fillP rootP : ℕ}
     sep_step -- if mem[ht + r] == n
     · -- Unvisited root `r`: call `dfsFromRoot`
       have hunvis : st.height.getD r 0 = G.n := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hcond
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcond
       sep_apply hunfold.symm
       sep_step from (G, st, r)
       · exact ‹DfsRootPost G st r _›.1
@@ -1556,13 +1556,13 @@ theorem dfsOrient_meets {w : ℕ} {p : Program} {f copyP fillP rootP : ℕ}
       · intro u hu
         obtain ⟨_, _, hr', hmono'⟩ := ‹DfsRootPost G st r _›
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hlt | rfl
-        · exact hmono' u (by omega) (hinv_3 u hlt)
+        · exact hmono' u (by wr_omega) (hinv_3 u hlt)
         · exact hr'
     · -- Already visited: `skip`
       have hvis : st.height.getD r 0 < G.n := by
         have hle := hinv_1.height_bound r hhi
-        rw [List.getD_eq_getElem _ _ (by omega)] at hle ⊢
-        omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hle ⊢
+        wr_omega
       sep_apply hunfold.symm
       sep_run
       intro u hu
@@ -1578,7 +1578,7 @@ theorem dfsOrient_meets {w : ℕ} {p : Program} {f copyP fillP rootP : ℕ}
     sep_run
   · -- Initial credit check
     simp only [dfsOrientCost, hrem0, htake_len, List.length_replicate]
-    push_cast; omega
+    push_cast; wr_omega
 
 /-- Module of Pass 1A DFS orientation procedures (`dfsFromRoot`, `dfsOrient`).
 `dfsOrient` calls `copy` and `fill` from `arrayMod`. -/

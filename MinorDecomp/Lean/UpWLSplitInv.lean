@@ -61,7 +61,7 @@ lemma Valid.two_le_degree_iff (hV : S.Valid G) (x : S.ActiveNode) :
   refine ⟨fun h => ?_, hV.two_le_degree' x⟩
   rcases (hV.leaf_flag x).2 with h0 | h1
   · exact h0
-  · have := (hV.leaf_flag x).1.mp h1; omega
+  · have := (hV.leaf_flag x).1.mp h1; wr_omega
 
 /-- If the root is on the side of `y` of the edge `xy`, then `y` is the parent of `x`. -/
 lemma Valid.par_of_mem (hV : S.Valid G) {x y : S.ActiveNode} (hxy : S.activeTree.Adj x y)
@@ -157,7 +157,7 @@ theorem UpInvX.split {X' : Finset ℕ} (hI : UpInvX G k s S P X hVA) (hc : c ∈
   have hV := hVA.1
   have hV' := hVA'.1
   obtain ⟨hV2, nN', cN', π, hnN', hcN', hπ, -, hSO⟩ := isSplitState_valid hVA hSp
-  set n := S.nodeNext with hn_def
+  wr_set n := S.nodeNext with hn_def
   have hcn : c ≠ n := (hV.active_lt c hSp.t_lt hSp.t_act).ne
   have hπv : ∀ x' : S'.ActiveNode, x'.1 ≠ n → (π x').1 = x'.1 := fun x' h => by
     rw [hπ x', if_neg h]
@@ -347,8 +347,8 @@ theorem UpInvX.split_old {X' : Finset ℕ} (hI : UpInvX G k s S P X hVA) {cN : S
   have hV := hVA.1
   obtain ⟨hV2, nN', cN', π, hnN', hcN', hπ, -, hSO⟩ := isSplitState_valid hVA hSp
   have hcN : (⟨cN.1, hSp.t_lt, hSp.t_act⟩ : S.ActiveNode) = cN := rfl
-  set Cn := C.toFinset.image (arenaEdgeNbr hVA.1 cN ht) with hCn
-  set K := hVA.1.toSBD.expandTorso cN Cn with hK
+  wr_set Cn := C.toFinset.image (arenaEdgeNbr hVA.1 cN ht) with hCn
+  wr_set K := hVA.1.toSBD.expandTorso cN Cn with hK
   have hSO' : SuperbranchDecomp.IsSplitOf hVA'.1.toSBD hVA.1.toSBD cN Cn nN' cN' π := hSO
   have hcon := hSO'.contracted
   have hgr := hcon.toGraph

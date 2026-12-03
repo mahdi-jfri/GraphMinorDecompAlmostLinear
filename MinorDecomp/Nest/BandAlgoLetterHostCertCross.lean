@@ -152,13 +152,13 @@ private theorem getD_eq_c {l : List ℕ} {i : ℕ} (h : i < l.length) : l.getD i
 private theorem nds_getD_zero {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (W : LetterChord M f Ω) :
     W.nds.getD 0 0 = W.startLab := by
   unfold LetterChord.startLab
-  rw [List.getD_eq_getElem _ _ (by have := W.hlen; omega), W.hfirst]
+  rw [List.getD_eq_getElem _ _ (by have := W.hlen; wr_omega), W.hfirst]
 
 private theorem nds_getLastD {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (W : LetterChord M f Ω) :
     W.nds.getLastD 0 = W.endLab := by
   unfold LetterChord.endLab
   rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, W.hlen,
-    show W.Φ.length + 1 - 1 = W.Φ.length by omega, List.getElem?_eq_getElem (by rw [W.hlen]; omega),
+    show W.Φ.length + 1 - 1 = W.Φ.length by wr_omega, List.getElem?_eq_getElem (by rw [W.hlen]; wr_omega),
     Option.getD_some, W.hlast]
 
 private theorem lcBankSeg_eq (bank : List ℕ) (u v : ℕ) : lcBankSeg bank u v = letterSeg bank u v :=

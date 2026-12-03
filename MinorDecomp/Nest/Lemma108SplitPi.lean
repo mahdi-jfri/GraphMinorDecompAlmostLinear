@@ -38,14 +38,14 @@ theorem l108_tx_last {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
   have hl := path_encode_length (Ps[k]'hk)
   rcases h : (Ps[k]'hk).verts.length with _ | n
   · have hv : (Ps[k]'hk).verts = [] := List.length_eq_zero_iff.mp h
-    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by omega), tx_encode_getElem_vLen hk, h]
+    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by wr_omega), tx_encode_getElem_vLen hk, h]
     simp [Path.last, hv]
-  · rw [List.getD_eq_getElem _ _ (by omega)]
-    have e := tx_encode_getElem_vert hk (i := n) (by omega)
-    simp only [show pathWordOff Ps k + (n + 1) = pathWordOff Ps k + 1 + n by omega, e]
+  · rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have e := tx_encode_getElem_vert hk (i := n) (by wr_omega)
+    simp only [show pathWordOff Ps k + (n + 1) = pathWordOff Ps k + 1 + n by wr_omega, e]
     simp only [Path.last, List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, h,
       Nat.add_sub_cancel]
-    rw [List.getElem?_eq_getElem (by omega)]
+    rw [List.getElem?_eq_getElem (by wr_omega)]
     rfl
 
 /-- The last vertices of the paths `Ps`. -/
@@ -96,19 +96,19 @@ theorem l108Lasts_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     sep_step
     obtain rfl : vl = (Ps[k]'hhi).verts.length := by rw [hvl]; exact hVL
     have hll : ((l108LastWords Ps).take k ++ (List.replicate Ps.length 0).drop k).length =
-        Ps.length := by simp [hLl]; omega
+        Ps.length := by simp [hLl]; wr_omega
     sep_step
     sep_step
     obtain rfl : el = (Ps[k]'hhi).edges.length := by
       rw [hel, ← List.getD_eq_getElem _ 0, show pathWordOff Ps k + (Ps[k]'hhi).verts.length + 1 =
-        pathWordOff Ps k + 1 + (Ps[k]'hhi).verts.length by omega,
-        List.getD_eq_getElem _ _ (by omega)]
+        pathWordOff Ps k + 1 + (Ps[k]'hhi).verts.length by wr_omega,
+        List.getD_eq_getElem _ _ (by wr_omega)]
       exact hEL
     sep_step
     · refine set_take_append_drop (by rw [hLl]; exact hhi) (by simp [hLl]) ?_
       simp only [l108LastWords, List.getElem_map]
-      rw [← hlast, List.getD_eq_getElem _ _ (by omega)]
-    all_goals (first | omega | (rw [pathWordOff_succ hhi, hl]; omega))
+      rw [← hlast, List.getD_eq_getElem _ _ (by wr_omega)]
+    all_goals (first | wr_omega | (rw [pathWordOff_succ hhi, hl]; wr_omega))
   · sep_run
 
 /-! ## The matching from the ends -/
@@ -141,12 +141,12 @@ theorem l108_find_nodup {xs : List ℕ} (hnd : xs.Nodup) {j v : ℕ} (hj : j < x
     (hv : v ≤ xs.length) (hbefore : ∀ i < v, xs.getD i 0 ≠ xs.getD j 0)
     (hat : v < xs.length → xs.getD v 0 = xs.getD j 0) : v = j := by
   rcases Nat.lt_or_ge v j with h | h
-  · have e := hat (by omega)
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj] at e
-    exact absurd ((List.Nodup.getElem_inj_iff hnd).mp e) (by omega)
+  · have e := hat (by wr_omega)
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj] at e
+    exact absurd ((List.Nodup.getElem_inj_iff hnd).mp e) (by wr_omega)
   · rcases Nat.lt_or_ge j v with h' | h'
     · exact absurd rfl (hbefore j h')
-    · omega
+    · wr_omega
 
 /-- `l108PiW` meets `l108PiWSpec` in time `20 u² + 80 u + 20`, when `findP` is `find`. -/
 theorem l108PiW_meets {w : ℕ} {p : Program} {f findP : ℕ}
@@ -165,16 +165,16 @@ theorem l108PiW_meets {w : ℕ} {p : Program} {f findP : ℕ}
     with ⟨key0, j0⟩
   · obtain ⟨hπi, hli⟩ := hπ i hhi
     sep_step
-    have hkey : lasts[i]'(by omega) = ends.getD (πw.getD i 0) 0 := by
+    have hkey : lasts[i]'(by wr_omega) = ends.getD (πw.getD i 0) 0 := by
       rw [← List.getD_eq_getElem _ 0]; exact hli
     rw [hkey]
     sep_step from (ends, ends.getD (πw.getD i 0) 0) with hv1 hv2 hv3
     obtain rfl : j = πw.getD i 0 := l108_find_nodup hnd hπi hv1 hv2 hv3
     have hl : (πw.take i ++ (List.replicate ends.length 0).drop i).length = ends.length := by
-      simp; omega
+      simp; wr_omega
     sep_step
-    · exact set_take_append_drop (by omega) (by simp; omega)
-        (by rw [List.getD_eq_getElem _ _ (by omega)])
+    · exact set_take_append_drop (by wr_omega) (by simp; wr_omega)
+        (by rw [List.getD_eq_getElem _ _ (by wr_omega)])
   · sep_run
 
 /-! ## The matching of the transaction -/
@@ -196,12 +196,12 @@ theorem l108BlueEnds_nodup {S : Society} {t : ℕ} (cyl : BankedCylinder S t) {x
   unfold l108BlueEnds
   refine List.nodup_ofFn.mpr fun j₁ j₂ e => ?_
   by_contra hne
-  have hne' : (⟨x + j₁.1, by omega⟩ : Fin (t / 2)) ≠ ⟨x + j₂.1, by omega⟩ := by
-    intro e'; apply hne; ext; have := congrArg Fin.val e'; simp at this; omega
+  have hne' : (⟨x + j₁.1, by wr_omega⟩ : Fin (t / 2)) ≠ ⟨x + j₂.1, by wr_omega⟩ := by
+    intro e'; apply hne; ext; have := congrArg Fin.val e'; simp at this; wr_omega
   have hd := cyl.hblue_disj _ _ hne'
-  have hm : (cyl.blue ⟨x + j₁.1, by omega⟩).first ∈ (cyl.blue ⟨x + j₁.1, by omega⟩).verts :=
+  have hm : (cyl.blue ⟨x + j₁.1, by wr_omega⟩).first ∈ (cyl.blue ⟨x + j₁.1, by wr_omega⟩).verts :=
     l108_first_mem (cyl.blue_isPath _).1
-  have hm' : (cyl.blue ⟨x + j₂.1, by omega⟩).first ∈ (cyl.blue ⟨x + j₂.1, by omega⟩).verts :=
+  have hm' : (cyl.blue ⟨x + j₂.1, by wr_omega⟩).first ∈ (cyl.blue ⟨x + j₂.1, by wr_omega⟩).verts :=
     l108_first_mem (cyl.blue_isPath _).1
   rw [e] at hm
   exact Set.disjoint_left.mp hd hm hm'
@@ -218,9 +218,9 @@ theorem l108_last_eq {S : Society} {t : ℕ} {cyl : BankedCylinder S t} {x : ℕ
   simp only [List.getElem_map, bijectionPairs, List.getElem_ofFn, Prod.mk.injEq] at h
   have hπ := (π ⟨i, hi⟩).2
   have e1 : (l108PiWords π).getD i 0 = (π ⟨i, hi⟩).1 := by
-    rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; wr_omega)]
     simp [l108PiWords]
-  rw [e1, List.getD_eq_getElem _ _ (by simp [l108LastWords, hlen]; omega),
+  rw [e1, List.getD_eq_getElem _ _ (by simp [l108LastWords, hlen]; wr_omega),
     List.getD_eq_getElem _ _ (by simp [l108BlueEnds])]
   simp only [l108LastWords, List.getElem_map, l108BlueEnds, List.getElem_ofFn]
   exact h.2
@@ -287,28 +287,28 @@ theorem l108Pi_meets {w : ℕ} {p : Program} {f endsP lastP piP : ℕ}
   have henc : 11 + 5 * t ≤ (encodeBankedCylinder cyl).length := by
     show 11 + 5 * t ≤ (encParts cyl.l108Parts).length
     rw [encParts_length, cyl.l108Parts_length]
-    omega
-  have hb : 10 + 2 * t + t / 2 + x < 2 ^ w := by omega
+    wr_omega
+  have hb : 10 + 2 * t + t / 2 + x < 2 ^ w := by wr_omega
   generalize hE : encodeBankedCylinder cyl = E at *
   sep_step
   sep_step
-  rw [show 3 * (t / 32) = t / 32 + (t / 32 + t / 32) by omega, Assn.free_add', Assn.free_add']
+  rw [show 3 * (t / 32) = t / 32 + (t / 32 + t / 32) by wr_omega, Assn.free_add', Assn.free_add']
   sep_step from (E, 10 + 2 * t + t / 2 + x, t / 32)
   rw [hbe]
   sep_step from Q.paths
   sep_step from (l108BlueEnds cyl x (t / 32) hxu, l108LastWords Q.paths, l108PiWords π, t / 32)
   all_goals try (intro i hi
                  refine ⟨?_, l108_last_eq hm hlen i hi⟩
-                 rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; omega)]
+                 rw [List.getD_eq_getElem _ _ (by simp [l108PiWords]; wr_omega)]
                  simp [l108PiWords])
   subst hE
-  rw [show hp_1 + t / 32 + t / 32 = hp_1 + 2 * (t / 32) by omega]
+  rw [show hp_1 + t / 32 + t / 32 = hp_1 + 2 * (t / 32) by wr_omega]
   sep_step
   rw [hlen]
   unfold l108PiCost
   push_cast
   ring_nf
-  omega
+  wr_omega
 
 end
 

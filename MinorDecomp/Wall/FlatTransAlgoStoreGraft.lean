@@ -57,10 +57,10 @@ theorem flatStoreGraft_meets {w : ℕ} {prog : Program} {f recordP registerP : �
   sep_enter ⟨parents, kids, active, labels, columns⟩ with
     hparents hactiveLen hdegrees hactive hp hmeet hattach hbound hpos hlabels
     hterminal hcap hbp hvp hmx hw
-  have hindex : p.support.length - 1 < p.support.length := by rw [p.length_support]; omega
+  have hindex : p.support.length - 1 < p.support.length := by rw [p.length_support]; wr_omega
   have hlast : p.support.getD (p.support.length - 1) 0 = b := by
-    have hi : p.support.length - 1 = p.length := by rw [p.length_support]; omega
-    rw [hi, List.getD_eq_getElem _ _ (by rw [p.length_support]; omega),
+    have hi : p.support.length - 1 = p.length := by rw [p.length_support]; wr_omega
+    rw [hi, List.getD_eq_getElem _ _ (by rw [p.length_support]; wr_omega),
       p.support_getElem_eq_getVert, p.getVert_length]
   have hb : b < labels.length := hlabels.symm ▸ hbound b p.end_mem_support
   have hlastBound : p.support.getD (p.support.length - 1) 0 < labels.length := by
@@ -69,7 +69,7 @@ theorem flatStoreGraft_meets {w : ℕ} {prog : Program} {f recordP registerP : �
     simpa only [hlast] using hterminal
   have hlastCap : labels.getD (p.support.getD (p.support.length - 1) 0) 0 ≤ columns.length := by
     simpa only [hlast] using hcap
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (parents, kids, active)
   sep_step
   sep_step

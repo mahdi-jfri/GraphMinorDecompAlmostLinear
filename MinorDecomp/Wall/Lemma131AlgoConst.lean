@@ -186,7 +186,7 @@ macro_rules
       | exact Assn.noDebt_pointsTo _ _
       | exact c1e_noDebt_block _ _
       | exact Assn.noDebt_gc
-      | exact Assn.noDebt_credits (by omega)
+      | exact Assn.noDebt_credits (by wr_omega)
       | (refine Assn.NoDebt.mul ?_ ?_ <;> c1e_nodebt))
 
 private lemma c1e_free_split (hp T0 T1 T2 T3 T4 T5 rem X : ℕ) :
@@ -229,7 +229,7 @@ public theorem c1eConsts_meets {w : ℕ} {p : Program} {f pairP evalP : ℕ} {T_
       Nat.pair (Nat.pair q σ) 2 + c1eConstOf (Nat.pair (Nat.pair q σ) 2) +
       Nat.pair (Nat.pair q σ) 3 + c1eConstOf (Nat.pair (Nat.pair q σ) 3) +
       Nat.pair (Nat.pair q σ) 4 + c1eConstOf (Nat.pair (Nat.pair q σ) 4) +
-      Nat.pair (Nat.pair q σ) 5 + c1eConstOf (Nat.pair (Nat.pair q σ) 5) + 494) by omega,
+      Nat.pair (Nat.pair q σ) 5 + c1eConstOf (Nat.pair (Nat.pair q σ) 5) + 494) by wr_omega,
     c1e_free_split]
   sep_step from (q, σ)
   sep_step
@@ -273,7 +273,7 @@ public theorem c1eConsts_meets {w : ℕ} {p : Program} {f pairP evalP : ℕ} {T_
   all_goals have := hle 0; have := hle 1; have := hle 2; have := hle 3; have := hle 4
   all_goals have := hle 5
   · exact Assn.NoDebt.le_gc (by c1e_nodebt)
-  · unfold c1eConstCost c1eTerm; omega
-  all_goals omega
+  · unfold c1eConstCost c1eTerm; wr_omega
+  all_goals wr_omega
 
 end MinorDecomp.Wall

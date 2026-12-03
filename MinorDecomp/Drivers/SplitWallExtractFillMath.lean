@@ -31,7 +31,7 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Wram
 
 lemma we_block_split_le {p a b : ℕ} (h : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
-  have hba : b = a + (b - a) := by omega
+  have hba : b = a + (b - a) := by wr_omega
   conv_lhs => rw [hba]
   exact Assn.block_add p a (b - a)
 
@@ -46,11 +46,11 @@ lemma we_incAssn_le_block (a : ℕ) {G : Graph} (hG : G.IsValid) :
     Assn.list_le_block (length_offsets G.n (incNbrList G))
   have h2 : Assn.list (a + G.n + 1) (targets G.n (incNbrList G)) ≤
       Assn.block (a + (G.n + 1)) (G.m + G.m) := by
-    rw [show a + (G.n + 1) = a + G.n + 1 by omega]
+    rw [show a + (G.n + 1) = a + G.n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hG])
   have h3 : Assn.list (a + G.n + 1 + (G.m + G.m)) (targets G.n (incEidList G)) ≤
       Assn.block (a + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by omega]
+    rw [show a + (G.n + 1 + (G.m + G.m)) = a + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   have h12 : Assn.list a (offsets G.n (incNbrList G)) *
       Assn.list (a + G.n + 1) (targets G.n (incNbrList G)) ≤
@@ -68,14 +68,14 @@ lemma decodePoolArm_eq_of_take_eq {p1 p2 : List ℕ} {lim off vLen : ℕ}
   have hsub : ∀ a len, a + len ≤ lim → (p1.drop a).take len = (p2.drop a).take len := by
     intro a len halen
     have h1 : (p1.drop a).take len = ((p1.take lim).drop a).take len := by
-      rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+      rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
     have h2 : (p2.drop a).take len = ((p2.take lim).drop a).take len := by
-      rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+      rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
     rw [h1, h2, htake]
   simp only [decodePoolArm]
   congr 1
-  · exact hsub off vLen (by omega)
-  · exact hsub (off + vLen) (vLen - 1) (by omega)
+  · exact hsub off vLen (by wr_omega)
+  · exact hsub (off + vLen) (vLen - 1) (by wr_omega)
 
 /-! ## Section 1: Corner test and horizontal/vertical wall-edge recording -/
 
@@ -114,7 +114,7 @@ theorem weIsCorner_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some weIsCorner) :
     Meets w p f ((weIsCornerSpec w).withCost fun _ _ => 70) := by
   sep_enter ⟨Q, i, j⟩ with hQ h2Q hw1
-  have hQeven : Q = Q / 2 + Q / 2 ↔ Q % 2 = 0 := by omega
+  have hQeven : Q = Q / 2 + Q / 2 ↔ Q % 2 = 0 := by wr_omega
   sep_step; sep_step with hg1; subst hg1 -- res := 0; g1 := Q + Q - 1
   sep_step -- if i == 0
   · sep_step -- if j == g1
@@ -122,21 +122,21 @@ theorem weIsCorner_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if i == Q - 1 (then-branch closed automatically since i = 0 ∧ 2 ≤ Q)
       sep_run
       have : isElemWallCorner Q Q i j = true := by
-        unfold isElemWallCorner; simp [hcond, show j = 2 * Q - 1 by omega]
+        unfold isElemWallCorner; simp [hcond, show j = 2 * Q - 1 by wr_omega]
       simp [this]
     · sep_step -- if i == Q - 1 (then-branch closed automatically)
       sep_run
       have : isElemWallCorner Q Q i j = false := by
-        unfold isElemWallCorner; simp [hcond, show j ≠ 2 * Q - 1 by omega, show ¬ (0 = Q - 1) by omega]
+        unfold isElemWallCorner; simp [hcond, show j ≠ 2 * Q - 1 by wr_omega, show ¬ (0 = Q - 1) by wr_omega]
       simp [this]
   · sep_run -- if i == Q - 1 and all nested branches
     · have hm : Q % 2 = 0 := hQeven.mp hcond_2
       have : isElemWallCorner Q Q i j = true := by
-        unfold isElemWallCorner; simp [hcond_1, hm, show j = 2 * Q - 1 by omega]
+        unfold isElemWallCorner; simp [hcond_1, hm, show j = 2 * Q - 1 by wr_omega]
       simp [this]
     · have hm : Q % 2 = 0 := hQeven.mp hcond_2
       have : isElemWallCorner Q Q i j = false := by
-        unfold isElemWallCorner; simp [hcond_1, hm, show j ≠ 2 * Q - 1 by omega]
+        unfold isElemWallCorner; simp [hcond_1, hm, show j ≠ 2 * Q - 1 by wr_omega]
       simp [this]
     · have hm : Q % 2 ≠ 0 := fun h => hcond_2 (hQeven.mpr h)
       have : isElemWallCorner Q Q i j = true := by
@@ -144,7 +144,7 @@ theorem weIsCorner_meets {w : ℕ} {p : Program} {f : ℕ}
       simp [this]
     · have hm : Q % 2 ≠ 0 := fun h => hcond_2 (hQeven.mpr h)
       have : isElemWallCorner Q Q i j = false := by
-        unfold isElemWallCorner; simp [hcond_1, hm, hcond_3, show Q - 1 ≠ 0 by omega]
+        unfold isElemWallCorner; simp [hcond_1, hm, hcond_3, show Q - 1 ≠ 0 by wr_omega]
       simp [this]
     · have : isElemWallCorner Q Q i j = false := by
         unfold isElemWallCorner; simp [hcond, hcond_1]
@@ -178,7 +178,7 @@ lemma weIncList_length_le_three {Q : ℕ} (hQ : 2 ≤ Q) {k : ℕ}
       rw [← List.range_add, Nat.add_sub_of_le hk]
     unfold weIncList
     rw [hsplit, List.filter_append, List.length_append]
-    omega
+    wr_omega
   have hfull_eq : (weIncList Q (elemWallEdgePairs Q).length u).length =
       ((List.finRange (elemWallEdgePairs Q).length).filter fun e =>
         (elemWallEdgePairs Q)[e].1 == u || (elemWallEdgePairs Q)[e].2 == u).length := by
@@ -192,7 +192,7 @@ lemma weIncList_length_le_three {Q : ℕ} (hQ : 2 ≤ Q) {k : ℕ}
     apply List.filter_congr
     intro e _
     simp only [Function.comp_def, Fin.getElem_fin, we_getD_lt e.2]
-  omega
+  wr_omega
 
 /-- Edge-recording invariant after recording the first `k` edges of `elemWallEdgePairs Q`. -/
 def WallEdgeRecInv (J : Graph) (W_row : RowWitness) (Q k : ℕ)
@@ -244,7 +244,7 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
   simp only [Fin.getElem_fin] at huv_lt
   have huv_ne : u ≠ v := by
     have hlt := elemWallEdgePairs_lt (List.getElem_mem hk)
-    rw [huv] at hlt; omega
+    rw [huv] at hlt; wr_omega
   have hu_lt : u < 2 * Q * Q := by have h := huv_lt.1; rw [huv] at h; exact h
   have hv_lt : v < 2 * Q * Q := by have h := huv_lt.2; rw [huv] at h; exact h
   have huv_getD : (elemWallEdgePairs Q).getD k (0, 0) = (u, v) := (we_getD_lt hk).trans huv
@@ -254,15 +254,15 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
     rw [weIncList_succ, huv_getD]; simp
   have hcu_lt : st.incCnt.getD u 0 < 3 := by
     rw [hcnt_eq u hu_lt]
-    have h3 := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) u
-    rw [hinc_u, List.length_append] at h3; simp at h3; omega
+    have h3 := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) u
+    rw [hinc_u, List.length_append] at h3; simp at h3; wr_omega
   have hcv_lt : st.incCnt.getD v 0 < 3 := by
     rw [hcnt_eq v hv_lt]
-    have h3 := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) v
-    rw [hinc_v, List.length_append] at h3; simp at h3; omega
+    have h3 := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) v
+    rw [hinc_v, List.length_append] at h3; simp at h3; wr_omega
   have hk_3QQ : k < 3 * Q * Q := lt_of_lt_of_le hk (elemWallEdgePairs_length_le_3QQ Q)
   refine ⟨hu_lt, hv_lt, huv_ne, hcu_lt, hcv_lt,
-    by omega, by simp [hcntL], by simp [heL], by simp [hsdL], by simp [hcL], by simp [hjL],
+    by wr_omega, by simp [hcntL], by simp [heL], by simp [hsdL], by simp [hcL], by simp [hjL],
     ?_, ?_, ?_⟩
   · intro w hw
     by_cases hwu : w = u
@@ -278,16 +278,16 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
           rw [weIncList_succ, huv_getD]; simp [Ne.symm hwu, Ne.symm hwv]
         rw [hinc_w, we_getD_lt (by simp [hcntL]; exact hw),
           List.getElem_set_ne (Ne.symm hwv), List.getElem_set_ne (Ne.symm hwu),
-          ← we_getD_lt (by omega : w < st.incCnt.length), hcnt_eq w hw]
+          ← we_getD_lt (by wr_omega : w < st.incCnt.length), hcnt_eq w hw]
   · intro w hw r hr
     have h3_lt : 3 * w + r < 3 * (2 * Q * Q) := by
-      have h3 := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
-      omega
+      have h3 := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
+      wr_omega
     by_cases hwu : w = u
     · subst w
       have hne_sv : 3 * v + st.incCnt.getD v 0 ≠ 3 * u + r := by
-        have := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) u
-        omega
+        have := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) u
+        wr_omega
       by_cases hrl : r < (weIncList Q k u).length
       · have hidx_eq : (weIncList Q (k + 1) u)[r]'hr = (weIncList Q k u)[r]'hrl := by
           simp only [hinc_u, List.getElem_append_left hrl]
@@ -295,39 +295,39 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
           have hm : (weIncList Q k u)[r]'hrl ∈ weIncList Q k u := List.getElem_mem hrl
           exact List.mem_range.mp (List.mem_filter.mp hm).1
         have hne_su : 3 * u + st.incCnt.getD u 0 ≠ 3 * u + r := by
-          rw [hcnt_eq u hu_lt]; omega
+          rw [hcnt_eq u hu_lt]; wr_omega
         have hsl := hslots u hu_lt r hrl
         dsimp only at hsl ⊢
         rw [hidx_eq]
         refine ⟨?_, ?_, ?_⟩
-        · rw [we_getD_lt (by simp [heL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * u + r < st.incE.length)]
+        · rw [we_getD_lt (by simp [heL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * u + r < st.incE.length)]
           exact hsl.1
-        · rw [we_getD_lt (by simp [hsdL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * u + r < st.incSide.length)]
+        · rw [we_getD_lt (by simp [hsdL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * u + r < st.incSide.length)]
           exact hsl.2.1
-        · rw [we_getD_lt (by simp [hcL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * u + r < st.incC.length)]
-          have hne_k : (weIncList Q k u)[r]'hrl ≠ k := by omega
+        · rw [we_getD_lt (by simp [hcL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * u + r < st.incC.length)]
+          have hne_k : (weIncList Q k u)[r]'hrl ≠ k := by wr_omega
           simpa [hne_k] using hsl.2.2
       · have hr_eq : r = st.incCnt.getD u 0 := by
           rw [hinc_u, List.length_append, List.length_singleton] at hr
-          rw [hcnt_eq u hu_lt]; omega
+          rw [hcnt_eq u hu_lt]; wr_omega
         have hidx_eq : (weIncList Q (k + 1) u)[r]'hr = k := by
-          simp only [hinc_u, List.getElem_append_right (by omega : (weIncList Q k u).length ≤ r)]
-          have h0 : r - (weIncList Q k u).length = 0 := by rw [hr_eq, hcnt_eq u hu_lt]; omega
+          simp only [hinc_u, List.getElem_append_right (by wr_omega : (weIncList Q k u).length ≤ r)]
+          have h0 : r - (weIncList Q k u).length = 0 := by rw [hr_eq, hcnt_eq u hu_lt]; wr_omega
           simp [h0]
         dsimp only
         rw [hidx_eq, huv_getD, hr_eq]
         refine ⟨?_, ?_, ?_⟩
-        · rw [we_getD_lt (by rw [List.length_set, List.length_set, heL]; omega), List.getElem_set_ne (by omega), List.getElem_set_self]
-        · rw [we_getD_lt (by rw [List.length_set, List.length_set, hsdL]; omega), List.getElem_set_ne (by omega), List.getElem_set_self]; simp
-        · rw [we_getD_lt (by rw [List.length_set, List.length_set, hcL]; omega), List.getElem_set_ne (by omega), List.getElem_set_self]; simp
+        · rw [we_getD_lt (by rw [List.length_set, List.length_set, heL]; wr_omega), List.getElem_set_ne (by wr_omega), List.getElem_set_self]
+        · rw [we_getD_lt (by rw [List.length_set, List.length_set, hsdL]; wr_omega), List.getElem_set_ne (by wr_omega), List.getElem_set_self]; simp
+        · rw [we_getD_lt (by rw [List.length_set, List.length_set, hcL]; wr_omega), List.getElem_set_ne (by wr_omega), List.getElem_set_self]; simp
     · by_cases hwv : w = v
       · subst w
         have hne_su : 3 * u + st.incCnt.getD u 0 ≠ 3 * v + r := by
-          have := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) v
-          omega
+          have := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) v
+          wr_omega
         by_cases hrl : r < (weIncList Q k v).length
         · have hidx_eq : (weIncList Q (k + 1) v)[r]'hr = (weIncList Q k v)[r]'hrl := by
             simp only [hinc_v, List.getElem_append_left hrl]
@@ -335,34 +335,34 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
             have hm : (weIncList Q k v)[r]'hrl ∈ weIncList Q k v := List.getElem_mem hrl
             exact List.mem_range.mp (List.mem_filter.mp hm).1
           have hne_sv : 3 * v + st.incCnt.getD v 0 ≠ 3 * v + r := by
-            rw [hcnt_eq v hv_lt]; omega
+            rw [hcnt_eq v hv_lt]; wr_omega
           have hsl := hslots v hv_lt r hrl
           dsimp only at hsl ⊢
           rw [hidx_eq]
           refine ⟨?_, ?_, ?_⟩
-          · rw [we_getD_lt (by simp [heL]; omega), List.getElem_set_ne hne_sv,
-              List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * v + r < st.incE.length)]
+          · rw [we_getD_lt (by simp [heL]; wr_omega), List.getElem_set_ne hne_sv,
+              List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * v + r < st.incE.length)]
             exact hsl.1
-          · rw [we_getD_lt (by simp [hsdL]; omega), List.getElem_set_ne hne_sv,
-              List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * v + r < st.incSide.length)]
+          · rw [we_getD_lt (by simp [hsdL]; wr_omega), List.getElem_set_ne hne_sv,
+              List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * v + r < st.incSide.length)]
             exact hsl.2.1
-          · rw [we_getD_lt (by simp [hcL]; omega), List.getElem_set_ne hne_sv,
-              List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * v + r < st.incC.length)]
-            have hne_k : (weIncList Q k v)[r]'hrl ≠ k := by omega
+          · rw [we_getD_lt (by simp [hcL]; wr_omega), List.getElem_set_ne hne_sv,
+              List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * v + r < st.incC.length)]
+            have hne_k : (weIncList Q k v)[r]'hrl ≠ k := by wr_omega
             simpa [hne_k] using hsl.2.2
         · have hr_eq : r = st.incCnt.getD v 0 := by
             rw [hinc_v, List.length_append, List.length_singleton] at hr
-            rw [hcnt_eq v hv_lt]; omega
+            rw [hcnt_eq v hv_lt]; wr_omega
           have hidx_eq : (weIncList Q (k + 1) v)[r]'hr = k := by
-            simp only [hinc_v, List.getElem_append_right (by omega : (weIncList Q k v).length ≤ r)]
-            have h0 : r - (weIncList Q k v).length = 0 := by rw [hr_eq, hcnt_eq v hv_lt]; omega
+            simp only [hinc_v, List.getElem_append_right (by wr_omega : (weIncList Q k v).length ≤ r)]
+            have h0 : r - (weIncList Q k v).length = 0 := by rw [hr_eq, hcnt_eq v hv_lt]; wr_omega
             simp [h0]
           dsimp only
           rw [hidx_eq, huv_getD, hr_eq]
           refine ⟨?_, ?_, ?_⟩
-          · rw [we_getD_lt (by rw [List.length_set, List.length_set, heL]; omega), List.getElem_set_self]
-          · rw [we_getD_lt (by rw [List.length_set, List.length_set, hsdL]; omega), List.getElem_set_self]; simp [huv_ne]
-          · rw [we_getD_lt (by rw [List.length_set, List.length_set, hcL]; omega), List.getElem_set_self]; simp [huv_ne]
+          · rw [we_getD_lt (by rw [List.length_set, List.length_set, heL]; wr_omega), List.getElem_set_self]
+          · rw [we_getD_lt (by rw [List.length_set, List.length_set, hsdL]; wr_omega), List.getElem_set_self]; simp [huv_ne]
+          · rw [we_getD_lt (by rw [List.length_set, List.length_set, hcL]; wr_omega), List.getElem_set_self]; simp [huv_ne]
       · have hinc_w : weIncList Q (k + 1) w = weIncList Q k w := by
           rw [weIncList_succ, huv_getD]; simp [Ne.symm hwu, Ne.symm hwv]
         have hrl : r < (weIncList Q k w).length := by rwa [← hinc_w]
@@ -372,24 +372,24 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
           have hm : (weIncList Q k w)[r]'hrl ∈ weIncList Q k w := List.getElem_mem hrl
           exact List.mem_range.mp (List.mem_filter.mp hm).1
         have hne_su : 3 * u + st.incCnt.getD u 0 ≠ 3 * w + r := by
-          have := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
-          omega
+          have := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
+          wr_omega
         have hne_sv : 3 * v + st.incCnt.getD v 0 ≠ 3 * w + r := by
-          have := weIncList_length_le_three hQ (by omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
-          omega
+          have := weIncList_length_le_three hQ (by wr_omega : k + 1 ≤ (elemWallEdgePairs Q).length) w
+          wr_omega
         have hsl := hslots w hw r hrl
         dsimp only at hsl ⊢
         rw [hidx_eq]
         refine ⟨?_, ?_, ?_⟩
-        · rw [we_getD_lt (by simp [heL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * w + r < st.incE.length)]
+        · rw [we_getD_lt (by simp [heL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * w + r < st.incE.length)]
           exact hsl.1
-        · rw [we_getD_lt (by simp [hsdL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * w + r < st.incSide.length)]
+        · rw [we_getD_lt (by simp [hsdL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * w + r < st.incSide.length)]
           exact hsl.2.1
-        · rw [we_getD_lt (by simp [hcL]; omega), List.getElem_set_ne hne_sv,
-            List.getElem_set_ne hne_su, ← we_getD_lt (by omega : 3 * w + r < st.incC.length)]
-          have hne_k : (weIncList Q k w)[r]'hrl ≠ k := by omega
+        · rw [we_getD_lt (by simp [hcL]; wr_omega), List.getElem_set_ne hne_sv,
+            List.getElem_set_ne hne_su, ← we_getD_lt (by wr_omega : 3 * w + r < st.incC.length)]
+          have hne_k : (weIncList Q k w)[r]'hrl ≠ k := by wr_omega
           simpa [hne_k] using hsl.2.2
   · intro idx hidx
     by_cases hik : idx = k
@@ -401,10 +401,10 @@ lemma wallEdgeRecInv_step {J : Graph} {W_row : RowWitness} {Q k u v jEid c1 c2 :
       simp only [↓reduceIte, Graph.edge]
       rwa [← we_getD_lt hjEid]
     · have hne : idx ≠ k := hik
-      obtain ⟨hjm, h1, h2, h3, h4, h5⟩ := hdone idx (by omega)
+      obtain ⟨hjm, h1, h2, h3, h4, h5⟩ := hdone idx (by wr_omega)
       have hget : (joinIds.set k jEid).getD idx 0 = joinIds.getD idx 0 := by
-        rw [we_getD_lt (by simp [hjL]; omega), List.getElem_set_ne (Ne.symm hne),
-          ← we_getD_lt (by omega : idx < joinIds.length)]
+        rw [we_getD_lt (by simp [hjL]; wr_omega), List.getElem_set_ne (Ne.symm hne),
+          ← we_getD_lt (by wr_omega : idx < joinIds.length)]
       dsimp only
       refine ⟨by rwa [hget], by simpa [hne] using h1, by simpa [hne] using h2,
         by simpa [hne] using h3, by simpa [hne] using h4, ?_⟩
@@ -458,12 +458,12 @@ lemma weHorizRow_getElem {Q i j : ℕ} (hi : i < Q) (hj : j < 2 * Q - 1)
   have hpref : weHorizPrefix Q i ++ weHorizRow Q i (j + 1) <+: elemWallEdgePairs Q := by
     rw [elemWallEdgePairs_eq_append, ← weHorizPrefix_full]
     have h1 : List.range Q = List.range i ++ i :: (List.range (Q - (i + 1))).map (i + 1 + ·) := by
-      have hQ1 : Q = i + (1 + (Q - (i + 1))) := by omega
+      have hQ1 : Q = i + (1 + (Q - (i + 1))) := by wr_omega
       conv_lhs => rw [hQ1, List.range_add, List.range_add]
       simp [List.map_map, Function.comp_def, Nat.add_assoc]
     have h2 : List.range (2 * Q - 1) =
         List.range (j + 1) ++ (List.range (2 * Q - 1 - (j + 1))).map (j + 1 + ·) := by
-      rw [← List.range_add, Nat.add_sub_of_le (by omega)]
+      rw [← List.range_add, Nat.add_sub_of_le (by wr_omega)]
     unfold weHorizPrefix
     rw [h1, List.flatMap_append, List.flatMap_cons]
     conv_rhs =>
@@ -484,7 +484,7 @@ lemma weHorizRow_getElem {Q i j : ℕ} (hi : i < Q) (hj : j < 2 * Q - 1)
   rw [weHorizRow_succ, hc1, hc2] at hrest
   simp only [Bool.not_false, Bool.and_self, ↓reduceIte, List.append_assoc, List.singleton_append] at hrest
   have hk : (weHorizPrefix Q i).length + (weHorizRow Q i j).length < (elemWallEdgePairs Q).length := by
-    rw [← hrest, List.length_append, List.length_append, List.length_cons]; omega
+    rw [← hrest, List.length_append, List.length_append, List.length_cons]; wr_omega
   refine ⟨hk, ?_⟩
   have h1 : (elemWallEdgePairs Q)[(weHorizPrefix Q i).length + (weHorizRow Q i j).length]'hk =
       ((weHorizPrefix Q i ++ weHorizRow Q i j) ++
@@ -522,12 +522,12 @@ lemma weVertRow_getElem {Q i j : ℕ} (hi : i < Q - 1) (hj : j < 2 * Q) (hpar : 
     rw [elemWallEdgePairs_eq_append, ← weVertPrefix_full]
     have h1 : List.range (Q - 1) =
         List.range i ++ i :: (List.range (Q - 1 - (i + 1))).map (i + 1 + ·) := by
-      have hQ1 : Q - 1 = i + (1 + (Q - 1 - (i + 1))) := by omega
+      have hQ1 : Q - 1 = i + (1 + (Q - 1 - (i + 1))) := by wr_omega
       conv_lhs => rw [hQ1, List.range_add, List.range_add]
       simp [List.map_map, Function.comp_def, Nat.add_assoc]
     have h2 : List.range (2 * Q) =
         List.range (j + 1) ++ (List.range (2 * Q - (j + 1))).map (j + 1 + ·) := by
-      rw [← List.range_add, Nat.add_sub_of_le (by omega)]
+      rw [← List.range_add, Nat.add_sub_of_le (by wr_omega)]
     unfold weVertPrefix
     rw [h1, List.flatMap_append, List.flatMap_cons]
     conv_rhs =>
@@ -549,7 +549,7 @@ lemma weVertRow_getElem {Q i j : ℕ} (hi : i < Q - 1) (hj : j < 2 * Q) (hpar : 
   simp only [Bool.not_false, Bool.and_self, ↓reduceIte, List.append_assoc, List.singleton_append] at hrest
   have hk : (elemWallHorizEdges Q).length + (weVertPrefix Q i).length + (weVertRow Q i j).length <
       (elemWallEdgePairs Q).length := by
-    rw [← hrest, List.length_append, List.length_append, List.length_append, List.length_cons]; omega
+    rw [← hrest, List.length_append, List.length_append, List.length_append, List.length_cons]; wr_omega
   refine ⟨hk, ?_⟩
   have h1 : (elemWallEdgePairs Q)[(elemWallHorizEdges Q).length + (weVertPrefix Q i).length +
         (weVertRow Q i j).length]'hk =
@@ -599,11 +599,11 @@ lemma we_join_edge_valid {w : ℕ} {b : WeFillBase} (hb : b.Valid w)
   rw [hRe] at ha hc
   dsimp only at ha hc
   have hRn : b.R.graph.n = (2 * b.Q) * (2 * b.Q) := by rw [hRg]; rfl
-  have ha_lt : a < b.J.n := (hW.2.2.2.1 u (by rw [hRn]; nlinarith)).2.1 a ha
-  have hc_lt : c < b.J.n := (hW.2.2.2.1 v (by rw [hRn]; nlinarith)).2.1 c hc
+  have ha_lt : a < b.J.n := (hW.2.2.2.1 u (by rw [hRn]; wr_nlinarith)).2.1 a ha
+  have hc_lt : c < b.J.n := (hW.2.2.2.1 v (by rw [hRn]; wr_nlinarith)).2.1 c hc
   have hboa : b.bo.getD a 0 = u := hboIn a ha_lt u hu (List.mem_toFinset.mp ha)
   have hboc : b.bo.getD c 0 = v := hboIn c hc_lt v hv (List.mem_toFinset.mp hc)
-  refine ⟨by omega, hjm, ?_⟩
+  refine ⟨by wr_omega, hjm, ?_⟩
   have hJe : b.J.edge ⟨b.W_row.joinEdges.getD gIdx 0, hjm⟩ =
       b.J.edges.getD (b.W_row.joinEdges.getD gIdx 0) (0, 0) := by
     unfold Graph.edge; exact (we_getD_lt hjm).symm
@@ -620,11 +620,11 @@ lemma we_mem_branch_of_bo {w : ℕ} {b : WeFillBase} (hb : b.Valid w)
   by_cases hex : ∃ u' < 2 * b.Q * b.Q, v ∈ b.W_row.branches.getD u' []
   · rcases hex with ⟨u', hu', hmem⟩
     have h1 := hboIn v hv u' hu' hmem
-    have heq : u = u' := by omega
+    have heq : u = u' := by wr_omega
     exact hnot (heq ▸ hmem)
   · push Not at hex
     have h1 := hboOut v hv hex
-    nlinarith
+    wr_nlinarith
 
 
 end MinorDecomp

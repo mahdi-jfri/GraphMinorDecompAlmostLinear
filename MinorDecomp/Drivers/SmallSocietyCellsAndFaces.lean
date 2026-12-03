@@ -89,15 +89,15 @@ theorem checkedRenditionCellsAndFaces_meets {w : ℕ} {p : Program} {f checkCell
   have hBit : localGood ≤ 1 := by assumption
   sep_step
   · have hBad : (0 : ℕ) = 1 ↔ renditionCellsAndFacesOK G R d := by
-      refine ⟨fun hh => by omega, fun hh => ?_⟩
+      refine ⟨fun hh => by wr_omega, fun hh => ?_⟩
       have := hLocal.mpr hh.1
-      omega
+      wr_omega
     simp only [Nat.cast_add]
     sep_run
     simp only [hcond, Nat.zero_ne_one, ↓reduceIte]
     sep_entail
-  · have hPacked : packedCellsOK G R.map R.cells R.center d := hLocal.mp (by omega)
-    have hOne : localGood = 1 := by omega
+  · have hPacked : packedCellsOK G R.map R.cells R.center d := hLocal.mp (by wr_omega)
+    have hOne : localGood = 1 := by wr_omega
     let hc := packedCellsOK_face_bounds hPacked
     let fs := R.markedFaces ho hc
     have hLen : fs.length = R.cells.length + 1 := by simp [fs, Rendition.markedFaces]

@@ -93,7 +93,7 @@ theorem mkSBDLayoutG_addrsOk {h capN capTE capA capV capE capI g c w : ℕ}
   unfold sbdSpace hgSpace at hw
   constructor <;>
     simp only [mkSBDLayoutG, mkSBDLayout, mkHGLayout, emptySBDState, emptyHGState, hgSpace] <;>
-    omega
+    wr_omega
 
 /-- A store whose layout puts `gMark` at `g`, with `capVG = c` and a zero `gMark`, is its part
 without `gMark` and the `c` zero words at `g`. -/

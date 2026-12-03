@@ -168,10 +168,10 @@ public theorem bandZero_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i =>
     ⟨[buf, L.length, i], i ≤ L.length, 20 * (L.length - i) + 4,
      [Assn.list buf (List.replicate i 0 ++ L.drop i)]⟩)
-  · have hi : i < L.length := by omega
+  · have hi : i < L.length := by wr_omega
     have hset : (List.replicate i 0 ++ L.drop i).set i 0 =
         List.replicate (i + 1) 0 ++ L.drop (i + 1) := by
-      apply List.ext_getElem (by simp; omega)
+      apply List.ext_getElem (by simp; wr_omega)
       intro k h1 h2
       by_cases hki : k = i
       · subst hki
@@ -179,12 +179,12 @@ public theorem bandZero_meets {w : ℕ} {p : Program} {fn : ℕ}
         simp
       · rw [List.getElem_set_ne (Ne.symm hki)]
         by_cases hlt : k < i
-        · rw [List.getElem_append_left (by simp; omega),
-            List.getElem_append_left (by simp; omega)]
+        · rw [List.getElem_append_left (by simp; wr_omega),
+            List.getElem_append_left (by simp; wr_omega)]
           simp
-        · rw [List.getElem_append_right (by simp; omega),
-            List.getElem_append_right (by simp; omega)]
-          simp [show i + (k - i) = i + 1 + (k - (i + 1)) by omega]
+        · rw [List.getElem_append_right (by simp; wr_omega),
+            List.getElem_append_right (by simp; wr_omega)]
+          simp [show i + (k - i) = i + 1 + (k - (i + 1)) by wr_omega]
     sep_run
   · sep_apply (show Assn.list buf (List.replicate L.length 0 ++ L.drop L.length) =
         Assn.free buf L.length by simp [Assn.free])
@@ -200,15 +200,15 @@ public theorem bandCopy_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[src, dst, A.length, i, st], i ≤ A.length, 30 * (A.length - i) + 4,
      [Assn.list src (A ++ rest),
       Assn.list dst (A.take i ++ List.replicate (cap - i) 0)]⟩) with v0
-  · have hi : i < A.length := by omega
-    have hget : (A ++ rest)[i]'(by simp; omega) = A[i]'hi := List.getElem_append_left hi
+  · have hi : i < A.length := by wr_omega
+    have hget : (A ++ rest)[i]'(by simp; wr_omega) = A[i]'hi := List.getElem_append_left hi
     have hset : (A.take i ++ List.replicate (cap - i) 0).set i (A[i]'hi) =
         A.take (i + 1) ++ List.replicate (cap - (i + 1)) 0 := by
-      have htklen : (A.take i).length = i := by simp; omega
-      have hcap' : 0 < cap - i := by omega
+      have htklen : (A.take i).length = i := by simp; wr_omega
+      have hcap' : 0 < cap - i := by wr_omega
       have h := surf_set_acc (A.take i) hcap' (A[i]'hi)
       rw [htklen] at h
-      rw [h, List.take_succ_eq_append_getElem hi, show cap - i - 1 = cap - (i + 1) by omega]
+      rw [h, List.take_succ_eq_append_getElem hi, show cap - i - 1 = cap - (i + 1) by wr_omega]
     sep_step
     obtain rfl : v = A[i]'hi := hv.trans hget
     sep_run
@@ -255,20 +255,20 @@ public theorem bandBuildSkelMain_meets {w : ℕ} {p : Program} {fn buildTables e
         induction k with
         | zero => exact hoff0.symm
         | succ k ih =>
-          rw [List.take_succ_eq_append_getElem (by omega), List.flatMap_append, List.length_append,
-            ih (by omega), List.flatMap_cons, List.flatMap_nil, List.append_nil, id_eq]
-          have hle1 := hmono k (by omega)
+          rw [List.take_succ_eq_append_getElem (by wr_omega), List.flatMap_append, List.length_append,
+            ih (by wr_omega), List.flatMap_cons, List.flatMap_nil, List.append_nil, id_eq]
+          have hle1 := hmono k (by wr_omega)
           have hle2 : offsL.getD (k + 1) 0 ≤ flatL.length := by
             suffices ∀ d e, e + d = E0 → offsL.getD e 0 ≤ offsL.getD E0 0 from
-              (this (E0 - (k + 1)) (k + 1) (by omega)).trans (le_of_eq hoffE)
+              (this (E0 - (k + 1)) (k + 1) (by wr_omega)).trans (le_of_eq hoffE)
             intro d; induction d with
             | zero =>
               intro e h
-              have he : e = E0 := by omega
+              have he : e = E0 := by wr_omega
               rw [he]
-            | succ d ihd => intro e h; exact (hmono e (by omega)).trans (ihd (e + 1) (by omega))
+            | succ d ihd => intro e h; exact (hmono e (by wr_omega)).trans (ihd (e + 1) (by wr_omega))
           simp only [csrEdgeLists, List.getElem_ofFn, List.length_take, List.length_drop]
-          omega
+          wr_omega
       rw [hsum E0 le_rfl, hoffE]
     rw [hfl_eq, hM0F]
   sep_step from (M, E0, cap, t1L, vClsL, cornersL, offsL, flatL)

@@ -39,19 +39,19 @@ theorem chosenTx_encode_length_le {S : Society} {u q : ℕ} {Ps : List Path}
       P.verts.length = P.edges.length + 1 ∧ s.lo < s.hi ∧ s.hi < P.verts.length)
     (hT : (chosenTx Ps segs chosen).IsTransaction S) :
     (chosenTx Ps segs chosen).encode.length ≤ 2 * (Transaction.mk Ps).encode.length + 3 * q + 1 := by
-  set T := chosenTx Ps segs chosen
+  wr_set T := chosenTx Ps segs chosen
   have hT_nodup : (T.paths.flatMap Path.verts).Nodup := by
     rw [List.nodup_flatMap]
     refine ⟨fun P hP => (hT.1 P hP).1.2.1, ?_⟩
     rw [List.pairwise_iff_getElem]
     intro i j hi hj hij v hv1 hv2
-    exact hT.2.1 ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by have := congrArg Fin.val h; simp at this; omega) v hv1 hv2
+    exact hT.2.1 ⟨i, hi⟩ ⟨j, hj⟩ (fun h => by have := congrArg Fin.val h; simp at this; wr_omega) v hv1 hv2
   have hT_sub : ∀ v ∈ T.paths.flatMap Path.verts, v ∈ Ps.flatMap Path.verts := by
     intro v hv
     obtain ⟨Q, hQ, hvQ⟩ := List.mem_flatMap.mp hv
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hQ
     obtain ⟨_, hsp, _, hlo_hi, hhi_lt⟩ := hvalid g hg
-    set s := segs.getD g ⟨0, 0, 0, 0, 0, false⟩
+    wr_set s := segs.getD g ⟨0, 0, 0, 0, 0, false⟩
     have hP_eq : Ps.getD s.pathIdx ⟨[], []⟩ = Ps[s.pathIdx]'hsp := List.getD_eq_getElem _ _ hsp
     dsimp only at hvQ
     rw [hP_eq] at hvQ hhi_lt
@@ -68,9 +68,9 @@ theorem chosenTx_encode_length_le {S : Society} {u q : ℕ} {Ps : List Path}
       intro L; induction L with
       | nil => simp
       | cons P tl ih =>
-        simp only [List.flatMap_cons, List.length_append, path_encode_length]; omega
+        simp only [List.flatMap_cons, List.length_append, path_encode_length]; wr_omega
     have h1 := haux Ps
-    simp only [Transaction.encode, List.length_cons]; omega
+    simp only [Transaction.encode, List.length_cons]; wr_omega
   have hT_enc_le : (T.paths.flatMap Path.encode).length ≤
       2 * (T.paths.flatMap Path.verts).length + 3 * T.paths.length := by
     have haux : ∀ L : List Path, (∀ P ∈ L, P.verts.length = P.edges.length + 1) →
@@ -80,17 +80,17 @@ theorem chosenTx_encode_length_le {S : Society} {u q : ℕ} {Ps : List Path}
       | cons P tl ih =>
         have hP := hL P List.mem_cons_self
         have htl := ih (fun Q hQ => hL Q (List.mem_cons_of_mem _ hQ))
-        simp only [List.flatMap_cons, List.length_append, List.length_cons, path_encode_length]; omega
+        simp only [List.flatMap_cons, List.length_append, List.length_cons, path_encode_length]; wr_omega
     apply haux
     intro Q hQ
     obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hQ
     obtain ⟨_, _, hPe, hlo_hi, hhi_lt⟩ := hvalid g hg
     rw [slicePath_verts_length (le_of_lt hlo_hi) hhi_lt,
-      slicePath_edges_length (le_of_lt hlo_hi) (by omega)]
+      slicePath_edges_length (le_of_lt hlo_hi) (by wr_omega)]
   have hT_len : T.encode.length = 1 + (T.paths.flatMap Path.encode).length := by
-    simp [Transaction.encode]; omega
+    simp [Transaction.encode]; wr_omega
   have hTq : T.paths.length = q := by simp [T, chosenTx, hlen]
-  omega
+  wr_omega
 
 /-- Pure predicate matching `touches4`: whether `(a, b)` touches `{e0, e1, e2, e3}`. -/
 def touches4Bool (a b e0 e1 e2 e3 : ℕ) : Bool :=
@@ -128,42 +128,42 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
     ChosenTxValid S u q Ps F segs chosen := by
   obtain ⟨hlen, hvalid, hdisj, hnd, hlt, hcr⟩ := hinv
   let u := 2 * q - 2
-  set idxPairs := sliceIdxPairs segs slices
+  wr_set idxPairs := sliceIdxPairs segs slices
   have hidx_len : idxPairs.length = u := by simp [idxPairs, sliceIdxPairs, hlen, u]
   have hs_lt : findCrookedSplitIdx idxPairs < u := by
-    rw [← hidx_len]; exact (findCrookedSplitIdx_lt_iff hS.2.1 (by omega) hnd hlt).mpr hcr
+    rw [← hidx_len]; exact (findCrookedSplitIdx_lt_iff hS.2.1 (by wr_omega) hnd hlt).mpr hcr
   have hok : isCrookedSplitAt idxPairs.length (insertionSort (pairEnds idxPairs)) idxPairs
       (findCrookedSplitIdx idxPairs) = true :=
-    findCrookedSplitIdx_valid (by omega)
-  set s := findCrookedSplitIdx idxPairs
-  set E := insertionSort (pairEnds idxPairs)
-  set e0 := E.getD s 0
-  set e1 := E.getD (s + u - 1) 0
-  set e2 := E.getD (s + u) 0
-  set e3 := E.getD (if s = 0 then 2 * u - 1 else s - 1) 0
+    findCrookedSplitIdx_valid (by wr_omega)
+  wr_set s := findCrookedSplitIdx idxPairs
+  wr_set E := insertionSort (pairEnds idxPairs)
+  wr_set e0 := E.getD s 0
+  wr_set e1 := E.getD (s + u - 1) 0
+  wr_set e2 := E.getD (s + u) 0
+  wr_set e3 := E.getD (if s = 0 then 2 * u - 1 else s - 1) 0
   let touches (k : ℕ) : Bool :=
     let p := idxPairs.getD k (0, 0)
     touches4Bool p.1 p.2 e0 e1 e2 e3
-  set req := (List.range u).filter touches
-  set opt := (List.range u).filter (fun k => !touches k)
-  have hunit : ∀ k (hk : k < u), (slices[k]'(by omega)).2 = (slices[k]'(by omega)).1 + 1 := by
+  wr_set req := (List.range u).filter touches
+  wr_set opt := (List.range u).filter (fun k => !touches k)
+  have hunit : ∀ k (hk : k < u), (slices[k]'(by wr_omega)).2 = (slices[k]'(by wr_omega)).1 + 1 := by
     intro k hk
     have hge := (hvalid k hk).choose_spec.2.1
-    have h0 : (slices[k]'(by omega)).2 - (slices[k]'(by omega)).1 - 1 = 0 := by
-      have hmem : (slices[k]'(by omega)).2 - (slices[k]'(by omega)).1 - 1 ∈
+    have h0 : (slices[k]'(by wr_omega)).2 - (slices[k]'(by wr_omega)).1 - 1 = 0 := by
+      have hmem : (slices[k]'(by wr_omega)).2 - (slices[k]'(by wr_omega)).1 - 1 ∈
           slices.map (fun sl => sl.2 - sl.1 - 1) :=
-        List.mem_map.mpr ⟨_, List.getElem_mem (by omega), rfl⟩
+        List.mem_map.mpr ⟨_, List.getElem_mem (by wr_omega), rfl⟩
       exact Nat.eq_zero_of_le_zero (htv0 ▸ List.le_sum_of_mem hmem)
-    omega
+    wr_omega
   have hreq_le : req.length ≤ 4 := by
     have hinj : ∀ k1 (hk1 : k1 ∈ req) k2 (hk2 : k2 ∈ req), k1 ≠ k2 →
-        ∀ v ∈ [(idxPairs[k1]'(by have := List.mem_range.mp (List.mem_filter.mp hk1).1; omega)).1,
-               (idxPairs[k1]'(by have := List.mem_range.mp (List.mem_filter.mp hk1).1; omega)).2],
-        v ∉ [(idxPairs[k2]'(by have := List.mem_range.mp (List.mem_filter.mp hk2).1; omega)).1,
-             (idxPairs[k2]'(by have := List.mem_range.mp (List.mem_filter.mp hk2).1; omega)).2] := by
+        ∀ v ∈ [(idxPairs[k1]'(by have := List.mem_range.mp (List.mem_filter.mp hk1).1; wr_omega)).1,
+               (idxPairs[k1]'(by have := List.mem_range.mp (List.mem_filter.mp hk1).1; wr_omega)).2],
+        v ∉ [(idxPairs[k2]'(by have := List.mem_range.mp (List.mem_filter.mp hk2).1; wr_omega)).1,
+             (idxPairs[k2]'(by have := List.mem_range.mp (List.mem_filter.mp hk2).1; wr_omega)).2] := by
       intro k1 hk1 k2 hk2 hne v hv1 hv2
-      have h1 : k1 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp hk1).1; omega
-      have h2 : k2 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp hk2).1; omega
+      have h1 : k1 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp hk1).1; wr_omega
+      have h2 : k2 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp hk2).1; wr_omega
       have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hnd).2
       rcases lt_or_gt_of_ne hne with h | h
       · exact hpw k1 k2 h1 h2 h hv1 hv2
@@ -185,8 +185,8 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
       intro k1 hk1 k2 hk2 heq
       by_contra hne
       have h1 := List.mem_toFinset.mp hk1; have h2 := List.mem_toFinset.mp hk2
-      have hk1_lt : k1 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp h1).1; omega
-      have hk2_lt : k2 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp h2).1; omega
+      have hk1_lt : k1 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp h1).1; wr_omega
+      have hk2_lt : k2 < idxPairs.length := by have := List.mem_range.mp (List.mem_filter.mp h2).1; wr_omega
       have hm1 : pick k1 ∈ [idxPairs[k1].1, idxPairs[k1].2] := by
         dsimp only [pick]; rw [List.getD_eq_getElem _ _ hk1_lt]; split_ifs <;> simp
       have hm2 : pick k2 ∈ [idxPairs[k2].1, idxPairs[k2].2] := by
@@ -205,10 +205,10 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
         (l.filter p).length + (l.filter fun x => !p x).length = l.length := fun l p => by
       induction l with
       | nil => simp
-      | cons x xs ih => cases hp : p x <;> simp [hp] <;> omega
+      | cons x xs ih => cases hp : p x <;> simp [hp] <;> wr_omega
     simpa [req, opt] using haux (List.range u) touches
   let keptIdx := req ++ opt.take (q - req.length)
-  have hkept_len : keptIdx.length = q := by simp [keptIdx]; omega
+  have hkept_len : keptIdx.length = q := by simp [keptIdx]; wr_omega
   have hkept_nd : keptIdx.Nodup := by
     rw [List.nodup_append]
     refine ⟨List.nodup_range.filter _, (List.nodup_range.filter _).sublist (List.take_sublist _ _),
@@ -230,32 +230,32 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
     have ht' : t < keptIdx.length := by simpa [chosen] using ht
     have hk := hkept_lt (keptIdx[t]'ht') (List.getElem_mem ht')
     simp only [chosen, List.getElem_map]
-    rw [List.getD_eq_getElem slices (0, 0) (by omega),
-      List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+    rw [List.getD_eq_getElem slices (0, 0) (by wr_omega),
+      List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
     simp only [idxPairs, sliceIdxPairs, List.getElem_map, hunit _ hk, Nat.add_sub_cancel]
   have hsub_nd : (pairEnds (keptIdx.map fun k => idxPairs.getD k (0, 0))).Nodup := by
     rw [pairEnds, List.flatMap_map, List.nodup_flatMap]
     refine ⟨fun k hk => ?_, ?_⟩
     · have hku := hkept_lt k hk
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      exact (List.nodup_flatMap.mp hnd).1 _ (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      exact (List.nodup_flatMap.mp hnd).1 _ (List.getElem_mem (by wr_omega))
     · rw [List.pairwise_iff_getElem]
       intro a b ha hb hab v hv1 hv2
       have hka := hkept_lt _ (List.getElem_mem ha); have hkb := hkept_lt _ (List.getElem_mem hb)
       dsimp only at hv1 hv2
-      rw [List.getD_eq_getElem _ _ (by omega)] at hv1
-      rw [List.getD_eq_getElem _ _ (by omega)] at hv2
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hv1
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hv2
       have hne : keptIdx[a]'ha ≠ keptIdx[b]'hb := fun h => Nat.ne_of_lt hab ((List.Nodup.getElem_inj_iff hkept_nd).mp h)
       have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hnd).2
       rcases lt_or_gt_of_ne hne with hlt' | hgt'
-      · exact hpw _ _ (by omega) (by omega) hlt' hv1 hv2
-      · exact hpw _ _ (by omega) (by omega) hgt' hv2 hv1
+      · exact hpw _ _ (by wr_omega) (by wr_omega) hlt' hv1 hv2
+      · exact hpw _ _ (by wr_omega) (by wr_omega) hgt' hv2 hv1
   have hex_mem : ∀ e, (e = e0 ∨ e = e1 ∨ e = e2 ∨ e = e3) → e ∈ pairEnds idxPairs →
       e ∈ pairEnds (keptIdx.map fun k => idxPairs.getD k (0, 0)) := by
     intro e he hmem
     obtain ⟨p, hp, hpe⟩ := mem_pairEnds_iff.mp hmem
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hp
-    have hku : k < u := by omega
+    have hku : k < u := by wr_omega
     have hkt : touches k = true := by
       simp only [touches, touches4Bool, List.getD_eq_getElem idxPairs (0, 0) hk, Bool.or_eq_true, beq_iff_eq]
       rcases hpe with h1 | h1 <;> rcases he with rfl | rfl | rfl | rfl <;> simp [h1]
@@ -265,32 +265,32 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
   have hE_perm := insertionSort_perm (pairEnds idxPairs)
   have hE_len : E.length = 2 * u := by rw [hE_perm.length_eq, length_pairEnds, hidx_len]
   have hE_mem : ∀ t (ht : t < 2 * u), E.getD t 0 ∈ pairEnds idxPairs := fun t ht => by
-    rw [List.getD_eq_getElem _ _ (by rw [hE_len]; omega)]
-    exact hE_perm.subset (List.getElem_mem (by rw [hE_len]; omega))
+    rw [List.getD_eq_getElem _ _ (by rw [hE_len]; wr_omega)]
+    exact hE_perm.subset (List.getElem_mem (by rw [hE_len]; wr_omega))
   have hcr_sub : IsCrookedPairing S.sites (mapSitePairs S.sites
       (chosen.map fun g => let s := segs.getD g ⟨0, 0, 0, 0, 0, false⟩; (s.startPos, s.endPos))) := by
     rw [hsub_eq]
-    apply isCrookedPairing_four_extremes hS.2.1 (by simp [hkept_len]; omega) hnd hlt (by omega) hok
+    apply isCrookedPairing_four_extremes hS.2.1 (by simp [hkept_len]; wr_omega) hnd hlt (by wr_omega) hok
       (fun p hp => by
         obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hp
         have hku := hkept_lt k hk
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       hsub_nd
-      (hex_mem e0 (Or.inl rfl) (hE_mem s (by omega)))
-      (by simpa only [hidx_len] using (hex_mem e1 (Or.inr (Or.inl rfl)) (hE_mem (s + u - 1) (by omega))))
-      (by simpa only [hidx_len] using (hex_mem e2 (Or.inr (Or.inr (Or.inl rfl))) (hE_mem (s + u) (by omega))))
+      (hex_mem e0 (Or.inl rfl) (hE_mem s (by wr_omega)))
+      (by simpa only [hidx_len] using (hex_mem e1 (Or.inr (Or.inl rfl)) (hE_mem (s + u - 1) (by wr_omega))))
+      (by simpa only [hidx_len] using (hex_mem e2 (Or.inr (Or.inr (Or.inl rfl))) (hE_mem (s + u) (by wr_omega))))
       (by simpa only [hidx_len] using (hex_mem e3 (Or.inr (Or.inr (Or.inr rfl)))
-        (hE_mem (if s = 0 then 2 * u - 1 else s - 1) (by split_ifs <;> omega))))
+        (hE_mem (if s = 0 then 2 * u - 1 else s - 1) (by split_ifs <;> wr_omega))))
   have hch_unit : ∀ g ∈ chosen, ∃ p : Fin u, ∃ j, ∃ hj : j < (F.chains p).length,
       g = chainBase p + j ∧ ((F.chains p)[j]'hj).isCap = false := by
     intro g hg
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hg
     have hku := hkept_lt k hk
     obtain ⟨p, hplo, hplt, hphi, hnc⟩ := hvalid k hku
-    rw [List.getD_eq_getElem slices (0, 0) (by omega)]
-    refine ⟨p, (slices[k]'(by omega)).1 - chainBase p, by omega, by omega, ?_⟩
-    have := hnc (slices[k]'(by omega)).1 le_rfl hplt
-    have hb := hbase_get p ((slices[k]'(by omega)).1 - chainBase p) (by omega)
+    rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)]
+    refine ⟨p, (slices[k]'(by wr_omega)).1 - chainBase p, by wr_omega, by wr_omega, ?_⟩
+    have := hnc (slices[k]'(by wr_omega)).1 le_rfl hplt
+    have hb := hbase_get p ((slices[k]'(by wr_omega)).1 - chainBase p) (by wr_omega)
     rw [Nat.add_sub_of_le hplo] at hb; rwa [hb] at this
   have htx := transaction_of_unit_slices (q := q) hS F hbase_get (chosen := chosen) (by simp [chosen, hkept_len])
     hch_unit (by
@@ -300,9 +300,9 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
       have hka := hkept_lt _ (List.getElem_mem ha'); have hkb := hkept_lt _ (List.getElem_mem hb')
       have hkne : keptIdx[a]'ha' ≠ keptIdx[b]'hb' := fun h => hab ((List.Nodup.getElem_inj_iff hkept_nd).mp h)
       simp only [chosen, List.getElem_map] at hpab ⊢
-      rw [List.getD_eq_getElem slices (0, 0) (by omega), List.getD_eq_getElem slices (0, 0) (by omega)] at hpab ⊢
+      rw [List.getD_eq_getElem slices (0, 0) (by wr_omega), List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hpab ⊢
       have := hdisj _ hka _ hkb hkne hpab
-      have hu1 := hunit _ hka; have hu2 := hunit _ hkb; omega) hcr_sub
+      have hu1 := hunit _ hka; have hu2 := hunit _ hkb; wr_omega) hcr_sub
   have hch_emit : ∀ g ∈ chosen, g < segs.length ∧
       let s := segs.getD g ⟨0, 0, 0, 0, 0, false⟩
       s.pathIdx < Ps.length ∧
@@ -313,9 +313,9 @@ theorem finalizeThin_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq :
     have hsegg := hbase_get p j hj
     have hv := F.seg_valid p j hj
     have hle := hbase_le p
-    refine ⟨by omega, ?_, ?_, ?_, ?_⟩
-    · rw [hsegg, hv.1]; omega
-    · rw [hsegg, hv.1, List.getD_eq_getElem Ps ⟨[], []⟩ (by omega)]; exact hPs_pe p.1 (by omega)
+    refine ⟨by wr_omega, ?_, ?_, ?_, ?_⟩
+    · rw [hsegg, hv.1]; wr_omega
+    · rw [hsegg, hv.1, List.getD_eq_getElem Ps ⟨[], []⟩ (by wr_omega)]; exact hPs_pe p.1 (by wr_omega)
     · rw [hsegg]; exact hv.2.1
     · rw [hsegg, hv.1]; exact hv.2.2.1
   have hchosen_len : chosen.length = q := by rw [List.length_map, hkept_len]
@@ -337,18 +337,18 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       segs.getD (chainBase p + j) ⟨0, 0, 0, 0, 0, false⟩ = (F.chains p)[j]'hj)
     {slices : List (ℕ × ℕ)} (hinv : VisitInv S (2 * q - 2) Ps F segs chainBase slices)
     {idx : ℕ} (hidx : idx < 2 * q - 2)
-    (hi_len2 : (slices[idx]'(by have := hinv.1; omega)).2 = (slices[idx]'(by have := hinv.1; omega)).1 + 2)
+    (hi_len2 : (slices[idx]'(by have := hinv.1; wr_omega)).2 = (slices[idx]'(by have := hinv.1; wr_omega)).1 + 2)
     (hother1 : ∀ k (hk : k < 2 * q - 2), k ≠ idx →
-      (slices[k]'(by have := hinv.1; omega)).2 = (slices[k]'(by have := hinv.1; omega)).1 + 1)
+      (slices[k]'(by have := hinv.1; wr_omega)).2 = (slices[k]'(by have := hinv.1; wr_omega)).1 + 1)
     (hmiss1 : ¬ findCrookedSplitIdx (cropFirst (sliceIdxPairs segs slices)
       ⟨idx, by simp [sliceIdxPairs, hinv.1]; exact hidx⟩
-      (segs.getD ((slices[idx]'(by have := hinv.1; omega)).1 + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos) < 2 * q - 2)
+      (segs.getD ((slices[idx]'(by have := hinv.1; wr_omega)).1 + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos) < 2 * q - 2)
     (hmiss2 : ¬ findCrookedSplitIdx (cropSecond (sliceIdxPairs segs slices)
       ⟨idx, by simp [sliceIdxPairs, hinv.1]; exact hidx⟩
-      (segs.getD ((slices[idx]'(by have := hinv.1; omega)).1 + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos) < 2 * q - 2) :
+      (segs.getD ((slices[idx]'(by have := hinv.1; wr_omega)).1 + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos) < 2 * q - 2) :
     let u := 2 * q - 2
     let idxPairs := sliceIdxPairs segs slices
-    let lo := (slices[idx]'(by have := hinv.1; omega)).1
+    let lo := (slices[idx]'(by have := hinv.1; wr_omega)).1
     let a := (idxPairs.getD idx (0, 0)).1
     let b := (idxPairs.getD idx (0, 0)).2
     let x := (segs.getD (lo + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos
@@ -364,22 +364,22 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       ChosenTxValid S u q Ps F segs ((lo + 1) :: (rightList.take (q - 1)).map fun j => (slices.getD j (0, 0)).1)) := by
   obtain ⟨hlen, hvalid, hdisj, hnd, hlt, hcr⟩ := hinv
   let u := 2 * q - 2
-  set idxPairs := sliceIdxPairs segs slices
+  wr_set idxPairs := sliceIdxPairs segs slices
   have hidx_len : idxPairs.length = u := by simp [idxPairs, sliceIdxPairs, hlen, u]
   obtain ⟨pi, hpi_lo, _, hpi_hi, hpi_nc⟩ := hvalid idx hidx
-  set lo := (slices[idx]'(by omega)).1
-  set g := lo + 1
-  set x := (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).startPos
+  wr_set lo := (slices[idx]'(by wr_omega)).1
+  wr_set g := lo + 1
+  wr_set x := (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).startPos
   have hpathIdx_const : ∀ (p' : Fin u) (t : ℕ), chainBase p' ≤ t → t < chainBase p' + (F.chains p').length →
       (segs.getD t ⟨0, 0, 0, 0, 0, false⟩).pathIdx = p'.1 := by
     intro p' t ht1 ht2
-    have hb := hbase_get p' (t - chainBase p') (by omega)
-    rw [Nat.add_sub_of_le ht1] at hb; rw [hb]; exact (F.seg_valid p' _ (by omega)).1
+    have hb := hbase_get p' (t - chainBase p') (by wr_omega)
+    rw [Nat.add_sub_of_le ht1] at hb; rw [hb]; exact (F.seg_valid p' _ (by wr_omega)).1
   -- Show `x < S.sites.length` and `x ∉ pairEnds idxPairs` directly via `F`:
-  have hsegg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains pi)[g - chainBase pi]'(by omega) := by
-    have hb := hbase_get pi (g - chainBase pi) (by omega); rwa [Nat.add_sub_of_le (by omega)] at hb
+  have hsegg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains pi)[g - chainBase pi]'(by wr_omega) := by
+    have hb := hbase_get pi (g - chainBase pi) (by wr_omega); rwa [Nat.add_sub_of_le (by wr_omega)] at hb
   have hx_lt : x < S.sites.length := by
-    dsimp only [x]; rw [hsegg]; exact (F.seg_valid pi (g - chainBase pi) (by omega)).2.2.2.1
+    dsimp only [x]; rw [hsegg]; exact (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.2.2.1
   have hx_not : x ∉ pairEnds idxPairs := by
     have hsite_of_lo : ∀ (p : Fin u) (j : ℕ) (hj : j < (F.chains p).length),
         let s := (F.chains p)[j]'hj
@@ -412,80 +412,80 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
     · obtain ⟨k', hk', rfl⟩ := List.mem_iff_getElem.mp hr
       have hk'u : k' < u := by simpa [idxPairs, sliceIdxPairs, hlen] using hk'
       obtain ⟨p', hp'lo, hp'lt, hp'hi, _⟩ := hvalid k' hk'u
-      have hsegk' : segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩ =
-          (F.chains p')[(slices[k']'(by omega)).1 - chainBase p']'(by omega) := by
-        have hb := hbase_get p' ((slices[k']'(by omega)).1 - chainBase p') (by omega)
+      have hsegk' : segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩ =
+          (F.chains p')[(slices[k']'(by wr_omega)).1 - chainBase p']'(by wr_omega) := by
+        have hb := hbase_get p' ((slices[k']'(by wr_omega)).1 - chainBase p') (by wr_omega)
         rwa [Nat.add_sub_of_le hp'lo] at hb
       simp only [idxPairs, sliceIdxPairs, List.getElem_map, x, hsegg, hsegk'] at hreq
-      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by omega)).lo ≠
-          ((F.chains p')[(slices[k']'(by omega)).1 - chainBase p']'(by omega)).lo := by
+      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by wr_omega)).lo ≠
+          ((F.chains p')[(slices[k']'(by wr_omega)).1 - chainBase p']'(by wr_omega)).lo := by
         by_cases hpp : pi = p'
         · subst hpp; right
           by_cases hkk : idx = k'
           · subst hkk
-            have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show lo - chainBase pi < g - chainBase pi by omega)
-            have h2 := (F.seg_valid pi (lo - chainBase pi) (by omega)).2.1
-            dsimp only [lo] at h1 h2; omega
-          · have hpi : (segs.getD (slices[idx]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-                (segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-              rw [hpathIdx_const pi _ hpi_lo (by omega), hpathIdx_const pi _ hp'lo (by omega)]
+            have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show lo - chainBase pi < g - chainBase pi by wr_omega)
+            have h2 := (F.seg_valid pi (lo - chainBase pi) (by wr_omega)).2.1
+            dsimp only [lo] at h1 h2; wr_omega
+          · have hpi : (segs.getD (slices[idx]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+                (segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
+              rw [hpathIdx_const pi _ hpi_lo (by wr_omega), hpathIdx_const pi _ hp'lo (by wr_omega)]
             rcases hdisj idx hidx k' hk'u hkk hpi with h12 | h21
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show g - chainBase pi < (slices[k']'(by omega)).1 - chainBase pi by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1; omega
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show (slices[k']'(by omega)).1 - chainBase pi < g - chainBase pi by omega)
-              have h2 := (F.seg_valid pi ((slices[k']'(by omega)).1 - chainBase pi) (by omega)).2.1; omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show g - chainBase pi < (slices[k']'(by wr_omega)).1 - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1; wr_omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show (slices[k']'(by wr_omega)).1 - chainBase pi < g - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi ((slices[k']'(by wr_omega)).1 - chainBase pi) (by wr_omega)).2.1; wr_omega
         · exact Or.inl hpp
-      have hv1 := F.seg_valid pi (g - chainBase pi) (by omega)
-      have hv2 := F.seg_valid p' ((slices[k']'(by omega)).1 - chainBase p') (by omega)
+      have hv1 := F.seg_valid pi (g - chainBase pi) (by wr_omega)
+      have hv2 := F.seg_valid p' ((slices[k']'(by wr_omega)).1 - chainBase p') (by wr_omega)
       exact hpos_inj pi p' _ _ (Nat.lt_trans hv1.2.1 hv1.2.2.1) (Nat.lt_trans hv2.2.1 hv2.2.2.1)
-        _ _ hv1.2.2.2.1 hv2.2.2.2.1 (hsite_of_lo pi _ (by omega)) (hsite_of_lo p' _ (by omega)) hne_pi hreq
+        _ _ hv1.2.2.2.1 hv2.2.2.2.1 (hsite_of_lo pi _ (by wr_omega)) (hsite_of_lo p' _ (by wr_omega)) hne_pi hreq
     · obtain ⟨k', hk', rfl⟩ := List.mem_iff_getElem.mp hr
       have hk'u : k' < u := by simpa [idxPairs, sliceIdxPairs, hlen] using hk'
       obtain ⟨p', hp'lo, hp'lt, hp'hi, _⟩ := hvalid k' hk'u
-      have hsegk' : segs.getD ((slices[k']'(by omega)).2 - 1) ⟨0, 0, 0, 0, 0, false⟩ =
-          (F.chains p')[(slices[k']'(by omega)).2 - 1 - chainBase p']'(by omega) := by
-        have hb := hbase_get p' ((slices[k']'(by omega)).2 - 1 - chainBase p') (by omega)
-        rwa [Nat.add_sub_of_le (by omega)] at hb
+      have hsegk' : segs.getD ((slices[k']'(by wr_omega)).2 - 1) ⟨0, 0, 0, 0, 0, false⟩ =
+          (F.chains p')[(slices[k']'(by wr_omega)).2 - 1 - chainBase p']'(by wr_omega) := by
+        have hb := hbase_get p' ((slices[k']'(by wr_omega)).2 - 1 - chainBase p') (by wr_omega)
+        rwa [Nat.add_sub_of_le (by wr_omega)] at hb
       simp only [idxPairs, sliceIdxPairs, List.getElem_map, x, hsegg, hsegk'] at hreq
-      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by omega)).lo ≠
-          ((F.chains p')[(slices[k']'(by omega)).2 - 1 - chainBase p']'(by omega)).hi := by
+      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by wr_omega)).lo ≠
+          ((F.chains p')[(slices[k']'(by wr_omega)).2 - 1 - chainBase p']'(by wr_omega)).hi := by
         by_cases hpp : pi = p'
         · subst hpp; right
           by_cases hkk : idx = k'
           · subst hkk
-            have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1
-            simp only [show (slices[idx]'(by omega)).2 - 1 - chainBase pi = g - chainBase pi by omega]; omega
-          · have hpi : (segs.getD (slices[idx]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-                (segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-              rw [hpathIdx_const pi _ hpi_lo (by omega), hpathIdx_const pi _ hp'lo (by omega)]
+            have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1
+            simp only [show (slices[idx]'(by wr_omega)).2 - 1 - chainBase pi = g - chainBase pi by wr_omega]; wr_omega
+          · have hpi : (segs.getD (slices[idx]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+                (segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
+              rw [hpathIdx_const pi _ hpi_lo (by wr_omega), hpathIdx_const pi _ hp'lo (by wr_omega)]
             rcases hdisj idx hidx k' hk'u hkk hpi with h12 | h21
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show g - chainBase pi < (slices[k']'(by omega)).2 - 1 - chainBase pi by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1
-              have h3 := (F.seg_valid pi ((slices[k']'(by omega)).2 - 1 - chainBase pi) (by omega)).2.1; omega
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show (slices[k']'(by omega)).2 - 1 - chainBase pi < g - chainBase pi - 1 by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi - 1) (by omega)).2.1
-              have h3 := (F.seg_chain pi (g - chainBase pi - 1) (by omega)).1
-              simp only [show g - chainBase pi - 1 + 1 = g - chainBase pi by omega] at h3; omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show g - chainBase pi < (slices[k']'(by wr_omega)).2 - 1 - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1
+              have h3 := (F.seg_valid pi ((slices[k']'(by wr_omega)).2 - 1 - chainBase pi) (by wr_omega)).2.1; wr_omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show (slices[k']'(by wr_omega)).2 - 1 - chainBase pi < g - chainBase pi - 1 by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi - 1) (by wr_omega)).2.1
+              have h3 := (F.seg_chain pi (g - chainBase pi - 1) (by wr_omega)).1
+              simp only [show g - chainBase pi - 1 + 1 = g - chainBase pi by wr_omega] at h3; wr_omega
         · exact Or.inl hpp
-      have hv1 := F.seg_valid pi (g - chainBase pi) (by omega)
-      have hv2 := F.seg_valid p' ((slices[k']'(by omega)).2 - 1 - chainBase p') (by omega)
+      have hv1 := F.seg_valid pi (g - chainBase pi) (by wr_omega)
+      have hv2 := F.seg_valid p' ((slices[k']'(by wr_omega)).2 - 1 - chainBase p') (by wr_omega)
       exact hpos_inj pi p' _ _ (Nat.lt_trans hv1.2.1 hv1.2.2.1) hv2.2.2.1
-        _ _ hv1.2.2.2.1 hv2.2.2.2.2.1 (hsite_of_lo pi _ (by omega)) (hsite_of_hi p' _ (by omega)) hne_pi hreq
-  let iFin : Fin idxPairs.length := ⟨idx, by omega⟩
+        _ _ hv1.2.2.2.1 hv2.2.2.2.2.1 (hsite_of_lo pi _ (by wr_omega)) (hsite_of_hi p' _ (by wr_omega)) hne_pi hreq
+  let iFin : Fin idxPairs.length := ⟨idx, by wr_omega⟩
   have hcrop := pairEnds_crop_nodup_lt hnd hlt iFin.2 hx_lt hx_not
   have hcf_not : ¬ IsCrookedPairing S.sites (mapSitePairs S.sites (cropFirst idxPairs iFin x)) := by
     intro hc
-    have h := (findCrookedSplitIdx_lt_iff hS.2.1 (by simp [cropFirst, hidx_len]; omega) hcrop.1.1 hcrop.1.2).mpr hc
+    have h := (findCrookedSplitIdx_lt_iff hS.2.1 (by simp [cropFirst, hidx_len]; wr_omega) hcrop.1.1 hcrop.1.2).mpr hc
     exact hmiss1 (by simpa [cropFirst, hidx_len] using h)
   have hcs_not : ¬ IsCrookedPairing S.sites (mapSitePairs S.sites (cropSecond idxPairs iFin x)) := by
     intro hc
-    have h := (findCrookedSplitIdx_lt_iff hS.2.1 (by simp [cropSecond, hidx_len]; omega) hcrop.2.1 hcrop.2.2).mpr hc
+    have h := (findCrookedSplitIdx_lt_iff hS.2.1 (by simp [cropSecond, hidx_len]; wr_omega) hcrop.2.1 hcrop.2.2).mpr hc
     exact hmiss2 (by simpa [cropSecond, hidx_len] using h)
   have hprev_end : (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).endPos = x := by
-    have hb1 := hbase_get pi (lo - chainBase pi) (by omega); rw [Nat.add_sub_of_le hpi_lo] at hb1
-    have hb2 := hbase_get pi (lo - chainBase pi + 1) (by omega)
-    rw [show chainBase pi + (lo - chainBase pi + 1) = g by omega] at hb2
-    dsimp only [x]; rw [hb1, hb2]; exact (F.seg_chain pi (lo - chainBase pi) (by omega)).2
+    have hb1 := hbase_get pi (lo - chainBase pi) (by wr_omega); rw [Nat.add_sub_of_le hpi_lo] at hb1
+    have hb2 := hbase_get pi (lo - chainBase pi + 1) (by wr_omega)
+    rw [show chainBase pi + (lo - chainBase pi + 1) = g by wr_omega] at hb2
+    dsimp only [x]; rw [hb1, hb2]; exact (F.seg_chain pi (lo - chainBase pi) (by wr_omega)).2
   have hch := isCrookedPairing_crossing_half hS.2.1 hq hidx_len hnd hlt hcr iFin hx_lt hx_not hcf_not hcs_not
   have hget_idx : idxPairs.getD idx (0, 0) = idxPairs[iFin] := List.getD_eq_getElem idxPairs (0, 0) iFin.2
   have hextract : ∀ (g0 : ℕ) (K : List ℕ), (g0 = lo ∨ g0 = lo + 1) →
@@ -504,33 +504,33 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       intro t ht _
       have hK := hKmem _ (List.getElem_mem (by simpa using ht))
       simp only [List.getElem_map, Function.comp_def]
-      rw [List.getD_eq_getElem slices (0, 0) (by omega), List.getD_eq_getElem idxPairs (0, 0) (by omega)]
+      rw [List.getD_eq_getElem slices (0, 0) (by wr_omega), List.getD_eq_getElem idxPairs (0, 0) (by wr_omega)]
       simp only [idxPairs, sliceIdxPairs, List.getElem_map, hother1 _ hK.1 hK.2, Nat.add_sub_cancel]
     have hch_unit : ∀ t ∈ chosen, ∃ p : Fin u, ∃ j, ∃ hj : j < (F.chains p).length,
         t = chainBase p + j ∧ ((F.chains p)[j]'hj).isCap = false := by
       intro t ht
       rcases List.mem_cons.mp ht with htg | ht'
       · rw [htg]
-        refine ⟨pi, g0 - chainBase pi, by rcases hg0 with rfl | rfl <;> omega,
-          by rcases hg0 with rfl | rfl <;> omega, ?_⟩
-        have := hpi_nc g0 (by rcases hg0 with rfl | rfl <;> omega) (by rcases hg0 with rfl | rfl <;> omega)
-        have hb := hbase_get pi (g0 - chainBase pi) (by rcases hg0 with rfl | rfl <;> omega)
-        rw [Nat.add_sub_of_le (by rcases hg0 with rfl | rfl <;> omega)] at hb; rwa [hb] at this
+        refine ⟨pi, g0 - chainBase pi, by rcases hg0 with rfl | rfl <;> wr_omega,
+          by rcases hg0 with rfl | rfl <;> wr_omega, ?_⟩
+        have := hpi_nc g0 (by rcases hg0 with rfl | rfl <;> wr_omega) (by rcases hg0 with rfl | rfl <;> wr_omega)
+        have hb := hbase_get pi (g0 - chainBase pi) (by rcases hg0 with rfl | rfl <;> wr_omega)
+        rw [Nat.add_sub_of_le (by rcases hg0 with rfl | rfl <;> wr_omega)] at hb; rwa [hb] at this
       · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp ht'
         have hK := hKmem j hj
         obtain ⟨pj, hpjlo, hpjlt, hpjhi, hpjnc⟩ := hvalid j hK.1
-        rw [List.getD_eq_getElem slices (0, 0) (by omega)]
-        refine ⟨pj, (slices[j]'(by omega)).1 - chainBase pj, by omega, by omega, ?_⟩
-        have := hpjnc (slices[j]'(by omega)).1 le_rfl hpjlt
-        have hb := hbase_get pj ((slices[j]'(by omega)).1 - chainBase pj) (by omega)
+        rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)]
+        refine ⟨pj, (slices[j]'(by wr_omega)).1 - chainBase pj, by wr_omega, by wr_omega, ?_⟩
+        have := hpjnc (slices[j]'(by wr_omega)).1 le_rfl hpjlt
+        have hb := hbase_get pj ((slices[j]'(by wr_omega)).1 - chainBase pj) (by wr_omega)
         rw [Nat.add_sub_of_le hpjlo] at hb; rwa [hb] at this
-    have htx := transaction_of_unit_slices (q := q) hS F hbase_get (chosen := chosen) (by simp [chosen, hKlen]; omega)
+    have htx := transaction_of_unit_slices (q := q) hS F hbase_get (chosen := chosen) (by simp [chosen, hKlen]; wr_omega)
       hch_unit (by
         intro a ha b hb hab hpab
         have hpi : (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
             (segs.getD g0 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-          rw [hpathIdx_const pi lo hpi_lo (by omega),
-            hpathIdx_const pi g0 (by rcases hg0 with rfl | rfl <;> omega) (by rcases hg0 with rfl | rfl <;> omega)]
+          rw [hpathIdx_const pi lo hpi_lo (by wr_omega),
+            hpathIdx_const pi g0 (by rcases hg0 with rfl | rfl <;> wr_omega) (by rcases hg0 with rfl | rfl <;> wr_omega)]
         cases a with
         | zero =>
           cases b with
@@ -539,30 +539,30 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
             have hb' : b' < K.length := by simpa [chosen] using hb
             have hKb := hKmem _ (List.getElem_mem hb')
             simp only [chosen, List.getElem_cons_zero, List.getElem_cons_succ, List.getElem_map] at hpab ⊢
-            rw [List.getD_eq_getElem slices (0, 0) (by omega)] at hpab ⊢
+            rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hpab ⊢
             have := hdisj idx hidx _ hKb.1 hKb.2.symm (hpi.trans hpab)
             have hu_b := hother1 _ hKb.1 hKb.2
-            rcases hg0 with rfl | rfl <;> omega
+            rcases hg0 with rfl | rfl <;> wr_omega
         | succ a' =>
           cases b with
           | zero =>
             have ha' : a' < K.length := by simpa [chosen] using ha
             have hKa := hKmem _ (List.getElem_mem ha')
             simp only [chosen, List.getElem_cons_zero, List.getElem_cons_succ, List.getElem_map] at hpab ⊢
-            rw [List.getD_eq_getElem slices (0, 0) (by omega)] at hpab ⊢
+            rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hpab ⊢
             have := hdisj _ hKa.1 idx hidx hKa.2 (hpab.trans hpi.symm)
             have hu_a := hother1 _ hKa.1 hKa.2
-            rcases hg0 with rfl | rfl <;> omega
+            rcases hg0 with rfl | rfl <;> wr_omega
           | succ b' =>
             have ha' : a' < K.length := by simpa [chosen] using ha
             have hb' : b' < K.length := by simpa [chosen] using hb
             have hKa := hKmem _ (List.getElem_mem ha'); have hKb := hKmem _ (List.getElem_mem hb')
             have hkne : K[a']'ha' ≠ K[b']'hb' := fun h => by
-              have := (List.Nodup.getElem_inj_iff hKnd).mp h; omega
+              have := (List.Nodup.getElem_inj_iff hKnd).mp h; wr_omega
             simp only [chosen, List.getElem_cons_succ, List.getElem_map] at hpab ⊢
-            rw [List.getD_eq_getElem slices (0, 0) (by omega), List.getD_eq_getElem slices (0, 0) (by omega)] at hpab ⊢
+            rw [List.getD_eq_getElem slices (0, 0) (by wr_omega), List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hpab ⊢
             have := hdisj _ hKa.1 _ hKb.1 hkne hpab
-            have hu_a := hother1 _ hKa.1 hKa.2; have hu_b := hother1 _ hKb.1 hKb.2; omega)
+            have hu_a := hother1 _ hKa.1 hKa.2; have hu_b := hother1 _ hKb.1 hKb.2; wr_omega)
       (by rwa [hpair_eq])
     have hch_emit : ∀ t ∈ chosen, t < segs.length ∧
         let s := segs.getD t ⟨0, 0, 0, 0, 0, false⟩
@@ -572,18 +572,18 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       intro t ht
       obtain ⟨p, j, hj, rfl, _⟩ := hch_unit t ht
       have hseg := hbase_get p j hj; have hv := F.seg_valid p j hj; have hle := hbase_le p
-      refine ⟨by omega, ?_, ?_, ?_, ?_⟩
-      · rw [hseg, hv.1]; omega
-      · rw [hseg, hv.1, List.getD_eq_getElem Ps ⟨[], []⟩ (by omega)]; exact hPs_pe p.1 (by omega)
+      refine ⟨by wr_omega, ?_, ?_, ?_, ?_⟩
+      · rw [hseg, hv.1]; wr_omega
+      · rw [hseg, hv.1, List.getD_eq_getElem Ps ⟨[], []⟩ (by wr_omega)]; exact hPs_pe p.1 (by wr_omega)
       · rw [hseg]; exact hv.2.1
       · rw [hseg, hv.1]; exact hv.2.2.1
     have hch_len : (g0 :: K.map fun j => (slices.getD j (0, 0)).1).length = q := by
-      rw [List.length_cons, List.length_map, hKlen]; omega
+      rw [List.length_cons, List.length_map, hKlen]; wr_omega
     exact ⟨hch_len, hch_emit, htx.1, htx.2.1, htx.2.2,
       chosenTx_encode_length_le (_F := F) hch_len hch_emit htx.1⟩
   refine ⟨hx_lt, ?_, ?_⟩
   · intro hLlen
-    set L := (List.range u).filter fun j =>
+    wr_set L := (List.range u).filter fun j =>
       decide (j ≠ idx) && crossesPos (idxPairs.getD idx (0, 0)).1 x (idxPairs.getD j (0, 0)).1 (idxPairs.getD j (0, 0)).2
     have hKnd : (L.take (q - 1)).Nodup := (List.nodup_range.filter _).sublist (List.take_sublist _ _)
     have hKmem : ∀ j ∈ L.take (q - 1), j < u ∧ j ≠ idx := fun j hj => by
@@ -594,7 +594,7 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
     have ha_eq : (idxPairs.getD idx (0, 0)).1 = (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).startPos := by
       rw [hget_idx]; simp [idxPairs, sliceIdxPairs, lo, iFin]
     rw [hprev_end, ← ha_eq]
-    apply isCrookedPairing_of_all_cross_base hS.2.1 (by simp [Nat.min_eq_left hLlen]; omega)
+    apply isCrookedPairing_of_all_cross_base hS.2.1 (by simp [Nat.min_eq_left hLlen]; wr_omega)
     · -- `Nodup` of `pairEnds ((a, x) :: (L.take (q - 1)).map idxPairs.getD)`
       have hpw := List.pairwise_iff_getElem.mp (List.nodup_flatMap.mp hnd).2
       have hdisj_ij : ∀ j1 j2 (h1 : j1 < idxPairs.length) (h2 : j2 < idxPairs.length), j1 ≠ j2 →
@@ -609,41 +609,41 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       refine ⟨by rw [List.nodup_cons, List.mem_singleton]; exact ⟨hax_ne, List.nodup_singleton _⟩, ?_, ?_⟩
       · rw [List.flatMap_map, List.nodup_flatMap]
         refine ⟨fun j hj => ?_, ?_⟩
-        · have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by omega)]
-          exact (List.nodup_flatMap.mp hnd).1 _ (List.getElem_mem (by omega))
+        · have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          exact (List.nodup_flatMap.mp hnd).1 _ (List.getElem_mem (by wr_omega))
         · rw [List.pairwise_iff_getElem]
           intro t1 t2 ht1 ht2 ht12 v hv1 hv2
           have hj1 := (hKmem _ (List.getElem_mem ht1)).1; have hj2 := (hKmem _ (List.getElem_mem ht2)).1
           dsimp only at hv1 hv2
-          rw [List.getD_eq_getElem _ _ (by omega)] at hv1; rw [List.getD_eq_getElem _ _ (by omega)] at hv2
-          exact hdisj_ij _ _ (by omega) (by omega) (fun h => Nat.ne_of_lt ht12 ((List.Nodup.getElem_inj_iff hKnd).mp h)) v hv1 hv2
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at hv1; rw [List.getD_eq_getElem _ _ (by wr_omega)] at hv2
+          exact hdisj_ij _ _ (by wr_omega) (by wr_omega) (fun h => Nat.ne_of_lt ht12 ((List.Nodup.getElem_inj_iff hKnd).mp h)) v hv1 hv2
       · intro v hv1 w hv2 hvw; subst hvw
         obtain ⟨_, hmem_map, hv2'⟩ := List.mem_flatMap.mp hv2
         obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hmem_map
         have ⟨hjlt, hji⟩ := hKmem j hj
-        rw [List.getD_eq_getElem _ _ (by omega)] at hv2'
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at hv2'
         rcases List.mem_cons.mp hv1 with rfl | hv1'
         · dsimp only at hv2'; rw [hget_idx] at hv2'
-          exact hdisj_ij idx j iFin.2 (by omega) hji.symm _ (by simp [iFin]) hv2'
+          exact hdisj_ij idx j iFin.2 (by wr_omega) hji.symm _ (by simp [iFin]) hv2'
         · rw [List.mem_singleton] at hv1'; subst hv1'
           apply hx_not
           rcases List.mem_cons.mp hv2' with h | h
           · dsimp only at h
-            exact h ▸ mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (show j < idxPairs.length by omega), Or.inl rfl⟩
+            exact h ▸ mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (show j < idxPairs.length by wr_omega), Or.inl rfl⟩
           · rw [List.mem_singleton] at h; dsimp only at h
-            exact h ▸ mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (show j < idxPairs.length by omega), Or.inr rfl⟩
+            exact h ▸ mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (show j < idxPairs.length by wr_omega), Or.inr rfl⟩
     · intro v hv
       obtain ⟨r, hr, rfl | rfl⟩ := mem_pairEnds_iff.mp hv
       · rcases List.mem_cons.mp hr with rfl | hr'
         · rw [hget_idx]; exact hlt _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem iFin.2, Or.inl rfl⟩)
         · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hr'
-          have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by omega)]
-          exact hlt _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inl rfl⟩)
+          have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          exact hlt _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inl rfl⟩)
       · rcases List.mem_cons.mp hr with rfl | hr'
         · exact hx_lt
         · obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hr'
-          have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by omega)]
-          exact hlt _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by omega), Or.inr rfl⟩)
+          have hjlt := (hKmem j hj).1; rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          exact hlt _ (mem_pairEnds_iff.mpr ⟨_, List.getElem_mem (by wr_omega), Or.inr rfl⟩)
     · intro r hr
       obtain ⟨j, hj, rfl⟩ := List.mem_map.mp hr
       exact (Bool.and_eq_true_iff.mp (List.mem_filter.mp (List.mem_of_mem_take hj)).2).2
@@ -665,7 +665,7 @@ theorem finalizeCross_chosen_valid {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
     · rw [hR_eq] at hRge hRcr
       rw [← hget_idx] at hRcr
       refine ⟨hRge, ?_⟩
-      set R := (List.range u).filter fun j =>
+      wr_set R := (List.range u).filter fun j =>
         decide (j ≠ idx) && crossesPos x (idxPairs.getD idx (0, 0)).2 (idxPairs.getD j (0, 0)).1 (idxPairs.getD j (0, 0)).2
       apply hextract (lo + 1) (R.take (q - 1)) (Or.inr rfl)
         (by rw [List.length_take]; exact Nat.min_eq_left hRge)
@@ -706,26 +706,26 @@ theorem firstLen2UpTo_spec (slices : List (ℕ × ℕ)) (k : ℕ) (hk : k ≤ sl
     (firstLen2UpTo slices k < k ∧
       1 < (slices.getD (firstLen2UpTo slices k) (0, 0)).2 - (slices.getD (firstLen2UpTo slices k) (0, 0)).1) ∨
     (firstLen2UpTo slices k = slices.length ∧
-      ∀ j (hj : j < k), (slices[j]'(by omega)).2 - (slices[j]'(by omega)).1 ≤ 1) := by
+      ∀ j (hj : j < k), (slices[j]'(by wr_omega)).2 - (slices[j]'(by wr_omega)).1 ≤ 1) := by
   induction k with
-  | zero => exact Or.inr ⟨rfl, fun _ h => by omega⟩
+  | zero => exact Or.inr ⟨rfl, fun _ h => by wr_omega⟩
   | succ k ih =>
     simp only [firstLen2UpTo]
-    rcases ih (by omega) with ⟨hlt, h1⟩ | ⟨heq, hnone⟩
-    · have hne : firstLen2UpTo slices k ≠ slices.length := by omega
+    rcases ih (by wr_omega) with ⟨hlt, h1⟩ | ⟨heq, hnone⟩
+    · have hne : firstLen2UpTo slices k ≠ slices.length := by wr_omega
       simp only [eq_false hne, ↓reduceIte]
-      exact Or.inl ⟨by omega, h1⟩
+      exact Or.inl ⟨by wr_omega, h1⟩
     · simp only [heq, ↓reduceIte]
       split_ifs with hhit
-      · exact Or.inl ⟨by omega, hhit⟩
+      · exact Or.inl ⟨by wr_omega, hhit⟩
       · refine Or.inr ⟨rfl, fun j hj => ?_⟩
         rcases lt_or_eq_of_le (Nat.le_of_lt_succ hj) with hlt' | rfl
         · exact hnone j hlt'
-        · rw [List.getD_eq_getElem slices (0, 0) (by omega)] at hhit; omega
+        · rw [List.getD_eq_getElem slices (0, 0) (by wr_omega)] at hhit; wr_omega
 
 theorem firstLen2UpTo_le (slices : List (ℕ × ℕ)) (k : ℕ) (hk : k ≤ slices.length) :
     firstLen2UpTo slices k ≤ slices.length := by
-  rcases firstLen2UpTo_spec slices k hk with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+  rcases firstLen2UpTo_spec slices k hk with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
 
 /-- Pure helper: when `VisitInv` holds with `totalVisits slices ≤ 1` and `idx < u` has
 `1 < hi - lo`, `idx` is the unique length-2 slice (`hi = lo + 2`, all others have length 1),
@@ -739,13 +739,13 @@ theorem finalize_len2_single_crops {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
     {slices : List (ℕ × ℕ)} (hinv : VisitInv S (2 * q - 2) Ps F segs chainBase slices)
     (h1v : totalVisits slices ≤ 1)
     {idx : ℕ} (hidx : idx < 2 * q - 2)
-    (hgt1 : 1 < (slices[idx]'(by have := hinv.1; omega)).2 - (slices[idx]'(by have := hinv.1; omega)).1) :
+    (hgt1 : 1 < (slices[idx]'(by have := hinv.1; wr_omega)).2 - (slices[idx]'(by have := hinv.1; wr_omega)).1) :
     let u := 2 * q - 2
     let idxPairs := sliceIdxPairs segs slices
-    let lo := (slices[idx]'(by have := hinv.1; omega)).1
+    let lo := (slices[idx]'(by have := hinv.1; wr_omega)).1
     let x := (segs.getD (lo + 1) ⟨0, 0, 0, 0, 0, false⟩).startPos
-    (slices[idx]'(by have := hinv.1; omega)).2 = lo + 2 ∧
-    (∀ k (hk : k < u), k ≠ idx → (slices[k]'(by have := hinv.1; omega)).2 = (slices[k]'(by have := hinv.1; omega)).1 + 1) ∧
+    (slices[idx]'(by have := hinv.1; wr_omega)).2 = lo + 2 ∧
+    (∀ k (hk : k < u), k ≠ idx → (slices[k]'(by have := hinv.1; wr_omega)).2 = (slices[k]'(by have := hinv.1; wr_omega)).1 + 1) ∧
     x < S.sites.length ∧
     (findCrookedSplitIdx (cropFirst idxPairs ⟨idx, by simp [idxPairs, sliceIdxPairs, hinv.1]; exact hidx⟩ x) < u →
       sliceIdxPairs segs (slices.set idx (lo, lo + 1)) =
@@ -759,9 +759,9 @@ theorem finalize_len2_single_crops {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
       totalVisits (slices.set idx (lo + 1, lo + 2)) = 0) := by
   obtain ⟨hlen, hvalid, hdisj, hnd, hlt, hcr⟩ := hinv
   let u := 2 * q - 2
-  set idxPairs := sliceIdxPairs segs slices
+  wr_set idxPairs := sliceIdxPairs segs slices
   have hidx_len : idxPairs.length = u := by simp [idxPairs, sliceIdxPairs, hlen, u]
-  set lo := (slices[idx]'(by omega)).1
+  wr_set lo := (slices[idx]'(by wr_omega)).1
   have hle_sum : ∀ (L : List ℕ) (a b : ℕ) (ha : a < L.length) (hb : b < L.length), a ≠ b →
       L[a]'ha + L[b]'hb ≤ L.sum := by
     intro L; induction L with
@@ -774,40 +774,40 @@ theorem finalize_len2_single_crops {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
         | zero => exact absurd rfl hab
         | succ b' =>
           simp only [List.getElem_cons_zero, List.getElem_cons_succ, List.sum_cons]
-          have := List.le_sum_of_mem (List.getElem_mem (show b' < ys.length by simpa using hb)); omega
+          have := List.le_sum_of_mem (List.getElem_mem (show b' < ys.length by simpa using hb)); wr_omega
       | succ a' =>
         cases b with
         | zero =>
           simp only [List.getElem_cons_zero, List.getElem_cons_succ, List.sum_cons]
-          have := List.le_sum_of_mem (List.getElem_mem (show a' < ys.length by simpa using ha)); omega
+          have := List.le_sum_of_mem (List.getElem_mem (show a' < ys.length by simpa using ha)); wr_omega
         | succ b' =>
           simp only [List.getElem_cons_succ, List.sum_cons]
-          have := ih a' b' (by simpa using ha) (by simpa using hb) (by omega); omega
-  have hi_le : (slices[idx]'(by omega)).2 - lo - 1 ≤ 1 :=
-    (List.le_sum_of_mem (List.mem_map.mpr ⟨_, List.getElem_mem (show idx < slices.length by omega), rfl⟩)).trans h1v
-  have hi_len2 : (slices[idx]'(by omega)).2 = lo + 2 := by omega
-  have hother1 : ∀ k (hk : k < u), k ≠ idx → (slices[k]'(by omega)).2 = (slices[k]'(by omega)).1 + 1 := by
+          have := ih a' b' (by simpa using ha) (by simpa using hb) (by wr_omega); wr_omega
+  have hi_le : (slices[idx]'(by wr_omega)).2 - lo - 1 ≤ 1 :=
+    (List.le_sum_of_mem (List.mem_map.mpr ⟨_, List.getElem_mem (show idx < slices.length by wr_omega), rfl⟩)).trans h1v
+  have hi_len2 : (slices[idx]'(by wr_omega)).2 = lo + 2 := by wr_omega
+  have hother1 : ∀ k (hk : k < u), k ≠ idx → (slices[k]'(by wr_omega)).2 = (slices[k]'(by wr_omega)).1 + 1 := by
     intro k hk hne
     have hge := (hvalid k hk).choose_spec.2.1
-    have hsum2 := hle_sum (slices.map fun sl => sl.2 - sl.1 - 1) idx k (by simp; omega) (by simp; omega) hne.symm
-    simp only [List.getElem_map] at hsum2; unfold totalVisits at h1v; omega
+    have hsum2 := hle_sum (slices.map fun sl => sl.2 - sl.1 - 1) idx k (by simp; wr_omega) (by simp; wr_omega) hne.symm
+    simp only [List.getElem_map] at hsum2; unfold totalVisits at h1v; wr_omega
   obtain ⟨pi, hpi_lo, _, hpi_hi, hpi_nc⟩ := hvalid idx hidx
-  set g := lo + 1
-  set x := (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).startPos
-  have hsegg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains pi)[g - chainBase pi]'(by omega) := by
-    have hb := hbase_get pi (g - chainBase pi) (by omega); rwa [Nat.add_sub_of_le (by omega)] at hb
+  wr_set g := lo + 1
+  wr_set x := (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).startPos
+  have hsegg : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = (F.chains pi)[g - chainBase pi]'(by wr_omega) := by
+    have hb := hbase_get pi (g - chainBase pi) (by wr_omega); rwa [Nat.add_sub_of_le (by wr_omega)] at hb
   have hx_lt : x < S.sites.length := by
-    dsimp only [x]; rw [hsegg]; exact (F.seg_valid pi (g - chainBase pi) (by omega)).2.2.2.1
+    dsimp only [x]; rw [hsegg]; exact (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.2.2.1
   have hpathIdx_const : ∀ (p' : Fin u) (t : ℕ), chainBase p' ≤ t → t < chainBase p' + (F.chains p').length →
       (segs.getD t ⟨0, 0, 0, 0, 0, false⟩).pathIdx = p'.1 := by
     intro p' t ht1 ht2
-    have hb := hbase_get p' (t - chainBase p') (by omega)
-    rw [Nat.add_sub_of_le ht1] at hb; rw [hb]; exact (F.seg_valid p' _ (by omega)).1
+    have hb := hbase_get p' (t - chainBase p') (by wr_omega)
+    rw [Nat.add_sub_of_le ht1] at hb; rw [hb]; exact (F.seg_valid p' _ (by wr_omega)).1
   have hprev_end : (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).endPos = x := by
-    have hb1 := hbase_get pi (lo - chainBase pi) (by omega); rw [Nat.add_sub_of_le hpi_lo] at hb1
-    have hb2 := hbase_get pi (lo - chainBase pi + 1) (by omega)
-    rw [show chainBase pi + (lo - chainBase pi + 1) = g by omega] at hb2
-    dsimp only [x]; rw [hb1, hb2]; exact (F.seg_chain pi (lo - chainBase pi) (by omega)).2
+    have hb1 := hbase_get pi (lo - chainBase pi) (by wr_omega); rw [Nat.add_sub_of_le hpi_lo] at hb1
+    have hb2 := hbase_get pi (lo - chainBase pi + 1) (by wr_omega)
+    rw [show chainBase pi + (lo - chainBase pi + 1) = g by wr_omega] at hb2
+    dsimp only [x]; rw [hb1, hb2]; exact (F.seg_chain pi (lo - chainBase pi) (by wr_omega)).2
   have hx_not : x ∉ pairEnds idxPairs := by
     have hsite_of_lo : ∀ (p : Fin u) (j : ℕ) (hj : j < (F.chains p).length),
         let s := (F.chains p)[j]'hj
@@ -840,122 +840,122 @@ theorem finalize_len2_single_crops {S : Society} (hS : S.IsValid) {q : ℕ} (hq 
     · obtain ⟨k', hk', rfl⟩ := List.mem_iff_getElem.mp hr
       have hk'u : k' < u := by simpa [idxPairs, sliceIdxPairs, hlen] using hk'
       obtain ⟨p', hp'lo, _, hp'hi, _⟩ := hvalid k' hk'u
-      have hsegk' : segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩ =
-          (F.chains p')[(slices[k']'(by omega)).1 - chainBase p']'(by omega) := by
-        have hb := hbase_get p' ((slices[k']'(by omega)).1 - chainBase p') (by omega)
+      have hsegk' : segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩ =
+          (F.chains p')[(slices[k']'(by wr_omega)).1 - chainBase p']'(by wr_omega) := by
+        have hb := hbase_get p' ((slices[k']'(by wr_omega)).1 - chainBase p') (by wr_omega)
         rwa [Nat.add_sub_of_le hp'lo] at hb
       simp only [idxPairs, sliceIdxPairs, List.getElem_map, x, hsegg, hsegk'] at hreq
-      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by omega)).lo ≠
-          ((F.chains p')[(slices[k']'(by omega)).1 - chainBase p']'(by omega)).lo := by
+      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by wr_omega)).lo ≠
+          ((F.chains p')[(slices[k']'(by wr_omega)).1 - chainBase p']'(by wr_omega)).lo := by
         by_cases hpp : pi = p'
         · subst hpp; right
           by_cases hkk : idx = k'
           · subst hkk
-            have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show lo - chainBase pi < g - chainBase pi by omega)
-            have h2 := (F.seg_valid pi (lo - chainBase pi) (by omega)).2.1
-            dsimp only [lo] at h1 h2; omega
-          · have hpi : (segs.getD (slices[idx]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-                (segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-              rw [hpathIdx_const pi _ hpi_lo (by omega), hpathIdx_const pi _ hp'lo (by omega)]
+            have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show lo - chainBase pi < g - chainBase pi by wr_omega)
+            have h2 := (F.seg_valid pi (lo - chainBase pi) (by wr_omega)).2.1
+            dsimp only [lo] at h1 h2; wr_omega
+          · have hpi : (segs.getD (slices[idx]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+                (segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
+              rw [hpathIdx_const pi _ hpi_lo (by wr_omega), hpathIdx_const pi _ hp'lo (by wr_omega)]
             rcases hdisj idx hidx k' hk'u hkk hpi with h12 | h21
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show g - chainBase pi < (slices[k']'(by omega)).1 - chainBase pi by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1; omega
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show (slices[k']'(by omega)).1 - chainBase pi < g - chainBase pi by omega)
-              have h2 := (F.seg_valid pi ((slices[k']'(by omega)).1 - chainBase pi) (by omega)).2.1; omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show g - chainBase pi < (slices[k']'(by wr_omega)).1 - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1; wr_omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show (slices[k']'(by wr_omega)).1 - chainBase pi < g - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi ((slices[k']'(by wr_omega)).1 - chainBase pi) (by wr_omega)).2.1; wr_omega
         · exact Or.inl hpp
-      have hv1 := F.seg_valid pi (g - chainBase pi) (by omega)
-      have hv2 := F.seg_valid p' ((slices[k']'(by omega)).1 - chainBase p') (by omega)
+      have hv1 := F.seg_valid pi (g - chainBase pi) (by wr_omega)
+      have hv2 := F.seg_valid p' ((slices[k']'(by wr_omega)).1 - chainBase p') (by wr_omega)
       exact hpos_inj pi p' _ _ (Nat.lt_trans hv1.2.1 hv1.2.2.1) (Nat.lt_trans hv2.2.1 hv2.2.2.1)
-        _ _ hv1.2.2.2.1 hv2.2.2.2.1 (hsite_of_lo pi _ (by omega)) (hsite_of_lo p' _ (by omega)) hne_pi hreq
+        _ _ hv1.2.2.2.1 hv2.2.2.2.1 (hsite_of_lo pi _ (by wr_omega)) (hsite_of_lo p' _ (by wr_omega)) hne_pi hreq
     · obtain ⟨k', hk', rfl⟩ := List.mem_iff_getElem.mp hr
       have hk'u : k' < u := by simpa [idxPairs, sliceIdxPairs, hlen] using hk'
       obtain ⟨p', hp'lo, _, hp'hi, _⟩ := hvalid k' hk'u
-      have hsegk' : segs.getD ((slices[k']'(by omega)).2 - 1) ⟨0, 0, 0, 0, 0, false⟩ =
-          (F.chains p')[(slices[k']'(by omega)).2 - 1 - chainBase p']'(by omega) := by
-        have hb := hbase_get p' ((slices[k']'(by omega)).2 - 1 - chainBase p') (by omega)
-        rwa [Nat.add_sub_of_le (by omega)] at hb
+      have hsegk' : segs.getD ((slices[k']'(by wr_omega)).2 - 1) ⟨0, 0, 0, 0, 0, false⟩ =
+          (F.chains p')[(slices[k']'(by wr_omega)).2 - 1 - chainBase p']'(by wr_omega) := by
+        have hb := hbase_get p' ((slices[k']'(by wr_omega)).2 - 1 - chainBase p') (by wr_omega)
+        rwa [Nat.add_sub_of_le (by wr_omega)] at hb
       simp only [idxPairs, sliceIdxPairs, List.getElem_map, x, hsegg, hsegk'] at hreq
-      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by omega)).lo ≠
-          ((F.chains p')[(slices[k']'(by omega)).2 - 1 - chainBase p']'(by omega)).hi := by
+      have hne_pi : pi ≠ p' ∨ ((F.chains pi)[g - chainBase pi]'(by wr_omega)).lo ≠
+          ((F.chains p')[(slices[k']'(by wr_omega)).2 - 1 - chainBase p']'(by wr_omega)).hi := by
         by_cases hpp : pi = p'
         · subst hpp; right
           by_cases hkk : idx = k'
           · subst hkk
-            have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1
-            simp only [show (slices[idx]'(by omega)).2 - 1 - chainBase pi = g - chainBase pi by omega]; omega
-          · have hpi : (segs.getD (slices[idx]'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
-                (segs.getD (slices[k']'(by omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-              rw [hpathIdx_const pi _ hpi_lo (by omega), hpathIdx_const pi _ hp'lo (by omega)]
+            have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1
+            simp only [show (slices[idx]'(by wr_omega)).2 - 1 - chainBase pi = g - chainBase pi by wr_omega]; wr_omega
+          · have hpi : (segs.getD (slices[idx]'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
+                (segs.getD (slices[k']'(by wr_omega)).1 ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
+              rw [hpathIdx_const pi _ hpi_lo (by wr_omega), hpathIdx_const pi _ hp'lo (by wr_omega)]
             rcases hdisj idx hidx k' hk'u hkk hpi with h12 | h21
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show g - chainBase pi < (slices[k']'(by omega)).2 - 1 - chainBase pi by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi) (by omega)).2.1
-              have h3 := (F.seg_valid pi ((slices[k']'(by omega)).2 - 1 - chainBase pi) (by omega)).2.1; omega
-            · have h1 := chain_site_pos_inj F pi (by omega) (by omega) (show (slices[k']'(by omega)).2 - 1 - chainBase pi < g - chainBase pi - 1 by omega)
-              have h2 := (F.seg_valid pi (g - chainBase pi - 1) (by omega)).2.1
-              have h3 := (F.seg_chain pi (g - chainBase pi - 1) (by omega)).1
-              simp only [show g - chainBase pi - 1 + 1 = g - chainBase pi by omega] at h3; omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show g - chainBase pi < (slices[k']'(by wr_omega)).2 - 1 - chainBase pi by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi) (by wr_omega)).2.1
+              have h3 := (F.seg_valid pi ((slices[k']'(by wr_omega)).2 - 1 - chainBase pi) (by wr_omega)).2.1; wr_omega
+            · have h1 := chain_site_pos_inj F pi (by wr_omega) (by wr_omega) (show (slices[k']'(by wr_omega)).2 - 1 - chainBase pi < g - chainBase pi - 1 by wr_omega)
+              have h2 := (F.seg_valid pi (g - chainBase pi - 1) (by wr_omega)).2.1
+              have h3 := (F.seg_chain pi (g - chainBase pi - 1) (by wr_omega)).1
+              simp only [show g - chainBase pi - 1 + 1 = g - chainBase pi by wr_omega] at h3; wr_omega
         · exact Or.inl hpp
-      have hv1 := F.seg_valid pi (g - chainBase pi) (by omega)
-      have hv2 := F.seg_valid p' ((slices[k']'(by omega)).2 - 1 - chainBase p') (by omega)
+      have hv1 := F.seg_valid pi (g - chainBase pi) (by wr_omega)
+      have hv2 := F.seg_valid p' ((slices[k']'(by wr_omega)).2 - 1 - chainBase p') (by wr_omega)
       exact hpos_inj pi p' _ _ (Nat.lt_trans hv1.2.1 hv1.2.2.1) hv2.2.2.1
-        _ _ hv1.2.2.2.1 hv2.2.2.2.2.1 (hsite_of_lo pi _ (by omega)) (hsite_of_hi p' _ (by omega)) hne_pi hreq
-  have hcrop := pairEnds_crop_nodup_lt hnd hlt (show idx < idxPairs.length by omega) hx_lt hx_not
+        _ _ hv1.2.2.2.1 hv2.2.2.2.2.1 (hsite_of_lo pi _ (by wr_omega)) (hsite_of_hi p' _ (by wr_omega)) hne_pi hreq
+  have hcrop := pairEnds_crop_nodup_lt hnd hlt (show idx < idxPairs.length by wr_omega) hx_lt hx_not
   refine ⟨hi_len2, hother1, hx_lt, ?_, ?_⟩
   · intro hfind
     have hsp : sliceIdxPairs segs (slices.set idx (lo, lo + 1)) =
-        cropFirst idxPairs ⟨idx, by omega⟩ x := by
+        cropFirst idxPairs ⟨idx, by wr_omega⟩ x := by
       rw [sliceIdxPairs_set_eq]; unfold cropFirst; congr 1
       simp only [Nat.add_sub_cancel]; rw [hprev_end]; simp [idxPairs, sliceIdxPairs, lo]
-    have hlen_cf : (cropFirst idxPairs ⟨idx, by omega⟩ x).length = u := by simp [cropFirst, hidx_len]
-    have hcr' : IsCrookedPairing S.sites (mapSitePairs S.sites (cropFirst idxPairs ⟨idx, by omega⟩ x)) :=
-      (findCrookedSplitIdx_lt_iff hS.2.1 (by rw [hlen_cf]; omega) hcrop.1.1 hcrop.1.2).mp
+    have hlen_cf : (cropFirst idxPairs ⟨idx, by wr_omega⟩ x).length = u := by simp [cropFirst, hidx_len]
+    have hcr' : IsCrookedPairing S.sites (mapSitePairs S.sites (cropFirst idxPairs ⟨idx, by wr_omega⟩ x)) :=
+      (findCrookedSplitIdx_lt_iff hS.2.1 (by rw [hlen_cf]; wr_omega) hcrop.1.1 hcrop.1.2).mp
         (by rw [hlen_cf]; exact hfind)
-    have htv := totalVisits_set_add slices (show idx < slices.length by omega) (lo, lo + 1)
+    have htv := totalVisits_set_add slices (show idx < slices.length by wr_omega) (lo, lo + 1)
     refine ⟨hsp, ⟨by simp [hlen], ?_, ?_, by rw [hsp]; exact hcrop.1.1, by rw [hsp]; exact hcrop.1.2,
-      by rwa [hsp]⟩, by omega⟩
+      by rwa [hsp]⟩, by wr_omega⟩
     · intro k hk; simp only [List.getElem_set]
       split_ifs with heq
-      · exact ⟨pi, hpi_lo, by omega, by omega, fun t ht1 ht2 => hpi_nc t ht1 (by omega)⟩
+      · exact ⟨pi, hpi_lo, by wr_omega, by wr_omega, fun t ht1 ht2 => hpi_nc t ht1 (by wr_omega)⟩
       · exact hvalid k hk
     · intro ka hka kb hkb hab hpab; simp only [List.getElem_set] at hpab ⊢
       by_cases h1 : idx = ka
       · by_cases h2 : idx = kb
         · exact absurd (h1.symm.trans h2) hab
         · simp only [eq_true h1, eq_false h2, ↓reduceIte] at hpab ⊢
-          subst h1; have := hdisj idx hidx kb hkb hab hpab; omega
+          subst h1; have := hdisj idx hidx kb hkb hab hpab; wr_omega
       · by_cases h2 : idx = kb
         · simp only [eq_false h1, eq_true h2, ↓reduceIte] at hpab ⊢
-          subst h2; have := hdisj ka hka idx hidx hab hpab; omega
+          subst h2; have := hdisj ka hka idx hidx hab hpab; wr_omega
         · simp only [eq_false h1, eq_false h2, ↓reduceIte] at hpab ⊢
           exact hdisj ka hka kb hkb hab hpab
   · intro hfind
     have hsp : sliceIdxPairs segs (slices.set idx (lo + 1, lo + 2)) =
-        cropSecond idxPairs ⟨idx, by omega⟩ x := by
+        cropSecond idxPairs ⟨idx, by wr_omega⟩ x := by
       rw [sliceIdxPairs_set_eq]; unfold cropSecond; congr 1
       simp [idxPairs, sliceIdxPairs, lo, hi_len2, x, g]
-    have hlen_cs : (cropSecond idxPairs ⟨idx, by omega⟩ x).length = u := by simp [cropSecond, hidx_len]
-    have hcr' : IsCrookedPairing S.sites (mapSitePairs S.sites (cropSecond idxPairs ⟨idx, by omega⟩ x)) :=
-      (findCrookedSplitIdx_lt_iff hS.2.1 (by rw [hlen_cs]; omega) hcrop.2.1 hcrop.2.2).mp
+    have hlen_cs : (cropSecond idxPairs ⟨idx, by wr_omega⟩ x).length = u := by simp [cropSecond, hidx_len]
+    have hcr' : IsCrookedPairing S.sites (mapSitePairs S.sites (cropSecond idxPairs ⟨idx, by wr_omega⟩ x)) :=
+      (findCrookedSplitIdx_lt_iff hS.2.1 (by rw [hlen_cs]; wr_omega) hcrop.2.1 hcrop.2.2).mp
         (by rw [hlen_cs]; exact hfind)
-    have htv := totalVisits_set_add slices (show idx < slices.length by omega) (lo + 1, lo + 2)
+    have htv := totalVisits_set_add slices (show idx < slices.length by wr_omega) (lo + 1, lo + 2)
     refine ⟨hsp, ⟨by simp [hlen], ?_, ?_, by rw [hsp]; exact hcrop.2.1, by rw [hsp]; exact hcrop.2.2,
-      by rwa [hsp]⟩, by omega⟩
+      by rwa [hsp]⟩, by wr_omega⟩
     · intro k hk; simp only [List.getElem_set]
       split_ifs with heq
-      · exact ⟨pi, by omega, by omega, by omega, fun t ht1 ht2 => hpi_nc t (by omega) (by omega)⟩
+      · exact ⟨pi, by wr_omega, by wr_omega, by wr_omega, fun t ht1 ht2 => hpi_nc t (by wr_omega) (by wr_omega)⟩
       · exact hvalid k hk
     · intro ka hka kb hkb hab hpab; simp only [List.getElem_set] at hpab ⊢
       have hpi : (segs.getD lo ⟨0, 0, 0, 0, 0, false⟩).pathIdx =
           (segs.getD (lo + 1) ⟨0, 0, 0, 0, 0, false⟩).pathIdx := by
-        rw [hpathIdx_const pi lo hpi_lo (by omega), hpathIdx_const pi (lo + 1) (by omega) (by omega)]
+        rw [hpathIdx_const pi lo hpi_lo (by wr_omega), hpathIdx_const pi (lo + 1) (by wr_omega) (by wr_omega)]
       by_cases h1 : idx = ka
       · by_cases h2 : idx = kb
         · exact absurd (h1.symm.trans h2) hab
         · simp only [eq_true h1, eq_false h2, ↓reduceIte] at hpab ⊢
-          subst h1; have := hdisj idx hidx kb hkb hab (hpi.trans hpab); omega
+          subst h1; have := hdisj idx hidx kb hkb hab (hpi.trans hpab); wr_omega
       · by_cases h2 : idx = kb
         · simp only [eq_false h1, eq_true h2, ↓reduceIte] at hpab ⊢
-          subst h2; have := hdisj ka hka idx hidx hab (hpab.trans hpi.symm); omega
+          subst h2; have := hdisj ka hka idx hidx hab (hpab.trans hpi.symm); wr_omega
         · simp only [eq_false h1, eq_false h2, ↓reduceIte] at hpab ⊢
           exact hdisj ka hka kb hkb hab hpab
 

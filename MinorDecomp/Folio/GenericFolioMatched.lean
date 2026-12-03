@@ -87,23 +87,23 @@ theorem gfAssembleMatched_meets {w : ℕ} {p : Program} {f fillP stepP : ℕ}
       hfOff_eq, hcvPos_eq, hctPos_eq, hnames_eq, hcVOff_eq, hcVBuf_eq, hcTOff_eq, hcTBuf_eq,
       hcv_le, hct_le, hdone, hslot_nd, hmatched_1, hmatched_0⟩
     have hnames_fin : namesArr = ps.map Path.first := by
-      rw [hnames_eq, List.take_length, List.drop_eq_nil_of_le (by omega), List.append_nil]
+      rw [hnames_eq, List.take_length, List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     sep_apply (congrArg (Assn.list namesA) hnames_fin)
     sep_apply (congrArg (Assn.list cVOffA) hcVOff_eq)
     sep_apply (congrArg (Assn.list cVBufA) hcVBuf_eq)
     sep_apply (congrArg (Assn.list cTOffA) hcTOff_eq)
     sep_apply (congrArg (Assn.list cTBufA) hcTBuf_eq)
     sep_apply (congrArg (Assn.list outMeta) (show [cvPos, ctPos] = [cVLs.flatten.length, cTLs.flatten.length] by rw [hcvPos_eq, hctPos_eq]))
-    refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+    refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     sep_exists brIdA, vOffA, vBufA, teOffA, teBufA, winFlow,
       matchedA, slotA, namesA, cVOffA, cVBufA, cTOffA, cTBufA, outMeta,
       matchedArr, slotArr, cVLs, cTLs,
       cVOff0.drop ps.length, cVBuf0.drop cVLs.flatten.length,
       cTOff0.drop ps.length, cTBuf0.drop cTLs.flatten.length
-  · unfold gfAssembleMatchedCost; push_cast; omega
+  · unfold gfAssembleMatchedCost; push_cast; wr_omega
   · refine ⟨[], [], Nat.zero_le _, by simp, hslot0, hnames0, rfl, rfl, (pathEncOff_zero ps).symm, rfl, rfl,
       by simp, by simp [listOffsets], by simp, by simp [listOffsets], by simp,
-      by simp, by simp, fun _ hi => by omega, by simp,
+      by simp, by simp, fun _ hi => by wr_omega, by simp,
       fun t ht => by rw [List.getD_eq_getElem _ _ (by simp [ht]), List.getElem_replicate]; simp,
       fun t ht => by rw [List.getD_eq_getElem _ _ (by simp [ht]), List.getElem_replicate]; simp⟩
 

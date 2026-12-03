@@ -71,91 +71,91 @@ private theorem nextInList_spliceAfter_singleton {l : List ℕ} (hl : l.Nodup) {
   have hl' : l' = pre ++ d :: p :: suf := spliceAfter_eq_split [p] pre suf hnot
   have hperm : l'.Perm (p :: (pre ++ d :: suf)) := spliceAfter_perm hd hl [p]
   have hnd' : l'.Nodup := hperm.nodup_iff.mpr (List.nodup_cons.mpr ⟨hp, hl⟩)
-  have hlen : (pre ++ d :: suf).length = pre.length + 1 + suf.length := by simp; omega
-  have hlen' : l'.length = pre.length + 2 + suf.length := by rw [hl']; simp; omega
-  have hget_pre' : ∀ i (hi : i < pre.length), l'[i]'(by omega) = pre[i]'hi := fun i hi => by
+  have hlen : (pre ++ d :: suf).length = pre.length + 1 + suf.length := by simp; wr_omega
+  have hlen' : l'.length = pre.length + 2 + suf.length := by rw [hl']; simp; wr_omega
+  have hget_pre' : ∀ i (hi : i < pre.length), l'[i]'(by wr_omega) = pre[i]'hi := fun i hi => by
     simp [hl', List.getElem_append_left hi]
-  have hget_d' : l'[pre.length]'(by omega) = d := by
+  have hget_d' : l'[pre.length]'(by wr_omega) = d := by
     simp [hl', List.getElem_append_right (le_refl _)]
-  have hget_p' : l'[pre.length + 1]'(by omega) = p := by
-    simp [hl', List.getElem_append_right (show pre.length ≤ pre.length + 1 by omega)]
-  have hget_suf' : ∀ j (hj : j < suf.length), l'[pre.length + 2 + j]'(by omega) = suf[j]'hj := fun j hj => by
-    have h1 : l'[pre.length + 2 + j]'(by omega) = (pre ++ d :: p :: suf)[pre.length + 2 + j]'(by
-      simp; omega) := by simp [hl']
-    rw [h1, List.getElem_append_right (show pre.length ≤ pre.length + 2 + j by omega)]
-    have h2 : pre.length + 2 + j - pre.length = j + 2 := by omega
+  have hget_p' : l'[pre.length + 1]'(by wr_omega) = p := by
+    simp [hl', List.getElem_append_right (show pre.length ≤ pre.length + 1 by wr_omega)]
+  have hget_suf' : ∀ j (hj : j < suf.length), l'[pre.length + 2 + j]'(by wr_omega) = suf[j]'hj := fun j hj => by
+    have h1 : l'[pre.length + 2 + j]'(by wr_omega) = (pre ++ d :: p :: suf)[pre.length + 2 + j]'(by
+      simp; wr_omega) := by simp [hl']
+    rw [h1, List.getElem_append_right (show pre.length ≤ pre.length + 2 + j by wr_omega)]
+    have h2 : pre.length + 2 + j - pre.length = j + 2 := by wr_omega
     simp [h2]
-  have hget_d : (pre ++ d :: suf)[pre.length]'(by omega) = d := by
+  have hget_d : (pre ++ d :: suf)[pre.length]'(by wr_omega) = d := by
     simp [List.getElem_append_right (le_refl _)]
-  have hget_suf : ∀ j (hj : j < suf.length), (pre ++ d :: suf)[pre.length + 1 + j]'(by omega) = suf[j]'hj := fun j hj => by
-    rw [List.getElem_append_right (show pre.length ≤ pre.length + 1 + j by omega)]
-    have h2 : pre.length + 1 + j - pre.length = j + 1 := by omega
+  have hget_suf : ∀ j (hj : j < suf.length), (pre ++ d :: suf)[pre.length + 1 + j]'(by wr_omega) = suf[j]'hj := fun j hj => by
+    rw [List.getElem_append_right (show pre.length ≤ pre.length + 1 + j by wr_omega)]
+    have h2 : pre.length + 1 + j - pre.length = j + 1 := by wr_omega
     simp [h2]
   refine ⟨hnd', ?_, ?_, ?_⟩
   · conv_lhs => rw [← hget_d']
-    rw [nextInList_getElem hnd' (by omega)]
-    have hmod : (pre.length + 1) % l'.length = pre.length + 1 := Nat.mod_eq_of_lt (by omega)
+    rw [nextInList_getElem hnd' (by wr_omega)]
+    have hmod : (pre.length + 1) % l'.length = pre.length + 1 := Nat.mod_eq_of_lt (by wr_omega)
     simp [hmod, hget_p']
   · conv_lhs => rw [← hget_p']
-    rw [nextInList_getElem hnd' (by omega)]
+    rw [nextInList_getElem hnd' (by wr_omega)]
     conv_rhs => arg 2; rw [← hget_d]
-    rw [nextInList_getElem hl (by omega)]
+    rw [nextInList_getElem hl (by wr_omega)]
     by_cases hsuf : 0 < suf.length
-    · have hm1 : (pre.length + 1 + 1) % l'.length = pre.length + 2 := Nat.mod_eq_of_lt (by omega)
-      have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = pre.length + 1 := Nat.mod_eq_of_lt (by omega)
+    · have hm1 : (pre.length + 1 + 1) % l'.length = pre.length + 2 := Nat.mod_eq_of_lt (by wr_omega)
+      have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = pre.length + 1 := Nat.mod_eq_of_lt (by wr_omega)
       simp only [hm1, hm2]
       have h1 := hget_suf' 0 hsuf
       have h2 := hget_suf 0 hsuf
       simp only [Nat.add_zero] at h1 h2
       exact h1.trans h2.symm
-    · have hs0 : suf.length = 0 := by omega
+    · have hs0 : suf.length = 0 := by wr_omega
       have hm1 : (pre.length + 1 + 1) % l'.length = 0 := by
-        rw [show pre.length + 1 + 1 = l'.length by omega, Nat.mod_self]
+        rw [show pre.length + 1 + 1 = l'.length by wr_omega, Nat.mod_self]
       have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = 0 := by
-        rw [show pre.length + 1 = (pre ++ d :: suf).length by omega, Nat.mod_self]
+        rw [show pre.length + 1 = (pre ++ d :: suf).length by wr_omega, Nat.mod_self]
       simp only [hm1, hm2]
       by_cases hpre : 0 < pre.length
       · rw [hget_pre' 0 hpre, List.getElem_append_left hpre]
-      · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by omega)
+      · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
         subst hpre_nil; simp [hl']
   · intro x hx hxd
     obtain ⟨k, hk, _, rfl⟩ := idxOf?_eq_some_of_mem hx
     have hkne : k ≠ pre.length := fun h => hxd (by subst h; exact hget_d)
     by_cases hlt : k < pre.length
-    · have hx_l' : l'[k]'(by omega) = (pre ++ d :: suf)[k]'hk :=
+    · have hx_l' : l'[k]'(by wr_omega) = (pre ++ d :: suf)[k]'hk :=
         (hget_pre' k hlt).trans (List.getElem_append_left hlt).symm
-      rw [← hx_l', nextInList_getElem hnd' (by omega), hx_l', nextInList_getElem hl hk]
-      have hm1 : (k + 1) % l'.length = k + 1 := Nat.mod_eq_of_lt (by omega)
-      have hm2 : (k + 1) % (pre ++ d :: suf).length = k + 1 := Nat.mod_eq_of_lt (by omega)
+      rw [← hx_l', nextInList_getElem hnd' (by wr_omega), hx_l', nextInList_getElem hl hk]
+      have hm1 : (k + 1) % l'.length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      have hm2 : (k + 1) % (pre ++ d :: suf).length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
       simp only [hm1, hm2]
       by_cases hlt1 : k + 1 < pre.length
       · rw [hget_pre' (k + 1) hlt1, List.getElem_append_left hlt1]
-      · have heq : k + 1 = pre.length := by omega
+      · have heq : k + 1 = pre.length := by wr_omega
         simp only [heq, hget_d', hget_d]
-    · set j := k - (pre.length + 1)
-      have hj : j < suf.length := by omega
-      have hk_eq : k = pre.length + 1 + j := by omega
+    · wr_set j := k - (pre.length + 1)
+      have hj : j < suf.length := by wr_omega
+      have hk_eq : k = pre.length + 1 + j := by wr_omega
       have hx_l : (pre ++ d :: suf)[k]'hk = suf[j]'hj := by simpa [hk_eq] using hget_suf j hj
-      have hx_l' : l'[pre.length + 2 + j]'(by omega) = (pre ++ d :: suf)[k]'hk :=
+      have hx_l' : l'[pre.length + 2 + j]'(by wr_omega) = (pre ++ d :: suf)[k]'hk :=
         (hget_suf' j hj).trans hx_l.symm
-      rw [← hx_l', nextInList_getElem hnd' (by omega), hx_l', nextInList_getElem hl hk]
+      rw [← hx_l', nextInList_getElem hnd' (by wr_omega), hx_l', nextInList_getElem hl hk]
       by_cases hj1 : j + 1 < suf.length
       · have hm1 : (pre.length + 2 + j + 1) % l'.length = pre.length + 2 + (j + 1) := by
-          rw [show pre.length + 2 + j + 1 = pre.length + 2 + (j + 1) by omega]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [show pre.length + 2 + j + 1 = pre.length + 2 + (j + 1) by wr_omega]
+          exact Nat.mod_eq_of_lt (by wr_omega)
         have hm2 : (k + 1) % (pre ++ d :: suf).length = pre.length + 1 + (j + 1) := by
-          rw [show k + 1 = pre.length + 1 + (j + 1) by omega]
-          exact Nat.mod_eq_of_lt (by omega)
+          rw [show k + 1 = pre.length + 1 + (j + 1) by wr_omega]
+          exact Nat.mod_eq_of_lt (by wr_omega)
         simp only [hm1, hm2, hget_suf' (j + 1) hj1, hget_suf (j + 1) hj1]
-      · have hj_end : j + 1 = suf.length := by omega
+      · have hj_end : j + 1 = suf.length := by wr_omega
         have hm1 : (pre.length + 2 + j + 1) % l'.length = 0 := by
-          rw [show pre.length + 2 + j + 1 = l'.length by omega, Nat.mod_self]
+          rw [show pre.length + 2 + j + 1 = l'.length by wr_omega, Nat.mod_self]
         have hm2 : (k + 1) % (pre ++ d :: suf).length = 0 := by
-          rw [show k + 1 = (pre ++ d :: suf).length by omega, Nat.mod_self]
+          rw [show k + 1 = (pre ++ d :: suf).length by wr_omega, Nat.mod_self]
         simp only [hm1, hm2]
         by_cases hpre : 0 < pre.length
         · rw [hget_pre' 0 hpre, List.getElem_append_left hpre]
-        · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by omega)
+        · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
           subst hpre_nil; simp [hl']
 
 private theorem nextInList_spliceBefore_singleton {l : List ℕ} (hl : l.Nodup) {d p : ℕ}
@@ -171,67 +171,67 @@ private theorem nextInList_spliceBefore_singleton {l : List ℕ} (hl : l.Nodup) 
     simpa [List.append_assoc] using spliceBefore_eq_split [p] pre suf hnot
   have hperm : l'.Perm (p :: (pre ++ d :: suf)) := spliceBefore_perm hd hl [p]
   have hnd' : l'.Nodup := hperm.nodup_iff.mpr (List.nodup_cons.mpr ⟨hp, hl⟩)
-  have hlen : (pre ++ d :: suf).length = pre.length + 1 + suf.length := by simp; omega
-  have hlen' : l'.length = pre.length + 2 + suf.length := by rw [hl']; simp; omega
-  have hget_pre' : ∀ i (hi : i < pre.length), l'[i]'(by omega) = pre[i]'hi := fun i hi => by
+  have hlen : (pre ++ d :: suf).length = pre.length + 1 + suf.length := by simp; wr_omega
+  have hlen' : l'.length = pre.length + 2 + suf.length := by rw [hl']; simp; wr_omega
+  have hget_pre' : ∀ i (hi : i < pre.length), l'[i]'(by wr_omega) = pre[i]'hi := fun i hi => by
     simp [hl', List.getElem_append_left hi]
-  have hget_p' : l'[pre.length]'(by omega) = p := by
+  have hget_p' : l'[pre.length]'(by wr_omega) = p := by
     simp [hl', List.getElem_append_right (le_refl _)]
-  have hget_d' : l'[pre.length + 1]'(by omega) = d := by
-    simp [hl', List.getElem_append_right (show pre.length ≤ pre.length + 1 by omega)]
-  have hget_suf' : ∀ j (hj : j < suf.length), l'[pre.length + 2 + j]'(by omega) = suf[j]'hj := fun j hj => by
-    have h1 : l'[pre.length + 2 + j]'(by omega) = (pre ++ p :: d :: suf)[pre.length + 2 + j]'(by
-      simp; omega) := by simp [hl']
-    rw [h1, List.getElem_append_right (show pre.length ≤ pre.length + 2 + j by omega)]
-    have h2 : pre.length + 2 + j - pre.length = j + 2 := by omega
+  have hget_d' : l'[pre.length + 1]'(by wr_omega) = d := by
+    simp [hl', List.getElem_append_right (show pre.length ≤ pre.length + 1 by wr_omega)]
+  have hget_suf' : ∀ j (hj : j < suf.length), l'[pre.length + 2 + j]'(by wr_omega) = suf[j]'hj := fun j hj => by
+    have h1 : l'[pre.length + 2 + j]'(by wr_omega) = (pre ++ p :: d :: suf)[pre.length + 2 + j]'(by
+      simp; wr_omega) := by simp [hl']
+    rw [h1, List.getElem_append_right (show pre.length ≤ pre.length + 2 + j by wr_omega)]
+    have h2 : pre.length + 2 + j - pre.length = j + 2 := by wr_omega
     simp [h2]
-  have hget_d : (pre ++ d :: suf)[pre.length]'(by omega) = d := by
+  have hget_d : (pre ++ d :: suf)[pre.length]'(by wr_omega) = d := by
     simp [List.getElem_append_right (le_refl _)]
-  have hget_suf : ∀ j (hj : j < suf.length), (pre ++ d :: suf)[pre.length + 1 + j]'(by omega) = suf[j]'hj := fun j hj => by
-    rw [List.getElem_append_right (show pre.length ≤ pre.length + 1 + j by omega)]
-    have h2 : pre.length + 1 + j - pre.length = j + 1 := by omega
+  have hget_suf : ∀ j (hj : j < suf.length), (pre ++ d :: suf)[pre.length + 1 + j]'(by wr_omega) = suf[j]'hj := fun j hj => by
+    rw [List.getElem_append_right (show pre.length ≤ pre.length + 1 + j by wr_omega)]
+    have h2 : pre.length + 1 + j - pre.length = j + 1 := by wr_omega
     simp [h2]
   have hprev_d : prevInList (pre ++ d :: suf) d =
-      (pre ++ d :: suf)[(pre.length + (pre ++ d :: suf).length - 1) % (pre ++ d :: suf).length]'(Nat.mod_lt _ (by omega)) := by
+      (pre ++ d :: suf)[(pre.length + (pre ++ d :: suf).length - 1) % (pre ++ d :: suf).length]'(Nat.mod_lt _ (by wr_omega)) := by
     conv_lhs => arg 2; rw [← hget_d]
-    exact prevInList_getElem hl (by omega)
+    exact prevInList_getElem hl (by wr_omega)
   refine ⟨hnd', ?_, ?_, ?_⟩
   · conv_lhs => rw [← hget_p']
-    rw [nextInList_getElem hnd' (by omega)]
-    have hm : (pre.length + 1) % l'.length = pre.length + 1 := Nat.mod_eq_of_lt (by omega)
+    rw [nextInList_getElem hnd' (by wr_omega)]
+    have hm : (pre.length + 1) % l'.length = pre.length + 1 := Nat.mod_eq_of_lt (by wr_omega)
     simp [hm, hget_d']
   · rw [hprev_d]
     by_cases hpre : 0 < pre.length
     · have hidx : (pre.length + (pre ++ d :: suf).length - 1) % (pre ++ d :: suf).length = pre.length - 1 := by
-        rw [show pre.length + (pre ++ d :: suf).length - 1 = (pre.length - 1) + (pre ++ d :: suf).length by omega,
-          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        rw [show pre.length + (pre ++ d :: suf).length - 1 = (pre.length - 1) + (pre ++ d :: suf).length by wr_omega,
+          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       simp only [hidx]
-      have heq : (pre ++ d :: suf)[pre.length - 1]'(by omega) = l'[pre.length - 1]'(by omega) := by
-        rw [List.getElem_append_left (by omega), hget_pre' (pre.length - 1) (by omega)]
-      rw [heq, nextInList_getElem hnd' (by omega)]
+      have heq : (pre ++ d :: suf)[pre.length - 1]'(by wr_omega) = l'[pre.length - 1]'(by wr_omega) := by
+        rw [List.getElem_append_left (by wr_omega), hget_pre' (pre.length - 1) (by wr_omega)]
+      rw [heq, nextInList_getElem hnd' (by wr_omega)]
       have hm : (pre.length - 1 + 1) % l'.length = pre.length := by
-        rw [show pre.length - 1 + 1 = pre.length by omega, Nat.mod_eq_of_lt (by omega)]
+        rw [show pre.length - 1 + 1 = pre.length by wr_omega, Nat.mod_eq_of_lt (by wr_omega)]
       simp [hm, hget_p']
-    · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by omega)
+    · have hpre_nil : pre = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
       subst hpre_nil
       have hidx : (0 + ([] ++ d :: suf).length - 1) % ([] ++ d :: suf).length = suf.length := by
-        simp [Nat.mod_eq_of_lt (show suf.length < suf.length + 1 by omega)]
+        simp [Nat.mod_eq_of_lt (show suf.length < suf.length + 1 by wr_omega)]
       simp only [List.nil_append, List.length_nil] at hidx ⊢
       simp only [hidx]
       by_cases hsuf : 0 < suf.length
-      · have heq : (d :: suf)[suf.length]'(by simp) = l'[suf.length + 1]'(by omega) := by
+      · have heq : (d :: suf)[suf.length]'(by simp) = l'[suf.length + 1]'(by wr_omega) := by
           simp [hl']
-        rw [heq, nextInList_getElem hnd' (by omega)]
+        rw [heq, nextInList_getElem hnd' (by wr_omega)]
         have hm1 : (suf.length + 1 + 1) % l'.length = 0 := by
-          rw [show suf.length + 1 + 1 = l'.length by omega, Nat.mod_self]
+          rw [show suf.length + 1 + 1 = l'.length by wr_omega, Nat.mod_self]
         simp only [hm1]
         simpa using hget_p'
-      · have hs_nil : suf = [] := List.eq_nil_of_length_eq_zero (by omega)
+      · have hs_nil : suf = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
         subst hs_nil
-        have hd_eq : (d :: ([] : List ℕ))[([] : List ℕ).length]'(by simp) = l'[1]'(by omega) := by
+        have hd_eq : (d :: ([] : List ℕ))[([] : List ℕ).length]'(by simp) = l'[1]'(by wr_omega) := by
           simpa using hget_d'.symm
-        rw [hd_eq, nextInList_getElem hnd' (by omega)]
-        have hm1 : (1 + 1) % l'.length = 0 := by rw [show 1 + 1 = l'.length by omega, Nat.mod_self]
+        rw [hd_eq, nextInList_getElem hnd' (by wr_omega)]
+        have hm1 : (1 + 1) % l'.length = 0 := by rw [show 1 + 1 = l'.length by wr_omega, Nat.mod_self]
         simp only [hm1]
         simpa using hget_p'
   · intro x hx hxne
@@ -241,66 +241,66 @@ private theorem nextInList_spliceBefore_singleton {l : List ℕ} (hl : l.Nodup) 
     by_cases hlt : k < pre.length
     · have hk1_lt : k + 1 < pre.length := by
         by_contra hge
-        have hkeq : k = pre.length - 1 := by omega
+        have hkeq : k = pre.length - 1 := by wr_omega
         apply hkne_prev
-        rw [show pre.length + (pre ++ d :: suf).length - 1 = (pre.length - 1) + (pre ++ d :: suf).length by omega,
-          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega), hkeq]
-      have hx_l' : l'[k]'(by omega) = (pre ++ d :: suf)[k]'hk :=
+        rw [show pre.length + (pre ++ d :: suf).length - 1 = (pre.length - 1) + (pre ++ d :: suf).length by wr_omega,
+          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega), hkeq]
+      have hx_l' : l'[k]'(by wr_omega) = (pre ++ d :: suf)[k]'hk :=
         (hget_pre' k hlt).trans (List.getElem_append_left hlt).symm
-      rw [← hx_l', nextInList_getElem hnd' (by omega), hx_l', nextInList_getElem hl hk]
-      have hm1 : (k + 1) % l'.length = k + 1 := Nat.mod_eq_of_lt (by omega)
-      have hm2 : (k + 1) % (pre ++ d :: suf).length = k + 1 := Nat.mod_eq_of_lt (by omega)
+      rw [← hx_l', nextInList_getElem hnd' (by wr_omega), hx_l', nextInList_getElem hl hk]
+      have hm1 : (k + 1) % l'.length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      have hm2 : (k + 1) % (pre ++ d :: suf).length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
       simp only [hm1, hm2, hget_pre' (k + 1) hk1_lt, List.getElem_append_left hk1_lt]
     · by_cases hkd : k = pre.length
       · subst hkd
-        have hx_l' : l'[pre.length + 1]'(by omega) = (pre ++ d :: suf)[pre.length]'hk :=
+        have hx_l' : l'[pre.length + 1]'(by wr_omega) = (pre ++ d :: suf)[pre.length]'hk :=
           hget_d'.trans hget_d.symm
-        rw [← hx_l', nextInList_getElem hnd' (by omega), hx_l', nextInList_getElem hl hk]
+        rw [← hx_l', nextInList_getElem hnd' (by wr_omega), hx_l', nextInList_getElem hl hk]
         by_cases hsuf : 0 < suf.length
-        · have hm1 : (pre.length + 1 + 1) % l'.length = pre.length + 2 := Nat.mod_eq_of_lt (by omega)
-          have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = pre.length + 1 := Nat.mod_eq_of_lt (by omega)
+        · have hm1 : (pre.length + 1 + 1) % l'.length = pre.length + 2 := Nat.mod_eq_of_lt (by wr_omega)
+          have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = pre.length + 1 := Nat.mod_eq_of_lt (by wr_omega)
           simp only [hm1, hm2]
           have h1 := hget_suf' 0 hsuf
           have h2 := hget_suf 0 hsuf
           simp only [Nat.add_zero] at h1 h2
           exact h1.trans h2.symm
-        · have hs0 : suf.length = 0 := by omega
+        · have hs0 : suf.length = 0 := by wr_omega
           have hpre_pos : 0 < pre.length := by
             by_contra h0
-            have hp0 : pre.length = 0 := by omega
+            have hp0 : pre.length = 0 := by wr_omega
             apply hkne_prev
             simp [hlen, hp0, hs0]
           have hm1 : (pre.length + 1 + 1) % l'.length = 0 := by
-            rw [show pre.length + 1 + 1 = l'.length by omega, Nat.mod_self]
+            rw [show pre.length + 1 + 1 = l'.length by wr_omega, Nat.mod_self]
           have hm2 : (pre.length + 1) % (pre ++ d :: suf).length = 0 := by
-            rw [show pre.length + 1 = (pre ++ d :: suf).length by omega, Nat.mod_self]
+            rw [show pre.length + 1 = (pre ++ d :: suf).length by wr_omega, Nat.mod_self]
           simp only [hm1, hm2, hget_pre' 0 hpre_pos, List.getElem_append_left hpre_pos]
-      · set j := k - (pre.length + 1)
-        have hj : j < suf.length := by omega
-        have hk_eq : k = pre.length + 1 + j := by omega
+      · wr_set j := k - (pre.length + 1)
+        have hj : j < suf.length := by wr_omega
+        have hk_eq : k = pre.length + 1 + j := by wr_omega
         have hx_l : (pre ++ d :: suf)[k]'hk = suf[j]'hj := by simpa [hk_eq] using hget_suf j hj
-        have hx_l' : l'[pre.length + 2 + j]'(by omega) = (pre ++ d :: suf)[k]'hk :=
+        have hx_l' : l'[pre.length + 2 + j]'(by wr_omega) = (pre ++ d :: suf)[k]'hk :=
           (hget_suf' j hj).trans hx_l.symm
-        rw [← hx_l', nextInList_getElem hnd' (by omega), hx_l', nextInList_getElem hl hk]
+        rw [← hx_l', nextInList_getElem hnd' (by wr_omega), hx_l', nextInList_getElem hl hk]
         by_cases hj1 : j + 1 < suf.length
         · have hm1 : (pre.length + 2 + j + 1) % l'.length = pre.length + 2 + (j + 1) := by
-            rw [show pre.length + 2 + j + 1 = pre.length + 2 + (j + 1) by omega]
-            exact Nat.mod_eq_of_lt (by omega)
+            rw [show pre.length + 2 + j + 1 = pre.length + 2 + (j + 1) by wr_omega]
+            exact Nat.mod_eq_of_lt (by wr_omega)
           have hm2 : (k + 1) % (pre ++ d :: suf).length = pre.length + 1 + (j + 1) := by
-            rw [show k + 1 = pre.length + 1 + (j + 1) by omega]
-            exact Nat.mod_eq_of_lt (by omega)
+            rw [show k + 1 = pre.length + 1 + (j + 1) by wr_omega]
+            exact Nat.mod_eq_of_lt (by wr_omega)
           simp only [hm1, hm2, hget_suf' (j + 1) hj1, hget_suf (j + 1) hj1]
-        · have hj_end : j + 1 = suf.length := by omega
+        · have hj_end : j + 1 = suf.length := by wr_omega
           have hpre_pos : 0 < pre.length := by
             by_contra h0
-            have hp0 : pre.length = 0 := by omega
+            have hp0 : pre.length = 0 := by wr_omega
             apply hkne_prev
             rw [hp0, hlen, hp0]; simp only [Nat.zero_add]
-            rw [Nat.mod_eq_of_lt (by omega)]; omega
+            rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
           have hm1 : (pre.length + 2 + j + 1) % l'.length = 0 := by
-            rw [show pre.length + 2 + j + 1 = l'.length by omega, Nat.mod_self]
+            rw [show pre.length + 2 + j + 1 = l'.length by wr_omega, Nat.mod_self]
           have hm2 : (k + 1) % (pre ++ d :: suf).length = 0 := by
-            rw [show k + 1 = (pre ++ d :: suf).length by omega, Nat.mod_self]
+            rw [show k + 1 = (pre ++ d :: suf).length by wr_omega, Nat.mod_self]
           simp only [hm1, hm2, hget_pre' 0 hpre_pos, List.getElem_append_left hpre_pos]
 
 private theorem nextInList_spliceAfter_pair {l : List ℕ} (hl : l.Nodup) {d p0 p1 : ℕ}
@@ -365,8 +365,8 @@ private theorem addParallel_rot_getD {P : PosRot} (hP : P.IsValid) (d w : ℕ) (
 
 private theorem addParallel_origin_old {P : PosRot} (hP : P.IsValid) (d z : ℕ) (hz : z < 2 * P.m) :
     (P.addParallel d).origin z = P.origin z := by
-  have he : z / 2 < P.ends.length := by rw [hP.ends_len]; omega
-  have he' : z / 2 < (P.ends ++ [(P.origin d, P.target d)]).length := by simp; omega
+  have he : z / 2 < P.ends.length := by rw [hP.ends_len]; wr_omega
+  have he' : z / 2 < (P.ends ++ [(P.origin d, P.target d)]).length := by simp; wr_omega
   change (if z % 2 = 0 then ((P.ends ++ [(P.origin d, P.target d)]).getD (z / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.target d)]).getD (z / 2) (0, 0)).2) =
     if z % 2 = 0 then (P.ends.getD (z / 2) (0, 0)).1 else (P.ends.getD (z / 2) (0, 0)).2
@@ -378,7 +378,7 @@ private theorem addParallel_origin_p0 {P : PosRot} (hP : P.IsValid) (d : ℕ) :
   have hlt : P.m < (P.ends ++ [(P.origin d, P.target d)]).length := by simp [hlen]
   change (if (2 * P.m) % 2 = 0 then ((P.ends ++ [(P.origin d, P.target d)]).getD ((2 * P.m) / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.target d)]).getD ((2 * P.m) / 2) (0, 0)).2) = P.origin d
-  rw [show (2 * P.m) % 2 = 0 by omega, show (2 * P.m) / 2 = P.m by omega]
+  rw [show (2 * P.m) % 2 = 0 by wr_omega, show (2 * P.m) / 2 = P.m by wr_omega]
   simp only [↓reduceIte]
   rw [list_getD_eq_getElem _ _ _ hlt, List.getElem_append_right (le_of_eq hlen)]
   simp [hlen]
@@ -389,7 +389,7 @@ private theorem addParallel_origin_p1 {P : PosRot} (hP : P.IsValid) (d : ℕ) :
   have hlt : P.m < (P.ends ++ [(P.origin d, P.target d)]).length := by simp [hlen]
   change (if (2 * P.m + 1) % 2 = 0 then ((P.ends ++ [(P.origin d, P.target d)]).getD ((2 * P.m + 1) / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.target d)]).getD ((2 * P.m + 1) / 2) (0, 0)).2) = P.target d
-  rw [show (2 * P.m + 1) % 2 = 1 by omega, show (2 * P.m + 1) / 2 = P.m by omega]
+  rw [show (2 * P.m + 1) % 2 = 1 by wr_omega, show (2 * P.m + 1) / 2 = P.m by wr_omega]
   simp only [Nat.one_ne_zero, ↓reduceIte]
   rw [list_getD_eq_getElem _ _ _ hlt, List.getElem_append_right (le_of_eq hlen)]
   simp [hlen]
@@ -399,10 +399,10 @@ public section
 theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 * P.m)
     (hne_uv : P.origin d ≠ P.target d) :
     (P.addParallel d).IsValid := by
-  set u := P.origin d
-  set v := P.target d
-  set p0 := 2 * P.m
-  set p1 := 2 * P.m + 1
+  wr_set u := P.origin d
+  wr_set v := P.target d
+  wr_set p0 := 2 * P.m
+  wr_set p1 := 2 * P.m + 1
   have hu : u < P.n := P.origin_lt hP hd
   have hv : v < P.n := P.target_lt hP hd
   have hd_mem : d ∈ P.rot.getD u [] := P.mem_rot_of_lt hP hd
@@ -413,7 +413,7 @@ theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 
   have horig_p1 := P.addParallel_origin_p1 hP d
   have hperm_flat : (P.addParallel d).rot.flatten.Perm (List.range (2 * (P.m + 1))) := by
     have hrange : List.range (2 * (P.m + 1)) = List.range (2 * P.m) ++ [p0, p1] := by
-      rw [show 2 * (P.m + 1) = 2 * P.m + 1 + 1 by omega, List.range_succ, List.range_succ,
+      rw [show 2 * (P.m + 1) = 2 * P.m + 1 + 1 by wr_omega, List.range_succ, List.range_succ,
         List.append_assoc]; rfl
     rw [hrange]
     have hperm_step : ∀ (ls : List (List ℕ)) (off : ℕ),
@@ -433,17 +433,17 @@ theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 
         intro off hnd hd_in htw_in
         simp only [List.zipIdx_cons, List.map_cons, List.flatten_cons]
         have ih' := ih (off + 1)
-          (fun i hi => by simpa using hnd (i + 1) (by simp; omega))
-          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using hd_in (i + 1) (by simp; omega) (by omega))
-          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using htw_in (i + 1) (by simp; omega) (by omega))
+          (fun i hi => by simpa using hnd (i + 1) (by simp; wr_omega))
+          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using hd_in (i + 1) (by simp; wr_omega) (by wr_omega))
+          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using htw_in (i + 1) (by simp; wr_omega) (by wr_omega))
         have hnd0 : l.Nodup := by simpa using hnd 0 (by simp)
         by_cases h1 : off = u
         · subst h1
-          have hd0 : d ∈ l := by simpa using hd_in 0 (by simp) (by omega)
+          have hd0 : d ∈ l := by simpa using hd_in 0 (by simp) (by wr_omega)
           have hsp := spliceAfter_perm hd0 hnd0 [p0]
           simp only [↓reduceIte]
           have hcomb := hsp.append ih'
-          split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try omega
+          split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try wr_omega
           · simp only [List.nil_append] at hcomb ⊢
             refine hcomb.trans ?_
             simp only [List.append_assoc]
@@ -454,11 +454,11 @@ theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 
             simpa only [List.append_assoc] using hcomb
         · by_cases h2 : off = v
           · subst h2
-            have htw0 : twin d ∈ l := by simpa using htw_in 0 (by simp) (by omega)
+            have htw0 : twin d ∈ l := by simpa using htw_in 0 (by simp) (by wr_omega)
             have hsp := spliceBefore_perm htw0 hnd0 [p1]
             simp only [h1, ↓reduceIte]
             have hcomb := hsp.append ih'
-            split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try omega
+            split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try wr_omega
             · simp only [List.append_nil] at hcomb ⊢
               refine hcomb.trans ?_
               have hmid : (([p1] ++ l) ++ ([p0] ++ t.flatten)).Perm (([p1] ++ [p0]) ++ (l ++ t.flatten)) := by
@@ -472,23 +472,23 @@ theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 
           · simp only [h1, h2, ↓reduceIte]
             have hcomb := (List.Perm.refl l).append ih'
             have hcu : (off ≤ u ∧ u < off + (l :: t).length) ↔ (off + 1 ≤ u ∧ u < off + 1 + t.length) := by
-              simp; omega
+              simp; wr_omega
             have hcv : (off ≤ v ∧ v < off + (l :: t).length) ↔ (off + 1 ≤ v ∧ v < off + 1 + t.length) := by
-              simp; omega
+              simp; wr_omega
             simp only [hcu, hcv]
-            set A := (if off + 1 ≤ u ∧ u < off + 1 + t.length then [p0] else []) ++
-                     (if off + 1 ≤ v ∧ v < off + 1 + t.length then [p1] else [])
+            wr_set A := (if off + 1 ≤ u ∧ u < off + 1 + t.length then [p0] else []) ++
+                        (if off + 1 ≤ v ∧ v < off + 1 + t.length then [p1] else [])
             have hrearr : (l ++ (A ++ t.flatten)).Perm (A ++ (l ++ t.flatten)) := by
               rw [← List.append_assoc l A t.flatten, ← List.append_assoc A l t.flatten]
               exact List.Perm.append_right t.flatten List.perm_append_comm
             exact hcomb.trans (by simpa only [A, List.append_assoc] using hrearr)
     have hflat := hperm_step P.rot 0
       (fun i hi => P.rot_nodup hP (by rw [← hP.rot_len]; exact hi))
-      (fun i _ heq => by rw [show i = u by omega]; exact hd_mem)
-      (fun i _ heq => by rw [show i = v by omega]; exact htw_mem)
+      (fun i _ heq => by rw [show i = u by wr_omega]; exact hd_mem)
+      (fun i _ heq => by rw [show i = v by wr_omega]; exact htw_mem)
     simp only [Nat.zero_le, true_and, Nat.zero_add, hP.rot_len, hu, hv, ↓reduceIte] at hflat
     exact hflat.trans ((List.Perm.append_left [p0, p1] hP.rot_perm).trans List.perm_append_comm)
-  refine ⟨by dsimp [addParallel]; omega, by simp [addParallel, hP.ends_len], by simp [addParallel, hP.rot_len], ?_, ?_, ?_, hperm_flat⟩
+  refine ⟨by dsimp [addParallel]; wr_omega, by simp [addParallel, hP.ends_len], by simp [addParallel, hP.rot_len], ?_, ?_, ?_, hperm_flat⟩
   · intro e he
     simp only [addParallel, List.mem_append, List.mem_singleton] at he
     rcases he with he | rfl
@@ -509,18 +509,18 @@ theorem addParallel_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 
       have hmem := (spliceAfter_perm hd_mem (P.rot_nodup hP hu) [p0]).mem_iff.mp hx
       simp only [List.singleton_append, List.mem_cons] at hmem
       rcases hmem with rfl | hmem
-      · exact ⟨by dsimp [addParallel, p0]; omega, horig_p0⟩
+      · exact ⟨by dsimp [addParallel, p0]; wr_omega, horig_p0⟩
       · have h := hP.rot_mem u hu x hmem
-        exact ⟨by dsimp [addParallel]; omega, (horig_old x h.1).trans h.2⟩
+        exact ⟨by dsimp [addParallel]; wr_omega, (horig_old x h.1).trans h.2⟩
     · subst h2
       have hmem := (spliceBefore_perm htw_mem (P.rot_nodup hP hv) [p1]).mem_iff.mp hx
       simp only [List.singleton_append, List.mem_cons] at hmem
       rcases hmem with rfl | hmem
-      · exact ⟨by dsimp [addParallel, p1]; omega, horig_p1⟩
+      · exact ⟨by dsimp [addParallel, p1]; wr_omega, horig_p1⟩
       · have h := hP.rot_mem v hv x hmem
-        exact ⟨by dsimp [addParallel]; omega, (horig_old x h.1).trans h.2⟩
+        exact ⟨by dsimp [addParallel]; wr_omega, (horig_old x h.1).trans h.2⟩
     · have h := hP.rot_mem w hw x hx
-      exact ⟨by dsimp [addParallel]; omega, (horig_old x h.1).trans h.2⟩
+      exact ⟨by dsimp [addParallel]; wr_omega, (horig_old x h.1).trans h.2⟩
 
 end
 
@@ -530,18 +530,18 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
     (hd : d < 2 * P.m) (hne_uv : P.origin d ≠ P.target d) :
     Map.Iso (P.addParallel d).toMap
       (P.toMap.addEdge
-        ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩
-        ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩) := by
-  set P' := P.addParallel d
+        ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩
+        ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩) := by
+  wr_set P' := P.addParallel d
   have hP' := P.addParallel_isValid hP hd hne_uv
-  set u := P.origin d
-  set v := P.target d
-  set p0 := 2 * P.m
-  set p1 := 2 * P.m + 1
-  set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩
-  set y : Fin P.toMap.F := ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩
+  wr_set u := P.origin d
+  wr_set v := P.target d
+  wr_set p0 := 2 * P.m
+  wr_set p1 := 2 * P.m + 1
+  wr_set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩
+  wr_set y : Fin P.toMap.F := ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩
   have hne_xy : x ≠ y := fun h => by
-    have hdiv : P.nextDart d = twin d := by have := congrArg Fin.val h; dsimp [x, y] at this; omega
+    have hdiv : P.nextDart d = twin d := by have := congrArg Fin.val h; dsimp [x, y] at this; wr_omega
     have horg := congrArg P.origin hdiv
     rw [P.nextDart_origin hP hd] at horg
     exact hne_uv horg
@@ -549,8 +549,8 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
   have hv : v < P.n := P.target_lt hP hd
   have hd_mem : d ∈ P.rot.getD u [] := P.mem_rot_of_lt hP hd
   have htw_mem : twin d ∈ P.rot.getD v [] := P.mem_rot_of_lt hP (twin_lt hd)
-  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; omega
-  have hp1_not : p1 ∉ P.rot.getD v [] := fun h => by have := (hP.rot_mem v hv p1 h).1; omega
+  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; wr_omega
+  have hp1_not : p1 ∉ P.rot.getD v [] := fun h => by have := (hP.rot_mem v hv p1 h).1; wr_omega
   have hrot_get := fun w hw => P.addParallel_rot_getD hP d w hw
   have horig_old := fun z hz => P.addParallel_origin_old hP d z hz
   have horig_p0 := P.addParallel_origin_p0 hP d
@@ -579,13 +579,13 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
     · rw [h1]; exact hsp_u.2.2.2 z (by dsimp only [u]; rw [← h1]; exact P.mem_rot_of_lt hP hz) hzd
     · rw [h2]; exact hsp_v.2.2.2 z (by dsimp only [v]; rw [← h2]; exact P.mem_rot_of_lt hP hz) hzp
     · rfl
-  have hpr_p0 : P'.prevDart p0 = d := by rw [← hnx_d, P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; omega)]
+  have hpr_p0 : P'.prevDart p0 = d := by rw [← hnx_d, P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; wr_omega)]
   have hpr_nx_d : P'.prevDart (P.nextDart d) = p0 := by
-    rw [← hnx_p0, P'.prevDart_nextDart hP' (by dsimp [P', addParallel, p0]; omega)]
+    rw [← hnx_p0, P'.prevDart_nextDart hP' (by dsimp [P', addParallel, p0]; wr_omega)]
   have hpr_tw : P'.prevDart (twin d) = p1 := by
-    rw [← hnx_p1, P'.prevDart_nextDart hP' (by dsimp [P', addParallel, p1]; omega)]
+    rw [← hnx_p1, P'.prevDart_nextDart hP' (by dsimp [P', addParallel, p1]; wr_omega)]
   have hpr_p1 : P'.prevDart p1 = P.prevDart (twin d) := by
-    rw [← hnx_prev_tw, P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; have := P.prevDart_lt hP (twin_lt hd); omega)]
+    rw [← hnx_prev_tw, P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; have := P.prevDart_lt hP (twin_lt hd); wr_omega)]
   have hpr_other : ∀ z < 2 * P.m, z ≠ P.nextDart d → z ≠ twin d → P'.prevDart z = P.prevDart z := by
     intro z hz hzn hzt
     have hprz_lt := P.prevDart_lt hP hz
@@ -596,9 +596,9 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
       exact this)
     conv_lhs => rw [← P.nextDart_prevDart hP hz]
     rw [← hnx_other _ hprz_lt hne1 hne2,
-      P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; omega)]
+      P'.prevDart_nextDart hP' (by dsimp [P', addParallel]; wr_omega)]
   let F_old := P.toMap.F
-  have hF1 : P'.toMap.F = F_old + 4 := by dsimp [P', addParallel, toMap, F_old]; omega
+  have hF1 : P'.toMap.F = F_old + 4 := by dsimp [P', addParallel, toMap, F_old]; wr_omega
   let toFun : Fin P'.toMap.F → Fin (P.toMap.addEdge x y).F := fun z =>
     if hz : z.1 < F_old then P.toMap.oldFlag ⟨z.1, hz⟩
     else if z.1 = F_old then P.toMap.newFlag2
@@ -606,36 +606,36 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
     else if z.1 = F_old + 2 then P.toMap.newFlag1
     else P.toMap.newFlag3
   let invFun : Fin (P.toMap.addEdge x y).F → Fin P'.toMap.F := fun z =>
-    if hz : z.1 < F_old then ⟨z.1, by omega⟩
-    else if z.1 = F_old then ⟨F_old + 1, by omega⟩
-    else if z.1 = F_old + 1 then ⟨F_old + 2, by omega⟩
-    else if z.1 = F_old + 2 then ⟨F_old, by omega⟩
-    else ⟨F_old + 3, by omega⟩
+    if hz : z.1 < F_old then ⟨z.1, by wr_omega⟩
+    else if z.1 = F_old then ⟨F_old + 1, by wr_omega⟩
+    else if z.1 = F_old + 1 then ⟨F_old + 2, by wr_omega⟩
+    else if z.1 = F_old + 2 then ⟨F_old, by wr_omega⟩
+    else ⟨F_old + 3, by wr_omega⟩
   have hto_old : ∀ (z : Fin P'.toMap.F) (hz : z.1 < F_old), toFun z = P.toMap.oldFlag ⟨z.1, hz⟩ := fun z hz => by
     simp [toFun, hz]
-  have hto_0 : toFun ⟨F_old, by omega⟩ = P.toMap.newFlag2 := by simp [toFun]
-  have hto_1 : toFun ⟨F_old + 1, by omega⟩ = P.toMap.newFlag0 := by simp [toFun]
-  have hto_2 : toFun ⟨F_old + 2, by omega⟩ = P.toMap.newFlag1 := by simp [toFun]
-  have hto_3 : toFun ⟨F_old + 3, by omega⟩ = P.toMap.newFlag3 := by simp [toFun]
-  have hinv_old : ∀ (z : Fin P.toMap.F), invFun (P.toMap.oldFlag z) = ⟨z.1, by have := z.2; omega⟩ := fun z => by
+  have hto_0 : toFun ⟨F_old, by wr_omega⟩ = P.toMap.newFlag2 := by simp [toFun]
+  have hto_1 : toFun ⟨F_old + 1, by wr_omega⟩ = P.toMap.newFlag0 := by simp [toFun]
+  have hto_2 : toFun ⟨F_old + 2, by wr_omega⟩ = P.toMap.newFlag1 := by simp [toFun]
+  have hto_3 : toFun ⟨F_old + 3, by wr_omega⟩ = P.toMap.newFlag3 := by simp [toFun]
+  have hinv_old : ∀ (z : Fin P.toMap.F), invFun (P.toMap.oldFlag z) = ⟨z.1, by have := z.2; wr_omega⟩ := fun z => by
     have hz : z.1 < F_old := z.2
     simp [invFun, Map.oldFlag, hz]
-  have hinv_0 : invFun P.toMap.newFlag0 = ⟨F_old + 1, by omega⟩ := by simp [invFun, Map.newFlag0, F_old]
-  have hinv_1 : invFun P.toMap.newFlag1 = ⟨F_old + 2, by omega⟩ := by simp [invFun, Map.newFlag1, F_old]
-  have hinv_2 : invFun P.toMap.newFlag2 = ⟨F_old, by omega⟩ := by simp [invFun, Map.newFlag2, F_old]
-  have hinv_3 : invFun P.toMap.newFlag3 = ⟨F_old + 3, by omega⟩ := by simp [invFun, Map.newFlag3, F_old]
+  have hinv_0 : invFun P.toMap.newFlag0 = ⟨F_old + 1, by wr_omega⟩ := by simp [invFun, Map.newFlag0, F_old]
+  have hinv_1 : invFun P.toMap.newFlag1 = ⟨F_old + 2, by wr_omega⟩ := by simp [invFun, Map.newFlag1, F_old]
+  have hinv_2 : invFun P.toMap.newFlag2 = ⟨F_old, by wr_omega⟩ := by simp [invFun, Map.newFlag2, F_old]
+  have hinv_3 : invFun P.toMap.newFlag3 = ⟨F_old + 3, by wr_omega⟩ := by simp [invFun, Map.newFlag3, F_old]
   let eqv : Fin P'.toMap.F ≃ Fin (P.toMap.addEdge x y).F :=
     { toFun := toFun
       invFun := invFun
       left_inv := fun z => by
         by_cases hz : z.1 < F_old
         · rw [hto_old z hz, hinv_old]
-        · have hc : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+        · have hc : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
           rcases hc with h | h | h | h
-          · have : z = ⟨F_old, by omega⟩ := Fin.ext h; rw [this, hto_0, hinv_2]
-          · have : z = ⟨F_old + 1, by omega⟩ := Fin.ext h; rw [this, hto_1, hinv_0]
-          · have : z = ⟨F_old + 2, by omega⟩ := Fin.ext h; rw [this, hto_2, hinv_1]
-          · have : z = ⟨F_old + 3, by omega⟩ := Fin.ext h; rw [this, hto_3, hinv_3]
+          · have : z = ⟨F_old, by wr_omega⟩ := Fin.ext h; rw [this, hto_0, hinv_2]
+          · have : z = ⟨F_old + 1, by wr_omega⟩ := Fin.ext h; rw [this, hto_1, hinv_0]
+          · have : z = ⟨F_old + 2, by wr_omega⟩ := Fin.ext h; rw [this, hto_2, hinv_1]
+          · have : z = ⟨F_old + 3, by wr_omega⟩ := Fin.ext h; rw [this, hto_3, hinv_3]
       right_inv := fun z => by
         rcases P.toMap.cases_add4 z with ⟨w, rfl⟩ | rfl | rfl | rfl | rfl
         · rw [hinv_old, hto_old _ w.2]
@@ -643,209 +643,209 @@ private def addParallel_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClose
         · rw [hinv_1, hto_2]
         · rw [hinv_2, hto_0]
         · rw [hinv_3, hto_3] }
-  have ht1_x : P.toMap.t1 x = ⟨2 * d + 1, by dsimp [toMap]; omega⟩ := by
+  have ht1_x : P.toMap.t1 x = ⟨2 * d + 1, by dsimp [toMap]; wr_omega⟩ := by
     apply Fin.ext
     have h := congrArg Fin.val (P.toMap_t1_even hP (P.nextDart d) (P.nextDart_lt hP hd))
     dsimp only [x] at h ⊢
     rw [h, P.prevDart_nextDart hP hd]
-  have ht1_y : P.toMap.t1 y = ⟨2 * P.prevDart (twin d) + 1, by dsimp [toMap]; have := P.prevDart_lt hP (twin_lt hd); omega⟩ :=
+  have ht1_y : P.toMap.t1 y = ⟨2 * P.prevDart (twin d) + 1, by dsimp [toMap]; have := P.prevDart_lt hP (twin_lt hd); wr_omega⟩ :=
     P.toMap_t1_even hP (twin d) (twin_lt hd)
   refine ⟨eqv, ?_, ?_, ?_⟩
   · intro z
     change toFun (P'.toMap.t0 z) = P.toMap.extT0 (toFun z)
     by_cases hz : z.1 < F_old
-    · have htw : twin (z.1 / 2) < 2 * P.m := twin_lt (by dsimp [F_old, toMap] at hz; omega)
-      have hlt : (P'.toMap.t0 z).1 < F_old := by dsimp [toMap, F_old]; omega
+    · have htw : twin (z.1 / 2) < 2 * P.m := twin_lt (by dsimp [F_old, toMap] at hz; wr_omega)
+      have hlt : (P'.toMap.t0 z).1 < F_old := by dsimp [toMap, F_old]; wr_omega
       rw [hto_old _ hlt, hto_old _ hz, Map.extT0_old]
       ext; dsimp [Map.oldFlag, toMap]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
-      have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
-      have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
+      have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
+      have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t0_even p0 (by dsimp [P', addParallel, p0]; omega)]; simp only [htw0]
-        have heq1 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_even p0 (by dsimp [P', addParallel, p0]; wr_omega)]; simp only [htw0]
+        have heq1 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_0, hto_3, Map.extT0_new2]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t0_odd p0 (by dsimp [P', addParallel, p0]; omega)]; simp only [htw0]
-        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_odd p0 (by dsimp [P', addParallel, p0]; wr_omega)]; simp only [htw0]
+        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_1, hto_2, Map.extT0_new0]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t0_even p1 (by dsimp [P', addParallel, p1]; omega)]; simp only [htw1]
-        have heq1 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_even p1 (by dsimp [P', addParallel, p1]; wr_omega)]; simp only [htw1]
+        have heq1 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_2, hto_1, Map.extT0_new1]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t0_odd p1 (by dsimp [P', addParallel, p1]; omega)]; simp only [htw1]
-        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_odd p1 (by dsimp [P', addParallel, p1]; wr_omega)]; simp only [htw1]
+        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_3, hto_0, Map.extT0_new3]
   · intro z
     change toFun (P'.toMap.t1 z) = (P.toMap.addEdge x y).t1 (toFun z)
     by_cases hz : z.1 < F_old
-    · set z0 : Fin P.toMap.F := ⟨z.1, hz⟩
-      have hzd : z.1 / 2 < 2 * P.m := by dsimp [F_old, toMap] at hz; omega
+    · wr_set z0 : Fin P.toMap.F := ⟨z.1, hz⟩
+      have hzd : z.1 / 2 < 2 * P.m := by dsimp [F_old, toMap] at hz; wr_omega
       have hto_z : toFun z = P.toMap.oldFlag z0 := hto_old z hz
       rw [hto_z]
       by_cases h1 : z0 = x
-      · have hz_eq : z = ⟨2 * P.nextDart d, by dsimp [P', addParallel, toMap]; have := P.nextDart_lt hP hd; omega⟩ :=
+      · have hz_eq : z = ⟨2 * P.nextDart d, by dsimp [P', addParallel, toMap]; have := P.nextDart_lt hP hd; wr_omega⟩ :=
           Fin.ext (by have := congrArg Fin.val h1; simpa [z0, x] using this)
         conv_lhs => rw [hz_eq]
-        rw [P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; have := P.nextDart_lt hP hd; omega), h1]
+        rw [P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; have := P.nextDart_lt hP hd; wr_omega), h1]
         simp only [hpr_nx_d]
-        have heq : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+        have heq : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq, hto_1]; simp [Map.oldFlag, x.2]
       · by_cases h2 : z0 = P.toMap.t1 x
-        · have hz_eq : z = ⟨2 * d + 1, by dsimp [P', addParallel, toMap]; omega⟩ :=
+        · have hz_eq : z = ⟨2 * d + 1, by dsimp [P', addParallel, toMap]; wr_omega⟩ :=
             Fin.ext (by have := congrArg Fin.val (h2.trans ht1_x); simpa [z0] using this)
           conv_lhs => rw [hz_eq]
-          rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; omega), h2]; simp only [hnx_d]
-          have heq : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-            Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+          rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; wr_omega), h2]; simp only [hnx_d]
+          have heq : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+            Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
           rw [heq, hto_0]; simp [Map.oldFlag, (P.toMap.t1 x).2, (hCl.2.2.1 x).2.1]
         · by_cases h3 : z0 = y
-          · have hz_eq : z = ⟨2 * twin d, by dsimp [P', addParallel, toMap]; have := twin_lt hd; omega⟩ :=
+          · have hz_eq : z = ⟨2 * twin d, by dsimp [P', addParallel, toMap]; have := twin_lt hd; wr_omega⟩ :=
               Fin.ext (by have := congrArg Fin.val h3; simpa [z0, y] using this)
             conv_lhs => rw [hz_eq]
-            rw [P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; have := twin_lt hd; omega), h3]
+            rw [P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; have := twin_lt hd; wr_omega), h3]
             simp only [hpr_tw]
             have hne_yt1x : y ≠ P.toMap.t1 x := fun h => by
-              have := congrArg Fin.val (h.trans ht1_x); dsimp [y] at this; omega
-            have heq : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-              Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+              have := congrArg Fin.val (h.trans ht1_x); dsimp [y] at this; wr_omega
+            have heq : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+              Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
             rw [heq, hto_3]; simp [Map.oldFlag, y.2, hne_xy.symm, hne_yt1x]
           · by_cases h4 : z0 = P.toMap.t1 y
             · have hz_eq : z = ⟨2 * P.prevDart (twin d) + 1, by
-                  dsimp [P', addParallel, toMap]; have := P.prevDart_lt hP (twin_lt hd); omega⟩ :=
+                  dsimp [P', addParallel, toMap]; have := P.prevDart_lt hP (twin_lt hd); wr_omega⟩ :=
                 Fin.ext (by have := congrArg Fin.val (h4.trans ht1_y); simpa [z0] using this)
               conv_lhs => rw [hz_eq]
-              rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; have := P.prevDart_lt hP (twin_lt hd); omega), h4]
+              rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; have := P.prevDart_lt hP (twin_lt hd); wr_omega), h4]
               simp only [hnx_prev_tw]
               have hne1 : P.toMap.t1 y ≠ x := fun h => by
-                have := congrArg Fin.val (ht1_y.symm.trans h); dsimp [x] at this; omega
+                have := congrArg Fin.val (ht1_y.symm.trans h); dsimp [x] at this; wr_omega
               have hne2 : P.toMap.t1 y ≠ P.toMap.t1 x := fun h => hne_xy (hCl.t1_injective h).symm
-              have heq : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-                Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+              have heq : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+                Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
               rw [heq, hto_2]; simp [Map.oldFlag, (P.toMap.t1 y).2, hne1, hne2, hCl.t1_ne y]
             · have hrhs : (P.toMap.addEdge x y).t1 (P.toMap.oldFlag z0) = P.toMap.oldFlag (P.toMap.t1 z0) := by
                 simp [Map.addEdge, Map.oldFlag, z0.2, h1, h2, h3, h4]
               rw [hrhs]
               rcases Nat.mod_two_eq_zero_or_one z.1 with hm | hm
-              · have hz_eq : z = ⟨2 * (z.1 / 2), by dsimp [P', addParallel, toMap]; omega⟩ := Fin.ext (by dsimp; omega)
-                have hz0_eq : z0 = ⟨2 * (z.1 / 2), by dsimp [toMap]; omega⟩ := Fin.ext (by dsimp [z0]; omega)
-                have hne_nx : z.1 / 2 ≠ P.nextDart d := fun h => h1 (Fin.ext (by dsimp [z0, x]; omega))
-                have hne_tw : z.1 / 2 ≠ twin d := fun h => h3 (Fin.ext (by dsimp [z0, y]; omega))
-                rw [hz_eq, P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; omega),
+              · have hz_eq : z = ⟨2 * (z.1 / 2), by dsimp [P', addParallel, toMap]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+                have hz0_eq : z0 = ⟨2 * (z.1 / 2), by dsimp [toMap]; wr_omega⟩ := Fin.ext (by dsimp [z0]; wr_omega)
+                have hne_nx : z.1 / 2 ≠ P.nextDart d := fun h => h1 (Fin.ext (by dsimp [z0, x]; wr_omega))
+                have hne_tw : z.1 / 2 ≠ twin d := fun h => h3 (Fin.ext (by dsimp [z0, y]; wr_omega))
+                rw [hz_eq, P'.toMap_t1_even hP' _ (by dsimp [P', addParallel]; wr_omega),
                   hz0_eq, P.toMap_t1_even hP _ hzd]
                 simp only [hpr_other _ hzd hne_nx hne_tw]
                 have hlt : 2 * P.prevDart (z.1 / 2) + 1 < F_old := by
-                  have := P.prevDart_lt hP hzd; dsimp [F_old, toMap]; omega
+                  have := P.prevDart_lt hP hzd; dsimp [F_old, toMap]; wr_omega
                 rw [hto_old _ hlt]
-              · have hz_eq : z = ⟨2 * (z.1 / 2) + 1, by dsimp [P', addParallel, toMap]; omega⟩ := Fin.ext (by dsimp; omega)
-                have hz0_eq : z0 = ⟨2 * (z.1 / 2) + 1, by dsimp [toMap]; omega⟩ := Fin.ext (by dsimp [z0]; omega)
+              · have hz_eq : z = ⟨2 * (z.1 / 2) + 1, by dsimp [P', addParallel, toMap]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+                have hz0_eq : z0 = ⟨2 * (z.1 / 2) + 1, by dsimp [toMap]; wr_omega⟩ := Fin.ext (by dsimp [z0]; wr_omega)
                 have hne_d : z.1 / 2 ≠ d := fun h => h2 (Fin.ext (by
-                  have := congrArg Fin.val ht1_x; dsimp [z0] at *; omega))
+                  have := congrArg Fin.val ht1_x; dsimp [z0] at *; wr_omega))
                 have hne_ptw : z.1 / 2 ≠ P.prevDart (twin d) := fun h => h4 (Fin.ext (by
-                  have := congrArg Fin.val ht1_y; dsimp [z0] at *; omega))
-                rw [hz_eq, P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; omega),
+                  have := congrArg Fin.val ht1_y; dsimp [z0] at *; wr_omega))
+                rw [hz_eq, P'.toMap_t1_odd hP' _ (by dsimp [P', addParallel]; wr_omega),
                   hz0_eq, P.toMap_t1_odd hP _ hzd]
                 simp only [hnx_other _ hzd hne_d hne_ptw]
                 have hlt : 2 * P.nextDart (z.1 / 2) < F_old := by
-                  have := P.nextDart_lt hP hzd; dsimp [F_old, toMap]; omega
+                  have := P.nextDart_lt hP hzd; dsimp [F_old, toMap]; wr_omega
                 rw [hto_old _ hlt]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t1_even hP' p0 (by dsimp [P', addParallel, p0]; omega)]; simp only [hpr_p0]
-        have heq : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_even hP' p0 (by dsimp [P', addParallel, p0]; wr_omega)]; simp only [hpr_p0]
+        have heq : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq, hto_0]
-        simp only [Map.newFlag2, show ¬ P.toMap.F + 2 < P.toMap.F by omega, ↓reduceDIte,
-          show P.toMap.F + 2 ≠ P.toMap.F by omega, show P.toMap.F + 2 ≠ P.toMap.F + 1 by omega,
+        simp only [Map.newFlag2, show ¬ P.toMap.F + 2 < P.toMap.F by wr_omega, ↓reduceDIte,
+          show P.toMap.F + 2 ≠ P.toMap.F by wr_omega, show P.toMap.F + 2 ≠ P.toMap.F + 1 by wr_omega,
           ↓reduceIte, ht1_x]
-        rw [hto_old _ (by dsimp [F_old, toMap]; omega)]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t1_odd hP' p0 (by dsimp [P', addParallel, p0]; omega)]; simp only [hnx_p0]
-        have heq : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+        rw [hto_old _ (by dsimp [F_old, toMap]; wr_omega)]
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_odd hP' p0 (by dsimp [P', addParallel, p0]; wr_omega)]; simp only [hnx_p0]
+        have heq : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq, hto_1]
-        simp only [Map.newFlag0, show ¬ P.toMap.F < P.toMap.F by omega, ↓reduceDIte, ↓reduceIte]
-        rw [hto_old _ (by have := P.nextDart_lt hP hd; dsimp [F_old, toMap]; omega)]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t1_even hP' p1 (by dsimp [P', addParallel, p1]; omega)]; simp only [hpr_p1]
-        have heq : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+        simp only [Map.newFlag0, show ¬ P.toMap.F < P.toMap.F by wr_omega, ↓reduceDIte, ↓reduceIte]
+        rw [hto_old _ (by have := P.nextDart_lt hP hd; dsimp [F_old, toMap]; wr_omega)]
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_even hP' p1 (by dsimp [P', addParallel, p1]; wr_omega)]; simp only [hpr_p1]
+        have heq : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq, hto_2]
-        simp only [Map.newFlag1, show ¬ P.toMap.F + 1 < P.toMap.F by omega, ↓reduceDIte,
-          show P.toMap.F + 1 ≠ P.toMap.F by omega, ↓reduceIte, ht1_y]
-        rw [hto_old _ (by have := P.prevDart_lt hP (twin_lt hd); dsimp [F_old, toMap]; omega)]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t1_odd hP' p1 (by dsimp [P', addParallel, p1]; omega)]; simp only [hnx_p1]
-        have heq : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+        simp only [Map.newFlag1, show ¬ P.toMap.F + 1 < P.toMap.F by wr_omega, ↓reduceDIte,
+          show P.toMap.F + 1 ≠ P.toMap.F by wr_omega, ↓reduceIte, ht1_y]
+        rw [hto_old _ (by have := P.prevDart_lt hP (twin_lt hd); dsimp [F_old, toMap]; wr_omega)]
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_odd hP' p1 (by dsimp [P', addParallel, p1]; wr_omega)]; simp only [hnx_p1]
+        have heq : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq, hto_3]
-        simp only [Map.newFlag3, show ¬ P.toMap.F + 3 < P.toMap.F by omega, ↓reduceDIte,
-          show P.toMap.F + 3 ≠ P.toMap.F by omega, show P.toMap.F + 3 ≠ P.toMap.F + 1 by omega,
-          show P.toMap.F + 3 ≠ P.toMap.F + 2 by omega, ↓reduceIte]
-        rw [hto_old _ (by have := twin_lt hd; dsimp [F_old, toMap]; omega)]
+        simp only [Map.newFlag3, show ¬ P.toMap.F + 3 < P.toMap.F by wr_omega, ↓reduceDIte,
+          show P.toMap.F + 3 ≠ P.toMap.F by wr_omega, show P.toMap.F + 3 ≠ P.toMap.F + 1 by wr_omega,
+          show P.toMap.F + 3 ≠ P.toMap.F + 2 by wr_omega, ↓reduceIte]
+        rw [hto_old _ (by have := twin_lt hd; dsimp [F_old, toMap]; wr_omega)]
   · intro z
     change toFun (P'.toMap.t2 z) = P.toMap.extT2 (toFun z)
     by_cases hz : z.1 < F_old
-    · have hlt : (P'.toMap.t2 z).1 < F_old := by dsimp [toMap, F_old] at hz ⊢; omega
+    · have hlt : (P'.toMap.t2 z).1 < F_old := by dsimp [toMap, F_old] at hz ⊢; wr_omega
       rw [hto_old _ hlt, hto_old _ hz, Map.extT2_old]
       ext; dsimp [Map.oldFlag, toMap]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t2_even p0 (by dsimp [P', addParallel, p0]; omega)]
-        have heq1 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_even p0 (by dsimp [P', addParallel, p0]; wr_omega)]
+        have heq1 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_0, hto_1, Map.extT2_new2]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t2_odd p0 (by dsimp [P', addParallel, p0]; omega)]
-        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_odd p0 (by dsimp [P', addParallel, p0]; wr_omega)]
+        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_1, hto_0, Map.extT2_new0]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t2_even p1 (by dsimp [P', addParallel, p1]; omega)]
-        have heq1 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_even p1 (by dsimp [P', addParallel, p1]; wr_omega)]
+        have heq1 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_2, hto_3, Map.extT2_new1]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t2_odd p1 (by dsimp [P', addParallel, p1]; omega)]
-        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_odd p1 (by dsimp [P', addParallel, p1]; wr_omega)]
+        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p1, by dsimp [P', addParallel, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_3, hto_2, Map.extT2_new3]
 
 public section
@@ -857,14 +857,14 @@ theorem addParallel_sphere {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed
     (P.addParallel d).toMap.IsClosed ∧
     (P.addParallel d).toMap.eulerChar = P.toMap.eulerChar := by
   have iso := P.addParallel_iso hP hCl hd hne_uv
-  set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩
-  set y : Fin P.toMap.F := ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩
+  wr_set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩
+  wr_set y : Fin P.toMap.F := ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩
   have hxy : P.toMap.SameFaceOrbit x y := by
     have hf : P.toMap.faceStep y = x := by
       simpa [x, y, twin_invol] using P.toMap_faceStep_even hP (twin d) (twin_lt hd)
     exact hCl.sameFaceOrbit_symm ⟨1, by simpa using hf⟩
   have hne_xy : x ≠ y := fun h => by
-    have hdiv : P.nextDart d = twin d := by have := congrArg Fin.val h; dsimp [x, y] at this; omega
+    have hdiv : P.nextDart d = twin d := by have := congrArg Fin.val h; dsimp [x, y] at this; wr_omega
     have horg := congrArg P.origin hdiv
     rw [P.nextDart_origin hP hd] at horg
     exact hne_uv horg
@@ -883,28 +883,28 @@ theorem addParallel_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed)
     let p0 := 2 * P.m
     let p1 := 2 * P.m + 1
     let enter : ℕ → ℕ := fun z => if z = twin d then p1 else z
-    let fDigon : Fin P'.toMap.F := ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; omega⟩
-    let fTwin : Fin P'.toMap.F := ⟨2 * twin d, by dsimp [P', addParallel, toMap]; have := twin_lt hd; omega⟩
+    let fDigon : Fin P'.toMap.F := ⟨2 * p0, by dsimp [P', addParallel, toMap, p0]; wr_omega⟩
+    let fTwin : Fin P'.toMap.F := ⟨2 * twin d, by dsimp [P', addParallel, toMap]; have := twin_lt hd; wr_omega⟩
     P'.toMap.faceStep fDigon = fTwin ∧
     P'.toMap.faceStep fTwin = fDigon ∧
     P'.toMap.faceLength fDigon = 2 ∧
     (∀ z (hz : z < 2 * P.m),
-      let z' : Fin P'.toMap.F := ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> omega⟩
+      let z' : Fin P'.toMap.F := ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> wr_omega⟩
       P'.origin (enter z) = P.origin z ∧
       P'.toMap.faceStep z' = ⟨2 * enter (P.nextDart (twin z)), by
-        dsimp [P', addParallel, toMap, enter, p1]; have := P.nextDart_lt hP (twin_lt hz); split_ifs <;> omega⟩ ∧
+        dsimp [P', addParallel, toMap, enter, p1]; have := P.nextDart_lt hP (twin_lt hz); split_ifs <;> wr_omega⟩ ∧
       ¬ P'.toMap.SameFace fDigon z') := by
   intro P' p0 p1 enter fDigon fTwin
   have hP' := P.addParallel_isValid hP hd hne_uv
   have hCl' := (P.addParallel_sphere hP hCl hd hne_uv).2.1
-  set u := P.origin d
-  set v := P.target d
+  wr_set u := P.origin d
+  wr_set v := P.target d
   have hu : u < P.n := P.origin_lt hP hd
   have hv : v < P.n := P.target_lt hP hd
   have hd_mem : d ∈ P.rot.getD u [] := P.mem_rot_of_lt hP hd
   have htw_mem : twin d ∈ P.rot.getD v [] := P.mem_rot_of_lt hP (twin_lt hd)
-  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; omega
-  have hp1_not : p1 ∉ P.rot.getD v [] := fun h => by have := (hP.rot_mem v hv p1 h).1; omega
+  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; wr_omega
+  have hp1_not : p1 ∉ P.rot.getD v [] := fun h => by have := (hP.rot_mem v hv p1 h).1; wr_omega
   have hrot_get := fun w hw => P.addParallel_rot_getD hP d w hw
   have horig_old := fun z hz => P.addParallel_origin_old hP d z hz
   have horig_p0 := P.addParallel_origin_p0 hP d
@@ -931,16 +931,16 @@ theorem addParallel_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed)
     · rw [h1]; exact hsp_u.2.2.2 z (by dsimp only [u]; rw [← h1]; exact P.mem_rot_of_lt hP hz) hzd
     · rw [h2]; exact hsp_v.2.2.2 z (by dsimp only [v]; rw [← h2]; exact P.mem_rot_of_lt hP hz) hzp
     · rfl
-  have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
-  have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
+  have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
+  have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
   have hf1 : P'.toMap.faceStep fDigon = fTwin := by
     apply Fin.ext
-    have h := congrArg Fin.val (P'.toMap_faceStep_even hP' p0 (by dsimp [P', addParallel, p0]; omega))
+    have h := congrArg Fin.val (P'.toMap_faceStep_even hP' p0 (by dsimp [P', addParallel, p0]; wr_omega))
     dsimp only [fDigon, fTwin] at h ⊢
     rw [h, htw0, hnx_p1]
   have hf2 : P'.toMap.faceStep fTwin = fDigon := by
     apply Fin.ext
-    have h := congrArg Fin.val (P'.toMap_faceStep_even hP' (twin d) (by dsimp [P', addParallel]; have := twin_lt hd; omega))
+    have h := congrArg Fin.val (P'.toMap_faceStep_even hP' (twin d) (by dsimp [P', addParallel]; have := twin_lt hd; wr_omega))
     dsimp only [fDigon, fTwin] at h ⊢
     rw [h, twin_invol, hnx_d]
   have hfl : P'.toMap.faceLength fDigon = 2 := by
@@ -953,20 +953,20 @@ theorem addParallel_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed)
     have hne1 : P'.toMap.faceLength fDigon ≠ 1 := fun h => by
       have := P'.toMap.faceStep_iterate_faceLength fDigon
       rw [h, Function.iterate_one, hf1] at this
-      have := congrArg Fin.val this; dsimp [fDigon, fTwin, p0] at this; have := twin_lt hd; omega
+      have := congrArg Fin.val this; dsimp [fDigon, fTwin, p0] at this; have := twin_lt hd; wr_omega
     unfold Map.faceLength at hpos hle hne1 ⊢
     dsimp only [P'] at hle hne1 ⊢
-    omega
+    wr_omega
   refine ⟨hf1, hf2, hfl, fun z hz => ?_⟩
   have horg_ent : P'.origin (enter z) = P.origin z := by
     dsimp [enter]; split_ifs with h
     · rw [h, horig_p1]; rfl
     · exact horig_old z hz
   have hstep_ent : P'.toMap.faceStep
-      ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> omega⟩ =
+      ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> wr_omega⟩ =
       ⟨2 * enter (P.nextDart (twin z)), by
-        dsimp [P', addParallel, toMap, enter, p1]; have := P.nextDart_lt hP (twin_lt hz); split_ifs <;> omega⟩ := by
-    rw [P'.toMap_faceStep_even hP' (enter z) (by dsimp [P', addParallel, enter, p1]; split_ifs <;> omega)]
+        dsimp [P', addParallel, toMap, enter, p1]; have := P.nextDart_lt hP (twin_lt hz); split_ifs <;> wr_omega⟩ := by
+    rw [P'.toMap_faceStep_even hP' (enter z) (by dsimp [P', addParallel, enter, p1]; split_ifs <;> wr_omega)]
     ext; dsimp only
     congr 1
     by_cases hzt : z = twin d
@@ -986,36 +986,36 @@ theorem addParallel_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed)
           htw_prev (by rw [← h, P.prevDart_nextDart hP (twin_lt hz)])
         simp [enter, hne]
   have hnsf : ¬ P'.toMap.SameFace fDigon
-      ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> omega⟩ := by
+      ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> wr_omega⟩ := by
     intro hsf
     rcases (hCl'.sameFace_iff_orbits).mp hsf with ⟨k, hk⟩ | ⟨k, hk⟩
     · have hk' : P'.toMap.faceStep^[k % 2] fDigon =
-          ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> omega⟩ := by
+          ⟨2 * enter z, by dsimp [P', addParallel, toMap, enter, p1]; split_ifs <;> wr_omega⟩ := by
         rw [← hk, show (2 : ℕ) = P'.toMap.faceLength fDigon from hfl.symm]
         exact P'.toMap.faceStep_iterate_mod_faceLength fDigon k
-      have hm : k % 2 = 0 ∨ k % 2 = 1 := by omega
+      have hm : k % 2 = 0 ∨ k % 2 = 1 := by wr_omega
       rcases hm with hm | hm
       · rw [hm, Function.iterate_zero_apply] at hk'
-        have := congrArg Fin.val hk'; dsimp [fDigon, enter, p0, p1] at this; split_ifs at this <;> omega
+        have := congrArg Fin.val hk'; dsimp [fDigon, enter, p0, p1] at this; split_ifs at this <;> wr_omega
       · rw [hm, Function.iterate_one, hf1] at hk'
-        have := congrArg Fin.val hk'; dsimp [fTwin, enter, p1] at this; split_ifs at this <;> omega
+        have := congrArg Fin.val hk'; dsimp [fTwin, enter, p1] at this; split_ifs at this <;> wr_omega
     · have ht0_odd : (P'.toMap.t0 fDigon).1 % 2 = 1 := by
-        dsimp [fDigon, toMap]; omega
+        dsimp [fDigon, toMap]; wr_omega
       have hstep_odd : ∀ (w : Fin P'.toMap.F), w.1 % 2 = 1 → (P'.toMap.faceStep w).1 % 2 = 1 := by
         intro w hw
-        have hw' : w = ⟨2 * (w.1 / 2) + 1, by have := w.2; dsimp [toMap] at *; omega⟩ := Fin.ext (by dsimp only; omega)
-        have hltw : w.1 / 2 < 2 * P'.m := by have := w.2; dsimp [toMap] at *; omega
-        have ht0w : P'.toMap.t0 w = ⟨2 * twin (w.1 / 2), by dsimp [toMap]; have := twin_lt hltw; omega⟩ := by
+        have hw' : w = ⟨2 * (w.1 / 2) + 1, by have := w.2; dsimp [toMap] at *; wr_omega⟩ := Fin.ext (by dsimp only; wr_omega)
+        have hltw : w.1 / 2 < 2 * P'.m := by have := w.2; dsimp [toMap] at *; wr_omega
+        have ht0w : P'.toMap.t0 w = ⟨2 * twin (w.1 / 2), by dsimp [toMap]; have := twin_lt hltw; wr_omega⟩ := by
           conv_lhs => rw [hw']
           exact P'.toMap_t0_odd _ hltw
         change (P'.toMap.t1 (P'.toMap.t0 w)).1 % 2 = 1
-        rw [ht0w, P'.toMap_t1_even hP' _ (twin_lt hltw)]; dsimp only; omega
+        rw [ht0w, P'.toMap_t1_even hP' _ (twin_lt hltw)]; dsimp only; wr_omega
       have hiter_odd : ∀ m, (P'.toMap.faceStep^[m] (P'.toMap.t0 fDigon)).1 % 2 = 1 := by
         intro m; induction m with
         | zero => exact ht0_odd
         | succ m ih => rw [Function.iterate_succ_apply']; exact hstep_odd _ ih
       have hmod := hiter_odd k
-      rw [hk] at hmod; dsimp at hmod; omega
+      rw [hk] at hmod; dsimp at hmod; wr_omega
   exact ⟨horg_ent, hstep_ent, hnsf⟩
 
 end
@@ -1040,8 +1040,8 @@ private theorem addLoopAfter_rot_getD {P : PosRot} (hP : P.IsValid) (d w : ℕ) 
 
 private theorem addLoopAfter_origin_old {P : PosRot} (hP : P.IsValid) (d z : ℕ) (hz : z < 2 * P.m) :
     (P.addLoopAfter d).origin z = P.origin z := by
-  have he : z / 2 < P.ends.length := by rw [hP.ends_len]; omega
-  have he' : z / 2 < (P.ends ++ [(P.origin d, P.origin d)]).length := by simp; omega
+  have he : z / 2 < P.ends.length := by rw [hP.ends_len]; wr_omega
+  have he' : z / 2 < (P.ends ++ [(P.origin d, P.origin d)]).length := by simp; wr_omega
   change (if z % 2 = 0 then ((P.ends ++ [(P.origin d, P.origin d)]).getD (z / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.origin d)]).getD (z / 2) (0, 0)).2) =
     if z % 2 = 0 then (P.ends.getD (z / 2) (0, 0)).1 else (P.ends.getD (z / 2) (0, 0)).2
@@ -1053,7 +1053,7 @@ private theorem addLoopAfter_origin_p0 {P : PosRot} (hP : P.IsValid) (d : ℕ) :
   have hlt : P.m < (P.ends ++ [(P.origin d, P.origin d)]).length := by simp [hlen]
   change (if (2 * P.m) % 2 = 0 then ((P.ends ++ [(P.origin d, P.origin d)]).getD ((2 * P.m) / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.origin d)]).getD ((2 * P.m) / 2) (0, 0)).2) = P.origin d
-  rw [show (2 * P.m) % 2 = 0 by omega, show (2 * P.m) / 2 = P.m by omega]
+  rw [show (2 * P.m) % 2 = 0 by wr_omega, show (2 * P.m) / 2 = P.m by wr_omega]
   simp only [↓reduceIte]
   rw [list_getD_eq_getElem _ _ _ hlt, List.getElem_append_right (le_of_eq hlen)]
   simp [hlen]
@@ -1064,7 +1064,7 @@ private theorem addLoopAfter_origin_p1 {P : PosRot} (hP : P.IsValid) (d : ℕ) :
   have hlt : P.m < (P.ends ++ [(P.origin d, P.origin d)]).length := by simp [hlen]
   change (if (2 * P.m + 1) % 2 = 0 then ((P.ends ++ [(P.origin d, P.origin d)]).getD ((2 * P.m + 1) / 2) (0, 0)).1
     else ((P.ends ++ [(P.origin d, P.origin d)]).getD ((2 * P.m + 1) / 2) (0, 0)).2) = P.origin d
-  rw [show (2 * P.m + 1) % 2 = 1 by omega, show (2 * P.m + 1) / 2 = P.m by omega]
+  rw [show (2 * P.m + 1) % 2 = 1 by wr_omega, show (2 * P.m + 1) / 2 = P.m by wr_omega]
   simp only [Nat.one_ne_zero, ↓reduceIte]
   rw [list_getD_eq_getElem _ _ _ hlt, List.getElem_append_right (le_of_eq hlen)]
   simp [hlen]
@@ -1073,9 +1073,9 @@ public section
 
 theorem addLoopAfter_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2 * P.m) :
     (P.addLoopAfter d).IsValid := by
-  set u := P.origin d
-  set p0 := 2 * P.m
-  set p1 := 2 * P.m + 1
+  wr_set u := P.origin d
+  wr_set p0 := 2 * P.m
+  wr_set p1 := 2 * P.m + 1
   have hu : u < P.n := P.origin_lt hP hd
   have hd_mem : d ∈ P.rot.getD u [] := P.mem_rot_of_lt hP hd
   have hrot_get := fun w hw => P.addLoopAfter_rot_getD hP d w hw
@@ -1084,7 +1084,7 @@ theorem addLoopAfter_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2
   have horig_p1 := P.addLoopAfter_origin_p1 hP d
   have hperm_flat : (P.addLoopAfter d).rot.flatten.Perm (List.range (2 * (P.m + 1))) := by
     have hrange : List.range (2 * (P.m + 1)) = List.range (2 * P.m) ++ [p0, p1] := by
-      rw [show 2 * (P.m + 1) = 2 * P.m + 1 + 1 by omega, List.range_succ, List.range_succ,
+      rw [show 2 * (P.m + 1) = 2 * P.m + 1 + 1 by wr_omega, List.range_succ, List.range_succ,
         List.append_assoc]; rfl
     rw [hrange]
     have hperm_step : ∀ (ls : List (List ℕ)) (off : ℕ),
@@ -1100,33 +1100,33 @@ theorem addLoopAfter_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2
         intro off hnd hd_in
         simp only [List.zipIdx_cons, List.map_cons, List.flatten_cons]
         have ih' := ih (off + 1)
-          (fun i hi => by simpa using hnd (i + 1) (by simp; omega))
-          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using hd_in (i + 1) (by simp; omega) (by omega))
+          (fun i hi => by simpa using hnd (i + 1) (by simp; wr_omega))
+          (fun i hi heq => by simpa [Nat.add_assoc, Nat.add_comm 1 i] using hd_in (i + 1) (by simp; wr_omega) (by wr_omega))
         have hnd0 : l.Nodup := by simpa using hnd 0 (by simp)
         by_cases h1 : off = u
         · subst h1
-          have hd0 : d ∈ l := by simpa using hd_in 0 (by simp) (by omega)
+          have hd0 : d ∈ l := by simpa using hd_in 0 (by simp) (by wr_omega)
           have hsp := spliceAfter_perm hd0 hnd0 [p0, p1]
           simp only [↓reduceIte]
           have hcomb := hsp.append ih'
-          split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try omega
+          split_ifs at hcomb ⊢ <;> simp only [List.length_cons] at * <;> try wr_omega
           simp only [List.nil_append] at hcomb ⊢
           simpa only [List.append_assoc] using hcomb
         · have hc : (off ≤ u ∧ u < off + (l :: t).length) ↔ (off + 1 ≤ u ∧ u < off + 1 + t.length) := by
-            simp; omega
+            simp; wr_omega
           simp only [hc, h1, ↓reduceIte] at ih' ⊢
           have hcomb := (List.Perm.refl l).append ih'
-          set A := if off + 1 ≤ u ∧ u < off + 1 + t.length then [p0, p1] else []
+          wr_set A := if off + 1 ≤ u ∧ u < off + 1 + t.length then [p0, p1] else []
           have hrearr : (l ++ (A ++ t.flatten)).Perm (A ++ (l ++ t.flatten)) := by
             rw [← List.append_assoc, ← List.append_assoc]
             exact List.Perm.append_right t.flatten List.perm_append_comm
           exact hcomb.trans hrearr
     have hflat := hperm_step P.rot 0
       (fun i hi => P.rot_nodup hP (by rw [← hP.rot_len]; exact hi))
-      (fun i _ heq => by rw [show i = u by omega]; exact hd_mem)
+      (fun i _ heq => by rw [show i = u by wr_omega]; exact hd_mem)
     simp only [Nat.zero_le, true_and, Nat.zero_add, hP.rot_len, hu, ↓reduceIte] at hflat
     exact hflat.trans ((List.Perm.append_left [p0, p1] hP.rot_perm).trans List.perm_append_comm)
-  refine ⟨by dsimp [addLoopAfter]; omega, by simp [addLoopAfter, hP.ends_len], by simp [addLoopAfter, hP.rot_len], ?_, ?_, ?_, hperm_flat⟩
+  refine ⟨by dsimp [addLoopAfter]; wr_omega, by simp [addLoopAfter, hP.ends_len], by simp [addLoopAfter, hP.rot_len], ?_, ?_, ?_, hperm_flat⟩
   · intro e he
     simp only [addLoopAfter, List.mem_append, List.mem_singleton] at he
     rcases he with he | rfl
@@ -1145,12 +1145,12 @@ theorem addLoopAfter_isValid {P : PosRot} (hP : P.IsValid) {d : ℕ} (hd : d < 2
       have hmem := (spliceAfter_perm hd_mem (P.rot_nodup hP hu) [p0, p1]).mem_iff.mp hx
       simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false] at hmem
       rcases hmem with (rfl | rfl) | hmem
-      · exact ⟨by dsimp [addLoopAfter, p0]; omega, horig_p0⟩
-      · exact ⟨by dsimp [addLoopAfter, p1]; omega, horig_p1⟩
+      · exact ⟨by dsimp [addLoopAfter, p0]; wr_omega, horig_p0⟩
+      · exact ⟨by dsimp [addLoopAfter, p1]; wr_omega, horig_p1⟩
       · have h := hP.rot_mem u hu x hmem
-        exact ⟨by dsimp [addLoopAfter]; omega, (horig_old x h.1).trans h.2⟩
+        exact ⟨by dsimp [addLoopAfter]; wr_omega, (horig_old x h.1).trans h.2⟩
     · have h := hP.rot_mem w hw x hx
-      exact ⟨by dsimp [addLoopAfter]; omega, (horig_old x h.1).trans h.2⟩
+      exact ⟨by dsimp [addLoopAfter]; wr_omega, (horig_old x h.1).trans h.2⟩
 
 end
 
@@ -1159,22 +1159,22 @@ end
 private def addLoopAfter_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed) {d : ℕ}
     (hd : d < 2 * P.m) :
     Map.Iso (P.addLoopAfter d).toMap
-      (P.toMap.addLoop ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩) := by
-  set P' := P.addLoopAfter d
+      (P.toMap.addLoop ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩) := by
+  wr_set P' := P.addLoopAfter d
   have hP' := P.addLoopAfter_isValid hP hd
-  set u := P.origin d
-  set p0 := 2 * P.m
-  set p1 := 2 * P.m + 1
-  set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩
+  wr_set u := P.origin d
+  wr_set p0 := 2 * P.m
+  wr_set p1 := 2 * P.m + 1
+  wr_set x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩
   have hu : u < P.n := P.origin_lt hP hd
   have hd_mem : d ∈ P.rot.getD u [] := P.mem_rot_of_lt hP hd
-  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; omega
-  have hp1_not : p1 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p1 h).1; omega
+  have hp0_not : p0 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p0 h).1; wr_omega
+  have hp1_not : p1 ∉ P.rot.getD u [] := fun h => by have := (hP.rot_mem u hu p1 h).1; wr_omega
   have hrot_get := fun w hw => P.addLoopAfter_rot_getD hP d w hw
   have horig_old := fun z hz => P.addLoopAfter_origin_old hP d z hz
   have horig_p0 := P.addLoopAfter_origin_p0 hP d
   have horig_p1 := P.addLoopAfter_origin_p1 hP d
-  have hsp := nextInList_spliceAfter_pair (P.rot_nodup hP hu) hd_mem hp0_not hp1_not (by omega)
+  have hsp := nextInList_spliceAfter_pair (P.rot_nodup hP hu) hd_mem hp0_not hp1_not (by wr_omega)
   have hnx_d : P'.nextDart d = p0 := by
     unfold nextDart; rw [horig_old d hd, hrot_get u hu]; simp only [u, ↓reduceIte]; exact hsp.2.1
   have hnx_p0 : P'.nextDart p0 = p1 := by
@@ -1187,19 +1187,19 @@ private def addLoopAfter_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClos
     split_ifs with h1
     · rw [h1]; exact hsp.2.2.2.2 z (by dsimp only [u]; rw [← h1]; exact P.mem_rot_of_lt hP hz) hzd
     · rfl
-  have hpr_p0 : P'.prevDart p0 = d := by rw [← hnx_d, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter]; omega)]
-  have hpr_p1 : P'.prevDart p1 = p0 := by rw [← hnx_p0, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter, p0]; omega)]
+  have hpr_p0 : P'.prevDart p0 = d := by rw [← hnx_d, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter]; wr_omega)]
+  have hpr_p1 : P'.prevDart p1 = p0 := by rw [← hnx_p0, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter, p0]; wr_omega)]
   have hpr_nx_d : P'.prevDart (P.nextDart d) = p1 := by
-    rw [← hnx_p1, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter, p1]; omega)]
+    rw [← hnx_p1, P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter, p1]; wr_omega)]
   have hpr_other : ∀ z < 2 * P.m, z ≠ P.nextDart d → P'.prevDart z = P.prevDart z := by
     intro z hz hzn
     have hprz_lt := P.prevDart_lt hP hz
     have hne : P.prevDart z ≠ d := fun h => hzn (by rw [← h, P.nextDart_prevDart hP hz])
     conv_lhs => rw [← P.nextDart_prevDart hP hz]
     rw [← hnx_other _ hprz_lt hne,
-      P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter]; omega)]
+      P'.prevDart_nextDart hP' (by dsimp [P', addLoopAfter]; wr_omega)]
   let F_old := P.toMap.F
-  have hF1 : P'.toMap.F = F_old + 4 := by dsimp [P', addLoopAfter, toMap, F_old]; omega
+  have hF1 : P'.toMap.F = F_old + 4 := by dsimp [P', addLoopAfter, toMap, F_old]; wr_omega
   let toFun : Fin P'.toMap.F → Fin (P.toMap.addLoop x).F := fun z =>
     if hz : z.1 < F_old then P.toMap.oldFlag ⟨z.1, hz⟩
     else if z.1 = F_old then P.toMap.newFlag1
@@ -1207,36 +1207,36 @@ private def addLoopAfter_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClos
     else if z.1 = F_old + 2 then P.toMap.newFlag2
     else P.toMap.newFlag0
   let invFun : Fin (P.toMap.addLoop x).F → Fin P'.toMap.F := fun z =>
-    if hz : z.1 < F_old then ⟨z.1, by omega⟩
-    else if z.1 = F_old then ⟨F_old + 3, by omega⟩
-    else if z.1 = F_old + 1 then ⟨F_old, by omega⟩
-    else if z.1 = F_old + 2 then ⟨F_old + 2, by omega⟩
-    else ⟨F_old + 1, by omega⟩
+    if hz : z.1 < F_old then ⟨z.1, by wr_omega⟩
+    else if z.1 = F_old then ⟨F_old + 3, by wr_omega⟩
+    else if z.1 = F_old + 1 then ⟨F_old, by wr_omega⟩
+    else if z.1 = F_old + 2 then ⟨F_old + 2, by wr_omega⟩
+    else ⟨F_old + 1, by wr_omega⟩
   have hto_old : ∀ (z : Fin P'.toMap.F) (hz : z.1 < F_old), toFun z = P.toMap.oldFlag ⟨z.1, hz⟩ := fun z hz => by
     simp [toFun, hz]
-  have hto_0 : toFun ⟨F_old, by omega⟩ = P.toMap.newFlag1 := by simp [toFun]
-  have hto_1 : toFun ⟨F_old + 1, by omega⟩ = P.toMap.newFlag3 := by simp [toFun]
-  have hto_2 : toFun ⟨F_old + 2, by omega⟩ = P.toMap.newFlag2 := by simp [toFun]
-  have hto_3 : toFun ⟨F_old + 3, by omega⟩ = P.toMap.newFlag0 := by simp [toFun]
-  have hinv_old : ∀ (z : Fin P.toMap.F), invFun (P.toMap.oldFlag z) = ⟨z.1, by have := z.2; omega⟩ := fun z => by
+  have hto_0 : toFun ⟨F_old, by wr_omega⟩ = P.toMap.newFlag1 := by simp [toFun]
+  have hto_1 : toFun ⟨F_old + 1, by wr_omega⟩ = P.toMap.newFlag3 := by simp [toFun]
+  have hto_2 : toFun ⟨F_old + 2, by wr_omega⟩ = P.toMap.newFlag2 := by simp [toFun]
+  have hto_3 : toFun ⟨F_old + 3, by wr_omega⟩ = P.toMap.newFlag0 := by simp [toFun]
+  have hinv_old : ∀ (z : Fin P.toMap.F), invFun (P.toMap.oldFlag z) = ⟨z.1, by have := z.2; wr_omega⟩ := fun z => by
     have hz : z.1 < F_old := z.2
     simp [invFun, Map.oldFlag, hz]
-  have hinv_0 : invFun P.toMap.newFlag0 = ⟨F_old + 3, by omega⟩ := by simp [invFun, Map.newFlag0, F_old]
-  have hinv_1 : invFun P.toMap.newFlag1 = ⟨F_old, by omega⟩ := by simp [invFun, Map.newFlag1, F_old]
-  have hinv_2 : invFun P.toMap.newFlag2 = ⟨F_old + 2, by omega⟩ := by simp [invFun, Map.newFlag2, F_old]
-  have hinv_3 : invFun P.toMap.newFlag3 = ⟨F_old + 1, by omega⟩ := by simp [invFun, Map.newFlag3, F_old]
+  have hinv_0 : invFun P.toMap.newFlag0 = ⟨F_old + 3, by wr_omega⟩ := by simp [invFun, Map.newFlag0, F_old]
+  have hinv_1 : invFun P.toMap.newFlag1 = ⟨F_old, by wr_omega⟩ := by simp [invFun, Map.newFlag1, F_old]
+  have hinv_2 : invFun P.toMap.newFlag2 = ⟨F_old + 2, by wr_omega⟩ := by simp [invFun, Map.newFlag2, F_old]
+  have hinv_3 : invFun P.toMap.newFlag3 = ⟨F_old + 1, by wr_omega⟩ := by simp [invFun, Map.newFlag3, F_old]
   let eqv : Fin P'.toMap.F ≃ Fin (P.toMap.addLoop x).F :=
     { toFun := toFun
       invFun := invFun
       left_inv := fun z => by
         by_cases hz : z.1 < F_old
         · rw [hto_old z hz, hinv_old]
-        · have hc : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+        · have hc : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
           rcases hc with h | h | h | h
-          · have : z = ⟨F_old, by omega⟩ := Fin.ext h; rw [this, hto_0, hinv_1]
-          · have : z = ⟨F_old + 1, by omega⟩ := Fin.ext h; rw [this, hto_1, hinv_3]
-          · have : z = ⟨F_old + 2, by omega⟩ := Fin.ext h; rw [this, hto_2, hinv_2]
-          · have : z = ⟨F_old + 3, by omega⟩ := Fin.ext h; rw [this, hto_3, hinv_0]
+          · have : z = ⟨F_old, by wr_omega⟩ := Fin.ext h; rw [this, hto_0, hinv_1]
+          · have : z = ⟨F_old + 1, by wr_omega⟩ := Fin.ext h; rw [this, hto_1, hinv_3]
+          · have : z = ⟨F_old + 2, by wr_omega⟩ := Fin.ext h; rw [this, hto_2, hinv_2]
+          · have : z = ⟨F_old + 3, by wr_omega⟩ := Fin.ext h; rw [this, hto_3, hinv_0]
       right_inv := fun z => by
         rcases P.toMap.cases_add4 z with ⟨w, rfl⟩ | rfl | rfl | rfl | rfl
         · rw [hinv_old, hto_old _ w.2]
@@ -1244,7 +1244,7 @@ private def addLoopAfter_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClos
         · rw [hinv_1, hto_0]
         · rw [hinv_2, hto_2]
         · rw [hinv_3, hto_1] }
-  have ht1_x : P.toMap.t1 x = ⟨2 * d + 1, by dsimp [toMap]; omega⟩ := by
+  have ht1_x : P.toMap.t1 x = ⟨2 * d + 1, by dsimp [toMap]; wr_omega⟩ := by
     apply Fin.ext
     have h := congrArg Fin.val (P.toMap_t1_even hP (P.nextDart d) (P.nextDart_lt hP hd))
     dsimp only [x] at h ⊢
@@ -1253,181 +1253,181 @@ private def addLoopAfter_iso {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClos
   · intro z
     change toFun (P'.toMap.t0 z) = P.toMap.extT0 (toFun z)
     by_cases hz : z.1 < F_old
-    · have htw : twin (z.1 / 2) < 2 * P.m := twin_lt (by dsimp [F_old, toMap] at hz; omega)
-      have hlt : (P'.toMap.t0 z).1 < F_old := by dsimp [toMap, F_old]; omega
+    · have htw : twin (z.1 / 2) < 2 * P.m := twin_lt (by dsimp [F_old, toMap] at hz; wr_omega)
+      have hlt : (P'.toMap.t0 z).1 < F_old := by dsimp [toMap, F_old]; wr_omega
       rw [hto_old _ hlt, hto_old _ hz, Map.extT0_old]
       ext; dsimp [Map.oldFlag, toMap]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
-      have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
-      have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> omega
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
+      have htw0 : twin p0 = p1 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
+      have htw1 : twin p1 = p0 := by unfold twin; dsimp only [p0, p1]; split_ifs <;> wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t0_even p0 (by dsimp [P', addLoopAfter, p0]; omega)]; simp only [htw0]
-        have heq1 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_even p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]; simp only [htw0]
+        have heq1 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_0, hto_3, Map.extT0_new1]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t0_odd p0 (by dsimp [P', addLoopAfter, p0]; omega)]; simp only [htw0]
-        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_odd p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]; simp only [htw0]
+        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_1, hto_2, Map.extT0_new3]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t0_even p1 (by dsimp [P', addLoopAfter, p1]; omega)]; simp only [htw1]
-        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_even p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]; simp only [htw1]
+        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_2, hto_1, Map.extT0_new2]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t0_odd p1 (by dsimp [P', addLoopAfter, p1]; omega)]; simp only [htw1]
-        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t0_odd p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]; simp only [htw1]
+        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_3, hto_0, Map.extT0_new0]
   · intro z
     change toFun (P'.toMap.t1 z) = (P.toMap.addLoop x).t1 (toFun z)
     by_cases hz : z.1 < F_old
-    · set z0 : Fin P.toMap.F := ⟨z.1, hz⟩
-      have hzd : z.1 / 2 < 2 * P.m := by dsimp [F_old, toMap] at hz; omega
+    · wr_set z0 : Fin P.toMap.F := ⟨z.1, hz⟩
+      have hzd : z.1 / 2 < 2 * P.m := by dsimp [F_old, toMap] at hz; wr_omega
       have hto_z : toFun z = P.toMap.oldFlag z0 := hto_old z hz
       rw [hto_z]
       by_cases h1 : z0 = x
-      · have hz_eq : z = ⟨2 * P.nextDart d, by dsimp [P', addLoopAfter, toMap]; have := P.nextDart_lt hP hd; omega⟩ :=
+      · have hz_eq : z = ⟨2 * P.nextDart d, by dsimp [P', addLoopAfter, toMap]; have := P.nextDart_lt hP hd; wr_omega⟩ :=
           Fin.ext (by have := congrArg Fin.val h1; simpa [z0, x] using this)
         conv_lhs => rw [hz_eq]
-        rw [P'.toMap_t1_even hP' _ (by dsimp [P', addLoopAfter]; have := P.nextDart_lt hP hd; omega), h1]
+        rw [P'.toMap_t1_even hP' _ (by dsimp [P', addLoopAfter]; have := P.nextDart_lt hP hd; wr_omega), h1]
         simp only [hpr_nx_d]
-        have heq : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+        have heq : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq, hto_3]; simp [Map.oldFlag, x.2]
       · by_cases h2 : z0 = P.toMap.t1 x
-        · have hz_eq : z = ⟨2 * d + 1, by dsimp [P', addLoopAfter, toMap]; omega⟩ :=
+        · have hz_eq : z = ⟨2 * d + 1, by dsimp [P', addLoopAfter, toMap]; wr_omega⟩ :=
             Fin.ext (by have := congrArg Fin.val (h2.trans ht1_x); simpa [z0] using this)
           conv_lhs => rw [hz_eq]
-          rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addLoopAfter]; omega), h2]; simp only [hnx_d]
-          have heq : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-            Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+          rw [P'.toMap_t1_odd hP' _ (by dsimp [P', addLoopAfter]; wr_omega), h2]; simp only [hnx_d]
+          have heq : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+            Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
           rw [heq, hto_0]; simp [Map.oldFlag, (P.toMap.t1 x).2, (hCl.2.2.1 x).2.1]
         · have hrhs : (P.toMap.addLoop x).t1 (P.toMap.oldFlag z0) = P.toMap.oldFlag (P.toMap.t1 z0) := by
             simp [Map.addLoop, Map.oldFlag, z0.2, h1, h2]
           rw [hrhs]
           rcases Nat.mod_two_eq_zero_or_one z.1 with hm | hm
-          · have hz_eq : z = ⟨2 * (z.1 / 2), by dsimp [P', addLoopAfter, toMap]; omega⟩ := Fin.ext (by dsimp; omega)
-            have hz0_eq : z0 = ⟨2 * (z.1 / 2), by dsimp [toMap]; omega⟩ := Fin.ext (by dsimp [z0]; omega)
-            have hne_nx : z.1 / 2 ≠ P.nextDart d := fun h => h1 (Fin.ext (by dsimp [z0, x]; omega))
-            rw [hz_eq, P'.toMap_t1_even hP' _ (by dsimp [P', addLoopAfter]; omega),
+          · have hz_eq : z = ⟨2 * (z.1 / 2), by dsimp [P', addLoopAfter, toMap]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+            have hz0_eq : z0 = ⟨2 * (z.1 / 2), by dsimp [toMap]; wr_omega⟩ := Fin.ext (by dsimp [z0]; wr_omega)
+            have hne_nx : z.1 / 2 ≠ P.nextDart d := fun h => h1 (Fin.ext (by dsimp [z0, x]; wr_omega))
+            rw [hz_eq, P'.toMap_t1_even hP' _ (by dsimp [P', addLoopAfter]; wr_omega),
               hz0_eq, P.toMap_t1_even hP _ hzd]
             simp only [hpr_other _ hzd hne_nx]
-            rw [hto_old _ (by have := P.prevDart_lt hP hzd; dsimp [F_old, toMap]; omega)]
-          · have hz_eq : z = ⟨2 * (z.1 / 2) + 1, by dsimp [P', addLoopAfter, toMap]; omega⟩ := Fin.ext (by dsimp; omega)
-            have hz0_eq : z0 = ⟨2 * (z.1 / 2) + 1, by dsimp [toMap]; omega⟩ := Fin.ext (by dsimp [z0]; omega)
+            rw [hto_old _ (by have := P.prevDart_lt hP hzd; dsimp [F_old, toMap]; wr_omega)]
+          · have hz_eq : z = ⟨2 * (z.1 / 2) + 1, by dsimp [P', addLoopAfter, toMap]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+            have hz0_eq : z0 = ⟨2 * (z.1 / 2) + 1, by dsimp [toMap]; wr_omega⟩ := Fin.ext (by dsimp [z0]; wr_omega)
             have hne_d : z.1 / 2 ≠ d := fun h => h2 (Fin.ext (by
-              have := congrArg Fin.val ht1_x; dsimp [z0] at *; omega))
-            rw [hz_eq, P'.toMap_t1_odd hP' _ (by dsimp [P', addLoopAfter]; omega),
+              have := congrArg Fin.val ht1_x; dsimp [z0] at *; wr_omega))
+            rw [hz_eq, P'.toMap_t1_odd hP' _ (by dsimp [P', addLoopAfter]; wr_omega),
               hz0_eq, P.toMap_t1_odd hP _ hzd]
             simp only [hnx_other _ hzd hne_d]
-            rw [hto_old _ (by have := P.nextDart_lt hP hzd; dsimp [F_old, toMap]; omega)]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+            rw [hto_old _ (by have := P.nextDart_lt hP hzd; dsimp [F_old, toMap]; wr_omega)]
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t1_even hP' p0 (by dsimp [P', addLoopAfter, p0]; omega)]; simp only [hpr_p0]
-        have heq : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_even hP' p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]; simp only [hpr_p0]
+        have heq : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq, hto_0]
-        simp only [Map.newFlag1, show ¬ P.toMap.F + 1 < P.toMap.F by omega,
-          ↓reduceDIte, show P.toMap.F + 1 ≠ P.toMap.F by omega, ↓reduceIte, ht1_x]
-        rw [hto_old _ (by dsimp [F_old, toMap]; omega)]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t1_odd hP' p0 (by dsimp [P', addLoopAfter, p0]; omega)]; simp only [hnx_p0]
-        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+        simp only [Map.newFlag1, show ¬ P.toMap.F + 1 < P.toMap.F by wr_omega,
+          ↓reduceDIte, show P.toMap.F + 1 ≠ P.toMap.F by wr_omega, ↓reduceIte, ht1_x]
+        rw [hto_old _ (by dsimp [F_old, toMap]; wr_omega)]
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_odd hP' p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]; simp only [hnx_p0]
+        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_1, hto_2]
         simp [Map.newFlag3, Map.newFlag2]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t1_even hP' p1 (by dsimp [P', addLoopAfter, p1]; omega)]; simp only [hpr_p1]
-        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_even hP' p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]; simp only [hpr_p1]
+        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_2, hto_1]
         simp [Map.newFlag2, Map.newFlag3]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t1_odd hP' p1 (by dsimp [P', addLoopAfter, p1]; omega)]; simp only [hnx_p1]
-        have heq : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t1_odd hP' p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]; simp only [hnx_p1]
+        have heq : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq, hto_3]
-        simp only [Map.newFlag0, show ¬ P.toMap.F < P.toMap.F by omega,
+        simp only [Map.newFlag0, show ¬ P.toMap.F < P.toMap.F by wr_omega,
           ↓reduceDIte, ↓reduceIte]
-        rw [hto_old _ (by have := P.nextDart_lt hP hd; dsimp [F_old, toMap]; omega)]
+        rw [hto_old _ (by have := P.nextDart_lt hP hd; dsimp [F_old, toMap]; wr_omega)]
   · intro z
     change toFun (P'.toMap.t2 z) = P.toMap.extT2 (toFun z)
     by_cases hz : z.1 < F_old
-    · have hlt : (P'.toMap.t2 z).1 < F_old := by dsimp [toMap, F_old] at hz ⊢; omega
+    · have hlt : (P'.toMap.t2 z).1 < F_old := by dsimp [toMap, F_old] at hz ⊢; wr_omega
       rw [hto_old _ hlt, hto_old _ hz, Map.extT2_old]
       ext; dsimp [Map.oldFlag, toMap]
-    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by omega
+    · have hcases : z.1 = F_old ∨ z.1 = F_old + 1 ∨ z.1 = F_old + 2 ∨ z.1 = F_old + 3 := by wr_omega
       rcases hcases with h0 | h1 | h2 | h3
-      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; omega)
-        rw [hz', P'.toMap_t2_even p0 (by dsimp [P', addLoopAfter, p0]; omega)]
-        have heq1 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h0 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_even p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]
+        have heq1 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_0, hto_1, Map.extT2_new1]
-      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; omega)
-        rw [hz', P'.toMap_t2_odd p0 (by dsimp [P', addLoopAfter, p0]; omega)]
-        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
-        have heq2 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; omega⟩ : Fin P'.toMap.F) = ⟨F_old, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p0]; omega)
+      · have hz' : z = ⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0] at h1 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_odd p0 (by dsimp [P', addLoopAfter, p0]; wr_omega)]
+        have heq1 : (⟨2 * p0 + 1, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 1, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
+        have heq2 : (⟨2 * p0, by dsimp [P', addLoopAfter, toMap, p0]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p0]; wr_omega)
         rw [heq1, heq2, hto_1, hto_0, Map.extT2_new3]
-      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; omega)
-        rw [hz', P'.toMap_t2_even p1 (by dsimp [P', addLoopAfter, p1]; omega)]
-        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h2 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_even p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]
+        have heq1 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_2, hto_3, Map.extT2_new2]
-      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; omega)
-        rw [hz', P'.toMap_t2_odd p1 (by dsimp [P', addLoopAfter, p1]; omega)]
-        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
-        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by omega⟩ :=
-          Fin.ext (by dsimp [F_old, toMap, p1]; omega)
+      · have hz' : z = ⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1] at h3 ⊢; wr_omega)
+        rw [hz', P'.toMap_t2_odd p1 (by dsimp [P', addLoopAfter, p1]; wr_omega)]
+        have heq1 : (⟨2 * p1 + 1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 3, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
+        have heq2 : (⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩ : Fin P'.toMap.F) = ⟨F_old + 2, by wr_omega⟩ :=
+          Fin.ext (by dsimp [F_old, toMap, p1]; wr_omega)
         rw [heq1, heq2, hto_3, hto_2, Map.extT2_new0]
 
 private theorem addLoopAfter_iso_eval {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed)
     {d : ℕ} (hd : d < 2 * P.m) :
     let iso := P.addLoopAfter_iso hP hCl hd
-    (iso.equiv ⟨2 * (2 * P.m + 1), by dsimp [addLoopAfter, toMap]; omega⟩ = P.toMap.newFlag2) ∧
+    (iso.equiv ⟨2 * (2 * P.m + 1), by dsimp [addLoopAfter, toMap]; wr_omega⟩ = P.toMap.newFlag2) ∧
     (∀ z : Fin P.toMap.F,
-      iso.equiv ⟨z.1, by have := z.2; dsimp [addLoopAfter, toMap] at *; omega⟩ = P.toMap.oldFlag z) := by
+      iso.equiv ⟨z.1, by have := z.2; dsimp [addLoopAfter, toMap] at *; wr_omega⟩ = P.toMap.oldFlag z) := by
   refine ⟨?_, fun z => ?_⟩
   · change (if h : 2 * (2 * P.m + 1) < P.toMap.F then _ else _) = P.toMap.newFlag2
     have hF : P.toMap.F = 4 * P.m := rfl
-    have hval : 2 * (2 * P.m + 1) = 4 * P.m + 2 := by omega
-    simp only [hF, hval, show ¬ 4 * P.m + 2 < 4 * P.m by omega, ↓reduceDIte,
-      show 4 * P.m + 2 ≠ 4 * P.m by omega,
-      show 4 * P.m + 2 ≠ 4 * P.m + 1 by omega, ↓reduceIte]
+    have hval : 2 * (2 * P.m + 1) = 4 * P.m + 2 := by wr_omega
+    simp only [hF, hval, show ¬ 4 * P.m + 2 < 4 * P.m by wr_omega, ↓reduceDIte,
+      show 4 * P.m + 2 ≠ 4 * P.m by wr_omega,
+      show 4 * P.m + 2 ≠ 4 * P.m + 1 by wr_omega, ↓reduceIte]
   · change (if h : z.1 < P.toMap.F then _ else _) = P.toMap.oldFlag z
     simp [z.2]
 
@@ -1453,13 +1453,13 @@ theorem addLoopAfter_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed
     (hd : d < 2 * P.m) :
     let P' := P.addLoopAfter d
     let p1 := 2 * P.m + 1
-    let fMono : Fin P'.toMap.F := ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; omega⟩
-    let emb : Fin P.toMap.F → Fin P'.toMap.F := fun z => ⟨z.1, by have := z.2; dsimp [P', addLoopAfter, toMap] at *; omega⟩
+    let fMono : Fin P'.toMap.F := ⟨2 * p1, by dsimp [P', addLoopAfter, toMap, p1]; wr_omega⟩
+    let emb : Fin P.toMap.F → Fin P'.toMap.F := fun z => ⟨z.1, by have := z.2; dsimp [P', addLoopAfter, toMap] at *; wr_omega⟩
     P'.origin p1 = P.origin d ∧
     P'.toMap.faceStep fMono = fMono ∧
     P'.toMap.faceLength fMono = 1 ∧
     (∀ f : Fin P.toMap.F,
-      ¬ P.toMap.SameFace ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩ f →
+      ¬ P.toMap.SameFace ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩ f →
       (∀ k, P'.toMap.faceStep^[k] (emb f) = emb (P.toMap.faceStep^[k] f)) ∧
       P'.toMap.faceLength (emb f) = P.toMap.faceLength f ∧
       ¬ P'.toMap.SameFace fMono (emb f) ∧
@@ -1467,14 +1467,14 @@ theorem addLoopAfter_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed
   intro P' p1 fMono emb
   have hP' := P.addLoopAfter_isValid hP hd
   have hCl' := (P.addLoopAfter_sphere hP hCl hd).2.1
-  let x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; omega⟩
+  let x : Fin P.toMap.F := ⟨2 * P.nextDart d, by dsimp [toMap]; have := P.nextDart_lt hP hd; wr_omega⟩
   let iso : Map.Iso P'.toMap (P.toMap.addLoop x) := P.addLoopAfter_iso hP hCl hd
   have hMono_iso : iso.equiv fMono = P.toMap.newFlag2 := (P.addLoopAfter_iso_eval hP hCl hd).1
   have hemb_iso : ∀ z : Fin P.toMap.F, iso.equiv (emb z) = P.toMap.oldFlag z :=
     (P.addLoopAfter_iso_eval hP hCl hd).2
   have horig_p1 : P'.origin p1 = P.origin d := P.addLoopAfter_origin_p1 hP d
-  have hsf_x_tw : P.toMap.SameFace ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩ x := by
-    have hf : P.toMap.faceStep ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; omega⟩ = x := by
+  have hsf_x_tw : P.toMap.SameFace ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩ x := by
+    have hf : P.toMap.faceStep ⟨2 * twin d, by dsimp [toMap]; have := twin_lt hd; wr_omega⟩ = x := by
       simpa [x, twin_invol] using P.toMap_faceStep_even hP (twin d) (twin_lt hd)
     rw [← hf]; exact P.toMap.sameFace_faceStep _
   have hmono_fix : P'.toMap.faceStep fMono = fMono := by
@@ -1489,7 +1489,7 @@ theorem addLoopAfter_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed
     have hpos := hCl'.faceLength_pos fMono
     unfold Map.faceLength at hpos ⊢
     dsimp only [P'] at hle ⊢
-    omega
+    wr_omega
   have hstep_any : ∀ (z : Fin P.toMap.F), ¬ P.toMap.SameFace x z →
       ∀ k, P'.toMap.faceStep^[k] (emb z) = emb (P.toMap.faceStep^[k] z) := by
     intro z hnz k
@@ -1499,7 +1499,7 @@ theorem addLoopAfter_faces {P : PosRot} (hP : P.IsValid) (hCl : P.toMap.IsClosed
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih]
       apply iso.equiv.injective
       rw [iso.map_faceStep, hemb_iso, hemb_iso]
-      set w := P.toMap.faceStep^[k] z
+      wr_set w := P.toMap.faceStep^[k] z
       have hsfw : ¬ P.toMap.SameFace x w := fun h =>
         hnz (h.trans (P.toMap.sameFace_faceStep_iterate z k).symm)
       have hne1 : P.toMap.t0 w ≠ x := fun h => hsfw (h ▸ (P.toMap.sameFace_t0 w).symm)

@@ -98,8 +98,8 @@ theorem blk_words :
     · simp only [h, ↓reduceIte]
       rw [pc.blk_val_of_lt ⟨i, by simpa [BandKind.blocks] using hi⟩ h, pc.sw_getD i h]
     · simp only [h, ↓reduceIte]
-      rw [pc.blk_val_of_ge ⟨i, by simpa [BandKind.blocks] using hi⟩ (show r ≤ i by omega),
-        pc.sw_getD (2 * r - 1 - i) (by omega), piw_getD]
+      rw [pc.blk_val_of_ge ⟨i, by simpa [BandKind.blocks] using hi⟩ (show r ≤ i by wr_omega),
+        pc.sw_getD (2 * r - 1 - i) (by wr_omega), piw_getD]
 
 /-- The radial path pairs of the guards: the rotated red and blue ends of each guard. -/
 theorem guardPairs_eq : pc.guardPairs = pc.guards.map fun g =>
@@ -112,7 +112,7 @@ theorem guardPairs_eq : pc.guardPairs = pc.guards.map fun g =>
   have := (I.π g).2
   simp only [Function.comp_apply]
   rw [List.getD_eq_getElem _ _ (by rw [I.qPairs_length]; exact g.2), I.qPairs_getElem,
-    gapIndex_of_lt _ (by omega), gapIndex_of_lt _ (by omega)]
+    gapIndex_of_lt _ (by wr_omega), gapIndex_of_lt _ (by wr_omega)]
   rfl
 
 /-- The radial path pairs of the guards as words. -/
@@ -127,9 +127,9 @@ theorem guardPairs_words :
   rw [pc.blue_val g, piw_getD g]
   congr 1
   rcases pc.guard_red_val g with ⟨h, e⟩ | ⟨h, e⟩ <;> rw [e]
-  · rw [Nat.mod_eq_of_lt (by omega)]
-  · rw [show g.1 + I.t - pc.sel0 = g.1 - pc.sel0 + I.t by omega, Nat.add_mod_right,
-      Nat.mod_eq_of_lt (by omega)]
+  · rw [Nat.mod_eq_of_lt (by wr_omega)]
+  · rw [show g.1 + I.t - pc.sel0 = g.1 - pc.sel0 + I.t by wr_omega, Nat.add_mod_right,
+      Nat.mod_eq_of_lt (by wr_omega)]
 
 /-- A radial path index lies in gap `o` exactly when it lies strictly between the two ends of the
 gap. -/
@@ -139,7 +139,7 @@ theorem inGap_iff (o : Fin BandKind.planar.openings) {n : ℕ} (hn : n < I.t) :
         n < l108GapHi (l108PiWords I.π) pc.sw I.t r o.1 := by
   have hr := pc.hr
   have hl0 := pc.sw_getD0
-  have hl1 := pc.sw_getD (r - 1) (by omega)
+  have hl1 := pc.sw_getD (r - 1) (by wr_omega)
   match o with
   | ⟨0, _⟩ =>
     simp only [l108GapLo, l108GapHi, ↓reduceIte]
@@ -147,12 +147,12 @@ theorem inGap_iff (o : Fin BandKind.planar.openings) {n : ℕ} (hn : n < I.t) :
     constructor
     · intro h
       simp only [BandKind.InGap, ↓reduceIte] at h
-      have h1 := h.1 ⟨r - 1, by simp [BandKind.blocks]; omega⟩ (by simp; omega)
-      have h2 := h.2 ⟨r, by simp [BandKind.blocks]; omega⟩ (le_refl _)
-      rw [pc.blk_val_of_lt _ (by simp; omega)] at h1
+      have h1 := h.1 ⟨r - 1, by simp [BandKind.blocks]; wr_omega⟩ (by simp; wr_omega)
+      have h2 := h.2 ⟨r, by simp [BandKind.blocks]; wr_omega⟩ (le_refl _)
+      rw [pc.blk_val_of_lt _ (by simp; wr_omega)] at h1
       rw [pc.blk_val_of_ge _ (le_refl _)] at h2
       refine ⟨h1, ?_⟩
-      have e : (⟨2 * r - 1 - r, by omega⟩ : Fin r) = ⟨r - 1, by omega⟩ := Fin.ext (by simp; omega)
+      have e : (⟨2 * r - 1 - r, by wr_omega⟩ : Fin r) = ⟨r - 1, by wr_omega⟩ := Fin.ext (by simp; wr_omega)
       simp only [e] at h2
       exact h2
     · rintro ⟨h1, h2⟩
@@ -163,9 +163,9 @@ theorem inGap_iff (o : Fin BandKind.planar.openings) {n : ℕ} (hn : n < I.t) :
     constructor
     · intro h
       simp only [BandKind.InGap, one_ne_zero, ↓reduceIte] at h
-      have h1 := h ⟨2 * r - 1, by simp [BandKind.blocks]; omega⟩
-      rw [pc.blk_val_of_ge _ (by simp; omega)] at h1
-      have e : (⟨2 * r - 1 - (2 * r - 1), by omega⟩ : Fin r) = ⟨0, hr⟩ := Fin.ext (by simp)
+      have h1 := h ⟨2 * r - 1, by simp [BandKind.blocks]; wr_omega⟩
+      rw [pc.blk_val_of_ge _ (by simp; wr_omega)] at h1
+      have e : (⟨2 * r - 1 - (2 * r - 1), by wr_omega⟩ : Fin r) = ⟨0, hr⟩ := Fin.ext (by simp)
       simp only [e] at h1
       exact ⟨h1, hn⟩
     · rintro ⟨h1, _⟩
@@ -287,8 +287,8 @@ theorem in107_pre {D : ℕ → ℕ} (hM : M = lemma108M D p B) (hr : r = max (D 
   have hc : I.cropC.1 + D p * x < I.t := by
     have := I.t_eq; have := I.u_ge
     show 6 * I.u + 13 + D p * x < I.t
-    omega
-  exact ⟨I.hp, by show 10 ≤ x; omega, I.hS, I.hKp, I.cyl.hCyl, I.cyl.ht_pos, I.cropC.2,
+    wr_omega
+  exact ⟨I.hp, by show 10 ≤ x; wr_omega, I.hS, I.hKp, I.cyl.hCyl, I.cyl.ht_pos, I.cropC.2,
     I.rotRay_isRays pc.shift, hc, hDx, pc.blk_strictMono, pc.bandL_length,
     pc.linkage107 I.cropC I.crop0_lt_cropC, pc.guardPairs_outside, pc.gap_strictMono,
     pc.gap_inGap⟩

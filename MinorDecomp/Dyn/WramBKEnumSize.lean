@@ -149,9 +149,9 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
   sep_apply (show Assn.block pscrEval (bkEvalScrWords tw W) =
     ⨆ initS : List ℕ, ⌜initS.length = bkEvalScrWords tw W⌝ * Assn.list pscrEval initS from rfl)
   sep_words
-  have hscr_pos : 0 < bkEvalScrWords tw W := by unfold bkEvalScrWords bkStateWords; omega
+  have hscr_pos : 0 < bkEvalScrWords tw W := by unfold bkEvalScrWords bkStateWords; wr_omega
   have hscr_end : pscrEval + bkEvalScrWords tw W ≤ 2 ^ ws := by
-    have := hwords_8 (List.ne_nil_of_length_pos (by rw [h]; exact hscr_pos)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by rw [h]; exact hscr_pos)); wr_omega
   sep_apply (Assn.list_le_block (a := pscrEval) h)
   let M0 := bkMaxNodes W
   have hM0_def : bkMaxNodes W = M0 := rfl
@@ -159,26 +159,26 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
   generalize hcap_def : M0 * str0 = cap0
   generalize hstW_def : bkStateWords tw W = stW0
   have hM_eq : 2 * (W + 1) * (W + 1) + 7 * (W + 1) = M0 := by rw [← hM0_def]; unfold bkMaxNodes; ring
-  have hstr_eq : W + 2 * tw + 6 = str0 := by rw [← hstr_def]; unfold bkNodeWords; omega
-  have hstW_eq : 1 + cap0 = stW0 := by rw [← hstW_def, ← hcap_def, ← hstr_def, ← hM0_def]; unfold bkStateWords; omega
+  have hstr_eq : W + 2 * tw + 6 = str0 := by rw [← hstr_def]; unfold bkNodeWords; wr_omega
+  have hstW_eq : 1 + cap0 = stW0 := by rw [← hstW_def, ← hcap_def, ← hstr_def, ← hM0_def]; unfold bkStateWords; wr_omega
   have hscr_sum : bkEvalScrWords tw W = stW0 + cap0 + bkCheckYZScrWords tw W := by
     unfold bkEvalScrWords; rw [hM0_def, hstr_def, hcap_def, hstW_def]
   have hcap_out_pos : 1 ≤ capOut := le_trans (bkMaxStates_pos tw W) hcapOut
   have hstW_le_cap : stW0 ≤ capOut * stW0 := Nat.le_mul_of_pos_left stW0 hcap_out_pos
-  have hstW_lt : stW0 < 2 ^ ws := by rw [← hstW_def] at hstW_le_cap; omega
+  have hstW_lt : stW0 < 2 ^ ws := by rw [← hstW_def] at hstW_le_cap; wr_omega
   have hM_le_stW : M0 ≤ stW0 := by rw [← hM0_def, ← hstW_def]; exact bkMaxNodes_le_stateWords tw W
-  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by omega
-  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by omega
-  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by omega
-  have hstr_lt : str0 < 2 ^ ws := by rw [← hstr_def]; exact bkNodeWords_lt_of_stateWords (by omega)
-  have hcap_lt : cap0 < 2 ^ ws := by omega
+  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by wr_omega
+  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by wr_omega
+  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by wr_omega
+  have hstr_lt : str0 < 2 ^ ws := by rw [← hstr_def]; exact bkNodeWords_lt_of_stateWords (by wr_omega)
+  have hcap_lt : cap0 < 2 ^ ws := by wr_omega
   have hyz_ge : stW0 + bkWorkScrWords tw W ≤ bkCheckYZScrWords tw W := by
-    unfold bkCheckYZScrWords bkCheckZScrWords; rw [hstW_def]; omega
-  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkValidScrWords; omega
-  have hws_ob : bkStateWords tw W + 16 < 2 ^ ws := by omega
-  have hpbounds_lt : pscrEval + stW0 < 2 ^ ws := by omega
-  have hpact_lt : pscrEval + 1 < 2 ^ ws := by omega
-  have h1_ws : 1 < 2 ^ ws := by omega
+    unfold bkCheckYZScrWords bkCheckZScrWords; rw [hstW_def]; wr_omega
+  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkValidScrWords; wr_omega
+  have hws_ob : bkStateWords tw W + 16 < 2 ^ ws := by wr_omega
+  have hpbounds_lt : pscrEval + stW0 < 2 ^ ws := by wr_omega
+  have hpact_lt : pscrEval + 1 < 2 ^ ws := by wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step; rw [hM_eq] at hM; subst M
   sep_step; rw [hstr_eq] at hstride; subst stride
   sep_step -- cap := M0 * str0
@@ -216,13 +216,13 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
   have hob_ws : m * bkNodeWords tw W + bkNodeWords tw W + 16 < 2 ^ ws := by
     rw [hstr_def]; have : str0 ≤ cap0 := by
       rw [← hcap_def]; exact Nat.le_mul_of_pos_left str0 (by rw [← hM0_def]; unfold bkMaxNodes; positivity)
-    omega
+    wr_omega
   sep_apply (show Assn.block (pscrEval + stW0) (m * str0) =
     Assn.block (pscrEval + stW0) (m * bkNodeWords tw W) from by rw [hstr_def])
   sep_step -- odoBoundsP
   generalize hL0_def : m * str0 = L0
   have hL0_le_cap : L0 ≤ cap0 := by rw [← hL0_def]; exact hL_le_cap
-  have hL0_lt : L0 < 2 ^ ws := by omega
+  have hL0_lt : L0 < 2 ^ ws := by wr_omega
   sep_step -- L := m * str0
   rw [hL0_def]
   sep_step -- pact := pqB + 1
@@ -236,7 +236,7 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
     calc (bkOdoBounds tw W B.card m).prod
         ≤ ((m + 1) * 2 ^ (W + 1) * (2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ m := bkOdoBounds_prod_le tw W B.card m
       _ ≤ ((M0 + 1) * 2 ^ (W + 1) * (2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ m :=
-          Nat.pow_le_pow_left (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega)))) m
+          Nat.pow_le_pow_left (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega)))) m
       _ ≤ ((M0 + 1) * 2 ^ (W + 1) * (2 * tw + 4) * (tw + 2) ^ (2 * tw + 3)) ^ M0 :=
           Nat.pow_le_pow_right (by positivity) hmM
   generalize hstepC_def : Tstep tw W B.card qs1.length qs2.length + Todo cap0 + 100 = stepC
@@ -267,7 +267,7 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
     with ⟨more, cur, qsOut, r0⟩
   · rw [BKEnumSizeInv_def] at hinv
     rcases hinv with ⟨hinv_0, hinv_1, hinv_2, _⟩
-    have hmore1 : more = 1 := by omega
+    have hmore1 : more = 1 := by wr_omega
     have hrepCur := hinv_2 hmore1
     have hcur_len_L0 : cur.length = L0 := by rw [hinv_1.1, hbs_len]
     have hcur_len_m : cur.length = m * bkNodeWords tw W := by rw [hcur_len_L0, ← hL0_def, ← hstr_def]
@@ -276,15 +276,15 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
     have hmeas_dec : (if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0) <
         (if more = 1 then bs.prod - odoVal cur bs else 0) := by
       cases hm_b : (odoNextModel cur bs).1 with
-      | true => have hv_eq := hstep_spec.2.2.1 hm_b; simp only [↓reduceIte, hmore1, hv_eq]; omega
-      | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, hmore1]; omega
+      | true => have hv_eq := hstep_spec.2.2.1 hm_b; simp only [↓reduceIte, hmore1, hv_eq]; wr_omega
+      | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, hmore1]; wr_omega
     have hcred_dec : (if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0) * stepC ≤
         (bs.prod - odoVal cur bs - 1) * stepC := by
       cases hm_b : (odoNextModel cur bs).1 with
       | true =>
         have hv_eq := hstep_spec.2.2.1 hm_b
         simp only [↓reduceIte, hv_eq]
-        have h1 : bs.prod - (odoVal cur bs + 1) = bs.prod - odoVal cur bs - 1 := by omega
+        have h1 : bs.prod - (odoVal cur bs + 1) = bs.prod - odoVal cur bs - 1 := by wr_omega
         rw [h1]
       | false => simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one, Nat.zero_mul]; exact Nat.zero_le _
     have hcred_dec' : ((if (if (odoNextModel cur bs).1 then 1 else 0) = 1 then bs.prod - odoVal (odoNextModel cur bs).2 bs else 0 : ℕ) : ℤ) * (stepC : ℤ) ≤
@@ -293,7 +293,7 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
       rw [← hstepC_def]; push_cast; ring
     have hstep_mul : ((bs.prod - odoVal cur bs : ℕ) : ℤ) * (stepC : ℤ) =
         (stepC : ℤ) + ((bs.prod - odoVal cur bs - 1 : ℕ) : ℤ) * (stepC : ℤ) := by
-      have : bs.prod - odoVal cur bs = 1 + (bs.prod - odoVal cur bs - 1) := by omega
+      have : bs.prod - odoVal cur bs = 1 + (bs.prod - odoVal cur bs - 1) := by wr_omega
       conv_lhs => rw [this]
       push_cast; ring
     have hnext_len : (odoNextModel cur bs).2.length = m * bkNodeWords tw W := by
@@ -316,9 +316,9 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
       have h1 := hrepNext hX hY hZ; rwa [hbs_def] at h1
     sep_step -- _r := 0
     · rw [hcur_len_L0, hmore1]; simp only [↓reduceIte]
-      zify at hTodo_le; linarith
+      zify at hTodo_le; wr_linarith
     · rw [BKEnumSizeInv_def]
-      refine ⟨by split_ifs <;> omega, hstep_spec.1, fun h1 => ?_, fun h0 => ?_⟩
+      refine ⟨by split_ifs <;> wr_omega, hstep_spec.1, fun h1 => ?_, fun h0 => ?_⟩
       · have htrue : (odoNextModel cur bs).1 = true := by
           cases h : (odoNextModel cur bs).1
           · rw [h] at h1; simp at h1
@@ -353,13 +353,13 @@ theorem bkEnumSize_meets {ws : ℕ} {prog : Program}
     rw [h_1]
     dsimp only [M0] at hmul hTob_le
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    zify at hTob_le; linarith
+    zify at hTob_le; wr_linarith
   · rw [BKEnumSizeInv_def]
     have hrep_zero : odoVal (List.replicate L0 0) bs = 0 := by
       rw [show List.replicate L0 0 = List.replicate bs.length 0 by rw [hbs_len]]
       exact odoVal_replicate_zero bs
-    refine ⟨by omega, ⟨by simp [hbs_len], fun k hk => by simp [hbs_pos _ (List.getElem_mem (by rw [hbs_len]; simpa using hk))]⟩,
-      fun _ => ?_, fun h0 => by omega⟩
+    refine ⟨by wr_omega, ⟨by simp [hbs_len], fun k hk => by simp [hbs_pos _ (List.getElem_mem (by rw [hbs_len]; simpa using hk))]⟩,
+      fun _ => ?_, fun h0 => by wr_omega⟩
     rw [hrep_zero, bkTargetSetStep_zero]; exact hrepIn'
 
 end BKEnumSize

@@ -121,18 +121,18 @@ lemma dynShrink_word_bounds {ws M k numColors n cap pScr : ℕ} {φ : MSO2Formul
   have hsub := dynShrinkLeanNeed_subbounds M k n
   have hscr_le : (2 + 2 * (k * n + 1)) + 9 + dynShrinkLeanNeed M k n +
       2 * dynCap M k n ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords; dsimp only; omega
+    unfold dynShrinkScrWords; dsimp only; wr_omega
   have hscr_wb : dynShrinkScrWords M k n + 512 ≤ dynShrinkWordBound M k numColors φ n := by
-    unfold dynShrinkWordBound; dsimp only; omega
+    unfold dynShrinkWordBound; dsimp only; wr_omega
   have hz_le : 2 * (n + dynCap M k n) ≤ dynShrinkScrWords M k n :=
     dynScrZeroWords_le_shrinkScr hM1
   have h14_le : 14 + 7 * (3 * k + 3) ≤ (2 * (M * (n + 1))) * (14 + 7 * (3 * k + 3)) :=
-    Nat.le_mul_of_pos_left _ (Nat.mul_pos (by decide) (Nat.mul_pos (by omega) (Nat.succ_pos n)))
+    Nat.le_mul_of_pos_left _ (Nat.mul_pos (by decide) (Nat.mul_pos (by wr_omega) (Nat.succ_pos n)))
   have hln_eq : 8 + (8 + (M * (n + 1) + (3 * (M * (n + 1))) * (3 * k + 3 + 4) + 8) +
       (12 * (M * (n + 1)) + 16)) +
       ((2 * (M * (n + 1))) * (14 + 7 * (3 * k + 3)) + 6 * (3 * k + 3) + 32) =
       dynShrinkLeanNeed M k n := rfl
-  refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩, hz_le⟩
+  refine ⟨⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩, hz_le⟩
 
 /-- Credit-budget bound combining Phases 1, 2a, 2b, and the `2 * (n + cap)` scratch zeroing `fill`
 into `(K1 + K2a + K2b + 4 * Kfill + 300) * ((n + 1) * dynShrinkCostConst M k numColors φ)`. -/
@@ -144,27 +144,27 @@ lemma dynShrink_credit_bound {M k numColors n cap K1 K2a K2b Kfill : ℕ}
       Kfill * (2 * (n + cap) + 1) + 250 ≤
     (K1 + K2a + K2b + 4 * Kfill + 300) * ((n + 1) * CC) := by
   dsimp only
-  set CC := dynShrinkCostConst M k numColors φ
-  set X := (n + 1) * CC
-  have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; omega
+  wr_set CC := dynShrinkCostConst M k numColors φ
+  wr_set X := (n + 1) * CC
+  have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; wr_omega
   have hX1 : 1 ≤ X := Nat.mul_pos (Nat.succ_pos n) hCC1
   have hcap_lin : cap ≤ dynCapFactor M k * (n + 1) := hcap ▸ dynCap_le_factor_mul M k n
   have hCF_le : dynCapFactor M k ≤ CC := by
     unfold CC dynShrinkCostConst; dsimp only
     have hpos : 1 ≤ dynBagCap k * dynBagCap k + clEvalCost (leanSmallClosureC k) (dynEllAut k) +
-        witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by omega
+        witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by wr_omega
     have := Nat.le_mul_of_pos_right (dynCapFactor M k) hpos
-    omega
+    wr_omega
   have hcap_X : cap ≤ X := by
     calc cap ≤ dynCapFactor M k * (n + 1) := hcap_lin
       _ = (n + 1) * dynCapFactor M k := by ring
       _ ≤ (n + 1) * CC := Nat.mul_le_mul_left _ hCF_le
   have hn_X : n + 1 ≤ X := Nat.le_mul_of_pos_right _ hCC1
-  have hfill_le : 2 * (n + cap) + 1 ≤ 4 * X := by omega
+  have hfill_le : 2 * (n + cap) + 1 ≤ 4 * X := by wr_omega
   have hf1 : Kfill * (2 * (n + cap) + 1) ≤ Kfill * (4 * X) := Nat.mul_le_mul_left Kfill hfill_le
-  have h250 : 250 ≤ 300 * X := by omega
+  have h250 : 250 ≤ 300 * X := by wr_omega
   have hr : (K1 + K2a + K2b + 4 * Kfill + 300) * X =
       K1 * X + K2a * X + K2b * X + Kfill * (4 * X) + 300 * X := by ring
-  omega
+  wr_omega
 
 end MinorDecomp.Dyn

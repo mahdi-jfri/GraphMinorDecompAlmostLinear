@@ -57,7 +57,7 @@ theorem dynScrZeroWords_add_delEdgeScr_le_initScrSize {M k n : ℕ} {h : DynHdr}
   unfold dynScrZeroWords dynDelEdgeScrWords dynInitScrSize
   rw [hn, hcap]
   dsimp only at h1 ⊢
-  omega
+  wr_omega
 
 /-- Parameter-only work factor per node on the root path of `dynDelEdge` (independent of `n`). -/
 def dynDelEdgeWorkFactor (k numColors : ℕ) (φ : MSO2Formula numColors) : ℕ :=
@@ -198,20 +198,20 @@ private lemma dynDelEdgeBody_unfold {numColors : ℕ} (h : DynHdr) (a : DynTDArr
 private lemma dynDelEdgeScr_split (p total n1 n2 : ℕ) (h : n1 + n2 ≤ total) :
     Assn.block p total =
       Assn.block p n1 * Assn.block (p + n1) n2 * Assn.block (p + n1 + n2) (total - (n1 + n2)) := by
-  have h1 : total = n1 + (n2 + (total - (n1 + n2))) := by omega
+  have h1 : total = n1 + (n2 + (total - (n1 + n2))) := by wr_omega
   conv_lhs => rw [h1, Assn.block_add, Assn.block_add]
   rw [Nat.add_assoc, mul_assoc]
 
 private lemma dynBlock_split_prefix (p total need : ℕ) (h : need ≤ total) :
     Assn.block p total = Assn.block p need * Assn.block (p + need) (total - need) := by
-  have h1 : total = need + (total - need) := by omega
+  have h1 : total = need + (total - need) := by wr_omega
   conv_lhs => rw [h1, Assn.block_add]
 
 private lemma dynList_block_rejoin (p capOut : ℕ) (xs : List ℕ) (hle : xs.length ≤ capOut) :
     Assn.list p xs * Assn.block (p + xs.length) (capOut - xs.length) ≤ Assn.block p capOut := by
   have h1 : Assn.list p xs ≤ Assn.block p xs.length := Assn.list_le_block rfl
   have h2 := Assn.mul_le_mul_of_le h1 (le_refl (Assn.block (p + xs.length) (capOut - xs.length)))
-  rw [← Assn.block_add, show xs.length + (capOut - xs.length) = capOut by omega] at h2
+  rw [← Assn.block_add, show xs.length + (capOut - xs.length) = capOut by wr_omega] at h2
   exact h2
 
 private lemma dynDelEdge_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula numColors} {hp : ℕ}
@@ -239,25 +239,25 @@ private lemma dynDelEdge_ws_facts {numColors ws M k n : ℕ} {φ : MSO2Formula n
     n + cap < 2 ^ ws ∧
     36 < 2 ^ ws := by
   intro ell B cCl cap Scl A Q Swit σ hL clScr witScr
-  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by omega
+  have hbound : dynOpsWsBound M k numColors φ n < 2 ^ ws := by wr_omega
   unfold dynOpsWsBound at hbound
   dsimp only at hbound
   have hcap_pos : 4 ≤ cap := dynCap_pos M k n
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
   have hcap_le_BB : cap ≤ cap * (B * B) :=
-    Nat.le_mul_of_pos_right cap (Nat.mul_pos (by omega) (by omega))
+    Nat.le_mul_of_pos_right cap (Nat.mul_pos (by wr_omega) (by wr_omega))
   have hn_lt_cap : n < cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    omega
-  have hScl_le : Scl ≤ cap * Scl := Nat.le_mul_of_pos_left Scl (by omega)
-  have hSwit_le : Swit ≤ cap * Swit := Nat.le_mul_of_pos_left Swit (by omega)
+    wr_omega
+  have hScl_le : Scl ≤ cap * Scl := Nat.le_mul_of_pos_left Scl (by wr_omega)
+  have hSwit_le : Swit ≤ cap * Swit := Nat.le_mul_of_pos_left Swit (by wr_omega)
   change cap + cap * (B * B) + cap * Scl + cap * Swit + 3 * B + clScr + witScr + hL +
     2 * cCl * (cap + 1) + n + 2 ^ numColors + 3 ^ B + σ * 2 * Q * Q + Q + 256 < 2 ^ ws at hbound
   generalize 2 ^ numColors = p2 at hbound
   generalize 3 ^ B = p3 at hbound
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega⟩
 
 private lemma dynDelEdge_cost_bound {K1 K2 K3 K4 M k numColors n pathLen : ℕ}
     {φ : MSO2Formula numColors}
@@ -274,41 +274,41 @@ private lemma dynDelEdge_cost_bound {K1 K2 K3 K4 M k numColors n pathLen : ℕ}
   intro ell B cCl Q hL
   unfold dynDelEdgeCost dynDelEdgeWorkFactor
   dsimp only
-  set W1 := B + 1
-  set W2 := clEvalCost cCl ell + ell + 2
-  set W3 := witEvalCost ell Q + ell + 2
-  set W := W1 + W2 + W3 + 4
+  wr_set W1 := B + 1
+  wr_set W2 := clEvalCost cCl ell + ell + 2
+  wr_set W3 := witEvalCost ell Q + ell + 2
+  wr_set W := W1 + W2 + W3 + 4
   have h1 : K1 * W1 ≤ K1 * (W * (hL + 1)) :=
-    Nat.mul_le_mul_left K1 (le_trans (by omega : W1 ≤ W) (Nat.le_mul_of_pos_right W (by omega)))
+    Nat.mul_le_mul_left K1 (le_trans (by wr_omega : W1 ≤ W) (Nat.le_mul_of_pos_right W (by wr_omega)))
   have h2 : K2 * (hL + 2) ≤ K2 * (W * (hL + 1)) := by
-    have : hL + 2 ≤ 4 * (hL + 1) := by omega
-    exact Nat.mul_le_mul_left K2 (le_trans this (Nat.mul_le_mul_right (hL + 1) (by omega : 4 ≤ W)))
+    have : hL + 2 ≤ 4 * (hL + 1) := by wr_omega
+    exact Nat.mul_le_mul_left K2 (le_trans this (Nat.mul_le_mul_right (hL + 1) (by wr_omega : 4 ≤ W)))
   have h3 : K3 * (pathLen * W2 + 1) ≤ K3 * (W * (hL + 1)) := by
     have ha : pathLen * W2 ≤ hL * W2 := Nat.mul_le_mul_right W2 hlen
     have hb : hL * W2 + 1 ≤ (hL + 1) * W2 := by
       have : (hL + 1) * W2 = hL * W2 + W2 := by ring
-      have : 1 ≤ W2 := by omega
-      omega
-    have hc : (hL + 1) * W2 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by omega)
+      have : 1 ≤ W2 := by wr_omega
+      wr_omega
+    have hc : (hL + 1) * W2 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by wr_omega)
     rw [Nat.mul_comm (hL + 1) W] at hc
-    exact Nat.mul_le_mul_left K3 (le_trans (by omega) hc)
+    exact Nat.mul_le_mul_left K3 (le_trans (by wr_omega) hc)
   have h4 : K4 * (pathLen * W3 + 1) ≤ K4 * (W * (hL + 1)) := by
     have ha : pathLen * W3 ≤ hL * W3 := Nat.mul_le_mul_right W3 hlen
     have hb : hL * W3 + 1 ≤ (hL + 1) * W3 := by
       have : (hL + 1) * W3 = hL * W3 + W3 := by ring
-      have : 1 ≤ W3 := by omega
-      omega
-    have hc : (hL + 1) * W3 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by omega)
+      have : 1 ≤ W3 := by wr_omega
+      wr_omega
+    have hc : (hL + 1) * W3 ≤ (hL + 1) * W := Nat.mul_le_mul_left (hL + 1) (by wr_omega)
     rw [Nat.mul_comm (hL + 1) W] at hc
-    exact Nat.mul_le_mul_left K4 (le_trans (by omega) hc)
+    exact Nat.mul_le_mul_left K4 (le_trans (by wr_omega) hc)
   have h5 : 250 ≤ 250 * (W * (hL + 1)) :=
-    Nat.le_mul_of_pos_right 250 (Nat.mul_pos (by omega) (by omega))
+    Nat.le_mul_of_pos_right 250 (Nat.mul_pos (by wr_omega) (by wr_omega))
   have hsum : (K1 + K2 + K3 + K4 + 250) * (W * (hL + 1)) =
       K1 * (W * (hL + 1)) + K2 * (W * (hL + 1)) + K3 * (W * (hL + 1)) +
       K4 * (W * (hL + 1)) + 250 * (W * (hL + 1)) := by ring
   change K1 * W1 + K2 * (hL + 2) + K3 * (pathLen * W2 + 1) + K4 * (pathLen * W3 + 1) + 250 ≤
     (K1 + K2 + K3 + K4 + 250) * (W * (hL + 1))
-  omega
+  wr_omega
 
 end DynDelEdgeHelpers
 
@@ -348,7 +348,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hws_all := dynDelEdge_ws_facts hM hws_hp
   have hscr_pos : 0 < d.h.scrSize - dynScrZeroWords d.h := by
     have := dynCap_pos M k d.s.n
-    unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; omega
+    unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le; wr_omega
   have hbounds : d.m < leanShrinkThreshLin M k d.s.n ∧
       d.D.tree.height d.D.tree.root < leanHeightLimitLin M k d.s.n ∧
       dynScrZeroWords d.h + dynDelEdgeScrWords M k d.s.n ≤ d.h.scrSize :=
@@ -360,16 +360,16 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
       Assn.list (d.h.pScr + dynScrZeroWords d.h) scrInit from rfl)
   sep_words
   have hpScr_end : d.h.pScr + d.h.scrSize ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5
   sep_apply (Assn.list_le_block (a := d.h.pScr + dynScrZeroWords d.h) h)
   sep_apply (dynDelEdgeHeap_hdr_split d.b d.h d.a d.s φ)
   have htoList_len : d.h.toList.length = 36 := d.h.toList_length
   sep_words
   have hb_end : d.b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega))
-    omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega))
+    wr_omega
   clear hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6
   -- Step through header loads (22 loads) with only 4 live atoms and no heavy bounds in context
   sep_step -- n := mem[b]
@@ -423,7 +423,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   -- Now unfold `dynDelEdgeBody` for the 4 procedure calls
   sep_apply (dynDelEdgeBody_unfold d.h d.a d.s φ)
   -- Call 1: `dynClearEdgeH`
-  set xNode := d.D.toRootedTD.topEdgeNode hvalid.isAnn.1
+  wr_set xNode := d.D.toRootedTD.topEdgeNode hvalid.isAnn.1
     (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv)
   let clrIn : DynClearEdgeHIn := {
     cap := d.h.cap, n := d.s.n, B := d.h.B, u := d.u, v := d.v,
@@ -436,16 +436,16 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have htu_lt : d.a.top.getD d.u 0 < d.h.cap := by
     have h1 : d.a.top.getD d.u d.h.cap =
       d.nid (d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr hu)) := hvalid.clRep.top_eq d.u hu
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢; rw [h1]; exact hvalid.clRep.nid_lt _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢; rw [h1]; exact hvalid.clRep.nid_lt _
   have htv_lt : d.a.top.getD d.v 0 < d.h.cap := by
     have h1 : d.a.top.getD d.v d.h.cap =
       d.nid (d.D.toRootedTD.topNode hvalid.isAnn.1 (Finset.mem_range.mpr hv)) := hvalid.clRep.top_eq d.v hv
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢; rw [h1]; exact hvalid.clRep.nid_lt _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢; rw [h1]; exact hvalid.clRep.nid_lt _
   have hHsp := (d.D.toRootedTD.topEdgeNode_spec hvalid.isAnn.1
     (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv) hadj).1
   have hHcard : (bagFinGraph (d.D.bag xNode) (d.D.edges xNode)).verts.card ≤ d.h.B := by
     rw [hB]; change (d.D.bag xNode).card ≤ dynBagCap k
-    have := hvalid.width_le xNode; unfold dynBagCap dynEllAut; omega
+    have := hvalid.width_le xNode; unfold dynBagCap dynEllAut; wr_omega
   have hclr_hlen : d.a.height.length = d.h.cap := hvalid.clRep.wellSized.2.2.2.2.2.2.2.1
   have hclr_bllen : d.a.bagLen.length = d.h.cap := hvalid.clRep.wellSized.2.2.2.2.1
   have hclr_baglen : d.a.bag.length = d.h.cap * d.h.B := by rw [hB]; exact hvalid.clRep.wellSized.2.2.2.2.2.1
@@ -469,7 +469,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   clear hclr_ws hclr_can hclr_huH hclr_hvH hclr_hlen hclr_bllen hclr_baglen hclr_edgelen
     hclr_blx hclr_bagx hclr_edgx
   -- Set up cleared edges list
-  set edges' := flatSetRow d.a.edges (d.h.B * d.h.B) (d.nid xNode)
+  wr_set edges' := flatSetRow d.a.edges (d.h.B * d.h.B) (d.nid xNode)
     (encodeClAdj d.h.B ⟨d.D.bag xNode, (d.D.edges xNode).erase s(d.u, d.v)⟩) with hedges'_def
   have hedges'_eq : flatSetRow clrIn.edgesFlat (clrIn.B * clrIn.B) (dynClearEdgeHNode clrIn)
       (encodeClAdj clrIn.B ⟨clrIn.H.verts, clrIn.H.edges.erase s(clrIn.u, clrIn.v)⟩) = edges' := by
@@ -482,22 +482,22 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   -- Split scratch block: `pOrder` (len `cap`) + `pAutScr` (len `3*B + max clScr witScr`) + rest
   let nOrd := d.h.cap
   let fuelP := min d.h.heightL d.h.cap
-  set clScr := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
-  set witScr := witEvalScrWords (dynEllAut k)
-  set nAut := 3 * d.h.B + max clScr witScr
+  wr_set clScr := clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k)
+  wr_set witScr := witEvalScrWords (dynEllAut k)
+  wr_set nAut := 3 * d.h.B + max clScr witScr
   have hscr_fit : nOrd + nAut ≤ d.h.scrSize - dynScrZeroWords d.h := by
     unfold dynDelEdgeScrWords at hscr_le; dsimp only at hscr_le
-    dsimp only [nOrd, nAut, clScr, witScr]; rw [hcap, hB]; omega
+    dsimp only [nOrd, nAut, clScr, witScr]; rw [hcap, hB]; wr_omega
   have hz_ws : d.h.n + d.h.cap < 2 ^ ws := by rw [hn, hcap]; exact hws_all.2.2.2.2.2.2.2.2.1
   have hpScr_z1 : d.h.pScr + (d.h.n + d.h.cap) < 2 ^ ws := by
-    unfold dynScrZeroWords at hpScr_end hscr_le; omega
+    unfold dynScrZeroWords at hpScr_end hscr_le; wr_omega
   have hpOrd_eq : d.h.pScr + (d.h.n + d.h.cap) + (d.h.n + d.h.cap) =
       d.h.pScr + dynScrZeroWords d.h := by
-    unfold dynScrZeroWords; omega
-  have hpOrd_ws : d.h.pScr + dynScrZeroWords d.h < 2 ^ ws := by omega
+    unfold dynScrZeroWords; wr_omega
+  have hpOrd_ws : d.h.pScr + dynScrZeroWords d.h < 2 ^ ws := by wr_omega
   have hpAut_ws : d.h.pScr + dynScrZeroWords d.h + d.h.cap < 2 ^ ws := by
-    have : 1 ≤ nAut := by dsimp only [nAut]; have := dynBagCap_ge_19 k; rw [hB]; omega
-    dsimp only [nOrd] at hscr_fit; omega
+    have : 1 ≤ nAut := by dsimp only [nAut]; have := dynBagCap_ge_19 k; rw [hB]; wr_omega
+    dsimp only [nOrd] at hscr_fit; wr_omega
   sep_apply (dynDelEdgeScr_split (d.h.pScr + dynScrZeroWords d.h)
     (d.h.scrSize - dynScrZeroWords d.h) nOrd nAut hscr_fit)
   sep_step -- z := n + cap
@@ -516,17 +516,17 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     · rcases hex with ⟨w, rfl⟩
       have hpw := hvalid.clRep.parent_eq w
       cases hp' : d.D.tree.parent w with
-      | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; omega
+      | none => rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.h.cap at hpw; wr_omega
       | some p =>
         rw [hp'] at hpw; change d.a.par.getD (d.nid w) d.h.cap = d.nid p at hpw
         rw [hpw]; exact le_of_lt (hvalid.clRep.nid_lt p)
-    · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; omega
+    · have := (hvalid.retired_zero z hz (fun w hwe => hex ⟨w, hwe⟩)).2; wr_omega
   have hdep_le_hL : d.D.tree.depth xNode + 1 ≤ d.h.heightL := by
-    have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; omega
+    have := dynDepth_succ_le_height_root d.D.tree xNode; rw [hhL]; wr_omega
   have hdep_le_cap : d.D.tree.depth xNode + 1 ≤ d.h.cap := by
     have h1 := dynDepth_succ_le_m d.D xNode
     have h2 := dynShrinkThreshLin_le_dynCap M k d.s.n
-    rw [hcap]; omega
+    rw [hcap]; wr_omega
   have hdep_le_fuel : d.D.tree.depth xNode + 1 ≤ fuelP :=
     le_min hdep_le_hL hdep_le_cap
   have hrank_le : dynDepthRank d.D d.nid (d.nid xNode) + 1 ≤ fuelP := by
@@ -540,7 +540,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hpath_ws : d.h.cap + nOrd + 16 < 2 ^ ws := by
     rw [show nOrd = d.h.cap from rfl, hcap]; exact hws_all.2.1
   sep_step from pathIn
-  set path := (dynNodePath d.D.tree xNode).map d.nid
+  wr_set path := (dynNodePath d.D.tree xNode).map d.nid
   have hpath_model_eq : tdPathModel d.h.cap d.a.par fuelP (d.nid xNode) = path :=
     dynPathModel_eq_map_nid_of_fuel hvalid xNode hdep_le_fuel
   have hpath_len_eq : pathLen = path.length := by rw [hpathLen, hpath_model_eq]
@@ -557,7 +557,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   have hpAut_eq : pAutScr = d.h.pScr + dynScrZeroWords d.h + nOrd := hpAutScr
   subst hpAut_eq
   -- Set up D' = dynDelEdgeTD
-  set D' := dynDelEdgeTD d.D xNode d.u d.v
+  wr_set D' := dynDelEdgeTD d.D xNode d.u d.v
   have hD' : D'.IsAnnotatedTD (d.s.delEdge d.u d.v).adj (Finset.range d.s.n) :=
     dynDelEdgeTD_isAnnotatedTD hvalid.isAnn hu hv
   have hbin' : D'.tree.IsBinary := hvalid.isBin
@@ -585,7 +585,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     fun w => hvalid.clRep.cmpsize_eq w
   have hpath_le_hL : (dynNodePath d.D.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := by
     rw [dynNodePath_length]
-    have := dynDepth_succ_le_height_root d.D.tree xNode; omega
+    have := dynDepth_succ_le_height_root d.D.tree xNode; wr_omega
   have hm_le_cap : d.m ≤ d.h.cap := by
     rw [hcap]; exact le_trans (le_of_lt hm_lt) (dynShrinkThreshLin_le_dynCap M k d.s.n)
   have hedges_len0 : d.a.edges.length = d.h.cap * ((dynEllAut k + 1) * (dynEllAut k + 1)) :=
@@ -609,7 +609,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         hvalid.clRep.edgeMat_eq w
       simpa [D', dynDelEdgeTD, hwx] using hrow
   have hw_ell : D'.toRootedTD.WidthAtMost (dynEllAut k) := fun w =>
-    le_trans (hvalid.width_le w) (by unfold dynEllAut; omega)
+    le_trans (hvalid.width_le w) (by unfold dynEllAut; wr_omega)
   -- Call 3: Closure bottom-up rebuild
   let clIn : TdRebuildIn ClosureState := {
     cap := d.h.cap, ell := dynEllAut k, S := dynScl k, scrWords := clScr,
@@ -638,13 +638,13 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         rw [dynRun_eq_off_path_delEdge hvalid.isAnn hvalid.isBin hu hv _ _ w hna]
         exact hvalid.clRep.state_eq w)
       (by unfold clAutCtxOk; rw [hcCl, hell])
-      (by dsimp only [clScr]; rw [clAutWrapScrWords_eq]; have := clMaxVerts_pos (leanSmallClosureC k) (dynEllAut k); omega)
+      (by dsimp only [clScr]; rw [clAutWrapScrWords_eq]; have := clMaxVerts_pos (leanSmallClosureC k) (dynEllAut k); wr_omega)
       (by
         rw [hcap]
         have h1 := hws_all.2.2.1
         dsimp only [clScr, dynBagCap] at h1 ⊢
         have h2 : (dynNodePath D'.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := hpath_le_hL
-        omega)
+        wr_omega)
       hws_all.2.2.2.2.1
       (fun w dyn => dynPathRebuild_clExtraPre hD' hbin' xNode hm_le_cap hvalid.clRep.nid_lt
         hvalid.clRep.nid_inj
@@ -670,7 +670,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         exact hvalid.clRep.state_eq w)
       hcl_inv
   -- Call 4: Witness bottom-up rebuild
-  set A := witnessDTA (dynEllAut k) numColors φ
+  wr_set A := witnessDTA (dynEllAut k) numColors φ
   have hsymW : (witAutFamily (dynEllAut k) numColors (d.s.delEdge d.u d.v).colorMask A
       (dynEllAut k)).IsSymmetric := hornerWitnessAutomaton_isSymmetric _ _ _ _
   let witIn : TdRebuildIn (WitnessStateOf (dynEllAut k) A.numStates) := {
@@ -712,7 +712,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
         have h1 := hws_all.2.2.2.1
         dsimp only [witScr, dynBagCap, A] at h1 ⊢
         have h2 : (dynNodePath D'.tree xNode).length ≤ leanHeightLimitLin M k d.s.n := hpath_le_hL
-        omega)
+        wr_omega)
       hws_all.2.2.2.2.1
       (fun w dyn => dynPathRebuild_witExtraPre hD' hbin' A xNode hvalid.witRep.nid_inj
         hws_all.2.2.2.2.2.2.2.1 w dyn)
@@ -772,7 +772,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
     have hfuel_le_hL : K2 * (fuelP + 1) ≤ K2 * (leanHeightLimitLin M k d.s.n + 2) := by
       have : fuelP ≤ leanHeightLimitLin M k d.s.n := by
         rw [← hhL]; exact Nat.min_le_left _ _
-      exact Nat.mul_le_mul_left K2 (by omega)
+      exact Nat.mul_le_mul_left K2 (by wr_omega)
     dsimp only [clrIn, pathIn, A] at *
     rw [hB]
     have h1' : K1 * (dynBagCap k + 1) + K2 * (leanHeightLimitLin M k d.s.n + 2) +
@@ -781,7 +781,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
           (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 2) + 1) + 250 ≤
         (K1 + K2 + K3 + K4 + 250) * dynDelEdgeCost M k numColors φ d.s.n := by
       simpa only [path, List.length_map] using h1
-    omega
+    wr_omega
   have hfixed : d.h.FixedEq d.h := DynHdr.FixedEq.refl d.h
   have hm_lt' : d.m < leanShrinkThreshLin M k (d.s.delEdge d.u d.v).n := hm_lt
   have hht_lt' : D'.tree.height D'.tree.root < leanHeightLimitLin M k (d.s.delEdge d.u d.v).n := hht_lt
@@ -798,7 +798,7 @@ theorem dynDelEdge_meets {ws M k numColors : ℕ} (φ : MSO2Formula numColors)
   · have hZ := Nat.cast_le (α := ℤ).mpr hcost_nat
     dsimp only [clIn, witIn, Expr.size]
     push_cast at hZ ⊢
-    linarith only [hZ]
+    wr_linarith only [hZ]
 
 end DynDelEdgeProof
 

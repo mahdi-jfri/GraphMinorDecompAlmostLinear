@@ -84,10 +84,10 @@ theorem saLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     from (1, S0, tc, a0, a1)
     with ⟨i, S, tcc, c0, c1⟩
   · have hsucc := saW_succ S0 q hinv.i_pos
-    have hmono := saW_mono S0 q (show i + 1 ≤ n by omega)
+    have hmono := saW_mono S0 q (show i + 1 ≤ n by wr_omega)
     sep_step from (SAStepIn.mk G L k M S0 q n tcLen i S tcc)
     sep_step
-  · have hin : i = n := by have := hinv.i_le; omega
+  · have hin : i = n := by have := hinv.i_le; wr_omega
     subst hin
     sep_run
 

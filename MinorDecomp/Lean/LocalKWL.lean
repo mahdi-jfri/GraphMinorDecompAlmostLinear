@@ -55,7 +55,7 @@ private lemma not_kwl_of_witness {k : ℕ} {A C₁ C₂ : Finset ℕ} (h : G.IsS
     ¬ G.IsKWellLinked k A := by
   intro hk
   obtain ⟨hu, hd, h1, h2, h3⟩ := h
-  rcases hk C₁ C₂ hu hd with h | h | ⟨h4, h5⟩ <;> omega
+  rcases hk C₁ C₂ hu hd with h | h | ⟨h4, h5⟩ <;> wr_omega
 
 /-- If the loop ends with `0`, then every witness has sum at least `bv - 1`, and some witness
 exists only if `bv < 2 λ(A)`. Both follow from a key of the witness (`exists_kwKey_on`). -/
@@ -69,7 +69,7 @@ private lemma kw_key_bound {s k : ℕ} {A bdl : List ℕ} {bv : ℕ} {R : Set �
   have h1 := hall D hDl hD3 B hkey
   have h2 := hkey.min C₁ C₂ hW
   have h3 := kwSum_lt hkey.cand
-  constructor <;> omega
+  constructor <;> wr_omega
 
 /-- **The second end**, for `G` unbreakable on a closed set `R` that contains `A`. If the best
 value is still `2 λ(A)`, then `Ā` is `k`-well-linked. -/
@@ -83,7 +83,7 @@ lemma kw_wl_on {s k : ℕ} {A bdl : List ℕ} {R : Set ℕ} (hA : A.toFinset ⊆
   obtain ⟨D, B, hDl, hD3, hkey⟩ := exists_kwKey_on hA hR hAR hun hnot hbdl
   have h1 := hall D hDl hD3 B hkey
   have h3 := kwSum_lt hkey.cand
-  omega
+  wr_omega
 
 /-- **The third end**, for `G` unbreakable on a closed set `R` that contains `A`. If the best
 value is below `2 λ(A)`, then the best set is `B₁`. -/
@@ -98,7 +98,7 @@ lemma kw_split_on {s k : ℕ} {A bdl best : List ℕ} {bv bl : ℕ} {R : Set ℕ
   have hmin : ∀ C₁ C₂ : Finset ℕ, G.IsSymNonKWLWitness k (G.compl A.toFinset) C₁ C₂ →
       kwSum G A.toFinset (best.take bl).toFinset ≤ G.lam C₁ + G.lam C₂ := fun C₁ C₂ hW => by
     have := (kw_key_bound hA hR hAR hun hbdl hall hW).1
-    omega
+    wr_omega
   obtain ⟨hl1, hl2⟩ := kwCand_linked hA hC hmin
   obtain ⟨⟨hu, -, h1, h2, h3⟩, h4⟩ := hC
   rw [lam_compl] at h1 h2
@@ -345,7 +345,7 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
     (hgOps_lam_le_sum_inc _ hAE).trans hsum
   have hesw := edgeSetWork_le_of_rank hr
   have hAc : ∀ e ∈ A, e < S.capE := fun e he => hV.lt_capE (hAE e he)
-  have hAI : A.length ≤ ibuf.length := by omega
+  have hAI : A.length ≤ ibuf.length := by wr_omega
   have hAr : A.length * r ≤ bdOut.length :=
     le_trans (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ hAI) hbO
   have hAv : A.length * r ≤ vOut.length :=
@@ -353,10 +353,10 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
   obtain ⟨hdesc, hvD, -, hvM, heH, hiV, -, -, heiN⟩ := id hA
   -- `β = λ(A)` and `bd(A)` in the array of `bdAP`
   sep_apply (Assn.list_append aP A arest)
-  have haP' : aP + A.length < 2 ^ w := by omega
-  have hsv : (A.map fun e => (S.toHGraph.inc e).card).sum ≤ vOut.length := by omega
-  have hsb : (A.map fun e => (S.toHGraph.inc e).card).sum ≤ bdA.length := by omega
-  have hwA' : A.length + 1 < 2 ^ w := by omega
+  have haP' : aP + A.length < 2 ^ w := by wr_omega
+  have hsv : (A.map fun e => (S.toHGraph.inc e).card).sum ≤ vOut.length := by wr_omega
+  have hsb : (A.map fun e => (S.toHGraph.inc e).card).sum ≤ bdA.length := by wr_omega
+  have hwA' : A.length + 1 < 2 ^ w := by wr_omega
   sep_step from (L, S, A, vOut, bdA)
   rename' vOut' => vOutB, bdOut' => bdAB
   have hb3 : beta = S.toHGraph.lam A.toFinset := by assumption
@@ -374,20 +374,20 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
   sep_apply (show Assn.list emAP (lcMarks (List.replicate S.capE 0) ((A ++ arest).take A.length)
       1) = Assn.list emAP (lcMarks (List.replicate S.capE 0) A 1) by rw [htk])
   -- `T = p s^r`
-  have hpw : p * s ^ r < 2 ^ w := by omega
+  have hpw : p * s ^ r < 2 ^ w := by wr_omega
   sep_step from (p, s, r)
   have hT : T = p * s ^ r := by assumption
   subst hT
   -- the best value `2 λ(A)`, and `s1 = s - 1`
-  have h2b : beta + beta < 2 ^ w := by omega
+  have h2b : beta + beta < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step
   -- the loop over all guesses
   obtain ⟨D₀, hD₀⟩ : ∃ D₀, D₀ = dbuf.take beta := ⟨_, rfl⟩
-  have hD₀l : D₀.length = beta := by rw [hD₀, List.length_take]; omega
+  have hD₀l : D₀.length = beta := by rw [hD₀, List.length_take]; wr_omega
   obtain ⟨bdl, hbdl⟩ : ∃ bdl, bdl = bdAB.take beta := ⟨_, rfl⟩
-  have hbdll : bdl.length = beta := by rw [hbdl, List.length_take]; omega
+  have hbdll : bdl.length = beta := by rw [hbdl, List.length_take]; wr_omega
   sep_apply (show Assn.list dP dbuf =
       Assn.list dP D₀ * Assn.list (dP + D₀.length) (dbuf.drop beta) by
     rw [← Assn.list_append, hD₀, List.take_append_drop])
@@ -395,7 +395,7 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
       Assn.list bdAP bdl * Assn.list (bdAP + bdl.length) (bdAB.drop beta) by
     rw [← Assn.list_append, hbdl, List.take_append_drop])
   sep_apply (show Assn.list cntP (List.replicate (s + 1) 0) =
-      Assn.list cntP (List.replicate (s - 1 + 1 + 1) 0) by rw [show s - 1 + 1 + 1 = s + 1 by omega])
+      Assn.list cntP (List.replicate (s - 1 + 1 + 1) 0) by rw [show s - 1 + 1 + 1 = s + 1 by wr_omega])
   have hbv : ∀ v ∈ bdl, v < S.capV := by
     intro v hv
     have h1 : v ∈ S.toHGraph.bd A.toFinset := by
@@ -409,17 +409,17 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
     obtain ⟨heG, hve⟩ := Finset.mem_filter.mp he
     exact hR.mem_of_inc (hAs hf) heG (hAR f (List.mem_toFinset.mp hf)) hvf hve
   have hbest0 : KwBest S.toHGraph (s - 1 + 1) k A (beta + beta) b1 best := by
-    rw [show beta + beta = 2 * S.toHGraph.lam A.toFinset by omega]
+    rw [show beta + beta = 2 * S.toHGraph.lam A.toFinset by wr_omega]
     exact kwBest_init _ _ _ _ _ _
   have hOkL : (KwGuessIn.mk L S A arest bdl D₀ xbuf zbuf ibuf vOutB bdOut cb mb qb out best
       (beta + beta) b1 (s - 1) k r p (p * s ^ r)).Ok w := by
-    refine ⟨hV, hAn, hAE, by rw [hbdl]; exact hb1, hbv, by dsimp only; omega, hrk, hk,
-      by dsimp only; rw [Nat.sub_add_cancel hs], by dsimp only; omega, by dsimp only; omega,
-      hib, hTa, hTb, by dsimp only; omega, hbO, hcb, hmb, hqb,
-      by dsimp only; rw [Nat.sub_add_cancel hs]; exact hout, by dsimp only; omega, hwI, hwA,
-      by dsimp only; omega, hwO, by dsimp only; omega, hwb, hbest0, hA⟩
-  have hvOutP' : vOutP + vOutB.length < 2 ^ w := by omega
-  have hcntP' : cntP + (s - 1 + 1 + 1) < 2 ^ w := by omega
+    refine ⟨hV, hAn, hAE, by rw [hbdl]; exact hb1, hbv, by dsimp only; wr_omega, hrk, hk,
+      by dsimp only; rw [Nat.sub_add_cancel hs], by dsimp only; wr_omega, by dsimp only; wr_omega,
+      hib, hTa, hTb, by dsimp only; wr_omega, hbO, hcb, hmb, hqb,
+      by dsimp only; rw [Nat.sub_add_cancel hs]; exact hout, by dsimp only; wr_omega, hwI, hwA,
+      by dsimp only; wr_omega, hwO, by dsimp only; wr_omega, hwb, hbest0, hA⟩
+  have hvOutP' : vOutP + vOutB.length < 2 ^ w := by wr_omega
+  have hcntP' : cntP + (s - 1 + 1 + 1) < 2 ^ w := by wr_omega
   sep_step from (KwGuessIn.mk L S A arest bdl D₀ xbuf zbuf ibuf vOutB bdOut cb mb qb out best
     (beta + beta) b1 (s - 1) k r p (p * s ^ r))
   have hlo : KwLoopOut S.toHGraph (s - 1 + 1) k p A bdl c mb' bv' := by assumption
@@ -429,8 +429,8 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
   have hDl' : D'.length = D₀.length := by assumption
   rw [Nat.sub_add_cancel hs] at hlo hbe
   have hbdlF : bdl.toFinset = S.toHGraph.bd A.toFinset := by rw [hbdl]; exact hb2
-  have hl1 : (bdl ++ bdAB.drop beta).length = bdA.length := by simp; omega
-  have hl2 : (D' ++ dbuf.drop beta).length = dbuf.length := by simp; omega
+  have hl1 : (bdl ++ bdAB.drop beta).length = bdA.length := by simp; wr_omega
+  have hl2 : (D' ++ dbuf.drop beta).length = dbuf.length := by simp; wr_omega
   clear hOkL hbest0 hbv hb1 hb2 hbA hdb hxb hzb hib hTa hTb hvO hbO hcb hmb hqb hout hwD hwI hws
     hwO hwv hwb hrk hA hsum hlamA hAr hAv hdesc hvD hvM heH hiV heiN haP' hsv hsb hwA' htk hmk
     hnA hpw hvOutP' hcntP' hr hbAP hxsP hzP hiP hvOutP hbdOutP hhdrP hcntP hqP houtP
@@ -451,7 +451,7 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
   sep_apply (Assn.list_append bdAP bdl (bdAB.drop beta)).symm
   sep_apply (Assn.list_append dP D' (dbuf.drop beta)).symm
   sep_apply (show Assn.list cntP (List.replicate (s - 1 + 1 + 1) 0) =
-      Assn.list cntP (List.replicate (s + 1) 0) by rw [show s - 1 + 1 + 1 = s + 1 by omega])
+      Assn.list cntP (List.replicate (s + 1) 0) by rw [show s - 1 + 1 + 1 = s + 1 by wr_omega])
   have hLc : kwLoopCost A.length D₀.length (s - 1) k r p (p * s ^ r) =
       kwLoopCost A.length (S.toHGraph.lam A.toFinset) (s - 1) k r p (p * (s - 1 + 1) ^ r) := by
     rw [hD₀l, hb3, Nat.sub_add_cancel hs]
@@ -460,11 +460,11 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
     have hc1 : c = 1 := by assumption
     have hfin : KwMainOut S.toHGraph s k p A 1 mb' best' := by
       rcases hlo with ⟨h, -⟩ | ⟨-, h⟩
-      · omega
+      · wr_omega
       · exact Or.inl ⟨rfl, h⟩
     have hR1 : (1 : ℕ) = 1 → ∀ e ∈ mb', e ∈ R := fun _ => hloR hc1
     sep_run
-    all_goals unfold kwMainCost; omega
+    all_goals unfold kwMainCost; wr_omega
   · have hc1 : c ≠ 1 := by assumption
     have hall := (hlo.resolve_right fun h => hc1 h.1).2
     sep_step
@@ -475,21 +475,21 @@ theorem kwMain_meetsOn {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ} (R
       have hfin : KwMainOut S.toHGraph s k p A 0 mb' best' := by
         refine Or.inr (Or.inl ⟨rfl, kw_wl_on hAs hR hAR' hun hbdlF fun E hE hE3 => ?_⟩)
         have := hall E hE hE3
-        rwa [hbv', show beta + beta = 2 * S.toHGraph.lam A.toFinset by omega] at this
+        rwa [hbv', show beta + beta = 2 * S.toHGraph.lam A.toFinset by wr_omega] at this
       have hR0 : (0 : ℕ) = 1 → ∀ e ∈ mb', e ∈ R := fun h => absurd h (by norm_num)
       sep_run
-      all_goals unfold kwMainCost; omega
+      all_goals unfold kwMainCost; wr_omega
     · -- the best set is `B₁`
       have hbv' : bv' ≠ beta + beta := by assumption
-      have hlt : bv' < 2 * S.toHGraph.lam A.toFinset := by omega
+      have hlt : bv' < 2 * S.toHGraph.lam A.toFinset := by wr_omega
       obtain ⟨hbl, hnd, hsp⟩ := kw_split_on hAs hR hAR' hun hbdlF hall hbe hlt
       have hfin : KwMainOut S.toHGraph s k p A (bl' + 2) mb' best' := by
-        refine Or.inr (Or.inr ⟨by omega, by simp; omega, by simpa using hnd, by simpa using hsp⟩)
-      have hR2 : bl' + 2 = 1 → ∀ e ∈ mb', e ∈ R := fun h => absurd h (by omega)
+        refine Or.inr (Or.inr ⟨by wr_omega, by simp; wr_omega, by simpa using hnd, by simpa using hsp⟩)
+      have hR2 : bl' + 2 = 1 → ∀ e ∈ mb', e ∈ R := fun h => absurd h (by wr_omega)
       sep_step
       sep_step
       sep_run
-      all_goals unfold kwMainCost; omega
+      all_goals unfold kwMainCost; wr_omega
 
 theorem kwMain_meets {w : ℕ} {p : Program} {f bdP markP powP loopP : ℕ}
     (hp : p.procs[f]? = some (kwMain bdP markP powP loopP))

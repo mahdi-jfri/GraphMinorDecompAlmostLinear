@@ -260,13 +260,13 @@ private lemma peel_map_buf (pMapBuf S : ℕ) :
   have h1 : lcRunSphereMapSpace S =
       lcRunSphereSkelSpace S + (lcRunSpherePasteSpace S + lcRunSphereCellsSpace S) := by
     unfold lcRunSphereMapSpace lcRunSphereSkelSpace lcRunSpherePasteSpace lcRunSphereCellsSpace
-    omega
+    wr_omega
   rw [h1, free_peel pMapBuf (lcRunSphereSkelSpace S),
     show pMapBuf + lcRunSphereSkelSpace S = pMapBuf + lcRunMapPasteOff S by
-      unfold lcRunSphereSkelSpace lcRunMapPasteOff; omega,
+      unfold lcRunSphereSkelSpace lcRunMapPasteOff; wr_omega,
     free_peel (pMapBuf + lcRunMapPasteOff S) (lcRunSpherePasteSpace S),
     show pMapBuf + lcRunMapPasteOff S + lcRunSpherePasteSpace S = pMapBuf + lcRunMapCellsOff S by
-      unfold lcRunMapPasteOff lcRunSpherePasteSpace lcRunMapCellsOff; omega]
+      unfold lcRunMapPasteOff lcRunSpherePasteSpace lcRunMapCellsOff; wr_omega]
   ac_rfl
 
 private lemma map_ro_to_skel (u : LcRunSphereMapInput)
@@ -430,7 +430,7 @@ private lemma map_space_arith (pMapBuf S w : ℕ) (h : pMapBuf + lcRunSphereMapS
     pMapBuf + 656 * S + 485 + 2692 * S + 1566 = pMapBuf + lcRunMapCellsOff S := by
   unfold lcRunSphereMapSpace lcRunSphereSkelSpace lcRunSpherePasteSpace
     lcRunMapPasteOff lcRunMapCellsOff at *
-  omega
+  wr_omega
 
 private lemma cells_pre_extract {w : ℕ} {u : LcRunSphereMapInput} {hEL : u.edges.length = 12}
     {pCropDesc pRectDesc pRefDesc pWork pMapBuf : ℕ}
@@ -483,6 +483,22 @@ public theorem lcRunSphereMap_meets {w : ℕ} {p : Program}
   have hFreeSk : Assn.free pMapBuf (lcRunSphereSkelSpace u.S) =
       Assn.free pMapBuf (lcRunSphereSkelSpace u.skelIn.S) := rfl
   sep_apply hFreeSk
+  -- expose skeleton input bounds on u.skelIn
+  have hSkCL : u.skelIn.corners.length = 8 := hCL
+  have hSkEL : u.skelIn.edges.length = 12 := hEL
+  have hSkFl : u.skelIn.edges.flatten.length ≤ 20 * u.skelIn.S := hFlLe
+  have hSkF0 : u.skelIn.M0.F ≤ u.skelIn.S := hF0
+  have hSkF1 : u.skelIn.M1.F ≤ u.skelIn.S := hF1
+  have hSkF2 : u.skelIn.M2.F ≤ u.skelIn.S := hF2
+  have hSkF3 : u.skelIn.M3.F ≤ u.skelIn.S := hF3
+  have hSkm0L : u.skelIn.meta0.length = 6 := hm0L
+  have hSkm1L : u.skelIn.meta1.length = 6 := hm1L
+  have hSkm2L : u.skelIn.meta2.length = 6 := hm2L
+  have hSkm3L : u.skelIn.meta3.length = 6 := hm3L
+  have hSkm0 : u.skelIn.meta0[2]! = u.skelIn.M0.F := hm0
+  have hSkm1 : u.skelIn.meta1[2]! = u.skelIn.M1.F := hm1
+  have hSkm2 : u.skelIn.meta2[2]! = u.skelIn.M2.F := hm2
+  have hSkm3 : u.skelIn.meta3[2]! = u.skelIn.M3.F := hm3
   sep_step from u.skelIn
   have hSkOut : (if h : u.skelIn.edges.length = 12 then lcRunSphereSkelOut u.skelIn pMapBuf h else ⊥) =
       lcRunSphereSkelOut u.skelIn pMapBuf hEL := dite_eq_left hEL
@@ -499,6 +515,23 @@ public theorem lcRunSphereMap_meets {w : ℕ} {p : Program}
       Assn.free (pMapBuf + 656 * u.S + 485) (lcRunSpherePasteSpace (u.pasteIn hEL).S) := by
     rw [← hSkOff]; rfl
   sep_apply hFreePa
+  -- expose paste input bounds on u.pasteIn hEL
+  have hPaB4 : (u.pasteIn hEL).B4.F ≤ 80 * (u.pasteIn hEL).S + 48 := hB4Hi
+  have hPaF0 : (u.pasteIn hEL).M0.F ≤ (u.pasteIn hEL).S := hF0
+  have hPaF1 : (u.pasteIn hEL).M1.F ≤ (u.pasteIn hEL).S := hF1
+  have hPaF2 : (u.pasteIn hEL).M2.F ≤ (u.pasteIn hEL).S := hF2
+  have hPaF3 : (u.pasteIn hEL).M3.F ≤ (u.pasteIn hEL).S := hF3
+  have hPaSphF : (letterPasteRingDet (u.pasteIn hEL).B4 (u.pasteIn hEL).pcs).1.F ≤
+      84 * (u.pasteIn hEL).S + 48 := hSphF
+  have hPaFA : (u.pasteIn hEL).FA ≤ (u.pasteIn hEL).S := hFA
+  have hPaFR : (u.pasteIn hEL).FR ≤ (u.pasteIn hEL).S := hFR
+  have hPaO0 : (u.pasteIn hEL).otn0.length = (u.pasteIn hEL).FA := hO0L
+  have hPaO1 : (u.pasteIn hEL).otn1.length = (u.pasteIn hEL).FR := hO1L
+  have hPaO2 : (u.pasteIn hEL).otn2.length = (u.pasteIn hEL).FA := hO2L
+  have hPaO3 : (u.pasteIn hEL).otn3.length = (u.pasteIn hEL).FR := hO3L
+  have hPaRfL : (u.pasteIn hEL).dRef.length = 16 := hRfL
+  have hPaRf14 : (u.pasteIn hEL).dRef[14]! = (u.pasteIn hEL).FA := hRf14
+  have hPaRf15 : (u.pasteIn hEL).dRef[15]! = (u.pasteIn hEL).FR := hRf15
   sep_step from (u.pasteIn hEL)
   have hPaOut : lcRunSpherePasteOut (u.pasteIn hEL) (pMapBuf + 656 * u.S + 485) =
       lcRunSpherePasteOut (u.pasteIn hEL) (pMapBuf + lcRunMapPasteOff u.S) := by rw [hSkOff]

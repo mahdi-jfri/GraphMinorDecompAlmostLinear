@@ -78,22 +78,22 @@ lemma rcInitOutTD_props {m capOut B0 : ℕ} {topBL topBag : List ℕ}
   have hwiden_len : (widenBagRowsModel topBag B0 m).length = m * (3 * B0) :=
     widenBagRowsModel_length hbag m le_rfl
   refine ⟨by simp [rcInitOutTD], by simp [rcInitOutTD], by simp [rcInitOutTD],
-    by simp [rcInitOutTD, hbl]; omega, ?_, fun x hx => ?_⟩
+    by simp [rcInitOutTD, hbl]; wr_omega, ?_, fun x hx => ?_⟩
   · simp only [rcInitOutTD, List.length_append, hwiden_len, List.length_replicate,
       ← Nat.add_mul, Nat.add_sub_of_le hm_cap]
-  · refine ⟨by simp [rcInitOutTD, show x < capOut by omega],
-      by simp [rcInitOutTD, show x < capOut by omega], ?_, ?_⟩
+  · refine ⟨by simp [rcInitOutTD, show x < capOut by wr_omega],
+      by simp [rcInitOutTD, show x < capOut by wr_omega], ?_, ?_⟩
     · dsimp only [rcInitOutTD]
-      rw [List.getD_eq_getElem _ _ (by simp [hbl]; omega),
-        List.getElem_append_left (by omega), ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [hbl]; wr_omega),
+        List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem _ _ (by wr_omega)]
     · dsimp only [rcInitOutTD]
       have h1 : flatRow (widenBagRowsModel topBag B0 m ++ List.replicate ((capOut - m) * (3 * B0)) 0) (3 * B0) x =
           flatRow (widenBagRowsModel topBag B0 m) (3 * B0) x := by
         unfold flatRow
         have hx1 : (x + 1) * (3 * B0) ≤ m * (3 * B0) := Nat.mul_le_mul_right (3 * B0) hx
         have hx2 : x * (3 * B0) + 3 * B0 = (x + 1) * (3 * B0) := by ring
-        rw [List.drop_append_of_le_length (by rw [hwiden_len]; omega),
-          List.take_append_of_le_length (by rw [List.length_drop, hwiden_len]; omega)]
+        rw [List.drop_append_of_le_length (by rw [hwiden_len]; wr_omega),
+          List.take_append_of_le_length (by rw [List.length_drop, hwiden_len]; wr_omega)]
       rw [h1, flatRow_widenBagRowsModel hbag hx le_rfl]
 
 lemma reclaim_bin_arrays_lp {pTopBL mCap B0 m : ℕ}
@@ -140,39 +140,39 @@ lemma reclaim_bin_arrays_lp {pTopBL mCap B0 m : ℕ}
     simpa [hrF] using list_le_block_lb _ (stF.cRight.drop m)
   have hp1 : Assn.list pTopBL topBLm * Assn.list (pTopBL + m) (stF.topBL.drop m) ≤ Assn.block pTopBL mCap := by
     refine le_trans (mul_le_mul' hc1 hc2) (le_of_eq ?_)
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hp2 : Assn.list (pTopBL + mCap) topBagm *
       Assn.list (pTopBL + mCap + m * B0) (stF.topBag.drop (m * B0)) ≤
       Assn.block (pTopBL + mCap) (mCap * B0) := by
     refine le_trans (mul_le_mul' hc3 hc4) (le_of_eq ?_)
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hp3 : Assn.list (pTopBL + mCap + mCap * B0) cParm *
       Assn.list (pTopBL + mCap + mCap * B0 + m) (stF.cPar.drop m) ≤
       Assn.block (pTopBL + mCap + mCap * B0) mCap := by
     refine le_trans (mul_le_mul' hc5 hc6) (le_of_eq ?_)
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hp4 : Assn.list (pTopBL + mCap + mCap * B0 + mCap) cLeftm *
       Assn.list (pTopBL + mCap + mCap * B0 + mCap + m) (stF.cLeft.drop m) ≤
       Assn.block (pTopBL + mCap + mCap * B0 + mCap) mCap := by
     refine le_trans (mul_le_mul' hc7 hc8) (le_of_eq ?_)
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hp5 : Assn.list (pTopBL + mCap + mCap * B0 + mCap + mCap) cRightm *
       Assn.list (pTopBL + mCap + mCap * B0 + mCap + mCap + m) (stF.cRight.drop m) ≤
       Assn.block (pTopBL + mCap + mCap * B0 + mCap + mCap) mCap := by
     refine le_trans (mul_le_mul' hc9 hc10) (le_of_eq ?_)
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hc11 : Assn.block (pTopBL + mCap + mCap * B0 + mCap + mCap + mCap) 2 ≤
       Assn.block (pTopBL + mCap + mCap * B0 + mCap + mCap + mCap) 2 := le_rfl
   have hcomb := mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' hp1 hp2) hp3) hp4) hp5) hc11
   refine le_trans (le_of_eq (by ac_rfl)) (le_trans hcomb (le_of_eq ?_))
   rw [← Assn.block_add,
-    show pTopBL + mCap + mCap * B0 = pTopBL + (mCap + mCap * B0) by omega, ← Assn.block_add,
-    show pTopBL + (mCap + mCap * B0) + mCap = pTopBL + (mCap + mCap * B0 + mCap) by omega, ← Assn.block_add,
-    show pTopBL + (mCap + mCap * B0 + mCap) + mCap = pTopBL + (mCap + mCap * B0 + mCap + mCap) by omega,
+    show pTopBL + mCap + mCap * B0 = pTopBL + (mCap + mCap * B0) by wr_omega, ← Assn.block_add,
+    show pTopBL + (mCap + mCap * B0) + mCap = pTopBL + (mCap + mCap * B0 + mCap) by wr_omega, ← Assn.block_add,
+    show pTopBL + (mCap + mCap * B0 + mCap) + mCap = pTopBL + (mCap + mCap * B0 + mCap + mCap) by wr_omega,
     ← Assn.block_add,
-    show pTopBL + (mCap + mCap * B0 + mCap + mCap) + mCap = pTopBL + (mCap + mCap * B0 + mCap + mCap + mCap) by omega,
+    show pTopBL + (mCap + mCap * B0 + mCap + mCap) + mCap = pTopBL + (mCap + mCap * B0 + mCap + mCap + mCap) by wr_omega,
     ← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 lemma reclaim_rc_work_prefix_lp {hp5 m B0 : ℕ} {actF outNodeF botBLF botBagF : List ℕ}
     (ha : actF.length = m) (ho : outNodeF.length = m) (hb : botBLF.length = m) (hbg : botBagF.length = m * B0) :
@@ -194,12 +194,12 @@ lemma reclaim_rc_work_prefix_lp {hp5 m B0 : ℕ} {actF outNodeF botBLF botBagF :
     (mul_le_mul' h1 h2) h3) h4) h5) h6) h7
   refine le_trans hcomb (le_of_eq ?_)
   rw [← Assn.block_add,
-    show hp5 + m + m = hp5 + (m + m) by omega, ← Assn.block_add,
-    show hp5 + (m + m) + m = hp5 + (m + m + m) by omega, ← Assn.block_add,
-    show hp5 + (m + m + m) + m = hp5 + (m + m + m + m) by omega, ← Assn.block_add,
-    show hp5 + (m + m + m + m) + m = hp5 + (m + m + m + m + m) by omega, ← Assn.block_add,
-    show hp5 + (m + m + m + m + m) + m = hp5 + (m + m + m + m + m + m) by omega, ← Assn.block_add]
-  congr 1; omega
+    show hp5 + m + m = hp5 + (m + m) by wr_omega, ← Assn.block_add,
+    show hp5 + (m + m) + m = hp5 + (m + m + m) by wr_omega, ← Assn.block_add,
+    show hp5 + (m + m + m) + m = hp5 + (m + m + m + m) by wr_omega, ← Assn.block_add,
+    show hp5 + (m + m + m + m) + m = hp5 + (m + m + m + m + m) by wr_omega, ← Assn.block_add,
+    show hp5 + (m + m + m + m + m) + m = hp5 + (m + m + m + m + m + m) by wr_omega, ← Assn.block_add]
+  congr 1; wr_omega
 
 end LeanRcPrepHelpers
 
@@ -326,7 +326,7 @@ private lemma carve_prepA_free (hp5 m B0 : ℕ) :
       Assn.block (hp5 + m + m + m + m) m *
       Assn.list (hp5 + m + m + m + m + m) (List.replicate m 0) *
       Assn.list (hp5 + m + m + m + m + m + m) (List.replicate (m * B0) 0) := by
-  have hsplit : 6 * m + m * B0 = m + (m + (m + (m + (m + (m + m * B0))))) := by omega
+  have hsplit : 6 * m + m * B0 = m + (m + (m + (m + (m + (m + m * B0))))) := by wr_omega
   rw [hsplit, free_split_le hp5 m, free_split_le (hp5 + m) m, free_split_le (hp5 + m + m) m,
     free_split_le (hp5 + m + m + m) m, free_split_le (hp5 + m + m + m + m) m,
     free_split_le (hp5 + m + m + m + m + m) m]
@@ -346,7 +346,7 @@ theorem tdLeanRcPrepA_meets {ws : ℕ} {prog : Program}
         Kcopy * (d.m + 1) + Kcopy * (d.m * d.B0 + 1) + 140) := by
   sep_enter d with hbl hbag hp0 hl0 hr0 hpBL hpBag hpP hpL hpR hhp5 hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- pAct := hp5
   sep_step -- pActNext := pAct + m
   try subst hpActNext
@@ -381,7 +381,7 @@ theorem tdLeanRcPrepA_meets {ws : ℕ} {prog : Program}
       rcWorkPrefixAssn hp5 d.m (List.range d.m) (List.range d.m) d.topBL d.topBag by
     rw [rcWorkPrefixAssn_def]; simp)
   sep_step -- return pOutPar
-  simp only [List.length_replicate, hbl, hbag]; push_cast; linarith
+  simp only [List.length_replicate, hbl, hbag]; push_cast; wr_linarith
 
 end LeanRcPrepA
 
@@ -442,12 +442,12 @@ private lemma carve_prepB_free (pOutPar m capOut B0 : ℕ) (hm : m ≤ capOut) :
     rw [← Nat.add_mul, Nat.add_sub_of_le hm]
   have hsplit : 4 * capOut + capOut * (3 * B0) =
       capOut + (capOut + (capOut + (m + ((capOut - m) + (m * (3 * B0) + (capOut - m) * (3 * B0)))))) := by
-    omega
+    wr_omega
   rw [hsplit, free_split_le pOutPar capOut, free_split_le (pOutPar + capOut) capOut,
     free_split_le (pOutPar + capOut + capOut) capOut,
     free_split_le (pOutPar + capOut + capOut + capOut) m,
     free_split_le (pOutPar + capOut + capOut + capOut + m) (capOut - m),
-    show pOutPar + capOut + capOut + capOut + m + (capOut - m) = pOutPar + capOut + capOut + capOut + capOut by omega,
+    show pOutPar + capOut + capOut + capOut + m + (capOut - m) = pOutPar + capOut + capOut + capOut + capOut by wr_omega,
     free_split_le (pOutPar + capOut + capOut + capOut + capOut) (m * (3 * B0))]
   unfold Assn.free; ac_rfl
 
@@ -477,7 +477,7 @@ theorem tdLeanRcPrepB_meets {ws : ℕ} {prog : Program}
       3 * (Kfill * (d.capOut + 1)) + Kcopy * (d.m + 1) + Kwid * (d.m * (d.B0 + 1) + 1) + 120) := by
   sep_enter d with hm_cap hbl hbag hpBL hpBag hpOut hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hm3B_le : d.m * (3 * d.B0) ≤ d.capOut * (3 * d.B0) := Nat.mul_le_mul_right _ hm_cap
   sep_step -- B3 := 3 * B0
   try subst hB3
@@ -507,7 +507,7 @@ theorem tdLeanRcPrepB_meets {ws : ℕ} {prog : Program}
       rcOutArraysAssn pOutPar d.capOut (rcInitOutTD d.m d.capOut d.B0 d.topBL d.topBag) by
     simpa only [List.length_replicate] using assemble_prepB_out pOutPar d.m d.capOut d.B0 d.topBL d.topBag hbl hbag)
   sep_step -- return pTmp
-  simp only [List.length_replicate, hbl]; push_cast; linarith
+  simp only [List.length_replicate, hbl]; push_cast; wr_linarith
 
 end LeanRcPrepB
 

@@ -56,15 +56,15 @@ lemma ml48_edgeCells_swap_length (E : List (ℕ × ℕ)) :
   rw [length_edgeCells, List.length_map]; ring
 
 lemma ml48_swap_fst {E : List (ℕ × ℕ)} {j : ℕ} (hj : j < E.length) :
-    (edgeCells (E.map Prod.swap))[2 * j]'(by rw [ml48_edgeCells_swap_length]; omega) =
-      (edgeCells E)[2 * j + 1]'(by rw [length_edgeCells]; omega) := by
+    (edgeCells (E.map Prod.swap))[2 * j]'(by rw [ml48_edgeCells_swap_length]; wr_omega) =
+      (edgeCells E)[2 * j + 1]'(by rw [length_edgeCells]; wr_omega) := by
   simp only [two_mul]
   rw [edgeCells_getElem_fst (by simpa using hj), edgeCells_getElem_snd hj]
   simp [List.getElem?_eq_getElem hj]
 
 lemma ml48_swap_snd {E : List (ℕ × ℕ)} {j : ℕ} (hj : j < E.length) :
-    (edgeCells (E.map Prod.swap))[2 * j + 1]'(by rw [ml48_edgeCells_swap_length]; omega) =
-      (edgeCells E)[2 * j]'(by rw [length_edgeCells]; omega) := by
+    (edgeCells (E.map Prod.swap))[2 * j + 1]'(by rw [ml48_edgeCells_swap_length]; wr_omega) =
+      (edgeCells E)[2 * j]'(by rw [length_edgeCells]; wr_omega) := by
   simp only [two_mul]
   rw [edgeCells_getElem_snd (by simpa using hj), edgeCells_getElem_fst hj]
   simp [List.getElem?_eq_getElem hj]
@@ -81,10 +81,10 @@ theorem ml48Swap_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     ⟨ta, tb⟩
   · sep_run
     rw [show 2 * (j + 1) = 2 * j + 1 + 1 by ring,
-      set_take_append_drop (by omega) (by omega) ((ml48_swap_fst hhi).trans hb.symm),
-      set_take_append_drop (by omega) (by omega) ((ml48_swap_snd hhi).trans ha.symm)]
+      set_take_append_drop (by wr_omega) (by wr_omega) ((ml48_swap_fst hhi).trans hb.symm),
+      set_take_append_drop (by wr_omega) (by wr_omega) ((ml48_swap_snd hhi).trans ha.symm)]
   · sep_run
-    rw [List.take_of_length_le (by omega), List.drop_eq_nil_of_le (by omega), List.append_nil]
+    rw [List.take_of_length_le (by wr_omega), List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
 
 /-! ## The bags as offsets and targets -/
 
@@ -101,9 +101,9 @@ lemma ml48_take_flatMap_length {i : ℕ} (hi : i ≤ D.bags.length) :
   induction i with
   | zero => simp [start_zero]
   | succ i ih =>
-    rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-      List.flatMap_append, List.length_append, ih (by omega), start_succ,
-      ml48_cliqBags_eq D (by omega)]
+    rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+      List.flatMap_append, List.length_append, ih (by wr_omega), start_succ,
+      ml48_cliqBags_eq D (by wr_omega)]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, encList, List.length_cons]
     ring
 
@@ -154,11 +154,11 @@ lemma ml48_targets_take (G : ℕ → List ℕ) {j n : ℕ} (h : j ≤ n) :
     (targets n G).take (start G j) = targets j G := by
   induction n with
   | zero =>
-    have : j = 0 := by omega
+    have : j = 0 := by wr_omega
     subst this; simp [targets, start_zero]
   | succ n ih =>
     rcases Nat.lt_succ_iff_lt_or_eq.mp (Nat.lt_succ_of_le h) with h' | h'
-    · have hj : j ≤ n := by omega
+    · have hj : j ≤ n := by wr_omega
       rw [targets_succ, List.take_append_of_le_length
         (by rw [length_targets]; exact start_mono G hj), ih hj]
     · subst h'
@@ -176,12 +176,12 @@ lemma ml48_targets_step (G : ℕ → List ℕ) {i K : ℕ} (hi : i < K) (ds : Li
     (targets K G).take (start G (i + 1)) ++ ds.drop (start G (i + 1)) := by
   have hm := start_mono G hi.le
   have hlt : ((targets K G).take (start G i)).length = start G i := by
-    rw [List.length_take, length_targets]; omega
+    rw [List.length_take, length_targets]; wr_omega
   rw [List.take_left' hlt, ml48_drop_add hlt, List.drop_drop, ml48_targets_take G hi,
     ml48_targets_take G hi.le, targets_succ, start_succ, List.append_assoc]
 
 lemma ml48_offsets_getElem (G : ℕ → List ℕ) {n i : ℕ} (hi : i ≤ n) :
-    (offsets n G)[i]'(by rw [length_offsets]; omega) = start G i := by
+    (offsets n G)[i]'(by rw [length_offsets]; wr_omega) = start G i := by
   simp [offsets]
 
 /-- Write the bags of `encLists bags` at `bP` as offsets at `bo` and targets at `bb`. -/
@@ -231,22 +231,22 @@ theorem ml48Bags_meets {w : ℕ} {p : Program} {f sliceP : ℕ}
   · have hK : i < D.bags.length := hhi
     have hcl := ml48_cliqBags_eq D hK
     have hm := start_mono (cliqBags D) hK.le
-    have hm1 := start_mono (cliqBags D) (show i + 1 ≤ D.bags.length by omega)
+    have hm1 := start_mono (cliqBags D) (show i + 1 ≤ D.bags.length by wr_omega)
     have hs1 := start_succ (cliqBags D) i
     have hlo : ((offsets D.bags.length (cliqBags D)).take i ++ os.drop i).length =
         D.bags.length + 1 := by
       simp only [List.length_append, List.length_take, List.length_drop, length_offsets, hos]
-      omega
+      wr_omega
     have hld : ((targets D.bags.length (cliqBags D)).take (start (cliqBags D) i) ++
         ds.drop (start (cliqBags D) i)).length = start (cliqBags D) D.bags.length := by
       simp only [List.length_append, List.length_take, List.length_drop, length_targets, hds]
-      omega
-    have hEl := ml48_enc_len D hK (by omega)
+      wr_omega
+    have hEl := ml48_enc_len D hK (by wr_omega)
     have hSl := ml48_enc_slice D hK
     have hst := ml48_targets_step (cliqBags D) hK ds
     rw [hcl] at hs1 hst
     sep_step
-    rw [set_take_append_drop (by rw [length_offsets]; omega) (by rw [length_offsets]; omega)
+    rw [set_take_append_drop (by rw [length_offsets]; wr_omega) (by rw [length_offsets]; wr_omega)
       (ml48_offsets_getElem _ hK.le)]
     sep_step
     rw [hEl] at hlen
@@ -257,16 +257,16 @@ theorem ml48Bags_meets {w : ℕ} {p : Program} {f sliceP : ℕ}
   · have hlo : ((offsets D.bags.length (cliqBags D)).take D.bags.length ++
         os.drop D.bags.length).length = D.bags.length + 1 := by
       simp only [List.length_append, List.length_take, List.length_drop, length_offsets, hos]
-      omega
+      wr_omega
     sep_step
-    rw [set_take_append_drop (by rw [length_offsets]; omega) (by rw [length_offsets]; omega)
+    rw [set_take_append_drop (by rw [length_offsets]; wr_omega) (by rw [length_offsets]; wr_omega)
         (ml48_offsets_getElem _ le_rfl),
       List.take_of_length_le (l := offsets D.bags.length (cliqBags D))
         (by rw [length_offsets]),
-      List.drop_eq_nil_of_le (as := os) (by omega), List.append_nil,
+      List.drop_eq_nil_of_le (as := os) (by wr_omega), List.append_nil,
       List.take_of_length_le (l := targets D.bags.length (cliqBags D))
         (by rw [length_targets]),
-      List.drop_eq_nil_of_le (as := ds) (by omega), List.append_nil]
+      List.drop_eq_nil_of_le (as := ds) (by wr_omega), List.append_nil]
     sep_run
     rw [← adj_eq]
     sep_entail

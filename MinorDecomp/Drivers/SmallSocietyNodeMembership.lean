@@ -60,7 +60,7 @@ theorem checkedIsNode_meets {w : ℕ} {p : Program} {f findWord : ℕ}
   have hNode : found < M.F ↔ M.IsNode v := by simpa only [hl, M.isNode_iff_mem_labelWords] using hfound
   sep_run
   all_goals rw [← hNode]
-  all_goals omega
+  all_goals wr_omega
 
 /-- Check the node-terminal condition of `Rendition.IsRendition` (Section 4) on one cell. -/
 wram_def checkedCellNodePorts (node findWord : ℕ) (a, F, vs, nv, ps, np) {
@@ -110,7 +110,7 @@ theorem checkedCellNodePorts_meets {w : ℕ} {p : Program} {f node findWord : �
     have hNamed : named_1 = 1 ↔ M.IsNode C.verts[i] := by assumption
     have hNext (hGood : good C.verts[i]) : ∀ j < i + 1, good (C.verts.getD j 0) := by
       intro j hj
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with h | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with h | rfl
       · exact hinv_1 _ h
       · simpa only [List.getD_eq_getElem _ _ hhi] using hGood
     subst v_1
@@ -119,22 +119,22 @@ theorem checkedCellNodePorts_meets {w : ℕ} {p : Program} {f node findWord : �
       have hMem := findResult_lt_iff_mem C.ports C.verts[i] _ hBefore hHit
       sep_step
       · sep_run
-        · have hleft : (1 : ℤ) ≤ (C.verts.length : ℤ) - i := by omega
+        · have hleft : (1 : ℤ) ≤ (C.verts.length : ℤ) - i := by wr_omega
           have hs := mul_le_mul_of_nonneg_left hleft
             (show (0 : ℤ) ≤ 20 * M.F + 20 * C.ports.length + 175 by positivity)
           push_cast
-          linarith only [hs]
-        exact ⟨fun h => by omega, fun hall => by
+          wr_linarith only [hs]
+        exact ⟨fun h => by wr_omega, fun hall => by
           have hm := hall _ (List.getElem_mem hhi) (hNamed.mp hcond)
           have := hMem.mpr hm
-          omega⟩
+          wr_omega⟩
       · sep_run
-        exact hNext (fun _ => hMem.mp (by omega))
+        exact hNext (fun _ => hMem.mp (by wr_omega))
     · sep_run
       exact hNext (fun hn => (hcond (hNamed.mpr hn)).elim)
   · sep_run
     refine ⟨fun _ v hv' => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hv'
-    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by omega)
+    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by wr_omega)
 
 end MinorDecomp

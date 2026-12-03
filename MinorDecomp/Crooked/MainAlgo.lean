@@ -31,10 +31,10 @@ private theorem cp_merge_main_hit_blocks {h2 outPtr_p txLen pEnd outPtr : ℕ}
       Assn.block (outPtr_p + txLen) (pEnd - (outPtr_p + txLen)) *
       Assn.block pEnd (outPtr - pEnd) =
       Assn.block h2 (outPtr - h2) := by
-  rw [cp_block_merge h1, cp_block_merge (by omega : h2 ≤ outPtr_p + txLen),
-    show outPtr_p + txLen + (pEnd - (outPtr_p + txLen)) = pEnd by omega,
-    cp_block_merge (by omega : h2 ≤ pEnd)]
-  congr 1; omega
+  rw [cp_block_merge h1, cp_block_merge (by wr_omega : h2 ≤ outPtr_p + txLen),
+    show outPtr_p + txLen + (pEnd - (outPtr_p + txLen)) = pEnd by wr_omega,
+    cp_block_merge (by wr_omega : h2 ≤ pEnd)]
+  congr 1; wr_omega
 
 /-- Main Word-RAM procedure of **Lemma 12.1** (`lem:r5s-selector`, Section 12):
 reads `[q, sPtr, sLen, hp]` (`q ≥ 4`, `sPtr` holds `S.encode`), builds `(augGridGraph S (4q-4),
@@ -91,9 +91,9 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
   let bud := crookedPathsBudget T_RM q N
   have hhpfit' : h + bud + r < 2 ^ w := hhpfit
   have hbud_ge : 500 ≤ bud := by
-    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM]; omega
-  have hw6 : 6 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM]; wr_omega
+  have hw6 : 6 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hbuild' := hbuild hw1
   have hgen' := hgen hw1
   have hpairs' := hpairs hw6
@@ -102,12 +102,12 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
   have hgn_le : S.graph.n ≤ N := by simp [N, Society.size, Graph.size]
   have hgm_le : S.graph.m ≤ N := by simp [N, Society.size, Graph.size]
   have hs_len : S.encode.length = 2 + 2 * S.graph.m + 1 + S.sites.length := by
-    have := society_encode_length S; omega
-  have hgN_get : S.encode[0]'(by omega) = S.graph.n := society_encode_getElem_gN S
-  have hgM_get : S.encode[1]'(by omega) = S.graph.m := society_encode_getElem_gM S
-  have hn_get : S.encode[2 + 2 * S.graph.m]'(by omega) = S.sites.length := society_encode_getElem_sitesLen S
+    have := society_encode_length S; wr_omega
+  have hgN_get : S.encode[0]'(by wr_omega) = S.graph.n := society_encode_getElem_gN S
+  have hgM_get : S.encode[1]'(by wr_omega) = S.graph.m := society_encode_getElem_gM S
+  have hn_get : S.encode[2 + 2 * S.graph.m]'(by wr_omega) = S.sites.length := society_encode_getElem_sitesLen S
   -- Split `Assn.free h (bud + r)` into 2-word header + rest:
-  have hbud_sp0 : bud + r = 2 + ((bud - 2) + r) := by omega
+  have hbud_sp0 : bud + r = 2 + ((bud - 2) + r) := by wr_omega
   sep_apply (congrArg (Assn.free h) hbud_sp0)
   sep_apply cp_free_split h 2 ((bud - 2) + r)
   have hhdr : Assn.free h 2 = (h ↦ 0) * (h + 1 ↦ 0) := by
@@ -120,22 +120,22 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
   subst hgN_eq; subst hgM_eq
   sep_step -- n := mem[sPtr + 2 + gM + gM]
   have hn_eq : n = S.sites.length := by
-    rw [hn]; convert hn_get using 2; omega
+    rw [hn]; convert hn_get using 2; wr_omega
   subst hn_eq
   have h2q_lt : q + q < 2 ^ w := by
-    have : 2 * u ≤ cpAugSpace q N := by unfold cpAugSpace; dsimp only [u]; omega
-    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM] at hhpfit'; omega
+    have : 2 * u ≤ cpAugSpace q N := by unfold cpAugSpace; dsimp only [u]; wr_omega
+    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM] at hhpfit'; wr_omega
   have h4q_lt : u + u < 2 ^ w := by
-    have : 4 * q ≤ cpAugSpace q N := by unfold cpAugSpace; omega
-    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM] at hhpfit'; omega
+    have : 4 * q ≤ cpAugSpace q N := by unfold cpAugSpace; wr_omega
+    dsimp only [bud, crookedPathsBudget, crookedPathsNonRM] at hhpfit'; wr_omega
   sep_step -- u := q + q - 2
-  have hu_eq : u_1 = u := by dsimp only [u]; omega
+  have hu_eq : u_1 = u := by dsimp only [u]; wr_omega
   subst hu_eq
   sep_step -- m := u + u
   sep_step -- if n < m
   · -- Branch 1: `S.sites.length < 4 * q - 4` -> immediate miss!
     have hmiss : CrookedPathsResult q S none :=
-      lemma_12_1_small_sites hS hq (by dsimp only [u] at hcond; omega)
+      lemma_12_1_small_sites hS hq (by dsimp only [u] at hcond; wr_omega)
     sep_apply (show Assn.free (h + 2) (bud - 2 + r) =
         Assn.free (h + 2) r * Assn.free (h + 2 + r) (bud - 2) by
       rw [Nat.add_comm (bud - 2) r, cp_free_split])
@@ -147,10 +147,10 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         Assn.block (h + 2 + (crookedPathsWords none).length) (h + 2 - (h + 2 + (crookedPathsWords none).length)) by
       simp [crookedPathsWords, Assn.block_zero])
     sep_step -- return hp + 2
-    all_goals (dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, N] at hhpfit' ⊢; push_cast; omega)
+    all_goals (dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, N] at hhpfit' ⊢; push_cast; wr_omega)
   · -- Branch 2: `4 * q - 4 ≤ S.sites.length`!
-    have hn_ge : m ≤ S.sites.length := by dsimp only [m, u] at *; omega
-    have hn1 : 1 ≤ S.sites.length := by dsimp only [m] at hn_ge; omega
+    have hn_ge : m ≤ S.sites.length := by dsimp only [m, u] at *; wr_omega
+    have hn1 : 1 ≤ S.sites.length := by dsimp only [m] at hn_ge; wr_omega
     let G' := augGridGraph S m
     let X' := augTerminals S m
     let ms := rotatedCrookedMatchings u
@@ -162,27 +162,27 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
       intro M hM
       rw [hX'_len]
       have h := rotatedCrookedMatchings_isPartialMatching M hM
-      rwa [show 2 * u = m by dsimp only [m, u]; omega] at h
+      rwa [show 2 * u = m by dsimp only [m, u]; wr_omega] at h
     have hG'_ge : N ≤ G'.size := augGridGraph_size_ge S m
     have hG'_le : G'.size ≤ 12 * q * N + 8 * q := by
       have h1 := augGridGraph_size_le hS m
-      have h3m : 3 * m + 2 = 12 * q - 10 := by dsimp only [m]; omega
-      have h2m : 2 * m = 8 * q - 8 := by dsimp only [m]; omega
+      have h3m : 3 * m + 2 = 12 * q - 10 := by dsimp only [m]; wr_omega
+      have h2m : 2 * m = 8 * q - 8 := by dsimp only [m]; wr_omega
       rw [h3m, h2m] at h1
-      have hmul : (12 * q - 10) * S.size ≤ 12 * q * S.size := Nat.mul_le_mul_right S.size (by omega)
-      dsimp only [G', N] at h1 ⊢; omega
+      have hmul : (12 * q - 10) * S.size ≤ 12 * q * S.size := Nat.mul_le_mul_right S.size (by wr_omega)
+      dsimp only [G', N] at h1 ⊢; wr_omega
     have hG'_n_le : G'.n ≤ G'.size := by simp [Graph.size]
     have hG'_m_le : G'.m ≤ G'.size := by simp [Graph.size]
     have haugSp_le : buildAugGridSpace S m ≤ cpAugSpace q N := by
       unfold buildAugGridSpace cpAugSpace
       rw [augGridGraph_encode_length]
       have hm_le : (augGridGraph S m).m ≤ 12 * q * N + 8 * q := le_trans hG'_m_le hG'_le
-      dsimp only [m] at *; omega
+      dsimp only [m] at *; wr_omega
     have haugC_le : buildAugGridCost S m ≤ cpAugCost q N := by
       unfold buildAugGridCost cpAugCost
       have h1 : m * (100 * S.sites.length + 340) ≤ (4 * q) * (100 * N + 340) :=
-        Nat.mul_le_mul (by dsimp only [m]; omega) (by omega)
-      omega
+        Nat.mul_le_mul (by dsimp only [m]; wr_omega) (by wr_omega)
+      wr_omega
     have hrows_le : (encodeConcreteRows (ms.map (matchingConcreteRow X'.length))).length ≤ rotRowsCap q := by
       rw [hX'_len]; exact rotRowsLen_le hq
     let rows := ms.map (matchingConcreteRow X'.length)
@@ -193,50 +193,50 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
       have henc_le : encodeMatchingRowsCost X'.length ms.length ≤
           encodeMatchingRowsCost m (u * Nat.factorial u) := by
         rw [hX'_len]; unfold encodeMatchingRowsCost
-        have := Nat.mul_le_mul_left (130 * m + 220) hK_le; omega
+        have := Nat.mul_le_mul_left (130 * m + 220) hK_le; wr_omega
       have hrm_le : T_RM (X'.length, 0) (G'.size + (encodeConcreteRows rows).length) ≤ rmEnv T_RM q N := by
         rw [hX'_len]
-        exact le_rmEnv (by omega) (by dsimp only [rows]; omega)
+        exact le_rmEnv (by wr_omega) (by dsimp only [rows]; wr_omega)
       have htw_le : trimWorkSpace X'.length G'.size G'.size ≤
           trimWorkSpace m (12 * q * N + 8 * q) (12 * q * N + 8 * q) := by
-        rw [hX'_len]; unfold trimWorkSpace; exact Nat.mul_le_mul_left m (by omega)
+        rw [hX'_len]; unfold trimWorkSpace; exact Nat.mul_le_mul_left m (by wr_omega)
       have hto_le : trimOutSpace X'.length G'.size ≤ trimOutSpace m (12 * q * N + 8 * q) := by
         rw [hX'_len]; unfold trimOutSpace
         exact Nat.add_le_add_left
-          (Nat.mul_le_mul_left m (show 2 * G'.size + 3 ≤ 2 * (12 * q * N + 8 * q) + 3 by omega)) 1
+          (Nat.mul_le_mul_left m (show 2 * G'.size + 3 ≤ 2 * (12 * q * N + 8 * q) + 3 by wr_omega)) 1
       have htc_le : trimWitnessToPathsCost X'.length G'.size G'.size ≤
           trimWitnessToPathsCost m (12 * q * N + 8 * q) (12 * q * N + 8 * q) := by
         rw [hX'_len]; unfold trimWitnessToPathsCost
         exact Nat.add_le_add_right
           (Nat.mul_le_mul_left m (show 210 * G'.size + 400 * G'.size + 700 ≤
-            210 * (12 * q * N + 8 * q) + 400 * (12 * q * N + 8 * q) + 700 by omega)) 300
+            210 * (12 * q * N + 8 * q) + 400 * (12 * q * N + 8 * q) + 700 by wr_omega)) 300
       rw [hX'_len] at henc_le hrm_le htw_le hto_le htc_le ⊢
       dsimp only [rows, m, u] at hrows_le henc_le hrm_le htw_le hto_le htc_le ⊢
-      omega
+      wr_omega
     have h6G_lt : 6 * (G'.n + G'.m) + 3 < 2 ^ w := by
       have h1 : 6 * (G'.n + G'.m) + 3 ≤ trimWorkSpace m (12 * q * N + 8 * q) (12 * q * N + 8 * q) := by
         unfold trimWorkSpace
-        have hm1 : 1 ≤ m := by dsimp only [m]; omega
+        have hm1 : 1 ≤ m := by dsimp only [m]; wr_omega
         have h2 : 1 * (6 * (G'.n + G'.m) + 3) ≤ m * (6 * (12 * q * N + 8 * q + (12 * q * N + 8 * q)) + 3) :=
-          Nat.mul_le_mul hm1 (by simp [Graph.size] at hG'_le; omega)
-        omega
+          Nat.mul_le_mul hm1 (by simp [Graph.size] at hG'_le; wr_omega)
+        wr_omega
       have h2 : trimWorkSpace m (12 * q * N + 8 * q) (12 * q * N + 8 * q) ≤ bud := by
-        dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, cpPairsNonRM, m]; omega
-      omega
+        dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, cpPairsNonRM, m]; wr_omega
+      wr_omega
     -- Split `Assn.free (h + 2) (bud - 2 + r)` into `buildAugGridSpace`, `genRotCrookedSpace`, and rest!
     let augSp := buildAugGridSpace S m
     let genSp := genRotCrookedSpace u
     let remAfterGen := bud - 2 - augSp - genSp
     have hsp_ge : 2 + augSp + genSp + pBud + cpPostSpace q N ≤ bud := by
-      dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, augSp, genSp, u]; omega
+      dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, augSp, genSp, u]; wr_omega
     have hsplit1 : bud - 2 + r = augSp + (genSp + (remAfterGen + r)) := by
-      dsimp only [remAfterGen]; omega
+      dsimp only [remAfterGen]; wr_omega
     sep_apply (congrArg (Assn.free (h + 2)) hsplit1)
     sep_apply cp_free_split (h + 2) augSp (genSp + (remAfterGen + r))
     sep_apply cp_free_split (h + 2 + augSp) genSp (remAfterGen + r)
     -- Step 1: `gPtr := hp + 2`; `xPtr := buildAugP(sPtr, m, gPtr)`
-    have hG'_n_lt : (augGridGraph S m).n < 2 ^ w := by dsimp only [G'] at h6G_lt; omega
-    have hG'_m_lt : (augGridGraph S m).m < 2 ^ w := by dsimp only [G'] at h6G_lt; omega
+    have hG'_n_lt : (augGridGraph S m).n < 2 ^ w := by dsimp only [G'] at h6G_lt; wr_omega
+    have hG'_m_lt : (augGridGraph S m).m < 2 ^ w := by dsimp only [G'] at h6G_lt; wr_omega
     sep_step -- gPtr := hp + 2
     sep_apply (show Assn.free (h + 2) augSp = Assn.tank (h + 2) (augSp + 0) * $ (-(augSp : ℤ)) by
       rw [Nat.add_zero]; exact cp_free_eq_tank_debt (h + 2) augSp)
@@ -245,23 +245,23 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
     sep_apply (show Assn.tank (h + 2 + augSp) 0 = 1 by simp [Assn.tank])
     -- Step 2: `msHp := xPtr + m`; `msPtr := msHp + u`; `pHp := genRotP(u, msHp)`
     have hmsHp_eq : h + 2 + G'.encode.length + m = h + 2 + augSp := by
-      dsimp only [augSp, buildAugGridSpace, G']; omega
+      dsimp only [augSp, buildAugGridSpace, G']; wr_omega
     have h3u_lt : 3 * u < 2 ^ w := by
       have : 3 * u ≤ genSp := by
         dsimp only [genSp, genRotCrookedSpace]
         have hf1 : 1 ≤ Nat.factorial u := Nat.factorial_pos u
         have h1 : 1 * (1 + 2 * u) ≤ u * Nat.factorial u * (1 + 2 * u) :=
-          Nat.mul_le_mul_right _ (by have := Nat.mul_le_mul_left u hf1; dsimp only [u] at *; omega)
-        omega
-      omega
+          Nat.mul_le_mul_right _ (by have := Nat.mul_le_mul_left u hf1; dsimp only [u] at *; wr_omega)
+        wr_omega
+      wr_omega
     have hmsHp_lt : h + 2 + (augGridGraph S m).encode.length + (u + u) < 2 ^ w := by
-      dsimp only [augSp, buildAugGridSpace, m, u] at hsp_ge hhpfit' ⊢; omega
+      dsimp only [augSp, buildAugGridSpace, m, u] at hsp_ge hhpfit' ⊢; wr_omega
     sep_step -- msHp := xPtr + m
     have hmsHp_val : msHp = h + 2 + augSp := by
       rw [hmsHp, ← hmsHp_eq, h_2]
     subst hmsHp_val
     have hmsPtr_lt : h + 2 + augSp + u < 2 ^ w := by
-      dsimp only [genSp, genRotCrookedSpace] at hsp_ge hhpfit' ⊢; omega
+      dsimp only [genSp, genRotCrookedSpace] at hsp_ge hhpfit' ⊢; wr_omega
     sep_step -- msPtr := msHp + u
     sep_apply (show Assn.free (h + 2 + augSp) genSp =
         Assn.tank (h + 2 + augSp) (genSp + 0) * $ (-(genSp : ℤ)) by
@@ -279,9 +279,9 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         Assn.free pHp0 (pBud + (remAfterPairs + r)) := by
       rw [Nat.add_zero,
         show h + 2 + augSp + genSp = pHp0 + extraGen by
-          dsimp only [pHp0, extraGen, genSp, genRotCrookedSpace]; omega,
+          dsimp only [pHp0, extraGen, genSp, genRotCrookedSpace]; wr_omega,
         ← cp_free_split]
-      congr 1; dsimp only [remAfterPairs, extraGen, remAfterGen]; omega
+      congr 1; dsimp only [remAfterPairs, extraGen, remAfterGen]; wr_omega
     sep_apply hfree_p
     -- Step 3: `pEnd := pairsP(gPtr, xPtr, m, msPtr, pHp)`
     have hpairs_fit : h + 2 + augSp + u + (encodeMatchings (rotatedCrookedMatchings u)).length +
@@ -289,7 +289,7 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
           G'.size + (remAfterPairs + r) < 2 ^ w := by
       dsimp only [remAfterPairs, extraGen, remAfterGen, pBud, rows, ms, msLen, genSp, genRotCrookedSpace]
         at hsp_ge hhpfit' hmsLen_le ⊢
-      omega
+      wr_omega
     sep_step from (G', X', ms, remAfterPairs + r) -- pEnd := pairsP(...)
     have hpOut_ge : pHp0 + 2 ≤ outPtr := by assumption
     have hpOut_le : outPtr + (allowedPairsWords res).length ≤ pEnd := by assumption
@@ -313,15 +313,15 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
       rw [← Assn.block_add,
         show G'.encode.length + m = augSp by rfl,
         ← Assn.block_add,
-        show h + 2 + augSp + u = h + 2 + (augSp + u) by omega,
+        show h + 2 + augSp + u = h + 2 + (augSp + u) by wr_omega,
         ← Assn.block_add,
-        show pHp0 = h + 2 + (augSp + u + msLen) by dsimp only [pHp0]; omega,
+        show pHp0 = h + 2 + (augSp + u + msLen) by dsimp only [pHp0]; wr_omega,
         ← Assn.block_add,
-        show h + 2 + (augSp + u + msLen) + 1 = h + 2 + (augSp + u + msLen + 1) by omega,
+        show h + 2 + (augSp + u + msLen) + 1 = h + 2 + (augSp + u + msLen + 1) by wr_omega,
         ← Assn.block_add,
-        show h + 2 + (augSp + u + msLen) + 2 = h + 2 + (augSp + u + msLen + 1 + 1) by omega,
+        show h + 2 + (augSp + u + msLen) + 2 = h + 2 + (augSp + u + msLen + 1 + 1) by wr_omega,
         ← Assn.block_add]
-      congr 1; dsimp only [pHp0] at hpOut_ge; omega
+      congr 1; dsimp only [pHp0] at hpOut_ge; wr_omega
     sep_apply hmerge_pre
     sep_step -- if txLen == 0
     · -- Branch 2a: `txLen = 0` -> miss!
@@ -331,24 +331,24 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
       simp only [allowedPairsWords, List.length_nil, Assn.list_nil, Nat.add_zero] at hpOut_le ⊢
       have hmerge_miss : Assn.block (h + 2) (outPtr - (h + 2)) *
           Assn.block outPtr (pEnd - outPtr) = Assn.block (h + 2) (pEnd - (h + 2)) := by
-        rw [cp_block_merge (by dsimp only [pHp0] at hpOut_ge; omega)]
-        congr 1; dsimp only [pHp0] at hpOut_ge; omega
+        rw [cp_block_merge (by dsimp only [pHp0] at hpOut_ge; wr_omega)]
+        congr 1; dsimp only [pHp0] at hpOut_ge; wr_omega
       sep_apply hmerge_miss
       sep_apply (show Assn.free pEnd (remAfterPairs + r) =
           Assn.free pEnd r * Assn.free (pEnd + r) remAfterPairs by
         rw [Nat.add_comm remAfterPairs r, cp_free_split])
       sep_apply cp_free_le_gc (pEnd + r) remAfterPairs
-      have hmiss_ge : h + 2 ≤ pEnd := by dsimp only [pHp0] at hpOut_ge; omega
+      have hmiss_ge : h + 2 ≤ pEnd := by dsimp only [pHp0] at hpOut_ge; wr_omega
       have hmiss_le : pEnd ≤ h + bud := by
         have h1 : pHp0 + pBud ≤ h + bud := by
           dsimp only [pHp0, bud, crookedPathsBudget, crookedPathsNonRM, genSp, genRotCrookedSpace, msLen, N, u]
             at haugSp_le hpBud_le hmsLen_le ⊢
-          omega
-        omega
+          wr_omega
+        wr_omega
       have hmiss_cred_nat : augSp + buildAugGridCost S m + genSp + genRotCrookedMatchingsCost u +
           pBud + 200 ≤ bud := by
         dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, genSp, N, u] at haugSp_le haugC_le hpBud_le ⊢
-        omega
+        wr_omega
       have hmiss_cred : (augSp : ℤ) + buildAugGridCost S m + genSp + genRotCrookedMatchingsCost u +
           pBud + 200 ≤ bud := by exact_mod_cast hmiss_cred_nat
       sep_step -- mem[hp] := hp + 2
@@ -360,8 +360,9 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         simp [crookedPathsWords, Assn.block_zero])
       sep_step -- return pEnd
       all_goals (first
-        | (dsimp only [bud, N] at hmiss_ge hmiss_le ⊢; omega)
-        | (dsimp only [bud, augSp, genSp, pBud, u, m, N] at hmiss_cred ⊢; linarith))
+        | (dsimp only [bud, N] at hmiss_ge hmiss_le ⊢; wr_omega)
+        | (simp only [crookedPathsWords, List.length_nil] at *; wr_omega)
+        | (dsimp only [bud, augSp, genSp, pBud, u, m, N] at hmiss_cred ⊢; wr_linarith))
     · -- Branch 2b: `txLen > 0` -> hit! `res = some tx`!
       cases hres_eq : res with
       | none =>
@@ -375,29 +376,29 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         have htx_eq : Transaction.mk tx.paths = tx := by cases tx; rfl
         rw [htx_eq] at htx_le
         have hReal' : RealizesMatching (augGridGraph S (2 * u)) (augTerminals S (2 * u)) M tx.paths := by
-          simpa only [show 2 * u = m by dsimp only [m, u]; omega] using hReal
-        obtain ⟨F, hchains⟩ := lemma_12_1_trim_arms hS (u := u) (by dsimp only [u]; omega)
-          (by dsimp only [m, u] at hn_ge; omega) hM_mem hReal'
-        have hpathProps := realizesMatching_pathProps hS (u := u) (by dsimp only [u]; omega)
-          (by dsimp only [m, u] at hn_ge; omega) hM_mem hReal' hchains
+          simpa only [show 2 * u = m by dsimp only [m, u]; wr_omega] using hReal
+        obtain ⟨F, hchains⟩ := lemma_12_1_trim_arms hS (u := u) (by dsimp only [u]; wr_omega)
+          (by dsimp only [m, u] at hn_ge; wr_omega) hM_mem hReal'
+        have hpathProps := realizesMatching_pathProps hS (u := u) (by dsimp only [u]; wr_omega)
+          (by dsimp only [m, u] at hn_ge; wr_omega) hM_mem hReal' hchains
         have hPs_pe : ∀ k (hk : k < tx.paths.length),
             (tx.paths[k]'hk).verts.length = (tx.paths[k]'hk).edges.length + 1 := by
           intro k hk
-          have hp := (hpathProps ⟨k, by omega⟩).1
+          have hp := (hpathProps ⟨k, by wr_omega⟩).1
           rwa [List.getD_eq_getElem tx.paths ⟨[], []⟩ hk] at hp
         have hpostSp_rem : cpPostSpace q N ≤ remAfterPairs := by
           dsimp only [remAfterPairs, extraGen, remAfterGen, genSp, genRotCrookedSpace, msLen]
             at hsp_ge hmsLen_le ⊢
-          omega
+          wr_omega
         obtain ⟨remPostTail, hremPostTail⟩ : ∃ x, remAfterPairs - cpPostSpace q N = x := ⟨_, rfl⟩
-        have hfree_post_sp : remAfterPairs + r = cpPostSpace q N + (remPostTail + r) := by omega
+        have hfree_post_sp : remAfterPairs + r = cpPostSpace q N + (remPostTail + r) := by wr_omega
         sep_apply (congrArg (Assn.free pEnd) hfree_post_sp)
         have htx_fit : outPtr + tx.encode.length < 2 ^ w := by
-          dsimp only [pHp0, genSp, genRotCrookedSpace, msLen] at hpEnd_le hsp_ge hhpfit' hmsLen_le ⊢; omega
-        have hhp2_fit : h + 2 < 2 ^ w := by omega
+          dsimp only [pHp0, genSp, genRotCrookedSpace, msLen] at hpEnd_le hsp_ge hhpfit' hmsLen_le ⊢; wr_omega
+        have hhp2_fit : h + 2 < 2 ^ w := by wr_omega
         have hpost_fit : pEnd + cpPostSpace q N + (remPostTail + r) < 2 ^ w := by
           dsimp only [remAfterPairs, extraGen, remAfterGen, pHp0, genSp, genRotCrookedSpace, msLen]
-            at hpEnd_le hsp_ge hhpfit' hmsLen_le hremPostTail ⊢; omega
+            at hpEnd_le hsp_ge hhpfit' hmsLen_le hremPostTail ⊢; wr_omega
         sep_step from (⟨q, S, tx.paths, F, remPostTail + r⟩ : CrookedPostInput) -- outEnd := postP(...)
         have hout_ge_pEnd : pEnd ≤ outPtr_1 := by assumption
         have hout_le_post : outPtr_1 + T.encode.length ≤ pEnd + cpPostSpace q N := by assumption
@@ -407,24 +408,24 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         sep_apply Assn.list_le_block (a := outPtr) (n := tx.encode.length) (l := tx.encode) rfl
         sep_apply cp_merge_main_hit_blocks (h2 := h + 2) (outPtr_p := outPtr) (txLen := tx.encode.length)
           (pEnd := pEnd) (outPtr := outPtr_1)
-          (by dsimp only [pHp0] at hpOut_ge; omega) hpOut_le hout_ge_pEnd
+          (by dsimp only [pHp0] at hpOut_ge; wr_omega) hpOut_le hout_ge_pEnd
         sep_apply (show Assn.free (outPtr_1 + T.encode.length) (remPostTail + r) =
             Assn.free (outPtr_1 + T.encode.length) r *
             Assn.free (outPtr_1 + T.encode.length + r) remPostTail by
           rw [Nat.add_comm remPostTail r, cp_free_split])
         sep_apply cp_free_le_gc (outPtr_1 + T.encode.length + r) remPostTail
-        have hhit_ge : h + 2 ≤ outPtr_1 := by dsimp only [pHp0] at hpOut_ge; omega
+        have hhit_ge : h + 2 ≤ outPtr_1 := by dsimp only [pHp0] at hpOut_ge; wr_omega
         have hhit_le : outPtr_1 + T.encode.length ≤ h + bud := by
           have h1 : pHp0 + pBud + cpPostSpace q N ≤ h + bud := by
             dsimp only [pHp0, bud, crookedPathsBudget, crookedPathsNonRM, genSp, genRotCrookedSpace, msLen, N, u]
               at haugSp_le hpBud_le hmsLen_le ⊢
-            omega
-          omega
+            wr_omega
+          wr_omega
         have hcred_nat : augSp + buildAugGridCost S m + genSp + genRotCrookedMatchingsCost u +
             pBud + crookedPathsPostCost q N + 200 ≤ bud := by
           dsimp only [bud, crookedPathsBudget, crookedPathsNonRM, crookedPathsPostCost, genSp, N, u]
             at haugSp_le haugC_le hpBud_le ⊢
-          linarith only [haugSp_le, haugC_le, hpBud_le]
+          wr_linarith only [haugSp_le, haugC_le, hpBud_le]
         have hcast : (augSp : ℤ) + buildAugGridCost S m + genSp + genRotCrookedMatchingsCost u +
             pBud + crookedPathsPostCost q N + 200 ≤ bud := by exact_mod_cast hcred_nat
         sep_apply (show (h + 1 ↦ T.encode.length) =
@@ -437,8 +438,8 @@ theorem crookedPathsMain_meets {w : ℕ} {p : Program}
         sep_step -- return outEnd
         all_goals (first
           | ((try simp only [crookedPathsWords]);
-              dsimp only [bud, N] at hhit_ge hhit_le ⊢; omega)
-          | (dsimp only [bud, augSp, genSp, pBud, u, m, N] at hcast ⊢; linarith))
+              dsimp only [bud, N] at hhit_ge hhit_le ⊢; wr_omega)
+          | (dsimp only [bud, augSp, genSp, pBud, u, m, N] at hcast ⊢; wr_linarith))
 
 
 /-! ## Section 5: Linked deterministic `Module String` and `CrookedPathsContract` -/

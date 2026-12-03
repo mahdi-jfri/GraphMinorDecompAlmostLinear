@@ -187,11 +187,11 @@ theorem saMain_meets {w : ℕ} {p : Program} {f bfsP loopP : ℕ}
     unfold saBound
     calc _ ≤ 3 * (hVA.1.toSBD.adhSize + 1) * G.edges.card := hVA.sum_saF_le
       _ ≤ 3 * (2 * k + 1) * G.edges.card := by gcongr
-  have hW := htop.saW_le (by omega)
-  have hnE := htop.n_eq (by omega)
+  have hW := htop.saW_le (by wr_omega)
+  have hnE := htop.n_eq (by wr_omega)
   have hcard := hV.card_active_le
   have hC : SACtx G w (saBound k G) S q n tc.length :=
-    { valid := hV, top := htop, n_le := by omega
+    { valid := hV, top := htop, n_le := by wr_omega
       size_le := fun t ht hta ht0 => (nSize_le_sum_saF ht hta ht0).trans hsum
       work_le := hW.trans hsum
       capV := hcap.capV, capE := hcap.capE, capI := hcap.capI, tc := hcap.tc
@@ -208,7 +208,7 @@ theorem saMain_meets {w : ℕ} {p : Program} {f bfsP loopP : ℕ}
       | exact hI.final.sADone | exact hI.addrs | exact hI.capN | exact hI.capV
       | exact hI.capE | exact hI.capI | exact hI.numEdges | exact hI.totalInc | exact hI.tc_len
       | exact hI.capTE | exact hI.capA | exact hI.nodeNext | exact hI.teNext | exact hI.adhNext
-      | (have := hI.vNext; omega) | (have := hI.edgeNext; omega) | (have := hI.incNext; omega)
+      | (have := hI.vNext; wr_omega) | (have := hI.edgeNext; wr_omega) | (have := hI.incNext; wr_omega)
 
 end SBDState
 

@@ -132,7 +132,7 @@ private lemma nest_cycles_gn_ge (idx : Lemma107Idx) (hs80 : 80 ≤ idx.s) :
     exact Set.disjoint_left.mp hdisj hm1 hm2
   have hcard := Fintype.card_le_of_injective f hinj
   simp only [Fintype.card_fin] at hcard
-  omega
+  wr_omega
 
 private lemma chord_nds_phi_of_matches {pc : LetterCrossChordDet}
     {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} {W : LetterChord M f Ω}
@@ -141,7 +141,7 @@ private lemma chord_nds_phi_of_matches {pc : LetterCrossChordDet}
   have h1 : pc.Φ.length = W.Φ.length := by rw [hm.1, List.length_map]
   have h2 : pc.nds.length = W.nds.length := by rw [hm.2.1]
   have h3 := W.hlen
-  omega
+  wr_omega
 
 /-- Derive all pure mathematical facts required by `lhRunSphChordSkel_meets` from the run
 preconditions `idx.ℓ = .handle`, `Lemma107Pre wallBandStepD idx`, and `lhRunStripPost idx st`. -/
@@ -153,7 +153,7 @@ theorem lhRunSphChordSkelFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
   obtain ⟨pc⟩ := lhPasteCert_nonempty hrun
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hm0 := chord_nds_phi_of_matches (pc.hmatch 0)
   have hm1 := chord_nds_phi_of_matches (pc.hmatch 1)
   have hm2 := chord_nds_phi_of_matches (pc.hmatch 2)
@@ -194,14 +194,14 @@ theorem lhRunSphChordSkelFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
         (fun _ hv => letterRing_Ω_lt idx.T idx.hR H.hCyl idx.arcChoice idx.hN _ su.ext.rc hv)
     rw [← lhSpD_Xb hrun 0, ← lhSpD_Xb hrun 1, ← lhSpD_Yb hrun 0, ← lhSpD_Yb hrun 1,
         ← lhSpD_inG1 hrun, ← lhSpD_inG2 hrun, ← lhSpD_inG3 hrun, ← lhSpD_inG4 hrun] at hsum
-    omega
+    wr_omega
   have hGn_ge : 80 ≤ idx.S.graph.n := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
     have h2 : 8 * 1 * 10 ≤ wallBandStepD idx.p * idx.n :=
       le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 (wall_lemma106A_pos idx.p)) H.hn)
         (Nat.mul_le_mul_right idx.n h1)
     have h3 := H.hc_room
-    exact nest_cycles_gn_ge idx (by omega)
+    exact nest_cycles_gn_ge idx (by wr_omega)
   exact ⟨hEnds, hm0.1, hm0.2, hm6.1, hm6.2, hm4.1, hm4.2, hm2.1, hm2.2,
     hm3.1, hm3.2, hm1.1, hm1.2, hm7.1, hm7.2, hm5.1, hm5.2, hBanks_le, hGn_ge⟩
 
@@ -210,7 +210,7 @@ theorem lhRunSphChordSkelFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
 /-- `80 + flatLen` fits inside `lhRunSphChordSkelSpace idx st` whenever `80 ≤ idx.S.graph.n`. -/
 theorem lhRunSphChordSkel_space_le {flatLen gn : ℕ} (hGn : 80 ≤ gn) :
     80 + flatLen ≤ 2 * (flatLen + gn + 1) := by
-  omega
+  wr_omega
 
 end
 

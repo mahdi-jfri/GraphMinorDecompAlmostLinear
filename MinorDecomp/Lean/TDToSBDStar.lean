@@ -61,9 +61,9 @@ lemma starBdList_toFinset {G : Graph} (hG : G.IsValid) {e : ℕ} (he : e < G.n +
         refine ⟨⟨v, mem_singleton_self _, heE, by rw [hinc]; exact mem_singleton_self _⟩, ?_⟩
         obtain ⟨p, hp, hpe⟩ := hx
         obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hp
-        refine ⟨G.n + j, by simp [HGraph.ofGraphNat, Graph.m]; omega,
-          by rw [mem_singleton]; omega, ?_⟩
-        rw [ofGraphNat_inc_ge (by omega), Nat.add_sub_cancel_left, List.getD_eq_getElem _ _ hj]
+        refine ⟨G.n + j, by simp [HGraph.ofGraphNat, Graph.m]; wr_omega,
+          by rw [mem_singleton]; wr_omega, ?_⟩
+        rw [ofGraphNat_inc_ge (by wr_omega), Nat.add_sub_cancel_left, List.getD_eq_getElem _ _ hj]
         rcases hpe with h | h
         · rw [h]; exact mem_insert_self _ _
         · rw [h]; exact mem_insert_of_mem (mem_singleton_self _)
@@ -83,19 +83,19 @@ lemma starBdList_toFinset {G : Graph} (hG : G.IsValid) {e : ℕ} (he : e < G.n +
       · rw [ofGraphNat_inc_lt hn, mem_singleton] at hv'
         exact hne hv'.symm
       · have hN : e'' < G.n + G.m := by simpa [HGraph.ofGraphNat] using he''
-        rw [ofGraphNat_inc_ge (by omega), mem_insert, mem_singleton] at hv'
-        exact hx ⟨_, getD_mem_edges (G := G) (j := e'' - G.n) (by omega), by
+        rw [ofGraphNat_inc_ge (by wr_omega), mem_insert, mem_singleton] at hv'
+        exact hx ⟨_, getD_mem_edges (G := G) (j := e'' - G.n) (by wr_omega), by
           rcases hv' with h | h <;> [left; right] <;> exact h.symm⟩
-  · have hj : e - G.n < G.m := by omega
+  · have hj : e - G.n < G.m := by wr_omega
     have hp := getD_mem_edges hj
     have hval := hG _ hp
     simp only [starBdList, hen, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false]
     have hinc := ofGraphNat_inc_ge (G := G) (Nat.not_lt.mp hen)
     constructor
     · intro hv
-      have hvn : v < G.n := by rcases hv with rfl | rfl <;> omega
-      refine ⟨⟨e, mem_singleton_self _, heE, ?_⟩, ⟨v, by simp [HGraph.ofGraphNat]; omega,
-        by rw [mem_singleton]; omega, by rw [ofGraphNat_inc_lt hvn]; exact mem_singleton_self _⟩⟩
+      have hvn : v < G.n := by rcases hv with rfl | rfl <;> wr_omega
+      refine ⟨⟨e, mem_singleton_self _, heE, ?_⟩, ⟨v, by simp [HGraph.ofGraphNat]; wr_omega,
+        by rw [mem_singleton]; wr_omega, by rw [ofGraphNat_inc_lt hvn]; exact mem_singleton_self _⟩⟩
       rw [hinc, mem_insert, mem_singleton]
       exact hv
     · rintro ⟨⟨e', he', -, hv⟩, -⟩
@@ -109,9 +109,9 @@ lemma starBdList_lt {G : Graph} (hG : G.IsValid) {e : ℕ} (he : e < G.n + G.m) 
   intro v hv
   unfold starBdList at hv
   split_ifs at hv with h1 h2
-  · rw [List.mem_singleton] at hv; omega
+  · rw [List.mem_singleton] at hv; wr_omega
   · simp at hv
-  · have hval := hG _ (getD_mem_edges (G := G) (j := e - G.n) (by omega))
+  · have hval := hG _ (getD_mem_edges (G := G) (j := e - G.n) (by wr_omega))
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
     rcases hv with rfl | rfl
     · exact hval.1
@@ -123,7 +123,7 @@ lemma starBdList_nodup {G : Graph} (hG : G.IsSimple) {e : ℕ} (he : e < G.n + G
   split_ifs with h1 h2
   · exact List.nodup_singleton _
   · exact List.nodup_nil
-  · have hne := hG.2.1 _ (getD_mem_edges (G := G) (j := e - G.n) (by omega))
+  · have hne := hG.2.1 _ (getD_mem_edges (G := G) (j := e - G.n) (by wr_omega))
     rw [List.nodup_cons, List.mem_singleton]
     exact ⟨hne, List.nodup_singleton _⟩
 
@@ -221,7 +221,7 @@ private lemma active_le (hS : StarFacts G S) (x : S.ActiveNode) : x.1 ≤ G.n + 
 
 lemma active_of_le (hS : StarFacts G S) {x : ℕ} (hx : x ≤ G.n + G.m) :
     x < S.capN ∧ S.nActive.getD x 0 = 1 := by
-  have hlt : x < S.capN := by have := hS.sv.nodeNext_le; rw [hS.nodeNext] at this; omega
+  have hlt : x < S.capN := by have := hS.sv.nodeNext_le; rw [hS.nodeNext] at this; wr_omega
   refine ⟨hlt, ?_⟩
   rw [hS.nActive x hlt, ite_eq_left hx]
 
@@ -235,16 +235,16 @@ lemma center_act (hS : StarFacts G S) : S.nActive.getD 0 0 = 1 :=
 
 /-- The leaf node of hyperedge `e`. -/
 @[expose] def leaf (hS : StarFacts G S) {e : ℕ} (he : e < G.n + G.m) : S.ActiveNode :=
-  ⟨e + 1, (hS.active_of_le (by omega)).1, (hS.active_of_le (by omega)).2⟩
+  ⟨e + 1, (hS.active_of_le (by wr_omega)).1, (hS.active_of_le (by wr_omega)).2⟩
 
 private lemma isActiveTE_iff (hS : StarFacts G S) {te : ℕ} : S.isActiveTE te ↔ 1 ≤ te ∧ te ≤ G.n + G.m := by
   constructor
   · rintro ⟨h1, h2, -⟩
     rw [hS.teNext] at h2
-    omega
+    wr_omega
   · rintro ⟨h1, h2⟩
-    refine ⟨h1, by rw [hS.teNext]; omega, ?_⟩
-    have := hS.teActive (te - 1) (by omega)
+    refine ⟨h1, by rw [hS.teNext]; wr_omega, ?_⟩
+    have := hS.teActive (te - 1) (by wr_omega)
     rwa [Nat.sub_add_cancel h1] at this
 
 /-- Two active nodes are adjacent when one of them is the center and the other is not. -/
@@ -256,27 +256,27 @@ lemma adj_iff (hS : StarFacts G S) (x y : S.ActiveNode) :
   constructor
   · rintro ⟨hne, te, hte, h⟩
     obtain ⟨h1, h2⟩ := hS.isActiveTE_iff.mp hte
-    have e0 := hS.hNode0 (te - 1) (by omega)
-    have e1 := hS.hNode1 (te - 1) (by omega)
+    have e0 := hS.hNode0 (te - 1) (by wr_omega)
+    have e1 := hS.hNode1 (te - 1) (by wr_omega)
     rw [Nat.sub_add_cancel h1] at e0 e1
     rcases h with ⟨hu, hv⟩ | ⟨hu, hv⟩
-    · left; omega
-    · right; omega
+    · left; wr_omega
+    · right; wr_omega
   · intro h
-    refine ⟨fun hxy => by rw [hxy] at h; omega, ?_⟩
+    refine ⟨fun hxy => by rw [hxy] at h; wr_omega, ?_⟩
     rcases h with ⟨h0, hne⟩ | ⟨hne, h0⟩
-    · refine ⟨y.1, hS.isActiveTE_iff.mpr ⟨by omega, hy⟩, Or.inl ⟨?_, ?_⟩⟩
-      · have := hS.hNode0 (y.1 - 1) (by omega)
-        rw [Nat.sub_add_cancel (by omega)] at this
+    · refine ⟨y.1, hS.isActiveTE_iff.mpr ⟨by wr_omega, hy⟩, Or.inl ⟨?_, ?_⟩⟩
+      · have := hS.hNode0 (y.1 - 1) (by wr_omega)
+        rw [Nat.sub_add_cancel (by wr_omega)] at this
         rw [this, h0]
-      · have := hS.hNode1 (y.1 - 1) (by omega)
-        rwa [Nat.sub_add_cancel (by omega)] at this
-    · refine ⟨x.1, hS.isActiveTE_iff.mpr ⟨by omega, hx⟩, Or.inr ⟨?_, ?_⟩⟩
-      · have := hS.hNode0 (x.1 - 1) (by omega)
-        rw [Nat.sub_add_cancel (by omega)] at this
+      · have := hS.hNode1 (y.1 - 1) (by wr_omega)
+        rwa [Nat.sub_add_cancel (by wr_omega)] at this
+    · refine ⟨x.1, hS.isActiveTE_iff.mpr ⟨by wr_omega, hx⟩, Or.inr ⟨?_, ?_⟩⟩
+      · have := hS.hNode0 (x.1 - 1) (by wr_omega)
+        rw [Nat.sub_add_cancel (by wr_omega)] at this
         rw [this, h0]
-      · have := hS.hNode1 (x.1 - 1) (by omega)
-        rwa [Nat.sub_add_cancel (by omega)] at this
+      · have := hS.hNode1 (x.1 - 1) (by wr_omega)
+        rwa [Nat.sub_add_cancel (by wr_omega)] at this
 
 lemma isTree (hS : StarFacts G S) : S.activeTree.IsTree := by
   refine isTree_of_star hS.center fun x y => ?_
@@ -301,14 +301,14 @@ private lemma degree_leaf (hS : StarFacts G S) (x : S.ActiveNode) (hx : x.1 ≠ 
   intro y hy
   rw [SimpleGraph.mem_neighborFinset, hS.adj_iff] at hy
   rw [mem_singleton]
-  exact Subtype.ext (by rcases hy with h | h <;> [omega; exact h.2])
+  exact Subtype.ext (by rcases hy with h | h <;> [wr_omega; exact h.2])
 
 private lemma three_le_degree_center (hS : StarFacts G S) (hN : 3 ≤ G.n + G.m) :
     3 ≤ S.activeTree.degree hS.center := by
   classical
   rw [← SimpleGraph.card_neighborFinset_eq_degree]
-  have h1 : ({hS.leaf (e := 0) (by omega), hS.leaf (e := 1) (by omega),
-      hS.leaf (e := 2) (by omega)} : Finset S.ActiveNode) ⊆ S.activeTree.neighborFinset hS.center := by
+  have h1 : ({hS.leaf (e := 0) (by wr_omega), hS.leaf (e := 1) (by wr_omega),
+      hS.leaf (e := 2) (by wr_omega)} : Finset S.ActiveNode) ⊆ S.activeTree.neighborFinset hS.center := by
     intro y hy
     rw [SimpleGraph.mem_neighborFinset, hS.adj_iff]
     simp only [mem_insert, mem_singleton] at hy
@@ -327,7 +327,7 @@ private lemma degree_le_one_iff (hS : StarFacts G S) (hN : 3 ≤ G.n + G.m) (x :
     have : x = hS.center := Subtype.ext hx
     have := hS.three_le_degree_center hN
     subst_vars
-    omega
+    wr_omega
   · exact hS.degree_leaf x
 
 private lemma two_le_degree_iff (hS : StarFacts G S) (hN : 3 ≤ G.n + G.m) (x : S.ActiveNode) :
@@ -337,12 +337,12 @@ private lemma two_le_degree_iff (hS : StarFacts G S) (hN : 3 ≤ G.n + G.m) (x :
   · intro h
     by_contra hx
     have := this.mpr hx
-    omega
+    wr_omega
   · intro hx
     have : x = hS.center := Subtype.ext hx
     subst this
     have := hS.three_le_degree_center hN
-    omega
+    wr_omega
 
 private lemma nodeHalfEdges_toFinset (hS : StarFacts G S) :
     (S.nodeHalfEdges 0).toFinset = (range (G.n + G.m)).image (fun e => 2 * (e + 1)) := by
@@ -353,29 +353,29 @@ private lemma nodeHalfEdges_toFinset (hS : StarFacts G S) :
 
 private lemma length_nodeHalfEdges (hS : StarFacts G S) : (S.nodeHalfEdges 0).length = G.n + G.m := by
   rw [← List.toFinset_card_of_nodup hS.dll0.nodup, hS.nodeHalfEdges_toFinset,
-    card_image_of_injective _ (fun a b (h : 2 * (a + 1) = 2 * (b + 1)) => by omega), card_range]
+    card_image_of_injective _ (fun a b (h : 2 * (a + 1) = 2 * (b + 1)) => by wr_omega), card_range]
 
 private lemma isActiveH_iff (hS : StarFacts G S) (h : ℕ) :
     S.isActiveH h ↔ ∃ e < G.n + G.m, h = 2 * (e + 1) ∨ h = 2 * (e + 1) + 1 := by
   constructor
   · rintro ⟨hte, hh⟩
     obtain ⟨h1, h2⟩ := hS.isActiveTE_iff.mp hte
-    refine ⟨S.hEdge.getD h 0 - 1, by omega, ?_⟩
+    refine ⟨S.hEdge.getD h 0 - 1, by wr_omega, ?_⟩
     rw [Nat.sub_add_cancel h1]
     exact hh
   · rintro ⟨e, he, rfl | rfl⟩
     · refine ⟨?_, Or.inl ?_⟩
-      · rw [hS.hEdge0 e he]; exact hS.isActiveTE_iff.mpr ⟨by omega, by omega⟩
+      · rw [hS.hEdge0 e he]; exact hS.isActiveTE_iff.mpr ⟨by wr_omega, by wr_omega⟩
       · rw [hS.hEdge0 e he]
     · refine ⟨?_, Or.inr ?_⟩
-      · rw [hS.hEdge1 e he]; exact hS.isActiveTE_iff.mpr ⟨by omega, by omega⟩
+      · rw [hS.hEdge1 e he]; exact hS.isActiveTE_iff.mpr ⟨by wr_omega, by wr_omega⟩
       · rw [hS.hEdge1 e he]
 
 private lemma sum_adhLen (hS : StarFacts G S) :
     ((S.nodeHalfEdges 0).map (fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0)).sum =
       ∑ e ∈ range (G.n + G.m), (starBdList G e).length := by
   rw [← List.sum_toFinset _ hS.dll0.nodup, hS.nodeHalfEdges_toFinset,
-    sum_image (fun a _ b _ (h : 2 * (a + 1) = 2 * (b + 1)) => by omega)]
+    sum_image (fun a _ b _ (h : 2 * (a + 1) = 2 * (b + 1)) => by wr_omega)]
   refine sum_congr rfl fun e he => ?_
   rw [mem_range] at he
   rw [hS.hEdge0 e he, hS.adhLen e he]
@@ -396,31 +396,31 @@ theorem valid (hS : StarFacts G S) (hG : G.IsValid) (hN : 3 ≤ G.n + G.m) :
   classical
   have hedges : (HGraph.ofGraphNat G).edges = range (G.n + G.m) := rfl
   have hle : ∀ x : S.ActiveNode, x.1 ≠ 0 → ∃ e < G.n + G.m, x.1 = e + 1 := fun x hx =>
-    ⟨x.1 - 1, by have := hS.active_le x; omega, by omega⟩
+    ⟨x.1 - 1, by have := hS.active_le x; wr_omega, by wr_omega⟩
   have hr1 : S.root < S.capN := by rw [hS.root]; exact hS.center_lt
   have hr2 : S.nActive.getD S.root 0 = 1 := by rw [hS.root]; exact hS.center_act
   have hroot : (⟨S.root, hr1, hr2⟩ : S.ActiveNode) = hS.center := Subtype.ext hS.root
   exact
   { hS.sv with
-    root_lt := by rw [hS.root, hS.nodeNext]; omega
+    root_lt := by rw [hS.root, hS.nodeNext]; wr_omega
     root_active := hr2
     active_lt := fun t ht hact => by
       rw [hS.nActive t ht] at hact
       split_ifs at hact with h
-      · rw [hS.nodeNext]; omega
+      · rw [hS.nodeNext]; wr_omega
     active_bin := fun t ht => by
       rw [hS.nActive t ht]
       split_ifs <;> simp
     te_valid := by
       intro te hte
       obtain ⟨h1, h2⟩ := hS.isActiveTE_iff.mp hte
-      obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by omega⟩
-      have he : e < G.n + G.m := by omega
+      obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by wr_omega⟩
+      have he : e < G.n + G.m := by wr_omega
       dsimp only
       rw [hS.hNode0 e he, hS.hNode1 e he, hS.hOpp0 e he, hS.hOpp1 e he, hS.hEdge0 e he,
         hS.hEdge1 e he, hS.nodeNext]
-      exact ⟨by omega, (hS.active_of_le (Nat.zero_le _)).2, by omega,
-        (hS.active_of_le (by omega)).2, by omega, rfl, rfl, rfl, rfl⟩
+      exact ⟨by wr_omega, (hS.active_of_le (Nat.zero_le _)).2, by wr_omega,
+        (hS.active_of_le (by wr_omega)).2, by wr_omega, rfl, rfl, rfl, rfl⟩
     node_dll := by
       intro t ht hact
       have htN : t ≤ G.n + G.m := by
@@ -435,23 +435,23 @@ theorem valid (hS : StarFacts G S) (hG : G.IsValid) (hN : 3 ≤ G.n + G.m) :
             exact ⟨⟨e, he, Or.inl rfl⟩, hS.hNode0 e he⟩
           · rintro ⟨⟨e, he, rfl | rfl⟩, hn⟩
             · exact ⟨e, he, rfl⟩
-            · rw [hS.hNode1 e he] at hn; omega
+            · rw [hS.hNode1 e he] at hn; wr_omega
         · intro h₁ hh₁ h₂ hh₂ heq
           obtain ⟨e₁, he₁, rfl⟩ := (hS.mem0 _).mp hh₁
           obtain ⟨e₂, he₂, rfl⟩ := (hS.mem0 _).mp hh₂
           rw [hS.hOpp0 e₁ he₁, hS.hOpp0 e₂ he₂, hS.hNode1 e₁ he₁, hS.hNode1 e₂ he₂] at heq
-          omega
-      · obtain ⟨e, rfl⟩ : ∃ e, t = e + 1 := ⟨t - 1, by omega⟩
-        have he : e < G.n + G.m := by omega
+          wr_omega
+      · obtain ⟨e, rfl⟩ : ∃ e, t = e + 1 := ⟨t - 1, by wr_omega⟩
+        have he : e < G.n + G.m := by wr_omega
         refine ⟨hS.dllL e he, by rw [hS.memL e he, hS.nDeg e he]; rfl, fun h => ?_, ?_⟩
         · rw [hS.memL e he, List.mem_singleton, hS.isActiveH_iff]
           constructor
           · rintro rfl
             exact ⟨⟨e, he, Or.inr rfl⟩, hS.hNode1 e he⟩
           · rintro ⟨⟨e', he', rfl | rfl⟩, hn⟩
-            · rw [hS.hNode0 e' he'] at hn; omega
+            · rw [hS.hNode0 e' he'] at hn; wr_omega
             · rw [hS.hNode1 e' he'] at hn
-              rw [show e' = e by omega]
+              rw [show e' = e by wr_omega]
         · intro h₁ hh₁ h₂ hh₂ _
           rw [hS.memL e he, List.mem_singleton] at hh₁ hh₂
           rw [hh₁, hh₂]
@@ -493,15 +493,15 @@ theorem valid (hS : StarFacts G S) (hG : G.IsValid) (hN : 3 ≤ G.n + G.m) :
       have hte : S.nParEdge.getD x.1 0 = e + 1 := by rw [hxe]; exact hS.nPar e he
       rw [hte]
       have hadj : S.activeTree.Adj x hS.center := (hS.adj_iff _ _).mpr (Or.inr ⟨hx, rfl⟩)
-      refine ⟨hS.isActiveTE_iff.mpr ⟨by omega, by omega⟩, hS.center, hadj,
+      refine ⟨hS.isActiveTE_iff.mpr ⟨by wr_omega, by wr_omega⟩, hS.center, hadj,
         Or.inr ⟨hS.hNode0 e he, by rw [hS.hNode1 e he, hxe]⟩, ?_⟩
       rw [hroot]
       exact adj_mem_treeBranch hS.isTree hadj
     adh_sll := by
       intro te hte
       obtain ⟨h1, h2⟩ := hS.isActiveTE_iff.mp hte
-      obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by omega⟩
-      obtain ⟨a1, a2, a3, -, a5⟩ := hS.adh e (by omega)
+      obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by wr_omega⟩
+      obtain ⟨a1, a2, a3, -, a5⟩ := hS.adh e (by wr_omega)
       exact ⟨a1, a2, a3, a5⟩
     arena_edge_of_half := by
       intro x hx h hh
@@ -562,16 +562,16 @@ theorem validAdh (hS : StarFacts G S) (hG : G.IsValid) (hN : 3 ≤ G.n + G.m) :
     S.ValidAdh (HGraph.ofGraphNat G) := by
   refine ⟨hS.valid hG hN, fun te hte => ?_⟩
   obtain ⟨h1, h2⟩ := hS.isActiveTE_iff.mp hte
-  obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by omega⟩
-  have he : e < G.n + G.m := by omega
+  obtain ⟨e, rfl⟩ : ∃ e, te = e + 1 := ⟨te - 1, by wr_omega⟩
+  have he : e < G.n + G.m := by wr_omega
   dsimp only
   suffices key : ∀ u v : S.ActiveNode, u.1 = 0 → v.1 = e + 1 →
       ((S.teAdhSlots (e + 1)).map (fun a => S.aVert.getD a 0)).toFinset =
         (hS.valid hG hN).toSBD.adh u v from key _ _ (hS.hNode0 e he) (hS.hNode1 e he)
   intro u v hu hv
-  set hV := hS.valid hG hN
-  have hadj : S.activeTree.Adj v u := (hS.adj_iff _ _).mpr (Or.inr ⟨by omega, hu⟩)
-  have hvdeg : S.activeTree.degree v ≤ 1 := hS.degree_leaf v (by omega)
+  wr_set hV := hS.valid hG hN
+  have hadj : S.activeTree.Adj v u := (hS.adj_iff _ _).mpr (Or.inr ⟨by wr_omega, hu⟩)
+  have hvdeg : S.activeTree.degree v ≤ 1 := hS.degree_leaf v (by wr_omega)
   have h1 : hV.toSBD.adh u v = hV.toSBD.adh v u := hV.toSBD.adh_symm hadj
   have h2 : hV.toSBD.adh v u = (HGraph.ofGraphNat G).bd {e} := by
     unfold SuperbranchDecomp.adh
@@ -594,7 +594,7 @@ theorem starTreeInv (hS : StarFacts G S) (hG : G.IsValid) (hN : 3 ≤ G.n + G.m)
     rw [hXN] at he
     have hge : (List.range (X.N + X.D.k)).getD (X.enc (.inl e)) 0 = e := by
       simp only [LeafCtx.enc]
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_range]; omega), List.getElem_range]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_range]; wr_omega), List.getElem_range]
     rw [hge]
     have heT : e ∈ S.torsoEdgeSet 0 := hS.mem_torsoEdgeSet0.mpr he
     refine ⟨heT, ?_⟩

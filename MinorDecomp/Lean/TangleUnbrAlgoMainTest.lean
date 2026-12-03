@@ -130,9 +130,9 @@ theorem lemma_11_2 {w : ℕ} {prog : Program} {f geometryP linkedP : ℕ}
       refine Or.inl ⟨rfl, fun hchip => ?_⟩
       have hpass : ok = 1 := h_1.mpr ⟨hchip.2.1, hcard ▸ hchip.2.2.1,
         hchip.2.2.2.1, hchip.2.2.2.2.1, hchip.2.2.2.2.2.1⟩
-      omega
+      wr_omega
     sep_run
-  · have hpassed := h_1.mp (show ok = 1 by omega)
+  · have hpassed := h_1.mp (show ok = 1 by wr_omega)
     have hsearch := connChipLinkedCost_le (x := x.toConnChipLinkedIn) hpassed.1.le
       (fun e he => card_inc_le_of_rank hOk.hrk (hAE e he))
     obtain ⟨hboundary, hleft, hright, hvertices, hconnected⟩ := hpassed
@@ -140,6 +140,10 @@ theorem lemma_11_2 {w : ℕ} {prog : Program} {f geometryP linkedP : ℕ}
     sep_apply (Assn.list_append aP x.A x.arest).symm
     rw [show (x.A.map fun e => (x.S.toHGraph.inc e).card).sum =
       lsSumInc x.S.toHGraph x.A from rfl]
+    -- restore folded lsSumInc bounds for linkedP
+    have hfit' : x.A.length + lsSumInc x.S.toHGraph x.A + 2 < 2 ^ w := hfit
+    have htP' : lsTankP + (lsSumInc x.S.toHGraph x.A + 1 + 4 * lsSumSq x.S.toHGraph x.A +
+      (20 * lsSumInc x.S.toHGraph x.A + 5)) < 2 ^ w := htP
     sep_step from x.toConnChipLinkedIn
     sep_run
 

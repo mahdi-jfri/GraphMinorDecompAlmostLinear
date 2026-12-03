@@ -105,14 +105,14 @@ private theorem flatMap_const_len_getD {α : Type} (l : List α) (f : α → Lis
     cases k with
     | zero =>
       simp only [List.flatMap_cons, Nat.mul_zero, Nat.zero_add, List.getElem_cons_zero]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     | succ k' =>
       have hk' : k' < as.length := by simpa using hk
-      have hmul : c * (k' + 1) = c + c * k' := by rw [Nat.mul_succ]; omega
+      have hmul : c * (k' + 1) = c + c * k' := by rw [Nat.mul_succ]; wr_omega
       simp only [List.flatMap_cons, List.getElem_cons_succ, List.getD_eq_getElem?_getD]
-      rw [show c * (k' + 1) + j = (f a).length + (c * k' + j) by omega,
-        List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+      rw [show c * (k' + 1) + j = (f a).length + (c * k' + j) by wr_omega,
+        List.getElem?_append_right (by wr_omega), Nat.add_sub_cancel_left]
       simpa [List.getD_eq_getElem?_getD] using ih has hk'
 
 /-- Reading slot `j < 10` of cell `k` in `lcRefineChordTabDet` returns slot `j` of
@@ -147,15 +147,15 @@ theorem lcRefineChordTabDet_lookup (F0 : ℕ) (M' : NodeMap) (cells : List Cell)
       lcRefineChordFn F0 M' cells center k a b := by
   unfold chordLookup10 lcRefineChordFn lcCellRefMeta
   dsimp only
-  set c := cells.getD k emptyCell
-  set base := lcRefineCellBase F0 cells center k
+  wr_set c := cells.getD k emptyCell
+  wr_set base := lcRefineCellBase F0 cells center k
   have hslot : ∀ j < 10, (lcRefineChordTabDet F0 M' cells center).getD (10 * k + j) 0 =
       (lcRefineChordRow M' c false base).getD j 0 := fun j hj => by
     have := lcRefineChordTabDet_slot F0 M' cells center hk hj
     simpa [c, base, hnc] using this
-  simp only [hslot 1 (by omega), hslot 2 (by omega), hslot 3 (by omega),
-    hslot 4 (by omega), hslot 5 (by omega), hslot 6 (by omega), hslot 7 (by omega),
-    hslot 8 (by omega), hslot 9 (by omega)]
+  simp only [hslot 1 (by wr_omega), hslot 2 (by wr_omega), hslot 3 (by wr_omega),
+    hslot 4 (by wr_omega), hslot 5 (by wr_omega), hslot 6 (by wr_omega), hslot 7 (by wr_omega),
+    hslot 8 (by wr_omega), hslot 9 (by wr_omega)]
   by_cases hc2 : c.ports.length = 2
   · obtain ⟨ha, hb, hab⟩ := h2 hc2
     rcases List.length_eq_two.mp hc2 with ⟨p0, p1, hp⟩
@@ -186,9 +186,9 @@ theorem lcRefineChordTabDet_lookup (F0 : ℕ) (M' : NodeMap) (cells : List Cell)
             base + 2, base + 3, base + 6, base + 7, base + 10, base + 11] := by
         simp [lcRefineChordRow, hc3]
       rw [hrow]; simp only [hc3, ↓reduceIte]
-      set u := M'.labN (base + 2) - 1
-      set v := M'.labN (base + 6) - 1
-      set w := M'.labN (base + 10) - 1
+      wr_set u := M'.labN (base + 2) - 1
+      wr_set v := M'.labN (base + 6) - 1
+      wr_set w := M'.labN (base + 10) - 1
       change (if a = u ∧ b = v then base + 2
         else if a = v ∧ b = u then base + 3
         else if a = v ∧ b = w then base + 6
@@ -215,7 +215,7 @@ theorem chordLookup10_drop10 (tb : List ℕ) (k a b : ℕ) :
     chordLookup10 (tb.drop 10) k a b = chordLookup10 tb (k + 1) a b := by
   have hget : ∀ j, (tb.drop 10).getD (10 * k + j) 0 = tb.getD (10 * (k + 1) + j) 0 := fun j => by
     simp only [List.getD_eq_getElem?_getD, List.getElem?_drop]
-    congr 2; omega
+    congr 2; wr_omega
   unfold chordLookup10
   simp only [hget]
 
@@ -283,17 +283,17 @@ public theorem lcWrite10_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hm hpB hw0 hw1 hw2 hw3 hw4 hw5 hw6 hw7 hw8 hw9 hw10
   rcases x with ⟨A, m, w0, w1, w2, w3, w4, w5, w6, w7, w8, w9⟩
   dsimp only [lcWrite10Cost] at *
-  sep_step; rw [glue_set_after A w0 (o := A.length + 0) (by omega) (by omega)]
-  sep_step; rw [glue_set_after (A ++ [w0]) w1 (o := A.length + 1) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1]) w2 (o := A.length + 2) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2]) w3 (o := A.length + 3) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3]) w4 (o := A.length + 4) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4]) w5 (o := A.length + 5) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5]) w6 (o := A.length + 6) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5] ++ [w6]) w7 (o := A.length + 7) (by omega) (by simp)]
-  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5] ++ [w6] ++ [w7]) w8 (o := A.length + 8) (by omega) (by simp)]
+  sep_step; rw [glue_set_after A w0 (o := A.length + 0) (by wr_omega) (by wr_omega)]
+  sep_step; rw [glue_set_after (A ++ [w0]) w1 (o := A.length + 1) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1]) w2 (o := A.length + 2) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2]) w3 (o := A.length + 3) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3]) w4 (o := A.length + 4) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4]) w5 (o := A.length + 5) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5]) w6 (o := A.length + 6) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5] ++ [w6]) w7 (o := A.length + 7) (by wr_omega) (by simp)]
+  sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5] ++ [w6] ++ [w7]) w8 (o := A.length + 8) (by wr_omega) (by simp)]
   sep_step; rw [glue_set_after (A ++ [w0] ++ [w1] ++ [w2] ++ [w3] ++ [w4] ++ [w5] ++ [w6] ++ [w7] ++ [w8]) w9
-    (o := A.length + 9) (by omega) (by simp)]
+    (o := A.length + 9) (by wr_omega) (by simp)]
   have hclean : ((((((((((A ++ [w0]) ++ [w1]) ++ [w2]) ++ [w3]) ++ [w4]) ++ [w5]) ++ [w6]) ++ [w7]) ++ [w8]) ++ [w9]) ++
       List.replicate (m - 1 - 1 - 1 - 1 - 1 - 1 - 1 - 1 - 1 - 1) 0 =
       (A ++ [w0, w1, w2, w3, w4, w5, w6, w7, w8, w9]) ++ List.replicate (m - 10) 0 := by
@@ -412,15 +412,15 @@ private theorem lcRefineCellBase_mono (F0 : ℕ) (cells : List Cell) (center : �
     lcRefineCellBase F0 cells center k1 ≤ lcRefineCellBase F0 cells center k2 := by
   induction k2 with
   | zero =>
-    have : k1 = 0 := by omega
+    have : k1 = 0 := by wr_omega
     subst this; exact le_rfl
   | succ k2 ih =>
     by_cases hk : k1 ≤ k2
     · refine le_trans (ih hk) ?_
       rw [lcRefineCellBase_succ]
       dsimp only
-      split_ifs <;> omega
-    · have : k1 = k2 + 1 := by omega
+      split_ifs <;> wr_omega
+    · have : k1 = k2 + 1 := by wr_omega
       subst this; exact le_rfl
 
 private theorem chordTabPref_length (F0 : ℕ) (M' : NodeMap) (cells : List Cell) (center k : ℕ) :
@@ -443,10 +443,10 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
   sep_enter x with hbCap hMFcap hpFa hpNp hpPF hpPO hpLb hpFA hpFB hpCh hcen hw12
   rcases x with ⟨F0, M', cap, cells, center⟩
   dsimp only [lcRefineTabsCost] at *
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set FA := lcRefineFaceAs F0 M' cells center with hFA
-  set FB := lcRefineFaceBs F0 M' cells center with hFB
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set FA := lcRefineFaceAs F0 M' cells center with hFA
+  wr_set FB := lcRefineFaceBs F0 M' cells center with hFB
   have hFAL : FA.length = nc := by simp [FA, lcRefineFaceAs, nc]
   have hFBL : FB.length = nc := by simp [FB, lcRefineFaceBs, nc]
   have hPOL : (csrListOffs ps).length = nc + 1 := by simp [csrListOffs, ps, nc]
@@ -481,12 +481,12 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
       Assn.list pFA (glueTabPref nc k gA), Assn.list pFB (glueTabPref nc k gB),
       Assn.list pCh (chPref k ++ List.replicate (10 * nc - 10 * k) 0)]⟩)
     with ⟨off0, f00, r0, np0, c00, u0, lo0, p00, p10, ch010, ch100, c10, v0, c20, w00⟩
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     have hkc : k < cells.length := hk
-    set b := lcRefineCellBase F0 cells center k with hb
+    wr_set b := lcRefineCellBase F0 cells center k with hb
     have hb_next := lcRefineCellBase_succ F0 cells center k
     have hb_le_end : lcRefineCellBase F0 cells center (k + 1) ≤
-        lcRefineCellBase F0 cells center nc := lcRefineCellBase_mono F0 cells center (by omega)
+        lcRefineCellBase F0 cells center nc := lcRefineCellBase_mono F0 cells center (by wr_omega)
     have hchL : (chPref k).length = 10 * k := chordTabPref_length F0 M' cells center k
     have hch_succ : chPref (k + 1) = chPref k ++
         lcRefineChordRow M' (cells.getD k emptyCell) (decide (k = center)) b := by
@@ -497,14 +497,14 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
     have hFAk : gA k = if k = center then cells[k].face
         else (lcCellRefMeta M' cells[k] b).1 := by
       show FA.getD k 0 = _
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [FA, lcRefineFaceAs, List.getElem_map, List.getElem_range, hgetC, b]
     have hFBk : gB k = if k = center then cells[k].face
         else (lcCellRefMeta M' cells[k] b).2.1 := by
       show FB.getD k 0 = _
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [FB, lcRefineFaceBs, List.getElem_map, List.getElem_range, hgetC, b]
-    have hrem10 : 10 * nc - 10 * k - 10 = 10 * nc - 10 * (k + 1) := by omega
+    have hrem10 : 10 * nc - 10 * k - 10 = 10 * nc - 10 * (k + 1) := by wr_omega
     sep_words
     sep_step
     sep_step
@@ -525,7 +525,7 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
       sep_step from (⟨chPref k, 10 * nc - 10 * k, 0, 0, 0, 0, cells[k].face, cells[k].face,
         cells[k].face, cells[k].face, cells[k].face, cells[k].face⟩ : Write10Input)
       · rw [← hrow, ← hch_succ, hrem10]
-      · dsimp only [lcWrite10Cost]; omega
+      · dsimp only [lcWrite10Cost]; wr_omega
     · -- k ≠ center
       sep_step
       have hnp' : np = cells[k].ports.length := by rw [hnp, List.getElem_map]
@@ -534,13 +534,13 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
       · -- np = 2
         have hb4 : lcRefineCellBase F0 cells center (k + 1) = b + 4 := by
           rw [hb_next, ite_eq_right hcond, hgetC, ite_eq_left hcond_1]
-        have hblt : b < cap := by omega
+        have hblt : b < cap := by wr_omega
         sep_step
         have hc0' : c0 = M'.labN b := by rw [hc0, surf_getElem_tab]
         subst hc0'
         sep_step
         subst hu
-        have hoffs : (csrListOffs ps)[k]'(by simp [csrListOffs, ps]; omega) =
+        have hoffs : (csrListOffs ps)[k]'(by simp [csrListOffs, ps]; wr_omega) =
             (ps.take k).flatten.length := by simp only [csrListOffs, List.getElem_ofFn]
         have hsl := glue_flatten_slice ps (by simp [ps]; exact hkc) []
         have hpk : ps[k]'(by simp [ps]; exact hkc) = cells[k].ports := by simp [ps]
@@ -552,24 +552,24 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
         have hpo' : po = (ps.take k).flatten.length := hpo.trans hoffs
         subst hpo'
         have hp_at : ∀ d (hd : d < 2),
-            ps.flatten[(ps.take k).flatten.length + d]'(by omega) = cells[k].ports.getD d 0 := by
+            ps.flatten[(ps.take k).flatten.length + d]'(by wr_omega) = cells[k].ports.getD d 0 := by
           intro d hd
           have h1 : (ps.flatten.drop (ps.take k).flatten.length).take cells[k].ports.length =
               cells[k].ports := by
             have := hsl.1; rwa [List.append_nil, hpk] at this
-          have h2 : ps.flatten[(ps.take k).flatten.length + d]'(by omega) =
+          have h2 : ps.flatten[(ps.take k).flatten.length + d]'(by wr_omega) =
               ((ps.flatten.drop (ps.take k).flatten.length).take cells[k].ports.length)[d]'(by
-                rw [h1]; omega) := by
+                rw [h1]; wr_omega) := by
             simp only [List.getElem_take, List.getElem_drop]
-          rw [h2, List.getD_eq_getElem _ _ (by omega)]
+          rw [h2, List.getD_eq_getElem _ _ (by wr_omega)]
           simp only [h1]
         sep_step
         have hp0' : p0 = cells[k].ports.getD 0 0 := by
-          rw [hp0]; simpa using hp_at 0 (by omega)
+          rw [hp0]; simpa using hp_at 0 (by wr_omega)
         subst hp0'
         sep_step
         have hp1' : p1 = cells[k].ports.getD 1 0 := by
-          rw [hp1]; exact hp_at 1 (by omega)
+          rw [hp1]; exact hp_at 1 (by wr_omega)
         subst hp1'
         sep_step
         sep_step
@@ -700,7 +700,7 @@ public theorem lcRefineTabs_meets {w : ℕ} {p : Program} {fn write10 : ℕ}
           sep_step from (⟨chPref k, 10 * nc - 10 * k, 0, 0, 0, 0, cells[k].face, cells[k].face,
             cells[k].face, cells[k].face, cells[k].face, cells[k].face⟩ : Write10Input)
           · rw [← hrow, ← hch_succ, hrem10]
-          · dsimp only [lcWrite10Cost]; omega
+          · dsimp only [lcWrite10Cost]; wr_omega
   · have hA_fin : glueTabPref nc nc gA = FA := by
       rw [glueTabPref_self, show nc = FA.length from hFAL.symm, glue_tab_getD]
     have hB_fin : glueTabPref nc nc gB = FB := by

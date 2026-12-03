@@ -36,7 +36,7 @@ open WordRAM WordRAM.Sep WordRAM.Std
 private lemma ag_range_split {n t : ℕ} (ht : t ≤ n) :
     List.range n = List.range t ++ (List.range n).drop t := by
   have htake : (List.range n).take t = List.range t := by
-    refine List.ext_getElem (by simp; omega) fun i hi1 hi2 => by
+    refine List.ext_getElem (by simp; wr_omega) fun i hi1 hi2 => by
       rw [List.getElem_take, List.getElem_range, List.getElem_range]
   rw [← htake, List.take_append_drop]
 
@@ -47,8 +47,8 @@ lemma ag_range_sublist {n t : ℕ} (ht : t ≤ n) :
 lemma ag_targets_getElem_add {K : ℕ} (f : ℕ → List ℕ) {c t : ℕ}
     (hc : c < K) (ht : t < (f c).length) :
     (targets K f)[start f c + t]'(by
-      rw [length_targets]; have hle := start_mono f (show c + 1 ≤ K by omega)
-      rw [start_succ] at hle; omega) = (f c)[t]'ht := by
+      rw [length_targets]; have hle := start_mono f (show c + 1 ≤ K by wr_omega)
+      rw [start_succ] at hle; wr_omega) = (f c)[t]'ht := by
   rw [← List.getD_eq_getElem _ 0, targets_getD hc ht, List.getD_eq_getElem _ _ ht]
 
 lemma ag_list_set_at_prefix_end {base pref : List ℕ} {val : ℕ}
@@ -73,9 +73,9 @@ private lemma ag_list_copySlice_prefix_end {src base pref : List ℕ} {lo m : �
 private lemma ag_targets_slice_eq {K : ℕ} {f : ℕ → List ℕ} {c : ℕ} (hc : c < K) :
     ((targets K f).drop (start f c)).take (f c).length = f c := by
   have hblen := length_targets K f
-  have hsm := start_mono f (show c + 1 ≤ K by omega)
+  have hsm := start_mono f (show c + 1 ≤ K by wr_omega)
   have hss := start_succ f c
-  exact List.ext_getElem (by rw [List.length_take, List.length_drop, hblen]; omega) fun j hj1 hj2 => by
+  exact List.ext_getElem (by rw [List.length_take, List.length_drop, hblen]; wr_omega) fun j hj1 hj2 => by
     rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
       targets_getD hc hj2, List.getD_eq_getElem _ _ hj2]
 
@@ -86,7 +86,7 @@ private lemma ag_pathUpFuel_eq_of_depth_le (T : RootedTree) :
   induction n with
   | zero =>
     intro m u v hv hdn hdm hanc
-    have hd0 : T.depth v = 0 := by omega
+    have hd0 : T.depth v = 0 := by wr_omega
     unfold RootedTree.isAnc at hanc; rw [hd0] at hanc
     change u = v at hanc; subst hanc
     cases m <;> simp [RootedTree.pathUpFuel]
@@ -94,7 +94,7 @@ private lemma ag_pathUpFuel_eq_of_depth_le (T : RootedTree) :
     intro m u v hv hdn hdm hanc
     cases m with
     | zero =>
-      have hd0 : T.depth v = 0 := by omega
+      have hd0 : T.depth v = 0 := by wr_omega
       unfold RootedTree.isAnc at hanc; rw [hd0] at hanc
       change u = v at hanc; subst hanc
       simp [RootedTree.pathUpFuel]
@@ -107,7 +107,7 @@ private lemma ag_pathUpFuel_eq_of_depth_le (T : RootedTree) :
         · exact (huv rfl).elim
         · have hp_mem := T.par_mem v hv hv_ne
           have hdp := T.depth_par v hv hv_ne
-          rw [ih m u (T.par v) hp_mem (by omega) (by omega) hanc_p]
+          rw [ih m u (T.par v) hp_mem (by wr_omega) (by wr_omega) hanc_p]
 
 lemma pathUp_eq_singleton (T : RootedTree) (u : ℕ) :
     T.pathUp u u = [u] := by
@@ -124,12 +124,12 @@ lemma pathUp_eq_cons (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (hanc : T
     have hdp := T.depth_par v hv hv_ne
     refine ⟨hv_ne, hp_mem, hanc_p, ?_⟩
     unfold RootedTree.pathUp
-    obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : T.depth v ≠ 0)
+    obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (by wr_omega : T.depth v ≠ 0)
     rw [hk, RootedTree.pathUpFuel]
     have hne' : u ≠ v := Ne.symm hne
     simp only [hne', ↓reduceIte]
     congr 1
-    exact ag_pathUpFuel_eq_of_depth_le T k (T.depth (T.par v)) u (T.par v) hp_mem (by omega) (le_refl _) hanc_p
+    exact ag_pathUpFuel_eq_of_depth_le T k (T.depth (T.par v)) u (T.par v) hp_mem (by wr_omega) (le_refl _) hanc_p
 
 lemma pathUp_nodup (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (hanc : T.isAnc u v) :
     (T.pathUp u v).Nodup := by
@@ -141,11 +141,11 @@ lemma pathUp_nodup (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (hanc : T.i
     · obtain ⟨hv_ne, hp_mem, hanc_p, hcons⟩ := pathUp_eq_cons T hv hanc hvu
       have hdp := T.depth_par v hv hv_ne
       rw [hcons, List.nodup_cons]
-      refine ⟨fun hmem => ?_, ih (T.depth (T.par v)) (by omega) hp_mem hanc_p rfl⟩
+      refine ⟨fun hmem => ?_, ih (T.depth (T.par v)) (by wr_omega) hp_mem hanc_p rfl⟩
       have hprops := T.pathUpFuel_props (T.depth (T.par v)) u (T.par v) hp_mem (le_refl _) hanc_p
       have hanc_vp : T.isAnc v (T.par v) := (hprops.2.2.2.1 v hmem).2
       have hle := T.isAnc_depth_le hp_mem hanc_vp
-      omega
+      wr_omega
 
 lemma pathUp_props_full (T : RootedTree) {u v : ℕ} (hv : v ∈ T.nodes) (hanc : T.isAnc u v) :
     let P := T.pathUp u v
@@ -194,28 +194,28 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
     (∀ x < p * p, (M'.branch.getD x []).Nodup) ∧
     M'.branch.flatten.length ≤ G.n ∧
     Mgrid.branch.flatten.length ≤ q * q := by
-  set q := apexGridOrder h p
-  set mgn := agMargin h p
-  set numY := agNumY h p
-  set Mgrid := explicitGridModel q p mgn (q - 1 - mgn) tr selRows
+  wr_set q := apexGridOrder h p
+  wr_set mgn := agMargin h p
+  wr_set numY := agNumY h p
+  wr_set Mgrid := explicitGridModel q p mgn (q - 1 - mgn) tr selRows
   have hu_br : u ∈ M.branchSet (q * q) := by
     have := hT₀_nodes ▸ hu_mem; exact List.mem_toFinset.mp this
   obtain ⟨hMgrid, hMgrid_get, hMgrid_nd⟩ := explicitGridModel_isModel (tr := tr) hvalidR
   have hleaf_lt : ∀ x : Fin (p * p),
       sLeaf.getD (selIdx.getD (agSlot p (x.1 / p) (x.1 % p)) 0) 0 < numY := by
     intro x
-    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by omega))
+    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by wr_omega))
     exact (hstarVal.2.2.2.1 _ (hselOk _ hsl).1).1
   let cell : Fin (p * p) → Fin (q * q) := fun x =>
     ⟨agCellY h p (sLeaf.getD (selIdx.getD (agSlot p (x.1 / p) (x.1 % p)) 0) 0), agCellY_lt (hleaf_lt x)⟩
   have hcell_in : ∀ x : Fin (p * p), (cell x).1 ∈ Mgrid.branchSet x.1 := by
     intro x
     have hi : x.1 / p < p := Nat.div_lt_of_lt_mul x.2
-    have hj : x.1 % p < p := Nat.mod_lt x.1 (by omega)
+    have hj : x.1 % p < p := Nat.mod_lt x.1 (by wr_omega)
     have hsl := agSlot_lt hi hj
-    set sl := agSlot p (x.1 / p) (x.1 % p)
-    set sidx := selIdx.getD sl 0
-    set lf := sLeaf.getD sidx 0
+    wr_set sl := agSlot p (x.1 / p) (x.1 % p)
+    wr_set sidx := selIdx.getD sl 0
+    wr_set lf := sLeaf.getD sidx 0
     have hlf : lf < numY := hleaf_lt x
     have hbox := agCoordY_box hlf
     have ⟨_, hr_eq, hc_eq⟩ := hattProps lf hlf
@@ -223,20 +223,20 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
     rw [hMgrid_get x.1 x.2]
     rcases (hselOk sl hsl).2 with ⟨htr0, hr_sel⟩ | ⟨htr1, hc_sel⟩
     · have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (c₁ := mgn) (c₂ := q - 1 - mgn)
-        (tr := tr) (R := selRows) (i := x.1 / p) (j := x.1 % p) (c := (agCoordY h p lf).2) (by omega) (by omega)
+        (tr := tr) (R := selRows) (i := x.1 / p) (j := x.1 % p) (c := (agCoordY h p lf).2) (by wr_omega) (by wr_omega)
       have heq : agOrientCell q tr (selRows.getD sl 0) (agCoordY h p lf).2 = agCellY h p lf := by
         unfold agOrientCell agCellY; rw [htr0, ← hr_sel, hr_eq]; simp [q]
       rwa [← heq]
     · have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (c₁ := mgn) (c₂ := q - 1 - mgn)
-        (tr := tr) (R := selRows) (i := x.1 / p) (j := x.1 % p) (c := (agCoordY h p lf).1) (by omega) (by omega)
+        (tr := tr) (R := selRows) (i := x.1 / p) (j := x.1 % p) (c := (agCoordY h p lf).1) (by wr_omega) (by wr_omega)
       have heq : agOrientCell q tr (selRows.getD sl 0) (agCoordY h p lf).1 = agCellY h p lf := by
         unfold agOrientCell agCellY; rw [htr1, ← hc_sel, hc_eq]; simp [q]
       rwa [← heq]
   let star := agStarOf T₀ G.n p attArr sLeaf sChild selIdx
   have hstar_nd : ∀ x, (star x).Nodup := by
     intro x; dsimp only [star, agStarOf]
-    set sl := agSlot p (x.1 / p) (x.1 % p)
-    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by omega))
+    wr_set sl := agSlot p (x.1 / p) (x.1 % p)
+    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by wr_omega))
     have hst := hstarVal.2.2.2.1 _ (hselOk sl hsl).1
     split_ifs with hch
     · exact List.nodup_nil
@@ -248,8 +248,8 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
         exact pathUp_nodup T₀ hatt_mem hanc
   have hstar_sub : ∀ x, ∀ w ∈ star x, w ∈ M.branchSet (q * q) ∧ w ≠ u := by
     intro x w hw; dsimp only [star, agStarOf] at hw
-    set sl := agSlot p (x.1 / p) (x.1 % p)
-    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by omega))
+    wr_set sl := agSlot p (x.1 / p) (x.1 % p)
+    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by wr_omega))
     have hst := hstarVal.2.2.2.1 _ (hselOk sl hsl).1
     split_ifs at hw with hch
     · simp at hw
@@ -265,11 +265,11 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
   have hstar_disj : ∀ x₁ x₂, x₁ ≠ x₂ → ∀ w, w ∈ star x₁ → w ∉ star x₂ := by
     intro x₁ x₂ hne w hw1 hw2
     dsimp only [star, agStarOf] at hw1 hw2
-    have hsl1 := agSlot_lt (Nat.div_lt_of_lt_mul x₁.2) (Nat.mod_lt x₁.1 (by omega))
-    have hsl2 := agSlot_lt (Nat.div_lt_of_lt_mul x₂.2) (Nat.mod_lt x₂.1 (by omega))
+    have hsl1 := agSlot_lt (Nat.div_lt_of_lt_mul x₁.2) (Nat.mod_lt x₁.1 (by wr_omega))
+    have hsl2 := agSlot_lt (Nat.div_lt_of_lt_mul x₂.2) (Nat.mod_lt x₂.1 (by wr_omega))
     have hsl_ne : agSlot p (x₁.1 / p) (x₁.1 % p) ≠ agSlot p (x₂.1 / p) (x₂.1 % p) := fun hEq => by
-      have ⟨e1, e2⟩ := agSlot_inj (Nat.div_lt_of_lt_mul x₁.2) (Nat.mod_lt x₁.1 (by omega))
-        (Nat.div_lt_of_lt_mul x₂.2) (Nat.mod_lt x₂.1 (by omega)) hEq
+      have ⟨e1, e2⟩ := agSlot_inj (Nat.div_lt_of_lt_mul x₁.2) (Nat.mod_lt x₁.1 (by wr_omega))
+        (Nat.div_lt_of_lt_mul x₂.2) (Nat.mod_lt x₂.1 (by wr_omega)) hEq
       exact hne (Fin.ext (by rw [← Nat.div_add_mod x₁.1 p, ← Nat.div_add_mod x₂.1 p, e1, e2]))
     have hs1 := (hselOk _ hsl1).1; have hs2 := (hselOk _ hsl2).1
     have hs_ne := hselInj _ hsl1 _ hsl2 hsl_ne
@@ -300,8 +300,8 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
             exact Finset.disjoint_left.mp (T₀.subtree_child_disjoint hc1_ch hc2_ch hch_ne) hsub1 hsub2
   have hstar_conn : ∀ x, G.IsConnectedSet ({v | v ∈ star x} ∪ M.branchSet (cell x).1) := by
     intro x; dsimp only [star, agStarOf]
-    set sl := agSlot p (x.1 / p) (x.1 % p)
-    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by omega))
+    wr_set sl := agSlot p (x.1 / p) (x.1 % p)
+    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by wr_omega))
     have hst := hstarVal.2.2.2.1 _ (hselOk sl hsl).1
     have hcell_c := hM.2.2.2.1 (cell x).1 (Nat.lt_succ_of_lt (cell x).2)
     split_ifs with hch
@@ -323,8 +323,8 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
         exact isConnectedSet_union_of_adj hP_conn hcell_c (List.mem_of_head? hheadP) hz_mem hz_adj
   have hstar_uadj : ∀ x, ∃ v ∈ {v | v ∈ star x} ∪ M.branchSet (cell x).1, G.adj.Adj u v := by
     intro x; dsimp only [star, agStarOf]
-    set sl := agSlot p (x.1 / p) (x.1 % p)
-    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by omega))
+    wr_set sl := agSlot p (x.1 / p) (x.1 % p)
+    have hsl := agSlot_lt (Nat.div_lt_of_lt_mul x.2) (Nat.mod_lt x.1 (by wr_omega))
     have hst := hstarVal.2.2.2.1 _ (hselOk sl hsl).1
     have hatt_eq := (hattProps _ hst.1).1
     have hspec := agAttachVert_spec hG hM hinLen hinIff hst.1
@@ -336,7 +336,7 @@ theorem ag_explicitTopApex_from_phase1 {h p : ℕ} {G : Graph} {M : MinorModel} 
       · have hlt : sChild.getD (selIdx.getD sl 0) 0 < G.n := by
           have hm := ((T₀.mem_children_iff).mp hch_ch).1
           exact hM.2.2.1 (q * q) (Nat.lt_succ_self _) _ (List.mem_toFinset.mp (hT₀_nodes ▸ hm))
-        omega
+        wr_omega
     · rcases hst.2 with ⟨hch', _⟩ | ⟨hch_ch, hanc⟩
       · exact (hch hch').elim
       · have hatt_mem : attArr.getD (sLeaf.getD (selIdx.getD sl 0) 0) 0 ∈ T₀.nodes := by
@@ -423,32 +423,32 @@ theorem agAppendCell_meets {w : ℕ} {prog : Program} {f copySliceP : ℕ}
     Meets w prog f ((agAppendCellSpec w).withCost fun x _ =>
       agAppendCellCost (x.1.branch.getD (agOrientCell x.2.1 x.2.2.1 x.2.2.2.1 x.2.2.2.2.1) []).length) := by
   sep_enter ⟨M, q, tr, r, c, outBase, pref⟩ with htr hr hc hfit hqW houtW hw1
-  set fB : ℕ → List ℕ := fun i => M.branch.getD i []
+  wr_set fB : ℕ → List ℕ := fun i => M.branch.getD i []
   have hoff_len : (offsets (q * q + 1) fB).length = q * q + 2 := length_offsets (q * q + 1) fB
   have htarg_len : (targets (q * q + 1) fB).length = start fB (q * q + 1) := length_targets (q * q + 1) fB
   have hout_len : (pref ++ outBase.drop pref.length).length = outBase.length := by
-    rw [List.length_append, List.length_drop]; omega
+    rw [List.length_append, List.length_drop]; wr_omega
   have hfit_fb : pref.length + (fB (agOrientCell q tr r c)).length ≤ (pref ++ outBase.drop pref.length).length := by
-    dsimp only [fB]; omega
+    dsimp only [fB]; wr_omega
   have hylt : agOrientCell q tr r c < q * q := by
     unfold agOrientCell; split_ifs
     · exact gridVertex_lt hr hc
     · exact gridVertex_lt hc hr
   have hy_lt1 : agOrientCell q tr r c < q * q + 1 := Nat.lt_succ_of_lt hylt
-  have hsm := start_mono fB (show agOrientCell q tr r c + 1 ≤ q * q + 1 by omega)
+  have hsm := start_mono fB (show agOrientCell q tr r c + 1 ≤ q * q + 1 by wr_omega)
   have hss := start_succ fB (agOrientCell q tr r c)
-  have hO0 : (offsets (q * q + 1) fB)[agOrientCell q tr r c]'(by omega) = start fB (agOrientCell q tr r c) := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by omega)]
-  have hO1 : (offsets (q * q + 1) fB)[agOrientCell q tr r c + 1]'(by omega) =
+  have hO0 : (offsets (q * q + 1) fB)[agOrientCell q tr r c]'(by wr_omega) = start fB (agOrientCell q tr r c) := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by wr_omega)]
+  have hO1 : (offsets (q * q + 1) fB)[agOrientCell q tr r c + 1]'(by wr_omega) =
       start fB (agOrientCell q tr r c) + (fB (agOrientCell q tr r c)).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by omega), hss]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD fB (by wr_omega), hss]
   have hrq_lt : r * q + c < q * q := gridVertex_lt hr hc
   have hcq_lt : c * q + r < q * q := gridVertex_lt hc hr
   have hrq_le : r * q ≤ r * q + c := Nat.le_add_right _ _
   have hcq_le : c * q ≤ c * q + r := Nat.le_add_right _ _
   sep_step -- y := 0
   sep_step -- if tr == 0
-  · have htr0 : tr = 0 := by omega
+  · have htr0 : tr = 0 := by wr_omega
     have hy_eq : r * q + c = agOrientCell q tr r c := by simp [agOrientCell, gridVertex, htr0]
     sep_step -- y := r * q + c
     have hy_v : y = agOrientCell q tr r c := by rw [hy]; exact hy_eq
@@ -457,7 +457,7 @@ theorem agAppendCell_meets {w : ℕ} {prog : Program} {f copySliceP : ℕ}
     have hst_v : st = start fB (agOrientCell q tr r c) := by rw [hst, hO0]
     clear hst; subst st
     sep_step -- len
-    have hlen_v : len = (fB (agOrientCell q tr r c)).length := by rw [hlen, hO1]; omega
+    have hlen_v : len = (fB (agOrientCell q tr r c)).length := by rw [hlen, hO1]; wr_omega
     clear hlen; subst len
     sep_step from (targets (q * q + 1) fB, pref ++ outBase.drop pref.length,
       start fB (agOrientCell q tr r c), pref.length, (fB (agOrientCell q tr r c)).length)
@@ -468,10 +468,10 @@ theorem agAppendCell_meets {w : ℕ} {prog : Program} {f copySliceP : ℕ}
         (pref ++ fB (agOrientCell q tr r c)) ++ outBase.drop (pref.length + (fB (agOrientCell q tr r c)).length) := by
       rw [ag_list_copySlice_prefix_end, hslice]
     sep_apply (congrArg (Assn.list outAddr) hout_eq)
-    have hfit_w : pref.length + (fB (agOrientCell q tr r c)).length < 2 ^ w := by dsimp only [fB]; omega
+    have hfit_w : pref.length + (fB (agOrientCell q tr r c)).length < 2 ^ w := by dsimp only [fB]; wr_omega
     sep_step -- return pos + len
-    unfold agAppendCellCost; dsimp only [fB]; push_cast; omega
-  · have htr1 : tr = 1 := by omega
+    unfold agAppendCellCost; dsimp only [fB]; push_cast; wr_omega
+  · have htr1 : tr = 1 := by wr_omega
     have hy_eq : c * q + r = agOrientCell q tr r c := by simp [agOrientCell, gridVertex, htr1]
     sep_step -- y := c * q + r
     have hy_v : y = agOrientCell q tr r c := by rw [hy]; exact hy_eq
@@ -480,7 +480,7 @@ theorem agAppendCell_meets {w : ℕ} {prog : Program} {f copySliceP : ℕ}
     have hst_v : st = start fB (agOrientCell q tr r c) := by rw [hst, hO0]
     clear hst; subst st
     sep_step -- len
-    have hlen_v : len = (fB (agOrientCell q tr r c)).length := by rw [hlen, hO1]; omega
+    have hlen_v : len = (fB (agOrientCell q tr r c)).length := by rw [hlen, hO1]; wr_omega
     clear hlen; subst len
     sep_step from (targets (q * q + 1) fB, pref ++ outBase.drop pref.length,
       start fB (agOrientCell q tr r c), pref.length, (fB (agOrientCell q tr r c)).length)
@@ -491,9 +491,9 @@ theorem agAppendCell_meets {w : ℕ} {prog : Program} {f copySliceP : ℕ}
         (pref ++ fB (agOrientCell q tr r c)) ++ outBase.drop (pref.length + (fB (agOrientCell q tr r c)).length) := by
       rw [ag_list_copySlice_prefix_end, hslice]
     sep_apply (congrArg (Assn.list outAddr) hout_eq)
-    have hfit_w : pref.length + (fB (agOrientCell q tr r c)).length < 2 ^ w := by dsimp only [fB]; omega
+    have hfit_w : pref.length + (fB (agOrientCell q tr r c)).length < 2 ^ w := by dsimp only [fB]; wr_omega
     sep_step -- return pos + len
-    unfold agAppendCellCost; dsimp only [fB]; push_cast; omega
+    unfold agAppendCellCost; dsimp only [fB]; push_cast; wr_omega
 
 /-! ### Procedure 2.2: `agEmitHorizSeg` -/
 
@@ -575,7 +575,7 @@ theorem agEmitHorizSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
   have hrem_split : ∀ t < count, remOf t = (cellV t).length + remOf (t + 1) := fun t ht => by
     dsimp only [remOf]
     have hd : (List.range count).drop t = t :: (List.range count).drop (t + 1) := by
-      rw [List.drop_eq_getElem_cons (by simp; omega), List.getElem_range]
+      rw [List.drop_eq_getElem_cons (by simp; wr_omega), List.getElem_range]
     rw [hd, List.flatMap_cons, List.length_append]
   have hrem_0 : remOf 0 = (prefOf count).length := by simp [remOf, prefOf]
   sep_step; sep_step -- t := 0, col := 0
@@ -594,18 +594,20 @@ theorem agEmitHorizSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
     (fun st => count - st.1)
     from (0, 0)
     with ⟨t, col_⟩
-  · have ht_lt : t < count := by omega
+  · have ht_lt : t < count := by wr_omega
     have hrem_sp := hrem_split t ht_lt
-    have hrem_a := hrem_add t (by omega)
+    have hrem_a := hrem_add t (by wr_omega)
     have hfit_step : (pref ++ prefOf t).length + (cellV t).length ≤ outBase.length := by
-      rw [List.length_append]; rw [hseg_eq] at hfit; omega
+      rw [List.length_append]; rw [hseg_eq] at hfit; wr_omega
     have hcol_lt := hcol t ht_lt
     sep_step -- if dir == 0
-    · have hdir0 : dir = 0 := by omega
+    · have hdir0 : dir = 0 := by wr_omega
       have hcol_lt0 : colStart + t < q := by simpa [hdir0] using hcol_lt
       sep_step -- col := colStart + t
       have hcell_eq : M.branch.getD (agOrientCell q tr row (colStart + t)) [] = cellV t := by
         simp [cellV, hdir0]
+      have hfit0 : (pref ++ prefOf t).length + (M.branch.getD (agOrientCell q tr row (colStart + t)) []).length ≤ outBase.length := by
+        rw [hcell_eq]; exact hfit_step
       sep_step from (M, q, tr, row, colStart + t, outBase, pref ++ prefOf t)
       have hout_step : ((pref ++ prefOf t) ++ M.branch.getD (agOrientCell q tr row (colStart + t)) []) ++
           outBase.drop ((pref ++ prefOf t).length + (M.branch.getD (agOrientCell q tr row (colStart + t)) []).length) =
@@ -616,13 +618,15 @@ theorem agEmitHorizSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
           (pref ++ prefOf (t + 1)).length := by
         rw [hcell_eq, List.length_append, List.length_append, hpref_succ, List.length_append, Nat.add_assoc]
       sep_run
-      unfold agAppendCellCost; rw [hcell_eq]; push_cast; omega
-    · have hdir1 : dir = 1 := by omega
+      unfold agAppendCellCost; rw [hcell_eq]; push_cast; wr_omega
+    · have hdir1 : dir = 1 := by wr_omega
       have hcol_lt1 : colStart - t < q := by simpa [hdir1] using hcol_lt
       have hle_t : t ≤ colStart := hsub hdir1 t ht_lt
       sep_step -- col := colStart - t
       have hcell_eq : M.branch.getD (agOrientCell q tr row (colStart - t)) [] = cellV t := by
         simp [cellV, hdir1]
+      have hfit1 : (pref ++ prefOf t).length + (M.branch.getD (agOrientCell q tr row (colStart - t)) []).length ≤ outBase.length := by
+        rw [hcell_eq]; exact hfit_step
       sep_step from (M, q, tr, row, colStart - t, outBase, pref ++ prefOf t)
       have hout_step : ((pref ++ prefOf t) ++ M.branch.getD (agOrientCell q tr row (colStart - t)) []) ++
           outBase.drop ((pref ++ prefOf t).length + (M.branch.getD (agOrientCell q tr row (colStart - t)) []).length) =
@@ -633,8 +637,8 @@ theorem agEmitHorizSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
           (pref ++ prefOf (t + 1)).length := by
         rw [hcell_eq, List.length_append, List.length_append, hpref_succ, List.length_append, Nat.add_assoc]
       sep_run
-      unfold agAppendCellCost; rw [hcell_eq]; push_cast; omega
-  · have ht_eq : t = count := by omega
+      unfold agAppendCellCost; rw [hcell_eq]; push_cast; wr_omega
+  · have ht_eq : t = count := by wr_omega
     subst t
     have hfin_out : (pref ++ prefOf count) ++ outBase.drop (pref ++ prefOf count).length =
         (pref ++ (agHorizSegCoords row colStart count dir).flatMap
@@ -645,7 +649,7 @@ theorem agEmitHorizSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
     rw [List.length_append, hseg_eq]
-  · unfold agEmitHorizSegCost; rw [hseg_eq, hrem_0]; push_cast; omega
+  · unfold agEmitHorizSegCost; rw [hseg_eq, hrem_0]; push_cast; wr_omega
   · simp [prefOf]
 
 /-! ### Procedure 2.3: `agEmitVertSeg` -/
@@ -718,7 +722,7 @@ theorem agEmitVertSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
   have hrem_split : ∀ t < count, remOf t = (cellV t).length + remOf (t + 1) := fun t ht => by
     dsimp only [remOf]
     have hd : (List.range count).drop t = t :: (List.range count).drop (t + 1) := by
-      rw [List.drop_eq_getElem_cons (by simp; omega), List.getElem_range]
+      rw [List.drop_eq_getElem_cons (by simp; wr_omega), List.getElem_range]
     rw [hd, List.flatMap_cons, List.length_append]
   have hrem_0 : remOf 0 = (prefOf count).length := by simp [remOf, prefOf]
   sep_step -- t := 0
@@ -736,11 +740,11 @@ theorem agEmitVertSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
     (fun t => count - t)
     from 0
     with t
-  · have ht_lt : t < count := by omega
+  · have ht_lt : t < count := by wr_omega
     have hrem_sp := hrem_split t ht_lt
-    have hrem_a := hrem_add t (by omega)
+    have hrem_a := hrem_add t (by wr_omega)
     have hfit_step : (pref ++ prefOf t).length + (cellV t).length ≤ outBase.length := by
-      rw [List.length_append]; rw [hseg_eq] at hfit; omega
+      rw [List.length_append]; rw [hseg_eq] at hfit; wr_omega
     have hrow_t := hrow t ht_lt
     sep_step from (M, q, tr, rowStart + t, col, outBase, pref ++ prefOf t)
     have hout_step : ((pref ++ prefOf t) ++ cellV t) ++
@@ -751,8 +755,8 @@ theorem agEmitVertSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
     have hpos_step : (pref ++ prefOf t).length + (cellV t).length = (pref ++ prefOf (t + 1)).length := by
       rw [List.length_append, List.length_append, hpref_succ, List.length_append, Nat.add_assoc]
     sep_run
-    unfold agAppendCellCost; dsimp only [cellV] at *; push_cast; omega
-  · have ht_eq : t = count := by omega
+    unfold agAppendCellCost; dsimp only [cellV] at *; push_cast; wr_omega
+  · have ht_eq : t = count := by wr_omega
     subst t
     have hfin_out : (pref ++ prefOf count) ++ outBase.drop (pref ++ prefOf count).length =
         (pref ++ (agVertSegCoords rowStart col count).flatMap
@@ -763,7 +767,7 @@ theorem agEmitVertSeg_meets {w : ℕ} {prog : Program} {f appendCellP : ℕ}
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
     rw [List.length_append, hseg_eq]
-  · unfold agEmitVertSegCost; rw [hseg_eq, hrem_0]; push_cast; omega
+  · unfold agEmitVertSegCost; rw [hseg_eq, hrem_0]; push_cast; wr_omega
   · simp [prefOf]
 
 /-! ### Procedure 2.4: `agEmitStem` and `agEmitUTurn` -/
@@ -859,20 +863,20 @@ theorem agEmitStem_meets {w : ℕ} {prog : Program} {f vSegP : ℕ}
         (agStemCoords p c1 R i j).length) := by
   sep_enter ⟨M, p, q, c1, c2, tr, R, i, j, outBase, pref⟩ with htr hR hi hj hfit hqW houtW hw1
   have ⟨hp1, hpc1, hc12, hc2p, hRL, _, _⟩ := hR
-  set kPos := agPos p i j
+  wr_set kPos := agPos p i j
   have hkPos : kPos < p := agPos_lt hj
-  set sl := i * p + kPos
+  wr_set sl := i * p + kPos
   have hsl : sl < p * p := agSlot_lt hi hj
-  set a := R.getD sl 0
+  wr_set a := R.getD sl 0
   have ha : a < q := validMarkedRows_getD_lt hR hsl
   sep_step -- if kPos + 1 < p
-  · have hkp : kPos + 1 < p := by omega
-    have hsl1 : sl + 1 < p * p := by have := gridVertex_lt hi hkp; unfold gridVertex at this; omega
+  · have hkp : kPos + 1 < p := by wr_omega
+    have hsl1 : sl + 1 < p * p := by have := gridVertex_lt hi hkp; unfold gridVertex at this; wr_omega
     have haN : R.getD (sl + 1) 0 < q := validMarkedRows_getD_lt hR hsl1
     have ha_lt_aN : a < R.getD (sl + 1) 0 := validMarkedRows_lt hR (Nat.lt_succ_self _) hsl1
     have hst_eq : agStemCoords p c1 R i j = agVertSegCoords (a + 1) c1 (R.getD (sl + 1) 0 - 1 - a) := by
       simp [agStemCoords, hkp, kPos, sl, a]
-    have haN_get : R[sl + 1]'(by omega) = R.getD (sl + 1) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have haN_get : R[sl + 1]'(by wr_omega) = R.getD (sl + 1) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- seq_assoc
     sep_step -- aNext
     have haN_v : aNext = R.getD (sl + 1) 0 := by rw [haNext, haN_get]
@@ -889,9 +893,9 @@ theorem agEmitStem_meets {w : ℕ} {prog : Program} {f vSegP : ℕ}
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
     · unfold agEmitStemCost agEmitVertSegCost
-      rw [hst_eq]; simp [agVertSegCoords]; omega
+      rw [hst_eq]; simp [agVertSegCoords]; wr_omega
     · rw [hst_eq]; exact hpos
-  · have hkp : ¬ kPos + 1 < p := by omega
+  · have hkp : ¬ kPos + 1 < p := by wr_omega
     have hst_nil : agStemCoords p c1 R i j = [] := by simp [agStemCoords, hkp, kPos]
     sep_step -- skip
     have hfin_out : pref ++ outBase.drop pref.length =
@@ -900,7 +904,7 @@ theorem agEmitStem_meets {w : ℕ} {prog : Program} {f vSegP : ℕ}
       simp [hst_nil]
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
-    unfold agEmitStemCost; omega
+    unfold agEmitStemCost; wr_omega
 
 /-- Append the 3-segment concentric U-turn of branch `(i, j)` if `i + 1 < p`. -/
 wram_def agEmitUTurn (hSegP vSegP : ℕ)
@@ -975,54 +979,57 @@ theorem agEmitUTurn_meets {w : ℕ} {prog : Program} {f hSegP vSegP : ℕ}
         (agUTurnCoords p c1 c2 R i j).length) := by
   sep_enter ⟨M, p, q, c1, c2, tr, R, i, j, outBase, pref⟩ with htr hR hi hj hfit hqW houtW hw1
   have ⟨hp1, hpc1, hc12, hc2p, hRL, _, _⟩ := hR
-  set kPos := agPos p i j
+  wr_set kPos := agPos p i j
   have hkPos : kPos < p := agPos_lt hj
-  set sl := i * p + kPos
+  wr_set sl := i * p + kPos
   have hsl : sl < p * p := agSlot_lt hi hj
-  set a := R.getD sl 0
+  wr_set a := R.getD sl 0
   have ha : a < q := validMarkedRows_getD_lt hR hsl
   let cellF : ℕ × ℕ → List ℕ := fun rc => M.branch.getD (agOrientCell q tr rc.1 rc.2) []
   sep_step -- if i + 1 < p
-  · have hi1 : i + 1 < p := by omega
-    have hslB : (i + 1) * p + (p - 1 - kPos) < p * p := gridVertex_lt hi1 (by omega)
-    set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
+  · have hi1 : i + 1 < p := by wr_omega
+    have hslB : (i + 1) * p + (p - 1 - kPos) < p * p := gridVertex_lt hi1 (by wr_omega)
+    wr_set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
     have hb : b < q := validMarkedRows_getD_lt hR hslB
     have hab : a < b := validMarkedRows_lt hR (by
-      have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; omega
-      omega) hslB
-    set d0 := p - kPos
-    have hb_get : R[(i + 1) * p + (p - 1 - kPos)]'(by omega) = b := (List.getD_eq_getElem _ _ (by omega)).symm
+      have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; wr_omega
+      wr_omega) hslB
+    wr_set d0 := p - kPos
+    have hb_get : R[(i + 1) * p + (p - 1 - kPos)]'(by wr_omega) = b := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hmul_le : (i + 1) * p ≤ (i + 1) * p + (p - 1 - kPos) := Nat.le_add_right _ _
     sep_step; sep_step; sep_step; sep_step -- seq_assoc, b, seq_assoc, d
     have hb_v : b_1 = b := by rw [hb_1, hb_get]
     clear hb_1; subst b_1
     sep_step -- if parI == 0
-    · have hev : i % 2 = 0 := by omega
-      set u1 := agHorizSegCoords a (c2 + 1) d0 0
-      set u2 := agVertSegCoords (a + 1) (c2 + d0) (b - a)
-      set u3 := agHorizSegCoords b (c2 + d0 - 1) (d0 - 1) 1
+    · have hev : i % 2 = 0 := by wr_omega
+      wr_set u1 := agHorizSegCoords a (c2 + 1) d0 0
+      wr_set u2 := agVertSegCoords (a + 1) (c2 + d0) (b - a)
+      wr_set u3 := agHorizSegCoords b (c2 + d0 - 1) (d0 - 1) 1
       have hut_eq : agUTurnCoords p c1 c2 R i j = u1 ++ u2 ++ u3 := by
         simp [agUTurnCoords, hi1, hev, u1, u2, u3, kPos, sl, a, b, d0]
       have hut_flat : (agUTurnCoords p c1 c2 R i j).flatMap cellF =
           u1.flatMap cellF ++ u2.flatMap cellF ++ u3.flatMap cellF := by rw [hut_eq]; simp
       have hfit3 : pref.length + (u1.flatMap cellF).length + (u2.flatMap cellF).length + (u3.flatMap cellF).length ≤
-          outBase.length := by rw [hut_flat] at hfit; simp only [List.length_append] at hfit; omega
-      have hu1_col : ∀ t < d0, (if (0 : ℕ) = 0 then c2 + 1 + t else c2 + 1 - t) < q := fun t ht => by simp; omega
-      have hu1_fit : pref.length + (u1.flatMap cellF).length ≤ outBase.length := by omega
-      have hu2_row : ∀ t < b - a, a + 1 + t < q := fun t ht => by omega
+          outBase.length := by rw [hut_flat] at hfit; simp only [List.length_append] at hfit; wr_omega
+      have hu1_col : ∀ t < d0, (if (0 : ℕ) = 0 then c2 + 1 + t else c2 + 1 - t) < q := fun t ht => by simp; wr_omega
+      have hu1_fit : pref.length + (u1.flatMap cellF).length ≤ outBase.length := by wr_omega
+      have hu2_row : ∀ t < b - a, a + 1 + t < q := fun t ht => by wr_omega
       have hu2_fit : (pref ++ u1.flatMap cellF).length + (u2.flatMap cellF).length ≤ outBase.length := by
-        rw [List.length_append]; omega
-      have hu3_col : ∀ t < d0 - 1, (if (1 : ℕ) = 0 then c2 + d0 - 1 + t else c2 + d0 - 1 - t) < q := fun t ht => by simp; omega
-      have hu3_sub : (1 : ℕ) = 1 → ∀ t < d0 - 1, t ≤ c2 + d0 - 1 := fun _ t ht => by omega
+        rw [List.length_append]; wr_omega
+      have hu3_col : ∀ t < d0 - 1, (if (1 : ℕ) = 0 then c2 + d0 - 1 + t else c2 + d0 - 1 - t) < q := fun t ht => by simp; wr_omega
+      have hu3_sub : (1 : ℕ) = 1 → ∀ t < d0 - 1, t ≤ c2 + d0 - 1 := fun _ t ht => by wr_omega
       have hu3_fit : (pref ++ u1.flatMap cellF ++ u2.flatMap cellF).length + (u3.flatMap cellF).length ≤ outBase.length := by
-        simp only [List.length_append]; omega
+        simp only [List.length_append]; wr_omega
       sep_step -- seq_assoc
       sep_step from (M, q, tr, a, c2 + 1, d0, 0, outBase, pref)
+      have hpos_eq : pos = (pref ++ u1.flatMap cellF).length := by rw [List.length_append]; assumption
       have hout1 : (pref ++ u1.flatMap cellF) ++ outBase.drop (pref.length + (u1.flatMap cellF).length) =
           (pref ++ u1.flatMap cellF) ++ outBase.drop (pref ++ u1.flatMap cellF).length := by simp
       sep_apply (congrArg (Assn.list outAddr) hout1)
       sep_step -- seq_assoc
       sep_step from (M, q, tr, a + 1, c2 + d0, b - a, outBase, pref ++ u1.flatMap cellF)
+      have hpos1_eq : pos_1 = (pref ++ u1.flatMap cellF ++ u2.flatMap cellF).length := by
+        rw [List.length_append]; assumption
       have hout2 : ((pref ++ u1.flatMap cellF) ++ u2.flatMap cellF) ++
           outBase.drop ((pref ++ u1.flatMap cellF).length + (u2.flatMap cellF).length) =
           (pref ++ u1.flatMap cellF ++ u2.flatMap cellF) ++
@@ -1038,34 +1045,37 @@ theorem agEmitUTurn_meets {w : ℕ} {prog : Program} {f hSegP vSegP : ℕ}
       sep_apply (congrArg (Assn.list outAddr) hfin_out)
       sep_step -- return pos
       · unfold agEmitUTurnCost agEmitHorizSegCost agEmitVertSegCost
-        rw [hut_eq]; simp [u1, u2, u3, agHorizSegCoords, agVertSegCoords]; omega
-      · rw [hpos_2, hut_flat]; simp only [List.length_append, u1, u2, u3, cellF]; omega
-    · have hnev : ¬ i % 2 = 0 := by omega
-      set u1 := agHorizSegCoords a (c1 - 1) d0 1
-      set u2 := agVertSegCoords (a + 1) (c1 - d0) (b - a)
-      set u3 := agHorizSegCoords b (c1 - d0 + 1) (d0 - 1) 0
+        rw [hut_eq]; simp [u1, u2, u3, agHorizSegCoords, agVertSegCoords]; wr_omega
+      · rw [hpos_2, hut_flat]; simp only [List.length_append, u1, u2, u3, cellF]; wr_omega
+    · have hnev : ¬ i % 2 = 0 := by wr_omega
+      wr_set u1 := agHorizSegCoords a (c1 - 1) d0 1
+      wr_set u2 := agVertSegCoords (a + 1) (c1 - d0) (b - a)
+      wr_set u3 := agHorizSegCoords b (c1 - d0 + 1) (d0 - 1) 0
       have hut_eq : agUTurnCoords p c1 c2 R i j = u1 ++ u2 ++ u3 := by
         simp [agUTurnCoords, hi1, hnev, u1, u2, u3, kPos, sl, a, b, d0]
       have hut_flat : (agUTurnCoords p c1 c2 R i j).flatMap cellF =
           u1.flatMap cellF ++ u2.flatMap cellF ++ u3.flatMap cellF := by rw [hut_eq]; simp
       have hfit3 : pref.length + (u1.flatMap cellF).length + (u2.flatMap cellF).length + (u3.flatMap cellF).length ≤
-          outBase.length := by rw [hut_flat] at hfit; simp only [List.length_append] at hfit; omega
-      have hu1_col : ∀ t < d0, (if (1 : ℕ) = 0 then c1 - 1 + t else c1 - 1 - t) < q := fun t ht => by simp; omega
-      have hu1_sub : (1 : ℕ) = 1 → ∀ t < d0, t ≤ c1 - 1 := fun _ t ht => by omega
-      have hu1_fit : pref.length + (u1.flatMap cellF).length ≤ outBase.length := by omega
-      have hu2_row : ∀ t < b - a, a + 1 + t < q := fun t ht => by omega
+          outBase.length := by rw [hut_flat] at hfit; simp only [List.length_append] at hfit; wr_omega
+      have hu1_col : ∀ t < d0, (if (1 : ℕ) = 0 then c1 - 1 + t else c1 - 1 - t) < q := fun t ht => by simp; wr_omega
+      have hu1_sub : (1 : ℕ) = 1 → ∀ t < d0, t ≤ c1 - 1 := fun _ t ht => by wr_omega
+      have hu1_fit : pref.length + (u1.flatMap cellF).length ≤ outBase.length := by wr_omega
+      have hu2_row : ∀ t < b - a, a + 1 + t < q := fun t ht => by wr_omega
       have hu2_fit : (pref ++ u1.flatMap cellF).length + (u2.flatMap cellF).length ≤ outBase.length := by
-        rw [List.length_append]; omega
-      have hu3_col : ∀ t < d0 - 1, (if (0 : ℕ) = 0 then c1 - d0 + 1 + t else c1 - d0 + 1 - t) < q := fun t ht => by simp; omega
+        rw [List.length_append]; wr_omega
+      have hu3_col : ∀ t < d0 - 1, (if (0 : ℕ) = 0 then c1 - d0 + 1 + t else c1 - d0 + 1 - t) < q := fun t ht => by simp; wr_omega
       have hu3_fit : (pref ++ u1.flatMap cellF ++ u2.flatMap cellF).length + (u3.flatMap cellF).length ≤ outBase.length := by
-        simp only [List.length_append]; omega
+        simp only [List.length_append]; wr_omega
       sep_step -- seq_assoc
       sep_step from (M, q, tr, a, c1 - 1, d0, 1, outBase, pref)
+      have hpos_eq : pos = (pref ++ u1.flatMap cellF).length := by rw [List.length_append]; assumption
       have hout1 : (pref ++ u1.flatMap cellF) ++ outBase.drop (pref.length + (u1.flatMap cellF).length) =
           (pref ++ u1.flatMap cellF) ++ outBase.drop (pref ++ u1.flatMap cellF).length := by simp
       sep_apply (congrArg (Assn.list outAddr) hout1)
       sep_step -- seq_assoc
       sep_step from (M, q, tr, a + 1, c1 - d0, b - a, outBase, pref ++ u1.flatMap cellF)
+      have hpos1_eq : pos_1 = (pref ++ u1.flatMap cellF ++ u2.flatMap cellF).length := by
+        rw [List.length_append]; assumption
       have hout2 : ((pref ++ u1.flatMap cellF) ++ u2.flatMap cellF) ++
           outBase.drop ((pref ++ u1.flatMap cellF).length + (u2.flatMap cellF).length) =
           (pref ++ u1.flatMap cellF ++ u2.flatMap cellF) ++
@@ -1081,9 +1091,9 @@ theorem agEmitUTurn_meets {w : ℕ} {prog : Program} {f hSegP vSegP : ℕ}
       sep_apply (congrArg (Assn.list outAddr) hfin_out)
       sep_step -- return pos
       · unfold agEmitUTurnCost agEmitHorizSegCost agEmitVertSegCost
-        rw [hut_eq]; simp [u1, u2, u3, agHorizSegCoords, agVertSegCoords]; omega
-      · rw [hpos_2, hut_flat]; simp only [List.length_append, u1, u2, u3, cellF]; omega
-  · have hi1 : ¬ i + 1 < p := by omega
+        rw [hut_eq]; simp [u1, u2, u3, agHorizSegCoords, agVertSegCoords]; wr_omega
+      · rw [hpos_2, hut_flat]; simp only [List.length_append, u1, u2, u3, cellF]; wr_omega
+  · have hi1 : ¬ i + 1 < p := by wr_omega
     have hut_nil : agUTurnCoords p c1 c2 R i j = [] := by simp [agUTurnCoords, hi1]
     sep_step -- skip
     have hfin_out : pref ++ outBase.drop pref.length =
@@ -1092,7 +1102,7 @@ theorem agEmitUTurn_meets {w : ℕ} {prog : Program} {f hSegP vSegP : ℕ}
       simp [hut_nil]
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
-    unfold agEmitUTurnCost; omega
+    unfold agEmitUTurnCost; wr_omega
 
 
 end

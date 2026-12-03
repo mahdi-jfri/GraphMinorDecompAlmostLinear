@@ -63,10 +63,10 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_enter ⟨n, N, s, D, R, u⟩ with hu hNn hRD
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[u]'(by omega) = start N u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[u + 1]'(by omega) = start N u + (N u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[u]'(by wr_omega) = start N u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[u + 1]'(by wr_omega) = start N u + (N u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -76,14 +76,14 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     start N u ≤ j ∧ ∀ y ∈ (N u).take (j - start N u), y ∉ D → s ≤ (N y).length,
     35 * (start N u + (N u).length - j) + 3,
     [Assn.list o (offsets n N), Assn.list nb (targets n N), Assn.list st (wsSt n D R)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by omega⟩
-    have hr : r < (N u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by wr_omega⟩
+    have hr : r < (N u).length := by wr_omega
     rw [Nat.add_sub_cancel_left] at hinv_1
-    rw [show start N u + r + 1 - start N u = r + 1 by omega]
+    rw [show start N u + r + 1 - start N u = r + 1 by wr_omega]
     have hlt := length_targets n N
     have hsu := start_succ N u
-    have hsn := start_mono N (show u + 1 ≤ n by omega)
-    have hTg : (targets n N)[start N u + r]'(by omega) = (N u)[r] := by
+    have hsn := start_mono N (show u + 1 ≤ n by wr_omega)
+    have hTg : (targets n N)[start N u + r]'(by wr_omega) = (N u)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr, List.getD_eq_getElem _ _ hr]
     have hy : (N u)[r] < n := hNn u hu _ (List.getElem_mem hr)
     have hY0 : ∀ (h1 : start N u + r < (targets n N).length)
@@ -92,7 +92,7 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       intro h1 h2
       rw [← List.getD_eq_getElem _ 0]
       simp only [hTg]
-      rw [offsets_getD N (by omega)]
+      rw [offsets_getD N (by wr_omega)]
     have hY1 : ∀ (h1 : start N u + r < (targets n N).length)
         (h2 : (targets n N)[start N u + r] + 1 < (offsets n N).length),
         (offsets n N)[(targets n N)[start N u + r] + 1]'h2 =
@@ -100,7 +100,7 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       intro h1 h2
       rw [← List.getD_eq_getElem _ 0]
       simp only [hTg]
-      rw [offsets_getD N (by omega), start_succ]
+      rw [offsets_getD N (by wr_omega), start_succ]
     sep_step
     · rw [getElem_wsSt, hTg] at hcond
       have hyD := (wsSt_eq_zero_iff hRD).mp hcond
@@ -111,14 +111,14 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
         sep_entail
         intro _
         simp only [hTg, Nat.add_sub_cancel]
-        exact ⟨List.getElem_mem hr, hyD, by omega⟩
+        exact ⟨List.getElem_mem hr, hyD, by wr_omega⟩
       · simp only [hY0, hY1] at hcond_1
         sep_run
         intro y hy' hyD'
         rw [List.take_add_one, List.getElem?_eq_getElem hr, Option.toList_some] at hy'
         rcases List.mem_append.mp hy' with h | h
         · exact hinv_1 y h hyD'
-        · rw [List.mem_singleton.mp h]; omega
+        · rw [List.mem_singleton.mp h]; wr_omega
     · rw [getElem_wsSt, hTg] at hcond
       have hyD : (N u)[r] ∈ D := by
         by_contra h; exact hcond ((wsSt_eq_zero_iff hRD).mpr h)
@@ -128,7 +128,7 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       rcases List.mem_append.mp hy' with h | h
       · exact hinv_1 y h hyD'
       · rw [List.mem_singleton.mp h] at hyD'; exact absurd hyD hyD'
-  · rw [show start N u + (N u).length - start N u = (N u).length by omega,
+  · rw [show start N u + (N u).length - start N u = (N u).length by wr_omega,
       List.take_length] at hinv_1
     sep_apply (adj_eq o nb n N)
     sep_run
@@ -137,11 +137,11 @@ theorem wsFindU_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
 `45 d + 30` with `d < s`. -/
 lemma wsCredit_le {s d a i : ℕ} (hd : d < s) (hi : i < a) :
     (0 : ℤ) ≤ (45 * s + 50) * (a - i) + 3 - 10 - ((45 * d + 30 : ℕ) : ℤ) - 16 := by
-  have h1 : (1 : ℤ) ≤ a - i := by omega
+  have h1 : (1 : ℤ) ≤ a - i := by wr_omega
   have h2 : (45 * (s : ℤ) + 50) ≤ (45 * s + 50) * (a - i) :=
     le_mul_of_one_le_right (by positivity) h1
   push_cast
-  omega
+  wr_omega
 
 /-- Return `w + 1` for a neighbour `w` of state `0` and degree `< s` of some vertex of state `1`
 among the first `a` entries at `dP`, or `0` if there is none. -/
@@ -182,7 +182,7 @@ theorem wsScan_meets {w : ℕ} {p : Program} {f fu : ℕ} (hp : p.procs[f]? = so
     i ≤ Dl.length ∧ ∀ u ∈ Dl.take i, u ∉ R → ∀ y ∈ N u, y ∉ Dl.toFinset → s ≤ (N y).length,
     (45 * s + 50) * (Dl.length - i) + 3,
     [Assn.adj o nb n N, Assn.list st (wsSt n Dl.toFinset R), Assn.list dP buf]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hus : (N Dl[i]).length < s := hDs _ (List.getElem_mem hhi)
     have htk : Dl.take (i + 1) = Dl.take i ++ [Dl[i]] := by

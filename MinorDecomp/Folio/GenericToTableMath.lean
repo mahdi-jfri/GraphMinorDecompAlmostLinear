@@ -51,7 +51,7 @@ theorem isTree_of_isBranchTree {G : Graph} {V : Finset ℕ} {es : List ℕ}
   classical
   obtain ⟨_, _, hes_nd, hes_len, hes_spec, hconn⟩ := hbt
   rw [edgeListAdj_eq_branchTreeGraph] at hconn
-  set H := (branchTreeGraph G es).induce (V : Set ℕ)
+  wr_set H := (branchTreeGraph G es).induce (V : Set ℕ)
   rw [SimpleGraph.isTree_iff_connected_and_card]
   refine ⟨hconn, ?_⟩
   have hge : Nat.card (V : Set ℕ) ≤ Nat.card H.edgeSet + 1 :=
@@ -90,7 +90,7 @@ theorem isTree_of_isBranchTree {G : Graph} {V : Finset ℕ} {es : List ℕ}
       _ = es.length := List.toFinset_card_of_nodup hes_nd
   have hedgeCard : Nat.card H.edgeSet = H.edgeFinset.card := by
     rw [Nat.card_eq_fintype_card, ← SimpleGraph.edgeFinset_card]
-  omega
+  wr_omega
 
 /-! ## Section 2: Reconstructing `ConcreteRow` from one encoded `RowTreeModel` chunk -/
 
@@ -139,7 +139,7 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
     intro u hu v hv
     have hv_in : v ∈ brVerts.getD u [] := List.mem_toFinset.mp ((hbr_spec ⟨u, hu⟩).2.symm ▸ hv)
     unfold branchOwner
-    have hmem_range : u ∈ List.range brVerts.length := List.mem_range.mpr (by omega)
+    have hmem_range : u ∈ List.range brVerts.length := List.mem_range.mpr (by wr_omega)
     cases hf : (List.range brVerts.length).find? (fun k => decide (v ∈ brVerts.getD k [])) with
     | none =>
       exfalso
@@ -147,7 +147,7 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
       exact absurd hv_in (by simpa using hnone)
     | some k =>
       have hk_lt : k < spec.rN := by
-        have := List.mem_range.mp (List.mem_of_find?_eq_some hf); omega
+        have := List.mem_range.mp (List.mem_of_find?_eq_some hf); wr_omega
       have hk_v : v ∈ brVerts.getD k [] := of_decide_eq_true (by simpa using List.find?_some hf)
       have hk_M : v ∈ M.branch ⟨k, hk_lt⟩ := (hbr_spec ⟨k, hk_lt⟩).2 ▸ List.mem_toFinset.mpr hk_v
       simp only [Option.getD_some]
@@ -159,7 +159,7 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
     simp only [R, reconstructRowFromWitness, List.getElem_map]
     obtain ⟨hm, a, ha, b, hb, hjoin⟩ := hje_spec ⟨j, hj2⟩
     have hlt_e := spec.rEdges_lt (spec.rEdges[j]'hj2) (List.getElem_mem hj2)
-    have hget : jEdges[j]'(by omega) = jEdges.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hget : jEdges[j]'(by wr_omega) = jEdges.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     rw [hget]
     have hGget : G.edges.getD (jEdges.getD j 0) (0, 0) = G.edge ⟨jEdges.getD j 0, hm⟩ :=
       List.getD_eq_getElem _ _ hm
@@ -173,9 +173,9 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
     refine ⟨fun e he => ?_, fun e he => ?_, ?_⟩
     · rw [hR_edges] at he
       have h := spec.rEdges_lt e he
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     · rw [hR_edges] at he
-      have h := spec.rEdges_lt e he; omega
+      have h := spec.rEdges_lt e he; wr_omega
     · rw [hR_edges]
       refine List.Nodup.map_on (fun e₁ h₁ e₂ h₂ hEq => ?_) spec.rEdges_nd
       have hlt1 := spec.rEdges_lt e₁ h₁
@@ -183,13 +183,13 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
       rw [Sym2.eq_iff] at hEq
       rcases hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact Prod.ext h1 h2
-      · omega
+      · wr_omega
   have hlbl_get : ∀ u (hu : u < spec.rN),
       R.labels.getD u [] =
         (brVerts.getD u []).filterMap fun v => if v ∈ X then some (X.idxOf v) else none := by
     intro u hu
     rw [List.getD_eq_getElem _ _ (by simp [R, reconstructRowFromWitness, hbr_len, hu]),
-      List.getD_eq_getElem _ _ (by omega)]
+      List.getD_eq_getElem _ _ (by wr_omega)]
     simp [R, reconstructRowFromWitness]
   have hlbl_nodup_lt : ∀ u (hu : u < spec.rN),
       (R.labels.getD u []).Nodup ∧ ∀ i ∈ R.labels.getD u [], i < X.length := by
@@ -223,10 +223,10 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
       exact ⟨X.idxOf x, ⟨x, hx_br, by simp [hxX]⟩, getD_idxOf_of_mem hxX⟩
   have hR_val : R.IsValid X.length := by
     refine ⟨hR_simple, by simp [R, reconstructRowFromWitness],
-      fun u hu => hlbl_nodup_lt u (by omega),
+      fun u hu => hlbl_nodup_lt u (by wr_omega),
       fun u hu v hv huv => ?_⟩
-    have hu' : u < spec.rN := by omega
-    have hv' : v < spec.rN := by omega
+    have hu' : u < spec.rN := by wr_omega
+    have hv' : v < spec.rN := by wr_omega
     rw [Finset.disjoint_left]
     intro i hiu hiv
     have hxi_u : X.getD i 0 ∈ M.branch ⟨u, hu'⟩ := by
@@ -241,8 +241,8 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
   have hiso : RowIso (R.toRow X hX_nd hR_val) (spec.toRow names hbij hinj) :=
     { toGraphIso :=
         { toEquiv :=
-            { toFun := fun u => ⟨u.1, by change u.1 < spec.rN; have := u.2; change u.1 < R.graph.n at this; omega⟩
-              invFun := fun u => ⟨u.1, by change u.1 < R.graph.n; have := u.2; change u.1 < spec.rN at this; omega⟩
+            { toFun := fun u => ⟨u.1, by change u.1 < spec.rN; have := u.2; change u.1 < R.graph.n at this; wr_omega⟩
+              invFun := fun u => ⟨u.1, by change u.1 < R.graph.n; have := u.2; change u.1 < spec.rN at this; wr_omega⟩
               left_inv := fun _ => Fin.ext rfl
               right_inv := fun _ => Fin.ext rfl }
           map_rel_iff' := fun {u v} => by
@@ -251,19 +251,19 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
             constructor
             · intro hmem
               have hlt := spec.rEdges_lt _ hmem
-              refine ⟨by omega, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
+              refine ⟨by wr_omega, (min u.1 v.1, max u.1 v.1), hmem, ?_⟩
               by_cases hle : u.1 ≤ v.1
               · exact Or.inl ⟨min_eq_left hle, max_eq_right hle⟩
               · exact Or.inr ⟨min_eq_right (Nat.le_of_not_le hle), max_eq_left (Nat.le_of_not_le hle)⟩
             · rintro ⟨hne, e, he, hjoin⟩
               have hlt := spec.rEdges_lt e he
               rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-              · have : u.1 < v.1 := by omega
+              · have : u.1 < v.1 := by wr_omega
                 rwa [min_eq_left (Nat.le_of_lt this), max_eq_right (Nat.le_of_lt this), ← h1, ← h2]
-              · have : v.1 < u.1 := by omega
+              · have : v.1 < u.1 := by wr_omega
                 rwa [min_eq_right (Nat.le_of_lt this), max_eq_left (Nat.le_of_lt this), ← h1, ← h2] }
       map_label := fun u => by
-        have hu' : u.1 < spec.rN := by have := u.2; change u.1 < R.graph.n at this; omega
+        have hu' : u.1 < spec.rN := by have := u.2; change u.1 < R.graph.n at this; wr_omega
         change (spec.toRow names hbij hinj).label ⟨u.1, hu'⟩ =
           ((R.labels.getD u.1 []).map fun i => X.getD i 0).toFinset
         rw [hlbl_map_eq u.1 hu', M.branch_inter_names ⟨u.1, hu'⟩] }
@@ -274,7 +274,7 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
     refine ⟨rfl, by simp [W, R, reconstructRowFromWitness, hbr_len]; rfl,
       by simp [W, R, reconstructRowFromWitness, Graph.m, hje_len], ?_, ?_, ?_⟩
     · intro u hu
-      have hu' : u < spec.rN := by omega
+      have hu' : u < spec.rN := by wr_omega
       have hbt := M.branch_tree ⟨u, hu'⟩
       have htr_eq : W.branchTrees.getD u [] = M.treeEdges ⟨u, hu'⟩ := by
         simp only [W]
@@ -291,8 +291,8 @@ theorem reconstructRow_of_encodedRowTreeModel {G : Graph} {X : List ℕ} (hX_nd 
       · rw [htr_eq, (hbr_spec ⟨u, hu'⟩).2]
         exact isTree_of_isBranchTree hbt
     · intro u hu v hv huv
-      have hu' : u < spec.rN := by omega
-      have hv' : v < spec.rN := by omega
+      have hu' : u < spec.rN := by wr_omega
+      have hv' : v < spec.rN := by wr_omega
       rw [(hbr_spec ⟨u, hu'⟩).2, (hbr_spec ⟨v, hv'⟩).2]
       exact M.branch_disjoint ⟨u, hu'⟩ ⟨v, hv'⟩ (fun h => huv (congrArg Fin.val h))
     · intro j
@@ -365,10 +365,10 @@ theorem isFolioTable_of_genericDedup {G : Graph} {X : List ℕ} (hX_nd : X.Nodup
         (raw[i]'hi).1.detail ≤ δ ∧
         (raw[i]'hi).2.IsValid G X (raw[i]'hi).1 ∧
         Nonempty (RowIso ((raw[i]'hi).1.toRow X hX_nd hR)
-          (((allCanonicalRowSpecs X.toFinset.card δ)[i]'(by omega)).toRow names hbij hinj)) := by
+          (((allCanonicalRowSpecs X.toFinset.card δ)[i]'(by wr_omega)).toRow names hbij hinj)) := by
     intro i hi
-    have hi_c : i < chunks.length := by omega
-    have hi_s : i < (allCanonicalRowSpecs X.toFinset.card δ).length := by omega
+    have hi_c : i < chunks.length := by wr_omega
+    have hi_s : i < (allCanonicalRowSpecs X.toFinset.card δ).length := by wr_omega
     obtain ⟨W, R, hR, hW_enc, hR_def, _, _, hdet, hW_val, ⟨hiso⟩⟩ :=
       reconstructRow_of_encodedRowTreeModel hX_nd hbij hinj (hchunks ⟨i, hi_s⟩)
     obtain ⟨hWi_enc, hRi_def⟩ := hraw_i i hi_c
@@ -408,7 +408,7 @@ theorem isFolioTable_of_genericDedup {G : Graph} {X : List ℕ} (hX_nd : X.Nodup
       have hR₀_det : R₀.detail ≤ δ := hc.1
       obtain ⟨spec, hspec_mem, ⟨iso⟩⟩ := exists_iso_mem_allCanonicalRowSpecs names hbij hinj R₀ hR₀_det
       obtain ⟨i, hi_s, hispec⟩ := List.getElem_of_mem hspec_mem
-      have hi_r : i < raw.length := by omega
+      have hi_r : i < raw.length := by wr_omega
       obtain ⟨hRi, _, _, ⟨hiso_i⟩⟩ := hraw_prop i hi_r
       obtain ⟨e, he_mem, hiso_re⟩ := hent_cov (raw[i]'hi_r) (List.getElem_mem hi_r)
       obtain ⟨j, hj_r, rfl⟩ := List.getElem_of_mem (hent_sub e he_mem)

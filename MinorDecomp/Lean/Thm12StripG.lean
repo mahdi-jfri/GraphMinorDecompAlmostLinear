@@ -69,7 +69,7 @@ lemma elBuildCost_isoList_le (G : Graph) :
   have h3 : gsRowCost (4 * 0) = 40 := rfl
   rw [h3] at h1
   unfold elBuildCost
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 theorem thStripG_meets {w : ℕ} {p : Program} {f incP isoP elbP : ℕ}
@@ -81,7 +81,7 @@ theorem thStripG_meets {w : ℕ} {p : Program} {f incP isoP elbP : ℕ}
     Meets w p f ((thStripSpec w).withCost fun G _ => thStripCost G.n G.m) := by
   sep_enter G with hG hge hh h8
   have hh' : h + (G.n + 1 + (G.m + G.m) + (G.m + G.m)) + G.n + elZ G.n G.m 0 < 2 ^ w := by
-    simp only [thStripZ, thStripA, thIncZ] at hh; omega
+    simp only [thStripZ, thStripA, thIncZ] at hh; wr_omega
   have hcnt : elCnt (isoList G) G.n = stripN G := rfl
   have hGv : G.IsValid := hG.1
   have hel := elBuildCost_isoList_le G
@@ -116,7 +116,7 @@ theorem thStripG_meets {w : ℕ} {p : Program} {f incP isoP elbP : ℕ}
         (List.replicate (G.n - (isoList G).length) 0) from Assn.list_append _ _ _)
   sep_apply (adj_eq h (h + G.n + 1) G.n (incNbrList G))
   sep_step
-  have hZa : Z = h + thStripA G.n G.m := by subst_vars; simp only [thStripA, thIncZ]; omega
+  have hZa : Z = h + thStripA G.n G.m := by subst_vars; simp only [thStripA, thIncZ]; wr_omega
   subst hZa
   -- `elBuild`
   have hlt : ∀ v ∈ isoList G, v < G.n := fun v hv => (mem_isoList.mp hv).1
@@ -125,8 +125,8 @@ theorem thStripG_meets {w : ℕ} {p : Program} {f incP isoP elbP : ℕ}
     rw [(mem_isoList.mp hv).2]; rfl
   sep_step from ((G, isoList G, 0) : Graph × List ℕ × ℕ)
   sep_run
-  all_goals try rw [show h + thIncZ G.n G.m = pI by simp only [thIncZ]; omega]
+  all_goals try rw [show h + thIncZ G.n G.m = pI by simp only [thIncZ]; wr_omega]
   all_goals try sep_entail
-  all_goals (simp only [thStripCost, incBuildCost]; omega)
+  all_goals (simp only [thStripCost, incBuildCost]; wr_omega)
 
 end MinorDecomp

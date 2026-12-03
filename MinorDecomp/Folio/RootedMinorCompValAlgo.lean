@@ -66,7 +66,7 @@ theorem fillRange_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hproc : prog.procs[f]? = some fillRangeProg) :
     Meets w prog f ((fillRangeSpec w).withCost fun n _ => fillRangeCost n) := by
   sep_enter n with hdstW hnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.free dst n = Assn.list dst (Wram.padList n (List.range 0)) by
     simp [Assn.free, Wram.padList])
   sep_step -- i := 0
@@ -77,20 +77,20 @@ theorem fillRange_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun i => n - i)
     from 0
     with i
-  · have hi : i < n := by omega
+  · have hi : i < n := by wr_omega
     have hlen : (Wram.padList n (List.range i)).length = n :=
-      Wram.length_padList (by simp; omega)
+      Wram.length_padList (by simp; wr_omega)
     sep_step -- mem[dst + i] := i
     sep_step -- i := i + 1
-    · have h1 := Wram.padList_set_append (cap := n) (xs := List.range i) (by simp; omega) i
+    · have h1 := Wram.padList_set_append (cap := n) (xs := List.range i) (by simp; wr_omega) i
       simp only [List.length_range] at h1
       rw [h1, ← List.range_succ]
-  · have hi : i = n := by omega
+  · have hi : i = n := by wr_omega
     rw [hi]
     sep_apply (show Assn.list dst (Wram.padList n (List.range n)) = Assn.list dst (List.range n) by
       simp [Wram.padList])
     sep_step -- return 0
-  · unfold fillRangeCost; omega
+  · unfold fillRangeCost; wr_omega
 
 /-- Updates `mem[ptr] := max mem[ptr] v`. -/
 wram_def updateMaxProg (ptr, v) {
@@ -122,7 +122,7 @@ theorem updateMax_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_apply (show (ptr ↦ v) = (ptr ↦ max cur v) by rw [Nat.max_eq_right (Nat.le_of_lt hlt)])
     sep_step -- return 0
   · sep_step -- if cur < v (else)
-    sep_apply (show (ptr ↦ cur) = (ptr ↦ max cur v) by rw [Nat.max_eq_left (by omega)])
+    sep_apply (show (ptr ↦ cur) = (ptr ↦ max cur v) by rw [Nat.max_eq_left (by wr_omega)])
     sep_step -- return 0
 
 /-! ## Section 2: `rmValBuildPieceProg` -/
@@ -187,11 +187,11 @@ def rmValBuildPieceSpec (w : ℕ) :
     Assn.list (hp + P.encode.length) (List.range s)
 
 private lemma offsets_getElem_start' (n : ℕ) (G : ℕ → List ℕ) {c : ℕ} (hc : c < n) :
-    (offsets n G)[c]'(by rw [length_offsets]; omega) = start G c ∧
-    (offsets n G)[c + 1]'(by rw [length_offsets]; omega) = start G c + (G c).length := by
-  have h1 : (offsets n G)[c]'(by rw [length_offsets]; omega) = start G c := by
+    (offsets n G)[c]'(by rw [length_offsets]; wr_omega) = start G c ∧
+    (offsets n G)[c + 1]'(by rw [length_offsets]; wr_omega) = start G c + (G c).length := by
+  have h1 : (offsets n G)[c]'(by rw [length_offsets]; wr_omega) = start G c := by
     simp [offsets, List.getElem_map, List.getElem_range]
-  have h2 : (offsets n G)[c + 1]'(by rw [length_offsets]; omega) = start G (c + 1) := by
+  have h2 : (offsets n G)[c + 1]'(by rw [length_offsets]; wr_omega) = start G (c + 1) := by
     simp [offsets, List.getElem_map, List.getElem_range]
   rw [start_succ] at h2
   exact ⟨h1, h2⟩
@@ -224,16 +224,16 @@ theorem rm_pieceEdgeIds_endpoints_mem {G : Graph} (hG : G.IsValid) {R : Finset �
       · simp only [hlv, ↓reduceIte] at hown
         have huR : u ∈ (R : Set ℕ) := by
           by_contra hnot; exact hlu (hLnot u hlt.1 hnot)
-        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; omega
+        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; wr_omega
         have hne : u ≠ v := fun he => hvR (he ▸ huR)
         exact List.mem_append_left _ ((hNspec u).mpr ⟨hlt.1, huR, v, hlt.2, hvR, hown,
           ⟨hne.symm, (u, v), he_mem, Or.inr ⟨rfl, rfl⟩⟩⟩)
-      · simp only [hlv, ↓reduceIte] at hown; omega
+      · simp only [hlv, ↓reduceIte] at hown; wr_omega
   · by_cases hlv : L.getD v 0 < numC
     · by_cases hlu : L.getD u 0 < numC
       · simp only [hlu, ↓reduceIte] at hown
-        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; omega
-        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; omega
+        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; wr_omega
+        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; wr_omega
         have hLv_eq : L.getD v 0 = c := by
           by_cases huv : u = v
           · rw [← huv]; exact hown
@@ -249,11 +249,11 @@ theorem rm_pieceEdgeIds_endpoints_mem {G : Graph} (hG : G.IsValid) {R : Finset �
       · simp only [hlu, ↓reduceIte] at hown
         have hvR : v ∈ (R : Set ℕ) := by
           by_contra hnot; exact hlv (hLnot v hlt.2 hnot)
-        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; omega
+        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; wr_omega
         have hne : u ≠ v := fun he => huR (he ▸ hvR)
         exact List.mem_append_left _ ((hNspec v).mpr ⟨hlt.2, hvR, u, hlt.1, huR, hown,
           ⟨hne, (u, v), he_mem, Or.inl ⟨rfl, rfl⟩⟩⟩)
-      · simp only [hlu, hlv, ↓reduceIte] at hown; omega
+      · simp only [hlu, hlv, ↓reduceIte] at hown; wr_omega
 
 theorem rmValBuildPiece_meets {w : ℕ} {prog : Program} {f writeLidP emitPcP fillRangeP : ℕ}
     (hproc : prog.procs[f]? = some (rmValBuildPieceProg writeLidP emitPcP fillRangeP))
@@ -267,11 +267,11 @@ theorem rmValBuildPiece_meets {w : ℕ} {prog : Program} {f writeLidP emitPcP fi
         (x.2.2.2.2.1 x.2.2.2.2.2.2.1).length) := by
   sep_enter ⟨G, R, numC, L, N, lid, c, hp⟩ with hpre
   rcases hpre with ⟨hG, hComp, hc, hlid_len, hGnW, hsW, hhpW, hw2⟩
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
-  set V := adjOf (vertPairs L G.n numC)
-  set E := adjOf (edgePairs G L numC)
-  have hc1 : c < numC + 1 := by omega
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set E := adjOf (edgePairs G L numC)
+  have hc1 : c < numC + 1 := by wr_omega
   have hNoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hVoff_len : (offsets (numC + 1) V).length = numC + 2 := length_offsets (numC + 1) V
   have hEoff_len : (offsets (numC + 1) E).length = numC + 2 := length_offsets (numC + 1) E
@@ -293,13 +293,13 @@ theorem rmValBuildPiece_meets {w : ℕ} {prog : Program} {f writeLidP emitPcP fi
   rw [hEoff.1] at heo0; subst heo0
   sep_step -- ce
   rw [hEoff.2] at hce; simp only [Nat.add_sub_cancel_left] at hce; subst hce
-  set cv := (V c).length
-  set ce := (E c).length
+  wr_set cv := (V c).length
+  wr_set ce := (E c).length
   have hVc_eq : V c = pieceVerts L G.n numC c := rfl
   have hEc_eq : E c = pieceEdgeIds G L numC c := rfl
   have hP_n : P.n = s + cv := by simp [P, bucketPieceGraph, s, cv, hVc_eq]
   have hP_m : P.m = ce := by simp [P, bucketPieceGraph, Graph.m, ce, hEc_eq]
-  have hP_enc : P.encode.length = 2 + (ce + ce) := by rw [graph_encode_length, hP_m]; omega
+  have hP_enc : P.encode.length = 2 + (ce + ce) := by rw [graph_encode_length, hP_m]; wr_omega
   have hP_nm_le : P.n ≤ G.n ∧ P.m ≤ G.m := bucketPieceGraph_n_m_le hComp hc
   have hN_lt_G : ∀ x ∈ N c, x < lid.length := fun x hx => by
     rw [hlid_len]; exact ((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx |>.1
@@ -313,7 +313,7 @@ theorem rmValBuildPiece_meets {w : ℕ} {prog : Program} {f writeLidP emitPcP fi
     intro v hvN hvV
     have hvR : v ∈ (R : Set ℕ) := ((hComp.2.2.2.2.2.2.2 c hc).2 v).mp hvN |>.2.1
     have hV' := (mem_pieceVerts_iff L G.n numC hc).mp hvV
-    rw [hComp.2.2.1 v hV'.1 hvR] at hV'; omega
+    rw [hComp.2.2.1 v hV'.1 hvR] at hV'; wr_omega
   have hN_nd : (N c).Nodup := (hComp.2.2.2.2.2.2.2 c hc).1
   have hV_nd : (V c).Nodup := pieceVerts_nodup L G.n numC hc
   have hlid'_len0 : (setIdsStep (setIdsStep lid (N c) 0 s) (V c) s cv).length = G.n := by
@@ -344,23 +344,23 @@ theorem rmValBuildPiece_meets {w : ℕ} {prog : Program} {f writeLidP emitPcP fi
   have hE_mem := rm_pieceEdgeIds_endpoints_mem hG hComp hc
   have hNV_len_eq : (N c ++ pieceVerts L G.n numC c).length = s + cv := by simp [s, cv, hVc_eq]
   have hhpW' : hp + (2 + (ce + ce)) + s < 2 ^ w := by
-    unfold rmValBuildPieceSpace at hhpW; rw [← hP_m]; omega
+    unfold rmValBuildPieceSpace at hhpW; rw [← hP_m]; wr_omega
   sep_apply (show Assn.free hp (rmValBuildPieceSpace P s) =
       Assn.list hp (List.replicate (2 + (ce + ce)) 0) * Assn.free (hp + (2 + (ce + ce))) s by
     unfold rmValBuildPieceSpace; rw [hP_m, free_split]; rfl)
   sep_step from (G, L, N, numC, c, lid') -- emitPcP
   sep_apply adj_eq eoff elist (numC + 1) E
   sep_step -- xPtr := hp + 2 + ce + ce
-  have hxPtr_eq : xPtr = hp + (2 + (ce + ce)) := by omega
+  have hxPtr_eq : xPtr = hp + (2 + (ce + ce)) := by wr_omega
   subst hxPtr_eq
   sep_step from s -- fillRangeP
   sep_apply (show Assn.list (hp + (2 + (ce + ce))) (List.range s) =
       Assn.list (hp + P.encode.length) (List.range s) by rw [hP_enc])
   have hcr : (45 * (s + cv) + 45 : ℤ) + (80 * ce + 40) + (fillRangeCost s : ℤ) + 100 ≤
       (rmValBuildPieceCost P s : ℤ) := by
-    unfold rmValBuildPieceCost fillRangeCost; rw [hP_n, hP_m]; push_cast; omega
+    unfold rmValBuildPieceCost fillRangeCost; rw [hP_n, hP_m]; push_cast; wr_omega
   sep_step -- return xPtr + s
-  all_goals (dsimp only [P, s, cv, ce, hEc_eq] at hP_enc hcr ⊢; omega)
+  all_goals (dsimp only [P, s, cv, ce, hEc_eq] at hP_enc hcr ⊢; wr_omega)
 
 /-! ## Section 3: Budgets and `rmValOneProg` -/
 
@@ -521,7 +521,7 @@ private lemma merge_valOne_scratch {hp pcLen s hpRec outPtr hEncLen hpNext : ℕ
       Assn.block (outPtr + hEncLen) (hpNext - (outPtr + hEncLen)) ≤
       Assn.block hpRec (hpNext - hpRec) := by
     simpa only [hH] using headerOut_le_block (a := hpRec) (outPtr := outPtr) (v := hpNext)
-      (xs := H_enc) hlo (by omega)
+      (xs := H_enc) hlo (by wr_omega)
   calc _ = Assn.list hp P_enc * Assn.list (hp + pcLen) X *
             ((hpRec ↦ outPtr) * (hpRec + 1 ↦ hEncLen) *
               Assn.block (hpRec + 2) (outPtr - (hpRec + 2)) * Assn.list outPtr H_enc *
@@ -529,8 +529,8 @@ private lemma merge_valOne_scratch {hp pcLen s hpRec outPtr hEncLen hpNext : ℕ
     _ ≤ Assn.block hp pcLen * Assn.block (hp + pcLen) s * Assn.block hpRec (hpNext - hpRec) :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block hP) (Assn.list_le_block hX)) hhdr
     _ = Assn.block hp (hpNext - hp) := by
-          rw [block_merge_eq rfl, block_merge_eq (by omega)]
-          exact congrArg (Assn.block hp) (by omega)
+          rw [block_merge_eq rfl, block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block hp) (by wr_omega)
 
 theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ → ℕ}
     {prog : Program} {f buildPcP recValP emitRepP updMaxP : ℕ}
@@ -545,10 +545,10 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
       rmValOneCost (rmValSubBudget T_val a) (rmValMaxBound m a) a
         (bucketPieceGraph x.1 x.2.2.2.1 x.2.2.2.2.1 x.2.2.1 x.2.2.2.2.2.2.2.1).size) := by
   sep_enter ⟨G, R, numC, L, N, lid, embRList, c, es, cap, curN, hp, eMax, r⟩ with hpre
-  set M := rmValMaxBound m a
-  set T_sub := rmValSubBudget T_val a
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
+  wr_set M := rmValMaxBound m a
+  wr_set T_sub := rmValSubBudget T_val a
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
   have hG : G.IsValid := hpre.1
   have hComp : Wram.IsCompOff G (R : Set ℕ) numC L N := hpre.2.1
   have hc : c < numC := hpre.2.2.1
@@ -561,20 +561,20 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
   have hs_le_Pn : s ≤ P.n := hpriv.2.1
   have hT_le : T_val (s, 0) P.size ≤ T_sub P.size := le_rmValSubBudget hsa
   have hbpSp_eq : rmValBuildPieceSpace P s = P.encode.length + s := by
-    unfold rmValBuildPieceSpace; omega
+    unfold rmValBuildPieceSpace; wr_omega
   have hsp_le : P.encode.length + s + T_val (s, 0) P.size ≤ rmValOneSpace T_sub a P.size := by
-    unfold rmValOneSpace; omega
-  set padSp := rmValOneSpace T_sub a P.size - (P.encode.length + s + T_val (s, 0) P.size)
+    unfold rmValOneSpace; wr_omega
+  wr_set padSp := rmValOneSpace T_sub a P.size - (P.encode.length + s + T_val (s, 0) P.size)
   have hsp_split : rmValOneSpace T_sub a P.size + r =
       rmValBuildPieceSpace P s + (T_val (s, 0) P.size + (padSp + r)) := by
-    dsimp only [padSp]; omega
+    dsimp only [padSp]; wr_omega
   sep_step -- hp := mem[stPtr + 2]
   rw [hsp_split]
   sep_apply (free_split hp (rmValBuildPieceSpace P s) (T_val (s, 0) P.size + (padSp + r)))
   have hbpPre : RmValBuildPiecePre w G R numC L N lid c hp :=
     ⟨hG, hComp, hc, hpre.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.1,
-     by have := hpre.2.2.2.2.2.2.2.2.2.2.1; dsimp only [s] at hsa; omega,
-     by change hp + rmValBuildPieceSpace P s < 2 ^ w; omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
+     by have := hpre.2.2.2.2.2.2.2.2.2.2.1; dsimp only [s] at hsa; wr_omega,
+     by change hp + rmValBuildPieceSpace P s < 2 ^ w; wr_omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
   sep_step from (G, R, numC, L, N, lid, c, hp) -- hpRec := buildPcP(...)
   clear hbpPre
   have hhpRec_eq : hpRec = hp + P.encode.length + s := ‹hpRec = _›
@@ -587,7 +587,7 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
   sep_step -- s
   rw [hNoff.2] at hs_1; simp only [Nat.add_sub_cancel_left] at hs_1; subst hs_1
   sep_step -- xPtr := hpRec - s
-  have hxPtr_eq : xPtr = hp + P.encode.length := by omega
+  have hxPtr_eq : xPtr = hp + P.encode.length := by wr_omega
   subst hxPtr_eq
   have hrange_len : (List.range s).length = s := List.length_range
   have hrange_nd : (List.range s).Nodup := List.nodup_range
@@ -607,7 +607,7 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
   have hH_m_le : H.m ≤ M * M :=
     le_trans (isSimple_m_le_sq hH_simp) (Nat.mul_le_mul hH_le_M hH_le_M)
   have hH_enc_pos : 0 < H.encode.length := by simp [Graph.encode]
-  have hH_enc_2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
+  have hH_enc_2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
   sep_step -- hPtr := mem[hpRec]
   sep_step -- hn := mem[hPtr]
   have hhn_eq : hn = H.n := by rw [‹hn = _›]; rfl
@@ -619,7 +619,7 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
     ⟨hpre.2.2.2.2.2.1,
      le_trans (Nat.add_le_add_left hH_m_le es.length) hpre.2.2.2.2.2.2.1,
      Nat.lt_of_le_of_lt (Nat.add_le_add_left hH_le_M curN) hpre.2.2.2.2.2.2.2.2.1,
-     by omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2,
+     by wr_omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2,
      hpre.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
   clear hpre
   rcases hrem_aux with ⟨hNemb, hcap_H, hcurN_H, hout2W, hw2, heMax_le, hMW⟩
@@ -636,13 +636,13 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
   sep_apply (free_le_gc (hpNext + r) padSp)
   sep_apply (merge_valOne_scratch (hp := hp) (pcLen := P.encode.length) (s := s)
     (hpRec := hp + P.encode.length + s) (outPtr := outPtr) (hEncLen := H.encode.length)
-    (hpNext := hpNext) rfl hrange_len rfl rfl (by omega) (by omega))
+    (hpNext := hpNext) rfl hrange_len rfl rfl (by wr_omega) (by wr_omega))
   have hcr : (rmValBuildPieceCost P s : ℤ) + (T_val (s, 0) P.size : ℤ) +
       (110 * H.m + 30 : ℤ) + 30 + 200 ≤ (rmValOneCost T_sub M a P.size : ℤ) := by
     unfold rmValOneCost rmValBuildPieceCost
     have h1 : 110 * H.m ≤ 110 * (M * M) := Nat.mul_le_mul_left 110 hH_m_le
-    push_cast; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    push_cast; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   simp only [Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ e) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ noff) le_rfl)
@@ -659,15 +659,15 @@ theorem rmValOne_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → ℕ
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ lid') le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hpNext) le_rfl)
   dsimp only
-  have hhpNext_le : hpNext ≤ hp + rmValOneSpace T_sub a P.size := by omega
+  have hhpNext_le : hpNext ≤ hp + rmValOneSpace T_sub a P.size := by wr_omega
   have hret_pure : [e, noff, nlist, voff, vlist, eoff, elist, lidPtr, embR, outE, stPtr, c] =
       [e, noff, nlist, voff, vlist, eoff, elist, lidPtr, embR, outE, stPtr, c] ∧
       (0 : ℕ) = 0 ∧ lid'.length = G.n ∧
       (∃ hnd : (List.range s).Nodup, IsBoundedReplacement m P (List.range s) hnd H) ∧
       hp ≤ hpNext ∧ hpNext ≤ hp + rmValOneSpace T_sub a P.size :=
-    ⟨rfl, rfl, ‹lid'.length = G.n›, ⟨hnd_r, hH_rep⟩, by omega, hhpNext_le⟩
+    ⟨rfl, rfl, ‹lid'.length = G.n›, ⟨hnd_r, hH_rep⟩, by wr_omega, hhpNext_le⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; rw [hrange_len] at *; dsimp only [P, s, M, T_sub] at hcr ⊢; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; rw [hrange_len] at *; dsimp only [P, s, M, T_sub] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -758,7 +758,7 @@ private lemma privOff_congr_lt' {H₁ H₂ : ℕ → Graph} {N : ℕ → List �
     (h : ∀ i < c, H₁ i = H₂ i) : privOff H₁ N base c = privOff H₂ N base c := by
   induction c with
   | zero => rfl
-  | succ k ih => simp only [privOff, ih (fun i hi => h i (by omega)), h k (by omega)]
+  | succ k ih => simp only [privOff, ih (fun i hi => h i (by wr_omega)), h k (by wr_omega)]
 
 private lemma compactEdgesPrefix_congr_lt' {C_R : Graph} {N : ℕ → List ℕ} {embR : ℕ → ℕ}
     {H₁ H₂ : ℕ → Graph} {c : ℕ} (h : ∀ i < c, H₁ i = H₂ i) :
@@ -778,10 +778,10 @@ theorem rmValLoop_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → �
   sep_enter ⟨G, C_R, R, numC, L, N, lid, embRList, cap, hp0, r⟩ with hpre
   rcases hpre with ⟨hG, hCRn, hCRm, hComp, hNlt_a, hlid_len, hNlt_emb,
     hcap, hcapW, hGnM_W, hGnW, haW, hMW, hhp0W, hw2⟩
-  set M := rmValMaxBound m a
-  set T_sub := rmValSubBudget T_val a
-  set embRfn := fun x => embRList.getD x 0
-  set sp0 := rmValLoopRemSpace T_sub a G L N numC 0
+  wr_set M := rmValMaxBound m a
+  wr_set T_sub := rmValSubBudget T_val a
+  wr_set embRfn := fun x => embRList.getD x 0
+  wr_set sp0 := rmValLoopRemSpace T_sub a G L N numC 0
   have h0_edge : C_R.edges = compactEdgesPrefix C_R N embRfn (fun _ => Graph.mk 0 []) 0 :=
     (compactEdgesPrefix_zero C_R N embRfn _).symm
   have h0_n : C_R.n = privOff (fun _ => Graph.mk 0 []) N C_R.n 0 := rfl
@@ -817,27 +817,27 @@ theorem rmValLoop_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → �
     have hct_succ := rmValLoopRemCost_succ T_sub M a G L N hhi
     have hH_le_M_lt : ∀ i < c, (H_rep i).IsSimple ∧ (H_rep i).n ≤ M := fun i hi => by
       obtain ⟨_, hrep⟩ := hinv_4 i hi
-      refine ⟨hrep.1, le_trans ?_ (le_rmValMaxBound (hNlt_a i (by omega)))⟩
+      refine ⟨hrep.1, le_trans ?_ (le_rmValMaxBound (hNlt_a i (by wr_omega)))⟩
       simpa only [List.length_range] using hrep.2.2.1
     have hcurN_le : privOff H_rep N C_R.n c + M < 2 ^ w := by
       have h1 := privOff_le_add_mul (H_rep := H_rep) (N := N) (base := C_R.n) (M := M) (c := c)
         (fun i hi => (hH_le_M_lt i hi).2)
       have h2 : (c + 1) * M ≤ numC * M := Nat.mul_le_mul_right M hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hcurM_le : (compactEdgesPrefix C_R N embRfn H_rep c).length + M * M ≤ cap := by
       have h1 := compactEdgesPrefix_length_le (C_R := C_R) (N := N) (embR := embRfn) (H_rep := H_rep)
         (M := M) (c := c) hH_le_M_lt
       have h2 : (c + 1) * (M * M) ≤ numC * (M * M) := Nat.mul_le_mul_right (M * M) hhi
-      rw [Nat.add_mul, one_mul] at h2; omega
+      rw [Nat.add_mul, one_mul] at h2; wr_omega
     have hsp_assoc : rmValLoopRemSpace T_sub a G L N numC c + r =
         rmValOneSpace T_sub a (bucketPieceGraph G L N numC c).size +
-          (rmValLoopRemSpace T_sub a G L N numC (c + 1) + r) := by omega
+          (rmValLoopRemSpace T_sub a G L N numC (c + 1) + r) := by wr_omega
     sep_apply (congrArg (Assn.free hpCur) hsp_assoc)
     have honePre : RmValOnePre w a m T_val G R numC L N lidCur embRList c
         (compactEdgesPrefix C_R N embRfn H_rep c) cap (privOff H_rep N C_R.n c) hpCur eMaxCur
         (rmValLoopRemSpace T_sub a G L N numC (c + 1) + r) :=
       ⟨hG, hComp, hhi, hNlt_a c hhi, hinv_1, hNlt_emb c hhi, hcurM_le, hcapW,
-       hcurN_le, hGnW, haW, hinv_6, hMW, by dsimp only [T_sub, sp0] at hsp_succ hinv_3 hhp0W ⊢; omega, hw2⟩
+       hcurN_le, hGnW, haW, hinv_6, hMW, by dsimp only [T_sub, sp0] at hsp_succ hinv_3 hhp0W ⊢; wr_omega, hw2⟩
     sep_step from (G, R, numC, L, N, lidCur, embRList, c,
         compactEdgesPrefix C_R N embRfn H_rep c, cap, privOff H_rep N C_R.n c, hpCur, eMaxCur,
         rmValLoopRemSpace T_sub a G L N numC (c + 1) + r)
@@ -856,30 +856,32 @@ theorem rmValLoop_meets {w a : ℕ} {m : ℕ → ℕ} {T_val : ℕ × ℕ → �
       simp [H_next]
     have hblk_merge : Assn.block hp0 (hpCur - hp0) * Assn.block hpCur (hpNext - hpCur) =
         Assn.block hp0 (hpNext - hp0) := by
-      rw [block_merge_eq (by omega)]
-      exact congrArg (Assn.block hp0) (by omega)
+      rw [block_merge_eq (by wr_omega)]
+      exact congrArg (Assn.block hp0) (by wr_omega)
     have hRep_next : ∀ i < c + 1, ∃ hnd : (List.range (N i).length).Nodup,
         IsBoundedReplacement m (bucketPieceGraph G L N numC i) (List.range (N i).length) hnd (H_next i) := by
       intro i hi
       by_cases hic : i < c
       · simp only [H_next, Nat.ne_of_lt hic, ↓reduceIte]; exact hinv_4 i hic
-      · have hEq : i = c := by omega
+      · have hEq : i = c := by wr_omega
         subst hEq; simp only [H_next, ↓reduceIte]; exact hRep_c
     have hH_le_M_c : H.n ≤ M := by
       obtain ⟨_, hr⟩ := hRep_c
       exact le_trans (by simpa only [List.length_range] using hr.2.2.1) (le_rmValMaxBound (hNlt_a c hhi))
     have heMax_next : (∀ i < c + 1, (H_next i).n ≤ max eMaxCur H.n) ∧ max eMaxCur H.n ≤ M := by
-      refine ⟨fun i hi => ?_, by omega⟩
+      refine ⟨fun i hi => ?_, by wr_omega⟩
       by_cases hic : i < c
       · simp only [H_next, Nat.ne_of_lt hic, ↓reduceIte]; exact le_trans (hinv_5 i hic) (Nat.le_max_left _ _)
-      · have hEq : i = c := by omega
+      · have hEq : i = c := by wr_omega
         subst hEq; simp only [H_next, ↓reduceIte]; exact Nat.le_max_right _ _
+    have heMax_next_1 := heMax_next.1
+    have heMax_next_2 := heMax_next.2
     sep_apply (congrArg (fun n => stPtr ↦ n) hpriv_succ)
     sep_apply (congrArg (fun es => Assn.list outE (Wram.padList (cap + cap) (edgeCells es))) hedge_succ)
     sep_apply (congrArg (fun es => stPtr + 1 ↦ es.length) hedge_succ)
     sep_apply hblk_merge
     sep_step -- d := 0
-    all_goals (dsimp only [T_sub, M] at *; omega)
+    all_goals (dsimp only [T_sub, M] at *; wr_omega)
   · rw [rmValLoopRemSpace_end, Nat.add_zero] at hinv_3
     rw [rmValLoopRemSpace_end, Nat.zero_add, rmValLoopRemCost_end]
     sep_apply (show (stPtr ↦ privOff H_rep N C_R.n numC) =
@@ -932,7 +934,7 @@ theorem rmValLoopRemSpace_zero_le {T_sub : ℕ → ℕ} {a : ℕ} (ha : 1 ≤ a)
   rw [hlin, List.length_range]
   have hmul : (2 + a) * numC ≤ (2 + a) * G.size := Nat.mul_le_mul_left _ hnumC_le
   have hmul2 : 2 * (a * G.size) + (2 + a) * G.size = (3 * a + 2) * G.size := by ring
-  omega
+  wr_omega
 
 theorem rmValLoopRemCost_zero_le {T_sub : ℕ → ℕ} {M a : ℕ} (ha : 1 ≤ a)
     {G : Graph} {R : Set ℕ} {numC : ℕ} {L : List ℕ} {N : ℕ → List ℕ}
@@ -959,7 +961,7 @@ theorem rmValLoopRemCost_zero_le {T_sub : ℕ → ℕ} {M a : ℕ} (ha : 1 ≤ a
     Nat.mul_le_mul_left _ hnumC_le
   have hmul2 : 110 * (a * G.size) + (110 * (M * M) + 30 * a + 480) * G.size =
       (110 * (M * M) + 140 * a + 480) * G.size := by ring
-  omega
+  wr_omega
 
 /-- Deterministic linkable module for the value-mode component loop. -/
 def rmCompValMod (recValName : String) : Module String := ⟨[

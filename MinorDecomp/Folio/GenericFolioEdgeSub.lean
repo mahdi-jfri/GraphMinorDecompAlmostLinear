@@ -95,12 +95,12 @@ private lemma flatMap_pair_length (l : List (ℕ × ℕ)) :
     (l.flatMap fun e => [e.1, e.2]).length = 2 * l.length := by
   induction l with
   | nil => simp
-  | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; omega
+  | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; wr_omega
 
 private lemma selectByBits_take {α : Type*} (l : List α) (bs : List ℕ) (hbl : bs.length = l.length)
     (i : ℕ) (hi : i < l.length) :
     selectByBits (l.take (i + 1)) (bs.take (i + 1)) =
-      selectByBits (l.take i) (bs.take i) ++ if bs[i]'(by omega) = 1 then [l[i]'hi] else [] := by
+      selectByBits (l.take i) (bs.take i) ++ if bs[i]'(by wr_omega) = 1 then [l[i]'hi] else [] := by
   induction i generalizing l bs with
   | zero =>
     cases l with
@@ -132,8 +132,8 @@ private lemma selectByBits_length_le {α : Type*} (l : List α) (bs : List ℕ) 
     | cons b bs' =>
       simp only [selectByBits, List.length_cons]
       split_ifs
-      · simp only [List.length_cons]; have := ih bs'; omega
-      · have := ih bs'; omega
+      · simp only [List.length_cons]; have := ih bs'; wr_omega
+      · have := ih bs'; wr_omega
 
 set_option maxHeartbeats 1400000 in
 theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP odomP : ℕ}
@@ -144,12 +144,12 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
     Meets w prog f ((gfEmitEdgeSubsetsSpec w).withCost fun x _ =>
       gfEmitEdgeSubsetsCost x.1.length x.2.1.length) := by
   sep_enter ⟨ps, constWords, tbl0, pos0, numRows0⟩ with hposFit htblW hpUW hpVW hebW hcbW homW hnrW hpsW hps_lt
-  set E := ps.length
-  set allBs := allLists 2 E
+  wr_set E := ps.length
+  wr_set allBs := allLists 2 E
   have hallBs_len : allBs.length = 2 ^ E := allLists_length 2 E
   have hallSub_len : (allSublists ps).length = 2 ^ E := allSublists_length ps
-  have h1w : 1 < 2 ^ w := by omega
-  have h2w : 2 < 2 ^ w := by omega
+  have h1w : 1 < 2 ^ w := by wr_omega
+  have h2w : 2 < 2 ^ w := by wr_omega
   let rowEnc (bs : List ℕ) : List ℕ :=
     let es := selectByBits ps bs
     constWords ++ es.length :: es.flatMap (fun e => [e.1, e.2])
@@ -161,7 +161,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
   sep_step from (eb0, 0) -- fillP(eBits, E, 0)
   rw [heb0L]
   have hhead_bs : allBs[0]'(by rw [hallBs_len]; exact Nat.pos_of_ne_zero (by positivity)) = List.replicate E 0 := by
-    have hh := allLists_head (base := 2) (len := E) (by omega)
+    have hh := allLists_head (base := 2) (len := E) (by wr_omega)
     rw [head?_eq_getElem?_zero, List.getElem?_eq_getElem (by rw [allLists_length]; exact Nat.pos_of_ne_zero (by positivity))] at hh
     exact Option.some.inj hh
   sep_step -- done := 0
@@ -187,7 +187,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
     (fun st => if st.2.1 = 0 then allBs.length - st.1 + 1 else 0)
     from (0, 0, List.replicate E 0, 0, 0, 0)
     with ⟨idx, done, bs, ec_, i_, has_⟩
-  · obtain ⟨hidx_lt, hbs_eq⟩ := hinv_1 (by omega)
+  · obtain ⟨hidx_lt, hbs_eq⟩ := hinv_1 (by wr_omega)
     have hbs_mem : bs ∈ allLists 2 E := hbs_eq ▸ List.getElem_mem hidx_lt
     have hbs_info : bs.length = E ∧ ∀ b ∈ bs, b < 2 := by
       have hgo : ∀ l len, l ∈ allLists 2 len → l.length = len ∧ ∀ b ∈ l, b < 2 := by
@@ -199,8 +199,8 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
           obtain ⟨hl, hlt⟩ := ihl t ht
           exact ⟨by simp [hl], fun x hx => by rcases List.mem_cons.mp hx with rfl | hx; exacts [ha, hlt x hx]⟩
       exact hgo bs E hbs_mem
-    set pref := (allBs.take idx).flatMap rowEnc
-    set curRow := rowEnc bs
+    wr_set pref := (allBs.take idx).flatMap rowEnc
+    wr_set curRow := rowEnc bs
     have hpref_add_le : pref.length + curRow.length ≤ (emitEdgeSubsetsWords constWords ps).length := by
       rw [hem_eq]
       have htk : (allBs.take (idx + 1)).flatMap rowEnc = pref ++ curRow := by
@@ -209,27 +209,27 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
       have hsub := List.take_sublist (idx + 1) allBs
       exact (hsub.flatMap rowEnc).length_le
     have htbl_cur_len : (tbl0.take pos0 ++ pref ++ tbl0.drop (pos0 + pref.length)).length = tbl0.length := by
-      simp only [List.length_append, List.length_take, List.length_drop]; omega
+      simp only [List.length_append, List.length_take, List.length_drop]; wr_omega
     have hcopy_fit : pos0 + pref.length + constWords.length ≤ (tbl0.take pos0 ++ pref ++ tbl0.drop (pos0 + pref.length)).length := by
       have : constWords.length ≤ curRow.length := by simp [curRow, rowEnc]
-      omega
+      wr_omega
     sep_step from (constWords, tbl0.take pos0 ++ pref ++ tbl0.drop (pos0 + pref.length), 0, pos0 + pref.length, constWords.length)
     have htbl_after_cb :
         (tbl0.take pos0 ++ pref ++ tbl0.drop (pos0 + pref.length)).take (pos0 + pref.length) ++
         (constWords.drop 0).take constWords.length ++
         (tbl0.take pos0 ++ pref ++ tbl0.drop (pos0 + pref.length)).drop (pos0 + pref.length + constWords.length) =
         tbl0.take pos0 ++ (pref ++ constWords) ++ tbl0.drop (pos0 + pref.length + constWords.length) := by
-      have h1len : (tbl0.take pos0 ++ pref).length = pos0 + pref.length := by simp; omega
-      rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega),
+      have h1len : (tbl0.take pos0 ++ pref).length = pos0 + pref.length := by simp; wr_omega
+      rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega),
         List.drop_zero, List.take_of_length_le le_rfl,
-        List.drop_append, h1len, List.drop_eq_nil_of_le (by omega), List.nil_append, List.drop_drop,
+        List.drop_append, h1len, List.drop_eq_nil_of_le (by wr_omega), List.nil_append, List.drop_drop,
         show pos0 + pref.length + (pos0 + pref.length + constWords.length - (pos0 + pref.length)) =
-          pos0 + pref.length + constWords.length by omega]
+          pos0 + pref.length + constWords.length by wr_omega]
       simp [List.append_assoc]
     sep_apply (congrArg (Assn.list tblA) htbl_after_cb)
     have hpos_cb_w : pos0 + pref.length + constWords.length < 2 ^ w := by
       have : constWords.length ≤ curRow.length := by simp [curRow, rowEnc]
-      omega
+      wr_omega
     sep_step -- pos := pos + constLen
     sep_step -- ec := 0
     -- Loop 1: count `ec = (selectByBits ps bs).length`
@@ -254,27 +254,27 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
       · sep_step -- skip
         · rw [selectByBits_take ps bs hbs_info.1 i hhi]; simp [hcond_1]
     have hsel_full : selectByBits (ps.take E) (bs.take E) = selectByBits ps bs := by
-      rw [List.take_of_length_le le_rfl, List.take_of_length_le (by omega)]
+      rw [List.take_of_length_le le_rfl, List.take_of_length_le (by wr_omega)]
     rw [hsel_full]
-    set es := selectByBits ps bs
+    wr_set es := selectByBits ps bs
     have hes_le : es.length ≤ E := selectByBits_length_le ps bs
     have hcur_len_eq : curRow.length = constWords.length + 1 + 2 * es.length := by
       have hf := flatMap_pair_length es
       dsimp only [curRow, rowEnc]
       simp only [List.length_append, List.length_cons]
       change constWords.length + ((es.flatMap fun e => [e.1, e.2]).length + 1) = _
-      omega
+      wr_omega
     have hlen_tbl2 : (tbl0.take pos0 ++ (pref ++ constWords) ++ tbl0.drop (pos0 + pref.length + constWords.length)).length = tbl0.length := by
-      simp only [List.length_append, List.length_take, List.length_drop]; omega
+      simp only [List.length_append, List.length_take, List.length_drop]; wr_omega
     sep_step -- mem[tbl + pos] := ec
     have hset_ec :
         (tbl0.take pos0 ++ (pref ++ constWords) ++ tbl0.drop (pos0 + pref.length + constWords.length)).set
           (pos0 + pref.length + constWords.length) es.length =
         tbl0.take pos0 ++ (pref ++ constWords ++ [es.length]) ++ tbl0.drop (pos0 + pref.length + constWords.length + 1) := by
       have h1len : (tbl0.take pos0 ++ (pref ++ constWords)).length = pos0 + pref.length + constWords.length := by
-        simp; omega
-      rw [list_set_append_right_eq _ _ (by omega), h1len, Nat.sub_self,
-        List.drop_eq_getElem_cons (by omega), List.set_cons_zero, List.append_assoc, List.append_assoc]
+        simp; wr_omega
+      rw [list_set_append_right_eq _ _ (by wr_omega), h1len, Nat.sub_self,
+        List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero, List.append_assoc, List.append_assoc]
       simp
     sep_apply (congrArg (Assn.list tblA) hset_ec)
     sep_step -- pos := pos + 1
@@ -299,9 +299,9 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
         Assn.list cbA constWords,
         Assn.list tblA (tbl0.take pos0 ++ curW ++ tbl0.drop (pos0 + curW.length)),
         Assn.block omA 2]⟩
-    · set sel := selectByBits (ps.take i) (bs.take i)
-      set eW := sel.flatMap fun e => [e.1, e.2]
-      set curW := pref ++ constWords ++ es.length :: eW
+    · wr_set sel := selectByBits (ps.take i) (bs.take i)
+      wr_set eW := sel.flatMap fun e => [e.1, e.2]
+      wr_set curW := pref ++ constWords ++ es.length :: eW
       have hsel_sub : sel.Sublist es := by
         have hgo : ∀ (l : List (ℕ × ℕ)) (b : List ℕ) (m : ℕ), (selectByBits (l.take m) (b.take m)).Sublist (selectByBits l b) := by
           intro l b m; induction m generalizing l b with
@@ -320,7 +320,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
         exact hgo ps bs i
       have heW_len : eW.length = 2 * sel.length := flatMap_pair_length sel
       have hcurW_len : curW.length = pref.length + constWords.length + 1 + 2 * sel.length := by
-        simp [curW, heW_len]; omega
+        simp [curW, heW_len]; wr_omega
       sep_step -- if mem[eBits + i] == 1
       · have hsel1 : selectByBits (ps.take (i + 1)) (bs.take (i + 1)) = sel ++ [ps[i]'hhi] := by
           rw [selectByBits_take ps bs hbs_info.1 i hhi]; simp [hcond_1, sel]
@@ -344,7 +344,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
           have := hsub1.length_le
           rw [hsel1, List.length_append, List.length_singleton] at this; exact this
         have hlen_t : (tbl0.take pos0 ++ curW ++ tbl0.drop (pos0 + curW.length)).length = tbl0.length := by
-          simp only [List.length_append, List.length_take, List.length_drop]; omega
+          simp only [List.length_append, List.length_take, List.length_drop]; wr_omega
         have hpu_get : (ps.map Prod.fst)[i]'(by simp; exact hhi) = (ps[i]'hhi).1 := List.getElem_map ..
         have hpv_get : (ps.map Prod.snd)[i]'(by simp; exact hhi) = (ps[i]'hhi).2 := List.getElem_map ..
         have hpu_lt := (hps_lt _ (List.getElem_mem hhi)).1
@@ -356,14 +356,14 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
               (pos0 + curW.length + 1) (ps[i]'hhi).2 =
             tbl0.take pos0 ++ (pref ++ constWords ++ es.length :: (eW ++ [(ps[i]'hhi).1, (ps[i]'hhi).2])) ++
               tbl0.drop (pos0 + (pref ++ constWords ++ es.length :: (eW ++ [(ps[i]'hhi).1, (ps[i]'hhi).2])).length) := by
-          have h1len : (tbl0.take pos0 ++ curW).length = pos0 + curW.length := by simp; omega
+          have h1len : (tbl0.take pos0 ++ curW).length = pos0 + curW.length := by simp; wr_omega
           have hd1 : tbl0.drop (pos0 + curW.length) =
-              tbl0[pos0 + curW.length]'(by omega) :: tbl0[pos0 + curW.length + 1]'(by omega) ::
+              tbl0[pos0 + curW.length]'(by wr_omega) :: tbl0[pos0 + curW.length + 1]'(by wr_omega) ::
                 tbl0.drop (pos0 + curW.length + 2) := by
-            rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega)]
-          rw [list_set_append_right_eq _ _ (by omega), h1len, Nat.sub_self, hd1, List.set_cons_zero,
-            list_set_append_right_eq _ _ (by omega), h1len,
-            show pos0 + curW.length + 1 - (pos0 + curW.length) = 1 by omega,
+            rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega)]
+          rw [list_set_append_right_eq _ _ (by wr_omega), h1len, Nat.sub_self, hd1, List.set_cons_zero,
+            list_set_append_right_eq _ _ (by wr_omega), h1len,
+            show pos0 + curW.length + 1 - (pos0 + curW.length) = 1 by wr_omega,
             List.set_cons_succ, List.set_cons_zero]
           simp [curW, List.append_assoc, Nat.add_assoc]
         have hset2' :
@@ -374,7 +374,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
           rw [hsel1, List.flatMap_append, List.flatMap_singleton]; exact hset2
         sep_apply (congrArg (Assn.list tblA) hset2')
         sep_step -- pos := pos + 2
-        · rw [hsel1, List.flatMap_append, List.flatMap_singleton]; simp [curW]; omega
+        · rw [hsel1, List.flatMap_append, List.flatMap_singleton]; simp [curW]; wr_omega
       · have hsel1 : selectByBits (ps.take (i + 1)) (bs.take (i + 1)) = sel := by
           rw [selectByBits_take ps bs hbs_info.1 i hhi]; simp [hcond_1, sel]
         sep_step -- skip
@@ -389,27 +389,27 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
     sep_step -- numRows := numRows + 1
     sep_step from (E, 2, bs) -- has := odomP(E, 2, eBits)
     have hod_step : odomNext 2 E bs = allBs[idx + 1]? := by
-      rw [hbs_eq]; exact odomNext_allLists (by omega) idx hidx_lt
+      rw [hbs_eq]; exact odomNext_allLists (by wr_omega) idx hidx_lt
     sep_step -- if has == 0
     · have hnone : odomNext 2 E bs = none := by
         rcases (by assumption : (has = 1 ∧ _) ∨ (has = 0 ∧ _)) with ⟨h1, _⟩ | ⟨_, h2⟩
-        · omega
+        · wr_omega
         · exact h2
       have hge : allBs.length ≤ idx + 1 := by
         rw [hod_step] at hnone; exact List.getElem?_eq_none_iff.mp hnone
       have hbs_same : (odomNext 2 E bs).getD bs = bs := by rw [hnone]; rfl
       sep_apply (congrArg (Assn.list eBitsA) hbs_same)
       sep_step -- done := 1
-      · unfold gfOdomNextCost; push_cast; linarith
+      · unfold gfOdomNextCost; push_cast; wr_linarith
       · rw [hpref1]
       · simp [hcond]
     · obtain ⟨nxt, hsome⟩ : ∃ nxt, odomNext 2 E bs = some nxt := by
         rcases (by assumption : (has = 1 ∧ _) ∨ (has = 0 ∧ _)) with ⟨_, h1⟩ | ⟨h0, _⟩
         · exact h1
-        · omega
+        · wr_omega
       have hlt1 : idx + 1 < allBs.length := by
         by_contra hc
-        have hnone : allBs[idx + 1]? = none := List.getElem?_eq_none (by omega)
+        have hnone : allBs[idx + 1]? = none := List.getElem?_eq_none (by wr_omega)
         rw [hod_step, hnone] at hsome; cases hsome
       have hnxt_eq : nxt = allBs[idx + 1]'hlt1 := by
         rw [hod_step, List.getElem?_eq_getElem hlt1] at hsome
@@ -418,13 +418,13 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
         rw [hsome, Option.getD_some, hnxt_eq]
       sep_apply (congrArg (Assn.list eBitsA) hbs_nxt)
       sep_step -- skip
-      · unfold gfOdomNextCost; push_cast; linarith
+      · unfold gfOdomNextCost; push_cast; wr_linarith
       · rw [hpref1]
-      · simp [hcond]; omega
+      · simp [hcond]; wr_omega
       · exact fun _ => ⟨hlt1, rfl⟩
-    · simp [hpos, selectByBits]; omega
+    · simp [hpos, selectByBits]; wr_omega
   -- Loop exit: `idx = allBs.length`
-  obtain ⟨hidx_eq, hbs_len⟩ := hinv_2 (by omega)
+  obtain ⟨hidx_eq, hbs_len⟩ := hinv_2 (by wr_omega)
   subst idx
   have htake_all : (allBs.take allBs.length).flatMap rowEnc = emitEdgeSubsetsWords constWords ps := by
     rw [List.take_of_length_le le_rfl, hem_eq]
@@ -439,7 +439,7 @@ theorem gfEmitEdgeSubsets_meets {w : ℕ} {prog : Program} {f copySliceP fillP o
   sep_step -- mem[outMeta + 1] := numRows
   sep_step -- return 0
   · rw [htake_all, hallBs_len, hallSub_len]; rfl
-  · unfold gfEmitEdgeSubsetsCost; rw [hallBs_len]; push_cast; linarith
+  · unfold gfEmitEdgeSubsetsCost; rw [hallBs_len]; push_cast; wr_linarith
   · exact fun _ => ⟨by rw [hallBs_len]; exact Nat.pos_of_ne_zero (by positivity), hhead_bs.symm⟩
 
 end

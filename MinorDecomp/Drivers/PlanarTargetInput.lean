@@ -63,10 +63,10 @@ theorem testPlanarTargetInput_meets {w : ℕ} {p : Program} {f buildP testP : �
   have htest : test = 64 * (H.n + H.m + 2) := rfl
   have ha1 : a + 1 < 2 ^ w := by
     have hl : 2 ≤ H.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   have ha2 : a + 2 < 2 ^ w := by
     have hl : 2 ≤ H.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   sep_apply graph_input_cells H a
   sep_step
   sep_step
@@ -85,6 +85,6 @@ theorem testPlanarTargetInput_meets {w : ℕ} {p : Program} {f buildP testP : �
   unfold incArrays
   sep_run
   simp only [planarityCost]
-  omega
+  wr_omega
 
 end MinorDecomp

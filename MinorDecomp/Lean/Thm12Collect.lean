@@ -119,7 +119,7 @@ theorem thCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hsel := hinv_2
       have hlenA' := hinv_3
       have hh_b := hsll.bounds h (List.mem_cons_self ..)
-      have hh_cap : h < 2 * S.capTE := by omega
+      have hh_cap : h < 2 * S.capTE := by wr_omega
       have hnx : S.hNext.getD h 0 = rest.headD 0 := hsll.tail.head_eq
       have hsll' : ValidSLL (rest.headD 0) S.hNext (2 * S.teNext) rest := by
         have := hsll.tail; rwa [hnx] at this
@@ -138,12 +138,12 @@ theorem thCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         rw [← hsplit]; simp
       have hsel_le : (S.arenaOf done).length ≤ done.length := by
         unfold SBDState.arenaOf; rw [List.length_map]
-      have hn_lt : (S.arenaOf done).length < A.length := by omega
+      have hn_lt : (S.arenaOf done).length < A.length := by wr_omega
       have hsplit' : (done ++ [h]) ++ rest = S.nodeHalfEdges y := by rw [← hsplit]; simp
       have htake : S.arenaOf (done ++ [h]) = S.arenaOf done ++ [S.hTorsoE.getD h 0] := by
         unfold SBDState.arenaOf; rw [List.map_append]; rfl
       have hA_aP : aP + A.length < 2 ^ w := by rw [hlenA']; exact haP
-      have hn_W : (S.arenaOf done).length + 1 < 2 ^ w := by omega
+      have hn_W : (S.arenaOf done).length + 1 < 2 ^ w := by wr_omega
       have hset : (A.set (S.arenaOf done).length (S.hTorsoE.getD h 0)).take
           (S.arenaOf done).length.succ = S.arenaOf (done ++ [h]) := by
         rw [Nat.succ_eq_add_one, take_set_succ'' hn_lt, hsel, htake]
@@ -162,13 +162,13 @@ theorem thCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     cases rem with
     | cons h rest =>
       have hpos := (hinv_1.bounds h (List.mem_cons_self ..)).1
-      simp only [List.headD_cons] at hcond; omega
+      simp only [List.headD_cons] at hcond; wr_omega
     | nil =>
       have hdone : done = S.nodeHalfEdges y := by simpa using hinv
       subst hdone
       sep_step -- return n
   all_goals first
-    | omega
+    | wr_omega
     | (simp; done)
     | (have h1 := hdll.1.toValidSLL; rwa [hdll.1.head_eq] at h1)
 

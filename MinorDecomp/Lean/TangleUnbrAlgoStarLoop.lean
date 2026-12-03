@@ -46,7 +46,7 @@ theorem connChipStarLoop_meets {w : ℕ} {prog : Program} {f boundaryP installP 
       fun x _ => 2000 * x.src.toHGraph.size + 300) := by
   sep_enter x with hsrc hsrcE hS hA hE hnum hedges htot hadh hcapE hcapTE hcapV
     hcapI hcapA hw hbuf hd hvd hvm heh hiv hin hsp hvp hbp hmp hhdr
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hworkEq := connChipStarPrefixWork_eq_size x.src.toHGraph hsrcE
   sep_step
   sep_step
@@ -96,7 +96,7 @@ theorem connChipStarLoop_meets {w : ℕ} {prog : Program} {f boundaryP installP 
       change v ∈ ((x.src.eSlots qi).map fun s => x.src.incV.getD s 0).toFinset at hvinc
       obtain ⟨s,hs,rfl⟩ := List.mem_map.mp (List.mem_toFinset.mp hvinc)
       have hvlt := (((hsrc.eSLL qi (lt_of_lt_of_le he_lt hsrc.edgeNext_le)).1 ha).2.2.2 s hs).2
-      omega
+      wr_omega
     have hdeg : ∀ v < qS.hg.capV, qS.hg.vDeg.getD v 0 + 1 < 2 ^ w := by
       intro v hv
       rw [hqSV.hg_valid.vDeg_eq_card_incEdges hv]
@@ -104,8 +104,8 @@ theorem connChipStarLoop_meets {w : ℕ} {prog : Program} {f boundaryP installP 
         have hfilter := Finset.card_filter_le qS.hg.toHGraph.edges (fun e => v ∈ qS.hg.toHGraph.inc e)
         calc (qS.hg.toHGraph.incEdges v).card ≤ qS.hg.toHGraph.edges.card := hfilter
              _ = qi := by rw [hI.edges,Finset.card_range]
-      omega
-    have hlenFit : len+1 < 2 ^ w := by omega
+      wr_omega
+    have hlenFit : len+1 < 2 ^ w := by wr_omega
     have hmapRoom : len ≤ qmo.length := by
       rw [hlen,hlmo]
       exact le_trans hlam hbM
@@ -114,8 +114,8 @@ theorem connChipStarLoop_meets {w : ℕ} {prog : Program} {f boundaryP installP 
     have hstep := connChipStarArenaInv_step hI hstate
       (by assumption) (by assumption) (by assumption) (by assumption)
       (by assumption) (by assumption) hbd hlen (by assumption) (by assumption) (by assumption)
-      (by assumption) (by rw [hqSV.len_teAdhHead,hcTE]; omega)
-      (by rw [hqSV.len_teAdhLen,hcTE]; omega)
+      (by assumption) (by rw [hqSV.len_teAdhHead,hcTE]; wr_omega)
+      (by rw [hqSV.len_teAdhLen,hcTE]; wr_omega)
     have hnewV : hg.capV = qS.hg.capV := by assumption
     have hnewE : hg.capE = qS.hg.capE := by assumption
     have hnewI : hg.capI = qS.hg.capI := by assumption
@@ -130,15 +130,16 @@ theorem connChipStarLoop_meets {w : ℕ} {prog : Program} {f boundaryP installP 
     have hnext : ConnChipStarLoopInv x
         ⟨connChipStarInstalled qS hg aV aN slots len,qi+1,len,vs,bs,mapped,qi,vLen,len⟩ := by
       dsimp only [ConnChipStarLoopInv]
-      exact ⟨by omega,hstep,hcN,hcTE,hcA,hcVG,hnewV.trans hcV,hnewE.trans hcE,
+      exact ⟨by wr_omega,hstep,hcN,hcTE,hcA,hcVG,hnewV.trans hcV,hnewE.trans hcE,
         hnewI.trans hcI,hvg,hvlen.trans hlvo,hbslen.trans hlbo,hnewM.trans hlmo,hframe'⟩
     have hresult : adh = qS.adhNext + len := by assumption
+    have hadh_eq : adh = (connChipStarInstalled qS hg aV aN slots len).adhNext := hresult
     change x.src.toHGraph.lam {qi} ≤ (x.src.toHGraph.inc qi).card at hlam
-    clear * - hnext hworkMono hworkNext hlam hlen hresult hlt hw hcapE
+    clear * - hnext hworkMono hworkNext hlam hlen hresult hadh_eq hlt hw hcapE
     sep_step
     sep_exists ⟨connChipStarInstalled qS hg aV aN slots len,qi+1,len,vs,bs,mapped,qi,vLen,len⟩
   · have hi : qi ≤ x.m := hinv.1
-    have heq : qi = x.m := by omega
+    have heq : qi = x.m := by wr_omega
     clear * - hinv heq
     refine SE.ret (EvalsTo.reg 14) rfl rfl ?_
     sep_exists singleP, vP, bP, mapP, hdr, ⟨qS,qi,qlen,qvo,qbo,qmo,qsg,qvl,qbl⟩

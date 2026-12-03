@@ -225,27 +225,27 @@ theorem dynMSO2Contract_of_ops {opsMod : String → String → Module String}
   let Ktot : ℕ :=
     K_init + A + Kpow + Klog + Kseq + Kpot + Ksh + Ktree + Kstats + Kcl + Kwit +
       K_del + K_flip + K_query + K_add
-  have hK_init : K_init ≤ Ktot := by omega
-  have hK_A : A ≤ Ktot := by omega
-  have hK_pow : Kpow ≤ Ktot := by omega
-  have hK_log : Klog ≤ Ktot := by omega
-  have hK_seq : Kseq ≤ Ktot := by omega
-  have hK_pot : Kpot ≤ Ktot := by omega
-  have hK_sh : Ksh ≤ Ktot := by omega
-  have hK_tree : Ktree ≤ Ktot := by omega
-  have hK_stats : Kstats ≤ Ktot := by omega
-  have hK_cl : Kcl ≤ Ktot := by omega
-  have hK_wit : Kwit ≤ Ktot := by omega
-  have hK_del : K_del ≤ Ktot := by omega
-  have hK_flip : K_flip ≤ Ktot := by omega
-  have hK_query : K_query ≤ Ktot := by omega
-  have hK_add : K_add ≤ Ktot := by omega
+  have hK_init : K_init ≤ Ktot := by wr_omega
+  have hK_A : A ≤ Ktot := by wr_omega
+  have hK_pow : Kpow ≤ Ktot := by wr_omega
+  have hK_log : Klog ≤ Ktot := by wr_omega
+  have hK_seq : Kseq ≤ Ktot := by wr_omega
+  have hK_pot : Kpot ≤ Ktot := by wr_omega
+  have hK_sh : Ksh ≤ Ktot := by wr_omega
+  have hK_tree : Ktree ≤ Ktot := by wr_omega
+  have hK_stats : Kstats ≤ Ktot := by wr_omega
+  have hK_cl : Kcl ≤ Ktot := by wr_omega
+  have hK_wit : Kwit ≤ Ktot := by wr_omega
+  have hK_del : K_del ≤ Ktot := by wr_omega
+  have hK_flip : K_flip ≤ Ktot := by wr_omega
+  have hK_query : K_query ≤ Ktot := by wr_omega
+  have hK_add : K_add ≤ Ktot := by wr_omega
   have hg_kbound : ∀ k, dynMSO2KBound (Mfun k) k ≤ g k := fun k =>
-    le_trans (dynMSO2KBound_le_G Mfun k) (by dsimp only [g]; omega)
-  have hg_BM : ∀ k, B_M k ≤ g k := fun k => by dsimp only [g]; omega
-  have hg_TM : ∀ k, T_M k ≤ g k := fun k => by dsimp only [g]; omega
-  have hg_Kref : ∀ k, Kref k ≤ g k := fun k => by dsimp only [g]; omega
-  have hg_add : ∀ k, g_add (Mfun k) k ≤ g k := fun k => by dsimp only [g]; omega
+    le_trans (dynMSO2KBound_le_G Mfun k) (by dsimp only [g]; wr_omega)
+  have hg_BM : ∀ k, B_M k ≤ g k := fun k => by dsimp only [g]; wr_omega
+  have hg_TM : ∀ k, T_M k ≤ g k := fun k => by dsimp only [g]; wr_omega
+  have hg_Kref : ∀ k, Kref k ≤ g k := fun k => by dsimp only [g]; wr_omega
+  have hg_add : ∀ k, g_add (Mfun k) k ≤ g k := fun k => by dsimp only [g]; wr_omega
   -- 4. Instantiate the threshold tester and build the combined module `dynMSO2Mod`.
   let F := dynMSO2Fits hg_comp Ktot
   obtain ⟨hc_comp, hθ_comp, hTf_al, hbounds⟩ := dynMSO2_params hg_comp Ktot

@@ -219,7 +219,7 @@ private lemma planarBandSkelDet_F (c0 c1 c2 c3 : ℕ) (inX inG1 inY inG2 inR inL
       [inX, inG1, inY, inG2, inR, inL] (by simp)).flatMap Prod.snd).length =
       inX.length + inG1.length + inY.length + inG2.length + inR.length + inL.length := by
     simp [mkEdgeSubList, List.ofFn_succ]
-    omega
+    wr_omega
   rw [hfl]
 
 public theorem lpRunRefBand_det_fields (cr : PlanarCropDet) (rc2 : PlanarRectDet) :
@@ -294,14 +294,14 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
     (st_drawn : DrawnIsolatedStrip cc.rc.S_g (stripZ cc.rc.S_g st.M_Z) (8 * I.n) (bandStep_8n_ge2 cc.hn))
     (hZg_card : (stripZ cc.rc.S_g st.M_Z).card ≤ Wall.lemma106A I.p)
     (hZg_props : ∀ z ∈ stripZ cc.rc.S_g st.M_Z, z < cc.rc.S_g.graph.n ∧ z ∉ cc.rc.S_g.sites ∧
-      z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩).verts ∧
-      z ∉ (cc.rc.T_g.outerSubgraph cc.rc.arcChoice_g (cc.rc.T_g.fullTrace cc.rc.hR_g (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩) (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩))).verts)
+      z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩).verts ∧
+      z ∉ (cc.rc.T_g.outerSubgraph cc.rc.arcChoice_g (cc.rc.T_g.fullTrace cc.rc.hR_g (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩) (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩))).verts)
     (hsel_mono : StrictMono sel)
     (hst_paths : ∀ k : Fin (8 * I.n), (st_drawn.rails k).IsPathIn cc.rc.S_g.graph {v | v < cc.rc.S_g.graph.n} {e | e < cc.rc.S_g.graph.m})
     (hst_orig : ∀ k : Fin (8 * I.n),
       let q := letterPath I.L I.r 0 (sel k).1
-      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
-      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
+      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
       let P_sub_k := pullPath cc.rc.vInv cc.rc.eInv (q.subpath bX (q.verts.length - 1 - bY))
       (st_drawn.rails k).verts = P_sub_k.verts ∧ (st_drawn.rails k).first = P_sub_k.first ∧ (st_drawn.rails k).last = P_sub_k.last)
     (hX'_sub : st_drawn.X'.Sublist ((planarCropBankX (lemma107Planar_r_pos cc.hn cc.hr) I.P I.blk cc.rc.Ω_g cc.bRay).map cc.rc.vInv))
@@ -375,8 +375,8 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
       cr.Ω_g.length := by
     have hlen := congrArg List.length hrot
     simp only [List.length_rotate, List.length_append, List.length_singleton] at hlen
-    rw [hΩ_eq, rcert.hinX, rcert.hinY, hinG1_eq, hinG2_eq]; omega
-  have hOmPos : 0 < cr.Ω_g.length := by omega
+    rw [hΩ_eq, rcert.hinX, rcert.hinY, hinG1_eq, hinG2_eq]; wr_omega
+  have hOmPos : 0 < cr.Ω_g.length := by wr_omega
   have hrot_det : cr.Ω_g.rotate rb.shift =
       [rc2.x1] ++ rc2.inX ++ [rc2.xR] ++ rb.inG1 ++ [rc2.yR] ++ rc2.inY ++ [rc2.y1] ++ rb.inG2 := by
     rw [hΩ_eq, hshift_det, ← hshift_mod, List.rotate_mod, hrot,
@@ -389,20 +389,20 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
         (([rc2.x1] ++ rc2.inX ++ [rc2.xR]) ++ rb.inG1) ++ (rc2.yR :: (rc2.inY ++ [rc2.y1] ++ rb.inG2)) := by
       rw [hrot_det]; simp [List.append_assoc]
     have hlt : rc2.inX.length + 2 + rb.inG1.length < (cr.Ω_g.rotate rb.shift).length := by
-      rw [hL2]; simp; omega
+      rw [hL2]; simp; wr_omega
     have hget : (cr.Ω_g.rotate rb.shift)[rc2.inX.length + 2 + rb.inG1.length]'hlt = rc2.yR := by
       have h1 : (([rc2.x1] ++ rc2.inX ++ [rc2.xR]) ++ rb.inG1).length =
-          rc2.inX.length + 2 + rb.inG1.length := by simp; omega
+          rc2.inX.length + 2 + rb.inG1.length := by simp; wr_omega
       have h2 := List.getElem_append_right (as := ([rc2.x1] ++ rc2.inX ++ [rc2.xR]) ++ rb.inG1)
         (bs := rc2.yR :: (rc2.inY ++ [rc2.y1] ++ rb.inG2))
-        (i := rc2.inX.length + 2 + rb.inG1.length) (h₁ := by omega) (h₂ := by rw [hL2] at hlt; exact hlt)
+        (i := rc2.inX.length + 2 + rb.inG1.length) (h₁ := by wr_omega) (h₂ := by rw [hL2] at hlt; exact hlt)
       simp only [h1, Nat.sub_self, List.getElem_cons_zero] at h2
       simpa [hL2] using h2
     exact (List.Nodup.idxOf_getElem hnd (i := rc2.inX.length + 2 + rb.inG1.length) hlt).symm ▸
       congrArg (List.idxOf · (cr.Ω_g.rotate rb.shift)) hget.symm
-  have hSlice1 : rc2.inX.length + 2 ≤ (cr.Ω_g.rotate rb.shift).idxOf rc2.yR := by omega
+  have hSlice1 : rc2.inX.length + 2 ≤ (cr.Ω_g.rotate rb.shift).idxOf rc2.yR := by wr_omega
   have hSlice2 : (cr.Ω_g.rotate rb.shift).idxOf rc2.yR + rc2.inY.length + 2 ≤ cr.Ω_g.length := by
-    omega
+    wr_omega
   -- 3. Vertex `< I.S.graph.n` bounds for corners and skeleton edge lists.
   have hΩ_lt : ∀ v ∈ cr.Ω_g, v < I.S.graph.n := fun v hv => by
     rw [hΩ_eq] at hv
@@ -453,7 +453,7 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
       have hrl := congrArg List.length hrot
       simp only [NodeMap.faceLabs, Map.faceFlags, List.length_map, List.length_ofFn,
         List.length_rotate, List.length_append, List.length_singleton] at hbl hrl
-      omega
+      wr_omega
     exact hfl_x1.symm.trans (hfl_eq.trans hfl_b1)
   have hx1_iter : M_A.faceStep^[rb.shift] holeA = x1_math := by
     dsimp only [x1_math]
@@ -491,7 +491,7 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
     dsimp only
     rw [hx1_val]
     have hx1 : x1_math.1 < rb.M_A.F := hM_A_eq ▸ x1_math.2
-    have h0B : 0 < rb.B.F := by rw [hB_F]; omega
+    have h0B : 0 < rb.B.F := by rw [hB_F]; wr_omega
     have hMA_fl : rb.M_A.faceLength ⟨x1_math.1, hx1⟩ = M_A.faceLength x1_math := by
       revert hx1; rw [hM_A_eq]; intro _; rfl
     have hB_fl : rb.B.faceLength ⟨0, h0B⟩ = skel.B.faceLength skel.b₁ := by
@@ -575,7 +575,7 @@ private theorem lpRunRefBandFacts_aux (I : Lemma107PlanarInput) (hpre : I.Pre le
     simp only [NodeMap.faceLabs, Map.faceFlags, List.length_map, List.length_ofFn,
       List.length_append, List.length_singleton] at hbl
     simp only [h1, rcert.hinX, rcert.hinR, rcert.hinY, rcert.hinL, List.length_map]
-    omega
+    wr_omega
   have hpaste1_det : lcPasteNDet rb.M_A rb.B
       (if h : cr.hole_out < rb.M_A.F then (rb.M_A.faceStep^[rb.shift] ⟨cr.hole_out, h⟩).1 else 0) 0 =
       (P1_det, NodeMap.pasteInLN M_A x1_math, NodeMap.pasteInRN M_A skel.B x1_math skel.b₁) := by

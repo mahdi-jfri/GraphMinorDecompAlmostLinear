@@ -57,7 +57,7 @@ lemma lam_le_of_bd_parArena (hV : S.Valid G) (yN : S.ActiveNode) (hyr : yN.1 ≠
 theorem ScInv.turnSizes (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) :
     TurnSizes G k S0 S (q.getD i 0) ps := by
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hyq : y ∈ q.take (i + 1) := (mem_take_succ hi).mpr (Or.inr rfl)
   obtain ⟨hya, hyl, -, -, hdeg, hsz, -⟩ := hI.unr y hyq
   have hVA := hI.va
@@ -91,8 +91,8 @@ theorem ScInv.turnSizes (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
   have hm1 := Nat.mul_le_mul_right ((2 * k + 1) * (2 ^ (2 * k) + 1)) hkl
   have hm2 := Nat.mul_le_mul_right (2 ^ (2 * k) + 1) hkl
   have hm3 : saF S0 y * (2 ^ (2 * k) + 1) ≤ saF S0 y * ((2 * k + 1) * (2 ^ (2 * k) + 1)) :=
-    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
-  exact ⟨hs, hdl ▸ hds, hkl, by omega, by omega⟩
+    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by wr_omega))
+  exact ⟨hs, hdl ▸ hds, hkl, by wr_omega, by wr_omega⟩
 
 /-- **The hypotheses of `dwKids`** in the turn of `y = q[i]`. -/
 theorem ScInv.kidsCtx (hP : ScPre G k S0 q) (hC : DwCtx w k S0 q M)
@@ -103,7 +103,7 @@ theorem ScInv.kidsCtx (hP : ScPre G k S0 q) (hC : DwCtx w k S0 q M)
   have hT := hI.turnSizes hP hi hint
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hyq : y ∈ q.take (i + 1) := (mem_take_succ hi).mpr (Or.inr rfl)
   obtain ⟨hya, -, -, -, -, -, -⟩ := hI.unr y hyq
   have hV := hI.va.1
@@ -116,9 +116,9 @@ theorem ScInv.kidsCtx (hP : ScPre G k S0 q) (hC : DwCtx w k S0 q M)
   have c1 := hC.vCap; have c2 := hC.eCap; have c3 := hC.iCap; have c4 := hC.wV
   have c5 := hC.wNum; have c6 := hC.wTot; have c7 := hC.wI; have c8 := hC.wM
   have hsz := hT.size
-  exact ⟨hok.nodup, hok.mem, hok.leaf, by rw [hR.capV]; omega, by rw [hR.capE]; omega,
-    by rw [hR.capI]; omega, by omega, by omega, by omega, by omega,
-    by rw [hR.capI]; omega, by omega⟩
+  exact ⟨hok.nodup, hok.mem, hok.leaf, by rw [hR.capV]; wr_omega, by rw [hR.capE]; wr_omega,
+    by rw [hR.capI]; wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by rw [hR.capI]; wr_omega, by wr_omega⟩
 
 /-- **The sizes after Case 2.** -/
 theorem ScMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
@@ -129,7 +129,7 @@ theorem ScMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
       (S.psKids (q.getD i 0) ps).length S1 tc) :
     Case2Sizes k S0 S1 (q.getD i 0) := by
   have hT := hI.turnSizes hP hi hint
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hV1 := hM.va.1
   have hyc : y < S1.capN := hK.yc
   let yN : S1.ActiveNode := ⟨y, hyc, hK.ya⟩
@@ -138,7 +138,7 @@ theorem ScMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   rw [List.take_length] at hsz
   have hk := hT.kSize
   rw [hT.size] at hsz
-  have h1 : S1.nSize.getD y 0 ≤ dwE k (saF S0 y) := by omega
+  have h1 : S1.nSize.getD y 0 ≤ dwE k (saF S0 y) := by wr_omega
   have h2 := nDeg_le_nSize hV1 yN hK.yl
   have h3 := childArena_length hV1 yN hyr' hK.yl
   have h4 := lsSumInc_childArena_le hV1 yN hK.yl
@@ -146,7 +146,7 @@ theorem ScMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   change S1.nDeg.getD y 0 ≤ S1.nSize.getD y 0 at h2
   change (S1.childArena y).length + 1 = S1.nDeg.getD y 0 at h3
   change lsSumInc S1.hg.toHGraph (S1.childArena y) ≤ S1.nSize.getD y 0 at h4
-  exact ⟨by omega, by omega, by omega, h1⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, h1⟩
 
 /-- **The hypotheses of the split of Lemma 8.3** in Case 3 of the turn of `y = q[i]`. -/
 theorem ScMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
@@ -163,7 +163,7 @@ theorem ScMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   have hZ := hM.case2Sizes hP hI hi hint hyr hK
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hk1 := hT.kSize; have hk2 := hT.kDeg
   have n1 := hZ.n_le; have n2 := hZ.e_le; have n3 := hZ.size_le
   have r0 := hR1.nodeNext; have r0' := hR1.teNext; have r0'' := hR1.adhNext
@@ -178,19 +178,19 @@ theorem ScMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
     vDeg_le_capI' hM.va.1.hg_valid hlv
   have hnN := hM.va.1.nodeNext_le
   have htN := hM.va.1.teNext_le
-  refine ⟨by rw [hcapN]; omega, by rw [hR1.capTE]; omega, by rw [hR1.capA]; omega,
-    by rw [hR1.capV]; omega, by rw [hR1.capE]; omega, by rw [hR1.capI]; omega, by omega,
-    by rw [hcapN] at hnN; omega, by rw [hR1.capTE] at htN; omega, ?_, by omega,
-    by omega, by omega, by omega, fun lv hlv => ?_, by omega, by omega⟩
-  · have := hM.va.1.adhNext_le; rw [hR1.capA] at this; omega
-  · have := hvd lv hlv; rw [hR1.capI] at this; omega
+  refine ⟨by rw [hcapN]; wr_omega, by rw [hR1.capTE]; wr_omega, by rw [hR1.capA]; wr_omega,
+    by rw [hR1.capV]; wr_omega, by rw [hR1.capE]; wr_omega, by rw [hR1.capI]; wr_omega, by wr_omega,
+    by rw [hcapN] at hnN; wr_omega, by rw [hR1.capTE] at htN; wr_omega, ?_, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, fun lv hlv => ?_, by wr_omega, by wr_omega⟩
+  · have := hM.va.1.adhNext_le; rw [hR1.capA] at this; wr_omega
+  · have := hvd lv hlv; rw [hR1.capI] at this; wr_omega
 
 /-- **A leaf.** The turn of a leaf changes nothing. -/
 theorem ScInv.leaf_end (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     (hR : DwRes L w S0 (dwSum S0 k (q.drop (i + 1))) S) (hi : i < q.length)
     (hl : S0.nIsLeaf.getD (q.getD i 0) 0 ≠ 0) :
     0 < i ∧ ScInv G k S0 q i S ps ∧ DwRes L w S0 (dwSum S0 k (q.drop i)) S := by
-  refine ⟨?_, hI.leaf hP hi hl, hR.mono (by rw [← dwSum_drop_mono S0 k hi]; omega)⟩
+  refine ⟨?_, hI.leaf hP hi hl, hR.mono (by rw [← dwSum_drop_mono S0 k hi]; wr_omega)⟩
   rcases Nat.eq_zero_or_pos i with h0 | h0
   · subst h0
     exact absurd (by rw [hP.top.head]; exact hP.root_int) hl
@@ -202,7 +202,7 @@ lemma sc_root_index (hP : ScPre G k S0 q) (hi : i < q.length) (hr : q.getD i 0 =
   by_contra h0
   have := getD_notMem_take hP.top.nodup hi
   rw [hr] at this
-  exact this (hP.root_mem_take (by omega))
+  exact this (hP.root_mem_take (by wr_omega))
 
 /-- **The root.** After Case 2 at the root, the decomposition is downwards semi-internally
 connected. -/
@@ -219,7 +219,7 @@ theorem ScMid.root_end {S1 : SBDState}
   have h1 := dwE_le_dwStepCost k (saF S0 (q.getD 0 0))
   have h2 := hT.kSize; have h3 := hT.kDeg
   refine ⟨rfl, hM.atRoot hP, hR1.mono ?_⟩
-  rw [← dwSum_drop_mono S0 k hi]; omega
+  rw [← dwSum_drop_mono S0 k hi]; wr_omega
 
 /-- **Another internal node.** After Cases 2 and 3, the invariant holds at `i`, and the
 resources grew by at most the budget of the turn. -/
@@ -255,7 +255,7 @@ theorem ScMid.case3_end {S1 S2 : SBDState} {tcLen : ℕ} {tc : List ℕ} {x : Dw
   let yN : xS.ActiveNode := ⟨q.getD i 0, hyc, hM.y_act⟩
   rcases hcase with ⟨h1, rfl⟩ | ⟨h2, hpost⟩
   · rw [hps2 h1]
-    exact ⟨hM.one hi hyr hperm hsic h1, hR1.mono (by omega)⟩
+    exact ⟨hM.one hi hyr hperm hsic h1, hR1.mono (by wr_omega)⟩
   · rw [hps1 h2]
     have hch : SplitChain xG xS (q.getD i 0) (D.filter fun C => 2 ≤ C.length) S2 := by
       have := hpost.chain
@@ -271,7 +271,7 @@ theorem ScMid.case3_end {S1 S2 : SBDState} {tcLen : ℕ} {tc : List ℕ} {x : Dw
         lsSumInc xS.hg.toHGraph (xS.childArena (q.getD i 0)) := (lsSumInc_perm _ hperm).le
     have := DwRes.split (x := ⟨xG, xL, xS, q.getD i 0, 2 * k, xNB, xA0, xF, xT, xstk, xo,
       xnodeOut, xvOut, xbdOut, xgBdOut, xtouched, xmapOut⟩) hR1 hpost hA hn hsE hne
-    exact this.mono (by omega)
+    exact this.mono (by wr_omega)
 
 end SBDState
 

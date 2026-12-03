@@ -134,20 +134,20 @@ theorem vortDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
         [Assn.list vPtr verts,
          Assn.list vmap vm,
          Assn.list origV (orig ++ buf.drop orig.length)]⟩)
-  · set orig := dedupFirst (verts.take i)
-    set vm := vortVmapPrefix n (verts.take i)
+  · wr_set orig := dedupFirst (verts.take i)
+    wr_set vm := vortVmapPrefix n (verts.take i)
     have hvm : IsVmapFor n orig vm :=
       isVmapFor_vortVmapPrefix fun v hv => hverts v (List.mem_of_mem_take hv)
     have hvi_lt : verts[i]'hhi < n := hverts _ (List.getElem_mem hhi)
     have horig_le_i : orig.length ≤ i := by
       calc orig.length ≤ (verts.take i).length := dedupFirst_length_le _
-        _ = i := List.length_take_of_le (by omega)
-    have horig_lt_buf : orig.length < buf.length := by omega
+        _ = i := List.length_take_of_le (by wr_omega)
+    have horig_lt_buf : orig.length < buf.length := by wr_omega
     have hlen_arr : (orig ++ buf.drop orig.length).length = verts.length := by
-      simp [hbuf0]; omega
+      simp [hbuf0]; wr_omega
     have hvm_len : vm.length = n := hvm.1
     have hmem_iff := isVmapFor_mem_iff_ne hvm hvi_lt
-    have hcur_el : vm[verts[i]'hhi]'(by omega) = vm.getD (verts[i]'hhi) 0 :=
+    have hcur_el : vm[verts[i]'hhi]'(by wr_omega) = vm.getD (verts[i]'hhi) 0 :=
       (getD_eq_getElem_lt _).symm
     sep_step -- v := mem[vPtr + i]
     sep_step with hcur; subst hcur -- cur := mem[vmap + v]
@@ -160,7 +160,7 @@ theorem vortDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       have hvm_next : vortVmapPrefix n (verts.take (i + 1)) = vm.set (verts[i]'hhi) orig.length := by
         rw [vortVmapPrefix_take_succ hhi, ite_eq_right (fun h => absurd h hv_not)]
       have hdrop_ne : buf.drop orig.length ≠ [] := by
-        intro h; have := congrArg List.length h; simp at this; omega
+        intro h; have := congrArg List.length h; simp at this; wr_omega
       have hset_orig : (orig ++ buf.drop orig.length).set orig.length (verts[i]'hhi) =
           (orig ++ [verts[i]'hhi]) ++ buf.drop (orig.length + 1) := by
         rw [set_append_cons_v hdrop_ne, List.tail_drop]
@@ -174,7 +174,7 @@ theorem vortDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
             rw [List.toFinset_card_of_nodup hvm.2.1, Finset.card_range, heq]
           have hfull := Finset.eq_of_subset_of_card_le hsub (le_of_eq hcard.symm)
           exact hv_not (List.mem_toFinset.mp (hfull ▸ Finset.mem_range.mpr hvi_lt))
-        · omega
+        · wr_omega
       sep_step; sep_step; sep_step; sep_step; sep_step -- 2 stores + nLoc++ + v:=0 + cur:=0
       rw [hset_orig, ← hvm_next, ← horig_next,
         show orig.length + 1 = (dedupFirst (verts.take (i + 1))).length by rw [horig_next]; simp]
@@ -249,7 +249,7 @@ def vortMapEdgesSpec (w : ℕ) : Spec VortMapEdgesInput where
     Assn.list outEdges (edgeCells mapped)
 
 private lemma edgeCells_getElem_even (es : List (ℕ × ℕ)) {k : ℕ} (hk : k < es.length) :
-    (edgeCells es)[k + k]'(by rw [length_edgeCells]; omega) = (es[k]'hk).1 := by
+    (edgeCells es)[k + k]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).1 := by
   induction es generalizing k with
   | nil => simp at hk
   | cons e t ih =>
@@ -257,13 +257,13 @@ private lemma edgeCells_getElem_even (es : List (ℕ × ℕ)) {k : ℕ} (hk : k 
     | zero => simp [edgeCells]
     | succ k' =>
       have hk' : k' < t.length := by simpa using hk
-      have hidx : k' + 1 + (k' + 1) = k' + k' + 2 := by omega
+      have hidx : k' + 1 + (k' + 1) = k' + k' + 2 := by wr_omega
       simp only [edgeCells, List.flatMap_cons, List.cons_append, List.nil_append, hidx,
         List.getElem_cons_succ]
       exact ih hk'
 
 private lemma edgeCells_getElem_odd (es : List (ℕ × ℕ)) {k : ℕ} (hk : k < es.length) :
-    (edgeCells es)[k + k + 1]'(by rw [length_edgeCells]; omega) = (es[k]'hk).2 := by
+    (edgeCells es)[k + k + 1]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).2 := by
   induction es generalizing k with
   | nil => simp at hk
   | cons e t ih =>
@@ -271,7 +271,7 @@ private lemma edgeCells_getElem_odd (es : List (ℕ × ℕ)) {k : ℕ} (hk : k <
     | zero => simp [edgeCells]
     | succ k' =>
       have hk' : k' < t.length := by simpa using hk
-      have hidx : k' + 1 + (k' + 1) + 1 = k' + k' + 1 + 2 := by omega
+      have hidx : k' + 1 + (k' + 1) + 1 = k' + k' + 1 + 2 := by wr_omega
       simp only [edgeCells, List.flatMap_cons, List.cons_append, List.nil_append, hidx,
         List.getElem_cons_succ]
       exact ih hk'
@@ -281,15 +281,15 @@ private lemma edgeCells_set_pair {es : List (ℕ × ℕ)} {buf : List ℕ} {i : 
     ((edgeCells (es.take i) ++ buf.drop (i + i)).set (i + i) u).set (i + i + 1) v =
       edgeCells (es.take (i + 1)) ++ buf.drop (i + 1 + (i + 1)) := by
   have hl1 : (edgeCells (es.take i)).length = i + i := by
-    rw [length_edgeCells, List.length_take_of_le (by omega)]
-  have hdrop1 : buf.drop (i + i) = buf[i + i]'(by omega) :: buf[i + i + 1]'hb :: buf.drop (i + i + 2) := by
-    rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega)]
+    rw [length_edgeCells, List.length_take_of_le (by wr_omega)]
+  have hdrop1 : buf.drop (i + i) = buf[i + i]'(by wr_omega) :: buf[i + i + 1]'hb :: buf.drop (i + i + 2) := by
+    rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega)]
   simp only [hdrop1, List.set_append, hl1, lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero,
-    show ¬ i + i + 1 < i + i by omega, show i + i + 1 - (i + i) = 1 by omega, List.set_cons_succ]
+    show ¬ i + i + 1 < i + i by wr_omega, show i + i + 1 - (i + i) = 1 by wr_omega, List.set_cons_succ]
   have htake : edgeCells (es.take (i + 1)) = edgeCells (es.take i) ++ [u, v] := by
     rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some, he]
     simp [edgeCells]
-  rw [htake, List.append_assoc, show i + 1 + (i + 1) = i + i + 2 by omega]
+  rw [htake, List.append_assoc, show i + 1 + (i + 1) = i + i + 2 by wr_omega]
   rfl
 
 theorem vortMapEdges_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -298,7 +298,7 @@ theorem vortMapEdges_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter s with hvm_len heIdx hjFit houtFit hw1
   sep_apply list_of_block (a := outEdges) (n := s.eIdx.length + s.eIdx.length)
   have hbuf0 : buf.length = s.eIdx.length + s.eIdx.length := by assumption
-  set mapped := s.eIdx.map fun ej =>
+  wr_set mapped := s.eIdx.map fun ej =>
     let e := s.J.edges.getD ej (0, 0)
     (s.vm.getD e.1 0, s.vm.getD e.2 0)
   have hmap_len : mapped.length = s.eIdx.length := List.length_map ..
@@ -325,8 +325,8 @@ theorem vortMapEdges_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [List.getD_eq_getElem _ _ hej_lt]
     have hcur_len : (edgeCells (mapped.take i) ++ buf.drop (i + i)).length =
         s.eIdx.length + s.eIdx.length := by
-      rw [List.length_append, length_edgeCells, List.length_take_of_le (by omega),
-        List.length_drop, hbuf0]; omega
+      rw [List.length_append, length_edgeCells, List.length_take_of_le (by wr_omega),
+        List.length_drop, hbuf0]; wr_omega
     sep_step with hej; subst hej -- ej := mem[ePtr + i]
     sep_step with hu; rw [hev, he1_eq] at hu; subst hu -- u := mem[jEdgesPtr + ej + ej]
     sep_step with hv; rw [hodd, he2_eq] at hv; subst hv -- v := mem[jEdgesPtr + ej + ej + 1]
@@ -335,15 +335,15 @@ theorem vortMapEdges_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- mem[outEdges + i + i] := lu
     sep_step -- mem[outEdges + i + i + 1] := lv
     sep_step; sep_step; sep_step; sep_step -- zero 4 temps
-    have hmap_i : mapped[i]'(by omega) =
-        (s.vm[(s.J.edges.getD (s.eIdx[i]'hhi) (0, 0)).1]'(by omega),
-         s.vm[(s.J.edges.getD (s.eIdx[i]'hhi) (0, 0)).2]'(by omega)) := by
+    have hmap_i : mapped[i]'(by wr_omega) =
+        (s.vm[(s.J.edges.getD (s.eIdx[i]'hhi) (0, 0)).1]'(by wr_omega),
+         s.vm[(s.J.edges.getD (s.eIdx[i]'hhi) (0, 0)).2]'(by wr_omega)) := by
       simp only [mapped, List.getElem_map]
-      rw [getD_eq_getElem_lt (by omega), getD_eq_getElem_lt (by omega)]
-    rw [edgeCells_set_pair (by omega : i < mapped.length) (by omega : i + i + 1 < buf.length) hmap_i]
+      rw [getD_eq_getElem_lt (by wr_omega), getD_eq_getElem_lt (by wr_omega)]
+    rw [edgeCells_set_pair (by wr_omega : i < mapped.length) (by wr_omega : i + i + 1 < buf.length) hmap_i]
     sep_run
   · have hdrop_nil : buf.drop (s.eIdx.length + s.eIdx.length) = [] :=
-      List.drop_eq_nil_of_le (by omega)
+      List.drop_eq_nil_of_le (by wr_omega)
     rw [show mapped.take s.eIdx.length = mapped by rw [← hmap_len, List.take_length],
       hdrop_nil, List.append_nil]
     sep_run
@@ -422,7 +422,7 @@ def vortBuildLocSpace (c : Cell) : ℕ :=
 
 lemma vortBuildLocSpace_le_encode (c : Cell) : vortBuildLocSpace c ≤ c.encode.length + c.edges.length := by
   unfold vortBuildLocSpace Cell.encode encList
-  simp; omega
+  simp; wr_omega
 
 /-- Input bundle for `vortBuildLoc`. -/
 structure VortBuildLocInput where
@@ -488,7 +488,7 @@ theorem vortBuildLoc_meets {w : ℕ} {p : Program} {f dedupP mapEdgesP mapListP 
   sep_apply Assn.list_singleton (hLoc + s.c.verts.length) z0
   sep_apply Assn.list_singleton (hLoc + s.c.verts.length + 1) z1
   have hjenc : s.J.encode.length = 2 + (s.J.m + s.J.m) := by
-    rw [graph_encode_length]; omega
+    rw [graph_encode_length]; wr_omega
   sep_step with hkP; subst hkP -- kP
   sep_step with hvPtr; subst hvPtr -- vPtr
   sep_step with hvLen; subst hvLen -- vLen
@@ -500,21 +500,21 @@ theorem vortBuildLoc_meets {w : ℕ} {p : Program} {f dedupP mapEdgesP mapListP 
   sep_step with hgLoc; subst hgLoc -- gLoc
   sep_step -- mem[gLoc] := nLoc
   sep_step -- mem[gLoc + 1] := eLen
-  have haddr_e : hLoc + s.c.verts.length + 1 + 1 = hLoc + s.c.verts.length + (1 + 1) := by omega
-  have hj_e : jPtr + 2 = jPtr + 1 + 1 := by omega
-  have hje_fit : jPtr + 1 + 1 + (s.J.m + s.J.m) < 2 ^ w := by omega
+  have haddr_e : hLoc + s.c.verts.length + 1 + 1 = hLoc + s.c.verts.length + (1 + 1) := by wr_omega
+  have hj_e : jPtr + 2 = jPtr + 1 + 1 := by wr_omega
+  have hje_fit : jPtr + 1 + 1 + (s.J.m + s.J.m) < 2 ^ w := by wr_omega
   have hoe_fit : hLoc + s.c.verts.length + (1 + 1) + (s.c.edges.length + s.c.edges.length) < 2 ^ w := by
-    unfold vortBuildLocSpace at hhFit; omega
+    unfold vortBuildLocSpace at hhFit; wr_omega
   sep_step from ⟨s.J, s.c.edges, vm⟩ -- mapEdgesP
   sep_step with hysLoc; subst hysLoc -- ysLoc
   have hys_addr : hLoc + s.c.verts.length + 2 + s.c.edges.length + s.c.edges.length =
-      hLoc + s.c.verts.length + (1 + 1 + (s.c.edges.length + s.c.edges.length)) := by omega
+      hLoc + s.c.verts.length + (1 + 1 + (s.c.edges.length + s.c.edges.length)) := by wr_omega
   rw [hys_addr]
   have hports_vm : ∀ u ∈ s.c.ports, u < vm.length := fun u hu => by rw [hvm.1]; exact hports u hu
   sep_step from (s.c.ports, vm, buf_2) -- mapListP
   sep_step from (s.J.n, dedupFirst s.c.verts, vm) -- clearP
   -- Reassemble `Sloc.graph.encode`, `J.encode`, `c.encode`
-  set Sloc := mkLocalVortexSociety s.J s.c (dedupFirst s.c.verts) vm
+  wr_set Sloc := mkLocalVortexSociety s.J s.c (dedupFirst s.c.verts) vm
   have hg_enc :
       (hLoc + s.c.verts.length ↦ (dedupFirst s.c.verts).length) *
       (hLoc + s.c.verts.length + 1 ↦ s.c.edges.length) *
@@ -523,7 +523,7 @@ theorem vortBuildLoc_meets {w : ℕ} {p : Program} {f dedupP mapEdgesP mapListP 
     have h1 := (list_encode_eq (hLoc + s.c.verts.length) Sloc.graph).symm
     have hm_eq : Sloc.graph.m = s.c.edges.length := by simp [Sloc, mkLocalVortexSociety, Graph.m]
     have hn_eq : Sloc.graph.n = (dedupFirst s.c.verts).length := rfl
-    rw [hm_eq, hn_eq, show hLoc + s.c.verts.length + 1 + 1 = hLoc + s.c.verts.length + (1 + 1) by omega] at h1
+    rw [hm_eq, hn_eq, show hLoc + s.c.verts.length + 1 + 1 = hLoc + s.c.verts.length + (1 + 1) by wr_omega] at h1
     exact h1
   sep_apply hg_enc
   sep_apply (list_encode_eq jPtr s.J).symm
@@ -576,9 +576,9 @@ theorem vortEmitCliqueFrom_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((vortEmitCliqueFromSpec w).withCost fun s _ =>
       65 * (s.D.length - (s.a + 1)) + 35) := by
   sep_enter s with ha hD_lt houtFit hw1
-  set mapped := s.D.map fun x => s.origV.getD x 0
-  set cnt := s.D.length - (s.a + 1)
-  set pairs := cliquePairsFrom mapped s.a
+  wr_set mapped := s.D.map fun x => s.origV.getD x 0
+  wr_set cnt := s.D.length - (s.a + 1)
+  wr_set pairs := cliquePairsFrom mapped s.a
   have hmap_len : mapped.length = s.D.length := List.length_map ..
   have hpairs_len : pairs.length = cnt := by simp [pairs, length_cliquePairsFrom, hmap_len, cnt]
   sep_apply list_of_block (a := outCur) (n := cnt + cnt)
@@ -594,26 +594,26 @@ theorem vortEmitCliqueFrom_meets {w : ℕ} {p : Program} {f : ℕ}
         [Assn.list bagPtr s.D,
          Assn.list origP s.origV,
          Assn.list outCur (edgeCells (pairs.take d) ++ buf.drop (d + d))]⟩)
-  · have hidx_lt : s.a + 1 + d < s.D.length := by omega
+  · have hidx_lt : s.a + 1 + d < s.D.length := by wr_omega
     have hD_elt_lt : s.D[s.a + 1 + d]'hidx_lt < s.origV.length := hD_lt _ (List.getElem_mem hidx_lt)
     have hcur_len : (edgeCells (pairs.take d) ++ buf.drop (d + d)).length = cnt + cnt := by
-      rw [List.length_append, length_edgeCells, List.length_take_of_le (by omega),
-        List.length_drop, hbuf0]; omega
+      rw [List.length_append, length_edgeCells, List.length_take_of_le (by wr_omega),
+        List.length_drop, hbuf0]; wr_omega
     sep_step with hv -- v := mem[origP + mem[bagPtr + a + 1 + d]]
     have hv_eq : v = s.origV[s.D[s.a + 1 + d]'hidx_lt]'hD_elt_lt := by
-      rw [hv]; congr 2; omega
+      rw [hv]; congr 2; wr_omega
     subst hv_eq
     sep_step -- mem[outCur + d + d] := u
     sep_step -- mem[outCur + d + d + 1] := v
-    have hp_d : pairs[d]'(by omega) =
+    have hp_d : pairs[d]'(by wr_omega) =
         (mapped.getD s.a 0, s.origV[s.D[s.a + 1 + d]'hidx_lt]'hD_elt_lt) := by
       simp only [pairs, cliquePairsFrom, List.getElem_map, List.getElem_range]
       congr 1
-      rw [getD_eq_getElem_lt (by omega : s.a + 1 + d < mapped.length)]
+      rw [getD_eq_getElem_lt (by wr_omega : s.a + 1 + d < mapped.length)]
       simp only [mapped, List.getElem_map, getD_eq_getElem_lt hD_elt_lt]
-    rw [edgeCells_set_pair (by omega : d < pairs.length) (by omega : d + d + 1 < buf.length) hp_d]
+    rw [edgeCells_set_pair (by wr_omega : d < pairs.length) (by wr_omega : d + d + 1 < buf.length) hp_d]
     sep_run
-  · have hdrop_nil : buf.drop (cnt + cnt) = [] := List.drop_eq_nil_of_le (by omega)
+  · have hdrop_nil : buf.drop (cnt + cnt) = [] := List.drop_eq_nil_of_le (by wr_omega)
     rw [show pairs.take cnt = pairs by rw [← hpairs_len, List.take_length],
       hdrop_nil, List.append_nil]
     sep_run
@@ -657,7 +657,7 @@ private lemma cliquePairs_prefix_le (xs : List ℕ) {a : ℕ} (ha : a ≤ xs.len
   have hcat : List.range xs.length = List.range a ++ (List.range (xs.length - a)).map (a + ·) := by
     have := List.range_add (n := a) (m := xs.length - a)
     rwa [Nat.add_sub_cancel' ha] at this
-  rw [hcat, List.flatMap_append, List.length_append]; omega
+  rw [hcat, List.flatMap_append, List.length_append]; wr_omega
 
 theorem vortEmitCliqueBag_meets {w : ℕ} {p : Program} {f fromP : ℕ}
     (hp : p.procs[f]? = some (vortEmitCliqueBag fromP))
@@ -666,8 +666,8 @@ theorem vortEmitCliqueBag_meets {w : ℕ} {p : Program} {f fromP : ℕ}
     Meets w p f ((vortEmitCliqueBagSpec w).withCost fun x _ =>
       70 * (x.1.length * x.1.length) + 100 * x.1.length + 40) := by
   sep_enter ⟨D, origV⟩ with hD_lt houtFit hw1
-  set mapped := D.map fun x => origV.getD x 0
-  set es := cliquePairs mapped
+  wr_set mapped := D.map fun x => origV.getD x 0
+  wr_set es := cliquePairs mapped
   have hmap_len : mapped.length = D.length := List.length_map ..
   sep_step -- cnt := 0
   have hnil0 : ((List.range 0).flatMap (cliquePairsFrom mapped)).length = 0 := rfl
@@ -686,28 +686,28 @@ theorem vortEmitCliqueBag_meets {w : ℕ} {p : Program} {f fromP : ℕ}
          Assn.list origP origV,
          Assn.list outPtr (edgeCells pref),
          Assn.block (outPtr + (edgeCells pref).length) (es.length + es.length - (edgeCells pref).length)]⟩)
-  · set pref := (List.range a).flatMap (cliquePairsFrom mapped)
-    have hpref_le : pref.length ≤ es.length := cliquePairs_prefix_le mapped (by omega)
+  · wr_set pref := (List.range a).flatMap (cliquePairsFrom mapped)
+    have hpref_le : pref.length ≤ es.length := cliquePairs_prefix_le mapped (by wr_omega)
     have hnext_eq : ((List.range (a + 1)).flatMap (cliquePairsFrom mapped)) =
         pref ++ cliquePairsFrom mapped a := by
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
     have hnext_le : pref.length + (D.length - (a + 1)) ≤ es.length := by
-      have h1 := cliquePairs_prefix_le mapped (a := a + 1) (by omega)
+      have h1 := cliquePairs_prefix_le mapped (a := a + 1) (by wr_omega)
       rw [hnext_eq, List.length_append, length_cliquePairsFrom, hmap_len] at h1; exact h1
     have hlen_ec : (edgeCells pref).length = pref.length + pref.length := length_edgeCells pref
     have hDa_lt : D[a]'hhi < origV.length := hD_lt _ (List.getElem_mem hhi)
     have hu_eq : origV[D[a]'hhi]'hDa_lt = mapped.getD a 0 := by
-      rw [getD_eq_getElem_lt (by omega : a < mapped.length)]
+      rw [getD_eq_getElem_lt (by wr_omega : a < mapped.length)]
       simp only [mapped, List.getElem_map, getD_eq_getElem_lt hDa_lt]
-    set k := D.length - (a + 1)
+    wr_set k := D.length - (a + 1)
     have hblk_split : es.length + es.length - (edgeCells pref).length =
         (k + k) + (es.length + es.length - ((pref.length + k) + (pref.length + k))) := by
-      rw [hlen_ec]; omega
+      rw [hlen_ec]; wr_omega
     rw [hblk_split]
     sep_apply block_split_v (outPtr + (edgeCells pref).length) (k + k)
       (es.length + es.length - ((pref.length + k) + (pref.length + k)))
     have haddr1 : outPtr + pref.length + pref.length = outPtr + (edgeCells pref).length := by
-      rw [hlen_ec]; omega
+      rw [hlen_ec]; wr_omega
     sep_step with hu; rw [hu_eq] at hu; subst hu -- u := mem[origP + mem[bagPtr + a]]
     rw [← haddr1]
     sep_step from ⟨D, a, origV⟩ with hk_eq -- fromP
@@ -727,14 +727,14 @@ theorem vortEmitCliqueBag_meets {w : ℕ} {p : Program} {f fromP : ℕ}
       rw [hnext_eq, List.length_append, length_cliquePairsFrom, hmap_len]
     rw [show outPtr + (edgeCells pref).length + (k + k) =
         outPtr + (edgeCells ((List.range (a + 1)).flatMap (cliquePairsFrom mapped))).length by
-        rw [hlen_ec, hlen_next]; omega,
+        rw [hlen_ec, hlen_next]; wr_omega,
       ← hlen_next, ← hlen_pnext]
     sep_run
   · have hfull : (List.range D.length).flatMap (cliquePairsFrom mapped) = es := by
       simp [es, cliquePairs, hmap_len]
     rw [hfull]
     have hsub0 : es.length + es.length - (edgeCells es).length = 0 := by
-      rw [length_edgeCells]; omega
+      rw [length_edgeCells]; wr_omega
     rw [hsub0]
     sep_apply Assn.block_zero (outPtr + (edgeCells es).length)
     sep_run
@@ -802,8 +802,8 @@ theorem vortEmitEdgesLoop_meets {w : ℕ} {p : Program} {f bagP : ℕ}
     Meets w p f ((vortEmitEdgesLoopSpec w).withCost fun s _ =>
       (70 * (s.bound * s.bound) + 100 * s.bound + 155) * s.Ds.length + 50) := by
   sep_enter s with hbpD hDP hD_all houtFit hw1
-  set mappedDs := s.Ds.map fun D => D.map fun x => s.origV.getD x 0
-  set allE := mappedDs.flatMap cliquePairs
+  wr_set mappedDs := s.Ds.map fun D => D.map fun x => s.origV.getD x 0
+  wr_set allE := mappedDs.flatMap cliquePairs
   have hmDs_len : mappedDs.length = s.Ds.length := List.length_map ..
   sep_apply block_split_v outPtr 1 (allE.length + allE.length)
   sep_apply list_of_block (a := outPtr) (n := 1)
@@ -818,7 +818,7 @@ theorem vortEmitEdgesLoop_meets {w : ℕ} {p : Program} {f bagP : ℕ}
         (allE.length + allE.length - (edgeCells ((mappedDs.take 0).flatMap cliquePairs)).length) := by
     simp [edgeCells]
   sep_apply hblk0
-  set stepCost := 70 * (s.bound * s.bound) + 100 * s.bound + 140
+  wr_set stepCost := 70 * (s.bound * s.bound) + 100 * s.bound + 140
   have hstep_ent : (70 * (s.bound * s.bound) + 100 * s.bound + 155) * s.Ds.length =
       stepCost * s.Ds.length + 15 * s.Ds.length := by dsimp [stepCost]; ring
   sep_for (fun i =>
@@ -833,42 +833,42 @@ theorem vortEmitEdgesLoop_meets {w : ℕ} {p : Program} {f bagP : ℕ}
          (outPtr ↦ z0),
          Assn.list (outPtr + 1) (edgeCells pref),
          Assn.block (outPtr + 1 + (edgeCells pref).length) (allE.length + allE.length - (edgeCells pref).length)]⟩)
-  · set pref := (mappedDs.take i).flatMap cliquePairs
-    set Di := s.Ds[i]'hhi
-    set Pi := s.Ps[i]'(by omega)
-    set mi := Di.map fun x => s.origV.getD x 0
+  · wr_set pref := (mappedDs.take i).flatMap cliquePairs
+    wr_set Di := s.Ds[i]'hhi
+    wr_set Pi := s.Ps[i]'(by wr_omega)
+    wr_set mi := Di.map fun x => s.origV.getD x 0
     have hDi_mem : Di ∈ s.Ds := List.getElem_mem hhi
     obtain ⟨hDi_bd, hDi_lt⟩ := hD_all Di hDi_mem
     have hnext_eq : (mappedDs.take (i + 1)).flatMap cliquePairs = pref ++ cliquePairs mi := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega : i < mappedDs.length),
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega : i < mappedDs.length),
         Option.toList_some, List.flatMap_append, List.flatMap_singleton]
       simp [pref, mappedDs, mi, Di]
-    set k := (cliquePairs mi).length
+    wr_set k := (cliquePairs mi).length
     have hk_def : (cliquePairs (List.map (fun x => s.origV.getD x 0) Di)).length = k := rfl
     have hnext_le : pref.length + k ≤ allE.length := by
       have hcat : mappedDs = mappedDs.take (i + 1) ++ mappedDs.drop (i + 1) := (List.take_append_drop _ _).symm
       have hall : allE.length = ((mappedDs.take (i + 1)).flatMap cliquePairs).length +
           ((mappedDs.drop (i + 1)).flatMap cliquePairs).length := by
         dsimp only [allE]; conv_lhs => rw [hcat, List.flatMap_append, List.length_append]
-      rw [hnext_eq, List.length_append] at hall; omega
+      rw [hnext_eq, List.length_append] at hall; wr_omega
     have hlen_ec : (edgeCells pref).length = pref.length + pref.length := length_edgeCells pref
     have hblk_split : allE.length + allE.length - (edgeCells pref).length =
         (k + k) + (allE.length + allE.length - ((pref.length + k) + (pref.length + k))) := by
-      rw [hlen_ec]; omega
+      rw [hlen_ec]; wr_omega
     rw [hblk_split]
     sep_apply block_split_v (outPtr + 1 + (edgeCells pref).length) (k + k)
       (allE.length + allE.length - ((pref.length + k) + (pref.length + k)))
-    sep_apply bagsAssn_split_at hbpD hDP (by omega : i < s.bagPtrs.length)
-    sep_apply Assn.list_append (s.bagPtrs[i]'(by omega)) Di Pi
+    sep_apply bagsAssn_split_at hbpD hDP (by wr_omega : i < s.bagPtrs.length)
+    sep_apply Assn.list_append (s.bagPtrs[i]'(by wr_omega)) Di Pi
     sep_step with hp_eq; subst hp_eq -- p := mem[bp + i]
     sep_step with hdl_eq; rw [List.getElem_map] at hdl_eq; subst hdl_eq -- dl := mem[rl + i]
     have haddr_c : outPtr + 1 + pref.length + pref.length = outPtr + 1 + (edgeCells pref).length := by
-      rw [hlen_ec]; omega
+      rw [hlen_ec]; wr_omega
     rw [haddr_c]
     sep_step from (Di, s.origV) with hk_eq -- bagP
     subst hk_eq
-    sep_apply (Assn.list_append (s.bagPtrs[i]'(by omega)) Di Pi).symm
-    sep_apply (bagsAssn_split_at hbpD hDP (by omega : i < s.bagPtrs.length)).symm
+    sep_apply (Assn.list_append (s.bagPtrs[i]'(by wr_omega)) Di Pi).symm
+    sep_apply (bagsAssn_split_at hbpD hDP (by wr_omega : i < s.bagPtrs.length)).symm
     sep_step with heCnt; subst heCnt -- eCnt := eCnt + k
     sep_step with hcur; subst hcur -- cur := cur + k + k
     sep_step; sep_step -- zero 2 temps
@@ -884,27 +884,27 @@ theorem vortEmitEdgesLoop_meets {w : ℕ} {p : Program} {f bagP : ℕ}
       rw [hnext_eq, List.length_append]
     rw [show outPtr + 1 + (edgeCells pref).length + (k + k) =
         outPtr + 1 + (edgeCells ((mappedDs.take (i + 1)).flatMap cliquePairs)).length by
-        rw [hlen_ec, hlen_next]; omega,
+        rw [hlen_ec, hlen_next]; wr_omega,
       ← hlen_next, ← hlen_pnext]
     sep_run
     have hsq : Di.length * Di.length ≤ s.bound * s.bound := Nat.mul_le_mul hDi_bd hDi_bd
     have hstep_cr : (stepCost : ℤ) * ((s.Ds.length : ℤ) - i) =
         (stepCost : ℤ) * ((s.Ds.length : ℤ) - (i + 1 : ℕ)) + stepCost := by push_cast; ring
     dsimp only [Di, stepCost] at hstep_cr hsq hDi_bd ⊢
-    rw [hstep_cr]; omega
+    rw [hstep_cr]; wr_omega
   · have hfull : (mappedDs.take s.Ds.length).flatMap cliquePairs = allE := by
       rw [← hmDs_len, List.take_length]
     rw [hfull]
     have hsub0 : allE.length + allE.length - (edgeCells allE).length = 0 := by
-      rw [length_edgeCells]; omega
+      rw [length_edgeCells]; wr_omega
     rw [hsub0]
     sep_apply Assn.block_zero (outPtr + 1 + (edgeCells allE).length)
     sep_step -- mem[outPtr] := eCnt
     sep_apply (Assn.list_cons outPtr allE.length (edgeCells allE)).symm
     rw [← encPairs_eq_cons_edgeCells allE]
     sep_run
-    dsimp only [allE, mappedDs]; omega
-  · simp only [Nat.cast_zero, sub_zero]; rw [hstep_ent]; omega
+    dsimp only [allE, mappedDs]; wr_omega
+  · simp only [Nat.cast_zero, sub_zero]; rw [hstep_ent]; wr_omega
 
 /-- Emit `encLists W.bags` (`t`, then `dLen :: mappedD` for each `i = 0..t-1`) into `outPtr`.
 Returns `outPtr + (encLists W.bags).length`. -/
@@ -955,11 +955,11 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
     Meets w p f ((vortEmitBagsLoopSpec w).withCost fun s _ =>
       (40 * s.bound + 115) * s.Ds.length + 50) := by
   sep_enter s with hbpD hDP hD_all houtFit hw1
-  set mappedDs := s.Ds.map fun D => D.map fun x => s.origV.getD x 0
-  set body := mappedDs.flatMap encList
+  wr_set mappedDs := s.Ds.map fun D => D.map fun x => s.origV.getD x 0
+  wr_set body := mappedDs.flatMap encList
   have hmDs_len : mappedDs.length = s.Ds.length := List.length_map ..
   have henc_len : (encLists mappedDs).length = 1 + body.length := by
-    simp [encLists, body]; omega
+    simp [encLists, body]; wr_omega
   rw [henc_len]
   sep_apply block_split_v outPtr 1 body.length
   sep_apply list_of_block (a := outPtr) (n := 1)
@@ -973,7 +973,7 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
       Assn.block (outPtr + 1 + ((mappedDs.take 0).flatMap encList).length)
         (body.length - ((mappedDs.take 0).flatMap encList).length) := by simp
   sep_apply hblk0
-  set stepCost := 40 * s.bound + 100
+  wr_set stepCost := 40 * s.bound + 100
   have hstep_ent : (40 * s.bound + 115) * s.Ds.length =
       stepCost * s.Ds.length + 15 * s.Ds.length := by dsimp [stepCost]; ring
   sep_for (fun i =>
@@ -988,14 +988,14 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
          (outPtr ↦ s.Ds.length),
          Assn.list (outPtr + 1) pref,
          Assn.block (outPtr + 1 + pref.length) (body.length - pref.length)]⟩)
-  · set pref := (mappedDs.take i).flatMap encList
-    set Di := s.Ds[i]'hhi
-    set Pi := s.Ps[i]'(by omega)
-    set mi := Di.map fun x => s.origV.getD x 0
+  · wr_set pref := (mappedDs.take i).flatMap encList
+    wr_set Di := s.Ds[i]'hhi
+    wr_set Pi := s.Ps[i]'(by wr_omega)
+    wr_set mi := Di.map fun x => s.origV.getD x 0
     have hDi_mem : Di ∈ s.Ds := List.getElem_mem hhi
     obtain ⟨hDi_bd, hDi_lt⟩ := hD_all Di hDi_mem
     have hnext_eq : (mappedDs.take (i + 1)).flatMap encList = pref ++ encList mi := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega : i < mappedDs.length),
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega : i < mappedDs.length),
         Option.toList_some, List.flatMap_append, List.flatMap_singleton]
       simp [pref, mappedDs, mi, Di]
     have hnext_le : pref.length + (1 + Di.length) ≤ body.length := by
@@ -1004,10 +1004,10 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
           ((mappedDs.drop (i + 1)).flatMap encList).length := by
         dsimp only [body]; conv_lhs => rw [hcat, List.flatMap_append, List.length_append]
       rw [hnext_eq, List.length_append] at hall
-      have hmi : (encList mi).length = 1 + Di.length := by simp [encList, mi]; omega
-      omega
+      have hmi : (encList mi).length = 1 + Di.length := by simp [encList, mi]; wr_omega
+      wr_omega
     have hblk_split : body.length - pref.length =
-        (1 + Di.length) + (body.length - (pref.length + 1 + Di.length)) := by omega
+        (1 + Di.length) + (body.length - (pref.length + 1 + Di.length)) := by wr_omega
     rw [hblk_split]
     sep_apply block_split_v (outPtr + 1 + pref.length) (1 + Di.length)
       (body.length - (pref.length + 1 + Di.length))
@@ -1018,14 +1018,14 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
     have hbl2 : buf_1.length = Di.length := by assumption
     rcases List.length_eq_one_iff.mp hbl1 with ⟨z1, rfl⟩
     sep_apply Assn.list_singleton (outPtr + 1 + pref.length) z1
-    sep_apply bagsAssn_split_at hbpD hDP (by omega : i < s.bagPtrs.length)
-    sep_apply Assn.list_append (s.bagPtrs[i]'(by omega)) Di Pi
+    sep_apply bagsAssn_split_at hbpD hDP (by wr_omega : i < s.bagPtrs.length)
+    sep_apply Assn.list_append (s.bagPtrs[i]'(by wr_omega)) Di Pi
     sep_step with hp_eq; subst hp_eq -- p := mem[bp + i]
     sep_step with hdl_eq; rw [List.getElem_map] at hdl_eq; subst hdl_eq -- dl := mem[rl + i]
     sep_step -- mem[cur] := dl
     sep_step from (Di, s.origV, buf_1) -- mapListP
-    sep_apply (Assn.list_append (s.bagPtrs[i]'(by omega)) Di Pi).symm
-    sep_apply (bagsAssn_split_at hbpD hDP (by omega : i < s.bagPtrs.length)).symm
+    sep_apply (Assn.list_append (s.bagPtrs[i]'(by wr_omega)) Di Pi).symm
+    sep_apply (bagsAssn_split_at hbpD hDP (by wr_omega : i < s.bagPtrs.length)).symm
     sep_step with hcur; subst hcur -- cur := cur + 1 + dl
     sep_step; sep_step -- zero 2 temps
     have hmi_len : mi.length = Di.length := List.length_map ..
@@ -1039,13 +1039,13 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
       rw [hnext_eq, Assn.list_append]
     sep_apply hjoin
     have hlen_next : ((mappedDs.take (i + 1)).flatMap encList).length = pref.length + 1 + Di.length := by
-      rw [hnext_eq, List.length_append, encList, List.length_cons, hmi_len]; omega
+      rw [hnext_eq, List.length_append, encList, List.length_cons, hmi_len]; wr_omega
     rw [show outPtr + 1 + pref.length + (1 + Di.length) =
-        outPtr + 1 + ((mappedDs.take (i + 1)).flatMap encList).length by omega,
+        outPtr + 1 + ((mappedDs.take (i + 1)).flatMap encList).length by wr_omega,
       ← hlen_next]
     sep_run
-    · dsimp only [Di] at hlen_next; omega
-    · dsimp only [Di] at hnext_le; omega
+    · dsimp only [Di] at hlen_next; wr_omega
+    · dsimp only [Di] at hnext_le; wr_omega
   · have hfull : (mappedDs.take s.Ds.length).flatMap encList = body := by
       rw [← hmDs_len, List.take_length]
     rw [hfull, Nat.sub_self]
@@ -1055,8 +1055,8 @@ theorem vortEmitBagsLoop_meets {w : ℕ} {p : Program} {f mapListP : ℕ}
       rw [encLists, hmDs_len, Assn.list_cons]
     sep_apply hcons
     sep_run
-    rw [henc_len]; omega
-  · simp only [Nat.cast_zero, sub_zero]; rw [hstep_ent]; omega
+    rw [henc_len]; wr_omega
+  · simp only [Nat.cast_zero, sub_zero]; rw [hstep_ent]; wr_omega
 
 /-- Emit `W.encode` for one processed vortex cell `c`, marking `W.verts` in `k0Mark`.
 Returns `outPtr + W.encode.length`. -/
@@ -1144,13 +1144,13 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
       (70 * (s.bound * s.bound) + 140 * s.bound + 310) * s.c.ports.length +
         80 * s.retAll.length + 300) := by
   sep_enter s with hbpT hDsT hPsT hretLt horigK0 hD_all hcFit hordFit houtFit hw1
-  set t := s.c.ports.length
-  set W := liftedVortex s.c s.origV s.retAll s.Ds
+  wr_set t := s.c.ports.length
+  wr_set W := liftedVortex s.c s.origV s.retAll s.Ds
   -- Split `W.encode.length` into the 5 fields of `Vortex.encode`
   have hW_len : W.encode.length =
       (encList W.sites).length + (encList W.verts).length + (encPairs W.edges).length +
       (encLists W.bags).length + 1 := by
-    unfold Vortex.encode; simp [List.length_append]; omega
+    unfold Vortex.encode; simp [List.length_append]; wr_omega
   rw [hW_len]
   sep_apply block_split_v outPtr ((encList W.sites).length + (encList W.verts).length +
     (encPairs W.edges).length + (encLists W.bags).length) 1
@@ -1161,7 +1161,7 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
   sep_apply block_split_v outPtr (encList W.sites).length (encList W.verts).length
   sep_apply list_of_block (a := outPtr) (n := (encList W.sites).length)
   have hWv_len : (encList W.verts).length = 1 + s.retAll.length := by
-    simp [encList, W, liftedVortex]; omega
+    simp [encList, W, liftedVortex]; wr_omega
   rw [hWv_len]
   sep_apply block_split_v (outPtr + (encList W.sites).length) 1 s.retAll.length
   rw [← hWv_len]
@@ -1196,7 +1196,7 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
   sep_apply (cell_encode_split cPtr s.c).symm
   sep_step with hcur1; subst hcur1 -- cur := outPtr + 1 + t
   have hcur1_eq : outPtr + 1 + t = outPtr + (encList W.sites).length := by
-    simp [encList, W, liftedVortex, t]; omega
+    simp [encList, W, liftedVortex, t]; wr_omega
   rw [hcur1_eq]
   sep_step with hretLen; subst hretLen -- retLen := mem[ordH]
   sep_step -- mem[cur] := retLen
@@ -1213,15 +1213,15 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
   sep_step with hcur2; subst hcur2 -- cur := cur + 1 + retLen
   have hcur2_eq : outPtr + (encList W.sites).length + 1 + s.retAll.length =
       outPtr + ((encList W.sites).length + (encList W.verts).length) := by
-    simp [encList, W, liftedVortex]; omega
+    simp [encList, W, liftedVortex]; wr_omega
   rw [hcur2_eq]
   have hWedges_len : (encPairs W.edges).length = 1 + (W.edges.length + W.edges.length) := by
-    rw [encPairs_eq_cons_edgeCells, List.length_cons, length_edgeCells]; omega
+    rw [encPairs_eq_cons_edgeCells, List.length_cons, length_edgeCells]; wr_omega
   rw [hWedges_len]
-  set vIn : VortEmitBagsInput := ⟨s.bagPtrs, s.Ds, s.Ps, s.origV, s.bound⟩
-  have hvIn_bp : vIn.bagPtrs.length = vIn.Ds.length := by dsimp [vIn]; omega
-  have hvIn_dp : vIn.Ds.length = vIn.Ps.length := by dsimp [vIn]; omega
-  have hvIn_t : s.c.ports.length = vIn.Ds.length := by dsimp [vIn, t] at hDsT ⊢; omega
+  wr_set vIn : VortEmitBagsInput := ⟨s.bagPtrs, s.Ds, s.Ps, s.origV, s.bound⟩
+  have hvIn_bp : vIn.bagPtrs.length = vIn.Ds.length := by dsimp [vIn]; wr_omega
+  have hvIn_dp : vIn.Ds.length = vIn.Ps.length := by dsimp [vIn]; wr_omega
+  have hvIn_t : s.c.ports.length = vIn.Ds.length := by dsimp [vIn, t] at hDsT ⊢; wr_omega
   have hWe_eq : W.edges = (vIn.Ds.map fun D => D.map fun x => vIn.origV.getD x 0).flatMap cliquePairs := rfl
   rw [hWe_eq]
   sep_step from vIn with _ hcur3 -- emitEdgesP
@@ -1230,7 +1230,7 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
   have hcur3_eq : outPtr + ((encList W.sites).length + (encList W.verts).length) + 1 +
       (W.edges.length + W.edges.length) =
       outPtr + ((encList W.sites).length + (encList W.verts).length + (encPairs W.edges).length) := by
-    rw [hWedges_len]; omega
+    rw [hWedges_len]; wr_omega
   rw [hcur3_eq]
   have hWb_eq : W.bags = vIn.Ds.map fun D => D.map fun x => vIn.origV.getD x 0 := rfl
   rw [hWb_eq]
@@ -1240,7 +1240,7 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
   have hcur4_eq : outPtr + ((encList W.sites).length + (encList W.verts).length + (encPairs W.edges).length) +
       (encLists W.bags).length =
       outPtr + ((encList W.sites).length + (encList W.verts).length + (encPairs W.edges).length +
-        (encLists W.bags).length) := by omega
+        (encLists W.bags).length) := by wr_omega
   rw [hcur4_eq]
   sep_step -- mem[cur] := f
   -- Reassemble `W.encode`
@@ -1278,6 +1278,6 @@ theorem vortEmitOne_meets {w : ℕ} {p : Program}
       (70 * (s.bound * s.bound) + 100 * s.bound + 155) * s.c.ports.length +
       (40 * s.bound + 115) * s.c.ports.length + 40 * s.c.ports.length := by ring
   rw [hring]
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -98,14 +98,14 @@ theorem lcRefineCellBase_self_eq {M : NodeMap} (hM : M.IsValid) (cs : List Cell)
   | zero => intro _; simp [lcRefineCellBase, refineCellsListDet]
   | succ k ih =>
     intro hk
-    have hklt : k < cs.length := by omega
+    have hklt : k < cs.length := by wr_omega
     have hfilt : ((List.range (k + 1)).filter fun i => decide (i ≠ cs.length)) =
         ((List.range k).filter fun i => decide (i ≠ cs.length)) ++ [k] := by
       rw [List.range_succ, List.filter_append]
-      simp [show k ≠ cs.length by omega]
+      simp [show k ≠ cs.length by wr_omega]
     unfold lcRefineCellBase
     rw [hfilt, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     unfold lcRefineCellBase at hih
     rw [hih, List.getD_eq_getElem _ _ hklt, List.take_succ_eq_append_getElem hklt,
       refineCellsListDet_append, refineCellsListDet, refineCellsListDet]
@@ -131,11 +131,11 @@ theorem lcRefineCellBase_self_eq {M : NodeMap} (hM : M.IsValid) (cs : List Cell)
           ¬ M.SameFace ⟨c.face, hc⟩ ⟨cs[k].face, hf_k⟩ := by
       intro c hc hcF
       obtain ⟨j, hj_lt, rfl⟩ := List.mem_iff_getElem.mp hc
-      have hj' : j < cs.length := by rw [List.length_take] at hj_lt; omega
-      have hj_lt_k : j < k := by rw [List.length_take] at hj_lt; omega
+      have hj' : j < cs.length := by rw [List.length_take] at hj_lt; wr_omega
+      have hj_lt_k : j < k := by rw [List.length_take] at hj_lt; wr_omega
       have hgj : (cs.take k)[j]'hj_lt = cs[j]'hj' := List.getElem_take
       have hne : (⟨j, hj'⟩ : Fin cs.length) ≠ ⟨k, hklt⟩ :=
-        fun h => by have := congrArg Fin.val h; dsimp at this; omega
+        fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega
       have h := hdist ⟨j, hj'⟩ ⟨k, hklt⟩ hne (hgj ▸ hcF) hf_k
       simpa [hgj] using h
     have hM_k_val : (refineCellsListDet M (cs.take k)).IsValid := hms_k ▸ ms_k.valid.1
@@ -223,7 +223,7 @@ theorem rotate_nodup_split {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 xR yR y1 :
     lcSlice L (inX.length + 2) iYR = inG1 ∧
     L.drop (iYR + inY.length + 2) = inG2 := by
   have hpos : 0 < Ω.length := by
-    have := congrArg List.length hrot; simp at this; omega
+    have := congrArg List.length hrot; simp at this; wr_omega
   have hget0 : (Ω.rotate shift)[0]'(by rw [List.length_rotate]; exact hpos) = x1 := by
     simp [hrot]
   rw [List.getElem_rotate, Nat.zero_add] at hget0
@@ -243,13 +243,13 @@ theorem rotate_nodup_split {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 xR yR y1 :
     hL_eq.trans hpre
   have hidx_yR : (Ω.rotate (Ω.idxOf x1)).idxOf yR = (inX.length + 2) + inG1.length := by
     have hlt_yR : (inX.length + 2) + inG1.length < (Ω.rotate (Ω.idxOf x1)).length := by
-      rw [hL_eq2]; simp; omega
+      rw [hL_eq2]; simp; wr_omega
     have hget_yR : (Ω.rotate (Ω.idxOf x1))[(inX.length + 2) + inG1.length]'hlt_yR = yR := by
       have h1 : (([x1] ++ inX ++ [xR]) ++ inG1).length = (inX.length + 2) + inG1.length := by
-        simp; omega
+        simp; wr_omega
       have h2 := List.getElem_append_right (as := ([x1] ++ inX ++ [xR]) ++ inG1)
         (bs := yR :: (inY ++ [y1] ++ inG2)) (i := (inX.length + 2) + inG1.length)
-        (h₁ := by omega) (h₂ := by rw [hL_eq2] at hlt_yR; exact hlt_yR)
+        (h₁ := by wr_omega) (h₂ := by rw [hL_eq2] at hlt_yR; exact hlt_yR)
       simp only [h1, Nat.sub_self, List.getElem_cons_zero] at h2
       simpa [hL_eq2] using h2
     exact (List.Nodup.idxOf_getElem hL_nd (i := (inX.length + 2) + inG1.length) hlt_yR).symm ▸
@@ -258,8 +258,8 @@ theorem rotate_nodup_split {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 xR yR y1 :
   · dsimp only [lcSlice]
     rw [hidx_yR, hL_eq2]
     have h1 : ([x1] ++ inX ++ [xR]).length = inX.length + 2 := by simp
-    rw [List.append_assoc, List.drop_append_of_le_length (by omega),
-      List.drop_eq_nil_of_le (by omega), List.nil_append,
+    rw [List.append_assoc, List.drop_append_of_le_length (by wr_omega),
+      List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
       Nat.add_sub_cancel_left, List.take_left]
   · rw [hidx_yR, hL_eq2]
     have h2 : ((([x1] ++ inX ++ [xR]) ++ inG1) ++ (yR :: (inY ++ [y1] ++ inG2))) =
@@ -267,7 +267,7 @@ theorem rotate_nodup_split {Ω : List ℕ} (hnd : Ω.Nodup) {shift x1 xR yR y1 :
       simp [List.append_assoc]
     rw [h2]
     have hlen : (([x1] ++ inX ++ [xR]) ++ inG1 ++ [yR] ++ inY ++ [y1]).length =
-        (inX.length + 2) + inG1.length + inY.length + 2 := by simp; omega
+        (inX.length + 2) + inG1.length + inY.length + 2 := by simp; wr_omega
     rw [show (inX.length + 2) + inG1.length + inY.length + 2 =
         (([x1] ++ inX ++ [xR]) ++ inG1 ++ [yR] ++ inY ++ [y1]).length from hlen.symm,
       List.drop_left]
@@ -316,7 +316,7 @@ structure PlanarBandCertAt (I : Lemma107PlanarInput) (st : PlanarStripOut)
       (I.S.graph.edge ⟨e, h⟩).1 ∉ (stripZ cc.rc.S_g st.M_Z).image cc.rc.emb.vEmb ∧
       (I.S.graph.edge ⟨e, h⟩).2 ∉ (stripZ cc.rc.S_g st.M_Z).image cc.rc.emb.vEmb ∧
       e ∉ cc.rc.emb.eEmb '' rcert.rect.E_rect}
-  hG_sel : ∀ t : Fin I.n, G.sel ⟨0, by decide⟩ t = sel ⟨3 * I.n + 4 + t.1, by have := t.2; omega⟩
+  hG_sel : ∀ t : Fin I.n, G.sel ⟨0, by decide⟩ t = sel ⟨3 * I.n + 4 + t.1, by have := t.2; wr_omega⟩
   hG_enter : ∀ o k, G.rays.enter o k = 0
   hG_rev : ∀ o, G.H.rev o = (o.1 != 0)
   hports0 : (G.sph ⟨0, by decide⟩).ports =
@@ -326,32 +326,32 @@ structure PlanarBandCertAt (I : Lemma107PlanarInput) (st : PlanarStripOut)
     [cc.rc.emb.vEmb rcert.rect.y1] ++ rcert.rect.inL.map cc.rc.emb.vEmb ++
       [cc.rc.emb.vEmb rcert.rect.x1] ++ inG2.reverse
   hrails1 : ∀ i : Fin (3 * I.n + 2),
-    ∀ v ∈ (cc.rc.emb.pushPath (st_drawn.rails ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; omega⟩)).verts,
+    ∀ v ∈ (cc.rc.emb.pushPath (st_drawn.rails ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; wr_omega⟩)).verts,
       v ∈ ((G.sph ⟨0, by decide⟩).D i).verts
   hrails2 : ∀ i : Fin (3 * I.n + 2),
-    ∀ v ∈ (cc.rc.emb.pushPath (st_drawn.rails ⟨2 + i.1, by have := cc.hn; have := i.2; omega⟩)).verts,
+    ∀ v ∈ (cc.rc.emb.pushPath (st_drawn.rails ⟨2 + i.1, by have := cc.hn; have := i.2; wr_omega⟩)).verts,
       v ∈ ((G.sph ⟨1, by decide⟩).D i).verts
   hD1_parts : ∀ i : Fin (3 * I.n + 2),
     ∀ v ∈ ((G.sph ⟨0, by decide⟩).D i).verts,
       v ∈ (I.C ⟨(I.c + Wall.lemma106L I.p + 1) + 1 + i.1,
         planarMergeRingLt i.2 (bandStep_g_room cc.hn cc.hc_room)⟩).verts ∨
-      v ∈ (letterPath I.L I.r 0 (sel ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; omega⟩).1).verts
+      v ∈ (letterPath I.L I.r 0 (sel ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; wr_omega⟩).1).verts
   hD2_parts : ∀ i : Fin (3 * I.n + 2),
     ∀ v ∈ ((G.sph ⟨1, by decide⟩).D i).verts,
       v ∈ (I.C ⟨(I.c + Wall.lemma106L I.p + 1) + 1 + i.1,
         planarMergeRingLt i.2 (bandStep_g_room cc.hn cc.hc_room)⟩).verts ∨
-      v ∈ (letterPath I.L I.r 0 (sel ⟨2 + i.1, by have := cc.hn; have := i.2; omega⟩).1).verts
+      v ∈ (letterPath I.L I.r 0 (sel ⟨2 + i.1, by have := cc.hn; have := i.2; wr_omega⟩).1).verts
   hD_det : ∀ i : Fin (3 * I.n + 2),
-    let kR : Fin (8 * I.n) := ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; omega⟩
-    let kL : Fin (8 * I.n) := ⟨2 + i.1, by have := cc.hn; have := i.2; omega⟩
+    let kR : Fin (8 * I.n) := ⟨8 * I.n - 3 - i.1, by have := cc.hn; have := i.2; wr_omega⟩
+    let kL : Fin (8 * I.n) := ⟨2 + i.1, by have := cc.hn; have := i.2; wr_omega⟩
     let radX (k : Fin (8 * I.n)) : Path :=
-      I.P (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      I.P (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
     let radY (k : Fin (8 * I.n)) : Path :=
-      I.P (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      I.P (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
     let bx (k : Fin (8 * I.n)) : ℕ :=
-      cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
     let by_ (k : Fin (8 * I.n)) : ℕ :=
-      cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
     let Ci := I.C ⟨(I.c + Wall.lemma106L I.p + 1) + 1 + i.1,
       planarMergeRingLt i.2 (bandStep_g_room cc.hn cc.hc_room)⟩
     let ciMask := markListMask I.S.graph.n Ci.verts
@@ -490,14 +490,14 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
     (st_drawn : DrawnIsolatedStrip cc.rc.S_g (stripZ cc.rc.S_g st.M_Z) (8 * I.n) (bandStep_8n_ge2 cc.hn))
     (hZg_card : (stripZ cc.rc.S_g st.M_Z).card ≤ Wall.lemma106A I.p)
     (hZg_props : ∀ z ∈ stripZ cc.rc.S_g st.M_Z, z < cc.rc.S_g.graph.n ∧ z ∉ cc.rc.S_g.sites ∧
-      z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩).verts ∧
-      z ∉ (cc.rc.T_g.outerSubgraph cc.rc.arcChoice_g (cc.rc.T_g.fullTrace cc.rc.hR_g (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩) (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; omega⟩))).verts)
+      z ∉ (cc.rc.C_sub ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩).verts ∧
+      z ∉ (cc.rc.T_g.outerSubgraph cc.rc.arcChoice_g (cc.rc.T_g.fullTrace cc.rc.hR_g (cc.rc.hN_g.grounded ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩) (cc.rc.hN_g.avoids_center ⟨I.c + 1 + (I.p + 17), by simp [Wall.lemma106L]; wr_omega⟩))).verts)
     (hsel_mono : StrictMono sel)
     (hst_paths : ∀ k : Fin (8 * I.n), (st_drawn.rails k).IsPathIn cc.rc.S_g.graph {v | v < cc.rc.S_g.graph.n} {e | e < cc.rc.S_g.graph.m})
     (hst_orig : ∀ k : Fin (8 * I.n),
       let q := letterPath I.L I.r 0 (sel k).1
-      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
-      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; omega⟩)
+      let bX := cc.bRay (I.blk ⟨(sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
+      let bY := cc.bRay (I.blk ⟨2 * I.r - 1 - (sel k).1, by simp [BandKind.blocks]; have := (sel k).2; wr_omega⟩)
       let P_sub_k := pullPath cc.rc.vInv cc.rc.eInv (q.subpath bX (q.verts.length - 1 - bY))
       (st_drawn.rails k).verts = P_sub_k.verts ∧ (st_drawn.rails k).first = P_sub_k.first ∧ (st_drawn.rails k).last = P_sub_k.last)
     (hX'_sub : st_drawn.X'.Sublist ((planarCropBankX (lemma107Planar_r_pos cc.hn cc.hr) I.P I.blk cc.rc.Ω_g cc.bRay).map cc.rc.vInv))
@@ -592,7 +592,7 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       have hrl := congrArg List.length hrot
       simp only [NodeMap.faceLabs, Map.faceFlags, List.length_map, List.length_ofFn,
         List.length_rotate, List.length_append, List.length_singleton] at hbl hrl
-      omega
+      wr_omega
     exact hfl_x1.symm.trans (hfl_eq.trans hfl_b1)
   have hx1_iter : M_A.faceStep^[rb_det.shift] holeA = x1_math := by
     dsimp only [x1_math]
@@ -749,13 +749,13 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       obtain ⟨⟨hA, hAeq⟩, -, -⟩ := refExp.hrefsR k hkge
       have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
         have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; omega
+        rw [List.length_append] at hlen; have := k.2; wr_omega
       rw [hφ_val _ _ hAeq, hφ_inR _ hA, ← hfaceAs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
       have hkR : k.1 - cc.rc.outerCells.length < rb_det.faceAs_R.length := hfaceAs_R_len.symm ▸ hk'
       have hlenA : (rb_det.faceAs_A.map mapA_fn).length = cc.rc.outerCells.length := by
         rw [List.length_map, hfaceAs_A_len]
       rw [List.getD_eq_getElem rb_det.faceAs_R 0 hkR,
-        getElem_eq_append_right hsurfFaceAs_det (by omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
+        getElem_eq_append_right hsurfFaceAs_det (by wr_omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
         List.getElem_map]; simp only [hlenA]
   have hsurfFaceBs_eq : ∀ k : Fin rb.surfCells.length,
       rb_det.surfFaceBs.getD k.1 0 = (φ_ref.e (rb.surfRefs k).faceB).1 := by
@@ -774,13 +774,13 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       obtain ⟨-, ⟨hB, hBeq⟩, -⟩ := refExp.hrefsR k hkge
       have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
         have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; omega
+        rw [List.length_append] at hlen; have := k.2; wr_omega
       rw [hφ_val _ _ hBeq, hφ_inR _ hB, ← hfaceBs_R ⟨k.1 - cc.rc.outerCells.length, hk'⟩]
       have hkR : k.1 - cc.rc.outerCells.length < rb_det.faceBs_R.length := hfaceBs_R_len.symm ▸ hk'
       have hlenA : (rb_det.faceBs_A.map mapA_fn).length = cc.rc.outerCells.length := by
         rw [List.length_map, hfaceBs_A_len]
       rw [List.getD_eq_getElem rb_det.faceBs_R 0 hkR,
-        getElem_eq_append_right hsurfFaceBs_det (by omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
+        getElem_eq_append_right hsurfFaceBs_det (by wr_omega) (by rw [hlenA, List.length_map]; exact hkR) hlt_tot,
         List.getElem_map]; simp only [hlenA]
   have hsurfChord_eq : ∀ k : Fin rb.surfCells.length, ∀ a ∈ rb.surfCells[k].ports,
       ∀ b ∈ rb.surfCells[k].ports, a ≠ b →
@@ -799,7 +799,7 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
       have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
       have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
         have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; omega
+        rw [List.length_append] at hlen; have := k.2; wr_omega
       have hcell_eq : rb.surfCells[k] = (liftRectCells cc.rc rcert.rect)[k.1 - cc.rc.outerCells.length]'hk' :=
         getElem_eq_append_right refExp.hsurfCells hkge hk' k.2
       rw [hcell_eq] at ha hb
@@ -834,7 +834,7 @@ private theorem planarRefBandDet_cert_aux (I : Lemma107PlanarInput) (hpre : I.Pr
     · have hkge : cc.rc.outerCells.length ≤ k.1 := not_lt.mp hk
       have hk' : k.1 - cc.rc.outerCells.length < (liftRectCells cc.rc rcert.rect).length := by
         have hlen := congrArg List.length refExp.hsurfCells
-        rw [List.length_append] at hlen; have := k.2; omega
+        rw [List.length_append] at hlen; have := k.2; wr_omega
       have hcell_eq : rb.surfCells[k] = (liftRectCells cc.rc rcert.rect)[k.1 - cc.rc.outerCells.length]'hk' :=
         getElem_eq_append_right refExp.hsurfCells hkge hk' k.2
       have hface : mapR_fn (rb_det.faceAs_R.getD (k.1 - cc.rc.outerCells.length) 0) =

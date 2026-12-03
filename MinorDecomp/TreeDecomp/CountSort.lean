@@ -54,7 +54,7 @@ lemma csBucketStart_mono (kf : ℕ) (L : List (List ℕ)) {a b : ℕ} (h : a ≤
     csBucketStart kf L a ≤ csBucketStart kf L b := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => rw [csBucketStart_succ]; omega
+  | step _ ih => rw [csBucketStart_succ]; wr_omega
 
 lemma length_csBucket (kf : ℕ) (L : List (List ℕ)) (k : ℕ) :
     (csBucket kf k L).length = csCntKey kf L L.length k := by
@@ -98,7 +98,7 @@ theorem countSortList_perm {B kf : ℕ} {L : List (List ℕ)}
       | succ n ih =>
         rw [countSortList_succ, List.count_append, ih]
         by_cases hlt : x.getD kf 0 < n
-        · have hne : x.getD kf 0 ≠ n := by omega
+        · have hne : x.getD kf 0 ≠ n := by wr_omega
           have h0 : (csBucket kf n L).count x = 0 := by
             rw [List.count_eq_zero]
             intro hmem
@@ -111,13 +111,13 @@ theorem countSortList_perm {B kf : ℕ} {L : List (List ℕ)}
               rw [List.count_filter]
               simp [List.getD_eq_getElem?_getD] at heq ⊢
               exact heq
-            rw [ite_neg' hlt, ite_pos' (by omega : x.getD kf 0 < n + 1), Nat.zero_add, hcb]
+            rw [ite_neg' hlt, ite_pos' (by wr_omega : x.getD kf 0 < n + 1), Nat.zero_add, hcb]
           · have h0 : (csBucket kf n L).count x = 0 := by
               rw [List.count_eq_zero]
               intro hmem
               simp only [csBucket, List.mem_filter, decide_eq_true_eq] at hmem
               exact heq hmem.2
-            rw [ite_neg' hlt, ite_neg' (by omega : ¬ x.getD kf 0 < n + 1), h0]
+            rw [ite_neg' hlt, ite_neg' (by wr_omega : ¬ x.getD kf 0 < n + 1), h0]
     rw [hcount B, ite_pos' hx]
   · have hL0 : L.count x = 0 := List.count_eq_zero.mpr fun hm => hx (hB x hm)
     have hC0 : (countSortList B kf L).count x = 0 := by
@@ -165,7 +165,7 @@ theorem countSortList_stable {B kf : ℕ} {L : List (List ℕ)} {R : List ℕ �
   · refine (List.pairwise_lt_range).imp_of_mem ?_
     intro k₁ k₂ _ _ hlt a ha b hb
     simp only [csBucket, List.mem_filter, decide_eq_true_eq] at ha hb
-    exact Or.inl (by omega)
+    exact Or.inl (by wr_omega)
 
 /-- Record `i` of `L`, with key `k = L[i].getD kf 0`, sits at index `csCntKey kf L i k` of
 `csBucket kf k L`. -/
@@ -193,7 +193,7 @@ lemma csBucket_getElem_cntKey {kf : ℕ} {L : List (List ℕ)} {i : ℕ} (hi : i
             r :: csBucket kf (L[i].getD kf 0) L := by
           unfold csBucket
           rw [List.filter_cons, ite_pos' (decide_eq_true hr)]
-        refine ⟨by rw [hcnt, hbk, List.length_cons]; omega, ?_⟩
+        refine ⟨by rw [hcnt, hbk, List.length_cons]; wr_omega, ?_⟩
         simp only [hcnt, hbk, List.getElem_cons_succ]
         exact heq
       · have hcnt : csCntKey kf (r :: L) (i + 1) (L[i].getD kf 0) =
@@ -216,20 +216,20 @@ lemma countSortList_getElem {B kf : ℕ} {L : List (List ℕ)} {k r : ℕ}
     (hlt : csBucketStart kf L k + r < (countSortList B kf L).length) :
     (countSortList B kf L)[csBucketStart kf L k + r]'hlt = (csBucket kf k L)[r]'hr := by
   induction B with
-  | zero => omega
+  | zero => wr_omega
   | succ B ih =>
     simp only [countSortList_succ] at hlt ⊢
     rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hk' | rfl
     · have hlt' : csBucketStart kf L k + r < (countSortList B kf L).length := by
         rw [length_countSortList_eq_start]
-        have hm := csBucketStart_mono kf L (show k + 1 ≤ B by omega)
-        rw [csBucketStart_succ] at hm; omega
+        have hm := csBucketStart_mono kf L (show k + 1 ≤ B by wr_omega)
+        rw [csBucketStart_succ] at hm; wr_omega
       rw [List.getElem_append_left hlt', ih hk' hlt']
     · have hge : (countSortList k kf L).length ≤ csBucketStart kf L k + r := by
-        rw [length_countSortList_eq_start]; omega
+        rw [length_countSortList_eq_start]; wr_omega
       rw [List.getElem_append_right hge]
       have hsub : csBucketStart kf L k + r - (countSortList k kf L).length = r := by
-        rw [length_countSortList_eq_start]; omega
+        rw [length_countSortList_eq_start]; wr_omega
       simp [hsub]
 
 /-- Record `i` of `L` sits at index `csBucketStart kf L (L[i].getD kf 0) + csCntKey kf L i (L[i].getD kf 0)`
@@ -244,8 +244,8 @@ lemma countSortList_getElem_of_index {B kf : ℕ} {L : List (List ℕ)} {i : ℕ
   have hq : csBucketStart kf L (L[i].getD kf 0) + csCntKey kf L i (L[i].getD kf 0) <
       (countSortList B kf L).length := by
     rw [length_countSortList_eq_start]
-    have hm := csBucketStart_mono kf L (show L[i].getD kf 0 + 1 ≤ B by omega)
-    rw [csBucketStart_succ] at hm; omega
+    have hm := csBucketStart_mono kf L (show L[i].getD kf 0 + 1 ≤ B by wr_omega)
+    rw [csBucketStart_succ] at hm; wr_omega
   exact ⟨hq, (countSortList_getElem hk hr hq).trans heq⟩
 
 /-! ## Step 1: Counting keys (`csCount`) -/
@@ -314,20 +314,20 @@ theorem csCount_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       rw [hflat]
       have : i * m + m ≤ L.length * m := by
         rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right m hhi
-      omega
+      wr_omega
     have hk_eq : L.flatten[i * m + kf]'hkf_lt = L[i].getD kf 0 :=
       (h.getD_key 0 hhi h_1 hkf_lt).symm
     have hk_lt : L.flatten[i * m + kf]'hkf_lt < B := by
       rw [hk_eq]; exact h_2 L[i] (List.getElem_mem hhi)
     have hcl := length_csCountList B kf L i
     have hcnt_le : csCntKey kf L i (L[i].getD kf 0) < L.length := by
-      have := csCntKey_le kf L i (L[i].getD kf 0); omega
+      have := csCntKey_le kf L i (L[i].getD kf 0); wr_omega
     have hoff_next : (i + 1) * m ≤ L.length * m := Nat.mul_le_mul_right m hhi
     sep_words
     sep_run
-    · rw [csCountList_getElem, hk, hk_eq]; omega
+    · rw [csCountList_getElem, hk, hk_eq]; wr_omega
     · have : i * m + m = (i + 1) * m := by ring
-      omega
+      wr_omega
     · rw [csCountList_getElem, hk, hk_eq]
       exact csCountList_succ hhi
   · sep_run
@@ -349,7 +349,7 @@ lemma csOffList_getElem {B kf : ℕ} {L : List (List ℕ)} {j k : ℕ}
 
 lemma sum_take_csCountList (B kf : ℕ) (L : List (List ℕ)) {k : ℕ} (hk : k < B) :
     ((csCountList B kf L L.length).take (k + 1)).sum = csBucketStart kf L (k + 1) := by
-  rw [csCountList, ← List.map_take, List.take_range, Nat.min_eq_left (by omega), csBucketStart]
+  rw [csCountList, ← List.map_take, List.take_range, Nat.min_eq_left (by wr_omega), csBucketStart]
   simp [length_csBucket]
 
 lemma prefixSumList_csCountList (B kf : ℕ) (L : List (List ℕ)) :
@@ -366,7 +366,7 @@ lemma sum_csCountList {B kf : ℕ} {L : List (List ℕ)}
     have hnil : L = [] := by
       cases L with
       | nil => rfl
-      | cons r _ => exact absurd (hB r (by simp)) (by omega)
+      | cons r _ => exact absurd (hB r (by simp)) (by wr_omega)
     simp [csCountList, hnil]
   | succ B =>
     rw [← List.take_of_length_le (le_of_eq (length_csCountList (B + 1) kf L L.length)),
@@ -405,10 +405,10 @@ lemma csDstList_self (B kf m : ℕ) (L : List (List ℕ)) {ys : List ℕ}
   simp only [length_csDstList] at hp
   simp only [csDstList, List.getElem_map, List.getElem_range]
   rw [ite_neg']
-  · exact List.getD_eq_getElem _ _ (by omega)
+  · exact List.getD_eq_getElem _ _ (by wr_omega)
   · rintro ⟨k, _, h1, h2⟩
     rw [csBucketStart_succ, length_csBucket] at h2
-    omega
+    wr_omega
 
 private lemma exists_csBucket_block {B kf : ℕ} {L : List (List ℕ)} {q : ℕ}
     (hq : q < csBucketStart kf L B) :
@@ -418,8 +418,8 @@ private lemma exists_csBucket_block {B kf : ℕ} {L : List (List ℕ)} {q : ℕ}
   | succ B ih =>
     by_cases h : q < csBucketStart kf L B
     · obtain ⟨k, hk, h1, h2⟩ := ih h
-      exact ⟨k, by omega, h1, h2⟩
-    · exact ⟨B, by omega, by omega, hq⟩
+      exact ⟨k, by wr_omega, h1, h2⟩
+    · exact ⟨B, by wr_omega, by wr_omega, hq⟩
 
 lemma csDstList_zero {B kf m : ℕ} {L : List (List ℕ)} {ys : List ℕ}
     (hU : Uniform m L) (hB : ∀ r ∈ L, r.getD kf 0 < B) :
@@ -432,7 +432,7 @@ lemma csDstList_zero {B kf m : ℕ} {L : List (List ℕ)} {ys : List ℕ}
   have hdiv : p / m < csBucketStart kf L B := by
     rw [csBucketStart_eq_length hB]
     exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hp)
-  rw [ite_pos' (exists_csBucket_block hdiv), List.getD_eq_getElem _ _ (by omega)]
+  rw [ite_pos' (exists_csBucket_block hdiv), List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-- Placing record `i` at its target slot `q = csBucketStart k + csCntKey i k` updates `csDstList`
 from `i + 1` to `i`. -/
@@ -444,9 +444,9 @@ lemma csDstList_place {B kf m : ℕ} {L : List (List ℕ)} {ys : List ℕ} {i : 
     D.take (q * m) ++ ((L.flatten.drop (i * m)).take m ++ D.drop (q * m + m)) =
       csDstList B kf m L ys i := by
   dsimp only
-  set k := L[i].getD kf 0 with hk_def
-  set q := csBucketStart kf L k + csCntKey kf L i k with hq_def
-  set D := csDstList B kf m L ys (i + 1)
+  wr_set k := L[i].getD kf 0 with hk_def
+  wr_set q := csBucketStart kf L k + csCntKey kf L i k with hq_def
+  wr_set D := csDstList B kf m L ys (i + 1)
   have hUc := countSortList_uniform hU hB
   have hflat : L.flatten.length = L.length * m := hU.length_flatten
   have hflat_c : (countSortList B kf L).flatten.length = L.length * m := by
@@ -460,13 +460,13 @@ lemma csDstList_place {B kf m : ℕ} {L : List (List ℕ)} {ys : List ℕ} {i : 
     rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right m hq_ltL
   have hslice : (L.flatten.drop (i * m)).take m = L[i] := hU.slice hi
   have hLi_len : L[i].length = m := hU L[i] (List.getElem_mem hi)
-  have hqm_le : q * m ≤ L.length * m := by omega
+  have hqm_le : q * m ≤ L.length * m := by wr_omega
   have htot : (D.take (q * m) ++ ((L.flatten.drop (i * m)).take m ++ D.drop (q * m + m))).length =
       L.length * m := by
     rw [hslice]
     simp only [List.length_append, List.length_take, List.length_drop, hDlen, hLi_len,
       Nat.min_eq_left hqm_le]
-    omega
+    wr_omega
   have hiff_of_ne : ∀ r : ℕ, r ≠ q →
       ((∃ k' < B, csBucketStart kf L k' + csCntKey kf L (i + 1) k' ≤ r ∧
           r < csBucketStart kf L (k' + 1)) ↔
@@ -477,60 +477,60 @@ lemma csDstList_place {B kf m : ℕ} {L : List (List ℕ)} {ys : List ℕ} {i : 
     · refine ⟨k', hk', ?_, hb⟩
       have := csCntKey_succ (kf := kf) hi k'
       rw [← hk_def] at this
-      split_ifs at this <;> omega
+      split_ifs at this <;> wr_omega
     · refine ⟨k', hk', ?_, hb⟩
       have := csCntKey_succ (kf := kf) hi k'
       rw [← hk_def] at this
       split_ifs at this with heq
-      · subst heq; omega
-      · omega
+      · subst heq; wr_omega
+      · wr_omega
   refine List.ext_getElem (by rw [htot, length_csDstList]) fun p hp _ => ?_
   rw [htot] at hp
   simp only [hslice]
   have hleft_len : (D.take (q * m)).length = q * m := by
     simp [hDlen, Nat.min_eq_left hqm_le]
   by_cases h1 : p < q * m
-  · rw [List.getElem_append_left (by omega), List.getElem_take]
+  · rw [List.getElem_append_left (by wr_omega), List.getElem_take]
     simp only [D, csDstList, List.getElem_map, List.getElem_range]
     have hne : p / m ≠ q := by
       intro hdiv
       have := Nat.div_mul_le_self p m
-      rw [hdiv] at this; omega
+      rw [hdiv] at this; wr_omega
     simp only [hiff_of_ne (p / m) hne]
-  · rw [List.getElem_append_right (by omega)]
+  · rw [List.getElem_append_right (by wr_omega)]
     simp only [hleft_len]
     by_cases h2 : p < q * m + m
-    · have ht : p - q * m < m := by omega
-      rw [List.getElem_append_left (by omega)]
+    · have ht : p - q * m < m := by wr_omega
+      rw [List.getElem_append_left (by wr_omega)]
       simp only [csDstList, List.getElem_map, List.getElem_range]
       have hdiv : p / m = q := by
-        have hp_eq : p = (p - q * m) + m * q := by rw [Nat.mul_comm m q]; omega
+        have hp_eq : p = (p - q * m) + m * q := by rw [Nat.mul_comm m q]; wr_omega
         rw [hp_eq, Nat.add_mul_div_left _ _ hm, Nat.div_eq_of_lt ht, Nat.zero_add]
       have hk_lt : k < B := hB L[i] (List.getElem_mem hi)
       have hcnt_lt : csCntKey kf L i k < (csBucket kf k L).length :=
         (csBucket_getElem_cntKey (kf := kf) hi).1
       have hcond : ∃ k' < B, csBucketStart kf L k' + csCntKey kf L i k' ≤ p / m ∧
           p / m < csBucketStart kf L (k' + 1) :=
-        ⟨k, hk_lt, by rw [hdiv, hq_def], by rw [hdiv, hq_def, csBucketStart_succ]; omega⟩
-      rw [ite_pos' hcond, List.getD_eq_getElem _ _ (by omega)]
-      have hidx : q * m + (p - q * m) = p := by omega
-      have hget := hUc.getElem_flatten hq_lt ht (by omega)
-      have hget' : (countSortList B kf L).flatten[p]'(by omega) =
-          L[i][p - q * m]'(by omega) := by
+        ⟨k, hk_lt, by rw [hdiv, hq_def], by rw [hdiv, hq_def, csBucketStart_succ]; wr_omega⟩
+      rw [ite_pos' hcond, List.getD_eq_getElem _ _ (by wr_omega)]
+      have hidx : q * m + (p - q * m) = p := by wr_omega
+      have hget := hUc.getElem_flatten hq_lt ht (by wr_omega)
+      have hget' : (countSortList B kf L).flatten[p]'(by wr_omega) =
+          L[i][p - q * m]'(by wr_omega) := by
         have hlen_c : (countSortList B kf L)[q].length = m := hUc _ (List.getElem_mem hq_lt)
-        have hstep1 : (countSortList B kf L).flatten[p]'(by omega) =
-            (countSortList B kf L).flatten[q * m + (p - q * m)]'(by omega) := by
-          congr 1; omega
-        exact hstep1.trans (hget.trans (List.getElem_of_eq hq_eq (by omega)))
+        have hstep1 : (countSortList B kf L).flatten[p]'(by wr_omega) =
+            (countSortList B kf L).flatten[q * m + (p - q * m)]'(by wr_omega) := by
+          congr 1; wr_omega
+        exact hstep1.trans (hget.trans (List.getElem_of_eq hq_eq (by wr_omega)))
       exact hget'.symm
-    · rw [List.getElem_append_right (by omega)]
+    · rw [List.getElem_append_right (by wr_omega)]
       simp only [hLi_len, List.getElem_drop]
-      have hidx : q * m + m + (p - q * m - m) = p := by omega
+      have hidx : q * m + m + (p - q * m - m) = p := by wr_omega
       simp only [hidx, D, csDstList, List.getElem_map, List.getElem_range]
       have hne : p / m ≠ q := by
         intro hdiv
         have := Nat.lt_div_mul_add (a := p) hm
-        rw [hdiv] at this; omega
+        rw [hdiv] at this; wr_omega
       simp only [hiff_of_ne (p / m) hne]
 
 /-- Scatter `n` records of width `m` from `src` into `dst` backwards using prefix sums `cnt`. -/
@@ -575,21 +575,21 @@ theorem csFill_meets {w : ℕ} {p : Program} {f copySliceP : ℕ}
       [Assn.list src L.flatten, Assn.list cnt (csOffList B kf L st.1),
        Assn.list dst (csDstList B kf m L ys st.1)]⟩ : SInv))
     (fun st => st.1) from (L.length, 0, 0, 0) with ⟨j, k, q, x⟩
-  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by omega⟩
-    have hi : i < L.length := by omega
+  · obtain ⟨i, rfl⟩ : ∃ i, j = i + 1 := ⟨j - 1, by wr_omega⟩
+    have hi : i < L.length := by wr_omega
     have hkf_lt : i * m + kf < L.flatten.length := by
       rw [hflat]
       have : i * m + m ≤ L.length * m := by
         rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right m hi
-      omega
+      wr_omega
     have hk_eq : L.flatten[i * m + kf]'hkf_lt = L[i].getD kf 0 :=
       (hU.getD_key 0 hi hkf hkf_lt).symm
     have hk_lt : L.flatten[i * m + kf]'hkf_lt < B := by
       rw [hk_eq]; exact hB L[i] (List.getElem_mem hi)
     have hol := length_csOffList B kf L (i + 1)
     have hdl := length_csDstList B kf m L ys (i + 1)
-    have hoff_sub : (i + 1) * m - m = i * m := by rw [Nat.succ_mul]; omega
-    have hO : (csOffList B kf L (i + 1))[L.flatten[i * m + kf]'hkf_lt]'(by omega) =
+    have hoff_sub : (i + 1) * m - m = i * m := by rw [Nat.succ_mul]; wr_omega
+    have hO : (csOffList B kf L (i + 1))[L.flatten[i * m + kf]'hkf_lt]'(by wr_omega) =
         csBucketStart kf L (L[i].getD kf 0) + csCntKey kf L i (L[i].getD kf 0) + 1 := by
       rw [csOffList_getElem, hk_eq, csCntKey_succ hi, ite_pos' rfl, Nat.add_assoc]
     obtain ⟨hq_lt, _⟩ := countSortList_getElem_of_index (B := B) (kf := kf) hB hi
@@ -604,7 +604,7 @@ theorem csFill_meets {w : ℕ} {p : Program} {f copySliceP : ℕ}
     sep_words
     sep_step
     sep_step
-    rw [hoff_sub] at hoff_1; subst hoff_1
+    rw [hoff_sub] at hoff; subst hoff
     sep_step
     subst k_1
     sep_step
@@ -665,7 +665,7 @@ theorem countSortRec_meets {w : ℕ} {p : Program} {f fillP cntP preP fillRecP :
   rw [prefixSumList_csCountList cs.length kf L, hcs]
   sep_step
   sep_run
-  simp only [countSortRecCost, length_csCountList]; push_cast; nlinarith
+  simp only [countSortRecCost, length_csCountList]; push_cast; wr_nlinarith
 
 /-! ## Module -/
 

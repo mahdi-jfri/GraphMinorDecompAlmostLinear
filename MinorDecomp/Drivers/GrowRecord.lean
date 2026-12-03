@@ -78,7 +78,7 @@ private theorem growRecordHeader (a : ℕ) :
 
 private theorem drawing_length_le_split (K : List ℕ) (edges : List (ℕ × ℕ))
     (E : Option AlmostEmbedding) : (splitDrawingWords E).length ≤ (splitWords K edges E).length := by
-  cases E <;> simp [splitDrawingWords, splitWords] <;> omega
+  cases E <;> simp [splitDrawingWords, splitWords] <;> wr_omega
 
 private theorem drawing_length_relabel (E : Option AlmostEmbedding) (f : ℕ → ℕ) :
     (splitDrawingWords (E.map fun A => A.relabel f)).length = (splitDrawingWords E).length := by
@@ -99,13 +99,13 @@ theorem saveGrowRecord_meets {w : ℕ} {p : Program} {f nodeP : ℕ}
   change D ≤ len at hD
   have hb : out + 5 + 1 + marks.length + len < 2 ^ w := by
     unfold growRecordSpace at hfit
-    omega
+    wr_omega
   let b := out + 5
   let d := b + 1 + marks.length
   have hspace : growRecordSpace marks.length len + r =
       5 + (1 + (marks.length + (D + (len - D + r)))) := by
     unfold growRecordSpace
-    omega
+    wr_omega
   rw [hspace]
   sep_apply Assn.free_add' out 5 (1 + (marks.length + (D + (len - D + r))))
   sep_apply growRecordHeader out
@@ -138,7 +138,7 @@ theorem saveGrowRecord_meets {w : ℕ} {p : Program} {f nodeP : ℕ}
   sep_apply (Assn.free_add' (d + D) (len - D) r)
   have hdlen : d + D + (len - D) = out + growRecordSpace marks.length len := by
     dsimp [d, b, growRecordSpace]
-    omega
+    wr_omega
   rw [hdlen]
   obtain ⟨DeadRec, hDeadRec_eq⟩ : ∃ DeadRec : Assn,
       DeadRec =
@@ -178,20 +178,20 @@ theorem saveGrowRecord_meets {w : ℕ} {p : Program} {f nodeP : ℕ}
             Assn.block (out + 5 + (1 + marks.length)) len := by
           congr 1
           · congr 1
-            rw [show b + 1 + xs.length = b + (1 + xs.length) by omega, ← Assn.block_add]
+            rw [show b + 1 + xs.length = b + (1 + xs.length) by wr_omega, ← Assn.block_add]
             dsimp only [b]
-            exact congrArg (Assn.block _) (by omega)
-          · rw [← Assn.block_add, show d = out + 5 + (1 + marks.length) by dsimp only [d, b]; omega]
-            exact congrArg (Assn.block _) (by omega)
+            exact congrArg (Assn.block _) (by wr_omega)
+          · rw [← Assn.block_add, show d = out + 5 + (1 + marks.length) by dsimp only [d, b]; wr_omega]
+            exact congrArg (Assn.block _) (by wr_omega)
       _ = Assn.block out (growRecordSpace marks.length len) := by
           rw [← Assn.block_add,
-            show out + 5 + (1 + marks.length) = out + (5 + (1 + marks.length)) by omega,
+            show out + 5 + (1 + marks.length) = out + (5 + (1 + marks.length)) by wr_omega,
             ← Assn.block_add]
           rfl
   sep_apply (show Assn.block (b + 1 + xs.length) (marks.length - xs.length) *
       Assn.free (d + D) (len - D) = growRecDead DeadRec from hDeadRec_eq.symm)
   sep_run
   unfold growRecordSpace
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -234,12 +234,12 @@ private lemma pack4_free_split (p l0 l1 l2 l3 cap : ℕ) (h : l0 + l1 + l2 + l3 
     Assn.free p l0 * Assn.free (p + l0) l1 * Assn.free (p + (l0 + l1)) l2 *
     Assn.free (p + (l0 + l1 + l2)) l3 *
     Assn.free (p + (l0 + l1 + l2 + l3)) (cap - (l0 + l1 + l2 + l3)) := by
-  have h1 : l0 + l1 + l2 + l3 = l0 + (l1 + (l2 + l3)) := by omega
+  have h1 : l0 + l1 + l2 + l3 = l0 + (l1 + (l2 + l3)) := by wr_omega
   rw [lhRunSph_free_peel_le p (l0 + l1 + l2 + l3) cap h, h1,
     lhRunSph_free_peel p l0, lhRunSph_free_peel (p + l0) l1,
-    show p + l0 + l1 = p + (l0 + l1) by omega,
+    show p + l0 + l1 = p + (l0 + l1) by wr_omega,
     lhRunSph_free_peel (p + (l0 + l1)) l2,
-    show p + (l0 + l1) + l2 = p + (l0 + l1 + l2) by omega]
+    show p + (l0 + l1) + l2 = p + (l0 + l1 + l2) by wr_omega]
   ac_rfl
 
 private lemma pack2_join (p : ℕ) (a b : List ℕ) :
@@ -265,18 +265,18 @@ theorem lhRunHostPackCh2_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
   rcases hOk with ⟨hChL, ho0, ho1, ha0, hb0, hl0, hp0, ha1, hb1, hl1, hp1,
     hCap, hpCh, hpP0, hpP1, hpI1, hpI2, hpPO, hpPF, hw48⟩
   dsimp only [lhRunHostPackCh2Cost]
-  have hw1 : 1 < 2 ^ w := by omega
-  have hpFl0 : x.pPhiF + x.Φ0.length < 2 ^ w := by omega
-  have hpFl01 : x.pPhiF + x.Φ0.length + x.Φ1.length < 2 ^ w := by omega
-  have hl01w : x.Φ0.length + x.Φ1.length < 2 ^ w := by omega
-  have ha0' := getElem_of_getD (by omega) ha0
-  have hb0' := getElem_of_getD (by omega) hb0
-  have hl0' := getElem_of_getD (by omega) hl0
-  have hp0' := getElem_of_getD (by omega) hp0
-  have ha1' := getElem_of_getD (by omega) ha1
-  have hb1' := getElem_of_getD (by omega) hb1
-  have hl1' := getElem_of_getD (by omega) hl1
-  have hp1' := getElem_of_getD (by omega) hp1
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hpFl0 : x.pPhiF + x.Φ0.length < 2 ^ w := by wr_omega
+  have hpFl01 : x.pPhiF + x.Φ0.length + x.Φ1.length < 2 ^ w := by wr_omega
+  have hl01w : x.Φ0.length + x.Φ1.length < 2 ^ w := by wr_omega
+  have ha0' := getElem_of_getD (by wr_omega) ha0
+  have hb0' := getElem_of_getD (by wr_omega) hb0
+  have hl0' := getElem_of_getD (by wr_omega) hl0
+  have hp0' := getElem_of_getD (by wr_omega) hp0
+  have ha1' := getElem_of_getD (by wr_omega) ha1
+  have hb1' := getElem_of_getD (by wr_omega) hb1
+  have hl1' := getElem_of_getD (by wr_omega) hl1
+  have hp1' := getElem_of_getD (by wr_omega) hp1
   sep_apply (show Assn.free x.pI1 2 = Assn.list x.pI1 [0, 0] from rfl)
   sep_apply (show Assn.free x.pI2 2 = Assn.list x.pI2 [0, 0] from rfl)
   sep_apply (show Assn.free x.pPhiO 3 = Assn.list x.pPhiO [0, 0, 0] from rfl)
@@ -310,14 +310,14 @@ theorem lhRunHostPackCh4_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     ha0, hb0, hl0, hp0, ha1, hb1, hl1, hp1, ha2, hb2, hl2, hp2, ha3, hb3, hl3, hp3,
     hCap, hpCh, hpP0, hpP1, hpP2, hpP3, hpI1, hpI2, hpPO, hpPF, hw48⟩
   dsimp only [lhRunHostPackCh4Cost]
-  have hw1 : 1 < 2 ^ w := by omega
-  have hpF0 : x.pPhiF + x.Φ0.length < 2 ^ w := by omega
-  have hpF01 : x.pPhiF + x.Φ0.length + x.Φ1.length < 2 ^ w := by omega
-  have hpF012 : x.pPhiF + (x.Φ0.length + x.Φ1.length) + x.Φ2.length < 2 ^ w := by omega
-  have hpF0123 : x.pPhiF + (x.Φ0.length + x.Φ1.length + x.Φ2.length) + x.Φ3.length < 2 ^ w := by omega
-  have hl01 : x.Φ0.length + x.Φ1.length < 2 ^ w := by omega
-  have hl012 : x.Φ0.length + x.Φ1.length + x.Φ2.length < 2 ^ w := by omega
-  have hl0123 : x.Φ0.length + x.Φ1.length + x.Φ2.length + x.Φ3.length < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hpF0 : x.pPhiF + x.Φ0.length < 2 ^ w := by wr_omega
+  have hpF01 : x.pPhiF + x.Φ0.length + x.Φ1.length < 2 ^ w := by wr_omega
+  have hpF012 : x.pPhiF + (x.Φ0.length + x.Φ1.length) + x.Φ2.length < 2 ^ w := by wr_omega
+  have hpF0123 : x.pPhiF + (x.Φ0.length + x.Φ1.length + x.Φ2.length) + x.Φ3.length < 2 ^ w := by wr_omega
+  have hl01 : x.Φ0.length + x.Φ1.length < 2 ^ w := by wr_omega
+  have hl012 : x.Φ0.length + x.Φ1.length + x.Φ2.length < 2 ^ w := by wr_omega
+  have hl0123 : x.Φ0.length + x.Φ1.length + x.Φ2.length + x.Φ3.length < 2 ^ w := by wr_omega
   have ha0' := getElem_of_getD (by rw [hChL]; decide) ha0
   have hb0' := getElem_of_getD (by rw [hChL]; decide) hb0
   have hl0' := getElem_of_getD (by rw [hChL]; decide) hl0

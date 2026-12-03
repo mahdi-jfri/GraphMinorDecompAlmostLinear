@@ -81,11 +81,11 @@ lemma l131EncHdrPref_length (ps : List (List ℕ)) {j : ℕ} (hj : j ≤ ps.leng
     (l131EncHdrPref ps j).length = ps.length + 2 := by
   simp only [l131EncHdrPref, List.length_cons, List.length_append, List.length_take,
     partStarts_length, List.length_drop, List.length_replicate]
-  omega
+  wr_omega
 
 lemma l131EncHdrPref_set_zero (ps : List (List ℕ)) :
     (List.replicate (ps.length + 2) 0).set 0 ps.length = l131EncHdrPref ps 0 := by
-  rw [show ps.length + 2 = (ps.length + 1) + 1 by omega, List.replicate_succ, List.set_cons_zero]
+  rw [show ps.length + 2 = (ps.length + 1) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero]
   rfl
 
 lemma l131EncHdrPref_set_step (ps : List (List ℕ)) {j : ℕ} (hj : j ≤ ps.length) :
@@ -94,15 +94,15 @@ lemma l131EncHdrPref_set_step (ps : List (List ℕ)) {j : ℕ} (hj : j ≤ ps.le
   congr 1
   have hps_len : (partStarts (ps.length + 2) ps).length = ps.length + 1 := partStarts_length _ _
   have hpref_len : ((partStarts (ps.length + 2) ps).take j).length = j := by
-    rw [List.length_take, hps_len]; omega
-  rw [List.set_append, ite_eq_right (by omega), hpref_len, Nat.sub_self, List.take_succ_eq_append_getElem
-    (by rw [hps_len]; omega), List.append_assoc, List.singleton_append]
+    rw [List.length_take, hps_len]; wr_omega
+  rw [List.set_append, ite_eq_right (by wr_omega), hpref_len, Nat.sub_self, List.take_succ_eq_append_getElem
+    (by rw [hps_len]; wr_omega), List.append_assoc, List.singleton_append]
   congr 1
-  have hget : (partStarts (ps.length + 2) ps)[j]'(by rw [hps_len]; omega) = partStart ps j := by
-    rw [← List.getD_eq_getElem _ 0 (by rw [hps_len]; omega)]
+  have hget : (partStarts (ps.length + 2) ps)[j]'(by rw [hps_len]; wr_omega) = partStart ps j := by
+    rw [← List.getD_eq_getElem _ 0 (by rw [hps_len]; wr_omega)]
     exact partStarts_getD (ps.length + 2) ps hj
   rw [hget]
-  have hlt : j < (List.replicate (ps.length + 1) 0).length := by simp; omega
+  have hlt : j < (List.replicate (ps.length + 1) 0).length := by simp; wr_omega
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
 lemma l131EncHdrPref_full (ps : List (List ℕ)) :
@@ -116,7 +116,7 @@ lemma partStart_succ (ps : List (List ℕ)) {j : ℕ} (hj : j < ps.length) :
     partStart ps (j + 1) = partStart ps j + (ps[j]'hj).length := by
   simp only [partStart, List.take_succ_eq_append_getElem hj, List.map_append, List.map_singleton,
     List.sum_append, List.sum_singleton]
-  omega
+  wr_omega
 
 lemma partStart_full (ps : List (List ℕ)) : partStart ps ps.length = (encParts ps).length := by
   simp [partStart, encParts_length]
@@ -128,13 +128,13 @@ lemma partStart_mono (ps : List (List ℕ)) {i j : ℕ} (h : i ≤ j) :
     rw [show ps.take i = (ps.take j).take i by rw [List.take_take, Nat.min_eq_left h]]
     exact List.take_sublist _ _
   have := (hsub.map List.length).sum_le_sum (fun _ _ => Nat.zero_le _)
-  omega
+  wr_omega
 
 lemma partStart_le_encParts (ps : List (List ℕ)) (j : ℕ) :
     partStart ps j ≤ (encParts ps).length := by
   by_cases hj : j ≤ ps.length
   · rw [← partStart_full ps]; exact partStart_mono ps hj
-  · rw [← partStart_full ps]; simp only [partStart, List.take_of_length_le (by omega : ps.length ≤ j),
+  · rw [← partStart_full ps]; simp only [partStart, List.take_of_length_le (by wr_omega : ps.length ≤ j),
       List.take_length]; exact le_rfl
 
 lemma partStart_eq_add_take_flatten (ps : List (List ℕ)) (j : ℕ) :
@@ -150,11 +150,11 @@ lemma assn_encParts_init (hp : ℕ) (ps : List (List ℕ)) (rem : ℕ) :
       Assn.list hp (List.replicate (ps.length + 2) 0) *
       Assn.free (hp + partStart ps 0) ((encParts ps).length - partStart ps 0) *
       Assn.free (hp + (encParts ps).length) rem := by
-  have hle : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+  have hle : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
   rw [Assn.free_add']
   congr 1
   have h1 : (encParts ps).length = (ps.length + 2) + ((encParts ps).length - (ps.length + 2)) := by
-    omega
+    wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   rw [partStart_zero]; rfl
 
@@ -165,8 +165,8 @@ lemma assn_encParts_step (hp : ℕ) (ps : List (List ℕ)) {j : ℕ} (hj : j < p
   have h1 := partStart_succ ps hj
   have h2 := partStart_le_encParts ps (j + 1)
   have heq : (encParts ps).length - partStart ps j =
-      (ps[j]'hj).length + ((encParts ps).length - partStart ps (j + 1)) := by omega
-  rw [heq, Assn.free_add', show hp + partStart ps j + (ps[j]'hj).length = hp + partStart ps (j + 1) by omega]
+      (ps[j]'hj).length + ((encParts ps).length - partStart ps (j + 1)) := by wr_omega
+  rw [heq, Assn.free_add', show hp + partStart ps j + (ps[j]'hj).length = hp + partStart ps (j + 1) by wr_omega]
 
 lemma assn_encParts_append_part (hp : ℕ) (ps : List (List ℕ)) {j : ℕ} (hj : j < ps.length) :
     Assn.list (hp + (ps.length + 2)) (ps.take j).flatten *
@@ -175,7 +175,7 @@ lemma assn_encParts_append_part (hp : ℕ) (ps : List (List ℕ)) {j : ℕ} (hj 
   rw [List.take_succ_eq_append_getElem hj, List.flatten_append, List.flatten_singleton,
       Assn.list_append, partStart_eq_add_take_flatten,
       show hp + (ps.length + 2 + (ps.take j).flatten.length) =
-        hp + (ps.length + 2) + (ps.take j).flatten.length by omega]
+        hp + (ps.length + 2) + (ps.take j).flatten.length by wr_omega]
 
 lemma assn_encParts_finish (hp : ℕ) (ps : List (List ℕ)) :
     Assn.list hp (l131EncHdrPref ps (ps.length + 1)) *
@@ -192,7 +192,7 @@ lemma l131CylPartsForm_length (S : Society) (R : Rendition) (σ : ℕ)
     (l131CylPartsForm S R σ C P masks).length = 9 + 5 * σ + R.cells.length := by
   simp only [l131CylPartsForm, List.length_append, List.length_cons, List.length_nil,
     List.length_ofFn]
-  omega
+  wr_omega
 
 lemma l131PinChordWords_length_le {R : Rendition} (hCyl : R.IsCylindrical)
     (i : Fin R.cells.length) :
@@ -219,8 +219,8 @@ lemma l131CylPartsForm_encParts_ge (S : Society) (R : Rendition) (σ : ℕ)
     have hR := rendition_encode_length R
     have hG : 2 ≤ S.graph.encode.length := by simp [Graph.encode, encPairs]
     have hM := nodeMap_encode_length (l131PinMap R)
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-! ## 6. `Society.encode`, `l131PairEnc`, and Mask Slicing -/
 
@@ -228,20 +228,20 @@ lemma society_encode_graph_len (S : Society) :
     S.graph.encode.length = 2 + 2 * S.graph.m := by
   have h1 := society_encode_length S
   have h2 : S.encode.length = S.graph.encode.length + (1 + S.sites.length) := by
-    simp [Society.encode, encList]; omega
-  omega
+    simp [Society.encode, encList]; wr_omega
+  wr_omega
 
 lemma society_encode_slices (S : Society) :
     let gLen := 2 + 2 * S.graph.m
     (S.encode.drop 0).take gLen = S.graph.encode ∧
-    S.encode[gLen]'(by rw [society_encode_length]; omega) = S.sites.length ∧
+    S.encode[gLen]'(by rw [society_encode_length]; wr_omega) = S.sites.length ∧
     (S.encode.drop (gLen + 1)).take S.sites.length = S.sites := by
   intro gLen
   have hg : S.graph.encode.length = gLen := society_encode_graph_len S
   refine ⟨?_, ?_, ?_⟩
   · simp [Society.encode, ← hg]
   · simp only [Society.encode, encList]
-    rw [List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right (by wr_omega)]
     simp [hg]
   · simp only [Society.encode, encList]
     rw [show S.graph.encode ++ S.sites.length :: S.sites =
@@ -271,7 +271,7 @@ lemma l131EmitItemStart_zero (xs : List (List ℕ × List ℕ)) : l131EmitItemSt
 
 lemma l131EmitItemStart_full (xs : List (List ℕ × List ℕ)) :
     l131EmitItemStart xs xs.length = (l131PairEnc xs).length := by
-  simp [l131EmitItemStart, l131PairEnc]; omega
+  simp [l131EmitItemStart, l131PairEnc]; wr_omega
 
 lemma l131PairEnc_item_slice (xs : List (List ℕ × List ℕ)) {i : ℕ} (hi : i < xs.length) :
     let p := xs[i]'hi
@@ -281,35 +281,35 @@ lemma l131PairEnc_item_slice (xs : List (List ℕ × List ℕ)) {i : ℕ} (hi : 
     pos2 = l131EmitItemStart xs (i + 1) ∧
     pos2 ≤ (l131PairEnc xs).length ∧
     (l131PairEnc xs)[pos0]'(by
-      have : pos0 < pos2 := by omega
+      have : pos0 < pos2 := by wr_omega
       have hle : pos2 ≤ (l131PairEnc xs).length := by
         have h1 : xs = xs.take (i + 1) ++ xs.drop (i + 1) := (List.take_append_drop _ _).symm
         have h2 : pos2 = l131EmitItemStart xs (i + 1) := by
           simp only [pos2, pos1, pos0, p, l131EmitItemStart, List.take_succ_eq_append_getElem hi,
             List.flatMap_append, List.length_append, List.flatMap_singleton, encList, List.length_cons]
-          omega
+          wr_omega
         rw [h2, l131EmitItemStart, l131PairEnc, List.length_cons]
         conv_rhs => rw [h1, List.flatMap_append, List.length_append]
-        omega
-      omega) = p.1.length ∧
+        wr_omega
+      wr_omega) = p.1.length ∧
     ((l131PairEnc xs).drop (pos0 + 1)).take p.1.length = p.1 ∧
     (l131PairEnc xs)[pos1]'(by
       have h1 : xs = xs.take (i + 1) ++ xs.drop (i + 1) := (List.take_append_drop _ _).symm
       have h2 : pos2 = l131EmitItemStart xs (i + 1) := by
         simp only [pos2, pos1, pos0, p, l131EmitItemStart, List.take_succ_eq_append_getElem hi,
           List.flatMap_append, List.length_append, List.flatMap_singleton, encList, List.length_cons]
-        omega
+        wr_omega
       have hle : pos2 ≤ (l131PairEnc xs).length := by
         rw [h2, l131EmitItemStart, l131PairEnc, List.length_cons]
         conv_rhs => rw [h1, List.flatMap_append, List.length_append]
-        omega
-      omega) = p.2.length ∧
+        wr_omega
+      wr_omega) = p.2.length ∧
     ((l131PairEnc xs).drop (pos1 + 1)).take p.2.length = p.2 := by
   intro p pos0 pos1 pos2
   have hpos2_eq : pos2 = l131EmitItemStart xs (i + 1) := by
     simp only [pos2, pos1, pos0, p, l131EmitItemStart, List.take_succ_eq_append_getElem hi,
       List.flatMap_append, List.length_append, List.flatMap_singleton, encList, List.length_cons]
-    omega
+    wr_omega
   have hfm_split : xs.flatMap (fun q => encList q.1 ++ encList q.2) =
       (xs.take i).flatMap (fun q => encList q.1 ++ encList q.2) ++
       (encList p.1 ++ encList p.2) ++
@@ -322,36 +322,36 @@ lemma l131PairEnc_item_slice (xs : List (List ℕ × List ℕ)) {i : ℕ} (hi : 
     simp [List.flatMap_append, List.flatMap_cons, List.append_assoc]
   let pref := xs.length :: (xs.take i).flatMap (fun q => encList q.1 ++ encList q.2)
   let suff := (xs.drop (i + 1)).flatMap (fun q => encList q.1 ++ encList q.2)
-  have hpref_len : pref.length = pos0 := by simp [pref, pos0, l131EmitItemStart]; omega
+  have hpref_len : pref.length = pos0 := by simp [pref, pos0, l131EmitItemStart]; wr_omega
   have hsplit : l131PairEnc xs = pref ++ [p.1.length] ++ p.1 ++ [p.2.length] ++ p.2 ++ suff := by
     unfold l131PairEnc
     rw [hfm_split]
     simp only [pref, suff, encList, List.cons_append, List.nil_append, List.append_assoc]
   have hpos2_le : pos2 ≤ (l131PairEnc xs).length := by
     rw [hsplit]; simp only [List.length_append, hpref_len, List.length_cons, List.length_nil, pos2, pos1]
-    omega
+    wr_omega
   refine ⟨hpos2_eq, hpos2_le, ?_, ?_, ?_, ?_⟩
   · simp only [hsplit, List.append_assoc]
-    rw [List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right (by wr_omega)]
     simp [hpref_len]
   · have h1 : l131PairEnc xs = (pref ++ [p.1.length]) ++ (p.1 ++ ([p.2.length] ++ p.2 ++ suff)) := by
       simpa only [List.append_assoc] using hsplit
     have hl : (pref ++ [p.1.length]).length = pos0 + 1 := by simp [hpref_len]
     rw [h1, List.drop_append, hl, Nat.sub_self, List.drop_zero,
-        List.drop_of_length_le (by omega), List.nil_append, List.take_left]
+        List.drop_of_length_le (by wr_omega), List.nil_append, List.take_left]
   · have h1 : l131PairEnc xs = (pref ++ [p.1.length] ++ p.1) ++ ([p.2.length] ++ (p.2 ++ suff)) := by
       simpa only [List.append_assoc] using hsplit
-    have hl : (pref ++ [p.1.length] ++ p.1).length = pos1 := by simp [hpref_len, pos1]; omega
+    have hl : (pref ++ [p.1.length] ++ p.1).length = pos1 := by simp [hpref_len, pos1]; wr_omega
     simp only [h1]
-    rw [List.getElem_append_right (by omega)]
-    have hz : pos1 - (pref.length + (p.1.length + 1)) = 0 := by omega
+    rw [List.getElem_append_right (by wr_omega)]
+    have hz : pos1 - (pref.length + (p.1.length + 1)) = 0 := by wr_omega
     simp [hz]
   · have h1 : l131PairEnc xs = (pref ++ [p.1.length] ++ p.1 ++ [p.2.length]) ++ (p.2 ++ suff) := by
       simpa only [List.append_assoc] using hsplit
     have hl : (pref ++ [p.1.length] ++ p.1 ++ [p.2.length]).length = pos1 + 1 := by
-      simp [hpref_len, pos1]; omega
+      simp [hpref_len, pos1]; wr_omega
     rw [h1, List.drop_append, hl, Nat.sub_self, List.drop_zero,
-        List.drop_of_length_le (by omega), List.nil_append, List.take_left]
+        List.drop_of_length_le (by wr_omega), List.nil_append, List.take_left]
 
 lemma flatten_ofFn_masks_length {σ m : ℕ} (masks : Fin σ → List ℕ)
     (hm : ∀ i : Fin σ, (masks i).length = m) :
@@ -374,12 +374,12 @@ lemma flatten_ofFn_masks_slice {σ m : ℕ} (masks : Fin σ → List ℕ)
     have h1 : ((List.ofFn masks).take i.1).map List.length = List.replicate i.1 m := by
       apply List.ext_getElem (by simp)
       intro k h1 h2
-      have hk : k < σ := by simp at h1; omega
+      have hk : k < σ := by simp at h1; wr_omega
       simp [hm ⟨k, hk⟩]
     rw [h1, List.sum_replicate, smul_eq_mul]
   conv_lhs => rw [hsplit]
   rw [List.flatten_append, List.flatten_cons, List.drop_append, hpref_len, Nat.sub_self,
-      List.drop_zero, List.drop_of_length_le (by omega), List.nil_append, ← hm i, List.take_left]
+      List.drop_zero, List.drop_of_length_le (by wr_omega), List.nil_append, ← hm i, List.take_left]
 
 /-! ## 7. `l131PinBase` Bounds for `lookupChord` and `l131PinShrunk` -/
 
@@ -407,7 +407,7 @@ private lemma refineCellDet_F_ge (M : NodeMap) (c : Cell) : M.F ≤ (refineCellD
   unfold refineCellDet; split_ifs
   · unfold refineCellAtCorners
     generalize (scanFaceCornersDet M _ _).map (fun t => t.2.1) = cs
-    rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> omega
+    rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> wr_omega
   · exact le_rfl
 
 private lemma refineOrdPrefix_F_mono (M : NodeMap) (cells : List Cell) (center : ℕ)
@@ -417,11 +417,11 @@ private lemma refineOrdPrefix_F_mono (M : NodeMap) (cells : List Cell) (center :
   | refl => exact le_rfl
   | step hle ih =>
     rename_i k
-    have hk : k < cells.length := by omega
+    have hk : k < cells.length := by wr_omega
     rw [refineOrdPrefix_succ_eq M cells center hk]
     split_ifs
-    · exact ih (by omega)
-    · exact le_trans (ih (by omega)) (refineCellDet_F_ge _ _)
+    · exact ih (by wr_omega)
+    · exact le_trans (ih (by wr_omega)) (refineCellDet_F_ge _ _)
 
 /-- For every non-vortex cell `i ≠ R.center`, refining cell `i` adds 4 flags when it has 2 terminals
 and 12 flags when it has 3 terminals, so `l131PinBase R i + 4 ≤ (l131PinMap R).F` (resp. `+ 12`). -/
@@ -467,8 +467,8 @@ lemma l131PinBase_add_le_l131PinMap_F {S : Society} {R : Rendition}
       simp only [List.length_take, List.length_finRange, Nat.min_eq_left (le_of_lt i.2)] at hidx
       simp only [List.getElem_take, List.getElem_finRange] at hget
       have hv : idx = j.1 := by simpa using congrArg Fin.val hget
-      omega
-    exact hdist j i (fun h => by rw [h] at hj_lt; omega) hj.2 hi hcf hf0
+      wr_omega
+    exact hdist j i (fun h => by rw [h] at hj_lt; wr_omega) hj.2 hi hcf hf0
   have hfi : R.cells[i].face < (refineOrdPrefix R.map R.cells R.center i.1).F := by
     rw [hMi_eq]; exact Nat.lt_of_lt_of_le hf0 ms.hF
   have happ_i : (refineOrdPrefix R.map R.cells R.center i.1).AppearsAround ⟨R.cells[i].face, hfi⟩
@@ -498,7 +498,7 @@ lemma l131PinBase_add_le_l131PinMap_F {S : Society} {R : Rendition}
       generalize ((scanFaceCornersDet _ _ _).map fun t => t.2.1) = cs at hlen ⊢
       rcases cs with _ | ⟨_, _ | ⟨_, _ | _⟩⟩ <;> simp at hlen
       rfl
-    omega
+    wr_omega
   · intro h3
     have hlen : ((scanFaceCornersDet (refineOrdPrefix R.map R.cells R.center i.1)
         ⟨R.cells[i].face, hfi⟩ R.cells[i].ports).map fun t => t.2.1).length = 3 := by
@@ -509,7 +509,7 @@ lemma l131PinBase_add_le_l131PinMap_F {S : Society} {R : Rendition}
       generalize ((scanFaceCornersDet _ _ _).map fun t => t.2.1) = cs at hlen ⊢
       rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> simp at hlen
       rfl
-    omega
+    wr_omega
 
 end
 

@@ -39,7 +39,7 @@ private theorem growEdgeStream_eq_of_pos (i : ℕ) (xs : List GrowSavedNode) (hi
   induction xs generalizing i with
   | nil => rfl
   | cons x xs ih =>
-    have hi' : 0 < i + 1 := by omega
+    have hi' : 0 < i + 1 := by wr_omega
     rw [growEdgeStream, List.zipIdx_cons]
     simp only [growParentWords, Nat.ne_of_gt hi, ite_false, List.map_cons, edgeCells,
       List.flatMap_cons]

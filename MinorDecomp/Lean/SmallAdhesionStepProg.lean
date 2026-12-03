@@ -103,12 +103,12 @@ theorem saStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
   obtain ⟨hyc, hya, hyr, hyq, hte0, hteS, hcq, hends⟩ := hI.cur hC hi eq_y eq_te
   have htev := hteS.2.1
   have hteN := hV.teNext_le
-  have hi_q : i < q.length := by have := hC.n_le; omega
+  have hi_q : i < q.length := by have := hC.n_le; wr_omega
   have hq_g : q[i]'hi_q = yv := by rw [← eq_y, List.getD_eq_getElem _ _ hi_q]
   have hy_par : yv < S.nParEdge.length := by rw [hV.len_nParEdge]; exact hyc
   have hpe_g : S.nParEdge[yv]'hy_par = tev := by rw [← eq_te, List.getD_eq_getElem]
-  have h0_n : 2 * tev < S.hNode.length := by rw [hV.len_hNode]; omega
-  have h1_n : 2 * tev + 1 < S.hNode.length := by rw [hV.len_hNode]; omega
+  have h0_n : 2 * tev < S.hNode.length := by rw [hV.len_hNode]; wr_omega
+  have h1_n : 2 * tev + 1 < S.hNode.length := by rw [hV.len_hNode]; wr_omega
   have ha_g : S.hNode[2 * tev]'h0_n = S.hNode.getD (2 * tev) 0 :=
     (List.getD_eq_getElem _ _ _).symm
   have hD := hAd.descP; have hNL := hAd.nIsLeafP; have hNP := hAd.nParEdgeP
@@ -125,17 +125,17 @@ theorem saStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
   sep_step
   sep_step; rw [ha_g] at *; try subst a
   sep_step
-  have he1 : e ≤ 1 := by rw [he]; split_ifs <;> omega
-  have h2w : 2 * tev + 1 < 2 ^ w := by omega
+  have he1 : e ≤ 1 := by rw [he]; split_ifs <;> wr_omega
+  have h2w : 2 * tev + 1 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   obtain ⟨cv, eq_c⟩ : ∃ cv, S.otherEnd tev yv = cv := ⟨_, rfl⟩
   rw [eq_c] at hcq hends
   have hhu' : hu = if S.hNode.getD (2 * tev) 0 = yv then 2 * tev else 2 * tev + 1 := by
-    rw [hhu, he]; split_ifs <;> omega
+    rw [hhu, he]; split_ifs <;> wr_omega
   have hhv' : hv = if S.hNode.getD (2 * tev) 0 = yv then 2 * tev + 1 else 2 * tev := by
-    rw [hhv, he]; split_ifs <;> omega
-  have hv_lt : hv < S.hNode.length := by rw [hhv']; split_ifs <;> omega
+    rw [hhv, he]; split_ifs <;> wr_omega
+  have hv_lt : hv < S.hNode.length := by rw [hhv']; split_ifs <;> wr_omega
   have hc_eq : S.hNode.getD hv 0 = cv := by
     rw [← eq_c, hhv']; unfold otherEnd; split_ifs <;> rfl
   have hc_g : S.hNode[hv]'hv_lt = cv := by rw [← hc_eq, List.getD_eq_getElem]
@@ -145,7 +145,7 @@ theorem saStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
     · rw [← e0]; exact hV.end_active hteS (Or.inl rfl)
   have hy_l : yv < S.nIsLeaf.length := by rw [hV.len_nIsLeaf]; exact hyc
   have hc_l : cv < S.nIsLeaf.length := by rw [hV.len_nIsLeaf]; exact hcact.1
-  have hte_l : tev < S.teAdhLen.length := by rw [hV.len_teAdhLen]; omega
+  have hte_l : tev < S.teAdhLen.length := by rw [hV.len_teAdhLen]; wr_omega
   have hly_g : S.nIsLeaf[yv]'hy_l = S.nIsLeaf.getD yv 0 := (List.getD_eq_getElem _ _ _).symm
   have hlc_g : S.nIsLeaf[cv]'hc_l = S.nIsLeaf.getD cv 0 := (List.getD_eq_getElem _ _ _).symm
   have hlen_g : S.teAdhLen[tev]'hte_l = S.teAdhLen.getD tev 0 :=
@@ -163,11 +163,11 @@ theorem saStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
     · sep_step -- if len < k
       · -- The adhesion is small: no contraction.
         sep_run
-        exact hskip fun h => by omega
+        exact hskip fun h => by wr_omega
       · -- The contraction of `te`.
         have hy0 : S.nIsLeaf.getD yv 0 = 0 := by assumption
         have hc0 : S.nIsLeaf.getD cv 0 = 0 := by assumption
-        have hk : k ≤ S.teAdhLen.getD tev 0 := by omega
+        have hk : k ≤ S.teAdhLen.getD tev 0 := by wr_omega
         obtain ⟨p1, p2, p3, p4, p5, p6, p7, p8, p9, p10⟩ :=
           hI.pre hC hi eq_y hy0 hcact.1 hcact.2 hc0
         have huv : (hu = 2 * tev ∧ hv = 2 * tev + 1) ∨ (hu = 2 * tev + 1 ∧ hv = 2 * tev) := by
@@ -190,10 +190,10 @@ theorem saStep_meets {w : ℕ} {p : Program} {f contractP : ℕ}
           (by assumption) (by assumption) (by assumption) (by assumption)
     · -- The other end is a leaf: no contraction.
       sep_run
-      exact hskip fun h => by omega
+      exact hskip fun h => by wr_omega
   · -- `y` is a leaf: no contraction.
     sep_run
-    exact hskip fun h => by omega
+    exact hskip fun h => by wr_omega
 
 end SBDState
 

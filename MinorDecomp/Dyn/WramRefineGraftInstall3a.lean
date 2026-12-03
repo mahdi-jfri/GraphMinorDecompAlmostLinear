@@ -34,7 +34,7 @@ private lemma flatRow_replicate_zero {m BB i : ℕ} (hi : i < m) :
   rw [List.drop_replicate, List.take_replicate, Nat.min_eq_left]
   have h1 : (i + 1) * BB ≤ m * BB := Nat.mul_le_mul_right BB hi
   have h2 : (i + 1) * BB = i * BB + BB := by ring
-  omega
+  wr_omega
 
 /-- Installs `kNew` nodes' `(par, left, right, bagLen, bag)` into the active arrays and zeroes
 each installed node's `B * B`-word edge row in place, in `O(kNew * (B² + 1) + 1)` time. -/
@@ -119,17 +119,17 @@ theorem refGraftInstallNodesZero_meets {ws : ℕ} {prog : Program} {f copyRowP z
       d.nodes.length * (35 * d.B + 25 * (d.B * d.B) + 170) + 40) := by
   sep_enter d with hpar hl hr hbl hbag hedg hnP hnL hnR hnBL hnBag hxlt hws
   sep_words
-  set m := d.nodes.length
-  set BB := d.B * d.B
+  wr_set m := d.nodes.length
+  wr_set BB := d.B * d.B
   have hxlt' : ∀ i < m, d.nodes.getD i 0 < d.cap := fun i hi => by
     rw [List.getD_eq_getElem _ _ hi]; exact hxlt i hi
   have hB_le_BB : d.B ≤ BB := Nat.le_mul_self d.B
-  have hBB_ws : BB < 2 ^ ws := by omega
+  have hBB_ws : BB < 2 ^ ws := by wr_omega
   have hcapB_le : d.cap * d.B ≤ d.cap * BB := Nat.mul_le_mul_left d.cap hB_le_BB
   sep_step -- BB := B * B
   have hBB1 : BB_1 = BB := hBB_1; subst hBB1
   sep_step -- i := 0
-  set stepC := 35 * d.B + 25 * BB + 170 with hsc_def
+  wr_set stepC := 35 * d.B + 25 * BB + 170 with hsc_def
   sep_while (fun st : ℕ × TdGeomArrays × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     (⟨[pPar, pLeft, pRight, pBagLen, pBag, pEdges,
         pNodes, m, pNPar, pNLeft, pNRight, pNBL, pNBag, d.B,
@@ -146,42 +146,42 @@ theorem refGraftInstallNodesZero_meets {ws : ℕ} {prog : Program} {f copyRowP z
     with ⟨i, gCur, x0, v0, sB0, dB0, dE0, r0⟩
   · rw [RefGraftInstallZeroInv_def] at hinv
     rcases hinv with ⟨hi_le, hgCur⟩
-    have hi_lt : i < m := by omega
+    have hi_lt : i < m := by wr_omega
     obtain ⟨hgPar, hgL, hgR, hgBL, hgBag, hgEdg⟩ :=
       hgCur ▸ installNodesModel_lengths hpar hl hr hbl hbag hedg hnBag List.length_replicate hxlt' hi_le
-    set x := d.nodes[i]'hi_lt
+    wr_set x := d.nodes[i]'hi_lt
     have hx_cap : x < d.cap := hxlt i hi_lt
     have hx_get : d.nodes.getD i 0 = x := List.getD_eq_getElem _ _ hi_lt
-    have hpN_i : pNodes + i < 2 ^ ws := by have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpNP_i : pNPar + i < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpNL_i : pNLeft + i < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpNR_i : pNRight + i < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpNBL_i : pNBL + i < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpP_x : pPar + x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpL_x : pLeft + x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpR_x : pRight + x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpBL_x : pBagLen + x < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have hpN_i : pNodes + i < 2 ^ ws := by have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpNP_i : pNPar + i < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpNL_i : pNLeft + i < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpNR_i : pNRight + i < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpNBL_i : pNBL + i < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpP_x : pPar + x < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpL_x : pLeft + x < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpR_x : pRight + x < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpBL_x : pBagLen + x < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hiB_ws : i * d.B < 2 ^ ws := by
-      have : i * d.B ≤ m * d.B := Nat.mul_le_mul_right d.B (le_of_lt hi_lt); omega
+      have : i * d.B ≤ m * d.B := Nat.mul_le_mul_right d.B (le_of_lt hi_lt); wr_omega
     have hxB_ws : x * d.B < 2 ^ ws := by
-      have : x * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (le_of_lt hx_cap); omega
+      have : x * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B (le_of_lt hx_cap); wr_omega
     have hxBB_ws : x * BB < 2 ^ ws := by
-      have : x * BB ≤ d.cap * BB := Nat.mul_le_mul_right BB (le_of_lt hx_cap); omega
+      have : x * BB ≤ d.cap * BB := Nat.mul_le_mul_right BB (le_of_lt hx_cap); wr_omega
     have hsB_ws : pNBag + i * d.B < 2 ^ ws := by
       by_cases hB0 : d.B = 0
       · simp [hB0]; exact hwords_25
-      · have := hwords_12 (List.ne_nil_of_length_pos (by rw [hnBag]; exact Nat.mul_pos (by omega) (by omega)))
-        have : i * d.B < m * d.B := Nat.mul_lt_mul_of_pos_right hi_lt (by omega); omega
+      · have := hwords_12 (List.ne_nil_of_length_pos (by rw [hnBag]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+        have : i * d.B < m * d.B := Nat.mul_lt_mul_of_pos_right hi_lt (by wr_omega); wr_omega
     have hdB_ws : pBag + x * d.B < 2 ^ ws := by
       by_cases hB0 : d.B = 0
       · simp [hB0]; exact hwords_17
-      · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hbag]; exact Nat.mul_pos (by omega) (by omega)))
-        have : x * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right hx_cap (by omega); omega
+      · have := hwords_5 (List.ne_nil_of_length_pos (by rw [hbag]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+        have : x * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right hx_cap (by wr_omega); wr_omega
     have hdE_ws : pEdges + x * BB < 2 ^ ws := by
       by_cases hB0 : BB = 0
       · simp [hB0]; exact hwords_18
-      · have := hwords_6 (List.ne_nil_of_length_pos (by rw [hedg]; exact Nat.mul_pos (by omega) (by omega)))
-        have : x * BB < d.cap * BB := Nat.mul_lt_mul_of_pos_right hx_cap (by omega); omega
+      · have := hwords_6 (List.ne_nil_of_length_pos (by rw [hedg]; exact Nat.mul_pos (by wr_omega) (by wr_omega)))
+        have : x * BB < d.cap * BB := Nat.mul_lt_mul_of_pos_right hx_cap (by wr_omega); wr_omega
     sep_step -- x := mem[pNodes + i]
     have hx1 : x_1 = x := hx_1; subst hx1
     sep_step -- v := mem[pNPar + i]
@@ -223,22 +223,22 @@ theorem refGraftInstallNodesZero_meets {ws : ℕ} {prog : Program} {f copyRowP z
     have hlen_nE : (flatRow (List.replicate (m * BB) 0) BB i).length = BB :=
       flatRow_length List.length_replicate hi_lt
     sep_apply (assn_flat_set_row pEdges hgEdg hlen_nE hx_cap).symm
-    have hnp_get : d.nPar[i]'(by omega) = d.nPar.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hnl_get : d.nLeft[i]'(by omega) = d.nLeft.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hnr_get : d.nRight[i]'(by omega) = d.nRight.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hnbl_get : d.nBL[i]'(by omega) = d.nBL.getD i 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    set gNext := installOneNode d.B d.nodes d.nPar d.nLeft d.nRight d.nBL d.nBag
+    have hnp_get : d.nPar[i]'(by wr_omega) = d.nPar.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hnl_get : d.nLeft[i]'(by wr_omega) = d.nLeft.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hnr_get : d.nRight[i]'(by wr_omega) = d.nRight.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hnbl_get : d.nBL[i]'(by wr_omega) = d.nBL.getD i 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    wr_set gNext := installOneNode d.B d.nodes d.nPar d.nLeft d.nRight d.nBL d.nBag
       (List.replicate (m * BB) 0) i gCur
     have hinv' : RefGraftInstallZeroInv d (i + 1) gNext := by
       rw [RefGraftInstallZeroInv_def]
-      exact ⟨by omega, by dsimp only [gNext, installNodesModel]; rw [← hgCur]⟩
-    sep_apply (show Assn.list pPar (gCur.parList.set x (d.nPar[i]'(by omega))) = Assn.list pPar gNext.parList from by
+      exact ⟨by wr_omega, by dsimp only [gNext, installNodesModel]; rw [← hgCur]⟩
+    sep_apply (show Assn.list pPar (gCur.parList.set x (d.nPar[i]'(by wr_omega))) = Assn.list pPar gNext.parList from by
       simp only [gNext, installOneNode, hx_get, hnp_get])
-    sep_apply (show Assn.list pLeft (gCur.leftList.set x (d.nLeft[i]'(by omega))) = Assn.list pLeft gNext.leftList from by
+    sep_apply (show Assn.list pLeft (gCur.leftList.set x (d.nLeft[i]'(by wr_omega))) = Assn.list pLeft gNext.leftList from by
       simp only [gNext, installOneNode, hx_get, hnl_get])
-    sep_apply (show Assn.list pRight (gCur.rightList.set x (d.nRight[i]'(by omega))) = Assn.list pRight gNext.rightList from by
+    sep_apply (show Assn.list pRight (gCur.rightList.set x (d.nRight[i]'(by wr_omega))) = Assn.list pRight gNext.rightList from by
       simp only [gNext, installOneNode, hx_get, hnr_get])
-    sep_apply (show Assn.list pBagLen (gCur.blList.set x (d.nBL[i]'(by omega))) = Assn.list pBagLen gNext.blList from by
+    sep_apply (show Assn.list pBagLen (gCur.blList.set x (d.nBL[i]'(by wr_omega))) = Assn.list pBagLen gNext.blList from by
       simp only [gNext, installOneNode, hx_get, hnbl_get])
     sep_apply (show Assn.list pBag (flatSetRow gCur.bagFlat d.B x (flatRow d.nBag d.B i)) = Assn.list pBag gNext.bagFlat from by
       simp only [gNext, installOneNode, hx_get])
@@ -248,7 +248,7 @@ theorem refGraftInstallNodesZero_meets {ws : ℕ} {prog : Program} {f copyRowP z
     sep_step -- i := i + 1
   · rw [RefGraftInstallZeroInv_def] at hinv
     rcases hinv with ⟨hi_le, hgCur⟩
-    have hi_eq : i = m := by omega
+    have hi_eq : i = m := by wr_omega
     subst hi_eq; subst hgCur
     sep_step -- return 0
   · rw [RefGraftInstallZeroInv_def]; exact ⟨Nat.zero_le _, rfl⟩
@@ -408,7 +408,7 @@ theorem refGraftInstallGeomPrep_meets {ws : ℕ} {prog : Program}
   obtain ⟨appNewPar, happ_def⟩ : ∃ v, v = (List.range d.nBlk).map fun bIdx =>
     allocIds.getD (d.locPar.getD (d.sBase + bIdx) 0) 0 := ⟨_, rfl⟩
   have hallocL : allocIds.length = d.kNew := by
-    rw [halloc_def, List.length_take, List.length_drop, hfreeL]; omega
+    rw [halloc_def, List.length_take, List.length_drop, hfreeL]; wr_omega
   sep_apply (show RefGraftLocPtrAssn pLocPar pLocLeft pLocRight d.locPar d.locLeft d.locRight =
       Assn.list pLocPar d.locPar * Assn.list pLocLeft d.locLeft * Assn.list pLocRight d.locRight from by
     rw [RefGraftLocPtrAssn_def])
@@ -614,7 +614,7 @@ theorem refGraftInstallGeomApply_meets {ws : ℕ} {prog : Program}
   sep_apply (refGraft_assn_split_take (p := pLocBag) (xs := d.locBag) (k := d.kNew * d.B) hkB_le)
   rw [← hnBL_def, ← hnBag_def]
   have hws_inst : d.cap * (d.B * d.B) + d.allocIds.length * d.B + d.B * d.B + d.cap + d.allocIds.length + 32 < 2 ^ ws := by
-    rw [hallocL]; omega
+    rw [hallocL]; wr_omega
   sep_step from ((⟨d.cap, d.B, d.g0, d.allocIds, d.nPar, d.nLeft, d.nRight, nBL, nBag⟩ : RefGraftInstallZeroIn))
   rw [hallocL, ← hg1_def, hnBL_def, hnBag_def]
   sep_apply (refGraft_assn_split_take (p := pLocBL) (xs := d.locBL) (k := d.kNew) hk_le_lbl).symm
@@ -639,7 +639,7 @@ theorem refGraftInstallGeomApply_meets {ws : ℕ} {prog : Program}
       (d.blkL.take d.nBlk)[i]'hi < g1.parList.length := fun i hi => by
     rw [hg1L.1]; exact hblk_lt i hi
   have hws_reatt : g1.parList.length + (d.blkL.take d.nBlk).length + 16 < 2 ^ ws := by
-    rw [hg1L.1, hblkT_len]; omega
+    rw [hg1L.1, hblkT_len]; wr_omega
   sep_step from ((g1.parList, d.blkL.take d.nBlk, d.appNewPar))
   rw [hblkT_len, ← hpar2_def]
   sep_apply (refGraft_assn_split_take (p := pBlk) (xs := d.blkL) (k := d.nBlk) hnBlk_le).symm
@@ -650,12 +650,12 @@ theorem refGraftInstallGeomApply_meets {ws : ℕ} {prog : Program}
   -- Load `rootG := mem[pAllocIds + rootLoc]` and repack
   have hpA_end : pAllocIds + d.kNew ≤ 2 ^ ws := by
     have := ‹d.allocIds ≠ [] → pAllocIds + d.allocIds.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega : 0 < d.allocIds.length))
-    omega
-  have hpA_r : pAllocIds + d.rootLoc < 2 ^ ws := by omega
+      (List.ne_nil_of_length_pos (by wr_omega : 0 < d.allocIds.length))
+    wr_omega
+  have hpA_r : pAllocIds + d.rootLoc < 2 ^ ws := by wr_omega
   sep_step -- rootG := mem[pAllocIds + rootLoc]
-  have hroot_get : d.allocIds[d.rootLoc]'(by omega) = d.allocIds.getD d.rootLoc 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
+  have hroot_get : d.allocIds[d.rootLoc]'(by wr_omega) = d.allocIds.getD d.rootLoc 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
   rw [hroot_get] at hrootG
   sep_apply (show Assn.list pPar ret.2.1 * Assn.list pLeft ret.2.2.1 * Assn.list pRight ret.2.2.2.1 *
       Assn.list pBagLen ret.1 * RefGraftLocBagAssn pBag pEdges g1.bagFlat g1.edgesFlat *
@@ -844,7 +844,7 @@ theorem refGraftInstallGeom_meets {ws : ℕ} {prog : Program}
     (g1.blList, par2, g1.leftList, g1.rightList, d.free0) := ⟨_, rfl⟩
   rw [← halloc_def] at halloc_lt
   have hallocL : allocIds.length = d.kNew := by
-    rw [halloc_def, List.length_take, List.length_drop, hfreeL]; omega
+    rw [halloc_def, List.length_take, List.length_drop, hfreeL]; wr_omega
   have hnParL : nPar.length = d.kNew := by simp [hnPar_def]
   have hnLeftL : nLeft.length = d.kNew := by simp [hnLeft_def]
   have hnRightL : nRight.length = d.kNew := by simp [hnRight_def]
@@ -857,14 +857,14 @@ theorem refGraftInstallGeom_meets {ws : ℕ} {prog : Program}
         d.alloc0, d.nPar0, d.nLeft0, d.nRight0, d.appNewPar0⟩ := by
     rw [RefGraftInstallGeomPrepValid_def]; dsimp only
     exact ⟨hk_le_free, hfree_le_cap, hfreeL, hlpL, hllL, hlrL, hk_le_loc, hsBase_le,
-      hnBlk_le, halloc0L, hnPar0L, hnLeft0L, hnRight0L, happ0L, hremap_ok, happ_ok, by omega⟩
+      hnBlk_le, halloc0L, hnPar0L, hnLeft0L, hnRight0L, happ0L, hremap_ok, happ_ok, by wr_omega⟩
   have happly_valid : RefGraftInstallGeomApplyValid ws
       ⟨d.kNew, d.rootLoc, d.nTot, d.nBlk, d.B, d.cap, d.nFree - d.kNew, d.g0, d.free0,
         d.locBL, d.locBag, d.expOrd, d.blkL, allocIds, nPar, nLeft, nRight, appNewPar⟩ := by
     rw [RefGraftInstallGeomApplyValid_def]; dsimp only
     exact ⟨hroot_lt, hnFree'_le, hparL, hleftL, hrightL, hblL, hbagL, hedgL, hfreeL,
-      by omega, hkB_le, hnTot_le, hnBlk_le, hallocL, hnParL, hnLeftL, hnRightL, happL,
-      halloc_lt, hblk_lt, hexp_lt, by omega⟩
+      by wr_omega, hkB_le, hnTot_le, hnBlk_le, hallocL, hnParL, hnLeftL, hnRightL, happL,
+      halloc_lt, hblk_lt, hexp_lt, by wr_omega⟩
   sep_apply (show RefGraftGeomFreeAssn pPar pLeft pRight pBagLen pBag pEdges pFree d.g0 d.free0 =
       RefGraftGeomOnlyAssn pPar pLeft pRight pBagLen pBag pEdges d.g0 * Assn.list pFree d.free0 from by
     rw [RefGraftGeomFreeAssn_def, RefGraftGeomOnlyAssn_def])
@@ -896,9 +896,9 @@ theorem refGraftInstallGeom_meets {ws : ℕ} {prog : Program}
   clear halloc_def hnPar_def hnLeft_def hnRight_def happ_def hg1_def hpar2_def hret_def
   sep_step -- return rootG
   · have hB_le : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
-    have hBB_ge : 35 * d.B + 25 * (d.B * d.B) + 170 ≤ 230 * (d.B * d.B + 1) := by omega
+    have hBB_ge : 35 * d.B + 25 * (d.B * d.B) + 170 ≤ 230 * (d.B * d.B + 1) := by wr_omega
     have h1 : ((d.kNew : ℕ) : ℤ) ≤ ((d.kNew * (d.B * d.B + 1) : ℕ) : ℤ) :=
-      Int.ofNat_le.mpr (Nat.le_mul_of_pos_right _ (by omega))
+      Int.ofNat_le.mpr (Nat.le_mul_of_pos_right _ (by wr_omega))
     have h2 : ((d.kNew * (35 * d.B + 25 * (d.B * d.B) + 170) : ℕ) : ℤ) ≤
         ((230 * (d.kNew * (d.B * d.B + 1)) : ℕ) : ℤ) :=
       Int.ofNat_le.mpr (by
@@ -906,7 +906,7 @@ theorem refGraftInstallGeom_meets {ws : ℕ} {prog : Program}
             ≤ d.kNew * (230 * (d.B * d.B + 1)) := Nat.mul_le_mul_left _ hBB_ge
           _ = 230 * (d.kNew * (d.B * d.B + 1)) := by ring)
     push_cast at h1 h2 ⊢
-    linarith
+    wr_linarith
 
 end
 

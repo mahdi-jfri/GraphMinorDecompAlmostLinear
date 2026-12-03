@@ -40,13 +40,13 @@ theorem rotIdx_val_of_le {a : ℕ} {i : Fin I.t} (h : a ≤ i.1) : (I.rotIdx a i
   have := i.2
   unfold rotIdx
   simp only
-  rw [show i.1 + I.t - a = (i.1 - a) + I.t by omega, Nat.add_mod_right,
-    Nat.mod_eq_of_lt (by omega)]
+  rw [show i.1 + I.t - a = (i.1 - a) + I.t by wr_omega, Nat.add_mod_right,
+    Nat.mod_eq_of_lt (by wr_omega)]
 
 theorem rotIdx_val_of_lt {a : ℕ} (ha : a ≤ I.t) {i : Fin I.t} (h : i.1 < a) :
     (I.rotIdx a i).1 = i.1 + I.t - a := by
   unfold rotIdx
-  exact Nat.mod_eq_of_lt (by omega)
+  exact Nat.mod_eq_of_lt (by wr_omega)
 
 theorem rotBack_rotIdx {a : ℕ} (ha : a ≤ I.t) (i : Fin I.t) : I.rotBack a (I.rotIdx a i) = i := by
   apply Fin.ext
@@ -54,7 +54,7 @@ theorem rotBack_rotIdx {a : ℕ} (ha : a ≤ I.t) (i : Fin I.t) : I.rotBack a (I
   have := i.2
   by_cases h : a ≤ i.1
   · rw [I.rotIdx_val_of_le h, Nat.sub_add_cancel h, Nat.mod_eq_of_lt i.2]
-  · rw [I.rotIdx_val_of_lt ha (by omega), show i.1 + I.t - a + a = i.1 + I.t by omega,
+  · rw [I.rotIdx_val_of_lt ha (by wr_omega), show i.1 + I.t - a + a = i.1 + I.t by wr_omega,
       Nat.add_mod_right, Nat.mod_eq_of_lt i.2]
 
 theorem rotIdx_injective {a : ℕ} (ha : a ≤ I.t) : Function.Injective (I.rotIdx a) := by
@@ -108,28 +108,28 @@ theorem qRot_castAdd_of_lt {a : ℕ} (ha : a ≤ I.t) (i : Fin I.u) (h : x + i.1
 
 theorem qRot_natAdd {a : ℕ} (j : Fin I.u) (h : a ≤ I.t / 2 + x) :
     (I.qRot a (Fin.natAdd I.u j)).1 = I.t / 2 + x + j.1 - a := by
-  rw [qRot, I.rotIdx_val_of_le (by rw [I.qRayIdx_natAdd]; omega), I.qRayIdx_natAdd]
+  rw [qRot, I.rotIdx_val_of_le (by rw [I.qRayIdx_natAdd]; wr_omega), I.qRayIdx_natAdd]
 
 /-! ## Red and blue radial paths and the legs -/
 
 /-- The parent radial path index of the red radial path `i`. -/
-def redRay (i : Fin (I.t / 2)) : Fin I.t := ⟨i.1, by have := i.2; have := I.cyl.ht_pos; omega⟩
+def redRay (i : Fin (I.t / 2)) : Fin I.t := ⟨i.1, by have := i.2; have := I.cyl.ht_pos; wr_omega⟩
 
 /-- The parent radial path index of the blue radial path `j`. -/
 def blueRay (j : Fin (I.t / 2)) : Fin I.t :=
-  ⟨I.t / 2 + j.1, by have := j.2; have := I.cyl.ht_even; omega⟩
+  ⟨I.t / 2 + j.1, by have := j.2; have := I.cyl.ht_even; wr_omega⟩
 
 /-- The red legs of gap `o` as red radial path indices: the last `x` red radial paths for gap `0`,
 and the first `x` red radial paths for gap `1`. -/
 def redLeg (o : ℕ) (i : Fin x) : Fin (I.t / 2) :=
-  if o = 0 then ⟨I.t / 2 - x + i.1, by have := i.2; have := I.half_eq; have := I.u_ge; omega⟩
-  else ⟨i.1, by have := i.2; have := I.half_eq; have := I.u_ge; omega⟩
+  if o = 0 then ⟨I.t / 2 - x + i.1, by have := i.2; have := I.half_eq; have := I.u_ge; wr_omega⟩
+  else ⟨i.1, by have := i.2; have := I.half_eq; have := I.u_ge; wr_omega⟩
 
 /-- The blue legs of gap `o` as blue radial path indices: the first `x` blue radial paths for gap
 `0`, and the last `x` blue radial paths for gap `1`. -/
 def blueLeg (o : ℕ) (j : Fin x) : Fin (I.t / 2) :=
-  if o = 0 then ⟨j.1, by have := j.2; have := I.half_eq; have := I.u_ge; omega⟩
-  else ⟨I.t / 2 - x + j.1, by have := j.2; have := I.half_eq; have := I.u_ge; omega⟩
+  if o = 0 then ⟨j.1, by have := j.2; have := I.half_eq; have := I.u_ge; wr_omega⟩
+  else ⟨I.t / 2 - x + j.1, by have := j.2; have := I.half_eq; have := I.u_ge; wr_omega⟩
 
 theorem allRadials_redRay (i : Fin (I.t / 2)) : I.cyl.allRadials (I.redRay i) = I.cyl.red i := by
   unfold BankedCylinder.allRadials SplitInput.redRay
@@ -138,7 +138,7 @@ theorem allRadials_redRay (i : Fin (I.t / 2)) : I.cyl.allRadials (I.redRay i) = 
 theorem allRadials_blueRay (j : Fin (I.t / 2)) :
     I.cyl.allRadials (I.blueRay j) = I.cyl.blue j := by
   unfold BankedCylinder.allRadials SplitInput.blueRay
-  simp only [show ¬ I.t / 2 + j.1 < I.t / 2 by omega, ↓reduceDIte]
+  simp only [show ¬ I.t / 2 + j.1 < I.t / 2 by wr_omega, ↓reduceDIte]
   congr 1
   apply Fin.ext
   simp
@@ -160,12 +160,12 @@ theorem sel_lt (j : Fin r) : (pc.sel j).1 < I.u := (pc.sel j).2
 theorem sel0_le (j : Fin r) : pc.sel0 ≤ (pc.sel j).1 :=
   pc.sel_mono.monotone (show (⟨0, pc.hr⟩ : Fin r) ≤ j from Nat.zero_le _)
 
-theorem sel_le_last (j : Fin r) : (pc.sel j).1 ≤ (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 :=
-  pc.sel_mono.monotone (show j.1 ≤ r - 1 by have := j.2; omega)
+theorem sel_le_last (j : Fin r) : (pc.sel j).1 ≤ (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 :=
+  pc.sel_mono.monotone (show j.1 ≤ r - 1 by have := j.2; wr_omega)
 
 theorem pi_last_le (j : Fin r) :
-    (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).1 ≤ (I.π (pc.sel j)).1 :=
-  pc.sel_anti.antitone (show j.1 ≤ r - 1 by have := j.2; omega)
+    (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).1 ≤ (I.π (pc.sel j)).1 :=
+  pc.sel_anti.antitone (show j.1 ≤ r - 1 by have := j.2; wr_omega)
 
 theorem pi_le_first (j : Fin r) : (I.π (pc.sel j)).1 ≤ (I.π (pc.sel ⟨0, pc.hr⟩)).1 :=
   pc.sel_anti.antitone (show (0 : ℕ) ≤ j.1 from Nat.zero_le _)
@@ -176,7 +176,7 @@ theorem shift_le : pc.shift ≤ I.t := by
   have := pc.sel0_lt
   have := I.u_ge; have := I.t_eq
   unfold shift
-  omega
+  wr_omega
 
 theorem two_r (i : Fin (BandKind.planar.blocks * r)) : i.1 < 2 * r := i.2
 
@@ -184,7 +184,7 @@ theorem two_r (i : Fin (BandKind.planar.blocks * r)) : i.1 < 2 * r := i.2
 def blk : Fin (BandKind.planar.blocks * r) → Fin I.t := fun i =>
   if h : i.1 < r then I.qRot pc.shift (Fin.castAdd I.u (pc.sel ⟨i.1, h⟩))
   else I.qRot pc.shift (Fin.natAdd I.u (I.π (pc.sel ⟨2 * r - 1 - i.1, by
-    have := two_r i; omega⟩)))
+    have := two_r i; wr_omega⟩)))
 
 theorem blk_of_lt (i : Fin (BandKind.planar.blocks * r)) (h : i.1 < r) :
     pc.blk i = I.qRot pc.shift (Fin.castAdd I.u (pc.sel ⟨i.1, h⟩)) := by
@@ -192,25 +192,25 @@ theorem blk_of_lt (i : Fin (BandKind.planar.blocks * r)) (h : i.1 < r) :
 
 theorem blk_of_ge (i : Fin (BandKind.planar.blocks * r)) (h : r ≤ i.1) :
     pc.blk i = I.qRot pc.shift (Fin.natAdd I.u (I.π (pc.sel ⟨2 * r - 1 - i.1, by
-      have := two_r i; omega⟩))) := by
-  unfold blk; simp only [show ¬ i.1 < r by omega, ↓reduceDIte]
+      have := two_r i; wr_omega⟩))) := by
+  unfold blk; simp only [show ¬ i.1 < r by wr_omega, ↓reduceDIte]
 
 theorem blk_val_of_lt (i : Fin (BandKind.planar.blocks * r)) (h : i.1 < r) :
     (pc.blk i).1 = (pc.sel ⟨i.1, h⟩).1 - pc.sel0 := by
   have := pc.sel0_le ⟨i.1, h⟩
-  rw [pc.blk_of_lt i h, I.qRot_castAdd _ (by unfold shift; omega)]
+  rw [pc.blk_of_lt i h, I.qRot_castAdd _ (by unfold shift; wr_omega)]
   unfold shift
-  omega
+  wr_omega
 
 theorem blk_val_of_ge (i : Fin (BandKind.planar.blocks * r)) (h : r ≤ i.1) :
     (pc.blk i).1 = I.t / 2 + (I.π (pc.sel ⟨2 * r - 1 - i.1, by
-      have := two_r i; omega⟩)).1 - pc.sel0 := by
+      have := two_r i; wr_omega⟩)).1 - pc.sel0 := by
   have := pc.sel0_lt
   have := I.half_eq
   have := I.u_ge
-  rw [pc.blk_of_ge i h, I.qRot_natAdd _ (by unfold shift; omega)]
+  rw [pc.blk_of_ge i h, I.qRot_natAdd _ (by unfold shift; wr_omega)]
   unfold shift
-  omega
+  wr_omega
 
 theorem blk_strictMono : StrictMono pc.blk := by
   intro i j hij
@@ -226,23 +226,23 @@ theorem blk_strictMono : StrictMono pc.blk := by
     have := pc.sel0_le ⟨i.1, hi⟩
     have : (pc.sel ⟨i.1, hi⟩) < pc.sel ⟨j.1, hj⟩ := pc.sel_mono (show i.1 < j.1 from hij')
     have : (pc.sel ⟨i.1, hi⟩).1 < (pc.sel ⟨j.1, hj⟩).1 := this
-    omega
-  · rw [pc.blk_val_of_lt i hi, pc.blk_val_of_ge j (by omega)]
+    wr_omega
+  · rw [pc.blk_val_of_lt i hi, pc.blk_val_of_ge j (by wr_omega)]
     have := pc.sel_lt ⟨i.1, hi⟩
-    omega
-  · omega
-  · rw [pc.blk_val_of_ge i (by omega), pc.blk_val_of_ge j (by omega)]
-    have h1 : I.π (pc.sel ⟨2 * r - 1 - i.1, by omega⟩) <
-        I.π (pc.sel ⟨2 * r - 1 - j.1, by omega⟩) :=
-      pc.sel_anti (show 2 * r - 1 - j.1 < 2 * r - 1 - i.1 by omega)
-    have h1' : (I.π (pc.sel ⟨2 * r - 1 - i.1, by omega⟩)).1 <
-        (I.π (pc.sel ⟨2 * r - 1 - j.1, by omega⟩)).1 := h1
-    omega
+    wr_omega
+  · wr_omega
+  · rw [pc.blk_val_of_ge i (by wr_omega), pc.blk_val_of_ge j (by wr_omega)]
+    have h1 : I.π (pc.sel ⟨2 * r - 1 - i.1, by wr_omega⟩) <
+        I.π (pc.sel ⟨2 * r - 1 - j.1, by wr_omega⟩) :=
+      pc.sel_anti (show 2 * r - 1 - j.1 < 2 * r - 1 - i.1 by wr_omega)
+    have h1' : (I.π (pc.sel ⟨2 * r - 1 - i.1, by wr_omega⟩)).1 <
+        (I.π (pc.sel ⟨2 * r - 1 - j.1, by wr_omega⟩)).1 := h1
+    wr_omega
 
 /-- A radial path index in gap `0`: beyond the red boundary and before the blue boundary. -/
 theorem inGap0_of {j : ℕ}
-    (h1 : (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 - pc.sel0 < j)
-    (h2 : j < I.t / 2 + (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).1 - pc.sel0) :
+    (h1 : (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 - pc.sel0 < j)
+    (h2 : j < I.t / 2 + (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).1 - pc.sel0) :
     BandKind.planar.InGap r pc.blk 0 j := by
   have hu := I.u_ge
   have ht := I.half_eq
@@ -251,11 +251,11 @@ theorem inGap0_of {j : ℕ}
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
   · rw [pc.blk_val_of_lt i hi]
     have := pc.sel_le_last ⟨i.1, hi⟩
-    omega
+    wr_omega
   · have hi2 := two_r i
     rw [pc.blk_val_of_ge i hi]
-    have := pc.pi_last_le ⟨2 * r - 1 - i.1, by omega⟩
-    omega
+    have := pc.pi_last_le ⟨2 * r - 1 - i.1, by wr_omega⟩
+    wr_omega
 
 /-- A radial path index in gap `1`: beyond the blue boundary. -/
 theorem inGap1_of {j : ℕ} (h : I.t / 2 + (I.π (pc.sel ⟨0, pc.hr⟩)).1 - pc.sel0 < j) :
@@ -269,15 +269,15 @@ theorem inGap1_of {j : ℕ} (h : I.t / 2 + (I.π (pc.sel ⟨0, pc.hr⟩)).1 - pc
   by_cases hi : i.1 < r
   · rw [pc.blk_val_of_lt i hi]
     have := pc.sel_lt ⟨i.1, hi⟩
-    omega
-  · rw [pc.blk_val_of_ge i (by omega)]
-    have := pc.pi_le_first ⟨2 * r - 1 - i.1, by omega⟩
-    omega
+    wr_omega
+  · rw [pc.blk_val_of_ge i (by wr_omega)]
+    have := pc.pi_le_first ⟨2 * r - 1 - i.1, by wr_omega⟩
+    wr_omega
 
 /-! ## The guards -/
 
 theorem guards_out : ∀ g ∈ pc.guards, g.1 < pc.sel0 ∨
-    (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 < g.1 := by
+    (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 < g.1 := by
   intro g hg
   have hlast := pc.sel_le_last ⟨0, pc.hr⟩
   rcases pc.guards_spec with ⟨m, hm, hm'⟩ | ⟨gL1, gL2, gR1, gR2, hg4, h1, h2, h3, h4, h5, h6, h7,
@@ -291,13 +291,13 @@ theorem guards_out : ∀ g ∈ pc.guards, g.1 < pc.sel0 ∨
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hg
     have e1 : gL1.1 < gL2.1 := h1
     have e2 : gL2.1 < (pc.sel ⟨0, pc.hr⟩).1 := h2
-    have e6 : (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 < gR1.1 := h5
+    have e6 : (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 < gR1.1 := h5
     have e7 : gR1.1 < gR2.1 := h6
     unfold sel0
-    rcases hg with rfl | rfl | rfl | rfl <;> omega
+    rcases hg with rfl | rfl | rfl | rfl <;> wr_omega
 
 theorem guards_pi_out : ∀ g ∈ pc.guards,
-    (I.π g).1 < (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).1 ∨
+    (I.π g).1 < (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).1 ∨
       (I.π (pc.sel ⟨0, pc.hr⟩)).1 < (I.π g).1 := by
   intro g hg
   rcases pc.guards_spec with ⟨m, hm, hm'⟩ | ⟨gL1, gL2, gR1, gR2, hg4, h1, h2, h3, h4, h5, h6, h7,
@@ -312,8 +312,8 @@ theorem guards_pi_out : ∀ g ∈ pc.guards,
     have e3 : (I.π (pc.sel ⟨0, pc.hr⟩)).1 < (I.π gL1).1 := h3
     have e4 : (I.π gL1).1 < (I.π gL2).1 := h4
     have e8 : (I.π gR1).1 < (I.π gR2).1 := h7
-    have e9 : (I.π gR2).1 < (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).1 := h8
-    rcases hg with rfl | rfl | rfl | rfl <;> omega
+    have e9 : (I.π gR2).1 < (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).1 := h8
+    rcases hg with rfl | rfl | rfl | rfl <;> wr_omega
 
 theorem guards_nodup : pc.guards.Nodup := by
   rcases pc.guards_spec with ⟨m, hm, _⟩ | ⟨gL1, gL2, gR1, gR2, hg4, h1, h2, h3, h4, h5, h6, h7,
@@ -322,12 +322,12 @@ theorem guards_nodup : pc.guards.Nodup := by
   · rw [hg4]
     have e1 : gL1.1 < gL2.1 := h1
     have e2 : gL2.1 < (pc.sel ⟨0, pc.hr⟩).1 := h2
-    have e6 : (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 < gR1.1 := h5
+    have e6 : (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 < gR1.1 := h5
     have e7 : gR1.1 < gR2.1 := h6
     have hlast := pc.sel_le_last ⟨0, pc.hr⟩
     simp only [List.nodup_cons, List.mem_cons, List.not_mem_nil, or_false, not_or,
       List.nodup_nil, not_false_eq_true, and_true]
-    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> intro h <;> have := congrArg Fin.val h <;> omega
+    refine ⟨⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> intro h <;> have := congrArg Fin.val h <;> wr_omega
 
 /-! ## The linkage of the band and the guards -/
 
@@ -347,7 +347,7 @@ theorem idx_nodup : pc.idx.Nodup := by
   obtain ⟨g, hg, rfl⟩ := List.mem_map.mp hb
   have := pc.sel0_le j
   have := pc.sel_le_last j
-  rcases pc.guards_out g hg with h | h <;> omega
+  rcases pc.guards_out g hg with h | h <;> wr_omega
 
 theorem idx_lt : ∀ a ∈ pc.idx, a < I.qPairs.length := by
   intro a ha
@@ -385,14 +385,14 @@ theorem bandRayPairs_eq : bandRayPairs .planar r pc.blk =
   have hp := (I.π (pc.sel ⟨j, h1⟩)).2
   rw [List.getD_eq_getElem _ _ (by rw [I.qPairs_length]; exact hs), I.qPairs_getElem]
   have hu : I.u = M * x / 32 := rfl
-  rw [gapIndex_of_lt _ (by omega), gapIndex_of_lt _ (by omega)]
-  have hb1 : j < BandKind.planar.blocks * r := by show j < 2 * r; omega
-  have hb2 : 2 * r - 1 - j < BandKind.planar.blocks * r := by show 2 * r - 1 - j < 2 * r; omega
+  rw [gapIndex_of_lt _ (by wr_omega), gapIndex_of_lt _ (by wr_omega)]
+  have hb1 : j < BandKind.planar.blocks * r := by show j < 2 * r; wr_omega
+  have hb2 : 2 * r - 1 - j < BandKind.planar.blocks * r := by show 2 * r - 1 - j < 2 * r; wr_omega
   unfold blkIdx
   rw [dite_eq_left hb1, dite_eq_left hb2, pc.blk_of_lt ⟨j, hb1⟩ h1,
-    pc.blk_of_ge ⟨2 * r - 1 - j, hb2⟩ (by show r ≤ 2 * r - 1 - j; omega)]
-  have e : pc.sel ⟨2 * r - 1 - (2 * r - 1 - j), by omega⟩ = pc.sel ⟨j, h1⟩ :=
-    congrArg pc.sel (Fin.ext (by simp only; omega))
+    pc.blk_of_ge ⟨2 * r - 1 - j, hb2⟩ (by show r ≤ 2 * r - 1 - j; wr_omega)]
+  have e : pc.sel ⟨2 * r - 1 - (2 * r - 1 - j), by wr_omega⟩ = pc.sel ⟨j, h1⟩ :=
+    congrArg pc.sel (Fin.ext (by simp only; wr_omega))
   simp only [e]
   rfl
 
@@ -421,7 +421,7 @@ theorem guardPairs_mem {q : ℕ × ℕ} (hq : q ∈ pc.guardPairs) : ∃ g ∈ p
   have hu : I.u = M * x / 32 := rfl
   have := (I.π g).2
   rw [List.getD_eq_getElem _ _ (by rw [I.qPairs_length]; exact g.2), I.qPairs_getElem,
-    gapIndex_of_lt _ (by omega), gapIndex_of_lt _ (by omega)]
+    gapIndex_of_lt _ (by wr_omega), gapIndex_of_lt _ (by wr_omega)]
   rfl
 
 /-- The red end of a guard, among the rotated radial paths. -/
@@ -432,25 +432,25 @@ theorem guard_red_val (g : Fin I.u) :
   by_cases h : g.1 < pc.sel0
   · left
     refine ⟨h, ?_⟩
-    rw [I.qRot_castAdd_of_lt pc.shift_le g (by unfold shift; omega)]
-    unfold shift; omega
+    rw [I.qRot_castAdd_of_lt pc.shift_le g (by unfold shift; wr_omega)]
+    unfold shift; wr_omega
   · right
-    refine ⟨by omega, ?_⟩
-    rw [I.qRot_castAdd g (by unfold shift; omega)]
-    unfold shift; omega
+    refine ⟨by wr_omega, ?_⟩
+    rw [I.qRot_castAdd g (by unfold shift; wr_omega)]
+    unfold shift; wr_omega
 
 /-- The blue end of a path of `Q`, among the rotated radial paths. -/
 theorem blue_val (g : Fin I.u) :
     (I.qRot pc.shift (Fin.natAdd I.u (I.π g))).1 = I.t / 2 + (I.π g).1 - pc.sel0 := by
   have := I.u_ge; have := I.half_eq; have := pc.sel0_lt
-  rw [I.qRot_natAdd _ (by unfold shift; omega)]
-  unfold shift; omega
+  rw [I.qRot_natAdd _ (by unfold shift; wr_omega)]
+  unfold shift; wr_omega
 
 /-- A radial path index outside both boundaries: beyond the red boundary, and before or beyond the
 blue boundary. -/
 theorem outsideBanks_of {j : ℕ}
-    (h1 : (pc.sel ⟨r - 1, by have := pc.hr; omega⟩).1 - pc.sel0 < j)
-    (h2 : j < I.t / 2 + (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).1 - pc.sel0 ∨
+    (h1 : (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩).1 - pc.sel0 < j)
+    (h2 : j < I.t / 2 + (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).1 - pc.sel0 ∨
       I.t / 2 + (I.π (pc.sel ⟨0, pc.hr⟩)).1 - pc.sel0 < j) :
     OutsideBanks r pc.blk j := by
   rcases h2 with h2 | h2
@@ -468,24 +468,24 @@ theorem guardPairs_outside : ∀ q ∈ pc.guardPairs,
   have hπ := (I.π g).2
   have hs0 := (I.π (pc.sel ⟨0, pc.hr⟩)).2
   have hlast := pc.sel_le_last ⟨0, pc.hr⟩
-  have hfirst := pc.sel0_le ⟨r - 1, by have := pc.hr; omega⟩
-  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; omega⟩
+  have hfirst := pc.sel0_le ⟨r - 1, by have := pc.hr; wr_omega⟩
+  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; wr_omega⟩
   refine ⟨?_, ?_⟩
   · apply pc.outsideBanks_of
     · rcases pc.guard_red_val g with ⟨h, e⟩ | ⟨h, e⟩ <;> rw [e]
-      · omega
-      · rcases pc.guards_out g hg with h' | h' <;> omega
+      · wr_omega
+      · rcases pc.guards_out g hg with h' | h' <;> wr_omega
     · rcases pc.guard_red_val g with ⟨h, e⟩ | ⟨h, e⟩ <;> rw [e]
-      · right; omega
+      · right; wr_omega
       · left
-        have := (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).2
-        omega
+        have := (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).2
+        wr_omega
   · rw [pc.blue_val g]
     apply pc.outsideBanks_of
-    · omega
+    · wr_omega
     · rcases pc.guards_pi_out g hg with h | h
-      · left; omega
-      · right; omega
+      · left; wr_omega
+      · right; wr_omega
 
 /-! ## The chosen gap radial paths -/
 
@@ -540,7 +540,7 @@ theorem exists_gap_of_mem {o : Fin BandKind.planar.openings} {a : Fin I.t}
 theorem redLeg_rot_val0 (i : Fin x) :
     (I.rotIdx pc.shift (I.redRay (I.redLeg 0 i))).1 = I.t / 2 - x + i.1 - pc.shift := by
   have := I.u_ge; have := I.half_eq; have := pc.sel0_lt; have := i.2
-  rw [I.rotIdx_val_of_le (by unfold redRay redLeg shift; simp only [ite_true]; omega)]
+  rw [I.rotIdx_val_of_le (by unfold redRay redLeg shift; simp only [ite_true]; wr_omega)]
   unfold redRay redLeg
   simp only [ite_true]
 
@@ -549,12 +549,12 @@ theorem redLeg_rot_val1 (i : Fin x) :
   have := i.2
   have h : (I.redRay (I.redLeg 1 i)).1 = i.1 := by
     unfold redRay redLeg; simp only [one_ne_zero, ite_false]
-  rw [I.rotIdx_val_of_lt pc.shift_le (by rw [h]; unfold shift; omega), h]
+  rw [I.rotIdx_val_of_lt pc.shift_le (by rw [h]; unfold shift; wr_omega), h]
 
 theorem blueLeg_rot_val0 (j : Fin x) :
     (I.rotIdx pc.shift (I.blueRay (I.blueLeg 0 j))).1 = I.t / 2 + j.1 - pc.shift := by
   have := I.u_ge; have := I.half_eq; have := pc.sel0_lt
-  rw [I.rotIdx_val_of_le (by unfold blueRay blueLeg shift; simp only [ite_true]; omega)]
+  rw [I.rotIdx_val_of_le (by unfold blueRay blueLeg shift; simp only [ite_true]; wr_omega)]
   unfold blueRay blueLeg
   simp only [ite_true]
 
@@ -564,45 +564,45 @@ theorem blueLeg_rot_val1 (j : Fin x) :
   have := I.u_ge; have := I.half_eq; have := pc.sel0_lt
   have h : (I.blueRay (I.blueLeg 1 j)).1 = I.t / 2 + (I.t / 2 - x + j.1) := by
     unfold blueRay blueLeg; simp only [one_ne_zero, ite_false]
-  rw [I.rotIdx_val_of_le (by rw [h]; unfold shift; omega), h]
+  rw [I.rotIdx_val_of_le (by rw [h]; unfold shift; wr_omega), h]
 
 /-- The red legs of a gap are chosen gap radial paths of it. -/
 theorem redLeg_mem (o : Fin BandKind.planar.openings) (i : Fin x) :
     I.rotIdx pc.shift (I.redRay (I.redLeg o.1 i)) ∈ pc.gapSet o := by
   have := I.u_ge; have := I.half_eq; have := I.t_eq; have := pc.sel0_lt; have := i.2
   have := I.u_def
-  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; omega⟩
-  have hπl := (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).2
+  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; wr_omega⟩
+  have hπl := (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).2
   have hπ0 := (I.π (pc.sel ⟨0, pc.hr⟩)).2
   refine pc.mem_gapSet.mpr ⟨Or.inl ⟨i, rfl⟩, ?_⟩
   match o with
   | ⟨0, _⟩ =>
     rw [pc.redLeg_rot_val0 i]
-    apply pc.inGap0_of <;> unfold shift <;> omega
+    apply pc.inGap0_of <;> unfold shift <;> wr_omega
   | ⟨1, _⟩ =>
     rw [pc.redLeg_rot_val1 i]
     apply pc.inGap1_of
     unfold shift
-    omega
+    wr_omega
 
 /-- The blue legs of a gap are chosen gap radial paths of it. -/
 theorem blueLeg_mem (o : Fin BandKind.planar.openings) (j : Fin x) :
     I.rotIdx pc.shift (I.blueRay (I.blueLeg o.1 j)) ∈ pc.gapSet o := by
   have := I.u_ge; have := I.half_eq; have := I.t_eq; have := pc.sel0_lt; have := j.2
   have := I.u_def
-  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; omega⟩
-  have hπl := (I.π (pc.sel ⟨r - 1, by have := pc.hr; omega⟩)).2
+  have hsl := pc.sel_lt ⟨r - 1, by have := pc.hr; wr_omega⟩
+  have hπl := (I.π (pc.sel ⟨r - 1, by have := pc.hr; wr_omega⟩)).2
   have hπ0 := (I.π (pc.sel ⟨0, pc.hr⟩)).2
   refine pc.mem_gapSet.mpr ⟨Or.inr (Or.inl ⟨j, rfl⟩), ?_⟩
   match o with
   | ⟨0, _⟩ =>
     rw [pc.blueLeg_rot_val0 j]
-    apply pc.inGap0_of <;> unfold shift <;> omega
+    apply pc.inGap0_of <;> unfold shift <;> wr_omega
   | ⟨1, _⟩ =>
     rw [pc.blueLeg_rot_val1 j]
     apply pc.inGap1_of
     unfold shift
-    omega
+    wr_omega
 
 end PlanarChoice
 
@@ -622,16 +622,16 @@ theorem u_eq {D : ℕ → ℕ} (hM : M = lemma108M D p B) :
 theorem u_ge_band {D : ℕ → ℕ} (hM : M = lemma108M D p B) :
     16 * (max (D p) p * x) + 16 * (B * x) ≤ I.u := by
   rw [I.u_eq hM]
-  nlinarith [Nat.zero_le ((2 * B - 1) * (2 * B - 1) * x)]
+  wr_nlinarith [Nat.zero_le ((2 * B - 1) * (2 * B - 1) * x)]
 
 /-- The restriction cycle of Lemma 10.7: one cycle beyond the restriction cycle of `Q`. -/
 def cropC : Fin I.t :=
-  ⟨6 * I.u + 13, by have := I.t_eq; have := I.u_ge; have := I.x_ge; omega⟩
+  ⟨6 * I.u + 13, by have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega⟩
 
 theorem crop0_lt_cropC : I.crop0 < I.cropC := by
   rw [Fin.lt_def]
   show 6 * I.u + 12 < 6 * I.u + 13
-  omega
+  wr_omega
 
 /-- The picture of Lemma 10.7 for the planar group and its guards, with the children for every
 assignment. -/
@@ -655,16 +655,16 @@ theorem exists_drawn (h107 : Lemma107KindHyp .planar) (hM : M = lemma108M h107.D
   have hD : p ≤ max (h107.D p) p := le_max_right _ _
   have hp := I.hp
   have hr1 : 1 ≤ max (h107.D p) p * x := by
-    have : 5 * 1 ≤ max (h107.D p) p * x := Nat.mul_le_mul (by omega) (by omega)
-    omega
-  have hBx : B ≤ B * x := Nat.le_mul_of_pos_right B (by omega)
-  obtain ⟨pc⟩ := I.exists_planarChoice (r := max (h107.D p) p * x) hr1 (by omega)
+    have : 5 * 1 ≤ max (h107.D p) p * x := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    wr_omega
+  have hBx : B ≤ B * x := Nat.le_mul_of_pos_right B (by wr_omega)
+  obtain ⟨pc⟩ := I.exists_planarChoice (r := max (h107.D p) p * x) hr1 (by wr_omega)
   have hDx : h107.D p * x ≤ max (h107.D p) p * x := Nat.mul_le_mul_right x (le_max_left _ _)
   have hc : I.cropC.1 + h107.D p * x < I.t := by
     have := I.t_eq
     show 6 * I.u + 13 + h107.D p * x < I.t
-    omega
-  obtain ⟨pic, hch⟩ := h107.holds I.hp (n := x) (by omega) I.hS I.hKp I.cyl.T I.cyl.hR
+    wr_omega
+  obtain ⟨pic, hch⟩ := h107.holds I.hp (n := x) (by wr_omega) I.hS I.hKp I.cyl.T I.cyl.hR
     I.cyl.hCyl I.cyl.arcChoice I.cyl.ht_pos I.cyl.hN (I.rotRay pc.shift)
     (I.rotRay_isRays pc.shift) I.cropC hc (max (h107.D p) p * x) hDx pc.blk
     pc.blk_strictMono pc.bandL pc.guardPaths pc.guardPairs pc.bandL_length

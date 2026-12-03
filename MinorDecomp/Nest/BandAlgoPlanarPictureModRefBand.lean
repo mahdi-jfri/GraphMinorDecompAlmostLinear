@@ -105,7 +105,7 @@ private theorem lpRefBand_simplePaste_meets {w : ℕ} {p : Program} {idx : Strin
     (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
   exact lbSimplePaste_meets (w := w)
     (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
-    (hMark.withCost_mono fun _ _ => by omega) hRank hEM
+    (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- **Verification of `lpRunRefBandMod`:** in every placement of `lpRunRefBandMod`, `lpGlueMod`,
 `lcGlueBaseMod`, `lcGlueChordsMod`, `bandCropMod`, `bandLayersMod`, `bandRectMod`, `bandPasteMod`,
@@ -139,7 +139,7 @@ public theorem lpRunRefBandMod_meets {w : ℕ} {p : Program} {idx : String → �
         ((bandEmitEncodedMapSpec w).withCost fun x _ => 140 * x.1.F + 50) :=
       (bandEmitEncodedMap_meets (w := w)
         (hBP.get (n := "bp.emitMap") (by simp [bandPasteMod]; rfl))).withCost_mono
-        fun _ _ => by omega
+        fun _ _ => by wr_omega
     have hSP := lpRefBand_simplePaste_meets (w := w) hLB
     have hAddOff := lpRunRefBandAddOff_meets (w := w)
       (hpl.get (n := "lpRunRefBandAddOff") (by simp [lpRunRefBandMod]; rfl))
@@ -204,14 +204,14 @@ public theorem lpRunRefBandMod_meets {w : ℕ} {p : Program} {idx : String → �
   · refine ⟨_, hpl.get (n := "lpRunRefBand") (by simp [lpRunRefBandMod]; rfl), fun x args => ?_⟩
     have hSp : 1 < lpRunRefBandSpace x.1 x.2 := by
       unfold lpRunRefBandSpace lpRunRefBandSpaceAt
-      exact Nat.lt_of_lt_of_le (by omega : 1 < 28)
+      exact Nat.lt_of_lt_of_le (by wr_omega : 1 < 28)
         (Nat.le_trans (Nat.le_add_right _ _) (Nat.le_add_right _ _))
     have hbot : ((lpRunRefBandSpec w).withCost fun x _ =>
         lpRunRefBandCost x.1 x.2).pre x args ≤ ⊥ := by
       simp only [Spec.withCost, lpRunRefBandSpec, Assn.iSup_mul]
       refine iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => ?_
       simp only [mul_assoc]
-      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, hhp⟩ => (hw1 (by omega)).elim
+      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, hhp⟩ => (hw1 (by wr_omega)).elim
     refine Tri.mono_pre (Tri.pure_pre (P := fun _ => ⊤) fun (hf : False) => hf.elim) fun ρ => ?_
     calc ⌜ρ = argRegs args⌝ * ((lpRunRefBandSpec w).withCost fun x _ =>
             lpRunRefBandCost x.1 x.2).pre x args

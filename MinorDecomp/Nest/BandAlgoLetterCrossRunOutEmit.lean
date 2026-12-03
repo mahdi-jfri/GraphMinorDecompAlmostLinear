@@ -158,17 +158,17 @@ private lemma emit_split_free (vWork nV mE bLen outLen : ℕ) :
       Assn.free a6 2 * Assn.free a7 bLen * Assn.free a8 outLen := by
   dsimp only
   rw [show 3 * nV + 3 * mE + 2 + bLen + outLen =
-      (((((((nV + mE) + nV) + nV) + mE) + mE) + 2) + bLen) + outLen by omega]
+      (((((((nV + mE) + nV) + nV) + mE) + mE) + 2) + bLen) + outLen by wr_omega]
   simp only [assn_free_split]
-  have h1 : vWork + (nV + mE) = vWork + nV + mE := by omega
-  have h2 : vWork + (nV + mE + nV) = vWork + nV + mE + nV := by omega
-  have h3 : vWork + (nV + mE + nV + nV) = vWork + nV + mE + nV + nV := by omega
-  have h4 : vWork + (nV + mE + nV + nV + mE) = vWork + nV + mE + nV + nV + mE := by omega
-  have h5 : vWork + (nV + mE + nV + nV + mE + mE) = vWork + nV + mE + nV + nV + mE + mE := by omega
+  have h1 : vWork + (nV + mE) = vWork + nV + mE := by wr_omega
+  have h2 : vWork + (nV + mE + nV) = vWork + nV + mE + nV := by wr_omega
+  have h3 : vWork + (nV + mE + nV + nV) = vWork + nV + mE + nV + nV := by wr_omega
+  have h4 : vWork + (nV + mE + nV + nV + mE) = vWork + nV + mE + nV + nV + mE := by wr_omega
+  have h5 : vWork + (nV + mE + nV + nV + mE + mE) = vWork + nV + mE + nV + nV + mE + mE := by wr_omega
   have h6 : vWork + (nV + mE + nV + nV + mE + mE + 2) = vWork + nV + mE + nV + nV + mE + mE + 2 := by
-    omega
+    wr_omega
   have h7 : vWork + (nV + mE + nV + nV + mE + mE + 2 + bLen) =
-      vWork + nV + mE + nV + nV + mE + mE + 2 + bLen := by omega
+      vWork + nV + mE + nV + nV + mE + mE + 2 + bLen := by wr_omega
   rw [h1, h2, h3, h4, h5, h6, h7]
 
 private lemma emit_collapse_block {vWork pHoleE pVh pVInv pEh pEInv pLens pB nV mE bLen : ℕ}
@@ -217,7 +217,7 @@ private lemma emit_collapse_block {vWork pHoleE pVh pVInv pEh pEInv pLens pB nV 
       Assn.block (vWork + nV + mE + nV + nV + mE + mE) 2 *
       Assn.block (vWork + nV + mE + nV + nV + mE + mE + 2) bLen := by
     rw [show 3 * nV + 3 * mE + 2 + bLen =
-        ((((((nV + mE) + nV) + nV) + mE) + mE) + 2) + bLen by omega]
+        ((((((nV + mE) + nV) + nV) + mE) + mE) + 2) + bLen by wr_omega]
     simp only [Assn.block_add, Nat.add_assoc, mul_assoc]
   rw [hblocks]
   calc Assn.list vWork holeV * Assn.list (vWork + nV) holeE *
@@ -261,10 +261,10 @@ public theorem lcRunOutEmit_meets {w : ℕ} {p : Program} {fn holeListsP fillHos
   sep_enter x with hcvL hvoL hceL heoL hzlLe hpCV hpVO hpCE hpEO hpZl
     hpHD hpHW hhpC hpCylW hhp hvW hw2
   dsimp only [lcRunOutEmitCost]
-  set Vh := lcRunOutEmitVh x
-  set Eh := lcRunOutEmitEh x
-  set B := lcRunOutEmitB x
-  set out := lcRunOutEmitOut x
+  wr_set Vh := lcRunOutEmitVh x
+  wr_set Eh := lcRunOutEmitEh x
+  wr_set B := lcRunOutEmitB x
+  wr_set out := lcRunOutEmitOut x
   have hVhLe : Vh.length ≤ x.nV := lcRunOut_ascCompact_len_le x.nV _
   have hEhLe : Eh.length ≤ x.mE := lcRunOut_ascCompact_len_le x.mE _
   have hBLe : B.encode.length ≤ x.H.encode.length + Vh.length + Eh.length :=
@@ -294,14 +294,14 @@ public theorem lcRunOutEmit_meets {w : ℕ} {p : Program} {fn holeListsP fillHos
   sep_step; obtain rfl : holeIdx = x.holeIdx.1 := hholeIdx
   sep_apply (show Assn.free (vWork + x.nV + x.mE + x.nV + x.nV + x.mE + x.mE + 2) B.encode.length =
       Assn.free (pLens + 2) (letterFillHostDet x.H x.holeIdx.1 Vh Eh).encode.length by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (⟨x.H, x.holeIdx, Vh, Eh⟩ : FillHostHoleInput)
   sep_step
   sep_step
   sep_step
   sep_apply (show Assn.free (vWork + x.nV + x.mE + x.nV + x.nV + x.mE + x.mE + 2 + B.encode.length) out.length =
       Assn.free pAns (encParts [x.Zl, B.encode, Vh, Eh, x.cyl']).length by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (⟨x.Zl, B.encode, Vh, Eh, x.cyl'⟩ : EmitParts5Input)
   sep_apply (show Assn.free hp 2 = (hp + 0 ↦ 0) * (hp + 1 ↦ 0) by
     simp [Assn.free, Assn.list])
@@ -309,9 +309,9 @@ public theorem lcRunOutEmit_meets {w : ℕ} {p : Program} {fn holeListsP fillHos
   sep_step
   sep_apply (show Assn.list pAns (encParts [x.Zl, B.encode, Vh, Eh, x.cyl']) =
       Assn.list (vWork + lcRunOutEmitPreLen x) out by
-    congr 1; rw [hpreDef]; omega)
+    congr 1; rw [hpreDef]; wr_omega)
   sep_apply (show (hp + 0 ↦ pAns) = (hp ↦ vWork + lcRunOutEmitPreLen x) by
-    rw [Nat.add_zero]; congr 1; rw [hpreDef]; omega)
+    rw [Nat.add_zero]; congr 1; rw [hpreDef]; wr_omega)
   sep_apply (show (hp + 1 ↦ ansLen) = (hp + 1 ↦ out.length) by
     congr 1)
   sep_apply (emit_collapse_block
@@ -327,11 +327,11 @@ public theorem lcRunOutEmit_meets {w : ℕ} {p : Program} {fn holeListsP fillHos
     (lens := [(ascCompactList x.nV (orMasks x.nV x.coreVTop x.voutMask)).length,
       (ascCompactList x.mE (orMasks x.mE x.coreETop x.eoutMask)).length])
     (Benc := (letterFillHostDet x.H x.holeIdx.1 Vh Eh).encode)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) rfl
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) rfl
     hHoleVL hHoleEL hVhLe hvInvL hEhLe heInvL rfl rfl)
   sep_run
   · dsimp only [lcBuildHoleListsCost, lbFillHostHoleCost, lbEmitEncParts5Cost]
-    omega
-  · rw [hpreDef]; change _ = _ + out.length; omega
+    wr_omega
+  · rw [hpreDef]; change _ = _ + out.length; wr_omega
 
 end MinorDecomp

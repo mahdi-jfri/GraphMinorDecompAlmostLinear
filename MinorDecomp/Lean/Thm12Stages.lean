@@ -85,7 +85,7 @@ theorem thSaStage_meets {w : ℕ} {p : Program} {f saP : ℕ}
     (by simpa using ‹tc'.length = (List.replicate M 0).length›) b0 b1)
   sep_run
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
-    first | assumption | omega
+    first | assumption | wr_omega
 
 /-! ## Main Lemma 4.3 as a stage -/
 
@@ -180,7 +180,7 @@ theorem SE.th_tank_at {w : ℕ} {p : Program} {names : List String} {l : List �
     conv_lhs => rw [h1]
     rw [List.prod_append, List.prod_cons, List.prod_append, List.prod_cons, Assn.tank, Assn.free]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -251,7 +251,7 @@ private lemma dw_carve {sc capN M k ps ps2 buf hpA hp2 hp3 a f t st out h no vo 
     ← th_free_two, ← th_free_two]
   rw [show thDwZ capN M k = capN + capN + capN + M + 1 + M + 1 + M + 1 + M + M + M + M + M + 1 +
     M + 4 + M + M + M + M + 2 * M + M + 2 + 2 + 2 + 2 + 4 * k + 4 * k + 4 * k + 8 * k + 2 + 2 +
-    2 + 2 by unfold thDwZ; omega]
+    2 + 2 by unfold thDwZ; wr_omega]
   simp only [Assn.free_add', ← Nat.add_assoc, mul_assoc]
 
 /-- The scratch areas of Lemma 9.4, cut from clear cells. -/
@@ -286,10 +286,10 @@ theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
     (st := tP + M) (out := outP) (h := hP) (no := hP + 4) (vo := vOutP) (bo := vOutP + M)
     (gbo := gBdOutP) (tc := gBdOutP + M) (mo := moP) (oh := moP + M) (o2 := o2P) (om2 := o2P + 2)
     (c := cQ) (vq := cQ + 2) (bq := bQ) (gq := gQ) (tq := tQ) (mq := mQ) (oq := mQ + 2)
-    (o2q := o2Q) (om2q := o2Q + 2) (by omega) (by omega) (by omega) rfl (by omega) (by omega)
-    (by omega) rfl (by omega) rfl (by omega) (by omega) rfl (by omega) rfl (by omega) rfl
-    (by omega) rfl (by omega) rfl (by omega) rfl (by omega) (by omega) (by omega) (by omega)
-    rfl (by omega) rfl)
+    (o2q := o2Q) (om2q := o2Q + 2) (by wr_omega) (by wr_omega) (by wr_omega) rfl (by wr_omega) (by wr_omega)
+    (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) rfl
+    (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) rfl (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    rfl (by wr_omega) rfl)
   sep_apply (dw_muscr_le cQ (cQ + 2) bQ gQ tQ mQ (mQ + 2) o2Q (o2Q + 2) k)
   th_tank (bufP + M + 1) M
   th_tank (hp2P + 1) M
@@ -304,14 +304,14 @@ theorem thDwStage_meets {w : ℕ} {p : Program} {f dwP : ℕ}
       (List.replicate M 0) (List.replicate (2 * M) 0) (List.replicate M 0) sc psP bufP
       (bufP + M) aP (aP + M) tP (tP + M) outP hP (hP + 4) vOutP (vOutP + M) gBdOutP
       (gBdOutP + M) moP (moP + M) o2P (o2P + 2) := by
-    unfold DwAreas; simp only [List.length_replicate]; omega
+    unfold DwAreas; simp only [List.length_replicate]; wr_omega
   have hMu : MuScr.Ok w ⟨cQ, cQ + 2, bQ, gQ, tQ, mQ, mQ + 2, o2Q, o2Q + 2, 4 * k⟩ := by
-    unfold MuScr.Ok; dsimp only; omega
-  have hps2 : ps2P + S.capN < 2 ^ w := by omega
-  have hhp3 : hp3P < 2 ^ w := by omega
-  have hb1 : bufP + M + 1 + M < 2 ^ w := by omega
-  have hb2 : hp2P + 1 + M < 2 ^ w := by omega
-  have hb3 : hp3P + 1 + M < 2 ^ w := by omega
+    unfold MuScr.Ok; dsimp only; wr_omega
+  have hps2 : ps2P + S.capN < 2 ^ w := by wr_omega
+  have hhp3 : hp3P < 2 ^ w := by wr_omega
+  have hb1 : bufP + M + 1 + M < 2 ^ w := by wr_omega
+  have hb2 : hp2P + 1 + M < 2 ^ w := by wr_omega
+  have hb3 : hp3P + 1 + M < 2 ^ w := by wr_omega
   sep_step from (⟨G, L, k, S, M, bufP + M + 1, M, hp2P + 1, M, hp3P + 1, M,
     List.replicate S.capN 0, List.replicate M 0, List.replicate M 0, List.replicate M 0,
     List.replicate M 0, List.replicate M 0, List.replicate M 0, List.replicate M 0,
@@ -349,26 +349,26 @@ lemma MixedOut.mono {k s s' : ℕ} (h : MixedOut G k s S) (hs : s ≤ s') : Mixe
 /-- The bound on the torsos of the output of Main Lemma 4.4 is at most the parameter `s` given to
 Main Lemma 4.5. -/
 lemma ml44S_le_th45S (c k : ℕ) : ml44S c k ≤ th45S c k :=
-  Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (by omega))
+  Nat.pow_le_pow_right (by norm_num) (Nat.mul_le_mul_right _ (by wr_omega))
 
 /-- The parameter `s` of Main Lemma 4.5 is at least `k`, as that lemma asks. -/
 lemma le_th45S (c k : ℕ) : k ≤ th45S c k := by
   have h1 : k < 2 ^ k := Nat.lt_two_pow_self
   have h2 : 2 ^ k ≤ 2 ^ ((c + 1) * (k + 1)) :=
-    Nat.pow_le_pow_right (by norm_num) (by nlinarith)
-  unfold th45S ml44S; omega
+    Nat.pow_le_pow_right (by norm_num) (by wr_nlinarith)
+  unfold th45S ml44S; wr_omega
 
 /-- The room for Main Lemma 4.6 from the room of the stages. -/
 lemma sACaps_of_dwCaps {w k M M' : ℕ} (h : DwCaps w S M') (hM : saBound k G ≤ M)
     (hM' : M ≤ M') : SACaps G w k S M :=
-  ⟨by have := h.vCap; omega, by have := h.eCap; omega, by have := h.iCap; omega, hM, h.wV,
-    by have := h.wNum; omega, by have := h.wTot; omega, by have := h.wI; omega,
-    by have := h.wM; omega⟩
+  ⟨by have := h.vCap; wr_omega, by have := h.eCap; wr_omega, by have := h.iCap; wr_omega, hM, h.wV,
+    by have := h.wNum; wr_omega, by have := h.wTot; wr_omega, by have := h.wI; wr_omega,
+    by have := h.wM; wr_omega⟩
 
 /-- Less room is still room. -/
 lemma DwCaps.mono {L : SBDLayout} {w M M' : ℕ} (h : DwCaps w S M) (hA : L.AddrsOk S w)
     (hM : M' ≤ M) : DwCaps w S M' :=
-  h.of_res (DwRes.init hA) (by omega)
+  h.of_res (DwRes.init hA) (by wr_omega)
 
 end SBDState
 
@@ -490,7 +490,7 @@ theorem SE.st_tank_at {w : ℕ} {p : Program} {names : List String} {l : List �
     conv_lhs => rw [h1]
     rw [List.prod_append, List.prod_cons, List.prod_append, List.prod_cons, Assn.tank, Assn.free]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -510,30 +510,30 @@ theorem thStages_meets {w c44 c45 c47 : ℕ} {p : Program} {f dwP h44P h45P saP 
     hr47⟩ := hOk
   dsimp only at hk h3 hmult hrank hnorm hpre hAd hU0 hcap hdT hmU hmT hsa0 hr44 hr45 hr47
   have hsc' : sc + (3 * S.capN + 16 * M + 20 * k + 24) + R + R + (S.capN + M + 2) + R < 2 ^ w := by
-    unfold thStZ thDwZ at hsc; omega
+    unfold thStZ thDwZ at hsc; wr_omega
   sep_apply (st_free_eq sc S.capN M k R)
-  set b4 := thB44 c44 k G with hb4
-  set b5 := thB45 c44 c45 k G with hb5
-  set b7 := thB47 c47 k G with hb7
+  wr_set b4 := thB44 c44 k G with hb4
+  wr_set b5 := thB45 c44 c45 k G with hb5
+  wr_set b7 := thB47 c47 k G with hb7
   unfold thStRoom at hcap
   -- Main Lemma 4.3
-  have hcap1 : DwCaps w S (3 * M) := hcap.mono hAd (by omega)
-  have hZ1 : sc + thDwZ S.capN M k < 2 ^ w := by unfold thDwZ; omega
+  have hcap1 : DwCaps w S (3 * M) := hcap.mono hAd (by wr_omega)
+  have hZ1 : sc + thDwZ S.capN M k < 2 ^ w := by unfold thDwZ; wr_omega
   sep_step from (⟨G, L, k, S, M⟩ : ThDwIn)
   rename' S' => S1, h_1 => hO1, h_2 => hR1
   -- Main Lemma 4.4
   have hP44 : ML44Pre G k (dwBound k) S1 := ml44Pre_of_dwOut hO1
-  have hcap2 : DwCaps w S1 (M + b4 + b5 + b7) := hcap.of_res hR1 (by omega)
+  have hcap2 : DwCaps w S1 (M + b4 + b5 + b7) := hcap.of_res hR1 (by wr_omega)
   have hAd1 := hR1.addrs
   have hU1 : S1.UniCaps := hR1.uniCaps hU0
   have hcN1 := hR1.capN
   have e44 : ml44Bound c44 ⟨G, L, k, dwBound k, S1, M + b4 + b5 + b7, R⟩ = b4 := rfl
   have hB44 : ml44Bound c44 ⟨G, L, k, dwBound k, S1, M + b4 + b5 + b7, R⟩ ≤ M + b4 + b5 + b7 := by
-    rw [e44]; omega
+    rw [e44]; wr_omega
   have hB44' : ml44Bound c44 ⟨G, L, k, dwBound k, S1, M + b4 + b5 + b7, R⟩ +
       c44 * (S1.capSum + 1) ≤ R := by
     rw [e44, hR1.capSum_eq]; exact hr44
-  have hsc2 : sc + 3 * S.capN + 16 * M + 20 * k + 24 + R < 2 ^ w := by omega
+  have hsc2 : sc + 3 * S.capN + 16 * M + 20 * k + 24 + R < 2 ^ w := by wr_omega
   subst hsDw
   rw [← hcN1]
   sep_step
@@ -547,13 +547,13 @@ theorem thStages_meets {w c44 c45 c47 : ℕ} {p : Program} {f dwP h44P h45P saP 
   sep_step from (⟨G, L, k, dwBound k, S1, M + b4 + b5 + b7, R⟩ : StageIn)
   rename' S' => S2, h_1 => hO2, h_2 => hR2
   -- Main Lemma 4.5
-  have hcap3 : DwCaps w S2 (M + b5 + b7) := hcap2.of_res hR2 (by rw [e44]; omega)
+  have hcap3 : DwCaps w S2 (M + b5 + b7) := hcap2.of_res hR2 (by rw [e44]; wr_omega)
   have hcN2 := hR2.capN
   have hP45 : MixedOut G k (th45S c44 k) S2 := hO2.mono (ml44S_le_th45S c44 k)
   have hks := le_th45S c44 k
   have e45 : ml45Bound c45 ⟨G, L, k, th45S c44 k, S2, M + b5 + b7, R⟩ = b5 := rfl
   have hB45 : ml45Bound c45 ⟨G, L, k, th45S c44 k, S2, M + b5 + b7, R⟩ ≤ M + b5 + b7 := by
-    rw [e45]; omega
+    rw [e45]; wr_omega
   have hB45' : ml45Bound c45 ⟨G, L, k, th45S c44 k, S2, M + b5 + b7, R⟩ + c45 * (S2.capSum + 1) ≤
       R := by
     rw [e45, hR2.capSum_eq, hR1.capSum_eq]; exact hr45
@@ -572,16 +572,16 @@ theorem thStages_meets {w c44 c45 c47 : ℕ} {p : Program} {f dwP h44P h45P saP 
   sep_step from (⟨G, L, k, th45S c44 k, S2, M + b5 + b7, R⟩ : StageIn)
   rename' S' => S3, h_1 => hO3, h_2 => hR3
   -- Main Lemma 4.6
-  have hcap4 : DwCaps w S3 (M + b7) := hcap3.of_res hR3 (by rw [e45]; omega)
+  have hcap4 : DwCaps w S3 (M + b7) := hcap3.of_res hR3 (by rw [e45]; wr_omega)
   have hcN3 := hR3.capN
-  have hSA : SACaps G w k S3 M := sACaps_of_dwCaps hcap4 hsa0 (by omega)
+  have hSA : SACaps G w k S3 M := sACaps_of_dwCaps hcap4 hsa0 (by wr_omega)
   have hAd3 := hR3.addrs
   rw [← hcN3]
   sep_step
   sep_step from (⟨G, L, k, S3, M⟩ : ThSaIn)
   rename' S' => S4, h_1 => hO4, h_2 => hR4
   -- Main Lemma 4.7
-  have hcap5 : DwCaps w S4 b7 := hcap4.of_res hR4 (by omega)
+  have hcap5 : DwCaps w S4 b7 := hcap4.of_res hR4 (by wr_omega)
   have hcN4 := hR4.capN
   have hP47 : ML47Pre G k S4 := ⟨hmult, hrank, hnorm, hO4⟩
   have hAd4 := hR4.addrs
@@ -603,17 +603,17 @@ theorem thStages_meets {w c44 c45 c47 : ℕ} {p : Program} {f dwP h44P h45P saP 
   rename' S' => S5, h_1 => hO5, h_2 => hR5
   have hR : DwRes L w S (thStRoom c44 c45 c47 M k G) S5 :=
     ((((hR1.trans hR2).trans hR3).trans hR4).trans hR5).mono
-      (by unfold thStRoom; rw [e44, e45, e47]; omega)
+      (by unfold thStRoom; rw [e44, e45, e47]; wr_omega)
   have hc : 2 * dwTotal k G + muTotal k (4 * k) G + 2400 * G.edges.card + 3 * M + 1500 + 25 +
       R + R + R +
       ml44Bound c44 ⟨G, L, k, dwBound k, S1, M + b4 + b5 + b7, R⟩ + 13 +
       ml45Bound c45 ⟨G, L, k, th45S c44 k, S2, M + b5 + b7, R⟩ + 13 +
       ((4200 * k + 5500) * G.edges.card + 300) + 16 + ml47Bound c47 ⟨G, L, k, 0, S4, b7, R⟩ + 10 ≤
       thStCost c44 c45 c47 ⟨G, L, k, S, M, R⟩ := by
-    rw [e44, e45, e47, hb4, hb5, hb7]; unfold thStCost thB44 thB45 thB47; dsimp only; omega
+    rw [e44, e45, e47, hb4, hb5, hb7]; unfold thStCost thB44 thB45 thB47; dsimp only; wr_omega
   sep_run
   all_goals try sep_entail
   generalize (4200 * k + 5500) * G.edges.card = X at hc ⊢
-  exact Assn.NoDebt.le_gc ((Assn.noDebt_credits (by omega)).mul (Assn.noDebt_block _ _))
+  exact Assn.NoDebt.le_gc ((Assn.noDebt_credits (by wr_omega)).mul (Assn.noDebt_block _ _))
 
 end MinorDecomp

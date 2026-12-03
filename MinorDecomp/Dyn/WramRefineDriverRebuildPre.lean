@@ -97,13 +97,13 @@ lemma refChildOrder_spec (hrep : RefActiveRep n k G h a D nid) (v : Fin m) :
   · obtain ⟨y, z, hyz, hy, hz, hc⟩ := h11 hl hr
     refine Or.inr (Or.inr ⟨y, z, hyz, ?_, hc⟩)
     simp only [tdChildOrder, hl, hr, ↓reduceIte, hy, hz]
-  · obtain ⟨y, hy, hc⟩ := h10 hl (by omega)
+  · obtain ⟨y, hy, hc⟩ := h10 hl (by wr_omega)
     refine Or.inr (Or.inl ⟨y, ?_, hc⟩)
     simp only [tdChildOrder, hl, hr, ↓reduceIte, hy]
-  · obtain ⟨z, hz, hc⟩ := h01 (by omega) hr
+  · obtain ⟨z, hz, hc⟩ := h01 (by wr_omega) hr
     refine Or.inr (Or.inl ⟨z, ?_, hc⟩)
     simp only [tdChildOrder, hl, hr, ↓reduceIte, hz]
-  · refine Or.inl ⟨?_, h00 (by omega) (by omega)⟩
+  · refine Or.inl ⟨?_, h00 (by wr_omega) (by wr_omega)⟩
     simp only [tdChildOrder, hl, hr, ↓reduceIte]
 
 /-- A slot below `cap` in the left or right array of `v` is the slot of a child of `v`. -/
@@ -121,15 +121,15 @@ lemma refLink_child (hrep : RefActiveRep n k G h a D nid) (v : Fin m) {s : ℕ}
     rcases hs with rfl | rfl
     · exact ⟨y, hy, hpar hc (by simp)⟩
     · exact ⟨z, hz, hpar hc (by simp)⟩
-  · obtain ⟨y, hy, hc⟩ := h10 hl (by omega)
+  · obtain ⟨y, hy, hc⟩ := h10 hl (by wr_omega)
     rcases hs with rfl | rfl
     · exact ⟨y, hy, hpar hc (by simp)⟩
-    · omega
-  · obtain ⟨z, hz, hc⟩ := h01 (by omega) hr
+    · wr_omega
+  · obtain ⟨z, hz, hc⟩ := h01 (by wr_omega) hr
     rcases hs with rfl | rfl
-    · omega
+    · wr_omega
     · exact ⟨z, hz, hpar hc (by simp)⟩
-  · rcases hs with rfl | rfl <;> omega
+  · rcases hs with rfl | rfl <;> wr_omega
 
 /-- A child of the node at place `j` of a bottom-up list is either not listed or listed before
 `j`. -/
@@ -153,7 +153,7 @@ lemma refHeight_child_lt {V : Type*} [Fintype V] [DecidableEq V] (T : RootedTree
   have hmem : c ∈ T.children v := (T.mem_children_iff).mpr hc
   have hheq := T.height_eq_succ_sup_children ⟨c, hmem⟩
   have hle : T.height c ≤ (T.children v).sup T.height := Finset.le_sup (f := T.height) hmem
-  omega
+  wr_omega
 
 /-- The component of a node is the disjoint union of the components of its children and the part
 of its bag outside its adhesion, so its size is the sum. -/
@@ -252,12 +252,12 @@ theorem refRebuildInv_stats {Q : Type*} {A : ∀ ell : ℕ, DetTDAutomaton ell Q
     · have hne : ∀ j < i, ord.getD j 0 ≠ nid v := by
         intro j hj heq
         apply hk
-        rw [← heq, List.getD_eq_getElem _ _ (by omega)]
+        rw [← heq, List.getD_eq_getElem _ _ (by wr_omega)]
         exact List.getElem_mem _
       obtain ⟨e1, e2, e3, e4⟩ := hkeep (nid v) (hrep.nid_lt v) hne
       obtain ⟨k1, k2, k3, k4⟩ := hkept v hk
       exact ⟨e1.trans k1, e2.trans k2, e3.trans k3, e4 ▸ k4⟩
-    · have hjl : j < ord.length := by omega
+    · have hjl : j < ord.length := by wr_omega
       have hdj := hdone j hj
       dsimp only at hdj
       rw [hjv, refAdh_eq hrep v, refQOf_nid hrep.nid_inj v] at hdj
@@ -274,16 +274,16 @@ theorem refRebuildInv_stats {Q : Type*} {A : ∀ ell : ℕ, DetTDAutomaton ell Q
         have hpc := (D.tree.mem_children_iff).mp hc
         have hlt := refHeight_child_lt D.tree hpc
         have hc' := refChild_before hbu hjl hjv hpc
-        have h1 := ih (D.tree.height c) (by omega) c rfl
-          (hc'.imp id fun ⟨j', hj', he⟩ => ⟨j', by omega, he⟩)
+        have h1 := ih (D.tree.height c) (by wr_omega) c rfl
+          (hc'.imp id fun ⟨j', hj', he⟩ => ⟨j', by wr_omega, he⟩)
         exact ⟨h1.1, h1.2.1, h1.2.2.1⟩
       have hseq := D.tree.size_eq_one_add_sum_children v
       have hcmp_eq := refComponent_card hAT v
       have hch := hrep.children_eq v
       dsimp only at hch
       obtain ⟨h00, h10, h01, h11, hl_le, hr_le⟩ := hch
-      set l := a.left.getD (nid v) h.cap
-      set r := a.right.getD (nid v) h.cap
+      wr_set l := a.left.getD (nid v) h.cap
+      wr_set r := a.right.getD (nid v) h.cap
       obtain ⟨hdj_h, hdj_s, hdj_c, hdj_st⟩ := hdj
       by_cases hl : l < h.cap <;> by_cases hr : r < h.cap
       · obtain ⟨y, z, hyz, hy_eq, hz_eq, hcheq⟩ := h11 hl hr
@@ -297,8 +297,8 @@ theorem refRebuildInv_stats {Q : Type*} {A : ∀ ell : ℕ, DetTDAutomaton ell Q
         rw [hcheq] at hheq hseq hcmp_eq
         simp only [Finset.sup_insert, Finset.sup_singleton, Finset.sum_pair hyz] at hheq hseq
         simp only [Finset.sum_pair hyz] at hcmp_eq
-        exact ⟨by omega, by omega, by omega, hdj_st⟩
-      · obtain ⟨y, hy_eq, hcheq⟩ := h10 hl (by omega)
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, hdj_st⟩
+      · obtain ⟨y, hy_eq, hcheq⟩ := h10 hl (by wr_omega)
         have hy_ih := hch_ih y (by rw [hcheq]; simp)
         have hheq := D.tree.height_eq_succ_sup_children ⟨y, by rw [hcheq]; simp⟩
         simp only [hl, hr, ↓reduceIte] at hdj_h hdj_s hdj_c
@@ -307,8 +307,8 @@ theorem refRebuildInv_stats {Q : Type*} {A : ∀ ell : ℕ, DetTDAutomaton ell Q
         rw [← hy_eq, hy_ih.2.2] at hdj_c
         rw [hcheq] at hheq hseq hcmp_eq
         simp only [Finset.sup_singleton, Finset.sum_singleton] at hheq hseq hcmp_eq
-        exact ⟨by omega, by omega, by omega, hdj_st⟩
-      · obtain ⟨z, hz_eq, hcheq⟩ := h01 (by omega) hr
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, hdj_st⟩
+      · obtain ⟨z, hz_eq, hcheq⟩ := h01 (by wr_omega) hr
         have hz_ih := hch_ih z (by rw [hcheq]; simp)
         have hheq := D.tree.height_eq_succ_sup_children ⟨z, by rw [hcheq]; simp⟩
         simp only [hl, hr, ↓reduceIte] at hdj_h hdj_s hdj_c
@@ -317,13 +317,13 @@ theorem refRebuildInv_stats {Q : Type*} {A : ∀ ell : ℕ, DetTDAutomaton ell Q
         rw [← hz_eq, hz_ih.2.2] at hdj_c
         rw [hcheq] at hheq hseq hcmp_eq
         simp only [Finset.sup_singleton, Finset.sum_singleton] at hheq hseq hcmp_eq
-        exact ⟨by omega, by omega, by omega, hdj_st⟩
-      · have hch_eq := h00 (by omega) (by omega)
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, hdj_st⟩
+      · have hch_eq := h00 (by wr_omega) (by wr_omega)
         have hheq := D.tree.height_leaf hch_eq
         simp only [hl, hr, ↓reduceIte] at hdj_h hdj_s hdj_c
         rw [hch_eq] at hseq hcmp_eq
         simp only [Finset.sum_empty] at hseq hcmp_eq
-        exact ⟨by omega, by omega, by omega, hdj_st⟩
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, hdj_st⟩
 
 end RefRebuildStats
 
@@ -452,7 +452,7 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
     hrep.edges_len, hh_len, hs_len, hc_len, hst_len, hctx, hscr1, ?_, fun i hi => ?_⟩
   · unfold dynBagCap at hws
     dsimp only
-    omega
+    wr_omega
   dsimp only at hi ⊢
   have hi' : i < ord.length := hi
   obtain ⟨xv, hxv⟩ := hmem (ord[i]'hi') (List.getElem_mem hi')
@@ -473,14 +473,14 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
     have hne : yv ≠ xv := fun he => by
       have := D.tree.depth_eq_succ_of_parent hyv
       rw [he] at this
-      omega
+      wr_omega
     have hpy := hrep.parent_eq yv
     rw [hyv] at hpy
     have hlater : ∀ j, i ≤ j → j < ord.length → ord.getD j 0 ≠ nid yv := by
       intro j hij hj heq
       have := hbu j i hj hi' yv xv (by rw [← List.getD_eq_getElem _ 0 hj]; exact heq.symm) hxv
         hyv
-      omega
+      wr_omega
     rw [refHbOf_nid hinj, refHbOf_nid hinj, refQOf_nid hinj]
     refine ⟨hrep.nid_lt yv, fun he => hne (hinj he), hpy, hrep.bagLen_eq yv, hW yv,
       hrep.bag_eq yv, hlater, fun hbefore => ?_⟩
@@ -489,7 +489,7 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hmem'
       by_cases hij : i ≤ j
       · exact hlater j hij hj (by rw [List.getD_eq_getElem _ _ hj, hjeq])
-      · exact hbefore j (by omega) (by rw [List.getD_eq_getElem _ _ hj, hjeq])
+      · exact hbefore j (by wr_omega) (by rw [List.getD_eq_getElem _ _ hj, hjeq])
     have hk := (hkept yv hnot).2.2.2
     have hadh : (bagFinGraph (D.bag yv) (D.edges yv)).verts ∩
         (bagFinGraph (D.bag xv) (D.edges xv)).verts = D.adhesion yv := by
@@ -531,7 +531,7 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
     obtain ⟨r1, r2, r3⟩ := hbounds dyn hinv r (Or.inr rfl)
     have hmx := max_le l1 r1
     unfold dynBagCap at hws
-    refine ⟨by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
   have hadh_x := refAdh_eq hrep xv
   have hbadh := BoundariedTD.bAdhesion_ofAnnotatedTD D
   have hpar_x := hrep.parent_eq xv
@@ -546,30 +546,30 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
   · rw [refHbOf_nid hinj]; exact hrep.edgeMat_eq xv
   · intro hp_lt
     cases hp : D.tree.parent xv with
-    | none => rw [hp] at hpar_x; dsimp only at hpar_x; omega
+    | none => rw [hp] at hpar_x; dsimp only at hpar_x; wr_omega
     | some p =>
       rw [hp] at hpar_x; dsimp only at hpar_x
       have hp_ne : p ≠ xv := fun he => by
         have := D.tree.depth_eq_succ_of_parent hp
         rw [he] at this
-        omega
+        wr_omega
       rw [hpar_x, refHbOf_nid hinj]
       exact ⟨fun he => hp_ne (hinj he), hrep.bagLen_eq p, hW p, hrep.bag_eq p⟩
   rcases refChildOrder_spec hrep xv with ⟨ho, hc0⟩ | ⟨yv, ho, hc1⟩ | ⟨yv, zv, hyz, ho, hc2⟩
   all_goals rw [ho]
   all_goals dsimp only
-  · refine ⟨fun h => absurd h (by omega), fun h => absurd h (by omega), fun dyn hinv => ?_⟩
+  · refine ⟨fun h => absurd h (by wr_omega), fun h => absurd h (by wr_omega), fun dyn hinv => ?_⟩
     refine ⟨?_, hextra xv dyn, hword dyn hinv⟩
     dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, tdAutEvalResult]
     rw [ho]
     simp only [↓reduceIte]
     rw [hadh_x, refHbOf_nid hinj xv, refQOf_nid hinj xv, hρ.1 xv hc0, refLeafBG_eq hAT hc0]
   · have hpy : D.tree.parent yv = some xv := (D.tree.mem_children_iff).mp (by rw [hc1]; simp)
-    refine ⟨fun _ => hchild yv hpy, fun h => absurd h (by omega), fun dyn hinv => ?_⟩
+    refine ⟨fun _ => hchild yv hpy, fun h => absurd h (by wr_omega), fun dyn hinv => ?_⟩
     refine ⟨?_, hextra xv dyn, hword dyn hinv⟩
     dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, tdAutEvalResult]
     rw [ho]
-    simp only [show (1 : ℕ) ≥ 1 by omega, show (1 : ℕ) ≠ 0 by omega, ↓reduceIte]
+    simp only [show (1 : ℕ) ≥ 1 by wr_omega, show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte]
     rw [hadh_x]
     simp only [refHbOf_nid hinj, refQOf_nid hinj]
     have hay : D.bag yv ∩ D.bag xv = D.adhesion yv := by simp [RootedTD.adhesion, hpy]
@@ -585,8 +585,8 @@ theorem refRebuildPre_generic {Q : Type*} {ws S scrWords : ℕ}
     refine ⟨?_, hextra xv dyn, hword dyn hinv⟩
     dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, tdAutEvalResult]
     rw [ho]
-    simp only [show (2 : ℕ) ≥ 1 by omega, show (2 : ℕ) ≠ 0 by omega,
-      show (2 : ℕ) ≠ 1 by omega, ↓reduceIte]
+    simp only [show (2 : ℕ) ≥ 1 by wr_omega, show (2 : ℕ) ≠ 0 by wr_omega,
+      show (2 : ℕ) ≠ 1 by wr_omega, ↓reduceIte]
     rw [hadh_x]
     simp only [refHbOf_nid hinj, refQOf_nid hinj]
     have hay : D.bag yv ∩ D.bag xv = D.adhesion yv := by simp [RootedTD.adhesion, hpy]
@@ -661,26 +661,26 @@ theorem refClRebuildPre {ws : ℕ} (hrep : RefActiveRep n k G h a D nid)
       (refRebuildInOf h a k (dynScl k) (clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k))
         ord dyn0 D nid (refClRun k hAT hbin) ∅ [leanSmallClosureC k, dynEllAut k]) := by
   have hinj := hrep.nid_inj
-  set c := leanSmallClosureC k with hc
-  set ell := dynEllAut k with hell
+  wr_set c := leanSmallClosureC k with hc
+  wr_set ell := dynEllAut k with hell
   have hscr1 : 1 ≤ clAutWrapScrWords c ell := by
     unfold clAutWrapScrWords
-    have : 1 ≤ clMaxVerts c ell := by unfold clMaxVerts; omega
-    nlinarith
+    have : 1 ≤ clMaxVerts c ell := by unfold clMaxVerts; wr_omega
+    wr_nlinarith
   refine refRebuildPre_generic (A := fun e => closureAutomaton c e)
     (closureAutomaton_isSymmetric c ell) hrep hAT hW
     ((closureAutomaton c ell).run_isRun _ _ _ hbin) hnd hmem hbu hh_len hs_len hc_len hst_len
-    hkept rfl hscr1 (by omega) (fun xv dyn => ?_)
+    hkept rfl hscr1 (by wr_omega) (fun xv dyn => ?_)
   dsimp only [clAutExtraPre, TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, refRebuildInOf]
   have hadh_x := refAdh_eq hrep xv
-  have hcap1 : 1 ≤ h.cap := by have := hrep.nid_lt xv; omega
+  have hcap1 : 1 ≤ h.cap := by have := hrep.nid_lt xv; wr_omega
   have hS_le : dynScl k ≤ h.cap * dynScl k := Nat.le_mul_of_pos_left _ hcap1
   have hmul : 2 * c * (m + 1) = 2 * (c * m) + 2 * c := by ring
   rcases refChildOrder_spec hrep xv with ⟨ho, hc0⟩ | ⟨yv, ho, hc1⟩ | ⟨yv, zv, hyz, ho, hc2⟩
   · rw [ho]
     dsimp only
-    refine ⟨rfl, rfl, ?_, ?_, fun _ => by omega, fun h => absurd h (by omega),
-      fun h => absurd h (by omega), by omega⟩
+    refine ⟨rfl, rfl, ?_, ?_, fun _ => by wr_omega, fun h => absurd h (by wr_omega),
+      fun h => absurd h (by wr_omega), by wr_omega⟩
     · rw [hadh_x, refHbOf_nid hinj]
       exact clTargetCands_zero_candUniq c _ (D.adhesion_subset_bag xv) _ _ _ _
     · intro _
@@ -691,9 +691,9 @@ theorem refClRebuildPre {ws : ℕ} (hrep : RefActiveRep n k G h a D nid)
     obtain ⟨hy_p, hy_u⟩ := closureRun_entry_props (c := c) (ℓ := ell) hAT hbin yv
     rw [ho]
     dsimp only
-    refine ⟨rfl, rfl, ?_, fun h => absurd h (by omega), fun h => absurd h (by omega),
-      fun _ qy hqy => ?_, fun h => absurd h (by omega), by omega⟩
-    · simp only [show (1 : ℕ) ≥ 1 by omega, ↓reduceIte]
+    refine ⟨rfl, rfl, ?_, fun h => absurd h (by wr_omega), fun h => absurd h (by wr_omega),
+      fun _ qy hqy => ?_, fun h => absurd h (by wr_omega), by wr_omega⟩
+    · simp only [show (1 : ℕ) ≥ 1 by wr_omega, ↓reduceIte]
       rw [hadh_x]
       simp only [refHbOf_nid hinj, refQOf_nid hinj, bagFinGraph, clTargetCands, hy_adh]
       exact candUniqOnClass_of_disjoint
@@ -706,7 +706,7 @@ theorem refClRebuildPre {ws : ℕ} (hrep : RefActiveRep n k G h a D nid)
         (fun q1 h1 q2 h2 _ => (Finset.mem_singleton.mp h1).trans (Finset.mem_singleton.mp h2).symm)
     · rw [refQOf_nid hinj] at hqy
       have hq1 := (hy_p qy hqy).1
-      omega
+      wr_omega
   · have hpy : D.tree.parent yv = some xv := (D.tree.mem_children_iff).mp (by rw [hc2]; simp)
     have hpz : D.tree.parent zv = some xv := (D.tree.mem_children_iff).mp (by rw [hc2]; simp)
     have hy_adh : D.bag yv ∩ D.bag xv = D.adhesion yv := by simp [RootedTD.adhesion, hpy]
@@ -715,9 +715,9 @@ theorem refClRebuildPre {ws : ℕ} (hrep : RefActiveRep n k G h a D nid)
     obtain ⟨hz_p, hz_u⟩ := closureRun_entry_props (c := c) (ℓ := ell) hAT hbin zv
     rw [ho]
     dsimp only
-    refine ⟨rfl, rfl, ?_, fun h => absurd h (by omega), fun h => absurd h (by omega),
-      fun h => absurd h (by omega), fun _ qy hqy qz hqz => ?_, by omega⟩
-    · simp only [show (2 : ℕ) ≥ 1 by omega, ↓reduceIte]
+    refine ⟨rfl, rfl, ?_, fun h => absurd h (by wr_omega), fun h => absurd h (by wr_omega),
+      fun h => absurd h (by wr_omega), fun _ qy hqy qz hqz => ?_, by wr_omega⟩
+    · simp only [show (2 : ℕ) ≥ 1 by wr_omega, ↓reduceIte]
       rw [hadh_x]
       simp only [refHbOf_nid hinj, refQOf_nid hinj, bagFinGraph, clTargetCands, hy_adh, hz_adh]
       exact candUniqOnClass_of_disjoint
@@ -729,7 +729,7 @@ theorem refClRebuildPre {ws : ℕ} (hrep : RefActiveRep n k G h a D nid)
     · rw [refQOf_nid hinj] at hqy hqz
       have hq1 := (hy_p qy hqy).1
       have hq2 := (hz_p qz hqz).1
-      omega
+      wr_omega
 
 /-- **The precondition of the witness rebuild after the graft** (`refRebuildPre_generic` for the
 witness automaton). The evaluator `witEval` needs that the vertices of each bag are below `n`,
@@ -771,14 +771,14 @@ theorem refWitRebuildPre {ws numColors : ℕ} {vcol : ℕ → Fin (2 ^ numColors
     (A := witAutFamily (dynEllAut k) numColors vcol (witnessDTA (dynEllAut k) numColors φ))
     (hornerWitnessAutomatonOf_isSymmetric _ _ _ _) hrep hAT hW
     ((hornerWitnessAutomaton (dynEllAut k) numColors vcol φ).run_isRun _ _ _ hbin) hnd hmem hbu
-    hh_len hs_len hc_len hst_len hkept ⟨rfl, rfl⟩ (witEvalScrWords_pos _) (by omega)
+    hh_len hs_len hc_len hst_len hkept ⟨rfl, rfl⟩ (witEvalScrWords_pos _) (by wr_omega)
     (fun xv dyn => ?_)
   dsimp only [witExtraPre, TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn, refRebuildInOf]
-  have hcap1 : 1 ≤ h.cap := by have := hrep.nid_lt xv; omega
+  have hcap1 : 1 ≤ h.cap := by have := hrep.nid_lt xv; wr_omega
   have hS_le : dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates ≤
       h.cap * dynSwit k (witnessDTA (dynEllAut k) numColors φ).numStates :=
     Nat.le_mul_of_pos_left _ hcap1
-  refine ⟨rfl, rfl, fun v hv => ?_, by unfold dynSwit at hS_le hws ⊢; omega⟩
+  refine ⟨rfl, rfl, fun v hv => ?_, by unfold dynSwit at hS_le hws ⊢; wr_omega⟩
   rw [refHbOf_nid hinj] at hv
   exact Finset.mem_range.mp (hAT.1.1 xv hv)
 

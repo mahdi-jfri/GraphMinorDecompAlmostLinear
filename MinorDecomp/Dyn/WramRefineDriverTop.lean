@@ -95,7 +95,7 @@ lemma RefRefineIn.one_le_credits (d : RefRefineIn) : 1 ≤ d.credits := by
     unfold RefRefineIn.unit refRefineUnit refRefineSizeFactor refRefineNodeWork
     exact Nat.one_le_iff_ne_zero.mpr (by positivity)
   unfold RefRefineIn.credits refRefineWork
-  exact le_trans hu (Nat.le_mul_of_pos_right _ (by omega))
+  exact le_trans hu (Nat.le_mul_of_pos_right _ (by wr_omega))
 
 set_option maxHeartbeats 2000000 in
 /-- `refRefine` meets `refRefineSpec` when `refRefineCore` meets `refRefineCoreSpec`: the loads
@@ -161,126 +161,126 @@ theorem refRefine_meets_core {ws : ℕ} {prog : Program} {f coreP : ℕ} {C : �
     simpa using this
   have hWcap : d.W.length ≤ d.hdr.cap := refWl_length_le hv hW.nodup
   have hNeed0 := refRefineNeed_le (h := d.hdr) (m := d.m) (kW := d.W.length) (ms := 0) hPcap hmcap
-    hWcap (by omega)
+    hWcap (by wr_omega)
   have hFS : refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) ≤ refRefineScrWords d.M d.k d.s.n :=
-    le_trans (by unfold refRefineNeed; omega) hNeed0
+    le_trans (by unfold refRefineNeed; wr_omega) hNeed0
   have hVW : refFrontVWords d.M d.k d.hdr d.s.n ≤ refRefineScrWords d.M d.k d.s.n -
       refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) := by
     clear * - hNeed0
     unfold refRefineNeed at hNeed0
-    omega
+    wr_omega
   clear hNeed0 hmcap
   obtain ⟨hLay, hF1, hF2, hF3, hF4, hF5, hF6, hF7, hF8, hF9, hF10, hF11, hF12, hF13, hF14, hF15,
     hF16, hF17⟩ := refLayout_fits (ws := ws) (pScr := pScr) hFS (by
       have hws := hP.1
-      unfold dynScrZeroWords refRefineWordBound at hws; rw [hPn, ← hPcap] at hws; omega)
+      unfold dynScrZeroWords refRefineWordBound at hws; rw [hPn, ← hPcap] at hws; wr_omega)
   have hLayP := And.intro hLay trivial
   clear hLay
   have hw1 : pScr + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hR
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pInX
   have hw2 : pInX + d.s.n < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX
     subst hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pInBlk
   have hw3 : pInBlk + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk
     subst hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pMapV
   have hw4 : pMapV + d.s.n < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV
     subst hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pIsApp
   have hw5 : pIsApp + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp
     subst hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pLens
   have hw6 : pLens + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens
     subst hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pSelIdx
   have hw7 : pSelIdx + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx
     subst hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pLamIdx
   have hw8 : pLamIdx + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx
     subst hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pVToX
   have hw9 : pVToX + d.s.n < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX
     subst hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pCBag
   have hw10 : pCBag + d.hdr.cap * (dynEllAut d.k + 1) < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag
     subst hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pCfgZ
   have hw11 : pCfgZ + 22 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ
     subst hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pRes
   have hw12 : pCfgZ + 22 + 2 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ
     subst hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pOrder
   have hw13 : pOrder + 3 * d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
     subst hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pOutHdr
   have hw14 : pOutHdr + 9 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr
     subst hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk
       hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pCfg
   have hw15 : pOutHdr + 9 + 16 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr
     subst hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk
       hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pStack
   have hw16 : pStack + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack
     subst hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV
       hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pResM
   have hw17 : pResM + 3 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM
     subst hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp
       hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pScrM
   have hw18 : pResM + 3 + 2 * (dynEllAut d.k + 1) < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM
     subst hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp
       hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pXToV
   have hw19 : pXToV + d.s.n < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV
     subst hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx hpLens
       hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pProf
   have hw20 : pProf +
       d.hdr.cap * ((dynEllAut d.k + 1) * (dynEllAut d.k + 1)) < 2 ^ ws := lt_of_le_of_lt (by
@@ -288,49 +288,49 @@ theorem refRefine_meets_core {ws : ℕ} {prog : Program} {f coreP : ℕ} {C : �
       hpOutHdr hpStack hpResM hpXToV hpProf
     subst hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx hpSelIdx
       hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pXHdr
   have hw21 : pXHdr + 9 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr
     subst hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx
       hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pExp
   have hw22 : pXHdr + 9 + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr
     subst hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx
       hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pBlk
   have hw23 : pBlk + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr hpBlk
     subst hpBlk hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX hpLamIdx
       hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pCfgG
   have hw24 : pCfgG + 6 < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr hpBlk hpCfgG
     subst hpCfgG hpBlk hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX
       hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pCompBuf
   have hw25 : pCfgG + 6 + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr hpBlk hpCfgG
     subst hpCfgG hpBlk hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag hpVToX
       hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pOrderOut
   have hw26 : pOrderOut + d.hdr.cap < 2 ^ ws := lt_of_le_of_lt (by
     clear * - hpInX hpInBlk hpMapV hpIsApp hpLens hpSelIdx hpLamIdx hpVToX hpCBag hpCfgZ hpOrder
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr hpBlk hpCfgG hpOrderOut
     subst hpOrderOut hpCfgG hpBlk hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ hpCBag
       hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega) hLayP.1
+    wr_omega) hLayP.1
   sep_step -- pScrG
   sep_step -- zA
   (try subst zA)
@@ -347,7 +347,7 @@ theorem refRefine_meets_core {ws : ℕ} {prog : Program} {f coreP : ℕ} {C : �
       hpOutHdr hpStack hpResM hpXToV hpProf hpXHdr hpBlk hpCfgG hpOrderOut hpScrG
     subst hpScrG hpOrderOut hpCfgG hpBlk hpXHdr hpProf hpXToV hpResM hpStack hpOutHdr hpOrder hpCfgZ
       hpCBag hpVToX hpLamIdx hpSelIdx hpLens hpIsApp hpMapV hpInBlk hpInX
-    omega
+    wr_omega
   sep_step -- pTabs
   clear hw1 hw2 hw3 hw4 hw5 hw6 hw7 hw8 hw9 hw10 hw11 hw12 hw13 hw14 hw15 hw16 hw17 hw18 hw19 hw20
     hw21 hw22 hw23 hw24 hw25 hw26 hw27 hwS h256
@@ -373,7 +373,7 @@ theorem refRefine_meets_core {ws : ℕ} {prog : Program} {f coreP : ℕ} {C : �
   sep_exists b, pW, pScr, nid_1, h', a', m', D', nid'
   have hcr : 400 ≤ K * d.credits := le_trans hK (Nat.le_mul_of_pos_right _ d.one_le_credits)
   clear * - hcr
-  omega
+  wr_omega
 
 end RefTop
 

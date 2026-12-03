@@ -670,7 +670,7 @@ lemma RefGraftRun.stage2_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List �
     have h1 := R.NH_le
     have h2 := R.sizes2.2.2.2.2.2.2
     have h3 : R.d.localCap = R.d.mX + 2 * R.d.maxNodes + R.d.nReach + R.d.BV.length := rfl
-    omega
+    wr_omega
   have r11 : (R.s 11).length = R.d.bufLen := R.sL 11 (by norm_num)
   have r12 : (R.s 12).length = R.d.bufLen := R.sL 12 (by norm_num)
   have r13 : (R.s 13).length = R.d.bufLen := R.sL 13 (by norm_num)
@@ -769,13 +769,13 @@ theorem refGraftStage2Raw_meets {ws : ℕ} {prog : Program} {f p2P K : ℕ}
       K * refGraftPhase2Cost R.d2 + 300) := by
   sep_enter R with hws
   sep_words
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
   have hv : RefGraftPhase2Valid ws R.d2r := R.valid2
   have hmX : R.d.mX = expandSubBase R.d.sBL R.d.ms R.d.ms := R.hp.mX_eq
   have hcost : K * refGraftPhase2Cost R.d2r = K * refGraftPhase2Cost R.d2 := rfl
   have hnC : R.cn.nCN = R.d2r.rCN.1 := R.cn_eq.1
-  have h64 : 64 < 2 ^ ws := by omega
-  have hw : R.d.bufLen < 2 ^ ws := by omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have hw : R.d.bufLen < 2 ^ ws := by wr_omega
   -- `L` stands for `R.d.bufLen` while the addresses are computed.
   generalize hL0 : R.d.bufLen = L at *
   replace hL0 : R.d.bufLen = L ∧ True := ⟨hL0, trivial⟩

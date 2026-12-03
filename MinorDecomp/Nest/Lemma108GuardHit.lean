@@ -31,7 +31,7 @@ open WordRAM WordRAM.Sep WordRAM.Std
 
 theorem l108_tx_getElem {W : List ℕ} {gs : ℕ} {tx : List ℕ} (hW : gs + tx.length ≤ W.length)
     (htx : l108Win W gs tx.length = tx) {i : ℕ} (hi : i < tx.length) :
-    W[gs + i]'(by omega) = tx[i] := by
+    W[gs + i]'(by wr_omega) = tx[i] := by
   rw [← l108Win_getD hi hW, htx, List.getD_eq_getElem _ _ hi]
 
 theorem l108_tx_getElem' {W : List ℕ} {gs : ℕ} {tx : List ℕ} (hW : gs + tx.length ≤ W.length)
@@ -48,7 +48,7 @@ theorem l108_vert_bound {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length ≤ (Transaction.mk Ps).encode.length := by
   have := pathWordOff_add_le_tx_length hk
   have := path_encode_length (Ps[k]'hk)
-  omega
+  wr_omega
 
 /-- The vertices of path `k` of a transaction whose words lie in `W` from word `gs` on. -/
 theorem l108Win_verts {W : List ℕ} {gs : ℕ} {Ps : List Path}
@@ -58,11 +58,11 @@ theorem l108Win_verts {W : List ℕ} {gs : ℕ} {Ps : List Path}
     l108Win W (gs + pathWordOff Ps k + 1) (Ps[k]'hk).verts.length = (Ps[k]'hk).verts := by
   have hb := l108_vert_bound hk
   apply List.ext_getElem
-  · rw [l108Win_length (by omega)]
+  · rw [l108Win_length (by wr_omega)]
   · intro i h1 h2
-    rw [← List.getD_eq_getElem _ 0 h1, l108Win_getD h2 (by omega), ← List.getD_eq_getElem _ 0,
-      show gs + pathWordOff Ps k + 1 + i = gs + (pathWordOff Ps k + 1 + i) by omega,
-      List.getD_eq_getElem _ 0 (by omega), l108_tx_getElem hW htx (by omega),
+    rw [← List.getD_eq_getElem _ 0 h1, l108Win_getD h2 (by wr_omega), ← List.getD_eq_getElem _ 0,
+      show gs + pathWordOff Ps k + 1 + i = gs + (pathWordOff Ps k + 1 + i) by wr_omega,
+      List.getD_eq_getElem _ 0 (by wr_omega), l108_tx_getElem hW htx (by wr_omega),
       tx_encode_getElem_vert hk h2]
 
 /-! ## The place of a path -/
@@ -97,23 +97,23 @@ theorem l108PathOff_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
   sep_step
   sep_for (fun k (st : ℕ × ℕ) => ⟨[pv, gs, j, pathWordOff Ps k, k, st.1, st.2],
     k ≤ j, 35 * (j - k) + 5, [Assn.list pv W]⟩) with ⟨vl0, el0⟩
-  · have hk : k < Ps.length := by omega
+  · have hk : k < Ps.length := by wr_omega
     have hb := pathWordOff_add_le_tx_length hk
     have hl := path_encode_length (Ps[k]'hk)
     have hVL := tx_encode_getElem_vLen hk
     have hEL := tx_encode_getElem_eLen hk
     sep_step
     obtain rfl : vl = (Ps[k]'hk).verts.length := by
-      rw [hvl, l108_tx_getElem hW htx (by omega)]; exact hVL
+      rw [hvl, l108_tx_getElem hW htx (by wr_omega)]; exact hVL
     sep_step
     obtain rfl : el = (Ps[k]'hk).edges.length := by
       rw [hel, l108_tx_getElem' hW htx (i := pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length)
-        (by omega) (by omega)]
+        (by wr_omega) (by wr_omega)]
       exact hEL
     sep_step
     all_goals first
-      | omega
-      | (rw [pathWordOff_succ hk, hl]; omega)
+      | wr_omega
+      | (rw [pathWordOff_succ hk, hl]; wr_omega)
   · sep_run
 
 /-! ## The test -/
@@ -135,7 +135,7 @@ theorem l108ScanAns_exists (Pd RX SW : List ℕ) (t : ℕ) : ∃ r, L108ScanAns 
   by_cases h : ∃ j, j < Pd.length ∧ l108Hit RX SW t (Pd.getD j 0)
   · obtain ⟨hj, hh⟩ := Nat.find_spec h
     refine ⟨Pd.getD (Nat.find h) 0 + 1, Or.inr ⟨Nat.find h, hj, hh, fun i hi hi' => ?_, rfl⟩⟩
-    exact Nat.find_min h hi ⟨by omega, hi'⟩
+    exact Nat.find_min h hi ⟨by wr_omega, hi'⟩
   · exact ⟨0, Or.inl ⟨rfl, fun i hi hi' => h ⟨i, hi, hi'⟩⟩⟩
 
 /-- The words of path `k` of the guards: its number of vertices, and its vertices. -/
@@ -143,13 +143,13 @@ theorem l108_guard_path {W : List ℕ} {gs : ℕ} {Ps : List Path}
     (hW : gs + (Transaction.mk Ps).encode.length ≤ W.length)
     (htx : l108Win W gs (Transaction.mk Ps).encode.length = (Transaction.mk Ps).encode) {k : ℕ}
     (hk : k < Ps.length) :
-    W[gs + pathWordOff Ps k]'(by have := l108_vert_bound hk; omega) = (Ps[k]'hk).verts.length ∧
+    W[gs + pathWordOff Ps k]'(by have := l108_vert_bound hk; wr_omega) = (Ps[k]'hk).verts.length ∧
       gs + pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length ≤ W.length ∧
       pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length ≤ (Transaction.mk Ps).encode.length ∧
       l108Win W (gs + pathWordOff Ps k + 1) (Ps[k]'hk).verts.length = (Ps[k]'hk).verts := by
   have hb := l108_vert_bound hk
-  refine ⟨?_, by omega, hb, l108Win_verts hW htx hk⟩
-  rw [l108_tx_getElem hW htx (by omega)]
+  refine ⟨?_, by wr_omega, hb, l108Win_verts hW htx hk⟩
+  rw [l108_tx_getElem hW htx (by wr_omega)]
   exact tx_encode_getElem_vLen hk
 
 /-- The guard test of side `c`: the guards are the paths of the transaction whose words lie in
@@ -222,14 +222,14 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
   have h0 := l108_tx_getElem hW htx (i := 0) (by simp [Transaction.encode])
   rw [l108_tx_length_word] at h0
   have htl : 0 < (Transaction.mk Ps).encode.length := by simp [Transaction.encode]
-  have hgs : gs < W.length := by omega
+  have hgs : gs < W.length := by wr_omega
   sep_step
   sep_step
   sep_step
   sep_step
   · -- one guard
     have hP1 : Ps.length = 1 := by rw [← h0]; simpa using hcond
-    have hk0 : 0 < Ps.length := by omega
+    have hk0 : 0 < Ps.length := by wr_omega
     obtain ⟨hL0, hb0, hb0', hwin0⟩ := l108_guard_path hW htx hk0
     have hvw : ∀ v ∈ l108Win W (gs + pathWordOff Ps 0 + 1) (Ps[0]'hk0).verts.length,
         v < RX.length ∧ v < SW.length := by
@@ -257,13 +257,13 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
       sep_step
       · sep_run
         all_goals first
-          | omega
+          | wr_omega
           | exact hans (ite_eq_left hcond_1).symm h
       · sep_step
         sep_run
         all_goals first
-          | omega
-          | (obtain rfl : r1 = 0 := by omega
+          | wr_omega
+          | (obtain rfl : r1 = 0 := by wr_omega
              exact hans (ite_eq_left hcond_1).symm h)
     · sep_step
       sep_step
@@ -274,20 +274,20 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
       sep_step
       · sep_run
         all_goals first
-          | omega
-          | exact hans (ite_eq_right (by omega)).symm h
+          | wr_omega
+          | exact hans (ite_eq_right (by wr_omega)).symm h
       · sep_step
         sep_run
         all_goals first
-          | omega
-          | (obtain rfl : r1 = 0 := by omega
-             exact hans (ite_eq_right (by omega)).symm h)
+          | wr_omega
+          | (obtain rfl : r1 = 0 := by wr_omega
+             exact hans (ite_eq_right (by wr_omega)).symm h)
   · -- four guards
     have hP4 : 2 * c + 1 < Ps.length := by
       rcases hPs with h | h
-      · exact absurd (by have := h0; simp only [Nat.add_zero] at this; omega) hcond
+      · exact absurd (by have := h0; simp only [Nat.add_zero] at this; wr_omega) hcond
       · exact h
-    have hk1 : 2 * c < Ps.length := by omega
+    have hk1 : 2 * c < Ps.length := by wr_omega
     obtain ⟨hL1', hb1, hb1', hwin1⟩ := l108_guard_path hW htx hk1
     obtain ⟨hL2', hb2, hb2', hwin2⟩ := l108_guard_path hW htx hP4
     have hvw1 : ∀ v ∈ l108Win W (gs + pathWordOff Ps (2 * c) + 1) (Ps[2 * c]'hk1).verts.length,
@@ -296,7 +296,7 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
     have hvw2 : ∀ v ∈ l108Win W (gs + pathWordOff Ps (2 * c + 1) + 1)
         (Ps[2 * c + 1]'hP4).verts.length, v < RX.length ∧ v < SW.length := by
       rw [hwin2]; exact hv _ (List.getElem_mem _)
-    have hne : Ps.length ≠ 1 := by omega
+    have hne : Ps.length ≠ 1 := by wr_omega
     have hans : ∀ {r1 r : ℕ}, L108ScanAns (l108Dir (l108Win W (gs + pathWordOff Ps (2 * c) + 1)
         (Ps[2 * c]'hk1).verts.length) 0) RX SW (c + 1) r1 → (r1 ≠ 0 → r = r1) →
         (r1 = 0 → L108ScanAns (l108Dir (l108Win W (gs + pathWordOff Ps (2 * c + 1) + 1)
@@ -318,8 +318,8 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
     sep_step
     · sep_run
       all_goals first
-        | omega
-        | exact hans h (fun _ => rfl) (fun h0 => by omega)
+        | wr_omega
+        | exact hans h (fun _ => rfl) (fun h0 => by wr_omega)
     · sep_step
       sep_step
       sep_step
@@ -332,8 +332,8 @@ theorem l108GuardHit_meets {w : ℕ} {p : Program} {f offP scanP : ℕ}
         SW, 0, c + 1)
       sep_run
       all_goals first
-        | omega
-        | exact hans h (fun h0 => by omega) (fun _ => by assumption)
+        | wr_omega
+        | exact hans h (fun h0 => by wr_omega) (fun _ => by assumption)
 
 /-! ## What the answer means -/
 
@@ -364,11 +364,11 @@ theorem guard_hit (c : Fin 2) {r : ℕ}
   · have h4 : dr.pc.guards.length = 4 := by rw [hg4]; rfl
     obtain ⟨r1, hs1, e1, e2⟩ := h.2 (by rw [guardPaths_length, h4]; decide)
     have hc := c.2
-    rw [dr.pc.guardPaths_getD _ (by omega)] at hs1
+    rw [dr.pc.guardPaths_getD _ (by wr_omega)] at hs1
     obtain ⟨r2, hs2⟩ := l108ScanAns_exists (dr.pc.guardPaths.getD (2 * c.1 + 1) ⟨[], []⟩).verts
       (dr.rxMask (x := x)) (swWords sp) (c.1 + 1)
     have hs2' := fun h0 => e2 h0
-    rw [dr.pc.guardPaths_getD _ (by omega)] at hs2 hs2'
+    rw [dr.pc.guardPaths_getD _ (by wr_omega)] at hs2 hs2'
     obtain ⟨a1, -, -⟩ := side_four sp rfl h4 c hs1 hs2
     refine ⟨fun hr => ?_, fun hr => ?_⟩
     · by_cases h0 : r1 = 0

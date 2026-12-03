@@ -128,7 +128,7 @@ private lemma rep_split (a m k : ℕ) :
 private lemma list_getD_replicate_zero (n u : ℕ) : (List.replicate n 0).getD u 0 = 0 := by
   by_cases h : u < n
   · rw [List.getD_eq_getElem _ _ (by simp [h]), List.getElem_replicate]
-  · rw [List.getD_eq_default _ _ (by simp; omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
 
 private lemma se_ret_reg {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
     {c : ℤ} {Hs : List Assn} {r v : ℕ} {Q : Outcome → Regs → Assn}
@@ -160,18 +160,18 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
   have hYpos : 0 < x.Y.length := List.length_pos_iff.mpr hval.2.2.2.1
   sep_step -- if t < 2
   · -- Base case: `x.Y.length = 1`
-    have hY1 : x.Y.length = 1 := by omega
-    obtain ⟨p0, hp0_eq, hbp_pt⟩ := list_singleton_eq bp (by omega : bp0.length = 1)
-    obtain ⟨r0, hr0_eq, hrl_pt⟩ := list_singleton_eq retL (by omega : rl0.length = 1)
-    obtain ⟨b0, hb0_eq, hbl_pt⟩ := list_singleton_eq bagL (by omega : bl0.length = 1)
+    have hY1 : x.Y.length = 1 := by wr_omega
+    obtain ⟨p0, hp0_eq, hbp_pt⟩ := list_singleton_eq bp (by wr_omega : bp0.length = 1)
+    obtain ⟨r0, hr0_eq, hrl_pt⟩ := list_singleton_eq retL (by wr_omega : rl0.length = 1)
+    obtain ⟨b0, hb0_eq, hbl_pt⟩ := list_singleton_eq bagL (by wr_omega : bl0.length = 1)
     rw [hbp_pt, hrl_pt, hbl_pt]
     have hsp1 : ordRecSpace x.d x.H.n x.H.m x.Y.length = 40 * (x.H.n + x.H.m + 1) := by
       rw [hY1, ordRecSpace, ordPot_one]
-    have h2n_le : x.H.n + x.H.n ≤ ordRecSpace x.d x.H.n x.H.m x.Y.length := by omega
+    have h2n_le : x.H.n + x.H.n ≤ ordRecSpace x.d x.H.n x.H.m x.Y.length := by wr_omega
     have htank1 : ordRecSpace x.d x.H.n x.H.m x.Y.length + x.r =
-        (x.H.n + x.H.n) + (ordRecSpace x.d x.H.n x.H.m x.Y.length - (x.H.n + x.H.n) + x.r) := by omega
+        (x.H.n + x.H.n) + (ordRecSpace x.d x.H.n x.H.m x.Y.length - (x.H.n + x.H.n) + x.r) := by wr_omega
     rw [htank1]
-    have h1w : 1 < 2 ^ w := by omega
+    have h1w : 1 < 2 ^ w := by wr_omega
     sep_step -- seq_assoc
     sep_step from { x with r := ordRecSpace x.d x.H.n x.H.m x.Y.length - (x.H.n + x.H.n) + x.r }
       with hleafRes hDPlen
@@ -202,27 +202,27 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
     have h1 : x.H.n + x.H.m + 1 ≤ (x.d + 1) * (x.H.n + x.H.m + 1) :=
       Nat.le_mul_of_pos_left _ (Nat.succ_pos x.d)
     have h2 : 500 * (x.H.n + x.H.m + 1) ≤ (Ksplit + 500) * ((x.d + 1) * (x.H.n + x.H.m + 1)) :=
-      Nat.mul_le_mul (by omega) h1
-    omega
+      Nat.mul_le_mul (by wr_omega) h1
+    wr_omega
   · -- Inductive case: `2 ≤ x.Y.length`
-    have hY2 : 2 ≤ x.Y.length := by omega
-    set t := x.Y.length
-    set k := t / 2
-    have hk_pos : 0 < k := by omega
-    have hk_lt : k < t := by omega
-    have htk_lt : t - k < t := by omega
+    have hY2 : 2 ≤ x.Y.length := by wr_omega
+    wr_set t := x.Y.length
+    wr_set k := t / 2
+    have hk_pos : 0 < k := by wr_omega
+    have hk_lt : k < t := by wr_omega
+    have htk_lt : t - k < t := by wr_omega
     have hloc_le : 40 * (x.H.n + x.H.m + 1) ≤ ordRecSpace x.d x.H.n x.H.m t := by
       have h1 : x.H.n + x.H.m + 1 ≤ ordPot x.d x.H.n x.H.m t := by
         unfold ordPot
-        have hcl : 1 ≤ Nat.clog 2 t + 1 := by omega
+        have hcl : 1 ≤ Nat.clog 2 t + 1 := by wr_omega
         have hmul : (x.H.n + x.H.m + (x.d + 1) * (t - 1)) * 1 ≤
             (x.H.n + x.H.m + (x.d + 1) * (t - 1)) * (Nat.clog 2 t + 1) :=
           Nat.mul_le_mul_left _ hcl
-        omega
-      unfold ordRecSpace; omega
+        wr_omega
+      unfold ordRecSpace; wr_omega
     have htank_sp : ordRecSpace x.d x.H.n x.H.m t + x.r =
         40 * (x.H.n + x.H.m + 1) + (ordRecSpace x.d x.H.n x.H.m t - 40 * (x.H.n + x.H.m + 1) + x.r) := by
-      omega
+      wr_omega
     rw [htank_sp]
     sep_step -- skip
     sep_step -- k := t / 2
@@ -244,46 +244,46 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
     -- Split the output arrays `bp, retL, bagL` at `k`
     sep_words
     have hbp_k_lt : bp + t / 2 < 2 ^ w := by
-      have := hwords (List.length_pos_iff.mp (by omega)); omega
+      have := hwords (List.length_pos_iff.mp (by wr_omega)); wr_omega
     have hrl_k_lt : retL + t / 2 < 2 ^ w := by
-      have := hwords_2 (List.length_pos_iff.mp (by omega)); omega
+      have := hwords_2 (List.length_pos_iff.mp (by wr_omega)); wr_omega
     have hbl_k_lt : bagL + t / 2 < 2 ^ w := by
-      have := hwords_3 (List.length_pos_iff.mp (by omega)); omega
-    sep_apply list_split bp (xs := bp0) (h := k) (by omega)
-    sep_apply list_split retL (xs := rl0) (h := k) (by omega)
-    sep_apply list_split bagL (xs := bl0) (h := k) (by omega)
+      have := hwords_3 (List.length_pos_iff.mp (by wr_omega)); wr_omega
+    sep_apply list_split bp (xs := bp0) (h := k) (by wr_omega)
+    sep_apply list_split retL (xs := rl0) (h := k) (by wr_omega)
+    sep_apply list_split bagL (xs := bl0) (h := k) (by wr_omega)
     -- Prepare space split for the two recursive calls
     have hsp_rec : ordRecSpace x.d xL.H.n xL.H.m k + ordRecSpace x.d xR.H.n xR.H.m (t - k) +
         40 * (x.H.n + x.H.m + 1) ≤ ordRecSpace x.d x.H.n x.H.m t :=
       ordRecSpace_split hY2 hn_sum hm_sum
-    set spL := ordRecSpace xL.d xL.H.n xL.H.m xL.Y.length
-    set spR := ordRecSpace xR.d xR.H.n xR.H.m xR.Y.length
+    wr_set spL := ordRecSpace xL.d xL.H.n xL.H.m xL.Y.length
+    wr_set spR := ordRecSpace xR.d xR.H.n xR.H.m xR.Y.length
     have hspL_eq : spL = ordRecSpace x.d xL.H.n xL.H.m k := by dsimp only [spL]; rw [hxLd, hxLY]
     have hspR_eq : spR = ordRecSpace x.d xR.H.n xR.H.m (t - k) := by dsimp only [spR]; rw [hxRd, hxRY]
-    set remAfter := ordRecSpace x.d x.H.n x.H.m t - (used + spL + spR)
-    have htot_sp : used + spL + spR ≤ ordRecSpace x.d x.H.n x.H.m t := by omega
+    wr_set remAfter := ordRecSpace x.d x.H.n x.H.m t - (used + spL + spR)
+    have htot_sp : used + spL + spR ≤ ordRecSpace x.d x.H.n x.H.m t := by wr_omega
     have htank_L : 40 * (x.H.n + x.H.m + 1) - used +
         (ordRecSpace x.d x.H.n x.H.m t - 40 * (x.H.n + x.H.m + 1) + x.r) =
-        spL + (spR + remAfter + x.r) := by omega
+        spL + (spR + remAfter + x.r) := by wr_omega
     rw [htank_L]
-    have hbpL0 : (bp0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by omega), hxLY]
-    have hrlL0 : (rl0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by omega), hxLY]
-    have hblL0 : (bl0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by omega), hxLY]
-    have hbpR0 : (bp0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; omega
-    have hrlR0 : (rl0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; omega
-    have hblR0 : (bl0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; omega
+    have hbpL0 : (bp0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by wr_omega), hxLY]
+    have hrlL0 : (rl0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by wr_omega), hxLY]
+    have hblL0 : (bl0.take k).length = xL.Y.length := by rw [List.length_take, Nat.min_eq_left (by wr_omega), hxLY]
+    have hbpR0 : (bp0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; wr_omega
+    have hrlR0 : (rl0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; wr_omega
+    have hblR0 : (bl0.drop k).length = xR.Y.length := by rw [List.length_drop, hxRY]; wr_omega
     -- First recursive call on `xL`
-    have hxL_meas : xL.Y.length < N := by omega
-    have hfitL : h0 + used + spL < 2 ^ w := by omega
+    have hxL_meas : xL.Y.length < N := by wr_omega
+    have hfitL : h0 + used + spL < 2 ^ w := by wr_omega
     have hxL_r : OrdRecValid { xL with r := spR + remAfter + x.r } := hvalL
     sep_step from { xL with r := spR + remAfter + x.r }
       with _ _ _ husedL hbpL_len hResL hremL hh2
     -- Second recursive call on `xR`
     have htank_R : spL - used_1 + (spR + remAfter + x.r) =
-        spR + ((spL - used_1) + remAfter + x.r) := by omega
+        spR + ((spL - used_1) + remAfter + x.r) := by wr_omega
     rw [htank_R]
-    have hxR_meas : xR.Y.length < N := by omega
-    have hfitR : h2 + spR < 2 ^ w := by omega
+    have hxR_meas : xR.Y.length < N := by wr_omega
+    have hfitR : h2 + spR < 2 ^ w := by wr_omega
     have htk_eq : t - t / 2 = xR.Y.length := hxRY.symm
     have hxR_r : OrdRecValid { xR with r := (spL - used_1) + remAfter + x.r } := hvalR
     sep_step from { xR with r := (spL - used_1) + remAfter + x.r }
@@ -293,29 +293,29 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
     have hPL_len : Ps.length = k := by rw [hResL.2.1, hxLY]
     have hDR_len : Ds_1.length = t - k := by rw [hResR.1, hxRY]
     have hPR_len : Ps_1.length = t - k := by rw [hResR.2.1, hxRY]
-    sep_apply list_join bp (xs := bagPtrs) (ys := bagPtrs_1) (h := k) (by omega)
+    sep_apply list_join bp (xs := bagPtrs) (ys := bagPtrs_1) (h := k) (by wr_omega)
     sep_apply list_join retL (xs := Ds.map List.length) (ys := Ds_1.map List.length) (h := k)
       (by simp [hDL_len])
     sep_apply list_join bagL
       (xs := List.zipWith (fun D P => D.length + P.length) Ds Ps)
       (ys := List.zipWith (fun D P => D.length + P.length) Ds_1 Ps_1)
       (h := k) (by simp [hDL_len, hPL_len])
-    sep_apply (bagsAssn_append (by omega : bagPtrs.length = Ds.length) (by omega : Ds.length = Ps.length)).symm
-    have htot_used_le : used + used_1 + used_2 ≤ ordRecSpace x.d x.H.n x.H.m t := by omega
+    sep_apply (bagsAssn_append (by wr_omega : bagPtrs.length = Ds.length) (by wr_omega : Ds.length = Ps.length)).symm
+    have htot_used_le : used + used_1 + used_2 ≤ ordRecSpace x.d x.H.n x.H.m t := by wr_omega
     have htank_end : spR - used_2 + (spL - used_1 + remAfter + x.r) =
-        ordRecSpace x.d x.H.n x.H.m t - (used + used_1 + used_2) + x.r := by omega
+        ordRecSpace x.d x.H.n x.H.m t - (used + used_1 + used_2) + x.r := by wr_omega
     have hmap_app : Ds.map List.length ++ Ds_1.map List.length = (Ds ++ Ds_1).map List.length :=
       (List.map_append ..).symm
     have hzip_app : List.zipWith (fun D P => D.length + P.length) Ds Ps ++
         List.zipWith (fun D P => D.length + P.length) Ds_1 Ps_1 =
         List.zipWith (fun D P => D.length + P.length) (Ds ++ Ds_1) (Ps ++ Ps_1) :=
-      (List.zipWith_append (by omega : Ds.length = Ps.length)).symm
-    have hbp_app_len : (bagPtrs ++ bagPtrs_1).length = x.Y.length := by simp; omega
+      (List.zipWith_append (by wr_omega : Ds.length = Ps.length)).symm
+    have hbp_app_len : (bagPtrs ++ bagPtrs_1).length = x.Y.length := by simp; wr_omega
     have hRes_comb : OrdResult x.d x.H x.origV x.Y x.L x.R (Ds ++ Ds_1) (Ps ++ Ps_1) :=
       hcomb Ds Ps Ds_1 Ps_1 hResL hResR
-    have htank_addr : h2 + used_2 = h0 + (used + used_1 + used_2) := by omega
+    have htank_addr : h2 + used_2 = h0 + (used + used_1 + used_2) := by wr_omega
     rw [htank_end, hmap_app, hzip_app, htank_addr]
-    set remTot : Assn :=
+    wr_set remTot : Assn :=
       ((h0 ↦ gA) * (h0 + 1 ↦ ovAp) * (h0 + 2 ↦ ysAp) * (h0 + 3 ↦ lpAp) *
         (h0 + 4 ↦ spAp) * (h0 + 5 ↦ xL.R.length) *
         (h0 + 6 ↦ gB) * (h0 + 7 ↦ ovBp) * (h0 + 8 ↦ ysBp) * (h0 + 9 ↦ spBp) *
@@ -326,7 +326,7 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
         Assn.list spBp xR.L * Assn.list rpBp xR.R * rem) * rem_1 * rem_2
     have hremTot_le : bagsAssn (bagPtrs ++ bagPtrs_1) (Ds ++ Ds_1) (Ps ++ Ps_1) * remTot ≤
         Assn.block h0 (used + used_1 + used_2) := by
-      rw [bagsAssn_append (by omega : bagPtrs.length = Ds.length) (by omega : Ds.length = Ps.length)]
+      rw [bagsAssn_append (by wr_omega : bagPtrs.length = Ds.length) (by wr_omega : Ds.length = Ps.length)]
       calc (bagsAssn bagPtrs Ds Ps * bagsAssn bagPtrs_1 Ds_1 Ps_1) * remTot
           = (((h0 ↦ gA) * (h0 + 1 ↦ ovAp) * (h0 + 2 ↦ ysAp) * (h0 + 3 ↦ lpAp) *
               (h0 + 4 ↦ spAp) * (h0 + 5 ↦ xL.R.length) *
@@ -342,7 +342,7 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hremSplit hremL) hremR
         _ = Assn.block h0 (used + used_1 + used_2) := by
             rw [← Assn.block_add h0 used used_1,
-              show h2 = h0 + (used + used_1) by omega,
+              show h2 = h0 + (used + used_1) by wr_omega,
               ← Assn.block_add h0 (used + used_1) used_2]
     dsimp only [remTot] at hremTot_le
     refine se_ret_reg (v := h0 + (used + used_1 + used_2)) rfl ?_
@@ -376,8 +376,8 @@ theorem ordRec_meets {w : ℕ} {p : Program} {f leafStepP splitStepP Ksplit : �
         500 * ((x.d + 1) * (x.H.n + x.H.m + 1)) := by
       rw [hxLd, hxRd]; ring
     have h500 : 500 ≤ 500 * ((x.d + 1) * (x.H.n + x.H.m + 1)) :=
-      Nat.le_mul_of_pos_right 500 (Nat.mul_pos (Nat.succ_pos x.d) (by omega))
-    omega
+      Nat.le_mul_of_pos_right 500 (Nat.mul_pos (Nat.succ_pos x.d) (by wr_omega))
+    wr_omega
 
 /-! ## Top-level procedure `orderedBagsMain` and its specification -/
 
@@ -508,7 +508,7 @@ private lemma sumLens_le_of_bound {Ds : List (List ℕ)} {b : ℕ}
       simp only [List.sum_cons, List.length_cons, Nat.mul_succ]
       have ha := hxs a (List.mem_cons_self ..)
       have has := ih fun x hx => hxs x (List.mem_cons_of_mem a hx)
-      omega
+      wr_omega
   simpa [List.length_map] using hsum (Ds.map List.length) hall
 
 private lemma rep_split_head (h r : ℕ) :
@@ -528,16 +528,16 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
       Krec * ((x.d + 1) * ordPot x.d x.F.graph.n x.F.graph.m x.F.sites.length) +
         200 * (x.F.graph.n + (x.d + 1) * x.F.sites.length + 1)) := by
   sep_enter x with hF hne hdepth hgfit hd1fit hfit hw
-  set n := x.F.graph.n
-  set m := x.F.graph.m
-  set t := x.F.sites.length
-  have h1w : 1 < 2 ^ w := by omega
+  wr_set n := x.F.graph.n
+  wr_set m := x.F.graph.m
+  wr_set t := x.F.sites.length
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hsp_eq : orderedBagsSpace x.d n m t + x.r =
       (1 + t + t + t + n + n + n) + (ordRecSpace x.d n m t + (9 + x.r)) := by
-    unfold orderedBagsSpace; omega
+    unfold orderedBagsSpace; wr_omega
   rw [hsp_eq]
   sep_apply Assn.tank_take h (1 + t + t + t + n + n + n) (ordRecSpace x.d n m t + (9 + x.r))
-  have hrep_eq : 1 + t + t + t + n + n + n = 1 + (t + (t + (t + (n + (n + n))))) := by omega
+  have hrep_eq : 1 + t + t + t + n + n + n = 1 + (t + (t + (t + (n + (n + n))))) := by wr_omega
   rw [hrep_eq]
   sep_apply rep_split_head h (t + (t + (t + (n + (n + n)))))
   sep_apply rep_split (h + 1) t (t + (t + (n + (n + n))))
@@ -564,14 +564,14 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
   try subst hrecH
   sep_step from (List.replicate n 0) -- initRngP(ov, n)
   -- Prepare root `OrdRecInput` and empty end-set assertions `Assn.list h [] = 1`
-  set x0 : OrdRecInput := ⟨x.d, x.F.graph, List.range n, x.F.sites, [], [], 9 + x.r⟩
+  wr_set x0 : OrdRecInput := ⟨x.d, x.F.graph, List.range n, x.F.sites, [], [], 9 + x.r⟩
   have hx0_val : OrdRecValid x0 :=
     ⟨hF.1, List.length_range, List.nodup_range, hne, hF.2.1, hF.2.2,
       List.nodup_nil, Nat.zero_le _, fun _ h => absurd h List.not_mem_nil,
       List.nodup_nil, Nat.zero_le _, fun _ h => absurd h List.not_mem_nil,
       ordCutInv_of_society hF hdepth⟩
   have hfit_rec : h + 1 + t + t + t + n + n + n + ordRecSpace x.d n m t < 2 ^ w := by
-    unfold orderedBagsSpace at hfit; omega
+    unfold orderedBagsSpace at hfit; wr_omega
   have hrange_eq : List.range (List.replicate n 0).length = x0.origV := by simp [x0]
   have hrep_t : (List.replicate t 0).length = x0.Y.length := List.length_replicate
   rw [hrange_eq]
@@ -586,7 +586,7 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
   have hD_len : Ds.length = t := hRes.1
   have hP_len : Ps.length = t := hRes.2.1
   have ht_bp : t = bagPtrs.length := hbp_len.symm
-  have hbp_D : bagPtrs.length = Ds.length := by omega
+  have hbp_D : bagPtrs.length = Ds.length := by wr_omega
   have hD_elt_lt : ∀ D ∈ Ds, ∀ u ∈ D, u < (List.replicate n 0).length := by
     intro D hD u hu
     rw [List.length_replicate]
@@ -596,13 +596,13 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
       rw [← (hlist_props ⟨i, hi'⟩).2.2.2.1, List.getD_eq_getElem Ds [] hi]
       exact List.mem_toFinset.mpr hu
     rw [hret_inter ⟨i, hi'⟩] at huD
-    have huB : u ∈ (ordBagsOf Ds Ps)[i]'(by omega) := by
+    have huB : u ∈ (ordBagsOf Ds Ps)[i]'(by wr_omega) := by
       have h2 := (Finset.mem_inter.mp huD).2
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h2
-    exact Finset.mem_range.mp (hPD.2.2.1 ⟨i, by omega⟩ huB)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h2
+    exact Finset.mem_range.mp (hPD.2.2.1 ⟨i, by wr_omega⟩ huB)
   -- Call `ordMarkAllRet` and `ordCollectMarked`
   sep_step from (bagPtrs, Ds, Ps, List.replicate n 0) -- markAllP(bp, rl, t, retMark)
-  set retMark := markAllRetRun (List.replicate n 0) Ds
+  wr_set retMark := markAllRetRun (List.replicate n 0) Ds
   have hrm_len : retMark.length = n := by rw [length_markAllRetRun, List.length_replicate]
   sep_step from retMark -- retLen := collectP(retMark, n, retOut)
   sep_step -- mem[h] := retLen
@@ -614,13 +614,13 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
     constructor
     · rintro ⟨D, hD, huD⟩
       rcases List.mem_iff_getElem.mp hD with ⟨i, hi, rfl⟩
-      refine ⟨⟨i, by omega⟩, ?_⟩
+      refine ⟨⟨i, by wr_omega⟩, ?_⟩
       rwa [List.getD_eq_getElem Ds [] hi]
     · rintro ⟨i, hi⟩
       refine ⟨Ds.getD i.1 [], ?_, hi⟩
-      rw [List.getD_eq_getElem Ds [] (by omega)]
+      rw [List.getD_eq_getElem Ds [] (by wr_omega)]
       exact List.getElem_mem _
-  set retAll := subOrigV retMark.length (markPred retMark)
+  wr_set retAll := subOrigV retMark.length (markPred retMark)
   have hretAll_nd : retAll.Nodup := subOrigV_nodup ..
   have hretAll_len : retAll.length ≤ n := by rw [← hrm_len]; exact subOrigV_length_le ..
   have hretAll_fin : retAll.toFinset = retainedSet x.F.sites (ordBagsOf Ds Ps) := by
@@ -628,7 +628,7 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
       intro u hu
       obtain ⟨i, hi⟩ := (hret_iff u).mp hu
       have hD_mem : Ds.getD i.1 [] ∈ Ds := by
-        rw [List.getD_eq_getElem Ds [] (by omega)]; exact List.getElem_mem _
+        rw [List.getD_eq_getElem Ds [] (by wr_omega)]; exact List.getElem_mem _
       exact Finset.mem_range.mpr (by simpa [List.length_replicate] using hD_elt_lt _ hD_mem u hi)
     have hretAll_eq : retAll = subOrigV n (markPred retMark) := by
       dsimp only [retAll]; rw [hrm_len]
@@ -636,18 +636,18 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
     exact subOrigV_toFinset_eq hsubR hrm_iff
   have hsum_le : sumLens Ds ≤ (2 * x.d + 1) * t := by
     have h1 := sumLens_le_of_bound (Ds := Ds) (b := 2 * x.d + 1) fun i =>
-      (hlist_props ⟨i.1, by omega⟩).2.2.2.2.1
+      (hlist_props ⟨i.1, by wr_omega⟩).2.2.2.2.1
     rw [hD_len] at h1; exact h1
-  set totUsed := (1 + t + t + t + n + n + n) + used
+  wr_set totUsed := (1 + t + t + t + n + n + n) + used
   have htotUsed_le : totUsed ≤ orderedBagsSpace x.d n m t := by
-    unfold orderedBagsSpace; dsimp only [totUsed]; omega
+    unfold orderedBagsSpace; dsimp only [totUsed]; wr_omega
   have htank_final : ordRecSpace x.d n m t - used + (9 + x.r) =
       orderedBagsSpace x.d n m t - totUsed + x.r := by
-    unfold orderedBagsSpace; dsimp only [totUsed]; omega
+    unfold orderedBagsSpace; dsimp only [totUsed]; wr_omega
   have haddr_final : h + 1 + t + t + t + n + n + n + used = h + totUsed := by
-    dsimp only [totUsed]; omega
+    dsimp only [totUsed]; wr_omega
   rw [htank_final, haddr_final, hrm_len]
-  set remMain : Assn := Assn.list (h + 1 + t + t + t + n + n) x0.origV * rem
+  wr_set remMain : Assn := Assn.list (h + 1 + t + t + t + n + n) x0.origV * rem
   have hremMain_le :
       ((h ↦ retAll.length) *
         Assn.list (h + 1) bagPtrs *
@@ -686,9 +686,9 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
       _ = Assn.block h totUsed := by
           have hb_eq : ∀ {a b p q : ℕ}, b = a + p → Assn.block a p * Assn.block b q = Assn.block a (p + q) := by
             intro a b p q heq; subst heq; exact (Assn.block_add a p q).symm
-          rw [hb_eq (by omega), hb_eq (by omega), hb_eq (by omega), hb_eq (by omega),
-            hb_eq (by omega), hb_eq (by omega), hb_eq (by omega), hb_eq (by omega)]
-          congr 1; dsimp only [totUsed]; omega
+          rw [hb_eq (by wr_omega), hb_eq (by wr_omega), hb_eq (by wr_omega), hb_eq (by wr_omega),
+            hb_eq (by wr_omega), hb_eq (by wr_omega), hb_eq (by wr_omega), hb_eq (by wr_omega)]
+          congr 1; dsimp only [totUsed]; wr_omega
   dsimp only [remMain] at hremMain_le
   refine se_ret_reg (v := h1) rfl ?_
   dsimp only [Spec.withCost, orderedBagsSpec]
@@ -697,12 +697,12 @@ theorem orderedBagsMain_meets {w : ℕ} {p : Program}
   -- Credit inequality: `35 * sumLens Ds + 70 * t + 70 * n + 200 ≤ 200 * (n + (d + 1) * t + 1)`
   have h1 : 35 * sumLens Ds ≤ 35 * ((2 * x.d + 1) * t) := Nat.mul_le_mul_left 35 hsum_le
   have h2 : (2 * x.d + 1) * t ≤ 2 * ((x.d + 1) * t) := by
-    have : 2 * x.d + 1 ≤ 2 * (x.d + 1) := by omega
+    have : 2 * x.d + 1 ≤ 2 * (x.d + 1) := by wr_omega
     calc (2 * x.d + 1) * t ≤ (2 * (x.d + 1)) * t := Nat.mul_le_mul_right t this
       _ = 2 * ((x.d + 1) * t) := by ring
   have h3 : t ≤ (x.d + 1) * t := Nat.le_mul_of_pos_left t (Nat.succ_pos x.d)
   dsimp only [x0, n, m, t] at *
-  omega
+  wr_omega
 
 /-! ## Module, determinism, and linking -/
 

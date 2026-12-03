@@ -148,7 +148,7 @@ private theorem hostTopAux_free_split (hp S rem : ℕ) :
       Assn.free (hp + 3 + 2300 * S) (280 * S) *
       Assn.free (hp + 3 + 2300 * S + 280 * S) (15800 * S) *
       Assn.free (hp + 3 + 2300 * S + 280 * S + 15800 * S) rem := by
-  have hsum : 3 + 18380 * S + rem = 3 + (2300 * S + (280 * S + (15800 * S + rem))) := by omega
+  have hsum : 3 + 18380 * S + rem = 3 + (2300 * S + (280 * S + (15800 * S + rem))) := by wr_omega
   have h3 : Assn.free hp 3 = (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) := by
     simp [Assn.free, Assn.list_cons, Assn.list_nil, mul_assoc]
   rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', h3]
@@ -228,12 +228,12 @@ private theorem lcRunHostAux_meets {w : ℕ} {p : Program}
   sep_apply hSplitEmit.symm
   -- 5. Write 3-word descriptor at [x.hp, x.hp + 3) and return newHp
   sep_step; sep_step; sep_step
-  have hNewEq : x.hp + 3 + 2300 * x.S + 280 * x.S + 15800 * x.S = x.hp + 3 + 18380 * x.S := by omega
+  have hNewEq : x.hp + 3 + 2300 * x.S + 280 * x.S + 15800 * x.S = x.hp + 3 + 18380 * x.S := by wr_omega
   refine SE.ret (v := x.hp + 3 + 18380 * x.S) (n := 2) ((EvalsTo.reg 12).congr_val hNewEq) rfl rfl ?_
   dsimp only [Spec.withCost, hostTopAuxMainSpec]
   rw [hNewEq]
   refine le_trans (hostTopAux_finish (hCoreJunk := hCoreJunk) ?_) ?_
-  · omega
+  · wr_omega
   refine Assn.mul_le_mul_of_le ?_ le_rfl
   exact le_trans (Assn.le_pure_mul
     (And.intro (rfl : [x.pVal, x.nVal, x.cylPtr, x.pCrDesc, x.pRcDesc, x.pRfDesc, x.pSpDesc, x.hp] = _)
@@ -304,12 +304,12 @@ public theorem lcRunHost_meets_main {w : ℕ} {p : Program}
   obtain ⟨RRead, hSplitRead⟩ := lcRunHostMain_tabs_split_readSize idx st ptCr ptRc ptRf
   obtain ⟨RCore, hSplitCore⟩ := lcRunHostMain_tabs_split_core idx st ptCr ptRc ptRf ptSp
   obtain ⟨REmit, hSplitEmit⟩ := lcRunHostMain_tabs_split_emit idx st ptCr ptRc ptRf ptSp
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set hs := letterCrossHostDet cr rc2 rf sp
-  set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set hs := letterCrossHostDet cr rc2 rf sp
+  wr_set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
   let x : HostTopAuxIn := {
     pVal := idx.p, nVal := idx.n, cylPtr := ptIn.cylPtr
     pCrDesc := ptCr.pDesc, pRcDesc := ptRc.pDesc, pRfDesc := ptRf.pDesc, pSpDesc := ptSp.pDesc
@@ -389,7 +389,7 @@ public theorem lcRunHost_meets_main {w : ℕ} {p : Program}
     · intro o ρ
       dsimp only [Spec.withCost, hostTopAuxEmitSpec, lcRunHostEmitAllSpec, x]
       exact le_rfl
-  obtain ⟨bAux, hpAux, htAux⟩ := lcRunHostAux_meets x hproc hSpos (by dsimp only [x]; omega) hCostBud
+  obtain ⟨bAux, hpAux, htAux⟩ := lcRunHostAux_meets x hproc hSpos (by dsimp only [x]; wr_omega) hCostBud
     hSplitRead hSplitCore hSplitEmit hReadAux hCoreAux hEmitAux
   rw [hpAux] at hproc; injection hproc with hbody; subst hbody
   have hP_aux : (⌜st0.regs = argRegs args⌝ *
@@ -412,7 +412,7 @@ public theorem lcRunHost_meets_main {w : ℕ} {p : Program}
   have hHostPtrFits : LcRunHostPtrs.Fits idx st ⟨hp, hp + 3⟩ w := by
     dsimp only [LcRunHostPtrs.Fits]
     change hp + 3 < 2 ^ w ∧ (hp + 3) + hs.H.encode.length < 2 ^ w
-    exact ⟨hhp3, by omega⟩
+    exact ⟨hhp3, by wr_omega⟩
   have hTabsEq := lcRunHostTabs_eq_ptrs idx st hp (hp + 3) hHoleZero
   refine (Assn.iSup_apply _ _ _).mpr ⟨hp, (Assn.iSup_apply _ _ _).mpr
     ⟨hp + 3 + 18380 * lcRunHostSize idx st,
@@ -452,7 +452,7 @@ public theorem lcRunHost_meets_main {w : ℕ} {p : Program}
         Assn.free (hp + 3 + 18380 * lcRunHostSize idx st) rem * Assn.gc := by
     simp only [mul_assoc]
   rw [← hEnd]
-  exact Assn.pure_mul_apply.mpr ⟨⟨harg1, hret, rfl, hHostPtrFits, by omega, by omega⟩, hmem⟩
+  exact Assn.pure_mul_apply.mpr ⟨⟨harg1, hret, rfl, hHostPtrFits, by wr_omega, by wr_omega⟩, hmem⟩
 
 end HostTopConcrete
 

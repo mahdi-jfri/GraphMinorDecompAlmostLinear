@@ -57,7 +57,7 @@ private lemma diskRefineBase_add_le_F (M₀ : BaseMap) (cells : List Cell) (cent
   have hM_le : M₀.F ≤ (diskRefineFold M₀ cells center i).F :=
     diskRefineFold_F_mono M₀ cells center (Nat.zero_le i)
   have hf' : (cells[i]'hi).face < (diskRefineFold M₀ cells center i).F := lt_of_lt_of_le hf hM_le
-  have hmono := diskRefineFold_F_mono M₀ cells center (show i + 1 ≤ cells.length by omega)
+  have hmono := diskRefineFold_F_mono M₀ cells center (show i + 1 ≤ cells.length by wr_omega)
   have hget : (cells[i]?.map (fun c => c.ports.length)).getD 0 = (cells[i]'hi).ports.length := by
     simp [List.getElem?_eq_getElem hi]
   rw [hget]
@@ -67,14 +67,14 @@ private lemma diskRefineBase_add_le_F (M₀ : BaseMap) (cells : List Cell) (cent
         diskRefineBase M₀ cells center i + 4 := by
       simp only [diskRefineFold, diskRefineBase, hi, ↓reduceDIte, hne, ↓reduceIte,
         diskRefineCell, hp2, hf', and_self]
-    omega
+    wr_omega
   · intro hp3
     have hne2 : ¬ (3 = 2 ∧ True) := by decide
     have hstep : (diskRefineFold M₀ cells center (i + 1)).F =
         diskRefineBase M₀ cells center i + 12 := by
       simp only [diskRefineFold, diskRefineBase, hi, ↓reduceDIte, hne, ↓reduceIte,
         diskRefineCell, hp3, hf', and_self, hne2, ↓reduceDIte]
-    omega
+    wr_omega
 
 @[expose] public section
 
@@ -98,7 +98,7 @@ end
 -/
 noncomputable def L131Stage2Input.B_Z (u : L131Stage2Input) :
     Wall (deleteVertsGraph u.G u.Z) (6 * u.σ + 21) (6 * u.σ + 21) :=
-  (candSubwallInterior (by omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀).toDeleteVerts u.hdisjZ
+  (candSubwallInterior (by wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀).toDeleteVerts u.hdisjZ
 
 /-- Cylindrical compass rendition of `u.B_Z` centered at `u.iCore`. -/
 noncomputable def L131Stage2Input.R_cyl (u : L131Stage2Input) : Rendition :=
@@ -426,22 +426,22 @@ private lemma l131Stage3A_core {w : ℕ} {p : Program} {traceP peel1P : ℕ}
   apply e3a_hide_post; intro Q' hQ'
   obtain ⟨hpP2, hpTD, hpRes2, hp3Tr, hp3P1, hnEq, hMeq, hpGe, hpPeel, hpCF, hCF, hpLabEq,
     houtA, houtL, hGeLen, hGeMap⟩ := hS
-  have hmeta1' : metaW[1]'(by omega) = sTr.n := by rw [← List.getD_eq_getElem]; exact hmeta1
+  have hmeta1' : metaW[1]'(by wr_omega) = sTr.n := by rw [← List.getD_eq_getElem]; exact hmeta1
   have hp3Tr_lt : sP1.pP3Tr + l131RunPhase3TraceSpace sTr.n sTr.d.h < 2 ^ w := by
-    dsimp only [l131Stage3ASpace] at hpBuf; omega
+    dsimp only [l131Stage3ASpace] at hpBuf; wr_omega
   have hp3P1_lt : sP1.pBuf + l131RunPhase3Peel1Space sTr.n sP1.M_fin.F < 2 ^ w := by
-    dsimp only [l131Stage3ASpace] at hpBuf; omega
+    dsimp only [l131Stage3ASpace] at hpBuf; wr_omega
   have hpGe_lt : sP1.pGe + sP1.Γ_e.length < 2 ^ w := by
-    dsimp only [l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt; omega
+    dsimp only [l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt; wr_omega
   have hpPeel_lt : sP1.pPeel1 + 17 < 2 ^ w := by
-    dsimp only [l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt; omega
+    dsimp only [l131RunPhase3TraceSpace, l131Phase3TraceAllocASpace] at hp3Tr_lt; wr_omega
   have hpCF_lt : sP1.pCF + sP1.cellFaces.length < 2 ^ w := by
     have := htdFits.2.2.2.1; rw [hpCF, hCF, List.length_map]; exact this
   have hBTr : Box (sTr.d.Fits w ∧ sTr.td.Fits w ∧ 2 * (sTr.sigma + 5) + 2 < sTr.d.h ∧
       sP1.pP2 + 12 < 2 ^ w ∧ sTr.pWD + 13 < 2 ^ w ∧ sTr.pTD + 6 < 2 ^ w ∧
       sTr.pGTC + sTr.gToComp.length < 2 ^ w ∧
       sP1.pP3Tr + l131RunPhase3TraceSpace sTr.n sTr.d.h < 2 ^ w) :=
-    ⟨⟨hdFits, htdFits, hsh, by omega, hpWD, by omega, hpGTC, hp3Tr_lt⟩⟩
+    ⟨⟨hdFits, htdFits, hsh, by wr_omega, hpWD, by wr_omega, hpGTC, hp3Tr_lt⟩⟩
   have hBP1 : Box (sP1.ArgsMatch ∧ sP1.M_fin.IsValid ∧ sP1.M_fin.eulerChar = 2 ∧
       sP1.M_fin.toMap.IsCycle sP1.Γ_e ∧ sP1.Γ_e.length ≤ sP1.n + 1 ∧
       sP1.pP2 + 12 < 2 ^ w ∧ sP1.pRef12 + 12 < 2 ^ w ∧ sP1.pRes2 + 2 < 2 ^ w ∧
@@ -449,11 +449,11 @@ private lemma l131Stage3A_core {w : ℕ} {p : Program} {traceP peel1P : ℕ}
       sP1.pT2 + sP1.M_fin.F < 2 ^ w ∧ sP1.pLab + sP1.M_fin.F < 2 ^ w ∧
       sP1.pCF + sP1.cellFaces.length < 2 ^ w ∧ sP1.pGe + sP1.Γ_e.length < 2 ^ w ∧
       sP1.pPeel1 + 17 < 2 ^ w ∧ sP1.pBuf + l131RunPhase3Peel1Space sP1.n sP1.M_fin.F < 2 ^ w) :=
-    ⟨⟨hMatch, hMval, hMeul, hMcyc, by omega, by omega, by omega, by omega, by omega,
+    ⟨⟨hMatch, hMval, hMeul, hMcyc, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
       hpT0, hpT1, hpT2, hpLab, hpCF_lt, hpGe_lt, hpPeel_lt, by rw [hnEq]; exact hp3P1_lt⟩⟩
   have hB0 : pS2 + 4 < 2 ^ w ∧ pP2A + 33 < 2 ^ w ∧ sP1.pRef12 + 20 < 2 ^ w ∧
       pBuf + 3 < 2 ^ w ∧ pBuf + l131Stage3ASpace sTr.n sTr.d.h sP1.M_fin.F < 2 ^ w :=
-    ⟨hpS2, hpP2A, hpRef, by dsimp only [l131Stage3ASpace] at hpBuf; omega, hpBuf⟩
+    ⟨hpS2, hpP2A, hpRef, by dsimp only [l131Stage3ASpace] at hpBuf; wr_omega, hpBuf⟩
   clear hdFits htdFits hsh hMatch hMval hMeul hMcyc hGeLe hpS2 hpP2A hpWD hpRef hpGTC
     hpT0 hpT1 hpT2 hpLab hpBuf hp3Tr_lt hp3P1_lt hpGe_lt hpPeel_lt hpCF_lt
   sep_apply (c1_sep_drop (Assn.free pPDt nPDt))
@@ -465,7 +465,7 @@ private lemma l131Stage3A_core {w : ℕ} {p : Program} {traceP peel1P : ℕ}
       Assn.free sP1.pBuf (l131RunPhase3Peel1Space sTr.n sP1.M_fin.F) by
     rw [show l131Stage3ASpace sTr.n sTr.d.h sP1.M_fin.F =
         3 + (l131RunPhase3TraceSpace sTr.n sTr.d.h + l131RunPhase3Peel1Space sTr.n sP1.M_fin.F) by
-      dsimp only [l131Stage3ASpace]; omega]
+      dsimp only [l131Stage3ASpace]; wr_omega]
     simp only [free_split_e3a, hp3Tr, hp3P1, mul_assoc]; rfl)
   dsimp only [l131Stage3A]
   sep_step; (try subst pWD)
@@ -525,7 +525,7 @@ private lemma l131Stage3A_core {w : ℕ} {p : Program} {traceP peel1P : ℕ}
   sep_step; sep_step; sep_step
   have hret_eq : sP1.pBuf + l131RunPhase3Peel1Space sP1.n sP1.M_fin.F =
       pBuf + l131Stage3ASpace sTr.n sTr.d.h sP1.M_fin.F := by
-    rw [hp3P1, hp3Tr, hnEq]; dsimp only [l131Stage3ASpace]; omega
+    rw [hp3P1, hp3Tr, hnEq]; dsimp only [l131Stage3ASpace]; wr_omega
   rw [hret_eq]
   sep_apply (c1_sep_drop (Assn.list sP1.pRes2 [sP1.iCore, sP1.M_fin.F]))
   sep_apply (c1_sep_drop (Assn.list sP1.pCF sP1.cellFaces))
@@ -549,7 +549,7 @@ private lemma l131Stage3A_core {w : ℕ} {p : Program} {traceP peel1P : ℕ}
     rw [hre]; exact c1_sep_drop_right _ _)
   have hcost : cost ≥
       l131RunPhase3TraceCost sTr.d.h sTr.n + l131RunPhase3Peel1Cost sP1.M_fin.F sP1.Γ_e.length + 140 := by
-    dsimp only [l131Stage3ACost] at hCostGe; omega
+    dsimp only [l131Stage3ACost] at hCostGe; wr_omega
   rw [hnEq]
   subst hQ'
   sep_step
@@ -563,19 +563,19 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
     Meets w p f ((l131Stage3ASpec w).withCost fun (u, _) _ =>
       l131Stage3ACost (6 * u.σ + 21) u.G.n u.M_fin.F u.G.n) := by
   sep_enter ⟨u, pS3A⟩ with hdFits hpS2Buf hpS3ABuf
-  set rLen := u.s₀.R.encode.length; set capF := 4 * rLen; set oeLen := u.origE.length
-  set nC := u.s₀.R.cells.length; set h := 6 * u.σ + 21
-  set pWD := u.pBuf + 4; set pP2A := u.pBuf + 17
-  set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
-  set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
-  set pPrep := pP2A + 33; set pInZ := pPrep; set pCTG := pInZ + u.G.n + u.G.m
-  set pGTC := pCTG + oeLen; set pT0 := pGTC + u.G.m; set pT1 := pT0 + capF
-  set pT2 := pT1 + capF; set pLab := pT2 + capF; set pIsN := pLab + capF
-  set pP2 := pP2A + 21; set pTD := pP2B + 12; set pRes2 := pP2B + 18; set pRefBuf := pP2B + 20
-  set pPO := pRefBuf; set pPD := pPO + (nC + 1); set pVO := pPD + rLen; set pVD := pVO + (nC + 1)
-  set pEO := pVD + rLen; set pED := pEO + (nC + 1); set pCF := pED + rLen
-  set pEC := pCF + nC; set pBase := pEC + oeLen; set pSh := pBase + nC
-  set pP3Tr := pS3A + 3; set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
+  wr_set rLen := u.s₀.R.encode.length; wr_set capF := 4 * rLen; wr_set oeLen := u.origE.length
+  wr_set nC := u.s₀.R.cells.length; wr_set h := 6 * u.σ + 21
+  wr_set pWD := u.pBuf + 4; wr_set pP2A := u.pBuf + 17
+  wr_set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
+  wr_set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
+  wr_set pPrep := pP2A + 33; wr_set pInZ := pPrep; wr_set pCTG := pInZ + u.G.n + u.G.m
+  wr_set pGTC := pCTG + oeLen; wr_set pT0 := pGTC + u.G.m; wr_set pT1 := pT0 + capF
+  wr_set pT2 := pT1 + capF; wr_set pLab := pT2 + capF; wr_set pIsN := pLab + capF
+  wr_set pP2 := pP2A + 21; wr_set pTD := pP2B + 12; wr_set pRes2 := pP2B + 18; wr_set pRefBuf := pP2B + 20
+  wr_set pPO := pRefBuf; wr_set pPD := pPO + (nC + 1); wr_set pVO := pPD + rLen; wr_set pVD := pVO + (nC + 1)
+  wr_set pEO := pVD + rLen; wr_set pED := pEO + (nC + 1); wr_set pCF := pED + rLen
+  wr_set pEC := pCF + nC; wr_set pBase := pEC + oeLen; wr_set pSh := pBase + nC
+  wr_set pP3Tr := pS3A + 3; wr_set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
   obtain ⟨_, hcomp_len, _, _, _, _, _, _, _, hcells_ok, _, heToC, hisN, _, _⟩ :=
     l131Stage2_slot0_facts u.hG u.hσ u.W₀ u.a₀ u.hdisjZ u.hFT u.d rfl rfl rfl rfl rfl rfl rfl rfl rfl
   have hR0_cells_len : u.R0.cells.length = nC := List.length_map _
@@ -590,7 +590,7 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
       rfl rfl rfl rfl rfl rfl rfl rfl rfl u.eToC
       (isNodeTablePrefix u.R0.map u.G.n u.R0.map.F) heToC_len heToC hisN_len hisN
   obtain ⟨hR0_len, hR0_ports, hR0_verts, hR0_edges, hR0_pcomp⟩ :=
-    relabelGhost_cell_correspondence u.hG u.hσ (candSubwallInterior (by omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀)
+    relabelGhost_cell_correspondence u.hG u.hσ (candSubwallInterior (by wr_omega : 3 ≤ 6 * u.σ + 21) u.W₀ u.a₀)
       u.hdisjZ u.hFT u.iCore
   have hT_map' : T.map = u.M_fin := hT_map
   let Γ_e := T.fullTrace hR_cyl hGe hAve
@@ -604,25 +604,25 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
     have hF_le : T.map.F ≤ u.R0.map.F + 12 * u.R0.cells.length := hT_F_le
     rw [hR0_cells_len] at hF_le
     have hR0F : u.R0.map.F = u.s₀.R.map.F := rfl
-    dsimp only [capF, rLen, nC] at *; omega
+    dsimp only [capF, rLen, nC] at *; wr_omega
   have hp2A_lt : pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen < 2 ^ w := by
-    dsimp only [pP2A, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; omega
+    dsimp only [pP2A, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; wr_omega
   have hp2B_lt : pP2B + l131RunPhase2BSpace nC rLen oeLen < 2 ^ w := by
-    dsimp only [pP2B, pP2A, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; omega
+    dsimp only [pP2B, pP2A, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; wr_omega
   have htdFits : td.Fits w := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · dsimp only [td]; rw [hisN_len]; dsimp only [pIsN, pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF,
-        l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega
+        l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega
     · dsimp only [td]; have : u.eToC.length = oeLen := edgeToCellPrefix_length _ _ _
       rw [this]; dsimp only [pEC, pCF, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B,
-        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega
-    · dsimp only [td]; rw [hR0_cells_len]; dsimp only [pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega
+        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega
+    · dsimp only [td]; rw [hR0_cells_len]; dsimp only [pPO, pRefBuf, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega
     · dsimp only [td]; rw [hR0_cells_len]; dsimp only [pCF, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B,
-        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega
+        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega
     · dsimp only [td]; rw [hR0_cells_len]; dsimp only [pBase, pEC, pCF, pED, pEO, pVD, pVO, pPD, pPO, pRefBuf, pP2B,
-        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega
+        l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega
     · dsimp only [td, pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF,
-        l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega
+        l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega
   have hEll : ∀ ell ∈ [2, u.σ + 5],
       let cs := layerCoords u.d.h ell
       WallCoordCycleValid u.d.gHV u.d.gHE u.d.gVV u.d.gVE u.gToComp u.d.Q u.d.rInt u.d.jInt
@@ -636,7 +636,7 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
           td.base (td.eToC.getD e 0) + 12 ≤ td.M_fin.F)) := by
     intro ell hell
     have h12 : 1 ≤ ell ∧ ell ≤ u.σ + 7 := by
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hell; rcases hell with rfl | rfl <;> omega
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hell; rcases hell with rfl | rfl <;> wr_omega
     obtain ⟨_, _, _, hWCV, hlen, hv_lt, he_ok⟩ := hC_all_full ell h12.1 h12.2
     refine ⟨hWCV, hlen, fun v hv => hisN_len.symm ▸ hv_lt v hv, fun e he => ?_⟩
     obtain ⟨hem, hci_lt⟩ := he_ok e he
@@ -695,10 +695,10 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
         (fun t => decide (td.isNode.getD ((layerRawVs u.d 2).getD t 0) 0 ≠ 0))
         (List.range (layerRawVs u.d 2).length)
     have h2 : (layerRawVs u.d 2).length = (layerRawEs u.d u.gToComp 2).length :=
-      (hC_all_full 2 (by omega) (by omega)).2.1.2.1.symm
+      (hC_all_full 2 (by wr_omega) (by wr_omega)).2.1.2.1.symm
     have h3 : (layerRawEs u.d u.gToComp 2).length ≤ u.G.n :=
-      (hC_all_full 2 (by omega) (by omega)).2.2.2.2.1
-    dsimp only at h1 ⊢; omega
+      (hC_all_full 2 (by wr_omega) (by wr_omega)).2.2.2.2.1
+    dsimp only at h1 ⊢; wr_omega
   have hiCore_cf : u.iCore < (u.R0.cells.map Cell.face).length := by rw [List.length_map]; exact hi_core
   have hfCen_lt : (u.R0.cells.map Cell.face)[u.iCore]'hiCore_cf < T.map.F := by
     rw [List.getElem_map]; exact hT_cen ▸ T.centerFlag.2
@@ -727,7 +727,7 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
     dsimp only [l131Stage3ACost, l131RunPhase3Peel1Cost, l131PeelRunWithFacesCost, peelFromDescCost,
       peelMapSideCost, peelMapScanCost, peelMapBuildCost, markCycleFlagsCost, traceSideScanCost,
       alignCycleBySideCost, collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost]
-    omega
+    wr_omega
   have hcore := l131Stage3A_core hTr hP1 sTr sP1 u.pBuf pP2A pNext2 pS3A
     (l131Stage3ACost h u.G.n u.M_fin.F u.G.n)
     (pPD + start (fun i => (u.R0.cells.getD i emptyCell).ports) nC)
@@ -739,18 +739,18 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
     u.prepIn.metaWords F_frame hCost_le
     ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
     rfl rfl rfl rfl rfl rfl ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
-    hdFits htdFits (by dsimp only [L131Stage2Input.d, sTr]; omega) hEll htr2_eq htrW_eq hps2_len hpsW_len
-    T.valid T.sphere (T.fullTrace_isCycle hR_cyl hGe hAve) (by change Γ_e.length ≤ u.G.n + 1; omega)
-    (by dsimp only [l131Stage2Space, l131Stage2ASpace] at hpS2Buf; omega)
-    (by dsimp only [pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
-    (by dsimp only [sTr, pWD, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; omega)
-    (by dsimp only [sP1, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; omega)
+    hdFits htdFits (by dsimp only [L131Stage2Input.d, sTr]; wr_omega) hEll htr2_eq htrW_eq hps2_len hpsW_len
+    T.valid T.sphere (T.fullTrace_isCycle hR_cyl hGe hAve) (by change Γ_e.length ≤ u.G.n + 1; wr_omega)
+    (by dsimp only [l131Stage2Space, l131Stage2ASpace] at hpS2Buf; wr_omega)
+    (by dsimp only [pP2A, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
+    (by dsimp only [sTr, pWD, l131Stage2Space, l131Stage2ASpace] at hpS2Buf ⊢; wr_omega)
+    (by dsimp only [sP1, pP2B, l131RunPhase2BSpace, l131Phase2RefineSpace] at hp2B_lt ⊢; wr_omega)
     (by dsimp only [sTr]; have : u.gToComp.length = u.G.m := by dsimp only [L131Stage2Input.gToComp]; rw [invEdgeTable_length]
-        rw [this]; dsimp only [pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
-    (by dsimp only [sP1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
-    (by dsimp only [sP1, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
-    (by dsimp only [sP1, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
-    (by dsimp only [sP1, pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; omega)
+        rw [this]; dsimp only [pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
+    (by dsimp only [sP1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
+    (by dsimp only [sP1, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
+    (by dsimp only [sP1, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
+    (by dsimp only [sP1, pLab, pT2, pT1, pT0, pGTC, pCTG, pInZ, pPrep, pP2A, capF, l131RunPhase2ASpace, l131Phase2PrepSpace] at hp2A_lt ⊢; wr_omega)
     (by change pS3A + l131Stage3ASpace u.G.n h T.map.F < 2 ^ w; rw [hF_eq]; exact hpS3ABuf)
   have hPreEq :
       l131Stage2OutAssn u * Assn.free pS3A (l131Stage3ASpace u.G.n h u.M_fin.F) =
@@ -794,8 +794,8 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
     obtain ⟨hf_e_lt, hf_ext_lt, hMs_v, hMs_χ, hGws_cyc⟩ :=
       lemma131_peel1_bounds u.hG u.hσ u.W₀ u.a₀ u.hdisjZ u.hFT.1 u.hFT.2.1
         hR0_len hR0_ports hR0_verts hR0_edges hR0_pcomp hR_cyl hOrd hCyl T hT_lab_comp
-        (hC_all_full 2 (by omega) (by omega)).1 (hC_all_full 2 (by omega) (by omega)).2.1
-        (hC_all_full (u.σ + 5) (by omega) (by omega)).1 hsep_e hper_e hsep_w hCw_in_e
+        (hC_all_full 2 (by wr_omega) (by wr_omega)).1 (hC_all_full 2 (by wr_omega) (by wr_omega)).2.1
+        (hC_all_full (u.σ + 5) (by wr_omega) (by wr_omega)).1 hsep_e hper_e hsep_w hCw_in_e
         side₁ hside₁'
     let o3a : L131Stage3AOut u :=
       ⟨hi_core, hR0_len, hR0_ports, hR0_verts, hR0_edges, hR0_pcomp, hR_cyl, hOrd, hCyl,
@@ -871,7 +871,7 @@ public theorem l131Stage3A_meets {w : ℕ} {p : Program} {f traceP peel1P : ℕ}
         rw [hAl_eq]; rfl
       have hEnd : pS3A + l131Stage3ASpace sTr.n sTr.d.h sP1.M_fin.F =
           pP3P1 + l131RunPhase3Peel1Space u.G.n o3a.T.map.F := by
-        dsimp only [sTr, sP1, pP3P1, pP3Tr, l131Stage3ASpace, o3a, L131Stage2Input.d, h]; omega
+        dsimp only [sTr, sP1, pP3P1, pP3Tr, l131Stage3ASpace, o3a, L131Stage2Input.d, h]; wr_omega
       have hTr_h : sTr.d.h = h := rfl
       rw [h15, hMp, hEnd, hTr_h]
       simp only [sP1, sTr, td, hR0_cells_len]

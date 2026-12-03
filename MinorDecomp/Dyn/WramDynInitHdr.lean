@@ -79,7 +79,7 @@ lemma mkInitDynHdr_end {M k numColors : ℕ} {φ : MSO2Formula numColors} {n pWi
     let h := mkInitDynHdr M k numColors (witnessDTA (dynEllAut k) numColors φ).numStates n pWitAcc hpComp1
     h.pScr + h.scrSize = hpComp1 + dynInitArraysWords M k numColors φ n := by
   dsimp only [mkInitDynHdr, dynInitArraysWords]
-  omega
+  wr_omega
 
 /-- Computes all 15 scalar parameters of `mkInitDynHdr`, writes slots `0..14` into `b[0..15)`,
 and returns `scrSize = dynInitScrSize M k n`. -/
@@ -338,38 +338,38 @@ private lemma dynWriteHdrScalars_bounds {M k Q n ws : ℕ} (hM : 1 ≤ M)
   have hshT_ge4 : 4 ≤ shrinkT := leanShrinkThreshLin_pos M k n
   have hshT_le_cap : shrinkT ≤ cap := dynShrinkThreshLin_le_dynCap M k n
   have hg_le_shT : gVal ≤ shrinkT := by
-    have h1 : gVal ≤ (36 * M) * gVal := Nat.le_mul_of_pos_left gVal (by omega)
+    have h1 : gVal ≤ (36 * M) * gVal := Nat.le_mul_of_pos_left gVal (by wr_omega)
     have h2 : 36 * M * gVal ≤ 36 * M * gVal * (n + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos n)
     have h3 : shrinkT = 36 * M * gVal * (n + 1) + 4 := rfl
-    omega
+    wr_omega
   have h53_le_g : 53 * (ellW + 4) ≤ gVal := by
     change 53 * (ellW + 4) ≤ (53 * (ellW + 4)) ^ (ellW + 1)
     calc 53 * (ellW + 4) = (53 * (ellW + 4)) ^ 1 := (Nat.pow_one _).symm
-      _ ≤ (53 * (ellW + 4)) ^ (ellW + 1) := Nat.pow_le_pow_right (by omega) (by omega)
-  have hcCl_le_Mcl : cCl ≤ Mcl := by unfold Mcl clMaxVerts; omega
-  have hMcl_le_Ecl : Mcl * Mcl ≤ Ecl := by change Mcl * Mcl ≤ 2 + Mcl + Mcl * Mcl; omega
+      _ ≤ (53 * (ellW + 4)) ^ (ellW + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hcCl_le_Mcl : cCl ≤ Mcl := by unfold Mcl clMaxVerts; wr_omega
+  have hMcl_le_Ecl : Mcl * Mcl ≤ Ecl := by change Mcl * Mcl ≤ 2 + Mcl + Mcl * Mcl; wr_omega
   have hEcl_le_Scl : Ecl ≤ Scl := by
     have h1 : 1 ≤ clMaxStates cCl ell := clMaxStates_pos cCl ell
     have h2 : Ecl ≤ clMaxStates cCl ell * Ecl := Nat.le_mul_of_pos_left _ h1
-    change Ecl ≤ 1 + clMaxStates cCl ell * Ecl; omega
+    change Ecl ≤ 1 + clMaxStates cCl ell * Ecl; wr_omega
   have hpowCl_le_Scl : 2 ^ (Mcl * Mcl) ≤ Scl := by
     have hE : 1 ≤ Ecl := clEntryWords_pos cCl ell
     have h1 : 2 ^ (Mcl * Mcl) ≤ (cCl + 1) * 2 ^ (Mcl * Mcl) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
     have h2 : (cCl + 1) * 2 ^ (Mcl * Mcl) ≤ ((cCl + 1) * 2 ^ (Mcl * Mcl)) * Ecl := Nat.le_mul_of_pos_right _ hE
-    rw [hScl_eq]; omega
-  have hpowB_le_Swit : B ^ B ≤ Swit := Nat.le_mul_of_pos_right _ (by omega)
+    rw [hScl_eq]; wr_omega
+  have hpowB_le_Swit : B ^ B ≤ Swit := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hcap_eq : cap = (2 ^ (B + 3) * (4 * M * (B * B * (B * B) * B) + 4) + 16) * shrinkT := by
     change dynCap M k n = _; unfold dynCap; dsimp only; ring
   have hpowB3_le_cap : 2 ^ (B + 3) * (4 * M * (B * B * (B * B) * B) + 4) + 16 ≤ cap := by
     rw [hcap_eq]
-    exact Nat.le_mul_of_pos_right _ (by omega)
+    exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hhC_ge2 : 2 ≤ hC := le_max_left 2 _
   have h20pot_le_hC : 20 * potC * (lgN + 1) ≤ hC := le_max_right 2 _
   have hh1_le_hL : hC ^ (aSeq + 1) ≤ hL := le_max_left _ _
   have haSeq_le : aSeq + 1 ≤ hC ^ (aSeq + 1) :=
     le_trans (Nat.le_of_lt Nat.lt_two_pow_self) (Nat.pow_le_pow_left hhC_ge2 _)
   have hshScr_le : shScr ≤ scrSize := dynShrinkScrWords_le_dynInitScrSize M k n
-  have hrefScr_le : refScr ≤ scrSize := by unfold scrSize dynInitScrSize; omega
+  have hrefScr_le : refScr ≤ scrSize := by unfold scrSize dynInitScrSize; wr_omega
   have hrefFac_le : refFac ≤ refScr := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
   refine ⟨⟨rfl, rfl, rfl, hcCl_eq, rfl, rfl, rfl, rfl, rfl, rfl, hScl_eq, rfl, hcap_eq, rfl, rfl⟩,
     ⟨hshT_ge4, hshT_le_cap, hg_le_shT, h53_le_g, hcCl_le_Mcl, hMcl_le_Ecl, hEcl_le_Scl,
@@ -422,83 +422,83 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
       hpowCl_le_Scl, hpowB_le_Swit, hpowB3_le_cap, hhC_ge2, h20pot_le_hC, hh1_le_hL, haSeq_le,
       hshScr_le, hrefScr_le, hrefFac_le, hws'⟩⟩ := dynWriteHdrScalars_bounds hM hws
   clear hws
-  set ellW := leanDynWidth k with h_ellW
-  set ell := dynEllAut k with h_ell
-  set B := dynBagCap k with h_B
-  set cCl := leanSmallClosureC k with h_cCl
-  set gVal := gFun ellW (ellW + 1) with h_gVal
-  set shrinkT := leanShrinkThreshLin M k n with h_shT
-  set potC := leanRefinePotConst M k cCl with h_potC
-  set lgN := Nat.log 2 shrinkT with h_lgN
-  set hC := leanHeightStepCLin M k n with h_hC
-  set aSeq := heightSeqLen hC shrinkT with h_aSeq
-  set hL := leanHeightLimitLin M k n with h_hL
-  set Mcl := clMaxVerts cCl ell with h_Mcl
-  set Ecl := clEntryWords cCl ell with h_Ecl
-  set Scl := dynScl k with h_Scl
-  set Swit := dynSwit k Q with h_Swit
-  set cap := dynCap M k n with h_cap
-  set shScr := dynShrinkScrWords M k n with h_shScr
-  set refFac := refRefineScrFactor M k with h_refFac
-  set refScr := refRefineScrWords M k n with h_refScr
-  set scrSize := dynInitScrSize M k n with h_scrSize
+  wr_set ellW := leanDynWidth k with h_ellW
+  wr_set ell := dynEllAut k with h_ell
+  wr_set B := dynBagCap k with h_B
+  wr_set cCl := leanSmallClosureC k with h_cCl
+  wr_set gVal := gFun ellW (ellW + 1) with h_gVal
+  wr_set shrinkT := leanShrinkThreshLin M k n with h_shT
+  wr_set potC := leanRefinePotConst M k cCl with h_potC
+  wr_set lgN := Nat.log 2 shrinkT with h_lgN
+  wr_set hC := leanHeightStepCLin M k n with h_hC
+  wr_set aSeq := heightSeqLen hC shrinkT with h_aSeq
+  wr_set hL := leanHeightLimitLin M k n with h_hL
+  wr_set Mcl := clMaxVerts cCl ell with h_Mcl
+  wr_set Ecl := clEntryWords cCl ell with h_Ecl
+  wr_set Scl := dynScl k with h_Scl
+  wr_set Swit := dynSwit k Q with h_Swit
+  wr_set cap := dynCap M k n with h_cap
+  wr_set shScr := dynShrinkScrWords M k n with h_shScr
+  wr_set refFac := refRefineScrFactor M k with h_refFac
+  wr_set refScr := refRefineScrWords M k n with h_refScr
+  wr_set scrSize := dynInitScrSize M k n with h_scrSize
   have hB_le_B2 : B ≤ B * B := Nat.le_mul_self B
   have hlgN_le : lgN ≤ shrinkT := Nat.log_le_self 2 shrinkT
   have haSeq_le_cap : aSeq + 1 ≤ cap := by
     by_cases ha1 : aSeq ≤ 1
-    · omega
+    · wr_omega
     · obtain ⟨_, _, hmin⟩ := heightSeqLen_spec (c := hC) (N := shrinkT) hhC_ge2
       have hlt : hC ^ triNum (aSeq - 1) < shrinkT :=
-        hmin (aSeq - 1) (by omega) (show aSeq - 1 < heightSeqLen hC shrinkT by change aSeq - 1 < aSeq; omega)
+        hmin (aSeq - 1) (by wr_omega) (show aSeq - 1 < heightSeqLen hC shrinkT by change aSeq - 1 < aSeq; wr_omega)
       have htri : aSeq - 1 ≤ triNum (aSeq - 1) := by
         rcases Nat.eq_zero_or_pos (aSeq - 1) with h0 | hp
         · rw [h0]; simp [triNum]
         · have h2 := two_mul_triNum (aSeq - 1)
           have h1 : (aSeq - 1) * 2 ≤ (aSeq - 1) * (aSeq - 1 + 1) :=
-            Nat.mul_le_mul_left (aSeq - 1) (by omega)
-          omega
+            Nat.mul_le_mul_left (aSeq - 1) (by wr_omega)
+          wr_omega
       have h1 : aSeq - 1 < 2 ^ (aSeq - 1) := Nat.lt_two_pow_self
       have h2 : 2 ^ (aSeq - 1) ≤ hC ^ triNum (aSeq - 1) :=
-        le_trans (Nat.pow_le_pow_left hhC_ge2 _) (Nat.pow_le_pow_right (by omega) htri)
+        le_trans (Nat.pow_le_pow_left hhC_ge2 _) (Nat.pow_le_pow_right (by wr_omega) htri)
       have hcap16 : 16 * shrinkT ≤ cap := by
         rw [hcap_eq]
-        exact Nat.mul_le_mul_right shrinkT (by omega)
-      omega
+        exact Nat.mul_le_mul_right shrinkT (by wr_omega)
+      wr_omega
   have h36Mg_le : 36 * M * gVal ≤ shrinkT := by
-    rw [hshT_eq]; have := Nat.le_mul_of_pos_right (36 * M * gVal) (show 0 < n + 1 by omega); omega
+    rw [hshT_eq]; have := Nat.le_mul_of_pos_right (36 * M * gVal) (show 0 < n + 1 by wr_omega); wr_omega
   have h36M_le : 36 * M ≤ 36 * M * gVal := Nat.le_mul_of_pos_right _ (gFun_pos _ _)
   have hcCl1_pw_le : (cCl + 1) * 2 ^ (Mcl * Mcl) ≤ Scl := by
     rw [hScl_eq]
-    have hEpos : 0 < Ecl := by rw [hEcl_eq]; omega
-    have := Nat.le_mul_of_pos_right ((cCl + 1) * 2 ^ (Mcl * Mcl)) hEpos; omega
+    have hEpos : 0 < Ecl := by rw [hEcl_eq]; wr_omega
+    have := Nat.le_mul_of_pos_right ((cCl + 1) * 2 ^ (Mcl * Mcl)) hEpos; wr_omega
   have h4MB_le : 4 * M * (B * B * (B * B) * B) + 4 ≤
       2 ^ (B + 3) * (4 * M * (B * B * (B * B) * B) + 4) :=
     Nat.le_mul_of_pos_left _ (Nat.two_pow_pos _)
   have hB5_pos : 1 ≤ B * B * (B * B) * B := by
-    have hBp : 1 ≤ B := by unfold B dynBagCap; omega
+    have hBp : 1 ≤ B := by unfold B dynBagCap; wr_omega
     have hB2 : 1 ≤ B * B := Nat.mul_pos hBp hBp
     exact Nat.mul_pos (Nat.mul_pos hB2 hB2) hBp
   have h4M_le : 4 * M ≤ 4 * M * (B * B * (B * B) * B) := Nat.le_mul_of_pos_right _ hB5_pos
   have hB5_le : B * B * (B * B) * B ≤ 4 * M * (B * B * (B * B) * B) :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  have hB4_le : B * B * (B * B) ≤ B * B * (B * B) * B := Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hB4_le : B * B * (B * B) ≤ B * B * (B * B) * B := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hpowCl_ws : 2 ^ (Mcl * Mcl) + Mcl * Mcl + 16 < 2 ^ ws := by
     have hlt : Mcl * Mcl < 2 ^ (Mcl * Mcl) := Nat.lt_two_pow_self
     have h1 : 1 ≤ cCl := by
-      rw [hcCl_eq]; have hBp : 1 ≤ B := by unfold B dynBagCap; omega
+      rw [hcCl_eq]; have hBp : 1 ≤ B := by unfold B dynBagCap; wr_omega
       have hB2 : 1 ≤ B * B := Nat.mul_pos hBp hBp
       have hB4 : 1 ≤ (B * B) * (B * B) := Nat.mul_pos hB2 hB2
-      omega
+      wr_omega
     have h2 : 2 * 2 ^ (Mcl * Mcl) ≤ (cCl + 1) * 2 ^ (Mcl * Mcl) :=
-      Nat.mul_le_mul_right _ (by omega)
-    omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have hpowB3_le : 2 ^ (B + 3) ≤ cap := by
     have h1 : 2 ^ (B + 3) ≤ 2 ^ (B + 3) * (4 * M * (B * B * (B * B) * B) + 4) :=
-      Nat.le_mul_of_pos_right _ (by omega)
-    omega
+      Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
   have h1Q_le_Swit : 1 + Q ≤ Swit := by
     rw [hSwit_eq]
-    exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by unfold B dynBagCap; omega))
+    exact Nat.le_mul_of_pos_left _ (Nat.pow_pos (by unfold B dynBagCap; wr_omega))
   have hkeep : HdrScalarsKeep M k Q n ellW ell B cCl shrinkT potC lgN hC aSeq hL Mcl
       Scl Swit cap shScr refFac scrSize :=
     ⟨h_ellW, h_ell, h_B, h_cCl, h_shT, h_potC, h_lgN, h_hC, h_aSeq, h_hL, h_Mcl,
@@ -516,7 +516,7 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
   sep_step
   rw [← hshT_eq] at hvShrinkT; subst vShrinkT
   have hpot_ws : leanRefinePotConst M k cCl + 64 < 2 ^ ws := by
-    rw [← hkeep.hpotC]; omega
+    rw [← hkeep.hpotC]; wr_omega
   sep_step from (M, k, cCl)
   rw [← hkeep.hpotC]
   sep_step from shrinkT
@@ -550,8 +550,8 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
   have he_sh := hkeep.hell
   have hB_sh := hkeep.hB
   have hcap_sh := hkeep.hcap
-  have hsh_ws : dynShrinkScrWords M k n + 64 < 2 ^ ws := by rw [← hkeep.hshScr]; omega
-  have href_ws : refRefineScrFactor M k + 64 < 2 ^ ws := by rw [← hkeep.hrefFac]; omega
+  have hsh_ws : dynShrinkScrWords M k n + 64 < 2 ^ ws := by rw [← hkeep.hshScr]; wr_omega
+  have href_ws : refRefineScrFactor M k + 64 < 2 ^ ws := by rw [← hkeep.hrefFac]; wr_omega
   sep_step from (M, k, n)
   rw [← hkeep.hshScr]
   sep_step from (M, k)
@@ -577,7 +577,7 @@ theorem dynWriteHdrScalars_meets {ws : ℕ} {prog : Program}
       hkeep.hScl, hkeep.hSwit]; rfl
   · rw [hkeep.hellW, hkeep.hlgN, hkeep.haSeq, hkeep.hMcl, hkeep.hB, hkeep.hcCl, hkeep.hell,
       hkeep.hshT, hkeep.hhC]
-    unfold dynWriteHdrScalarsCost; dsimp only; ring_nf; omega
+    unfold dynWriteHdrScalarsCost; dsimp only; ring_nf; wr_omega
 
 /-- Input bundle for `dynWriteHdrPtrs`. -/
 structure DynHdrPtrsIn where
@@ -617,9 +617,9 @@ theorem dynWriteHdrPtrs1_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_words
   rcases d with ⟨M, k, numColors, Q, n, pWitAcc, hpComp1⟩
   dsimp only at hM hb_ws hws hwords hwords_1 hwords_2 hwords_3 hwords_4 ⊢
-  set h := mkInitDynHdr M k numColors Q n pWitAcc hpComp1
-  set B := h.B
-  set cap := h.cap
+  wr_set h := mkInitDynHdr M k numColors Q n pWitAcc hpComp1
+  wr_set B := h.B
+  wr_set cap := h.cap
   have hp_eqs :
       h.pPar = hpComp1 ∧ h.pLeft = h.pPar + cap ∧ h.pRight = h.pLeft + cap ∧
       h.pBagLen = h.pRight + cap ∧ h.pBag = h.pBagLen + cap ∧ h.pEdges = h.pBag + cap * B ∧
@@ -631,7 +631,7 @@ theorem dynWriteHdrPtrs1_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hws_p : hpComp1 + cap + cap + cap + cap + cap * B + cap * (B * B) + cap + cap + cap + cap + 64 < 2 ^ ws := by
     rw [← hpTop_eq]; exact hws
   have hcap_pos : 4 ≤ cap := dynCap_pos M k n
-  have hB2_le : B * B ≤ cap * (B * B) := Nat.le_mul_of_pos_left _ (by omega)
+  have hB2_le : B * B ≤ cap * (B * B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   clear hws hwords hwords_1
   clear_value h B cap
   sep_step -- bCap
@@ -705,26 +705,26 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   sep_words
   rcases d with ⟨M, k, numColors, Q, n, pWitAcc, hpComp1⟩
   dsimp only at hM hQ hb_ws hpAcc_ws hws hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 ⊢
-  set h := mkInitDynHdr M k numColors Q n pWitAcc hpComp1
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set σ := treeAlphabetSize ell (2 ^ numColors) 1
-  set cap := h.cap
-  set m0 := h.mLive
-  set Scl := h.Scl
-  set Swit := h.Swit
-  set scrSize := h.scrSize
+  wr_set h := mkInitDynHdr M k numColors Q n pWitAcc hpComp1
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set σ := treeAlphabetSize ell (2 ^ numColors) 1
+  wr_set cap := h.cap
+  wr_set m0 := h.mLive
+  wr_set Scl := h.Scl
+  wr_set Swit := h.Swit
+  wr_set scrSize := h.scrSize
   have hsig_eq : 3 ^ B + 1 + B * 2 ^ numColors + B * B = σ := by
     unfold σ treeAlphabetSize B dynBagCap ell; simp
   have hsig_le : σ ≤ σ * 2 * Q * Q := by
-    have h1 : 1 ≤ 2 * Q * Q := by nlinarith
+    have h1 : 1 ≤ 2 * Q * Q := by wr_nlinarith
     calc σ = σ * 1 := (Nat.mul_one σ).symm
       _ ≤ σ * (2 * Q * Q) := Nat.mul_le_mul_left σ h1
       _ = σ * 2 * Q * Q := by ring
   have hm0_le : m0 ≤ cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    change max n 1 ≤ dynCap M k n; omega
+    change max n 1 ≤ dynCap M k n; wr_omega
   have hpEnd_eq : h.pScr + h.scrSize =
       h.pTop + n + cap * Scl + cap * Swit + 2 + (8 + n + ((σ * 2) * Q) * Q) + cap + scrSize := by
     dsimp only [h, mkInitDynHdr, cap, Scl, Swit, scrSize, B, σ, ell]
@@ -757,8 +757,8 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   have hscr_def : dynInitScrSize M k n = scrSize := rfl
   have hB_def : dynBagCap k = B := rfl
   rw [h26_eq, hscr_def]
-  set p2C := 2 ^ numColors
-  set p3B := 3 ^ B
+  wr_set p2C := 2 ^ numColors
+  wr_set p3B := 3 ^ B
   have hp2C_eq : 2 ^ numColors = p2C := rfl
   have hp3B_eq : 3 ^ B = p3B := rfl
   have hsig_p : p3B + 1 + B * p2C + B * B = σ := hsig_eq
@@ -768,16 +768,16 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   have hB_lt_p3B : B < p3B :=
     lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by decide) B)
   have hp2C_le_sig : p2C ≤ σ := by
-    have hBpos : 1 ≤ B := by unfold B dynBagCap; omega
+    have hBpos : 1 ≤ B := by unfold B dynBagCap; wr_omega
     have h1 : p2C ≤ B * p2C := Nat.le_mul_of_pos_left _ hBpos
-    omega
+    wr_omega
   have hp2C_ws : p2C + numColors + 16 < 2 ^ ws := by
     have h1 : p2C ≤ σ * 2 * Q * Q := le_trans hp2C_le_sig hsig_le
-    omega
+    wr_omega
   have hp3B_ws : p3B + B + 16 < 2 ^ ws := by
-    have h1 : p3B ≤ σ := by omega
+    have h1 : p3B ≤ σ := by wr_omega
     have h2 : p3B ≤ σ * 2 * Q * Q := le_trans h1 hsig_le
-    omega
+    wr_omega
   have hsig2_le : σ * 2 ≤ σ * 2 * Q * Q := by
     have : 1 ≤ Q * Q := Nat.mul_pos hQ hQ
     calc σ * 2 = σ * 2 * 1 := (Nat.mul_one _).symm
@@ -816,7 +816,7 @@ theorem dynWriteHdrPtrs2_meets {ws : ℕ} {prog : Program} {f powP : ℕ} {Kpow 
   sep_step; rw [← hp_eqs.2.2.2.1] at hpWitCtx; subst pWitCtx
   sep_step; rw [← hp_eqs.2.2.2.2.1] at hpFree; subst pFree
   sep_step; rw [← hp_eqs.2.2.2.2.2] at hpScr; subst pScr
-  have hret_ws : h.pScr + scrSize < 2 ^ ws := by rw [← hscr_h, hpEnd_eq]; omega
+  have hret_ws : h.pScr + scrSize < 2 ^ ws := by rw [← hscr_h, hpEnd_eq]; wr_omega
   clear hp_eqs hws_p hpEnd_eq hsig_p hsig_le hsig2_le hsig2Q_le hp2C_le_sig hp2C_ws hp3B_ws
     hnumC_lt_p2C hB_lt_p3B h26_eq
   sep_apply (dynBlock10_off b)

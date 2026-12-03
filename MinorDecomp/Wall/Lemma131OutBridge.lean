@@ -21,12 +21,12 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Wram GraphMinor
 /-! ## 1. `Rendition.encode` Component Bounds and `zList → inZ` Indicator -/
 
 public lemma rendition_F_le_enc (R : Rendition) : 4 * R.map.F + 4 ≤ R.encode.length := by
-  have := rendition_encode_length R; omega
+  have := rendition_encode_length R; wr_omega
 
 public lemma rendition_cells_le_enc (R : Rendition) : 4 * R.cells.length ≤ R.encode.length := by
   have h1 := rendition_encode_length R
   have h2 := flatMap_cell_encode_ge_four_mul R.cells
-  omega
+  wr_omega
 
 private lemma start_cell_field_le_flatMap (cells : List Cell) (sel : Cell → List ℕ)
     (h : ∀ c, (sel c).length ≤ c.encode.length) :
@@ -37,12 +37,12 @@ private lemma start_cell_field_le_flatMap (cells : List Cell) (sel : Cell → Li
   | zero => intro _; simp [start]
   | succ m ih =>
     intro hm
-    have hm' : m < cells.length := by omega
+    have hm' : m < cells.length := by wr_omega
     rw [start_succ, List.take_succ_eq_append_getElem hm', List.flatMap_append,
         List.length_append, List.flatMap_singleton, List.getD_eq_getElem _ _ hm']
-    have := ih (by omega)
+    have := ih (by wr_omega)
     have := h (cells[m]'hm')
-    omega
+    wr_omega
 
 private lemma relabelRendToCompass_cells_flatMap_len (origV : List ℕ) (R : Rendition) :
     ((relabelRendToCompass origV R).cells.flatMap Cell.encode).length =
@@ -64,22 +64,22 @@ public lemma rendition_start_fields_le_enc (origV : List ℕ) (R : Rendition) :
   have hlen : R0.cells.length = nC := List.length_map _
   have hflat : (R0.cells.flatMap Cell.encode).length ≤ R.encode.length := by
     rw [relabelRendToCompass_cells_flatMap_len]
-    have := rendition_encode_length R; omega
-  have htk : R0.cells.take nC = R0.cells := List.take_of_length_le (by omega)
+    have := rendition_encode_length R; wr_omega
+  have htk : R0.cells.take nC = R0.cells := List.take_of_length_le (by wr_omega)
   refine ⟨?_, ?_, ?_⟩
   · exact le_trans (start_cell_field_le_flatMap R0.cells Cell.ports
-      (fun c => by rw [cell_encode_length]; omega) nC (by omega)) (by rw [htk]; exact hflat)
+      (fun c => by rw [cell_encode_length]; wr_omega) nC (by wr_omega)) (by rw [htk]; exact hflat)
   · exact le_trans (start_cell_field_le_flatMap R0.cells Cell.verts
-      (fun c => by rw [cell_encode_length]; omega) nC (by omega)) (by rw [htk]; exact hflat)
+      (fun c => by rw [cell_encode_length]; wr_omega) nC (by wr_omega)) (by rw [htk]; exact hflat)
   · exact le_trans (start_cell_field_le_flatMap R0.cells Cell.edges
-      (fun c => by rw [cell_encode_length]; omega) nC (by omega)) (by rw [htk]; exact hflat)
+      (fun c => by rw [cell_encode_length]; wr_omega) nC (by wr_omega)) (by rw [htk]; exact hflat)
 
 public lemma M_fin_F_le_four_enc {R_ind : Rendition} {F_fin : ℕ}
     (hF : F_fin ≤ R_ind.map.F + 12 * R_ind.cells.length) :
     F_fin ≤ 4 * R_ind.encode.length := by
   have h1 := rendition_F_le_enc R_ind
   have h2 := rendition_cells_le_enc R_ind
-  omega
+  wr_omega
 
 public lemma concretePeelMap_F_le (M : NodeMap) (C' : List (Fin M.F)) (side : List ℕ) :
     (concretePeelMap M C' (keptFlagsBySide M.toMap side)).F ≤ M.F := by
@@ -205,7 +205,7 @@ public lemma sphereEdgesOwner_spec {G : Graph} {R0 : Rendition} {compEdgeToG : L
   intro ow
   have hlen_m : (keptSphIdxs0.map Fin.val).length = keptSphIdxs0.length := List.length_map _
   have hgt : ∀ s (hs : s < keptSphIdxs0.length), (keptSphIdxs0.map Fin.val).getD s 0 = (keptSphIdxs0[s]'hs).1 :=
-    fun s hs => by rw [List.getD_eq_getElem _ _ (by omega), List.getElem_map]
+    fun s hs => by rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_map]
   have hdisj_t : ∀ t₁ t₂, t₁ < (keptSphIdxs0.map Fin.val).length → t₂ < (keptSphIdxs0.map Fin.val).length → t₁ ≠ t₂ →
       ∀ j₁ ∈ fE ((keptSphIdxs0.map Fin.val).getD t₁ 0),
       ∀ j₂ ∈ fE ((keptSphIdxs0.map Fin.val).getD t₂ 0),
@@ -218,7 +218,7 @@ public lemma sphereEdgesOwner_spec {G : Graph} {R0 : Rendition} {compEdgeToG : L
       hne (congrArg Fin.val (List.nodup_iff_injective_getElem.mp hnd (a₁ := ⟨t₁, ht₁⟩) (a₂ := ⟨t₂, ht₂⟩) h))
     exact hdisj _ _ hi_ne j₁ hj₁ hj₂
   have hspec := markCellsMappedFold_getD_disj (keptSphIdxs0.map Fin.val) fE compEdgeToG 1
-    (List.replicate G.m 0) hdisj_t keptSphIdxs0.length (by omega)
+    (List.replicate G.m 0) hdisj_t keptSphIdxs0.length (by wr_omega)
   have hrep0 : ∀ e < G.m, (List.replicate G.m 0).getD e 0 = 0 := fun e he => by
     rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact he), List.getElem_replicate]
   refine ⟨fun e he => ?_, fun t ht e he => ?_⟩
@@ -227,7 +227,7 @@ public lemma sphereEdgesOwner_spec {G : Graph} {R0 : Rendition} {compEdgeToG : L
     · intro h0 i hi j hj hje
       rcases List.mem_iff_getElem.mp hi with ⟨t, ht, rfl⟩
       have h1 := hY t ht ⟨j, by rw [hgt t ht, hfE]; exact hj, hje⟩
-      change ow.getD e 0 = 1 + t at h1; omega
+      change ow.getD e 0 = 1 + t at h1; wr_omega
     · intro hall
       have h0 := hN (fun t ht j hj => by rw [hgt t ht, hfE] at hj; exact hall _ (List.getElem_mem ht) j hj)
       exact h0.trans (hrep0 e he)
@@ -239,14 +239,14 @@ public lemma sphereEdgesOwner_spec {G : Graph} {R0 : Rendition} {compEdgeToG : L
       · rcases hex with ⟨s, hs, j, hj, hje⟩
         have h1 := hY s hs ⟨j, hj, hje⟩
         change ow.getD e 0 = 1 + s at h1
-        have hst : s = t := by omega
+        have hst : s = t := by wr_omega
         subst hst; rw [hgt s hs, hfE] at hj; exact hno j hj hje
       · push Not at hex
         have h0 : ow.getD e 0 = 0 := (hN hex).trans (hrep0 e he)
-        omega
+        wr_omega
     · intro ⟨j, hj, hje⟩
       have h1 := hY t ht ⟨j, by rw [hgt t ht, hfE]; exact hj, hje⟩
-      change ow.getD e 0 = 1 + t at h1; omega
+      change ow.getD e 0 = 1 + t at h1; wr_omega
 
 private lemma nodeMapLabTable_mem_iff (M : NodeMap) (hsome : ∀ z : Fin M.F, ∃ v, M.lab z = some v) (v : ℕ) :
     (∃ t < (nodeMapLabTable M).length, (nodeMapLabTable M).getD (0 + t) 0 = v) ↔ M.IsNode v := by
@@ -447,7 +447,7 @@ public lemma workEdges_bridge (G : Graph) (c_e : Cell) (R0 : Rendition) (compEdg
   intro inp wOw edges_work ewOw
   have hlen_m : (annIdxs0.map Fin.val).length = annIdxs0.length := List.length_map _
   have hgt : ∀ s (hs : s < annIdxs0.length), (annIdxs0.map Fin.val).getD s 0 = (annIdxs0[s]'hs).1 :=
-    fun s hs => by rw [List.getD_eq_getElem _ _ (by omega), List.getElem_map]
+    fun s hs => by rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_map]
   have hdisj_t : ∀ t₁ t₂, t₁ < (annIdxs0.map Fin.val).length → t₂ < (annIdxs0.map Fin.val).length → t₁ ≠ t₂ →
       ∀ j₁ ∈ fE ((annIdxs0.map Fin.val).getD t₁ 0),
       ∀ j₂ ∈ fE ((annIdxs0.map Fin.val).getD t₂ 0),
@@ -464,7 +464,7 @@ public lemma workEdges_bridge (G : Graph) (c_e : Cell) (R0 : Rendition) (compEdg
   have he1_val : ∀ e < G.m, e1.getD e 0 = if e ∈ c_e.edges then 1 else 0 :=
     fun e he => markSlice_rep0_eq c_e.edges G.m e he
   have hspec := markCellsMappedFold_getD_disj (annIdxs0.map Fin.val) fE compEdgeToG 2 e1 hdisj_t
-    annIdxs0.length (by omega)
+    annIdxs0.length (by wr_omega)
   have hwOw_eq : wOw = markCellsMappedFold (annIdxs0.map Fin.val) fE compEdgeToG 2 e1 annIdxs0.length := by
     simp [wOw, workEOwnerList, inp, e1]
   have how_char : ∀ e < G.m,
@@ -480,21 +480,21 @@ public lemma workEdges_bridge (G : Graph) (c_e : Cell) (R0 : Rendition) (compEdg
       have hval : wOw.getD e 0 = 2 + t₀ := by
         rw [hwOw_eq]; exact hY t₀ ht₀ ⟨j₀, by rw [hgt t₀ ht₀, hfE]; exact hj₀, hje₀⟩
       have hnot_ce : e ∉ c_e.edges := fun hce => hce_disj e hce _ (List.getElem_mem ht₀) j₀ hj₀ hje₀
-      refine ⟨by omega, ⟨fun h => by omega, fun h => (hnot_ce h).elim⟩, fun t ht => ?_,
-        ⟨fun _ => Or.inr ⟨_, List.getElem_mem ht₀, j₀, hj₀, hje₀⟩, fun _ => by omega⟩⟩
+      refine ⟨by wr_omega, ⟨fun h => by wr_omega, fun h => (hnot_ce h).elim⟩, fun t ht => ?_,
+        ⟨fun _ => Or.inr ⟨_, List.getElem_mem ht₀, j₀, hj₀, hje₀⟩, fun _ => by wr_omega⟩⟩
       constructor
-      · intro heq; have hte : t = t₀ := by omega
+      · intro heq; have hte : t = t₀ := by wr_omega
         subst hte; exact ⟨j₀, hj₀, hje₀⟩
       · rintro ⟨j, hj, hje⟩
         have hval2 : wOw.getD e 0 = 2 + t := by
           rw [hwOw_eq]; exact hY t ht ⟨j, by rw [hgt t ht, hfE]; exact hj, hje⟩
-        omega
+        wr_omega
     · push Not at hex
       have hval : wOw.getD e 0 = if e ∈ c_e.edges then 1 else 0 := by
         have h0 : wOw.getD e 0 = e1.getD e 0 := by
           rw [hwOw_eq]; exact hN (fun t ht j hj => by rw [hgt t ht, hfE] at hj; exact hex t ht j hj)
         exact h0.trans (he1_val e he)
-      refine ⟨by rw [hval]; split_ifs <;> omega,
+      refine ⟨by rw [hval]; split_ifs <;> wr_omega,
         by rw [hval]; by_cases hce : e ∈ c_e.edges <;> simp [hce],
         fun t ht => ⟨fun h => by rw [hval] at h; by_cases hce : e ∈ c_e.edges <;> simp [hce] at h,
           fun ⟨j, hj, hje⟩ => (hex t ht j hj hje).elim⟩, ?_⟩
@@ -603,7 +603,7 @@ private lemma flatMap_cell_encode_le_sum (cs : List Cell) :
   | nil => simp
   | cons c cs ih =>
     simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons,
-      List.length_cons, cell_encode_length, ih]; omega
+      List.length_cons, cell_encode_length, ih]; wr_omega
 
 private lemma sum_filter_le_start {nC : ℕ} (idxs : List (Fin nC)) (hnd : idxs.Nodup)
     (f : ℕ → List ℕ) :
@@ -670,7 +670,7 @@ public lemma Rsph_encode_length_le (G : Graph) (Z : Finset ℕ) [DecidablePred (
       · rcases List.mem_map.mp hc with ⟨i, _, rfl⟩; exact List.nodup_range.filter _
       · rw [List.pairwise_iff_getElem]; intro a b ha hb hab e he1 he2
         simp only [ordCells, List.length_map] at ha hb; simp only [ordCells, List.getElem_map] at he1 he2
-        exact he_disj a b ha hb (by omega) e he1 he2
+        exact he_disj a b ha hb (by wr_omega) e he1 he2
     have hsub_e : (ordCells.flatMap Cell.edges).toFinset ⊆ Finset.range G.m := fun e he => by
       rcases List.mem_flatMap.mp (List.mem_toFinset.mp he) with ⟨c, hc, hce⟩
       rcases List.mem_map.mp hc with ⟨i, _, rfl⟩
@@ -688,7 +688,7 @@ public lemma Rsph_encode_length_le (G : Graph) (Z : Finset ℕ) [DecidablePred (
     (concreteSphereCenterCell G Z M_sph f_e Ω_e R0 compEdgeToG keptSphIdxs0).verts.length +
     (concreteSphereCenterCell G Z M_sph f_e Ω_e R0 compEdgeToG keptSphIdxs0).edges.length + 4 +
     ((ordCells.map _).sum + (ordCells.map _).sum + (ordCells.map _).sum + 4 * keptSphIdxs0.length) + 1) ≤ _
-  omega
+  wr_omega
 
 public lemma Rwork_encode_length_le {G : Graph} (M_work0 : NodeMap)
     (f_work f_e_work : Fin M_work0.F) (Ω_e : List ℕ) (c_e : Cell) (R_ind : Rendition) (origV compEdgeToG : List ℕ)
@@ -745,14 +745,14 @@ public lemma Rwork_encode_length_le {G : Graph} (M_work0 : NodeMap)
           List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq] at he1 he2
         rcases he1 with ⟨k1, hk1, rfl⟩; rcases he2 with ⟨k2, hk2, hk12⟩
         have hk_eq : k1 = k2 := Fin.ext hk12.symm; subst hk_eq
-        exact he_disj a b ha hb (by omega) k1 hk1 hk2
+        exact he_disj a b ha hb (by wr_omega) k1 hk1 hk2
     have hsub_e : (ordCells.flatMap Cell.edges).toFinset ⊆ Finset.range edges_work.length := fun e he => by
       rcases List.mem_flatMap.mp (List.mem_toFinset.mp he) with ⟨c, hc, hce⟩
       simp only [ordCells, Rw, concreteWorkRend, List.tail_cons, List.mem_map] at hc
       rcases hc with ⟨i, _, rfl⟩; rcases List.mem_map.mp hce with ⟨k, _, rfl⟩
       exact Finset.mem_range.mpr k.2
     have hcard := Finset.card_le_card hsub_e
-    rw [List.toFinset_card_of_nodup hnd_e, Finset.card_range, List.length_flatMap] at hcard; omega
+    rw [List.toFinset_card_of_nodup hnd_e, Finset.card_range, List.length_flatMap] at hcard; wr_omega
   have hcenE_le : ((List.finRange edges_work.length).filter fun k =>
       decide ((edges_work[k]).1 ∈ c_e.edges)).length ≤ G.m :=
     le_trans (List.length_filter_le _ _) (by simp [hEW_le])
@@ -763,10 +763,10 @@ public lemma Rwork_encode_length_le {G : Graph} (M_work0 : NodeMap)
   have hMF : Rw.map.F = M_work0.F := rfl
   have hhead : (Rw.cells.head (by simp [Rw, concreteWorkRend])).encode.length ≤ G.n + G.n + G.m + 4 := by
     simp only [Rw, concreteWorkRend, List.head_cons, cell_encode_length, List.length_map]
-    omega
+    wr_omega
   change Rw.encode.length ≤ _
   rw [hRw_len, hMF, hFM, flatMap_cell_encode_le_sum ordCells, hord_len]
-  omega
+  wr_omega
 
 public lemma encodeCycles_length_le {σ nG : ℕ} (C_work : Fin σ → Cycle)
     (hlen : ∀ i : Fin σ, (C_work i).verts.length = (C_work i).edges.length ∧ (C_work i).edges.length ≤ nG) :
@@ -780,9 +780,9 @@ public lemma encodeCycles_length_le {σ nG : ℕ} (C_work : Fin σ → Cycle)
       intro f hf; rw [List.ofFn_succ, List.flatMap_cons, List.length_append, cycle_encode_length]
       have h0 := hf 0; have hrec := ih (fun i => f i.succ) (fun i => hf i.succ)
       have hmul : 2 * (m + 1) * nG = 2 * m * nG + 2 * nG := by ring
-      omega
+      wr_omega
   have := hsum σ C_work hlen
-  simp only [encodeCycles, List.length_cons, List.length_ofFn]; omega
+  simp only [encodeCycles, List.length_cons, List.length_ofFn]; wr_omega
 
 public lemma transaction_encode_length_le {σ nG : ℕ} (P_work : Fin σ → Path)
     (hlen : ∀ k : Fin σ, (P_work k).verts.length = (P_work k).edges.length + 1 ∧ (P_work k).edges.length ≤ nG) :
@@ -796,8 +796,8 @@ public lemma transaction_encode_length_le {σ nG : ℕ} (P_work : Fin σ → Pat
       intro f hf; rw [List.ofFn_succ, List.flatMap_cons, List.length_append, path_encode_length]
       have h0 := hf 0; have hrec := ih (fun i => f i.succ) (fun i => hf i.succ)
       have hmul : 2 * (m + 1) * nG = 2 * m * nG + 2 * nG := by ring
-      omega
+      wr_omega
   have := hsum σ P_work hlen
-  simp only [Transaction.encode, List.length_cons, List.length_ofFn]; omega
+  simp only [Transaction.encode, List.length_cons, List.length_ofFn]; wr_omega
 
 end MinorDecomp.Wall

@@ -66,7 +66,7 @@ private lemma list_set_pref_at_eb {α : Type*} {A D : List α} {k : ℕ} {v : α
     (hA : A.length = k) (hk : k < D.length) :
     (A ++ D.drop k).set k v = (A ++ [v]) ++ D.drop (k + 1) := by
   have hdrop : D.drop k = D[k]'hk :: D.drop (k + 1) := List.drop_eq_getElem_cons hk
-  rw [hdrop, List.set_append, ite_eq_right (by omega), hA, Nat.sub_self, List.set_cons_zero,
+  rw [hdrop, List.set_append, ite_eq_right (by wr_omega), hA, Nat.sub_self, List.set_cons_zero,
     List.append_assoc, List.singleton_append]
 
 private lemma filter_range_succ_eb (p : ℕ → Bool) (j : ℕ) :
@@ -200,32 +200,32 @@ public theorem l107EmitShrunkFaces_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list otnP otn, dstA ↦ ctrF, dstB ↦ ctrF,
       Assn.list (dstA + 1) ((List.range j).map gA ++ D.drop j),
       Assn.list (dstB + 1) ((List.range j).map gB ++ D.drop j)]⟩) with st
-  · have hj : j < nSurv := by omega
-    have hbc_j : bdryCnt j ≤ j := hbc_le j (by omega)
+  · have hj : j < nSurv := by wr_omega
+    have hbc_j : bdryCnt j ≤ j := hbc_le j (by wr_omega)
     sep_step
     sep_step
-    · have h1 : isIntW.getD j 0 = 1 := by rw [List.getD_eq_getElem _ _ (by omega)]; omega
+    · have h1 : isIntW.getD j 0 = 1 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hbc_succ : bdryCnt (j + 1) = bdryCnt j := by
         have hbn : (isIntW.getD j 0 != 1) = false := bne_eq_false_iff_eq.mpr h1
         dsimp only [bdryCnt]; rw [filter_range_succ_eb, hbn]; simp
       obtain ⟨h1', h2', h3', h4'⟩ := hdom j hj h1
       have hk_eq : survKs[j]'hj = survKs.getD j 0 := (List.getD_eq_getElem _ _ hj).symm
-      have hi1 : nCells + survKs[j]'hj + 4 < sphW.length := by omega
+      have hi1 : nCells + survKs[j]'hj + 4 < sphW.length := by wr_omega
       have hA1 : sphW[nCells + survKs[j]'hj + 4]'hi1 =
           sphW.getD (4 + nCells + survKs.getD j 0) 0 := by
-        rw [← List.getD_eq_getElem sphW 0 hi1, hk_eq]; congr 1; omega
+        rw [← List.getD_eq_getElem sphW 0 hi1, hk_eq]; congr 1; wr_omega
       have hi2 : sphW[nCells + survKs[j]'hj + 4]'hi1 + 1 < sphW.length := hA1.symm ▸ h2'
-      have hA2a : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by omega) =
+      have hA2a : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by wr_omega) =
           sphW.getD (sphW.getD (4 + nCells + survKs.getD j 0) 0) 0 := by
-        rw [← List.getD_eq_getElem sphW 0 (by omega), hA1]
+        rw [← List.getD_eq_getElem sphW 0 (by wr_omega), hA1]
       have hA2b : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1 + 1]'hi2 =
           sphW.getD (sphW.getD (4 + nCells + survKs.getD j 0) 0 + 1) 0 := by
         rw [← List.getD_eq_getElem sphW 0 hi2, hA1]
-      have hi3 : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by omega) < otn.length :=
+      have hi3 : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by wr_omega) < otn.length :=
         hA2a.symm ▸ h3'
       have hi4 : sphW[sphW[nCells + survKs[j]'hj + 4]'hi1 + 1]'hi2 < otn.length :=
         hA2b.symm ▸ h4'
-      have ha_eq : otn[sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by omega)]'hi3 = gA j := by
+      have ha_eq : otn[sphW[sphW[nCells + survKs[j]'hj + 4]'hi1]'(by wr_omega)]'hi3 = gA j := by
         simp only [gA, h1, ↓reduceIte]; rw [← List.getD_eq_getElem otn 0 hi3, hA2a]
       have hb_eq : otn[sphW[sphW[nCells + survKs[j]'hj + 4]'hi1 + 1]'hi2]'hi4 = gB j := by
         simp only [gB, h1, ↓reduceIte]; rw [← List.getD_eq_getElem otn 0 hi4, hA2b]
@@ -245,7 +245,7 @@ public theorem l107EmitShrunkFaces_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step; (try subst bNew)
       sep_step; rw [ha_eq, hsetA]
       sep_step; rw [hb_eq, hsetB]
-    · have hne1 : isIntW.getD j 0 ≠ 1 := by rw [List.getD_eq_getElem _ _ (by omega)]; omega
+    · have hne1 : isIntW.getD j 0 ≠ 1 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hbc_succ : bdryCnt (j + 1) = bdryCnt j + 1 := by
         have hbn : (isIntW.getD j 0 != 1) = true := bne_iff_ne.mpr hne1
         dsimp only [bdryCnt]; rw [filter_range_succ_eb, hbn]; simp
@@ -378,7 +378,7 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
     intro j hj
     have hsp : survKs = survKs.take j ++ survKs.drop j := (List.take_append_drop j survKs).symm
     conv_rhs => dsimp only [pref]; rw [List.take_length, hsp, List.flatMap_append]
-    simp only [List.length_append]; dsimp only [pref]; omega
+    simp only [List.length_append]; dsimp only [pref]; wr_omega
   have hout_eq : pref survKs.length = l107SurvCellsOut sphParts nCells cells survKs otn vInv eInv := by
     simp [pref, fCell, l107SurvCellsOut]
   have houtCap' : (pref survKs.length).length ≤ dstCap := by rw [hout_eq]; exact houtCap
@@ -398,25 +398,25 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
       Assn.list vInvP vInv, Assn.list eInvP eInv,
       Assn.list dst (pref j),
       Assn.free (dst + (pref j).length) (dstCap - (pref j).length)]⟩) with st
-  · have hj : j < survKs.length := by omega
+  · have hj : j < survKs.length := by wr_omega
     let k := survKs[j]'hj
     obtain ⟨hk_nC, hk_c, href_lt, hc_part, href_pos, hfA_lt, hpD, hvD, heD⟩ :=
       hdom k (List.getElem_mem hj)
-    have hc_lt : 3 + k < sphParts.length := by omega
+    have hc_lt : 3 + k < sphParts.length := by wr_omega
     have hcS_idx : k + 4 < sphW.length := by
-      have := parts_length_le_encParts sphParts; dsimp only [sphW]; omega
+      have := parts_length_le_encParts sphParts; dsimp only [sphW]; wr_omega
     have hrefS_idx : nCells + k + 4 < sphW.length := by
-      have := parts_length_le_encParts sphParts; dsimp only [sphW]; omega
+      have := parts_length_le_encParts sphParts; dsimp only [sphW]; wr_omega
     have hcS_val : sphW[k + 4]'hcS_idx = partStart sphParts (3 + k) := by
       rw [← List.getD_eq_getElem sphW 0 hcS_idx]
-      have h1 : k + 4 = (3 + k) + 1 := by omega
-      rw [h1]; exact encParts_getD_start sphParts (by omega)
+      have h1 : k + 4 = (3 + k) + 1 := by wr_omega
+      rw [h1]; exact encParts_getD_start sphParts (by wr_omega)
     have hrefS_val : sphW[nCells + k + 4]'hrefS_idx = partStart sphParts (3 + nCells + k) := by
       rw [← List.getD_eq_getElem sphW 0 hrefS_idx]
-      have h1 : nCells + k + 4 = (3 + nCells + k) + 1 := by omega
-      rw [h1]; exact encParts_getD_start sphParts (by omega)
+      have h1 : nCells + k + 4 = (3 + nCells + k) + 1 := by wr_omega
+      rw [h1]; exact encParts_getD_start sphParts (by wr_omega)
     have href0_lt : partStart sphParts (3 + nCells + k) < sphW.length := by
-      have := partStart_add_le sphParts href_lt; dsimp only [sphW]; omega
+      have := partStart_add_le sphParts href_lt; dsimp only [sphW]; wr_omega
     have href0_val : sphW[partStart sphParts (3 + nCells + k)]'href0_lt =
         (sphParts.getD (3 + nCells + k) []).getD 0 0 := by
       rw [← List.getD_eq_getElem sphW 0 href0_lt]
@@ -427,7 +427,7 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
         List.flatMap_singleton]
     have hfCell_len : (fCell k).length = ck.encode.length := relabel_cell_encode_len ck vInv eInv _
     have hpref_le1 : (pref (j + 1)).length ≤ (pref survKs.length).length :=
-      hpref_len_le (j + 1) (by omega)
+      hpref_len_le (j + 1) (by wr_omega)
     have hpref_add : (pref (j + 1)).length = (pref j).length + ck.encode.length := by
       rw [hpref_succ, List.length_append, hfCell_len]
     have hfocus := assn_list_encParts_focus sphP sphParts hc_lt
@@ -435,9 +435,9 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
     have hfree_sp : Assn.free (dst + (pref j).length) (dstCap - (pref j).length) =
         Assn.free (dst + (pref j).length) ck.encode.length *
         Assn.free (dst + (pref j).length + ck.encode.length) (dstCap - (pref (j + 1)).length) := by
-      have hcap_ge : ck.encode.length ≤ dstCap - (pref j).length := by omega
+      have hcap_ge : ck.encode.length ≤ dstCap - (pref j).length := by wr_omega
       rw [← l107_free_split (dst + (pref j).length) ck.encode.length (dstCap - (pref (j + 1)).length)]
-      congr 1; omega
+      congr 1; wr_omega
     sep_step
     sep_step; (try subst cS); rw [hcS_val]
     sep_step; (try subst refS); rw [hrefS_val]
@@ -449,7 +449,7 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
       have h1 := partStart_add_le sphParts hc_lt
       rw [hc_part] at h1
       change partStart sphParts (3 + k) + ck.encode.length ≤ (encParts sphParts).length at h1
-      omega
+      wr_omega
     sep_step from (⟨ck, vInv, eInv, otn[(sphParts.getD (3 + nCells + k) []).getD 0 0]'hfA_lt⟩ :
       L107EmitOneCellInput)
     sep_apply hfocus.symm
@@ -465,7 +465,7 @@ public theorem l107EmitSurvCells_meets {w : ℕ} {p : Program} {f emitCellP : �
     sep_apply hmerge
     have hfree_eq : Assn.free (dst + (pref j).length + ck.encode.length) (dstCap - (pref (j + 1)).length) =
         Assn.free (dst + (pref (j + 1)).length) (dstCap - (pref (j + 1)).length) := by
-      congr 1; omega
+      congr 1; wr_omega
     sep_apply hfree_eq
     sep_step
   · rw [hout_eq]
@@ -546,7 +546,7 @@ public theorem l107EmitMappedRange_meets {w : ℕ} {p : Program} {f liftP : ℕ}
     intro i hi
     have hsp : ps = ps.take i ++ ps.drop i := (List.take_append_drop i ps).symm
     conv_rhs => rw [hsp, List.flatten_append]
-    simp only [List.length_append]; dsimp only [pref]; omega
+    simp only [List.length_append]; dsimp only [pref]; wr_omega
   let D := List.replicate cnt 0
   have hDlen : D.length = cnt := List.length_replicate
   have hcap' : ps.flatten.length ≤ cap := hcap
@@ -570,19 +570,19 @@ public theorem l107EmitMappedRange_meets {w : ℕ} {p : Program} {f liftP : ℕ}
       Assn.list (outP + cur0) (pref i),
       Assn.free (outP + cur0 + (pref i).length) (cap - (pref i).length),
       Assn.list hdrP (partEnds cur0 (ps.take i) ++ D.drop i)]⟩) with st
-  · have hi : i < cnt := by omega
-    have hpi : p0 + i < srcParts.length := by omega
+  · have hi : i < cnt := by wr_omega
+    have hpi : p0 + i < srcParts.length := by wr_omega
     let part := srcParts.getD (p0 + i) []
     have hs_idx : p0 + i + 1 < srcW.length := by
-      have := parts_length_le_encParts srcParts; dsimp only [srcW]; omega
+      have := parts_length_le_encParts srcParts; dsimp only [srcW]; wr_omega
     have he_idx : p0 + i + 2 < srcW.length := by
-      have := parts_length_le_encParts srcParts; dsimp only [srcW]; omega
+      have := parts_length_le_encParts srcParts; dsimp only [srcW]; wr_omega
     have hs_val : srcW[p0 + i + 1]'hs_idx = partStart srcParts (p0 + i) := by
-      rw [← List.getD_eq_getElem srcW 0 hs_idx]; exact encParts_getD_start srcParts (by omega)
+      rw [← List.getD_eq_getElem srcW 0 hs_idx]; exact encParts_getD_start srcParts (by wr_omega)
     have he_val : srcW[p0 + i + 2]'he_idx = partStart srcParts (p0 + i + 1) := by
       rw [← List.getD_eq_getElem srcW 0 he_idx]
-      have h1 : p0 + i + 2 = (p0 + i + 1) + 1 := by omega
-      rw [h1]; exact encParts_getD_start srcParts (by omega)
+      have h1 : p0 + i + 2 = (p0 + i + 1) + 1 := by wr_omega
+      rw [h1]; exact encParts_getD_start srcParts (by wr_omega)
     have hlen_sub : partStart srcParts (p0 + i + 1) - partStart srcParts (p0 + i) = part.length :=
       encParts_partStart_sub srcParts hpi
     have hpsi : ps[i]'(hpsL.symm ▸ hi) = part.map fun x => tbl.getD x 0 := by
@@ -593,27 +593,27 @@ public theorem l107EmitMappedRange_meets {w : ℕ} {p : Program} {f liftP : ℕ}
       simp [pref, htake_succ, List.flatten_append]
     have hpref_add : (pref (i + 1)).length = (pref i).length + part.length := by
       rw [hpref_succ, List.length_append, List.length_map]
-    have hpref_le1 : (pref (i + 1)).length ≤ ps.flatten.length := hpref_le (i + 1) (by omega)
+    have hpref_le1 : (pref (i + 1)).length ≤ ps.flatten.length := hpref_le (i + 1) (by wr_omega)
     have hfocus := assn_list_encParts_focus srcP srcParts hpi
     have hfree_sp : Assn.free (outP + cur0 + (pref i).length) (cap - (pref i).length) =
         Assn.free (outP + (cur0 + (pref i).length)) part.length *
         Assn.free (outP + cur0 + (pref (i + 1)).length) (cap - (pref (i + 1)).length) := by
-      have h1 : outP + cur0 + (pref i).length = outP + (cur0 + (pref i).length) := by omega
+      have h1 : outP + cur0 + (pref i).length = outP + (cur0 + (pref i).length) := by wr_omega
       have h2 : outP + (cur0 + (pref i).length) + part.length =
-          outP + cur0 + (pref (i + 1)).length := by omega
+          outP + cur0 + (pref (i + 1)).length := by wr_omega
       rw [h1, ← h2, ← l107_free_split (outP + (cur0 + (pref i).length)) part.length (cap - (pref (i + 1)).length)]
-      congr 1; omega
+      congr 1; wr_omega
     have hhdrL : (partEnds cur0 (ps.take i) ++ D.drop i).length = cnt := by
-      rw [List.length_append, partEnds_length, List.length_take, hpsL, List.length_drop, hDlen]; omega
+      rw [List.length_append, partEnds_length, List.length_take, hpsL, List.length_drop, hDlen]; wr_omega
     have hsetH : (partEnds cur0 (ps.take i) ++ D.drop i).set i (cur0 + (pref (i + 1)).length) =
         partEnds cur0 (ps.take (i + 1)) ++ D.drop (i + 1) := by
-      rw [list_set_pref_at_eb (by rw [partEnds_length, List.length_take, hpsL]; omega)
+      rw [list_set_pref_at_eb (by rw [partEnds_length, List.length_take, hpsL]; wr_omega)
           (by rw [hDlen]; exact hi),
         htake_succ, partEnds_snoc]
       congr 2; congr 1
       have hfl : ((ps.take i).map List.length).sum = (pref i).length := by
         dsimp only [pref]; rw [List.length_flatten]
-      rw [hpref_add, List.length_map, hfl]; omega
+      rw [hpref_add, List.length_map, hfl]; wr_omega
     sep_step; (try subst s); rw [hs_val]
     sep_step; (try subst e); rw [he_val]
     sep_step; (try subst len); rw [hlen_sub]
@@ -622,19 +622,20 @@ public theorem l107EmitMappedRange_meets {w : ℕ} {p : Program} {f liftP : ℕ}
     have hsrc_b : srcP + partStart srcParts (p0 + i) + part.length < 2 ^ w := by
       have h1 := partStart_add_le srcParts hpi
       change partStart srcParts (p0 + i) + part.length ≤ (encParts srcParts).length at h1
-      omega
+      wr_omega
+    have hpart_dom : ∀ x ∈ part, x < tbl.length := hdom i hi
     sep_step from (part, tbl)
     sep_apply hfocus.symm
     have hmerge : Assn.list (outP + cur0) (pref i) *
         Assn.list (outP + (cur0 + (pref i).length)) (part.map fun x => tbl.getD x 0) =
         Assn.list (outP + cur0) (pref (i + 1)) := by
       rw [hpref_succ, Assn.list_append, show outP + cur0 + (pref i).length =
-        outP + (cur0 + (pref i).length) by omega]
+        outP + (cur0 + (pref i).length) by wr_omega]
     sep_apply hmerge
     sep_step
     sep_step
     · subst cur
-      rw [show cur0 + (pref i).length + part.length = cur0 + (pref (i + 1)).length by omega]
+      rw [show cur0 + (pref i).length + part.length = cur0 + (pref (i + 1)).length by wr_omega]
       exact hsetH
   · have htake_all : ps.take cnt = ps := List.take_of_length_le (le_of_eq hpsL)
     simp only [pref, htake_all, D, List.drop_replicate, Nat.sub_self, List.replicate_zero,

@@ -27,7 +27,7 @@ namespace MinorDecomp
 lemma toFinset_drop_take_succ {L : List ℕ} {lo j : ℕ} (hlo : lo ≤ j) (hj : j < L.length) :
     ((L.take (j + 1)).drop lo).toFinset = insert L[j] ((L.take j).drop lo).toFinset := by
   rw [List.take_add_one, List.getElem?_eq_getElem hj, Option.toList_some,
-    List.drop_append_of_le_length (by simp; omega), List.toFinset_append]
+    List.drop_append_of_le_length (by simp; wr_omega), List.toFinset_append]
   ext v; simp [or_comm]
 
 /-- `slMarkRange` marks `L[lo], …, L[hi - 1]` at `m`. -/
@@ -56,8 +56,8 @@ theorem slMarkRange_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     Assn.list m (wsMarks n (X ∪ ((L.take lo).drop lo).toFinset)) by simp)
   sep_for fun j => ⟨[m, vl, lo, hi, j], lo ≤ j ∧ j ≤ hi, 10 * (hi - j) + 5,
     [Assn.list m (wsMarks n (X ∪ ((L.take j).drop lo).toFinset)), Assn.list vl (L ++ vr)]⟩
-  · have hj : j < L.length := by omega
-    have hget : (L ++ vr)[j]'(by simp; omega) = L[j] := List.getElem_append_left hj
+  · have hj : j < L.length := by wr_omega
+    have hget : (L ++ vr)[j]'(by simp; wr_omega) = L[j] := List.getElem_append_left hj
     have hx : L[j] < (wsMarks n (X ∪ ((L.take j).drop lo).toFinset)).length := by
       rw [length_wsMarks]; exact hLn _ (List.getElem_mem hj)
     sep_step
@@ -163,7 +163,7 @@ theorem slNbrMarks_meets {w : ℕ} {p : Program} {f num mr clr : ℕ}
       (hLn x (List.mem_toFinset.mp hx)))) (by simp)
   have hClL : Cl.length ≤ (alNumList N Cl Cl.length).length :=
     (prefix_alNumList N Cl Cl.length).length_le
-  have hLw : (alNumList N Cl Cl.length).length < 2 ^ w := by omega
+  have hLw : (alNumList N Cl Cl.length).length < 2 ^ w := by wr_omega
   sep_step from (G.n, N, Cl, cb, vb)
   subst hc
   sep_step from (G.n, (∅ : Finset ℕ), alNumList N Cl Cl.length,
@@ -178,6 +178,6 @@ theorem slNbrMarks_meets {w : ℕ} {p : Program} {f num mr clr : ℕ}
   rw [hRe]
   sep_run
   simp only [slNbrMarksCost]
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -97,8 +97,8 @@ theorem fillWith (St : Stage G WD t0 M keep j s a) {T : ℕ} {Z : Finset ℕ} {B
       R''.DisjointVortexDisks ∧ keep ⊆ R''.cells.map Cell.data := by
   classical
   obtain ⟨-, hBrel, hBrel_br, hBrel_d, hBrel_disj⟩ := St.pasteFill hZ hB' hBd hBdisj
-  set Brel := B'.relabel St.emb.vEmb St.emb.eEmb with hBrel_def
-  set E₀ := St.R.cells.eraseIdx St.i₀ with hE₀
+  wr_set Brel := B'.relabel St.emb.vEmb St.emb.eEmb with hBrel_def
+  wr_set E₀ := St.R.cells.eraseIdx St.i₀ with hE₀
   -- The cells of `E₀` are ordinary.
   have hE₀ord : ∀ c ∈ E₀, c.IsOrdinary := by
     intro c hc
@@ -115,7 +115,7 @@ theorem fillWith (St : Stage G WD t0 M keep j s a) {T : ℕ} {Z : Finset ℕ} {B
     have hd4 : 4 ≤ d.ports.length := by
       rw [hports]; exact hcv
     rcases List.mem_append.mp hd with hd | hd
-    · exact absurd (hE₀ord d hd) (by unfold Cell.IsOrdinary; omega)
+    · exact absurd (hE₀ord d hd) (by unfold Cell.IsOrdinary; wr_omega)
     · exact ⟨d, hd, hdc, hd4⟩
   -- The deletion set.
   have hA' : St.A ∪ Z.image St.emb.vEmb ⊆ Finset.range G.n := by
@@ -160,14 +160,14 @@ theorem fillWith (St : Stage G WD t0 M keep j s a) {T : ℕ} {Z : Finset ℕ} {B
       unfold Cell.IsOrdinary at this
       show ¬ (decide (4 ≤ c.ports.length) = true)
       simp only [decide_eq_true_eq]
-      omega
+      wr_omega
     have hB0 : (Brel.cells.map Cell.data).countP (fun x => decide (4 ≤ x.1.length)) =
         Brel.breadth := by
       unfold Rendition.breadth
       rw [← List.countP_eq_length_filter, List.countP_map]
       rfl
     rw [hE₀0, hB0, hBrel_br]
-    omega
+    wr_omega
   · -- Euler characteristic.
     rw [hχ'', St.hχ, hBrel.2.1]
     ring
@@ -180,12 +180,12 @@ theorem fillWith (St : Stage G WD t0 M keep j s a) {T : ℕ} {Z : Finset ℕ} {B
     have hlenR : R''.cells.length = E₀.length + Brel.cells.length := by
       have := congrArg List.length hdata
       simp only [List.length_map, List.length_append] at this
-      omega
+      wr_omega
     have hidx : ∀ m : Fin R''.cells.length, R''.cells[m].IsVortex →
         ∃ hm : E₀.length ≤ m.1, R''.cells[m].ports =
-          (Brel.cells[m.1 - E₀.length]'(by omega)).ports := by
+          (Brel.cells[m.1 - E₀.length]'(by wr_omega)).ports := by
       intro m hm
-      have hm' : m.1 < (E₀ ++ Brel.cells).length := by simp only [List.length_append]; omega
+      have hm' : m.1 < (E₀ ++ Brel.cells).length := by simp only [List.length_append]; wr_omega
       have hpm : R''.cells[m].ports = (E₀ ++ Brel.cells)[m.1].ports :=
         congrArg Prod.fst (Cell.data_getElem_of_map_eq hdata m.2 hm')
       by_cases hlt : m.1 < E₀.length
@@ -195,20 +195,20 @@ theorem fillWith (St : Stage G WD t0 M keep j s a) {T : ℕ} {Z : Finset ℕ} {B
         unfold Cell.IsOrdinary at this
         unfold Cell.IsVortex at hm
         rw [hpm] at hm
-        omega
-      · refine ⟨by omega, ?_⟩
-        rw [hpm, List.getElem_append_right (by omega)]
+        wr_omega
+      · refine ⟨by wr_omega, ?_⟩
+        rw [hpm, List.getElem_append_right (by wr_omega)]
     obtain ⟨hi0, hpi⟩ := hidx i hi
     obtain ⟨hk0, hpk⟩ := hidx k hk
-    have hi' : 4 ≤ (Brel.cells[i.1 - E₀.length]'(by omega)).ports.length := by
+    have hi' : 4 ≤ (Brel.cells[i.1 - E₀.length]'(by wr_omega)).ports.length := by
       rw [← hpi]; exact hi
-    have hk' : 4 ≤ (Brel.cells[k.1 - E₀.length]'(by omega)).ports.length := by
+    have hk' : 4 ≤ (Brel.cells[k.1 - E₀.length]'(by wr_omega)).ports.length := by
       rw [← hpk]; exact hk
     rw [hpi] at hvi
     rw [hpk] at hvk
     exact Rendition.ports_disjoint_of_closedVortexDisksDisjoint hBrel hBrel_disj
-      (i := ⟨i.1 - E₀.length, by omega⟩) (j := ⟨k.1 - E₀.length, by omega⟩)
-      (fun h => hik (Fin.ext (by have := congrArg Fin.val h; simp only at this; omega)))
+      (i := ⟨i.1 - E₀.length, by wr_omega⟩) (j := ⟨k.1 - E₀.length, by wr_omega⟩)
+      (fun h => hik (Fin.ext (by have := congrArg Fin.val h; simp only at this; wr_omega)))
       hi' hk' hvi hvk
   · -- The kept cells.
     rw [hdata, List.map_append]

@@ -38,7 +38,7 @@ theorem connChipStarFinished_structValid {S : SBDState} {m n adh : ℕ}
     hS.len_nParEdge,hS.len_nEdgeHead,hS.len_teActive,hS.len_teAdhHead,hS.len_teAdhLen,
     hS.len_hNode,hS.len_hOpp,hS.len_hEdge,hS.len_hPrev,hS.len_hNext,hS.len_hTorsoE,
     hS.len_aVert,hS.len_aNext,hS.len_vGlob,hS.len_eToH,hS.len_gMark,
-    hN,by dsimp only [connChipStarFinished]; omega,hTE,hA,hAc,hV,hS.hg_valid,hS.gMark_zero⟩
+    hN,by dsimp only [connChipStarFinished]; wr_omega,hTE,hA,hAc,hV,hS.hg_valid,hS.gMark_zero⟩
 
 wram_def connChipStarFinish (descP, m, n, adh) {
   hdr := mem[descP]
@@ -73,7 +73,7 @@ theorem connChipStarFinish_meets {w : ℕ} {prog : Program} {f : ℕ}
   have hd := hL.descP
   have hh := hL.hdrP
   have hs := hL.nSizeP
-  have hsize : 0 < S.nSize.length := by rw [hS.len_nSize]; omega
+  have hsize : 0 < S.nSize.length := by rw [hS.len_nSize]; wr_omega
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
   sep_step

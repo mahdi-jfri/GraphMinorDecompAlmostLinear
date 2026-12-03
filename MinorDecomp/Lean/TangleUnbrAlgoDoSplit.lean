@@ -67,7 +67,7 @@ theorem connChipCopyList_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hi := hinv.hi
     have hlen := hinv.hlen
     have hpref := hinv.hpref
-    have hdi : dst + i < 2 ^ w := by omega
+    have hdi : dst + i < 2 ^ w := by wr_omega
     have hcur_next : (cur.set i (A[i]'hcond)).take (i + 1) = A.take (i + 1) := by
       apply List.ext_getElem
       · simp [hlen]
@@ -77,22 +77,22 @@ theorem connChipCopyList_meets {w : ℕ} {prog : Program} {f : ℕ}
         · subst hji; rw [List.getElem_set_self]
         · rw [List.getElem_set_ne (Ne.symm hji)]
           rw [List.length_take] at hj2
-          have hj_lt : j < i := by omega
+          have hj_lt : j < i := by wr_omega
           have h1 := congrArg (fun L => L[j]?) hpref
           simp only [List.getElem?_take_of_lt hj_lt,
-            List.getElem?_eq_getElem (show j < cur.length by omega),
-            List.getElem?_eq_getElem (show j < A.length by omega), Option.some.injEq] at h1
+            List.getElem?_eq_getElem (show j < cur.length by wr_omega),
+            List.getElem?_eq_getElem (show j < A.length by wr_omega), Option.some.injEq] at h1
           exact h1
     sep_step -- v := mem[src + i]
     sep_step -- mem[dst + i] := v
     sep_step -- i := i + 1
-    exact ⟨by omega, by simp [hlen], hcur_next⟩
+    exact ⟨by wr_omega, by simp [hlen], hcur_next⟩
   · have hi := hinv.hi
     have hlen := hinv.hlen
     have hpref := hinv.hpref
-    have hieq : i = A.length := by omega
+    have hieq : i = A.length := by wr_omega
     subst hieq
-    rw [List.take_of_length_le (by omega), List.take_length] at hpref
+    rw [List.take_of_length_le (by wr_omega), List.take_length] at hpref
     subst cur
     sep_run
   · exact ⟨Nat.zero_le _, hD, by simp⟩
@@ -364,8 +364,8 @@ private lemma mkDoSplitStepBounds {C : ConnChipCfg} {w t eNew : ℕ}
     (hmapOutPre_len : mapOutPre.length = C.T) :
     DoSplitStepBounds C w t eNew st C_loc (C_loc.map fun e => (st.locals t).F.getD e 0)
       vOut2 bdOut2 mapOutPre := by
-  set E_t := st.locals t
-  set C_ar := C_loc.map fun e => E_t.F.getD e 0
+  wr_set E_t := st.locals t
+  wr_set C_ar := C_loc.map fun e => E_t.F.getD e 0
   have hV := hI.hVA.1
   have ht_cap : t < st.S.capN := lt_of_lt_of_le ht_lt hV.nodeNext_le
   have hOk_t := hI.hLocals t ht_lt ht_act ht_int
@@ -383,13 +383,13 @@ private lemma mkDoSplitStepBounds {C : ConnChipCfg} {w t eNew : ℕ}
   have hDone_lt : E_t.done < E_t.allocated :=
     connChipLocal_done_lt_allocated hOk_t.hBudget (by
       have hsd' : (E_t.S.toHGraph.edges \ C_loc.toFinset).card + C_loc.length = (st.locals t).S.numEdges := hsd
-      omega)
+      wr_omega)
   have ht_deg_eq : st.S.nDeg.getD t 0 = E_t.S.numEdges := by
     let tN : st.S.ActiveNode := ⟨t, ht_cap, ht_act⟩
     have ht_deg : 2 ≤ st.S.activeTree.degree tN := by
       by_contra hlt
-      have := (hV.leaf_flag tN).1.mpr (by omega)
-      change st.S.nIsLeaf.getD t 0 = 1 at this; omega
+      have := (hV.leaf_flag tN).1.mpr (by wr_omega)
+      change st.S.nIsLeaf.getD t 0 = 1 at this; wr_omega
     have hnd_h : (st.S.nodeHalfEdges t).Nodup := (hV.node_dll t ht_cap ht_act).1.nodup
     have hnd_e : ((st.S.nodeHalfEdges t).map fun h => st.S.hTorsoE.getD h 0).Nodup :=
       List.Nodup.map_on (fun h₁ hh₁ h₂ hh₂ heq => by
@@ -402,8 +402,8 @@ private lemma mkDoSplitStepBounds {C : ConnChipCfg} {w t eNew : ℕ}
     have hlen : (st.S.nodeHalfEdges t).length = st.S.nDeg.getD t 0 := (hV.node_dll t ht_cap ht_act).2.1
     have h1 : (st.S.torsoEdgeSet t).card = E_t.S.numEdges := by
       rw [← hOk_t.hEdges, Finset.card_image_of_injOn hOk_t.hEdgeInj, ← hOk_t.hV.numEdges_eq]
-    omega
-  have hRem1 : 1 ≤ C.m - st.splitsDone := by omega
+    wr_omega
+  have hRem1 : 1 ≤ C.m - st.splitsDone := by wr_omega
   have h2Tr : 2 * C.T * C.r = 2 * (C.T * C.r) := by ring
   have h3Tr : 3 * C.T * C.r = 3 * (C.T * C.r) := by ring
   have hCapFit := hI.hCapFit
@@ -414,74 +414,74 @@ private lemma mkDoSplitStepBounds {C : ConnChipCfg} {w t eNew : ℕ}
     hCar_sub := fun e he => by
       obtain ⟨e₀, he₀, rfl⟩ := List.mem_map.mp he
       rw [← hOk_t.hEdges]; exact Finset.mem_image_of_mem _ (hC_sub_list e₀ he₀)
-    hCar_ge2 := by omega
-    hCar_deg_le := by omega
-    hSpCapN := by have := hI.hRemCapN; omega
-    hSpCapTE := by have := hI.hRemCapTE; omega
+    hCar_ge2 := by wr_omega
+    hCar_deg_le := by wr_omega
+    hSpCapN := by have := hI.hRemCapN; wr_omega
+    hSpCapTE := by have := hI.hRemCapTE; wr_omega
     hSpCapA := by
       have h1 := hI.hRemCapA
       have h2 : C.T * C.r ≤ (C.m - st.splitsDone) * (C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpCapV := by
       have h1 := hI.hRemCapV
       have h2 : 2 * C.T * C.r ≤ (C.m - st.splitsDone) * (2 * C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpCapE := by
       have h1 := hI.hRemCapE
       have h2 : C.T + 2 ≤ (C.m - st.splitsDone) * (C.T + 2) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpCapI := by
       have h1 := hI.hRemCapI
       have h2 : 3 * C.T * C.r ≤ (C.m - st.splitsDone) * (3 * C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpTotI := by
       have h1 := hI.hRemTotI
       have h2 : 3 * C.T * C.r ≤ (C.m - st.splitsDone) * (3 * C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpVDeg := fun lv hlv => by
       have h1 := hI.hRemDeg lv hlv
       have h2 : C.T + 2 ≤ (C.m - st.splitsDone) * (C.T + 2) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpNSize := by
       have h1 := connChipLocal_nSize_le hI.hVA ht_cap ht_act ht_int hOk_t
-      have h2 := hS.hSize_fit; omega
-    hSpVOut_le := by omega
-    hSpBdOut_le := by omega
-    hSpGBd_le := by have := hI.hgBdOutLen; omega
-    hSpTouched := by have := hI.htouchedLen; omega
-    hSpMap_le := by omega
-    hSpSumFit := by have := hS.hT_sum_fit; omega
-    hSpW1 := by have := hI.hRemCapN; omega
-    hSpW2 := by have := hI.hRemCapTE; omega
+      have h2 := hS.hSize_fit; wr_omega
+    hSpVOut_le := by wr_omega
+    hSpBdOut_le := by wr_omega
+    hSpGBd_le := by have := hI.hgBdOutLen; wr_omega
+    hSpTouched := by have := hI.htouchedLen; wr_omega
+    hSpMap_le := by wr_omega
+    hSpSumFit := by have := hS.hT_sum_fit; wr_omega
+    hSpW1 := by have := hI.hRemCapN; wr_omega
+    hSpW2 := by have := hI.hRemCapTE; wr_omega
     hSpW3 := by
       have h1 := hI.hRemCapA
       have h2 : C.T * C.r ≤ (C.m - st.splitsDone) * (C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSpW4 := by
       have h1 := hI.hRemCapV
       have h2 : 2 * C.T * C.r ≤ (C.m - st.splitsDone) * (2 * C.T * C.r) := Nat.le_mul_of_pos_left _ hRem1
-      omega
-    hSpW5 := by have := hS.hT_sum_fit; omega
-    hSpW6 := by have := hI.hRemNumE; omega
-    hSpW_car := by have := hS.hcArAddr; omega
+      wr_omega
+    hSpW5 := by have := hS.hT_sum_fit; wr_omega
+    hSpW6 := by have := hI.hRemNumE; wr_omega
+    hSpW_car := by have := hS.hcArAddr; wr_omega
     hSpW_vOut := by rw [hvOut2_len]; exact hS.hvOutAddr
     hSpW_bdOut := by rw [hbdOut2_len]; exact hS.hbdOutAddr
     hSpW_gBd := by rw [hI.hgBdOutLen]; exact hS.hgBdOutAddr
     hSpW_tc := by rw [hI.htouchedLen]; exact hS.htouchedAddr
     hSpW_mo := by rw [hmapOutPre_len]; exact hS.hmapOutAddr
-    hSpW_o2 := by have := hS.hscratchHdrAddr; omega
-    hSpW_om2 := by have := hS.hscratchHdrAddr; omega
+    hSpW_o2 := by have := hS.hscratchHdrAddr; wr_omega
+    hSpW_om2 := by have := hS.hscratchHdrAddr; wr_omega
     hSp_parIdx := by
       rw [hSp_eNew, hOk_t.hF_len, hOk_t.hCapE, hOk_t.hEdgeNext]
       exact connChipLocal_edge_room hDone_lt
-    hSp_chIdx := by rw [List.length_replicate]; omega
+    hSp_chIdx := by rw [List.length_replicate]; wr_omega
     hSp_revCap := by rw [hI.hRevLen]
     hSp_chW := by
       rw [List.length_replicate]
       have h1 := hI.hFwdTank; have h2 := hI.hFwdAddr
       have h3 : 2 * (C.T + 1) ≤ (C.m - st.splitsDone) * (2 * (C.T + 1)) :=
         Nat.le_mul_of_pos_left _ hRem1
-      omega
+      wr_omega
     hSp_revW := by rw [hI.hRevLen]; exact hI.hRevAddr
   }
 
@@ -616,23 +616,23 @@ private lemma doSplit_reassemble_state (C : ConnChipCfg) (st st' : ConnChipLoopS
   rw [stateAssn_open_split C st']
   unfold connChipRegBox doSplitKeepBox doSplitFinBox
   rw [← hseedP, ← hlocP, ← hlocR, ← hfwdP, ← hfwdR, ← hqHd]
-  set A1 := Assn.list C.cfgP C.cfgList * (C.stateP ↦ st'.seedPtr) *
+  wr_set A1 := Assn.list C.cfgP C.cfgList * (C.stateP ↦ st'.seedPtr) *
     (C.stateP + 1 ↦ st'.localPtr) * (C.stateP + 2 ↦ st'.fwdPtr)
-  set A2 := sbdAssn C.L st'.S *
+  wr_set A2 := sbdAssn C.L st'.S *
     Assn.queue C.nodeQ C.qCap st'.qHd (st'.Q.map Prod.fst) *
     Assn.queue C.edgeQ C.qCap st'.qHd (st'.Q.map Prod.snd) *
     Assn.list C.descTableP st'.descTable * Assn.list C.fwdTableP st'.fwdTable *
     Assn.list C.reverseP st'.reverse
-  set A3 := Assn.tank st'.localPtr st'.localRem * Assn.tank st'.fwdPtr st'.fwdRem
-  set A4 := Assn.list C.vOutP st'.vOut * Assn.list C.bdOutP st'.bdOut *
+  wr_set A3 := Assn.tank st'.localPtr st'.localRem * Assn.tank st'.fwdPtr st'.fwdRem
+  wr_set A4 := Assn.list C.vOutP st'.vOut * Assn.list C.bdOutP st'.bdOut *
     Assn.list C.gBdOutP st'.gBdOut * Assn.list C.touchedP st'.touched *
     Assn.list C.mapOutP st'.mapOut
-  set A5 := (C.scratchHdrP ↦ st'.sh0) * (C.scratchHdrP + 1 ↦ st'.sh1) *
+  wr_set A5 := (C.scratchHdrP ↦ st'.sh0) * (C.scratchHdrP + 1 ↦ st'.sh1) *
     (C.scratchHdrP + 2 ↦ st'.sh2) * (C.scratchHdrP + 3 ↦ st'.sh3) *
     (C.scratchHdrP + 4 ↦ st'.sh4) * (C.scratchHdrP + 5 ↦ st'.sh5) *
     stateFixedRest C st'
-  set R1 := connChipRegBox restReg * hgAssn E_t.L S_par * hgAssn childL S_child
-  set R2 := Assn.list E_t.fwdP parentF' * Assn.list st.fwdPtr childF_raw
+  wr_set R1 := connChipRegBox restReg * hgAssn E_t.L S_par * hgAssn childL S_child
+  wr_set R2 := Assn.list E_t.fwdP parentF' * Assn.list st.fwdPtr childF_raw
   have hkeep :
       Assn.list C.cfgP C.cfgList * (C.stateP ↦ st'.seedPtr) * connChipRegBox restReg *
         hgAssn E_t.L S_par * hgAssn childL S_child * Assn.tank st'.localPtr st'.localRem *
@@ -913,24 +913,24 @@ private lemma mkDoSplitTailBounds {C : ConnChipCfg} {w : ℕ} {st : ConnChipLoop
     st.qHd + st.Q.length + C_loc.length + 2 ≤ C.qCap := by
   have hSplits_lt : st.splitsDone < C.m := hI.splitsDone_lt hS
   have htC_cap : st.S.nodeNext < st.S.capN := by
-    have := hI.hRemCapN; omega
+    have := hI.hRemCapN; wr_omega
   have hte_lt : st.S.teNext < st.S.capTE := by
-    have := hI.hRemCapTE; omega
+    have := hI.hRemCapTE; wr_omega
   have hht := hAddrsS'.hTorsoEP
   rw [hCapTE_eq] at hht
   have hq3 : (C.T + 2) * st.splitsDone + (C.T + 2) ≤ (C.T + 2) * C.m := by
     have : (C.T + 2) * (st.splitsDone + 1) ≤ (C.T + 2) * C.m :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have hring : (C.T + 2) * (st.splitsDone + 1) = (C.T + 2) * st.splitsDone + (C.T + 2) := by ring
-    omega
+    wr_omega
   have h1 := hI.hDescLen; have h2 := hI.hFwdLen; have h3 := hI.hDescAddr
   have h4 := hI.hFwdTabAddr; have h5 := hS.hstateAddr; have h6 := hI.hFwdAddr
   have h7 := hS.hT_fit; have h8 := hI.hQUsed; have h9 := hS.hqCap
   have h10 := hI.hFwdTank
   have h11 : 2 * (C.T + 1) ≤ (C.m - st.splitsDone) * (2 * (C.T + 1)) :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    Nat.le_mul_of_pos_left _ (by wr_omega)
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma doSplit_remCred_ok {C : ConnChipCfg} {cLen cArLen wLoc wAr : ℕ}
     (hC_len : cLen ≤ C.T) (hEq : cArLen = cLen)
@@ -942,8 +942,8 @@ private lemma doSplit_remCred_ok {C : ConnChipCfg} {cLen cArLen wLoc wAr : ℕ}
         (1700 * wAr + 100 * cArLen + 3200 : ℕ) - 18 := by
   subst hEq
   unfold connChipDoSplitCost
-  have hcl : cArLen ≤ C.T * (C.r + 1) := hC_len.trans (Nat.le_mul_of_pos_right _ (by omega))
-  omega
+  have hcl : cArLen ≤ C.T * (C.r + 1) := hC_len.trans (Nat.le_mul_of_pos_right _ (by wr_omega))
+  wr_omega
 
 private theorem connChipDoSplit_tail {w : ℕ} {prog : Program} {enqP enqEdgesP : ℕ}
     (henq : Meets w prog enqP (connChipEnqueueSpec.withCost fun _ _ => 70))
@@ -1032,7 +1032,7 @@ private theorem connChipDoSplit_tail {w : ℕ} {prog : Program} {enqP enqEdgesP 
       (fun o _ => ((connChipDoSplitSpec w).withCost fun x _ => connChipDoSplitCost x.C).post x
         [x.C.cfgP, x.C.stateP, x.t, cPtr, x.C_loc.length] o.value) := by
   subst hteOld hhTorsoEP
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- mem[descTableP + tC] := localPtr
   sep_step -- mem[fwdTableP + tC] := fwdPtr
   sep_step -- mem[stateP + 1] := nextLocalPtr
@@ -1045,20 +1045,20 @@ private theorem connChipDoSplit_tail {w : ℕ} {prog : Program} {enqP enqEdgesP 
     rw [hpArena, Nat.two_mul, List.getD_eq_getElem _ _ hte_idx0]
   have hcArena_eq : cArena = S'_2.hTorsoE.getD (2 * x.st.S.teNext + 1) 0 := by
     rw [hcArena, Nat.two_mul, List.getD_eq_getElem _ _ hte_idx1]
-  have hqRoom1 : x.st.qHd + x.st.Q.length < x.C.qCap := by omega
+  have hqRoom1 : x.st.qHd + x.st.Q.length < x.C.qCap := by wr_omega
   sep_step from (x.C.qCap, x.st.qHd, x.st.Q)
   sep_apply list_split_take_drop x.C.mapOutP mapOut' hC_len_map
   have htake_len : (mapOut'.take x.C_loc.length).length = x.C_loc.length := by
     rw [List.length_take, Nat.min_eq_left hC_len_map]
   have hqRoom2 : x.st.qHd + (x.st.Q ++ [(x.t, pArena)]).length +
       (mapOut'.take x.C_loc.length).length ≤ x.C.qCap := by
-    simp only [List.length_append, List.length_singleton, htake_len]; omega
+    simp only [List.length_append, List.length_singleton, htake_len]; wr_omega
   sep_step from (x.C.qCap, x.st.qHd, x.st.Q ++ [(x.t, pArena)], x.st.S.nodeNext,
     mapOut'.take x.C_loc.length)
   sep_apply (list_split_take_drop x.C.mapOutP mapOut' hC_len_map).symm
   have hqRoom3 : x.st.qHd + (x.st.Q ++ [(x.t, pArena)] ++
       (mapOut'.take x.C_loc.length).map (fun e => (x.st.S.nodeNext, e))).length < x.C.qCap := by
-    simp only [List.length_append, List.length_singleton, List.length_map, htake_len]; omega
+    simp only [List.length_append, List.length_singleton, List.length_map, htake_len]; wr_omega
   sep_step from (x.C.qCap, x.st.qHd, x.st.Q ++ [(x.t, pArena)] ++
     (mapOut'.take x.C_loc.length).map (fun e => (x.st.S.nodeNext, e)))
   have hQ_eq : x.st.Q ++ [(x.t, pArena)] ++
@@ -1071,13 +1071,13 @@ private theorem connChipDoSplit_tail {w : ℕ} {prog : Program} {enqP enqEdgesP 
   sep_apply (congrArg (fun L => Assn.queue x.C.nodeQ x.C.qCap x.st.qHd (L.map Prod.fst)) hQ_eq)
   sep_apply (congrArg (fun L => Assn.queue x.C.edgeQ x.C.qCap x.st.qHd (L.map Prod.snd)) hQ_eq)
   sep_apply hreassemble
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, connChipDoSplitSpec, Expr.size]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of cPtr (Assn.le_iSup_of st' le_rfl)) le_rfl)
   rw [pure_eq_one_of ⟨rfl, rfl, hInv_fin, hBud_fin⟩, one_mul]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 set_option maxHeartbeats 900000 in
 theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
@@ -1098,14 +1098,14 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
       ((connChipEnqueueEdgesSpec w).withCost fun x _ => 110 * x.2.2.2.2.length + 30)) :
     Meets w prog f ((connChipDoSplitSpec w).withCost fun x _ => connChipDoSplitCost x.C) := by
   sep_enter x with hS hI hSeedRem' ht_lt ht_act ht_int hC_nd hC_len hC_sub hC_ge2 hC_compl hC_dwl hC_lam_max
-  set C := x.C
-  set st := x.st
-  set t := x.t
-  set C_loc := x.C_loc
-  set E_t := st.locals t
-  set C_ar := C_loc.map fun e => E_t.F.getD e 0
-  set stride := connChipSeedStride C.s C.kB C.r
-  set stMid : ConnChipLoopState :=
+  wr_set C := x.C
+  wr_set st := x.st
+  wr_set t := x.t
+  wr_set C_loc := x.C_loc
+  wr_set E_t := st.locals t
+  wr_set C_ar := C_loc.map fun e => E_t.F.getD e 0
+  wr_set stride := connChipSeedStride C.s C.kB C.r
+  wr_set stMid : ConnChipLoopState :=
     { st with
       seedPtr := st.seedPtr + stride, seedRem := x.seedRem',
       outPair0 := x.op0, outPair1 := x.op1,
@@ -1118,7 +1118,7 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
   have hSplits_lt : st.splitsDone < C.m := hI.splitsDone_lt hS
   have hC_lam : E_t.S.toHGraph.lam C_loc.toFinset ≤ C.r := by
     have := hS.hkB_le_r
-    exact hC_lam_max.trans (by omega)
+    exact hC_lam_max.trans (by wr_omega)
   have hC_sub_list : ∀ e ∈ C_loc, e ∈ E_t.S.toHGraph.edges := fun e he =>
     hC_sub (List.mem_toFinset.mpr he)
   have hWork := connChipLocal_map_work hV ht_cap ht_act ht_int hOk_t hC_sub_list
@@ -1134,25 +1134,25 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
   sep_apply stateAssn_open_split_head C stMid
   dsimp only [stMid]
   sep_apply cfgList_open_split C
-  have hcfg1 : C.cfgP + 1 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg2 : C.cfgP + 2 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg4 : C.cfgP + 4 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg5 : C.cfgP + 5 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg6 : C.cfgP + 6 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg17 : C.cfgP + 17 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg18 : C.cfgP + 18 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg19 : C.cfgP + 19 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg20 : C.cfgP + 20 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg21 : C.cfgP + 21 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg22 : C.cfgP + 22 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg23 : C.cfgP + 23 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg24 : C.cfgP + 24 < 2 ^ w := by have := hS.hcfgAddr; omega
+  have hcfg1 : C.cfgP + 1 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg2 : C.cfgP + 2 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg4 : C.cfgP + 4 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg5 : C.cfgP + 5 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg6 : C.cfgP + 6 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg17 : C.cfgP + 17 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg18 : C.cfgP + 18 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg19 : C.cfgP + 19 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg20 : C.cfgP + 20 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg21 : C.cfgP + 21 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg22 : C.cfgP + 22 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg23 : C.cfgP + 23 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg24 : C.cfgP + 24 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
   have hdt_t : t < st.descTable.length := by rw [hI.hDescLen]; exact ht_cap
   have hft_t : t < st.fwdTable.length := by rw [hI.hFwdLen]; exact ht_cap
-  have hdt_w : C.descTableP + t < 2 ^ w := by have := hI.hDescAddr; omega
-  have hft_w : C.fwdTableP + t < 2 ^ w := by have := hI.hFwdTabAddr; omega
-  have hst1 : C.stateP + 1 < 2 ^ w := by have := hS.hstateAddr; omega
-  have hst2 : C.stateP + 2 < 2 ^ w := by have := hS.hstateAddr; omega
+  have hdt_w : C.descTableP + t < 2 ^ w := by have := hI.hDescAddr; wr_omega
+  have hft_w : C.fwdTableP + t < 2 ^ w := by have := hI.hFwdTabAddr; wr_omega
+  have hst1 : C.stateP + 1 < 2 ^ w := by have := hS.hstateAddr; wr_omega
+  have hst2 : C.stateP + 2 < 2 ^ w := by have := hS.hstateAddr; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_apply (cfgList_open_split C).symm
@@ -1170,9 +1170,9 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
   dsimp only [stMid]
   -- Step A: copy `cPtr[0..cLen)` into `mapOutP[0..cLen)` and discard `cPtr`.
   sep_apply list_split_take_drop C.mapOutP st.mapOut (show C_loc.length ≤ st.mapOut.length by rw [hI.hmapOutLen]; exact hC_len)
-  have hmapOut_fit : C.mapOutP + C_loc.length < 2 ^ w := by have := hS.hmapOutAddr; omega
-  have hclen_fit : C_loc.length + 1 < 2 ^ w := by have := hS.hT_fit; omega
-  have hw1 : 1 < 2 ^ w := by have := hS.h17; omega
+  have hmapOut_fit : C.mapOutP + C_loc.length < 2 ^ w := by have := hS.hmapOutAddr; wr_omega
+  have hclen_fit : C_loc.length + 1 < 2 ^ w := by have := hS.hT_fit; wr_omega
+  have hw1 : 1 < 2 ^ w := by have := hS.h17; wr_omega
   have htake_mo_len : (st.mapOut.take C_loc.length).length = C_loc.length := by
     rw [List.length_take, hI.hmapOutLen, Nat.min_eq_left hC_len]
   sep_step from (C_loc, st.mapOut.take C_loc.length)
@@ -1185,20 +1185,20 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
     have h1 : e < E_t.S.edgeNext := Finset.mem_range.mp (Finset.mem_filter.mp (hC_sub_list e he)).1
     have h2 : E_t.S.edgeNext ≤ E_t.S.capE := hOk_t.hV.edgeNext_le
     have h3 : E_t.F.length = E_t.S.capE := hOk_t.hF_len
-    omega
-  have hcAr_fit : C.cArBufP + C_loc.length < 2 ^ w := by have := hS.hcArAddr; omega
+    wr_omega
+  have hcAr_fit : C.cArBufP + C_loc.length < 2 ^ w := by have := hS.hcArAddr; wr_omega
   have hEt_fwd_fit : E_t.fwdP + E_t.F.length < 2 ^ w := hOk_t.hFwdAddr
   sep_step from (E_t.F, C_loc, st.cArBuf.take C_loc.length)
   -- Step C: compute child incidence capacity `dstCapI = 1 + 2 * C.r * (C_loc.length + 1)`.
   have hTr_fit_c : 1 + 2 * C.r * (C_loc.length + 1) < 2 ^ w := by
     have h1 := hS.hTr_fit
     have h2 : 2 * C.r * (C_loc.length + 1) ≤ 2 * C.r * (C.T + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
   sep_step from (C.r, C_loc.length)
   -- Step D: copy child local store into `st.localPtr` (explicit `have`s for zero `whnf` overhead!).
-  set capV_c := (E_t.S.toHGraph.edgeVerts C_loc.toFinset).card
-  set childSpace := hgSpace capV_c (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1))
+  wr_set capV_c := (E_t.S.toHGraph.edgeVerts C_loc.toFinset).card
+  wr_set childSpace := hgSpace capV_c (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1))
   have hchildSpace_le : childSpace ≤ st.localRem := by
     have hv_le : capV_c ≤ C.r * C_loc.length := by
       have hbi : E_t.S.toHGraph.edgeVerts C_loc.toFinset =
@@ -1211,10 +1211,10 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
       have h2 := hWork.2.1; rw [Nat.mul_comm] at h2; exact h1.trans h2
     have hsp := connChipCopy_space_le hv_le
     have hmon : 50 * (C.r + 1) * (C_loc.length + 1) ≤ C.childMaxSpace :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have hrem : C.childMaxSpace ≤ (C.m - st.splitsDone) * C.childMaxSpace :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    have := hI.hLocalTank; omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    have := hI.hLocalTank; wr_omega
   have hlocal_tank_eq : Assn.tank st.localPtr st.localRem =
       Assn.tank st.localPtr (childSpace + 0) * Assn.tank (st.localPtr + childSpace) (st.localRem - childSpace) := by
     rw [Nat.add_zero, ← tank_split_add, Nat.add_sub_cancel' hchildSpace_le]
@@ -1241,16 +1241,16 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
     have h1 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ C_loc.length * C.r := hWork.2.1
     have h2 : C_loc.length * C.r + C.r = C.r * (C_loc.length + 1) := by ring
     have h3 : 2 * C.r * (C_loc.length + 1) = C.r * (C_loc.length + 1) + C.r * (C_loc.length + 1) := by ring
-    omega
-  have hchild_fit1 : 2 * (C_loc.length + 1) + 2 < 2 ^ w := by have := hS.hT_fit; omega
+    wr_omega
+  have hchild_fit1 : 2 * (C_loc.length + 1) + 2 < 2 ^ w := by have := hS.hT_fit; wr_omega
   have hchild_fit2 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum +
       E_t.S.toHGraph.lam C_loc.toFinset + 2 < 2 ^ w := by
     have h1 := hS.hTr_fit
     have h2 : 2 * C.r * (C_loc.length + 1) ≤ 2 * C.r * (C.T + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hlocal_fit : st.localPtr + childSpace < 2 ^ w := by have := hI.hLocalAddr; omega
-  have hsh_fit : C.scratchHdrP + 2 < 2 ^ w := by have := hS.hscratchHdrAddr; omega
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
+  have hlocal_fit : st.localPtr + childSpace < 2 ^ w := by have := hI.hLocalAddr; wr_omega
+  have hsh_fit : C.scratchHdrP + 2 < 2 ^ w := by have := hS.hscratchHdrAddr; wr_omega
   have hvOut_le0 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ st.vOut.length := by
     rw [hI.hvOutLen]; exact hSumLoc_le
   have hbdOut_le0 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ st.bdOut.length := by
@@ -1289,24 +1289,24 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
         (E_t.S.toHGraph.compl C_loc.toFinset).card := rfl
     have hsd := Finset.card_sdiff_add_card_eq_card hC_sub
     rw [List.toFinset_card_of_nodup hC_nd, ← hOk_t.hV.numEdges_eq] at hsd
-    exact connChipLocal_done_lt_allocated hOk_t.hBudget (by omega)
+    exact connChipLocal_done_lt_allocated hOk_t.hBudget (by wr_omega)
   have hEdgeRoom : E_t.S.edgeNext < E_t.S.capE := by
     rw [hOk_t.hCapE, hOk_t.hEdgeNext]; exact connChipLocal_edge_room hDone_lt
   have hIncRoom : E_t.S.incNext + E_t.S.toHGraph.lam C_loc.toFinset ≤ E_t.S.capI := by
     have hcapI : E_t.S.capI = 1 + 2 * C.r * E_t.allocated := hOk_t.hCapI
     have hroom : E_t.S.incNext + C.r ≤ 1 + 2 * C.r * E_t.allocated :=
       connChipLocal_inc_room hOk_t.hIncNext hDone_lt
-    omega
+    wr_omega
   have hFitNum_c : E_t.S.numEdges + 1 < 2 ^ w := hOk_t.hFitNum
   have hFitInc_c : E_t.S.totalInc + E_t.S.toHGraph.lam C_loc.toFinset < 2 ^ w := by
-    have h1 : E_t.S.totalInc + C.r + 1 < 2 ^ w := hOk_t.hFitInc; omega
+    have h1 : E_t.S.totalInc + C.r + 1 < 2 ^ w := hOk_t.hFitInc; wr_omega
   have hFitDeg_c : ∀ v < E_t.S.capV, E_t.S.vDeg.getD v 0 + 1 < 2 ^ w := fun v hv => by
-    have h1 : E_t.S.vDeg.getD v 0 + 2 < 2 ^ w := hOk_t.hFitDeg v hv; omega
-  have hSumLoc_fit : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum + 1 < 2 ^ w := by omega
-  have hvOut_le1 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ vOut'.length := by omega
-  have hbdOut_le1 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ bdOut'.length := by omega
-  have hvOut_w1 : C.vOutP + vOut'.length < 2 ^ w := by omega
-  have hbdOut_w1 : C.bdOutP + bdOut'.length < 2 ^ w := by omega
+    have h1 : E_t.S.vDeg.getD v 0 + 2 < 2 ^ w := hOk_t.hFitDeg v hv; wr_omega
+  have hSumLoc_fit : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum + 1 < 2 ^ w := by wr_omega
+  have hvOut_le1 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ vOut'.length := by wr_omega
+  have hbdOut_le1 : (C_loc.map fun e => (E_t.S.toHGraph.inc e).card).sum ≤ bdOut'.length := by wr_omega
+  have hvOut_w1 : C.vOutP + vOut'.length < 2 ^ w := by wr_omega
+  have hbdOut_w1 : C.bdOutP + bdOut'.length < 2 ^ w := by wr_omega
   sep_step from (ConnChipContractLocalIn.mk E_t.L E_t.S C_loc vOut' bdOut' C.s (C.kB + 1) C.r)
   have hSp_valid : S'_1.Valid := h
   have hSp_eNew : eNew = E_t.S.edgeNext := heNew
@@ -1334,15 +1334,15 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
     hC_lt_F hcAr_fit hTr_fit_c htake_mo_len htake_car_len hmapOut_fit hclen_fit
   -- Step F: read `sbdHdrP`, `teOld`, `hTorsoEP` from `sbdAssn C.L st.S`, then open `splitPostQueueRest`.
   sep_apply sbdAssn_open_split_meta C.L st.S
-  have hsbd_hdr1 : C.L.hdrP + 1 < 2 ^ w := by have := hI.hAddrsS.hdrP; omega
-  have hsbd_desc17 : C.L.descP + 17 < 2 ^ w := by have := hI.hAddrsS.descP; omega
+  have hsbd_hdr1 : C.L.hdrP + 1 < 2 ^ w := by have := hI.hAddrsS.hdrP; wr_omega
+  have hsbd_desc17 : C.L.descP + 17 < 2 ^ w := by have := hI.hAddrsS.descP; wr_omega
   sep_step -- sbdHdrP := mem[sbdDescP]
   sep_step -- teOld := mem[sbdHdrP + 1]
   sep_step -- hTorsoEP := mem[sbdDescP + 17]
   sep_apply (sbdAssn_open_split_meta C.L st.S).symm
   clear hsbd_hdr1 hsbd_desc17
-  have hsh2_fit : C.scratchHdrP + 2 < 2 ^ w := by have := hS.hscratchHdrAddr; omega
-  have hsh4_fit : C.scratchHdrP + 4 < 2 ^ w := by have := hS.hscratchHdrAddr; omega
+  have hsh2_fit : C.scratchHdrP + 2 < 2 ^ w := by have := hS.hscratchHdrAddr; wr_omega
+  have hsh4_fit : C.scratchHdrP + 4 < 2 ^ w := by have := hS.hscratchHdrAddr; wr_omega
   sep_step -- out2P := scratchHdrP + 2
   sep_step -- outM2P := scratchHdrP + 4
   clear hsh2_fit hsh4_fit
@@ -1357,19 +1357,19 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
       (C.scratchHdrP + 4 ↦ st.sh4) * (C.scratchHdrP + 5 ↦ st.sh5) *
       stateFixedRest C stMid from rfl)
   -- Rejoin `mapOutP` (`C_loc ++ st.mapOut.drop cLen`, length `C.T`), and carve `2 * (cLen + 1)` from `fwdTank`.
-  set mapOutPre := C_loc ++ st.mapOut.drop C_loc.length
+  wr_set mapOutPre := C_loc ++ st.mapOut.drop C_loc.length
   have hmapOutPre_eq : Assn.list C.mapOutP C_loc *
       Assn.list (C.mapOutP + C_loc.length) (st.mapOut.drop C_loc.length) =
       Assn.list C.mapOutP mapOutPre := by
     rw [Assn.list_append]
   have hmapOutPre_len : mapOutPre.length = C.T := by
-    simp only [mapOutPre, List.length_append, List.length_drop, hI.hmapOutLen]; omega
+    simp only [mapOutPre, List.length_append, List.length_drop, hI.hmapOutLen]; wr_omega
   sep_apply hmapOutPre_eq
   have hfwd_take_le : 2 * (C_loc.length + 1) ≤ st.fwdRem := by
     have h1 := hI.hFwdTank
     have h2 : 2 * (C.T + 1) ≤ (C.m - st.splitsDone) * (2 * (C.T + 1)) :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   have hfwd_tank_eq : Assn.tank st.fwdPtr st.fwdRem =
       Assn.tank st.fwdPtr (2 * (C_loc.length + 1) + (st.fwdRem - 2 * (C_loc.length + 1))) := by
     rw [Nat.add_sub_cancel' hfwd_take_le]
@@ -1397,9 +1397,9 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
      hsh_fit, hout2P.symm ▸ hBnd.hSpW_o2, houtM2P.symm ▸ hBnd.hSpW_om2⟩
   clear hBnd hVA_st hAddrs_st hsh_fit hEt_fwd_fit
   sep_apply (congrArg (fun p => p ↦ st.sh2) hout2P.symm)
-  sep_apply (congrArg (fun p => p ↦ st.sh3) (show out2P + 1 = C.scratchHdrP + 3 by omega).symm)
+  sep_apply (congrArg (fun p => p ↦ st.sh3) (show out2P + 1 = C.scratchHdrP + 3 by wr_omega).symm)
   sep_apply (congrArg (fun p => p ↦ st.sh4) houtM2P.symm)
-  sep_apply (congrArg (fun p => p ↦ st.sh5) (show outM2P + 1 = C.scratchHdrP + 5 by omega).symm)
+  sep_apply (congrArg (fun p => p ↦ st.sh5) (show outM2P + 1 = C.scratchHdrP + 5 by wr_omega).symm)
   sep_apply doSplitBox_eq C st (st.seedPtr + stride) restReg E_t S'_1 S'
     (mkHGLayout st.localPtr capV_c (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1)))
     childSpace C_loc (stateFixedRest C stMid)
@@ -1412,9 +1412,9 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
   clear hFlatOk hmapOutPre_eq hfwd_take_le hfwd_tank_eq hC_sub_list hWork hSumLoc_le hSumAr_le
     hlocal_tank_eq hchildSpace_le
   sep_apply (congrArg (fun p => p ↦ b0') hout2P)
-  sep_apply (congrArg (fun p => p ↦ b1') (show out2P + 1 = C.scratchHdrP + 3 by omega))
+  sep_apply (congrArg (fun p => p ↦ b1') (show out2P + 1 = C.scratchHdrP + 3 by wr_omega))
   sep_apply (congrArg (fun p => p ↦ c0') houtM2P)
-  sep_apply (congrArg (fun p => p ↦ c1') (show outM2P + 1 = C.scratchHdrP + 5 by omega))
+  sep_apply (congrArg (fun p => p ↦ c1') (show outM2P + 1 = C.scratchHdrP + 5 by wr_omega))
   -- Box the 13 finished scratch/label atoms and unpack ONLY the 6 atoms needed for Steps H–J!
   let parentF_raw : List ℕ := E_t.F.set eNew (S'_2.hTorsoE.getD (2 * st.S.teNext) 0)
   let childF_raw : List ℕ :=
@@ -1446,23 +1446,23 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
     hte_idx0, hte_idx1, hht_w0, hht_w1, hht_w2, hC_len_map, hqRoom⟩ :=
     mkDoSplitTailBounds hS hI hC_len
       (by rw [hSplit.struct'.len_hTorsoE, hSplit.capTE_eq]) hAddrsS' hSplit.capTE_eq hMap3_len_T
-  set cArBuf' := C_ar ++ st.cArBuf.drop C_loc.length
+  wr_set cArBuf' := C_ar ++ st.cArBuf.drop C_loc.length
   have hcArBuf'_eq : Assn.list C.cArBufP C_ar *
       Assn.list (C.cArBufP + C_loc.length) (st.cArBuf.drop C_loc.length) =
       Assn.list C.cArBufP cArBuf' := by
     dsimp only [cArBuf']
     rw [Assn.list_append, hCar_len]
   have hcArBuf'_len : cArBuf'.length = C.T := by
-    simp only [cArBuf', C_ar, List.length_append, List.length_map, List.length_drop, hI.hcArLen]; omega
-  set childL := mkHGLayout st.localPtr S'.capV (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1))
-  set childF0 := List.replicate (2 * (C_loc.length + 1)) 0
-  set childF' := (mapOut'.take C_loc.length ++ childF0.drop C_loc.length).set C_loc.length (S'_2.hTorsoE.getD (2 * st.S.teNext + 1) 0)
-  set parentF' := E_t.F.set eNew (S'_2.hTorsoE.getD (2 * st.S.teNext) 0)
-  set reverse' := ((connChipSplitInversePrefix st.reverse mapOut' C_loc.length).set
+    simp only [cArBuf', C_ar, List.length_append, List.length_map, List.length_drop, hI.hcArLen]; wr_omega
+  wr_set childL := mkHGLayout st.localPtr S'.capV (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1))
+  wr_set childF0 := List.replicate (2 * (C_loc.length + 1)) 0
+  wr_set childF' := (mapOut'.take C_loc.length ++ childF0.drop C_loc.length).set C_loc.length (S'_2.hTorsoE.getD (2 * st.S.teNext + 1) 0)
+  wr_set parentF' := E_t.F.set eNew (S'_2.hTorsoE.getD (2 * st.S.teNext) 0)
+  wr_set reverse' := ((connChipSplitInversePrefix st.reverse mapOut' C_loc.length).set
     (S'_2.hTorsoE.getD (2 * st.S.teNext) 0) eNew).set (S'_2.hTorsoE.getD (2 * st.S.teNext + 1) 0) C_loc.length
-  set E_par' : ConnChipLocalEntry := ⟨E_t.L, S'_1, E_t.fwdP, parentF', E_t.vm, E_t.allocated, E_t.done + 1⟩
-  set E_child' : ConnChipLocalEntry := ⟨childL, S', st.fwdPtr, childF', fun j => E_t.vm (vOut'.getD j 0), C_loc.length + 1, 0⟩
-  set locals' := Function.update (Function.update st.locals t E_par') st.S.nodeNext E_child'
+  wr_set E_par' : ConnChipLocalEntry := ⟨E_t.L, S'_1, E_t.fwdP, parentF', E_t.vm, E_t.allocated, E_t.done + 1⟩
+  wr_set E_child' : ConnChipLocalEntry := ⟨childL, S', st.fwdPtr, childF', fun j => E_t.vm (vOut'.getD j 0), C_loc.length + 1, 0⟩
+  wr_set locals' := Function.update (Function.update st.locals t E_par') st.S.nodeNext E_child'
   have hchildL_eq : mkHGLayout st.localPtr capV_c (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1)) = childL := by
     dsimp only [childL]; rw [hSc_capV]
   have hchildSpace_eq : childSpace = hgSpace S'.capV (2 * (C_loc.length + 1)) (1 + 2 * C.r * (C_loc.length + 1)) := by
@@ -1493,7 +1493,7 @@ theorem connChipDoSplit_meets {w : ℕ} {prog : Program}
     (op0 := x.op0) (op1 := x.op1) (so0 := cPtr) (so1 := C_loc.length)
     (sh0' := a0') (sh1' := a1') (sh2' := b0') (sh3' := b1') (sh4' := c0') (sh5' := c1')
   dsimp only at hInvStep
-  set st' : ConnChipLoopState :=
+  wr_set st' : ConnChipLoopState :=
     { S := S'_2, qHd := st.qHd,
       Q := st.Q ++ [(t, S'_2.hTorsoE.getD (2 * st.S.teNext) 0)] ++
         (mapOut'.take C_loc.length).map (fun e => (st.S.nodeNext, e)) ++

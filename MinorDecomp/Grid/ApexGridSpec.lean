@@ -67,7 +67,7 @@ lemma agNumY_pos (h p : ℕ) : 0 < agNumY h p := Nat.mul_pos (agSide_pos h p) (a
 lemma agSide_sq_ge (h p : ℕ) : agDeg p * ktw18MatchingBound (max 2 h) ≤ agNumY h p := by
   have hlt := Nat.lt_succ_sqrt (agDeg p * ktw18MatchingBound (max 2 h))
   rw [Nat.succ_eq_add_one] at hlt
-  unfold agNumY agSide; omega
+  unfold agNumY agSide; wr_omega
 
 /-- Coordinates `(r, c)` of the `idx`-th spaced point in `Y` (`idx < agNumY h p`). -/
 def agCoordY (h p idx : ℕ) : ℕ × ℕ :=
@@ -83,20 +83,20 @@ lemma agCoordY_box {h p idx : ℕ} (hidx : idx < agNumY h p) :
   have hdiv : idx / agSide h p < agSide h p := Nat.div_lt_of_lt_mul hidx
   have hmod : idx % agSide h p < agSide h p := Nat.mod_lt idx hs
   have h1 : (idx / agSide h p) * agSpacing h + agSpacing h ≤ agSide h p * agSpacing h := by
-    have := Nat.mul_le_mul_right (agSpacing h) hdiv; linarith
+    have := Nat.mul_le_mul_right (agSpacing h) hdiv; wr_linarith
   have h2 : (idx % agSide h p) * agSpacing h + agSpacing h ≤ agSide h p * agSpacing h := by
-    have := Nat.mul_le_mul_right (agSpacing h) hmod; linarith
+    have := Nat.mul_le_mul_right (agSpacing h) hmod; wr_linarith
   dsimp only [agCoordY]
   rw [apexGridOrder_eq]
-  have hsp : 0 < agSpacing h := by unfold agSpacing ktw18Spacing; omega
-  omega
+  have hsp : 0 < agSpacing h := by unfold agSpacing ktw18Spacing; wr_omega
+  wr_omega
 
 lemma agCoordY_sep {h p idx₁ idx₂ : ℕ} (_h₁ : idx₁ < agNumY h p) (_h₂ : idx₂ < agNumY h p)
     (hne : idx₁ ≠ idx₂) :
     agSpacing h ≤ max (natDist (agCoordY h p idx₁).1 (agCoordY h p idx₂).1)
                       (natDist (agCoordY h p idx₁).2 (agCoordY h p idx₂).2) := by
-  set side := agSide h p
-  set spc := agSpacing h
+  wr_set side := agSide h p
+  wr_set spc := agSpacing h
   have hpair_ne : idx₁ / side ≠ idx₂ / side ∨ idx₁ % side ≠ idx₂ % side := by
     by_contra hc; push Not at hc
     exact hne (by rw [← Nat.div_add_mod idx₁ side, ← Nat.div_add_mod idx₂ side, hc.1, hc.2])
@@ -104,12 +104,12 @@ lemma agCoordY_sep {h p idx₁ idx₂ : ℕ} (_h₁ : idx₁ < agNumY h p) (_h�
   rcases hpair_ne with h1 | h2
   · refine le_trans ?_ (le_max_left _ _)
     rcases lt_or_gt_of_ne h1 with hlt | hgt
-    · have hm := Nat.mul_le_mul_right spc hlt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; omega
-    · have hm := Nat.mul_le_mul_right spc hgt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; omega
+    · have hm := Nat.mul_le_mul_right spc hlt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; wr_omega
+    · have hm := Nat.mul_le_mul_right spc hgt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; wr_omega
   · refine le_trans ?_ (le_max_right _ _)
     rcases lt_or_gt_of_ne h2 with hlt | hgt
-    · have hm := Nat.mul_le_mul_right spc hlt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; omega
-    · have hm := Nat.mul_le_mul_right spc hgt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; omega
+    · have hm := Nat.mul_le_mul_right spc hlt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; wr_omega
+    · have hm := Nat.mul_le_mul_right spc hgt; rw [Nat.succ_mul] at hm; dsimp only [side, spc] at hm; wr_omega
 
 lemma agCoordY_inj {h p idx₁ idx₂ : ℕ} (h₁ : idx₁ < agNumY h p) (h₂ : idx₂ < agNumY h p)
     (hEq : agCoordY h p idx₁ = agCoordY h p idx₂) : idx₁ = idx₂ := by
@@ -117,7 +117,7 @@ lemma agCoordY_inj {h p idx₁ idx₂ : ℕ} (h₁ : idx₁ < agNumY h p) (h₂ 
   have hsep := agCoordY_sep h₁ h₂ hne
   rw [hEq] at hsep
   simp only [natDist, Nat.sub_self, max_self] at hsep
-  unfold agSpacing ktw18Spacing at hsep; omega
+  unfold agSpacing ktw18Spacing at hsep; wr_omega
 
 /-- Grid vertex index of `agCoordY h p idx` in `grid (apexGridOrder h p) (apexGridOrder h p)`. -/
 def agCellY (h p idx : ℕ) : ℕ :=
@@ -126,12 +126,12 @@ def agCellY (h p idx : ℕ) : ℕ :=
 lemma agCellY_lt {h p idx : ℕ} (hidx : idx < agNumY h p) :
     agCellY h p idx < apexGridOrder h p * apexGridOrder h p := by
   have hbox := agCoordY_box hidx
-  exact gridVertex_lt (by omega) (by omega)
+  exact gridVertex_lt (by wr_omega) (by wr_omega)
 
 lemma agCellY_inj {h p idx₁ idx₂ : ℕ} (h₁ : idx₁ < agNumY h p) (h₂ : idx₂ < agNumY h p)
     (hEq : agCellY h p idx₁ = agCellY h p idx₂) : idx₁ = idx₂ := by
   have hb1 := agCoordY_box h₁; have hb2 := agCoordY_box h₂
-  have ⟨hr, hc⟩ := gridVertex_inj (by omega) (by omega) hEq
+  have ⟨hr, hc⟩ := gridVertex_inj (by wr_omega) (by wr_omega) hEq
   exact agCoordY_inj h₁ h₂ (Prod.ext hr hc)
 
 /-! ## Section 2: Exact edge indexing in `grid q q` and `apexGrid q` -/
@@ -160,21 +160,21 @@ private lemma flatMap_range_getElem {α : Type*} (n : ℕ) {k i j : ℕ} (f : �
     ((List.range n).flatMap f)[i * k + j]'(by
       rw [flatMap_range_length n k f hf]
       have hmul := Nat.mul_le_mul_right k hi
-      rw [Nat.succ_mul] at hmul; omega) = (f i)[j]'(by rw [hf i hi]; exact hj) := by
+      rw [Nat.succ_mul] at hmul; wr_omega) = (f i)[j]'(by rw [hf i hi]; exact hj) := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ n ih =>
     have hpre : ((List.range n).flatMap f).length = n * k :=
       flatMap_range_length n k f (fun t ht => hf t (Nat.lt_succ_of_lt ht))
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
     · have hidx : i * k + j < ((List.range n).flatMap f).length := by
-        rw [hpre]; have hmul := Nat.mul_le_mul_right k hlt; rw [Nat.succ_mul] at hmul; omega
+        rw [hpre]; have hmul := Nat.mul_le_mul_right k hlt; rw [Nat.succ_mul] at hmul; wr_omega
       simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton]
       rw [List.getElem_append_left hidx]
       exact ih (fun t ht => hf t (Nat.lt_succ_of_lt ht)) hlt
     · simp only [List.range_succ, List.flatMap_append, List.flatMap_singleton]
-      rw [List.getElem_append_right (by rw [hpre]; omega)]
-      have hsub : i * k + j - ((List.range i).flatMap f).length = j := by rw [hpre]; omega
+      rw [List.getElem_append_right (by rw [hpre]; wr_omega)]
+      have hsub : i * k + j - ((List.range i).flatMap f).length = j := by rw [hpre]; wr_omega
       simp only [hsub]
 
 lemma grid_m_eq (q : ℕ) : (grid q q).m = 2 * (q * (q - 1)) := by
@@ -191,8 +191,8 @@ lemma grid_edges_horiz {q r c : ℕ} (hr : r < q) (hc : c + 1 < q) :
   have h1 : gridHorizIdx q r c < q * (q - 1) := by
     unfold gridHorizIdx
     have hmul := Nat.mul_le_mul_right (q - 1) hr
-    rw [Nat.succ_mul] at hmul; omega
-  have hlt : gridHorizIdx q r c < (grid q q).m := by rw [grid_m_eq]; omega
+    rw [Nat.succ_mul] at hmul; wr_omega
+  have hlt : gridHorizIdx q r c < (grid q q).m := by rw [grid_m_eq]; wr_omega
   refine ⟨hlt, ?_⟩
   let L1 := (List.range q).flatMap fun i => (List.range (q - 1)).map fun j =>
     (gridVertex q i j, gridVertex q i (j + 1))
@@ -201,20 +201,20 @@ lemma grid_edges_horiz {q r c : ℕ} (hr : r < q) (hc : c + 1 < q) :
   have hlt' : gridHorizIdx q r c < (L1 ++ L2).length := hlt
   change (L1 ++ L2)[gridHorizIdx q r c]'hlt' = _
   have hlen1 : L1.length = q * (q - 1) := flatMap_range_length q (q - 1) _ (fun _ _ => by simp)
-  rw [List.getElem_append_left (by omega)]
+  rw [List.getElem_append_left (by wr_omega)]
   have hg := flatMap_range_getElem q (k := q - 1)
     (fun i => (List.range (q - 1)).map fun j => (gridVertex q i j, gridVertex q i (j + 1)))
-    (fun _ _ => by simp) hr (by omega : c < q - 1)
+    (fun _ _ => by simp) hr (by wr_omega : c < q - 1)
   simpa [L1, gridHorizIdx] using hg
 
 lemma grid_edges_vert {q r c : ℕ} (hr : r + 1 < q) (hc : c < q) :
     ∃ hlt : gridVertIdx q r c < (grid q q).m,
       (grid q q).edge ⟨gridVertIdx q r c, hlt⟩ = (gridVertex q r c, gridVertex q (r + 1) c) := by
   have h1 : r * q + c < (q - 1) * q := by
-    have hmul := Nat.mul_le_mul_right q (show r + 1 ≤ q - 1 by omega)
-    rw [Nat.succ_mul] at hmul; omega
+    have hmul := Nat.mul_le_mul_right q (show r + 1 ≤ q - 1 by wr_omega)
+    rw [Nat.succ_mul] at hmul; wr_omega
   have hlt : gridVertIdx q r c < (grid q q).m := by
-    rw [grid_m_eq]; unfold gridVertIdx; nlinarith
+    rw [grid_m_eq]; unfold gridVertIdx; wr_nlinarith
   refine ⟨hlt, ?_⟩
   let L1 := (List.range q).flatMap fun i => (List.range (q - 1)).map fun j =>
     (gridVertex q i j, gridVertex q i (j + 1))
@@ -223,11 +223,11 @@ lemma grid_edges_vert {q r c : ℕ} (hr : r + 1 < q) (hc : c < q) :
   have hlt' : gridVertIdx q r c < (L1 ++ L2).length := hlt
   change (L1 ++ L2)[gridVertIdx q r c]'hlt' = _
   have hlen1 : L1.length = q * (q - 1) := flatMap_range_length q (q - 1) _ (fun _ _ => by simp)
-  rw [List.getElem_append_right (by unfold gridVertIdx; omega)]
-  have hsub : gridVertIdx q r c - L1.length = r * q + c := by rw [hlen1]; unfold gridVertIdx; omega
+  rw [List.getElem_append_right (by unfold gridVertIdx; wr_omega)]
+  have hsub : gridVertIdx q r c - L1.length = r * q + c := by rw [hlen1]; unfold gridVertIdx; wr_omega
   have hg := flatMap_range_getElem (q - 1) (k := q)
     (fun i => (List.range q).map fun j => (gridVertex q i j, gridVertex q (i + 1) j))
-    (fun _ _ => by simp) (by omega : r < q - 1) hc
+    (fun _ _ => by simp) (by wr_omega : r < q - 1) hc
   simp only [L2, hsub]
   simpa using hg
 
@@ -237,7 +237,7 @@ lemma apexGrid_m_eq (q : ℕ) : (apexGrid q).m = (grid q q).m + q * q := by
 
 lemma apexGrid_edges_grid {q j : ℕ} (hj : j < (grid q q).m) :
     ∃ hlt : j < (apexGrid q).m, (apexGrid q).edge ⟨j, hlt⟩ = (grid q q).edge ⟨j, hj⟩ := by
-  have hlt : j < (apexGrid q).m := by rw [apexGrid_m_eq]; omega
+  have hlt : j < (apexGrid q).m := by rw [apexGrid_m_eq]; wr_omega
   refine ⟨hlt, ?_⟩
   have hlt' : j < ((grid q q).edges ++ (List.range (q * q)).map fun y => (y, q * q)).length := hlt
   change ((grid q q).edges ++ (List.range (q * q)).map fun y => (y, q * q))[j]'hlt' = (grid q q).edges[j]'hj
@@ -246,12 +246,12 @@ lemma apexGrid_edges_grid {q j : ℕ} (hj : j < (grid q q).m) :
 lemma apexGrid_edges_apex {q y : ℕ} (hy : y < q * q) :
     ∃ hlt : apexEdgeIdx q y < (apexGrid q).m,
       (apexGrid q).edge ⟨apexEdgeIdx q y, hlt⟩ = (y, q * q) := by
-  have hlt : apexEdgeIdx q y < (apexGrid q).m := by rw [apexGrid_m_eq]; unfold apexEdgeIdx; omega
+  have hlt : apexEdgeIdx q y < (apexGrid q).m := by rw [apexGrid_m_eq]; unfold apexEdgeIdx; wr_omega
   refine ⟨hlt, ?_⟩
   have hlt' : apexEdgeIdx q y < ((grid q q).edges ++ (List.range (q * q)).map fun v => (v, q * q)).length := hlt
   change ((grid q q).edges ++ (List.range (q * q)).map fun v => (v, q * q))[apexEdgeIdx q y]'hlt' = (y, q * q)
   rw [List.getElem_append_right (by unfold apexEdgeIdx Graph.m; exact Nat.le_add_right _ _)]
-  have hsub : apexEdgeIdx q y - (grid q q).edges.length = y := by unfold apexEdgeIdx Graph.m; omega
+  have hsub : apexEdgeIdx q y - (grid q q).edges.length = y := by unfold apexEdgeIdx Graph.m; wr_omega
   simp [hsub]
 
 /-! ## Section 3: Explicit concentric U-turn routing on `grid q q` -/
@@ -265,7 +265,7 @@ def agSlot (p i j : ℕ) : ℕ :=
   i * p + agPos p i j
 
 lemma agPos_lt {p i j : ℕ} (hj : j < p) : agPos p i j < p := by
-  unfold agPos; split_ifs <;> omega
+  unfold agPos; split_ifs <;> wr_omega
 
 lemma agSlot_lt {p i j : ℕ} (hi : i < p) (hj : j < p) : agSlot p i j < p * p :=
   gridVertex_lt hi (agPos_lt hj)
@@ -275,7 +275,7 @@ lemma agSlot_inj {p i₁ j₁ i₂ j₂ : ℕ} (_hi₁ : i₁ < p) (hj₁ : j₁
   have ⟨hi, hp⟩ := gridVertex_inj (agPos_lt hj₁) (agPos_lt hj₂) hEq
   subst hi
   unfold agPos at hp
-  split_ifs at hp <;> exact ⟨rfl, by omega⟩
+  split_ifs at hp <;> exact ⟨rfl, by wr_omega⟩
 
 /-- Orientation-aware coordinate mapping `(r, c) ↦ gridVertex q r c` (when `tr = 0`)
 or `gridVertex q c r` (when `tr ≠ 0`). -/
@@ -349,8 +349,8 @@ def ValidMarkedRows (q p c₁ c₂ : ℕ) (R : List ℕ) : Prop :=
 lemma validMarkedRows_lt {q p c₁ c₂ : ℕ} {R : List ℕ} (hR : ValidMarkedRows q p c₁ c₂ R)
     {s₁ s₂ : ℕ} (h12 : s₁ < s₂) (hs₂ : s₂ < p * p) :
     R.getD s₁ 0 < R.getD s₂ 0 := by
-  have hs₁ : s₁ < R.length := by rw [hR.2.2.2.2.1]; omega
-  have hs₂' : s₂ < R.length := by rw [hR.2.2.2.2.1]; omega
+  have hs₁ : s₁ < R.length := by rw [hR.2.2.2.2.1]; wr_omega
+  have hs₂' : s₂ < R.length := by rw [hR.2.2.2.2.1]; wr_omega
   rw [List.getD_eq_getElem _ _ hs₁, List.getD_eq_getElem _ _ hs₂']
   exact List.pairwise_iff_getElem.mp hR.2.2.2.2.2.1 s₁ s₂ hs₁ hs₂' h12
 
@@ -371,30 +371,30 @@ lemma explicitBranchCoords_bounds {q p c₁ c₂ : ℕ} {R : List ℕ} (hR : Val
   have ha : R.getD (i * p + agPos p i j) 0 < q := validMarkedRows_getD_lt hR hsl
   simp only [explicitBranchCoords, List.mem_append, List.mem_map, List.mem_range] at hmem
   rcases hmem with (⟨t, ht, rfl⟩ | hstem) | hut
-  · exact ⟨ha, by omega⟩
+  · exact ⟨ha, by wr_omega⟩
   · split_ifs at hstem with hkp
     · simp only [List.mem_map, List.mem_range] at hstem
       rcases hstem with ⟨t, ht, rfl⟩
       have hsl' : i * p + agPos p i j + 1 < p * p := by
-        have := gridVertex_lt hi hkp; unfold gridVertex at this; omega
+        have := gridVertex_lt hi hkp; unfold gridVertex at this; wr_omega
       have haN := validMarkedRows_getD_lt hR hsl'
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     · simp at hstem
   · split_ifs at hut with hi1 hev
     · simp only [List.mem_append, List.mem_map, List.mem_range] at hut
-      have hslB : (i + 1) * p + (p - 1 - agPos p i j) < p * p := gridVertex_lt hi1 (by omega)
+      have hslB : (i + 1) * p + (p - 1 - agPos p i j) < p * p := gridVertex_lt hi1 (by wr_omega)
       have hb := validMarkedRows_getD_lt hR hslB
       rcases hut with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩
-      · exact ⟨ha, by omega⟩
-      · exact ⟨by omega, by omega⟩
-      · exact ⟨hb, by omega⟩
+      · exact ⟨ha, by wr_omega⟩
+      · exact ⟨by wr_omega, by wr_omega⟩
+      · exact ⟨hb, by wr_omega⟩
     · simp only [List.mem_append, List.mem_map, List.mem_range] at hut
-      have hslB : (i + 1) * p + (p - 1 - agPos p i j) < p * p := gridVertex_lt hi1 (by omega)
+      have hslB : (i + 1) * p + (p - 1 - agPos p i j) < p * p := gridVertex_lt hi1 (by wr_omega)
       have hb := validMarkedRows_getD_lt hR hslB
       rcases hut with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩
-      · exact ⟨ha, by omega⟩
-      · exact ⟨by omega, by omega⟩
-      · exact ⟨hb, by omega⟩
+      · exact ⟨ha, by wr_omega⟩
+      · exact ⟨by wr_omega, by wr_omega⟩
+      · exact ⟨hb, by wr_omega⟩
     · simp at hut
 
 /-- Classification of coordinates in `explicitBranchCoords`:
@@ -409,12 +409,12 @@ private lemma explicitBranchCoords_nodup {q p c₁ c₂ : ℕ} {R : List ℕ} (h
   have hsl : i * p + agPos p i j < p * p := agSlot_lt hi hj
   unfold explicitBranchCoords
   dsimp only
-  set kPos := agPos p i j
-  set sl := i * p + kPos
-  set a := R.getD sl 0
-  set core := (List.range (c₂ + 1 - c₁)).map fun t => (a, c₁ + t)
-  set stem := if kPos + 1 < p then (List.range (R.getD (sl + 1) 0 - 1 - a)).map fun t => (a + 1 + t, c₁) else []
-  set uturn :=
+  wr_set kPos := agPos p i j
+  wr_set sl := i * p + kPos
+  wr_set a := R.getD sl 0
+  wr_set core := (List.range (c₂ + 1 - c₁)).map fun t => (a, c₁ + t)
+  wr_set stem := if kPos + 1 < p then (List.range (R.getD (sl + 1) 0 - 1 - a)).map fun t => (a + 1 + t, c₁) else []
+  wr_set uturn :=
     if i + 1 < p then
       let b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
       let δ := p - kPos
@@ -428,10 +428,10 @@ private lemma explicitBranchCoords_nodup {q p c₁ c₂ : ℕ} {R : List ℕ} (h
         ((List.range (δ - 1)).map fun t => (b, c₁ - δ + 1 + t))
     else []
   have hcore_nd : core.Nodup :=
-    List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; omega
+    List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; wr_omega
   have hstem_nd : stem.Nodup := by
     dsimp only [stem]; split_ifs
-    · exact List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; omega
+    · exact List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; wr_omega
     · simp
   have hcs_disj : ∀ x ∈ core, x ∉ stem := by
     intro x hx hs
@@ -439,66 +439,66 @@ private lemma explicitBranchCoords_nodup {q p c₁ c₂ : ℕ} {R : List ℕ} (h
     rcases hx with ⟨t, _, rfl⟩
     dsimp only [stem] at hs; split_ifs at hs
     · simp only [List.mem_map, List.mem_range] at hs
-      rcases hs with ⟨t', _, heq⟩; have := congrArg Prod.fst heq; omega
+      rcases hs with ⟨t', _, heq⟩; have := congrArg Prod.fst heq; wr_omega
     · simp at hs
   have hut_nd : uturn.Nodup := by
     dsimp only [uturn]
     split_ifs with hi1 hev
     · have hab : a < R.getD ((i + 1) * p + (p - 1 - kPos)) 0 :=
         validMarkedRows_lt hR (by
-          have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; omega
-          omega) (gridVertex_lt hi1 (by omega))
+          have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; wr_omega
+          wr_omega) (gridVertex_lt hi1 (by wr_omega))
       rw [List.nodup_append, List.nodup_append]
-      refine ⟨⟨List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; omega,
-        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; omega,
+      refine ⟨⟨List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; wr_omega,
+        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; wr_omega,
         fun x hx y hy hxy => by
           subst hxy; simp only [List.mem_map, List.mem_range] at hx hy
-          rcases hx with ⟨_, _, rfl⟩; rcases hy with ⟨_, _, h⟩; have := congrArg Prod.fst h; omega⟩,
+          rcases hx with ⟨_, _, rfl⟩; rcases hy with ⟨_, _, h⟩; have := congrArg Prod.fst h; wr_omega⟩,
         List.nodup_range.map_on fun t₁ ht₁ t₂ ht₂ h => by
-          rw [List.mem_range] at ht₁ ht₂; have := congrArg Prod.snd h; omega,
+          rw [List.mem_range] at ht₁ ht₂; have := congrArg Prod.snd h; wr_omega,
         fun x hx y hy hxy => by
           subst hxy; simp only [List.mem_append, List.mem_map, List.mem_range] at hx hy
           rcases hy with ⟨t₂, ht₂, rfl⟩
           rcases hx with ⟨t₁, ht₁, h⟩ | ⟨t₁, ht₁, h⟩
-          · have := congrArg Prod.fst h; omega
-          · have := congrArg Prod.snd h; omega⟩
+          · have := congrArg Prod.fst h; wr_omega
+          · have := congrArg Prod.snd h; wr_omega⟩
     · have hab : a < R.getD ((i + 1) * p + (p - 1 - kPos)) 0 :=
         validMarkedRows_lt hR (by
-          have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; omega
-          omega) (gridVertex_lt hi1 (by omega))
+          have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; wr_omega
+          wr_omega) (gridVertex_lt hi1 (by wr_omega))
       rw [List.nodup_append, List.nodup_append]
       refine ⟨⟨List.nodup_range.map_on fun t₁ ht₁ t₂ ht₂ h => by
-          rw [List.mem_range] at ht₁ ht₂; have := congrArg Prod.snd h; omega,
-        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; omega,
+          rw [List.mem_range] at ht₁ ht₂; have := congrArg Prod.snd h; wr_omega,
+        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.fst h; wr_omega,
         fun x hx y hy hxy => by
           subst hxy; simp only [List.mem_map, List.mem_range] at hx hy
-          rcases hx with ⟨_, _, rfl⟩; rcases hy with ⟨_, _, h⟩; have := congrArg Prod.fst h; omega⟩,
-        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; omega,
+          rcases hx with ⟨_, _, rfl⟩; rcases hy with ⟨_, _, h⟩; have := congrArg Prod.fst h; wr_omega⟩,
+        List.nodup_range.map fun t₁ t₂ h => by have := congrArg Prod.snd h; wr_omega,
         fun x hx y hy hxy => by
           subst hxy; simp only [List.mem_append, List.mem_map, List.mem_range] at hx hy
           rcases hy with ⟨t₂, ht₂, rfl⟩
           rcases hx with ⟨t₁, ht₁, h⟩ | ⟨t₁, ht₁, h⟩
-          · have := congrArg Prod.fst h; omega
-          · have := congrArg Prod.snd h; omega⟩
+          · have := congrArg Prod.fst h; wr_omega
+          · have := congrArg Prod.snd h; wr_omega⟩
     · simp
   have hcs_in_mid : ∀ x ∈ core ++ stem, c₁ ≤ x.2 ∧ x.2 ≤ c₂ := by
     intro x hx
     rw [List.mem_append] at hx
     rcases hx with hc | hs
     · simp only [core, List.mem_map, List.mem_range] at hc
-      rcases hc with ⟨t, ht, rfl⟩; omega
+      rcases hc with ⟨t, ht, rfl⟩; wr_omega
     · dsimp only [stem] at hs; split_ifs at hs
       · simp only [List.mem_map, List.mem_range] at hs
-        rcases hs with ⟨t, _, rfl⟩; omega
+        rcases hs with ⟨t, _, rfl⟩; wr_omega
       · simp at hs
   have hut_out_mid : ∀ x ∈ uturn, x.2 < c₁ ∨ c₂ < x.2 := by
     intro x hx
     dsimp only [uturn] at hx
     split_ifs at hx with hi1 hev
     · simp only [List.mem_append, List.mem_map, List.mem_range] at hx
-      rcases hx with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩ <;> right <;> omega
+      rcases hx with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩ <;> right <;> wr_omega
     · simp only [List.mem_append, List.mem_map, List.mem_range] at hx
-      rcases hx with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩ <;> left <;> omega
+      rcases hx with (⟨t, ht, rfl⟩ | ⟨t, ht, rfl⟩) | ⟨t, ht, rfl⟩ <;> left <;> wr_omega
     · simp at hx
   rw [List.nodup_append, List.nodup_append]
   refine ⟨⟨hcore_nd, hstem_nd, fun x hx y hy hxy => hcs_disj x hx (hxy ▸ hy)⟩, hut_nd,
@@ -506,7 +506,7 @@ private lemma explicitBranchCoords_nodup {q p c₁ c₂ : ℕ} {R : List ℕ} (h
       subst hxy
       have h1 := hcs_in_mid x hx
       have h2 := hut_out_mid x hy
-      omega⟩
+      wr_omega⟩
 
 /-- Pairwise disjointness of `explicitBranchCoords` across distinct `(i₁, j₁) ≠ (i₂, j₂)`. -/
 private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
@@ -541,43 +541,43 @@ private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
     have hk := agPos_lt (i := i) hj
     simp only [explicitBranchCoords, List.mem_append, List.mem_map, List.mem_range] at hmem
     rcases hmem with (⟨t, ht, hrc⟩ | hst) | hut
-    · left; rw [← hrc]; refine ⟨by omega, by omega, le_rfl, ?_, fun _ => rfl⟩
+    · left; rw [← hrc]; refine ⟨by wr_omega, by wr_omega, le_rfl, ?_, fun _ => rfl⟩
       intro hkp
       have hsl' : agSlot p i j + 1 < p * p := by
-        have := gridVertex_lt hi hkp; unfold agSlot gridVertex at *; omega
+        have := gridVertex_lt hi hkp; unfold agSlot gridVertex at *; wr_omega
       exact validMarkedRows_lt hR (Nat.lt_succ_self _) hsl'
     · left; split_ifs at hst with hkp
       · simp only [List.mem_map, List.mem_range] at hst
         rcases hst with ⟨t, ht, hrc⟩; rw [← hrc]
-        refine ⟨le_rfl, hc₁₂, by unfold agSlot; omega, fun _ => by unfold agSlot; omega, fun h => (h hkp).elim⟩
+        refine ⟨le_rfl, hc₁₂, by unfold agSlot; wr_omega, fun _ => by unfold agSlot; wr_omega, fun h => (h hkp).elim⟩
       · simp at hst
     · right; split_ifs at hut with hi1 hev
       · refine ⟨hi1, Or.inl ?_⟩
         simp only [List.mem_append, List.mem_map, List.mem_range] at hut
         have hab : R.getD (agSlot p i j) 0 < R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 :=
           validMarkedRows_lt hR (by
-            have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; omega
-            omega) (gridVertex_lt hi1 (by omega))
+            have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; wr_omega
+            wr_omega) (gridVertex_lt hi1 (by wr_omega))
         rcases hut with (⟨t, ht, hrc⟩ | ⟨t, ht, hrc⟩) | ⟨t, ht, hrc⟩
-        · rw [← hrc]; exact ⟨hev, by omega, by omega, Or.inl rfl⟩
+        · rw [← hrc]; exact ⟨hev, by wr_omega, by wr_omega, Or.inl rfl⟩
         · rw [← hrc]
           by_cases hlast : t + 1 = R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 - R.getD (agSlot p i j) 0
-          · exact ⟨hev, by omega, by omega, Or.inr (Or.inl (by unfold agSlot at hlast hab; omega))⟩
-          · exact ⟨hev, by omega, by omega, Or.inr (Or.inr ⟨by unfold agSlot; omega, by unfold agSlot at hlast hab; omega, rfl⟩)⟩
-        · rw [← hrc]; exact ⟨hev, by omega, by omega, Or.inr (Or.inl rfl)⟩
+          · exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inl (by unfold agSlot at hlast hab; wr_omega))⟩
+          · exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inr ⟨by unfold agSlot; wr_omega, by unfold agSlot at hlast hab; wr_omega, rfl⟩)⟩
+        · rw [← hrc]; exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inl rfl)⟩
       · refine ⟨hi1, Or.inr ?_⟩
         simp only [List.mem_append, List.mem_map, List.mem_range] at hut
         have hab : R.getD (agSlot p i j) 0 < R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 :=
           validMarkedRows_lt hR (by
-            have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; omega
-            omega) (gridVertex_lt hi1 (by omega))
+            have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; wr_omega
+            wr_omega) (gridVertex_lt hi1 (by wr_omega))
         rcases hut with (⟨t, ht, hrc⟩ | ⟨t, ht, hrc⟩) | ⟨t, ht, hrc⟩
-        · rw [← hrc]; exact ⟨hev, by omega, by omega, Or.inl rfl⟩
+        · rw [← hrc]; exact ⟨hev, by wr_omega, by wr_omega, Or.inl rfl⟩
         · rw [← hrc]
           by_cases hlast : t + 1 = R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 - R.getD (agSlot p i j) 0
-          · exact ⟨hev, by omega, by omega, Or.inr (Or.inl (by unfold agSlot at hlast hab; omega))⟩
-          · exact ⟨hev, by omega, by omega, Or.inr (Or.inr ⟨by unfold agSlot; omega, by unfold agSlot at hlast hab; omega, rfl⟩)⟩
-        · rw [← hrc]; exact ⟨hev, by omega, by omega, Or.inr (Or.inl rfl)⟩
+          · exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inl (by unfold agSlot at hlast hab; wr_omega))⟩
+          · exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inr ⟨by unfold agSlot; wr_omega, by unfold agSlot at hlast hab; wr_omega, rfl⟩)⟩
+        · rw [← hrc]; exact ⟨hev, by wr_omega, by wr_omega, Or.inr (Or.inl rfl)⟩
       · simp at hut
   rcases hcls hi₁ hj₁ h₁ with ⟨_, _, hr1_lo, hr1_lt, hr1_eq⟩ | ⟨hi1', hut1⟩ <;>
     rcases hcls hi₂ hj₂ h₂ with ⟨_, _, hr2_lo, hr2_lt, hr2_eq⟩ | ⟨hi2', hut2⟩
@@ -587,20 +587,20 @@ private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
       · have h1 := hr1_lt hkp
         have hle : agSlot p i₁ j₁ + 1 ≤ agSlot p i₂ j₂ := hlt
         rcases eq_or_lt_of_le hle with heq | hlt'
-        · rw [heq] at h1; omega
-        · have := validMarkedRows_lt hR hlt' hsl2; omega
+        · rw [heq] at h1; wr_omega
+        · have := validMarkedRows_lt hR hlt' hsl2; wr_omega
       · have h1 := hr1_eq hkp
-        have := validMarkedRows_lt hR hlt hsl2; omega
+        have := validMarkedRows_lt hR hlt hsl2; wr_omega
     · by_cases hkp : agPos p i₂ j₂ + 1 < p
       · have h2 := hr2_lt hkp
         have hle : agSlot p i₂ j₂ + 1 ≤ agSlot p i₁ j₁ := hgt
         rcases eq_or_lt_of_le hle with heq | hlt'
-        · rw [heq] at h2; omega
-        · have := validMarkedRows_lt hR hlt' hsl1; omega
+        · rw [heq] at h2; wr_omega
+        · have := validMarkedRows_lt hR hlt' hsl1; wr_omega
       · have h2 := hr2_eq hkp
-        have := validMarkedRows_lt hR hgt hsl1; omega
-  · rcases hut2 with ⟨_, hgt, _, _⟩ | ⟨_, _, hlt, _⟩ <;> omega
-  · rcases hut1 with ⟨_, hgt, _, _⟩ | ⟨_, _, hlt, _⟩ <;> omega
+        have := validMarkedRows_lt hR hgt hsl1; wr_omega
+  · rcases hut2 with ⟨_, hgt, _, _⟩ | ⟨_, _, hlt, _⟩ <;> wr_omega
+  · rcases hut1 with ⟨_, hgt, _, _⟩ | ⟨_, _, hlt, _⟩ <;> wr_omega
   · -- Both in U-turns!
     have hrow_range : ∀ {i j : ℕ}, i < p → i + 1 < p → j < p →
         (rc.1 = R.getD (agSlot p i j) 0 ∨ rc.1 = R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 ∨
@@ -610,17 +610,17 @@ private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
       have hk := agPos_lt (i := i) hj
       have hab : R.getD (agSlot p i j) 0 < R.getD ((i + 1) * p + (p - 1 - agPos p i j)) 0 :=
         validMarkedRows_lt hR (by
-          have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; omega
-          omega) (gridVertex_lt hi1 (by omega))
-      rcases hcases with h | h | ⟨h1, h2⟩ <;> omega
+          have : agSlot p i j < (i + 1) * p := by unfold agSlot; rw [Nat.succ_mul]; wr_omega
+          wr_omega) (gridVertex_lt hi1 (by wr_omega))
+      rcases hcases with h | h | ⟨h1, h2⟩ <;> wr_omega
     -- Same parity required; otherwise opposite sides of `[c₁, c₂]`!
     have hsame_par : i₁ % 2 = i₂ % 2 := by
       rcases hut1 with ⟨he1, hc1_gt, _, _⟩ | ⟨ho1, _, hc1_lt, _⟩ <;>
         rcases hut2 with ⟨he2, hc2_gt, _, _⟩ | ⟨ho2, _, hc2_lt, _⟩
-      · omega
-      · omega
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
+      · wr_omega
+      · wr_omega
     by_cases hi_eq : i₁ = i₂
     · subst hi_eq
       -- Same group `i₁`, distinct `k₁ ≠ k₂`: concentric nesting!
@@ -631,32 +631,32 @@ private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
           R.getD (i₁ * p + k₂) 0 < R.getD ((i₁ + 1) * p + (p - 1 - k₂)) 0 ∧
           R.getD ((i₁ + 1) * p + (p - 1 - k₂)) 0 < R.getD ((i₁ + 1) * p + (p - 1 - k₁)) 0 := by
         intro k₁ k₂ h12 hk2
-        refine ⟨validMarkedRows_lt hR (by omega) (gridVertex_lt hi₁ hk2),
-          validMarkedRows_lt hR (by rw [Nat.succ_mul]; omega) (gridVertex_lt hi1' (by omega)),
-          validMarkedRows_lt hR (by omega) (gridVertex_lt hi1' (by omega))⟩
+        refine ⟨validMarkedRows_lt hR (by wr_omega) (gridVertex_lt hi₁ hk2),
+          validMarkedRows_lt hR (by rw [Nat.succ_mul]; wr_omega) (gridVertex_lt hi1' (by wr_omega)),
+          validMarkedRows_lt hR (by wr_omega) (gridVertex_lt hi1' (by wr_omega))⟩
       rcases lt_or_gt_of_ne hk_ne with h12 | h21
       · obtain ⟨ha12, hab2, hb21⟩ := hnest h12 hk2
         rcases hut1 with ⟨he1, _, hc1_le, h1c⟩ | ⟨ho1, hc1_ge, _, h1c⟩ <;>
           rcases hut2 with ⟨he2, _, hc2_le, h2c⟩ | ⟨ho2, hc2_ge, _, h2c⟩
         · have hr2 := hrow_range hi₁ hi1' hj₂ (by rcases h2c with h | h | ⟨h1, h2, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨h1, h2⟩))
           unfold agSlot at h1c hr2
-          rcases h1c with h | h | ⟨_, _, hc1_eq⟩ <;> omega
-        · omega
-        · omega
+          rcases h1c with h | h | ⟨_, _, hc1_eq⟩ <;> wr_omega
+        · wr_omega
+        · wr_omega
         · have hr2 := hrow_range hi₁ hi1' hj₂ (by rcases h2c with h | h | ⟨h1, h2, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨h1, h2⟩))
           unfold agSlot at h1c hr2
-          rcases h1c with h | h | ⟨_, _, hc1_eq⟩ <;> omega
+          rcases h1c with h | h | ⟨_, _, hc1_eq⟩ <;> wr_omega
       · obtain ⟨ha21, hab1, hb12⟩ := hnest h21 hk1
         rcases hut1 with ⟨he1, _, hc1_le, h1c⟩ | ⟨ho1, hc1_ge, _, h1c⟩ <;>
           rcases hut2 with ⟨he2, _, hc2_le, h2c⟩ | ⟨ho2, hc2_ge, _, h2c⟩
         · have hr1 := hrow_range hi₁ hi1' hj₁ (by rcases h1c with h | h | ⟨h1, h2, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨h1, h2⟩))
           unfold agSlot at h2c hr1
-          rcases h2c with h | h | ⟨_, _, hc2_eq⟩ <;> omega
-        · omega
-        · omega
+          rcases h2c with h | h | ⟨_, _, hc2_eq⟩ <;> wr_omega
+        · wr_omega
+        · wr_omega
         · have hr1 := hrow_range hi₁ hi1' hj₁ (by rcases h1c with h | h | ⟨h1, h2, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨h1, h2⟩))
           unfold agSlot at h2c hr1
-          rcases h2c with h | h | ⟨_, _, hc2_eq⟩ <;> omega
+          rcases h2c with h | h | ⟨_, _, hc2_eq⟩ <;> wr_omega
     · -- Different groups of same parity ⇒ `i₁ + 2 ≤ i₂` or `i₂ + 2 ≤ i₁` ⇒ disjoint row ranges!
       have h1r : R.getD (agSlot p i₁ j₁) 0 ≤ rc.1 ∧ rc.1 ≤ R.getD ((i₁ + 1) * p + (p - 1 - agPos p i₁ j₁)) 0 := by
         rcases hut1 with ⟨_, _, _, hc⟩ | ⟨_, _, _, hc⟩
@@ -667,20 +667,20 @@ private lemma explicitBranchCoords_disjoint {q p c₁ c₂ : ℕ} {R : List ℕ}
         · exact hrow_range hi₂ hi2' hj₂ (by rcases hc with h | h | ⟨a, b, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨a, b⟩))
         · exact hrow_range hi₂ hi2' hj₂ (by rcases hc with h | h | ⟨a, b, _⟩; exact Or.inl h; exact Or.inr (Or.inl h); exact Or.inr (Or.inr ⟨a, b⟩))
       rcases lt_or_gt_of_ne hi_eq with hlt | hgt
-      · have hgap : i₁ + 2 ≤ i₂ := by omega
+      · have hgap : i₁ + 2 ≤ i₂ := by wr_omega
         have hlt_sl : (i₁ + 1) * p + (p - 1 - agPos p i₁ j₁) < agSlot p i₂ j₂ := by
           unfold agSlot
           have : (i₁ + 2) * p ≤ i₂ * p := Nat.mul_le_mul_right p hgap
           have : (i₁ + 1) * p + p = (i₁ + 2) * p := by ring
-          omega
-        have := validMarkedRows_lt hR hlt_sl hsl2; omega
-      · have hgap : i₂ + 2 ≤ i₁ := by omega
+          wr_omega
+        have := validMarkedRows_lt hR hlt_sl hsl2; wr_omega
+      · have hgap : i₂ + 2 ≤ i₁ := by wr_omega
         have hlt_sl : (i₂ + 1) * p + (p - 1 - agPos p i₂ j₂) < agSlot p i₁ j₁ := by
           unfold agSlot
           have : (i₂ + 2) * p ≤ i₁ * p := Nat.mul_le_mul_right p hgap
           have : (i₂ + 1) * p + p = (i₂ + 2) * p := by ring
-          omega
-        have := validMarkedRows_lt hR hlt_sl hsl1; omega
+          wr_omega
+        have := validMarkedRows_lt hR hlt_sl hsl1; wr_omega
 
 private lemma agOrientCell_lt {q tr r c : ℕ} (hr : r < q) (hc : c < q) :
     agOrientCell q tr r c < q * q := by
@@ -708,61 +708,61 @@ private lemma explicitBranchCells_connected {q p c₁ c₂ tr : ℕ} {R : List �
     (hR : ValidMarkedRows q p c₁ c₂ R) {i j : ℕ} (hi : i < p) (hj : j < p) :
     (grid q q).IsConnectedSet {v | v ∈ explicitBranchCells q p c₁ c₂ tr R i j} := by
   have ⟨hp1, hpc₁, hc₁₂, hc₂p, _, _, _⟩ := hR
-  set kPos := agPos p i j
+  wr_set kPos := agPos p i j
   have hkPos : kPos < p := agPos_lt hj
-  set sl := i * p + kPos
+  wr_set sl := i * p + kPos
   have hsl : sl < p * p := agSlot_lt hi hj
-  set a := R.getD sl 0
+  wr_set a := R.getD sl 0
   have ha : a < q := validMarkedRows_getD_lt hR hsl
   -- Helper: any coordinate chain `L` with adjacent consecutive steps gives a connected set in `grid q q`.
   have hchain : ∀ (L : List (ℕ × ℕ)), L ≠ [] →
       (∀ rc ∈ L, rc.1 < q ∧ rc.2 < q) →
       (∀ t (ht : t + 1 < L.length),
-        ((L[t]'(by omega)).1 = (L[t + 1]'ht).1 ∧ ((L[t]'(by omega)).2 + 1 = (L[t + 1]'ht).2 ∨ (L[t + 1]'ht).2 + 1 = (L[t]'(by omega)).2)) ∨
-        ((L[t]'(by omega)).2 = (L[t + 1]'ht).2 ∧ ((L[t]'(by omega)).1 + 1 = (L[t + 1]'ht).1 ∨ (L[t + 1]'ht).1 + 1 = (L[t]'(by omega)).1))) →
+        ((L[t]'(by wr_omega)).1 = (L[t + 1]'ht).1 ∧ ((L[t]'(by wr_omega)).2 + 1 = (L[t + 1]'ht).2 ∨ (L[t + 1]'ht).2 + 1 = (L[t]'(by wr_omega)).2)) ∨
+        ((L[t]'(by wr_omega)).2 = (L[t + 1]'ht).2 ∧ ((L[t]'(by wr_omega)).1 + 1 = (L[t + 1]'ht).1 ∨ (L[t + 1]'ht).1 + 1 = (L[t]'(by wr_omega)).1))) →
       (grid q q).IsConnectedSet {v | v ∈ L.map fun rc => agOrientCell q tr rc.1 rc.2} := by
     intro L hne hbd hadj
     apply isConnectedSet_of_chain (by simpa using hne)
     intro t ht
     rw [List.length_map] at ht
     simp only [List.getElem_map]
-    have h1 := hbd _ (List.getElem_mem (by omega : t < L.length))
+    have h1 := hbd _ (List.getElem_mem (by wr_omega : t < L.length))
     have h2 := hbd _ (List.getElem_mem ht)
     exact agOrientCell_adj h1.1 h1.2 h2.1 h2.2 (hadj t ht)
   -- Core segment is connected and contains `(a, c₁)` and `(a, c₂)`.
-  set coreL := (List.range (c₂ + 1 - c₁)).map fun t => (a, c₁ + t)
+  wr_set coreL := (List.range (c₂ + 1 - c₁)).map fun t => (a, c₁ + t)
   have hcore_conn : (grid q q).IsConnectedSet {v | v ∈ coreL.map fun rc => agOrientCell q tr rc.1 rc.2} := by
-    apply hchain coreL (by simp [coreL]; omega)
+    apply hchain coreL (by simp [coreL]; wr_omega)
     · intro rc hrc; simp only [coreL, List.mem_map, List.mem_range] at hrc
-      rcases hrc with ⟨t, ht, rfl⟩; exact ⟨ha, by omega⟩
+      rcases hrc with ⟨t, ht, rfl⟩; exact ⟨ha, by wr_omega⟩
     · intro t ht; dsimp only [coreL]
       rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-      exact Or.inl ⟨rfl, Or.inl (by omega)⟩
+      exact Or.inl ⟨rfl, Or.inl (by wr_omega)⟩
   have ha_c1_in : agOrientCell q tr a c₁ ∈ coreL.map fun rc => agOrientCell q tr rc.1 rc.2 :=
-    List.mem_map.mpr ⟨(a, c₁), List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by simp⟩, rfl⟩
+    List.mem_map.mpr ⟨(a, c₁), List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), by simp⟩, rfl⟩
   have ha_c2_in : agOrientCell q tr a c₂ ∈ coreL.map fun rc => agOrientCell q tr rc.1 rc.2 :=
-    List.mem_map.mpr ⟨(a, c₂), List.mem_map.mpr ⟨c₂ - c₁, List.mem_range.mpr (by omega), by simp; omega⟩, rfl⟩
+    List.mem_map.mpr ⟨(a, c₂), List.mem_map.mpr ⟨c₂ - c₁, List.mem_range.mpr (by wr_omega), by simp; wr_omega⟩, rfl⟩
   -- Core ++ stem is connected:
-  set stemL := if kPos + 1 < p then (List.range (R.getD (sl + 1) 0 - 1 - a)).map fun t => (a + 1 + t, c₁) else []
+  wr_set stemL := if kPos + 1 < p then (List.range (R.getD (sl + 1) 0 - 1 - a)).map fun t => (a + 1 + t, c₁) else []
   have hcs_conn : (grid q q).IsConnectedSet {v | v ∈ (coreL ++ stemL).map fun rc => agOrientCell q tr rc.1 rc.2} := by
     by_cases hst_nil : stemL = []
     · rw [hst_nil, List.append_nil]; exact hcore_conn
     · have hkp : kPos + 1 < p := by by_contra h; simp [stemL, h] at hst_nil
       have hsl' : sl + 1 < p * p := by
-        have := gridVertex_lt hi hkp; unfold gridVertex at this; omega
+        have := gridVertex_lt hi hkp; unfold gridVertex at this; wr_omega
       have haN := validMarkedRows_getD_lt hR hsl'
       have hlen_pos : 0 < R.getD (sl + 1) 0 - 1 - a := by
         by_contra h0
-        have hz : R.getD (sl + 1) 0 - 1 - a = 0 := by omega
+        have hz : R.getD (sl + 1) 0 - 1 - a = 0 := by wr_omega
         have : stemL = [] := by simp only [stemL, hkp, ↓reduceIte, hz]; rfl
         exact hst_nil this
       have hst_conn : (grid q q).IsConnectedSet {v | v ∈ stemL.map fun rc => agOrientCell q tr rc.1 rc.2} := by
         apply hchain stemL hst_nil
         · intro rc hrc; simp only [stemL, hkp, ↓reduceIte, List.mem_map, List.mem_range] at hrc
-          rcases hrc with ⟨t, ht, rfl⟩; exact ⟨by omega, by omega⟩
+          rcases hrc with ⟨t, ht, rfl⟩; exact ⟨by wr_omega, by wr_omega⟩
         · intro t ht; simp only [stemL, hkp, ↓reduceIte]
           rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-          exact Or.inr ⟨rfl, Or.inl (by omega)⟩
+          exact Or.inr ⟨rfl, Or.inl (by wr_omega)⟩
       have hst0_in : agOrientCell q tr (a + 1) c₁ ∈ stemL.map fun rc => agOrientCell q tr rc.1 rc.2 :=
         List.mem_map.mpr ⟨(a + 1, c₁), by
           simp only [stemL, hkp, ↓reduceIte, List.mem_map, List.mem_range]
@@ -773,9 +773,9 @@ private lemma explicitBranchCells_connected {q p c₁ c₂ tr : ℕ} {R : List �
         ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
       rw [hset_eq]
       exact isConnectedSet_union_of_adj hcore_conn hst_conn ha_c1_in hst0_in
-        (agOrientCell_adj ha (by omega) (by omega) (by omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
+        (agOrientCell_adj ha (by wr_omega) (by wr_omega) (by wr_omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
   -- Finally attach U-turn (if `i + 1 < p`):
-  set utL :=
+  wr_set utL :=
     if i + 1 < p then
       let b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
       let δ := p - kPos
@@ -790,37 +790,37 @@ private lemma explicitBranchCells_connected {q p c₁ c₂ tr : ℕ} {R : List �
     else []
   change (grid q q).IsConnectedSet {v | v ∈ ((coreL ++ stemL) ++ utL).map fun rc => agOrientCell q tr rc.1 rc.2}
   by_cases hi1 : i + 1 < p
-  · set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
-    set δ := p - kPos
-    have hb : b < q := validMarkedRows_getD_lt hR (gridVertex_lt hi1 (by omega))
+  · wr_set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
+    wr_set δ := p - kPos
+    have hb : b < q := validMarkedRows_getD_lt hR (gridVertex_lt hi1 (by wr_omega))
     have hab : a < b := validMarkedRows_lt hR (by
-      have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; omega
-      omega) (gridVertex_lt hi1 (by omega))
-    have hδ1 : 1 ≤ δ := by omega
+      have : sl < (i + 1) * p := by dsimp only [sl]; rw [Nat.succ_mul]; wr_omega
+      wr_omega) (gridVertex_lt hi1 (by wr_omega))
+    have hδ1 : 1 ≤ δ := by wr_omega
     have hset_eq : {v | v ∈ ((coreL ++ stemL) ++ utL).map fun rc => agOrientCell q tr rc.1 rc.2} =
         {v | v ∈ (coreL ++ stemL).map fun rc => agOrientCell q tr rc.1 rc.2} ∪
         {v | v ∈ utL.map fun rc => agOrientCell q tr rc.1 rc.2} := by
       ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
     rw [hset_eq]
     by_cases hev : i % 2 = 0
-    · set A1 := (List.range δ).map fun t => (a, c₂ + 1 + t)
-      set A2 := (List.range (b - a)).map fun t => (a + 1 + t, c₂ + δ)
-      set A3 := (List.range (δ - 1)).map fun t => (b, c₂ + δ - 1 - t)
+    · wr_set A1 := (List.range δ).map fun t => (a, c₂ + 1 + t)
+      wr_set A2 := (List.range (b - a)).map fun t => (a + 1 + t, c₂ + δ)
+      wr_set A3 := (List.range (δ - 1)).map fun t => (b, c₂ + δ - 1 - t)
       have hut_eq : utL = A1 ++ A2 ++ A3 := by simp [utL, hi1, hev, A1, A2, A3, b, δ]
       have hA1_c : (grid q q).IsConnectedSet {v | v ∈ A1.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-        hchain A1 (by simp [A1]; omega)
-          (fun rc h => by simp only [A1, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨ha, by omega⟩)
+        hchain A1 (by simp [A1]; wr_omega)
+          (fun rc h => by simp only [A1, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨ha, by wr_omega⟩)
           (fun t ht => by
             simp only [A1, List.length_map, List.length_range] at ht
             dsimp only [A1]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-            exact Or.inl ⟨rfl, Or.inl (by omega)⟩)
+            exact Or.inl ⟨rfl, Or.inl (by wr_omega)⟩)
       have hA2_c : (grid q q).IsConnectedSet {v | v ∈ A2.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-        hchain A2 (by simp [A2]; omega)
-          (fun rc h => by simp only [A2, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨by omega, by omega⟩)
+        hchain A2 (by simp [A2]; wr_omega)
+          (fun rc h => by simp only [A2, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨by wr_omega, by wr_omega⟩)
           (fun t ht => by
             simp only [A2, List.length_map, List.length_range] at ht
             dsimp only [A2]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-            exact Or.inr ⟨rfl, Or.inl (by omega)⟩)
+            exact Or.inr ⟨rfl, Or.inl (by wr_omega)⟩)
       have hA12_c : (grid q q).IsConnectedSet {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} := by
         have hse : {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} =
             {v | v ∈ A1.map fun rc => agOrientCell q tr rc.1 rc.2} ∪
@@ -828,53 +828,53 @@ private lemma explicitBranchCells_connected {q p c₁ c₂ tr : ℕ} {R : List �
           ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
         rw [hse]
         exact isConnectedSet_union_of_adj hA1_c hA2_c
-          (List.mem_map.mpr ⟨(a, c₂ + δ), List.mem_map.mpr ⟨δ - 1, List.mem_range.mpr (by omega), by simp; omega⟩, rfl⟩)
-          (List.mem_map.mpr ⟨(a + 1, c₂ + δ), List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), rfl⟩, rfl⟩)
-          (agOrientCell_adj ha (by omega) (by omega) (by omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
+          (List.mem_map.mpr ⟨(a, c₂ + δ), List.mem_map.mpr ⟨δ - 1, List.mem_range.mpr (by wr_omega), by simp; wr_omega⟩, rfl⟩)
+          (List.mem_map.mpr ⟨(a + 1, c₂ + δ), List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), rfl⟩, rfl⟩)
+          (agOrientCell_adj ha (by wr_omega) (by wr_omega) (by wr_omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
       have hut_c : (grid q q).IsConnectedSet {v | v ∈ utL.map fun rc => agOrientCell q tr rc.1 rc.2} := by
         rw [hut_eq]
         by_cases hδ2 : 2 ≤ δ
         · have hA3_c : (grid q q).IsConnectedSet {v | v ∈ A3.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-            hchain A3 (by simp [A3]; omega)
-              (fun rc h => by simp only [A3, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨hb, by omega⟩)
+            hchain A3 (by simp [A3]; wr_omega)
+              (fun rc h => by simp only [A3, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨hb, by wr_omega⟩)
               (fun t ht => by
                 simp only [A3, List.length_map, List.length_range] at ht
                 dsimp only [A3]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-                exact Or.inl ⟨rfl, Or.inr (by omega)⟩)
+                exact Or.inl ⟨rfl, Or.inr (by wr_omega)⟩)
           have hse : {v | v ∈ (A1 ++ A2 ++ A3).map fun rc => agOrientCell q tr rc.1 rc.2} =
               {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} ∪
               {v | v ∈ A3.map fun rc => agOrientCell q tr rc.1 rc.2} := by
             ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
           rw [hse]
           exact isConnectedSet_union_of_adj hA12_c hA3_c
-            (List.mem_map.mpr ⟨(b, c₂ + δ), List.mem_append_right _ (List.mem_map.mpr ⟨b - a - 1, List.mem_range.mpr (by omega), by simp; omega⟩), rfl⟩)
-            (List.mem_map.mpr ⟨(b, c₂ + δ - 1), List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by simp⟩, rfl⟩)
-            (agOrientCell_adj hb (by omega) hb (by omega) (Or.inl ⟨rfl, Or.inr (by omega)⟩))
-        · have hA3_nil : A3 = [] := by simp [A3, show δ - 1 = 0 by omega]
+            (List.mem_map.mpr ⟨(b, c₂ + δ), List.mem_append_right _ (List.mem_map.mpr ⟨b - a - 1, List.mem_range.mpr (by wr_omega), by simp; wr_omega⟩), rfl⟩)
+            (List.mem_map.mpr ⟨(b, c₂ + δ - 1), List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), by simp⟩, rfl⟩)
+            (agOrientCell_adj hb (by wr_omega) hb (by wr_omega) (Or.inl ⟨rfl, Or.inr (by wr_omega)⟩))
+        · have hA3_nil : A3 = [] := by simp [A3, show δ - 1 = 0 by wr_omega]
           simpa [hA3_nil] using hA12_c
       exact isConnectedSet_union_of_adj hcs_conn hut_c
         (by rw [List.map_append]; exact List.mem_append_left _ ha_c2_in)
         (by rw [hut_eq]; exact List.mem_map.mpr ⟨(a, c₂ + 1), List.mem_append_left _ (List.mem_append_left _
-          (List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by simp⟩)), rfl⟩)
-        (agOrientCell_adj ha (by omega) ha (by omega) (Or.inl ⟨rfl, Or.inl rfl⟩))
-    · set A1 := (List.range δ).map fun t => (a, c₁ - 1 - t)
-      set A2 := (List.range (b - a)).map fun t => (a + 1 + t, c₁ - δ)
-      set A3 := (List.range (δ - 1)).map fun t => (b, c₁ - δ + 1 + t)
+          (List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), by simp⟩)), rfl⟩)
+        (agOrientCell_adj ha (by wr_omega) ha (by wr_omega) (Or.inl ⟨rfl, Or.inl rfl⟩))
+    · wr_set A1 := (List.range δ).map fun t => (a, c₁ - 1 - t)
+      wr_set A2 := (List.range (b - a)).map fun t => (a + 1 + t, c₁ - δ)
+      wr_set A3 := (List.range (δ - 1)).map fun t => (b, c₁ - δ + 1 + t)
       have hut_eq : utL = A1 ++ A2 ++ A3 := by simp [utL, hi1, hev, A1, A2, A3, b, δ]
       have hA1_c : (grid q q).IsConnectedSet {v | v ∈ A1.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-        hchain A1 (by simp [A1]; omega)
-          (fun rc h => by simp only [A1, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨ha, by omega⟩)
+        hchain A1 (by simp [A1]; wr_omega)
+          (fun rc h => by simp only [A1, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨ha, by wr_omega⟩)
           (fun t ht => by
             simp only [A1, List.length_map, List.length_range] at ht
             dsimp only [A1]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-            exact Or.inl ⟨rfl, Or.inr (by omega)⟩)
+            exact Or.inl ⟨rfl, Or.inr (by wr_omega)⟩)
       have hA2_c : (grid q q).IsConnectedSet {v | v ∈ A2.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-        hchain A2 (by simp [A2]; omega)
-          (fun rc h => by simp only [A2, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨by omega, by omega⟩)
+        hchain A2 (by simp [A2]; wr_omega)
+          (fun rc h => by simp only [A2, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨by wr_omega, by wr_omega⟩)
           (fun t ht => by
             simp only [A2, List.length_map, List.length_range] at ht
             dsimp only [A2]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-            exact Or.inr ⟨rfl, Or.inl (by omega)⟩)
+            exact Or.inr ⟨rfl, Or.inl (by wr_omega)⟩)
       have hA12_c : (grid q q).IsConnectedSet {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} := by
         have hse : {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} =
             {v | v ∈ A1.map fun rc => agOrientCell q tr rc.1 rc.2} ∪
@@ -882,35 +882,35 @@ private lemma explicitBranchCells_connected {q p c₁ c₂ tr : ℕ} {R : List �
           ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
         rw [hse]
         exact isConnectedSet_union_of_adj hA1_c hA2_c
-          (List.mem_map.mpr ⟨(a, c₁ - δ), List.mem_map.mpr ⟨δ - 1, List.mem_range.mpr (by omega), by simp; omega⟩, rfl⟩)
-          (List.mem_map.mpr ⟨(a + 1, c₁ - δ), List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), rfl⟩, rfl⟩)
-          (agOrientCell_adj ha (by omega) (by omega) (by omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
+          (List.mem_map.mpr ⟨(a, c₁ - δ), List.mem_map.mpr ⟨δ - 1, List.mem_range.mpr (by wr_omega), by simp; wr_omega⟩, rfl⟩)
+          (List.mem_map.mpr ⟨(a + 1, c₁ - δ), List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), rfl⟩, rfl⟩)
+          (agOrientCell_adj ha (by wr_omega) (by wr_omega) (by wr_omega) (Or.inr ⟨rfl, Or.inl rfl⟩))
       have hut_c : (grid q q).IsConnectedSet {v | v ∈ utL.map fun rc => agOrientCell q tr rc.1 rc.2} := by
         rw [hut_eq]
         by_cases hδ2 : 2 ≤ δ
         · have hA3_c : (grid q q).IsConnectedSet {v | v ∈ A3.map fun rc => agOrientCell q tr rc.1 rc.2} :=
-            hchain A3 (by simp [A3]; omega)
-              (fun rc h => by simp only [A3, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨hb, by omega⟩)
+            hchain A3 (by simp [A3]; wr_omega)
+              (fun rc h => by simp only [A3, List.mem_map, List.mem_range] at h; rcases h with ⟨t, ht, rfl⟩; exact ⟨hb, by wr_omega⟩)
               (fun t ht => by
                 simp only [A3, List.length_map, List.length_range] at ht
                 dsimp only [A3]; rw [List.getElem_map, List.getElem_map, List.getElem_range, List.getElem_range]
-                exact Or.inl ⟨rfl, Or.inl (by omega)⟩)
+                exact Or.inl ⟨rfl, Or.inl (by wr_omega)⟩)
           have hse : {v | v ∈ (A1 ++ A2 ++ A3).map fun rc => agOrientCell q tr rc.1 rc.2} =
               {v | v ∈ (A1 ++ A2).map fun rc => agOrientCell q tr rc.1 rc.2} ∪
               {v | v ∈ A3.map fun rc => agOrientCell q tr rc.1 rc.2} := by
             ext v; simp only [Set.mem_ofPred_eq, Set.mem_union, List.map_append, List.mem_append]
           rw [hse]
           exact isConnectedSet_union_of_adj hA12_c hA3_c
-            (List.mem_map.mpr ⟨(b, c₁ - δ), List.mem_append_right _ (List.mem_map.mpr ⟨b - a - 1, List.mem_range.mpr (by omega), by simp; omega⟩), rfl⟩)
-            (List.mem_map.mpr ⟨(b, c₁ - δ + 1), List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by simp⟩, rfl⟩)
-            (agOrientCell_adj hb (by omega) hb (by omega) (Or.inl ⟨rfl, Or.inl (by omega)⟩))
-        · have hA3_nil : A3 = [] := by simp [A3, show δ - 1 = 0 by omega]
+            (List.mem_map.mpr ⟨(b, c₁ - δ), List.mem_append_right _ (List.mem_map.mpr ⟨b - a - 1, List.mem_range.mpr (by wr_omega), by simp; wr_omega⟩), rfl⟩)
+            (List.mem_map.mpr ⟨(b, c₁ - δ + 1), List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), by simp⟩, rfl⟩)
+            (agOrientCell_adj hb (by wr_omega) hb (by wr_omega) (Or.inl ⟨rfl, Or.inl (by wr_omega)⟩))
+        · have hA3_nil : A3 = [] := by simp [A3, show δ - 1 = 0 by wr_omega]
           simpa [hA3_nil] using hA12_c
       exact isConnectedSet_union_of_adj hcs_conn hut_c
         (by rw [List.map_append]; exact List.mem_append_left _ ha_c1_in)
         (by rw [hut_eq]; exact List.mem_map.mpr ⟨(a, c₁ - 1), List.mem_append_left _ (List.mem_append_left _
-          (List.mem_map.mpr ⟨0, List.mem_range.mpr (by omega), by simp⟩)), rfl⟩)
-        (agOrientCell_adj ha (by omega) ha (by omega) (Or.inl ⟨rfl, Or.inr (by omega)⟩))
+          (List.mem_map.mpr ⟨0, List.mem_range.mpr (by wr_omega), by simp⟩)), rfl⟩)
+        (agOrientCell_adj ha (by wr_omega) ha (by wr_omega) (Or.inl ⟨rfl, Or.inr (by wr_omega)⟩))
   · have hut_nil : utL = [] := by simp [utL, hi1]
     rw [hut_nil, List.append_nil]; exact hcs_conn
 
@@ -930,7 +930,7 @@ lemma explicitBranchCells_mem_mark {q p c₁ c₂ tr : ℕ} {R : List ℕ}
     agOrientCell q tr (R.getD (agSlot p i j) 0) c ∈ explicitBranchCells q p c₁ c₂ tr R i j := by
   refine List.mem_map.mpr ⟨(R.getD (agSlot p i j) 0, c), ?_, rfl⟩
   simp only [explicitBranchCoords, agSlot, List.mem_append, List.mem_map, List.mem_range]
-  exact Or.inl (Or.inl ⟨c - c₁, by omega, by simp; omega⟩)
+  exact Or.inl (Or.inl ⟨c - c₁, by wr_omega, by simp; wr_omega⟩)
 
 /-- **Main pure routing theorem**: `explicitGridModel q p c₁ c₂ tr R` is a valid `MinorModel` of
 `grid p p` in `grid q q`, with pairwise disjoint `Nodup` branches. -/
@@ -946,7 +946,7 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
       explicitBranchCells q p c₁ c₂ tr R (x / p) (x % p) := by
     intro x hx
     have hi : x / p < p := Nat.div_lt_of_lt_mul hx
-    have hj : x % p < p := Nat.mod_lt x (by omega)
+    have hj : x % p < p := Nat.mod_lt x (by wr_omega)
     rw [List.getD_eq_getElem _ _ (by rw [hbr_len]; exact hx)]
     have hg := flatMap_range_getElem p (k := p)
       (fun i => (List.range p).map fun j => explicitBranchCells q p c₁ c₂ tr R i j)
@@ -955,7 +955,7 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
         explicitBranchCells q p c₁ c₂ tr R i j)[x / p * p + x % p]'(by
           rw [flatMap_range_length p p _ (fun _ _ => by simp)]
           have hidx : x / p * p + x % p = x := by rw [Nat.mul_comm]; exact Nat.div_add_mod x p
-          omega) = explicitBranchCells q p c₁ c₂ tr R (x / p) (x % p) := by
+          wr_omega) = explicitBranchCells q p c₁ c₂ tr R (x / p) (x % p) := by
       simpa using hg
     have hidx : x / p * p + x % p = x := by rw [Nat.mul_comm]; exact Nat.div_add_mod x p
     change ((List.range p).flatMap fun i => (List.range p).map fun j =>
@@ -964,7 +964,7 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
         explicitBranchCells q p c₁ c₂ tr R i j)[x]'(by rw [flatMap_range_length p p _ (fun _ _ => by simp)]; exact hx) =
       ((List.range p).flatMap fun i => (List.range p).map fun j =>
         explicitBranchCells q p c₁ c₂ tr R i j)[x / p * p + x % p]'(by
-          rw [flatMap_range_length p p _ (fun _ _ => by simp)]; omega) := by
+          rw [flatMap_range_length p p _ (fun _ _ => by simp)]; wr_omega) := by
       congr 1; exact hidx.symm
     exact hcongr.trans hg'
   have hedge_len : (explicitGridModel q p c₁ c₂ tr R).edge.length = (grid p p).m := by
@@ -979,12 +979,12 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
     change v ∈ (explicitGridModel q p c₁ c₂ tr R).branch.getD x [] at hv
     rw [hbr_get x hx] at hv
     rcases List.mem_map.mp hv with ⟨rc, hrc, rfl⟩
-    have hbd := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by omega)) hrc
+    have hbd := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by wr_omega)) hrc
     exact agOrientCell_lt hbd.1 hbd.2
   · intro x hx
     change (grid q q).IsConnectedSet {v | v ∈ (explicitGridModel q p c₁ c₂ tr R).branch.getD x []}
     rw [hbr_get x hx]
-    exact explicitBranchCells_connected hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by omega))
+    exact explicitBranchCells_connected hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by wr_omega))
   · intro x hx y hy hxy
     rw [Set.disjoint_left]
     intro v hv1 hv2
@@ -993,8 +993,8 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
     rw [hbr_get x hx] at hv1; rw [hbr_get y hy] at hv2
     rcases List.mem_map.mp hv1 with ⟨rc1, hrc1, rfl⟩
     rcases List.mem_map.mp hv2 with ⟨rc2, hrc2, hEq⟩
-    have hb1 := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by omega)) hrc1
-    have hb2 := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hy) (Nat.mod_lt y (by omega)) hrc2
+    have hb1 := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by wr_omega)) hrc1
+    have hb2 := explicitBranchCoords_bounds hR (Nat.div_lt_of_lt_mul hy) (Nat.mod_lt y (by wr_omega)) hrc2
     have ⟨e1, e2⟩ := agOrientCell_inj hb2.1 hb2.2 hb1.1 hb1.2 hEq
     have hrc_eq : rc2 = rc1 := Prod.ext e1 e2
     subst hrc_eq
@@ -1002,8 +1002,8 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
       have h1 : x / p = y / p := congrArg Prod.fst h
       have h2 : x % p = y % p := congrArg Prod.snd h
       exact hxy (by rw [← Nat.div_add_mod x p, ← Nat.div_add_mod y p, h1, h2])
-    exact explicitBranchCoords_disjoint hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by omega))
-      (Nat.div_lt_of_lt_mul hy) (Nat.mod_lt y (by omega)) hp_ne hrc1 hrc2
+    exact explicitBranchCoords_disjoint hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by wr_omega))
+      (Nat.div_lt_of_lt_mul hy) (Nat.mod_lt y (by wr_omega)) hp_ne hrc1 hrc2
   · intro eIdx
     -- Split `eIdx.1 < (grid p p).m` into horizontal (`< p * (p - 1)`) vs vertical (`≥ p * (p - 1)`).
     have he_m : eIdx.1 < 2 * (p * (p - 1)) := by rw [← grid_m_eq]; exact eIdx.2
@@ -1014,18 +1014,18 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
       ext v; change v ∈ (explicitGridModel q p c₁ c₂ tr R).branch.getD (gridVertex p i j) [] ↔ _
       rw [hbr_get _ (gridVertex_lt hi hj)]
       have hdiv : gridVertex p i j / p = i := by
-        unfold gridVertex; rw [Nat.mul_comm i p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hj, Nat.add_zero]
+        unfold gridVertex; rw [Nat.mul_comm i p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hj, Nat.add_zero]
       have hmod : gridVertex p i j % p = j := by
         unfold gridVertex; rw [Nat.mul_comm i p, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
       rw [hdiv, hmod]; rfl
     by_cases hhor : eIdx.1 < p * (p - 1)
     · have hp2 : 1 ≤ p - 1 := by
-        by_contra h0; have : p - 1 = 0 := by omega
-        rw [this, Nat.mul_zero] at hhor; omega
-      set i := eIdx.1 / (p - 1)
-      set j := eIdx.1 % (p - 1)
+        by_contra h0; have : p - 1 = 0 := by wr_omega
+        rw [this, Nat.mul_zero] at hhor; wr_omega
+      wr_set i := eIdx.1 / (p - 1)
+      wr_set j := eIdx.1 % (p - 1)
       have hi : i < p := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
-      have hj : j + 1 < p := by have := Nat.mod_lt eIdx.1 hp2; omega
+      have hj : j + 1 < p := by have := Nat.mod_lt eIdx.1 hp2; wr_omega
       have heIdx_eq : eIdx.1 = gridHorizIdx p i j := by
         unfold gridHorizIdx; dsimp only [i, j]; rw [Nat.mul_comm _ (p - 1)]; exact (Nat.div_add_mod eIdx.1 (p - 1)).symm
       obtain ⟨hlt_p, hedge_p⟩ := grid_edges_horiz hi hj
@@ -1038,14 +1038,14 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
         have hlen1 : ((List.range p).flatMap fun i' => (List.range (p - 1)).map fun j' =>
             explicitHorizJoinIdx q p c₁ tr R i' j').length = p * (p - 1) :=
           flatMap_range_length p (p - 1) _ (fun _ _ => by simp)
-        rw [List.getElem_append_left (by omega)]
+        rw [List.getElem_append_left (by wr_omega)]
         have hg := flatMap_range_getElem (n := p) (k := p - 1)
           (fun i' => (List.range (p - 1)).map fun j' => explicitHorizJoinIdx q p c₁ tr R i' j')
-          (fun _ _ => by simp) hi (by omega : j < p - 1)
+          (fun _ _ => by simp) hi (by wr_omega : j < p - 1)
         convert hg using 2
         · exact heIdx_eq
         · simp
-      rw [hedge_eq, hM_edge, hbr_ij hi (by omega), hbr_ij hi hj]
+      rw [hedge_eq, hM_edge, hbr_ij hi (by wr_omega), hbr_ij hi hj]
       dsimp only [explicitHorizJoinIdx]
       -- Identify the lower-slot branch (`sl0`) and upper-slot branch (`sl0 + 1`)!
       have hpair_join : ∀ (r0 r1 : ℕ), r0 < r1 → r1 < q →
@@ -1054,18 +1054,18 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
               (agOrientCell q tr (r1 - 1) c₁) (agOrientCell q tr r1 c₁) := by
         intro r0 r1 h01 hr1
         split_ifs with htr
-        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := r1 - 1) (c := c₁) (by omega) (by omega)
+        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := r1 - 1) (c := c₁) (by wr_omega) (by wr_omega)
           refine ⟨hm, ?_⟩
-          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show r1 - 1 + 1 = r1 by omega]
+          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show r1 - 1 + 1 = r1 by wr_omega]
           exact Or.inl ⟨rfl, rfl⟩
-        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := c₁) (c := r1 - 1) (by omega) (by omega)
+        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := c₁) (c := r1 - 1) (by wr_omega) (by wr_omega)
           refine ⟨hm, ?_⟩
-          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show r1 - 1 + 1 = r1 by omega]
+          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show r1 - 1 + 1 = r1 by wr_omega]
           exact Or.inl ⟨rfl, rfl⟩
       by_cases hev : i % 2 = 0
       · simp only [hev, ↓reduceIte]
-        set a0 := R.getD (i * p + j) 0
-        set a1 := R.getD (i * p + j + 1) 0
+        wr_set a0 := R.getD (i * p + j) 0
+        wr_set a1 := R.getD (i * p + j + 1) 0
         have ha01 : a0 < a1 := validMarkedRows_lt hR (Nat.lt_succ_self _) (gridVertex_lt hi hj)
         have ha1 : a1 < q := validMarkedRows_getD_lt hR (gridVertex_lt hi hj)
         obtain ⟨hm, hjn⟩ := hpair_join a0 a1 ha01 ha1
@@ -1073,19 +1073,19 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
         · refine List.mem_map.mpr ⟨(a1 - 1, c₁), ?_, rfl⟩
           by_cases hadj1 : a1 = a0 + 1
           · simp only [explicitBranchCoords, agPos, hev, ↓reduceIte, List.mem_append, List.mem_map, List.mem_range]
-            exact Or.inl (Or.inl ⟨0, by omega, Prod.ext (by change a0 = a1 - 1; omega) (by omega)⟩)
+            exact Or.inl (Or.inl ⟨0, by wr_omega, Prod.ext (by change a0 = a1 - 1; wr_omega) (by wr_omega)⟩)
           · simp only [explicitBranchCoords, agPos, hev, ↓reduceIte, show j + 1 < p from hj,
               List.mem_append, List.mem_map, List.mem_range]
-            exact Or.inl (Or.inr ⟨a1 - 1 - a0 - 1, by change a1 - 1 - a0 - 1 < a1 - 1 - a0; omega,
-              Prod.ext (by change a0 + 1 + (a1 - 1 - a0 - 1) = a1 - 1; omega) rfl⟩)
+            exact Or.inl (Or.inr ⟨a1 - 1 - a0 - 1, by change a1 - 1 - a0 - 1 < a1 - 1 - a0; wr_omega,
+              Prod.ext (by change a0 + 1 + (a1 - 1 - a0 - 1) = a1 - 1; wr_omega) rfl⟩)
         · have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (R := R) (i := i) (j := j + 1) (le_refl c₁) hc₁₂ (tr := tr)
           simpa [agSlot, agPos, hev, a1, Nat.add_assoc] using hmem
       · simp only [hev, ↓reduceIte]
-        set a0 := R.getD (i * p + (p - 1 - (j + 1))) 0
-        set a1 := R.getD (i * p + (p - 1 - j)) 0
-        have hsl_succ : i * p + (p - 1 - (j + 1)) + 1 = i * p + (p - 1 - j) := by omega
-        have ha01 : a0 < a1 := validMarkedRows_lt hR (by omega) (gridVertex_lt hi (by omega))
-        have ha1 : a1 < q := validMarkedRows_getD_lt hR (gridVertex_lt hi (by omega))
+        wr_set a0 := R.getD (i * p + (p - 1 - (j + 1))) 0
+        wr_set a1 := R.getD (i * p + (p - 1 - j)) 0
+        have hsl_succ : i * p + (p - 1 - (j + 1)) + 1 = i * p + (p - 1 - j) := by wr_omega
+        have ha01 : a0 < a1 := validMarkedRows_lt hR (by wr_omega) (gridVertex_lt hi (by wr_omega))
+        have ha1 : a1 < q := validMarkedRows_getD_lt hR (gridVertex_lt hi (by wr_omega))
         obtain ⟨hm, hjn⟩ := hpair_join a0 a1 ha01 ha1
         refine ⟨hm, agOrientCell q tr a1 c₁, ?_, agOrientCell q tr (a1 - 1) c₁, ?_, Or.symm hjn⟩
         · have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (R := R) (i := i) (j := j) (le_refl c₁) hc₁₂ (tr := tr)
@@ -1093,26 +1093,26 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
         · refine List.mem_map.mpr ⟨(a1 - 1, c₁), ?_, rfl⟩
           by_cases hadj1 : a1 = a0 + 1
           · simp only [explicitBranchCoords, agPos, hev, ↓reduceIte, List.mem_append, List.mem_map, List.mem_range]
-            exact Or.inl (Or.inl ⟨0, by omega, Prod.ext (by change a0 = a1 - 1; omega) (by omega)⟩)
-          · simp only [explicitBranchCoords, agPos, hev, ↓reduceIte, show p - 1 - (j + 1) + 1 < p by omega,
+            exact Or.inl (Or.inl ⟨0, by wr_omega, Prod.ext (by change a0 = a1 - 1; wr_omega) (by wr_omega)⟩)
+          · simp only [explicitBranchCoords, agPos, hev, ↓reduceIte, show p - 1 - (j + 1) + 1 < p by wr_omega,
               List.mem_append, List.mem_map, List.mem_range]
-            exact Or.inl (Or.inr ⟨a1 - 1 - a0 - 1, by rw [hsl_succ]; change a1 - 1 - a0 - 1 < a1 - 1 - a0; omega,
-              Prod.ext (by change a0 + 1 + (a1 - 1 - a0 - 1) = a1 - 1; omega) rfl⟩)
+            exact Or.inl (Or.inr ⟨a1 - 1 - a0 - 1, by rw [hsl_succ]; change a1 - 1 - a0 - 1 < a1 - 1 - a0; wr_omega,
+              Prod.ext (by change a0 + 1 + (a1 - 1 - a0 - 1) = a1 - 1; wr_omega) rfl⟩)
     · -- Vertical edge `((i, j), (i + 1, j))` of `grid p p`!
       have hp2 : 1 ≤ p - 1 := by
-        by_contra h0; have : p - 1 = 0 := by omega
-        rw [this, Nat.mul_zero] at he_m; omega
-      set rem := eIdx.1 - p * (p - 1)
+        by_contra h0; have : p - 1 = 0 := by wr_omega
+        rw [this, Nat.mul_zero] at he_m; wr_omega
+      wr_set rem := eIdx.1 - p * (p - 1)
       have hcomm : p * (p - 1) = (p - 1) * p := Nat.mul_comm p (p - 1)
-      have hrem : rem < (p - 1) * p := by omega
-      set i := rem / p
-      set j := rem % p
+      have hrem : rem < (p - 1) * p := by wr_omega
+      wr_set i := rem / p
+      wr_set j := rem % p
       have hdm : i * p + j = rem := by dsimp only [i, j]; rw [Nat.mul_comm]; exact Nat.div_add_mod rem p
       have hi1 : i + 1 < p := by
-        have := Nat.div_lt_of_lt_mul (by rw [← hcomm] at hrem; exact hrem); omega
-      have hj : j < p := Nat.mod_lt rem (by omega)
+        have := Nat.div_lt_of_lt_mul (by rw [← hcomm] at hrem; exact hrem); wr_omega
+      have hj : j < p := Nat.mod_lt rem (by wr_omega)
       have heIdx_eq : eIdx.1 = gridVertIdx p i j := by
-        unfold gridVertIdx; omega
+        unfold gridVertIdx; wr_omega
       obtain ⟨hlt_p, hedge_p⟩ := grid_edges_vert hi1 hj
       have hedge_eq : (grid p p).edge eIdx = (gridVertex p i j, gridVertex p (i + 1) j) := by
         have hfin : eIdx = ⟨gridVertIdx p i j, hlt_p⟩ := Fin.ext heIdx_eq
@@ -1128,49 +1128,49 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
           rw [hedge_len]; exact eIdx.2
         change (L1 ++ L2)[eIdx.1]'hlt' = explicitVertJoinIdx q p c₁ c₂ tr R i j
         have hlen1 : L1.length = p * (p - 1) := flatMap_range_length p (p - 1) _ (fun _ _ => by simp)
-        rw [List.getElem_append_right (by omega)]
-        have hsub : eIdx.1 - L1.length = i * p + j := by rw [hlen1]; omega
+        rw [List.getElem_append_right (by wr_omega)]
+        have hsub : eIdx.1 - L1.length = i * p + j := by rw [hlen1]; wr_omega
         have hg := flatMap_range_getElem (p - 1) (k := p)
           (fun i' => (List.range p).map fun j' => explicitVertJoinIdx q p c₁ c₂ tr R i' j')
-          (fun _ _ => by simp) (by omega : i < p - 1) hj
+          (fun _ _ => by simp) (by wr_omega : i < p - 1) hj
         simp only [L2, hsub]
         simpa using hg
-      rw [hedge_eq, hM_edge, hbr_ij (by omega) hj, hbr_ij hi1 hj]
+      rw [hedge_eq, hM_edge, hbr_ij (by wr_omega) hj, hbr_ij hi1 hj]
       dsimp only [explicitVertJoinIdx]
-      set kPos := agPos p i j
+      wr_set kPos := agPos p i j
       have hkPos : kPos < p := agPos_lt hj
-      set a := R.getD (i * p + kPos) 0
-      set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
-      set δ := p - kPos
+      wr_set a := R.getD (i * p + kPos) 0
+      wr_set b := R.getD ((i + 1) * p + (p - 1 - kPos)) 0
+      wr_set δ := p - kPos
       have hab : a < b := validMarkedRows_lt hR (by
-        have : i * p + kPos < (i + 1) * p := by rw [Nat.succ_mul]; omega
-        omega) (gridVertex_lt hi1 (by omega))
-      have hb : b < q := validMarkedRows_getD_lt hR (gridVertex_lt hi1 (by omega))
+        have : i * p + kPos < (i + 1) * p := by rw [Nat.succ_mul]; wr_omega
+        wr_omega) (gridVertex_lt hi1 (by wr_omega))
+      have hb : b < q := validMarkedRows_getD_lt hR (gridVertex_lt hi1 (by wr_omega))
       have hpos_succ : agPos p (i + 1) j = p - 1 - kPos := by
         dsimp only [kPos, agPos]
         by_cases h : i % 2 = 0
-        · have h1 : ¬ (i + 1) % 2 = 0 := by omega
+        · have h1 : ¬ (i + 1) % 2 = 0 := by wr_omega
           simp [h, h1]
-        · have h1 : (i + 1) % 2 = 0 := by omega
-          simp [h, h1]; omega
+        · have h1 : (i + 1) % 2 = 0 := by wr_omega
+          simp [h, h1]; wr_omega
       by_cases hev : i % 2 = 0
       · simp only [hev, ↓reduceIte]
         have hEnd_in : agOrientCell q tr b (c₂ + 1) ∈ explicitBranchCells q p c₁ c₂ tr R i j := by
           refine List.mem_map.mpr ⟨(b, c₂ + 1), ?_, rfl⟩
           simp only [explicitBranchCoords, hi1, hev, ↓reduceIte, List.mem_append, List.mem_map, List.mem_range]
           by_cases hδ1 : δ = 1
-          · exact Or.inr (Or.inl (Or.inr ⟨b - a - 1, by change b - a - 1 < b - a; omega,
-              Prod.ext (by change a + 1 + (b - a - 1) = b; omega) (by change c₂ + δ = c₂ + 1; omega)⟩))
-          · exact Or.inr (Or.inr ⟨δ - 2, by change δ - 2 < δ - 1; omega,
-              Prod.ext rfl (by change c₂ + δ - 1 - (δ - 2) = c₂ + 1; omega)⟩)
+          · exact Or.inr (Or.inl (Or.inr ⟨b - a - 1, by change b - a - 1 < b - a; wr_omega,
+              Prod.ext (by change a + 1 + (b - a - 1) = b; wr_omega) (by change c₂ + δ = c₂ + 1; wr_omega)⟩))
+          · exact Or.inr (Or.inr ⟨δ - 2, by change δ - 2 < δ - 1; wr_omega,
+              Prod.ext rfl (by change c₂ + δ - 1 - (δ - 2) = c₂ + 1; wr_omega)⟩)
         have hB_in : agOrientCell q tr b c₂ ∈ explicitBranchCells q p c₁ c₂ tr R (i + 1) j := by
           have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (R := R) (i := i + 1) (j := j) hc₁₂ (le_refl c₂) (tr := tr)
           simpa [agSlot, hpos_succ, b] using hmem
         split_ifs with htr
-        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := b) (c := c₂) hb (by omega)
+        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := b) (c := c₂) hb (by wr_omega)
           refine ⟨hm, agOrientCell q tr b (c₂ + 1), hEnd_in, agOrientCell q tr b c₂, hB_in, ?_⟩
           rw [he]; simp only [agOrientCell, htr, ↓reduceIte]; exact Or.inr ⟨rfl, rfl⟩
-        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := c₂) (c := b) (by omega) hb
+        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := c₂) (c := b) (by wr_omega) hb
           refine ⟨hm, agOrientCell q tr b (c₂ + 1), hEnd_in, agOrientCell q tr b c₂, hB_in, ?_⟩
           rw [he]; simp only [agOrientCell, htr, ↓reduceIte]; exact Or.inr ⟨rfl, rfl⟩
       · simp only [hev, ↓reduceIte]
@@ -1178,22 +1178,22 @@ theorem explicitGridModel_isModel {q p c₁ c₂ tr : ℕ} {R : List ℕ} (hR : 
           refine List.mem_map.mpr ⟨(b, c₁ - 1), ?_, rfl⟩
           simp only [explicitBranchCoords, hi1, hev, ↓reduceIte, List.mem_append, List.mem_map, List.mem_range]
           by_cases hδ1 : δ = 1
-          · exact Or.inr (Or.inl (Or.inr ⟨b - a - 1, by change b - a - 1 < b - a; omega,
-              Prod.ext (by change a + 1 + (b - a - 1) = b; omega) (by change c₁ - δ = c₁ - 1; omega)⟩))
-          · exact Or.inr (Or.inr ⟨δ - 2, by change δ - 2 < δ - 1; omega,
-              Prod.ext rfl (by change c₁ - δ + 1 + (δ - 2) = c₁ - 1; omega)⟩)
+          · exact Or.inr (Or.inl (Or.inr ⟨b - a - 1, by change b - a - 1 < b - a; wr_omega,
+              Prod.ext (by change a + 1 + (b - a - 1) = b; wr_omega) (by change c₁ - δ = c₁ - 1; wr_omega)⟩))
+          · exact Or.inr (Or.inr ⟨δ - 2, by change δ - 2 < δ - 1; wr_omega,
+              Prod.ext rfl (by change c₁ - δ + 1 + (δ - 2) = c₁ - 1; wr_omega)⟩)
         have hB_in : agOrientCell q tr b c₁ ∈ explicitBranchCells q p c₁ c₂ tr R (i + 1) j := by
           have hmem := explicitBranchCells_mem_mark (q := q) (p := p) (R := R) (i := i + 1) (j := j) (le_refl c₁) hc₁₂ (tr := tr)
           simpa [agSlot, hpos_succ, b] using hmem
         split_ifs with htr
-        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := b) (c := c₁ - 1) hb (by omega)
+        · obtain ⟨hm, he⟩ := grid_edges_horiz (q := q) (r := b) (c := c₁ - 1) hb (by wr_omega)
           refine ⟨hm, agOrientCell q tr b (c₁ - 1), hEnd_in, agOrientCell q tr b c₁, hB_in, ?_⟩
-          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show c₁ - 1 + 1 = c₁ by omega]; exact Or.inl ⟨rfl, rfl⟩
-        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := c₁ - 1) (c := b) (by omega) hb
+          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show c₁ - 1 + 1 = c₁ by wr_omega]; exact Or.inl ⟨rfl, rfl⟩
+        · obtain ⟨hm, he⟩ := grid_edges_vert (q := q) (r := c₁ - 1) (c := b) (by wr_omega) hb
           refine ⟨hm, agOrientCell q tr b (c₁ - 1), hEnd_in, agOrientCell q tr b c₁, hB_in, ?_⟩
-          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show c₁ - 1 + 1 = c₁ by omega]; exact Or.inl ⟨rfl, rfl⟩
+          rw [he]; simp only [agOrientCell, htr, ↓reduceIte, show c₁ - 1 + 1 = c₁ by wr_omega]; exact Or.inl ⟨rfl, rfl⟩
   · rw [hbr_get x hx]
-    exact explicitBranchCells_nodup hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by omega))
+    exact explicitBranchCells_nodup hR (Nat.div_lt_of_lt_mul hx) (Nat.mod_lt x (by wr_omega))
 
 /-! ## Section 4: Explicit top-apex expansion and low-degree `K_h` certificate -/
 
@@ -1263,7 +1263,7 @@ theorem explicitTopApexModel_spec {q p : ℕ} {G : Graph} {M Mgrid : MinorModel}
     obtain ⟨hm, va, hva, vb, hvb, hgj⟩ := hM.2.2.2.2.2 ⟨j, hj⟩
     have hedge : (apexGrid q).edge ⟨j, hj⟩ = (apexGrid q).edges[j]'hj := rfl
     have hne' : ((apexGrid q).edge ⟨j, hj⟩).1 ≠ ((apexGrid q).edge ⟨j, hj⟩).2 := by
-      rw [hedge]; rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> intro heq <;> exact hne (by omega)
+      rw [hedge]; rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> intro heq <;> exact hne (by wr_omega)
     have hvne : va ≠ vb := fun h => by
       subst h; exact Set.disjoint_left.mp (hM.2.2.2.2.1 _ hval.1 _ hval.2 hne') hva hvb
     have hadj : G.adj.Adj va vb := ⟨hvne, G.edge ⟨M.edge.getD j 0, hm⟩, List.getElem_mem hm, hgj⟩
@@ -1396,7 +1396,7 @@ theorem explicitTopApexModel_spec {q p : ℕ} {G : Graph} {M Mgrid : MinorModel}
   · -- Joining edges of `M'`
     intro j
     obtain ⟨hmG, aG, haG, bG, hbG, hjnG⟩ := hMgrid.2.2.2.2.2 j
-    set eG := Mgrid.edge.getD j.1 0
+    wr_set eG := Mgrid.edge.getD j.1 0
     have hMe : M'.edge.getD j.1 0 = M.edge.getD eG 0 := by
       have hj' : j.1 < Mgrid.edge.length := by rw [hMgrid.2.1]; exact j.2
       change (Mgrid.edge.map fun e => M.edge.getD e 0).getD j.1 0 = M.edge.getD eG 0
@@ -1448,14 +1448,14 @@ lemma explicitTopApexModel_encode_le {p : ℕ} {G : Graph} {M Mgrid : MinorModel
       intro m; induction m with
       | nil => simp
       | cons a t ih =>
-        have h1 : (encList a).length = 1 + a.length := by simp [encList]; omega
-        simp only [List.map_cons, List.sum_cons, List.length_cons, h1, ih]; omega
-    rw [haux]; omega
+        have h1 : (encList a).length = 1 + a.length := by simp [encList]; wr_omega
+        simp only [List.map_cons, List.sum_cons, List.length_cons, h1, ih]; wr_omega
+    rw [haux]; wr_omega
   simp only [MinorModel.encode, List.length_cons, List.length_append, henc_len, encList, hbr_len,
     hedge_len, grid_m_eq, apexGridOutCap]
   have hpp : p * (p - 1) ≤ p * p := Nat.mul_le_mul_left p (Nat.sub_le p 1)
   have h3p : 3 * p * p = p * p + 2 * (p * p) := by ring
-  omega
+  wr_omega
 
 /-- **Low-degree `K_h` certificate**: given a `RootedTree` `T₀` on `S_apex = (M.branch.getD (q*q) []).toFinset`
 with parent edges in `G`, attachment vertices `attach : Fin (agNumY h p) → ℕ` in `S_apex` adjacent
@@ -1475,12 +1475,12 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
       (Finset.univ.filter fun idx : Fin (agNumY h p) => attach idx = v).card < agDeg p) :
     (completeGraph h).HasMinor G := by
   classical
-  set q := apexGridOrder h p
-  set d := agDeg p
-  set k := ktw18MatchingBound h
-  set side := agSide h p
-  set mgn := agMargin h p
-  set spc := agSpacing h
+  wr_set q := apexGridOrder h p
+  wr_set d := agDeg p
+  wr_set k := ktw18MatchingBound h
+  wr_set side := agSide h p
+  wr_set mgn := agMargin h p
+  wr_set spc := agSpacing h
   have hmax_h : max 2 h = h := max_eq_right hh2
   have hk_eq : ktw18MatchingBound (max 2 h) = k := by rw [hmax_h]
   have hmgn_ge : ktw18Margin h ≤ mgn := by dsimp only [mgn, agMargin]; rw [hmax_h]; exact le_max_right _ _
@@ -1493,14 +1493,14 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
   have hS_apex_lt : ∀ v ∈ S_apex, v < G.n := fun v hv =>
     hM.2.2.1 (q * q) (Nat.lt_succ_self _) v (by rwa [← hS_apex_coe, Finset.mem_coe])
   let leafOf : Fin (agNumY h p) → ℕ := fun idx => G.n + idx.1
-  have hleafOf_inj : Function.Injective leafOf := fun a b hEq => Fin.ext (by dsimp only [leafOf] at hEq; omega)
+  have hleafOf_inj : Function.Injective leafOf := fun a b hEq => Fin.ext (by dsimp only [leafOf] at hEq; wr_omega)
   let L : Finset ℕ := Finset.univ.image leafOf
   have hL_card : L.card = agNumY h p := by
     rw [Finset.card_image_of_injective _ hleafOf_inj, Finset.card_univ, Fintype.card_fin]
   have hL_ge : ∀ x ∈ L, G.n ≤ x := by
-    intro x hx; rcases Finset.mem_image.mp hx with ⟨idx, _, rfl⟩; dsimp only [leafOf]; omega
+    intro x hx; rcases Finset.mem_image.mp hx with ⟨idx, _, rfl⟩; dsimp only [leafOf]; wr_omega
   have hS_disj_L : Disjoint S_apex L := by
-    rw [Finset.disjoint_left]; intro v hv hL; have := hS_apex_lt v hv; have := hL_ge v hL; omega
+    rw [Finset.disjoint_left]; intro v hv hL; have := hS_apex_lt v hv; have := hL_ge v hL; wr_omega
   let T_ext : RootedTree := {
     nodes := S_apex ∪ L
     root := T₀.root
@@ -1516,27 +1516,27 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
           rcases Finset.mem_union.mp hv with hvS | hvL
           · exact hvS
           · rcases Finset.mem_image.mp hvL with ⟨idx, _, rfl⟩
-            exact (hh ⟨by dsimp only [leafOf]; omega, by dsimp only [leafOf]; omega⟩).elim
+            exact (hh ⟨by dsimp only [leafOf]; wr_omega, by dsimp only [leafOf]; wr_omega⟩).elim
         exact Finset.mem_union_left _ (hT₀_S ▸ T₀.par_mem v (hT₀_S ▸ hvS) hne)
     depth_par := fun v hv hne => by
       split_ifs with hh hh2'
       · have hat_lt : attach ⟨v - G.n, hh.2⟩ < G.n :=
           hM.2.2.1 (q * q) (Nat.lt_succ_self _) _ (hattach_mem _)
-        omega
-      · omega
+        wr_omega
+      · wr_omega
       · have hvS : v ∈ S_apex := by
           rcases Finset.mem_union.mp hv with hvS | hvL
           · exact hvS
           · rcases Finset.mem_image.mp hvL with ⟨idx, _, rfl⟩
-            exact (hh ⟨by dsimp only [leafOf]; omega, by dsimp only [leafOf]; omega⟩).elim
+            exact (hh ⟨by dsimp only [leafOf]; wr_omega, by dsimp only [leafOf]; wr_omega⟩).elim
         have hpS : T₀.par v ∈ S_apex := hT₀_S ▸ T₀.par_mem v (hT₀_S ▸ hvS) hne
         have hp_lt := hS_apex_lt _ hpS
-        omega
+        wr_omega
       · have hvS : v ∈ S_apex := by
           rcases Finset.mem_union.mp hv with hvS | hvL
           · exact hvS
           · rcases Finset.mem_image.mp hvL with ⟨idx, _, rfl⟩
-            exact (hh ⟨by dsimp only [leafOf]; omega, by dsimp only [leafOf]; omega⟩).elim
+            exact (hh ⟨by dsimp only [leafOf]; wr_omega, by dsimp only [leafOf]; wr_omega⟩).elim
         exact T₀.depth_par v (hT₀_S ▸ hvS) hne
   }
   have hL_ne : L.Nonempty := ⟨leafOf ⟨0, agNumY_pos h p⟩, Finset.mem_image_of_mem _ (Finset.mem_univ _)⟩
@@ -1547,17 +1547,17 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
     exact ⟨hL_sub_ext hx, ⟨x, Finset.mem_inter.mpr ⟨T_ext.self_mem_subtree (hL_sub_ext hx), hx⟩⟩⟩
   have hT_root_nL : T.root ∉ L := fun hL => by
     have h1 := hS_apex_lt T₀.root (hT₀_S ▸ T₀.root_mem)
-    have h2 := hL_ge T₀.root hL; omega
+    have h2 := hL_ge T₀.root hL; wr_omega
   have hT_nonleaf_in_S : ∀ v ∈ T.nodes, v ∉ L → v ∈ S_apex := fun v hv hvL =>
     (Finset.mem_union.mp (Finset.mem_filter.mp hv).1).resolve_right hvL
   have hT_par_S : ∀ v ∈ S_apex, T_ext.par v = T₀.par v := fun v hv => by
     have hv_lt := hS_apex_lt v hv
-    dsimp only [T_ext]; split_ifs with hh <;> [omega; rfl]
+    dsimp only [T_ext]; split_ifs with hh <;> [wr_omega; rfl]
   have hT_leaf_par : ∀ idx : Fin (agNumY h p), T.par (leafOf idx) = attach idx := fun idx => by
     change T_ext.par (G.n + idx.1) = attach idx
     dsimp only [T_ext]; split_ifs with hh
-    · congr 1; exact Fin.ext (by show G.n + idx.1 - G.n = idx.1; omega)
-    · exfalso; exact hh ⟨by omega, by omega⟩
+    · congr 1; exact Fin.ext (by show G.n + idx.1 - G.n = idx.1; wr_omega)
+    · exfalso; exact hh ⟨by wr_omega, by wr_omega⟩
   have hT_leaf : ∀ x ∈ L, T.children x = ∅ := by
     intro x hx
     rw [Finset.eq_empty_iff_forall_notMem]
@@ -1595,7 +1595,7 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
             rw [hT_par_S x hx]; exact hT₀_S ▸ T₀.par_mem x (hT₀_S ▸ hx) hne
           have hdp : T_ext.depth (T_ext.par x) < T_ext.depth x :=
             T_ext.depth_par x (Finset.mem_union_left _ hx) hne
-          have hrec := ih (T_ext.par x) hpS (by omega) hp
+          have hrec := ih (T_ext.par x) hpS (by wr_omega) hp
           rw [hT_par_S x hx] at hrec
           exact T₀.isAnc_of_isAnc_par (hT₀_S ▸ hx) hne hrec
     exact hgo (T_ext.depth b) b hb (le_refl _) hanc
@@ -1622,7 +1622,7 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
         refine ⟨idx, ?_⟩
         have hanc_leaf : T_ext.isAnc c (leafOf idx) := ((T_ext.mem_subtree_iff).mp hx_sub).2
         have hne_cl : c ≠ leafOf idx := fun h => by
-          have := hS_apex_lt c hcS; have := hL_ge (leafOf idx) hx_L; omega
+          have := hS_apex_lt c hcS; have := hL_ge (leafOf idx) hx_L; wr_omega
         have hstep := (T_ext.isAnc_iff_eq_or_par (hL_sub_ext hx_L)).mp hanc_leaf
         rcases hstep with heq | ⟨_, hanc_par⟩
         · exact (hne_cl heq).elim
@@ -1639,13 +1639,13 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
       Finset.card_image_of_injective _ hleafOf_inj
     have hlt := hlow v (hT₀_S ▸ hvS)
     dsimp only [A, d] at hcard_le hlt ⊢
-    omega
+    wr_omega
   -- Now run the EXACT low-degree conclusion (`kps_claim_5_9` + `ktw18_lemma_4_3` + `gridPlusMatching_minor_of_apexModel`)!
   obtain ⟨P, a, b, hP_path, hP_disj⟩ :=
     RootedTree.kps_claim_5_9 d (agDeg_ge_two p) T.nodes.card T L rfl hL_sub_T hT_root_nL hT_leaf hdeg
   have hk_le : k ≤ L.card / d := by
     rw [hL_card]
-    exact (Nat.le_div_iff_mul_le (by have := agDeg_ge_two p; omega)).mpr (by rw [Nat.mul_comm]; exact hside_sq)
+    exact (Nat.le_div_iff_mul_le (by have := agDeg_ge_two p; wr_omega)).mpr (by rw [Nat.mul_comm]; exact hside_sq)
   have hidxA_ex : ∀ m : Fin k, ∃ idx : Fin (agNumY h p), a ⟨m.1, lt_of_lt_of_le m.2 hk_le⟩ = leafOf idx := by
     intro m; rcases Finset.mem_image.mp (hP_path ⟨m.1, lt_of_lt_of_le m.2 hk_le⟩).1 with ⟨idx, _, hEq⟩
     exact ⟨idx, hEq.symm⟩
@@ -1674,12 +1674,12 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
           cases xs with
           | nil => rw [hPe] at hhd htl; simp at hhd htl; exact (hab_ne (hhd.symm.trans htl)).elim
           | cons _ _ => simp
-      have hlen2 : (P mf).length = 2 := by omega
-      have hst0 := hstep 0 (by omega)
-      have h0 : (P mf)[0]'(by omega) = a mf := by
-        rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at hhd; exact Option.some.inj hhd
-      have h1 : (P mf)[1]'(by omega) = b mf := by
-        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at htl
+      have hlen2 : (P mf).length = 2 := by wr_omega
+      have hst0 := hstep 0 (by wr_omega)
+      have h0 : (P mf)[0]'(by wr_omega) = a mf := by
+        rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hhd; exact Option.some.inj hhd
+      have h1 : (P mf)[1]'(by wr_omega) = b mf := by
+        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at htl
         simpa [hlen2] using Option.some.inj htl
       rw [h0, h1] at hst0
       rcases hst0 with ⟨hne1, hpar1⟩ | ⟨hne2, hpar2⟩
@@ -1688,61 +1688,61 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
       · have hc : b mf ∈ T.children (a mf) := (T.mem_children_iff).mpr ⟨hL_sub_T hbL, hne2, hpar2⟩
         rw [hT_leaf (a mf) haL] at hc; exact Finset.notMem_empty _ hc
     have hmid_len : (midP m).length = (P mf).length - 2 := by
-      dsimp only [midP, mf]; rw [List.length_dropLast, List.length_tail]; omega
+      dsimp only [midP, mf]; rw [List.length_dropLast, List.length_tail]; wr_omega
     have hmid_get : ∀ (j : ℕ) (hj : j < (midP m).length),
-        (midP m)[j]'hj = (P mf)[j + 1]'(by omega) := fun j hj => by
+        (midP m)[j]'hj = (P mf)[j + 1]'(by wr_omega) := fun j hj => by
       dsimp only [midP, mf]; rw [List.getElem_dropLast, List.getElem_tail]
     have hmid_nL : ∀ w ∈ midP m, w ∈ T.nodes ∧ w ∉ L := by
       intro w hw; rcases List.mem_iff_getElem.mp hw with ⟨j, hj, rfl⟩
       rw [hmid_get j hj]
-      exact ⟨hmem _ (List.getElem_mem _), hint (j + 1) (by omega) (by omega) (by omega)⟩
+      exact ⟨hmem _ (List.getElem_mem _), hint (j + 1) (by wr_omega) (by wr_omega) (by wr_omega)⟩
     have hmid_in_apex : ∀ w ∈ midP m, w ∈ M.branchSet (q * q) := by
       intro w hw; have ⟨hwT, hwnL⟩ := hmid_nL w hw
       have hwS := hT_nonleaf_in_S w hwT hwnL; rwa [← Finset.mem_coe, hS_apex_coe] at hwS
     have hmid_ne : midP m ≠ [] := fun hnil => by
       have hlen0 : (midP m).length = 0 := by rw [hnil]; rfl
-      omega
+      wr_omega
     have hmid_conn : G.IsConnectedSet {v | v ∈ midP m} := by
       apply isConnectedSet_of_chain hmid_ne
       intro j hj
-      rw [hmid_get j (by omega), hmid_get (j + 1) hj]
-      have hst := hstep (j + 1) (by omega)
-      have h1T := hmem _ (List.getElem_mem (by omega : j + 1 < (P mf).length))
-      have h2T := hmem _ (List.getElem_mem (by omega : j + 2 < (P mf).length))
-      have h1nL := hint (j + 1) (by omega) (by omega) (by omega)
-      have h2nL := hint (j + 2) (by omega) (by omega) (by omega)
+      rw [hmid_get j (by wr_omega), hmid_get (j + 1) hj]
+      have hst := hstep (j + 1) (by wr_omega)
+      have h1T := hmem _ (List.getElem_mem (by wr_omega : j + 1 < (P mf).length))
+      have h2T := hmem _ (List.getElem_mem (by wr_omega : j + 2 < (P mf).length))
+      have h1nL := hint (j + 1) (by wr_omega) (by wr_omega) (by wr_omega)
+      have h2nL := hint (j + 2) (by wr_omega) (by wr_omega) (by wr_omega)
       rcases hst with ⟨hne1, hpar1⟩ | ⟨hne2, hpar2⟩
       · exact hpar1 ▸ hT_par_edge _ h1T h1nL hne1
       · have hadj := hT_par_edge _ h2T h2nL hne2
-        have hadj' : G.adj.Adj ((P mf)[j + 1 + 1]'(by omega)) ((P mf)[j + 1]'(by omega)) :=
+        have hadj' : G.adj.Adj ((P mf)[j + 1 + 1]'(by wr_omega)) ((P mf)[j + 1]'(by wr_omega)) :=
           hpar2 ▸ hadj
         exact hadj'.symm
-    have hmid_first : (midP m)[0]'(by omega) = attach (idxA m) := by
-      rw [hmid_get 0 (by omega)]
-      have hst0 := hstep 0 (by omega)
-      have h0 : (P mf)[0]'(by omega) = a mf := by
-        rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at hhd; exact Option.some.inj hhd
+    have hmid_first : (midP m)[0]'(by wr_omega) = attach (idxA m) := by
+      rw [hmid_get 0 (by wr_omega)]
+      have hst0 := hstep 0 (by wr_omega)
+      have h0 : (P mf)[0]'(by wr_omega) = a mf := by
+        rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hhd; exact Option.some.inj hhd
       rw [h0] at hst0
       rcases hst0 with ⟨_, hpar⟩ | ⟨hne2, hpar2⟩
       · rw [← hpar, hidxA m, hT_leaf_par]
-      · have hc : (P mf)[1]'(by omega) ∈ T.children (a mf) :=
+      · have hc : (P mf)[1]'(by wr_omega) ∈ T.children (a mf) :=
           (T.mem_children_iff).mpr ⟨hmem _ (List.getElem_mem _), hne2, hpar2⟩
         rw [hT_leaf _ haL] at hc; exact (Finset.notMem_empty _ hc).elim
-    have hmid_last : (midP m)[(midP m).length - 1]'(by omega) = attach (idxB m) := by
-      rw [hmid_get ((midP m).length - 1) (by omega)]
-      have heq_idx : (P mf)[(midP m).length - 1 + 1]'(by omega) = (P mf)[(P mf).length - 2]'(by omega) := by
-        congr 1; omega
+    have hmid_last : (midP m)[(midP m).length - 1]'(by wr_omega) = attach (idxB m) := by
+      rw [hmid_get ((midP m).length - 1) (by wr_omega)]
+      have heq_idx : (P mf)[(midP m).length - 1 + 1]'(by wr_omega) = (P mf)[(P mf).length - 2]'(by wr_omega) := by
+        congr 1; wr_omega
       rw [heq_idx]
-      have hstL := hstep ((P mf).length - 2) (by omega)
-      have hL_eq : (P mf)[(P mf).length - 2 + 1]'(by omega) = b mf := by
-        have h1 : (P mf)[(P mf).length - 2 + 1]'(by omega) = (P mf)[(P mf).length - 1]'(by omega) := by
-          congr 1; omega
+      have hstL := hstep ((P mf).length - 2) (by wr_omega)
+      have hL_eq : (P mf)[(P mf).length - 2 + 1]'(by wr_omega) = b mf := by
+        have h1 : (P mf)[(P mf).length - 2 + 1]'(by wr_omega) = (P mf)[(P mf).length - 1]'(by wr_omega) := by
+          congr 1; wr_omega
         rw [h1]
-        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at htl
+        rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at htl
         exact Option.some.inj htl
       rw [hL_eq] at hstL
       rcases hstL with ⟨hne1, hpar1⟩ | ⟨_, hpar2⟩
-      · have hc : (P mf)[(P mf).length - 2]'(by omega) ∈ T.children (b mf) :=
+      · have hc : (P mf)[(P mf).length - 2]'(by wr_omega) ∈ T.children (b mf) :=
           (T.mem_children_iff).mpr ⟨hmem _ (List.getElem_mem _), hne1, hpar1⟩
         rw [hT_leaf _ hbL] at hc; exact (Finset.notMem_empty _ hc).elim
       · rw [← hpar2, hidxB m, hT_leaf_par]
@@ -1793,8 +1793,8 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
     ktw18_lemma_4_3 hh2 (le_refl k) (R := q) (C := q) rfl
       (fun u v ⟨hne, e, he, hjoins⟩ => ⟨hne, e, List.mem_append_left _ he, hjoins⟩)
       (fun m => agCoordY h p (idxA m).1) (fun m => agCoordY h p (idxB m).1)
-      (fun m => by have := agCoordY_box (idxA m).2; omega)
-      (fun m => by have := agCoordY_box (idxB m).2; omega)
+      (fun m => by have := agCoordY_box (idxA m).2; wr_omega)
+      (fun m => by have := agCoordY_box (idxB m).2; wr_omega)
       (fun m₁ m₂ => by rw [← hspc_eq]; exact agCoordY_sep (idxA m₁).2 (idxB m₂).2 (fun h => hAB_ne m₁ m₂ (Fin.ext h)))
       (fun m₁ m₂ hne => by rw [← hspc_eq]; exact agCoordY_sep (idxA m₁).2 (idxA m₂).2 (fun h => hne (hAA_inj (Fin.ext h))))
       (fun m₁ m₂ hne => by rw [← hspc_eq]; exact agCoordY_sep (idxB m₁).2 (idxB m₂).2 (fun h => hne (hBB_inj (Fin.ext h))))
@@ -1811,7 +1811,7 @@ theorem completeGraph_minor_of_lowDeg_apexTree {h p : ℕ} {G : Graph} {M : Mino
     simp only [completeGraph, List.mem_flatMap, List.mem_range, List.mem_filterMap] at he
     rcases he with ⟨a, _, b, _, hopt⟩
     split_ifs at hopt with hab
-    simp only [Option.some.injEq] at hopt; subst hopt; omega
+    simp only [Option.some.injEq] at hopt; subst hopt; wr_omega
   exact hasMinor_trans (completeGraph_isValid h) hKh_nl hH_val hKh_H hH_G
 
 /-! ## Section 5: Word-RAM specification for `[KPS, Lemma 5.7]` -/

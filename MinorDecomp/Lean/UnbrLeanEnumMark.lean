@@ -204,10 +204,10 @@ theorem wsNbrMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_enter ⟨n, N, D, R, M, u⟩ with hu hNn hM
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[u]'(by omega) = start N u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[u + 1]'(by omega) = start N u + (N u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[u]'(by wr_omega) = start N u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[u + 1]'(by wr_omega) = start N u + (N u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -221,14 +221,14 @@ theorem wsNbrMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     35 * (start N u + (N u).length - j) + 5,
     [Assn.list o (offsets n N), Assn.list nb (targets n N), Assn.list st (wsSt n D R),
       Assn.list nm (wsMarks n (M ∪ (((N u).take (j - start N u)).toFinset \ (D \ R))))]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by omega⟩
-    have hr : r < (N u).length := by omega
-    rw [Nat.add_sub_cancel_left, show start N u + r + 1 - start N u = r + 1 by omega,
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by wr_omega⟩
+    have hr : r < (N u).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start N u + r + 1 - start N u = r + 1 by wr_omega,
       union_take_succ_sdiff hr]
     have hlt := length_targets n N
     have hsu := start_succ N u
-    have hsn := start_mono N (show u + 1 ≤ n by omega)
-    have hT : (targets n N)[start N u + r]'(by omega) = (N u)[r] := by
+    have hsn := start_mono N (show u + 1 ≤ n by wr_omega)
+    have hT : (targets n N)[start N u + r]'(by wr_omega) = (N u)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr, List.getD_eq_getElem _ _ hr]
     have hx : (N u)[r] < n := hNn u hu _ (List.getElem_mem hr)
     generalize hS : M ∪ (((N u).take r).toFinset \ (D \ R)) = S
@@ -260,7 +260,7 @@ theorem wsNbrMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           by_contra h; simp [h] at hcond_1
         rw [Finset.insert_eq_of_mem hxS]
         sep_run
-  · rw [show start N u + (N u).length - start N u = (N u).length by omega, List.take_length]
+  · rw [show start N u + (N u).length - start N u = (N u).length by wr_omega, List.take_length]
     sep_apply (adj_eq o nb n N)
     sep_run
 
@@ -318,7 +318,7 @@ theorem wsMarkAll_meets {w : ℕ} {p : Program} {f mk : ℕ} (hp : p.procs[f]? =
     (45 * s + 50) * (Dl.length - i) + 3,
     [Assn.adj o nb n N, Assn.list st (wsSt n Dl.toFinset R),
       Assn.list nm (wsMarks n (wsNB N (wsPre Dl R i) \ (Dl.toFinset \ R))), Assn.list dP buf]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hus : (N Dl[i]).length < s := hDs _ (List.getElem_mem hhi)
     have hMn : wsNB N (wsPre Dl R i) \ (Dl.toFinset \ R) ⊆ Finset.range n :=
@@ -414,14 +414,14 @@ theorem wsNbrClear_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   sep_words
   have hn : n < 2 ^ w := by
     have h1 := length_offsets n N
-    have h2 : offsets n N ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have h2 : offsets n N ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     simp only [ne_eq, h2, not_false_eq_true, forall_const] at *
-    omega
+    wr_omega
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[u]'(by omega) = start N u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[u + 1]'(by omega) = start N u + (N u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[u]'(by wr_omega) = start N u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[u + 1]'(by wr_omega) = start N u + (N u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -437,14 +437,14 @@ theorem wsNbrClear_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
     35 * (start N u + (N u).length - j) + 5,
     [Assn.list o (offsets n N), Assn.list nb (targets n N), Assn.list xm (wsMarks n X),
       Assn.list nm (wsMarks n (M \ ((N u).take (j - start N u)).toFinset))]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by omega⟩
-    have hr : r < (N u).length := by omega
-    rw [Nat.add_sub_cancel_left, show start N u + r + 1 - start N u = r + 1 by omega,
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N u + r := ⟨j - start N u, by wr_omega⟩
+    have hr : r < (N u).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start N u + r + 1 - start N u = r + 1 by wr_omega,
       union_inter_take_succ hr, sdiff_take_succ hr]
     have hlt := length_targets n N
     have hsu := start_succ N u
-    have hsn := start_mono N (show u + 1 ≤ n by omega)
-    have hTg : (targets n N)[start N u + r]'(by omega) = (N u)[r] := by
+    have hsn := start_mono N (show u + 1 ≤ n by wr_omega)
+    have hTg : (targets n N)[start N u + r]'(by wr_omega) = (N u)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr, List.getD_eq_getElem _ _ hr]
     have hx : (N u)[r] < n := hNn u hu _ (List.getElem_mem hr)
     have hTn : T ∪ (M ∩ ((N u).take r).toFinset) ⊆ Finset.range n :=
@@ -475,12 +475,12 @@ theorem wsNbrClear_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       rw [wsMarks_set_zero]
       sep_step
       all_goals rw [getElem_wsMarks, hTg] at *
-      all_goals first | exact hcX.symm | (rw [← hcX]; omega)
+      all_goals first | exact hcX.symm | (rw [← hcX]; wr_omega)
     · rw [getElem_wsMarks, hTg] at hcond
       have hxM : (N u)[r] ∉ Mr := fun h => by simp [h] at hcond
       rw [ite_eq_right hxM, Finset.erase_eq_of_notMem hxM]
       sep_run
-  · rw [show start N u + (N u).length - start N u = (N u).length by omega, List.take_length]
+  · rw [show start N u + (N u).length - start N u = (N u).length by wr_omega, List.take_length]
     sep_apply (adj_eq o nb n N)
     sep_run
 
@@ -533,7 +533,7 @@ theorem wsClearAll_meets {w : ℕ} {p : Program} {f cl : ℕ} (hp : p.procs[f]? 
       x.2.2.2.2.1.length * (45 * x.2.2.1 + 60) + 20) := by
   sep_enter ⟨n, N, s, X, Dl, buf, R⟩ with hNn hDn hDs hpre hw
   sep_step
-  set K := wsNB N (Dl.toFinset \ R) \ (Dl.toFinset \ R) with hK
+  wr_set K := wsNB N (Dl.toFinset \ R) \ (Dl.toFinset \ R) with hK
   have hKn : K ⊆ Finset.range n :=
     Finset.sdiff_subset.trans (wsNB_subset_range hNn (fun u hu => Finset.mem_range.mpr
       (hDn u (List.mem_toFinset.mp (Finset.mem_sdiff.mp hu).1))))
@@ -549,7 +549,7 @@ theorem wsClearAll_meets {w : ℕ} {p : Program} {f cl : ℕ} (hp : p.procs[f]? 
     (45 * s + 50) * (Dl.length - i) + 3,
     [Assn.adj o nb n N, Assn.list st (wsSt n Dl.toFinset R), Assn.list xm (wsMarks n X),
       Assn.list nm (wsMarks n (K \ wsNB N (wsPre Dl R i))), Assn.list dP buf]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hus : (N Dl[i]).length < s := hDs _ (List.getElem_mem hhi)
     have hMn : K \ wsNB N (wsPre Dl R i) ⊆ Finset.range n := Finset.sdiff_subset.trans hKn

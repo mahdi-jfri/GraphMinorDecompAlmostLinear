@@ -74,7 +74,7 @@ theorem ConnChipStarInitIn.result_centerSize {x : ConnChipStarInitIn} {q : ConnC
     simpa only [ConnChipStarInitIn.prepared,hqi] using h.2.1.cursor
   rw [x.result_eq h]
   change (x.loop.S.nSize.set 0 (x.loop.m+q.S.adhNext-1)).getD 0 0 = _
-  rw [List.getD_eq_getElem?_getD,List.getElem?_set_self (by rw [hS.len_nSize]; omega),Option.getD_some]
-  omega
+  rw [List.getD_eq_getElem?_getD,List.getElem?_set_self (by rw [hS.len_nSize]; wr_omega),Option.getD_some]
+  wr_omega
 
 end MinorDecomp

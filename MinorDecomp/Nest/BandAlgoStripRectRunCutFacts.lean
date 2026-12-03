@@ -69,7 +69,7 @@ theorem bandRect_lcFlagsFin_lift {M M' : NodeMap} {fs : List ℕ} (h : ∀ z ∈
   | nil => rfl
   | cons a fs ih =>
     have ha : a < M.F := h a (by simp)
-    rw [bandRect_lcFlagsFin_cons ha, bandRect_lcFlagsFin_cons (show a < M'.F by omega),
+    rw [bandRect_lcFlagsFin_cons ha, bandRect_lcFlagsFin_cons (show a < M'.F by wr_omega),
       List.map_cons, ih fun z hz => h z (by simp [hz])]
     congr 1
     exact Fin.ext (hf _)
@@ -98,7 +98,7 @@ theorem bandRect_peel_labEnc (M : NodeMap) (C kept : List (Fin M.F)) {cap : ℕ}
   have hi : i < kept.length := by simpa using h1
   have hk := kept[i].2
   simp only [List.getElem_map, nodeMapLabEnc, tab, List.getElem_range]
-  rw [List.getD_eq_getElem _ _ (by simp; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega)]
   simp only [List.getElem_map, List.getElem_range]
   rw [NodeMap.labN_val M kept[i]]
   simp [NodeMap.labN, concretePeelMap, hi]
@@ -124,8 +124,8 @@ theorem bandRect_tx_getD_len (Ps : List Path) {r : ℕ} (hr : r < Ps.length) :
 theorem bandRect_refineCellAtCorners_F_le (M : NodeMap) (cs : List (Fin M.F)) :
     (refineCellAtCorners M cs).F ≤ M.F + 12 := by
   match cs with
-  | [x₀, x₁] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; omega
-  | [x₀, x₁, x₂] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; omega
+  | [x₀, x₁] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; wr_omega
+  | [x₀, x₁, x₂] => unfold refineCellAtCorners; dsimp only [NodeMap.addEdge, Map.addEdge]; wr_omega
   | [] | [_] | _ :: _ :: _ :: _ :: _ => simp [refineCellAtCorners]
 
 /-- Refining a cell adds at most `12` flags. -/
@@ -134,7 +134,7 @@ theorem bandRect_refineCellDet_F_le (M : NodeMap) (c : Cell) :
   unfold refineCellDet
   split_ifs
   · exact bandRect_refineCellAtCorners_F_le M _
-  · omega
+  · wr_omega
 
 /-- Refining a list of cells adds at most `12` flags for each cell. -/
 theorem bandRect_refineCellsListDet_F_le (M : NodeMap) (cs : List Cell) :
@@ -145,7 +145,7 @@ theorem bandRect_refineCellsListDet_F_le (M : NodeMap) (cs : List Cell) :
     have h1 := bandRect_refineCellDet_F_le M c
     have h2 := ih (refineCellDet M c)
     simp only [refineCellsListDet, List.length_cons] at h2 ⊢
-    omega
+    wr_omega
 
 /-- Refining the cells other than the center adds at most `12` flags for each cell. -/
 theorem bandRect_refineOrdCellsDet_F_le (M : NodeMap) (cells : List Cell) (center : ℕ) :
@@ -157,7 +157,7 @@ theorem bandRect_refineOrdCellsDet_F_le (M : NodeMap) (cells : List Cell) (cente
       fun i => cells[i]).length ≤ cells.length := by
     rw [List.length_map]
     exact le_trans (List.length_filter_le _ _) (by simp)
-  omega
+  wr_omega
 
 /-! ### The tables of the trace -/
 
@@ -241,7 +241,7 @@ theorem bandRect_side_eq {M : Map} {C : List (Fin M.F)} {f : Fin M.F} {side : Li
     (hbin : ∀ z < M.F, side.getD z 0 = 0 ∨ side.getD z 0 = 1) : side = lcSideMaskDet M C f := by
   apply List.ext_getElem (by rw [hlen, lcSideMaskDet_length])
   intro i h1 h2
-  have hi : i < M.F := by omega
+  have hi : i < M.F := by wr_omega
   have e1 : side.getD i 0 = 1 ↔ M.SameFaceSide C f ⟨i, hi⟩ := hiff ⟨i, hi⟩
   have e2 : (lcSideMaskDet M C f).getD i 0 = 1 ↔ M.SameFaceSide C f ⟨i, hi⟩ :=
     lcSideMaskDet_getD_eq_one M C f ⟨i, hi⟩
@@ -327,8 +327,8 @@ theorem mtr_F_le (h : BandStripFacts x) (g : x.Guards) :
          face := ((x.sp.R_st.map.rimFold (x.cs1G g.hOut)).t2 ⟨x.sp.R_st.map.F + 2, ‹_›⟩).1 } ::
         x.sp.R_st.cells) 0
     simp only [List.length_cons] at this
-    omega
-  · omega
+    wr_omega
+  · wr_omega
 
 /-- **The trace of the tables.** Tracing a path of the strip society with the node mask, the
 table of the cells of the edges, and the chord table of the refined map gives the trace that

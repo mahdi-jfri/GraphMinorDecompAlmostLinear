@@ -174,7 +174,7 @@ private theorem le_dynEnd : ∀ (ps : List (ℕ × ℕ)) (a n : ℕ), dynAdj ((a
     obtain ⟨hb, hps⟩ := h
     have := le_dynEnd ps b k hps
     simp only [dynEnd]
-    omega
+    wr_omega
 
 /-- **Blocks that follow one another make one block**, from the start of the first to the end of
 the last, by `Assn.block_add` on each step. -/
@@ -187,7 +187,7 @@ private theorem dynBlocks_eq : ∀ (ps : List (ℕ × ℕ)) (a n : ℕ), dynAdj 
     subst hb
     rw [dynBlocks.eq_2, dynBlocks_eq ps (a + n) k hps, ← Assn.block_add]
     simp only [dynEnd]
-    exact congrArg (Assn.block a) (by omega)
+    exact congrArg (Assn.block a) (by wr_omega)
 
 /-- The blocks of the layout, in the order of the memory. -/
 private def dynLayoutBlocks (hp cap : ℕ) (h : DynHdr) : List (ℕ × ℕ) :=
@@ -212,10 +212,10 @@ private theorem dynLayoutBlocks_eq {hp cap : ℕ} {h : DynHdr} (hpk : h.PackedAt
   · simp only [dynAdj, and_true]
     generalize dynWitCtxWords h = cw at h17 ⊢
     generalize dynScrZeroWords h = zw at h19 ⊢
-    exact ⟨trivial, by omega, trivial, by omega, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
-      h14, h15, h16, h17, h18, trivial, by omega⟩
+    exact ⟨trivial, by wr_omega, trivial, by wr_omega, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13,
+      h14, h15, h16, h17, h18, trivial, by wr_omega⟩
   · simp only [dynEnd]
-    exact congrArg (Assn.block hp) (by omega)
+    exact congrArg (Assn.block hp) (by wr_omega)
 
 /-- **The representation owns the block `[hp, hp + cap)`.** Each array has the size that the
 invariant gives (`FlatTD.WellSized` and the parameters of the header), so it lies in the block
@@ -257,7 +257,7 @@ theorem dynRep_le_block {numColors : ℕ} (w M k Cpot : ℕ) (φ : MSO2Formula n
     unfold dynWitCtxWords
     rw [hk, hn, hell, hnc, hQ]
     simp [witCtxList, encodeWitDelta_length]
-    omega
+    wr_omega
   have hacc : (acceptTableList (witnessDTA (dynEllAut h.k) numColors φ)).length = h.Q := by
     rw [hk, hQ]; simp [acceptTableList]
   have hcred : $ ((Cpot * tdPotential (leanDynWidth k) D.toRootedTD : ℕ) : ℤ) * Assn.gc ≤

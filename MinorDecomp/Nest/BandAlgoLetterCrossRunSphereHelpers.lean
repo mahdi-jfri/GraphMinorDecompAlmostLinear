@@ -76,12 +76,12 @@ public theorem lcRunRange_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i =>
     ⟨[k, pOut, i], i ≤ k, 25 * (k - i) + 4,
      [Assn.list pOut (List.range i ++ List.replicate (k - i) 0)]⟩)
-  · have hi : i < k := by omega
+  · have hi : i < k := by wr_omega
     have hset : (List.range i ++ List.replicate (k - i) 0).set i i =
         List.range (i + 1) ++ List.replicate (k - (i + 1)) 0 := by
-      have h := surf_set_acc (List.range i) (show 0 < k - i by omega) i
+      have h := surf_set_acc (List.range i) (show 0 < k - i by wr_omega) i
       rw [List.length_range] at h
-      rw [h, List.range_succ, show k - i - 1 = k - (i + 1) by omega]
+      rw [h, List.range_succ, show k - i - 1 = k - (i + 1) by wr_omega]
     sep_run
   · sep_apply (show Assn.list pOut (List.range k ++ List.replicate (k - k) 0) =
       Assn.list pOut (List.range k) by simp)
@@ -132,10 +132,10 @@ public theorem lcRunRailOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcRunRailOffsSpec w).withCost fun Ps _ => lcRunRailOffsCost Ps.length) := by
   sep_enter Ps with hpL hpO hw2
   dsimp only [lcRunRailOffsCost]
-  set E := (Transaction.mk Ps).encode with hE
+  wr_set E := (Transaction.mk Ps).encode with hE
   have hEL : E.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp only [hE, Transaction.encode, List.length_cons]; omega
-  set offs := lcRunTxPathOffs Ps with hoffs
+    simp only [hE, Transaction.encode, List.length_cons]; wr_omega
+  wr_set offs := lcRunTxPathOffs Ps with hoffs
   have hoffsL : offs.length = Ps.length := by simp [offs, lcRunTxPathOffs]
   sep_apply (show Assn.free pOut Ps.length = Assn.list pOut (offs.take 0 ++ List.replicate (Ps.length - 0) 0) by
     simp [Assn.free])
@@ -145,7 +145,7 @@ public theorem lcRunRailOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
      i ≤ Ps.length, 45 * (Ps.length - i) + 4,
      [Assn.list pL E,
       Assn.list pOut (offs.take i ++ List.replicate (Ps.length - i) 0)]⟩) with ⟨n10, n20⟩
-  · have hi : i < Ps.length := by omega
+  · have hi : i < Ps.length := by wr_omega
     have hpre := glue_path_prefix hi
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields Ps[i]
     have h1 := glue_path_flatMap_take_succ Ps hi
@@ -157,38 +157,38 @@ public theorem lcRunRailOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
         _ = ((Ps.take (i + 1)).flatMap Path.encode ++
               (Ps.drop (i + 1)).flatMap Path.encode).length := (List.length_append).symm
         _ = (Ps.flatMap Path.encode).length := by rw [← List.flatMap_append, ← hsp]
-    have hoff_i : offs[i]'(by omega) = 1 + ((Ps.take i).flatMap Path.encode).length := by
+    have hoff_i : offs[i]'(by wr_omega) = 1 + ((Ps.take i).flatMap Path.encode).length := by
       simp [offs, lcRunTxPathOffs]
     have hset : (offs.take i ++ List.replicate (Ps.length - i) 0).set i
         (1 + ((Ps.take i).flatMap Path.encode).length) =
         offs.take (i + 1) ++ List.replicate (Ps.length - (i + 1)) 0 := by
-      have h := surf_set_acc (offs.take i) (show 0 < Ps.length - i by omega)
+      have h := surf_set_acc (offs.take i) (show 0 < Ps.length - i by wr_omega)
         (1 + ((Ps.take i).flatMap Path.encode).length)
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, ← hoff_i, List.take_succ_eq_append_getElem (by omega),
-        show Ps.length - i - 1 = Ps.length - (i + 1) by omega]
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, ← hoff_i, List.take_succ_eq_append_getElem (by wr_omega),
+        show Ps.length - i - 1 = Ps.length - (i + 1) by wr_omega]
     obtain ⟨rest, hrest⟩ := hpre
     have hEd : ∀ d (hd : d < Ps[i].encode.length),
-        E[1 + ((Ps.take i).flatMap Path.encode).length + d]'(by omega) = Ps[i].encode.getD d 0 := by
+        E[1 + ((Ps.take i).flatMap Path.encode).length + d]'(by wr_omega) = Ps[i].encode.getD d 0 := by
       intro d hd
       have hdDrop : d < (E.drop (1 + ((Ps.take i).flatMap Path.encode).length)).length := by
-        rw [List.length_drop]; omega
+        rw [List.length_drop]; wr_omega
       rw [← List.getElem_drop (i := 1 + ((Ps.take i).flatMap Path.encode).length) (j := d) (h := hdDrop)]
       have h1' : (E.drop (1 + ((Ps.take i).flatMap Path.encode).length))[d]'hdDrop =
-          (Ps[i].encode ++ rest)[d]'(by rw [List.length_append]; omega) := by simp only [hE, hrest]
+          (Ps[i].encode ++ rest)[d]'(by rw [List.length_append]; wr_omega) := by simp only [hE, hrest]
       rw [h1', List.getElem_append_left hd, List.getD_eq_getElem _ _ hd]
-    have hEn1 : E[1 + ((Ps.take i).flatMap Path.encode).length]'(by omega) = Ps[i].verts.length := by
-      simpa using (hEd 0 (by omega)).trans e0
-    have hEn2 : E[1 + ((Ps.take i).flatMap Path.encode).length + 1 + Ps[i].verts.length]'(by omega) =
+    have hEn1 : E[1 + ((Ps.take i).flatMap Path.encode).length]'(by wr_omega) = Ps[i].verts.length := by
+      simpa using (hEd 0 (by wr_omega)).trans e0
+    have hEn2 : E[1 + ((Ps.take i).flatMap Path.encode).length + 1 + Ps[i].verts.length]'(by wr_omega) =
         Ps[i].edges.length := by
-      have h := (hEd (1 + Ps[i].verts.length) (by omega)).trans e1
-      convert h using 2; omega
+      have h := (hEd (1 + Ps[i].verts.length) (by wr_omega)).trans e1
+      convert h using 2; wr_omega
     sep_step
     sep_step; rw [hEn1] at hn1; subst n1
     sep_step
     have hn2' : n2 = Ps[i].edges.length := by
       rw [hn2]
-      convert hEn2 using 2; omega
+      convert hEn2 using 2; wr_omega
     subst hn2'
     sep_run
   · sep_apply (show Assn.list pOut (offs.take Ps.length ++ List.replicate (Ps.length - Ps.length) 0) =
@@ -204,29 +204,29 @@ private lemma subpath_verts_eq_slice (P : Path) {lo hi : ℕ}
     (hle : lo ≤ hi) (hlt : hi < P.verts.length) :
     (P.subpath lo hi).verts = (P.verts.drop lo).take (hi - lo + 1) := by
   apply List.ext_getElem
-  · simp [Path.subpath]; omega
+  · simp [Path.subpath]; wr_omega
   · intro i h1 h2
     simp only [Path.subpath, List.getElem_map, List.getElem_range, List.getElem_take,
       List.getElem_drop]
-    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; omega)
+    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; wr_omega)
 
 private lemma subpath_edges_eq_slice (P : Path) {lo hi : ℕ}
     (hle : lo ≤ hi) (hlt : hi ≤ P.edges.length) :
     (P.subpath lo hi).edges = (P.edges.drop lo).take (hi - lo) := by
   apply List.ext_getElem
-  · simp [Path.subpath]; omega
+  · simp [Path.subpath]; wr_omega
   · intro i h1 h2
     simp only [Path.subpath, List.getElem_map, List.getElem_range, List.getElem_take,
       List.getElem_drop]
-    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; omega)
+    exact List.getD_eq_getElem _ _ (by simp [Path.subpath] at h1; wr_omega)
 
 private lemma list_reverse_tail_eq_take_reverse (L : List ℕ) {lo hi : ℕ}
     (hle : lo ≤ hi) (hlt : hi < L.length) :
     ((L.drop lo).take (hi - lo + 1)).reverse.tail = ((L.drop lo).take (hi - lo)).reverse := by
   have htake : (L.drop lo).take (hi - lo + 1) =
       (L.drop lo).take (hi - lo) ++ [L[hi]'hlt] := by
-    rw [List.take_succ_eq_append_getElem (by simp; omega)]
-    simp [show lo + (hi - lo) = hi by omega]
+    rw [List.take_succ_eq_append_getElem (by simp; wr_omega)]
+    simp [show lo + (hi - lo) = hi by wr_omega]
   rw [htake, List.reverse_append, List.reverse_singleton, List.singleton_append, List.tail_cons]
 
 @[expose] public section
@@ -303,7 +303,7 @@ private lemma lcRun_patch_pref (A B : List ℕ) (n m k : ℕ) (hA : A.length = n
       (A ++ B) ++ List.replicate (k - m) 0 := by
   have h1 : (A ++ List.replicate k 0).take n = A := by rw [← hA, List.take_left]
   have h2 : (A ++ List.replicate k 0).drop (n + m) = List.replicate (k - m) 0 := by
-    rw [List.drop_append, List.drop_eq_nil_of_le (by omega), List.nil_append, hA,
+    rw [List.drop_append, List.drop_eq_nil_of_le (by wr_omega), List.nil_append, hA,
       Nat.add_sub_cancel_left, List.drop_replicate]
   rw [h1, h2]
 
@@ -316,28 +316,28 @@ public theorem lcRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     hpRYV hpRYE hpOV hpOE hw1
   rcases x with ⟨radX, ax, bx, mid, radY, ay, by_, capV, capE⟩
   dsimp only [lcRunMidPathCost] at *
-  set lx := bx - ax
-  set lm := mid.edges.length
-  set ly := by_ - ay
-  set sxV := (radX.verts.drop ax).take (lx + 1) with hsxV
-  set smV := (mid.verts.drop 1).take lm with hsmV
-  set syV := ((radY.verts.drop ay).take ly).reverse with hsyV
-  set sxE := (radX.edges.drop ax).take lx with hsxE
-  set smE := (mid.edges.drop 0).take lm with hsmE
-  set syE := ((radY.edges.drop ay).take ly).reverse with hsyE
-  have hsxVL : sxV.length = lx + 1 := by simp [sxV]; omega
-  have hsmVL : smV.length = lm := by simp [smV]; omega
-  have hsyVL : syV.length = ly := by simp [syV]; omega
-  have hsxEL : sxE.length = lx := by simp [sxE]; omega
-  have hsmEL : smE.length = lm := by simp [smE]; omega
-  have hsyEL : syE.length = ly := by simp [syE]; omega
+  wr_set lx := bx - ax
+  wr_set lm := mid.edges.length
+  wr_set ly := by_ - ay
+  wr_set sxV := (radX.verts.drop ax).take (lx + 1) with hsxV
+  wr_set smV := (mid.verts.drop 1).take lm with hsmV
+  wr_set syV := ((radY.verts.drop ay).take ly).reverse with hsyV
+  wr_set sxE := (radX.edges.drop ax).take lx with hsxE
+  wr_set smE := (mid.edges.drop 0).take lm with hsmE
+  wr_set syE := ((radY.edges.drop ay).take ly).reverse with hsyE
+  have hsxVL : sxV.length = lx + 1 := by simp [sxV]; wr_omega
+  have hsmVL : smV.length = lm := by simp [smV]; wr_omega
+  have hsyVL : syV.length = ly := by simp [syV]; wr_omega
+  have hsxEL : sxE.length = lx := by simp [sxE]; wr_omega
+  have hsmEL : smE.length = lm := by simp [smE]; wr_omega
+  have hsyEL : syE.length = ly := by simp [syE]; wr_omega
   have hPV : (lcMidPath radX ax bx mid radY ay by_).verts = sxV ++ smV ++ syV := by
     simp only [lcMidPath, Path.append, Path.reverse]
     rw [subpath_verts_eq_slice radX hax hbxV, subpath_verts_eq_slice radY hay hbyV,
       list_reverse_tail_eq_take_reverse radY.verts hay hbyV]
     have hmt : mid.verts.tail = smV := by
       simp only [smV, List.drop_one]
-      rw [List.take_of_length_le (by simp; omega)]
+      rw [List.take_of_length_le (by simp; wr_omega)]
     rw [hmt]
   have hPE : (lcMidPath radX ax bx mid radY ay by_).edges = sxE ++ smE ++ syE := by
     simp only [lcMidPath, Path.append, Path.reverse]
@@ -345,27 +345,27 @@ public theorem lcRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     have hme : mid.edges = smE := by simp [smE, lm]
     rw [hme]
   have hPVL : (lcMidPath radX ax bx mid radY ay by_).verts.length = lx + 1 + lm + ly := by
-    rw [hPV]; simp [hsxVL, hsmVL, hsyVL]; omega
+    rw [hPV]; simp [hsxVL, hsmVL, hsyVL]; wr_omega
   have hPEL : (lcMidPath radX ax bx mid radY ay by_).edges.length = lx + lm + ly := by
-    rw [hPE]; simp [hsxEL, hsmEL, hsyEL]; omega
+    rw [hPE]; simp [hsxEL, hsmEL, hsyEL]; wr_omega
   sep_apply (show Assn.free pOutV capV = Assn.list pOutV (List.replicate capV 0) by simp [Assn.free])
   sep_apply (show Assn.free pOutE capE = Assn.list pOutE (List.replicate capE 0) by simp [Assn.free])
   sep_step; sep_step
   sep_step from (⟨radX.verts, ax, lx + 1, List.replicate capV 0, 0, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, ← hsxV, List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate]
-  have hv1L : (sxV ++ List.replicate (capV - (lx + 1)) 0).length = capV := by simp [hsxVL]; omega
+  have hv1L : (sxV ++ List.replicate (capV - (lx + 1)) 0).length = capV := by simp [hsxVL]; wr_omega
   sep_step from (⟨mid.verts, 1, lm, sxV ++ List.replicate (capV - (lx + 1)) 0, lx + 1, 0⟩ :
     CopyRevSliceInput)
   simp only [↓reduceIte, ← hsmV]
   rw [lcRun_patch_pref sxV smV (lx + 1) lm (capV - (lx + 1)) hsxVL hsmVL]
   have hv2L : ((sxV ++ smV) ++ List.replicate (capV - (lx + 1) - lm) 0).length = capV := by
-    simp [hsxVL, hsmVL]; omega
+    simp [hsxVL, hsmVL]; wr_omega
   sep_step from (⟨radY.verts, ay, ly, (sxV ++ smV) ++ List.replicate (capV - (lx + 1) - lm) 0,
     lx + 1 + lm, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← hsyV]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← hsyV]
   rw [lcRun_patch_pref (sxV ++ smV) syV (lx + 1 + lm) ly _ (by simp [hsxVL, hsmVL]) hsyVL,
     ← hPV, show capV - (lx + 1) - lm - ly = capV - (lcMidPath radX ax bx mid radY ay by_).verts.length by
-      omega]
+      wr_omega]
   sep_apply (show Assn.list pOutV ((lcMidPath radX ax bx mid radY ay by_).verts ++
       List.replicate (capV - (lcMidPath radX ax bx mid radY ay by_).verts.length) 0) =
       Assn.list pOutV (lcMidPath radX ax bx mid radY ay by_).verts *
@@ -374,18 +374,18 @@ public theorem lcRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     rw [Assn.list_append]; rfl)
   sep_step from (⟨radX.edges, ax, lx, List.replicate capE 0, 0, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, ← hsxE, List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate]
-  have he1L : (sxE ++ List.replicate (capE - lx) 0).length = capE := by simp [hsxEL]; omega
+  have he1L : (sxE ++ List.replicate (capE - lx) 0).length = capE := by simp [hsxEL]; wr_omega
   sep_step from (⟨mid.edges, 0, lm, sxE ++ List.replicate (capE - lx) 0, lx, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, ← hsmE]
   rw [lcRun_patch_pref sxE smE lx lm (capE - lx) hsxEL hsmEL]
   have he2L : ((sxE ++ smE) ++ List.replicate (capE - lx - lm) 0).length = capE := by
-    simp [hsxEL, hsmEL]; omega
+    simp [hsxEL, hsmEL]; wr_omega
   sep_step from (⟨radY.edges, ay, ly, (sxE ++ smE) ++ List.replicate (capE - lx - lm) 0,
     lx + lm, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← hsyE]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← hsyE]
   rw [lcRun_patch_pref (sxE ++ smE) syE (lx + lm) ly _ (by simp [hsxEL, hsmEL]) hsyEL,
     ← hPE, show capE - lx - lm - ly = capE - (lcMidPath radX ax bx mid radY ay by_).edges.length by
-      omega]
+      wr_omega]
   sep_apply (show Assn.list pOutE ((lcMidPath radX ax bx mid radY ay by_).edges ++
       List.replicate (capE - (lcMidPath radX ax bx mid radY ay by_).edges.length) 0) =
       Assn.list pOutE (lcMidPath radX ax bx mid radY ay by_).edges *
@@ -509,14 +509,14 @@ private lemma graph_encode_getElem_u (G : Graph) {e : ℕ} (he : e < G.m) :
         unfold Graph.encode encPairs Graph.m
         simp only [List.length_cons]
         have hfl : (G.edges.flatMap fun p => [p.1, p.2]).length = 2 * G.edges.length := by
-          induction G.edges with | nil => simp | cons a tl _ => simp; omega
-        omega
-      omega) = (G.edge ⟨e, he⟩).1 := by
+          induction G.edges with | nil => simp | cons a tl _ => simp; wr_omega
+        wr_omega
+      wr_omega) = (G.edge ⟨e, he⟩).1 := by
   have hfl : ∀ (es : List (ℕ × ℕ)) (i : ℕ) (hi : i < es.length),
       (es.flatMap fun p => [p.1, p.2])[2 * i]'(by
         have : (es.flatMap fun p => [p.1, p.2]).length = 2 * es.length := by
-          induction es with | nil => simp | cons a tl _ => simp; omega
-        omega) = (es[i]'hi).1 := by
+          induction es with | nil => simp | cons a tl _ => simp; wr_omega
+        wr_omega) = (es[i]'hi).1 := by
     intro es
     induction es with
     | nil => intro i hi; simp at hi
@@ -525,7 +525,7 @@ private lemma graph_encode_getElem_u (G : Graph) {e : ℕ} (he : e < G.m) :
       cases i with
       | zero => simp
       | succ j =>
-        have hj : j < tl.length := by simp at hi; omega
+        have hj : j < tl.length := by simp at hi; wr_omega
         simpa [Nat.mul_succ, Nat.add_assoc] using ih j hj
   simpa [Graph.encode, encPairs, Graph.edge] using hfl G.edges e he
 
@@ -535,14 +535,14 @@ private lemma graph_encode_getElem_v (G : Graph) {e : ℕ} (he : e < G.m) :
         unfold Graph.encode encPairs Graph.m
         simp only [List.length_cons]
         have hfl : (G.edges.flatMap fun p => [p.1, p.2]).length = 2 * G.edges.length := by
-          induction G.edges with | nil => simp | cons a tl _ => simp; omega
-        omega
-      omega) = (G.edge ⟨e, he⟩).2 := by
+          induction G.edges with | nil => simp | cons a tl _ => simp; wr_omega
+        wr_omega
+      wr_omega) = (G.edge ⟨e, he⟩).2 := by
   have hfl : ∀ (es : List (ℕ × ℕ)) (i : ℕ) (hi : i < es.length),
       (es.flatMap fun p => [p.1, p.2])[2 * i + 1]'(by
         have : (es.flatMap fun p => [p.1, p.2]).length = 2 * es.length := by
-          induction es with | nil => simp | cons a tl _ => simp; omega
-        omega) = (es[i]'hi).2 := by
+          induction es with | nil => simp | cons a tl _ => simp; wr_omega
+        wr_omega) = (es[i]'hi).2 := by
     intro es
     induction es with
     | nil => intro i hi; simp at hi
@@ -551,7 +551,7 @@ private lemma graph_encode_getElem_v (G : Graph) {e : ℕ} (he : e < G.m) :
       cases i with
       | zero => simp
       | succ j =>
-        have hj : j < tl.length := by simp at hi; omega
+        have hj : j < tl.length := by simp at hi; wr_omega
         simpa [Nat.mul_succ, Nat.add_assoc] using ih j hj
   simpa [Graph.encode, encPairs, Graph.edge, Nat.add_assoc] using hfl G.edges e he
 
@@ -594,8 +594,8 @@ public theorem lcRunUnpackGraphEdges_meets {w : ℕ} {p : Program} {fn : ℕ}
     unfold Graph.encode encPairs Graph.m
     simp only [List.length_cons]
     have hfl : (G.edges.flatMap fun p => [p.1, p.2]).length = 2 * G.edges.length := by
-      induction G.edges with | nil => simp | cons a tl _ => simp; omega
-    omega
+      induction G.edges with | nil => simp | cons a tl _ => simp; wr_omega
+    wr_omega
   have hUL : (graphEdgeU G).length = G.m := by simp [graphEdgeU]
   have hVL : (graphEdgeV G).length = G.m := by simp [graphEdgeV]
   sep_apply (show Assn.free pEU G.m = Assn.list pEU ((graphEdgeU G).take 0 ++ List.replicate (G.m - 0) 0) by
@@ -607,21 +607,21 @@ public theorem lcRunUnpackGraphEdges_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pG G.encode,
       Assn.list pEU ((graphEdgeU G).take e ++ List.replicate (G.m - e) 0),
       Assn.list pEV ((graphEdgeV G).take e ++ List.replicate (G.m - e) 0)]⟩) with ⟨u0, v0⟩
-  · have he : e < G.m := by omega
+  · have he : e < G.m := by wr_omega
     have hgu := graph_encode_getElem_u G he
     have hgv := graph_encode_getElem_v G he
-    have hEu : (graphEdgeU G)[e]'(by omega) = (G.edge ⟨e, he⟩).1 := by simp [graphEdgeU]
-    have hEv : (graphEdgeV G)[e]'(by omega) = (G.edge ⟨e, he⟩).2 := by simp [graphEdgeV]
+    have hEu : (graphEdgeU G)[e]'(by wr_omega) = (G.edge ⟨e, he⟩).1 := by simp [graphEdgeU]
+    have hEv : (graphEdgeV G)[e]'(by wr_omega) = (G.edge ⟨e, he⟩).2 := by simp [graphEdgeV]
     have hsetU : ((graphEdgeU G).take e ++ List.replicate (G.m - e) 0).set e (G.edge ⟨e, he⟩).1 =
         (graphEdgeU G).take (e + 1) ++ List.replicate (G.m - (e + 1)) 0 := by
-      have h := surf_set_acc ((graphEdgeU G).take e) (show 0 < G.m - e by omega) (G.edge ⟨e, he⟩).1
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, ← hEu, List.take_succ_eq_append_getElem (by omega), show G.m - e - 1 = G.m - (e + 1) by omega]
+      have h := surf_set_acc ((graphEdgeU G).take e) (show 0 < G.m - e by wr_omega) (G.edge ⟨e, he⟩).1
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, ← hEu, List.take_succ_eq_append_getElem (by wr_omega), show G.m - e - 1 = G.m - (e + 1) by wr_omega]
     have hsetV : ((graphEdgeV G).take e ++ List.replicate (G.m - e) 0).set e (G.edge ⟨e, he⟩).2 =
         (graphEdgeV G).take (e + 1) ++ List.replicate (G.m - (e + 1)) 0 := by
-      have h := surf_set_acc ((graphEdgeV G).take e) (show 0 < G.m - e by omega) (G.edge ⟨e, he⟩).2
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, ← hEv, List.take_succ_eq_append_getElem (by omega), show G.m - e - 1 = G.m - (e + 1) by omega]
+      have h := surf_set_acc ((graphEdgeV G).take e) (show 0 < G.m - e by wr_omega) (G.edge ⟨e, he⟩).2
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, ← hEv, List.take_succ_eq_append_getElem (by wr_omega), show G.m - e - 1 = G.m - (e + 1) by wr_omega]
     sep_step; rw [hgu] at hu; subst u
     sep_step; rw [hgv] at hv; subst v
     sep_run

@@ -282,7 +282,7 @@ end
 private lemma list_shift_step (xs blk : List ℕ) {i : ℕ} (hi : i < xs.length) (hblk : blk.length = 80) :
     ∃ blk' : List ℕ, blk'.length = 80 ∧
       (xs.take i ++ blk ++ xs.drop i)[80 + i]'(by
-        simp [List.length_take_of_le (Nat.le_of_lt hi), hblk]; omega) = xs[i]'hi ∧
+        simp [List.length_take_of_le (Nat.le_of_lt hi), hblk]; wr_omega) = xs[i]'hi ∧
       (xs.take i ++ blk ++ xs.drop i).set i (xs[i]'hi) =
         xs.take (i + 1) ++ blk' ++ xs.drop (i + 1) := by
   cases blk with
@@ -291,8 +291,8 @@ private lemma list_shift_step (xs blk : List ℕ) {i : ℕ} (hi : i < xs.length)
     have htl : tl.length = 79 := by simpa using hblk
     refine ⟨tl ++ [xs[i]'hi], by simp [htl], ?_, ?_⟩
     · have h1 : (xs.take i ++ (u :: tl)).length = 80 + i := by
-        simp [List.length_take_of_le (Nat.le_of_lt hi), htl]; omega
-      rw [List.getElem_append_right (by omega)]
+        simp [List.length_take_of_le (Nat.le_of_lt hi), htl]; wr_omega
+      rw [List.getElem_append_right (by wr_omega)]
       simp only [h1, Nat.sub_self, List.getElem_drop, Nat.add_zero]
     · have hlt : (xs.take i).length = i := List.length_take_of_le (Nat.le_of_lt hi)
       rw [List.append_assoc, List.set_append]
@@ -328,15 +328,15 @@ private theorem lhRunSphChordSkelShiftList_meets {w : ℕ} {p : Program} {fn : �
      i ≤ xs.length ∧ st.2.length = 80,
      20 * (xs.length - i) + 12,
      [Assn.list dst (xs.take i ++ st.2 ++ xs.drop i)]⟩) with ⟨v0, blk⟩
-  · have hi : i < xs.length := by omega
+  · have hi : i < xs.length := by wr_omega
     obtain ⟨blk', hblk', hget, hset⟩ := list_shift_step xs blk hi hinv_1
     have hL : (xs.take i ++ blk ++ xs.drop i).length = 80 + xs.length := by
-      simp [List.length_take_of_le (Nat.le_of_lt hi), hinv_1]; omega
+      simp [List.length_take_of_le (Nat.le_of_lt hi), hinv_1]; wr_omega
     sep_step
     have hvEq : v = xs[i]'hi := by
       rw [hv]
       convert hget using 2
-      omega
+      wr_omega
     subst hvEq
     sep_step
     rw [hset]

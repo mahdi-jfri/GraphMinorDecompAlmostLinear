@@ -62,31 +62,31 @@ theorem checkedEveryOpposite_meets {w : ℕ} {p : Program} {f opposite : ℕ}
       i ≤ T.paths.length ∧ (∀ j < i, ∀ hj : j < T.paths.length, OppositePathEnds A B T.paths[j]),
       (90 * lenA + 90 * lenB + 270) * (T.paths.length - i) + 5,
       [Assn.list a Ω, Assn.list e T.ends]⟩) with ⟨oldU, oldV, oldOk⟩
-  · have hu : T.ends[i + i]'(by omega) = T.paths[i].first := pathEnds_get_first T.paths hhi
-    have hv : T.ends[i + i + 1]'(by omega) = T.paths[i].last := pathEnds_get_last T.paths hhi
+  · have hu : T.ends[i + i]'(by wr_omega) = T.paths[i].first := pathEnds_get_first T.paths hhi
+    have hv : T.ends[i + i + 1]'(by wr_omega) = T.paths[i].last := pathEnds_get_last T.paths hhi
     sep_step
     sep_step
     sep_step from (Ω, startA, lenA, startB, lenB, T.paths[i].first, T.paths[i].last)
     have htest : ok = 1 ↔ OppositePathEnds A B T.paths[i] := by assumption
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (T.paths.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (T.paths.length : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ 90 * lenA + 90 * lenB + 270 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by
         have := htest.mpr (hall _ (List.getElem_mem hhi))
-        omega⟩
+        wr_omega⟩
     · sep_run
       intro j hj hj'
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 j hlt hj'
-      · exact htest.mp (by omega)
+      · exact htest.mp (by wr_omega)
   · sep_run
     refine ⟨fun _ P hP => ?_, fun _ => rfl⟩
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hP
-    exact hinv_1 j (by omega) hj
+    exact hinv_1 j (by wr_omega) hj
 
 /-- A fixed pair works when the segments are disjoint and separate each path's ends. -/
 def SegmentPairWorks (Ω : List ℕ) (T : Transaction) (startA lenA startB lenB : ℕ) : Prop :=
@@ -127,10 +127,10 @@ theorem checkedSegmentPair_meets {w : ℕ} {p : Program} {f disjoint opposite : 
     Meets w p f (checkedSegmentPairSpec w) := by
   sep_enter ⟨Ω, T, startA, lenA, startB, lenB⟩ with ha he hfa hfb hla hlb hw
   have h1 : (45 * lenB + 130) * lenA ≤ (45 * Ω.length + 130) * Ω.length :=
-    Nat.mul_le_mul (by omega) hla
+    Nat.mul_le_mul (by wr_omega) hla
   have h2 : (90 * lenA + 90 * lenB + 300) * T.paths.length ≤
       (180 * Ω.length + 300) * T.paths.length :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have h1z : (45 * (lenB : ℤ) + 130) * lenA ≤ (45 * (Ω.length : ℤ) + 130) * Ω.length := by
     exact_mod_cast h1
   have h2z : (90 * (lenA : ℤ) + 90 * lenB + 300) * T.paths.length ≤
@@ -139,12 +139,12 @@ theorem checkedSegmentPair_meets {w : ℕ} {p : Program} {f disjoint opposite : 
   sep_step from (Ω, startA, lenA, startB, lenB) with hbit hApart
   sep_step
   · sep_run
-    exact ⟨fun he => by omega, fun hg => by have := hApart.mpr hg.1; omega⟩
+    exact ⟨fun he => by wr_omega, fun hg => by have := hApart.mpr hg.1; wr_omega⟩
   · sep_step
     sep_step from (Ω, T, startA, lenA, startB, lenB) with hbit' hEnds
     sep_run
     rw [SegmentPairWorks, hEnds]
-    exact ⟨fun h => ⟨hApart.mp (by omega), h⟩, And.right⟩
+    exact ⟨fun h => ⟨hApart.mp (by wr_omega), h⟩, And.right⟩
 
 /-- The society vertex and end arrays, with their runtime addresses. -/
 abbrev SegmentWitnessInput := List ℕ × Transaction × ℕ × ℕ
@@ -196,7 +196,7 @@ theorem checkedSegmentWitness_meets {w : ℕ} {p : Program} {f pair : ℕ}
       e + T.ends.length < 2 ^ w ∧ Ω.length + Ω.length + 1 < 2 ^ w⌝ *
       Assn.list ctx [s, Ω.length, e, T.paths.length] *
       Assn.list s Ω * Assn.list e T.ends from rfl)
-  have hw : 4 < 2 ^ w := by omega
+  have hw : 4 < 2 ^ w := by wr_omega
   have hMem : Assn.list ctx [s, Ω.length, e, T.paths.length] * Assn.list s Ω *
       Assn.list e T.ends ≤ segmentWitnessFrame w (Ω, T, s, e) ctx := by
     unfold segmentWitnessFrame
@@ -205,10 +205,10 @@ theorem checkedSegmentWitness_meets {w : ℕ} {p : Program} {f pair : ℕ}
   simp only [segmentWitnessCost]
   sep_step
   · sep_step
-    have h0 : 0 < ws.length := by omega
-    have h1 : 1 < ws.length := by omega
-    have h2 : 2 < ws.length := by omega
-    have h3 : 3 < ws.length := by omega
+    have h0 : 0 < ws.length := by wr_omega
+    have h1 : 1 < ws.length := by wr_omega
+    have h2 : 2 < ws.length := by wr_omega
+    have h3 : 3 < ws.length := by wr_omega
     sep_step
     simp only [List.getElem_cons_zero] at hsites
     subst sites
@@ -252,7 +252,7 @@ theorem checkedSegmentWitness_meets {w : ℕ} {p : Program} {f pair : ℕ}
         Nat.zero_ne_one]
       refine ⟨False.elim, ?_⟩
       rintro ⟨_, hsa, hla, hsb, hlb, _⟩
-      omega
+      wr_omega
   · sep_apply hMem
     sep_run
     simp [segmentWitnessAccept, hcond]
@@ -270,12 +270,12 @@ theorem segment_witness_iff (Ω : List ℕ) (T : Transaction) (s e : ℕ) :
   · rintro ⟨A, B, hA, hB, hd, hP⟩
     obtain ⟨sa, la, hsa, hla, rfl⟩ := (isSegment_iff_bounded_start Ω A).mp hA
     obtain ⟨sb, lb, hsb, hlb, rfl⟩ := (isSegment_iff_bounded_start Ω B).mp hB
-    have ha : sa ≤ Ω.length := by omega
-    have hb : sb ≤ Ω.length := by omega
+    have ha : sa ≤ Ω.length := by wr_omega
+    have hb : sb ≤ Ω.length := by wr_omega
     refine ⟨[sa, la, sb, lb], rfl, ?_, rfl, ha, hla, hb, hlb, hd, hP⟩
     intro v hv
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
-    rcases hv with rfl | rfl | rfl | rfl <;> omega
+    rcases hv with rfl | rfl | rfl | rfl <;> wr_omega
 
 /-- Search the four witness words over the bounded alphabet of cyclic positions. -/
 wram_def checkedHasSegments (scan : ℕ) (ctx, tmp) {

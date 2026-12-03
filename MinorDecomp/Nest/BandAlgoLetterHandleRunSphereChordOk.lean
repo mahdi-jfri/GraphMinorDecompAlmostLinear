@@ -87,7 +87,7 @@ private lemma lhRun_lpChordLookup10_drop10 (ch : List ℕ) (k a b : ℕ) :
   unfold lpChordLookup10
   have hd : ∀ s, (ch.drop 10).getD (10 * k + s) 0 = ch.getD (10 * (k + 1) + s) 0 := fun s => by
     rw [List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD, List.getElem?_drop]
-    congr 2; omega
+    congr 2; wr_omega
   have hd0 := hd 0; simp only [Nat.add_zero] at hd0
   simp only [hd0, hd 1, hd 2, hd 3, hd 4, hd 5, hd 6, hd 7, hd 8, hd 9]
 
@@ -96,7 +96,7 @@ private lemma lhRun_lpChordLookup10_mapRow (dst src : List ℕ) (mp : List ℕ) 
     lpChordLookup10 dst j a b = mp.getD (lpChordLookup10 src k a b) 0 := by
   refine lpChordLookup10_remap src dst (fun z => mp.getD z 0) ?_ ?_
   · intro s hs
-    rw [hrow s (by omega)]
+    rw [hrow s (by wr_omega)]
     unfold lcMapChordRowDet
     interval_cases s <;> rfl
   · intro s hs4 hs10
@@ -154,7 +154,7 @@ private lemma lhRunKeepFrom_one_lpChord
                   (·.2.2.2)).flatten).getD (10 * 0 + s) 0 =
               (lcMapChordRowDet srcCh (tab srcF mpFn) k).getD s 0 := fun s hs => by
             simp only [Nat.mul_zero, Nat.zero_add]
-            rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, lcMapChordRowDet_length]; omega),
+            rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, lcMapChordRowDet_length]; wr_omega),
               List.getElem_append_left (by simp only [lcMapChordRowDet_length]; exact hs),
               List.getD_eq_getElem _ _ (by simp only [lcMapChordRowDet_length]; exact hs)]
           rw [lhRun_lpChordLookup10_mapRow _ srcCh (tab srcF mpFn) 0 k a b hrow,
@@ -164,7 +164,7 @@ private lemma lhRunKeepFrom_one_lpChord
         | succ j' =>
           simp only [List.getD_cons_succ] at ha hb ⊢
           have hj' : j' < (ks.filterMap (lcPieceCellRec cells fAs fBs side (tab srcF mpFn) srcCh)).length := by
-            simp only [List.length_cons] at hj; omega
+            simp only [List.length_cons] at hj; wr_omega
           have hdrop : lpChordLookup10 (lcMapChordRowDet srcCh (tab srcF mpFn) k ++
               ((ks.filterMap (lcPieceCellRec cells fAs fBs side (tab srcF mpFn) srcCh)).map
                 (·.2.2.2)).flatten) (j' + 1) a b =
@@ -225,7 +225,7 @@ private lemma lhRunFlatMap_lpChordLookup10_mem {ι : Type*}
       have hkx : j < (K x).length := by rw [← hlen x (by simp)]; exact hlt
       have hKget : (K x ++ xs.flatMap K).getD j (emptyCell, 0, 0, fun _ _ => 0) =
           (K x).getD j (emptyCell, 0, 0, fun _ _ => 0) := by
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
           List.getElem_append_left hkx, List.getD_eq_getElem _ _ hkx]
       rw [hKget]
       have hch_pref : lpChordLookup10 (((R x).map (·.2.2.2)).flatten ++
@@ -235,27 +235,27 @@ private lemma lhRunFlatMap_lpChordLookup10_mem {ι : Type*}
         have hget : ∀ s < 10, (((R x).map (·.2.2.2)).flatten ++
             ((xs.flatMap R).map (·.2.2.2)).flatten).getD (10 * j + s) 0 =
             ((R x).map (·.2.2.2)).flatten.getD (10 * j + s) 0 := fun s hs => by
-          rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; omega),
-            List.getElem_append_left (by omega),
-            List.getD_eq_getElem _ _ (by omega)]
-        have h0 := hget 0 (by omega); simp only [Nat.add_zero] at h0
-        simp only [h0, hget 1 (by omega), hget 2 (by omega), hget 3 (by omega),
-          hget 4 (by omega), hget 5 (by omega), hget 6 (by omega),
-          hget 7 (by omega), hget 8 (by omega), hget 9 (by omega)]
+          rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; wr_omega),
+            List.getElem_append_left (by wr_omega),
+            List.getD_eq_getElem _ _ (by wr_omega)]
+        have h0 := hget 0 (by wr_omega); simp only [Nat.add_zero] at h0
+        simp only [h0, hget 1 (by wr_omega), hget 2 (by wr_omega), hget 3 (by wr_omega),
+          hget 4 (by wr_omega), hget 5 (by wr_omega), hget 6 (by wr_omega),
+          hget 7 (by wr_omega), hget 8 (by wr_omega), hget 9 (by wr_omega)]
       rw [hch_pref]
       exact hcell x (by simp) j hlt a b ha hb
     · have hj' : j - (R x).length < (xs.flatMap R).length := by
-        rw [List.length_append] at hj; omega
-      rw [List.getElem_append_right (by omega)] at ha hb
+        rw [List.length_append] at hj; wr_omega
+      rw [List.getElem_append_right (by wr_omega)] at ha hb
       have hKget : (K x ++ xs.flatMap K).getD j (emptyCell, 0, 0, fun _ _ => 0) =
           (xs.flatMap K).getD (j - (R x).length) (emptyCell, 0, 0, fun _ _ => 0) := by
         have hkx := hlen x (by simp)
         by_cases hjm : j - (R x).length < (xs.flatMap K).length
-        · rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
-            List.getElem_append_right (by omega), List.getD_eq_getElem _ _ hjm]
-          congr 1; omega
-        · rw [List.getD_eq_default _ _ (by rw [List.length_append]; omega),
-            List.getD_eq_default _ _ (by omega)]
+        · rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
+            List.getElem_append_right (by wr_omega), List.getD_eq_getElem _ _ hjm]
+          congr 1; wr_omega
+        · rw [List.getD_eq_default _ _ (by rw [List.length_append]; wr_omega),
+            List.getD_eq_default _ _ (by wr_omega)]
       rw [hKget]
       have hch_suf : lpChordLookup10 (((R x).map (·.2.2.2)).flatten ++
           ((xs.flatMap R).map (·.2.2.2)).flatten) j a b =
@@ -265,16 +265,16 @@ private lemma lhRunFlatMap_lpChordLookup10_mem {ι : Type*}
             ((xs.flatMap R).map (·.2.2.2)).flatten).getD (10 * j + s) 0 =
             ((xs.flatMap R).map (·.2.2.2)).flatten.getD (10 * (j - (R x).length) + s) 0 := fun s hs => by
           by_cases hbd : 10 * (j - (R x).length) + s < ((xs.flatMap R).map (·.2.2.2)).flatten.length
-          · rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; omega),
-              List.getElem_append_right (by omega),
+          · rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; wr_omega),
+              List.getElem_append_right (by wr_omega),
               List.getD_eq_getElem _ _ hbd]
-            congr 1; omega
-          · rw [List.getD_eq_default _ _ (by rw [List.length_append, hx10]; omega),
-              List.getD_eq_default _ _ (by omega)]
-        have h0 := hget 0 (by omega); simp only [Nat.add_zero] at h0
-        simp only [h0, hget 1 (by omega), hget 2 (by omega), hget 3 (by omega),
-          hget 4 (by omega), hget 5 (by omega), hget 6 (by omega),
-          hget 7 (by omega), hget 8 (by omega), hget 9 (by omega)]
+            congr 1; wr_omega
+          · rw [List.getD_eq_default _ _ (by rw [List.length_append, hx10]; wr_omega),
+              List.getD_eq_default _ _ (by wr_omega)]
+        have h0 := hget 0 (by wr_omega); simp only [Nat.add_zero] at h0
+        simp only [h0, hget 1 (by wr_omega), hget 2 (by wr_omega), hget 3 (by wr_omega),
+          hget 4 (by wr_omega), hget 5 (by wr_omega), hget 6 (by wr_omega),
+          hget 7 (by wr_omega), hget 8 (by wr_omega), hget 9 (by wr_omega)]
       rw [hch_suf]
       exact ih (fun y hy => h10 y (by simp [hy])) (fun y hy => hlen y (by simp [hy]))
         (fun y hy => hcell y (by simp [hy])) (j - (R x).length) hj' a b ha hb
@@ -295,11 +295,11 @@ theorem lhRunSphChordOk_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
   have H := letterHandlePre_of idx hℓ hpre
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
   have hsuA := lhRfA_meta hrun
   have hMout := lhCr_M_out hrun
   have hOC := lhCr_outerCells hrun
@@ -438,7 +438,7 @@ theorem lhRunSphChordOk_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     | 5 => exact hR_len 1 5 rfl rfl
     | 6 => exact hA_len 6 rfl rfl
     | 7 => exact hR_len 0 7 rfl rfl
-    | i + 8 => omega
+    | i + 8 => wr_omega
   have hone : ∀ i < 8, ∀ j (hj : j < (Rfn i).length) a b,
       a ∈ ((Rfn i)[j]'hj).1.ports → b ∈ ((Rfn i)[j]'hj).1.ports →
       lpChordLookup10 ((Rfn i).map (·.2.2.2)).flatten j a b =
@@ -476,7 +476,7 @@ theorem lhRunSphChordOk_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handle)
     | 5 => exact hR_one 1 5 rfl rfl
     | 6 => exact hA_one 6 rfl rfl
     | 7 => exact hR_one 0 7 rfl rfl
-    | i + 8 => omega
+    | i + 8 => wr_omega
   have h10 : ∀ i ∈ List.range 8, ∀ r ∈ Rfn i, r.2.2.2.length = 10 := by
     intro i _ r hr
     simp only [Rfn, List.mem_filterMap] at hr

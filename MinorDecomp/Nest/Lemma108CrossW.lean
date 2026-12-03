@@ -46,13 +46,13 @@ theorem qPath_agrees_last (g : Fin I.u) :
       Fin.ext (by
         rw [I.qRayIdx_natAdd]
         show I.t / 2 + x + _ = I.t / 2 + (x + _)
-        omega), allRadials_blueRay]
+        wr_omega), allRadials_blueRay]
     rfl
   rw [← e1, ← e2]
   exact I.qPath_agrees _ (by
     rw [Fin.lt_def]
     show 6 * I.u + 12 < I.t - 2
-    have := I.t_eq; have := I.u_ge; have := I.x_ge; omega) _
+    have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega) _
 
 /-- Two paths of `Q` whose red ends and blue ends come in the same order cross. -/
 theorem qCross_crosses {gA gB : Fin I.u} (hlt : gA < gB) (hπ : I.π gA < I.π gB) :
@@ -67,9 +67,9 @@ theorem qCross_crosses {gA gB : Fin I.u} (hlt : gA < gB) (hπ : I.π gA < I.π g
   have hlt' : gA.1 < gB.1 := hlt
   have hπ' : (I.π gA).1 < (I.π gB).1 := hπ
   exact crosses_pos (a := x + gA.1) (b := I.t / 2 + (x + (I.π gA).1)) (c := x + gB.1)
-    (d := I.t / 2 + (x + (I.π gB).1)) (by omega) (by omega) (by omega) (by omega)
-    (Or.inl ⟨by unfold CyclicBetween; split_ifs <;> omega,
-      by unfold CyclicBetween; split_ifs <;> omega⟩)
+    (d := I.t / 2 + (x + (I.π gB).1)) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    (Or.inl ⟨by unfold CyclicBetween; split_ifs <;> wr_omega,
+      by unfold CyclicBetween; split_ifs <;> wr_omega⟩)
 
 /-- **The cross witness of two crossing paths of `Q`**. -/
 noncomputable def qCross {gA gB : Fin I.u} (hlt : gA < gB) (hπ : I.π gA < I.π gB) :
@@ -84,12 +84,12 @@ noncomputable def qCross {gA gB : Fin I.u} (hlt : gA < gB) (hπ : I.π gA < I.π
     have := congrArg Fin.val h
     have hlt' : gA.1 < gB.1 := hlt
     simp only at this
-    omega
+    wr_omega
   hb_ne h := by
     have := congrArg Fin.val h
     have hπ' : (I.π gA).1 < (I.π gB).1 := hπ
     simp only at this
-    omega
+    wr_omega
   hP₁ := I.qPath_path gA
   hP₂ := I.qPath_path gB
   hP₁_ends := I.qPath_ends gA
@@ -169,7 +169,7 @@ theorem GView.meets_other (V : dr.GView) {o : Fin BandKind.planar.openings} (hoa
 vertices reached from the boundary cycle `D_x` of side `c` misses the child of side `c` and its
 legs**. -/
 theorem guard_off_contC {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
     (V : dr.GView) (hoa : V.oa ≠ toOp c) (hob : V.ob ≠ toOp c)
     (hmiss : ∀ w ∈ V.gp.verts, ¬ ReachX sp (toOp c) w)
     (hside : ∀ w, side w = some (toOp c) → preSide sp w = some (toOp c)) :
@@ -187,10 +187,10 @@ theorem guard_off_contC {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind
     have hjc := (dr.pic.join_lt_cut (toOp c) (dr.kmap (toOp c) idx)).1
     have hcf := cut_lt_fc (dr := dr) (toOp c) (dr.kmap (toOp c) idx)
     have hml : m < (dr.gray (toOp c) (dr.kmap (toOp c) idx)).verts.length := by
-      have := dr.cut_lt (toOp c) (dr.kmap (toOp c) idx); unfold gray; omega
+      have := dr.cut_lt (toOp c) (dr.kmap (toOp c) idx); unfold gray; wr_omega
     have hoff := off_pair (dr := dr) (H := V.gp.toSubgraph) V.agree'
       (fun h => hoa (dr.pic.gap_eq_opening h).symm) (fun h => hob (dr.pic.gap_eq_opening h).symm)
-      (k := dr.pc.gap (toOp c) (dr.kmap (toOp c) idx)) (j := m) (by omega)
+      (k := dr.pc.gap (toOp c) (dr.kmap (toOp c) idx)) (j := m) (by wr_omega)
     apply hoff
     show (dr.gray (toOp c) (dr.kmap (toOp c) idx)).verts[m]'hml ∈ V.gp.verts
     rw [← List.getD_eq_getElem _ 0 hml, e]
@@ -199,7 +199,7 @@ theorem guard_off_contC {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind
 /-- **The cross clause of the witness of side `c`**: two crossing paths of `Q`
 in the opposite gap that miss the vertices reached from the boundary cycle `D_x` of side `c`. -/
 theorem cross_clause {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side) {sp : dr.Sep} {c : Fin 2}
     (V₁ V₂ : dr.GView) {g₁ g₂ : Fin I.u} (hq₁ : V₁.q = g₁) (hq₂ : V₂.q = g₂) (hlt : g₁ < g₂)
     (hπ : I.π g₁ < I.π g₂)
     (h1a : V₁.oa ≠ toOp c) (h1b : V₁.ob ≠ toOp c) (h2a : V₂.oa ≠ toOp c) (h2b : V₂.ob ≠ toOp c)
@@ -231,13 +231,13 @@ theorem hit_end (V : dr.GView) :
     ∃ j, j < V.gp.verts.length ∧ ReachX sp V.ob (V.gp.verts.getD j 0) := by
   have hec := dr.pic.entry_spec V.ob V.kb I.lvx
   have hcf := cut_lt_fc (dr := dr) V.ob V.kb
-  obtain ⟨h, e⟩ := V.suf (dr.pic.entry V.ob V.kb I.lvx) (by omega)
-  refine ⟨V.gp.verts.length - 1 - dr.pic.entry V.ob V.kb I.lvx, by omega, ?_⟩
-  rw [List.getD_eq_getElem _ _ (by omega), e]
+  obtain ⟨h, e⟩ := V.suf (dr.pic.entry V.ob V.kb I.lvx) (by wr_omega)
+  refine ⟨V.gp.verts.length - 1 - dr.pic.entry V.ob V.kb I.lvx, by wr_omega, ?_⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega), e]
   apply reachX_rim sp
   have hlen : dr.pic.entry V.ob V.kb I.lvx <
       (I.rotRay dr.pc.shift (dr.pc.gap V.ob V.kb)).verts.length := by
-    have := dr.cut_lt V.ob V.kb; omega
+    have := dr.cut_lt V.ob V.kb; wr_omega
   have hm := hec.2.1
   rw [List.getD_eq_getElem _ _ hlen] at hm
   exact hm
@@ -262,7 +262,7 @@ or a specified additional path from the opposite gap reaches the vertices reache
 cycle `D_x` of side `c`. -/
 theorem side_cases (c : Fin 2) :
     (∀ {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-      (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side),
+      (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side),
       (∀ w, side w = some (toOp c) → preSide sp w = some (toOp c)) →
       Lemma108Witness B x I.cyl I.π dr.famF c (rMap (I := I) (toOp c)) (bMap (I := I) (toOp c))
         (contC bc c) (contC bc 0 ∪ contC bc 1)) ∨
@@ -291,20 +291,20 @@ theorem side_cases (c : Fin 2) :
     have e2 : gL2.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 := h2
     have e3 : (I.π (dr.pc.sel ⟨0, dr.pc.hr⟩)).1 < (I.π gL1).1 := h3
     have e4 : (I.π gL1).1 < (I.π gL2).1 := h4
-    have e6 : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩).1 < gR1.1 := h5
+    have e6 : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩).1 < gR1.1 := h5
     have e7 : gR1.1 < gR2.1 := h6
     have e8 : (I.π gR1).1 < (I.π gR2).1 := h7
     have e9 : (I.π gR2).1 <
-        (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩)).1 := h8
+        (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩)).1 := h8
     rcases toOp_cases c with ⟨rfl, e⟩ | ⟨rfl, e⟩
     · -- side `opL`: the cross `gL1, gL2` in the gap of `opR`
       have hg1 := hmem gL1 (Or.inl rfl)
       have hg2 := hmem gL2 (Or.inr (Or.inl rfl))
       obtain ⟨k1r, hk1r⟩ := red_end_gap1 (dr := dr) hg1
-        (show gL1.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 by omega)
+        (show gL1.1 < (dr.pc.sel ⟨0, dr.pc.hr⟩).1 by wr_omega)
       obtain ⟨k1b, hk1b⟩ := blue_end_gap1 (dr := dr) hg1 e3
       obtain ⟨k2r, hk2r⟩ := red_end_gap1 (dr := dr) hg2 e2
-      obtain ⟨k2b, hk2b⟩ := blue_end_gap1 (dr := dr) hg2 (by omega)
+      obtain ⟨k2b, hk2b⟩ := blue_end_gap1 (dr := dr) hg2 (by wr_omega)
       have hne : opR ≠ toOp 0 := by rw [e]; exact hLR
       by_cases ht : ∃ w, (w ∈ (I.qPath gL1).verts ∨ w ∈ (I.qPath gL2).verts) ∧
           ReachX sp (toOp 0) w
@@ -320,18 +320,18 @@ theorem side_cases (c : Fin 2) :
           (fun w hw hr => ht ⟨w, hw, hr⟩) hside
         · exact redInGap1_of fun j => by
             have : (dr.pc.sel ⟨0, dr.pc.hr⟩).1 ≤ (dr.pc.sel j).1 := dr.pc.sel0_le j
-            omega
+            wr_omega
         · exact redInGap1_of fun j => by
             have : (dr.pc.sel ⟨0, dr.pc.hr⟩).1 ≤ (dr.pc.sel j).1 := dr.pc.sel0_le j
-            omega
-        · exact blueInGap1_of fun j => by have := dr.pc.pi_le_first j; omega
-        · exact blueInGap1_of fun j => by have := dr.pc.pi_le_first j; omega
+            wr_omega
+        · exact blueInGap1_of fun j => by have := dr.pc.pi_le_first j; wr_omega
+        · exact blueInGap1_of fun j => by have := dr.pc.pi_le_first j; wr_omega
     · -- side `opR`: the cross `gR1, gR2` in the gap of `opL`
       have hg1 := hmem gR1 (Or.inr (Or.inr (Or.inl rfl)))
       have hg2 := hmem gR2 (Or.inr (Or.inr (Or.inr rfl)))
       obtain ⟨k1r, hk1r⟩ := red_end_gap0 (dr := dr) hg1 e6
-      obtain ⟨k1b, hk1b⟩ := blue_end_gap0 (dr := dr) hg1 (by omega)
-      obtain ⟨k2r, hk2r⟩ := red_end_gap0 (dr := dr) hg2 (by omega)
+      obtain ⟨k1b, hk1b⟩ := blue_end_gap0 (dr := dr) hg1 (by wr_omega)
+      obtain ⟨k2r, hk2r⟩ := red_end_gap0 (dr := dr) hg2 (by wr_omega)
       obtain ⟨k2b, hk2b⟩ := blue_end_gap0 (dr := dr) hg2 e9
       have hne : opL ≠ toOp 1 := by rw [e]; exact opL_ne_opR
       by_cases ht : ∃ w, (w ∈ (I.qPath gR1).verts ∨ w ∈ (I.qPath gR2).verts) ∧
@@ -346,10 +346,10 @@ theorem side_cases (c : Fin 2) :
           (GView.fwd hg2 k2r k2b hk2r hk2b) (g₁ := gR1) (g₂ := gR2) rfl rfl h6 h7
           hne hne hne hne ?_ ?_ ?_ ?_
           (fun w hw hr => ht ⟨w, hw, hr⟩) hside
-        · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; omega
-        · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; omega
-        · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; omega
-        · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; omega
+        · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; wr_omega
+        · exact redInGap0_of fun j => by have := dr.pc.sel_le_last j; wr_omega
+        · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; wr_omega
+        · exact blueInGap0_of fun j => by have := dr.pc.pi_last_le j; wr_omega
 
 end Drawn
 

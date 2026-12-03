@@ -44,29 +44,29 @@ theorem boolsToWords_init_eq (n v0 : ℕ) (hv0 : v0 < n) :
   · subst hiv
     rw [List.getElem_set_self (by simp [hv0])]
     simp [boolsToWords]
-  · rw [List.getElem_set_ne (by omega), List.getElem_replicate]
+  · rw [List.getElem_set_ne (by wr_omega), List.getElem_replicate]
     simp [boolsToWords, hiv]
 
 theorem reachStep_prefix_eq (H : Graph) (cls : List ℕ) (u : ℕ) (vis : List Bool)
     (hvis : vis.length = H.n) (hcls : cls.length = H.n)
     {y : ℕ} (hy : y < H.n) :
     (reachStep H cls u vis)[y]'(by simp [reachStep, hy]) = true ↔
-      vis[y]'(by omega) = true ∨
-      (cls[y]'(by omega) = u ∧ ∃ x, ∃ hx : x < H.n, vis[x]'(by omega) = true ∧
-        (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; nlinarith) = 1) := by
+      vis[y]'(by wr_omega) = true ∨
+      (cls[y]'(by wr_omega) = u ∧ ∃ x, ∃ hx : x < H.n, vis[x]'(by wr_omega) = true ∧
+        (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1) := by
   simp only [reachStep, List.getElem_map, List.getElem_range, Bool.or_eq_true, Bool.and_eq_true,
     beq_iff_eq, List.any_eq_true, List.mem_range]
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
   constructor
   · rintro (hv | ⟨hcu, x, hx, hvx, hadj⟩)
     · exact Or.inl hv
     · refine Or.inr ⟨hcu, x, hx, ?_, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)] at hvx
+      · rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hvx
       · rw [flatAdjMat_getElem H hx hy, hadj]; simp
   · rintro (hv | ⟨hcu, x, hx, hvx, hmat⟩)
     · exact Or.inl hv
     · refine Or.inr ⟨hcu, x, hx, ?_, ?_⟩
-      · rwa [List.getD_eq_getElem _ _ (by omega)]
+      · rwa [List.getD_eq_getElem _ _ (by wr_omega)]
       · rw [flatAdjMat_getElem H hx hy] at hmat
         cases ha : folioAdjBool H x y <;> simp_all
 
@@ -77,26 +77,26 @@ private lemma labelOfName_getElem_eq_none_iff {a : ℕ} {R : ConcreteRow} (hR : 
   constructor
   · intro heq u hu hmem
     have hlt := (labelOfName_getElem_eq_iff hR hi hu).mpr hmem
-    omega
+    wr_omega
   · intro hnone
     have hle := labelOfName_getElem_le (a := a) (R := R) hi
     by_contra hne
-    have hlt : (labelOfName a R)[i]'(by simp [labelOfName, hi]) < R.graph.n := by omega
+    have hlt : (labelOfName a R)[i]'(by simp [labelOfName, hi]) < R.graph.n := by wr_omega
     exact hnone _ hlt ((labelOfName_getElem_eq_iff hR hi hlt).mp rfl)
 
 theorem assignIsRowModel_iff_lbl_mat {H : Graph} {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a)
     (haH : a ≤ H.n) {cls : List ℕ} (hcls : cls.length = H.n) :
     assignIsRowModel H a R cls = true ↔
       (∀ i (hi : i < a),
-        let ci := cls[i]'(by omega)
+        let ci := cls[i]'(by wr_omega)
         let li := (labelOfName a R)[i]'(by simp [labelOfName, hi])
         (ci < R.graph.n ∧ li = ci) ∨ (R.graph.n ≤ ci ∧ li = R.graph.n)) ∧
       (∀ u < R.graph.n, branchConnectedBool H cls u = true) ∧
       (∀ j (hj : j < R.graph.m),
         let e := R.graph.edges[j]'hj
-        ∃ x, ∃ hx : x < H.n, cls[x]'(by omega) = e.1 ∧
-          ∃ y, ∃ hy : y < H.n, cls[y]'(by omega) = e.2 ∧
-            (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; nlinarith) = 1) := by
+        ∃ x, ∃ hx : x < H.n, cls[x]'(by wr_omega) = e.1 ∧
+          ∃ y, ∃ hy : y < H.n, cls[y]'(by wr_omega) = e.2 ∧
+            (flatAdjMat H)[x * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1) := by
   unfold assignIsRowModel
   simp only [hcls, beq_self_eq_true, Bool.true_and, Bool.and_eq_true, List.all_eq_true,
     List.mem_range, List.any_eq_true, beq_iff_eq]
@@ -104,29 +104,29 @@ theorem assignIsRowModel_iff_lbl_mat {H : Graph} {a : ℕ} {R : ConcreteRow} (hR
   · rintro ⟨⟨hlbl, hconn⟩, hedges⟩
     refine ⟨fun i hi => ?_, hconn, fun j hj => ?_⟩
     · have hi' := hlbl i hi
-      rw [List.getD_eq_getElem _ _ (by omega)] at hi'
-      by_cases hlt : cls[i]'(by omega) < R.graph.n
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hi'
+      by_cases hlt : cls[i]'(by wr_omega) < R.graph.n
       · simp only [hlt, ↓reduceIte] at hi'
         left
         exact ⟨hlt, (labelOfName_getElem_eq_iff hR hi hlt).mpr (List.contains_iff_mem.mp hi')⟩
       · simp only [hlt, ↓reduceIte, List.all_eq_true, List.mem_range, Bool.not_eq_true'] at hi'
         right
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         exact (labelOfName_getElem_eq_none_iff hR hi).mpr fun u hu hmem => by
           have h1 := hi' u hu
           have h2 : (R.labels.getD u []).contains i = true := List.contains_iff_mem.mpr hmem
           rw [h2] at h1; exact Bool.noConfusion h1
     · obtain ⟨x, hx, hcx, y, hy, hcy, hadj⟩ := hedges (R.graph.edges[j]'hj) (List.getElem_mem hj)
-      rw [List.getD_eq_getElem _ _ (by omega)] at hcx hcy
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at hcx hcy
       refine ⟨x, hx, hcx, y, hy, hcy, ?_⟩
       rw [flatAdjMat_getElem H hx hy, hadj]; simp
   · rintro ⟨hlbl, hconn, hedges⟩
     refine ⟨⟨fun i hi => ?_, hconn⟩, fun e he => ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by omega)]
+    · rw [List.getD_eq_getElem _ _ (by wr_omega)]
       rcases hlbl i hi with ⟨hlt, hle⟩ | ⟨hge, hnone⟩
       · simp only [hlt, ↓reduceIte]
         exact List.contains_iff_mem.mpr ((labelOfName_getElem_eq_iff hR hi hlt).mp hle)
-      · simp only [show ¬ cls[i]'(by omega) < R.graph.n by omega, ↓reduceIte,
+      · simp only [show ¬ cls[i]'(by wr_omega) < R.graph.n by wr_omega, ↓reduceIte,
           List.all_eq_true, List.mem_range, Bool.not_eq_true']
         intro u hu
         have hnot := (labelOfName_getElem_eq_none_iff hR hi).mp hnone u hu
@@ -135,8 +135,8 @@ theorem assignIsRowModel_iff_lbl_mat {H : Graph} {a : ℕ} {R : ConcreteRow} (hR
         · exact absurd (List.contains_iff_mem.mp hc) hnot
     · obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem he
       obtain ⟨x, hx, hcx, y, hy, hcy, hmat⟩ := hedges j hj
-      refine ⟨x, hx, by rwa [List.getD_eq_getElem _ _ (by omega)],
-        y, hy, by rwa [List.getD_eq_getElem _ _ (by omega)], ?_⟩
+      refine ⟨x, hx, by rwa [List.getD_eq_getElem _ _ (by wr_omega)],
+        y, hy, by rwa [List.getD_eq_getElem _ _ (by wr_omega)], ?_⟩
       rw [flatAdjMat_getElem H hx hy] at hmat
       cases ha : folioAdjBool H x y <;> simp_all
 
@@ -207,9 +207,9 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨H, cls, u, curB⟩ with hcls hcur_len hmatW hclsW hvis0W hvis1W hNW huW
   refine se_unpack_block (pre := [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls,
     Assn.list vis0 (boolsToWords curB)]) (post := []) fun v1Buf hv1Buf => ?_
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hmat_len : (flatAdjMat H).length = H.n * H.n := flatAdjMat_length H
-  set nxtB := reachStep H cls u curB
+  wr_set nxtB := reachStep H cls u curB
   have hnxt_len : nxtB.length = H.n := by simp [nxtB, reachStep]
   have hcur_w_len : (boolsToWords curB).length = H.n := by rw [boolsToWords_length, hcur_len]
   sep_step -- y := 0
@@ -228,17 +228,17 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => H.n - st.1)
     from (0, 0, 0, 0, 0, 0, 0, v1Buf)
     with ⟨y, vy2, cy2, f2, w2, vw2, adj2, v1L⟩
-  · have hy_lt : y < H.n := by omega
+  · have hy_lt : y < H.n := by wr_omega
     have hstep_iff := reachStep_prefix_eq H cls u curB hcur_len hcls hy_lt
     sep_step -- vy := mem[vis0 + y]
     sep_step -- if vy == 1
-    · have hcy_t : curB[y]'(by omega) = true := by
-        have h1 : (boolsToWords curB)[y]'(by omega) = 1 := by omega
-        rw [boolsToWords_getElem curB (by omega)] at h1
-        cases hc : curB[y]'(by omega)
+    · have hcy_t : curB[y]'(by wr_omega) = true := by
+        have h1 : (boolsToWords curB)[y]'(by wr_omega) = 1 := by wr_omega
+        rw [boolsToWords_getElem curB (by wr_omega)] at h1
+        cases hc : curB[y]'(by wr_omega)
         · rw [hc] at h1; simp at h1
         · rfl
-      have hny_t : nxtB[y]'(by omega) = true := hstep_iff.mpr (Or.inl hcy_t)
+      have hny_t : nxtB[y]'(by wr_omega) = true := hstep_iff.mpr (Or.inl hcy_t)
       sep_step -- mem[vis1 + y] := 1
       sep_step -- y := y + 1
       · intro k hk hky_lt
@@ -246,14 +246,14 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
         · subst hky
           rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
             List.getElem_set_self (by simp [hinv_1]; exact hy_lt),
-            boolsToWords_getElem nxtB (by omega), hny_t]; rfl
+            boolsToWords_getElem nxtB (by wr_omega), hny_t]; rfl
         · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-            List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-          exact hinv_2 k hk (by omega)
-    · have hcy_f : curB[y]'(by omega) = false := by
-        have h0 : (boolsToWords curB)[y]'(by omega) ≠ 1 := by omega
-        rw [boolsToWords_getElem curB (by omega)] at h0
-        cases hc : curB[y]'(by omega)
+            List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
+          exact hinv_2 k hk (by wr_omega)
+    · have hcy_f : curB[y]'(by wr_omega) = false := by
+        have h0 : (boolsToWords curB)[y]'(by wr_omega) ≠ 1 := by wr_omega
+        rw [boolsToWords_getElem curB (by wr_omega)] at h0
+        cases hc : curB[y]'(by wr_omega)
         · rfl
         · rw [hc] at h0; simp at h0
       sep_step -- reassociate seq
@@ -268,24 +268,24 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
           (fun (st3 : ℕ × ℕ × ℕ × ℕ) =>
             let w := st3.1; let f3 := st3.2.1; let vw3 := st3.2.2.1; let adj3 := st3.2.2.2
             ⟨[H.n, hMat, clsPtr, u, vis0, vis1, y,
-              (boolsToWords curB)[y]'(by omega), cls[y]'(by omega), f3, w, vw3, adj3],
+              (boolsToWords curB)[y]'(by wr_omega), cls[y]'(by wr_omega), f3, w, vw3, adj3],
              w ≤ H.n ∧ (f3 = 0 ∨ f3 = 1) ∧
-               (f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < w ∧ curB[z]'(by omega) = true ∧
-                 (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; nlinarith) = 1),
+               (f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < w ∧ curB[z]'(by wr_omega) = true ∧
+                 (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1),
              54 * (H.n - w) + 25 + (H.n - (y + 1)) * (56 * H.n + 60) + 25,
              [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls,
               Assn.list vis0 (boolsToWords curB), Assn.list vis1 v1L]⟩)
           (fun st3 => H.n - st3.1)
           from (0, 0, vw2, adj2)
           with ⟨w, f3, vw3, adj3⟩
-        · have hw_lt : w < H.n := by omega
-          have hidx_wy : w * H.n + y < H.n * H.n := by nlinarith
+        · have hw_lt : w < H.n := by wr_omega
+          have hidx_wy : w * H.n + y < H.n * H.n := by wr_nlinarith
           sep_step -- vw := mem[vis0 + w]
           sep_step -- if vw == 1
-          · have hcw_t : curB[w]'(by omega) = true := by
-              have h1 : (boolsToWords curB)[w]'(by omega) = 1 := by omega
-              rw [boolsToWords_getElem curB (by omega)] at h1
-              cases hc : curB[w]'(by omega)
+          · have hcw_t : curB[w]'(by wr_omega) = true := by
+              have h1 : (boolsToWords curB)[w]'(by wr_omega) = 1 := by wr_omega
+              rw [boolsToWords_getElem curB (by wr_omega)] at h1
+              cases hc : curB[w]'(by wr_omega)
               · rw [hc] at h1; simp at h1
               · rfl
             sep_step -- reassociate seq
@@ -293,47 +293,47 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
             sep_step -- if adj == 1
             · sep_step -- found := 1
               sep_step -- w := w + 1
-              · exact ⟨fun _ => ⟨w, hw_lt, by omega, hcw_t, by omega⟩, fun _ => rfl⟩
+              · exact ⟨fun _ => ⟨w, hw_lt, by wr_omega, hcw_t, by wr_omega⟩, fun _ => rfl⟩
             · sep_step -- skip
               sep_step -- w := w + 1
               · rw [‹f3 = 1 ↔ _›]
                 constructor
-                · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by omega, h1, h2⟩
+                · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by wr_omega, h1, h2⟩
                 · rintro ⟨z, hz, hzw, h1, h2⟩
                   by_cases heq : z = w
-                  · subst heq; omega
-                  · exact ⟨z, hz, by omega, h1, h2⟩
-          · have hcw_f : curB[w]'(by omega) = false := by
-              have h0 : (boolsToWords curB)[w]'(by omega) ≠ 1 := by omega
-              rw [boolsToWords_getElem curB (by omega)] at h0
-              cases hc : curB[w]'(by omega)
+                  · subst heq; wr_omega
+                  · exact ⟨z, hz, by wr_omega, h1, h2⟩
+          · have hcw_f : curB[w]'(by wr_omega) = false := by
+              have h0 : (boolsToWords curB)[w]'(by wr_omega) ≠ 1 := by wr_omega
+              rw [boolsToWords_getElem curB (by wr_omega)] at h0
+              cases hc : curB[w]'(by wr_omega)
               · rfl
               · rw [hc] at h0; simp at h0
             sep_step -- skip
             sep_step -- w := w + 1
             · rw [‹f3 = 1 ↔ _›]
               constructor
-              · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by omega, h1, h2⟩
+              · rintro ⟨z, hz, hzw, h1, h2⟩; exact ⟨z, hz, by wr_omega, h1, h2⟩
               · rintro ⟨z, hz, hzw, h1, h2⟩
                 by_cases heq : z = w
                 · subst heq; rw [hcw_f] at h1; exact Bool.noConfusion h1
-                · exact ⟨z, hz, by omega, h1, h2⟩
-        · have hweq : w = H.n := by omega
+                · exact ⟨z, hz, by wr_omega, h1, h2⟩
+        · have hweq : w = H.n := by wr_omega
           subst hweq
-          have hf3_iff : f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < H.n ∧ curB[z]'(by omega) = true ∧
-              (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; nlinarith) = 1 := ‹f3 = 1 ↔ _›
+          have hf3_iff : f3 = 1 ↔ ∃ z, ∃ hz : z < H.n, z < H.n ∧ curB[z]'(by wr_omega) = true ∧
+              (flatAdjMat H)[z * H.n + y]'(by rw [flatAdjMat_length]; wr_nlinarith) = 1 := ‹f3 = 1 ↔ _›
           have hf_eq : f3 = (boolsToWords nxtB)[y]'(by rw [boolsToWords_length, hnxt_len]; exact hy_lt) := by
-            rw [boolsToWords_getElem nxtB (by omega)]
-            cases hny : nxtB[y]'(by omega)
+            rw [boolsToWords_getElem nxtB (by wr_omega)]
+            cases hny : nxtB[y]'(by wr_omega)
             · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
               · exact hf3
               · obtain ⟨z, hz, _, h1, h2⟩ := hf3_iff.mp hf3
-                have ht := hstep_iff.mpr (Or.inr ⟨by omega, z, hz, h1, h2⟩)
+                have ht := hstep_iff.mpr (Or.inr ⟨by wr_omega, z, hz, h1, h2⟩)
                 rw [hny] at ht; exact Bool.noConfusion ht
             · rcases ‹f3 = 0 ∨ f3 = 1› with hf3 | hf3
               · rcases hstep_iff.mp hny with h1 | ⟨_, z, hz, h1, h2⟩
                 · rw [hcy_f] at h1; exact Bool.noConfusion h1
-                · have := hf3_iff.mpr ⟨z, hz, hz, h1, h2⟩; omega
+                · have := hf3_iff.mpr ⟨z, hz, hz, h1, h2⟩; wr_omega
               · exact hf3
           sep_step -- mem[vis1 + y] := found
           sep_step -- y := y + 1
@@ -343,13 +343,13 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
               rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
                 List.getElem_set_self (by simp [hinv_1]; exact hy_lt)]; exact hf_eq
             · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-                List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-              exact hinv_2 k hk (by omega)
-      · have hny_f : nxtB[y]'(by omega) = false := by
+                List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
+              exact hinv_2 k hk (by wr_omega)
+      · have hny_f : nxtB[y]'(by wr_omega) = false := by
           rw [Bool.eq_false_iff]; intro ht
           rcases hstep_iff.mp ht with h1 | ⟨hcu, _⟩
           · rw [hcy_f] at h1; exact Bool.noConfusion h1
-          · omega
+          · wr_omega
         sep_step -- mem[vis1 + y] := 0
         sep_step -- y := y + 1
         · intro k hk hky_lt
@@ -357,16 +357,16 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
           · subst hky
             rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hy_lt),
               List.getElem_set_self (by simp [hinv_1]; exact hy_lt),
-              boolsToWords_getElem nxtB (by omega), hny_f]; rfl
+              boolsToWords_getElem nxtB (by wr_omega), hny_f]; rfl
           · rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; exact hk),
-              List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
-            exact hinv_2 k hk (by omega)
-  · have hyeq : y = H.n := by omega
+              List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by rw [hinv_1]; exact hk)]
+            exact hinv_2 k hk (by wr_omega)
+  · have hyeq : y = H.n := by wr_omega
     subst hyeq
     have hv1_eq : v1L = boolsToWords nxtB := by
       apply List.ext_getElem (by rw [hinv_1, boolsToWords_length, hnxt_len])
       intro k hk _
-      have hk' : k < H.n := by omega
+      have hk' : k < H.n := by wr_omega
       rw [← List.getD_eq_getElem _ 0 hk]
       exact hinv_2 k hk' hk'
     subst hv1_eq
@@ -374,7 +374,7 @@ theorem reachStep_meets {w : ℕ} {prog : Program} {f : ℕ}
   · unfold reachStepCost; push_cast
     have h0 : ((H.n : ℤ) - 0) * (56 * H.n + 60) = 56 * (↑H.n * ↑H.n) + 60 * ↑H.n := by ring
     have h1 : (56 * (H.n : ℤ) * H.n + 60 * H.n + 40) = 56 * (↑H.n * ↑H.n) + 60 * ↑H.n + 40 := by ring
-    rw [h0, h1]; omega
+    rw [h0, h1]; wr_omega
 
 /-- Word-RAM procedure deciding `branchConnectedBool H cls u` in `O(hN³)` steps. -/
 wram_def branchConnProg (fillP copyP reachStepP : ℕ) (hN, hMat, cls, u, vis0, vis1) {
@@ -469,7 +469,7 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
   sep_enter ⟨H, cls, u⟩ with hcls hmatW hclsW hvis0W hvis1W hNW huW
   refine se_unpack_block (pre := [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls])
     (post := [Assn.block vis1 H.n]) fun v0Buf hv0Buf => ?_
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hmat_len : (flatAdjMat H).length = H.n * H.n := flatAdjMat_length H
   sep_step -- v0 := hN
   sep_step -- v := 0
@@ -486,52 +486,52 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
     (fun st => H.n - st.1)
     from (0, H.n, 0)
     with ⟨v, v0, cv_⟩
-  · have hv_lt : v < H.n := by omega
+  · have hv_lt : v < H.n := by wr_omega
     have hrange_succ : (List.range (v + 1)).find? (fun k => cls.getD k (u + 1) == u) =
         ((List.range v).find? (fun k => cls.getD k (u + 1) == u)).or
-          (if cls[v]'(by omega) == u then some v else none) := by
+          (if cls[v]'(by wr_omega) == u then some v else none) := by
       rw [List.range_succ, List.find?_append, List.find?_cons, List.find?_nil,
-        List.getD_eq_getElem _ _ (by omega)]
-      cases cls[v]'(by omega) == u <;> rfl
+        List.getD_eq_getElem _ _ (by wr_omega)]
+      cases cls[v]'(by wr_omega) == u <;> rfl
     sep_step -- cv := mem[cls + v]
     sep_step -- if cv == u
     · sep_step -- if v0 == hN
       · sep_step -- v0 := v
         sep_step -- v := v + 1
-        · right; refine ⟨?_, by omega⟩
+        · right; refine ⟨?_, by wr_omega⟩
           rw [hrange_succ]
           rcases hinv_1 with ⟨hnone, _⟩ | ⟨_, hlt⟩
-          · rw [hnone]; simp [show cls[v]'(by omega) = u by omega]
-          · omega
+          · rw [hnone]; simp [show cls[v]'(by wr_omega) = u by wr_omega]
+          · wr_omega
       · sep_step -- skip
         sep_step -- v := v + 1
         · rcases hinv_1 with ⟨_, heq⟩ | ⟨hsome, hlt⟩
-          · omega
-          · right; refine ⟨?_, by omega⟩; rw [hrange_succ, hsome]; rfl
+          · wr_omega
+          · right; refine ⟨?_, by wr_omega⟩; rw [hrange_succ, hsome]; rfl
     · sep_step -- skip
       sep_step -- v := v + 1
       · rw [hrange_succ]
-        have hne : (cls[v]'(by omega) == u) = false := beq_false_of_ne (by omega)
+        have hne : (cls[v]'(by wr_omega) == u) = false := beq_false_of_ne (by wr_omega)
         simp only [hne, Bool.false_eq_true, ↓reduceIte, Option.or_none]
         rcases hinv_1 with ⟨hnone, heq⟩ | ⟨hsome, hlt⟩
         · exact Or.inl ⟨hnone, heq⟩
-        · exact Or.inr ⟨hsome, by omega⟩
-  · have hveq : v = H.n := by omega
+        · exact Or.inr ⟨hsome, by wr_omega⟩
+  · have hveq : v = H.n := by wr_omega
     subst hveq
     sep_step -- if v0 == hN
     · have hnone : (List.range H.n).find? (fun k => cls.getD k (u + 1) == u) = none := by
         rcases hinv_1 with ⟨hn, _⟩ | ⟨_, hlt⟩
         · exact hn
-        · omega
+        · wr_omega
       have hbc : branchConnectedBool H cls u = false := by
         unfold branchConnectedBool; rw [hnone]
       sep_apply (Assn.list_le_block hv0Buf)
       sep_step -- return 0
     · have hsome : (List.range H.n).find? (fun k => cls.getD k (u + 1) == u) = some v0 ∧ v0 < H.n := by
         rcases hinv_1 with ⟨_, heq⟩ | h
-        · omega
+        · wr_omega
         · exact h
-      set initB : List Bool := (List.range H.n).map fun k => k == v0
+      wr_set initB : List Bool := (List.range H.n).map fun k => k == v0
       have hinit_len : initB.length = H.n := by simp [initB]
       sep_step from (v0Buf, 0) -- fillP(vis0, hN, 0)
       sep_step -- mem[vis0 + v0] := 1
@@ -551,9 +551,9 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
         (fun st => H.n - st.1)
         from (0, 0)
         with ⟨step, x_⟩
-      · have hstep_lt : step < H.n := by omega
-        set curB := reachIter H cls u step initB
-        set nxtB := reachStep H cls u curB
+      · have hstep_lt : step < H.n := by wr_omega
+        wr_set curB := reachIter H cls u step initB
+        wr_set nxtB := reachStep H cls u curB
         have hcur_len : curB.length = H.n := reachIter_length_pub H cls u step initB hinit_len
         have hnxt_len : nxtB.length = H.n := by simp [nxtB, reachStep]
         have hcur_w_len : (boolsToWords curB).length = H.n := by rw [boolsToWords_length, hcur_len]
@@ -571,10 +571,10 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
               (58 * (↑H.n * ↑H.n) + 85 * ↑H.n + 80) := by ring
           have h1 : (56 * (H.n : ℤ) * H.n + 60 * H.n + 40) = 56 * (↑H.n * ↑H.n) + 60 * ↑H.n + 40 := by ring
           have hnn : (0 : ℤ) ≤ ↑H.n * ↑H.n := by positivity
-          rw [hsub, h1]; omega
-      · have hstepeq : step = H.n := by omega
+          rw [hsub, h1]; wr_omega
+      · have hstepeq : step = H.n := by wr_omega
         subst hstepeq
-        set finB := reachIter H cls u H.n initB
+        wr_set finB := reachIter H cls u H.n initB
         have hfin_len : finB.length = H.n := reachIter_length_pub H cls u H.n initB hinit_len
         have hfin_w_len : (boolsToWords finB).length = H.n := by rw [boolsToWords_length, hfin_len]
         have hbc_eq : branchConnectedBool H cls u =
@@ -585,40 +585,40 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
           (fun (st4 : ℕ × ℕ × ℕ) =>
             let v := st4.1; let cv4 := st4.2.1; let vv4 := st4.2.2
             ⟨[H.n, hMat, clsPtr, u, vis0, vis1, v0, v, cv4, x_, H.n, vv4],
-             v ≤ H.n ∧ (∀ k (hk : k < H.n), k < v → cls[k]'(by omega) = u → finB[k]'(by omega) = true),
+             v ≤ H.n ∧ (∀ k (hk : k < H.n), k < v → cls[k]'(by wr_omega) = u → finB[k]'(by wr_omega) = true),
              40 * (H.n - v) + 25,
              [Assn.list hMat (flatAdjMat H), Assn.list clsPtr cls,
               Assn.list vis0 (boolsToWords finB), Assn.block vis1 H.n]⟩)
           (fun st4 => H.n - st4.1)
           from (0, cv_, 0)
           with ⟨v, cv4, vv4⟩
-        · have hv_lt : v < H.n := by omega
+        · have hv_lt : v < H.n := by wr_omega
           sep_step -- cv := mem[cls + v]
           sep_step -- if cv == u
           · sep_step -- reassociate seq
             sep_step -- vv := mem[vis0 + v]
             sep_step -- if vv == 0
-            · have hfin_f : finB[v]'(by omega) = false := by
-                have h0 : (boolsToWords finB)[v]'(by omega) = 0 := by omega
-                rw [boolsToWords_getElem finB (by omega)] at h0
-                cases hf : finB[v]'(by omega)
+            · have hfin_f : finB[v]'(by wr_omega) = false := by
+                have h0 : (boolsToWords finB)[v]'(by wr_omega) = 0 := by wr_omega
+                rw [boolsToWords_getElem finB (by wr_omega)] at h0
+                cases hf : finB[v]'(by wr_omega)
                 · rfl
                 · rw [hf] at h0; simp at h0
               have hbc_f : branchConnectedBool H cls u = false := by
                 rw [hbc_eq, Bool.eq_false_iff]; intro ht
                 have h1 := List.all_eq_true.mp ht v (List.mem_range.mpr hv_lt)
                 simp only [Bool.or_eq_true, bne_iff_ne] at h1
-                rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h1
+                rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h1
                 rcases h1 with hne | hft
-                · exact hne (by omega)
+                · exact hne (by wr_omega)
                 · rw [hfin_f] at hft; exact Bool.noConfusion hft
               sep_apply (Assn.list_le_block hfin_w_len)
               sep_step -- return 0
               · simp [hbc_f]
-            · have hfin_t : finB[v]'(by omega) = true := by
-                have h1 : (boolsToWords finB)[v]'(by omega) ≠ 0 := by omega
-                rw [boolsToWords_getElem finB (by omega)] at h1
-                cases hf : finB[v]'(by omega)
+            · have hfin_t : finB[v]'(by wr_omega) = true := by
+                have h1 : (boolsToWords finB)[v]'(by wr_omega) ≠ 0 := by wr_omega
+                rw [boolsToWords_getElem finB (by wr_omega)] at h1
+                cases hf : finB[v]'(by wr_omega)
                 · rw [hf] at h1; simp at h1
                 · rfl
               sep_step -- skip
@@ -626,23 +626,23 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
               · intro k hk hkv_lt hck
                 by_cases hkv : k = v
                 · subst hkv; exact hfin_t
-                · exact ‹∀ k (hk : k < H.n), k < v → cls[k]'(by omega) = u → finB[k]'(by omega) = true› k hk (by omega) hck
+                · exact ‹∀ k (hk : k < H.n), k < v → cls[k]'(by wr_omega) = u → finB[k]'(by wr_omega) = true› k hk (by wr_omega) hck
           · sep_step -- skip
             sep_step -- v := v + 1
             · intro k hk hkv_lt hck
               by_cases hkv : k = v
-              · subst hkv; omega
-              · exact ‹∀ k (hk : k < H.n), k < v → cls[k]'(by omega) = u → finB[k]'(by omega) = true› k hk (by omega) hck
-        · have hveq : v = H.n := by omega
+              · subst hkv; wr_omega
+              · exact ‹∀ k (hk : k < H.n), k < v → cls[k]'(by wr_omega) = u → finB[k]'(by wr_omega) = true› k hk (by wr_omega) hck
+        · have hveq : v = H.n := by wr_omega
           subst hveq
           have hbc_t : branchConnectedBool H cls u = true := by
             rw [hbc_eq, List.all_eq_true]
             intro k hk
             have hk_lt : k < H.n := List.mem_range.mp hk
             simp only [Bool.or_eq_true, bne_iff_ne]
-            rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-            by_cases hck : cls[k]'(by omega) = u
-            · exact Or.inr (‹∀ k (hk : k < H.n), k < H.n → cls[k]'(by omega) = u → finB[k]'(by omega) = true› k hk_lt hk_lt hck)
+            rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+            by_cases hck : cls[k]'(by wr_omega) = u
+            · exact Or.inr (‹∀ k (hk : k < H.n), k < H.n → cls[k]'(by wr_omega) = u → finB[k]'(by wr_omega) = true› k hk_lt hk_lt hck)
             · exact Or.inl hck
           sep_apply (Assn.list_le_block hfin_w_len)
           sep_step -- return 1
@@ -657,8 +657,8 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
         have hlin : (60 : ℤ) * ↑H.n ≤ 10 * (↑H.n * ↑H.n) + 90 := by
           have hsq0 : (0 : ℤ) ≤ ((H.n : ℤ) - 3) * ((H.n : ℤ) - 3) := mul_self_nonneg _
           have hsq : ((H.n : ℤ) - 3) * ((H.n : ℤ) - 3) = (↑H.n * ↑H.n) - 6 * ↑H.n + 9 := by ring
-          omega
-        rw [hv0Buf, h1, h2]; omega
+          wr_omega
+        rw [hv0Buf, h1, h2]; wr_omega
   · unfold branchConnCost; push_cast
     have h1 : (65 * (H.n : ℤ) * H.n * H.n + 100 * H.n * H.n + 130 * H.n + 300) =
         65 * (↑H.n * ↑H.n * ↑H.n) + 100 * (↑H.n * ↑H.n) + 130 * ↑H.n + 300 := by ring
@@ -666,6 +666,6 @@ theorem branchConn_meets {w : ℕ} {prog : Program} {f fillP copyP reachStepP : 
         60 * (↑H.n * ↑H.n * ↑H.n) + 95 * (↑H.n * ↑H.n) + 120 * ↑H.n + 250 := by ring
     have hnn3 : (0 : ℤ) ≤ ↑H.n * ↑H.n * ↑H.n := by positivity
     have hnn2 : (0 : ℤ) ≤ ↑H.n * ↑H.n := by positivity
-    rw [h1, h2]; omega
+    rw [h1, h2]; wr_omega
 
 end MinorDecomp

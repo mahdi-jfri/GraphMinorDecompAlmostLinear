@@ -89,7 +89,7 @@ def LetterHandleSidesStatement : Prop :=
     (ch : su.Chords) (X : ch.PieceRing)
     (Γ : Fin (3 * n + 2) → List (Fin X.toChordRing.toRing.fin.A.F)),
     (∀ l : Fin (3 * n + 2), LetterTraceProps S.graph X.toChordRing.toRing.fin.A
-      X.toChordRing.cells X.toChordRing.cellRefs (su.cyc.D ⟨l.1, by omega⟩) (Γ l)) →
+      X.toChordRing.cells X.toChordRing.cellRefs (su.cyc.D ⟨l.1, by wr_omega⟩) (Γ l)) →
     (∀ l, ¬ X.toChordRing.toRing.fin.A.SameFaceSide (Γ l) X.toChordRing.toRing.fo
       X.toChordRing.toRing.ft) ∧
     ∀ l l', l < l' → ∀ z,

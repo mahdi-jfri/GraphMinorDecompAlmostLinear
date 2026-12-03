@@ -25,12 +25,12 @@ private lemma refGraftRemLeafCountSumU_step (leafCount : List ℕ) {mX ell : ℕ
     refGraftRemLeafCountSumU leafCount mX ell =
       leafCount.getD ell 0 + refGraftRemLeafCountSumU leafCount mX (ell + 1) := by
   unfold refGraftRemLeafCountSumU
-  have hsub : mX - ell = (mX - (ell + 1)) + 1 := by omega
+  have hsub : mX - ell = (mX - (ell + 1)) + 1 := by wr_omega
   rw [hsub, List.range_succ_eq_map, List.map_cons, List.map_map, List.sum_cons]
   simp only [Nat.add_zero]
   congr 1; congr 1
   apply List.map_congr_left
-  intro j _; dsimp only [Function.comp_apply]; congr 1; omega
+  intro j _; dsimp only [Function.comp_apply]; congr 1; wr_omega
 
 private lemma refGraftBuildOneLeafModelU_invs_step
     {mX ell head k B localCap : ℕ} {leafNext unitWeight unitRoot : List ℕ}
@@ -65,15 +65,15 @@ private lemma refGraftBuildOneLeafModelU_invs_step
   have hL1 := refGraftBuildOneLeafModel_lengths (ell := ell) (head := head)
     (k := k) (B := B) (localCap := localCap) (leafNext := leafNext)
     (unitWeight := unitWeight) (unitRoot := unitRoot) (st := st)
-    hk hbcL hboL hbuL hbiL (hbl_ok ell hell) hbagL (by omega) (by omega)
+    hk hbcL hboL hbuL hbiL (hbl_ok ell hell) hbagL (by wr_omega) (by wr_omega)
   dsimp only at hL1
   obtain ⟨st1, hst1⟩ : ∃ v, v = refGraftBuildOneLeafModel ell head k B localCap
       leafNext unitWeight unitRoot st := ⟨_, rfl⟩
   rw [← hst1] at hL1
-  set uExtra := st.nextFree + (k - 1)
-  have hsrcL : (flatRow st.locBag B ell).length = B := flatRow_length hbagL (by omega)
+  wr_set uExtra := st.nextFree + (k - 1)
+  have hsrcL : (flatRow st.locBag B ell).length = B := flatRow_length hbagL (by wr_omega)
   have hdstUL : ((st1.locBag.drop (uExtra * B)).take B).length = B :=
-    flatRow_length hL1.2.2.2.2.2.2.2.2.2.2 (by omega)
+    flatRow_length hL1.2.2.2.2.2.2.2.2.2.2 (by wr_omega)
   have hfillUL := refGraftFillBagsModel_lengths (st.locBL.getD ell 0) uExtra 1 B
     (flatRow st.locBag B ell) st1.locBL ((st1.locBag.drop (uExtra * B)).take B)
     (hbl_ok ell hell) hsrcL (by simpa using hdstUL) 1 le_rfl
@@ -87,16 +87,16 @@ private lemma refGraftBuildOneLeafModelU_invs_step
       (base := uExtra) (nInt := 1) (B := B)
       (srcRow := flatRow st.locBag B ell) (locBL0 := st1.locBL)
       (dstBag0 := (st1.locBag.drop (uExtra * B)).take B)
-      (by rw [hbl1L]; omega) 1 le_rfl j (by rw [hbl1L]; omega)
-    rw [hgetU, ite_eq_right_iff.mpr (by omega), hst1]
+      (by rw [hbl1L]; wr_omega) 1 le_rfl j (by rw [hbl1L]; wr_omega)
+    rw [hgetU, ite_eq_right_iff.mpr (by wr_omega), hst1]
     dsimp only [refGraftBuildOneLeafModel]
     split_ifs with h1k
     · have hget1 := refGraftFillBagsModel_get_bl (bl := st.locBL.getD ell 0)
         (base := st.nextFree) (nInt := k - 1) (B := B)
         (srcRow := flatRow st.locBag B ell) (locBL0 := st.locBL)
         (dstBag0 := (st.locBag.drop (st.nextFree * B)).take ((k - 1) * B))
-        (by rw [hblL]; omega) (k - 1) le_rfl j (by rw [hblL]; omega)
-      rw [hget1, ite_eq_right_iff.mpr (by omega)]
+        (by rw [hblL]; wr_omega) (k - 1) le_rfl j (by rw [hblL]; wr_omega)
+      rw [hget1, ite_eq_right_iff.mpr (by wr_omega)]
       exact hbl_ok j hj
     · exact hbl_ok j hj
   have hleft_next : ∀ j, ell + 1 ≤ j → j < mX →
@@ -104,10 +104,10 @@ private lemma refGraftBuildOneLeafModelU_invs_step
       st.locLeft.getD j localCap := by
     intro j hj1 hj2
     dsimp only [refGraftBuildOneLeafModelU]; rw [← hst1]
-    have hj_lt_cap : j < localCap := by omega
+    have hj_lt_cap : j < localCap := by wr_omega
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set, List.length_set, hleft1L]; exact hj_lt_cap),
-      List.getElem_set_ne (by omega : ell ≠ j),
-      List.getElem_set_ne (by omega : uExtra ≠ j),
+      List.getElem_set_ne (by wr_omega : ell ≠ j),
+      List.getElem_set_ne (by wr_omega : uExtra ≠ j),
       ← List.getD_eq_getElem _ localCap (by rw [hleft1L]; exact hj_lt_cap), hst1]
     dsimp only [refGraftBuildOneLeafModel]
     obtain ⟨bktRes, hbkt⟩ : ∃ v, v = refGraftBucketOneLeafModel head k leafNext unitWeight unitRoot
@@ -128,11 +128,11 @@ private lemma refGraftBuildOneLeafModelU_invs_step
     dsimp only at hspL; rw [← hsp] at hspL
     have hl2L : spRes.2.2.1.length = localCap := by rw [hspL.2.1, hbtP.2.2.2.2.2.1, hleftL]
     have hsp_j : spRes.2.2.1.getD j localCap = st.locLeft.getD j localCap := by
-      rw [hsp, refGraftJoinSpineModel_left_lt _ _ _ _ _ _ _ j (by omega) localCap,
-        hbt, refGraftBuildBucketTreesModel_left_lt _ _ _ _ _ _ _ _ _ _ j (by omega) localCap]
+      rw [hsp, refGraftJoinSpineModel_left_lt _ _ _ _ _ _ _ j (by wr_omega) localCap,
+        hbt, refGraftBuildBucketTreesModel_left_lt _ _ _ _ _ _ _ _ _ _ j (by wr_omega) localCap]
     split_ifs
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hl2L]; exact hj_lt_cap),
-        List.getElem_set_ne (by omega : ell ≠ j),
+        List.getElem_set_ne (by wr_omega : ell ≠ j),
         ← List.getD_eq_getElem _ localCap (by rw [hl2L]; exact hj_lt_cap), hsp_j]
     · exact hsp_j
   have hitems_next : ∀ x ∈ (refGraftBuildOneLeafModelU ell head k B localCap
@@ -156,7 +156,7 @@ private lemma refGraftBuildOneLeafModelU_invs_step
         intro y hy
         dsimp only [refGraftBucketScatterModel] at hy
         rcases mem_of_mem_set_u hy with hpre | rfl
-        · exact ihi (by omega) y hpre
+        · exact ihi (by wr_omega) y hpre
         · rw [refGraftBucketScatterModel_cur]
           have hcur_eq := refGraftSumWalkModel_cur_eq leafNext unitWeight head k i hi
           have hcur_mem : (refGraftSumWalkModel leafNext unitWeight head i).2 ∈
@@ -177,7 +177,7 @@ private lemma refGraftBuildOneLeafModelU_invs_step
   · dsimp only [refGraftBuildOneLeafModelU]; rw [← hst1, hL1.2.2.2.2.2.2.2.2.1, hrightL]
   · dsimp only [refGraftBuildOneLeafModelU]; rw [← hst1, hfillUL.1, hbl1L]
   · dsimp only [refGraftBuildOneLeafModelU]; rw [← hst1]
-    exact refGraftReplaceBagBlock_length hL1.2.2.2.2.2.2.2.2.2.2 (by omega) (by simpa using hfillUL.2)
+    exact refGraftReplaceBagBlock_length hL1.2.2.2.2.2.2.2.2.2.2 (by wr_omega) (by simpa using hfillUL.2)
 
 private lemma refGraftBuildWeightedTreesModelU_invs
     {mX B localCap : ℕ} {leafHead leafCount leafNext unitWeight unitRoot : List ℕ}
@@ -217,13 +217,13 @@ private lemma refGraftBuildWeightedTreesModelU_invs
       refGraftLeafCountSum leafCount a ≤ refGraftLeafCountSum leafCount b := by
     intro a b hab
     induction b with
-    | zero => have ha0 : a = 0 := (by omega); subst ha0; exact le_rfl
+    | zero => have ha0 : a = 0 := (by wr_omega); subst ha0; exact le_rfl
     | succ b ih =>
       by_cases h : a = b + 1
       · subst h; exact le_rfl
       · unfold refGraftLeafCountSum
         rw [List.range_succ, List.map_append, List.sum_append]
-        have := ih (by omega); unfold refGraftLeafCountSum at this; omega
+        have := ih (by wr_omega); unfold refGraftLeafCountSum at this; wr_omega
   intro ell hell
   induction ell with
   | zero =>
@@ -231,11 +231,11 @@ private lemma refGraftBuildWeightedTreesModelU_invs
       rfl, rfl, rfl, rfl, rfl, hparL, hleftL, hrightL, hblL, hbagL, hbl_ok,
       fun _ _ _ => rfl, hitems0⟩
   | succ ell ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     obtain ⟨st, hst⟩ : ∃ v, v = refGraftBuildWeightedTreesModelU B localCap
         leafHead leafCount leafNext unitWeight unitRoot ell st0 := ⟨_, rfl⟩
     rw [← hst] at hprev
-    set k := leafCount.getD ell 0
+    wr_set k := leafCount.getD ell 0
     have hsum_step : refGraftLeafCountSum leafCount (ell + 1) =
         refGraftLeafCountSum leafCount ell + k := by
       unfold refGraftLeafCountSum
@@ -244,8 +244,8 @@ private lemma refGraftBuildWeightedTreesModelU_invs
     rw [← hst]
     split_ifs with hk
     · have hsum_le := hsum_mono hell
-      have hnf_ge : mX ≤ st.nextFree := by omega
-      have hcap_ell : st.nextFree + k ≤ localCap := by omega
+      have hnf_ge : mX ≤ st.nextFree := by wr_omega
+      have hcap_ell : st.nextFree + k ≤ localCap := by wr_omega
       have hstep := refGraftBuildOneLeafModelU_invs_step (mX := mX) (ell := ell)
         (head := leafHead.getD ell 0) (k := k) (B := B) (localCap := localCap)
         (leafNext := leafNext) (unitWeight := unitWeight) (unitRoot := unitRoot) (st := st)
@@ -267,15 +267,15 @@ private lemma refGraftBuildWeightedTreesModelU_invs
         hstep.2.2.2.2.2.2.2.2.2.1, hstep.2.2.2.2.2.2.2.2.2.2.1,
         hstep.2.2.2.2.2.2.2.2.2.2.2.1,
         fun j hj1 hj2 => (hstep.2.2.2.2.2.2.2.2.2.2.2.2.1 j hj1 hj2).trans
-          (hprev.2.2.2.2.2.2.2.2.2.2.2.2.1 j (by omega) hj2),
+          (hprev.2.2.2.2.2.2.2.2.2.2.2.2.1 j (by wr_omega) hj2),
         hstep.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
-    · have hk0 : k = 0 := by omega
+    · have hk0 : k = 0 := by wr_omega
       refine ⟨by rw [hprev.1, hsum_step, hk0, Nat.add_zero],
         hprev.2.1, hprev.2.2.1, hprev.2.2.2.1, hprev.2.2.2.2.1, hprev.2.2.2.2.2.1,
         hprev.2.2.2.2.2.2.1, hprev.2.2.2.2.2.2.2.1, hprev.2.2.2.2.2.2.2.2.1,
         hprev.2.2.2.2.2.2.2.2.2.1, hprev.2.2.2.2.2.2.2.2.2.2.1,
         hprev.2.2.2.2.2.2.2.2.2.2.2.1,
-        fun j hj1 hj2 => hprev.2.2.2.2.2.2.2.2.2.2.2.2.1 j (by omega) hj2,
+        fun j hj1 hj2 => hprev.2.2.2.2.2.2.2.2.2.2.2.2.1 j (by wr_omega) hj2,
         hprev.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
 
 /-- Outer loop building unary-wrapped weighted binary trees for every leaf `ell < mX` with
@@ -421,13 +421,13 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
       refGraftLeafCountSum d.leafCount a ≤ refGraftLeafCountSum d.leafCount b := by
     intro a b hab
     induction b with
-    | zero => have ha0 : a = 0 := (by omega); subst ha0; exact le_rfl
+    | zero => have ha0 : a = 0 := (by wr_omega); subst ha0; exact le_rfl
     | succ b ih =>
       by_cases h : a = b + 1
       · subst h; exact le_rfl
       · unfold refGraftLeafCountSum
         rw [List.range_succ, List.map_append, List.sum_append]
-        have := ih (by omega); unfold refGraftLeafCountSum at this; omega
+        have := ih (by wr_omega); unfold refGraftLeafCountSum at this; wr_omega
   sep_step -- ell := 0
   sep_while (fun st : ℕ × RefGraftLeafBuildState × List ℕ × ℕ × ℕ =>
     (⟨[d.mX, st.2.1.nextFree, d.B, d.localCap, d.cap,
@@ -452,7 +452,7 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
     with ⟨ell, stCur, out3Cur, k0, hd0⟩
   · rw [RefGraftBuildWeightedUInv_def] at hinv
     rcases hinv with ⟨hell_le, hout3L, hst_eq⟩
-    have hell_lt : ell < d.mX := by omega
+    have hell_lt : ell < d.mX := by wr_omega
     have hInvs := refGraftBuildWeightedTreesModelU_invs (unitWeight := d.unitWeight) hmX_nf hcap
       hparL hleftL hrightL hblL hbagL hbl_ok
       (fun e he hk => (hperLeaf e he hk).2.2.1)
@@ -462,21 +462,21 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
       (fun e he hk cid hcid => ((hperLeaf e he hk).2.2.2.2.2.2.2.1 cid hcid).2.2.2)
       hitems0 ell hell_le
     rw [← hst_eq] at hInvs
-    set kVal := d.leafCount[ell]'(by omega)
-    have hk_get : d.leafCount.getD ell 0 = kVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set kVal := d.leafCount[ell]'(by wr_omega)
+    have hk_get : d.leafCount.getD ell 0 = kVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hrem_step := refGraftRemLeafCountSumU_step d.leafCount hell_lt
     rw [hk_get] at hrem_step
-    have hpC_e : pLeafCount + ell < 2 ^ ws := by have := hpC_end (by omega); omega
+    have hpC_e : pLeafCount + ell < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
     sep_step -- k := mem[pLeafCount + ell]
     have hk1 : k = kVal := hk; subst hk1
     sep_step -- if 0 < k
-    · have hk_pos : 0 < kVal := by omega
+    · have hk_pos : 0 < kVal := by wr_omega
       have hpl := hperLeaf ell hell_lt (by rw [hk_get]; exact hk_pos)
       dsimp only at hpl
       rw [hk_get] at hpl
-      set headVal := d.leafHead[ell]'(by omega)
-      have hhd_get : d.leafHead.getD ell 0 = headVal := List.getD_eq_getElem _ _ (by omega)
-      have hpH_e : pLeafHead + ell < 2 ^ ws := by have := hpH_end (by omega); omega
+      wr_set headVal := d.leafHead[ell]'(by wr_omega)
+      have hhd_get : d.leafHead.getD ell 0 = headVal := List.getD_eq_getElem _ _ (by wr_omega)
+      have hpH_e : pLeafHead + ell < 2 ^ ws := by have := hpH_end (by wr_omega); wr_omega
       have hsum_ell1 : refGraftLeafCountSum d.leafCount (ell + 1) ≤
           refGraftLeafCountSum d.leafCount d.mX := hsum_mono hell_lt
       unfold refGraftLeafCountSum at hsum_ell1
@@ -485,7 +485,7 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
       have hcap_ell : stCur.nextFree + kVal ≤ d.localCap := by
         have h1 := hInvs.1
         have h2 := hcap
-        unfold refGraftLeafCountSum at h1 h2; omega
+        unfold refGraftLeafCountSum at h1 h2; wr_omega
       have hleaf_cur : stCur.locLeft.getD ell d.localCap = d.localCap := by
         rw [hInvs.2.2.2.2.2.2.2.2.2.2.2.2.1 ell le_rfl hell_lt]; exact hpl.1
       have hone_valid : RefGraftOneLeafTreeUValid ws
@@ -500,7 +500,7 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
           by rw [hInvs.2.2.2.2.2.1]; exact hpl.2.2.2.2.2.2.1,
           hInvs.2.2.2.2.2.2.1, hInvs.2.2.2.2.2.2.2.1,
           hInvs.2.2.2.2.2.2.2.2.1, hInvs.2.2.2.2.2.2.2.2.2.1,
-          hInvs.2.2.2.2.2.2.2.2.2.2.1, by omega, hleaf_cur, hcap_ell,
+          hInvs.2.2.2.2.2.2.2.2.2.2.1, by wr_omega, hleaf_cur, hcap_ell,
           hInvs.2.2.2.2.2.2.2.2.2.2.2.1 ell hell_lt,
           by rw [← hhd_get]; exact hpl.2.2.2.2.2.2.2.1,
           hInvs.2.2.2.2.2.2.2.2.2.2.2.2.2,
@@ -513,7 +513,7 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
           (refGraftBuildOneLeafModelU ell headVal kVal d.B d.localCap
             d.leafNext d.unitWeight d.unitRoot stCur) out3' := by
         rw [RefGraftBuildWeightedUInv_def]
-        refine ⟨by omega, by assumption, ?_⟩
+        refine ⟨by wr_omega, by assumption, ?_⟩
         dsimp only [refGraftBuildWeightedTreesModelU]
         rw [← hst_eq, hk_get, ite_eq_left_iff.mpr fun h => absurd hk_pos h, hhd_get]
       sep_step -- ell := ell + 1
@@ -522,24 +522,24 @@ theorem refGraftBuildWeightedTreesU_meets {ws : ℕ} {prog : Program} {f oneLeaf
             (35 * (d.B : ℤ) + 1850) =
             (kVal : ℤ) * (35 * (d.B : ℤ) + 950) + 900 * (kVal : ℤ) +
             (refGraftRemLeafCountSumU d.leafCount d.mX (ell + 1) : ℤ) * (35 * (d.B : ℤ) + 1850) := by ring
-        omega
-    · have hk0 : kVal = 0 := by omega
+        wr_omega
+    · have hk0 : kVal = 0 := by wr_omega
       sep_step -- nextFree := nextFree
       have hinv' : RefGraftBuildWeightedUInv d (ell + 1) stCur out3Cur := by
         rw [RefGraftBuildWeightedUInv_def]
-        refine ⟨by omega, hout3L, ?_⟩
+        refine ⟨by wr_omega, hout3L, ?_⟩
         dsimp only [refGraftBuildWeightedTreesModelU]
-        rw [← hst_eq, hk_get, ite_eq_right_iff.mpr fun h => by omega]
+        rw [← hst_eq, hk_get, ite_eq_right_iff.mpr fun h => by wr_omega]
       sep_step -- ell := ell + 1
-      · rw [hrem_step, hk0, Nat.zero_add]; omega
+      · rw [hrem_step, hk0, Nat.zero_add]; wr_omega
   · rw [RefGraftBuildWeightedUInv_def] at hinv
     rcases hinv with ⟨hell_le, hout3L, hst_eq⟩
-    have hell_eq : ell = d.mX := by omega
+    have hell_eq : ell = d.mX := by wr_omega
     subst ell; subst hst_eq
     sep_step -- return nextFree
   · have h0 : refGraftRemLeafCountSumU d.leafCount d.mX 0 = refGraftLeafCountSum d.leafCount d.mX := by
       simp [refGraftRemLeafCountSumU, refGraftLeafCountSum]
-    rw [h0]; push_cast; omega
+    rw [h0]; push_cast; wr_omega
   · rw [RefGraftBuildWeightedUInv_def]; exact ⟨Nat.zero_le _, houtL, rfl⟩
 
 end

@@ -162,7 +162,7 @@ theorem slAnd_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
   sep_for fun v => ⟨[bm, n, t, src, dst, v], v ≤ n, 30 * (n - v) + 5,
     [Assn.list bm (D.slBM n), Assn.list src (wsMarks n M),
       Assn.list dst (wsMarks n (D.bag t ∩ M ∩ Finset.range v))]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hxl : v < (wsMarks n (D.bag t ∩ M ∩ Finset.range v)).length := by
       rw [length_wsMarks]; exact hhi
@@ -221,7 +221,7 @@ theorem slAndB_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_for fun v => ⟨[bm, n, t, mR, mS, dst, v], v ≤ n, 40 * (n - v) + 5,
     [Assn.list bm (D.slBM n), Assn.list mR (wsMarks n R), Assn.list mS (wsMarks n S),
       Assn.list dst (wsMarks n (D.bag t ∩ ((Finset.range n \ R) ∪ S) ∩ Finset.range v))]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hxl : v < (wsMarks n (D.bag t ∩ ((Finset.range n \ R) ∪ S) ∩ Finset.range v)).length := by
       rw [length_wsMarks]; exact hhi

@@ -187,11 +187,11 @@ private lemma skel_scr_split (p capFlat capF : ℕ) :
     Assn.free (p + 47 + capFlat) (96 + 4 * capF) := by
   have h1 : lhRunHostSkelScrSize capFlat capF =
       18 + (8 + (8 + (13 + (capFlat + (96 + 4 * capF))))) := by
-    unfold lhRunHostSkelScrSize; omega
+    unfold lhRunHostSkelScrSize; wr_omega
   rw [h1, lhRunSph_free_peel p 18,
-    lhRunSph_free_peel (p + 18) 8, show p + 18 + 8 = p + 26 by omega,
-    lhRunSph_free_peel (p + 26) 8, show p + 26 + 8 = p + 34 by omega,
-    lhRunSph_free_peel (p + 34) 13, show p + 34 + 13 = p + 47 by omega,
+    lhRunSph_free_peel (p + 18) 8, show p + 18 + 8 = p + 26 by wr_omega,
+    lhRunSph_free_peel (p + 26) 8, show p + 26 + 8 = p + 34 by wr_omega,
+    lhRunSph_free_peel (p + 34) 13, show p + 34 + 13 = p + 47 by wr_omega,
     lhRunSph_free_peel (p + 47) capFlat]
   ac_rfl
 
@@ -204,7 +204,7 @@ private lemma skel_ptr_bounds {pScr capFlat capF flLen w : ℕ}
     pScr + 26 + 8 < 2 ^ w ∧ pScr + 34 + 13 < 2 ^ w ∧
     pScr + 47 + capFlat < 2 ^ w ∧ pScr + 47 + flLen < 2 ^ w ∧
     pScr + 47 + capFlat + (96 + 4 * capF) < 2 ^ w := by
-  unfold lhRunHostSkelScrSize at hpScr; omega
+  unfold lhRunHostSkelScrSize at hpScr; wr_omega
 
 private lemma skel_inMp_B_eq (x : LhRunHostSkelIn) (hE : x.toEdgesIn.edges.length = 12) :
     ({ corners := lhHostCorners x.toSkelListsIn.toListsIn, edges := x.toEdgesIn.edges,

@@ -25,9 +25,9 @@ theorem SBDState.Valid.mem_torsoEdgeSet_iff {G : HGraph ℕ ℕ} {S : SBDState}
   let x : S.ActiveNode := ⟨t, ht, ha⟩
   have hdeg : 2 ≤ S.activeTree.degree x := by
     by_contra h
-    have hleaf := (hV.leaf_flag x).1.mpr (by omega)
+    have hleaf := (hV.leaf_flag x).1.mpr (by wr_omega)
     change S.nIsLeaf.getD t 0 = 1 at hleaf
-    omega
+    wr_omega
   constructor
   · intro h
     obtain ⟨a, hmem, hEq⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
@@ -52,7 +52,7 @@ theorem SBDState.Valid.eToH_lt {G : HGraph ℕ ℕ} {S : SBDState}
   have hh := ((hV.node_dll x.1 x.2.1 x.2.2).2.2.1 _).mp hm |>.1
   have hte := hh.1.2.1
   have hcap := hV.teNext_le
-  rcases hh.2 with h | h <;> omega
+  rcases hh.2 with h | h <;> wr_omega
 
 /-- The ownership test also rejects deleted arena edges. Thus it agrees with
 torso membership without assuming beforehand that the edge is still active. -/
@@ -66,9 +66,9 @@ theorem SBDState.Valid.mem_torsoEdgeSet_iff_active_owner {G : HGraph ℕ ℕ} {S
     let x : S.ActiveNode := ⟨t, ht, ha⟩
     have hdeg : 2 ≤ S.activeTree.degree x := by
       by_contra hdeg
-      have hleaf := (hV.leaf_flag x).1.mpr (by omega)
+      have hleaf := (hV.leaf_flag x).1.mpr (by wr_omega)
       change S.nIsLeaf.getD t 0 = 1 at hleaf
-      omega
+      wr_omega
     obtain ⟨a, hm, hEq⟩ := List.mem_map.mp (List.mem_toFinset.mp h)
     have he := (hV.arena_edge_of_half x hdeg a hm).1
     rw [hEq] at he

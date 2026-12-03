@@ -31,24 +31,24 @@ namespace MinorDecomp
 /-- Superadditivity of `x ↦ x ^ p` on `[0, ∞)` for `p ≥ 1`: `x^p + y^p ≤ (x + y)^p`. -/
 theorem rpow_superadd {x y p : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hp : 1 ≤ p) :
     x ^ p + y ^ p ≤ (x + y) ^ p := by
-  have hp1 : 0 ≤ p - 1 := by linarith
-  have hxy : 0 ≤ x + y := by linarith
+  have hp1 : 0 ≤ p - 1 := by wr_linarith
+  have hxy : 0 ≤ x + y := by wr_linarith
   have hxp : x ^ p = x * x ^ (p - 1) := by
     by_cases hx0 : x = 0
-    · subst hx0; rw [Real.zero_rpow (by linarith), zero_mul]
-    · rw [← Real.rpow_one_add' hx (by linarith)]; congr 1; ring
+    · subst hx0; rw [Real.zero_rpow (by wr_linarith), zero_mul]
+    · rw [← Real.rpow_one_add' hx (by wr_linarith)]; congr 1; ring
   have hyp : y ^ p = y * y ^ (p - 1) := by
     by_cases hy0 : y = 0
-    · subst hy0; rw [Real.zero_rpow (by linarith), zero_mul]
-    · rw [← Real.rpow_one_add' hy (by linarith)]; congr 1; ring
+    · subst hy0; rw [Real.zero_rpow (by wr_linarith), zero_mul]
+    · rw [← Real.rpow_one_add' hy (by wr_linarith)]; congr 1; ring
   have hxyp : (x + y) ^ p = (x + y) * (x + y) ^ (p - 1) := by
     by_cases hxy0 : x + y = 0
-    · rw [hxy0, Real.zero_rpow (by linarith), zero_mul]
-    · rw [← Real.rpow_one_add' hxy (by linarith)]; congr 1; ring
-  have h1 : x ^ (p - 1) ≤ (x + y) ^ (p - 1) := Real.rpow_le_rpow hx (by linarith) hp1
-  have h2 : y ^ (p - 1) ≤ (x + y) ^ (p - 1) := Real.rpow_le_rpow hy (by linarith) hp1
+    · rw [hxy0, Real.zero_rpow (by wr_linarith), zero_mul]
+    · rw [← Real.rpow_one_add' hxy (by wr_linarith)]; congr 1; ring
+  have h1 : x ^ (p - 1) ≤ (x + y) ^ (p - 1) := Real.rpow_le_rpow hx (by wr_linarith) hp1
+  have h2 : y ^ (p - 1) ≤ (x + y) ^ (p - 1) := Real.rpow_le_rpow hy (by wr_linarith) hp1
   rw [hxp, hyp, hxyp]
-  nlinarith
+  wr_nlinarith
 
 /-- Superadditive real envelope of a computable `AlmostLinear` witness `C : α → ℕ → ℕ`:
 `alSupEnv C p x := ⨅ k : ℕ, (C p k : ℝ) * x ^ (1 + 1 / (k + 1))`. -/
@@ -87,12 +87,12 @@ theorem alSupEnv_superadd {α : Type*} (C : α → ℕ → ℕ) (p : α) {x y : 
   have h2 := alSupEnv_le_term C p hy k
   have hp : (1 : ℝ) ≤ 1 + 1 / ((k : ℝ) + 1) := by
     have : (0 : ℝ) ≤ 1 / ((k : ℝ) + 1) := by positivity
-    linarith
+    wr_linarith
   have hsup := rpow_superadd hx hy hp
   have hC0 : (0 : ℝ) ≤ (C p k : ℝ) := Nat.cast_nonneg _
   have hmul : (C p k : ℝ) * (x ^ (1 + 1 / ((k : ℝ) + 1)) + y ^ (1 + 1 / ((k : ℝ) + 1))) ≤
       (C p k : ℝ) * (x + y) ^ (1 + 1 / ((k : ℝ) + 1)) := mul_le_mul_of_nonneg_left hsup hC0
-  linarith
+  wr_linarith
 
 /-- Iterated superadditivity over a finite list of nonnegative reals. -/
 theorem alSupEnv_sum_le {α : Type*} (C : α → ℕ → ℕ) (p : α) (xs : List ℝ)
@@ -105,7 +105,7 @@ theorem alSupEnv_sum_le {α : Type*} (C : α → ℕ → ℕ) (p : α) (xs : Lis
     have ht : ∀ x ∈ t, 0 ≤ x := fun x hx => hnn x (List.mem_cons_of_mem _ hx)
     have htsum : 0 ≤ t.sum := List.sum_nonneg ht
     simp only [List.map_cons, List.sum_cons]
-    linarith [ih ht, alSupEnv_superadd C p ha htsum]
+    wr_linarith [ih ht, alSupEnv_superadd C p ha htsum]
 
 /-- Integer ceiling envelope `alEnvNat C p N := ⌈alSupEnv C p (N + 1)⌉₊`.
 It is monotone, `AlmostLinear` (with witness `C p k + 1`), dominates any `T p N` whose witness is
@@ -123,16 +123,16 @@ theorem alEnvNat_almostLinear {α : Type*} [Primcodable α] {C : α → ℕ → 
   have h1 : alSupEnv C p ((N : ℝ) + 1) ≤ (C p k : ℝ) * ((N : ℝ) + 1) ^ (1 + 1 / ((k : ℝ) + 1)) :=
     alSupEnv_le_term C p (by positivity) k
   have h2 : ((N : ℝ) + 1) ^ (1 + 1 / ((k : ℝ) + 1)) ≤ ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) :=
-    Real.rpow_le_rpow (by positivity) (by linarith) (by positivity)
+    Real.rpow_le_rpow (by positivity) (by wr_linarith) (by positivity)
   have h3 : (1 : ℝ) ≤ ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
-    have hbase : (1 : ℝ) ≤ (N : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) N]
+    have hbase : (1 : ℝ) ≤ (N : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) N]
     exact Real.one_le_rpow hbase (by positivity)
   have hceil : (alEnvNat C p N : ℝ) ≤ alSupEnv C p ((N : ℝ) + 1) + 1 := by
     unfold alEnvNat
     exact le_of_lt (Nat.ceil_lt_add_one (alSupEnv_nonneg C p (by positivity)))
   push_cast
   have hC0 : (0 : ℝ) ≤ (C p k : ℝ) := Nat.cast_nonneg _
-  nlinarith
+  wr_nlinarith
 
 /-- Any `T p N` bounded by `C p k * (N + 2)^(1 + 1/(k+1))` is bounded by `4 * alEnvNat C p N`. -/
 theorem le_four_mul_alEnvNat {α : Type*} {T : α → ℕ → ℕ} {C : α → ℕ → ℕ}
@@ -145,12 +145,12 @@ theorem le_four_mul_alEnvNat {α : Type*} {T : α → ℕ → ℕ} {C : α → �
       apply le_ciInf
       intro k
       have hk := hb p N k
-      have h2le : ((N : ℝ) + 2) ≤ 2 * ((N : ℝ) + 1) := by linarith
+      have h2le : ((N : ℝ) + 2) ≤ 2 * ((N : ℝ) + 1) := by wr_linarith
       have hexp_pos : (0 : ℝ) ≤ 1 + 1 / ((k : ℝ) + 1) := by positivity
       have hexp_le2 : 1 + 1 / ((k : ℝ) + 1) ≤ (2 : ℝ) := by
         have : 1 / ((k : ℝ) + 1) ≤ 1 := by
-          rw [div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) k]
-        linarith
+          rw [div_le_one (by positivity)]; wr_linarith [Nat.cast_nonneg (α := ℝ) k]
+        wr_linarith
       have hpow2 : (2 : ℝ) ^ (1 + 1 / ((k : ℝ) + 1)) ≤ 4 := by
         calc (2 : ℝ) ^ (1 + 1 / ((k : ℝ) + 1)) ≤ (2 : ℝ) ^ (2 : ℝ) :=
               Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp_le2
@@ -165,10 +165,10 @@ theorem le_four_mul_alEnvNat {α : Type*} {T : α → ℕ → ℕ} {C : α → �
           _ ≤ 4 * ((N : ℝ) + 1) ^ (1 + 1 / ((k : ℝ) + 1)) :=
               mul_le_mul_of_nonneg_right hpow2 (Real.rpow_nonneg (by positivity) _)
       have hC0 : (0 : ℝ) ≤ (C p k : ℝ) := Nat.cast_nonneg _
-      nlinarith
-    linarith
+      wr_nlinarith
+    wr_linarith
   have hceil : alSupEnv C p ((N : ℝ) + 1) ≤ (alEnvNat C p N : ℝ) := Nat.le_ceil _
-  exact_mod_cast (show (T p N : ℝ) ≤ ((4 * alEnvNat C p N : ℕ) : ℝ) by push_cast; linarith)
+  exact_mod_cast (show (T p N : ℝ) ≤ ((4 * alEnvNat C p N : ℕ) : ℝ) by push_cast; wr_linarith)
 
 /-- Superadditive sum bound for `alEnvNat`: for any list of sizes `ss`,
 `∑_{s ∈ ss} alEnvNat C p s ≤ alEnvNat C p (∑_{s ∈ ss} (s + 1)) + ss.length`. -/
@@ -185,7 +185,7 @@ theorem sum_alEnvNat_le {α : Type*} (C : α → ℕ → ℕ) (p : α) (ss : Lis
           Nat.cast_add, Nat.cast_add, Nat.cast_one]
         have hlt : (alEnvNat C p s : ℝ) ≤ alSupEnv C p ((s : ℝ) + 1) + 1 :=
           le_of_lt (Nat.ceil_lt_add_one (alSupEnv_nonneg C p (by positivity)))
-        linarith
+        wr_linarith
     have hsum_eq : (ss.map fun s : ℕ => ((s : ℝ) + 1)).sum = (((ss.map (· + 1)).sum : ℕ) : ℝ) := by
       induction ss with
       | nil => simp
@@ -195,19 +195,19 @@ theorem sum_alEnvNat_le {α : Type*} (C : α → ℕ → ℕ) (p : α) (ss : Lis
     have hsup := alSupEnv_sum_le C p (ss.map fun s : ℕ => ((s : ℝ) + 1)) (fun x hx => by
       obtain ⟨s, _, rfl⟩ := List.mem_map.mp hx
       have hs : (0 : ℝ) ≤ (s : ℝ) := Nat.cast_nonneg s
-      linarith)
+      wr_linarith)
     rw [List.map_map] at hsup
     simp only [Function.comp_def] at hsup
     rw [hsum_eq] at hsup
-    linarith [hstep ss]
+    wr_linarith [hstep ss]
   have hmono : alSupEnv C p (((ss.map (· + 1)).sum : ℕ) : ℝ) ≤
       alSupEnv C p ((((ss.map (· + 1)).sum : ℕ) : ℝ) + 1) :=
-    alSupEnv_mono C p (by positivity) (by linarith)
+    alSupEnv_mono C p (by positivity) (by wr_linarith)
   have hceil : alSupEnv C p ((((ss.map (· + 1)).sum : ℕ) : ℝ) + 1) ≤
       (alEnvNat C p ((ss.map (· + 1)).sum) : ℝ) := Nat.le_ceil _
   have hcast : ((ss.map (alEnvNat C p)).sum : ℝ) ≤
       ((alEnvNat C p ((ss.map (· + 1)).sum) + ss.length : ℕ) : ℝ) := by
-    rw [Nat.cast_add]; linarith
+    rw [Nat.cast_add]; wr_linarith
   exact_mod_cast hcast
 
 /- Recursive `AlmostLinear` budget for Lemma 14.1 (depth `≤ a`):
@@ -235,7 +235,7 @@ theorem le_maxWitnessBelow (C_base : ℕ × ℕ → ℕ → ℕ) {b a d k : ℕ}
       rcases List.mem_cons.mp hx with rfl | hxt
       · exact le_trans (le_max_right _ _) h1.1
       · exact h1.2 x hxt
-  exact (hfold (List.range (a + 1)) 0).2 b (List.mem_range.mpr (by omega))
+  exact (hfold (List.range (a + 1)) 0).2 b (List.mem_range.mpr (by wr_omega))
 
 theorem maxWitnessBelow_mono (C_base : ℕ × ℕ → ℕ → ℕ) {a₁ a₂ d k : ℕ} (h : a₁ ≤ a₂) :
     maxWitnessBelow C_base (a₁, d) k ≤ maxWitnessBelow C_base (a₂, d) k := by
@@ -253,7 +253,7 @@ theorem maxWitnessBelow_mono (C_base : ℕ × ℕ → ℕ → ℕ) {a₁ a₂ d 
       exact ih _ (fun x hx => hmem x (List.mem_cons_of_mem _ hx))
         (max_le hi (hmem y (List.mem_cons_self ..)))
   exact hfold (List.range (a₁ + 1)) 0
-    (fun x hx => le_maxWitnessBelow C_base (by have := List.mem_range.mp hx; omega)) (Nat.zero_le _)
+    (fun x hx => le_maxWitnessBelow C_base (by have := List.mem_range.mp hx; wr_omega)) (Nat.zero_le _)
 
 theorem computable_maxWitnessBelow {C_base : ℕ × ℕ → ℕ → ℕ} (hC : Computable₂ C_base) :
     Computable₂ (maxWitnessBelow C_base) := by
@@ -289,7 +289,7 @@ def rmScale : ℕ → ℕ
 theorem one_le_rmScale (a : ℕ) : 1 ≤ rmScale a := by
   induction a with
   | zero => exact le_rfl
-  | succ a ih => unfold rmScale; nlinarith
+  | succ a ih => unfold rmScale; wr_nlinarith
 
 theorem computable_rmScale : Computable rmScale := by
   have hstep : Computable₂ (fun (_ : ℕ) (p : ℕ × ℕ) => (2 * p.1 + 6) * p.2) :=
@@ -322,7 +322,7 @@ theorem rmRecBudget_base_le {T_base : ℕ × ℕ → ℕ → ℕ} {C_base : ℕ 
       Nat.cast_le.mpr (le_maxWitnessBelow C_base le_rfl)
     exact mul_le_mul_of_nonneg_right hle (Real.rpow_nonneg (by positivity) _)
   have hsc : N ≤ rmScale a * (N + 1) := by
-    have := one_le_rmScale a; nlinarith
+    have := one_le_rmScale a; wr_nlinarith
   exact le_trans h1 (Nat.mul_le_mul_left 4 (alEnvNat_mono _ _ hsc))
 
 private lemma rmRecBudget_step_arith {a N sc E T_loc S_env S_sum len : ℕ}
@@ -341,13 +341,13 @@ private lemma rmRecBudget_step_arith {a N sc E T_loc S_env S_sum len : ℕ}
   have h3 : 8 * sc * S_sum ≤ 8 * sc * ((a + 3) * (N + 1)) := Nat.mul_le_mul_left _ hsum
   have h4 : 4 * (a + 1) * sc * (N + 1) + 8 * sc * ((a + 3) * (N + 1)) ≤
       8 * ((2 * a + 6) * sc) * (N + 1) := by
-    have hc : 4 * (a + 1) + 8 * (a + 3) ≤ 8 * (2 * a + 6) := by omega
+    have hc : 4 * (a + 1) + 8 * (a + 3) ≤ 8 * (2 * a + 6) := by wr_omega
     calc 4 * (a + 1) * sc * (N + 1) + 8 * sc * ((a + 3) * (N + 1))
         = (4 * (a + 1) + 8 * (a + 3)) * (sc * (N + 1)) := by ring
       _ ≤ (8 * (2 * a + 6)) * (sc * (N + 1)) := Nat.mul_le_mul_right _ hc
       _ = 8 * ((2 * a + 6) * sc) * (N + 1) := by ring
   have h5 : 4 * E + 4 * (a + 1) * E = 4 * (a + 1 + 1) * E := by ring
-  omega
+  wr_omega
 
 /-- **Key recursive budget inequality for Lemma 14.1:**
 at level `a + 1`, the local cost `T_base (a + 1, d) N` plus the sum of `c ≤ N + 1` recursive calls
@@ -384,7 +384,7 @@ theorem rmRecBudget_step {T_base : ℕ × ℕ → ℕ → ℕ} {C_base : ℕ × 
       have hcomb := Nat.add_le_add (Nat.add_le_add_right h1 (8 * rmScale a * (s + 1))) ih
       refine le_trans hcomb (le_of_eq ?_)
       simp only [Nat.mul_add]
-      omega
+      wr_omega
   have hsup := sum_alEnvNat_le (maxWitnessBelow C_base) (a + 1, d) (ss.map fun s => rmScale a * (s + 1))
   simp only [List.map_map, List.length_map, Function.comp_def] at hsup
   have harg_sum : (ss.map fun s => rmScale a * (s + 1) + 1).sum ≤ rmScale (a + 1) * (N + 1) := by
@@ -400,7 +400,7 @@ theorem rmRecBudget_step {T_base : ℕ × ℕ → ℕ → ℕ} {C_base : ℕ × 
     have hlen2 : ss.length ≤ rmScale a * (N + 1) :=
       le_trans hlen (le_trans (le_of_eq (Nat.one_mul _).symm) (Nat.mul_le_mul_right _ h1))
     have hsc : rmScale (a + 1) * (N + 1) = (2 * a + 6) * rmScale a * (N + 1) := rfl
-    have hcoef : (a + 3) + 1 ≤ 2 * a + 6 := by omega
+    have hcoef : (a + 3) + 1 ≤ 2 * a + 6 := by wr_omega
     calc rmScale a * (ss.map (· + 1)).sum + ss.length
         ≤ rmScale a * ((a + 3) * (N + 1)) + rmScale a * (N + 1) := Nat.add_le_add hmul hlen2
       _ = ((a + 3) + 1) * (rmScale a * (N + 1)) := by ring

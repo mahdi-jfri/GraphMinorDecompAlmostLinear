@@ -36,8 +36,8 @@ private theorem edgeCells_getD_fst {E : List (ℕ × ℕ)} {i : ℕ} (hi : i < E
     cases i with
     | zero => simp [edgeCells]
     | succ i' =>
-      have hi' : i' < rest.length := by simp at hi; omega
-      simpa [edgeCells, show 2 * (i' + 1) = 2 * i' + 2 by omega] using ih hi'
+      have hi' : i' < rest.length := by simp at hi; wr_omega
+      simpa [edgeCells, show 2 * (i' + 1) = 2 * i' + 2 by wr_omega] using ih hi'
 
 private theorem edgeCells_getD_snd {E : List (ℕ × ℕ)} {i : ℕ} (hi : i < E.length) :
     (edgeCells E).getD (2 * i + 1) 0 = (E[i]'hi).2 := by
@@ -47,8 +47,8 @@ private theorem edgeCells_getD_snd {E : List (ℕ × ℕ)} {i : ℕ} (hi : i < E
     cases i with
     | zero => simp [edgeCells]
     | succ i' =>
-      have hi' : i' < rest.length := by simp at hi; omega
-      simpa [edgeCells, show 2 * (i' + 1) + 1 = 2 * i' + 1 + 2 by omega] using ih hi'
+      have hi' : i' < rest.length := by simp at hi; wr_omega
+      simpa [edgeCells, show 2 * (i' + 1) + 1 = 2 * i' + 1 + 2 by wr_omega] using ih hi'
 
 /-! ## Word-RAM `attachEdges` -/
 
@@ -141,7 +141,7 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
   sep_enter x with hel hen hcol htl hdep hnxt hnxtw hends hbir hcol_lt hel_lt hcode_w
   sep_words
   have hedg_len : (edgeCells x.edges).length = 2 * x.edges.length := by
-    rw [length_edgeCells]; omega
+    rw [length_edgeCells]; wr_omega
   sep_for (fun i (tmp : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     let cur := attachEdgesFold kPlus1 le baseEdge x.edges x.eLabel x.birth x.depth x.col x.st i
     ⟨[kPlus1, le, baseEdge, x.edges.length, eAddr, elAddr, birAddr, depAddr, colAddr, tlAddr, lAddr, enAddr, cur.nxt,
@@ -161,64 +161,64 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
     have hcur_lens : cur.tLabel.length = x.st.tLabel.length ∧ cur.tLeft.length = x.st.tLeft.length ∧
         cur.edgeNode.length = x.st.edgeNode.length ∧ cur.nxt = x.st.nxt + i := by
       rw [← hcur]; exact attachEdgesFold_lengths ..
-    have hlt_m : i < x.edges.length := by omega
+    have hlt_m : i < x.edges.length := by wr_omega
     have hmem_e : x.edges[i]'hlt_m ∈ x.edges := List.getElem_mem hlt_m
-    have hmem_el : x.eLabel[i]'(by omega) ∈ x.eLabel := List.getElem_mem (by omega)
+    have hmem_el : x.eLabel[i]'(by wr_omega) ∈ x.eLabel := List.getElem_mem (by wr_omega)
     have hget_e : x.edges.getD i (0, 0) = x.edges[i]'hlt_m := List.getD_eq_getElem _ _ hlt_m
-    have hget_el : x.eLabel.getD i 0 = x.eLabel[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hget_el : x.eLabel.getD i 0 = x.eLabel[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hu_lt : (x.edges[i]'hlt_m).1 < x.birth.length := (hends _ hmem_e).1
     have hv_lt : (x.edges[i]'hlt_m).2 < x.birth.length := (hends _ hmem_e).2
     have hbu_lt : x.birth.getD (x.edges[i]'hlt_m).1 0 < x.depth.length := hbir _ hu_lt
     have hbv_lt : x.birth.getD (x.edges[i]'hlt_m).2 0 < x.depth.length := hbir _ hv_lt
-    have hcu_lt : x.col.getD (x.edges[i]'hlt_m).1 0 < kPlus1 := hcol_lt _ (by omega)
-    have hcv_lt : x.col.getD (x.edges[i]'hlt_m).2 0 < kPlus1 := hcol_lt _ (by omega)
-    have hel_i : x.eLabel[i]'(by omega) < le := hel_lt _ hmem_el
-    have hec0 : (edgeCells x.edges)[i + i]'(by omega) = (x.edges[i]'hlt_m).1 := by
+    have hcu_lt : x.col.getD (x.edges[i]'hlt_m).1 0 < kPlus1 := hcol_lt _ (by wr_omega)
+    have hcv_lt : x.col.getD (x.edges[i]'hlt_m).2 0 < kPlus1 := hcol_lt _ (by wr_omega)
+    have hel_i : x.eLabel[i]'(by wr_omega) < le := hel_lt _ hmem_el
+    have hec0 : (edgeCells x.edges)[i + i]'(by wr_omega) = (x.edges[i]'hlt_m).1 := by
       have := edgeCells_getD_fst hlt_m
-      rw [List.getD_eq_getElem _ _ (by omega)] at this
-      convert this using 2; omega
-    have hec1 : (edgeCells x.edges)[i + i + 1]'(by omega) = (x.edges[i]'hlt_m).2 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
+      convert this using 2; wr_omega
+    have hec1 : (edgeCells x.edges)[i + i + 1]'(by wr_omega) = (x.edges[i]'hlt_m).2 := by
       have := edgeCells_getD_snd hlt_m
-      rw [List.getD_eq_getElem _ _ (by omega)] at this
-      convert this using 2; omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
+      convert this using 2; wr_omega
     have hstep_eq : attachEdgesFold kPlus1 le baseEdge x.edges x.eLabel x.birth x.depth x.col x.st (i + 1) =
         attachEdgesStep kPlus1 le baseEdge x.birth x.depth x.col cur i
-          (x.edges[i]'hlt_m).1 (x.edges[i]'hlt_m).2 (x.eLabel[i]'(by omega)) := by
+          (x.edges[i]'hlt_m).1 (x.edges[i]'hlt_m).2 (x.eLabel[i]'(by wr_omega)) := by
       dsimp only [attachEdgesFold]
       rw [hcur, hget_e, hget_el]
     have hprod_lt : (x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0) * le +
-        x.eLabel[i]'(by omega) < kPlus1 * kPlus1 * le := by
+        x.eLabel[i]'(by wr_omega) < kPlus1 * kPlus1 * le := by
       have h1 : x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0 + 1 ≤
           kPlus1 * kPlus1 := by
         have hmul : (x.col.getD (x.edges[i]'hlt_m).1 0 + 1) * kPlus1 ≤ kPlus1 * kPlus1 :=
-          Nat.mul_le_mul_right kPlus1 (by omega)
-        rw [Nat.add_mul, Nat.one_mul] at hmul; omega
+          Nat.mul_le_mul_right kPlus1 (by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at hmul; wr_omega
       have h2 : (x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0 + 1) * le ≤
           kPlus1 * kPlus1 * le := Nat.mul_le_mul_right le h1
-      rw [Nat.add_mul, Nat.one_mul] at h2; omega
+      rw [Nat.add_mul, Nat.one_mul] at h2; wr_omega
     have hprod1_lt : x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 < 2 ^ w := by
-      have hle_pos : 1 ≤ le := by omega
+      have hle_pos : 1 ≤ le := by wr_omega
       have : x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 ≤
           (x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1) * le := Nat.le_mul_of_pos_right _ hle_pos
       have : (x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1) * le ≤ kPlus1 * kPlus1 * le := by
-        have := Nat.mul_le_mul_right kPlus1 (show x.col.getD (x.edges[i]'hlt_m).1 0 ≤ kPlus1 by omega)
+        have := Nat.mul_le_mul_right kPlus1 (show x.col.getD (x.edges[i]'hlt_m).1 0 ≤ kPlus1 by wr_omega)
         exact Nat.mul_le_mul_right le this
-      omega
+      wr_omega
     have hprod2_lt : x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0 < 2 ^ w := by
-      have hle_pos : 1 ≤ le := by omega
+      have hle_pos : 1 ≤ le := by wr_omega
       have : x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0 ≤
           (x.col.getD (x.edges[i]'hlt_m).1 0 * kPlus1 + x.col.getD (x.edges[i]'hlt_m).2 0) * le :=
         Nat.le_mul_of_pos_right _ hle_pos
-      omega
+      wr_omega
     have hk1_w : kPlus1 < 2 ^ w := by
-      have h1 : kPlus1 ≤ kPlus1 * kPlus1 := Nat.le_mul_of_pos_right _ (by omega)
-      have h2 : kPlus1 * kPlus1 ≤ kPlus1 * kPlus1 * le := Nat.le_mul_of_pos_right _ (by omega)
-      omega
+      have h1 : kPlus1 ≤ kPlus1 * kPlus1 := Nat.le_mul_of_pos_right _ (by wr_omega)
+      have h2 : kPlus1 * kPlus1 ≤ kPlus1 * kPlus1 * le := Nat.le_mul_of_pos_right _ (by wr_omega)
+      wr_omega
     have hle_w : le < 2 ^ w := by
-      have h1 : 1 ≤ kPlus1 * kPlus1 := Nat.mul_pos (by omega) (by omega)
+      have h1 : 1 ≤ kPlus1 * kPlus1 := Nat.mul_pos (by wr_omega) (by wr_omega)
       have h2 : le ≤ kPlus1 * kPlus1 * le := Nat.le_mul_of_pos_left _ h1
-      omega
-    have hbase_w : baseEdge < 2 ^ w := by omega
+      wr_omega
+    have hbase_w : baseEdge < 2 ^ w := by wr_omega
     have hbu_eq : x.birth[(x.edges[i]'hlt_m).1]'hu_lt = x.birth.getD (x.edges[i]'hlt_m).1 0 :=
       (List.getD_eq_getElem _ _ hu_lt).symm
     have hbv_eq : x.birth[(x.edges[i]'hlt_m).2]'hv_lt = x.birth.getD (x.edges[i]'hlt_m).2 0 :=
@@ -227,10 +227,10 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
         x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).1 0) 0 := (List.getD_eq_getElem _ _ hbu_lt).symm
     have hdv_eq : x.depth[x.birth.getD (x.edges[i]'hlt_m).2 0]'hbv_lt =
         x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 := (List.getD_eq_getElem _ _ hbv_lt).symm
-    have hcu_eq : x.col[(x.edges[i]'hlt_m).1]'(by omega) = x.col.getD (x.edges[i]'hlt_m).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hcv_eq : x.col[(x.edges[i]'hlt_m).2]'(by omega) = x.col.getD (x.edges[i]'hlt_m).2 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hcu_eq : x.col[(x.edges[i]'hlt_m).1]'(by wr_omega) = x.col.getD (x.edges[i]'hlt_m).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hcv_eq : x.col[(x.edges[i]'hlt_m).2]'(by wr_omega) = x.col.getD (x.edges[i]'hlt_m).2 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     rw [hstep_eq]
     dsimp only [attachEdgesStep]
     sep_step -- u := mem[eAddr + (i + i)]
@@ -249,7 +249,7 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
     try subst own
     sep_step -- if du < dv
     · simp only [show x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).1 0) 0 <
-          x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 by omega, ↓reduceIte]
+          x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 by wr_omega, ↓reduceIte]
       sep_step -- own := bv
       try subst own
       sep_step -- bu := mem[col + u]
@@ -261,14 +261,14 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
       sep_step -- dv := code
       try subst dv
       sep_step -- bu := mem[tLeft + own]
-      have holdL_bv : cur.tLeft[x.birth.getD (x.edges[i]'hlt_m).2 0]'(by omega) =
+      have holdL_bv : cur.tLeft[x.birth.getD (x.edges[i]'hlt_m).2 0]'(by wr_omega) =
           cur.tLeft.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 :=
-        (List.getD_eq_getElem cur.tLeft 0 (by omega)).symm
+        (List.getD_eq_getElem cur.tLeft 0 (by wr_omega)).symm
       rw [holdL_bv] at *; try subst bu
       sep_run
-      all_goals try rw [List.getD_eq_getElem cur.tLeft 0 (by omega)]
+      all_goals try rw [List.getD_eq_getElem cur.tLeft 0 (by wr_omega)]
     · simp only [show ¬ x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).1 0) 0 <
-          x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 by omega, ↓reduceIte]
+          x.depth.getD (x.birth.getD (x.edges[i]'hlt_m).2 0) 0 by wr_omega, ↓reduceIte]
       sep_step -- Stmt.nop
       sep_step -- bu := mem[col + u]
       rw [hcu_eq] at *; try subst bu
@@ -279,12 +279,12 @@ theorem attachEdges_meets {w kPlus1 le baseEdge : ℕ} {p : Program} {f : ℕ}
       sep_step -- dv := code
       try subst dv
       sep_step -- bu := mem[tLeft + own]
-      have holdL_bu : cur.tLeft[x.birth.getD (x.edges[i]'hlt_m).1 0]'(by omega) =
+      have holdL_bu : cur.tLeft[x.birth.getD (x.edges[i]'hlt_m).1 0]'(by wr_omega) =
           cur.tLeft.getD (x.birth.getD (x.edges[i]'hlt_m).1 0) 0 :=
-        (List.getD_eq_getElem cur.tLeft 0 (by omega)).symm
+        (List.getD_eq_getElem cur.tLeft 0 (by wr_omega)).symm
       rw [holdL_bu] at *; try subst bu
       sep_run
-      all_goals try rw [List.getD_eq_getElem cur.tLeft 0 (by omega)]
+      all_goals try rw [List.getD_eq_getElem cur.tLeft 0 (by wr_omega)]
   · sep_run
 
 /-! ## Word-RAM `buildCombs` -/
@@ -367,26 +367,26 @@ theorem buildCombs_meets {w glueCode : ℕ} {p : Program} {f : ℕ}
         cur.tRight.length = x.st.tRight.length ∧ x.st.nxt ≤ cur.nxt ∧ cur.nxt ≤ x.st.nxt + i := by
       rw [← hcur]; exact buildCombsFold_lengths ..
     have hp_lt : x.par.getD (i + 1) 0 < x.maxNodes := by
-      have := hpar_lt (i + 1) (by omega) (by omega); omega
+      have := hpar_lt (i + 1) (by wr_omega) (by wr_omega); wr_omega
     have hstep_eq : buildCombsFold glueCode x.maxNodes x.par x.st (i + 1) =
         buildCombsStep glueCode x.maxNodes x.par cur (i + 1) := by
       dsimp only [buildCombsFold]; rw [hcur]
     rw [hstep_eq]
     dsimp only [buildCombsStep]
-    have hpar_i : x.par[i + 1]'(by omega) = x.par.getD (i + 1) 0 :=
-      (List.getD_eq_getElem x.par 0 (by omega)).symm
-    have htr_p : cur.tRight[x.par.getD (i + 1) 0]'(by omega) =
+    have hpar_i : x.par[i + 1]'(by wr_omega) = x.par.getD (i + 1) 0 :=
+      (List.getD_eq_getElem x.par 0 (by wr_omega)).symm
+    have htr_p : cur.tRight[x.par.getD (i + 1) 0]'(by wr_omega) =
         cur.tRight.getD (x.par.getD (i + 1) 0) 0 :=
-      (List.getD_eq_getElem cur.tRight 0 (by omega)).symm
+      (List.getD_eq_getElem cur.tRight 0 (by wr_omega)).symm
     sep_step -- t := i + 1
     sep_step -- p := mem[par + t]
     rw [hpar_i] at *; subst p_1
     sep_step -- cur := mem[tRight + p]
     rw [htr_p] at *; try subst cur_1
     sep_step -- if cur == maxNodes
-    · simp only [show cur.tRight.getD (x.par.getD (i + 1) 0) 0 = x.maxNodes by omega, ↓reduceIte]
+    · simp only [show cur.tRight.getD (x.par.getD (i + 1) 0) 0 = x.maxNodes by wr_omega, ↓reduceIte]
       sep_run
-    · simp only [show ¬ cur.tRight.getD (x.par.getD (i + 1) 0) 0 = x.maxNodes by omega, ↓reduceIte]
+    · simp only [show ¬ cur.tRight.getD (x.par.getD (i + 1) 0) 0 = x.maxNodes by wr_omega, ↓reduceIte]
       sep_run
   · sep_run
 
@@ -421,21 +421,21 @@ theorem fixSentinel_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
     ⟨[arr, xs.length, oldVal, newVal, i, v0], i ≤ xs.length, 30 * (xs.length - i) + 10,
       [Assn.list arr ((xs.take i).map g ++ xs.drop i)]⟩)
     with v0
-  · have hlt : i < xs.length := by omega
+  · have hlt : i < xs.length := by wr_omega
     have hlen_l : ((xs.take i).map g ++ xs.drop i).length = xs.length := by
-      simp [Nat.min_eq_left (by omega : i ≤ xs.length)]; omega
-    have hget_i : ((xs.take i).map g ++ xs.drop i)[i]'(by omega) = xs[i]'hlt := by
-      have hpre_len : ((xs.take i).map g).length = i := by simp [Nat.min_eq_left (by omega : i ≤ xs.length)]
-      rw [List.getElem_append_right (by omega), List.getElem_drop]
-      congr 1; omega
+      simp [Nat.min_eq_left (by wr_omega : i ≤ xs.length)]; wr_omega
+    have hget_i : ((xs.take i).map g ++ xs.drop i)[i]'(by wr_omega) = xs[i]'hlt := by
+      have hpre_len : ((xs.take i).map g).length = i := by simp [Nat.min_eq_left (by wr_omega : i ≤ xs.length)]
+      rw [List.getElem_append_right (by wr_omega), List.getElem_drop]
+      congr 1; wr_omega
     have htake_s : (xs.take (i + 1)).map g ++ xs.drop (i + 1) =
         ((xs.take i).map g ++ xs.drop i).set i (g (xs[i]'hlt)) := by
       have hdrop : xs.drop i = xs[i]'hlt :: xs.drop (i + 1) := List.drop_eq_getElem_cons hlt
       have ht1 : xs.take (i + 1) = xs.take i ++ [xs[i]'hlt] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some]
-      have hpre_len : ((xs.take i).map g).length = i := by simp [Nat.min_eq_left (by omega : i ≤ xs.length)]
+      have hpre_len : ((xs.take i).map g).length = i := by simp [Nat.min_eq_left (by wr_omega : i ≤ xs.length)]
       rw [ht1, List.map_append, List.map_singleton, List.append_assoc, List.singleton_append,
-        hdrop, List.set_append_right _ _ (by omega), hpre_len, Nat.sub_self, List.set_cons_zero]
+        hdrop, List.set_append_right _ _ (by wr_omega), hpre_len, Nat.sub_self, List.set_cons_zero]
     have hno_chg : xs[i]'hlt ≠ oldVal →
         (xs.take (i + 1)).map g ++ xs.drop (i + 1) = (xs.take i).map g ++ xs.drop i := by
       intro hne
@@ -447,9 +447,9 @@ theorem fixSentinel_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
     sep_step -- v := mem[arr + i]
     rw [hget_i] at hv; subst hv
     sep_step -- if v == oldVal
-    · rw [htake_s]; simp only [g, show xs[i]'hlt = oldVal by omega, ↓reduceIte]
+    · rw [htake_s]; simp only [g, show xs[i]'hlt = oldVal by wr_omega, ↓reduceIte]
       sep_run
-    · rw [hno_chg (by omega)]
+    · rw [hno_chg (by wr_omega)]
       sep_run
   · rw [List.take_length, List.drop_length, List.append_nil]
     sep_run
@@ -504,20 +504,20 @@ private theorem emitTreeEdgesList_mono_len (nT : ℕ) (tLeft tRight : List ℕ) 
     (emitTreeEdgesList nT tLeft tRight u).length ≤ (emitTreeEdgesList nT tLeft tRight v).length := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => rw [emitTreeEdgesList_step, List.length_append]; omega
+  | step _ ih => rw [emitTreeEdgesList_step, List.length_append]; wr_omega
 
 private theorem emit_set_pair (E : List (ℕ × ℕ)) (cap a b : ℕ) (hle : 2 * E.length + 2 ≤ cap) :
     ((edgeCells E ++ List.replicate (cap - 2 * E.length) 0).set (E.length + E.length) a).set
         (E.length + E.length + 1) b =
       edgeCells (E ++ [(a, b)]) ++ List.replicate (cap - 2 * (E.length + 1)) 0 := by
-  have hlen : (edgeCells E).length = 2 * E.length := by rw [length_edgeCells]; omega
+  have hlen : (edgeCells E).length = 2 * E.length := by rw [length_edgeCells]; wr_omega
   have hrep : List.replicate (cap - 2 * E.length) 0 =
       0 :: 0 :: List.replicate (cap - 2 * (E.length + 1)) 0 := by
-    rw [show cap - 2 * E.length = (cap - 2 * (E.length + 1)) + 1 + 1 by omega,
+    rw [show cap - 2 * E.length = (cap - 2 * (E.length + 1)) + 1 + 1 by wr_omega,
       List.replicate_succ, List.replicate_succ]
-  rw [hrep, show E.length + E.length = (edgeCells E).length by omega,
+  rw [hrep, show E.length + E.length = (edgeCells E).length by wr_omega,
     List.set_append_right _ _ le_rfl, Nat.sub_self, List.set_cons_zero,
-    List.set_append_right _ _ (by omega), show (edgeCells E).length + 1 - (edgeCells E).length = 1 by omega,
+    List.set_append_right _ _ (by wr_omega), show (edgeCells E).length + 1 - (edgeCells E).length = 1 by wr_omega,
     List.set_cons_succ, List.set_cons_zero,
     show edgeCells (E ++ [(a, b)]) = edgeCells E ++ [a, b] by simp [edgeCells, List.flatMap_append],
     List.append_assoc, List.cons_append, List.singleton_append]
@@ -544,23 +544,23 @@ theorem emitTreeEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
   · generalize hcurE : emitTreeEdgesList nT tLeft tRight u = curE
     have hstep_len_le : (curE ++ nodeChildEdges nT tLeft tRight u).length ≤ nT := by
       rw [← hcurE, ← emitTreeEdgesList_step]
-      exact le_trans (emitTreeEdgesList_mono_len nT tLeft tRight (by omega : u + 1 ≤ nT)) hE_le
-    have hget_l : tLeft[u]'(by omega) = tLeft.getD u nT := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hget_r : tRight[u]'(by omega) = tRight.getD u nT := (List.getD_eq_getElem _ _ (by omega)).symm
+      exact le_trans (emitTreeEdgesList_mono_len nT tLeft tRight (by wr_omega : u + 1 ≤ nT)) hE_le
+    have hget_l : tLeft[u]'(by wr_omega) = tLeft.getD u nT := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hget_r : tRight[u]'(by wr_omega) = tRight.getD u nT := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hstep_eq : emitTreeEdgesList nT tLeft tRight (u + 1) =
         curE ++ nodeChildEdges nT tLeft tRight u := by
       rw [emitTreeEdgesList_step, hcurE]
     have hlen_buf : (edgeCells curE ++ List.replicate (2 * nT - 2 * curE.length) 0).length = 2 * nT := by
-      have : curE.length ≤ nT := by simp at hstep_len_le; omega
-      rw [List.length_append, length_edgeCells, List.length_replicate]; omega
-    have hout_w : out + 2 * nT ≤ 2 ^ w := hwords_3 (by omega)
+      have : curE.length ≤ nT := by simp at hstep_len_le; wr_omega
+      rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
+    have hout_w : out + 2 * nT ≤ 2 ^ w := hwords_3 (by wr_omega)
     sep_step -- c := mem[tLeft + u]
     rw [hget_l]
     sep_step -- if c < nT
     · have hcur_lt_nT : curE.length + 1 ≤ nT := by
-        simp only [List.length_append, nodeChildEdges, show tLeft.getD u nT < nT by omega, ↓reduceIte,
+        simp only [List.length_append, nodeChildEdges, show tLeft.getD u nT < nT by wr_omega, ↓reduceIte,
           List.length_singleton] at hstep_len_le
-        omega
+        wr_omega
       sep_step -- seq_assoc / mem[out + (ec + ec)] := u
       sep_step
       have hlen_set0 : ((edgeCells curE ++ List.replicate (2 * nT - 2 * curE.length) 0).set
@@ -569,35 +569,35 @@ theorem emitTreeEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
       sep_step -- mem[out + (ec + ec + 1)] := c
       sep_step -- ec := ec + 1
       subst ec
-      rw [emit_set_pair curE (2 * nT) u (tLeft.getD u nT) (by omega)]
-      set curE1 := curE ++ [(u, tLeft.getD u nT)]
+      rw [emit_set_pair curE (2 * nT) u (tLeft.getD u nT) (by wr_omega)]
+      wr_set curE1 := curE ++ [(u, tLeft.getD u nT)]
       have hlen1 : curE1.length = curE.length + 1 := by simp [curE1]
       have hlen_buf1 : (edgeCells curE1 ++ List.replicate (2 * nT - 2 * (curE.length + 1)) 0).length = 2 * nT := by
-        rw [List.length_append, length_edgeCells, List.length_replicate, hlen1]; omega
+        rw [List.length_append, length_edgeCells, List.length_replicate, hlen1]; wr_omega
       sep_step -- c := mem[tRight + u]
       rw [hget_r]
       sep_step -- if c < nT
       · have hcur1_lt : curE1.length + 1 ≤ nT := by
-          simp only [List.length_append, nodeChildEdges, show tLeft.getD u nT < nT by omega,
-            show tRight.getD u nT < nT by omega, ↓reduceIte, List.length_singleton] at hstep_len_le
-          omega
+          simp only [List.length_append, nodeChildEdges, show tLeft.getD u nT < nT by wr_omega,
+            show tRight.getD u nT < nT by wr_omega, ↓reduceIte, List.length_singleton] at hstep_len_le
+          wr_omega
         have heq_f : emitTreeEdgesList nT tLeft tRight (u + 1) = curE1 ++ [(u, tRight.getD u nT)] := by
           rw [hstep_eq]; unfold nodeChildEdges
-          rw [if_pos (by omega), if_pos (by omega)]; simp [curE1, List.append_assoc]
+          rw [if_pos (by wr_omega), if_pos (by wr_omega)]; simp [curE1, List.append_assoc]
         rw [heq_f]; simp only [List.length_append, List.length_singleton, hlen1]
         sep_step
         have hlen_set1 : ((edgeCells curE1 ++ List.replicate (2 * nT - 2 * (curE.length + 1)) 0).set
             (curE.length + 1 + (curE.length + 1)) u).length = 2 * nT := by rw [List.length_set, hlen_buf1]
         sep_step
         sep_step
-        rw [show 2 * (curE.length + 1) = 2 * curE1.length by omega,
-          show (curE.length + 1) + (curE.length + 1) = curE1.length + curE1.length by omega,
-          emit_set_pair curE1 (2 * nT) u (tRight.getD u nT) (by omega)]
+        rw [show 2 * (curE.length + 1) = 2 * curE1.length by wr_omega,
+          show (curE.length + 1) + (curE.length + 1) = curE1.length + curE1.length by wr_omega,
+          emit_set_pair curE1 (2 * nT) u (tRight.getD u nT) (by wr_omega)]
         sep_run
         rw [hlen1]
       · have heq_f : emitTreeEdgesList nT tLeft tRight (u + 1) = curE1 := by
           rw [hstep_eq]; unfold nodeChildEdges
-          rw [if_pos (by omega), if_neg (by omega)]; simp [curE1]
+          rw [if_pos (by wr_omega), if_neg (by wr_omega)]; simp [curE1]
         rw [heq_f]; dsimp only; rw [hlen1]
         sep_run
     · sep_step -- Stmt.nop
@@ -605,23 +605,23 @@ theorem emitTreeEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
       rw [hget_r]
       sep_step -- if c < nT
       · have hcur_lt_nT : curE.length + 1 ≤ nT := by
-          simp only [List.length_append, nodeChildEdges, show ¬ tLeft.getD u nT < nT by omega,
-            show tRight.getD u nT < nT by omega, ↓reduceIte, List.length_nil, List.length_singleton] at hstep_len_le
-          omega
+          simp only [List.length_append, nodeChildEdges, show ¬ tLeft.getD u nT < nT by wr_omega,
+            show tRight.getD u nT < nT by wr_omega, ↓reduceIte, List.length_nil, List.length_singleton] at hstep_len_le
+          wr_omega
         have heq_f : emitTreeEdgesList nT tLeft tRight (u + 1) = curE ++ [(u, tRight.getD u nT)] := by
           rw [hstep_eq]; unfold nodeChildEdges
-          rw [if_neg (by omega), if_pos (by omega)]; simp
+          rw [if_neg (by wr_omega), if_pos (by wr_omega)]; simp
         rw [heq_f]; simp only [List.length_append, List.length_singleton]
         sep_step
         have hlen_set0 : ((edgeCells curE ++ List.replicate (2 * nT - 2 * curE.length) 0).set
             (curE.length + curE.length) u).length = 2 * nT := by rw [List.length_set, hlen_buf]
         sep_step
         sep_step
-        rw [emit_set_pair curE (2 * nT) u (tRight.getD u nT) (by omega)]
+        rw [emit_set_pair curE (2 * nT) u (tRight.getD u nT) (by wr_omega)]
         try sep_run
       · have heq_f : emitTreeEdgesList nT tLeft tRight (u + 1) = curE := by
           rw [hstep_eq]; unfold nodeChildEdges
-          rw [if_neg (by omega), if_neg (by omega)]; simp
+          rw [if_neg (by wr_omega), if_neg (by wr_omega)]; simp
         rw [heq_f]
         sep_run
   · sep_apply (show Assn.list out (edgeCells (emitTreeEdgesList nT tLeft tRight nT) ++
@@ -630,7 +630,7 @@ theorem emitTreeEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 2 ^ w)
         Assn.free (out + 2 * (emitTreeEdgesList nT tLeft tRight nT).length)
           (2 * nT - 2 * (emitTreeEdgesList nT tLeft tRight nT).length) * Assn.gc by
       rw [Assn.list_append, show (edgeCells (emitTreeEdgesList nT tLeft tRight nT)).length =
-        2 * (emitTreeEdgesList nT tLeft tRight nT).length by rw [length_edgeCells]; omega]
+        2 * (emitTreeEdgesList nT tLeft tRight nT).length by rw [length_edgeCells]; wr_omega]
       exact Assn.le_mul_gc _)
     sep_run
 
@@ -680,7 +680,7 @@ private theorem pack_ord_edges (h nT : ℕ) (hn : 0 < nT) (E : List (ℕ × ℕ)
     Assn.list h (edgeCells E) * Assn.free (h + 2 * E.length) (2 * nT - 2 * E.length) ≤
       Assn.block h (2 * nT) * Assn.gc := by
   have h1 : Assn.list h (edgeCells E) ≤ Assn.block h (2 * E.length) :=
-    Assn.list_le_block (by rw [length_edgeCells]; omega)
+    Assn.list_le_block (by rw [length_edgeCells]; wr_omega)
   have h2 : Assn.free (h + 2 * E.length) (2 * nT - 2 * E.length) ≤
       Assn.block (h + 2 * E.length) (2 * nT - 2 * E.length) := by
     simpa [Assn.free] using Assn.list_le_block (a := h + 2 * E.length)
@@ -689,7 +689,7 @@ private theorem pack_ord_edges (h nT : ℕ) (hn : 0 < nT) (E : List (ℕ × ℕ)
       ≤ Assn.block h (2 * E.length) * Assn.block (h + 2 * E.length) (2 * nT - 2 * E.length) :=
         Assn.mul_le_mul_of_le h1 h2
     _ = Assn.block h (2 * E.length + (2 * nT - 2 * E.length)) := (Assn.block_add ..).symm
-    _ = Assn.block h (2 * nT) := by rw [show 2 * E.length + (2 * nT - 2 * E.length) = 2 * nT by omega]
+    _ = Assn.block h (2 * nT) := by rw [show 2 * E.length + (2 * nT - 2 * E.length) = 2 * nT by wr_omega]
     _ ≤ Assn.block h (2 * nT) * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_ord_adj1_bfs (h nT : ℕ) (hn : 0 < nT) (G1 : ℕ → List ℕ) (hG1 : start G1 nT = nT - 1)
@@ -699,13 +699,13 @@ private theorem pack_ord_adj1_bfs (h nT : ℕ) (hn : 0 < nT) (G1 : ℕ → List 
       Assn.block h (6 * nT) * Assn.gc := by
   have hadj : Assn.adj (h + 2 * nT) (h + 3 * nT + 1) nT G1 ≤ Assn.block (h + 2 * nT) (2 * nT) := by
     unfold Assn.adj
-    rw [show h + 3 * nT + 1 = h + 2 * nT + (nT + 1) by omega]
+    rw [show h + 3 * nT + 1 = h + 2 * nT + (nT + 1) by wr_omega]
     calc Assn.list (h + 2 * nT) (offsets nT G1) * Assn.list (h + 2 * nT + (nT + 1)) (targets nT G1)
         ≤ Assn.block (h + 2 * nT) (nT + 1) * Assn.block (h + 2 * nT + (nT + 1)) (nT - 1) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets nT G1))
             (Assn.list_le_block (by rw [length_targets, hG1]))
       _ = Assn.block (h + 2 * nT) (nT + 1 + (nT - 1)) := (Assn.block_add ..).symm
-      _ = Assn.block (h + 2 * nT) (2 * nT) := by rw [show nT + 1 + (nT - 1) = 2 * nT by omega]
+      _ = Assn.block (h + 2 * nT) (2 * nT) := by rw [show nT + 1 + (nT - 1) = 2 * nT by wr_omega]
   calc Assn.block h (2 * nT) * Assn.adj (h + 2 * nT) (h + 3 * nT + 1) nT G1 *
         Assn.list (h + 4 * nT) tDepth * Assn.block (h + 5 * nT) nT
       ≤ Assn.block h (2 * nT) * Assn.block (h + 2 * nT) (2 * nT) *
@@ -713,11 +713,11 @@ private theorem pack_ord_adj1_bfs (h nT : ℕ) (hn : 0 < nT) (G1 : ℕ → List 
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hadj)
           (Assn.list_le_block hD)) le_rfl
     _ = Assn.block h (4 * nT) * Assn.block (h + 4 * nT) nT * Assn.block (h + 5 * nT) nT := by
-        rw [← Assn.block_add, show 2 * nT + 2 * nT = 4 * nT by omega]
+        rw [← Assn.block_add, show 2 * nT + 2 * nT = 4 * nT by wr_omega]
     _ = Assn.block h (5 * nT) * Assn.block (h + 5 * nT) nT := by
-        rw [← Assn.block_add, show 4 * nT + nT = 5 * nT by omega]
+        rw [← Assn.block_add, show 4 * nT + nT = 5 * nT by wr_omega]
     _ = Assn.block h (6 * nT) := by
-        rw [← Assn.block_add, show 5 * nT + nT = 6 * nT by omega]
+        rw [← Assn.block_add, show 5 * nT + nT = 6 * nT by wr_omega]
     _ ≤ Assn.block h (6 * nT) * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_ord_final (h nT : ℕ) (lPairs : List ℕ) (hlp : lPairs.length = 2 * nT)
@@ -734,9 +734,9 @@ private theorem pack_ord_final (h nT : ℕ) (lPairs : List ℕ) (hlp : lPairs.le
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block hlp))
             (Assn.list_le_block (length_offsets nT G2))
       _ = Assn.block h (8 * nT) * Assn.block (h + 8 * nT) (nT + 1) := by
-          rw [← Assn.block_add, show 6 * nT + 2 * nT = 8 * nT by omega]
+          rw [← Assn.block_add, show 6 * nT + 2 * nT = 8 * nT by wr_omega]
       _ = Assn.block h (9 * nT + 1) := by
-          rw [← Assn.block_add, show 8 * nT + (nT + 1) = 9 * nT + 1 by omega]
+          rw [← Assn.block_add, show 8 * nT + (nT + 1) = 9 * nT + 1 by wr_omega]
   have h2 : Assn.free (h + 10 * nT + 1) (nT + 3) ≤ Assn.block (h + 10 * nT + 1) (nT + 3) := by
     simpa [Assn.free] using Assn.list_le_block (a := h + 10 * nT + 1)
       (l := List.replicate (nT + 3) 0) (by simp)
@@ -761,20 +761,20 @@ theorem orderBinaryTree_meets {w : ℕ} {p : Program} {f emitP adjP bfsP pairsP 
   have hbfsF := bfs_meets_free hbfs
   sep_enter ⟨nT, tLeft, tRight⟩ with hnT hl hr hE_len hE_lt hbfs_lt
   sep_words
-  set E := emitTreeEdgesList nT tLeft tRight nT
-  have hE_le : (emitTreeEdgesList nT tLeft tRight nT).length ≤ nT := by change E.length ≤ nT; omega
+  wr_set E := emitTreeEdgesList nT tLeft tRight nT
+  have hE_le : (emitTreeEdgesList nT tLeft tRight nT).length ≤ nT := by change E.length ≤ nT; wr_omega
   -- Split `free hOrd (11 * nT + 4)` incrementally
   sep_apply (show Assn.free hOrd (11 * nT + 4) ≤
       Assn.free hOrd (2 * nT) * Assn.free (hOrd + 2 * nT) (9 * nT + 4) * Assn.gc by
-    rw [show 11 * nT + 4 = 2 * nT + (9 * nT + 4) by omega, Assn.free_add']
+    rw [show 11 * nT + 4 = 2 * nT + (9 * nT + 4) by wr_omega, Assn.free_add']
     exact Assn.le_mul_gc _)
   sep_step from (nT, tLeft, tRight) -- emitP
   sep_step -- o1 := hOrd + nT + nT
   sep_apply (show Assn.free (hOrd + 2 * nT) (9 * nT + 4) ≤
       Assn.free (hOrd + 2 * nT) (nT + 1 + E.length) *
       Assn.free (hOrd + 4 * nT) (7 * nT + 4) * Assn.gc by
-    rw [show 9 * nT + 4 = (nT + 1 + E.length) + (7 * nT + 4) by omega, Assn.free_add',
-      show hOrd + 2 * nT + (nT + 1 + E.length) = hOrd + 4 * nT by omega]
+    rw [show 9 * nT + 4 = (nT + 1 + E.length) + (7 * nT + 4) by wr_omega, Assn.free_add',
+      show hOrd + 2 * nT + (nT + 1 + E.length) = hOrd + 4 * nT by wr_omega]
     exact Assn.le_mul_gc _)
   have hE_fst : ∀ e ∈ E, e.1 < nT := fun e he => (hE_lt e he).1
   sep_step from (nT, E) -- adjP #1
@@ -784,8 +784,8 @@ theorem orderBinaryTree_meets {w : ℕ} {p : Program} {f emitP adjP bfsP pairsP 
   sep_apply (show Assn.free (hOrd + 4 * nT) (7 * nT + 4) ≤
       Assn.free (hOrd + 4 * nT) (nT + nT) *
       Assn.free (hOrd + 6 * nT) (5 * nT + 4) * Assn.gc by
-    rw [show 7 * nT + 4 = (nT + nT) + (5 * nT + 4) by omega, Assn.free_add',
-      show hOrd + 4 * nT + (nT + nT) = hOrd + 6 * nT by omega]
+    rw [show 7 * nT + 4 = (nT + nT) + (5 * nT + 4) by wr_omega, Assn.free_add',
+      show hOrd + 4 * nT + (nT + nT) = hOrd + 6 * nT by wr_omega]
     exact Assn.le_mul_gc _)
   have hadj1_start : start (adjOf E) nT = nT - 1 := by
     rw [start_adjOf_eq hE_fst, hE_len]
@@ -802,11 +802,11 @@ theorem orderBinaryTree_meets {w : ℕ} {p : Program} {f emitP adjP bfsP pairsP 
       Assn.free (hOrd + 6 * nT) (2 * nT) *
       Assn.free (hOrd + 8 * nT) (nT + 1 + nT) *
       Assn.free (hOrd + 10 * nT + 1) (nT + 3) * Assn.gc by
-    rw [show 5 * nT + 4 = 2 * nT + ((nT + 1 + nT) + (nT + 3)) by omega,
+    rw [show 5 * nT + 4 = 2 * nT + ((nT + 1 + nT) + (nT + 3)) by wr_omega,
       Assn.free_add' (hOrd + 6 * nT) (2 * nT) ((nT + 1 + nT) + (nT + 3)),
-      show hOrd + 6 * nT + 2 * nT = hOrd + 8 * nT by omega,
+      show hOrd + 6 * nT + 2 * nT = hOrd + 8 * nT by wr_omega,
       Assn.free_add' (hOrd + 8 * nT) (nT + 1 + nT) (nT + 3),
-      show hOrd + 8 * nT + (nT + 1 + nT) = hOrd + 10 * nT + 1 by omega, ← _root_.mul_assoc]
+      show hOrd + 8 * nT + (nT + 1 + nT) = hOrd + 10 * nT + 1 by wr_omega, ← _root_.mul_assoc]
     exact Assn.le_mul_gc _)
   sep_step -- pairsP
   sep_apply pack_ord_adj1_bfs hOrd nT hnT (adjOf E) hadj1_start depthList hBlen
@@ -819,7 +819,7 @@ theorem orderBinaryTree_meets {w : ℕ} {p : Program} {f emitP adjP bfsP pairsP 
     exact hbfs_lt depthList hB_bfs i hi
   sep_step from (nT, depthPairs nT depthList) -- adjP #2
   · sep_apply pack_ord_final hOrd nT (edgeCells (depthPairs nT depthList))
-      (by rw [length_edgeCells, hdp_len]; omega) (adjOf (depthPairs nT depthList))
+      (by rw [length_edgeCells, hdp_len]; wr_omega) (adjOf (depthPairs nT depthList))
     sep_run
   · rw [hBlen]
 
@@ -961,7 +961,7 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
     buildTreeOutAssn k L D hp nT vertNode edgeNode tLabel tLeft tRight tOrder ≤
       Assn.block hp (buildTreeMem k L.graph.n L.graph.m D.k) * Assn.gc := by
   unfold buildTreeOutAssn
-  set maxNodes := 2 * D.k + L.graph.n + L.graph.m
+  wr_set maxNodes := 2 * D.k + L.graph.n + L.graph.m
   have h1 : Assn.list hp vertNode * Assn.list (hp + L.graph.n) edgeNode ≤
       Assn.block hp (L.graph.n + L.graph.m) := by
     calc Assn.list hp vertNode * Assn.list (hp + L.graph.n) edgeNode
@@ -977,7 +977,7 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
           Assn.block (hp + L.graph.n + L.graph.m + nT) (maxNodes - nT) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block htl) le_rfl
       _ = Assn.block (hp + L.graph.n + L.graph.m) maxNodes := by
-          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by omega]
+          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by wr_omega]
   have h3 : Assn.list (hp + L.graph.n + L.graph.m + maxNodes) tLeft *
       Assn.block (hp + L.graph.n + L.graph.m + maxNodes + nT) (maxNodes - nT) ≤
       Assn.block (hp + L.graph.n + L.graph.m + maxNodes) maxNodes := by
@@ -985,7 +985,7 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
           Assn.block (hp + L.graph.n + L.graph.m + maxNodes + nT) (maxNodes - nT) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block hl) le_rfl
       _ = Assn.block (hp + L.graph.n + L.graph.m + maxNodes) maxNodes := by
-          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by omega]
+          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by wr_omega]
   have h4 : Assn.list (hp + L.graph.n + L.graph.m + 2 * maxNodes) tRight *
       Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes + nT) (maxNodes - nT) ≤
       Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes) maxNodes := by
@@ -993,7 +993,7 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
           Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes + nT) (maxNodes - nT) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block hr) le_rfl
       _ = Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes) maxNodes := by
-          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by omega]
+          rw [← Assn.block_add, show nT + (maxNodes - nT) = maxNodes by wr_omega]
   have h5 : Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes) (9 * nT + 1) *
       Assn.list (hp + L.graph.n + L.graph.m + 3 * maxNodes + 9 * nT + 1) tOrder *
       Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1)
@@ -1001,25 +1001,25 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
       Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes)
         (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) := by
     have hmem_gt : L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1 ≤
-        buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; omega
+        buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; wr_omega
     calc _ ≤ Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes) (9 * nT + 1) *
           Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes + (9 * nT + 1)) nT *
           Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes + (10 * nT + 1))
             (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1)) := by
           rw [show hp + L.graph.n + L.graph.m + 3 * maxNodes + (9 * nT + 1) =
-              hp + L.graph.n + L.graph.m + 3 * maxNodes + 9 * nT + 1 by omega,
+              hp + L.graph.n + L.graph.m + 3 * maxNodes + 9 * nT + 1 by wr_omega,
             show hp + L.graph.n + L.graph.m + 3 * maxNodes + (10 * nT + 1) =
-              hp + L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1 by omega]
+              hp + L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1 by wr_omega]
           exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block ho)) le_rfl
       _ = Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes) (10 * nT + 1) *
           Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes + (10 * nT + 1))
             (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1)) := by
-          rw [← Assn.block_add, show 9 * nT + 1 + nT = 10 * nT + 1 by omega]
+          rw [← Assn.block_add, show 9 * nT + 1 + nT = 10 * nT + 1 by wr_omega]
       _ = Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes)
             (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) := by
           rw [← Assn.block_add, show 10 * nT + 1 +
             (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1)) =
-            buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes) by omega]
+            buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes) by wr_omega]
   have hassoc :
       Assn.list hp vertNode * Assn.list (hp + L.graph.n) edgeNode *
       Assn.list (hp + L.graph.n + L.graph.m) tLabel *
@@ -1043,7 +1043,7 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
     simp only [_root_.mul_assoc]
   rw [hassoc]
   have hmem_gt2 : L.graph.n + L.graph.m + 3 * maxNodes ≤ buildTreeMem k L.graph.n L.graph.m D.k := by
-    unfold buildTreeMem; omega
+    unfold buildTreeMem; wr_omega
   calc _ ≤ Assn.block hp (L.graph.n + L.graph.m) *
         Assn.block (hp + L.graph.n + L.graph.m) maxNodes *
         Assn.block (hp + L.graph.n + L.graph.m + maxNodes) maxNodes *
@@ -1057,25 +1057,25 @@ theorem buildTreeOutAssn_le_block {k : ℕ} {L : LabelledGraph} {D : TreeDecomp}
         Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes) maxNodes *
         Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes)
           (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) := by
-        rw [show hp + L.graph.n + L.graph.m = hp + (L.graph.n + L.graph.m) by omega, ← Assn.block_add]
+        rw [show hp + L.graph.n + L.graph.m = hp + (L.graph.n + L.graph.m) by wr_omega, ← Assn.block_add]
     _ = Assn.block hp (L.graph.n + L.graph.m + 2 * maxNodes) *
         Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes) maxNodes *
         Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes)
           (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) := by
-        rw [show hp + L.graph.n + L.graph.m + maxNodes = hp + (L.graph.n + L.graph.m + maxNodes) by omega,
+        rw [show hp + L.graph.n + L.graph.m + maxNodes = hp + (L.graph.n + L.graph.m + maxNodes) by wr_omega,
           ← Assn.block_add, show L.graph.n + L.graph.m + maxNodes + maxNodes =
-            L.graph.n + L.graph.m + 2 * maxNodes by omega]
+            L.graph.n + L.graph.m + 2 * maxNodes by wr_omega]
     _ = Assn.block hp (L.graph.n + L.graph.m + 3 * maxNodes) *
         Assn.block (hp + L.graph.n + L.graph.m + 3 * maxNodes)
           (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) := by
-        rw [show hp + L.graph.n + L.graph.m + 2 * maxNodes = hp + (L.graph.n + L.graph.m + 2 * maxNodes) by omega,
+        rw [show hp + L.graph.n + L.graph.m + 2 * maxNodes = hp + (L.graph.n + L.graph.m + 2 * maxNodes) by wr_omega,
           ← Assn.block_add, show L.graph.n + L.graph.m + 2 * maxNodes + maxNodes =
-            L.graph.n + L.graph.m + 3 * maxNodes by omega]
+            L.graph.n + L.graph.m + 3 * maxNodes by wr_omega]
     _ = Assn.block hp (buildTreeMem k L.graph.n L.graph.m D.k) := by
-        rw [show hp + L.graph.n + L.graph.m + 3 * maxNodes = hp + (L.graph.n + L.graph.m + 3 * maxNodes) by omega,
+        rw [show hp + L.graph.n + L.graph.m + 3 * maxNodes = hp + (L.graph.n + L.graph.m + 3 * maxNodes) by wr_omega,
           ← Assn.block_add, show L.graph.n + L.graph.m + 3 * maxNodes +
             (buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes)) =
-            buildTreeMem k L.graph.n L.graph.m D.k by omega]
+            buildTreeMem k L.graph.n L.graph.m D.k by wr_omega]
     _ ≤ _ * Assn.gc := Assn.le_mul_gc _
 
 def buildTreeStage1Spec (w lv le k : ℕ) : Spec (LabelledGraph × TreeDecomp) where
@@ -1185,23 +1185,23 @@ private theorem pack_root_tmp (hTmp kBags : ℕ) (dL pL oL : List ℕ)
     _ = Assn.block hTmp (8 * kBags) * Assn.block (hTmp + 8 * kBags) kBags *
         Assn.block (hTmp + 9 * kBags) kBags * Assn.block (hTmp + 10 * kBags) (3 * kBags + 1) *
         Assn.block (hTmp + 13 * kBags + 1) kBags * Assn.block (hTmp + 14 * kBags + 1) (kBags + 3) := by
-        rw [← Assn.block_add, show 7 * kBags + kBags = 8 * kBags by omega]
+        rw [← Assn.block_add, show 7 * kBags + kBags = 8 * kBags by wr_omega]
     _ = Assn.block hTmp (9 * kBags) * Assn.block (hTmp + 9 * kBags) kBags *
         Assn.block (hTmp + 10 * kBags) (3 * kBags + 1) * Assn.block (hTmp + 13 * kBags + 1) kBags *
         Assn.block (hTmp + 14 * kBags + 1) (kBags + 3) := by
-        rw [← Assn.block_add, show 8 * kBags + kBags = 9 * kBags by omega]
+        rw [← Assn.block_add, show 8 * kBags + kBags = 9 * kBags by wr_omega]
     _ = Assn.block hTmp (10 * kBags) * Assn.block (hTmp + 10 * kBags) (3 * kBags + 1) *
         Assn.block (hTmp + 13 * kBags + 1) kBags * Assn.block (hTmp + 14 * kBags + 1) (kBags + 3) := by
-        rw [← Assn.block_add, show 9 * kBags + kBags = 10 * kBags by omega]
+        rw [← Assn.block_add, show 9 * kBags + kBags = 10 * kBags by wr_omega]
     _ = Assn.block hTmp (13 * kBags + 1) * Assn.block (hTmp + 13 * kBags + 1) kBags *
         Assn.block (hTmp + 14 * kBags + 1) (kBags + 3) := by
-        rw [← Assn.block_add, show 10 * kBags + (3 * kBags + 1) = 13 * kBags + 1 by omega]
+        rw [← Assn.block_add, show 10 * kBags + (3 * kBags + 1) = 13 * kBags + 1 by wr_omega]
     _ = Assn.block hTmp (14 * kBags + 1) * Assn.block (hTmp + 14 * kBags + 1) (kBags + 3) := by
-        rw [show hTmp + 13 * kBags + 1 = hTmp + (13 * kBags + 1) by omega, ← Assn.block_add,
-          show 13 * kBags + 1 + kBags = 14 * kBags + 1 by omega]
+        rw [show hTmp + 13 * kBags + 1 = hTmp + (13 * kBags + 1) by wr_omega, ← Assn.block_add,
+          show 13 * kBags + 1 + kBags = 14 * kBags + 1 by wr_omega]
     _ = Assn.block hTmp (15 * kBags + 4) := by
-        rw [show hTmp + 14 * kBags + 1 = hTmp + (14 * kBags + 1) by omega, ← Assn.block_add,
-          show 14 * kBags + 1 + (kBags + 3) = 15 * kBags + 4 by omega]
+        rw [show hTmp + 14 * kBags + 1 = hTmp + (14 * kBags + 1) by wr_omega, ← Assn.block_add,
+          show 14 * kBags + 1 + (kBags + 3) = 15 * kBags + 4 by wr_omega]
     _ ≤ Assn.block hTmp (15 * kBags + 4) * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_tail_all (hOrd nT maxNodes kBags n k : ℕ) (hnT : nT < maxNodes) :
@@ -1227,19 +1227,19 @@ private theorem pack_tail_all (hOrd nT maxNodes kBags n k : ℕ) (hnT : nT < max
     _ = Assn.block (hOrd + 10 * nT + 1) (11 * maxNodes + 4 - (10 * nT + 1)) *
         Assn.block (hOrd + 11 * maxNodes + 4) (15 * kBags + 4) *
         Assn.block (hOrd + 11 * maxNodes + 4 + (15 * kBags + 4)) (3 * n + 2 * (k + 1)) := by
-        rw [show hOrd + 11 * nT + 4 = (hOrd + 10 * nT + 1) + (nT + 3) by omega, ← Assn.block_add,
-          show nT + 3 + (11 * maxNodes - 11 * nT) = 11 * maxNodes + 4 - (10 * nT + 1) by omega]
+        rw [show hOrd + 11 * nT + 4 = (hOrd + 10 * nT + 1) + (nT + 3) by wr_omega, ← Assn.block_add,
+          show nT + 3 + (11 * maxNodes - 11 * nT) = 11 * maxNodes + 4 - (10 * nT + 1) by wr_omega]
     _ = Assn.block (hOrd + 10 * nT + 1) (11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4)) *
         Assn.block (hOrd + 11 * maxNodes + 4 + (15 * kBags + 4)) (3 * n + 2 * (k + 1)) := by
-        rw [show hOrd + 11 * maxNodes + 4 = (hOrd + 10 * nT + 1) + (11 * maxNodes + 4 - (10 * nT + 1)) by omega,
+        rw [show hOrd + 11 * maxNodes + 4 = (hOrd + 10 * nT + 1) + (11 * maxNodes + 4 - (10 * nT + 1)) by wr_omega,
           ← Assn.block_add]
     _ = Assn.block (hOrd + 10 * nT + 1)
           (11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4 + 3 * n + 2 * (k + 1))) := by
         rw [show hOrd + 11 * maxNodes + 4 + (15 * kBags + 4) =
-              (hOrd + 10 * nT + 1) + (11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4)) by omega,
+              (hOrd + 10 * nT + 1) + (11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4)) by wr_omega,
           ← Assn.block_add,
           show 11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4) + (3 * n + 2 * (k + 1)) =
-            11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4 + 3 * n + 2 * (k + 1)) by omega]
+            11 * maxNodes + 4 - (10 * nT + 1) + (15 * kBags + 4 + 3 * n + 2 * (k + 1)) by wr_omega]
     _ ≤ _ * Assn.gc := Assn.le_mul_gc _
 
 private theorem pack_color_tmp (visAddr n k : ℕ) (vL bL cL : List ℕ)
@@ -1256,15 +1256,15 @@ private theorem pack_color_tmp (visAddr n k : ℕ) (vL bL cL : List ℕ)
           (Assn.list_le_block hc)) le_rfl) le_rfl
     _ = Assn.block visAddr (2 * n) * Assn.block (visAddr + 2 * n) n *
         Assn.block (visAddr + 3 * n) (k + 1) * Assn.block (visAddr + 3 * n + (k + 1)) (k + 1) := by
-        rw [← Assn.block_add, show n + n = 2 * n by omega]
+        rw [← Assn.block_add, show n + n = 2 * n by wr_omega]
     _ = Assn.block visAddr (3 * n) * Assn.block (visAddr + 3 * n) (k + 1) *
         Assn.block (visAddr + 3 * n + (k + 1)) (k + 1) := by
-        rw [← Assn.block_add, show 2 * n + n = 3 * n by omega]
+        rw [← Assn.block_add, show 2 * n + n = 3 * n by wr_omega]
     _ = Assn.block visAddr (3 * n + (k + 1)) * Assn.block (visAddr + 3 * n + (k + 1)) (k + 1) := by
         rw [← Assn.block_add]
     _ = Assn.block visAddr (3 * n + 2 * (k + 1)) := by
-        rw [show visAddr + 3 * n + (k + 1) = visAddr + (3 * n + (k + 1)) by omega,
-          ← Assn.block_add, show 3 * n + (k + 1) + (k + 1) = 3 * n + 2 * (k + 1) by omega]
+        rw [show visAddr + 3 * n + (k + 1) = visAddr + (3 * n + (k + 1)) by wr_omega,
+          ← Assn.block_add, show 3 * n + (k + 1) + (k + 1) = 3 * n + 2 * (k + 1) by wr_omega]
     _ ≤ _ * Assn.gc := Assn.le_mul_gc _
 
 private theorem split_buildTree_front (hp n m maxNodes : ℕ) :
@@ -1276,13 +1276,13 @@ private theorem split_buildTree_front (hp n m maxNodes : ℕ) :
       Assn.list (hp + n + m + 2 * maxNodes) (List.replicate maxNodes 0) *
       Assn.free (hp + n + m + 3 * maxNodes) (11 * maxNodes + 4) * Assn.gc := by
   have h1 : n + m + 14 * maxNodes + 4 =
-      n + (m + (maxNodes + (maxNodes + (maxNodes + (11 * maxNodes + 4))))) := by omega
+      n + (m + (maxNodes + (maxNodes + (maxNodes + (11 * maxNodes + 4))))) := by wr_omega
   rw [h1, Assn.free_add' hp n _, Assn.free_add' (hp + n) m _,
     Assn.free_add' (hp + n + m) maxNodes _,
     Assn.free_add' (hp + n + m + maxNodes) maxNodes _,
     Assn.free_add' (hp + n + m + maxNodes + maxNodes) maxNodes _]
-  rw [show hp + n + m + maxNodes + maxNodes = hp + n + m + 2 * maxNodes by omega,
-    show hp + n + m + 2 * maxNodes + maxNodes = hp + n + m + 3 * maxNodes by omega]
+  rw [show hp + n + m + maxNodes + maxNodes = hp + n + m + 2 * maxNodes by wr_omega,
+    show hp + n + m + 2 * maxNodes + maxNodes = hp + n + m + 3 * maxNodes by wr_omega]
   simp only [← _root_.mul_assoc]
   exact Assn.le_mul_gc _
 
@@ -1293,12 +1293,12 @@ private theorem split_buildTree_color_tmp (base n k : ℕ) :
       Assn.free (base + 2 * n) n *
       Assn.free (base + 3 * n) (k + 1) *
       Assn.free (base + 3 * n + (k + 1)) (k + 1) * Assn.gc := by
-  have h1 : 3 * n + 2 * (k + 1) = n + (n + (n + ((k + 1) + (k + 1)))) := by omega
+  have h1 : 3 * n + 2 * (k + 1) = n + (n + (n + ((k + 1) + (k + 1)))) := by wr_omega
   rw [h1, Assn.free_add' base n _, Assn.free_add' (base + n) n _,
     Assn.free_add' (base + n + n) n _,
     Assn.free_add' (base + n + n + n) (k + 1) _]
-  rw [show base + n + n = base + 2 * n by omega,
-    show base + 2 * n + n = base + 3 * n by omega]
+  rw [show base + n + n = base + 2 * n by wr_omega,
+    show base + 2 * n + n = base + 3 * n by wr_omega]
   simp only [← _root_.mul_assoc]
   exact Assn.le_mul_gc _
 
@@ -1383,12 +1383,12 @@ theorem buildTreeStage1A_meets {w lv le k : ℕ} {p : Program}
     Meets w p f ((buildTreeStage1ASpec w lv le k).withCost fun x _ => buildTreeStage1ACost k x.1 x.2) := by
   sep_enter ⟨L, D⟩ with hL hD hW htw
   have hkpos : 0 < D.k := pos_k_of_isTreeDecomposition hD
-  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; omega
+  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; wr_omega
   sep_words
-  set maxNodes := 2 * D.k + L.graph.n + L.graph.m
+  wr_set maxNodes := 2 * D.k + L.graph.n + L.graph.m
   have hhp_w : hp + (43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10) ≤ 2 ^ w := by
-    unfold buildTreeMem at *; omega
-  have hmax_w : maxNodes < 2 ^ w := by omega
+    unfold buildTreeMem at *; wr_omega
+  have hmax_w : maxNodes < 2 ^ w := by wr_omega
   have hcost_z : ((900 * D.k + 500 : ℕ) : ℤ) + (30 * maxNodes + 20 : ℕ) + (30 * maxNodes + 20 : ℕ) +
       (colorAllBagsCost k D : ℕ) + 120 ≤ (buildTreeStage1ACost k L D : ℤ) := by
     have hcost_le :
@@ -1396,19 +1396,19 @@ theorem buildTreeStage1A_meets {w lv le k : ℕ} {p : Program}
           buildTreeStage1ACost k L D := by
       unfold buildTreeStage1ACost colorAllBagsCost bagQueryInputSize decompSize
       have h1 : (120 * (k + 1) + 300) * D.k ≤ (400 * k + 500) * D.k :=
-        Nat.mul_le_mul_right D.k (by omega)
+        Nat.mul_le_mul_right D.k (by wr_omega)
       have h2 : (40 * (k + 1) + 300) * bagTotalSize D ≤ (400 * k + 500) * bagTotalSize D :=
-        Nat.mul_le_mul_right (bagTotalSize D) (by omega)
+        Nat.mul_le_mul_right (bagTotalSize D) (by wr_omega)
       have h3 : (400 * k + 1800) * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) =
           (400 * k + 1800) * L.graph.n + (400 * k + 1800) * L.graph.m +
           (400 * k + 1800) * D.k + (400 * k + 1800) * bagTotalSize D + (400 * k + 1800) := by
-        simp only [Nat.mul_add, Nat.mul_one]; omega
+        simp only [Nat.mul_add, Nat.mul_one]; wr_omega
       have h4 : (400 * k + 500) * D.k + 1300 * D.k = (400 * k + 1800) * D.k := by rw [← Nat.add_mul]
       have h5 : (400 * k + 500) * bagTotalSize D + 1300 * bagTotalSize D =
           (400 * k + 1800) * bagTotalSize D := by rw [← Nat.add_mul]
-      have h6 : 1800 * L.graph.n ≤ (400 * k + 1800) * L.graph.n := Nat.mul_le_mul_right _ (by omega)
-      have h7 : 1800 * L.graph.m ≤ (400 * k + 1800) * L.graph.m := Nat.mul_le_mul_right _ (by omega)
-      omega
+      have h6 : 1800 * L.graph.n ≤ (400 * k + 1800) * L.graph.n := Nat.mul_le_mul_right _ (by wr_omega)
+      have h7 : 1800 * L.graph.m ≤ (400 * k + 1800) * L.graph.m := Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega
     exact_mod_cast hcost_le
   have hrep_max_len : (List.replicate maxNodes 0).length = maxNodes := List.length_replicate
   sep_step -- maxNodes
@@ -1424,14 +1424,14 @@ theorem buildTreeStage1A_meets {w lv le k : ℕ} {p : Program}
       Assn.free (hTmpA + 15 * D.k + 4) (3 * L.graph.n + 2 * (k + 1)) * Assn.gc by
     have hmem_eq : buildTreeMem k L.graph.n L.graph.m D.k =
         (L.graph.n + L.graph.m + 14 * maxNodes + 4) + ((15 * D.k + 4) + (3 * L.graph.n + 2 * (k + 1))) := by
-      unfold buildTreeMem; omega
+      unfold buildTreeMem; wr_omega
     rw [hmem_eq, Assn.free_add' hp (L.graph.n + L.graph.m + 14 * maxNodes + 4) _,
       Assn.free_add' (hp + (L.graph.n + L.graph.m + 14 * maxNodes + 4)) (15 * D.k + 4) _]
     simp only [hOrdA, hTmpA,
       show hp + (L.graph.n + L.graph.m + 14 * maxNodes + 4) =
-        hp + L.graph.n + L.graph.m + 3 * maxNodes + 11 * maxNodes + 4 by omega,
+        hp + L.graph.n + L.graph.m + 3 * maxNodes + 11 * maxNodes + 4 by wr_omega,
       show hp + L.graph.n + L.graph.m + 3 * maxNodes + 11 * maxNodes + 4 + (15 * D.k + 4) =
-        hp + L.graph.n + L.graph.m + 3 * maxNodes + 11 * maxNodes + 4 + 15 * D.k + 4 by omega,
+        hp + L.graph.n + L.graph.m + 3 * maxNodes + 11 * maxNodes + 4 + 15 * D.k + 4 by wr_omega,
       ← _root_.mul_assoc]
     exact Assn.le_mul_gc _)
   sep_step from (L.graph, D) -- rootP
@@ -1463,7 +1463,7 @@ theorem buildTreeStage1A_meets {w lv le k : ℕ} {p : Program}
   obtain ⟨hord_len, hord_nd, hord_lt, hord_mem, hord_mono⟩ := hord_props
   sep_step from (⟨L, D, R, ordList, maxNodes⟩ : ColorAllBagsInput lv le k) -- colorP
   try subst nxt
-  set stC := colorAllBagsFold k lv D L.vLabel ordList (initColorState L.graph.n D.k maxNodes)
+  wr_set stC := colorAllBagsFold k lv D L.vLabel ordList (initColorState L.graph.n D.k maxNodes)
   sep_apply (show Assn.list hp stC.vertNode * Assn.free (hp + L.graph.n) L.graph.m *
       Assn.list (hp + L.graph.n + L.graph.m) stC.tLabel *
       Assn.list (hp + L.graph.n + L.graph.m + maxNodes) stC.tLeft *
@@ -1509,19 +1509,19 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
     Meets w p f ((buildTreeStage1BSpec w lv le k).withCost fun x _ => buildTreeStage1BCost x.L x.D) := by
   sep_enter x with hL hD hW htw hhp_mem hRoot
   obtain ⟨hB_root, hpar_eq, hord_eq⟩ := hRoot
-  set L := x.L
-  set D := x.D
-  set maxNodes := 2 * D.k + L.graph.n + L.graph.m
+  wr_set L := x.L
+  wr_set D := x.D
+  wr_set maxNodes := 2 * D.k + L.graph.n + L.graph.m
   have hkpos : 0 < D.k := pos_k_of_isTreeDecomposition hD
   have hhp_w : hp + (43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10) ≤ 2 ^ w := by
-    unfold buildTreeMem at hhp_mem; omega
-  have hmax_w : maxNodes < 2 ^ w := by omega
+    unfold buildTreeMem at hhp_mem; wr_omega
+  have hmax_w : maxNodes < 2 ^ w := by wr_omega
   have hcost_z : ((140 * x.L.graph.edges.length + 30 : ℕ) : ℤ) + (80 * x.D.k + 30 : ℕ) + 120 ≤
       (buildTreeStage1BCost x.L x.D : ℤ) := by
     have hnat : (140 * x.L.graph.edges.length + 30) + (80 * x.D.k + 30) + 120 ≤
         buildTreeStage1BCost x.L x.D := by
       unfold buildTreeStage1BCost bagQueryInputSize decompSize
-      change 140 * x.L.graph.m + 30 + (80 * x.D.k + 30) + 120 ≤ _; omega
+      change 140 * x.L.graph.m + 30 + (80 * x.D.k + 30) + 120 ≤ _; wr_omega
     exact_mod_cast hnat
   have hm_edges_eq : L.graph.edges.length = L.graph.m := rfl
   let hOrdA := hp + L.graph.n + L.graph.m + 3 * maxNodes
@@ -1578,7 +1578,7 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
     rw [← hord_eq] at hord_len hord_nd hord_lt hord_mem hord_mono_d
     have hinvC : ColorInv L D lv le k maxNodes R x.ordList D.k stC := by
       rw [← hstC]
-      have h := colorAllBagsFold_take_inv (R := R) hL hD hW (by omega : D.k + L.graph.n ≤ maxNodes)
+      have h := colorAllBagsFold_take_inv (R := R) hL hD hW (by wr_omega : D.k + L.graph.n ≤ maxNodes)
         hmax_w htw hord_len hord_nd hord_lt hord_mem
         (fun i j hi hj hij => by
           rcases Nat.eq_or_lt_of_le hij with rfl | hlt
@@ -1593,8 +1593,8 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
       fun v hv => hinvC.col_lt ⟨v, hv⟩ (hall_vis ⟨v, hv⟩),
       hord_len, hB_root.1, by rw [hpar_eq]; exact (parentFold_spec hD hB_root).1, fun t ht1 ht2 => ?_⟩
     have hpar_R : x.parList.getD t 0 = (R.parent ⟨t, ht2⟩).1 := by
-      simp only [R, treeRootingOfBfs, show t ≠ 0 by omega, ↓reduceDIte, hpar_eq]
-    rw [hpar_R]; exact ⟨(R.parent ⟨t, ht2⟩).2, by omega⟩
+      simp only [R, treeRootingOfBfs, show t ≠ 0 by wr_omega, ↓reduceDIte, hpar_eq]
+    rw [hpar_R]; exact ⟨(R.parent ⟨t, ht2⟩).2, by wr_omega⟩
   obtain ⟨hstC_vn, hstC_vis, hstC_bir, hstC_col, hstC_tl, hstC_l, hnxtC,
     hstC_blt, hstC_clt, hord_len, hdep_len, hpar_len, hpar_lt_comb⟩ := hstC_props
   -- Step 1: `attachEdges`
@@ -1607,11 +1607,11 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
     unfold treeAlphabetSize at htw; exact htw
   have hatt_eLen : attIn.eLabel.length = attIn.edges.length := hL.2.2.1
   have hatt_enLen : attIn.st.edgeNode.length = attIn.edges.length := List.length_replicate
-  have hatt_colLen : attIn.col.length = attIn.birth.length := by change stC.col.length = stC.birth.length; omega
-  have hatt_tlLen : attIn.st.tLabel.length = attIn.st.tLeft.length := by change stC.tLabel.length = stC.tLeft.length; omega
-  have hatt_depLen : attIn.depth.length ≤ attIn.st.tLeft.length := by change x.depthList.length ≤ stC.tLeft.length; omega
-  have hatt_nxtLe : attIn.st.nxt + attIn.edges.length ≤ attIn.st.tLeft.length := by change stC.nxt + L.graph.m ≤ stC.tLeft.length; omega
-  have hatt_nxtW : attIn.st.nxt + attIn.edges.length < 2 ^ w := by change stC.nxt + L.graph.m < 2 ^ w; omega
+  have hatt_colLen : attIn.col.length = attIn.birth.length := by change stC.col.length = stC.birth.length; wr_omega
+  have hatt_tlLen : attIn.st.tLabel.length = attIn.st.tLeft.length := by change stC.tLabel.length = stC.tLeft.length; wr_omega
+  have hatt_depLen : attIn.depth.length ≤ attIn.st.tLeft.length := by change x.depthList.length ≤ stC.tLeft.length; wr_omega
+  have hatt_nxtLe : attIn.st.nxt + attIn.edges.length ≤ attIn.st.tLeft.length := by change stC.nxt + L.graph.m ≤ stC.tLeft.length; wr_omega
+  have hatt_nxtW : attIn.st.nxt + attIn.edges.length < 2 ^ w := by change stC.nxt + L.graph.m < 2 ^ w; wr_omega
   have hatt_ends : ∀ e ∈ attIn.edges, e.1 < attIn.birth.length ∧ e.2 < attIn.birth.length := by
     intro e he; change e.1 < stC.birth.length ∧ e.2 < stC.birth.length; rw [hstC_bir]; exact hL.1 e he
   have hatt_bir : ∀ v < attIn.birth.length, attIn.birth.getD v 0 < attIn.depth.length := by
@@ -1636,7 +1636,7 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
       stE.edgeNode.length = L.graph.m ∧ stE.nxt = D.k + L.graph.n + L.graph.m := by
     have hinvE : EdgeAttachInv L D lv le k maxNodes stC.birth x.depthList stC.col stE0 L.graph.m stE := by
       rw [← hstE]
-      exact attachEdgesFold_inv hL (by simp [stE0, hnxtC, maxNodes]; omega)
+      exact attachEdgesFold_inv hL (by simp [stE0, hnxtC, maxNodes]; wr_omega)
         (by simp [stE0, hnxtC]) hstC_tl hstC_l List.length_replicate hstC_blt L.graph.m le_rfl
     exact ⟨hinvE.len_tLabel, hinvE.len_tLeft, hinvE.len_edgeNode, by rw [hinvE.nxt_eq]; simp [stE0, hnxtC]⟩
   obtain ⟨hstE_tl, hstE_l, hstE_en, hnxtE⟩ := hstE_props
@@ -1645,11 +1645,11 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
     { tLabel := stE.tLabel, tLeft := stE.tLeft,
       tRight := List.replicate maxNodes maxNodes, nxt := stE.nxt }
   let combIn : BuildCombsInput := ⟨D.k, maxNodes, x.parList, stF0⟩
-  have hglue_w : 3 ^ (k + 1) < 2 ^ w := by unfold treeAlphabetSize at htw; omega
+  have hglue_w : 3 ^ (k + 1) < 2 ^ w := by unfold treeAlphabetSize at htw; wr_omega
   have hcomb_tl : combIn.st.tLabel.length = maxNodes := hstE_tl
   have hcomb_l : combIn.st.tLeft.length = maxNodes := hstE_l
   have hcomb_r : combIn.st.tRight.length = maxNodes := List.length_replicate
-  have hcomb_nxt : combIn.st.nxt + (D.k - 1) ≤ maxNodes := by change stE.nxt + (D.k - 1) ≤ maxNodes; omega
+  have hcomb_nxt : combIn.st.nxt + (D.k - 1) ≤ maxNodes := by change stE.nxt + (D.k - 1) ≤ maxNodes; wr_omega
   sep_step from combIn -- combP
   dsimp only [combIn] at *
   have hnT_eq : nT = (buildCombsFold (3 ^ (k + 1)) maxNodes x.parList stF0 (D.k - 1)).nxt := by assumption
@@ -1720,7 +1720,7 @@ theorem buildTreeStage1B_meets {w lv le k : ℕ} {p : Program}
     simp only [L, D, maxNodes, hOrdA, hTmpA, show hp + x.L.graph.n + x.L.graph.m + 3 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) +
       11 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) + 4 + 15 * x.D.k + 4 =
       hp + x.L.graph.n + x.L.graph.m + 3 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) +
-      11 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) + 4 + (15 * x.D.k + 4) by omega]
+      11 * (2 * x.D.k + x.L.graph.n + x.L.graph.m) + 4 + (15 * x.D.k + 4) by wr_omega]
     exact Assn.le_mul_gc _)
   dsimp only [L, D]
   sep_run
@@ -1735,7 +1735,7 @@ theorem buildTreeStage1_meets {w lv le k : ℕ} {p : Program}
     Meets w p f ((buildTreeStage1Spec w lv le k).withCost fun x _ => buildTreeStage1Cost k x.1 x.2) := by
   sep_enter ⟨L, D⟩ with hL hD hW htw
   have hkpos : 0 < D.k := pos_k_of_isTreeDecomposition hD
-  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; omega
+  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; wr_omega
   sep_apply (show bagQueryInputAssn eAddr vlAddr elAddr boAddr beAddr teAddr L D ≤
       Assn.list eAddr (edgeCells L.graph.edges) * Assn.list vlAddr L.vLabel *
       Assn.list elAddr L.eLabel * Assn.list boAddr (bagOffsets D) *
@@ -1754,12 +1754,12 @@ theorem buildTreeStage1_meets {w lv le k : ℕ} {p : Program}
       have h2 : (400 * k + 2300) * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) +
           200 * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) =
           (400 * k + 2500) * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) := by rw [← Nat.add_mul]
-      omega
+      wr_omega
     exact_mod_cast hnat
   have htw_expand : 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le < 2 ^ w := htw
   have hk1_w : k + 1 < 2 ^ w := by
-    have h1 : k + 1 ≤ 3 ^ (k + 1) := le_of_lt (Nat.lt_pow_self (by omega))
-    omega
+    have h1 : k + 1 ≤ 3 ^ (k + 1) := le_of_lt (Nat.lt_pow_self (by wr_omega))
+    wr_omega
   sep_step -- baseVert := glueCode + 1
   sep_step -- kPlus1 := k + 1
   sep_step -- baseEdge := baseVert + kPlus1 * lv
@@ -1784,11 +1784,11 @@ theorem buildTree_meets {w lv le k : ℕ} {p : Program}
     Meets w p f ((buildTreeSpec w lv le k).withCost fun x _ => buildTreeCost k x.1 x.2) := by
   sep_enter ⟨L, D⟩ with hL hD hW htw
   have hkpos : 0 < D.k := pos_k_of_isTreeDecomposition hD
-  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; omega
+  have hmem_pos : 0 < buildTreeMem k L.graph.n L.graph.m D.k := by unfold buildTreeMem; wr_omega
   sep_words
-  set maxNodes := 2 * D.k + L.graph.n + L.graph.m
+  wr_set maxNodes := 2 * D.k + L.graph.n + L.graph.m
   have hhp_w : hp + (43 * D.k + 18 * L.graph.n + 15 * L.graph.m + 2 * k + 10) ≤ 2 ^ w := by
-    unfold buildTreeMem at *; omega
+    unfold buildTreeMem at *; wr_omega
   have hcost_stage1 : (buildTreeStage1Cost k L D : ℤ) + (900 * maxNodes + 600 : ℕ) ≤
       (buildTreeCost k L D : ℤ) := by
     have hnat : buildTreeStage1Cost k L D + (900 * maxNodes + 600) ≤ buildTreeCost k L D := by
@@ -1797,7 +1797,7 @@ theorem buildTree_meets {w lv le k : ℕ} {p : Program}
           (400 * k + 2500) * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) +
           2500 * (L.graph.n + L.graph.m + (D.k + bagTotalSize D) + 1) := by
         rw [← Nat.add_mul]
-      omega
+      wr_omega
     exact_mod_cast hnat
   sep_step -- maxNodes
   subst maxNodes_1
@@ -1838,33 +1838,33 @@ theorem buildTree_meets {w lv le k : ℕ} {p : Program}
       Assn.list (hp + L.graph.n + L.graph.m) (tLabel.take nT) *
       Assn.block (hp + L.graph.n + L.graph.m + nT) (maxNodes - nT) * Assn.gc by
     conv_lhs => rw [← List.take_append_drop nT tLabel]
-    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
     exact le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [htl_len]))) (Assn.le_mul_gc _))
   sep_apply (show Assn.list (hp + L.graph.n + L.graph.m + maxNodes) tLeft ≤
       Assn.list (hp + L.graph.n + L.graph.m + maxNodes) (tLeft.take nT) *
       Assn.block (hp + L.graph.n + L.graph.m + maxNodes + nT) (maxNodes - nT) * Assn.gc by
     conv_lhs => rw [← List.take_append_drop nT tLeft]
-    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
     exact le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [hl_len]))) (Assn.le_mul_gc _))
   sep_apply (show Assn.list (hp + L.graph.n + L.graph.m + 2 * maxNodes) tRight ≤
       Assn.list (hp + L.graph.n + L.graph.m + 2 * maxNodes) (tRight.take nT) *
       Assn.block (hp + L.graph.n + L.graph.m + 2 * maxNodes + nT) (maxNodes - nT) * Assn.gc by
     conv_lhs => rw [← List.take_append_drop nT tRight]
-    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
     exact le_trans (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [hr_len]))) (Assn.le_mul_gc _))
-  have htake_l_len : (tLeft.take nT).length = nT := by rw [List.length_take, hl_len]; omega
-  have htake_r_len : (tRight.take nT).length = nT := by rw [List.length_take, hr_len]; omega
+  have htake_l_len : (tLeft.take nT).length = nT := by rw [List.length_take, hl_len]; wr_omega
+  have htake_r_len : (tRight.take nT).length = nT := by rw [List.length_take, hr_len]; wr_omega
   sep_step from (tLeft.take nT, maxNodes, nT) -- fixP #1
   sep_step from (tRight.take nT, maxNodes, nT) -- fixP #2
   sep_apply (show Assn.free hOrdA (11 * maxNodes + 4) ≤
       Assn.free hOrdA (11 * nT + 4) *
       Assn.free (hOrdA + 11 * nT + 4) (11 * maxNodes - 11 * nT) * Assn.gc by
-    rw [show 11 * maxNodes + 4 = (11 * nT + 4) + (11 * maxNodes - 11 * nT) by omega, Assn.free_add']
+    rw [show 11 * maxNodes + 4 = (11 * nT + 4) + (11 * maxNodes - 11 * nT) by wr_omega, Assn.free_add']
     exact Assn.le_mul_gc _)
   have hfix_l_len : (fixSentinelList tLeft nT maxNodes nT).length = nT := by
-    simp [fixSentinelList]; omega
+    simp [fixSentinelList]; wr_omega
   have hfix_r_len : (fixSentinelList tRight nT maxNodes nT).length = nT := by
-    simp [fixSentinelList]; omega
+    simp [fixSentinelList]; wr_omega
   have hord_pre : (emitTreeEdgesList nT (fixSentinelList tLeft nT maxNodes nT)
       (fixSentinelList tRight nT maxNodes nT) nT).length = nT - 1 ∧
       (∀ e ∈ emitTreeEdgesList nT (fixSentinelList tLeft nT maxNodes nT)
@@ -1874,7 +1874,7 @@ theorem buildTree_meets {w lv le k : ℕ} {p : Program}
         ∀ u < nT, tDepth.getD u 0 < nT) := by
     obtain ⟨B, AT, _, _⟩ := hstage1_ex
     obtain ⟨hE_len_t, hE_lt_t, hbfs_t⟩ := emitTreeEdges_and_bfs_spec AT
-    exact ⟨hE_len_t, hE_lt_t, fun tDepth hBt u hu => by have := (hbfs_t tDepth hBt).1 ⟨u, hu⟩; dsimp only at this; omega⟩
+    exact ⟨hE_len_t, hE_lt_t, fun tDepth hBt u hu => by have := (hbfs_t tDepth hBt).1 ⟨u, hu⟩; dsimp only at this; wr_omega⟩
   obtain ⟨hE_len_t, hE_lt_t, hbfs_lt_t⟩ := hord_pre
   clear h h_1 h_2 h_3 h_4 h_5 h_6 h_7
   sep_step from (nT, fixSentinelList tLeft nT maxNodes nT, fixSentinelList tRight nT maxNodes nT) -- ordP
@@ -1883,7 +1883,7 @@ theorem buildTree_meets {w lv le k : ℕ} {p : Program}
       buildTreeMem k L.graph.n L.graph.m D.k - (L.graph.n + L.graph.m + 3 * maxNodes + 10 * nT + 1) := by
     have hmn : maxNodes = 2 * D.k + L.graph.n + L.graph.m := rfl
     clear hL hD hW htw hstage1_ex hE_len_t hE_lt_t hbfs_lt_t hcost_stage1
-    unfold buildTreeMem; omega
+    unfold buildTreeMem; wr_omega
   rw [htail_len]
   sep_apply (show Assn.list hp vertNode * Assn.list (hp + L.graph.n) edgeNode *
       Assn.list (hp + L.graph.n + L.graph.m) (tLabel.take nT) *

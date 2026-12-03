@@ -121,8 +121,8 @@ theorem lcRunRectDescPerm_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     Meets w p fn ((lcRunRectDescPermSpec w).withCost fun _ _ => lcRunRectDescPermCost) := by
   sep_enter ⟨idx, st, po⟩ with hpLh hpLc
   dsimp only [lcRunRectDescPermCost]
-  set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st with hrc2
-  set S := po.desc rc2 with hS
+  wr_set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st with hrc2
+  wr_set S := po.desc rc2 with hS
   have hSL : S.length = 38 := rfl
   let d0 : List ℕ := List.replicate 38 0
   let d1 : List ℕ := d0.take 0 ++ (S.drop 16).take 22 ++ d0.drop (0 + 22)

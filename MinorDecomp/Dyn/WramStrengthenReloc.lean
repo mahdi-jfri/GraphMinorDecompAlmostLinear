@@ -108,7 +108,7 @@ lemma relocModel_edges_len {cap B tu u : ℕ} {topList vs : List ℕ}
   induction k with
   | zero => exact hlen
   | succ k ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     simp only [relocModel, relocStep]
     by_cases h : ((relocModel B tu u topList vs HOf edgesFlat k).1 tu).toSimpleGraph.Adj u (vs.getD k 0) ∧
         topList.getD (vs.getD k 0) 0 ≠ tu
@@ -117,7 +117,7 @@ lemma relocModel_edges_len {cap B tu u : ℕ} {topList vs : List ℕ}
       have hadj0 : (HOf tu).toSimpleGraph.Adj u (vs.getD k 0) :=
         ⟨h.1.1, hvt ▸ h.1.2.1, hvt ▸ h.1.2.2.1,
          relocModel_tu_edges_sub B tu u topList vs HOf edgesFlat k h.1.2.2.2⟩
-      have htw_lt : topList.getD (vs.getD k 0) 0 < cap := htw k (by omega) hadj0
+      have htw_lt : topList.getD (vs.getD k 0) 0 < cap := htw k (by wr_omega) hadj0
       let Htu' : FinGraph := ⟨((relocModel B tu u topList vs HOf edgesFlat k).1 tu).verts,
         ((relocModel B tu u topList vs HOf edgesFlat k).1 tu).edges.erase s(u, vs.getD k 0)⟩
       let Htw' : FinGraph := ⟨((relocModel B tu u topList vs HOf edgesFlat k).1 (topList.getD (vs.getD k 0) 0)).verts,
@@ -147,7 +147,7 @@ lemma relocModel_isCanonical {B tu u : ℕ} {topList vs : List ℕ}
       by_cases hx1 : x = tu
       · subst hx1; rw [ite_eq_left rfl]
         intro e he
-        exact ih (by omega) x e (Finset.mem_of_mem_erase he)
+        exact ih (by wr_omega) x e (Finset.mem_of_mem_erase he)
       · rw [ite_eq_right (fun h' => hx1 h')]
         by_cases hx2 : x = topList.getD (vs.getD k 0) 0
         · subst hx2; rw [ite_eq_left rfl]
@@ -157,18 +157,18 @@ lemma relocModel_isCanonical {B tu u : ℕ} {topList vs : List ℕ}
             have hadj0 : (HOf tu).toSimpleGraph.Adj u (vs.getD k 0) :=
               ⟨h.1.1, hvt ▸ h.1.2.1, hvt ▸ h.1.2.2.1,
                relocModel_tu_edges_sub B tu u topList vs HOf edgesFlat k h.1.2.2.2⟩
-            have hmem := htw_mem k (by omega) hadj0 h.2
+            have hmem := htw_mem k (by wr_omega) hadj0 h.2
             refine ⟨by simpa [Sym2.mk_isDiag_iff] using h.1.1, fun y hy => ?_⟩
             rw [relocModel_verts]
             rw [Sym2.mem_iff] at hy
             rcases hy with rfl | rfl
             · exact hmem.1
             · exact hmem.2
-          · exact ih (by omega) _ e he'
+          · exact ih (by wr_omega) _ e he'
         · rw [ite_eq_right (fun h' => hx2 h')]
-          exact ih (by omega) x
+          exact ih (by wr_omega) x
     · rw [ite_eq_right (fun h' => h h')]
-      exact ih (by omega) x
+      exact ih (by wr_omega) x
 
 lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
     {HOf : ℕ → FinGraph} {edgesFlat : List ℕ}
@@ -181,23 +181,23 @@ lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
     (∀ x, x ≠ tu → ∀ e, e ∈ (HCur x).edges ↔
       e ∈ (HOf x).edges ∨ (e ∈ (HOf tu).edges ∧
         ∃ i < k, topList.getD (vs.getD i 0) 0 = x ∧ e = s(u, vs.getD i 0))) := by
-  set vs := (HOf tu).verts.sort (· ≤ ·)
+  wr_set vs := (HOf tu).verts.sort (· ≤ ·)
   have hvs_nd : vs.Nodup := Finset.sort_nodup _ _
   induction k with
   | zero =>
     refine ⟨fun e => by simp [relocModel], fun x _ e => by simp [relocModel]⟩
   | succ k ih =>
-    obtain ⟨ih_tu, ih_ne⟩ := ih (by omega)
-    set Hprev := (relocModel B tu u topList vs HOf edgesFlat k).1
-    set w := vs.getD k 0
-    set tw := topList.getD w 0
-    have hk_lt : k < vs.length := by omega
+    obtain ⟨ih_tu, ih_ne⟩ := ih (by wr_omega)
+    wr_set Hprev := (relocModel B tu u topList vs HOf edgesFlat k).1
+    wr_set w := vs.getD k 0
+    wr_set tw := topList.getD w 0
+    have hk_lt : k < vs.length := by wr_omega
     have hw_eq : w = vs[k]'hk_lt := List.getD_eq_getElem _ _ hk_lt
     have hw_ne_prev : ∀ i < k, vs.getD i 0 ≠ w := fun i hi heq => by
-      have hi_lt : i < vs.length := by omega
+      have hi_lt : i < vs.length := by wr_omega
       rw [List.getD_eq_getElem _ _ hi_lt, hw_eq] at heq
       have hidx := (List.Nodup.getElem_inj_iff hvs_nd).mp heq
-      omega
+      wr_omega
     have hadj_iff : (Hprev tu).toSimpleGraph.Adj u w ↔ (HOf tu).toSimpleGraph.Adj u w := by
       have hvt : (Hprev tu).verts = (HOf tu).verts := relocModel_verts B tu u topList vs HOf edgesFlat k tu
       constructor
@@ -223,9 +223,9 @@ lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
           refine ⟨he0, fun i hi => ?_⟩
           by_cases hik : i = k
           · subst hik; rintro ⟨_, rfl⟩; exact hne rfl
-          · exact hall i (by omega)
+          · exact hall i (by wr_omega)
         · rintro ⟨he0, hall⟩
-          refine ⟨fun heq => hall k (by omega) ⟨h.2, heq⟩, he0, fun i hi => hall i (by omega)⟩
+          refine ⟨fun heq => hall k (by wr_omega) ⟨h.2, heq⟩, he0, fun i hi => hall i (by wr_omega)⟩
       · rw [ite_eq_right (fun h' => h h')]; dsimp only
         change e ∈ (Hprev tu).edges ↔ _
         rw [ih_tu]
@@ -240,9 +240,9 @@ lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
             · exact fun heq => (hcan _ he0).1 (by rw [heq]; exact Sym2.mk_isDiag_iff.mpr rfl)
             · exact (hcan _ he0).2 u (Sym2.mem_mk_left _ _)
             · exact (hcan _ he0).2 w (Sym2.mem_mk_right _ _)
-          · exact hall i (by omega)
+          · exact hall i (by wr_omega)
         · rintro ⟨he0, hall⟩
-          exact ⟨he0, fun i hi => hall i (by omega)⟩
+          exact ⟨he0, fun i hi => hall i (by wr_omega)⟩
     have hstep_ne : ∀ x, x ≠ tu → ∀ e,
         e ∈ ((relocModel B tu u topList vs HOf edgesFlat (k + 1)).1 x).edges ↔
         e ∈ (HOf x).edges ∨ (e ∈ (HOf tu).edges ∧
@@ -258,33 +258,33 @@ lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
           rw [ih_ne tw hx]
           constructor
           · rintro (rfl | h0 | ⟨he0, i, hi, h1, h2⟩)
-            · right; exact ⟨(hadj_iff.mp h.1).2.2.2, k, by omega, rfl, rfl⟩
+            · right; exact ⟨(hadj_iff.mp h.1).2.2.2, k, by wr_omega, rfl, rfl⟩
             · left; exact h0
-            · right; exact ⟨he0, i, by omega, h1, h2⟩
+            · right; exact ⟨he0, i, by wr_omega, h1, h2⟩
           · rintro (h0 | ⟨he0, i, hi, h1, h2⟩)
             · right; left; exact h0
             · by_cases hik : i = k
               · subst hik; left; exact h2
-              · right; right; exact ⟨he0, i, by omega, h1, h2⟩
+              · right; right; exact ⟨he0, i, by wr_omega, h1, h2⟩
         · rw [ite_eq_right (fun h' => hxt h')]
           change e ∈ (Hprev x).edges ↔ _
           rw [ih_ne x hx]
           constructor
           · rintro (h0 | ⟨he0, i, hi, h1, h2⟩)
             · left; exact h0
-            · right; exact ⟨he0, i, by omega, h1, h2⟩
+            · right; exact ⟨he0, i, by wr_omega, h1, h2⟩
           · rintro (h0 | ⟨he0, i, hi, h1, h2⟩)
             · left; exact h0
             · by_cases hik : i = k
               · subst hik; exact absurd h1.symm hxt
-              · right; exact ⟨he0, i, by omega, h1, h2⟩
+              · right; exact ⟨he0, i, by wr_omega, h1, h2⟩
       · rw [ite_eq_right (fun h' => h h')]; dsimp only
         change e ∈ (Hprev x).edges ↔ _
         rw [ih_ne x hx]
         constructor
         · rintro (h0 | ⟨he0, i, hi, h1, h2⟩)
           · left; exact h0
-          · right; exact ⟨he0, i, by omega, h1, h2⟩
+          · right; exact ⟨he0, i, by wr_omega, h1, h2⟩
         · rintro (h0 | ⟨he0, i, hi, h1, h2⟩)
           · left; exact h0
           · by_cases hik : i = k
@@ -295,7 +295,7 @@ lemma relocModel_edges_exact {B tu u : ℕ} {topList : List ℕ}
               · exact fun heq => (hcan _ he0).1 (by rw [h2, heq]; exact Sym2.mk_isDiag_iff.mpr rfl)
               · exact (hcan _ he0).2 u (by rw [h2]; exact Sym2.mem_mk_left _ _)
               · exact (hcan _ he0).2 w (by rw [h2]; exact Sym2.mem_mk_right _ _)
-            · right; exact ⟨he0, i, by omega, h1, h2⟩
+            · right; exact ⟨he0, i, by wr_omega, h1, h2⟩
     exact ⟨hstep_tu, hstep_ne⟩
 
 lemma relocModel_flatRow {cap B tu u : ℕ} {topList vs : List ℕ}
@@ -311,8 +311,8 @@ lemma relocModel_flatRow {cap B tu u : ℕ} {topList vs : List ℕ}
   induction k with
   | zero => exact hrow
   | succ k ih =>
-    have hprev_len := relocModel_edges_len hlen htu htw k (by omega)
-    have ih' := ih (by omega)
+    have hprev_len := relocModel_edges_len hlen htu htw k (by wr_omega)
+    have ih' := ih (by wr_omega)
     simp only [relocModel, relocStep]
     by_cases h : ((relocModel B tu u topList vs HOf edgesFlat k).1 tu).toSimpleGraph.Adj u (vs.getD k 0) ∧
         topList.getD (vs.getD k 0) 0 ≠ tu
@@ -321,7 +321,7 @@ lemma relocModel_flatRow {cap B tu u : ℕ} {topList vs : List ℕ}
       have hadj0 : (HOf tu).toSimpleGraph.Adj u (vs.getD k 0) :=
         ⟨h.1.1, hvt ▸ h.1.2.1, hvt ▸ h.1.2.2.1,
          relocModel_tu_edges_sub B tu u topList vs HOf edgesFlat k h.1.2.2.2⟩
-      have htw_lt : topList.getD (vs.getD k 0) 0 < cap := htw k (by omega) hadj0
+      have htw_lt : topList.getD (vs.getD k 0) 0 < cap := htw k (by wr_omega) hadj0
       let Htu' : FinGraph := ⟨((relocModel B tu u topList vs HOf edgesFlat k).1 tu).verts,
         ((relocModel B tu u topList vs HOf edgesFlat k).1 tu).edges.erase s(u, vs.getD k 0)⟩
       let Htw' : FinGraph := ⟨((relocModel B tu u topList vs HOf edgesFlat k).1 (topList.getD (vs.getD k 0) 0)).verts,
@@ -424,46 +424,46 @@ theorem stRelocateOne_meets {ws : ℕ} {prog : Program} {f placeEdgeP : ℕ} {Kp
   sep_enter d with hB1 hu htu hj_lt htop_l hh_l hbl_l hbag_l hedg_l
     htopu_lt hcan_tu htu_card hu_mem hbag_tu hedg_tu hnbr hws
   sep_words
-  set vs := (d.HOf d.tu).verts.sort (· ≤ ·) with hvs_def
-  set kB := (d.HOf d.tu).verts.card with hkB_def
+  wr_set vs := (d.HOf d.tu).verts.sort (· ≤ ·) with hvs_def
+  wr_set kB := (d.HOf d.tu).verts.card with hkB_def
   have hvs_len : vs.length = kB := Finset.length_sort _
   have hu_vs : d.u ∈ vs := (Finset.mem_sort _).mpr hu_mem
-  set idxU := vs.idxOf d.u with hidxU_def
+  wr_set idxU := vs.idxOf d.u with hidxU_def
   have hidxU_lt : idxU < vs.length := List.idxOf_lt_length_iff.mpr hu_vs
   have hvs_idxU : vs[idxU]'hidxU_lt = d.u := List.getElem_idxOf hidxU_lt
-  have hj_vs : d.j < vs.length := by omega
-  have hB_pos : 0 < d.B := by omega
+  have hj_vs : d.j < vs.length := by wr_omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hBB_ge : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
   have hcapB_le : d.cap * d.B ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_left d.cap hBB_ge
-  have hBB_le : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by omega)
+  have hBB_le : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have htuB_lt : d.tu * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htu hB_pos
   have htuBB_lt : d.tu * (d.B * d.B) < d.cap * (d.B * d.B) :=
     Nat.mul_lt_mul_of_pos_right htu (Nat.mul_pos hB_pos hB_pos)
   have hpTop_end : pTop + d.n ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : pBag + d.cap * d.B ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by omega) hB_pos)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by wr_omega) hB_pos)); wr_omega
   have hpEdg_end : pEdges + d.cap * (d.B * d.B) ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hedg_l]; exact Nat.mul_pos (by omega) (Nat.mul_pos hB_pos hB_pos))); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hedg_l]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos hB_pos hB_pos))); wr_omega
   have hpRow_end : pBag + d.tu * d.B + d.B ≤ 2 ^ ws := by
     have : (d.tu + 1) * d.B ≤ d.cap * d.B := Nat.mul_le_mul_right d.B htu
     have : d.tu * d.B + d.B = (d.tu + 1) * d.B := by ring
-    omega
+    wr_omega
   have hpMat_end : pEdges + d.tu * (d.B * d.B) + d.B * d.B ≤ 2 ^ ws := by
     have : (d.tu + 1) * (d.B * d.B) ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_right _ htu
     have : d.tu * (d.B * d.B) + d.B * d.B = (d.tu + 1) * (d.B * d.B) := by ring
-    omega
-  have hidxU_B : idxU < d.B := by omega
-  have hj_B : d.j < d.B := by omega
+    wr_omega
+  have hidxU_B : idxU < d.B := by wr_omega
+  have hj_B : d.j < d.B := by wr_omega
   have hij_lt : idxU * d.B + d.j < d.B * d.B := by
     have : (idxU + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B hidxU_B
     have : idxU * d.B + d.B = (idxU + 1) * d.B := by ring
-    omega
+    wr_omega
   have hji_lt : d.j * d.B + idxU < d.B * d.B := by
     have : (d.j + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B hj_B
     have : d.j * d.B + d.B = (d.j + 1) * d.B := by ring
-    omega
-  set w := vs[d.j]'hj_vs with hw_def
+    wr_omega
+  wr_set w := vs[d.j]'hj_vs with hw_def
   have hw_getD : vs.getD d.j 0 = w := List.getD_eq_getElem _ _ hj_vs
   have hw_mem_tu : w ∈ (d.HOf d.tu).verts := (Finset.mem_sort _).mp (List.getElem_mem hj_vs)
   have hhasE_val : (encodeClAdj d.B (d.HOf d.tu))[idxU * d.B + d.j]'(by rw [encodeClAdj_length]; exact hij_lt) =
@@ -489,9 +489,9 @@ theorem stRelocateOne_meets {ws : ℕ} {prog : Program} {f placeEdgeP : ℕ} {Kp
       by_contra hna; simp [hna] at hcond
     have hnbr_w := hnbr (hw_getD.symm ▸ hadj)
     have hw_lt_n : w < d.n := hw_getD ▸ hnbr_w.1
-    set tw := d.topList.getD w 0 with htw_def
+    wr_set tw := d.topList.getD w 0 with htw_def
     have htw_lt : tw < d.cap := by rw [htw_def, ← hw_getD]; exact hnbr_w.2.1
-    have htw_get : d.topList[w]'(by omega) = tw := (List.getD_eq_getElem _ _ (by omega)).symm
+    have htw_get : d.topList[w]'(by wr_omega) = tw := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- seq_assoc
     sep_apply (assn_flat_split_row pBag hbag_l htu)
     sep_apply (show Assn.list (pBag + d.tu * d.B) (flatRow d.bagFlat d.B d.tu) =
@@ -540,13 +540,13 @@ theorem stRelocateOne_meets {ws : ℕ} {prog : Program} {f placeEdgeP : ℕ} {Kp
           (encodeClAdj d.B ⟨(d.HOf d.tu).verts, (d.HOf d.tu).edges.erase s(d.u, w)⟩) from by
         change Assn.list _ (clearSymAdj d.B (encodeClAdj d.B (d.HOf d.tu)) idxU d.j) = _; rw [hclr_eq])
       sep_apply (assn_flat_set_row pEdges hedg_l (encodeClAdj_length d.B _) htu).symm
-      set edges1 := flatSetRow d.edgesFlat (d.B * d.B) d.tu
+      wr_set edges1 := flatSetRow d.edgesFlat (d.B * d.B) d.tu
         (encodeClAdj d.B ⟨(d.HOf d.tu).verts, (d.HOf d.tu).edges.erase s(d.u, w)⟩)
       have hedg1_len : edges1.length = d.cap * (d.B * d.B) :=
         flatSetRow_length hedg_l (encodeClAdj_length d.B _) htu
       have hedg1_tw : flatRow edges1 (d.B * d.B) tw = encodeClAdj d.B (d.HOf tw) := by
         rw [flatRow_flatSetRow_ne hedg_l (encodeClAdj_length d.B _) htu htw_lt htw_ne, hnbr_tw.2.2.2.2.2.2.2]
-      set dPl : TdPlaceEdgeHIn :=
+      wr_set dPl : TdPlaceEdgeHIn :=
         ⟨d.cap, d.n, d.B, d.u, w, d.topList, d.heightList, d.blList, d.bagFlat, edges1, d.HOf tw⟩
       have hpl_node : tdPlaceEdgeHNode dPl = tw := by
         unfold tdPlaceEdgeHNode; dsimp only [dPl]
@@ -567,7 +567,7 @@ theorem stRelocateOne_meets {ws : ℕ} {prog : Program} {f placeEdgeP : ℕ} {Kp
         rw [hpl_node]; exact hnbr_tw.2.2.2.2.2.2.1
       have hdPl_edg : flatRow dPl.edgesFlat (dPl.B * dPl.B) (tdPlaceEdgeHNode dPl) = encodeClAdj dPl.B dPl.H := by
         rw [hpl_node]; exact hedg1_tw
-      have hdPl_ws : dPl.cap * (dPl.B * dPl.B) + dPl.n + 32 < 2 ^ ws := by dsimp only [dPl]; omega
+      have hdPl_ws : dPl.cap * (dPl.B * dPl.B) + dPl.n + 32 < 2 ^ ws := by dsimp only [dPl]; wr_omega
       sep_step from dPl
       have hnxt : (relocStep d.B d.tu d.u d.topList vs (d.HOf, d.edgesFlat) d.j).2 =
           flatSetRow edges1 (d.B * d.B) tw
@@ -581,7 +581,7 @@ theorem stRelocateOne_meets {ws : ℕ} {prog : Program} {f placeEdgeP : ℕ} {Kp
         rw [hpl_node, ← hnxt])
       have hcost_pl : (0 : ℤ) ≤ ((Kpl * (d.B + 1) + 96 : ℕ) : ℤ) - 67 -
           ((Kpl * (dPl.B + 1) : ℕ) : ℤ) - 12 := by
-        dsimp only [dPl]; push_cast; omega
+        dsimp only [dPl]; push_cast; wr_omega
       sep_step -- return 0
   · have hna : ¬ (d.HOf d.tu).toSimpleGraph.Adj d.u w := by
       intro ha; simp [ha] at hcond
@@ -670,28 +670,28 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
   sep_enter d with hB1 hu htu htop_l hh_l hbl_l hbag_l hedg_l
     htopu_lt hcan htu_card hu_mem hbl_tu hbag_tu hedg_tu hnbr hws
   sep_words
-  set vs := (d.HOf d.tu).verts.sort (· ≤ ·) with hvs_def
-  set kB := (d.HOf d.tu).verts.card with hkB_def
+  wr_set vs := (d.HOf d.tu).verts.sort (· ≤ ·) with hvs_def
+  wr_set kB := (d.HOf d.tu).verts.card with hkB_def
   have hvs_len : vs.length = kB := Finset.length_sort _
   have hu_vs : d.u ∈ vs := (Finset.mem_sort _).mpr hu_mem
-  set idxU := vs.idxOf d.u with hidxU_def
+  wr_set idxU := vs.idxOf d.u with hidxU_def
   have hidxU_lt : idxU < vs.length := List.idxOf_lt_length_iff.mpr hu_vs
-  have hB_pos : 0 < d.B := by omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hBB_ge : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
   have hcapB_le : d.cap * d.B ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_left d.cap hBB_ge
-  have hBB_le : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by omega)
+  have hBB_le : d.B * d.B ≤ d.cap * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have htuB_lt : d.tu * d.B < d.cap * d.B := Nat.mul_lt_mul_of_pos_right htu hB_pos
   have hpBL_end : pBagLen + d.cap ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : pBag + d.cap * d.B ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by omega) hB_pos)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hbag_l]; exact Nat.mul_pos (by wr_omega) hB_pos)); wr_omega
   have hhtw : ∀ j < vs.length, (d.HOf d.tu).toSimpleGraph.Adj d.u (vs.getD j 0) →
       d.topList.getD (vs.getD j 0) 0 < d.cap := fun j hj hadj => by
     have hw_mem : vs.getD j 0 ∈ (d.HOf d.tu).verts := by
       rw [List.getD_eq_getElem _ _ hj]; exact (Finset.mem_sort _).mp (List.getElem_mem hj)
     exact (hnbr _ hw_mem hadj).2.1
-  have hbl_tu_get : d.blList[d.tu]'(by omega) = kB := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hbl_tu
+  have hbl_tu_get : d.blList[d.tu]'(by wr_omega) = kB := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hbl_tu
   sep_step -- kB := mem[pBagLen + tu]
   have hkB1 : kB_1 = kB := by rw [hkB_1, hbl_tu_get]
   subst hkB1
@@ -711,14 +711,14 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
     rw [hbag_tu, assn_encodeBagRow_split])
   sep_apply (assn_flat_split_row pBag hbag_l htu).symm
   sep_step -- j := 0
-  set stepC := Kone * (d.B + 1) + 40 with hsc_def
+  wr_set stepC := Kone * (d.B + 1) + 40 with hsc_def
   have hinit_cost : (0 : ℤ) ≤
       ((Kidx * (d.B + 1) + d.B * stepC + 64 : ℕ) : ℤ) - 13 -
         ((Kidx * (vs.length + 1) : ℕ) : ℤ) - 10 - 1 -
         (((kB : ℤ) - ((0 : ℕ) : ℤ)) * (stepC : ℤ) + 16) := by
-    have h1 : Kidx * (vs.length + 1) ≤ Kidx * (d.B + 1) := Nat.mul_le_mul_left Kidx (by omega)
+    have h1 : Kidx * (vs.length + 1) ≤ Kidx * (d.B + 1) := Nat.mul_le_mul_left Kidx (by wr_omega)
     have h2 : kB * stepC ≤ d.B * stepC := Nat.mul_le_mul_right stepC htu_card
-    push_cast; linarith
+    push_cast; wr_linarith
   sep_while (fun st : ℕ × ℕ =>
     let j := st.1
     let cur := relocModel d.B d.tu d.u d.topList vs d.HOf d.edgesFlat j
@@ -732,13 +732,13 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
     from (0, 0) with st
   · rcases st with ⟨j, _⟩
     dsimp only at hinv hcond ⊢
-    have hj_lt : j < kB := by omega
-    have hj_vs : j < vs.length := by omega
-    set cur := relocModel d.B d.tu d.u d.topList vs d.HOf d.edgesFlat j
+    have hj_lt : j < kB := by wr_omega
+    have hj_vs : j < vs.length := by wr_omega
+    wr_set cur := relocModel d.B d.tu d.u d.topList vs d.HOf d.edgesFlat j
     have hcur_len : cur.2.length = d.cap * (d.B * d.B) :=
-      relocModel_edges_len hedg_l htu hhtw j (by omega)
+      relocModel_edges_len hedg_l htu hhtw j (by wr_omega)
     have hcur_row_tu : flatRow cur.2 (d.B * d.B) d.tu = encodeClAdj d.B (cur.1 d.tu) :=
-      relocModel_flatRow hedg_l htu hhtw j (by omega) d.tu htu hedg_tu
+      relocModel_flatRow hedg_l htu hhtw j (by wr_omega) d.tu htu hedg_tu
     have hcur_verts : ∀ x, (cur.1 x).verts = (d.HOf x).verts :=
       fun x => relocModel_verts d.B d.tu d.u d.topList vs d.HOf d.edgesFlat j x
     have hcur_can : ∀ x, (cur.1 x).IsCanonical :=
@@ -746,7 +746,7 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
         have hw_mem : vs.getD i 0 ∈ (d.HOf d.tu).verts := by
           rw [List.getD_eq_getElem _ _ hi]; exact (Finset.mem_sort _).mp (List.getElem_mem hi)
         have h := (hnbr _ hw_mem hadj).2.2 hne
-        exact ⟨h.2.1, h.2.2.1⟩) j (by omega)
+        exact ⟨h.2.1, h.2.2.1⟩) j (by wr_omega)
     have hvs_cur : (cur.1 d.tu).verts.sort (· ≤ ·) = vs := by rw [hcur_verts d.tu]
     have hremZ : (((kB : ℤ) - (j : ℤ)) * (stepC : ℤ)) =
         (((kB : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ)) + (stepC : ℤ) := by
@@ -777,8 +777,8 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
       refine ⟨hcur_can _, by rw [hcur_verts]; exact htw.1, by rw [hcur_verts]; exact htw.2.1,
         by rw [hcur_verts]; exact htw.2.2.1, htw.2.2.2.1, by rw [hcur_verts]; exact htw.2.2.2.2.1,
         by rw [hcur_verts]; exact htw.2.2.2.2.2.1,
-        relocModel_flatRow hedg_l htu hhtw j (by omega) _ h0.2.1 htw.2.2.2.2.2.2⟩
-    set dOne : StRelocOneIn :=
+        relocModel_flatRow hedg_l htu hhtw j (by wr_omega) _ h0.2.1 htw.2.2.2.2.2.2⟩
+    wr_set dOne : StRelocOneIn :=
       ⟨d.cap, d.n, d.B, d.tu, d.u, j, d.topList, d.heightList, d.blList, d.bagFlat, cur.2, cur.1⟩
     have hdOne_idxU : ((dOne.HOf dOne.tu).verts.sort (· ≤ ·)).idxOf dOne.u = idxU := by
       dsimp only [dOne]; rw [hvs_cur]
@@ -794,7 +794,7 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
     have hstep_cost : (0 : ℤ) ≤ ((kB : ℤ) - (j : ℤ)) * (stepC : ℤ) + 16 - 4 -
         ((Kone * (dOne.B + 1) : ℕ) : ℤ) - 16 -
         (((kB : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 16) := by
-      dsimp only [dOne]; rw [hremZ, hsc_def]; push_cast; omega
+      dsimp only [dOne]; rw [hremZ, hsc_def]; push_cast; wr_omega
     sep_step from dOne
     sep_apply (show Assn.list pEdges (relocStep d.B d.tu d.u d.topList ((cur.1 d.tu).verts.sort (· ≤ ·))
         (cur.1, cur.2) j).2 =
@@ -803,7 +803,7 @@ theorem stRelocateUEdges_meets {ws : ℕ} {prog : Program} {f idxOfP relocOneP :
     sep_step -- j := j + 1
   · rcases st with ⟨j, _⟩
     dsimp only at hinv hcond ⊢
-    have hj_eq : j = kB := by omega
+    have hj_eq : j = kB := by wr_omega
     subst j
     sep_apply (show Assn.list pEdges (relocModel d.B d.tu d.u d.topList vs d.HOf d.edgesFlat kB).2 =
       Assn.list pEdges (relocModel d.B d.tu d.u d.topList vs d.HOf d.edgesFlat vs.length).2 from by
@@ -822,15 +822,15 @@ theorem stRelocateUEdges_meetsO (Kidx Kpl : ℕ) :
   have hone : Meets ws prog relocOneP
       ((stRelocateOneSpec ws).withCost fun d _ => (Kpl + 96) * (d.B + 1)) :=
     (stRelocateOne_meets h1 hpl').withCost_mono fun d _ => by
-      have : 96 ≤ 96 * (d.B + 1) := by omega
-      nlinarith
+      have : 96 ≤ 96 * (d.B + 1) := by wr_omega
+      wr_nlinarith
   refine (stRelocateUEdges_meets hf hidx' hone).withCost_mono fun d _ => ?_
   have hB1 : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
-  have h1' : Kidx * (d.B + 1) ≤ Kidx * (d.B * d.B + 1) := Nat.mul_le_mul_left Kidx (by omega)
+  have h1' : Kidx * (d.B + 1) ≤ Kidx * (d.B * d.B + 1) := Nat.mul_le_mul_left Kidx (by wr_omega)
   have h2' : d.B * ((Kpl + 96) * (d.B + 1) + 40) ≤ (2 * (Kpl + 96) + 40) * (d.B * d.B + 1) := by
     have : d.B * (d.B + 1) = d.B * d.B + d.B := by ring
-    nlinarith
-  nlinarith
+    wr_nlinarith
+  wr_nlinarith
 
 end RelocateUEdges
 
@@ -848,7 +848,7 @@ theorem addVertexOnPrefix_isRootedTD_addEdge {numColors m : ℕ} {s : ColoredGra
     let W := pathToRoot D.tree tu ∪ pathToRoot D.tree tv
     (addVertexOnPrefix D W u).IsRootedTD (s.addEdge hu hv huv).adj (Finset.range s.n) := by
   intro tu tv W
-  set D₁ := addVertexOnPrefix D W u
+  wr_set D₁ := addVertexOnPrefix D W u
   have hu_r : u ∈ Finset.range s.n := Finset.mem_range.mpr hu
   have hv_r : v ∈ Finset.range s.n := Finset.mem_range.mpr hv
   have htu_W : tu ∈ W := Finset.mem_union_left _ ((mem_pathToRoot_reloc D.tree).mpr (D.tree.ancestor_refl _))
@@ -912,14 +912,14 @@ theorem addVertexOnPrefix_isRootedTD_addEdge {numColors m : ℕ} {s : ColoredGra
         | succ d ihd =>
           intro y hdy hyW hy
           cases hp : D.tree.parent y with
-          | none => rw [D.tree.parent_eq_none_iff.mp hp, D.tree.depth_root] at hdy; omega
+          | none => rw [D.tree.parent_eq_none_iff.mp hp, D.tree.depth_root] at hdy; wr_omega
           | some p =>
             have hpW : p ∈ W := hW_pref y hyW p hp
             have hp_mem : x ∈ D₁.bag p := by simp [D₁, addVertexOnPrefix, hpW]
             have hadj : (D₁.tree.toSimpleGraph.induce {t : Fin m | x ∈ D₁.bag t}).Adj ⟨y, hy⟩ ⟨p, hp_mem⟩ :=
               Or.inl hp
             have hdp := D.tree.depth_eq_succ_of_parent hp
-            exact hadj.reachable.trans (ihd p (by omega) hpW hp_mem)
+            exact hadj.reachable.trans (ihd p (by wr_omega) hpW hp_mem)
       have hreach_tu : ∀ t : {t : Fin m // x ∈ D₁.bag t},
           (D₁.tree.toSimpleGraph.induce {t : Fin m | x ∈ D₁.bag t}).Reachable t ⟨tu, htu_mem⟩ := by
         rintro ⟨t, ht⟩
@@ -969,10 +969,10 @@ theorem strengthenAnnTD_isAnnotatedTD {numColors m : ℕ} {s : ColoredGraph numC
     (D : AnnotatedTD (Fin m)) (hD : D.IsAnnotatedTD s.adj (Finset.range s.n))
     {u v : ℕ} (hu : u < s.n) (hv : v < s.n) (huv : u ≠ v) :
     (strengthenAnnTD D hD hu hv).IsAnnotatedTD (s.addEdge hu hv huv).adj (Finset.range s.n) := by
-  set tu := D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hu)
-  set tv := D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hv)
-  set W := pathToRoot D.tree tu ∪ pathToRoot D.tree tv
-  set s' := s.addEdge hu hv huv
+  wr_set tu := D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hu)
+  wr_set tv := D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hv)
+  wr_set W := pathToRoot D.tree tu ∪ pathToRoot D.tree tv
+  wr_set s' := s.addEdge hu hv huv
   have hD₁ : (addVertexOnPrefix D.toRootedTD W u).IsRootedTD s'.adj (Finset.range s.n) :=
     addVertexOnPrefix_isRootedTD_addEdge hD.1 hu hv huv
   have htop_u : (addVertexOnPrefix D.toRootedTD W u).topNode hD₁ (Finset.mem_range.mpr hu) = D.tree.root := by
@@ -1015,7 +1015,7 @@ theorem strengthenAnnTD_isAnnotatedTD {numColors m : ℕ} {s : ColoredGraph numC
     · change D.tree.depth (D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hw)) ≤ D.tree.depth D.tree.root at hle
       exact D.tree.eq_of_ancestor_of_depth_eq
         (D.tree.root_ancestor (D.toRootedTD.topNode hD.1 (Finset.mem_range.mpr hw)))
-        (by rw [D.tree.depth_root] at hle ⊢; omega)
+        (by rw [D.tree.depth_root] at hle ⊢; wr_omega)
     · rfl
   have htopEdge_ne : ∀ a (ha : a < s.n) b (hb : b < s.n), a ≠ u → b ≠ u →
       (addVertexOnPrefix D.toRootedTD W u).topEdgeNode hD₁
@@ -1326,11 +1326,11 @@ theorem strengthenAnnTD_run_outside_eq {numColors m ℓ : ℕ} {Q : Type*}
         have hanc_yz : D.tree.Ancestor y z := (D.tree.mem_subtree_iff).mp hz
         have hz_x : z ∈ D.tree.subtree x := (D.tree.mem_subtree_iff).mpr (D.tree.ancestor_trans hanc_xy hanc_yz)
         have hdz : D.tree.depth y ≤ D.tree.depth z := D.tree.depth_le_of_ancestor hanc_yz
-        have h1 : D.tree.depth z - D.tree.depth y + 1 + 1 = D.tree.depth z - D.tree.depth x + 1 := by omega
+        have h1 : D.tree.depth z - D.tree.depth y + 1 + 1 = D.tree.depth z - D.tree.depth x + 1 := by wr_omega
         rw [h1]
         exact Finset.le_sup (f := fun z => D.tree.depth z - D.tree.depth x + 1) hz_x
       exact hsup
-    omega
+    wr_omega
   have hrun := A.run_isRun hsym (BoundariedTD.ofAnnotatedTD D) hBT hbin
   have hrun₁ := A.run_isRun hsym (BoundariedTD.ofAnnotatedTD D₁) hBT₁ hbin
   have hbadh_eq : ∀ y, y ∉ W →
@@ -1388,7 +1388,7 @@ theorem strengthenAnnTD_run_outside_eq {numColors m ℓ : ℕ} {Q : Type*}
     · have hpy : D.tree.parent y = some x :=
         (D.tree.mem_children_iff).mp (h1 ▸ Finset.mem_singleton_self y)
       have hy_out : y ∉ W := hchild_out x y hx hpy
-      have hhy : D.tree.height y < d := by have := hch_lt x y hpy; omega
+      have hhy : D.tree.height y < d := by have := hch_lt x y hpy; wr_omega
       have hiy := ih _ hhy y hy_out rfl
       rw [hrun₁.2.1 x y h1, hrun.2.1 x y h1, hbag_x, hadh_x, hedg_x, hbadh_eq y hy_out, hiy]
     · have hpy : D.tree.parent y = some x :=
@@ -1397,8 +1397,8 @@ theorem strengthenAnnTD_run_outside_eq {numColors m ℓ : ℕ} {Q : Type*}
         (D.tree.mem_children_iff).mp (h2 ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self z))
       have hy_out : y ∉ W := hchild_out x y hx hpy
       have hz_out : z ∉ W := hchild_out x z hx hpz
-      have hhy : D.tree.height y < d := by have := hch_lt x y hpy; omega
-      have hhz : D.tree.height z < d := by have := hch_lt x z hpz; omega
+      have hhy : D.tree.height y < d := by have := hch_lt x y hpy; wr_omega
+      have hhz : D.tree.height z < d := by have := hch_lt x z hpz; wr_omega
       have hiy := ih _ hhy y hy_out rfl
       have hiz := ih _ hhz z hz_out rfl
       rcases hrun₁.2.2 x y z hyz h2 with h1' | h1' <;>

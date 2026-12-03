@@ -48,7 +48,7 @@ lemma strengthen_refRefineUnit_pos (M k Q : ℕ) : 1 ≤ refRefineUnit M k Q := 
       zetaMaxEntries (2 * k + 1) (leanSmallClosureC k + dynEllAut k) (dynEllAut k) +
       refComputeProfCost (leanSmallClosureC k) (dynEllAut k) +
       clEvalCost (leanSmallClosureC k) (dynEllAut k) + witEvalCost (dynEllAut k) Q + 1 := by
-    omega
+    wr_omega
   exact Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos (Nat.mul_pos h1 h2) h3) h4) h5) h6
 
 /-- Derives all word-size and scratch-offset bounds needed inside `dynStrengthen` from the
@@ -64,11 +64,11 @@ lemma strengthen_driver_ws_bounds {ws M k numColors Q n pScr scrSize : ℕ}
     pScr + 2 * (n + dynCap M k n) + dynCap M k n + dynBagCap k < 2 ^ ws := by
   have hgeomTmp := refRefineScrWords_ge_geomTmp M k n
   have hscr' : 2 * (n + dynCap M k n) + refRefineScrWords M k n + dynCap M k n ≤ scrSize := by
-    unfold dynStrengthenScrWords at hscr; omega
+    unfold dynStrengthenScrWords at hscr; wr_omega
   have hB2_le_ref : dynBagCap k * dynBagCap k ≤ refRefineWordBound M k n := by
     unfold refRefineWordBound
     have : dynBagCap k * dynBagCap k = (dynBagCap k) ^ 2 := (sq _).symm
-    omega
+    wr_omega
   have hcap_mul : dynCap M k n * (dynBagCap k * dynBagCap k) + 4 * dynCap M k n ≤
       dynCap M k n * (dynBagCap k * dynBagCap k + dynScl k + dynSwit k Q +
         2 * leanSmallClosureC k + 8) := by
@@ -78,11 +78,11 @@ lemma strengthen_driver_ws_bounds {ws M k numColors Q n pScr scrSize : ℕ}
           dynCap M k n * (dynScl k + dynSwit k Q + 2 * leanSmallClosureC k + 4) +
           4 * dynCap M k n := by
       ring
-    omega
+    wr_omega
   have hgeom_le : dynCap M k n * (dynBagCap k * dynBagCap k) + dynBagCap k * dynBagCap k +
       4 * dynCap M k n + n + 64 ≤ dynStrengthenWordBound M k numColors Q n := by
-    unfold dynStrengthenWordBound; dsimp only; omega
-  refine ⟨by omega, by omega, by omega, by omega⟩
+    unfold dynStrengthenWordBound; dsimp only; wr_omega
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Total credit accounting for `dynStrengthen`: absorbs the geometry stage, the bottom-up
 automaton rebuild stage, the `refRefine` credit demand, and `120` driver steps inside
@@ -107,19 +107,19 @@ lemma strengthen_driver_credits_le {m M k Q n u : ℕ}
       K * (unit * (tdPotential (leanDynWidth k) D₁ + refRefineWork M k D₁ W)) + 120 ≤
       K * (unit * (tdPotential (leanDynWidth k) D + dynStrengthenWork M k Q n)) := by
   dsimp only
-  set P := dynStrengthenPrepUnits M k Q n
+  wr_set P := dynStrengthenPrepUnits M k Q n
   have hP_pos : 1 ≤ P := by
     unfold P dynStrengthenPrepUnits; dsimp only
-    exact Nat.mul_pos (by omega) (by omega)
+    exact Nat.mul_pos (by wr_omega) (by wr_omega)
   have hgeom_le : (2 * leanHeightLimitLin M k n + 1) * (dynBagCap k * dynBagCap k + 1) ≤ P := by
     unfold P dynStrengthenPrepUnits; dsimp only
     have hsq : dynBagCap k * dynBagCap k = (dynBagCap k) ^ 2 := (sq _).symm
-    exact Nat.mul_le_mul_left _ (by omega)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
   have hreb_le : (2 * leanHeightLimitLin M k n + 1) *
       (clEvalCost (leanSmallClosureC k) (dynEllAut k) +
         witEvalCost (dynEllAut k) Q + dynEllAut k + 3) ≤ P := by
     unfold P dynStrengthenPrepUnits; dsimp only
-    exact Nat.mul_le_mul_left _ (by omega)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
   have h1 : (Kins + Krel + Kpl + 560) *
       ((2 * leanHeightLimitLin M k n + 1) * (dynBagCap k * dynBagCap k + 1)) ≤
       (Kins + Krel + Kpl + 560) * P := Nat.mul_le_mul_left _ hgeom_le
@@ -143,14 +143,14 @@ lemma strengthen_driver_credits_le {m M k Q n u : ℕ}
     rw [← Nat.mul_add]; exact Nat.mul_le_mul_left unit hadd
   have hadd_Ku := Nat.mul_le_mul_left K hadd_u
   rw [Nat.mul_add] at hadd_Ku
-  omega
+  wr_omega
 
 private lemma strengthen_zero_split (pScr n cap : ℕ) :
     Assn.list pScr (List.replicate (2 * (n + cap)) 0) =
       Assn.list pScr (List.replicate (2 * n) 0) *
       Assn.list (pScr + 2 * n) (List.replicate cap 0) *
       Assn.list (pScr + 2 * n + cap) (List.replicate cap 0) := by
-  have h1 : 2 * (n + cap) = 2 * n + (cap + cap) := by omega
+  have h1 : 2 * (n + cap) = 2 * n + (cap + cap) := by wr_omega
   rw [h1, List.replicate_add, Assn.list_append, List.length_replicate,
     List.replicate_add, Assn.list_append, List.length_replicate, mul_assoc]
 
@@ -161,9 +161,9 @@ private lemma strengthen_scr_split3 {pScr z refScr cap scrSize : ℕ}
       Assn.block (pScr + z + refScr) (scrSize - z - refScr - cap) *
       Assn.block (pScr + (scrSize - cap)) cap := by
   have haddr1 : pScr + (scrSize - cap) = (pScr + z) + (refScr + (scrSize - z - refScr - cap)) := by
-    omega
+    wr_omega
   rw [← Assn.block_add, haddr1, ← Assn.block_add]
-  exact congrArg (Assn.block (pScr + z)) (by omega)
+  exact congrArg (Assn.block (pScr + z)) (by wr_omega)
 
 private lemma strengthen_refScr_split_geom {pAutScr M k n : ℕ} :
     let B := dynBagCap k
@@ -180,9 +180,9 @@ private lemma strengthen_refScr_split_geom {pAutScr M k n : ℕ} :
   generalize dynCap M k n = cap at hle ⊢
   generalize dynBagCap k = B at hle hsq ⊢
   rw [← Assn.block_add,
-    show pAutScr + cap + B = pAutScr + (cap + B) by omega, ← Assn.block_add,
-    show pAutScr + (cap + B) + B * B = pAutScr + (cap + B + B * B) by omega, ← Assn.block_add]
-  exact congrArg (Assn.block pAutScr) (by omega)
+    show pAutScr + cap + B = pAutScr + (cap + B) by wr_omega, ← Assn.block_add,
+    show pAutScr + (cap + B) + B * B = pAutScr + (cap + B + B * B) by wr_omega, ← Assn.block_add]
+  exact congrArg (Assn.block pAutScr) (by wr_omega)
 
 private lemma strengthen_refScr_split_reb {pAutScr M k n : ℕ} :
     let autScr := 3 * dynBagCap k +
@@ -337,13 +337,13 @@ lemma stDrv_geom_to_reb {d : DynStrengthenIn} {a : DynTDArrays}
   generalize witCtxList (dynEllAut d.k) d.s.n d.numColors d.s.colorMask
     (witnessDTA (dynEllAut d.k) d.numColors d.φ) = wCtx
   generalize acceptTableList (witnessDTA (dynEllAut d.k) d.numColors d.φ) = wAcc
-  set L1 := Assn.block (pScr + dynScrZeroWords d.hdr) capW *
+  wr_set L1 := Assn.block (pScr + dynScrZeroWords d.hdr) capW *
       Assn.block (pScr + dynScrZeroWords d.hdr + capW) bW *
       Assn.block (pScr + dynScrZeroWords d.hdr + capW + bW) (bW * bW) *
       Assn.block (pScr + dynScrZeroWords d.hdr + capW + bW + bW * bW) (refW - (capW + bW + bW * bW))
-  set R1 := Assn.block (pScr + dynScrZeroWords d.hdr) autW *
+  wr_set R1 := Assn.block (pScr + dynScrZeroWords d.hdr) autW *
       Assn.block (pScr + dynScrZeroWords d.hdr + autW) (refW - autW)
-  set Y := Assn.list d.hdr.pPar a.par * Assn.list d.hdr.pLeft a.left * Assn.list d.hdr.pRight a.right *
+  wr_set Y := Assn.list d.hdr.pPar a.par * Assn.list d.hdr.pLeft a.left * Assn.list d.hdr.pRight a.right *
       Assn.list d.hdr.pBagLen blList * Assn.list d.hdr.pBag bagFlat * Assn.list d.hdr.pEdges edgesFlat *
       Assn.list d.hdr.pDep a.dep * Assn.list d.hdr.pHeight a.height * Assn.list d.hdr.pSize a.size *
       Assn.list d.hdr.pCmp a.cmp * Assn.list d.hdr.pTop top1 * Assn.list d.hdr.pClState a.clState *

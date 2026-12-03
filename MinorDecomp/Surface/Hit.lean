@@ -40,7 +40,7 @@ embedding of the cell, and the first `n` child cycles. -/
     (hn : 10 ≤ n) (hMn : M ≤ n) (hD : 0 < D p) (hT₀ : 4 * (D p * n) ≤ T₀) (hT₀n : T₀ + n ≤ s)
     (hc : c + D p * n + 2 ≤ s) {ℓ : SurfaceLetter} {L : List Path}
     (hL : IsRayLinkage St.S St.P (surfaceWordPairs [ℓ] (D p * n)) L
-      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by omega⟩))
+      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by wr_omega⟩))
     {Z : Finset ℕ} {B : Rendition} {hBc : B.center < B.cells.length} {g : ℕ}
     {hg : g + 3 * n + 3 < s} {S' : Society}
     {e : SocietyEmbed S' St.S.graph {v | v ∈ B.cells[B.center].verts}
@@ -50,7 +50,7 @@ embedding of the cell, and the first `n` child cycles. -/
     {hN' : T'.IsNest hR' C'} {P' : Fin n → Path}
     {sel107 : Fin (letterFamilies ℓ) → Fin n → Fin (D p * n)} {legs : Fin n → Path}
     (h107 : Lemma107Out D p hn St.T St.hRc St.arcChoice St.hN St.P c ℓ (D p * n) L
-      (fun k => ⟨T₀ + k.1, by omega⟩) Z B hBc g hg S' e R' T' hR' arcChoice' C' hN' P' sel107
+      (fun k => ⟨T₀ + k.1, by wr_omega⟩) Z B hBc g hg S' e R' T' hR' arcChoice' C' hN' P' sel107
       legs)
     (R'' : SurfaceRendition)
     (hR'' : R''.IsRenditionOn G ((Finset.range G.n \ St.A) \ Z.image St.emb.vEmb))
@@ -74,23 +74,23 @@ embedding of the cell, and the first `n` child cycles. -/
   have hP' := h107.2.2.2.2.2.2.2.2.2.2.1
   have hsel107 := h107.2.2.2.2.2.2.2.2.2.2.2.1
   have hext := h107.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  let gap : Fin n → Fin s := fun k => ⟨T₀ + k.1, by omega⟩
+  let gap : Fin n → Fin s := fun k => ⟨T₀ + k.1, by wr_omega⟩
   have hbc : SurfaceWord.blockCount [ℓ] * (D p * n) ≤ 4 * (D p * n) := by
     rw [SurfaceWord.blockCount_singleton]
-    cases ℓ <;> simp only [letterFamilies] <;> omega
-  set Brel := B.relabel St.emb.vEmb St.emb.eEmb with hBrel_def
-  set E₀ := St.R.cells.eraseIdx St.i₀ with hE₀
+    cases ℓ <;> simp only [letterFamilies] <;> wr_omega
+  wr_set Brel := B.relabel St.emb.vEmb St.emb.eEmb with hBrel_def
+  wr_set E₀ := St.R.cells.eraseIdx St.i₀ with hE₀
   have hBrel_len : Brel.cells.length = B.cells.length := by simp [Brel, Rendition.relabel]
   have hlen : R''.cells.length = E₀.length + B.cells.length := by
     have := congrArg List.length hdata
     simp only [List.length_map, List.length_append] at this
-    omega
-  let i₀' : Fin R''.cells.length := ⟨E₀.length + B.center, by omega⟩
+    wr_omega
+  let i₀' : Fin R''.cells.length := ⟨E₀.length + B.center, by wr_omega⟩
   have hcell_data : R''.cells[i₀'].data = (B.cells[B.center].ports.map St.emb.vEmb,
       B.cells[B.center].verts.map St.emb.vEmb, B.cells[B.center].edges.map St.emb.eEmb) := by
     refine (Cell.data_getElem_of_map_eq hdata i₀'.2
-      (by simp only [List.length_append]; omega)).trans ?_
-    rw [List.getElem_append_right (by simp only [i₀']; omega)]
+      (by simp only [List.length_append]; wr_omega)).trans ?_
+    rw [List.getElem_append_right (by simp only [i₀']; wr_omega)]
     simp only [i₀', Brel, Rendition.relabel, List.getElem_map, Nat.add_sub_cancel_left, Cell.data]
   have hports' : R''.cells[i₀'].ports = B.cells[B.center].ports.map St.emb.vEmb :=
     congrArg Prod.fst hcell_data
@@ -102,10 +102,10 @@ embedding of the cell, and the first `n` child cycles. -/
   have h4' : 4 ≤ R''.cells[i₀'].ports.length := by
     rw [hports', List.length_map, ← e.hsites, List.length_map]
     have := hP'.le_sites_length
-    omega
+    wr_omega
   have hord' : ∀ i : Fin R''.cells.length, i ≠ i₀' → R''.cells[i].IsOrdinary := by
     intro i hi
-    have hi' : i.1 < (E₀ ++ Brel.cells).length := by simp only [List.length_append]; omega
+    have hi' : i.1 < (E₀ ++ Brel.cells).length := by simp only [List.length_append]; wr_omega
     have hports_i : R''.cells[i].ports = (E₀ ++ Brel.cells)[i.1].ports :=
       congrArg Prod.fst (Cell.data_getElem_of_map_eq hdata i.2 hi')
     show R''.cells[i].ports.length ≤ 3
@@ -115,17 +115,17 @@ embedding of the cell, and the first `n` child cycles. -/
       obtain ⟨k, hk, hki, hkeq⟩ := List.mem_eraseIdx_iff_getElem.mp (List.getElem_mem hlt)
       rw [← hkeq]
       exact St.hord ⟨k, hk⟩ (fun h => hki (congrArg Fin.val h))
-    · rw [List.getElem_append_right (by omega)]
-      have hidx : i.1 - E₀.length < B.cells.length := by omega
+    · rw [List.getElem_append_right (by wr_omega)]
+      have hidx : i.1 - E₀.length < B.cells.length := by wr_omega
       simp only [Brel, Rendition.relabel, List.getElem_map, List.length_map]
       refine hBord ⟨i.1 - E₀.length, hidx⟩ (fun h => hi (Fin.ext ?_))
       have h' : i.1 - E₀.length = B.center := h
       simp only [i₀']
-      omega
+      wr_omega
   -- The cells of `keep` stay.
   have hkeep' : keep ⊆ (R''.cells.eraseIdx i₀').map Cell.data := by
     rw [← List.eraseIdx_map, hdata, List.map_append,
-      List.eraseIdx_append_of_length_le (by simp only [List.length_map, i₀']; omega)]
+      List.eraseIdx_append_of_length_le (by simp only [List.length_map, i₀']; wr_omega)]
     exact List.Subset.trans St.hkeep (List.subset_append_left _ _)
   -- The society of the next disk, embedded in `G`.
   let emb' : SocietyEmbed S' G {v | v ∈ R''.cells[i₀'].verts} {e | e ∈ R''.cells[i₀'].edges}
@@ -156,23 +156,23 @@ embedding of the cell, and the first `n` child cycles. -/
   -- The invariant of the next stage.
   have hext' : ∀ (pairs' : List (ℕ × ℕ)) (F' : List Path),
       IsRayLinkage S' (fun i : Fin n => P' ⟨i.1, Nat.lt_of_lt_of_le i.2 le_rfl⟩) pairs' F'
-        (T'.ringOuter hR' arcChoice' (hN'.restrict n (by omega)) ⟨n - 1, by omega⟩) →
+        (T'.ringOuter hR' arcChoice' (hN'.restrict n (by wr_omega)) ⟨n - 1, by wr_omega⟩) →
       ∃ Fx : List Path,
         IsRayLinkage St.S St.P (pairs'.map fun q => (gapIndex gap q.1, gapIndex gap q.2)) Fx
-          (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨s - 1, by omega⟩) ∧
+          (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨s - 1, by wr_omega⟩) ∧
         ∀ f ∈ Fx, ∀ φ t,
           Disjoint {v | v ∈ f.verts}
             {v | v ∈ (letterPath L (D p * n) φ.1 (sel107 φ t).1).verts} := by
     intro pairs' F' hF'
     have hF'' : IsRayLinkage S' P' pairs' F'
-        (T'.ringOuter hR' arcChoice' hN' ⟨n - 1, by omega⟩) := hF'
+        (T'.ringOuter hR' arcChoice' hN' ⟨n - 1, by wr_omega⟩) := hF'
     have hsup := TracedMap.IsRayLinkage.supported hCyl' hP' hF''
-      (k := ⟨3 * n - 1, by omega⟩) (Fin.mk_le_mk.mpr (by omega))
+      (k := ⟨3 * n - 1, by wr_omega⟩) (Fin.mk_le_mk.mpr (by wr_omega))
     obtain ⟨hlink, hdisj⟩ := hext pairs' F' hF''.1 hF''.2.1 hF''.2.2.1 hsup
     exact ⟨_, hlink.mono (TracedMap.ringOuter_anti St.arcChoice St.hN
-      (Fin.mk_le_mk.mpr (by omega))), hdisj⟩
-  have hinv' := hit_inv St.hCyl St.hs St.hP St.inv (Nat.mul_pos hD (by omega)) (by omega) hMn
-    (by omega) (c := ⟨c, by omega⟩) (by simp only; omega) hL gap (fun _ => rfl) sel107 hsel107 hext'
+      (Fin.mk_le_mk.mpr (by wr_omega))), hdisj⟩
+  have hinv' := hit_inv St.hCyl St.hs St.hP St.inv (Nat.mul_pos hD (by wr_omega)) (by wr_omega) hMn
+    (by wr_omega) (c := ⟨c, by wr_omega⟩) (by simp only; wr_omega) hL gap (fun _ => rfl) sel107 hsel107 hext'
   exact {
     w := St.w ++ [ℓ]
     hw := by rw [List.length_append, St.hw]; rfl
@@ -196,11 +196,11 @@ embedding of the cell, and the first `n` child cycles. -/
     hRc := hR'
     hCyl := hCyl'
     arcChoice := arcChoice'
-    hs := by omega
-    C := fun i => C' ⟨i.1, Nat.lt_of_lt_of_le i.2 (by omega)⟩
-    hN := hN'.restrict n (by omega)
+    hs := by wr_omega
+    C := fun i => C' ⟨i.1, Nat.lt_of_lt_of_le i.2 (by wr_omega)⟩
+    hN := hN'.restrict n (by wr_omega)
     P := fun i => P' ⟨i.1, Nat.lt_of_lt_of_le i.2 le_rfl⟩
-    hP := hP'.restrict n (by omega) (by omega) n le_rfl
+    hP := hP'.restrict n (by wr_omega) (by wr_omega) n le_rfl
     inv := hinv' }
 
 end Stage

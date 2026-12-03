@@ -111,7 +111,7 @@ theorem meshOrderAt_meets {w : ℕ} {p : Program} {f order : ℕ}
   have hfree : Assn.free hp (meshOrderSpace H + 2 + rem) = (hp ↦ 0) *
       (Assn.free (hp + 1) (meshOrderSpace H) * (Assn.free (hp + 1 + meshOrderSpace H) 1 *
         Assn.free (hp + 1 + meshOrderSpace H + 1) rem)) := by
-    rw [show meshOrderSpace H + 2 + rem = (meshOrderSpace H + (1 + rem)) + 1 by omega,
+    rw [show meshOrderSpace H + 2 + rem = (meshOrderSpace H + (1 + rem)) + 1 by wr_omega,
       Assn.free_succ, Assn.free_add', Assn.free_add']
   sep_apply hfree
   sep_apply (Assn.free_le_block (hp + 1) (meshOrderSpace H))
@@ -120,9 +120,9 @@ theorem meshOrderAt_meets {w : ℕ} {p : Program} {f order : ℕ}
   sep_step
   sep_step from H with hMv
   subst hMv
-  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-  have hH0 : H.encode[0]'(by omega) = H.n := rfl
-  have hH1 : H.encode[1]'(by omega) = H.m := rfl
+  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+  have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
+  have hH1 : H.encode[1]'(by wr_omega) = H.m := rfl
   have hnn : H.n * (H.n - 1) = 2 * H.n.choose 2 := by
     rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self H.n).two_dvd]
   have hcap : meshCap (H.n.choose 2) (surfaceMeshBound H.encode) =
@@ -132,14 +132,14 @@ theorem meshOrderAt_meets {w : ℕ} {p : Program} {f order : ℕ}
       (10 * (4 * (H.n + H.m + 2 * H.n.choose 2 + 1)) + H.n + H.m + 10) +
       (meshCap (H.n.choose 2) (surfaceMeshBound H.encode) +
         (2 * (H.n + H.m) + 4 * meshCap (H.n.choose 2) (surfaceMeshBound H.encode) + 7)) := by
-    unfold meshOrderSpace smallPlanarTestSpace hasMinorSearchSpace embedSpace Graph.size; omega
+    unfold meshOrderSpace smallPlanarTestSpace hasMinorSearchSpace embedSpace Graph.size; wr_omega
   have hm1 : 8 * H.n.choose 2 ≤ 8 * H.n.choose 2 * surfaceMeshBound H.encode :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hm2 : 8 * H.n.choose 2 * surfaceMeshBound H.encode ≤
       8 * H.n.choose 2 * surfaceMeshBound H.encode * surfaceMeshBound H.encode :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   have hm3 : 2 * H.n.choose 2 ≤ 2 * H.n.choose 2 * surfaceMeshBound H.encode :=
-    Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
   sep_step
   have hn' := hn.trans hH0
   subst hn'
@@ -154,13 +154,13 @@ theorem meshOrderAt_meets {w : ℕ} {p : Program} {f order : ℕ}
   sep_step
   sep_step
   sep_step
-  have hv : hp + 1 + s1 + s2 + s3 + 1 = hp + (meshOrderSpace H + 2) := by omega
+  have hv : hp + 1 + s1 + s2 + s3 + 1 = hp + (meshOrderSpace H + 2) := by wr_omega
   sep_apply (show Assn.block (hp + 1) (meshOrderSpace H) *
       Assn.block (hp + 1 + meshOrderSpace H) 1 =
       Assn.block (hp + 1) (hp + 1 + s1 + s2 + s3 + 1 - (hp + 1)) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.free (hp + 1 + meshOrderSpace H + 1) rem =
-      Assn.free (hp + 1 + s1 + s2 + s3 + 1) rem by congr 1; omega)
+      Assn.free (hp + 1 + s1 + s2 + s3 + 1) rem by congr 1; wr_omega)
   sep_step
 
 /-! ## The bounds -/
@@ -177,12 +177,12 @@ theorem cells_le_block (a b c d v x y z u : ℕ) (hab : a + 1 ≤ b) (hbc : b + 
     have h := (show (a ↦ x) * Assn.block (a + 1) (v - (a + 1)) ≤
         Assn.block a (v - (a + 1) + 1) by
       rw [Assn.block_succ]; exact Assn.le_iSup_of x le_rfl)
-    rwa [show v - (a + 1) + 1 = v - a by omega] at h
+    rwa [show v - (a + 1) + 1 = v - a by wr_omega] at h
   have hjoin : ∀ (a b v : ℕ), a ≤ b → b ≤ v →
       Assn.block a (b - a) * Assn.block b (v - b) = Assn.block a (v - a) := by
     intro a b v hab hbv
     have h := (Assn.block_add a (b - a) (v - b)).symm
-    rwa [show a + (b - a) = b by omega, show b - a + (v - b) = v - a by omega] at h
+    rwa [show a + (b - a) = b by wr_omega, show b - a + (v - b) = v - a by wr_omega] at h
   calc _ = ((a ↦ x) * Assn.block (a + 1) (b - (a + 1))) *
         ((b ↦ y) * Assn.block (b + 1) (c - (b + 1))) *
         ((c ↦ z) * Assn.block (c + 1) (d - (c + 1))) *
@@ -195,8 +195,8 @@ theorem cells_le_block (a b c d v x y z u : ℕ) (hab : a + 1 ≤ b) (hbc : b + 
       · exact hpt c z d hcd
       · exact hpt d u v hdv
     _ = Assn.block a (v - a) := by
-      rw [hjoin a b c (by omega) (by omega), hjoin a c d (by omega) (by omega),
-        hjoin a d v (by omega) (by omega)]
+      rw [hjoin a b c (by wr_omega) (by wr_omega), hjoin a c d (by wr_omega) (by wr_omega),
+        hjoin a d v (by wr_omega) (by wr_omega)]
 
 /-- The order `p` used by the sizes: `|V(H)|`, raised to `5`. -/
 def boundP (code : List ℕ) : ℕ :=
@@ -268,10 +268,10 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
     Meets w prog f (surfBoundsSpec w (boundSigma m D) (boundHeight m D)
       (fun code _ => boundsCost m T_m D T_D T_Q code)) := by
   sep_enter ⟨H, N, r⟩ with hS ha hsig hQh hmem
-  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-  have hH0 : H.encode[0]'(by omega) = H.n := rfl
+  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+  have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
   have hP : boundP H.encode = H.n + (5 - H.n) := by
-    show max H.n 5 = _; omega
+    show max H.n 5 = _; wr_omega
   have hcost : boundsCost m T_m D T_D T_Q H.encode = 2 * T_D (boundP H.encode) +
       2 * (meshOrderCost H + 201 + meshOrderSpace H) +
       surfSigmaTime m T_m (boundP H.encode) (surfaceD D (boundP H.encode))
@@ -285,8 +285,8 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
       max (wallStateHeight (boundP H.encode) (boundSigma m D H.encode))
         (3 * boundSigma m D H.encode + 5) := rfl
   have hdd : surfaceD D (boundP H.encode) = D (boundP H.encode) + (1 - D (boundP H.encode)) := by
-    show max _ 1 = _; omega
-  have hP5 : 5 ≤ boundP H.encode := by rw [hP]; omega
+    show max _ 1 = _; wr_omega
+  have hP5 : 5 ≤ boundP H.encode := by rw [hP]; wr_omega
   have hC10 : 10 ≤ (boundP H.encode).choose 2 := Nat.choose_le_choose 2 hP5
   have hσ10 := ten_le_surfaceSigma m (boundP H.encode) (surfaceD D (boundP H.encode))
     (surfaceMeshBound H.encode)
@@ -294,7 +294,7 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
     (surfaceMeshBound H.encode)
   have hDle : surfaceD D (boundP H.encode) ≤
       (boundP H.encode).choose 2 * surfaceD D (boundP H.encode) :=
-    Nat.le_mul_of_pos_left _ (by omega)
+    Nat.le_mul_of_pos_left _ (by wr_omega)
   have hQ1 := le_surfaceHeight wallStateHeight (boundP H.encode) (boundSigma m D H.encode)
   have hQ2 := le_surfaceHeight_wall wallStateHeight (boundP H.encode) (boundSigma m D H.encode)
   have hQeq : boundHeight m D H.encode =
@@ -303,7 +303,7 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
       Assn.free (h + 2) (T_D (boundP H.encode) +
         (boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode)))) := by
     conv_lhs => rw [show boundsCost m T_m D T_D T_Q H.encode + r = (T_D (boundP H.encode) +
-        (boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode))) + 1 + 1 by omega]
+        (boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode))) + 1 + 1 by wr_omega]
     rw [Assn.free_succ, Assn.free_succ]
   sep_apply hfree
   sep_step
@@ -314,7 +314,7 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
   sep_step
   rw [hsigdef] at hsig hcost hQ1 hQ2 hQeq
   rw [hQeq] at hQh
-  have hDw : D (boundP H.encode) < 2 ^ w := by omega
+  have hDw : D (boundP H.encode) < 2 ^ w := by wr_omega
   sep_step from (boundP H.encode,
     boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode)) with hv1a hv1b
   sep_step
@@ -324,11 +324,11 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
   -- the mesh order
   have hrem1 : boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode) =
       meshOrderSpace H + 2 + (boundsCost m T_m D T_D T_Q H.encode + r - 2 -
-        T_D (boundP H.encode) - (meshOrderSpace H + 2)) := by omega
+        T_D (boundP H.encode) - (meshOrderSpace H + 2)) := by wr_omega
   sep_apply (show Assn.free v1 (boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode))
       = Assn.free v1 (meshOrderSpace H + 2 + (boundsCost m T_m D T_D T_Q H.encode + r - 2 -
         T_D (boundP H.encode) - (meshOrderSpace H + 2))) by rw [← hrem1])
-  have hw22 : 22 < 2 ^ w := by omega
+  have hw22 : 22 < 2 ^ w := by wr_omega
   sep_step from (H, boundsCost m T_m D T_D T_Q H.encode + r - 2 -
         T_D (boundP H.encode) - (meshOrderSpace H + 2)) with hv2a hv2b
   sep_step
@@ -339,7 +339,7 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
         (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode) +
       (boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode) -
         (meshOrderSpace H + 2) - surfSigmaSpace m T_m (boundP H.encode)
-          (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode)) := by omega
+          (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode)) := by wr_omega
   rw [hrem2]
   sep_step from (boundP H.encode, surfaceD D (boundP H.encode), surfaceMeshBound H.encode,
     boundsCost m T_m D T_D T_Q H.encode + r - 2 - T_D (boundP H.encode) -
@@ -356,7 +356,7 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
           T_D (boundP H.encode) - (meshOrderSpace H + 2) - surfSigmaSpace m T_m (boundP H.encode)
           (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode) - T_Q (boundP H.encode,
             surfaceSigma m (boundP H.encode) (surfaceD D (boundP H.encode))
-              (surfaceMeshBound H.encode)))) := by omega
+              (surfaceMeshBound H.encode)))) := by wr_omega
   rw [hrem3]
   sep_step from (boundP H.encode, surfaceSigma m (boundP H.encode)
     (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode),
@@ -370,14 +370,14 @@ theorem surfBounds_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP heightP :
   sep_step
   sep_step
   obtain rfl : q = boundHeight m D H.encode := by
-    rw [hq, hq0, hQeq]; show _ = max _ _; omega
+    rw [hq, hq0, hQeq]; show _ = max _ _; wr_omega
   sep_step
   sep_step
   sep_apply (cells_le_block (h + 2) v1 v2 v3 v4 (D (boundP H.encode)) (surfaceMeshBound H.encode)
     (surfaceSigma m (boundP H.encode) (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode))
     (wallStateHeight (boundP H.encode)
       (surfaceSigma m (boundP H.encode) (surfaceD D (boundP H.encode)) (surfaceMeshBound H.encode)))
-    hv1a (by omega) (by omega) (by omega))
+    hv1a (by wr_omega) (by wr_omega) (by wr_omega))
   rw [Assn.free_add']
   sep_step
 

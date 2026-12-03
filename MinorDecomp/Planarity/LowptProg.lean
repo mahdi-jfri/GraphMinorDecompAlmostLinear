@@ -148,7 +148,7 @@ theorem initLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- mem[lp2 + e] := hu
     sep_step -- if mem[ekind + e] == 1
     · have htree : D.isTree e = true := by
-        rw [hkind_e] at hcond; split_ifs at hcond with ht' <;> [exact ht'; omega]
+        rw [hkind_e] at hcond; split_ifs at hcond with ht' <;> [exact ht'; wr_omega]
       sep_run
       · refine set_take_append_drop (by simp; exact hhi) (by simp [hlp1]) ?_
         simp only [List.getElem_map, List.getElem_range, initLp1, htree, ↓reduceIte]
@@ -174,8 +174,8 @@ theorem initLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [heightList, List.getElem_map, List.getElem_range, hu, hsrc_e] at hhu_1
         exact hhu_1.symm
   · sep_run
-    · rw [List.take_of_length_le (by simp), List.drop_of_length_le (by omega), List.append_nil]
-    · rw [List.take_of_length_le (by simp), List.drop_of_length_le (by omega), List.append_nil]
+    · rw [List.take_of_length_le (by simp), List.drop_of_length_le (by wr_omega), List.append_nil]
+    · rw [List.take_of_length_le (by simp), List.drop_of_length_le (by wr_omega), List.append_nil]
 
 /-! ## Step 2: Bottom-up postorder propagation of `(lowpt, lowpt2)` -/
 
@@ -213,8 +213,8 @@ theorem foldIncLowpt_eq_lowpt {G : Graph} (hG : G.IsSimple) (D : DfsForest G)
     foldIncLowpt D lp1s lp2s v (start (incNbrList G) v)
       (D.height (D.edgeSrc pe), D.height (D.edgeSrc pe)) (incidences G v).length =
     (D.lowpt pe, D.lowpt2 pe) := by
-  set lo := start (incNbrList G) v
-  set es := ((List.range (incidences G v).length).map fun r => (incEdges G).getD (lo + r) 0).filter
+  wr_set lo := start (incNbrList G) v
+  wr_set es := ((List.range (incidences G v).length).map fun r => (incEdges G).getD (lo + r) 0).filter
     fun e' => D.edgeSrc e' == v
   have hfold_eq :
       foldIncLowpt D lp1s lp2s v lo (D.height (D.edgeSrc pe), D.height (D.edgeSrc pe))
@@ -232,11 +232,11 @@ theorem foldIncLowpt_eq_lowpt {G : Graph} (hG : G.IsSimple) (D : DfsForest G)
     | zero => intro _ init; rfl
     | succ k ih =>
       intro hk init
-      rw [foldIncLowpt_succ, ih (by omega), List.range_succ, List.map_append, List.map_singleton,
+      rw [foldIncLowpt_succ, ih (by wr_omega), List.range_succ, List.map_append, List.map_singleton,
         List.filter_append, List.foldl_append]
-      set e' := (incEdges G).getD (lo + k) 0
+      wr_set e' := (incEdges G).getD (lo + k) 0
       have hk_hi : lo + k < start (incNbrList G) (v + 1) := by
-        rw [start_succ, length_incNbrList]; omega
+        rw [start_succ, length_incNbrList]; wr_omega
       have ⟨he'_lt, _, _, _⟩ := DfsState.incArrays_mem hG hv (Nat.le_add_right _ _) hk_hi
       simp only [List.filter_cons, List.filter_nil]
       by_cases hs : D.edgeSrc e' = v
@@ -253,7 +253,7 @@ theorem foldIncLowpt_eq_lowpt {G : Graph} (hG : G.IsSimple) (D : DfsForest G)
   constructor
   · rintro ⟨⟨r, hr, rfl⟩, hsrc⟩
     have hr_hi : lo + r < start (incNbrList G) (v + 1) := by
-      rw [start_succ, length_incNbrList]; omega
+      rw [start_succ, length_incNbrList]; wr_omega
     exact ⟨(DfsState.incArrays_mem hG hv (Nat.le_add_right _ _) hr_hi).1, hsrc.trans hdst.symm⟩
   · rintro ⟨he'_lt, hsrc⟩
     have hsrc_v : D.edgeSrc e' = v := hsrc.trans hdst
@@ -261,8 +261,8 @@ theorem foldIncLowpt_eq_lowpt {G : Graph} (hG : G.IsSimple) (D : DfsForest G)
     rw [hsrc_v] at hjoins
     obtain ⟨_, j, hj_lo, hj_hi, hje⟩ := DfsState.exists_inc_of_joins hG he'_lt hjoins
     refine ⟨⟨j - lo, ?_, ?_⟩, hsrc_v⟩
-    · rw [start_succ, length_incNbrList] at hj_hi; omega
-    · rw [show lo + (j - lo) = j by omega, hje]
+    · rw [start_succ, length_incNbrList] at hj_hi; wr_omega
+    · rw [show lo + (j - lo) = j by wr_omega, hje]
 
 wram_def scanChildLowpts (o, ed, esrc, lp1, lp2, v, pe) {
   lo := mem[o + v]
@@ -335,10 +335,10 @@ theorem scanChildLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨G, D, lp1s, lp2s, v, pe⟩ with hG hlp1 hlp2 hv hpe hpe_ne hw
   have hoff_len : (incOffsets G).length = G.n + 1 := length_incOffsets G
   have hed_len : (incEdges G).length = 2 * G.m := length_incEdges hG
-  have hlo_val : (incOffsets G)[v]'(by omega) = start (incNbrList G) v := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD (n := G.n) (incNbrList G) (by omega)
-  have hhi_val : (incOffsets G)[v + 1]'(by omega) = start (incNbrList G) (v + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD (n := G.n) (incNbrList G) (by omega)
+  have hlo_val : (incOffsets G)[v]'(by wr_omega) = start (incNbrList G) v := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD (n := G.n) (incNbrList G) (by wr_omega)
+  have hhi_val : (incOffsets G)[v + 1]'(by wr_omega) = start (incNbrList G) (v + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD (n := G.n) (incNbrList G) (by wr_omega)
   have hspan : start (incNbrList G) (v + 1) = start (incNbrList G) v + (incidences G v).length := by
     rw [start_succ, length_incNbrList]
   sep_step -- lo := mem[o + v]
@@ -356,15 +356,15 @@ theorem scanChildLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list lp1 (lp1s.set pe acc.1), Assn.list lp2 (lp2s.set pe acc.2)]⟩)
     with ⟨e0, a1_0, a2_0, b1_0, b2_0⟩
   · -- Loop body: `lo ≤ k < hi`
-    set r := k - start (incNbrList G) v
-    have hk_eq : start (incNbrList G) v + r = k := by omega
+    wr_set r := k - start (incNbrList G) v
+    have hk_eq : start (incNbrList G) v + r = k := by wr_omega
     have hk_2m : k < 2 * G.m := by
-      have hm := start_mono (incNbrList G) (show v + 1 ≤ G.n by omega)
-      rw [start_incNbrList_n hG] at hm; omega
-    obtain ⟨he_lt, _, _, _⟩ := DfsState.incArrays_mem hG hv (by omega) (by omega)
-    have hed_k : (incEdges G)[k]'(by omega) = (incEdges G).getD k 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hsucc : k + 1 - start (incNbrList G) v = r + 1 := by omega
+      have hm := start_mono (incNbrList G) (show v + 1 ≤ G.n by wr_omega)
+      rw [start_incNbrList_n hG] at hm; wr_omega
+    obtain ⟨he_lt, _, _, _⟩ := DfsState.incArrays_mem hG hv (by wr_omega) (by wr_omega)
+    have hed_k : (incEdges G)[k]'(by wr_omega) = (incEdges G).getD k 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hsucc : k + 1 - start (incNbrList G) v = r + 1 := by wr_omega
     sep_step -- e := mem[ed + k]
     have he_eq : e = (incEdges G).getD k 0 := he.trans hed_k
     have he_lt' : e < G.m := by rw [he_eq]; exact he_lt
@@ -373,16 +373,16 @@ theorem scanChildLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- if mem[esrc + e] == v
     · have hsrc_v : D.edgeSrc e = v := by rw [← hsrc_e]; exact hcond
       have he_ne_pe : e ≠ pe := fun h => hpe_ne (h ▸ hsrc_v)
-      set acc := foldIncLowpt D lp1s lp2s v (start (incNbrList G) v)
+      wr_set acc := foldIncLowpt D lp1s lp2s v (start (incNbrList G) v)
         (lp1s.getD pe 0, lp2s.getD pe 0) r
       have ha1_val : (lp1s.set pe acc.1)[pe]'(by simp [hlp1]; exact hpe) = acc.1 :=
         List.getElem_set_self _
       have ha2_val : (lp2s.set pe acc.2)[pe]'(by simp [hlp2]; exact hpe) = acc.2 :=
         List.getElem_set_self _
       have hb1_val : (lp1s.set pe acc.1)[e]'(by simp [hlp1]; exact he_lt') = lp1s.getD e 0 := by
-        rw [List.getElem_set_ne (Ne.symm he_ne_pe), List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getElem_set_ne (Ne.symm he_ne_pe), List.getD_eq_getElem _ _ (by wr_omega)]
       have hb2_val : (lp2s.set pe acc.2)[e]'(by simp [hlp2]; exact he_lt') = lp2s.getD e 0 := by
-        rw [List.getElem_set_ne (Ne.symm he_ne_pe), List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getElem_set_ne (Ne.symm he_ne_pe), List.getD_eq_getElem _ _ (by wr_omega)]
       have hfold_step :
           foldIncLowpt D lp1s lp2s v (start (incNbrList G) v)
             (lp1s.getD pe 0, lp2s.getD pe 0) (k + 1 - start (incNbrList G) v) =
@@ -398,34 +398,34 @@ theorem scanChildLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
       · sep_step -- mem[lp1 + pe] := b1
         sep_step -- if a1 < b2
         · sep_run
-          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
+          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
             exact congrArg (lp1s.set pe) hb1
-          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
-            dsimp only; rw [Nat.min_eq_left (by omega), ha1]
+          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
+            dsimp only; rw [Nat.min_eq_left (by wr_omega), ha1]
         · sep_run
-          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
+          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
             exact congrArg (lp1s.set pe) hb1
-          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
-            dsimp only; rw [Nat.min_eq_right (by omega), hb2]
+          · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
+            dsimp only; rw [Nat.min_eq_right (by wr_omega), hb2]
       · sep_step -- if a1 < b1
         · sep_step -- if b1 < a2
           · sep_run
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | omega | rfl
-            · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
-              dsimp only; rw [Nat.min_eq_right (by omega), hb1]
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | wr_omega | rfl
+            · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
+              dsimp only; rw [Nat.min_eq_right (by wr_omega), hb1]
           · sep_run
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | omega | rfl
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> try omega
-              dsimp only; rw [Nat.min_eq_left (by omega)]
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | wr_omega | rfl
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> try wr_omega
+              dsimp only; rw [Nat.min_eq_left (by wr_omega)]
         · sep_step -- if b2 < a2
           · sep_run
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | omega | rfl
-            · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try omega
-              dsimp only; rw [Nat.min_eq_right (by omega), hb2]
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | wr_omega | rfl
+            · rw [hfold_step, DfsForest.mergeLowpt, List.set_set]; split_ifs <;> try wr_omega
+              dsimp only; rw [Nat.min_eq_right (by wr_omega), hb2]
           · sep_run
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | omega | rfl
-            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> try omega
-              dsimp only; rw [Nat.min_eq_left (by omega)]
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> first | wr_omega | rfl
+            · rw [hfold_step, DfsForest.mergeLowpt]; split_ifs <;> try wr_omega
+              dsimp only; rw [Nat.min_eq_left (by wr_omega)]
     · have hsrc_ne : D.edgeSrc e ≠ v := by rw [← hsrc_e]; exact hcond
       have hfold_step :
           foldIncLowpt D lp1s lp2s v (start (incNbrList G) v)
@@ -439,11 +439,11 @@ theorem scanChildLowpts_meets {w : ℕ} {p : Program} {f : ℕ}
       · rw [hfold_step]
   · -- After loop (`k = start (v + 1)`)
     have hdiff : start (incNbrList G) (v + 1) - start (incNbrList G) v = (incidences G v).length := by
-      omega
+      wr_omega
     sep_run
   · -- Entry invariant match
-    rw [hlo, Nat.sub_self, foldIncLowpt_zero, list_set_getD_self (l := lp1s) (by omega)]
-  · rw [hlo, Nat.sub_self, foldIncLowpt_zero, list_set_getD_self (l := lp2s) (by omega)]
+    rw [hlo, Nat.sub_self, foldIncLowpt_zero, list_set_getD_self (l := lp1s) (by wr_omega)]
+  · rw [hlo, Nat.sub_self, foldIncLowpt_zero, list_set_getD_self (l := lp2s) (by wr_omega)]
 
 /-! ### Postorder propagation `propLowpts` -/
 
@@ -656,7 +656,7 @@ theorem incDegSum_take_le (G : Graph) (l : List ℕ) (i : ℕ) :
     incDegSum G (l.take i) ≤ incDegSum G l := by
   conv_rhs => rw [← List.take_append_drop i l]
   simp only [incDegSum, List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 wram_def propLowpts (scanP : ℕ) (o, ed, peArr, esrc, post, lp1, lp2, n, m) {
   for idx in 0 .. n {
@@ -712,7 +712,7 @@ theorem propLowpts_meets {w : ℕ} {p : Program} {f scanP : ℕ}
         Assn.list esrc (edgeSrcList D), Assn.list post D.postOrder,
         Assn.list lp1 (postLp1 D idx), Assn.list lp2 (postLp2 D idx)]⟩)
     with ⟨v0, pe0, r0⟩
-  · have hidx : idx < D.postOrder.length := by omega
+  · have hidx : idx < D.postOrder.length := by wr_omega
     have hv_lt : D.postOrder[idx]'hidx < G.n :=
       List.mem_range.mp (D.postOrder_perm.mem_iff.mp (List.getElem_mem hidx))
     have hpe_val : (parentEdgeList D)[D.postOrder[idx]'hidx]'(by simp [parentEdgeList]; exact hv_lt) =
@@ -731,7 +731,7 @@ theorem propLowpts_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     · -- Non-root vertex: `D.parentEdge v = some pe`
       have hpe_opt : D.parentEdge (D.postOrder[idx]'hidx) = some pe := by
         cases hopt : D.parentEdge (D.postOrder[idx]'hidx) with
-        | none => rw [hopt] at hpe_eq; simp at hpe_eq; omega
+        | none => rw [hopt] at hpe_eq; simp at hpe_eq; wr_omega
         | some e => rw [hopt] at hpe_eq; simp at hpe_eq; rw [hpe_eq]
       have hspec := D.parentEdge_spec _ hv_lt
       rw [hpe_opt] at hspec
@@ -743,8 +743,8 @@ theorem propLowpts_meets {w : ℕ} {p : Program} {f scanP : ℕ}
         obtain ⟨j, hj, hget⟩ := List.mem_iff_getElem.mp hm
         have hj_lt : j < idx := by rw [List.length_take, Nat.min_eq_left (le_of_lt hidx)] at hj; exact hj
         rw [List.getElem_take] at hget
-        have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by omega⟩) (a₂ := ⟨idx, hidx⟩) hget
-        simp at this; omega
+        have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨idx, hidx⟩) hget
+        simp at this; wr_omega
       have hlp1_pe : (postLp1 D idx).getD pe 0 = D.height (D.edgeSrc pe) := by
         rw [List.getD_eq_getElem _ _ (by rw [length_postLp1]; exact hspec.1)]
         simp [postLp1, hspec.2.1, hspec.2.2.1, hv_not_prev, initLp1]
@@ -769,16 +769,16 @@ theorem propLowpts_meets {w : ℕ} {p : Program} {f scanP : ℕ}
         | some e =>
           have hspec := D.parentEdge_spec _ hv_lt
           rw [hopt] at hspec hpe_eq
-          simp at hpe_eq; omega
+          simp at hpe_eq; wr_omega
       have hsucc := postLp_succ_root D hidx hroot
       sep_run
   · rw [postLp1_end hG D, postLp2_end hG D]
     sep_run
     have htake_all : incDegSum G (D.postOrder.take G.n) = 2 * G.m := by
       rw [← hplen, List.take_length, hdeg_tot]
-    rw [htake_all]; push_cast; omega
+    rw [htake_all]; push_cast; wr_omega
   · simp only [propLowptsCost, incDegSum, List.take_zero, List.map_nil, List.sum_nil]
-    push_cast; omega
+    push_cast; wr_omega
 
 /-! ## Step 3: Compute `nestingDepth` -/
 
@@ -850,15 +850,15 @@ theorem computeNestingDepth_meets {w : ℕ} {p : Program} {f : ℕ}
       refine set_take_append_drop (by rw [length_nestingDepthList]; exact hhi)
         (by rw [length_nestingDepthList, hnd0]) ?_
       simp only [nestingDepthList, List.getElem_map, List.getElem_range, DfsForest.nestingDepth, ha1_val]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     · sep_run
       refine set_take_append_drop (by rw [length_nestingDepthList]; exact hhi)
         (by rw [length_nestingDepthList, hnd0]) ?_
       simp only [nestingDepthList, List.getElem_map, List.getElem_range, DfsForest.nestingDepth, ha1_val]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
   · sep_run
     rw [← length_nestingDepthList D, List.take_length, length_nestingDepthList,
-      List.drop_of_length_le (by omega), List.append_nil]
+      List.drop_of_length_le (by wr_omega), List.append_nil]
 
 /-! ## Step 4: Two-pass bucket sort of outgoing edges by nesting depth -/
 
@@ -983,7 +983,7 @@ theorem sortOutEdges_meets {w : ℕ} {p : Program} {f fillRngP bgP : ℕ}
   sep_step from (edgesByDepth D, edgeSrcList D, pos2_0, outE0, G.n)
   sep_run
   simp only [sortOutEdgesCost, bucketGroupCost, hp0, hlen1, List.length_range]
-  push_cast; omega
+  push_cast; wr_omega
 
 /-- Module of Pass 1B + 1C procedures (`initLowpts`, `scanChildLowpts`, `propLowpts`,
 `computeNestingDepth`, `sortOutEdges`). -/

@@ -43,7 +43,7 @@ theorem flatForestLoop_meets {w : ℕ} {prog : Program} {f stepP fillP cutP : �
     (∀ v ∈ t.forest.verts, t.forest.deg v = 1 ↔ v ∈ unionFamily 𝒜) ∧
     (∀ X ∈ 𝒜, (t.forest.leaves ∩ X).card ≤ 1)
   have hInitial : P s := ⟨hrep, hacyclic, hdegree, hleaf, hfamilyLeaf⟩
-  have hsize : 1 ≤ G.n + G.m + 1 := by omega
+  have hsize : 1 ≤ G.n + G.m + 1 := by wr_omega
   have hbudget := flatForestCredits_initial q s.forest.leaves.card (G.n + G.m + 1) hsize
   let I (t : FlatForestState G cols) : SInv :=
     ⟨[ep, G.m, o, nb, G.n, fp, kp, ap, lp, bp, cols, src, tgt, blk, work, out,
@@ -68,14 +68,14 @@ theorem flatForestLoop_meets {w : ℕ} {prog : Program} {f stepP fillP cutP : �
     have hNextSmall := flatGallaiForest_leaves_lt G.adj 𝒜 q next.forest h_3 h_4 h_5 h_6 hNo
     sep_step
     · have hGrowth := h_7 hcond_1
-      have hMeasure : 4 * q - next.forest.leaves.card < 4 * q - current.forest.leaves.card := by omega
+      have hMeasure : 4 * q - next.forest.leaves.card < 4 * q - current.forest.leaves.card := by wr_omega
       have hPaid := flatForestCredits_step q current.forest.leaves.card next.forest.leaves.card
         (G.n + G.m + 1) hNextSmall hGrowth hsize
       sep_run
       dsimp only [I]
       clear * - hPaid
       push_cast at hPaid ⊢
-      omega
+      wr_omega
     · have hStop := h_8 hcond_1
       have hNextRep := h_2
       rcases h_2 with ⟨hParents, hKids, hActiveLen, hColumns, hBarrierLen, hDegrees, hActive,
@@ -114,7 +114,7 @@ theorem flatForestLoop_meets {w : ℕ} {prog : Program} {f stepP fillP cutP : �
       sep_step from (G.n, 0)
       sep_step
       sep_step from (next.parents, next.kids, next.active, List.replicate G.n 0)
-      refine SE.ret_seq (EvalsTo.const (k := 0) (by omega)) rfl rfl ?_
+      refine SE.ret_seq (EvalsTo.const (k := 0) (by wr_omega)) rfl rfl ?_
       dsimp only [SE.loopPost, outcomePost]
       sep_exists ep, o, nb, fp, kp, ap, lp, bp, src, tgt, blk, work, out, compBase,
         tl, th, tv, tw, pair, kind, next, mask
@@ -123,10 +123,10 @@ theorem flatForestLoop_meets {w : ℕ} {prog : Program} {f stepP fillP cutP : �
         clear * - hbank hActiveLen
         simp only [Expr.size]
         push_cast at hbank ⊢
-        omega
+        wr_omega
   · dsimp only [I]
     clear * - hbudget
-    omega
+    wr_omega
 
 end
 

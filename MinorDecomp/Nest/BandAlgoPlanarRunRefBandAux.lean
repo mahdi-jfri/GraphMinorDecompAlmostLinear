@@ -35,15 +35,15 @@ private lemma chordLookup10_remap (tb tb' : List ℕ) (f : ℕ → ℕ) {k k' a 
     (h49 : ∀ j, 4 ≤ j → j < 10 → tb'.getD (10 * k' + j) 0 = f (tb.getD (10 * k + j) 0)) :
     chordLookup10 tb' k' a b = f (chordLookup10 tb k a b) := by
   unfold chordLookup10
-  have h1 := h03 1 (by omega)
-  have h2 := h03 2 (by omega)
-  have h3 := h03 3 (by omega)
-  have h4 := h49 4 (by omega) (by omega)
-  have h5 := h49 5 (by omega) (by omega)
-  have h6 := h49 6 (by omega) (by omega)
-  have h7 := h49 7 (by omega) (by omega)
-  have h8 := h49 8 (by omega) (by omega)
-  have h9 := h49 9 (by omega) (by omega)
+  have h1 := h03 1 (by wr_omega)
+  have h2 := h03 2 (by wr_omega)
+  have h3 := h03 3 (by wr_omega)
+  have h4 := h49 4 (by wr_omega) (by wr_omega)
+  have h5 := h49 5 (by wr_omega) (by wr_omega)
+  have h6 := h49 6 (by wr_omega) (by wr_omega)
+  have h7 := h49 7 (by wr_omega) (by wr_omega)
+  have h8 := h49 8 (by wr_omega) (by wr_omega)
+  have h9 := h49 9 (by wr_omega) (by wr_omega)
   simp only [h1, h2, h3, h4, h5, h6, h7, h8, h9]
   split_ifs <;> rfl
 
@@ -55,21 +55,21 @@ theorem lpRunRefBand_csrListOffs_append (A B : List (List ℕ)) :
       (csrListOffs A).take A.length ++ (csrListOffs B).map (A.flatten.length + ·) := by
   have hlen : (csrListOffs (A ++ B)).length =
       ((csrListOffs A).take A.length ++ (csrListOffs B).map (A.flatten.length + ·)).length := by
-    simp [csrListOffs]; omega
+    simp [csrListOffs]; wr_omega
   apply List.ext_getElem hlen
   intro i hi1 hi2
   have htkL : ((csrListOffs A).take A.length).length = A.length := by
     simp [csrListOffs]
   by_cases hi : i < A.length
-  · rw [List.getElem_append_left (by omega), List.getElem_take]
+  · rw [List.getElem_append_left (by wr_omega), List.getElem_take]
     simp only [csrListOffs, List.getElem_ofFn]
-    rw [List.take_append_of_le_length (by omega)]
-  · rw [List.getElem_append_right (by omega), List.getElem_map]
+    rw [List.take_append_of_le_length (by wr_omega)]
+  · rw [List.getElem_append_right (by wr_omega), List.getElem_map]
     simp only [csrListOffs, List.getElem_ofFn]
-    rw [List.take_append, List.take_of_length_le (by omega), List.flatten_append, List.length_append]
+    rw [List.take_append, List.take_of_length_le (by wr_omega), List.flatten_append, List.length_append]
     have hsub : (List.take A.length (List.ofFn fun k : Fin (A.length + 1) =>
         (A.take k.1).flatten.length)).length = A.length := by
-      rw [List.length_take, List.length_ofFn]; omega
+      rw [List.length_take, List.length_ofFn]; wr_omega
     rw [hsub]
 
 /-- Projections of `rb.surfCells` into faces, terminal counts, terminals, verts, and edges. -/
@@ -127,7 +127,7 @@ theorem lpRunRefBandRemapTab_length {otn chTab : List ℕ} {n : ℕ} (h : 10 * n
     apply List.ext_getElem (by simp)
     intro i hi _
     simp only [List.getElem_map, List.getElem_range, List.getElem_replicate]
-    exact lpRemapRow10_length (by simp at hi; omega)
+    exact lpRemapRow10_length (by simp at hi; wr_omega)
   rw [hm, List.sum_replicate, smul_eq_mul, Nat.mul_comm]
 
 theorem lpRunRefBandRemapTab_slot {otn chTab : List ℕ} {n k j : ℕ}
@@ -136,17 +136,17 @@ theorem lpRunRefBandRemapTab_slot {otn chTab : List ℕ} {n k j : ℕ}
       (lpRemapRow10 otn chTab k).getD j 0 := by
   unfold lpRunRefBandRemapTab
   induction n generalizing k with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     rw [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
     have hL : ((List.range m).flatMap (lpRemapRow10 otn chTab)).length = 10 * m :=
-      lpRunRefBandRemapTab_length (by omega)
+      lpRunRefBandRemapTab_length (by wr_omega)
     by_cases hkm : k < m
-    · rw [List.getD_append _ _ _ _ (by omega)]
-      exact ih (by omega) hkm
-    · have hk_eq : k = m := by omega
+    · rw [List.getD_append _ _ _ _ (by wr_omega)]
+      exact ih (by wr_omega) hkm
+    · have hk_eq : k = m := by wr_omega
       subst hk_eq
-      rw [List.getD_append_right _ _ _ _ (by omega), hL, Nat.add_sub_cancel_left]
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), hL, Nat.add_sub_cancel_left]
 
 /-- Concatenating the remapped 10-word chord tables for `M_A` (via `mapA`) and `M_R` (via `mapR`)
 satisfies `LpSurfChordOk rb surfCh`. The renumberings `fA` and `fR` must keep the order of the
@@ -177,10 +177,10 @@ theorem lpRunRefBand_surfChordOk {G : Graph} {cr : PlanarCropDet} {rc2 : PlanarR
   have hchAL : chA.length = 10 * cr.outerCells.length := lcRefineChordTabDet_length _ _ _ _
   have hchRL : chR.length = 10 * rc2.rectCells.length := lcRefineChordTabDet_length _ _ _ _
   have hAL : (lpRunRefBandRemapTab mapA chA cr.outerCells.length).length =
-      10 * cr.outerCells.length := lpRunRefBandRemapTab_length (by omega)
+      10 * cr.outerCells.length := lpRunRefBandRemapTab_length (by wr_omega)
   have hRL : (lpRunRefBandRemapTab mapR chR rc2.rectCells.length).length =
-      10 * rc2.rectCells.length := lpRunRefBandRemapTab_length (by omega)
-  set surfCh := lpRunRefBandRemapTab mapA chA cr.outerCells.length ++
+      10 * rc2.rectCells.length := lpRunRefBandRemapTab_length (by wr_omega)
+  wr_set surfCh := lpRunRefBandRemapTab mapA chA cr.outerCells.length ++
     lpRunRefBandRemapTab mapR chR rc2.rectCells.length
   have hports_k : ∀ k < rb.surfCells.length, (rb.surfCells.getD k emptyCell).ports =
       if k < cr.outerCells.length then (cr.outerCells.getD k emptyCell).ports
@@ -193,46 +193,46 @@ theorem lpRunRefBand_surfChordOk {G : Graph} {cr : PlanarCropDet} {rc2 : PlanarR
     by_cases hkA : k < cr.outerCells.length
     · rw [ite_eq_left hkA, List.getD_append _ _ _ _ (by simp [hkA]),
         List.getD_eq_getElem _ _ (by simp [hkA]), List.getElem_map, List.getD_eq_getElem _ _ hkA]
-    · rw [ite_eq_right hkA, List.getD_append_right _ _ _ _ (by simp; omega)]
+    · rw [ite_eq_right hkA, List.getD_append_right _ _ _ _ (by simp; wr_omega)]
       simp only [List.length_map]
-      have hkR : k - cr.outerCells.length < rc2.rectCells.length := by rw [hSurfLen] at hk; omega
+      have hkR : k - cr.outerCells.length < rc2.rectCells.length := by rw [hSurfLen] at hk; wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [hkR]), List.getElem_map, List.getD_eq_getElem _ _ hkR]
   -- The words of the table: the first four are copied, the last six are renumbered.
   have hA03 : ∀ k < cr.outerCells.length, ∀ j < 4,
       surfCh.getD (10 * k + j) 0 = chA.getD (10 * k + j) 0 := fun k hkA j hj => by
     dsimp only [surfCh]
-    rw [List.getD_append _ _ _ _ (by omega),
-      lpRunRefBandRemapTab_slot (by omega) hkA (by omega),
-      lpRemapRow10_getD_lo (by omega) hj]
+    rw [List.getD_append _ _ _ _ (by wr_omega),
+      lpRunRefBandRemapTab_slot (by wr_omega) hkA (by wr_omega),
+      lpRemapRow10_getD_lo (by wr_omega) hj]
   have hA49 : ∀ k < cr.outerCells.length, ∀ j, 4 ≤ j → j < 10 →
       surfCh.getD (10 * k + j) 0 = fA (chA.getD (10 * k + j) 0) := fun k hkA j hj4 hj10 => by
     dsimp only [surfCh]
-    rw [List.getD_append _ _ _ _ (by omega),
-      lpRunRefBandRemapTab_slot (by omega) hkA (by omega),
-      lpRemapRow10_getD_hi (by omega) hj4 hj10]
+    rw [List.getD_append _ _ _ _ (by wr_omega),
+      lpRunRefBandRemapTab_slot (by wr_omega) hkA (by wr_omega),
+      lpRemapRow10_getD_hi (by wr_omega) hj4 hj10]
     exact hmapA _ (hF.hChA_lt k hkA j hj4 hj10)
   have hR03 : ∀ k < rb.surfCells.length, ¬ k < cr.outerCells.length → ∀ j < 4,
       surfCh.getD (10 * k + j) 0 = chR.getD (10 * (k - cr.outerCells.length) + j) 0 :=
     fun k hk hkA j hj => by
       have hkR : k - cr.outerCells.length < rc2.rectCells.length := by
-        rw [hSurfLen] at hk; omega
+        rw [hSurfLen] at hk; wr_omega
       dsimp only [surfCh]
-      rw [List.getD_append_right _ _ _ _ (by omega), hAL,
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), hAL,
         show 10 * k + j - 10 * cr.outerCells.length =
-          10 * (k - cr.outerCells.length) + j by omega,
-        lpRunRefBandRemapTab_slot (by omega) hkR (by omega),
-        lpRemapRow10_getD_lo (by omega) hj]
+          10 * (k - cr.outerCells.length) + j by wr_omega,
+        lpRunRefBandRemapTab_slot (by wr_omega) hkR (by wr_omega),
+        lpRemapRow10_getD_lo (by wr_omega) hj]
   have hR49 : ∀ k < rb.surfCells.length, ¬ k < cr.outerCells.length → ∀ j, 4 ≤ j → j < 10 →
       surfCh.getD (10 * k + j) 0 = fR (chR.getD (10 * (k - cr.outerCells.length) + j) 0) :=
     fun k hk hkA j hj4 hj10 => by
       have hkR : k - cr.outerCells.length < rc2.rectCells.length := by
-        rw [hSurfLen] at hk; omega
+        rw [hSurfLen] at hk; wr_omega
       dsimp only [surfCh]
-      rw [List.getD_append_right _ _ _ _ (by omega), hAL,
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), hAL,
         show 10 * k + j - 10 * cr.outerCells.length =
-          10 * (k - cr.outerCells.length) + j by omega,
-        lpRunRefBandRemapTab_slot (by omega) hkR (by omega),
-        lpRemapRow10_getD_hi (by omega) hj4 hj10]
+          10 * (k - cr.outerCells.length) + j by wr_omega,
+        lpRunRefBandRemapTab_slot (by wr_omega) hkR (by wr_omega),
+        lpRemapRow10_getD_hi (by wr_omega) hj4 hj10]
       exact hmapR _ (hF.hChR_lt (k - cr.outerCells.length) hkR j hj4 hj10)
   -- The two lookups on the terminals of a cell.
   have hlk : ∀ k < rb.surfCells.length, ∀ a ∈ (rb.surfCells.getD k emptyCell).ports,
@@ -250,7 +250,7 @@ theorem lpRunRefBand_surfChordOk {G : Graph} {cr : PlanarCropDet} {rc2 : PlanarR
         (lpChordLookup10_remap chA surfCh fA (hA03 k hkA) (hA49 k hkA)).trans (congrArg fA h2)⟩
     · rw [ite_eq_right hkA] at ha hb ⊢
       have hkR : k - cr.outerCells.length < rc2.rectCells.length := by
-        rw [hSurfLen] at hk; omega
+        rw [hSurfLen] at hk; wr_omega
       obtain ⟨h1, h2⟩ := hF.hChR_lk (k - cr.outerCells.length) hkR a ha b hb
       exact ⟨fun hab => (chordLookup10_remap chR surfCh fR (hR03 k hk hkA)
           (hR49 k hk hkA)).trans (congrArg fR (h1 hab)),
@@ -275,7 +275,7 @@ theorem lpRunRefBand_surfChordOk {G : Graph} {cr : PlanarCropDet} {rc2 : PlanarR
         exact lt_of_le_of_lt (hfA_mono hle) hlt
     · rw [hR49 k hk hkA j hj4 hj10]
       have hkR : k - cr.outerCells.length < rc2.rectCells.length := by
-        rw [hSurfLen] at hk; omega
+        rw [hSurfLen] at hk; wr_omega
       rcases hF.hChR_le (k - cr.outerCells.length) hkR j hj4 hj10 with
         ⟨a, ha, b, hb, hab, hle⟩ | hle
       · have hlt := hF.hSurfChLt k hk a (by rw [hports_k k hk, ite_eq_right hkA]; exact ha)
@@ -285,26 +285,26 @@ theorem lpRunRefBand_surfChordOk {G : Graph} {cr : PlanarCropDet} {rc2 : PlanarR
       · have hkR' : k - cr.outerCells.length < (planarRefBandDet cr rc2).faceAs_R.length := by
           rw [hlenR]; exact hkR
         have hlt := hF.hSurfFaLt k hk
-        rw [hsfa_eq, List.getD_append_right _ _ _ _ (by rw [List.length_map, hlenA]; omega),
+        rw [hsfa_eq, List.getD_append_right _ _ _ _ (by rw [List.length_map, hlenA]; wr_omega),
           List.length_map, hlenA,
           List.getD_eq_getElem _ _ (by rw [List.length_map]; exact hkR'), List.getElem_map,
           ← List.getD_eq_getElem _ 0 hkR'] at hlt
         exact lt_of_le_of_lt (hfR_mono hle) hlt
-  refine ⟨by rw [List.length_append, hAL, hRL, hSurfLen]; omega,
+  refine ⟨by rw [List.length_append, hAL, hRL, hSurfLen]; wr_omega,
     fun k hk a ha b hb hab => ⟨(hlk k hk a ha b hb).1 hab, (hlk k hk a ha b hb).2⟩,
     fun k hk a ha b hb => (hlk k hk a ha b hb).2, ?_⟩
   intro k hk z hz
   have hlen : surfCh.length = 10 * rb.surfCells.length := by
-    rw [List.length_append, hAL, hRL, hSurfLen]; omega
+    rw [List.length_append, hAL, hRL, hSurfLen]; wr_omega
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hz
-  have hj6 : j < 6 := by simp at hj; omega
-  have hidx : 10 * k + (4 + j) < surfCh.length := by omega
+  have hj6 : j < 6 := by simp at hj; wr_omega
+  have hidx : 10 * k + (4 + j) < surfCh.length := by wr_omega
   simp only [List.getElem_take, List.getElem_drop]
   have hgd := List.getD_eq_getElem surfCh 0 hidx
-  have heq : surfCh[10 * k + 4 + j]'(by omega) = surfCh[10 * k + (4 + j)]'hidx := by
-    congr 1; omega
+  have heq : surfCh[10 * k + 4 + j]'(by wr_omega) = surfCh[10 * k + (4 + j)]'hidx := by
+    congr 1; wr_omega
   rw [heq, ← hgd]
-  exact hword k hk (4 + j) (by omega) (by omega)
+  exact hword k hk (4 + j) (by wr_omega) (by wr_omega)
 
 end
 
@@ -358,19 +358,19 @@ private lemma addOff_slice_set (src dst : List ℕ) (sOff dOff addVal i : ℕ)
     (dst.take dOff ++ ((src.drop sOff).take i).map (addVal + ·) ++ dst.drop (dOff + i)).set
       (dOff + i) (addVal + src[sOff + i]'hs) =
     dst.take dOff ++ ((src.drop sOff).take (i + 1)).map (addVal + ·) ++ dst.drop (dOff + (i + 1)) := by
-  have h1 : (dst.take dOff).length = dOff := by rw [List.length_take]; omega
+  have h1 : (dst.take dOff).length = dOff := by rw [List.length_take]; wr_omega
   have h2 : (((src.drop sOff).take i).map (addVal + ·)).length = i := by
-    rw [List.length_map, List.length_take, List.length_drop]; omega
+    rw [List.length_map, List.length_take, List.length_drop]; wr_omega
   have hlen : (dst.take dOff ++ ((src.drop sOff).take i).map (addVal + ·)).length = dOff + i := by
     rw [List.length_append, h1, h2]
   have hdrop : dst.drop (dOff + i) = (dst[dOff + i]'hd) :: dst.drop (dOff + (i + 1)) := by
-    rw [show dOff + (i + 1) = dOff + i + 1 by omega]
+    rw [show dOff + (i + 1) = dOff + i + 1 by wr_omega]
     exact List.drop_eq_getElem_cons hd
   have htake : (src.drop sOff).take (i + 1) =
       (src.drop sOff).take i ++ [src[sOff + i]'hs] := by
-    have hi : i < (src.drop sOff).length := by rw [List.length_drop]; omega
+    have hi : i < (src.drop sOff).length := by rw [List.length_drop]; wr_omega
     rw [List.take_succ_eq_append_getElem hi, List.getElem_drop]
-  rw [hdrop, List.set_append, ite_eq_right (by omega), hlen, Nat.sub_self,
+  rw [hdrop, List.set_append, ite_eq_right (by wr_omega), hlen, Nat.sub_self,
     List.set_cons_zero, htake, List.map_append, List.map_singleton]
   simp only [List.append_assoc, List.singleton_append]
 
@@ -389,15 +389,15 @@ public theorem lpRunRefBandAddOff_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pSrc src,
       Assn.list pDst (dst.take dOff ++ ((src.drop sOff).take i).map (addVal + ·) ++ dst.drop (dOff + i))]⟩)
     with v0
-  · have hi : i < len := by omega
-    have hsi : sOff + i < src.length := by omega
-    have hdi : dOff + i < dst.length := by omega
+  · have hi : i < len := by wr_omega
+    have hsi : sOff + i < src.length := by wr_omega
+    have hdi : dOff + i < dst.length := by wr_omega
     have hval_i : addVal + src[sOff + i]'hsi < 2 ^ w := by
       have h := hval i hi
       rwa [List.getD_eq_getElem _ _ hsi] at h
     have hcurL : (dst.take dOff ++ ((src.drop sOff).take i).map (addVal + ·) ++ dst.drop (dOff + i)).length =
         dst.length := by
-      simp only [List.length_append, List.length_take, List.length_map, List.length_drop]; omega
+      simp only [List.length_append, List.length_take, List.length_map, List.length_drop]; wr_omega
     sep_step
     subst v
     have hset := addOff_slice_set src dst sOff dOff addVal i hsi hdi
@@ -472,26 +472,28 @@ public theorem lpRunRefBandRemapChords_meets {w : ℕ} {p : Program} {fn remapRo
      [Assn.list pCh chTab, Assn.list pMap otn,
       Assn.list qCh ((pref ++ lpRunRefBandRemapTab otn chTab k) ++
         List.replicate (mRem - 10 * k) 0)]⟩) with u0
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     have htabL : (lpRunRefBandRemapTab otn chTab k).length = 10 * k :=
-      lpRunRefBandRemapTab_length (by omega)
+      lpRunRefBandRemapTab_length (by wr_omega)
     have hprefK : (pref ++ lpRunRefBandRemapTab otn chTab k).length = 10 * (dstRow0 + k) := by
-      rw [List.length_append, hprefL, htabL]; omega
+      rw [List.length_append, hprefL, htabL]; wr_omega
     have hsucc : lpRunRefBandRemapTab otn chTab (k + 1) =
         lpRunRefBandRemapTab otn chTab k ++ lpRemapRow10 otn chTab k := by
       unfold lpRunRefBandRemapTab
       rw [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil, List.append_nil]
+    -- chord row `k` entries are valid indices in `otn`
+    have hbd_k : ∀ z ∈ (chTab.drop (10 * k + 4)).take 6, z < otn.length := hbd k hk
     sep_step from (⟨chTab, k, otn, pref ++ lpRunRefBandRemapTab otn chTab k,
       dstRow0 + k, mRem - 10 * k⟩ : RemapChordRowInput)
     have hre : (pref ++ lpRunRefBandRemapTab otn chTab k ++ lpRemapRow10 otn chTab k) ++
         List.replicate (mRem - 10 * k - 10) 0 =
         (pref ++ lpRunRefBandRemapTab otn chTab (k + 1)) ++
           List.replicate (mRem - 10 * (k + 1)) 0 := by
-      rw [show mRem - 10 * k - 10 = mRem - 10 * (k + 1) by omega, hsucc]
+      rw [show mRem - 10 * k - 10 = mRem - 10 * (k + 1) by wr_omega, hsucc]
       simp only [List.append_assoc]
     rw [hre]
     dsimp only [lpRemapChordRowCost]
-    omega
+    wr_omega
   · sep_run
 
 /-! ## 3. `lpRunRefBandInitBase`: initialize `planarBaseT1` and `planarBaseVCls` -/

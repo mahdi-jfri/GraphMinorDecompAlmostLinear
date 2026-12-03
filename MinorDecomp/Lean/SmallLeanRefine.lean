@@ -109,13 +109,13 @@ lemma eq_of_parent (hT : T.IsTree) {ρ t t' j : V} (hadj : T.Adj t t')
   have h2 : T.dist t ρ = T.dist t' ρ + 1 := by
     have e1 : T.dist t ρ = T.dist ρ t := SimpleGraph.dist_comm
     have e2 : T.dist t' ρ = T.dist ρ t' := SimpleGraph.dist_comm
-    rcases hT.dist_eq_dist_add_one_of_adj ρ hadj with h | h <;> omega
+    rcases hT.dist_eq_dist_add_one_of_adj ρ hadj with h | h <;> wr_omega
   have hpos : 0 < T.dist t j :=
     SimpleGraph.Connected.pos_dist_of_ne hT.connected (Ne.symm hjt)
   obtain ⟨P, hP, -⟩ := hT.existsUnique_path t ρ
   have hjP := mem_path_of_dist_add hT hj.symm hP
-  have ht'P := mem_path_of_dist_add hT (by omega : T.dist t t' + T.dist t' ρ = T.dist t ρ) hP
-  exact eq_of_mem_path_of_dist_eq hT hP hjP ht'P (by omega)
+  have ht'P := mem_path_of_dist_add hT (by wr_omega : T.dist t t' + T.dist t' ρ = T.dist t ρ) hP
+  exact eq_of_mem_path_of_dist_eq hT hP hjP ht'P (by wr_omega)
 
 end TreePath
 
@@ -189,7 +189,7 @@ abbrev S : Finset ℕ := x.C₁ ∩ x.C₂
 noncomputable def bag' (i : ℕ) : Finset ℕ :=
   if h : i < x.D.k then halfBag x.A x.C₁ x.C₂ x.t₂ ⟨i, h⟩
   else if h' : i < x.D.k + x.D.k then
-    halfBag x.A x.C₂ x.C₁ x.t₁ ⟨i - x.D.k, by change i - x.D.k < x.D.k; omega⟩
+    halfBag x.A x.C₂ x.C₁ x.t₁ ⟨i - x.D.k, by change i - x.D.k < x.D.k; wr_omega⟩
   else x.S
 
 /-- The depth of a node of the pre-refinement below `r = 2K`. -/
@@ -251,7 +251,7 @@ lemma foldl_argmax {P : ℕ → Prop} [DecidablePred P] (g : ℕ → ℕ) (L : L
     · have e : argmaxStep P g b₀ a = a := by unfold argmaxStep; exact ite_eq_left_iff.mpr (absurd ha)
       rw [e]
       obtain ⟨h1, h2, h3⟩ := ih a
-      refine ⟨Or.inr (h1.elim (fun e => by rw [e]; exact ha.1) id), by omega, fun j hj hP => ?_⟩
+      refine ⟨Or.inr (h1.elim (fun e => by rw [e]; exact ha.1) id), by wr_omega, fun j hj hP => ?_⟩
       rcases List.mem_cons.mp hj with rfl | hj
       · exact h2
       · exact h3 j hj hP
@@ -264,7 +264,7 @@ lemma foldl_argmax {P : ℕ → Prop} [DecidablePred P] (g : ℕ → ℕ) (L : L
       · exact h3 j hj hP
 
 lemma anc_lt {j i : ℕ} (h : x.Anc j i) : j < x.D.k + x.D.k + 1 := by
-  rcases h with ⟨rfl, -⟩ | ⟨-, hj, -⟩ | ⟨-, -, -, hj, -⟩ <;> omega
+  rcases h with ⟨rfl, -⟩ | ⟨-, hj, -⟩ | ⟨-, -, -, hj, -⟩ <;> wr_omega
 
 lemma anc_root {i : ℕ} (hi : i < x.D.k + x.D.k) : x.Anc (x.D.k + x.D.k) i := Or.inl ⟨rfl, hi⟩
 
@@ -292,40 +292,40 @@ lemma par_spec {i : ℕ} (hi : i < x.D.k + x.D.k) :
 /-! ## Depths -/
 
 lemma k_pos : 0 < x.D.k := by
-  have := x.t₁.2; omega
+  have := x.t₁.2; wr_omega
 
 lemma depth_le (i : ℕ) : x.depth i ≤ x.D.k := by
   have hT := x.hD.2.2.1
   unfold depth
   have h1 := x.D.tdist_lt hT i x.t₂ x.k_pos
   have h2 := x.D.tdist_lt hT (i - x.D.k) x.t₁ x.k_pos
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 lemma depth_eq_zero {i : ℕ} (hi : i < x.D.k + x.D.k + 1) : x.depth i = 0 ↔ i = x.D.k + x.D.k := by
   unfold depth
   split_ifs with h1 h2
-  · simp only [false_iff]; omega
-  · simp only [false_iff]; omega
-  · simp only [true_iff]; omega
+  · simp only [false_iff]; wr_omega
+  · simp only [false_iff]; wr_omega
+  · simp only [true_iff]; wr_omega
 
 /-- A strict ancestor has a smaller depth. -/
 lemma depth_lt_of_anc {j i : ℕ} (h : x.Anc j i) : x.depth j < x.depth i := by
   have hT := x.hD.2.2.1
   rcases h with ⟨rfl, hi⟩ | ⟨hi, hj, hne, he⟩ | ⟨hi0, hi, hj0, hj, hne, he⟩
-  · unfold depth; split_ifs <;> omega
+  · unfold depth; split_ifs <;> wr_omega
   · have hpos : 0 < x.D.tdist i j := by
       rw [show i = ((⟨i, hi⟩ : Fin x.D.k) : ℕ) from rfl, show j = ((⟨j, hj⟩ : Fin x.D.k) : ℕ) from rfl,
         TreeDecomp.tdist_fin]
       exact SimpleGraph.Connected.pos_dist_of_ne hT.connected (fun e => hne (congrArg Fin.val e).symm)
-    unfold depth; simp only [hi, hj, ↓reduceIte]; omega
+    unfold depth; simp only [hi, hj, ↓reduceIte]; wr_omega
   · have hpos : 0 < x.D.tdist (i - x.D.k) (j - x.D.k) := by
-      rw [show i - x.D.k = ((⟨i - x.D.k, by omega⟩ : Fin x.D.k) : ℕ) from rfl,
-        show j - x.D.k = ((⟨j - x.D.k, by omega⟩ : Fin x.D.k) : ℕ) from rfl, TreeDecomp.tdist_fin]
+      rw [show i - x.D.k = ((⟨i - x.D.k, by wr_omega⟩ : Fin x.D.k) : ℕ) from rfl,
+        show j - x.D.k = ((⟨j - x.D.k, by wr_omega⟩ : Fin x.D.k) : ℕ) from rfl, TreeDecomp.tdist_fin]
       exact SimpleGraph.Connected.pos_dist_of_ne hT.connected (fun e => hne (by
-        have := congrArg Fin.val e; simp only at this; omega))
+        have := congrArg Fin.val e; simp only at this; wr_omega))
     unfold depth
-    simp only [show ¬ i < x.D.k by omega, show ¬ j < x.D.k by omega, hi, hj, ↓reduceIte]
-    omega
+    simp only [show ¬ i < x.D.k by wr_omega, show ¬ j < x.D.k by wr_omega, hi, hj, ↓reduceIte]
+    wr_omega
 
 /-! ## The order of the kept nodes -/
 
@@ -336,7 +336,7 @@ lemma mem_ord {i : ℕ} : i ∈ x.ord ↔ i < x.D.k + x.D.k + 1 ∧ x.Kept i := 
   constructor
   · rintro ⟨d, -, hi, hk, -⟩; exact ⟨hi, hk⟩
   · rintro ⟨hi, hk⟩
-    exact ⟨x.depth i, by have := x.depth_le i; omega, hi, hk, rfl⟩
+    exact ⟨x.depth i, by have := x.depth_le i; wr_omega, hi, hk, rfl⟩
 
 lemma ord_nodup : x.ord.Nodup := by
   classical
@@ -355,11 +355,11 @@ lemma ord_pairwise : x.ord.Pairwise fun a b => x.depth a ≤ x.depth b := by
   refine ⟨fun d _ => ?_, ?_⟩
   · rw [List.pairwise_filter]
     exact List.pairwise_of_forall fun a b ha hb => by
-      simp only [decide_eq_true_eq] at ha hb; omega
+      simp only [decide_eq_true_eq] at ha hb; wr_omega
   · refine (List.pairwise_lt_range (n := x.D.k + 1)).imp fun {a b} hab => ?_
     intro i hi j hj
     simp only [List.mem_filter, decide_eq_true_eq] at hi hj
-    omega
+    wr_omega
 
 lemma mem_ord_get (c : ℕ) (hc : c < x.ord.length) : x.ord[c] ∈ x.ord := List.getElem_mem hc
 
@@ -373,15 +373,15 @@ lemma idxOf_lt_of_depth_lt {i j : ℕ} (hi : i ∈ x.ord) (hj : j ∈ x.ord)
   rcases Nat.lt_or_eq_of_le hle with hlt | he
   · have := List.pairwise_iff_getElem.mp x.ord_pairwise _ _ hb ha hlt
     rw [List.getElem_idxOf, List.getElem_idxOf] at this
-    omega
+    wr_omega
   · have : j = i := by
       have e1 := List.getElem_idxOf hb
       have e2 := List.getElem_idxOf ha
       simp only [he] at e1
       exact e1.symm.trans e2
-    subst this; omega
+    subst this; wr_omega
 
-lemma root_mem_ord : x.D.k + x.D.k ∈ x.ord := x.mem_ord.mpr ⟨by omega, x.kept_root⟩
+lemma root_mem_ord : x.D.k + x.D.k ∈ x.ord := x.mem_ord.mpr ⟨by wr_omega, x.kept_root⟩
 
 lemma ord_length_pos : 0 < x.ord.length := List.length_pos_of_mem x.root_mem_ord
 
@@ -391,24 +391,24 @@ lemma ord_zero : x.ord[0]'x.ord_length_pos = x.D.k + x.D.k := by
   have h0 := x.mem_ord_get 0 x.ord_length_pos
   have hlt0 := (x.mem_ord.mp h0).1
   have hd : x.depth (x.D.k + x.D.k) < x.depth (x.ord[0]'x.ord_length_pos) := by
-    have e := (x.depth_eq_zero (i := x.D.k + x.D.k) (by omega)).mpr rfl
+    have e := (x.depth_eq_zero (i := x.D.k + x.D.k) (by wr_omega)).mpr rfl
     have : x.depth (x.ord[0]'x.ord_length_pos) ≠ 0 := fun h => hne ((x.depth_eq_zero hlt0).mp h)
-    omega
+    wr_omega
   have := x.idxOf_lt_of_depth_lt x.root_mem_ord h0 hd
   rw [x.ord_nodup.idxOf_getElem] at this
-  omega
+  wr_omega
 
 lemma ord_get_ne_root {c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) :
     x.ord[c] ≠ x.D.k + x.D.k := by
   intro he
   have := (List.Nodup.getElem_inj_iff x.ord_nodup (hi := hc) (hj := x.ord_length_pos)).mp
     (he.trans x.ord_zero.symm)
-  omega
+  wr_omega
 
 lemma ord_get_lt {c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) : x.ord[c] < x.D.k + x.D.k := by
   have := (x.mem_ord.mp (x.mem_ord_get c hc)).1
   have := x.ord_get_ne_root hc hc0
-  omega
+  wr_omega
 
 /-- The parent of a node of `ord` comes earlier in `ord`. -/
 lemma idxOf_par_lt {c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) :
@@ -461,12 +461,12 @@ lemma bag'_lo {i : ℕ} (hi : i < x.D.k) : x.bag' i = halfBag x.A x.C₁ x.C₂ 
   unfold bag'; simp only [hi, ↓reduceDIte]
 
 lemma bag'_hi {i : ℕ} (h0 : x.D.k ≤ i) (hi : i < x.D.k + x.D.k) :
-    x.bag' i = halfBag x.A x.C₂ x.C₁ x.t₁ ⟨i - x.D.k, by change i - x.D.k < x.D.k; omega⟩ := by
-  unfold bag'; simp only [show ¬ i < x.D.k by omega, hi, ↓reduceDIte]
+    x.bag' i = halfBag x.A x.C₂ x.C₁ x.t₁ ⟨i - x.D.k, by change i - x.D.k < x.D.k; wr_omega⟩ := by
+  unfold bag'; simp only [show ¬ i < x.D.k by wr_omega, hi, ↓reduceDIte]
 
 lemma bag'_root : x.bag' (x.D.k + x.D.k) = x.S := by
   unfold bag'
-  simp only [show ¬ x.D.k + x.D.k < x.D.k by omega, lt_irrefl, ↓reduceDIte]
+  simp only [show ¬ x.D.k + x.D.k < x.D.k by wr_omega, lt_irrefl, ↓reduceDIte]
 
 lemma bag'_subset (i : ℕ) :
     x.bag' i ⊆ x.C₁ ∨ x.bag' i ⊆ x.C₂ := by
@@ -507,20 +507,20 @@ lemma exists_out_bag_of_mem (hsep : x.G.IsSeparation x.C₁ x.C₂) {X : Finset 
       rw [x.bag'_lo t.2]
       exact fun v hv => Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨hX hv, h1 hv⟩)
     by_cases hk : x.Kept t
-    · obtain ⟨a, ha, e⟩ := x.exists_idx (i := t) (by omega) hk
+    · obtain ⟨a, ha, e⟩ := x.exists_idx (i := t) (by wr_omega) hk
       exact ⟨⟨a, by simpa using ha⟩, by rw [x.out_bag' hsep ha, e]; exact hX'⟩
     · have hS : x.bag' t ⊆ x.S := by
         by_contra h; exact hk (Or.inr h)
       obtain ⟨a, ha⟩ := hroot
       exact ⟨a, hX'.trans (hS.trans ha)⟩
   · have hX' : X ⊆ x.bag' (x.D.k + t) := by
-      rw [x.bag'_hi (by omega) (by omega)]
+      rw [x.bag'_hi (by wr_omega) (by wr_omega)]
       intro v hv
       refine Finset.mem_union_left _ (Finset.mem_inter.mpr ⟨?_, h2 hv⟩)
       show v ∈ x.D.bag (x.D.k + ↑t - x.D.k)
       rw [Nat.add_sub_cancel_left]; exact hX hv
     by_cases hk : x.Kept (x.D.k + t)
-    · obtain ⟨a, ha, e⟩ := x.exists_idx (i := x.D.k + t) (by omega) hk
+    · obtain ⟨a, ha, e⟩ := x.exists_idx (i := x.D.k + t) (by wr_omega) hk
       exact ⟨⟨a, by simpa using ha⟩, by rw [x.out_bag' hsep ha, e]; exact hX'⟩
     · have hS : x.bag' (x.D.k + t) ⊆ x.S := by
         by_contra h; exact hk (Or.inr h)
@@ -591,8 +591,8 @@ lemma bag'_up (hsep : x.G.IsSeparation x.C₁ x.C₂) {v : ℕ} (hvS : v ∈ x.S
   · rw [x.bag'_hi hi0 hi'] at hi
     rw [x.bag'_hi hj0 hj']
     refine halfBag_up hsep.symm (by rw [Finset.inter_comm]; exact hvS) hi ?_
-    rw [x.tdist_mk (by omega) x.t₁.2, x.tdist_mk (by omega) (by omega),
-      x.tdist_mk (by omega) x.t₁.2] at he
+    rw [x.tdist_mk (by wr_omega) x.t₁.2, x.tdist_mk (by wr_omega) (by wr_omega),
+      x.tdist_mk (by wr_omega) x.t₁.2] at he
     exact he
 
 /-- Each node of the result but the first is adjacent to the node of its parent. -/
@@ -603,7 +603,7 @@ lemma out_adj_par {c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) :
   have := congrArg Fin.val h
   have := x.idxOf_par_lt hc hc0
   simp only at *
-  omega
+  wr_omega
 
 /-- **The vertex condition for a vertex of `S`**: every node of the result whose bag contains it
 reaches the first node `r` through its parents. -/
@@ -652,7 +652,7 @@ lemma out_conn_half (hsep : x.G.IsSeparation x.C₁ x.C₂) (o : ℕ) (ρ : Fin 
     (x.out.tree.induce {a : Fin x.out.k | v ∈ x.out.bag a}).Connected := by
   have hT : x.D.tree.IsTree := x.hD.2.2.1
   have hmem : ∀ t : Fin x.D.k, v ∈ halfBag x.A Ca Cb ρ t → o + t ∈ x.ord := fun t ht =>
-    x.mem_ord.mpr ⟨by have := c5 t; omega, x.kept_of_mem (by rw [c1]; exact ht) hvS⟩
+    x.mem_ord.mpr ⟨by have := c5 t; wr_omega, x.kept_of_mem (by rw [c1]; exact ht) hvS⟩
   have hlen : ∀ t : Fin x.D.k, v ∈ halfBag x.A Ca Cb ρ t → x.ord.idxOf (o + t) < x.out.k :=
     fun t ht => by rw [x.out_k]; exact List.idxOf_lt_length_of_mem (hmem t ht)
   have hbag : ∀ t : Fin x.D.k, v ∈ halfBag x.A Ca Cb ρ t → v ∈ x.out.bag (x.ord.idxOf (o + t)) :=
@@ -669,15 +669,15 @@ lemma out_conn_half (hsep : x.G.IsSeparation x.C₁ x.C₂) (o : ℕ) (ρ : Fin 
     have h2 : x.D.tree.dist t ρ = x.D.tree.dist t' ρ + 1 := by
       have e1 : x.D.tree.dist t ρ = x.D.tree.dist ρ t := SimpleGraph.dist_comm
       have e2 : x.D.tree.dist t' ρ = x.D.tree.dist ρ t' := SimpleGraph.dist_comm
-      rcases hT.dist_eq_dist_add_one_of_adj ρ hadj with h | h <;> omega
-    have hanc : x.Anc (o + t') (o + t) := (c3 t t').mpr ⟨hadj.ne.symm, by omega⟩
+      rcases hT.dist_eq_dist_add_one_of_adj ρ hadj with h | h <;> wr_omega
+    have hanc : x.Anc (o + t') (o + t) := (c3 t t').mpr ⟨hadj.ne.symm, by wr_omega⟩
     have hle := hmax (o + t') hanc (x.kept_of_mem (by rw [c1]; exact ht') hvS)
     rcases c4 t _ ha with hr | ⟨j', hj'⟩
-    · rw [hr, (x.depth_eq_zero (by omega)).mpr rfl, c2] at hle; omega
+    · rw [hr, (x.depth_eq_zero (by wr_omega)).mpr rfl, c2] at hle; wr_omega
     · rw [hj'] at ha hle ⊢
       obtain ⟨hne, hd⟩ := (c3 t j').mp ha
       rw [c2, c2] at hle
-      rw [eq_of_parent hT hadj hcl hd hne (by omega)]
+      rw [eq_of_parent hT hadj hcl hd hne (by wr_omega)]
   let f : {t : Fin x.D.k | v ∈ halfBag x.A Ca Cb ρ t} → {a : Fin x.out.k | v ∈ x.out.bag a} :=
     fun t => ⟨⟨x.ord.idxOf (o + t.1), hlen t.1 t.2⟩, hbag t.1 t.2⟩
   have hadj_of : ∀ t t' : {t : Fin x.D.k | v ∈ halfBag x.A Ca Cb ρ t}, x.D.tree.Adj t.1 t'.1 →
@@ -689,7 +689,7 @@ lemma out_conn_half (hsep : x.G.IsSeparation x.C₁ x.C₂) (o : ℕ) (ρ : Fin 
       · have e := List.getElem_idxOf hc
         simp only [h] at e
         have := c5 t.1
-        rw [x.ord_zero] at e; omega
+        rw [x.ord_zero] at e; wr_omega
       · exact h
     have := x.out_adj_par hc hc0
     simp only [List.getElem_idxOf, hpar t.1 t'.1 hadj hcl t'.2] at this
@@ -701,8 +701,8 @@ lemma out_conn_half (hsep : x.G.IsSeparation x.C₁ x.C₂) (o : ℕ) (ρ : Fin 
       have e1 : x.D.tree.dist t.1 ρ = x.D.tree.dist ρ t.1 := SimpleGraph.dist_comm
       have e2 : x.D.tree.dist t'.1 ρ = x.D.tree.dist ρ t'.1 := SimpleGraph.dist_comm
       rcases hT.dist_eq_dist_add_one_of_adj ρ hadj' with h | h
-      · exact hadj_of t t' hadj' (by omega)
-      · exact (hadj_of t' t hadj'.symm (by omega)).symm⟩
+      · exact hadj_of t t' hadj' (by wr_omega)
+      · exact (hadj_of t' t hadj'.symm (by wr_omega)).symm⟩
   refine (halfBag_conn x.A hsepab ρ hva).map φ fun b => ?_
   have hb : (b.1 : ℕ) < x.ord.length := lt_of_lt_of_eq b.1.2 x.out_k
   have hv := b.2
@@ -721,16 +721,16 @@ lemma out_conn_one (hsep : x.G.IsSeparation x.C₁ x.C₂) {v : ℕ} (hv1 : v �
     (x.out.tree.induce {a : Fin x.out.k | v ∈ x.out.bag a}).Connected := by
   have hv2 : v ∉ x.C₂ := fun h => hvS (Finset.mem_inter.mpr ⟨hv1, h⟩)
   refine x.out_conn_half hsep 0 x.t₂ x.C₁ x.C₂ hsep (fun t => ?_) (fun t => ?_) (fun t j => ?_)
-    (fun t j hj => ?_) (fun t => by omega) hv1 hvS (fun i hi hvi => ?_)
+    (fun t j hj => ?_) (fun t => by wr_omega) hv1 hvS (fun i hi hvi => ?_)
   · rw [zero_add, x.bag'_lo t.2]; rfl
   · unfold depth; simp only [zero_add, t.2, ↓reduceIte, x.tdist_coe]
   · simp only [zero_add]
     unfold Anc
     constructor
     · rintro (⟨h, -⟩ | ⟨-, -, hne, he⟩ | ⟨h, -⟩)
-      · omega
+      · wr_omega
       · exact ⟨fun e => hne (congrArg Fin.val e), by rwa [x.tdist_coe, x.tdist_coe, x.tdist_coe] at he⟩
-      · omega
+      · wr_omega
     · rintro ⟨hne, he⟩
       exact Or.inr (Or.inl ⟨t.2, j.2, fun e => hne (Fin.ext e), by
         rw [x.tdist_coe, x.tdist_coe, x.tdist_coe]; exact he⟩)
@@ -738,14 +738,14 @@ lemma out_conn_one (hsep : x.G.IsSeparation x.C₁ x.C₂) {v : ℕ} (hv1 : v �
     rcases hj with ⟨rfl, -⟩ | ⟨-, hj, -⟩ | ⟨h, -⟩
     · exact Or.inl rfl
     · exact Or.inr ⟨⟨j, hj⟩, by simp⟩
-    · omega
+    · wr_omega
   · by_cases h1 : i < x.D.k
     · exact ⟨⟨i, h1⟩, by simp⟩
     · exfalso
       by_cases h2 : i < x.D.k + x.D.k
-      · rw [x.bag'_hi (by omega) h2] at hvi
+      · rw [x.bag'_hi (by wr_omega) h2] at hvi
         exact hv2 (halfBag_subset_C₁ _ _ _ _ _ hvi)
-      · rw [show i = x.D.k + x.D.k by omega, x.bag'_root] at hvi
+      · rw [show i = x.D.k + x.D.k by wr_omega, x.bag'_root] at hvi
         exact hv2 (Finset.mem_inter.mp hvi).2
 
 /-- The vertex condition for a vertex of `C₂ \ S`, in the half `𝒯²`. -/
@@ -754,38 +754,38 @@ lemma out_conn_two (hsep : x.G.IsSeparation x.C₁ x.C₂) {v : ℕ} (hv2 : v �
   have hv1 : v ∉ x.C₁ := fun h => hvS (Finset.mem_inter.mpr ⟨h, hv2⟩)
   have hS' : v ∉ x.C₂ ∩ x.C₁ := by rw [Finset.inter_comm]; exact hvS
   have hsub : ∀ t : Fin x.D.k,
-      (⟨x.D.k + t - x.D.k, by omega⟩ : Fin x.D.k) = t :=
+      (⟨x.D.k + t - x.D.k, by wr_omega⟩ : Fin x.D.k) = t :=
     fun t => Fin.ext (by simp)
   refine x.out_conn_half hsep x.D.k x.t₁ x.C₂ x.C₁ hsep.symm (fun t => ?_) (fun t => ?_)
-    (fun t j => ?_) (fun t j hj => ?_) (fun t => by omega) hv2 hvS (fun i hi hvi => ?_)
-  · rw [x.bag'_hi (by omega) (by omega)]
+    (fun t j => ?_) (fun t j hj => ?_) (fun t => by wr_omega) hv2 hvS (fun i hi hvi => ?_)
+  · rw [x.bag'_hi (by wr_omega) (by wr_omega)]
     exact congrArg _ (hsub t)
   · unfold depth
-    simp only [show ¬ x.D.k + ↑t < x.D.k by omega, show x.D.k + ↑t < x.D.k + x.D.k by omega,
+    simp only [show ¬ x.D.k + ↑t < x.D.k by wr_omega, show x.D.k + ↑t < x.D.k + x.D.k by wr_omega,
       ↓reduceIte, Nat.add_sub_cancel_left, x.tdist_coe]
   · unfold Anc
     simp only [Nat.add_sub_cancel_left]
     constructor
     · rintro (⟨h, -⟩ | ⟨h, -⟩ | ⟨-, -, -, -, hne, he⟩)
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
       · exact ⟨fun e => hne (by rw [e]), by rwa [x.tdist_coe, x.tdist_coe, x.tdist_coe] at he⟩
     · rintro ⟨hne, he⟩
-      refine Or.inr (Or.inr ⟨by omega, by omega, by omega, by omega,
-        fun e => hne (Fin.ext (by omega)), ?_⟩)
+      refine Or.inr (Or.inr ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+        fun e => hne (Fin.ext (by wr_omega)), ?_⟩)
       rw [x.tdist_coe, x.tdist_coe, x.tdist_coe]; exact he
   · rcases hj with ⟨rfl, -⟩ | ⟨h, -⟩ | ⟨-, -, hj0, hj, -⟩
     · exact Or.inl rfl
-    · omega
-    · exact Or.inr ⟨⟨j - x.D.k, by omega⟩, by simp only; omega⟩
+    · wr_omega
+    · exact Or.inr ⟨⟨j - x.D.k, by wr_omega⟩, by simp only; wr_omega⟩
   · by_cases h1 : i < x.D.k
     · exfalso
       rw [x.bag'_lo h1] at hvi
       exact hv1 (halfBag_subset_C₁ _ _ _ _ _ hvi)
     · by_cases h2 : i < x.D.k + x.D.k
-      · exact ⟨⟨i - x.D.k, by omega⟩, by simp only; omega⟩
+      · exact ⟨⟨i - x.D.k, by wr_omega⟩, by simp only; wr_omega⟩
       · exfalso
-        rw [show i = x.D.k + x.D.k by omega, x.bag'_root] at hvi
+        rw [show i = x.D.k + x.D.k by wr_omega, x.bag'_root] at hvi
         exact hv1 (Finset.mem_inter.mp hvi).1
 
 /-- **The refinement is a tree decomposition of `G`** (Lemma 15.26):
@@ -794,7 +794,7 @@ contain a vertex induce a connected subgraph. -/
 theorem out_isTreeDecomposition (hG : x.G.IsValid) (hsep : x.G.IsSeparation x.C₁ x.C₂)
     (hpos : 0 < x.G.n) : x.out.IsTreeDecomposition x.G := by
   obtain ⟨h1, h2, h3⟩ := x.out_tree
-  refine ⟨h1, h2, h3, fun h => by omega, fun t v hv => ?_, fun v hv => x.out_cover hsep hv,
+  refine ⟨h1, h2, h3, fun h => by wr_omega, fun t v hv => ?_, fun v hv => x.out_cover hsep hv,
     fun e he => ?_, fun v hv => ?_⟩
   · rw [x.out_bag (by simpa using t.2)] at hv
     exact Finset.mem_range.mp (Finset.mem_inter.mp hv).2
@@ -832,7 +832,7 @@ theorem out_adhesion (hG : x.G.IsValid) {k : ℕ} (hmin : IsLocMinWit x.A k x.C�
       exact halfBag_inter_card_lt hG hmin hadh (fun e => hne (congrArg Fin.val e).symm)
     · rw [x.bag'_hi hi0 hi', x.bag'_hi hj0 hj']
       exact halfBag_inter_card_lt hG hmin.symm hadh (fun e => hne (by
-        have := congrArg Fin.val e; simp only at this; omega))
+        have := congrArg Fin.val e; simp only at this; wr_omega))
   rintro a b ⟨-, e, he, hj⟩
   obtain ⟨c, hc, hc0, rfl⟩ := x.mem_out_treeEdges.mp he
   rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -880,7 +880,7 @@ theorem out_leanPot_lt (hG : x.G.IsValid) {k : ℕ} (hk : 1 ≤ k)
         bagPot k (halfBag x.A x.C₁ x.C₂ x.t₂ t) else 0 := by
     rw [← Fin.sum_univ_eq_sum_range]
     refine Finset.sum_congr rfl fun t _ => ?_
-    have hK : x.Kept t ↔ ¬ x.bag' t ⊆ x.S := ⟨fun h => h.resolve_left (by omega), Or.inr⟩
+    have hK : x.Kept t ↔ ¬ x.bag' t ⊆ x.S := ⟨fun h => h.resolve_left (by wr_omega), Or.inr⟩
     simp only [g, hK, x.bag'_lo t.2]
     rfl
   have hR : ∑ j ∈ Finset.range x.D.k, g (x.D.k + j) = ∑ t : Fin x.D.k,
@@ -889,9 +889,9 @@ theorem out_leanPot_lt (hG : x.G.IsValid) {k : ℕ} (hk : 1 ≤ k)
     rw [← Fin.sum_univ_eq_sum_range (fun j => g (x.D.k + j))]
     refine Finset.sum_congr rfl fun t _ => ?_
     have hK : x.Kept (x.D.k + t) ↔ ¬ x.bag' (x.D.k + t) ⊆ x.S :=
-      ⟨fun h => h.resolve_left (by omega), Or.inr⟩
+      ⟨fun h => h.resolve_left (by wr_omega), Or.inr⟩
     have hb : x.bag' (x.D.k + t) = halfBag x.A x.C₂ x.C₁ x.t₁ t := by
-      rw [x.bag'_hi (by omega) (by omega)]
+      rw [x.bag'_hi (by wr_omega) (by wr_omega)]
       exact congrArg _ (Fin.ext (by simp))
     simp only [g, hK, hb]
   rw [hL, hR, hr]
@@ -916,14 +916,14 @@ theorem refine_step_td {G : Graph} (hG : G.IsValid) {D : TreeDecomp}
         ((RfData.mk G D hD C₁ C₂ t₁ t₂).out.bag a ∩
           (RfData.mk G D hD C₁ C₂ t₁ t₂).out.bag b).card < k) ∧
       (RfData.mk G D hD C₁ C₂ t₁ t₂).out.leanPot k < D.leanPot k := by
-  set x : RfData := RfData.mk G D hD C₁ C₂ t₁ t₂
+  wr_set x : RfData := RfData.mk G D hD C₁ C₂ t₁ t₂
   have hmin : IsLocMinWit x.A k x.C₁ x.C₂ x.t₁ x.t₂ := hw.toAbs hD
   have hsep : G.IsSeparation C₁ C₂ := hw.1.1
   have hpos : 0 < G.n := by
     obtain ⟨v, hv⟩ := Finset.card_pos.mp (lt_of_le_of_lt (Nat.zero_le _) hw.1.2.2.1)
     have := hsep.subset_range_left (Finset.mem_inter.mp hv).2
     have := Finset.mem_range.mp this
-    omega
+    wr_omega
   exact ⟨x.out_isTreeDecomposition hG hsep hpos, x.out_adhesion hG hmin hadh,
     x.out_leanPot_lt hG hk hmin⟩
 

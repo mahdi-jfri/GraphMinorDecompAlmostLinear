@@ -496,7 +496,7 @@ lemma nSize_eq_torso_size {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G)
     · rintro ⟨h, hh, rfl⟩
       have hact := (hdll.2.2.1 h).mp hh
       have hv := hV.te_valid _ hact.1.1
-      set te := S.hEdge.getD h 0
+      wr_set te := S.hEdge.getD h 0
       have hval : (toNbr h).1 = S.hNode.getD (S.hOpp.getD h 0) 0 := by
         dsimp only [toNbr]; rw [dite_eq_left hh]
       rcases hact.1.2 with heq | heq
@@ -550,7 +550,7 @@ lemma nSize_eq_torso_size {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G)
     have hsll := hV.adh_sll _ hte
     rw [← hsll.2.1, ← List.length_map (f := fun a => S.aVert.getD a 0),
       ← List.toFinset_card_of_nodup hsll.2.2.1, hadh _ hte]
-    set te := S.hEdge.getD h 0
+    wr_set te := S.hEdge.getD h 0
     rcases hact.1.2 with heq | heq
     · have hnode_u : S.hNode.getD (2 * te) 0 = x.1 := by rw [← heq]; exact hact.2
       have hopp_h : S.hOpp.getD h 0 = 2 * te + 1 := by rw [heq]; exact hv.2.2.2.2.2.1
@@ -632,8 +632,8 @@ lemma ValidDLL.cons_fresh {head h cap : ℕ} {prv nxt : List ℕ} {slots : List 
       | nil => simp at hi
       | cons s _ => rfl
     | succ i =>
-      have hi' : i + 1 < slots.length := by simp at hi; omega
-      have hne : h ≠ slots[i] := fun heq => hh_not (heq ▸ List.getElem_mem (by omega))
+      have hi' : i + 1 < slots.length := by simp at hi; wr_omega
+      have hne : h ≠ slots[i] := fun heq => hh_not (heq ▸ List.getElem_mem (by wr_omega))
       simp only [List.getElem_cons_succ, nxt']
       rw [hg_getD_set_ne hne]
       exact hdll.step i hi'
@@ -670,12 +670,12 @@ lemma ValidDLL.cons_fresh {head h cap : ℕ} {prv nxt : List ℕ} {slots : List 
         have hhead_s : head = s := by rw [hdll.head_eq]; rfl
         have hs_pos : 1 ≤ s := (hdll.bounds s List.mem_cons_self).1
         have hs_lt : s < cap := (hdll.bounds s List.mem_cons_self).2
-        have hne0 : ¬ (head == 0) = true := by simp [hhead_s]; omega
+        have hne0 : ¬ (head == 0) = true := by simp [hhead_s]; wr_omega
         dsimp only [prv']
         rw [ite_eq_right hne0, hhead_s]
-        exact hg_getD_set_self (by simp only [prv1, List.length_set]; omega)
+        exact hg_getD_set_self (by simp only [prv1, List.length_set]; wr_omega)
     | succ i =>
-      have hi' : i + 1 < slots.length := by simp at hi; omega
+      have hi' : i + 1 < slots.length := by simp at hi; wr_omega
       have hne_h : h ≠ slots[i + 1] := fun heq => hh_not (heq ▸ List.getElem_mem hi')
       simp only [List.getElem_cons_succ, prv', prv1]
       split_ifs with h0
@@ -689,7 +689,7 @@ lemma ValidDLL.cons_fresh {head h cap : ℕ} {prv nxt : List ℕ} {slots : List 
             intro heq
             have h0_mem : s = (s :: rest)[0]'(by simp) := rfl
             have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (h0_mem.symm.trans heq)
-            omega
+            wr_omega
         rw [hg_getD_set_ne hne_head, hg_getD_set_ne hne_h]
         exact hdll.step_prv i hi'
 
@@ -781,7 +781,7 @@ private lemma sbdInit_tank_split (h capN capTE capA capV capE capI capVG rem : �
   have hsp : sbdSpace capN capTE capA capV capE capI capVG + rem =
       28 + (hgSpace capV capE capI +
         (7 * capN + 3 * capTE + 12 * capTE + 2 * capA + capV + capE + capVG + rem)) := by
-    unfold sbdSpace; omega
+    unfold sbdSpace; wr_omega
   rw [hsp]
   calc Assn.tank h (28 + (hgSpace capV capE capI +
           (7 * capN + 3 * capTE + 12 * capTE + 2 * capA + capV + capE + capVG + rem)))
@@ -822,35 +822,35 @@ private lemma sbdInit_tail_split (h capN capTE capA capV capE capI capVG rem : �
       Assn.list L.gMarkP (List.replicate capVG 0) *
       Assn.tank (b0 + 7 * capN + 15 * capTE + 2 * capA + capV + capE + capVG) rem * Assn.gc := by
   intro b0 L
-  set tot := 7 * capN + 15 * capTE + 2 * capA + capV + capE + capVG
+  wr_set tot := 7 * capN + 15 * capTE + 2 * capA + capV + capE + capVG
   have h1 : 7 * capN + 3 * capTE + 12 * capTE + 2 * capA + capV + capE + capVG + rem =
-      tot + rem := by dsimp only [tot]; omega
+      tot + rem := by dsimp only [tot]; wr_omega
   rw [h1]
   refine le_trans (Assn.tank_take b0 tot rem) ?_
   have htot : tot = capN + (capN + (capN + (capN + (capN + (capN + (capN +
       (capTE + (capTE + (capTE +
       (2 * capTE + (2 * capTE + (2 * capTE + (2 * capTE + (2 * capTE + (2 * capTE +
-      (capA + (capA + (capV + (capE + capVG))))))))))))))))))) := by dsimp only [tot]; omega
+      (capA + (capA + (capV + (capE + capVG))))))))))))))))))) := by dsimp only [tot]; wr_omega
   have hb0_tank : b0 + tot = b0 + 7 * capN + 15 * capTE + 2 * capA + capV + capE + capVG := by
-    dsimp only [tot]; omega
+    dsimp only [tot]; wr_omega
   rw [hb0_tank, htot]
   repeat rw [hg_list_replicate_split]
   have e0 : h + 23 + 5 + hgSpace capV capE capI = b0 := rfl
-  have e1 : b0 + capN + capN = b0 + 2 * capN := by omega
-  have e2 : b0 + 2 * capN + capN = b0 + 3 * capN := by omega
-  have e3 : b0 + 3 * capN + capN = b0 + 4 * capN := by omega
-  have e4 : b0 + 4 * capN + capN = b0 + 5 * capN := by omega
-  have e5 : b0 + 5 * capN + capN = b0 + 6 * capN := by omega
-  have e6 : b0 + 6 * capN + capN = b0 + 7 * capN := by omega
-  have e7 : b0 + 7 * capN + capTE + capTE = b0 + 7 * capN + 2 * capTE := by omega
-  have e8 : b0 + 7 * capN + 2 * capTE + capTE = b0 + 7 * capN + 3 * capTE := by omega
-  have e9 : b0 + 7 * capN + 3 * capTE + 2 * capTE = b0 + 7 * capN + 5 * capTE := by omega
-  have e10 : b0 + 7 * capN + 5 * capTE + 2 * capTE = b0 + 7 * capN + 7 * capTE := by omega
-  have e11 : b0 + 7 * capN + 7 * capTE + 2 * capTE = b0 + 7 * capN + 9 * capTE := by omega
-  have e12 : b0 + 7 * capN + 9 * capTE + 2 * capTE = b0 + 7 * capN + 11 * capTE := by omega
-  have e13 : b0 + 7 * capN + 11 * capTE + 2 * capTE = b0 + 7 * capN + 13 * capTE := by omega
-  have e14 : b0 + 7 * capN + 13 * capTE + 2 * capTE = b0 + 7 * capN + 15 * capTE := by omega
-  have e15 : b0 + 7 * capN + 15 * capTE + capA + capA = b0 + 7 * capN + 15 * capTE + 2 * capA := by omega
+  have e1 : b0 + capN + capN = b0 + 2 * capN := by wr_omega
+  have e2 : b0 + 2 * capN + capN = b0 + 3 * capN := by wr_omega
+  have e3 : b0 + 3 * capN + capN = b0 + 4 * capN := by wr_omega
+  have e4 : b0 + 4 * capN + capN = b0 + 5 * capN := by wr_omega
+  have e5 : b0 + 5 * capN + capN = b0 + 6 * capN := by wr_omega
+  have e6 : b0 + 6 * capN + capN = b0 + 7 * capN := by wr_omega
+  have e7 : b0 + 7 * capN + capTE + capTE = b0 + 7 * capN + 2 * capTE := by wr_omega
+  have e8 : b0 + 7 * capN + 2 * capTE + capTE = b0 + 7 * capN + 3 * capTE := by wr_omega
+  have e9 : b0 + 7 * capN + 3 * capTE + 2 * capTE = b0 + 7 * capN + 5 * capTE := by wr_omega
+  have e10 : b0 + 7 * capN + 5 * capTE + 2 * capTE = b0 + 7 * capN + 7 * capTE := by wr_omega
+  have e11 : b0 + 7 * capN + 7 * capTE + 2 * capTE = b0 + 7 * capN + 9 * capTE := by wr_omega
+  have e12 : b0 + 7 * capN + 9 * capTE + 2 * capTE = b0 + 7 * capN + 11 * capTE := by wr_omega
+  have e13 : b0 + 7 * capN + 11 * capTE + 2 * capTE = b0 + 7 * capN + 13 * capTE := by wr_omega
+  have e14 : b0 + 7 * capN + 13 * capTE + 2 * capTE = b0 + 7 * capN + 15 * capTE := by wr_omega
+  have e15 : b0 + 7 * capN + 15 * capTE + capA + capA = b0 + 7 * capN + 15 * capTE + 2 * capA := by wr_omega
   dsimp only [L, mkSBDLayout]
   rw [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, e14, e15]
   exact le_of_eq (by ac_rfl)
@@ -877,42 +877,42 @@ theorem sbdInit_meets {w : ℕ} {p : Program} {f hgInitP : ℕ}
       mul_assoc]
   sep_apply h23
   sep_apply h5
-  have hhg_fit : h + 28 + hgSpace capV capE capI < 2 ^ w := by unfold sbdSpace at hsp; omega
-  have hw17 : 17 < 2 ^ w := by omega
+  have hhg_fit : h + 28 + hgSpace capV capE capI < 2 ^ w := by unfold sbdSpace at hsp; wr_omega
+  have hw17 : 17 < 2 ^ w := by wr_omega
   sep_step; sep_step
   sep_step from (capV, capE, capI, 7 * capN + 3 * capTE + 12 * capTE + 2 * capA + capV + capE + capVG + rem)
-  set b0 := h + 23 + 5 + hgSpace capV capE capI
+  wr_set b0 := h + 23 + 5 + hgSpace capV capE capI
   sep_apply (sbdInit_tail_split h capN capTE capA capV capE capI capVG rem)
   have hsp_unfold : sbdSpace capN capTE capA capV capE capI capVG =
       28 + hgSpace capV capE capI + 7 * capN + 15 * capTE + 2 * capA + capV + capE + capVG := by
-    unfold sbdSpace; omega
+    unfold sbdSpace; wr_omega
   -- Step through the 55 straight-line stores and additions, keeping `L` and `S₀` folded at the end.
   repeat sep_step
-  · set L := mkSBDLayout h capN capTE capA capV capE capI capVG
-    set S₀ := emptySBDState capN capTE capA capV capE capI capVG
+  · wr_set L := mkSBDLayout h capN capTE capA capV capE capI capVG
+    wr_set S₀ := emptySBDState capN capTE capA capV capE capI capVG
     have ha0 : L.hdrP = h + 23 := rfl
     have ha1 : L.hgL.descP = h + 23 + 5 := rfl
     have ha2 : L.nActiveP = b0 := rfl
     have ha3 : L.nIsLeafP = b0 + capN := rfl
-    have ha4 : L.nLeafEdgeP = b0 + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha5 : L.nDegP = b0 + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha6 : L.nSizeP = b0 + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha7 : L.nParEdgeP = b0 + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha8 : L.nEdgeHeadP = b0 + capN + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha9 : L.teActiveP = b0 + capN + capN + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha10 : L.teAdhHeadP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha11 : L.teAdhLenP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha12 : L.hNodeP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha13 : L.hOppP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha14 : L.hEdgeP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha15 : L.hPrevP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha16 : L.hNextP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha17 : L.hTorsoEP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha18 : L.aVertP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha19 : L.aNextP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha20 : L.vGlobP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha21 : L.eToHP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA + capV := by dsimp only [L, mkSBDLayout, b0]; omega
-    have ha22 : L.gMarkP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA + capV + capE := by dsimp only [L, mkSBDLayout, b0]; omega
+    have ha4 : L.nLeafEdgeP = b0 + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha5 : L.nDegP = b0 + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha6 : L.nSizeP = b0 + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha7 : L.nParEdgeP = b0 + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha8 : L.nEdgeHeadP = b0 + capN + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha9 : L.teActiveP = b0 + capN + capN + capN + capN + capN + capN + capN := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha10 : L.teAdhHeadP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha11 : L.teAdhLenP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha12 : L.hNodeP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha13 : L.hOppP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha14 : L.hEdgeP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha15 : L.hPrevP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha16 : L.hNextP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha17 : L.hTorsoEP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha18 : L.aVertP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha19 : L.aNextP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha20 : L.vGlobP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha21 : L.eToHP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA + capV := by dsimp only [L, mkSBDLayout, b0]; wr_omega
+    have ha22 : L.gMarkP = b0 + capN + capN + capN + capN + capN + capN + capN + capTE + capTE + capTE + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + (capTE + capTE) + capA + capA + capV + capE := by dsimp only [L, mkSBDLayout, b0]; wr_omega
     have hhgL : L.hgL = mkHGLayout (h + 23 + 5) capV capE capI := rfl
     have hdescP : L.descP = h := rfl
     subst_vars
@@ -921,7 +921,7 @@ theorem sbdInit_meets {w : ℕ} {p : Program} {f hgInitP : ℕ}
       ha0, ha1, hhgL, ha2, ha3, ha4, ha5, ha6, ha7, ha8, ha9, ha10, ha11, ha12, ha13, ha14, ha15,
       ha16, ha17, ha18, ha19, ha20, ha21, ha22]
     dsimp only [S₀, emptySBDState, b0]
-    have hcr : (0 : ℤ) ≤ ↑500 - 10 - ↑180 - 285 := by omega
+    have hcr : (0 : ℤ) ≤ ↑500 - 10 - ↑180 - 285 := by wr_omega
     exact le_trans (le_of_eq (by ac_rfl))
       (Assn.mul_le_mul_of_le le_rfl (Assn.NoDebt.le_gc (Assn.noDebt_credits hcr)))
   · refine ⟨by simp [emptySBDState], by simp [emptySBDState], by simp [emptySBDState],
@@ -1002,23 +1002,23 @@ private lemma validDLL_unlink {head cap h : ℕ} {prv nxt slots : List ℕ}
   obtain ⟨k, hk, hsk⟩ := List.getElem_of_mem hh
   have hh_lt : h < cap := (hdll.bounds h hh).2
   have hh_pos : 1 ≤ h := (hdll.bounds h hh).1
-  have hp_eq : p = if hk0 : k = 0 then 0 else slots[k - 1]'(by omega) := by
+  have hp_eq : p = if hk0 : k = 0 then 0 else slots[k - 1]'(by wr_omega) := by
     split_ifs with hk0
     · subst hk0; dsimp only [p]
-      have hne : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+      have hne : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       rw [← hsk, ← List.head_eq_getElem_zero hne]; exact hdll.first_prv hne
     · dsimp only [p]; rw [← hsk]
-      have h1 : (k - 1) + 1 = k := by omega
-      have := hdll.step_prv (k - 1) (by omega)
+      have h1 : (k - 1) + 1 = k := by wr_omega
+      have := hdll.step_prv (k - 1) (by wr_omega)
       simpa [h1] using this
-  have hnx_eq : nx = if hk1 : k + 1 = slots.length then 0 else slots[k + 1]'(by omega) := by
+  have hnx_eq : nx = if hk1 : k + 1 = slots.length then 0 else slots[k + 1]'(by wr_omega) := by
     split_ifs with hk1
     · dsimp only [nx]
-      have hne : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+      have hne : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       have hlast : slots.getLast hne = slots[k]'hk := by
-        rw [List.getLast_eq_getElem]; congr 1; omega
+        rw [List.getLast_eq_getElem]; congr 1; wr_omega
       rw [← hsk, ← hlast]; exact hdll.last_zero hne
-    · dsimp only [nx]; rw [← hsk]; exact hdll.step k (by omega)
+    · dsimp only [nx]; rw [← hsk]; exact hdll.step k (by wr_omega)
   have herase : slots.erase h = slots.take k ++ slots.drop (k + 1) := by
     have hsplit : slots = slots.take k ++ h :: slots.drop (k + 1) := by
       conv_lhs => rw [← List.take_append_drop k slots, List.drop_eq_getElem_cons hk, hsk]
@@ -1032,27 +1032,27 @@ private lemma validDLL_unlink {head cap h : ℕ} {prv nxt slots : List ℕ}
   have hp_mem : 0 < p → p ∈ slots := fun hpos => by
     rw [hp_eq] at hpos ⊢
     split_ifs at hpos ⊢ with hk0
-    · omega
-    · exact List.getElem_mem (by omega)
+    · wr_omega
+    · exact List.getElem_mem (by wr_omega)
   have hnx_mem : 0 < nx → nx ∈ slots := fun hpos => by
     rw [hnx_eq] at hpos ⊢
     split_ifs at hpos ⊢ with hk1
-    · omega
-    · exact List.getElem_mem (by omega)
+    · wr_omega
+    · exact List.getElem_mem (by wr_omega)
   have hp_ne_h : p ≠ h := fun heq => by
     rw [hp_eq] at heq
     split_ifs at heq with hk0
-    · omega
-    · have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.trans hsk.symm); omega
+    · wr_omega
+    · have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.trans hsk.symm); wr_omega
   have hnx_ne_h : nx ≠ h := fun heq => by
     rw [hnx_eq] at heq
     split_ifs at heq with hk1
-    · omega
-    · have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.trans hsk.symm); omega
+    · wr_omega
+    · have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.trans hsk.symm); wr_omega
   have hprv'_h : prv'.getD h 0 = 0 := by
-    dsimp only [prv']; exact hg_getD_set_self (by dsimp only [prv1]; split_ifs <;> (try simp only [List.length_set]) <;> omega)
+    dsimp only [prv']; exact hg_getD_set_self (by dsimp only [prv1]; split_ifs <;> (try simp only [List.length_set]) <;> wr_omega)
   have hnxt'_h : nxt'.getD h 0 = 0 := by
-    dsimp only [nxt']; exact hg_getD_set_self (by dsimp only [nxt1]; split_ifs <;> (try simp only [List.length_set]) <;> omega)
+    dsimp only [nxt']; exact hg_getD_set_self (by dsimp only [nxt1]; split_ifs <;> (try simp only [List.length_set]) <;> wr_omega)
   have hout : ∀ x, x ∉ slots → prv'.getD x 0 = prv.getD x 0 ∧ nxt'.getD x 0 = nxt.getD x 0 := by
     intro x hx
     have hxh : h ≠ x := fun heq => hx (heq ▸ hh)
@@ -1073,12 +1073,12 @@ private lemma validDLL_unlink {head cap h : ℕ} {prv nxt slots : List ℕ}
     rw [herase]; dsimp only [head']
     by_cases hk0 : k = 0
     · have hp0 : p = 0 := by rw [hp_eq, dite_eq_left hk0]
-      rw [ite_eq_right (by omega : ¬ 0 < p), hk0, List.take_zero, List.nil_append, hnx_eq]
+      rw [ite_eq_right (by wr_omega : ¬ 0 < p), hk0, List.take_zero, List.nil_append, hnx_eq]
       split_ifs with hk1
-      · rw [List.drop_of_length_le (by omega)]; rfl
-      · rw [List.drop_eq_getElem_cons (by omega)]; subst hk0; simp [List.getElem?_eq_getElem (by omega : 1 < slots.length)]
+      · rw [List.drop_of_length_le (by wr_omega)]; rfl
+      · rw [List.drop_eq_getElem_cons (by wr_omega)]; subst hk0; simp [List.getElem?_eq_getElem (by wr_omega : 1 < slots.length)]
     · have hppos : 0 < p := by
-        rw [hp_eq, dite_eq_right hk0]; exact (hdll.bounds _ (List.getElem_mem (by omega))).1
+        rw [hp_eq, dite_eq_right hk0]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).1
       rw [ite_eq_left hppos, hdll.head_eq]
       cases slots with
       | nil => simp at hk
@@ -1088,179 +1088,179 @@ private lemma validDLL_unlink {head cap h : ℕ} {prv nxt slots : List ℕ}
   · -- step
     intro i hi
     have hlen_er : (slots.erase h).length = slots.length - 1 := by
-      rw [herase, List.length_append, List.length_take, List.length_drop]; omega
+      rw [herase, List.length_append, List.length_take, List.length_drop]; wr_omega
     have hget_er : ∀ (j : ℕ) (hj : j < (slots.erase h).length),
-        (slots.erase h)[j]'hj = if j < k then slots[j]'(by omega) else slots[j + 1]'(by omega) := by
+        (slots.erase h)[j]'hj = if j < k then slots[j]'(by wr_omega) else slots[j + 1]'(by wr_omega) := by
       intro j hj
       have hj' : j < (slots.take k ++ slots.drop (k + 1)).length := by rwa [← herase]
       calc (slots.erase h)[j]'hj = (slots.take k ++ slots.drop (k + 1))[j]'hj' := by
             simp only [herase]
         _ = _ := by
           split_ifs with hjk
-          · rw [List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
-          · rw [List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
-            congr 1; rw [List.length_take]; omega
-    rw [hget_er i (by omega), hget_er (i + 1) hi]
+          · rw [List.getElem_append_left (by rw [List.length_take]; wr_omega), List.getElem_take]
+          · rw [List.getElem_append_right (by rw [List.length_take]; wr_omega), List.getElem_drop]
+            congr 1; rw [List.length_take]; wr_omega
+    rw [hget_er i (by wr_omega), hget_er (i + 1) hi]
     have hne_h_i : ∀ (m : ℕ) (hm : m < slots.length), m ≠ k → h ≠ slots[m]'hm := fun m hm hmk heq =>
       hmk ((List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm))
     by_cases hik : i + 1 < k
-    · rw [ite_eq_left (by omega : i < k), ite_eq_left hik]
+    · rw [ite_eq_left (by wr_omega : i < k), ite_eq_left hik]
       dsimp only [nxt', nxt1]
-      rw [hg_getD_set_ne (hne_h_i i (by omega) (by omega))]
+      rw [hg_getD_set_ne (hne_h_i i (by wr_omega) (by wr_omega))]
       split_ifs with hppos
-      · have hp_ne_i : p ≠ slots[i]'(by omega) := by
+      · have hp_ne_i : p ≠ slots[i]'(by wr_omega) := by
           rw [hp_eq]; split_ifs with hk0
-          · omega
-          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
-        rw [hg_getD_set_ne hp_ne_i]; exact hdll.step i (by omega)
-      · exact hdll.step i (by omega)
+          · wr_omega
+          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
+        rw [hg_getD_set_ne hp_ne_i]; exact hdll.step i (by wr_omega)
+      · exact hdll.step i (by wr_omega)
     · by_cases hik_eq : i + 1 = k
-      · rw [ite_eq_left (by omega : i < k), ite_eq_right (by omega : ¬ i + 1 < k)]
-        have hp_i : p = slots[i]'(by omega) := by
-          rw [hp_eq, dite_eq_right (by omega : k ≠ 0)]; congr 1; omega
-        have hppos : 0 < p := by rw [hp_i]; exact (hdll.bounds _ (List.getElem_mem (by omega))).1
-        have hnx_i : nx = slots[i + 1 + 1]'(by omega) := by
-          rw [hnx_eq, dite_eq_right (by omega : k + 1 ≠ slots.length)]; congr 1; omega
+      · rw [ite_eq_left (by wr_omega : i < k), ite_eq_right (by wr_omega : ¬ i + 1 < k)]
+        have hp_i : p = slots[i]'(by wr_omega) := by
+          rw [hp_eq, dite_eq_right (by wr_omega : k ≠ 0)]; congr 1; wr_omega
+        have hppos : 0 < p := by rw [hp_i]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).1
+        have hnx_i : nx = slots[i + 1 + 1]'(by wr_omega) := by
+          rw [hnx_eq, dite_eq_right (by wr_omega : k + 1 ≠ slots.length)]; congr 1; wr_omega
         dsimp only [nxt', nxt1]
-        rw [hg_getD_set_ne (hne_h_i i (by omega) (by omega)), ite_eq_left hppos, ← hp_i,
+        rw [hg_getD_set_ne (hne_h_i i (by wr_omega) (by wr_omega)), ite_eq_left hppos, ← hp_i,
           hg_getD_set_self (lt_of_lt_of_le (hdll.bounds p (hp_mem hppos)).2 hnxt_len), hnx_i]
-      · rw [ite_eq_right (by omega : ¬ i < k), ite_eq_right (by omega : ¬ i + 1 < k)]
+      · rw [ite_eq_right (by wr_omega : ¬ i < k), ite_eq_right (by wr_omega : ¬ i + 1 < k)]
         dsimp only [nxt', nxt1]
-        rw [hg_getD_set_ne (hne_h_i (i + 1) (by omega) (by omega))]
+        rw [hg_getD_set_ne (hne_h_i (i + 1) (by wr_omega) (by wr_omega))]
         split_ifs with hppos
-        · have hp_ne : p ≠ slots[i + 1]'(by omega) := by
+        · have hp_ne : p ≠ slots[i + 1]'(by wr_omega) := by
             rw [hp_eq] at hppos ⊢; split_ifs at hppos ⊢ with hk0
-            · omega
-            · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
-          rw [hg_getD_set_ne hp_ne]; exact hdll.step (i + 1) (by omega)
-        · exact hdll.step (i + 1) (by omega)
+            · wr_omega
+            · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
+          rw [hg_getD_set_ne hp_ne]; exact hdll.step (i + 1) (by wr_omega)
+        · exact hdll.step (i + 1) (by wr_omega)
   · -- last_zero
     intro hne_er
     have hlen_er : (slots.erase h).length = slots.length - 1 := by
-      rw [herase, List.length_append, List.length_take, List.length_drop]; omega
+      rw [herase, List.length_append, List.length_take, List.length_drop]; wr_omega
     have hpos_er : 0 < (slots.erase h).length := List.length_pos_of_ne_nil hne_er
     have hlast_eq : (slots.erase h).getLast hne_er =
-        if hk1 : k + 1 = slots.length then slots[k - 1]'(by omega) else slots[slots.length - 1]'(by omega) := by
+        if hk1 : k + 1 = slots.length then slots[k - 1]'(by wr_omega) else slots[slots.length - 1]'(by wr_omega) := by
       rw [List.getLast_eq_getElem]
       have hidx : (slots.erase h).length - 1 < (slots.take k ++ slots.drop (k + 1)).length := by
-        rw [← herase]; omega
-      calc (slots.erase h)[(slots.erase h).length - 1]'(by omega)
+        rw [← herase]; wr_omega
+      calc (slots.erase h)[(slots.erase h).length - 1]'(by wr_omega)
           = (slots.take k ++ slots.drop (k + 1))[(slots.erase h).length - 1]'hidx := by simp only [herase]
         _ = _ := by
           split_ifs with hk1
-          · rw [List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
-            congr 1; omega
-          · rw [List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
-            congr 1; rw [List.length_take]; omega
+          · rw [List.getElem_append_left (by rw [List.length_take]; wr_omega), List.getElem_take]
+            congr 1; wr_omega
+          · rw [List.getElem_append_right (by rw [List.length_take]; wr_omega), List.getElem_drop]
+            congr 1; rw [List.length_take]; wr_omega
     rw [hlast_eq]
     split_ifs with hk1
-    · have hk0 : k ≠ 0 := by omega
-      have hp_last : p = slots[k - 1]'(by omega) := by rw [hp_eq, dite_eq_right hk0]
+    · have hk0 : k ≠ 0 := by wr_omega
+      have hp_last : p = slots[k - 1]'(by wr_omega) := by rw [hp_eq, dite_eq_right hk0]
       have hnx0 : nx = 0 := by rw [hnx_eq, dite_eq_left hk1]
-      have hppos : 0 < p := by rw [hp_last]; exact (hdll.bounds _ (List.getElem_mem (by omega))).1
+      have hppos : 0 < p := by rw [hp_last]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).1
       dsimp only [nxt', nxt1]
       rw [← hp_last, hg_getD_set_ne hp_ne_h.symm, ite_eq_left hppos,
         hg_getD_set_self (lt_of_lt_of_le (hdll.bounds p (hp_mem hppos)).2 hnxt_len), hnx0]
-    · have hne_h_last : h ≠ slots[slots.length - 1]'(by omega) := fun heq => by
-        have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm); omega
+    · have hne_h_last : h ≠ slots[slots.length - 1]'(by wr_omega) := fun heq => by
+        have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm); wr_omega
       dsimp only [nxt', nxt1]
       rw [hg_getD_set_ne hne_h_last]
       split_ifs with hppos
-      · have hp_ne_last : p ≠ slots[slots.length - 1]'(by omega) := by
+      · have hp_ne_last : p ≠ slots[slots.length - 1]'(by wr_omega) := by
           rw [hp_eq] at hppos ⊢; split_ifs at hppos ⊢ with hk0
-          · omega
-          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
+          · wr_omega
+          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
         rw [hg_getD_set_ne hp_ne_last]
-        have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         rw [← List.getLast_eq_getElem hne_s]; exact hdll.last_zero hne_s
-      · have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+      · have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         rw [← List.getLast_eq_getElem hne_s]; exact hdll.last_zero hne_s
   · -- first_prv
     intro hne_er
     have hlen_er : (slots.erase h).length = slots.length - 1 := by
-      rw [herase, List.length_append, List.length_take, List.length_drop]; omega
+      rw [herase, List.length_append, List.length_take, List.length_drop]; wr_omega
     have hpos_er : 0 < (slots.erase h).length := List.length_pos_of_ne_nil hne_er
     have hhead_eq : (slots.erase h).head hne_er =
-        if hk0 : k = 0 then slots[1]'(by omega) else slots[0]'(by omega) := by
+        if hk0 : k = 0 then slots[1]'(by wr_omega) else slots[0]'(by wr_omega) := by
       rw [List.head_eq_getElem_zero]
-      have hidx : 0 < (slots.take k ++ slots.drop (k + 1)).length := by rw [← herase]; omega
+      have hidx : 0 < (slots.take k ++ slots.drop (k + 1)).length := by rw [← herase]; wr_omega
       calc (slots.erase h)[0]'hpos_er = (slots.take k ++ slots.drop (k + 1))[0]'hidx := by simp only [herase]
         _ = _ := by
           split_ifs with hk0
-          · rw [List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
-            congr 1; rw [List.length_take]; omega
-          · rw [List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
+          · rw [List.getElem_append_right (by rw [List.length_take]; wr_omega), List.getElem_drop]
+            congr 1; rw [List.length_take]; wr_omega
+          · rw [List.getElem_append_left (by rw [List.length_take]; wr_omega), List.getElem_take]
     rw [hhead_eq]
     split_ifs with hk0
     · have hp0 : p = 0 := by rw [hp_eq, dite_eq_left hk0]
-      have hnx1 : nx = slots[1]'(by omega) := by rw [hnx_eq, dite_eq_right (by omega)]; congr 1; omega
-      have hnxpos : 0 < nx := by rw [hnx1]; exact (hdll.bounds _ (List.getElem_mem (by omega))).1
+      have hnx1 : nx = slots[1]'(by wr_omega) := by rw [hnx_eq, dite_eq_right (by wr_omega)]; congr 1; wr_omega
+      have hnxpos : 0 < nx := by rw [hnx1]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).1
       dsimp only [prv', prv1]
       rw [← hnx1, hg_getD_set_ne hnx_ne_h.symm, ite_eq_left hnxpos,
         hg_getD_set_self (lt_of_lt_of_le (hdll.bounds nx (hnx_mem hnxpos)).2 hprv_len), hp0]
-    · have hne_h0 : h ≠ slots[0]'(by omega) := fun heq => by
-        have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm); omega
+    · have hne_h0 : h ≠ slots[0]'(by wr_omega) := fun heq => by
+        have := (List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm); wr_omega
       dsimp only [prv', prv1]
       rw [hg_getD_set_ne hne_h0]
       split_ifs with hnxpos
-      · have hnx_ne0 : nx ≠ slots[0]'(by omega) := by
+      · have hnx_ne0 : nx ≠ slots[0]'(by wr_omega) := by
           rw [hnx_eq] at hnxpos ⊢; split_ifs at hnxpos ⊢ with hk1
-          · omega
-          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
+          · wr_omega
+          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
         rw [hg_getD_set_ne hnx_ne0]
-        have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         rw [← List.head_eq_getElem_zero hne_s]; exact hdll.first_prv hne_s
-      · have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+      · have hne_s : slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         rw [← List.head_eq_getElem_zero hne_s]; exact hdll.first_prv hne_s
   · -- step_prv
     intro i hi
     have hlen_er : (slots.erase h).length = slots.length - 1 := by
-      rw [herase, List.length_append, List.length_take, List.length_drop]; omega
+      rw [herase, List.length_append, List.length_take, List.length_drop]; wr_omega
     have hget_er : ∀ (j : ℕ) (hj : j < (slots.erase h).length),
-        (slots.erase h)[j]'hj = if j < k then slots[j]'(by omega) else slots[j + 1]'(by omega) := by
+        (slots.erase h)[j]'hj = if j < k then slots[j]'(by wr_omega) else slots[j + 1]'(by wr_omega) := by
       intro j hj
       have hj' : j < (slots.take k ++ slots.drop (k + 1)).length := by rwa [← herase]
       calc (slots.erase h)[j]'hj = (slots.take k ++ slots.drop (k + 1))[j]'hj' := by
             simp only [herase]
         _ = _ := by
           split_ifs with hjk
-          · rw [List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]
-          · rw [List.getElem_append_right (by rw [List.length_take]; omega), List.getElem_drop]
-            congr 1; rw [List.length_take]; omega
-    rw [hget_er i (by omega), hget_er (i + 1) hi]
+          · rw [List.getElem_append_left (by rw [List.length_take]; wr_omega), List.getElem_take]
+          · rw [List.getElem_append_right (by rw [List.length_take]; wr_omega), List.getElem_drop]
+            congr 1; rw [List.length_take]; wr_omega
+    rw [hget_er i (by wr_omega), hget_er (i + 1) hi]
     have hne_h_i : ∀ (m : ℕ) (hm : m < slots.length), m ≠ k → h ≠ slots[m]'hm := fun m hm hmk heq =>
       hmk ((List.Nodup.getElem_inj_iff hdll.nodup).mp (heq.symm.trans hsk.symm))
     by_cases hik : i + 1 < k
-    · rw [ite_eq_left (by omega : i < k), ite_eq_left hik]
+    · rw [ite_eq_left (by wr_omega : i < k), ite_eq_left hik]
       dsimp only [prv', prv1]
-      rw [hg_getD_set_ne (hne_h_i (i + 1) (by omega) (by omega))]
+      rw [hg_getD_set_ne (hne_h_i (i + 1) (by wr_omega) (by wr_omega))]
       split_ifs with hnxpos
-      · have hnx_ne : nx ≠ slots[i + 1]'(by omega) := by
+      · have hnx_ne : nx ≠ slots[i + 1]'(by wr_omega) := by
           rw [hnx_eq] at hnxpos ⊢; split_ifs at hnxpos ⊢ with hk1
-          · omega
-          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
-        rw [hg_getD_set_ne hnx_ne]; exact hdll.step_prv i (by omega)
-      · exact hdll.step_prv i (by omega)
+          · wr_omega
+          · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
+        rw [hg_getD_set_ne hnx_ne]; exact hdll.step_prv i (by wr_omega)
+      · exact hdll.step_prv i (by wr_omega)
     · by_cases hik_eq : i + 1 = k
-      · rw [ite_eq_left (by omega : i < k), ite_eq_right (by omega : ¬ i + 1 < k)]
-        have hp_i : p = slots[i]'(by omega) := by
-          rw [hp_eq, dite_eq_right (by omega : k ≠ 0)]; congr 1; omega
-        have hnx_i : nx = slots[i + 1 + 1]'(by omega) := by
-          rw [hnx_eq, dite_eq_right (by omega : k + 1 ≠ slots.length)]; congr 1; omega
-        have hnxpos : 0 < nx := by rw [hnx_i]; exact (hdll.bounds _ (List.getElem_mem (by omega))).1
+      · rw [ite_eq_left (by wr_omega : i < k), ite_eq_right (by wr_omega : ¬ i + 1 < k)]
+        have hp_i : p = slots[i]'(by wr_omega) := by
+          rw [hp_eq, dite_eq_right (by wr_omega : k ≠ 0)]; congr 1; wr_omega
+        have hnx_i : nx = slots[i + 1 + 1]'(by wr_omega) := by
+          rw [hnx_eq, dite_eq_right (by wr_omega : k + 1 ≠ slots.length)]; congr 1; wr_omega
+        have hnxpos : 0 < nx := by rw [hnx_i]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).1
         dsimp only [prv', prv1]
-        rw [hg_getD_set_ne (hne_h_i (i + 1 + 1) (by omega) (by omega)), ite_eq_left hnxpos, ← hnx_i,
+        rw [hg_getD_set_ne (hne_h_i (i + 1 + 1) (by wr_omega) (by wr_omega)), ite_eq_left hnxpos, ← hnx_i,
           hg_getD_set_self (lt_of_lt_of_le (hdll.bounds nx (hnx_mem hnxpos)).2 hprv_len), hp_i]
-      · rw [ite_eq_right (by omega : ¬ i < k), ite_eq_right (by omega : ¬ i + 1 < k)]
+      · rw [ite_eq_right (by wr_omega : ¬ i < k), ite_eq_right (by wr_omega : ¬ i + 1 < k)]
         dsimp only [prv', prv1]
-        rw [hg_getD_set_ne (hne_h_i (i + 1 + 1) (by omega) (by omega))]
+        rw [hg_getD_set_ne (hne_h_i (i + 1 + 1) (by wr_omega) (by wr_omega))]
         split_ifs with hnxpos
-        · have hnx_ne : nx ≠ slots[i + 1 + 1]'(by omega) := by
+        · have hnx_ne : nx ≠ slots[i + 1 + 1]'(by wr_omega) := by
             rw [hnx_eq] at hnxpos ⊢; split_ifs at hnxpos ⊢ with hk1
-            · omega
-            · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; omega
-          rw [hg_getD_set_ne hnx_ne]; exact hdll.step_prv (i + 1) (by omega)
-        · exact hdll.step_prv (i + 1) (by omega)
+            · wr_omega
+            · intro heq; have := (List.Nodup.getElem_inj_iff hdll.nodup).mp heq; wr_omega
+          rw [hg_getD_set_ne hnx_ne]; exact hdll.step_prv (i + 1) (by wr_omega)
+        · exact hdll.step_prv (i + 1) (by wr_omega)
 
 theorem sbdUnlinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some sbdUnlinkHalf) :
@@ -1276,32 +1276,32 @@ theorem sbdUnlinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hh_p]; rfl
   have hn_g : hNext.getD h 0 = hNext[h]'hh_n := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hh_n]; rfl
-  set prv := hPrev.getD h 0
-  set nxt := hNext.getD h 0
+  wr_set prv := hPrev.getD h 0
+  wr_set nxt := hNext.getD h 0
   have hprv_lt : 0 < prv → prv < capH := fun hpos => by
     obtain ⟨k, hk, hsk⟩ := List.getElem_of_mem hh_mem
     cases k with
     | zero =>
-      have hne := List.ne_nil_of_length_pos (by omega : 0 < slots.length)
+      have hne := List.ne_nil_of_length_pos (by wr_omega : 0 < slots.length)
       have h0 : hPrev.getD (slots[0]'hk) 0 = 0 := by
         rw [← List.head_eq_getElem_zero hne]; exact hdll.first_prv hne
-      rw [hsk] at h0; dsimp only [prv] at hpos; omega
+      rw [hsk] at h0; dsimp only [prv] at hpos; wr_omega
     | succ k' =>
       have hpr := hdll.step_prv k' hk
       rw [hsk] at hpr
-      have : prv = slots[k']'(by omega) := hpr
-      rw [this]; exact (hdll.bounds _ (List.getElem_mem (by omega))).2
+      have : prv = slots[k']'(by wr_omega) := hpr
+      rw [this]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).2
   have hnxt_lt : 0 < nxt → nxt < capH := fun hpos => by
     obtain ⟨k, hk, hsk⟩ := List.getElem_of_mem hh_mem
     by_cases hk1 : k + 1 = slots.length
-    · have hne := List.ne_nil_of_length_pos (by omega : 0 < slots.length)
-      have hlast : slots.getLast hne = slots[k]'hk := by rw [List.getLast_eq_getElem]; congr 1; omega
+    · have hne := List.ne_nil_of_length_pos (by wr_omega : 0 < slots.length)
+      have hlast : slots.getLast hne = slots[k]'hk := by rw [List.getLast_eq_getElem]; congr 1; wr_omega
       have h0 := hdll.last_zero hne
-      rw [hlast, hsk] at h0; dsimp only [nxt] at hpos; omega
-    · have hnx := hdll.step k (by omega)
+      rw [hlast, hsk] at h0; dsimp only [nxt] at hpos; wr_omega
+    · have hnx := hdll.step k (by wr_omega)
       rw [hsk] at hnx
-      have : nxt = slots[k + 1]'(by omega) := hnx
-      rw [this]; exact (hdll.bounds _ (List.getElem_mem (by omega))).2
+      have : nxt = slots[k + 1]'(by wr_omega) := hnx
+      rw [this]; exact (hdll.bounds _ (List.getElem_mem (by wr_omega))).2
   have hunl := validDLL_unlink hdll hh_mem hpl hnl
   sep_step; sep_step; sep_step
   rw [← ht_g, ← hp_g, ← hn_g]
@@ -1330,7 +1330,7 @@ theorem sbdUnlinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [ite_eq_left hc1, ite_eq_left hc2] at h2; exact h2
       sep_run
     · -- `¬ 0 < nxt`
-      have hnc2 : ¬ 0 < hNext.getD h 0 := by dsimp only [nxt] at hcond_1; omega
+      have hnc2 : ¬ 0 < hNext.getD h 0 := by dsimp only [nxt] at hcond_1; wr_omega
       have hu1 : ValidDLL (nEdgeHead.getD (hNode.getD h 0) 0) (hPrev.set h 0)
           ((hNext.set prv nxt).set h 0) capH (slots.erase h) := by
         have h1 : ValidDLL (if 0 < hPrev.getD h 0 then nEdgeHead.getD (hNode.getD h 0) 0 else hNext.getD h 0)
@@ -1348,7 +1348,7 @@ theorem sbdUnlinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [ite_eq_left hc1, ite_eq_right hnc2] at h2; exact h2
       sep_run
   · -- `¬ 0 < prv`
-    have hnc1 : ¬ 0 < hPrev.getD h 0 := by dsimp only [prv] at hcond; omega
+    have hnc1 : ¬ 0 < hPrev.getD h 0 := by dsimp only [prv] at hcond; wr_omega
     sep_step; sep_step
     · -- `0 < nxt`
       have hnxt_p : nxt < hPrev.length := lt_of_lt_of_le (hnxt_lt hcond_1) hpl
@@ -1370,7 +1370,7 @@ theorem sbdUnlinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_run
       · rw [hg_getD_set_self ht_lt]; exact hu1
     · -- `¬ 0 < nxt`
-      have hnc2 : ¬ 0 < hNext.getD h 0 := by dsimp only [nxt] at hcond_1; omega
+      have hnc2 : ¬ 0 < hNext.getD h 0 := by dsimp only [nxt] at hcond_1; wr_omega
       have hu1 : ValidDLL nxt (hPrev.set h 0) (hNext.set h 0) capH (slots.erase h) := by
         have h1 : ValidDLL (if 0 < hPrev.getD h 0 then nEdgeHead.getD (hNode.getD h 0) 0 else hNext.getD h 0)
             ((if 0 < hNext.getD h 0 then hPrev.set (hNext.getD h 0) (hPrev.getD h 0) else hPrev).set h 0)
@@ -1438,7 +1438,7 @@ theorem sbdLinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
   have hh_n : h < hNext.length := lt_of_lt_of_le hh_cap hnl
   have hold_g : nEdgeHead.getD t 0 = nEdgeHead[t]'ht_lt := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ht_lt]; rfl
-  set old := nEdgeHead.getD t 0
+  wr_set old := nEdgeHead.getD t 0
   have hold_mem : 0 < old → old ∈ slots := fun hpos => by
     rw [hdll.head_eq] at hpos ⊢
     cases hslots : slots with
@@ -1451,7 +1451,7 @@ theorem sbdLinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
     have hold_p : old < hPrev.length := lt_of_lt_of_le (hdll.bounds old (hold_mem hcond)).2 hpl
     have hc : ValidDLL h ((hPrev.set h 0).set old h) (hNext.set h old) capH (h :: slots) := by
       have hne : ¬ (nEdgeHead.getD t 0 == 0) = true := by
-        rw [beq_iff_eq]; intro heq; have : 0 < nEdgeHead.getD t 0 := hcond; omega
+        rw [beq_iff_eq]; intro heq; have : 0 < nEdgeHead.getD t 0 := hcond; wr_omega
       have h1 : ValidDLL h (if (nEdgeHead.getD t 0 == 0) = true then hPrev.set h 0
           else (hPrev.set h 0).set (nEdgeHead.getD t 0) h) (hNext.set h (nEdgeHead.getD t 0))
           capH (h :: slots) := hcons
@@ -1465,7 +1465,7 @@ theorem sbdLinkHalf_meets {w : ℕ} {p : Program} {f : ℕ}
   · -- `¬ 0 < old`
     have hc : ValidDLL h (hPrev.set h 0) (hNext.set h old) capH (h :: slots) := by
       have heq : (nEdgeHead.getD t 0 == 0) = true := by
-        rw [beq_iff_eq]; have : nEdgeHead.getD t 0 ≤ 0 := hcond; omega
+        rw [beq_iff_eq]; have : nEdgeHead.getD t 0 ≤ 0 := hcond; wr_omega
       have h1 : ValidDLL h (if (nEdgeHead.getD t 0 == 0) = true then hPrev.set h 0
           else (hPrev.set h 0).set (nEdgeHead.getD t 0) h) (hNext.set h (nEdgeHead.getD t 0))
           capH (h :: slots) := hcons
@@ -1549,24 +1549,24 @@ theorem sbdAddAdhList_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun q => len - q.1)
     from (0, 0, aVert, aNext, [], 0)
     with ⟨i, head, aV, aN, slots, v_r⟩
-  · have hi_vs : i < vs.length := by omega
-    have hcur_v : adhNext + i < aV.length := by rw [hinv.lenV]; omega
-    have hcur_n : adhNext + i < aN.length := by rw [hinv.lenN]; omega
+  · have hi_vs : i < vs.length := by wr_omega
+    have hcur_v : adhNext + i < aV.length := by rw [hinv.lenV]; wr_omega
+    have hcur_n : adhNext + i < aN.length := by rw [hinv.lenN]; wr_omega
     have hv_g : vs.getD i 0 = vs[i]'hi_vs := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi_vs]; rfl
     sep_step; rw [← hv_g]
     sep_step; sep_step; sep_step; sep_step; sep_step
-    set sNew := adhNext + i
-    set aV' := aV.set sNew (vs.getD i 0)
-    set aN' := aN.set sNew head
+    wr_set sNew := adhNext + i
+    wr_set aV' := aV.set sNew (vs.getD i 0)
+    wr_set aN' := aN.set sNew head
     sep_exists (i + 1, sNew, aV', aN', sNew :: slots, vs.getD i 0)
-    · refine ⟨by omega, by simp [aV', hinv.lenV], by simp [aN', hinv.lenN], ?_, ?_, ?_, ?_, ?_⟩
-      · have hs_not : sNew ∉ slots := fun hm => by have := (hinv.srange sNew hm).2; omega
+    · refine ⟨by wr_omega, by simp [aV', hinv.lenV], by simp [aN', hinv.lenN], ?_, ?_, ?_, ?_, ?_⟩
+      · have hs_not : sNew ∉ slots := fun hm => by have := (hinv.srange sNew hm).2; wr_omega
         refine ⟨List.nodup_cons.mpr ⟨hs_not, hinv.sll.nodup⟩, ?_, rfl, ?_, ?_⟩
         · intro x hx
           rcases List.mem_cons.mp hx with rfl | hx
-          · omega
-          · have := hinv.sll.bounds x hx; omega
+          · wr_omega
+          · have := hinv.sll.bounds x hx; wr_omega
         · intro j hj
           cases j with
           | zero =>
@@ -1576,8 +1576,8 @@ theorem sbdAddAdhList_meets {w : ℕ} {p : Program} {f : ℕ}
             | nil => simp at hj
             | cons s _ => rfl
           | succ j =>
-            have hj' : j + 1 < slots.length := by simp at hj; omega
-            have hne : sNew ≠ slots[j] := fun heq => hs_not (heq ▸ List.getElem_mem (by omega))
+            have hj' : j + 1 < slots.length := by simp at hj; wr_omega
+            have hne : sNew ≠ slots[j] := fun heq => hs_not (heq ▸ List.getElem_mem (by wr_omega))
             simp only [List.getElem_cons_succ, aN']
             rw [hg_getD_set_ne hne]; exact hinv.sll.step j hj'
         · intro hne
@@ -1595,19 +1595,19 @@ theorem sbdAddAdhList_meets {w : ℕ} {p : Program} {f : ℕ}
       · simp [hinv.slen]
       · intro x hx
         rcases List.mem_cons.mp hx with rfl | hx
-        · omega
-        · have := hinv.srange x hx; omega
+        · wr_omega
+        · have := hinv.srange x hx; wr_omega
       · have htake : vs.take (i + 1) = vs.take i ++ [vs.getD i 0] := by
           rw [List.take_add_one, List.getElem?_eq_getElem hi_vs, Option.toList_some, hv_g]
         have hmap_old : slots.map (fun s => aV'.getD s 0) = slots.map (fun s => aV.getD s 0) :=
-          List.map_congr_left fun s hs => hg_getD_set_ne (by have := (hinv.srange s hs).2; omega)
+          List.map_congr_left fun s hs => hg_getD_set_ne (by have := (hinv.srange s hs).2; wr_omega)
         rw [List.map_cons, hg_getD_set_self hcur_v, hmap_old, hinv.smap, htake, List.reverse_append]
         rfl
       · intro s hs
-        have hne : sNew ≠ s := by omega
+        have hne : sNew ≠ s := by wr_omega
         exact ⟨by rw [hg_getD_set_ne hne]; exact (hinv.pres s hs).1,
                by rw [hg_getD_set_ne hne]; exact (hinv.pres s hs).2⟩
-  · have hieq : i = len := by have := hinv.hi; omega
+  · have hieq : i = len := by have := hinv.hi; wr_omega
     subst i
     have hhead : head = slots.headD 0 := hinv.sll.head_eq
     rw [hhead]

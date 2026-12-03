@@ -108,17 +108,17 @@ private theorem lcRunSphereTopInitAux_meets {w : ℕ} {p : Program} {fn : ℕ}
   have gRf : ∀ i (hi : i < dRf.length), dRf[i]! = dRf[i] := fun i hi => getElem!_pos dRf i hi
   rw [gCyl 0 hCyl0] at hC0
   rw [gCyl (1 + kParts) hKpLt] at hCEnd
-  rw [gCr 33 (by omega), gRf 14 (by omega), gRf 15 (by omega),
-      gCr 35 (by omega), gRc 26 (by omega),
-      gCr 43 (by omega), gCr 44 (by omega), gCr 45 (by omega),
-      gRc 27 (by omega), gRc 28 (by omega), gRc 29 (by omega),
-      gRc 23 (by omega),
-      gRc 34 (by omega), gRc 36 (by omega), gRc 35 (by omega), gRc 37 (by omega),
-      gRc 22 (by omega)] at hS
+  rw [gCr 33 (by wr_omega), gRf 14 (by wr_omega), gRf 15 (by wr_omega),
+      gCr 35 (by wr_omega), gRc 26 (by wr_omega),
+      gCr 43 (by wr_omega), gCr 44 (by wr_omega), gCr 45 (by wr_omega),
+      gRc 27 (by wr_omega), gRc 28 (by wr_omega), gRc 29 (by wr_omega),
+      gRc 23 (by wr_omega),
+      gRc 34 (by wr_omega), gRc 36 (by wr_omega), gRc 35 (by wr_omega), gRc 37 (by wr_omega),
+      gRc 22 (by wr_omega)] at hS
   sep_step -- kParts := mem[pCyl]
   sep_step -- cylLen := mem[pCyl + 1 + kParts]
   have hcl : cylLen = cylEnc.length := by
-    have hidx : cylEnc[0] + 1 = 1 + kParts := by omega
+    have hidx : cylEnc[0] + 1 = 1 + kParts := by wr_omega
     rw [hcylLen]
     simpa [hidx] using hCEnd
   rw [← hcl] at hS

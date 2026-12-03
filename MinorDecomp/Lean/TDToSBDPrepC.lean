@@ -52,20 +52,20 @@ theorem tdsFindZ_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       ∀ v (hv : v < X.D.k), v < u → X.IsZ ⟨v, hv⟩ → v = z,
     15 * (X.D.k - u) + 5, [Assn.list zP X.zL]⟩) with z
   · obtain ⟨hzk, hinv'⟩ := And.intro hinv_1 hinv_2
-    have hzu : X.zL[u]'(by omega) = X.flagF X.IsZ ⟨u, hhi⟩ :=
+    have hzu : X.zL[u]'(by wr_omega) = X.flagF X.IsZ ⟨u, hhi⟩ :=
       getElem_eq_of_getD _ (X.getD_zL ⟨u, hhi⟩)
     by_cases hzu' : X.IsZ ⟨u, hhi⟩
-    · have hc : 0 < X.zL[u]'(by omega) := by rw [hzu]; exact X.flagF_pos.mpr hzu'
+    · have hc : 0 < X.zL[u]'(by wr_omega) := by rw [hzu]; exact X.flagF_pos.mpr hzu'
       have hn : ∀ v (hv : v < X.D.k), v < u + 1 → X.IsZ ⟨v, hv⟩ → v = u := fun v hv _ hvz =>
         congrArg Fin.val (X.isZ_unique hvz hzu')
       clear hzu
       sep_run
-    · have hc : ¬ 0 < X.zL[u]'(by omega) := by
-        rw [hzu]; have := X.flagF_eq_zero.mpr hzu'; omega
+    · have hc : ¬ 0 < X.zL[u]'(by wr_omega) := by
+        rw [hzu]; have := X.flagF_eq_zero.mpr hzu'; wr_omega
       have hn : ∀ v (hv : v < X.D.k), v < u + 1 → X.IsZ ⟨v, hv⟩ → v = z := fun v hv hvu' hvz => by
         by_cases hvu : v = u
         · subst hvu; exact absurd hvz hzu'
-        · exact hinv' v hv (by omega) hvz
+        · exact hinv' v hv (by wr_omega) hvz
       clear hzu
       sep_run
   · obtain ⟨hzk, hinv'⟩ := And.intro hinv_1 hinv_2
@@ -131,7 +131,7 @@ private lemma isCK_iff {z : Fin X.D.k} {b : ℕ} (hb : b < X.D.k) (hb1 : 1 ≤ b
   rw [hpv, nbVal_eq_iff]
   constructor
   · rintro ⟨_, h1, h2, -, h4⟩; exact ⟨h1, h2, h4⟩
-  · rintro ⟨h1, h2, h4⟩; exact ⟨hb, h1, h2, by simp; omega, h4⟩
+  · rintro ⟨h1, h2, h4⟩; exact ⟨hb, h1, h2, by simp; wr_omega, h4⟩
 
 end LeafCtx
 
@@ -144,62 +144,62 @@ theorem tdsFindC_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   have hbl : X.brL.length = X.D.k := length_fnL _ _
   have hnl : X.nbL.length = X.D.k := length_fnL _ _
   have hpl := X.hR.par_len
-  have hbz : X.brL[z.1]'(by omega) = X.flagF X.IsBr z := getElem_eq_of_getD _ (X.getD_brL z)
+  have hbz : X.brL[z.1]'(by wr_omega) = X.flagF X.IsBr z := getElem_eq_of_getD _ (X.getD_brL z)
   sep_step
   by_cases hzb : X.IsBr z
-  · have hc : ¬ X.brL[z.1]'(by omega) = 0 := by rw [hbz]; exact fun h => (X.flagF_eq_zero.mp h) hzb
+  · have hc : ¬ X.brL[z.1]'(by wr_omega) = 0 := by rw [hbz]; exact fun h => (X.flagF_eq_zero.mp h) hzb
     have hC : ∃ h : z.1 < X.D.k, X.IsCenter z ⟨z.1, h⟩ :=
       ⟨z.2, hz, hzb, fun _ => rfl, fun h => absurd hzb h⟩
     sep_run
-  · have hc : X.brL[z.1]'(by omega) = 0 := by rw [hbz]; exact X.flagF_eq_zero.mpr hzb
+  · have hc : X.brL[z.1]'(by wr_omega) = 0 := by rw [hbz]; exact X.flagF_eq_zero.mpr hzb
     sep_step
     sep_for (fun b (c : ℕ) => ⟨[brP, zP, nbP, parP, X.D.k, z.1, c, b], 1 ≤ b ∧ b ≤ X.D.k ∧
         c < X.D.k ∧ ((∃ b', 1 ≤ b' ∧ b' < b ∧ X.IsCK z b') → X.IsCK z c),
       30 * (X.D.k - b) + 5,
       [Assn.list brP X.brL, Assn.list zP X.zL, Assn.list nbP X.nbL, Assn.list parP X.par]⟩) with c
     · obtain ⟨hb1, hck, hinv'⟩ := And.intro hinv (And.intro hinv_2 hinv_3)
-      have hbb : X.brL[b]'(by omega) = X.flagF X.IsBr ⟨b, hhi⟩ :=
+      have hbb : X.brL[b]'(by wr_omega) = X.flagF X.IsBr ⟨b, hhi⟩ :=
         getElem_eq_of_getD _ (X.getD_brL ⟨b, hhi⟩)
-      have hzz : X.zL[b]'(by omega) = X.flagF X.IsZ ⟨b, hhi⟩ :=
+      have hzz : X.zL[b]'(by wr_omega) = X.flagF X.IsZ ⟨b, hhi⟩ :=
         getElem_eq_of_getD _ (X.getD_zL ⟨b, hhi⟩)
       have hpk : X.par.getD b 0 < X.D.k := X.hR.par_lt ⟨b, hhi⟩
-      have hpb : X.par[b]'(by omega) = X.par.getD b 0 := getElem_eq_of_getD _ rfl
-      have hnb : X.nbL[X.par[b]'(by omega)]'(by omega) = X.nbL.getD (X.par.getD b 0) 0 :=
+      have hpb : X.par[b]'(by wr_omega) = X.par.getD b 0 := getElem_eq_of_getD _ rfl
+      have hnb : X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega) = X.nbL.getD (X.par.getD b 0) 0 :=
         getElem_eq_of_getD _ (by rw [hpb])
       have hiff := X.isCK_iff (z := z) hhi hb1
       have hkeep : ¬ X.IsCK z b → ((∃ b', 1 ≤ b' ∧ b' < b + 1 ∧ X.IsCK z b') → X.IsCK z c) :=
         fun hn ⟨b', h1, h2, h3⟩ => by
           by_cases hbb' : b' = b
           · subst hbb'; exact absurd h3 hn
-          · exact hinv' ⟨b', h1, by omega, h3⟩
+          · exact hinv' ⟨b', h1, by wr_omega, h3⟩
       have hnew : X.IsCK z b → ((∃ b', 1 ≤ b' ∧ b' < b + 1 ∧ X.IsCK z b') → X.IsCK z b) :=
         fun h _ => h
       by_cases h1 : X.IsBr ⟨b, hhi⟩
-      · have hc1 : 0 < X.brL[b]'(by omega) := by rw [hbb]; exact X.flagF_pos.mpr h1
+      · have hc1 : 0 < X.brL[b]'(by wr_omega) := by rw [hbb]; exact X.flagF_pos.mpr h1
         by_cases h2 : X.IsZ ⟨b, hhi⟩
-        · have hc2 : ¬ X.zL[b]'(by omega) = 0 := by
+        · have hc2 : ¬ X.zL[b]'(by wr_omega) = 0 := by
             rw [hzz]; exact fun h => (X.flagF_eq_zero.mp h) h2
           have hk' := hkeep (fun h => (hiff.mp h).2.1 h2)
           clear hkeep hnew hiff hinv' hbb hzz
           sep_run
-        · have hc2 : X.zL[b]'(by omega) = 0 := by rw [hzz]; exact X.flagF_eq_zero.mpr h2
+        · have hc2 : X.zL[b]'(by wr_omega) = 0 := by rw [hzz]; exact X.flagF_eq_zero.mpr h2
           by_cases h3 : X.nbL.getD (X.par.getD b 0) 0 = z.1
-          · have hc3 : X.nbL[X.par[b]'(by omega)]'(by omega) = z.1 := by rw [hnb]; exact h3
+          · have hc3 : X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega) = z.1 := by rw [hnb]; exact h3
             have hk' := hnew (hiff.mpr ⟨h1, h2, h3⟩)
             clear hkeep hnew hiff hinv' hbb hzz
             sep_run
-          · have hc3 : ¬ X.nbL[X.par[b]'(by omega)]'(by omega) = z.1 := by rw [hnb]; exact h3
+          · have hc3 : ¬ X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega) = z.1 := by rw [hnb]; exact h3
             have hk' := hkeep (fun h => h3 (hiff.mp h).2.2)
             clear hkeep hnew hiff hinv' hbb hzz
             sep_run
-      · have hc1 : ¬ 0 < X.brL[b]'(by omega) := by
-          rw [hbb]; have := X.flagF_eq_zero.mpr h1; omega
+      · have hc1 : ¬ 0 < X.brL[b]'(by wr_omega) := by
+          rw [hbb]; have := X.flagF_eq_zero.mpr h1; wr_omega
         have hk' := hkeep (fun h => h1 (hiff.mp h).1)
         clear hkeep hnew hiff hinv' hbb hzz
         sep_run
     · obtain ⟨hck, hinv'⟩ := And.intro hinv_2 hinv_3
       obtain ⟨b0, hb01, hb0⟩ := X.exists_isCK hz hzb hN
-      have hcc : X.IsCK z c := hinv' ⟨b0, hb01, by have := hb0.1; omega, hb0⟩
+      have hcc : X.IsCK z c := hinv' ⟨b0, hb01, by have := hb0.1; wr_omega, hb0⟩
       obtain ⟨hcl, hcp⟩ := hcc
       have hC : ∃ h : c < X.D.k, X.IsCenter z ⟨c, h⟩ :=
         ⟨hcl, hz, hcp.1, fun h => absurd h hzb, fun _ => hcp⟩

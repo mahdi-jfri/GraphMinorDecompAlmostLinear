@@ -131,13 +131,13 @@ theorem slRefine_meets {w : ℕ} {p : Program} {f fl cp cm orr st : ℕ}
   have hC1 : x.C₁ ⊆ Finset.range x.G.n := hsep.1 ▸ Finset.subset_union_left
   have hC : C ⊆ Finset.range x.G.n := fun v hv =>
     hsep.1 ▸ Finset.mem_union_right _ (hC2 ▸ Finset.mem_union_right _ hv)
-  have hw1 : 1 < 2 ^ w := by have := hwd.2; omega
+  have hw1 : 1 < 2 ^ w := by have := hwd.2; wr_omega
   have hnw : x.G.n < 2 ^ w := by
     have h1 := hwd.1; unfold SlFits at h1
     have : x.G.n ≤ P * (x.G.n + P + 2) := by
-      calc x.G.n ≤ 1 * (x.G.n + P + 2) := by omega
-        _ ≤ P * (x.G.n + P + 2) := Nat.mul_le_mul_right _ (by omega)
-    omega
+      calc x.G.n ≤ 1 * (x.G.n + P + 2) := by wr_omega
+        _ ≤ P * (x.G.n + P + 2) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   sep_step
   sep_step
   sep_step
@@ -148,34 +148,34 @@ theorem slRefine_meets {w : ℕ} {p : Program} {f fl cp cm orr st : ℕ}
     Assn.list m2 (wsMarks x.G.n x.C₂) by rw [hC2])
   have hRw : RfWords w x.G.n x.D.k := ⟨by
       have h1 := hwd.1; unfold SlFits at h1 ⊢
-      exact lt_of_le_of_lt (Nat.mul_le_mul (by omega) (by omega)) h1, by have := hwd.2; omega⟩
+      exact lt_of_le_of_lt (Nat.mul_le_mul (by wr_omega) (by wr_omega)) h1, by have := hwd.2; wr_omega⟩
   have hNn : (x.D.k + x.D.k + 1) * x.G.n ≤ P * x.G.n := Nat.mul_le_mul_right _ hKP
   have hNN : (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) ≤ P * P := Nat.mul_le_mul hKP hKP
   sep_apply (assn_list_replicate_split kp (x.D.k + x.D.k + 1) P (P - (x.D.k + x.D.k + 1)) 0
-    (by omega))
+    (by wr_omega))
   sep_apply (assn_list_replicate_split od (x.D.k + x.D.k + 1) P (P - (x.D.k + x.D.k + 1)) 0
-    (by omega))
+    (by wr_omega))
   sep_apply (assn_list_replicate_split ps (x.D.k + x.D.k + 1) P (P - (x.D.k + x.D.k + 1)) 0
-    (by omega))
+    (by wr_omega))
   sep_apply (assn_list_replicate_split B ((x.D.k + x.D.k + 1) * x.G.n) (P * x.G.n)
-    (P * x.G.n - (x.D.k + x.D.k + 1) * x.G.n) 0 (by omega))
+    (P * x.G.n - (x.D.k + x.D.k + 1) * x.G.n) 0 (by wr_omega))
   sep_apply (assn_list_replicate_split M ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) (P * P)
-    (P * P - (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) 0 (by omega))
-  have hBN : B + (x.D.k + x.D.k + 1) * x.G.n < 2 ^ w := by omega
+    (P * P - (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) 0 (by wr_omega))
+  have hBN : B + (x.D.k + x.D.k + 1) * x.G.n < 2 ^ w := by wr_omega
   sep_step from x
   subst hL
   have hLN : x.ord.length ≤ x.D.k + x.D.k + 1 := by
     rw [← x.ordPre_full]; exact x.length_ordPre_le _ _
   have hfit := hwd.1
   unfold SlFits at hfit
-  have hPn : P * x.G.n < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) hfit
-  have hPP : P * P < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_left _ (by omega)) hfit
-  have hKn : x.D.k * x.G.n < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_right _ (by omega)) hPn
-  have hKK : x.D.k * x.D.k < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul (by omega) (by omega)) hPP
+  have hPn : P * x.G.n < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_left _ (by wr_omega)) hfit
+  have hPP : P * P < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_left _ (by wr_omega)) hfit
+  have hKn : x.D.k * x.G.n < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul_right _ (by wr_omega)) hPn
+  have hKK : x.D.k * x.D.k < 2 ^ w := lt_of_le_of_lt (Nat.mul_le_mul (by wr_omega) (by wr_omega)) hPP
   have hLn : x.ord.length * x.G.n < 2 ^ w :=
-    lt_of_le_of_lt (Nat.mul_le_mul_right _ (by omega)) hPn
+    lt_of_le_of_lt (Nat.mul_le_mul_right _ (by wr_omega)) hPn
   have hLL : x.ord.length * x.ord.length < 2 ^ w :=
-    lt_of_le_of_lt (Nat.mul_le_mul (by omega) (by omega)) hPP
+    lt_of_le_of_lt (Nat.mul_le_mul (by wr_omega) (by wr_omega)) hPP
   have hlB : (x.out.slBM x.G.n).length = x.ord.length * x.G.n := by
     rw [TreeDecomp.length_slBM, x.out_k]
   have hlM : x.out.slDM.length = x.ord.length * x.ord.length := by
@@ -188,26 +188,26 @@ theorem slRefine_meets {w : ℕ} {p : Program} {f fl cp cm orr st : ℕ}
       Assn.list (bm + x.ord.length * x.G.n) (List.replicate ((P - x.ord.length) * x.G.n) 0) by
     rw [TreeDecomp.length_slBM]
     exact assn_list_replicate_resplit _ _ _ _ _ _ (by
-      rw [← Nat.add_mul, ← Nat.add_mul, Nat.add_sub_cancel' (by omega),
-        Nat.add_sub_cancel' (by omega)]))
-  have hKK' : x.D.k * x.D.k ≤ P * P := Nat.mul_le_mul (by omega) (by omega)
-  have hLL' : x.ord.length * x.ord.length ≤ P * P := Nat.mul_le_mul (by omega) (by omega)
+      rw [← Nat.add_mul, ← Nat.add_mul, Nat.add_sub_cancel' (by wr_omega),
+        Nat.add_sub_cancel' (by wr_omega)]))
+  have hKK' : x.D.k * x.D.k ≤ P * P := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  have hLL' : x.ord.length * x.ord.length ≤ P * P := Nat.mul_le_mul (by wr_omega) (by wr_omega)
   sep_apply (show Assn.list dm (List.replicate x.D.slDM.length 0) *
       Assn.list (dm + x.D.k * x.D.k) (List.replicate (P * P - x.D.k * x.D.k) 0) =
       Assn.list dm (List.replicate (x.ord.length * x.ord.length) 0) *
       Assn.list (dm + x.ord.length * x.ord.length)
         (List.replicate (P * P - x.ord.length * x.ord.length) 0) by
     rw [TreeDecomp.length_slDM]
-    exact assn_list_replicate_resplit _ _ _ _ _ _ (by omega))
+    exact assn_list_replicate_resplit _ _ _ _ _ _ (by wr_omega))
   sep_step from ((x.out.slBM x.G.n, List.replicate (x.ord.length * x.G.n) 0) :
     List ℕ × List ℕ)
   sep_step from ((x.out.slDM, List.replicate (x.ord.length * x.ord.length) 0) :
     List ℕ × List ℕ)
   sep_step from ((x.out.slBM x.G.n, 0) : List ℕ × ℕ)
   sep_step from ((x.out.slDM, 0) : List ℕ × ℕ)
-  have hP : P < 2 ^ w := lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (by omega)) hfit
-  have hN0 : x.D.k + x.D.k < 2 ^ w := by omega
-  have hN1 : x.D.k + x.D.k + 1 < 2 ^ w := by omega
+  have hP : P < 2 ^ w := lt_of_le_of_lt (Nat.le_mul_of_pos_right _ (by wr_omega)) hfit
+  have hN0 : x.D.k + x.D.k < 2 ^ w := by wr_omega
+  have hN1 : x.D.k + x.D.k + 1 < 2 ^ w := by wr_omega
   have hpad : (rfPad x.ord (x.D.k + x.D.k + 1)).length = x.D.k + x.D.k + 1 := length_rfPad hLN
   sep_step from ((x.keptL, 0) : List ℕ × ℕ)
   sep_step from ((rfPad x.ord (x.D.k + x.D.k + 1), 0) : List ℕ × ℕ)
@@ -225,26 +225,26 @@ theorem slRefine_meets {w : ℕ} {p : Program} {f fl cp cm orr st : ℕ}
     ((x.D.k + x.D.k + 1 - x.ord.length) * x.G.n) ((x.D.k + x.D.k + 1) * x.G.n) 0
     (by rw [← Nat.add_mul, Nat.add_sub_cancel' hLN]))
   sep_apply (assn_list_replicate_join B ((x.D.k + x.D.k + 1) * x.G.n)
-    (P * x.G.n - (x.D.k + x.D.k + 1) * x.G.n) (P * x.G.n) 0 (by omega))
+    (P * x.G.n - (x.D.k + x.D.k + 1) * x.G.n) (P * x.G.n) 0 (by wr_omega))
   sep_apply (show Assn.list M (List.replicate x.out.slDM.length 0) =
     Assn.list M (List.replicate (x.ord.length * x.ord.length) 0) by rw [hlM])
   sep_apply (assn_list_replicate_join M (x.ord.length * x.ord.length)
     ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1) - x.ord.length * x.ord.length)
-    ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) 0 (by omega))
+    ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) 0 (by wr_omega))
   sep_apply (assn_list_replicate_join M ((x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1))
-    (P * P - (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) (P * P) 0 (by omega))
+    (P * P - (x.D.k + x.D.k + 1) * (x.D.k + x.D.k + 1)) (P * P) 0 (by wr_omega))
   sep_apply (show Assn.list kp (List.replicate x.keptL.length 0) =
     Assn.list kp (List.replicate (x.D.k + x.D.k + 1) 0) by rw [RfData.length_keptL])
   sep_apply (assn_list_replicate_join kp (x.D.k + x.D.k + 1) (P - (x.D.k + x.D.k + 1)) P 0
-    (by omega))
+    (by wr_omega))
   sep_apply (show Assn.list od (List.replicate (rfPad x.ord (x.D.k + x.D.k + 1)).length 0) =
     Assn.list od (List.replicate (x.D.k + x.D.k + 1) 0) by rw [hpad])
   sep_apply (assn_list_replicate_join od (x.D.k + x.D.k + 1) (P - (x.D.k + x.D.k + 1)) P 0
-    (by omega))
+    (by wr_omega))
   sep_apply (show Assn.list ps (List.replicate (rfPos x.ord (x.D.k + x.D.k + 1)).length 0) =
     Assn.list ps (List.replicate (x.D.k + x.D.k + 1) 0) by rw [length_rfPos])
   sep_apply (assn_list_replicate_join ps (x.D.k + x.D.k + 1) (P - (x.D.k + x.D.k + 1)) P 0
-    (by omega))
+    (by wr_omega))
   sep_apply (assn_list_replicate_wsMarks m2 x.G.n x.C₂)
   sep_apply (assn_list_replicate_wsMarks mR x.G.n x.C₁)
   sep_apply (assn_list_replicate_wsMarks mS x.G.n C)
@@ -254,12 +254,12 @@ theorem slRefine_meets {w : ℕ} {p : Program} {f fl cp cm orr st : ℕ}
   unfold slRefineCost
   have f1 : (x.ord.length : ℤ) * x.G.n ≤ (2 * x.D.k + 1) * x.G.n := by
     exact_mod_cast (show x.ord.length * x.G.n ≤ (2 * x.D.k + 1) * x.G.n from
-      Nat.mul_le_mul_right _ (by omega))
+      Nat.mul_le_mul_right _ (by wr_omega))
   have f2 : (x.ord.length : ℤ) * x.ord.length ≤ (2 * x.D.k + 1) * (2 * x.D.k + 1) := by
     exact_mod_cast (show x.ord.length * x.ord.length ≤ (2 * x.D.k + 1) * (2 * x.D.k + 1) from
-      Nat.mul_le_mul (by omega) (by omega))
+      Nat.mul_le_mul (by wr_omega) (by wr_omega))
   have f3 : (0 : ℤ) ≤ x.D.k * x.G.n := by positivity
   push_cast
-  nlinarith
+  wr_nlinarith
 
 end MinorDecomp

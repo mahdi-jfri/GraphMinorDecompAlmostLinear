@@ -190,7 +190,7 @@ private theorem not_inNear_side : ¬ F.InNear F.side := by
       have hsum : F.s12 + ch1.steps + F.s21 + ch2.steps = Ω.length := F.hsum
       have hs12 := F.s12_spec.1; have hs1 := ch1.steps_spec.1
       have hs21 := F.s21_spec.1
-      have hoff1 : F.off ((ch2.i₁ + 1) % Ω.length) = 1 := F.off_add_mod (by omega)
+      have hoff1 : F.off ((ch2.i₁ + 1) % Ω.length) = 1 := F.off_add_mod (by wr_omega)
       rcases List.mem_append.mp hv with h | h
       · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp (List.mem_of_mem_take h)
         by_cases hk0 : k = 0
@@ -200,7 +200,7 @@ private theorem not_inNear_side : ¬ F.InNear F.side := by
             rwa [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₁] at this
           have hmod := (List.Nodup.getElem_inj_iff F.hΩnd).mp hkeq
           have := congrArg F.off hmod
-          rw [h0, hoff1] at this; omega
+          rw [h0, hoff1] at this; wr_omega
         by_cases hkl : k = ch2.Φ.length
         · subst hkl; rw [ch2.hlast] at hkeq
           have h0 : F.off ch2.i₂ = F.s12 + ch1.steps + F.s21 := by
@@ -208,12 +208,12 @@ private theorem not_inNear_side : ¬ F.InNear F.side := by
             rwa [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₂, Nat.add_zero] at this
           have hmod := (List.Nodup.getElem_inj_iff F.hΩnd).mp hkeq
           have := congrArg F.off hmod
-          rw [h0, hoff1] at this; omega
-        · exact ch2.hinner k (by omega) (by have := ch2.hlen; omega) (hkeq.symm ▸ List.getElem_mem _)
+          rw [h0, hoff1] at this; wr_omega
+        · exact ch2.hinner k (by wr_omega) (by have := ch2.hlen; wr_omega) (hkeq.symm ▸ List.getElem_mem _)
       · obtain ⟨d, hd, hdeq⟩ := F.mem_arcLabs.mp h
         have hmod := (List.Nodup.getElem_inj_iff F.hΩnd).mp hdeq
         have := congrArg F.off hmod
-        rw [F.off_ch2 hd, hoff1] at this; omega
+        rw [F.off_ch2 hd, hoff1] at this; wr_omega
     have hside : M.SameFaceSide ch2.C e0 ch2.side :=
       Relation.EqvGen.trans _ _ _ (Relation.EqvGen.rel _ _ (Or.inr ⟨rfl, hno2⟩)) h2
     exact ch2.face_not_side he0_sf hside
@@ -335,7 +335,7 @@ theorem mem_ch1_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : 
         · subst hk0; rw [ch1.hfirst] at hkeq
           refine hnot (F.mem_ν_iff.mpr (Or.inr (Or.inr (Or.inl ⟨0, F.s21_spec.1, ?_⟩))))
           simpa [Nat.mod_eq_of_lt ch1.hi₁] using hkeq
-        · refine hnot (F.mem_ν_iff.mpr (Or.inr (Or.inl ⟨k, by omega, by have := ch1.hlen; omega, hkeq⟩)))
+        · refine hnot (F.mem_ν_iff.mpr (Or.inr (Or.inl ⟨k, by wr_omega, by have := ch1.hlen; wr_omega, hkeq⟩)))
       · obtain ⟨d, hd, rfl⟩ := F.mem_arcLabs.mp h
         exact F.not_farMap_isNode_of_mem_Ω (List.getElem_mem _) hnot hfar
     · exact ((F.onChosenSide_iff w).mp hsF).2.1 (ch1.node_off hp hv1 hw)
@@ -347,17 +347,17 @@ theorem mem_ch1_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : 
     rcases F.mem_ν_iff.mp hv_in_ν with ⟨d, hd, rfl⟩ | ⟨k, hk0, hkm, rfl⟩ | ⟨d, hd, rfl⟩ | ⟨k, hk0, hkm, rfl⟩
     · exact F.mem_ch1_ν_of_piece_node (List.getElem_mem _) hp |> fun h => hnot h
     · rcases lt_or_eq_of_le hkm with hlt | rfl
-      · exact hnot (List.mem_append_left _ (List.mem_iff_getElem.mpr ⟨k, by simp [ch1.hlen]; omega,
+      · exact hnot (List.mem_append_left _ (List.mem_iff_getElem.mpr ⟨k, by simp [ch1.hlen]; wr_omega,
           by simp [List.getElem_take]⟩))
       · rw [ch1.hlast] at hnot
         exact hnot (List.mem_append_right _ (F.mem_arcLabs.mpr ⟨0, ch1.steps_spec.1,
           by simp [Nat.mod_eq_of_lt ch1.hi₂]⟩))
     · exact F.mem_ch1_ν_of_piece_node (List.getElem_mem _) hp |> fun h => hnot h
     · -- `v ∈ ch2.nds`, so `v ∈ ch2.ν` (or `v = Ω[ch2.i₂]` which is in `ch2.ν`), so `v` is on `ch2.C` -> not `ch1`'s side!
-      have hv2 : ch2.nds[k]'(by have := ch2.hlen; omega) ∈ ch2.ν := by
+      have hv2 : ch2.nds[k]'(by have := ch2.hlen; wr_omega) ∈ ch2.ν := by
         unfold LetterChord.ν
         rcases lt_or_eq_of_le hkm with hlt | rfl
-        · exact List.mem_append_left _ (List.mem_iff_getElem.mpr ⟨k, by simp [ch2.hlen]; omega,
+        · exact List.mem_append_left _ (List.mem_iff_getElem.mpr ⟨k, by simp [ch2.hlen]; wr_omega,
             by simp [List.getElem_take]⟩)
         · rw [ch2.hlast]
           exact List.mem_append_right _ (F.mem_arcLabs.mpr ⟨0, ch2.steps_spec.1,
@@ -380,7 +380,7 @@ theorem mem_ch1_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : 
       have ho := F.off_ch1 hd
       rcases F.mem_ν_iff.mp hv_in_ν with ⟨d', hd', heq⟩ | ⟨k, hk0, hkm, heq⟩ | ⟨d', hd', heq⟩ | ⟨k, hk0, hkm, heq⟩
       · have := congrArg F.off ((List.Nodup.getElem_inj_iff F.hΩnd).mp heq)
-        rw [F.off_arc12 hd', ho] at this; omega
+        rw [F.off_arc12 hd', ho] at this; wr_omega
       · rcases lt_or_eq_of_le hkm with hlt | rfl
         · exact ch1.hinner k hk0 hlt (heq ▸ List.getElem_mem _)
         · rw [ch1.hlast] at heq
@@ -388,9 +388,9 @@ theorem mem_ch1_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : 
             have := F.off_ch1 ch1.steps_spec.1
             rwa [Nat.add_zero, Nat.mod_eq_of_lt ch1.hi₂, Nat.add_zero] at this
           have := congrArg F.off ((List.Nodup.getElem_inj_iff F.hΩnd).mp heq)
-          rw [h0, ho] at this; omega
+          rw [h0, ho] at this; wr_omega
       · have := congrArg F.off ((List.Nodup.getElem_inj_iff F.hΩnd).mp heq)
-        rw [F.off_arc21 hd', ho] at this; omega
+        rw [F.off_arc21 hd', ho] at this; wr_omega
       · rcases lt_or_eq_of_le hkm with hlt | rfl
         · exact ch2.hinner k hk0 hlt (heq ▸ List.getElem_mem _)
         · rw [ch2.hlast] at heq
@@ -399,14 +399,14 @@ theorem mem_ch1_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : 
             rwa [Nat.add_zero, Nat.mod_eq_of_lt ch2.hi₂, Nat.add_zero] at this
           have := congrArg F.off ((List.Nodup.getElem_inj_iff F.hΩnd).mp heq)
           rw [h0, ho] at this
-          have := F.s21_spec.1; omega
+          have := F.s21_spec.1; wr_omega
 
 /-- Symmetric version: a node common to `farMap` and `ch2.piece` lies on `ch2.nds`. -/
 theorem mem_ch2_nds_of_far_and_piece {v : ℕ} (hfar : F.farMap.IsNode v) (hp : ch2.piece.IsNode v) :
     v ∈ ch2.nds := by
   -- Build the swapped `TwoChordFar ch2 ch1` and transfer.
   have hF' : TwoChordFar ch2 ch1 :=
-    ⟨F.hf_simple, fun w hw2 hw1 => F.hdisj w hw1 hw2, by have := F.hsum; omega⟩
+    ⟨F.hf_simple, fun w hw2 hw1 => F.hdisj w hw1 hw2, by have := F.hsum; wr_omega⟩
   -- `hF'.farMap.IsNode v` iff `F.farMap.IsNode v`: both have the exact same far side and labels.
   have hν_eq : ∀ u, u ∈ hF'.ν ↔ u ∈ F.ν := fun u => by
     rw [hF'.mem_ν_iff, F.mem_ν_iff]

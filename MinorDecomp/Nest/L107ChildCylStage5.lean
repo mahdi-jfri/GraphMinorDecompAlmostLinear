@@ -42,9 +42,9 @@ private lemma s5_cost_bound {n cylLen sphLen nG eLen topLen Fc ctrPortsLen vCtrL
       l107ChildCylStage5Cost n cylLen sphLen nG := by
   unfold l107ChildCylStage5Cost
   have h1 : 1 ≤ (n + 1) * (cylLen + sphLen + nG + 1) :=
-    Nat.mul_pos (by omega) (by omega)
+    Nat.mul_pos (by wr_omega) (by wr_omega)
   rw [mul_assoc] at hAll ⊢
-  omega
+  wr_omega
 
 private lemma s5_stage5_emit_heap_eq (s : L107CylCoreInput) (otn : List ℕ) (outP outRem : ℕ) :
     let B := s.d.sph s.o
@@ -82,7 +82,7 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
   obtain ⟨b, hb, htri⟩ := hplain
   refine ⟨b, hb, fun s args => ?_⟩
   let B := s.d.sph s.o
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let cylPartsL := cylParts s.T s.hR s.arcChoice s.hN s.P
   let cylEnc := encodeCylinder s.T s.hR s.arcChoice s.hN s.P
   let sphLen := B.words.length
@@ -156,11 +156,11 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
   have hF_le : 4 * B.M.F + 1 ≤ sphLen := B.sph_F_le_words
   have hC_le : 2 * B.cells.length ≤ sphLen := B.sph_cells_le_words
   have hFc_le_F : M_c.F ≤ B.M.F := B.l107PeelMap_F_le s.m hm
-  have hFc_le : 4 * M_c.F + 1 ≤ sphLen := by omega
+  have hFc_le : 4 * M_c.F + 1 ≤ sphLen := by wr_omega
   have hsurv_le : nSurv ≤ B.cells.length := by
     dsimp only [nSurv, survKs]; unfold BandSphere.l107PeelSurvKs
     exact (List.length_filter_le _ _).trans (by simp)
-  have hnSurv_le : 2 * nSurv ≤ sphLen := by omega
+  have hnSurv_le : 2 * nSurv ≤ sphLen := by wr_omega
   have hFtr_le : T_map.F ≤ M_c.F + 4 * nSurv := by
     dsimp only [T_map]; rw [s.chData.hT_map]; unfold l107ChildTracedMap
     have hbdry : (l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)).length ≤
@@ -169,7 +169,7 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
       exact (List.length_filter_le _ _).trans (by simp [nSurv, survKs, BandSphere.l107PeelOrdCells_length])
     dsimp only; rw [l107ChildRefineList_F, List.length_map]
     change M_c.F + 4 * (l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)).length ≤ _
-    omega
+    wr_omega
   have htopm := l107CylCore_top_m_le B s.m hm
   have htopLen : B.topList.length = ((B.Γ (BandSphere.top s.n)).map Fin.val).length := by
     simp [BandSphere.topList]
@@ -177,9 +177,9 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
   have hctrP_le : ctrPorts.length ≤ sphLen := by
     dsimp only [ctrPorts, BandSphere.l107PeelCtrPorts]
     split_ifs with h0
-    · have h2 : 2 < B.parts.length := by have := B.sphParts_length; omega
+    · have h2 : 2 < B.parts.length := by have := B.sphParts_length; wr_omega
       have h := partStart_add_le B.parts h2
-      rw [B.sphParts_getD_ports, s5_sph_words_eq B] at h; omega
+      rw [B.sphParts_getD_ports, s5_sph_words_eq B] at h; wr_omega
     · have hmL := htopm.2
       simp only [L107PeelInput.mCycWords, h0, ↓reduceDIte, List.length_map] at hmL ⊢
       exact hmL
@@ -189,18 +189,18 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
   have hEctr_le : E_ctr.length ≤ nE := (List.length_filter_le _ _).trans (by simp)
   have hnV_le : nV ≤ cylEnc.length := l107CylCore_graph_n_le s.hR s.arcChoice s.hN s.P
   have hp1_end_le : p1 + 2 + 2 * nE ≤ cylEnc.length := hmeta.2.2.2.2.2.2.2
-  have hnE_le : nE ≤ cylEnc.length := by omega
+  have hnE_le : nE ≤ cylEnc.length := by wr_omega
   have hgFlat_len : gFlat.length = 2 * nE := by
     dsimp only [gFlat, nE, Graph.m]
-    induction s.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
+    induction s.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
   have hp1_gt2 : 2 < p1 := by
-    have h0 : 0 < cylPartsL.length := by rw [cylParts_length]; omega
+    have h0 : 0 < cylPartsL.length := by rw [cylParts_length]; wr_omega
     have hsucc := partStart_succ cylPartsL h0
     have hs0 : partStart cylPartsL 0 = cylPartsL.length + 2 := by simp [partStart]
-    have hlen : cylPartsL.length ≥ 9 := by rw [cylParts_length]; omega
+    have hlen : cylPartsL.length ≥ 9 := by rw [cylParts_length]; wr_omega
     have h1eq : p1 = partStart cylPartsL (0 + 1) := rfl
-    rw [h1eq, hsucc]; omega
-  have hp1_le : p1 ≤ cylEnc.length := by omega
+    rw [h1eq, hsucc]; wr_omega
+  have hp1_le : p1 ≤ cylEnc.length := by wr_omega
   have hcylEnc_eq : encParts cylPartsL = cylEnc := by
     dsimp only [cylEnc, cylPartsL]; unfold encodeCylinder; rfl
   have hcylPre_len : cylPre.length = p1 := by
@@ -209,7 +209,7 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
     dsimp only [cylPre]
     rw [List.getD_eq_getElem _ 0 (by rw [hcylPre_len]; exact hp1_gt2), List.getElem_take]
     have hget : cylEnc.getD 2 0 = p1 := hmeta.2.1
-    rw [← hcylEnc_eq, List.getD_eq_getElem _ 0 (by rw [hcylEnc_eq]; omega)] at hget
+    rw [← hcylEnc_eq, List.getD_eq_getElem _ 0 (by rw [hcylEnc_eq]; wr_omega)] at hget
     exact hget
   -- Relate `p03` lengths to `out.length` and `outRem`
   let p03In : L107EmitP0To3Input := s.emitP03In otn (outRem - hdrLen)
@@ -230,7 +230,7 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
       gapL := List.ofFn (fun k => (s.gap s.o k).1), joinL := List.ofFn (fun k => s.d.join s.o k),
       rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP hm s.o k,
       masks := List.ofFn fun i : Fin s.q =>
-        l107ChildInnerMask B s.m s.q (by have := s.hmq; omega) E_ctr eList i,
+        l107ChildInnerMask B s.m s.q (by have := s.hmq; wr_omega) E_ctr eList i,
       cur0 := 0, cap := 0 }
   let p48 := l107CylP4To8Parts p48In
   let pTail := l107CylTailParts pTailIn
@@ -246,18 +246,18 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
     rw [← hencEq']; unfold encParts
     simp only [List.length_append, List.length_cons, partStarts_length, hallLen',
       List.flatten_append, List.length_append]
-    dsimp only [hdrLen]; omega
+    dsimp only [hdrLen]; wr_omega
   have houtCap_eq : l107CylOutCap s.n cylEnc.length sphLen nG =
       40 * (s.n + 1) * (cylEnc.length + sphLen + nG + 1) := by
     unfold l107CylOutCap; rfl
   have houtCap_le_rem : 40 * (s.n + 1) * (cylEnc.length + sphLen + nG + 1) ≤ outRem := by
     rw [← houtCap_eq]
-    dsimp only [outRem, outReg, L107CylCoreInput.outReg, cylEnc, sphLen, B, nG]; omega
+    dsimp only [outRem, outReg, L107CylCoreInput.outReg, cylEnc, sphLen, B, nG]; wr_omega
   have houtLen_le_cap : s.outWords.length ≤ 40 * (s.n + 1) * (cylEnc.length + sphLen + nG + 1) := by
     dsimp only [L107CylCoreInput.outWords]; exact houtLenLe
-  have hhdr_le_rem : hdrLen ≤ outRem := by omega
-  have hp03_le_cap : p03.flatten.length ≤ outRem - hdrLen := by omega
-  have hcostAll := l107CylCore_emit_cost_le (by have := s.hmq; omega)
+  have hhdr_le_rem : hdrLen ≤ outRem := by wr_omega
+  have hp03_le_cap : p03.flatten.length ≤ outRem - hdrLen := by wr_omega
+  have hcostAll := l107CylCore_emit_cost_le (by have := s.hmq; wr_omega)
     (heList_le.trans hnE_le) htop_le hFc_le hctrP_le (hVctr_le.trans hnV_le) (hEctr_le.trans hnE_le)
     hnSurv_le hFtr_le (s5_survOut_le_p03 p03In)
     (by dsimp only [hdrLen] at hsumOut; exact hsumOut) houtLen_le_cap
@@ -292,8 +292,8 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
   have hfreeOut : Assn.free outP outRem =
       Assn.free outP 6 * Assn.free (outP + 6) 5 * Assn.free (outP + 11) hdrTail *
       Assn.free (outP + hdrLen) (outRem - hdrLen) := by
-    have h11 : 11 + hdrTail = hdrLen := by dsimp only [hdrLen, nParts, hdrTail]; omega
-    rw [← h11]; exact s5_free_out_split outP hdrTail outRem (by omega)
+    have h11 : 11 + hdrTail = hdrLen := by dsimp only [hdrLen, nParts, hdrTail]; wr_omega
+    rw [← h11]; exact s5_free_out_split outP hdrTail outRem (by wr_omega)
   have hskLen : (survKs.map Fin.val).length = nSurv := List.length_map ..
   have hrcT0L : (mapT0Table R_c_map.toMap).length = M_c.F := mapT0Table_length _
   have hrcT1L : (mapT1Table R_c_map.toMap).length = M_c.F := mapT1Table_length _
@@ -363,24 +363,24 @@ public theorem l107ChildCylStage5_meets {w : ℕ} {p : Program} {f emitP03P : �
             x.p03In.otn x.p03In.vInv x.p03In.eInv).length x.p03In.survKs.length + 400 ≤
           x.budget := by
       refine ⟨hargs, by rw [hcylPre_len]; exact hp1_gt2, hcylPre_get2, hw2, h3nW, s.hmq, rfl,
-        by change cylP + cylPre.length < 2 ^ w; omega,
-        by change cylP + p1 + 2 + gFlat.length < 2 ^ w; omega,
+        by change cylP + cylPre.length < 2 ^ w; wr_omega,
+        by change cylP + p1 + 2 + gFlat.length < 2 ^ w; wr_omega,
         by change sphP + (encParts B.parts).length < 2 ^ w; rw [s5_sph_words_eq B]; exact hsphP,
-        by dsimp only [x]; omega, by dsimp only [x]; omega,
-        by change bPeel + 2 * sphLen + otn.length < 2 ^ w; omega,
-        by dsimp only [x]; omega, by change bSets + nV + eList.length < 2 ^ w; omega,
-        by change bSets + nV + nE + V_ctr.length < 2 ^ w; omega,
-        by change bSets + 2 * nV + nE + E_ctr.length < 2 ^ w; omega,
-        by change bSets + 2 * nV + 2 * nE + vInv.length < 2 ^ w; omega,
-        by change bSets + 3 * nV + 2 * nE + eInv.length < 2 ^ w; omega,
-        by change bSets + 4 * nV + 4 * nE + (survKs.map Fin.val).length < 2 ^ w; omega,
-        by dsimp only [x]; omega, by change bMaps + B.topList.length < 2 ^ w; omega,
-        by change bMaps + sphLen + ctrPorts.length < 2 ^ w; omega,
+        by dsimp only [x]; wr_omega, by dsimp only [x]; wr_omega,
+        by change bPeel + 2 * sphLen + otn.length < 2 ^ w; wr_omega,
+        by dsimp only [x]; wr_omega, by change bSets + nV + eList.length < 2 ^ w; wr_omega,
+        by change bSets + nV + nE + V_ctr.length < 2 ^ w; wr_omega,
+        by change bSets + 2 * nV + nE + E_ctr.length < 2 ^ w; wr_omega,
+        by change bSets + 2 * nV + 2 * nE + vInv.length < 2 ^ w; wr_omega,
+        by change bSets + 3 * nV + 2 * nE + eInv.length < 2 ^ w; wr_omega,
+        by change bSets + 4 * nV + 4 * nE + (survKs.map Fin.val).length < 2 ^ w; wr_omega,
+        by dsimp only [x]; wr_omega, by change bMaps + B.topList.length < 2 ^ w; wr_omega,
+        by change bMaps + sphLen + ctrPorts.length < 2 ^ w; wr_omega,
         by change outP + (9 + 3 * s.q + 2 * nG + (1 + (survKs.map Fin.val).length) + 2) + (outRem - hdrLen) < 2 ^ w
-           rw [hskLen]; dsimp only [outP, outRem, hdrLen, nParts] at *; omega,
-        by change (mapT1Table R_c_map.toMap).length = (mapT0Table R_c_map.toMap).length; omega,
-        by change (mapT2Table R_c_map.toMap).length = (mapT0Table R_c_map.toMap).length; omega,
-        by change (nodeMapLabEnc R_c_map).length = (mapT0Table R_c_map.toMap).length; omega,
+           rw [hskLen]; dsimp only [outP, outRem, hdrLen, nParts] at *; wr_omega,
+        by change (mapT1Table R_c_map.toMap).length = (mapT0Table R_c_map.toMap).length; wr_omega,
+        by change (mapT2Table R_c_map.toMap).length = (mapT0Table R_c_map.toMap).length; wr_omega,
+        by change (nodeMapLabEnc R_c_map).length = (mapT0Table R_c_map.toMap).length; wr_omega,
         hp03_le_cap, heListDom, htopDom, hctrPDom, hvCtrDom, heCtrDom, hsurvDom, hcost5⟩
     rw [hcylFoc, s5_split_load s.toPeelInput bLoad, s5_split_peel s.toPeelInput bPeel outM inTop otn,
       s5_split_sets s bSets, s5_split_maps s bMaps, hfreeOut, htopLen', hszCap]

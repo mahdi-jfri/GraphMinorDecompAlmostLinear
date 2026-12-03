@@ -10,7 +10,7 @@ relaxedAutoImplicit = false
 [[require]]
 name = "wordram"
 git = "https://github.com/mahdi-jfri/WordRam.git"
-rev = "dad802a07add6ec78cf79f1a4991f567af99d5ab"
+rev = "addc501ef0132e591020f5977b0233281fb5ab3b"
 
 # The formalization of the Graph Minors series (https://github.com/mahdi-jfri/GraphMinor).
 [[require]]

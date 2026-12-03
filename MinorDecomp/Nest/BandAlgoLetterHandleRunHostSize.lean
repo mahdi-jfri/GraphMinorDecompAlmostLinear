@@ -241,9 +241,9 @@ private lemma getLastD_eq_last {l : List ℕ} (h : 0 < l.length) :
 private lemma sum_range_le {f : ℕ → ℕ} {k n : ℕ} (h : k ≤ n) :
     ((List.range k).map f).sum ≤ ((List.range n).map f).sum := by
   have : List.range n = List.range k ++ (List.range (n - k)).map (k + ·) := by
-    rw [← List.range_add]; congr 1; omega
+    rw [← List.range_add]; congr 1; wr_omega
   rw [this, List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 public section
 
@@ -279,13 +279,13 @@ theorem lhRunHostReadSizeVal_eq (idx : Lemma107Idx) (st : LetterHandleStripOut)
       List.map_cons, List.map_nil, List.sum_cons, List.sum_nil,
       LhRunSpherePtrs.chDesc, LhRunChordPtrs.desc, List.cons_append, List.nil_append]
     simp [List.getD]
-    omega
+    wr_omega
   dsimp only [lhRunHostReadSizeVal]
   rw [hB]
   simp only [lhRunHostSizeValA, lhRunHostSizeValC, lhRunHostSize,
     LhRunCropPtrs.desc, LhRunRectPtrs.desc, LhRunRefOnePtrs.desc, LhRunSpherePtrs.desc,
     List.getD_cons_zero, List.getD_cons_succ]
-  omega
+  wr_omega
 
 theorem lhRunHostReadSizeA_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some lhRunHostReadSizeA) :
@@ -295,25 +295,25 @@ theorem lhRunHostReadSizeA_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lhRunHostReadSizeACost]
   have hVal' : lhRunHostSizeValA x.dRcA x.dRcB x.dRfA x.dRfRA x.dRfRB x.dSp < 2 ^ w := hVal
   dsimp only [lhRunHostSizeValA] at hVal'
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega)] at hVal'
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega)] at hVal'
   sep_run
   dsimp only [lhRunHostSizeValA]
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega)]
-  omega
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega)]
+  wr_omega
 
 theorem lhRunHostReadSizeB_meets {w : ℕ} {p : Program} {fn : ℕ}
     (hp : p.procs[fn]? = some lhRunHostReadSizeB) :
@@ -326,18 +326,18 @@ theorem lhRunHostReadSizeB_meets {w : ℕ} {p : Program} {fn : ℕ}
      j ≤ 8, 30 * (8 - j) + 4, [Assn.list pChD dCh]⟩)
   · have hle : ((List.range (j + 1)).map fun k =>
         dCh.getD (6 * k + 2) 0 + dCh.getD (6 * k + 3) 0).sum ≤ lhRunHostSizeValB dCh :=
-      sum_range_le (by omega)
+      sum_range_le (by wr_omega)
     rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
       List.sum_singleton] at hle
-    have h2 : dCh.getD (6 * j + 2) 0 = dCh[6 * j + 2]'(by omega) :=
-      List.getD_eq_getElem _ _ (by omega)
-    have h3 : dCh.getD (6 * j + 3) 0 = dCh[6 * j + 3]'(by omega) :=
-      List.getD_eq_getElem _ _ (by omega)
+    have h2 : dCh.getD (6 * j + 2) 0 = dCh[6 * j + 2]'(by wr_omega) :=
+      List.getD_eq_getElem _ _ (by wr_omega)
+    have h3 : dCh.getD (6 * j + 3) 0 = dCh[6 * j + 3]'(by wr_omega) :=
+      List.getD_eq_getElem _ _ (by wr_omega)
     rw [h2, h3] at hle
     sep_run
     rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
       List.sum_singleton, h2, h3]
-    omega
+    wr_omega
   · sep_run
 
 theorem lhRunHostReadSizeC_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -347,27 +347,27 @@ theorem lhRunHostReadSizeC_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lhRunHostReadSizeCCost]
   have hVal' : lhRunHostSizeValC x.dCr x.dRcA x.dRcB x.dSp < 2 ^ w := hVal
   dsimp only [lhRunHostSizeValC] at hVal'
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega)] at hVal'
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega)] at hVal'
   sep_run
   dsimp only [lhRunHostSizeValC]
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega),
-    List.getD_eq_getElem _ _ (by omega)]
-  omega
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
+    List.getD_eq_getElem _ _ (by wr_omega)]
+  wr_omega
 
 theorem lhRunHostReadSize_meets {w : ℕ} {p : Program} {fn readA readB readC : ℕ}
     (hp : p.procs[fn]? = some (lhRunHostReadSize readA readB readC))

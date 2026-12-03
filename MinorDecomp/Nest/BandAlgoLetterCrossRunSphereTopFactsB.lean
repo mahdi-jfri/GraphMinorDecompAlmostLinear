@@ -69,7 +69,7 @@ private lemma cycleMarkArray_eq_lcOnCycleMaskDet {M : Map} (hM : M.IsClosed)
   apply List.ext_getElem
   · rw [hLen]; simp [lcOnCycleMaskDet]
   · intro i hi1 hi2
-    have hiF : i < M.F := by omega
+    have hiF : i < M.F := by wr_omega
     have hgi : (cycleMarkArray M C)[i]'hi1 = (cycleMarkArray M C).getD i 0 :=
       (List.getD_eq_getElem _ _ hi1).symm
     obtain ⟨hiff, h01⟩ := hSpec ⟨i, hiF⟩
@@ -84,7 +84,7 @@ private lemma cycleMarkArray_eq_lcOnCycleMaskDet {M : Map} (hM : M.IsClosed)
     · simp only [hon, ↓reduceIte]
       rcases h01 with h0 | h1
       · exact h0
-      · exact absurd (hiff.mp (by rw [h1]; omega)) hon
+      · exact absurd (hiff.mp (by rw [h1]; wr_omega)) hon
 
 private lemma lcArcAvoiding_len_le (C : Cycle) (u v : ℕ) (avoid : List ℕ) :
     (lcCycleArcAvoiding C u v avoid).edges.length ≤ C.verts.length ∧
@@ -92,7 +92,7 @@ private lemma lcArcAvoiding_len_le (C : Cycle) (u v : ℕ) (avoid : List ℕ) :
   unfold lcCycleArcAvoiding; dsimp only
   have hiu : C.verts.idxOf u ≤ C.verts.length := List.idxOf_le_length
   have hiv : C.verts.idxOf v ≤ C.verts.length := List.idxOf_le_length
-  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> omega
+  split_ifs <;> simp only [List.length_reverse, List.length_map, List.length_range] <;> wr_omega
 
 private lemma lcMidPath_len_le (radX : Path) (ax bx : ℕ) (mid : Path)
     (radY : Path) (ay by_ : ℕ)
@@ -105,7 +105,7 @@ private lemma lcMidPath_len_le (radX : Path) (ax bx : ℕ) (mid : Path)
   unfold lcMidPath
   simp only [Path.append, Path.reverse, Path.subpath, List.length_append, List.length_reverse,
     List.length_tail, List.length_map, List.length_range]
-  omega
+  wr_omega
 
 private lemma gluePathsToCycle_verts_eq_edges_flat (segs : List Path)
     (h : ∀ P ∈ segs, 1 ≤ P.verts.length ∧ P.edges.length = P.verts.length - 1) :
@@ -116,7 +116,7 @@ private lemma gluePathsToCycle_verts_eq_edges_flat (segs : List Path)
     have hP := h P (by simp)
     have hPs := ih (fun Q hQ => h Q (by simp [hQ]))
     simp only [gluePathsToCycle, List.flatMap_cons, List.length_append, List.length_dropLast] at hPs ⊢
-    omega
+    wr_omega
 
 private lemma traceCycleDet_len_le (D : Cycle) (isN : ℕ → Bool) (ec : ℕ → ℕ)
     (ch : ℕ → ℕ → ℕ → ℕ) :
@@ -133,7 +133,7 @@ private lemma list_flatten_len_le_mul {α : Type*} (ls : List (List α)) (B : �
     have hx := h x (by simp)
     have hxs := ih (fun l hl => h l (by simp [hl]))
     simp only [List.flatten_cons, List.length_append, List.length_cons, Nat.succ_mul]
-    omega
+    wr_omega
 
 private lemma list_flatten_len_eq_mul {α : Type*} (ls : List (List α)) (B : ℕ)
     (h : ∀ l ∈ ls, l.length = B) : ls.flatten.length = ls.length * B := by
@@ -143,7 +143,7 @@ private lemma list_flatten_len_eq_mul {α : Type*} (ls : List (List α)) (B : �
     have hx := h x (by simp)
     have hxs := ih (fun l hl => h l (by simp [hl]))
     simp only [List.flatten_cons, List.length_append, List.length_cons, Nat.succ_mul]
-    omega
+    wr_omega
 
 private lemma lcRunSph_levels_ptr_bounds {w hp n nG mG S : ℕ}
     (hTot : hp + lcRunSphereTotalSpace n nG mG S < 2 ^ w) (hS11 : 11 ≤ S) :
@@ -173,7 +173,7 @@ private lemma lcRunSph_levels_ptr_bounds {w hp n nG mG S : ℕ}
   generalize (3 * n + 2) * S = LS at hTot ⊢
   generalize (3 * n + 2) * nG = Ln at hTot ⊢
   generalize (3 * n + 2) * mG = Lm at hTot ⊢
-  omega
+  wr_omega
 
 private lemma lcRunSph_fits_ptr_bounds {w hp n nG mG S : ℕ}
     (hTot : hp + lcRunSphereTotalSpace n nG mG S < 2 ^ w) (_hS11 : 11 ≤ S)
@@ -216,20 +216,20 @@ private lemma lcRunSph_fits_ptr_bounds {w hp n nG mG S : ℕ}
   generalize (3 * n + 2) * S = LS at hTot ⊢
   generalize (3 * n + 2) * nG = Ln at hTot ⊢
   generalize (3 * n + 2) * mG = Lm at hTot ⊢
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
-private lemma lcRunSph_pred_le' {e v S : ℕ} (h1 : e + 1 = v) (h2 : v ≤ S) : e ≤ S := by omega
+private lemma lcRunSph_pred_le' {e v S : ℕ} (h1 : e + 1 = v) (h2 : v ≤ S) : e ≤ S := by wr_omega
 
 private lemma lcRunSph_segs_edges_le {e1 e2 e3 e4 rA rB xA yA xB yB c S : ℕ}
     (h1e : e1 ≤ xA + rA + yA) (h2e : e2 ≤ c) (h3e : e3 ≤ xB + rB + yB) (h4e : e4 ≤ c)
     (hrA : rA ≤ S) (hrB : rB ≤ S) (hxA : xA ≤ S) (hyA : yA ≤ S)
     (hxB : xB ≤ S) (hyB : yB ≤ S) (hc : c ≤ S) :
-    e1 + (e2 + (e3 + e4)) ≤ 8 * S := by omega
+    e1 + (e2 + (e3 + e4)) ≤ 8 * S := by wr_omega
 
 private lemma lcRunSph_segs_flat_le {v1 e1 v2 e2 v3 e3 v4 e4 rA rB xA yA xB yB c S : ℕ}
     (h1v : v1 ≤ xA + rA + yA) (h1e : e1 ≤ xA + rA + yA)
@@ -238,14 +238,14 @@ private lemma lcRunSph_segs_flat_le {v1 e1 v2 e2 v3 e3 v4 e4 rA rB xA yA xB yB c
     (h4e : e4 ≤ c) (h4v : v4 ≤ c + 1)
     (hrA : rA ≤ S) (hrB : rB ≤ S) (hxA : xA ≤ S) (hyA : yA ≤ S)
     (hxB : xB ≤ S) (hyB : yB ≤ S) (hc : c ≤ S) :
-    v1 + (v2 + (v3 + v4)) ≤ 8 * S + 4 ∧ e1 + (e2 + (e3 + e4)) ≤ 8 * S := by omega
+    v1 + (v2 + (v3 + v4)) ≤ 8 * S + 4 ∧ e1 + (e2 + (e3 + e4)) ≤ 8 * S := by wr_omega
 
 private lemma lcRunSph_lvl_2i8i {n i : ℕ} (hn : 10 ≤ n) (hi : i < 3 * n + 2) :
-    2 + i < 8 * n ∧ 8 * n - 3 - i < 8 * n ∧ i ≤ 3 * n + 2 := by omega
+    2 + i < 8 * n ∧ 8 * n - 3 - i < 8 * n ∧ i ≤ 3 * n + 2 := by wr_omega
 
 private lemma lcRunSph_lvl_rays {r K jA jB : ℕ}
     (h2r : 2 * r ≤ K) (hjA : jA < r) (hjB : jB < r) :
-    jA < K ∧ r + jA < K ∧ jB < K ∧ r + jB < K := by omega
+    jA < K ∧ r + jA < K ∧ jB < K ∧ r + jB < K := by wr_omega
 
 /-! ## 2. Levels Output Identification & Precondition Bridge -/
 
@@ -282,13 +282,13 @@ theorem lcRunSph_levels_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hS := lcRunSph_S_basic idx st hF
   have hn10 := hF.hn10; have h2r := hF.h2r_K; have hsel := hF.hSelAll; have hrails := hF.hRailsS
   have hSph := hF.hSphMap
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set u := lcRunSphLevelsIn idx st ptCrop ptRect
-  set L := 3 * idx.n + 2
-  set S := lcRunSphereSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set u := lcRunSphLevelsIn idx st ptCrop ptRect
+  wr_set L := 3 * idx.n + 2
+  wr_set S := lcRunSphereSize idx st
   have hCycAt : ∀ i (hi : i < L), u.cycleAt i = sp.D.getD i ⟨[], []⟩ ∧
       (u.cycleAt i).verts.length ≤ 8 * S ∧ (u.cycleAt i).edges.length ≤ 8 * S ∧
       u.gamAt i = sp.Γ.getD i [] ∧ (u.gamAt i).length ≤ 8 * S := by
@@ -474,16 +474,16 @@ theorem lcRunSph_levels_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
     rw [hSideEq i hiL]; rfl
   have hCoreVTop : u.coreVAt (u.L - 1) = sp.coreVTop := by
     have htop : u.L - 1 = 3 * idx.n + 1 := by
-      unfold LcRunSphereLevelsInput.L; dsimp only [u, lcRunSphLevelsIn]; omega
-    have htopLt : 3 * idx.n + 1 < L := by omega
+      unfold LcRunSphereLevelsInput.L; dsimp only [u, lcRunSphLevelsIn]; wr_omega
+    have htopLt : 3 * idx.n + 1 < L := by wr_omega
     rw [htop, hMasks.2.2.2.1, hSideEq _ htopLt]
     unfold LcRunSphereLevelsInput.coreVAt
     have hA : u.A_sph.toMap.IsClosed := hSph.1.1
     rw [cycleMarkArray_eq_lcOnCycleMaskDet hA, (hCycAt _ htopLt).2.2.2.1]; rfl
   have hCoreETop : u.coreEAt (u.L - 1) = sp.coreETop := by
     have htop : u.L - 1 = 3 * idx.n + 1 := by
-      unfold LcRunSphereLevelsInput.L; dsimp only [u, lcRunSphLevelsIn]; omega
-    have htopLt : 3 * idx.n + 1 < L := by omega
+      unfold LcRunSphereLevelsInput.L; dsimp only [u, lcRunSphLevelsIn]; wr_omega
+    have htopLt : 3 * idx.n + 1 < L := by wr_omega
     rw [htop, hMasks.2.2.2.2, ← hAllCoreE]
     unfold LcRunSphereLevelsInput.allCoreE
     rw [List.getD_eq_getElem _ _ (by simp [LcRunSphereLevelsInput.L, u, lcRunSphLevelsIn]),
@@ -499,7 +499,7 @@ theorem lcRunSph_levels_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
       rw [hdi]; exact (hCycAt i hiL).2.1
     rw [List.length_map, hSph.2.2.2.2.2.2.2.2.2.1] at h1
     have : L * (8 * S) = 8 * L * S := by ring
-    omega
+    wr_omega
   have hDEFlat : (sp.D.map Cycle.edges).flatten.length ≤ 8 * L * S := by
     have h1 := list_flatten_len_le_mul (sp.D.map Cycle.edges) (8 * S) fun l hl => by
       rcases List.mem_map.mp hl with ⟨D, hD, rfl⟩
@@ -510,7 +510,7 @@ theorem lcRunSph_levels_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
       rw [hdi]; exact (hCycAt i hiL).2.2.1
     rw [List.length_map, hSph.2.2.2.2.2.2.2.2.2.1] at h1
     have : L * (8 * S) = 8 * L * S := by ring
-    omega
+    wr_omega
   have hGamFlat : sp.Γ.flatten.length ≤ 8 * L * S := by
     have h1 := list_flatten_len_le_mul sp.Γ (8 * S) fun l hl => by
       rcases List.mem_iff_getElem.mp hl with ⟨i, hi, rfl⟩
@@ -520,7 +520,7 @@ theorem lcRunSph_levels_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
       rw [hgi]; exact (hCycAt i hiL).2.2.2.2
     rw [hSph.2.2.2.2.2.2.2.2.2.2.1] at h1
     have : L * (8 * S) = 8 * L * S := by ring
-    omega
+    wr_omega
   have hInVFlat : sp.insideV.flatten.length = L * idx.S.graph.n := by
     have h1 := list_flatten_len_eq_mul sp.insideV idx.S.graph.n fun l hl => by
       rw [hMasks.1] at hl; rcases List.mem_map.mp hl with ⟨_, _, rfl⟩
@@ -559,13 +559,13 @@ theorem lcRunSph_levels_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
     lcRunSph_map_out_eq idx st ptCrop ptRect ptRef hF
   have hn10 := hF.hn10; have hs := hF.hs; have h2r := hF.h2r_K
   have hsel := hF.hSelAll; have hrails := hF.hRailsS; have hSph := hF.hSphMap
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set u := lcRunSphLevelsIn idx st ptCrop ptRect
-  set nG := idx.S.graph.n; set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set u := lcRunSphLevelsIn idx st ptCrop ptRect
+  wr_set nG := idx.S.graph.n; wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
   have hTotLt : hp + lcRunSphereTotalSpace idx.n nG mG S < 2 ^ w :=
     Nat.lt_of_le_of_lt (Nat.add_le_add_left hSp hp) (Nat.lt_of_le_of_lt (Nat.le_add_right _ rem) hHp)
   obtain ⟨hPrep8n, hPasteLt, hCellsLt, hLvlLt, hCutLt, hSegBufLt, h8n, h2S2, _⟩ :=
@@ -578,7 +578,7 @@ theorem lcRunSph_levels_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
   rcases hRc with ⟨hRcDesc, _, _, hRcSel, hRcRails, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
   have hLsLen : 9 + 2 * idx.s + 2 * idx.K ≤ u.ls.length := by
     have := cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
-    dsimp only [u, lcRunSphLevelsIn]; omega
+    dsimp only [u, lcRunSphLevelsIn]; wr_omega
   have hDescCr : u.dCrop.length = 46 ∧ u.dCrop[20]! = u.pBX0 ∧
       u.dCrop[21]! = u.pBY0 ∧ u.dCrop[26]! = u.g := by
     simp [u, lcRunSphLevelsIn, lcRunCropDesc]
@@ -812,12 +812,12 @@ theorem lcRunSph_desc_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripOu
     rw [hbk.2.2.2.2.2.2.2.2.2.2.1, List.length_append, List.length_drop, List.length_take,
       List.length_rotate, hYbL]
     have ha0 := hbk.1; have hb0 := hbk.2.1
-    omega
+    wr_omega
   have h4S4 : 4 * lcRunSphereSize idx st + 4 < 2 ^ w := by
     have : 4 * lcRunSphereSize idx st + 4 ≤
         lcRunSphereTotalSpace idx.n idx.S.graph.n idx.S.graph.m (lcRunSphereSize idx st) := by
-      unfold lcRunSphereTotalSpace lcRunSphereMapSpace; omega
-    omega
+      unfold lcRunSphereTotalSpace lcRunSphereMapSpace; wr_omega
+    wr_omega
   dsimp only [lcRunSphDescBIn]
   refine ⟨rfl, by simp [lcRunRectDesc],
     by simp [lcRunRectDesc], by simp [lcRunRectDesc], by simp [lcRunRectDesc], by simp [lcRunRectDesc],
@@ -830,12 +830,12 @@ theorem lcRunSph_desc_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripOu
   · have := hS.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
   · have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
 
 /-- The 75-word descriptor produced by `lcRunSphereWriteDesc` equals `lcRunSphereDesc idx st ptSp`. -/
 theorem lcRunSph_desc_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -955,7 +955,7 @@ theorem lcRunSph_ptrs_fits (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripO
   have hPB := lcRunSph_fits_ptr_bounds hTotLt hS.1 hS.2.2.2.2.1 hS.2.2.2.2.2.1
   have hbk := hF.hBanks
   have hSph := hF.hSphMap
-  set S := lcRunSphereSize idx st
+  wr_set S := lcRunSphereSize idx st
   have hXbL : (letterCrossSphereDet idx (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)
       (letterCrossRefineDet (letterCrossCropDet idx)
@@ -988,12 +988,12 @@ theorem lcRunSph_ptrs_fits (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripO
     rw [hbk.2.2.2.2.2.2.2.2.2.2.1, List.length_append, List.length_drop, List.length_take,
       List.length_rotate, hYbE]
     have ha0 := hbk.1; have hb0 := hbk.2.1; have hOm := hS.2.2.2.2.2.2.1
-    omega
+    wr_omega
   have hOmCL : (letterCrossSphereDet idx (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)
       (letterCrossRefineDet (letterCrossCropDet idx)
         (letterCrossRectDet idx (letterCrossCropDet idx) st))).Ωc.length ≤ 4 * S + 4 := by
-    rw [hbk.2.2.2.2.2.2.2.2.2.2.2.1]; simp only [List.length_append]; omega
+    rw [hbk.2.2.2.2.2.2.2.2.2.2.2.1]; simp only [List.length_append]; wr_omega
   have hLamL : (letterCrossSphereDet idx (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)
       (letterCrossRefineDet (letterCrossCropDet idx)
@@ -1001,7 +1001,7 @@ theorem lcRunSph_ptrs_fits (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripO
     rw [hbk.2.2.2.2.2.2.2.2.2.2.2.2.1]; simp only [List.length_append, List.length_reverse]
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have := hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
   have hPhiLe : ∀ (P : Path) (isN : ℕ → Bool) (ec : ℕ → ℕ) (ch : ℕ → ℕ → ℕ → ℕ),
       (tracePathDet P isN ec ch).1.length ≤ (tracePathDet P isN ec ch).2.length := fun _ _ _ _ => by
     simp [tracePathDet]

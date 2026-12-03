@@ -243,12 +243,12 @@ private lemma list8_eq_pts (a x0 x1 x2 x3 x4 x5 x6 x7 : ℕ) :
       (a ↦ x0) * (a + 1 ↦ x1) * (a + 2 ↦ x2) * (a + 3 ↦ x3) *
       (a + 4 ↦ x4) * (a + 5 ↦ x5) * (a + 6 ↦ x6) * (a + 7 ↦ x7) := by
   simp only [Assn.list, mul_one]
-  have h2 : a + 1 + 1 = a + 2 := by omega
-  have h3 : a + 2 + 1 = a + 3 := by omega
-  have h4 : a + 3 + 1 = a + 4 := by omega
-  have h5 : a + 4 + 1 = a + 5 := by omega
-  have h6 : a + 5 + 1 = a + 6 := by omega
-  have h7 : a + 6 + 1 = a + 7 := by omega
+  have h2 : a + 1 + 1 = a + 2 := by wr_omega
+  have h3 : a + 2 + 1 = a + 3 := by wr_omega
+  have h4 : a + 3 + 1 = a + 4 := by wr_omega
+  have h5 : a + 4 + 1 = a + 5 := by wr_omega
+  have h6 : a + 5 + 1 = a + 6 := by wr_omega
+  have h7 : a + 6 + 1 = a + 7 := by wr_omega
   rw [h2, h3, h4, h5, h6, h7]
   ac_rfl
 
@@ -276,14 +276,14 @@ private lemma refineCellDet_F_le (M : NodeMap) (c : Cell) : (refineCellDet M c).
         cases l2 with
         | nil =>
           simp only [refineCellAtCorners, NodeMap.addEdge, Map.addEdge]
-          omega
+          wr_omega
         | cons d l3 =>
           cases l3 with
           | nil =>
             simp only [refineCellAtCorners, NodeMap.addEdge, Map.addEdge]
-            omega
+            wr_omega
           | cons _ _ => simp [refineCellAtCorners]
-  · omega
+  · wr_omega
 
 private lemma refineCellsListDet_F_le (M : NodeMap) (cs : List Cell) :
     (refineCellsListDet M cs).F ≤ M.F + 12 * cs.length := by
@@ -293,20 +293,20 @@ private lemma refineCellsListDet_F_le (M : NodeMap) (cs : List Cell) :
     simp only [refineCellsListDet, List.length_cons]
     have h1 := ih (refineCellDet M c)
     have h2 := refineCellDet_F_le M c
-    omega
+    wr_omega
 
 private lemma refineOrdCellsDet_F_le (M : NodeMap) (cells : List Cell) (center : ℕ) :
     (refineOrdCellsDet M cells center).F ≤ M.F + 12 * cells.length := by
   unfold refineOrdCellsDet
   dsimp only
-  set ordCells := ((List.finRange cells.length).filter fun i => decide (i.1 ≠ center)).map
+  wr_set ordCells := ((List.finRange cells.length).filter fun i => decide (i.1 ≠ center)).map
     fun i => cells[i]
   have h1 := refineCellsListDet_F_le M ordCells
   have hlen : ordCells.length ≤ cells.length := by
     dsimp only [ordCells]
     rw [List.length_map]
     exact (List.length_filter_le _ _).trans (by simp)
-  omega
+  wr_omega
 
 private lemma lcPasteNDet_F_le (M₁ M₂ : NodeMap) (x₁ x₂ : ℕ) :
     (lcPasteNDet M₁ M₂ x₁ x₂).1.F ≤ M₁.F + M₂.F := by
@@ -315,8 +315,8 @@ private lemma lcPasteNDet_F_le (M₁ M₂ : NodeMap) (x₁ x₂ : ℕ) :
   · dsimp only [NodeMap.pasteN, NodeMap.renumber, Map.renumber, NodeMap.pasteSimpleFace]
     have h1 := surfCount_le (M₁.outFace ⟨x₁, h.choose⟩) M₁.F
     have h2 := surfCount_le (M₂.outFace ⟨x₂, h.choose_spec.choose⟩) M₂.F
-    omega
-  · dsimp only; omega
+    wr_omega
+  · dsimp only; wr_omega
 
 private lemma ascCompactList_len_le (n : ℕ) (mask : List ℕ) :
     (ascCompactList n mask).length ≤ n := by
@@ -332,8 +332,8 @@ private lemma cropOuterCellsDet_bounds (cells : List Cell) (shrunk : List ℕ)
     (out.map Cell.edges).flatten.length ≤ (cells.map Cell.edges).flatten.length := by
   unfold cropOuterCellsDet
   dsimp only
-  set keptOut := (keptFlagsBySide M side).map Fin.val
-  set f : ℕ → Option Cell := fun i =>
+  wr_set keptOut := (keptFlagsBySide M side).map Fin.val
+  wr_set f : ℕ → Option Cell := fun i =>
     let sf := shrunk.getD i 0
     if side.getD sf 0 == 1 then
       let c := cells.getD i emptyCell
@@ -354,7 +354,7 @@ private lemma cropOuterCellsDet_bounds (cells : List Cell) (shrunk : List ℕ)
       | cons i rest ih =>
         simp only [List.filterMap_cons, List.map_cons, List.flatten_cons, List.length_append]
         cases hfi : f i with
-        | none => simp only; omega
+        | none => simp only; wr_omega
         | some c' =>
           simp only [List.map_cons, List.flatten_cons, List.length_append]
           have hgc : g c' = g (cells.getD i emptyCell) := by
@@ -363,7 +363,7 @@ private lemma cropOuterCellsDet_bounds (cells : List Cell) (shrunk : List ℕ)
             cases hfi
             cases hc : cells.getD i emptyCell
             simp [hg]
-          rw [hgc]; omega
+          rw [hgc]; wr_omega
     have hmap : (List.range cells.length).map (fun i => cells.getD i emptyCell) = cells := by
       apply List.ext_getElem (by simp)
       intro i h1 h2
@@ -399,10 +399,10 @@ public theorem lpRunMain_crop_bounds (I : Lemma107PlanarInput) (hpre : I.Pre lem
   have hn_le_r : I.n ≤ I.r := by
     have hD : 1 ≤ wallBandStepD I.p := by
       unfold wallBandStepD bandStepD
-      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); omega
+      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); wr_omega
     have hr := hf.cc.hr
     have hmul : 1 * I.n ≤ lemma107PlanarD I.p * I.n := Nat.mul_le_mul_right I.n hD
-    omega
+    wr_omega
   have hS_n : (planarCropDet I).S_g.graph.n = (planarCropDet I).keptV.length := by
     simp [planarCropDet, compactSocietyDet, compactGraphDet]
   have hS_m : (planarCropDet I).S_g.graph.m = (planarCropDet I).keptE.length := by
@@ -426,15 +426,15 @@ public theorem lpRunMain_crop_bounds (I : Lemma107PlanarInput) (hpre : I.Pre lem
     have hfm : ∀ ls : List (ℕ × ℕ), (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
       intro ls; induction ls with
       | nil => simp
-      | cons _ _ ih => simp [ih]; omega
-    rw [hfm]; omega
+      | cons _ _ ih => simp [ih]; wr_omega
+    rw [hfm]; wr_omega
   have hr0_le : (if h : I.c + 1 < I.s then (I.C ⟨I.c + 1, h⟩).verts.length else 0) ≤ I.enc.length := by
     split_ifs with h
     · exact hB.hring_v ⟨I.c + 1, h⟩
-    · omega
-  refine ⟨hB.hE_pos, by have := hB.hr; omega, hB.hn, hB.hm,
-    by have := hB.hn; omega, by have := hB.hm; omega,
-    by have := hB.hF; omega, by have := hB.hF; omega,
+    · wr_omega
+  refine ⟨hB.hE_pos, by have := hB.hr; wr_omega, hB.hn, hB.hm,
+    by have := hB.hn; wr_omega, by have := hB.hm; wr_omega,
+    by have := hB.hF; wr_omega, by have := hB.hF; wr_omega,
     le_trans hf.hP_crop_enc_le hB.hL_enc, le_trans hf.hGd_crop_enc_le hB.hGd_enc,
     hr0_le, le_trans hMout_le hB.hF,
     le_trans hoc.1 hB.hnc, le_trans hoc.2.1 hB.hports_flat,
@@ -482,7 +482,7 @@ public theorem lpRunMain_strip_bounds (C_strip : ℕ → ℕ) (I : Lemma107Plana
     lpRunStripCost C_strip I ≤ (6 * C_strip I.p + 50) * (E + 1) := by
   obtain ⟨hE10, _, _, _, hng, hmg, hsL, _, htx, hgd, hr0, _⟩ := lpRunMain_crop_bounds I hpre
   have hIn : lpRunStripInSz I ≤ 6 * (I.enc.length + 1) := by
-    unfold lpRunStripInSz stripSingleInputSize; dsimp only; omega
+    unfold lpRunStripInSz stripSingleInputSize; dsimp only; wr_omega
   have hSp : lpRunStripSpace C_strip I ≤ (6 * C_strip I.p + 10) * (I.enc.length + 1) := by
     unfold lpRunStripSpace flatBlockOutSpace; dsimp only
     have hmul : C_strip I.p * lpRunStripInSz I ≤ 6 * C_strip I.p * (I.enc.length + 1) := by
@@ -491,7 +491,7 @@ public theorem lpRunMain_strip_bounds (C_strip : ℕ → ℕ) (I : Lemma107Plana
         _ = 6 * C_strip I.p * (I.enc.length + 1) := by ring
     have h10 : (6 * C_strip I.p + 10) * (I.enc.length + 1) =
         6 * C_strip I.p * (I.enc.length + 1) + 10 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   have hCo : lpRunStripCost C_strip I ≤ (6 * C_strip I.p + 50) * (I.enc.length + 1) := by
     unfold lpRunStripCost
     have hmul : C_strip I.p * lpRunStripInSz I ≤ 6 * C_strip I.p * (I.enc.length + 1) := by
@@ -500,7 +500,7 @@ public theorem lpRunMain_strip_bounds (C_strip : ℕ → ℕ) (I : Lemma107Plana
         _ = 6 * C_strip I.p * (I.enc.length + 1) := by ring
     have h50 : (6 * C_strip I.p + 50) * (I.enc.length + 1) =
         6 * C_strip I.p * (I.enc.length + 1) + 50 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   exact ⟨hIn, hSp, hCo⟩
 
 private lemma planarCropBankXSub_len_le {I : Lemma107PlanarInput} (cc : PlanarCropCert I) :
@@ -573,21 +573,21 @@ public theorem lpRunMain_rect_bounds (C_strip : ℕ → ℕ) {I : Lemma107Planar
     unfold bandStripRectSize lpRunRectInput lpRunRectStripPart lpRunMainRectSz
     dsimp only
     rw [hSgEnc, hKV, hKE, hMZ, hMV, hME]
-    omega
+    wr_omega
   have hSpLe : lpRunRectSpace I st ≤ lpRunMainRectAlloc I st := by
-    unfold lpRunRectSpace bandStripRectSpace lpRunMainRectAlloc; omega
+    unfold lpRunRectSpace bandStripRectSpace lpRunMainRectAlloc; wr_omega
   have hSzLin : lpRunMainRectSz I st ≤ (6 * C_strip I.p + 25) * (I.enc.length + 1) := by
     unfold lpRunMainRectSz; dsimp only
     have h1 : (6 * C_strip I.p + 25) * (I.enc.length + 1) =
         (6 * C_strip I.p + 10) * (I.enc.length + 1) + 15 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   have hAllocLin : lpRunMainRectAlloc I st ≤ (12000 * C_strip I.p + 50004) * (I.enc.length + 1) := by
     unfold lpRunMainRectAlloc
     have hmul : 2000 * lpRunMainRectSz I st ≤ 2000 * ((6 * C_strip I.p + 25) * (I.enc.length + 1)) :=
       Nat.mul_le_mul_left 2000 hSzLin
     have h2 : (12000 * C_strip I.p + 50004) * (I.enc.length + 1) =
         2000 * ((6 * C_strip I.p + 25) * (I.enc.length + 1)) + 4 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   have hCostLin : lpRunRectCost I st ≤ (3000000 * C_strip I.p + 12500300) * (I.enc.length + 1) := by
     unfold lpRunRectCost bandStripRectCost lpRunRectDescPermCost
     have hmul : 500000 * bandStripRectSize (lpRunRectInput I st) ≤
@@ -595,7 +595,7 @@ public theorem lpRunMain_rect_bounds (C_strip : ℕ → ℕ) {I : Lemma107Planar
       Nat.mul_le_mul_left 500000 (le_trans hSzLe hSzLin)
     have h3 : (3000000 * C_strip I.p + 12500300) * (I.enc.length + 1) =
         500000 * ((6 * C_strip I.p + 25) * (I.enc.length + 1)) + 300 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   exact ⟨hSpLe, hAllocLin, hCostLin⟩
 
 /-- Helper lemma extracting the Stage (c) refined-map and paste flag-count upper bounds without
@@ -651,7 +651,7 @@ private lemma lpRunMain_ref_flag_bounds {I : Lemma107PlanarInput} {st : PlanarSt
         (planarRectDet I (planarCropDet I) st)
         (planarRefBandDet (planarCropDet I) (planarRectDet I (planarCropDet I) st))).flatL.length :=
     rfl
-  refine ⟨by omega, by omega, by omega, by omega, hMA, hMR, hP1, hMref⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hMA, hMR, hP1, hMref⟩
 
 /-- Stage (c) (`lpRunRefBand`) space, allocation, and cost bounds. -/
 public theorem lpRunMain_ref_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarInput}
@@ -668,11 +668,11 @@ public theorem lpRunMain_ref_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
     lpRunMain_crop_bounds I hpre
   obtain ⟨hRectSp, hRectAlloc, _⟩ := lpRunMain_rect_bounds C_strip hpre hst hRle
   obtain ⟨hG12, hflat, hSkBF, hBF, hMA, hMR, hP1, hMref⟩ := lpRunMain_ref_flag_bounds hpre hst
-  set cr := planarCropDet I
-  set rc2 := planarRectDet I cr st
-  set rb := planarRefBandDet cr rc2
-  set xP := lpRunRefBandPasteInputAt cr rc2 rb
-  set xS := lpRunRefBandSkelInputAt cr rc2 rb
+  wr_set cr := planarCropDet I
+  wr_set rc2 := planarRectDet I cr st
+  wr_set rb := planarRefBandDet cr rc2
+  wr_set xP := lpRunRefBandPasteInputAt cr rc2 rb
+  wr_set xS := lpRunRefBandSkelInputAt cr rc2 rb
   have hxP_MA : xP.M_A.F = rb.M_A.F := rfl
   have hxP_B : xP.B.F = rb.B.F := rfl
   have hxP_MR : xP.M_R.F = rb.M_R.F := rfl
@@ -695,7 +695,7 @@ public theorem lpRunMain_ref_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
         rc2.rectVMask.length + rc2.rectEMask.length +
         rc2.inX.length + rc2.inR.length + rc2.inY.length + rc2.inL.length ≤
         lpRunMainRectAlloc I st := hCardLe
-    omega
+    wr_omega
   have hRefDef : lpRunMainRefAlloc I st =
       200 + 2 * I.S.graph.n + 2 * I.S.graph.m +
       27 * (cr.M_out.F + 12 * cr.outerCells.length) +
@@ -719,10 +719,10 @@ public theorem lpRunMain_ref_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
     unfold bandRefineMapSpace lpRunRefBandSkelSpace lpRunRefBandPasteSpace lpRunRefBandSpaceB
     dsimp only
     rw [hxP_MA, hxP_B, hxP_MR, hxS_om, hxS_g1, hxS_g2]
-    omega
+    wr_omega
   have hRefAlloc : lpRunMainRefAlloc I st ≤ (3960000 * C_strip I.p + 16502100) * (I.enc.length + 1) := by
     have hA : lpRunMainRefAlloc I st ≤ 330 * lpRunMainRectAlloc I st + 700 * (I.enc.length + 1) := by
-      rw [hRefDef]; omega
+      rw [hRefDef]; wr_omega
     have hm := Nat.mul_le_mul_left 330 hRectAlloc
     have heq : 330 * ((12000 * C_strip I.p + 50004) * (I.enc.length + 1)) +
         700 * (I.enc.length + 1) =
@@ -738,31 +738,31 @@ public theorem lpRunMain_ref_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
   have hRefCost : lpRunRefBandCost I st ≤ (540000000 * C_strip I.p + 2250300000) * (I.enc.length + 1) := by
     have hC1 : lpRunRefBandCost I st ≤ 45000 * lpRunMainRectAlloc I st + 106000 * (I.enc.length + 1) := by
       have hFlagSum : rb.M_A.F + rb.B.F + rb.M_R.F + xP.p1.1.F + xP.M_ref.F ≤
-          24 * lpRunMainRectAlloc I st + 51 * I.enc.length + 72 := by omega
+          24 * lpRunMainRectAlloc I st + 51 * I.enc.length + 72 := by wr_omega
       have hA1 : lpRunRefBandA1Cost I.S.graph cr rc2 ≤
           4000 * lpRunMainRectAlloc I st + 6000 * (I.enc.length + 1) := by
         unfold lpRunRefBandA1Cost lpRunRefBandRefAnnCost lpRunRefBandRefRectCost bandRefineMapCost
-        dsimp only; omega
+        dsimp only; wr_omega
       have hA2a : lpRunRefBandA2aCost cr rc2 rb ≤
           1200 * lpRunMainRectAlloc I st + 3000 * (I.enc.length + 1) := by
         unfold lpRunRefBandA2aCost lpRunRefBandCallSkelCost lpRunRefBandSkelCost
         change 600 * xS.Ω.length + 1200 * xS.flatL.length + 8200 + 200 + 60 ≤ _
-        rw [hxS_om]; omega
+        rw [hxS_om]; wr_omega
       have hA2b : lpRunRefBandA2bCost xP ≤
           38400 * lpRunMainRectAlloc I st + 93000 * (I.enc.length + 1) := by
         unfold lpRunRefBandA2bCost lpRunRefBandCallPasteCost lpRunRefBandPasteCost
-        rw [hxP_MA, hxP_B, hxP_MR]; omega
+        rw [hxP_MA, hxP_B, hxP_MR]; wr_omega
       have hB1 : lpRunRefBandB1Cost cr rc2 ≤
           200 * lpRunMainRectAlloc I st + 1000 * (I.enc.length + 1) := by
         unfold lpRunRefBandB1Cost lpRunRefBandWriteDescCost lpRunRefBandConcatCsrCost
-        simp only [List.length_map]; omega
+        simp only [List.length_map]; wr_omega
       have hB2 : lpRunRefBandB2Cost cr rc2 ≤
           950 * lpRunMainRectAlloc I st + 2000 * (I.enc.length + 1) := by
-        unfold lpRunRefBandB2Cost lpRunRefBandFinishMetaCost lpRunRefBandSurfMetaCost; omega
+        unfold lpRunRefBandB2Cost lpRunRefBandFinishMetaCost lpRunRefBandSurfMetaCost; wr_omega
       have hTot : lpRunRefBandCost I st =
           lpRunRefBandA1Cost I.S.graph cr rc2 + lpRunRefBandA2aCost cr rc2 rb +
           lpRunRefBandA2bCost xP + 80 + (lpRunRefBandB1Cost cr rc2 + lpRunRefBandB2Cost cr rc2 + 60) + 60 := rfl
-      rw [hTot]; omega
+      rw [hTot]; wr_omega
     have hm := Nat.mul_le_mul_left 45000 hRectAlloc
     have heq : 45000 * ((12000 * C_strip I.p + 50004) * (I.enc.length + 1)) +
         106000 * (I.enc.length + 1) =
@@ -805,12 +805,12 @@ public theorem lpRunMain_cyc_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
     lpRect_railsS_len_aux I st
   have hTxLe : (Transaction.mk (planarRectDet I (planarCropDet I) st).rails_S).encode.length ≤
       lpRunMainRectAlloc I st := by
-    unfold lpRectTabsCard at hCardR; dsimp only at hCardR; omega
+    unfold lpRectTabsCard at hCardR; dsimp only at hCardR; wr_omega
   have hCapLe : lpRunCyclesCap I st ≤ (12000 * C_strip I.p + 50010) * (I.enc.length + 1) := by
     unfold lpRunCyclesCap
     have heq : (12000 * C_strip I.p + 50010) * (I.enc.length + 1) =
         (12000 * C_strip I.p + 50004) * (I.enc.length + 1) + 6 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   have hSp : lpRunCyclesSpace I st ≤
       ((3 * I.n + 2) * (400000 * C_strip I.p + 1660000) + 15) * (I.enc.length + 1) := by
     unfold lpRunCyclesSpace
@@ -822,17 +822,17 @@ public theorem lpRunMain_cyc_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
           33 * ((12000 * C_strip I.p + 50010) * (I.enc.length + 1)) +
             (4000 * C_strip I.p + 9670) * (I.enc.length + 1) := by ring
       have hge6 : 6 ≤ (4000 * C_strip I.p + 9670) * (I.enc.length + 1) := by
-        calc 6 ≤ 9670 * 1 := by omega
+        calc 6 ≤ 9670 * 1 := by wr_omega
           _ ≤ (4000 * C_strip I.p + 9670) * (I.enc.length + 1) :=
-            Nat.mul_le_mul (by omega) (by omega)
-      omega
+            Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
     have h1 : 6 * ((3 * I.n + 2) * lpRunCyclesCap I st + (3 * I.n + 2) + 1) +
         (3 * I.n + 2) * (27 * lpRunCyclesCap I st) =
         (3 * I.n + 2) * (33 * lpRunCyclesCap I st + 6) + 6 := by ring
     have h2 : ((3 * I.n + 2) * (400000 * C_strip I.p + 1660000) + 15) * (I.enc.length + 1) =
         (3 * I.n + 2) * ((400000 * C_strip I.p + 1660000) * (I.enc.length + 1)) +
           15 * (I.enc.length + 1) := by ring
-    omega
+    wr_omega
   have hCo : lpRunCyclesCost I st ≤
       ((3 * I.n + 2) * (75000000 * C_strip I.p + 320000000) +
         520000000 * C_strip I.p + 2150000000) * (I.enc.length + 1) := by
@@ -840,12 +840,12 @@ public theorem lpRunMain_cyc_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
         let rb := planarRefBandDet (planarCropDet I) (planarRectDet I (planarCropDet I) st)
         rb.M_ref.F + rb.surfCells.length + (rb.surfCells.map Cell.edges).flatten.length ≤
           lpRunMainRefAlloc I st := by
-      unfold lpRefBandTabsCard at hCardRb; dsimp only at hCardRb; omega
+      unfold lpRefBandTabsCard at hCardRb; dsimp only at hCardRb; wr_omega
     have hRbLin :
         let rb := planarRefBandDet (planarCropDet I) (planarRectDet I (planarCropDet I) st)
         60 * rb.M_ref.F + 70 * (rb.surfCells.map Cell.edges).flatten.length + 130 * rb.surfCells.length ≤
           130 * lpRunMainRefAlloc I st := by
-      dsimp only at hRbSum ⊢; omega
+      dsimp only at hRbSum ⊢; wr_omega
     have hmul1 : 130 * lpRunMainRefAlloc I st ≤
         (514800000 * C_strip I.p + 2145273000) * (I.enc.length + 1) := by
       have hm := Nat.mul_le_mul_left 130 hRefAlloc
@@ -860,14 +860,14 @@ public theorem lpRunMain_cyc_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
           6200 * ((12000 * C_strip I.p + 50010) * (I.enc.length + 1)) +
             (600000 * C_strip I.p + 9938000) * (I.enc.length + 1) := by ring
       have hge5k : 5000 ≤ (600000 * C_strip I.p + 9938000) * (I.enc.length + 1) := by
-        calc 5000 ≤ 9938000 * 1 := by omega
+        calc 5000 ≤ 9938000 * 1 := by wr_omega
           _ ≤ (600000 * C_strip I.p + 9938000) * (I.enc.length + 1) :=
-            Nat.mul_le_mul (by omega) (by omega)
-      omega
+            Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
     have hge800 : 80 * (8 * I.n) + 1500 ≤
         (5200000 * C_strip I.p + 4727000) * (I.enc.length + 1) := by
-      have h1 : 80 * (8 * I.n) + 1500 ≤ 4727000 * (I.enc.length + 1) := by omega
-      exact le_trans h1 (Nat.mul_le_mul_right _ (by omega))
+      have h1 : 80 * (8 * I.n) + 1500 ≤ 4727000 * (I.enc.length + 1) := by wr_omega
+      exact le_trans h1 (Nat.mul_le_mul_right _ (by wr_omega))
     have h3 : ((3 * I.n + 2) * (75000000 * C_strip I.p + 320000000) +
           520000000 * C_strip I.p + 2150000000) * (I.enc.length + 1) =
         (3 * I.n + 2) * ((75000000 * C_strip I.p + 320000000) * (I.enc.length + 1)) +
@@ -877,8 +877,8 @@ public theorem lpRunMain_cyc_bounds (C_strip : ℕ → ℕ) {I : Lemma107PlanarI
     dsimp only at hRbLin ⊢
     rw [hRailsLen]
     calc _ ≤ 130 * lpRunMainRefAlloc I st + (80 * (8 * I.n) + 1500) +
-          (3 * I.n + 2) * (6200 * lpRunCyclesCap I st + 5000) := by omega
-      _ ≤ _ := by omega
+          (3 * I.n + 2) * (6200 * lpRunCyclesCap I st + 5000) := by wr_omega
+      _ ≤ _ := by wr_omega
   exact ⟨hSp, hCo⟩
 
 /-- Total space and total runtime of all 7 stages fit within
@@ -940,11 +940,11 @@ public theorem lpRunMain_total_bounds (C_crop : ℕ × ℕ → ℕ) (C_strip : �
         36999994 * C_strip I.p + 587199650) * (I.enc.length + 1) := by ring
   have hge1 : 1 ≤ ((3 * I.n + 2) * (79600000 * C_strip I.p + 348340000) +
       1096027994 * C_strip I.p + 4983447871) * (I.enc.length + 1) :=
-    le_trans (by omega : 1 ≤ 4983447871 * 1) (Nat.mul_le_mul (by omega) (by omega))
+    le_trans (by wr_omega : 1 ≤ 4983447871 * 1) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
   have hge10k : 10000 ≤ ((3 * I.n + 2) * (5000000 * C_strip I.p + 30000000) +
       36999994 * C_strip I.p + 587199650) * (I.enc.length + 1) :=
-    le_trans (by omega : 10000 ≤ 587199650 * 1) (Nat.mul_le_mul (by omega) (by omega))
-  constructor <;> omega
+    le_trans (by wr_omega : 10000 ≤ 587199650 * 1) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
+  constructor <;> wr_omega
 
 end PlanarSizeBounds
 
@@ -984,7 +984,7 @@ public theorem bandPlanarPictureRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {
       have hsub : lpRunReclaimGap z v ⊆ Set.Ico hp0 (hp0 + (planarPictureCost c I + rem)) := by
         intro b hb
         simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb
-        simp only [Set.mem_Ico]; omega
+        simp only [Set.mem_Ico]; wr_omega
       have dIn : Disjoint (lpRunReclaimGap z v) (Set.Ico z.inPtr (z.inPtr + I.enc.length)) := by
         rw [← ein]
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
@@ -994,13 +994,13 @@ public theorem bandPlanarPictureRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {
       have dHp : Disjoint (lpRunReclaimGap z v) (Set.Ico z.hp (z.hp + [z.outPtr, z.out.length].length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
         simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico, List.length_cons, List.length_nil] at hb hb'
-        omega
+        wr_omega
       have dOut : Disjoint (lpRunReclaimGap z v) (Set.Ico z.outPtr (z.outPtr + z.out.length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
-        simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; omega
+        simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; wr_omega
       have dFree : Disjoint (lpRunReclaimGap z v) (Set.Ico v (v + (List.replicate rem 0).length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
-        simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; omega
+        simp only [lpRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; wr_omega
       have av := Avoids.mul (Avoids.mul (Avoids.mul
         (avoids_list _ _ dIn) (avoids_list _ _ dHp)) (avoids_list _ _ dOut))
         (avoids_list v (List.replicate rem 0) dFree)
@@ -1028,7 +1028,7 @@ public theorem bandPlanarPictureRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {
     ac_rfl
   rw [hAssoc, Assn.pure_mul_le]
   rintro ⟨hargs, hout1, hout2, hvC, hpost⟩
-  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by omega))) ?_
+  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by wr_omega))) ?_
   simp only [Assn.list_cons, Assn.list_nil, mul_one]
   refine le_iSup_of_le z.inPtr (le_iSup_of_le z.hp (le_iSup_of_le z.outPtr (le_iSup_of_le z.out ?_)))
   refine le_trans

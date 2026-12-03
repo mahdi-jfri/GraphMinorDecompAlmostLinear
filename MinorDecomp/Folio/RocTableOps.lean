@@ -506,7 +506,7 @@ theorem ConcreteRow.graph_n_le_of_detail {a d : ℕ} {R : ConcreteRow}
         (List.mem_toFinset.mpr (hEq ▸ (hpick v hv').choose_spec.1))
     calc named.card ≤ (Finset.range a).card := Finset.card_le_card_of_injOn f hmap hinj
       _ = a := Finset.card_range a
-  omega
+  wr_omega
 
 /-- Every deduplicated detail-`d` row list on `a = |X|` names has length at most
 `rocRowCountBound X.length d`. -/
@@ -514,8 +514,8 @@ theorem roc_isFolioRows_length_le {G : Graph} {X : List ℕ} {hnd : X.Nodup} {d 
     {rows : List ConcreteRow} (hrows : IsFolioRows G X hnd d rows) :
     rows.length ≤ rocRowCountBound X.length d := by
   classical
-  set a := X.length
-  set n := a + d
+  wr_set a := X.length
+  wr_set n := a + d
   -- Map each index `idx < rows.length` injectively into `(Fin (n + 1)) × (Fin n × Fin n → Bool) × (Fin a → Fin (n + 1))`
   let K := Fin (n + 1) × (Fin n × Fin n → Bool) × (Fin a → Fin (n + 1))
   let encodeIdx (idx : Fin rows.length) : K :=
@@ -523,18 +523,18 @@ theorem roc_isFolioRows_length_le {G : Graph} {X : List ℕ} {hnd : X.Nodup} {d 
     have hR := (hrows.1 R (List.getElem_mem idx.2)).1
     have hdet := (hrows.1 R (List.getElem_mem idx.2)).2.1
     have hn_le : R.graph.n ≤ n := R.graph_n_le_of_detail hR hdet
-    (⟨R.graph.n, by omega⟩,
+    (⟨R.graph.n, by wr_omega⟩,
      fun p => decide (R.graph.adj.Adj p.1.1 p.2.1),
      fun i =>
        if hex : ∃ u : Fin R.graph.n, i.1 ∈ R.labels.getD u.1 [] then
-         ⟨hex.choose.1, by omega⟩
-       else ⟨n, by omega⟩)
+         ⟨hex.choose.1, by wr_omega⟩
+       else ⟨n, by wr_omega⟩)
   have hinj : Function.Injective encodeIdx := by
     intro idx₁ idx₂ hEq
     by_contra hne
     have hne_val : idx₁.1 ≠ idx₂.1 := Fin.val_ne_of_ne hne
-    set R₁ := rows[idx₁.1]'idx₁.2
-    set R₂ := rows[idx₂.1]'idx₂.2
+    wr_set R₁ := rows[idx₁.1]'idx₁.2
+    wr_set R₂ := rows[idx₂.1]'idx₂.2
     have hR₁ := (hrows.1 R₁ (List.getElem_mem idx₁.2)).1
     have hR₂ := (hrows.1 R₂ (List.getElem_mem idx₂.2)).1
     have hdet₁ := (hrows.1 R₁ (List.getElem_mem idx₁.2)).2.1
@@ -547,7 +547,7 @@ theorem roc_isFolioRows_length_le {G : Graph} {X : List ℕ} {hnd : X.Nodup} {d 
     have hadj_eq : ∀ u v, u < R₁.graph.n → v < R₁.graph.n →
         (R₁.graph.adj.Adj u v ↔ R₂.graph.adj.Adj u v) := by
       intro u v hu hv
-      have h2 := congrArg (fun k : K => k.2.1 (⟨u, by omega⟩, ⟨v, by omega⟩)) hEq
+      have h2 := congrArg (fun k : K => k.2.1 (⟨u, by wr_omega⟩, ⟨v, by wr_omega⟩)) hEq
       simpa [encodeIdx, R₁, R₂] using h2
     have hlab_eq : ∀ u (hu : u < R₁.graph.n) i (hi : i < a),
         i ∈ R₁.labels.getD u [] ↔ i ∈ R₂.labels.getD u [] := by
@@ -555,9 +555,9 @@ theorem roc_isFolioRows_length_le {G : Graph} {X : List ℕ} {hnd : X.Nodup} {d 
       have h3 := congrArg (fun k : K => (k.2.2 ⟨i, hi⟩).1) hEq
       dsimp only [encodeIdx] at h3
       change (if hex : ∃ u : Fin R₁.graph.n, i ∈ R₁.labels.getD u.1 [] then
-          (⟨hex.choose.1, by omega⟩ : Fin (n + 1)) else ⟨n, by omega⟩).1 =
+          (⟨hex.choose.1, by wr_omega⟩ : Fin (n + 1)) else ⟨n, by wr_omega⟩).1 =
         (if hex : ∃ u : Fin R₂.graph.n, i ∈ R₂.labels.getD u.1 [] then
-          (⟨hex.choose.1, by omega⟩ : Fin (n + 1)) else ⟨n, by omega⟩).1 at h3
+          (⟨hex.choose.1, by wr_omega⟩ : Fin (n + 1)) else ⟨n, by wr_omega⟩).1 at h3
       by_cases hex₁ : ∃ u' : Fin R₁.graph.n, i ∈ R₁.labels.getD u'.1 [] <;>
         by_cases hex₂ : ∃ u' : Fin R₂.graph.n, i ∈ R₂.labels.getD u'.1 []
       · simp only [hex₁, hex₂, ↓reduceDIte] at h3
@@ -571,16 +571,16 @@ theorem roc_isFolioRows_length_le {G : Graph} {X : List ℕ} {hnd : X.Nodup} {d 
         · intro hmem
           have hch₂ : hex₂.choose.1 = u := by
             by_contra hne_u
-            exact Finset.disjoint_left.mp (hR₂.2.2.2 hex₂.choose.1 hex₂.choose.2 u (by omega) hne_u)
+            exact Finset.disjoint_left.mp (hR₂.2.2.2 hex₂.choose.1 hex₂.choose.2 u (by wr_omega) hne_u)
               (List.mem_toFinset.mpr hex₂.choose_spec) (List.mem_toFinset.mpr hmem)
           exact (h3.trans hch₂) ▸ hex₁.choose_spec
       · simp only [hex₁, hex₂, ↓reduceDIte] at h3
-        have hlt₁ : hex₁.choose.1 < n := by have := hex₁.choose.2; omega
-        omega
+        have hlt₁ : hex₁.choose.1 < n := by have := hex₁.choose.2; wr_omega
+        wr_omega
       · simp only [hex₁, hex₂, ↓reduceDIte] at h3
-        have hlt₂ : hex₂.choose.1 < n := by have := hex₂.choose.2; omega
-        omega
-      · exact ⟨fun h => absurd ⟨⟨u, hu⟩, h⟩ hex₁, fun h => absurd ⟨⟨u, by omega⟩, h⟩ hex₂⟩
+        have hlt₂ : hex₂.choose.1 < n := by have := hex₂.choose.2; wr_omega
+        wr_omega
+      · exact ⟨fun h => absurd ⟨⟨u, hu⟩, h⟩ hex₁, fun h => absurd ⟨⟨u, by wr_omega⟩, h⟩ hex₂⟩
     -- Hence `R₁.toRow` and `R₂.toRow` are isomorphic via `finCongr hn_eq`!
     have hiso : RowIso (R₁.toRow X hnd hR₁) (R₂.toRow X hnd hR₂) := by
       refine ⟨⟨finCongr hn_eq, ?_⟩, ?_⟩
@@ -647,12 +647,12 @@ theorem sum_almostLinear_le {α : Type*} [Primcodable α] {T : α → ℕ → �
       simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.cast_add, Nat.cast_one]
       have ha := hall a List.mem_cons_self
       have htl := ih fun m hm => hall m (List.mem_cons_of_mem _ hm)
-      linarith
+      wr_linarith
   have h1 := hsum_real ns hstep
   have hS3 : (ns.sum : ℝ) + 2 * (ns.length : ℝ) ≤ 3 * ((S : ℝ) + 2) := by
     have hs : (ns.sum : ℝ) ≤ (S : ℝ) := Nat.cast_le.mpr hsum
     have hl : (ns.length : ℝ) ≤ (S : ℝ) := Nat.cast_le.mpr hlen
-    linarith
+    wr_linarith
   have hrpow : ((S : ℝ) + 2) * ((S : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) =
       ((S : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) := by
     rw [Real.rpow_add (by positivity), Real.rpow_one]

@@ -74,23 +74,23 @@ theorem surfaceWordPairsAux_eq_map (W : SurfaceWord) (M off : ℕ) :
         · refine List.map_congr_left fun j hj => ?_
           simp only [List.mem_range] at hj
           simp only [Function.comp, shiftPair, Prod.mk.injEq]
-          omega
+          wr_omega
         · refine List.map_congr_left fun j hj => ?_
           simp only [List.mem_range] at hj
           simp only [Function.comp, shiftPair, Prod.mk.injEq]
-          omega
+          wr_omega
       · refine List.map_congr_left fun q _ => ?_
         simp only [Function.comp, shiftPair, Prod.mk.injEq]
-        omega
+        wr_omega
     · simp only [surfaceWordPairsAux, List.map_append, List.map_map]
       rw [ih (off + 2 * M), ih (0 + 2 * M), List.map_map]
       congr 1
       · refine List.map_congr_left fun j _ => ?_
         simp only [Function.comp, shiftPair, Prod.mk.injEq]
-        omega
+        wr_omega
       · refine List.map_congr_left fun q _ => ?_
         simp only [Function.comp, shiftPair, Prod.mk.injEq]
-        omega
+        wr_omega
 
 private theorem surfaceWordPairsAux_append (W W' : SurfaceWord) (M off : ℕ) :
     surfaceWordPairsAux (W ++ W') M off =
@@ -150,61 +150,61 @@ private theorem surfaceWordPairsAux_bounds (W : SurfaceWord) (M off : ℕ) :
       rw [SurfaceWord.blockCount_cons_handle, Nat.add_mul]
       simp only [surfaceWordPairsAux, List.mem_append, List.mem_map, List.mem_range] at hq
       rcases hq with (⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) | hq
-      · dsimp only; omega
-      · dsimp only; omega
+      · dsimp only; wr_omega
+      · dsimp only; wr_omega
       · have := ih (off + 4 * M) q hq
-        omega
+        wr_omega
     · intro q hq
       rw [SurfaceWord.blockCount_cons_crosscap, Nat.add_mul]
       simp only [surfaceWordPairsAux, List.mem_append, List.mem_map, List.mem_range] at hq
       rcases hq with ⟨j, hj, rfl⟩ | hq
-      · dsimp only; omega
+      · dsimp only; wr_omega
       · have := ih (off + 2 * M) q hq
-        omega
+        wr_omega
 
 theorem surfaceWordPairs_lt (W : SurfaceWord) (M : ℕ) :
     ∀ q ∈ surfaceWordPairs W M, q.1 < W.blockCount * M ∧ q.2 < W.blockCount * M := by
   intro q hq
   have := surfaceWordPairsAux_bounds W M 0 q hq
-  omega
+  wr_omega
 
 private theorem surfaceWordPairsAux_cover (W : SurfaceWord) (M off : ℕ) :
     ∀ x, off ≤ x → x < off + W.blockCount * M →
       ∃ q ∈ surfaceWordPairsAux W M off, q.1 = x ∨ q.2 = x := by
   induction W generalizing off with
   | nil => intro x h1 h2; simp [SurfaceWord.blockCount, SurfaceWord.numHandles,
-      SurfaceWord.numCrosscaps] at h2; omega
+      SurfaceWord.numCrosscaps] at h2; wr_omega
   | cons l rest ih =>
     cases l
     · intro x h1 h2
       rw [SurfaceWord.blockCount_cons_handle, Nat.add_mul] at h2
       simp only [surfaceWordPairsAux, List.mem_append, List.mem_map, List.mem_range]
       by_cases ha : x < off + M
-      · exact ⟨_, Or.inl (Or.inl ⟨x - off, by omega, rfl⟩), Or.inl (by dsimp only; omega)⟩
+      · exact ⟨_, Or.inl (Or.inl ⟨x - off, by wr_omega, rfl⟩), Or.inl (by dsimp only; wr_omega)⟩
       by_cases hb : x < off + 2 * M
-      · exact ⟨_, Or.inl (Or.inr ⟨x - off - M, by omega, rfl⟩), Or.inl (by dsimp only; omega)⟩
+      · exact ⟨_, Or.inl (Or.inr ⟨x - off - M, by wr_omega, rfl⟩), Or.inl (by dsimp only; wr_omega)⟩
       by_cases hc : x < off + 3 * M
-      · exact ⟨_, Or.inl (Or.inl ⟨off + 3 * M - 1 - x, by omega, rfl⟩),
-          Or.inr (by dsimp only; omega)⟩
+      · exact ⟨_, Or.inl (Or.inl ⟨off + 3 * M - 1 - x, by wr_omega, rfl⟩),
+          Or.inr (by dsimp only; wr_omega)⟩
       by_cases hd : x < off + 4 * M
-      · exact ⟨_, Or.inl (Or.inr ⟨off + 4 * M - 1 - x, by omega, rfl⟩),
-          Or.inr (by dsimp only; omega)⟩
-      obtain ⟨q, hq, hx⟩ := ih (off + 4 * M) x (by omega) (by omega)
+      · exact ⟨_, Or.inl (Or.inr ⟨off + 4 * M - 1 - x, by wr_omega, rfl⟩),
+          Or.inr (by dsimp only; wr_omega)⟩
+      obtain ⟨q, hq, hx⟩ := ih (off + 4 * M) x (by wr_omega) (by wr_omega)
       exact ⟨q, Or.inr hq, hx⟩
     · intro x h1 h2
       rw [SurfaceWord.blockCount_cons_crosscap, Nat.add_mul] at h2
       simp only [surfaceWordPairsAux, List.mem_append, List.mem_map, List.mem_range]
       by_cases ha : x < off + M
-      · exact ⟨_, Or.inl ⟨x - off, by omega, rfl⟩, Or.inl (by dsimp only; omega)⟩
+      · exact ⟨_, Or.inl ⟨x - off, by wr_omega, rfl⟩, Or.inl (by dsimp only; wr_omega)⟩
       by_cases hb : x < off + 2 * M
-      · exact ⟨_, Or.inl ⟨x - off - M, by omega, rfl⟩, Or.inr (by dsimp only; omega)⟩
-      obtain ⟨q, hq, hx⟩ := ih (off + 2 * M) x (by omega) (by omega)
+      · exact ⟨_, Or.inl ⟨x - off - M, by wr_omega, rfl⟩, Or.inr (by dsimp only; wr_omega)⟩
+      obtain ⟨q, hq, hx⟩ := ih (off + 2 * M) x (by wr_omega) (by wr_omega)
       exact ⟨q, Or.inr hq, hx⟩
 
 /-- Every column of the mesh of `W` lies in a pair. -/
 theorem surfaceWordPairs_cover (W : SurfaceWord) (M : ℕ) :
     ∀ x < W.blockCount * M, ∃ q ∈ surfaceWordPairs W M, q.1 = x ∨ q.2 = x := fun x hx =>
-  surfaceWordPairsAux_cover W M 0 x (Nat.zero_le _) (by omega)
+  surfaceWordPairsAux_cover W M 0 x (Nat.zero_le _) (by wr_omega)
 
 /-- A list of length `n` that contains every number below `n` has no repeated entry. -/
 private theorem nodup_of_length_of_cover {l : List ℕ} {n : ℕ} (hlen : l.length = n)
@@ -270,28 +270,28 @@ theorem letterCol_pairs (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ →
       have hpos : railPos M r sel k = sel 0 k := by
         simp [railPos, Nat.div_eq_of_lt hkM, Nat.mod_eq_of_lt hkM]
       have h0 := hsel 0 k
-      rw [hpos, List.getD_eq_getElem _ _ (by simp; omega),
+      rw [hpos, List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_append_left (by simpa using h0), List.getElem_map, List.getElem_range]
       simp only [letterCol, Prod.mk.injEq, Nat.zero_add]
-      have : 3 * M - 1 - (3 * M - 1 - k) = k := by omega
+      have : 3 * M - 1 - (3 * M - 1 - k) = k := by wr_omega
       rw [this]
-      constructor <;> split_ifs <;> omega
+      constructor <;> split_ifs <;> wr_omega
     · rw [List.getElem_append_right (by simpa using hkM), List.getElem_map, List.getElem_range]
       simp only [List.length_map, List.length_range]
       have hdiv : k / M = 1 := by
-        rw [Nat.div_eq_iff (by omega)]; constructor <;> omega
+        rw [Nat.div_eq_iff (by wr_omega)]; constructor <;> wr_omega
       have hmod : k % M = k - M := by
-        rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+        rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
       have hpos : railPos M r sel k = r + sel 1 (k - M) := by
         simp [railPos, hdiv, hmod]
       have h1 := hsel 1 (k - M)
-      rw [hpos, List.getD_eq_getElem _ _ (by simp; omega),
+      rw [hpos, List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_append_right (by simp), List.getElem_map, List.getElem_range]
       simp only [List.length_map, List.length_range, letterCol, Prod.mk.injEq, Nat.zero_add]
-      have e1 : M + (k - M) - M = k - M := by omega
-      have e2 : 4 * M - 1 - (4 * M - 1 - (k - M)) = k - M := by omega
+      have e1 : M + (k - M) - M = k - M := by wr_omega
+      have e2 : 4 * M - 1 - (4 * M - 1 - (k - M)) = k - M := by wr_omega
       rw [e1, e2]
-      constructor <;> split_ifs <;> omega
+      constructor <;> split_ifs <;> wr_omega
   · -- The crosscap.
     simp only [surfaceWordPairs, surfaceWordPairsAux, List.append_nil, letterFamilies]
     refine List.ext_getElem (by simp) fun k hk₁ hk₂ => ?_
@@ -301,11 +301,11 @@ theorem letterCol_pairs (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ →
     have hpos : railPos M r sel k = sel 0 k := by
       simp [railPos, Nat.div_eq_of_lt hk₂, Nat.mod_eq_of_lt hk₂]
     have h0 := hsel 0 k
-    rw [hpos, List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+    rw [hpos, List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
     simp only [letterCol, Prod.mk.injEq, Nat.zero_add]
-    have e1 : M + k - M = k := by omega
+    have e1 : M + k - M = k := by wr_omega
     rw [e1]
-    constructor <;> split_ifs <;> omega
+    constructor <;> split_ifs <;> wr_omega
 
 /-- `letterCol` is increasing on the columns of the letter, and its values are radial path indices
 of the letter linkage. -/
@@ -329,11 +329,11 @@ theorem letterCol_strictMono (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → �
     have h8 := hsel 1 (4 * M - 1 - y)
     split_ifs <;>
       first
-      | omega
-      | (have := hmono 0 x y hxy (by omega); omega)
-      | (have := hmono 1 (x - M) (y - M) (by omega) (by omega); omega)
-      | (have := hmono 0 (3 * M - 1 - y) (3 * M - 1 - x) (by omega) (by omega); omega)
-      | (have := hmono 1 (4 * M - 1 - y) (4 * M - 1 - x) (by omega) (by omega); omega)
+      | wr_omega
+      | (have := hmono 0 x y hxy (by wr_omega); wr_omega)
+      | (have := hmono 1 (x - M) (y - M) (by wr_omega) (by wr_omega); wr_omega)
+      | (have := hmono 0 (3 * M - 1 - y) (3 * M - 1 - x) (by wr_omega) (by wr_omega); wr_omega)
+      | (have := hmono 1 (4 * M - 1 - y) (4 * M - 1 - x) (by wr_omega) (by wr_omega); wr_omega)
   · rw [SurfaceWord.blockCount_singleton] at hy
     simp only [letterFamilies] at hy
     simp only [letterCol]
@@ -343,9 +343,9 @@ theorem letterCol_strictMono (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → �
     have h4 := hsel 0 (y - M)
     split_ifs <;>
       first
-      | omega
-      | (have := hmono 0 x y hxy (by omega); omega)
-      | (have := hmono 0 (x - M) (y - M) (by omega) (by omega); omega)
+      | wr_omega
+      | (have := hmono 0 x y hxy (by wr_omega); wr_omega)
+      | (have := hmono 0 (x - M) (y - M) (by wr_omega) (by wr_omega); wr_omega)
 
 theorem letterCol_lt (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → ℕ}
     (hsel : ∀ φ t, sel φ t < r) (x : ℕ) :
@@ -354,11 +354,11 @@ theorem letterCol_lt (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → �
   · have h1 := hsel 0 x
     have h3 := hsel 1 (x - M)
     simp only [letterCol, SurfaceWord.blockCount_singleton, letterFamilies]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have h1 := hsel 0 x
     have h3 := hsel 0 (x - M)
     simp only [letterCol, SurfaceWord.blockCount_singleton, letterFamilies]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- The paths sit at distinct positions of the letter linkage. -/
 theorem railPos_injOn (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → ℕ}
@@ -377,18 +377,18 @@ theorem railPos_injOn (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → �
     rcases Nat.lt_trichotomy (k / M) (k' / M) with hlt | heq | hgt
     · have : (k / M + 1) * r ≤ k' / M * r := Nat.mul_le_mul_right _ hlt
       rw [Nat.add_mul] at this
-      omega
+      wr_omega
     · exact heq
     · have : (k' / M + 1) * r ≤ k / M * r := Nat.mul_le_mul_right _ hgt
       rw [Nat.add_mul] at this
-      omega
+      wr_omega
   rw [hq] at h
-  have hsel_eq : sel (k' / M) (k % M) = sel (k' / M) (k' % M) := by omega
+  have hsel_eq : sel (k' / M) (k % M) = sel (k' / M) (k' % M) := by wr_omega
   have hmod : k % M = k' % M := by
     rcases Nat.lt_trichotomy (k % M) (k' % M) with hlt | heq | hgt
-    · have := hmono (k' / M) _ _ hlt (Nat.mod_lt _ hM); omega
+    · have := hmono (k' / M) _ _ hlt (Nat.mod_lt _ hM); wr_omega
     · exact heq
-    · have := hmono (k' / M) _ _ hgt (Nat.mod_lt _ hM); omega
+    · have := hmono (k' / M) _ _ hgt (Nat.mod_lt _ hM); wr_omega
   rw [← Nat.div_add_mod k, ← Nat.div_add_mod k', hq, hmod]
 
 theorem railPos_lt (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → ℕ}
@@ -401,12 +401,12 @@ theorem railPos_lt (ℓ : SurfaceLetter) {M r : ℕ} {sel : ℕ → ℕ → ℕ}
     · simp [h0] at hk
     · exact h0
   have hdiv : k / M < letterFamilies ℓ := by
-    rw [Nat.div_lt_iff_lt_mul hM]; linarith
+    rw [Nat.div_lt_iff_lt_mul hM]; wr_linarith
   have h1 := hsel (k / M) (k % M)
   unfold railPos
   have : (k / M + 1) * r ≤ letterFamilies ℓ * r := Nat.mul_le_mul_right _ hdiv
   rw [Nat.add_mul] at this
-  nlinarith
+  wr_nlinarith
 
 end
 

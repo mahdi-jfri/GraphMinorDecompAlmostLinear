@@ -100,7 +100,7 @@ private theorem lhQ_all_of_props {S : Society} {Z : Finset ℕ} {Q_orig : Transa
     by_contra hle
     have hlen1 : P.verts.length = 1 := by
       have hpos : 0 < P.verts.length := List.length_pos_iff.mpr hne
-      omega
+      wr_omega
     have hfl : q.first = q.last := by
       change P.first = P.last
       cases hv : P.verts with
@@ -123,7 +123,7 @@ theorem lhRunRect_bandStripFacts {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (hst : LetterHandleStripHyp (letterHandleStripInput cc M_CI0 rem) st) :
     ∀ φ : Fin 2, BandStripFacts (lhRunRectInput idx st φ) := by
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hst
-  have hn1 : 1 ≤ idx.n := by have := H.hn; omega
+  have hn1 : 1 ≤ idx.n := by have := H.hn; wr_omega
   have hSg_eq : run.rc.S_g = (letterHandleCropDet idx).ring.S_g := hrun.hS_g.symm
   have hZ_eq : run.Z_g = (lhRunRectInput idx st 0).Z := by
     rw [hrun.hZ]; dsimp only [stripZ, BandStripRectInput.Z, lhRunRectInput]; rw [hSg_eq]

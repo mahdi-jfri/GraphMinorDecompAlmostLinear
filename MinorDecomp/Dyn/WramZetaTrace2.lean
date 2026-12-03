@@ -121,7 +121,7 @@ private lemma clState_focus_entry {c ell cap u best : ℕ} {X : Finset ℕ} {R :
   have hrow_eq : flatRow clStateFlat Scl u =
       [qs.length] ++ encodeClState c ell qs ++
       ((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E) := by
-    have hrow_pos : 0 < (flatRow clStateFlat Scl u).length := by rw [flatRow_length hcllen hu]; omega
+    have hrow_pos : 0 < (flatRow clStateFlat Scl u).length := by rw [flatRow_length hcllen hu]; wr_omega
     have h1 : flatRow clStateFlat Scl u =
         [(flatRow clStateFlat Scl u).getD 0 0] ++ (flatRow clStateFlat Scl u).drop 1 := by
       cases h : flatRow clStateFlat Scl u with
@@ -137,7 +137,7 @@ private lemma clState_focus_entry {c ell cap u best : ℕ} {X : Finset ℕ} {R :
         (((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E)) := by
     conv_lhs => rw [hrow_eq]
     rw [Assn.list_append, Assn.list_append, List.length_append, List.length_singleton, henc_len]
-    congr 2; omega
+    congr 2; wr_omega
   have hfull := assn_flat_split_row pClState hcllen hu
   rw [hrow_split, assn_encodeClState_split_at (pClState + u * Scl + 1) hXleB hqs_rep.2.2 hbest_lt,
       assn_encodeClEntry_split pE hq_card] at hfull
@@ -160,17 +160,17 @@ theorem zetaMarkClEntry_meets {ws : ℕ} {prog : Program} {f markP : ℕ} {Tmark
   sep_enter d with hpre
   rcases hpre with ⟨hu, hcllen, hXleB, hqs_rep, h0, htake, hbest_lt, hmark_rep, hvn, hws⟩
   sep_words
-  set Scl := clStateRowWords d.c d.ell
-  set E := clEntryWords d.c d.ell
-  set q := d.qs[d.best]'hbest_lt
+  wr_set Scl := clStateRowWords d.c d.ell
+  wr_set E := clEntryWords d.c d.ell
+  wr_set q := d.qs[d.best]'hbest_lt
   have hScl_pos : 2 ≤ Scl := clStateRowWords_ge_two d.c d.ell
   have hE_pos : 1 ≤ E := clEntryWords_pos d.c d.ell
   have hq_card : q.2.verts.card ≤ clMaxVerts d.c d.ell :=
     clEntryValid_card_le hXleB (hqs_rep.2.2 q (List.getElem_mem hbest_lt))
-  have hcap_pos : 1 ≤ d.cap := by omega
+  have hcap_pos : 1 ≤ d.cap := by wr_omega
   have hpCl_end : pClState + d.cap * Scl ≤ 2 ^ ws := by
     have := ‹d.clStateFlat ≠ [] → pClState + d.clStateFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos (by omega)))
+      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos (by wr_omega)))
     rwa [hcllen] at this
   have hqlen_le : d.qs.length ≤ clMaxStates d.c d.ell := clStateRep_length_le hXleB hqs_rep
   have hScl_def : Scl = 1 + clMaxStates d.c d.ell * E := rfl
@@ -181,17 +181,17 @@ theorem zetaMarkClEntry_meets {ws : ℕ} {prog : Program} {f markP : ℕ} {Tmark
   have hpEntry_end : pClState + d.u * Scl + 1 + d.best * E + E ≤ 2 ^ ws := by
     have h1 : d.u * Scl + Scl = (d.u + 1) * Scl := by ring
     have h2 : d.best * E + E = (d.best + 1) * E := by ring
-    omega
+    wr_omega
   have huScl_ws : d.u * Scl < 2 ^ ws := by
     have : d.u * Scl + Scl = (d.u + 1) * Scl := by ring
-    omega
+    wr_omega
   have hbestE_ws : d.best * E < 2 ^ ws := by
     have : d.best * E + E = (d.best + 1) * E := by ring
-    omega
-  have hpEntry_ws : pClState + d.u * Scl + 1 + d.best * E < 2 ^ ws := by omega
+    wr_omega
+  have hpEntry_ws : pClState + d.u * Scl + 1 + d.best * E < 2 ^ ws := by wr_omega
   have hpEntry2_ws : pClState + d.u * Scl + 1 + d.best * E + 2 < 2 ^ ws := by
-    have : 1 ≤ clMaxVerts d.c d.ell := by unfold clMaxVerts; omega
-    omega
+    have : 1 ≤ clMaxVerts d.c d.ell := by unfold clMaxVerts; wr_omega
+    wr_omega
   obtain ⟨F, hF⟩ := clState_focus_entry pClState hu hcllen hXleB hqs_rep h0 htake hbest_lt
   have hvs_len : (d.qs[d.best]'hbest_lt).2.verts.card = (q.2.verts.sort (· ≤ ·)).length :=
     (Finset.length_sort _).symm
@@ -200,7 +200,7 @@ theorem zetaMarkClEntry_meets {ws : ℕ} {prog : Program} {f markP : ℕ} {Tmark
   have hT_le : (Tmark (q.2.verts.sort (· ≤ ·)).length : ℤ) ≤ Tmark (clMaxVerts d.c d.ell) := by
     rw [← hvs_len]; exact Nat.cast_le.mpr (hmark_mono _ _ hq_card)
   have hws_mark : d.n + (q.2.verts.sort (· ≤ ·)).length + 32 < 2 ^ ws := by
-    dsimp only [q] at hq_card; omega
+    dsimp only [q] at hq_card; wr_omega
   clear hqlen_le hScl_def hE_def huScl_lt hbestE_lt hqE_le hpCl_end h0 htake hqs_rep hXleB hvn hws
   sep_step -- pEntry := pClState + u * S_cl + 1 + best * E
   subst pEntry
@@ -488,9 +488,9 @@ private lemma zetaTraceNodeAppCore_arith {ws : ℕ} (d : ZetaTraceNodeAppIn) (pT
     d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws ∧
     eIdx * d.cfg.Z < 2 ^ ws := by
   intro B X eIdx
-  have hcap_pos : 1 ≤ d.cfg.cap := by omega
-  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; omega
-  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; omega
+  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
+  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
+  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; wr_omega
   have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
     unfold zetaMaxEntries
     exact Nat.mul_pos (Nat.two_pow_pos _) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
@@ -509,11 +509,11 @@ private lemma zetaTraceNodeAppCore_arith {ws : ℕ} (d : ZetaTraceNodeAppIn) (pT
   have hXleB : X.card ≤ B := by
     dsimp only [X]; split_ifs with h
     · simp
-    · exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hpar_data (by omega)).2.2.1
+    · exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hpar_data (by wr_omega)).2.2.1
   unfold zetaCfgScrWords at hws
   dsimp only [B] at hcapB_le hws ⊢
-  refine ⟨hcap_pos, hZ_pos, hScl_pos, hcapTab_pos, by omega, hXleB, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨hcap_pos, hZ_pos, hScl_pos, hcapTab_pos, by wr_omega, hXleB, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : ℕ}
     {TtrApp : ℕ → ℕ → ℕ → ℕ → ℕ}
@@ -531,28 +531,28 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
   have hesU_cap : d.esU.length ≤ d.cfg.tabCap := hrest.2.2.2.1
   have heIdx_lt : d.selIdx.getD d.u 0 < d.esU.length := hrest.2.2.2.2.2.1.1
   sep_words
-  set B := d.cfg.ell + 1
-  set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp
-  set eIdx := d.selIdx.getD d.u 0
-  have hcap_pos : 1 ≤ d.cfg.cap := by omega
-  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; omega
-  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; omega
+  wr_set B := d.cfg.ell + 1
+  wr_set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp
+  wr_set eIdx := d.selIdx.getD d.u 0
+  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
+  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
+  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; wr_omega
   have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
     unfold zetaMaxEntries
     exact Nat.mul_pos (Nat.two_pow_pos _) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
   have hpDep_u : d.cfg.pDep + d.u < 2 ^ ws := by
     have := ‹d.depList ≠ [] → d.cfg.pDep + d.depList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpSel_u : pSelIdx + d.u < 2 ^ ws := by
     have := ‹d.selIdx ≠ [] → pSelIdx + d.selIdx.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLam_u : pLamIdx + d.u < 2 ^ ws := by
     have := ‹d.lamIdx ≠ [] → pLamIdx + d.lamIdx.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpCl_u : d.cfg.pClState + d.u * d.cfg.clRowW < 2 ^ ws := by
     have huScl_lt : d.u * d.cfg.clRowW < d.cfg.cap * d.cfg.clRowW := Nat.mul_lt_mul_of_pos_right hu hScl_pos
     have := ‹d.clStateFlat ≠ [] → d.cfg.pClState + d.clStateFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos hScl_pos)); omega
+      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos hScl_pos)); wr_omega
   have hpTabs_end : pTabs + d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) ≤ 2 ^ ws := by
     have := ‹d.tabsFlat ≠ [] → pTabs + d.tabsFlat.length ≤ 2 ^ ws›
       (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos)))
@@ -562,10 +562,10 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
   rcases hdims with ⟨hZeq, hqWeq, hEeq, hScleq, hcapOut_le, hEvWeq, hInsWeq, _⟩
   rcases hrest with ⟨hMW, hclRow, hdep_ws, _, htabU_take, ⟨heIdx_lt, htW, hq_ex⟩, _, _, _⟩
   sep_step -- depU := mem[pDep + u]
-  have hdepU_eq : depU = d.depList.getD d.u 0 := by rw [hdepU, List.getD_eq_getElem _ 0 (by omega)]
+  have hdepU_eq : depU = d.depList.getD d.u 0 := by rw [hdepU, List.getD_eq_getElem _ 0 (by wr_omega)]
   subst hdepU_eq
   sep_step -- eIdx := mem[pSelIdx + u]
-  have heIdx_eq : eIdx_1 = eIdx := by rw [heIdx_1, ← List.getD_eq_getElem _ 0 (by omega)]
+  have heIdx_eq : eIdx_1 = eIdx := by rw [heIdx_1, ← List.getD_eq_getElem _ 0 (by wr_omega)]
   subst heIdx_eq
   sep_step -- pClRow := pClState + u * S_cl
   subst pClRow
@@ -611,8 +611,8 @@ theorem zetaTraceNodeAppCore_meets {ws : ℕ} {prog : Program} {f traceAppP : �
     have hE1 : 1 ≤ clEntryWords d.cfg.c d.cfg.ell := clEntryWords_pos d.cfg.c d.cfg.ell
     have h2 : clMaxStates d.cfg.c d.cfg.ell ≤ clStateRowWords d.cfg.c d.cfg.ell := by
       unfold clStateRowWords
-      have := Nat.mul_le_mul_left (clMaxStates d.cfg.c d.cfg.ell) hE1; omega
-    omega
+      have := Nat.mul_le_mul_left (clMaxStates d.cfg.c d.cfg.ell) hE1; wr_omega
+    wr_omega
   have hcore_post : d.CorePost best :=
     ⟨qs, ‹ClStateRep d.cfg.c d.cfg.ell X qs d.R›, ‹(flatRow _ _ _).getD 0 0 = qs.length›,
       by rw [hEeq]; exact ‹((flatRow _ _ _).drop 1).take _ = _›, hlt_best, fun _ => hmatch_best⟩
@@ -638,27 +638,27 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
   have hws_pre := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hscr_sum : pScr + (3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
       d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW) < 2 ^ ws := hpScr_ws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by omega
-  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
+  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
   have hpCand_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by wr_omega
   have hpEval_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by wr_omega
   have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by wr_omega
   have hpIns_end_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW < 2 ^ ws := by wr_omega
   have hws_adh : d.cfg.cap * (d.cfg.ell + 1) + 2 * (d.cfg.ell + 1) + 32 < 2 ^ ws := by
     have h1 : d.cfg.ell + 1 ≤ (d.cfg.ell + 1) * (d.cfg.ell + 1) := Nat.le_mul_self _
     have h2 : d.cfg.cap * (d.cfg.ell + 1) ≤ d.cfg.cap * ((d.cfg.ell + 1) * (d.cfg.ell + 1)) :=
       Nat.mul_le_mul_left _ h1
-    unfold zetaCfgScrWords at hws_pre; omega
+    unfold zetaCfgScrWords at hws_pre; wr_omega
   have hL_ws : d.cfg.cap + 1 < 2 ^ ws := by
-    have := Nat.le_mul_of_pos_right d.cfg.cap (by omega : 0 < d.cfg.ell + 1); omega
+    have := Nat.le_mul_of_pos_right d.cfg.cap (by wr_omega : 0 < d.cfg.ell + 1); wr_omega
   sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   clear hws_pre hscr_sum
   sep_step -- tw
@@ -707,7 +707,7 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
       d.cfg.ell + 1 := by
     split_ifs with h
     · simp
-    · have hlt : d.parList.getD d.u d.cfg.cap < d.cfg.cap := by omega
+    · have hlt : d.parList.getD d.u d.cfg.cap < d.cfg.cap := by wr_omega
       exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hpar_data hlt).2.2.1
   sep_apply (repack_adh_block pScr (d.cfg.ell + 1) hXleB)
   have hvn_qs : ∀ q ∈ qs, ∀ v ∈ q.2.verts, v < d.n := fun q hq =>
@@ -717,7 +717,7 @@ theorem zetaTraceNodeAppCfg_meets {ws : ℕ} {prog : Program} {f adhP appCoreP m
     rw [← hScleq]
     have hM1 : clMaxVerts d.cfg.c d.cfg.ell ≤ (d.cfg.c + d.cfg.ell + 1) * (d.cfg.c + d.cfg.ell + 1) :=
       Nat.le_mul_self _
-    omega
+    wr_omega
   have hpre_mark : (⟨d.cfg.c, d.cfg.ell, d.cfg.cap, d.u, best, d.n, d.clStateFlat,
       if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp,
       d.R, qs, d.inX, d.xToV, d.vToX, d.S⟩ : ZetaMarkClEntryIn).Pre ws :=

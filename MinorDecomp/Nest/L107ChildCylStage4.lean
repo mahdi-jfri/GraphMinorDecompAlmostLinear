@@ -216,17 +216,17 @@ private theorem s4Plain_meets {w : ℕ} {p : Program} {f buildMapsP : ℕ}
   sep_step; subst res2P
   -- Rewrite address expressions to match `l107ChildCylBuildMapsSpec`
   have ha_t2 : bMaps + 3 * sphLen + 2 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) := by wr_omega
   have ha_tl : bMaps + 3 * sphLen + 3 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) := by wr_omega
   have ha_pF : bMaps + 3 * sphLen + 4 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) := by wr_omega
   have ha_pU : bMaps + 4 * sphLen + 4 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen := by wr_omega
   have ha_pV : bMaps + 5 * sphLen + 4 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen := by wr_omega
   have ha_r2 : bMaps + 6 * sphLen + 4 * (3 * sphLen + 4) =
-      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + sphLen := by omega
+      bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + sphLen := by wr_omega
   sep_apply (show Assn.free (bMaps + 3 * sphLen) (3 * sphLen + 4) = Assn.free (bMaps + 3 * sphLen) bm.cap by rw [hcapEq])
   sep_apply (show Assn.free (bMaps + 3 * sphLen + (3 * sphLen + 4)) (3 * sphLen + 4) =
       Assn.free (bMaps + 3 * sphLen + (3 * sphLen + 4)) bm.cap by rw [hcapEq])
@@ -243,28 +243,28 @@ private theorem s4Plain_meets {w : ℕ} {p : Program} {f buildMapsP : ℕ}
   sep_apply (show Assn.free (bMaps + 6 * sphLen + 4 * (3 * sphLen + 4)) 2 =
       Assn.free (bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + sphLen) 2 by rw [ha_r2])
   -- Pre-prove all side conditions of `l107ChildCylBuildMapsSpec`
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hcapBdry' : bm.R_c_map.F + 4 * bm.bdryCells.length ≤ bm.cap := by rw [hcapEq]; exact hcapBdry
   have hcapW' : bm.cap < 2 ^ w := by rw [hcapEq]; exact hcapW
-  have hpLabW : bLoad + 3 * sphLen + bm.lab.length < 2 ^ w := by omega
-  have hpTopW : bLoad + 4 * sphLen + bm.topCyc.length < 2 ^ w := by omega
-  have hpMCycW : bLoad + 5 * sphLen + bm.mCyc.length < 2 ^ w := by omega
-  have hvInvW' : bSets + 2 * nV + 2 * nE + bm.vInv.length < 2 ^ w := by omega
-  have hsurvW : bSets + 4 * nV + 4 * nE + bm.survKs.length < 2 ^ w := by omega
-  have hisW : bSets + 4 * nV + 4 * nE + sphLen + bm.survKs.length < 2 ^ w := by omega
-  have hotnW : bPeel + 2 * sphLen + bm.otn.length < 2 ^ w := by omega
-  have hmLabW : bPeel + 6 * sphLen + bm.R_c_map.F < 2 ^ w := by omega
-  have htopBufW : bMaps + bm.topCyc.length < 2 ^ w := by omega
-  have hctrBufW : bMaps + sphLen + (if bm.m = 0 then bm.ports.length else bm.mCyc.length) < 2 ^ w := by omega
-  have hrcLabW : bMaps + 2 * sphLen + bm.R_c_map.F < 2 ^ w := by omega
-  have htr0W : bMaps + 3 * sphLen + bm.cap < 2 ^ w := by rw [hcapEq]; omega
-  have htr1W : bMaps + 3 * sphLen + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; omega
-  have htr2W : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; omega
-  have htrLW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; omega
-  have hpFW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.survKs.length < 2 ^ w := by omega
-  have hpUW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + bm.survKs.length < 2 ^ w := by omega
-  have hpVW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + bm.survKs.length < 2 ^ w := by omega
-  have hr2W : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + sphLen + 2 < 2 ^ w := by omega
+  have hpLabW : bLoad + 3 * sphLen + bm.lab.length < 2 ^ w := by wr_omega
+  have hpTopW : bLoad + 4 * sphLen + bm.topCyc.length < 2 ^ w := by wr_omega
+  have hpMCycW : bLoad + 5 * sphLen + bm.mCyc.length < 2 ^ w := by wr_omega
+  have hvInvW' : bSets + 2 * nV + 2 * nE + bm.vInv.length < 2 ^ w := by wr_omega
+  have hsurvW : bSets + 4 * nV + 4 * nE + bm.survKs.length < 2 ^ w := by wr_omega
+  have hisW : bSets + 4 * nV + 4 * nE + sphLen + bm.survKs.length < 2 ^ w := by wr_omega
+  have hotnW : bPeel + 2 * sphLen + bm.otn.length < 2 ^ w := by wr_omega
+  have hmLabW : bPeel + 6 * sphLen + bm.R_c_map.F < 2 ^ w := by wr_omega
+  have htopBufW : bMaps + bm.topCyc.length < 2 ^ w := by wr_omega
+  have hctrBufW : bMaps + sphLen + (if bm.m = 0 then bm.ports.length else bm.mCyc.length) < 2 ^ w := by wr_omega
+  have hrcLabW : bMaps + 2 * sphLen + bm.R_c_map.F < 2 ^ w := by wr_omega
+  have htr0W : bMaps + 3 * sphLen + bm.cap < 2 ^ w := by rw [hcapEq]; wr_omega
+  have htr1W : bMaps + 3 * sphLen + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; wr_omega
+  have htr2W : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; wr_omega
+  have htrLW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.cap < 2 ^ w := by rw [hcapEq]; wr_omega
+  have hpFW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + bm.survKs.length < 2 ^ w := by wr_omega
+  have hpUW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + bm.survKs.length < 2 ^ w := by wr_omega
+  have hpVW : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + bm.survKs.length < 2 ^ w := by wr_omega
+  have hr2W : bMaps + 3 * sphLen + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + (3 * sphLen + 4) + sphLen + sphLen + sphLen + 2 < 2 ^ w := by wr_omega
   -- Call `buildMapsP`
   sep_step from bm
   -- Rewrite address expressions back for postcondition
@@ -338,7 +338,7 @@ private noncomputable def s4PeelRest (s : L107PeelInput) (bPeel : ℕ) (outM inT
 private lemma s4Peel_split (s : L107CylCoreInput) (bPeel : ℕ) (outM inTop otn : List ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let M_c := B.l107PeelMap s.m hm
     l107Stage1PeelHeap s.toPeelInput bPeel outM inTop otn =
       s4PeelRest s.toPeelInput bPeel outM inTop *
@@ -356,7 +356,7 @@ private noncomputable def s4SetsRest (s : L107CylCoreInput) (bSets : ℕ) : Assn
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -381,7 +381,7 @@ private lemma s4Sets_split (s : L107CylCoreInput) (bSets : ℕ) :
     let sphLen := B.words.length
     let nV := s.S.graph.n
     let nE := s.S.graph.m
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
     let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -401,7 +401,7 @@ private noncomputable def s4MapsSlack (s : L107CylCoreInput) (bMaps : ℕ) : Ass
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let cap := 3 * sphLen + 4
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let M_c := B.l107PeelMap s.m hm
   let ctrPorts := B.l107PeelCtrPorts s.m hm
   let nSurv := (B.l107PeelSurvKs s.m).length
@@ -416,7 +416,7 @@ private lemma s4Maps_split (s : L107CylCoreInput) (bMaps : ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
     let cap := 3 * sphLen + 4
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let M_c := B.l107PeelMap s.m hm
     let ctrPorts := B.l107PeelCtrPorts s.m hm
     let nSurv := (B.l107PeelSurvKs s.m).length
@@ -440,7 +440,7 @@ private lemma s4Maps_split (s : L107CylCoreInput) (bMaps : ℕ) :
   have htop_le : B.topList.length ≤ sphLen := by
     have h1 := (l107CylCore_top_m_le B s.m hm).1
     have h2 : B.topList.length = (B.Γ (BandSphere.top s.n)).length := by simp [BandSphere.topList]
-    simp only [List.length_map] at h1; omega
+    simp only [List.length_map] at h1; wr_omega
   have hctr_le : ctrPorts.length ≤ sphLen := by
     dsimp only [ctrPorts, BandSphere.l107PeelCtrPorts]
     split_ifs with h0
@@ -452,7 +452,7 @@ private lemma s4Maps_split (s : L107CylCoreInput) (bMaps : ℕ) :
     have h1 : nSurv ≤ B.cells.length := by
       dsimp only [nSurv]; unfold BandSphere.l107PeelSurvKs
       exact (List.length_filter_le _ _).trans (by simp)
-    omega
+    wr_omega
   rw [l107_split_maps bMaps sphLen]
   change Assn.free bMaps sphLen * Assn.free (bMaps + sphLen) sphLen *
     Assn.free (bMaps + 2 * sphLen) sphLen *
@@ -464,7 +464,7 @@ private lemma s4Maps_split (s : L107CylCoreInput) (bMaps : ℕ) :
     Assn.free (bMaps + 6 * sphLen + 4 * cap) 2 = _
   rw [l107_free_split_sub bMaps B.topList.length sphLen htop_le,
       l107_free_split_sub (bMaps + sphLen) ctrPorts.length sphLen hctr_le,
-      l107_free_split_sub (bMaps + 2 * sphLen) M_c.F sphLen (by omega),
+      l107_free_split_sub (bMaps + 2 * sphLen) M_c.F sphLen (by wr_omega),
       l107_free_split_sub (bMaps + 3 * sphLen + 4 * cap) nSurv sphLen hsurv_le,
       l107_free_split_sub (bMaps + 4 * sphLen + 4 * cap) nSurv sphLen hsurv_le,
       l107_free_split_sub (bMaps + 5 * sphLen + 4 * cap) nSurv sphLen hsurv_le]
@@ -474,7 +474,7 @@ private lemma s4Maps_merge_post (s : L107CylCoreInput) (bMaps : ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
     let cap := 3 * sphLen + 4
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let nV := s.S.graph.n
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let M_c := B.l107PeelMap s.m hm
@@ -505,7 +505,7 @@ private lemma s4Maps_merge_post (s : L107CylCoreInput) (bMaps : ℕ) :
     have h1 : nSurv ≤ B.cells.length := by
       dsimp only [nSurv]; unfold BandSphere.l107PeelSurvKs
       exact (List.length_filter_le _ _).trans (by simp)
-    omega
+    wr_omega
   have hb1 : Assn.block (bMaps + 3 * sphLen + 4 * cap) nSurv *
       Assn.free (bMaps + 3 * sphLen + 4 * cap + nSurv) (sphLen - nSurv) ≤
       Assn.block (bMaps + 3 * sphLen + 4 * cap) sphLen := l107_block_free_le_block hsurv_le
@@ -537,7 +537,7 @@ private lemma s4_cost_le {Fc topLen ctrLen nSurv sphLen : ℕ}
     l107ChildCylBuildMapsCost Fc topLen ctrLen nSurv + 300 ≤ l107ChildCylStage4Cost sphLen := by
   rw [l107ChildCylBuildMapsCost.eq_def]
   unfold l107ChildCylStage4Cost
-  omega
+  wr_omega
 
 private lemma s4_pre_ac
     (P0 A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15
@@ -578,7 +578,7 @@ public theorem l107ChildCylStage4_meets {w : ℕ} {p : Program} {f buildMapsP : 
   let cap := 3 * sphLen + 4
   let nV := s.S.graph.n
   let nE := s.S.graph.m
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -594,7 +594,7 @@ public theorem l107ChildCylStage4_meets {w : ℕ} {p : Program} {f buildMapsP : 
   let nSurv := (B.l107PeelSurvKs s.m).length
   let bdryKs := l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)
   let bdryCells : List Cell := bdryKs.map fun j =>
-    s.chData.ch.R_c.cells[j.1 + 1]'(by rw [s.chData.hRc_len, ← B.l107PeelOrdCells_length s.m hm]; have := j.2; omega)
+    s.chData.ch.R_c.cells[j.1 + 1]'(by rw [s.chData.hRc_len, ← B.l107PeelOrdCells_length s.m hm]; have := j.2; wr_omega)
   let bdryFaces : Fin bdryCells.length → Fin R_c_map.F := fun p =>
     let j := bdryKs[p.1]'(by simpa [bdryCells] using p.2)
     ⟨((B.l107PeelOrdCells s.m hm)[j.1]'j.2).face, B.l107PeelOrdCells_face_lt s.m hm j⟩
@@ -668,7 +668,7 @@ public theorem l107ChildCylStage4_meets {w : ℕ} {p : Program} {f buildMapsP : 
   have hcost : l107ChildCylBuildMapsCost R_c_map.F topCyc.length
       (if s.m = 0 then B.ports.length else mCyc.length) survKs.length + 300 ≤ x.budget := by
     rw [hsurvKsL]
-    exact s4_cost_le (by change 4 * M_c.F + 1 ≤ sphLen; omega) htop_le hctr_le (by omega)
+    exact s4_cost_le (by change 4 * M_c.F + 1 ≤ sphLen; wr_omega) htop_le hctr_le (by wr_omega)
   let R : Assn :=
     s4LoadRest s.toPeelInput bLoad *
     s4PeelRest s.toPeelInput bPeel outM inTop *
@@ -733,16 +733,16 @@ public theorem l107ChildCylStage4_meets {w : ℕ} {p : Program} {f buildMapsP : 
       unfold l107CylSzSets l107ChildBuildSetsScratch at hbSets
       unfold l107CylSzMaps l107CylCap at hbMaps
       unfold l107CylCap at hcapW
-      refine ⟨hargs, rfl, by omega, hcapW, hsphP,
-        by dsimp only [x]; omega, by dsimp only [x]; omega, by dsimp only [x]; omega,
-        by dsimp only [x, cap]; omega,
-        by simp [bmIn, x, nodeMapLabEnc_length]; omega, htop_le, hmCyc_le,
-        by dsimp [bmIn, x]; omega, by change M_c.F ≤ sphLen; omega, hctr_le,
-        by dsimp [bmIn, x]; rw [hsurvKsL]; omega, by simp [bmIn, x, vInv],
+      refine ⟨hargs, rfl, by wr_omega, hcapW, hsphP,
+        by dsimp only [x]; wr_omega, by dsimp only [x]; wr_omega, by dsimp only [x]; wr_omega,
+        by dsimp only [x, cap]; wr_omega,
+        by simp [bmIn, x, nodeMapLabEnc_length]; wr_omega, htop_le, hmCyc_le,
+        by dsimp [bmIn, x]; wr_omega, by change M_c.F ≤ sphLen; wr_omega, hctr_le,
+        by dsimp [bmIn, x]; rw [hsurvKsL]; wr_omega, by simp [bmIn, x, vInv],
         by dsimp [bmIn]; rw [hisIntL, hsurvKsL], by simp [bmIn, R_c_map, nodeMapLabEnc_length],
         hrelabel, hdomC, hvInvW, htopD, hm0D, hmneD, ho1, ho21, ho22, hprepD,
         hRcV, hlen2, hnd2, happ2, hdisj2, hportW,
-        by change M_c.F + 4 * bdryCells.length ≤ 3 * sphLen + 4; omega,
+        by change M_c.F + 4 * bdryCells.length ≤ 3 * sphLen + 4; wr_omega,
         by dsimp [bmIn]; rw [hsurvKsL]; exact hbdry_le, hcost⟩
     dsimp only [s4PlainSpec]
     simp only [Assn.mul_iSup, Assn.iSup_mul]

@@ -183,8 +183,8 @@ public theorem lhRunSphTop_levels_meets {w : ℕ} {p : Program} {fn : ℕ}
       (lhRunSphPasteFacts_of y.idx hok.hℓ hok.hpre hok.hst)]
     have hhp := hok.hhp
     have hfit := hok.hfit
-    have hV := hok.needs.levels y.hfo y.hp3 (y.hp + 149) (y.hp + 182) y.rem hok.hw (by omega)
-      (by omega) hfit
+    have hV := hok.needs.levels y.hfo y.hp3 (y.hp + 149) (y.hp + 182) y.rem hok.hw (by wr_omega)
+      (by wr_omega) hfit
     sep_entail
   · intro y v hok
     dsimp only [lhRunSphTopLevelsSpec, lhRunSphereLevelsSpec]

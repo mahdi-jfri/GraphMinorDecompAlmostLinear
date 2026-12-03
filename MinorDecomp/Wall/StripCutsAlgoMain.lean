@@ -252,36 +252,36 @@ private lemma sc_two_space_le (C_disk p n m sLen pw1 tx1Len pw2 tx2Len r0Len : �
       C_disk * (n + m + sLen + 1) + C_disk * (n + m + sLen + 1) ≤
       stripCutsFactor C_disk p * inSz := by
   intro inSz
-  set K := (p ^ 3 + 1) * inSz
+  wr_set K := (p ^ 3 + 1) * inSz
   have hws : stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p =
       167 * n + 95 * m + 12 * sLen + 8 * pw1 + 2 * tx1Len + 8 * pw2 + 2 * tx2Len +
       4 * r0Len + 388 * p ^ 3 + 144 := by
     simp only [stripTwoWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
       stripExtractSpace, flatDrawStripSocSpace]
-    omega
+    wr_omega
   have hws_le : stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p ≤ 388 * K := by
     rw [hws]
     have h1 : 167 * n + 95 * m + 12 * sLen + 8 * pw1 + 2 * tx1Len + 8 * pw2 + 2 * tx2Len +
-        4 * r0Len + 144 ≤ 388 * inSz := by dsimp only [inSz]; omega
+        4 * r0Len + 144 ≤ 388 * inSz := by dsimp only [inSz]; wr_omega
     have h2 : 388 * p ^ 3 ≤ 388 * (p ^ 3 * inSz) := by
-      rw [← Nat.mul_assoc]; exact Nat.le_mul_of_pos_right _ (by dsimp only [inSz]; omega)
+      rw [← Nat.mul_assoc]; exact Nat.le_mul_of_pos_right _ (by dsimp only [inSz]; wr_omega)
     have hK : 388 * K = 388 * (p ^ 3 * inSz) + 388 * inSz := by
       dsimp only [K]; rw [Nat.add_mul, one_mul, Nat.mul_add]
-    omega
+    wr_omega
   have hhp : flatTransHeapSlot C_disk n m sLen p + flatTransHeapSlot C_disk n m sLen p +
       C_disk * (n + m + sLen + 1) + C_disk * (n + m + sLen + 1) ≤ (2 * C_disk) * K := by
     let T := n + m + sLen + 1
-    have h1 : T ≤ inSz := by dsimp only [T, inSz]; omega
+    have h1 : T ≤ inSz := by dsimp only [T, inSz]; wr_omega
     have h2 : p ^ 3 * (C_disk * T) + C_disk * T = C_disk * ((p ^ 3 + 1) * T) := by ring
     have h3 : C_disk * ((p ^ 3 + 1) * T) ≤ C_disk * K :=
       Nat.mul_le_mul_left C_disk (Nat.mul_le_mul_left (p ^ 3 + 1) h1)
     have h4 : (2 * C_disk) * K = C_disk * K + C_disk * K := by ring
     change p ^ 3 * (C_disk * T) + p ^ 3 * (C_disk * T) + C_disk * T + C_disk * T ≤ (2 * C_disk) * K
-    linarith
+    wr_linarith
   have hsum : stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p +
       flatTransHeapSlot C_disk n m sLen p + flatTransHeapSlot C_disk n m sLen p +
       C_disk * (n + m + sLen + 1) + C_disk * (n + m + sLen + 1) ≤ (2 * C_disk + 388) * K := by
-    rw [Nat.add_mul]; linarith
+    rw [Nat.add_mul]; wr_linarith
   have hfac : (2 * C_disk + 388) * K ≤ stripCutsFactor C_disk p * inSz := by
     dsimp only [stripCutsFactor, K]; rw [Nat.mul_assoc]
     exact Nat.mul_le_mul_right ((p ^ 3 + 1) * inSz)
@@ -300,33 +300,33 @@ private lemma sc_two_time_le (C_disk p n m sLen tx1Len tx2Len r0Len : ℕ) :
       stripEmitDrawnCost C_disk n m sLen tx2Len + 2000 ≤
       stripCutsFactor C_disk p * inSz := by
   intro inSz
-  set K := (p ^ 3 + 1) * inSz
+  wr_set K := (p ^ 3 + 1) * inSz
   have hinSz_le_K : inSz ≤ K := by
-    have : 1 * inSz ≤ (p ^ 3 + 1) * inSz := Nat.mul_le_mul_right _ (by omega)
+    have : 1 * inSz ≤ (p ^ 3 + 1) * inSz := Nat.mul_le_mul_right _ (by wr_omega)
     simpa [K] using this
   have h1 : flatTransFactor C_disk p * (n + m + sLen + tx1Len + r0Len + 1) ≤ (2 * C_disk + 300000) * K := by
     dsimp only [flatTransFactor, K]; rw [Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by dsimp only [inSz]; omega))
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by dsimp only [inSz]; wr_omega))
   have h2 : flatTransFactor C_disk p * (n + m + sLen + tx2Len + r0Len + 1) ≤ (2 * C_disk + 300000) * K := by
     dsimp only [flatTransFactor, K]; rw [Nat.mul_assoc]
-    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by dsimp only [inSz]; omega))
+    exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_left _ (by dsimp only [inSz]; wr_omega))
   have hemit : ∀ t ≤ tx1Len + tx2Len, stripEmitDrawnCost C_disk n m sLen t ≤ (2 * C_disk + 5000) * K := by
     intro t ht
-    have hsum : n + m + sLen + sLen + 1 ≤ 2 * inSz := by dsimp only [inSz]; omega
+    have hsum : n + m + sLen + sLen + 1 ≤ 2 * inSz := by dsimp only [inSz]; wr_omega
     have hc : C_disk * (n + m + sLen + sLen + 1) ≤ (2 * C_disk) * inSz := by
       calc C_disk * (n + m + sLen + sLen + 1) ≤ C_disk * (2 * inSz) := Nat.mul_le_mul_left _ hsum
         _ = (2 * C_disk) * inSz := by ac_rfl
     have hlin : stripExtractCost n m sLen t + (120 * n + 200 * m + 80 * (sLen + sLen) + 800) + 200 ≤
-        5000 * inSz := by simp only [stripExtractCost]; dsimp only [inSz]; omega
+        5000 * inSz := by simp only [stripExtractCost]; dsimp only [inSz]; wr_omega
     have hle1 : stripEmitDrawnCost C_disk n m sLen t ≤ (2 * C_disk + 5000) * inSz := by
-      rw [Nat.add_mul]; dsimp only [stripEmitDrawnCost, flatDrawStripSocCost]; linarith
+      rw [Nat.add_mul]; dsimp only [stripEmitDrawnCost, flatDrawStripSocCost]; wr_linarith
     exact le_trans hle1 (Nat.mul_le_mul_left _ hinSz_le_K)
-  have he1 := hemit tx1Len (by omega)
-  have he2 := hemit tx2Len (by omega)
+  have he1 := hemit tx1Len (by wr_omega)
+  have he2 := hemit tx2Len (by wr_omega)
   have hmisc : (60 * n + 40) + (360 * tx1Len + 100) + (360 * tx2Len + 100) +
       incBuildCost n m + (n + 4 * m) + 2000 ≤ 5000 * K := by
     have ha : (60 * n + 40) + (360 * tx1Len + 100) + (360 * tx2Len + 100) +
-        incBuildCost n m + (n + 4 * m) + 2000 ≤ 5000 * inSz := by simp only [incBuildCost]; dsimp only [inSz]; omega
+        incBuildCost n m + (n + 4 * m) + 2000 ≤ 5000 * inSz := by simp only [incBuildCost]; dsimp only [inSz]; wr_omega
     exact le_trans ha (Nat.mul_le_mul_left _ hinSz_le_K)
   have hsum : (2 * C_disk + 300000) * K + (2 * C_disk + 300000) * K +
       (2 * C_disk + 5000) * K + (2 * C_disk + 5000) * K + 5000 * K =
@@ -335,7 +335,7 @@ private lemma sc_two_time_le (C_disk p n m sLen tx1Len tx2Len r0Len : ℕ) :
     dsimp only [stripCutsFactor, K]; rw [Nat.mul_assoc]
     exact Nat.mul_le_mul_right ((p ^ 3 + 1) * inSz)
       (Nat.add_le_add (Nat.mul_le_mul_right C_disk (by decide)) (by norm_num))
-  linarith
+  wr_linarith
 
 private lemma sc_two_ws_split (curHp n m sLen pw1 tx1Len pw2 tx2Len r0Len p : ℕ) :
     let a1 := curHp + n
@@ -413,10 +413,10 @@ private lemma sc_two_build_post {x : StripCutsTwoInput} (hPre : StripCutsTwoPre 
   dsimp only at hX1a_sub hY1a_sub hX1a_nd hY1a_nd hends1 hmono1 hanti1 hPl1 hIso1 hFlat1
   dsimp only at hMZ2len hZ2card hZ2_CI0 hQ2a_len hQ2a_enc hQ2a_props hQ2a_orig
   dsimp only at hX2a_sub hY2a_sub hX2a_nd hY2a_nd hends2 hmono2 hanti2 hPl2 hIso2 hFlat2
-  set M_Z := flatUnionMask x.S.graph.n M_Z1 M_Z2
-  set Z₁ : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z1.getD v 0 ≠ 0
-  set Z₂ : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z2.getD v 0 ≠ 0
-  set Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
+  wr_set M_Z := flatUnionMask x.S.graph.n M_Z1 M_Z2
+  wr_set Z₁ : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z1.getD v 0 ≠ 0
+  wr_set Z₂ : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z2.getD v 0 ≠ 0
+  wr_set Z : Finset ℕ := (Finset.range x.S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0
   have hMZlen : M_Z.length = x.S.graph.n := flatUnionMask_length x.S.graph.n M_Z1 M_Z2
   have hZ_eq : Z = Z₁ ∪ Z₂ := by
     ext v
@@ -432,9 +432,9 @@ private lemma sc_two_build_post {x : StripCutsTwoInput} (hPre : StripCutsTwoPre 
   have hZ2_sub : Z₂ ⊆ Z := hZ_eq ▸ Finset.subset_union_right
   have hZ_le_z : Z.card ≤ 16 * x.p ^ 3 := by
     rw [hZ_eq]
-    have := Finset.card_union_le Z₁ Z₂; omega
+    have := Finset.card_union_le Z₁ Z₂; wr_omega
   have hZ_le_a : Z.card ≤ lemma106A x.p := by
-    have : Z.card ≤ 2 * lemma106B x.p := by dsimp only [lemma106B]; omega
+    have : Z.card ≤ 2 * lemma106B x.p := by dsimp only [lemma106B]; wr_omega
     exact le_trans this sc_lemma106_card_bound
   have hZ_CI0 : ∀ v ∈ Z, v ∈ (x.T.closedInnerSubgraph x.arcChoice
       (x.T.fullTrace x.hR (x.hN.grounded ⟨0, by simp [lemma106L]⟩) (x.hN.avoids_center ⟨0, by simp [lemma106L]⟩))
@@ -448,22 +448,22 @@ private lemma sc_two_build_post {x : StripCutsTwoInput} (hPre : StripCutsTwoPre 
     fun z hz => sc_ci0_misses_penultimate_and_sites x.T hCyl x.arcChoice x.hN (hZ_CI0 z hz)
   have hMZ_set : Wram.markSet M_Z = (Z : Set ℕ) := sc_markSet_filter_eq hMZlen
   have hS1 := sc_surviving_paths_substrip hS hZ1_sub hMZlen hMZ_set hn2 hZ_le_z
-    hX1a_sub hY1a_sub (by omega) (fun q hq => (hQ1a_props q hq).2.2.2) hQ1a_orig
+    hX1a_sub hY1a_sub (by wr_omega) (fun q hq => (hQ1a_props q hq).2.2.2) hQ1a_orig
     hPl1 hIso1 hFlat1 hends1 hmono1 hanti1
   have hS2 := sc_surviving_paths_substrip hS hZ2_sub hMZlen hMZ_set hn2 hZ_le_z
-    hX2a_sub hY2a_sub (by omega) (fun q hq => (hQ2a_props q hq).2.2.2) hQ2a_orig
+    hX2a_sub hY2a_sub (by wr_omega) (fun q hq => (hQ2a_props q hq).2.2.2) hQ2a_orig
     hPl2 hIso2 hFlat2 hends2 hmono2 hanti2
-  set Q₁_orig : Transaction := ⟨survivingPaths Q1a_orig.paths M_Z x.nTarget⟩
-  set Q₂_orig : Transaction := ⟨survivingPaths Q2a_orig.paths M_Z x.nTarget⟩
-  set Q₁ := canonicalLiftTx x.S.graph Z Q₁_orig
-  set Q₂ := canonicalLiftTx x.S.graph Z Q₂_orig
-  set XQ₁ := subSlice X1a (X1a.idxOf (Q₁_orig.paths.getD 0 ⟨[], []⟩).first)
+  wr_set Q₁_orig : Transaction := ⟨survivingPaths Q1a_orig.paths M_Z x.nTarget⟩
+  wr_set Q₂_orig : Transaction := ⟨survivingPaths Q2a_orig.paths M_Z x.nTarget⟩
+  wr_set Q₁ := canonicalLiftTx x.S.graph Z Q₁_orig
+  wr_set Q₂ := canonicalLiftTx x.S.graph Z Q₂_orig
+  wr_set XQ₁ := subSlice X1a (X1a.idxOf (Q₁_orig.paths.getD 0 ⟨[], []⟩).first)
     (X1a.idxOf (Q₁_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).first)
-  set YQ₁ := subSlice Y1a (Y1a.idxOf (Q₁_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).last)
+  wr_set YQ₁ := subSlice Y1a (Y1a.idxOf (Q₁_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).last)
     (Y1a.idxOf (Q₁_orig.paths.getD 0 ⟨[], []⟩).last)
-  set XQ₂ := subSlice X2a (X2a.idxOf (Q₂_orig.paths.getD 0 ⟨[], []⟩).first)
+  wr_set XQ₂ := subSlice X2a (X2a.idxOf (Q₂_orig.paths.getD 0 ⟨[], []⟩).first)
     (X2a.idxOf (Q₂_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).first)
-  set YQ₂ := subSlice Y2a (Y2a.idxOf (Q₂_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).last)
+  wr_set YQ₂ := subSlice Y2a (Y2a.idxOf (Q₂_orig.paths.getD (x.nTarget - 1) ⟨[], []⟩).last)
     (Y2a.idxOf (Q₂_orig.paths.getD 0 ⟨[], []⟩).last)
   dsimp only at hS1 hS2
   have hQ1_orig_v : ∀ q ∈ Q₁.paths, ∃ p₀ ∈ x.P₁.paths, q.verts = p₀.verts ∨ q.verts = p₀.verts.reverse := by
@@ -525,7 +525,7 @@ private lemma sc_two_build_post {x : StripCutsTwoInput} (hPre : StripCutsTwoPre 
       hS2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hS2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       hS2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, hDisj⟩⟩, ?_, ?_⟩
   · refine ⟨⟨⟨hS, fun z hz => (hZ_pen z hz).1, hMZlen, hMZ_set,
-      hX1a_nd, hY1a_nd, hX1a_ok.1, hY1a_ok.1, hX1a_ok.2, hY1a_ok.2, by dsimp only; omega,
+      hX1a_nd, hY1a_nd, hX1a_ok.1, hY1a_ok.1, hX1a_ok.2, hY1a_ok.2, by dsimp only; wr_omega,
       by dsimp only; exact le_of_eq hS1.1.symm,
       fun q hq => let h := hS1.2.2.1 q hq; ⟨h.1, fun v hv => (h.2.1 v hv).1, h.2.2.1⟩,
       hS1.2.2.2.2.1, hS1.2.2.2.2.2.1, hS1.2.2.2.2.2.2.1,
@@ -537,7 +537,7 @@ private lemma sc_two_build_post {x : StripCutsTwoInput} (hPre : StripCutsTwoPre 
       rfl, hS1.2.2.2.2.2.2.2.2.2.2.2.2.1,
       by dsimp only; rw [htake1]; exact hS1.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩⟩
   · refine ⟨⟨⟨hS, fun z hz => (hZ_pen z hz).1, hMZlen, hMZ_set,
-      hX2a_nd, hY2a_nd, hX2a_ok.1, hY2a_ok.1, hX2a_ok.2, hY2a_ok.2, by dsimp only; omega,
+      hX2a_nd, hY2a_nd, hX2a_ok.1, hY2a_ok.1, hX2a_ok.2, hY2a_ok.2, by dsimp only; wr_omega,
       by dsimp only; exact le_of_eq hS2.1.symm,
       fun q hq => let h := hS2.2.2.1 q hq; ⟨h.1, fun v hv => (h.2.1 v hv).1, h.2.2.1⟩,
       hS2.2.2.2.2.1, hS2.2.2.2.2.2.1, hS2.2.2.2.2.2.2.1,
@@ -589,17 +589,17 @@ private lemma sc_two_setup {w C_disk : ℕ} {CFac : ℕ → ℕ} {x : StripCutsT
       x.P₁.paths.length := by
     have h1 := sc_lemma106_order_bound (p := x.p) (n := x.nTarget) (f := 2) hn2 le_rfl
     dsimp only [lemma106B] at h1
-    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by omega
+    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by wr_omega
     rw [heq] at h1; exact le_trans h1 hord1
   have hw'_le_pw1 : (16 * x.p ^ 3 + 1) * x.nTarget + 16 * x.p ^ 3 ≤ x.P₁.paths.length := by
     have : 1 * ((16 * x.p ^ 3 + 1) * x.nTarget + 16 * x.p ^ 3) ≤
         97 * x.p ^ 3 * ((16 * x.p ^ 3 + 1) * x.nTarget + 16 * x.p ^ 3 + 40) :=
-      Nat.mul_le_mul (by omega) (by omega)
-    omega
-  have hp3_lt_w : x.p ^ 3 < 2 ^ w := by omega
+      Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    wr_omega
+  have hp3_lt_w : x.p ^ 3 < 2 ^ w := by wr_omega
   have hp2_lt_w : x.p * x.p < 2 ^ w := by
-    have : x.p * x.p ≤ x.p * x.p * x.p := Nat.le_mul_of_pos_right _ (by omega)
-    omega
+    have : x.p * x.p ≤ x.p * x.p * x.p := Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
   have hsp_le := hSpace x.p x.S.graph.n x.S.graph.m x.S.sites.length
     x.P₁.paths.length x.P₁.encode.length x.P₂.paths.length x.P₂.encode.length
     (x.C ⟨0, by simp [lemma106L]⟩).verts.length hpw1_le hpw2_le
@@ -611,14 +611,14 @@ private lemma sc_two_setup {w C_disk : ℕ} {CFac : ℕ → ℕ} {x : StripCutsT
       8 * x.P₂.paths.length + 2 * x.P₂.encode.length +
       4 * (x.C ⟨0, by simp [lemma106L]⟩).verts.length + 388 * x.p ^ 3 + 144 := by
     simp only [stripTwoWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
-      stripExtractSpace, flatDrawStripSocSpace]; omega
+      stripExtractSpace, flatDrawStripSocSpace]; wr_omega
   have hws_lt : curHp + (167 * x.S.graph.n + 95 * x.S.graph.m + 12 * x.S.sites.length +
       8 * x.P₁.paths.length + 2 * x.P₁.encode.length +
       8 * x.P₂.paths.length + 2 * x.P₂.encode.length +
       4 * (x.C ⟨0, by simp [lemma106L]⟩).verts.length + 388 * x.p ^ 3 + 144) < 2 ^ w := by
     dsimp only [stripTwoInputSize] at hhpfit hsp_le
-    omega
-  exact ⟨hp2_lt_w, hp3_lt_w, by omega, by omega, hsp_le, hws_lt⟩
+    wr_omega
+  exact ⟨hp2_lt_w, hp3_lt_w, by wr_omega, by wr_omega, hsp_le, hws_lt⟩
 
 private lemma sc_two_ptr_bounds {w curHp mz2 q1a q2a out1a out2a ftWs1 ftWs2 incBuf extWs
     drawWs1 drawWs2 res1 n m sLen pw1 tx1Len pw2 tx2Len r0Len p : ℕ}
@@ -657,7 +657,7 @@ private lemma sc_two_ptr_bounds {w curHp mz2 q1a q2a out1a out2a ftWs1 ftWs2 inc
     res1 + 1 < 2 ^ w ∧
     res1 + 1 + 4 < 2 ^ w := by
   simp only [flatBlockOutSpace, sc_flatTransWorkSpace_eq, stripExtractSpace, flatDrawStripSocSpace]
-  omega
+  wr_omega
 
 private lemma sc_two_ftPre1 {x : StripCutsTwoInput} (hPre : StripCutsTwoPre x) (rem : ℕ) :
     FlatTransPre ⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
@@ -668,12 +668,12 @@ private lemma sc_two_ftPre1 {x : StripCutsTwoInput} (hPre : StripCutsTwoPre x) (
       x.P₁.paths.length := by
     have h1 := sc_lemma106_order_bound (p := x.p) (n := x.nTarget) (f := 2) hn2 le_rfl
     dsimp only [lemma106B] at h1
-    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by omega
+    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by wr_omega
     rw [heq] at h1; exact le_trans h1 hord1
   refine ⟨⟨hS, hCyl, hOT1, hp5, ?_, by simp [lemma106L], hz_ord1, hnoKp, hMCI_len, hMCI_iff⟩⟩
   dsimp only
-  have : 1 * x.nTarget ≤ (16 * x.p ^ 3 + 1) * x.nTarget := Nat.mul_le_mul_right _ (by omega)
-  omega
+  have : 1 * x.nTarget ≤ (16 * x.p ^ 3 + 1) * x.nTarget := Nat.mul_le_mul_right _ (by wr_omega)
+  wr_omega
 
 private lemma sc_two_ftPre2 {x : StripCutsTwoInput} (hPre : StripCutsTwoPre x) (rem : ℕ) :
     FlatTransPre ⟨⟨⟨x.S, x.R, x.T, x.hR, x.arcChoice, lemma106L x.p, by simp [lemma106L],
@@ -684,12 +684,12 @@ private lemma sc_two_ftPre2 {x : StripCutsTwoInput} (hPre : StripCutsTwoPre x) (
       x.P₂.paths.length := by
     have h1 := sc_lemma106_order_bound (p := x.p) (n := x.nTarget) (f := 2) hn2 le_rfl
     dsimp only [lemma106B] at h1
-    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by omega
+    have heq : 2 * (8 * x.p ^ 3) = 16 * x.p ^ 3 := by wr_omega
     rw [heq] at h1; exact le_trans h1 hord2
   refine ⟨⟨hS, hCyl, hOT2, hp5, ?_, by simp [lemma106L], hz_ord2, hnoKp, hMCI_len, hMCI_iff⟩⟩
   dsimp only
-  have : 1 * x.nTarget ≤ (16 * x.p ^ 3 + 1) * x.nTarget := Nat.mul_le_mul_right _ (by omega)
-  omega
+  have : 1 * x.nTarget ≤ (16 * x.p ^ 3 + 1) * x.nTarget := Nat.mul_le_mul_right _ (by wr_omega)
+  wr_omega
 
 private structure ScTwoPtrs1 (w curHp mz2 q1a q2a out1a out2a ftWs1 ftWs2
     n m sLen pw1 tx1Len pw2 tx2Len r0Len p : ℕ) : Prop where
@@ -707,12 +707,12 @@ private lemma sc_two_after_ftWs2 {w curHp mz2 q1a q2a out1a out2a ftWs1 ftWs2
     n m sLen pw1 tx1Len pw2 tx2Len r0Len p : ℕ}
     (h : ScTwoPtrs1 w curHp mz2 q1a q2a out1a out2a ftWs1 ftWs2 n m sLen pw1 tx1Len pw2 tx2Len r0Len p) :
     ftWs2 + (86 * n + 53 * m + 6 * sLen + 8 * pw2 + tx2Len + 2 * r0Len + 194 * p ^ 3 + 77) < 2 ^ w := by
-  have ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h; omega
+  have ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := h; wr_omega
 
 private lemma sc_two_after_incBuf {w ftWs2 incBuf n m sLen pw2 tx2Len r0Len p : ℕ}
     (h1 : incBuf = ftWs2 + 75 * n + 38 * m + 2 * sLen + 8 * pw2 + tx2Len + 2 * r0Len + 194 * p ^ 3 + 51)
     (h2 : ftWs2 + (86 * n + 53 * m + 6 * sLen + 8 * pw2 + tx2Len + 2 * r0Len + 194 * p ^ 3 + 77) < 2 ^ w) :
-    incBuf + (11 * n + 15 * m + 4 * sLen + 26) < 2 ^ w := by omega
+    incBuf + (11 * n + 15 * m + 4 * sLen + 26) < 2 ^ w := by wr_omega
 
 private structure BoxTwoBounds (C_disk : ℕ) (CFac : ℕ → ℕ) : Prop where
   hSpace : ∀ p n m sLen pw1 tx1Len pw2 tx2Len r0Len, pw1 ≤ tx1Len → pw2 ≤ tx2Len →
@@ -757,8 +757,8 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
     sc_two_setup hbnd.hSpace hPre hFit
   dsimp only at hp2_lt_w hp3_lt_w hw'_lt_w hw3 hsp_le' hhp_ws_exp
   have hGenc_len : S.graph.encode.length = 2 + (S.graph.m + S.graph.m) := sc_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by omega) = S.graph.n := rfl
-  have hG1 : S.graph.encode[1]'(by omega) = S.graph.m := rfl
+  have hG0 : S.graph.encode[0]'(by wr_omega) = S.graph.n := rfl
+  have hG1 : S.graph.encode[1]'(by wr_omega) = S.graph.m := rfl
   have htx1_pos : 0 < P₁.encode.length := by simp [Transaction.encode]
   have htx2_pos : 0 < P₂.encode.length := by simp [Transaction.encode]
   have htx1_0 : P₁.encode[0]'htx1_pos = P₁.paths.length := rfl
@@ -813,33 +813,33 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
       stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p +
       (ftSlot + (ftSlot + (emSlot + (emSlot + (extraHp + rem))))) := by
     dsimp only [ftSlot, emSlot, n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len]
-    linarith only [hextraHp]
+    wr_linarith only [hextraHp]
   sep_apply (congrArg (Assn.free curHp) hfree_total)
   sep_apply sc_free_split curHp (stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p) _
   sep_apply sc_two_ws_split curHp n m sLen pw1 tx1Len pw2 tx2Len r0Len p
-  have e_mz2 : curHp + n = mz2 := by dsimp only [n]; linarith only [hmz2]
-  have e_q1a : mz2 + n = q1a := by dsimp only [n]; linarith only [hq1a]
-  have e_q2a : q1a + tx1Len = q2a := by dsimp only [tx1Len]; linarith only [hq2a]
-  have e_out1a : q2a + tx2Len = out1a := by dsimp only [tx2Len]; linarith only [hout1a]
+  have e_mz2 : curHp + n = mz2 := by dsimp only [n]; wr_linarith only [hmz2]
+  have e_q1a : mz2 + n = q1a := by dsimp only [n]; wr_linarith only [hq1a]
+  have e_q2a : q1a + tx1Len = q2a := by dsimp only [tx1Len]; wr_linarith only [hq2a]
+  have e_out1a : q2a + tx2Len = out1a := by dsimp only [tx2Len]; wr_linarith only [hout1a]
   have e_out2a : out1a + flatBlockOutSpace n m sLen = out2a := by
-    simp only [flatBlockOutSpace, n, m, sLen]; linarith only [hout2a]
+    simp only [flatBlockOutSpace, n, m, sLen]; wr_linarith only [hout2a]
   have e_ftWs1 : out2a + flatBlockOutSpace n m sLen = ftWs1 := by
-    simp only [flatBlockOutSpace, n, m, sLen]; linarith only [hftWs1]
+    simp only [flatBlockOutSpace, n, m, sLen]; wr_linarith only [hftWs1]
   have e_ftWs2 : ftWs1 + flatTransWorkSpace n m sLen pw1 tx1Len r0Len p = ftWs2 := by
-    simp only [sc_flatTransWorkSpace_eq, n, m, sLen, pw1, tx1Len, r0Len]; linarith only [hftWs2]
+    simp only [sc_flatTransWorkSpace_eq, n, m, sLen, pw1, tx1Len, r0Len]; wr_linarith only [hftWs2]
   have e_incBuf : ftWs2 + flatTransWorkSpace n m sLen pw2 tx2Len r0Len p = incBuf := by
-    simp only [sc_flatTransWorkSpace_eq, n, m, sLen, pw2, tx2Len, r0Len]; linarith only [hincBuf]
-  have e_extWs : incBuf + (n + 1 + 4 * m) = extWs := by dsimp only [n, m]; linarith only [hextWs]
+    simp only [sc_flatTransWorkSpace_eq, n, m, sLen, pw2, tx2Len, r0Len]; wr_linarith only [hincBuf]
+  have e_extWs : incBuf + (n + 1 + 4 * m) = extWs := by dsimp only [n, m]; wr_linarith only [hextWs]
   have e_drawWs1 : extWs + stripExtractSpace n m = drawWs1 := by
-    simp only [stripExtractSpace, n, m]; linarith only [hdrawWs1]
+    simp only [stripExtractSpace, n, m]; wr_linarith only [hdrawWs1]
   have e_drawWs2 : drawWs1 + flatDrawStripSocSpace n m sLen sLen = drawWs2 := by
-    simp only [flatDrawStripSocSpace, n, m, sLen]; linarith only [hdrawWs2]
+    simp only [flatDrawStripSocSpace, n, m, sLen]; wr_linarith only [hdrawWs2]
   have e_res1 : drawWs2 + flatDrawStripSocSpace n m sLen sLen = res1 := by
-    simp only [flatDrawStripSocSpace, n, m, sLen]; linarith only [hres1]
+    simp only [flatDrawStripSocSpace, n, m, sLen]; wr_linarith only [hres1]
   have e_hp0 : curHp + stripTwoWorkSpace n m sLen pw1 tx1Len pw2 tx2Len r0Len p = res1 + 1 + 4 := by
     simp only [stripTwoWorkSpace, flatBlockOutSpace, sc_flatTransWorkSpace_eq,
       stripExtractSpace, flatDrawStripSocSpace, n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len]
-    linarith only [hmz2, hq1a, hq2a, hout1a, hout2a, hftWs1, hftWs2, hincBuf, hextWs, hdrawWs1, hdrawWs2, hres1]
+    wr_linarith only [hmz2, hq1a, hq2a, hout1a, hout2a, hftWs1, hftWs2, hincBuf, hextWs, hdrawWs1, hdrawWs2, hres1]
   rw [e_mz2, e_q1a, e_q2a, e_out1a, e_out2a, e_ftWs1, e_ftWs2, e_incBuf, e_extWs, e_drawWs1,
       e_drawWs2, e_res1, e_hp0]
   clear e_mz2 e_q1a e_q2a e_out1a e_out2a e_ftWs1 e_ftWs2 e_incBuf e_extWs e_drawWs1 e_drawWs2 e_res1
@@ -863,7 +863,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
   have hhp0_fit : (res1 + 1 + 4) + flatTransHeapSlot C_disk S.graph.n S.graph.m S.sites.length p +
       (ftSlot + (emSlot + (emSlot + (extraHp + rem)))) < 2 ^ w := by
     dsimp only [n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len, ftSlot, emSlot] at e_hp0 hfree_total ⊢
-    linarith only [hhpfit, e_hp0, hfree_total]
+    wr_linarith only [hhpfit, e_hp0, hfree_total]
   have hw1 : 1 < 2 ^ w := Nat.lt_trans (by decide) hw3
   let ftIn1 : FlatTransInput :=
     ⟨⟨⟨S, R, T, hR, arcChoice, lemma106L p, by simp [lemma106L], C, hN, P₁, X₁, Y₁, D₁⟩,
@@ -883,7 +883,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
     have h2 : (res1 + 1 + 4) + ftSlot + ftSlot + (emSlot + (emSlot + (extraHp + rem))) =
         curHp + CFac p * stripTwoInputSize S P₁ P₂ r0Len + rem := by
       dsimp only [n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len, ftSlot, emSlot] at e_hp0 hfree_total ⊢
-      linarith only [e_hp0, hfree_total]
+      wr_linarith only [e_hp0, hfree_total]
     rw [h2] at h1
     exact Nat.lt_of_le_of_lt h1 hhpfit
   let ftIn2 : FlatTransInput :=
@@ -908,7 +908,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
   have hunion := hbox.hunion
   sep_step from (M_Z, M_Z_1, List.replicate S.graph.n 0)
   clear hunion hmz1_m_fit hmz2_m_fit hmzout_rep_fit hm1_fit hm2_fit
-  set M_Z_pool := flatUnionMask S.graph.n M_Z M_Z_1
+  wr_set M_Z_pool := flatUnionMask S.graph.n M_Z M_Z_1
   have hMZpool_eq : flatUnionMask M_Z.length M_Z M_Z_1 = M_Z_pool := by rw [hMZ1_len]
   rw [hMZpool_eq]
   have hMZpool_len : M_Z_pool.length = S.graph.n := flatUnionMask_length S.graph.n M_Z M_Z_1
@@ -939,7 +939,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
   have hGvalid : S.graph.IsValid := hPre.holds.1.1
   have hinc_free : Assn.free incBuf (n + 1 + 4 * m) =
       Assn.free incBuf (S.graph.n + 1 + (S.graph.m + S.graph.m) + (S.graph.m + S.graph.m) + 0) :=
-    congrArg (Assn.free incBuf) (by dsimp only [n, m]; omega)
+    congrArg (Assn.free incBuf) (by dsimp only [n, m]; wr_omega)
   sep_apply hinc_free
   have hinc := hbox.hinc
   unfold incBuildSpec incAssn Assn.tank at hinc
@@ -957,9 +957,9 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
       M_Z_1 Q_orig_1 XQ_1 YQ_1 := ⟨hFTPost2.holds⟩
   obtain ⟨hFinalPost, hEmitPre1_0, hEmitPre2_0⟩ := sc_two_build_post hPre hFT1_0 hFT2_0
   clear hFT1_0 hFT2_0
-  set Z_pool : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z_pool.getD v 0 ≠ 0
-  set Q₁_s : Transaction := ⟨survivingPaths Q_orig.paths M_Z_pool nTarget⟩
-  set Q₂_s : Transaction := ⟨survivingPaths Q_orig_1.paths M_Z_pool nTarget⟩
+  wr_set Z_pool : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z_pool.getD v 0 ≠ 0
+  wr_set Q₁_s : Transaction := ⟨survivingPaths Q_orig.paths M_Z_pool nTarget⟩
+  wr_set Q₂_s : Transaction := ⟨survivingPaths Q_orig_1.paths M_Z_pool nTarget⟩
   -- 7. Extract boundaries of family 1 from `out1a` and emit drawn substrip 1
   sep_apply (flatBlockHitOut_to_banks_gc out1a hp1 S
     ((Finset.range S.graph.n).filter fun v => M_Z.getD v 0 ≠ 0)
@@ -989,7 +989,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
     have h3 : (res1 + 1 + 4) + ftSlot + ftSlot + emSlot + (emSlot + (extraHp + rem)) =
         curHp + CFac p * stripTwoInputSize S P₁ P₂ r0Len + rem := by
       dsimp only [n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len, ftSlot, emSlot] at e_hp0 hfree_total ⊢
-      linarith only [e_hp0, hfree_total]
+      wr_linarith only [e_hp0, hfree_total]
     rw [h3] at h2
     exact Nat.lt_of_le_of_lt h2 hhpfit
   have hEmitFit1 : EmitSubstripFit w C_disk emitIn1 g incBuf (incBuf + S.graph.n + 1) (out1a + 8) y1aPtr
@@ -1023,7 +1023,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
     have h3 : (res1 + 1 + 4) + ftSlot + ftSlot + emSlot + emSlot + (extraHp + rem) =
         curHp + CFac p * stripTwoInputSize S P₁ P₂ r0Len + rem := by
       dsimp only [n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len, ftSlot, emSlot] at e_hp0 hfree_total ⊢
-      linarith only [e_hp0, hfree_total]
+      wr_linarith only [e_hp0, hfree_total]
     rw [h3] at h2
     exact Nat.lt_of_le_of_lt h2 hhpfit
   have hEmitFit2 : EmitSubstripFit w C_disk emitIn2 g incBuf (incBuf + S.graph.n + 1) (out2a + 8) y2aPtr
@@ -1080,16 +1080,16 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
   have htime := hbnd.hTime p n m sLen tx1Len tx2Len r0Len
   have hft1_le : flatTransFactor C_disk p * (S.size + tx1Len + r0Len + 1) ≤
       flatTransFactor C_disk p * (n + m + sLen + tx1Len + r0Len + 1) :=
-    Nat.mul_le_mul_left _ (by simp only [Society.size, Graph.size, n, m]; omega)
+    Nat.mul_le_mul_left _ (by simp only [Society.size, Graph.size, n, m]; wr_omega)
   have hft2_le : flatTransFactor C_disk p * (S.size + tx2Len + r0Len + 1) ≤
       flatTransFactor C_disk p * (n + m + sLen + tx2Len + r0Len + 1) :=
-    Nat.mul_le_mul_left _ (by simp only [Society.size, Graph.size, n, m]; omega)
+    Nat.mul_le_mul_left _ (by simp only [Society.size, Graph.size, n, m]; wr_omega)
   have he1_le : stripEmitDrawnCost C_disk n m sLen Q₁_s.encode.length ≤
       stripEmitDrawnCost C_disk n m sLen tx1Len := by
-    simp only [stripEmitDrawnCost, stripExtractCost]; omega
+    simp only [stripEmitDrawnCost, stripExtractCost]; wr_omega
   have he2_le : stripEmitDrawnCost C_disk n m sLen Q₂_s.encode.length ≤
       stripEmitDrawnCost C_disk n m sLen tx2Len := by
-    simp only [stripEmitDrawnCost, stripExtractCost]; omega
+    simp only [stripEmitDrawnCost, stripExtractCost]; wr_omega
   clear hgfit hspfit hxp1fit hyp1fit htx1fit hxp2fit hyp2fit htx2fit hr0fit hmcifit
     hmzfit hq1fit hout1fit hq2fit hout2fit hhpfit hpw1fit hpw2fit e_hp0 hextraHp hfree_total
     hsp_le' hhp1_le hhp2_le hhp3_le hnewHp_le hXQ1_le hYQ1_le hXQ2_le hYQ2_le hy1aPtr hy2aPtr
@@ -1099,7 +1099,7 @@ private theorem stripCutsTwo_meets_gen {w C_disk : ℕ} {CFac : ℕ → ℕ} {pr
   sep_run
   dsimp only [stripTwoInputSize, ftIn1, ftIn2, emitIn1, emitIn2, n, m, sLen, pw1, pw2, tx1Len, tx2Len, r0Len]
     at htime hft1_le hft2_le he1_le he2_le hQ1a_enc hQ2a_enc hQ1s_enc hQ2s_enc hMZ1_len ⊢
-  omega
+  wr_omega
 
 theorem stripCutsTwo_meets {w C_disk : ℕ} {prog : Program}
     {f findFlatP unionMaskP selectSurvP incBuildP emitDrawnP : ℕ}
@@ -1490,13 +1490,13 @@ theorem stripCutsMod_meets {w C_disk : ℕ} {prog : Program} {idx : String → �
           (idx "strip_guard_scan") (idx "sc_ss_tx_flat_ts_extract_slice")
           (idx "sc_em_emit_drawn")) (by simp [stripCutsTopMod])
       sep_enter _ with _ hFit
-      exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 (by omega)
+      exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 (by wr_omega)
     · have hpT := hpTop.get (n := "strip_cuts_two")
         (b := fun idx => stripCutsTwo (idx "find_flat_transaction")
           (idx "sc_ss_hp_flat_je_union_mask") (idx "sc_ss_tx_flat_ts_select_surviving")
           (idx "incBuild") (idx "sc_em_emit_drawn")) (by simp [stripCutsTopMod])
       sep_enter _ with _ hFit
-      exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 (by omega)
+      exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2 (by wr_omega)
 
 end
 

@@ -62,7 +62,7 @@ theorem le_maxBudget {T : ℕ × ℕ → ℕ → ℕ} {p : ℕ × ℕ} {k N : �
       · exact le_max_left _ _
       · exact le_trans (ih hx') (le_max_right _ _)
   apply haux
-  exact List.mem_map.mpr ⟨k, List.mem_range.mpr (by omega), rfl⟩
+  exact List.mem_map.mpr ⟨k, List.mem_range.mpr (by wr_omega), rfl⟩
 
 theorem maxBudget_mono {T : ℕ × ℕ → ℕ → ℕ} {p : ℕ × ℕ} {N₁ N₂ : ℕ} (h : N₁ ≤ N₂) :
     maxBudget T p N₁ ≤ maxBudget T p N₂ := by
@@ -76,7 +76,7 @@ theorem maxBudget_mono {T : ℕ × ℕ → ℕ → ℕ} {p : ℕ × ℕ} {N₁ N
   apply haux
   intro x hx
   obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hx
-  exact le_maxBudget (by have := List.mem_range.mp hk; omega)
+  exact le_maxBudget (by have := List.mem_range.mp hk; wr_omega)
 
 theorem almostLinear_maxBudget {T : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLinear T) :
     AlmostLinear (maxBudget T) := by
@@ -94,11 +94,11 @@ theorem almostLinear_maxBudget {T : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLine
   · positivity
   · intro x hx
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hx
-    have hkN : k ≤ N := by have := List.mem_range.mp hk; omega
+    have hkN : k ≤ N := by have := List.mem_range.mp hk; wr_omega
     have h1 := hbound p k j
     have hexp : (0 : ℝ) ≤ 1 + 1 / ((j : ℝ) + 1) := by positivity
     have hbase : ((k : ℝ) + 2) ≤ ((N : ℝ) + 2) := by
-      have : (k : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hkN; linarith
+      have : (k : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hkN; wr_linarith
     calc (T p k : ℝ)
         ≤ (C p j : ℝ) * ((k : ℝ) + 2) ^ (1 + 1 / ((j : ℝ) + 1)) := h1
       _ ≤ (C p j : ℝ) * ((N : ℝ) + 2) ^ (1 + 1 / ((j : ℝ) + 1)) := by
@@ -152,7 +152,7 @@ private theorem encodeMatchingRow_length_le {a : ℕ} {pairs : List (ℕ × ℕ)
     | cons p tl ih =>
       simp only [List.map_cons, List.flatMap_cons, List.length_append, encList,
         List.length_cons, List.length_nil] at ih ⊢
-      omega
+      wr_omega
   have h2 : ∀ l : List ℕ, ((l.map fun x => [x]).flatMap encList).length = 2 * l.length := by
     intro l
     induction l with
@@ -160,11 +160,11 @@ private theorem encodeMatchingRow_length_le {a : ℕ} {pairs : List (ℕ × ℕ)
     | cons x tl ih =>
       simp only [List.map_cons, List.flatMap_cons, List.length_append, encList,
         List.length_cons, List.length_nil] at ih ⊢
-      omega
+      wr_omega
   simp only [matchingConcreteRow, ConcreteRow.encode, Graph.encode, encPairs, encLists,
     List.flatMap_nil, List.length_append, List.length_cons, List.length_nil,
     List.flatMap_append, h1, h2]
-  omega
+  wr_omega
 
 theorem encodeConcreteRows_matching_length_le {a : ℕ} {matchings : List (List (ℕ × ℕ))}
     (hms : ∀ m ∈ matchings, IsPartialMatching a m) :
@@ -178,7 +178,7 @@ theorem encodeConcreteRows_matching_length_le {a : ℕ} {matchings : List (List 
     simp only [List.map_cons, List.flatMap_cons, List.length_append, List.length_cons]
     have h1 := encodeMatchingRow_length_le (hms m (List.mem_cons_self ..))
     have h2 := ih (fun x hx => hms x (List.mem_cons_of_mem _ hx))
-    rw [Nat.succ_mul]; omega
+    rw [Nat.succ_mul]; wr_omega
 
 /-! ## 3. Paths on allowed pairs (`par:crooked-fixed-banks`, Section 11) -/
 
@@ -272,19 +272,19 @@ def pathsOnAllowedPairsSpec (w : ℕ) (T_RM : ℕ × ℕ → ℕ → ℕ) :
 private theorem trimWorkSpace_mono {a n₁ m₁ n₂ m₂ : ℕ} (hn : n₁ ≤ n₂) (hm : m₁ ≤ m₂) :
     trimWorkSpace a n₁ m₁ ≤ trimWorkSpace a n₂ m₂ := by
   unfold trimWorkSpace
-  exact Nat.mul_le_mul_left a (by omega)
+  exact Nat.mul_le_mul_left a (by wr_omega)
 
 private theorem trimOutSpace_mono {a n₁ n₂ : ℕ} (hn : n₁ ≤ n₂) :
     trimOutSpace a n₁ ≤ trimOutSpace a n₂ := by
   unfold trimOutSpace
-  have := Nat.mul_le_mul_left a (show 2 * n₁ + 3 ≤ 2 * n₂ + 3 by omega)
-  omega
+  have := Nat.mul_le_mul_left a (show 2 * n₁ + 3 ≤ 2 * n₂ + 3 by wr_omega)
+  wr_omega
 
 private theorem trimWitnessToPathsCost_mono {a n₁ m₁ n₂ m₂ : ℕ} (hn : n₁ ≤ n₂) (hm : m₁ ≤ m₂) :
     trimWitnessToPathsCost a n₁ m₁ ≤ trimWitnessToPathsCost a n₂ m₂ := by
   unfold trimWitnessToPathsCost
   exact Nat.add_le_add_right
-    (Nat.mul_le_mul_left a (show 210 * n₁ + 400 * m₁ + 700 ≤ 210 * n₂ + 400 * m₂ + 700 by omega)) _
+    (Nat.mul_le_mul_left a (show 210 * n₁ + 400 * m₁ + 700 ≤ 210 * n₂ + 400 * m₂ + 700 by wr_omega)) _
 
 private theorem pathsOnAllowedPairs_miss_merge
     {hp a rLen qHp0 outPtr qEnd : ℕ} {rowsEnc : List ℕ}
@@ -313,9 +313,9 @@ private theorem pathsOnAllowedPairs_miss_merge
     Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
       (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl h1) h2) h3) le_rfl) le_rfl
   refine le_trans hle' (le_of_eq ?_)
-  rw [block_merge2 rfl, block_merge2 (by omega), block_merge2 (by omega),
-    block_merge2 (by omega), block_merge2 (by omega)]
-  congr 1; omega
+  rw [block_merge2 rfl, block_merge2 (by wr_omega), block_merge2 (by wr_omega),
+    block_merge2 (by wr_omega), block_merge2 (by wr_omega)]
+  congr 1; wr_omega
 
 private theorem pathsOnAllowedPairs_hit_merge
     {hp a rLen qHp0 outPtr rwLen qEnd tw : ℕ} {rowsEnc rwWords : List ℕ}
@@ -352,10 +352,10 @@ private theorem pathsOnAllowedPairs_hit_merge
       (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
         (Assn.mul_le_mul_of_le le_rfl h1) h2) h3) le_rfl) h4) le_rfl) le_rfl
   refine le_trans hle' (le_of_eq ?_)
-  rw [block_merge2 rfl, block_merge2 (by omega), block_merge2 (by omega),
-    block_merge2 (by omega), block_merge2 (by omega), block_merge2 (by omega),
-    block_merge2 (by omega)]
-  congr 1; omega
+  rw [block_merge2 rfl, block_merge2 (by wr_omega), block_merge2 (by wr_omega),
+    block_merge2 (by wr_omega), block_merge2 (by wr_omega), block_merge2 (by wr_omega),
+    block_merge2 (by wr_omega)]
+  congr 1; wr_omega
 
 /-- `pathsOnAllowedPairs` meets `pathsOnAllowedPairsSpec` with deterministic time/space budget
 `pairsBudget T_RM`. -/
@@ -370,10 +370,10 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
     Meets w p f (pathsOnAllowedPairsSpec w T_RM) := by
   sep_enter ⟨G, X, matchings, r⟩ with
     hG hXnd hXlt hms hstepfit hgfit hxfit hmsfit hhpfit
-  set rows := matchings.map (matchingConcreteRow X.length)
-  set rLen := (encodeConcreteRows rows).length
-  set qBud := T_RM (X.length, 0) (G.size + rLen)
-  set bud := pairsBudget T_RM X.length matchings.length rLen G.size
+  wr_set rows := matchings.map (matchingConcreteRow X.length)
+  wr_set rLen := (encodeConcreteRows rows).length
+  wr_set qBud := T_RM (X.length, 0) (G.size + rLen)
+  wr_set bud := pairsBudget T_RM X.length matchings.length rLen G.size
   have hn_le : G.n ≤ G.size := by simp [Graph.size]
   have hm_le : G.m ≤ G.size := by simp [Graph.size]
   have htw_le : trimWorkSpace X.length G.n G.m ≤ trimWorkSpace X.length G.size G.size :=
@@ -391,9 +391,9 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
     have hpm := hms m hm
     exact ⟨matchingConcreteRow_isValid hpm, by rw [matchingConcreteRow_detail X.length m]⟩
   -- Split `Assn.free hp (bud + r)` into header (2) + encode region (`X.length + rLen`) + rest.
-  set remAfterEnc := bud - 2 - (X.length + rLen)
+  wr_set remAfterEnc := bud - 2 - (X.length + rLen)
   have hbud_split1 : bud + r = 2 + ((X.length + rLen) + (remAfterEnc + r)) := by
-    dsimp only [remAfterEnc]; omega
+    dsimp only [remAfterEnc]; wr_omega
   sep_apply (congrArg (Assn.free hp) hbud_split1)
   sep_apply free_split hp 2 ((X.length + rLen) + (remAfterEnc + r))
   sep_apply free_split (hp + 2) (X.length + rLen) (remAfterEnc + r)
@@ -412,21 +412,21 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
     rw [Nat.add_zero]; exact free_eq_tank_debt (hp + 2) (X.length + rLen)
   sep_apply hfree_eq_tank
   -- Call `qHp := encP(a, msPtr, hp + 2)` with remainder `0`.
-  have hqHp_fit : hp + 2 + X.length + rLen + 0 < 2 ^ w := by omega
+  have hqHp_fit : hp + 2 + X.length + rLen + 0 < 2 ^ w := by wr_omega
   sep_step from (X.length, matchings, 0) -- qHp := encP(a, msPtr, hp + 2)
   subst hqHp
   -- Split `Assn.free (hp + 2 + (X.length + rLen)) (remAfterEnc + r)` for `queryP`.
-  set qHp0 := hp + 2 + X.length + rLen
-  set remAfterQ := remAfterEnc - qBud
+  wr_set qHp0 := hp + 2 + X.length + rLen
+  wr_set remAfterQ := remAfterEnc - qBud
   have hrem1_eq : remAfterEnc + r = qBud + (remAfterQ + r) := by
-    dsimp only [remAfterEnc, remAfterQ]; omega
+    dsimp only [remAfterEnc, remAfterQ]; wr_omega
   have hfree_q : Assn.free (hp + 2 + (X.length + rLen)) (remAfterEnc + r) =
       Assn.free qHp0 (qBud + (remAfterQ + r)) := by
-    rw [hrem1_eq]; congr 1; dsimp only [qHp0]; omega
+    rw [hrem1_eq]; congr 1; dsimp only [qHp0]; wr_omega
   sep_apply hfree_q
-  have hal_fit : hp + 2 + X.length + rLen < 2 ^ w := by omega
+  have hal_fit : hp + 2 + X.length + rLen < 2 ^ w := by wr_omega
   have hq_fit : qHp0 + qBud + (remAfterQ + r) < 2 ^ w := by
-    dsimp only [qHp0, remAfterQ, remAfterEnc]; omega
+    dsimp only [qHp0, remAfterQ, remAfterEnc]; wr_omega
   -- Call `qEnd := queryP(0, gPtr, xPtr, a, alPtr, qHp)`.
   sep_step from (0, G, X, rows, remAfterQ + r) -- qEnd := queryP(...)
   -- `queryP` returned `qEnd` and existentials `outPtr, res` with `RootedQueryResult G X hnd rows res`.
@@ -472,12 +472,12 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
       Assn.list_nil, mul_one]
     sep_entail
     · have hcred_nat : (X.length + rLen) + encodeMatchingRowsCost X.length matchings.length + qBud + 100 ≤ bud := by
-        dsimp only [bud, pairsBudget]; omega
+        dsimp only [bud, pairsBudget]; wr_omega
       have hcast : ((X.length + rLen : ℕ) : ℤ) + (encodeMatchingRowsCost X.length matchings.length : ℤ) +
           (qBud : ℤ) + 100 ≤ (bud : ℤ) := by exact_mod_cast hcred_nat
       dsimp only [qBud, rLen, rows] at hcast ⊢
-      linarith
-    · dsimp only [qHp0, bud, pairsBudget, qBud, rLen, rows] at hqEnd_le ⊢; omega
+      wr_linarith
+    · dsimp only [qHp0, bud, pairsBudget, qBud, rLen, rows] at hqEnd_le ⊢; wr_omega
   · -- Hit branch: `(rootedQueryWords res).length ≠ 0`, so `res = some (R, W)`.
     cases res with
     | none => simp [rootedQueryWords] at hcond
@@ -487,31 +487,36 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
       obtain ⟨pairs, hpairs, hReq⟩ := List.mem_map.mp hRmem
       subst hReq
       have hpm := hms pairs hpairs
-      set tw := trimWorkSpace X.length G.n G.m
-      set to_ := trimOutSpace X.length G.n
+      wr_set tw := trimWorkSpace X.length G.n G.m
+      wr_set to_ := trimOutSpace X.length G.n
       have hremQ_ge : tw + to_ ≤ remAfterQ := by
-        dsimp only [remAfterQ, remAfterEnc, bud, pairsBudget, tw, to_]; omega
+        dsimp only [remAfterQ, remAfterEnc, bud, pairsBudget, tw, to_]; wr_omega
       -- Split `Assn.free qEnd (remAfterQ + r)` into `tw` + `to_` + `(remAfterQ - tw - to_ + r)`.
       have hfree_hit : Assn.free qEnd (remAfterQ + r) =
           Assn.free qEnd tw * Assn.free (qEnd + tw) to_ *
           Assn.free (qEnd + tw + to_) (remAfterQ - tw - to_ + r) := by
-        rw [show remAfterQ + r = tw + (to_ + (remAfterQ - tw - to_ + r)) by omega,
+        rw [show remAfterQ + r = tw + (to_ + (remAfterQ - tw - to_ + r)) by wr_omega,
           free_split, free_split, Nat.add_assoc, mul_assoc]
       sep_apply hfree_hit
       have hqEnd_tw_fit : qEnd + tw < 2 ^ w := by
-        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; omega
+        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; wr_omega
+      -- unfold local space definition for the pointer addition
+      have hqEnd_tw_fit' : qEnd + X.length * (6 * (G.n + G.m) + 3) < 2 ^ w := hqEnd_tw_fit
       have htw_fit : X.length * (6 * (G.n + G.m) + 3) < 2 ^ w := by
-        dsimp only [tw, trimWorkSpace] at hqEnd_tw_fit; omega
+        dsimp only [tw, trimWorkSpace] at hqEnd_tw_fit; wr_omega
       sep_step -- outPtr := qEnd + a * (6 * (n + m) + 3)
       subst houtPtr_1
-      have htrim_w_fit : qEnd + tw + 0 < 2 ^ w := by omega
+      have htrim_w_fit : qEnd + tw + 0 < 2 ^ w := by wr_omega
       have htrim_o_fit : qEnd + tw + to_ + 0 < 2 ^ w := by
-        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; omega
+        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; wr_omega
+      -- unfold local space definitions for the call precondition
+      have htrim_o_fit' : qEnd + X.length * (6 * (G.n + G.m) + 3) + trimOutSpace X.length G.n + 0 < 2 ^ w :=
+        htrim_o_fit
       have hres_fit : outPtr + ((matchingConcreteRow X.length pairs).encode ++ W.encode).length < 2 ^ w := by
         simp only [rootedQueryWords] at hqOut_le
-        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; omega
+        dsimp only [qHp0, remAfterQ, remAfterEnc] at hqEnd_le hq_fit ⊢; wr_omega
       have hgf2 : gPtr + 1 + 1 + (G.m + G.m) < 2 ^ w := by
-        rw [graph_encode_length] at hgfit; omega
+        rw [graph_encode_length] at hgfit; wr_omega
       -- Call `outEnd := trimP(gPtr, xPtr, resPtr, qEnd, outPtr)` with `rw = 0, ro = 0`.
       have htw_zero : Assn.free qEnd tw = Assn.tank qEnd (tw + 0) * $ (-(tw : ℤ)) := by
         rw [Nat.add_zero]; exact free_eq_tank_debt qEnd tw
@@ -523,7 +528,7 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
       sep_step from (G, X, pairs, W, 0, 0) -- outEnd := trimP(...)
       subst houtEnd
       -- `trimP` returned `Ps` with `RealizesMatching G X pairs Ps` and `(Transaction.encode ⟨Ps⟩).length ≤ to_`.
-      set txLen := (Transaction.encode ⟨Ps⟩).length
+      wr_set txLen := (Transaction.encode ⟨Ps⟩).length
       have htx_le : txLen ≤ to_ := by assumption
       have hReal : RealizesMatching G X pairs Ps := by assumption
       -- Merge leftover output tank `Assn.tank (qEnd + tw + txLen) (to_ - txLen)` with
@@ -538,10 +543,10 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
           Assn.free (qEnd + tw + txLen) r *
           Assn.free (qEnd + tw + txLen + r) (to_ - txLen + (remAfterQ - tw - to_)) := by
         rw [Nat.add_zero,
-          show qEnd + tw + to_ = qEnd + tw + txLen + (to_ - txLen) by omega,
+          show qEnd + tw + to_ = qEnd + tw + txLen + (to_ - txLen) by wr_omega,
           ← free_split,
           show to_ - txLen + (remAfterQ - tw - to_ + r) =
-            r + (to_ - txLen + (remAfterQ - tw - to_)) by omega,
+            r + (to_ - txLen + (remAfterQ - tw - to_)) by wr_omega,
           free_split]
       sep_apply hfree_merge
       -- Merge all scratch blocks in `[hp + 2, qEnd + tw)` into `Assn.block (hp + 2) (qEnd + tw - (hp + 2))`.
@@ -552,7 +557,7 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
           Assn.free (qEnd + tw + txLen) r := by
         simp [allowedPairsWords, txLen]
       sep_apply hblk0
-      have hqEnd_ge : hp + 2 ≤ qEnd := by dsimp only [qHp0] at hqOut_ge; omega
+      have hqEnd_ge : hp + 2 ≤ qEnd := by dsimp only [qHp0] at hqOut_ge; wr_omega
       clear hqOut_ge hqOut_le hres_fit hcond hRmem hWval hpm hblk0
       sep_step -- mem[hp] := outPtr
       sep_step -- mem[hp + 1] := outEnd - outPtr
@@ -570,14 +575,14 @@ theorem pathsOnAllowedPairs_meets {w : ℕ} {p : Program} {f encP queryP trimP :
       sep_entail
       · have hcred_nat : (X.length + rLen) + encodeMatchingRowsCost X.length matchings.length +
             qBud + tw + to_ + trimWitnessToPathsCost X.length G.n G.m + 150 ≤ bud := by
-          dsimp only [bud, pairsBudget, tw, to_]; omega
+          dsimp only [bud, pairsBudget, tw, to_]; wr_omega
         have hcast : ((X.length + rLen : ℕ) : ℤ) + (encodeMatchingRowsCost X.length matchings.length : ℤ) +
             (qBud : ℤ) + (tw : ℤ) + (to_ : ℤ) + (trimWitnessToPathsCost X.length G.n G.m : ℤ) + 150 ≤
             (bud : ℤ) := by exact_mod_cast hcred_nat
         dsimp only [qBud, rLen, rows, tw, to_] at hcast ⊢
-        linarith
+        wr_linarith
       · dsimp only [qHp0, remAfterQ, remAfterEnc, bud, pairsBudget, qBud, rLen, rows, tw, to_, txLen] at hqEnd_le hremQ_ge htx_le ⊢
-        omega
+        wr_omega
       · exact ⟨pairs, hpairs, hReal⟩
 
 /-! ## 4. Surface restriction test (`par:surface-crop`, Section 10) -/
@@ -685,16 +690,16 @@ private theorem cropGraphAssn_le_block (h m : ℕ) (J : Graph) (origE : List ℕ
       (le_rfl : Assn.block (h + 1 + 1 + (m + m) + origE.length) (m - origE.length) ≤ _))
     (le_rfl : Assn.block (h + 1 + 1 + (m + m) + m) m ≤ _)
   refine le_trans hcomb (le_of_eq ?_)
-  rw [show h + 1 + 1 + (J.m + J.m) = h + (2 + 2 * J.m) by omega, ← Assn.block_add,
-    show h + 1 + 1 + (m + m) = h + (2 + 2 * J.m + (m + m - (J.m + J.m))) by omega,
+  rw [show h + 1 + 1 + (J.m + J.m) = h + (2 + 2 * J.m) by wr_omega, ← Assn.block_add,
+    show h + 1 + 1 + (m + m) = h + (2 + 2 * J.m + (m + m - (J.m + J.m))) by wr_omega,
     ← Assn.block_add,
     show h + (2 + 2 * J.m + (m + m - (J.m + J.m))) + origE.length =
-      h + (2 + 2 * J.m + (m + m - (J.m + J.m)) + origE.length) by omega,
+      h + (2 + 2 * J.m + (m + m - (J.m + J.m)) + origE.length) by wr_omega,
     ← Assn.block_add,
     show h + (2 + 2 * J.m + (m + m - (J.m + J.m))) + m =
-      h + (2 + 2 * J.m + (m + m - (J.m + J.m)) + origE.length + (m - origE.length)) by omega,
+      h + (2 + 2 * J.m + (m + m - (J.m + J.m)) + origE.length + (m - origE.length)) by wr_omega,
     ← Assn.block_add]
-  congr 1; omega
+  congr 1; wr_omega
 
 private theorem map_liftPath_tx_encode_length (origE : List ℕ) (Ps : List Path) :
     (Transaction.encode ⟨Ps.map (liftPath origE)⟩).length = (Transaction.encode ⟨Ps⟩).length := by
@@ -716,37 +721,37 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
     Meets w p f (cropTestSpec w T_RM) := by
   sep_enter ⟨G, eMask, rayEdges, delV, X, matchings, r⟩ with
     hG heMask hdelV hXnd hXlt hms hstepfit hgfit hxfit hmsfit hhpfit
-  set J := cropGraph G eMask rayEdges delV
-  set origE := cropOrigE G eMask rayEdges delV
-  set rows := matchings.map (matchingConcreteRow X.length)
-  set rLen := (encodeConcreteRows rows).length
-  set s := G.size + rayEdges.length
-  set bud := cropTestBudget T_RM X.length matchings.length rLen s
+  wr_set J := cropGraph G eMask rayEdges delV
+  wr_set origE := cropOrigE G eMask rayEdges delV
+  wr_set rows := matchings.map (matchingConcreteRow X.length)
+  wr_set rLen := (encodeConcreteRows rows).length
+  wr_set s := G.size + rayEdges.length
+  wr_set bud := cropTestBudget T_RM X.length matchings.length rLen s
   have hJn : J.n = G.n := rfl
   have hJm_eq : J.m = origE.length := cropGraph_m G eMask rayEdges delV
   have hJm_le : J.m ≤ G.m := by
     rw [hJm_eq]; simpa [origE, cropOrigE, cropOrigEPrefix] using List.length_filter_le _ (List.range G.m)
-  have hJsize_le : J.size ≤ s := by simp only [Graph.size, s]; omega
+  have hJsize_le : J.size ≤ s := by simp only [Graph.size, s]; wr_omega
   have hJvalid : J.IsValid := cropGraph_isValid hG eMask rayEdges delV
-  have hGm_le_s : G.m ≤ s := by simp [Graph.size, s]; omega
-  have hGn_le_s : G.n ≤ s := by simp [Graph.size, s]; omega
+  have hGm_le_s : G.m ≤ s := by simp [Graph.size, s]; wr_omega
+  have hGn_le_s : G.n ≤ s := by simp [Graph.size, s]; wr_omega
   have hrl_le_s : rayEdges.length ≤ s := by simp [s]
-  set pBud := pairsBudget T_RM X.length matchings.length rLen J.size
+  wr_set pBud := pairsBudget T_RM X.length matchings.length rLen J.size
   have hpBud_le : pBud ≤ pairsBudget (maxBudget T_RM) X.length matchings.length rLen s := by
     unfold pBud pairsBudget
     have h1 : T_RM (X.length, 0) (J.size + rLen) ≤ maxBudget T_RM (X.length, 0) (s + rLen) :=
-      le_maxBudget (by omega)
+      le_maxBudget (by wr_omega)
     have h2 := trimWorkSpace_mono (a := X.length) hJsize_le hJsize_le
     have h3 := trimOutSpace_mono (a := X.length) hJsize_le
     have h4 := trimWitnessToPathsCost_mono (a := X.length) hJsize_le hJsize_le
-    omega
-  have hcropSpace_eq : 1 + 1 + (G.m + G.m) + G.m + G.m = 2 + 4 * G.m := by omega
+    wr_omega
+  have hcropSpace_eq : 1 + 1 + (G.m + G.m) + G.m + G.m = 2 + 4 * G.m := by wr_omega
   have hcropCost_le : buildCropGraphCost G.m rayEdges.length ≤ buildCropGraphCost s s := by
-    unfold buildCropGraphCost; omega
+    unfold buildCropGraphCost; wr_omega
   -- Split `Assn.free hp (bud + r)` into header (2) + restriction region (`2 + 4 * G.m`) + rest.
-  set rem1 := bud - 2 - (2 + 4 * G.m)
+  wr_set rem1 := bud - 2 - (2 + 4 * G.m)
   have hbud_sp1 : bud + r = 2 + ((2 + 4 * G.m) + (rem1 + r)) := by
-    dsimp only [rem1, bud, cropTestBudget]; omega
+    dsimp only [rem1, bud, cropTestBudget]; wr_omega
   sep_apply (congrArg (Assn.free hp) hbud_sp1)
   sep_apply free_split hp 2 ((2 + 4 * G.m) + (rem1 + r))
   sep_apply free_split (hp + 2) (2 + 4 * G.m) (rem1 + r)
@@ -765,12 +770,12 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
   -- Call `jM := cropP(...)` with `r = 0`.
   have hfree_crop : Assn.free (hp + 2) (2 + 4 * G.m) =
       Assn.tank (hp + 2) (1 + 1 + (G.m + G.m) + G.m + G.m + 0) * $ (-((2 + 4 * G.m : ℕ) : ℤ)) := by
-    rw [show 1 + 1 + (G.m + G.m) + G.m + G.m + 0 = 2 + 4 * G.m by omega]
+    rw [show 1 + 1 + (G.m + G.m) + G.m + G.m + 0 = 2 + 4 * G.m by wr_omega]
     exact free_eq_tank_debt (hp + 2) (2 + 4 * G.m)
   sep_apply hfree_crop
-  have hgf2 : gPtr + 1 + 1 < 2 ^ w := by rw [graph_encode_length] at hgfit; omega
+  have hgf2 : gPtr + 1 + 1 < 2 ^ w := by rw [graph_encode_length] at hgfit; wr_omega
   have hcrop_fit : hp + 2 + 1 + 1 + (G.m + G.m) + G.m + G.m < 2 ^ w := by
-    dsimp only [bud, cropTestBudget] at hhpfit; omega
+    dsimp only [bud, cropTestBudget] at hhpfit; wr_omega
   sep_step from (G, eMask, rayEdges, delV, 0) -- jM := cropP(...)
   -- Unpack `cropGraphAssn` so `Assn.list (hp + 2) J.encode` and `Assn.list oePtr origE` are exposed.
   have hcrop_unpack : cropGraphAssn (hp + 2) G.m J origE =
@@ -781,19 +786,19 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
       Assn.block (hp + 2 + 1 + 1 + (G.m + G.m) + G.m) G.m := rfl
   sep_apply hcrop_unpack
   -- Call `pEnd := pairsP(jPtr, xPtr, a, msPtr, pHp)` with remainder `rem2 + r`.
-  set pHp0 := hp + 2 + 2 + G.m + G.m + G.m + G.m
-  set rem2 := rem1 - pBud
+  wr_set pHp0 := hp + 2 + 2 + G.m + G.m + G.m + G.m
+  wr_set rem2 := rem1 - pBud
   have hrem1_sp : rem1 + r = pBud + (rem2 + r) := by
-    dsimp only [rem2, rem1, bud, cropTestBudget]; omega
+    dsimp only [rem2, rem1, bud, cropTestBudget]; wr_omega
   have hfree_p : Assn.free (hp + 2 + (2 + 4 * G.m)) (rem1 + r) =
       Assn.free pHp0 (pBud + (rem2 + r)) := by
-    rw [hrem1_sp]; congr 1; dsimp only [pHp0]; omega
+    rw [hrem1_sp]; congr 1; dsimp only [pHp0]; wr_omega
   sep_apply hfree_p
-  have hJ_step_fit : 6 * (J.n + J.m) + 3 < 2 ^ w := by omega
+  have hJ_step_fit : 6 * (J.n + J.m) + 3 < 2 ^ w := by wr_omega
   have hJ_enc_fit : hp + 2 + J.encode.length < 2 ^ w := by
-    rw [graph_encode_length]; dsimp only [bud, cropTestBudget] at hhpfit; omega
+    rw [graph_encode_length]; dsimp only [bud, cropTestBudget] at hhpfit; wr_omega
   have hp_fit : pHp0 + pBud + (rem2 + r) < 2 ^ w := by
-    dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hhpfit ⊢; omega
+    dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hhpfit ⊢; wr_omega
   sep_step from (J, X, matchings, rem2 + r) -- pEnd := pairsP(...)
   have hpEnd_le : pEnd ≤ pHp0 + pBud := by assumption
   have hpOut_ge : pHp0 + 2 ≤ outPtr := by assumption
@@ -806,6 +811,8 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
   · -- Miss branch: `res = none`.
     have hres_none : res = none := (allowedPairsWords_length_eq_zero_iff res).mp hcond
     subst hres_none
+    -- miss result carries over to the cropped graph specification
+    have hcrop_none : CropTestResult G eMask rayEdges delV X matchings none := hpRes
     sep_apply hcrop_unpack.symm
     sep_apply cropGraphAssn_le_block (hp + 2) G.m J origE hJm_le hJm_eq.symm
     have hblk_ph1 : (pHp0 ↦ outPtr) ≤ Assn.block pHp0 1 := by
@@ -833,25 +840,25 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
         Assn.block (pHp0 + 2) (outPtr - (pHp0 + 2)) *
         Assn.block (outPtr + 0) (pEnd - (outPtr + 0)) =
         Assn.block (hp + 2) (pEnd - (hp + 2)) := by
-      rw [show pHp0 = hp + 2 + (2 + 4 * G.m) by dsimp only [pHp0]; omega,
+      rw [show pHp0 = hp + 2 + (2 + 4 * G.m) by dsimp only [pHp0]; wr_omega,
         ← Assn.block_add,
-        show hp + 2 + (2 + 4 * G.m) + 1 = hp + 2 + (2 + 4 * G.m + 1) by omega,
+        show hp + 2 + (2 + 4 * G.m) + 1 = hp + 2 + (2 + 4 * G.m + 1) by wr_omega,
         ← Assn.block_add,
-        show hp + 2 + (2 + 4 * G.m) + 2 = hp + 2 + (2 + 4 * G.m + 1 + 1) by omega,
+        show hp + 2 + (2 + 4 * G.m) + 2 = hp + 2 + (2 + 4 * G.m + 1 + 1) by wr_omega,
         ← Assn.block_add,
         show outPtr + 0 = hp + 2 + (2 + 4 * G.m + 1 + 1 + (outPtr - (hp + 2 + (2 + 4 * G.m + 1 + 1)))) by
-          dsimp only [pHp0] at hpOut_ge; omega,
+          dsimp only [pHp0] at hpOut_ge; wr_omega,
         ← Assn.block_add]
-      congr 1; dsimp only [pHp0] at hpOut_ge hpOut_le; omega
+      congr 1; dsimp only [pHp0] at hpOut_ge hpOut_le; wr_omega
     sep_apply hmerge
     sep_entail
     · have hcred_nat : (2 + 4 * G.m) + buildCropGraphCost G.m rayEdges.length + pBud + 140 ≤ bud := by
-        dsimp only [bud, cropTestBudget]; omega
+        dsimp only [bud, cropTestBudget]; wr_omega
       have hcast : ((2 + 4 * G.m : ℕ) : ℤ) + (buildCropGraphCost G.m rayEdges.length : ℤ) +
           (pBud : ℤ) + 140 ≤ (bud : ℤ) := by exact_mod_cast hcred_nat
       dsimp only [pBud, rLen, rows] at hcast ⊢
-      linarith
-    · dsimp only [pHp0, bud, cropTestBudget, s, rLen, rows] at hpEnd_le hpBud_le ⊢; omega
+      wr_linarith
+    · dsimp only [pHp0, bud, cropTestBudget, s, rLen, rows] at hpEnd_le hpBud_le ⊢; wr_omega
   · -- Hit branch: `res = some tx`, remap edge IDs via `origE`.
     cases res with
     | none => simp [allowedPairsWords] at hcond
@@ -869,7 +876,7 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
         obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he
         have hlt := (hPk.2.2.2.2 ⟨idx, hidx⟩).1
         change P.edges[idx]'hidx < J.m at hlt
-        omega
+        wr_omega
       -- Bound `(Transaction.encode ⟨Ps⟩).length ≤ trimOutSpace X.length s`.
       have htx_le : (Transaction.encode ⟨Ps⟩).length ≤ trimOutSpace X.length s := by
         have h1 : ∀ P ∈ Ps, P.encode.length ≤ 2 * G.n + 3 := by
@@ -880,8 +887,8 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
           rw [List.getD_eq_getElem _ _ hk, hPk_eq] at hPk
           have hvl : P.verts.length ≤ G.n :=
             nodup_lt_length_le hPk.2.1 (fun v hv => hPk.2.2.2.1 v hv)
-          have hel : P.edges.length ≤ G.n := by have := hPk.2.2.1; omega
-          simp only [Path.encode, encList, List.length_append, List.length_cons]; omega
+          have hel : P.edges.length ≤ G.n := by have := hPk.2.2.1; wr_omega
+          simp only [Path.encode, encList, List.length_append, List.length_cons]; wr_omega
         have hsum : (Ps.flatMap Path.encode).length ≤ Ps.length * (2 * G.n + 3) := by
           have haux : ∀ (l : List Path), (∀ P ∈ l, P.encode.length ≤ 2 * G.n + 3) →
               (l.flatMap Path.encode).length ≤ l.length * (2 * G.n + 3) := by
@@ -892,39 +899,39 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
               simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
               have hhd := hl hd (List.mem_cons_self ..)
               have htl := ih (fun x hx => hl x (List.mem_cons_of_mem _ hx))
-              linarith
+              wr_linarith
           exact haux Ps h1
         have hplen : Ps.length ≤ X.length := by
-          have := matchingUnused_length hpm; rw [hReal.1]; omega
+          have := matchingUnused_length hpm; rw [hReal.1]; wr_omega
         have hmul : Ps.length * (2 * G.n + 3) ≤ X.length * (2 * s + 3) :=
-          Nat.mul_le_mul hplen (by omega)
-        simp only [Transaction.encode, List.length_cons, trimOutSpace]; omega
-      set txEnc := Transaction.encode ⟨Ps⟩
+          Nat.mul_le_mul hplen (by wr_omega)
+        simp only [Transaction.encode, List.length_cons, trimOutSpace]; wr_omega
+      wr_set txEnc := Transaction.encode ⟨Ps⟩
       have hrem2_ge : txEnc.length ≤ rem2 := by
-        dsimp only [rem2, rem1, bud, cropTestBudget]; omega
+        dsimp only [rem2, rem1, bud, cropTestBudget]; wr_omega
       have hremap_cost_le : remapTxEdgesCost txEnc.length ≤ remapTxEdgesCost (trimOutSpace X.length s) := by
-        unfold remapTxEdgesCost; omega
+        unfold remapTxEdgesCost; wr_omega
       have hfree_hit : Assn.free pEnd (rem2 + r) =
           Assn.tank pEnd (txEnc.length + 0) * $ (-(txEnc.length : ℤ)) *
           Assn.free (pEnd + txEnc.length) (rem2 - txEnc.length + r) := by
         rw [Nat.add_zero, ← free_eq_tank_debt,
-          show rem2 + r = txEnc.length + (rem2 - txEnc.length + r) by omega,
+          show rem2 + r = txEnc.length + (rem2 - txEnc.length + r) by wr_omega,
           free_split]
       sep_apply hfree_hit
       have htx_words_eq : allowedPairsWords (some ⟨Ps⟩) = txEnc := rfl
-      have hoe_addr_eq : hp + 2 + 1 + 1 + (G.m + G.m) = hp + 2 + 2 + G.m + G.m := by omega
+      have hoe_addr_eq : hp + 2 + 1 + 1 + (G.m + G.m) = hp + 2 + 2 + G.m + G.m := by wr_omega
       sep_apply (congrArg (Assn.list outPtr) htx_words_eq)
       sep_apply (congrArg (fun a => Assn.list a origE) hoe_addr_eq)
       have htx_fit : outPtr + txEnc.length < 2 ^ w := by
         rw [htx_words_eq] at hpOut_le
-        dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hpEnd_le hhpfit ⊢; omega
+        dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hpEnd_le hhpfit ⊢; wr_omega
       have hout_fit : pEnd + txEnc.length + 0 < 2 ^ w := by
-        dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hpEnd_le hhpfit ⊢; omega
+        dsimp only [pHp0, rem2, rem1, bud, cropTestBudget] at hpEnd_le hhpfit ⊢; wr_omega
       clear hjM
       sep_step from (Ps, origE, 0) -- outEnd := remapP(txPtr, oePtr, pEnd)
       subst houtEnd
       sep_apply (congrArg (fun a => Assn.list a origE) hoe_addr_eq.symm)
-      set outTx : Transaction := ⟨Ps.map (liftPath origE)⟩
+      wr_set outTx : Transaction := ⟨Ps.map (liftPath origE)⟩
       have houtLen_eq : outTx.encode.length = txEnc.length :=
         map_liftPath_tx_encode_length origE Ps
       -- Pack blocks in `[hp + 2, pEnd)` and split `Assn.free (pEnd + outTx.encode.length) r`.
@@ -959,24 +966,24 @@ theorem cropTest_meets {w : ℕ} {p : Program} {f cropP pairsP remapP : ℕ}
           Assn.block outPtr txEnc.length *
           Assn.block (outPtr + txEnc.length) (pEnd - (outPtr + txEnc.length)) =
           Assn.block (hp + 2) (pEnd - (hp + 2)) := by
-        rw [block_merge2 (by dsimp only [pHp0]; omega),
-          block_merge2 (by dsimp only [pHp0]; omega),
-          block_merge2 (by dsimp only [pHp0]; omega),
-          block_merge2 (by dsimp only [pHp0] at hpOut_ge; omega),
-          block_merge2 (by dsimp only [pHp0] at hpOut_ge; omega)]
-        congr 1; rw [htx_words_eq] at hpOut_le; dsimp only [pHp0] at hpOut_ge hpOut_le; omega
+        rw [block_merge2 (by dsimp only [pHp0]; wr_omega),
+          block_merge2 (by dsimp only [pHp0]; wr_omega),
+          block_merge2 (by dsimp only [pHp0]; wr_omega),
+          block_merge2 (by dsimp only [pHp0] at hpOut_ge; wr_omega),
+          block_merge2 (by dsimp only [pHp0] at hpOut_ge; wr_omega)]
+        congr 1; rw [htx_words_eq] at hpOut_le; dsimp only [pHp0] at hpOut_ge hpOut_le; wr_omega
       sep_apply hmerge
       sep_entail
       · have hcred_nat : (2 + 4 * G.m) + buildCropGraphCost G.m rayEdges.length + pBud +
             txEnc.length + remapTxEdgesCost txEnc.length + 140 ≤ bud := by
-          dsimp only [bud, cropTestBudget]; omega
+          dsimp only [bud, cropTestBudget]; wr_omega
         have hcast : ((2 + 4 * G.m : ℕ) : ℤ) + (buildCropGraphCost G.m rayEdges.length : ℤ) +
             (pBud : ℤ) + (txEnc.length : ℤ) + (remapTxEdgesCost txEnc.length : ℤ) + 140 ≤
             (bud : ℤ) := by exact_mod_cast hcred_nat
         dsimp only [pBud, rLen, rows, txEnc] at hcast ⊢
-        linarith
+        wr_linarith
       · dsimp only [pHp0, rem2, rem1, bud, cropTestBudget, s, rLen, rows] at hpEnd_le hpBud_le htx_le ⊢
-        omega
+        wr_omega
       · exact ⟨pairs, hpairs, Ps, hReal, rfl⟩
 
 /-! ## 5. Runtime crooked-boundary matching generator (`unrankOnePerm`, `emitCrookedPerm`,
@@ -1026,11 +1033,11 @@ theorem fyLoop_perm (r idx k : ℕ) (hk : k ≤ r) : (fyLoop r idx k).1.Perm (Li
   induction k with
   | zero => exact List.Perm.refl _
   | succ k ih =>
-    have hk' : k < r := by omega
-    have hprev := ih (by omega)
+    have hk' : k < r := by wr_omega
+    have hprev := ih (by wr_omega)
     have hlen : (fyLoop r idx k).1.length = r := hprev.length_eq.trans List.length_range
-    have hq : (fyLoop r idx k).2 % (r - k) < r - k := Nat.mod_lt _ (by omega)
-    exact (list_swap_set_perm (by omega) (by omega)).trans hprev
+    have hq : (fyLoop r idx k).2 % (r - k) < r - k := Nat.mod_lt _ (by wr_omega)
+    exact (list_swap_set_perm (by wr_omega) (by wr_omega)).trans hprev
 
 theorem unrankPerm_perm (r idx : ℕ) : (unrankPerm r idx).Perm (List.range r) :=
   fyLoop_perm r idx r le_rfl
@@ -1052,26 +1059,26 @@ private theorem fyRun_eq_fyLoop (r idx : ℕ) :
   intro k hk
   induction hd : r - k generalizing k with
   | zero =>
-    have hkr : k = r := by omega
+    have hkr : k = r := by wr_omega
     subst hkr; unfold fyRun; simp [unrankPerm]
   | succ d ih =>
-    have hlt : k < r := by omega
+    have hlt : k < r := by wr_omega
     rw [fyRun]; simp only [hlt, ↓reduceIte]
-    exact ih (k + 1) (by omega) (by omega)
+    exact ih (k + 1) (by wr_omega) (by wr_omega)
 
 private theorem fyRun_getElem_lt (r k : ℕ) (l : List ℕ) (rem : ℕ) (hl : l.length = r)
     (j : ℕ) (hj : j < k) :
     (fyRun r k l rem).getD j 0 = l.getD j 0 := by
   induction hd : r - k generalizing k l rem with
-  | zero => unfold fyRun; simp [show ¬ k < r by omega]
+  | zero => unfold fyRun; simp [show ¬ k < r by wr_omega]
   | succ d ih =>
-    have hlt : k < r := by omega
+    have hlt : k < r := by wr_omega
     rw [fyRun]; simp only [hlt, ↓reduceIte]
-    have hq : rem % (r - k) < r - k := Nat.mod_lt _ (by omega)
+    have hq : rem % (r - k) < r - k := Nat.mod_lt _ (by wr_omega)
     have hl' : ((l.set k (l.getD (k + rem % (r - k)) 0)).set (k + rem % (r - k)) (l.getD k 0)).length = r := by
       simp [hl]
-    rw [ih (k + 1) _ (rem / (r - k)) hl' (by omega) (by omega)]
-    rw [getD_set_ne (by omega), getD_set_ne (by omega)]
+    rw [ih (k + 1) _ (rem / (r - k)) hl' (by wr_omega) (by wr_omega)]
+    rw [getD_set_ne (by wr_omega), getD_set_ne (by wr_omega)]
 
 private theorem fyRun_inj (r k : ℕ) :
     ∀ (l : List ℕ) (_hl : l.length = r) (_hnd : l.Nodup) (rem₁ rem₂ : ℕ),
@@ -1080,16 +1087,16 @@ private theorem fyRun_inj (r k : ℕ) :
   induction hd : r - k generalizing k with
   | zero =>
     intro l _ _ rem₁ rem₂ h1 h2 _
-    simp only [Nat.factorial_zero] at h1 h2; omega
+    simp only [Nat.factorial_zero] at h1 h2; wr_omega
   | succ d ih =>
     intro l hl hnd rem₁ rem₂ h1 h2 hEq
-    have hlt : k < r := by omega
-    set q₁ := rem₁ % (r - k)
-    set q₂ := rem₂ % (r - k)
-    have hq1 : q₁ < r - k := Nat.mod_lt _ (by omega)
-    have hq2 : q₂ < r - k := Nat.mod_lt _ (by omega)
-    set l₁ := (l.set k (l.getD (k + q₁) 0)).set (k + q₁) (l.getD k 0)
-    set l₂ := (l.set k (l.getD (k + q₂) 0)).set (k + q₂) (l.getD k 0)
+    have hlt : k < r := by wr_omega
+    wr_set q₁ := rem₁ % (r - k)
+    wr_set q₂ := rem₂ % (r - k)
+    have hq1 : q₁ < r - k := Nat.mod_lt _ (by wr_omega)
+    have hq2 : q₂ < r - k := Nat.mod_lt _ (by wr_omega)
+    wr_set l₁ := (l.set k (l.getD (k + q₁) 0)).set (k + q₁) (l.getD k 0)
+    wr_set l₂ := (l.set k (l.getD (k + q₂) 0)).set (k + q₂) (l.getD k 0)
     have hEq1 : fyRun r k l rem₁ = fyRun r (k + 1) l₁ (rem₁ / (r - k)) := by
       rw [fyRun]; simp only [hlt, ↓reduceIte]; rfl
     have hEq2 : fyRun r k l rem₂ = fyRun r (k + 1) l₂ (rem₂ / (r - k)) := by
@@ -1099,42 +1106,42 @@ private theorem fyRun_inj (r k : ℕ) :
     have hl2_len : l₂.length = r := by simp [l₂, hl]
     -- Compare entry `k` (never modified by `fyRun r (k + 1)`) to deduce `q₁ = q₂`.
     have hk_eq : l₁.getD k 0 = l₂.getD k 0 := by
-      have ha := fyRun_getElem_lt r (k + 1) l₁ (rem₁ / (r - k)) hl1_len k (by omega)
-      have hb := fyRun_getElem_lt r (k + 1) l₂ (rem₂ / (r - k)) hl2_len k (by omega)
+      have ha := fyRun_getElem_lt r (k + 1) l₁ (rem₁ / (r - k)) hl1_len k (by wr_omega)
+      have hb := fyRun_getElem_lt r (k + 1) l₂ (rem₂ / (r - k)) hl2_len k (by wr_omega)
       rw [← ha, ← hb, hEq]
     have hl1_k : l₁.getD k 0 = l.getD (k + q₁) 0 := by
       dsimp only [l₁]
       by_cases h0 : q₁ = 0
       · simp only [h0, Nat.add_zero]
-        rw [getD_set_eq (by simp [hl]; omega)]
-      · rw [getD_set_ne (by omega), getD_set_eq (by simp [hl]; omega)]
+        rw [getD_set_eq (by simp [hl]; wr_omega)]
+      · rw [getD_set_ne (by wr_omega), getD_set_eq (by simp [hl]; wr_omega)]
     have hl2_k : l₂.getD k 0 = l.getD (k + q₂) 0 := by
       dsimp only [l₂]
       by_cases h0 : q₂ = 0
       · simp only [h0, Nat.add_zero]
-        rw [getD_set_eq (by simp [hl]; omega)]
-      · rw [getD_set_ne (by omega), getD_set_eq (by simp [hl]; omega)]
-    rw [hl1_k, hl2_k, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hk_eq
+        rw [getD_set_eq (by simp [hl]; wr_omega)]
+      · rw [getD_set_ne (by wr_omega), getD_set_eq (by simp [hl]; wr_omega)]
+    rw [hl1_k, hl2_k, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hk_eq
     have hkq_eq : k + q₁ = k + q₂ := (List.Nodup.getElem_inj_iff hnd).mp hk_eq
-    have hq_eq : q₁ = q₂ := by omega
+    have hq_eq : q₁ = q₂ := by wr_omega
     have hl_eq : l₁ = l₂ := by simp only [l₁, l₂, hq_eq]
     rw [hl_eq] at hEq
     have hl2_nd : l₂.Nodup :=
-      ((list_swap_set_perm (l := l) (by omega) (by omega)).nodup_iff).mpr hnd
+      ((list_swap_set_perm (l := l) (by wr_omega) (by wr_omega)).nodup_iff).mpr hnd
     have hfac : (d + 1).factorial = (r - k) * d.factorial := by
       rw [Nat.factorial_succ, ← hd]
     have hdiv1 : rem₁ / (r - k) < d.factorial := by
-      rw [Nat.div_lt_iff_lt_mul (by omega), Nat.mul_comm, ← hfac]; exact h1
+      rw [Nat.div_lt_iff_lt_mul (by wr_omega), Nat.mul_comm, ← hfac]; exact h1
     have hdiv2 : rem₂ / (r - k) < d.factorial := by
-      rw [Nat.div_lt_iff_lt_mul (by omega), Nat.mul_comm, ← hfac]; exact h2
-    have hdiv_eq := ih (k + 1) (by omega) l₂ hl2_len hl2_nd (rem₁ / (r - k)) (rem₂ / (r - k))
+      rw [Nat.div_lt_iff_lt_mul (by wr_omega), Nat.mul_comm, ← hfac]; exact h2
+    have hdiv_eq := ih (k + 1) (by wr_omega) l₂ hl2_len hl2_nd (rem₁ / (r - k)) (rem₂ / (r - k))
       hdiv1 hdiv2 hEq
     have h1_rec := Nat.div_add_mod rem₁ (r - k)
     have h2_rec := Nat.div_add_mod rem₂ (r - k)
     have hmul_div : (r - k) * (rem₁ / (r - k)) = (r - k) * (rem₂ / (r - k)) :=
       congrArg ((r - k) * ·) hdiv_eq
     dsimp only [q₁, q₂] at hq_eq
-    omega
+    wr_omega
 
 theorem unrankPerm_injOn (r : ℕ) {i j : ℕ} (hi : i < Nat.factorial r) (hj : j < Nat.factorial r)
     (hEq : unrankPerm r i = unrankPerm r j) : i = j := by
@@ -1153,9 +1160,9 @@ theorem unrankPerm_surj {r : ℕ} {π : List ℕ} (hπ : π.Perm (List.range r))
     have hlen : l.length = r := hl.length_eq.trans List.length_range
     have hnd : l.Nodup := hl.nodup_iff.mpr List.nodup_range
     let f : Fin r → Fin r := fun i =>
-      ⟨l[i.1]'(by omega), List.mem_range.mp (hl.subset (List.getElem_mem _))⟩
+      ⟨l[i.1]'(by wr_omega), List.mem_range.mp (hl.subset (List.getElem_mem _))⟩
     have hf : Function.Injective f := fun a b h => by
-      have hv : l[a.1]'(by omega) = l[b.1]'(by omega) := congrArg Fin.val h
+      have hv : l[a.1]'(by wr_omega) = l[b.1]'(by wr_omega) := congrArg Fin.val h
       exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp hv)
     Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf)
   let F : Fin (Nat.factorial r) → Equiv.Perm (Fin r) :=
@@ -1165,9 +1172,9 @@ theorem unrankPerm_surj {r : ℕ} {π : List ℕ} (hπ : π.Perm (List.range r))
     have hlist : unrankPerm r a.1 = unrankPerm r b.1 := by
       have ha_len : (unrankPerm r a.1).length = r := (unrankPerm_perm r a.1).length_eq.trans List.length_range
       have hb_len : (unrankPerm r b.1).length = r := (unrankPerm_perm r b.1).length_eq.trans List.length_range
-      apply List.ext_getElem (by omega)
+      apply List.ext_getElem (by wr_omega)
       intro k hk1 hk2
-      have := congrArg (fun e : Equiv.Perm (Fin r) => (e ⟨k, by omega⟩).1) hEq
+      have := congrArg (fun e : Equiv.Perm (Fin r) => (e ⟨k, by wr_omega⟩).1) hEq
       simpa [F, toPerm] using this
     exact Fin.ext (unrankPerm_injOn r a.2 b.2 hlist)
   have hcard : Fintype.card (Fin (Nat.factorial r)) = Fintype.card (Equiv.Perm (Fin r)) := by
@@ -1178,9 +1185,9 @@ theorem unrankPerm_surj {r : ℕ} {π : List ℕ} (hπ : π.Perm (List.range r))
   refine ⟨idx.1, idx.2, ?_⟩
   have ha_len : (unrankPerm r idx.1).length = r := (unrankPerm_perm r idx.1).length_eq.trans List.length_range
   have hb_len : π.length = r := hπ.length_eq.trans List.length_range
-  apply List.ext_getElem (by omega)
+  apply List.ext_getElem (by wr_omega)
   intro k hk1 hk2
-  have := congrArg (fun e : Equiv.Perm (Fin r) => (e ⟨k, by omega⟩).1) hidx
+  have := congrArg (fun e : Equiv.Perm (Fin r) => (e ⟨k, by wr_omega⟩).1) hidx
   simpa [F, toPerm] using this
 
 /-- The list of crooked boundary matchings emitted for `idx ∈ 0 .. k - 1`. -/
@@ -1250,7 +1257,7 @@ theorem encodeMatchings_crooked_total_le (r : ℕ) :
     Nat.mul_le_mul_right (1 + 2 * r) (crookedBankMatchings_length_le r)
   simp only [encodeMatchings, List.length_cons, crookedBankMatchings] at hle ⊢
   rw [encodeMatchings_crooked_length]
-  omega
+  wr_omega
 
 /-- Word-RAM procedure computing `unrankPerm r idx` into `pPtr .. pPtr + r - 1` by Fisher–Yates
 unranking. -/
@@ -1288,14 +1295,14 @@ private def rangePrefix (init : List ℕ) (j : ℕ) : List ℕ :=
 
 private theorem length_rangePrefix {init : List ℕ} {r j : ℕ} (hi : init.length = r) (hj : j ≤ r) :
     (rangePrefix init j).length = r := by
-  simp [rangePrefix, hi]; omega
+  simp [rangePrefix, hi]; wr_omega
 
 private theorem rangePrefix_set_succ {init : List ℕ} {r j : ℕ} (hi : init.length = r) (hj : j < r) :
     (rangePrefix init j).set j j = rangePrefix init (j + 1) := by
   apply List.ext_getElem
-  · rw [List.length_set, length_rangePrefix hi (by omega), length_rangePrefix hi (by omega)]
+  · rw [List.length_set, length_rangePrefix hi (by wr_omega), length_rangePrefix hi (by wr_omega)]
   · intro i h1 _
-    have hir : i < r := by rw [List.length_set, length_rangePrefix hi (by omega)] at h1; exact h1
+    have hir : i < r := by rw [List.length_set, length_rangePrefix hi (by wr_omega)] at h1; exact h1
     rw [List.getElem_set]
     by_cases hji : j = i
     · subst hji
@@ -1303,11 +1310,11 @@ private theorem rangePrefix_set_succ {init : List ℕ} {r j : ℕ} (hi : init.le
       rw [List.getElem_append_left (by simp), List.getElem_range]
     · simp only [hji, ↓reduceIte, rangePrefix]
       by_cases hlt : i < j
-      · rw [List.getElem_append_left (by simp; omega), List.getElem_range,
-          List.getElem_append_left (by simp; omega), List.getElem_range]
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_drop,
-          List.getElem_append_right (by simp; omega), List.getElem_drop]
-        congr 1; simp only [List.length_range]; omega
+      · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_range,
+          List.getElem_append_left (by simp; wr_omega), List.getElem_range]
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_drop,
+          List.getElem_append_right (by simp; wr_omega), List.getElem_drop]
+        congr 1; simp only [List.length_range]; wr_omega
 
 theorem unrankOnePerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some unrankOnePerm) :
@@ -1321,11 +1328,11 @@ theorem unrankOnePerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       j ≤ r,
       20 * (r - j) + (80 * r + 50),
       [Assn.list pPtr (rangePrefix init j)]⟩)
-  · have hlen := length_rangePrefix hinit (show j ≤ r by omega)
+  · have hlen := length_rangePrefix hinit (show j ≤ r by wr_omega)
     sep_run
     rw [rangePrefix_set_succ hinit hhi]
   · have hr_full : rangePrefix init r = List.range r := by
-      simp [rangePrefix, List.drop_of_length_le (by omega : init.length ≤ r)]
+      simp [rangePrefix, List.drop_of_length_le (by wr_omega : init.length ≤ r)]
     rw [hr_full]
     sep_step -- rem := idx
     -- Loop 2: Fisher–Yates steps `k in 0 .. r`
@@ -1336,18 +1343,18 @@ theorem unrankOnePerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         65 * (r - k) + 25,
         [Assn.list pPtr cur.1]⟩)
       with ⟨d_old, q_old, t_old, v_old⟩
-    · set cur := fyLoop r idx k
-      have hperm := fyLoop_perm r idx k (by omega)
+    · wr_set cur := fyLoop r idx k
+      have hperm := fyLoop_perm r idx k (by wr_omega)
       have hlen : cur.1.length = r := hperm.length_eq.trans List.length_range
-      have hq : cur.2 % (r - k) < r - k := Nat.mod_lt _ (by omega)
+      have hq : cur.2 % (r - k) < r - k := Nat.mod_lt _ (by wr_omega)
       have hrem_le_all : ∀ m, (fyLoop r idx m).2 ≤ idx := fun m => by
         induction m with
         | zero => exact le_rfl
         | succ m ih => exact le_trans (Nat.div_le_self _ _) ih
       have hrem_le : cur.2 ≤ idx := hrem_le_all k
-      have hd_pos : 0 < r - k := by omega
-      have hget1 : cur.1[k]'(by omega) = cur.1.getD k 0 := (List.getD_eq_getElem _ _ _).symm
-      have hget2 : cur.1[k + cur.2 % (r - k)]'(by omega) = cur.1.getD (k + cur.2 % (r - k)) 0 :=
+      have hd_pos : 0 < r - k := by wr_omega
+      have hget1 : cur.1[k]'(by wr_omega) = cur.1.getD k 0 := (List.getD_eq_getElem _ _ _).symm
+      have hget2 : cur.1[k + cur.2 % (r - k)]'(by wr_omega) = cur.1.getD (k + cur.2 % (r - k)) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       sep_step -- d := r - k
       sep_step -- q := rem % d
@@ -1356,10 +1363,9 @@ theorem unrankOnePerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- v := mem[pPtr + k + q]
       sep_step -- mem[pPtr + k] := v
       sep_step -- mem[pPtr + k + q] := t
-      subst_vars
-      simp only [fyLoop, fyStep, cur, hget1, hget2]
+      all_goals (subst_vars; simp only [fyLoop, fyStep, cur, hget1, hget2])
     · sep_run
-  · unfold unrankOnePermCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold unrankOnePermCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Word-RAM procedure checking whether the permutation `π` at `pPtr` (`length = r`) is crooked
 (`π[0] ≠ r - 1 ∧ π[r - 1] ≠ 0`), and if so emitting `encPairs (permToBankPairs r π)` at `outPos`
@@ -1410,8 +1416,8 @@ private theorem length_bankPairsPrefix {r i : ℕ} (π : List ℕ) (hi : i ≤ r
   have h1 : ((List.range i).flatMap fun k => [k, r + π.getD k 0]).length = 2 * i := by
     induction i with
     | zero => simp
-    | succ m ih => simp [List.range_succ, List.flatMap_append]; omega
-  simp [bankPairsPrefix]; omega
+    | succ m ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  simp [bankPairsPrefix]; wr_omega
 
 private theorem bankPairsPrefix_set_two {r i : ℕ} (π : List ℕ) (hi : i < r) :
     ((bankPairsPrefix r π i).set (i + i) i).set (i + i + 1) (r + π.getD i 0) =
@@ -1419,9 +1425,9 @@ private theorem bankPairsPrefix_set_two {r i : ℕ} (π : List ℕ) (hi : i < r)
   have h1 : ∀ m, ((List.range m).flatMap fun k => [k, r + π.getD k 0]).length = 2 * m := by
     intro m; induction m with
     | zero => simp
-    | succ k ih => simp [List.range_succ, List.flatMap_append]; omega
-  have hlen := length_bankPairsPrefix π (show i ≤ r by omega)
-  have hlenS := length_bankPairsPrefix π (show i + 1 ≤ r by omega)
+    | succ k ih => simp [List.range_succ, List.flatMap_append]; wr_omega
+  have hlen := length_bankPairsPrefix π (show i ≤ r by wr_omega)
+  have hlenS := length_bankPairsPrefix π (show i + 1 ≤ r by wr_omega)
   apply List.ext_getElem
   · simp [hlen, hlenS]
   · intro j hj1 _
@@ -1434,34 +1440,34 @@ private theorem bankPairsPrefix_set_two {r i : ℕ} (π : List ℕ) (hi : i < r)
     by_cases hj2 : i + i + 1 = j
     · subst hj2
       simp only [↓reduceIte, hsplit, List.append_assoc]
-      rw [List.getElem_append_right (by rw [h1]; omega)]
+      rw [List.getElem_append_right (by rw [h1]; wr_omega)]
       have hidx : i + i + 1 - ((List.range i).flatMap fun k => [k, r + π.getD k 0]).length = 1 := by
-        rw [h1]; omega
+        rw [h1]; wr_omega
       simp only [hidx]; rfl
     · by_cases hj1' : i + i = j
       · subst hj1'
         simp only [hj2, ↓reduceIte, hsplit, List.append_assoc]
-        rw [List.getElem_append_right (by rw [h1]; omega)]
+        rw [List.getElem_append_right (by rw [h1]; wr_omega)]
         have hidx : i + i - ((List.range i).flatMap fun k => [k, r + π.getD k 0]).length = 0 := by
-          rw [h1]; omega
+          rw [h1]; wr_omega
         simp only [hidx]; rfl
       · simp only [hj2, hj1', ↓reduceIte]
-        have hL : (bankPairsPrefix r π i)[j]'(by omega) =
+        have hL : (bankPairsPrefix r π i)[j]'(by wr_omega) =
             (((List.range i).flatMap fun k => [k, r + π.getD k 0]) ++
-              List.replicate (2 * r - 2 * i) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; omega) := rfl
-        have hR : (bankPairsPrefix r π (i + 1))[j]'(by omega) =
+              List.replicate (2 * r - 2 * i) 0)[j]'(by rw [List.length_append, h1, List.length_replicate]; wr_omega) := rfl
+        have hR : (bankPairsPrefix r π (i + 1))[j]'(by wr_omega) =
             (((List.range i).flatMap fun k => [k, r + π.getD k 0]) ++
               ([i, r + π.getD i 0] ++ List.replicate (2 * r - 2 * (i + 1)) 0))[j]'(by
                 rw [List.length_append, List.length_append, h1, List.length_cons, List.length_cons,
-                  List.length_nil, List.length_replicate]; omega) := by
+                  List.length_nil, List.length_replicate]; wr_omega) := by
           simp only [hsplit, List.append_assoc]
         rw [hL, hR]
         by_cases hlt : j < 2 * i
-        · rw [List.getElem_append_left (by rw [h1]; omega),
-            List.getElem_append_left (by rw [h1]; omega)]
-        · rw [List.getElem_append_right (by rw [h1]; omega),
-            List.getElem_append_right (by rw [h1]; omega),
-            List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; omega)]
+        · rw [List.getElem_append_left (by rw [h1]; wr_omega),
+            List.getElem_append_left (by rw [h1]; wr_omega)]
+        · rw [List.getElem_append_right (by rw [h1]; wr_omega),
+            List.getElem_append_right (by rw [h1]; wr_omega),
+            List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; rw [h1]; wr_omega)]
           simp
 
 theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
@@ -1470,16 +1476,16 @@ theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_enter ⟨r, π, ro⟩ with hr1 hπ hofit
   have hπlen : π.length = r := hπ.length_eq.trans List.length_range
   have hπlt : ∀ i < r, π.getD i 0 < r := fun i hi => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.mem_range.mp (hπ.subset (List.getElem_mem _))
-  have hget0 : π[0]'(by omega) = π.getD 0 0 := (List.getD_eq_getElem _ _ _).symm
-  have hgetl : π[r - 1]'(by omega) = π.getD (r - 1) 0 := (List.getD_eq_getElem _ _ _).symm
+  have hget0 : π[0]'(by wr_omega) = π.getD 0 0 := (List.getD_eq_getElem _ _ _).symm
+  have hgetl : π[r - 1]'(by wr_omega) = π.getD (r - 1) 0 := (List.getD_eq_getElem _ _ _).symm
   sep_step -- p0 := mem[pPtr + 0]
   sep_step -- pl := mem[pPtr + (r - 1)]
   subst hpl
   sep_step -- if p0 == r - 1
   · have hnot : ¬ (π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0) := by
-      have h0 : π[0]'(by omega) = r - 1 := by simpa using hcond
+      have h0 : π[0]'(by wr_omega) = r - 1 := by simpa using hcond
       rw [hget0] at h0; exact fun h => h.1 h0
     have hem : (if π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 then
         encPairs (permToBankPairs r π) else []) = [] :=
@@ -1487,12 +1493,12 @@ theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     sep_step -- return outPos
     · rw [hem]; simp only [List.length_nil, Nat.add_zero, Nat.sub_zero, Assn.list_nil, one_mul]
       sep_entail
-      unfold emitCrookedPermCost; push_cast; omega
+      unfold emitCrookedPermCost; push_cast; wr_omega
     · rw [hem]; simp
   · sep_step -- if pl == 0
     · have hnot : ¬ (π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0) := by
-        have hl : π[r - 1]'(by omega) = 0 := by
-          have hsub : pPtr + (r - 1) - pPtr = r - 1 := by omega
+        have hl : π[r - 1]'(by wr_omega) = 0 := by
+          have hsub : pPtr + (r - 1) - pPtr = r - 1 := by wr_omega
           simpa [hsub] using hcond_1
         rw [hgetl] at hl; exact fun h => h.2 hl
       have hem : (if π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 then
@@ -1501,12 +1507,12 @@ theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- return outPos
       · rw [hem]; simp only [List.length_nil, Nat.add_zero, Nat.sub_zero, Assn.list_nil, one_mul]
         sep_entail
-        unfold emitCrookedPermCost; push_cast; omega
+        unfold emitCrookedPermCost; push_cast; wr_omega
       · rw [hem]; simp
     · have hcr : π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 := by
-        have h0 : π[0]'(by omega) ≠ r - 1 := by simpa using hcond
-        have hl : π[r - 1]'(by omega) ≠ 0 := by
-          have hsub : pPtr + (r - 1) - pPtr = r - 1 := by omega
+        have h0 : π[0]'(by wr_omega) ≠ r - 1 := by simpa using hcond
+        have hl : π[r - 1]'(by wr_omega) ≠ 0 := by
+          have hsub : pPtr + (r - 1) - pPtr = r - 1 := by wr_omega
           simpa [hsub] using hcond_1
         rw [hget0] at h0; rw [hgetl] at hl; exact ⟨h0, hl⟩
       have hem : (if π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 then
@@ -1518,15 +1524,15 @@ theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         simp [bankPairsPrefix, Nat.add_comm 1 (2 * r), List.replicate_succ, Assn.list_cons])
       sep_step -- mem[outPos] := r
       sep_for (fun i (v_old : ℕ) =>
-        ⟨[r, pPtr, outPos, π[pPtr + 0 - pPtr]'(by omega), π[pPtr + (r - 1) - pPtr]'(by omega), i, v_old],
+        ⟨[r, pPtr, outPos, π[pPtr + 0 - pPtr]'(by wr_omega), π[pPtr + (r - 1) - pPtr]'(by wr_omega), i, v_old],
           i ≤ r,
           35 * (r - i) + 25,
           [Assn.list pPtr π, outPos ↦ r,
            Assn.list (outPos + 1) (bankPairsPrefix r π i),
            Assn.tank (outPos + (1 + 2 * r)) ro]⟩)
         with v_old
-      · have hlen := length_bankPairsPrefix π (show i ≤ r by omega)
-        have hgi : π[i]'(by omega) = π.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+      · have hlen := length_bankPairsPrefix π (show i ≤ r by wr_omega)
+        have hgi : π[i]'(by wr_omega) = π.getD i 0 := (List.getD_eq_getElem _ _ _).symm
         have hpi_lt : π.getD i 0 < r := hπlt i hhi
         sep_step -- v := mem[pPtr + i]
         sep_run
@@ -1544,8 +1550,8 @@ theorem emitCrookedPerm_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         sep_step -- return outPos + 1 + r + r
         · rw [hem]
         · rw [hem, hel]; simp only [Nat.sub_self, Nat.zero_add]; sep_entail
-        · rw [hem, hel]; omega
-      · unfold emitCrookedPermCost; push_cast; omega
+        · rw [hem, hel]; wr_omega
+      · unfold emitCrookedPermCost; push_cast; wr_omega
 
 /-- Word-RAM procedure generating `encodeMatchings (crookedBankMatchings r)` at `hp + r` (using
 `hp .. hp + r - 1` as scratch for Fisher–Yates unranking) and returning the end pointer
@@ -1590,8 +1596,8 @@ def genCrookedMatchingsCost (r : ℕ) : ℕ :=
 
 private theorem fact_le_genCrookedSpace (r : ℕ) : Nat.factorial r ≤ genCrookedSpace r := by
   unfold genCrookedSpace
-  have : Nat.factorial r * 1 ≤ Nat.factorial r * (1 + 2 * r) := Nat.mul_le_mul_left _ (by omega)
-  omega
+  have : Nat.factorial r * 1 ≤ Nat.factorial r * (1 + 2 * r) := Nat.mul_le_mul_left _ (by wr_omega)
+  wr_omega
 
 private theorem genCrooked_step_prefix (r idx : ℕ) :
     let π := unrankPerm r idx
@@ -1610,10 +1616,10 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
     (hemit : Meets w p emitP ((emitCrookedPermSpec w).withCost fun x _ => emitCrookedPermCost x.1)) :
     Meets w p f ((genCrookedMatchingsSpec w).withCost fun x _ => genCrookedMatchingsCost x.1) := by
   sep_enter ⟨r, ro⟩ with hr1 hfit
-  have hfac_lt : Nat.factorial r < 2 ^ w := lt_of_le_of_lt (fact_le_genCrookedSpace r) (by omega)
+  have hfac_lt : Nat.factorial r < 2 ^ w := lt_of_le_of_lt (fact_le_genCrookedSpace r) (by wr_omega)
   have hr1_lt : r + 1 < 2 ^ w := by
-    have : r + 1 ≤ genCrookedSpace r := by unfold genCrookedSpace; omega
-    omega
+    have : r + 1 ≤ genCrookedSpace r := by unfold genCrookedSpace; wr_omega
+    wr_omega
   sep_step -- fact := 1
   -- Loop 1: compute `fact = r!` for `j in 1 .. r + 1`.
   sep_for (fun j =>
@@ -1621,27 +1627,27 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
       1 ≤ j ∧ j ≤ r + 1,
       20 * (r + 1 - j) + (Nat.factorial r * (180 * r + 240) + 70),
       [Assn.tank hp (genCrookedSpace r + ro)]⟩)
-  · have hfac_mono : Nat.factorial j ≤ Nat.factorial r := Nat.factorial_le (by omega)
+  · have hfac_mono : Nat.factorial j ≤ Nat.factorial r := Nat.factorial_le (by wr_omega)
     have hmul_eq : Nat.factorial (j - 1) * j = Nat.factorial j := by
-      have : j = (j - 1) + 1 := by omega
+      have : j = (j - 1) + 1 := by wr_omega
       conv_rhs => rw [this, Nat.factorial_succ]
       rw [Nat.mul_comm]; congr 1
     sep_run
   · simp only [Nat.add_sub_cancel]
-    have hpr_fit : hp + r < 2 ^ w := by unfold genCrookedSpace at hfit; omega
-    have hpr1_fit : hp + r + 1 < 2 ^ w := by unfold genCrookedSpace at hfit; omega
+    have hpr_fit : hp + r < 2 ^ w := by unfold genCrookedSpace at hfit; wr_omega
+    have hpr1_fit : hp + r + 1 < 2 ^ w := by unfold genCrookedSpace at hfit; wr_omega
     have h1rr_fit : 1 + r + r < 2 ^ w := by
       unfold genCrookedSpace at hfit
       have : 1 * (1 + 2 * r) ≤ Nat.factorial r * (1 + 2 * r) :=
         Nat.mul_le_mul_right _ (Nat.factorial_pos r)
-      omega
+      wr_omega
     sep_step -- outPos := hp + r + 1
     sep_step -- cnt := 0
     sep_step -- step := 1 + r + r
     -- Split `Assn.tank hp (genCrookedSpace r + ro)` into `hp .. hp+r-1` (perm buffer),
     -- `hp + r` (count cell), and output tank `hp + r + 1`.
     have hgs_eq : genCrookedSpace r + ro = r + (1 + (Nat.factorial r * (1 + 2 * r) + ro)) := by
-      unfold genCrookedSpace; omega
+      unfold genCrookedSpace; wr_omega
     sep_apply (congrArg (Assn.tank hp) hgs_eq)
     sep_apply Assn.tank_take hp r (1 + (Nat.factorial r * (1 + 2 * r) + ro))
     sep_apply Assn.tank_take (hp + r) 1 (Nat.factorial r * (1 + 2 * r) + ro)
@@ -1652,6 +1658,9 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
           (Nat.factorial r * (1 + 2 * r) - ((crookedBankMatchingsPrefix r 0).flatMap encPairs).length + ro) := by
       simp [crookedBankMatchingsPrefix]
     sep_apply hsp0
+    -- empty prefix has length zero
+    have hlen0 : ((crookedBankMatchingsPrefix r 0).flatMap encPairs).length = 0 := by
+      simp [crookedBankMatchingsPrefix]
     -- Loop 2: enumerate `idx in 0 .. r!`
     sep_for (fun idx (st : List ℕ × ℕ × ℕ) =>
       let ms := crookedBankMatchingsPrefix r idx
@@ -1665,31 +1674,31 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
          Assn.list (hp + r + 1) enc,
          Assn.tank (hp + r + 1 + enc.length) (Nat.factorial r * (1 + 2 * r) - enc.length + ro)]⟩)
       with ⟨permBuf, x_old, next_old⟩
-    · set ms := crookedBankMatchingsPrefix r idx
-      set enc := ms.flatMap encPairs
+    · wr_set ms := crookedBankMatchingsPrefix r idx
+      wr_set enc := ms.flatMap encPairs
       have hms_le : ms.length ≤ idx := crookedBankMatchingsPrefix_length_le r idx
       have henc_eq : enc.length = ms.length * (1 + 2 * r) := encodeMatchings_crooked_length r idx
       have hmul_le : (idx + 1) * (1 + 2 * r) ≤ Nat.factorial r * (1 + 2 * r) :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       have hms_mul_le : ms.length * (1 + 2 * r) ≤ idx * (1 + 2 * r) :=
         Nat.mul_le_mul_right _ hms_le
       rw [Nat.succ_mul] at hmul_le
       have htank_sp : Nat.factorial r * (1 + 2 * r) - enc.length + ro =
-          (1 + 2 * r) + (Nat.factorial r * (1 + 2 * r) - enc.length - (1 + 2 * r) + ro) := by omega
+          (1 + 2 * r) + (Nat.factorial r * (1 + 2 * r) - enc.length - (1 + 2 * r) + ro) := by wr_omega
       sep_apply (congrArg (Assn.tank (hp + r + 1 + enc.length)) htank_sp)
-      have hp_r_fit : hp + r < 2 ^ w := by unfold genCrookedSpace at hfit; omega
+      have hp_r_fit : hp + r < 2 ^ w := by unfold genCrookedSpace at hfit; wr_omega
       sep_step from (r, idx, permBuf) -- x := unrankP(r, idx, hp)
-      set π := unrankPerm r idx
+      wr_set π := unrankPerm r idx
       have hπ_perm : π.Perm (List.range r) := unrankPerm_perm r idx
       have hπ_len : π.length = r := hπ_perm.length_eq.trans List.length_range
       have hout_fit : hp + r + 1 + enc.length + (1 + 2 * r) +
           (Nat.factorial r * (1 + 2 * r) - enc.length - (1 + 2 * r) + ro) < 2 ^ w := by
-        unfold genCrookedSpace at hfit; omega
+        unfold genCrookedSpace at hfit; wr_omega
       sep_step from (r, π, Nat.factorial r * (1 + 2 * r) - enc.length - (1 + 2 * r) + ro)
       subst hnextPos
-      set em := if π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 then encPairs (permToBankPairs r π) else []
+      wr_set em := if π.getD 0 0 ≠ r - 1 ∧ π.getD (r - 1) 0 ≠ 0 then encPairs (permToBankPairs r π) else []
       have hmsS := genCrooked_step_prefix r idx
-      have hstep_pos : 0 < 1 + r + r := by omega
+      have hstep_pos : 0 < 1 + r + r := by wr_omega
       have hcomb_enc : Assn.list (hp + r + 1) enc * Assn.list (hp + r + 1 + enc.length) em =
           Assn.list (hp + r + 1) ((crookedBankMatchingsPrefix r (idx + 1)).flatMap encPairs) := by
         rw [← Assn.list_append]
@@ -1707,7 +1716,7 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
         rw [hmsS]
         split_ifs
         · have hel : (encPairs (permToBankPairs r (unrankPerm r idx))).length = 1 + r + r := by
-            rw [encPairs_length]; simp [permToBankPairs]; omega
+            rw [encPairs_length]; simp [permToBankPairs]; wr_omega
           rw [hel, Nat.div_self hstep_pos]; simp
         · simp
       have hem_le : em.length ≤ 1 + 2 * r := by
@@ -1718,14 +1727,14 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
             (1 + 2 * r - em.length + (Nat.factorial r * (1 + 2 * r) - enc.length - (1 + 2 * r) + ro)) =
           Assn.tank (hp + r + 1 + ((crookedBankMatchingsPrefix r (idx + 1)).flatMap encPairs).length)
             (Nat.factorial r * (1 + 2 * r) - ((crookedBankMatchingsPrefix r (idx + 1)).flatMap encPairs).length + ro) := by
-        congr 1 <;> omega
+        congr 1 <;> wr_omega
       sep_apply hcomb_enc
       sep_apply htank_next
       have hcnt_fit : ms.length +
           (hp + r + 1 + enc.length + em.length - (hp + r + 1 + enc.length)) / (1 + r + r) < 2 ^ w := by
         rw [Nat.add_sub_cancel_left, hcnt_S]
         have := crookedBankMatchingsPrefix_length_le r (idx + 1)
-        omega
+        wr_omega
       sep_step -- cnt := cnt + (nextPos - outPos) / step
       subst hcnt
       sep_step -- outPos := nextPos
@@ -1734,7 +1743,7 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
           180 * (r : ℤ) + 230 := by ring
       unfold unrankOnePermCost emitCrookedPermCost
       push_cast at hlin ⊢
-      linarith
+      wr_linarith
     · sep_step -- mem[hp + r] := cnt
       have hbuf_len : permBuf.length = r := by assumption
       sep_apply Assn.list_le_block (a := hp) hbuf_len
@@ -1746,14 +1755,14 @@ theorem genCrookedMatchings_meets {w : ℕ} {p : Program} {f unrankP emitP : ℕ
       sep_run
       · rw [show hp + r + 1 + ((crookedBankMatchingsPrefix r (Nat.factorial r)).flatMap encPairs).length =
             hp + r + (encodeMatchings (crookedBankMatchings r)).length by
-          simp [encodeMatchings, crookedBankMatchings]; omega,
+          simp [encodeMatchings, crookedBankMatchings]; wr_omega,
           show Nat.factorial r * (1 + 2 * r) - ((crookedBankMatchingsPrefix r (Nat.factorial r)).flatMap encPairs).length =
             genCrookedSpace r - r - (encodeMatchings (crookedBankMatchings r)).length by
-          simp [genCrookedSpace, encodeMatchings, crookedBankMatchings]; omega]
+          simp [genCrookedSpace, encodeMatchings, crookedBankMatchings]; wr_omega]
         sep_entail
-      · simp [encodeMatchings, crookedBankMatchings]; omega
+      · simp [encodeMatchings, crookedBankMatchings]; wr_omega
       · exact encodeMatchings_crooked_total_le r
-  · unfold genCrookedMatchingsCost; simp only [Nat.add_sub_cancel]; push_cast; omega
+  · unfold genCrookedMatchingsCost; simp only [Nat.add_sub_cancel]; push_cast; wr_omega
 
 /-! ## 6. Lemma 10.4 Word-RAM program, `AlmostLinear` time bound, and contract -/
 
@@ -1768,8 +1777,8 @@ theorem crookedRowsLen_le (r : ℕ) :
   have h := encodeConcreteRows_matching_length_le (crookedBankMatchings_isPartialMatching (r := r))
   have hlen := crookedBankMatchings_length_le r
   have hmul : (crookedBankMatchings r).length * (2 * (2 * r) + 3) ≤ Nat.factorial r * (4 * r + 3) :=
-    Nat.mul_le_mul hlen (by omega)
-  unfold crookedRowsLen; omega
+    Nat.mul_le_mul hlen (by wr_omega)
+  unfold crookedRowsLen; wr_omega
 
 /-- Computable upper bound for `crookedRowsLen r` used in the `AlmostLinear` bound of Lemma 10.4. -/
 def crookedRowsCap (r : ℕ) : ℕ := 1 + Nat.factorial r * (4 * r + 3)
@@ -1890,7 +1899,7 @@ theorem almostLinear_lemma104Budget {T_RM : ℕ × ℕ → ℕ → ℕ} (hT : Al
         2 * r * (6 * (s + s) + 3) + (1 + 2 * r * (2 * s + 3)) +
         (2 * r * (210 * s + 400 * s + 700) + 300) + 160) +
       (1 + 2 * r * (2 * s + 3)) + (90 * (1 + 2 * r * (2 * s + 3)) + 90) + 160 := by ring
-  omega
+  wr_omega
 
 /-- Word-RAM specification of **Lemma 10.4** (`lemma104Main`): takes `r ≥ 4` and the restriction
 inputs `(G, eMask, rayEdges, delV, X)` at run time, with direct `2 ^ w` preconditions and
@@ -1938,12 +1947,12 @@ theorem lemma104Main_meets {w : ℕ} {p : Program} {f genP cropTestP : ℕ}
     Meets w p f (lemma104Spec w T_RM) := by
   sep_enter ⟨r, G, eMask, rayEdges, delV, X, rem⟩ with
     hr4 hXlen hG heMask hdelV hXnd hXlt hstepfit hgfit hxfit hhpfit
-  set s := G.size + rayEdges.length
-  set ms := crookedBankMatchings r
-  set bud := lemma104Budget T_RM r s
+  wr_set s := G.size + rayEdges.length
+  wr_set ms := crookedBankMatchings r
+  wr_set bud := lemma104Budget T_RM r s
   have hrl_eq : (encodeConcreteRows (ms.map (matchingConcreteRow X.length))).length = crookedRowsLen r := by
     rw [hXlen]; rfl
-  set ctBud := cropTestBudget T_RM X.length ms.length (encodeConcreteRows (ms.map (matchingConcreteRow X.length))).length s
+  wr_set ctBud := cropTestBudget T_RM X.length ms.length (encodeConcreteRows (ms.map (matchingConcreteRow X.length))).length s
   have hctBud_le : ctBud ≤ cropTestBudget T_RM (2 * r) (Nat.factorial r) (crookedRowsCap r) s := by
     unfold ctBud
     rw [hrl_eq]
@@ -1952,13 +1961,13 @@ theorem lemma104Main_meets {w : ℕ} {p : Program} {f genP cropTestP : ℕ}
     dsimp only [ms]
     have hmsl := crookedBankMatchings_length_le r
     have hrl_cap : crookedRowsLen r ≤ crookedRowsCap r := crookedRowsLen_le r
-    have hrm := maxBudget_mono (T := T_RM) (p := (2 * r, 0)) (show s + crookedRowsLen r ≤ s + crookedRowsCap r by omega)
+    have hrm := maxBudget_mono (T := T_RM) (p := (2 * r, 0)) (show s + crookedRowsLen r ≤ s + crookedRowsCap r by wr_omega)
     have hmul := Nat.mul_le_mul_left (130 * (2 * r) + 220) hmsl
-    omega
+    wr_omega
   -- Split `Assn.free hp (bud + rem)` into header (2) + `genCrookedSpace r` + `(rem1 + rem)`.
-  set rem1 := bud - 2 - genCrookedSpace r
+  wr_set rem1 := bud - 2 - genCrookedSpace r
   have hbud_sp1 : bud + rem = 2 + (genCrookedSpace r + (rem1 + rem)) := by
-    dsimp only [rem1, bud, lemma104Budget]; omega
+    dsimp only [rem1, bud, lemma104Budget]; wr_omega
   sep_apply (congrArg (Assn.free hp) hbud_sp1)
   sep_apply free_split hp 2 (genCrookedSpace r + (rem1 + rem))
   sep_apply free_split (hp + 2) (genCrookedSpace r) (rem1 + rem)
@@ -1966,7 +1975,7 @@ theorem lemma104Main_meets {w : ℕ} {p : Program} {f genP cropTestP : ℕ}
     simp [Assn.free, Assn.list_cons, Assn.list_nil]
   sep_apply hhdr
   have hmsPtr_fit : hp + 2 + r < 2 ^ w := by
-    dsimp only [bud, lemma104Budget, genCrookedSpace] at hhpfit; omega
+    dsimp only [bud, lemma104Budget, genCrookedSpace] at hhpfit; wr_omega
   sep_step -- msPtr := hp + 2 + r
   -- Call `ctHp := genP(r, hp + 2)` with `ro = 0`.
   have hgen_free : Assn.free (hp + 2) (genCrookedSpace r) =
@@ -1974,33 +1983,33 @@ theorem lemma104Main_meets {w : ℕ} {p : Program} {f genP cropTestP : ℕ}
     rw [Nat.add_zero]; exact free_eq_tank_debt (hp + 2) (genCrookedSpace r)
   sep_apply hgen_free
   have hgen_fit : hp + 2 + genCrookedSpace r + 0 < 2 ^ w := by
-    dsimp only [bud, lemma104Budget] at hhpfit; omega
+    dsimp only [bud, lemma104Budget] at hhpfit; wr_omega
   sep_step from (r, 0) -- ctHp := genP(r, hp + 2)
   subst hctHp
-  set msLen := (encodeMatchings ms).length
+  wr_set msLen := (encodeMatchings ms).length
   have hmsLen_le : msLen ≤ 1 + Nat.factorial r * (1 + 2 * r) := by assumption
   -- Merge leftover tank from `genP` with `Assn.free (hp + 2 + genCrookedSpace r) (rem1 + rem)`
   -- to get `Assn.free (hp + 2 + r + msLen) (ctBud + (rem2 + rem))`.
-  set ctHp0 := hp + 2 + r + msLen
-  set extraGen := genCrookedSpace r - r - msLen
-  set rem2 := extraGen + rem1 - ctBud
+  wr_set ctHp0 := hp + 2 + r + msLen
+  wr_set extraGen := genCrookedSpace r - r - msLen
+  wr_set rem2 := extraGen + rem1 - ctBud
   sep_apply tank_le_free_gc ctHp0 (extraGen + 0)
   have hfree_ct : Assn.free ctHp0 (extraGen + 0) * Assn.free (hp + 2 + genCrookedSpace r) (rem1 + rem) =
       Assn.free ctHp0 (ctBud + (rem2 + rem)) := by
     rw [Nat.add_zero,
       show hp + 2 + genCrookedSpace r = ctHp0 + extraGen by
-        dsimp only [ctHp0, extraGen, genCrookedSpace]; omega,
+        dsimp only [ctHp0, extraGen, genCrookedSpace]; wr_omega,
       ← free_split]
-    congr 1; dsimp only [rem2, rem1, extraGen, bud, lemma104Budget]; omega
+    congr 1; dsimp only [rem2, rem1, extraGen, bud, lemma104Budget]; wr_omega
   sep_apply hfree_ct
   have hms_pm : ∀ m ∈ ms, IsPartialMatching X.length m := by
     rw [hXlen]; exact crookedBankMatchings_isPartialMatching
   have hms_fit : hp + 2 + r + msLen < 2 ^ w := by
-    dsimp only [genCrookedSpace, bud, lemma104Budget] at hhpfit ⊢; omega
+    dsimp only [genCrookedSpace, bud, lemma104Budget] at hhpfit ⊢; wr_omega
   have hct_fit : ctHp0 + ctBud + (rem2 + rem) < 2 ^ w := by
-    dsimp only [ctHp0, rem2, extraGen, rem1, genCrookedSpace, bud, lemma104Budget] at hhpfit ⊢; omega
+    dsimp only [ctHp0, rem2, extraGen, rem1, genCrookedSpace, bud, lemma104Budget] at hhpfit ⊢; wr_omega
   -- Call `ctEnd := cropTestP(gPtr, eMaskPtr, rayPtr, rayLen, delPtr, xPtr, r + r, msPtr, ctHp)`.
-  have h2r_eq : r + r = X.length := by omega
+  have h2r_eq : r + r = X.length := by wr_omega
   sep_step from (G, eMask, rayEdges, delV, X, ms, rem2 + rem) -- ctEnd := cropTestP(...)
   have hctEnd_le : ctEnd ≤ ctHp0 + ctBud := by assumption
   have hctOut_ge : ctHp0 + 2 ≤ outPtr := by assumption
@@ -2029,24 +2038,24 @@ theorem lemma104Main_meets {w : ℕ} {p : Program} {f genP cropTestP : ℕ}
       Assn.block (ctHp0 + 2) (outPtr - (ctHp0 + 2)) =
       Assn.block (hp + 2) (outPtr - (hp + 2)) := by
     rw [← Assn.block_add,
-      show ctHp0 = hp + 2 + (r + msLen) by dsimp only [ctHp0]; omega,
+      show ctHp0 = hp + 2 + (r + msLen) by dsimp only [ctHp0]; wr_omega,
       ← Assn.block_add,
-      show hp + 2 + (r + msLen) + 1 = hp + 2 + (r + msLen + 1) by omega,
+      show hp + 2 + (r + msLen) + 1 = hp + 2 + (r + msLen + 1) by wr_omega,
       ← Assn.block_add,
-      show hp + 2 + (r + msLen) + 2 = hp + 2 + (r + msLen + 1 + 1) by omega,
+      show hp + 2 + (r + msLen) + 2 = hp + 2 + (r + msLen + 1 + 1) by wr_omega,
       ← Assn.block_add]
-    congr 1; dsimp only [ctHp0] at hctOut_ge; omega
+    congr 1; dsimp only [ctHp0] at hctOut_ge; wr_omega
   sep_apply hmerge
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outLen
   sep_step -- return ctEnd
   · have hcred_nat : genCrookedSpace r + genCrookedMatchingsCost r + ctBud + 120 ≤ bud := by
-      dsimp only [bud, lemma104Budget]; omega
+      dsimp only [bud, lemma104Budget]; wr_omega
     have hcast : (genCrookedSpace r : ℤ) + (genCrookedMatchingsCost r : ℤ) + (ctBud : ℤ) + 120 ≤
         (bud : ℤ) := by exact_mod_cast hcred_nat
     dsimp only [ctBud, ms, s] at hcast ⊢
-    linarith
-  · dsimp only [ctHp0, genCrookedSpace, bud, lemma104Budget, s] at hctEnd_le hctBud_le ⊢; omega
+    wr_linarith
+  · dsimp only [ctHp0, genCrookedSpace, bud, lemma104Budget, s] at hctEnd_le hctBud_le ⊢; wr_omega
 
 /-! ## 7. End-to-end Lemma 10.4 mathematical interpretation and linked module contract -/
 
@@ -2061,7 +2070,7 @@ theorem cropTestResult_lemma_10_4 {S : Society} {R : Rendition} (T : TracedMap S
     {r : ℕ} (hr : 4 ≤ r) {s : ℕ} (hs : 6 * r + 13 ≤ s)
     {C : Fin s → Cycle} (hN : T.IsNest hR C)
     (P : Fin (4 * r) → Path)
-    (hP_orth : ∀ c : Fin (4 * r), T.IsOrthogonal arcChoice (by omega)
+    (hP_orth : ∀ c : Fin (4 * r), T.IsOrthogonal arcChoice (by wr_omega)
       (fun k => T.fullTrace hR (hN.grounded k) (hN.avoids_center k)) C (P c))
     (hP_disj : ∀ c₁ c₂ : Fin (4 * r), c₁ ≠ c₂ →
       Disjoint {v | v ∈ (P c₁).verts} {v | v ∈ (P c₂).verts})
@@ -2070,8 +2079,8 @@ theorem cropTestResult_lemma_10_4 {S : Society} {R : Rendition} (T : TracedMap S
     {eMask rayEdges delV : List ℕ}
     (heMask_iff : ∀ e < S.graph.m, eMask.getD e 0 ≠ 0 ↔
       e ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by omega⟩)
-          (hN.avoids_center ⟨6 * r + 10, by omega⟩))).edges)
+        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by wr_omega⟩)
+          (hN.avoids_center ⟨6 * r + 10, by wr_omega⟩))).edges)
     (hray_mem : ∀ i : Fin (2 * r), ∀ e ∈ (P (sel i)).edges, e ∈ rayEdges)
     (hray_sub : ∀ e ∈ rayEdges, ∃ i : Fin (2 * r), e ∈ (P (sel i)).edges)
     (hdelV_site : ∀ v < S.graph.n,
@@ -2086,15 +2095,15 @@ theorem cropTestResult_lemma_10_4 {S : Society} {R : Rendition} (T : TracedMap S
     | some Q => Q.IsTransaction S ∧ Q.IsCrooked S.sites ∧ Q.paths.length = r ∧
         IsCoterminal Q.paths (List.ofFn fun i : Fin (2 * r) => P (sel i))
           (T.outerSubgraph arcChoice
-            (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by omega⟩)
-              (hN.avoids_center ⟨6 * r + 12, by omega⟩)))
+            (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by wr_omega⟩)
+              (hN.avoids_center ⟨6 * r + 12, by wr_omega⟩)))
     | none => ∀ Q₀ : Transaction, Q₀.IsTransaction S → Q₀.IsCrooked S.sites →
         ¬ r ≤ Q₀.paths.length := by
   cases res with
   | some Q =>
     obtain ⟨pairs, hpairs, Ps_J, hReal_J, hQ_paths⟩ := hres
     obtain ⟨π, hπ, rfl⟩ := (crookedBankMatchings_spec pairs).mp hpairs
-    have hRs_orth : ∀ i : Fin (2 * r), T.IsOrthogonal arcChoice (by omega)
+    have hRs_orth : ∀ i : Fin (2 * r), T.IsOrthogonal arcChoice (by wr_omega)
         (fun k => T.fullTrace hR (hN.grounded k) (hN.avoids_center k)) C (P (sel i)) :=
       fun i => hP_orth (sel i)
     have hRs_disj : ∀ i₁ i₂ : Fin (2 * r), i₁ ≠ i₂ →
@@ -2290,7 +2299,7 @@ theorem lemma104_contract (hRM : RootedMinorContract) :
   · simp [mod, lemma104CombinedMod, Module.names, linkProcs, renameModule, cropAlgoMod]
   · simp [mod, lemma104CombinedMod, Module.names, linkProcs, renameModule, cropAlgoMod]
   · intro w p idx hw hpl
-    have h1 : 1 < 2 ^ w := by omega
+    have h1 : 1 < 2 ^ w := by wr_omega
     have hsub : ∀ m ∈ [renameModule ("rm." ++ ·) rmMod,
         renameModule ("nest." ++ ·) arrayMod,
         renameModule ("nest." ++ ·) incMod,

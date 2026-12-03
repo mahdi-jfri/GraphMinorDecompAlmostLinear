@@ -68,7 +68,7 @@ private lemma rowTable_drop_at {k δ idx : ℕ} (hidx : idx < (allCanonicalRowSp
     (rowTable k δ).drop (rowTableOff k δ idx) =
       ((allCanonicalRowSpecs k δ)[idx]'hidx).encodeFlat ++
         (((allCanonicalRowSpecs k δ).drop (idx + 1)).flatMap RowSpec.encodeFlat) := by
-  set rows := allCanonicalRowSpecs k δ
+  wr_set rows := allCanonicalRowSpecs k δ
   have hsplit : rows = rows.take idx ++ (rows[idx]'hidx :: rows.drop (idx + 1)) := by
     rw [← List.drop_eq_getElem_cons hidx, List.take_append_drop]
   unfold rowTable rowTableOff
@@ -134,8 +134,8 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
     Meets w p f ((gfEmitAllRowsSpec w k δ).withCost fun x _ =>
       gfEmitAllRowsCost k δ x.G.n) := by
   sep_enter ⟨G, X, C, inp⟩ with hhead0 hom0 hout_cap htbl_w hout_w hn_w hKK_w hjm_fit houtMeta_w hw1
-  set K := k + δ
-  set rows := allCanonicalRowSpecs k δ
+  wr_set K := k + δ
+  wr_set rows := allCanonicalRowSpecs k δ
   let allOut := (rows.map fun spec => emitRowWords C.cV C.cT C.joinMat spec).flatten
   have hallOut_le : allOut.length ≤ genericFolioOutCap k δ G.n := allRowsOut_len_le C
   have hstart_cV_le : start C.cV K ≤ G.n := by
@@ -152,17 +152,17 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
       | succ m ih =>
         intro hm
         rw [start_succ, start_succ]
-        have h1 := cliqueData_cT_len_lt C (show m < K by omega)
-        have h2 := ih (by omega); omega
+        have h1 := cliqueData_cT_len_lt C (show m < K by wr_omega)
+        have h2 := ih (by wr_omega); wr_omega
     exact le_trans (hle K (le_refl _)) hstart_cV_le
   have hcV_w : ∀ c < K, (C.cV c).length < 2 ^ w := fun c hc => by
-    have h1 := start_mono C.cV (show c + 1 ≤ K by omega); rw [start_succ] at h1; omega
+    have h1 := start_mono C.cV (show c + 1 ≤ K by wr_omega); rw [start_succ] at h1; wr_omega
   have hcT_w : ∀ c < K, (C.cT c).length < 2 ^ w := fun c hc => by
-    have := cliqueData_cT_len_lt C hc; have := hcV_w c hc; omega
+    have := cliqueData_cT_len_lt C hc; have := hcV_w c hc; wr_omega
   have hsV_w : ∀ c < K, start C.cV c + (C.cV c).length < 2 ^ w := fun c hc => by
-    have h1 := start_mono C.cV (show c + 1 ≤ K by omega); rw [start_succ] at h1; omega
+    have h1 := start_mono C.cV (show c + 1 ≤ K by wr_omega); rw [start_succ] at h1; wr_omega
   have hsT_w : ∀ c < K, start C.cT c + (C.cT c).length < 2 ^ w := fun c hc => by
-    have h1 := start_mono C.cT (show c + 1 ≤ K by omega); rw [start_succ] at h1; omega
+    have h1 := start_mono C.cT (show c + 1 ≤ K by wr_omega); rw [start_succ] at h1; wr_omega
   sep_step -- tblPos := 0
   sep_step -- outPos := 0
   sep_for (fun idx (st : List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
@@ -183,8 +183,8 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
       Assn.list outMeta omArr]⟩) with ⟨headArr, outArr, omArr, tblPosC, outPosC, t_x⟩
   · dsimp only
     rcases hinv with ⟨_, htblC, houtC, hhead_len, hom_len, houtArr⟩
-    set spec := rows[idx]'hhi
-    set prefOut := ((rows.take idx).map fun s => emitRowWords C.cV C.cT C.joinMat s).flatten
+    wr_set spec := rows[idx]'hhi
+    wr_set prefOut := ((rows.take idx).map fun s => emitRowWords C.cV C.cT C.joinMat s).flatten
     have hdrop_row := rowTable_drop_at (k := k) (δ := δ) hhi
     have htbl_succ := rowTableOff_succ (k := k) (δ := δ) hhi
     have htbl_next_le : rowTableOff k δ (idx + 1) ≤ (rowTable k δ).length := rowTableOff_le_len
@@ -192,7 +192,7 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
       ⟨_, by rw [htblC]; exact hdrop_row⟩
     have htbl_le : tblPosC + spec.encodeFlat.length ≤ (rowTable k δ).length := by
       have h1 : ((allCanonicalRowSpecs k δ)[idx]'hhi).encodeFlat.length = spec.encodeFlat.length := rfl
-      omega
+      wr_omega
     have hpref_next_le : prefOut.length + (emitRowWords C.cV C.cT C.joinMat spec).length ≤ allOut.length := by
       have hsub : (rows.take (idx + 1)).Sublist rows := List.take_sublist _ _
       have h1 := ((hsub.map fun s => emitRowWords C.cV C.cT C.joinMat s).flatten).length_le
@@ -200,15 +200,15 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
         List.flatten_append, List.flatten_singleton, List.length_append] at h1
       exact h1
     have houtArr_len : outArr.length = inp.out0.length := by
-      rw [houtArr, List.length_append, List.length_drop]; omega
-    have hout_le : outPosC + (emitRowWords C.cV C.cT C.joinMat spec).length ≤ outArr.length := by omega
+      rw [houtArr, List.length_append, List.length_drop]; wr_omega
+    have hout_le : outPosC + (emitRowWords C.cV C.cT C.joinMat spec).length ≤ outArr.length := by wr_omega
     have hjm_len : C.joinMat.length = K * K := C.joinMat_len
     have hspec_v_w : ∀ u < spec.rN, ((spec.constituents.getD u []).flatMap C.cV).length < 2 ^ w := by
       intro u hu
       have hmem : spec.constituents.getD u [] ∈ spec.constituents := by
         rw [List.getD_eq_getElem _ _ (by rw [spec.constituents_len]; exact hu)]; exact List.getElem_mem _
       have hle := cliqueData_sum_cV_le C (spec.constituents_nd _ hmem) (spec.constituents_lt _ hmem)
-      omega
+      wr_omega
     have hspec_t_w : ∀ u < spec.rN,
         ((spec.constituents.getD u []).flatMap C.cT).length + ((spec.constituents.getD u []).length - 1) < 2 ^ w := by
       intro u hu
@@ -222,10 +222,10 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
           intro hl
           have ha := cliqueData_cT_len_lt C (hl a (List.mem_cons_self ..))
           have ht := ih (fun c hc => hl c (List.mem_cons_of_mem _ hc))
-          simp only [List.flatMap_cons, List.length_append, List.length_cons]; omega
+          simp only [List.flatMap_cons, List.length_append, List.length_cons]; wr_omega
       have h1 := hsum_eq _ (spec.constituents_lt _ hmem)
       have h2 := cliqueData_sum_cV_le C (spec.constituents_nd _ hmem) (spec.constituents_lt _ hmem)
-      omega
+      wr_omega
     sep_step from (⟨rowTable k δ, tblPosC, spec, C.cV, C.cT, C.joinMat,
       inp.cVTail, inp.cTTail, headArr, outArr, outPosC, omArr⟩ : EmitOneInput k δ)
     sep_step -- tblPos := mem[outMeta]
@@ -241,8 +241,8 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
             (encLists (emitRowVerts C.cV spec)).length +
             (encLists (emitRowTrees C.cT C.joinMat spec)).length +
             (encList (emitRowJEdges C.joinMat spec)).length := by
-          simp [emitRowWords]; omega
-        omega
+          simp [emitRowWords]; wr_omega
+        wr_omega
       have h1_z : ((encLists (emitRowVerts C.cV spec)).length : ℤ) +
           ((encLists (emitRowTrees C.cT C.joinMat spec)).length : ℤ) ≤ (oneRowOutCap k δ G.n : ℤ) := by
         exact_mod_cast h1
@@ -252,7 +252,7 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
           ((rows.length : ℤ) - ((idx : ℤ) + 1)) * (130 * (oneRowOutCap k δ G.n : ℤ) + 520 * (K : ℤ) + 65 * (K : ℤ) * (K : ℤ) + 600) =
           130 * (oneRowOutCap k δ G.n : ℤ) + 520 * (K : ℤ) + 65 * (K : ℤ) * (K : ℤ) + 600 := by ring
       have hK_z : (K : ℤ) = (k : ℤ) + (δ : ℤ) := by dsimp only [K]; push_cast; rfl
-      push_cast; linarith
+      push_cast; wr_linarith
     · unfold emitAllInv
       have hrows_len : rows.length = (allCanonicalRowSpecs k δ).length := rfl
       have hpref_next : (((allCanonicalRowSpecs k δ).take (idx + 1)).map fun s => emitRowWords C.cV C.cT C.joinMat s).flatten =
@@ -263,7 +263,7 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
       have htp_eq : tblPos = rowTableOff k δ (idx + 1) := by
         have h1 : tblPos = tblPosC + spec.encodeFlat.length := by simpa using htblPos
         rw [h1, htblC, htbl_succ]
-      refine ⟨by omega, htp_eq, ?_, by assumption, rfl, ?_⟩
+      refine ⟨by wr_omega, htp_eq, ?_, by assumption, rfl, ?_⟩
       · rw [hpref_next]; simp [houtC]
       · rw [hpref_next, houtArr, houtC, List.take_append_of_le_length (le_refl _), List.take_length,
           List.drop_append, List.drop_eq_nil_of_le (Nat.le_add_right _ _), List.nil_append,
@@ -272,14 +272,15 @@ theorem gfEmitAllRows_meets {w k δ : ℕ} {p : Program} {f emitOneP : ℕ}
     rw [List.take_length] at houtC houtArr
     change outPosC = allOut.length at houtC
     change outArr = allOut ++ inp.out0.drop outPosC at houtArr
-    have hout_w_lt : outPosC < 2 ^ w := by omega
+    have hout_w_lt : outPosC < 2 ^ w := by wr_omega
     rw [houtC] at houtArr
     sep_apply (congrArg (Assn.list outA) houtArr)
     refine SE.ret (EvalsTo.reg 12) (by rfl : (((Expr.reg 12).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
     sep_exists tblA, cVOffA, cVBufA, cTOffA, cTBufA, joinMatA, headA, outA, outMeta, headArr, omArr, allOut
-    intro hcard; exact isGenericFolioOutput_of_cliqueData C hcard
+    · exact houtC
+    · intro hcard; exact isGenericFolioOutput_of_cliqueData C hcard
   · unfold gfEmitAllRowsCost; dsimp only [rows, K]
-    simp only [Nat.sub_zero]; push_cast; nlinarith
+    simp only [Nat.sub_zero]; push_cast; wr_nlinarith
   · unfold emitAllInv
     refine ⟨Nat.zero_le _, by simp [rowTableOff], by simp, hhead0, hom0, by simp⟩
 

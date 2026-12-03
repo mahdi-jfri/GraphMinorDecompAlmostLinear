@@ -148,11 +148,11 @@ public theorem lpRunHostAt_facts (z : LpRunSphStIn) (w : ℕ) (ptRect : LpRunRec
   unfold LpRunHostRefFits
   simp only [lpRunRefBandDesc, lpRunCyclesDesc, List.getD_cons_succ, List.getD_cons_zero,
     LpRunSphStIn.rc2, LpRunSphStIn.rb, LpRunSphStIn.cyc, lpRunRB, true_and] at hff hfy ⊢
-  omega
+  wr_omega
 
 private theorem lpRunHostAt_free (bh S : ℕ) :
     Assn.free bh (34 * S) = Assn.free bh (29 * S) * Assn.free (bh + 29 * S) (5 * S) := by
-  rw [show 34 * S = 29 * S + 5 * S by omega, Assn.free_add']
+  rw [show 34 * S = 29 * S + 5 * S by wr_omega, Assn.free_add']
 
 set_option maxHeartbeats 2000000 in
 public theorem lpRunHostAt_meets {w : ℕ} {p : Program} {fn hostP : ℕ}

@@ -25,7 +25,7 @@ namespace MinorDecomp
 @[expose] public section
 
 /-- The extra level `3n + 2`: its cycle bounds the child sphere. -/
-def letterEx (n : ℕ) : Fin (3 * n + 3) := ⟨3 * n + 2, by omega⟩
+def letterEx (n : ℕ) : Fin (3 * n + 3) := ⟨3 * n + 2, by wr_omega⟩
 
 /-- **Order in a list from order in a cyclic superlist.** Let `xs` be a cyclic sublist of a list
 `L` without repeats. If `a`, `b`, `d` come in this order in `L`, and `a` comes before `d` in `xs`,
@@ -48,7 +48,7 @@ theorem letterIdxOf_append_lt {A B : List ℕ} (hnd : (A ++ B).Nodup) {a b : ℕ
   have hbA : b ∉ A := fun h => (List.nodup_append.mp hnd).2.2 b h b hb rfl
   rw [List.idxOf_append_of_notMem hbA]
   have := List.idxOf_lt_length_iff.mpr ha
-  omega
+  wr_omega
 
 /-- In a list `A ++ B`, a member of `A` keeps its place. -/
 theorem letterIdxOf_append_left {A B : List ℕ} {a : ℕ} (ha : a ∈ A) :
@@ -62,21 +62,21 @@ variable {mP g1 g2 : ℕ} {radX₀ radY₀ : Fin mP → Path} {radG1 : Fin g1 �
 
 theorem letterAllRad_X (i : Fin mP) :
     (List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++ List.ofFn radG2)[i.1]'(by
-      simp; omega) = radX₀ i := by
-  rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+      simp; wr_omega) = radX₀ i := by
+  rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
     List.getElem_append_left (by simp), List.getElem_ofFn]
 
 theorem letterAllRad_Y (i : Fin mP) :
     (List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++ List.ofFn radG2)[mP + g1 + i.1]'(by
-      simp; omega) = radY₀ i := by
-  rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp),
+      simp; wr_omega) = radY₀ i := by
+  rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp),
     List.getElem_ofFn]
   simp
 
 theorem letterAllRad_G2 (j : Fin g2) :
     (List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-      List.ofFn radG2)[mP + g1 + mP + j.1]'(by simp; omega) = radG2 j := by
-  rw [List.getElem_append_right (by simp; omega)]
+      List.ofFn radG2)[mP + g1 + mP + j.1]'(by simp; wr_omega) = radG2 j := by
+  rw [List.getElem_append_right (by simp; wr_omega)]
   simp only [List.length_append, List.length_ofFn, List.getElem_ofFn]
   congr 1
   exact Fin.ext (by simp)
@@ -186,28 +186,28 @@ theorem allRad_disj (a b : ℕ) (ha : a < mP + g1 + mP + g2) (hb : b < mP + g1 +
     (hab : a ≠ b) :
     Disjoint
       {v | v ∈ ((List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-        List.ofFn radG2)[a]'(by simp; omega)).verts}
+        List.ofFn radG2)[a]'(by simp; wr_omega)).verts}
       {v | v ∈ ((List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-        List.ofFn radG2)[b]'(by simp; omega)).verts} :=
-  su.hAll_disj ⟨a, by simp; omega⟩ ⟨b, by simp; omega⟩ fun h => hab (congrArg Fin.val h)
+        List.ofFn radG2)[b]'(by simp; wr_omega)).verts} :=
+  su.hAll_disj ⟨a, by simp; wr_omega⟩ ⟨b, by simp; wr_omega⟩ fun h => hab (congrArg Fin.val h)
 
 include su in
 theorem disj_XY (i j : Fin mP) :
     Disjoint {v | v ∈ (radX₀ i).verts} {v | v ∈ (radY₀ j).verts} := by
-  have h := su.allRad_disj i.1 (mP + g1 + j.1) (by omega) (by omega) (by omega)
+  have h := su.allRad_disj i.1 (mP + g1 + j.1) (by wr_omega) (by wr_omega) (by wr_omega)
   rwa [letterAllRad_X, letterAllRad_Y] at h
 
 include su in
 theorem disj_XX {i j : Fin mP} (hij : i ≠ j) :
     Disjoint {v | v ∈ (radX₀ i).verts} {v | v ∈ (radX₀ j).verts} := by
-  have h := su.allRad_disj i.1 j.1 (by omega) (by omega) (fun h => hij (Fin.ext h))
+  have h := su.allRad_disj i.1 j.1 (by wr_omega) (by wr_omega) (fun h => hij (Fin.ext h))
   rwa [letterAllRad_X, letterAllRad_X] at h
 
 include su in
 theorem disj_YY {i j : Fin mP} (hij : i ≠ j) :
     Disjoint {v | v ∈ (radY₀ i).verts} {v | v ∈ (radY₀ j).verts} := by
-  have h := su.allRad_disj (mP + g1 + i.1) (mP + g1 + j.1) (by omega) (by omega)
-    (fun h => hij (Fin.ext (by omega)))
+  have h := su.allRad_disj (mP + g1 + i.1) (mP + g1 + j.1) (by wr_omega) (by wr_omega)
+    (fun h => hij (Fin.ext (by wr_omega)))
   rwa [letterAllRad_Y, letterAllRad_Y] at h
 
 /-! ## The order of the radial paths along `C_g` -/
@@ -224,29 +224,29 @@ theorem Lg_nodup : su.Lg.Nodup := by
 /-- The place on `C_g` of a contact of radial path `t` lies in the interval of `t`. -/
 theorem Lg_pos {t : ℕ} (ht : t < mP + g1 + mP + g2) {v : ℕ}
     (hv : v ∈ ((List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-      List.ofFn radG2)[t]'(by simp; omega)).verts)
+      List.ofFn radG2)[t]'(by simp; wr_omega)).verts)
     (hC : v ∈ (C su.gR).verts) :
     su.ext.lo_g ⟨t, ht⟩ ≤ su.Lg.idxOf v ∧ su.Lg.idxOf v ≤ su.ext.hi_g ⟨t, ht⟩ := by
   obtain ⟨q, h1, h2, hq, hqv⟩ := (su.ext.hcont_g ⟨t, ht⟩ v).mp ⟨hv, hC⟩
   have hidx : su.Lg.idxOf v = q := by
     rw [← hqv]
     exact List.Nodup.idxOf_getElem su.Lg_nodup q hq
-  omega
+  wr_omega
 
 /-- Contacts of earlier radial paths come earlier on `C_g`. -/
 theorem Lg_lt {t t' : ℕ} (ht : t < mP + g1 + mP + g2) (ht' : t' < mP + g1 + mP + g2)
     (htt : t < t') {v v' : ℕ}
     (hv : v ∈ ((List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-      List.ofFn radG2)[t]'(by simp; omega)).verts)
+      List.ofFn radG2)[t]'(by simp; wr_omega)).verts)
     (hC : v ∈ (C su.gR).verts)
     (hv' : v' ∈ ((List.ofFn radX₀ ++ List.ofFn radG1 ++ List.ofFn radY₀ ++
-      List.ofFn radG2)[t']'(by simp; omega)).verts)
+      List.ofFn radG2)[t']'(by simp; wr_omega)).verts)
     (hC' : v' ∈ (C su.gR).verts) :
     su.Lg.idxOf v < su.Lg.idxOf v' := by
   have h1 := su.Lg_pos ht hv hC
   have h2 := su.Lg_pos ht' hv' hC'
   have h3 := su.ext.hhi_g ⟨t, ht⟩ ⟨t', ht'⟩ (Fin.mk_lt_mk.mpr htt)
-  omega
+  wr_omega
 
 /-! ## The labels of the hole and of the cap -/
 
@@ -317,16 +317,16 @@ theorem cap_labs :
 
 /-! ## The points on the boundaries -/
 
-theorem x1_eq : su.ext.rc.emb.vEmb su.prep.rect.x1 = su.cX ⟨1, by omega⟩ := by
+theorem x1_eq : su.ext.rc.emb.vEmb su.prep.rect.x1 = su.cX ⟨1, by wr_omega⟩ := by
   rw [cX_rail, su.prep.rect.hx1]
 
-theorem y1_eq : su.ext.rc.emb.vEmb su.prep.rect.y1 = su.cY ⟨1, by omega⟩ := by
+theorem y1_eq : su.ext.rc.emb.vEmb su.prep.rect.y1 = su.cY ⟨1, by wr_omega⟩ := by
   rw [cY_rail, su.prep.rect.hy1]
 
-theorem xR_eq : su.ext.rc.emb.vEmb su.prep.rect.xR = su.cX ⟨8 * n - 2, by omega⟩ := by
+theorem xR_eq : su.ext.rc.emb.vEmb su.prep.rect.xR = su.cX ⟨8 * n - 2, by wr_omega⟩ := by
   rw [cX_rail, su.prep.rect.hxR]
 
-theorem yR_eq : su.ext.rc.emb.vEmb su.prep.rect.yR = su.cY ⟨8 * n - 2, by omega⟩ := by
+theorem yR_eq : su.ext.rc.emb.vEmb su.prep.rect.yR = su.cY ⟨8 * n - 2, by wr_omega⟩ := by
   rw [cY_rail, su.prep.rect.hyR]
 
 /-- A point of `Ω_g` on the `X` radial path of an inner path, up to its restriction point, lies
@@ -373,7 +373,7 @@ theorem X_order {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k') (hk2 : k'.
   have hv'X : v' ∈ su.Xb := by
     unfold Xb; simp only [List.mem_append]; exact Or.inl (Or.inr (su.mem_inX hk'1 hk2 hv' hvΩ'))
   -- The anchor: the `Y` restriction point of path `1`.
-  set d := su.cY ⟨1, by omega⟩ with hd
+  wr_set d := su.cY ⟨1, by wr_omega⟩ with hd
   have hdY : d ∈ su.Yb := by rw [hd, ← y1_eq]; simp [Yb]
   have hnd := su.Ωc_nodup
   rw [Ωc_eq] at hnd
@@ -388,19 +388,19 @@ theorem X_order {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k') (hk2 : k'.
   have hcyc : CyclicSublist su.Ωc su.Lg :=
     (su.ext.rc.hΩ_cyc.to_rotate su.ext.rot_g).rotate su.prep.shift
   have hsel := su.ext.hsel_mono hkk
-  have hd_mem : d ∈ (radY₀ (su.ext.sel ⟨1, by omega⟩)).verts := List.getElem_mem _
+  have hd_mem : d ∈ (radY₀ (su.ext.sel ⟨1, by wr_omega⟩)).verts := List.getElem_mem _
   have hdΩ : d ∈ su.ext.rc.Ω_g := su.cY_Ω _
   have h1 : su.Lg.idxOf v < su.Lg.idxOf v' :=
-    su.Lg_lt (t := (su.ext.sel k).1) (t' := (su.ext.sel k').1) (by omega) (by omega) hsel
+    su.Lg_lt (t := (su.ext.sel k).1) (t' := (su.ext.sel k').1) (by wr_omega) (by wr_omega) hsel
       (by rw [letterAllRad_X]; exact su.pre_mem_X hv) (su.pre_C hvΩ)
       (by rw [letterAllRad_X]; exact su.pre_mem_X hv') (su.pre_C hvΩ')
   have h2 : su.Lg.idxOf v' < su.Lg.idxOf d :=
-    su.Lg_lt (t := (su.ext.sel k').1) (t' := mP + g1 + (su.ext.sel ⟨1, by omega⟩).1)
-      (by omega) (by omega) (by omega) (by rw [letterAllRad_X]; exact su.pre_mem_X hv')
+    su.Lg_lt (t := (su.ext.sel k').1) (t' := mP + g1 + (su.ext.sel ⟨1, by wr_omega⟩).1)
+      (by wr_omega) (by wr_omega) (by wr_omega) (by rw [letterAllRad_X]; exact su.pre_mem_X hv')
       (su.pre_C hvΩ') (by rw [letterAllRad_Y]; exact hd_mem) (su.pre_C hdΩ)
   have := letterBetween_of_cyclicSublist su.Lg_nodup hcyc (su.mem_Ωc.mpr hvΩ)
     (su.mem_Ωc.mpr hvΩ') (su.mem_Ωc.mpr hdΩ) h1 h2 hvd
-  omega
+  wr_omega
 
 /-- **The order along the `Y` boundary.** Points of `Ω_g` on the `Y` radial path of an earlier inner
 path, up to its restriction point, come before those of a later inner path. -/
@@ -418,7 +418,7 @@ theorem Y_order {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k') (hk2 : k'.
     unfold Yb; simp only [List.mem_append, List.map_reverse, List.mem_reverse]
     exact Or.inl (Or.inr (su.mem_inY hk'1 hk2 hv' hvΩ'))
   -- The anchor: the `X` restriction point of path `1`, first in `Ωc`.
-  set a := su.cX ⟨1, by omega⟩ with ha
+  wr_set a := su.cX ⟨1, by wr_omega⟩ with ha
   have haX : a ∈ su.Xb := by rw [ha, ← x1_eq]; simp [Xb]
   have hnd := su.Ωc_nodup
   rw [Ωc_eq] at hnd
@@ -439,21 +439,21 @@ theorem Y_order {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k') (hk2 : k'.
   have hcyc : CyclicSublist su.Ωc su.Lg :=
     (su.ext.rc.hΩ_cyc.to_rotate su.ext.rot_g).rotate su.prep.shift
   have hsel := su.ext.hsel_mono hkk
-  have ha_mem : a ∈ (radX₀ (su.ext.sel ⟨1, by omega⟩)).verts := List.getElem_mem _
+  have ha_mem : a ∈ (radX₀ (su.ext.sel ⟨1, by wr_omega⟩)).verts := List.getElem_mem _
   have haΩ : a ∈ su.ext.rc.Ω_g := su.cX_Ω _
   have h1 : su.Lg.idxOf a < su.Lg.idxOf v :=
-    su.Lg_lt (t := (su.ext.sel ⟨1, by omega⟩).1) (t' := mP + g1 + (su.ext.sel k).1)
-      (by omega) (by omega) (by omega) (by rw [letterAllRad_X]; exact ha_mem) (su.pre_C haΩ)
+    su.Lg_lt (t := (su.ext.sel ⟨1, by wr_omega⟩).1) (t' := mP + g1 + (su.ext.sel k).1)
+      (by wr_omega) (by wr_omega) (by wr_omega) (by rw [letterAllRad_X]; exact ha_mem) (su.pre_C haΩ)
       (by rw [letterAllRad_Y]; exact su.pre_mem_Y hv) (su.pre_C hvΩ)
   have h2 : su.Lg.idxOf v < su.Lg.idxOf v' :=
     su.Lg_lt (t := mP + g1 + (su.ext.sel k).1) (t' := mP + g1 + (su.ext.sel k').1)
-      (by omega) (by omega) (by have : (su.ext.sel k).1 < (su.ext.sel k').1 := hsel; omega)
+      (by wr_omega) (by wr_omega) (by have : (su.ext.sel k).1 < (su.ext.sel k').1 := hsel; wr_omega)
       (by rw [letterAllRad_Y]; exact su.pre_mem_Y hv)
       (su.pre_C hvΩ) (by rw [letterAllRad_Y]; exact su.pre_mem_Y hv') (su.pre_C hvΩ')
   have := letterBetween_of_cyclicSublist su.Lg_nodup hcyc (su.mem_Ωc.mpr haΩ)
     (su.mem_Ωc.mpr hvΩ) (su.mem_Ωc.mpr hvΩ') h1 h2 hav'
   rw [hshift v hvY, hshift v' hv'Y] at this
-  omega
+  wr_omega
 
 end LetterCrossSetup
 

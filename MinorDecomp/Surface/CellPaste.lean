@@ -53,28 +53,28 @@ private theorem getElem_eraseIdx_skip {α : Type} {l : List α} {k i : ℕ}
   have hlen := List.length_eraseIdx (l := l) (i := k)
   by_cases hik : i < k
   · have h : skipIdx k i < l.length := by
-      unfold skipIdx; rw [ite_eq_left hik]; split_ifs at hlen <;> omega
+      unfold skipIdx; rw [ite_eq_left hik]; split_ifs at hlen <;> wr_omega
     refine ⟨h, ?_⟩
     rw [List.getElem_eraseIdx_of_lt _ hik]
     simp only [skipIdx, hik, ↓reduceIte]
   · have h : skipIdx k i < l.length := by
-      unfold skipIdx; rw [ite_eq_right hik]; split_ifs at hlen <;> omega
+      unfold skipIdx; rw [ite_eq_right hik]; split_ifs at hlen <;> wr_omega
     refine ⟨h, ?_⟩
-    rw [List.getElem_eraseIdx_of_ge _ (by omega)]
+    rw [List.getElem_eraseIdx_of_ge _ (by wr_omega)]
     simp only [skipIdx, hik, ↓reduceIte]
 
 private theorem skipIdx_ne (k i : ℕ) : skipIdx k i ≠ k := by
-  unfold skipIdx; split_ifs <;> omega
+  unfold skipIdx; split_ifs <;> wr_omega
 
 private theorem skipIdx_inj {k i j : ℕ} (h : skipIdx k i = skipIdx k j) : i = j := by
-  unfold skipIdx at h; split_ifs at h <;> omega
+  unfold skipIdx at h; split_ifs at h <;> wr_omega
 
 /-- The entry of `l.eraseIdx k` that is entry `i'` of `l`. -/
 private theorem exists_skipIdx {k i' : ℕ} (hk : i' ≠ k) : ∃ i, skipIdx k i = i' ∧
     (i' < k → i = i') ∧ (k < i' → i = i' - 1) := by
   by_cases h : i' < k
-  · exact ⟨i', by simp [skipIdx, h], fun _ => rfl, fun h' => by omega⟩
-  · exact ⟨i' - 1, by unfold skipIdx; split_ifs <;> omega, fun h' => by omega, fun _ => rfl⟩
+  · exact ⟨i', by simp [skipIdx, h], fun _ => rfl, fun h' => by wr_omega⟩
+  · exact ⟨i' - 1, by unfold skipIdx; split_ifs <;> wr_omega, fun h' => by wr_omega, fun _ => rfl⟩
 
 public section
 
@@ -125,7 +125,7 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
   obtain ⟨hRv, hRnode, hRcell, hRdist, hRedge, hRcov, hRvcov, hRport, hRshare⟩ := hR
   obtain ⟨hBv, hBnode, ⟨hBo, hBapp⟩, hBcell, hBout, hBdist, hBedge, hBcov, hBvcov, hBport,
     hBshare⟩ := hB
-  set Ω := R.cells[i₀].ports with hΩ
+  wr_set Ω := R.cells[i₀].ports with hΩ
   obtain ⟨hΩnd, hΩsub, hc0V, hf0', happ0⟩ := hRcell _ (List.getElem_mem i₀.2)
   obtain ⟨hole, hholeF⟩ := hole
   subst hhole
@@ -186,9 +186,9 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
     · right
       have hk : i - host.length < B.cells.length := by
         simp only [List.length_append] at hi
-        omega
-      refine ⟨⟨i - host.length, hk⟩, by omega, rfl, ?_⟩
-      rw [List.getElem_append_right (by omega)]
+        wr_omega
+      refine ⟨⟨i - host.length, hk⟩, by wr_omega, rfl, ?_⟩
+      rw [List.getElem_append_right (by wr_omega)]
       simp only [child, List.getElem_map]
       rfl
   clear_value host child
@@ -201,12 +201,12 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
     have hlt : i < host.length := by
       rw [hlen_host]
       rcases Nat.lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with h | h
-      · rw [h1 h]; omega
-      · rw [h2 h]; have := i'.2; omega
-    exact ⟨i, by simp only [List.length_append]; omega, hlt, hi⟩
+      · rw [h1 h]; wr_omega
+      · rw [h2 h]; have := i'.2; wr_omega
+    exact ⟨i, by simp only [List.length_append]; wr_omega, hlt, hi⟩
   -- The child index of a cell of `B`.
   have hchild_idx : ∀ k : Fin B.cells.length, host.length + k.1 < (host ++ child).length :=
-    fun k => by simp only [List.length_append, hlen_child]; omega
+    fun k => by simp only [List.length_append, hlen_child]; wr_omega
   refine ⟨hMpv, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- Nodes.
     intro v hv
@@ -272,7 +272,7 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
       have e2 : (⟨(host ++ child)[j.1].face, hfj⟩ : Fin Mp.F) = inc _ hn2 :=
         Fin.ext (by show (host ++ child)[j.1].face = _; rw [heqj]; exact hfeq2)
       have hne' : ki ≠ kj := fun h => hij' (by
-        have := congrArg Fin.val h; omega)
+        have := congrArg Fin.val h; wr_omega)
       rw [e1, e2, hsfR]
       exact hBdist ki kj hne' hf1 hf2
   · -- Edges of cells.
@@ -296,23 +296,23 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
       have hidx : host.length + k.1 < (host ++ child).length := hchild_idx k
       refine ⟨⟨host.length + k.1, hidx⟩, ?_, fun i'' hi'' => ?_⟩
       · rcases hcases _ hidx with ⟨i', _, hlt, _, _⟩ | ⟨k', _, hk', heq⟩
-        · omega
+        · wr_omega
         · simp only [Fin.getElem_fin, heq]
-          have : k' = k := Fin.ext (by omega)
+          have : k' = k := Fin.ext (by wr_omega)
           rw [this]; exact hjk
       · rcases hcases i''.1 i''.2 with ⟨i', hne, _, _, heq⟩ | ⟨k', hle, hk', heq⟩
         · simp only [Fin.getElem_fin, heq] at hi''
           exact absurd (huniq i' hi'') hne
         · simp only [Fin.getElem_fin, heq] at hi''
           have h3 := congrArg Fin.val (hkuniq k' hi'')
-          exact Fin.ext (by simp only at h3 ⊢; omega)
+          exact Fin.ext (by simp only at h3 ⊢; wr_omega)
     · obtain ⟨ih, hih, hih_lt, hskip⟩ := hhost_idx i hi0
       refine ⟨⟨ih, hih⟩, ?_, fun i'' hi'' => ?_⟩
       · rcases hcases ih hih with ⟨i', _, _, hii', heq⟩ | ⟨k', hle, _, _⟩
         · simp only [Fin.getElem_fin, heq]
           have : i' = i := Fin.ext (by rw [hii', hskip])
           rw [this]; exact hji
-        · omega
+        · wr_omega
       · rcases hcases i''.1 i''.2 with ⟨i', hne, _, hii', heq⟩ | ⟨k', _, _, heq⟩
         · simp only [Fin.getElem_fin, heq] at hi''
           have h1 := huniq i' hi''
@@ -334,7 +334,7 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
         · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hc'
           refine Or.inr ⟨_, List.getElem_mem (hchild_idx ⟨k, hk⟩), ?_⟩
           rcases hcases _ (hchild_idx ⟨k, hk⟩) with ⟨i', _, hlt, _, _⟩ | ⟨k', _, hk', heq⟩
-          · omega
+          · wr_omega
           · rw [heq]
             have : k' = ⟨k, hk⟩ := Fin.ext (by simpa using hk')
             rw [this]; exact hvc'
@@ -344,7 +344,7 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
           rw [heq]
           have : i' = ⟨i, hi⟩ := Fin.ext (by rw [hii', hskip])
           rw [this]; exact hvc
-        · omega
+        · wr_omega
   · -- Nodes in a cell are terminals.
     intro c hc v hv hn
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
@@ -374,7 +374,7 @@ theorem cellPaste_of_paste {G : Graph} {V : Finset ℕ} {R : SurfaceRendition}
       have hv0 := ((hBcell _ (List.getElem_mem ki.2)).2.2.1 v hvi).1
       exact (hMpN v).mpr (Or.inl (hRshare j' i₀ hne_j v hvj hv0))
     · simp only [Fin.getElem_fin, heqi, heqj] at hvi hvj
-      have hne' : ki ≠ kj := fun h => hij' (by have := congrArg Fin.val h; omega)
+      have hne' : ki ≠ kj := fun h => hij' (by have := congrArg Fin.val h; wr_omega)
       exact (hMpN v).mpr (Or.inr (hBshare ki kj hne' v hvi hvj))
 
 end SurfaceRendition

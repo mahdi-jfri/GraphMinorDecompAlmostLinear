@@ -451,7 +451,7 @@ lemma RefGraftRun.stage3_pre_eq {ws : ℕ} (R : RefGraftRun ws) (args : List ℕ
   rw [R.hp.mX_eq, ← R.hp.ds_root]
   obtain ⟨c1, c2, -, -, -, -, c7⟩ := R.buf2
   obtain ⟨s1, -, -, s4, s5, -, -⟩ := R.sizes3
-  have q1 : R.d.ms ≤ R.d.bufLen := by omega
+  have q1 : R.d.ms ≤ R.d.bufLen := by wr_omega
   have q2 : expandSubBase R.d.sBL R.d.ms R.d.ms ≤ R.d.bufLen := s4
   have q3 : R.nLog ≤ R.d.bufLen := s5
   have r33 : (R.s 33).length = R.d.bufLen := R.sL 33 (by norm_num)
@@ -594,7 +594,7 @@ lemma RefGraftRun.stage3_post_le {ws : ℕ} (R : RefGraftRun ws) (args : List �
   rw [R.hp.mX_eq, ← R.hp.ds_root]
   obtain ⟨c1, c2, -, -, -, -, c7⟩ := R.buf2
   obtain ⟨s1, -, -, s4, s5, -, -⟩ := R.sizes3
-  have q1 : R.d.ms ≤ R.d.bufLen := by omega
+  have q1 : R.d.ms ≤ R.d.bufLen := by wr_omega
   have q2 : expandSubBase R.d.sBL R.d.ms R.d.ms ≤ R.d.bufLen := s4
   have q3 : R.nLog ≤ R.d.bufLen := s5
   have r16 : (R.s 16).length = R.d.bufLen := R.sL 16 (by norm_num)
@@ -711,16 +711,16 @@ theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : 
   clear hp3
   sep_enter R with hws
   sep_words
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
-  have h64 : 64 < 2 ^ ws := by omega
-  have hw : R.d.bufLen < 2 ^ ws := by omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have hw : R.d.bufLen < 2 ^ ws := by wr_omega
   have hf1 : expandSubBase R.d.sBL R.d.ms R.d.ms + R.cn.nCN < 2 ^ ws := by
     have := R.sizes3.2.2.1
     have := R.buf2.2.2.2.2.1
-    omega
+    wr_omega
   have hf2 : R.p1.numComps + R.p1.numComps + 2 < 2 ^ ws := by
     have := R.sizes3.2.2.2.2.2.1
-    omega
+    wr_omega
   -- The facts with `R.d.bufLen` are kept in a conjunction, so that `subst_vars` leaves `L`.
   have hlens : (R.s 44).length = R.d.bufLen ∧ True := ⟨R.sL 44 (by norm_num), trivial⟩
   generalize hL0 : R.d.bufLen = L at *
@@ -767,7 +767,7 @@ theorem refGraftStage3Raw_meets {ws : ℕ} {prog : Program} {f fillP p3P K Kf : 
   have hv : RefGraftPhase3Valid ws R.d3r := R.valid3
   have hmX : R.d.mX = expandSubBase R.d.sBL R.d.ms R.d.ms := R.hp.mX_eq
   have hroot : R.d.Ds.tree.root.1 = R.d.rootX := R.hp.ds_root
-  have hnLog : R.p1.numComps + R.p1.numComps + 2 = R.nLog := by unfold RefGraftRun.nLog; omega
+  have hnLog : R.p1.numComps + R.p1.numComps + 2 = R.nLog := by unfold RefGraftRun.nLog; wr_omega
   have hcost : K * refGraftPhase3Cost R.d3r = K * refGraftPhase3Cost R.d3 := rfl
   rw [hnLog]
   sep_step from R.d3r

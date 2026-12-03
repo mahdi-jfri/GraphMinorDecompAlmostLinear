@@ -137,8 +137,8 @@ theorem l131CylMod_maskCallees_meets {w : ℕ} {p : Program} {idx : String → �
     Meets w p (idx "c1cyl.maskRow")
       ((l131MaskRowSpec w).withCost fun x _ => l131MaskRowCost x.S.graph.m) := by
   have ⟨hOwn, hBR⟩ := l131CylMod_placed hpl
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hRS := l131RingStarts_meets (w := w)
     (hOwn.get (n := "c1cyl.ringStarts") (by simp [l131CylOwnMod]; rfl))
   have hLk := lookupChord_meets (w := w) hw16
@@ -243,8 +243,8 @@ theorem l131CylMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       have h1 : 1 ≤ (x.σ + 1) * (l131CylLen x + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
       have h2 : 200 * (x.σ + 1) * (l131CylLen x + 1) = 200 * ((x.σ + 1) * (l131CylLen x + 1)) :=
         Nat.mul_assoc ..
-      omega
-    omega
+      wr_omega
+    wr_omega
 
 end
 

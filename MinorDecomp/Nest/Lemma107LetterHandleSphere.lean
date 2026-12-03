@@ -86,11 +86,11 @@ def LetterHandleSphereStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft ∧
     sph.cells = X.toChordRing.cells ∧
     HEq sph.refs X.toChordRing.cellRefs ∧
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) ∧
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) ∧
     sph.ports = su.openPorts ∧
     ∀ w : Fin g → ℕ,
       (∀ k, w k ∈ ((radG k).subpath 0 (su.cyc.fg k)).verts ∧
-        w k ∈ (su.cyc.D ⟨3 * n + 1, by omega⟩).verts ∧ sph.M.IsNode (w k)) →
+        w k ∈ (su.cyc.D ⟨3 * n + 1, by wr_omega⟩).verts ∧ sph.M.IsNode (w k)) →
       (List.ofFn w).Sublist sph.topList
 
 /-- **The closed insides of the traces of a handle** (Lemma 10.7). Take the restriction `su` of a
@@ -122,17 +122,17 @@ def LetterHandleEncloseStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = su.openPorts →
     (∀ (i : Fin (3 * n + 2)), i.1 < 3 * n →
       (∀ v ∈ sph.insideV i, v ∈ (T.ringInner hR arcChoice hN
         ⟨c + Wall.lemma106L p + 1 + i.1 + 2, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
       ∀ e ∈ sph.insideE i, e ∈ (T.ringInner hR arcChoice hN
         ⟨c + Wall.lemma106L p + 1 + i.1 + 2, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).edges) ∧
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).edges) ∧
     (∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) ∧
-    ∀ (φ : Fin 2) (t : Fin n), ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by omega⟩)).verts,
+    ∀ (φ : Fin 2) (t : Fin n), ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩)).verts,
       v ∉ sph.insideV (BandSphere.top n)
 
 end

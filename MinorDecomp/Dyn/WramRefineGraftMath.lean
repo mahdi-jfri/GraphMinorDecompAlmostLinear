@@ -160,7 +160,7 @@ theorem refGraft_clique_subset_deepest_topNode {Vs : Type*} [Fintype Vs] [Decida
       rcases Ds.tree.ancestor_total hanc_u hanc_v with h | h
       · exact h
       · have hge := Ds.tree.depth_le_of_ancestor h
-        have heq := Ds.tree.eq_of_ancestor_of_depth_eq h (by omega)
+        have heq := Ds.tree.eq_of_ancestor_of_depth_eq h (by wr_omega)
         exact heq ▸ Ds.tree.ancestor_refl _
     exact Ds.mem_bag_of_ancestor_of_mem_bag hDs (hKX hu) hanc_uv hanc_v hut
 
@@ -184,7 +184,7 @@ theorem refGraft_edges_of_prefix_iff {G : SimpleGraph ℕ} {VG : Finset ℕ} {AT
     obtain ⟨tv, htvF, hvtv⟩ := (AT.mem_bags_iff).mp hv
     have huVG : u ∈ VG := hAT.1.1 tu hutu
     have hvVG : v ∈ VG := hAT.1.1 tv hvtv
-    set te := AT.toRootedTD.topEdgeNode hAT.1 huVG hvVG
+    wr_set te := AT.toRootedTD.topEdgeNode hAT.1 huVG hvVG
     have hte_spec := AT.toRootedTD.topEdgeNode_spec hAT.1 huVG hvVG huv
     have htu_anc := AT.toRootedTD.topNode_ancestor_of_mem_bag hAT.1 huVG hutu
     have htv_anc := AT.toRootedTD.topNode_ancestor_of_mem_bag hAT.1 hvVG hvtv
@@ -300,7 +300,7 @@ theorem refGraft_openNeigh_eq_edges_union_blk {G : SimpleGraph ℕ} {VG : Finset
       (x ∈ X ∧ ∃ t ∈ exploration G VG AT.toRootedTD Tpref X,
         ∃ u ∈ C ∩ AT.bag t, s(u, x) ∈ AT.edges t) ∨
       ∃ b ∈ assocBlockages G VG AT.toRootedTD Tpref X C, x ∈ AT.bag b ∩ X := by
-  set F := exploration G VG AT.toRootedTD Tpref X
+  wr_set F := exploration G VG AT.toRootedTD Tpref X
   have hFpref : AT.tree.IsPrefix F := exploration_isPrefix G VG AT.toRootedTD Tpref X
   have hCX : Disjoint C X :=
     Finset.disjoint_left.mpr fun v hvC hvX =>
@@ -392,7 +392,7 @@ theorem refGraft_openNeigh_mem_subtree_iff {G : SimpleGraph ℕ} {VG : Finset �
       x ∈ D.bag t ∨ ∃ ch ∈ D.tree.children t,
         ch ∈ exploration G VG D Tpref X ∧ (C ∩ D.bag ch).Nonempty ∧
         x ∈ D.bags (D.tree.subtree ch) := by
-  set F := exploration G VG D Tpref X
+  wr_set F := exploration G VG D Tpref X
   constructor
   · intro hxSub
     by_cases hxt : x ∈ D.bag t
@@ -403,7 +403,7 @@ theorem refGraft_openNeigh_mem_subtree_iff {G : SimpleGraph ℕ} {VG : Finset �
         collInterface_subset_X hD hpref hne hmin hcol (by simpa [collInterface, hunb] using hxN)
       have hxE : x ∈ exploredVertices G VG D Tpref X :=
         closure_subset_exploredVertices hD hpref hne hmin hxX
-      set tx := D.topNode hD hxVG
+      wr_set tx := D.topNode hD hxVG
       have htxF : tx ∈ F := by
         obtain ⟨s, hsF, hxs⟩ := (D.mem_bags_iff).mp hxE
         exact D.tree.ancestor_mem_of_isPrefix (exploration_isPrefix G VG D Tpref X) hsF
@@ -443,7 +443,7 @@ theorem refGraft_openNeigh_mem_subtree_iff {G : SimpleGraph ℕ} {VG : Finset �
               | some p =>
                 by_cases hpF : p ∈ F
                 · exact ⟨z, (D.tree.mem_appendices_iff).mpr ⟨hnot, p, hpF, hpz⟩, D.tree.ancestor_refl z⟩
-                · obtain ⟨b, hb, hbp⟩ := ih p (by have := D.tree.depth_eq_succ_of_parent hpz; omega) hpF
+                · obtain ⟨b, hb, hbp⟩ := ih p (by have := D.tree.depth_eq_succ_of_parent hpz; wr_omega) hpF
                   exact ⟨b, hb, D.tree.ancestor_trans hbp (D.tree.ancestor_of_parent hpz)⟩
           obtain ⟨b, hbB, hbs0⟩ := hex_b
           refine ⟨b, ?_, (D.tree.mem_subtree_iff).mpr hbs0⟩
@@ -477,7 +477,7 @@ theorem refGraft_openNeigh_mem_subtree_iff {G : SimpleGraph ℕ} {VG : Finset �
             by_cases hpt : p = t
             · exact ⟨z, (D.tree.mem_children_iff).mpr (hpt ▸ hpz), D.tree.ancestor_refl z⟩
             · have hdp := D.tree.depth_eq_succ_of_parent hpz
-              obtain ⟨ch, hch, hcp⟩ := ih p (by omega) (D.tree.ancestor_parent_of_ne htz hne' hpz) (Ne.symm hpt)
+              obtain ⟨ch, hch, hcp⟩ := ih p (by wr_omega) (D.tree.ancestor_parent_of_ne htz hne' hpz) (Ne.symm hpt)
               exact ⟨ch, hch, D.tree.ancestor_trans hcp (D.tree.ancestor_of_parent hpz)⟩
       obtain ⟨ch, hch_child, hch_tx⟩ := hex_ch
       have hchF : ch ∈ F := D.tree.ancestor_mem_of_isPrefix (exploration_isPrefix G VG D Tpref X) htxF hch_tx
@@ -507,14 +507,14 @@ theorem refGraft_openNeigh_mem_subtree_iff {G : SimpleGraph ℕ} {VG : Finset �
               have hd1 := D.tree.depth_le_of_ancestor hhb_t
               have hd2 := D.tree.depth_eq_succ_of_parent hpt
               have hd3 := D.tree.depth_le_of_ancestor hcz
-              rw [h] at hd3; omega
+              rw [h] at hd3; wr_omega
             cases hpz : D.tree.parent z with
             | none =>
               have hzr := D.tree.parent_eq_none_iff.mp hpz
               exact absurd (D.tree.ancestor_antisymm hcz (hzr ▸ D.tree.root_ancestor ch)) hzeq
             | some p =>
               have hdp := D.tree.depth_eq_succ_of_parent hpz
-              exact ih p (by omega) (hp_comp.2.2.1 z hzC hzhb p hpz) (D.tree.ancestor_parent_of_ne hcz hzeq hpz)
+              exact ih p (by wr_omega) (hp_comp.2.2.1 z hzC hzhb p hpz) (D.tree.ancestor_parent_of_ne hcz hzeq hpz)
       have hch_C : (C ∩ D.bag ch).Nonempty := by
         simp only [compNodes, hunb, ↓reduceIte, Finset.mem_union, Finset.mem_filter, Finset.mem_biUnion] at hch_comp
         rcases hch_comp with ⟨_, hneC⟩ | ⟨b, hbA, hchSub⟩

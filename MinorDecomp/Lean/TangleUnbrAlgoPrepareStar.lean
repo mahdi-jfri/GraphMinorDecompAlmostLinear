@@ -46,7 +46,7 @@ theorem connChipPrepareStar_meets {w : ℕ} {prog : Program} {f prepareP starP :
   have hDstSpace : starH+x.starSpace < 2^w := by rwa [hStarH]
   have hw28 : 28 < 2^w := by
     dsimp only [ConnChipPrepareStarIn.starSpace,sbdSpace,hgSpace] at hDstSpace
-    omega
+    wr_omega
   have hCLen := (connChipTorsoEdges_facts h_19 h_20 h_21 h_22).2.2
   have hCWord : cPtr+x.prep.init.C.length < 2^w := by
     rw [h_24,hCLen]
@@ -59,10 +59,10 @@ theorem connChipPrepareStar_meets {w : ℕ} {prog : Program} {f prepareP starP :
     ⟨h_8, by rwa [h_61], h_10⟩
   have hData := x.starInput_semantic (copy := S') (vs := vOut') (bd := bdOut')
     (copyH := dstH) (starH := starH) h_30 h_27 h_32 h_31 h_64 h_62 h_63 h_58
-    h_66 h_65 h_1 h_2 h_3 h (by omega) (by omega) h_5
+    h_66 h_65 h_1 h_2 h_3 h (by wr_omega) (by wr_omega) h_5
   have hCond := x.starInput_conditions (copy := S') (vs := vOut') (bd := bdOut')
     (copyH := dstH) (starH := starH) h_51 h_64 h_67 hCapV h_69
-    (by omega) h_1 h_2 h_3 (h_58 ▸ h_4) h_6 h_7 hBuf hSrcSpace hDstSpace h_18 h_12 h_13
+    (by wr_omega) h_1 h_2 h_3 (h_58 ▸ h_4) h_6 h_7 hBuf hSrcSpace hDstSpace h_18 h_12 h_13
     ⟨hCWord,hVWord,h_14,h_15,hBWord,h_16,h_17⟩
   have hLayout : mkHGLayout dstH (x.prep.init.S.hg.toHGraph.edgeVerts x.prep.init.C.toFinset).card
       (2*(x.prep.init.C.length+1)) x.prep.init.dstCapI =
@@ -94,6 +94,13 @@ theorem connChipPrepareStar_meets {w : ℕ} {prog : Program} {f prepareP starP :
   have hPrefixLen : vLen = (x.starInput S' vOut' bdOut' vLen dstH starH).vertexLabels.length := by
     change vLen = (vOut'.take vLen).length
     rw [List.length_take,Nat.min_eq_left h_67]
+  have hDstSpace' : starH + sbdSpace
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.capN
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.capTE
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.capA
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.hg.capV
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.hg.capE
+      (x.starInput S' vOut' bdOut' vLen dstH starH).loop.S.hg.capI 0 < 2 ^ w := hDstSpace
   sep_apply hSplit
   sep_apply (show hgAssn x.prep.init.L.hgL x.prep.init.S.hg *
     SBDState.collectAssn x.prep.init.L x.prep.init.S *
@@ -108,8 +115,9 @@ theorem connChipPrepareStar_meets {w : ℕ} {prog : Program} {f prepareP starP :
   refine SE.ret (EvalsTo.reg 28) rfl rfl ?_
   sep_exists cPtr, vOutP, bdOutP, outHdr, dstH, singleP, verticesP, mappedP, starHdr,
     S', vOut', bdOut', vLen, bdLen
-  simp only [Expr.size,ConnChipPrepareStarIn.starInput,List.length_take,
-    h_69,h_58]
-  omega
+  · simp only [Expr.size,ConnChipPrepareStarIn.starInput,List.length_take,
+      h_69,h_58]
+    wr_omega
+  · dsimp [argRegs]; assumption
 
 end MinorDecomp

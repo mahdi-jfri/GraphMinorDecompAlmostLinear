@@ -159,19 +159,19 @@ lemma refDepthAfter_depth {m cap : ℕ} {T : RootedTree (Fin m)} {left right dep
   induction t with
   | zero =>
     intro i ht hi z hz
-    have hiW : i = Wl.length := by omega
+    have hiW : i = Wl.length := by wr_omega
     subst hiW
     have hdrop : (Wl.map nid).drop Wl.length = [] := by simp
     unfold refDepthAfter
     rw [hdrop, List.foldr_nil]
     rcases hz with rfl | ⟨j, hj, hij, -⟩
     · rw [hroot, T.depth_root]
-    · omega
+    · wr_omega
   | succ t ih =>
     intro i ht hi z hz
-    have hiW : i < Wl.length := by omega
+    have hiW : i < Wl.length := by wr_omega
     have hsub : Wl.length - (i + 1) = t := by rw [← Nat.sub_sub, ht, Nat.add_sub_cancel]
-    set w := Wl[i]'hiW with hw_def
+    wr_set w := Wl[i]'hiW with hw_def
     have hlen' : (refDepthAfter cap left right dep0 (Wl.map nid) (i + 1)).length = cap := by
       rw [refDepthAfter_length, hlen]
     -- The entry of `w` holds its depth.
@@ -208,7 +208,7 @@ lemma refDepthAfter_depth {m cap : ℕ} {T : RootedTree (Fin m)} {left right dep
       · right
         rcases Nat.lt_or_ge i j with hlt' | hle
         · exact ⟨j, hj, hlt', hpz⟩
-        · have hji : j = i := by omega
+        · have hji : j = i := by wr_omega
           subst hji
           exfalso
           rcases hcs.child_slot w z hpz with hl | hr
@@ -261,13 +261,13 @@ lemma refChildSlots_of_children {m cap : ℕ} {T : RootedTree (Fin m)} {left rig
     rcases Nat.lt_or_ge (right.getD (nid w) cap) cap with hr | hr
     · obtain ⟨y, z, -, hy, -, hc⟩ := h11 hl hr
       exact ⟨y, hy, hmem hc (by simp)⟩
-    · obtain ⟨y, hy, hc⟩ := h10 hl (by omega)
+    · obtain ⟨y, hy, hc⟩ := h10 hl (by wr_omega)
       exact ⟨y, hy, hmem hc (by simp)⟩
   · obtain ⟨-, -, h01, h11, hlle, -⟩ := hch w
     rcases Nat.lt_or_ge (left.getD (nid w) cap) cap with hl | hl
     · obtain ⟨y, z, -, -, hz, hc⟩ := h11 hl hr
       exact ⟨z, hz, hmem hc (by simp)⟩
-    · obtain ⟨z, hz, hc⟩ := h01 (by omega) hr
+    · obtain ⟨z, hz, hc⟩ := h01 (by wr_omega) hr
       exact ⟨z, hz, hmem hc (by simp)⟩
   · have hy : y ∈ T.children w := (T.mem_children_iff).mpr hp
     obtain ⟨h00, h10, h01, h11, hlle, hrle⟩ := hch w
@@ -278,15 +278,15 @@ lemma refChildSlots_of_children {m cap : ℕ} {T : RootedTree (Fin m)} {left rig
       rcases hy with rfl | rfl
       · exact Or.inl hy'.symm
       · exact Or.inr hz'.symm
-    · obtain ⟨y', hy', hc⟩ := h10 hl (by omega)
+    · obtain ⟨y', hy', hc⟩ := h10 hl (by wr_omega)
       rw [hc, Finset.mem_singleton] at hy
       subst hy
       exact Or.inl hy'.symm
-    · obtain ⟨z', hz', hc⟩ := h01 (by omega) hr
+    · obtain ⟨z', hz', hc⟩ := h01 (by wr_omega) hr
       rw [hc, Finset.mem_singleton] at hy
       subst hy
       exact Or.inr hz'.symm
-    · rw [h00 (by omega) (by omega)] at hy
+    · rw [h00 (by wr_omega) (by wr_omega)] at hy
       exact absurd hy (Finset.notMem_empty y)
 
 /-- The node at a position `i` of a bottom-up prefix is the root, or its parent is at a later
@@ -324,11 +324,11 @@ theorem refDepthSet_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_step -- if l < cap
   · have hl : l < cap := hcond
     have hpl : pDep + l < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+      have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     sep_step -- mem[pDep + l] := v
     simp only [hl, ↓reduceIte]
     sep_step -- return 0
-  · have hl : ¬ l < cap := by omega
+  · have hl : ¬ l < cap := by wr_omega
     sep_step -- skip
     simp only [hl, ↓reduceIte]
     sep_step -- return 0
@@ -404,7 +404,7 @@ theorem refDepthStage_meets {ws : ℕ} {prog : Program} {f setP : ℕ}
     simpa using this
   have hroot_lt := hlt d.T.root
   have hpR : pDep + d.nid d.T.root < 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- mem[pDep + root] := 0
   sep_step -- i := kW
   have hdep1L : (d.dep0.set (d.nid d.T.root) 0).length = d.cap := by
@@ -428,10 +428,10 @@ theorem refDepthStage_meets {ws : ℕ} {prog : Program} {f setP : ℕ}
         (d.Wl.map d.nid) st.1)]⟩ : SInv))
     (fun st => st.1)
     from (d.Wl.length, 0, 0, 0, 0, 0, 0, 0, 0) with ⟨i, j0, x0, dx0, v0, l0, a0, r0, b0⟩
-  · have hi_lt : i - 1 < d.Wl.length := by omega
-    have hi1 : i - 1 + 1 = i := by omega
-    set w := d.Wl[i - 1]'hi_lt with hw
-    set cur := refDepthAfter d.cap d.left d.right (d.dep0.set (d.nid d.T.root) 0)
+  · have hi_lt : i - 1 < d.Wl.length := by wr_omega
+    have hi1 : i - 1 + 1 = i := by wr_omega
+    wr_set w := d.Wl[i - 1]'hi_lt with hw
+    wr_set cur := refDepthAfter d.cap d.left d.right (d.dep0.set (d.nid d.T.root) 0)
       (d.Wl.map d.nid) i with hcur
     have hcurL : cur.length = d.cap := by rw [hcur, refDepthAfter_length, hdep1L]
     have hwc := hlt w
@@ -439,27 +439,27 @@ theorem refDepthStage_meets {ws : ℕ} {prog : Program} {f setP : ℕ}
       refine refDepthAfter_depth hinj hlt hdep1L hcs hroot1 hpref hbu i hinv w ?_
       rcases refPrefix_root_or_later hpref hbu hi_lt with h | ⟨j, hj, hle, hpj⟩
       · exact Or.inl h
-      · exact Or.inr ⟨j, hj, by omega, hpj⟩
+      · exact Or.inr ⟨j, hj, by wr_omega, hpj⟩
     have hdep_lt : d.T.depth w < d.cap := by
       have h1 := depth_lt_card d.T w
       simp only [Fintype.card_fin] at h1
-      omega
-    have hcur_get : cur[d.nid w]'(by omega) = d.T.depth w := by
+      wr_omega
+    have hcur_get : cur[d.nid w]'(by wr_omega) = d.T.depth w := by
       rw [← List.getD_eq_getElem _ 0]; exact hdx
     have hpW : pW + (i - 1) < 2 ^ ws := by
       have := hwords (List.ne_nil_of_length_pos (show 0 < (d.Wl.map d.nid).length by
-        simp; omega)); simp at this; omega
+        simp; wr_omega)); simp at this; wr_omega
     have hpL : pLeft + d.nid w < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.left.length by omega)); omega
+      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.left.length by wr_omega)); wr_omega
     have hpRt : pRight + d.nid w < 2 ^ ws := by
-      have := hwords_3 (List.ne_nil_of_length_pos (show 0 < d.right.length by omega)); omega
+      have := hwords_3 (List.ne_nil_of_length_pos (show 0 < d.right.length by wr_omega)); wr_omega
     have hpD : pDep + d.nid w < 2 ^ ws := by
-      have := hwords_4 (List.ne_nil_of_length_pos (show 0 < d.dep0.length by omega)); omega
-    have hv_ws : d.T.depth w + 1 < 2 ^ ws := by omega
+      have := hwords_4 (List.ne_nil_of_length_pos (show 0 < d.dep0.length by wr_omega)); wr_omega
+    have hv_ws : d.T.depth w + 1 < 2 ^ ws := by wr_omega
     have hx_get : (d.Wl.map d.nid)[i - 1]'(by simpa using hi_lt) = d.nid w := by
       simp [w]
-    have hv' : cur[d.nid w]'(by omega) + 1 < 2 ^ ws := by rw [hcur_get]; exact hv_ws
-    have h1ws : 1 < 2 ^ ws := by omega
+    have hv' : cur[d.nid w]'(by wr_omega) + 1 < 2 ^ ws := by rw [hcur_get]; exact hv_ws
+    have h1ws : 1 < 2 ^ ws := by wr_omega
     sep_step -- j := i - 1
     sep_step -- x := mem[pW + j]
     rw [hx_get] at hx
@@ -467,32 +467,32 @@ theorem refDepthStage_meets {ws : ℕ} {prog : Program} {f setP : ℕ}
     sep_step -- dx := mem[pDep + x]
     sep_step -- v := dx + 1
     sep_step -- l := mem[pLeft + x]
-    sep_step from (⟨cur, d.cap, d.left[d.nid w]'(by omega), cur[d.nid w]'(by omega) + 1⟩ :
+    sep_step from (⟨cur, d.cap, d.left[d.nid w]'(by wr_omega), cur[d.nid w]'(by wr_omega) + 1⟩ :
       List ℕ × ℕ × ℕ × ℕ)
-    have hlen2 : (if d.left[d.nid w]'(by omega) < d.cap then
-        cur.set (d.left[d.nid w]'(by omega)) (cur[d.nid w]'(by omega) + 1) else cur).length =
+    have hlen2 : (if d.left[d.nid w]'(by wr_omega) < d.cap then
+        cur.set (d.left[d.nid w]'(by wr_omega)) (cur[d.nid w]'(by wr_omega) + 1) else cur).length =
         d.cap := by
       split_ifs <;> simp [hcurL]
     sep_step -- r := mem[pRight + x]
-    sep_step from (⟨if d.left[d.nid w]'(by omega) < d.cap then
-        cur.set (d.left[d.nid w]'(by omega)) (cur[d.nid w]'(by omega) + 1) else cur,
-      d.cap, d.right[d.nid w]'(by omega), cur[d.nid w]'(by omega) + 1⟩ : List ℕ × ℕ × ℕ × ℕ)
-    have hmodel : (if d.right[d.nid w]'(by omega) < d.cap then
-        (if d.left[d.nid w]'(by omega) < d.cap then
-          cur.set (d.left[d.nid w]'(by omega)) (cur[d.nid w]'(by omega) + 1) else cur).set
-          (d.right[d.nid w]'(by omega)) (cur[d.nid w]'(by omega) + 1)
-        else (if d.left[d.nid w]'(by omega) < d.cap then
-          cur.set (d.left[d.nid w]'(by omega)) (cur[d.nid w]'(by omega) + 1) else cur)) =
+    sep_step from (⟨if d.left[d.nid w]'(by wr_omega) < d.cap then
+        cur.set (d.left[d.nid w]'(by wr_omega)) (cur[d.nid w]'(by wr_omega) + 1) else cur,
+      d.cap, d.right[d.nid w]'(by wr_omega), cur[d.nid w]'(by wr_omega) + 1⟩ : List ℕ × ℕ × ℕ × ℕ)
+    have hmodel : (if d.right[d.nid w]'(by wr_omega) < d.cap then
+        (if d.left[d.nid w]'(by wr_omega) < d.cap then
+          cur.set (d.left[d.nid w]'(by wr_omega)) (cur[d.nid w]'(by wr_omega) + 1) else cur).set
+          (d.right[d.nid w]'(by wr_omega)) (cur[d.nid w]'(by wr_omega) + 1)
+        else (if d.left[d.nid w]'(by wr_omega) < d.cap then
+          cur.set (d.left[d.nid w]'(by wr_omega)) (cur[d.nid w]'(by wr_omega) + 1) else cur)) =
         refDepthAfter d.cap d.left d.right (d.dep0.set (d.nid d.T.root) 0)
           (d.Wl.map d.nid) (i - 1) := by
       rw [refDepthAfter_succ _ _ _ _ _ (by simpa using hi_lt), hi1, ← hcur, hx_get]
       unfold refDepthStep
       dsimp only
-      rw [List.getD_eq_getElem _ d.cap (by omega), List.getD_eq_getElem _ d.cap (by omega),
-        List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_eq_getElem _ d.cap (by wr_omega), List.getD_eq_getElem _ d.cap (by wr_omega),
+        List.getD_eq_getElem _ 0 (by wr_omega)]
     rw [hmodel]
     sep_step -- i := j
-  · have hi0 : i = 0 := by omega
+  · have hi0 : i = 0 := by wr_omega
     subst hi0
     rw [show refDepthAfter d.cap d.left d.right (d.dep0.set (d.nid d.T.root) 0)
       (d.Wl.map d.nid) 0 = d.out from rfl]

@@ -136,8 +136,8 @@ lemma rowWitness_encLists_branches_le {J : Graph} {Z : List ℕ} {Q : ℕ}
     intro ls; simp only [encLists, List.length_cons, List.length_flatMap]
     induction ls with
     | nil => simp
-    | cons a xs ih => simp [encList]; omega
-  rw [henc, hlen]; omega
+    | cons a xs ih => simp [encList]; wr_omega
+  rw [henc, hlen]; wr_omega
 
 abbrev extractWallNames : List String :=
   ["jPtr", "Q", "wrPtr", "wOutP", "h", "n", "g", "g2", "nWall", "maxE",
@@ -226,8 +226,8 @@ private lemma extractWall_math {s : ExtractWallInput} {st : WeIncState}
       (∀ j : Fin (2 * Q - 2), ∃ z ∈ s.Z.toFinset, z ∈ Col j) ∧
       (∀ j : Fin (2 * Q - 2), ∀ i < Q, ∃ v ∈ Col j, v ∈ W.rowVerts i) := by
   intro Q medOf joinId arm1 arm2 W
-  set c1F : Fin (elemWallEdgePairs Q).length → ℕ := fun k => c1Of k.1
-  set c2F : Fin (elemWallEdgePairs Q).length → ℕ := fun k => c2Of k.1
+  wr_set c1F : Fin (elemWallEdgePairs Q).length → ℕ := fun k => c1Of k.1
+  wr_set c2F : Fin (elemWallEdgePairs Q).length → ℕ := fun k => c2Of k.1
   exact wall_of_branch_arms hQ hRg hRtop hW medOf joinId c1F c2F arm1 arm2
     (fun k => (hinvV.2.2.2.2.2.2.2.2 k.1 k.2).choose)
     (fun k => (hinvV.2.2.2.2.2.2.2.2 k.1 k.2).choose_spec.2.2.2.2)
@@ -235,7 +235,7 @@ private lemma extractWall_math {s : ExtractWallInput} {st : WeIncState}
     (fun k => let h := (we_edge_slot_ok' hall_slot k).1; ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩)
     (fun k => let h := (we_edge_slot_ok' hall_slot k).2; ⟨h.2.2.1, h.2.2.2.1, h.2.2.2.2.1, h.2.2.2.2.2⟩)
     (fun k₁ k₂ b₁ b₂ hne hep v hv1 hv2 => by
-      set u : ℕ := if b₁ then (elemWallEdgePairs Q)[k₁].2 else (elemWallEdgePairs Q)[k₁].1
+      wr_set u : ℕ := if b₁ then (elemWallEdgePairs Q)[k₁].2 else (elemWallEdgePairs Q)[k₁].1
       have hu_lt : u < 2 * Q * Q := by
         dsimp [u]; cases b₁; exact (elemWallEdgePairs_lt_2QQ k₁).1; exact (elemWallEdgePairs_lt_2QQ k₁).2
       have hmem1 : k₁.1 ∈ weIncList Q (elemWallEdgePairs Q).length u := by
@@ -364,7 +364,7 @@ lemma extractWall_stage4 {w : ℕ} {p : Program} {emitWP Kinc : ℕ}
     nWall maxE maxE maxE maxE (6 * n) n gLocSz (8 * n) 2 incSz
   rw [← hsp_eq]
   sep_run
-  dsimp only [Q] at *; clear * - hbud; omega
+  dsimp only [Q] at *; clear * - hbud; wr_omega
 
 private lemma ew_prod_20 {A1 A2 A3 A4 A5 A6 A7 A8 A9 A10 A11 A12 A13 A14 A15 A16 A17 A18 A19 A20 : Assn} :
     [A1, A2, A3, A4, A5, A6, A7, A8, A9, A10, A11, A12, A13, A14, A15, A16, A17, A18, A19, A20].prod =
@@ -471,13 +471,13 @@ lemma extractWall_stage3 {w : ℕ} {p : Program} {procAllP emitWP Kinc : ℕ}
           [jPtr, s.Q, wrPtr, wOutP, h] o.value) := by
   intro n Q g g2 nWall maxE gLocSz incSz sp bPtrs tPtrs boP cntP eP sdP cP joinIdsP
     medP a1OffP a1LenP a2OffP a2LenP poolP locIdP gLocP bfsBase curP incTank0 tStart jStart
-  set arms0 : WeArmTables :=
+  wr_set arms0 : WeArmTables :=
     ⟨List.replicate maxE 0, List.replicate maxE 0,
      List.replicate maxE 0, List.replicate maxE 0, List.replicate (6 * n) 0⟩
-  set paIn : WeProcessAllInput :=
+  wr_set paIn : WeProcessAllInput :=
     ⟨s.J, s.Z, s.R, s.W_row, Q, ⟨incCnt, incE, incSide, incC⟩, joinIds, c1Of, c2Of,
      List.replicate nWall 0, arms0, wrPtr, tStart, incTank0⟩
-  set cost : ℤ := ↑((2 * Kinc + 1500) * n + (4 * Kinc + 6000) * (Q * Q) + 120)
+  wr_set cost : ℤ := ↑((2 * Kinc + 1500) * n + (4 * Kinc + 6000) * (Q * Q) + 120)
   have hinc_eq : incTank0 + (5 * n + 2 * Q * Q) = h + sp := by
     dsimp only [incTank0, curP, bfsBase, gLocP, gLocSz, locIdP, poolP, a2LenP, a2OffP, a1LenP,
       a1OffP, medP, joinIdsP, cP, sdP, eP, cntP, boP, tPtrs, bPtrs, g2, nWall, maxE, sp,
@@ -488,7 +488,7 @@ lemma extractWall_stage3 {w : ℕ} {p : Program} {procAllP emitWP Kinc : ℕ}
     Nat.lt_of_le_of_lt (Nat.le_trans (Nat.le_add_right _ 2) (Nat.le_add_right _ _)) hincFit
   have hgFit : gLocP + (2 + 2 * n) < 2 ^ w :=
     Nat.lt_of_le_of_lt (Nat.le_add_right _ _) hbfsFit
-  set F : Assn := ([Assn.block wOutP (wallOutCap n Q), Assn.free (h + sp) s.r] ++
+  wr_set F : Assn := ([Assn.block wOutP (wallOutCap n Q), Assn.free (h + sp) s.r] ++
     [jStart ↦ s.W_row.joinEdges.length, Assn.list (jStart + 1) s.W_row.joinEdges] ++
     [Assn.list boP boOut] ++ [Assn.list joinIdsP joinIds]).prod
   refine ew_se_of_prod_eq
@@ -555,7 +555,7 @@ lemma extractWall_stage3 {w : ℕ} {p : Program} {procAllP emitWP Kinc : ℕ}
     rcases hargs_eq with ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
     subst hret0
     have hbud4 : (300 * ↑s.J.n + 1250 * ↑(s.Q * s.Q) + 150 : ℤ) ≤ budget - cost - 20 := by
-      dsimp only [cost, n, Q]; clear * - hbud; push_cast at hbud ⊢; linarith
+      dsimp only [cost, n, Q]; clear * - hbud; push_cast at hbud ⊢; wr_linarith
     have hst4 := ew_se_of_prod_eq
       (ew_unchunk_to_stage4
         (A2 := [Assn.block wOutP (wallOutCap n Q), Assn.free (h + sp) s.r])

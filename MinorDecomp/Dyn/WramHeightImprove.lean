@@ -35,14 +35,14 @@ section WramHeightSeq
 lemma seqH_step (c a i : ℕ) (hia : i < a) :
     seqH c a i = c * seqH c a (i + 1) := by
   unfold seqH
-  rw [show a + 2 - i = (a + 2 - (i + 1)) + 1 by omega, Nat.pow_succ, Nat.mul_comm]
+  rw [show a + 2 - i = (a + 2 - (i + 1)) + 1 by wr_omega, Nat.pow_succ, Nat.mul_comm]
 
 lemma seqN_step (c a i : ℕ) (hia : i < a) :
     seqN c a i = seqN c a (i + 1) * seqH c a (i + 1) := by
   unfold seqN seqH
   have h1 : triNum (a - i + 1) = triNum (a - (i + 1) + 1) + (a + 2 - (i + 1)) := by
-    have ha : a - i + 1 = (a - (i + 1) + 1) + 1 := by omega
-    have hb : a + 2 - (i + 1) = (a - (i + 1) + 1) + 1 := by omega
+    have ha : a - i + 1 = (a - (i + 1) + 1) + 1 := by wr_omega
+    have hb : a + 2 - (i + 1) = (a - (i + 1) + 1) + 1 := by wr_omega
     rw [ha, hb, triNum_succ]
   rw [h1, Nat.pow_add]
 
@@ -161,7 +161,7 @@ structure HiLongestPathIn where
 
 private lemma block_pop_one_hi (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -259,9 +259,9 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initJ : List ℕ, ⌜initJ.length = d.capSt - d.stJ0.length⌝ * Assn.list (pStJ + d.stJ0.length) initJ from rfl)
   sep_words
   have hpStN_end : d.stN0.length < d.capSt → pStN + d.capSt ≤ 2 ^ ws := fun hlt => by
-    have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpStJ_end : d.stN0.length < d.capSt → pStJ + d.capSt ≤ 2 ^ ws := fun hlt => by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pStN + d.stN0.length) h)
   sep_apply (Assn.list_le_block (a := pStJ + d.stJ0.length) h_1)
   sep_apply (show Assn.list pStN d.stN0 = Assn.list pStN (d.stN0 ++ []) from by simp)
@@ -292,15 +292,15 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hi_lt : i < d.side.length := hcond
     have hpushed_le : pushed.length ≤ i := by
       rw [hp_eq]; unfold hiFilterPushModel
-      exact le_trans (List.length_filter_le _ _) (by rw [List.length_take]; omega)
-    set s := d.side[i]'hi_lt
+      exact le_trans (List.length_filter_le _ _) (by rw [List.length_take]; wr_omega)
+    wr_set s := d.side[i]'hi_lt
     have hs_cap : s < d.cap := hside_cap s (List.getElem_mem hi_lt)
-    have hhs_get : d.heightList[s]'(by omega) = d.heightList.getD s 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hss_get : d.sizeList[s]'(by omega) = d.sizeList.getD s 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hpSd_i : pSide + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpH_s : pHeight + s < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpSz_s : pSize + s < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+    have hhs_get : d.heightList[s]'(by wr_omega) = d.heightList.getD s 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hss_get : d.sizeList[s]'(by wr_omega) = d.sizeList.getD s 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hpSd_i : pSide + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpH_s : pHeight + s < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpSz_s : pSize + s < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     have htake : d.side.take (i + 1) = d.side.take i ++ [s] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_lt, Option.toList_some]
     sep_step -- s := mem[pSide + i]
@@ -313,23 +313,23 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hss' : ss = d.sizeList.getD s 0 := by rw [hss, hss_get]
     subst hss'
     sep_step -- if hs < hNext
-    · have hbad : ¬ (d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext) := by omega
+    · have hbad : ¬ (d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext) := by wr_omega
       sep_step -- skip
       have hinv' : HiFilterInv d (i + 1) pushed := by
-        rw [HiFilterInv_def]; refine ⟨by omega, ?_⟩
+        rw [HiFilterInv_def]; refine ⟨by wr_omega, ?_⟩
         unfold hiFilterPushModel at hp_eq ⊢
         rw [htake, List.filter_append, ← hp_eq]
         simp only [List.filter_cons, hbad, decide_false, Bool.false_eq_true, ↓reduceIte,
           List.filter_nil, List.append_nil]
       sep_step -- i := i + 1
     · sep_step -- if ss < nNext
-      · have hok : d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext := ⟨by omega, hcond_2⟩
-        have hcurLen_lt : (d.stN0 ++ pushed).length < d.capSt := by simp; omega
-        have hpStN_t : pStN + (d.stN0 ++ pushed).length < 2 ^ ws := by have := hpStN_end (by omega); omega
-        have hpStJ_t : pStJ + (d.stN0 ++ pushed).length < 2 ^ ws := by have := hpStJ_end (by omega); omega
-        have ht1_ws : (d.stN0 ++ pushed).length + 1 < 2 ^ ws := by omega
+      · have hok : d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext := ⟨by wr_omega, hcond_2⟩
+        have hcurLen_lt : (d.stN0 ++ pushed).length < d.capSt := by simp; wr_omega
+        have hpStN_t : pStN + (d.stN0 ++ pushed).length < 2 ^ ws := by have := hpStN_end (by wr_omega); wr_omega
+        have hpStJ_t : pStJ + (d.stN0 ++ pushed).length < 2 ^ ws := by have := hpStJ_end (by wr_omega); wr_omega
+        have ht1_ws : (d.stN0 ++ pushed).length + 1 < 2 ^ ws := by wr_omega
         sep_step -- seq_assoc
-        sep_apply (block_pop_one_hi (pStN + (d.stN0 ++ pushed).length) (d.capSt - (d.stN0 ++ pushed).length) (by omega))
+        sep_apply (block_pop_one_hi (pStN + (d.stN0 ++ pushed).length) (d.capSt - (d.stN0 ++ pushed).length) (by wr_omega))
         sep_step -- mem[pStN + top] := s
         sep_apply (show Assn.list pStN (d.stN0 ++ pushed) * Assn.list (pStN + (d.stN0 ++ pushed).length) [s] =
           Assn.list pStN (d.stN0 ++ (pushed ++ [s])) from by rw [← Assn.list_append, List.append_assoc])
@@ -337,7 +337,7 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.block (pStN + (d.stN0 ++ (pushed ++ [s])).length) (d.capSt - (d.stN0 ++ (pushed ++ [s])).length) from by
           simp [Nat.add_assoc, Nat.sub_sub])
         sep_step -- seq_assoc
-        sep_apply (block_pop_one_hi (pStJ + (d.stN0 ++ pushed).length) (d.capSt - (d.stN0 ++ pushed).length) (by omega))
+        sep_apply (block_pop_one_hi (pStJ + (d.stN0 ++ pushed).length) (d.capSt - (d.stN0 ++ pushed).length) (by wr_omega))
         sep_step -- mem[pStJ + top] := j1
         sep_apply (show Assn.list pStJ (d.stJ0 ++ List.replicate pushed.length d.j1) *
             Assn.list (pStJ + (d.stN0 ++ pushed).length) [d.j1] =
@@ -351,18 +351,18 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
           simp [Nat.add_assoc, Nat.sub_sub])
         sep_step -- top := top + 1
         have hinv' : HiFilterInv d (i + 1) (pushed ++ [s]) := by
-          rw [HiFilterInv_def]; refine ⟨by omega, ?_⟩
+          rw [HiFilterInv_def]; refine ⟨by wr_omega, ?_⟩
           unfold hiFilterPushModel at hp_eq ⊢
           rw [htake, List.filter_append, ← hp_eq, List.filter_cons]
           have hdec : decide (d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext) = true :=
             decide_eq_true hok
           simp only [hdec, ↓reduceIte, List.filter_nil]
-        have ht_eq : (d.stN0 ++ pushed).length + 1 = (d.stN0 ++ (pushed ++ [s])).length := by simp; omega
+        have ht_eq : (d.stN0 ++ pushed).length + 1 = (d.stN0 ++ (pushed ++ [s])).length := by simp; wr_omega
         sep_step -- i := i + 1
-      · have hbad : ¬ (d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext) := by omega
+      · have hbad : ¬ (d.hNext ≤ d.heightList.getD s 0 ∧ d.sizeList.getD s 0 < d.nNext) := by wr_omega
         sep_step -- skip
         have hinv' : HiFilterInv d (i + 1) pushed := by
-          rw [HiFilterInv_def]; refine ⟨by omega, ?_⟩
+          rw [HiFilterInv_def]; refine ⟨by wr_omega, ?_⟩
           unfold hiFilterPushModel at hp_eq ⊢
           rw [htake, List.filter_append, ← hp_eq]
           simp only [List.filter_cons, hbad, decide_false, Bool.false_eq_true, ↓reduceIte,
@@ -370,7 +370,7 @@ theorem hiFilterPush_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- i := i + 1
   · rw [HiFilterInv_def] at hinv
     rcases hinv with ⟨hi_le, hp_eq⟩
-    have hi_eq : i = d.side.length := by omega
+    have hi_eq : i = d.side.length := by wr_omega
     subst hi_eq; rw [List.take_length] at hp_eq; subst hp_eq
     sep_apply (show Assn.block (pStJ + (d.stN0 ++ hiFilterPushModel d.side d.heightList d.sizeList d.hNext d.nNext).length)
         (d.capSt - (d.stN0 ++ hiFilterPushModel d.side d.heightList d.sizeList d.hNext d.nNext).length) =

@@ -125,8 +125,8 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP)
   sep_step; sep_step; sep_step
   have hlen_eH := hV.len_eIncHead
-  have hhd_g : S.eIncHead[he]'(by omega) = S.eIncHead.getD he 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hhd_g : S.eIncHead[he]'(by wr_omega) = S.eIncHead.getD he 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_step
   rw [hhd_g, hsll.head_eq] at hcur; subst hcur
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
@@ -161,14 +161,14 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
       have hgx_lt : vGlob.getD (S.incV.getD s 0) 0 < gM.length := by
         rw [hinv.lenGM]; exact hvgB _ hlv_mem
       have hlen_sum : done.length + (rest.length + 1) = (S.eSlots he).length := by
-        have := congrArg List.length hinv.split; simp at this; omega
-      have htc_lt : tLen + done.length < tc.length := by rw [hinv.lenTC]; omega
+        have := congrArg List.length hinv.split; simp at this; wr_omega
+      have htc_lt : tLen + done.length < tc.length := by rw [hinv.lenTC]; wr_omega
       have hlen_incV := hV.len_incV
       have hlen_eiN := hV.len_eiNext
-      have hlv_g : S.incV[s]'(by omega) = S.incV.getD s 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-      have hnx_g : S.eiNext[s]'(by omega) = S.eiNext.getD s 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      have hlv_g : S.incV[s]'(by wr_omega) = S.incV.getD s 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+      have hnx_g : S.eiNext[s]'(by wr_omega) = S.eiNext.getD s 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
       have hnx_eq : S.eiNext.getD s 0 = rest.headD 0 := by
         cases rest with
         | nil =>
@@ -178,20 +178,20 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
         | cons s' rest' =>
           have hk : done.length + 1 < (S.eSlots he).length := by rw [hinv.split]; simp
           have hst := hsll.step done.length hk
-          have h1 : (S.eSlots he)[done.length]'(by omega) = s := by simp [hinv.split]
+          have h1 : (S.eSlots he)[done.length]'(by wr_omega) = s := by simp [hinv.split]
           have h2 : (S.eSlots he)[done.length + 1]'hk = s' := by
             simp [hinv.split, List.getElem_append_right]
           rw [h1, h2] at hst; exact hst
       sep_step; rw [hlv_g] at hlv; subst hlv
-      set lv := S.incV.getD s 0
+      wr_set lv := S.incV.getD s 0
       have hgx_g : vGlob[lv]'(by rw [hvgLen]; exact hlv_ltV) = vGlob.getD lv 0 := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by rw [hvgLen]; exact hlv_ltV)]; rfl
       sep_step; rw [hgx_g]
-      set gx := vGlob.getD lv 0
+      wr_set gx := vGlob.getD lv 0
       sep_step; sep_step; sep_step
       sep_step; rw [hnx_g, hnx_eq]
-      set gM' := gM.set gx (lv + 1)
-      set tc' := tc.set (tLen + done.length) gx
+      wr_set gM' := gM.set gx (lv + 1)
+      wr_set tc' := tc.set (tLen + done.length) gx
       sep_exists (done ++ [s], rest, gM', tc', lv, gx)
       · refine ⟨by rw [hinv.split]; simp, by simp [gM', hinv.lenGM], by simp [tc', hinv.lenTC], ?_, ?_, ?_, ?_⟩
         · intro x hx
@@ -213,13 +213,13 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
           dsimp only [gM']; rw [hg_getD_set_ne hne]
           exact hinv.unmarked gx' fun x hx => hnot x (List.mem_append_left _ hx)
         · intro i hi
-          dsimp only [tc']; rw [hg_getD_set_ne (by omega)]; exact hinv.tc_old i hi
+          dsimp only [tc']; rw [hg_getD_set_ne (by wr_omega)]; exact hinv.tc_old i hi
         · intro i hi
           simp only [List.length_append, List.length_singleton] at hi
           by_cases hil : i < done.length
-          · dsimp only [tc']; rw [hg_getD_set_ne (by omega), List.getElem_append_left hil]
+          · dsimp only [tc']; rw [hg_getD_set_ne (by wr_omega), List.getElem_append_left hil]
             exact hinv.tc_new i hil
-          · have hieq : i = done.length := by omega
+          · have hieq : i = done.length := by wr_omega
             subst i
             dsimp only [tc']; rw [hg_getD_set_self htc_lt, List.getElem_append_right (le_refl _)]
             simp [gx, lv]
@@ -228,7 +228,7 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
       | nil => rfl
       | cons s _ =>
         have := (hsll.bounds s (by rw [hinv.split]; simp)).1
-        simp [List.headD] at hcond; omega
+        simp [List.headD] at hcond; wr_omega
     subst hnil
     have hdone_eq : done = S.eSlots he := by simpa using hinv.split.symm
     have hdone_len : done.length = (S.toHGraph.inc he).card := by rw [hdone_eq, hcard_eq]
@@ -245,9 +245,9 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
     have htc_range : ∀ i, tLen ≤ i → i < tLen + (S.toHGraph.inc he).card →
         tc.getD i 0 < gMark.length ∧
         ∃ lv ∈ S.toHGraph.inc he, vGlob.getD lv 0 = tc.getD i 0 := fun i hi1 hi2 => by
-      have hj : i - tLen < done.length := by omega
+      have hj : i - tLen < done.length := by wr_omega
       have h1 := hinv.tc_new (i - tLen) hj
-      have hadd : tLen + (i - tLen) = i := by omega
+      have hadd : tLen + (i - tLen) = i := by wr_omega
       rw [hadd] at h1
       have hs_mem : done[i - tLen]'hj ∈ S.eSlots he := hdone_eq ▸ List.getElem_mem hj
       exact ⟨by rw [h1]; exact hvgB _ (hmem_inc _ hs_mem),
@@ -257,7 +257,7 @@ theorem sbdMarkEdgeGlob_meets {w : ℕ} {p : Program} {f : ℕ}
       simp only [HGState.toHGraph, List.mem_toFinset, List.mem_map] at hlv
       obtain ⟨s, hs, rfl⟩ := hlv
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem (hdone_eq ▸ hs)
-      exact ⟨tLen + j, by omega, by omega, hinv.tc_new j hj⟩
+      exact ⟨tLen + j, by wr_omega, by wr_omega, hinv.tc_new j hj⟩
     sep_apply (hgAssn_unfold L S).symm
     sep_run
   · refine ⟨by simp, rfl, rfl, fun _ h => (List.not_mem_nil h).elim, fun _ _ => rfl,
@@ -310,27 +310,27 @@ theorem sbdClearGlobMarks_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun q => tLen - q.1)
     from (0, gMark, 0)
     with ⟨i, gM, gx_r⟩
-  · have hi_tc : i < touched.length := by omega
+  · have hi_tc : i < touched.length := by wr_omega
     have hgx_lt : touched.getD i 0 < gM.length := by rw [hinv.lenGM]; exact htcB i hcond
     have hgx_g : touched.getD i 0 = touched[i]'hi_tc := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hi_tc]; rfl
     sep_step; rw [← hgx_g]
     sep_step; sep_step
-    · refine ⟨by omega, by simp [hinv.lenGM], ?_, ?_⟩
+    · refine ⟨by wr_omega, by simp [hinv.lenGM], ?_, ?_⟩
       · intro j hj
         by_cases hji : j = i
         · subst j; exact hg_getD_set_self hgx_lt
         · by_cases heq : touched.getD i 0 = touched.getD j 0
           · rw [← heq]; exact hg_getD_set_self hgx_lt
-          · rw [hg_getD_set_ne heq]; exact hinv.cleared j (by omega)
+          · rw [hg_getD_set_ne heq]; exact hinv.cleared j (by wr_omega)
       · intro gx hgx hne
         by_cases heq : touched.getD i 0 = gx
         · rw [← heq, hg_getD_set_self hgx_lt] at hne; exact (hne rfl).elim
         · rw [hg_getD_set_ne heq] at hne
           obtain ⟨j, hj1, hj2, hj3⟩ := hinv.other gx hgx hne
           have hji : j ≠ i := fun h => heq (h ▸ hj3)
-          exact ⟨j, by omega, hj2, hj3⟩
-  · have hieq : i = tLen := by have := hinv.hi; omega
+          exact ⟨j, by wr_omega, hj2, hj3⟩
+  · have hieq : i = tLen := by have := hinv.hi; wr_omega
     subst i
     have hzero : gM = List.replicate gMark.length 0 := by
       apply List.ext_getElem (by rw [hinv.lenGM, List.length_replicate])
@@ -340,11 +340,11 @@ theorem sbdClearGlobMarks_meets {w : ℕ} {p : Program} {f : ℕ}
       have hget : gM.getD gx 0 ≠ 0 := by
         rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem h1]; exact hne
       have hlgm := hinv.lenGM
-      obtain ⟨j, hj1, hj2, _⟩ := hinv.other gx (by omega) hget
-      omega
+      obtain ⟨j, hj1, hj2, _⟩ := hinv.other gx (by wr_omega) hget
+      wr_omega
     rw [hzero]
     sep_run
-  · refine ⟨Nat.zero_le _, rfl, fun _ hj => by omega, fun gx hgx hne => ?_⟩
+  · refine ⟨Nat.zero_le _, rfl, fun _ hj => by wr_omega, fun gx hgx hne => ?_⟩
     obtain ⟨j, hj, hj2⟩ := hnz gx hgx hne
     exact ⟨j, Nat.zero_le _, hj, hj2⟩
 
@@ -505,8 +505,8 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP)
   sep_step; sep_step; sep_step
   have hlen_eH := hV.len_eIncHead
-  have hhd_g : S.eIncHead[heSrc]'(by omega) = S.eIncHead.getD heSrc 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hhd_g : S.eIncHead[heSrc]'(by wr_omega) = S.eIncHead.getD heSrc 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_step
   rw [hhd_g, hsll.head_eq] at hcur; subst hcur
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
@@ -536,7 +536,7 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
       have hs_b := hsll.bounds s hs_mem
       have hs_ltI : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hlen_sum : done.length + (rest.length + 1) = (S.eSlots heSrc).length := by
-        have := congrArg List.length hinv.split; simp at this; omega
+        have := congrArg List.length hinv.split; simp at this; wr_omega
       have hV1 := hinv.valid
       have hcapV1 := hinv.capV
       have hcapE1 := hinv.capE
@@ -558,29 +558,29 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
         | cons s' rest' =>
           have hk : done.length + 1 < (S.eSlots heSrc).length := by rw [hinv.split]; simp
           have hst := hsll.step done.length hk
-          have h1 : (S.eSlots heSrc)[done.length]'(by omega) = s := by simp [hinv.split]
+          have h1 : (S.eSlots heSrc)[done.length]'(by wr_omega) = s := by simp [hinv.split]
           have h2 : (S.eSlots heSrc)[done.length + 1]'hk = s' := by
             simp [hinv.split, List.getElem_append_right]
           rw [h1, h2] at hst; exact hst
       sep_apply (hgAssn_unfold L S₁)
       have hlen_incV1 := hV1.len_incV
       have hlen_eiN1 := hV1.len_eiNext
-      have hlu_g : S₁.incV[s]'(by omega) = S₁.incV.getD s 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-      have hnx_g : S₁.eiNext[s]'(by omega) = S₁.eiNext.getD s 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      have hlu_g : S₁.incV[s]'(by wr_omega) = S₁.incV.getD s 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+      have hnx_g : S₁.eiNext[s]'(by wr_omega) = S₁.eiNext.getD s 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
       sep_step; rw [hlu_g, hpres_s.1] at hlu; subst hlu
       sep_step; rw [hnx_g, hpres_s.2, hnx_eq] at hnxt; subst hnxt
       sep_apply (hgAssn_unfold L S₁).symm
-      set lu := S.incV.getD s 0
+      wr_set lu := S.incV.getD s 0
       have hlen_vG := hinv.lenVG
       have hlen_gM := hinv.lenGM
-      have hgx_g : vG[lu]'(by omega) = vG.getD lu 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      have hgx_g : vG[lu]'(by wr_omega) = vG.getD lu 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
       sep_step; rw [hgx_g, hvg_lu]
-      set gx := vGlob.getD lu 0
-      have hm_g : gM[gx]'(by omega) = gM.getD gx 0 := by
-        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+      wr_set gx := vGlob.getD lu 0
+      have hm_g : gM[gx]'(by wr_omega) = gM.getD gx 0 := by
+        rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
       sep_step; rw [hm_g]
       have hgx_not_done : gx ∉ (S₁.toHGraph.inc heDst).image (fun lv => vG.getD lv 0) := by
         rw [hinv.dst_img, List.mem_toFinset, List.mem_map]
@@ -591,56 +591,56 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
           exact fun h => hmap.2.2 _ (List.mem_map.mpr ⟨x, hx, rfl⟩) _ List.mem_cons_self h
         exact hne_v (hSrcInj _ (hmem_inc x hx_mem) _ hlu_mem heq)
       have hDst1 : heDst ∈ S₁.toHGraph.edges := by rw [hinv.edges]; exact hDst
-      have hcapI_ok : S₁.incNext < S₁.capI := by omega
-      have htot_ok : S₁.totalInc + 1 < 2 ^ w := by omega
-      have hLvD : L.vDegP + S₁.capV < 2 ^ w := by omega
-      have hLvH : L.vIncHeadP + S₁.capV < 2 ^ w := by omega
-      have hLeS : L.eSizeP + S₁.capE < 2 ^ w := by omega
-      have hLeH : L.eIncHeadP + S₁.capE < 2 ^ w := by omega
-      have hLiV : L.incVP + S₁.capI < 2 ^ w := by omega
-      have hLiE : L.incEP + S₁.capI < 2 ^ w := by omega
-      have hLviP : L.viPrevP + S₁.capI < 2 ^ w := by omega
-      have hLviN : L.viNextP + S₁.capI < 2 ^ w := by omega
-      have hLeiN : L.eiNextP + S₁.capI < 2 ^ w := by omega
+      have hcapI_ok : S₁.incNext < S₁.capI := by wr_omega
+      have htot_ok : S₁.totalInc + 1 < 2 ^ w := by wr_omega
+      have hLvD : L.vDegP + S₁.capV < 2 ^ w := by wr_omega
+      have hLvH : L.vIncHeadP + S₁.capV < 2 ^ w := by wr_omega
+      have hLeS : L.eSizeP + S₁.capE < 2 ^ w := by wr_omega
+      have hLeH : L.eIncHeadP + S₁.capE < 2 ^ w := by wr_omega
+      have hLiV : L.incVP + S₁.capI < 2 ^ w := by wr_omega
+      have hLiE : L.incEP + S₁.capI < 2 ^ w := by wr_omega
+      have hLviP : L.viPrevP + S₁.capI < 2 ^ w := by wr_omega
+      have hLviN : L.viNextP + S₁.capI < 2 ^ w := by wr_omega
+      have hLeiN : L.eiNextP + S₁.capI < 2 ^ w := by wr_omega
       have hsz_dst_w : S₁.eSize.getD heDst 0 + 1 < 2 ^ w := by
         have h1 := hV1.eSize_eq_card_inc hDst1
         have h2 : (S₁.toHGraph.inc heDst).card ≤ S₁.totalInc := by
           rw [hV1.totalInc_eq]
           exact Finset.single_le_sum (f := fun e => (S₁.toHGraph.inc e).card) (fun _ _ => Nat.zero_le _) hDst1
-        omega
+        wr_omega
       sep_step
       · -- `0 < gM.getD gx 0`: reuse existing `lv := gM.getD gx 0 - 1`
-        set lv := gM.getD gx 0 - 1
+        wr_set lv := gM.getD gx 0 - 1
         have hlv_inv := hinv.gM_inv gx hgx_lt hcond_1
-        have hlv_ltV : lv < S₁.capV := by have := hinv.vN_hi; omega
+        have hlv_ltV : lv < S₁.capV := by have := hinv.vN_hi; wr_omega
         have hlv_not_dst : lv ∉ S₁.toHGraph.inc heDst := fun hm =>
           hgx_not_done (Finset.mem_image.mpr ⟨lv, hm, hlv_inv.2⟩)
         have hdeg_lv : S₁.vDeg.getD lv 0 + 1 < 2 ^ w := by
-          have hd1 := hinv.vDeg_le lv (by omega); rw [ite_eq_right hlv_not_dst] at hd1
-          have := hdegW lv (by omega); omega
+          have hd1 := hinv.vDeg_le lv (by wr_omega); rw [ite_eq_right hlv_not_dst] at hd1
+          have := hdegW lv (by wr_omega); wr_omega
         sep_step
         sep_step from (L, S₁, heDst, lv)
         sep_step
-        set S₂ := S₁.addInc heDst lv
+        wr_set S₂ := S₁.addInc heDst lv
         sep_exists (S₂, done ++ [s], rest, vG, gM, tc, vN, tL, lu, rest.headD 0, gx, gM.getD gx 0, lv, S₁.incNext)
         · refine ⟨by rw [hinv.split]; simp, by assumption, hcapV1, hcapE1, hcapI1, hinv.edgeNext,
-            by dsimp only [S₂, HGState.addInc]; simp; omega,
-            by dsimp only [S₂, HGState.addInc]; simp; omega,
+            by dsimp only [S₂, HGState.addInc]; simp; wr_omega,
+            by dsimp only [S₂, HGState.addInc]; simp; wr_omega,
             by rw [‹S₂.toHGraph.edges = S₁.toHGraph.edges›, hinv.edges],
             fun e' hne => by rw [‹∀ e' ≠ heDst, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› e' hne, hinv.inc_other e' hne],
-            ?_, ?_, hinv.lenVG, hinv.lenGM, hinv.lenTC, hinv.vN_lo, by have := hinv.vN_hi; simp; omega,
-            hinv.tL_lo, by have := hinv.tL_hi; simp; omega, hinv.vG_old, ?_, ?_, hinv.gM_mono, hinv.gM_inv,
+            ?_, ?_, hinv.lenVG, hinv.lenGM, hinv.lenTC, hinv.vN_lo, by have := hinv.vN_hi; simp; wr_omega,
+            hinv.tL_lo, by have := hinv.tL_hi; simp; wr_omega, hinv.vG_old, ?_, ?_, hinv.gM_mono, hinv.gM_inv,
             hinv.gM_new, hinv.tc_b, hinv.tc_nz⟩
           · intro u hu
             have hdeg2 : S₂.vDeg.getD u 0 = if u = lv then S₁.vDeg.getD lv 0 + 1 else S₁.vDeg.getD u 0 := by
               dsimp only [S₂, HGState.addInc]
               by_cases huv : u = lv
-              · subst u; rw [ite_eq_left rfl, hg_getD_set_self (by rw [hV1.len_vDeg]; omega)]
+              · subst u; rw [ite_eq_left rfl, hg_getD_set_self (by rw [hV1.len_vDeg]; wr_omega)]
               · rw [ite_eq_right huv, hg_getD_set_ne (Ne.symm huv)]
             rw [hdeg2, ‹S₂.toHGraph.inc heDst = insert lv (S₁.toHGraph.inc heDst)›]
             by_cases huv : u = lv
             · subst u; rw [ite_eq_left rfl, ite_eq_left (Finset.mem_insert_self _ _)]
-              have hd1 := hinv.vDeg_le lv hu; rw [ite_eq_right hlv_not_dst] at hd1; omega
+              have hd1 := hinv.vDeg_le lv hu; rw [ite_eq_right hlv_not_dst] at hd1; wr_omega
             · rw [ite_eq_right huv]
               have hd1 := hinv.vDeg_le u hu
               have hm : (u ∈ insert lv (S₁.toHGraph.inc heDst)) ↔ (u ∈ S₁.toHGraph.inc heDst) := by simp [huv]
@@ -649,59 +649,59 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
               · rw [ite_eq_right hmem] at hd1; rw [ite_eq_right (by tauto)]; exact hd1
           · intro x hx
             have hx_lt : x < S₁.incNext := by
-              have := (hsll.bounds x (by rw [hinv.split]; simp [hx])).2; omega
-            have hne_x : S₁.incNext ≠ x := by omega
+              have := (hsll.bounds x (by rw [hinv.split]; simp [hx])).2; wr_omega
+            have hne_x : S₁.incNext ≠ x := by wr_omega
             have hpx := hinv.slots_pres x (List.mem_cons_of_mem s hx)
             exact ⟨by dsimp only [S₂, HGState.addInc]; rw [hg_getD_set_ne hne_x]; exact hpx.1,
                    by dsimp only [S₂, HGState.addInc]; rw [hg_getD_set_ne hne_x]; exact hpx.2⟩
           · intro u hu
             rw [‹S₂.toHGraph.inc heDst = insert lv (S₁.toHGraph.inc heDst)›, Finset.mem_insert] at hu
             rcases hu with rfl | hu
-            · exact ⟨hlv_inv.1, by rw [hlv_inv.2]; exact hgx_lt, by rw [hlv_inv.2]; dsimp only [lv]; omega⟩
+            · exact ⟨hlv_inv.1, by rw [hlv_inv.2]; exact hgx_lt, by rw [hlv_inv.2]; dsimp only [lv]; wr_omega⟩
             · exact hinv.dst_props u hu
           · rw [‹S₂.toHGraph.inc heDst = insert lv (S₁.toHGraph.inc heDst)›, Finset.image_insert,
               hlv_inv.2, hinv.dst_img]
             ext z; simp [gx, lu]
       · -- `gM.getD gx 0 = 0`: allocate fresh `lv := vN`
-        have hvN_ltV : vN < S₁.capV := by have := hinv.vN_hi; omega
-        have hvN_ltVG : vN < vG.length := by rw [hinv.lenVG, hvgLen]; omega
+        have hvN_ltV : vN < S₁.capV := by have := hinv.vN_hi; wr_omega
+        have hvN_ltVG : vN < vG.length := by rw [hinv.lenVG, hvgLen]; wr_omega
         have hgm_lt : gx < gM.length := by rw [hinv.lenGM]; exact hgx_lt
-        have htL_lt : tL < tc.length := by rw [hinv.lenTC]; have := hinv.tL_hi; omega
+        have htL_lt : tL < tc.length := by rw [hinv.lenTC]; have := hinv.tL_hi; wr_omega
         have hvN_not_dst : vN ∉ S₁.toHGraph.inc heDst := fun hm =>
           (Nat.lt_irrefl vN) (hinv.dst_props vN hm).1
         have hdeg_vN : S₁.vDeg.getD vN 0 + 1 < 2 ^ w := by
-          have hd1 := hinv.vDeg_le vN (by omega); rw [ite_eq_right hvN_not_dst] at hd1
-          have := hdegW vN (by omega); omega
-        have hvN_w : vN + 1 < 2 ^ w := by have := hinv.vN_hi; omega
-        have htL_w : tL + 1 < 2 ^ w := by have := hinv.tL_hi; omega
+          have hd1 := hinv.vDeg_le vN (by wr_omega); rw [ite_eq_right hvN_not_dst] at hd1
+          have := hdegW vN (by wr_omega); wr_omega
+        have hvN_w : vN + 1 < 2 ^ w := by have := hinv.vN_hi; wr_omega
+        have htL_w : tL + 1 < 2 ^ w := by have := hinv.tL_hi; wr_omega
         have hlen_tc := hinv.lenTC
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
         sep_step; sep_step; sep_step; sep_step; sep_step
         sep_step from (L, S₁, heDst, vN)
         sep_step
-        set S₂ := S₁.addInc heDst vN
-        set vG' := vG.set vN gx
-        set gM' := gM.set gx (vN + 1)
-        set tc' := tc.set tL gx
+        wr_set S₂ := S₁.addInc heDst vN
+        wr_set vG' := vG.set vN gx
+        wr_set gM' := gM.set gx (vN + 1)
+        wr_set tc' := tc.set tL gx
         sep_exists (S₂, done ++ [s], rest, vG', gM', tc', vN + 1, tL + 1, lu, rest.headD 0, gx, gM.getD gx 0, vN, S₁.incNext)
         · refine ⟨by rw [hinv.split]; simp, by assumption, hcapV1, hcapE1, hcapI1, hinv.edgeNext,
-            by dsimp only [S₂, HGState.addInc]; simp; omega,
-            by dsimp only [S₂, HGState.addInc]; simp; omega,
+            by dsimp only [S₂, HGState.addInc]; simp; wr_omega,
+            by dsimp only [S₂, HGState.addInc]; simp; wr_omega,
             by rw [‹S₂.toHGraph.edges = S₁.toHGraph.edges›, hinv.edges],
             fun e' hne => by rw [‹∀ e' ≠ heDst, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› e' hne, hinv.inc_other e' hne],
             ?_, ?_, by simp [vG', hinv.lenVG], by simp [gM', hinv.lenGM], by simp [tc', hinv.lenTC],
-            by have := hinv.vN_lo; omega, by have := hinv.vN_hi; simp; omega,
-            by have := hinv.tL_lo; omega, by have := hinv.tL_hi; simp; omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+            by have := hinv.vN_lo; wr_omega, by have := hinv.vN_hi; simp; wr_omega,
+            by have := hinv.tL_lo; wr_omega, by have := hinv.tL_hi; simp; wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · intro u hu
             have hdeg2 : S₂.vDeg.getD u 0 = if u = vN then S₁.vDeg.getD vN 0 + 1 else S₁.vDeg.getD u 0 := by
               dsimp only [S₂, HGState.addInc]
               by_cases huv : u = vN
-              · subst u; rw [ite_eq_left rfl, hg_getD_set_self (by rw [hV1.len_vDeg]; omega)]
+              · subst u; rw [ite_eq_left rfl, hg_getD_set_self (by rw [hV1.len_vDeg]; wr_omega)]
               · rw [ite_eq_right huv, hg_getD_set_ne (Ne.symm huv)]
             rw [hdeg2, ‹S₂.toHGraph.inc heDst = insert vN (S₁.toHGraph.inc heDst)›]
             by_cases huv : u = vN
             · subst u; rw [ite_eq_left rfl, ite_eq_left (Finset.mem_insert_self _ _)]
-              have hd1 := hinv.vDeg_le vN hu; rw [ite_eq_right hvN_not_dst] at hd1; omega
+              have hd1 := hinv.vDeg_le vN hu; rw [ite_eq_right hvN_not_dst] at hd1; wr_omega
             · rw [ite_eq_right huv]
               have hd1 := hinv.vDeg_le u hu
               have hm : (u ∈ insert vN (S₁.toHGraph.inc heDst)) ↔ (u ∈ S₁.toHGraph.inc heDst) := by simp [huv]
@@ -710,48 +710,48 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
               · rw [ite_eq_right hmem] at hd1; rw [ite_eq_right (by tauto)]; exact hd1
           · intro x hx
             have hx_lt : x < S₁.incNext := by
-              have := (hsll.bounds x (by rw [hinv.split]; simp [hx])).2; omega
-            have hne_x : S₁.incNext ≠ x := by omega
+              have := (hsll.bounds x (by rw [hinv.split]; simp [hx])).2; wr_omega
+            have hne_x : S₁.incNext ≠ x := by wr_omega
             have hpx := hinv.slots_pres x (List.mem_cons_of_mem s hx)
             exact ⟨by dsimp only [S₂, HGState.addInc]; rw [hg_getD_set_ne hne_x]; exact hpx.1,
                    by dsimp only [S₂, HGState.addInc]; rw [hg_getD_set_ne hne_x]; exact hpx.2⟩
           · intro lv hlv
-            have hne : vN ≠ lv := by have := hinv.vN_lo; omega
+            have hne : vN ≠ lv := by have := hinv.vN_lo; wr_omega
             dsimp only [vG']; rw [hg_getD_set_ne hne]; exact hinv.vG_old lv hlv
           · intro u hu
             rw [‹S₂.toHGraph.inc heDst = insert vN (S₁.toHGraph.inc heDst)›, Finset.mem_insert] at hu
             rcases hu with hu_eq | hu
             · subst u
               have hvG_vN : vG'.getD vN 0 = gx := hg_getD_set_self hvN_ltVG
-              exact ⟨by omega, by rw [hvG_vN]; exact hgx_lt, by rw [hvG_vN]; exact hg_getD_set_self hgm_lt⟩
+              exact ⟨by wr_omega, by rw [hvG_vN]; exact hgx_lt, by rw [hvG_vN]; exact hg_getD_set_self hgm_lt⟩
             · have hp := hinv.dst_props u hu
-              have hne_u : vN ≠ u := by omega
+              have hne_u : vN ≠ u := by wr_omega
               have hvG_u : vG'.getD u 0 = vG.getD u 0 := hg_getD_set_ne hne_u
               have hne_gx : gx ≠ vG.getD u 0 := fun heq => by
-                have := hp.2.2; rw [← heq] at this; omega
-              exact ⟨by omega, by rw [hvG_u]; exact hp.2.1,
+                have := hp.2.2; rw [← heq] at this; wr_omega
+              exact ⟨by wr_omega, by rw [hvG_u]; exact hp.2.1,
                      by rw [hvG_u]; dsimp only [gM']; rw [hg_getD_set_ne hne_gx]; exact hp.2.2⟩
           · rw [‹S₂.toHGraph.inc heDst = insert vN (S₁.toHGraph.inc heDst)›, Finset.image_insert]
             have hvG_vN : vG'.getD vN 0 = gx := hg_getD_set_self hvN_ltVG
             have himg_eq : (S₁.toHGraph.inc heDst).image (fun u => vG'.getD u 0) =
                 (S₁.toHGraph.inc heDst).image (fun u => vG.getD u 0) :=
-              Finset.image_congr fun u hu => hg_getD_set_ne (by have := (hinv.dst_props u hu).1; omega)
+              Finset.image_congr fun u hu => hg_getD_set_ne (by have := (hinv.dst_props u hu).1; wr_omega)
             rw [hvG_vN, himg_eq, hinv.dst_img]
             ext z; simp [gx, lu]
           · intro gx' hgx' hpos
             have hne : gx ≠ gx' := fun heq => by
-              have h1 := hinv.gM_mono gx' hgx' hpos; rw [← heq] at h1 hpos; omega
+              have h1 := hinv.gM_mono gx' hgx' hpos; rw [← heq] at h1 hpos; wr_omega
             dsimp only [gM']; rw [hg_getD_set_ne hne]; exact hinv.gM_mono gx' hgx' hpos
           · intro gx' hgx' hpos
             by_cases heq : gx = gx'
             · subst heq
               dsimp only [gM'] at hpos ⊢
               rw [hg_getD_set_self hgm_lt, Nat.add_sub_cancel]
-              exact ⟨by omega, hg_getD_set_self hvN_ltVG⟩
+              exact ⟨by wr_omega, hg_getD_set_self hvN_ltVG⟩
             · dsimp only [gM'] at hpos ⊢
               rw [hg_getD_set_ne heq] at hpos ⊢
               have hi := hinv.gM_inv gx' hgx' hpos
-              exact ⟨by omega, by dsimp only [vG']; rw [hg_getD_set_ne (by omega)]; exact hi.2⟩
+              exact ⟨by wr_omega, by dsimp only [vG']; rw [hg_getD_set_ne (by wr_omega)]; exact hi.2⟩
           · intro gx' hgx' h0 hpos
             by_cases heq : gx = gx'
             · subst heq
@@ -764,19 +764,19 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
           · intro i hi
             by_cases heq : i = tL
             · subst i; dsimp only [tc']; rw [hg_getD_set_self htL_lt]; exact hgx_lt
-            · dsimp only [tc']; rw [hg_getD_set_ne (Ne.symm heq)]; exact hinv.tc_b i (by omega)
+            · dsimp only [tc']; rw [hg_getD_set_ne (Ne.symm heq)]; exact hinv.tc_b i (by wr_omega)
           · intro gx' hgx' hne
             by_cases heq : gx = gx'
-            · subst heq; exact ⟨tL, by omega, hg_getD_set_self htL_lt⟩
+            · subst heq; exact ⟨tL, by wr_omega, hg_getD_set_self htL_lt⟩
             · dsimp only [gM'] at hne; rw [hg_getD_set_ne heq] at hne
               obtain ⟨j, hj1, hj2⟩ := hinv.tc_nz gx' hgx' hne
-              exact ⟨j, by omega, by dsimp only [tc']; rw [hg_getD_set_ne (by omega)]; exact hj2⟩
+              exact ⟨j, by wr_omega, by dsimp only [tc']; rw [hg_getD_set_ne (by wr_omega)]; exact hj2⟩
   · have hnil : rem = [] := by
       cases rem with
       | nil => rfl
       | cons s _ =>
         have := (hsll.bounds s (by rw [hinv.split]; simp)).1
-        simp [List.headD] at hcond; omega
+        simp [List.headD] at hcond; wr_omega
     subst hnil
     have hdone_eq : done = S.eSlots heSrc := by simpa using hinv.split.symm
     have hdone_len : done.length = (S.toHGraph.inc heSrc).card := by rw [hdone_eq, hcard_eq]
@@ -795,14 +795,14 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
     have hedges1 := hinv.edges
     have hincO1 := hinv.inc_other
     have hvDeg1 : ∀ v < S.capV, S₁.vDeg.getD v 0 ≤ S.vDeg.getD v 0 + 1 := fun v hv => by
-      have := hinv.vDeg_le v hv; split_ifs at this <;> omega
+      have := hinv.vDeg_le v hv; split_ifs at this <;> wr_omega
     have hlenVG1 := hinv.lenVG
     have hlenGM1 := hinv.lenGM
     have hlenTC1 := hinv.lenTC
     have hvN_lo1 := hinv.vN_lo
-    have hvN_hi1 : vN ≤ vNext + (S.toHGraph.inc heSrc).card := by have := hinv.vN_hi; omega
+    have hvN_hi1 : vN ≤ vNext + (S.toHGraph.inc heSrc).card := by have := hinv.vN_hi; wr_omega
     have htL_lo1 := hinv.tL_lo
-    have htL_hi1 : tL ≤ tLen + (S.toHGraph.inc heSrc).card := by have := hinv.tL_hi; omega
+    have htL_hi1 : tL ≤ tLen + (S.toHGraph.inc heSrc).card := by have := hinv.tL_hi; wr_omega
     have hvG_old1 := hinv.vG_old
     have hdst_p1 := hinv.dst_props
     have hgM_m1 := hinv.gM_mono
@@ -814,7 +814,7 @@ theorem sbdCopyEdgeGlob_meets {w : ℕ} {p : Program} {f addIncP : ℕ}
   · refine ⟨by simp, hV, rfl, rfl, rfl, rfl, by simp, by simp, rfl, fun _ _ => rfl,
       fun v _ => by simp, fun _ _ => ⟨rfl, rfl⟩, rfl, rfl, rfl, le_refl _, by simp,
       le_refl _, by simp, fun _ _ => rfl, fun _ h => by simp [hDstEmp] at h,
-      by simp [hDstEmp], fun _ _ _ => rfl, hgmInv, fun _ _ h0 hpos => by omega, htcB, htcNz⟩
+      by simp [hDstEmp], fun _ _ _ => rfl, hgmInv, fun _ _ h0 hpos => by wr_omega, htcB, htcNz⟩
 
 /-! ## Pure contraction post-state characterization and `ValidAdh` / `IsContractedOf` theorem -/
 
@@ -979,14 +979,14 @@ lemma hg_unlinkSlots_fields (S : HGState) (ls : List ℕ) :
     have h1 := ih (S.unlinkSlot s)
     refine ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2.1, h1.2.2.2.2.2.1, ?_, fun v => ?_⟩
     · dsimp only [HGState.unlinkSlots]
-      rw [h1.2.2.2.2.2.2.1]; dsimp only [HGState.unlinkSlot]; simp [Nat.sub_sub]; omega
+      rw [h1.2.2.2.2.2.2.1]; dsimp only [HGState.unlinkSlot]; simp [Nat.sub_sub]; wr_omega
     · refine le_trans (h1.2.2.2.2.2.2.2 v) ?_
       dsimp only [HGState.unlinkSlot]
       by_cases hlt : S.incV.getD s 0 < S.vDeg.length
       · by_cases heq : S.incV.getD s 0 = v
-        · rw [heq, hg_getD_set_self (heq ▸ hlt)]; omega
+        · rw [heq, hg_getD_set_self (heq ▸ hlt)]; wr_omega
         · rw [hg_getD_set_ne heq]
-      · rw [List.set_eq_of_length_le (by omega)]
+      · rw [List.set_eq_of_length_le (by wr_omega)]
 
 lemma hg_delEdge_fields {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toHGraph.edges) :
     (S.delEdge e).capV = S.capV ∧ (S.delEdge e).capE = S.capE ∧ (S.delEdge e).capI = S.capI ∧
@@ -1003,7 +1003,7 @@ lemma hg_delEdge_fields {S : HGState} (hV : S.Valid) {e : ℕ} (he : e ∈ S.toH
   refine ⟨h1.1, h1.2.1, h1.2.2.1, h1.2.2.2.1, h1.2.2.2.2.1,
     by dsimp only [HGState.delEdge]; rw [h1.2.2.2.2.2.1],
     by dsimp only [HGState.delEdge]; rw [h1.2.2.2.2.2.2.1, hlen],
-    by dsimp only [HGState.delEdge]; rw [h1.2.2.2.2.2.2.1]; omega,
+    by dsimp only [HGState.delEdge]; rw [h1.2.2.2.2.2.2.1]; wr_omega,
     fun v _ => h1.2.2.2.2.2.2.2 v⟩
 
 lemma validDLL_congr {hd : ℕ} {prv prv' nxt nxt' : List ℕ} {cap : ℕ} {slots : List ℕ}
@@ -1059,7 +1059,7 @@ lemma slotWalk_eq_of_validSLL {hd : ℕ} {nxt : List ℕ} {cap fuel : ℕ} {slot
         rw [← hh]; dsimp only [List.headD]
         have hx1 := hb x List.mem_cons_self
         cases hx_eq : x with
-        | zero => omega
+        | zero => wr_omega
         | succ x' =>
           simp only [slotWalk]; rw [← hx_eq]
           have hnxt_hd : xs.headD 0 = nxt.getD x 0 := by
@@ -1067,9 +1067,9 @@ lemma slotWalk_eq_of_validSLL {hd : ℕ} {nxt : List ℕ} {cap fuel : ℕ} {slot
             | nil => exact (hlst (by simp)).symm
             | cons y ys => exact (hst 0 (by simp)).symm
           rw [← ih xs (nxt.getD x 0) (fun z hz => hb z (List.mem_cons_of_mem x hz)) hnxt_hd
-            (fun i hi => hst (i + 1) (by simp at hi ⊢; omega))
+            (fun i hi => hst (i + 1) (by simp at hi ⊢; wr_omega))
             (fun hne => by simpa [List.getLast_cons hne] using hlst (by simp))
-            (by simp at hle; omega)]
+            (by simp at hle; wr_omega)]
   exact hgo fuel slots hd (fun x hx => (hsll.bounds x hx).1) hsll.head_eq.symm
     hsll.step hsll.last_zero hle
 

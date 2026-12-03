@@ -21,7 +21,7 @@ private lemma validDLL_of_eq {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : ℕ} {
     (heq : ∀ s ∈ slots, p2.getD s 0 = p1.getD s 0 ∧ n2.getD s 0 = n1.getD s 0) :
     ValidDLL head p2 n2 cap slots :=
   ⟨⟨h.nodup, h.bounds, h.head_eq,
-    fun j hj => by rw [(heq _ (List.getElem_mem (by omega))).2]; exact h.step j hj,
+    fun j hj => by rw [(heq _ (List.getElem_mem (by wr_omega))).2]; exact h.step j hj,
     fun hne => by rw [(heq _ (List.getLast_mem hne)).2]; exact h.last_zero hne⟩,
    fun hne => by rw [(heq _ (List.head_mem hne)).1]; exact h.first_prv hne,
    fun j hj => by rw [(heq _ (List.getElem_mem hj)).1]; exact h.step_prv j hj⟩
@@ -53,9 +53,9 @@ theorem replacedValid_act_lt {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : ℕ}
   intro y hy ha
   by_contra hge
   have hy' : y < S.capN := hR.caps.1 ▸ hy
-  have ha0 := hR.node_hi y (by omega) hy'
+  have ha0 := hR.node_hi y (by wr_omega) hy'
   have hlt0 := hV.active_lt y hy' (ha0.symm.trans ha)
-  rw [hR.nodeNext_eq] at hge; omega
+  rw [hR.nodeNext_eq] at hge; wr_omega
 
 
 set_option maxHeartbeats 800000 in
@@ -77,13 +77,13 @@ theorem replacedValid_act_class {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
   have hylt := hact_lt' y.1 y.2.1 y.2.2
   by_cases hlt0 : y.1 < S.nodeNext
   · left
-    have hne : y.1 ≠ t := fun h => by have hy2 := y.2.2; rw [h, hR.node_t_deact.1] at hy2; omega
+    have hne : y.1 ≠ t := fun h => by have hy2 := y.2.2; rw [h, hR.node_t_deact.1] at hy2; wr_omega
     exact ⟨hlt0, hne, (hR.node_old y.1 hlt0 hne).1.symm.trans y.2.2⟩
   · right
-    have hc : y.1 - S.nodeNext < countIntNodes St St.nodeNext := by rw [hR.nodeNext_eq] at hylt; omega
+    have hc : y.1 - S.nodeNext < countIntNodes St St.nodeNext := by rw [hR.nodeNext_eq] at hylt; wr_omega
     obtain ⟨x, hx, ha, hl, hcx⟩ := exists_int_of_countIntNodes St St.nodeNext (y.1 - S.nodeNext) hc
     have hnm := (hR.node_new x hx ha hl).1
-    exact ⟨x, hx, ha, hl, by rw [hnm, hcx]; omega, by rw [hcx]; omega⟩
+    exact ⟨x, hx, ha, hl, by rw [hnm, hcx]; wr_omega, by rw [hcx]; wr_omega⟩
 
 
 set_option maxHeartbeats 800000 in
@@ -149,9 +149,9 @@ theorem replacedValid_te_class {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
   · left
     exact ⟨hlt, hte.1, hlt, (hR.te_old te hlt).1.symm.trans hte.2.2⟩
   · right
-    have hc : te - S.teNext < countIntEdges St St.teNext := by have := hte.2.1; rw [hR.teNext_eq] at this; omega
+    have hc : te - S.teNext < countIntEdges St St.teNext := by have := hte.2.1; rw [hR.teNext_eq] at this; wr_omega
     obtain ⟨te_t, hte_t, hint, hct⟩ := exists_intTE_of_countIntEdges St St.teNext (te - S.teNext) hc
-    exact ⟨te_t, hte_t, hint, by rw [hct]; omega⟩
+    exact ⟨te_t, hte_t, hint, by rw [hct]; wr_omega⟩
 
 
 set_option maxHeartbeats 800000 in
@@ -221,7 +221,7 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         (h ∈ S.nodeHalfEdges t → S.nodeNext ≤ S'.hNode.getD h 0) ∧
         (h ∉ S.nodeHalfEdges t → S'.hNode.getD h 0 = S.hNode.getD h 0 ∧ S'.hNode.getD h 0 < S.nodeNext) := by
       intro h hh
-      have hlt2 : h < 2 * S.teNext := by rcases hh with rfl | rfl <;> omega
+      have hlt2 : h < 2 * S.teNext := by rcases hh with rfl | rfl <;> wr_omega
       by_cases hmt : h ∈ S.nodeHalfEdges t
       · obtain ⟨l, hl, hlf, _, heq⟩ := hhU_to_leaf h hmt
         have hrw := hR.rewired_leaf l hl hlf
@@ -230,8 +230,8 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         have hclt := countIntNodes_lt_of_int St hlopp.2.2.2.2.2.2.2.2.1 ⟨hlopp.2.2.2.2.2.2.2.2.2.1, hlopp.2.2.2.2.2.2.2.2.2.2.1⟩
         have hn' : S'.hNode.getD h 0 = S.nodeNext + countIntNodes St (St.hNode.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0) := by
           rw [← heq, hrw.2.2.2.2, hnm.1]
-        refine ⟨⟨by rw [hn', hR.nodeNext_eq]; omega, by rw [hn']; exact hnm.2.1⟩,
-          fun _ => by rw [hn']; omega, fun hno => (hno hmt).elim⟩
+        refine ⟨⟨by rw [hn', hR.nodeNext_eq]; wr_omega, by rw [hn']; exact hnm.2.1⟩,
+          fun _ => by rw [hn']; wr_omega, fun hno => (hno hmt).elim⟩
       · have hpres := hR.old_half_pres h hlt2 fun l hl hlf heq => hmt ((hrew_iff h hlt2).mp ⟨l, hl, hlf, heq⟩)
         have hb_old : S.hNode.getD h 0 < S.nodeNext ∧ S.nActive.getD (S.hNode.getD h 0) 0 = 1 := by
           rcases hh with rfl | rfl
@@ -246,7 +246,7 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           · rcases hh with rfl | rfl
             · exact Or.inl (by rw [hv.2.2.2.2.2.2.2.1])
             · exact Or.inr (by rw [hv.2.2.2.2.2.2.2.2])
-        refine ⟨⟨by rw [hpres.1, hR.nodeNext_eq]; omega,
+        refine ⟨⟨by rw [hpres.1, hR.nodeNext_eq]; wr_omega,
           by rw [hpres.1, (hR.node_old _ hb_old.1 hne_t).1]; exact hb_old.2⟩,
           fun hm => (hmt hm).elim, fun _ => ⟨hpres.1, by rw [hpres.1]; exact hb_old.1⟩⟩
     have h0 := hep (2 * te) (Or.inl rfl)
@@ -255,9 +255,9 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       by_cases hm0 : 2 * te ∈ S.nodeHalfEdges t
       · have hm1 : 2 * te + 1 ∉ S.nodeHalfEdges t := fun hm1 =>
           hv.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hm0).2.trans ((hdll_t.2.2.1 _).mp hm1).2.symm)
-        have := h0.2.1 hm0; have := (h1.2.2 hm1).2; omega
+        have := h0.2.1 hm0; have := (h1.2.2 hm1).2; wr_omega
       · by_cases hm1 : 2 * te + 1 ∈ S.nodeHalfEdges t
-        · have := (h0.2.2 hm0).2; have := h1.2.1 hm1; omega
+        · have := (h0.2.2 hm0).2; have := h1.2.1 hm1; wr_omega
         · rw [(h0.2.2 hm0).1, (h1.2.2 hm1).1]; exact hv.2.2.2.2.1
     exact ⟨h0.1.1, h0.1.2, h1.1.1, h1.1.2, hne_ep,
       ho.2.2.2.1.trans hv.2.2.2.2.2.1, ho.2.2.2.2.1.trans hv.2.2.2.2.2.2.1,
@@ -272,10 +272,10 @@ theorem replacedValid_te_valid {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         S'.hNode.getD (2 * (S.teNext + countIntEdges St te_t) + 1) 0 := by
       rw [htn.2.1, htn.2.2.1, hnm0.1, hnm1.1]
       intro heq
-      exact hv.2.2.2.2.1 (countIntNodes_inj hv.2.1 hint.2.2.2.1 hv.2.2.2.1 hint.2.2.2.2 (by omega))
-    refine ⟨by rw [htn.2.1, hnm0.1, hR.nodeNext_eq]; omega,
+      exact hv.2.2.2.2.1 (countIntNodes_inj hv.2.1 hint.2.2.2.1 hv.2.2.2.1 hint.2.2.2.2 (by wr_omega))
+    refine ⟨by rw [htn.2.1, hnm0.1, hR.nodeNext_eq]; wr_omega,
       by rw [htn.2.1, hnm0.1]; exact hnm0.2.1,
-      by rw [htn.2.2.1, hnm1.1, hR.nodeNext_eq]; omega,
+      by rw [htn.2.2.1, hnm1.1, hR.nodeNext_eq]; wr_omega,
       by rw [htn.2.2.1, hnm1.1]; exact hnm1.2.1,
       hne_ep, htn.2.2.2.1, htn.2.2.2.2.1, htn.2.2.2.2.2.1, htn.2.2.2.2.2.2.1⟩
 
@@ -333,11 +333,11 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       exact hyne (((hdllY.2.2.1 h).mp hh).2.symm.trans ((hdll_t.2.2.1 h).mp hht).2)
     have hvalid : ValidDLL (S'.nEdgeHead.getD y 0) S'.hPrev S'.hNext (2 * S'.teNext) (S.nodeHalfEdges y) := by
       rw [(hR.node_old y hylt hyne).2.2.2.2.2.2]
-      refine validDLL_of_eq (validDLL_weaken_bound hdllY.1 (by rw [hR.teNext_eq]; omega)) fun s hs => ?_
+      refine validDLL_of_eq (validDLL_weaken_bound hdllY.1 (by rw [hR.teNext_eq]; wr_omega)) fun s hs => ?_
       have hp := hR.old_half_pres s (hdllY.1.bounds s hs).2 (hno_rew s hs)
       exact ⟨hp.2.2.1, hp.2.2.2⟩
     have hhe_eq : S'.nodeHalfEdges y = S.nodeHalfEdges y :=
-      (validSLL_eq_slotWalk (hvalid.toValidSLL.weaken (by have := hR.structV.teNext_le; omega)) (le_refl _)).symm
+      (validSLL_eq_slotWalk (hvalid.toValidSLL.weaken (by have := hR.structV.teNext_le; wr_omega)) (le_refl _)).symm
     rw [hhe_eq]
     refine ⟨hvalid, hdllY.2.1.trans (hR.node_old y hylt hyne).2.2.2.1.symm, ?_, ?_⟩
     · intro h
@@ -346,18 +346,18 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         have hact := (hdllY.2.2.1 h).mp hh
         have hhb := hdllY.1.bounds h hh
         have hp := hR.old_half_pres h hhb.2 (hno_rew h hh)
-        set te := S.hEdge.getD h 0
+        wr_set te := S.hEdge.getD h 0
         have hte_lt : te < S.teNext := hact.1.1.2.1
         have hho := hR.te_old te hte_lt
         have hhe' : S'.hEdge.getD h 0 = te := by
           rcases hact.1.2 with h2 | h2
           · rw [h2]; exact hho.2.2.2.2.2.1.trans (by rw [← h2])
           · rw [h2]; exact hho.2.2.2.2.2.2.trans (by rw [← h2])
-        exact ⟨⟨⟨by rw [hhe']; exact hact.1.1.1, by rw [hhe', hR.teNext_eq]; omega, by rw [hhe', hho.1]; exact hact.1.1.2.2⟩,
+        exact ⟨⟨⟨by rw [hhe']; exact hact.1.1.1, by rw [hhe', hR.teNext_eq]; wr_omega, by rw [hhe', hho.1]; exact hact.1.1.2.2⟩,
           by rw [hhe']; exact hact.1.2⟩, hp.1.trans hact.2⟩
       · rintro ⟨⟨hte', h2'⟩, hnd'⟩
         rcases hte_class (S'.hEdge.getD h 0) hte' with ⟨hlt_te, hactS_te⟩ | ⟨te_t, hte_t, hint, hte_eq⟩
-        · have hlt2 : h < 2 * S.teNext := by rcases h2' with h2' | h2' <;> omega
+        · have hlt2 : h < 2 * S.teNext := by rcases h2' with h2' | h2' <;> wr_omega
           have hnot_t : h ∉ S.nodeHalfEdges t := by
             intro hmt
             obtain ⟨l, hl, hlf, _, heq⟩ := hhU_to_leaf h hmt
@@ -366,7 +366,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             have hnm := hR.node_new _ hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1
             have hge : S'.hNode.getD h 0 = S.nodeNext + countIntNodes St (St.hNode.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0) := by
               rw [← heq, hrw.2.2.2.2, hnm.1]
-            dsimp only at hylt; rw [hnd'] at hge; omega
+            dsimp only at hylt; rw [hnd'] at hge; wr_omega
           have hp := hR.old_half_pres h hlt2 fun l hl hlf heq => hnot_t ((hrew_iff h hlt2).mp ⟨l, hl, hlf, heq⟩)
           have hho := hR.te_old (S'.hEdge.getD h 0) hlt_te
           have hheS : S.hEdge.getD h 0 = S'.hEdge.getD h 0 := by
@@ -381,10 +381,10 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           rcases h2' with h2' | h2'
           · rw [hte_eq] at h2'
             have hnm := hR.node_new _ hv.1 hv.2.1 hint.2.2.2.1
-            rw [h2', htn.2.1, hnm.1] at hnd'; omega
+            rw [h2', htn.2.1, hnm.1] at hnd'; wr_omega
           · rw [hte_eq] at h2'
             have hnm := hR.node_new _ hv.2.2.1 hv.2.2.2.1 hint.2.2.2.2
-            rw [h2', htn.2.2.1, hnm.1] at hnd'; omega
+            rw [h2', htn.2.2.1, hnm.1] at hnd'; wr_omega
     · -- Neighbor uniqueness for `y < S.nodeNext`: if `h₁ ≠ h₂ ∈ S.nodeHalfEdges y`, their opposite
       -- nodes in `S` were distinct; at most one could have been `t` (in which case it rewired to
       -- `≥ S.nodeNext`, while the other stays `< S.nodeNext`!).
@@ -405,14 +405,14 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           · rw [h2]; exact ho.2.2.2.2.1.trans (by rw [← h2])
         have hop_lt : S.hOpp.getD h 0 < 2 * S.teNext := by
           rcases hact.1.2 with h2 | h2
-          · rw [h2, hv.2.2.2.2.2.1]; have := hact.1.1.2.1; omega
-          · rw [h2, hv.2.2.2.2.2.2.1]; have := hact.1.1.2.1; omega
+          · rw [h2, hv.2.2.2.2.2.1]; have := hact.1.1.2.1; wr_omega
+          · rw [h2, hv.2.2.2.2.2.2.1]; have := hact.1.1.2.1; wr_omega
         refine ⟨hop, fun hmt => ?_, fun hnt => ?_⟩
         · obtain ⟨l, hl, hlf, _, heq⟩ := hhU_to_leaf _ hmt
           have hrw := hR.rewired_leaf l hl hlf
           have hlopp := leaf_opp_internal hVt hintEx hlf
           have hnm := hR.node_new _ hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1
-          rw [hop, ← heq, hrw.2.2.2.2, hnm.1]; omega
+          rw [hop, ← heq, hrw.2.2.2.2, hnm.1]; wr_omega
         · have hp := hR.old_half_pres _ hop_lt fun l hl hlf heq => hnt ((hrew_iff _ hop_lt).mp ⟨l, hl, hlf, heq⟩)
           have hlt_old : S.hNode.getD (S.hOpp.getD h 0) 0 < S.nodeNext := by
             rcases hact.1.2 with h2 | h2
@@ -424,14 +424,14 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       by_cases hm1 : S.hOpp.getD h₁ 0 ∈ S.nodeHalfEdges t
       · by_cases hm2 : S.hOpp.getD h₂ 0 ∈ S.nodeHalfEdges t
         · exact hdllY.2.2.2 h₁ hh₁ h₂ hh₂ (((hdll_t.2.2.1 _).mp hm1).2.trans ((hdll_t.2.2.1 _).mp hm2).2.symm)
-        · have := hr1.2.1 hm1; have := (hr2.2.2 hm2).2; omega
+        · have := hr1.2.1 hm1; have := (hr2.2.2 hm2).2; wr_omega
       · by_cases hm2 : S.hOpp.getD h₂ 0 ∈ S.nodeHalfEdges t
-        · have := (hr1.2.2 hm1).2; have := hr2.2.1 hm2; omega
+        · have := (hr1.2.2 hm1).2; have := hr2.2.1 hm2; wr_omega
         · exact hdllY.2.2.2 h₁ hh₁ h₂ hh₂ ((hr1.2.2 hm1).1.symm.trans (heq_opp.trans (hr2.2.2 hm2).1))
   · -- New internal node `nodeMap[x]`: use `hR.new_dll`!
     obtain ⟨slots, hdllX, hiffX⟩ := hR.new_dll x hx haX hlX
     have hhe_eq : S'.nodeHalfEdges (nodeMap.getD x 0) = slots :=
-      (validSLL_eq_slotWalk (hdllX.toValidSLL.weaken (by have := hR.structV.teNext_le; omega)) (le_refl _)).symm
+      (validSLL_eq_slotWalk (hdllX.toValidSLL.weaken (by have := hR.structV.teNext_le; wr_omega)) (le_refl _)).symm
     rw [hhe_eq]
     have hx_cap : x < St.capN := lt_of_lt_of_le hx hVt.nodeNext_le
     have hdllSt := hVt.node_dll x hx_cap haX
@@ -447,7 +447,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
     have hmap_mem : ∀ hSt ∈ St.nodeHalfEdges x, mapH hSt ∈ slots := by
       intro hSt hhSt
       have hact := (hdllSt.2.2.1 hSt).mp hhSt
-      set te := St.hEdge.getD hSt 0
+      wr_set te := St.hEdge.getD hSt 0
       have hv := hVt.te_valid te hact.1.1
       rw [hiffX]
       by_cases hint : isIntTE St te
@@ -456,13 +456,13 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         rcases hact.1.2 with h2 | h2
         · rw [ite_eq_left h2]; left
           exact ⟨(congrArg (fun k => St.hNode.getD k 0) h2).symm.trans hact.2, rfl⟩
-        · have hne : hSt ≠ 2 * te := by omega
+        · have hne : hSt ≠ 2 * te := by wr_omega
           rw [ite_eq_right hne]; right
           exact ⟨(congrArg (fun k => St.hNode.getD k 0) h2).symm.trans hact.2, rfl⟩
       · -- Not an internal edge, and endpoint `x` has `nIsLeaf = 0`, so opposite endpoint `l` is a leaf!
         right
         dsimp only [mapH]; rw [ite_eq_right hint]
-        set l := St.hNode.getD (St.hOpp.getD hSt 0) 0
+        wr_set l := St.hNode.getD (St.hOpp.getD hSt 0) 0
         have hl_info : l < St.nodeNext ∧ St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1 := by
           rcases hact.1.2 with h2 | h2
           · have hx0 : St.hNode.getD (2 * te) 0 = x := (congrArg (fun k => St.hNode.getD k 0) h2).symm.trans hact.2
@@ -472,7 +472,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             dsimp only at h01
             have hne0 : St.nIsLeaf.getD l 0 ≠ 0 := fun h0 =>
               hint ⟨hact.1.1.1, hact.1.1.2.1, hact.1.1.2.2, hx0 ▸ hlX, hl_eq ▸ h0⟩
-            exact ⟨hl_eq ▸ hv.2.2.1, hl_eq ▸ hv.2.2.2.1, by rcases h01 with h | h <;> omega⟩
+            exact ⟨hl_eq ▸ hv.2.2.1, hl_eq ▸ hv.2.2.2.1, by rcases h01 with h | h <;> wr_omega⟩
           · have hx1 : St.hNode.getD (2 * te + 1) 0 = x := (congrArg (fun k => St.hNode.getD k 0) h2).symm.trans hact.2
             have hl_eq : l = St.hNode.getD (2 * te) 0 := by
               dsimp only [l]; rw [congrArg (fun k => St.hOpp.getD k 0) h2, hv.2.2.2.2.2.2.1]
@@ -480,7 +480,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             dsimp only at h01
             have hne0 : St.nIsLeaf.getD l 0 ≠ 0 := fun h0 =>
               hint ⟨hact.1.1.1, hact.1.1.2.1, hact.1.1.2.2, hl_eq ▸ h0, hx1 ▸ hlX⟩
-            exact ⟨hl_eq ▸ hv.1, hl_eq ▸ hv.2.1, by rcases h01 with h | h <;> omega⟩
+            exact ⟨hl_eq ▸ hv.1, hl_eq ▸ hv.2.1, by rcases h01 with h | h <;> wr_omega⟩
         have hlopp := leaf_opp_internal hVt hintEx hl_info
         -- Since `l` has degree 1, its unique half-edge `St.nEdgeHead[l]` must equal `St.hOpp[hSt]`!
         have hopp_eq : St.nEdgeHead.getD l 0 = St.hOpp.getD hSt 0 := by
@@ -489,7 +489,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           have hhead_mem : St.nEdgeHead.getD l 0 ∈ St.nodeHalfEdges l := by
             have h1 := hdllL.1.head_eq
             cases hs : St.nodeHalfEdges l with
-            | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; omega
+            | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; wr_omega
             | cons a as => rw [hs] at h1; simp only [List.headD_cons] at h1; rw [h1]; exact List.mem_cons_self ..
           have hopp_mem : St.hOpp.getD hSt 0 ∈ St.nodeHalfEdges l := by
             refine (hdllL.2.2.1 _).mpr ⟨⟨?_, ?_⟩, rfl⟩
@@ -505,7 +505,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             have hpos : 1 ≤ St.activeTree.degree ⟨l, hl_cap, hl_info.2.1⟩ := by
               rw [← hVt.nDeg_eq_degree ⟨l, hl_cap, hl_info.2.1⟩, ← hdllL.2.1]
               exact List.length_pos_of_mem hhead_mem
-            omega
+            wr_omega
           cases hs : St.nodeHalfEdges l with
           | nil => rw [hs] at hdegL1; simp at hdegL1
           | cons a as =>
@@ -529,9 +529,9 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         · have hm : 2 * te + 1 ∈ St.nodeHalfEdges x := (hdllSt.2.2.1 _).mpr
             ⟨⟨hv.2.2.2.2.2.2.2.2.symm ▸ ⟨hint.1, hint.2.1, hint.2.2.1⟩, Or.inr (by rw [hv.2.2.2.2.2.2.2.2])⟩, hx1⟩
           refine ⟨2 * te + 1, hm, ?_⟩
-          dsimp only [mapH]; rw [hv.2.2.2.2.2.2.2.2, ite_eq_left hint, ite_eq_right (by omega)]
+          dsimp only [mapH]; rw [hv.2.2.2.2.2.2.2.2, ite_eq_left hint, ite_eq_right (by wr_omega)]
       · have hlopp := leaf_opp_internal hVt hintEx hlf
-        set hV := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
+        wr_set hV := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
         have hm : hV ∈ St.nodeHalfEdges x := hxv ▸ hlopp.2.2.2.2.2.2.2.2.2.2.2.2
         have hnot_int : ¬ isIntTE St (St.hEdge.getD hV 0) := by
           intro hint
@@ -540,10 +540,10 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           rcases hact.1.2 with h2 | h2
           · have h0 : St.hNode.getD (2 * St.hEdge.getD hV 0 + 1) 0 = l := by
               rw [← hv.2.2.2.2.2.1, ← congrArg (fun k => St.hOpp.getD k 0) h2, hlopp.2.2.2.2.2.1, hlopp.2.2.2.2.1]
-            have h1 := hint.2.2.2.2; rw [h0] at h1; have := hlf.2.2; omega
+            have h1 := hint.2.2.2.2; rw [h0] at h1; have := hlf.2.2; wr_omega
           · have h0 : St.hNode.getD (2 * St.hEdge.getD hV 0) 0 = l := by
               rw [← hv.2.2.2.2.2.2.1, ← congrArg (fun k => St.hOpp.getD k 0) h2, hlopp.2.2.2.2.2.1, hlopp.2.2.2.2.1]
-            have h1 := hint.2.2.2.1; rw [h0] at h1; have := hlf.2.2; omega
+            have h1 := hint.2.2.2.1; rw [h0] at h1; have := hlf.2.2; wr_omega
         refine ⟨hV, hm, ?_⟩
         dsimp only [mapH]; rw [ite_eq_right hnot_int, hlopp.2.2.2.2.2.1, hlopp.2.2.2.2.1]
     have hmap_inj : Set.InjOn mapH (St.nodeHalfEdges x).toFinset := by
@@ -554,16 +554,16 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       by_cases hi1 : isIntTE St (St.hEdge.getD h1 0) <;> by_cases hi2 : isIntTE St (St.hEdge.getD h2 0)
       · dsimp only [mapH] at heq; rw [ite_eq_left hi1, ite_eq_left hi2] at heq
         have hce : countIntEdges St (St.hEdge.getD h1 0) = countIntEdges St (St.hEdge.getD h2 0) := by
-          split_ifs at heq <;> omega
+          split_ifs at heq <;> wr_omega
         have hte_eq : St.hEdge.getD h1 0 = St.hEdge.getD h2 0 := by
           rcases lt_trichotomy (St.hEdge.getD h1 0) (St.hEdge.getD h2 0) with hlt | hE | hgt
-          · have := countIntEdges_lt St hlt hi1; omega
+          · have := countIntEdges_lt St hlt hi1; wr_omega
           · exact hE
-          · have := countIntEdges_lt St hgt hi2; omega
+          · have := countIntEdges_lt St hgt hi2; wr_omega
         split_ifs at heq with g1 g2 g2
         · rw [g1, g2, hte_eq]
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · rcases ha1.1.2 with c1 | c1
           · exact (g1 c1).elim
           · rcases ha2.1.2 with c2 | c2
@@ -602,14 +602,14 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
                   have hl0 : St.hNode.getD (2 * St.hEdge.getD h2 0) 0 = St.hNode.getD (St.hOpp.getD h2 0) 0 := by
                     rw [congrArg (fun k => St.hOpp.getD k 0) c, hv.2.2.2.2.2.2.1]
                   exact hi2 ⟨ha2.1.1.1, ha2.1.1.2.1, ha2.1.1.2.2, hl0 ▸ h0, hx1 ▸ hlX⟩
-              rcases h01 with h | h <;> omega
+              rcases h01 with h | h <;> wr_omega
             have hmem_t := (hleaf_to_hU _ hlt_opp ⟨hlt_opp, hact_opp, hl_opp⟩).2.1
             have hb_t := (hdll_t.1.bounds _ hmem_t).2
             dsimp only [mapH] at hdir; rw [ite_eq_right hi2] at hdir
-            rcases hdir with ⟨_, hEq⟩ | ⟨_, hEq⟩ <;> omega
+            rcases hdir with ⟨_, hEq⟩ | ⟨_, hEq⟩ <;> wr_omega
           · dsimp only [mapH] at heq2; rw [ite_eq_right hi2] at heq2; rw [heq2]; exact (hdll_t.1.bounds _ (hleaf_to_hU l hl hlf).2.1).2
         dsimp only [mapH] at hlt2; rw [ite_eq_right hi2] at hlt2
-        split_ifs at heq <;> omega
+        split_ifs at heq <;> wr_omega
       · -- Symmetric to previous case
         dsimp only [mapH] at heq; rw [ite_eq_right hi1, ite_eq_left hi2] at heq
         have hv := hVt.te_valid _ ha1.1.1
@@ -634,9 +634,9 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
               have hl0 : St.hNode.getD (2 * St.hEdge.getD h1 0) 0 = St.hNode.getD (St.hOpp.getD h1 0) 0 := by
                 rw [congrArg (fun k => St.hOpp.getD k 0) c, hv.2.2.2.2.2.2.1]
               exact hi1 ⟨ha1.1.1.1, ha1.1.1.2.1, ha1.1.1.2.2, hl0 ▸ h0, hx1 ▸ hlX⟩
-          rcases h01 with h | h <;> omega
+          rcases h01 with h | h <;> wr_omega
         have hb_t := (hdll_t.1.bounds _ (hleaf_to_hU _ hlt_opp ⟨hlt_opp, hact_opp, hl_opp⟩).2.1).2
-        split_ifs at heq <;> omega
+        split_ifs at heq <;> wr_omega
       · -- Both non-internal: both opposite nodes are leaves, and `S.eToH[St.nLeafEdge[l1]] = S.eToH[St.nLeafEdge[l2]]`
         dsimp only [mapH] at heq; rw [ite_eq_right hi1, ite_eq_right hi2] at heq
         have getLeaf : ∀ h', h' ∈ St.nodeHalfEdges x → ¬ isIntTE St (St.hEdge.getD h' 0) →
@@ -664,7 +664,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
               have hl0 : St.hNode.getD (2 * St.hEdge.getD h' 0) 0 = St.hNode.getD (St.hOpp.getD h' 0) 0 := by
                 rw [congrArg (fun k => St.hOpp.getD k 0) c, hv.2.2.2.2.2.2.1]
               exact hi' ⟨ha'.1.1.1, ha'.1.1.2.1, ha'.1.1.2.2, hl0 ▸ h0, hx1 ▸ hlX⟩
-          exact ⟨hlt_o, hact_o, by rcases h01 with h | h <;> omega⟩
+          exact ⟨hlt_o, hact_o, by rcases h01 with h | h <;> wr_omega⟩
         have hl1 := getLeaf h1 hh1 hi1
         have hl2 := getLeaf h2 hh2 hi2
         have hu1 := hleaf_to_hU _ hl1.1 hl1
@@ -691,8 +691,8 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       · rintro (⟨te, hte, hint, hdir⟩ | ⟨l, hl, hlf, hxv, rfl⟩)
         · have htn := hR.te_new te hte hint
           have hte' : S'.isActiveTE (S.teNext + countIntEdges St te) :=
-            ⟨by have := hV.teNext_pos; omega,
-             by rw [hR.teNext_eq]; have := countIntEdges_lt St hte hint; omega, htn.1⟩
+            ⟨by have := hV.teNext_pos; wr_omega,
+             by rw [hR.teNext_eq]; have := countIntEdges_lt St hte hint; wr_omega, htn.1⟩
           rcases hdir with ⟨hx0, rfl⟩ | ⟨hx1, rfl⟩
           · exact ⟨⟨htn.2.2.2.2.2.1.symm ▸ hte', Or.inl (by rw [htn.2.2.2.2.2.1])⟩, by rw [htn.2.1, hx0]⟩
           · exact ⟨⟨htn.2.2.2.2.2.2.1.symm ▸ hte', Or.inr (by rw [htn.2.2.2.2.2.2.1])⟩, by rw [htn.2.2.1, hx1]⟩
@@ -705,13 +705,13 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             rcases hact.1.2 with h2 | h2
             · rw [h2]; exact ho.2.2.2.2.2.1.trans (by rw [← h2])
             · rw [h2]; exact ho.2.2.2.2.2.2.trans (by rw [← h2])
-          exact ⟨⟨⟨by rw [hhe']; exact hact.1.1.1, by rw [hhe', hR.teNext_eq]; have := hact.1.1.2.1; omega,
+          exact ⟨⟨⟨by rw [hhe']; exact hact.1.1.1, by rw [hhe', hR.teNext_eq]; have := hact.1.1.2.1; wr_omega,
             by rw [hhe', ho.1]; exact hact.1.1.2.2⟩, by rw [hhe']; exact hact.1.2⟩,
             by rw [hrw.2.2.2.2, hxv]⟩
       · rintro ⟨⟨hte', h2'⟩, hnd'⟩
         rcases hte_class (S'.hEdge.getD h 0) hte' with ⟨hlt_te, hactS_te⟩ | ⟨te_t, hte_t, hint, hte_eq⟩
         · right
-          have hlt2 : h < 2 * S.teNext := by rcases h2' with h2' | h2' <;> omega
+          have hlt2 : h < 2 * S.teNext := by rcases h2' with h2' | h2' <;> wr_omega
           have hmt : h ∈ S.nodeHalfEdges t := by
             by_contra hnt
             have hp := hR.old_half_pres h hlt2 fun l hl hlf heq => hnt ((hrew_iff h hlt2).mp ⟨l, hl, hlf, heq⟩)
@@ -720,7 +720,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
               rcases h2' with h2' | h2'
               · rw [h2']; exact hv.1
               · rw [h2']; exact hv.2.2.1
-            rw [hp.1, (hR.node_new x hx haX hlX).1] at hnd'; omega
+            rw [hp.1, (hR.node_new x hx haX hlX).1] at hnd'; wr_omega
           obtain ⟨l, hl, hlf, _, heq⟩ := hhU_to_leaf h hmt
           have hrw := hR.rewired_leaf l hl hlf
           have hlopp := leaf_opp_internal hVt hintEx hlf
@@ -730,7 +730,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             have h1 : nodeMap.getD (St.hNode.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0) 0 = nodeMap.getD x 0 := by
               rw [← hrw.2.2.2.2, heq, hnd']
             rw [hnmV.1, hnmX.1] at h1
-            exact countIntNodes_inj hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 haX hlX (by omega)
+            exact countIntNodes_inj hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 haX hlX (by wr_omega)
           exact ⟨l, hl, hlf, hxv, heq.symm⟩
         · left
           have htn := hR.te_new te_t hte_t hint
@@ -742,13 +742,13 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
             have hnm0 := hR.node_new _ hv.1 hv.2.1 hint.2.2.2.1
             have hx0 : St.hNode.getD (2 * te_t) 0 = x := by
               rw [h2', htn.2.1, hnm0.1, hnmX.1] at hnd'
-              exact countIntNodes_inj hv.2.1 hint.2.2.2.1 haX hlX (by omega)
+              exact countIntNodes_inj hv.2.1 hint.2.2.2.1 haX hlX (by wr_omega)
             exact ⟨hx0, h2'⟩
           · rw [hte_eq] at h2'; right
             have hnm1 := hR.node_new _ hv.2.2.1 hv.2.2.2.1 hint.2.2.2.2
             have hx1 : St.hNode.getD (2 * te_t + 1) 0 = x := by
               rw [h2', htn.2.2.1, hnm1.1, hnmX.1] at hnd'
-              exact countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 haX hlX (by omega)
+              exact countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 haX hlX (by wr_omega)
             exact ⟨hx1, h2'⟩
     · -- Neighbor uniqueness for `nodeMap[x]`: internal half-edges go to `≥ S.nodeNext` (injective via `nodeMap`),
       -- rewired half-edges go to `< S.nodeNext` (injective via `hdll_t.2.2.2`).
@@ -784,8 +784,8 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           · rw [c]; exact ho.2.2.2.2.1.trans (by rw [← c])
         have hop_lt : S.hOpp.getD (S.eToH.getD (St.nLeafEdge.getD l 0) 0) 0 < 2 * S.teNext := by
           rcases hact.1.2 with c | c
-          · rw [c, hv.2.2.2.2.2.1]; have := hact.1.1.2.1; omega
-          · rw [c, hv.2.2.2.2.2.2.1]; have := hact.1.1.2.1; omega
+          · rw [c, hv.2.2.2.2.2.1]; have := hact.1.1.2.1; wr_omega
+          · rw [c, hv.2.2.2.2.2.2.1]; have := hact.1.1.2.1; wr_omega
         have hop_nt : S.hOpp.getD (S.eToH.getD (St.nLeafEdge.getD l 0) 0) 0 ∉ S.nodeHalfEdges t := by
           intro hm
           have h1 := hact.2; have h2 := ((hdll_t.2.2.1 _).mp hm).2
@@ -802,7 +802,7 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
       rcases (hiffX h₂).mp hh₂ with ⟨te₂, hte₂, hi₂, hd₂⟩ | ⟨l₂, hl₂, hlf₂, _, rfl⟩
       · obtain ⟨y₁, _, hay₁, hly₁, hy₁_eq, hdir₁⟩ := hopp_int te₁ hte₁ hi₁ h₁ hd₁
         obtain ⟨y₂, _, hay₂, hly₂, hy₂_eq, hdir₂⟩ := hopp_int te₂ hte₂ hi₂ h₂ hd₂
-        have hy_eq : y₁ = y₂ := countIntNodes_inj hay₁ hly₁ hay₂ hly₂ (by omega)
+        have hy_eq : y₁ = y₂ := countIntNodes_inj hay₁ hly₁ hay₂ hly₂ (by wr_omega)
         subst hy_eq
         -- Both `te₁` and `te₂` connect `x` to `y₁` in `St`, so their half-edges at `x` agree by `hdllSt.2.2.2`!
         have hv1 := hVt.te_valid te₁ ⟨hi₁.1, hi₁.2.1, hi₁.2.2.1⟩
@@ -818,10 +818,10 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
           rcases hdir with ⟨hx0, hy1⟩ | ⟨hx1, hy0⟩
           · refine ⟨2 * te, (hdllSt.2.2.1 _).mpr ⟨⟨hv.2.2.2.2.2.2.2.1.symm ▸ ⟨hi.1, hi.2.1, hi.2.2.1⟩,
               Or.inl (by rw [hv.2.2.2.2.2.2.2.1])⟩, hx0⟩, by rw [hv.2.2.2.2.2.1, ← hy1],
-              hv.2.2.2.2.2.2.2.1, fun _ => hx0, fun h => by omega⟩
+              hv.2.2.2.2.2.2.2.1, fun _ => hx0, fun h => by wr_omega⟩
           · refine ⟨2 * te + 1, (hdllSt.2.2.1 _).mpr ⟨⟨hv.2.2.2.2.2.2.2.2.symm ▸ ⟨hi.1, hi.2.1, hi.2.2.1⟩,
               Or.inr (by rw [hv.2.2.2.2.2.2.2.2])⟩, hx1⟩, by rw [hv.2.2.2.2.2.2.1, ← hy0],
-              hv.2.2.2.2.2.2.2.2, fun h => by omega, fun _ => hx1⟩
+              hv.2.2.2.2.2.2.2.2, fun h => by wr_omega, fun _ => hx1⟩
         obtain ⟨hs1, hhs1, hop1, hed1, _, _⟩ := mkH te₁ hi₁ hdir₁
         obtain ⟨hs2, hhs2, hop2, hed2, _, _⟩ := mkH te₂ hi₂ hdir₂
         have hs_eq : hs1 = hs2 := hdllSt.2.2.2 hs1 hhs1 hs2 hhs2 (hop1.trans hop2.symm)
@@ -833,9 +833,9 @@ theorem replacedValid_node_dll {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : �
         · exact (hv1.2.2.2.2.1 (a2.trans a1.symm)).elim
         · rfl
       · obtain ⟨_, _, _, _, hy₁_eq, _⟩ := hopp_int te₁ hte₁ hi₁ h₁ hd₁
-        have hr2 := hopp_rew l₂ hl₂ hlf₂; omega
+        have hr2 := hopp_rew l₂ hl₂ hlf₂; wr_omega
       · obtain ⟨_, _, _, _, hy₂_eq, _⟩ := hopp_int te₂ hte₂ hi₂ h₂ hd₂
-        have hr1 := hopp_rew l₁ hl₁ hlf₁; omega
+        have hr1 := hopp_rew l₁ hl₁ hlf₁; wr_omega
       · have hr1 := hopp_rew l₁ hl₁ hlf₁
         have hr2 := hopp_rew l₂ hl₂ hlf₂
         exact hdll_t.2.2.2 _ (hleaf_to_hU l₁ hl₁ hlf₁).2.1 _ (hleaf_to_hU l₂ hl₂ hlf₂).2.1
@@ -959,12 +959,12 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
       have hlt : x.1.1 < St.nodeNext := (hVAt.valid).active_lt x.1.1 x.1.2.1 x.1.2.2
       have hl0 : St.nIsLeaf.getD x.1.1 0 = 0 := by
         have h01 := ((hVAt.valid).leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-          have := ((hVAt.valid).leaf_flag x.1).1.mp h; omega
-        rcases h01 with h | h <;> omega
+          have := ((hVAt.valid).leaf_flag x.1).1.mp h; wr_omega
+        rcases h01 with h | h <;> wr_omega
       have hnm := hR.node_new x.1.1 hlt x.1.2.2 hl0
       have hclt := countIntNodes_lt_of_int St hlt ⟨x.1.2.2, hl0⟩
       ⟨nodeMap.getD x.1.1 0,
-       lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; omega) hR.structV.nodeNext_le,
+       lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; wr_omega) hR.structV.nodeNext_le,
        by rw [hnm.1]; exact hnm.2.1⟩
     let φ_to : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1} → {u : S.ActiveNode // S.activeTree.Adj tNode u} :=
       fun ℓ => ⟨((replacedValid_phi_fwd hVA ht_cap ht_act ht_deg hVAt hR) ℓ).choose, ((replacedValid_phi_fwd hVA ht_cap ht_act ht_deg hVAt hR) ℓ).choose_spec.1⟩
@@ -975,7 +975,7 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
   have hV := hVA.valid
   have hVt := hVAt.valid
   have ht3 : 3 ≤ S.activeTree.degree ⟨t, ht_cap, ht_act⟩ :=
-    (hV.supercubic ⟨t, ht_cap, ht_act⟩).resolve_left (by omega)
+    (hV.supercubic ⟨t, ht_cap, ht_act⟩).resolve_left (by wr_omega)
   have hintEx := exists_int_of_refinement hV ht_cap ht_act ht_deg hVt
   have hdll_t := hV.node_dll t ht_cap ht_act
   have hact_class : ∀ y : S'.ActiveNode,
@@ -1014,9 +1014,9 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hlt := hVt.active_lt ℓ.1 ℓ.2.1 ℓ.2.2
     have hlf : isLeafNode St ℓ.1 := ⟨hlt, ℓ.2.2, (hVt.leaf_flag ℓ).1.mpr hℓ⟩
     have hlopp := leaf_opp_internal hVt hintEx hlf
-    set hL := St.nEdgeHead.getD ℓ.1 0
-    set hV := St.hOpp.getD hL 0
-    set v := St.hNode.getD hV 0
+    wr_set hL := St.nEdgeHead.getD ℓ.1 0
+    wr_set hV := St.hOpp.getD hL 0
+    wr_set v := St.hNode.getD hV 0
     have hv_cap : v < St.capN := lt_of_lt_of_le hlopp.2.2.2.2.2.2.2.2.1 hVt.nodeNext_le
     have hv_deg : 2 ≤ St.activeTree.degree ⟨v, hv_cap, hlopp.2.2.2.2.2.2.2.2.2.1⟩ :=
       hVt.deg_ge2_of_isLeaf_zero _ hlopp.2.2.2.2.2.2.2.2.2.2.1
@@ -1026,12 +1026,12 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hhL_mem : hL ∈ St.nodeHalfEdges ℓ.1 := by
       have h1 := hdllL.1.head_eq
       cases hs : St.nodeHalfEdges ℓ.1 with
-      | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; omega
+      | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; wr_omega
       | cons a as => rw [hs] at h1; simp only [List.headD_cons] at h1; dsimp only [hL]; rw [h1]; exact List.mem_cons_self ..
     have hactL := (hdllL.2.2.1 hL).mp hhL_mem
     refine ⟨⟨v, hv_cap, hlopp.2.2.2.2.2.2.2.2.2.1⟩, ⟨?_, _, hte, ?_⟩, hv_deg⟩
     · intro heq; have hlv : ℓ.1 = v := congrArg Subtype.val heq
-      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; dsimp only [v, hV] at hlv; rw [← hlv] at h1; have := hlf.2.2; omega
+      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; dsimp only [v, hV] at hlv; rw [← hlv] at h1; have := hlf.2.2; wr_omega
     · rcases hactL.1.2 with c | c
       · left
         exact ⟨(congrArg (fun k => St.hNode.getD k 0) c).symm.trans hlopp.2.2.2.2.1,
@@ -1048,14 +1048,14 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hlt2 := hVt.active_lt _ x₂.1.2.1 x₂.1.2.2
     have hl1 : St.nIsLeaf.getD x₁.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x₁.1).2; have hne1 : St.nIsLeaf.getD x₁.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x₁.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x₁.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hl2 : St.nIsLeaf.getD x₂.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x₂.1).2; have hne1 : St.nIsLeaf.getD x₂.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x₂.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x₂.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     rw [(hR.node_new _ hlt1 x₁.1.2.2 hl1).1, (hR.node_new _ hlt2 x₂.1.2.2 hl2).1] at hval
-    exact Subtype.ext (Subtype.ext (countIntNodes_inj x₁.1.2.2 hl1 x₂.1.2.2 hl2 (by omega)))
+    exact Subtype.ext (Subtype.ext (countIntNodes_inj x₁.1.2.2 hl1 x₂.1.2.2 hl2 (by wr_omega)))
   · -- `disj`
     intro u x heq
     have hval : u.1.1 = nodeMap.getD x.1.1 0 := congrArg Subtype.val heq
@@ -1063,9 +1063,9 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hltX := hVt.active_lt _ x.1.2.1 x.1.2.2
     have hlX : St.nIsLeaf.getD x.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
-    rw [(hR.node_new _ hltX x.1.2.2 hlX).1] at hval; omega
+        have := (hVt.leaf_flag x.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
+    rw [(hR.node_new _ hltX x.1.2.2 hlX).1] at hval; wr_omega
   · -- `cover`
     intro z
     rcases hact_class z with ⟨hlt, hne, haS⟩ | ⟨x, hx, haX, hlX, hz_eq, _⟩
@@ -1089,22 +1089,22 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
             have hrw := hR.rewired_leaf l hl hlf
             have hlopp := leaf_opp_internal hVt hintEx hlf
             have hnm := hR.node_new _ hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1
-            have hge : S.nodeNext ≤ S'.hNode.getD (2 * te) 0 := by rw [← heq, hrw.2.2.2.2, hnm.1]; omega
-            rcases hor with ⟨h1, _⟩ | ⟨h1, _⟩ <;> dsimp only [inl] at h1 <;> omega
+            have hge : S.nodeNext ≤ S'.hNode.getD (2 * te) 0 := by rw [← heq, hrw.2.2.2.2, hnm.1]; wr_omega
+            rcases hor with ⟨h1, _⟩ | ⟨h1, _⟩ <;> dsimp only [inl] at h1 <;> wr_omega
           · obtain ⟨l, hl, hlf, _, heq⟩ := hhU_to_leaf _ hm
             have hrw := hR.rewired_leaf l hl hlf
             have hlopp := leaf_opp_internal hVt hintEx hlf
             have hnm := hR.node_new _ hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1
-            have hge : S.nodeNext ≤ S'.hNode.getD (2 * te + 1) 0 := by rw [← heq, hrw.2.2.2.2, hnm.1]; omega
-            rcases hor with ⟨_, h2⟩ | ⟨_, h2⟩ <;> dsimp only [inl] at h2 <;> omega
-        have hp0 := (hR.old_half_pres (2 * te) (by omega) fun l hl hlf heq => hnot_t.1 ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
-        have hp1 := (hR.old_half_pres (2 * te + 1) (by omega) fun l hl hlf heq => hnot_t.2 ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
+            have hge : S.nodeNext ≤ S'.hNode.getD (2 * te + 1) 0 := by rw [← heq, hrw.2.2.2.2, hnm.1]; wr_omega
+            rcases hor with ⟨_, h2⟩ | ⟨_, h2⟩ <;> dsimp only [inl] at h2 <;> wr_omega
+        have hp0 := (hR.old_half_pres (2 * te) (by wr_omega) fun l hl hlf heq => hnot_t.1 ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
+        have hp1 := (hR.old_half_pres (2 * te + 1) (by wr_omega) fun l hl hlf heq => hnot_t.2 ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
         refine ⟨fun h => hne (congrArg inl (Subtype.ext h)), te, hactS, ?_⟩
         rw [hp0, hp1] at hor; exact hor
       · have htn := hR.te_new te_t hte_t hint
         have hv := hVt.te_valid te_t ⟨hint.1, hint.2.1, hint.2.2.1⟩
         have hnm0 := hR.node_new _ hv.1 hv.2.1 hint.2.2.2.1
-        rcases hor with ⟨h1, _⟩ | ⟨h1, _⟩ <;> dsimp only [inl] at h1 <;> rw [htn.2.1, hnm0.1] at h1 <;> omega
+        rcases hor with ⟨h1, _⟩ | ⟨h1, _⟩ <;> dsimp only [inl] at h1 <;> rw [htn.2.1, hnm0.1] at h1 <;> wr_omega
     · rintro ⟨hne, te, hactS, hor⟩
       have hv := hV.te_valid te hactS
       have hnot_t : 2 * te ∉ S.nodeHalfEdges t ∧ 2 * te + 1 ∉ S.nodeHalfEdges t := by
@@ -1117,12 +1117,12 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
           rcases hor with ⟨_, h2⟩ | ⟨_, h2⟩
           · exact hne2 (h2.symm.trans hnd)
           · exact hne1 (h2.symm.trans hnd)
-      have hp0 := (hR.old_half_pres (2 * te) (by have := hactS.2.1; omega) fun l hl hlf heq =>
-        hnot_t.1 ((hrew_iff _ (by have := hactS.2.1; omega)).mp ⟨l, hl, hlf, heq⟩)).1
-      have hp1 := (hR.old_half_pres (2 * te + 1) (by have := hactS.2.1; omega) fun l hl hlf heq =>
-        hnot_t.2 ((hrew_iff _ (by have := hactS.2.1; omega)).mp ⟨l, hl, hlf, heq⟩)).1
+      have hp0 := (hR.old_half_pres (2 * te) (by have := hactS.2.1; wr_omega) fun l hl hlf heq =>
+        hnot_t.1 ((hrew_iff _ (by have := hactS.2.1; wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
+      have hp1 := (hR.old_half_pres (2 * te + 1) (by have := hactS.2.1; wr_omega) fun l hl hlf heq =>
+        hnot_t.2 ((hrew_iff _ (by have := hactS.2.1; wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
       refine ⟨fun h => hne (Subtype.ext (congrArg (fun z : S'.ActiveNode => z.1) h)), te,
-        ⟨hactS.1, by rw [hR.teNext_eq]; have := hactS.2.1; omega, (hR.te_old te hactS.2.1).1.trans hactS.2.2⟩, ?_⟩
+        ⟨hactS.1, by rw [hR.teNext_eq]; have := hactS.2.1; wr_omega, (hR.te_old te hactS.2.1).1.trans hactS.2.2⟩, ?_⟩
       dsimp only [inl]; rw [hp0, hp1]; exact hor
   · -- `adj_int`
     intro x₁ x₂
@@ -1130,12 +1130,12 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hlt2 := hVt.active_lt _ x₂.1.2.1 x₂.1.2.2
     have hl1 : St.nIsLeaf.getD x₁.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x₁.1).2; have hne1 : St.nIsLeaf.getD x₁.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x₁.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x₁.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hl2 : St.nIsLeaf.getD x₂.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x₂.1).2; have hne1 : St.nIsLeaf.getD x₂.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x₂.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x₂.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hnm1 := hR.node_new _ hlt1 x₁.1.2.2 hl1
     have hnm2 := hR.node_new _ hlt2 x₂.1.2.2 hl2
     constructor
@@ -1148,16 +1148,16 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
           by_contra hboth; push Not at hboth
           exact hv.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hboth.1).2.trans ((hdll_t.2.2.1 _).mp hboth.2).2.symm)
         rcases hnot_both with hnt | hnt
-        · have hp := (hR.old_half_pres (2 * te) (by omega) fun l hl hlf heq => hnt ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
+        · have hp := (hR.old_half_pres (2 * te) (by wr_omega) fun l hl hlf heq => hnt ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
           have := hv.1
           rcases hor with ⟨h1, _⟩ | ⟨h1, _⟩ <;> dsimp only [inr] at h1
-          · rw [hp, hnm1.1] at h1; omega
-          · rw [hp, hnm2.1] at h1; omega
-        · have hp := (hR.old_half_pres (2 * te + 1) (by omega) fun l hl hlf heq => hnt ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
+          · rw [hp, hnm1.1] at h1; wr_omega
+          · rw [hp, hnm2.1] at h1; wr_omega
+        · have hp := (hR.old_half_pres (2 * te + 1) (by wr_omega) fun l hl hlf heq => hnt ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
           have := hv.2.2.1
           rcases hor with ⟨_, h2⟩ | ⟨_, h2⟩ <;> dsimp only [inr] at h2
-          · rw [hp, hnm2.1] at h2; omega
-          · rw [hp, hnm1.1] at h2; omega
+          · rw [hp, hnm2.1] at h2; wr_omega
+          · rw [hp, hnm1.1] at h2; wr_omega
       · have htn := hR.te_new te_t hte_t hint
         have hv := hVt.te_valid te_t ⟨hint.1, hint.2.1, hint.2.2.1⟩
         have hnmA := hR.node_new _ hv.1 hv.2.1 hint.2.2.2.1
@@ -1165,11 +1165,11 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         refine ⟨fun h => hne (congrArg inr (Subtype.ext h)), te_t, ⟨hint.1, hint.2.1, hint.2.2.1⟩, ?_⟩
         rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> dsimp only [inr] at h1 h2
         · left; rw [htn.2.1, hnmA.1, hnm1.1] at h1; rw [htn.2.2.1, hnmB.1, hnm2.1] at h2
-          exact ⟨countIntNodes_inj hv.2.1 hint.2.2.2.1 x₁.1.2.2 hl1 (by omega),
-                 countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 x₂.1.2.2 hl2 (by omega)⟩
+          exact ⟨countIntNodes_inj hv.2.1 hint.2.2.2.1 x₁.1.2.2 hl1 (by wr_omega),
+                 countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 x₂.1.2.2 hl2 (by wr_omega)⟩
         · right; rw [htn.2.1, hnmA.1, hnm2.1] at h1; rw [htn.2.2.1, hnmB.1, hnm1.1] at h2
-          exact ⟨countIntNodes_inj hv.2.1 hint.2.2.2.1 x₂.1.2.2 hl2 (by omega),
-                 countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 x₁.1.2.2 hl1 (by omega)⟩
+          exact ⟨countIntNodes_inj hv.2.1 hint.2.2.2.1 x₂.1.2.2 hl2 (by wr_omega),
+                 countIntNodes_inj hv.2.2.2.1 hint.2.2.2.2 x₁.1.2.2 hl1 (by wr_omega)⟩
     · rintro ⟨hne, te_t, hte_t, hor⟩
       have hint : isIntTE St te_t := ⟨hte_t.1, hte_t.2.1, hte_t.2.2, by
         rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -1179,9 +1179,9 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
       refine ⟨fun h => hne (Subtype.ext (by
         have hval : nodeMap.getD x₁.1.1 0 = nodeMap.getD x₂.1.1 0 := congrArg Subtype.val h
         rw [hnm1.1, hnm2.1] at hval
-        exact countIntNodes_inj x₁.1.2.2 hl1 x₂.1.2.2 hl2 (by omega))),
+        exact countIntNodes_inj x₁.1.2.2 hl1 x₂.1.2.2 hl2 (by wr_omega))),
         S.teNext + countIntEdges St te_t,
-        ⟨by have := hV.teNext_pos; omega, by rw [hR.teNext_eq]; have := countIntEdges_lt St hte_t.2.1 hint; omega, htn.1⟩, ?_⟩
+        ⟨by have := hV.teNext_pos; wr_omega, by rw [hR.teNext_eq]; have := countIntEdges_lt St hte_t.2.1 hint; wr_omega, htn.1⟩, ?_⟩
       dsimp only [inr]; rw [htn.2.1, htn.2.2.1]
       rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · left; rw [h1, h2]; exact ⟨rfl, rfl⟩
@@ -1193,8 +1193,8 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
     have hltX := hVt.active_lt _ x.1.2.1 x.1.2.2
     have hlX : St.nIsLeaf.getD x.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hnmX := hR.node_new _ hltX x.1.2.2 hlX
     constructor
     · rintro ⟨_, te, hte, hor⟩
@@ -1209,20 +1209,20 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
           · right
             have hm1 : 2 * te + 1 ∈ S.nodeHalfEdges t := by
               by_contra hnt
-              have hp := (hR.old_half_pres (2 * te + 1) (by omega) fun l hl hlf heq => hnt ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
-              have := hv.2.2.1; rw [hp, hnmX.1] at h2; omega
+              have hp := (hR.old_half_pres (2 * te + 1) (by wr_omega) fun l hl hlf heq => hnt ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
+              have := hv.2.2.1; rw [hp, hnmX.1] at h2; wr_omega
             have hnt0 : 2 * te ∉ S.nodeHalfEdges t := fun hm0 =>
               hv.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hm0).2.trans ((hdll_t.2.2.1 _).mp hm1).2.symm)
-            have hp0 := (hR.old_half_pres (2 * te) (by omega) fun l hl hlf heq => hnt0 ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
+            have hp0 := (hR.old_half_pres (2 * te) (by wr_omega) fun l hl hlf heq => hnt0 ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
             exact ⟨hm1, h2, hp0.symm.trans h1⟩
           · left
             have hm0 : 2 * te ∈ S.nodeHalfEdges t := by
               by_contra hnt
-              have hp := (hR.old_half_pres (2 * te) (by omega) fun l hl hlf heq => hnt ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
-              have := hv.1; rw [hp, hnmX.1] at h1; omega
+              have hp := (hR.old_half_pres (2 * te) (by wr_omega) fun l hl hlf heq => hnt ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
+              have := hv.1; rw [hp, hnmX.1] at h1; wr_omega
             have hnt1 : 2 * te + 1 ∉ S.nodeHalfEdges t := fun hm1 =>
               hv.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hm0).2.trans ((hdll_t.2.2.1 _).mp hm1).2.symm)
-            have hp1 := (hR.old_half_pres (2 * te + 1) (by omega) fun l hl hlf heq => hnt1 ((hrew_iff _ (by omega)).mp ⟨l, hl, hlf, heq⟩)).1
+            have hp1 := (hR.old_half_pres (2 * te + 1) (by wr_omega) fun l hl hlf heq => hnt1 ((hrew_iff _ (by wr_omega)).mp ⟨l, hl, hlf, heq⟩)).1
             exact ⟨hm0, h1, hp1.symm.trans h2⟩
         -- From the rewired half-edge `hU ∈ S.nodeHalfEdges t`, recover the leaf `l` with `φ l = u` and `l ~ x` in `St`!
         have ⟨hU, hhU, hnodeU, hoppU, hu_adj⟩ :
@@ -1247,7 +1247,7 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
           have h1 : nodeMap.getD (St.hNode.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0) 0 = nodeMap.getD x.1.1 0 := by
             rw [← hrw.2.2.2.2, heq, hnodeU]
           rw [hnmV.1, hnmX.1] at h1
-          exact countIntNodes_inj hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 x.1.2.2 hlX (by omega)
+          exact countIntNodes_inj hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 x.1.2.2 hlX (by wr_omega)
         refine ⟨hu_adj, ?_⟩
         rw [hsymm]
         -- `l` is adjacent to `x` in `St` via `St.hEdge[St.nEdgeHead[l]]`!
@@ -1257,10 +1257,10 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         have hhL_mem : St.nEdgeHead.getD l 0 ∈ St.nodeHalfEdges l := by
           have h1 := hdllL.1.head_eq
           cases hs : St.nodeHalfEdges l with
-          | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; omega
+          | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; wr_omega
           | cons a as => rw [hs] at h1; simp only [List.headD_cons] at h1; rw [h1]; exact List.mem_cons_self ..
         have hactL := (hdllL.2.2.1 _).mp hhL_mem
-        refine ⟨fun h => by have := congrArg Subtype.val h; dsimp only at this; rw [← this] at hlX; have := hlf.2.2; omega,
+        refine ⟨fun h => by have := congrArg Subtype.val h; dsimp only at this; rw [← this] at hlX; have := hlf.2.2; wr_omega,
           _, hteL, ?_⟩
         rcases hactL.1.2 with c | c
         · left; exact ⟨(congrArg (fun k => St.hNode.getD k 0) c).symm.trans hlopp.2.2.2.2.1,
@@ -1273,11 +1273,11 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         have hnm0 := hR.node_new _ hv.1 hv.2.1 hint.2.2.2.1
         have hnm1 := hR.node_new _ hv.2.2.1 hv.2.2.2.1 hint.2.2.2.2
         rcases hor with ⟨h1, _⟩ | ⟨_, h2⟩ <;> dsimp only [inl] at *
-        · rw [htn.2.1, hnm0.1] at h1; omega
-        · rw [htn.2.2.1, hnm1.1] at h2; omega
+        · rw [htn.2.1, hnm0.1] at h1; wr_omega
+        · rw [htn.2.2.1, hnm1.1] at h2; wr_omega
     · -- Reverse direction of `adj_cross`
       rintro ⟨hu_adj, hℓx⟩
-      set ℓ := φ.symm ⟨u.1, hu_adj⟩
+      wr_set ℓ := φ.symm ⟨u.1, hu_adj⟩
       have hltL := hVt.active_lt _ ℓ.1.2.1 ℓ.1.2.2
       have hlf : isLeafNode St ℓ.1.1 := ⟨hltL, ℓ.1.2.2, (hVt.leaf_flag ℓ.1).1.mpr ℓ.2⟩
       have hlopp := leaf_opp_internal hVt hintEx hlf
@@ -1291,11 +1291,11 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         have hhL_mem : St.nEdgeHead.getD ℓ.1.1 0 ∈ St.nodeHalfEdges ℓ.1.1 := by
           have h1 := hdllL.1.head_eq
           cases hs : St.nodeHalfEdges ℓ.1.1 with
-          | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; omega
+          | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; wr_omega
           | cons a as => rw [hs] at h1; simp only [List.headD_cons] at h1; rw [h1]; exact List.mem_cons_self ..
         have hactL := (hdllL.2.2.1 _).mp hhL_mem
         have hadj_v : St.activeTree.Adj ℓ.1 ⟨_, hv_cap, hlopp.2.2.2.2.2.2.2.2.2.1⟩ := by
-          refine ⟨fun h => by have h0 := congrArg Subtype.val h; dsimp only at h0; have h1 := hlf.2.2; rw [h0] at h1; have := hlopp.2.2.2.2.2.2.2.2.2.2.1; omega,
+          refine ⟨fun h => by have h0 := congrArg Subtype.val h; dsimp only at h0; have h1 := hlf.2.2; rw [h0] at h1; have := hlopp.2.2.2.2.2.2.2.2.2.2.1; wr_omega,
             _, hteL, ?_⟩
           rcases hactL.1.2 with c | c
           · left; exact ⟨(congrArg (fun k => St.hNode.getD k 0) c).symm.trans hlopp.2.2.2.2.1,
@@ -1306,11 +1306,11 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         have h2 : 2 ≤ (St.activeTree.neighborFinset ℓ.1).card :=
           Finset.one_lt_card.mpr ⟨_, (SimpleGraph.mem_neighborFinset ..).mpr hadj_v,
             x.1, (SimpleGraph.mem_neighborFinset ..).mpr hℓx, fun h => hne (congrArg Subtype.val h)⟩
-        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; have := ℓ.2; omega
+        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; have := ℓ.2; wr_omega
       -- Now take `hU = S.eToH[St.nLeafEdge[ℓ]] ∈ S.nodeHalfEdges t`; its edge `te = S.hEdge[hU]` connects `inl u` and `inr x` in `S'`!
       have hu := hleaf_to_hU _ hltL hlf
       have hactU := (hdll_t.2.2.1 _).mp hu.2.1
-      set te := S.hEdge.getD (S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0) 0
+      wr_set te := S.hEdge.getD (S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0) 0
       have hvU := hV.te_valid te hactU.1.1
       have hrw := hR.rewired_leaf _ hltL hlf
       have hopp_u : S.hNode.getD (S.hOpp.getD (S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0) 0) 0 = u.1.1 := by
@@ -1318,16 +1318,16 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         exact (hphi_val ℓ).symm.trans h1
       have hne_ux : inl u ≠ inr x := fun h => by
         have hval : u.1.1 = nodeMap.getD x.1.1 0 := congrArg Subtype.val h
-        rw [hnmX.1] at hval; omega
+        rw [hnmX.1] at hval; wr_omega
       refine ⟨hne_ux, te,
-        ⟨hactU.1.1.1, by rw [hR.teNext_eq]; have := hactU.1.1.2.1; omega, (hR.te_old te hactU.1.1.2.1).1.trans hactU.1.1.2.2⟩, ?_⟩
+        ⟨hactU.1.1.1, by rw [hR.teNext_eq]; have := hactU.1.1.2.1; wr_omega, (hR.te_old te hactU.1.1.2.1).1.trans hactU.1.1.2.2⟩, ?_⟩
       rcases hactU.1.2 with c | c
       · right
         have hnt1 : 2 * te + 1 ∉ S.nodeHalfEdges t := fun hm1 =>
           hvU.2.2.2.2.1 (((congrArg (fun k => S.hNode.getD k 0) c).symm.trans ((hdll_t.2.2.1 _).mp hu.2.1).2).trans
             ((hdll_t.2.2.1 _).mp hm1).2.symm)
-        have hp1 := (hR.old_half_pres (2 * te + 1) (by have := hactU.1.1.2.1; omega) fun l' hl' hlf' heq =>
-          hnt1 ((hrew_iff _ (by have := hactU.1.1.2.1; omega)).mp ⟨l', hl', hlf', heq⟩)).1
+        have hp1 := (hR.old_half_pres (2 * te + 1) (by have := hactU.1.1.2.1; wr_omega) fun l' hl' hlf' heq =>
+          hnt1 ((hrew_iff _ (by have := hactU.1.1.2.1; wr_omega)).mp ⟨l', hl', hlf', heq⟩)).1
         dsimp only [inl, inr]
         exact ⟨by rw [← c, hrw.2.2.2.2, hxv],
                by rw [hp1, ← hvU.2.2.2.2.2.1, ← congrArg (fun k => S.hOpp.getD k 0) c, hopp_u]⟩
@@ -1335,8 +1335,8 @@ theorem replacedValid_isReplacedGraph {G : HGraph ℕ ℕ} {S St S' : SBDState} 
         have hnt0 : 2 * te ∉ S.nodeHalfEdges t := fun hm0 =>
           hvU.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hm0).2.trans
             (((congrArg (fun k => S.hNode.getD k 0) c).symm.trans ((hdll_t.2.2.1 _).mp hu.2.1).2)).symm)
-        have hp0 := (hR.old_half_pres (2 * te) (by have := hactU.1.1.2.1; omega) fun l' hl' hlf' heq =>
-          hnt0 ((hrew_iff _ (by have := hactU.1.1.2.1; omega)).mp ⟨l', hl', hlf', heq⟩)).1
+        have hp0 := (hR.old_half_pres (2 * te) (by have := hactU.1.1.2.1; wr_omega) fun l' hl' hlf' heq =>
+          hnt0 ((hrew_iff _ (by have := hactU.1.1.2.1; wr_omega)).mp ⟨l', hl', hlf', heq⟩)).1
         dsimp only [inl, inr]
         exact ⟨by rw [hp0, ← hvU.2.2.2.2.2.2.1, ← congrArg (fun k => S.hOpp.getD k 0) c, hopp_u],
                by rw [← c, hrw.2.2.2.2, hxv]⟩
@@ -1370,12 +1370,12 @@ theorem replacedValid_degree_inl {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
     have hlt : x.1.1 < St.nodeNext := hVt.active_lt x.1.1 x.1.2.1 x.1.2.2
     have hl0 : St.nIsLeaf.getD x.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hnm := hR.node_new x.1.1 hlt x.1.2.2 hl0
     have hclt := countIntNodes_lt_of_int St hlt ⟨x.1.2.2, hl0⟩
     ⟨nodeMap.getD x.1.1 0,
-     lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; omega) hR.structV.nodeNext_le,
+     lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; wr_omega) hR.structV.nodeNext_le,
      by rw [hnm.1]; exact hnm.2.1⟩
   have hphi_fwd : ∀ ℓ : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1},
       let hU := S.eToH.getD (St.nLeafEdge.getD ℓ.1.1 0) 0
@@ -1409,7 +1409,7 @@ theorem replacedValid_degree_inl {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
       by_cases hwt : w = tNode
       · subst hwt
         rw [dite_eq_left rfl, dite_eq_left huw.symm]
-        set ℓ := φ.symm ⟨u.1, huw.symm⟩
+        wr_set ℓ := φ.symm ⟨u.1, huw.symm⟩
         exact (hRepG.adj_cross u _).mpr ⟨huw.symm, (hRepG.leaf_nbr_int ℓ.1 ℓ.2).choose_spec.1⟩
       · rw [dite_eq_right hwt]; exact (hRepG.adj_ext u ⟨w, hwt⟩).mpr huw
     · intro huz
@@ -1419,13 +1419,13 @@ theorem replacedValid_degree_inl {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
         refine ⟨tNode, htu.symm, ?_⟩
         dsimp only [f]; rw [dite_eq_left rfl, dite_eq_left htu]
         congr 1; apply Subtype.ext
-        set ℓ := φ.symm ⟨u.1, htu⟩
+        wr_set ℓ := φ.symm ⟨u.1, htu⟩
         have h1 := (hRepG.leaf_nbr_int ℓ.1 ℓ.2).choose_spec.1
         by_contra hne_v
         have h2 : 2 ≤ (St.activeTree.neighborFinset ℓ.1).card :=
           Finset.one_lt_card.mpr ⟨_, (SimpleGraph.mem_neighborFinset ..).mpr h1,
             x.1, (SimpleGraph.mem_neighborFinset ..).mpr hℓx, hne_v⟩
-        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; have := ℓ.2; omega
+        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; have := ℓ.2; wr_omega
   have hinj : Set.InjOn f (S.activeTree.neighborFinset u.1) := by
     intro w₁ hw₁ w₂ hw₂ heq
     rw [Finset.mem_coe, SimpleGraph.mem_neighborFinset] at hw₁ hw₂
@@ -1451,12 +1451,12 @@ theorem replacedValid_degree_inr {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
       have hlt : x.1.1 < St.nodeNext := (hVAt.valid).active_lt x.1.1 x.1.2.1 x.1.2.2
       have hl0 : St.nIsLeaf.getD x.1.1 0 = 0 := by
         have h01 := ((hVAt.valid).leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-          have := ((hVAt.valid).leaf_flag x.1).1.mp h; omega
-        rcases h01 with h | h <;> omega
+          have := ((hVAt.valid).leaf_flag x.1).1.mp h; wr_omega
+        rcases h01 with h | h <;> wr_omega
       have hnm := hR.node_new x.1.1 hlt x.1.2.2 hl0
       have hclt := countIntNodes_lt_of_int St hlt ⟨x.1.2.2, hl0⟩
       ⟨nodeMap.getD x.1.1 0,
-       lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; omega) hR.structV.nodeNext_le,
+       lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; wr_omega) hR.structV.nodeNext_le,
        by rw [hnm.1]; exact hnm.2.1⟩
     ∀ x : {x : St.ActiveNode // 2 ≤ St.activeTree.degree x},
       S'.activeTree.degree (inr x) = St.activeTree.degree x.1 := by
@@ -1484,7 +1484,7 @@ theorem replacedValid_degree_inr {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
   let g : St.ActiveNode → S'.ActiveNode := fun y =>
     if hy : 2 ≤ St.activeTree.degree y then inr ⟨y, hy⟩
     else
-      let u := φ ⟨y, by omega⟩
+      let u := φ ⟨y, by wr_omega⟩
       inl ⟨u.1, u.2.ne.symm⟩
   have hbij : (St.activeTree.neighborFinset x.1).image g = S'.activeTree.neighborFinset (inr x) := by
     ext z; simp only [Finset.mem_image, SimpleGraph.mem_neighborFinset]
@@ -1494,14 +1494,14 @@ theorem replacedValid_degree_inr {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
       by_cases hy2 : 2 ≤ St.activeTree.degree y
       · rw [dite_eq_left hy2]; exact (hRepG.adj_int x ⟨y, hy2⟩).mpr hxy
       · rw [dite_eq_right hy2]
-        set u := φ ⟨y, by omega⟩
+        wr_set u := φ ⟨y, by wr_omega⟩
         exact ((hRepG.adj_cross ⟨u.1, u.2.ne.symm⟩ x).mpr ⟨u.2, by simp [u]; exact hxy.symm⟩).symm
     · intro hxz
       rcases hRepG.cover z with ⟨u, rfl⟩ | ⟨y, rfl⟩
       · obtain ⟨htu, hℓx⟩ := (hRepG.adj_cross u x).mp hxz.symm
-        set ℓ := φ.symm ⟨u.1, htu⟩
+        wr_set ℓ := φ.symm ⟨u.1, htu⟩
         refine ⟨ℓ.1, hℓx.symm, ?_⟩
-        dsimp only [g]; rw [dite_eq_right (by have := ℓ.2; omega)]
+        dsimp only [g]; rw [dite_eq_right (by have := ℓ.2; wr_omega)]
         congr 1; apply Subtype.ext; simp [ℓ]
       · exact ⟨y.1, (hRepG.adj_int x y).mp hxz, by dsimp only [g]; rw [dite_eq_left y.2]⟩
   have hinj : Set.InjOn g (St.activeTree.neighborFinset x.1) := by
@@ -1532,7 +1532,7 @@ theorem replacedValid_root {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : ℕ} {
   have hintEx := exists_int_of_refinement hV ht_cap ht_act ht_deg hVt
   have hcnt_pos : 1 ≤ countIntNodes St St.nodeNext := by
     obtain ⟨x0, hx0, ha0, hl0⟩ := hintEx
-    have := countIntNodes_lt_of_int St hx0 ⟨ha0, hl0⟩; omega
+    have := countIntNodes_lt_of_int St hx0 ⟨ha0, hl0⟩; wr_omega
   have hr := hR.root_and_par
   dsimp only at hr
   by_cases hrt : S.root = t
@@ -1541,10 +1541,10 @@ theorem replacedValid_root {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : ℕ} {
     have hnm := hR.node_new x0 hx0 ha0 hl0
     rw [hc0, Nat.add_zero] at hnm
     rw [hr.1]
-    exact ⟨by rw [hR.nodeNext_eq]; omega, hnm.2.1⟩
+    exact ⟨by rw [hR.nodeNext_eq]; wr_omega, hnm.2.1⟩
   · rw [ite_eq_right hrt] at hr
     rw [hr.1]
-    exact ⟨by rw [hR.nodeNext_eq]; have := hV.root_lt; omega,
+    exact ⟨by rw [hR.nodeNext_eq]; have := hV.root_lt; wr_omega,
            (hR.node_old S.root hV.root_lt hrt).1.trans hV.root_active⟩
 
 
@@ -1565,12 +1565,12 @@ theorem replacedValid_active_bin {G : HGraph ℕ ℕ} {S St S' : SBDState} {t : 
     · subst hyt; exact Or.inl hR.node_t_deact.1
     · rw [(hR.node_old y hlt0 hyt).1]; exact hV.active_bin y hy'
   · by_cases hlt1 : y < S'.nodeNext
-    · have hc : y - S.nodeNext < countIntNodes St St.nodeNext := by rw [hR.nodeNext_eq] at hlt1; omega
+    · have hc : y - S.nodeNext < countIntNodes St St.nodeNext := by rw [hR.nodeNext_eq] at hlt1; wr_omega
       obtain ⟨x, hx, ha, hl, hcx⟩ := exists_int_of_countIntNodes St St.nodeNext (y - S.nodeNext) hc
       have hnm := hR.node_new x hx ha hl
-      have hy_eq : y = S.nodeNext + countIntNodes St x := by omega
+      have hy_eq : y = S.nodeNext + countIntNodes St x := by wr_omega
       right; rw [hy_eq]; exact hnm.2.1
-    · rw [hR.node_hi y (by omega) hy']; exact hV.active_bin y hy'
+    · rw [hR.node_hi y (by wr_omega) hy']; exact hV.active_bin y hy'
 
 
 end MinorDecomp

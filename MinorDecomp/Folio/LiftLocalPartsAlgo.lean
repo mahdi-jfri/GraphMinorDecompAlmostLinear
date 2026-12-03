@@ -88,8 +88,8 @@ def findLocalPartsCost (n_i : ℕ) : ℕ :=
 
 private lemma nat_mul_add_inj' {n a b c d : ℕ} (hb : b < n) (hd : d < n)
     (h : a * n + b = c * n + d) : a = c ∧ b = d := by
-  have hac : a = c := by nlinarith
-  exact ⟨hac, by nlinarith⟩
+  have hac : a = c := by wr_nlinarith
+  exact ⟨hac, by wr_nlinarith⟩
 
 private lemma reachable_preserves_brOfLoc {n_i rN_J : ℕ} {brOfLoc : List ℕ} {trEdges : List (ℕ × ℕ)}
     (htr_br : ∀ e ∈ trEdges, e.1 < n_i ∧ e.2 < n_i ∧
@@ -116,8 +116,8 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
     (hbfs : Meets w prog bfsP ((bfsMarkPartSpec w).withCost fun x _ => bfsMarkPartCost x.1)) :
     Meets w prog f ((findLocalPartsSpec w).withCost fun x _ => findLocalPartsCost x.1) := by
   sep_enter ⟨n_i, rN_J, brOfLoc, trEdges, mat⟩ with hmat hbr_len hbr_le htr_br hbrW htrW hpoW hpbW hqueW hnnW hrNW
-  have hw1 : 1 < 2 ^ w := by omega
-  have hni_w : n_i + 2 < 2 ^ w := by nlinarith
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hni_w : n_i + 2 < 2 ^ w := by wr_nlinarith
   refine se_unpack_block (pre := [Assn.list brOfLocPtr brOfLoc, Assn.list trMat mat])
     (post := [Assn.block partBrOut n_i, Assn.block que n_i]) fun po0 hpo0 => ?_
   refine se_unpack_block (pre := [Assn.list brOfLocPtr brOfLoc, Assn.list trMat mat, Assn.list partOfOut po0])
@@ -146,9 +146,9 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
     (fun st => n_i - st.1)
     from (0, 0, 0, 0, List.replicate po0.length n_i, pb0)
     with ⟨u, np, bw_, pw_, poL, pbL⟩
-  · have hu_lt : u < n_i := by omega
-    have hbw_get : brOfLoc[u]'(by omega) = brOfLoc.getD u rN_J := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hpw_get : poL[u]'(by omega) = poL.getD u n_i := (List.getD_eq_getElem _ _ (by omega)).symm
+  · have hu_lt : u < n_i := by wr_omega
+    have hbw_get : brOfLoc[u]'(by wr_omega) = brOfLoc.getD u rN_J := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hpw_get : poL[u]'(by wr_omega) = poL.getD u n_i := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- bw := mem[brOfLocPtr + u]
     sep_step -- pw := mem[partOfOut + u]
     sep_step -- if bw < rN_J
@@ -158,17 +158,17 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
         sep_step -- numParts := numParts + 1
         sep_step -- w := w + 1
         · intro idx hidx
-          rw [List.getD_eq_getElem (pbL.set np _) 0 (by simp [hinv_3]; omega)]
+          rw [List.getD_eq_getElem (pbL.set np _) 0 (by simp [hinv_3]; wr_omega)]
           by_cases he : idx = np
-          · subst idx; rw [List.getElem_set_self (by simp [hinv_3]; omega), hbw_get]; omega
-          · rw [List.getElem_set_ne (by omega)]
-            have := hinv_4 idx (by omega); rwa [List.getD_eq_getElem pbL 0 (by omega)] at this
+          · subst idx; rw [List.getElem_set_self (by simp [hinv_3]; wr_omega), hbw_get]; wr_omega
+          · rw [List.getElem_set_ne (by wr_omega)]
+            have := hinv_4 idx (by wr_omega); rwa [List.getD_eq_getElem pbL 0 (by wr_omega)] at this
         · intro x hx hbrx
           by_cases hxu : x = u
-          · subst x; omega
-          · have hlt := hinv_6 x (by omega) hbrx
-            have := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x (by omega) hlt
-            omega
+          · subst x; wr_omega
+          · have hlt := hinv_6 x (by wr_omega) hbrx
+            have := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x (by wr_omega) hlt
+            wr_omega
         · intro x hx hp1x
           by_cases he : partOf1.getD x n_i = np
           · have hreach := ‹∀ x < n_i, ∀ hps : partOf1.getD u n_i = np, ∀ hpu : partOf1.getD x n_i = np,
@@ -176,24 +176,24 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
               ((localPairGraph n_i trEdges).induce {y : ℕ | y < n_i ∧ partOf1.getD y n_i = np}).Reachable
                 ⟨u, hs, hps⟩ ⟨x, hx', hpu⟩› x hx ‹partOf1.getD u n_i = np› he hu_lt hx
             have hbreq : brOfLoc.getD u rN_J = brOfLoc.getD x rN_J := reachable_preserves_brOfLoc htr_br hreach
-            rw [he, List.getD_eq_getElem (pbL.set np _) 0 (by simp [hinv_3]; omega),
-              List.getElem_set_self (by simp [hinv_3]; omega), hbw_get]
-            exact ⟨by omega, hbreq⟩
-          · have hlt : partOf1.getD x n_i < np := by omega
+            rw [he, List.getD_eq_getElem (pbL.set np _) 0 (by simp [hinv_3]; wr_omega),
+              List.getElem_set_self (by simp [hinv_3]; wr_omega), hbw_get]
+            exact ⟨by wr_omega, hbreq⟩
+          · have hlt : partOf1.getD x n_i < np := by wr_omega
             have hold := ‹∀ x < n_i, partOf1.getD x n_i < np → poL.getD x n_i = partOf1.getD x n_i› x hx hlt
-            rw [List.getD_eq_getElem (pbL.set np _) 0 (by simp only [List.length_set, hinv_3]; omega),
-              List.getElem_set_ne (by omega)]
+            rw [List.getD_eq_getElem (pbL.set np _) 0 (by simp only [List.length_set, hinv_3]; wr_omega),
+              List.getElem_set_ne (by wr_omega)]
             have h := hinv_7 x hx (by rw [hold]; exact hlt)
             refine ⟨h.1, ?_⟩
             have h2 := h.2
-            rw [hold, List.getD_eq_getElem pbL 0 (by omega)] at h2
+            rw [hold, List.getD_eq_getElem pbL 0 (by wr_omega)] at h2
             exact h2
         · intro idx hidx
           by_cases he : idx = np
           · subst idx; exact ⟨u, hu_lt, ‹partOf1.getD u n_i = np›⟩
-          · obtain ⟨x, hx, hpx⟩ := hinv_8 idx (by omega)
-            have := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x hx (by omega)
-            exact ⟨x, hx, by omega⟩
+          · obtain ⟨x, hx, hpx⟩ := hinv_8 idx (by wr_omega)
+            have := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x hx (by wr_omega)
+            exact ⟨x, hx, by wr_omega⟩
         · intro idx hidx
           by_cases he : idx = np
           · subst idx
@@ -215,28 +215,28 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
               ext x; simp only [Set.mem_ofPred_eq]
               constructor
               · rintro ⟨hx, h1⟩
-                have hold := ‹∀ x < n_i, partOf1.getD x n_i < np → poL.getD x n_i = partOf1.getD x n_i› x hx (by omega)
-                exact ⟨hx, by omega⟩
+                have hold := ‹∀ x < n_i, partOf1.getD x n_i < np → poL.getD x n_i = partOf1.getD x n_i› x hx (by wr_omega)
+                exact ⟨hx, by wr_omega⟩
               · rintro ⟨hx, h0⟩
-                have hnew := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x hx (by omega)
-                exact ⟨hx, by omega⟩
-            rw [hset_eq]; exact hinv_9 idx (by omega)
+                have hnew := ‹∀ x < n_i, poL.getD x n_i < np → partOf1.getD x n_i = poL.getD x n_i› x hx (by wr_omega)
+                exact ⟨hx, by wr_omega⟩
+            rw [hset_eq]; exact hinv_9 idx (by wr_omega)
       · sep_step -- skip
         sep_step -- w := w + 1
         intro x hx hbrx
         by_cases hxu : x = u
-        · subst x; rcases hinv_5 u hu_lt with hlt | heq; exact hlt; omega
-        · exact hinv_6 x (by omega) hbrx
+        · subst x; rcases hinv_5 u hu_lt with hlt | heq; exact hlt; wr_omega
+        · exact hinv_6 x (by wr_omega) hbrx
     · sep_step -- skip
       sep_step -- w := w + 1
       intro x hx hbrx
       by_cases hxu : x = u
-      · subst x; omega
-      · exact hinv_6 x (by omega) hbrx
-  · have hueq : u = n_i := by omega
+      · subst x; wr_omega
+      · exact hinv_6 x (by wr_omega) hbrx
+  · have hueq : u = n_i := by wr_omega
     subst u
-    set pb := pbL.take np
-    have hpb_len : pb.length = np := List.length_take_of_le (by omega)
+    wr_set pb := pbL.take np
+    have hpb_len : pb.length = np := List.length_take_of_le (by wr_omega)
     sep_apply (show Assn.list partBrOut pbL ≤ Assn.list partBrOut pb * Assn.block (partBrOut + np) (n_i - np) by
       have hsp : pbL = pb ++ pbL.drop np := (List.take_append_drop np pbL).symm
       rw [hsp, Assn.list_append, hpb_len]
@@ -244,16 +244,16 @@ theorem findLocalParts_meets {w : ℕ} {prog : Program} {f fillP bfsP : ℕ}
     sep_step -- return numParts
     · intro idx hidx
       rw [List.getD_eq_getElem pb 0 (by rw [hpb_len]; exact hidx)]; simp only [pb, List.getElem_take]
-      have := hinv_4 idx hidx; rwa [List.getD_eq_getElem pbL 0 (by omega)] at this
+      have := hinv_4 idx hidx; rwa [List.getD_eq_getElem pbL 0 (by wr_omega)] at this
     · intro x hx
       exact ⟨⟨fun h => (hinv_7 x hx h).1, hinv_6 x hx⟩, hinv_5 x hx⟩
     · intro x hx hlt
       rw [List.getD_eq_getElem pb 0 (by rw [hpb_len]; exact hlt)]; simp only [pb, List.getElem_take]
-      have := (hinv_7 x hx hlt).2; rwa [List.getD_eq_getElem pbL 0 (by omega)] at this
+      have := (hinv_7 x hx hlt).2; rwa [List.getD_eq_getElem pbL 0 (by wr_omega)] at this
   · unfold findLocalPartsCost; rw [hpo0]; push_cast
     have h0 : ((n_i : ℤ) - 0) * (↑(bfsMarkPartCost n_i) + 60) = ↑n_i * (↑(bfsMarkPartCost n_i) + 60) := by ring
-    rw [h0]; omega
-  · intro x hx; right; rw [List.getD_eq_getElem _ _ (by simp [hpo0]; omega), List.getElem_replicate]
+    rw [h0]; wr_omega
+  · intro x hx; right; rw [List.getD_eq_getElem _ _ (by simp [hpo0]; wr_omega), List.getElem_replicate]
 
 /-! ## Section 2: `collectPadPortsProg` -/
 
@@ -295,7 +295,7 @@ theorem collectPadPorts_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some collectPadPortsProg) :
     Meets w prog f ((collectPadPortsSpec w).withCost fun x _ => collectPadPortsCost x.1) := by
   sep_enter ⟨a_i, n_i, partOf⟩ with ha_le hpo_len hpoW hpadW hnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   refine se_unpack_block (pre := [Assn.list partOfOut partOf]) (post := []) fun pad0 hpad0 => ?_
   sep_step -- padLen := 0
   sep_step -- p := 0
@@ -310,33 +310,33 @@ theorem collectPadPorts_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => a_i - st.1)
     from (0, 0, pad0)
     with ⟨p, pp_, padL⟩
-  · have hp_lt : p < a_i := by omega
-    set pref := (List.range p).filter fun q => partOf.getD q n_i == n_i
+  · have hp_lt : p < a_i := by wr_omega
+    wr_set pref := (List.range p).filter fun q => partOf.getD q n_i == n_i
     have hpref_le : pref.length ≤ p := by
       have := List.length_filter_le (fun q => partOf.getD q n_i == n_i) (List.range p)
       simpa [pref] using this
-    have hpp_get : partOf.getD p n_i = partOf[p]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hpp_get : partOf.getD p n_i = partOf[p]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     sep_step -- pp := mem[partOfOut + p]
     sep_step -- if pp == n_i
     · have hnext : ((List.range (p + 1)).filter fun q => partOf.getD q n_i == n_i) = pref ++ [p] := by
         rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, hpp_get]
         simp [pref, hcond_1]
-      have hpl_lt : pref.length < padL.length := by omega
+      have hpl_lt : pref.length < padL.length := by wr_omega
       sep_step; sep_step -- mem[padOut + padLen] := p
       sep_step -- padLen := padLen + 1
       sep_step -- p := p + 1
       · rw [hnext, List.length_append, List.length_singleton]; exact hpadLen
       · rw [hnext, List.length_append, List.length_singleton]
-        apply List.ext_getElem (by simp; omega)
+        apply List.ext_getElem (by simp; wr_omega)
         intro i hi _
         simp only [List.getElem_take]
         by_cases h1 : i < pref.length
-        · rw [List.getElem_append_left h1, List.getElem_set_ne (by omega)]
+        · rw [List.getElem_append_left h1, List.getElem_set_ne (by wr_omega)]
           have := congrArg (fun l => l[i]?) hinv_2
-          rw [List.getElem?_take_of_lt h1, List.getElem?_eq_getElem (by omega),
+          rw [List.getElem?_take_of_lt h1, List.getElem?_eq_getElem (by wr_omega),
             List.getElem?_eq_getElem h1, Option.some.injEq] at this
           exact this
-        · have hi_eq : i = pref.length := by simp at hi; omega
+        · have hi_eq : i = pref.length := by simp at hi; wr_omega
           subst hi_eq
           rw [List.getElem_append_right le_rfl, List.getElem_set_self (by simp [hpl_lt])]
           simp
@@ -347,9 +347,9 @@ theorem collectPadPorts_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step -- p := p + 1
       · rw [hnext]
       · rw [hnext]; exact hinv_2
-  · have hpeq : p = a_i := by omega
+  · have hpeq : p = a_i := by wr_omega
     subst p
-    set padPorts := (List.range a_i).filter fun q => partOf.getD q n_i == n_i
+    wr_set padPorts := (List.range a_i).filter fun q => partOf.getD q n_i == n_i
     have hpp_le : padPorts.length ≤ a_i := by
       have := List.length_filter_le (fun q => partOf.getD q n_i == n_i) (List.range a_i)
       simpa [padPorts] using this
@@ -359,7 +359,7 @@ theorem collectPadPorts_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [hsp, Assn.list_append]
       exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [hinv_1])))
     sep_step -- return padLen
-  · unfold collectPadPortsCost; push_cast; omega
+  · unfold collectPadPortsCost; push_cast; wr_omega
 
 /-! ## Section 3: `emitLocalEdgesProg` -/
 
@@ -475,11 +475,11 @@ private lemma EmitLocalEdgesInv.edges_le_nn {n_i numParts : ℕ} {partOf : List 
     have hi2 : i₂ < edges.length := by simpa using h₂
     have he1 := hinv.edges_sound (edges[i₁]'hi1) (List.getElem_mem hi1)
     have he2 := hinv.edges_sound (edges[i₂]'hi2) (List.getElem_mem hi2)
-    obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by omega) (by omega) heq
+    obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by wr_omega) (by wr_omega) heq
     exact hinv.edges_nodup i₁ hi1 i₂ hi2 (fun h => hne (Fin.ext h)) (Or.inl ⟨h1', h2'⟩)
   have hsub : (edges.map fun e => e.1 * n_i + e.2).toFinset ⊆ Finset.range (n_i * n_i) := by
     intro x hx; simp only [List.mem_toFinset, List.mem_map] at hx
-    obtain ⟨e, he, rfl⟩ := hx; have := hinv.edges_sound e he; exact Finset.mem_range.mpr (by nlinarith)
+    obtain ⟨e, he, rfl⟩ := hx; have := hinv.edges_sound e he; exact Finset.mem_range.mpr (by wr_nlinarith)
   have hcard := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup hnd, List.length_map, Finset.card_range] at hcard
   exact hcard
@@ -490,7 +490,7 @@ private lemma EmitLocalEdgesInv.edges_lt_nn_of_not_mem {n_i numParts : ℕ} {par
     (hinv : EmitLocalEdgesInv n_i numParts partOf jnEdges j pmL edges eBuf)
     (hnot : ∀ e ∈ edges, ¬ ((e.1 = p1 ∧ e.2 = p2) ∨ (e.1 = p2 ∧ e.2 = p1))) :
     edges.length < n_i * n_i := by
-  have hidx1 : p1 * n_i + p2 < n_i * n_i := by nlinarith
+  have hidx1 : p1 * n_i + p2 < n_i * n_i := by wr_nlinarith
   have hnd : (edges.map fun e => e.1 * n_i + e.2).Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro ⟨i₁, h₁⟩ ⟨i₂, h₂⟩ heq
@@ -500,19 +500,19 @@ private lemma EmitLocalEdgesInv.edges_lt_nn_of_not_mem {n_i numParts : ℕ} {par
     have hi2 : i₂ < edges.length := by simpa using h₂
     have he1 := hinv.edges_sound (edges[i₁]'hi1) (List.getElem_mem hi1)
     have he2 := hinv.edges_sound (edges[i₂]'hi2) (List.getElem_mem hi2)
-    obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by omega) (by omega) heq
+    obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by wr_omega) (by wr_omega) heq
     exact hinv.edges_nodup i₁ hi1 i₂ hi2 (fun h => hne (Fin.ext h)) (Or.inl ⟨h1', h2'⟩)
   have hsub : (edges.map fun e => e.1 * n_i + e.2).toFinset ⊂ Finset.range (n_i * n_i) := by
     refine Finset.ssubset_iff_subset_ne.mpr ⟨fun x hx => ?_, ?_⟩
     · simp only [List.mem_toFinset, List.mem_map] at hx
-      obtain ⟨e, he, rfl⟩ := hx; have := hinv.edges_sound e he; exact Finset.mem_range.mpr (by nlinarith)
+      obtain ⟨e, he, rfl⟩ := hx; have := hinv.edges_sound e he; exact Finset.mem_range.mpr (by wr_nlinarith)
     · intro heq
       have hmem : p1 * n_i + p2 ∈ (edges.map fun e => e.1 * n_i + e.2).toFinset := by
         rw [heq]; exact Finset.mem_range.mpr hidx1
       simp only [List.mem_toFinset, List.mem_map] at hmem
       obtain ⟨e, he, hmul⟩ := hmem
       have he' := hinv.edges_sound e he
-      obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by omega) (by omega) hmul
+      obtain ⟨h1', h2'⟩ := nat_mul_add_inj' (by wr_omega) (by wr_omega) hmul
       exact hnot e he (Or.inl ⟨h1', h2'⟩)
   have hcard := Finset.card_lt_card hsub
   rw [List.toFinset_card_of_nodup hnd, List.length_map, Finset.card_range] at hcard
@@ -530,7 +530,7 @@ private lemma EmitLocalEdgesInv.skip_step {n_i numParts : ℕ} {partOf : List �
   have htake : ∀ e, e ∈ jnEdges.take (j + 1) ↔ e ∈ jnEdges.take j ∨ e = jnEdges[j]'hj_lt := fun e => by
     rw [List.take_succ_eq_append_getElem hj_lt, List.mem_append, List.mem_singleton]
   exact
-    { j_le := by omega
+    { j_le := by wr_omega
       pm_len := hinv.pm_len
       buf_len := hinv.buf_len
       buf_pref := hinv.buf_pref
@@ -563,7 +563,7 @@ private lemma EmitLocalEdgesInv.push_step {n_i numParts : ℕ} {partOf : List �
   have htake : ∀ e, e ∈ jnEdges.take (j + 1) ↔ e ∈ jnEdges.take j ∨ e = jnEdges[j]'hj_lt := fun e => by
     rw [List.take_succ_eq_append_getElem hj_lt, List.mem_append, List.mem_singleton]
   refine
-    { j_le := by omega
+    { j_le := by wr_omega
       pm_len := by simp [hinv.pm_len]
       buf_len := by simp [hinv.buf_len]
       buf_pref := ?_
@@ -572,39 +572,39 @@ private lemma EmitLocalEdgesInv.push_step {n_i numParts : ℕ} {partOf : List �
       edges_nodup := ?_
       edges_comp := ?_ }
   · rw [List.flatMap_append, List.flatMap_singleton, List.length_append, heFlat_len]
-    apply List.ext_getElem (by simp [hbuf_len]; omega)
+    apply List.ext_getElem (by simp [hbuf_len]; wr_omega)
     intro i hi _
     simp only [List.getElem_take]
     by_cases h1 : i < 2 * edges.length
-    · rw [List.getElem_append_left (by omega), List.getElem_set_ne (by omega), List.getElem_set_ne (by omega)]
+    · rw [List.getElem_append_left (by wr_omega), List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega)]
       have := congrArg (fun l => l[i]?) hinv.buf_pref
-      rw [List.getElem?_take_of_lt (by omega), List.getElem?_eq_getElem (by omega),
-        List.getElem?_eq_getElem (by omega), Option.some.injEq] at this
+      rw [List.getElem?_take_of_lt (by wr_omega), List.getElem?_eq_getElem (by wr_omega),
+        List.getElem?_eq_getElem (by wr_omega), Option.some.injEq] at this
       exact this
     · by_cases h2 : i = 2 * edges.length
       · subst h2
-        rw [List.getElem_append_right (by omega), List.getElem_set_ne (by omega),
-          List.getElem_set_self (by simp [hbuf_len]; omega)]
+        rw [List.getElem_append_right (by wr_omega), List.getElem_set_ne (by wr_omega),
+          List.getElem_set_self (by simp [hbuf_len]; wr_omega)]
         simp [heFlat_len]
-      · have h3 : i = 2 * edges.length + 1 := by simp at hi; omega
+      · have h3 : i = 2 * edges.length + 1 := by simp at hi; wr_omega
         subst h3
-        rw [List.getElem_append_right (by omega), List.getElem_set_self (by simp [hbuf_len]; omega)]
-        simp [heFlat_len, show 2 * edges.length + 1 - 2 * edges.length = 1 by omega]
+        rw [List.getElem_append_right (by wr_omega), List.getElem_set_self (by simp [hbuf_len]; wr_omega)]
+        simp [heFlat_len, show 2 * edges.length + 1 - 2 * edges.length = 1 by wr_omega]
   · intro u hu v hv
-    have hidx_uv : u * n_i + v < n_i * n_i := by nlinarith
+    have hidx_uv : u * n_i + v < n_i * n_i := by wr_nlinarith
     rw [List.getD_eq_getElem _ _ (by simp [hinv.pm_len]; exact hidx_uv)]
     by_cases h2 : u * n_i + v = p2 * n_i + p1
-    · obtain ⟨hu_eq, hv_eq⟩ := nat_mul_add_inj' (by omega) (by omega) h2
+    · obtain ⟨hu_eq, hv_eq⟩ := nat_mul_add_inj' (by wr_omega) (by wr_omega) h2
       subst u v
       rw [List.getElem_set_self (by simp [hinv.pm_len]; exact hidx_uv)]
       exact ⟨⟨fun _ => ⟨(p1, p2), List.mem_append_right _ (List.mem_singleton_self _), Or.inr ⟨rfl, rfl⟩⟩, fun _ => rfl⟩, Or.inr rfl⟩
-    · rw [List.getElem_set_ne (by omega)]
+    · rw [List.getElem_set_ne (by wr_omega)]
       by_cases h1 : u * n_i + v = p1 * n_i + p2
-      · obtain ⟨hu_eq, hv_eq⟩ := nat_mul_add_inj' (by omega) (by omega) h1
+      · obtain ⟨hu_eq, hv_eq⟩ := nat_mul_add_inj' (by wr_omega) (by wr_omega) h1
         subst u v
         rw [List.getElem_set_self (by simp [hinv.pm_len]; exact hidx_uv)]
         exact ⟨⟨fun _ => ⟨(p1, p2), List.mem_append_right _ (List.mem_singleton_self _), Or.inl ⟨rfl, rfl⟩⟩, fun _ => rfl⟩, Or.inr rfl⟩
-      · rw [List.getElem_set_ne (by omega)]
+      · rw [List.getElem_set_ne (by wr_omega)]
         have hold := hinv.pm_iff u hu v hv
         rw [List.getD_eq_getElem pmL 0 (by rw [hinv.pm_len]; exact hidx_uv)] at hold
         refine ⟨?_, hold.2⟩
@@ -629,13 +629,13 @@ private lemma EmitLocalEdgesInv.push_step {n_i numParts : ℕ} {partOf : List �
     by_cases hi1 : i₁ < edges.length
     · by_cases hi2 : i₂ < edges.length
       · rw [List.getElem_append_left hi1, List.getElem_append_left hi2]; exact hinv.edges_nodup i₁ hi1 i₂ hi2 hne_i
-      · have h2eq : i₂ = edges.length := by omega
+      · have h2eq : i₂ = edges.length := by wr_omega
         subst h2eq; rw [List.getElem_append_left hi1, List.getElem_append_right le_rfl]
         simp only [Nat.sub_self, List.getElem_singleton]
         exact hnot (edges[i₁]'hi1) (List.getElem_mem hi1)
-    · have h1eq : i₁ = edges.length := by omega
+    · have h1eq : i₁ = edges.length := by wr_omega
       subst h1eq
-      have hi2 : i₂ < edges.length := by omega
+      have hi2 : i₂ < edges.length := by wr_omega
       rw [List.getElem_append_right le_rfl, List.getElem_append_left hi2]
       simp only [Nat.sub_self, List.getElem_singleton]
       intro hm
@@ -653,7 +653,7 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     (hfill : Meets w prog fillP ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10)) :
     Meets w prog f ((emitLocalEdgesSpec w).withCost fun x _ => emitLocalEdgesCost x.1 x.2.2.2.length) := by
   sep_enter ⟨n_i, numParts, partOf, jnEdges⟩ with hnp_le hpo_len hjn_lt hjnW hpoW hpmW hrW hnnW h2jnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hflat_len : (jnEdges.flatMap fun e => [e.1, e.2]).length = 2 * jnEdges.length := pairFlat_length jnEdges
   refine se_unpack_block (pre := [Assn.list jnPtr (jnEdges.flatMap fun e => [e.1, e.2]), Assn.list partOfOut partOf])
     (post := [Assn.block (rOut + 2) (2 * n_i * n_i)]) fun pm0 hpm0 => ?_
@@ -679,11 +679,11 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     (fun st => jnEdges.length - st.1)
     from (0, 0, 0, 0, 0, 0, List.replicate pm0.length 0, [], eBuf0)
     with ⟨j, w1_, w2_, p1_, p2_, ex_, pmL, edges, eBuf⟩
-  · have hj_lt : j < jnEdges.length := by omega
+  · have hj_lt : j < jnEdges.length := by wr_omega
     have hpm_len := hinv.pm_len
     have hbuf_len := hinv.buf_len
     have hedges_le := hinv.edges_le_nn hnp_le
-    set ej := jnEdges[j]'hj_lt
+    wr_set ej := jnEdges[j]'hj_lt
     have hej_lt := hjn_lt ej (List.getElem_mem hj_lt)
     have hp1_f := pairFlat_getElem_1 jnEdges hj_lt
     have hp2_f := pairFlat_getElem_2 jnEdges hj_lt
@@ -695,32 +695,32 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     subst hw2_eq
     sep_step -- p1
     have hp1_get : p1 = partOf.getD (jnEdges[j]'hj_lt).1 n_i := by
-      rw [hp1, List.getD_eq_getElem _ _ (by omega)]
+      rw [hp1, List.getD_eq_getElem _ _ (by wr_omega)]
     sep_step -- p2
     have hp2_get : p2 = partOf.getD (jnEdges[j]'hj_lt).2 n_i := by
-      rw [hp2, List.getD_eq_getElem _ _ (by omega)]
+      rw [hp2, List.getD_eq_getElem _ _ (by wr_omega)]
     sep_step -- if p1 < numParts
     · sep_step -- if p2 < numParts
       · sep_step -- if p1 == p2
         · sep_step -- skip
           sep_step -- j := j + 1
-          exact hinv.skip_step hj_lt (fun _ _ hne => absurd (by omega) hne)
-        · have hne_p : p1 ≠ p2 := by omega
-          have hidx1 : p1 * n_i + p2 < n_i * n_i := by nlinarith
-          have hidx2 : p2 * n_i + p1 < n_i * n_i := by nlinarith
-          have hidx1_pm : p1 * n_i + p2 < pmL.length := by omega
-          have hidx2_pm : p2 * n_i + p1 < pmL.length := by omega
+          exact hinv.skip_step hj_lt (fun _ _ hne => absurd (by wr_omega) hne)
+        · have hne_p : p1 ≠ p2 := by wr_omega
+          have hidx1 : p1 * n_i + p2 < n_i * n_i := by wr_nlinarith
+          have hidx2 : p2 * n_i + p1 < n_i * n_i := by wr_nlinarith
+          have hidx1_pm : p1 * n_i + p2 < pmL.length := by wr_omega
+          have hidx2_pm : p2 * n_i + p1 < pmL.length := by wr_omega
           sep_step; sep_step -- ex := mem[partMat + p1 * n_i + p2]
           sep_step -- if ex == 0
           · have hnot_mem : ∀ e ∈ edges, ¬ ((e.1 = p1 ∧ e.2 = p2) ∨ (e.1 = p2 ∧ e.2 = p1)) := by
               intro e he hmatch
-              have := (hinv.pm_iff p1 (by omega) p2 (by omega)).1.mpr ⟨e, he, hmatch⟩
-              rw [List.getD_eq_getElem pmL 0 hidx1_pm] at this; omega
+              have := (hinv.pm_iff p1 (by wr_omega) p2 (by wr_omega)).1.mpr ⟨e, he, hmatch⟩
+              rw [List.getD_eq_getElem pmL 0 hidx1_pm] at this; wr_omega
             have hedges_lt_nn : edges.length < n_i * n_i :=
-              hinv.edges_lt_nn_of_not_mem hnp_le (by omega) (by omega) hnot_mem
+              hinv.edges_lt_nn_of_not_mem hnp_le (by wr_omega) (by wr_omega) hnot_mem
             have h2nn : 2 * n_i * n_i = 2 * (n_i * n_i) := by ring
-            have h2e_lt : 2 * edges.length < eBuf.length := by omega
-            have h2e1_lt : 2 * edges.length + 1 < eBuf.length := by omega
+            have h2e_lt : 2 * edges.length < eBuf.length := by wr_omega
+            have h2e1_lt : 2 * edges.length + 1 < eBuf.length := by wr_omega
             sep_step; sep_step -- mem[partMat + p1 * n_i + p2] := 1
             sep_step; sep_step -- mem[partMat + p2 * n_i + p1] := 1
             sep_step; sep_step -- mem[ePos] := p1
@@ -734,18 +734,18 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
                 edges ++ [(p1, p2)],
                 (eBuf.set (2 * edges.length) p1).set (2 * edges.length + 1) p2)) le_rfl)
             dsimp only
-            have hinv_next := hinv.push_step hnp_le hj_lt hp1_get hp2_get (by omega) (by omega) hne_p hnot_mem
+            have hinv_next := hinv.push_step hnp_le hj_lt hp1_get hp2_get (by wr_omega) (by wr_omega) hne_p hnot_mem
             have hreg_eq : [n_i, numParts, jnEdges.length, jnPtr, partOfOut, partMat, rOut, n_i * n_i, 0,
                 rM, ePos, j + 1, ej.1, ej.2, p1, p2, ex] =
                 [n_i, numParts, jnEdges.length, jnPtr, partOfOut, partMat, rOut, n_i * n_i, 0,
                 (edges ++ [(p1, p2)]).length, rOut + 2 + 2 * (edges ++ [(p1, p2)]).length,
                 j + 1, ej.1, ej.2, p1, p2, ex] := by
               simp only [List.length_append, List.length_singleton, hrM, hePos, List.cons.injEq, and_true, true_and]
-              omega
-            have hmeas : jnEdges.length - (j + 1) < jnEdges.length - j := by omega
+              wr_omega
+            have hmeas : jnEdges.length - (j + 1) < jnEdges.length - j := by wr_omega
             have hcred : 0 ≤ (115 * ((jnEdges.length : ℤ) - ↑j) + 25 - 110) -
                 (115 * ((jnEdges.length : ℤ) - ↑(j + 1)) + 25) := by
-              push_cast; omega
+              push_cast; wr_omega
             rw [Assn.credits_sub _ (115 * ((jnEdges.length : ℤ) - ↑(j + 1)) + 25), mul_right_comm]
             exact Assn.mul_le_mul_of_le
               (Assn.le_pure_mul hmeas (by rw [mul_assoc]; exact Assn.le_pure_mul ⟨congrArg argRegs hreg_eq, hinv_next⟩ le_rfl))
@@ -755,18 +755,18 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
             refine hinv.skip_step hj_lt (fun _ _ _ => ?_)
             have h1' : pmL.getD (p1 * n_i + p2) 0 = 1 := by
               rw [List.getD_eq_getElem pmL 0 hidx1_pm]
-              rcases (hinv.pm_iff p1 (by omega) p2 (by omega)).2 with h0 | h1
-              · rw [List.getD_eq_getElem pmL 0 hidx1_pm] at h0; omega
+              rcases (hinv.pm_iff p1 (by wr_omega) p2 (by wr_omega)).2 with h0 | h1
+              · rw [List.getD_eq_getElem pmL 0 hidx1_pm] at h0; wr_omega
               · rwa [List.getD_eq_getElem pmL 0 hidx1_pm] at h1
-            obtain ⟨e, he, hm⟩ := (hinv.pm_iff p1 (by omega) p2 (by omega)).1.mp h1'
+            obtain ⟨e, he, hm⟩ := (hinv.pm_iff p1 (by wr_omega) p2 (by wr_omega)).1.mp h1'
             exact ⟨e, he, by rwa [← hp1_get, ← hp2_get]⟩
       · sep_step -- skip
         sep_step -- j := j + 1
-        exact hinv.skip_step hj_lt (fun _ h2 _ => absurd h2 (by omega))
+        exact hinv.skip_step hj_lt (fun _ h2 _ => absurd h2 (by wr_omega))
     · sep_step -- skip
       sep_step -- j := j + 1
-      exact hinv.skip_step hj_lt (fun h1 _ _ => absurd h1 (by omega))
-  · have hjeq : j = jnEdges.length := by have := hinv.j_le; omega
+      exact hinv.skip_step hj_lt (fun h1 _ _ => absurd h1 (by wr_omega))
+  · have hjeq : j = jnEdges.length := by have := hinv.j_le; wr_omega
     subst j
     have heFlat_len : (edges.flatMap fun e => [e.1, e.2]).length = 2 * edges.length := pairFlat_length edges
     have hedges_le_nn : edges.length ≤ n_i * n_i := hinv.edges_le_nn hnp_le
@@ -781,11 +781,11 @@ theorem emitLocalEdges_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     · simpa [List.take_length] using hinv.edges_sound
     · exact hinv.edges_nodup
     · simpa [List.take_length] using hinv.edges_comp
-  · unfold emitLocalEdgesCost; rw [hpm0]; push_cast; omega
+  · unfold emitLocalEdgesCost; rw [hpm0]; push_cast; wr_omega
   · refine ⟨Nat.zero_le _, by simp [hpm0], heBuf0, by simp, ?_, fun _ h => by simp at h, fun _ h => by simp at h, fun _ h => by simp at h⟩
     intro u hu v hv
-    have hidx : u * n_i + v < n_i * n_i := by nlinarith
+    have hidx : u * n_i + v < n_i * n_i := by wr_nlinarith
     rw [List.getD_eq_getElem _ _ (by simp [hpm0]; exact hidx), List.getElem_replicate]
-    exact ⟨⟨by omega, fun ⟨_, h, _⟩ => by simp at h⟩, Or.inl rfl⟩
+    exact ⟨⟨by wr_omega, fun ⟨_, h, _⟩ => by simp at h⟩, Or.inl rfl⟩
 
 end MinorDecomp

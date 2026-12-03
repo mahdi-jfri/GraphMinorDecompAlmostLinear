@@ -346,22 +346,22 @@ private lemma collapse_prep_tail (hpP vPrep outPtr : ℕ) (S : Society)
     Assn.block (hpP + 4) 5 *
     Assn.block (sPtr + S.encode.length) (outPtr - (sPtr + S.encode.length)) := by
   dsimp only
-  set sPtr := hpP + 9
-  set gPtr := sPtr + S.encode.length
-  set eMaskPtr := gPtr + S.graph.encode.length
-  set rayPtr := eMaskPtr + eMask.length
-  set delPtr := rayPtr + rayEdges.length
-  set xPtr := delPtr + delV.length
+  wr_set sPtr := hpP + 9
+  wr_set gPtr := sPtr + S.encode.length
+  wr_set eMaskPtr := gPtr + S.graph.encode.length
+  wr_set rayPtr := eMaskPtr + eMask.length
+  wr_set delPtr := rayPtr + rayEdges.length
+  wr_set xPtr := delPtr + delV.length
   have hhdr5 : (hpP + 4 ↦ rayPtr) * (hpP + 5 ↦ rayEdges.length) *
       (hpP + 6 ↦ delPtr) * (hpP + 7 ↦ xPtr) * (hpP + 8 ↦ S.graph.encode.length) ≤
       Assn.block (hpP + 4) 5 := by
     have hL : Assn.list (hpP + 4) [rayPtr, rayEdges.length, delPtr, xPtr, S.graph.encode.length] ≤
         Assn.block (hpP + 4) 5 := Assn.list_le_block rfl
     simpa only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc,
-      show hpP + 4 + 1 = hpP + 5 by omega,
-      show hpP + 4 + 1 + 1 = hpP + 6 by omega,
-      show hpP + 4 + 1 + 1 + 1 = hpP + 7 by omega,
-      show hpP + 4 + 1 + 1 + 1 + 1 = hpP + 8 by omega] using hL
+      show hpP + 4 + 1 = hpP + 5 by wr_omega,
+      show hpP + 4 + 1 + 1 = hpP + 6 by wr_omega,
+      show hpP + 4 + 1 + 1 + 1 = hpP + 7 by wr_omega,
+      show hpP + 4 + 1 + 1 + 1 + 1 = hpP + 8 by wr_omega] using hL
   have hv2 : (vPrep ↦ outPtr) * (vPrep + 1 ↦ resLen) ≤ Assn.block vPrep 2 := by
     have hL : Assn.list vPrep [outPtr, resLen] ≤ Assn.block vPrep 2 := Assn.list_le_block rfl
     simpa only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc] using hL
@@ -382,13 +382,13 @@ private lemma collapse_prep_tail (hpP vPrep outPtr : ℕ) (S : Society)
         Assn.block vPrep 2 * Assn.block (vPrep + 2) (outPtr - (vPrep + 2)) := by gcongr
       _ = Assn.block gPtr (outPtr - gPtr) := by
         rw [block_merge_two gPtr S.graph.encode.length eMask.length eMaskPtr rfl,
-          block_merge_two gPtr _ rayEdges.length rayPtr (by omega),
-          block_merge_two gPtr _ delV.length delPtr (by omega),
-          block_merge_two gPtr _ X.length xPtr (by omega),
-          block_merge_two gPtr _ (vPrep - (xPtr + X.length)) (xPtr + X.length) (by omega),
-          block_merge_two gPtr _ 2 vPrep (by omega),
-          block_merge_two gPtr _ (outPtr - (vPrep + 2)) (vPrep + 2) (by omega)]
-        congr 1; omega
+          block_merge_two gPtr _ rayEdges.length rayPtr (by wr_omega),
+          block_merge_two gPtr _ delV.length delPtr (by wr_omega),
+          block_merge_two gPtr _ X.length xPtr (by wr_omega),
+          block_merge_two gPtr _ (vPrep - (xPtr + X.length)) (xPtr + X.length) (by wr_omega),
+          block_merge_two gPtr _ 2 vPrep (by wr_omega),
+          block_merge_two gPtr _ (outPtr - (vPrep + 2)) (vPrep + 2) (by wr_omega)]
+        congr 1; wr_omega
   have hreassoc : (hpP + 4 ↦ rayPtr) * (hpP + 5 ↦ rayEdges.length) *
       (hpP + 6 ↦ delPtr) * (hpP + 7 ↦ xPtr) * (hpP + 8 ↦ S.graph.encode.length) *
       Assn.list gPtr S.graph.encode * Assn.list eMaskPtr eMask *
@@ -431,11 +431,11 @@ private lemma collapse_prepTest_block (hpP outPtr v104 : ℕ) (sEnc txEnc : List
       Assn.block (outPtr + txEnc.length) (v104 - (outPtr + txEnc.length)) := by gcongr
     _ = Assn.block hpP (v104 - hpP) := by
       rw [block_merge_two hpP 4 5 (hpP + 4) rfl,
-        block_merge_two hpP _ sEnc.length (hpP + 9) (by omega),
-        block_merge_two hpP _ (outPtr - (hpP + 9 + sEnc.length)) (hpP + 9 + sEnc.length) (by omega),
-        block_merge_two hpP _ txEnc.length outPtr (by omega),
-        block_merge_two hpP _ (v104 - (outPtr + txEnc.length)) (outPtr + txEnc.length) (by omega)]
-      congr 1; omega
+        block_merge_two hpP _ sEnc.length (hpP + 9) (by wr_omega),
+        block_merge_two hpP _ (outPtr - (hpP + 9 + sEnc.length)) (hpP + 9 + sEnc.length) (by wr_omega),
+        block_merge_two hpP _ txEnc.length outPtr (by wr_omega),
+        block_merge_two hpP _ (v104 - (outPtr + txEnc.length)) (outPtr + txEnc.length) (by wr_omega)]
+      congr 1; wr_omega
 
 private lemma collapse_hdr2_block (h outPtr v : ℕ) (l : List ℕ)
     (h1 : h + 2 ≤ outPtr) (h2 : outPtr + l.length ≤ v) :
@@ -453,9 +453,9 @@ private lemma collapse_hdr2_block (h outPtr v : ℕ) (l : List ℕ)
         gcongr
     _ = Assn.block h (v - h) := by
         rw [block_merge_two h 2 (outPtr - (h + 2)) (h + 2) rfl,
-          block_merge_two h _ l.length outPtr (by omega),
-          block_merge_two h _ (v - (outPtr + l.length)) (outPtr + l.length) (by omega)]
-        congr 1; omega
+          block_merge_two h _ l.length outPtr (by wr_omega),
+          block_merge_two h _ (v - (outPtr + l.length)) (outPtr + l.length) (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma collapse_split_block (v104 vSp : ℕ) (st1 st2 gl : List ℕ)
     (hv : v104 + 6 + st1.length + st2.length + gl.length ≤ vSp) :
@@ -469,9 +469,9 @@ private lemma collapse_split_block (v104 vSp : ℕ) (st1 st2 gl : List ℕ)
     Assn.block (gluePtr + gl.length) (vSp - (gluePtr + gl.length)) ≤
     Assn.block v104 (vSp - v104) := by
   dsimp only
-  set st1Ptr := v104 + 6
-  set st2Ptr := st1Ptr + st1.length
-  set gluePtr := st2Ptr + st2.length
+  wr_set st1Ptr := v104 + 6
+  wr_set st2Ptr := st1Ptr + st1.length
+  wr_set gluePtr := st2Ptr + st2.length
   have hhdr : (v104 ↦ st1Ptr) * (v104 + 1 ↦ st1.length) *
       (v104 + 2 ↦ st2Ptr) * (v104 + 3 ↦ st2.length) *
       (v104 + 4 ↦ gluePtr) * (v104 + 5 ↦ gl.length) ≤ Assn.block v104 6 := by
@@ -486,10 +486,10 @@ private lemma collapse_split_block (v104 vSp : ℕ) (st1 st2 gl : List ℕ)
       Assn.block (gluePtr + gl.length) (vSp - (gluePtr + gl.length)) := by gcongr
     _ = Assn.block v104 (vSp - v104) := by
         rw [block_merge_two v104 6 st1.length st1Ptr rfl,
-          block_merge_two v104 _ st2.length st2Ptr (by omega),
-          block_merge_two v104 _ gl.length gluePtr (by omega),
-          block_merge_two v104 _ (vSp - (gluePtr + gl.length)) (gluePtr + gl.length) (by omega)]
-        congr 1; omega
+          block_merge_two v104 _ st2.length st2Ptr (by wr_omega),
+          block_merge_two v104 _ gl.length gluePtr (by wr_omega),
+          block_merge_two v104 _ (vSp - (gluePtr + gl.length)) (gluePtr + gl.length) (by wr_omega)]
+        congr 1; wr_omega
 
 private lemma miss_prepend_prep (h outPtr l : ℕ) (hge : h + 2 ≤ outPtr) :
     (h ↦ outPtr) * (h + 1 ↦ l) * Assn.block (h + 2) (outPtr - (h + 2)) ≤
@@ -500,10 +500,10 @@ private lemma miss_prepend_prep (h outPtr l : ℕ) (hge : h + 2 ≤ outPtr) :
   have h1 : Assn.block (outPtr - 1) 1 = ⨆ y : ℕ, (outPtr - 1 ↦ y) := by
     rw [Assn.block_succ]; simp
   calc _ ≤ Assn.block h 2 * Assn.block (h + 2) (outPtr - (h + 2)) := by gcongr
-    _ = Assn.block h (outPtr - h) := by rw [← Assn.block_add]; congr 1; omega
-    _ = Assn.block h ((outPtr - 1 - h) + 1) := by congr 1; omega
+    _ = Assn.block h (outPtr - h) := by rw [← Assn.block_add]; congr 1; wr_omega
+    _ = Assn.block h ((outPtr - 1 - h) + 1) := by congr 1; wr_omega
     _ = Assn.block h (outPtr - 1 - h) * Assn.block (outPtr - 1) 1 := by
-        rw [Assn.block_add, show h + (outPtr - 1 - h) = outPtr - 1 by omega]
+        rw [Assn.block_add, show h + (outPtr - 1 - h) = outPtr - 1 by wr_omega]
     _ = Assn.block h (outPtr - 1 - h) * (⨆ y : ℕ, (outPtr - 1 ↦ y)) := by rw [h1]
 
 /-! ## 4. Separation-logic verification of helper procedures -/
@@ -516,15 +516,15 @@ private theorem powNat_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step -- if exp == 0
   · subst hcond
     sep_step -- return 1
-  · have hexp_pos : 1 ≤ exp := by omega
+  · have hexp_pos : 1 ≤ exp := by wr_omega
     have hsub_pow : base ^ (exp - 1) ≤ base ^ exp :=
-      Nat.pow_le_pow_right hbase (by omega)
-    have hsub_fit : base ^ (exp - 1) < 2 ^ w := by omega
+      Nat.pow_le_pow_right hbase (by wr_omega)
+    have hsub_fit : base ^ (exp - 1) < 2 ^ w := by wr_omega
     sep_step -- e1 := exp - 1
     sep_step from (base, exp - 1) -- sub := self(base, e1)
     subst hsub
     have hmul_eq : base ^ (exp - 1) * base = base ^ exp := by
-      have heq : exp = (exp - 1) + 1 := by omega
+      have heq : exp = (exp - 1) + 1 := by wr_omega
       conv_rhs => rw [heq, pow_succ]
     have hmul_fit : base ^ (exp - 1) * base < 2 ^ w := by rw [hmul_eq]; exact hpow
     sep_step -- res := sub * base
@@ -665,9 +665,9 @@ private theorem fillPrepTest_meets {w : ℕ} {p_prog : Program} {f prepP run104P
   have hbPrep_le : bPrep ≤ Mprep := by rw [hbPrep_eq, hMprep]; exact le_monoSize2 le_rfl
   clear hMprep
   obtain ⟨remAfterPrep, hremPrep_def⟩ : ∃ r, r = budPT - bPrep := ⟨_, rfl⟩
-  have hsp1 : budPT + remFree = bPrep + (remAfterPrep + remFree) := by omega
+  have hsp1 : budPT + remFree = bPrep + (remAfterPrep + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free hpP) hsp1)
-  have hprep_fit : hpP + bPrep + (remAfterPrep + remFree) < 2 ^ w := by omega
+  have hprep_fit : hpP + bPrep + (remAfterPrep + remFree) < 2 ^ w := by wr_omega
   rw [hbPrep_eq] at hprep_fit ⊢
   sep_step from ⟨p, B, t, x, S, cyl, stEnc, remAfterPrep + remFree⟩
   have hvPrep_le : vPrep ≤ hpP + bPrep := by rwa [hbPrep_eq]
@@ -681,19 +681,19 @@ private theorem fillPrepTest_meets {w : ℕ} {p_prog : Program} {f prepP run104P
   have heMask_len : eMask.length = S.graph.m := hCropIn.1
   have hdelV_len : delV.length = S.graph.n := hCropIn.2.1
   have hray_sz : S.graph.size + rayEdges.length ≤ 2 * (S.size + stEnc.length) := by
-    simp only [Society.size, Graph.size] at *; omega
+    simp only [Society.size, Graph.size] at *; wr_omega
   obtain ⟨b104, hb104_eq⟩ : ∃ n, n = lemma104Budget T_RM (t / 32) (S.graph.size + rayEdges.length) := ⟨_, rfl⟩
   have hb104_le : b104 ≤ M104 := by
     rw [hb104_eq, hM104]; exact le_supParamMono (T := lemma104Budget T_RM) hu_max hray_sz
   clear hM104
   obtain ⟨remAfter104, hrem104_def⟩ : ∃ r, r = remAfterPrep - b104 := ⟨_, rfl⟩
-  have hsp2 : remAfterPrep + remFree = b104 + (remAfter104 + remFree) := by omega
+  have hsp2 : remAfterPrep + remFree = b104 + (remAfter104 + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free vPrep) hsp2)
-  have hgPtr_fit : hpP + 9 + S.encode.length + S.graph.encode.length < 2 ^ w := by omega
+  have hgPtr_fit : hpP + 9 + S.encode.length + S.graph.encode.length < 2 ^ w := by wr_omega
   have hxPtr_fit : hpP + 9 + S.encode.length + S.graph.encode.length + eMask.length +
-      rayEdges.length + delV.length + X.length < 2 ^ w := by omega
+      rayEdges.length + delV.length + X.length < 2 ^ w := by wr_omega
   have hG_valid : S.graph.IsValid := hS.1
-  have hv104_fit : vPrep + b104 + (remAfter104 + remFree) < 2 ^ w := by omega
+  have hv104_fit : vPrep + b104 + (remAfter104 + remFree) < 2 ^ w := by wr_omega
   rw [hb104_eq] at hv104_fit ⊢
   sep_step from ⟨t / 32, S.graph, eMask, rayEdges, delV, X,
     hpP + 9 + S.encode.length,
@@ -759,14 +759,14 @@ private theorem fillMiss_meets {w : ℕ} {p_prog : Program} {f cylP : ℕ}
   sep_enter ⟨u, S, remFree⟩ with hu4 hS hno_imp hu2_fit hsPtr_fit hv104_fit
   sep_step -- u2 := u + u
   sep_step -- uCyl := u2 - 2
-  have huCyl_eq : uCyl = 2 * u - 2 := by omega
+  have huCyl_eq : uCyl = 2 * u - 2 := by wr_omega
   subst huCyl_eq
   sep_step from (2 * u - 2, S, remFree) -- vC := cylP(...)
   have hvC_le : vC ≤ v104 + T_cyl (2 * u - 2) S.size := by assumption
   have hrPtr_ge : v104 + 2 ≤ outPtr := by assumption
   have hrPtr_le : outPtr + R.encode.length ≤ vC := by assumption
   sep_step; sep_step; sep_step -- rPtr, rLen, outPtr
-  have houtLen_fit : R.encode.length + 1 < 2 ^ w := by omega
+  have houtLen_fit : R.encode.length + 1 < 2 ^ w := by wr_omega
   sep_step -- outLen := rLen + 1
   sep_apply (miss_prepend_prep v104 outPtr R.encode.length hrPtr_ge)
   sep_step -- mem[outPtr] := 0
@@ -774,14 +774,14 @@ private theorem fillMiss_meets {w : ℕ} {p_prog : Program} {f cylP : ℕ}
       Assn.list (outPtr - 1) (encodeDeletedRendition [] R) := by
     unfold encodeDeletedRendition encList
     simp only [List.length_nil, List.cons_append, List.nil_append, Assn.list_cons]
-    rw [show outPtr - 1 + 1 = outPtr by omega]
+    rw [show outPtr - 1 + 1 = outPtr by wr_omega]
   sep_apply hlist_out
   have hlen_enc : (encodeDeletedRendition [] R).length = R.encode.length + 1 := by
     simp [encodeDeletedRendition, encList]
   have hblk_tail : Assn.block (outPtr + R.encode.length) (vC - (outPtr + R.encode.length)) =
       Assn.block ((outPtr - 1) + (encodeDeletedRendition [] R).length)
         (vC - ((outPtr - 1) + (encodeDeletedRendition [] R).length)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   sep_apply hblk_tail
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outLen
@@ -871,7 +871,7 @@ private theorem fillPaste_meets {w : ℕ} {p_prog : Program} {f pasteP : ℕ}
     have hhdr : (v2 ↦ outPtr) * (v2 + 1 ↦ outEnc.length) ≤ Assn.block v2 2 := by
       simpa only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc] using hL
     calc _ ≤ Assn.block v2 2 * Assn.block (v2 + 2) (outPtr - (v2 + 2)) := by gcongr
-      _ = Assn.block v2 (outPtr - v2) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block v2 (outPtr - v2) := by rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hpa_hdr
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outLen
@@ -922,7 +922,7 @@ private def fillChild2PasteSpec (w N : ℕ) (m : ℕ → ℕ → ℕ) (T_RM : �
         idx.S_root.IsValid ∧ ¬ (completeGraph idx.p).HasMinor idx.out.S₂.graph ∧
         (∃ ht01 : 1 ≤ (m idx.p idx.B) ^ (3 * idx.B - 2),
           ¬ HasDisjointCrossingPairs idx.S_root idx.cyl_root.allRadials
-            (idx.cyl_root.outerAt ⟨(m idx.p idx.B) ^ (3 * idx.B - 2) - 1, by omega⟩) idx.B) ∧
+            (idx.cyl_root.outerAt ⟨(m idx.p idx.B) ^ (3 * idx.B - 2) - 1, by wr_omega⟩) idx.B) ∧
         idx.st₂.crossCount + idx.st₂.fanCount + idx.rem1 = 3 * idx.B - 2 ∧
         StateRep idx.p idx.B x idx.out.S₂ idx.out.cyl₂ idx.st2Enc ∧
         GlueRep idx.S idx.out.S₁ idx.out.S₂ idx.out.Z_del idx.out.emb₁ idx.out.emb₂ idx.out.D idx.glueEnc ∧
@@ -993,23 +993,23 @@ private theorem fillChild2Paste_meets {w N : ℕ} {p_prog : Program} {f recP pas
     (S.size + glueEnc.length + out1Enc.length + bRec2) := ⟨_, rfl⟩
   rw [← hbRec2_eq, ← hbPa_eq] at hv1fit ⊢
   sep_step; sep_step -- st2Ptr, st2Len
-  have hsp_free : bRec2 + bPa + remFree = bRec2 + (bPa + remFree) := by omega
+  have hsp_free : bRec2 + bPa + remFree = bRec2 + (bPa + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free v1) hsp_free)
-  have hr2_fit : v1 + bRec2 + (bPa + remFree) < 2 ^ w := by omega
+  have hr2_fit : v1 + bRec2 + (bPa + remFree) < 2 ^ w := by wr_omega
   rw [hbRec2_eq] at hr2_fit ⊢
   sep_step from ⟨p, B, rem1, S_root, out.S₂, cyl_root, out.cyl₂, st₂, st2Enc, bPa + remFree⟩
   have hv2_le : v2 ≤ v1 + bRec2 := by rwa [hbRec2_eq]
   have hout2_ge : v1 + 2 ≤ outPtr := by assumption
   have hout2_le : outPtr + outEnc.length ≤ v2 := by assumption
-  have ho2_fit : outPtr + outEnc.length < 2 ^ w := by omega
+  have ho2_fit : outPtr + outEnc.length < 2 ^ w := by wr_omega
   -- the paste reads the child answers, whose lengths are within their budgets
   obtain ⟨bPaAct, hbPaAct_eq⟩ : ∃ n, n = T_paste (p, B)
     (S.size + glueEnc.length + out1Enc.length + outEnc.length) := ⟨_, rfl⟩
   have hPaAct_le : bPaAct ≤ bPa := by
-    rw [hbPaAct_eq, hbPa_eq]; exact le_monoSize2 (by omega)
-  have hsp_pa : bPa + remFree = bPaAct + (bPa - bPaAct + remFree) := by omega
+    rw [hbPaAct_eq, hbPa_eq]; exact le_monoSize2 (by wr_omega)
+  have hsp_pa : bPa + remFree = bPaAct + (bPa - bPaAct + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free v2) hsp_pa)
-  have hpa_fit : v2 + bPaAct + (bPa - bPaAct + remFree) < 2 ^ w := by omega
+  have hpa_fit : v2 + bPaAct + (bPa - bPaAct + remFree) < 2 ^ w := by wr_omega
   rw [hbPaAct_eq] at hpa_fit ⊢
   sep_step from ⟨⟨p, B, (m p B) ^ rem1, (m p B) ^ rem1, 2 ^ rem1, 2 ^ rem1,
     36 * ((m p B) ^ rem1 / 32) - 32, S, out.S₁, out.S₂, out.Z_del, out.V₁, out.E₁, out.V₂, out.E₂,
@@ -1024,8 +1024,8 @@ private theorem fillChild2Paste_meets {w N : ℕ} {p_prog : Program} {f recP pas
   sep_apply (collapse_hdr2_block v1 outPtr v2 outEnc hout2_ge hout2_le)
   have hmerge : Assn.block v1 (v2 - v1) * Assn.block v2 (outPtr_1 - v2) =
       Assn.block v1 (outPtr_1 - v1) := by
-    rw [block_merge_two v1 (v2 - v1) (outPtr_1 - v2) v2 (by omega)]
-    congr 1; omega
+    rw [block_merge_two v1 (v2 - v1) (outPtr_1 - v2) v2 (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge
   rw [← hbRec2_eq]
   sep_step -- return vPa
@@ -1058,9 +1058,9 @@ private def fillHitSpec (w N : ℕ) (m : ℕ → ℕ → ℕ) (T_RM : ℕ × ℕ
       ¬ (completeGraph idx.p).HasMinor idx.S.graph ∧
       (∃ ht01 : 1 ≤ (m idx.p idx.B) ^ (3 * idx.B - 2),
         ¬ HasDisjointCrossingPairs idx.S_root idx.cyl_root.allRadials
-          (idx.cyl_root.outerAt ⟨(m idx.p idx.B) ^ (3 * idx.B - 2) - 1, by omega⟩) idx.B) ∧
+          (idx.cyl_root.outerAt ⟨(m idx.p idx.B) ^ (3 * idx.B - 2) - 1, by wr_omega⟩) idx.B) ∧
       (∃ ht1 : 1 ≤ t, ¬ HasDisjointCrossingPairs idx.S idx.cyl.allRadials
-        (idx.cyl.outerAt ⟨t - 1, by omega⟩) idx.B) ∧
+        (idx.cyl.outerAt ⟨t - 1, by wr_omega⟩) idx.B) ∧
       idx.st.crossCount + idx.st.fanCount + idx.rem = 3 * idx.B - 2 ∧
       IsCrookedHitWitness idx.cyl x idx.Q ∧
       StateRep idx.p idx.B t idx.S idx.cyl idx.stEnc ∧
@@ -1127,13 +1127,13 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
   have hm_d := hm_div32 p B hp5 hB
   have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) hm_g
   have ht_eq : (m p B) ^ rem = m p B * (m p B) ^ (rem - 1) := by
-    have h1 : rem = (rem - 1) + 1 := by omega
+    have h1 : rem = (rem - 1) + 1 := by wr_omega
     conv_lhs => rw [h1, pow_succ, mul_comm]
   have hx_ge : m p B ≤ (m p B) ^ (rem - 1) := by
     calc m p B = (m p B) ^ 1 := (pow_one _).symm
-      _ ≤ (m p B) ^ (rem - 1) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ (m p B) ^ (rem - 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hx_even : 2 ∣ (m p B) ^ (rem - 1) := by
-    obtain ⟨r0, hr0⟩ : ∃ r0, rem - 1 = r0 + 1 := ⟨rem - 2, by omega⟩
+    obtain ⟨r0, hr0⟩ : ∃ r0, rem - 1 = r0 + 1 := ⟨rem - 2, by wr_omega⟩
     have hEq : (m p B) ^ (rem - 1) = m p B * (m p B) ^ r0 := by rw [hr0, pow_succ, mul_comm]
     rw [hEq]
     exact dvd_mul_of_dvd_left (dvd_trans (show 2 ∣ 32 from ⟨16, rfl⟩) hm_d) _
@@ -1141,14 +1141,14 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
   have hTsp_mono : T_split (p, B) (S.size + stEnc.length) ≤
       monoSize2 T_split (p, B) (S.size + stEnc.length) := le_monoSize2 le_rfl
   have hsp_le : T_split3 (p, B, (m p B) ^ (rem - 1)) (S.size + stEnc.length) ≤ budHit := by
-    omega
+    wr_omega
   obtain ⟨bSp, hbSp_eq⟩ : ∃ n, n = T_split3 (p, B, (m p B) ^ (rem - 1))
     (S.size + stEnc.length) := ⟨_, rfl⟩
   rw [← hbSp_eq] at hsp_le
   obtain ⟨remAfterSp, hremSp_def⟩ : ∃ r, r = budHit - bSp := ⟨_, rfl⟩
-  have hremSp_eq : budHit + remFree = bSp + (remAfterSp + remFree) := by omega
+  have hremSp_eq : budHit + remFree = bSp + (remAfterSp + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free v104) hremSp_eq)
-  have hsp_fit : v104 + bSp + (remAfterSp + remFree) < 2 ^ w := by omega
+  have hsp_fit : v104 + bSp + (remAfterSp + remFree) < 2 ^ w := by wr_omega
   rw [hbSp_eq] at hsp_fit ⊢
   sep_step from ⟨p, B, (m p B) ^ rem, (m p B) ^ (rem - 1), S, cyl, Q, stEnc, remAfterSp + remFree⟩
   have hvSp_le : vSp ≤ v104 + bSp := by rwa [hbSp_eq]
@@ -1166,11 +1166,11 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
   rw [← hcS_eq] at hR_eq
   have hsplit_le : bSp ≤ T_split (p, B) (S.size + stEnc.length) := by rw [hbSp_eq]; exact hT3le
   have hS1_le : out.S₁.size + st1Enc.length ≤ cS := by
-    rw [hcS_eq]; exact le_childSize (by omega) (by omega)
+    rw [hcS_eq]; exact le_childSize (by wr_omega) (by wr_omega)
   have hS2_le : out.S₂.size + st2Enc.length ≤ cS := by
-    rw [hcS_eq]; exact le_childSize (by omega) (by omega)
+    rw [hcS_eq]; exact le_childSize (by wr_omega) (by wr_omega)
   have hglue_le : S.size + glueEnc.length ≤ cS := by
-    rw [hcS_eq]; exact le_childSize (by omega) (by omega)
+    rw [hcS_eq]; exact le_childSize (by wr_omega) (by wr_omega)
   obtain ⟨bRec1, hbRec1_eq⟩ : ∃ n, n = fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B)
     (rem - 1) (out.S₁.size + st1Enc.length) := ⟨_, rfl⟩
   obtain ⟨bRec2, hbRec2_eq⟩ : ∃ n, n = fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B)
@@ -1181,14 +1181,14 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
   obtain ⟨PB, hPB_eq⟩ : ∃ n, n = monoSize2 T_paste (p, B) (cS + 2 * R) := ⟨_, rfl⟩
   rw [← hPB_eq] at hbudHit_ge
   obtain ⟨remAfterR1, hremR1_def⟩ : ∃ r, r = remAfterSp - bRec1 := ⟨_, rfl⟩
-  have hremR1_eq : remAfterSp + remFree = bRec1 + (remAfterR1 + remFree) := by omega
+  have hremR1_eq : remAfterSp + remFree = bRec1 + (remAfterR1 + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free vSp) hremR1_eq)
   have hG1_fit : 6 * (out.S₁.graph.n + out.S₁.graph.m) + 3 < 2 ^ w := by
-    simp only [Society.size, Graph.size] at hsz_sum; omega
+    simp only [Society.size, Graph.size] at hsz_sum; wr_omega
   have hG2_fit : 6 * (out.S₂.graph.n + out.S₂.graph.m) + 3 < 2 ^ w := by
-    simp only [Society.size, Graph.size] at hsz_sum; omega
-  have hst1_fit : v104 + 6 + st1Enc.length < 2 ^ w := by omega
-  have hr1_fit : vSp + bRec1 + (remAfterR1 + remFree) < 2 ^ w := by omega
+    simp only [Society.size, Graph.size] at hsz_sum; wr_omega
+  have hst1_fit : v104 + 6 + st1Enc.length < 2 ^ w := by wr_omega
+  have hr1_fit : vSp + bRec1 + (remAfterR1 + remFree) < 2 ^ w := by wr_omega
   rw [hbRec1_eq] at hr1_fit ⊢
   sep_step from ⟨p, B, rem - 1, S_root, out.S₁, cyl_root, out.cyl₁, st₁, st1Enc, remAfterR1 + remFree⟩
   have hv1_le : v1 ≤ vSp + bRec1 := by rwa [hbRec1_eq]
@@ -1199,14 +1199,14 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
   obtain ⟨bPa, hbPa_eq⟩ : ∃ n, n = monoSize2 T_paste (p, B)
     (S.size + glueEnc.length + outEnc.length + bRec2) := ⟨_, rfl⟩
   have hbPa_le : bPa ≤ PB := by
-    rw [hbPa_eq, hPB_eq]; exact monoSize2_mono (by omega)
+    rw [hbPa_eq, hPB_eq]; exact monoSize2_mono (by wr_omega)
   obtain ⟨remEnd, hremEnd_def⟩ : ∃ r, r = remAfterR1 - (bRec2 + bPa) := ⟨_, rfl⟩
-  have hremC2P_eq : remAfterR1 + remFree = bRec2 + bPa + (remEnd + remFree) := by omega
+  have hremC2P_eq : remAfterR1 + remFree = bRec2 + bPa + (remEnd + remFree) := by wr_omega
   sep_apply (congrArg (Assn.free v1) hremC2P_eq)
-  have hst2_fit : v104 + 6 + st1Enc.length + st2Enc.length < 2 ^ w := by omega
-  have hgl_fit : v104 + 6 + st1Enc.length + st2Enc.length + glueEnc.length < 2 ^ w := by omega
-  have ho1_fit : outPtr + outEnc.length < 2 ^ w := by omega
-  have hc2p_fit : v1 + (bRec2 + bPa) + (remEnd + remFree) < 2 ^ w := by omega
+  have hst2_fit : v104 + 6 + st1Enc.length + st2Enc.length < 2 ^ w := by wr_omega
+  have hgl_fit : v104 + 6 + st1Enc.length + st2Enc.length + glueEnc.length < 2 ^ w := by wr_omega
+  have ho1_fit : outPtr + outEnc.length < 2 ^ w := by wr_omega
+  have hc2p_fit : v1 + (bRec2 + bPa) + (remEnd + remFree) < 2 ^ w := by wr_omega
   rw [hbPa_eq, hbRec2_eq] at hc2p_fit ⊢
   sep_step from ⟨p, B, rem - 1, (m p B) ^ rem, S_root, S, cyl_root, cyl, ht2, hx1, out, st₂,
     v104 + 6 + st1Enc.length, st2Enc, v104 + 6 + st1Enc.length + st2Enc.length, glueEnc,
@@ -1224,9 +1224,9 @@ private theorem fillHit_meets {w N : ℕ} {p_prog : Program} {f recP splitP c2pP
       Assn.block vSp (v1 - vSp) *
       Assn.block v1 (outPtr_1 - v1) =
       Assn.block v104 (outPtr_1 - v104) := by
-    rw [block_merge_two v104 (vSp - v104) (v1 - vSp) vSp (by omega),
-      block_merge_two v104 _ (outPtr_1 - v1) v1 (by omega)]
-    congr 1; omega
+    rw [block_merge_two v104 (vSp - v104) (v1 - vSp) vSp (by wr_omega),
+      block_merge_two v104 _ (outPtr_1 - v1) v1 (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge_hit
   have hfree_hit : Assn.free vPa (remEnd + remFree) =
       Assn.free vPa remFree * Assn.free (vPa + remFree) remEnd := by
@@ -1293,25 +1293,25 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
   have hm_fans : 2 * ((2 * B - 1) ^ 2 + B) ≤ mVal :=
     le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) hm_g
   have ht_eq : t = mVal * x := by
-    have h1 : rem = (rem - 1) + 1 := by omega
+    have h1 : rem = (rem - 1) + 1 := by wr_omega
     dsimp only [t, x]
     conv_lhs => rw [h1, pow_succ, mul_comm]
-  have hx_pos : 1 ≤ x := Nat.one_le_pow _ _ (by omega)
+  have hx_pos : 1 ≤ x := Nat.one_le_pow _ _ (by wr_omega)
   have h128x : 128 * x ≤ t := by rw [ht_eq]; exact Nat.mul_le_mul_right x hm128
   have ht_div32 : 32 ∣ t := by rw [ht_eq]; exact dvd_mul_of_dvd_left hm_d _
-  have hu_ge4 : 4 ≤ u := by omega
-  have h4u_le : x + 2 * u ≤ t / 2 := by omega
-  have h6u_le : 6 * u + 13 ≤ t := by omega
-  have ht_le_t0 : t ≤ mVal ^ (3 * B - 2) := Nat.pow_le_pow_right (by omega) hrem_le
+  have hu_ge4 : 4 ≤ u := by wr_omega
+  have h4u_le : x + 2 * u ≤ t / 2 := by wr_omega
+  have h6u_le : 6 * u + 13 ≤ t := by wr_omega
+  have ht_le_t0 : t ≤ mVal ^ (3 * B - 2) := Nat.pow_le_pow_right (by wr_omega) hrem_le
   have hu_le_max : u ≤ maxCylOrder m (p, B) := by
     unfold maxCylOrder
     have hdiv : t / 32 ≤ mVal ^ (3 * B - 2) / 32 := Nat.div_le_div_right ht_le_t0
-    dsimp only [u, mVal] at hdiv ⊢; omega
+    dsimp only [u, mVal] at hdiv ⊢; wr_omega
   have h2u_le_max : 2 * u - 2 ≤ maxCylOrder m (p, B) := by
     unfold maxCylOrder
     have hdiv : t / 32 ≤ mVal ^ (3 * B - 2) / 32 := Nat.div_le_div_right ht_le_t0
-    dsimp only [u, mVal] at hdiv ⊢; omega
-  have hx_div : t / mVal = x := by rw [ht_eq, Nat.mul_div_cancel_left x (by omega)]
+    dsimp only [u, mVal] at hdiv ⊢; wr_omega
+  have hx_div : t / mVal = x := by rw [ht_eq, Nat.mul_div_cancel_left x (by wr_omega)]
   -- the budgets of the node, at the size of the society plus the length of the state
   obtain ⟨Mprep, hMprep⟩ : ∃ n, n = monoSize2 T_prep (p, B) (S.size + stEnc.length) := ⟨_, rfl⟩
   obtain ⟨M104, hM104⟩ : ∃ n, n = supParamMono (maxCylOrder m) (lemma104Budget T_RM) (p, B)
@@ -1326,7 +1326,7 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
     (childSize T_split (p, B) (S.size + stEnc.length) + 2 * RB) := ⟨_, rfl⟩
   have hbud_ge : 2 + Mprep + M104 + Mcyl + Msp + Mpa + 800 + 2 * RB + PB ≤
       fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B) rem (S.size + stEnc.length) := by
-    have hrem_eq : rem = (rem - 1) + 1 := by omega
+    have hrem_eq : rem = (rem - 1) + 1 := by wr_omega
     rw [hMprep, hM104, hMcyl, hMsp, hMpa, hPB, hRB]
     conv_rhs => rw [hrem_eq]
     exact le_of_eq rfl
@@ -1334,7 +1334,7 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
     (S.size + stEnc.length) = bud at *
   sep_step -- x := t / mVal
   sep_step -- u := t / 32
-  have hhp2_fit : hp + 2 < 2 ^ w := by omega
+  have hhp2_fit : hp + 2 < 2 ^ w := by wr_omega
   sep_step -- hpP := hp + 2
   have hx_1_eq : x_1 = x := by
     have : x_1 = t / mVal := by assumption
@@ -1343,7 +1343,7 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
   subst hx_1_eq; subst hu_1_eq
   obtain ⟨budPT, hbudPT_def⟩ : ∃ r, r = Mprep + M104 + 160 := ⟨_, rfl⟩
   obtain ⟨remAfterPT, hremPT_def⟩ : ∃ r, r = bud - 2 - budPT := ⟨_, rfl⟩
-  have hbud_sp1 : bud + remFree = 2 + (budPT + (remAfterPT + remFree)) := by omega
+  have hbud_sp1 : bud + remFree = 2 + (budPT + (remAfterPT + remFree)) := by wr_omega
   sep_apply (congrArg (Assn.free hp) hbud_sp1)
   sep_apply free_split hp 2 (budPT + (remAfterPT + remFree))
   have hhdr0 : Assn.free hp 2 = (hp ↦ 0) * (hp + 1 ↦ 0) := by
@@ -1352,8 +1352,8 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
   have hpt_bud : monoSize2 T_prep (p, B) (S.size + stEnc.length) +
       supParamMono (maxCylOrder m) (lemma104Budget T_RM) (p, B) (2 * (S.size + stEnc.length)) +
         160 ≤ budPT := by
-    rw [← hMprep, ← hM104]; omega
-  have hpt_fit : hp + 2 + budPT + (remAfterPT + remFree) < 2 ^ w := by omega
+    rw [← hMprep, ← hM104]; wr_omega
+  have hpt_fit : hp + 2 + budPT + (remAfterPT + remFree) < 2 ^ w := by wr_omega
   sep_step from ⟨p, B, t, x, S, cyl, stEnc, budPT, remAfterPT + remFree⟩
   clear hMprep hM104 hpt_bud hpt_fit
   have hv104_le : v104 ≤ hp + 2 + budPT := by assumption
@@ -1370,21 +1370,21 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
         exfalso
         have hpos : 0 < (allowedPairsWords (some Q)).length := by
           simp [allowedPairsWords, Transaction.encode]
-        omega
+        wr_omega
     subst hres_none
     sep_step; sep_step -- sPtr, sLen
     have hu2_fit : u + u < 2 ^ w := by
       have : fillOrderBound m p B = 2 * mVal ^ (3 * B - 2) := rfl
-      omega
+      wr_omega
     obtain ⟨bCyl, hbCyl_eq⟩ : ∃ n, n = T_cyl (2 * u - 2) S.size := ⟨_, rfl⟩
     have hbCyl_le : bCyl ≤ Mcyl := by
       rw [hbCyl_eq, hMcyl]; exact le_supParamMono h2u_le_max (Nat.le_add_right _ _)
     clear hMcyl
     obtain ⟨remAfterCyl, hremCyl_def⟩ : ∃ r, r = remAfterPT - bCyl := ⟨_, rfl⟩
-    have hremCyl_eq : remAfterPT + remFree = bCyl + (remAfterCyl + remFree) := by omega
+    have hremCyl_eq : remAfterPT + remFree = bCyl + (remAfterCyl + remFree) := by wr_omega
     sep_apply (congrArg (Assn.free v104) hremCyl_eq)
-    have hsPtr_fit : hp + 2 + 9 + S.encode.length < 2 ^ w := by omega
-    have hcyl_fit : v104 + bCyl + (remAfterCyl + remFree) < 2 ^ w := by omega
+    have hsPtr_fit : hp + 2 + 9 + S.encode.length < 2 ^ w := by wr_omega
+    have hcyl_fit : v104 + bCyl + (remAfterCyl + remFree) < 2 ^ w := by wr_omega
     rw [hbCyl_eq] at hcyl_fit ⊢
     sep_step from ⟨u, S, remAfterCyl + remFree⟩ -- vEnd := missP(...)
     have hvEnd_le : vEnd ≤ v104 + bCyl := by rwa [hbCyl_eq]
@@ -1398,8 +1398,8 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
     have hmerge_miss : Assn.block (hp + 2) (v104 - (hp + 2)) *
         Assn.block v104 (outPtr_1 - v104) =
         Assn.block (hp + 2) (outPtr_1 - (hp + 2)) := by
-      rw [block_merge_two (hp + 2) (v104 - (hp + 2)) (outPtr_1 - v104) v104 (by omega)]
-      congr 1; omega
+      rw [block_merge_two (hp + 2) (v104 - (hp + 2)) (outPtr_1 - v104) v104 (by wr_omega)]
+      congr 1; wr_omega
     sep_apply hmerge_miss
     have hfree_miss : Assn.free vEnd (remAfterCyl + remFree) =
         Assn.free vEnd remFree * Assn.free (vEnd + remFree) remAfterCyl := by
@@ -1429,17 +1429,20 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
             2 * fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B) (rem - 1)
               (childSize T_split (p, B) (S.size + stEnc.length))) +
         250 ≤ budHit := by
-      rw [← hRB, ← hPB, ← hMsp]; omega
+      rw [← hRB, ← hPB, ← hMsp]; wr_omega
     clear hMsp hMpa hMcyl hRB hPB
-    have hrem_hit_eq : remAfterPT + remFree = budHit + (200 + remFree) := by omega
+    have hrem_hit_eq : remAfterPT + remFree = budHit + (200 + remFree) := by wr_omega
     sep_apply (congrArg (Assn.free v104) hrem_hit_eq)
     have htxPtr_fit : outPtr + Q.encode.length < 2 ^ w := by
       have : (allowedPairsWords (some Q)).length = Q.encode.length := rfl
-      omega
+      wr_omega
+    -- transaction length equals the encoding length of Q
+    have htxLen_eq : txLen = Q.encode.length := by
+      change txLen = (allowedPairsWords (some Q)).length; assumption
     have hno_root_ex' : ∃ ht01 : 1 ≤ (m p B) ^ (3 * B - 2),
         ¬ HasDisjointCrossingPairs S_root cyl_root.allRadials
-          (cyl_root.outerAt ⟨(m p B) ^ (3 * B - 2) - 1, by omega⟩) B := ⟨ht01, hno_root⟩
-    have hhit_fit : v104 + budHit + (200 + remFree) < 2 ^ w := by omega
+          (cyl_root.outerAt ⟨(m p B) ^ (3 * B - 2) - 1, by wr_omega⟩) B := ⟨ht01, hno_root⟩
+    have hhit_fit : v104 + budHit + (200 + remFree) < 2 ^ w := by wr_omega
     sep_step from ⟨p, B, rem, S_root, S, cyl_root, cyl, st, Q, stEnc, budHit, 200 + remFree⟩
     have hvEnd_le : vEnd ≤ v104 + budHit := by assumption
     have houtH_ge : v104 + 2 ≤ outPtr_1 := by assumption
@@ -1449,8 +1452,8 @@ private theorem fillRec_meets {w : ℕ} {p_prog : Program}
     have hmerge_hit : Assn.block (hp + 2) (v104 - (hp + 2)) *
         Assn.block v104 (outPtr_1 - v104) =
         Assn.block (hp + 2) (outPtr_1 - (hp + 2)) := by
-      rw [block_merge_two (hp + 2) (v104 - (hp + 2)) (outPtr_1 - v104) v104 (by omega)]
-      congr 1; omega
+      rw [block_merge_two (hp + 2) (v104 - (hp + 2)) (outPtr_1 - v104) v104 (by wr_omega)]
+      congr 1; wr_omega
     sep_apply hmerge_hit
     have hfree_hit : Assn.free vEnd (200 + remFree) =
         Assn.free vEnd remFree * Assn.free (vEnd + remFree) 200 := by
@@ -1474,43 +1477,43 @@ private theorem fillMain_meets {w : ℕ} {p_prog : Program}
     Meets w p_prog f (fillMainSpec w m T_m T_RM T_cyl T_init T_prep T_split T_paste RootRep) := by
   sep_enter ⟨p, B, S, cyl₀, inEnc, remFree⟩ with
     hp5 hB hS hKp hno_root_ex hRootRep hw6 hTfit hGfit hinfit hhpfit
-  set bud := fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B)
+  wr_set bud := fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B)
     (S.size + inEnc.length)
-  set bM := T_m (p, B)
-  set bInit := T_init (p, B) (S.size + inEnc.length)
+  wr_set bM := T_m (p, B)
+  wr_set bInit := T_init (p, B) (S.size + inEnc.length)
   -- the budget of the recursion, for a root state of length at most `monoSize2 T_init`
-  set bRecM := fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B) (3 * B - 2)
+  wr_set bRecM := fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B) (3 * B - 2)
     (S.size + inEnc.length + monoSize2 T_init (p, B) (S.size + inEnc.length)) with hbRecM
   have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp5 hB)
   have ht0_lt : (m p B) ^ (3 * B - 2) < 2 ^ w := by
     have : fillOrderBound m p B = 2 * (m p B) ^ (3 * B - 2) := rfl
-    omega
+    wr_omega
   have hB3_lt : 3 * B < 2 ^ w := by
     have h2 : m p B ≤ (m p B) ^ (3 * B - 2) := by
       calc m p B = (m p B) ^ 1 := (pow_one _).symm
-        _ ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by omega) (by omega)
+        _ ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     have h3 : 3 * B ≤ m p B := by
       have := le_trans (le_trans (le_max_right _ _) (le_max_right _ _)) (hm_ge p B hp5 hB)
       have hsq2 : B ≤ (2 * B - 1) ^ 2 := by
         rw [sq]
         calc B = 1 * B := (one_mul B).symm
-          _ ≤ (2 * B - 1) * (2 * B - 1) := Nat.mul_le_mul (by omega) (by omega)
-      omega
-    omega
-  set remAfterM := bud - 2 - bM
-  set remAfterInit := remAfterM - bInit
-  set remAfterRec := remAfterInit - bRecM
+          _ ≤ (2 * B - 1) * (2 * B - 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      wr_omega
+    wr_omega
+  wr_set remAfterM := bud - 2 - bM
+  wr_set remAfterInit := remAfterM - bInit
+  wr_set remAfterRec := remAfterInit - bRecM
   have hfree1 : Assn.free hp (bud + remFree) =
       (hp ↦ 0) * (hp + 1 ↦ 0) * Assn.free (hp + 2) (bM + (remAfterM + remFree)) := by
     have h1 : bud + remFree = 2 + (bM + (remAfterM + remFree)) := by
-      dsimp only [remAfterM, bud, fillMainBud]; omega
+      dsimp only [remAfterM, bud, fillMainBud]; wr_omega
     rw [h1, free_split]
     simp [Assn.free, Assn.list_cons, Assn.list_nil, mul_assoc]
   sep_apply hfree1
-  have hhp2_fit : hp + 2 < 2 ^ w := by dsimp only [bud, fillMainBud] at hhpfit; omega
+  have hhp2_fit : hp + 2 < 2 ^ w := by dsimp only [bud, fillMainBud] at hhpfit; wr_omega
   sep_step -- hpM := hp + 2
   have hm_fit : hp + 2 + bM + (remAfterM + remFree) < 2 ^ w := by
-    dsimp only [remAfterM, bud, fillMainBud] at hhpfit ⊢; omega
+    dsimp only [remAfterM, bud, fillMainBud] at hhpfit ⊢; wr_omega
   sep_step from (p, B, remAfterM + remFree) -- vM := mP(p, B, hpM)
   have hvM_le : vM ≤ hp + 2 + bM := by assumption
   have hvM_ge : hp + 2 + 1 ≤ vM := by assumption
@@ -1521,10 +1524,10 @@ private theorem fillMain_meets {w : ℕ} {p_prog : Program}
   subst ht0
   have hfree_init : Assn.free vM (remAfterM + remFree) =
       Assn.free vM (bInit + (remAfterInit + remFree)) := by
-    congr 1; dsimp only [remAfterInit, remAfterM, bud, fillMainBud]; omega
+    congr 1; dsimp only [remAfterInit, remAfterM, bud, fillMainBud]; wr_omega
   sep_apply hfree_init
   have hinit_fit : vM + bInit + (remAfterInit + remFree) < 2 ^ w := by
-    dsimp only [remAfterInit, remAfterM, bud, fillMainBud] at hhpfit ⊢; omega
+    dsimp only [remAfterInit, remAfterM, bud, fillMainBud] at hhpfit ⊢; wr_omega
   sep_step from ⟨p, B, S, cyl₀, inEnc, remAfterInit + remFree⟩ -- vInit := initP(...)
   have hvInit_le : vInit ≤ vM + bInit := by assumption
   have hstPtr_ge : vM + 2 ≤ stPtr := by assumption
@@ -1533,18 +1536,18 @@ private theorem fillMain_meets {w : ℕ} {p_prog : Program}
   -- the root state is written by the init, so its length is at most the time of the init
   have hstLen_le : stEnc.length ≤ monoSize2 T_init (p, B) (S.size + inEnc.length) := by
     have : bInit ≤ monoSize2 T_init (p, B) (S.size + inEnc.length) := le_monoSize2 le_rfl
-    omega
+    wr_omega
   obtain ⟨bRec, hbRec_eq⟩ : ∃ n, n = fillRecBud m T_RM T_cyl T_prep T_split T_paste (p, B)
     (3 * B - 2) (S.size + stEnc.length) := ⟨_, rfl⟩
   have hbRec_le : bRec ≤ bRecM := by
-    rw [hbRec_eq, hbRecM]; exact fillRecBud_mono _ (by omega)
+    rw [hbRec_eq, hbRecM]; exact fillRecBud_mono _ (by wr_omega)
   have hfree_rec : Assn.free vInit (remAfterInit + remFree) =
       Assn.free vInit (bRec + (bRecM - bRec + remAfterRec + remFree)) := by
-    congr 1; dsimp only [remAfterRec, remAfterInit, remAfterM, bud, fillMainBud]; omega
+    congr 1; dsimp only [remAfterRec, remAfterInit, remAfterM, bud, fillMainBud]; wr_omega
   sep_apply hfree_rec
-  have hst_fit : stPtr + stEnc.length < 2 ^ w := by omega
+  have hst_fit : stPtr + stEnc.length < 2 ^ w := by wr_omega
   have hrec_fit : vInit + bRec + (bRecM - bRec + remAfterRec + remFree) < 2 ^ w := by
-    dsimp only [remAfterRec, remAfterInit, remAfterM, bud, fillMainBud] at hhpfit ⊢; omega
+    dsimp only [remAfterRec, remAfterInit, remAfterM, bud, fillMainBud] at hhpfit ⊢; wr_omega
   have hroot_sum : (RootBranchState.root cyl₀ B (m p B)).crossCount +
       (RootBranchState.root cyl₀ B (m p B)).fanCount + (3 * B - 2) = 3 * B - 2 := by
     simp [RootBranchState.root]
@@ -1561,7 +1564,7 @@ private theorem fillMain_meets {w : ℕ} {p_prog : Program}
       Assn.block (hp + 2) (vM - (hp + 2)) := by
     calc _ ≤ Assn.block (hp + 2) 1 * Assn.block (hp + 2 + 1) (vM - (hp + 2 + 1)) := by
             gcongr; exact pt_le_block _ _
-      _ = Assn.block (hp + 2) (vM - (hp + 2)) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block (hp + 2) (vM - (hp + 2)) := by rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hm_blk
   sep_apply (collapse_hdr2_block vM stPtr vInit stEnc hstPtr_ge hstPtr_le)
   have hrec_hdr : (vInit ↦ outPtr) * (vInit + 1 ↦ outEnc.length) *
@@ -1570,38 +1573,38 @@ private theorem fillMain_meets {w : ℕ} {p_prog : Program}
     have hhdr : (vInit ↦ outPtr) * (vInit + 1 ↦ outEnc.length) ≤ Assn.block vInit 2 := by
       simpa only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc] using hL
     calc _ ≤ Assn.block vInit 2 * Assn.block (vInit + 2) (outPtr - (vInit + 2)) := by gcongr
-      _ = Assn.block vInit (outPtr - vInit) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block vInit (outPtr - vInit) := by rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hrec_hdr
   have hmerge_main : Assn.block (hp + 2) (vM - (hp + 2)) *
       Assn.block vM (vInit - vM) *
       Assn.block vInit (outPtr - vInit) =
       Assn.block (hp + 2) (outPtr - (hp + 2)) := by
-    have hvInit_ge : vM ≤ vInit := by omega
-    rw [block_merge_two (hp + 2) (vM - (hp + 2)) (vInit - vM) vM (by omega),
-      block_merge_two (hp + 2) _ (outPtr - vInit) vInit (by omega)]
-    congr 1; omega
+    have hvInit_ge : vM ≤ vInit := by wr_omega
+    rw [block_merge_two (hp + 2) (vM - (hp + 2)) (vInit - vM) vM (by wr_omega),
+      block_merge_two (hp + 2) _ (outPtr - vInit) vInit (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge_main
   have hfree_fin : Assn.free vRec (bRecM - bRec + remAfterRec + remFree) =
       Assn.free vRec remFree * Assn.free (vRec + remFree) (bRecM - bRec + remAfterRec) := by
     rw [show bRecM - bRec + remAfterRec + remFree = remFree + (bRecM - bRec + remAfterRec) by
-      omega, free_split]
+      wr_omega, free_split]
   sep_apply hfree_fin
   sep_step -- mem[hp] := outPtr
   sep_step -- mem[hp + 1] := outLen
   sep_step -- return vRec
   · have hcr_nat : bM + (30 * (3 * B - 2) + 30) + bInit + bRec + 200 ≤ bud := by
-      dsimp only [bud, fillMainBud]; omega
+      dsimp only [bud, fillMainBud]; wr_omega
     have hcr_int : (bM : ℤ) + ((30 * (3 * B - 2) + 30 : ℕ) : ℤ) + (bInit : ℤ) + (bRec : ℤ) + 200 ≤
         (bud : ℤ) := by exact_mod_cast hcr_nat
-    linarith
-  · dsimp only [bud, fillMainBud] at *; omega
+    wr_linarith
+  · dsimp only [bud, fillMainBud] at *; wr_omega
   · obtain ⟨Zl, R', hout_eq, hZl_nd, hZl_card, hZl_ok, hR', hb', hd', hdisj'⟩ := hAnsRec
     have hT_eq : fillOrderBound m p B = 2 * (m p B) ^ (3 * B - 2) := rfl
     have h2pow_le : 2 ^ (3 * B - 2) ≤ fillOrderBound m p B := by
-      have : 2 ^ (3 * B - 2) ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_left (by omega) _
-      omega
-    have hdepth_le : 36 * ((m p B) ^ (3 * B - 2) / 32) - 32 ≤ fillOrderBound m p B := by omega
-    exact ⟨Zl, R', hout_eq, hZl_nd, le_trans hZl_card (by omega), hZl_ok, hR',
+      have : 2 ^ (3 * B - 2) ≤ (m p B) ^ (3 * B - 2) := Nat.pow_le_pow_left (by wr_omega) _
+      wr_omega
+    have hdepth_le : 36 * ((m p B) ^ (3 * B - 2) / 32) - 32 ≤ fillOrderBound m p B := by wr_omega
+    exact ⟨Zl, R', hout_eq, hZl_nd, le_trans hZl_card (by wr_omega), hZl_ok, hR',
       le_trans hb' h2pow_le, fun c hc h4 T hT => le_trans (hd' c hc h4 T hT) hdepth_le, hdisj'⟩
 
 /-! ## 6. Main Word-RAM theorem for Lemma 10.2 (`lem:classify-disk`) -/
@@ -1649,9 +1652,9 @@ theorem lemma102_contract (hRM : RootedMinorContract) (hCyl : CylinderContract)
   have hT3 : ∀ p B rem s, 5 ≤ p → 2 ≤ B → 2 ≤ rem → rem ≤ 3 * B - 2 →
       T_split3 (p, B, (hSplitH.m p B) ^ (rem - 1)) s ≤ T_split (p, B) s := by
     intro p B rem s hp hB _ hrem
-    have hm1 : 1 ≤ hSplitH.m p B := le_trans (by omega) (le_trans (le_max_left _ _) (hm_ge p B hp hB))
+    have hm1 : 1 ≤ hSplitH.m p B := le_trans (by wr_omega) (le_trans (le_max_left _ _) (hm_ge p B hp hB))
     have hx : (hSplitH.m p B) ^ (rem - 1) ≤ (hSplitH.m p B) ^ (3 * B - 2) :=
-      Nat.pow_le_pow_right hm1 (by omega)
+      Nat.pow_le_pow_right hm1 (by wr_omega)
     exact le_trans (hc3_le _ s) (Nat.mul_le_mul_right _ (le_splitNodeConst hx))
   have hMain_al := almostLinear_fillMainBud hm_comp hTm_comp h104_al hcyl_al
     hInit_lin hPrep_lin.almostLinear

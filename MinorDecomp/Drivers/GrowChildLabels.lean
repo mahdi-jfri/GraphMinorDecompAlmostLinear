@@ -33,13 +33,13 @@ private theorem take_drop_targets {count c : ℕ} (F : ℕ → List ℕ) (hc : c
     ((targets count F).drop (start F c)).take (F c).length = F c := by
   have hle : start F c + (F c).length ≤ (targets count F).length := by
     rw [length_targets, ← start_succ]
-    exact start_mono F (by omega)
+    exact start_mono F (by wr_omega)
   apply List.ext_getElem
   · simp
-    omega
+    wr_omega
   · intro j hj hj'
     simp only [List.getElem_take, List.getElem_drop]
-    rw [← List.getD_eq_getElem _ 0 (by omega), targets_getD hc hj',
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), targets_getD hc hj',
       List.getD_eq_getElem _ _ hj']
 
 /-- The lookup indices are in the same order as the child graph's numbering. -/
@@ -47,7 +47,7 @@ theorem growChildLabelIndices_of_buckets {count c : ℕ} (N V : ℕ → List ℕ
     growChildLabelIndices (targets count N) (targets (count + 1) V)
       (start N c) (N c).length (start V c) (V c).length = N c ++ V c := by
   unfold growChildLabelIndices
-  rw [take_drop_targets N hc, take_drop_targets V (by omega)]
+  rw [take_drop_targets N hc, take_drop_targets V (by wr_omega)]
 
 def writeGrowChildLabelsSpec (w : ℕ) :
     Spec (List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ) where
@@ -76,14 +76,14 @@ theorem writeGrowChildLabels_meets {w : ℕ} {p : Program} {f copyP verticesP : 
   sep_enter ⟨labels, ns, vs, old, ni, n, vi, v⟩ with hw ha hd hn hv' hold hidx
   let N := (ns.drop ni).take n
   let V := (vs.drop vi).take v
-  have hN : N.length = n := by simp [N]; omega
-  have hV : V.length = v := by simp [V]; omega
+  have hN : N.length = n := by simp [N]; wr_omega
+  have hV : V.length = v := by simp [V]; wr_omega
   let mid := N ++ old.drop n
   have hmid : mid.length = n + v := by simp [mid, hN, hold]
   have hdst : d + (growChildLabelIndices ns vs ni n vi v).length < 2 ^ w := by
     change d + (N ++ V).length < 2 ^ w
     rw [List.length_append, hN, hV]
-    omega
+    wr_omega
   have hsize : n + v = (growChildLabelIndices ns vs ni n vi v).length := by
     change n + v = (N ++ V).length
     simp [hN, hV]
@@ -132,17 +132,17 @@ theorem writeBucketChildLabels_meets {w : ℕ} {p : Program} {f labelsP : ℕ}
     Meets w p f ((writeBucketChildLabelsSpec w).withCost
       fun ⟨_, N, V, _, _, c⟩ _ => 66 * ((N c).length + (V c).length) + 220) := by
   sep_enter ⟨labels, N, V, old, count, c⟩ with hw hc ha hd hold hvtx
-  have hc' : c < count + 1 := by omega
+  have hc' : c < count + 1 := by wr_omega
   have hnlen := length_offsets count N
   have hvlen := length_offsets (count + 1) V
   have hN := grow_offsets_getElem_start count N hc
   have hV := grow_offsets_getElem_start (count + 1) V hc'
   have hNs : start N c + (N c).length ≤ (targets count N).length := by
     rw [length_targets, ← start_succ]
-    exact start_mono _ (by omega)
+    exact start_mono _ (by wr_omega)
   have hVs : start V c + (V c).length ≤ (targets (count + 1) V).length := by
     rw [length_targets, ← start_succ]
-    exact start_mono _ (by omega)
+    exact start_mono _ (by wr_omega)
   have hidx := growChildLabelIndices_of_buckets N V hc
   have hlookup : ∀ u ∈ growChildLabelIndices (targets count N) (targets (count + 1) V)
       (start N c) (N c).length (start V c) (V c).length, u < labels.length := hidx.symm ▸ hvtx
@@ -197,12 +197,12 @@ theorem initBucketGrowChild_meets {w : ℕ} {p : Program} {f initP : ℕ}
     Meets w p f ((initBucketGrowChildSpec w).withCost
       fun ⟨N, V, _, c⟩ _ => 25 * (N c).length + 14 * (V c).length + 170) := by
   sep_enter ⟨N, V, count, c⟩ with hc hw hb hm
-  have hc' : c < count + 1 := by omega
+  have hc' : c < count + 1 := by wr_omega
   have hnlen := length_offsets count N
   have hvlen := length_offsets (count + 1) V
   have hN := grow_offsets_getElem_start count N hc
   have hV := grow_offsets_getElem_start (count + 1) V hc'
-  have hvfit : (V c).length < 2 ^ w := by omega
+  have hvfit : (V c).length < 2 ^ w := by wr_omega
   sep_step
   rw [hN.1] at hni
   rw [hni]

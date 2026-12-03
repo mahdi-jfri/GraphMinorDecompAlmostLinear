@@ -55,7 +55,7 @@ theorem flatContactSearch_meets {w : ℕ} {p : Program} {f : ℕ}
     intro j hjlo hji
     rcases Nat.lt_or_ge j i with hlt | hge
     · exact hinv_2 j hjlo hlt
-    · have heq : j = i := by omega
+    · have heq : j = i := by wr_omega
       rw [heq, hvg, hmg]
       exact hcond
   · sep_run

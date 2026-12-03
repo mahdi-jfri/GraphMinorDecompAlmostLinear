@@ -124,22 +124,22 @@ private lemma stateAssn_open_step1 (C : ConnChipCfg) (st : ConnChipLoopState) :
       stepTailBox C st := by
   unfold ConnChipCfg.stateAssn stepTailBox stateStepRest
   simp only [Assn.list, mul_one, Nat.add_assoc]
-  set c0 := Assn.list C.cfgP C.cfgList
-  set sp0 := C.stateP ↦ st.seedPtr
-  set sp12 := (C.stateP + 1 ↦ st.localPtr) * (C.stateP + 2 ↦ st.fwdPtr)
-  set qs := sbdAssn C.L st.S *
+  wr_set c0 := Assn.list C.cfgP C.cfgList
+  wr_set sp0 := C.stateP ↦ st.seedPtr
+  wr_set sp12 := (C.stateP + 1 ↦ st.localPtr) * (C.stateP + 2 ↦ st.fwdPtr)
+  wr_set qs := sbdAssn C.L st.S *
     Assn.queue C.nodeQ C.qCap st.qHd (st.Q.map Prod.fst) *
     Assn.queue C.edgeQ C.qCap st.qHd (st.Q.map Prod.snd) *
     (C.outPairP ↦ st.outPair0) * (C.outPairP + 1 ↦ st.outPair1)
-  set dt := Assn.list C.descTableP st.descTable
-  set ft := Assn.list C.fwdTableP st.fwdTable
-  set rr := Assn.list C.reverseP st.reverse * connChipRegistryAssn st.S st.locals st.S.nodeNext
-  set em := Assn.list C.emP (List.replicate (2 * (C.m + 1)) 0) *
+  wr_set dt := Assn.list C.descTableP st.descTable
+  wr_set ft := Assn.list C.fwdTableP st.fwdTable
+  wr_set rr := Assn.list C.reverseP st.reverse * connChipRegistryAssn st.S st.locals st.S.nodeNext
+  wr_set em := Assn.list C.emP (List.replicate (2 * (C.m + 1)) 0) *
     Assn.list C.emAP (List.replicate (2 * (C.m + 1)) 0) *
     Assn.list C.cntP (List.replicate (C.s + 2) 0) *
     (C.seedOutP ↦ st.seedOut0) * (C.seedOutP + 1 ↦ st.seedOut1) *
     Assn.tank st.seedPtr st.seedRem
-  set rest := Assn.tank st.localPtr st.localRem * Assn.tank st.fwdPtr st.fwdRem *
+  wr_set rest := Assn.tank st.localPtr st.localRem * Assn.tank st.fwdPtr st.fwdRem *
     Assn.list C.cArBufP st.cArBuf * Assn.list C.vOutP st.vOut * Assn.list C.bdOutP st.bdOut *
     Assn.list C.gBdOutP st.gBdOut * Assn.list C.touchedP st.touched * Assn.list C.mapOutP st.mapOut *
     (C.scratchHdrP ↦ st.sh0) * (C.scratchHdrP + 1 ↦ st.sh1) *
@@ -206,7 +206,7 @@ private lemma step_remCred_rej {C : ConnChipCfg} {x : ConnChipSeedWrapIn}
     0 ≤ (connChipLoopStepCost C : ℤ) - 6 - (8 : ℕ) - 25 - (360 : ℕ) - 116 -
       (connChipSeedCost x.toSeedIn + 200 : ℕ) - 26 - (70 : ℕ) - 5 - ((1 + 2 : ℕ) : ℤ) := by
   rw [connChipSeedCost_toSeedIn_eq, hs, hk, hr]
-  unfold connChipLoopStepCost; omega
+  unfold connChipLoopStepCost; wr_omega
 
 private lemma step_pure_eq_one {p : Prop} (h : p) : (⌜p⌝ : Assn) = 1 := by
   rw [eq_true h, Assn.pure_true]
@@ -248,12 +248,12 @@ private lemma stepTailBox_from_boxes (C : ConnChipCfg) (st st' : ConnChipLoopSta
     stepTailBox C st' := by
   unfold stepCoreBox stepMarksBox stepTailBox
   rw [hS, hdt, hrev, hloc, hrest, hsp, hsr, hso0, hso1]
-  set p1 := (C.stateP ↦ st'.seedPtr) * Assn.list C.descTableP st'.descTable *
+  wr_set p1 := (C.stateP ↦ st'.seedPtr) * Assn.list C.descTableP st'.descTable *
     Assn.list C.reverseP st'.reverse * connChipRegistryAssn st'.S st'.locals st'.S.nodeNext
-  set p2 := Assn.list C.emP (List.replicate (2 * (C.m + 1)) 0) *
+  wr_set p2 := Assn.list C.emP (List.replicate (2 * (C.m + 1)) 0) *
     Assn.list C.emAP (List.replicate (2 * (C.m + 1)) 0) *
     Assn.list C.cntP (List.replicate (C.s + 2) 0)
-  set p3 := (C.seedOutP ↦ st'.seedOut0) * (C.seedOutP + 1 ↦ st'.seedOut1)
+  wr_set p3 := (C.seedOutP ↦ st'.seedOut0) * (C.seedOutP + 1 ↦ st'.seedOut1)
   have h1 : (p1 * stateStepRest C st') * (p2 * Assn.tank st'.seedPtr st'.seedRem) *
       (C.seedOutP ↦ st'.seedOut0) * (C.seedOutP + 1 ↦ st'.seedOut1) =
       p1 * p2 * p3 * Assn.tank st'.seedPtr st'.seedRem * stateStepRest C st' := by
@@ -304,10 +304,10 @@ private lemma inv_drop_stale {C : ConnChipCfg} {w : ℕ} {st : ConnChipLoopState
       connChipQueueBudget st.Q.length (C.m - st.splitsDone) C.T := by
     rw [hQeq, List.length_cons]
     simpa only [Nat.add_sub_cancel] using
-      connChipQueueBudget_pop (queued := Q_tail.length + 1) (remaining := C.m - st.splitsDone) (T := C.T) (by omega)
+      connChipQueueBudget_pop (queued := Q_tail.length + 1) (remaining := C.m - st.splitsDone) (T := C.T) (by wr_omega)
   refine ⟨{ hI with
     hQ := hQ'
-    hQUsed := by dsimp only; have := hI.hQUsed; rw [hQeq, List.length_cons] at this; omega
+    hQUsed := by dsimp only; have := hI.hQUsed; rw [hQeq, List.length_cons] at this; wr_omega
     hSeedTank := by dsimp only; exact le_trans (Nat.mul_le_mul_right _ (le_of_lt hBud)) hI.hSeedTank }, hBud⟩
 
 /-- Helper: popping a current head pair rejected by `connChipSeedWrap` (and consuming one stride
@@ -342,7 +342,7 @@ private lemma inv_drop_rejected {C : ConnChipCfg} {w : ℕ} {st : ConnChipLoopSt
       subst hup hep
       have hBridge := connChipLocal_torsoHGraph_bridge (s := C.s) (k := C.kB + 1) hV ht_cap
         hcur.2.1 hcur.2.2.1 hOk.hEdges hOk.hEdgeInj hOk.hVM hOk.hInc
-      set D_loc := D.image fun a => st.reverse.getD a 0
+      wr_set D_loc := D.image fun a => st.reverse.getD a 0
       have hD_sub : D ⊆ st.S.torsoEdgeSet pair.1 := hD.1
       have hD_loc_sub : D_loc ⊆ (st.locals pair.1).S.toHGraph.edges := fun e₀ he₀ => by
         obtain ⟨a, haD, rfl⟩ := Finset.mem_image.mp he₀
@@ -376,7 +376,7 @@ private lemma inv_drop_rejected {C : ConnChipCfg} {w : ℕ} {st : ConnChipLoopSt
       connChipQueueBudget st.Q.length (C.m - st.splitsDone) C.T := by
     rw [hQeq, List.length_cons]
     simpa only [Nat.add_sub_cancel] using
-      connChipQueueBudget_pop (queued := Q_tail.length + 1) (remaining := C.m - st.splitsDone) (T := C.T) (by omega)
+      connChipQueueBudget_pop (queued := Q_tail.length + 1) (remaining := C.m - st.splitsDone) (T := C.T) (by wr_omega)
   have hSeedTank' : connChipQueueBudget Q_tail.length (C.m - st.splitsDone) C.T *
       connChipSeedStride C.s C.kB C.r ≤ seedRem' := by
     have h1 := hI.hSeedTank
@@ -386,12 +386,12 @@ private lemma inv_drop_rejected {C : ConnChipCfg} {w : ℕ} {st : ConnChipLoopSt
         connChipSeedStride C.s C.kB C.r :=
       Nat.mul_le_mul_right _ (Nat.succ_le_of_lt hBud)
     rw [Nat.add_mul, Nat.one_mul] at hmul
-    omega
+    wr_omega
   refine ⟨{ hI with
     hQ := hQ'
-    hQUsed := by dsimp only; have := hI.hQUsed; rw [hQeq, List.length_cons] at this; omega
+    hQUsed := by dsimp only; have := hI.hQUsed; rw [hQeq, List.length_cons] at this; wr_omega
     hSeedTank := hSeedTank'
-    hSeedAddr := by dsimp only; have := hI.hSeedAddr; omega }, hBud⟩
+    hSeedAddr := by dsimp only; have := hI.hSeedAddr; wr_omega }, hBud⟩
 
 private structure DoSplitCallOk (w : ℕ) (x : ConnChipDoSplitIn) : Prop where
   hS : x.C.StaticOk w
@@ -454,7 +454,7 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
   sep_enter ⟨C, st⟩ with hS hI
   sep_apply stateAssn_open_step1 C st
   sep_apply cfgList_open_head C
-  have hcfg1 : C.cfgP + 1 < 2 ^ w := by have := hS.hcfgAddr; omega
+  have hcfg1 : C.cfgP + 1 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
   sep_step -- nodeQ := mem[cfgP + 1]
   sep_step from (C.qCap, st.qHd, st.Q.map Prod.fst) -- n := sizeP(nodeQ)
   -- Case 1: queue is empty (`n == 0`).
@@ -464,20 +464,20 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
       exact List.eq_nil_of_length_eq_zero hcond
     sep_apply (cfgList_open_head C).symm
     sep_apply (stateAssn_open_step1 C st).symm
-    refine SE.ret_seq (EvalsTo.const (show 0 < 2 ^ w by have := hS.h17; omega)) rfl rfl ?_
+    refine SE.ret_seq (EvalsTo.const (show 0 < 2 ^ w by have := hS.h17; wr_omega)) rfl rfl ?_
     dsimp only [Spec.withCost, connChipLoopStepSpec, Expr.size, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of st le_rfl) le_rfl)
-    rw [step_pure_eq_one ⟨rfl, Or.inl rfl, hI, fun _ => ⟨hQ_nil, rfl⟩, fun h => by omega⟩, one_mul]
+    rw [step_pure_eq_one ⟨rfl, Or.inl rfl, hI, fun _ => ⟨hQ_nil, rfl⟩, fun h => by wr_omega⟩, one_mul]
     simp only [List.prod_cons, List.prod_nil, mul_one]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by unfold connChipLoopStepCost; omega))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by unfold connChipLoopStepCost; wr_omega))
   -- Case 2: queue is nonempty (`st.Q = pair :: Q_tail`).
   rcases hQ_cons : st.Q with _ | ⟨pair, Q_tail⟩
   · rw [hn, hQ_cons] at hcond; simp at hcond
-  have hcfg2 : C.cfgP + 2 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg3 : C.cfgP + 3 < 2 ^ w := by have := hS.hcfgAddr; omega
+  have hcfg2 : C.cfgP + 2 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg3 : C.cfgP + 3 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
   sep_step; sep_step; sep_step; sep_step -- nop; sbdDescP, edgeQ, outPairP
-  have hw1 : 1 < 2 ^ w := by have := hS.h17; omega
+  have hw1 : 1 < 2 ^ w := by have := hS.h17; wr_omega
   have hVs := hI.hVA.1
   have hAds := hI.hAddrsS
   sep_apply (congrArg (fun L => Assn.queue C.nodeQ C.qCap st.qHd (L.map Prod.fst)) hQ_cons)
@@ -486,65 +486,65 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
   -- Subcase 2a: front pair is stale (`cur == 0`).
   sep_step
   · have hstale : ¬ st.S.IsCurrentPair pair := fun h => by
-      have := hcur_iff.mpr h; omega
+      have := hcur_iff.mpr h; wr_omega
     sep_step -- flatten `(deq ;; ret) ;; rest`
     sep_step from (C.qCap, st.qHd, pair, Q_tail)
     have hDrop := inv_drop_stale hQ_cons hI hstale
     dsimp only at hDrop
-    set st' : ConnChipLoopState :=
+    wr_set st' : ConnChipLoopState :=
       { st with qHd := st.qHd + 1, Q := Q_tail, outPair0 := pair.1, outPair1 := pair.2 }
     sep_apply (cfgList_open_head C).symm
     sep_apply stateAssn_close_step1 C st st' (st.qHd + 1) Q_tail pair.1 pair.2 (stepTailBox C st)
       rfl rfl rfl rfl rfl rfl
-    refine SE.ret_seq (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; omega)) rfl rfl ?_
+    refine SE.ret_seq (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; wr_omega)) rfl rfl ?_
     dsimp only [Spec.withCost, connChipLoopStepSpec, Expr.size, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of st' le_rfl) le_rfl)
-    rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hDrop.1, fun h => by omega, fun _ => hDrop.2⟩, one_mul]
+    rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hDrop.1, fun h => by wr_omega, fun _ => hDrop.2⟩, one_mul]
     simp only [List.prod_cons, List.prod_nil, mul_one]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by unfold connChipLoopStepCost; omega))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by unfold connChipLoopStepCost; wr_omega))
   -- Subcase 2b: front pair is current (`cur == 1`).
   sep_step -- nop after `if cur == 0`
   sep_apply cfgMid4_10_open C
   sep_apply cfgSeed11_17_open C
   sep_apply stepTailBox_open C st
-  have hcur : st.S.IsCurrentPair pair := hcur_iff.mp (by omega)
+  have hcur : st.S.IsCurrentPair pair := hcur_iff.mp (by wr_omega)
   have hV := hI.hVA.1
   have ht_cap : pair.1 < st.S.capN := lt_of_lt_of_le hcur.1 hV.nodeNext_le
   have hOk := hI.hLocals pair.1 hcur.1 hcur.2.1 hcur.2.2.1
-  have hop1 : C.outPairP + 1 < 2 ^ w := by have := hS.houtPairAddr; omega
-  have hcfg4 : C.cfgP + 4 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg6 : C.cfgP + 6 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg7 : C.cfgP + 7 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg8 : C.cfgP + 8 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg9 : C.cfgP + 9 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg10 : C.cfgP + 10 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg11 : C.cfgP + 11 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg12 : C.cfgP + 12 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg13 : C.cfgP + 13 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg14 : C.cfgP + 14 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg15 : C.cfgP + 15 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg16 : C.cfgP + 16 < 2 ^ w := by have := hS.hcfgAddr; omega
-  have hcfg17 : C.cfgP + 17 < 2 ^ w := by have := hS.hcfgAddr; omega
+  have hop1 : C.outPairP + 1 < 2 ^ w := by have := hS.houtPairAddr; wr_omega
+  have hcfg4 : C.cfgP + 4 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg6 : C.cfgP + 6 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg7 : C.cfgP + 7 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg8 : C.cfgP + 8 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg9 : C.cfgP + 9 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg10 : C.cfgP + 10 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg11 : C.cfgP + 11 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg12 : C.cfgP + 12 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg13 : C.cfgP + 13 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg14 : C.cfgP + 14 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg15 : C.cfgP + 15 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg16 : C.cfgP + 16 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
+  have hcfg17 : C.cfgP + 17 < 2 ^ w := by have := hS.hcfgAddr; wr_omega
   have hdt_lt : pair.1 < st.descTable.length := by rw [hI.hDescLen]; exact ht_cap
-  have hdt_w : C.descTableP + pair.1 < 2 ^ w := by have := hI.hDescAddr; omega
+  have hdt_w : C.descTableP + pair.1 < 2 ^ w := by have := hI.hDescAddr; wr_omega
   have heAr_mem_E : pair.2 ∈ (st.locals pair.1).S.toHGraph.edges.image
       (fun e => (st.locals pair.1).F.getD e 0) := hOk.hEdges.symm ▸ hcur.2.2.2
   have heAr_lt_rev : pair.2 < st.reverse.length := by
     have he_hg : pair.2 ∈ st.S.hg.toHGraph.edges := by
       have ht_deg : 2 ≤ st.S.activeTree.degree ⟨pair.1, ht_cap, hcur.2.1⟩ := by
         by_contra hlt
-        have hl := (hV.leaf_flag ⟨pair.1, ht_cap, hcur.2.1⟩).1.mpr (by omega)
+        have hl := (hV.leaf_flag ⟨pair.1, ht_cap, hcur.2.1⟩).1.mpr (by wr_omega)
         have h0 := hcur.2.2.1
-        change st.S.nIsLeaf.getD pair.1 0 = 1 at hl; omega
+        change st.S.nIsLeaf.getD pair.1 0 = 1 at hl; wr_omega
       obtain ⟨h, hh, hheq⟩ := List.mem_map.mp (List.mem_toFinset.mp hcur.2.2.2)
       rw [← hheq]
       exact (hV.arena_edge_of_half ⟨pair.1, ht_cap, hcur.2.1⟩ ht_deg h hh).1
     have h1 : pair.2 < st.S.hg.edgeNext := Finset.mem_range.mp (Finset.mem_filter.mp he_hg).1
     have h2 := hV.hg_valid.edgeNext_le
-    rw [hI.hRevLen]; omega
+    rw [hI.hRevLen]; wr_omega
   have hrev_w : C.reverseP + pair.2 < 2 ^ w := by
-    have := hI.hRevAddr; rw [← hI.hRevLen] at this; omega
+    have := hI.hRevAddr; rw [← hI.hRevLen] at this; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -564,16 +564,16 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
   -- Extract `(st.locals pair.1)` and carve one stride from `st.seedRem`.
   obtain ⟨restReg, hExt, hUpd⟩ := connChipRegistry_extract_box st.S st.locals st.S.nodeNext pair.1 hcur.1 hcur.2.1 hcur.2.2.1
   sep_apply hExt
-  set strideVal := connChipSeedStride C.s C.kB C.r
+  wr_set strideVal := connChipSeedStride C.s C.kB C.r
   have hBud_pos : 1 ≤ connChipQueueBudget st.Q.length (C.m - st.splitsDone) C.T := by
     rw [hQ_cons, List.length_cons]
-    unfold connChipQueueBudget; omega
+    unfold connChipQueueBudget; wr_omega
   have hStride_le : strideVal ≤ st.seedRem := by
     have h1 : connChipQueueBudget st.Q.length (C.m - st.splitsDone) C.T * strideVal ≤ st.seedRem := hI.hSeedTank
     have h2 : strideVal ≤ connChipQueueBudget st.Q.length (C.m - st.splitsDone) C.T * strideVal :=
       Nat.le_mul_of_pos_left _ hBud_pos
-    omega
-  set seedRem' := st.seedRem - strideVal
+    wr_omega
+  wr_set seedRem' := st.seedRem - strideVal
   have hSeedRem' : seedRem' + strideVal = st.seedRem := Nat.sub_add_cancel hStride_le
   have hseedTank_eq : Assn.tank st.seedPtr st.seedRem = Assn.tank st.seedPtr (strideVal + seedRem') := by
     rw [Nat.add_comm, hSeedRem']
@@ -584,9 +584,9 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
   have hks_s : C.kB + 1 ≤ C.s := hS.hks
   have hLocUnbr : (st.locals pair.1).S.toHGraph.IsUnbreakable C.s (C.kB + 1) := hOk.hUnbr
   have hEmLe : (st.locals pair.1).S.capE ≤ 2 * (C.m + 1) := by
-    have := hOk.hCapE; have := hOk.hAlloc_le; omega
+    have := hOk.hCapE; have := hOk.hAlloc_le; wr_omega
   have hLocAddrs : (st.locals pair.1).L.FullAddrs w (st.locals pair.1).S := hOk.hAddrs
-  have hBaseW : st.seedPtr + strideVal + 2 < 2 ^ w := by have := hI.hSeedAddr; omega
+  have hBaseW : st.seedPtr + strideVal + 2 < 2 ^ w := by have := hI.hSeedAddr; wr_omega
   have hCntW : C.cntP + (C.s + 2) < 2 ^ w := hS.hcntAddr
   have hOutW : C.seedOutP + 2 < 2 ^ w := hS.hseedOutAddr
   have hStrW : strideVal + 2 < 2 ^ w := hS.hW_fit
@@ -623,20 +623,20 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
       rfl rfl rfl rfl rfl rfl rfl rfl rfl
     sep_apply stateAssn_close_step1 C st st' (st.qHd + 1) Q_tail pair.1 pair.2 (stepTailBox C st')
       rfl rfl rfl rfl rfl rfl
-    refine SE.ret_seq (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; omega)) rfl rfl ?_
+    refine SE.ret_seq (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; wr_omega)) rfl rfl ?_
     dsimp only [Spec.withCost, connChipLoopStepSpec, Expr.size, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of st' le_rfl) le_rfl)
-    rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hDrop.1, fun h => by omega, fun _ => hDrop.2⟩, one_mul]
+    rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hDrop.1, fun h => by wr_omega, fun _ => hDrop.2⟩, one_mul]
     simp only [List.prod_cons, List.prod_nil, mul_one]
     rw [mul_comm]
     exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
       have hcr := step_remCred_rej (C := C) (x := ⟨(st.locals pair.1).L, (st.locals pair.1).S,
         eLoc, C.s, C.kB, C.r, 2 * (C.m + 1), seedRem'⟩) rfl rfl rfl
-      linarith only [hcr]))
+      wr_linarith only [hcr]))
   -- Subcase 2b(ii): chip found (`tag == 1`)!
   sep_step -- nop after `if tag == 0`
-  have hyes' := hyes (by omega)
-  have hso1 : C.seedOutP + 1 < 2 ^ w := by have := hS.hseedOutAddr; omega
+  have hyes' := hyes (by wr_omega)
+  have hso1 : C.seedOutP + 1 < 2 ^ w := by have := hS.hseedOutAddr; wr_omega
   sep_step -- cPtr := mem[seedOutP]
   sep_step -- cLen := mem[seedOutP + 1]
   -- Reassemble `C.stateAssn stMid` and call `connChipDoSplit`.
@@ -657,13 +657,13 @@ theorem connChipLoopStep_meets {w : ℕ} {prog : Program}
   clear hdoSplit hno hyes hyes' hOk hV hVs hAds hcur hExt hUpd hreg_restore
   sep_step from (ConnChipDoSplitIn.mk C st seedRem' pair.1 C_1 pair.1 pair.2)
     with hInv' hBud'
-  refine SE.ret (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (show 1 < 2 ^ w by have := hS.h17; wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, connChipLoopStepSpec, Expr.size, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of st' le_rfl) le_rfl)
-  rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hInv', fun h => by omega, fun _ => hBud'⟩, one_mul]
+  rw [step_pure_eq_one ⟨rfl, Or.inr rfl, hInv', fun h => by wr_omega, fun _ => hBud'⟩, one_mul]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
-    rw [connChipSeedCost_toSeedIn_eq]; dsimp only; unfold connChipLoopStepCost; omega))
+    rw [connChipSeedCost_toSeedIn_eq]; dsimp only; unfold connChipLoopStepCost; wr_omega))
 
 end MinorDecomp

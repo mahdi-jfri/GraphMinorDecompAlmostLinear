@@ -88,7 +88,7 @@ lemma ucF1_succ (pl : List ℕ) (n' j : ℕ) :
     simp only [ucF1, List.getElem_map, List.getElem_range, uncFib_succ]
     split_ifs with h3
     · subst h3
-      rw [List.getD_append _ _ _ _ (by omega)]
+      rw [List.getD_append _ _ _ _ (by wr_omega)]
     · simp
 
 /-- One step of the second preimages: vertex `j` is the second preimage of its image when that has
@@ -104,7 +104,7 @@ lemma ucF2_succ (pl : List ℕ) (n' j : ℕ) :
     by_cases h3 : y = z
     · subst h3
       simp only [ite_true]
-      rw [List.getD_append_right _ _ _ _ (by omega), h0]
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), h0]
       simp
     · simp [h3]
   · apply List.ext_getElem (by simp [ucF2])
@@ -114,7 +114,7 @@ lemma ucF2_succ (pl : List ℕ) (n' j : ℕ) :
     · subst h3
       rcases Nat.lt_or_ge 1 (uncFib pl j (pl.getD j 0)).length with h5 | h5
       · rw [List.getD_append _ _ _ _ h5]
-      · have h6 : (uncFib pl j (pl.getD j 0)).length = 0 := by omega
+      · have h6 : (uncFib pl j (pl.getD j 0)).length = 0 := by wr_omega
         rw [List.length_eq_zero_iff.mp h6]
         simp
     · simp
@@ -160,7 +160,7 @@ theorem ucInv_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
     45 * (pl.length - v) + 10,
     [Assn.list pm pl, Assn.list c (ucCnt pl n' v), Assn.list f1 (ucF1 pl n' v),
       Assn.list f2 (ucF2 pl n' v)]⟩
-  · have hj : v < pl.length := by omega
+  · have hj : v < pl.length := by wr_omega
     have hgd : pl.getD v 0 = pl[v] := List.getD_eq_getElem pl 0 hj
     have hy : pl[v] < n' := hvl _ (List.getElem_mem hj)
     have hcl : pl[v] < (ucCnt pl n' v).length := by rw [length_ucCnt]; exact hy
@@ -179,7 +179,7 @@ theorem ucInv_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some u
     subst hq
     rw [eq_q]
     by_cases h0 : (uncFib pl v pl[v]).length = 0
-    · rw [ite_eq_left_of_eq_true _ _ (eq_true h0), ite_eq_right (by omega)]
+    · rw [ite_eq_left_of_eq_true _ _ (eq_true h0), ite_eq_right (by wr_omega)]
       sep_run
     · rw [ite_eq_right h0]
       by_cases h1 : (uncFib pl v pl[v]).length = 1

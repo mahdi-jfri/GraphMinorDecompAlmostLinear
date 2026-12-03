@@ -192,7 +192,7 @@ private lemma lpRunMainBC_refAlloc_eq (I : Lemma107PlanarInput) (st : PlanarStri
 private lemma lpRunMainBC_stripInSz_pos (I : Lemma107PlanarInput) :
     1 ≤ lpRunStripInSz I := by
   unfold lpRunStripInSz stripSingleInputSize
-  dsimp only; omega
+  dsimp only; wr_omega
 
 private lemma lpRunMainBC_list49_slots
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22
@@ -202,9 +202,9 @@ private lemma lpRunMainBC_list49_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48]
     ∃ (_ : L.length = 49),
-      L[35]'(by omega) = a35 ∧ L[36]'(by omega) = a36 ∧ L[37]'(by omega) = a37 ∧
-      L[39]'(by omega) = a39 ∧ L[40]'(by omega) = a40 ∧ L[44]'(by omega) = a44 ∧
-      L[46]'(by omega) = a46 ∧ L[47]'(by omega) = a47 ∧ L[48]'(by omega) = a48 :=
+      L[35]'(by wr_omega) = a35 ∧ L[36]'(by wr_omega) = a36 ∧ L[37]'(by wr_omega) = a37 ∧
+      L[39]'(by wr_omega) = a39 ∧ L[40]'(by wr_omega) = a40 ∧ L[44]'(by wr_omega) = a44 ∧
+      L[46]'(by wr_omega) = a46 ∧ L[47]'(by wr_omega) = a47 ∧ L[48]'(by wr_omega) = a48 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private lemma lpRunMainBC_list38_slots
@@ -214,17 +214,17 @@ private lemma lpRunMainBC_list38_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37]
     ∃ (_ : L.length = 38),
-      L[24]'(by omega) = a24 ∧ L[26]'(by omega) = a26 ∧ L[27]'(by omega) = a27 ∧
-      L[28]'(by omega) = a28 ∧ L[29]'(by omega) = a29 ∧ L[35]'(by omega) = a35 ∧
-      L[37]'(by omega) = a37 :=
+      L[24]'(by wr_omega) = a24 ∧ L[26]'(by wr_omega) = a26 ∧ L[27]'(by wr_omega) = a27 ∧
+      L[28]'(by wr_omega) = a28 ∧ L[29]'(by wr_omega) = a29 ∧ L[35]'(by wr_omega) = a35 ∧
+      L[37]'(by wr_omega) = a37 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private lemma lpRunMainBC_list4_split (a x0 x1 x2 x3 : ℕ) :
     Assn.list a [x0, x1, x2, x3] =
       (a ↦ x0) * (a + 1 ↦ x1) * (a + 2 ↦ x2) * (a + 3 ↦ x3) := by
   simp only [Assn.list, mul_one]
-  have h2 : a + 1 + 1 = a + 2 := by omega
-  have h3 : a + 2 + 1 = a + 3 := by omega
+  have h2 : a + 1 + 1 = a + 2 := by wr_omega
+  have h3 : a + 2 + 1 = a + 3 := by wr_omega
   rw [h2, h3]
   ac_rfl
 
@@ -233,12 +233,12 @@ private lemma lpRunMainBC_list8_split (a x0 x1 x2 x3 x4 x5 x6 x7 : ℕ) :
       (a ↦ x0) * (a + 1 ↦ x1) * (a + 2 ↦ x2) * (a + 3 ↦ x3) *
       (a + 4 ↦ x4) * (a + 5 ↦ x5) * (a + 6 ↦ x6) * (a + 7 ↦ x7) := by
   simp only [Assn.list, mul_one]
-  have h2 : a + 1 + 1 = a + 2 := by omega
-  have h3 : a + 2 + 1 = a + 3 := by omega
-  have h4 : a + 3 + 1 = a + 4 := by omega
-  have h5 : a + 4 + 1 = a + 5 := by omega
-  have h6 : a + 5 + 1 = a + 6 := by omega
-  have h7 : a + 6 + 1 = a + 7 := by omega
+  have h2 : a + 1 + 1 = a + 2 := by wr_omega
+  have h3 : a + 2 + 1 = a + 3 := by wr_omega
+  have h4 : a + 3 + 1 = a + 4 := by wr_omega
+  have h5 : a + 4 + 1 = a + 5 := by wr_omega
+  have h6 : a + 5 + 1 = a + 6 := by wr_omega
+  have h7 : a + 6 + 1 = a + 7 := by wr_omega
   rw [h2, h3, h4, h5, h6, h7]
   ac_rfl
 
@@ -248,15 +248,15 @@ attribute [local irreducible] planarCropDet planarRectDet planarRefBandDet
 private lemma lpRunMainBC_cropDesc_slots (I : Lemma107PlanarInput) (pt : LpRunCropPtrs) :
     ∃ (D : List ℕ) (_ : D.length = 49),
       D = lpRunCropDesc I pt ∧
-      D[35]'(by omega) = (planarCropDet I).Ω_g.length ∧
-      D[36]'(by omega) = (planarCropDet I).M_out.F ∧
-      D[37]'(by omega) = (planarCropDet I).outerCells.length ∧
-      D[39]'(by omega) = (planarCropDet I).S_g.graph.n ∧
-      D[40]'(by omega) = (planarCropDet I).S_g.graph.m ∧
-      D[44]'(by omega) = (planarCropDet I).P_crop.encode.length ∧
-      D[46]'(by omega) = ((planarCropDet I).outerCells.map Cell.ports).flatten.length ∧
-      D[47]'(by omega) = ((planarCropDet I).outerCells.map Cell.verts).flatten.length ∧
-      D[48]'(by omega) = ((planarCropDet I).outerCells.map Cell.edges).flatten.length := by
+      D[35]'(by wr_omega) = (planarCropDet I).Ω_g.length ∧
+      D[36]'(by wr_omega) = (planarCropDet I).M_out.F ∧
+      D[37]'(by wr_omega) = (planarCropDet I).outerCells.length ∧
+      D[39]'(by wr_omega) = (planarCropDet I).S_g.graph.n ∧
+      D[40]'(by wr_omega) = (planarCropDet I).S_g.graph.m ∧
+      D[44]'(by wr_omega) = (planarCropDet I).P_crop.encode.length ∧
+      D[46]'(by wr_omega) = ((planarCropDet I).outerCells.map Cell.ports).flatten.length ∧
+      D[47]'(by wr_omega) = ((planarCropDet I).outerCells.map Cell.verts).flatten.length ∧
+      D[48]'(by wr_omega) = ((planarCropDet I).outerCells.map Cell.edges).flatten.length := by
   obtain ⟨hL, h35, h36, h37, h39, h40, h44, h46, h47, h48⟩ :=
     lpRunMainBC_list49_slots pt.pOmG pt.pVMask pt.pEMask
       pt.pOutT0 pt.pOutT1 pt.pOutT2 pt.pOutLb
@@ -283,15 +283,15 @@ private lemma lpRunMainBC_rectDesc_slots (I : Lemma107PlanarInput) (st : PlanarS
     let rc2 := planarRectDet I (planarCropDet I) st
     ∃ (D : List ℕ) (_ : D.length = 38),
       D = lpRunRectDesc I st pt ∧
-      D[24]'(by omega) = rc2.M_rect.F ∧
-      D[26]'(by omega) = rc2.rectCells.length ∧
-      D[27]'(by omega) = (rc2.rectCells.map Cell.ports).flatten.length ∧
-      D[28]'(by omega) = (rc2.rectCells.map Cell.verts).flatten.length ∧
-      D[29]'(by omega) = (rc2.rectCells.map Cell.edges).flatten.length ∧
-      D[35]'(by omega) = rc2.inR.length ∧
-      D[37]'(by omega) = rc2.inL.length := by
-  set cr := planarCropDet I
-  set rc2 := planarRectDet I cr st
+      D[24]'(by wr_omega) = rc2.M_rect.F ∧
+      D[26]'(by wr_omega) = rc2.rectCells.length ∧
+      D[27]'(by wr_omega) = (rc2.rectCells.map Cell.ports).flatten.length ∧
+      D[28]'(by wr_omega) = (rc2.rectCells.map Cell.verts).flatten.length ∧
+      D[29]'(by wr_omega) = (rc2.rectCells.map Cell.edges).flatten.length ∧
+      D[35]'(by wr_omega) = rc2.inR.length ∧
+      D[37]'(by wr_omega) = rc2.inL.length := by
+  wr_set cr := planarCropDet I
+  wr_set rc2 := planarRectDet I cr st
   obtain ⟨hL, h24, h26, h27, h28, h29, h35, h37⟩ :=
     lpRunMainBC_list38_slots pt.pZl pt.pZMask pt.pSelAll pt.pRailsS
       pt.pRectT0 pt.pRectT1 pt.pRectT2 pt.pRectLb
@@ -337,8 +337,8 @@ public theorem lpRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ}
   have hRle0 : st.R_st.encode.length ≤ lpRunStripSpace (fun _ => st.R_st.encode.length) I := by
     have hpos := lpRunMainBC_stripInSz_pos I
     unfold lpRunStripSpace; dsimp only
-    have := Nat.le_mul_of_pos_right st.R_st.encode.length (by omega : 0 < lpRunStripInSz I)
-    omega
+    have := Nat.le_mul_of_pos_right st.R_st.encode.length (by wr_omega : 0 < lpRunStripInSz I)
+    wr_omega
   have hRectSpLe : lpRunRectSpace I st ≤ lpRunMainRectAlloc I st :=
     (lpRunMain_rect_bounds (fun _ => st.R_st.encode.length) hpre hst hRle0).1
   have hstEx' : ∃ (cc : PlanarCropCert I) (rem_1 : ℕ),
@@ -347,7 +347,7 @@ public theorem lpRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ}
   clear cc srem hst hRle0
   have hDescFit1 : ptCrop0.pDesc + 49 < 2 ^ w := hcropFit.1
   have hob8 : outBuf0 + 8 < 2 ^ w := by
-    dsimp only [flatBlockOutSpace] at hobFit; omega
+    dsimp only [flatBlockOutSpace] at hobFit; wr_omega
   sep_apply lpRunMainBC_list4_split pStripDesc mzOut0 qOut0 outBuf0 hp2
   sep_apply lpRunMain_crop_split I ptCrop0
   obtain ⟨Dc, hDcL, hDcEq, _, _, _, hDc39, hDc40, hDc44, _, _, _⟩ :=
@@ -383,12 +383,12 @@ public theorem lpRunMainStageB_meets {w : ℕ} {p : Program} {fn rectP : ℕ}
     conv_lhs =>
       arg 1
       rw [show lpRunMainRectAlloc I st =
-        lpRunRectSpace I st + (lpRunMainRectAlloc I st - lpRunRectSpace I st) by omega,
+        lpRunRectSpace I st + (lpRunMainRectAlloc I st - lpRunRectSpace I st) by wr_omega,
         Assn.free_add']
   sep_apply hspRect
   sep_step from (I, st)
   sep_step
-  exact Assn.NoDebt.le_gc (Assn.NoDebt.mul (Assn.noDebt_credits (by omega))
+  exact Assn.NoDebt.le_gc (Assn.NoDebt.mul (Assn.noDebt_credits (by wr_omega))
     (Assn.NoDebt.mul (Assn.noDebt_pointsTo _ _)
       (Assn.NoDebt.mul (Assn.noDebt_pointsTo _ _)
         (Assn.NoDebt.mul (Assn.noDebt_pointsTo _ _)
@@ -411,8 +411,8 @@ public theorem lpRunMainStageC_meets {w : ℕ} {p : Program} {fn refP : ℕ}
   have hRle0 : st.R_st.encode.length ≤ lpRunStripSpace (fun _ => st.R_st.encode.length) I := by
     have hpos := lpRunMainBC_stripInSz_pos I
     unfold lpRunStripSpace; dsimp only
-    have := Nat.le_mul_of_pos_right st.R_st.encode.length (by omega : 0 < lpRunStripInSz I)
-    omega
+    have := Nat.le_mul_of_pos_right st.R_st.encode.length (by wr_omega : 0 < lpRunStripInSz I)
+    wr_omega
   have hRefSpLe : lpRunRefBandSpace I st ≤ lpRunMainRefAlloc I st :=
     (lpRunMain_ref_bounds (fun _ => st.R_st.encode.length) hpre hst hRle0 hrectCard).1
   have hstEx' : ∃ (cc : PlanarCropCert I) (rem_1 : ℕ),
@@ -447,7 +447,7 @@ public theorem lpRunMainStageC_meets {w : ℕ} {p : Program} {fn refP : ℕ}
   sep_step; rw [hDr27]; sep_step
   sep_step; rw [hDr28]; sep_step
   sep_step; rw [hDr29]; sep_step
-  have hAccEq : acc_9 = lpRunMainRefAlloc I st := by omega
+  have hAccEq : acc_9 = lpRunMainRefAlloc I st := by wr_omega
   rw [hAccEq]
   sep_step
   clear hRefDef hAccEq hDc35 hDc36 hDc37 hDc46 hDc47 hDc48 hDr24 hDr26 hDr27 hDr28 hDr29 hDr35 hDr37
@@ -465,7 +465,7 @@ public theorem lpRunMainStageC_meets {w : ℕ} {p : Program} {fn refP : ℕ}
     conv_lhs =>
       arg 1
       rw [show lpRunMainRefAlloc I st =
-        lpRunRefBandSpace I st + (lpRunMainRefAlloc I st - lpRunRefBandSpace I st) by omega,
+        lpRunRefBandSpace I st + (lpRunMainRefAlloc I st - lpRunRefBandSpace I st) by wr_omega,
         Assn.free_add']
   sep_apply hspRef
   sep_step from (I, st)

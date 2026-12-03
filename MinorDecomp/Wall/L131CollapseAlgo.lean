@@ -42,7 +42,7 @@ private lemma c1c_free_split_hdr6 (hp n : ℕ) (hn : 6 ≤ n) :
       (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) * (hp + 5 ↦ 0) *
       Assn.free (hp + 6) (n - 6) := by
   have h0 := Assn.free_add' hp 6 (n - 6)
-  rw [show 6 + (n - 6) = n by omega] at h0
+  rw [show 6 + (n - 6) = n by wr_omega] at h0
   rw [h0]
   have h6 : Assn.free hp 6 =
       (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) * (hp + 5 ↦ 0) := by
@@ -63,7 +63,7 @@ private lemma c1c_free_split_peel13 (pScr F cLen : ℕ) :
       Assn.free (pScr + F + F + F + F + F + F + F + cLen + F + F + F + F) F *
       Assn.free (pScr + F + F + F + F + F + F + F + cLen + F + F + F + F + F) F := by
   have h1 : 13 * F + cLen = F + (F + (F + (F + (F + ((F + F) + (cLen + (F + (F + (F + (F + (F + F))))))))))) := by
-    omega
+    wr_omega
   rw [h1]
   simp only [Assn.free_add', Nat.add_assoc, mul_assoc]
 
@@ -73,7 +73,7 @@ private lemma c1c_cells_len_le_flatMap (cells : List Cell) :
   | nil => simp
   | cons c cs ih =>
     simp only [List.length_cons, List.flatMap_cons, List.length_append, cell_encode_length]
-    omega
+    wr_omega
 
 /-! ## Section 2: `l131CollapsePeelStep` (Unpack + Peel) -/
 
@@ -201,7 +201,7 @@ public theorem l131CollapsePeelStep_meets {w : ℕ} {p : Program} {f unpackP pee
     have h1 := Assn.list_le_block (a := pScr) (mapT0Table_length M.toMap)
     have h2 := Assn.list_le_block (a := pScr + F) (mapT1Table_length M.toMap)
     have h3 : Assn.block pScr F * Assn.block (pScr + F) F = Assn.block pScr (2 * F) := by
-      rw [← Assn.block_add, show F + F = 2 * F by omega]
+      rw [← Assn.block_add, show F + F = 2 * F by wr_omega]
     exact le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq h3))
   sep_apply (Assn.list_le_block (a := pScr + F + F + F + F) (cycleMarkArray_spec hMv.1 C).1)
   sep_apply (show Assn.tank (pScr + F + F + F + F + F + (F + F)) 0 = 1 by simp [Assn.tank])
@@ -216,18 +216,18 @@ public theorem l131CollapsePeelStep_meets {w : ℕ} {p : Program} {f unpackP pee
       (nodeMapLabTable_length M')
     have h2 := Assn.free_le_block (pScr + F + F + F + F + F + F + F + C.length + F + F + F + F + F + M'.F) (F - M'.F)
     refine le_trans (Assn.mul_le_mul_of_le h1 h2) ?_
-    rw [← Assn.block_add, show M'.F + (F - M'.F) = F by omega,
-        show pScr + F + F + F + F + F + F + F + C.length + F + F + F + F + F = pScr + 12 * F + C.length by omega])
-  have ha2 : pScr + F + F = pScr + 2 * F := by omega
-  have ha3 : pScr + F + F + F = pScr + 3 * F := by omega
-  have ha4 : pScr + F + F + F + F = pScr + 4 * F := by omega
-  have ha5 : pScr + F + F + F + F + F = pScr + 5 * F := by omega
-  have ha6 : pScr + F + F + F + F + F + F = pScr + 6 * F := by omega
-  have ha7 : pScr + F + F + F + F + F + F + F = pScr + 7 * F := by omega
-  have ha8 : pScr + F + F + F + F + F + F + F + C.length + F = pScr + 8 * F + C.length := by omega
-  have ha9 : pScr + F + F + F + F + F + F + F + C.length + F + F = pScr + 9 * F + C.length := by omega
-  have ha10 : pScr + F + F + F + F + F + F + F + C.length + F + F + F = pScr + 10 * F + C.length := by omega
-  have ha11 : pScr + F + F + F + F + F + F + F + C.length + F + F + F + F = pScr + 11 * F + C.length := by omega
+    rw [← Assn.block_add, show M'.F + (F - M'.F) = F by wr_omega,
+        show pScr + F + F + F + F + F + F + F + C.length + F + F + F + F + F = pScr + 12 * F + C.length by wr_omega])
+  have ha2 : pScr + F + F = pScr + 2 * F := by wr_omega
+  have ha3 : pScr + F + F + F = pScr + 3 * F := by wr_omega
+  have ha4 : pScr + F + F + F + F = pScr + 4 * F := by wr_omega
+  have ha5 : pScr + F + F + F + F + F = pScr + 5 * F := by wr_omega
+  have ha6 : pScr + F + F + F + F + F + F = pScr + 6 * F := by wr_omega
+  have ha7 : pScr + F + F + F + F + F + F + F = pScr + 7 * F := by wr_omega
+  have ha8 : pScr + F + F + F + F + F + F + F + C.length + F = pScr + 8 * F + C.length := by wr_omega
+  have ha9 : pScr + F + F + F + F + F + F + F + C.length + F + F = pScr + 9 * F + C.length := by wr_omega
+  have ha10 : pScr + F + F + F + F + F + F + F + C.length + F + F + F = pScr + 10 * F + C.length := by wr_omega
+  have ha11 : pScr + F + F + F + F + F + F + F + C.length + F + F + F + F = pScr + 11 * F + C.length := by wr_omega
   rw [ha11, ha10, ha9, ha8, ha7, ha6, ha5, ha4, ha3, ha2]
   sep_step
 
@@ -410,7 +410,7 @@ public theorem l131CollapseEmitStep_meets {w : ℕ} {p : Program}
   obtain ⟨hRlen, hF_get, _, hNC_get⟩ := surfRend_encode_map_getElem R
   have hRlen' : R.encode.length = 1 + 4 * F + 1 + (R.cells.flatMap Cell.encode).length := hRlen
   have hC'_len : C'.length = C.length := Map.alignCycleToSide_length M.toMap C f_ext
-  have hC'_pos : 0 < C'.length := by omega
+  have hC'_pos : 0 < C'.length := by wr_omega
   have hotnL : otn.length = F := oldToNewPrefix_length M.toMap side F
   have hotnL' : (oldToNewTable M.toMap side).length = F := hotnL
   have hT2L : (mapT2Table R.map.toMap).length = R.map.F := mapT2Table_length R.map.toMap
@@ -425,8 +425,8 @@ public theorem l131CollapseEmitStep_meets {w : ℕ} {p : Program}
   let c02f := M.t2 c0f
   let feNew := otn.getD c02f.1 0
   let fextNew := otn.getD f_ext.1 0
-  have hNC_get' : R.encode[1 + F + F + F + F]'(by omega) = R.cells.length := by
-    have : 1 + F + F + F + F = 1 + 4 * F := by omega
+  have hNC_get' : R.encode[1 + F + F + F + F]'(by wr_omega) = R.cells.length := by
+    have : 1 + F + F + F + F = 1 + 4 * F := by wr_omega
     simpa only [this] using hNC_get
   have hc0_g : (C'.map Fin.val)[0]'(by simp [hC'_pos]) = c0f.1 := by simp [c0f]
   have hc02_g : (mapT2Table R.map.toMap)[c0f.1]'(by rw [hT2L]; exact c0f.2) = c02f.1 := by
@@ -462,19 +462,22 @@ public theorem l131CollapseEmitStep_meets {w : ℕ} {p : Program}
   sep_step; try subst outCycPtr
   sep_step; try subst outRPtr
   -- Normalize all computed addresses to `pScr + k * F (+ cLen)`.
-  have ha2 : pScr + F + F = pScr + 2 * F := by omega
-  have ha3 : pScr + F + F + F = pScr + 3 * F := by omega
-  have ha5 : pScr + F + F + F + F + F = pScr + 5 * F := by omega
-  have ha7 : pScr + F + F + F + F + F + F + F = pScr + 7 * F := by omega
-  have ha8 : pScr + F + F + F + F + F + F + F + C.length + F = pScr + 8 * F + C.length := by omega
-  have ha9 : pScr + F + F + F + F + F + F + F + C.length + F + F = pScr + 9 * F + C.length := by omega
-  have ha10 : pScr + F + F + F + F + F + F + F + C.length + F + F + F = pScr + 10 * F + C.length := by omega
-  have ha11 : pScr + F + F + F + F + F + F + F + C.length + F + F + F + F = pScr + 11 * F + C.length := by omega
+  have ha2 : pScr + F + F = pScr + 2 * F := by wr_omega
+  have ha3 : pScr + F + F + F = pScr + 3 * F := by wr_omega
+  have ha5 : pScr + F + F + F + F + F = pScr + 5 * F := by wr_omega
+  have ha7 : pScr + F + F + F + F + F + F + F = pScr + 7 * F := by wr_omega
+  have ha8 : pScr + F + F + F + F + F + F + F + C.length + F = pScr + 8 * F + C.length := by wr_omega
+  have ha9 : pScr + F + F + F + F + F + F + F + C.length + F + F = pScr + 9 * F + C.length := by wr_omega
+  have ha10 : pScr + F + F + F + F + F + F + F + C.length + F + F + F = pScr + 10 * F + C.length := by wr_omega
+  have ha11 : pScr + F + F + F + F + F + F + F + C.length + F + F + F + F = pScr + 11 * F + C.length := by wr_omega
   have ha13 : pScr + F + F + F + F + F + F + F + C.length + F + F + F + F + F + F =
-      pScr + 13 * F + C.length := by omega
+      pScr + 13 * F + C.length := by wr_omega
   rw [ha13, ha11, ha10, ha9, ha8, ha7, ha5, ha3, ha2]
   -- Step 1: extract `Γ_coll.map Fin.val` and `Ω_work`.
   sep_step from (⟨M, C, f_ext, side⟩ : ExtractCycleInput)
+  -- aligned cycle is nonempty
+  have halign_pos : 0 < (List.map Fin.val (M.alignCycleToSide C f_ext)).length := by
+    rw [List.length_map]; exact hC'_pos
   -- Step 2: read `feNew` and `fextNew`.
   sep_step; (try subst c0); rw [hc0_g]
   sep_step; (try subst c02); rw [hc02_g]
@@ -491,7 +494,7 @@ public theorem l131CollapseEmitStep_meets {w : ℕ} {p : Program}
       Assn.free (outRPtr0 + (1 + 4 * kept.length) + 1 + ([] : List ℕ).length)
         (remOut - (1 + 4 * kept.length) - 1) := by
     have h1 := Assn.free_add' (outRPtr0 + (1 + 4 * kept.length)) 1 (remOut - (1 + 4 * kept.length) - 1)
-    rw [show 1 + (remOut - (1 + 4 * kept.length) - 1) = remOut - (1 + 4 * kept.length) by omega,
+    rw [show 1 + (remOut - (1 + 4 * kept.length) - 1) = remOut - (1 + 4 * kept.length) by wr_omega,
         Assn.free_succ, Assn.free_zero, mul_one] at h1
     simpa [Assn.list_nil] using h1
   sep_apply hspCnt
@@ -550,14 +553,14 @@ public theorem l131CollapseEmitStep_meets {w : ℕ} {p : Program}
         (remOut - (1 + 4 * kept.length) - 1 - (C.length + vs_work.length + edges_work.length + 4) -
           ((l131CollExtCells R side).flatMap Cell.encode).length) =
       Assn.free (outRPtr0 + R_coll.encode.length) (remOut - R_coll.encode.length) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   sep_apply hjoinR
   sep_apply htail_eq
   -- Step 6: compute `outRLen`, `v`, write the 6-word header at `hp .. hp + 5`, and return `v`.
   have hextBytes_le : ((l131CollExtCells R side).flatMap Cell.encode).length ≤
       (R.cells.flatMap Cell.encode).length :=
     flatMap_cell_encode_filter_le R.cells _ _
-  have hR_coll_le_rem : R_coll.encode.length ≤ remOut := by omega
+  have hR_coll_le_rem : R_coll.encode.length ≤ remOut := by wr_omega
   sep_step; try subst outRLen
   sep_step; try subst outRLen
   rw [← hR_coll_len]
@@ -707,20 +710,20 @@ private lemma c1c_merge_scratch_blocks (pScr F cLen F' : ℕ) (hF' : F' ≤ F)
   have bKept : Assn.list (pScr + 7 * F + cLen) lKept * Assn.block (pScr + 7 * F + cLen + F') (F - F') ≤
       Assn.block (pScr + 7 * F + cLen) F := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block hKept) le_rfl) ?_
-    rw [← Assn.block_add, show F' + (F - F') = F by omega]
+    rw [← Assn.block_add, show F' + (F - F') = F by wr_omega]
   have bOTN := Assn.list_le_block (a := pScr + 8 * F + cLen) hOTN
   have bNT0 : Assn.list (pScr + 9 * F + cLen) lNT0 * Assn.block (pScr + 9 * F + cLen + F') (F - F') ≤
       Assn.block (pScr + 9 * F + cLen) F := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block hNT0) le_rfl) ?_
-    rw [← Assn.block_add, show F' + (F - F') = F by omega]
+    rw [← Assn.block_add, show F' + (F - F') = F by wr_omega]
   have bNT1 : Assn.list (pScr + 10 * F + cLen) lNT1 * Assn.block (pScr + 10 * F + cLen + F') (F - F') ≤
       Assn.block (pScr + 10 * F + cLen) F := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block hNT1) le_rfl) ?_
-    rw [← Assn.block_add, show F' + (F - F') = F by omega]
+    rw [← Assn.block_add, show F' + (F - F') = F by wr_omega]
   have bNT2 : Assn.list (pScr + 11 * F + cLen) lNT2 * Assn.block (pScr + 11 * F + cLen + F') (F - F') ≤
       Assn.block (pScr + 11 * F + cLen) F := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block hNT2) le_rfl) ?_
-    rw [← Assn.block_add, show F' + (F - F') = F by omega]
+    rw [← Assn.block_add, show F' + (F - F') = F by wr_omega]
   have bOm := Assn.list_le_block (a := pScr + 13 * F + cLen) hOm
   have hstep : Assn.block pScr (2 * F) *
       Assn.block (pScr + 2 * F) F *
@@ -737,20 +740,20 @@ private lemma c1c_merge_scratch_blocks (pScr F cLen F' : ℕ) (hF' : F' ≤ F)
       Assn.block (pScr + 12 * F + cLen) F *
       Assn.block (pScr + 13 * F + cLen) cLen =
       Assn.block pScr (13 * F + 2 * cLen) := by
-    rw [← Assn.block_add, show 2 * F + F = 3 * F by omega,
-        ← Assn.block_add, show 3 * F + F = 4 * F by omega,
-        ← Assn.block_add, show 4 * F + F = 5 * F by omega,
-        ← Assn.block_add, show 5 * F + F = 6 * F by omega,
-        ← Assn.block_add, show 6 * F + F = 7 * F by omega,
-        ← Assn.block_add, show pScr + 7 * F + cLen = pScr + (7 * F + cLen) by omega,
-        ← Assn.block_add, show pScr + 8 * F + cLen = pScr + (7 * F + cLen + F) by omega,
-        ← Assn.block_add, show pScr + 9 * F + cLen = pScr + (7 * F + cLen + F + F) by omega,
-        ← Assn.block_add, show pScr + 10 * F + cLen = pScr + (7 * F + cLen + F + F + F) by omega,
-        ← Assn.block_add, show pScr + 11 * F + cLen = pScr + (7 * F + cLen + F + F + F + F) by omega,
-        ← Assn.block_add, show pScr + 12 * F + cLen = pScr + (7 * F + cLen + F + F + F + F + F) by omega,
-        ← Assn.block_add, show pScr + 13 * F + cLen = pScr + (7 * F + cLen + F + F + F + F + F + F) by omega,
+    rw [← Assn.block_add, show 2 * F + F = 3 * F by wr_omega,
+        ← Assn.block_add, show 3 * F + F = 4 * F by wr_omega,
+        ← Assn.block_add, show 4 * F + F = 5 * F by wr_omega,
+        ← Assn.block_add, show 5 * F + F = 6 * F by wr_omega,
+        ← Assn.block_add, show 6 * F + F = 7 * F by wr_omega,
+        ← Assn.block_add, show pScr + 7 * F + cLen = pScr + (7 * F + cLen) by wr_omega,
+        ← Assn.block_add, show pScr + 8 * F + cLen = pScr + (7 * F + cLen + F) by wr_omega,
+        ← Assn.block_add, show pScr + 9 * F + cLen = pScr + (7 * F + cLen + F + F) by wr_omega,
+        ← Assn.block_add, show pScr + 10 * F + cLen = pScr + (7 * F + cLen + F + F + F) by wr_omega,
+        ← Assn.block_add, show pScr + 11 * F + cLen = pScr + (7 * F + cLen + F + F + F + F) by wr_omega,
+        ← Assn.block_add, show pScr + 12 * F + cLen = pScr + (7 * F + cLen + F + F + F + F + F) by wr_omega,
+        ← Assn.block_add, show pScr + 13 * F + cLen = pScr + (7 * F + cLen + F + F + F + F + F + F) by wr_omega,
         ← Assn.block_add]
-    congr 1; omega
+    congr 1; wr_omega
   calc _
       ≤ Assn.block pScr (2 * F) *
         Assn.block (pScr + 2 * F) F *
@@ -818,8 +821,8 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
   let esLen := idx.edges_work.length
   let rLen := idx.R_sph.encode.length
   let sp := l131CollapseSpace idx
-  have hsp_ge20 : 20 ≤ sp := by dsimp only [sp, l131CollapseSpace, l131CollapseInLen]; omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hsp_ge20 : 20 ≤ sp := by dsimp only [sp, l131CollapseSpace, l131CollapseInLen]; wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hPeel' := hPeel hw2
   have hEmit' := hEmit hw2
   have hRlen : rLen = 1 + 4 * F + 1 + (idx.R_sph.cells.flatMap Cell.encode).length :=
@@ -834,29 +837,29 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
   have hcPos : 0 < cLen := hC.1
   -- Space accounting for splitting `Assn.free hp (sp + idx.rem)`.
   have hscr_le : 6 + 13 * F + 3 * cLen ≤ sp := by
-    dsimp only [sp, l131CollapseSpace, l131CollapseInLen]; omega
+    dsimp only [sp, l131CollapseSpace, l131CollapseInLen]; wr_omega
   let remOut := sp - (6 + 13 * F + 3 * cLen)
   have hremOut_ge : 1 + 4 * F + 1 + (cLen + vsLen + esLen + 4) +
       (idx.R_sph.cells.flatMap Cell.encode).length ≤ remOut := by
-    dsimp only [remOut, sp, l131CollapseSpace, l131CollapseInLen]; omega
+    dsimp only [remOut, sp, l131CollapseSpace, l131CollapseInLen]; wr_omega
   -- Split `Assn.free hp (sp + idx.rem)` into header(6), peelScratch(13*F+cLen), pOm(cLen), outCyc(cLen), outR(remOut+idx.rem).
-  sep_apply c1c_free_split_hdr6 hp (sp + idx.rem) (by omega)
+  sep_apply c1c_free_split_hdr6 hp (sp + idx.rem) (by wr_omega)
   have hsp_rest : Assn.free (hp + 6) (sp + idx.rem - 6) =
       Assn.free (hp + 6) (13 * F + cLen) *
       Assn.free (hp + 6 + 13 * F + cLen) cLen *
       Assn.free (hp + 6 + 13 * F + cLen + cLen) cLen *
       Assn.free (hp + 6 + 13 * F + cLen + cLen + cLen) (remOut + idx.rem) := by
     have h1 : sp + idx.rem - 6 = (13 * F + cLen) + (cLen + (cLen + (remOut + idx.rem))) := by
-      dsimp only [remOut]; omega
+      dsimp only [remOut]; wr_omega
     rw [h1]
     simp only [Assn.free_add', Nat.add_assoc, mul_assoc]
   sep_apply hsp_rest
   -- Step 1: `pScr := hp + 6` and call `peelStepP`.
   have hpScr_lt : hp + 6 + (13 * idx.R_sph.map.F + idx.Γ_work_sph.length) < 2 ^ w := by
-    dsimp only [M, F, cLen, sp] at hscr_le; omega
+    dsimp only [M, F, cLen, sp] at hscr_le; wr_omega
   have houtR_lt : hp + 6 + 13 * idx.R_sph.map.F + idx.Γ_work_sph.length + idx.Γ_work_sph.length +
       idx.Γ_work_sph.length + (remOut + idx.rem) < 2 ^ w := by
-    dsimp only [remOut, M, F, cLen, sp] at hscr_le ⊢; omega
+    dsimp only [remOut, M, F, cLen, sp] at hscr_le ⊢; wr_omega
   sep_step -- pScr := hp + 6
   sep_step from (⟨idx.R_sph, idx.Γ_work_sph, idx.f_ext⟩ : L131PeelStepInput)
   try subst F'
@@ -869,7 +872,7 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
       (idx.R_sph.cells.flatMap Cell.encode).length ≤ remOut + idx.rem := by
     have hF'_le0 : M'.F ≤ F := by assumption
     dsimp only [cLen, vsLen, esLen] at hremOut_ge
-    omega
+    wr_omega
   sep_step from (⟨idx.R_sph, idx.Γ_work_sph, idx.f_ext, side, idx.G.m, idx.vs_work, idx.edges_work,
     remOut + idx.rem⟩ : L131EmitStepInput)
   try subst v
@@ -896,7 +899,7 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
     have h1 := l131CollRend_encode_length_le idx.R_sph idx.Γ_work_sph idx.f_ext side
       idx.vs_work idx.edges_work ((oldToNewTable M.toMap side).getD (M.t2 (C'[0]'hC'_pos)).1 0)
     dsimp only [R_coll, remOut, sp, l131CollapseSpace, l131CollapseInLen] at h1 ⊢
-    omega
+    wr_omega
   -- Merge all scratch arrays and blocks into `Assn.block (hp + 6) (13 * F + 2 * cLen)`.
   sep_apply (c1c_merge_scratch_blocks (hp + 6) F cLen M'.F hF'_le
     (mapT2Table M.toMap) (nodeMapLabTable M) side (C'.map Fin.val) (kept.map Fin.val)
@@ -913,12 +916,12 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
   sep_apply (show Assn.free (outRPtr0 + R_coll.encode.length) (remOut + idx.rem - R_coll.encode.length) =
       Assn.free (outRPtr0 + R_coll.encode.length) idx.rem *
       Assn.free (outRPtr0 + R_coll.encode.length + idx.rem) (remOut - R_coll.encode.length) by
-    rw [show remOut + idx.rem - R_coll.encode.length = idx.rem + (remOut - R_coll.encode.length) by omega,
+    rw [show remOut + idx.rem - R_coll.encode.length = idx.rem + (remOut - R_coll.encode.length) by wr_omega,
         Assn.free_add'])
   sep_apply c1c_free_le_gc (outRPtr0 + R_coll.encode.length + idx.rem) (remOut - R_coll.encode.length)
   have hblk_eq : Assn.block (hp + 6) (13 * F + 2 * cLen) =
       Assn.block (hp + 6) (outCycPtr0 - (hp + 6)) := by
-    congr 1; dsimp only [outCycPtr0]; omega
+    congr 1; dsimp only [outCycPtr0]; wr_omega
   sep_apply hblk_eq
   have hans : IsL131CollapseAnswer idx R_coll.encode
       (l131CollCycleVals M.toMap idx.Γ_work_sph idx.f_ext side)
@@ -938,9 +941,9 @@ public theorem l131CollapseMain_meets {w : ℕ} {p : Program} {f peelStepP emitS
       collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost,
       extractCollCycleCost, emitCollapsedMapCost, emitCellCost, emitSliceCost,
       filterEmitExtCellsCost]
-    omega
+    wr_omega
   sep_step -- return v
-  all_goals (dsimp only [M, F, cLen, vsLen, esLen, rLen, sp, remOut, R_coll] at *; omega)
+  all_goals (dsimp only [M, F, cLen, vsLen, esLen, rLen, sp, remOut, R_coll] at *; wr_omega)
 
 /-! ## Section 5: Self-Contained Deterministic Module `l131CollapseMod` -/
 
@@ -992,7 +995,7 @@ public theorem l131CollapseMod_meets {w : ℕ} {p : Program} {idx : String → �
     Meets w p (idx "l131Collapse") (l131CollapseSpec w) := by
   refine l131CollapseMain_meets (hpl.get (n := "l131Collapse") (by simp [l131CollapseMod]; rfl)) ?_ ?_
   · intro hw2
-    have hw1 : 1 < 2 ^ w := by omega
+    have hw1 : 1 < 2 ^ w := by wr_omega
     refine l131CollapsePeelStep_meets (hpl.get (n := "c1c.peelStep") (by simp [l131CollapseMod]; rfl))
       (unpackSurfMap_meets hw1 (hpl.get (n := "c1c.unpackSurfMap") (by simp [l131CollapseMod]; rfl))) ?_
     refine peelMapSide_meets (hpl.get (n := "c1c.peelMapSide") (by simp [l131CollapseMod]; rfl)) ?_ ?_
@@ -1006,7 +1009,7 @@ public theorem l131CollapseMod_meets {w : ℕ} {p : Program} {idx : String → �
         (copyPeeledTables_meets hw1 (hpl.get (n := "c1c.copyPeeledTables") (by simp [l131CollapseMod]; rfl)))
         (rewirePeelT1_meets hw1 (hpl.get (n := "c1c.rewirePeelT1") (by simp [l131CollapseMod]; rfl)))
   · intro hw2
-    have hw1 : 1 < 2 ^ w := by omega
+    have hw1 : 1 < 2 ^ w := by wr_omega
     refine l131CollapseEmitStep_meets (hpl.get (n := "c1c.emitStep") (by simp [l131CollapseMod]; rfl))
       (extractCollCycle_meets hw1 (hpl.get (n := "c1c.extractCollCycle") (by simp [l131CollapseMod]; rfl)))
       (emitCollapsedMap_meets hw1 (hpl.get (n := "c1c.emitCollapsedMap") (by simp [l131CollapseMod]; rfl)))

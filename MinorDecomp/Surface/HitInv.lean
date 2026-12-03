@@ -36,7 +36,7 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     (hCyl : R.IsCylindrical) {arcChoice : Fin R.cells.length → Bool} {s : ℕ} (hs : 0 < s)
     {C : Fin s → Cycle} {hN : T.IsNest hR C} {P : Fin s → Path}
     (hP : T.IsRays hR arcChoice hN hs P)
-    (hinv : StageInv WD t0 M w S P (T.ringOuter hR arcChoice hN ⟨s - 1, by omega⟩))
+    (hinv : StageInv WD t0 M w S P (T.ringOuter hR arcChoice hN ⟨s - 1, by wr_omega⟩))
     {ℓ : SurfaceLetter} {r n T₀ : ℕ} (hr : 0 < r) (hn : 0 < n) (hMn : M ≤ n)
     (hT₀ : SurfaceWord.blockCount [ℓ] * r ≤ T₀)
     {c : Fin s} (hcs : c.1 < s - 1) {L : List Path}
@@ -47,27 +47,27 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     (hext : ∀ (pairs' : List (ℕ × ℕ)) (F' : List Path), IsRayLinkage S' P' pairs' F' O' →
       ∃ Fx : List Path,
         IsRayLinkage S P (pairs'.map fun q => (gapIndex gap q.1, gapIndex gap q.2)) Fx
-          (T.ringOuter hR arcChoice hN ⟨s - 1, by omega⟩) ∧
+          (T.ringOuter hR arcChoice hN ⟨s - 1, by wr_omega⟩) ∧
         ∀ f ∈ Fx, ∀ φ t,
           Disjoint {v | v ∈ f.verts} {v | v ∈ (letterPath L r φ.1 (sel107 φ t).1).verts}) :
     StageInv WD t0 M (w ++ [ℓ]) S' P' O' := by
   classical
   obtain ⟨sel, φ, hsel, hφ, hselφ, htrans⟩ := hinv
   have hfam : 0 < letterFamilies ℓ := by cases ℓ <;> decide
-  have hT₀s : T₀ < s := by have := (gap ⟨0, hn⟩).2; rw [hgap] at this; omega
+  have hT₀s : T₀ < s := by have := (gap ⟨0, hn⟩).2; rw [hgap] at this; wr_omega
   -- The paths of family `f`, as a function on `ℕ`.
   let selN : ℕ → ℕ → ℕ := fun f t =>
-    if h : t < n then (sel107 ⟨min f (letterFamilies ℓ - 1), by omega⟩ ⟨t, h⟩).1 else 0
+    if h : t < n then (sel107 ⟨min f (letterFamilies ℓ - 1), by wr_omega⟩ ⟨t, h⟩).1 else 0
   have hselN_lt : ∀ f t, selN f t < r := fun f t => by
     simp only [selN]
     split_ifs
     · exact (sel107 _ _).2
     · exact hr
   have hselN_mono : ∀ f t u, t < u → u < M → selN f t < selN f u := fun f t u htu hu => by
-    simp only [selN, show t < n by omega, show u < n by omega, ↓reduceDIte]
-    exact hsel107 _ (show (⟨t, by omega⟩ : Fin n) < ⟨u, by omega⟩ from htu)
+    simp only [selN, show t < n by wr_omega, show u < n by wr_omega, ↓reduceDIte]
+    exact hsel107 _ (show (⟨t, by wr_omega⟩ : Fin n) < ⟨u, by wr_omega⟩ from htu)
   have hcol_lt : ∀ x, letterCol ℓ M r selN x < s := fun x =>
-    lt_of_lt_of_le (letterCol_lt ℓ hselN_lt x) (by omega)
+    lt_of_lt_of_le (letterCol_lt ℓ hselN_lt x) (by wr_omega)
   have hbc_app : SurfaceWord.blockCount (w ++ [ℓ]) * M =
       SurfaceWord.blockCount w * M + SurfaceWord.blockCount [ℓ] * M := by
     rw [SurfaceWord.blockCount_append, Nat.add_mul]
@@ -84,16 +84,16 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     split_ifs with hx hy' hy'
     · exact hsel (Fin.mk_lt_mk.mpr hxy)
     · exact hselφ _ _
-    · have := Fin.lt_def.mp hxy; omega
+    · have := Fin.lt_def.mp hxy; wr_omega
     · refine hφ (Fin.mk_lt_mk.mpr ?_)
       exact letterCol_strictMono ℓ hselN_lt hselN_mono
         (show x.1 - SurfaceWord.blockCount w * M < y.1 - SurfaceWord.blockCount w * M by
-          have := Fin.lt_def.mp hxy; omega) (by omega)
+          have := Fin.lt_def.mp hxy; wr_omega) (by wr_omega)
   · intro a b hab
     refine hφ (Fin.lt_def.mpr ?_)
     rw [hgap, hgap]
     have := Fin.lt_def.mp hab
-    omega
+    wr_omega
   · intro a b
     simp only [sel', φ']
     split_ifs
@@ -102,15 +102,15 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
       rw [hgap]
       have := letterCol_lt ℓ (M := M) hselN_lt (a.1 - SurfaceWord.blockCount w * M)
       simp only
-      omega
+      wr_omega
   -- The transfer of a family on the next radial paths.
   intro pairs' F' hF'
   have hpairs'_lt : ∀ q ∈ pairs', q.1 < n ∧ q.2 < n := fun q hq =>
     ⟨(hF'.1.1 q hq).1, (hF'.1.1 q hq).2.1⟩
   obtain ⟨Fx, hFx, hFxdisj⟩ := hext pairs' F' hF'
   -- The letter linkage on the first `K'` radial paths.
-  set K' := SurfaceWord.blockCount [ℓ] * r with hK'def
-  have hK' : K' ≤ s := by omega
+  wr_set K' := SurfaceWord.blockCount [ℓ] * r with hK'def
+  have hK' : K' ≤ s := by wr_omega
   let Pf : Fin K' → Path := fun i => P (Fin.castLE hK' i)
   have hPf : T.IsRays hR arcChoice hN hs Pf := hP.comp _ (fun a b h => h)
   have hlt' := surfaceWordPairs_lt [ℓ] r
@@ -131,16 +131,16 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
   have hidx_lt : ∀ a ∈ idx, a < (surfaceWordPairs [ℓ] r).length := fun a ha => by
     obtain ⟨k, hk, rfl⟩ := List.mem_map.mp ha
     exact railPos_lt ℓ hselN_lt (List.mem_range.mp hk)
-  have hrails := TracedMap.IsRayLinkage.sub hCyl hPf hLf (j := ⟨s - 1, by omega⟩)
+  have hrails := TracedMap.IsRayLinkage.sub hCyl hPf hLf (j := ⟨s - 1, by wr_omega⟩)
     (Fin.mk_lt_mk.mpr hcs) (surfaceWordPairs_cover [ℓ] r) hidx_nd hidx_lt
-  set railpairs := idx.map fun a => (surfaceWordPairs [ℓ] r).getD a (0, 0) with hrailpairs
-  set rails := idx.map fun a => L.getD a ⟨[], []⟩ with hrails_def
+  wr_set railpairs := idx.map fun a => (surfaceWordPairs [ℓ] r).getD a (0, 0) with hrailpairs
+  wr_set rails := idx.map fun a => L.getD a ⟨[], []⟩ with hrails_def
   have hrail_lt : ∀ q ∈ railpairs, q.1 < K' ∧ q.2 < K' := fun q hq => by
     obtain ⟨a, ha, rfl⟩ := List.mem_map.mp hq
     rw [List.getD_eq_getElem _ _ (hidx_lt a ha)]
     exact hlt' _ (List.getElem_mem _)
   have hrailsP : IsRayLinkage S P railpairs rails
-      (T.ringOuter hR arcChoice hN ⟨s - 1, by omega⟩) := by
+      (T.ringOuter hR arcChoice hN ⟨s - 1, by wr_omega⟩) := by
     have := IsRayLinkage.reindex (P := P) (f := Fin.castLE hK') (Fin.castLE_injective _)
       (fun i => hP.first_mem_sites i) hrails
     rwa [hmapid _ hrail_lt] at this
@@ -154,20 +154,20 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
       rcases Nat.eq_zero_or_pos M with h0 | h0
       · simp [h0] at hk''
       · exact h0
-    have hq : k / M < letterFamilies ℓ := by rw [Nat.div_lt_iff_lt_mul hM]; linarith
+    have hq : k / M < letterFamilies ℓ := by rw [Nat.div_lt_iff_lt_mul hM]; wr_linarith
     have hm : k % M < n := lt_of_lt_of_le (Nat.mod_lt _ hM) hMn
     have hrail : L.getD (railPos M r selN k) ⟨[], []⟩ =
         letterPath L r (⟨k / M, hq⟩ : Fin (letterFamilies ℓ)).1
           (sel107 ⟨k / M, hq⟩ ⟨k % M, hm⟩).1 := by
-      have hfin : (⟨min (k / M) (letterFamilies ℓ - 1), by omega⟩ : Fin (letterFamilies ℓ)) =
-          ⟨k / M, hq⟩ := Fin.ext (min_eq_left (by omega))
+      have hfin : (⟨min (k / M) (letterFamilies ℓ - 1), by wr_omega⟩ : Fin (letterFamilies ℓ)) =
+          ⟨k / M, hq⟩ := Fin.ext (min_eq_left (by wr_omega))
       simp only [letterPath, railPos, selN, hm, ↓reduceDIte, hfin]
     rw [hrail]
     exact (hFxdisj b hb _ _).symm
   have hT₀gap : ∀ q ∈ pairs', T₀ ≤ gapIndex gap q.1 ∧ T₀ ≤ gapIndex gap q.2 := fun q hq => by
     rw [gapIndex_of_lt gap (hpairs'_lt q hq).1, gapIndex_of_lt gap (hpairs'_lt q hq).2, hgap,
       hgap]
-    omega
+    wr_omega
   have hnd : ((railpairs ++ pairs'.map fun q => (gapIndex gap q.1, gapIndex gap q.2)).flatMap
       fun q => [q.1, q.2]).Nodup := by
     rw [List.flatMap_append, List.nodup_append]
@@ -179,7 +179,7 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     have h2 := hT₀gap q₀ hq₀
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hxq hyq'
     subst hxy
-    rcases hxq with rfl | rfl <;> rcases hyq' with h | h <;> omega
+    rcases hxq with rfl | rfl <;> rcases hyq' with h | h <;> wr_omega
   have hcomb := hrailsP.append (hFx) hnd hrail_disj
   obtain ⟨F₀, hF₀⟩ := htrans _ _ hcomb
   refine ⟨F₀, ?_⟩
@@ -190,10 +190,10 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     refine List.map_congr_left fun q hq => ?_
     have hq' := surfaceWordPairs_lt w M q hq
     have e1 : gapIndex sel' q.1 = gapIndex sel q.1 := by
-      rw [gapIndex_of_lt sel hq'.1, gapIndex_of_lt sel' (by rw [hbc_app]; omega)]
+      rw [gapIndex_of_lt sel hq'.1, gapIndex_of_lt sel' (by rw [hbc_app]; wr_omega)]
       simp only [sel', show q.1 < (SurfaceWord.blockCount w * M) from hq'.1, ↓reduceDIte]
     have e2 : gapIndex sel' q.2 = gapIndex sel q.2 := by
-      rw [gapIndex_of_lt sel hq'.2, gapIndex_of_lt sel' (by rw [hbc_app]; omega)]
+      rw [gapIndex_of_lt sel hq'.2, gapIndex_of_lt sel' (by rw [hbc_app]; wr_omega)]
       simp only [sel', show q.2 < (SurfaceWord.blockCount w * M) from hq'.2, ↓reduceDIte]
     rw [e1, e2]
   have hpart2 : ((surfaceWordPairs [ℓ] M).map (shiftPair (SurfaceWord.blockCount w * M))).map
@@ -209,9 +209,9 @@ theorem hit_inv {σ : ℕ} {WD : WorkDisk σ} {t0 : Fin σ} {M : ℕ} {w : Surfa
     have e : ∀ x, x < SurfaceWord.blockCount [ℓ] * M →
         gapIndex sel' (SurfaceWord.blockCount w * M + x) =
           gapIndex φ (letterCol ℓ M r selN x) := fun x hx => by
-      rw [gapIndex_of_lt sel' (by rw [hbc_app]; omega), gapIndex_of_lt φ (hcol_lt x)]
+      rw [gapIndex_of_lt sel' (by rw [hbc_app]; wr_omega), gapIndex_of_lt φ (hcol_lt x)]
       simp only [sel', show ¬ SurfaceWord.blockCount w * M + x < SurfaceWord.blockCount w * M by
-        omega, ↓reduceDIte, Nat.add_sub_cancel_left]
+        wr_omega, ↓reduceDIte, Nat.add_sub_cancel_left]
     simp only [Function.comp, shiftPair]
     rw [e _ hq'.1, e _ hq'.2]
   have hpart3 : (pairs'.map fun q => (gapIndex gap q.1, gapIndex gap q.2)).map

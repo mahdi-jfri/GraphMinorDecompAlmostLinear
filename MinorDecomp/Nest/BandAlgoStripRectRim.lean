@@ -44,7 +44,7 @@ lemma labN_sub_one_eq_labTable (M : NodeMap) (z : ℕ) :
     rw [dite_eq_left hz]
     cases M.lab ⟨z, hz⟩ <;> rfl
   · have hlen : (nodeMapLabTable M).length = M.F := by simp [nodeMapLabTable]
-    rw [List.getD_eq_default _ _ (by omega)]
+    rw [List.getD_eq_default _ _ (by wr_omega)]
     unfold NodeMap.labN
     rw [dite_eq_right hz]
 
@@ -146,7 +146,7 @@ theorem refineCellsListDet_lcMeta {M : NodeMap} (hM : M.IsValid) (cs : List Cell
       exact hdist ⟨i.1, hi'⟩ ⟨j.1, hj'⟩ (fun h => hij (Fin.ext (by simpa using congrArg Fin.val h))) (hgi ▸ hi) (hgj ▸ hj)
   obtain ⟨h2, h3, h01, hch⟩ := hclosed k
   simp only [htake_F] at h2 h3 h01 hch
-  set base := (cs.take k.1).foldl (fun acc c =>
+  wr_set base := (cs.take k.1).foldl (fun acc c =>
     if c.ports.length = 2 then acc + 4 else if c.ports.length = 3 then acc + 12 else acc) M.F
   refine ⟨?_, ?_, ?_⟩
   · unfold lcCellRefMeta
@@ -214,10 +214,10 @@ private lemma ordCells_take_eq_filter_range (cells : List Cell) (center : ℕ)
               rw [← List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hkm),
                   ← List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hi)]
               simp [heq]
-            omega
+            wr_omega
           · have hgt := List.pairwise_iff_getElem.mp hsorted (ordIdxs.idxOf k) (ordIdxs.idxOf i)
               (List.idxOf_lt_length_iff.mpr hkm) (List.idxOf_lt_length_iff.mpr hi) hlt
-            rw [List.getElem_idxOf, List.getElem_idxOf] at hgt; omega
+            rw [List.getElem_idxOf, List.getElem_idxOf] at hgt; wr_omega
         have hi_len : ordIdxs.idxOf i < (ordIdxs.take (ordIdxs.idxOf k)).length := by
           rw [List.length_take]; exact Nat.lt_min.mpr ⟨hidx_lt, List.idxOf_lt_length_iff.mpr hi⟩
         have hget : (ordIdxs.take (ordIdxs.idxOf k))[ordIdxs.idxOf i]'hi_len = i := by
@@ -397,7 +397,7 @@ theorem stripTracedRimDet_closed {S_sub : Society} (hS_sub : S_sub.IsValid)
   intro cs₁ M₁ M_tr
   obtain ⟨ho_lt, ho_app⟩ := hR_sub.outer_appears
   have hcs₁ : R_sub.map.IsRimCorners ⟨R_sub.outer, ho_lt⟩ S_sub.sites cs₁ :=
-    findRimCornersDet_isRimCorners hR_sub.map_valid.1 hS_sub.2.1 (by omega) ho_app
+    findRimCornersDet_isRimCorners hR_sub.map_valid.1 hS_sub.2.1 (by wr_omega) ho_app
   obtain ⟨hM1_F, emb1, f1, hemb1, hf1, hM1_val, hM1_chi, _, hM1_node, _, hM1_t0,
     _, _, _, hM1_unt, hM1_fl, hM1_lab_f1, hM1_simple, hM1_off, _⟩ :=
     rimFold_spec_ext hR_sub.map_valid hΩ_len4 hS_sub.2.1 hcs₁
@@ -411,9 +411,9 @@ theorem stripTracedRimDet_closed {S_sub : Society} (hS_sub : S_sub.IsValid)
       fun i => by rw [hM1_fl]; exact i.2, hM1_lab_f1⟩
   have hdummy_ge : R_sub.map.F ≤ f_dummy.1 := by
     have h1 : R_sub.map.F ≤ M₁.t2N f1.1 :=
-      ((foldl_addEdgeN_t0N_t2N R_sub.map (rimChords R_sub.map.F cs₁)).2 f1.1 (by omega) f1.2).2
+      ((foldl_addEdgeN_t0N_t2N R_sub.map (rimChords R_sub.map.F cs₁)).2 f1.1 (by wr_omega) f1.2).2
     have h2 : M₁.t2N f1.1 = f_dummy.1 := Map.t2N_val M₁.toMap f1
-    omega
+    wr_omega
   have hdummy_ne_old : ∀ z : Fin R_sub.map.F, ¬ R_sub.map.SameFace ⟨R_sub.outer, ho_lt⟩ z →
       ¬ M₁.SameFace f_dummy (emb1 z) := by
     intro z hz hsf
@@ -426,7 +426,7 @@ theorem stripTracedRimDet_closed {S_sub : Society} (hS_sub : S_sub.IsValid)
     rcases hM1_val.1.sameFace_iff_orbits.mp hsf.symm with ⟨k, hk⟩ | ⟨k, hk⟩
     · rw [hiter k] at hk
       have hlt : (emb1 (R_sub.map.faceStep^[k] z)).1 < R_sub.map.F := by rw [hemb1]; exact (R_sub.map.faceStep^[k] z).2
-      rw [hk] at hlt; omega
+      rw [hk] at hlt; wr_omega
     · have ht0_z : ¬ R_sub.map.SameFace ⟨R_sub.outer, ho_lt⟩ (R_sub.map.t0 z) := fun h =>
         hz (h.trans (R_sub.map.toMap.sameFace_t0 z).symm)
       have hiter0 : ∀ k, M₁.faceStep^[k] (emb1 (R_sub.map.t0 z)) = emb1 (R_sub.map.faceStep^[k] (R_sub.map.t0 z)) := by
@@ -438,7 +438,7 @@ theorem stripTracedRimDet_closed {S_sub : Society} (hS_sub : S_sub.IsValid)
       rw [hM1_t0 z, hiter0 k] at hk
       have hlt : (emb1 (R_sub.map.faceStep^[k] (R_sub.map.t0 z))).1 < R_sub.map.F := by
         rw [hemb1]; exact (R_sub.map.faceStep^[k] (R_sub.map.t0 z)).2
-      rw [hk] at hlt; omega
+      rw [hk] at hlt; wr_omega
   let c_dummy : Cell := { ports := [], verts := [], edges := [], face := f_dummy.1 }
   let R_rim : Rendition := ⟨M₁, f1.1, c_dummy :: R_sub.cells, 0⟩
   have hR_rim_rend : R_rim.IsRendition S_sub := by
@@ -519,7 +519,7 @@ theorem stripTracedRimDet_closed {S_sub : Society} (hS_sub : S_sub.IsValid)
     rw [← hT_eq_det]; exact (hf1.symm.trans hT_out.symm) ▸ T_st.outerFlag.2
   let cs₂ := findRimCornersDet T_st.map T_st.outerFlag S_sub.sites
   have hcs₂ : T_st.map.IsRimCorners T_st.outerFlag S_sub.sites cs₂ :=
-    findRimCornersDet_isRimCorners T_st.valid.1 hS_sub.2.1 (by omega) T_st.outer_appears
+    findRimCornersDet_isRimCorners T_st.valid.1 hS_sub.2.1 (by wr_omega) T_st.outer_appears
   obtain ⟨_, embR, r_rim, hembR, hr_rim, hMr_val, hMr_chi, _, hMr_node, hMr_lab, hMr_t0,
     hMr_t2, hMr_se, _, hMr_unt, _, hMr_rlab, _, _, hMr_rnew⟩ :=
     rimFold_spec_ext T_st.valid hΩ_len4 hS_sub.2.1 hcs₂
@@ -615,22 +615,22 @@ theorem concretePeel_stripSplitSpec {M_rim : NodeMap} (hMr_val : M_rim.IsValid)
           · exact Or.inl (Relation.EqvGen.trans _ _ _ h2 (hsf_t0 (M_rim.t2 c)))
   let splitIn : ∀ z : Fin M_rim.F, (onChosenSide M_rim.toMap Γ_rect f_side z ∨ M_rim.OnCycle Γ_rect z) → Fin M_sp.F :=
     fun z hz => e ⟨z, (hkeep_iff z).mpr hz⟩
-  have hC'_lab : ∀ i : Fin C'.length, M_rim.lab C'[i] = some (bdry_sub[i.1]'(by omega)) := fun i => by
-    have hget : (Γ_rect.map M_rim.lab)[i.1]'(by simp [← hC'_len']) = (bdry_sub.map some)[i.1]'(by simp; omega) := by
+  have hC'_lab : ∀ i : Fin C'.length, M_rim.lab C'[i] = some (bdry_sub[i.1]'(by wr_omega)) := fun i => by
+    have hget : (Γ_rect.map M_rim.lab)[i.1]'(by simp [← hC'_len']) = (bdry_sub.map some)[i.1]'(by simp; wr_omega) := by
       simp [hΓ_lab]
     simp only [List.getElem_map] at hget
-    have hCi : C'[i] = if M_rim.SameFaceSide Γ_rect f_side (Γ_rect[i.1]'(by omega)) then
-        Γ_rect[i.1]'(by omega) else M_rim.t2 (Γ_rect[i.1]'(by omega)) := by
+    have hCi : C'[i] = if M_rim.SameFaceSide Γ_rect f_side (Γ_rect[i.1]'(by wr_omega)) then
+        Γ_rect[i.1]'(by wr_omega) else M_rim.t2 (Γ_rect[i.1]'(by wr_omega)) := by
       change C'[i.1]'i.2 = _
       simp only [C', Map.alignCycleToSide, List.getElem_map]
     rw [hCi]; split_ifs
     · exact hget
     · exact ((hMr_val.2.1 _).2).trans hget
   have hf_lab_iter : ∀ i : Fin bdry_sub.length, M_sp.lab (M_sp.faceStep^[i.1] f_sp) = some bdry_sub[i] := fun i =>
-    (hMsp_iter ⟨i.1, by omega⟩).2.trans (hC'_lab ⟨i.1, by omega⟩)
+    (hMsp_iter ⟨i.1, by wr_omega⟩).2.trans (hC'_lab ⟨i.1, by wr_omega⟩)
   have hfl : M_sp.faceLength f_sp = bdry_sub.length := hMsp_fl.trans (hC'_len.trans hΓ_len)
   have hf_simple : M_sp.IsSimpleFace f_sp :=
-    rimFace_isSimpleFace hMsp_val (by omega) hbdry_nd hfl hf_lab_iter
+    rimFace_isSimpleFace hMsp_val (by wr_omega) hbdry_nd hfl hf_lab_iter
   have hf_labs : M_sp.faceLabs f_sp = bdry_sub.map some := by
     apply List.ext_getElem
     · simp [NodeMap.faceLabs, Map.faceFlags, hfl]
@@ -663,22 +663,22 @@ theorem concretePeel_stripSplitSpec {M_rim : NodeMap} (hMr_val : M_rim.IsValid)
 /-! ## 4. Path and Slice Helpers for Rectangle Certification -/
 
 lemma subSlice_eq_endpoints_range (L : List ℕ) (a b : ℕ) (hab : a < b) (hb : b < L.length) :
-    Wall.subSlice L a b = [L[a]'(by omega)] ++
+    Wall.subSlice L a b = [L[a]'(by wr_omega)] ++
       ((List.range (b - a - 1)).map fun d => L.getD (a + 1 + d) 0) ++ [L[b]'hb] := by
-  apply List.ext_getElem (by simp [Wall.subSlice]; omega)
+  apply List.ext_getElem (by simp [Wall.subSlice]; wr_omega)
   intro t ht1 _
-  have ht : t < b - a + 1 := by simp only [Wall.subSlice, List.length_take, List.length_drop] at ht1; omega
+  have ht : t < b - a + 1 := by simp only [Wall.subSlice, List.length_take, List.length_drop] at ht1; wr_omega
   simp only [Wall.subSlice, List.getElem_take, List.getElem_drop]
   by_cases h0 : t = 0
   · subst h0; simp
   · by_cases hlast : t = b - a
     · subst hlast
-      rw [List.getElem_append_right (by simp; omega)]
-      simp [show a + (b - a) = b by omega]
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+      rw [List.getElem_append_right (by simp; wr_omega)]
+      simp [show a + (b - a) = b by wr_omega]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_singleton, List.getElem_map, List.getElem_range]
-      rw [List.getD_eq_getElem _ _ (by omega : a + 1 + (t - 1) < L.length)]
-      congr 1; omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega : a + 1 + (t - 1) < L.length)]
+      congr 1; wr_omega
 
 lemma pullPath_first_eq (vInv eInv : ℕ → ℕ) {P : Path} (hne : P.verts ≠ []) :
     (pullPath vInv eInv P).first = vInv P.first := by
@@ -691,9 +691,9 @@ lemma pullPath_last_eq (vInv eInv : ℕ → ℕ) {P : Path} (hne : P.verts ≠ [
   have hpos : 0 < P.verts.length := List.length_pos_of_ne_nil hne
   unfold Path.last
   rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by simp [pullPath]; omega),
+      List.getElem?_eq_getElem (by simp [pullPath]; wr_omega),
       List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega : P.verts.length - 1 < P.verts.length)]
+      List.getElem?_eq_getElem (by wr_omega : P.verts.length - 1 < P.verts.length)]
   simp [pullPath]
 
 lemma tracedRailData_of_tracePathDet {S : Society} {R : Rendition} (T : TracedMap S R)

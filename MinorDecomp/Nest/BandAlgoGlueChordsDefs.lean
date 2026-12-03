@@ -400,7 +400,7 @@ theorem lcBanks_lam_len (x : CrossBanksInput) :
     let Yb := [x.y1] ++ x.inY.reverse ++ [x.yR]
     (Xb ++ x.inR ++ Yb.reverse ++ x.inL).length =
       (x.inX.length + 2) + x.inR.length + (x.inY.length + 2) + x.inL.length := by
-  simp [List.length_append]; omega
+  simp [List.length_append]; wr_omega
 
 theorem lcBanks_inG1_len_le (x : CrossBanksInput) :
     let L_Ω := x.Ω_g.rotate (x.Ω_g.idxOf x.x0)
@@ -408,7 +408,7 @@ theorem lcBanks_inG1_len_le (x : CrossBanksInput) :
     let b0 := L_Ω.idxOf x.y1
     let Xb := [x.x1] ++ x.inX ++ [x.xR]
     ((L_Ω.drop (a0 + Xb.length)).take (b0 - (a0 + Xb.length))).length ≤ x.Ω_g.length := by
-  simp only [List.length_take, List.length_drop, List.length_rotate]; omega
+  simp only [List.length_take, List.length_drop, List.length_rotate]; wr_omega
 
 theorem lcBanks_inG2_len_le (x : CrossBanksInput)
     (hab : (x.Ω_g.rotate (x.Ω_g.idxOf x.x0)).idxOf x.x1 + (x.inX.length + 2) ≤
@@ -421,7 +421,7 @@ theorem lcBanks_inG2_len_le (x : CrossBanksInput)
     ((L_Ω.drop (b0 + Yb.length)) ++ (L_Ω.take a0)).length ≤ x.Ω_g.length := by
   simp only [List.length_append, List.length_drop, List.length_take, List.length_rotate,
     List.length_reverse, List.length_singleton] at *
-  omega
+  wr_omega
 
 theorem lcPieceMeta_len (inP : TracePeelChordInput) : (lcPieceMeta inP).length = 6 := rfl
 

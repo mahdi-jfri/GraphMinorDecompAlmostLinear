@@ -86,10 +86,10 @@ second holds since `dynAmortizedCost c₀ N ≤ (dynAlmostLinearConst c₀ 0 + 1
 `dynAmortizedCost_le_rpow` with `r = 0`, and `dynAlmostLinearConst c₀ 0 + 1 ≤ N + 2`. -/
 theorem dynMSO2_bounds {c₀ N : ℕ} (h : dynAlmostLinearConst c₀ 0 + c₀ ≤ N) :
     c₀ * (N + 1) ≤ (N + 2) ^ 2 ∧ dynAmortizedCost c₀ N ≤ (N + 2) ^ 2 := by
-  refine ⟨by nlinarith, ?_⟩
+  refine ⟨by wr_nlinarith, ?_⟩
   have h1 := dynAmortizedCost_le_rpow c₀ 0 N
   simp only [Nat.cast_zero, zero_add, div_one, Real.rpow_one] at h1
-  have h2 : (dynAlmostLinearConst c₀ 0 + 1) * (N + 2) ≤ (N + 2) ^ 2 := by nlinarith
+  have h2 : (dynAlmostLinearConst c₀ 0 + 1) * (N + 2) ≤ (N + 2) ^ 2 := by wr_nlinarith
   have h3 : ((dynAlmostLinearConst c₀ 0 + 1 : ℕ) : ℝ) * ((N : ℝ) + 2) ≤
       (((N + 2) ^ 2 : ℕ) : ℝ) := by
     exact_mod_cast h2
@@ -150,7 +150,7 @@ negative. -/
 private lemma dynExp_nonneg (n : ℕ) :
     0 ≤ Real.sqrt (dynLog n) * Real.logb 2 (2 + dynLog n) := by
   have h1 := one_le_dynLog n
-  exact mul_nonneg (Real.sqrt_nonneg _) (Real.logb_nonneg (by norm_num) (by linarith))
+  exact mul_nonneg (Real.sqrt_nonneg _) (Real.logb_nonneg (by norm_num) (by wr_linarith))
 
 /-- `dynBoundReal c n` grows with `c`, since both the factor `c` and the exponent do. -/
 theorem dynBoundReal_mono {c c' : ℕ} (h : c ≤ c') (n : ℕ) :
@@ -179,7 +179,7 @@ theorem le_dynBoundReal (c n : ℕ) : (c : ℝ) ≤ dynBoundReal c n := by
     rw [mul_assoc]; exact mul_nonneg (Nat.cast_nonneg _) hX
   have h1 : (1 : ℝ) ≤ (2 : ℝ) ^ ((c : ℝ) * Real.sqrt (dynLog n) * Real.logb 2 (2 + dynLog n)) :=
     Real.one_le_rpow (by norm_num) hexp
-  nlinarith [Nat.cast_nonneg (α := ℝ) c]
+  wr_nlinarith [Nat.cast_nonneg (α := ℝ) c]
 
 /-- **A factor moves into the constant.** For `c ≥ 1`,
 `K * dynAmortizedCost c n ≤ dynAmortizedCost (2 * K * c) n`. With `x = dynBoundReal c n ≥ 1`,
@@ -190,11 +190,11 @@ theorem mul_dynAmortizedCost_le {K c : ℕ} (hc : 1 ≤ c) (n : ℕ) :
   rcases Nat.eq_zero_or_pos K with rfl | hK
   · simp
   have hX := dynExp_nonneg n
-  set X := Real.sqrt (dynLog n) * Real.logb 2 (2 + dynLog n) with hXdef
+  wr_set X := Real.sqrt (dynLog n) * Real.logb 2 (2 + dynLog n) with hXdef
   have hx1 : (1 : ℝ) ≤ dynBoundReal c n :=
     le_trans (by exact_mod_cast hc) (le_dynBoundReal c n)
   have hceil : (dynAmortizedCost c n : ℝ) < dynBoundReal c n + 1 :=
-    Nat.ceil_lt_add_one (by linarith)
+    Nat.ceil_lt_add_one (by wr_linarith)
   have hK1 : (1 : ℝ) ≤ K := by exact_mod_cast hK
   have hy : 2 * (K : ℝ) * dynBoundReal c n ≤ dynBoundReal (2 * K * c) n := by
     unfold dynBoundReal
@@ -207,23 +207,23 @@ theorem mul_dynAmortizedCost_le {K c : ℕ} (hc : 1 ≤ c) (n : ℕ) :
     have hle : (c : ℝ) * X ≤ ((2 * K * c : ℕ) : ℝ) * X := by
       apply mul_le_mul_of_nonneg_right _ hX
       push_cast
-      nlinarith [Nat.cast_nonneg (α := ℝ) c]
+      wr_nlinarith [Nat.cast_nonneg (α := ℝ) c]
     have hpow := Real.rpow_le_rpow_of_exponent_le (show (1 : ℝ) ≤ 2 by norm_num) hle
     push_cast at hpow ⊢
     have h2Kc : (0 : ℝ) ≤ 2 * K * c := by positivity
     have := mul_le_mul_of_nonneg_left hpow h2Kc
-    linarith
+    wr_linarith
   have hgoal : ((K * dynAmortizedCost c n : ℕ) : ℝ) ≤ (dynAmortizedCost (2 * K * c) n : ℝ) := by
     have hup : (dynBoundReal (2 * K * c) n) ≤ (dynAmortizedCost (2 * K * c) n : ℝ) :=
       Nat.le_ceil _
     push_cast
-    nlinarith
+    wr_nlinarith
   exact_mod_cast hgoal
 
 /-- `leanDynTDConst M k ≥ 1`, since it is a maximum with `2 * leanHeightDynConst M k + 1`. -/
 theorem one_le_leanDynTDConst (M k : ℕ) : 1 ≤ leanDynTDConst M k := by
   unfold leanDynTDConst
-  exact le_trans (by omega) (le_max_left _ _)
+  exact le_trans (by wr_omega) (le_max_left _ _)
 
 /-- **The amortized work of an operation of `[Dyn2023]` fits in `dynAmortizedCost c₀ n`** once
 `2 * K * leanDynTDConst M k ≤ c₀`. The work of one step with the constant `1` is at most
@@ -249,6 +249,6 @@ theorem dynHeightLimit_le {M K c₀ : ℕ} (hM : 1 ≤ M) (k n : ℕ)
     (hc : 2 * K * leanDynTDConst M k ≤ c₀) :
     K * leanHeightLimitLin M k n ≤ dynAmortizedCost c₀ n := by
   refine le_trans (Nat.mul_le_mul_left K ?_) (dynStepAmort_le hM k n hc)
-  omega
+  wr_omega
 
 end MinorDecomp.Dyn

@@ -110,7 +110,7 @@ theorem l107ChildCylCoreMod1_meets {w : ℕ} {p : Program} {idx : String → ℕ
     Meets w p (idx "l107ChildCylStage1") ((l107ChildCylStage1Spec w).withCost fun s _ =>
       l107ChildCylStage1Cost s.B.words.length) := by
   by_cases hw2 : 2 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     have hCopy := l107ChildCylCoreMod1_copySlice_meets (w := w) hpl
     have hLoad := l107LoadPeelSlices_meets
       (hpl.get (n := "l107c:loadPeelSlices") (by simp [l107ChildCylCoreMod1]; rfl)) hCopy

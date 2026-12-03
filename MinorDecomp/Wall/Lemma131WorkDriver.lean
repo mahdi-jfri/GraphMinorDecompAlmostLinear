@@ -113,7 +113,7 @@ public theorem workPostPeel_meets {w : ℕ} {p : Program} {f mapP markSlP filtSu
   let omW := gws.map fun x => sLab.getD x 0
   have homW_l : omW.length = gws.length := List.length_map ..
   have homW_lt : ∀ t < gws.length, omW.getD (0 + t) 0 < (List.replicate nG 0).length := fun t ht => by
-    rw [List.length_replicate, Nat.zero_add, List.getD_eq_getElem _ _ (by omega)]
+    rw [List.length_replicate, Nat.zero_add, List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [omW, List.getElem_map]; exact (hgws _ (List.getElem_mem ht)).2
   sep_step from (omW, 0, gws.length, 1, List.replicate nG 0)
   sep_step from (⟨kept, cFace1, side2, otn2⟩ : FilterSubCellsInput)
@@ -277,7 +277,7 @@ public theorem workMarkVerts_meets {w : ℕ} {p : Program} {f markSlP markCellsP
   have ha2 : ∀ i ∈ ann, ∀ v ∈ fV i, v < v2.length := fun i hi v hv => by rw [hv2L]; exact (hann i hi).2 v hv
   sep_step from (⟨ann, nC, fV, v2⟩ : MarkCellsInput)
   sep_step
-  · dsimp only [markCellsValCost]; omega
+  · dsimp only [markCellsValCost]; wr_omega
 
 public theorem workMarkEdges_meets {w : ℕ} {p : Program} {f markSlP markCellsMapP : ℕ}
     (hp : p.procs[f]? = some (workMarkEdges markSlP markCellsMapP))
@@ -299,7 +299,7 @@ public theorem workMarkEdges_meets {w : ℕ} {p : Program} {f markSlP markCellsM
     fun i hi j hj => by rw [he1L]; exact (hann i hi).2 j hj
   sep_step from (⟨ann, nC, fE, compEdgeToG, 2, e1⟩ : MarkCellsMappedInput)
   sep_step
-  · dsimp only [markCellsMappedValCost]; omega
+  · dsimp only [markCellsMappedValCost]; wr_omega
 
 public theorem workCollectBucketEdges_meets {w : ℕ} {p : Program} {f colWorkEP bucketP : ℕ}
     (hp : p.procs[f]? = some (workCollectBucketEdges colWorkEP bucketP))
@@ -324,8 +324,8 @@ public theorem workCollectBucketEdges_meets {w : ℕ} {p : Program} {f colWorkEP
   sep_apply hspBD
   have hew_le : ∀ t < ewOw.length, ewOw.getD t 0 ≤ kAnn + 1 := fun t ht => by
     rw [List.getD_eq_getElem _ _ ht]; simp only [ewOw, workEdgeOwners, List.getElem_map]
-    have hmem : es[t]'(by omega) ∈ es := List.getElem_mem (by omega)
-    have hlt : es[t]'(by omega) < wEOwner.length := by
+    have hmem : es[t]'(by wr_omega) ∈ es := List.getElem_mem (by wr_omega)
+    have hlt : es[t]'(by wr_omega) < wEOwner.length := by
       simp only [es, workEdgesPref, List.mem_filter, List.mem_range] at hmem; exact hmem.1
     exact howLe _ hlt
   rw [← hew_l]
@@ -338,14 +338,14 @@ public theorem workCollectBucketEdges_meets {w : ℕ} {p : Program} {f colWorkEP
       Assn.free (pBD + start (bucketList ewOw ewOw.length) (kAnn + 1))
         (wEOwner.length - start (bucketList ewOw ewOw.length) (kAnn + 1)) := by
     rw [show pBD + ewOw.length = pBD + start (bucketList ewOw ewOw.length) (kAnn + 1) +
-        (ewOw.length - start (bucketList ewOw ewOw.length) (kAnn + 1)) by omega, ← Assn.free_add']
-    congr 1; omega
+        (ewOw.length - start (bucketList ewOw ewOw.length) (kAnn + 1)) by wr_omega, ← Assn.free_add']
+    congr 1; wr_omega
   have hcurB : Assn.list pBC (scatterCursors ewOw (kAnn + 1) ewOw.length ewOw.length) ≤
       Assn.block pBC (kAnn + 1) := Assn.list_le_block (by simp [scatterCursors])
   sep_apply hjoinBD; sep_apply hcurB
   rw [hew_l]
   sep_step
-  · dsimp only [bucketByOwnerCost, countBucketsCost, prefixSumBucketsCost, scatterBucketsCost]; omega
+  · dsimp only [bucketByOwnerCost, countBucketsCost, prefixSumBucketsCost, scatterBucketsCost]; wr_omega
 
 /-! ## 3. `workEmitRendHead`: Emit `M_work.encode ++ [f_work, kAnn + 1] ++ c_e_work.encode` -/
 
@@ -443,7 +443,7 @@ public theorem workEmitRendHead_meets {w : ℕ} {p : Program} {f emitMapRelP emi
   have hhL : S.headPref.length = 1 + 4 * M_work0.F + 2 + (omE.length + ceV.length + ceE_work.length + 4) := by
     simp only [WorkEmitHeadInput.headPref, S, List.length_append, List.length_cons, hcL]
     have : (M_work0.relabelNodes fun v => vToWork.getD v 0).encode.length = 1 + 4 * M_work0.F := hmL
-    omega
+    wr_omega
   have hrem' : S.headPref.length ≤ rem := hrem
   have hinit0 : Assn.free pOut rem = Assn.list pOut [] * Assn.free (pOut + ([] : List ℕ).length) rem := by
     simp [Assn.list_nil]
@@ -458,9 +458,9 @@ public theorem workEmitRendHead_meets {w : ℕ} {p : Program} {f emitMapRelP emi
       (pOut + (1 + 4 * M_work0.F) ↦ 0) * (pOut + (1 + 4 * M_work0.F) + 1 ↦ 0) *
       Assn.free (pOut + (1 + 4 * M_work0.F + 2)) (rem - (1 + 4 * M_work0.F) - 2) := by
     have h1 := Assn.free_add' (pOut + (1 + 4 * M_work0.F)) 2 (rem - (1 + 4 * M_work0.F) - 2)
-    rw [show 2 + (rem - (1 + 4 * M_work0.F) - 2) = rem - (1 + 4 * M_work0.F) by omega,
+    rw [show 2 + (rem - (1 + 4 * M_work0.F) - 2) = rem - (1 + 4 * M_work0.F) by wr_omega,
         Assn.free_succ, Assn.free_succ, Assn.free_zero, mul_one,
-        show pOut + (1 + 4 * M_work0.F) + 1 + 1 = pOut + (1 + 4 * M_work0.F + 2) by omega] at h1
+        show pOut + (1 + 4 * M_work0.F) + 1 + 1 = pOut + (1 + 4 * M_work0.F + 2) by wr_omega] at h1
     exact h1
   sep_apply hsp2
   sep_step -- mem[pOut + pos] := outerW
@@ -489,8 +489,8 @@ public theorem workEmitRendHead_meets {w : ℕ} {p : Program} {f emitMapRelP emi
   have hpref_eq : (Mrel.encode ++ [outerW, kAnn + 1]) ++ S.centerCell.encode = S.headPref := by
     simp [WorkEmitHeadInput.headPref, S, Mrel, List.append_assoc]
   rw [hcell_eq, hpref_eq, hp2L, Nat.sub_sub, Nat.sub_sub,
-      show 1 + 4 * M_work0.F + 2 + (omE.length + ceV.length + ceE_work.length + 4) = S.headPref.length by omega,
-      show 1 + 4 * M_work0.F + (2 + (omE.length + ceV.length + ceE_work.length + 4)) = S.headPref.length by omega]
+      show 1 + 4 * M_work0.F + 2 + (omE.length + ceV.length + ceE_work.length + 4) = S.headPref.length by wr_omega,
+      show 1 + 4 * M_work0.F + (2 + (omE.length + ceV.length + ceE_work.length + 4)) = S.headPref.length by wr_omega]
   dsimp only [S]
   sep_step
 

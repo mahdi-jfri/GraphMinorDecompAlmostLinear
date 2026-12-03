@@ -131,9 +131,9 @@ theorem outsideBanks_iff {r K : ℕ} {blk : Fin (BandKind.planar.blocks * r) →
       intro i
       by_cases hi : i.1 < r
       · exact h1 i hi
-      · exact h2 i (by omega)
+      · exact h2 i (by wr_omega)
   · rintro ⟨o, ho⟩
-    rcases (show o = 0 ∨ o = 1 by omega) with rfl | rfl
+    rcases (show o = 0 ∨ o = 1 by wr_omega) with rfl | rfl
     · simp only [Fin.val_zero, ite_true] at ho
       exact ⟨ho.1, Or.inl ho.2⟩
     · simp only [Fin.val_one, one_ne_zero, ite_false] at ho
@@ -240,7 +240,7 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
   inside : Fin κ.openings → Fin (3 * n + 2) → Subgraph
   Dcyc_cycle : ∀ o i, (Dcyc o i).IsCycleIn S.graph ∧ ∀ v ∈ (Dcyc o i).verts, v ∉ Z
   Dcyc_parts : ∀ o (i : Fin (3 * n + 2)), ∀ v ∈ (Dcyc o i).verts,
-    v ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
+    v ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
   inside_sub : ∀ o i, (inside o i).IsSubgraphOf S.graph ∧ (∀ v ∈ (inside o i).verts, v ∉ Z) ∧
     ∀ e ∈ (inside o i).edges, e ∉ Eout
   Dcyc_in_inside : ∀ o i, (∀ v ∈ (Dcyc o i).verts, v ∈ (inside o i).verts) ∧
@@ -251,7 +251,7 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
     ∀ e ∈ (inside o i).edges, e ∈ (inside o ⟨i.1 + 1, hi⟩).edges
   disjoint : ∀ o o' i, o ≠ o' → Disjoint (inside o i).verts (inside o' i).verts
   opening_inside : ∀ o, ∀ v ∈ opening o,
-    v ∈ (inside o ⟨0, by omega⟩).verts ∧ v ∉ (Dcyc o ⟨0, by omega⟩).verts
+    v ∈ (inside o ⟨0, by wr_omega⟩).verts ∧ v ∉ (Dcyc o ⟨0, by wr_omega⟩).verts
   Vout_inside : ∀ o i, ∀ v ∈ Vout, v ∈ (inside o i).verts → v ∈ opening o
   /-- Only the cycles `D_{i+1}` join the outstanding graph and the strict insides at level `i` to
   the rest of `S - Z`. -/
@@ -266,37 +266,37 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
   `I ∪ C`. -/
   enclose : ∀ o (i : Fin (3 * n + 2)) (hi : i.1 < 3 * n),
     (∀ v ∈ (inside o i).verts,
-      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).verts) ∧
+      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).verts) ∧
     ∀ e ∈ (inside o i).edges,
-      e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).edges
+      e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).edges
   /-- The outstanding graph lies in the inner graph `I(C_{g+2})` (level `1`). -/
-  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).verts) ∧
-    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).edges
+  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).verts) ∧
+    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).edges
   /-- The vortex of `o` at level `3n + 2`: the cells inside the trace of `D_{3n+2}`, with the
   nodes of the trace. A cell crossed by the trace lies wholly on one side of it,
   so the cycle `D_{3n+2}` of the original graph need not lie in `core o`. -/
   core : Fin κ.openings → Subgraph
   /-- The vortex holds the closed level-`(3n+1)` inside and lies in the closed level-`(3n+2)`
   inside. -/
-  core_sub : ∀ o, (∀ v ∈ (inside o ⟨3 * n, by omega⟩).verts, v ∈ (core o).verts) ∧
-    (∀ e ∈ (inside o ⟨3 * n, by omega⟩).edges, e ∈ (core o).edges) ∧
-    (∀ v ∈ (core o).verts, v ∈ (inside o ⟨3 * n + 1, by omega⟩).verts) ∧
-    ∀ e ∈ (core o).edges, e ∈ (inside o ⟨3 * n + 1, by omega⟩).edges
+  core_sub : ∀ o, (∀ v ∈ (inside o ⟨3 * n, by wr_omega⟩).verts, v ∈ (core o).verts) ∧
+    (∀ e ∈ (inside o ⟨3 * n, by wr_omega⟩).edges, e ∈ (core o).edges) ∧
+    (∀ v ∈ (core o).verts, v ∈ (inside o ⟨3 * n + 1, by wr_omega⟩).verts) ∧
+    ∀ e ∈ (core o).edges, e ∈ (inside o ⟨3 * n + 1, by wr_omega⟩).edges
   /-- The index on the radial path of gap radial path `k` of its first opening node. -/
   cut : (o : Fin κ.openings) → Fin (nG o) → ℕ
   /-- The index on the radial path of gap radial path `k` of its last node on `D_{3n+2}`. -/
   join : (o : Fin κ.openings) → Fin (nG o) → ℕ
   join_lt_cut : ∀ o k, join o k < cut o k ∧ cut o k < (P (gap o k)).verts.length
   cut_opening : ∀ o k, (P (gap o k)).verts.getD (cut o k) 0 ∈ opening o ∧
-    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by omega⟩).verts ∧
+    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by wr_omega⟩).verts ∧
     ∀ j < cut o k, ∀ o', (P (gap o k)).verts.getD j 0 ∉ opening o'
   /-- Up to `cut`, a gap radial path meets each cycle of its opening in its contact with the cycle,
   and its whole contact with that cycle comes before `cut`. -/
   contacts : ∀ o k (i : Fin (3 * n + 2)),
     (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (Dcyc o i).verts ↔
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts)) ∧
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts)) ∧
     ∀ j < (P (gap o k)).verts.length,
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts →
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts →
       j < cut o k
   /-- A gap radial path enters the closed insides of a level only at its first vertex on the cycle
   of its opening, and stays in the closed inside of its opening up to `cut`. -/
@@ -308,10 +308,10 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
   /-- `join` is the last node of `D_{3n+2}` on the radial path before `cut` ("the last node of
   `D_{3n+2}`"). The radial path may go on along `D_{3n+2}` inside a cell after it. -/
   join_last : ∀ o k,
-    (P (gap o k)).verts.getD (join o k) 0 ∈ (Dcyc o ⟨3 * n + 1, by omega⟩).verts ∧
+    (P (gap o k)).verts.getD (join o k) 0 ∈ (Dcyc o ⟨3 * n + 1, by wr_omega⟩).verts ∧
     R.map.IsNode ((P (gap o k)).verts.getD (join o k) 0) ∧
     ∀ j, join o k < j → j ≤ cut o k →
-      (P (gap o k)).verts.getD j 0 ∈ (Dcyc o ⟨3 * n + 1, by omega⟩).verts →
+      (P (gap o k)).verts.getD j 0 ∈ (Dcyc o ⟨3 * n + 1, by wr_omega⟩).verts →
       ¬ R.map.IsNode ((P (gap o k)).verts.getD j 0)
   /-- The contacts of the gap radial paths of an opening appear on each of its cycles in gap order,
   up to orientation. -/
@@ -323,13 +323,13 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
   /-- The leg of a gap radial path, through its last node on `D_{3n+2}`, misses the closed inner
   graph of the cycle `C (g + 3n + 1)`. -/
   leg_outside : ∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
-    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by omega⟩).verts
+    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by wr_omega⟩).verts
   /-- The middle paths: `n` paths of each family of `L`. -/
   sel : Fin κ.families → Fin n → Fin r
   sel_mono : ∀ φ, StrictMono (sel φ)
   rail_avoid : ∀ φ t,
     (∀ v ∈ (letterPath L r φ.1 (sel φ t).1).verts, v ∉ Z ∧ v ∉ Vout ∧
-      ∀ o, v ∉ (inside o ⟨3 * n + 1, by omega⟩).verts ∧
+      ∀ o, v ∉ (inside o ⟨3 * n + 1, by wr_omega⟩).verts ∧
         ∀ k, v ∉ ((P (gap o k)).subpath 0 (cut o k)).verts) ∧
     ∀ e ∈ (letterPath L r φ.1 (sel φ t).1).edges, e ∉ Eout
   /-- The guards miss the rectangles: a guard meets the closed inside of a level only
@@ -343,7 +343,7 @@ structure BandPicture (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendition
     v ∈ Vout ∨ ∃ a ∈ [(gpairs[j]'hj).1, (gpairs[j]'hj).2], ∃ ha : a < K,
       κ.InGap r blk o.1 a ∧ ∃ q < (P ⟨a, ha⟩).verts.length, (P ⟨a, ha⟩).verts.getD q 0 = v ∧
         ((∀ q' < q, (P ⟨a, ha⟩).verts.getD q' 0 ∉ opening o) ∨
-          v ∈ (inside o ⟨0, by omega⟩).verts)
+          v ∈ (inside o ⟨0, by wr_omega⟩).verts)
 
 namespace BandPicture
 
@@ -450,7 +450,7 @@ structure BandChildren {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Renditio
     (e ∈ (pic.core o).edges ∧ e ∉ pic.regionE m) ∨
     (e ∈ pic.regionE m ∧ ∃ h : e < S.graph.m, (S.graph.edge ⟨e, h⟩).1 ∉ Z₂ ∧
       (S.graph.edge ⟨e, h⟩).2 ∉ Z₂ ∧ side (S.graph.edge ⟨e, h⟩).1 = some o)
-  hole_ports : ∀ o, ∀ v ∈ B.cells[holes o].ports, v ∈ (pic.Dcyc o ⟨3 * n + 1, by omega⟩).verts
+  hole_ports : ∀ o, ∀ v ∈ B.cells[holes o].ports, v ∈ (pic.Dcyc o ⟨3 * n + 1, by wr_omega⟩).verts
   /-- The child society of each opening. -/
   S' : Fin κ.openings → Society
   emb : (o : Fin κ.openings) → SocietyEmbed (S' o) S.graph {v | v ∈ B.cells[holes o].verts}
@@ -467,9 +467,9 @@ structure BandChildren {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Renditio
   child_valid : ∀ o, (S' o).IsValid ∧ (R' o).IsCylindrical ∧
     (T' o).IsRays (hR' o) (arcChoice' o) (hN' o) hq (P' o)
   rings : ∀ o (k : Fin q),
-    (∀ w, w ∈ (pic.Dcyc o ⟨m + k.1, by have := k.2; omega⟩).verts ↔
+    (∀ w, w ∈ (pic.Dcyc o ⟨m + k.1, by have := k.2; wr_omega⟩).verts ↔
       ∃ v ∈ (C' o k).verts, (emb o).vEmb v = w) ∧
-    ∀ e, e ∈ (pic.Dcyc o ⟨m + k.1, by have := k.2; omega⟩).edges ↔
+    ∀ e, e ∈ (pic.Dcyc o ⟨m + k.1, by have := k.2; wr_omega⟩).edges ↔
       ∃ j ∈ (C' o k).edges, (emb o).eEmb j = e
   /-- The index on the radial path of gap radial path `k` where its child radial path ends: its
   first vertex on the boundary cycle at level `m`. -/
@@ -480,18 +480,18 @@ structure BandChildren {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Renditio
   rays : ∀ o k, (P' o k).embed (emb o).vEmb (emb o).eEmb =
     (P (gap o k)).subpath (pic.join o k) (rayEnd o k)
   inner_enclose : ∀ o,
-    (∀ v ∈ ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by omega⟩).verts,
-      (emb o).vEmb v ∈ (pic.inside o ⟨3 * n - 1, by omega⟩).verts ∪ pic.regionV m) ∧
-    ∀ e ∈ ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by omega⟩).edges,
-      (emb o).eEmb e ∈ (pic.inside o ⟨3 * n - 1, by omega⟩).edges ∪ pic.regionE m
+    (∀ v ∈ ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by wr_omega⟩).verts,
+      (emb o).vEmb v ∈ (pic.inside o ⟨3 * n - 1, by wr_omega⟩).verts ∪ pic.regionV m) ∧
+    ∀ e ∈ ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by wr_omega⟩).edges,
+      (emb o).eEmb e ∈ (pic.inside o ⟨3 * n - 1, by wr_omega⟩).edges ∪ pic.regionE m
   /-- Child linkages extended jointly by the legs. -/
   extend_paths : ∀ (pairs' : Fin κ.openings → List (ℕ × ℕ)) (F : Fin κ.openings → List Path),
     (∀ o, IsPartialMatching (nG o) (pairs' o) ∧
       RealizesMatching (S' o).graph (List.ofFn fun k => (P' o k).first) (pairs' o) (F o) ∧
       (∀ j < (pairs' o).length, ∀ v ∈ ((F o).getD j ⟨[], []⟩).inner, v ∉ (S' o).sites) ∧
       IsSupportedAt (F o) (selectedRays (P' o) (pairs' o))
-        ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by omega⟩)
-        (C' o ⟨q - 1, by omega⟩)) →
+        ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by wr_omega⟩)
+        (C' o ⟨q - 1, by wr_omega⟩)) →
     IsRayLinkage S P
         (List.ofFn fun o => (pairs' o).map fun x =>
           (gapIndex (gap o) x.1, gapIndex (gap o) x.2)).flatten
@@ -504,8 +504,8 @@ structure BandChildren {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Renditio
   /-- A child subgraph supported at `D_{3n}`, extended by the legs of its selected radial paths. -/
   extend_sub : ∀ o (H : Subgraph) (Sel : Finset (Fin (nG o))), H.IsSubgraphOf (S' o).graph →
     SubgraphSupportedAt H (P' o) Sel
-      ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by omega⟩)
-      (C' o ⟨q - 1, by omega⟩) →
+      ((T' o).ringClosedInner (hR' o) (arcChoice' o) (hN' o) ⟨q - 1, by wr_omega⟩)
+      (C' o ⟨q - 1, by wr_omega⟩) →
     (H.extendByLegs (emb o).vEmb (emb o).eEmb (pic.leg o) Sel).IsSubgraphOf S.graph ∧
     (∀ v ∈ (H.extendByLegs (emb o).vEmb (emb o).eEmb (pic.leg o) Sel).verts, v ∈ S.sites →
       ∃ k ∈ Sel, v = (P (gap o k)).first) ∧
@@ -519,11 +519,11 @@ structure BandChildren {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Renditio
     (Sel₂ : Finset (Fin (nG o₂))),
     H₁.IsSubgraphOf (S' o₁).graph → H₂.IsSubgraphOf (S' o₂).graph →
     SubgraphSupportedAt H₁ (P' o₁) Sel₁
-      ((T' o₁).ringClosedInner (hR' o₁) (arcChoice' o₁) (hN' o₁) ⟨q - 1, by omega⟩)
-      (C' o₁ ⟨q - 1, by omega⟩) →
+      ((T' o₁).ringClosedInner (hR' o₁) (arcChoice' o₁) (hN' o₁) ⟨q - 1, by wr_omega⟩)
+      (C' o₁ ⟨q - 1, by wr_omega⟩) →
     SubgraphSupportedAt H₂ (P' o₂) Sel₂
-      ((T' o₂).ringClosedInner (hR' o₂) (arcChoice' o₂) (hN' o₂) ⟨q - 1, by omega⟩)
-      (C' o₂ ⟨q - 1, by omega⟩) →
+      ((T' o₂).ringClosedInner (hR' o₂) (arcChoice' o₂) (hN' o₂) ⟨q - 1, by wr_omega⟩)
+      (C' o₂ ⟨q - 1, by wr_omega⟩) →
     (o₁ = o₂ → Disjoint H₁.verts H₂.verts) →
     Disjoint (H₁.extendByLegs (emb o₁).vEmb (emb o₁).eEmb (pic.leg o₁) Sel₁).verts
       (H₂.extendByLegs (emb o₂).vEmb (emb o₂).eEmb (pic.leg o₂) Sel₂).verts
@@ -605,7 +605,7 @@ theorem Lemma107KindStatement.mono {D D' : ℕ → ℕ} (hD : ∀ p, D p ≤ D' 
   intro p n hp hn S hS hK R T hR hC arcChoice s hs C hN K P hP c hc r hr blk hblk L Gd
     gpairs hL hlink hpl hout nG gap hgap hin
   have hmul : D p * n ≤ D' p * n := Nat.mul_le_mul_right n (hD p)
-  obtain ⟨pic, hch⟩ := h hp hn hS hK T hR hC arcChoice hs hN P hP c (by omega) r (by omega) blk
+  obtain ⟨pic, hch⟩ := h hp hn hS hK T hR hC arcChoice hs hN P hP c (by wr_omega) r (by wr_omega) blk
     hblk L Gd gpairs hL hlink hpl hout nG gap hgap hin
   refine ⟨pic.mono (hD p), fun m q hmq hq Z₂ side ha => ?_⟩
   obtain ⟨ch⟩ := hch m q hmq hq Z₂ side ((pic.isAssignment_mono (hD p)).mp ha)
@@ -629,12 +629,12 @@ theorem surfaceWordPairs_single_lt (ℓ : SurfaceLetter) (r : ℕ) :
     obtain ⟨j, hj, rfl⟩ := hx
     simp only [SurfaceWord.blockCount, SurfaceWord.numHandles, SurfaceWord.numCrosscaps]
     simp
-    omega
+    wr_omega
   | handle =>
     simp only [surfaceWordPairs, surfaceWordPairsAux, List.append_nil, List.mem_append,
       List.mem_map, List.mem_range] at hx
     simp only [SurfaceWord.blockCount, SurfaceWord.numHandles, SurfaceWord.numCrosscaps]
-    rcases hx with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ <;> simp <;> omega
+    rcases hx with ⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩ <;> simp <;> wr_omega
 
 /-- For one letter whose blocks are the first radial paths, the band pairs are the word pairs. -/
 theorem bandRayPairs_letter (ℓ : SurfaceLetter) {r K : ℕ}
@@ -680,7 +680,7 @@ theorem ofFn_letter_openings {α : Type*} (ℓ : SurfaceLetter)
     have := o₀.2
     simp only [List.length_ofFn, hlen] at h1 this
     simp only
-    omega
+    wr_omega
 
 /-- **Lemma 10.7 for one letter** (`Lemma107Statement`) follows from Lemma 10.7 for the letter
 kinds. The blocks are the first radial paths, there are no guards, the one opening takes the gap
@@ -696,14 +696,14 @@ theorem lemma107Statement_of_letters {D : ℕ → ℕ}
     bandRayPairs_letter ℓ blk (fun _ => rfl)
   let o₀ : Fin (BandKind.letter ℓ).openings := ⟨0, Nat.one_pos⟩
   have ho : ∀ o : Fin (BandKind.letter ℓ).openings, o = o₀ := fun o =>
-    Fin.ext (by have := o.2; change o.1 < 1 at this; change o.1 = 0; omega)
+    Fin.ext (by have := o.2; change o.1 < 1 at this; change o.1 = 0; wr_omega)
   obtain ⟨pic, hassign⟩ := h ℓ hp hn hS hKp T hR hCyl arcChoice hs hN P hP c hc
     r hr blk (fun _ _ hab => hab) L [] [] (by
       rw [hL.2.1.1]; rfl)
     (by rw [List.append_nil, List.append_nil, hpairs]; exact hL) (Or.inr rfl)
     (by simp) (fun _ => n) (fun _ => gap) (fun _ => hgap)
     (fun _ k i => lt_of_lt_of_le i.2 (hgapK k))
-  obtain ⟨ch⟩ := hassign 0 (3 * n) (by omega) (by omega) ∅ (fun _ => some o₀)
+  obtain ⟨ch⟩ := hassign 0 (3 * n) (by wr_omega) (by wr_omega) ∅ (fun _ => some o₀)
     ⟨by simp, fun o _ _ => by rw [ho o], fun _ _ _ _ _ => rfl⟩
   have hray : ∀ k, (P (gap k)).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
     fun k => (hP.1 (gap k)).1.1
@@ -729,23 +729,23 @@ theorem lemma107Statement_of_letters {D : ℕ → ℕ}
     · obtain ⟨hjc, hcl⟩ := pic.join_lt_cut o₀ k
       apply (hvo o₀).2 k
       change v ∈ ((P (gap k)).subpath 0 (pic.join o₀ k)).verts at hvk
-      rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)] at hvk
+      rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)] at hvk
       rw [Path.mem_subpath_verts_iff (Nat.zero_le _) hcl]
       obtain ⟨q, hq0, hq1, hq, hqv⟩ := hvk
-      exact ⟨q, hq0, by omega, hq, hqv⟩
+      exact ⟨q, hq0, by wr_omega, hq, hqv⟩
   · intro k
     obtain ⟨hjc, hcl⟩ := pic.join_lt_cut o₀ k
     obtain ⟨hjr, hrc, _⟩ := ch.rayEnd_spec o₀ k
-    refine ⟨Path.subpath_isPathIn (hray k) (Nat.zero_le _) (by omega), ?_, ?_⟩
+    refine ⟨Path.subpath_isPathIn (hray k) (Nat.zero_le _) (by wr_omega), ?_, ?_⟩
     · change ((P (gap k)).subpath 0 (pic.join o₀ k)).first = _
-      rw [Path.subpath_first (Nat.zero_le _) (by omega),
-        Path.first_eq_getElem_zero (by omega)]
+      rw [Path.subpath_first (Nat.zero_le _) (by wr_omega),
+        Path.first_eq_getElem_zero (by wr_omega)]
     · change ((P (gap k)).subpath 0 (pic.join o₀ k)).last = _
       have hne : (ch.P' o₀ k).verts ≠ [] :=
         ((ch.child_valid o₀).2.2.1 k).1.1.1
-      rw [Path.subpath_last (Nat.zero_le _) (by omega),
+      rw [Path.subpath_last (Nat.zero_le _) (by wr_omega),
         ← Path.embed_first hne (ch.emb o₀).vEmb (ch.emb o₀).eEmb, ch.rays o₀ k,
-        Path.subpath_first (by omega) (by omega)]
+        Path.subpath_first (by wr_omega) (by wr_omega)]
   · intro pairs' F hpm hreal hinner hsupp
     have hX := ch.extend_paths (fun _ => pairs') (fun _ => F) (fun o => by
       rw [ho o]; exact ⟨hpm, hreal, hinner, hsupp⟩)

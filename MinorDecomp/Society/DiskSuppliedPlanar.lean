@@ -132,12 +132,12 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
         ((S.graph.torso B).Adj (origV.getD u 0) (origV.getD v 0) ∨ ConsecutiveOnSites S.sites (origV.getD u 0) (origV.getD v 0)) →
         ∃ d < 2 * P_0.m, P_0.origin d = u ∧ P_0.target d = v) ∧
       (∀ d_0 (hd_0 : d_0 < 2 * P_0.m),
-        P_0.origin d_0 = embR.getD (S.sites[0]'(by omega)) 0 →
-        P_0.target d_0 = embR.getD (S.sites[1]'(by omega)) 0 →
+        P_0.origin d_0 = embR.getD (S.sites[0]'(by wr_omega)) 0 →
+        P_0.target d_0 = embR.getD (S.sites[1]'(by wr_omega)) 0 →
         ∃ isEven : Bool,
           let f_out : Fin P_0.toMap.F :=
-            if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-            else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+            if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+            else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
           P_0.toMap.faceLength f_out = S.sites.length ∧
           ∀ i : Fin S.sites.length,
             origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = S.sites[i]) := by
@@ -152,13 +152,13 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
   obtain ⟨p0RotV, hp0RotV⟩ : ∃ x, x = p0Buf + 2 * H_test.m + C_B.n + 1 := ⟨_, rfl⟩
   obtain ⟨p0NextV, hp0NextV⟩ : ∃ x, x = p0Buf + 4 * H_test.m + C_B.n + 1 := ⟨_, rfl⟩
   obtain ⟨p0OrigV, hp0OrigV⟩ : ∃ x, x = p0Buf + 8 * H_test.m + C_B.n + 1 := ⟨_, rfl⟩
-  sep_step; have hp0O_eq : p0Off = p0OffV := by linarith only [hp0Off, hp0OffV]
+  sep_step; have hp0O_eq : p0Off = p0OffV := by wr_linarith only [hp0Off, hp0OffV]
   subst hp0O_eq; clear hp0Off
-  sep_step; have hp0R_eq : p0Rot = p0RotV := by linarith only [hp0Rot, hp0OffV, hp0RotV]
+  sep_step; have hp0R_eq : p0Rot = p0RotV := by wr_linarith only [hp0Rot, hp0OffV, hp0RotV]
   subst hp0R_eq; clear hp0Rot
-  sep_step; have hp0N_eq : p0Next = p0NextV := by linarith only [hp0Next, hp0RotV, hp0NextV]
+  sep_step; have hp0N_eq : p0Next = p0NextV := by wr_linarith only [hp0Next, hp0RotV, hp0NextV]
   subst hp0N_eq; clear hp0Next
-  sep_step; have hp0Og_eq : p0Orig = p0OrigV := by linarith only [hp0Orig, hp0NextV, hp0OrigV]
+  sep_step; have hp0Og_eq : p0Orig = p0OrigV := by wr_linarith only [hp0Orig, hp0NextV, hp0OrigV]
   subst hp0Og_eq; clear hp0Orig
   have hsplit_p0 : posRotBufAssn p0Buf C_B.n H_test.m P_0 =
       Assn.list p0Off (posRotOffsets P_0) *
@@ -175,8 +175,8 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
   have hemb_len : embR.length = S.graph.n := hpure.hembR ▸ length_embRListStep ..
   have hemb_sites : ∀ v ∈ S.sites, v < embR.length ∧ embR.getD v 0 = embR.getD v 0 :=
     fun v hv => ⟨by rw [hemb_len]; exact hS.2.2 v hv, rfl⟩
-  have hgd0 : S.sites.getD 0 0 = S.sites[0]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  have hgd1 : S.sites.getD 1 0 = S.sites[1]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hgd0 : S.sites.getD 0 0 = S.sites[0]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+  have hgd1 : S.sites.getD 1 0 = S.sites[1]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
   have hex_d0 : ∃ d_0, d_0 < 2 * P_0.m ∧ P_0.origin d_0 = embR.getD (S.sites.getD 0 0) 0 ∧
       P_0.target d_0 = embR.getD (S.sites.getD 1 0) 0 := by
     have h0B : S.sites.getD 0 0 ∈ B := hB.1 (List.mem_toFinset.mpr (by rw [hgd0]; exact List.getElem_mem _))
@@ -186,27 +186,27 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
     apply hP0_complete _ hu0.1 _ hu1.1
     right
     rw [hu0.2, hu1.2]
-    refine ⟨⟨0, by omega⟩, Or.inl ⟨hgd0, ?_⟩⟩
-    have hmod : (0 + 1) % S.sites.length = 1 := Nat.mod_eq_of_lt (by omega)
+    refine ⟨⟨0, by wr_omega⟩, Or.inl ⟨hgd0, ?_⟩⟩
+    have hmod : (0 + 1) % S.sites.length = 1 := Nat.mod_eq_of_lt (by wr_omega)
     rw [hgd1]; simp [hmod]
   have houter_gd : ∀ d_0 (hd_0 : d_0 < 2 * P_0.m),
       P_0.origin d_0 = embR.getD (S.sites.getD 0 0) 0 →
       P_0.target d_0 = embR.getD (S.sites.getD 1 0) 0 →
       ∃ isEven : Bool,
         let f_out : Fin P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out = S.sites.length ∧
         ∀ i : Fin S.sites.length,
           origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out).1 / 2)) 0 = S.sites[i] := by
     intro d_0 hd_0 ho ht
     rw [hgd0] at ho; rw [hgd1] at ht
     exact hP0_outer d_0 hd_0 ho ht
-  have hp0O : p0Off + P_0.n + 1 < 2 ^ w := by linarith only [hp0_hi, hp0OffV, hP0_nC]
+  have hp0O : p0Off + P_0.n + 1 < 2 ^ w := by wr_linarith only [hp0_hi, hp0OffV, hP0_nC]
   have hp0O' : p0Off + origV.length + 1 < 2 ^ w := hP0_n ▸ hp0O
-  have hp0R : p0Rot + 2 * P_0.m < 2 ^ w := by linarith only [hp0_hi, hp0RotV, hP0_mH]
-  have hp0N : p0Next + 2 * P_0.m < 2 ^ w := by linarith only [hp0_hi, hp0NextV, hP0_mH]
-  have hp0Og : p0Orig + 2 * P_0.m < 2 ^ w := by linarith only [hp0_hi, hp0OrigV, hP0_mH]
+  have hp0R : p0Rot + 2 * P_0.m < 2 ^ w := by wr_linarith only [hp0_hi, hp0RotV, hP0_mH]
+  have hp0N : p0Next + 2 * P_0.m < 2 ^ w := by wr_linarith only [hp0_hi, hp0NextV, hP0_mH]
+  have hp0Og : p0Orig + 2 * P_0.m < 2 ^ w := by wr_linarith only [hp0_hi, hp0OrigV, hP0_mH]
   sep_step from (S, B, origV.length, fun i => origV.getD i 0, fun v => embR.getD v 0, embR, P_0)
     with hrim_ex
   clear hrim hex_d0 houter_gd hH_vOld_mem hH_vNew_vOld hH_vOld_vNew hemb_sites hgd0 hgd1 hp0O' hP0_outer
@@ -214,7 +214,7 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
   sep_step -- d0 := rimCode / 2
   sep_step -- isEven := rimCode % 2
   rw [hrimCode,
-      show (2 * d_0 + isEven.toNat) / 2 = d_0 by cases isEven with | false => simp | true => simp; omega,
+      show (2 * d_0 + isEven.toNat) / 2 = d_0 by cases isEven with | false => simp | true => simp; wr_omega,
       show (2 * d_0 + isEven.toNat) % 2 = isEven.toNat by cases isEven <;> simp]
   clear hrimCode
   -- Invoke `diskPlanEmit`.
@@ -224,8 +224,8 @@ theorem diskSuppliedPlanar_meets {w : ℕ} {p : Program} {f findRimP planEmitP :
   have hCB := hpure.hCB; have hembR := hpure.hembR
   have hfout_ex : ∃ hd0 : d_0 < 2 * P_0.m,
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_out0 = S.sites.length ∧
       ∀ i : Fin S.sites.length,
         origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i] :=

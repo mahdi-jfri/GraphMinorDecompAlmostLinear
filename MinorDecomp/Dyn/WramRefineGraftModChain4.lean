@@ -78,13 +78,13 @@ theorem p3bEx : ∃ out : R.LocOut,
   have h := refGraft_phase3b_spec (st0 := R.d3.st0) R.hAT R.hp.isBin R.hpref R.hne R.hp.closure
     R.hinj R.hblk_len R.hblk_nd R.hblk_mem R.hp.ds_in R.hp.ds_exp R.hp.mX_le R.hp.DX_isBinary
     R.p1 R.cn R.p2b
-    (fun e he => R.p2b_lr _ (by have := R.hS_base3; have := R.sizes3.2.2.1; omega))
+    (fun e he => R.p2b_lr _ (by have := R.hS_base3; have := R.sizes3.2.2.1; wr_omega))
     R.p3a R.hS_base3 rfl rfl
-    (by change _ ≤ (R.s 41).length; rw [R.sL 41]; omega)
-    (by change _ ≤ (R.s 42).length; rw [R.sL 42]; omega)
-    (by change _ ≤ (R.s 43).length; rw [R.sL 43]; omega)
-    (by change _ ≤ (List.replicate R.d.bufLen 0).length; rw [List.length_replicate]; omega)
-    (by change _ ≤ (R.s 45).length; rw [R.sL 45]; omega)
+    (by change _ ≤ (R.s 41).length; rw [R.sL 41]; wr_omega)
+    (by change _ ≤ (R.s 42).length; rw [R.sL 42]; wr_omega)
+    (by change _ ≤ (R.s 43).length; rw [R.sL 43]; wr_omega)
+    (by change _ ≤ (List.replicate R.d.bufLen 0).length; rw [List.length_replicate]; wr_omega)
+    (by change _ ≤ (R.s 45).length; rw [R.sL 45]; wr_omega)
     hpL hlL hrL hbL hbfL
     (fun u => by
       have hu := hnode u
@@ -178,7 +178,7 @@ lemma kNew_le_nFree : R.out3b.kNew ≤ R.d.h.nFree := by
     unfold RefGraftIn.nReach; ring
   have hTB : R.d.nTot * dynBagCap R.d.k ≤ R.d.nReach * dynBagCap R.d.k :=
     Nat.mul_le_mul_right _ hP.2.2.2.2.1
-  omega
+  wr_omega
 
 /-- The type of the output of phase 4a. -/
 abbrev P4aOut :=

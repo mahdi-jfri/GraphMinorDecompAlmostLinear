@@ -75,19 +75,19 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
     let x₁ : Fin M.F := M.faceStep x₀
     have hfl2 : M.faceLength x₀ = c.ports.length := by rw [h2]; exact hfl.1 h2
     obtain ⟨hmem_orb, hne_orb, hcov_orb⟩ := faceOrbit_exact_ports hM.1 hnd hfl2 happ
-    obtain ⟨u, hu_mem, hlab₀⟩ := hmem_orb ⟨0, by omega⟩
-    obtain ⟨v, hv_mem, hlab₁⟩ := hmem_orb ⟨1, by omega⟩
+    obtain ⟨u, hu_mem, hlab₀⟩ := hmem_orb ⟨0, by wr_omega⟩
+    obtain ⟨v, hv_mem, hlab₁⟩ := hmem_orb ⟨1, by wr_omega⟩
     have huv : u ≠ v := by
       intro heq
-      exact hne_orb ⟨0, by omega⟩ ⟨1, by omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₁, heq])
+      exact hne_orb ⟨0, by wr_omega⟩ ⟨1, by wr_omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₁, heq])
     have hmem2 : ∀ a ∈ c.ports, a = u ∨ a = v := by
       intro a ha
       obtain ⟨⟨k, hk⟩, hklab⟩ := hcov_orb a ha
-      have hk2 : k < 2 := by omega
+      have hk2 : k < 2 := by wr_omega
       rcases k with _ | _ | k
       · left; exact Option.some.inj (hklab.symm.trans hlab₀)
       · right; exact Option.some.inj (hklab.symm.trans hlab₁)
-      · omega
+      · wr_omega
     have hx₀x₁ : M.SameFaceOrbit x₀ x₁ := ⟨1, rfl⟩
     have hne₀₁ : x₀ ≠ x₁ := fun h => huv (Option.some.inj (hlab₀.symm.trans (h ▸ hlab₁)))
     let M₁ := M.addEdge x₀ x₁
@@ -98,7 +98,7 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
     have hlab_n2 : M₁.lab M.toMap.newFlag2 = some u := by simp [M₁, BaseMap.addEdge, Map.newFlag2]; exact hlab₀
     have hlab_n3 : M₁.lab M.toMap.newFlag3 = some v := by simp [M₁, BaseMap.addEdge, Map.newFlag3]; exact hlab₁
     let ch : ℕ → ℕ → Fin M₁.F := fun a _ => if a = u then M.toMap.newFlag0 else M.toMap.newFlag1
-    have hltF : M.F ≤ M₁.F := by dsimp [M₁, BaseMap.addEdge, Map.addEdge]; omega
+    have hltF : M.F ≤ M₁.F := by dsimp [M₁, BaseMap.addEdge, Map.addEdge]; wr_omega
     have htab0 : (nodeMapLabTable M₁.toNodeMap).getD M.F 0 = u := by
       have h := nodeMapLabTable_getD M₁.toNodeMap M.toMap.newFlag0
       change (nodeMapLabTable M₁.toNodeMap).getD M.F 0 = (M₁.lab M.toMap.newFlag0).getD 0 at h
@@ -162,8 +162,8 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
           have h10 : M₁.t0 M.toMap.newFlag1 = M.toMap.newFlag0 := M.toMap.extT0_new1
           rw [← h10]; exact M₁.toMap.sameEdge_t0 _
         · simp [ch, huv.symm, M₁.toMap.sameEdge_refl]
-      tri_boundary := fun h => by omega
-      tri_t2_ne := fun h => by omega }
+      tri_boundary := fun h => by wr_omega
+      tri_t2_ne := fun h => by wr_omega }
     rw [hM'_eq]
     exact ⟨{
       hF := hltF, valid := hV₁, euler := Map.eulerChar_addEdge hC hx₀x₁ hne₀₁
@@ -201,21 +201,21 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       have hfl3_0 : M.faceLength x₀ = 3 := hfl.2 h3
       have hfl3_len : M.faceLength x₀ = c.ports.length := by rw [h3]; exact hfl3_0
       obtain ⟨hmem_orb, hne_orb, hcov_orb⟩ := faceOrbit_exact_ports hM.1 hnd hfl3_len happ
-      obtain ⟨u, _, hlab₀⟩ := hmem_orb ⟨0, by omega⟩
-      obtain ⟨v, _, hlab₁⟩ := hmem_orb ⟨1, by omega⟩
-      obtain ⟨w, _, hlab₂⟩ := hmem_orb ⟨2, by omega⟩
-      have huv : u ≠ v := fun heq => hne_orb ⟨0, by omega⟩ ⟨1, by omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₁, heq])
-      have huw : u ≠ w := fun heq => hne_orb ⟨0, by omega⟩ ⟨2, by omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₂, heq])
-      have hvw : v ≠ w := fun heq => hne_orb ⟨1, by omega⟩ ⟨2, by omega⟩ (by intro h; simp at h) (by rw [hlab₁, hlab₂, heq])
+      obtain ⟨u, _, hlab₀⟩ := hmem_orb ⟨0, by wr_omega⟩
+      obtain ⟨v, _, hlab₁⟩ := hmem_orb ⟨1, by wr_omega⟩
+      obtain ⟨w, _, hlab₂⟩ := hmem_orb ⟨2, by wr_omega⟩
+      have huv : u ≠ v := fun heq => hne_orb ⟨0, by wr_omega⟩ ⟨1, by wr_omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₁, heq])
+      have huw : u ≠ w := fun heq => hne_orb ⟨0, by wr_omega⟩ ⟨2, by wr_omega⟩ (by intro h; simp at h) (by rw [hlab₀, hlab₂, heq])
+      have hvw : v ≠ w := fun heq => hne_orb ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩ (by intro h; simp at h) (by rw [hlab₁, hlab₂, heq])
       have hmem3 : ∀ a ∈ c.ports, a = u ∨ a = v ∨ a = w := by
         intro a ha
         obtain ⟨⟨k, hk⟩, hklab⟩ := hcov_orb a ha
-        have hk3 : k < 3 := by omega
+        have hk3 : k < 3 := by wr_omega
         rcases k with _ | _ | _ | k
         · left; exact Option.some.inj (hklab.symm.trans hlab₀)
         · right; left; exact Option.some.inj (hklab.symm.trans hlab₁)
         · right; right; exact Option.some.inj (hklab.symm.trans hlab₂)
-        · omega
+        · wr_omega
       have hx₀x₁ : M.SameFaceOrbit x₀ x₁ := ⟨1, rfl⟩
       have hne₀₁ : x₀ ≠ x₁ := fun h => huv (Option.some.inj (hlab₀.symm.trans (h ▸ hlab₁)))
       let M₁ := M.addEdge x₀ x₁
@@ -225,16 +225,16 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       let y₁ : Fin M₁.F := M.toMap.oldFlag x₁
       let y₂ : Fin M₁.F := M.toMap.oldFlag x₂
       let y₀ : Fin M₁.F := M.toMap.newFlag2
-      have hright1 := Map.addEdge_faceStep_right hC hx₀x₁ hne₀₁ (by omega : 1 < M.faceLength x₀) rfl
+      have hright1 := Map.addEdge_faceStep_right hC hx₀x₁ hne₀₁ (by wr_omega : 1 < M.faceLength x₀) rfl
       have hfl1 : M₁.faceLength y₁ = 3 := by
-        have h := (Map.faceLength_addEdge hC hx₀x₁ hne₀₁ (by omega : 1 < M.faceLength x₀) rfl).2
-        change M₁.faceLength y₁ = M.faceLength x₀ - 1 + 1 at h; omega
+        have h := (Map.faceLength_addEdge hC hx₀x₁ hne₀₁ (by wr_omega : 1 < M.faceLength x₀) rfl).2
+        change M₁.faceLength y₁ = M.faceLength x₀ - 1 + 1 at h; wr_omega
       have hy₁_to_y₂ : M₁.faceStep^[1] y₁ = y₂ := by
-        have h := hright1.1 1 (by omega)
+        have h := hright1.1 1 (by wr_omega)
         change M₁.faceStep^[1] y₁ = M.toMap.oldFlag (M.faceStep^[2] x₀) at h
         exact h
       have hy₁_to_y₀ : M₁.faceStep^[2] y₁ = y₀ := by
-        have heq : 2 = M.faceLength x₀ - 1 := by omega
+        have heq : 2 = M.faceLength x₀ - 1 := by wr_omega
         rw [heq]; exact hright1.2
       have hlab1_y₁ : M₁.lab y₁ = some v := by simp [M₁, BaseMap.addEdge, y₁, Map.oldFlag, x₁.2]; exact hlab₁
       have hlab1_y₂ : M₁.lab y₂ = some w := by simp [M₁, BaseMap.addEdge, y₂, Map.oldFlag, x₂.2]; exact hlab₂
@@ -247,14 +247,14 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       obtain ⟨_, hsf2_n2, hne2_02⟩ := map_addEdge_new_faces' hC₁ hy₁y₂ hne1_y₁y₂
       let z₂ : Fin M₂.F := M₁.toMap.oldFlag y₂
       let z₀ : Fin M₂.F := M₁.toMap.oldFlag y₀
-      have hright2 := Map.addEdge_faceStep_right hC₁ hy₁y₂ hne1_y₁y₂ (by omega : 1 < M₁.faceLength y₁) hy₁_to_y₂
+      have hright2 := Map.addEdge_faceStep_right hC₁ hy₁y₂ hne1_y₁y₂ (by wr_omega : 1 < M₁.faceLength y₁) hy₁_to_y₂
       have hfl2 : M₂.faceLength z₂ = 3 := by
-        have h := (Map.faceLength_addEdge hC₁ hy₁y₂ hne1_y₁y₂ (by omega : 1 < M₁.faceLength y₁) hy₁_to_y₂).2
-        change M₂.faceLength z₂ = M₁.faceLength y₁ - 1 + 1 at h; omega
+        have h := (Map.faceLength_addEdge hC₁ hy₁y₂ hne1_y₁y₂ (by wr_omega : 1 < M₁.faceLength y₁) hy₁_to_y₂).2
+        change M₂.faceLength z₂ = M₁.faceLength y₁ - 1 + 1 at h; wr_omega
       have hz₂_to_z₀ : M₂.faceStep^[1] z₂ = z₀ := by
-        have h := hright2.1 1 (by omega); simpa only [M₂, z₂, z₀, hy₁_to_y₀] using h
+        have h := hright2.1 1 (by wr_omega); simpa only [M₂, z₂, z₀, hy₁_to_y₀] using h
       have hz₂_to_n2 : M₂.faceStep^[2] z₂ = M₁.toMap.newFlag2 := by
-        have heq : 2 = M₁.faceLength y₁ - 1 := by omega
+        have heq : 2 = M₁.faceLength y₁ - 1 := by wr_omega
         rw [heq]; exact hright2.2
       have hlab2_z₂ : M₂.lab z₂ = some w := by simp [M₂, BaseMap.addEdge, z₂, Map.oldFlag, y₂.2, hlab1_y₂]
       have hlab2_z₀ : M₂.lab z₀ = some u := by simp [M₂, BaseMap.addEdge, z₀, Map.oldFlag, y₀.2, hlab1_y₀]
@@ -264,17 +264,17 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       have hV₃ : M₃.IsValid := BaseMap.addEdge_isValid hV₂ hz₂z₀ hne2_z₂z₀
       have hC₃ : M₃.IsClosed := hV₃.isClosed
       obtain ⟨_, hsf3_n2, hne3_02⟩ := map_addEdge_new_faces' hC₂ hz₂z₀ hne2_z₂z₀
-      have hright3 := Map.addEdge_faceStep_right hC₂ hz₂z₀ hne2_z₂z₀ (by omega : 1 < M₂.faceLength z₂) hz₂_to_z₀
+      have hright3 := Map.addEdge_faceStep_right hC₂ hz₂z₀ hne2_z₂z₀ (by wr_omega : 1 < M₂.faceLength z₂) hz₂_to_z₀
       have hfl3 : M₃.faceLength (M₂.toMap.oldFlag z₀) = 3 := by
-        have h := (Map.faceLength_addEdge hC₂ hz₂z₀ hne2_z₂z₀ (by omega : 1 < M₂.faceLength z₂) hz₂_to_z₀).2
-        change M₃.faceLength (M₂.toMap.oldFlag z₀) = M₂.faceLength z₂ - 1 + 1 at h; omega
+        have h := (Map.faceLength_addEdge hC₂ hz₂z₀ hne2_z₂z₀ (by wr_omega : 1 < M₂.faceLength z₂) hz₂_to_z₀).2
+        change M₃.faceLength (M₂.toMap.oldFlag z₀) = M₂.faceLength z₂ - 1 + 1 at h; wr_omega
       let t_uv : Fin M₃.F := M₂.toMap.oldFlag z₀
       let t_vw : Fin M₃.F := M₂.toMap.oldFlag M₁.toMap.newFlag2
       let t_wu : Fin M₃.F := M₂.toMap.newFlag2
       have htri_step1 : M₃.faceStep^[1] t_uv = t_vw := by
-        have h := hright3.1 1 (by omega); simpa only [M₃, t_uv, t_vw, hz₂_to_n2] using h
+        have h := hright3.1 1 (by wr_omega); simpa only [M₃, t_uv, t_vw, hz₂_to_n2] using h
       have htri_step2 : M₃.faceStep^[2] t_uv = t_wu := by
-        have heq : 2 = M₂.faceLength z₂ - 1 := by omega
+        have heq : 2 = M₂.faceLength z₂ - 1 := by wr_omega
         rw [heq]; exact hright3.2
       have hsf_vw : M₃.SameFace t_vw t_uv := by
         rw [← htri_step1]; exact (M₃.toMap.sameFace_faceStep_iterate t_uv 1).symm
@@ -340,7 +340,7 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
           · exact Or.inl (M₃.toMap.sameEdge_refl _)
           · rw [htri_step1]; exact Or.inr (Or.inl (M₃.toMap.sameEdge_refl _))
           · rw [htri_step2]; exact Or.inr (Or.inr (M₃.toMap.sameEdge_refl _))
-          · omega
+          · wr_omega
         · have horb' : M₃.SameFaceOrbit t_uv (M₃.t0 z) := hC₃.sameFaceOrbit_t0_iff.mp horb
           obtain ⟨r, hr, heq⟩ := hC₃.exists_lt_faceLength_of_sameFaceOrbit horb'
           rw [hfl3] at hr
@@ -349,12 +349,12 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
           · exact Or.inl (hz_se.trans (by rw [← heq]; exact M₃.toMap.sameEdge_refl _))
           · rw [htri_step1] at heq; exact Or.inr (Or.inl (hz_se.trans (by rw [← heq])))
           · rw [htri_step2] at heq; exact Or.inr (Or.inr (hz_se.trans (by rw [← heq])))
-          · omega
+          · wr_omega
       let ch : ℕ → ℕ → Fin M₃.F := fun a b =>
         if a = u then if b = v then t_uv else M₃.t0 t_wu
         else if a = v then if b = w then t_vw else M₃.t0 t_uv
         else if b = u then t_wu else M₃.t0 t_vw
-      have hF_le : M.F ≤ M₃.F := by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega
+      have hF_le : M.F ≤ M₃.F := by dsimp [M₃, M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega
       have hcast : ∀ z : Fin M.F, M₂.toMap.oldFlag (M₁.toMap.oldFlag (M.toMap.oldFlag z)) =
           ⟨z.1, Nat.lt_of_lt_of_le z.2 hF_le⟩ := fun _ => rfl
       have hunt_step : ∀ z : Fin M.F, ¬ M.SameFace x₀ z →
@@ -387,7 +387,7 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       let ref3 : CellRefinement M₃.toNodeMap c := {
         faceA := t_uv, faceB := t_uv, chord := ch
         faceB_eq_of_ne_two := fun _ => rfl
-        faceA_ne_faceB_of_two := fun h => by omega
+        faceA_ne_faceB_of_two := fun h => by wr_omega
         port_in_faceA := fun p hp => by
           rcases hmem3 p hp with rfl | rfl | rfl
           · exact ⟨t_uv, M₃.toMap.sameFace_refl _, hlab_tuv⟩
@@ -425,17 +425,17 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
           · simp [ch, huv.symm]; exact hsf_vw
           · simp [ch, huw.symm, hvw.symm]; exact hsf_wu
           · simp [ch, huw.symm, hvw.symm, huv.symm]; exact (M₃.toMap.sameFace_t0 t_vw).symm.trans hsf_vw
-        chord_t2_faceB_of_two := fun h => by omega
+        chord_t2_faceB_of_two := fun h => by wr_omega
         chord_sameEdge_iff := fun a ha b hb hab a' ha' b' hb' hab' =>
           threeChord_sameEdge_iff' t_uv t_vw t_wu hne_uv_vw hne_uv_wu hne_vw_wu huv huw hvw
             (hmem3 a ha) (hmem3 b hb) hab (hmem3 a' ha') (hmem3 b' hb') hab'
         tri_boundary := fun _ z hz => by
-          have hu_c : u ∈ c.ports := (hmem_orb ⟨0, by omega⟩).choose_spec.1 |> fun hm => by
-            have := Option.some.inj ((hmem_orb ⟨0, by omega⟩).choose_spec.2.symm.trans hlab₀); rwa [← this]
-          have hv_c : v ∈ c.ports := (hmem_orb ⟨1, by omega⟩).choose_spec.1 |> fun hm => by
-            have := Option.some.inj ((hmem_orb ⟨1, by omega⟩).choose_spec.2.symm.trans hlab₁); rwa [← this]
-          have hw_c : w ∈ c.ports := (hmem_orb ⟨2, by omega⟩).choose_spec.1 |> fun hm => by
-            have := Option.some.inj ((hmem_orb ⟨2, by omega⟩).choose_spec.2.symm.trans hlab₂); rwa [← this]
+          have hu_c : u ∈ c.ports := (hmem_orb ⟨0, by wr_omega⟩).choose_spec.1 |> fun hm => by
+            have := Option.some.inj ((hmem_orb ⟨0, by wr_omega⟩).choose_spec.2.symm.trans hlab₀); rwa [← this]
+          have hv_c : v ∈ c.ports := (hmem_orb ⟨1, by wr_omega⟩).choose_spec.1 |> fun hm => by
+            have := Option.some.inj ((hmem_orb ⟨1, by wr_omega⟩).choose_spec.2.symm.trans hlab₁); rwa [← this]
+          have hw_c : w ∈ c.ports := (hmem_orb ⟨2, by wr_omega⟩).choose_spec.1 |> fun hm => by
+            have := Option.some.inj ((hmem_orb ⟨2, by wr_omega⟩).choose_spec.2.symm.trans hlab₂); rwa [← this]
           rcases htri_all z hz with h1 | h2' | h3'
           · exact ⟨u, hu_c, v, hv_c, huv, by simpa [ch] using h1⟩
           · exact ⟨v, hv_c, w, hw_c, hvw, by simpa [ch, huv.symm] using h2'⟩
@@ -500,8 +500,8 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
           rw [Map.extT2_old]; congr 1; exact M.toMap.extT2_old z
         lab_old := fun z => by
           rw [← hcast z]
-          have hz1 : z.1 < M₁.F := by dsimp [M₁, BaseMap.addEdge, Map.addEdge]; omega
-          have hz2 : z.1 < M₂.F := by dsimp [M₂, M₁, BaseMap.addEdge, Map.addEdge]; omega
+          have hz1 : z.1 < M₁.F := by dsimp [M₁, BaseMap.addEdge, Map.addEdge]; wr_omega
+          have hz2 : z.1 < M₂.F := by dsimp [M₂, M₁, BaseMap.addEdge, Map.addEdge]; wr_omega
           simp [M₃, M₂, M₁, Map.oldFlag, z.2, hz1, hz2]
         lab_pred := fun P hP =>
           baseMap_addEdge_lab_in_set z₂ z₀ P
@@ -555,7 +555,7 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
       have hM'_eq : diskRefineCell M c = M := by
         unfold diskRefineCell
         rw [dif_neg (fun h => h2 h.1), dif_neg (fun h => h3 h.1)]
-      have hle1 : c.ports.length ≤ 1 := by omega
+      have hle1 : c.ports.length ≤ 1 := by wr_omega
       have hport_in : ∀ p ∈ c.ports, ∃ z : Fin M.F, M.SameFace z ⟨c.face, hf⟩ ∧ M.lab z = some p := by
         intro p hp
         obtain ⟨x, hfx, pos, _, _, hlab⟩ := happ
@@ -566,7 +566,7 @@ theorem diskRefineCell_spec {M : BaseMap} (hM : M.IsValid) {c : Cell}
         intro a ha b hb hab
         obtain ⟨ia, hia, rfl⟩ := List.mem_iff_getElem.mp ha
         obtain ⟨ib, hib, rfl⟩ := List.mem_iff_getElem.mp hb
-        have : ia = ib := by omega
+        have : ia = ib := by wr_omega
         exact hab (by subst this; rfl)
       rw [hM'_eq]
       exact ⟨{

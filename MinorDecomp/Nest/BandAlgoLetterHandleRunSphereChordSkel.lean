@@ -137,7 +137,7 @@ private lemma scr80_le_block (a : ℕ) (l0 l1 l2 l3 l4 l5 l6 l7 : List ℕ)
 private lemma flat_junk_le_block (pFlat : ℕ) (flat : List ℕ) :
     Assn.list pFlat flat * Assn.block (pFlat + flat.length) 80 ≤
       Assn.block pFlat (pFlat + flat.length + 80 - pFlat) := by
-  rw [show pFlat + flat.length + 80 - pFlat = flat.length + 80 by omega]
+  rw [show pFlat + flat.length + 80 - pFlat = flat.length + 80 by wr_omega]
   exact le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl)
     (block_add_le pFlat flat.length 80)
 
@@ -147,13 +147,13 @@ private lemma free_split_skel (pFlat flatLen space : ℕ) (hle : 80 + flatLen �
       Assn.free (pFlat + 80) flatLen *
       Assn.free (pFlat + flatLen + 80) (pFlat + space - (pFlat + flatLen + 80)) := by
   have h1 : space = 32 + (24 + (24 + (flatLen + (pFlat + space - (pFlat + flatLen + 80))))) := by
-    omega
+    wr_omega
   conv_lhs => rw [h1]
   rw [Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
   simp only [mul_assoc]
-  have ha1 : pFlat + 32 + 24 = pFlat + 56 := by omega
-  have ha2 : pFlat + 32 + 24 + 24 = pFlat + 80 := by omega
-  have ha3 : pFlat + 32 + 24 + 24 + flatLen = pFlat + flatLen + 80 := by omega
+  have ha1 : pFlat + 32 + 24 = pFlat + 56 := by wr_omega
+  have ha2 : pFlat + 32 + 24 + 24 = pFlat + 80 := by wr_omega
+  have ha3 : pFlat + 32 + 24 + 24 + flatLen = pFlat + flatLen + 80 := by wr_omega
   rw [ha1, ha2, ha3]
 
 private lemma lhRunSphChordSkel_idx24_len (x : HandleRing8Input) :
@@ -185,7 +185,7 @@ private lemma lhRunSphChordSkel_total_cost_le (idx : Lemma107Idx) (st : LetterHa
     lhRunSphChordSkelShiftCost lhRunSphChordSkelCost
   dsimp only [lhRunSphChordSkelRing8Input] at hEd ⊢
   rw [hEd]
-  omega
+  wr_omega
 
 /-! ## 2. Top-Level Procedure `lhRunSphChordSkel` -/
 
@@ -423,7 +423,7 @@ private theorem lhRunSphChordSkel_core {w : ℕ} {p : Program}
     hXb0W, hXb1W, hYb0W, hYb1W, hW1W, hW2W, hW3W, hW4W,
     hS10W, hS11W, hS20W, hS21W, hIn0W, hIn1W, hIn2W, hIn3W,
     hIn4W, hIn5W, hIn6W, hIn7W⟩ := hValid
-  set flatLen := (lhRing8Edges c.inp.x).flatten.length
+  wr_set flatLen := (lhRing8Edges c.inp.x).flatten.length
   have hCapLe : flatLen ≤ c.inp.x.capFlat := by rw [hCapEq]
   -- Split free buffer and expose the 5 descriptors for Calls 1 & 2.
   sep_apply (free_split_skel pFlat flatLen c.space hSpaceLe)
@@ -547,12 +547,12 @@ public theorem lhRunSphChordSkel_meets {w : ℕ} {p : Program}
   simp only [mul_assoc] at hpre
   rw [Assn.pure_mul_apply] at hpre
   obtain ⟨⟨hargs, hℓ, hpreIdx, hst, hfRc0, hfRc1, hfPo, hFlatW, hm0W, hm14W, hw128⟩, hheap⟩ := hpre
-  set rc := lhRcD y.idx y.st
-  set sp := lhSpD y.idx y.st
-  set edges := lhRunSphSkelEdges rc sp
-  set flatLen := edges.flatten.length
-  set space := lhRunSphChordSkelSpace y.idx y.st
-  set inp := lhRunSphChordSkelRing8ListsInput y flatLen
+  wr_set rc := lhRcD y.idx y.st
+  wr_set sp := lhSpD y.idx y.st
+  wr_set edges := lhRunSphSkelEdges rc sp
+  wr_set flatLen := edges.flatten.length
+  wr_set space := lhRunSphChordSkelSpace y.idx y.st
+  wr_set inp := lhRunSphChordSkelRing8ListsInput y flatLen
   have hF := lhRunSphChordSkelFacts_of y.idx hℓ hpreIdx hst
   have hCorEq : lhRing8Corners inp.x = lhRunSphSkelCorners rc sp :=
     lhRunSphChordSkel_corners_eq y.idx y.st flatLen
@@ -579,7 +579,7 @@ public theorem lhRunSphChordSkel_meets {w : ℕ} {p : Program}
     rw [hEdEq]
     exact lhRunSphChordSkel_total_cost_le y.idx y.st flatLen hF.hBanks_le hF.hGn_ge
   let extraCred : ℤ := (lhRunSphChordSkelCost y.idx y.st : ℤ) - (costSmall : ℤ)
-  have hExtraNN : 0 ≤ extraCred := by dsimp only [extraCred]; omega
+  have hExtraNN : 0 ≤ extraCred := by dsimp only [extraCred]; wr_omega
   let core : SkelCoreInput := {
     inp := inp
     meta0 := lhRunChordMeta0 sp
@@ -667,7 +667,7 @@ public theorem lhRunSphChordSkel_meets {w : ℕ} {p : Program}
         y.po.pFlat + flatLen ≤ v ∧ v ≤ y.po.pFlat + space ∧
         (Assn.list y.po.pFlat edges.flatten * Assn.block (y.po.pFlat + flatLen) 80 ≤
           Assn.block y.po.pFlat (v - y.po.pFlat)) := by
-      refine ⟨hargs, by omega, by rw [hv]; rw [hEdEq] at hSpaceLe; omega, ?_⟩
+      refine ⟨hargs, by wr_omega, by rw [hv]; rw [hEdEq] at hSpaceLe; wr_omega, ?_⟩
       rw [hv]
       exact flat_junk_le_block y.po.pFlat edges.flatten
     have hPostHeapEq :
@@ -784,6 +784,6 @@ public theorem lhRunSphChordSkelMod_meets {w : ℕ} {p : Program} {idx idxBase :
       hpb hpc hr8 hsh
   · have hproc := hpl.get (n := "lhRunSphChordSkel") (by simp [lhRunSphChordSkelMod]; rfl)
     sep_enter x with _ _ _ _ _ _ _ _ _ hw128
-    omega
+    wr_omega
 
 end MinorDecomp

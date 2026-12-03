@@ -281,7 +281,7 @@ private lemma emitCells_arith {w pBuf S : ℕ} (hS0 : 0 < S) (hBufW : pBuf + 288
     pBuf + 680 * S < 2 ^ w ∧ pBuf + 682 * S < 2 ^ w ∧
     pBuf + 740 * S < 2 ^ w ∧ pBuf + 742 * S < 2 ^ w := by
   have : 2882 ≤ 2882 * S := Nat.le_mul_of_pos_right 2882 hS0
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostEmitOneIn.Ok LhRunHostEmitOneIn.roTabs
   LhRunHostEmitFar3In.Ok LhRunHostEmitFar3In.roTabs LhRunHostEmitNearDIn.roBase
@@ -329,7 +329,7 @@ private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h 
 
 private lemma free_split_le (a m n : ℕ) (h : m ≤ n) :
     Assn.free a n = Assn.free a m * Assn.free (a + m) (n - m) := by
-  conv_lhs => rw [show n = m + (n - m) by omega]
+  conv_lhs => rw [show n = m + (n - m) by wr_omega]
   exact lhRunSph_free_peel a m (n - m)
 
 private lemma block_merge_free_le (a m n : ℕ) (h : m ≤ n) :
@@ -411,11 +411,11 @@ private lemma emitRend_direct {w : ℕ} {p : Program} {emitRendP : ℕ}
     apply Assn.pure_mul_apply.mpr
     refine ⟨⟨by rw [hTopL]; exact hargs, hOk.houtB, hOk.hotnAB, hOk.hbdryB, hOk.hrestC,
       hOk.hhostC, hOk.houtW, hOk.hholW, hOk.hnrW, hOk.hpHM, hpMA, hOk.hCellsOk.hNearOk.hpMN, hpOA,
-      by rw [hTopL]; have := hOk.hgamS; have := hOk.hpHE; omega,
-      by have := hOk.hpHE; omega,
-      by have := hOk.hpHE; omega,
+      by rw [hTopL]; have := hOk.hgamS; have := hOk.hpHE; wr_omega,
+      by have := hOk.hpHE; wr_omega,
+      by have := hOk.hpHE; wr_omega,
       hOk.hpHE,
-      by have := hOk.hCellsOk.hNearOk.hw65; omega⟩, hmem⟩
+      by have := hOk.hCellsOk.hNearOk.hw65; wr_omega⟩, hmem⟩
   · intro v h' c' hpost
     dsimp only [Spec.withCost, lcRunHostEmitRendSpec, emitRendDirectSpec,
       LhRunHostDoEmitIn.rendIn, LhRunHostDoEmitIn.hostRend] at hpre hpost ⊢
@@ -465,7 +465,7 @@ private lemma doEmit_arith {w hp S pMpA pMpRA pMpRB pMpN fA fRA fRB : ℕ}
     hp + 16 + 2881 * S < 2 ^ w ∧ hp + 16 + 2883 * S < 2 ^ w ∧
     hp + 16 + 2903 * S < 2 ^ w := by
   have : 2903 ≤ 2903 * S := Nat.le_mul_of_pos_right 2903 hS0
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostDoEmitIn.rendIn LhRunHostDoEmitIn.hostRend
   lcRunHostEmitRendCost lhRunHostEmitCellsCost
@@ -493,7 +493,7 @@ public theorem lhRunHostDoEmit_meets {w : ℕ} {p : Program} {fn emitCellsP emit
   have hpTopN := hOk.hpTopN; have hpCellsN := hOk.hpCellsN; have hpCurN := hOk.hpCurN
   have hgamS := hOk.hgamS; have hncS := hOk.hncS
   have hpHEW := hOk.hpHE
-  have hhLenW : x.hostRend.encode.length < 2 ^ w := by have := hOk.hhostC; omega
+  have hhLenW : x.hostRend.encode.length < 2 ^ w := by have := hOk.hhostC; wr_omega
   have hCropDW : x.cells.far3.bA.pCellD + x.cells.far3.bA.cellD.length < 2 ^ w := by
     have h3 := hCellsOk.hFar3Ok; rw [LhRunHostEmitFar3In.Ok] at h3
     have hA := h3.1; rw [LhRunHostEmitOneIn.Ok] at hA
@@ -530,9 +530,9 @@ public theorem lhRunHostDoEmit_meets {w : ℕ} {p : Program} {fn emitCellsP emit
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpHMap; subst hpHMap
   sep_apply (far3_roTabs_split x.cells.far3)
   sep_step
-  rw [getElem_of_getD (by omega) hCropD7] at houterOut; subst houterOut
+  rw [getElem_of_getD (by wr_omega) hCropD7] at houterOut; subst houterOut
   sep_step
-  rw [getElem_of_getD (by omega) hNearOk.hSp19] at hgamLen; subst hgamLen
+  rw [getElem_of_getD (by wr_omega) hNearOk.hSp19] at hgamLen; subst hgamLen
   -- Expose `pMpN` for Call 2 (`pOtnA`, `pMpA` are already exposed)
   sep_apply (show x.cells.nearD.roTabs =
     x.cells.nearD.roBase * Assn.list x.cells.nearD.pMpN x.cells.nearD.near.mpN by

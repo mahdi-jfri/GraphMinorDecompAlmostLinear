@@ -50,8 +50,8 @@ lemma muSeen_succ {cls : List ℕ} {i c : ℕ} :
     · exact Or.inl ⟨j, hj, hjc⟩
     · exact Or.inr hjc
   · rintro (⟨j, hj, hjc⟩ | h)
-    · exact ⟨j, by omega, hjc⟩
-    · exact ⟨i, by omega, h⟩
+    · exact ⟨j, by wr_omega, hjc⟩
+    · exact ⟨i, by wr_omega, h⟩
 
 /-- **The state of the chain after `i` steps**, with `g c = last c - 1` the hyperedge of the
 class `c`. -/
@@ -76,15 +76,15 @@ structure ChainStart (S0 : SBDState) (t : ℕ) (A cls : List ℕ) (X : ℕ → F
 
 lemma ChainStart.init {S0 : SBDState} {t : ℕ} {A cls : List ℕ} {X : ℕ → Finset ℕ}
     (h : ChainStart S0 t A cls X) : ChainExact S0 t A cls X (fun _ => 0) 0 := by
-  refine ⟨fun e => ?_, fun j _ hj => h.incX j hj, fun c ⟨j, hj, _⟩ => absurd hj (by omega),
-    fun c _ ⟨j, hj, _⟩ => absurd hj (by omega), fun c ⟨j, hj, _⟩ => absurd hj (by omega)⟩
+  refine ⟨fun e => ?_, fun j _ hj => h.incX j hj, fun c ⟨j, hj, _⟩ => absurd hj (by wr_omega),
+    fun c _ ⟨j, hj, _⟩ => absurd hj (by wr_omega), fun c ⟨j, hj, _⟩ => absurd hj (by wr_omega)⟩
   rw [h.arena e]
   constructor
   · intro he
     obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem he
     exact Or.inr ⟨j, Nat.zero_le _, hj, List.getD_eq_getElem _ _ hj⟩
   · rintro (⟨c, ⟨j, hj, _⟩, _⟩ | ⟨j, -, hj, rfl⟩)
-    · omega
+    · wr_omega
     · rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
 
 section Steps
@@ -101,11 +101,11 @@ lemma getD_ne_of_nodup {A : List ℕ} (hnd : A.Nodup) {j j' : ℕ} (hj : j < A.l
 theorem ChainExact.first (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cls X last i)
     (hi : i < A.length) (hnew : ¬ MuSeen cls i (cls.getD i 0)) :
     ChainExact S t A cls X (Function.update last (cls.getD i 0) (A.getD i 0 + 1)) (i + 1) := by
-  set c := cls.getD i 0 with hc
+  wr_set c := cls.getD i 0 with hc
   have hlast : ∀ c', MuSeen cls i c' → Function.update last c (A.getD i 0 + 1) c' = last c' :=
     fun c' hc' => Function.update_of_ne (fun (e : c' = c) => hnew (e ▸ hc')) _ _
   have hlastc : Function.update last c (A.getD i 0 + 1) c - 1 = A.getD i 0 := by simp
-  refine ⟨fun e => ?_, fun j hj hjn => h.incA j (by omega) hjn, fun c' hc' => ?_,
+  refine ⟨fun e => ?_, fun j hj hjn => h.incA j (by wr_omega) hjn, fun c' hc' => ?_,
     fun c₁ c₂ h₁ h₂ heq => ?_, fun c' hc' j hj hjn => ?_⟩
   · rw [h.arena e]
     constructor
@@ -113,18 +113,18 @@ theorem ChainExact.first (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
       · exact Or.inl ⟨c', muSeen_succ.mpr (Or.inl hc'), by rw [hlast c' hc']⟩
       · rcases Nat.lt_or_ge i j with hij | hij
         · exact Or.inr ⟨j, hij, hjn, rfl⟩
-        · have : j = i := by omega
+        · have : j = i := by wr_omega
           subst this
           exact Or.inl ⟨c, muSeen_succ.mpr (Or.inr rfl), hlastc.symm⟩
     · rintro (⟨c', hc', rfl⟩ | ⟨j, hj, hjn, rfl⟩)
       · rcases muSeen_succ.mp hc' with hc' | rfl
         · exact Or.inl ⟨c', hc', by rw [hlast c' hc']⟩
         · exact Or.inr ⟨i, le_rfl, hi, hlastc.symm⟩
-      · exact Or.inr ⟨j, by omega, hjn, rfl⟩
+      · exact Or.inr ⟨j, by wr_omega, hjn, rfl⟩
   · rcases muSeen_succ.mp hc' with hc' | rfl
     · rw [hlast c' hc']
       obtain ⟨h1, h2⟩ := h.incG c' hc'
-      refine ⟨h1, h2.imp_right fun ⟨h3, h4⟩ => ⟨h3, fun ⟨j, hj, hjn, hjc⟩ => h4 ⟨j, by omega, hjn, hjc⟩⟩⟩
+      refine ⟨h1, h2.imp_right fun ⟨h3, h4⟩ => ⟨h3, fun ⟨j, hj, hjn, hjc⟩ => h4 ⟨j, by wr_omega, hjn, hjc⟩⟩⟩
     · rw [hlastc, h.incA i le_rfl hi]
       exact ⟨le_rfl, Or.inl rfl⟩
   · rcases muSeen_succ.mp h₁ with h₁ | rfl <;> rcases muSeen_succ.mp h₂ with h₂ | h₂
@@ -137,9 +137,9 @@ theorem ChainExact.first (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
     · exact h₂
   · rcases muSeen_succ.mp hc' with hc' | rfl
     · rw [hlast c' hc']
-      exact h.neA c' hc' j (by omega) hjn
+      exact h.neA c' hc' j (by wr_omega) hjn
     · rw [hlastc]
-      exact getD_ne_of_nodup hS.nd hi hjn (by omega)
+      exact getD_ne_of_nodup hS.nd hi hjn (by wr_omega)
 
 /-- **The pair of a split**: when the label `c` of `A[i]` was seen, `g_c` and `A[i]` are two
 different hyperedges of `t` below its parent, both with the vertex set `X c`. -/
@@ -164,11 +164,11 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
       (Function.update last (cls.getD i 0) (S'.hTorsoE.getD (2 * S.teNext) 0 + 1)) (i + 1) := by
   classical
   have hV := hVA.1
-  set c := cls.getD i 0 with hc
-  set g := last c - 1 with hg
-  set e := A.getD i 0 with he_def
-  set g' := S'.hTorsoE.getD (2 * S.teNext) 0 with hg'
-  set last' := Function.update last c (g' + 1) with hlast'_def
+  wr_set c := cls.getD i 0 with hc
+  wr_set g := last c - 1 with hg
+  wr_set e := A.getD i 0 with he_def
+  wr_set g' := S'.hTorsoE.getD (2 * S.teNext) 0 with hg'
+  wr_set last' := Function.update last c (g' + 1) with hlast'_def
   obtain ⟨hgA, heA, hge, hgX, heX⟩ := h.pair hi hseen
   have hCa : ∀ x ∈ [g, e], x ∈ S.childArena t := by
     intro x hx
@@ -199,11 +199,11 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
   have hlaterA : ∀ j, i + 1 ≤ j → j < A.length →
       A.getD j 0 ∈ S.childArena t ∧ A.getD j 0 ∉ [g, e] := by
     intro j hj hjn
-    refine ⟨(h.arena _).mpr (Or.inr ⟨j, by omega, hjn, rfl⟩), ?_⟩
+    refine ⟨(h.arena _).mpr (Or.inr ⟨j, by wr_omega, hjn, rfl⟩), ?_⟩
     rw [hmemC]
     rintro (h1 | h1)
-    · exact h.neA c hseen j (by omega) hjn h1.symm
-    · exact getD_ne_of_nodup hS.nd hjn hi (by omega) h1
+    · exact h.neA c hseen j (by wr_omega) hjn h1.symm
+    · exact getD_ne_of_nodup hS.nd hjn hi (by wr_omega) h1
   have hCX : ∀ x ∈ [g, e].toFinset, S.hg.toHGraph.inc x = X c := by
     intro x hx
     rcases (hmemC x).mp (List.mem_toFinset.mp hx) with rfl | rfl
@@ -221,7 +221,7 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
       · have hne : c' ≠ c := fun e' => hxC (Or.inl (by rw [e']))
         exact Or.inl ⟨c', muSeen_succ.mpr (Or.inl hc'), by rw [hlast c' hne]⟩
       · have hji : j ≠ i := fun e' => hxC (Or.inr (by rw [e']))
-        exact Or.inr ⟨j, by omega, hjn, rfl⟩
+        exact Or.inr ⟨j, by wr_omega, hjn, rfl⟩
     · rintro (⟨c', hc', rfl⟩ | ⟨j, hj, hjn, rfl⟩)
       · by_cases hcc : c' = c
         · subst hcc; exact Or.inl hlastc
@@ -230,11 +230,11 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
           have ⟨h1, h2⟩ := hother c' hs hcc
           exact Or.inr ⟨Or.inl ⟨c', hs, rfl⟩, fun hh => h2 ((hmemC _).mpr hh)⟩
       · have ⟨h1, h2⟩ := hlaterA j hj hjn
-        exact Or.inr ⟨Or.inr ⟨j, by omega, hjn, rfl⟩, fun hh => h2 ((hmemC _).mpr hh)⟩
+        exact Or.inr ⟨Or.inr ⟨j, by wr_omega, hjn, rfl⟩, fun hh => h2 ((hmemC _).mpr hh)⟩
   · -- The rest of `A` keeps its vertex sets.
     have ⟨h1, h2⟩ := hlaterA j hj hjn
     rw [hkeep _ h1 h2]
-    exact h.incA j (by omega) hjn
+    exact h.incA j (by wr_omega) hjn
   · -- The hyperedges of the classes.
     by_cases hcc : c' = c
     · subst hcc
@@ -250,7 +250,7 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
         refine bd_eq_of_inc_eq hCH hCX ⟨g, by simp⟩
           (hV.torsoEdge_mem tN ht (childArena_sub_torso h1))
           (fun hh => h2 (List.mem_toFinset.mp hh)) ?_
-        rw [h.incA j (by omega) hjn, hjc]
+        rw [h.incA j (by wr_omega) hjn, hjc]
       · right
         obtain ⟨j₀, hj₀, hj₀c⟩ := hseen
         exact ⟨⟨j₀, i, hj₀, hi, hj₀c, rfl⟩, hl⟩
@@ -261,8 +261,8 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
       obtain ⟨h3, h4⟩ := h.incG c' hs
       refine ⟨h3, h4.imp_right fun ⟨h5, h6⟩ => ⟨h5, fun ⟨j, hj, hjn, hjc⟩ => ?_⟩⟩
       rcases Nat.lt_or_ge i j with hij | hij
-      · exact h6 ⟨j, by omega, hjn, hjc⟩
-      · exact hcc (by rw [← hjc]; congr 1; omega)
+      · exact h6 ⟨j, by wr_omega, hjn, hjc⟩
+      · exact hcc (by rw [← hjc]; congr 1; wr_omega)
   · -- Distinct classes have distinct hyperedges.
     by_cases hc₁ : c₁ = c <;> by_cases hc₂ : c₂ = c
     · rw [hc₁, hc₂]
@@ -286,7 +286,7 @@ theorem ChainExact.split (hS : ChainStart S0 t A cls X) (h : ChainExact S t A cl
       exact hSp.new_ne_kept hV h1 h2
     · rw [hlast c' hcc]
       have hs : MuSeen cls i c' := (muSeen_succ.mp hc').resolve_right (fun hh => hcc hh.symm)
-      exact h.neA c' hs j (by omega) hjn
+      exact h.neA c' hs j (by wr_omega) hjn
 
 /-- **The end of a round**: if two different hyperedges of `t` below its parent share the vertex
 set `Y`, then `Y ⊊ X c` for a label `c` with two members. -/
@@ -299,7 +299,7 @@ theorem ChainExact.repeat_ssubset (hS : ChainStart S0 t A cls X)
     intro x hx
     rcases (h.arena x).mp hx with h1 | ⟨j, hj, hjn, -⟩
     · exact h1
-    · omega
+    · wr_omega
   obtain ⟨c₁, hs₁, rfl⟩ := hfin e₁ h₁
   obtain ⟨c₂, hs₂, rfl⟩ := hfin e₂ h₂
   have hc : c₁ ≠ c₂ := fun hc => hne (by rw [hc])
@@ -349,7 +349,7 @@ lemma muBelow_adhSize {S : SBDState} (hVA : S.ValidAdh G) {t : ℕ} (htc : t < S
   let tN : S.ActiveNode := ⟨t, htc, hta⟩
   have ht : 2 ≤ S.activeTree.degree tN := hVA.1.two_le_degree' tN htl
   have := inc_card_le_adhSize hVA tN ht (childArena_sub_torso h₁)
-  omega
+  wr_omega
 
 /-- **One round lowers the bound**: a shared vertex set at the end of a round lies strictly inside
 a vertex set that two hyperedges shared at the start. -/
@@ -358,7 +358,7 @@ theorem ChainExact.round_below {S0 S : SBDState} {t : ℕ} {A cls : List ℕ} {X
     {m : ℕ} (hm : MuBelow S0 t (m + 1)) : MuBelow S t m := by
   intro e₁ h₁ e₂ h₂ hne heq
   obtain ⟨c, ⟨j₁, j₂, hj, hj₂, hc₁, hc₂⟩, hss⟩ := h.repeat_ssubset hS h₁ h₂ hne heq
-  have hj₁ : j₁ < A.length := by omega
+  have hj₁ : j₁ < A.length := by wr_omega
   have hX₁ := hS.incX j₁ hj₁
   have hX₂ := hS.incX j₂ hj₂
   rw [hc₁] at hX₁
@@ -367,10 +367,10 @@ theorem ChainExact.round_below {S0 S : SBDState} {t : ℕ} {A cls : List ℕ} {X
       rw [List.getD_eq_getElem _ _ hj₁]; exact List.getElem_mem hj₁))
     (A.getD j₂ 0) ((hS.arena _).mpr (by
       rw [List.getD_eq_getElem _ _ hj₂]; exact List.getElem_mem hj₂))
-    (getD_ne_of_nodup hS.nd hj₁ hj₂ (by omega)) (hX₁.trans hX₂.symm)
+    (getD_ne_of_nodup hS.nd hj₁ hj₂ (by wr_omega)) (hX₁.trans hX₂.symm)
   rw [hX₁] at hm1
   have := Finset.card_lt_card hss
-  omega
+  wr_omega
 
 /-! ## The facts that every split of the fix keeps -/
 
@@ -449,7 +449,7 @@ theorem MuGlob.split {k N0 : ℕ} {Done : ℕ → Prop} {S S' : SBDState} {t g e
         rintro rfl
         rcases hxd with h | h
         · exact htd h
-        · omega
+        · wr_omega
       let xN' : S'.ActiveNode := ⟨x, hx, hxa⟩
       rw [(hSp.bagOf_other hVA xN' hxt hxn).2]
       exact hG.mult x (hcap ▸ hx) (hold x hxn hxa) ((hSp.nIsLeaf_other x hxn).symm.trans hxl) hxd

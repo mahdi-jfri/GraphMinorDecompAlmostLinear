@@ -327,19 +327,19 @@ private lemma lhRun_crop_block_chain (hp hp1 hp2 hp3a hp3b hp3c : ℕ)
       Assn.block hp1 (hp2 - hp1) * Assn.block hp2 (hp3a - hp2) *
       Assn.block hp3a (hp3b - hp3a) * Assn.block hp3b (hp3c - hp3b) =
     Assn.block hp (hp3c - hp) := by
-  rw [← Assn.block_add, show 52 + (hp1 - (hp + 52)) = hp1 - hp by omega]
-  have e1 : hp1 = hp + (hp1 - hp) := by omega
+  rw [← Assn.block_add, show 52 + (hp1 - (hp + 52)) = hp1 - hp by wr_omega]
+  have e1 : hp1 = hp + (hp1 - hp) := by wr_omega
   conv_lhs => rw [e1, Nat.add_sub_cancel_left]
-  rw [← Assn.block_add, show hp1 - hp + (hp2 - (hp + (hp1 - hp))) = hp2 - hp by omega]
-  have e2 : hp2 = hp + (hp2 - hp) := by omega
+  rw [← Assn.block_add, show hp1 - hp + (hp2 - (hp + (hp1 - hp))) = hp2 - hp by wr_omega]
+  have e2 : hp2 = hp + (hp2 - hp) := by wr_omega
   conv_lhs => rw [e2, Nat.add_sub_cancel_left]
-  rw [← Assn.block_add, show hp2 - hp + (hp3a - (hp + (hp2 - hp))) = hp3a - hp by omega]
-  have e3 : hp3a = hp + (hp3a - hp) := by omega
+  rw [← Assn.block_add, show hp2 - hp + (hp3a - (hp + (hp2 - hp))) = hp3a - hp by wr_omega]
+  have e3 : hp3a = hp + (hp3a - hp) := by wr_omega
   conv_lhs => rw [e3, Nat.add_sub_cancel_left]
-  rw [← Assn.block_add, show hp3a - hp + (hp3b - (hp + (hp3a - hp))) = hp3b - hp by omega]
-  have e4 : hp3b = hp + (hp3b - hp) := by omega
+  rw [← Assn.block_add, show hp3a - hp + (hp3b - (hp + (hp3a - hp))) = hp3b - hp by wr_omega]
+  have e4 : hp3b = hp + (hp3b - hp) := by wr_omega
   conv_lhs => rw [e4, Nat.add_sub_cancel_left]
-  rw [← Assn.block_add, show hp3b - hp + (hp3c - (hp + (hp3b - hp))) = hp3c - hp by omega]
+  rw [← Assn.block_add, show hp3b - hp + (hp3c - (hp + (hp3b - hp))) = hp3c - hp by wr_omega]
 
 private lemma lhRun_crop_pt_fits {idx : Lemma107Idx} {w hp : ℕ}
     {s2 : LhRunCropS2Ptrs} {s3a : LhRunCropS3APtrs}
@@ -366,7 +366,7 @@ private lemma lhRun_crop_cost_le (cylLen linkLen : ℕ) :
     lhRunCropCost cylLen linkLen := by
   dsimp only [lhRunCropS1Cost, lhRunCropS2Cost, lhRunCropS3ACost, lhRunCropS3BCost,
     lhRunCropS3C1Cost, lhRunCropS3C2Cost, lhRunCropCost]
-  omega
+  wr_omega
 
 /-! ## 3. Verification -/
 
@@ -395,14 +395,14 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   generalize hcylLen : idx.cylEnc.length = cylLen at *
   generalize hlinkLen : idx.linkEnc.length = linkLen at *
   -- Compute pHdr and pS1
-  have hpHdr_f : hp + 52 < 2 ^ w := by omega
-  have hpS1_f : hp + 71 < 2 ^ w := by omega
+  have hpHdr_f : hp + 52 < 2 ^ w := by wr_omega
+  have hpS1_f : hp + 71 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   -- Call Stage 1
   let rem1 := 168 * cylLen + 4 * linkLen + 190 + rem
   have hFree1 : 200 * cylLen + 4 * linkLen + 300 + rem = lhRunCropS1Space cylLen + rem1 := by
-    dsimp only [lhRunCropS1Space, rem1]; omega
+    dsimp only [lhRunCropS1Space, rem1]; wr_omega
   sep_apply (show Assn.free hp (200 * cylLen + 4 * linkLen + 300 + rem) =
     Assn.free hp (lhRunCropS1Space cylLen + rem1) by rw [hFree1])
   have h1' := lhRun_meets_fix h1 (⟨idx, hf⟩, rem1)
@@ -410,7 +410,7 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   rw [hcylLen] at h1'
   clear h1
   have hSp1 : hp + lhRunCropS1Space cylLen + rem1 < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, rem1]; omega
+    dsimp only [lhRunCropS1Space, rem1]; wr_omega
   sep_step from ()
   clear h1' hSp1
   have hhp1_lo : hp + 86 ≤ hp1 := by assumption
@@ -422,17 +422,17 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   -- Call Stage 2
   let rem2 := hp + (175 * cylLen + 4 * linkLen + 250) + rem - hp1
   have hFree2 : hp + lhRunCropS1Space cylLen + rem1 - hp1 = lhRunCropS2Space cylLen + rem2 := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, rem1, rem2]; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, rem1, rem2]; wr_omega
   sep_apply (show Assn.free hp1 (hp + lhRunCropS1Space cylLen + rem1 - hp1) =
     Assn.free hp1 (lhRunCropS2Space cylLen + rem2) by rw [hFree2])
   have h2' := lhRun_meets_fix h2 ⟨idx, hf, s1, rem2⟩
   dsimp only [lhRunCropStage2Spec, Spec.withCost] at h2'
   rw [hcylLen] at h2'
   clear h2
-  have hpHdr_19 : hp + 52 + 19 < 2 ^ w := by omega
-  have hpS1_15 : hp + 71 + 15 < 2 ^ w := by omega
+  have hpHdr_19 : hp + 52 + 19 < 2 ^ w := by wr_omega
+  have hpS1_15 : hp + 71 + 15 < 2 ^ w := by wr_omega
   have hSp2 : hp1 + lhRunCropS2Space cylLen + rem2 < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, rem2] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, rem2] at *; wr_omega
   sep_step from ()
   clear h2' hSp2
   have hhp2_lo : hp1 + 9 ≤ hp2 := by assumption
@@ -445,7 +445,7 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   sep_apply (lhRun_crop_s2_split_s3a idx s2)
   let rem3A := hp + (185 * cylLen + 4 * linkLen + 250) + rem - hp2
   have hFree3A : hp1 + lhRunCropS2Space cylLen + rem2 - hp2 = lhRunCropS3ASpace cylLen + rem3A := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, rem2, rem3A] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, rem2, rem3A] at *; wr_omega
   sep_apply (show Assn.free hp2 (hp1 + lhRunCropS2Space cylLen + rem2 - hp2) =
     Assn.free hp2 (lhRunCropS3ASpace cylLen + rem3A) by rw [hFree3A])
   have h3A' := lhRun_meets_fix h3A ⟨idx, hf, s1, s2, rem3A⟩
@@ -453,9 +453,9 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   rw [hcylLen] at h3A'
   clear h3A
   have hpS2_9 : hp1 + 9 < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space] at *; wr_omega
   have hSp3A : hp2 + lhRunCropS3ASpace cylLen + rem3A < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, rem3A] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, rem3A] at *; wr_omega
   sep_step from ()
   clear h3A' hSp3A
   sep_apply (lhRun_crop_s1_split_map idx s1).symm
@@ -480,7 +480,7 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   let rem3B := hp + (190 * cylLen + 4 * linkLen + 270) + rem - hp3a
   have hFree3B : hp2 + lhRunCropS3ASpace cylLen + rem3A - hp3a = lhRunCropS3BSpace cylLen + rem3B := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      rem3A, rem3B] at *; omega
+      rem3A, rem3B] at *; wr_omega
   sep_apply (show Assn.free hp3a (hp2 + lhRunCropS3ASpace cylLen + rem3A - hp3a) =
     Assn.free hp3a (lhRunCropS3BSpace cylLen + rem3B) by rw [hFree3B])
   have h3B' := lhRun_meets_fix h3B ⟨idx, hf, pCyl, s1, s3a, side, rem3B⟩
@@ -488,10 +488,10 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   rw [hcylLen] at h3B'
   clear h3B
   have hpS3A_18 : hp2 + 18 < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace] at *; wr_omega
   have hSp3B : hp3a + lhRunCropS3BSpace cylLen + rem3B < 2 ^ w := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      rem3B] at *; omega
+      rem3B] at *; wr_omega
   sep_step from ()
   clear h3B' hSp3B
   sep_apply (lhRun_crop_s1_split_cell idx s1).symm
@@ -508,7 +508,7 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   have hFree3C : hp3a + lhRunCropS3BSpace cylLen + rem3B - hp3b =
       lhRunCropS3CSpace cylLen linkLen + rem3C := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      lhRunCropS3CSpace, rem3B, rem3C] at *; omega
+      lhRunCropS3CSpace, rem3B, rem3C] at *; wr_omega
   sep_apply (show Assn.free hp3b (hp3a + lhRunCropS3BSpace cylLen + rem3B - hp3b) =
     Assn.free hp3b (lhRunCropS3CSpace cylLen linkLen + rem3C) by rw [hFree3C])
   have h3C1' := lhRun_meets_fix h3C1 ⟨idx, hf, s2, s3a, vInv, eInv, rem3C⟩
@@ -517,7 +517,7 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   clear h3C1
   have hSp3C : hp3b + lhRunCropS3CSpace cylLen linkLen + rem3C < 2 ^ w := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      lhRunCropS3CSpace, rem3C] at *; omega
+      lhRunCropS3CSpace, rem3C] at *; wr_omega
   sep_step from ()
   clear h3C1' hSp3C
   sep_apply (lhRun_crop_s2_split_s3c1 idx s2).symm
@@ -538,10 +538,10 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
   rw [hcylLen] at h3C2'
   clear h3C2
   have hpS3B_9 : hp3a + 9 < 2 ^ w := by
-    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace] at *; omega
+    dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace] at *; wr_omega
   have hpS3C_7 : hp3b + 7 < 2 ^ w := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      lhRunCropS3CSpace] at *; omega
+      lhRunCropS3CSpace] at *; wr_omega
   sep_step from ()
   clear h3C2'
   sep_apply (lhRun_crop_scalars_join idx s3a s3b s3c).symm
@@ -566,17 +566,17 @@ public theorem lhRunCrop_meets {w : ℕ} {p : Program}
       ← lhRun_crop_s3b_live_dead idx s3b, ← lhRun_crop_s3c_live_dead idx s3c]
     have hChain := mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul' (mul_le_mul'
       hDesc hBlk1) hBlk2) hBlk3A) hBlk3B) hBlk3C
-    rw [lhRun_crop_block_chain hp hp1 hp2 hp3a hp3b hp3c (by omega) (by omega)
-      (by omega) (by omega) (by omega)] at hChain
+    rw [lhRun_crop_block_chain hp hp1 hp2 hp3a hp3b hp3c (by wr_omega) (by wr_omega)
+      (by wr_omega) (by wr_omega) (by wr_omega)] at hChain
     exact hChain
   have hptFits : pt.Fits idx w := lhRun_crop_pt_fits hpHdr_f hS2Fits hS3AFits hS3BFits hS3CFits
   have hret_hi : hp3c ≤ hp + (200 * cylLen + 4 * linkLen + 300) := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      lhRunCropS3CSpace] at *; omega
+      lhRunCropS3CSpace] at *; wr_omega
   have hrem_end : hp3b + lhRunCropS3CSpace cylLen linkLen + rem3C - hp3c =
       hp + (200 * cylLen + 4 * linkLen + 300) + rem - hp3c := by
     dsimp only [lhRunCropS1Space, lhRunCropS2Space, lhRunCropS3ASpace, lhRunCropS3BSpace,
-      lhRunCropS3CSpace, rem3C] at *; omega
+      lhRunCropS3CSpace, rem3C] at *; wr_omega
   have hcost := lhRun_crop_cost_le cylLen linkLen
   dsimp only [lhRunCropCost] at hcost
   rw [hrem_end]

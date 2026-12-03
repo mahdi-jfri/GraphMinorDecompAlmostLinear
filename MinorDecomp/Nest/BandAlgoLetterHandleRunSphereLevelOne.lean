@@ -343,34 +343,34 @@ public theorem lhRunSphPackSegs_meets {w : ℕ} {p : Program} {fn : ℕ}
   iterate 57 sep_step
   subst_vars
   have hg4 : ∀ (xs : List ℕ) (h4 : xs.length = 4) (j : ℕ) (hj : j < 4),
-      xs[j]'(by omega) = xs.getD j 0 := fun xs h4 j hj =>
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  have hSV : ((((((((List.replicate 8 0).set 0 (midVPtrs[0]'(by omega))).set 1
-      (pArcBuf + 2 * (2 * lenC + 1))).set 2 (midVPtrs[3]'(by omega))).set 3
-      (pArcBuf + (2 * lenC + 1))).set 4 (midVPtrs[1]'(by omega))).set 5 pArcBuf).set 6
-      (midVPtrs[2]'(by omega))).set 7 (pArcBuf + 3 * (2 * lenC + 1)) =
+      xs[j]'(by wr_omega) = xs.getD j 0 := fun xs h4 j hj =>
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hSV : ((((((((List.replicate 8 0).set 0 (midVPtrs[0]'(by wr_omega))).set 1
+      (pArcBuf + 2 * (2 * lenC + 1))).set 2 (midVPtrs[3]'(by wr_omega))).set 3
+      (pArcBuf + (2 * lenC + 1))).set 4 (midVPtrs[1]'(by wr_omega))).set 5 pArcBuf).set 6
+      (midVPtrs[2]'(by wr_omega))).set 7 (pArcBuf + 3 * (2 * lenC + 1)) =
       lhRunSphSegVPtrs midVPtrs pArcBuf lenC := by
-    simp only [hg4 midVPtrs hMV4 0 (by omega), hg4 midVPtrs hMV4 1 (by omega),
-      hg4 midVPtrs hMV4 2 (by omega), hg4 midVPtrs hMV4 3 (by omega)]
+    simp only [hg4 midVPtrs hMV4 0 (by wr_omega), hg4 midVPtrs hMV4 1 (by wr_omega),
+      hg4 midVPtrs hMV4 2 (by wr_omega), hg4 midVPtrs hMV4 3 (by wr_omega)]
     rfl
-  have hSE : ((((((((List.replicate 8 0).set 0 (midEPtrs[0]'(by omega))).set 1
-      (pArcBuf + 2 * (2 * lenC + 1) + lenC + 1)).set 2 (midEPtrs[3]'(by omega))).set 3
-      (pArcBuf + (2 * lenC + 1) + lenC + 1)).set 4 (midEPtrs[1]'(by omega))).set 5
-      (pArcBuf + lenC + 1)).set 6 (midEPtrs[2]'(by omega))).set 7
+  have hSE : ((((((((List.replicate 8 0).set 0 (midEPtrs[0]'(by wr_omega))).set 1
+      (pArcBuf + 2 * (2 * lenC + 1) + lenC + 1)).set 2 (midEPtrs[3]'(by wr_omega))).set 3
+      (pArcBuf + (2 * lenC + 1) + lenC + 1)).set 4 (midEPtrs[1]'(by wr_omega))).set 5
+      (pArcBuf + lenC + 1)).set 6 (midEPtrs[2]'(by wr_omega))).set 7
       (pArcBuf + 3 * (2 * lenC + 1) + lenC + 1) =
       lhRunSphSegEPtrs midEPtrs pArcBuf lenC := by
-    simp only [hg4 midEPtrs hME4 0 (by omega), hg4 midEPtrs hME4 1 (by omega),
-      hg4 midEPtrs hME4 2 (by omega), hg4 midEPtrs hME4 3 (by omega)]
+    simp only [hg4 midEPtrs hME4 0 (by wr_omega), hg4 midEPtrs hME4 1 (by wr_omega),
+      hg4 midEPtrs hME4 2 (by wr_omega), hg4 midEPtrs hME4 3 (by wr_omega)]
     rfl
-  have hSL : ((((((((List.replicate 8 0).set 0 (midLens[0]'(by omega))).set 1
-      (arcLens[2]'(by omega))).set 2 (midLens[3]'(by omega))).set 3
-      (arcLens[1]'(by omega))).set 4 (midLens[1]'(by omega))).set 5
-      (arcLens[0]'(by omega))).set 6 (midLens[2]'(by omega))).set 7
-      (arcLens[3]'(by omega)) = lhRunSphSegLens midLens arcLens := by
-    simp only [hg4 midLens hML4 0 (by omega), hg4 midLens hML4 1 (by omega),
-      hg4 midLens hML4 2 (by omega), hg4 midLens hML4 3 (by omega),
-      hg4 arcLens hAL4 0 (by omega), hg4 arcLens hAL4 1 (by omega),
-      hg4 arcLens hAL4 2 (by omega), hg4 arcLens hAL4 3 (by omega)]
+  have hSL : ((((((((List.replicate 8 0).set 0 (midLens[0]'(by wr_omega))).set 1
+      (arcLens[2]'(by wr_omega))).set 2 (midLens[3]'(by wr_omega))).set 3
+      (arcLens[1]'(by wr_omega))).set 4 (midLens[1]'(by wr_omega))).set 5
+      (arcLens[0]'(by wr_omega))).set 6 (midLens[2]'(by wr_omega))).set 7
+      (arcLens[3]'(by wr_omega)) = lhRunSphSegLens midLens arcLens := by
+    simp only [hg4 midLens hML4 0 (by wr_omega), hg4 midLens hML4 1 (by wr_omega),
+      hg4 midLens hML4 2 (by wr_omega), hg4 midLens hML4 3 (by wr_omega),
+      hg4 arcLens hAL4 0 (by wr_omega), hg4 arcLens hAL4 1 (by wr_omega),
+      hg4 arcLens hAL4 2 (by wr_omega), hg4 arcLens hAL4 3 (by wr_omega)]
     rfl
   have hSR : ((((((((List.replicate 8 0).set 0 0).set 1 0).set 2 1).set 3 0).set 4 1).set 5 0).set 6
       0).set 7 0 = lhRunSphSegRevs := rfl
@@ -402,18 +402,18 @@ private lemma lhRunSph_free_split_one (pScratch lenC capMid : ℕ) :
   rw [show pScratch + 70 + 4 * (2 * lenC + 1) = (pScratch + 70) + 4 * (2 * lenC + 1) from rfl]
   simp only [mul_assoc]
   rw [h1 (pScratch + 70) (4 * (2 * lenC + 1)) capMid,
-    show pScratch + 70 = pScratch + 62 + 8 by omega, h1,
-    show pScratch + 62 = pScratch + 54 + 8 by omega, h1,
-    show pScratch + 54 = pScratch + 46 + 8 by omega, h1,
-    show pScratch + 46 = pScratch + 38 + 8 by omega, h1,
-    show pScratch + 38 = pScratch + 34 + 4 by omega, h1,
-    show pScratch + 34 = pScratch + 30 + 4 by omega, h1,
-    show pScratch + 30 = pScratch + 26 + 4 by omega, h1,
-    show pScratch + 26 = pScratch + 22 + 4 by omega, h1,
-    show pScratch + 22 = pScratch + 16 + 6 by omega, h1,
-    show pScratch + 16 = pScratch + 8 + 8 by omega, h1,
+    show pScratch + 70 = pScratch + 62 + 8 by wr_omega, h1,
+    show pScratch + 62 = pScratch + 54 + 8 by wr_omega, h1,
+    show pScratch + 54 = pScratch + 46 + 8 by wr_omega, h1,
+    show pScratch + 46 = pScratch + 38 + 8 by wr_omega, h1,
+    show pScratch + 38 = pScratch + 34 + 4 by wr_omega, h1,
+    show pScratch + 34 = pScratch + 30 + 4 by wr_omega, h1,
+    show pScratch + 30 = pScratch + 26 + 4 by wr_omega, h1,
+    show pScratch + 26 = pScratch + 22 + 4 by wr_omega, h1,
+    show pScratch + 22 = pScratch + 16 + 6 by wr_omega, h1,
+    show pScratch + 16 = pScratch + 8 + 8 by wr_omega, h1,
     h1 pScratch 8]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma lhRunSph_block_glue_one (pScratch lenC capMid : ℕ) :
     Assn.block pScratch 8 * Assn.block (pScratch + 8) 8 *
@@ -431,18 +431,18 @@ private lemma lhRunSph_block_glue_one (pScratch lenC capMid : ℕ) :
   rw [show pScratch + 70 + 4 * (2 * lenC + 1) = (pScratch + 70) + 4 * (2 * lenC + 1) from rfl]
   simp only [mul_assoc]
   rw [h1 (pScratch + 70) (4 * (2 * lenC + 1)) capMid,
-    show pScratch + 70 = pScratch + 62 + 8 by omega, h1,
-    show pScratch + 62 = pScratch + 54 + 8 by omega, h1,
-    show pScratch + 54 = pScratch + 46 + 8 by omega, h1,
-    show pScratch + 46 = pScratch + 38 + 8 by omega, h1,
-    show pScratch + 38 = pScratch + 34 + 4 by omega, h1,
-    show pScratch + 34 = pScratch + 30 + 4 by omega, h1,
-    show pScratch + 30 = pScratch + 26 + 4 by omega, h1,
-    show pScratch + 26 = pScratch + 22 + 4 by omega, h1,
-    show pScratch + 22 = pScratch + 16 + 6 by omega, h1,
-    show pScratch + 16 = pScratch + 8 + 8 by omega, h1,
+    show pScratch + 70 = pScratch + 62 + 8 by wr_omega, h1,
+    show pScratch + 62 = pScratch + 54 + 8 by wr_omega, h1,
+    show pScratch + 54 = pScratch + 46 + 8 by wr_omega, h1,
+    show pScratch + 46 = pScratch + 38 + 8 by wr_omega, h1,
+    show pScratch + 38 = pScratch + 34 + 4 by wr_omega, h1,
+    show pScratch + 34 = pScratch + 30 + 4 by wr_omega, h1,
+    show pScratch + 30 = pScratch + 26 + 4 by wr_omega, h1,
+    show pScratch + 26 = pScratch + 22 + 4 by wr_omega, h1,
+    show pScratch + 22 = pScratch + 16 + 6 by wr_omega, h1,
+    show pScratch + 16 = pScratch + 8 + 8 by wr_omega, h1,
     h1 pScratch 8]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma lhRunSph_reorder8 (midVPtrs midEPtrs : List ℕ) (mids : List Path)
     (pArcBuf lenC : ℕ) (ar : Path × Path × Path × Path)
@@ -528,8 +528,8 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
     hpCV, hpCE, hpMask, hpRadVP, hpRadVL, hpRadEP, hpBVals, hpRailVP, hpRailEP, hpRailLen,
     hRadVFit, hRadEFit, hRailVFit, hRailEFit, hpOutV, hpOutE, hpScratch, hw2L, hNlt⟩ := hVal
   dsimp only [lhRunSphOneCycleCost, lhRunSphOneCycleScratch] at *
-  set L := x.C.verts.length
-  set s := 2 * L + 1
+  wr_set L := x.C.verts.length
+  wr_set s := 2 * L + 1
   sep_apply (show Assn.free pScratch (70 + 4 * (2 * L + 1) + x.capMid) =
       Assn.free pScratch (lhRunSphOneCycleScratch L x.capMid) from rfl)
   sep_apply lhRunSph_free_split_one pScratch L x.capMid
@@ -540,8 +540,8 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
   let contIn : LhRunSphContactsInput := ⟨x.C.verts, x.N, x.rads.map Path.verts, x.radVPtrs⟩
   have hRadGet : ∀ j < 8, (x.rads.map Path.verts).getD j [] = (x.rads.getD j ⟨[], []⟩).verts :=
     fun j hj => by
-      rw [List.getD_eq_getElem _ _ (by simp [hR8]; omega),
-        List.getD_eq_getElem _ _ (by omega : j < x.rads.length), List.getElem_map]
+      rw [List.getD_eq_getElem _ _ (by simp [hR8]; wr_omega),
+        List.getD_eq_getElem _ _ (by wr_omega : j < x.rads.length), List.getElem_map]
   have hContVal : LhRunSphContactsValid w contIn pCV pMask pRadVP pRadVL pScratch (pScratch + 8) :=
     { hR8 := by simp [contIn, hR8]
       hRP8 := hRVP8
@@ -551,7 +551,7 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
         dsimp only [contIn] at hv; rw [hRadGet j hj] at hv; exact hRadLt j hj v hv
       hpCV := hpCV, hpMask := hpMask, hpRadVP := hpRadVP, hpRadVL := hpRadVL
       hRadFit := fun j hj => by dsimp only [contIn]; rw [hRadGet j hj]; exact hRadVFit j hj
-      hpOutIdx := by omega, hpOutVert := by omega, hw2 := by omega }
+      hpOutIdx := by wr_omega, hpOutVert := by wr_omega, hw2 := by wr_omega }
   sep_step from contIn
   -- Call 2: fourArcsP
   let conts := lhRunSphContactVerts x.N x.C.verts (x.rads.map Path.verts)
@@ -562,9 +562,9 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
       hC8 := by simp [arcsIn, conts, lhRunSphContactVerts, hR8]
       hCMem := hCMem
       hCLt := fun j hj => lt_trans (hCVLt _ (hCMem j hj)) hNlt
-      hpCV := hpCV, hpCE := hpCE, hpCont := by omega, hpAv := by omega
-      hpArcBuf := by dsimp only [arcsIn, L] at *; omega
-      hpLens := by omega, hw2L := hw2L }
+      hpCV := hpCV, hpCE := hpCE, hpCont := by wr_omega, hpAv := by wr_omega
+      hpArcBuf := by dsimp only [arcsIn, L] at *; wr_omega
+      hpLens := by wr_omega, hw2L := hw2L }
   sep_step from arcsIn
   let ar := lhRunSphFourArcsOut x.C conts
   have hAr1V : ar.1.edges.length + 1 = ar.1.verts.length := by assumption
@@ -584,12 +584,12 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
       hI8 := by simp [midsIn, lhRunSphOneMidsIn, lhRunSphContactIdxs, hR8]
       hB8 := hB8, hM4 := hM4, hMVP4 := hMVP4, hMEP4 := hMEP4
       hAB := hAB, hRailEL := hRailEL, hCap := hCapMid
-      hpRadVP := hpRadVP, hpRadEP := hpRadEP, hpIdx := by omega, hpBVals := hpBVals
+      hpRadVP := hpRadVP, hpRadEP := hpRadEP, hpIdx := by wr_omega, hpBVals := hpBVals
       hpRailVP := hpRailVP, hpRailEP := hpRailEP, hpRailLen := hpRailLen
       hRadVFit := hRadVFit, hRadEFit := hRadEFit, hRailVFit := hRailVFit, hRailEFit := hRailEFit
-      hpBuf := by dsimp only [midsIn, lhRunSphOneMidsIn, s, L] at *; omega
-      hpMidVP := by omega, hpMidEP := by omega, hpMidLen := by omega
-      hw1 := by omega }
+      hpBuf := by dsimp only [midsIn, lhRunSphOneMidsIn, s, L] at *; wr_omega
+      hpMidVP := by wr_omega, hpMidEP := by wr_omega, hpMidLen := by wr_omega
+      hw1 := by wr_omega }
   sep_apply (show Assn.free (pScratch + 70 + 4 * (2 * L + 1)) x.capMid =
       Assn.free (pScratch + 70 + 4 * (2 * L + 1)) midsIn.cap from rfl)
   sep_apply (show
@@ -657,7 +657,7 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
         induction hab with
         | refl => exact le_rfl
         | step _ ih => simp only [lhRunSphMidOff, List.range_succ, List.map_append,
-            List.map_singleton, List.sum_append, List.sum_singleton] at ih ⊢; omega
+            List.map_singleton, List.sum_append, List.sum_singleton] at ih ⊢; wr_omega
       exact le_trans (h1 k 4 hk) hCapMid
     have hMidFit : ∀ k < 4,
         midVPtrs.getD k 0 + (mids.getD k ⟨[], []⟩).verts.length < 2 ^ w ∧
@@ -665,64 +665,64 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
       intro k hk
       have hL := hMLens k hk
       have hVPk : midVPtrs.getD k 0 = pMidBuf + lhRunSphMidOff midsIn k := by
-        rw [List.getD_eq_getElem _ _ (by simp [midVPtrs, lhRunSphMidVPtrs]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [midVPtrs, lhRunSphMidVPtrs]; wr_omega)]
         simp [midVPtrs, lhRunSphMidVPtrs]
       have hEPk : midEPtrs.getD k 0 =
           pMidBuf + lhRunSphMidOff midsIn k + lhRunSphMidEdgeLen midsIn k + 1 := by
-        rw [List.getD_eq_getElem _ _ (by simp [midEPtrs, lhRunSphMidEPtrs]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [midEPtrs, lhRunSphMidEPtrs]; wr_omega)]
         simp [midEPtrs, lhRunSphMidEPtrs]
-      have hO1 := hOffLe (k + 1) (by omega)
+      have hO1 := hOffLe (k + 1) (by wr_omega)
       have hSucc : lhRunSphMidOff midsIn (k + 1) =
           lhRunSphMidOff midsIn k + (2 * lhRunSphMidEdgeLen midsIn k + 1) := by
         simp [lhRunSphMidOff, List.range_succ]
-      dsimp only [pMidBuf, s, L] at *; omega
+      dsimp only [pMidBuf, s, L] at *; wr_omega
     refine
       { hS8 := rfl, hR8 := rfl, hVP8 := rfl, hEP8 := rfl
         hRev01 := fun j hj => by
-          rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;> (try omega) <;>
+          rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;> (try wr_omega) <;>
             simp [splIn, lhRunSphSegRevs]
         hSegEL := fun j hj => by
           rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;>
-            (try omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, List.getD]
-          · exact (hMLens 0 (by omega)).2
+            (try wr_omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, List.getD]
+          · exact (hMLens 0 (by wr_omega)).2
           · exact hAr3V
-          · exact (hMLens 3 (by omega)).2
+          · exact (hMLens 3 (by wr_omega)).2
           · exact hAr2V
-          · exact (hMLens 1 (by omega)).2
+          · exact (hMLens 1 (by wr_omega)).2
           · exact hAr1V
-          · exact (hMLens 2 (by omega)).2
+          · exact (hMLens 2 (by wr_omega)).2
           · exact hAr4V
         hTotLe := hCapD
-        hpSegVP := by omega, hpSegEP := by omega, hpSegLen := by omega, hpSegRev := by omega
+        hpSegVP := by wr_omega, hpSegEP := by wr_omega, hpSegLen := by wr_omega, hpSegRev := by wr_omega
         hVFit := fun j hj => by
           rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;>
-            (try omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, segVPtrs, lhRunSphSegVPtrs, List.getD]
-          · exact (hMidFit 0 (by omega)).1
-          · exact show pScratch + 70 + 2 * (2 * L + 1) + ar.2.2.1.verts.length < 2 ^ w by omega
-          · exact (hMidFit 3 (by omega)).1
-          · exact show pScratch + 70 + (2 * L + 1) + ar.2.1.verts.length < 2 ^ w by omega
-          · exact (hMidFit 1 (by omega)).1
-          · exact show pScratch + 70 + ar.1.verts.length < 2 ^ w by omega
-          · exact (hMidFit 2 (by omega)).1
-          · exact show pScratch + 70 + 3 * (2 * L + 1) + ar.2.2.2.verts.length < 2 ^ w by omega
+            (try wr_omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, segVPtrs, lhRunSphSegVPtrs, List.getD]
+          · exact (hMidFit 0 (by wr_omega)).1
+          · exact show pScratch + 70 + 2 * (2 * L + 1) + ar.2.2.1.verts.length < 2 ^ w by wr_omega
+          · exact (hMidFit 3 (by wr_omega)).1
+          · exact show pScratch + 70 + (2 * L + 1) + ar.2.1.verts.length < 2 ^ w by wr_omega
+          · exact (hMidFit 1 (by wr_omega)).1
+          · exact show pScratch + 70 + ar.1.verts.length < 2 ^ w by wr_omega
+          · exact (hMidFit 2 (by wr_omega)).1
+          · exact show pScratch + 70 + 3 * (2 * L + 1) + ar.2.2.2.verts.length < 2 ^ w by wr_omega
         hEFit := fun j hj => by
           rcases j with _ | _ | _ | _ | _ | _ | _ | _ | j <;>
-            (try omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, segEPtrs, lhRunSphSegEPtrs, List.getD]
-          · exact (hMidFit 0 (by omega)).2
-          · exact show pScratch + 70 + 2 * (2 * L + 1) + L + 1 + ar.2.2.1.edges.length < 2 ^ w by omega
-          · exact (hMidFit 3 (by omega)).2
-          · exact show pScratch + 70 + (2 * L + 1) + L + 1 + ar.2.1.edges.length < 2 ^ w by omega
-          · exact (hMidFit 1 (by omega)).2
-          · exact show pScratch + 70 + L + 1 + ar.1.edges.length < 2 ^ w by omega
-          · exact (hMidFit 2 (by omega)).2
-          · exact show pScratch + 70 + 3 * (2 * L + 1) + L + 1 + ar.2.2.2.edges.length < 2 ^ w by omega
-        hpOutV := hpOutV, hpOutE := hpOutE, hw1 := by omega }
+            (try wr_omega) <;> dsimp only [splIn, segs, lhRunSphOneSegs, segEPtrs, lhRunSphSegEPtrs, List.getD]
+          · exact (hMidFit 0 (by wr_omega)).2
+          · exact show pScratch + 70 + 2 * (2 * L + 1) + L + 1 + ar.2.2.1.edges.length < 2 ^ w by wr_omega
+          · exact (hMidFit 3 (by wr_omega)).2
+          · exact show pScratch + 70 + (2 * L + 1) + L + 1 + ar.2.1.edges.length < 2 ^ w by wr_omega
+          · exact (hMidFit 1 (by wr_omega)).2
+          · exact show pScratch + 70 + L + 1 + ar.1.edges.length < 2 ^ w by wr_omega
+          · exact (hMidFit 2 (by wr_omega)).2
+          · exact show pScratch + 70 + 3 * (2 * L + 1) + L + 1 + ar.2.2.2.edges.length < 2 ^ w by wr_omega
+        hpOutV := hpOutV, hpOutE := hpOutE, hw1 := by wr_omega }
   sep_step from splIn
   -- Restore arcs + mids and pack entire scratch into Assn.block
   sep_apply hReord.symm
   sep_apply lhRunSphFourArcsAssn_le_block (pScratch + 70) L ar
-    ⟨by omega, hAr1E⟩ ⟨by omega, hAr2E⟩
-    ⟨by omega, hAr3E⟩ ⟨by omega, hAr4E⟩
+    ⟨by wr_omega, hAr1E⟩ ⟨by wr_omega, hAr2E⟩
+    ⟨by wr_omega, hAr3E⟩ ⟨by wr_omega, hAr4E⟩
   sep_apply lhRunSphFourMids_le_block midsIn pMidBuf hAB hRailEL hCapMid
   sep_apply (show Assn.block pMidBuf midsIn.cap =
       Assn.block (pScratch + 70 + 4 * (2 * L + 1)) x.capMid from rfl)
@@ -740,14 +740,14 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
     have hML : ∀ j < 4, (mids.getD j ⟨[], []⟩).edges.length = lhRunSphMidEdgeLen midsIn j ∧
         (mids.getD j ⟨[], []⟩).edges.length + 1 = (mids.getD j ⟨[], []⟩).verts.length := by
       assumption
-    have hm0 := (hML 0 (by omega)).1
-    have hm1 := (hML 1 (by omega)).1
-    have hm2 := (hML 2 (by omega)).1
-    have hm3 := (hML 3 (by omega)).1
+    have hm0 := (hML 0 (by wr_omega)).1
+    have hm1 := (hML 1 (by wr_omega)).1
+    have hm2 := (hML 2 (by wr_omega)).1
+    have hm3 := (hML 3 (by wr_omega)).1
     have hr4 : List.range 4 = [0, 1, 2, 3] := rfl
     simp only [segs, lhRunSphOneSegs, List.map, List.sum_cons, List.sum_nil, hr4]
     dsimp only [mids, midsIn, ar, conts] at hm0 hm1 hm2 hm3 ⊢
-    omega
+    wr_omega
   have hOutSplit :
       Assn.list pOutV
         ((gluePathsToCycle (List.zipWith lhRunOrientPath segs lhRunSphSegRevs)).verts ++
@@ -788,19 +788,19 @@ public theorem lhRunSphOneCycle_meets {w : ℕ} {p : Program}
       lhRunListArrAssn x.railVPtrs (x.rails.map Path.verts) *
       lhRunListArrAssn x.railEPtrs (x.rails.map Path.edges) := rfl
   sep_apply hArrNorm
+  have hEq : (lhRunSphOneCycleOut x).verts.length = (lhRunSphOneCycleOut x).edges.length := by
+    assumption
+  have hLenD : lenD = (lhRunSphOneCycleOut x).edges.length := by assumption
   have hOutCap : (lhRunSphOneCycleOut x).verts.length ≤ x.capD := by
-    have hEq : (lhRunSphOneCycleOut x).verts.length = (lhRunSphOneCycleOut x).edges.length :=
-      ‹(gluePathsToCycle (List.zipWith lhRunOrientPath splIn.segs splIn.revs)).verts.length =
-        (gluePathsToCycle (List.zipWith lhRunOrientPath splIn.segs splIn.revs)).edges.length›
     have hLe : (lhRunSphOneCycleOut x).edges.length ≤ x.capD :=
       ‹(gluePathsToCycle (List.zipWith lhRunOrientPath splIn.segs splIn.revs)).edges.length ≤ splIn.cap›
-    omega
+    wr_omega
   sep_step
   dsimp only [lhRunSphContactsCost, lhRunSphFourArcsCost, lhRunSphFourMidsCost,
     lhRunSphPackSegsCost, lhRunSplice8Cost, lhRunSphOneCycleCost,
     contIn, splIn, arcsIn, midsIn, L] at hSegSum hAr1E hAr2E hAr3E hAr4E ⊢
   rw [hSegSum]
-  omega
+  wr_omega
 
 end OneCycleProof
 

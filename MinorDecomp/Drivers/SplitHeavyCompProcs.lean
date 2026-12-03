@@ -58,18 +58,18 @@ private lemma compWtPrefix_succ (weights L : List ℕ) (u k : ℕ) :
   unfold compWtPrefix
   rw [Finset.range_add_one, Finset.filter_insert]
   split_ifs with h
-  · rw [Finset.sum_insert (by simp)]; omega
-  · omega
+  · rw [Finset.sum_insert (by simp)]; wr_omega
+  · wr_omega
 
 private lemma compWtPrefix_le_take_sum {weights L : List ℕ} {u k : ℕ} (hu : u ≤ weights.length) :
     compWtPrefix weights L u k ≤ (weights.take u).sum := by
   induction u with
   | zero => simp [compWtPrefix]
   | succ u' ih =>
-    rw [compWtPrefix_succ, List.take_add_one, List.getElem?_eq_getElem (by omega),
-      Option.toList_some, List.sum_append, List.sum_singleton, sh_getD_lt (l := weights) (by omega)]
-    have := ih (by omega)
-    split_ifs <;> omega
+    rw [compWtPrefix_succ, List.take_add_one, List.getElem?_eq_getElem (by wr_omega),
+      Option.toList_some, List.sum_append, List.sum_singleton, sh_getD_lt (l := weights) (by wr_omega)]
+    have := ih (by wr_omega)
+    split_ifs <;> wr_omega
 
 /-- Specification of `splitAccumWeights`. -/
 def splitAccumWeightsSpec (w : ℕ) : Spec (List ℕ × List ℕ × ℕ) where
@@ -92,7 +92,7 @@ theorem splitAccumWeights_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitAccumWeights) :
     Meets w p f ((splitAccumWeightsSpec w).withCost fun x _ => 95 * x.1.length + 50) := by
   sep_enter ⟨weights, L, c⟩ with hLL hcL hsumFit hw1
-  set n := weights.length
+  wr_set n := weights.length
   let cwAt (u : ℕ) : List ℕ := (List.range n).map fun k => if k < c then compWtPrefix weights L u k else 0
   have hcwAt_len : ∀ u, (cwAt u).length = n := fun u => by simp [cwAt]
   have hcwAt_zero : cwAt 0 = List.replicate n 0 := by
@@ -113,38 +113,38 @@ theorem splitAccumWeights_meets {w : ℕ} {p : Program} {f : ℕ}
     have htake_le : (weights.take (u + 1)).sum ≤ weights.sum := by
       have hcat := List.take_append_drop (u + 1) weights
       conv_rhs => rw [← hcat, List.sum_append]
-      omega
+      wr_omega
     sep_step -- wu := mem[wtPtr + u]
     sep_step -- tot := tot + wu
     rw [← htake_s] at htot; subst htot
     sep_step -- cid := mem[compP + u]
     sep_step -- if cid < c
-    · have hcid_lt : L[u]'(by omega) < n := by omega
-      have hcid_cw : L[u]'(by omega) < (cwAt u).length := by rw [hcwAt_len]; omega
-      have hcw_old : (cwAt u)[L[u]'(by omega)]'hcid_cw =
-          compWtPrefix weights L u (L[u]'(by omega)) := hcwAt_get u _ hcond
-      have hadd_le : compWtPrefix weights L u (L[u]'(by omega)) + weights[u]'hhi ≤ (weights.take (u + 1)).sum := by
-        have := compWtPrefix_le_take_sum (weights := weights) (L := L) (k := L[u]'(by omega)) (by omega : u ≤ n)
-        omega
-      have hadd_fit : (cwAt u)[L[u]'(by omega)]'hcid_cw + weights[u]'hhi < 2 ^ w := by
-        rw [hcw_old]; omega
+    · have hcid_lt : L[u]'(by wr_omega) < n := by wr_omega
+      have hcid_cw : L[u]'(by wr_omega) < (cwAt u).length := by rw [hcwAt_len]; wr_omega
+      have hcw_old : (cwAt u)[L[u]'(by wr_omega)]'hcid_cw =
+          compWtPrefix weights L u (L[u]'(by wr_omega)) := hcwAt_get u _ hcond
+      have hadd_le : compWtPrefix weights L u (L[u]'(by wr_omega)) + weights[u]'hhi ≤ (weights.take (u + 1)).sum := by
+        have := compWtPrefix_le_take_sum (weights := weights) (L := L) (k := L[u]'(by wr_omega)) (by wr_omega : u ≤ n)
+        wr_omega
+      have hadd_fit : (cwAt u)[L[u]'(by wr_omega)]'hcid_cw + weights[u]'hhi < 2 ^ w := by
+        rw [hcw_old]; wr_omega
       sep_step -- seq_assoc
       sep_step -- old := mem[compWtPtr + cid]
       subst hold
       sep_step -- seq_assoc
       sep_step -- mem[compWtPtr + cid] := old + wu
-      have hset_eq : (cwAt u).set (L[u]'(by omega))
-          ((cwAt u)[L[u]'(by omega)]'hcid_cw + weights[u]'hhi) = cwAt (u + 1) := by
+      have hset_eq : (cwAt u).set (L[u]'(by wr_omega))
+          ((cwAt u)[L[u]'(by wr_omega)]'hcid_cw + weights[u]'hhi) = cwAt (u + 1) := by
         refine List.ext_getElem (by simp [hcwAt_len]) fun k hk _ => ?_
         rw [List.getElem_set]
-        by_cases hkeq : L[u]'(by omega) = k
+        by_cases hkeq : L[u]'(by wr_omega) = k
         · simp only [ite_eq_left hkeq, hcw_old, cwAt, List.getElem_map, List.getElem_range]
           rw [← hkeq, ite_eq_left hcond, compWtPrefix_succ,
-            sh_getD_lt (l := L) (by omega), sh_getD_lt (l := weights) hhi, ite_eq_left rfl]
+            sh_getD_lt (l := L) (by wr_omega), sh_getD_lt (l := weights) hhi, ite_eq_left rfl]
         · rw [ite_eq_right hkeq]
           simp only [cwAt, List.getElem_map, List.getElem_range]
           split_ifs with hkc
-          · rw [compWtPrefix_succ, sh_getD_lt (l := L) (by omega), ite_eq_right hkeq]; omega
+          · rw [compWtPrefix_succ, sh_getD_lt (l := L) (by wr_omega), ite_eq_right hkeq]; wr_omega
           · rfl
       rw [hset_eq]
       sep_run
@@ -152,9 +152,9 @@ theorem splitAccumWeights_meets {w : ℕ} {p : Program} {f : ℕ}
         refine List.ext_getElem (by simp [hcwAt_len]) fun k hk _ => ?_
         simp only [cwAt, List.getElem_map, List.getElem_range]
         split_ifs with hkc
-        · rw [compWtPrefix_succ, sh_getD_lt (l := L) (by omega)]
-          have hne : L[u]'(by omega) ≠ k := by omega
-          rw [ite_eq_right hne]; omega
+        · rw [compWtPrefix_succ, sh_getD_lt (l := L) (by wr_omega)]
+          have hne : L[u]'(by wr_omega) ≠ k := by wr_omega
+          rw [ite_eq_right hne]; wr_omega
         · rfl
       rw [hno_chg]
       sep_run
@@ -200,26 +200,26 @@ theorem splitFindHeavyId_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some splitFindHeavyId) :
     Meets w p f ((splitFindHeavyIdSpec w).withCost fun x _ => 60 * x.2.1 + 45) := by
   sep_enter ⟨cw, c, totWt⟩ with hcL htotFit hw4
-  have hw1 : 1 < 2 ^ w := by omega
-  set n := cw.length
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n := cw.length
   have hheavy_spec : ∀ k ≤ c,
       (heavyAtAux cw totWt n k < k ∧ totWt < 2 * cw.getD (heavyAtAux cw totWt n k) 0) ∨
       (heavyAtAux cw totWt n k = n ∧ ∀ j < k, 2 * cw.getD j 0 ≤ totWt) := by
     intro k hk
     induction k with
-    | zero => right; exact ⟨rfl, fun j hj => by omega⟩
+    | zero => right; exact ⟨rfl, fun j hj => by wr_omega⟩
     | succ k ih =>
       simp only [heavyAtAux]
       split_ifs with hgt
-      · left; exact ⟨Nat.lt_succ_self k, by omega⟩
-      · rcases ih (by omega) with ⟨hlt, hg⟩ | ⟨heq, hall⟩
-        · left; exact ⟨by omega, hg⟩
+      · left; exact ⟨Nat.lt_succ_self k, by wr_omega⟩
+      · rcases ih (by wr_omega) with ⟨hlt, hg⟩ | ⟨heq, hall⟩
+        · left; exact ⟨by wr_omega, hg⟩
         · right; refine ⟨heq, fun j hj => ?_⟩
           by_cases hjk : j = k
-          · subst hjk; omega
-          · exact hall j (by omega)
+          · subst hjk; wr_omega
+          · exact hall j (by wr_omega)
   have hheavy_le : ∀ k ≤ c, heavyAtAux cw totWt n k ≤ n := fun k hk => by
-    rcases hheavy_spec k hk with ⟨hlt, _⟩ | ⟨heq, _⟩ <;> omega
+    rcases hheavy_spec k hk with ⟨hlt, _⟩ | ⟨heq, _⟩ <;> wr_omega
   sep_step -- half := totWt / 2
   sep_step -- heavy := n
   sep_for (fun k =>
@@ -229,10 +229,10 @@ theorem splitFindHeavyId_meets {w : ℕ} {p : Program} {f : ℕ}
         [Assn.list compWtPtr cw]⟩)
   · sep_step -- wk := mem[compWtPtr + k]
     sep_step -- if half < wk
-    · have hlt : totWt / 2 < cw.getD k 0 := by rwa [sh_getD_lt (by omega)]
+    · have hlt : totWt / 2 < cw.getD k 0 := by rwa [sh_getD_lt (by wr_omega)]
       have hnext : heavyAtAux cw totWt n (k + 1) = k := by rw [heavyAtAux, ite_eq_left hlt]
       sep_step; rw [hnext]; sep_run
-    · have hle : ¬ totWt / 2 < cw.getD k 0 := by rw [sh_getD_lt (by omega)]; omega
+    · have hle : ¬ totWt / 2 < cw.getD k 0 := by rw [sh_getD_lt (by wr_omega)]; wr_omega
       have hnext : heavyAtAux cw totWt n (k + 1) = heavyAtAux cw totWt n k := by
         rw [heavyAtAux, ite_eq_right hle]
       sep_step; rw [hnext]; sep_run
@@ -400,7 +400,7 @@ private lemma splitCollectKD_part2 {w : ℕ} {p : Program} {copyP : ℕ}
           [k0Ptr, s.k0Mark.length, compP, s.heavyCid, bPtr, s.B.length, xPtr, s.X.length,
            outKPtr, outDPtr, infoPtr] o.value) := by
   intro n k0L
-  set yL := if s.heavyCid < n then s.B.filter (fun v => decide (s.L.getD v 0 = s.heavyCid)) else []
+  wr_set yL := if s.heavyCid < n then s.B.filter (fun v => decide (s.L.getD v 0 = s.heavyCid)) else []
   dsimp only [collectKDNames]
   sep_apply sh_list_of_block outDPtr s.X.length
   have hdstX : l.length = s.X.length := by assumption
@@ -414,7 +414,7 @@ private lemma splitCollectKD_part2 {w : ℕ} {p : Program} {copyP : ℕ}
       rw [hy_eq]
       have hcat := List.take_append_drop i s.B
       conv_rhs => rw [← hcat, List.filter_append, List.length_append]
-      omega
+      wr_omega
     let yPref (i : ℕ) : List ℕ := (s.B.take i).filter (fun v => decide (s.L.getD v 0 = s.heavyCid))
     have hstartK : Assn.list outKPtr k0L = Assn.list outKPtr (k0L ++ yPref 0) := by simp [yPref]
     have hstartD : Assn.list outDPtr s.X = Assn.list outDPtr (s.X ++ yPref 0) := by simp [yPref]
@@ -435,7 +435,7 @@ private lemma splitCollectKD_part2 {w : ℕ} {p : Program} {copyP : ℕ}
            Assn.list outDPtr (s.X ++ yp),
            Assn.block (outDPtr + (s.X ++ yp).length) (s.X.length + n - (s.X ++ yp).length),
            (infoPtr ↦ zi0), (infoPtr + 1 ↦ zi1)]⟩)
-    · set yp := yPref i
+    · wr_set yp := yPref i
       have hv_lt : s.B[i]'hhi < n := hBlt _ (List.getElem_mem hhi)
       have hyp_next : yPref (i + 1) =
           if s.L.getD (s.B[i]'hhi) 0 = s.heavyCid then yp ++ [s.B[i]'hhi] else yp := by
@@ -448,21 +448,21 @@ private lemma splitCollectKD_part2 {w : ℕ} {p : Program} {copyP : ℕ}
       sep_step -- t := mem[compP + v]
       subst ht
       sep_step -- if t == heavyCid
-      · have hmatch : s.L.getD (s.B[i]'hhi) 0 = s.heavyCid := by rwa [sh_getD_lt (by omega)]
+      · have hmatch : s.L.getD (s.B[i]'hhi) 0 = s.heavyCid := by rwa [sh_getD_lt (by wr_omega)]
         have hsY : yPref (i + 1) = yp ++ [s.B[i]'hhi] := by rw [hyp_next, ite_eq_left hmatch]
-        have hlen1 : (yPref (i + 1)).length ≤ yL.length := htakeY_le (i + 1) (by omega)
+        have hlen1 : (yPref (i + 1)).length ≤ yL.length := htakeY_le (i + 1) (by wr_omega)
         have hK_lt : (k0L ++ yp).length < n := by
           rw [hsY, List.length_append] at hlen1
           rw [List.length_append] at hK_le ⊢; simp at hlen1
-          dsimp only [k0L, n] at hK_le ⊢; omega
+          dsimp only [k0L, n] at hK_le ⊢; wr_omega
         have hD_lt : (s.X ++ yp).length < s.X.length + n := by
-          rw [hsY, List.length_append] at hlen1; rw [List.length_append]; simp at hlen1; omega
-        rw [show n - (k0L ++ yp).length = 1 + (n - ((k0L ++ yp).length + 1)) by omega]
+          rw [hsY, List.length_append] at hlen1; rw [List.length_append]; simp at hlen1; wr_omega
+        rw [show n - (k0L ++ yp).length = 1 + (n - ((k0L ++ yp).length + 1)) by wr_omega]
         sep_apply sh_block_split (outKPtr + (k0L ++ yp).length) 1 _
         sep_apply sh_list_of_block (outKPtr + (k0L ++ yp).length) 1
         rcases List.length_eq_one_iff.mp (by assumption : l_1.length = 1) with ⟨zk2, rfl⟩
         sep_apply Assn.list_singleton (outKPtr + (k0L ++ yp).length) zk2
-        rw [show s.X.length + n - (s.X ++ yp).length = 1 + (s.X.length + n - ((s.X ++ yp).length + 1)) by omega]
+        rw [show s.X.length + n - (s.X ++ yp).length = 1 + (s.X.length + n - ((s.X ++ yp).length + 1)) by wr_omega]
         sep_apply sh_block_split (outDPtr + (s.X ++ yp).length) 1 _
         sep_apply sh_list_of_block (outDPtr + (s.X ++ yp).length) 1
         rcases List.length_eq_one_iff.mp (by assumption : l_1.length = 1) with ⟨zd2, rfl⟩
@@ -482,21 +482,21 @@ private lemma splitCollectKD_part2 {w : ℕ} {p : Program} {copyP : ℕ}
         sep_apply hjK
         sep_apply hjD
         have hlK : (k0L ++ yp).length + 1 = (k0L ++ yPref (i + 1)).length := by
-          rw [hsY]; simp; omega
+          rw [hsY]; simp; wr_omega
         have hlD : (s.X ++ yp).length + 1 = (s.X ++ yPref (i + 1)).length := by
-          rw [hsY]; simp; omega
-        have haK : outKPtr + (k0L ++ yp).length + 1 = outKPtr + (k0L ++ yPref (i + 1)).length := by omega
-        have haD : outDPtr + (s.X ++ yp).length + 1 = outDPtr + (s.X ++ yPref (i + 1)).length := by omega
+          rw [hsY]; simp; wr_omega
+        have haK : outKPtr + (k0L ++ yp).length + 1 = outKPtr + (k0L ++ yPref (i + 1)).length := by wr_omega
+        have haD : outDPtr + (s.X ++ yp).length + 1 = outDPtr + (s.X ++ yPref (i + 1)).length := by wr_omega
         rw [hlK, hlD, haK, haD]
         sep_run
-      · have hnm : s.L.getD (s.B[i]'hhi) 0 ≠ s.heavyCid := by rwa [sh_getD_lt (by omega)]
+      · have hnm : s.L.getD (s.B[i]'hhi) 0 ≠ s.heavyCid := by rwa [sh_getD_lt (by wr_omega)]
         have hsY : yPref (i + 1) = yp := by rw [hyp_next, ite_eq_right hnm]
         rw [← hsY]; sep_run
     · have hyf : yPref s.B.length = yL := by
         dsimp [yPref]; rw [List.take_length, hy_eq]
       rw [hyf]
       sep_run
-  · have hy_nil : yL = [] := ite_eq_right (by omega : ¬ s.heavyCid < n)
+  · have hy_nil : yL = [] := ite_eq_right (by wr_omega : ¬ s.heavyCid < n)
     have hKn : k0L ++ yL = k0L := by rw [hy_nil, List.append_nil]
     have hDn : s.X ++ yL = s.X := by rw [hy_nil, List.append_nil]
     sep_step -- nop
@@ -516,9 +516,9 @@ theorem splitCollectKD_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     Meets w p f ((splitCollectKDSpec w).withCost fun s _ =>
       100 * s.k0Mark.length + 100 * s.B.length + 20 * s.X.length + 120) := by
   sep_enter s with hLL hBnd hBlt hk0L hhcLe hkOutF hdOutF hinfoF hw1
-  set n := s.k0Mark.length
-  set k0L := markedVertsList s.k0Mark n
-  set yL := if s.heavyCid < n then s.B.filter (fun v => decide (s.L.getD v 0 = s.heavyCid)) else []
+  wr_set n := s.k0Mark.length
+  wr_set k0L := markedVertsList s.k0Mark n
+  wr_set yL := if s.heavyCid < n then s.B.filter (fun v => decide (s.L.getD v 0 = s.heavyCid)) else []
   have hy_nd : yL.Nodup := by dsimp [yL]; split_ifs <;> [exact hBnd.filter _; exact List.nodup_nil]
   have hdisj_ky : ∀ v ∈ k0L, v ∉ yL := by
     intro v hvk hvy
@@ -527,7 +527,7 @@ theorem splitCollectKD_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     dsimp [yL] at hvy
     split_ifs at hvy with hlt
     · have hEq := decide_eq_true_eq.mp (List.mem_filter.mp hvy).2
-      omega
+      wr_omega
     · simp at hvy
   have hK_nd : (k0L ++ yL).Nodup :=
     List.nodup_append.mpr ⟨markedVertsList_nodup _ _, hy_nd, fun a ha b hb hab => hdisj_ky a ha (hab ▸ hb)⟩
@@ -543,7 +543,7 @@ theorem splitCollectKD_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hK_le : (k0L ++ yL).length ≤ n := by
     rw [← List.toFinset_card_of_nodup hK_nd]
     exact (Finset.card_le_card hK_sub).trans (by simp)
-  have hy_le : yL.length ≤ n := by rw [List.length_append] at hK_le; omega
+  have hy_le : yL.length ≤ n := by rw [List.length_append] at hK_le; wr_omega
   have hprefK_le : ∀ u ≤ n, (markedVertsList s.k0Mark u).length ≤ n := fun u hu => by
     rw [← List.toFinset_card_of_nodup (markedVertsList_nodup _ _)]
     exact (Finset.card_le_card fun v hv =>
@@ -573,15 +573,15 @@ theorem splitCollectKD_meets {w : ℕ} {p : Program} {f copyP : ℕ}
          Assn.list outKPtr pk, Assn.block (outKPtr + pk.length) (n - pk.length),
          Assn.block outDPtr s.X.length, Assn.block (outDPtr + s.X.length) n,
          (infoPtr ↦ zi0), (infoPtr + 1 ↦ zi1)]⟩)
-  · set pk := markedVertsList s.k0Mark u
-    have hpk1_le : (markedVertsList s.k0Mark (u + 1)).length ≤ n := hprefK_le (u + 1) (by omega)
+  · wr_set pk := markedVertsList s.k0Mark u
+    have hpk1_le : (markedVertsList s.k0Mark (u + 1)).length ≤ n := hprefK_le (u + 1) (by wr_omega)
     sep_step -- t := mem[k0Ptr + u]
     sep_step -- if 0 < t
-    · have hnz : s.k0Mark.getD u 0 ≠ 0 := by rw [sh_getD_lt hhi]; omega
+    · have hnz : s.k0Mark.getD u 0 ≠ 0 := by rw [sh_getD_lt hhi]; wr_omega
       have hsucc : markedVertsList s.k0Mark (u + 1) = pk ++ [u] := by
         rw [markedVertsList_succ, ite_eq_left hnz]
-      have hpk_lt : pk.length < n := by rw [hsucc, List.length_append] at hpk1_le; simp at hpk1_le; omega
-      rw [show n - pk.length = 1 + (n - (pk.length + 1)) by omega]
+      have hpk_lt : pk.length < n := by rw [hsucc, List.length_append] at hpk1_le; simp at hpk1_le; wr_omega
+      rw [show n - pk.length = 1 + (n - (pk.length + 1)) by wr_omega]
       sep_apply sh_block_split (outKPtr + pk.length) 1 (n - (pk.length + 1))
       sep_apply sh_list_of_block (outKPtr + pk.length) 1
       rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zk, rfl⟩
@@ -592,13 +592,13 @@ theorem splitCollectKD_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         rw [Assn.list_append, Assn.list_singleton]
       sep_apply hjoin
       have hl_succ : pk.length + 1 = (markedVertsList s.k0Mark (u + 1)).length := by rw [hsucc]; simp
-      have ha_succ : outKPtr + pk.length + 1 = outKPtr + (markedVertsList s.k0Mark (u + 1)).length := by omega
+      have ha_succ : outKPtr + pk.length + 1 = outKPtr + (markedVertsList s.k0Mark (u + 1)).length := by wr_omega
       rw [← hsucc, hl_succ, ha_succ]
       sep_run
-    · have hz : ¬ s.k0Mark.getD u 0 ≠ 0 := by rw [sh_getD_lt hhi]; omega
+    · have hz : ¬ s.k0Mark.getD u 0 ≠ 0 := by rw [sh_getD_lt hhi]; wr_omega
       have hsucc : markedVertsList s.k0Mark (u + 1) = pk := by
         rw [markedVertsList_succ, ite_eq_right hz]
       rw [← hsucc]; sep_run
-  · exact splitCollectKD_part2 hcopy hLL hBlt hK_nd hK_le hy_nd hy_le hkOutF hdOutF hinfoF hw1 (by omega)
+  · exact splitCollectKD_part2 hcopy hLL hBlt hK_nd hK_le hy_nd hy_le hkOutF hdOutF hinfoF hw1 (by wr_omega)
 
 end MinorDecomp

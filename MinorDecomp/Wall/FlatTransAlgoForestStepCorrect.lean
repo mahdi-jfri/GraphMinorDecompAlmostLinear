@@ -104,7 +104,7 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
   have hxcolFit : x.columns.length + 1 < 2 ^ w := by rw [hxcolumns]; exact hcolFit
   have hxfit : ∀ v < G.n, flatForestDegree G.n x.parents x.kids v < 2 ^ w := hfit
   have hxpositive : 0 < x.columns.length := by rw [hxcolumns]; exact hcols
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step from (G.n, 0)
   sep_step from (G.n, 0)
   sep_step from (G, x)
@@ -127,17 +127,17 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       have hpos : 0 < p.length := by
         have hlen := hPath'.1
         rw [← hsupp, p.length_support] at hlen
-        omega
+        wr_omega
       have hpathLen : p.support.length ≤ G.n := by rw [hsupp]; exact h_2
       have hSupportLen : vs.length = p.support.length := by rw [hsupp]
       have hEndS := hPath'.2.2.2.2.1
       rw [hSset] at hEndS
       have hEndCap := hcap _ hEndS.1
-      let col : Fin cols := ⟨labels.getD (vs.getLastD 0) 0 - 1, by have := hEndS.2.1; omega⟩
+      let col : Fin cols := ⟨labels.getD (vs.getLastD 0) 0 - 1, by have := hEndS.2.1; wr_omega⟩
       have hcolLabel : labels.getD (vs.getLastD 0) 0 = col.1 + 1 := by
         dsimp [col]
         have := hEndS.2.1
-        omega
+        wr_omega
       have hPart := (hparts _ hEndS.1 col).mpr hcolLabel
       have hFree : s.columns.getD col.1 0 = 0 := hEndS.2.2
       let next := s.graft p ha col B
@@ -150,7 +150,7 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       have hGrowth : s.forest.leaves.card < next.forest.leaves.card := by
         change s.forest.leaves.card < (flatGrowForestPath p s.forest ha).leaves.card
         rw [hValid.2.2.2.2]
-        omega
+        wr_omega
       have hStore := flatStoreExtensionMod_graft_meets (w := w) hstore p s.forest ha
       have hdegreesStore : ∀ v < s.kids.length,
           flatForestDegree s.kids.length s.parents s.kids v = s.forest.deg v := by
@@ -176,10 +176,10 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       have hkind : (kind ↦ 0) ≤ Assn.block kind 1 := by
         simpa using (Assn.list_le_block (a := kind) (l := [0]) rfl)
       sep_apply hkind
-      refine SE.ret_seq (EvalsTo.const (k := 1) (by omega)) rfl rfl ?_
+      refine SE.ret_seq (EvalsTo.const (k := 1) (by wr_omega)) rfl rfl ?_
       sep_exists ep, o, nb, fp, kp, ap, lp, bp, src, tgt, blk, work, out, h, tl, th, tv, tw, pair, kind, next
       all_goals first | assumption | (exact fun _ => hGrowth) |
-        (clear * - hkids; try simp only [Expr.size]; push_cast; omega)
+        (clear * - hkids; try simp only [Expr.size]; push_cast; wr_omega)
     · obtain ⟨hMode, a, b, hPair, hEscape⟩ := hNew
       subst mode
       have hPair' : FlatAvailablePair labels s.columns a b := hPair
@@ -227,7 +227,7 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       have hpos : 0 < p.length := by
         have hlen := hEscape'.1
         rw [← hsupp, p.length_support] at hlen
-        omega
+        wr_omega
       have hpathLen : p.support.length ≤ G.n := by rw [hsupp]; exact h_2
       have hSupportLen : vs.length = p.support.length := by rw [hsupp]
       have hHead : vs.headD 0 = a := hEscape'.2.2.2.1
@@ -253,7 +253,7 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
           (flatGrowForestPath p (flatInsertForestRoot s.forest (vs.headD 0))
             (flatInsertForestRoot_mem s.forest (vs.headD 0))).leaves.card
         rw [hValid.2.2.2.2]
-        omega
+        wr_omega
       have hStore := flatStoreExtensionMod_newTree_meets (w := w) hstore p s.forest
       have hdegreesStore : ∀ v < s.kids.length,
           flatForestDegree s.kids.length s.parents s.kids v = s.forest.deg v := by
@@ -290,10 +290,10 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       have hkind : (kind ↦ 1) ≤ Assn.block kind 1 := by
         simpa using (Assn.list_le_block (a := kind) (l := [1]) rfl)
       sep_apply hkind
-      refine SE.ret_seq (EvalsTo.const (k := 1) (by omega)) rfl rfl ?_
+      refine SE.ret_seq (EvalsTo.const (k := 1) (by wr_omega)) rfl rfl ?_
       sep_exists ep, o, nb, fp, kp, ap, lp, bp, src, tgt, blk, work, out, h, tl, th, tv, tw, pair, kind, next
       all_goals first | assumption | (exact fun _ => hGrowth) |
-        (clear * - hkids; try simp only [Expr.size]; push_cast; omega)
+        (clear * - hkids; try simp only [Expr.size]; push_cast; wr_omega)
   · have hFailed := h_5 hcond
     have hnoGraft : ∀ ws, ¬ IsEscapePath G (markSet S) (markSet T) (markSet B) ws := hFailed.1
     have hnoEdge : ∀ e < G.m, ¬ FlatAvailablePair labels s.columns
@@ -312,11 +312,11 @@ theorem flatForestStep_meets {w : ℕ} {prog : Program} {f fillP findP : ℕ} {i
       · by_cases hj : s.columns.getD j.1 0 = 0
         · have haS : a ∈ markSet S := by
             rw [hSset]
-            refine ⟨hpath a p.start_mem_support, by rw [hA]; omega, ?_⟩
+            refine ⟨hpath a p.start_mem_support, by rw [hA]; wr_omega, ?_⟩
             simpa only [hA, Nat.add_sub_cancel] using hi
           have hbS : b ∈ markSet S := by
             rw [hSset]
-            refine ⟨hpath b p.end_mem_support, by rw [hB]; omega, ?_⟩
+            refine ⟨hpath b p.end_mem_support, by rw [hB]; wr_omega, ?_⟩
             simpa only [hB, Nat.add_sub_cancel] using hj
           let i' : Fin s.columns.length := ⟨i.1, by rw [hcolumns]; exact i.2⟩
           let j' : Fin s.columns.length := ⟨j.1, by rw [hcolumns]; exact j.2⟩

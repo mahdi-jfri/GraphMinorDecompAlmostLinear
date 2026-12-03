@@ -90,8 +90,8 @@ public theorem lpRunSpheresMarks_meets {w : ℕ} {p : Program} {fn markP nodeP :
   sep_enter x with htop hpP hpF hpO hpL hpM hpD hpN hw
   dsimp only [lpRunSpheresMarksCost, lcNodeMaskCost] at *
   have hoL : (csrListOffs x.Dv).length = x.Dv.length + 1 := by simp [csrListOffs]
-  have hlt1 : x.top < (csrListOffs x.Dv).length := by omega
-  have hlt2 : x.top + 1 < (csrListOffs x.Dv).length := by omega
+  have hlt1 : x.top < (csrListOffs x.Dv).length := by wr_omega
+  have hlt2 : x.top + 1 < (csrListOffs x.Dv).length := by wr_omega
   have hs : (csrListOffs x.Dv)[x.top]'hlt1 = (x.Dv.take x.top).flatten.length := by
     rw [← List.getD_eq_getElem _ 0 hlt1]
     exact lpCsr_offs_getD x.Dv (Nat.le_of_lt htop)

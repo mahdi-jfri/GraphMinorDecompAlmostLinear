@@ -81,16 +81,16 @@ theorem tdsStarNodes_meets {w : ℕ} {p : Program} {f affP : ℕ}
     (haff : Meets w p affP ((affWriteSpec w).withCost fun x _ => 25 * x.2.1 + 12)) :
     Meets w p f ((tdsStarNodesSpec w).withCost fun x _ => 160 * x.2.2.2.2.2.2 + 150) := by
   sep_enter ⟨xa, xl, xle, xd, xp, xh, N⟩ with hN1 l1 l2 l3 l4 l5 l6 a1 a2 a3 a4 a5 a6 hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (xa, N + 1, 1, 0, 0, 1)
   sep_step from (xl, N, 1, 1, 0, 1)
   sep_step from (xle, N, 1, 1, 1, 0)
   sep_step from (xd, N, 1, 1, 0, 1)
-  have hd0 : 0 < (affList xd 1 1 0 1 N).length := by rw [length_affList]; omega
+  have hd0 : 0 < (affList xd 1 1 0 1 N).length := by rw [length_affList]; wr_omega
   sep_step
   sep_step from (xp, N, 1, 1, 1, 1)
   sep_step from (xh, N, 1, 1, 2, 3)
-  have he0 : 0 < (affList xh 1 1 2 3 N).length := by rw [length_affList]; omega
+  have he0 : 0 < (affList xh 1 1 2 3 N).length := by rw [length_affList]; wr_omega
   sep_run
 
 /-! ## The tree-edge and half-edge arrays -/
@@ -137,7 +137,7 @@ theorem tdsStarHalves_meets {w : ℕ} {p : Program} {f affP : ℕ}
     Meets w p f ((tdsStarHalvesSpec w).withCost fun x _ => 240 * x.2.2.2.2.2.2.2.2 + 200) := by
   sep_enter ⟨xa, xn, xo, xe, xpr, xnx, xt, cap, N⟩
     with hN1 hcap l1 l2 l3 l4 l5 l6 l7 a1 a2 a3 a4 a5 a6 a7 hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step
   sep_step from (xa, N, 1, 1, 0, 1)
   sep_step from (xn, N, 2, 3, 1, 1)
@@ -196,7 +196,7 @@ theorem tdsStarArr_meets {w : ℕ} {p : Program} {f affP nodesP halvesP : ℕ}
       240 * x.2.2.2.2.2.2.2.2 + 200)) :
     Meets w p f ((tdsStarArrSpec w).withCost fun x _ => 500 * x.2.2.1 + 25 * x.2.2.2 + 600) := by
   sep_enter ⟨L, S, N, n⟩ with hSV hA hN1 hcN hcTE hcE hcV hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
   have hD23 := hA.descP

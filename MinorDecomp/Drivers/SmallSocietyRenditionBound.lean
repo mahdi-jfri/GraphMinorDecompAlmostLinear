@@ -44,19 +44,19 @@ private theorem list_sum_ofFn {k : ℕ} (f : Fin k → ℕ) :
 private theorem nodeMap_encode_length (M : NodeMap) :
     M.encode.length = 1 + 4 * M.F := by
   simp only [NodeMap.encode, Map.encode, List.length_append, List.length_cons, List.length_ofFn]
-  omega
+  wr_omega
 
 private theorem rendCell_encode_length (c : Cell) :
     c.encode.length = 4 + c.ports.length + c.verts.length + c.edges.length := by
   simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 private theorem rendition_encode_length (R : Rendition) :
     (1 :: R.encode).length =
       5 + 4 * R.map.F + (R.cells.map (fun c => c.encode.length)).sum := by
   simp only [Rendition.encode, List.length_cons, List.length_append, List.length_nil,
     nodeMap_encode_length, List.length_flatMap]
-  omega
+  wr_omega
 
 private theorem nodeMap_encode_words_le {M : NodeMap} {n : ℕ}
     (hbound : ∀ v, M.IsNode v → v < n) {w : ℕ} (hw : w ∈ M.encode) :
@@ -72,7 +72,7 @@ private theorem nodeMap_encode_words_le {M : NodeMap} {n : ℕ}
     | some v =>
       simp only [labCode]
       have hv : v < n := hbound v ⟨x, h⟩
-      exact le_trans (by omega : v + 1 ≤ n) (le_max_right _ _)
+      exact le_trans (by wr_omega : v + 1 ≤ n) (le_max_right _ _)
 
 private theorem cell_encode_words_le {c : Cell} {n m F : ℕ}
     (hp : c.ports.length ≤ n) (hpm : ∀ v ∈ c.ports, v < n)
@@ -181,17 +181,17 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
     have htot := (Finset.card_le_card hsub).trans
       ((Finset.card_union_le _ _).trans (Nat.add_le_add (Finset.card_union_le _ _) le_rfl))
     rw [List.toFinset_card_of_nodup hkept_nodup] at htot
-    dsimp only [k]; omega
+    dsimp only [k]; wr_omega
   -- Step 2: Shrink the sphere `NodeMap` with `k + 1` marked faces (outer + `k` retained cells).
   let faces : Fin (k + 1) → Fin R.map.F := fun j =>
     if h : j.1 = 0 then ⟨R.outer, hOuter_lt⟩
     else
-      let idx := keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; omega)
+      let idx := keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; wr_omega)
       ⟨R.cells[idx].face, (hCells_ok R.cells[idx] (List.getElem_mem idx.isLt)).2.2.2.1⟩
   let ω : Fin (k + 1) → List ℕ := fun j =>
     if h : j.1 = 0 then S.sites
     else
-      let idx := keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; omega)
+      let idx := keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; wr_omega)
       R.cells[idx].ports
   have hfaces_dist : ∀ i j : Fin (k + 1), i ≠ j → ¬ R.map.SameFace (faces i) (faces j) := by
     intro i j hij
@@ -203,11 +203,11 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
       exact fun h => this h.symm
     · exact hFace_outer R.cells[keptIdx[i.1 - 1]] (List.getElem_mem _)
         (hCells_ok _ (List.getElem_mem _)).2.2.2.1 hOuter_lt
-    · have hne_idx : keptIdx[i.1 - 1]'(by have := i.isLt; dsimp only [k]; omega) ≠
-          keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; omega) := by
+    · have hne_idx : keptIdx[i.1 - 1]'(by have := i.isLt; dsimp only [k]; wr_omega) ≠
+          keptIdx[j.1 - 1]'(by have := j.isLt; dsimp only [k]; wr_omega) := by
         intro heq
         have := (List.Nodup.getElem_inj_iff hkept_nodup).mp heq
-        exact hij (Fin.ext (by omega))
+        exact hij (Fin.ext (by wr_omega))
       exact hFace_dist _ _ hne_idx _ _
   have hω_nd : ∀ i : Fin (k + 1), (ω i).Nodup := by
     intro i; dsimp only [ω]
@@ -228,13 +228,13 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
     { ports := c.ports
       verts := natDedup c.verts
       edges := natDedup c.edges
-      face := (faces' ⟨i.1 + 1, by omega⟩).1 }
+      face := (faces' ⟨i.1 + 1, by wr_omega⟩).1 }
   let cells' : List Cell := List.ofFn mkCell
   have hcells'_len : cells'.length = k := List.length_ofFn
   obtain ⟨center', hcenter'_lt, hkept_center⟩ := List.mem_iff_getElem.mp hctr_mem
   let R' : Rendition :=
     { map := M'
-      outer := (faces' ⟨0, by omega⟩).1
+      outer := (faces' ⟨0, by wr_omega⟩).1
       cells := cells'
       center := center' }
   have hR'_cell : ∀ i : Fin R'.cells.length,
@@ -249,30 +249,30 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
   -- Step 4: Verify `R'.IsRendition S`, `R'.IsCylindrical`, `R'.DepthAtMost S d`.
   have hR'_rend : R'.IsRendition S := by
     refine ⟨hM'_val, hM'_χ, fun v hv => hM_bound v ((hM'_node v).mp hv), ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · refine ⟨(faces' ⟨0, by omega⟩).isLt, ?_⟩
-      simpa [R', ω] using hfaces'_app ⟨0, by omega⟩
+    · refine ⟨(faces' ⟨0, by wr_omega⟩).isLt, ?_⟩
+      simpa [R', ω] using hfaces'_app ⟨0, by wr_omega⟩
     · intro c' hc'
       obtain ⟨i, rfl⟩ := hR'_mem_cell c' hc'
       let idx := keptIdx[i.1]'i.isLt
       have hci := hCells_ok (R.cells[idx.1]'idx.isLt) (List.getElem_mem _)
       refine ⟨hci.1, fun v hv => mem_natDedup.mpr (hci.2.1 v hv),
         fun v hv => hci.2.2.1 v (mem_natDedup.mp hv),
-        (faces' ⟨i.1 + 1, by omega⟩).isLt, ?_⟩
-      have happ := hfaces'_app ⟨i.1 + 1, by omega⟩
+        (faces' ⟨i.1 + 1, by wr_omega⟩).isLt, ?_⟩
+      have happ := hfaces'_app ⟨i.1 + 1, by wr_omega⟩
       simpa [mkCell, ω] using happ
     · intro c' hc' hc_lt ho_lt
       obtain ⟨i, rfl⟩ := hR'_mem_cell c' hc'
-      have hne : (⟨i.1 + 1, by omega⟩ : Fin (k + 1)) ≠ ⟨0, by omega⟩ := by
-        intro h; have h' := congrArg Fin.val h; dsimp at h'; omega
-      exact hfaces'_dist ⟨i.1 + 1, by omega⟩ ⟨0, by omega⟩ hne
+      have hne : (⟨i.1 + 1, by wr_omega⟩ : Fin (k + 1)) ≠ ⟨0, by wr_omega⟩ := by
+        intro h; have h' := congrArg Fin.val h; dsimp at h'; wr_omega
+      exact hfaces'_dist ⟨i.1 + 1, by wr_omega⟩ ⟨0, by wr_omega⟩ hne
     · intro i j hij hi_lt hj_lt
       have hi : i.1 < k := by simpa [R', cells'] using i.isLt
       have hj : j.1 < k := by simpa [R', cells'] using j.isLt
-      have hne : (⟨i.1 + 1, by omega⟩ : Fin (k + 1)) ≠ ⟨j.1 + 1, by omega⟩ := by
-        intro h; exact hij (Fin.ext (by have h' := congrArg Fin.val h; dsimp at h'; omega))
-      have hfi : (⟨R'.cells[i].face, hi_lt⟩ : Fin M'.F) = faces' ⟨i.1 + 1, by omega⟩ := by
+      have hne : (⟨i.1 + 1, by wr_omega⟩ : Fin (k + 1)) ≠ ⟨j.1 + 1, by wr_omega⟩ := by
+        intro h; exact hij (Fin.ext (by have h' := congrArg Fin.val h; dsimp at h'; wr_omega))
+      have hfi : (⟨R'.cells[i].face, hi_lt⟩ : Fin M'.F) = faces' ⟨i.1 + 1, by wr_omega⟩ := by
         apply Fin.ext; dsimp only; rw [hR'_cell i]
-      have hfj : (⟨R'.cells[j].face, hj_lt⟩ : Fin M'.F) = faces' ⟨j.1 + 1, by omega⟩ := by
+      have hfj : (⟨R'.cells[j].face, hj_lt⟩ : Fin M'.F) = faces' ⟨j.1 + 1, by wr_omega⟩ := by
         apply Fin.ext; dsimp only; rw [hR'_cell j]
       rw [hfi, hfj]
       exact hfaces'_dist _ _ hne
@@ -345,7 +345,7 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
   -- Step 5: Encoding length and word bounds.
   have hMF'_le : M'.F ≤ 8 * N + 12 := by
     have : M'.F ≤ 4 * (n + (k + 1) + 1) := hM'_F
-    omega
+    wr_omega
   -- Per-cell terminal, vertex, edge bounds.
   have hports_le_n : ∀ i : Fin k, (mkCell i).ports.length ≤ n := by
     intro i
@@ -457,32 +457,32 @@ theorem exists_bounded_rendition {S : Society} {R : Rendition} {d : ℕ}
         (∑ i : Fin k, (mkCell i).edges.length) := by
       simp_rw [rendCell_encode_length, Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ,
         Fintype.card_fin, smul_eq_mul, mul_comm k 4]
-    omega
+    wr_omega
   have hlen_bound : (1 :: R'.encode).length ≤ smallSocietyWordBound S.size := by
     rw [rendition_encode_length]
     dsimp only [R'] at hcells_words ⊢
     unfold smallSocietyWordBound
-    omega
+    wr_omega
   have hwords_bound : ∀ w ∈ 1 :: R'.encode, w ≤ smallSocietyWordBound S.size := by
     intro w hw
     simp only [Rendition.encode, List.mem_cons, List.mem_append, List.mem_flatMap,
       List.not_mem_nil, or_false] at hw
     rcases hw with rfl | (hmap | rfl | rfl | ⟨c', hc', hcw⟩) | rfl
-    · unfold smallSocietyWordBound; omega
+    · unfold smallSocietyWordBound; wr_omega
     · have := nodeMap_encode_words_le (fun v hv => hM_bound v ((hM'_node v).mp hv)) hmap
-      unfold smallSocietyWordBound; omega
-    · have := (faces' ⟨0, by omega⟩).isLt
-      dsimp only [R']; unfold smallSocietyWordBound; omega
-    · dsimp only [R']; rw [hcells'_len]; unfold smallSocietyWordBound; omega
+      unfold smallSocietyWordBound; wr_omega
+    · have := (faces' ⟨0, by wr_omega⟩).isLt
+      dsimp only [R']; unfold smallSocietyWordBound; wr_omega
+    · dsimp only [R']; rw [hcells'_len]; unfold smallSocietyWordBound; wr_omega
     · obtain ⟨i, rfl⟩ := hR'_mem_cell c' hc'
       let idx := keptIdx[i.1]'i.isLt
       have hci := hCells_ok (R.cells[idx.1]'idx.isLt) (List.getElem_mem _)
       have hcw' := cell_encode_words_le (hports_le_n i) (fun v hv => hci.2.2.1 v (hci.2.1 v hv))
         (hverts_le_n i) (fun v hv => hci.2.2.1 v (mem_natDedup.mp hv))
         (hedges_le_m i) (fun j hj => (hEdge_ends _ (List.getElem_mem _) j (mem_natDedup.mp hj)).1)
-        (faces' ⟨i.1 + 1, by omega⟩).isLt hcw
-      unfold smallSocietyWordBound; omega
-    · unfold smallSocietyWordBound; omega
+        (faces' ⟨i.1 + 1, by wr_omega⟩).isLt hcw
+      unfold smallSocietyWordBound; wr_omega
+    · unfold smallSocietyWordBound; wr_omega
   exact ⟨R', hR'_rend, hR'_cyl, hR'_depth, hlen_bound, hwords_bound⟩
 
 /-- Any valid answer to Theorem 2.2 can be replaced by one whose encoding length and every word

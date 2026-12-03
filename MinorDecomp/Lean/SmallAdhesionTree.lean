@@ -186,7 +186,7 @@ lemma Valid.parEdge_inj (hV : S.Valid G) (y₁ y₂ : S.ActiveNode) (h₁ : y₁
   rw [hp.1] at hr₁
   rw [hp.2] at hr₂
   rw [mem_treeBranch_iff] at hr₁ hr₂
-  omega
+  wr_omega
 
 /-- The other end of a half-edge of `x` other than the parent edge of `x` is a child of `x`. -/
 lemma Valid.child_of_half (hV : S.Valid G) (x : S.ActiveNode) {h : ℕ}
@@ -195,7 +195,7 @@ lemma Valid.child_of_half (hV : S.Valid G) (x : S.ActiveNode) {h : ℕ}
       S.nParEdge.getD (S.hNode.getD (S.hOpp.getD h 0) 0) 0 = S.hEdge.getD h 0 := by
   obtain ⟨-, -, hmem, -⟩ := hV.node_dll x.1 x.2.1 x.2.2
   obtain ⟨⟨hte, hhe⟩, hx⟩ := (hmem h).mp hh
-  set te := S.hEdge.getD h 0
+  wr_set te := S.hEdge.getD h 0
   have hf := hV.half_facts hte
   have hh2 : (h = 2 * te ∧ S.hOpp.getD h 0 = 2 * te + 1) ∨
       (h = 2 * te + 1 ∧ S.hOpp.getD h 0 = 2 * te) := by
@@ -231,15 +231,15 @@ lemma Valid.half_of_child (hV : S.Valid G) (x : S.ActiveNode) {y : ℕ} (hy : S.
     ∃ h ∈ S.nodeHalfEdges x.1, S.hEdge.getD h 0 ≠ S.nParEdge.getD x.1 0 ∧
       S.hNode.getD (S.hOpp.getD h 0) 0 = y := by
   obtain ⟨hyc, hya, hyr, hpar⟩ := hy
-  set yN : S.ActiveNode := ⟨y, hyc, hya⟩
+  wr_set yN : S.ActiveNode := ⟨y, hyc, hya⟩
   obtain ⟨p, hp, hadj, -, hte, hends⟩ := hV.parNode_spec yN hyr
   have hpx : p = x := Subtype.ext (hp.trans hpar)
   rw [hpx] at hadj hends
-  set te := S.nParEdge.getD y 0
+  wr_set te := S.nParEdge.getD y 0
   have hf := hV.half_facts hte
   have hne_par : te ≠ S.nParEdge.getD x.1 0 := by
     by_cases hxr : x.1 = S.root
-    · rw [hxr, hV.par_root]; have := hte.1; omega
+    · rw [hxr, hV.par_root]; have := hte.1; wr_omega
     · intro heq
       exact hadj.ne (hV.parEdge_inj yN x hyr hxr heq)
   rcases hends with ⟨h0, h1⟩ | ⟨h0, h1⟩

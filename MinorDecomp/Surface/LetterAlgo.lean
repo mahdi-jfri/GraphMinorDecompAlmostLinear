@@ -48,11 +48,11 @@ theorem encParts_slice (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) :
     ((encParts ls).drop (partStart ls i)).take (partStart ls j - partStart ls i) =
       ((ls.drop i).take (j - i)).flatten := by
   have hsplit : ls.take j = ls.take i ++ (ls.drop i).take (j - i) := by
-    rw [← List.take_add]; congr 1; omega
+    rw [← List.take_add]; congr 1; wr_omega
   have hB : partStart ls j - partStart ls i = ((ls.drop i).take (j - i)).flatten.length := by
     unfold partStart
     rw [hsplit, List.map_append, List.sum_append, List.length_flatten]
-    omega
+    wr_omega
   have hF : ls.flatten = (ls.take i).flatten ++
       (((ls.drop i).take (j - i)).flatten ++ ((ls.drop i).drop (j - i)).flatten) := by
     rw [← List.flatten_append, List.take_append_drop, ← List.flatten_append, List.take_append_drop]
@@ -61,7 +61,7 @@ theorem encParts_slice (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) :
       (ls.length :: partStarts (ls.length + 2) ls).length + (ls.take i).flatten.length := by
     simp [partStart, partStarts_length, List.length_flatten]
   generalize (ls.length :: partStarts (ls.length + 2) ls) = H at hH hA
-  rw [hB, hH, hA, List.drop_append, List.drop_eq_nil_of_le (as := H) (by omega), List.nil_append,
+  rw [hB, hH, hA, List.drop_append, List.drop_eq_nil_of_le (as := H) (by wr_omega), List.nil_append,
     Nat.add_sub_cancel_left, hF, List.drop_left, List.take_left]
 
 
@@ -69,7 +69,7 @@ theorem encParts_slice (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) :
 theorem encParts_part (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     ((encParts ls).drop (partStart ls i)).take (partStart ls (i + 1) - partStart ls i) =
       ls.getD i [] := by
-  rw [encParts_slice ls (Nat.le_succ i), show i.succ - i = 1 by omega,
+  rw [encParts_slice ls (Nat.le_succ i), show i.succ - i = 1 by wr_omega,
     List.getD_eq_getElem _ _ hi]
   obtain ⟨l, hl⟩ : ∃ l, ls.drop i = ls[i] :: l := ⟨_, List.drop_eq_getElem_cons hi⟩
   rw [hl]
@@ -94,12 +94,12 @@ theorem encodeCylinder_rayEdges {k : ℕ} (hk : k ≤ K) :
       letterRayEdges P k := by
   have hlen := cylParts_length T hR arcChoice hN P
   unfold encodeCylinder
-  rw [encParts_slice _ (by omega), Nat.add_sub_cancel_left, letterRayEdges]
+  rw [encParts_slice _ (by wr_omega), Nat.add_sub_cancel_left, letterRayEdges]
   congr 1
   have hK : ((cylParts T hR arcChoice hN P).drop (9 + 2 * s + K)).take K =
       List.ofFn fun j => (P j).edges := by
     apply List.ext_getElem
-    · simp [hlen]; omega
+    · simp [hlen]; wr_omega
     · intro j h1 h2
       have hj : j < K := by simpa using h2
       simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
@@ -128,7 +128,7 @@ theorem encodeCylinder_start_lt {i : ℕ} (hi : i < 9 + 3 * s + 2 * K + R.cells.
     (i := i) (by rw [cylParts_length]; exact hi)
   have : 0 < ((cylParts T hR arcChoice hN P).getD i []).length := List.length_pos_iff.mpr hne
   unfold encodeCylinder
-  omega
+  wr_omega
 
 /-- Word `j` of part `i` of the encoding of a cylinder. -/
 theorem encodeCylinder_word {i j : ℕ} (hi : i < 9 + 3 * s + 2 * K + R.cells.length)
@@ -143,16 +143,16 @@ theorem encodeCylinder_ends {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs P) {k
     (hk : k ≤ K) :
     endsWords (encodeCylinder T hR arcChoice hN P) (10 + 2 * s) k = letterX P k := by
   apply List.ext_getElem
-  · simp [endsWords, letterX]; omega
+  · simp [endsWords, letterX]; wr_omega
   · intro j h1 h2
-    have hj : j < K := by simp [endsWords] at h1; omega
+    have hj : j < K := by simp [endsWords] at h1; wr_omega
     have hv := cylParts_getD_rayVerts T hR arcChoice hN P ⟨j, hj⟩
     have hne : (P ⟨j, hj⟩).verts ≠ [] := (hP.isPath ⟨j, hj⟩).1
     simp only [endsWords, letterX, List.getElem_ofFn, List.getElem_take]
-    rw [show 10 + 2 * s + j = (9 + 2 * s + j) + 1 by omega,
-      encodeCylinder_start T hR arcChoice hN P (by omega),
+    rw [show 10 + 2 * s + j = (9 + 2 * s + j) + 1 by wr_omega,
+      encodeCylinder_start T hR arcChoice hN P (by wr_omega),
       ← Nat.add_zero (partStart _ (9 + 2 * s + j)),
-      encodeCylinder_word T hR arcChoice hN P (by omega)
+      encodeCylinder_word T hR arcChoice hN P (by wr_omega)
         (by rw [hv]; exact List.length_pos_iff.mpr hne), hv, Path.first, headD_eq_getD]
 
 end Cyl
@@ -194,9 +194,9 @@ theorem writeEnds_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     have ha' : a < enc.length := by rw [ha, ← List.getD_eq_getElem]; exact h2
     have hl : ((endsWords enc base k).take j ++ (List.replicate k 0).drop j).length = k := by
-      simp [endsWords]; omega
+      simp [endsWords]; wr_omega
     sep_step
-    refine set_take_append_drop (by simp [endsWords]; omega) (by simp [endsWords]) ?_
+    refine set_take_append_drop (by simp [endsWords]; wr_omega) (by simp [endsWords]) ?_
     simp only [endsWords, List.getElem_ofFn]
     rw [List.getD_eq_getElem _ _ h1, ← ha, List.getD_eq_getElem _ _ ha']
   · sep_run
@@ -214,7 +214,7 @@ private theorem ofFn_set_eq {n : ℕ} (f g : Fin n → ℕ) (a x : ℕ)
   · simp
   · intro i h1 h2
     simp only [List.getElem_set, List.getElem_ofFn, h]
-    split_ifs <;> first | rfl | omega
+    split_ifs <;> first | rfl | wr_omega
 
 /-- Mark the society vertices with `1`, then mark the ends with `0`, in a free block of one word per
 vertex. -/
@@ -370,16 +370,16 @@ agrees with the radial paths outside cycle `c`. -/
 def IsLetterAnswer (idx : LetterIdx) (out : List ℕ) : Prop :=
   ∃ (h2 : 2 ≤ idx.c) (hc : idx.c < idx.s),
     (out = [] ∧ ¬ ∃ L, IsRayLinkage idx.S idx.P idx.pairs L
-      (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c - 2, by omega⟩)) ∨
+      (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c - 2, by wr_omega⟩)) ∨
     ∃ L, out = (Transaction.mk L).encode ∧ IsRayLinkage idx.S idx.P idx.pairs L
       (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, hc⟩)
 
 /-- With `2 ≤ c < s`, the mask part is the mask of the inner graph of cycle `c - 2`. -/
 theorem LetterIdx.mask_eq {idx : LetterIdx} (h2 : 2 ≤ idx.c) (hc : idx.c < idx.s) :
     idx.mask = idx.T.innerMask idx.arcChoice
-      (idx.T.fullTrace idx.hR (idx.hN.grounded ⟨idx.c - 2, by omega⟩)
-        (idx.hN.avoids_center ⟨idx.c - 2, by omega⟩)) :=
-  cylParts_getD_mask idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨idx.c - 2, by omega⟩
+      (idx.T.fullTrace idx.hR (idx.hN.grounded ⟨idx.c - 2, by wr_omega⟩)
+        (idx.hN.avoids_center ⟨idx.c - 2, by wr_omega⟩)) :=
+  cylParts_getD_mask idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨idx.c - 2, by wr_omega⟩
 
 /-- The answer of `cropTest` on the restriction of the letter answers the test of the letter
 (`letterCrop_hit`, `letterCrop_miss`). -/
@@ -483,9 +483,9 @@ theorem partStart_mono (ls : List (List ℕ)) {i j : ℕ} (hij : i ≤ j) :
     partStart ls i ≤ partStart ls j := by
   unfold partStart
   have h : ls.take j = ls.take i ++ (ls.drop i).take (j - i) := by
-    rw [← List.take_add]; congr 1; omega
+    rw [← List.take_add]; congr 1; wr_omega
   rw [h, List.map_append, List.sum_append]
-  omega
+  wr_omega
 
 private theorem getElem_of_getD {l : List ℕ} {i v : ℕ} (h : l.getD i 0 = v) (hi : i < l.length) :
     l[i] = v := by
@@ -501,7 +501,7 @@ private theorem join_block (a b c : ℕ) (l : List ℕ) (hb : a + l.length = b) 
   calc Assn.list a l * Assn.block (a + l.length) (c - (a + l.length))
       ≤ Assn.block a l.length * Assn.block (a + l.length) (c - (a + l.length)) := by
         gcongr; exact Assn.list_le_block rfl
-    _ = Assn.block a (c - a) := by rw [← Assn.block_add]; congr 1; omega
+    _ = Assn.block a (c - a) := by rw [← Assn.block_add]; congr 1; wr_omega
 
 private theorem join_cell (a c x : ℕ) (hc : a + 1 ≤ c) :
     (a ↦ x) * Assn.block (a + 1) (c - (a + 1)) ≤ Assn.block a (c - a) := by
@@ -510,7 +510,7 @@ private theorem join_cell (a c x : ℕ) (hc : a + 1 ≤ c) :
 
 private theorem free_split (v r R : ℕ) (h : r ≤ R) :
     Assn.free v R = Assn.free v r * Assn.free (v + r) (R - r) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 private theorem free_cut (h n r h' : ℕ) (e : h + n = h') :
     Assn.free h (n + r) = Assn.free h n * Assn.free h' r := by
@@ -538,13 +538,13 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
   sep_enter ⟨S, R, T, hR, ac, s, C, hN, K, P, c, ℓ, r, rem⟩ with hpre hw hcyl hhp
   obtain ⟨hS, hCyl, h2, hc, hrK, hs, hP⟩ := hpre
   dsimp only at hS hCyl h2 hc hrK hs hP
-  set idx : LetterIdx := ⟨S, R, T, hR, ac, s, C, hN, K, P, c, ℓ, r, rem⟩ with hidx
+  wr_set idx : LetterIdx := ⟨S, R, T, hR, ac, s, C, hN, K, P, c, ℓ, r, rem⟩ with hidx
   obtain ⟨Tc, hTc⟩ : ∃ Tc, idx.cost T_RM = Tc := ⟨_, rfl⟩
   rw [hTc] at hhp ⊢
   have henc : idx.enc = encodeCylinder T hR ac hN P := rfl
   rw [henc] at hcyl ⊢
-  set ls := cylParts T hR ac hN P with hls
-  set enc := encodeCylinder T hR ac hN P with henc'
+  wr_set ls := cylParts T hR ac hN P with hls
+  wr_set enc := encodeCylinder T hR ac hN P with henc'
   have hlen_ls : ls.length = 9 + 3 * s + 2 * K + R.cells.length := cylParts_length T hR ac hN P
   have hP0 : partStart ls 0 = ls.length + 2 := by simp [partStart]
   have hend : partStart ls ls.length = enc.length := partStart_length ls
@@ -561,79 +561,79 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
   have hsucc : ∀ i < ls.length, partStart ls (i + 1) = partStart ls i + (ls.getD i []).length :=
     fun i hi => partStart_succ ls hi
   have hGlen : S.graph.encode.length = 2 + 2 * S.graph.m := graph_encode_length _
-  have hp1 : partStart ls 1 = partStart ls 0 + 3 := by rw [hsucc 0 (by omega), hpart0]; rfl
+  have hp1 : partStart ls 1 = partStart ls 0 + 3 := by rw [hsucc 0 (by wr_omega), hpart0]; rfl
   have hp2 : partStart ls 2 = partStart ls 1 + S.graph.encode.length := by
-    rw [hsucc 1 (by omega), hpart1]
+    rw [hsucc 1 (by wr_omega), hpart1]
   have hp3 : partStart ls 3 = partStart ls 2 + S.sites.length := by
-    rw [hsucc 2 (by omega), hpart2]
-  have hp3le := hle 3 (by omega)
+    rw [hsucc 2 (by wr_omega), hpart2]
+  have hp3le := hle 3 (by wr_omega)
   have hlsle : ls.length + 2 ≤ enc.length := by
-    have := hle 0 (by omega); omega
+    have := hle 0 (by wr_omega); wr_omega
   -- the words read by the program
-  have w1 : enc.getD 1 0 = partStart ls 0 := hstart 0 (by omega)
-  have w2 : enc.getD 2 0 = partStart ls 1 := hstart 1 (by omega)
-  have w3 : enc.getD 3 0 = partStart ls 2 := hstart 2 (by omega)
-  have w4 : enc.getD 4 0 = partStart ls 3 := hstart 3 (by omega)
+  have w1 : enc.getD 1 0 = partStart ls 0 := hstart 0 (by wr_omega)
+  have w2 : enc.getD 2 0 = partStart ls 1 := hstart 1 (by wr_omega)
+  have w3 : enc.getD 3 0 = partStart ls 2 := hstart 2 (by wr_omega)
+  have w4 : enc.getD 4 0 = partStart ls 3 := hstart 3 (by wr_omega)
   have ws : enc.getD (partStart ls 0) 0 = s := by
-    have := hword 0 0 (by omega) (by rw [hpart0]; simp)
+    have := hword 0 0 (by wr_omega) (by rw [hpart0]; simp)
     rw [Nat.add_zero] at this; rw [this, hpart0]; rfl
   have wK : enc.getD (partStart ls 0 + 1) 0 = K := by
-    rw [hword 0 1 (by omega) (by rw [hpart0]; simp), hpart0]; rfl
+    rw [hword 0 1 (by wr_omega) (by rw [hpart0]; simp), hpart0]; rfl
   have wn : enc.getD (partStart ls 1) 0 = S.graph.n := by
-    have := hword 1 0 (by omega) (by rw [hpart1]; omega)
+    have := hword 1 0 (by wr_omega) (by rw [hpart1]; wr_omega)
     rw [Nat.add_zero] at this; rw [this, hpart1]; rfl
   have wm : enc.getD (partStart ls 1 + 1) 0 = S.graph.m := by
-    rw [hword 1 1 (by omega) (by rw [hpart1]; omega), hpart1]
+    rw [hword 1 1 (by wr_omega) (by rw [hpart1]; wr_omega), hpart1]
     simp [Graph.encode, encPairs, Graph.m]
   have weS : enc.getD (10 + 2 * s + K) 0 = partStart ls (9 + 2 * s + K) := by
-    rw [show 10 + 2 * s + K = (9 + 2 * s + K) + 1 by omega]; exact hstart _ (by omega)
+    rw [show 10 + 2 * s + K = (9 + 2 * s + K) + 1 by wr_omega]; exact hstart _ (by wr_omega)
   have weE : enc.getD (10 + 2 * s + K + 4 * r) 0 = partStart ls (9 + 2 * s + K + 4 * r) := by
-    rw [show 10 + 2 * s + K + 4 * r = (9 + 2 * s + K + 4 * r) + 1 by omega]
-    exact hstart _ (by omega)
+    rw [show 10 + 2 * s + K + 4 * r = (9 + 2 * s + K + 4 * r) + 1 by wr_omega]
+    exact hstart _ (by wr_omega)
   have wmS : enc.getD (10 + 2 * s + K + K + c - 2) 0 =
       partStart ls (9 + 2 * s + 2 * K + (c - 2)) := by
-    rw [show 10 + 2 * s + K + K + c - 2 = (9 + 2 * s + 2 * K + (c - 2)) + 1 by omega]
-    exact hstart _ (by omega)
+    rw [show 10 + 2 * s + K + K + c - 2 = (9 + 2 * s + 2 * K + (c - 2)) + 1 by wr_omega]
+    exact hstart _ (by wr_omega)
   sep_step
-  rw [getElem_of_getD w1 (by omega)]
+  rw [getElem_of_getD w1 (by wr_omega)]
   sep_step
-  have e := (hns.trans (getElem_of_getD ws (by omega))).symm; subst e
+  have e := (hns.trans (getElem_of_getD ws (by wr_omega))).symm; subst e
   sep_step
-  have e := (hnK.trans (getElem_of_getD wK (by omega))).symm; subst e
+  have e := (hnK.trans (getElem_of_getD wK (by wr_omega))).symm; subst e
   sep_step
-  rw [getElem_of_getD w2 (by omega)]
+  rw [getElem_of_getD w2 (by wr_omega)]
   sep_step
-  rw [getElem_of_getD w3 (by omega)]
+  rw [getElem_of_getD w3 (by wr_omega)]
   sep_step
-  rw [getElem_of_getD w4 (by omega)]
+  rw [getElem_of_getD w4 (by wr_omega)]
   sep_step
-  have e := hgN.trans (getElem_of_getD wn (by omega)); subst e
+  have e := hgN.trans (getElem_of_getD wn (by wr_omega)); subst e
   sep_step
-  have e := hgM.trans (getElem_of_getD wm (by omega)); subst e
+  have e := hgM.trans (getElem_of_getD wm (by wr_omega)); subst e
   have hTcE : 90 * enc.length + 30 * S.graph.n + 300 * r + 500 + idx.cropBudget T_RM = Tc := hTc
   sep_step
   subst hrb
   sep_step
-  have e := heSt.trans (getElem_of_getD weS (by omega)); subst e
+  have e := heSt.trans (getElem_of_getD weS (by wr_omega)); subst e
   sep_step
-  have e := heEnd.trans (getElem_of_getD' (by omega) weE (by omega)); subst e
+  have e := heEnd.trans (getElem_of_getD' (by wr_omega) weE (by wr_omega)); subst e
   sep_step
-  have e := hmSt.trans (getElem_of_getD' (by omega) wmS (by omega)); subst e
+  have e := hmSt.trans (getElem_of_getD' (by wr_omega) wmS (by wr_omega)); subst e
   have hRslice : (enc.drop (partStart ls (9 + 2 * s + K))).take
       (partStart ls (9 + 2 * s + K + 4 * r) - partStart ls (9 + 2 * s + K)) =
       letterRayEdges P (4 * r) := encodeCylinder_rayEdges T hR ac hN P hrK
   have hRlen : partStart ls (9 + 2 * s + K + 4 * r) - partStart ls (9 + 2 * s + K) =
       (letterRayEdges P (4 * r)).length := by
     have h1 := congrArg List.length hRslice
-    have h2 := partStart_mono ls (show 9 + 2 * s + K ≤ 9 + 2 * s + K + 4 * r by omega)
-    have h3 := hle (9 + 2 * s + K + 4 * r) (by omega)
+    have h2 := partStart_mono ls (show 9 + 2 * s + K ≤ 9 + 2 * s + K + 4 * r by wr_omega)
+    have h3 := hle (9 + 2 * s + K + 4 * r) (by wr_omega)
     simp only [List.length_take, List.length_drop] at h1
     rw [← h1]
-    omega
-  have hGL : partStart ls 2 - partStart ls 1 = S.graph.encode.length := by omega
-  have hGle : S.graph.encode.length ≤ enc.length := by omega
+    wr_omega
+  have hGL : partStart ls 2 - partStart ls 1 = S.graph.encode.length := by wr_omega
+  have hGle : S.graph.encode.length ≤ enc.length := by wr_omega
   have hRle : (letterRayEdges P (4 * r)).length ≤ enc.length := by
-    have := hle (9 + 2 * s + K + 4 * r) (by omega); omega
+    have := hle (9 + 2 * s + K + 4 * r) (by wr_omega); wr_omega
   sep_step
   rw [hGL] at hgLen; subst hgLen
   sep_step
@@ -675,40 +675,40 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
         (B + (Tc + rem - (4 + gL + S.graph.m + 4 * r + rL + S.graph.n + bc + B)))))))))))) := by
     conv_lhs => rw [show Tc + rem = 1 + (1 + (gL + (S.graph.m + (4 * r + (rL + (S.graph.n +
       (1 + (1 + (bc + (B + (Tc + rem - (4 + gL + S.graph.m + 4 * r + rL + S.graph.n + bc +
-      B)))))))))))) by omega]
-    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega),
+      B)))))))))))) by wr_omega]
+    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega),
       free_cut (hp + 2) gL _ (hp + 2 + gL) rfl,
       free_cut (hp + 2 + gL) S.graph.m _ (hp + 2 + gL + S.graph.m) rfl,
       free_cut _ (4 * r) _ (hp + 2 + gL + S.graph.m + 4 * r) rfl,
       free_cut _ rL _ (hp + 2 + gL + S.graph.m + 4 * r + rL) rfl,
       free_cut _ S.graph.n _ (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n) rfl,
       free_cut _ 1 _ (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 1) rfl,
-      free_cut _ 1 _ (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2) (by omega),
+      free_cut _ 1 _ (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2) (by wr_omega),
       free_cut _ bc _ (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 + bc) rfl,
       free_one, free_one, free_one, free_one]
     simp only [Assn.free]
   sep_apply hfree
   -- the three copies
   have hGslice : (enc.drop (partStart ls 1)).take gL = S.graph.encode := by
-    have h := encodeCylinder_part T hR ac hN P (i := 1) (by omega)
-    rw [show (1 : ℕ) + 1 = 2 from rfl, show partStart ls 2 - partStart ls 1 = gL by omega] at h
+    have h := encodeCylinder_part T hR ac hN P (i := 1) (by wr_omega)
+    rw [show (1 : ℕ) + 1 = 2 from rfl, show partStart ls 2 - partStart ls 1 = gL by wr_omega] at h
     rw [hpart1] at h
     exact h
   have hmlen : (ls.getD (9 + 2 * s + 2 * K + (c - 2)) []).length = S.graph.m := by
-    rw [cylParts_getD_mask T hR ac hN P ⟨c - 2, by omega⟩, TracedMap.innerMask_length]
+    rw [cylParts_getD_mask T hR ac hN P ⟨c - 2, by wr_omega⟩, TracedMap.innerMask_length]
   have hMslice : (enc.drop (partStart ls (9 + 2 * s + 2 * K + (c - 2)))).take S.graph.m =
       idx.mask := by
-    have h := encodeCylinder_part T hR ac hN P (i := 9 + 2 * s + 2 * K + (c - 2)) (by omega)
-    rw [hsucc _ (by omega), hmlen, Nat.add_sub_cancel_left] at h
+    have h := encodeCylinder_part T hR ac hN P (i := 9 + 2 * s + 2 * K + (c - 2)) (by wr_omega)
+    rw [hsucc _ (by wr_omega), hmlen, Nat.add_sub_cancel_left] at h
     exact h
   have hMle : partStart ls (9 + 2 * s + 2 * K + (c - 2)) + S.graph.m ≤ enc.length := by
-    have := hle (9 + 2 * s + 2 * K + (c - 2) + 1) (by omega)
-    rw [hsucc _ (by omega), hmlen] at this
+    have := hle (9 + 2 * s + 2 * K + (c - 2) + 1) (by wr_omega)
+    rw [hsucc _ (by wr_omega), hmlen] at this
     exact this
   have hRle2 : partStart ls (9 + 2 * s + K) + rL ≤ enc.length := by
-    have := hle (9 + 2 * s + K + 4 * r) (by omega)
-    have := partStart_mono ls (show 9 + 2 * s + K ≤ 9 + 2 * s + K + 4 * r by omega)
-    omega
+    have := hle (9 + 2 * s + K + 4 * r) (by wr_omega)
+    have := partStart_mono ls (show 9 + 2 * s + K ≤ 9 + 2 * s + K + 4 * r by wr_omega)
+    wr_omega
   have hRslice' : (enc.drop (partStart ls (9 + 2 * s + K))).take rL = letterRayEdges P (4 * r) := by
     rw [← hRlen]; exact hRslice
   have hr1 : (List.replicate gL (0 : ℕ)).length = gL := List.length_replicate
@@ -732,21 +732,21 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
   have hendsPre : ∀ j < 4 * r, 10 + 2 * s + j < enc.length ∧
       enc.getD (10 + 2 * s + j) 0 < enc.length := by
     intro j hj
-    refine ⟨by omega, ?_⟩
-    rw [show 10 + 2 * s + j = (9 + 2 * s + j) + 1 by omega, hstart _ (by omega)]
-    exact encodeCylinder_start_lt T hR ac hN P (by omega)
-      (by rw [cylParts_getD_rayVerts T hR ac hN P ⟨j, by omega⟩]; exact (hP.isPath _).1)
+    refine ⟨by wr_omega, ?_⟩
+    rw [show 10 + 2 * s + j = (9 + 2 * s + j) + 1 by wr_omega, hstart _ (by wr_omega)]
+    exact encodeCylinder_start_lt T hR ac hN P (by wr_omega)
+      (by rw [cylParts_getD_rayVerts T hR ac hN P ⟨j, by wr_omega⟩]; exact (hP.isPath _).1)
   sep_step from (enc, 10 + 2 * s, 4 * r)
   have hX := encodeCylinder_ends T hR ac hN P hP hrK
   sep_apply (show Assn.list (hp + 2 + gL + S.graph.m) (endsWords enc (10 + 2 * s) (4 * r)) =
       Assn.list (hp + 2 + gL + S.graph.m) (letterX P (4 * r)) by rw [hX])
-  have hXlen : (letterX P (4 * r)).length = 4 * r := by simp [letterX]; omega
-  have hsl : partStart ls 3 - partStart ls 2 = S.sites.length := by omega
+  have hXlen : (letterX P (4 * r)).length = 4 * r := by simp [letterX]; wr_omega
+  have hsl : partStart ls 3 - partStart ls 2 = S.sites.length := by wr_omega
   have hsitesPre : ∀ i < S.sites.length, partStart ls 2 + i < enc.length ∧
       enc.getD (partStart ls 2 + i) 0 = S.sites.getD i 0 := by
     intro i hi
-    refine ⟨by omega, ?_⟩
-    rw [hword 2 i (by omega) (by rw [hpart2]; exact hi), hpart2]
+    refine ⟨by wr_omega, ?_⟩
+    rw [hword 2 i (by wr_omega) (by rw [hpart2]; exact hi), hpart2]
   have hXn : ∀ v ∈ letterX P (4 * r), v < S.graph.n := by
     intro v hv
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp (letterX_sub hv)
@@ -757,10 +757,10 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
   -- the pairing of the letter
   sep_step
   have hq1 : hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 +
-      SurfaceWord.blockCount [letterOfDigit (1 - ℓ.code)] * r < 2 ^ w := by rw [hbc]; omega
+      SurfaceWord.blockCount [letterOfDigit (1 - ℓ.code)] * r < 2 ^ w := by rw [hbc]; wr_omega
   have hq2 : 0 + SurfaceWord.blockCount [letterOfDigit (1 - ℓ.code)] * r < 2 ^ w := by
-    rw [hbc]; omega
-  have hw4 : 4 < 2 ^ w := by omega
+    rw [hbc]; wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   sep_apply (show Assn.free (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2) bc ≤
       Assn.block (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2)
         (SurfaceWord.blockCount [letterOfDigit (1 - ℓ.code)] * r) by
@@ -778,7 +778,7 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
     have := length_pairWords (surfaceWordPairsAux [ℓ] r 0)
     rw [hpw] at this
     show bc / 2 = (surfaceWordPairsAux [ℓ] r 0).length
-    omega
+    wr_omega
   have hms : encodeMatchings [idx.pairs] =
       1 :: bc / 2 :: pairWords (surfaceWordPairsAux [ℓ] r 0) := by
     rw [hhalf]
@@ -804,18 +804,18 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
     rw [List.mem_singleton] at hm
     rw [hm, hXlen]
     exact isPartialMatching_letter ℓ r
-  have hmsl : (encodeMatchings [idx.pairs]).length = 2 + bc := by rw [hms]; simp [hpw]; omega
-  have hgfit : hp + 2 + S.graph.encode.length < 2 ^ w := by rw [hgL]; omega
+  have hmsl : (encodeMatchings [idx.pairs]).length = 2 + bc := by rw [hms]; simp [hpw]; wr_omega
+  have hgfit : hp + 2 + S.graph.encode.length < 2 ^ w := by rw [hgL]; wr_omega
   have hxfit : hp + 2 + gL + S.graph.m + (letterX P (4 * r)).length < 2 ^ w := by
-    rw [hXlen]; omega
+    rw [hXlen]; wr_omega
   have hmsfit : hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n +
-      (encodeMatchings [idx.pairs]).length < 2 ^ w := by rw [hmsl]; omega
+      (encodeMatchings [idx.pairs]).length < 2 ^ w := by rw [hmsl]; wr_omega
   have hbud : cropTestBudget T_RM (letterX P (4 * r)).length [idx.pairs].length
       (encodeConcreteRows ([idx.pairs].map
         (matchingConcreteRow (letterX P (4 * r)).length))).length
       (S.graph.size + (letterRayEdges P (4 * r)).length) = B := hB
   have hbudfit : hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 + bc + B +
-      (Tc + rem - (4 + gL + S.graph.m + 4 * r + rL + S.graph.n + bc + B)) < 2 ^ w := by omega
+      (Tc + rem - (4 + gL + S.graph.m + 4 * r + rL + S.graph.n + bc + B)) < 2 ^ w := by wr_omega
   rw [← hbud] at hbudfit ⊢
   sep_step from (S.graph, idx.mask, letterRayEdges P (4 * r), letterDelV S (letterX P (4 * r)),
     letterX P (4 * r), [idx.pairs], Tc + rem - (4 + gL + S.graph.m + 4 * r + rL + S.graph.n + bc +
@@ -830,25 +830,25 @@ theorem letterTest_meets {w : ℕ} {p : Program} {f copyP endsP delP pairsP crop
   sep_step
   sep_step
   sep_apply join_cell (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 + bc + 1) outPtr
-    (allowedPairsWords res).length (by omega)
+    (allowedPairsWords res).length (by wr_omega)
   sep_apply join_cell (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 + bc) outPtr outPtr
-    (by omega)
+    (by wr_omega)
   sep_apply join_block (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n)
     (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n + 2 + bc) outPtr
-    (encodeMatchings [idx.pairs]) (by rw [hmsl]; omega) (by omega)
+    (encodeMatchings [idx.pairs]) (by rw [hmsl]; wr_omega) (by wr_omega)
   sep_apply join_block (hp + 2 + gL + S.graph.m + 4 * r + rL)
     (hp + 2 + gL + S.graph.m + 4 * r + rL + S.graph.n) outPtr
-    (letterDelV S (letterX P (4 * r))) (by rw [hdell]) (by omega)
+    (letterDelV S (letterX P (4 * r))) (by rw [hdell]) (by wr_omega)
   sep_apply join_block (hp + 2 + gL + S.graph.m + 4 * r)
     (hp + 2 + gL + S.graph.m + 4 * r + rL) outPtr
-    (letterRayEdges P (4 * r)) (by rw [hrL]) (by omega)
+    (letterRayEdges P (4 * r)) (by rw [hrL]) (by wr_omega)
   sep_apply join_block (hp + 2 + gL + S.graph.m)
     (hp + 2 + gL + S.graph.m + 4 * r) outPtr
-    (letterX P (4 * r)) (by rw [hXlen]) (by omega)
+    (letterX P (4 * r)) (by rw [hXlen]) (by wr_omega)
   sep_apply join_block (hp + 2 + gL) (hp + 2 + gL + S.graph.m) outPtr
-    idx.mask (by rw [hmaskl]) (by omega)
-  sep_apply join_block (hp + 2) (hp + 2 + gL) outPtr S.graph.encode (by rw [hgL]) (by omega)
-  sep_apply free_split v rem _ (by omega)
+    idx.mask (by rw [hmaskl]) (by wr_omega)
+  sep_apply join_block (hp + 2) (hp + 2 + gL) outPtr S.graph.encode (by rw [hgL]) (by wr_omega)
+  sep_apply free_split v rem _ (by wr_omega)
   sep_run
 
 end MinorDecomp

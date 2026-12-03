@@ -232,13 +232,13 @@ public theorem lhRing8Lists_meets {w : ℕ} {p : Program}
   rcases inp with ⟨x, pXb0, pXb1, pYb0, pYb1, pW1, pW2, pW3, pW4, pS10, pS11, pS20, pS21,
     pIn0, pIn1, pIn2, pIn3, pIn4, pIn5, pIn6, pIn7⟩
   dsimp only [lhRing8ListsCost] at *
-  set I := lhRing8InnerEdgeList x
-  set O0 := lhRing8Outer03List x
-  set O1 := lhRing8Outer47List x
-  set R := lhRing8RadialEdgeList x
+  wr_set I := lhRing8InnerEdgeList x
+  wr_set O0 := lhRing8Outer03List x
+  wr_set O1 := lhRing8Outer47List x
+  wr_set R := lhRing8RadialEdgeList x
   have hEL : (lhRing8Edges x).flatten.length =
       I.flatten.length + O0.flatten.length + O1.flatten.length + R.flatten.length := by
-    simp [lhRing8Edges, I, O0, O1, R]; omega
+    simp [lhRing8Edges, I, O0, O1, R]; wr_omega
   have hEL' : (lhRing8Edges x).flatten.length =
       (lhRing8InnerEdgeList x).flatten.length + (lhRing8Outer03List x).flatten.length +
       (lhRing8Outer47List x).flatten.length + (lhRing8RadialEdgeList x).flatten.length := hEL
@@ -285,7 +285,7 @@ public theorem lhRing8Lists_meets {w : ℕ} {p : Program}
     simp [lhRing8Edges, I, O0, O1, R]
   have hlenEq : (I.flatten ++ O0.flatten ++ O1.flatten).length + R.flatten.length =
       (lhRing8Edges x).flatten.length := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   have hmergeOff :
       Assn.list pOff25 (0 :: lhEdgeOffsAfter 0 I) *
       Assn.list (pOff25 + 9) (lhEdgeOffsAfter I.flatten.length O0) *

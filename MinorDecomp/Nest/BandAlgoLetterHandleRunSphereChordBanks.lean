@@ -271,13 +271,13 @@ private lemma banks_one_le_block_cb (hp : ℕ) (rc : LetterCrossRectDet) :
     Assn.list hp Xb * Assn.list (hp + Xb.length) Yb * Assn.list (hp + Xb.length + Yb.length) Lam ≤
       Assn.block hp (lhRunSphChordBanksOneSpace rc) := by
   dsimp only
-  set Xb := [rc.x1] ++ rc.inX ++ [rc.xR]
-  set Yb := [rc.yR] ++ rc.inY ++ [rc.y1]
-  set Lam := Xb ++ rc.inR ++ Yb ++ rc.inL
+  wr_set Xb := [rc.x1] ++ rc.inX ++ [rc.xR]
+  wr_set Yb := [rc.yR] ++ rc.inY ++ [rc.y1]
+  wr_set Lam := Xb ++ rc.inR ++ Yb ++ rc.inL
   have hS : Xb.length + Yb.length + Lam.length = lhRunSphChordBanksOneSpace rc := by
     simp only [Xb, Yb, Lam, lhRunSphChordBanksOneSpace, List.length_append, List.length_cons,
       List.length_nil]
-    omega
+    wr_omega
   calc Assn.list hp Xb * Assn.list (hp + Xb.length) Yb * Assn.list (hp + Xb.length + Yb.length) Lam
         ≤ Assn.block hp Xb.length * Assn.block (hp + Xb.length) Yb.length *
           Assn.block (hp + Xb.length + Yb.length) Lam.length :=
@@ -321,12 +321,12 @@ theorem lhRunSphChordBanks_meets {w : ℕ} {p : Program} {fn bankOneP omegaP : �
     hpCr, hpR0, hpR1, hpRfA, hpOmG, hpT0A, hpT1A,
     hpX0, hpR0p, hpY0, hpL0, hpX1, hpR1p, hpY1, hpL1, hhpW, hpM0, hpM14, hw4⟩
   dsimp only [lhRunSphChordBanksSpace, lhRunSphChordBanksCost] at *
-  set Xb0 := [rc0.x1] ++ rc0.inX ++ [rc0.xR]
-  set Yb0 := [rc0.yR] ++ rc0.inY ++ [rc0.y1]
-  set Lam0 := Xb0 ++ rc0.inR ++ Yb0 ++ rc0.inL
-  set Xb1 := [rc1.x1] ++ rc1.inX ++ [rc1.xR]
-  set Yb1 := [rc1.yR] ++ rc1.inY ++ [rc1.y1]
-  set Lam1 := Xb1 ++ rc1.inR ++ Yb1 ++ rc1.inL
+  wr_set Xb0 := [rc0.x1] ++ rc0.inX ++ [rc0.xR]
+  wr_set Yb0 := [rc0.yR] ++ rc0.inY ++ [rc0.y1]
+  wr_set Lam0 := Xb0 ++ rc0.inR ++ Yb0 ++ rc0.inL
+  wr_set Xb1 := [rc1.x1] ++ rc1.inX ++ [rc1.xR]
+  wr_set Yb1 := [rc1.yR] ++ rc1.inY ++ [rc1.y1]
+  wr_set Lam1 := Xb1 ++ rc1.inR ++ Yb1 ++ rc1.inL
   sep_apply banks_in_unfold_cb
     ⟨rc0, rc1, Ω_g, M_A, holeOut, dCr, dRc0, dRc1, dRfA,
       pOmG, pT0A, pT1A, pInX0, pInR0, pInY0, pInL0, pInX1, pInR1, pInY1, pInL1⟩
@@ -340,7 +340,7 @@ theorem lhRunSphChordBanks_meets {w : ℕ} {p : Program} {fn bankOneP omegaP : �
   rw [hhp1]
   -- Call 2: bankOneP for rc1
   sep_step from (⟨rc1, dRc1, pInX1, pInR1, pInY1, pInL1⟩ : LhRunSphChordBanksOneInput)
-  have hhp2Eq : hp2 = hp + lhRunSphChordBanksOneSpace rc0 + lhRunSphChordBanksOneSpace rc1 := by omega
+  have hhp2Eq : hp2 = hp + lhRunSphChordBanksOneSpace rc0 + lhRunSphChordBanksOneSpace rc1 := by wr_omega
   rw [hhp2Eq]
   -- Call 3: omegaP
   have hOmV : LhRunSphChordOmegaValid w
@@ -349,9 +349,9 @@ theorem lhRunSphChordBanks_meets {w : ℕ} {p : Program} {fn bankOneP omegaP : �
         M_A, holeOut, dCr, dRc0, dRc1, dRfA, pOmG, pT0A, pT1A⟩
       pCrop pRect0 pRect1 pRefA
       (hp + lhRunSphChordBanksOneSpace rc0 + lhRunSphChordBanksOneSpace rc1) pMeta0 pMeta14 :=
-    ⟨hdCrL, by dsimp only; omega, by dsimp only; omega, hdRfAL, hc8, hc12, hc47, hrf2, hrf3, hr0_5, hr0_7, hr1_5, hr1_7,
+    ⟨hdCrL, by dsimp only; wr_omega, by dsimp only; wr_omega, hdRfAL, hc8, hc12, hc47, hrf2, hrf3, hr0_5, hr0_7, hr1_5, hr1_7,
       hpt1, hpt2, hpt3, hpt4, hx1A, hyRA, hx1B, hyRB,
-      hpCr, hpR0, hpR1, hpRfA, hpOmG, hpT0A, hpT1A, by dsimp only; omega, hpM0, hpM14, hw4⟩
+      hpCr, hpR0, hpR1, hpRfA, hpOmG, hpT0A, hpT1A, by dsimp only; wr_omega, hpM0, hpM14, hw4⟩
   sep_step from (⟨Ω_g, rc0.x1, rc0.yR, rc1.x1, rc1.yR,
       Xb0.length, Yb0.length, Lam0.length, Xb1.length, Yb1.length, Lam1.length,
       M_A, holeOut, dCr, dRc0, dRc1, dRfA, pOmG, pT0A, pT1A⟩ : LhRunSphChordOmegaInput)
@@ -407,7 +407,7 @@ theorem lhRunSphChordBanks_meets {w : ℕ} {p : Program} {fn bankOneP omegaP : �
             (lhRunSphChordOmegaSpace Ω_g.length)]
   refine SE.ret (v := hp + (lhRunSphChordBanksOneSpace rc0 + lhRunSphChordBanksOneSpace rc1 +
       lhRunSphChordOmegaSpace Ω_g.length)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pCrop, pRect0, pRect1, pRefA, hp, pMeta0, pMeta14, junk
   dsimp only [lhRunSphChordBanksOutAssn, lhRunSphChordBanksMeta0, lhRunSphChordBanksMeta14]
   sep_entail

@@ -93,10 +93,10 @@ concrete traced map `T` (`diskTracedMap`), verifies `readCoreCellVal`, all layer
 public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ} (hσ : 10 ≤ σ)
     {Z : Finset ℕ} (W₀ : Wall G (claim13AHeight p (6 * σ + 21)) (claim13AHeight p (6 * σ + 21)))
     (a : Fin (claim13AT p))
-    (hdisjZ : Disjoint (candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
+    (hdisjZ : Disjoint (candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).verts (Z : Set ℕ))
     {M_comp : List ℕ} {B_bag : Finset ℕ} {R_ind : Rendition}
     (hFT : FlatTestResult
-      ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ)
+      ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ)
       M_comp B_bag (some R_ind))
     (d : WallDesc)
     (hdQ : d.Q = claim13AHeight p (6 * σ + 21))
@@ -108,14 +108,14 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
     (hdbt : d.bt = wallBranchTable W₀)
     (eToC isNode : List ℕ)
     (heToC_len : eToC.length =
-      ((candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m)
+      ((candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a).toDeleteVerts hdisjZ).compassGraph.m)
     (heToC : ∀ i : Fin (relabelRendToCompass (inducedOrigV (deleteVertsGraph G Z) M_comp) R_ind).cells.length,
       ∀ e ∈ (relabelRendToCompass (inducedOrigV (deleteVertsGraph G Z) M_comp) R_ind).cells[i].edges,
         eToC.getD e 0 = i.1)
     (hisN_len : isNode.length = G.n)
     (hisN : ∀ v < G.n, isNode.getD v 0 ≠ 0 ↔
       (relabelRendToCompass (inducedOrigV (deleteVertsGraph G Z) M_comp) R_ind).map.IsNode v) :
-    let B := candSubwallInterior (by omega : 3 ≤ 6 * σ + 21) W₀ a
+    let B := candSubwallInterior (by wr_omega : 3 ≤ 6 * σ + 21) W₀ a
     let B_Z := B.toDeleteVerts hdisjZ
     let origV := inducedOrigV (deleteVertsGraph G Z) M_comp
     let origE := inducedOrigE (deleteVertsGraph G Z) M_comp
@@ -154,14 +154,14 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
           (layerRawEs d gToComp ℓ).length ≤ G.n ∧
           (∀ v ∈ layerRawVs d ℓ, v < G.n) ∧
           (∀ e ∈ layerRawEs d gToComp ℓ, e < B_Z.compassGraph.m ∧ eToC.getD e 0 < R0.cells.length)) ∧
-        (∃ (hGe : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp 2 (by omega) (by omega)))
-           (hAve : Rendition.AvoidsCenter R_cyl (C_comp 2 (by omega) (by omega)))
-           (hG3 : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp 3 (by omega) (by omega)))
-           (hAv3 : Rendition.AvoidsCenter R_cyl (C_comp 3 (by omega) (by omega)))
-           (hGw : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp (σ + 5) (by omega) (by omega)))
-           (hAvw : Rendition.AvoidsCenter R_cyl (C_comp (σ + 5) (by omega) (by omega)))
-           (hG6 : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp (σ + 6) (by omega) (by omega)))
-           (hAv6 : Rendition.AvoidsCenter R_cyl (C_comp (σ + 6) (by omega) (by omega))),
+        (∃ (hGe : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp 2 (by wr_omega) (by wr_omega)))
+           (hAve : Rendition.AvoidsCenter R_cyl (C_comp 2 (by wr_omega) (by wr_omega)))
+           (hG3 : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp 3 (by wr_omega) (by wr_omega)))
+           (hAv3 : Rendition.AvoidsCenter R_cyl (C_comp 3 (by wr_omega) (by wr_omega)))
+           (hGw : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp (σ + 5) (by wr_omega) (by wr_omega)))
+           (hAvw : Rendition.AvoidsCenter R_cyl (C_comp (σ + 5) (by wr_omega) (by wr_omega)))
+           (hG6 : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp (σ + 6) (by wr_omega) (by wr_omega)))
+           (hAv6 : Rendition.AvoidsCenter R_cyl (C_comp (σ + 6) (by wr_omega) (by wr_omega))),
           T.SeparatesCenter (T.fullTrace hR_cyl hGe hAve) ∧
           (∀ c ∈ T.fullTrace hR_cyl hGe hAve, ∃ v, T.map.lab c = some v) ∧
           (∀ v ∈ B_Z.perimeterVerts,
@@ -182,7 +182,7 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
   intro B B_Z origV origE gToComp R0 R i_core R_cyl M₀ M_fin C_comp td eIdx
   have hGdel : (deleteVertsGraph G Z).IsValid := fun e he => hG e (List.mem_filter.mp he).1
   obtain ⟨hR, hOrd, hR_map, hR_out, _, ⟨hR_len, hR_cells⟩, hR_lab, hR_fl⟩ :=
-    relabelRendToCompassGhost_spec hGdel (by omega : 2 ≤ 6 * σ + 21) B_Z hFT
+    relabelRendToCompassGhost_spec hGdel (by wr_omega : 2 ≤ 6 * σ + 21) B_Z hFT
   have hMlen : M_comp.length = G.n := hFT.1
   have hM : markSet M_comp = B_Z.compassVerts := hFT.2.1
   have heToC_R : ∀ i : Fin R.cells.length, ∀ e ∈ R.cells[i].edges, eToC.getD e 0 = i.1 := by
@@ -232,9 +232,9 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
     obtain ⟨hV, hCyc, hGnd⟩ := layerCycleComp_spec hG hσ W₀ a hdisjZ hMlen hM hR hOrd d
       hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt h1 h2
     obtain ⟨_, hgLen, _, _, _, _, _, _⟩ :=
-      invEdgeTable_compEdgeToG_inv hG (by omega : 2 ≤ 6 * σ + 21) B hdisjZ hMlen hM
+      invEdgeTable_compEdgeToG_inv hG (by wr_omega : 2 ≤ 6 * σ + 21) B hdisjZ hMlen hM
     obtain ⟨hWCV, _, _⟩ := layerRaw_eq_layerCycle hσ W₀ a d hdQ hdr hdj hdh hdHV hdHE hdVV hdVE hdbt
-      gToComp (le_of_eq hgLen.symm) (by omega : 2 * ℓ + 2 < 6 * σ + 21)
+      gToComp (le_of_eq hgLen.symm) (by wr_omega : 2 * ℓ + 2 < 6 * σ + 21)
     have hv_lt : ∀ v ∈ (C_comp ℓ h1 h2).verts, v < G.n := fun v hv => hCyc.2.2.2.2.1 v hv
     have hlen_le : (layerRawEs d gToComp ℓ).length ≤ G.n := by
       have hsub : (C_comp ℓ h1 h2).verts.toFinset ⊆ Finset.range G.n := fun v hv =>
@@ -242,7 +242,7 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
       have hcard : (C_comp ℓ h1 h2).verts.length ≤ G.n := by
         rw [← List.toFinset_card_of_nodup hCyc.2.2.1]; exact le_trans (Finset.card_le_card hsub) (by simp)
       have hev : (layerRawEs d gToComp ℓ).length = (layerRawVs d ℓ).length := hCyc.2.1
-      change (layerRawVs d ℓ).length ≤ G.n at hcard; omega
+      change (layerRawVs d ℓ).length ≤ G.n at hcard; wr_omega
     have he_ok : ∀ e ∈ layerRawEs d gToComp ℓ, e < B_Z.compassGraph.m ∧ eToC.getD e 0 < R0.cells.length := by
       intro e he
       rcases List.mem_iff_getElem.mp he with ⟨k, hk, rfl⟩
@@ -251,8 +251,8 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
       let j_cell := Rendition.cellOfEdge hR hlt_m
       rw [heToC_R j_cell _ (Rendition.cellOfEdge_mem hR hlt_m)]; exact hR_len ▸ j_cell.2
     exact ⟨hV, hCyc, hGnd, by simpa only [hdh] using hWCV, hlen_le, hv_lt, he_ok⟩
-  have hcore_mem : ∀ h : 0 < (C_comp (σ + 7) (by omega) le_rfl).edges.length,
-      (C_comp (σ + 7) (by omega) le_rfl).edges[0]'h ∈ (R.cells[i_core]'hi_core_R).edges := by
+  have hcore_mem : ∀ h : 0 < (C_comp (σ + 7) (by wr_omega) le_rfl).edges.length,
+      (C_comp (σ + 7) (by wr_omega) le_rfl).edges[0]'h ∈ (R.cells[i_core]'hi_core_R).edges := by
     intro _
     have hfin : (⟨i_core, hi_core_R⟩ : Fin R.cells.length) = i_core_fin := Fin.ext hi_core_eq
     rw [show R.cells[i_core]'hi_core_R = R.cells[i_core_fin] from congrArg (fun j : Fin R.cells.length => R.cells[j]) hfin]
@@ -260,10 +260,10 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
   obtain ⟨hsep, hnest⟩ := Wall.layer_nest_in_compass_of_tracedMap hσ B_Z hR hOrd C_comp
     (fun ℓ h1 h2 => ⟨(hC_all ℓ h1 h2).1, (hC_all ℓ h1 h2).2.1, (hC_all ℓ h1 h2).2.2.1⟩)
     ⟨i_core, hi_core_R⟩ hcore_mem T
-  obtain ⟨hGe, hAve, hsep_e, hlab_e, hper_e⟩ := hsep 2 (by omega) (by omega)
-  obtain ⟨hG3, hAv3, _, hlab_3, _⟩ := hsep 3 (by omega) (by omega)
-  obtain ⟨hGw, hAvw, hsep_w, hlab_w, _⟩ := hsep (σ + 5) (by omega) (by omega)
-  obtain ⟨hG6, hAv6, _, hlab_6, _⟩ := hsep (σ + 6) (by omega) (by omega)
+  obtain ⟨hGe, hAve, hsep_e, hlab_e, hper_e⟩ := hsep 2 (by wr_omega) (by wr_omega)
+  obtain ⟨hG3, hAv3, _, hlab_3, _⟩ := hsep 3 (by wr_omega) (by wr_omega)
+  obtain ⟨hGw, hAvw, hsep_w, hlab_w, _⟩ := hsep (σ + 5) (by wr_omega) (by wr_omega)
+  obtain ⟨hG6, hAv6, _, hlab_6, _⟩ := hsep (σ + 6) (by wr_omega) (by wr_omega)
   have htr_eq : ∀ ℓ (h1 : 1 ≤ ℓ) (h2 : ℓ ≤ σ + 7)
       (hGl : Rendition.IsGrounded B_Z.compassSociety R_cyl (C_comp ℓ h1 h2))
       (hAvl : Rendition.AvoidsCenter R_cyl (C_comp ℓ h1 h2)),
@@ -296,12 +296,12 @@ public theorem lemma131_concrete_stage1 {G : Graph} (hG : G.IsValid) {p σ : ℕ
     hT_out.trans hR_out, hT_cen_eq, hT_shr_eq, hC_all,
     hGe, hAve, hG3, hAv3, hGw, hAvw, hG6, hAv6,
     hsep_e, hlab_e, hper_e, hsep_w, hlab_w, hlab_3, hlab_6,
-    hnest 2 (σ + 5) (by omega) (by omega) (by omega) hGe hAve hGw hAvw,
-    hnest 2 3 (by omega) (by omega) (by omega) hGe hAve hG3 hAv3,
-    hnest (σ + 5) (σ + 6) (by omega) (by omega) (by omega) hGw hAvw hG6 hAv6,
-    hnest 2 (σ + 6) (by omega) (by omega) (by omega) hGe hAve hG6 hAv6,
-    htr_eq 2 (by omega) (by omega) hGe hAve,
-    htr_eq (σ + 5) (by omega) (by omega) hGw hAvw⟩
+    hnest 2 (σ + 5) (by wr_omega) (by wr_omega) (by wr_omega) hGe hAve hGw hAvw,
+    hnest 2 3 (by wr_omega) (by wr_omega) (by wr_omega) hGe hAve hG3 hAv3,
+    hnest (σ + 5) (σ + 6) (by wr_omega) (by wr_omega) (by wr_omega) hGw hAvw hG6 hAv6,
+    hnest 2 (σ + 6) (by wr_omega) (by wr_omega) (by wr_omega) hGe hAve hG6 hAv6,
+    htr_eq 2 (by wr_omega) (by wr_omega) hGe hAve,
+    htr_eq (σ + 5) (by wr_omega) (by wr_omega) hGw hAvw⟩
 
 /-! ## 2. Parameter-Linear Space/Time Budget and Computable Constant -/
 
@@ -344,16 +344,16 @@ public theorem lemma131Budget_le (C_disk p σ : ℕ) (G : Graph) :
   have hCA : claim13ABudgetNM C_disk p G.n G.m ≤ claim13ABudgetNM C_disk p 1 1 * (G.n + G.m + 1) :=
     claim13ABudget_le C_disk p G
   have hrB : flatTestCoreBudgetNM C_disk G.n G.m ≤ flatTestCoreBudgetNM C_disk 1 1 * (G.n + G.m + 1) := by
-    unfold flatTestCoreBudgetNM; nlinarith
+    unfold flatTestCoreBudgetNM; wr_nlinarith
   have hQ2 : wallStateHeight p σ * wallStateHeight p σ ≤
       wallStateHeight p σ * wallStateHeight p σ * (G.n + G.m + 1) :=
-    Nat.le_mul_of_pos_right _ (by omega)
-  have hS2 : σ * σ ≤ σ * σ * (G.n + G.m + 1) := Nat.le_mul_of_pos_right _ (by omega)
-  have hSn : σ * G.n ≤ σ * (G.n + G.m + 1) := Nat.mul_le_mul_left σ (by omega)
-  have hS1 : σ ≤ σ * (G.n + G.m + 1) := Nat.le_mul_of_pos_right _ (by omega)
+    Nat.le_mul_of_pos_right _ (by wr_omega)
+  have hS2 : σ * σ ≤ σ * σ * (G.n + G.m + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have hSn : σ * G.n ≤ σ * (G.n + G.m + 1) := Nat.mul_le_mul_left σ (by wr_omega)
+  have hS1 : σ ≤ σ * (G.n + G.m + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   unfold lemma131Budget lemma131Const lemma131BudgetNM lemma131SpaceNM lemma131TimeNM Graph.size
   dsimp only
-  nlinarith
+  wr_nlinarith
 
 private lemma c1_comp_add {α : Type*} [Primcodable α] {f g : α → ℕ}
     (hf : Computable f) (hg : Computable g) : Computable (fun x => f x + g x) :=

@@ -147,14 +147,14 @@ public theorem lpRunSpheresSphAt_meets {w : ℕ} {p : Program} {fn sphP : ℕ}
   generalize hRD : lpRunRectDesc z.I z.st ptRect = RD at *
   generalize hFD : lpRunRefBandDesc z.I z.st ptRef = FD at *
   generalize hYD : lpRunCyclesDesc z.I z.st ptCyc = YD at *
-  have h3n : 3 * x.pl.n + 2 < 2 ^ w := by have := hok.hSL; omega
+  have h3n : 3 * x.pl.n + 2 < 2 ^ w := by have := hok.hSL; wr_omega
   iterate 5 sep_step
   subst hpInV hpInE hpCV hpCE hpScr
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hcS (by omega) v1; clear hcS
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hcE (by omega) v2; clear hcE
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hcS (by wr_omega) v1; clear hcS
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hcE (by wr_omega) v2; clear hcE
   sep_step
-  obtain rfl := lpRunSphAt_ld (j := 19 + 2 * o) (by omega) hpSide (by omega) rfl; clear hpSide
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hnSide (by omega) v3; clear hnSide
+  obtain rfl := lpRunSphAt_ld (j := 19 + 2 * o) (by wr_omega) hpSide (by wr_omega) rfl; clear hpSide
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hnSide (by wr_omega) v3; clear hnSide
   sep_step; rw [← List.getD_eq_getElem _ 0]
   sep_step; rw [← List.getD_eq_getElem _ 0]
   sep_step; rw [← List.getD_eq_getElem _ 0]
@@ -168,24 +168,24 @@ public theorem lpRunSpheresSphAt_meets {w : ℕ} {p : Program} {fn sphP : ℕ}
   sep_step; rw [← List.getD_eq_getElem _ 0]
   sep_step; rw [← List.getD_eq_getElem _ 0]
   sep_step; rw [← List.getD_eq_getElem _ 0]
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 15 + o) (by omega) hpGap (by omega) rfl; clear hpGap
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 15 + o) (by wr_omega) hpGap (by wr_omega) rfl; clear hpGap
   sep_step; rw [← List.getD_eq_getElem _ 0, v4]
   sep_step; rw [← List.getD_eq_getElem _ 0, v5]
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hfOpen (by omega) v6; clear hfOpen
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hfOpen (by wr_omega) v6; clear hfOpen
   sep_step; rw [← List.getD_eq_getElem _ 0, v7]
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hnGap (by omega) v8; clear hnGap
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 4 * o) (by omega) hpDVF (by omega) rfl; clear hpDVF
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hnGap (by wr_omega) v8; clear hnGap
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 4 * o) (by wr_omega) hpDVF (by wr_omega) rfl; clear hpDVF
   sep_step
-  obtain rfl := lpRunSphAt_ld (j := 4 * o + 1) (by omega) hpDVO (by omega) rfl; clear hpDVO
+  obtain rfl := lpRunSphAt_ld (j := 4 * o + 1) (by wr_omega) hpDVO (by wr_omega) rfl; clear hpDVO
   sep_step
-  obtain rfl := lpRunSphAt_ld (j := 4 * o + 2) (by omega) hpDEF (by omega) rfl; clear hpDEF
+  obtain rfl := lpRunSphAt_ld (j := 4 * o + 2) (by wr_omega) hpDEF (by wr_omega) rfl; clear hpDEF
   sep_step
-  obtain rfl := lpRunSphAt_ld (j := 4 * o + 3) (by omega) hpDEO (by omega) rfl; clear hpDEO
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 8 + 2 * o) (by omega) hpGF (by omega) rfl; clear hpGF
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 9 + 2 * o) (by omega) hpGO (by omega) rfl; clear hpGO
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 10 - 2 * o) (by omega) hpOF (by omega) rfl; clear hpOF
-  sep_step; obtain rfl := lpRunSphAt_ld (j := 11 - 2 * o) (by omega) hpOO (by omega) rfl; clear hpOO
-  sep_step; obtain rfl := lpRunSphAt_ld (by omega) hgL (by omega) v9; clear hgL
+  obtain rfl := lpRunSphAt_ld (j := 4 * o + 3) (by wr_omega) hpDEO (by wr_omega) rfl; clear hpDEO
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 8 + 2 * o) (by wr_omega) hpGF (by wr_omega) rfl; clear hpGF
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 9 + 2 * o) (by wr_omega) hpGO (by wr_omega) rfl; clear hpGO
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 10 - 2 * o) (by wr_omega) hpOF (by wr_omega) rfl; clear hpOF
+  sep_step; obtain rfl := lpRunSphAt_ld (j := 11 - 2 * o) (by wr_omega) hpOO (by wr_omega) rfl; clear hpOO
+  sep_step; obtain rfl := lpRunSphAt_ld (by wr_omega) hgL (by wr_omega) v9; clear hgL
   sep_step from x
   sep_step
   · subst hx; rfl

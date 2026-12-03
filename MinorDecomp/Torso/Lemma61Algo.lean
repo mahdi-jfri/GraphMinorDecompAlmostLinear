@@ -43,7 +43,7 @@ private lemma pt_le_block_a (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
 private lemma graph_encode_split_a (p : ℕ) (G : Graph) :
     Assn.list p G.encode = (p ↦ G.n) * (p + 1 ↦ G.m) * Assn.list (p + 2) (edgeCells G.edges) := by
   have h1 : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
-  rw [h1, Assn.list_cons, Assn.list_cons, show p + 1 + 1 = p + 2 by omega, mul_assoc]
+  rw [h1, Assn.list_cons, Assn.list_cons, show p + 1 + 1 = p + 2 by wr_omega, mul_assoc]
 
 private lemma markListRun_append (ms xs ys : List ℕ) :
     markListRun ms (xs ++ ys) = markListRun (markListRun ms xs) ys := by
@@ -73,7 +73,7 @@ private lemma surfaceWords_split (p : ℕ) (A : List ℕ) (R : SurfaceRendition)
       Assn.list (p + 1 + A.length) R.encode := by
   unfold surfaceWords encList
   rw [Assn.list_append, Assn.list_cons, List.length_cons, mul_assoc,
-    show p + (A.length + 1) = p + 1 + A.length by omega]
+    show p + (A.length + 1) = p + 1 + A.length by wr_omega]
   ac_rfl
 
 private lemma surfaceRendition_encode_split_a (p : ℕ) (R : SurfaceRendition) :
@@ -83,7 +83,7 @@ private lemma surfaceRendition_encode_split_a (p : ℕ) (R : SurfaceRendition) :
       Assn.list (p + (1 + 4 * R.map.F) + 1) (R.cells.flatMap Cell.encode) := by
   unfold SurfaceRendition.encode
   have hlen : R.map.encode.length = 1 + 4 * R.map.F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   rw [Assn.list_append, hlen, Assn.list_cons, mul_assoc]
 
 private lemma nodeMap_encode_split_a (p : ℕ) (M : NodeMap) :
@@ -203,17 +203,17 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
         (70 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 140 * (2 * s.σ + 1) + 310) * s.c.ports.length +
         220 * (s.c.verts.length + s.c.edges.length + s.c.ports.length) + 700) := by
   sep_enter s with hR hc hvo hdepth hk0Len houtCap hnFit hσFit hw2 hvCntFit hjFit hcFit houtFit hworkFit
-  set outCur := s.outCur
-  set workH := s.workH
-  have hw1 : 1 < 2 ^ w := by omega
-  set blSp := vortBuildLocSpace s.c
+  wr_set outCur := s.outCur
+  wr_set workH := s.workH
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set blSp := vortBuildLocSpace s.c
   have hbl_def : blSp = s.c.verts.length + (2 + 2 * s.c.edges.length) + s.c.ports.length := by
-    unfold blSp vortBuildLocSpace; omega
+    unfold blSp vortBuildLocSpace; wr_omega
   have hc_enc_len := l61_cell_encode_length s.c
-  set nLoc := s.c.verts.toFinset.card
-  set ordSp := orderedBagsSpace s.σ nLoc s.c.edges.length s.c.ports.length
+  wr_set nLoc := s.c.verts.toFinset.card
+  wr_set ordSp := orderedBagsSpace s.σ nLoc s.c.edges.length s.c.ports.length
   have hsp_eq : vortOneSpace s.σ s.c + s.r = blSp + (ordSp + s.r) := by
-    unfold vortOneSpace; dsimp only [blSp, ordSp, nLoc]; omega
+    unfold vortOneSpace; dsimp only [blSp, ordSp, nLoc]; wr_omega
   rw [hsp_eq]
   sep_apply Assn.tank_take workH blSp (ordSp + s.r)
   sep_apply Assn.list_le_block (a := workH) (List.length_replicate (n := blSp) (a := 0))
@@ -238,11 +238,11 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
     obtain ⟨hjm, h1, h2⟩ := hR.cell_edge_ends hc hej
     rw [List.getD_eq_getElem _ _ hjm]
     exact ⟨hjm, hverts_lt _ h1, hverts_lt _ h2⟩
-  have hbl_fit : workH + blSp < 2 ^ w := by unfold vortOneSpace at hworkFit; dsimp only [blSp] at *; omega
+  have hbl_fit : workH + blSp < 2 ^ w := by unfold vortOneSpace at hworkFit; dsimp only [blSp] at *; wr_omega
   sep_step from ⟨s.J, s.c⟩ with hvm hnLoc -- buildLocP
   subst hnLoc
-  set orig := dedupFirst s.c.verts
-  set Sloc := mkLocalVortexSociety s.J s.c orig vm
+  wr_set orig := dedupFirst s.c.verts
+  wr_set Sloc := mkLocalVortexSociety s.J s.c orig vm
   have horig_eq : orig.toFinset = s.c.verts.toFinset := dedupFirst_toFinset s.c.verts
   have horig_card : orig.length = s.c.verts.toFinset.card := dedupFirst_length_eq_card s.c.verts
   have hSloc_val : Sloc.IsValid := mkLocalVortexSociety_isValid hR hc hvm horig_eq
@@ -250,7 +250,7 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
   have hSloc_ne : Sloc.sites ≠ [] := by
     intro h; have := congrArg List.length h
     simp only [Sloc, mkLocalVortexSociety, List.length_map, List.length_nil] at this
-    unfold Cell.IsVortex at hvo; omega
+    unfold Cell.IsVortex at hvo; wr_omega
   have hSloc_n : Sloc.graph.n = orig.length := rfl
   have hSloc_m : Sloc.graph.m = s.c.edges.length := by simp [Sloc, mkLocalVortexSociety, Graph.m]
   have hSloc_t : Sloc.sites.length = s.c.ports.length := by simp [Sloc, mkLocalVortexSociety]
@@ -258,14 +258,14 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
   sep_step with hysLoc; subst hysLoc -- ysLoc
   sep_step with hordH; subst hordH -- ordH
   have hys_addr : workH + s.c.verts.length + 2 + s.c.edges.length + s.c.edges.length =
-      workH + s.c.verts.length + (1 + 1 + (s.c.edges.length + s.c.edges.length)) := by omega
+      workH + s.c.verts.length + (1 + 1 + (s.c.edges.length + s.c.edges.length)) := by wr_omega
   have hordH_addr : workH + s.c.verts.length + 2 + s.c.edges.length + s.c.edges.length + s.c.ports.length =
-      workH + blSp := by unfold blSp vortBuildLocSpace; omega
+      workH + blSp := by unfold blSp vortBuildLocSpace; wr_omega
   rw [hordH_addr, hys_addr]
   have hord_fit : workH + blSp + orderedBagsSpace s.σ Sloc.graph.n Sloc.graph.m Sloc.sites.length < 2 ^ w := by
-    rw [hSloc_n, horig_card, hSloc_m, hSloc_t]; unfold vortOneSpace at hworkFit; dsimp only [blSp] at *; omega
+    rw [hSloc_n, horig_card, hSloc_m, hSloc_t]; unfold vortOneSpace at hworkFit; dsimp only [blSp] at *; wr_omega
   have hgLoc_fit : workH + s.c.verts.length + 1 + 1 < 2 ^ w := by
-    unfold vortOneSpace vortBuildLocSpace at hworkFit; omega
+    unfold vortOneSpace vortBuildLocSpace at hworkFit; wr_omega
   have hordSp_eq : ordSp = orderedBagsSpace s.σ Sloc.graph.n Sloc.graph.m Sloc.sites.length := by
     rw [hSloc_n, horig_card, hSloc_m, hSloc_t]
   rw [hordSp_eq]
@@ -273,12 +273,12 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
     with hhNext hused_le hbp_len hDs_len hPs_len hB_len hPD hsites hadh hlist hret_inter hret_card
       hpriv_uniq hopen_sub hret_nd hret_len hret_fin hrm_len hrm_iff hremOrd -- ordBagsP
   -- Lift `orderedBagsMain` output to `W : Vortex` with `VortexResult s.J s.c s.σ W`
-  set W := liftedVortex s.c orig retAll Ds
+  wr_set W := liftedVortex s.c orig retAll Ds
   have hVres : VortexResult s.J s.c s.σ W :=
     vortexResult_of_orderedBags hR hc hvm horig_eq hDs_len hPs_len hPD hsites hadh
       (fun i => ⟨(hlist i).1, (hlist i).2.2.2.1, (hlist i).2.2.2.2.1⟩) hret_nd hret_len hret_fin
   have hW_len_le : W.encode.length ≤ s.outCap := hVres.2.2.2.2.2.2.1.trans houtCap
-  have hout_split : s.outCap = W.encode.length + (s.outCap - W.encode.length) := by omega
+  have hout_split : s.outCap = W.encode.length + (s.outCap - W.encode.length) := by wr_omega
   rw [hout_split]
   sep_apply block_split_a outCur W.encode.length (s.outCap - W.encode.length)
   -- Prepare preconditions for `vortEmitOne`
@@ -289,7 +289,7 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
       Finset.mem_range, Finset.mem_inter] at hx'
     rcases hx' with hxS | ⟨k, hk, hxk, _⟩
     · exact hSloc_val.2.2 x hxS
-    · have hk' : k < (ordBagsOf Ds Ps).length := by omega
+    · have hk' : k < (ordBagsOf Ds Ps).length := by wr_omega
       rw [List.getD_eq_getElem _ _ hk'] at hxk
       exact Finset.mem_range.mp (hPD.2.2.1 ⟨k, hk'⟩ hxk)
   have hD_all : ∀ D ∈ Ds, D.length ≤ 2 * s.σ + 1 ∧ ∀ x ∈ D, x < orig.length := by
@@ -305,8 +305,8 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
   have horig_k0 : ∀ v ∈ orig, v < s.k0Mark.length := fun v hv => by
     rw [hk0Len]; exact hvm.2.2.1 v hv
   have hordH_fit : workH + blSp + 1 + s.c.ports.length + s.c.ports.length + s.c.ports.length < 2 ^ w := by
-    unfold orderedBagsSpace at hord_fit; rw [hSloc_t] at hord_fit; omega
-  have houtW_fit : outCur + W.encode.length < 2 ^ w := by omega
+    unfold orderedBagsSpace at hord_fit; rw [hSloc_t] at hord_fit; wr_omega
+  have houtW_fit : outCur + W.encode.length < 2 ^ w := by wr_omega
   have hbp_len' : bagPtrs.length = s.c.ports.length := hbp_len.trans hSloc_t
   have hDs_len' : Ds.length = s.c.ports.length := hDs_len.trans hSloc_t
   have hPs_len' : Ps.length = s.c.ports.length := hPs_len.trans hSloc_t
@@ -330,17 +330,17 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
     have hle1 := Assn.mul_le_mul_of_le b1 (le_refl (Assn.block (workH + orig.length) (s.c.verts.length - orig.length)))
     have hle2 := Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le hle1 b2) b3
     refine hle2.trans_eq ?_
-    rw [block_add_eq_a (by omega), block_add_eq_a (by omega), block_add_eq_a (by rw [hSloc_m]; omega)]
-    congr 1; unfold blSp vortBuildLocSpace; rw [hSloc_m]; omega
+    rw [block_add_eq_a (by wr_omega), block_add_eq_a (by wr_omega), block_add_eq_a (by rw [hSloc_m]; wr_omega)]
+    congr 1; unfold blSp vortBuildLocSpace; rw [hSloc_m]; wr_omega
   sep_apply hblk_bl
   have hnext_c : cPtr + 1 + s.c.ports.length + 1 + s.c.verts.length + 1 + s.c.edges.length + 1 =
-      cPtr + s.c.encode.length := by rw [l61_cell_encode_length]; omega
+      cPtr + s.c.encode.length := by rw [l61_cell_encode_length]; wr_omega
   have hused_tot : blSp + used ≤ vortOneSpace s.σ s.c := by
-    unfold vortOneSpace; dsimp only [blSp] at *; rw [hSloc_n, horig_card, hSloc_m, hSloc_t] at hused_le; omega
+    unfold vortOneSpace; dsimp only [blSp] at *; rw [hSloc_n, horig_card, hSloc_m, hSloc_t] at hused_le; wr_omega
   have htank_rem : orderedBagsSpace s.σ Sloc.graph.n Sloc.graph.m Sloc.sites.length - used + s.r =
       vortOneSpace s.σ s.c - (blSp + used) + s.r := by
-    unfold vortOneSpace; dsimp only [blSp] at *; rw [hSloc_n, horig_card, hSloc_m, hSloc_t]; omega
-  have haddr_tot : workH + blSp + used = workH + (blSp + used) := by omega
+    unfold vortOneSpace; dsimp only [blSp] at *; rw [hSloc_n, horig_card, hSloc_m, hSloc_t]; wr_omega
+  have haddr_tot : workH + blSp + used = workH + (blSp + used) := by wr_omega
   have hremOrd' :
       ((workH + blSp ↦ retAll.length) *
         Assn.list (workH + blSp + 1) bagPtrs *
@@ -362,9 +362,9 @@ theorem vortProcessOne_meets {w : ℕ} {p : Program} {f buildLocP ordBagsP emitO
             have hret_v : retAll.length ≤ s.c.verts.length := by
               have h1 := dedupFirst_length_le s.c.verts
               dsimp only [orig] at horig_card hSloc_n
-              omega
+              wr_omega
             dsimp only [nLoc]
-            omega)) ?_
+            wr_omega)) ?_
           calc _ = Assn.block workH blSp *
                 (((workH + blSp ↦ retAll.length) *
                   Assn.list (workH + blSp + 1) bagPtrs *
@@ -511,7 +511,7 @@ def lemma61VortLoopSpec (w : ℕ) : Spec Lemma61VortLoopInput where
       vCnt = vortices.length ∧
       (∃ hlen : vortices.length = s.R.vortices.length,
         ∀ i : Fin s.R.vortices.length,
-          VortexResult s.J s.R.vortices[i] s.σ (vortices[i.1]'(by omega))) ∧
+          VortexResult s.J s.R.vortices[i] s.σ (vortices[i.1]'(by wr_omega))) ∧
       (vortices.flatMap Vortex.encode).length ≤ s.outCap ∧
       workUsed ≤ s.workCap⌝ *
     Assn.list jPtr s.J.encode *
@@ -536,9 +536,9 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
     Meets w p f ((lemma61VortLoopSpec w).withCost fun s _ =>
       remVortLoopCost Kord s.σ s.R.cells 0 + 10 * s.R.cells.length + 60) := by
   sep_enter s with hR hdepth hk0Len houtCap hworkCap hnFit hσFit hw4 hcCntFit hjFit hcellsFit houtFit hworkFit
-  set outStart := s.outStart
-  set workStart := s.workStart
-  have hw2 : 2 < 2 ^ w := by omega
+  wr_set outStart := s.outStart
+  wr_set workStart := s.workStart
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step -- cur := cellsPtr
   have hcur0 : cellsPtr = cellsPtr + ((s.R.cells.take 0).flatMap Cell.encode).length := by simp
   have hout0 : Assn.block outStart s.outCap =
@@ -561,7 +561,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
         cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length, i, 0, 0, 0, 0, 0, 0],
         i ≤ s.R.cells.length ∧
           (∃ hlen : vs.length = vPref.length,
-            ∀ j : Fin vPref.length, VortexResult s.J vPref[j] s.σ (vs[j.1]'(by omega))) ∧
+            ∀ j : Fin vPref.length, VortexResult s.J vPref[j] s.σ (vs[j.1]'(by wr_omega))) ∧
           (vs.flatMap Vortex.encode).length + remOutCap s.σ s.R.cells i ≤ s.outCap ∧
           wu + remWorkSpace s.σ s.R.cells i ≤ s.workCap,
         remVortLoopCost Kord s.σ s.R.cells i + 30,
@@ -578,7 +578,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
          Assn.block workStart wu,
          Assn.tank (workStart + wu) (s.workCap - wu + s.r)]⟩) with ⟨vs, wu⟩
   · rcases hinv_1 with ⟨hvs_len, hvs_res⟩; have hout_inv := hinv_2; have hwk_inv := hinv_3
-    set ci := s.R.cells[i]'hhi
+    wr_set ci := s.R.cells[i]'hhi
     have hci_mem : ci ∈ s.R.cells := List.getElem_mem hhi
     have hsplit_len : ((s.R.cells.take i).flatMap Cell.encode).length + ci.encode.length ≤
         (s.R.cells.flatMap Cell.encode).length := by
@@ -586,7 +586,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
         rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hhi, List.take_append_drop]
       conv_rhs => rw [hcat, List.flatMap_append, List.flatMap_append, List.flatMap_singleton]
       simp [List.length_append]
-    have hci_fit : cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length + ci.encode.length < 2 ^ w := by omega
+    have hci_fit : cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length + ci.encode.length < 2 ^ w := by wr_omega
     have hremO := remOutCap_step s.σ s.R.cells hhi
     have hremW := remWorkSpace_step s.σ s.R.cells hhi
     have hremC := remVortLoopCost_step Kord s.σ s.R.cells hhi
@@ -596,7 +596,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
     sep_step -- if kP < 4
     · -- Non-vortex cell (`ci.ports.length < 4`): skip
       have hci_len := l61_cell_encode_length ci
-      have hnot4 : ¬ (4 ≤ ci.ports.length) := by omega
+      have hnot4 : ¬ (4 ≤ ci.ports.length) := by wr_omega
       dsimp only [ci] at hnot4
       simp only [hnot4, ↓reduceIte] at hremO hremW hremC
       sep_step; sep_step -- vPtr
@@ -610,7 +610,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
       have hcur_next : cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length + 1 + ci.ports.length +
           1 + ci.verts.length + 1 + ci.edges.length + 1 =
           cellsPtr + ((s.R.cells.take (i + 1)).flatMap Cell.encode).length := by
-        rw [flatMap_cell_take_succ s.R.cells hhi, List.length_append, l61_cell_encode_length]; dsimp [ci]; omega
+        rw [flatMap_cell_take_succ s.R.cells hhi, List.length_append, l61_cell_encode_length]; dsimp [ci]; wr_omega
       have hvp_next : vortexCellsOf (s.R.cells.take (i + 1)) = vortexCellsOf (s.R.cells.take i) := by
         rw [vortexCellsOf_take_succ hhi, ite_eq_right hnot4]
       subst hvPtr; subst hePtr; subst hcur
@@ -622,7 +622,7 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
         List.getElem_of_eq hvp_next j.2
       simpa only [Fin.getElem_fin, heq] using hvs_res ⟨j.1, hj'⟩
     · -- Vortex cell (`4 ≤ ci.ports.length`): call `procOneP`
-      have hge4 : 4 ≤ ci.ports.length := by omega
+      have hge4 : 4 ≤ ci.ports.length := by wr_omega
       dsimp only [ci] at hge4
       simp only [hge4, ↓reduceIte] at hremO hremW hremC
       sep_apply (cell_encode_split (cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length) ci).symm
@@ -632,13 +632,13 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
       have hvs_le_cnt : vs.length ≤ s.R.cells.length := by
         rw [hvs_len]; exact (List.length_filter_le _ _).trans (by simp)
       have htk_split : s.workCap - wu + s.r = vortOneSpace s.σ ci + (s.workCap - wu - vortOneSpace s.σ ci + s.r) := by
-        dsimp only [ci]; omega
+        dsimp only [ci]; wr_omega
       rw [htk_split]
       have hk0_cur_len : (markListRun s.k0Mark (vs.flatMap Vortex.verts)).length = s.J.n := by
         rw [length_markListRun, hk0Len]
-      have hwk_ci : workStart + wu + vortOneSpace s.σ ci < 2 ^ w := by dsimp only [ci] at *; omega
+      have hwk_ci : workStart + wu + vortOneSpace s.σ ci < 2 ^ w := by dsimp only [ci] at *; wr_omega
       have hout_ci : 5 + (2 * (2 * s.σ + 1) ^ 2 + 2 * s.σ + 4) * ci.verts.toFinset.card ≤
-          s.outCap - (vs.flatMap Vortex.encode).length := by dsimp only [ci] at *; omega
+          s.outCap - (vs.flatMap Vortex.encode).length := by dsimp only [ci] at *; wr_omega
       sep_step from ⟨s.J, s.A, s.R, ci, s.σ, markListRun s.k0Mark (vs.flatMap Vortex.verts),
           vs.length, outStart + (vs.flatMap Vortex.encode).length, workStart + wu,
           s.outCap - (vs.flatMap Vortex.encode).length,
@@ -654,41 +654,41 @@ theorem lemma61VortLoop_meets {w : ℕ} {p : Program} {f procOneP Kord : ℕ}
         rw [vortexCellsOf_take_succ hhi, ite_eq_left hge4]
       have hcur_next : cellsPtr + ((s.R.cells.take i).flatMap Cell.encode).length + ci.encode.length =
           cellsPtr + ((s.R.cells.take (i + 1)).flatMap Cell.encode).length := by
-        rw [flatMap_cell_take_succ s.R.cells hhi, List.length_append]; dsimp [ci]; omega
+        rw [flatMap_cell_take_succ s.R.cells hhi, List.length_append]; dsimp [ci]; wr_omega
       rw [← hflat_enc, ← markListRun_append, ← hflat_verts,
         show outStart + (vs.flatMap Vortex.encode).length + W.encode.length =
-          outStart + ((vs ++ [W]).flatMap Vortex.encode).length by rw [hflat_enc, List.length_append]; omega,
+          outStart + ((vs ++ [W]).flatMap Vortex.encode).length by rw [hflat_enc, List.length_append]; wr_omega,
         show s.outCap - (vs.flatMap Vortex.encode).length - W.encode.length =
-          s.outCap - ((vs ++ [W]).flatMap Vortex.encode).length by rw [hflat_enc, List.length_append]; omega,
-        show workStart + wu + used = workStart + (wu + used) by omega,
+          s.outCap - ((vs ++ [W]).flatMap Vortex.encode).length by rw [hflat_enc, List.length_append]; wr_omega,
+        show workStart + wu + used = workStart + (wu + used) by wr_omega,
         show vortOneSpace s.σ ci - used + (s.workCap - wu - vortOneSpace s.σ ci + s.r) =
-          s.workCap - (wu + used) + s.r by omega,
+          s.workCap - (wu + used) + s.r by wr_omega,
         show vs.length + 1 = (vs ++ [W]).length by simp,
         hnext_eq, hcur_next]
       sep_run
-      · dsimp only [ci] at hremC ⊢; omega
+      · dsimp only [ci] at hremC ⊢; wr_omega
       · refine ⟨by rw [hvp_next]; simp [hvs_len], fun j => ?_⟩
         have hj' : j.1 < (vortexCellsOf (s.R.cells.take i) ++ [ci]).length := by rw [← hvp_next]; exact j.2
         by_cases hjlt : j.1 < (vortexCellsOf (s.R.cells.take i)).length
         · have h1 : (vortexCellsOf (s.R.cells.take (i + 1)))[j.1]'j.2 = (vortexCellsOf (s.R.cells.take i))[j.1]'hjlt := by
             simp [hvp_next, List.getElem_append_left hjlt]
-          have h2 : (vs ++ [W])[j.1]'(by simp; omega) = vs[j.1]'(by omega) := List.getElem_append_left (by omega)
+          have h2 : (vs ++ [W])[j.1]'(by simp; wr_omega) = vs[j.1]'(by wr_omega) := List.getElem_append_left (by wr_omega)
           simp only [Fin.getElem_fin]; rw [h1, h2]; exact hvs_res ⟨j.1, hjlt⟩
-        · have hjeq : j.1 = (vortexCellsOf (s.R.cells.take i)).length := by simp at hj'; omega
+        · have hjeq : j.1 = (vortexCellsOf (s.R.cells.take i)).length := by simp at hj'; wr_omega
           have h1 : (vortexCellsOf (s.R.cells.take (i + 1)))[j.1]'j.2 = ci := by
             simp [hvp_next, hjeq]
-          have h2 : (vs ++ [W])[j.1]'(by simp; omega) = W := by
+          have h2 : (vs ++ [W])[j.1]'(by simp; wr_omega) = W := by
             simp [hjeq, hvs_len]
           simp only [Fin.getElem_fin]; rw [h1, h2]; exact hWres
       · have hW_cap := hWres.2.2.2.2.2.2.1
-        rw [hflat_enc, List.length_append]; dsimp only [ci] at *; omega
-      · dsimp only [ci] at *; omega
+        rw [hflat_enc, List.length_append]; dsimp only [ci] at *; wr_omega
+      · dsimp only [ci] at *; wr_omega
   · rcases hinv_1 with ⟨hvs_len, hvs_res⟩; have hout_inv := hinv_2; have hwk_inv := hinv_3
     have hvp_full : vortexCellsOf (s.R.cells.take s.R.cells.length) = s.R.vortices := by
       rw [List.take_length, vortexCellsOf_eq]
     have hvs_len' : vs.length = s.R.vortices.length := by rwa [hvp_full] at hvs_len
     have hvs_res' : ∀ i : Fin s.R.vortices.length,
-        VortexResult s.J s.R.vortices[i] s.σ (vs[i]'(by omega)) := by
+        VortexResult s.J s.R.vortices[i] s.σ (vs[i]'(by wr_omega)) := by
       intro i
       have hi' : i.1 < (vortexCellsOf (s.R.cells.take s.R.cells.length)).length := by
         rw [hvp_full]; exact i.2
@@ -757,8 +757,8 @@ private lemma markNodesRun_getD_ne_zero (M : NodeMap) (ms : List ℕ) {k : ℕ} 
   induction k with
   | zero => simp [markNodesRun]
   | succ k ih =>
-    have hk_lt : k < M.F := by omega
-    have hprev := ih (by omega)
+    have hk_lt : k < M.F := by wr_omega
+    have hprev := ih (by wr_omega)
     have hlen := length_markNodesRun M ms k
     unfold markNodesRun
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
@@ -768,34 +768,34 @@ private lemma markNodesRun_getD_ne_zero (M : NodeMap) (ms : List ℕ) {k : ℕ} 
     | none =>
       rw [hprev]
       constructor
-      · rintro (h | ⟨z, hz, hzl⟩); exact Or.inl h; exact Or.inr ⟨z, by omega, hzl⟩
+      · rintro (h | ⟨z, hz, hzl⟩); exact Or.inl h; exact Or.inr ⟨z, by wr_omega, hzl⟩
       · rintro (h | ⟨z, hz, hzl⟩)
         · exact Or.inl h
         · right
           have hne : z.1 ≠ k := fun heq => by
             have : z = ⟨k, hk_lt⟩ := Fin.ext heq; rw [this, hlab] at hzl; cases hzl
-          exact ⟨z, by omega, hzl⟩
+          exact ⟨z, by wr_omega, hzl⟩
     | some v =>
       by_cases huv : u = v
       · subst huv
         rw [List.getD_eq_getElem _ _ (by simp [hlen, hu]), List.getElem_set_self]
         exact iff_of_true (by decide) (Or.inr ⟨⟨k, hk_lt⟩, Nat.lt_succ_self k, hlab⟩)
       · rw [List.getD_eq_getElem _ _ (by simp [hlen, hu]), List.getElem_set_ne (Ne.symm huv),
-          ← List.getD_eq_getElem _ _ (by omega), hprev]
+          ← List.getD_eq_getElem _ _ (by wr_omega), hprev]
         constructor
-        · rintro (h | ⟨z, hz, hzl⟩); exact Or.inl h; exact Or.inr ⟨z, by omega, hzl⟩
+        · rintro (h | ⟨z, hz, hzl⟩); exact Or.inl h; exact Or.inr ⟨z, by wr_omega, hzl⟩
         · rintro (h | ⟨z, hz, hzl⟩)
           · exact Or.inl h
           · right
             have hne : z.1 ≠ k := fun heq => by
               have : z = ⟨k, hk_lt⟩ := Fin.ext heq; rw [this, hlab] at hzl; exact huv (Option.some.inj hzl).symm
-            exact ⟨z, by omega, hzl⟩
+            exact ⟨z, by wr_omega, hzl⟩
 
 theorem lemma61MarkNodes_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some lemma61MarkNodes) :
     Meets w p f ((lemma61MarkNodesSpec w).withCost fun x _ => 60 * x.1.F + 30) := by
   sep_enter ⟨M, ms⟩ with hbound hw1
-  set labs := List.ofFn fun z : Fin M.F => labCode (M.lab z)
+  wr_set labs := List.ofFn fun z : Fin M.F => labCode (M.lab z)
   have hlabs_len : labs.length = M.F := List.length_ofFn
   sep_for (fun z =>
       ⟨[labPtr, M.F, k0Ptr, z, 0],
@@ -803,7 +803,7 @@ theorem lemma61MarkNodes_meets {w : ℕ} {p : Program} {f : ℕ}
         45 * (M.F - z) + 10,
         [Assn.list labPtr labs, Assn.list k0Ptr (markNodesRun M ms z)]⟩)
   · have hlen := length_markNodesRun M ms z
-    have hlab_el : labs[z]'(by omega) = labCode (M.lab ⟨z, hhi⟩) := List.getElem_ofFn ..
+    have hlab_el : labs[z]'(by wr_omega) = labCode (M.lab ⟨z, hhi⟩) := List.getElem_ofFn ..
     have hstep_run : markNodesRun M ms (z + 1) =
         match M.lab ⟨z, hhi⟩ with
         | none => markNodesRun M ms z
@@ -964,7 +964,7 @@ private lemma remOutCap_le_bound {J : Graph} {A : Finset ℕ} {R : SurfaceRendit
   have h1 : R.vortices.length ≤ R.cells.length := List.length_filter_le _ _
   have h2 := sum_vortex_card_le hR hdisj
   have h3 := Nat.mul_le_mul_left (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) h2
-  omega
+  wr_omega
 
 private lemma remWorkSpace_le_vortWork {J : Graph} {A : Finset ℕ} {R : SurfaceRendition}
     (hR : R.IsRenditionOff J A) (hdisj : R.DisjointVortexDisks) (σ : ℕ) :
@@ -981,8 +981,8 @@ private lemma remWorkSpace_le_vortWork {J : Graph} {A : Finset ℕ} {R : Surface
     | cons c ts ih =>
       simp only [List.map_cons, List.sum_cons]
       have h1 := vortBuildLocSpace_le_encode c
-      have h2 : c.edges.length ≤ c.encode.length := by unfold Cell.encode encList; simp; omega
-      dsimp only [vortOneSpace] at ih ⊢; omega
+      have h2 : c.edges.length ≤ c.encode.length := by unfold Cell.encode encList; simp; wr_omega
+      dsimp only [vortOneSpace] at ih ⊢; wr_omega
   exact (hle R.vortices).trans (sum_vortex_workSpace_le hR hdisj σ)
 
 private lemma remVortLoopCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendition}
@@ -1010,7 +1010,7 @@ private lemma remVortLoopCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendit
     | cons c ts ih =>
       simp only [List.map_cons, List.sum_cons, List.length_cons, vortexCellsOf, List.filter_cons]
       have hce : c.verts.length + c.edges.length + c.ports.length ≤ c.encode.length := by
-        unfold Cell.encode encList; simp; omega
+        unfold Cell.encode encList; simp; wr_omega
       by_cases h : 4 ≤ c.ports.length
       · simp only [h, decide_true, ↓reduceIte, List.map_cons, List.sum_cons]
         have hm1 : Kord * (orderedBagsCostShape σ c.verts.toFinset.card c.edges.length c.ports.length +
@@ -1027,9 +1027,9 @@ private lemma remVortLoopCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendit
             (70 * ((2 * σ + 1) * (2 * σ + 1)) + 140 * (2 * σ + 1) + 310) *
               ((List.filter (fun c => decide (4 ≤ c.ports.length)) ts).map fun c => c.ports.length).sum :=
           Nat.mul_add ..
-        dsimp only [vortexCellsOf] at ih; omega
+        dsimp only [vortexCellsOf] at ih; wr_omega
       · simp only [h, decide_false, Bool.false_eq_true, ↓reduceIte]
-        dsimp only [vortexCellsOf] at ih; omega
+        dsimp only [vortexCellsOf] at ih; wr_omega
   have h1 := hsplit R.cells
   rw [vortexCellsOf_eq] at h1
   have hord_sum := sum_vortex_ordCost_le hR hdisj σ
@@ -1042,7 +1042,7 @@ private lemma remVortLoopCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendit
       | cons c ts ih =>
         simp only [List.map_cons, List.sum_cons]
         have := hcs c (List.mem_cons_self ..)
-        have := ih fun x hx => hcs x (List.mem_cons_of_mem c hx); omega
+        have := ih fun x hx => hcs x (List.mem_cons_of_mem c hx); wr_omega
     refine (hle R.vortices fun c hc => ?_).trans (sum_vortex_card_le hR hdisj)
     have hc_mem := (SurfaceRendition.mem_vortices_iff.mp hc).1
     rw [← List.toFinset_card_of_nodup (hR.cell_ports_nodup hc_mem)]
@@ -1057,41 +1057,41 @@ private lemma remVortLoopCost_le {J : Graph} {A : Finset ℕ} {R : SurfaceRendit
       | nil => simp
       | cons c ts ih =>
         simp only [List.flatMap_cons, List.length_append, List.length_cons]
-        have hc1 : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; omega
-        omega
+        have hc1 : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; wr_omega
+        wr_omega
     exact (hge R.cells).trans (sum_cells_encode_le R)
-  set S := (σ + 1) * (σ + 1) * (J.n + R.encode.length + 1) * (Nat.log 2 (J.n + 1) + 1)
+  wr_set S := (σ + 1) * (σ + 1) * (J.n + R.encode.length + 1) * (Nat.log 2 (J.n + 1) + 1)
   have hS1 : (σ + 1) * ((σ + 2) * J.n + R.encode.length) * Nat.log 2 (J.n + 1) ≤ 2 * S := by
     have ha : (σ + 2) * J.n + R.encode.length ≤ 2 * (σ + 1) * (J.n + R.encode.length + 1) := by
-      have : (σ + 2) ≤ 2 * (σ + 1) := by omega
+      have : (σ + 2) ≤ 2 * (σ + 1) := by wr_omega
       have h1' := Nat.mul_le_mul_right J.n this
-      nlinarith
+      wr_nlinarith
     have hb : (σ + 1) * ((σ + 2) * J.n + R.encode.length) ≤
         2 * ((σ + 1) * (σ + 1) * (J.n + R.encode.length + 1)) := by
-      have := Nat.mul_le_mul_left (σ + 1) ha; linarith
+      have := Nat.mul_le_mul_left (σ + 1) ha; wr_linarith
     have hc : Nat.log 2 (J.n + 1) ≤ Nat.log 2 (J.n + 1) + 1 := Nat.le_succ _
     have hd := Nat.mul_le_mul hb hc
-    dsimp only [S]; linarith
+    dsimp only [S]; wr_linarith
   have hS2 : (70 * ((2 * σ + 1) * (2 * σ + 1)) + 140 * (2 * σ + 1) + 310) * J.n ≤ 870 * S := by
     have ha : 70 * ((2 * σ + 1) * (2 * σ + 1)) + 140 * (2 * σ + 1) + 310 ≤ 870 * ((σ + 1) * (σ + 1)) := by
-      nlinarith
+      wr_nlinarith
     have hb : J.n ≤ (J.n + R.encode.length + 1) * (Nat.log 2 (J.n + 1) + 1) :=
-      (by omega : J.n ≤ J.n + R.encode.length + 1).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
+      (by wr_omega : J.n ≤ J.n + R.encode.length + 1).trans (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
     have hc := Nat.mul_le_mul ha hb
-    dsimp only [S]; linarith
+    dsimp only [S]; wr_linarith
   have hS3 : 220 * R.encode.length + 800 * R.encode.length ≤ 1020 * S := by
     have ha : R.encode.length ≤ S := by
-      calc R.encode.length ≤ J.n + R.encode.length + 1 := by omega
+      calc R.encode.length ≤ J.n + R.encode.length + 1 := by wr_omega
         _ ≤ (σ + 1) * (σ + 1) * (J.n + R.encode.length + 1) :=
             Nat.le_mul_of_pos_left _ (Nat.mul_pos (Nat.succ_pos σ) (Nat.succ_pos σ))
         _ ≤ S := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    omega
+    wr_omega
   have hKord_le : Kord * ((R.vortices.map fun c =>
       orderedBagsCostShape σ c.verts.toFinset.card c.edges.length c.ports.length).sum) ≤ 2 * Kord * S := by
-    have := Nat.mul_le_mul_left Kord (hord_sum.trans hS1); linarith
+    have := Nat.mul_le_mul_left Kord (hord_sum.trans hS1); wr_linarith
   have hP_le := Nat.mul_le_mul_left (70 * ((2 * σ + 1) * (2 * σ + 1)) + 140 * (2 * σ + 1) + 310) hports_sum
   have hring : (2 * Kord + 2200) * S = 2 * Kord * S + 2200 * S := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem lemma61Main_meets {w : ℕ} {p : Program}
@@ -1107,28 +1107,28 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
     Meets w p f ((lemma61Spec w).withCost fun s _ =>
       (Kch + 2 * Kord + 3000) * lemma61CostShape s) := by
   sep_enter s with hJ hAsub hAcard hR hdepth hbreadth hdisj hnFit hσQuadFit hjFit hsrFit hspFit
-  have hσFit : s.σ + 1 < 2 ^ w := by nlinarith
-  have hw12 : 12 < 2 ^ w := by nlinarith
-  have hw30 : 30 < 2 ^ w := by nlinarith
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have h2σ_fit : 2 * s.σ < 2 ^ w := by nlinarith
-  have h2σ1_fit : 2 * s.σ + 1 < 2 ^ w := by nlinarith
-  have hw1sq_fit : (2 * s.σ + 1) * (2 * s.σ + 1) < 2 ^ w := by nlinarith
-  have h2w1sq_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) < 2 ^ w := by nlinarith
-  have h2w1sq2σ_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ < 2 ^ w := by nlinarith
-  have h2w1sq4_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4 < 2 ^ w := by nlinarith
-  set n := s.J.n
-  set F0 := s.R.map.F
-  set cCnt := s.R.cells.length
-  set Fcap := F0 + 12 * cCnt
-  set e0Cap := lemma61E0Cap s.σ n F0 cCnt
-  set spChords := ordCellsMapSpace n F0 cCnt
-  set spVort := lemma61VortWorkSpace s.σ n cCnt s.R.encode.length
-  set sp := lemma61Space s.σ n F0 cCnt s.R.encode.length
+  have hσFit : s.σ + 1 < 2 ^ w := by wr_nlinarith
+  have hw12 : 12 < 2 ^ w := by wr_nlinarith
+  have hw30 : 30 < 2 ^ w := by wr_nlinarith
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have h2σ_fit : 2 * s.σ < 2 ^ w := by wr_nlinarith
+  have h2σ1_fit : 2 * s.σ + 1 < 2 ^ w := by wr_nlinarith
+  have hw1sq_fit : (2 * s.σ + 1) * (2 * s.σ + 1) < 2 ^ w := by wr_nlinarith
+  have h2w1sq_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) < 2 ^ w := by wr_nlinarith
+  have h2w1sq2σ_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ < 2 ^ w := by wr_nlinarith
+  have h2w1sq4_fit : 2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4 < 2 ^ w := by wr_nlinarith
+  wr_set n := s.J.n
+  wr_set F0 := s.R.map.F
+  wr_set cCnt := s.R.cells.length
+  wr_set Fcap := F0 + 12 * cCnt
+  wr_set e0Cap := lemma61E0Cap s.σ n F0 cCnt
+  wr_set spChords := ordCellsMapSpace n F0 cCnt
+  wr_set spVort := lemma61VortWorkSpace s.σ n cCnt s.R.encode.length
+  wr_set sp := lemma61Space s.σ n F0 cCnt s.R.encode.length
   -- Split `Assn.tank h (sp + s.r)` into `k0Mark (n)`, `e0Buf (e0Cap)`, `vmap (n)`, `stPtr (3)`, `workH (spChords + spVort)`
   have hsp_eq : sp + s.r = (n + e0Cap + n + 3) + (spChords + (spVort + s.r)) := by
-    unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort]; omega
+    unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort]; wr_omega
   rw [hsp_eq]
   sep_apply Assn.tank_take h (n + e0Cap + n + 3) (spChords + (spVort + s.r))
   have hrep_split : ∀ a k m : ℕ,
@@ -1144,9 +1144,9 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
     simp [List.replicate_succ, Assn.list_cons, mul_assoc]
   sep_apply hst3
   -- Split `e0Cap` into `1` (`encList []`), `1 + 5 * Fcap` (`ordCellsBuildMap`), and tail `e0Rest`
-  set e0Rest := 1 + 5 * cCnt + (2 * (2 * s.σ + 1) ^ 2 + 2 * s.σ + 4) * n
+  wr_set e0Rest := 1 + 5 * cCnt + (2 * (2 * s.σ + 1) ^ 2 + 2 * s.σ + 4) * n
   have he0_split : e0Cap = 1 + ((1 + 5 * Fcap) + e0Rest) := by
-    unfold e0Cap lemma61E0Cap; dsimp only [Fcap, e0Rest]; omega
+    unfold e0Cap lemma61E0Cap; dsimp only [Fcap, e0Rest]; wr_omega
   sep_apply (show Assn.block (h + n) e0Cap = Assn.block (h + n) (1 + ((1 + 5 * Fcap) + e0Rest)) by
     rw [he0_split])
   sep_apply block_split_a (h + n) 1 ((1 + 5 * Fcap) + e0Rest)
@@ -1167,32 +1167,32 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
   sep_apply (nodeMap_encode_split_a (srPtr + 1 + s.A.length) s.R.map).symm
   sep_step with hcellsHdr; subst hcellsHdr -- cellsHdr
   have hchdr_eq : srPtr + 1 + s.A.length + 1 + F0 + F0 + F0 + F0 =
-      srPtr + 1 + s.A.length + (1 + 4 * F0) := by omega
+      srPtr + 1 + s.A.length + (1 + 4 * F0) := by wr_omega
   rw [hchdr_eq]
   sep_step with hcCnt_1; subst hcCnt_1 -- cCnt := mem[cellsHdr]
   have hcellsP_fit : srPtr + 1 + s.A.length + (1 + 4 * F0) + 1 < 2 ^ w := by
     have hRlen : s.R.encode.length = 1 + 4 * F0 + 1 + (s.R.cells.flatMap Cell.encode).length := by
-      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; omega
+      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; wr_omega
     have hSW : (surfaceWords s.A s.R).length = 1 + s.A.length + s.R.encode.length := by
-      unfold surfaceWords encList; simp; omega
-    omega
+      unfold surfaceWords encList; simp; wr_omega
+    wr_omega
   sep_step with hcellsPtr; subst hcellsPtr -- cellsPtr
   sep_apply (surfaceRendition_encode_split_a (srPtr + 1 + s.A.length) s.R).symm
   sep_step with hw1_eq; subst hw1_eq -- w1 := 2 * σ + 1
   have he0Cap_val : 1 + (1 + 5 * (F0 + 12 * cCnt)) + 1 + 5 * cCnt +
       (2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4) * n = e0Cap := by
     unfold e0Cap lemma61E0Cap; rw [sq]
-  have he0Cap_lt : e0Cap < 2 ^ w := by omega
-  have he0_prod_fit : (2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4) * n < 2 ^ w := by omega
+  have he0Cap_lt : e0Cap < 2 ^ w := by wr_omega
+  have he0_prod_fit : (2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4) * n < 2 ^ w := by wr_omega
   have he0_sum_fit : 1 + (1 + 5 * (F0 + 12 * cCnt)) + 1 + 5 * cCnt +
-      (2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4) * n < 2 ^ w := by omega
+      (2 * ((2 * s.σ + 1) * (2 * s.σ + 1)) + 2 * s.σ + 4) * n < 2 ^ w := by wr_omega
   sep_step with he0Cap_eq; subst he0Cap_eq -- e0Cap
   rw [he0Cap_val]
   have hspCh_val : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt + 10 = spChords := by
-    unfold spChords ordCellsMapSpace; omega
-  have hspCh_lt : spChords < 2 ^ w := by omega
-  have hspCh_sub_fit : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt < 2 ^ w := by omega
-  have hspCh_full_fit : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt + 10 < 2 ^ w := by omega
+    unfold spChords ordCellsMapSpace; wr_omega
+  have hspCh_lt : spChords < 2 ^ w := by wr_omega
+  have hspCh_sub_fit : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt < 2 ^ w := by wr_omega
+  have hspCh_full_fit : 5 * (F0 + 12 * cCnt) + 2 * n + 30 * cCnt + 10 < 2 ^ w := by wr_omega
   sep_step with hspCh_eq; subst hspCh_eq -- spChords
   rw [hspCh_val]
   sep_step -- k0Mark := h
@@ -1216,22 +1216,22 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
     fun i j hij hi hj => hR.distinct_faces hij hi hj
   have hrPtr_fit : srPtr + 1 + s.A.length + s.R.encode.length < 2 ^ w := by
     have hsw : (surfaceWords s.A s.R).length = 1 + s.A.length + s.R.encode.length := by
-      unfold surfaceWords encList; simp; omega
-    omega
-  have houtM_fit : h + n + 1 + (1 + 5 * Fcap) < 2 ^ w := by omega
-  have hwh_addr : h + n + e0Cap + n + 3 = h + (n + e0Cap + n + 3) := by omega
+      unfold surfaceWords encList; simp; wr_omega
+    wr_omega
+  have houtM_fit : h + n + 1 + (1 + 5 * Fcap) < 2 ^ w := by wr_omega
+  have hwh_addr : h + n + e0Cap + n + 3 = h + (n + e0Cap + n + 3) := by wr_omega
   have hRmap_val : s.R.map.IsValid := hR.1
   have hspCh_spV_fit : h + (n + e0Cap + n + 3) + ordCellsMapSpace n s.R.map.F s.R.cells.length + (spVort + s.r) < 2 ^ w := by
-    dsimp only [spChords, F0, cCnt] at hsp_eq ⊢; omega
+    dsimp only [spChords, F0, cCnt] at hsp_eq ⊢; wr_omega
   rw [hwh_addr]
   sep_step from ⟨n, s.R, spVort + s.r⟩ with hM'_res hmLen_eq -- chordsP
   subst hmLen_eq
   -- Merge leftover `5 * (Fcap - M'.F)` block with `e0Rest` block, split off 1 cell for `vCntPtr`
   have hM'_F_le : M'.F ≤ Fcap := hM'_res.choose_spec.1
   sep_apply block_add_eq_a (a := h + n + 1 + (1 + 5 * M'.F))
-    (b := h + n + 1 + (1 + 5 * Fcap)) (k := 5 * (Fcap - M'.F)) (m := e0Rest) (by omega)
-  set vOutCap := 5 * (Fcap - M'.F) + e0Rest - 1
-  have hvOut_eq : 5 * (Fcap - M'.F) + e0Rest = 1 + vOutCap := by dsimp only [vOutCap, e0Rest]; omega
+    (b := h + n + 1 + (1 + 5 * Fcap)) (k := 5 * (Fcap - M'.F)) (m := e0Rest) (by wr_omega)
+  wr_set vOutCap := 5 * (Fcap - M'.F) + e0Rest - 1
+  have hvOut_eq : 5 * (Fcap - M'.F) + e0Rest = 1 + vOutCap := by dsimp only [vOutCap, e0Rest]; wr_omega
   rw [hvOut_eq]
   sep_apply block_split_a (h + n + 1 + (1 + 5 * M'.F)) 1 vOutCap
   sep_apply (show Assn.block (h + n + 1 + (1 + 5 * M'.F)) 1 =
@@ -1246,7 +1246,7 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
   sep_apply surfaceRendition_encode_split_a (srPtr + 1 + s.A.length) s.R
   have hremO_le : remOutCap s.σ s.R.cells 0 ≤ vOutCap := by
     have := remOutCap_le_bound hR hdisj s.σ
-    dsimp only [vOutCap, e0Rest, n, cCnt]; omega
+    dsimp only [vOutCap, e0Rest, n, cCnt]; wr_omega
   have hremW_le : remWorkSpace s.σ s.R.cells 0 ≤ spVort := remWorkSpace_le_vortWork hR hdisj s.σ
   have hcCnt_fit : cCnt + 1 < 2 ^ w := by
     have hge : cCnt ≤ (s.R.cells.flatMap Cell.encode).length := by
@@ -1255,17 +1255,17 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
         | nil => simp
         | cons c ts ih =>
           simp only [List.flatMap_cons, List.length_append, List.length_cons]
-          have : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; omega
-          omega
+          have : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; wr_omega
+          wr_omega
       exact haux s.R.cells
-    have := sum_cells_encode_le s.R; omega
+    have := sum_cells_encode_le s.R; wr_omega
   have hcells_fit : srPtr + 1 + s.A.length + (1 + 4 * F0) + 1 + (s.R.cells.flatMap Cell.encode).length < 2 ^ w := by
     have hRlen : s.R.encode.length = 1 + 4 * F0 + 1 + (s.R.cells.flatMap Cell.encode).length := by
-      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; omega
-    omega
+      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; wr_omega
+    wr_omega
   have hvOut_fit : h + n + 1 + (1 + 5 * M'.F) + 1 + vOutCap < 2 ^ w := by
-    dsimp only [vOutCap, e0Rest]; omega
-  have hwk2_fit : h + (n + e0Cap + n + 3) + spChords + spVort < 2 ^ w := by omega
+    dsimp only [vOutCap, e0Rest]; wr_omega
+  have hwk2_fit : h + (n + e0Cap + n + 3) + spChords + spVort < 2 ^ w := by wr_omega
   sep_step from ⟨s.J, s.A.toFinset, s.R, s.σ, List.replicate n 0,
       h + n + 1 + (1 + 5 * M'.F) + 1, h + (n + e0Cap + n + 3) + spChords, vOutCap, spVort, s.r⟩
     with hvPair hvEnc_le hwu_le -- vortLoopP
@@ -1294,8 +1294,8 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
   sep_apply (surfaceWords_split srPtr s.A s.R).symm
   -- Assemble `E₀ = ⟨[], M', vortices⟩` and `K₀`
   classical
-  set E₀ : AlmostEmbedding := ⟨[], M', vortices⟩
-  set K₀ : Finset ℕ := s.A.toFinset ∪ (Finset.range n).filter (fun v => s.R.map.IsNode v) ∪
+  wr_set E₀ : AlmostEmbedding := ⟨[], M', vortices⟩
+  wr_set K₀ : Finset ℕ := s.A.toFinset ∪ (Finset.range n).filter (fun v => s.R.map.IsNode v) ∪
     (vortices.flatMap Vortex.verts).toFinset
   have hE0_enc_split :
       (h + n ↦ 0) *
@@ -1304,7 +1304,7 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
       Assn.list (h + n + 1 + (1 + 5 * M'.F) + 1) (vortices.flatMap Vortex.encode) =
       Assn.list (h + n) E₀.encode := by
     have hM'_len : M'.encode.length = 1 + 5 * M'.F := by
-      unfold BaseMap.encode NodeMap.encode Map.encode; simp; omega
+      unfold BaseMap.encode NodeMap.encode Map.encode; simp; wr_omega
     unfold AlmostEmbedding.encode encList
     simp only [E₀, List.length_nil, List.cons_append, List.nil_append, Assn.list_cons,
       Assn.list_append, hM'_len, Nat.add_assoc]
@@ -1312,9 +1312,9 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
   sep_apply hE0_enc_split
   have hE0_len : E₀.encode.length = 1 + (1 + 5 * M'.F) + 1 + (vortices.flatMap Vortex.encode).length := by
     have hM'_len : M'.encode.length = 1 + 5 * M'.F := by
-      unfold BaseMap.encode NodeMap.encode Map.encode; simp; omega
+      unfold BaseMap.encode NodeMap.encode Map.encode; simp; wr_omega
     unfold AlmostEmbedding.encode encList
-    simp [E₀, hM'_len]; omega
+    simp [E₀, hM'_len]; wr_omega
   -- Collapse all remaining scratch `[h + n + E₀.encode.length, h + sp)` into `Assn.block`
   sep_apply Assn.list_le_block (a := h + n + e0Cap) (List.length_replicate (n := n) (a := n))
   sep_apply pt_le_block_a (h + n + e0Cap + n) (h + n + 1 + (1 + 5 * M'.F) + 1 + (vortices.flatMap Vortex.encode).length)
@@ -1335,16 +1335,16 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
       Assn.block (h + (n + e0Cap + n + 3) + spChords + workUsed) (spVort - workUsed) =
       Assn.block (h + n + E₀.encode.length) (sp - n - E₀.encode.length) := by
     have h1 : h + n + 1 + (1 + 5 * M'.F) + 1 + (vortices.flatMap Vortex.encode).length =
-        h + n + E₀.encode.length := by rw [hE0_len]; omega
+        h + n + E₀.encode.length := by rw [hE0_len]; wr_omega
     rw [h1]
-    rw [block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega),
-      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; omega)]
-    congr 1; unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort, vOutCap, e0Rest]; omega
+    rw [block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega),
+      block_add_eq_a (by dsimp only [vOutCap, e0Rest]; wr_omega)]
+    congr 1; unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort, vOutCap, e0Rest]; wr_omega
   sep_apply hmerge_tail
   -- Verify `k0Mark` exact membership `u ∈ K₀` and `Lemma61Result`
   have hk0_len_fin : ms'.length = n := by
@@ -1366,11 +1366,11 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
     dsimp only at hcor
     exact ⟨_, hcor⟩
   have hE0_cap_le : E₀.encode.length ≤ lemma61E0Cap s.σ n F0 cCnt := by
-    rw [hE0_len]; unfold lemma61E0Cap; dsimp only [vOutCap, e0Rest, Fcap] at *; omega
+    rw [hE0_len]; unfold lemma61E0Cap; dsimp only [vOutCap, e0Rest, Fcap] at *; wr_omega
   have hret_val : h + n + 1 + (1 + 5 * M'.F) + 1 + (vortices.flatMap Vortex.encode).length - (h + n) =
-      E₀.encode.length := by rw [hE0_len]; omega
+      E₀.encode.length := by rw [hE0_len]; wr_omega
   have hsp_addr : h + (n + e0Cap + n + 3) + spChords + workUsed + (spVort - workUsed) = h + sp := by
-    unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort]; omega
+    unfold sp lemma61Space; dsimp only [e0Cap, spChords, spVort]; wr_omega
   subst houtEnd
   rw [hsp_addr]
   sep_step
@@ -1380,14 +1380,14 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
   -- Credit bound: `(Kch + 2 * Kord + 3000) * lemma61CostShape s`
   have hvl_le := remVortLoopCost_le hR hdisj Kord s.σ
   have hF0_le : F0 ≤ s.R.encode.length := by
-    unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; omega
+    unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; wr_omega
   have haux_cs : ∀ cs : List Cell, cs.length ≤ (cs.flatMap Cell.encode).length := by
     intro cs; induction cs with
     | nil => simp
     | cons c ts ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
-      have : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; omega
-      omega
+      have : 1 ≤ c.encode.length := by rw [l61_cell_encode_length]; wr_omega
+      wr_omega
   have hcCnt_le : cCnt ≤ s.R.encode.length :=
     (haux_cs s.R.cells).trans (sum_cells_encode_le s.R)
   have hcs_ge : n + s.R.encode.length + s.A.length + 1 ≤ lemma61CostShape s := by
@@ -1398,21 +1398,21 @@ theorem lemma61Main_meets {w : ℕ} {p : Program}
     exact (Nat.le_mul_of_pos_left _ h1).trans (Nat.le_mul_of_pos_right _ h2)
   have hFc_le : F0 + cCnt ≤ s.R.encode.length := by
     have h1 : s.R.encode.length = 1 + 4 * F0 + 1 + (s.R.cells.flatMap Cell.encode).length := by
-      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; omega
-    have := haux_cs s.R.cells; omega
+      unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp [F0]; wr_omega
+    have := haux_cs s.R.cells; wr_omega
   have hch_le1 : Kch * (n + F0 + cCnt + 1) ≤ Kch * lemma61CostShape s :=
-    Nat.mul_le_mul_left Kch (by omega)
+    Nat.mul_le_mul_left Kch (by wr_omega)
   have hvl_le' : remVortLoopCost Kord s.σ s.R.cells 0 ≤ (2 * Kord + 2200) * lemma61CostShape s := by
     have hmono : (s.σ + 1) * (s.σ + 1) * (n + s.R.encode.length + 1) * (Nat.log 2 (n + 1) + 1) ≤
         lemma61CostShape s := by
       unfold lemma61CostShape; dsimp only [n]
-      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
+      exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by wr_omega))
     exact hvl_le.trans (Nat.mul_le_mul_left _ hmono)
   have hring : (Kch + 2 * Kord + 3000) * lemma61CostShape s =
       Kch * lemma61CostShape s + (2 * Kord + 2200) * lemma61CostShape s +
       800 * lemma61CostShape s := by ring
   dsimp only [F0, cCnt] at hch_le1
-  omega
+  wr_omega
 
 /-! ## 5. Linkable module `lemma61Mod` -/
 

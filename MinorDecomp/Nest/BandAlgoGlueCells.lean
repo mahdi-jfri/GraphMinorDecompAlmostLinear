@@ -34,10 +34,10 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall
 public section
 
 theorem glue_append_getElem? (A B : List ℕ) (i : ℕ) : (A ++ B)[A.length + i]? = B[i]? := by
-  rw [List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+  rw [List.getElem?_append_right (by wr_omega), Nat.add_sub_cancel_left]
 
 theorem glue_append_drop (A B : List ℕ) (i : ℕ) : (A ++ B).drop (A.length + i) = B.drop i := by
-  rw [List.drop_append, Nat.add_sub_cancel_left, List.drop_of_length_le (by omega), List.nil_append]
+  rw [List.drop_append, Nat.add_sub_cancel_left, List.drop_of_length_le (by wr_omega), List.nil_append]
 
 /-- The words of a cell, field by field. -/
 theorem glueCell_encode_eq (c : Cell) :
@@ -47,7 +47,7 @@ theorem glueCell_encode_eq (c : Cell) :
 
 theorem glueCell_encode_length (c : Cell) :
     c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 := by
-  rw [glueCell_encode_eq]; simp; omega
+  rw [glueCell_encode_eq]; simp; wr_omega
 
 /-- The four length and face words of a cell, and its three lists. -/
 theorem glueCell_encode_fields (c : Cell) :
@@ -64,20 +64,20 @@ theorem glueCell_encode_fields (c : Cell) :
   rw [glueCell_encode_eq]
   simp only [List.getD_eq_getElem?_getD]
   refine ⟨rfl, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  · rw [show 1 + c.ports.length = (c.ports.length :: c.ports).length + 0 by omega,
+  · rw [show 1 + c.ports.length = (c.ports.length :: c.ports).length + 0 by wr_omega,
       glue_append_getElem?]; rfl
   · rw [show 2 + c.ports.length + c.verts.length =
-      (c.ports.length :: c.ports).length + ((c.verts.length :: c.verts).length + 0) by omega,
+      (c.ports.length :: c.ports).length + ((c.verts.length :: c.verts).length + 0) by wr_omega,
       glue_append_getElem?, glue_append_getElem?]; rfl
   · rw [show 3 + c.ports.length + c.verts.length + c.edges.length =
       (c.ports.length :: c.ports).length + ((c.verts.length :: c.verts).length +
-        ((c.edges.length :: c.edges).length + 0)) by omega,
+        ((c.edges.length :: c.edges).length + 0)) by wr_omega,
       glue_append_getElem?, glue_append_getElem?, glue_append_getElem?]; rfl
   · rw [List.cons_append, List.drop_one, List.tail_cons, List.take_left]
-  · rw [show 2 + c.ports.length = (c.ports.length :: c.ports).length + 1 by omega,
+  · rw [show 2 + c.ports.length = (c.ports.length :: c.ports).length + 1 by wr_omega,
       glue_append_drop, List.cons_append, List.drop_one, List.tail_cons, List.take_left]
   · rw [show 3 + c.ports.length + c.verts.length =
-      (c.ports.length :: c.ports).length + ((c.verts.length :: c.verts).length + 1) by omega,
+      (c.ports.length :: c.ports).length + ((c.verts.length :: c.verts).length + 1) by wr_omega,
       glue_append_drop, glue_append_drop, List.cons_append, List.drop_one, List.tail_cons,
       List.take_left]
 
@@ -92,8 +92,8 @@ theorem glue_prefix_getD {L enc : List ℕ} {s : ℕ} (h : L <+: enc.drop s) {i 
 theorem glue_prefix_slice {L enc : List ℕ} {s : ℕ} (h : L <+: enc.drop s) {i n : ℕ}
     (hin : i + n ≤ L.length) : (enc.drop (s + i)).take n = (L.drop i).take n := by
   obtain ⟨t, ht⟩ := h
-  rw [← List.drop_drop, ← ht, List.drop_append_of_le_length (by omega),
-    List.take_append_of_le_length (by simp; omega)]
+  rw [← List.drop_drop, ← ht, List.drop_append_of_le_length (by wr_omega),
+    List.take_append_of_le_length (by simp; wr_omega)]
 
 /-- The words of cell `k` start after the words of the cells before it. -/
 theorem glue_cell_prefix {cells : List Cell} {enc : List ℕ} {s : ℕ}
@@ -122,7 +122,7 @@ theorem glueFlat_take_length_le (xss : List (List ℕ)) (k : ℕ) :
     (xss.take k).flatten.length ≤ xss.flatten.length := by
   have hsp : xss.flatten = (xss.take k).flatten ++ (xss.drop k).flatten := by
     rw [← List.flatten_append, List.take_append_drop]
-  have := congrArg List.length hsp; simp only [List.length_append] at this; omega
+  have := congrArg List.length hsp; simp only [List.length_append] at this; wr_omega
 
 theorem glueFlat_take_succ (xss : List (List ℕ)) {k : ℕ} (hk : k < xss.length) :
     (xss.take (k + 1)).flatten = (xss.take k).flatten ++ xss[k] := by
@@ -150,7 +150,7 @@ theorem glueFlatPref_full (xss : List (List ℕ)) (cap : ℕ) :
 theorem glueFlatPref_length {xss : List (List ℕ)} {cap : ℕ} (h : xss.flatten.length ≤ cap)
     (k : ℕ) : (glueFlatPref xss cap k).length = cap := by
   have := glueFlat_take_length_le xss k
-  simp only [glueFlatPref, List.length_append, List.length_replicate]; omega
+  simp only [glueFlatPref, List.length_append, List.length_replicate]; wr_omega
 
 /-- The copy of list `k` of `xss` after the first `k` lists. -/
 theorem glueFlatPref_copy (xss : List (List ℕ)) {cap k t : ℕ} {X : List ℕ} (hk : k < xss.length)
@@ -288,14 +288,14 @@ public theorem lcReadCells_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
   rcases x with ⟨enc, start, cells, cap⟩
   dsimp only at *
   dsimp only [lcReadCellsCost]
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   have hpsL : ps.length = nc := by simp [ps, hnc]
   have hvsL : vs.length = nc := by simp [vs, hnc]
   have hesL : es.length = nc := by simp [es, hnc]
-  set tot := (cells.flatMap Cell.encode).length with htot
+  wr_set tot := (cells.flatMap Cell.encode).length with htot
   have hencL : tot ≤ enc.length - start := by
     have := hpre.length_le; rwa [List.length_drop] at this
   sep_apply (show Assn.free pNp nc =
@@ -339,13 +339,13 @@ public theorem lcReadCells_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
       Assn.list pEF (glueFlatPref es cap k),
       Assn.list pEO (glueTabPref (nc + 1) k fun j => (es.take j).flatten.length)]⟩)
     with ⟨np0, r0, nv0, ne0, f0⟩
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     obtain ⟨e0, e1, e2, e3, s1, s2, s3⟩ := glueCell_encode_fields cells[k]
     have hcL := glueCell_encode_length cells[k]
     have hPs := glue_flatMap_encode_take_succ cells hk
     have hPk1 : ((cells.take (k + 1)).flatMap Cell.encode).length ≤ tot :=
       by rw [htot, ← List.take_append_drop (k + 1) cells, List.flatMap_append, List.length_append,
-        List.take_append_drop]; omega
+        List.take_append_drop]; wr_omega
     have hpre_c := glue_cell_prefix hpre hk
     have rd : ∀ (i j : ℕ) (hi : i < enc.length), j < cells[k].encode.length →
         i = start + ((cells.take k).flatMap Cell.encode).length + j →
@@ -361,17 +361,17 @@ public theorem lcReadCells_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     have hsFa := glueTabPref_set_of (fun j => (cells.getD j emptyCell).face) hk
       (v := cells[k].face) (by simp [List.getElem?_eq_getElem hk])
     have hsPO := glueTabPref_set_of (fun j => (ps.take j).flatten.length)
-      (show k < nc + 1 by omega) (v := (ps.take k).flatten.length) rfl
+      (show k < nc + 1 by wr_omega) (v := (ps.take k).flatten.length) rfl
     have hsVO := glueTabPref_set_of (fun j => (vs.take j).flatten.length)
-      (show k < nc + 1 by omega) (v := (vs.take k).flatten.length) rfl
+      (show k < nc + 1 by wr_omega) (v := (vs.take k).flatten.length) rfl
     have hsEO := glueTabPref_set_of (fun j => (es.take j).flatten.length)
-      (show k < nc + 1 by omega) (v := (es.take k).flatten.length) rfl
-    have hgP := glueFlat_take_succ ps (k := k) (by omega)
-    have hgV := glueFlat_take_succ vs (k := k) (by omega)
-    have hgE := glueFlat_take_succ es (k := k) (by omega)
-    have hpk : ps[k]'(by omega) = cells[k].ports := by simp [ps]
-    have hvk : vs[k]'(by omega) = cells[k].verts := by simp [vs]
-    have hek : es[k]'(by omega) = cells[k].edges := by simp [es]
+      (show k < nc + 1 by wr_omega) (v := (es.take k).flatten.length) rfl
+    have hgP := glueFlat_take_succ ps (k := k) (by wr_omega)
+    have hgV := glueFlat_take_succ vs (k := k) (by wr_omega)
+    have hgE := glueFlat_take_succ es (k := k) (by wr_omega)
+    have hpk : ps[k]'(by wr_omega) = cells[k].ports := by simp [ps]
+    have hvk : vs[k]'(by wr_omega) = cells[k].verts := by simp [vs]
+    have hek : es[k]'(by wr_omega) = cells[k].edges := by simp [es]
     rw [hpk] at hgP; rw [hvk] at hgV; rw [hek] at hgE
     have hgP1 := (congrArg List.length hgP).trans (List.length_append ..)
     have hgV1 := (congrArg List.length hgV).trans (List.length_append ..)
@@ -384,15 +384,15 @@ public theorem lcReadCells_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     have hlEF := glueFlatPref_length hcE k
     have hlNp := glueTabPref_length (fun j => (cells.getD j emptyCell).ports.length) hk.le
     have hlFa := glueTabPref_length (fun j => (cells.getD j emptyCell).face) hk.le
-    have hlPO := glueTabPref_length (fun j => (ps.take j).flatten.length) (show k ≤ nc + 1 by omega)
-    have hlVO := glueTabPref_length (fun j => (vs.take j).flatten.length) (show k ≤ nc + 1 by omega)
-    have hlEO := glueTabPref_length (fun j => (es.take j).flatten.length) (show k ≤ nc + 1 by omega)
-    set P := ((cells.take k).flatMap Cell.encode).length with hP
-    have hin : start + P + cells[k].encode.length ≤ enc.length := by omega
-    have hin2 : start + P + cells[k].encode.length < 2 ^ w := by omega
+    have hlPO := glueTabPref_length (fun j => (ps.take j).flatten.length) (show k ≤ nc + 1 by wr_omega)
+    have hlVO := glueTabPref_length (fun j => (vs.take j).flatten.length) (show k ≤ nc + 1 by wr_omega)
+    have hlEO := glueTabPref_length (fun j => (es.take j).flatten.length) (show k ≤ nc + 1 by wr_omega)
+    wr_set P := ((cells.take k).flatMap Cell.encode).length with hP
+    have hin : start + P + cells[k].encode.length ≤ enc.length := by wr_omega
+    have hin2 : start + P + cells[k].encode.length < 2 ^ w := by wr_omega
     -- the terminals
     sep_step
-    have hnp' : np = cells[k].ports.length := hnp.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+    have hnp' : np = cells[k].ports.length := hnp.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hnp'
     sep_step
     rw [hsNp]
@@ -400,57 +400,57 @@ public theorem lcReadCells_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     rw [hsPO]
     sep_step from (enc, start + P + 1, cells[k].ports.length, glueFlatPref ps cap k,
       (ps.take k).flatten.length)
-    rw [sl (start + P + 1) 1 cells[k].ports.length (by omega) rfl, s1,
-      glueFlatPref_copy ps (by omega) rfl hpk.symm]
+    rw [sl (start + P + 1) 1 cells[k].ports.length (by wr_omega) rfl, s1,
+      glueFlatPref_copy ps (by wr_omega) rfl hpk.symm]
     sep_step
     sep_step
     -- the vertices
     sep_step
     have hnv : ∀ h : s < enc.length, enc[s]'h = cells[k].verts.length := fun h =>
-      (rd _ (1 + cells[k].ports.length) h (by omega) (by omega)).trans e1
+      (rd _ (1 + cells[k].ports.length) h (by wr_omega) (by wr_omega)).trans e1
     simp only [hnv]
     sep_step
     rw [hsVO]
     sep_step from (enc, s + 1, cells[k].verts.length, glueFlatPref vs cap k,
       (vs.take k).flatten.length)
-    rw [sl (s + 1) (2 + cells[k].ports.length) cells[k].verts.length (by omega) (by omega), s2,
-      glueFlatPref_copy vs (by omega) rfl hvk.symm]
+    rw [sl (s + 1) (2 + cells[k].ports.length) cells[k].verts.length (by wr_omega) (by wr_omega), s2,
+      glueFlatPref_copy vs (by wr_omega) rfl hvk.symm]
     sep_step
     sep_step
     -- the edges
     sep_step
     have hne : ∀ h : s_1 < enc.length, enc[s_1]'h = cells[k].edges.length := fun h =>
-      (rd _ (2 + cells[k].ports.length + cells[k].verts.length) h (by omega) (by omega)).trans e2
+      (rd _ (2 + cells[k].ports.length + cells[k].verts.length) h (by wr_omega) (by wr_omega)).trans e2
     simp only [hne]
     sep_step
     rw [hsEO]
     sep_step from (enc, s_1 + 1, cells[k].edges.length, glueFlatPref es cap k,
       (es.take k).flatten.length)
     rw [sl (s_1 + 1) (3 + cells[k].ports.length + cells[k].verts.length) cells[k].edges.length
-      (by omega) (by omega), s3, glueFlatPref_copy es (by omega) rfl hek.symm]
+      (by wr_omega) (by wr_omega), s3, glueFlatPref_copy es (by wr_omega) rfl hek.symm]
     sep_step
     sep_step
     -- the face
     sep_step
     have hfa : ∀ h : s_2 < enc.length, enc[s_2]'h = cells[k].face := fun h =>
       (rd _ (3 + cells[k].ports.length + cells[k].verts.length + cells[k].edges.length) h
-        (by omega) (by omega)).trans e3
+        (by wr_omega) (by wr_omega)).trans e3
     simp only [hfa]
     sep_step
     rw [hsFa]
     sep_step
-  · have hlPO := glueTabPref_length (fun j => (ps.take j).flatten.length) (show nc ≤ nc + 1 by omega)
-    have hlVO := glueTabPref_length (fun j => (vs.take j).flatten.length) (show nc ≤ nc + 1 by omega)
-    have hlEO := glueTabPref_length (fun j => (es.take j).flatten.length) (show nc ≤ nc + 1 by omega)
+  · have hlPO := glueTabPref_length (fun j => (ps.take j).flatten.length) (show nc ≤ nc + 1 by wr_omega)
+    have hlVO := glueTabPref_length (fun j => (vs.take j).flatten.length) (show nc ≤ nc + 1 by wr_omega)
+    have hlEO := glueTabPref_length (fun j => (es.take j).flatten.length) (show nc ≤ nc + 1 by wr_omega)
     have hOP : (glueTabPref (nc + 1) nc fun j => (ps.take j).flatten.length).set nc
         (ps.take nc).flatten.length = csrListOffs ps := by
-      rw [glueTabPref_set _ (by omega), glueTabPref_self, ← glue_tab_csrListOffs, hpsL]
+      rw [glueTabPref_set _ (by wr_omega), glueTabPref_self, ← glue_tab_csrListOffs, hpsL]
     have hOV : (glueTabPref (nc + 1) nc fun j => (vs.take j).flatten.length).set nc
         (vs.take nc).flatten.length = csrListOffs vs := by
-      rw [glueTabPref_set _ (by omega), glueTabPref_self, ← glue_tab_csrListOffs, hvsL]
+      rw [glueTabPref_set _ (by wr_omega), glueTabPref_self, ← glue_tab_csrListOffs, hvsL]
     have hOE : (glueTabPref (nc + 1) nc fun j => (es.take j).flatten.length).set nc
         (es.take nc).flatten.length = csrListOffs es := by
-      rw [glueTabPref_set _ (by omega), glueTabPref_self, ← glue_tab_csrListOffs, hesL]
+      rw [glueTabPref_set _ (by wr_omega), glueTabPref_self, ← glue_tab_csrListOffs, hesL]
     have hPn : ((cells.take nc).flatMap Cell.encode).length = tot := by simp [nc, tot]
     sep_step
     rw [hOP]
@@ -474,7 +474,7 @@ public theorem glue_flatten_slice (xss : List (List ℕ)) {k : ℕ} (hk : k < xs
       List.take_append_drop]
   constructor
   · rw [hsp, List.append_assoc, List.drop_left, List.append_assoc, List.take_left]
-  · rw [hsp]; simp only [List.length_append]; omega
+  · rw [hsp]; simp only [List.length_append]; wr_omega
 
 /-- A word inside a slice. -/
 public theorem glue_slice_getD {fl ports : List ℕ} {lo : ℕ} (h : (fl.drop lo).take ports.length = ports)
@@ -588,8 +588,8 @@ public theorem lcPortCodes_meets {w : ℕ} {p : Program} {fn portCode : ℕ}
     Meets w p fn ((lcPortCodesSpec w).withCost fun x _ => lcPortCodesCost x.1.length) := by
   sep_enter ⟨cells, cap⟩ with hcap hpw hpNp hpPF hpPO hpC0 hpC1 hpC2 hw2
   dsimp only [lcPortCodesCost]
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
   have hpsL : ps.length = nc := by simp [ps, hnc]
   let g (j : ℕ) : ℕ → ℕ := fun k => cellPortCode (cells.getD k emptyCell) j
   sep_apply (show Assn.free pC0 nc = Assn.list pC0 (glueTabPref nc 0 (g 0)) by
@@ -607,22 +607,22 @@ public theorem lcPortCodes_meets {w : ℕ} {p : Program} {fn portCode : ℕ}
       Assn.list pC0 (glueTabPref nc k (g 0)), Assn.list pC1 (glueTabPref nc k (g 1)),
       Assn.list pC2 (glueTabPref nc k (g 2))]⟩)
     with ⟨np0, lo0, c0⟩
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     have hlO : (csrListOffs ps).length = nc + 1 := by simp [csrListOffs, hpsL]
     have hlF : (ps.flatten ++ List.replicate (cap - ps.flatten.length) 0).length = cap := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     sep_step
     rw [List.getElem_map] at hnp
     subst hnp
     sep_step
     have hlo' : lo = (ps.take k).flatten.length := by rw [hlo_1]; simp only [csrListOffs, List.getElem_ofFn]
     subst hlo'
-    have hpk : ps[k]'(by omega) = cells[k].ports := by simp [ps]
-    obtain ⟨hsl, hsl2⟩ := glue_flatten_slice ps (k := k) (by omega)
+    have hpk : ps[k]'(by wr_omega) = cells[k].ports := by simp [ps]
+    obtain ⟨hsl, hsl2⟩ := glue_flatten_slice ps (k := k) (by wr_omega)
       (List.replicate (cap - ps.flatten.length) 0)
     rw [hpk] at hsl hsl2
     have hpw' : ∀ a ∈ cells[k].ports, a + 1 < 2 ^ w := fun a ha =>
-      hpw a (List.mem_flatten.mpr ⟨_, List.getElem_mem (l := ps) (by omega), hpk ▸ ha⟩)
+      hpw a (List.mem_flatten.mpr ⟨_, List.getElem_mem (l := ps) (by wr_omega), hpk ▸ ha⟩)
     have hl0 := glueTabPref_length (g 0) hk.le
     have hl1 := glueTabPref_length (g 1) hk.le
     have hl2 := glueTabPref_length (g 2) hk.le

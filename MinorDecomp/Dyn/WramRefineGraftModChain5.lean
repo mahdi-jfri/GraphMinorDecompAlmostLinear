@@ -53,8 +53,8 @@ lemma refGraftMod_clearMapVS_getD (B : ℕ) (BL Bag : List ℕ) (k : ℕ) (mv : 
         · exact Or.inr ⟨r, hr, h⟩
         · exact Or.inl h
       · rintro (h | ⟨r, hr, h⟩)
-        · exact ⟨k, by omega, h⟩
-        · exact ⟨r, by omega, h⟩
+        · exact ⟨k, by wr_omega, h⟩
+        · exact ⟨r, by wr_omega, h⟩
     split_ifs with h1 h2 h3 h4 h5 <;> try (first | rfl | exact absurd (e.mpr (Or.inl h1)) ‹_› |
       exact absurd (e.mpr (Or.inr ‹_›)) ‹_›)
     rcases e.mp ‹_› with h | h
@@ -83,7 +83,7 @@ lemma hws5 :
       64 * refExpandCap R.d.ms (dynEllAut R.d.k) + 64 * (dynBagCap R.d.k * dynBagCap R.d.k) +
       64 := by ring
   rw [w1, w2] at hW
-  omega
+  wr_omega
 
 /-- The number of new nodes: `mX + nCN + numComps`, at most `sBase`, so at most `localCap` and a
 buffer. -/
@@ -93,8 +93,8 @@ lemma kNew_le : R.out3b.kNew ≤ R.d.sBase ∧ R.out3b.kNew ≤ R.d.localCap ∧
   have h2 : R.d.localCap = R.d.sBase + R.d.BV.length := rfl
   obtain ⟨-, -, -, -, b5, b6, -⟩ := R.buf2
   have h3 : R.out3b.kNew * dynBagCap R.d.k ≤ R.d.localCap * dynBagCap R.d.k :=
-    Nat.mul_le_mul_right _ (by omega)
-  omega
+    Nat.mul_le_mul_right _ (by wr_omega)
+  wr_omega
 
 /-- The number of new nodes is at most `mX + (2 B + 2) (|W| + |EV|) + 2`, the bound of the post. -/
 lemma kNew_bound : R.out3b.kNew ≤
@@ -110,7 +110,7 @@ lemma kNew_bound : R.out3b.kNew ≤
   have hTB : R.d.nTot * dynBagCap R.d.k ≤ R.d.nReach * dynBagCap R.d.k :=
     Nat.mul_le_mul_right _ hP.2.2.2.2.1
   have hM : R.d.maxNodes = R.d.nReach * dynBagCap R.d.k := rfl
-  omega
+  wr_omega
 
 /-! ## The installation of the new nodes -/
 
@@ -154,9 +154,9 @@ theorem validGeom : RefGraftInstallGeomValid ws R.dGeom := by
   have hsum := R.hp.rep.free_sum
   have hblk := R.hblk_len
   have hbL := R.hp.blk_len
-  have hcB : R.d.BV.length ≤ R.d.bufLen := by omega
+  have hcB : R.d.BV.length ≤ R.d.bufLen := by wr_omega
   rw [RefGraftInstallGeomValid_def]
-  refine ⟨R.out3b.rootLoc.2, R.kNew_le_nFree, by change R.d.h.nFree ≤ R.d.h.cap; omega, g6,
+  refine ⟨R.out3b.rootLoc.2, R.kNew_le_nFree, by change R.d.h.nFree ≤ R.d.h.cap; wr_omega, g6,
     R.hp.rep.par_len, R.hp.rep.left_len, R.hp.rep.right_len, R.hp.rep.bagLen_len,
     R.hp.rep.bag_len, R.hp.rep.edges_len, R.hp.rep.free_len, R.out3b.hpar_len,
     R.out3b.hleft_len, R.out3b.hright_len, R.out3b.hbl_len, R.out3b.hbag_len, k2, le_rfl, g5,
@@ -165,7 +165,7 @@ theorem validGeom : RefGraftInstallGeomValid ws R.dGeom := by
   change R.d.h.cap * (dynBagCap R.d.k * dynBagCap R.d.k) + R.out3b.kNew * dynBagCap R.d.k +
     R.d.localCap + R.d.blkL.length + R.d.nTot + R.d.BV.length +
     dynBagCap R.d.k * dynBagCap R.d.k + R.d.h.cap + R.out3b.kNew + 64 < 2 ^ ws
-  omega
+  wr_omega
 
 /-! ## The fix of the auxiliary arrays -/
 
@@ -243,7 +243,7 @@ lemma ordOut_len {ord0 : List ℕ} (hord : ord0.length = R.d.h.cap) :
   unfold ordOut
   rw [List.length_append, List.length_reverse, List.length_take, R.topOrd_len, List.length_drop,
     hord]
-  omega
+  wr_omega
 
 /-- The bridge of phase 4b (`refGraft_phase4b_spec`) on the run, with the queue of the new nodes
 written as `RefGraftRun.topOrd`. -/
@@ -288,7 +288,7 @@ theorem p4b_spec {ord0 : List ℕ} (hord : ord0.length = R.d.h.cap) :
   have hk := R.kNew_le
   have htl : R.out3b.kNew ≤ R.topOrd0.length := (R.take_len 51 _ hk.2.2.1).ge
   have hol : R.out3b.kNew ≤ ord0.length := by
-    have h1 := R.kNew_le_nFree; have h2 := R.hp.rep.free_sum; omega
+    have h1 := R.kNew_le_nFree; have h2 := R.hp.rep.free_sum; wr_omega
   have h := refGraft_phase4b_spec R.hAT R.hp.isBin R.hpref R.hne R.hp.closure R.hactive
     R.hblk_len R.hblk_mem R.hp.ds_in R.hp.ds_exp R.hp.mX_le R.hp.DX_isBinary R.p1 R.p3a R.out3b
     R.out4a ⟨hfin.1, hfin.2.1⟩ hUl hVl htl hol
@@ -313,23 +313,23 @@ theorem validAux {ord0 : List ℕ} (hord : ord0.length = R.d.h.cap) :
   have hW := R.hws5
   have hk := R.kNew_le
   have hl : R.out3b.kNew ≤ ord0.length := by
-    have := R.kNew_le_nFree; have := R.hp.rep.free_sum; omega
+    have := R.kNew_le_nFree; have := R.hp.rep.free_sum; wr_omega
   obtain ⟨hUl, hVl, -, -, hE, -⟩ := R.p1_lens
   have hBB : dynBagCap R.d.k ≤ dynBagCap R.d.k * dynBagCap R.d.k := Nat.le_mul_self _
   have hcB : R.d.h.cap * dynBagCap R.d.k ≤ R.d.h.cap * (dynBagCap R.d.k * dynBagCap R.d.k) :=
     Nat.mul_le_mul_left _ hBB
   have hP := R.size_prods
-  have hEb : R.p1.nEdges ≤ R.d.bufLen := by have := R.bufLen_eq; omega
+  have hEb : R.p1.nEdges ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
   rw [RefGraftInstallAuxValid_def]
   have htl : R.topOrd0.length = R.out3b.kNew := R.take_len 51 _ hk.2.2.1
   refine ⟨htl, hl, R.out4a.hpar_len, R.out4a.hleft_len, R.out4a.hright_len, R.out4a.hbl_len,
     R.out4a.hbag_len, R.out4a.hedges_len, R.hp.rep.dep_len, R.hp.rep.height_len,
     R.hp.rep.top_len, R.p1.hinBlk_len, h1, h2,
-    fun i hi hp => lt_of_le_of_lt (h3 i hi hp) (by omega), h4,
-    fun i hi => lt_of_le_of_lt (h5 i hi) (by omega), h6, h7, ?_⟩
+    fun i hi hp => lt_of_le_of_lt (h3 i hi hp) (by wr_omega), h4,
+    fun i hi => lt_of_le_of_lt (h5 i hi) (by wr_omega), h6, h7, ?_⟩
   change R.d.h.cap * (dynBagCap R.d.k * dynBagCap R.d.k) + R.d.h.cap * dynBagCap R.d.k +
     R.d.h.cap + R.d.n + dynBagCap R.d.k + ord0.length + R.out3b.kNew + R.p1.nEdges + 64 < 2 ^ ws
-  omega
+  wr_omega
 
 /-! ## The post of the graft -/
 
@@ -355,7 +355,7 @@ theorem out_spec {ord0 : List ℕ} (hord : ord0.length = R.d.h.cap) :
     RefGraftActiveTD.toActiveRep e2 e3
   have hlen : ((R.ordOut ord0).take R.out3b.kNew).length = R.out3b.kNew := by
     have := R.kNew_le_nFree; have := R.hp.rep.free_sum
-    rw [List.length_take, R.ordOut_len hord]; omega
+    rw [List.length_take, R.ordOut_len hord]; wr_omega
   refine ⟨D', DynHdr.fixedEq_withLive _ _ _ _, hrep, e2.1, fun hp => ⟨R.p3a.leafOf, R.p3a.xsOf,
     R.choice, ?_⟩, e4, by rw [hlen]; exact R.kNew_bound⟩
   rw [e1]
@@ -390,10 +390,10 @@ lemma inBlk_zero : ∀ s < R.d.h.cap, s ∉ R.d.BV.map R.d.nid → R.p1.inBlk.ge
   refine R.p1.hinBlk_zero s hs fun bIdx hb he => hn ?_
   rw [← R.hp.blk_take, ← he]
   have hl := R.hblk_len
-  have hb' : bIdx < (R.d.blkL.take R.d.BV.length).length := by rw [List.length_take]; omega
+  have hb' : bIdx < (R.d.blkL.take R.d.BV.length).length := by rw [List.length_take]; wr_omega
   have hm := List.getElem_mem hb'
   rw [List.getElem_take] at hm
-  rwa [List.getD_eq_getElem _ _ (by omega)]
+  rwa [List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-! ## The clear of `mapV` -/
 
@@ -406,12 +406,12 @@ lemma ds_row_mem : ∀ r (hr : r < R.d.ms), ∀ v ∈ R.d.Ds.bag ⟨r, hr⟩,
   have hcard : R.lBL.getD r 0 = (R.d.Ds.bag ⟨r, hr⟩).card := hBL.trans c2
   obtain ⟨j, hj, hjv⟩ := List.mem_iff_getElem.mp ((Finset.mem_sort (· ≤ ·)).mpr hv)
   rw [Finset.length_sort] at hj
-  refine ⟨j, by omega, ?_⟩
+  refine ⟨j, by wr_omega, ?_⟩
   have hlen : ((flatRow R.lBag (dynBagCap R.d.k) r).take (R.lBL.getD r 0)).length =
       R.lBL.getD r 0 := by
     rw [hT, Finset.length_sort, hcard]
   conv_lhs => rw [← List.take_append_drop (R.lBL.getD r 0) (flatRow R.lBag (dynBagCap R.d.k) r)]
-  rw [List.getD_append _ _ _ _ (by omega), hT, List.getD_eq_getElem _ _ (by
+  rw [List.getD_append _ _ _ _ (by wr_omega), hT, List.getD_eq_getElem _ _ (by
     rw [Finset.length_sort]; exact hj)]
   exact hjv
 
@@ -448,7 +448,7 @@ theorem mapV_clear :
         rw [List.length_take]
         have := R.p1.hvOf_len
         have := R.p1.hnumV_le
-        omega
+        wr_omega
       rw [List.getD_eq_getElem _ _ hlt]
       exact List.getElem_mem hlt
 

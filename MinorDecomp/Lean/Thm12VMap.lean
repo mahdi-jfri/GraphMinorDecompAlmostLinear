@@ -65,18 +65,18 @@ theorem thVMap_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     30 * (n - i) + 10,
     [Assn.list vOutP vOut, Assn.list vGlobP vGlob,
       Assn.list vP (thVMapList vOut vGlob i ++ List.replicate (n - i) 0)]⟩
-  · have hi : i < n := by omega
+  · have hi : i < n := by wr_omega
     have hv := hlt i hi
-    have h1 : vOut[i]'(by omega) = vOut.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have h1 : vOut[i]'(by wr_omega) = vOut.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step; rw [h1] at *
     have h2 : vGlob[vOut.getD i 0]'hv = vGlob.getD (vOut.getD i 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
     sep_step; rw [h2] at *
     have hlen : (thVMapList vOut vGlob i ++ List.replicate (n - i) 0).length = n := by
-      simp only [List.length_append, length_thVMapList, List.length_replicate]; omega
+      simp only [List.length_append, length_thVMapList, List.length_replicate]; wr_omega
     sep_step
-    rw [hg, lf_set_append_zeros' _ _ _ _ (length_thVMapList vOut vGlob i) (by omega),
-      ← thVMapList_succ, show n - i - 1 = n - (i + 1) by omega]
+    rw [hg, lf_set_append_zeros' _ _ _ _ (length_thVMapList vOut vGlob i) (by wr_omega),
+      ← thVMapList_succ, show n - i - 1 = n - (i + 1) by wr_omega]
     sep_step
     sep_step
   · rw [Nat.sub_self, List.replicate_zero, List.append_nil]

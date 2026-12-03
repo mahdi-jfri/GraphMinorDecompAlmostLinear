@@ -97,11 +97,11 @@ private lemma refBandA_free_split (hp sA sR sS sP : ℕ) :
       Assn.free (hp + 47 + sA + sR) sS * Assn.free (hp + 47 + sA + sR + sS) sP := by
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
-  rw [show hp + 47 + sA + sR + sS = hp + 28 + (8 + 10 + (1 + sA + sR) + sS) by omega]
-  rw [show hp + 47 + sA + sR = hp + 28 + (8 + 10 + (1 + sA + sR)) by omega]
-  rw [show hp + 46 = hp + 28 + (8 + 10) by omega]
-  rw [show hp + 36 = hp + 28 + 8 by omega]
-  rw [hjoin, hjoin, hjoin, hjoin]; congr 1; omega
+  rw [show hp + 47 + sA + sR + sS = hp + 28 + (8 + 10 + (1 + sA + sR) + sS) by wr_omega]
+  rw [show hp + 47 + sA + sR = hp + 28 + (8 + 10 + (1 + sA + sR)) by wr_omega]
+  rw [show hp + 46 = hp + 28 + (8 + 10) by wr_omega]
+  rw [show hp + 36 = hp + 28 + 8 by wr_omega]
+  rw [hjoin, hjoin, hjoin, hjoin]; congr 1; wr_omega
 
 private lemma refBandA_split_maps (c : LpRunRefBandCoreIn) (poA poR : LhRunRefOnePtrs) :
     lpRunRefBandA1Maps c poA poR =
@@ -166,6 +166,6 @@ public theorem lpRunRefBandA_meets {w : ℕ} {p : Program}
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup_of_le m le_rfl) le_rfl)
   dsimp only [List.foldr, lpRunRefBandCropUsed, lpRunRefBandRectUsed, lpRunRefBandMidTabs, m]
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

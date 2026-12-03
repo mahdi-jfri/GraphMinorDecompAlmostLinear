@@ -200,7 +200,7 @@ private def doSkelAuxSpec (w : ℕ) : Spec DoSkelAuxIn where
 
 private theorem free_split_le_sk (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_sk (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -218,27 +218,27 @@ private theorem skel_tail_merge (hp S bLen scrLen : ℕ)
     Assn.block (hp + 38 + 777 * S + scrLen) (800 * S - scrLen) =
     Assn.block (hp + 38 + 40 * S + bLen) (1537 * S - bLen) := by
   rw [block_merge_sk (hp + 38 + 40 * S + bLen) (1 + 4 * (184 * S) - bLen)
-        (737 * S - (1 + 4 * (184 * S))) (by omega),
+        (737 * S - (1 + 4 * (184 * S))) (by wr_omega),
     mul_assoc,
     block_merge_sk (hp + 38 + 777 * S) scrLen (800 * S - scrLen) rfl,
-    show scrLen + (800 * S - scrLen) = 800 * S by omega,
-    block_merge_sk (hp + 38 + 40 * S + bLen) _ (800 * S) (by omega)]
-  congr 1; omega
+    show scrLen + (800 * S - scrLen) = 800 * S by wr_omega,
+    block_merge_sk (hp + 38 + 40 * S + bLen) _ (800 * S) (by wr_omega)]
+  congr 1; wr_omega
 
 private theorem free_split_skel_sk (pBuf S : ℕ) :
     Assn.free pBuf (1577 * S) =
       Assn.free pBuf (40 * S) *
       Assn.free (pBuf + 40 * S) (737 * S) *
       Assn.free (pBuf + 777 * S) (800 * S) := by
-  have h1 : 1577 * S = 40 * S + (737 * S + 800 * S) := by omega
+  have h1 : 1577 * S = 40 * S + (737 * S + 800 * S) := by wr_omega
   conv_lhs => rw [h1]
-  rw [Assn.free_add, Assn.free_add, show pBuf + 40 * S + 737 * S = pBuf + 777 * S by omega]
+  rw [Assn.free_add, Assn.free_add, show pBuf + 40 * S + 737 * S = pBuf + 777 * S by wr_omega]
   simp only [Assn.free]; ac_rfl
 
 private theorem skIn_scr_le (x : LcRunHostSkelIn) (S : ℕ)
     (hS : 1 ≤ S) (hY : x.inY.length ≤ S) (hF : x.capF = 184 * S) :
     lcRunHostSkelScrSize x ≤ 800 * S := by
-  dsimp only [lcRunHostSkelScrSize]; omega
+  dsimp only [lcRunHostSkelScrSize]; wr_omega
 
 private theorem skIn_cost_le (x : LcRunHostSkelIn) (S : ℕ)
     (hS : 1 ≤ S) (hX : x.inX.length ≤ S) (hY : x.inY.length ≤ S) (hXb : x.Xb.length ≤ 3 * S)
@@ -246,7 +246,7 @@ private theorem skIn_cost_le (x : LcRunHostSkelIn) (S : ℕ)
     (hS1 : x.s1Nds.length ≤ 2 * S) (hS2 : x.s2Nds.length ≤ 2 * S)
     (hFlat : x.capFlat = 40 * S) :
     lcRunHostSkelCost x + 300 ≤ 70000 * S := by
-  dsimp only [lcRunHostSkelCost]; omega
+  dsimp only [lcRunHostSkelCost]; wr_omega
 
 private theorem getElem_eq_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length)
     (h : l.getD i 0 = v) : l[i]'hi = v := by
@@ -266,22 +266,22 @@ private theorem doSkelAux_meets {w : ℕ} {p : Program} {fn hostSkelP : ℕ}
     hXbC0, hXbC1, hXbW1E, hXbW2S, hXbS1S, hXbS2E,
     hYbC2, hYbC3, hYbW1S, hYbW2E, hYbS1E, hYbS2S,
     hSkelEdges, hCsLt, hEsLt⟩ := hOk
-  have hRc18' : x.DRc[18]'(by omega) = x.pInX := getElem_eq_getD (by omega) hRc18
-  have hRc20' : x.DRc[20]'(by omega) = x.pInY := getElem_eq_getD (by omega) hRc20
-  have hRc32' : x.DRc[32]'(by omega) = x.skIn.yR := getElem_eq_getD (by omega) hRc32
-  have hRc33' : x.DRc[33]'(by omega) = x.skIn.y1 := getElem_eq_getD (by omega) hRc33
-  have hRc34' : x.DRc[34]'(by omega) = x.skIn.inX.length := getElem_eq_getD (by omega) hRc34
-  have hRc36' : x.DRc[36]'(by omega) = x.skIn.inY.length := getElem_eq_getD (by omega) hRc36
-  have hSp0' : x.DSp[0]'(by omega) = x.pXb := getElem_eq_getD (by omega) hSp0
-  have hSp7' : x.DSp[7]'(by omega) = x.pW1Nds := getElem_eq_getD (by omega) hSp7
-  have hSp9' : x.DSp[9]'(by omega) = x.pS1Nds := getElem_eq_getD (by omega) hSp9
-  have hSp11' : x.DSp[11]'(by omega) = x.pW2Nds := getElem_eq_getD (by omega) hSp11
-  have hSp13' : x.DSp[13]'(by omega) = x.pS2Nds := getElem_eq_getD (by omega) hSp13
-  have hSp45' : x.DSp[45]'(by omega) = x.skIn.Xb.length := getElem_eq_getD (by omega) hSp45
-  have hSp54' : x.DSp[54]'(by omega) = x.skIn.w1Nds.length := getElem_eq_getD (by omega) hSp54
-  have hSp58' : x.DSp[58]'(by omega) = x.skIn.s1Nds.length := getElem_eq_getD (by omega) hSp58
-  have hSp62' : x.DSp[62]'(by omega) = x.skIn.w2Nds.length := getElem_eq_getD (by omega) hSp62
-  have hSp66' : x.DSp[66]'(by omega) = x.skIn.s2Nds.length := getElem_eq_getD (by omega) hSp66
+  have hRc18' : x.DRc[18]'(by wr_omega) = x.pInX := getElem_eq_getD (by wr_omega) hRc18
+  have hRc20' : x.DRc[20]'(by wr_omega) = x.pInY := getElem_eq_getD (by wr_omega) hRc20
+  have hRc32' : x.DRc[32]'(by wr_omega) = x.skIn.yR := getElem_eq_getD (by wr_omega) hRc32
+  have hRc33' : x.DRc[33]'(by wr_omega) = x.skIn.y1 := getElem_eq_getD (by wr_omega) hRc33
+  have hRc34' : x.DRc[34]'(by wr_omega) = x.skIn.inX.length := getElem_eq_getD (by wr_omega) hRc34
+  have hRc36' : x.DRc[36]'(by wr_omega) = x.skIn.inY.length := getElem_eq_getD (by wr_omega) hRc36
+  have hSp0' : x.DSp[0]'(by wr_omega) = x.pXb := getElem_eq_getD (by wr_omega) hSp0
+  have hSp7' : x.DSp[7]'(by wr_omega) = x.pW1Nds := getElem_eq_getD (by wr_omega) hSp7
+  have hSp9' : x.DSp[9]'(by wr_omega) = x.pS1Nds := getElem_eq_getD (by wr_omega) hSp9
+  have hSp11' : x.DSp[11]'(by wr_omega) = x.pW2Nds := getElem_eq_getD (by wr_omega) hSp11
+  have hSp13' : x.DSp[13]'(by wr_omega) = x.pS2Nds := getElem_eq_getD (by wr_omega) hSp13
+  have hSp45' : x.DSp[45]'(by wr_omega) = x.skIn.Xb.length := getElem_eq_getD (by wr_omega) hSp45
+  have hSp54' : x.DSp[54]'(by wr_omega) = x.skIn.w1Nds.length := getElem_eq_getD (by wr_omega) hSp54
+  have hSp58' : x.DSp[58]'(by wr_omega) = x.skIn.s1Nds.length := getElem_eq_getD (by wr_omega) hSp58
+  have hSp62' : x.DSp[62]'(by wr_omega) = x.skIn.w2Nds.length := getElem_eq_getD (by wr_omega) hSp62
+  have hSp66' : x.DSp[66]'(by wr_omega) = x.skIn.s2Nds.length := getElem_eq_getD (by wr_omega) hSp66
   clear hRc18 hRc20 hRc32 hRc33 hRc34 hRc36 hSp0 hSp7 hSp9 hSp11 hSp13 hSp45 hSp54 hSp58 hSp62 hSp66
   sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -292,24 +292,24 @@ private theorem doSkelAux_meets {w : ℕ} {p : Program} {fn hostSkelP : ℕ}
   clear hRcD hSpD hDRcL hDSpL hRc18' hRc20' hRc32' hRc33' hRc34' hRc36'
     hSp0' hSp7' hSp9' hSp11' hSp13' hSp45' hSp54' hSp58' hSp62' hSp66'
   have hSkelEdges' : (lcCrossHostEdgeLists x.skIn.toListsIn).flatten.length + 1 ≤ x.skIn.capFlat := by
-    omega
+    wr_omega
   have hSkelF : 24 + 4 * (lcCrossHostEdgeLists x.skIn.toListsIn).flatten.length ≤ x.skIn.capF := by
-    omega
-  have hCapFW : x.skIn.capF + 4 < 2 ^ w := by omega
+    wr_omega
+  have hCapFW : x.skIn.capF + 4 < 2 ^ w := by wr_omega
   have hSkelScrLe : lcRunHostSkelScrSize x.skIn ≤ 800 * x.S :=
     skIn_scr_le x.skIn x.S hS_pos hInY_le hCapF
-  have hBOutLe : 1 + 4 * (184 * x.S) ≤ 737 * x.S := by omega
+  have hBOutLe : 1 + 4 * (184 * x.S) ≤ 737 * x.S := by wr_omega
   have hcsW : ∀ c ∈ lcCrossHostCorners x.skIn.toListsIn, c + 1 < 2 ^ w := fun c hc => by
-    have := hCsLt c hc; omega
+    have := hCsLt c hc; wr_omega
   have hesW : ∀ u ∈ (lcCrossHostEdgeLists x.skIn.toListsIn).flatten, u + 1 < 2 ^ w := fun u hu => by
-    have := hEsLt u hu; omega
-  have hyRW : x.skIn.yR < 2 ^ w := by omega
-  have hy1W : x.skIn.y1 < 2 ^ w := by omega
-  have hpCornW : x.hp + 13 + 4 < 2 ^ w := by omega
-  have hpOffW : x.hp + 17 + 7 < 2 ^ w := by omega
-  have hpFlatW : x.hp + 38 + x.skIn.capFlat < 2 ^ w := by omega
-  have hpBOutW : x.hp + 38 + 40 * x.S + (1 + 4 * x.skIn.capF) < 2 ^ w := by omega
-  have hpScrW : x.hp + 38 + 777 * x.S + lcRunHostSkelScrSize x.skIn < 2 ^ w := by omega
+    have := hEsLt u hu; wr_omega
+  have hyRW : x.skIn.yR < 2 ^ w := by wr_omega
+  have hy1W : x.skIn.y1 < 2 ^ w := by wr_omega
+  have hpCornW : x.hp + 13 + 4 < 2 ^ w := by wr_omega
+  have hpOffW : x.hp + 17 + 7 < 2 ^ w := by wr_omega
+  have hpFlatW : x.hp + 38 + x.skIn.capFlat < 2 ^ w := by wr_omega
+  have hpBOutW : x.hp + 38 + 40 * x.S + (1 + 4 * x.skIn.capF) < 2 ^ w := by wr_omega
+  have hpScrW : x.hp + 38 + 777 * x.S + lcRunHostSkelScrSize x.skIn < 2 ^ w := by wr_omega
   sep_apply (free_split_skel_sk (x.hp + 38) x.S)
   sep_apply (free_split_le_sk (x.hp + 38 + 40 * x.S) (1 + 4 * (184 * x.S)) (737 * x.S) hBOutLe)
   sep_apply (free_split_le_sk (x.hp + 38 + 777 * x.S) (lcRunHostSkelScrSize x.skIn)
@@ -334,12 +334,12 @@ private theorem doSkelAux_meets {w : ℕ} {p : Program} {fn hostSkelP : ℕ}
   sep_apply (free_le_block_sk (x.hp + 38 + 777 * x.S + lcRunHostSkelScrSize x.skIn)
     (800 * x.S - lcRunHostSkelScrSize x.skIn))
   have hBL : x.skIn.B.encode.length ≤ 1 + 4 * (184 * x.S) := by
-    rw [glueNodeMap_encode_length]; omega
+    rw [glueNodeMap_encode_length]; wr_omega
   sep_apply (skel_tail_merge x.hp x.S x.skIn.B.encode.length (lcRunHostSkelScrSize x.skIn)
     hBL hS_pos hSkelScrLe)
   have hCost : lcRunHostSkelCost x.skIn + 300 ≤ 70000 * x.S :=
     skIn_cost_le x.skIn x.S hS_pos hInX_le hInY_le hXb_le hW1N_le hW2N_le hS1N_le hS2N_le hCapFlat
-  have hBL' : x.skIn.B.encode.length ≤ 737 * x.S := by omega
+  have hBL' : x.skIn.B.encode.length ≤ 737 * x.S := by wr_omega
   dsimp only [doSkelAuxSpec]
   sep_run
 
@@ -398,15 +398,15 @@ private theorem skIn_toListsIn_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
 
 private theorem lcRunHostSize_pos_sk (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_inX_le_sk (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRectDet idx (letterCrossCropDet idx) st).inX.length ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_inY_le_sk (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRectDet idx (letterCrossCropDet idx) st).inY.length ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem skIn_B_eq_sk (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     let cr := letterCrossCropDet idx
@@ -434,11 +434,11 @@ public theorem lcRunHostDoSkel_meets {w : ℕ} {p : Program} {fn hostSkelP : ℕ
   simp only [mul_assoc] at hpre'
   obtain ⟨⟨hargs, hFacts, hyR, hy1, hRcF, hSpF, hhpW, hGnW, hw24⟩, hmem⟩ :=
     Assn.pure_mul_apply.mp hpre'
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
   let skIn : LcRunHostSkelIn :=
     { inX := rc2.inX, inY := rc2.inY, yR := rc2.yR, y1 := rc2.y1, Xb := sp.Xb,
       w1Nds := sp.W1.nds, w2Nds := sp.W2.nds, s1Nds := sp.S1.nds, s2Nds := sp.S2.nds,

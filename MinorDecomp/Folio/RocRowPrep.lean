@@ -75,7 +75,7 @@ theorem renumberInducedTD_isTreeDecomp {G : Graph} (hG : G.IsValid)
     constructor
     · intro h; subst h; simp [inducedSubgraph, Wram.subGraph, Wram.subOrigV]
     · intro h; ext v; simp only [Finset.notMem_empty, iff_false]
-      intro hv; have := inducedNewId_lt (Finset.mem_range.mp (hU hv)) hv; omega
+      intro hv; have := inducedNewId_lt (Finset.mem_range.mp (hU hv)) hv; wr_omega
   have hbag : ∀ t : Fin D'.k, D'.bag t.1 = (D.bag t.1).image (inducedNewId U) := by
     intro t
     have ht : t.1 < D.bags.length := Nat.lt_of_lt_of_eq t.2 hk
@@ -179,10 +179,10 @@ theorem length_encLists_eq (ls : List (List ℕ)) :
     (encLists ls).length = 1 + ls.length + (ls.map List.length).sum := by
   unfold encLists encList
   simp only [List.length_cons, List.length_flatMap]
-  suffices h : (ls.map fun x => x.length + 1).sum = ls.length + (ls.map List.length).sum by omega
+  suffices h : (ls.map fun x => x.length + 1).sum = ls.length + (ls.map List.length).sum by wr_omega
   induction ls with
   | nil => simp
-  | cons x xs ih => simp [ih]; omega
+  | cons x xs ih => simp [ih]; wr_omega
 
 theorem length_encPairs_eq (ps : List (ℕ × ℕ)) :
     (encPairs ps).length = 1 + 2 * ps.length := by
@@ -191,7 +191,7 @@ theorem length_encPairs_eq (ps : List (ℕ × ℕ)) :
   | cons x xs ih =>
     simp only [encPairs, List.length_cons, List.flatMap_cons, List.length_append,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem encPairs_eq_cons_edgeCells (ps : List (ℕ × ℕ)) :
     encPairs ps = ps.length :: WordRAM.Std.edgeCells ps := by
@@ -202,7 +202,7 @@ theorem td_encode_length_eq (D : TreeDecomp) :
     D.encode.length = 2 + Mso.decompSize D + 2 * D.treeEdges.length := by
   unfold TreeDecomp.encode Mso.decompSize Mso.bagTotalSize TreeDecomp.k
   rw [List.length_append, length_encLists_eq, length_encPairs_eq]
-  omega
+  wr_omega
 
 theorem markPred_eq_mem_toFinset {U : List ℕ} {n : ℕ} {mark : List ℕ}
     (hU : ∀ v ∈ U, v < n) (hlen : mark.length = n)
@@ -214,7 +214,7 @@ theorem markPred_eq_mem_toFinset {U : List ℕ} {n : ℕ} {mark : List ℕ}
   · rw [hval v hv]
     by_cases hm : v ∈ U <;> simp [hm]
   · have hnot : v ∉ U := fun hm => hv (hU v hm)
-    have hget : mark.getD v 0 = 0 := List.getD_eq_default _ _ (by omega)
+    have hget : mark.getD v 0 = 0 := List.getD_eq_default _ _ (by wr_omega)
     rw [hget]; simp [hnot]
 
 theorem inducedGraph_eq_inducedSubgraph {J : Graph} {U : List ℕ} {mark : List ℕ}
@@ -263,11 +263,11 @@ theorem rocMarkVal_meets {w : ℕ} {p : Program} {f : ℕ}
      [Assn.list a xs, Assn.list d st.1]⟩)
     with ⟨cur, vReg⟩
   · have hv_lt : xs[i]'hhi < cur.length := by
-      have := hlt _ (List.getElem_mem hhi); omega
+      have := hlt _ (List.getElem_mem hhi); wr_omega
     sep_step -- v := mem[arr + i]
     sep_step -- mem[dst + v] := val
     intro u hu
-    have hu' : u < cur.length := by omega
+    have hu' : u < cur.length := by wr_omega
     rw [List.getD_eq_getElem _ _ (by simp [hu']), List.getElem_set]
     simp only [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.mem_append,
       List.mem_singleton]
@@ -314,16 +314,16 @@ theorem rocMapCopy_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨vReg, nvReg⟩
   · have hv_lt : xs[j]'hhi < lut.length := hlt _ (List.getElem_mem hhi)
     have hbuf_j : j < ((xs.take j).map (fun v => lut.getD v 0) ++ dst0.drop j).length := by
-      simp only [List.length_append, List.length_map, List.length_take, List.length_drop]; omega
+      simp only [List.length_append, List.length_map, List.length_take, List.length_drop]; wr_omega
     sep_step -- v := mem[src + j]
     sep_step -- nv := mem[lut + v]
     sep_step -- mem[dst + j] := nv
     have hupd : (((xs.take j).map (fun v => lut.getD v 0) ++ dst0.drop j).set j (lut[xs[j]'hhi]'hv_lt)) =
         (xs.take (j + 1)).map (fun v => lut.getD v 0) ++ dst0.drop (j + 1) := by
       have htk : ((xs.take j).map (fun v => lut.getD v 0)).length = j := by
-        simp only [List.length_map, List.length_take]; omega
-      have hdrop : dst0.drop j = dst0[j]'(by omega) :: dst0.drop (j + 1) :=
-        List.drop_eq_getElem_cons (by omega)
+        simp only [List.length_map, List.length_take]; wr_omega
+      have hdrop : dst0.drop j = dst0[j]'(by wr_omega) :: dst0.drop (j + 1) :=
+        List.drop_eq_getElem_cons (by wr_omega)
       rw [hdrop, List.set_append, htk, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl j)),
         Nat.sub_self, List.set_cons_zero, List.take_add_one, List.getElem?_eq_getElem hhi,
         Option.toList_some, List.map_append, List.map_singleton, List.getD_eq_getElem _ _ hv_lt,
@@ -358,7 +358,7 @@ theorem rocBuildNewId_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some rocBuildNewId) :
     Meets w p f ((rocBuildNewIdSpec w).withCost fun x _ => 25 * (inducedOrigV x.1 x.2).length + 15) := by
   sep_enter ⟨J, U⟩ with hw1
-  set ovL := inducedOrigV J U
+  wr_set ovL := inducedOrigV J U
   sep_for (fun i (st : List ℕ × ℕ) =>
     ⟨[ov, ovL.length, nid, i, st.2],
      i ≤ ovL.length ∧ st.1.length = J.n ∧
@@ -374,14 +374,14 @@ theorem rocBuildNewId_meets {w : ℕ} {p : Program} {f : ℕ}
     intro k hk hkl
     have hvk_lt : ovL[k]'hkl < cur.length := by
       have h1 := (inducedOrigV_getD_mem (G := J) (U := U) hkl).1
-      rw [List.getD_eq_getElem _ _ hkl] at h1; omega
+      rw [List.getD_eq_getElem _ _ hkl] at h1; wr_omega
     rw [List.getD_eq_getElem _ _ (by simp [hvk_lt]), List.getElem_set]
     by_cases hki : k = i
     · subst hki; simp
     · have hne : ovL[i]'hhi ≠ ovL[k]'hkl := fun hEq =>
         hki ((List.Nodup.getElem_inj_iff (Wram.subOrigV_nodup J.n _)).mp hEq).symm
       simp only [hne, ↓reduceIte, ← List.getD_eq_getElem cur 0 hvk_lt]
-      exact hinv_2 k (by omega) hkl
+      exact hinv_2 k (by wr_omega) hkl
   · sep_step -- return 0
     intro v hv hvU
     have hidx : inducedNewId U v < ovL.length := inducedNewId_lt hv hvU
@@ -416,7 +416,7 @@ theorem rocBuildVLabel_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some rocBuildVLabel) :
     Meets w p f ((rocBuildVLabelSpec w).withCost fun x _ => 30 * x.2.2.1.length + 15) := by
   sep_enter ⟨J, U, S, nid⟩ with hSnd hU hSU hnidLen hnidVal hSw hw1
-  set n' := (inducedSubgraph J U).n
+  wr_set n' := (inducedSubgraph J U).n
   sep_for (fun i (st : List ℕ × ℕ × ℕ) =>
     ⟨[sPtr, S.length, nidPtr, vlPtr, i, st.2.1, st.2.2],
      i ≤ S.length ∧ st.1.length = n' ∧
@@ -427,9 +427,9 @@ theorem rocBuildVLabel_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨cur, vReg, nvReg⟩
   · have hSiU : S[i]'hhi ∈ U := hSU (List.mem_toFinset.mpr (List.getElem_mem hhi))
     have hSiG : S[i]'hhi < J.n := Finset.mem_range.mp (hU hSiU)
-    have hnid_get : nid[S[i]'hhi]'(by omega) = inducedNewId U (S[i]'hhi) := by
+    have hnid_get : nid[S[i]'hhi]'(by wr_omega) = inducedNewId U (S[i]'hhi) := by
       have h1 := hnidVal (S[i]'hhi) hSiG hSiU
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h1
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h1
     have hnv_lt : inducedNewId U (S[i]'hhi) < n' := inducedNewId_lt hSiG hSiU
     sep_step -- v := mem[sPtr + i]
     sep_step -- nv := mem[nid + v]
@@ -437,7 +437,7 @@ theorem rocBuildVLabel_meets {w : ℕ} {p : Program} {f : ℕ}
     rw [hnid_get]
     sep_step -- mem[vl + nv] := i + 1
     intro v hv
-    have hv_cur : v < cur.length := by omega
+    have hv_cur : v < cur.length := by wr_omega
     rw [List.getD_eq_getElem _ _ (by simp [hv_cur]), List.getElem_set]
     simp only [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.mem_append,
       List.mem_singleton]
@@ -454,7 +454,7 @@ theorem rocBuildVLabel_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hvl_eq : cur = (labelledInduced J U S).vLabel := by
       apply List.ext_getElem (by rw [hinv_1]; simp [labelledInduced, inducedSubgraph_n, n'])
       intro v hv1 hv2
-      have hv : v < n' := by omega
+      have hv : v < n' := by wr_omega
       have h1 := hinv_2 v hv
       rw [List.take_length, List.getD_eq_getElem _ _ hv1] at h1
       rw [h1]
@@ -519,8 +519,8 @@ def rocUnpackMappedTDSpec (w : ℕ) : Spec (Graph × Finset ℕ × TreeDecomp ×
 private lemma bagOffsets_take_succ (D : TreeDecomp) {t : ℕ} (ht : t < D.k) :
     (Mso.bagOffsets D).take (t + 1) ++ [((D.bags.take (t + 1)).map List.length).sum] =
       (Mso.bagOffsets D).take (t + 2) := by
-  have h1 : t + 1 < (Mso.bagOffsets D).length := by rw [Mso.length_bagOffsets]; omega
-  rw [show t + 2 = (t + 1) + 1 by omega, List.take_add_one (i := t + 1),
+  have h1 : t + 1 < (Mso.bagOffsets D).length := by rw [Mso.length_bagOffsets]; wr_omega
+  rw [show t + 2 = (t + 1) + 1 by wr_omega, List.take_add_one (i := t + 1),
     List.getElem?_eq_getElem h1, Option.toList_some]
   congr 1; simp [Mso.bagOffsets]
 
@@ -547,7 +547,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
     Meets w p f ((rocUnpackMappedTDSpec w).withCost fun x _ => 80 * x.2.2.1.encode.length + 120) := by
   sep_enter ⟨J, U, D, nid, boCap, beCap, teCap⟩
     with hU hD hnidLen hnidVal hboCap hbeCap hteCap hdW hboW hbeW hteW homW hw1
-  set D' := renumberInducedTD U D
+  wr_set D' := renumberInducedTD U D
   have hEncLen := td_encode_length_eq D
   have hD'k : D'.k = D.k := renumberInducedTD_k U D
   have hD'tot : Mso.bagTotalSize D' = Mso.bagTotalSize D := renumberInducedTD_bagTotalSize U D
@@ -564,17 +564,17 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
   -- Split `boAddr`, `beAddr`, `teAddr` into active + free tail
   have hbo_split : Assn.free boAddr boCap =
       Assn.list boAddr (List.replicate (D.k + 1) 0) * Assn.free (boAddr + (D.k + 1)) (boCap - (D.k + 1)) := by
-    conv_lhs => rw [show boCap = (D.k + 1) + (boCap - (D.k + 1)) by omega]
+    conv_lhs => rw [show boCap = (D.k + 1) + (boCap - (D.k + 1)) by wr_omega]
     rw [Assn.free_add', Assn.free]
   have hbe_split : Assn.free beAddr beCap =
       Assn.list beAddr (List.replicate (Mso.bagTotalSize D) 0) *
       Assn.free (beAddr + Mso.bagTotalSize D) (beCap - Mso.bagTotalSize D) := by
-    conv_lhs => rw [show beCap = Mso.bagTotalSize D + (beCap - Mso.bagTotalSize D) by omega]
+    conv_lhs => rw [show beCap = Mso.bagTotalSize D + (beCap - Mso.bagTotalSize D) by wr_omega]
     rw [Assn.free_add', Assn.free]
   have hte_split : Assn.free teAddr teCap =
       Assn.list teAddr (List.replicate (2 * D.treeEdges.length) 0) *
       Assn.free (teAddr + 2 * D.treeEdges.length) (teCap - 2 * D.treeEdges.length) := by
-    conv_lhs => rw [show teCap = 2 * D.treeEdges.length + (teCap - 2 * D.treeEdges.length) by omega]
+    conv_lhs => rw [show teCap = 2 * D.treeEdges.length + (teCap - 2 * D.treeEdges.length) by wr_omega]
     rw [Assn.free_add', Assn.free]
   sep_apply hd_split
   sep_apply hbo_split
@@ -589,7 +589,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
     have h1 : (Mso.bagOffsets D').take 1 = [0] := by
       unfold Mso.bagOffsets
       rw [← List.map_take, show (List.range (D'.k + 1)).take 1 = [0] by
-        rw [List.take_range, Nat.min_eq_left (by omega)]; rfl]
+        rw [List.take_range, Nat.min_eq_left (by wr_omega)]; rfl]
       simp
     rw [List.replicate_succ, List.set_cons_zero, h1, List.singleton_append]
   sep_apply (congrArg (Assn.list boAddr) hbo0)
@@ -609,7 +609,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
   have hflat_len : ∀ ls : List (List ℕ), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
     intro ls
     have h1 := length_encLists_eq ls
-    simp only [encLists, List.length_cons] at h1; omega
+    simp only [encLists, List.length_cons] at h1; wr_omega
   sep_for (fun t (st : ℕ × ℕ) =>
     let offT := ((D.bags.take t).map List.length).sum
     let posT := dPtr + 1 + ((D.bags.take t).flatMap encList).length
@@ -630,9 +630,9 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
       Assn.free (teAddr + 2 * D.treeEdges.length) (teCap - 2 * D.treeEdges.length),
       Assn.free outMeta 3]⟩)
     with ⟨blenR, ignR⟩
-  · set b := D.bags[t]'hhi
-    set offT := ((D.bags.take t).map List.length).sum
-    set pLen := ((D.bags.take t).flatMap encList).length
+  · wr_set b := D.bags[t]'hhi
+    wr_set offT := ((D.bags.take t).map List.length).sum
+    wr_set pLen := ((D.bags.take t).flatMap encList).length
     have hsplit_enc := flatMap_encList_split D.bags hhi
     have hpre_split : Assn.list (dPtr + 1) (D.bags.flatMap encList) =
         Assn.list (dPtr + 1) ((D.bags.take t).flatMap encList) *
@@ -641,13 +641,13 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
         Assn.list (dPtr + 1 + pLen + 1 + b.length) ((D.bags.drop (t + 1)).flatMap encList) := by
       conv_lhs => rw [hsplit_enc]
       rw [Assn.list_append, Assn.list_append, Assn.list_cons, List.length_append, List.length_cons,
-        show dPtr + 1 + (pLen + (b.length + 1)) = dPtr + 1 + pLen + 1 + b.length by omega]
+        show dPtr + 1 + (pLen + (b.length + 1)) = dPtr + 1 + pLen + 1 + b.length by wr_omega]
       simp only [pLen, b, mul_assoc]
     have hsum_t1 : ((D.bags.take (t + 1)).map List.length).sum = offT + b.length := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.map_append,
         List.sum_append, List.map_singleton, List.sum_singleton]
     have hsum_le : offT + b.length ≤ Mso.bagTotalSize D := by
-      have := hsum_drop (t + 1) (by omega); omega
+      have := hsum_drop (t + 1) (by wr_omega); wr_omega
     have hD'tk_len : ((D'.bags.take t).flatten).length = offT := by
       rw [List.length_flatten, show D'.bags.take t = (D.bags.take t).map (List.map (inducedNewId U)) by
         simp [D', renumberInducedTD, ← List.map_take], List.map_map]
@@ -656,7 +656,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
         Assn.list beAddr (D'.bags.take t).flatten *
         Assn.list (beAddr + offT) (List.replicate b.length 0) *
         Assn.list (beAddr + offT + b.length) (List.replicate (Mso.bagTotalSize D - (offT + b.length)) 0) := by
-      rw [show Mso.bagTotalSize D - offT = b.length + (Mso.bagTotalSize D - (offT + b.length)) by omega,
+      rw [show Mso.bagTotalSize D - offT = b.length + (Mso.bagTotalSize D - (offT + b.length)) by wr_omega,
         List.replicate_add, ← List.append_assoc, Assn.list_append, Assn.list_append, hD'tk_len]
       simp only [List.length_append, List.length_replicate, hD'tk_len, Nat.add_assoc]
     have hb_lt : ∀ v ∈ b, v < nid.length := fun v hv => by
@@ -664,15 +664,15 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
         simp only [TreeDecomp.bag, List.mem_toFinset]
         rwa [List.getD_eq_getElem D.bags [] hhi])
       have hvG := Finset.mem_range.mp (hU hvU)
-      omega
+      wr_omega
     have hdrop_step : ((D.bags.drop t).flatMap encList).length =
         1 + b.length + ((D.bags.drop (t + 1)).flatMap encList).length := by
       rw [List.drop_eq_getElem_cons hhi, List.flatMap_cons, List.length_append]
-      simp [encList, b]; omega
+      simp [encList, b]; wr_omega
     have hpLen_le : pLen + 1 + b.length ≤ Mso.decompSize D := by
-      have h1 := hflat_drop t (by omega)
+      have h1 := hflat_drop t (by wr_omega)
       have h2 : (D.bags.flatMap encList).length = Mso.decompSize D := by rw [hflat_len]; rfl
-      omega
+      wr_omega
     sep_apply hpre_split
     sep_apply hbe_slice
     sep_step -- blen := mem[pos]
@@ -682,7 +682,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
     sep_step -- pos := pos + blen
     have hbo_idx : t + 1 < ((Mso.bagOffsets D').take (t + 1) ++ List.replicate (D.k - t) 0).length := by
       simp only [List.length_append, List.length_take, Mso.length_bagOffsets, List.length_replicate, hD'k]
-      omega
+      wr_omega
     sep_step -- mem[boAddr + t + 1] := off
     -- Reassemble `D.bags.flatMap encList`, `beAddr`, `boAddr`
     have hmap_eq : b.map (fun v => nid.getD v 0) = b.map (inducedNewId U) := by
@@ -705,9 +705,9 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
     have hbo_re : ((Mso.bagOffsets D').take (t + 1) ++ List.replicate (D.k - t) 0).set (t + 1) (offT + b.length) =
         (Mso.bagOffsets D').take (t + 2) ++ List.replicate (D.k - (t + 1)) 0 := by
       have htk : ((Mso.bagOffsets D').take (t + 1)).length = t + 1 := by
-        rw [List.length_take, Mso.length_bagOffsets, hD'k]; omega
+        rw [List.length_take, Mso.length_bagOffsets, hD'k]; wr_omega
       have hrep : List.replicate (D.k - t) 0 = 0 :: List.replicate (D.k - (t + 1)) 0 := by
-        rw [show D.k - t = (D.k - (t + 1)) + 1 by omega, List.replicate_succ]
+        rw [show D.k - t = (D.k - (t + 1)) + 1 by wr_omega, List.replicate_succ]
       rw [hrep, List.set_append, htk, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl _)),
         Nat.sub_self, List.set_cons_zero, ← List.singleton_append, ← List.append_assoc,
         ← hsum_t1, hD'off, bagOffsets_take_succ D hhi]
@@ -715,7 +715,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
         dPtr + 1 + ((D.bags.take (t + 1)).flatMap encList).length := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.flatMap_append,
         List.flatMap_singleton, List.length_append]
-      simp [encList, pLen, b]; omega
+      simp [encList, pLen, b]; wr_omega
     sep_apply hpre_split.symm
     sep_apply hbe_re
     sep_apply (congrArg (Assn.list boAddr) hbo_re)
@@ -738,7 +738,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
     sep_step -- pos := pos + 1
     sep_step -- te2 := teLen + teLen
     have hte_eq : (WordRAM.Std.edgeCells D.treeEdges).length = 2 * D.treeEdges.length := by
-      rw [WordRAM.Std.length_edgeCells]; omega
+      rw [WordRAM.Std.length_edgeCells]; wr_omega
     sep_step from (WordRAM.Std.edgeCells D.treeEdges, List.replicate (2 * D.treeEdges.length) 0) -- copyP
     have hom_free : Assn.free outMeta 3 = Assn.list outMeta [0, 0, 0] := rfl
     sep_apply hom_free
@@ -758,7 +758,7 @@ theorem rocUnpackMappedTD_meets {w : ℕ} {p : Program} {f mapCopyP copyP : ℕ}
       sep_entail
   · have hflat0 : ((D.bags.drop 0).flatMap encList).length = D.k + Mso.bagTotalSize D := by
       simpa [Mso.bagTotalSize, TreeDecomp.k] using hflat_len D.bags
-    rw [hflat0]; dsimp only [Mso.decompSize] at hEncLen; push_cast; omega
+    rw [hflat0]; dsimp only [Mso.decompSize] at hEncLen; push_cast; wr_omega
 
 /-- Parse `encLists vLists` at `outAddr`: marks `brId[v] := u + 1` for every `v ∈ vLists[u]` and
 stores `roots[u] := vLists[u][0]`, returning the pointer to `encLists eLists` right after it. -/
@@ -826,8 +826,8 @@ theorem rocParseVLists_meets {w : ℕ} {p : Program} {f markValP : ℕ}
       Assn.list brIdA st.1,
       Assn.list rootsA ((vLists.take u).map (fun l : List ℕ => l.getD 0 0) ++ List.replicate (vLists.length - u) 0)]⟩)
     with ⟨brCur, blenR, r0R, ignR⟩
-  · set b := vLists[u]'hhi
-    set pLen := ((vLists.take u).flatMap encList).length
+  · wr_set b := vLists[u]'hhi
+    wr_set pLen := ((vLists.take u).flatMap encList).length
     have hsplit_enc := flatMap_encList_split vLists hhi
     have hpre_split : Assn.list (outAddr + 1) (vLists.flatMap encList) =
         Assn.list (outAddr + 1) ((vLists.take u).flatMap encList) *
@@ -836,36 +836,36 @@ theorem rocParseVLists_meets {w : ℕ} {p : Program} {f markValP : ℕ}
         Assn.list (outAddr + 1 + pLen + 1 + b.length) ((vLists.drop (u + 1)).flatMap encList) := by
       conv_lhs => rw [hsplit_enc]
       rw [Assn.list_append, Assn.list_append, Assn.list_cons, List.length_append, List.length_cons,
-        show outAddr + 1 + (pLen + (b.length + 1)) = outAddr + 1 + pLen + 1 + b.length by omega]
+        show outAddr + 1 + (pLen + (b.length + 1)) = outAddr + 1 + pLen + 1 + b.length by wr_omega]
       simp only [pLen, b, mul_assoc]
     have hb_pos : 0 < b.length := (hne u hhi).1
     have hb_lt : ∀ v ∈ b, v < brCur.length := fun v hv => by
-      have := (hne u hhi).2 v hv; omega
+      have := (hne u hhi).2 v hv; wr_omega
     have hdrop_step : ((vLists.drop u).flatMap encList).length =
         1 + b.length + ((vLists.drop (u + 1)).flatMap encList).length := by
       rw [List.drop_eq_getElem_cons hhi, List.flatMap_cons, List.length_append]
-      simp [encList, b]; omega
+      simp [encList, b]; wr_omega
     have hpLen_le : 1 + pLen + 1 + b.length ≤ (encLists vLists).length := by
       have h1 : ((vLists.take u).flatMap encList).length + ((vLists.drop u).flatMap encList).length =
           (vLists.flatMap encList).length := by
         rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
       simp only [encLists, List.length_cons]
-      omega
+      wr_omega
     sep_apply hpre_split
     sep_step -- blen := mem[pos]
     sep_step -- pos := pos + 1
     sep_step -- r0 := mem[pos]
     have hrt_idx : u < ((vLists.take u).map (fun l : List ℕ => l.getD 0 0) ++ List.replicate (vLists.length - u) 0).length := by
-      simp only [List.length_append, List.length_map, List.length_take, List.length_replicate]; omega
+      simp only [List.length_append, List.length_map, List.length_take, List.length_replicate]; wr_omega
     sep_step -- mem[roots + u] := r0
     sep_step from (b, brCur, u + 1) -- markValP(pos, blen, brId, u + 1)
     sep_step -- pos := pos + blen
     have hrt_upd : ((vLists.take u).map (fun l : List ℕ => l.getD 0 0) ++ List.replicate (vLists.length - u) 0).set u (b[0]'hb_pos) =
         (vLists.take (u + 1)).map (fun l : List ℕ => l.getD 0 0) ++ List.replicate (vLists.length - (u + 1)) 0 := by
       have htk : ((vLists.take u).map (fun l : List ℕ => l.getD 0 0)).length = u := by
-        simp only [List.length_map, List.length_take]; omega
+        simp only [List.length_map, List.length_take]; wr_omega
       have hrep : List.replicate (vLists.length - u) 0 = 0 :: List.replicate (vLists.length - (u + 1)) 0 := by
-        rw [show vLists.length - u = (vLists.length - (u + 1)) + 1 by omega, List.replicate_succ]
+        rw [show vLists.length - u = (vLists.length - (u + 1)) + 1 by wr_omega, List.replicate_succ]
       rw [hrep, List.set_append, htk, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl u)),
         Nat.sub_self, List.set_cons_zero, List.take_add_one, List.getElem?_eq_getElem hhi,
         Option.toList_some, List.map_append, List.map_singleton, List.getD_eq_getElem _ _ hb_pos,
@@ -874,26 +874,26 @@ theorem rocParseVLists_meets {w : ℕ} {p : Program} {f markValP : ℕ}
         outAddr + 1 + ((vLists.take (u + 1)).flatMap encList).length := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.flatMap_append,
         List.flatMap_singleton, List.length_append]
-      simp [encList, pLen, b]; omega
+      simp [encList, pLen, b]; wr_omega
     sep_apply hpre_split.symm
     sep_apply (congrArg (Assn.list rootsA) hrt_upd)
     sep_step -- skip
     · intro v hv; refine ⟨fun j hj hjl hvj => ?_, fun hnone => ?_⟩
-      · rw [h_2 v (by omega)]
+      · rw [h_2 v (by wr_omega)]
         by_cases hju : j = u
         · subst hju; simp [b, hvj]
         · have hnotb : v ∉ b := fun hvb =>
             Finset.disjoint_left.mp (hdisj j hjl u hhi hju) (List.mem_toFinset.mpr hvj)
               (List.mem_toFinset.mpr hvb)
           simp only [hnotb, ↓reduceIte]
-          exact (hinv_2 v hv).1 j (by omega) hjl hvj
-      · rw [h_2 v (by omega)]
+          exact (hinv_2 v hv).1 j (by wr_omega) hjl hvj
+      · rw [h_2 v (by wr_omega)]
         have hnotb : v ∉ b := hnone u (Nat.lt_succ_self u) hhi
         simp only [hnotb, ↓reduceIte]
         exact (hinv_2 v hv).2 fun j hj hjl => hnone j (Nat.lt_succ_of_lt hj) hjl
   · have hpos_done : outAddr + 1 + ((vLists.take vLists.length).flatMap encList).length =
         outAddr + (encLists vLists).length := by
-      simp [encLists]; omega
+      simp [encLists]; wr_omega
     have hrt_done : (vLists.take vLists.length).map (fun l : List ℕ => l.getD 0 0) ++
         List.replicate (vLists.length - vLists.length) 0 = vLists.map fun l => l.getD 0 0 := by
       simp
@@ -908,16 +908,16 @@ theorem rocParseVLists_meets {w : ℕ} {p : Program} {f markValP : ℕ}
       by_cases hex : ∃ j, ∃ hjl : j < vLists.length, v ∈ vLists[j]'hjl
       · obtain ⟨j, hjl, hvj⟩ := hex
         have h1 := (hinv_2 v hv).1 j hjl hjl hvj
-        have hju : j = u := by omega
+        have hju : j = u := by wr_omega
         subst hju; exact hnot hvj
       · push Not at hex
         have h0 := (hinv_2 v hv).2 fun j _ hjl => hex j hjl
-        omega
+        wr_omega
     · intro hmem; exact (hinv_2 v hv).1 u hu hu hmem
   · have hlen := length_encLists_eq vLists
     have hdrop0 : ((vLists.drop 0).flatMap encList).length = (encLists vLists).length - 1 := by
       simp [encLists]
-    rw [hdrop0]; push_cast; omega
+    rw [hdrop0]; push_cast; wr_omega
 
 /-- Run `gfBranchBfsOne` across all `rN` branches in total linear time `O(G.size + rN + 1)`,
 packing `Q_0, …, Q_{rN-1}` into `vBuf` and `T_0, …, T_{rN-1}` into `teBuf` with lengths in
@@ -1011,7 +1011,7 @@ private lemma disjoint_finset_sum_card_le {n : ℕ} (Bs : List (Finset ℕ))
         exact Finset.disjoint_left.mp (hP.1 Y hY) hxB hxY
       refine ⟨?_, Finset.union_subset (hS B List.mem_cons_self) hsubR⟩
       simp only [List.map_cons, List.sum_cons, List.foldr_cons, Finset.card_union_of_disjoint hdisjU]
-      omega
+      wr_omega
   have hPw : Bs.Pairwise Disjoint := by
     rw [List.pairwise_iff_getElem]
     intro i j hi hj hij
@@ -1064,8 +1064,8 @@ private lemma disjoint_finset_sum_deg_le {G : Graph} (hG : G.IsValid) (Bs : List
       unfold start
       rw [← List.sum_toFinset _ List.nodup_range]
       congr 1; ext x; simp
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
@@ -1086,11 +1086,11 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
       | nil => simp
       | cons B rest ih =>
         simp only [List.map_cons, List.sum_cons, List.length_cons, gfBranchBfsOneCost] at ih ⊢
-        omega
+        wr_omega
     have hd := disjoint_finset_sum_deg_le hG Bs (fun u hu => (hBs u hu).1) hdisj
     have hc := disjoint_finset_sum_card_le Bs (fun u hu => (hBs u hu).1) hdisj
     dsimp only [costRem]
-    rw [List.drop_zero, hsum_split Bs]; omega
+    rw [List.drop_zero, hsum_split Bs]; wr_omega
   have hcard_tot : (Bs.map Finset.card).sum ≤ G.n :=
     disjoint_finset_sum_card_le Bs (fun u hu => (hBs u hu).1) hdisj
   sep_step -- vPos := 0
@@ -1129,9 +1129,9 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
       Assn.list tLensA (Ts.map List.length ++ List.replicate (Bs.length - u) 0),
       Assn.list outMeta omC]⟩)
     with ⟨visC, Qs, Ts, omC, r0R, ignR, nvR, ntR⟩
-  · set B := Bs[u]'hhi
-    set vPos := Qs.flatten.length
-    set tePos := Ts.flatten.length
+  · wr_set B := Bs[u]'hhi
+    wr_set vPos := Qs.flatten.length
+    wr_set tePos := Ts.flatten.length
     have hvPos_add : vPos + B.card ≤ G.n := by
       have h1 : ((Bs.take (u + 1)).map Finset.card).sum = vPos + B.card := by
         rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.map_append,
@@ -1139,9 +1139,9 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
       have h2 : ((Bs.take (u + 1)).map Finset.card).sum ≤ (Bs.map Finset.card).sum := by
         have hsp := List.take_append_drop (u + 1) Bs
         conv_rhs => rw [← hsp, List.map_append, List.sum_append]
-        omega
-      omega
-    have htePos_add : tePos + B.card ≤ G.n := by omega
+        wr_omega
+      wr_omega
+    have htePos_add : tePos + B.card ≤ G.n := by wr_omega
     have hvis_B : ∀ v ∈ B, visC.getD v 0 = 0 := fun v hvB =>
       hinv_7 v (Finset.mem_range.mp ((hBs u hhi).1 hvB)) fun j hj hjl hvj =>
         Finset.disjoint_left.mp (hdisj j hjl u hhi (Nat.ne_of_lt hj)) hvj hvB
@@ -1149,17 +1149,17 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
       dsimp only [costRem]
       rw [List.drop_eq_getElem_cons hhi, List.map_cons, List.sum_cons]
     have hvBuf_len : (Qs.flatten ++ List.replicate (G.n - vPos) 0).length = G.n := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     have hteBuf_len : (Ts.flatten ++ List.replicate (G.n - tePos) 0).length = G.n := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     have hBsub : B ⊆ Finset.range G.n := (hBs u hhi).1
     have hBconn : G.IsConnectedSet (B : Set ℕ) := (hBs u hhi).2.1
-    have hrt_u : roots[u]'(by omega) ∈ B := by
+    have hrt_u : roots[u]'(by wr_omega) ∈ B := by
       have h1 := (hBs u hhi).2.2.1
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h1
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h1
     have hbr_B : ∀ v < G.n, brId.getD v 0 = u + 1 ↔ v ∈ B := (hBs u hhi).2.2.2
     sep_step -- r0 := mem[roots + u]
-    sep_step from (G, B, u + 1, roots[u]'(by omega), brId, visC,
+    sep_step from (G, B, u + 1, roots[u]'(by wr_omega), brId, visC,
         Qs.flatten ++ List.replicate (G.n - vPos) 0,
         Ts.flatten ++ List.replicate (G.n - tePos) 0, vPos, tePos, omC)
       -- bfsP(...)
@@ -1168,9 +1168,9 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
     change nv = vPos + Q.length at hnv; subst hnv
     change nt = tePos + T.length at hnt; subst hnt
     have hql_idx : u < (Qs.map List.length ++ List.replicate (Bs.length - u) 0).length := by
-      simp only [List.length_append, List.length_map, List.length_replicate]; omega
+      simp only [List.length_append, List.length_map, List.length_replicate]; wr_omega
     have htl_idx : u < (Ts.map List.length ++ List.replicate (Bs.length - u) 0).length := by
-      simp only [List.length_append, List.length_map, List.length_replicate]; omega
+      simp only [List.length_append, List.length_map, List.length_replicate]; wr_omega
     sep_step -- mem[qLens + u] := nv - vPos
     sep_step -- mem[tLens + u] := nt - tePos
     sep_step -- vPos := nv
@@ -1178,24 +1178,24 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
     have hvBuf_upd : (Qs.flatten ++ List.replicate (G.n - vPos) 0).take vPos ++ Q ++
         (Qs.flatten ++ List.replicate (G.n - vPos) 0).drop (vPos + Q.length) =
         (Qs ++ [Q]).flatten ++ List.replicate (G.n - (Qs ++ [Q]).flatten.length) 0 := by
-      rw [List.take_left, List.drop_append, List.drop_of_length_le (by dsimp only [vPos]; omega),
-        List.nil_append, show vPos + Q.length - Qs.flatten.length = Q.length by dsimp only [vPos]; omega,
+      rw [List.take_left, List.drop_append, List.drop_of_length_le (by dsimp only [vPos]; wr_omega),
+        List.nil_append, show vPos + Q.length - Qs.flatten.length = Q.length by dsimp only [vPos]; wr_omega,
         List.drop_replicate, List.flatten_append, List.flatten_singleton, List.length_append,
         show G.n - vPos - Q.length = G.n - (Qs.flatten.length + Q.length) by
-          dsimp only [vPos]; omega]
+          dsimp only [vPos]; wr_omega]
     have hteBuf_upd : (Ts.flatten ++ List.replicate (G.n - tePos) 0).take tePos ++ T ++
         (Ts.flatten ++ List.replicate (G.n - tePos) 0).drop (tePos + T.length) =
         (Ts ++ [T]).flatten ++ List.replicate (G.n - (Ts ++ [T]).flatten.length) 0 := by
-      rw [List.take_left, List.drop_append, List.drop_of_length_le (by dsimp only [tePos]; omega),
-        List.nil_append, show tePos + T.length - Ts.flatten.length = T.length by dsimp only [tePos]; omega,
+      rw [List.take_left, List.drop_append, List.drop_of_length_le (by dsimp only [tePos]; wr_omega),
+        List.nil_append, show tePos + T.length - Ts.flatten.length = T.length by dsimp only [tePos]; wr_omega,
         List.drop_replicate, List.flatten_append, List.flatten_singleton, List.length_append,
         show G.n - tePos - T.length = G.n - (Ts.flatten.length + T.length) by
-          dsimp only [tePos]; omega]
+          dsimp only [tePos]; wr_omega]
     have hql_upd : (Qs.map List.length ++ List.replicate (Bs.length - u) 0).set u (vPos + Q.length - vPos) =
         (Qs ++ [Q]).map List.length ++ List.replicate (Bs.length - (u + 1)) 0 := by
       have hlenQ : (Qs.map List.length).length = u := by simp [hinv_3]
       have hrep : List.replicate (Bs.length - u) 0 = 0 :: List.replicate (Bs.length - (u + 1)) 0 := by
-        rw [show Bs.length - u = (Bs.length - (u + 1)) + 1 by omega, List.replicate_succ]
+        rw [show Bs.length - u = (Bs.length - (u + 1)) + 1 by wr_omega, List.replicate_succ]
       rw [hrep, List.set_append, hlenQ, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl u)),
         Nat.sub_self, List.set_cons_zero, Nat.add_sub_cancel_left, List.map_append,
         List.map_singleton, List.append_assoc, List.singleton_append]
@@ -1203,7 +1203,7 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
         (Ts ++ [T]).map List.length ++ List.replicate (Bs.length - (u + 1)) 0 := by
       have hlenT : (Ts.map List.length).length = u := by simp [hinv_4]
       have hrep : List.replicate (Bs.length - u) 0 = 0 :: List.replicate (Bs.length - (u + 1)) 0 := by
-        rw [show Bs.length - u = (Bs.length - (u + 1)) + 1 by omega, List.replicate_succ]
+        rw [show Bs.length - u = (Bs.length - (u + 1)) + 1 by wr_omega, List.replicate_succ]
       rw [hrep, List.set_append, hlenT, ite_eq_right_iff.mpr (fun h => absurd h (lt_irrefl u)),
         Nat.sub_self, List.set_cons_zero, Nat.add_sub_cancel_left, List.map_append,
         List.map_singleton, List.append_assoc, List.singleton_append]
@@ -1226,15 +1226,15 @@ theorem rocRunBranchBfs_meets {w : ℕ} {p : Program} {f bfsP : ℕ}
       by_cases hju : j = u
       · subst hju
         have hgQ : (Qs ++ [Q]).getD j [] = Q := by
-          rw [List.getD_append_right _ _ _ _ (by omega), hinv_3, Nat.sub_self, List.getD_cons_zero]
+          rw [List.getD_append_right _ _ _ _ (by wr_omega), hinv_3, Nat.sub_self, List.getD_cons_zero]
         have hgT : (Ts ++ [T]).getD j [] = T := by
-          rw [List.getD_append_right _ _ _ _ (by omega), hinv_4, Nat.sub_self, List.getD_cons_zero]
+          rw [List.getD_append_right _ _ _ _ (by wr_omega), hinv_4, Nat.sub_self, List.getD_cons_zero]
         rw [hgQ, hgT]; exact ⟨h_2, h_3, h_5⟩
       · have hgQ : (Qs ++ [Q]).getD j [] = Qs.getD j [] :=
-          List.getD_append _ _ _ _ (by omega)
+          List.getD_append _ _ _ _ (by wr_omega)
         have hgT : (Ts ++ [T]).getD j [] = Ts.getD j [] :=
-          List.getD_append _ _ _ _ (by omega)
-        rw [hgQ, hgT]; exact hinv_8 j (by omega) hjl
+          List.getD_append _ _ _ _ (by wr_omega)
+        rw [hgQ, hgT]; exact hinv_8 j (by wr_omega) hjl
   · have hql_done : Qs.map List.length ++ List.replicate (Bs.length - Bs.length) 0 = Qs.map List.length := by simp
     have htl_done : Ts.map List.length ++ List.replicate (Bs.length - Bs.length) 0 = Ts.map List.length := by simp
     have hq_le : Qs.flatten.length ≤ G.n := by rw [hinv_5, List.take_length]; exact hcard_tot
@@ -1339,21 +1339,21 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       140 * (x.1.flatten.length + x.2.1.flatten.length + x.1.length + x.2.2.1.length) + 250) := by
   sep_enter ⟨Qs, Ts, eLists, origV, origE, vTail, teTail, cap⟩
     with hTlen hQlt hTlt hElt hcap heW hvW htW hdstW hw1
-  set fV : ℕ → ℕ := fun v => origV.getD v 0
-  set fE : ℕ → ℕ := fun e => origE.getD e 0
-  set brL := Qs.map (List.map fV)
-  set trL := Ts.map (List.map fE)
-  set jL := (eLists.map fun l => l.getD 0 0).map fE
-  set W : RowWitness := { branches := brL, branchTrees := trL, joinEdges := jL }
+  wr_set fV : ℕ → ℕ := fun v => origV.getD v 0
+  wr_set fE : ℕ → ℕ := fun e => origE.getD e 0
+  wr_set brL := Qs.map (List.map fV)
+  wr_set trL := Ts.map (List.map fE)
+  wr_set jL := (eLists.map fun l => l.getD 0 0).map fE
+  wr_set W : RowWitness := { branches := brL, branchTrees := trL, joinEdges := jL }
   have hW_enc : W.encode = encLists brL ++ encLists trL ++ encList jL := rfl
   have hW_len : W.encode.length = (encLists brL).length + (encLists trL).length + (encList jL).length := by
     rw [hW_enc, List.length_append, List.length_append]
   have hcap_pos : 1 ≤ cap := by
     have : 0 < (encLists brL).length := by simp [encLists]
-    omega
+    wr_omega
   have hfree0 : Assn.free dst cap =
       (dst ↦ 0) * Assn.free (dst + 1) (cap - 1) := by
-    conv_lhs => rw [show cap = (cap - 1) + 1 by omega, Assn.free_succ]
+    conv_lhs => rw [show cap = (cap - 1) + 1 by wr_omega, Assn.free_succ]
   sep_apply hfree0
   sep_step -- mem[dst] := rN
   sep_step -- cur := dst + 1
@@ -1363,6 +1363,9 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       Assn.free (dst + 1 + ((brL.take 0).flatMap encList).length)
         (cap - (1 + ((brL.take 0).flatMap encList).length)) := by simp
   sep_apply hloop1_0
+  -- initial output length fits in `cap`
+  have hcap1_0 : 1 + ((brL.take 0).flatMap encList).length ≤ cap := by
+    simpa using hcap_pos
   -- Loop 1: emit `brL.flatMap encList`
   sep_for (fun u (st : ℕ × ℕ) =>
     let vPos := (Qs.take u).flatten.length
@@ -1382,16 +1385,16 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       Assn.list (dst + 1) ((brL.take u).flatMap encList),
       Assn.free (dst + 1 + outP) (cap - (1 + outP))]⟩)
     with ⟨qlR, ign1R⟩
-  · set q := Qs[u]'hhi
-    set vPos := (Qs.take u).flatten.length
-    set outP := ((brL.take u).flatMap encList).length
+  · wr_set q := Qs[u]'hhi
+    wr_set vPos := (Qs.take u).flatten.length
+    wr_set outP := ((brL.take u).flatMap encList).length
     have hspQ : Qs.flatten = (Qs.take u).flatten ++ q ++ (Qs.drop (u + 1)).flatten := by
       have h1 : Qs = Qs.take u ++ q :: Qs.drop (u + 1) := by
         rw [← List.drop_eq_getElem_cons hhi, List.take_append_drop]
       conv_lhs => rw [h1]
       simp [List.flatten_append, List.append_assoc]
     have hvPos_le : vPos + q.length ≤ (Qs.flatten ++ vTail).length := by
-      rw [hspQ]; simp only [List.length_append, vPos]; omega
+      rw [hspQ]; simp only [List.length_append, vPos]; wr_omega
     have hv_split : Assn.list vBufA (Qs.flatten ++ vTail) =
         Assn.list vBufA (Qs.take u).flatten *
         Assn.list (vBufA + vPos) q *
@@ -1404,18 +1407,18 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
     have hout_u1 : ((brL.take (u + 1)).flatMap encList).length = outP + 1 + q.length := by
       rw [List.take_add_one, List.getElem?_eq_getElem (by simp [brL, hhi]), Option.toList_some,
         List.flatMap_append, List.flatMap_singleton, List.length_append, hbr_u]
-      simp [encList, outP]; omega
+      simp [encList, outP]; wr_omega
     have hout_le_cap : 1 + (outP + 1 + q.length) ≤ cap := by
       have h1 : ((brL.take (u + 1)).flatMap encList).length ≤ (brL.flatMap encList).length := by
         conv_rhs => rw [← List.take_append_drop (u + 1) brL, List.flatMap_append, List.length_append]
-        omega
-      have h2 : 1 + (brL.flatMap encList).length = (encLists brL).length := by simp [encLists]; omega
-      omega
+        wr_omega
+      have h2 : 1 + (brL.flatMap encList).length = (encLists brL).length := by simp [encLists]; wr_omega
+      wr_omega
     have hfree_step : Assn.free (dst + 1 + outP) (cap - (1 + outP)) =
         ((dst + 1 + outP) ↦ 0) *
         Assn.list (dst + 1 + outP + 1) (List.replicate q.length 0) *
         Assn.free (dst + 1 + outP + 1 + q.length) (cap - (1 + (outP + 1 + q.length))) := by
-      conv_lhs => rw [show cap - (1 + outP) = (q.length + (cap - (1 + (outP + 1 + q.length)))) + 1 by omega,
+      conv_lhs => rw [show cap - (1 + outP) = (q.length + (cap - (1 + (outP + 1 + q.length)))) + 1 by wr_omega,
         Assn.free_succ, Assn.free_add', Assn.free, ← mul_assoc]
     have hremV_step : (Qs.drop u).flatten.length = q.length + (Qs.drop (u + 1)).flatten.length := by
       rw [List.drop_eq_getElem_cons hhi, List.flatten_cons, List.length_append]
@@ -1449,29 +1452,32 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       rw [this]; simp [encLists, brL, Assn.list_cons]
     have hout1_len : 1 + ((brL.take Qs.length).flatMap encList).length = (encLists brL).length := by
       have : brL.take Qs.length = brL := by simp [brL]
-      rw [this]; simp [encLists]; omega
+      rw [this]; simp [encLists]; wr_omega
     sep_apply hbr_done
     have hpos1 : (encLists brL).length + 1 ≤ cap := by
       have : 0 < (encLists trL).length := by simp [encLists]
-      omega
+      wr_omega
     have hfree1 : Assn.free (dst + (encLists brL).length) (cap - (encLists brL).length) =
         ((dst + (encLists brL).length) ↦ 0) *
         Assn.free (dst + (encLists brL).length + 1) (cap - ((encLists brL).length + 1)) := by
-      conv_lhs => rw [show cap - (encLists brL).length = (cap - ((encLists brL).length + 1)) + 1 by omega,
+      conv_lhs => rw [show cap - (encLists brL).length = (cap - ((encLists brL).length + 1)) + 1 by wr_omega,
         Assn.free_succ]
-    rw [show dst + 1 + ((brL.take Qs.length).flatMap encList).length = dst + (encLists brL).length by omega,
-      show cap - (1 + ((brL.take Qs.length).flatMap encList).length) = cap - (encLists brL).length by omega]
+    rw [show dst + 1 + ((brL.take Qs.length).flatMap encList).length = dst + (encLists brL).length by wr_omega,
+      show cap - (1 + ((brL.take Qs.length).flatMap encList).length) = cap - (encLists brL).length by wr_omega]
     sep_apply hfree1
     sep_step -- mem[cur] := rN
     sep_step -- cur := cur + 1
     sep_step -- tPos := 0
     -- Loop 2: emit `trL.flatMap encList` (reuses register 12 for loop var `u` and 14 for `ign`)
-    set p1 := (encLists brL).length
+    wr_set p1 := (encLists brL).length
     have hloop2_0 : Assn.free (dst + p1 + 1) (cap - (p1 + 1)) =
         Assn.list (dst + p1 + 1) ((trL.take 0).flatMap encList) *
         Assn.free (dst + p1 + 1 + ((trL.take 0).flatMap encList).length)
           (cap - (p1 + 1 + ((trL.take 0).flatMap encList).length)) := by simp
     sep_apply hloop2_0
+    -- initial output length for loop 2 fits in `cap`
+    have hcap2_0 : p1 + 1 + ((trL.take 0).flatMap encList).length ≤ cap := by
+      simpa [p1] using hpos1
     sep_for (fun u (st : ℕ × ℕ) =>
       let tPos := (Ts.take u).flatten.length
       let outP := ((trL.take u).flatMap encList).length
@@ -1491,17 +1497,17 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
         Assn.list (dst + p1 + 1) ((trL.take u).flatMap encList),
         Assn.free (dst + p1 + 1 + outP) (cap - (p1 + 1 + outP))]⟩)
       with ⟨tlR, ign2R⟩
-    · have huT : u < Ts.length := by omega
-      set t := Ts[u]'huT
-      set tPos := (Ts.take u).flatten.length
-      set outP := ((trL.take u).flatMap encList).length
+    · have huT : u < Ts.length := by wr_omega
+      wr_set t := Ts[u]'huT
+      wr_set tPos := (Ts.take u).flatten.length
+      wr_set outP := ((trL.take u).flatMap encList).length
       have hspT : Ts.flatten = (Ts.take u).flatten ++ t ++ (Ts.drop (u + 1)).flatten := by
         have h1 : Ts = Ts.take u ++ t :: Ts.drop (u + 1) := by
           rw [← List.drop_eq_getElem_cons huT, List.take_append_drop]
         conv_lhs => rw [h1]
         simp [List.flatten_append, List.append_assoc]
       have htPos_le : tPos + t.length ≤ (Ts.flatten ++ teTail).length := by
-        rw [hspT]; simp only [List.length_append, tPos]; omega
+        rw [hspT]; simp only [List.length_append, tPos]; wr_omega
       have ht_split : Assn.list teBufA (Ts.flatten ++ teTail) =
           Assn.list teBufA (Ts.take u).flatten *
           Assn.list (teBufA + tPos) t *
@@ -1514,18 +1520,18 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       have hout_u1 : ((trL.take (u + 1)).flatMap encList).length = outP + 1 + t.length := by
         rw [List.take_add_one, List.getElem?_eq_getElem (by simp [trL, huT]), Option.toList_some,
           List.flatMap_append, List.flatMap_singleton, List.length_append, htr_u]
-        simp [encList, outP]; omega
+        simp [encList, outP]; wr_omega
       have hout_le_cap : p1 + 1 + (outP + 1 + t.length) ≤ cap := by
         have h1 : ((trL.take (u + 1)).flatMap encList).length ≤ (trL.flatMap encList).length := by
           conv_rhs => rw [← List.take_append_drop (u + 1) trL, List.flatMap_append, List.length_append]
-          omega
-        have h2 : 1 + (trL.flatMap encList).length = (encLists trL).length := by simp [encLists]; omega
-        omega
+          wr_omega
+        have h2 : 1 + (trL.flatMap encList).length = (encLists trL).length := by simp [encLists]; wr_omega
+        wr_omega
       have hfree_step : Assn.free (dst + p1 + 1 + outP) (cap - (p1 + 1 + outP)) =
           ((dst + p1 + 1 + outP) ↦ 0) *
           Assn.list (dst + p1 + 1 + outP + 1) (List.replicate t.length 0) *
           Assn.free (dst + p1 + 1 + outP + 1 + t.length) (cap - (p1 + 1 + (outP + 1 + t.length))) := by
-        conv_lhs => rw [show cap - (p1 + 1 + outP) = (t.length + (cap - (p1 + 1 + (outP + 1 + t.length)))) + 1 by omega,
+        conv_lhs => rw [show cap - (p1 + 1 + outP) = (t.length + (cap - (p1 + 1 + (outP + 1 + t.length)))) + 1 by wr_omega,
           Assn.free_succ, Assn.free_add', Assn.free, ← mul_assoc]
       have hremT_step : (Ts.drop u).flatten.length = t.length + (Ts.drop (u + 1)).flatten.length := by
         rw [List.drop_eq_getElem_cons huT, List.flatten_cons, List.length_append]
@@ -1562,19 +1568,19 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
       have hout2_len : p1 + 1 + ((trL.take Qs.length).flatMap encList).length =
           (encLists brL ++ encLists trL).length := by
         have : trL.take Qs.length = trL := by simp [trL, ← hTlen]
-        rw [this, List.length_append]; simp [encLists, p1]; omega
-      set p2 := (encLists brL ++ encLists trL).length
+        rw [this, List.length_append]; simp [encLists, p1]; wr_omega
+      wr_set p2 := (encLists brL ++ encLists trL).length
       sep_apply htr_done
-      rw [show dst + p1 + 1 + ((trL.take Qs.length).flatMap encList).length = dst + p2 by omega,
-        show cap - (p1 + 1 + ((trL.take Qs.length).flatMap encList).length) = cap - p2 by omega]
+      rw [show dst + p1 + 1 + ((trL.take Qs.length).flatMap encList).length = dst + p2 by wr_omega,
+        show cap - (p1 + 1 + ((trL.take Qs.length).flatMap encList).length) = cap - p2 by wr_omega]
       have hW2 : W.encode.length = p2 + 1 + eLists.length := by
-        simp [W, RowWitness.encode, encList, p2, jL]; omega
+        simp [W, RowWitness.encode, encList, p2, jL]; wr_omega
       have hfree2 : Assn.free (dst + p2) (cap - p2) =
           ((dst + p2) ↦ 0) * Assn.list (dst + p2 + 1) (List.replicate eLists.length 0) *
           Assn.free (dst + W.encode.length) (cap - W.encode.length) := by
-        conv_lhs => rw [show cap - p2 = (eLists.length + (cap - W.encode.length)) + 1 by omega,
+        conv_lhs => rw [show cap - p2 = (eLists.length + (cap - W.encode.length)) + 1 by wr_omega,
           Assn.free_succ, Assn.free_add', Assn.free, ← mul_assoc]
-        congr 2; omega
+        congr 2; wr_omega
       have he_split0 : Assn.list ePtr (encLists eLists) =
           (ePtr ↦ eLists.length) * Assn.list (ePtr + 1) (eLists.flatMap encList) := by
         simp [encLists, Assn.list_cons]
@@ -1607,8 +1613,8 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
           Assn.list (dst + p2 + 1) (jL.take j ++ List.replicate (eLists.length - j) 0),
           Assn.free (dst + W.encode.length) (cap - W.encode.length)]⟩)
         with ⟨elR, eidR, oeR⟩
-      · set el := eLists[j]'hhi
-        set epLen := ((eLists.take j).flatMap encList).length
+      · wr_set el := eLists[j]'hhi
+        wr_set epLen := ((eLists.take j).flatMap encList).length
         have hsplit_e := flatMap_encList_split eLists hhi
         have he_step : Assn.list (ePtr + 1) (eLists.flatMap encList) =
             Assn.list (ePtr + 1) ((eLists.take j).flatMap encList) *
@@ -1617,7 +1623,7 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
             Assn.list (ePtr + 1 + epLen + 1 + el.length) ((eLists.drop (j + 1)).flatMap encList) := by
           conv_lhs => rw [hsplit_e]
           rw [Assn.list_append, Assn.list_append, Assn.list_cons, List.length_append, List.length_cons,
-            show ePtr + 1 + (epLen + (el.length + 1)) = ePtr + 1 + epLen + 1 + el.length by omega]
+            show ePtr + 1 + (epLen + (el.length + 1)) = ePtr + 1 + epLen + 1 + el.length by wr_omega]
           simp only [epLen, el, mul_assoc]
         have hep_le : 1 + epLen + 1 + el.length ≤ (encLists eLists).length := by
           have h1 : ((eLists.take j).flatMap encList).length + ((eLists.drop j).flatMap encList).length =
@@ -1626,12 +1632,12 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
           have h2 : ((eLists.drop j).flatMap encList).length =
               1 + el.length + ((eLists.drop (j + 1)).flatMap encList).length := by
             rw [List.drop_eq_getElem_cons hhi, List.flatMap_cons, List.length_append]
-            simp [encList, el]; omega
-          simp only [encLists, List.length_cons]; omega
+            simp [encList, el]; wr_omega
+          simp only [encLists, List.length_cons]; wr_omega
         obtain ⟨hel_pos, heid_lt⟩ := hElt j hhi
         have hj_idx : j < (jL.take j ++ List.replicate (eLists.length - j) 0).length := by
           simp only [List.length_append, List.length_take, List.length_replicate, jL, List.length_map]
-          omega
+          wr_omega
         sep_apply he_step
         sep_step -- el := mem[ePos]
         sep_step -- eid := mem[ePos + 1]
@@ -1641,9 +1647,9 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
         sep_step -- ePos := ePos + 1 + el
         have hj_upd : (jL.take j ++ List.replicate (eLists.length - j) 0).set j (origE[el[0]'hel_pos]'heid_lt) =
             jL.take (j + 1) ++ List.replicate (eLists.length - (j + 1)) 0 := by
-          have htk : (jL.take j).length = j := by rw [List.length_take]; simp [jL]; omega
+          have htk : (jL.take j).length = j := by rw [List.length_take]; simp [jL]; wr_omega
           have hrep : List.replicate (eLists.length - j) 0 = 0 :: List.replicate (eLists.length - (j + 1)) 0 := by
-            rw [show eLists.length - j = (eLists.length - (j + 1)) + 1 by omega, List.replicate_succ]
+            rw [show eLists.length - j = (eLists.length - (j + 1)) + 1 by wr_omega, List.replicate_succ]
           have hj_get : jL[j]'(by simp [jL, hhi]) = origE[el[0]'hel_pos]'heid_lt := by
             simp only [jL, List.getElem_map, fE]
             rw [List.getD_eq_getElem _ _ hel_pos, List.getD_eq_getElem _ _ heid_lt]
@@ -1655,7 +1661,7 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
             ePtr + 1 + ((eLists.take (j + 1)).flatMap encList).length := by
           rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.flatMap_append,
             List.flatMap_singleton, List.length_append]
-          simp [encList, epLen, el]; omega
+          simp [encList, epLen, el]; wr_omega
         sep_apply he_step.symm
         sep_apply (congrArg (Assn.list (dst + p2 + 1)) hj_upd)
         sep_step -- skip
@@ -1674,9 +1680,9 @@ theorem rocEmitWitness_meets {w : ℕ} {p : Program} {f mapCopyP : ℕ}
         sep_apply he_split0.symm
         sep_step -- return cur
         change dst + p2 + 1 + eLists.length = dst + W.encode.length
-        omega
-    · simp only [List.drop_zero]; push_cast; omega
-  · simp only [List.drop_zero]; push_cast; omega
+        wr_omega
+    · simp only [List.drop_zero]; push_cast; wr_omega
+  · simp only [List.drop_zero]; push_cast; wr_omega
 
 /-! ## Section 3: Bundled helper module `rocRowPrepMod` -/
 

@@ -124,8 +124,8 @@ theorem splitMainDispatch_meets_aux {w : ℕ} {p : Program}
     hlean hown hcent hBnd hBeq haFit hjFit hxFit hwtFit hbFit hresFit hw11 h7Rfit hdegMaxFit hbudFit
   rcases s with ⟨H, J, X, weights, R0, D_lean, owner, t₀, B, r⟩
   dsimp only at *
-  set σ0 := P.σ H.encode
-  set q0 := P.Q H.encode
+  wr_set σ0 := P.σ H.encode
+  wr_set q0 := P.Q H.encode
   have hsp_ok := hsp H.encode J.size
   have hcost_ok := hcost H.encode J.size
   clear hsp hcost
@@ -133,23 +133,23 @@ theorem splitMainDispatch_meets_aux {w : ℕ} {p : Program}
   · -- Large-bag branch (`R0 < B.length`)
     clear hsmallP
     have hl_le : splitLargeSpaceMax P H.encode J.size ≤ dispBudF H.encode J.size := by
-      clear * - hsp_ok; omega
+      clear * - hsp_ok; wr_omega
     have hc_ok : splitLargeCostMax P H.encode J.size + 40 ≤ dispCostF H.encode J.size := by
-      clear * - hcost_ok; omega
+      clear * - hcost_ok; wr_omega
     clear hsp_ok hcost_ok
-    set remL := dispBudF H.encode J.size - splitLargeSpaceMax P H.encode J.size
+    wr_set remL := dispBudF H.encode J.size - splitLargeSpaceMax P H.encode J.size
     sep_apply (show Assn.free h (dispBudF H.encode J.size + r) =
         Assn.free h (splitLargeSpaceMax P H.encode J.size + (r + remL)) by
-      congr 1; clear * - hl_le; omega)
+      congr 1; clear * - hl_le; wr_omega)
     have hlFit : h + splitLargeSpaceMax P H.encode J.size + (r + remL) < 2 ^ w := by
-      clear * - hbudFit hl_le; omega
+      clear * - hbudFit hl_le; wr_omega
     sep_step from (⟨H, J, X, weights, R0, D_lean, owner, t₀, B, r + remL⟩ : SplitLargeBranchInput)
       with houtP_ge hSR_l hLin_l houtEnd_le
     subst hv
     sep_apply s2_free_split (outPtr + (splitWords K edges (some E')).length) r remL
     sep_apply sh_free_le_gc (outPtr + (splitWords K edges (some E')).length + r) remL
     have hhi_d : outPtr + (splitWords K edges (some E')).length ≤ h + dispBudF H.encode J.size := by
-      clear * - houtEnd_le hl_le; omega
+      clear * - houtEnd_le hl_le; wr_omega
     sep_apply (show Assn.free (outPtr + (splitWords K edges (some E')).length) r =
         Assn.block (outPtr + (splitWords K edges (some E')).length)
           (outPtr + (splitWords K edges (some E')).length -
@@ -166,27 +166,27 @@ theorem splitMainDispatch_meets_aux {w : ℕ} {p : Program}
   · -- Small-bag branch (`B.length ≤ R0`)
     clear hlargeP
     have hs_le : splitSmallSpaceMax P H.encode J.size ≤ dispBudF H.encode J.size := by
-      clear * - hsp_ok; omega
+      clear * - hsp_ok; wr_omega
     have hc_ok : splitSmallCostMax P H.encode J.size + 40 ≤ dispCostF H.encode J.size := by
-      clear * - hcost_ok; omega
+      clear * - hcost_ok; wr_omega
     clear hsp_ok hcost_ok
-    set remS := dispBudF H.encode J.size - splitSmallSpaceMax P H.encode J.size
+    wr_set remS := dispBudF H.encode J.size - splitSmallSpaceMax P H.encode J.size
     have hR0_eq : R0 = splitR σ0 q0 := hR0
     subst hR0_eq
     sep_apply (show Assn.free h (dispBudF H.encode J.size + r) =
         Assn.free h (splitSmallSpaceMax P H.encode J.size + (r + remS)) by
-      congr 1; clear * - hs_le; omega)
+      congr 1; clear * - hs_le; wr_omega)
     have hsFit : h + splitSmallSpaceMax P H.encode J.size + (r + remS) < 2 ^ w := by
-      clear * - hbudFit hs_le; omega
+      clear * - hbudFit hs_le; wr_omega
     have hJval : J.IsValid := hJ.1
     have hTD : D_lean.IsTreeDecomposition J := hlean.1
-    have hBle : B.length ≤ splitR σ0 q0 := by clear * - hcond; omega
+    have hBle : B.length ≤ splitR σ0 q0 := by clear * - hcond; wr_omega
     sep_step from (⟨H, J, X, weights, σ0, q0, D_lean, owner, t₀, B, r + remS⟩ : SplitSmallBagInput)
       with hmid_s hhi_s hSR_s
     sep_apply s2_free_split v r remS
     sep_apply sh_free_le_gc (v + r) remS
     have hhi_d : v ≤ h + dispBudF H.encode J.size := by
-      clear * - hhi_s hs_le; omega
+      clear * - hhi_s hs_le; wr_omega
     sep_apply (show Assn.list h (splitWords B edges none) =
         Assn.block h (h - h) * Assn.list h (splitWords B edges none) by
       rw [Nat.sub_self, Assn.block_zero, one_mul])
@@ -302,17 +302,17 @@ theorem splitMainHR_meets {w : ℕ} {p : Program} {f surfBoundP computeHRP : ℕ
       fun (H, N, _) _ =>
         T_sb H.encode N + (1000 * (splitA (Q H.encode) * splitA (Q H.encode)) + 220) + 40) := by
   sep_enter ⟨H, N, r⟩ with hH hσ10 hQge haFit hσ_lt hq_lt hR_lt hfit
-  set σ0 := σ H.encode
-  set q0 := Q H.encode
-  set sbBud := T_sb H.encode N
+  wr_set σ0 := σ H.encode
+  wr_set q0 := Q H.encode
+  wr_set sbBud := T_sb H.encode N
   have hR_lt' : splitR σ0 q0 < 2 ^ w := hR_lt
-  have hsb_fit : workPtr + sbBud + (2 + r) < 2 ^ w := by clear * - hfit; omega
+  have hsb_fit : workPtr + sbBud + (2 + r) < 2 ^ w := by clear * - hfit; wr_omega
   sep_apply (show Assn.free workPtr ((sbBud + 2) + r) = Assn.free workPtr (sbBud + (2 + r)) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from (H, N, 2 + r) with hsb_lo hsb_hi
   sep_step -- sVal := mem[workPtr]
   sep_step -- qVal := mem[workPtr + 1]
-  have hhr_fit : sbEnd + 2 < 2 ^ w := by clear * - hsb_hi hfit; omega
+  have hhr_fit : sbEnd + 2 < 2 ^ w := by clear * - hsb_hi hfit; wr_omega
   sep_apply s2_free_split sbEnd 2 r
   sep_apply s2_free_le_block sbEnd 2
   sep_step from (σ0, q0)
@@ -401,8 +401,8 @@ private lemma sm_prefix_merge_left {workPtr sbEnd dPtr sVal qVal hVal rVal dLen 
       (Assn.mul_le_mul_of_le (sh_pt_le_block _ _) (sh_pt_le_block _ _)) le_rfl)
       (sh_pt_le_block _ _)) (sh_pt_le_block _ _)) (sh_pt_le_block _ _))
     (sh_pt_le_block _ _)) le_rfl) (le_of_eq ?_)
-  repeat' rw [sh_block_add_eq (by omega)]
-  congr 1; omega
+  repeat' rw [sh_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 /-- Verification of `splitMainPrefix` over opaque parameter and budget functions. -/
 theorem splitMainPrefix_meets_aux {w : ℕ} {p : Program} {f hrP leanP writeMetaP C'_lean : ℕ}
@@ -428,15 +428,15 @@ theorem splitMainPrefix_meets_aux {w : ℕ} {p : Program} {f hrP leanP writeMeta
     hsp_le H.encode J.size
   have hcost_ok : hrCostF H.encode J.size + leanBudget (C_lean (h0F H.encode)) C'_lean J + 120 ≤
       prefCostF H.encode J.size := by
-    have := hcost_le H.encode J.size; clear * - this hlb_le; omega
+    have := hcost_le H.encode J.size; clear * - this hlb_le; wr_omega
   clear hh0_pos hlean_le hsp_le hcost_le
-  set extraSp := prefSpF H.encode J.size - (T_sb H.encode J.size + 2 + leanBudF H.encode J.size)
+  wr_set extraSp := prefSpF H.encode J.size - (T_sb H.encode J.size + 2 + leanBudF H.encode J.size)
   have hhr_fit : workPtr + (T_sb H.encode J.size + 2) +
       (leanBudF H.encode J.size + (r + extraSp)) < 2 ^ w := by
-    clear * - hprefFit hsp_ok; omega
+    clear * - hprefFit hsp_ok; wr_omega
   sep_apply (show Assn.free workPtr (prefSpF H.encode J.size + r) =
       Assn.free workPtr ((T_sb H.encode J.size + 2) + (leanBudF H.encode J.size + (r + extraSp))) by
-    congr 1; clear * - hsp_ok; omega)
+    congr 1; clear * - hsp_ok; wr_omega)
   sep_step from (H, J.size, leanBudF H.encode J.size + (r + extraSp)) with hsb_lo hsb_hi
   clear hhr
   sep_step; subst hsVal
@@ -447,11 +447,11 @@ theorem splitMainPrefix_meets_aux {w : ℕ} {p : Program} {f hrP leanP writeMeta
   have hlean_fit : sbEnd + 2 + leanBudget (C_lean (h0F H.encode)) C'_lean J +
       (r + (extraSp + (leanBudF H.encode J.size - leanBudget (C_lean (h0F H.encode)) C'_lean J))) <
       2 ^ w := by
-    clear * - hsb_hi hlb_le hsp_ok hprefFit; omega
+    clear * - hsb_hi hlb_le hsp_ok hprefFit; wr_omega
   sep_apply (show Assn.free (sbEnd + 2) (leanBudF H.encode J.size + (r + extraSp)) =
       Assn.free (sbEnd + 2) (leanBudget (C_lean (h0F H.encode)) C'_lean J +
         (r + (extraSp + (leanBudF H.encode J.size - leanBudget (C_lean (h0F H.encode)) C'_lean J)))) by
-    congr 1; clear * - hlb_le; omega)
+    congr 1; clear * - hlb_le; wr_omega)
   sep_step from (h0F H.encode, J,
       r + (extraSp + (leanBudF H.encode J.size - leanBudget (C_lean (h0F H.encode)) C'_lean J)))
     with hd_lo hd_mid hlean_hi hD_lean
@@ -465,11 +465,11 @@ theorem splitMainPrefix_meets_aux {w : ℕ} {p : Program} {f hrP leanP writeMeta
     (extraSp + (leanBudF H.encode J.size - leanBudget (C_lean (h0F H.encode)) C'_lean J))
   sep_apply sh_free_le_gc (leanEnd + r)
     (extraSp + (leanBudF H.encode J.size - leanBudget (C_lean (h0F H.encode)) C'_lean J))
-  have hd_ge_w : workPtr ≤ outPtr := by clear * - hsb_lo hd_lo; omega
+  have hd_ge_w : workPtr ≤ outPtr := by clear * - hsb_lo hd_lo; wr_omega
   have hlean_le_pref : leanEnd ≤ workPtr + prefSpF H.encode J.size := by
-    clear * - hsb_hi hlean_hi hlb_le hsp_ok; omega
+    clear * - hsb_hi hlean_hi hlb_le hsp_ok; wr_omega
   have hdLen_le : D.encode.length ≤ leanBudF H.encode J.size := by
-    clear * - hd_lo hd_mid hlean_hi hlb_le; omega
+    clear * - hd_lo hd_mid hlean_hi hlb_le; wr_omega
   clear hH hJ hσ10 hQge haFit hjFit hmetaFit hσ_lt hq_lt hR_lt hprefFit hh0_ge1 hlb_le hsp_ok
     hhr_fit hsb_lo hsb_hi hlean_fit hd_lo hlean_hi
   sep_step
@@ -489,7 +489,7 @@ theorem splitMainPrefix_meets {w : ℕ} {p : Program}
   splitMainPrefix_meets_aux
     (hrCostF := fun target N =>
       P.T_sb target N + (1000 * (splitA (P.Q target) * splitA (P.Q target)) + 220) + 40)
-    (fun target => by unfold splitHOf splitH splitRho; omega)
+    (fun target => by unfold splitHOf splitH splitRho; wr_omega)
     (fun target J => by
       unfold leanBudget splitLeanBudMax splitHOf
       have h1 : P.C_lean (splitH (P.σ target) (P.Q target)) * (J.n + 1) ≤
@@ -497,9 +497,9 @@ theorem splitMainPrefix_meets {w : ℕ} {p : Program}
         Nat.mul_le_mul_left _ (by simp [Graph.size])
       have h2 : P.C'_lean * (J.m + 1) ≤ P.C'_lean * (J.size + 1) :=
         Nat.mul_le_mul_left _ (by simp [Graph.size])
-      dsimp only; omega)
+      dsimp only; wr_omega)
     (fun _ _ => le_rfl)
-    (fun target N => by unfold splitMainPrefixCost; dsimp only; omega)
+    (fun target N => by unfold splitMainPrefixCost; dsimp only; wr_omega)
     hp hhr hleanP hwm
 
 end MinorDecomp

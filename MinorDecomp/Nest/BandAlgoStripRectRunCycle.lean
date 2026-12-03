@@ -59,7 +59,7 @@ nodes are vertices of the strip society. On the way we find that the strip socie
 least four society vertices, and that each path, pulled to the strip society, is a path with at
 least two vertices from a society vertex to a society vertex. -/
 theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ} (hm : 4 ≤ m)
-    (st : DrawnIsolatedStrip S Z m (by omega))
+    (st : DrawnIsolatedStrip S Z m (by wr_omega))
     (hrails_path : ∀ k : Fin m, (st.rails k).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m})
     (hrails_proper : ∀ k : Fin m, ∀ v ∈ (st.rails k).inner, v ∉ S.sites)
     (hrails_disj : ∀ a b : Fin m, a ≠ b →
@@ -83,12 +83,12 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
     let isNode_tr := lcIsNodeFn M_tr S_sub.graph.n
     let edgeCell_tr := lcEdgeCellFn R_sub.cells S_sub.graph.m
     let chordOf_tr (k a b : ℕ) : ℕ := lcRefineChordFn M₁.F M_tr cells_tr 0 (k + 1) a b
-    let trR := tracePathDet (pullPath vInv eInv (st.rails ⟨m - 2, by omega⟩)) isNode_tr edgeCell_tr chordOf_tr
-    let trL := tracePathDet (pullPath vInv eInv (st.rails ⟨1, by omega⟩)).reverse isNode_tr edgeCell_tr chordOf_tr
-    let i1 := st.X'.idxOf (st.rails ⟨1, by omega⟩).first
-    let iR := st.X'.idxOf (st.rails ⟨m - 2, by omega⟩).first
-    let jR := st.Y'.idxOf (st.rails ⟨m - 2, by omega⟩).last
-    let j1 := st.Y'.idxOf (st.rails ⟨1, by omega⟩).last
+    let trR := tracePathDet (pullPath vInv eInv (st.rails ⟨m - 2, by wr_omega⟩)) isNode_tr edgeCell_tr chordOf_tr
+    let trL := tracePathDet (pullPath vInv eInv (st.rails ⟨1, by wr_omega⟩)).reverse isNode_tr edgeCell_tr chordOf_tr
+    let i1 := st.X'.idxOf (st.rails ⟨1, by wr_omega⟩).first
+    let iR := st.X'.idxOf (st.rails ⟨m - 2, by wr_omega⟩).first
+    let jR := st.Y'.idxOf (st.rails ⟨m - 2, by wr_omega⟩).last
+    let j1 := st.Y'.idxOf (st.rails ⟨1, by wr_omega⟩).last
     ∃ (hftr : R_sub.map.F + 2 < M_tr.F),
       let M_rim := M_tr.rimFold (findRimCornersDet M_tr ⟨R_sub.map.F + 2, hftr⟩ S_sub.sites)
       ∃ (hrim : M_tr.F + 2 < M_rim.F),
@@ -154,7 +154,7 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
     have hYlen : m ≤ st.Y'.length := by have := st.hY'_sub.length_le; simpa using this
     have hlen : S_sub.sites.length = (st.X' ++ st.Y').length := by
       have := congrArg List.length embS.hsites; simpa using this
-    simp only [List.length_append] at hlen; omega
+    simp only [List.length_append] at hlen; wr_omega
   -- 2. Closed-form deterministic traced boundary cycle `rim`.
   obtain ⟨hf1_lt, hftr, rim, _, hT_map, _, hMrim_eq, hr_rim_val, hembR_val, hT_meta⟩ :=
     stripTracedRimDet_closed hS_sub hR_sub hR_sub_ord hΩ_len4
@@ -198,8 +198,8 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
     have hlt := lcEdgeCellFn_rendition hR_sub he
     have hci_lt : edgeCell_tr e < R_sub.cells.length := by
       rw [show edgeCell_tr e = (Rendition.cellOfEdge hR_sub he).1 from hlt]; exact (Rendition.cellOfEdge hR_sub he).2
-    refine ⟨by rw [rim.hR_rim_len]; omega, ?_⟩
-    rw [(rim.hR_rim_cells ⟨edgeCell_tr e, hci_lt⟩ (by rw [rim.hR_rim_len]; omega)).2.2]
+    refine ⟨by rw [rim.hR_rim_len]; wr_omega, ?_⟩
+    rw [(rim.hR_rim_cells ⟨edgeCell_tr e, hci_lt⟩ (by rw [rim.hR_rim_len]; wr_omega)).2.2]
     have hce : (⟨edgeCell_tr e, hci_lt⟩ : Fin R_sub.cells.length) = Rendition.cellOfEdge hR_sub he := Fin.ext hlt
     rw [congrArg (fun j : Fin R_sub.cells.length => R_sub.cells[j]) hce]
     exact Rendition.cellOfEdge_mem hR_sub he
@@ -208,8 +208,8 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
       (fun k a b => chordOf_tr (k - 1) a b) i.1 u v = ((rim.T_st.cellData i hi).chord u v).1 := by
     intro i hi u v hu hv huv
     have hne0 : i.1 ≠ 0 := by rw [← rim.hR_rim_c0]; exact hi
-    have hi1 : i.1 - 1 < R_sub.cells.length := by have hlen := rim.hR_rim_len; have hi2 := i.2; omega
-    have hi_eq : (i.1 - 1) + 1 = i.1 := by omega
+    have hi1 : i.1 - 1 < R_sub.cells.length := by have hlen := rim.hR_rim_len; have hi2 := i.2; wr_omega
+    have hi_eq : (i.1 - 1) + 1 = i.1 := by wr_omega
     have hifin : (⟨(i.1 - 1) + 1, by rw [hi_eq]; exact i.2⟩ : Fin rim.R_rim.cells.length) = i := Fin.ext hi_eq
     have hp_eq : rim.R_rim.cells[i].ports = (R_sub.cells[i.1 - 1]'hi1).ports := by
       simpa only [Fin.getElem_fin, hi_eq] using (rim.hR_rim_cells ⟨i.1 - 1, hi1⟩ (by rw [hi_eq]; exact i.2)).1
@@ -226,21 +226,21 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
     unfold tracePathDet; simp only [Nat.add_sub_cancel]
   have hR_rim_c_empty : (rim.R_rim.cells[rim.R_rim.center]'rim.hR_rim_cyl.1).edges = [] := by
     have h0 : rim.R_rim.cells[rim.R_rim.center]'rim.hR_rim_cyl.1 =
-        rim.R_rim.cells[0]'(by rw [rim.hR_rim_len]; omega) := by congr 1; exact rim.hR_rim_c0
+        rim.R_rim.cells[0]'(by rw [rim.hR_rim_len]; wr_omega) := by congr 1; exact rim.hR_rim_c0
     rw [h0]; exact (rim.hR_rim_0 _).2
   obtain ⟨trR_data, hΦR_map, hndsR_eq⟩ := tracedRailData_of_tracePathDet
     (chordOf := fun k a b => chordOf_tr (k - 1) a b)
-    rim.T_st rim.hR_rim rim.hR_rim_cyl (hpull_path ⟨m - 2, by omega⟩)
-    (hpull_len2 ⟨m - 2, by omega⟩) (hsite_node _ (hpull_first_site ⟨m - 2, by omega⟩))
-    (hsite_node _ (hpull_last_site ⟨m - 2, by omega⟩))
+    rim.T_st rim.hR_rim rim.hR_rim_cyl (hpull_path ⟨m - 2, by wr_omega⟩)
+    (hpull_len2 ⟨m - 2, by wr_omega⟩) (hsite_node _ (hpull_first_site ⟨m - 2, by wr_omega⟩))
+    (hsite_node _ (hpull_last_site ⟨m - 2, by wr_omega⟩))
     (fun _ _ h => List.not_mem_nil (hR_rim_c_empty ▸ h))
     hisNode_spec hedgeCell_spec hchord_spec (htr_fn_eq _)
   obtain ⟨trL_data, hΦL_map, hndsL_eq⟩ := tracedRailData_of_tracePathDet
     (chordOf := fun k a b => chordOf_tr (k - 1) a b)
-    rim.T_st rim.hR_rim rim.hR_rim_cyl (Path.reverse_isPathIn (hpull_path ⟨1, by omega⟩))
-    (by simpa [Path.reverse] using hpull_len2 ⟨1, by omega⟩)
-    (by rw [Path.reverse_first (hpull_path ⟨1, by omega⟩).1]; exact hsite_node _ (hpull_last_site ⟨1, by omega⟩))
-    (by rw [Path.reverse_last (hpull_path ⟨1, by omega⟩).1]; exact hsite_node _ (hpull_first_site ⟨1, by omega⟩))
+    rim.T_st rim.hR_rim rim.hR_rim_cyl (Path.reverse_isPathIn (hpull_path ⟨1, by wr_omega⟩))
+    (by simpa [Path.reverse] using hpull_len2 ⟨1, by wr_omega⟩)
+    (by rw [Path.reverse_first (hpull_path ⟨1, by wr_omega⟩).1]; exact hsite_node _ (hpull_last_site ⟨1, by wr_omega⟩))
+    (by rw [Path.reverse_last (hpull_path ⟨1, by wr_omega⟩).1]; exact hsite_node _ (hpull_first_site ⟨1, by wr_omega⟩))
     (fun _ _ h => List.not_mem_nil (hR_rim_c_empty ▸ h))
     hisNode_spec hedgeCell_spec hchord_spec (htr_fn_eq _)
   -- 4. The boundary list is a cycle, by contradiction.
@@ -304,10 +304,10 @@ theorem bandRect_cycle {S : Society} (hS : S.IsValid) {Z : Finset ℕ} {m : ℕ}
       hpull_last_site k⟩⟩
   · rw [← hndsR_eq, hR_nds, hR_len]
   · rw [← hR_len]; exact trR_data.hΦ_pos
-  · rw [← hndsR_eq]; exact hnode trR_data (hpull_path ⟨m - 2, by omega⟩)
+  · rw [← hndsR_eq]; exact hnode trR_data (hpull_path ⟨m - 2, by wr_omega⟩)
   · rw [← hndsL_eq, hL_nds, hL_len]
   · rw [← hL_len]; exact trL_data.hΦ_pos
-  · rw [← hndsL_eq]; exact hnode trL_data (Path.reverse_isPathIn (hpull_path ⟨1, by omega⟩))
+  · rw [← hndsL_eq]; exact hnode trL_data (Path.reverse_isPathIn (hpull_path ⟨1, by wr_omega⟩))
 
 end
 

@@ -59,7 +59,7 @@ theorem Path.IsPathIn.step {G : Graph} {V E : Set ℕ} {Q : Path} (hQ : Q.IsPath
     (hj : j + 1 < Q.verts.length) :
     ∃ e, ∃ h : e < G.m, Joins (G.edge ⟨e, h⟩) (Q.verts.getD j 0) (Q.verts.getD (j + 1) 0) := by
   have hlen := hQ.2.2.1
-  obtain ⟨h, _, hJ⟩ := hQ.2.2.2.2 ⟨j, by omega⟩
+  obtain ⟨h, _, hJ⟩ := hQ.2.2.2.2 ⟨j, by wr_omega⟩
   exact ⟨_, h, hJ⟩
 
 namespace BandSphereData
@@ -199,9 +199,9 @@ theorem ray_not_Vout (o : Fin κ.openings) (k : Fin (nG o)) :
     exact (d.sites_out _ (hP.1 (gap o k)).1.2.1).1
   | succ j ih =>
     intro hj hV
-    obtain ⟨e, h, hJ⟩ := hQ.step (j := j) (by omega)
-    exact ih (by omega) (d.Vout_step hJ ((d.ray_off o k j (by omega)).1)
-      ((d.ray_off o k (j + 1) (by omega)).1) hV
+    obtain ⟨e, h, hJ⟩ := hQ.step (j := j) (by wr_omega)
+    exact ih (by wr_omega) (d.Vout_step hJ ((d.ray_off o k j (by wr_omega)).1)
+      ((d.ray_off o k (j + 1) (by wr_omega)).1) hV
       (fun o' => (d.cut_opening o k).2.2 (j + 1) hj o'))
 
 /-- **The levels of a gap radial path** (`BandPicture.levels`). -/
@@ -213,7 +213,7 @@ theorem levels_of (o : Fin κ.openings) (k : Fin (nG o)) (i : Fin (3 * n + 2)) :
       ∀ j, a ≤ j → j ≤ d.cut o k → (P (gap o k)).verts.getD j 0 ∈ (d.sph o).insideV i := by
   have hQ := (hP.1 (gap o k)).1.1
   have hcut := (d.join_lt_cut o k).2
-  have hgi : d.g + i.1 + 1 < s := by have := i.2; have := d.g_lt; omega
+  have hgi : d.g + i.1 + 1 < s := by have := i.2; have := d.g_lt; wr_omega
   obtain ⟨a₀, a₁, ha01, ha1, hiff, _⟩ := (hP.1 (gap o k)).2 ⟨d.g + i.1 + 1, hgi⟩
   have hring : ∀ j (hj : j < (P (gap o k)).verts.length),
       (P (gap o k)).verts.getD j 0 ∈ (C ⟨d.g + i.1 + 1, hgi⟩).verts ↔ a₀ ≤ j ∧ j ≤ a₁ := by
@@ -226,11 +226,11 @@ theorem levels_of (o : Fin κ.openings) (k : Fin (nG o)) (i : Fin (3 * n + 2)) :
       ((P (gap o k)).verts.getD j 0 ∈ ((d.sph o).D i).verts ↔ a₀ ≤ j ∧ j ≤ a₁) := by
     intro j hj
     rw [(d.contacts o k i).1 j hj]
-    exact hring j (by omega)
+    exact hring j (by wr_omega)
   have hnV := d.ray_not_Vout hP o k
   have hZ : ∀ j ≤ d.cut o k, (P (gap o k)).verts.getD j 0 ∉ d.Z :=
     fun j hj => (d.ray_off o k j hj).1
-  refine ⟨a₀, by omega, (hD a₀ (by omega)).mpr ⟨le_rfl, ha01⟩, ?_, ?_⟩
+  refine ⟨a₀, by wr_omega, (hD a₀ (by wr_omega)).mpr ⟨le_rfl, ha01⟩, ?_, ?_⟩
   · -- before the segment
     have hown : ∀ j < a₀, (P (gap o k)).verts.getD j 0 ∉ (d.sph o).insideV i := by
       intro j
@@ -243,16 +243,16 @@ theorem levels_of (o : Fin κ.openings) (k : Fin (nG o)) (i : Fin (3 * n + 2)) :
       | succ j ih =>
         intro hj hin
         have hnotD : (P (gap o k)).verts.getD (j + 1) 0 ∉ ((d.sph o).D i).verts := fun h =>
-          absurd ((hD (j + 1) (by omega)).mp h).1 (by omega)
-        obtain ⟨e, h, hJ⟩ := hQ.step (j := j) (by omega)
-        rcases d.sep_step hJ (hZ j (by omega)) (hZ (j + 1) (by omega)) hin hnotD with h' | h'
-        · exact ih (by omega) h'
-        · exact hnV j (by omega) h'
+          absurd ((hD (j + 1) (by wr_omega)).mp h).1 (by wr_omega)
+        obtain ⟨e, h, hJ⟩ := hQ.step (j := j) (by wr_omega)
+        rcases d.sep_step hJ (hZ j (by wr_omega)) (hZ (j + 1) (by wr_omega)) hin hnotD with h' | h'
+        · exact ih (by wr_omega) h'
+        · exact hnV j (by wr_omega) h'
     intro j hj
-    refine ⟨hnV j (by omega), fun o' => ?_⟩
+    refine ⟨hnV j (by wr_omega), fun o' => ?_⟩
     by_cases hoo : o' = o
     · exact hoo ▸ hown j hj
-    · exact fun hin => (d.ray_off o k j (by omega)).2 o' hoo
+    · exact fun hin => (d.ray_off o k j (by wr_omega)).2 o' hoo
         ((d.sph o').insideV_mono (BandSphere.le_top i) hin)
   · -- from the segment to the opening node
     have hafter : ∀ t, t + a₁ + 1 ≤ d.cut o k →
@@ -264,20 +264,20 @@ theorem levels_of (o : Fin κ.openings) (k : Fin (nG o)) (i : Fin (3 * n + 2)) :
         exact (d.sph o).insideV_mono (Fin.zero_le _) ((d.sph o).ports_insideV (d.cut_opening o k).1)
       | succ t ih =>
         intro ht
-        have hprev := ih (by omega)
+        have hprev := ih (by wr_omega)
         have hnotD : (P (gap o k)).verts.getD (d.cut o k - t) 0 ∉ ((d.sph o).D i).verts :=
-          fun h => absurd ((hD _ (by omega)).mp h).2 (by omega)
-        obtain ⟨e, h, hJ⟩ := hQ.step (j := d.cut o k - (t + 1)) (by omega)
-        have heq : d.cut o k - (t + 1) + 1 = d.cut o k - t := by omega
+          fun h => absurd ((hD _ (by wr_omega)).mp h).2 (by wr_omega)
+        obtain ⟨e, h, hJ⟩ := hQ.step (j := d.cut o k - (t + 1)) (by wr_omega)
+        have heq : d.cut o k - (t + 1) + 1 = d.cut o k - t := by wr_omega
         rw [heq] at hJ
-        rcases d.sep_step hJ (hZ _ (by omega)) (hZ _ (by omega)) hprev hnotD with h' | h'
+        rcases d.sep_step hJ (hZ _ (by wr_omega)) (hZ _ (by wr_omega)) hprev hnotD with h' | h'
         · exact h'
-        · exact absurd h' (hnV _ (by omega))
+        · exact absurd h' (hnV _ (by wr_omega))
     intro j hj1 hj2
     by_cases hja : j ≤ a₁
     · exact (d.sph o).mem_insideV_of_D ((hD j hj2).mpr ⟨hj1, hja⟩)
-    · have := hafter (d.cut o k - j) (by omega)
-      rwa [show d.cut o k - (d.cut o k - j) = j by omega] at this
+    · have := hafter (d.cut o k - j) (by wr_omega)
+      rwa [show d.cut o k - (d.cut o k - j) = j by wr_omega] at this
 
 end Rays
 

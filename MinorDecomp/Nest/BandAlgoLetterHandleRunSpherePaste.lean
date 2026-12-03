@@ -225,8 +225,8 @@ private lemma lhRunPastePref_lifts_len (B : NodeMap) (pcs : List (ℕ × NodeMap
   induction i with
   | zero => rfl
   | succ j ih =>
-    rw [lhRunPastePref_succ B pcs j (by omega)]
-    simp [letterPasteStepDet, ih (by omega)]
+    rw [lhRunPastePref_succ B pcs j (by wr_omega)]
+    simp [letterPasteStepDet, ih (by wr_omega)]
 
 private lemma pasteInLN_le (M₁ M₂ : NodeMap) (x₁ : Fin M₁.F) (x₂ : Fin M₂.F)
     (h1 : M₁.IsClosed) (h2 : M₂.IsClosed)
@@ -237,7 +237,7 @@ private lemma pasteInLN_le (M₁ M₂ : NodeMap) (x₁ : Fin M₁.F) (x₂ : Fin
     surfCount_mono (M₁.outFace x₁) hz
   have hF : (NodeMap.pasteN M₁ M₂ x₁ x₂ h1 h2 hL hS₂).F =
       surfCount (M₁.outFace x₁) M₁.F + surfCount (M₂.outFace x₂) M₂.F := rfl
-  unfold NodeMap.pasteInLN; omega
+  unfold NodeMap.pasteInLN; wr_omega
 
 private lemma pasteInRN_le (M₁ M₂ : NodeMap) (x₁ : Fin M₁.F) (x₂ : Fin M₂.F)
     (h1 : M₁.IsClosed) (h2 : M₂.IsClosed)
@@ -248,7 +248,7 @@ private lemma pasteInRN_le (M₁ M₂ : NodeMap) (x₁ : Fin M₁.F) (x₂ : Fin
     surfCount_mono (M₂.outFace x₂) hz
   have hF : (NodeMap.pasteN M₁ M₂ x₁ x₂ h1 h2 hL hS₂).F =
       surfCount (M₁.outFace x₁) M₁.F + surfCount (M₂.outFace x₂) M₂.F := rfl
-  unfold NodeMap.pasteInRN; omega
+  unfold NodeMap.pasteInRN; wr_omega
 
 private lemma lhRunPastePref_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ))
     (hV : LhRunPasteRingValid B pcs) (i : ℕ) (hi : i ≤ pcs.length) :
@@ -256,7 +256,7 @@ private lemma lhRunPastePref_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × �
   induction i with
   | zero => simp [lhRunPastePref]
   | succ j ih =>
-    have hj : j < pcs.length := by omega
+    have hj : j < pcs.length := by wr_omega
     obtain ⟨hq, hx, h1, h2, hL, _, hS2⟩ := hV.2 j hj
     rw [lhRunPastePref_succ B pcs j hj]
     simp only [letterPasteStepDet, lcPasteNDet_eq_pasteN hq hx h1 h2 hL hS2]
@@ -266,15 +266,15 @@ private lemma lhRunPastePref_F_le (B : NodeMap) (pcs : List (ℕ × NodeMap × �
         surfCount ((pcs[j]'hj).2.1.outFace ⟨_, hx⟩) (pcs[j]'hj).2.1.F := rfl
     have hc1 := surfCount_le ((lhRunPastePref B pcs j).1.outFace ⟨_, hq⟩) (lhRunPastePref B pcs j).1.F
     have hc2 := surfCount_le ((pcs[j]'hj).2.1.outFace ⟨_, hx⟩) (pcs[j]'hj).2.1.F
-    have hih := ih (by omega)
+    have hih := ih (by wr_omega)
     rw [List.take_succ_eq_append_getElem hj, List.map_append, List.sum_append]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-    omega
+    wr_omega
 
 private lemma lhRunPastePref_F_add_le (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ))
     (hV : LhRunPasteRingValid B pcs) (i : ℕ) (hi : i < pcs.length) :
     (lhRunPastePref B pcs i).1.F + (pcs[i]'hi).2.1.F ≤ lhRunPasteTotF B pcs := by
-  have h1 := lhRunPastePref_F_le B pcs hV i (by omega)
+  have h1 := lhRunPastePref_F_le B pcs hV i (by wr_omega)
   have hsplit : pcs = pcs.take i ++ [pcs[i]'hi] ++ pcs.drop (i + 1) := by
     have ha := (List.take_append_drop i pcs).symm
     have hb : pcs.drop i = pcs[i]'hi :: pcs.drop (i + 1) := List.drop_eq_getElem_cons hi
@@ -286,7 +286,7 @@ private lemma lhRunPastePref_F_add_le (B : NodeMap) (pcs : List (ℕ × NodeMap 
     rw [List.map_append, List.map_append, List.map_cons, List.map_nil,
       List.sum_append, List.sum_append, List.sum_cons, List.sum_nil, Nat.add_zero] at hm
     exact hm
-  unfold lhRunPasteTotF; omega
+  unfold lhRunPasteTotF; wr_omega
 
 private lemma lhRunPasteTrackActive_zero (B : NodeMap) (pcs : List (ℕ × NodeMap × ℕ))
     (extras : List ℕ) (slots : List (List ℕ)) :
@@ -312,8 +312,8 @@ private lemma lhRunPasteTrackActive_len (B : NodeMap) (pcs : List (ℕ × NodeMa
       by_cases hj : j < slots.length
       · rw [List.take_succ_eq_append_getElem hj, List.flatten_append, List.flatten_cons,
           List.flatten_nil, List.append_nil, List.length_append, List.getD_eq_getElem _ _ hj]
-      · have hle1 : slots.length ≤ j := by omega
-        have hle2 : slots.length ≤ j + 1 := by omega
+      · have hle1 : slots.length ≤ j := by wr_omega
+        have hle2 : slots.length ≤ j + 1 := by wr_omega
         simp [List.take_of_length_le hle2, List.take_of_length_le hle1,
           List.getElem?_eq_none hle1]
   have h1 : ((List.range i).flatMap fun j => (slots.getD j []).map
@@ -332,7 +332,7 @@ private lemma lhRunPasteTrackActive_step (B : NodeMap) (pcs : List (ℕ × NodeM
       (lhRunPasteTrackActive B pcs extras slots i).map r.2.1 ++
       (slots.getD i []).map r.2.2 := by
   intro st pc r
-  have hlen : (lhRunPastePref B pcs i).2.2.length = i := lhRunPastePref_lifts_len B pcs i (by omega)
+  have hlen : (lhRunPastePref B pcs i).2.2.length = i := lhRunPastePref_lifts_len B pcs i (by wr_omega)
   unfold lhRunPasteTrackActive
   rw [lhRunPastePref_succ B pcs i hi]
   dsimp only [letterPasteStepDet]
@@ -342,15 +342,15 @@ private lemma lhRunPasteTrackActive_step (B : NodeMap) (pcs : List (ℕ × NodeM
   · rw [List.map_flatMap]
     refine List.flatMap_congr fun j hj => ?_
     have hj' : j < i := List.mem_range.mp hj
-    set ls := (lhRunPastePref B pcs i).2.2
-    have hlt1 : j < (ls.map (fun l => r.2.1 ∘ l) ++ [r.2.2]).length := by simp [ls, hlen]; omega
+    wr_set ls := (lhRunPastePref B pcs i).2.2
+    have hlt1 : j < (ls.map (fun l => r.2.1 ∘ l) ++ [r.2.2]).length := by simp [ls, hlen]; wr_omega
     have hlt2 : j < ls.length := by rw [hlen]; exact hj'
     rw [List.map_map]
     congr 1
     rw [List.getD_eq_getElem (ls.map (fun l => r.2.1 ∘ l) ++ [r.2.2]) id hlt1,
       List.getElem_append_left (by simp [ls, hlen]; exact hj'), List.getElem_map,
       List.getD_eq_getElem ls id hlt2]
-  · set ls := (lhRunPastePref B pcs i).2.2
+  · wr_set ls := (lhRunPastePref B pcs i).2.2
     have hlt1 : i < (ls.map (fun l => r.2.1 ∘ l) ++ [r.2.2]).length := by simp [ls, hlen]
     congr 1
     rw [List.getD_eq_getElem (ls.map (fun l => r.2.1 ∘ l) ++ [r.2.2]) id hlt1,
@@ -372,7 +372,7 @@ private lemma lhRunPasteTrackActive_le (B : NodeMap) (pcs : List (ℕ × NodeMap
     · exact hQ pc hpc
     · exact hE e he
   | succ j ih =>
-    have hj : j < pcs.length := by omega
+    have hj : j < pcs.length := by wr_omega
     obtain ⟨hq, hx, h1, h2, hL, _, hS2⟩ := hV.2 j hj
     rw [lhRunPasteTrackActive_step B pcs extras slots j hj]
     have hstep := lcPasteNDet_eq_pasteN hq hx h1 h2 hL hS2
@@ -380,17 +380,17 @@ private lemma lhRunPasteTrackActive_le (B : NodeMap) (pcs : List (ℕ × NodeMap
     simp only [letterPasteStepDet, hstep, List.mem_append, List.mem_map]
     intro z hz
     rcases hz with ⟨u, hu, rfl⟩ | ⟨u, hu, rfl⟩
-    · exact pasteInLN_le _ _ _ _ h1 h2 hL hS2 u (ih (by omega) u hu)
+    · exact pasteInLN_le _ _ _ _ h1 h2 hL hS2 u (ih (by wr_omega) u hu)
     · exact pasteInRN_le _ _ _ _ h1 h2 hL hS2 u (hS j hj u hu)
 
 private lemma lhRunPieceMapsAssn_split (ptrs : List ℕ) (pcs : List (ℕ × NodeMap × ℕ))
     (hlen : ptrs.length = pcs.length) (i : ℕ) (hi : i < pcs.length) :
     lhRunPieceMapsAssn ptrs pcs =
       lhRunPieceMapsAssn (ptrs.take i) (pcs.take i) *
-      Assn.list (ptrs[i]'(by omega)) (pcs[i]'hi).2.1.encode *
+      Assn.list (ptrs[i]'(by wr_omega)) (pcs[i]'hi).2.1.encode *
       lhRunPieceMapsAssn (ptrs.drop (i + 1)) (pcs.drop (i + 1)) := by
   induction ptrs generalizing pcs i with
-  | nil => simp at hlen; omega
+  | nil => simp at hlen; wr_omega
   | cons p ps ih =>
     rcases pcs with _ | ⟨pc, pcs'⟩
     · simp at hlen
@@ -414,10 +414,10 @@ private lemma pasteN_encode_len_le' {M₁ M₂ : NodeMap} {x₁ : Fin M₁.F} {x
   have hc1 := surfCount_le (M₁.outFace x₁) M₁.F
   have hc2 := surfCount_le (M₂.outFace x₂) M₂.F
   have hl := surf_encode_length (NodeMap.pasteN M₁ M₂ x₁ x₂ h1 h2 hL hS₂)
-  omega
+  wr_omega
 
 private lemma nodeMap_encode_get0' (M : NodeMap) :
-    M.encode[0]'(by rw [surf_encode_length]; omega) = M.F := by
+    M.encode[0]'(by rw [surf_encode_length]; wr_omega) = M.F := by
   simp [NodeMap.encode, Map.encode]
 
 private lemma flatten_drop_cons (slots : List (List ℕ)) (i : ℕ) (hi : i < slots.length) :
@@ -443,17 +443,17 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
     hpTrack hhpFit hpOut h2totF hw1
   rcases x with ⟨B, pcs, extras, slots, piecePtrs, rem⟩
   dsimp only [lhRunPasteRingCost] at *
-  set k := pcs.length with hk
-  set totF := lhRunPasteTotF B pcs with htotF
-  set tLen := lhRunPasteTrackLen pcs extras slots with htLen
-  set space := lhRunPasteRingSpace B pcs with hspace
-  set perStep := 7 * totF + 3 with hperStep
-  set stepCost := 700 * totF + 120 * tLen + 1100 with hstepCost
+  wr_set k := pcs.length with hk
+  wr_set totF := lhRunPasteTotF B pcs with htotF
+  wr_set tLen := lhRunPasteTrackLen pcs extras slots with htLen
+  wr_set space := lhRunPasteRingSpace B pcs with hspace
+  wr_set perStep := 7 * totF + 3 with hperStep
+  wr_set stepCost := 700 * totF + 120 * tLen + 1100 with hstepCost
   have htrack0 : (pcs.map fun pc => pc.1) ++ extras ++ slots.flatten =
       lhRunPasteTrackBuf B pcs extras slots 0 := (lhRunPasteTrackActive_zero B pcs extras slots).symm
   rw [htrack0]
   have hkeFit : k + extras.length < 2 ^ w := by
-    dsimp only [tLen, lhRunPasteTrackLen] at hpTrack; omega
+    dsimp only [tLen, lhRunPasteTrackLen] at hpTrack; wr_omega
   sep_step; sep_step
   sep_for (fun i (st0 : ℕ × ℕ ×
       ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -493,13 +493,13 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
     have hhpHi := hinv_2
     have hZero := hinv_3
     have hPos := hinv_4
-    have hi : i < k := by omega
-    have hiS : i < slots.length := by omega
-    have hiP : i < piecePtrs.length := by omega
-    set st := lhRunPastePref B pcs i with hst
-    set pc := pcs[i]'hi with hpc
-    set M₁ := st.1 with hM1
-    set M₂ := pc.2.1 with hM2
+    have hi : i < k := by wr_omega
+    have hiS : i < slots.length := by wr_omega
+    have hiP : i < piecePtrs.length := by wr_omega
+    wr_set st := lhRunPastePref B pcs i with hst
+    wr_set pc := pcs[i]'hi with hpc
+    wr_set M₁ := st.1 with hM1
+    wr_set M₂ := pc.2.1 with hM2
     obtain ⟨hq, hx, h1, h2, hL, hS1, hS2⟩ := hValid.2 i hi
     have hF12 : M₁.F + M₂.F ≤ totF := lhRunPastePref_F_add_le B pcs hValid i hi
     have hM1encL : M₁.encode.length = 1 + 4 * M₁.F := surf_encode_length M₁
@@ -509,13 +509,13 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       · rcases hZero hiz with ⟨rfl, -⟩
         have hM1B : M₁ = B := by simp [M₁, st, lhRunPastePref, hiz]
         rw [hM1B]; exact hpB
-      · have hpos := hPos (by omega)
-        have hmul : i * perStep ≤ space := Nat.mul_le_mul_right perStep (by omega)
-        omega
+      · have hpos := hPos (by wr_omega)
+        have hmul : i * perStep ≤ space := Nat.mul_le_mul_right perStep (by wr_omega)
+        wr_omega
     -- Tracked buffer facts at iteration `i`
-    set act := lhRunPasteTrackActive B pcs extras slots i with hact
-    set slI := slots[i]'hiS with hslI
-    set slRest := (slots.drop (i + 1)).flatten with hslRest
+    wr_set act := lhRunPasteTrackActive B pcs extras slots i with hact
+    wr_set slI := slots[i]'hiS with hslI
+    wr_set slRest := (slots.drop (i + 1)).flatten with hslRest
     have hactL : act.length = k + extras.length + (slots.take i).flatten.length :=
       lhRunPasteTrackActive_len B pcs extras slots i
     have hbuf_split : lhRunPasteTrackBuf B pcs extras slots i = act ++ slI ++ slRest := by
@@ -525,15 +525,15 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       rw [hbuf_split, List.length_append, List.length_append, hactL]
       have hfl := flatten_take_add_drop slots i
       rw [flatten_drop_cons slots i hiS, List.length_append] at hfl
-      dsimp only [tLen, lhRunPasteTrackLen, slI, slRest]; omega
-    have hi_act : i < act.length := by omega
+      dsimp only [tLen, lhRunPasteTrackLen, slI, slRest]; wr_omega
+    have hi_act : i < act.length := by wr_omega
     have hi_buf : i < (lhRunPasteTrackBuf B pcs extras slots i).length := by
-      rw [hbufL]; dsimp only [tLen, lhRunPasteTrackLen]; omega
+      rw [hbufL]; dsimp only [tLen, lhRunPasteTrackLen]; wr_omega
     have hq_get : (lhRunPasteTrackBuf B pcs extras slots i)[i]'hi_buf = st.2.1 pc.1 := by
       simp only [hbuf_split]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left hi_act]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left hi_act]
       simp only [act, lhRunPasteTrackActive]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
         List.getElem_map]
     -- Read q, pP, x, c2
     sep_step with hq_1; rw [hq_get] at hq_1; subst q
@@ -555,28 +555,28 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
     sep_step from (⟨M₁.toMap, M₁.F, ⟨st.2.1 pc.1, hq⟩⟩ : (M : Map) × ℕ × Fin M.F)
     sep_apply (assn_list_nodeMap_encode pCur M₁).symm
     -- Carve `pWk` and `pNxt` from `Assn.free hpCur`
-    set wkLen := 3 * M₁.F + 3 * M₂.F + 2 with hwkLen
-    set rLen := 1 + 4 * (M₁.F + M₂.F) with hrLen
-    have hstep_le : wkLen + rLen ≤ perStep := by omega
+    wr_set wkLen := 3 * M₁.F + 3 * M₂.F + 2 with hwkLen
+    wr_set rLen := 1 + 4 * (M₁.F + M₂.F) with hrLen
+    have hstep_le : wkLen + rLen ≤ perStep := by wr_omega
     have hhp_room : hpCur + (wkLen + rLen) ≤ hp0 + space := by
-      have h1 : (i + 1) * perStep ≤ space := Nat.mul_le_mul_right perStep (by omega)
+      have h1 : (i + 1) * perStep ≤ space := Nat.mul_le_mul_right perStep (by wr_omega)
       have h2 : i * perStep + perStep = (i + 1) * perStep := by ring
-      omega
+      wr_omega
     have h4w : 4 < 2 ^ w := by
       have ⟨hq0, _⟩ := hValid.2 0 hkPos
       have hBpos : 0 < B.F := by simpa [lhRunPastePref] using Nat.lt_of_le_of_lt (Nat.zero_le _) hq0
-      have htot : 1 ≤ totF := by dsimp only [totF, lhRunPasteTotF]; omega
+      have htot : 1 ≤ totF := by dsimp only [totF, lhRunPasteTotF]; wr_omega
       have hsp : 10 ≤ space := by
         dsimp only [space, lhRunPasteRingSpace]
         have : 1 * (7 * 1 + 3) ≤ k * (7 * totF + 3) :=
-          Nat.mul_le_mul hkPos (by omega)
-        omega
-      omega
+          Nat.mul_le_mul hkPos (by wr_omega)
+        wr_omega
+      wr_omega
     sep_step; sep_step with hwk_eq; subst hwk_eq; sep_step with hpNxt; subst hpNxt
     sep_step with hr_eq; subst hr_eq; sep_step with hhp_eq; subst hhp_eq
-    have hpeel1 := lhRunSph_free_peel_le hpCur wkLen (hp0 + space + rem - hpCur) (by omega)
+    have hpeel1 := lhRunSph_free_peel_le hpCur wkLen (hp0 + space + rem - hpCur) (by wr_omega)
     have hpeel2 := lhRunSph_free_peel_le (hpCur + wkLen) rLen
-      (hp0 + space + rem - hpCur - wkLen) (by omega)
+      (hp0 + space + rem - hpCur - wkLen) (by wr_omega)
     sep_apply hpeel1
     sep_apply hpeel2
     -- Call `lbSimplePaste`
@@ -584,11 +584,11 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       have h0 := hPtrFit i hi; rwa [List.getD_eq_getElem _ _ hiP] at h0
     sep_step from (⟨M₁, M₂, ⟨st.2.1 pc.1, hq⟩, ⟨pc.2.2, hx⟩, h1, h2, hL, hS1, hS2, rLen⟩ :
       SimplePasteInput)
-    set M_next := NodeMap.pasteN M₁ M₂ ⟨st.2.1 pc.1, hq⟩ ⟨pc.2.2, hx⟩ h1 h2 hL hS2 with hMnext
+    wr_set M_next := NodeMap.pasteN M₁ M₂ ⟨st.2.1 pc.1, hq⟩ ⟨pc.2.2, hx⟩ h1 h2 hL hS2 with hMnext
     have hMnext_len : M_next.encode.length ≤ rLen := pasteN_encode_len_le' h1 h2 hL hS2
     -- Read `n1` from `rk1 + M₁.F`
-    set rk1L := tab (M₁.F + 1) (NodeMap.pasteInLN M₁ ⟨st.2.1 pc.1, hq⟩) with hrk1L
-    set rk2L := tab (M₂.F + 1) fun z => if z ≤ M₂.F then surfCount (M₂.outFace ⟨pc.2.2, hx⟩) z else 0 with hrk2L
+    wr_set rk1L := tab (M₁.F + 1) (NodeMap.pasteInLN M₁ ⟨st.2.1 pc.1, hq⟩) with hrk1L
+    wr_set rk2L := tab (M₂.F + 1) fun z => if z ≤ M₂.F then surfCount (M₂.outFace ⟨pc.2.2, hx⟩) z else 0 with hrk2L
     have hrk1L_len : rk1L.length = M₁.F + 1 := surf_length_tab _ _
     have hrk2L_len : rk2L.length = M₂.F + 1 := surf_length_tab _ _
     sep_step with hrk1; subst rk1
@@ -605,15 +605,15 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
     sep_apply htrack_sep
     -- Bounds for `lbRemapFlags` on `act` and `slI`
     have hact_le : ∀ z ∈ act, z ≤ M₁.F :=
-      lhRunPasteTrackActive_le B pcs extras slots hValid hQ hE hS i (by omega)
+      lhRunPasteTrackActive_le B pcs extras slots hValid hQ hE hS i (by wr_omega)
     have hbd1 : ∀ z ∈ act, z < rk1L.length ∧ 0 + rk1L.getD z 0 < 2 ^ w := by
       intro z hz
       have hle := hact_le z hz
       have hc := surfCount_le (M₁.outFace ⟨st.2.1 pc.1, hq⟩) z
-      refine ⟨by simp [rk1L]; omega, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [rk1L]; omega)]
+      refine ⟨by simp [rk1L]; wr_omega, ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [rk1L]; wr_omega)]
       simp only [rk1L, surf_getElem_tab, NodeMap.pasteInLN]
-      omega
+      wr_omega
     have hslI_le : ∀ z ∈ slI, z ≤ M₂.F := by
       have h := hS i hi
       rwa [List.getD_eq_getElem _ _ hiS] at h
@@ -623,15 +623,15 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       have hle := hslI_le z hz
       have hc1 := surfCount_le (M₁.outFace ⟨st.2.1 pc.1, hq⟩) M₁.F
       have hc2 := surfCount_le (M₂.outFace ⟨pc.2.2, hx⟩) z
-      refine ⟨by simp [rk2L]; omega, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [rk2L]; omega)]
+      refine ⟨by simp [rk2L]; wr_omega, ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [rk2L]; wr_omega)]
       simp only [rk2L, surf_getElem_tab, hle, ↓reduceIte]
-      omega
+      wr_omega
     -- Call `lbRemapFlags` twice
     have hTrackFit1 : pTrack + act.length + slI.length < 2 ^ w := by
       have hlen_eq : act.length + slI.length + slRest.length = tLen := by
         rw [← hbufL, hbuf_split, List.length_append, List.length_append]
-      omega
+      wr_omega
     sep_step from (⟨act, rk1L, 0⟩ : RemapFlagsInput)
     sep_step from (⟨slI, rk2L, surfCount (M₁.outFace ⟨st.2.1 pc.1, hq⟩) M₁.F⟩ : RemapFlagsInput)
     -- Reassemble `pTrack` for `i + 1`
@@ -639,13 +639,13 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
         act.map (NodeMap.pasteInLN M₁ ⟨st.2.1 pc.1, hq⟩) := by
       apply List.map_congr_left; intro z hz
       have hle := hact_le z hz
-      rw [List.getD_eq_getElem _ _ (by simp [rk1L]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [rk1L]; wr_omega)]
       simp [rk1L]
     have hmap2 : (slI.map fun z => surfCount (M₁.outFace ⟨st.2.1 pc.1, hq⟩) M₁.F + rk2L.getD z 0) =
         slI.map (NodeMap.pasteInRN M₁ M₂ ⟨st.2.1 pc.1, hq⟩ ⟨pc.2.2, hx⟩) := by
       apply List.map_congr_left; intro z hz
       have hle := hslI_le z hz
-      rw [List.getD_eq_getElem _ _ (by simp [rk2L]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [rk2L]; wr_omega)]
       simp [rk2L, hle, NodeMap.pasteInRN]
     rw [hmap1, hmap2]
     have hstep_eq := lcPasteNDet_eq_pasteN hq hx h1 h2 hL hS2
@@ -684,17 +684,17 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
             gcongr <;> exact Assn.list_le_block (surf_length_tab _ _)
         _ = Assn.block hpCur wkLen := by
             rw [← Assn.block_add hpCur M₁.F M₁.F,
-              show hpCur + 2 * M₁.F = hpCur + (M₁.F + M₁.F) by omega,
+              show hpCur + 2 * M₁.F = hpCur + (M₁.F + M₁.F) by wr_omega,
               ← Assn.block_add hpCur (M₁.F + M₁.F) (M₁.F + 1),
-              show hpCur + 3 * M₁.F + 1 = hpCur + (M₁.F + M₁.F + (M₁.F + 1)) by omega,
+              show hpCur + 3 * M₁.F + 1 = hpCur + (M₁.F + M₁.F + (M₁.F + 1)) by wr_omega,
               ← Assn.block_add hpCur (M₁.F + M₁.F + (M₁.F + 1)) M₂.F,
               show hpCur + (M₁.F + M₁.F + (M₁.F + 1)) + M₂.F =
-                hpCur + (M₁.F + M₁.F + (M₁.F + 1) + M₂.F) by omega,
+                hpCur + (M₁.F + M₁.F + (M₁.F + 1) + M₂.F) by wr_omega,
               ← Assn.block_add hpCur (M₁.F + M₁.F + (M₁.F + 1) + M₂.F) M₂.F,
               show hpCur + (M₁.F + M₁.F + (M₁.F + 1)) + 2 * M₂.F =
-                hpCur + (M₁.F + M₁.F + (M₁.F + 1) + M₂.F + M₂.F) by omega,
+                hpCur + (M₁.F + M₁.F + (M₁.F + 1) + M₂.F + M₂.F) by wr_omega,
               ← Assn.block_add hpCur (M₁.F + M₁.F + (M₁.F + 1) + M₂.F + M₂.F) (M₂.F + 1)]
-            congr 1; omega
+            congr 1; wr_omega
     sep_apply hwk_blk
     sep_apply (lhRunSph_list_pad_split (hpCur + wkLen) M_next.encode rLen)
     -- Update `pCur := pNxt` and `c1 := c1 + c2`
@@ -708,9 +708,9 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
         List.flatten_nil, List.append_nil, List.length_append]
     have hhp_next_le : hpCur + wkLen + rLen ≤ hp0 + (i + 1) * perStep := by
       have : (i + 1) * perStep = i * perStep + perStep := by ring
-      omega
+      wr_omega
     have hrem_eq : hp0 + space + rem - hpCur - wkLen - rLen =
-        hp0 + space + rem - (hpCur + wkLen + rLen) := by omega
+        hp0 + space + rem - (hpCur + wkLen + rLen) := by wr_omega
     rw [hrem_eq]
     sep_step with hpCur_1; subst hpCur_1
     -- Finish iteration by folding old `M₁` + old block + old pad + `block hpCur wkLen` into new `block hp0 (pNxt - hp0)`
@@ -719,12 +719,12 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
         ((40 * M₁.F + 70 : ℕ) : ℤ) + (lbSimplePasteCost M₁.F M₂.F : ℤ) +
         (lbRemapFlagsCost act.length : ℤ) + (lbRemapFlagsCost slI.length : ℤ) + 200 := by
       have hact_le_t : act.length + slI.length ≤ tLen := by
-        rw [← hbufL, hbuf_split, List.length_append, List.length_append]; omega
+        rw [← hbufL, hbuf_split, List.length_append, List.length_append]; wr_omega
       have hlin : ((k : ℤ) - (i : ℤ)) * (stepCost : ℤ) =
           (stepCost : ℤ) + ((k : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepCost : ℤ) := by
         push_cast; ring
       dsimp only [lbSimplePasteCost, lbRemapFlagsCost, stepCost] at hlin ⊢
-      omega
+      wr_omega
     by_cases hiz : i = 0
     · subst hiz
       rcases hZero rfl with ⟨hpCur_eq, hhp_eq⟩
@@ -733,7 +733,7 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       simp only [↓reduceIte, hM1B, ← hMnext_eq] at hcost_it hMnext_len hwkLen hrLen ⊢
       sep_step
       all_goals (simp only [Nat.add_one_ne_zero, ↓reduceIte, hwkLen, hrLen]; sep_entail)
-    · rcases hPos (by omega) with ⟨hp0LeCur, hpCurLe⟩
+    · rcases hPos (by wr_omega) with ⟨hp0LeCur, hpCurLe⟩
       simp only [hiz, ↓reduceIte]
       have hfold : Assn.block hp0 (pCur - hp0) * Assn.list pCur M₁.encode *
           Assn.free (pCur + M₁.encode.length) (hpCur - (pCur + M₁.encode.length)) *
@@ -745,14 +745,14 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
               · exact Assn.list_le_block rfl
               · exact lhRunSph_free_le_block _ _
           _ = Assn.block hp0 (hpCur + wkLen - hp0) := by
-              rw [lhRunSph_block_add_eq (show pCur = hp0 + (pCur - hp0) by omega),
-                lhRunSph_block_add_eq (show pCur + M₁.encode.length = hp0 + (pCur - hp0 + M₁.encode.length) by omega),
-                lhRunSph_block_add_eq (show hpCur = hp0 + (pCur - hp0 + M₁.encode.length + (hpCur - (pCur + M₁.encode.length))) by omega)]
-              congr 1; omega
+              rw [lhRunSph_block_add_eq (show pCur = hp0 + (pCur - hp0) by wr_omega),
+                lhRunSph_block_add_eq (show pCur + M₁.encode.length = hp0 + (pCur - hp0 + M₁.encode.length) by wr_omega),
+                lhRunSph_block_add_eq (show hpCur = hp0 + (pCur - hp0 + M₁.encode.length + (hpCur - (pCur + M₁.encode.length))) by wr_omega)]
+              congr 1; wr_omega
       sep_apply hfold
       simp only [← hMnext_eq]
       sep_step
-      all_goals try (intro _; rw [hMnext_eq]; exact ⟨by omega, by omega⟩)
+      all_goals try (intro _; rw [hMnext_eq]; exact ⟨by wr_omega, by wr_omega⟩)
       all_goals (simp only [Nat.add_one_ne_zero, ↓reduceIte, hwkLen, hrLen]; sep_entail)
   · -- Post-loop: write `mem[pOutPtr] := pCur` and return `hpCur`
     have hhpLo := hinv_1
@@ -760,8 +760,8 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
     have hPos := hinv_4
     rcases hPos hkPos with ⟨hp0LeFinal, hpFinalLe⟩
     rw [lhRunPastePref_full B pcs] at *
-    simp only [show k ≠ 0 by omega, ↓reduceIte]
-    set res := letterPasteRingDet B pcs
+    simp only [show k ≠ 0 by wr_omega, ↓reduceIte]
+    wr_set res := letterPasteRingDet B pcs
     have hpFinalLe' : pCur + res.1.encode.length ≤ hpCur := hpFinalLe
     obtain ⟨junkOut, hjunkEq, hjunkOut_le⟩ : ∃ J : Assn,
         Assn.block hp0 (pCur - hp0) *
@@ -780,9 +780,9 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
             · exact Assn.list_le_block rfl
             · exact lhRunSph_free_le_block _ _
         _ = Assn.block hp0 (hpCur - hp0) := by
-            rw [lhRunSph_block_add_eq (show pCur = hp0 + (pCur - hp0) by omega),
-              lhRunSph_block_add_eq (show pCur + res.1.encode.length = hp0 + (pCur - hp0 + res.1.encode.length) by omega)]
-            congr 1; omega
+            rw [lhRunSph_block_add_eq (show pCur = hp0 + (pCur - hp0) by wr_omega),
+              lhRunSph_block_add_eq (show pCur + res.1.encode.length = hp0 + (pCur - hp0 + res.1.encode.length) by wr_omega)]
+            congr 1; wr_omega
     sep_apply hjunkEq
     sep_step
     sep_step
@@ -791,6 +791,6 @@ public theorem lhRunPasteRing_meets {w : ℕ} {p : Program} {fn periodP pasteP r
       dsimp only [stepCost]; ring
     rw [hmul]
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul, Nat.cast_ofNat]
-    omega
+    wr_omega
 
 end MinorDecomp

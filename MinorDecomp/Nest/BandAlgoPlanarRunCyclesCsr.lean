@@ -35,7 +35,7 @@ theorem lpCsr_offs_length (Ls : List (List ℕ)) : (csrListOffs Ls).length = Ls.
 theorem lpCsr_offs_getElem (Ls : List (List ℕ)) (k : ℕ)
     (h : Ls.length < (csrListOffs Ls ++ List.replicate k 0).length) :
     (csrListOffs Ls ++ List.replicate k 0)[Ls.length]'h = Ls.flatten.length := by
-  rw [List.getElem_append_left (by rw [lpCsr_offs_length]; omega)]
+  rw [List.getElem_append_left (by rw [lpCsr_offs_length]; wr_omega)]
   unfold csrListOffs
   rw [List.getElem_ofFn]
   simp
@@ -45,7 +45,7 @@ theorem lpCsr_offs_set (Ls : List (List ℕ)) (X : List ℕ) (k : ℕ) (hk : 0 <
         (Ls.flatten.length + X.length) =
       csrListOffs (Ls ++ [X]) ++ List.replicate (k - 1) 0 := by
   rw [lpCsr_offs_snoc]
-  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by omega⟩
+  obtain ⟨k', rfl⟩ : ∃ k', k = k' + 1 := ⟨k - 1, by wr_omega⟩
   rw [List.replicate_succ, List.set_append_right _ _ (by simp [lpCsr_offs_length]),
     lpCsr_offs_length, Nat.sub_self, List.set_cons_zero]
   simp

@@ -150,9 +150,9 @@ public theorem lhRunCropStage3C2A_meets {w : ℕ} {p : Program}
   clear hDims
   have hg_lt := hf.hg_lt
   have hg_val : idx.c + idx.p + 20 = idx.c + Wall.lemma106L idx.p + 1 := by
-    unfold Wall.lemma106L; omega
-  have hg_fit : idx.c + idx.p + 20 < 2 ^ w := by omega
-  have hcp_fit : idx.c + idx.p < 2 ^ w := by omega
+    unfold Wall.lemma106L; wr_omega
+  have hg_fit : idx.c + idx.p + 20 < 2 ^ w := by wr_omega
+  have hcp_fit : idx.c + idx.p < 2 ^ w := by wr_omega
   have hpMeta_f : s3a.pMeta + 4 < 2 ^ w := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hpOutHdr_f : s3a.pOutHdr + 2 < 2 ^ w := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hpLensA_f : s3a.pLensA + 2 < 2 ^ w := hS3AFits.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
@@ -171,14 +171,14 @@ public theorem lhRunCropStage3C2A_meets {w : ℕ} {p : Program}
   generalize hS3BList_def : s3b.toList = s3bList at *
   generalize hS3CList_def : s3c.toList = s3cList at *
   generalize hHdrList_def : lhRunCropHdrList idx hf pCyl = hdrList at *
-  have hB0 : s2List[0]'(by omega) = rc.Ω_g.length := by
+  have hB0 : s2List[0]'(by wr_omega) = rc.Ω_g.length := by
     subst s2List; exact (lhRun_s2_get0 s2 idx _).trans (by rw [hcr_def, hrc_def])
-  have hA15 : s3aList[15]'(by omega) = s3a.pMeta := by subst s3aList; rfl
-  have hA16 : s3aList[16]'(by omega) = s3a.pOutHdr := by subst s3aList; rfl
-  have hA17 : s3aList[17]'(by omega) = s3a.pLensA := by subst s3aList; rfl
-  have hC8 : s3bList[8]'(by omega) = s3b.pOCHdr := by subst s3bList; rfl
-  have hD2 : s3cList[2]'(by omega) = s3c.pLensB := by subst s3cList; rfl
-  have hD6 : s3cList[6]'(by omega) = s3c.pCropLens := by subst s3cList; rfl
+  have hA15 : s3aList[15]'(by wr_omega) = s3a.pMeta := by subst s3aList; rfl
+  have hA16 : s3aList[16]'(by wr_omega) = s3a.pOutHdr := by subst s3aList; rfl
+  have hA17 : s3aList[17]'(by wr_omega) = s3a.pLensA := by subst s3aList; rfl
+  have hC8 : s3bList[8]'(by wr_omega) = s3b.pOCHdr := by subst s3bList; rfl
+  have hD2 : s3cList[2]'(by wr_omega) = s3c.pLensB := by subst s3cList; rfl
+  have hD6 : s3cList[6]'(by wr_omega) = s3c.pCropLens := by subst s3cList; rfl
   sep_step; subst g; rw [hg_val]
   sep_step; rw [hB0]
   sep_step; rw [hA15]
@@ -191,12 +191,12 @@ public theorem lhRunCropStage3C2A_meets {w : ℕ} {p : Program}
   dsimp only [lhRunCropWriteScalarsSpec, Spec.withCost] at hWS'
   rw [hcr_def, hrc_def, hHdrList_def] at hWS'
   clear hWS
-  have hw25 : 25 < 2 ^ w := by omega
+  have hw25 : 25 < 2 ^ w := by wr_omega
   sep_step from ()
   clear hWS'
   have hCost : lhRunCropWriteScalarsCost + 100 ≤ 500 := by
-    dsimp only [lhRunCropWriteScalarsCost]; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    dsimp only [lhRunCropWriteScalarsCost]; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,
     Expr.size, lhRunCropDescScalars, lhRunCropS3C2ScalarTabs]
   rw [hcr_def, hrc_def]

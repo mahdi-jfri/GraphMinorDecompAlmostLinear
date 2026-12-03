@@ -306,7 +306,7 @@ private theorem lcVoutMask_of (vMask_g rectVMask Zl opening : List ℕ)
       (markListMask S.graph.n opening) = setMask S.graph.n su.Vout := by
   have hI : ∀ v < S.graph.n, vMask_g.getD v 0 = 1 ↔
       v ∈ (T.innerSubgraph arcChoice su.ext.rc.Γ_g).verts := fun v hv => by
-    rw [← hvMask_iff v hv]; have := hvMask_bit v hv; omega
+    rw [← hvMask_iff v hv]; have := hvMask_bit v hv; wr_omega
   have hZ : ∀ v < S.graph.n, (markListMask S.graph.n Zl).getD v 0 = 0 ↔
       v ∉ (su.Zs : Set ℕ) := fun v hv => by
     rw [← not_iff_not, not_not, ← ne_eq, markListMask_getD_ne_zero _ _ hv, Finset.mem_coe,
@@ -358,7 +358,7 @@ private theorem lcEoutMask_of (eMask_g rectEMask Zl : List ℕ)
     fun e => su.hS.1 _ (List.getElem_mem e.2)
   have hI : ∀ e < S.graph.m, eMask_g.getD e 0 = 1 ↔
       e ∈ (T.innerSubgraph arcChoice su.ext.rc.Γ_g).edges := fun e he => by
-    rw [← heMask_iff e he]; have := heMask_bit e he; omega
+    rw [← heMask_iff e he]; have := heMask_bit e he; wr_omega
   have hZ : ∀ v < S.graph.n, (markListMask S.graph.n Zl).getD v 0 = 0 ↔
       v ∉ (su.Zs : Set ℕ) := fun v hv => by
     rw [← not_iff_not, not_not, ← ne_eq, markListMask_getD_ne_zero _ _ hv, Finset.mem_coe,
@@ -421,16 +421,16 @@ structure LetterCrossOutCert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 < i
     (hK : (BandKind.letter .crosscap).blocks * idx.r ≤ idx.K)
     (hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩))
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩))
     (cc : LetterCrossCropCert idx hn hs hc_room hK) (st : LetterCrossStripOut)
     (sc : LetterCrossStripCert idx hn hs hc_room hK cc st)
     (rc : LetterCrossRectCert idx hn hs hc_room hK cc st sc)
     (rfc : LetterCrossRefineCert idx hn hs hc_room hK cc st sc rc) where
-  G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc_room
+  G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc_room
     (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap) rfc.toSetup
   hHost : (letterCrossStage5 idx st).H = G.H.host
   hHole : (letterCrossStage5 idx st).holeIdx.1 = G.H.hole.1
-  hA : (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩
+  hA : (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩
     hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap)
     rfc.toSetup G).IsAssign 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩)
   hWords : G.sph.words =
@@ -441,25 +441,25 @@ structure LetterCrossOutCert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 < i
   hCoreEMask : setMask idx.S.graph.m G.sph.coreE = (letterCrossStage4 idx st).coreETop
   hHoleVMask : (letterCrossStage6 idx st).holeVMask =
     setMask idx.S.graph.n ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-      ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+      ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
       (fun _ => idx.gap) rfc.toSetup G).holeV 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
   hHoleEMask : (letterCrossStage6 idx st).holeEMask =
     setMask idx.S.graph.m ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-      ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+      ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
       (fun _ => idx.gap) rfc.toSetup G).holeE 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
   hCut : List.ofFn ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-    ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+    ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
     (fun _ => idx.gap) rfc.toSetup G).cut ⟨0, Nat.one_pos⟩) = (letterCrossStage6 idx st).cut
   hJoin : List.ofFn ((letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-    ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+    ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
     (fun _ => idx.gap) rfc.toSetup G).join ⟨0, Nat.one_pos⟩) = (letterCrossStage6 idx st).join
   hcyl :
     let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-      ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+      ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
       (fun _ => idx.gap) rfc.toSetup G
-    let ch := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.ch
+    let ch := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.ch
     (letterCrossStage6 idx st).cyl' = encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c
-      (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) ch)
+      (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) ch)
 
 end
 
@@ -469,7 +469,7 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
     (hK : (BandKind.letter .crosscap).blocks * idx.r ≤ idx.K)
     (hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩))
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩))
     (hgap : StrictMono idx.gap)
     (su : LetterCrossSetup idx.T idx.hR idx.arcChoice hn hs idx.hN hc_room
       (fun j : Fin idx.r => idx.L.getD j.1 ⟨[], []⟩)
@@ -497,15 +497,15 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
     (hinL : rc2.inL = su.Ls) (hinR : rc2.inR = su.Rs)
     (hinG1 : sp.inG1 = su.prep.inG1) (hinG2 : sp.inG2 = su.prep.inG2) :
     let out := letterCrossOutDet idx cr rc2 sp
-    ∃ (G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩
+    ∃ (G : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩
         hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap) su)
       (hA : (letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-        ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+        ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
         (fun _ => idx.gap) su G).IsAssign 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩)),
       let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P
-        ⟨idx.c, by omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
+        ⟨idx.c, by wr_omega⟩ hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n)
         (fun _ => idx.gap) su G
-      let chC := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.ch
+      let chC := (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.ch
       hst.H = G.H.host ∧ hst.holeIdx.1 = G.H.hole.1 ∧
       G.sph.words = lpSphereWords (lcSphRec idx.n sp out.opening) ∧
       setMask idx.S.graph.n su.Vout = out.voutMask ∧
@@ -517,7 +517,7 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
       List.ofFn (d.cut ⟨0, Nat.one_pos⟩) = out.cut ∧
       List.ofFn (d.join ⟨0, Nat.one_pos⟩) = out.join ∧
       out.cyl' = encodeCylinder chC.T_c chC.hR_c chC.arcChoice_c chC.hN_c
-        (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) chC) := by
+        (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) chC) := by
   intro out
   rcases shd with ⟨X, sph, e, hM, hfOpen, hfOut, hfo, hft, hcells, hsphCells, hrefs,
     hfaceAs_len, hfaceAs, hfaceBs_len, hfaceBs, hchord, hD, hD_len, hD_det, hports, hΓ_len,
@@ -525,22 +525,22 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
   -- 1. Build radial paths and `G0 : LetterCrossGiven`, then adjust diagonal chords to match
   -- `sp.sphChord`.
   obtain ⟨rays⟩ := letterCrossRaysData_of_ringIso hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P hP
-    ⟨idx.c, by omega⟩ hc_room (fun j : Fin idx.r => idx.L.getD j.1 ⟨[], []⟩)
+    ⟨idx.c, by wr_omega⟩ hc_room (fun j : Fin idx.r => idx.L.getD j.1 ⟨[], []⟩)
     (fun j => idx.P (letterBlkX (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) j))
     (fun j => idx.P (letterBlkY (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) j))
     (fun _ => idx.n) (fun _ => idx.gap) (fun _ => hgap)
     su ch X sph e hfo hft hcells hrefs hD hports
-  let G0 : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc_room
+  let G0 : LetterCrossGiven hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc_room
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap) su :=
     LetterCrossGiven.ofRingIso (letterCrossEnclose_of_rail letterCrossRail) hn idx.T idx.hR
-      idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩ hc_room
+      idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩ hc_room
       (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) idx.L (fun _ => idx.n) (fun _ => idx.gap)
       su ch X sph e hfo hft hcells hrefs hD hports htop rays H
   let diag : Fin sph.cells.length → ℕ → Fin sph.M.F := fun k a =>
     if h : sp.sphChord k.1 a a < sph.M.F then ⟨sp.sphChord k.1 a a, h⟩ else (sph.refs k).chord a a
   let G := G0.withDiagChords diag
   let o₀ : Fin (BandKind.letter .crosscap).openings := ⟨0, Nat.one_pos⟩
-  let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by omega⟩
+  let d := letterCrossData_of_given hn idx.T idx.hR idx.arcChoice hs idx.hN idx.P ⟨idx.c, by wr_omega⟩
     hc_room (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩) hlink (fun _ => idx.n) (fun _ => idx.gap) su G
   have hA : d.IsAssign 0 ∅ (fun _ => some o₀) :=
     ⟨by simp, fun o _ _ => by rw [show o = o₀ from Fin.ext (Nat.lt_one_iff.mp o.2)],
@@ -673,13 +673,13 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
   have hcoreE_lvl : ∀ i : Fin (3 * idx.n), ∀ e < idx.S.graph.m,
       (sp.coreE.getD i.1 []).getD e 0 = 1 ↔
         ∃ k : Fin (d.sph o₀).cells.length, onChosenSide (d.sph o₀).M.toMap
-          ((d.sph o₀).Γ ⟨i.1, by omega⟩) (d.sph o₀).fOpen ((d.sph o₀).refs k).faceA ∧
+          ((d.sph o₀).Γ ⟨i.1, by wr_omega⟩) (d.sph o₀).fOpen ((d.sph o₀).refs k).faceA ∧
           e ∈ (d.sph o₀).cells[k].edges := fun i e he => by
     rw [hlayers.2.2.2.2.2.1,
-      List.getD_eq_getElem (List.map _ (List.range (3 * idx.n + 2))) [] (by simp; omega),
+      List.getD_eq_getElem (List.map _ (List.range (3 * idx.n + 2))) [] (by simp; wr_omega),
       List.getElem_map, List.getElem_range, hsphCells]
-    exact bandCoreEdgeMaskDet_level sph ⟨i.1, by omega⟩
-      ((sp.Γ.map mkSide).getD i.1 []) sp.sphFaceAs (hmkSide ⟨i.1, by omega⟩) hfaceAs e he
+    exact bandCoreEdgeMaskDet_level sph ⟨i.1, by wr_omega⟩
+      ((sp.Γ.map mkSide).getD i.1 []) sp.sphFaceAs (hmkSide ⟨i.1, by wr_omega⟩) hfaceAs e he
   have hΓ_top_map : (lcFlagsFin sp.A_sph (sp.Γ.getD (3 * idx.n + 1) [])).map Fin.val =
       ((d.sph o₀).Γ (BandSphere.top idx.n)).map Fin.val := by
     have hΓt : sp.Γ.getD (3 * idx.n + 1) [] = (sph.Γ (BandSphere.top idx.n)).map Fin.val :=
@@ -709,19 +709,19 @@ private theorem letterCrossOut_of (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 
       rw [← hJoin, List.getD_eq_getElem _ _ (by simp [hk]), List.getElem_ofFn]
     rw [hck, hjk]
   have hcyl : out.cyl' =
-      encodeCylinder (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch.T_c
-        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch.hR_c
-        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch.arcChoice_c
-        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch.hN_c
-        (d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n))
-          (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA o₀).some.ch) := by
-    exact d.letterChildCylDet_tab_eq hP (by omega) hA o₀ rfl hM.symm hΓ_top_map hfOpen
+      encodeCylinder (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch.T_c
+        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch.hR_c
+        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch.arcChoice_c
+        (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch.hN_c
+        (d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n))
+          (d.l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA o₀).some.ch) := by
+    exact d.letterChildCylDet_tab_eq hP (by wr_omega) hA o₀ rfl hM.symm hΓ_top_map hfOpen
       hsphCells hfaceAs hfaceBs
       (fun k a ha b hb hab => by
         change sp.sphChord k.1 a b = (((sph.refs k).withDiag (diag k)).chord a b).1
         simp only [CellRefinement.withDiag, ite_eq_right hab]
         exact hchord k a b ha hb hab)
-      (fun i => hD_det ⟨i.1, by omega⟩) hcoreE_lvl hhV hhE (hopening.trans hports.symm)
+      (fun i => hD_det ⟨i.1, by wr_omega⟩) hcoreE_lvl hhV hhE (hopening.trans hports.symm)
       hctrV_eq hctrE_eq hP_c rfl rfl rfl (fun _ => rfl) _
   exact ⟨G, hA, hH_eq.symm, hhst_hole.trans hH_hole.symm, hWords, hVout.symm, hEout.symm,
     hCoreV.symm, hCoreE.symm, hHoleVMask, hHoleEMask, hCut, hJoin, hcyl⟩
@@ -741,7 +741,7 @@ theorem letterCrossOut_cert (idx : Lemma107Idx) (hn : 10 ≤ idx.n) (hs : 0 < id
     (hK : (BandKind.letter .crosscap).blocks * idx.r ≤ idx.K)
     (hlink : IsRayLinkage idx.S idx.P
       (bandRayPairs (.letter .crosscap) idx.r (fun i => ⟨i.1, lt_of_lt_of_le i.2 hK⟩))
-      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by omega⟩))
+      idx.L (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c, by wr_omega⟩))
     (hgap : StrictMono idx.gap)
     (cc : LetterCrossCropCert idx hn hs hc_room hK) (st : LetterCrossStripOut)
     (sc : LetterCrossStripCert idx hn hs hc_room hK cc st)

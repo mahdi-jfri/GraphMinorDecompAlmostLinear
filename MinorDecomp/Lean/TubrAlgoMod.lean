@@ -259,19 +259,19 @@ private lemma hgAddInc_meets_180 {w : ℕ} {p : Program} {f : ℕ}
     cases hvs : S.vSlots v with
     | nil =>
       have : S.vIncHead.getD v 0 = 0 := by rw [hdll.head_eq, hvs]; rfl
-      omega
+      wr_omega
     | cons a as =>
       have : S.vIncHead.getD v 0 = a := by rw [hdll.head_eq, hvs]; rfl
       rw [this]
       exact lt_of_lt_of_le (hdll.bounds a (hvs ▸ List.mem_cons_self ..)).2 hV.incNext_le
-  have hvH_g : S.vIncHead[v]'(by omega) = S.vIncHead.getD v 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-  have hvD_g : S.vDeg[v]'(by omega) = S.vDeg.getD v 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
-  have heS_g : S.eSize[e]'(by omega) = S.eSize.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hvH_g : S.vIncHead[v]'(by wr_omega) = S.vIncHead.getD v 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+  have hvD_g : S.vDeg[v]'(by wr_omega) = S.vDeg.getD v 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
+  have heS_g : S.eSize[e]'(by wr_omega) = S.eSize.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   unfold hgAssn
   rw [tubr_hg_desc_eq, hg_list_four]
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -285,7 +285,7 @@ private lemma hgAddInc_meets_180 {w : ℕ} {p : Program} {f : ℕ}
     rw [hvD_g] at hd; rw [heH_g] at heOld; rw [heS_g] at hsz
     have hviP_eq : ((S.viPrev.set S.incNext 0).set (S.vIncHead.getD v 0) S.incNext) =
         (S.addInc e v).viPrev := by
-      dsimp only [HGState.addInc]; split_ifs <;> first | rfl | omega
+      dsimp only [HGState.addInc]; split_ifs <;> first | rfl | wr_omega
     sep_apply (congrArg (Assn.list L.viPrevP) hviP_eq)
     sep_apply (tubr_hg_desc_eq L).symm
     sep_apply (hg_list_four L.hdrP S.edgeNext (S.incNext + 1) S.numEdges (S.totalInc + 1)).symm
@@ -309,7 +309,7 @@ private lemma hgAddInc_meets_180 {w : ℕ} {p : Program} {f : ℕ}
     sep_step; sep_step; sep_step; sep_step
     rw [hvD_g] at hd; rw [heH_g] at heOld; rw [heS_g] at hsz
     have hviP_eq : S.viPrev.set S.incNext 0 = (S.addInc e v).viPrev := by
-      dsimp only [HGState.addInc]; split_ifs <;> first | rfl | omega
+      dsimp only [HGState.addInc]; split_ifs <;> first | rfl | wr_omega
     sep_apply (congrArg (Assn.list L.viPrevP) hviP_eq)
     sep_apply (tubr_hg_desc_eq L).symm
     sep_apply (hg_list_four L.hdrP S.edgeNext (S.incNext + 1) S.numEdges (S.totalInc + 1)).symm
@@ -339,7 +339,7 @@ private lemma sbdLinkHalf_meets_60 {w : ℕ} {p : Program} {f : ℕ}
   have hh_n : h < hNext.length := lt_of_lt_of_le hh_cap hnl
   have hold_g : nEdgeHead.getD t 0 = nEdgeHead[t]'ht_lt := by
     rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem ht_lt]; rfl
-  set old := nEdgeHead.getD t 0
+  wr_set old := nEdgeHead.getD t 0
   have hold_mem : 0 < old → old ∈ slots := fun hpos => by
     rw [hdll.head_eq] at hpos ⊢
     cases hslots : slots with
@@ -351,7 +351,7 @@ private lemma sbdLinkHalf_meets_60 {w : ℕ} {p : Program} {f : ℕ}
   · have hold_p : old < hPrev.length := lt_of_lt_of_le (hdll.bounds old (hold_mem hcond)).2 hpl
     have hc : ValidDLL h ((hPrev.set h 0).set old h) (hNext.set h old) capH (h :: slots) := by
       have hne : ¬ (nEdgeHead.getD t 0 == 0) = true := by
-        rw [beq_iff_eq]; intro heq; have : 0 < nEdgeHead.getD t 0 := hcond; omega
+        rw [beq_iff_eq]; intro heq; have : 0 < nEdgeHead.getD t 0 := hcond; wr_omega
       have h1 : ValidDLL h (if (nEdgeHead.getD t 0 == 0) = true then hPrev.set h 0
           else (hPrev.set h 0).set (nEdgeHead.getD t 0) h) (hNext.set h (nEdgeHead.getD t 0))
           capH (h :: slots) := hcons
@@ -364,7 +364,7 @@ private lemma sbdLinkHalf_meets_60 {w : ℕ} {p : Program} {f : ℕ}
              hg_getD_set_ne (Ne.symm hx1)⟩
   · have hc : ValidDLL h (hPrev.set h 0) (hNext.set h old) capH (h :: slots) := by
       have heq : (nEdgeHead.getD t 0 == 0) = true := by
-        rw [beq_iff_eq]; have : nEdgeHead.getD t 0 ≤ 0 := hcond; omega
+        rw [beq_iff_eq]; have : nEdgeHead.getD t 0 ≤ 0 := hcond; wr_omega
       have h1 : ValidDLL h (if (nEdgeHead.getD t 0 == 0) = true then hPrev.set h 0
           else (hPrev.set h 0).set (nEdgeHead.getD t 0) h) (hNext.set h (nEdgeHead.getD t 0))
           capH (h :: slots) := hcons
@@ -563,7 +563,7 @@ theorem tubrMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     hChkD hMkArr hCpySl hAccum
   have hSmPack := tubrSmallPack_meets
     (hp.get (n := "tubrSmallPack") (b := fun idx => tubrSmallPack (idx "tubrRadixSort") (idx "tubrScanRunEnd") (idx "tubrPackRun") (idx "tubrMarkArr")) (by simp [tubrMod]))
-    hRadix (hScanR.withCost_mono fun _ _ => by omega) hPackR hMkArr
+    hRadix (hScanR.withCost_mono fun _ _ => by wr_omega) hPackR hMkArr
   have hSmall := tubrSmall_meets
     (hp.get (n := "tubrSmall") (b := fun idx => tubrSmall (idx "tubrSmallEnum") (idx "tubrSmallPack") (idx "sbdSplitFamily")) (by simp [tubrMod]))
     hSmEnum hSmPack hSplitFam

@@ -49,11 +49,11 @@ def doubleEdgeList (E : List (ℕ × ℕ)) : List (ℕ × ℕ) :=
     (doubleEdgeList E).length = 2 * E.length := by
   induction E with
   | nil => simp [doubleEdgeList]
-  | cons e E ih => simp [doubleEdgeList] at ih ⊢; omega
+  | cons e E ih => simp [doubleEdgeList] at ih ⊢; wr_omega
 
 lemma length_edgeCells_double (E : List (ℕ × ℕ)) :
     (edgeCells (doubleEdgeList E)).length = 4 * E.length := by
-  rw [length_edgeCells, length_doubleEdgeList]; omega
+  rw [length_edgeCells, length_doubleEdgeList]; wr_omega
 
 lemma doubleEdgeList_take_succ {E : List (ℕ × ℕ)} {i : ℕ} (hi : i < E.length) :
     edgeCells (doubleEdgeList (E.take (i + 1))) =
@@ -111,20 +111,20 @@ theorem doubleEdges_meets {w : ℕ} {p : Program} {f : ℕ}
      [Assn.list te (edgeCells E),
       Assn.list dst (edgeCells (doubleEdgeList (E.take i)) ++ ys.drop (4 * i))]⟩) with ⟨sv, tv⟩
   · have hlen_pref : (edgeCells (doubleEdgeList (E.take i))).length = 4 * i := by
-      rw [length_edgeCells_double, List.length_take, Nat.min_eq_left (by omega)]
-    have hdrop_len : (ys.drop (4 * i)).length ≥ 4 := by simp [hys]; omega
-    have h1 : (edgeCells E)[2 * i]'(by omega) = E[i].1 := by
+      rw [length_edgeCells_double, List.length_take, Nat.min_eq_left (by wr_omega)]
+    have hdrop_len : (ys.drop (4 * i)).length ≥ 4 := by simp [hys]; wr_omega
+    have h1 : (edgeCells E)[2 * i]'(by wr_omega) = E[i].1 := by
       have := (edgeCells_getD (E := E) hhi).1
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hhi] at this
-      simpa [show i + i = 2 * i by omega] using this
-    have h2 : (edgeCells E)[2 * i + 1]'(by omega) = E[i].2 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hhi] at this
+      simpa [show i + i = 2 * i by wr_omega] using this
+    have h2 : (edgeCells E)[2 * i + 1]'(by wr_omega) = E[i].2 := by
       have := (edgeCells_getD (E := E) hhi).2
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hhi] at this
-      simpa [show i + i = 2 * i by omega] using this
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hhi] at this
+      simpa [show i + i = 2 * i by wr_omega] using this
     sep_words
     sep_run
     rw [doubleEdgeList_take_succ hhi]
-    have h4 : 4 * (i + 1) = 4 * i + 4 := by omega
+    have h4 : 4 * (i + 1) = 4 * i + 4 := by wr_omega
     rw [h4, ← List.drop_drop, hs, ht, h1, h2]
     have hset := list_set_four (xs := edgeCells (doubleEdgeList (E.take i)))
       (ys := ys.drop (4 * i)) (a := E[i].1) (b := E[i].2) (c := E[i].2) (d := E[i].1) hdrop_len
@@ -220,9 +220,9 @@ theorem bfsDist_eq_tree_dist {D : TreeDecomp}
     obtain ⟨w₀, hw₀⟩ := (hT.connected r t).exists_walk_length_eq_dist
     have hle : dist.getD t.1 0 ≤ D.tree.dist r t := by
       by_contra hlt'
-      exact hmin (D.tree.dist r t) (by omega)
+      exact hmin (D.tree.dist r t) (by wr_omega)
         ((bfsPath_iff_exists_walk he r t (D.tree.dist r t)).mpr ⟨w₀, hw₀⟩)
-    exact ⟨by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega⟩
 
 /-! ## Step 1b: Computing the parent array (`findParents`) -/
 
@@ -270,18 +270,18 @@ lemma exists_unique_parent {V : Type*} {T : SimpleGraph V} (hT : T.IsTree) (r t 
       exact this
     have hdist_add := dist_add_dist_of_mem_treePath hT hp_mem
     have hpt1 : T.dist p t = 1 := SimpleGraph.dist_eq_one_iff_adj.mpr hadj.symm
-    have hlt : T.dist r p < T.dist r t := by omega
+    have hlt : T.dist r p < T.dist r t := by wr_omega
     refine ⟨p, ⟨hadj.symm, hlt⟩, ?_⟩
     rintro p' ⟨hadj', hlt'⟩
     have hstep := hT.dist_eq_dist_add_one_of_adj r hadj'
-    have hd' : T.dist r p' + 1 = T.dist r t := by omega
+    have hd' : T.dist r p' + 1 = T.dist r t := by wr_omega
     have hp'_mem : p' ∈ (treePath hT r t).support := parent_mem_treePath hT hadj' hd'
     have hp'_on : p' ∈ (treePath hT r p).support ∨ p' ∈ (treePath hT p t).support := by
       classical
       rw [← treePath_split hT hp_mem, SimpleGraph.Walk.mem_support_append_iff] at hp'_mem
       exact hp'_mem
     rcases hp'_on with h1 | h2
-    · exact eq_of_mem_treePath_of_dist_ge hT h1 (by omega)
+    · exact eq_of_mem_treePath_of_dist_ge hT h1 (by wr_omega)
     · have hpt_eq : treePath hT p t = .cons hadj.symm .nil :=
         (treePath_unique hT (SimpleGraph.Walk.IsPath.cons SimpleGraph.Walk.IsPath.nil
           (by simp; exact hadj.ne.symm))).symm
@@ -290,7 +290,7 @@ lemma exists_unique_parent {V : Type*} {T : SimpleGraph V} (hT : T.IsTree) (r t 
         List.not_mem_nil, or_false] at h2
       rcases h2 with rfl | rfl
       · rfl
-      · omega
+      · wr_omega
 
 private lemma computeParents_getD_of_unique {TE : List (ℕ × ℕ)} {dist par₀ : List ℕ}
     {t p : ℕ} (ht : t < par₀.length)
@@ -321,7 +321,7 @@ private lemma computeParents_getD_of_unique {TE : List (ℕ × ℕ)} {dist par�
           unfold parentStep
           rcases hc with ⟨h1, h2, hlt⟩ | ⟨h1, h2, hlt⟩
           · rw [ite_pos' hlt, h1, h2, getD_set_self ht]
-          · rw [ite_neg' (by omega : ¬ dist.getD e'.1 0 < dist.getD e'.2 0), h1, h2, getD_set_self ht]
+          · rw [ite_neg' (by wr_omega : ¬ dist.getD e'.1 0 < dist.getD e'.2 0), h1, h2, getD_set_self ht]
         · exact absurd ⟨e', hmem, hc⟩ hrest
       have hkeep : ∀ (l : List (ℕ × ℕ)) (par : List ℕ),
           par.length = par₀.length → par.getD t 0 = p →
@@ -339,11 +339,11 @@ private lemma computeParents_getD_of_unique {TE : List (ℕ × ℕ)} {dist par�
           unfold parentStep
           split_ifs with hlt
           · by_cases hEq : e'.2 = t
-            · rw [hEq, getD_set_self (by omega)]
+            · rw [hEq, getD_set_self (by wr_omega)]
               exact (hu e' (List.mem_cons_self ..)).1 ⟨hEq, hlt⟩
             · rw [getD_set_ne (Ne.symm hEq)]; exact hp
           · by_cases hEq : e'.1 = t
-            · rw [hEq, getD_set_self (by omega)]
+            · rw [hEq, getD_set_self (by wr_omega)]
               exact (hu e' (List.mem_cons_self ..)).2 ⟨hEq, hlt⟩
             · rw [getD_set_ne (Ne.symm hEq)]; exact hp
       exact hkeep rest (parentStep dist par₀ e) (length_parentStep dist par₀ e) he_set huniq_rest
@@ -358,9 +358,9 @@ theorem computeParents_isParent {D : TreeDecomp}
   refine ⟨by rw [length_computeParents, hpar₀], fun t hne => ?_⟩
   obtain ⟨p, ⟨hadj, hlt⟩, huniq_p⟩ := exists_unique_parent hT r t hne
   have hstep := hT.dist_eq_dist_add_one_of_adj r hadj
-  have hdist_eq : D.tree.dist r p + 1 = D.tree.dist r t := by omega
+  have hdist_eq : D.tree.dist r p + 1 = D.tree.dist r t := by wr_omega
   have hget : (computeParents D.treeEdges dist par₀).getD t.1 0 = p.1 := by
-    apply computeParents_getD_of_unique (by omega : t.1 < par₀.length)
+    apply computeParents_getD_of_unique (by wr_omega : t.1 < par₀.length)
     · rcases hadj with ⟨_, e, he', ⟨h1, h2⟩ | ⟨h1, h2⟩⟩
       · refine ⟨e, he', Or.inl ⟨h1, h2, ?_⟩⟩
         rw [h1, h2, hdist p, hdist t]; exact hlt
@@ -383,7 +383,7 @@ theorem computeParents_isParent {D : TreeDecomp}
         have hge' : ¬ D.tree.dist r t < D.tree.dist r ⟨e.2, h2⟩ := by
           rw [← ht_eq, ← hdist ⟨e.1, h1⟩, ← hdist ⟨e.2, h2⟩]; exact hge_e
         rw [ht_eq] at hadj_e hd_ne
-        have hlt_e : D.tree.dist r ⟨e.2, h2⟩ < D.tree.dist r t := by omega
+        have hlt_e : D.tree.dist r ⟨e.2, h2⟩ < D.tree.dist r t := by wr_omega
         exact congrArg Fin.val (huniq_p ⟨e.2, h2⟩ ⟨hadj_e.symm, hlt_e⟩)
   refine ⟨by rw [hget]; exact p.2, ?_, ?_⟩
   · have hEq : (⟨(computeParents D.treeEdges dist par₀).getD t.1 0, by rw [hget]; exact p.2⟩ : Fin D.k) = p :=
@@ -430,14 +430,14 @@ theorem findParents_meets {w : ℕ} {p : Program} {f : ℕ}
      55 * (TE.length - i) + 5,
      [Assn.list te (edgeCells TE), Assn.list dp dist,
       Assn.list pp (computeParents (TE.take i) dist par₀)]⟩) with ⟨sv, tv⟩
-  · have h1 : (edgeCells TE)[2 * i]'(by omega) = TE[i].1 := by
+  · have h1 : (edgeCells TE)[2 * i]'(by wr_omega) = TE[i].1 := by
       have := (edgeCells_getD (E := TE) hhi).1
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hhi] at this
-      simpa [show i + i = 2 * i by omega] using this
-    have h2 : (edgeCells TE)[2 * i + 1]'(by omega) = TE[i].2 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hhi] at this
+      simpa [show i + i = 2 * i by wr_omega] using this
+    have h2 : (edgeCells TE)[2 * i + 1]'(by wr_omega) = TE[i].2 := by
       have := (edgeCells_getD (E := TE) hhi).2
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hhi] at this
-      simpa [show i + i = 2 * i by omega] using this
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hhi] at this
+      simpa [show i + i = 2 * i by wr_omega] using this
     have hbounds := hTE TE[i] (List.getElem_mem hhi)
     have hcl := length_computeParents (TE.take i) dist par₀
     have htake : computeParents (TE.take (i + 1)) dist par₀ =
@@ -450,12 +450,12 @@ theorem findParents_meets {w : ℕ} {p : Program} {f : ℕ}
     · rw [htake, hs, ht, h1, h2]
       unfold parentStep
       rw [ite_pos' (by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
         simpa [hs, ht, h1, h2] using hcond)]
     · rw [htake, hs, ht, h1, h2]
       unfold parentStep
       rw [ite_neg' (by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
         simpa [hs, ht, h1, h2] using hcond)]
   · sep_run
 
@@ -515,7 +515,7 @@ def HighestInv (n k : ℕ) (bags : ℕ → List ℕ) (dist : List ℕ) (t : ℕ)
 
 lemma highestInv_init (n k : ℕ) (bags : ℕ → List ℕ) (dist : List ℕ) :
     HighestInv n k bags dist 0 (List.replicate n k) := by
-  refine ⟨by simp, fun v hv => Or.inl ⟨?_, fun s hs => by omega⟩⟩
+  refine ⟨by simp, fun v hv => Or.inl ⟨?_, fun s hs => by wr_omega⟩⟩
   rw [List.getD_eq_getElem _ _ (by simp; exact hv), List.getElem_replicate]
 
 private lemma highestScanBag_preserves {n k t : ℕ} {bags : ℕ → List ℕ} {dist high : List ℕ}
@@ -542,7 +542,7 @@ private lemma highestScanBag_preserves {n k t : ℕ} {bags : ℕ → List ℕ} {
     have hlt' : ∀ v ∈ vs, v < n := fun v hv => hvs_lt v (by simp [hv])
     have hx_lt : x < n := hvs_lt x (by simp)
     obtain ⟨hlen, hih⟩ := ih hvs' hlt'
-    set h₁ := highestScanBag k t (dist.getD t 0) dist high vs
+    wr_set h₁ := highestScanBag k t (dist.getD t 0) dist high vs
     have hstep_eq : highestScanBag k t (dist.getD t 0) dist high (vs ++ [x]) =
         highestStep k t (dist.getD t 0) dist h₁ x := by
       simp [highestScanBag, h₁]
@@ -553,16 +553,16 @@ private lemma highestScanBag_preserves {n k t : ℕ} {bags : ℕ → List ℕ} {
       right
       unfold highestStep
       rcases hih v hv with ⟨hk, hnot, hnotvs⟩ | ⟨hle, hltb, heqvs, hmin, hminvs⟩
-      · rw [ite_pos' hk, getD_set_self (by omega)]
-        refine ⟨le_rfl, fun h => by omega, fun _ => by simp,
+      · rw [ite_pos' hk, getD_set_self (by wr_omega)]
+        refine ⟨le_rfl, fun h => by wr_omega, fun _ => by simp,
           fun s hs hms => absurd hms (hnot s hs), fun _ => le_rfl⟩
-      · have hne : h₁.getD v 0 ≠ k := by omega
+      · have hne : h₁.getD v 0 ≠ k := by wr_omega
         rw [ite_neg' hne]
         split_ifs with hltdt
-        · rw [getD_set_self (by omega)]
-          refine ⟨le_rfl, fun h => by omega, fun _ => by simp,
+        · rw [getD_set_self (by wr_omega)]
+          refine ⟨le_rfl, fun h => by wr_omega, fun _ => by simp,
             fun s hs hms => le_trans (le_of_lt hltdt) (hmin s hs hms), fun _ => le_rfl⟩
-        · refine ⟨hle, hltb, fun heq => by simp [heqvs heq], hmin, fun _ => by omega⟩
+        · refine ⟨hle, hltb, fun heq => by simp [heqvs heq], hmin, fun _ => by wr_omega⟩
     · have hkeep : (highestStep k t (dist.getD t 0) dist h₁ x).getD v 0 = h₁.getD v 0 := by
         unfold highestStep; dsimp only
         split_ifs
@@ -588,10 +588,10 @@ lemma computeHighest_inv {n k : ℕ} {bags : ℕ → List ℕ} {dist : List ℕ}
   induction i with
   | zero => exact highestInv_init n k bags dist
   | succ i ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     rw [computeHighestUpTo_succ]
-    have hres := highestScanBag_preserves (ht := by omega) hprev (bags i)
-      (fun _ hv => hv) (hbags i (by omega))
+    have hres := highestScanBag_preserves (ht := by wr_omega) hprev (bags i)
+      (fun _ hv => hv) (hbags i (by wr_omega))
     refine ⟨hres.1, fun v hv => ?_⟩
     rcases hres.2 v hv with ⟨hk, hnot, hnoti⟩ | ⟨hle, hltb, heqi, hmin, hmini⟩
     · left
@@ -600,7 +600,7 @@ lemma computeHighest_inv {n k : ℕ} {bags : ℕ → List ℕ} {dist : List ℕ}
       · exact hnot s hs'
       · exact hnoti
     · right
-      refine ⟨by omega, ?_, ?_⟩
+      refine ⟨by wr_omega, ?_, ?_⟩
       · rcases Nat.lt_or_eq_of_le hle with hlt' | heq'
         · exact hltb hlt'
         · rw [heq']; exact heqi heq'
@@ -671,12 +671,12 @@ private lemma highestStep_le {k t dt : ℕ} {dist high : List ℕ} {v : ℕ}
   · rcases List.mem_iff_getElem.mp hx with ⟨j, hj, rfl⟩
     rw [List.getElem_set]
     split_ifs
-    · omega
+    · wr_omega
     · exact hh _ (List.getElem_mem (by simpa using hj))
   · rcases List.mem_iff_getElem.mp hx with ⟨j, hj, rfl⟩
     rw [List.getElem_set]
     split_ifs
-    · omega
+    · wr_omega
     · exact hh _ (List.getElem_mem (by simpa using hj))
   · exact hh x hx
 
@@ -699,21 +699,21 @@ theorem findHighestBag_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list bvp bv, Assn.list dp dist,
        Assn.list hp_1 (highestScanBag k t dt dist high ((bv.drop lo).take (st.1 - lo)))]⟩ : SInv))
     (fun st => hi - st.1) from (lo, 0, 0) with ⟨idx, vv, cur⟩
-  · have hidx_lt : idx < bv.length := by omega
+  · have hidx_lt : idx < bv.length := by wr_omega
     have hmem_slice : bv[idx]'hidx_lt ∈ (bv.drop lo).take (hi - lo) := by
       rw [List.mem_iff_getElem]
-      refine ⟨idx - lo, by simp; omega, ?_⟩
-      simp [List.getElem_drop, show lo + (idx - lo) = idx by omega]
+      refine ⟨idx - lo, by simp; wr_omega, ?_⟩
+      simp [List.getElem_drop, show lo + (idx - lo) = idx by wr_omega]
     have hv_lt : bv[idx]'hidx_lt < high.length := hsub _ hmem_slice
-    set curH := highestScanBag k t dt dist high ((bv.drop lo).take (idx - lo))
+    wr_set curH := highestScanBag k t dt dist high ((bv.drop lo).take (idx - lo))
     have hcurH_len : curH.length = high.length := length_highestScanBag ..
     have hcurH_le : ∀ x ∈ curH, x ≤ k := highestScanBag_le htk hle
-    have hcur_le_k : curH[bv[idx]'hidx_lt]'(by omega) ≤ k := hcurH_le _ (List.getElem_mem _)
+    have hcur_le_k : curH[bv[idx]'hidx_lt]'(by wr_omega) ≤ k := hcurH_le _ (List.getElem_mem _)
     have htake_succ : (bv.drop lo).take (idx + 1 - lo) =
         (bv.drop lo).take (idx - lo) ++ [bv[idx]'hidx_lt] := by
-      have heq : idx + 1 - lo = (idx - lo) + 1 := by omega
-      rw [heq, List.take_add_one, List.getElem?_eq_getElem (by simp; omega)]
-      simp [List.getElem_drop, show lo + (idx - lo) = idx by omega]
+      have heq : idx + 1 - lo = (idx - lo) + 1 := by wr_omega
+      rw [heq, List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega)]
+      simp [List.getElem_drop, show lo + (idx - lo) = idx by wr_omega]
     have hscan_succ : highestScanBag k t dt dist high ((bv.drop lo).take (idx + 1 - lo)) =
         highestStep k t dt dist curH (bv[idx]'hidx_lt) := by
       unfold highestScanBag
@@ -722,14 +722,14 @@ theorem findHighestBag_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_words
     sep_run
     · rw [hscan_succ]; unfold highestStep; dsimp only
-      rw [List.getD_eq_getElem _ _ (by omega), ite_pos' (by simpa [hcur_1] using hcond_1)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), ite_pos' (by simpa [hcur_1] using hcond_1)]
     · rw [hscan_succ]; unfold highestStep; dsimp only
-      rw [List.getD_eq_getElem _ _ (by omega), ite_neg' (by simpa [hcur_1] using hcond_1),
-          List.getD_eq_getElem _ _ (by omega), ite_pos' (by simpa [hcur_1] using hcond_2)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), ite_neg' (by simpa [hcur_1] using hcond_1),
+          List.getD_eq_getElem _ _ (by wr_omega), ite_pos' (by simpa [hcur_1] using hcond_2)]
     · rw [hscan_succ]; unfold highestStep; dsimp only
-      rw [List.getD_eq_getElem _ _ (by omega), ite_neg' (by simpa [hcur_1] using hcond_1),
-          List.getD_eq_getElem _ _ (by omega), ite_neg' (by simpa [hcur_1] using hcond_2)]
-  · have hidx_eq : idx = hi := by omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega), ite_neg' (by simpa [hcur_1] using hcond_1),
+          List.getD_eq_getElem _ _ (by wr_omega), ite_neg' (by simpa [hcur_1] using hcond_2)]
+  · have hidx_eq : idx = hi := by wr_omega
     subst hidx_eq
     sep_run
   · simp [highestScanBag]
@@ -758,17 +758,17 @@ def findHighestSpec (w : ℕ) : Spec (ℕ × ℕ × (ℕ → List ℕ) × List �
 lemma targets_slice_eq {k t : ℕ} {bags : ℕ → List ℕ} (ht : t < k) :
     ((targets k bags).drop (start bags t)).take (start bags (t + 1) - start bags t) = bags t := by
   have hlen : start bags (t + 1) - start bags t = (bags t).length := by
-    rw [start_succ]; omega
+    rw [start_succ]; wr_omega
   rw [hlen]
   have hlt : start bags t + (bags t).length ≤ (targets k bags).length := by
     rw [length_targets, ← start_succ]
-    exact start_mono bags (by omega)
-  refine List.ext_getElem (by simp; omega) fun r hr _ => ?_
+    exact start_mono bags (by wr_omega)
+  refine List.ext_getElem (by simp; wr_omega) fun r hr _ => ?_
   simp only [List.length_take, List.length_drop] at hr
-  have hr' : r < (bags t).length := by omega
+  have hr' : r < (bags t).length := by wr_omega
   rw [List.getElem_take, List.getElem_drop]
   have hget := targets_getD (n := k) (G := bags) ht hr'
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hr'] at hget
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hr'] at hget
   exact hget
 
 private lemma computeHighestUpTo_le {n k : ℕ} {bags : ℕ → List ℕ} {dist : List ℕ}
@@ -781,7 +781,7 @@ private lemma computeHighestUpTo_le {n k : ℕ} {bags : ℕ → List ℕ} {dist 
     exact le_of_eq hx.2
   | succ i ih =>
     rw [computeHighestUpTo_succ]
-    exact highestScanBag_le (by omega) (ih (by omega))
+    exact highestScanBag_le (by wr_omega) (ih (by wr_omega))
 
 theorem findHighest_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     (hp : p.procs[f]? = some (findHighest scanP))
@@ -798,19 +798,19 @@ theorem findHighest_meets {w : ℕ} {p : Program} {f scanP : ℕ}
      65 * (start bags k - start bags t) + 65 * (k - t) + 5,
      [Assn.list bo (offsets k bags), Assn.list bv (targets k bags), Assn.list dp dist,
       Assn.list hp_1 (computeHighestUpTo k t bags dist (List.replicate n k))]⟩) with ⟨dtv, lov, hiv, xv⟩
-  · have hlo_eq : (offsets k bags)[t]'(by omega) = start bags t := by
-      have := offsets_getD (n := k) bags (show t ≤ k by omega)
-      rwa [List.getD_eq_getElem _ _ (by omega)] at this
-    have hhi_eq : (offsets k bags)[t + 1]'(by omega) = start bags (t + 1) := by
-      have := offsets_getD (n := k) bags (show t + 1 ≤ k by omega)
-      rwa [List.getD_eq_getElem _ _ (by omega)] at this
+  · have hlo_eq : (offsets k bags)[t]'(by wr_omega) = start bags t := by
+      have := offsets_getD (n := k) bags (show t ≤ k by wr_omega)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+    have hhi_eq : (offsets k bags)[t + 1]'(by wr_omega) = start bags (t + 1) := by
+      have := offsets_getD (n := k) bags (show t + 1 ≤ k by wr_omega)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
     have hslice := targets_slice_eq (k := k) (bags := bags) hhi
-    have hmono1 : start bags t ≤ start bags (t + 1) := start_mono bags (by omega)
-    have hmono2 : start bags (t + 1) ≤ start bags k := start_mono bags (by omega)
+    have hmono1 : start bags t ≤ start bags (t + 1) := start_mono bags (by wr_omega)
+    have hmono2 : start bags (t + 1) ≤ start bags k := start_mono bags (by wr_omega)
     have hch_len : (computeHighestUpTo k t bags dist (List.replicate n k)).length = n := by
       simp [length_computeHighestUpTo]
     have hch_le : ∀ x ∈ computeHighestUpTo k t bags dist (List.replicate n k), x ≤ k :=
-      computeHighestUpTo_le (by omega)
+      computeHighestUpTo_le (by wr_omega)
     have hstep_ch := computeHighestUpTo_succ k t bags dist (List.replicate n k)
     sep_words
     sep_step

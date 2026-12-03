@@ -406,11 +406,11 @@ public theorem l131RunPhase3SphV_meets {w : ℕ} {p : Program} {f fillVP sphVert
   sep_enter u with hw1 hmL hpL hrL holL hobL hofL hpeL hresL hMatch homE hslab hidxV
     hpM hpP hpR hpTr hpP1 hp3B hpBuf hpInZ hpOm hpSLab hpKept hpVO hpVD
   apply r3b_hide_post; intro Q' hQ'
-  set s := u.sv; set nG := s.inZ.length
-  set pV := u.pBuf; set pVOut := u.pBuf + 10; set pVBuf := u.pBuf + 14
-  have hpV_lt : pV + 10 < 2 ^ w := by dsimp only [pV, l131RunPhase3SphVSpace] at hpBuf ⊢; omega
-  have hpVO_lt : pVOut + 4 < 2 ^ w := by dsimp only [pVOut, l131RunPhase3SphVSpace] at hpBuf ⊢; omega
-  have hpVBuf_lt : pVBuf + 3 * nG < 2 ^ w := by dsimp only [pVBuf, l131RunPhase3SphVSpace] at hpBuf ⊢; omega
+  wr_set s := u.sv; wr_set nG := s.inZ.length
+  wr_set pV := u.pBuf; wr_set pVOut := u.pBuf + 10; wr_set pVBuf := u.pBuf + 14
+  have hpV_lt : pV + 10 < 2 ^ w := by dsimp only [pV, l131RunPhase3SphVSpace] at hpBuf ⊢; wr_omega
+  have hpVO_lt : pVOut + 4 < 2 ^ w := by dsimp only [pVOut, l131RunPhase3SphVSpace] at hpBuf ⊢; wr_omega
+  have hpVBuf_lt : pVBuf + 3 * nG < 2 ^ w := by dsimp only [pVBuf, l131RunPhase3SphVSpace] at hpBuf ⊢; wr_omega
   have hBnds := And.intro hw1 (And.intro hpM (And.intro hpP (And.intro hpR (And.intro hpTr
     (And.intro hpP1 (And.intro hp3B (And.intro hpBuf (And.intro hpInZ (And.intro hpOm
       (And.intro hpSLab (And.intro hpKept (And.intro hpVO (And.intro hpVD
@@ -418,9 +418,9 @@ public theorem l131RunPhase3SphV_meets {w : ℕ} {p : Program} {f fillVP sphVert
   clear hw1 hpM hpP hpR hpTr hpP1 hp3B hpBuf hpInZ hpOm hpSLab hpKept hpVO hpVD hpV_lt hpVO_lt hpVBuf_lt
   sep_apply (show Assn.free u.pBuf (l131RunPhase3SphVSpace nG) =
       Assn.free pV 10 * Assn.free pVOut 4 * Assn.free pVBuf (3 * nG) by
-    rw [show l131RunPhase3SphVSpace nG = 10 + (4 + 3 * nG) by dsimp only [l131RunPhase3SphVSpace]; omega]
+    rw [show l131RunPhase3SphVSpace nG = 10 + (4 + 3 * nG) by dsimp only [l131RunPhase3SphVSpace]; wr_omega]
     simp only [free_split_r3b, mul_assoc]
-    have h1 : u.pBuf + 10 + 4 = pVBuf := by omega
+    have h1 : u.pBuf + 10 + 4 = pVBuf := by wr_omega
     simp only [h1]; rfl)
   sep_step; sep_step; sep_step
   sep_apply (show l131SphVDescAssn u.pMeta u.pP2Ptr u.pRef12 u.pP3Tr u.pP3P1 u.p3B1
@@ -451,7 +451,7 @@ public theorem l131RunPhase3SphV_meets {w : ℕ} {p : Program} {f fillVP sphVert
       l131SphVertsReadAssn s.inZ s.omE s.sLab s.kept s.nC s.fV
         s.pInZ s.pOmE s.pSLab s.pKept s.pVO s.pVD from rfl)
   have hEnd : pVBuf + 3 * nG = u.pBuf + l131RunPhase3SphVSpace nG := by
-    dsimp only [pVBuf, l131RunPhase3SphVSpace]; omega
+    dsimp only [pVBuf, l131RunPhase3SphVSpace]; wr_omega
   sep_apply (show Assn.list pVOut [pVBuf, pVBuf + nG + nG,
       (centerVertsPref s.inZ (sphereOmMark ⟨s.omE, s.sLab, s.kept, s.nC, nG, s.fV⟩)
         (sphereVMark ⟨s.omE, s.sLab, s.kept, s.nC, nG, s.fV⟩) nG).length, pVBuf + 3 * nG] =
@@ -463,10 +463,10 @@ public theorem l131RunPhase3SphV_meets {w : ℕ} {p : Program} {f fillVP sphVert
         (s.kept.map fun i => (s.fV i).length).sum nG ≥
       260 + l131Phase3SphVertsCost s.omE.length s.sLab.length s.kept.length
         (s.kept.map fun i => (s.fV i).length).sum nG + 120 := by
-    dsimp only [l131RunPhase3SphVCost]; omega
+    dsimp only [l131RunPhase3SphVCost]; wr_omega
   subst hQ'
   sep_step
-  · dsimp only [l131RunPhase3SphVCost, s, nG] at *; omega
+  · dsimp only [l131RunPhase3SphVCost, s, nG] at *; wr_omega
 
 public theorem l131RunPhase3SphEmit_meets {w : ℕ} {p : Program} {f fillMCP fillOrdP sphEmitP : ℕ}
     (hp : p.procs[f]? = some (l131RunPhase3SphEmit fillMCP fillOrdP sphEmitP))
@@ -480,13 +480,13 @@ public theorem l131RunPhase3SphEmit_meets {w : ℕ} {p : Program} {f fillMCP fil
     hpR hpTr hpP1 hp3B hpVO hpBuf hpST0 hpST1 hpST2 hpSLab hpOm hpCV hpCE hpKept
     hpPO hpPD hpVO_c hpVD hpBO hpBD hpCF1
   apply r3b_hide_post; intro Q' hQ'
-  set s := u.se; set k := s.idxs.length
-  set pM5s := u.pBuf; set pC7 := u.pBuf + 5; set pOrd9 := u.pBuf + 12
-  set pOut3B := u.pBuf + 21; set pRsph := u.pBuf + 23
-  have hpM5_lt : pM5s + 5 < 2 ^ w := by dsimp only [pM5s, l131RunPhase3SphEmitSpace] at hpBuf ⊢; omega
-  have hpC7_lt : pC7 + 7 < 2 ^ w := by dsimp only [pC7, l131RunPhase3SphEmitSpace] at hpBuf ⊢; omega
-  have hpO9_lt : pOrd9 + 9 < 2 ^ w := by dsimp only [pOrd9, l131RunPhase3SphEmitSpace] at hpBuf ⊢; omega
-  have hpRsph_lt : pRsph + s.capR < 2 ^ w := by dsimp only [pRsph, l131RunPhase3SphEmitSpace] at hpBuf ⊢; omega
+  wr_set s := u.se; wr_set k := s.idxs.length
+  wr_set pM5s := u.pBuf; wr_set pC7 := u.pBuf + 5; wr_set pOrd9 := u.pBuf + 12
+  wr_set pOut3B := u.pBuf + 21; wr_set pRsph := u.pBuf + 23
+  have hpM5_lt : pM5s + 5 < 2 ^ w := by dsimp only [pM5s, l131RunPhase3SphEmitSpace] at hpBuf ⊢; wr_omega
+  have hpC7_lt : pC7 + 7 < 2 ^ w := by dsimp only [pC7, l131RunPhase3SphEmitSpace] at hpBuf ⊢; wr_omega
+  have hpO9_lt : pOrd9 + 9 < 2 ^ w := by dsimp only [pOrd9, l131RunPhase3SphEmitSpace] at hpBuf ⊢; wr_omega
+  have hpRsph_lt : pRsph + s.capR < 2 ^ w := by dsimp only [pRsph, l131RunPhase3SphEmitSpace] at hpBuf ⊢; wr_omega
   dsimp only [k] at hkW hpKept hpBO hpBD
   have hBnds := And.intro hkW (And.intro hfEW (And.intro hfullLe (And.intro hpR (And.intro hpTr
     (And.intro hpP1 (And.intro hp3B (And.intro hpVO (And.intro hpBuf (And.intro hpST0
@@ -499,11 +499,11 @@ public theorem l131RunPhase3SphEmit_meets {w : ℕ} {p : Program} {f fillMCP fil
   sep_apply (show Assn.free u.pBuf (l131RunPhase3SphEmitSpace s.capR) =
       Assn.free pM5s 5 * Assn.free pC7 7 * Assn.free pOrd9 9 * Assn.free pOut3B 2 * Assn.free pRsph s.capR by
     rw [show l131RunPhase3SphEmitSpace s.capR = 5 + (7 + (9 + (2 + s.capR))) by
-      dsimp only [l131RunPhase3SphEmitSpace]; omega]
+      dsimp only [l131RunPhase3SphEmitSpace]; wr_omega]
     simp only [free_split_r3b, mul_assoc]
-    have h1 : u.pBuf + 5 + 7 = pOrd9 := by omega
-    have h2 : pOrd9 + 9 = pOut3B := by omega
-    have h3 : pOut3B + 2 = pRsph := by omega
+    have h1 : u.pBuf + 5 + 7 = pOrd9 := by wr_omega
+    have h2 : pOrd9 + 9 = pOut3B := by wr_omega
+    have h3 : pOut3B + 2 = pRsph := by wr_omega
     simp only [h1, h2, h3]; rfl)
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_apply (show l131SphEmitDescAssn u.pRef12 u.pP3Tr u.pP3P1 u.p3B1 u.pVOut
@@ -546,10 +546,10 @@ public theorem l131RunPhase3SphEmit_meets {w : ℕ} {p : Program} {f fillMCP fil
   sep_step; sep_step; sep_step
   have hcost : l131RunPhase3SphEmitCost s.capR k ≥
       280 + 240 + l131Phase3SphEmitCost s.capR k + 180 := by
-    dsimp only [l131RunPhase3SphEmitCost]; omega
+    dsimp only [l131RunPhase3SphEmitCost]; wr_omega
   subst hQ'
   sep_step
-  · dsimp only [l131RunPhase3SphEmitCost, s, k] at *; omega
-  · dsimp only [pM5s, pRsph, l131RunPhase3SphEmitSpace, s] at *; omega
+  · dsimp only [l131RunPhase3SphEmitCost, s, k] at *; wr_omega
+  · dsimp only [pM5s, pRsph, l131RunPhase3SphEmitSpace, s] at *; wr_omega
 
 end MinorDecomp.Wall

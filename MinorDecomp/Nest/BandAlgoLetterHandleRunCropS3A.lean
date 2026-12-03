@@ -122,14 +122,14 @@ public theorem lhRunCropStage3A_meets {w : ℕ} {p : Program}
       Assn.list s1.pT2 (mapT2Table idx.T.map.toMap) *
       Assn.list s1.pLabT (nodeMapLabTable idx.T.map) := rfl
   sep_apply hMapOpen
-  sep_apply (lhRun_free_split hp2 18 (15 * cylLen + 50 + rem) (by omega))
+  sep_apply (lhRun_free_split hp2 18 (15 * cylLen + 50 + rem) (by wr_omega))
   -- Call Stage 3A1
   have h1' := lhRun_meets_fix h1 ⟨idx, hf, s1, s2, rem⟩
   dsimp only [lhRunCropStage3A1Spec, Spec.withCost, lhRunCropS3ASpace] at h1'
   rw [hcr_def, hrc_def, hcylLen, hused_def] at h1'
   clear h1
-  have hfree1 : 15 * cylLen + 50 + rem - 18 = (15 * cylLen + 50 - 18) + rem := by omega
-  have hSp1 : hp2 + 18 + (15 * cylLen + 50 - 18) + rem < 2 ^ w := by omega
+  have hfree1 : 15 * cylLen + 50 + rem - 18 = (15 * cylLen + 50 - 18) + rem := by wr_omega
+  have hSp1 : hp2 + 18 + (15 * cylLen + 50 - 18) + rem < 2 ^ w := by wr_omega
   rw [hfree1]
   sep_step from ()
   subst fOut
@@ -143,8 +143,8 @@ public theorem lhRunCropStage3A_meets {w : ℕ} {p : Program}
   dsimp only [lhRunCropStage3A2Spec, Spec.withCost] at h2'
   rw [hcr_def, hrc_def, hcylLen, hused_def] at h2'
   clear h2
-  have hSp2 : hp2 + 18 + used < 2 ^ w := by omega
-  have hw10 : 10 < 2 ^ w := by omega
+  have hSp2 : hp2 + 18 + used < 2 ^ w := by wr_omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   sep_step from ()
   subst hp3a
   clear h2' hSp2
@@ -174,7 +174,7 @@ public theorem lhRunCropStage3A_meets {w : ℕ} {p : Program}
         Assn.block s3a.pOutLb idx.T.map.F *
         Assn.block s3a.pOutHdr 2 * junk3a1 ≤
         Assn.block (hp2 + 18) used := by assumption
-    rw [show hp2 + 18 + used - hp2 = 18 + used by omega,
+    rw [show hp2 + 18 + used - hp2 = 18 + used by wr_omega,
       Assn.block_add hp2 18 used]
     have hH : Assn.list hp2 s3a.toList ≤ Assn.block hp2 18 := Assn.list_le_block rfl
     have hLb := lhRun_s3a_pad_lb s3a.pOutLb idx.T.map.F rc.M_out.F (nodeMapLabEnc rc.M_out)
@@ -202,9 +202,9 @@ public theorem lhRunCropStage3A_meets {w : ℕ} {p : Program}
   have heInv_ok : ∀ e < idx.S.graph.m, rc.eMask_g.getD e 0 ≠ 0 → eInv.getD e 0 = rc.keptE.idxOf e := by
     have h := hPure.2.2.2.2.2.2.2.2.2.2.2.2.2; rw [hcr_def, hrc_def] at h; exact h
   have hcost : lhRunCropS3A1Cost cylLen + lhRunCropS3A2Cost cylLen + 100 ≤ 3200 * cylLen + 3200 := by
-    dsimp only [lhRunCropS3A1Cost, lhRunCropS3A2Cost]; omega
+    dsimp only [lhRunCropS3A1Cost, lhRunCropS3A2Cost]; wr_omega
   have hrem_end : 15 * cylLen + 50 - 18 + rem - used =
-      hp2 + (15 * cylLen + 50) + rem - (hp2 + 18 + used) := by omega
+      hp2 + (15 * cylLen + 50) + rem - (hp2 + 18 + used) := by wr_omega
   rw [hrem_end]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,

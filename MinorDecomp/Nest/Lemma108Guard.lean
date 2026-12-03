@@ -51,7 +51,7 @@ theorem Path.edge_ends_in {G : Graph} {V E : Set ℕ} {P : Path} (hP : P.IsPathI
   obtain ⟨h, -, hJ⟩ := hP.2.2.2.2 ⟨i, hi⟩
   have hl := hP.2.2.1
   simp only [Fin.getElem_fin] at h hJ
-  rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hJ
+  rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hJ
   refine ⟨h, ?_, ?_⟩
   · rcases hJ with ⟨h1, -⟩ | ⟨h1, -⟩ <;> rw [h1] <;> exact List.getElem_mem _
   · rcases hJ with ⟨-, h2⟩ | ⟨-, h2⟩ <;> rw [h2] <;> exact List.getElem_mem _
@@ -97,7 +97,7 @@ theorem guardPairs_getElem (j : ℕ) (hj : j < pc.guardPairs.length) :
   have := (I.π pc.guards[j]).2
   have := (pc.guards[j]).2
   rw [List.getD_eq_getElem _ _ (by rw [I.qPairs_length]; exact (pc.guards[j]).2), I.qPairs_getElem,
-    gapIndex_of_lt _ (by omega), gapIndex_of_lt _ (by omega)]
+    gapIndex_of_lt _ (by wr_omega), gapIndex_of_lt _ (by wr_omega)]
   rfl
 
 end PlanarChoice
@@ -129,7 +129,7 @@ theorem fc_outer (k : Fin I.t) {j : ℕ} (hj : j ≤ dr.fc k) :
   obtain ⟨a₀, ha, hfind, hO, -⟩ :=
     TracedMap.ray_at_ring108 I.cyl.hCyl (I.rotRay_isRays dr.pc.shift) k I.cropC
   have e : dr.fc k = a₀ := by unfold fc; exact hfind
-  exact hO j (by omega)
+  exact hO j (by wr_omega)
 
 /-- Before its first vertex on the restriction cycle, a radial path misses that cycle. -/
 theorem fc_not_C (k : Fin I.t) {j : ℕ} (hj : j < dr.fc k) :
@@ -154,10 +154,10 @@ theorem fc_inner (k : Fin I.t) {j : ℕ} (hj : dr.fc k ≤ j)
       (xs := (I.rotRay dr.pc.shift k).verts) (w := by rw [hfind]; exact ha)
     simp only [decide_eq_true_eq] at h1
     have e2 : j = (I.rotRay dr.pc.shift k).verts.findIdx
-        (fun v => decide (v ∈ (I.cyl.C I.cropC).verts)) := by rw [hfind]; omega
+        (fun v => decide (v ∈ (I.cyl.C I.cropC).verts)) := by rw [hfind]; wr_omega
     subst e2
     exact h1
-  · exact hin j hjl (by omega)
+  · exact hin j hjl (by wr_omega)
 
 /-- The first opening node of a gap radial path comes before its first vertex on the restriction
 cycle: it lies on the cycle `C_g`, and `g` is beyond the restriction cycle. -/
@@ -169,7 +169,7 @@ theorem cut_lt_fc (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o)) :
   have hc := (dr.pic.cut_opening o k).2.1
   rw [List.getD_eq_getElem _ _ hlt] at hc
   have hin := fc_inner (dr := dr) (dr.pc.gap o k) hle hlt
-  have hg : I.cropC < (⟨dr.pic.g, by have := dr.pic.g_lt; have := I.t_def; omega⟩ :
+  have hg : I.cropC < (⟨dr.pic.g, by have := dr.pic.g_lt; have := I.t_def; wr_omega⟩ :
       Fin I.t) := by
     show I.cropC.1 < dr.pic.g
     exact dr.pic.crop_lt
@@ -217,7 +217,7 @@ theorem forced {H : Subgraph} (hH : H.IsSubgraphOf I.S.graph) {a b : Fin I.t} (h
   have hlt : ∀ r : Fin 2, dr.fc (ab r) < (P r).verts.length := fun r => by
     rw [hP]; exact dr.fc_lt _
   have hfirst : ∀ r : Fin 2, ∀ m (hm : m < dr.fc (ab r)),
-      (P r).verts[m]'(by have := hlt r; omega) ∉ (I.cyl.C I.cropC).verts := by
+      (P r).verts[m]'(by have := hlt r; wr_omega) ∉ (I.cyl.C I.cropC).verts := by
     intro r m hm
     have := dr.fc_not_C (ab r) hm
     fin_cases r <;> exact this
@@ -258,7 +258,7 @@ theorem guard_meets' {g : Fin I.u} (hg : g ∈ dr.pc.guards) (o : Fin BandKind.p
       (dr.pc.gap o k = I.qRot dr.pc.shift (Fin.castAdd I.u g) ∨
         dr.pc.gap o k = I.qRot dr.pc.shift (Fin.natAdd I.u (I.π g))) ∧
       ((∃ m ≤ dr.pic.cut o k, (dr.gray o k).verts.getD m 0 = v) ∨
-        v ∈ (dr.pic.inside o ⟨0, by omega⟩).verts) := by
+        v ∈ (dr.pic.inside o ⟨0, by wr_omega⟩).verts) := by
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hg
   have hj' : j < dr.pc.guardPairs.length := by rw [dr.pc.guardPairs_length]; exact hj
   have hv' : v ∈ (dr.pc.guardPaths.getD j ⟨[], []⟩).verts := by
@@ -296,18 +296,18 @@ theorem red_end_gap1 {g : Fin I.u} (hg : g ∈ dr.pc.guards) (h : g.1 < dr.pc.se
   have := I.half_eq; have := I.t_eq; have := dr.pc.sel0_lt; have := I.u_def
   have := (I.π (dr.pc.sel ⟨0, dr.pc.hr⟩)).2
   rcases dr.pc.guard_red_val g with ⟨_, e⟩ | ⟨h', _⟩
-  · rw [e]; omega
-  · omega
+  · rw [e]; wr_omega
+  · wr_omega
 
 theorem red_end_gap0 {g : Fin I.u} (hg : g ∈ dr.pc.guards)
-    (h : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩).1 < g.1) :
+    (h : (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩).1 < g.1) :
     ∃ k, dr.pc.gap opL k = I.qRot dr.pc.shift (Fin.castAdd I.u g) := by
   apply guard_end_gap hg (Or.inl rfl)
   have := I.half_eq; have := I.t_eq; have := dr.pc.sel0_lt; have := I.u_def; have := g.2
-  have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩
+  have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩
   rcases dr.pc.guard_red_val g with ⟨h', _⟩ | ⟨_, e⟩
-  · omega
-  · apply dr.pc.inGap0_of <;> rw [e] <;> omega
+  · wr_omega
+  · apply dr.pc.inGap0_of <;> rw [e] <;> wr_omega
 
 theorem blue_end_gap1 {g : Fin I.u} (hg : g ∈ dr.pc.guards)
     (h : (I.π (dr.pc.sel ⟨0, dr.pc.hr⟩)).1 < (I.π g).1) :
@@ -316,16 +316,16 @@ theorem blue_end_gap1 {g : Fin I.u} (hg : g ∈ dr.pc.guards)
   apply dr.pc.inGap1_of
   have := I.half_eq; have := I.t_eq; have := dr.pc.sel0_lt; have := I.u_def
   rw [dr.pc.blue_val g]
-  omega
+  wr_omega
 
 theorem blue_end_gap0 {g : Fin I.u} (hg : g ∈ dr.pc.guards)
-    (h : (I.π g).1 < (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩)).1) :
+    (h : (I.π g).1 < (I.π (dr.pc.sel ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩)).1) :
     ∃ k, dr.pc.gap opL k = I.qRot dr.pc.shift (Fin.natAdd I.u (I.π g)) := by
   apply guard_end_gap hg (Or.inr rfl)
   have := I.half_eq; have := I.t_eq; have := dr.pc.sel0_lt; have := I.u_def
-  have := dr.pc.sel_lt ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩
-  have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; omega⟩
-  apply dr.pc.inGap0_of <;> rw [dr.pc.blue_val g] <;> omega
+  have := dr.pc.sel_lt ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩
+  have := dr.pc.sel0_le ⟨max (D p) p * x - 1, by have := dr.pc.hr; wr_omega⟩
+  apply dr.pc.inGap0_of <;> rw [dr.pc.blue_val g] <;> wr_omega
 
 /-! ## A path of `Q` read from one chosen gap radial path to another -/
 
@@ -359,7 +359,7 @@ theorem qRot_ends_ne (g : Fin I.u) :
   have := congrArg Fin.val (I.qRot_injective dr.pc.shift_le h)
   simp only [Fin.val_castAdd, Fin.val_natAdd] at this
   have := g.2
-  omega
+  wr_omega
 
 variable (dr) in
 /-- **A path of `Q` read from its end on the chosen gap radial path `ka` of `oa` to its end on the
@@ -393,7 +393,7 @@ structure GView where
   meets : ∀ o i, ∀ v ∈ gp.verts, v ∈ (dr.pic.inside o i).verts → v ∈ dr.pic.Vout ∨
     ∃ k : Fin (dr.pc.nG o), (dr.pc.gap o k = dr.pc.gap oa ka ∨ dr.pc.gap o k = dr.pc.gap ob kb) ∧
       ((∃ m ≤ dr.pic.cut o k, (dr.gray o k).verts.getD m 0 = v) ∨
-        v ∈ (dr.pic.inside o ⟨0, by omega⟩).verts)
+        v ∈ (dr.pic.inside o ⟨0, by wr_omega⟩).verts)
 
 /-- A specified additional path read in either direction, from the facts above. -/
 noncomputable def GView.ofGuard {g : Fin I.u} (hg : g ∈ dr.pc.guards) (gp : Path)

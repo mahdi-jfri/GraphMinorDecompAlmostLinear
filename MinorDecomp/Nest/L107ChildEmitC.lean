@@ -20,7 +20,7 @@ private lemma list_set_pref_at_ec {α : Type*} {A D : List α} {k : ℕ} {v : α
     (hA : A.length = k) (hk : k < D.length) :
     (A ++ D.drop k).set k v = (A ++ [v]) ++ D.drop (k + 1) := by
   have hdrop : D.drop k = D[k]'hk :: D.drop (k + 1) := List.drop_eq_getElem_cons hk
-  rw [hdrop, List.set_append, ite_eq_right (by omega), hA, Nat.sub_self, List.set_cons_zero,
+  rw [hdrop, List.set_append, ite_eq_right (by wr_omega), hA, Nat.sub_self, List.set_cons_zero,
     List.append_assoc, List.singleton_append]
 
 /-! ## 1. `l107EmitRaySlices` (child radial path verts & edges) -/
@@ -124,7 +124,7 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
     intro k hk
     have hsp : ps = ps.take k ++ ps.drop k := (List.take_append_drop k ps).symm
     conv_rhs => rw [hsp, List.flatten_append]
-    simp only [List.length_append]; dsimp only [pref]; omega
+    simp only [List.length_append]; dsimp only [pref]; wr_omega
   let D := List.replicate nG 0
   have hDlen : D.length = nG := List.length_replicate
   have hcap' : ps.flatten.length ≤ cap := hcap
@@ -149,7 +149,7 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
       Assn.list tblP tbl, Assn.list (outP + cur0) (pref k),
       Assn.free (outP + cur0 + (pref k).length) (cap - (pref k).length),
       Assn.list hdrP (partEnds cur0 (ps.take k) ++ D.drop k)]⟩) with st
-  · have hk : k < nG := by omega
+  · have hk : k < nG := by wr_omega
     obtain ⟨hpg_lt, hlo_le, hslice_le, hslice_dom⟩ := hdom k hk
     let g0 := gapL.getD k 0
     let ray := cylPartsL.getD (p0 + g0) []
@@ -160,12 +160,12 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
     have hslice_le' : lo0 + len0 ≤ ray.length := hslice_le
     have hpg_lt' : p0 + g0 < cylPartsL.length := hpg_lt
     have hsliceL : slice.length = len0 := by
-      simp [slice, List.length_take, List.length_drop]; omega
+      simp [slice, List.length_take, List.length_drop]; wr_omega
     have hg_eq : gapL[k]'hk = g0 := (List.getD_eq_getElem _ _ hk).symm
     have hlo_eq : joinL[k]'(hjL.symm ▸ hk) = lo0 := (List.getD_eq_getElem _ _ (hjL.symm ▸ hk)).symm
     have hhi_eq : endL[k]'(heL.symm ▸ hk) = hi0 := (List.getD_eq_getElem _ _ (heL.symm ▸ hk)).symm
     have hs_idx : p0 + g0 + 1 < cylW.length := by
-      have := parts_length_le_encParts cylPartsL; dsimp only [cylW]; omega
+      have := parts_length_le_encParts cylPartsL; dsimp only [cylW]; wr_omega
     have hs_val : cylW[p0 + g0 + 1]'hs_idx = partStart cylPartsL (p0 + g0) := by
       rw [← List.getD_eq_getElem cylW 0 hs_idx]
       exact encParts_getD_start cylPartsL (Nat.le_of_lt hpg_lt')
@@ -177,27 +177,27 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
       simp [pref, htake_succ, List.flatten_append]
     have hpref_add : (pref (k + 1)).length = (pref k).length + len0 := by
       rw [hpref_succ, List.length_append, List.length_map, hsliceL]
-    have hpref_le1 : (pref (k + 1)).length ≤ ps.flatten.length := hpref_le (k + 1) (by omega)
+    have hpref_le1 : (pref (k + 1)).length ≤ ps.flatten.length := hpref_le (k + 1) (by wr_omega)
     have hfocus1 := assn_list_encParts_focus cylP cylPartsL hpg_lt'
     have hfocus2 := assn_list_split_sub (cylP + partStart cylPartsL (p0 + g0)) ray lo0 len0 hslice_le'
     have hfree_sp : Assn.free (outP + cur0 + (pref k).length) (cap - (pref k).length) =
         Assn.free (outP + (cur0 + (pref k).length)) len0 *
         Assn.free (outP + cur0 + (pref (k + 1)).length) (cap - (pref (k + 1)).length) := by
-      have h1 : outP + cur0 + (pref k).length = outP + (cur0 + (pref k).length) := by omega
-      have h2 : outP + (cur0 + (pref k).length) + len0 = outP + cur0 + (pref (k + 1)).length := by omega
+      have h1 : outP + cur0 + (pref k).length = outP + (cur0 + (pref k).length) := by wr_omega
+      have h2 : outP + (cur0 + (pref k).length) + len0 = outP + cur0 + (pref (k + 1)).length := by wr_omega
       rw [h1, ← h2, ← l107_free_split (outP + (cur0 + (pref k).length)) len0 (cap - (pref (k + 1)).length)]
-      congr 1; omega
+      congr 1; wr_omega
     have hhdrL : (partEnds cur0 (ps.take k) ++ D.drop k).length = nG := by
-      rw [List.length_append, partEnds_length, List.length_take, hpsL, List.length_drop, hDlen]; omega
+      rw [List.length_append, partEnds_length, List.length_take, hpsL, List.length_drop, hDlen]; wr_omega
     have hsetH : (partEnds cur0 (ps.take k) ++ D.drop k).set k (cur0 + (pref (k + 1)).length) =
         partEnds cur0 (ps.take (k + 1)) ++ D.drop (k + 1) := by
-      rw [list_set_pref_at_ec (by rw [partEnds_length, List.length_take, hpsL]; omega)
+      rw [list_set_pref_at_ec (by rw [partEnds_length, List.length_take, hpsL]; wr_omega)
           (by rw [hDlen]; exact hk),
         htake_succ, partEnds_snoc]
       congr 2; congr 1
       have hfl : ((ps.take k).map List.length).sum = (pref k).length := by
         dsimp only [pref]; rw [List.length_flatten]
-      rw [hpref_add, List.length_map, hsliceL, hfl]; omega
+      rw [hpref_add, List.length_map, hsliceL, hfl]; wr_omega
     sep_step; rw [hg_eq]
     sep_step; (try subst s); rw [hs_val]
     sep_step; rw [hlo_eq]
@@ -209,7 +209,7 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
     have hsrc_b : cylP + partStart cylPartsL (p0 + g0) + lo0 + slice.length < 2 ^ w := by
       have h1 := partStart_add_le cylPartsL hpg_lt'
       change partStart cylPartsL (p0 + g0) + ray.length ≤ (encParts cylPartsL).length at h1
-      omega
+      wr_omega
     sep_step from (slice, tbl)
     sep_apply hfocus2.symm
     sep_apply hfocus1.symm
@@ -217,12 +217,12 @@ public theorem l107EmitRaySlices_meets {w : ℕ} {p : Program} {f liftP : ℕ}
         Assn.list (outP + (cur0 + (pref k).length)) (slice.map fun x => tbl.getD x 0) =
         Assn.list (outP + cur0) (pref (k + 1)) := by
       rw [hpref_succ, Assn.list_append, show outP + cur0 + (pref k).length =
-        outP + (cur0 + (pref k).length) by omega]
+        outP + (cur0 + (pref k).length) by wr_omega]
     sep_apply hmerge
     sep_step
     sep_step
     · subst cur; (try subst len)
-      rw [show cur0 + (pref k).length + (hi0 - lo0 + addOne) = cur0 + (pref (k + 1)).length by omega]
+      rw [show cur0 + (pref k).length + (hi0 - lo0 + addOne) = cur0 + (pref (k + 1)).length by wr_omega]
       exact hsetH
   · have htake_all : ps.take nG = ps := List.take_of_length_le (le_of_eq hpsL)
     have hpref_all : pref nG = ps.flatten := by simp [pref, htake_all]
@@ -318,13 +318,13 @@ public theorem l107EmitFixedChunks_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.list (outP + cur0) (chunks.take i).flatten,
       Assn.free (outP + cur0 + i * chunkLen) (cap - i * chunkLen),
       Assn.list hdrP (partEnds cur0 (chunks.take i) ++ D.drop i)]⟩) with tmp
-  · have hi : i < chunks.length := by omega
+  · have hi : i < chunks.length := by wr_omega
     have hi_le : i * chunkLen ≤ cap := (Nat.mul_le_mul_right chunkLen (Nat.le_of_lt hi)).trans hcap
     have hi1_le : i * chunkLen + chunkLen ≤ cap := by
       have := (Nat.mul_le_mul_right chunkLen (Nat.succ_le_of_lt hi)).trans hcap
       rw [Nat.succ_mul] at this; exact this
     have hsrc_i : srcP + i * chunkLen < 2 ^ w := by
-      have := Nat.mul_le_mul_right chunkLen (Nat.le_of_lt hi); omega
+      have := Nat.mul_le_mul_right chunkLen (Nat.le_of_lt hi); wr_omega
     let ci := chunks[i]'hi
     have hciL : ci.length = chunkLen := hlen ci (List.getElem_mem hi)
     have hsrc_sp : Assn.list srcP chunks.flatten =
@@ -335,33 +335,33 @@ public theorem l107EmitFixedChunks_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         dsimp only [ci]
         rw [← List.take_succ_eq_append_getElem hi, List.take_append_drop]
       conv_lhs => rw [hsp, List.flatten_append, List.flatten_append, List.flatten_singleton]
-      rw [Assn.list_append, Assn.list_append, List.length_append, htakeL i (by omega), hciL,
+      rw [Assn.list_append, Assn.list_append, List.length_append, htakeL i (by wr_omega), hciL,
         ← Nat.add_assoc]
     have hfree_sp : Assn.free (outP + cur0 + i * chunkLen) (cap - i * chunkLen) =
         Assn.list (outP + (cur0 + i * chunkLen)) (List.replicate chunkLen 0) *
         Assn.free (outP + cur0 + (i + 1) * chunkLen) (cap - (i + 1) * chunkLen) := by
-      have h1 : outP + cur0 + i * chunkLen = outP + (cur0 + i * chunkLen) := by omega
+      have h1 : outP + cur0 + i * chunkLen = outP + (cur0 + i * chunkLen) := by wr_omega
       have h2 : outP + (cur0 + i * chunkLen) + chunkLen = outP + cur0 + (i + 1) * chunkLen := by
-        rw [Nat.succ_mul]; omega
+        rw [Nat.succ_mul]; wr_omega
       have h3 : (i + 1) * chunkLen ≤ cap :=
         (Nat.mul_le_mul_right chunkLen (Nat.succ_le_of_lt hi)).trans hcap
       change _ = Assn.free (outP + (cur0 + i * chunkLen)) chunkLen * _
       rw [h1, ← h2, ← l107_free_split (outP + (cur0 + i * chunkLen)) chunkLen (cap - (i + 1) * chunkLen)]
-      congr 1; rw [Nat.succ_mul]; omega
+      congr 1; rw [Nat.succ_mul]; wr_omega
     have htake_succ : chunks.take (i + 1) = chunks.take i ++ [ci] :=
       List.take_succ_eq_append_getElem hi
     have hhdrL : (partEnds cur0 (chunks.take i) ++ D.drop i).length = cnt := by
-      rw [List.length_append, partEnds_length, List.length_take, List.length_drop, hDlen]; omega
+      rw [List.length_append, partEnds_length, List.length_take, List.length_drop, hDlen]; wr_omega
     have hsetH : (partEnds cur0 (chunks.take i) ++ D.drop i).set i (cur0 + (i + 1) * chunkLen) =
         partEnds cur0 (chunks.take (i + 1)) ++ D.drop (i + 1) := by
-      rw [list_set_pref_at_ec (by rw [partEnds_length, List.length_take]; omega)
+      rw [list_set_pref_at_ec (by rw [partEnds_length, List.length_take]; wr_omega)
           (by rw [hDlen]; exact hi),
         htake_succ, partEnds_snoc]
       congr 2; congr 1
-      rw [← List.length_flatten, htakeL i (by omega), hciL, Nat.succ_mul]; omega
+      rw [← List.length_flatten, htakeL i (by wr_omega), hciL, Nat.succ_mul]; wr_omega
     have hcost_step : (chunks.length - i) * chunkLen =
         (chunks.length - (i + 1)) * chunkLen + chunkLen := by
-      have : chunks.length - i = (chunks.length - (i + 1)) + 1 := by omega
+      have : chunks.length - i = (chunks.length - (i + 1)) + 1 := by wr_omega
       rw [this, Nat.succ_mul]
     sep_apply hsrc_sp
     sep_apply hfree_sp
@@ -371,12 +371,12 @@ public theorem l107EmitFixedChunks_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         Assn.list (outP + (cur0 + i * chunkLen)) ci =
         Assn.list (outP + cur0) (chunks.take (i + 1)).flatten := by
       rw [htake_succ, List.flatten_append, List.flatten_singleton, Assn.list_append,
-        htakeL i (by omega), show outP + cur0 + i * chunkLen = outP + (cur0 + i * chunkLen) by omega]
+        htakeL i (by wr_omega), show outP + cur0 + i * chunkLen = outP + (cur0 + i * chunkLen) by wr_omega]
     sep_apply hmerge
     sep_step
     sep_step
     · subst cur
-      rw [show cur0 + i * chunkLen + chunkLen = cur0 + (i + 1) * chunkLen by rw [Nat.succ_mul]; omega]
+      rw [show cur0 + i * chunkLen + chunkLen = cur0 + (i + 1) * chunkLen by rw [Nat.succ_mul]; wr_omega]
       exact hsetH
   · have htake_all : chunks.take cnt = chunks := List.take_length
     have hD0 : D.drop cnt = [] := by simp [D]

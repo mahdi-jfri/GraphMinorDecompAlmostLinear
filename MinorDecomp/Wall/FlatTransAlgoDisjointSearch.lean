@@ -92,6 +92,8 @@ theorem flatSearchDisjoint_meets {w : ℕ} {p : Program} {f edgeP resetP compone
     Meets w p f ((flatSearchDisjointSpec w).withCost fun x _ =>
       2000 * x.1.n + 2000 * x.1.m + 3000) := by
   sep_enter ⟨G, barrier, labels, columns⟩ with hG hbar hlabels hcols hfit hcap hm hspace hw
+  -- edge cell count fits in a word
+  have hm' : G.edges.length + G.edges.length < 2 ^ w := hm
   have hedges : ∀ e ∈ G.edges, e.1 < labels.length ∧ e.2 < labels.length ∧
       labels.getD e.1 0 ≤ columns.length ∧ labels.getD e.2 0 ≤ columns.length := by
     intro e he
@@ -105,8 +107,8 @@ theorem flatSearchDisjoint_meets {w : ℕ} {p : Program} {f edgeP resetP compone
       exact List.getElem_mem hi
     have hpair := h_3 hi
     have hCellLen := length_edgeCells G.edges
-    have hU := edgeCells_getElem_fst hi (by rw [length_edgeCells]; omega)
-    have hV := edgeCells_getElem_snd hi (by rw [length_edgeCells]; omega)
+    have hU := edgeCells_getElem_fst hi (by rw [length_edgeCells]; wr_omega)
+    have hV := edgeCells_getElem_snd hi (by rw [length_edgeCells]; wr_omega)
     sep_apply Assn.block_succ pair 1
     sep_apply Assn.block_succ (pair + 1) 0
     simp only [Assn.block_zero]
@@ -153,16 +155,16 @@ theorem flatSearchDisjoint_meets {w : ℕ} {p : Program} {f edgeP resetP compone
       simp only [ite_eq_left hcond_1]
       sep_run
       exact fun _ => ⟨hLeft, hRight, hpairData.1, hEscape⟩
-    · have hfound : found = count := by omega
+    · have hfound : found = count := by wr_omega
       have hnoEdge : ∀ e < G.m, ¬ FlatAvailablePair labels columns
           (G.edges.getD e (0, 0)).1 (G.edges.getD e (0, 0)).2 := by
         intro e he
-        exact h_4 e (by omega)
+        exact h_4 e (by wr_omega)
       have hnoWide : ∀ c < count, ¬ (low.getD c 0 + 1 < high.getD c 0) := by
         intro c hc hw
-        have hle := h_10 c (by omega)
-        omega
-      simp only [ite_eq_right (by omega : ¬ found < count)]
+        have hle := h_10 c (by wr_omega)
+        wr_omega
+      simp only [ite_eq_right (by wr_omega : ¬ found < count)]
       sep_run
       exact fun _ => ⟨hnoEdge, count, componentLabels, rows, low, high, lowSite, highSite,
         h_5, h_7, hnoWide⟩

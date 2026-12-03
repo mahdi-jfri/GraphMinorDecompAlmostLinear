@@ -41,19 +41,19 @@ private lemma free_split_stage_e (hp S : ℕ) :
   intro pBuf
   have h1 : 16 + 3203 * S =
       3 + (4 + (1 + (2 + (4 + (2 +
-        (560 * S + (210 * S + (2111 * S + (S + (S + (20 * S + 300 * S))))))))))) := by omega
+        (560 * S + (210 * S + (2111 * S + (S + (S + (20 * S + 300 * S))))))))))) := by wr_omega
   rw [h1, free_add, free_add, free_add, free_add, free_add, free_add,
     free_add, free_add, free_add, free_add, free_add, free_add]
-  have e1 : hp + 3 + 4 = hp + 7 := by omega
-  have e2 : hp + 7 + 1 = hp + 8 := by omega
-  have e3 : hp + 8 + 2 = hp + 10 := by omega
-  have e4 : hp + 10 + 4 = hp + 14 := by omega
+  have e1 : hp + 3 + 4 = hp + 7 := by wr_omega
+  have e2 : hp + 7 + 1 = hp + 8 := by wr_omega
+  have e3 : hp + 8 + 2 = hp + 10 := by wr_omega
+  have e4 : hp + 10 + 4 = hp + 14 := by wr_omega
   have e5 : hp + 14 + 2 = pBuf := rfl
-  have e6 : pBuf + 560 * S + 210 * S = pBuf + 770 * S := by omega
-  have e7 : pBuf + 770 * S + 2111 * S = pBuf + 2881 * S := by omega
-  have e8 : pBuf + 2881 * S + S = pBuf + 2882 * S := by omega
-  have e9 : pBuf + 2882 * S + S = pBuf + 2883 * S := by omega
-  have e10 : pBuf + 2883 * S + 20 * S = pBuf + 2903 * S := by omega
+  have e6 : pBuf + 560 * S + 210 * S = pBuf + 770 * S := by wr_omega
+  have e7 : pBuf + 770 * S + 2111 * S = pBuf + 2881 * S := by wr_omega
+  have e8 : pBuf + 2881 * S + S = pBuf + 2882 * S := by wr_omega
+  have e9 : pBuf + 2882 * S + S = pBuf + 2883 * S := by wr_omega
+  have e10 : pBuf + 2883 * S + 20 * S = pBuf + 2903 * S := by wr_omega
   rw [e1, e2, e3, e4, e5, e6, e7, e8, e9, e10]
   ac_rfl
 
@@ -71,7 +71,7 @@ private noncomputable def readSizeDirectSpec (w : ℕ) : Spec LhRunHostCtx where
 
 private lemma readSize_arith {w hp S : ℕ} (hS12 : 12 ≤ S)
     (hHeap : hp + (16 + 3203 * S) < 2 ^ w) :
-    S < 2 ^ w ∧ 48 < 2 ^ w := by omega
+    S < 2 ^ w ∧ 48 < 2 ^ w := by wr_omega
 
 private lemma readSizeDirect_meets {w : ℕ} {p : Program} {readSizeP : ℕ}
     (hRS : Meets w p readSizeP ((lhRunHostReadSizeSpec w).withCost fun _ _ =>
@@ -158,7 +158,7 @@ private lemma lhRunHost_arith {w hp S : ℕ} (hS12 : 12 ≤ S)
     hp + 16 < 2 ^ w ∧ 3203 * S < 2 ^ w ∧
     (hp + 16) + 3203 * S < 2 ^ w ∧
     (hp + 16) + 3203 * S = hp + (16 + 3203 * S) := by
-  omega
+  wr_omega
 
 private lemma getElem_of_getD_eq {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
     l[i]'hi = v := by

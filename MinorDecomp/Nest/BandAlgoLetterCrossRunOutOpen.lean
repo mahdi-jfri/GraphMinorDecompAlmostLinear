@@ -138,18 +138,18 @@ end
 private lemma list_take_rep_set_fwd (xs : List ℕ) {i : ℕ} (hi : i < xs.length) :
     (xs.take i ++ List.replicate (xs.length - i) 0).set i (xs[i]'hi) =
       xs.take (i + 1) ++ List.replicate (xs.length - (i + 1)) 0 := by
-  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by omega) (xs[i]'hi)
+  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by wr_omega) (xs[i]'hi)
   rw [List.length_take_of_le (le_of_lt hi)] at h
-  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by omega]
+  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by wr_omega]
 
 private lemma list_take_rep_set_rev (xs : List ℕ) {i : ℕ} (hi : i < xs.length) :
-    (xs.reverse.take i ++ List.replicate (xs.length - i) 0).set i (xs[xs.length - 1 - i]'(by omega)) =
+    (xs.reverse.take i ++ List.replicate (xs.length - i) 0).set i (xs[xs.length - 1 - i]'(by wr_omega)) =
       xs.reverse.take (i + 1) ++ List.replicate (xs.length - (i + 1)) 0 := by
   have hrev : xs.reverse.length = xs.length := List.length_reverse
-  have hget : xs.reverse[i]'(by omega) = xs[xs.length - 1 - i]'(by omega) :=
-    List.getElem_reverse (by omega)
+  have hget : xs.reverse[i]'(by wr_omega) = xs[xs.length - 1 - i]'(by wr_omega) :=
+    List.getElem_reverse (by wr_omega)
   rw [← hget]
-  have h := list_take_rep_set_fwd xs.reverse (i := i) (by omega)
+  have h := list_take_rep_set_fwd xs.reverse (i := i) (by wr_omega)
   simpa only [hrev] using h
 
 private lemma list_take_rep_done (xs : List ℕ) :
@@ -164,43 +164,43 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hRL hSL hr30 hr31 hr32 hr33 hr19 hr21 hr35 hr37 hs2 hs3 hs47 hs48
     hopLt hpR hpS hpG1 hpL hpG2 hpIR hpOp hpPo hw4
   dsimp only [lcRunOutOpeningCost]
-  set op := lcRunOutOpeningList x
+  wr_set op := lcRunOutOpeningList x
   have hopLen : op.length = 4 + x.inG1.length + x.inL.length + x.inG2.length + x.inR.length := by
     simp only [op, lcRunOutOpeningList, List.length_append, List.length_cons, List.length_nil,
       List.length_reverse]
-    omega
+    wr_omega
   have hx1Lt : x.x1 < 2 ^ w := by
-    have := hopLt x.x1 (by simp [op, lcRunOutOpeningList]); omega
+    have := hopLt x.x1 (by simp [op, lcRunOutOpeningList]); wr_omega
   have hxRLt : x.xR < 2 ^ w := by
-    have := hopLt x.xR (by simp [op, lcRunOutOpeningList]); omega
+    have := hopLt x.xR (by simp [op, lcRunOutOpeningList]); wr_omega
   have hyRLt : x.yR < 2 ^ w := by
-    have := hopLt x.yR (by simp [op, lcRunOutOpeningList]); omega
+    have := hopLt x.yR (by simp [op, lcRunOutOpeningList]); wr_omega
   have hy1Lt : x.y1 < 2 ^ w := by
-    have := hopLt x.y1 (by simp [op, lcRunOutOpeningList]); omega
-  have hgetR : ∀ k (hk : k < 38), x.rectDesc[k]'(by omega) = x.rectDesc.getD k 0 := fun k hk =>
-    (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hgetS : ∀ k (hk : k < 75), x.spDesc[k]'(by omega) = x.spDesc.getD k 0 := fun k hk =>
-    (List.getD_eq_getElem _ 0 (by omega)).symm
+    have := hopLt x.y1 (by simp [op, lcRunOutOpeningList]); wr_omega
+  have hgetR : ∀ k (hk : k < 38), x.rectDesc[k]'(by wr_omega) = x.rectDesc.getD k 0 := fun k hk =>
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hgetS : ∀ k (hk : k < 75), x.spDesc[k]'(by wr_omega) = x.spDesc.getD k 0 := fun k hk =>
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   -- Load 12 fields from rectDesc and spDesc
-  sep_step; obtain rfl : x1 = x.x1 := by rw [hx1, hgetR 30 (by omega), hr30]
-  sep_step; obtain rfl : xR = x.xR := by rw [hxR, hgetR 31 (by omega), hr31]
-  sep_step; obtain rfl : yR = x.yR := by rw [hyR, hgetR 32 (by omega), hr32]
-  sep_step; obtain rfl : y1 = x.y1 := by rw [hy1, hgetR 33 (by omega), hr33]
-  sep_step; obtain rfl : pR = pInR := Eq.symm (by rw [hpInR, hgetR 19 (by omega), hr19])
-  sep_step; obtain rfl : pL = pInL := Eq.symm (by rw [hpInL, hgetR 21 (by omega), hr21])
-  sep_step; obtain rfl : lenR = x.inR.length := by rw [hlenR, hgetR 35 (by omega), hr35]
-  sep_step; obtain rfl : lenL = x.inL.length := by rw [hlenL, hgetR 37 (by omega), hr37]
-  sep_step; obtain rfl : pG1 = pInG1 := Eq.symm (by rw [hpInG1, hgetS 2 (by omega), hs2])
-  sep_step; obtain rfl : pG2 = pInG2 := Eq.symm (by rw [hpInG2, hgetS 3 (by omega), hs3])
-  sep_step; obtain rfl : lenG1 = x.inG1.length := by rw [hlenG1, hgetS 47 (by omega), hs47]
-  sep_step; obtain rfl : lenG2 = x.inG2.length := by rw [hlenG2, hgetS 48 (by omega), hs48]
-  set a1 := pOpening + 1
-  set a2 := a1 + x.inG1.length
-  set a3 := a2 + 1
-  set a4 := a3 + x.inL.length
-  set a5 := a4 + 1
-  set a6 := a5 + x.inG2.length
-  set a7 := a6 + 1
+  sep_step; obtain rfl : x1 = x.x1 := by rw [hx1, hgetR 30 (by wr_omega), hr30]
+  sep_step; obtain rfl : xR = x.xR := by rw [hxR, hgetR 31 (by wr_omega), hr31]
+  sep_step; obtain rfl : yR = x.yR := by rw [hyR, hgetR 32 (by wr_omega), hr32]
+  sep_step; obtain rfl : y1 = x.y1 := by rw [hy1, hgetR 33 (by wr_omega), hr33]
+  sep_step; obtain rfl : pR = pInR := Eq.symm (by rw [hpInR, hgetR 19 (by wr_omega), hr19])
+  sep_step; obtain rfl : pL = pInL := Eq.symm (by rw [hpInL, hgetR 21 (by wr_omega), hr21])
+  sep_step; obtain rfl : lenR = x.inR.length := by rw [hlenR, hgetR 35 (by wr_omega), hr35]
+  sep_step; obtain rfl : lenL = x.inL.length := by rw [hlenL, hgetR 37 (by wr_omega), hr37]
+  sep_step; obtain rfl : pG1 = pInG1 := Eq.symm (by rw [hpInG1, hgetS 2 (by wr_omega), hs2])
+  sep_step; obtain rfl : pG2 = pInG2 := Eq.symm (by rw [hpInG2, hgetS 3 (by wr_omega), hs3])
+  sep_step; obtain rfl : lenG1 = x.inG1.length := by rw [hlenG1, hgetS 47 (by wr_omega), hs47]
+  sep_step; obtain rfl : lenG2 = x.inG2.length := by rw [hlenG2, hgetS 48 (by wr_omega), hs48]
+  wr_set a1 := pOpening + 1
+  wr_set a2 := a1 + x.inG1.length
+  wr_set a3 := a2 + 1
+  wr_set a4 := a3 + x.inL.length
+  wr_set a5 := a4 + 1
+  wr_set a6 := a5 + x.inG2.length
+  wr_set a7 := a6 + 1
   have hrep1 : ∀ a v, Assn.list a ((List.replicate 1 0).set 0 v) = Assn.list a [v] := fun _ _ => rfl
   sep_apply (show Assn.free pOpening op.length =
       Assn.free pOpening 1 * Assn.free a1 x.inG1.length *
@@ -209,16 +209,16 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.free a6 1 * Assn.free a7 x.inR.length by
     rw [hopLen]
     rw [show 4 + x.inG1.length + x.inL.length + x.inG2.length + x.inR.length =
-        ((((((1 + x.inG1.length) + 1) + x.inL.length) + 1) + x.inG2.length) + 1) + x.inR.length by omega]
+        ((((((1 + x.inG1.length) + 1) + x.inL.length) + 1) + x.inG2.length) + 1) + x.inR.length by wr_omega]
     simp only [assn_free_split]
-    have h1 : pOpening + 1 = a1 := by omega
-    have h2 : pOpening + (1 + x.inG1.length) = a2 := by omega
-    have h3 : pOpening + (1 + x.inG1.length + 1) = a3 := by omega
-    have h4 : pOpening + (1 + x.inG1.length + 1 + x.inL.length) = a4 := by omega
-    have h5 : pOpening + (1 + x.inG1.length + 1 + x.inL.length + 1) = a5 := by omega
-    have h6 : pOpening + (1 + x.inG1.length + 1 + x.inL.length + 1 + x.inG2.length) = a6 := by omega
+    have h1 : pOpening + 1 = a1 := by wr_omega
+    have h2 : pOpening + (1 + x.inG1.length) = a2 := by wr_omega
+    have h3 : pOpening + (1 + x.inG1.length + 1) = a3 := by wr_omega
+    have h4 : pOpening + (1 + x.inG1.length + 1 + x.inL.length) = a4 := by wr_omega
+    have h5 : pOpening + (1 + x.inG1.length + 1 + x.inL.length + 1) = a5 := by wr_omega
+    have h6 : pOpening + (1 + x.inG1.length + 1 + x.inL.length + 1 + x.inG2.length) = a6 := by wr_omega
     have h7 : pOpening + (1 + x.inG1.length + 1 + x.inL.length + 1 + x.inG2.length + 1) = a7 := by
-      omega
+      wr_omega
     rw [h1, h2, h3, h4, h5, h6, h7])
   -- Write xR and copy inG1
   sep_step
@@ -245,7 +245,7 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.free pPorts x.nVerts]⟩) with v0
   · sep_step
     sep_step
-    rw [hv, list_take_rep_set_fwd x.inG1 (by omega)]
+    rw [hv, list_take_rep_set_fwd x.inG1 (by wr_omega)]
   · rw [list_take_rep_done]
     -- Write y1 and copy inL
     sep_step; obtain rfl : o2 = a2 := ho2
@@ -271,7 +271,7 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.free pPorts x.nVerts]⟩) with v0
     · sep_step
       sep_step
-      rw [hv, list_take_rep_set_fwd x.inL (by omega)]
+      rw [hv, list_take_rep_set_fwd x.inL (by wr_omega)]
     · rw [list_take_rep_done]
       -- Write x1 and copy inG2.reverse
       sep_step; obtain rfl : o4 = a4 := ho4
@@ -297,7 +297,7 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
           Assn.free pPorts x.nVerts]⟩) with v0
       · sep_step
         sep_step
-        rw [hv, list_take_rep_set_rev x.inG2 (by omega)]
+        rw [hv, list_take_rep_set_rev x.inG2 (by wr_omega)]
       · rw [show x.inG2.reverse.take x.inG2.length ++ List.replicate (x.inG2.length - x.inG2.length) 0 =
             x.inG2.reverse by simp]
         -- Write yR and copy inR.reverse
@@ -324,7 +324,7 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
             Assn.free pPorts x.nVerts]⟩) with v0
         · sep_step
           sep_step
-          rw [hv, list_take_rep_set_rev x.inR (by omega)]
+          rw [hv, list_take_rep_set_rev x.inR (by wr_omega)]
         · rw [show x.inR.reverse.take x.inR.length ++ List.replicate (x.inR.length - x.inR.length) 0 =
               x.inR.reverse by simp]
           -- Recombine opening into single Assn.list pOpening op
@@ -334,16 +334,16 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
               Assn.list pOpening op by
             simp only [op, lcRunOutOpeningList, Assn.list_append, List.length_append,
               List.length_cons, List.length_nil, List.length_reverse]
-            have h1 : a1 = pOpening + (0 + 1) := by omega
-            have h2 : a2 = pOpening + (0 + 1 + x.inG1.length) := by omega
-            have h3 : a3 = pOpening + (0 + 1 + x.inG1.length + (0 + 1)) := by omega
-            have h4 : a4 = pOpening + (0 + 1 + x.inG1.length + (0 + 1) + x.inL.length) := by omega
+            have h1 : a1 = pOpening + (0 + 1) := by wr_omega
+            have h2 : a2 = pOpening + (0 + 1 + x.inG1.length) := by wr_omega
+            have h3 : a3 = pOpening + (0 + 1 + x.inG1.length + (0 + 1)) := by wr_omega
+            have h4 : a4 = pOpening + (0 + 1 + x.inG1.length + (0 + 1) + x.inL.length) := by wr_omega
             have h5 : a5 = pOpening + (0 + 1 + x.inG1.length + (0 + 1) + x.inL.length + (0 + 1)) := by
-              omega
+              wr_omega
             have h6 : a6 = pOpening + (0 + 1 + x.inG1.length + (0 + 1) + x.inL.length + (0 + 1) +
-                x.inG2.length) := by omega
+                x.inG2.length) := by wr_omega
             have h7 : a7 = pOpening + (0 + 1 + x.inG1.length + (0 + 1) + x.inL.length + (0 + 1) +
-                x.inG2.length + (0 + 1)) := by omega
+                x.inG2.length + (0 + 1)) := by wr_omega
             rw [h1, h2, h3, h4, h5, h6, h7])
           sep_step
           -- Zero pPorts
@@ -375,7 +375,7 @@ public theorem lcRunOutOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
                 Assn.list pG1 x.inG1, Assn.list pL x.inL,
                 Assn.list pG2 x.inG2, Assn.list pR x.inR,
                 Assn.list pOpening op, Assn.list pPorts (markListMask x.nVerts (op.take i))]⟩) with v0
-            · have hi : i < op.length := by omega
+            · have hi : i < op.length := by wr_omega
               have hvi : op[i]'hi < x.nVerts := hopLt _ (List.getElem_mem hi)
               have hML : (markListMask x.nVerts (op.take i)).length = x.nVerts := by
                 simp [markListMask]

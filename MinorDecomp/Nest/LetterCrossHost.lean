@@ -231,7 +231,7 @@ private theorem cell_shared (i j : Fin D.allCells.length) (hij : i ≠ j) {v : �
       ⟨ki, pi, hpi, hi1, hiEq, hki⟩ | ⟨ki, pi, hpi, hi1, hiEq, hki⟩ <;>
   rcases D.idx_classify j with ⟨hj0, hjEq⟩ | ⟨tj, pj, hpj, hj1, hjEq, htj⟩ |
       ⟨kj, pj, hpj, hj1, hjEq, hkj⟩ | ⟨kj, pj, hpj, hj1, hjEq, hkj⟩
-  · exact absurd (by omega) hne
+  · exact absurd (by wr_omega) hne
   · rw [hiEq] at hvi; exact (D.isNode_iff v).mpr (Or.inr (Or.inr (I.mem_topList_isNode_nearMap hvi)))
   · rw [hiEq] at hvi; exact (D.isNode_iff v).mpr (Or.inr (Or.inr (I.mem_topList_isNode_nearMap hvi)))
   · rw [hiEq] at hvi; exact (D.isNode_iff v).mpr (Or.inr (Or.inr (I.mem_topList_isNode_nearMap hvi)))
@@ -239,7 +239,7 @@ private theorem cell_shared (i j : Fin D.allCells.length) (hij : i ≠ j) {v : �
   · rw [hiEq, (D.nearCellOf_pve ti).2.1] at hvi; rw [hjEq, (D.nearCellOf_pve tj).2.1] at hvj
     have htne : ti ≠ tj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     have hport := sph.cell_np _ (List.getElem_mem ti.2) v hvi (sph.cell_sh ti tj htne v hvi hvj)
     obtain ⟨z, hz, hlz⟩ := (sph.refs ti).port_in_faceA v hport
     exact (D.isNode_iff v).mpr (Or.inr (Or.inr
@@ -270,7 +270,7 @@ private theorem cell_shared (i j : Fin D.allCells.length) (hij : i ≠ j) {v : �
   · rw [hiEq, (D.farACellOf_pve ki).2.1] at hvi; rw [hjEq, (D.farACellOf_pve kj).2.1] at hvj
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact hfrom_farA_cell ki hki hvi (I.Ma.cell_sh ki kj hkne v hvi hvj)
   · rw [hiEq, (D.farACellOf_pve ki).2.1] at hvi; rw [hjEq, (D.farRCellOf_pve kj).2.1] at hvj
     exact hfrom_farA_cell ki hki hvi
@@ -289,7 +289,7 @@ private theorem cell_shared (i j : Fin D.allCells.length) (hij : i ≠ j) {v : �
   · rw [hiEq, (D.farRCellOf_pve ki).2.1] at hvi; rw [hjEq, (D.farRCellOf_pve kj).2.1] at hvj
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact hfrom_farR_cell ki hki hvi (I.Mr.cell_sh ki kj hkne v hvi hvj)
 
 private noncomputable def toLetterHost (D : LetterCrossHostInput.CrossHostMapData I) :

@@ -39,10 +39,10 @@ lemma lcRecCost_child₂ {G : HGraph ℕ ℕ} {I I' X : List ℕ} {s kB r p T : 
     calc I'.length * (r + 1) ≤ (2 * T) * (r + 1) := Nat.mul_le_mul_right _ hl
       _ = 2 * (T * (r + 1)) := by ring
   have h3 : lcBound G s kB I' X ≤ chipTreeMaxNodes (s - lcInner G I) (kB + 1 - X.length) :=
-    chipTreeMaxNodes_mono (by omega) le_rfl
+    chipTreeMaxNodes_mono (by wr_omega) le_rfl
   have h4 := Nat.mul_le_mul_right (lcNodeCost s kB r p T) h3
   unfold lcRecCost lcChild₂Bound
-  omega
+  wr_omega
 
 /-- **The credits of a call that branches.** -/
 lemma lcRec_credit {G : HGraph ℕ ℕ} {I X : List ℕ} {v s kB r p T : ℕ}
@@ -53,12 +53,12 @@ lemma lcRec_credit {G : HGraph ℕ ℕ} {I X : List ℕ} {v s kB r p T : ℕ}
   obtain ⟨a, ha⟩ : ∃ a, s - lcInner G I = a := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, kB - X.length = b := ⟨_, rfl⟩
   have hB : lcBound G s kB I X = chipTreeMaxNodes (a + 1) (b + 1) := by
-    unfold lcBound; congr 1 <;> omega
+    unfold lcBound; congr 1 <;> wr_omega
   have hB1 : lcBound G s kB I (X ++ [v]) = chipTreeMaxNodes (a + 1) b := by
-    simp only [lcBound, List.length_append, List.length_singleton]; congr 1 <;> omega
+    simp only [lcBound, List.length_append, List.length_singleton]; congr 1 <;> wr_omega
   have hC : chipTreeMaxNodes (s - lcInner G I) (kB + 1 - X.length) =
       chipTreeMaxNodes a (b + 1) := by
-    rw [ha, show kB + 1 - X.length = b + 1 by omega]
+    rw [ha, show kB + 1 - X.length = b + 1 by wr_omega]
   have hstep := chipTreeMaxNodes_step a b
   have h1 := edgeSetWork_le_of_rank hr
   have h2 : I.length * (r + 1) ≤ T * (r + 1) := Nat.mul_le_mul_right _ hIT
@@ -69,7 +69,7 @@ lemma lcRec_credit {G : HGraph ℕ ℕ} {I X : List ℕ} {v s kB r p T : ℕ}
   unfold lcRecCost lcChild₂Bound lcLeafCost lcSecondCost lcPickCost
   rw [← hn, hB, hB1, hC, hm]
   unfold lcNodeCost at hn
-  omega
+  wr_omega
 
 /-- A call that does not branch has enough credits. -/
 lemma lcLeafCost_le_rec (G : HGraph ℕ ℕ) (I X : List ℕ) (s kB r p T : ℕ) :
@@ -78,9 +78,9 @@ lemma lcLeafCost_le_rec (G : HGraph ℕ ℕ) (I X : List ℕ) (s kB r p T : ℕ)
   have h : lcNodeCost s kB r p T ≤ lcBound G s kB I X * lcNodeCost s kB r p T :=
     Nat.le_mul_of_pos_left _ hB
   have hn : lcViolBound T s r p + lcPickCost s kB T + 1000 ≤ lcNodeCost s kB r p T := by
-    unfold lcNodeCost lcPickCost; omega
+    unfold lcNodeCost lcPickCost; wr_omega
   unfold lcRecCost lcLeafCost
-  omega
+  wr_omega
 
 /-- The second call has room for its output. -/
 lemma lcRec_room {G : HGraph ℕ ℕ} {I X orest : List ℕ} {v s kB T : ℕ} {n : ℕ}
@@ -91,12 +91,12 @@ lemma lcRec_room {G : HGraph ℕ ℕ} {I X orest : List ℕ} {v s kB T : ℕ} {n
   obtain ⟨a, ha⟩ : ∃ a, s - lcInner G I = a := ⟨_, rfl⟩
   obtain ⟨b, hb⟩ : ∃ b, kB - X.length = b := ⟨_, rfl⟩
   have hB : lcBound G s kB I X = chipTreeMaxNodes (a + 1) (b + 1) := by
-    unfold lcBound; congr 1 <;> omega
+    unfold lcBound; congr 1 <;> wr_omega
   have hB1 : lcBound G s kB I (X ++ [v]) = chipTreeMaxNodes (a + 1) b := by
-    simp only [lcBound, List.length_append, List.length_singleton]; congr 1 <;> omega
+    simp only [lcBound, List.length_append, List.length_singleton]; congr 1 <;> wr_omega
   have hC : chipTreeMaxNodes (s - lcInner G I) (kB + 1 - X.length) =
       chipTreeMaxNodes a (b + 1) := by
-    rw [ha, show kB + 1 - X.length = b + 1 by omega]
+    rw [ha, show kB + 1 - X.length = b + 1 by wr_omega]
   have hstep := chipTreeMaxNodes_step a b
   have hm : chipTreeMaxNodes (a + 1) (b + 1) * (T + 1) =
       (T + 1) + chipTreeMaxNodes a (b + 1) * (T + 1) + chipTreeMaxNodes (a + 1) b * (T + 1) := by
@@ -104,7 +104,7 @@ lemma lcRec_room {G : HGraph ℕ ℕ} {I X orest : List ℕ} {v s kB T : ℕ} {n
   rw [hB, hm] at hout
   rw [hB1] at hn
   rw [List.length_drop, hC]
-  omega
+  wr_omega
 
 lemma lcEnc_out (W orest : List ℕ) (As₁ As₂ : List (List ℕ)) :
     W ++ lcEnc As₁ ++ lcEnc As₂ ++ (orest.drop (lcEnc As₁).length).drop (lcEnc As₂).length =

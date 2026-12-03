@@ -69,7 +69,7 @@ theorem rendition_encode_length_eq (R : Rendition) :
   rw [rendition_encode_parts]
   simp only [List.length_append, List.length_cons, List.length_nil,
     rendT0_length, rendT1_length, rendT2_length, rendLab_length]
-  omega
+  wr_omega
 
 theorem diskMap_encode_props {S : Society} {B : Finset ℕ} {R : Rendition}
     (hR : R.IsRendition S) (hDM : IsDiskMap S B R) :
@@ -87,7 +87,7 @@ theorem diskMap_encode_props {S : Society} {B : Finset ℕ} {R : Rendition}
     have hlt : v < S.graph.n := hR.2.2.1 v ⟨z, hl⟩
     have hfl : LiftInputData.flagLab R z = v := by simp [LiftInputData.flagLab, hl]
     have hgl : (rendLab R).getD z.1 0 = v + 1 := by rw [rendLab_getD, hl]
-    exact ⟨by rw [hfl], by rw [hgl, hfl], by omega, by omega⟩
+    exact ⟨by rw [hfl], by rw [hgl, hfl], by wr_omega, by wr_omega⟩
 
 theorem cell_bounds_of_rendition {S : Society} {R : Rendition}
     (hR : R.IsRendition S) :
@@ -153,7 +153,7 @@ theorem phase1_S_cap_encode (D : LiftInputData) :
   rw [hS]
   simp only [List.length_append, List.length_cons, List.length_nil,
     length_liftFlatPairs, List.length_map, hm]
-  omega
+  wr_omega
 
 /-! ## Section 3: `Disk` output extraction -/
 
@@ -178,7 +178,7 @@ theorem disk_result_extract (D : LiftInputData) (hD : D.IsValid)
     obtain ⟨hDCS, hDM⟩ := h4 hΩ4
     have hSz := D.S_cap_algo_size_le hD
     have hEncLe : R_cap.encode.length ≤ 7 * C_disk * (D.inputSize + 1) := by
-      have h1 : D.S_cap_algo.size + 1 ≤ 7 * (D.inputSize + 1) := by omega
+      have h1 : D.S_cap_algo.size + 1 ≤ 7 * (D.inputSize + 1) := by wr_omega
       calc R_cap.encode.length ≤ C_disk * (D.S_cap_algo.size + 1) := hLen
         _ ≤ C_disk * (7 * (D.inputSize + 1)) := Nat.mul_le_mul_left C_disk h1
         _ = 7 * C_disk * (D.inputSize + 1) := by ring
@@ -195,29 +195,29 @@ theorem phase2_isRemV_iff (D : LiftInputData) (hD : D.IsValid)
     (∀ v < D.J.n, isRemV.getD v 0 ≠ 0 ↔ D.isRemVAlgo v = true) := by
   have hArr := hD.2.2.2.2.2.2.2.2.2.2
   dsimp only
-  set isRem1 := markRemPrivPrefix D.ownerVJ extArr (List.replicate D.J.n 0) D.J.n
-  set isRemV := markRemPortsPrefix D.portsList extArr isRem1 D.k
+  wr_set isRem1 := markRemPrivPrefix D.ownerVJ extArr (List.replicate D.J.n 0) D.J.n
+  wr_set isRemV := markRemPortsPrefix D.portsList extArr isRem1 D.k
   have hlen1 : isRem1.length = D.J.n := by rw [markRemPrivPrefix_length, List.length_replicate]
   have hlenV : isRemV.length = D.J.n := by rw [markRemPortsPrefix_length, hlen1]
   refine ⟨hlenV, fun v hv => ?_⟩
-  rw [markRemPortsPrefix_getD _ _ _ D.k v (by omega),
+  rw [markRemPortsPrefix_getD _ _ _ D.k v (by wr_omega),
     markRemPrivPrefix_getD _ _ _ D.J.n v (by simp; exact hv)]
   have h0 : (List.replicate D.J.n 0).getD v 0 = 0 := by
     rw [List.getD_eq_getElem _ _ (by simp; exact hv), List.getElem_replicate]
   rw [h0]
   have how_le : D.ownerVJ.getD v 0 ≤ D.k := by
     by_cases hR : v ∈ D.R
-    · have := (hArr.2.2.2.2.2.1 v hv).1.mpr hR; omega
+    · have := (hArr.2.2.2.2.2.1 v hv).1.mpr hR; wr_omega
     · rcases D.A_J.vert_cover v hv with hR' | ⟨i, x, hx, hxv⟩
       · exact (hR hR').elim
-      · have := ((hArr.2.2.2.2.2.1 v hv).2 i).mpr ⟨hR, x, hx, hxv⟩; omega
+      · have := ((hArr.2.2.2.2.2.1 v hv).2 i).mpr ⟨hR, x, hx, hxv⟩; wr_omega
   have hpriv_iff : (v < D.J.n ∧ 0 < D.ownerVJ.getD v 0 ∧ extArr.getD (D.ownerVJ.getD v 0 - 1) 0 = 0) ↔
       (0 < D.ownerVJ.getD v 0 ∧ D.extFlag (D.ownerVJ.getD v 0 - 1) = false) := by
     constructor
     · rintro ⟨_, hpos, he0⟩
-      exact ⟨hpos, (hext_iff _ (by omega)).mp he0⟩
+      exact ⟨hpos, (hext_iff _ (by wr_omega)).mp he0⟩
     · rintro ⟨hpos, hef⟩
-      exact ⟨hv, hpos, (hext_iff _ (by omega)).mpr hef⟩
+      exact ⟨hv, hpos, (hext_iff _ (by wr_omega)).mpr hef⟩
   have hports_iff : (∃ i < D.k, extArr.getD i 0 = 0 ∧ v ∈ D.portsList.getD i []) ↔
       (∃ i < D.k, D.extFlag i = false ∧ v ∈ D.portsList.getD i []) := by
     constructor
@@ -245,13 +245,13 @@ theorem phase2_isMark_iff (D : LiftInputData)
     isMark2.length = D.nCap ∧
     (∀ v < D.nCap, (isMark2.getD v 0 ≠ 0 ↔ D.isMarkAlgo R_cap v = true) ∧
       (isMark2.getD v 0 = 0 ↔ D.isMarkAlgo R_cap v = false)) := by
-  have hnJ_le : D.J.n ≤ D.nCap := by unfold LiftInputData.nCap; omega
+  have hnJ_le : D.J.n ≤ D.nCap := by unfold LiftInputData.nCap; wr_omega
   dsimp only
-  set isMark0 := isRemV ++ List.replicate (D.nCap - D.J.n) 0
-  set isMark1 := markListFun D.cH.ports 1 isMark0
-  set isMark2 := (markCellsRemPrefix R_cap.cells D.capKind isRemV isMark1
+  wr_set isMark0 := isRemV ++ List.replicate (D.nCap - D.J.n) 0
+  wr_set isMark1 := markListFun D.cH.ports 1 isMark0
+  wr_set isMark2 := (markCellsRemPrefix R_cap.cells D.capKind isRemV isMark1
     (List.replicate D.nCap 0) D.J.n R_cap.cells.length).1
-  have hm0_len : isMark0.length = D.nCap := by simp [isMark0, hRem_len]; omega
+  have hm0_len : isMark0.length = D.nCap := by simp [isMark0, hRem_len]; wr_omega
   have hm1_len : isMark1.length = D.nCap := by rw [markListFun_length, hm0_len]
   have hseen0 : ∀ v < (List.replicate D.nCap 0).length, (List.replicate D.nCap 0).getD v 0 = 0 := by
     intro v hv; rw [List.getD_eq_getElem _ _ hv, List.getElem_replicate]
@@ -275,17 +275,17 @@ theorem phase2_isMark_iff (D : LiftInputData)
         exact Or.inl ⟨v, hv, hvJ, (hRem_iff v hvJ).mpr hrv, hvp⟩
   refine ⟨hm2_len, fun v hv => ?_⟩
   have hiff_true : isMark2.getD v 0 ≠ 0 ↔ D.isMarkAlgo R_cap v = true := by
-    rw [hm2_get v hv, markListFun_getD _ _ _ v (by omega)]
+    rw [hm2_get v hv, markListFun_getD _ _ _ v (by wr_omega)]
     have hm0_get : isMark0.getD v 0 ≠ 0 ↔ D.isRemVAlgo v = true := by
       dsimp only [isMark0]
       by_cases hvJ : v < D.J.n
-      · rw [List.getD_eq_getElem _ _ (by simp [hRem_len]; omega),
-          List.getElem_append_left (by omega), ← List.getD_eq_getElem isRemV 0 (by omega)]
+      · rw [List.getD_eq_getElem _ _ (by simp [hRem_len]; wr_omega),
+          List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem isRemV 0 (by wr_omega)]
         exact hRem_iff v hvJ
-      · rw [List.getD_eq_getElem _ _ (by simp [hRem_len]; omega),
-          List.getElem_append_right (by omega), List.getElem_replicate]
+      · rw [List.getD_eq_getElem _ _ (by simp [hRem_len]; wr_omega),
+          List.getElem_append_right (by wr_omega), List.getElem_replicate]
         simp only [ne_eq, not_true_eq_false, false_iff]
-        unfold LiftInputData.isRemVAlgo; rw [decide_eq_true_eq]; intro h; omega
+        unfold LiftInputData.isRemVAlgo; rw [decide_eq_true_eq]; intro h; wr_omega
     have hcells_iff :
         (∃ i < R_cap.cells.length,
           cellMeetsRemList (R_cap.cells.getD i ⟨[], [], [], 0⟩) D.capKind isRemV D.J.n = true ∧
@@ -331,7 +331,7 @@ theorem phase2_isOuter_iff {S : Society} {B : Finset ℕ} {R_cap : Rendition}
     (∀ z : Fin R_cap.map.F, isOuter.getD z.1 0 ≠ 0 ↔ LiftInputData.isOuterRimFlag R_cap z) := by
   have houter : R_cap.outer < R_cap.map.F := hDM.2.1.choose
   dsimp only
-  set isOuter := (markOuterRimSteps (rendT0 R_cap) (rendT1 R_cap) (rendT2 R_cap)
+  wr_set isOuter := (markOuterRimSteps (rendT0 R_cap) (rendT1 R_cap) (rendT2 R_cap)
     R_cap.outer (List.replicate R_cap.map.F 0) R_cap.map.F).2
   refine ⟨by rw [markOuterRimSteps_length, List.length_replicate], fun z => ?_⟩
   have hget := markOuterRimSteps_getD R_cap.map.toMap hR.1.1 ⟨R_cap.outer, houter⟩ R_cap.map.F z
@@ -354,13 +354,13 @@ theorem phase2_isOuter_iff {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       · have hmod := R_cap.map.toMap.faceStep_iterate_mod_faceLength ⟨R_cap.outer, houter⟩ k
         have hr : k % R_cap.map.faceLength ⟨R_cap.outer, houter⟩ < R_cap.map.faceLength ⟨R_cap.outer, houter⟩ :=
           Nat.mod_lt _ hfl_pos
-        refine ⟨k % R_cap.map.faceLength ⟨R_cap.outer, houter⟩, by omega, ?_⟩
+        refine ⟨k % R_cap.map.faceLength ⟨R_cap.outer, houter⟩, by wr_omega, ?_⟩
         rw [hmod, hk]; exact hse
       · obtain ⟨k', hk'⟩ := hR.1.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
         have hmod := R_cap.map.toMap.faceStep_iterate_mod_faceLength ⟨R_cap.outer, houter⟩ k'
         have hr : k' % R_cap.map.faceLength ⟨R_cap.outer, houter⟩ < R_cap.map.faceLength ⟨R_cap.outer, houter⟩ :=
           Nat.mod_lt _ hfl_pos
-        refine ⟨k' % R_cap.map.faceLength ⟨R_cap.outer, houter⟩, by omega, ?_⟩
+        refine ⟨k' % R_cap.map.faceLength ⟨R_cap.outer, houter⟩, by wr_omega, ?_⟩
         rw [hmod, hk']
         exact (R_cap.map.sameEdge_t0 w).symm.trans hse
     rw [ite_eq_left hex]; exact Nat.one_ne_zero
@@ -377,7 +377,7 @@ theorem phase2_notSurv_iff (D : LiftInputData)
     (∀ z : Fin R_cap.map.F, notSurv.getD z.1 0 = 0 ↔ D.isSurvFlag R_cap z) := by
   have hDMp := diskMap_encode_props hR hDM
   dsimp only
-  set notSurv := (List.range R_cap.map.F).map
+  wr_set notSurv := (List.range R_cap.map.F).map
     (notSurvEntry (rendT0 R_cap) (rendLab R_cap) isOuter isMark D.J.n D.baseG)
   refine ⟨by simp [notSurv], fun z => ?_⟩
   have hz_lt : z.1 < notSurv.length := by simp [notSurv]
@@ -488,8 +488,8 @@ theorem phase2_inCompV_and_isCompE_iff (D : LiftInputData)
     (∀ x < R_cap.map.F, isCompE.getD ((rendT2 R_cap).getD x 0) 0 ≠ 0 ↔ isCompE.getD x 0 ≠ 0) := by
   have hDMp := diskMap_encode_props hR hDM
   dsimp only
-  set inCompV := markFlagVertsPrefix (rendLab R_cap) vis1 (List.replicate D.nCap 0) R_cap.map.F
-  set isCompE := (List.range R_cap.map.F).map
+  wr_set inCompV := markFlagVertsPrefix (rendLab R_cap) vis1 (List.replicate D.nCap 0) R_cap.map.F
+  wr_set isCompE := (List.range R_cap.map.F).map
     (compEEntry (rendT0 R_cap) (rendLab R_cap) notSurv inCompV)
   have hinV_len : inCompV.length = D.nCap := by rw [markFlagVertsPrefix_length, List.length_replicate]
   have hisCE_len : isCompE.length = R_cap.map.F := by simp [isCompE]
@@ -505,7 +505,7 @@ theorem phase2_inCompV_and_isCompE_iff (D : LiftInputData)
       constructor
       · rintro ⟨z, hz, hv1, hlz⟩
         have hfl : LiftInputData.flagLab R_cap ⟨z, hz⟩ = v := by
-          have h1 := (hDMp.2 ⟨z, hz⟩).2.1; rw [h1] at hlz; omega
+          have h1 := (hDMp.2 ⟨z, hz⟩).2.1; rw [h1] at hlz; wr_omega
         exact ⟨⟨z, hz⟩, hfl ▸ (hDMp.2 ⟨z, hz⟩).1, (hvis1_iff ⟨z, hz⟩).mp hv1⟩
       · rintro ⟨z, hlz, hinf⟩
         refine ⟨z.1, z.2, (hvis1_iff z).mpr hinf, ?_⟩
@@ -614,8 +614,8 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
   have hM := hR.1.1
   have hDMp := diskMap_encode_props hR hDM
   dsimp only
-  set F := R_cap.map.F
-  set t1Comp := (List.range F).map
+  wr_set F := R_cap.map.F
+  wr_set t1Comp := (List.range F).map
     (t1CompEntry (rendT1 R_cap) (rendT2 R_cap) isCompE (List.replicate F 0) F)
   let keep : Fin F → Bool := fun z => decide (isCompE.getD z.1 0 ≠ 0)
   have ht1c_len : t1Comp.length = F := by simp [t1Comp]
@@ -643,7 +643,7 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
     · rw [List.getD_eq_getElem _ _ (by rw [ht1c_len]; exact hx)]
       simp only [t1Comp, List.getElem_map, List.getElem_range]
       unfold t1CompEntry; rw [ite_eq_right hkx, List.getD_eq_getElem _ _ (by simp; exact hx), List.getElem_replicate]
-      omega
+      wr_omega
   -- Define `σ : Fin F → Fin F := t1 ∘ t2` (vertex rotation bijection).
   let σ : Fin F → Fin F := fun z => R_cap.map.t1 (R_cap.map.t2 z)
   have hσ_val : ∀ (n : ℕ) (z : Fin F),
@@ -687,9 +687,9 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       rw [ite_eq_left hkz2, rendT1_getD, hspec.2.2, ← hσ_val, ← Function.iterate_succ_apply]
     refine ⟨hrs_lt, hval, ?_, fun j hj0 hjlt => ?_⟩
     · rw [hval, Function.iterate_succ_apply, hσ_val]; exact hspec.2.1 hrs_lt
-    · have hj1 : j - 1 < rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ z).1 := by omega
+    · have hj1 : j - 1 < rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ z).1 := by wr_omega
       have h1 := hspec.1 (j - 1) hj1
-      rw [← hσ_val, ← Function.iterate_succ_apply, show (j - 1).succ = j by omega] at h1
+      rw [← hσ_val, ← Function.iterate_succ_apply, show (j - 1).succ = j by wr_omega] at h1
       exact h1
   have hσ_cl : ∀ z < F, isCompE.getD z 0 ≠ 0 →
       let y := σC z
@@ -708,8 +708,8 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
     intro a b ha hb hka hkb hEq
     obtain ⟨_, hval_a, _, hmin_a⟩ := hσC_first ⟨a, ha⟩ hka
     obtain ⟨_, hval_b, _, hmin_b⟩ := hσC_first ⟨b, hb⟩ hkb
-    set sa := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ ⟨a, ha⟩).1
-    set sb := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ ⟨b, hb⟩).1
+    wr_set sa := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ ⟨a, ha⟩).1
+    wr_set sb := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ ⟨b, hb⟩).1
     have hfin : σ^[sa + 1] ⟨a, ha⟩ = σ^[sb + 1] ⟨b, hb⟩ := Fin.ext (hval_a.symm.trans (hEq.trans hval_b))
     have hcontra : ∀ (x y : Fin F) (sx sy : ℕ), isCompE.getD x.1 0 ≠ 0 →
         (∀ j, 0 < j → j < sy + 1 → isCompE.getD (σ^[j] y).1 0 = 0) →
@@ -717,9 +717,9 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       intro x y sx sy hkx hminy hlt hE
       have h1 : x = σ^[sy - sx] y := by
         apply hσ_inj.iterate (sx + 1)
-        rw [← Function.iterate_add_apply, show sx + 1 + (sy - sx) = sy + 1 by omega]
+        rw [← Function.iterate_add_apply, show sx + 1 + (sy - sx) = sy + 1 by wr_omega]
         exact hE
-      have h0 := hminy (sy - sx) (by omega) (by omega)
+      have h0 := hminy (sy - sx) (by wr_omega) (by wr_omega)
       rw [← h1] at h0; exact hkx h0
     rcases Nat.lt_trichotomy sa sb with hlt | hse | hlt
     · exact (hcontra ⟨a, ha⟩ ⟨b, hb⟩ sa sb hka hmin_b hlt hfin).elim
@@ -737,12 +737,12 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       | zero => exact ⟨0, rfl⟩
       | succ n' =>
         obtain ⟨_, hval, hky, hmin⟩ := hσC_first z hkz
-        set s := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ z).1
+        wr_set s := rotStepsAux (rendT1 R_cap) (rendT2 R_cap) isCompE F (σ z).1
         have hle : s + 1 ≤ n' + 1 := by
           by_contra hgt
-          have h0 := hmin (n' + 1) (by omega) (by omega)
+          have h0 := hmin (n' + 1) (by wr_omega) (by wr_omega)
           exact hkn h0
-        have hlt_rem : (n' + 1) - (s + 1) < n' + 1 := by omega
+        have hlt_rem : (n' + 1) - (s + 1) < n' + 1 := by wr_omega
         have hy_lt : σC z.1 < F := (hσ_cl z.1 z.2 hkz).1
         have hnext : σ^[(n' + 1) - (s + 1)] ⟨σC z.1, hy_lt⟩ = σ^[n' + 1] z := by
           have hze : (⟨σC z.1, hy_lt⟩ : Fin F) = σ^[s + 1] z := Fin.ext hval
@@ -762,7 +762,7 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       have h3 := (hDMp.2 ⟨z1, hz1⟩).2.1
       have h4 := (hDMp.2 ⟨z2, hz2⟩).2.1
       rw [h3, h4] at hlab
-      rw [h1, h2]; congr 1; omega
+      rw [h1, h2]; congr 1; wr_omega
     have hsv : R_cap.map.SameVertex ⟨z1, hz1⟩ ⟨z2, hz2⟩ :=
       hR.1.2.2 ⟨z1, hz1⟩ ⟨z2, hz2⟩ _ (hDMp.2 ⟨z1, hz1⟩).1 (hlab_eq.symm.trans (hDMp.2 ⟨z1, hz1⟩).1)
     have hper : ∀ x : Fin F, ∃ p, 0 < p ∧ σ^[p] x = x := by
@@ -772,10 +772,10 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       rw [Function.Injective] at hnot; push Not at hnot
       obtain ⟨i, j, hij, hne⟩ := hnot
       rcases Nat.lt_trichotomy i.1 j.1 with hlt | hEq | hlt
-      · refine ⟨j.1 - i.1, by omega, hσ_inj.iterate i.1 ?_⟩
+      · refine ⟨j.1 - i.1, by wr_omega, hσ_inj.iterate i.1 ?_⟩
         rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]; exact hij.symm
       · exact (hne (Fin.ext hEq)).elim
-      · refine ⟨i.1 - j.1, by omega, hσ_inj.iterate j.1 ?_⟩
+      · refine ⟨i.1 - j.1, by wr_omega, hσ_inj.iterate j.1 ?_⟩
         rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]; exact hij
     have hmul_per : ∀ (x : Fin F) (p : ℕ), σ^[p] x = x → ∀ q, σ^[p * q] x = x := by
       intro x p hp q; induction q with
@@ -796,7 +796,7 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       · obtain ⟨p, hp0, hp⟩ := hper x
         refine ⟨p - 1, Or.inr ?_⟩
         have h1 : σ (σ^[p - 1] x) = x := by
-          rw [← Function.iterate_succ_apply' σ, show (p - 1).succ = p by omega]; exact hp
+          rw [← Function.iterate_succ_apply' σ, show (p - 1).succ = p by wr_omega]; exact hp
         have h2 := congrArg R_cap.map.t1 h1
         simp only [σ, hM.t1_t1] at h2
         have h3 := congrArg R_cap.map.t2 h2
@@ -808,7 +808,7 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
       · obtain ⟨p, hp0, hp⟩ := hper x
         let r := n % p
         have hmod : σ^[n] x = σ^[r] x := by
-          have hdiv : n = r + p * (n / p) := by have := Nat.div_add_mod n p; omega
+          have hdiv : n = r + p * (n / p) := by have := Nat.div_add_mod n p; wr_omega
           conv_lhs => rw [hdiv, Function.iterate_add_apply, hmul_per x p hp]
         refine ⟨p - r, Or.inl ?_⟩
         rw [hmod, ← Function.iterate_add_apply, Nat.sub_add_cancel (le_of_lt (Nat.mod_lt n hp0)), hp]
@@ -830,9 +830,9 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
         obtain ⟨p, hp0, hp⟩ := hper x
         let k := p * (m + 1) - m + n
         refine ⟨k, Or.inr ?_⟩
-        have hge : m ≤ p * (m + 1) := by nlinarith
+        have hge : m ≤ p * (m + 1) := by wr_nlinarith
         have hkey : σ^[m] (σ^[k] x) = σ^[n] x := by
-          rw [← Function.iterate_add_apply, show m + k = n + p * (m + 1) by omega,
+          rw [← Function.iterate_add_apply, show m + k = n + p * (m + 1) by wr_omega,
             Function.iterate_add_apply, hmul_per x p hp]
         have hcj := hconj m (σ^[k] x)
         rw [hkey, ← hy] at hcj
@@ -842,9 +842,9 @@ theorem phase2_t1Comp_spec {S : Society} {B : Finset ℕ} {R_cap : Rendition}
         obtain ⟨p, hp0, hp⟩ := hper x
         let k := p * (m + 1) - m + n
         refine ⟨k, Or.inl ?_⟩
-        have hge : m ≤ p * (m + 1) := by nlinarith
+        have hge : m ≤ p * (m + 1) := by wr_nlinarith
         have hkey : σ^[m] (σ^[k] x) = σ^[n] x := by
-          rw [← Function.iterate_add_apply, show m + k = n + p * (m + 1) by omega,
+          rw [← Function.iterate_add_apply, show m + k = n + p * (m + 1) by wr_omega,
             Function.iterate_add_apply, hmul_per x p hp]
         have hcj := hconj m (σ^[k] x)
         rw [hkey, ← hy, h2, hM.t2_t2] at hcj
@@ -952,9 +952,9 @@ theorem phase3_onW_rep_spec (D : LiftInputData)
     (∀ z < F, isCompE.getD z 0 ≠ 0 → repFlag.getD ((rendLab R_cap).getD z 0 - 1) 0 ≠ 0) := by
   have hDMp := diskMap_encode_props hR hDM
   dsimp only
-  set F := R_cap.map.F
-  set onW := markOnWPrefix (rendLab R_cap) isCompE inR (List.replicate D.nCap 0) F
-  set repFlag := markRepPrefix (rendLab R_cap) isCompE (List.replicate D.nCap 0) F
+  wr_set F := R_cap.map.F
+  wr_set onW := markOnWPrefix (rendLab R_cap) isCompE inR (List.replicate D.nCap 0) F
+  wr_set repFlag := markRepPrefix (rendLab R_cap) isCompE (List.replicate D.nCap 0) F
   have hB : ∀ z < F, (rendLab R_cap).getD z 0 - 1 < (List.replicate D.nCap 0).length := fun z hz => by
     rw [List.length_replicate]; exact (hDMp.2 ⟨z, hz⟩).2.2.2
   refine ⟨by rw [markOnWPrefix_length, List.length_replicate],
@@ -967,7 +967,7 @@ theorem phase3_onW_rep_spec (D : LiftInputData)
     constructor
     · rintro ⟨z, hz, hce, hin, hlz⟩
       have hfl : LiftInputData.flagLab R_cap ⟨z, hz⟩ = u := by
-        have h1 := (hDMp.2 ⟨z, hz⟩).2.1; rw [h1] at hlz; omega
+        have h1 := (hDMp.2 ⟨z, hz⟩).2.1; rw [h1] at hlz; wr_omega
       exact ⟨⟨z, hz⟩, (hCE_iff ⟨z, hz⟩).mp hce, (hinR_iff ⟨z, hz⟩).mp hin, hfl ▸ (hDMp.2 ⟨z, hz⟩).1⟩
     · rintro ⟨z, hce, hin, hlz⟩
       refine ⟨z.1, z.2, (hCE_iff z).mpr hce, (hinR_iff z).mpr hin, ?_⟩
@@ -977,7 +977,7 @@ theorem phase3_onW_rep_spec (D : LiftInputData)
     · have hz0 : (List.replicate D.nCap 0).getD u 0 = 0 := by
         rw [List.getD_eq_getElem _ _ (by simp; exact hu), List.getElem_replicate]
       rw [hz0] at h0; exact (hne h0).elim
-    · rw [heq]; exact ⟨by omega, by simpa using hce, by simpa using hlz⟩
+    · rw [heq]; exact ⟨by wr_omega, by simpa using hce, by simpa using hlz⟩
   · have hu_lt : (rendLab R_cap).getD z 0 - 1 < D.nCap := (hDMp.2 ⟨z, hz⟩).2.2.2
     exact (markRepPrefix_spec (rendLab R_cap) isCompE (List.replicate D.nCap 0) F hB
       (by simp; exact hu_lt)).2 ⟨z, hz, hkz, rfl⟩
@@ -1000,7 +1000,7 @@ theorem phase3_start_onOmega_valid (D : LiftInputData) (hD : D.IsValid)
   have hΩ_lt : ∀ i < D.Ω.length, D.Ω.getD i 0 < D.nCap := fun i hi => by
     rw [List.getD_eq_getElem _ _ hi]
     have h1 : D.Ω[i]'hi < D.J.n := hD.2.1.2.2 _ (List.getElem_mem hi)
-    unfold LiftInputData.nCap; omega
+    unfold LiftInputData.nCap; wr_omega
   have hfs_val : ∀ k : ℕ,
       (fun y => (rendT1 R_cap).getD ((rendT0 R_cap).getD y 0) 0)^[k] R_cap.outer =
         (R_cap.map.faceStep^[k] ⟨R_cap.outer, houter⟩).1 := by
@@ -1010,7 +1010,7 @@ theorem phase3_start_onOmega_valid (D : LiftInputData) (hD : D.IsValid)
       rw [Function.iterate_succ_apply', Function.iterate_succ_apply', ih, rendT0_getD, rendT1_getD]; rfl
   dsimp only
   rcases findOnWOmegaPrefix_spec D.Ω onW D.Ω.length (le_refl _) with ⟨h1, i, hi, heq, hon⟩ | ⟨h0, hall⟩
-  · refine ⟨fun _ => ?_, fun h => by omega⟩
+  · refine ⟨fun _ => ?_, fun h => by wr_omega⟩
     have hv0_lt : (findOnWOmegaPrefix D.Ω onW D.Ω.length).2 < D.nCap := by rw [← heq]; exact hΩ_lt i hi
     have hv0_Ω : (findOnWOmegaPrefix D.Ω onW D.Ω.length).2 ∈ D.Ω := by
       rw [← heq, List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
@@ -1019,12 +1019,12 @@ theorem phase3_start_onOmega_valid (D : LiftInputData) (hD : D.IsValid)
     have hex : ∃ k < R_cap.map.F,
         (rendLab R_cap).getD ((fun y => (rendT1 R_cap).getD ((rendT0 R_cap).getD y 0) 0)^[k] R_cap.outer) 0 =
         (findOnWOmegaPrefix D.Ω onW D.Ω.length).2 + 1 := by
-      refine ⟨i, by omega, ?_⟩
+      refine ⟨i, by wr_omega, ?_⟩
       rw [hfs_val i, rendLab_getD, hΩ_lab ⟨i, hi⟩, ← heq, List.getD_eq_getElem D.Ω 0 hi]; rfl
     obtain ⟨k, _, hkeq, hklab⟩ :=
       (findOuterFlagPrefix_spec (rendT0 R_cap) (rendT1 R_cap) (rendLab R_cap) R_cap.outer
         ((findOnWOmegaPrefix D.Ω onW D.Ω.length).2 + 1) R_cap.map.F).2 hex
-    set zIn := (findOuterFlagPrefix (rendT0 R_cap) (rendT1 R_cap) (rendLab R_cap) R_cap.outer
+    wr_set zIn := (findOuterFlagPrefix (rendT0 R_cap) (rendT1 R_cap) (rendLab R_cap) R_cap.outer
       ((findOnWOmegaPrefix D.Ω onW D.Ω.length).2 + 1) R_cap.map.F).2
     have hz_eq : zIn = (R_cap.map.faceStep^[k] ⟨R_cap.outer, houter⟩).1 := by rw [hkeq, hfs_val]
     have hlt : zIn < R_cap.map.F := by rw [hz_eq]; exact (R_cap.map.faceStep^[k] ⟨R_cap.outer, houter⟩).2
@@ -1093,7 +1093,7 @@ theorem phase3_start_bfs3_valid (D : LiftInputData) (hD : D.IsValid)
     rcases hcaseS with ⟨hvΩ, _⟩ | ⟨uS, hlabU, hnotU, w0, hw0Ω, hpath⟩
     · have hv_lt : vS < D.nCap := by
         have h1 : vS < D.J.n := hD.2.1.2.2 _ hvΩ
-        unfold LiftInputData.nCap; omega
+        unfold LiftInputData.nCap; wr_omega
       have h1 := (honW_iff vS hv_lt).mpr honS
       have h2 := hΩ_not_onW vS hvΩ
       exact (h1 h2).elim
@@ -1108,9 +1108,9 @@ theorem phase3_start_bfs3_valid (D : LiftInputData) (hD : D.IsValid)
           have hb_lt : b < D.nCap := hR.2.2.1 b ⟨R_cap.map.t0 z, hlb⟩
           have ha_mem : a ∈ qV.take tail := (hInv.2.2.2.2.2.1 a ha_lt).mp ih
           obtain ⟨i, hi, hget_i⟩ := List.mem_iff_getElem.mp ha_mem
-          have hi_tail : i < tail := by rw [List.length_take] at hi; omega
+          have hi_tail : i < tail := by rw [List.length_take] at hi; wr_omega
           have hqi : qV.getD i 0 = a := by
-            rw [List.getD_eq_getElem qV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; omega)]
+            rw [List.getD_eq_getElem qV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega)]
             rwa [List.getElem_take] at hget_i
           have hlz : (rendLab R_cap).getD z.1 0 - 1 = a := by
             rw [rendLab_getD, hla]; exact Nat.add_sub_cancel a 1
@@ -1124,9 +1124,9 @@ theorem phase3_start_bfs3_valid (D : LiftInputData) (hD : D.IsValid)
       have hu_lt : uS < D.nCap := hR.2.2.1 uS ⟨R_cap.map.t0 zS, hlabU⟩
       have hu_mem : uS ∈ qV.take tail := (hInv.2.2.2.2.2.1 uS hu_lt).mp hu_vis
       obtain ⟨i, hi, hget_i⟩ := List.mem_iff_getElem.mp hu_mem
-      have hi_tail : i < tail := by rw [List.length_take] at hi; omega
+      have hi_tail : i < tail := by rw [List.length_take] at hi; wr_omega
       have hqi : qV.getD i 0 = uS := by
-        rw [List.getD_eq_getElem qV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; omega)]
+        rw [List.getD_eq_getElem qV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega)]
         rwa [List.getElem_take] at hget_i
       have ht0_ce : D.isCompEdge R_cap (R_cap.map.t0 zS) := by
         have hsurv : D.isSurvFlag R_cap (R_cap.map.t0 zS) := by
@@ -1149,9 +1149,9 @@ theorem phase3_start_bfs3_valid (D : LiftInputData) (hD : D.IsValid)
   refine ⟨hfound_ne, hz_lt, hv_lt, (hCE_iff ⟨out.getD 1 0, hz_lt⟩).mp hz_ce, ?_, (honW_iff _ hv_lt).mp hv_onW, Or.inr ?_⟩
   · have h1 := (hDMp.2 ⟨out.getD 1 0, hz_lt⟩).1
     have h2 := (hDMp.2 ⟨out.getD 1 0, hz_lt⟩).2.1
-    have hfl : LiftInputData.flagLab R_cap ⟨out.getD 1 0, hz_lt⟩ = out.getD 0 0 := by rw [h2] at hz_lab; omega
+    have hfl : LiftInputData.flagLab R_cap ⟨out.getD 1 0, hz_lt⟩ = out.getD 0 0 := by rw [h2] at hz_lab; wr_omega
     rwa [hfl] at h1
-  · set u := (rendLab R_cap).getD ((rendT0 R_cap).getD (out.getD 1 0) 0) 0 - 1
+  · wr_set u := (rendLab R_cap).getD ((rendT0 R_cap).getD (out.getD 1 0) 0) 0 - 1
     obtain ⟨hu_lt, hu_notW, w0, hw0Ω, hrt⟩ := hInv.2.2.2.2.2.2.1 u hu_in_q
     refine ⟨u, ?_, fun h => (honW_iff u hu_lt).mpr h hu_notW, w0, hw0Ω, ?_⟩
     · have ht0 := rendT0_getD R_cap ⟨out.getD 1 0, hz_lt⟩
@@ -1170,11 +1170,11 @@ theorem phase3_start_bfs3_valid (D : LiftInputData) (hD : D.IsValid)
         refine ih.tail ⟨fun h => (honW_iff a ha_lt).mpr h ha0, fun h => (honW_iff b hb_lt).mpr h hb0,
           ⟨z, hzF⟩, (hCE_iff ⟨z, hzF⟩).mp hce, ?_, ?_⟩
         · have h1 := (hDMp.2 ⟨z, hzF⟩).1; have h2 := (hDMp.2 ⟨z, hzF⟩).2.1
-          have : LiftInputData.flagLab R_cap ⟨z, hzF⟩ = a := by rw [h2] at hla; omega
+          have : LiftInputData.flagLab R_cap ⟨z, hzF⟩ = a := by rw [h2] at hla; wr_omega
           rwa [this] at h1
         · have ht0 := rendT0_getD R_cap ⟨z, hzF⟩
           have h1 := (hDMp.2 (R_cap.map.t0 ⟨z, hzF⟩)).1; have h2 := (hDMp.2 (R_cap.map.t0 ⟨z, hzF⟩)).2.1
-          have : LiftInputData.flagLab R_cap (R_cap.map.t0 ⟨z, hzF⟩) = b := by rw [ht0, h2] at hlb; omega
+          have : LiftInputData.flagLab R_cap (R_cap.map.t0 ⟨z, hzF⟩) = b := by rw [ht0, h2] at hlb; wr_omega
           rwa [this] at h1
 
 theorem phase3_rot_and_erase_valid (D : LiftInputData) (hD : D.IsValid)
@@ -1297,7 +1297,7 @@ theorem phase3_rot_and_erase_valid (D : LiftInputData) (hD : D.IsValid)
           exact ih (t1C (R_cap.map.t0 cur)) _ hnxt_ce
   have hACV := (D.algoCycle_correct hD hBG hR hDCS hDM f_in hf_in keep hkeep_iff inRBool hinR_b_iff).2
     v0 z_in hStart
-  set resFin := LiftInputData.stackLoopEraseAux F (fun z => t1C (R_cap.map.t0 z))
+  wr_set resFin := LiftInputData.stackLoopEraseAux F (fun z => t1C (R_cap.map.t0 z))
     (LiftInputData.flagLab R_cap) v0 F aFin []
   have hres_eq : stackLoopEraseList (rendT0 R_cap) (rendLab R_cap) t1Comp v0 F
       (rotToReachInList (rendT2 R_cap) t1Comp inR F z_in.1) [] =
@@ -1321,13 +1321,13 @@ theorem phase3_rot_and_erase_valid (D : LiftInputData) (hD : D.IsValid)
           dsimp only [stk']
           cases stk.findIdx? _ with
           | none => simp
-          | some idx => simp only [List.length_append, List.length_take, List.length_singleton]; omega
+          | some idx => simp only [List.length_append, List.length_take, List.length_singleton]; wr_omega
         change (if (LiftInputData.flagLab R_cap (t1C (R_cap.map.t0 cur)) == v0) = true then stk'
           else LiftInputData.stackLoopEraseAux F (fun z => t1C (R_cap.map.t0 z))
             (LiftInputData.flagLab R_cap) v0 fuel (t1C (R_cap.map.t0 cur)) stk').length ≤ stk.length + (fuel + 1)
         split_ifs
-        · omega
-        · have h1 := ih (t1C (R_cap.map.t0 cur)) stk'; omega
+        · wr_omega
+        · have h1 := ih (t1C (R_cap.map.t0 cur)) stk'; wr_omega
     simpa using haux_le F aFin []
   dsimp only
   refine ⟨by rw [ha_eq]; exact aFin.2, resFin.map Prod.fst, resFin.map Prod.snd, ?_, ?_, ?_, ?_, ?_, ?_, hACV⟩
@@ -1354,12 +1354,12 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
   have hM := hR.1.1
   dsimp only
   let F := R_cap.map.F
-  set cd := C_D.map Fin.val
-  set cdT1 := cdT1PatchPrefix (rendT0 R_cap) cd (rendT1 R_cap) cd.length
-  set onCD := onCDMarkPrefix (rendT0 R_cap) (rendT2 R_cap) cd (List.replicate F 0) cd.length
+  wr_set cd := C_D.map Fin.val
+  wr_set cdT1 := cdT1PatchPrefix (rendT0 R_cap) cd (rendT1 R_cap) cd.length
+  wr_set onCD := onCDMarkPrefix (rendT0 R_cap) (rendT2 R_cap) cd (List.replicate F 0) cd.length
   have hcd_len : cd.length = C_D.length := List.length_map _
   have hcd_get : ∀ i (hi : i < C_D.length), cd.getD i 0 = (C_D[i]'hi).1 := fun i hi => by
-    rw [List.getD_eq_getElem _ _ (by omega)]; simp [cd]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp [cd]
   have hcdT1_len : cdT1.length = F := by rw [cdT1PatchPrefix_length, rendT1_length]
   have honCD_len : onCD.length = F := by rw [onCDMarkPrefix_length, List.length_replicate]
   have hne_se : ∀ i j (hi : i < C_D.length) (hj : j < C_D.length), i ≠ j →
@@ -1383,29 +1383,29 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
     have := congrArg R_cap.map.t0 hEq; simpa [hM.t0_t0] using this
   have hpatch_k : ∀ k (hk : k ≤ C_D.length) (z : Fin F),
       (cdT1PatchPrefix (rendT0 R_cap) cd (rendT1 R_cap) k).getD z.1 0 =
-        if h1 : ∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by omega)) = z then
+        if h1 : ∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z then
           (C_D[(h1.choose + 1) % C_D.length]'(Nat.mod_lt _ hLen)).1
         else if h2 : ∃ i, ∃ hi : i < k, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z then
-          (R_cap.map.t0 (C_D[h2.choose]'(by have := h2.choose_spec.choose; omega))).1
+          (R_cap.map.t0 (C_D[h2.choose]'(by have := h2.choose_spec.choose; wr_omega))).1
         else (R_cap.map.t1 z).1 := by
     intro k; induction k with
     | zero =>
       intro _ z
-      have h0 : ¬ ∃ i, ∃ _ : i < 0, R_cap.map.t0 (C_D[i]'(by omega)) = z := by rintro ⟨_, hi, _⟩; omega
-      have h1 : ¬ ∃ i, ∃ _ : i < 0, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z := by rintro ⟨_, hi, _⟩; omega
+      have h0 : ¬ ∃ i, ∃ _ : i < 0, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z := by rintro ⟨_, hi, _⟩; wr_omega
+      have h1 : ¬ ∃ i, ∃ _ : i < 0, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z := by rintro ⟨_, hi, _⟩; wr_omega
       rw [dite_eq_right h0, dite_eq_right h1]
       exact rendT1_getD R_cap z
     | succ k ih =>
       intro hk z
       have hlen_k : (cdT1PatchPrefix (rendT0 R_cap) cd (rendT1 R_cap) k).length = F := by
         rw [cdT1PatchPrefix_length, rendT1_length]
-      have hck : cd.getD k 0 = (C_D[k]'(by omega)).1 := hcd_get k (by omega)
-      have ht0k : (rendT0 R_cap).getD (cd.getD k 0) 0 = (R_cap.map.t0 (C_D[k]'(by omega))).1 := by
+      have hck : cd.getD k 0 = (C_D[k]'(by wr_omega)).1 := hcd_get k (by wr_omega)
+      have ht0k : (rendT0 R_cap).getD (cd.getD k 0) 0 = (R_cap.map.t0 (C_D[k]'(by wr_omega))).1 := by
         rw [hck, rendT0_getD]
       have hnxt_eq : (if k + 1 = cd.length then 0 else k + 1) = (k + 1) % C_D.length := by
         rw [hcd_len]; split_ifs with h
         · rw [h, Nat.mod_self]
-        · exact (Nat.mod_eq_of_lt (by omega)).symm
+        · exact (Nat.mod_eq_of_lt (by wr_omega)).symm
       have hcnxt : cd.getD (if k + 1 = cd.length then 0 else k + 1) 0 =
           (C_D[(k + 1) % C_D.length]'(Nat.mod_lt _ hLen)).1 := by
         rw [hnxt_eq]; exact hcd_get _ (Nat.mod_lt _ hLen)
@@ -1415,8 +1415,8 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
       by_cases hz_nxt : (C_D[(k + 1) % C_D.length]'(Nat.mod_lt _ hLen)).1 = z.1
       · have hz_nxt' : C_D[(k + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z := Fin.ext hz_nxt
         rw [ite_eq_left hz_nxt]
-        have hnot1 : ¬ ∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by omega)) = z := by
-          rintro ⟨i, hi, hEq⟩; exact hdisj i ((k + 1) % C_D.length) (by omega) (Nat.mod_lt _ hLen) (hEq.trans hz_nxt'.symm)
+        have hnot1 : ¬ ∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z := by
+          rintro ⟨i, hi, hEq⟩; exact hdisj i ((k + 1) % C_D.length) (by wr_omega) (Nat.mod_lt _ hLen) (hEq.trans hz_nxt'.symm)
         have h2 : ∃ i, ∃ hi : i < k + 1, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z :=
           ⟨k, Nat.lt_succ_self k, hz_nxt'⟩
         rw [dite_eq_right hnot1, dite_eq_left h2]
@@ -1425,51 +1425,51 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
             (Nat.mod_lt _ hLen) (Nat.mod_lt _ hLen) (h2.choose_spec.choose_spec.trans hz_nxt'.symm)
           have hc_lt : h2.choose < k + 1 := h2.choose_spec.choose
           by_cases h1 : h2.choose + 1 = C_D.length <;> by_cases hk1 : k + 1 = C_D.length
-          · omega
+          · wr_omega
           · have hm1 : (h2.choose + 1) % C_D.length = 0 := by rw [h1, Nat.mod_self]
-            have hm2 : (k + 1) % C_D.length = k + 1 := Nat.mod_eq_of_lt (by omega)
-            rw [hm1, hm2] at hidx; omega
-          · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by omega)
+            have hm2 : (k + 1) % C_D.length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
+            rw [hm1, hm2] at hidx; wr_omega
+          · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by wr_omega)
             have hm2 : (k + 1) % C_D.length = 0 := by rw [hk1, Nat.mod_self]
-            rw [hm1, hm2] at hidx; omega
-          · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by omega)
-            have hm2 : (k + 1) % C_D.length = k + 1 := Nat.mod_eq_of_lt (by omega)
-            rw [hm1, hm2] at hidx; omega
+            rw [hm1, hm2] at hidx; wr_omega
+          · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by wr_omega)
+            have hm2 : (k + 1) % C_D.length = k + 1 := Nat.mod_eq_of_lt (by wr_omega)
+            rw [hm1, hm2] at hidx; wr_omega
         simp only [hch_eq]
       · rw [ite_eq_right hz_nxt]
-        by_cases hz_t0 : (R_cap.map.t0 (C_D[k]'(by omega))).1 = z.1
-        · have hz_t0' : R_cap.map.t0 (C_D[k]'(by omega)) = z := Fin.ext hz_t0
+        by_cases hz_t0 : (R_cap.map.t0 (C_D[k]'(by wr_omega))).1 = z.1
+        · have hz_t0' : R_cap.map.t0 (C_D[k]'(by wr_omega)) = z := Fin.ext hz_t0
           rw [ite_eq_left hz_t0]
-          have h1 : ∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by omega)) = z :=
+          have h1 : ∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z :=
             ⟨k, Nat.lt_succ_self k, hz_t0'⟩
           rw [dite_eq_left h1]
           have hch_eq : h1.choose = k :=
-            hinj_t0 h1.choose k (by have := h1.choose_spec.choose; omega) (by omega)
+            hinj_t0 h1.choose k (by have := h1.choose_spec.choose; wr_omega) (by wr_omega)
               (h1.choose_spec.choose_spec.trans hz_t0'.symm)
           simp only [hch_eq]
-        · rw [ite_eq_right hz_t0, ← List.getD_eq_getElem _ _ (by omega), ih (by omega) z]
-          have h1_iff : (∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by omega)) = z) ↔
-              (∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by omega)) = z) := by
+        · rw [ite_eq_right hz_t0, ← List.getD_eq_getElem _ _ (by wr_omega), ih (by wr_omega) z]
+          have h1_iff : (∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z) ↔
+              (∃ i, ∃ hi : i < k + 1, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z) := by
             constructor
-            · rintro ⟨i, hi, hE⟩; exact ⟨i, by omega, hE⟩
+            · rintro ⟨i, hi, hE⟩; exact ⟨i, by wr_omega, hE⟩
             · rintro ⟨i, hi, hE⟩
               by_cases hik : i = k
               · subst hik; exact (hz_t0 (congrArg Fin.val hE)).elim
-              · exact ⟨i, by omega, hE⟩
+              · exact ⟨i, by wr_omega, hE⟩
           have h2_iff : (∃ i, ∃ hi : i < k, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z) ↔
               (∃ i, ∃ hi : i < k + 1, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z) := by
             constructor
-            · rintro ⟨i, hi, hE⟩; exact ⟨i, by omega, hE⟩
+            · rintro ⟨i, hi, hE⟩; exact ⟨i, by wr_omega, hE⟩
             · rintro ⟨i, hi, hE⟩
               by_cases hik : i = k
               · subst hik; exact (hz_nxt (congrArg Fin.val hE)).elim
-              · exact ⟨i, by omega, hE⟩
-          by_cases ha : ∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by omega)) = z
+              · exact ⟨i, by wr_omega, hE⟩
+          by_cases ha : ∃ i, ∃ hi : i < k, R_cap.map.t0 (C_D[i]'(by wr_omega)) = z
           · have ha' := h1_iff.mp ha
             rw [dite_eq_left ha, dite_eq_left ha']
             have hch : ha.choose = ha'.choose :=
-              hinj_t0 ha.choose ha'.choose (by have := ha.choose_spec.choose; omega)
-                (by have := ha'.choose_spec.choose; omega)
+              hinj_t0 ha.choose ha'.choose (by have := ha.choose_spec.choose; wr_omega)
+                (by have := ha'.choose_spec.choose; wr_omega)
                 (ha.choose_spec.choose_spec.trans ha'.choose_spec.choose_spec.symm)
             simp only [hch]
           · rw [dite_eq_right ha, dite_eq_right (mt h1_iff.mpr ha)]
@@ -1482,10 +1482,10 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
                   (hb.choose_spec.choose_spec.trans hb'.choose_spec.choose_spec.symm)
                 have hlt1 : hb.choose < k := hb.choose_spec.choose
                 have hlt2 : hb'.choose < k + 1 := hb'.choose_spec.choose
-                rw [Nat.mod_eq_of_lt (by omega)] at hidx
+                rw [Nat.mod_eq_of_lt (by wr_omega)] at hidx
                 by_cases hwrap : hb'.choose + 1 = C_D.length
-                · rw [hwrap, Nat.mod_self] at hidx; omega
-                · rw [Nat.mod_eq_of_lt (by omega)] at hidx; omega
+                · rw [hwrap, Nat.mod_self] at hidx; wr_omega
+                · rw [Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
               simp only [hch]
             · rw [dite_eq_right hb, dite_eq_right (mt h2_iff.mpr hb)]
   refine ⟨hcdT1_len, honCD_len, fun z => ?_, fun z => ?_⟩
@@ -1518,13 +1518,13 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
           dsimp only [prev]
           by_cases hj0 : j = 0
           · subst hj0
-            have hlt1 : 0 + C_D.length - 1 < C_D.length := by omega
-            rw [Nat.mod_eq_of_lt hlt1, show 0 + C_D.length - 1 + 1 = C_D.length by omega, Nat.mod_self]
-          · have hlt1 : j - 1 < C_D.length := by omega
+            have hlt1 : 0 + C_D.length - 1 < C_D.length := by wr_omega
+            rw [Nat.mod_eq_of_lt hlt1, show 0 + C_D.length - 1 + 1 = C_D.length by wr_omega, Nat.mod_self]
+          · have hlt1 : j - 1 < C_D.length := by wr_omega
             have hm : (j + C_D.length - 1) % C_D.length = j - 1 := by
-              rw [show j + C_D.length - 1 = (j - 1) + C_D.length by omega, Nat.add_mod_right]
+              rw [show j + C_D.length - 1 = (j - 1) + C_D.length by wr_omega, Nat.add_mod_right]
               exact Nat.mod_eq_of_lt hlt1
-            rw [hm, Nat.sub_add_cancel (by omega), Nat.mod_eq_of_lt hj]
+            rw [hm, Nat.sub_add_cancel (by wr_omega), Nat.mod_eq_of_lt hj]
         have h2 : ∃ i, ∃ hi : i < C_D.length, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z :=
           ⟨prev, hprev_lt, by simpa only [hprev_nxt] using hEq⟩
         rw [dite_eq_left h2]
@@ -1535,19 +1535,19 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
           by_cases hj0 : j = 0
           · subst hj0
             by_cases hwrap : h2.choose + 1 = C_D.length
-            · have hlt1 : 0 + C_D.length - 1 < C_D.length := by omega
-              rw [Nat.mod_eq_of_lt hlt1]; omega
-            · have hm : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by omega)
-              rw [hm] at hidx; omega
+            · have hlt1 : 0 + C_D.length - 1 < C_D.length := by wr_omega
+              rw [Nat.mod_eq_of_lt hlt1]; wr_omega
+            · have hm : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by wr_omega)
+              rw [hm] at hidx; wr_omega
           · by_cases hwrap : h2.choose + 1 = C_D.length
             · have hm : (h2.choose + 1) % C_D.length = 0 := by rw [hwrap, Nat.mod_self]
-              rw [hm] at hidx; omega
-            · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by omega)
-              have hlt1 : j - 1 < C_D.length := by omega
+              rw [hm] at hidx; wr_omega
+            · have hm1 : (h2.choose + 1) % C_D.length = h2.choose + 1 := Nat.mod_eq_of_lt (by wr_omega)
+              have hlt1 : j - 1 < C_D.length := by wr_omega
               have hm2 : (j + C_D.length - 1) % C_D.length = j - 1 := by
-                rw [show j + C_D.length - 1 = (j - 1) + C_D.length by omega, Nat.add_mod_right]
+                rw [show j + C_D.length - 1 = (j - 1) + C_D.length by wr_omega, Nat.add_mod_right]
                 exact Nat.mod_eq_of_lt hlt1
-              rw [hm1] at hidx; rw [hm2]; omega
+              rw [hm1] at hidx; rw [hm2]; wr_omega
         simp only [hch]
       | none =>
         have hnot2 : ¬ ∃ i, ∃ hi : i < C_D.length, C_D[(i + 1) % C_D.length]'(Nat.mod_lt _ hLen) = z := by
@@ -1561,8 +1561,8 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
         (rendT2 R_cap).getD (cd.getD i 0) 0 < (List.replicate F 0).length ∧
         (rendT0 R_cap).getD ((rendT2 R_cap).getD (cd.getD i 0) 0) 0 < (List.replicate F 0).length := by
       intro i hi
-      rw [hcd_get i (by omega), rendT0_getD, rendT2_getD, rendT0_getD, List.length_replicate]
-      exact ⟨(C_D[i]'(by omega)).2, (R_cap.map.t0 _).2, (R_cap.map.t2 _).2, (R_cap.map.t0 _).2⟩
+      rw [hcd_get i (by wr_omega), rendT0_getD, rendT2_getD, rendT0_getD, List.length_replicate]
+      exact ⟨(C_D[i]'(by wr_omega)).2, (R_cap.map.t0 _).2, (R_cap.map.t2 _).2, (R_cap.map.t0 _).2⟩
     rw [onCDMarkPrefix_getD_ne_zero _ _ _ _ _ hB_on (by simp; exact z.2)]
     have h0 : (List.replicate F 0).getD z.1 0 = 0 := by
       rw [List.getD_eq_getElem _ _ (by simp; exact z.2), List.getElem_replicate]
@@ -1570,7 +1570,7 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
     unfold Map.OnCycle
     constructor
     · rintro ⟨i, hi, hdis⟩
-      have hi' : i < C_D.length := by omega
+      have hi' : i < C_D.length := by wr_omega
       rw [hcd_get i hi', rendT0_getD, rendT2_getD, rendT0_getD] at hdis
       refine ⟨C_D[i]'hi', List.getElem_mem hi', (R_cap.map.sameEdge_iff hM).mpr ?_⟩
       rcases hdis with h | h | h | h
@@ -1580,7 +1580,7 @@ theorem phase4_cdT1_onCD_spec {S : Society} {R_cap : Rendition}
       · exact Or.inr (Or.inr (Or.inr (Fin.ext h)))
     · rintro ⟨c, hc, hse⟩
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hc
-      refine ⟨i, by omega, ?_⟩
+      refine ⟨i, by wr_omega, ?_⟩
       rw [hcd_get i hi, rendT0_getD, rendT2_getD, rendT0_getD]
       rcases (R_cap.map.sameEdge_iff hM).mp hse with h | h | h | h
       · exact Or.inl (congrArg Fin.val h)
@@ -1645,10 +1645,10 @@ theorem phase4_kept_newFlag_spec {R_cap : Rendition} (isSideOut : List ℕ) :
     (∀ z : Fin F, (isSO z || isSO (R_cap.map.t2 z)) = true →
       newFlag.getD z.1 0 = LiftInputData.newFlagOf R_cap.map.toMap isSO z) := by
   dsimp only
-  set F := R_cap.map.F
+  wr_set F := R_cap.map.F
   let isSO : Fin F → Bool := fun z => decide (isSideOut.getD z.1 0 ≠ 0)
-  set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
-  set newFlag := newFlagPrefix (rendT2 R_cap) isSideOut (List.replicate F 0) F
+  wr_set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
+  wr_set newFlag := newFlagPrefix (rendT2 R_cap) isSideOut (List.replicate F 0) F
   have hks_eq : ks = (LiftInputData.keptOutFlags R_cap.map.toMap isSO).map Fin.val := by
     dsimp only [ks, LiftInputData.keptOutFlags]
     rw [keptOutPrefix_eq_filter]
@@ -1714,18 +1714,18 @@ theorem phase4_emit_bounds (D : LiftInputData) (hD : D.IsValid)
   have hisSO_iff : ∀ z : Fin F, isSO z = true ↔ LiftInputData.sideOutProp R_cap C_D z := fun z => by
     dsimp only [isSO]; rw [decide_eq_true_eq, hSO_iff z]
   have hRG_corr := D.R_G_algo_correct hD hBG hR hDCS hDM hACV isSO hisSO_iff
-  set R_G := D.R_G_algo R_cap C_D D_algo isSO
+  wr_set R_G := D.R_G_algo R_cap C_D D_algo isSO
   have hRG_rend := hRG_corr.1
   have htoG_eq : ∀ v, toGNum D.J.n D.baseG v = D.toG v := fun _ => rfl
   have hsideOut_nC' : ∀ z : Fin F, LiftInputData.sideOutProp R_cap C_D z →
       D.J.n ≤ LiftInputData.flagLab R_cap z → D.baseG ≤ LiftInputData.flagLab R_cap z := by
     intro z ⟨_, hs⟩ hge
     by_contra hlt
-    have h1 := hACV.hC'_in z ⟨hge, by omega⟩
+    have h1 := hACV.hC'_in z ⟨hge, by wr_omega⟩
     obtain ⟨_, hsep⟩ := hACV.hCD_sep
     exact hsep (Relation.EqvGen.trans _ z _ h1 hs.symm)
   have hks_spec := phase4_kept_newFlag_spec (R_cap := R_cap) isSideOut
-  set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
+  wr_set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
   have hkept_b : ∀ i < ks.length,
       let v := (rendLab R_cap).getD (ks.getD i 0) 0 - 1
       (D.J.n ≤ v → D.baseG ≤ v) ∧ toGNum D.J.n D.baseG v < D.G.n := by
@@ -1808,7 +1808,7 @@ theorem phase4_emit_bounds (D : LiftInputData) (hD : D.IsValid)
       · by_contra hlt
         have hvC' : v ∈ D.C' := by
           simp only [LiftInputData.C', List.mem_map, List.mem_range]
-          exact ⟨v - D.J.n, by unfold LiftInputData.baseG LiftInputData.mC at *; omega, by omega⟩
+          exact ⟨v - D.J.n, by unfold LiftInputData.baseG LiftInputData.mC at *; wr_omega, by wr_omega⟩
         have hvB : v ∈ B_cap := hC'_sub v hvC'
         have hv_node : R_cap.map.IsNode v := (hDCS.1 v).mpr hvB
         exact hvp (hR.2.2.2.2.2.2.2.2.2.2.1 c hc v hv hv_node)
@@ -1823,7 +1823,7 @@ theorem phase4_emit_bounds (D : LiftInputData) (hD : D.IsValid)
         exact List.mem_map.mpr ⟨e, List.mem_filter.mpr ⟨he, decide_eq_true hkd⟩, rfl⟩
       exact (hcG_edg _ heG_mem).1
   have hD_nC' : ∀ v ∈ D_algo, D.J.n ≤ v → D.baseG ≤ v := fun v hv hge => by
-    have := hACV.hD_not_C' v hv; omega
+    have := hACV.hD_not_C' v hv; wr_omega
   exact ⟨hRG_corr, hkept_b, hcell_b, hD_nC'⟩
 
 theorem phase4_output_eq_R_G_algo (D : LiftInputData)
@@ -1863,8 +1863,8 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
   let F := R_cap.map.F
   let isSO : Fin F → Bool := fun z => decide (isSideOut.getD z.1 0 ≠ 0)
   have hks_sp := phase4_kept_newFlag_spec (R_cap := R_cap) isSideOut
-  set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
-  set newFlag := newFlagPrefix (rendT2 R_cap) isSideOut (List.replicate F 0) F
+  wr_set ks := keptOutPrefix (rendT2 R_cap) isSideOut F
+  wr_set newFlag := newFlagPrefix (rendT2 R_cap) isSideOut (List.replicate F 0) F
   let ksFin := LiftInputData.keptOutFlags R_cap.map.toMap isSO
   have hks_mem_iff : ∀ z : Fin F, z ∈ ksFin ↔ (isSO z || isSO (R_cap.map.t2 z)) = true := fun z => by
     simp [ksFin, LiftInputData.keptOutFlags]
@@ -1889,7 +1889,7 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
   have hks_cdT1 : ∀ z ∈ ksFin, LiftInputData.cdT1Aux R_cap.map.toMap C_D z ∈ ksFin := by
     intro z hz
     unfold LiftInputData.cdT1Aux
-    have hL : 0 < C_D.length := by have := hACV.hCD_len; omega
+    have hL : 0 < C_D.length := by have := hACV.hCD_len; wr_omega
     rw [dite_eq_left hL]
     cases hf1 : C_D.findIdx? (fun c => decide (R_cap.map.t0 c = z)) with
     | some i => exact hCD_in_ks _ (List.getElem_mem (Nat.mod_lt _ hL))
@@ -1989,8 +1989,8 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
     rw [dite_eq_left houter]
     exact hks_sp.2.2.2 ⟨R_cap.outer, houter⟩ ((hks_mem_iff _).mp houter_mem)
   -- 3. `stOrd.1 = D.ordCells_G R_cap isSO`:
-  set inV1 := markMapVertsPrefix (rendLab R_cap) ks D.J.n D.baseG (List.replicate D.G.n 0) ks.length
-  set stOrd := emitOrdCellsState isSideOut newFlag D.capKind D.capOrig D.J.n D.baseG
+  wr_set inV1 := markMapVertsPrefix (rendLab R_cap) ks D.J.n D.baseG (List.replicate D.G.n 0) ks.length
+  wr_set stOrd := emitOrdCellsState isSideOut newFlag D.capKind D.capOrig D.J.n D.baseG
     R_cap.cells inV1 (List.replicate D.G.m 0)
   have hord_eq : stOrd.1 = D.ordCells_G R_cap isSO := by
     dsimp only [stOrd]
@@ -2038,15 +2038,15 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
         have hlen_k : (markMapVertsPrefix (rendLab R_cap) ks D.J.n D.baseG (List.replicate D.G.n 0) k).length = D.G.n := by
           rw [markMapVertsPrefix_length, List.length_replicate]
         unfold markMapVertsPrefix; dsimp only
-        rw [hset_getD _ _ _ u (by omega)]
+        rw [hset_getD _ _ _ u (by wr_omega)]
         by_cases heq : toGNum D.J.n D.baseG ((rendLab R_cap).getD (ks.getD k 0) 0 - 1) = u
         · rw [ite_eq_left heq]; exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, heq⟩, fun _ => Nat.one_ne_zero⟩
-        · rw [ite_eq_right heq, ih (by omega) u hu]
+        · rw [ite_eq_right heq, ih (by wr_omega) u hu]
           constructor
-          · rintro ⟨i, hi, h⟩; exact ⟨i, by omega, h⟩
+          · rintro ⟨i, hi, h⟩; exact ⟨i, by wr_omega, h⟩
           · rintro ⟨i, hi, h⟩
             by_cases hik : i = k; subst hik; exact (heq h).elim
-            exact ⟨i, by omega, h⟩
+            exact ⟨i, by wr_omega, h⟩
     intro u hu
     rw [haux ks.length (le_refl _) u hu]
     constructor
@@ -2068,16 +2068,16 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
       intro hk u hu
       have hlk : (markCellVertsList vs D.J.n D.baseG inV k).length = D.G.n := by
         rw [markCellVertsList_length, hlen]
-      unfold markCellVertsList; rw [hset_getD _ _ _ u (by omega)]
+      unfold markCellVertsList; rw [hset_getD _ _ _ u (by wr_omega)]
       by_cases heq : toGNum D.J.n D.baseG (vs.getD k 0) = u
       · rw [ite_eq_left heq]; exact ⟨fun _ => Or.inr ⟨k, Nat.lt_succ_self k, heq⟩, fun _ => Nat.one_ne_zero⟩
-      · rw [ite_eq_right heq, ih (by omega) u hu]
+      · rw [ite_eq_right heq, ih (by wr_omega) u hu]
         constructor
-        · rintro (h0 | ⟨i, hi, h⟩); exact Or.inl h0; exact Or.inr ⟨i, by omega, h⟩
+        · rintro (h0 | ⟨i, hi, h⟩); exact Or.inl h0; exact Or.inr ⟨i, by wr_omega, h⟩
         · rintro (h0 | ⟨i, hi, h⟩)
           · exact Or.inl h0
           · by_cases hik : i = k; subst hik; exact (heq h).elim
-            exact Or.inr ⟨i, by omega, h⟩
+            exact Or.inr ⟨i, by wr_omega, h⟩
   have hstOrd_V_uncond : ∀ (cs : List Cell) (inV inE : List ℕ), inV.length = D.G.n →
       ∀ u < D.G.n,
         ((emitOrdCellsState isSideOut newFlag D.capKind D.capOrig D.J.n D.baseG cs inV inE).2.1.getD u 0 ≠ 0 ↔
@@ -2093,7 +2093,7 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
       | some c' =>
         have hc_ok : isSideOut.getD c.face 0 ≠ 0 ∧ 0 < c.ports.length := by
           unfold emitOrdCell at hc_e; split_ifs at hc_e with h; exact h
-        set inV' := markCellVertsList c.verts D.J.n D.baseG inV c.verts.length
+        wr_set inV' := markCellVertsList c.verts D.J.n D.baseG inV c.verts.length
         have hlen' : inV'.length = D.G.n := by rw [markCellVertsList_length, hlen]
         rw [ih inV' _ hlen' u hu, hcellV_iff c.verts inV hlen c.verts.length (le_refl _) u hu,
           List.filterMap_cons, hc_e]
@@ -2122,9 +2122,9 @@ theorem phase4_output_eq_R_G_algo (D : LiftInputData)
       | some c' =>
         have hc_ok : isSideOut.getD c.face 0 ≠ 0 ∧ 0 < c.ports.length := by
           unfold emitOrdCell at hc_e; split_ifs at hc_e with h; exact h
-        set inE' := markCellEdgesList c.edges D.capKind D.capOrig inE c.edges.length
+        wr_set inE' := markCellEdgesList c.edges D.capKind D.capOrig inE c.edges.length
         have hlen' : inE'.length = D.G.m := by rw [markCellEdgesList_length, hlen]
-        rw [ih _ inE' hlen' eG heG, markCellEdgesList_getD_ne_zero _ _ _ _ _ (le_refl _) (by omega),
+        rw [ih _ inE' hlen' eG heG, markCellEdgesList_getD_ne_zero _ _ _ _ _ (le_refl _) (by wr_omega),
           List.filterMap_cons, hc_e]
         have hc'_edges : c'.edges = (c.edges.filter fun e => decide (D.capKind.getD e 0 = 0 ∨ D.capKind.getD e 0 = 2)).map
             fun e => D.capOrig.getD e 0 := by

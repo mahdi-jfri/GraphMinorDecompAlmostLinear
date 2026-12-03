@@ -40,11 +40,11 @@ private lemma getD_set_ne' {l : List ℕ} {i j v : ℕ} (hne : j ≠ i) :
     (l.set i v).getD j 0 = l.getD j 0 := by
   by_cases hj : j < l.length
   · rw [getD_eq_getElem' (by simp [hj]), getD_eq_getElem' hj, List.getElem_set_ne (Ne.symm hne)]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 private lemma floodQueueGood_zero {F : ℕ} {q : List ℕ} (hq : q.length = F) :
     FloodQueueGood F (List.replicate F 0) q 0 := by
-  refine ⟨by simp, hq, Nat.zero_le F, by simp, fun i hi => by omega, fun x hx => ?_⟩
+  refine ⟨by simp, hq, Nat.zero_le F, by simp, fun i hi => by wr_omega, fun x hx => ?_⟩
   rw [getD_eq_getElem' (by simp [hx])]
   simp
 
@@ -52,7 +52,7 @@ private lemma floodQueue_tl_lt {F : ℕ} {vis q : List ℕ} {tl y : ℕ}
     (hgood : FloodQueueGood F vis q tl) (hy : y < F) (hy0 : vis.getD y 0 = 0) : tl < F := by
   have hle : tl ≤ F := hgood.2.2.1
   by_contra hge
-  have heq : tl = F := by omega
+  have heq : tl = F := by wr_omega
   subst tl
   have htake : q.take F = q := List.take_of_length_le (by rw [hgood.2.1])
   have hmem : y ∈ q.take F := by
@@ -73,9 +73,9 @@ private lemma take_eq_of_take_eq {q₁ q₂ : List ℕ} {a b : ℕ} (hab : a ≤
 private lemma drop_take_eq_of_take_eq {q₁ q₂ : List ℕ} {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
     (h : q₁.take c = q₂.take c) : (q₁.drop a).take (b - a) = (q₂.drop a).take (b - a) := by
   have h1 : (q₁.drop a).take (b - a) = ((q₁.take c).drop a).take (b - a) := by
-    rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+    rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
   have h2 : (q₂.drop a).take (b - a) = ((q₂.take c).drop a).take (b - a) := by
-    rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
+    rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
   rw [h1, h, ← h2]
 
 /-! ## 1. `mapLabelOrbits` -/
@@ -148,7 +148,7 @@ theorem mapLabelOrbits_meets {w : ℕ} {p : Program} {f floodP fillP : ℕ}
   sep_step -- tl := 0
   sep_step -- z := 0
   have hinv0 : LabelOrbsInv s (List.replicate s.F 0) s.val0 s.q0 0 0 := by
-    refine ⟨Nat.zero_le _, floodQueueGood_zero hq0, hval0, ?_, fun i hi => by omega, ?_, ?_, ?_⟩
+    refine ⟨Nat.zero_le _, floodQueueGood_zero hq0, hval0, ?_, fun i hi => by wr_omega, ?_, ?_, ?_⟩
     · intro i hi hne; rw [getD_eq_getElem' (by simp [hi])] at hne; simp at hne
     · intro i hi hne; rw [getD_eq_getElem' (by simp [hi])] at hne; simp at hne
     · intro a hne; rw [getD_eq_getElem' (by simp [a.2])] at hne; simp at hne
@@ -167,7 +167,7 @@ theorem mapLabelOrbits_meets {w : ℕ} {p : Program} {f floodP fillP : ℕ}
     have hval_len := hinv_1.val_len
     have hcl := hinv_1.closed
     sep_step -- if vis[z] == 0
-    · have hz0 : vis'.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hz0 : vis'.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       have hz_fit : z < 2 ^ w := hcond.trans hFfit
       sep_step from ⟨s.F, s.tA, s.tB, vis', val', q', z, z, tl'⟩
         with htl_lt hgood1 hval1_len hq_pref hvis_old hval_old hval_new hnew_iff hcl1
@@ -179,13 +179,13 @@ theorem mapLabelOrbits_meets {w : ℕ} {p : Program} {f floodP fillP : ℕ}
           rw [hgood1.2.2.2.2.2 x hx,
             mem_take_append_split (tl0 := tl') htl_lt.le (by rw [hgood1.2.1]; exact htl1_le),
             hq_pref, ← hgood.2.2.2.2.2 x hx]
-        refine ⟨by omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_, ?_⟩
+        refine ⟨by wr_omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_, ?_⟩
         · intro i hi
           by_cases hiz : i = z
           · subst hiz
             exact (hvis1_iff i hcond).mpr (Or.inr ((hnew_iff ⟨i, hcond⟩ hcond).mpr (Relation.EqvGen.refl _)))
-          · have hold := hinv_1.done_lt i (by omega)
-            rw [hvis_old i (by omega) hold]; exact hold
+          · have hold := hinv_1.done_lt i (by wr_omega)
+            rw [hvis_old i (by wr_omega) hold]; exact hold
         · intro i hi hvi
           by_cases hm : i ∈ (q'_1.drop tl').take (tl - tl')
           · rw [hval_new i hm]; exact hcond
@@ -217,15 +217,15 @@ theorem mapLabelOrbits_meets {w : ℕ} {p : Program} {f floodP fillP : ℕ}
             have hob : vis'.getD b.1 0 ≠ 0 := ((hvis1_iff b.1 b.2).mp hvb).resolve_right hmb
             exact hinv_1.val_eq a b hoa hob hab
       sep_run
-    · have hz1 : vis'.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hz1 : vis'.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       have hinv_next : LabelOrbsInv s vis' val' q' tl' (z + 1) := by
-        refine ⟨by omega, hgood, hval_len, hcl, ?_, hinv_1.val_lt, hinv_1.val_orb, hinv_1.val_eq⟩
+        refine ⟨by wr_omega, hgood, hval_len, hcl, ?_, hinv_1.val_lt, hinv_1.val_orb, hinv_1.val_eq⟩
         intro i hi
         by_cases hiz : i = z
         · subst hiz; exact hz1
-        · exact hinv_1.done_lt i (by omega)
+        · exact hinv_1.done_lt i (by wr_omega)
       sep_run
-  · have hz_eq : z = s.F := by have := hinv_1.z_le; omega
+  · have hz_eq : z = s.F := by have := hinv_1.z_le; wr_omega
     subst hz_eq
     have htl_le := hinv_1.good.2.2.1
     have hall : ∀ i < s.F, vis'.getD i 0 ≠ 0 := hinv_1.done_lt
@@ -323,7 +323,7 @@ theorem mapSeedPred_meets {w : ℕ} {p : Program} {f floodP : ℕ}
   sep_step -- z := 0
   have hinv0 : SeedPredInv s s.vis0 s.val0 s.q0 s.tl0 0 :=
     ⟨Nat.zero_le _, le_refl _, hgood0, hval0, hcl0, rfl, fun _ _ h => h,
-      fun _ hi => by omega, fun a ha => Or.inl ha⟩
+      fun _ hi => by wr_omega, fun a ha => Or.inl ha⟩
   sep_while (fun (st : List ℕ × List ℕ × List ℕ × ℕ × ℕ) =>
       (⟨[s.F, pA, pB, pP, pVis, pVal, pQ, st.2.2.2.1, st.2.2.2.2],
         SeedPredInv s st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2,
@@ -337,9 +337,9 @@ theorem mapSeedPred_meets {w : ℕ} {p : Program} {f floodP : ℕ}
     have hvlen := hgood.1; have hqlen := hgood.2.1; have htl_le := hgood.2.2.1
     have hval_len := hinv_1.val_len; have hcl := hinv_1.closed
     sep_step -- if pred[z]
-    · have hpz : s.pred.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hpz : s.pred.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       sep_step -- if vis[z] == 0
-      · have hz0 : vis'.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+      · have hz0 : vis'.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
         have hz_fit : z < 2 ^ w := hcond.trans hFfit
         sep_step from ⟨s.F, s.tA, s.tB, vis', val', q', z, z, tl'⟩
           with htl_lt hgood1 hval1_len hq_pref1 hvis_old hval_old hval_new hnew_iff hcl1
@@ -352,7 +352,7 @@ theorem mapSeedPred_meets {w : ℕ} {p : Program} {f floodP : ℕ}
             rw [hgood1.2.2.2.2.2 x hx,
               mem_take_append_split (tl0 := tl') htl_lt.le (by rw [hgood1.2.1]; exact htl1_le),
               hq_pref1, ← hgood.2.2.2.2.2 x hx]
-          refine ⟨by omega, by omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_, ?_⟩
+          refine ⟨by wr_omega, by wr_omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_, ?_⟩
           · exact (take_eq_of_take_eq htl0_le hq_pref1).trans hinv_1.q_pref
           · intro i hi h0
             have h1 := hinv_1.vis_old i hi h0
@@ -361,32 +361,32 @@ theorem mapSeedPred_meets {w : ℕ} {p : Program} {f floodP : ℕ}
             by_cases hiz : i = z
             · subst hiz
               exact (hvis1_iff i hcond).mpr (Or.inr ((hnew_iff ⟨i, hcond⟩ hcond).mpr (Relation.EqvGen.refl _)))
-            · have h1 := hinv_1.done_pred i (by omega) hpi
-              rw [hvis_old i (by omega) h1]; exact h1
+            · have h1 := hinv_1.done_pred i (by wr_omega) hpi
+              rw [hvis_old i (by wr_omega) h1]; exact h1
           · intro a hva
             rcases (hvis1_iff a.1 a.2).mp hva with hold | hnew
             · exact hinv_1.only_seeded a hold
             · exact Or.inr ⟨⟨z, hcond⟩, hpz, (hnew_iff a hcond).mp hnew⟩
         sep_run
-      · have hz1 : vis'.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+      · have hz1 : vis'.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
         have hinv_next : SeedPredInv s vis' val' q' tl' (z + 1) := by
-          refine ⟨by omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.vis_old,
+          refine ⟨by wr_omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.vis_old,
             ?_, hinv_1.only_seeded⟩
           intro i hi hpi
           by_cases hiz : i = z
           · subst hiz; exact hz1
-          · exact hinv_1.done_pred i (by omega) hpi
+          · exact hinv_1.done_pred i (by wr_omega) hpi
         sep_run
-    · have hpz : s.pred.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hpz : s.pred.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       have hinv_next : SeedPredInv s vis' val' q' tl' (z + 1) := by
-        refine ⟨by omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.vis_old,
+        refine ⟨by wr_omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.vis_old,
           ?_, hinv_1.only_seeded⟩
         intro i hi hpi
         by_cases hiz : i = z
         · subst hiz; exact absurd hpz hpi
-        · exact hinv_1.done_pred i (by omega) hpi
+        · exact hinv_1.done_pred i (by wr_omega) hpi
       sep_run
-  · have hz_eq : z = s.F := by have := hinv_1.z_le; omega
+  · have hz_eq : z = s.F := by have := hinv_1.z_le; wr_omega
     subst hz_eq
     have htl_ge := hinv_1.tl_ge
     have hgood := hinv_1.good
@@ -477,7 +477,7 @@ theorem mapSeedVortices_meets {w : ℕ} {p : Program} {f floodP : ℕ}
   sep_step -- i := 0
   have hinv0 : SeedVortInv s s.vis0 s.val0 s.q0 s.tl0 0 :=
     ⟨Nat.zero_le _, le_refl _, hgood0, hval0, hcl0, fun _ _ h => h,
-      fun _ hj => by omega, fun a ha => Or.inl ha⟩
+      fun _ hj => by wr_omega, fun a ha => Or.inl ha⟩
   sep_while (fun (st : List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
       (⟨[s.F, s.vFaces.length, pA, pB, pVF, pVis, pVal, pQ, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2],
         SeedVortInv s st.1 st.2.1 st.2.2.1 st.2.2.2.1 st.2.2.2.2.1,
@@ -490,13 +490,13 @@ theorem mapSeedVortices_meets {w : ℕ} {p : Program} {f floodP : ℕ}
   · have hgood := hinv_1.good
     have hvlen := hgood.1; have hqlen := hgood.2.1; have htl_le := hgood.2.2.1
     have hval_len := hinv_1.val_len; have hcl := hinv_1.closed
-    set fv := s.vFaces.getD i 0
+    wr_set fv := s.vFaces.getD i 0
     have hfv_lt : fv < s.F := hvlt i hcond
     have hfv_el : s.vFaces[i]'hcond = fv := (getD_eq_getElem' hcond).symm
     sep_step with hf_eq -- f := vFaces[i]
     rw [hfv_el] at hf_eq
     subst hf_eq
-    have hfv_lt' : fv < vis'.length := by omega
+    have hfv_lt' : fv < vis'.length := by wr_omega
     sep_step -- if vis[f] == 0
     · have hf0 : vis'.getD fv 0 = 0 := by rwa [getD_eq_getElem' hfv_lt']
       have hfv_fit : fv < 2 ^ w := hfv_lt.trans hFfit
@@ -511,7 +511,7 @@ theorem mapSeedVortices_meets {w : ℕ} {p : Program} {f floodP : ℕ}
           rw [hgood1.2.2.2.2.2 x hx,
             mem_take_append_split (tl0 := tl') htl_lt.le (by rw [hgood1.2.1]; exact htl1_le),
             hq_pref1, ← hgood.2.2.2.2.2 x hx]
-        refine ⟨by omega, by omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_⟩
+        refine ⟨by wr_omega, by wr_omega, hgood1, hval1_len, hcl1, ?_, ?_, ?_⟩
         · intro x hx h0
           have h1 := hinv_1.vis_old x hx h0
           rw [hvis_old x hx h1]; exact h1
@@ -519,8 +519,8 @@ theorem mapSeedVortices_meets {w : ℕ} {p : Program} {f floodP : ℕ}
           by_cases hji : j = i
           · subst hji
             exact (hvis1_iff fv hfv_lt).mpr (Or.inr ((hnew_iff ⟨fv, hfv_lt⟩ hfv_lt).mpr (Relation.EqvGen.refl _)))
-          · have h1 := hinv_1.done_vort j (by omega)
-            rw [hvis_old _ (hvlt j (by omega)) h1]; exact h1
+          · have h1 := hinv_1.done_vort j (by wr_omega)
+            rw [hvis_old _ (hvlt j (by wr_omega)) h1]; exact h1
         · intro a hva
           rcases (hvis1_iff a.1 a.2).mp hva with hold | hnew
           · exact hinv_1.only_seeded a hold
@@ -528,13 +528,13 @@ theorem mapSeedVortices_meets {w : ℕ} {p : Program} {f floodP : ℕ}
       sep_run
     · have hf1 : vis'.getD fv 0 ≠ 0 := by rwa [getD_eq_getElem' hfv_lt']
       have hinv_next : SeedVortInv s vis' val' q' tl' (i + 1) := by
-        refine ⟨by omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.vis_old, ?_, hinv_1.only_seeded⟩
+        refine ⟨by wr_omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.vis_old, ?_, hinv_1.only_seeded⟩
         intro j hj
         by_cases hji : j = i
         · subst hji; exact hf1
-        · exact hinv_1.done_vort j (by omega)
+        · exact hinv_1.done_vort j (by wr_omega)
       sep_run
-  · have hi_eq : i = s.vFaces.length := by have := hinv_1.i_le; omega
+  · have hi_eq : i = s.vFaces.length := by have := hinv_1.i_le; wr_omega
     subst hi_eq
     have htl_ge := hinv_1.tl_ge
     have hgood := hinv_1.good
@@ -647,9 +647,9 @@ theorem bfsForestInv_to_forestData {s : MapBfsForestInput} {vis val q eList orbL
     ForestData s.F s.tA s.tB s.tCross s.real s.tl0 q eList orbLo orbHi eCnt := by
   have hgood := hinv.good
   have hqlen := hgood.2.1
-  have htakeF : q.take s.F = q := List.take_of_length_le (by omega)
+  have htakeF : q.take s.F = q := List.take_of_length_le (by wr_omega)
   refine ⟨hqlen, htakeF ▸ hgood.2.2.2.1, hgood.2.2.2.2.1, htl0, hinv.tl_ge,
-    by have := hinv.eCnt_le; omega, hinv.eList_len, hinv.orbLo_len, hinv.orbHi_len,
+    by have := hinv.eCnt_le; wr_omega, hinv.eList_len, hinv.orbLo_len, hinv.orbHi_len,
     hinv.slice_bounds, hinv.slice_first, hinv.slice_chain, hinv.slice_last,
     hinv.slice_empty, hinv.edge_in_prev, hinv.edge_nonreal, hinv.slice_is_orb⟩
 
@@ -678,56 +678,56 @@ private lemma bfsForestInv_step {s : MapBfsForestInput}
   have htl0_le : s.tl0 ≤ tl' := hinv_1.tl_ge
   have hx_in_tl : x ∈ q1.take tl' := by
     rw [hq_pref1]
-    have hidx : hd < (q'.take tl').length := by simp [hqlen]; omega
+    have hidx : hd < (q'.take tl').length := by simp [hqlen]; wr_omega
     have hx_el : (q'.take tl')[hd]'hidx = x := by
-      rw [List.getElem_take, ← getD_eq_getElem' (by omega), ← hx_def]
+      rw [List.getElem_take, ← getD_eq_getElem' (by wr_omega), ← hx_def]
     rw [← hx_el]; exact List.getElem_mem hidx
   have hy_vis1 : vis1.getD y 0 ≠ 0 := by
     rw [hgood1.2.2.2.2.2 y hy_lt,
       mem_take_append_split (tl0 := tl') htl_lt.le (by rw [hgood1.2.1]; exact htl1_le)]
     exact Or.inr ((hnew_iff ⟨y, hy_lt⟩ hy_lt).mpr (Relation.EqvGen.refl _))
-  refine ⟨by omega, by omega, hgood1, hval1_len, hcl1, ?_, by have := hinv_1.eCnt_le; omega,
+  refine ⟨by wr_omega, by wr_omega, hgood1, hval1_len, hcl1, ?_, by have := hinv_1.eCnt_le; wr_omega,
     by simp [helen], by simp [hlolen], by simp [hhilen], ?_, ?_, ?_, ?_,
-    fun h => by omega, ?_, ?_, ?_, ?_⟩
+    fun h => by wr_omega, ?_, ?_, ?_, ?_⟩
   · exact (take_eq_of_take_eq htl0_le hq_pref1).trans hinv_1.q_pref
   · intro k hk
     by_cases hke : k = eCnt
     · subst hke
-      rw [getD_set_self' (by omega), getD_set_self' (by omega)]
+      rw [getD_set_self' (by wr_omega), getD_set_self' (by wr_omega)]
       exact ⟨htl_lt, le_refl _⟩
     · rw [getD_set_ne' hke, getD_set_ne' hke]
-      have hbd := hinv_1.slice_bounds k (by omega)
+      have hbd := hinv_1.slice_bounds k (by wr_omega)
       exact ⟨hbd.1, hbd.2.trans htl_lt.le⟩
   · intro _
     by_cases he0' : eCnt = 0
-    · subst he0'; rw [getD_set_self' (by omega)]; exact (hinv_1.slice_empty rfl).symm
-    · rw [getD_set_ne' (by omega : 0 ≠ eCnt)]; exact hinv_1.slice_first (by omega)
+    · subst he0'; rw [getD_set_self' (by wr_omega)]; exact (hinv_1.slice_empty rfl).symm
+    · rw [getD_set_ne' (by wr_omega : 0 ≠ eCnt)]; exact hinv_1.slice_first (by wr_omega)
   · intro k hk
     by_cases hk1 : k + 1 = eCnt
-    · rw [hk1, getD_set_self' (by omega), getD_set_ne' (by omega)]
-      have := hinv_1.slice_last (by omega)
-      have hsub : eCnt - 1 = k := by omega
+    · rw [hk1, getD_set_self' (by wr_omega), getD_set_ne' (by wr_omega)]
+      have := hinv_1.slice_last (by wr_omega)
+      have hsub : eCnt - 1 = k := by wr_omega
       rw [hsub] at this; exact this.symm
-    · rw [getD_set_ne' hk1, getD_set_ne' (by omega)]
-      exact hinv_1.slice_chain k (by omega)
-  · intro _; simp only [Nat.add_sub_cancel]; exact getD_set_self' (by omega)
+    · rw [getD_set_ne' hk1, getD_set_ne' (by wr_omega)]
+      exact hinv_1.slice_chain k (by wr_omega)
+  · intro _; simp only [Nat.add_sub_cancel]; exact getD_set_self' (by wr_omega)
   · intro k hk
     by_cases hke : k = eCnt
-    · subst hke; rw [getD_set_self' (by omega), getD_set_self' (by omega)]; exact hx_in_tl
+    · subst hke; rw [getD_set_self' (by wr_omega), getD_set_self' (by wr_omega)]; exact hx_in_tl
     · rw [getD_set_ne' hke, getD_set_ne' hke]
-      have hbd := hinv_1.slice_bounds k (by omega)
-      rw [take_eq_of_take_eq (by omega) hq_pref1]
-      exact hinv_1.edge_in_prev k (by omega)
+      have hbd := hinv_1.slice_bounds k (by wr_omega)
+      rw [take_eq_of_take_eq (by wr_omega) hq_pref1]
+      exact hinv_1.edge_in_prev k (by wr_omega)
   · intro k hk
     by_cases hke : k = eCnt
-    · subst hke; rw [getD_set_self' (by omega)]; exact hrx0
-    · rw [getD_set_ne' hke]; exact hinv_1.edge_nonreal k (by omega)
+    · subst hke; rw [getD_set_self' (by wr_omega)]; exact hrx0
+    · rw [getD_set_ne' hke]; exact hinv_1.edge_nonreal k (by wr_omega)
   · intro k hk a hya
     by_cases hke : k = eCnt
     · subst hke
-      have hxe : (eList'.set k x).getD k 0 = x := getD_set_self' (by omega)
-      have hlo_e : (orbLo'.set k tl').getD k 0 = tl' := getD_set_self' (by omega)
-      have hhi_e : (orbHi'.set k tl).getD k 0 = tl := getD_set_self' (by omega)
+      have hxe : (eList'.set k x).getD k 0 = x := getD_set_self' (by wr_omega)
+      have hlo_e : (orbLo'.set k tl').getD k 0 = tl' := getD_set_self' (by wr_omega)
+      have hhi_e : (orbHi'.set k tl).getD k 0 = tl := getD_set_self' (by wr_omega)
       simp only [hlo_e, hhi_e]
       have hya' : y < s.F := hy_lt
       have heq_f : (⟨s.tCross.getD ((eList'.set k x).getD k 0) 0, hya⟩ : Fin s.F) = ⟨y, hya'⟩ :=
@@ -737,24 +737,24 @@ private lemma bfsForestInv_step {s : MapBfsForestInput}
       have hlo_e : (orbLo'.set eCnt tl').getD k 0 = orbLo'.getD k 0 := getD_set_ne' hke
       have hhi_e : (orbHi'.set eCnt tl).getD k 0 = orbHi'.getD k 0 := getD_set_ne' hke
       simp only [hlo_e, hhi_e]
-      have hbd := hinv_1.slice_bounds k (by omega)
+      have hbd := hinv_1.slice_bounds k (by wr_omega)
       rw [drop_take_eq_of_take_eq hbd.1.le hbd.2 hq_pref1]
       have hya' : s.tCross.getD (eList'.getD k 0) 0 < s.F := hxe ▸ hya
       have heq_f : (⟨s.tCross.getD ((eList'.set eCnt x).getD k 0) 0, hya⟩ : Fin s.F) =
           ⟨s.tCross.getD (eList'.getD k 0) 0, hya'⟩ := Fin.ext (by dsimp only; rw [hxe])
-      rw [heq_f]; exact hinv_1.slice_is_orb k (by omega) a hya'
+      rw [heq_f]; exact hinv_1.slice_is_orb k (by wr_omega) a hya'
   · intro i hi hri
     have hqi : q1.getD i 0 = q'.getD i 0 := by
-      have hi_lt : i < tl' := by omega
-      have h1 : (q1.take tl')[i]'(by simp [hgood1.2.1]; omega) =
-          (q'.take tl')[i]'(by simp [hqlen]; omega) := by simp [hq_pref1]
+      have hi_lt : i < tl' := by wr_omega
+      have h1 : (q1.take tl')[i]'(by simp [hgood1.2.1]; wr_omega) =
+          (q'.take tl')[i]'(by simp [hqlen]; wr_omega) := by simp [hq_pref1]
       simp only [List.getElem_take] at h1
-      rw [getD_eq_getElem' (by rw [hgood1.2.1]; omega), getD_eq_getElem' (by omega), h1]
+      rw [getD_eq_getElem' (by rw [hgood1.2.1]; wr_omega), getD_eq_getElem' (by wr_omega), h1]
     rw [hqi] at hri ⊢
     by_cases hih : i = hd
     · subst hih; rw [← hx_def, ← hy_def]; exact hy_vis1
-    · have hprev := hinv_1.expanded i (by omega) hri
-      rw [hvis_old _ (hlt _ (hgood.2.2.2.2.1 i (by omega))).2.2 hprev]
+    · have hprev := hinv_1.expanded i (by wr_omega) hri
+      rw [hvis_old _ (hlt _ (hgood.2.2.2.2.1 i (by wr_omega))).2.2 hprev]
       exact hprev
 
 set_option maxHeartbeats 600000 in
@@ -769,9 +769,9 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
   sep_step -- eCnt := 0
   have hinv0 : BfsForestInv s s.vis0 s.val0 s.q0 s.eList0 s.orbLo0 s.orbHi0 0 s.tl0 0 :=
     ⟨Nat.zero_le _, le_refl _, hgood0, hval0, hcl0, rfl, Nat.zero_le _, he0, hlo0, hhi0,
-      fun _ hk => by omega, fun h => by omega, fun _ hk => by omega, fun h => by omega,
-      fun _ => rfl, fun _ hk => by omega, fun _ hk => by omega, fun _ hk => by omega,
-      fun _ hi => by omega⟩
+      fun _ hk => by wr_omega, fun h => by wr_omega, fun _ hk => by wr_omega, fun h => by wr_omega,
+      fun _ => rfl, fun _ hk => by wr_omega, fun _ hk => by wr_omega, fun _ hk => by wr_omega,
+      fun _ hi => by wr_omega⟩
   sep_while (fun (st : List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
       (⟨[s.F, pA, pB, pC, pR, pVis, pVal, pQ, st.2.2.2.2.2.2.2.1, pE, pLo, pHi,
           st.2.2.2.2.2.2.1, st.2.2.2.2.2.2.2.2.1, st.2.2.2.2.2.2.2.2.2.1, st.2.2.2.2.2.2.2.2.2.2],
@@ -788,9 +788,9 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
     have hvlen := hgood.1; have hqlen := hgood.2.1; have htl_le := hgood.2.2.1
     have hval_len := hinv_1.val_len; have hcl := hinv_1.closed
     have helen := hinv_1.eList_len; have hlolen := hinv_1.orbLo_len; have hhilen := hinv_1.orbHi_len
-    have hhd_lt : hd < s.F := by omega
-    have hhd_q : hd < q'.length := by omega
-    set x := q'.getD hd 0
+    have hhd_lt : hd < s.F := by wr_omega
+    have hhd_q : hd < q'.length := by wr_omega
+    wr_set x := q'.getD hd 0
     have hx_lt : x < s.F := hgood.2.2.2.2.1 hd hcond
     have hx_el : q'[hd]'hhd_q = x := (getD_eq_getElem' hhd_q).symm
     have hx_real : x < s.real.length := hreal.symm ▸ hx_lt
@@ -800,7 +800,7 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
     sep_step -- hd := hd + 1
     sep_step -- if real[x] == 0
     · have hrx0 : s.real.getD x 0 = 0 := by rwa [getD_eq_getElem' hx_real]
-      set y := s.tCross.getD x 0
+      wr_set y := s.tCross.getD x 0
       have hy_lt : y < s.F := (hlt x hx_lt).2.2
       have hy_el : s.tCross[x]'hx_cross = y := (getD_eq_getElem' hx_cross).symm
       sep_step with hy_eq -- y := tCross[x]
@@ -810,7 +810,7 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
       sep_step -- if vis[y] == 0
       · have hy0 : vis'.getD y 0 = 0 := by rwa [getD_eq_getElem' hy_vis_lt]
         have htl_lt_F : tl' < s.F := floodQueue_tl_lt hgood hy_lt hy0
-        have heCnt_lt : eCnt < s.F := by have := hinv_1.eCnt_le; omega
+        have heCnt_lt : eCnt < s.F := by have := hinv_1.eCnt_le; wr_omega
         have heCnt_e : eCnt < eList'.length := helen.symm ▸ heCnt_lt
         have heCnt_lo : eCnt < orbLo'.length := hlolen.symm ▸ heCnt_lt
         have heCnt_hi : eCnt < orbHi'.length := hhilen.symm ▸ heCnt_lt
@@ -834,33 +834,33 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
         sep_run
       · have hy1 : vis'.getD y 0 ≠ 0 := by rwa [getD_eq_getElem' hy_vis_lt]
         have hinv_next : BfsForestInv s vis' val' q' eList' orbLo' orbHi' (hd + 1) tl' eCnt := by
-          refine ⟨by omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.eCnt_le,
+          refine ⟨by wr_omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.eCnt_le,
             helen, hlolen, hhilen, hinv_1.slice_bounds, hinv_1.slice_first, hinv_1.slice_chain,
             hinv_1.slice_last, hinv_1.slice_empty, hinv_1.edge_in_prev, hinv_1.edge_nonreal,
             hinv_1.slice_is_orb, ?_⟩
           intro i hi hri
           by_cases hih : i = hd
           · subst hih; exact hy1
-          · exact hinv_1.expanded i (by omega) hri
+          · exact hinv_1.expanded i (by wr_omega) hri
         have hmeas : s.F - (hd + 1) < s.F - hd := Nat.sub_lt_sub_left hhd_lt (Nat.lt_succ_self hd)
         clear hinv0 hgood0 hcl0 hinv hlt hltAB hinv_1 hgood hcl hrx0 hy1 hx_el hy_el
           hval_len hvlen hqlen helen hlolen hhilen hcond_2 hcond_1 hx_real hx_cross hy_vis_lt
         sep_run
     · have hrx1 : s.real.getD x 0 ≠ 0 := by rwa [getD_eq_getElem' hx_real]
       have hinv_next : BfsForestInv s vis' val' q' eList' orbLo' orbHi' (hd + 1) tl' eCnt := by
-        refine ⟨by omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.eCnt_le,
+        refine ⟨by wr_omega, hinv_1.tl_ge, hgood, hval_len, hcl, hinv_1.q_pref, hinv_1.eCnt_le,
           helen, hlolen, hhilen, hinv_1.slice_bounds, hinv_1.slice_first, hinv_1.slice_chain,
           hinv_1.slice_last, hinv_1.slice_empty, hinv_1.edge_in_prev, hinv_1.edge_nonreal,
           hinv_1.slice_is_orb, ?_⟩
         intro i hi hri
         by_cases hih : i = hd
         · subst hih; exact absurd hri hrx1
-        · exact hinv_1.expanded i (by omega) hri
+        · exact hinv_1.expanded i (by wr_omega) hri
       have hmeas : s.F - (hd + 1) < s.F - hd := Nat.sub_lt_sub_left hhd_lt (Nat.lt_succ_self hd)
       clear hinv0 hgood0 hcl0 hinv hlt hltAB hinv_1 hgood hcl hrx1 hx_el
         hval_len hvlen hqlen helen hlolen hhilen hcond_1 hx_real hx_cross
       sep_run
-  · have hhd_eq : hd = tl' := by have := hinv_1.hd_le; omega
+  · have hhd_eq : hd = tl' := by have := hinv_1.hd_le; wr_omega
     subst hhd_eq
     have htl_le := hinv_1.good.2.2.1
     have hinv_ex : ∃ tl_w, BfsForestInv s vis' val' q' eList' orbLo' orbHi' tl_w tl_w eCnt :=
@@ -871,8 +871,8 @@ theorem mapBfsForest_meets {w : ℕ} {p : Program} {f floodP : ℕ}
       have hm := (hinv_1.good.2.2.2.2.2 i hi).mp hvi
       obtain ⟨j, hj, heq⟩ := List.mem_iff_getElem.mp hm
       simp only [List.length_take, hinv_1.good.2.1] at hj
-      have hj' : j < hd := by omega
-      rw [List.getElem_take, ← getD_eq_getElem' (by rw [hinv_1.good.2.1]; have := hinv_1.good.2.2.1; omega)] at heq
+      have hj' : j < hd := by wr_omega
+      rw [List.getElem_take, ← getD_eq_getElem' (by rw [hinv_1.good.2.1]; have := hinv_1.good.2.2.1; wr_omega)] at heq
       rw [← heq] at hri ⊢
       exact hinv_1.expanded j hj' hri
     sep_run
@@ -929,9 +929,9 @@ theorem mapApplyStep_meets {w : ℕ} {p : Program} {f spliceP fillSliceP : ℕ}
     Meets w p f ((mapApplyStepSpec w).withCost fun s _ => 35 * (s.hi - s.lo) + 640) := by
   sep_enter s with hcl hval_len hq_len hlo hhi hx hqlt hlg hlt hFfit hw
   sep_step -- rv := val[x]
-  have hrv_eq : s.val[s.x]'(by omega) = s.val.getD s.x 0 := (getD_eq_getElem' (by omega)).symm
+  have hrv_eq : s.val[s.x]'(by wr_omega) = s.val.getD s.x 0 := (getD_eq_getElem' (by wr_omega)).symm
   sep_step from ⟨s.F, s.t0, s.t1, s.t2, s.real, s.dead, s.M, s.mode, s.mx⟩
-  sep_step from (s.val, s.q, s.lo, s.hi, s.val[s.x]'(by omega))
+  sep_step from (s.val, s.q, s.lo, s.hi, s.val[s.x]'(by wr_omega))
   · rw [hrv_eq]
     sep_run
   · intro i hi1 hi2; rw [hval_len]; exact hqlt i hi1 hi2
@@ -1015,7 +1015,7 @@ theorem mapApplyForest_meets {w : ℕ} {p : Program} {f stepP : ℕ}
   sep_step -- k := 0
   have hpos0 : slicePos s.orbLo s.F s.eCnt 0 ≤ s.F := by
     unfold slicePos; split_ifs with h
-    · have := hbd 0 h; omega
+    · have := hbd 0 h; wr_omega
     · exact le_refl _
   sep_while (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ) =>
       let fs := applyForestState s.t0 s.t1 s.t2 s.dead s.val s.q s.eList s.orbLo s.orbHi s.mode s.F st.1
@@ -1045,11 +1045,11 @@ theorem mapApplyForest_meets {w : ℕ} {p : Program} {f stepP : ℕ}
         · exact hbd_k.2
       have hpos_le : slicePos s.orbLo s.F s.eCnt (k + 1) ≤ s.F := by
         unfold slicePos; split_ifs with h
-        · have := hbd (k + 1) h; omega
+        · have := hbd (k + 1) h; wr_omega
         · exact le_refl _
-      have hk_e : k < s.eList.length := by omega
-      have hk_lo : k < s.orbLo.length := by omega
-      have hk_hi : k < s.orbHi.length := by omega
+      have hk_e : k < s.eList.length := by wr_omega
+      have hk_lo : k < s.orbLo.length := by wr_omega
+      have hk_hi : k < s.orbHi.length := by wr_omega
       have hx_el : s.eList[k]'hk_e = s.eList.getD k 0 := (getD_eq_getElem' hk_e).symm
       have hlo_el : s.orbLo[k]'hk_lo = s.orbLo.getD k 0 := (getD_eq_getElem' hk_lo).symm
       have hhi_el : s.orbHi[k]'hk_hi = s.orbHi.getD k 0 := (getD_eq_getElem' hk_hi).symm
@@ -1077,10 +1077,10 @@ theorem mapApplyForest_meets {w : ℕ} {p : Program} {f stepP : ℕ}
           rw [hsucc]
         rw [hs1, hs2, hs3]
         sep_run
-      · intro p _ hp2; exact hqlt p (by omega)
+      · intro p _ hp2; exact hqlt p (by wr_omega)
       · exact ⟨lg, hxk_eq⟩
       · intro i hi; exact ⟨(hlt02 i hi).1, ht1k_lt i hi, (hlt02 i hi).2⟩
-    · have hnal : ¬ 4 < ak := by omega
+    · have hnal : ¬ 4 < ak := by wr_omega
       have hsucc := applyForestState_succ_neg hfs hnal
       have hs1 : t1k =
           (applyForestState s.t0 s.t1 s.t2 s.dead s.val s.q s.eList s.orbLo s.orbHi s.mode s.F (k + 1)).1 := by
@@ -1097,15 +1097,15 @@ theorem mapApplyForest_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       have hpos_le : slicePos s.orbLo s.F s.eCnt k ≤ slicePos s.orbLo s.F s.eCnt (k + 1) := by
         unfold slicePos; simp only [hcond, ↓reduceIte]
         split_ifs with h1
-        · have := hbd k hcond; have := hchain k h1; omega
-        · have := hbd k hcond; omega
+        · have := hbd k hcond; have := hchain k h1; wr_omega
+        · have := hbd k hcond; wr_omega
       have hpos_F : slicePos s.orbLo s.F s.eCnt (k + 1) ≤ s.F := by
         unfold slicePos; split_ifs with h
-        · have := hbd (k + 1) h; omega
+        · have := hbd (k + 1) h; wr_omega
         · exact le_refl _
       rw [hs1, hs2, hs3]
       sep_run
-  · have hk_eq : k = s.eCnt := by omega
+  · have hk_eq : k = s.eCnt := by wr_omega
     subst hk_eq
     have hpos_end : slicePos s.orbLo s.F s.eCnt s.eCnt = s.F := by simp [slicePos]
     sep_run
@@ -1152,7 +1152,7 @@ lemma buildSurvFace_spec {F : ℕ} {dead newIdx faceId surv0 : List ℕ} (hsurv 
     ∃ z < k, dead.getD z 0 = 0 ∧ faceId.getD z 0 = c ∧
       (buildSurvFace dead newIdx faceId surv0 k).getD c 0 = newIdx.getD z 0 := by
   induction k with
-  | zero => obtain ⟨z, hz, _⟩ := hex; omega
+  | zero => obtain ⟨z, hz, _⟩ := hex; wr_omega
   | succ k ih =>
     dsimp only [buildSurvFace]
     by_cases hcur : dead.getD k 0 = 0 ∧ faceId.getD k 0 = c
@@ -1163,9 +1163,9 @@ lemma buildSurvFace_spec {F : ℕ} {dead newIdx faceId surv0 : List ℕ} (hsurv 
         obtain ⟨z, hz, hdz, hfz⟩ := hex
         by_cases hzk : z = k
         · subst hzk; exact absurd ⟨hdz, hfz⟩ hcur
-        · exact ⟨z, by omega, hdz, hfz⟩
+        · exact ⟨z, by wr_omega, hdz, hfz⟩
       obtain ⟨z, hz, hdz, hfz, hget⟩ := ih hex_prev
-      refine ⟨z, by omega, hdz, hfz, ?_⟩
+      refine ⟨z, by wr_omega, hdz, hfz, ?_⟩
       split_ifs with hd
       · have hne : c ≠ faceId.getD k 0 := fun h => hcur ⟨hd, h.symm⟩
         rw [getD_set_ne' hne]; exact hget
@@ -1207,7 +1207,7 @@ theorem mapRemapFaces_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some mapRemapFaces) :
     Meets w p f ((mapRemapFacesSpec w).withCost fun s _ => 50 * s.F + 50 * s.vFaces0.length + 50) := by
   sep_enter s with hd hidx hfid hsurv hfid_lt hvlt hsurv_ex hw
-  set b := s.vFaces0.length
+  wr_set b := s.vFaces0.length
   sep_step -- fid := 0
   sep_for fun z =>
       ⟨[s.F, b, pD, pIdx, pFid, pSurv, pVF, 0, z, 0, 0], z ≤ s.F,
@@ -1217,19 +1217,19 @@ theorem mapRemapFaces_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list pVF s.vFaces0]⟩
   · have hslen := buildSurvFace_length s.dead s.newIdx s.faceId s.surv0 z
     sep_step -- if dead[z] == 0
-    · have hdz : s.dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
-      have hfz_lt : s.faceId[z]'(by omega) < (buildSurvFace s.dead s.newIdx s.faceId s.surv0 z).length := by
-        rw [hslen, hsurv, ← getD_eq_getElem' (by omega)]; exact hfid_lt z hhi
+    · have hdz : s.dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
+      have hfz_lt : s.faceId[z]'(by wr_omega) < (buildSurvFace s.dead s.newIdx s.faceId s.surv0 z).length := by
+        rw [hslen, hsurv, ← getD_eq_getElem' (by wr_omega)]; exact hfid_lt z hhi
       sep_step with hfid_eq -- fid := faceId[z]
       subst hfid_eq
       sep_run
       dsimp only [buildSurvFace]
       simp only [hdz, ↓reduceIte]
-      rw [getD_eq_getElem' (by omega), getD_eq_getElem' (by omega)]
-    · have hdz : s.dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+      rw [getD_eq_getElem' (by wr_omega), getD_eq_getElem' (by wr_omega)]
+    · have hdz : s.dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       sep_run
       dsimp only [buildSurvFace]; simp only [hdz, ↓reduceIte]
-  · set surv' := buildSurvFace s.dead s.newIdx s.faceId s.surv0 s.F
+  · wr_set surv' := buildSurvFace s.dead s.newIdx s.faceId s.surv0 s.F
     have hsurv'_len : surv'.length = s.F := by rw [buildSurvFace_length, hsurv]
     let vFaces' : List ℕ := List.ofFn fun i : Fin b =>
       surv'.getD (s.faceId.getD (s.vFaces0.getD i.1 0) 0) 0
@@ -1246,13 +1246,13 @@ theorem mapRemapFaces_meets {w : ℕ} {p : Program} {f : ℕ}
     · have hmix_len : (mix i).length = b := by
         simp only [mix, List.length_append, List.length_take, List.length_drop, hvf'_len]
         rw [Nat.min_eq_left hinv_1]; exact Nat.add_sub_of_le hinv_1
-      have hmix_i : (mix i)[i]'(by omega) = s.vFaces0.getD i 0 := by
+      have hmix_i : (mix i)[i]'(by wr_omega) = s.vFaces0.getD i 0 := by
         simp only [mix]
         rw [List.getElem_append_right (by simp [hvf'_len])]
         simp only [List.length_take, hvf'_len, Nat.min_eq_left hinv_1, Nat.sub_self, List.getElem_drop,
           Nat.add_zero]
         exact (getD_eq_getElem' hhi).symm
-      have hf_lt : (mix i)[i]'(by omega) < s.faceId.length := by rw [hmix_i, hfid]; exact hvlt i hhi
+      have hf_lt : (mix i)[i]'(by wr_omega) < s.faceId.length := by rw [hmix_i, hfid]; exact hvlt i hhi
       sep_step with hf_1
       rw [hmix_i] at hf_1
       subst hf_1
@@ -1265,9 +1265,9 @@ theorem mapRemapFaces_meets {w : ℕ} {p : Program} {f : ℕ}
       subst hfid_1
       sep_run
       simp only [mix]
-      apply set_take_append_drop (by omega) (by omega)
+      apply set_take_append_drop (by wr_omega) (by wr_omega)
       dsimp only [vFaces']
-      rw [List.getElem_ofFn, ← getD_eq_getElem' (by omega)]
+      rw [List.getElem_ofFn, ← getD_eq_getElem' (by wr_omega)]
     · have hmix_end : mix b = vFaces' := by
         simp [mix, List.take_of_length_le hvf'_len.le, List.drop_of_length_le (le_refl b)]
       rw [hmix_end]

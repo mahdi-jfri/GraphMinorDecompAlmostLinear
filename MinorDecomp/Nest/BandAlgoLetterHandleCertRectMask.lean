@@ -62,7 +62,7 @@ theorem letterStripRectDet_masks (n : ℕ) (G : Graph) (Sg : Society) (keptV kep
 at least four society vertices, so `stripTracedRimDet_closed` gives the traced map and the boundary
 cycle map with the flags that the cut needs. -/
 theorem stripRectDet_rim_conds {S : Society} {Z : Finset ℕ} {m : ℕ} (hm : 4 ≤ m)
-    (st : DrawnIsolatedStrip S Z m (by omega))
+    (st : DrawnIsolatedStrip S Z m (by wr_omega))
     {M_V M_E : List ℕ}
     (hV : ∀ v, v ∈ st.V_st ↔ v < S.graph.n ∧ M_V.getD v 0 ≠ 0)
     (hE : ∀ e, e ∈ st.E_st ↔ e < S.graph.m ∧ M_E.getD e 0 ≠ 0)
@@ -110,7 +110,7 @@ theorem stripRectDet_rim_conds {S : Society} {Z : Finset ℕ} {m : ℕ} (hm : 4 
     have hYlen : m ≤ st.Y'.length := by have := st.hY'_sub.length_le; simpa using this
     have hlen : S_sub.sites.length = (st.X' ++ st.Y').length := by
       have := congrArg List.length embS.hsites; simpa using this
-    simp only [List.length_append] at hlen; omega
+    simp only [List.length_append] at hlen; wr_omega
   obtain ⟨_, hftr, rim, _, _, _, hMrim_eq, hr_rim_val, _, _⟩ :=
     stripTracedRimDet_closed hS_sub hR_sub hR_sub_ord hΩ_len4
   exact ⟨hR_sub.outer_appears.1, hftr, by rw [← hMrim_eq, ← hr_rim_val]; exact rim.r_rim.2⟩

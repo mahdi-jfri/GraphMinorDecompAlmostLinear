@@ -41,17 +41,17 @@ lemma DwCtx.budget (hC : DwCtx w k S0 q M) (hi : i < q.length) :
   have h1 := dwSum_drop S0 k hi
   have h2 := dwSum_drop_le S0 k q i
   have h3 := hC.sum_le
-  omega
+  wr_omega
 where
   dwSum_drop_le (S0 : SBDState) (k : ℕ) (q : List ℕ) (i : ℕ) :
       dwSum S0 k (q.drop i) ≤ dwSum S0 k q := by
-    have := dwSum_take_add_drop S0 k q i; omega
+    have := dwSum_take_add_drop S0 k q i; wr_omega
 
 /-- **The sizes at the start of the turn.** -/
 theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) :
     TurnSizes G k S0 S (q.getD i 0) ps := by
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hyq : y ∈ q.take (i + 1) := (mem_take_succ hi).mpr (Or.inr rfl)
   obtain ⟨hya, hyl, -, -, hdeg, hsz, -⟩ := hI.unr y hyq
   have hVA := hI.va
@@ -85,8 +85,8 @@ theorem DwInv.turnSizes (hP : DwPre G k S0 q) (hI : DwInv G k S0 q (i + 1) S ps)
   have hm1 := Nat.mul_le_mul_right ((2 * k + 1) * (2 ^ (2 * k) + 1)) hkl
   have hm2 := Nat.mul_le_mul_right (2 ^ (2 * k) + 1) hkl
   have hm3 : saF S0 y * (2 ^ (2 * k) + 1) ≤ saF S0 y * ((2 * k + 1) * (2 ^ (2 * k) + 1)) :=
-    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by omega))
-  exact ⟨hs, hdl ▸ hds, hkl, by omega, by omega⟩
+    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ (by wr_omega))
+  exact ⟨hs, hdl ▸ hds, hkl, by wr_omega, by wr_omega⟩
 
 /-- **The hypotheses of `dwKids`** in the turn of `y = q[i]`. -/
 theorem DwInv.kidsCtx (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M)
@@ -97,7 +97,7 @@ theorem DwInv.kidsCtx (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M)
   have hT := hI.turnSizes hP hi hint
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hyq : y ∈ q.take (i + 1) := (mem_take_succ hi).mpr (Or.inr rfl)
   obtain ⟨hya, -, -, -, -, -, -⟩ := hI.unr y hyq
   have hV := hI.va.1
@@ -110,9 +110,9 @@ theorem DwInv.kidsCtx (hP : DwPre G k S0 q) (hC : DwCtx w k S0 q M)
   have c1 := hC.vCap; have c2 := hC.eCap; have c3 := hC.iCap; have c4 := hC.wV
   have c5 := hC.wNum; have c6 := hC.wTot; have c7 := hC.wI; have c8 := hC.wM
   have hsz := hT.size
-  exact ⟨hok.nodup, hok.mem, hok.leaf, by rw [hR.capV]; omega, by rw [hR.capE]; omega,
-    by rw [hR.capI]; omega, by omega, by omega, by omega, by omega,
-    by rw [hR.capI]; omega, by omega⟩
+  exact ⟨hok.nodup, hok.mem, hok.leaf, by rw [hR.capV]; wr_omega, by rw [hR.capE]; wr_omega,
+    by rw [hR.capI]; wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by rw [hR.capI]; wr_omega, by wr_omega⟩
 
 /-- The sizes after Case 2 of the turn of `y = q[i]`. -/
 structure Case2Sizes (k : ℕ) (S0 S1 : SBDState) (y : ℕ) : Prop where
@@ -130,7 +130,7 @@ theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
       (S.psKids (q.getD i 0) ps).length S1 tc) :
     Case2Sizes k S0 S1 (q.getD i 0) := by
   have hT := hI.turnSizes hP hi hint
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hV1 := hM.va.1
   have hyc : y < S1.capN := hK.yc
   let yN : S1.ActiveNode := ⟨y, hyc, hK.ya⟩
@@ -139,7 +139,7 @@ theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   rw [List.take_length] at hsz
   have hk := hT.kSize
   rw [hT.size] at hsz
-  have h1 : S1.nSize.getD y 0 ≤ dwE k (saF S0 y) := by omega
+  have h1 : S1.nSize.getD y 0 ≤ dwE k (saF S0 y) := by wr_omega
   have h2 := nDeg_le_nSize hV1 yN hK.yl
   have h3 := childArena_length hV1 yN hyr' hK.yl
   have h4 := lsSumInc_childArena_le hV1 yN hK.yl
@@ -147,7 +147,7 @@ theorem DwMid.case2Sizes {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   change S1.nDeg.getD y 0 ≤ S1.nSize.getD y 0 at h2
   change (S1.childArena y).length + 1 = S1.nDeg.getD y 0 at h3
   change lsSumInc S1.hg.toHGraph (S1.childArena y) ≤ S1.nSize.getD y 0 at h4
-  exact ⟨by omega, by omega, by omega, h1⟩
+  exact ⟨by wr_omega, by wr_omega, by wr_omega, h1⟩
 
 /-- **The hypotheses of the split of Lemma 8.3** in Case 3 of the turn of `y = q[i]`. -/
 theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
@@ -164,7 +164,7 @@ theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
   have hZ := hM.case2Sizes hP hI hi hint hyr hK
   have hB := hC.budget hi
   have hc1 := dwE_le_dwStepCost k (saF S0 (q.getD i 0))
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hk1 := hT.kSize; have hk2 := hT.kDeg
   have n1 := hZ.n_le; have n2 := hZ.e_le; have n3 := hZ.size_le
   have r0 := hR1.nodeNext; have r0' := hR1.teNext; have r0'' := hR1.adhNext
@@ -179,12 +179,12 @@ theorem DwMid.famCtx {S1 : SBDState} {tcLen : ℕ} {tc : List ℕ}
     vDeg_le_capI' hM.va.1.hg_valid hlv
   have hnN := hM.va.1.nodeNext_le
   have htN := hM.va.1.teNext_le
-  refine ⟨by rw [hcapN]; omega, by rw [hR1.capTE]; omega, by rw [hR1.capA]; omega,
-    by rw [hR1.capV]; omega, by rw [hR1.capE]; omega, by rw [hR1.capI]; omega, by omega,
-    by rw [hcapN] at hnN; omega, by rw [hR1.capTE] at htN; omega, ?_, by omega,
-    by omega, by omega, by omega, fun lv hlv => ?_, by omega, by omega⟩
-  · have := hM.va.1.adhNext_le; rw [hR1.capA] at this; omega
-  · have := hvd lv hlv; rw [hR1.capI] at this; omega
+  refine ⟨by rw [hcapN]; wr_omega, by rw [hR1.capTE]; wr_omega, by rw [hR1.capA]; wr_omega,
+    by rw [hR1.capV]; wr_omega, by rw [hR1.capE]; wr_omega, by rw [hR1.capI]; wr_omega, by wr_omega,
+    by rw [hcapN] at hnN; wr_omega, by rw [hR1.capTE] at htN; wr_omega, ?_, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, fun lv hlv => ?_, by wr_omega, by wr_omega⟩
+  · have := hM.va.1.adhNext_le; rw [hR1.capA] at this; wr_omega
+  · have := hvd lv hlv; rw [hR1.capI] at this; wr_omega
 
 end SBDState
 

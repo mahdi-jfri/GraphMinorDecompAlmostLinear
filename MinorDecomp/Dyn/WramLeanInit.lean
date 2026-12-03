@@ -60,7 +60,7 @@ theorem tdRemapSentinel_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((tdRemapSentinelSpec ws).withCost fun (m, _, _) _ => 60 * m + 25) := by
   sep_enter ⟨m, mCap, xs⟩ with hlen hpA hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_apply (show Assn.list pArr xs =
       Assn.list pArr ((xs.take 0).map fun v => if v = mCap then m else v) *
@@ -75,8 +75,8 @@ theorem tdRemapSentinel_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (fun st => m - st.1)
     from (0, 0)
     with ⟨i, v0⟩
-  · have hi_lt : i < m := by omega
-    have hi_xs : i < xs.length := by omega
+  · have hi_lt : i < m := by wr_omega
+    have hi_xs : i < xs.length := by wr_omega
     have hdrop : xs.drop i = xs[i]'hi_xs :: xs.drop (i + 1) := List.drop_eq_getElem_cons hi_xs
     sep_apply (show Assn.list (pArr + i) (xs.drop i) =
         (pArr + i ↦ xs[i]'hi_xs) * Assn.list (pArr + i + 1) (xs.drop (i + 1)) by
@@ -90,7 +90,7 @@ theorem tdRemapSentinel_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.list pArr ((xs.take (i + 1)).map fun v => if v = mCap then m else v) by
         rw [List.take_add_one, List.getElem?_eq_getElem hi_xs, Option.toList_some, List.map_append,
           List.map_cons, List.map_nil, if_pos heq, Assn.list_append, List.length_map,
-          List.length_take, Nat.min_eq_left (by omega)]
+          List.length_take, Nat.min_eq_left (by wr_omega)]
         simp [Assn.list])
       sep_step -- i := i + 1
     · have hne : xs[i]'hi_xs ≠ mCap := hcond_1
@@ -100,13 +100,13 @@ theorem tdRemapSentinel_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.list pArr ((xs.take (i + 1)).map fun v => if v = mCap then m else v) by
         rw [List.take_add_one, List.getElem?_eq_getElem hi_xs, Option.toList_some, List.map_append,
           List.map_cons, List.map_nil, if_neg hne, Assn.list_append, List.length_map,
-          List.length_take, Nat.min_eq_left (by omega)]
+          List.length_take, Nat.min_eq_left (by wr_omega)]
         simp [Assn.list])
       sep_step -- i := i + 1
-  · have hi_eq : i = m := by omega
+  · have hi_eq : i = m := by wr_omega
     subst i
-    have htake : xs.take m = xs := List.take_of_length_le (by omega)
-    have hdrop : xs.drop m = [] := List.drop_eq_nil_of_le (by omega)
+    have htake : xs.take m = xs := List.take_of_length_le (by wr_omega)
+    have hdrop : xs.drop m = [] := List.drop_eq_nil_of_le (by wr_omega)
     rw [htake, hdrop]
     sep_apply (show Assn.list (pArr + m) [] = 1 by rfl)
     sep_step -- return 0
@@ -122,7 +122,7 @@ private lemma block_one_eq_iSup_li (p : ℕ) : Assn.block p 1 = ⨆ v, (p ↦ v)
     · simp only [List.length_cons, List.length_nil, Assn.pure_true, one_mul, Assn.list_cons,
         Assn.list_nil, mul_one]
       exact le_iSup (fun v' => p ↦ v') v
-    · simp only [List.length_cons, show tl.length + 1 + 1 ≠ 1 by omega, Assn.pure_false_mul]; exact bot_le
+    · simp only [List.length_cons, show tl.length + 1 + 1 ≠ 1 by wr_omega, Assn.pure_false_mul]; exact bot_le
   · rw [iSup_le_iff]; intro v
     exact le_trans (by simp [Assn.list])
       (le_iSup (fun l : List ℕ => ⌜l.length = 1⌝ * Assn.list p l) [v])
@@ -151,7 +151,7 @@ theorem tdInitRange_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some tdInitRange) :
     Meets ws prog f ((tdInitRangeSpec ws).withCost fun m _ => 35 * m + 20) := by
   sep_enter m with hpA hws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_apply (show Assn.block pArr m =
       Assn.list pArr (List.range 0) * Assn.block (pArr + 0) (m - 0) by
@@ -164,19 +164,19 @@ theorem tdInitRange_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (fun i => m - i)
     from 0
     with i
-  · have hi_lt : i < m := by omega
+  · have hi_lt : i < m := by wr_omega
     sep_apply (show Assn.block (pArr + i) (m - i) =
         Assn.block (pArr + i) 1 * Assn.block (pArr + i + 1) (m - i - 1) by
-      rw [← Assn.block_add]; congr 1; omega)
+      rw [← Assn.block_add]; congr 1; wr_omega)
     sep_apply (block_one_eq_iSup_li (pArr + i))
     sep_step -- mem[pArr + i] := i
     sep_apply (show Assn.list pArr (List.range i) * (pArr + i ↦ i) =
         Assn.list pArr (List.range (i + 1)) by
       rw [List.range_succ, Assn.list_append, List.length_range]; simp [Assn.list])
     sep_apply (show Assn.block (pArr + i + 1) (m - i - 1) =
-        Assn.block (pArr + (i + 1)) (m - (i + 1)) by congr 1 <;> omega)
+        Assn.block (pArr + (i + 1)) (m - (i + 1)) by congr 1 <;> wr_omega)
     sep_step -- i := i + 1
-  · have hi_eq : i = m := by omega
+  · have hi_eq : i = m := by wr_omega
     subst i
     sep_apply (show Assn.block (pArr + m) (m - m) = 1 by rw [Nat.sub_self]; exact Assn.block_zero _)
     sep_step -- return 0
@@ -193,12 +193,12 @@ lemma widenBagRowsModel_length {topBag : List ℕ} {m B0 : ℕ} (hlen : topBag.l
   | 0, _ => by simp [widenBagRowsModel]
   | k + 1, hk => by
     simp only [widenBagRowsModel, List.length_append, List.length_replicate,
-      widenBagRowsModel_length hlen k (by omega)]
+      widenBagRowsModel_length hlen k (by wr_omega)]
     have hrow : (flatRow topBag B0 k).length = B0 := by
       unfold flatRow; rw [List.length_take, List.length_drop, hlen]
       have : (k + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 hk
       have : k * B0 + B0 = (k + 1) * B0 := by ring
-      omega
+      wr_omega
     rw [hrow]; ring
 
 lemma flatRow_widenBagRowsModel {topBag : List ℕ} {m B0 k i : ℕ}
@@ -206,27 +206,27 @@ lemma flatRow_widenBagRowsModel {topBag : List ℕ} {m B0 k i : ℕ}
     flatRow (widenBagRowsModel topBag B0 k) (3 * B0) i =
       flatRow topBag B0 i ++ List.replicate (2 * B0) 0 := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     have hpref_len : (widenBagRowsModel topBag B0 k).length = k * (3 * B0) :=
-      widenBagRowsModel_length hlen k (by omega)
+      widenBagRowsModel_length hlen k (by wr_omega)
     have hrow_len : (flatRow topBag B0 k ++ List.replicate (2 * B0) 0).length = 3 * B0 := by
       rw [List.length_append, List.length_replicate]
       unfold flatRow; rw [List.length_take, List.length_drop, hlen]
       have : (k + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 hk
       have : k * B0 + B0 = (k + 1) * B0 := by ring
-      omega
+      wr_omega
     dsimp only [widenBagRowsModel]
     by_cases hik : i < k
     · unfold flatRow
-      rw [List.drop_append_of_le_length (by rw [hpref_len]; exact Nat.mul_le_mul_right _ (by omega)),
+      rw [List.drop_append_of_le_length (by rw [hpref_len]; exact Nat.mul_le_mul_right _ (by wr_omega)),
         List.take_append_of_le_length (by
           rw [List.length_drop, hpref_len]
           have : (i + 1) * (3 * B0) ≤ k * (3 * B0) := Nat.mul_le_mul_right _ hik
           have : i * (3 * B0) + 3 * B0 = (i + 1) * (3 * B0) := by ring
-          omega)]
-      exact ih hik (by omega)
-    · have hieq : i = k := by omega
+          wr_omega)]
+      exact ih hik (by wr_omega)
+    · have hieq : i = k := by wr_omega
       subst hieq
       unfold flatRow at hrow_len ⊢
       rw [List.drop_append, List.drop_eq_nil_of_le (le_of_eq hpref_len),
@@ -264,8 +264,8 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
       (Kcopy + 55) * (m * (B0 + 1) + 1)) := by
   sep_enter ⟨m, B0, topBag⟩ with hlen hpT hpO hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h3B_ws : 3 * B0 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h3B_ws : 3 * B0 < 2 ^ ws := by wr_omega
   sep_step -- B3 := 3 * B0
   sep_step -- i := 0
   sep_apply (show Assn.list pOutBag (List.replicate (m * (3 * B0)) 0) =
@@ -282,11 +282,11 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
     (fun i => m - i)
     from 0
     with i
-  · have hi_lt : i < m := by omega
+  · have hi_lt : i < m := by wr_omega
     have hi1_B : (i + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 hi_lt
     have hi_B_add : i * B0 + B0 = (i + 1) * B0 := by ring
     have hrow_len : (flatRow topBag B0 i).length = B0 := by
-      unfold flatRow; rw [List.length_take, List.length_drop, hlen]; omega
+      unfold flatRow; rw [List.length_take, List.length_drop, hlen]; wr_omega
     have hsplit_top : topBag = topBag.take (i * B0) ++ flatRow topBag B0 i ++ topBag.drop ((i + 1) * B0) := by
       unfold flatRow
       have h1 : topBag = topBag.take (i * B0) ++ topBag.drop (i * B0) := (List.take_append_drop (i * B0) topBag).symm
@@ -296,7 +296,7 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
       rw [List.append_assoc, ← h2]
       exact h1
     have htake_len : (topBag.take (i * B0)).length = i * B0 := by
-      rw [List.length_take, hlen, Nat.min_eq_left (by omega)]
+      rw [List.length_take, hlen, Nat.min_eq_left (by wr_omega)]
     sep_apply (show Assn.list pTopBag topBag =
         Assn.list pTopBag (topBag.take (i * B0)) *
         Assn.list (pTopBag + i * B0) (flatRow topBag B0 i) *
@@ -304,7 +304,7 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
       conv_lhs => rw [hsplit_top]
       rw [Assn.list_append, Assn.list_append, List.length_append, htake_len, hrow_len, hi_B_add])
     have hrem_split : (m - i) * (3 * B0) = B0 + (2 * B0 + (m - (i + 1)) * (3 * B0)) := by
-      have : m - i = 1 + (m - (i + 1)) := by omega
+      have : m - i = 1 + (m - (i + 1)) := by wr_omega
       rw [this]; ring
     sep_apply (show Assn.list (pOutBag + i * (3 * B0)) (List.replicate ((m - i) * (3 * B0)) 0) =
         Assn.list (pOutBag + i * (3 * B0)) (List.replicate B0 0) *
@@ -314,12 +314,12 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
         List.length_replicate, List.length_replicate]
       have : pOutBag + i * (3 * B0) + B0 + 2 * B0 = pOutBag + (i + 1) * (3 * B0) := by ring
       rw [this, mul_assoc])
-    have hi_3B_le : i * (3 * B0) ≤ m * (3 * B0) := Nat.mul_le_mul_right _ (by omega)
-    have hi_B_le : i * B0 ≤ m * B0 := Nat.mul_le_mul_right _ (by omega)
-    have hi_3B_ws : i * (3 * B0) < 2 ^ ws := by omega
-    have hi_B_ws : i * B0 < 2 ^ ws := by omega
-    have hpO_i : pOutBag + i * (3 * B0) < 2 ^ ws := by omega
-    have hpT_i : pTopBag + i * B0 < 2 ^ ws := by omega
+    have hi_3B_le : i * (3 * B0) ≤ m * (3 * B0) := Nat.mul_le_mul_right _ (by wr_omega)
+    have hi_B_le : i * B0 ≤ m * B0 := Nat.mul_le_mul_right _ (by wr_omega)
+    have hi_3B_ws : i * (3 * B0) < 2 ^ ws := by wr_omega
+    have hi_B_ws : i * B0 < 2 ^ ws := by wr_omega
+    have hpO_i : pOutBag + i * (3 * B0) < 2 ^ ws := by wr_omega
+    have hpT_i : pTopBag + i * B0 < 2 ^ ws := by wr_omega
     sep_step from (flatRow topBag B0 i, List.replicate B0 0)
     sep_apply (show Assn.list pTopBag (topBag.take (i * B0)) *
         Assn.list (pTopBag + i * B0) (flatRow topBag B0 i) *
@@ -332,14 +332,14 @@ theorem tdWidenBagRows_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Kcopy 
         Assn.list (pOutBag + i * (3 * B0) + B0) (List.replicate (2 * B0) 0) =
         Assn.list pOutBag (widenBagRowsModel topBag B0 (i + 1)) by
       dsimp only [widenBagRowsModel]
-      rw [Assn.list_append, Assn.list_append, widenBagRowsModel_length hlen i (by omega), hrow_len,
+      rw [Assn.list_append, Assn.list_append, widenBagRowsModel_length hlen i (by wr_omega), hrow_len,
         mul_assoc])
     sep_step -- i := i + 1
-    · have hsub : m - i = 1 + (m - (i + 1)) := by omega
+    · have hsub : m - i = 1 + (m - (i + 1)) := by wr_omega
       have hsubZ : ((m - i : ℕ) : ℤ) * ((B0 : ℤ) + 1) = ((B0 : ℤ) + 1) + ((m - (i + 1) : ℕ) : ℤ) * ((B0 : ℤ) + 1) := by
         rw [hsub]; push_cast; ring
-      push_cast; nlinarith
-  · have hi_eq : i = m := by omega
+      push_cast; wr_nlinarith
+  · have hi_eq : i = m := by wr_omega
     subst i
     rw [Nat.sub_self, Nat.zero_mul, List.replicate_zero]
     sep_apply (show Assn.list (pOutBag + m * (3 * B0)) [] = 1 by rfl)

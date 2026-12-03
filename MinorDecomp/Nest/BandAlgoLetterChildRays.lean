@@ -39,7 +39,7 @@ theorem markListMask_getD_eq_one_iff_lt (N : ℕ) (ls : List ℕ) (i : ℕ) :
   · rw [List.getD_eq_getElem _ _ (by simp [markListMask, hi])]
     simp only [markListMask, List.getElem_map, List.getElem_range]
     split_ifs with h <;> simp [h, hi]
-  · rw [List.getD_eq_default _ _ (by simp [markListMask]; omega)]
+  · rw [List.getD_eq_default _ _ (by simp [markListMask]; wr_omega)]
     simp [hi]
 
 /-- The number that the program reads for the label of a flag is the label, or `0` for no
@@ -249,7 +249,7 @@ private theorem exists_mem_ne_ne {x y z : ℕ} (hxy : x ≠ y) (hxz : x ≠ z) (
   · exact ⟨x, by simp, h1⟩
   by_cases h2 : y ≠ s ∧ y ≠ t
   · exact ⟨y, by simp, h2⟩
-  exact ⟨z, by simp, by omega, by omega⟩
+  exact ⟨z, by simp, by wr_omega, by wr_omega⟩
 
 /-- Three distinct numbers hold two others than any one of them. -/
 private theorem exists_two_ne {x y z a : ℕ} (hxy : x ≠ y) (hxz : x ≠ z) (hyz : y ≠ z)
@@ -370,7 +370,7 @@ theorem lcRefineChordFn_diag (F0 : ℕ) (M' : NodeMap) (cells : List Cell) (cent
   · right
     have hk : k < cells.length := by
       by_contra hk
-      rw [List.getD_eq_default _ _ (by omega)] at ha
+      rw [List.getD_eq_default _ _ (by wr_omega)] at ha
       simp [emptyCell] at ha
     have key : ∀ base, (lcCellRefMeta M' (cells.getD k emptyCell) base).2.2 a a =
         (cells.getD k emptyCell).face ∧

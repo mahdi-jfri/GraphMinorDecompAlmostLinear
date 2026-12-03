@@ -112,7 +112,7 @@ private lemma symCount_le_dtaTableWords (σ n Q : ℕ) (hQ : 0 < Q) :
   unfold dtaTableWords
   have h1 : σ * 2 ^ n ≤ σ * 2 ^ n * Q := Nat.le_mul_of_pos_right _ hQ
   have h2 : σ * 2 ^ n * Q ≤ σ * 2 ^ n * Q * Q := Nat.le_mul_of_pos_right _ hQ
-  omega
+  wr_omega
 
 private lemma taggedTF_wsNeed_ge_256 (ℓ lv : ℕ) {n : ℕ} (t : TaggedTF n) :
     256 ≤ t.wsNeed ℓ lv := by
@@ -155,19 +155,19 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
   sep_words
   rcases d with ⟨ℓ, lv, n, t, preCode, sufCode, r⟩
   dsimp only at hmeas hval hws hpO_ws hflen hwords hwords_1 hwords_2 hwords_3 hwords_4 hwords_5 hwords_6 hwords_7 hwords_8 hwords_9 hwords_10 hwords_11 hwords_12 hwords_13 ⊢
-  set σ := treeAlphabetSize ℓ lv 1
+  wr_set σ := treeAlphabetSize ℓ lv 1
   have h256 : 256 < 2 ^ ws :=
     lt_of_le_of_lt (le_trans (taggedTF_wsNeed_ge_256 ℓ lv t) (Nat.le_add_left _ _)) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have h6_ws : 6 < 2 ^ ws := by omega
-  have h7_ws : 7 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have h6_ws : 6 < 2 ^ ws := by wr_omega
+  have h7_ws : 7 < 2 ^ ws := by wr_omega
   have hne : t.encode ≠ [] := taggedTF_encode_ne_nil t
   have hfull_ne : preCode ++ t.encode ++ sufCode ≠ [] := by simp [hne]
   have hpC_end : pCode + (preCode ++ t.encode ++ sufCode).length ≤ 2 ^ ws := hwords hfull_ne
   have hpos_lt : preCode.length < (preCode ++ t.encode ++ sufCode).length := by
     have : 0 < t.encode.length := List.length_pos_of_ne_nil hne
-    simp; omega
+    simp; wr_omega
   have hget0 : (preCode ++ t.encode ++ sufCode)[preCode.length]'hpos_lt = t.encode.headD 0 := by
     have h0 : (preCode ++ t.encode ++ sufCode)[preCode.length]'hpos_lt =
         t.encode[0]'(List.length_pos_of_ne_nil hne) := by
@@ -187,25 +187,25 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
     | neg φ =>
       dsimp only [TaggedTF.size, TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
         TaggedTF.toDTA, TaggedTF.toTreeFormula, TreeFormula.toDTA, TaggedTF.Valid, List.headD] at hmeas hval hws hflen hget0 ⊢
-      set A := φ.toDTA ℓ lv
+      wr_set A := φ.toDTA ℓ lv
       have hA_eq : A.numStates = (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates := rfl
-      set wSub := φ.heapNeed ℓ lv
-      set wOut := dtaTableWords σ n A.numStates
+      wr_set wSub := φ.heapNeed ℓ lv
+      wr_set wOut := dtaTableWords σ n A.numStates
       have hsym_ws : σ * 2 ^ n < 2 ^ ws := by
         have : σ * 2 ^ n ≤ wOut := symCount_le_dtaTableWords σ n A.numStates A.init.pos
-        omega
+        wr_omega
       have hsplit_code : preCode ++ (6 :: φ.encode) ++ sufCode = (preCode ++ [6]) ++ φ.encode ++ sufCode := by
         simp [List.append_assoc]
       sep_apply (show Assn.free hp (4 + wSub + wOut + r) =
           Assn.free hp 4 * Assn.free (hp + 4) (wSub + (wOut + r)) by
-        rw [show 4 + wSub + wOut + r = 4 + (wSub + (wOut + r)) by omega, free_split_add])
+        rw [show 4 + wSub + wOut + r = 4 + (wSub + (wOut + r)) by wr_omega, free_split_add])
       sep_apply (free_le_block hp 4)
       sep_step -- pos
       sep_step -- tag
       sep_step -- mem[pCur] := pos + 1
       have htag6 : (preCode ++ (6 :: φ.encode) ++ sufCode)[preCode.length]'hpos_lt = 6 := hget0
       repeat sep_step
-      set pre1 : List ℕ := preCode ++ [6]
+      wr_set pre1 : List ℕ := preCode ++ [6]
       have hpre1_len : pre1.length = preCode.length + 1 := by simp [pre1]
       sep_apply (show Assn.list pCode (preCode ++ (6 :: φ.encode) ++ sufCode) =
           Assn.list pCode (pre1 ++ φ.encode ++ sufCode) by rw [hsplit_code])
@@ -219,7 +219,7 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
       have hA_eq : A.numStates = (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates := rfl
       have hws_neg : hp2 + wOut + r + A.numStates + 64 < 2 ^ ws := by
         have : A.numStates + 256 ≤ max (φ.wsNeed ℓ lv) (A.numStates + 256) := le_max_right _ _
-        omega
+        wr_omega
       sep_step -- seq_assoc
       sep_step from ⟨σ, n, A, pAccOut, r⟩
       have hdt_sub : dtaTableWords (treeAlphabetSize ℓ lv 1) n A.numStates =
@@ -231,31 +231,31 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
           Assn.list pAccOut (acceptTableList A) *
           Assn.list (pAccOut + A.numStates) (deltaTableList A) ≤
           Assn.block (hp + 4) wSub := by
-        have h := dtaOwned_le_block (hp0 := hp + 4) (pAcc := pAccOut) (by omega) A
-        have heq : (pAccOut - (hp + 4)) + dtaTableWords (treeAlphabetSize ℓ lv 1) n A.numStates = wSub := by omega
+        have h := dtaOwned_le_block (hp0 := hp + 4) (pAcc := pAccOut) (by wr_omega) A
+        have heq : (pAccOut - (hp + 4)) + dtaTableWords (treeAlphabetSize ℓ lv 1) n A.numStates = wSub := by wr_omega
         simpa [dtaOwned, heq] using h
       sep_apply hcol1
       sep_apply hcol2
       sep_apply (show Assn.block hp 4 * Assn.block (hp + 4) wSub = Assn.block hp (hp2 - hp) by
-        rw [merge_blocks2]; congr 1; omega)
+        rw [merge_blocks2]; congr 1; wr_omega)
       sep_apply (show Assn.list pCode (pre1 ++ φ.encode ++ sufCode) =
           Assn.list pCode (preCode ++ (6 :: φ.encode) ++ sufCode) by rw [hsplit_code])
       sep_apply (show (pCur ↦ pre1.length + φ.encode.length) =
-          (pCur ↦ preCode.length + (6 :: φ.encode).length) by congr 1; simp [pre1]; omega)
+          (pCur ↦ preCode.length + (6 :: φ.encode).length) by congr 1; simp [pre1]; wr_omega)
       sep_step -- return hp3
     | and φ ψ =>
       dsimp only [TaggedTF.size, TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
         TaggedTF.toDTA, TaggedTF.toTreeFormula, TreeFormula.toDTA, TaggedTF.Valid, List.headD] at hmeas hval hws hflen hget0 ⊢
       obtain ⟨hval1, hval2⟩ := hval
-      set A := φ.toDTA ℓ lv
-      set B := ψ.toDTA ℓ lv
-      set w1 := φ.heapNeed ℓ lv
-      set w2 := ψ.heapNeed ℓ lv
-      set wOut := dtaTableWords σ n (A.numStates * B.numStates)
+      wr_set A := φ.toDTA ℓ lv
+      wr_set B := ψ.toDTA ℓ lv
+      wr_set w1 := φ.heapNeed ℓ lv
+      wr_set w2 := ψ.heapNeed ℓ lv
+      wr_set wOut := dtaTableWords σ n (A.numStates * B.numStates)
       have hsym_ws : σ * 2 ^ n < 2 ^ ws := by
         have : σ * 2 ^ n ≤ wOut :=
           symCount_le_dtaTableWords σ n (A.numStates * B.numStates) (Nat.mul_pos A.init.pos B.init.pos)
-        omega
+        wr_omega
       have hsplit1 : preCode ++ (7 :: (φ.encode ++ ψ.encode)) ++ sufCode =
           (preCode ++ [7]) ++ φ.encode ++ (ψ.encode ++ sufCode) := by
         simp [List.append_assoc]
@@ -264,8 +264,8 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
         simp [List.append_assoc]
       sep_apply (show Assn.free hp (8 + w1 + w2 + wOut + r) =
           Assn.free hp 4 * Assn.free (hp + 4) 4 * Assn.free (hp + 8) (w1 + (w2 + (wOut + r))) by
-        rw [show 8 + w1 + w2 + wOut + r = 4 + (4 + (w1 + (w2 + (wOut + r)))) by omega,
-          free_split_add, free_split_add, ← mul_assoc, show hp + 4 + 4 = hp + 8 by omega])
+        rw [show 8 + w1 + w2 + wOut + r = 4 + (4 + (w1 + (w2 + (wOut + r)))) by wr_omega,
+          free_split_add, free_split_add, ← mul_assoc, show hp + 4 + 4 = hp + 8 by wr_omega])
       sep_apply (free_le_block hp 4)
       sep_apply (free_le_block (hp + 4) 4)
       sep_step -- pos
@@ -273,15 +273,15 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
       sep_step -- mem[pCur] := pos + 1
       have htag7 : (preCode ++ (7 :: (φ.encode ++ ψ.encode)) ++ sufCode)[preCode.length]'hpos_lt = 7 := hget0
       repeat sep_step
-      set pre1 : List ℕ := preCode ++ [7]
-      set pre2 : List ℕ := pre1 ++ φ.encode
+      wr_set pre1 : List ℕ := preCode ++ [7]
+      wr_set pre2 : List ℕ := pre1 ++ φ.encode
       have hpre1_len : pre1.length = preCode.length + 1 := by simp [pre1]
       have hpre2_len : pre2.length = pre1.length + φ.encode.length := by simp [pre2]
       sep_apply (show Assn.list pCode (preCode ++ (7 :: (φ.encode ++ ψ.encode)) ++ sufCode) =
           Assn.list pCode (pre1 ++ φ.encode ++ (ψ.encode ++ sufCode)) by rw [hsplit1])
       sep_apply (show (pCur ↦ preCode.length + 1) = (pCur ↦ pre1.length) by rw [hpre1_len])
-      set qa := (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates
-      set qb := (TaggedTF.toTreeFormula ℓ lv ψ).toDTA.numStates
+      wr_set qa := (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates
+      wr_set qb := (TaggedTF.toTreeFormula ℓ lv ψ).toDTA.numStates
       have hA_eq : A.numStates = qa := rfl
       have hB_eq : B.numStates = qb := rfl
       have hws1 : φ.wsNeed ℓ lv ≤ max (max (φ.wsNeed ℓ lv) (ψ.wsNeed ℓ lv))
@@ -321,39 +321,39 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
           Assn.list pAccOut (acceptTableList A) *
           Assn.list (pAccOut + A.numStates) (deltaTableList A) ≤
           Assn.block (hp + 8) w1 := by
-        have h := dtaOwned_le_block (hp0 := hp + 8) (pAcc := pAccOut) (by omega) A
-        have heq : (pAccOut - (hp + 8)) + dtaTableWords (treeAlphabetSize ℓ lv 1) n A.numStates = w1 := by omega
+        have h := dtaOwned_le_block (hp0 := hp + 8) (pAcc := pAccOut) (by wr_omega) A
+        have heq : (pAccOut - (hp + 8)) + dtaTableWords (treeAlphabetSize ℓ lv 1) n A.numStates = w1 := by wr_omega
         simpa [dtaOwned, heq] using h
       have hcol2 : Assn.block hp2 (pAccOut_1 - hp2) *
           Assn.list pAccOut_1 (acceptTableList B) *
           Assn.list (pAccOut_1 + B.numStates) (deltaTableList B) ≤
           Assn.block hp2 w2 := by
-        have h := dtaOwned_le_block (hp0 := hp2) (pAcc := pAccOut_1) (by omega) B
-        have heq : (pAccOut_1 - hp2) + dtaTableWords (treeAlphabetSize ℓ lv 1) n B.numStates = w2 := by omega
+        have h := dtaOwned_le_block (hp0 := hp2) (pAcc := pAccOut_1) (by wr_omega) B
+        have heq : (pAccOut_1 - hp2) + dtaTableWords (treeAlphabetSize ℓ lv 1) n B.numStates = w2 := by wr_omega
         simpa [dtaOwned, heq] using h
       sep_apply hcol0
       sep_apply hcol1
       sep_apply hcol2
       sep_apply (show Assn.block hp 8 * Assn.block (hp + 8) w1 * Assn.block hp2 w2 =
           Assn.block hp (hp3 - hp) by
-        have h2 : hp2 = hp + (8 + w1) := by omega
-        have h3 : hp3 - hp = 8 + w1 + w2 := by omega
+        have h2 : hp2 = hp + (8 + w1) := by wr_omega
+        have h3 : hp3 - hp = 8 + w1 + w2 := by wr_omega
         rw [h3, h2, merge_blocks2, merge_blocks2])
       sep_apply (show Assn.list pCode (pre2 ++ ψ.encode ++ sufCode) =
           Assn.list pCode (preCode ++ (7 :: (φ.encode ++ ψ.encode)) ++ sufCode) by
         rw [← hsplit2, ← hsplit1])
       sep_apply (show (pCur ↦ pre2.length + ψ.encode.length) =
           (pCur ↦ preCode.length + (7 :: (φ.encode ++ ψ.encode)).length) by
-        congr 1; simp [pre2, pre1]; omega)
+        congr 1; simp [pre2, pre1]; wr_omega)
       sep_step -- return hp4
     | ex φ =>
       dsimp only [TaggedTF.size, TaggedTF.encode, TaggedTF.heapNeed, TaggedTF.wsNeed, TaggedTF.timeNeed,
         TaggedTF.toDTA, TaggedTF.toTreeFormula, TreeFormula.toDTA, TaggedTF.Valid, List.headD] at hmeas hval hws hflen hget0 ⊢
-      set A := φ.toDTA ℓ lv
-      set qa := (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates
+      wr_set A := φ.toDTA ℓ lv
+      wr_set qa := (TaggedTF.toTreeFormula ℓ lv φ).toDTA.numStates
       have hA_eq : A.numStates = qa := rfl
-      set wSub := φ.heapNeed ℓ lv
-      set wOut := dtaTableWords σ n (2 ^ A.numStates)
+      wr_set wSub := φ.heapNeed ℓ lv
+      wr_set wOut := dtaTableWords σ n (2 ^ A.numStates)
       have h2pow : 2 * 2 ^ n = 2 ^ (n + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
       have hws_sub : φ.wsNeed ℓ lv ≤ max (φ.wsNeed ℓ lv)
           (treeAlphabetSize ℓ lv 1 * 2 ^ (n + 1) * qa * qa + 2 ^ qa * 2 ^ qa +
@@ -368,12 +368,12 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
       have hsym_ws : σ * 2 ^ n < 2 ^ ws := by
         have : σ * 2 ^ n ≤ wOut :=
           symCount_le_dtaTableWords σ n (2 ^ A.numStates) (Nat.two_pow_pos _)
-        omega
+        wr_omega
       have hsplit_code : preCode ++ (8 :: φ.encode) ++ sufCode = (preCode ++ [8]) ++ φ.encode ++ sufCode := by
         simp [List.append_assoc]
       sep_apply (show Assn.free hp (4 + wSub + A.numStates + wOut + r) =
           Assn.free hp 4 * Assn.free (hp + 4) (wSub + (A.numStates + wOut + r)) by
-        rw [show 4 + wSub + A.numStates + wOut + r = 4 + (wSub + (A.numStates + wOut + r)) by omega,
+        rw [show 4 + wSub + A.numStates + wOut + r = 4 + (wSub + (A.numStates + wOut + r)) by wr_omega,
           free_split_add])
       sep_apply (free_le_block hp 4)
       sep_step -- pos
@@ -381,12 +381,12 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
       sep_step -- mem[pCur] := pos + 1
       have htag8 : (preCode ++ (8 :: φ.encode) ++ sufCode)[preCode.length]'hpos_lt = 8 := hget0
       repeat sep_step
-      set pre1 : List ℕ := preCode ++ [8]
+      wr_set pre1 : List ℕ := preCode ++ [8]
       have hpre1_len : pre1.length = preCode.length + 1 := by simp [pre1]
       sep_apply (show Assn.list pCode (preCode ++ (8 :: φ.encode) ++ sufCode) =
           Assn.list pCode (pre1 ++ φ.encode ++ sufCode) by rw [hsplit_code])
       sep_apply (show (pCur ↦ preCode.length + 1) = (pCur ↦ pre1.length) by rw [hpre1_len])
-      have h2n_ws : 2 * 2 ^ n < 2 ^ ws := by omega
+      have h2n_ws : 2 * 2 ^ n < 2 ^ ws := by wr_omega
       sep_step from ⟨ℓ, lv, n + 1, φ, pre1, sufCode, A.numStates + wOut + r⟩
       have hcProj : cTFProj ⟨σ, n, A, pAccOut, r⟩ =
           80 * qa + 2 ^ qa * (90 * qa + 80) +
@@ -402,20 +402,20 @@ theorem dtaCompileTF_meets {ws : ℕ} {prog : Program}
           Assn.list pAccOut (acceptTableList A) *
           Assn.list (pAccOut + A.numStates) (deltaTableList A) ≤
           Assn.block (hp + 4) wSub := by
-        have h := dtaOwned_le_block (hp0 := hp + 4) (pAcc := pAccOut) (by omega) A
-        have heq : (pAccOut - (hp + 4)) + dtaTableWords (treeAlphabetSize ℓ lv 1) (n + 1) A.numStates = wSub := by omega
+        have h := dtaOwned_le_block (hp0 := hp + 4) (pAcc := pAccOut) (by wr_omega) A
+        have heq : (pAccOut - (hp + 4)) + dtaTableWords (treeAlphabetSize ℓ lv 1) (n + 1) A.numStates = wSub := by wr_omega
         simpa [dtaOwned, heq] using h
       sep_apply hcol1
       sep_apply hcol2
       sep_apply (show Assn.block hp 4 * Assn.block (hp + 4) wSub * Assn.block hp2 A.numStates =
           Assn.block hp ((hp2 + A.numStates) - hp) by
-        have h2 : hp2 = hp + (4 + wSub) := by omega
-        have h3 : (hp2 + A.numStates) - hp = 4 + wSub + A.numStates := by omega
+        have h2 : hp2 = hp + (4 + wSub) := by wr_omega
+        have h3 : (hp2 + A.numStates) - hp = 4 + wSub + A.numStates := by wr_omega
         rw [h3, h2, merge_blocks2, merge_blocks2])
       sep_apply (show Assn.list pCode (pre1 ++ φ.encode ++ sufCode) =
           Assn.list pCode (preCode ++ (8 :: φ.encode) ++ sufCode) by rw [hsplit_code])
       sep_apply (show (pCur ↦ pre1.length + φ.encode.length) =
-          (pCur ↦ preCode.length + (8 :: φ.encode).length) by congr 1; simp [pre1]; omega)
+          (pCur ↦ preCode.length + (8 :: φ.encode).length) by congr 1; simp [pre1]; wr_omega)
       sep_step -- return hp3
 
 end WramTFCompile

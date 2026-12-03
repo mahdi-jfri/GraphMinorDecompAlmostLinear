@@ -168,8 +168,8 @@ private lemma refBandB1_bounds {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid} {w
       4 * c.cr.M_out.F + 66 * c.cr.outerCells.length + c.G.n + c.G.m + 11 := rfl
   have hsR : bandRefineMapSpace ⟨c.G, c.rc2.M_rect, c.rc2.rectCells⟩ =
       4 * c.rc2.M_rect.F + 66 * c.rc2.rectCells.length + c.G.n + c.G.m + 11 := rfl
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma refBandB1_desc_eq {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid}
     (hrb : c.rb = planarRefBandDet c.cr c.rc2) :
@@ -272,7 +272,7 @@ public theorem lpRunRefBandB1_meets {w : ℕ} {p : Program} {fn writeDescP finis
   generalize hpt : lpRunRefBandOutPtrs c m = pt at hSPFW hSPOW hSVFW hSVOW hSEFW hSEOW hDescEq ⊢
   have hsML : sM.length = 8 := by rw [← hsM]; rfl
   have hpML : pM.length = 10 := by rw [← hpM]; rfl
-  have h28w : 28 < 2 ^ w := by omega
+  have h28w : 28 < 2 ^ w := by wr_omega
   have hUnfC : lpRunRefBandCropCsr c.cr c.ptCrop =
       Assn.list c.ptCrop.pOutPF (c.cr.outerCells.map Cell.ports).flatten *
       Assn.list c.ptCrop.pOutPO (csrListOffs (c.cr.outerCells.map Cell.ports)) *
@@ -294,20 +294,20 @@ public theorem lpRunRefBandB1_meets {w : ℕ} {p : Program} {fn writeDescP finis
   sep_step; sep_step
   try subst pSkelMeta
   try subst pPasteMeta
-  have hc37e : c.cropD[37]'(by omega) = c.cr.outerCells.length := refBandB1_getElem_eq (by omega) hc37
-  have hc46e : c.cropD[46]'(by omega) = (c.cr.outerCells.map Cell.ports).flatten.length :=
-    refBandB1_getElem_eq (by omega) hc46
-  have hc47e : c.cropD[47]'(by omega) = (c.cr.outerCells.map Cell.verts).flatten.length :=
-    refBandB1_getElem_eq (by omega) hc47
-  have hc48e : c.cropD[48]'(by omega) = (c.cr.outerCells.map Cell.edges).flatten.length :=
-    refBandB1_getElem_eq (by omega) hc48
-  have hr26e : c.rectD[26]'(by omega) = c.rc2.rectCells.length := refBandB1_getElem_eq (by omega) hr26
-  have hr27e : c.rectD[27]'(by omega) = (c.rc2.rectCells.map Cell.ports).flatten.length :=
-    refBandB1_getElem_eq (by omega) hr27
-  have hr28e : c.rectD[28]'(by omega) = (c.rc2.rectCells.map Cell.verts).flatten.length :=
-    refBandB1_getElem_eq (by omega) hr28
-  have hr29e : c.rectD[29]'(by omega) = (c.rc2.rectCells.map Cell.edges).flatten.length :=
-    refBandB1_getElem_eq (by omega) hr29
+  have hc37e : c.cropD[37]'(by wr_omega) = c.cr.outerCells.length := refBandB1_getElem_eq (by wr_omega) hc37
+  have hc46e : c.cropD[46]'(by wr_omega) = (c.cr.outerCells.map Cell.ports).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hc46
+  have hc47e : c.cropD[47]'(by wr_omega) = (c.cr.outerCells.map Cell.verts).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hc47
+  have hc48e : c.cropD[48]'(by wr_omega) = (c.cr.outerCells.map Cell.edges).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hc48
+  have hr26e : c.rectD[26]'(by wr_omega) = c.rc2.rectCells.length := refBandB1_getElem_eq (by wr_omega) hr26
+  have hr27e : c.rectD[27]'(by wr_omega) = (c.rc2.rectCells.map Cell.ports).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hr27
+  have hr28e : c.rectD[28]'(by wr_omega) = (c.rc2.rectCells.map Cell.verts).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hr28
+  have hr29e : c.rectD[29]'(by wr_omega) = (c.rc2.rectCells.map Cell.edges).flatten.length :=
+    refBandB1_getElem_eq (by wr_omega) hr29
   sep_step; rw [hc37e, hr26e] at hnS; try subst nS
   sep_step; rw [hc46e, hr27e] at hpLen; try subst pLen
   sep_step; rw [hc47e, hr28e] at hvLen; try subst vLen
@@ -361,11 +361,11 @@ public theorem lpRunRefBandB1_meets {w : ℕ} {p : Program} {fn writeDescP finis
   simp only [hc9, hc10, hc11, hc12, hc13, hc14, hr10, hr11, hr12, hr13, hr14, hr15,
     ho6, ho7, ho8, ho9, ho10, ho11]
   rw [← hSP, ← hSV, ← hSE]
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, lpRunRefBandB1Spec, List.foldr, lpRunRefBandCropCsr,
     lpRunRefBandRectCsr, lpRunRefBandOutCsr]
   rw [← hsM, ← hpM, ← hc0, ← hpt, ← houtD]
   sep_entail
-  dsimp [Expr.size, lpRunRefBandFinishCsrCost]; omega
+  dsimp [Expr.size, lpRunRefBandFinishCsrCost]; wr_omega
 
 end MinorDecomp

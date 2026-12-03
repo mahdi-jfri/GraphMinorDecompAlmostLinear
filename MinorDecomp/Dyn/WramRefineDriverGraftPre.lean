@@ -83,11 +83,11 @@ lemma refDs_flatInput {ms capOut B : ℕ} {D : RootedTD (Fin ms)} {out : RcOutTD
       exact hpar hne p hp
   · intro hl
     rcases hleft with h | ⟨h, hpc, -⟩
-    · omega
+    · wr_omega
     · exact ⟨⟨_, h⟩, rfl, hpc⟩
   · intro hr
     rcases hright with h | ⟨h, hpc⟩
-    · omega
+    · wr_omega
     · exact ⟨⟨_, h⟩, rfl, hpc⟩
   · exact fun c hc => (hch c hc).imp Eq.symm Eq.symm
 
@@ -129,8 +129,8 @@ lemma refMs_le {C : ℕ → ℕ} {C' M k K ms capOut : ℕ} {G : Graph} (hs : G.
   have h := le_trans hK (refBudget_le hs htw hM)
   have : 4 * (M * (G.n + 1)) ≤ 14 * M * (G.n + 1) := by
     rw [show 14 * M * (G.n + 1) = 14 * (M * (G.n + 1)) by ring]
-    exact Nat.mul_le_mul_right _ (by omega)
-  omega
+    exact Nat.mul_le_mul_right _ (by wr_omega)
+  wr_omega
 
 /-- The height of `D_s` is at most `24 log (M (|X| + 1)) + 25`, from the bound
 `24 log K + 25` of the shallow stage, since `K ≤ M (|X| + 1)` (`refBudget_le`). -/
@@ -139,7 +139,7 @@ lemma refDs_height_le {C : ℕ → ℕ} {C' M k K h : ℕ} {G : Graph} (hs : G.I
     (hK : K ≤ leanBudget (C (2 * k + 3)) C' G) (hh : h ≤ 24 * Nat.log 2 K + 25) :
     h ≤ 24 * Nat.log 2 (M * (G.n + 1)) + 25 := by
   have := Nat.log_mono_right (b := 2) (le_trans hK (refBudget_le hs htw hM))
-  omega
+  wr_omega
 
 /-- **The free slots have room for the new nodes.** With `B = dynBagCap k`, the closure has at
 most `(B + 8 B⁴) |W| + 8 B⁴` vertices, `D_s` at most `14 M (|X| + 1)` nodes, and `D_X` at most
@@ -153,29 +153,29 @@ lemma refGraft_room {M k n m kW kEV nX ms mX : ℕ} (hm : m < leanShrinkThreshLi
     m + mX + (2 * dynBagCap k + 2) * (kW + kEV) + 2 ≤ dynCap M k n := by
   unfold dynCap
   dsimp only
-  set B := dynBagCap k with hB
-  set T := leanShrinkThreshLin M k n
-  set P := 2 ^ B with hP
-  have hB19 : 19 ≤ B := by rw [hB]; unfold dynBagCap dynEllAut leanDynWidth; omega
+  wr_set B := dynBagCap k with hB
+  wr_set T := leanShrinkThreshLin M k n
+  wr_set P := 2 ^ B with hP
+  have hB19 : 19 ≤ B := by rw [hB]; unfold dynBagCap dynEllAut leanDynWidth; wr_omega
   have hc : leanSmallClosureC k = 8 * B ^ 4 := by
     rw [hB]; unfold leanSmallClosureC dynBagCap dynEllAut; ring
   have hl : leanDynWidth k + 1 + 1 = B := by rw [hB]; unfold dynBagCap dynEllAut; ring
   rw [hc, hl] at hX
   have hB4 : B ≤ B ^ 4 := by
     calc B = B ^ 1 := (pow_one B).symm
-      _ ≤ B ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ B ^ 4 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hT : m + 1 ≤ T := hm
   have hPB : B ≤ P := le_of_lt (Nat.lt_two_pow_self)
   -- The closure: `nX + 1 ≤ 9 B⁴ T`.
   have hX1 : nX + 1 ≤ 9 * B ^ 4 * T := by
     have h1 : (B + 8 * B ^ 4) * kW ≤ (B + 8 * B ^ 4) * (T - 1) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h2 : (B + 8 * B ^ 4) * (T - 1) + 8 * B ^ 4 + 1 ≤ 9 * B ^ 4 * T := by
-      have hT1 : 1 ≤ T := by omega
-      obtain ⟨t, ht⟩ : ∃ t, T = t + 1 := ⟨T - 1, by omega⟩
+      have hT1 : 1 ≤ T := by wr_omega
+      obtain ⟨t, ht⟩ : ∃ t, T = t + 1 := ⟨T - 1, by wr_omega⟩
       rw [ht, Nat.add_sub_cancel]
-      nlinarith
-    omega
+      wr_nlinarith
+    wr_omega
   -- `D_s` and `D_X`.
   have hms' : ms ≤ 126 * (M * B ^ 4 * T) := by
     have := Nat.mul_le_mul_left (14 * M) hX1
@@ -183,31 +183,31 @@ lemma refGraft_room {M k n m kW kEV nX ms mX : ℕ} (hm : m < leanShrinkThreshLi
       _ ≤ 14 * M * (9 * B ^ 4 * T) := this
       _ = 126 * (M * B ^ 4 * T) := by ring
   have hmX' : mX ≤ 252 * (P * (M * B ^ 4 * T)) := by
-    have h1 : P + 1 ≤ 2 * P := by have : 1 ≤ P := Nat.one_le_two_pow; omega
+    have h1 : P + 1 ≤ 2 * P := by have : 1 ≤ P := Nat.one_le_two_pow; wr_omega
     calc mX ≤ (P + 1) * ms := hmX
       _ ≤ (2 * P) * (126 * (M * B ^ 4 * T)) := Nat.mul_le_mul h1 hms'
       _ = 252 * (P * (M * B ^ 4 * T)) := by ring
   have hbig : 252 * (P * (M * B ^ 4 * T)) ≤ P * 8 * (4 * M * B ^ 5) * T := by
     have : 252 * (P * (M * B ^ 4 * T)) ≤ 32 * B * (P * (M * B ^ 4 * T)) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     calc 252 * (P * (M * B ^ 4 * T)) ≤ 32 * B * (P * (M * B ^ 4 * T)) := this
       _ = P * 8 * (4 * M * B ^ 5) * T := by ring
   -- The rest: `m + (2 B + 2) (kW + kEV) + 2 ≤ (4 B + 7) T ≤ 32 P T`.
   have hrest : m + (2 * B + 2) * (kW + kEV) + 2 ≤ P * 8 * 4 * T := by
     have h1 : (2 * B + 2) * (kW + kEV) ≤ (2 * B + 2) * (2 * T) :=
-      Nat.mul_le_mul_left _ (by omega)
-    have h2 : (4 * B + 7) * T ≤ P * 8 * 4 * T := Nat.mul_le_mul_right _ (by omega)
-    nlinarith
+      Nat.mul_le_mul_left _ (by wr_omega)
+    have h2 : (4 * B + 7) * T ≤ P * 8 * 4 * T := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_nlinarith
   have hpow : 2 ^ (B + 3) = P * 8 := by rw [hP, pow_add]; norm_num
   rw [hpow]
-  nlinarith
+  wr_nlinarith
 
 /-- The capacity of `D_X` is `2 ^ B + 1` nodes for each node of `D_s`, with `B = dynBagCap k`. -/
 lemma refExpandCap_eq (ms k : ℕ) :
     refExpandCap ms (dynEllAut k) = (2 ^ dynBagCap k + 1) * ms := by
   unfold refExpandCap
   have h1 : 1 ≤ 2 ^ dynBagCap k := Nat.one_le_two_pow
-  obtain ⟨q, hq⟩ : ∃ q, 2 ^ dynBagCap k = q + 1 := ⟨2 ^ dynBagCap k - 1, by omega⟩
+  obtain ⟨q, hq⟩ : ∃ q, 2 ^ dynBagCap k = q + 1 := ⟨2 ^ dynBagCap k - 1, by wr_omega⟩
   rw [show dynEllAut k + 1 = dynBagCap k from rfl, hq, Nat.add_sub_cancel]
   ring
 

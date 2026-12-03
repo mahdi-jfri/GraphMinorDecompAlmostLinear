@@ -100,19 +100,19 @@ public theorem c1eOut_le (y : C1eOutIn) {B : ℕ} (hL : L131TopLens y.r B) :
     c1eOutSpace y ≤ c1eOutB y.x.σ y.x.p B ∧ c1eOutCost y ≤ c1eOutB y.x.σ y.x.p B := by
   obtain ⟨hR, hG, hS, hW, hV, hE, hC, hP⟩ := hL
   have hz := (y.r.hzCnt).trans (c1e_choose_le y.x.p)
-  have hlen : y.cylLen ≤ 4 * B := by unfold C1eOutIn.cylLen; omega
+  have hlen : y.cylLen ≤ 4 * B := by unfold C1eOutIn.cylLen; wr_omega
   have h1 : (y.x.σ + 1) * (y.cylLen + 1) ≤ 4 * ((y.x.σ + 1) * (B + 1)) := by
     calc (y.x.σ + 1) * (y.cylLen + 1) ≤ (y.x.σ + 1) * (4 * (B + 1)) :=
-          Nat.mul_le_mul_left _ (by omega)
+          Nat.mul_le_mul_left _ (by wr_omega)
       _ = 4 * ((y.x.σ + 1) * (B + 1)) := by ring
-  have h2 : B + 1 ≤ (y.x.σ + 1) * (B + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  have h2 : B + 1 ≤ (y.x.σ + 1) * (B + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have e1 : 200 * (y.x.σ + 1) * (y.cylLen + 1) = 200 * ((y.x.σ + 1) * (y.cylLen + 1)) := by
     ring
   have e2 : 100000 * (y.x.σ + 1) * (y.cylLen + 1) =
       100000 * ((y.x.σ + 1) * (y.cylLen + 1)) := by ring
   simp only [c1eOutSpace, c1eOutCost, c1eOutWords, c1eOutColl, c1eOutCyl, c1eOutB,
     l131CollapseSpace, l131CollapseCost, l131CollapseInLen, C1eOutIn.coll]
-  omega
+  wr_omega
 
 /-- **The budget of the program of Lemma 13.1.** The four steps and the calls fit in
 `c1eC C_disk T_D (p, σ) · N`, for `N = n + |G| + |wall| + 1`. Here `Kc` is the time of the six
@@ -122,20 +122,20 @@ public theorem c1e_budget (Kc K1 B σ p n m L Ge : ℕ) (hB : B ≤ K1 * (n + m 
     1000 + Kc + (600 * (n + m + L) + 2000) + B + c1eOutB σ p B ≤
       (Kc + 10000 + K1 + 1000000 * ((σ + 1) * (K1 + 2)) + 100 * (p * p)) *
         (n + Ge + L + 1) := by
-  set N := n + Ge + L + 1 with hN
-  have h1 : Kc ≤ Kc * N := Nat.le_mul_of_pos_right _ (by omega)
-  have h2 : B ≤ K1 * N := hB.trans (Nat.mul_le_mul_left _ (by omega))
+  wr_set N := n + Ge + L + 1 with hN
+  have h1 : Kc ≤ Kc * N := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have h2 : B ≤ K1 * N := hB.trans (Nat.mul_le_mul_left _ (by wr_omega))
   have h3 : (σ + 1) * (B + 1) ≤ (σ + 1) * (K1 + 2) * N := by
     have e : (K1 + 2) * N = K1 * N + 2 * N := by ring
-    calc (σ + 1) * (B + 1) ≤ (σ + 1) * ((K1 + 2) * N) := Nat.mul_le_mul_left _ (by omega)
+    calc (σ + 1) * (B + 1) ≤ (σ + 1) * ((K1 + 2) * N) := Nat.mul_le_mul_left _ (by wr_omega)
       _ = (σ + 1) * (K1 + 2) * N := by ring
-  have h4 : p * p ≤ p * p * N := Nat.le_mul_of_pos_right _ (by omega)
+  have h4 : p * p ≤ p * p * N := Nat.le_mul_of_pos_right _ (by wr_omega)
   have e : (Kc + 10000 + K1 + 1000000 * ((σ + 1) * (K1 + 2)) + 100 * (p * p)) * N =
       Kc * N + 10000 * N + K1 * N + 1000000 * ((σ + 1) * (K1 + 2) * N) +
         100 * (p * p * N) := by ring
   rw [e]
   unfold c1eOutB
-  omega
+  wr_omega
 
 /-- `c1eC C_disk T_D` is computable when `T_D` is. -/
 public theorem c1eC_computable (C_disk : ℕ) {T_D : ℕ → ℕ} (hT : Computable T_D) :
@@ -187,7 +187,7 @@ public theorem c1eMain_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program}
   sep_enter ⟨G, q, σ, H, W, enc, rem⟩ with hG h5 h10 hQ hnoK hWW hgw hww hfit
   obtain ⟨vm, eps, henc, -⟩ := id hWW
   have hQ3 := wallStateHeight_ge_three q σ
-  have hm : G.m ≤ G.encode.length := by rw [graph_encode_length]; omega
+  have hm : G.m ≤ G.encode.length := by rw [graph_encode_length]; wr_omega
   have hbud := c1e_budget (c1eConstCost T_D q σ) (lemma131Const C_disk q σ)
     (lemma131Budget C_disk q σ G) σ q G.n G.m enc.length G.encode.length
     (lemma131Budget_le C_disk q σ G) hm
@@ -198,11 +198,11 @@ public theorem c1eMain_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program}
   have eRC : c1rReadCost G enc.length = 600 * (G.n + G.m + enc.length) + 2000 := rfl
   have eRS : c1rReadSpace G = 20 * (G.n + G.m) + 60 := rfl
   have hB1000 : 1000 ≤ lemma131Budget C_disk q σ G := by
-    unfold lemma131Budget lemma131BudgetNM; omega
+    unfold lemma131Budget lemma131BudgetNM; wr_omega
   have hOB : 1 ≤ c1eOutB σ q (lemma131Budget C_disk q σ G) := by
-    have := Nat.mul_pos (by omega : 0 < σ + 1) (by omega : 0 < lemma131Budget C_disk q σ G + 1)
-    unfold c1eOutB; omega
-  have hGl : 0 < G.encode.length := by rw [graph_encode_length]; omega
+    have := Nat.mul_pos (by wr_omega : 0 < σ + 1) (by wr_omega : 0 < lemma131Budget C_disk q σ G + 1)
+    unfold c1eOutB; wr_omega
+  have hGl : 0 < G.encode.length := by rw [graph_encode_length]; wr_omega
   have hel : 1 < enc.length := by rw [henc]; simp [encList]
   have hn0 : G.encode.getD 0 0 = G.n := rfl
   have he0 : enc.getD 0 0 = H := by rw [henc]; rfl
@@ -219,7 +219,7 @@ public theorem c1eMain_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program}
   rw [hOBd] at hbud hOB
   rw [hKd] at hbud hC
   obtain ⟨S, hSd⟩ : ∃ S, S = C - (2 + Kc + c1rReadSpace G + B + OB) := ⟨_, rfl⟩
-  rw [show C + rem = 2 + (Kc + (c1rReadSpace G + (B + (OB + (rem + S))))) by omega,
+  rw [show C + rem = 2 + (Kc + (c1rReadSpace G + (B + (OB + (rem + S))))) by wr_omega,
     c1r_free_add hp 2]
   sep_step
   rw [← List.getD_eq_getElem _ 0, hn0] at hn
@@ -234,10 +234,10 @@ public theorem c1eMain_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program}
   subst hq_1 ht hst hj hk hl
   sep_step from (⟨G, H, W, enc, B + (OB + (rem + S))⟩ : C1rReadIn)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have hH2 : H ≤ H * (2 * H) := Nat.le_mul_of_pos_right _ (by omega)
+  have hH2 : H ≤ H * (2 * H) := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hHH : 2 * H ≤ H * (2 * H - 1) + 1 := by
-    have := Nat.le_mul_of_pos_left (2 * H - 1) (by omega : 0 < H)
-    omega
+    have := Nat.le_mul_of_pos_left (2 * H - 1) (by wr_omega : 0 < H)
+    wr_omega
   sep_apply c1e_wallAssn_mk G hG q h5 σ h10 H hQ W (OB + (rem + S)) gPtr oh vh ov vv ohe hE ove vE
     bt e
   sep_step from (⟨G, hG, q, h5, σ, h10, H, hQ, W, OB + (rem + S), gPtr, oh, vh, ov, vv, ohe, hE,
@@ -262,9 +262,5 @@ public theorem c1eMain_meets {w C_disk : ℕ} {T_D : ℕ → ℕ} {p : Program}
   subst hR'
   sep_apply c1r_free_add (outPtr + out.length) rem (S + (OB - Sp))
   sep_step
-  subst hr_1
-  · have := h_37 (by omega)
-    omega
-  · omega
 
 end MinorDecomp.Wall

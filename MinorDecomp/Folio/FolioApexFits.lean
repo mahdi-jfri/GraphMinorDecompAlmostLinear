@@ -247,12 +247,12 @@ private lemma nat_size_le_self (n : ℕ) : Nat.size n ≤ n := by
   cases n with
   | zero => simp [Nat.size_zero]
   | succ m =>
-    have hpos : 0 < Nat.size (m + 1) := Nat.size_pos.mpr (by omega)
+    have hpos : 0 < Nat.size (m + 1) := Nat.size_pos.mpr (by wr_omega)
     have h1 : 2 ^ (Nat.size (m + 1) - 1) ≤ m + 1 := by
       by_contra hlt2; push Not at hlt2
-      have := Nat.size_le.mpr hlt2; omega
+      have := Nat.size_le.mpr hlt2; wr_omega
     have h2 : Nat.size (m + 1) - 1 < 2 ^ (Nat.size (m + 1) - 1) := Nat.lt_two_pow_self
-    omega
+    wr_omega
 
 private lemma primrec_nat_size : Primrec Nat.size := by
   have hlen : Nat.size = fun n =>
@@ -275,15 +275,15 @@ private lemma primrec_nat_size : Primrec Nat.size := by
               by_contra hlt2
               push Not at hlt2
               have := Nat.size_le.mpr hlt2
-              omega
-            simp [hpow]; omega
+              wr_omega
+            simp [hpow]; wr_omega
           · have hgt : ¬ 2 ^ j ≤ n := by
               have hlt2 : n < 2 ^ Nat.size n := Nat.lt_size_self n
-              have hle2 : 2 ^ Nat.size n ≤ 2 ^ j := Nat.pow_le_pow_right (by omega) (by omega)
-              omega
-            simp [hgt]; omega
+              have hle2 : 2 ^ Nat.size n ≤ 2 ^ j := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+              wr_omega
+            simp [hgt]; wr_omega
     have hsz_le := nat_size_le_self n
-    rw [hfold (n + 1)]; omega
+    rw [hfold (n + 1)]; wr_omega
   rw [hlen]
   have hpow : Primrec₂ ((· ^ ·) : ℕ → ℕ → ℕ) := Primrec₂.unpaired'.1 Nat.Primrec.pow
   have hrange : Primrec (fun n : ℕ => List.range (n + 1)) :=
@@ -473,14 +473,14 @@ private lemma almostLinear_mul_size {α : Type*} [Primcodable α] :
         cases hN : N with
         | zero => simp [Nat.size_zero]
         | succ m =>
-          have hpos : 0 < Nat.size (m + 1) := Nat.size_pos.mpr (by omega)
+          have hpos : 0 < Nat.size (m + 1) := Nat.size_pos.mpr (by wr_omega)
           have hle : 2 ^ (Nat.size (m + 1) - 1) ≤ m + 1 := by
             by_contra hlt2; push Not at hlt2
-            have := Nat.size_le.mpr hlt2; omega
+            have := Nat.size_le.mpr hlt2; wr_omega
           have hpow : 2 ^ Nat.size (m + 1) = 2 * 2 ^ (Nat.size (m + 1) - 1) := by
-            conv_lhs => rw [show Nat.size (m + 1) = (Nat.size (m + 1) - 1) + 1 by omega, pow_succ]
+            conv_lhs => rw [show Nat.size (m + 1) = (Nat.size (m + 1) - 1) + 1 by wr_omega, pow_succ]
             ring
-          omega
+          wr_omega
       rw [Real.rpow_natCast]
       exact_mod_cast hnat
     have hk1 : (0 : ℝ) < (k : ℝ) + 1 := by positivity
@@ -491,14 +491,14 @@ private lemma almostLinear_mul_size {α : Type*} [Primcodable α] :
         rw [Real.rpow_def_of_pos (by norm_num : (0 : ℝ) < 2), mul_comm]
       rw [hrw] at hexp
       have hlog2 : (1 / 2 : ℝ) ≤ Real.log 2 := by
-        have := Real.log_two_gt_d9; linarith
-      nlinarith
+        have := Real.log_two_gt_d9; wr_linarith
+      wr_nlinarith
     have hsz : (Nat.size N : ℝ) ≤ (4 * ((k : ℝ) + 1)) * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) := by
       have hx := hx_le_2pow ((Nat.size N : ℝ) / ((k : ℝ) + 1)) (by positivity)
       have hmul : (Nat.size N : ℝ) ≤ (2 * ((k : ℝ) + 1)) * (2 : ℝ) ^ ((Nat.size N : ℝ) / ((k : ℝ) + 1)) := by
         have h1 := mul_le_mul_of_nonneg_right hx (le_of_lt hk1)
         rw [div_mul_cancel₀ _ (ne_of_gt hk1)] at h1
-        linarith
+        wr_linarith
       have hrp : (2 : ℝ) ^ ((Nat.size N : ℝ) / ((k : ℝ) + 1)) ≤ 2 * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) := by
         calc (2 : ℝ) ^ ((Nat.size N : ℝ) / ((k : ℝ) + 1))
             = ((2 : ℝ) ^ (Nat.size N : ℝ)) ^ (1 / ((k : ℝ) + 1)) := by
@@ -509,22 +509,22 @@ private lemma almostLinear_mul_size {α : Type*} [Primcodable α] :
               Real.mul_rpow (by positivity) (by positivity)
           _ ≤ 2 * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) := by
               have h2r : (2 : ℝ) ^ (1 / ((k : ℝ) + 1)) ≤ 2 := by
-                have hexp1 : 1 / ((k : ℝ) + 1) ≤ 1 := by rw [div_le_one hk1]; linarith [Nat.cast_nonneg (α := ℝ) k]
+                have hexp1 : 1 / ((k : ℝ) + 1) ≤ 1 := by rw [div_le_one hk1]; wr_linarith [Nat.cast_nonneg (α := ℝ) k]
                 calc (2 : ℝ) ^ (1 / ((k : ℝ) + 1)) ≤ (2 : ℝ) ^ (1 : ℝ) :=
                       Real.rpow_le_rpow_of_exponent_le (by norm_num) hexp1
                   _ = 2 := Real.rpow_one _
               exact mul_le_mul_of_nonneg_right h2r (by positivity)
-      nlinarith
+      wr_nlinarith
     have hrpow1 : (1 : ℝ) ≤ ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) :=
-      Real.one_le_rpow (by linarith [Nat.cast_nonneg (α := ℝ) N]) (by positivity)
+      Real.one_le_rpow (by wr_linarith [Nat.cast_nonneg (α := ℝ) N]) (by positivity)
     have hsplit : ((N : ℝ) + 2) ^ (1 + 1 / ((k : ℝ) + 1)) =
         ((N : ℝ) + 2) * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) := by
-      rw [Real.rpow_add (by linarith [Nat.cast_nonneg (α := ℝ) N]), Real.rpow_one]
+      rw [Real.rpow_add (by wr_linarith [Nat.cast_nonneg (α := ℝ) N]), Real.rpow_one]
     rw [hsplit]
     push_cast
-    have hNle : (N : ℝ) ≤ (N : ℝ) + 2 := by linarith
+    have hNle : (N : ℝ) ≤ (N : ℝ) + 2 := by wr_linarith
     have h1 : (Nat.size N : ℝ) + 1 ≤ (4 * ((k : ℝ) + 1) + 1) * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1)) := by
-      nlinarith
+      wr_nlinarith
     calc (N : ℝ) * ((Nat.size N : ℝ) + 1)
         ≤ ((N : ℝ) + 2) * ((4 * ((k : ℝ) + 1) + 1) * ((N : ℝ) + 2) ^ (1 / ((k : ℝ) + 1))) :=
           mul_le_mul hNle h1 (by positivity) (by positivity)
@@ -627,47 +627,47 @@ theorem folioApexBudget_almostLinear
           (1 * (1 * N + q.2.1) + 1) (1 * (1 * N + q.2.1) + 1) +
       (A q * N + B q)) (fun ⟨p, a, d⟩ N => ?_) (hdyn_scaled.add hlin)
   dsimp only [folioApexBudget, A, B, folioApexMarkerExitSpace, folioApexMarkerExitCost, folioApexExtractQuotSpace, witnessBound]
-  set kDyn := folioApexWidth p a d
-  set kBq := widthTestBound kDyn
-  set c0 := c_dyn (kDyn, a + 1, (folioApexFormula p a d).encode)
-  set cwt := C_wt kDyn
-  set cbq := C_bq (kBq, (apexGridBagFormula p).encode)
-  set ss := a * a + a + 4
-  set dA := dynAmortizedCost c0 (a + N + 1)
-  have h1m : 1 * (1 * N + a) + 1 = a + N + 1 := by omega
+  wr_set kDyn := folioApexWidth p a d
+  wr_set kBq := widthTestBound kDyn
+  wr_set c0 := c_dyn (kDyn, a + 1, (folioApexFormula p a d).encode)
+  wr_set cwt := C_wt kDyn
+  wr_set cbq := C_bq (kBq, (apexGridBagFormula p).encode)
+  wr_set ss := a * a + a + 4
+  wr_set dA := dynAmortizedCost c0 (a + N + 1)
+  have h1m : 1 * (1 * N + a) + 1 = a + N + 1 := by wr_omega
   rw [h1m]
   unfold dynTotalSpace
-  have hss1 : 1 ≤ ss := by dsimp [ss]; omega
+  have hss1 : 1 ≤ ss := by dsimp [ss]; wr_omega
   have hsw_tot :
       4 * (c0 * (ss * N + 2) + (4 * ss * N + 8) * (dA + c0 + 150)) ≤
         32 * ss * (c0 * (a + N + 1 + 1) + (a + N + 1) * (dA + c0 + 1)) +
         (2400 * ss * N + 5000) := by
-    have h1a : 4 * (ss * N + 2) ≤ 32 * ss * (a + N + 1 + 1) := by nlinarith
+    have h1a : 4 * (ss * N + 2) ≤ 32 * ss * (a + N + 1 + 1) := by wr_nlinarith
     have h1' : 4 * (c0 * (ss * N + 2)) ≤ 32 * ss * (c0 * (a + N + 1 + 1)) := by
       calc 4 * (c0 * (ss * N + 2)) = c0 * (4 * (ss * N + 2)) := by ring
         _ ≤ c0 * (32 * ss * (a + N + 1 + 1)) := Nat.mul_le_mul_left c0 h1a
         _ = 32 * ss * (c0 * (a + N + 1 + 1)) := by ring
-    have h2a : 4 * (4 * ss * N + 8) ≤ 32 * ss * (a + N + 1) := by nlinarith
+    have h2a : 4 * (4 * ss * N + 8) ≤ 32 * ss * (a + N + 1) := by wr_nlinarith
     have h2' : 4 * ((4 * ss * N + 8) * (dA + c0 + 1)) ≤ 32 * ss * ((a + N + 1) * (dA + c0 + 1)) := by
       calc 4 * ((4 * ss * N + 8) * (dA + c0 + 1)) = (4 * (4 * ss * N + 8)) * (dA + c0 + 1) := by ring
         _ ≤ (32 * ss * (a + N + 1)) * (dA + c0 + 1) := Nat.mul_le_mul_right _ h2a
         _ = 32 * ss * ((a + N + 1) * (dA + c0 + 1)) := by ring
-    have h3' : 4 * ((4 * ss * N + 8) * 149) ≤ 2400 * ss * N + 5000 := by nlinarith
+    have h3' : 4 * ((4 * ss * N + 8) * 149) ≤ 2400 * ss * N + 5000 := by wr_nlinarith
     have h4' : 4 * (c0 * (ss * N + 2) + (4 * ss * N + 8) * (dA + c0 + 150)) =
         4 * (c0 * (ss * N + 2)) + 4 * ((4 * ss * N + 8) * (dA + c0 + 1)) + 4 * ((4 * ss * N + 8) * 149) := by ring
     have h5' : 32 * ss * (c0 * (a + N + 1 + 1) + (a + N + 1) * (dA + c0 + 1)) =
         32 * ss * (c0 * (a + N + 1 + 1)) + 32 * ss * ((a + N + 1) * (dA + c0 + 1)) := by ring
-    omega
+    wr_omega
   -- Marker exit term bound
-  set wtM := cwt * (2 * (a + N) + (a * a + N) + 2)
-  set bqInM := 2 * (a + N) + (a * a + N) + wtM + 2
+  wr_set wtM := cwt * (2 * (a + N) + (a * a + N) + 2)
+  wr_set bqInM := 2 * (a + N) + (a * a + N) + wtM + 2
   have hwtM : wtM = cwt * (3 * N) + cwt * (2 * a + a * a + 2) := by dsimp [wtM]; ring
   have hbqM : cbq * bqInM = cbq * (3 + 3 * cwt) * N + cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 2) := by
     dsimp [bqInM, wtM]; ring
   have hpp_mul : 4 * p * p = 4 * (p * p) := Nat.mul_assoc ..
   have h550_mul : 550 * p * p = 550 * (p * p) := Nat.mul_assoc ..
   have hwitM : (p * p + 1) + 1 + (p * p + 1) * (a + N + 1) + 1 ≤
-      (p * p + 1) * N + (p * p + 1) * (a + 3) + 1 := by nlinarith
+      (p * p + 1) * N + (p * p + 1) * (a + 3) + 1 := by wr_nlinarith
   have hmark :
       (5 + (6 + 5 * (a + N) + 2 * (a * a + N)) + wtM + (4 + 3 * wtM) + (a * a + N + (a + N)) +
         ((p * p + 1) + 1 + (p * p + 1) * (a + N + 1) + 0 + 1) + (1 + cbq * bqInM) +
@@ -682,60 +682,60 @@ theorem folioApexBudget_almostLinear
     have hwt_bound : 129 * wtM ≤ 500 * cwt * (ss * N) + 500 * cwt * (a * a + 2 * a + 4) := by
       have ha1 : 129 * (3 * N) ≤ 500 * (ss * N) := by
         calc 129 * (3 * N) = 387 * N := by ring
-          _ ≤ (500 * ss) * N := Nat.mul_le_mul_right N (by omega)
+          _ ≤ (500 * ss) * N := Nat.mul_le_mul_right N (by wr_omega)
           _ = 500 * (ss * N) := by ring
-      have ha2 : 129 * (2 * a + a * a + 2) ≤ 500 * (a * a + 2 * a + 4) := by omega
+      have ha2 : 129 * (2 * a + a * a + 2) ≤ 500 * (a * a + 2 * a + 4) := by wr_omega
       calc 129 * wtM = cwt * (129 * (3 * N) + 129 * (2 * a + a * a + 2)) := by rw [hwtM]; ring
         _ ≤ cwt * (500 * (ss * N) + 500 * (a * a + 2 * a + 4)) := Nat.mul_le_mul_left cwt (Nat.add_le_add ha1 ha2)
         _ = 500 * cwt * (ss * N) + 500 * cwt * (a * a + 2 * a + 4) := by ring
     have hbq_bound : 2 * (1 + cbq * bqInM) ≤
         10 * cbq * (3 + 3 * cwt) * N + 10 * cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 4) + 2 := by
       have h1 : cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 2) ≤
-          cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 4) := Nat.mul_le_mul_left cbq (by omega)
+          cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 4) := Nat.mul_le_mul_left cbq (by wr_omega)
       have h2 : 10 * cbq * (3 + 3 * cwt) * N = 10 * (cbq * (3 + 3 * cwt) * N) := by ring
       have h3 : 10 * cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 4) =
           10 * (cbq * (2 * a + a * a + cwt * (2 * a + a * a + 2) + 4)) := by ring
-      rw [hbqM]; omega
+      rw [hbqM]; wr_omega
     have hlin_m :
         (5 + (6 + 5 * (a + N) + 2 * (a * a + N)) + 4 + (a * a + N + (a + N)) +
           (p * p + 1 + 1) + (a + N + 1) + (a + N) + N + (2 * (a + N) + 4 * p * p + 6)) +
         (35 * N + 220 * N + 850 * (a + N) + 250 * (a * a + N) + 550 * p * p + 2500) + 10 ≤
         1500 * N + 2000 * (a * a + a + p * p + 10) := by
-      rw [hpp_mul, h550_mul]; omega
+      rw [hpp_mul, h550_mul]; wr_omega
     have hrhs_m : (10 * cbq * (3 + 3 * cwt) + 20 * (p * p + 1) + 1500) * N =
         10 * cbq * (3 + 3 * cwt) * N + 20 * (p * p + 1) * N + 1500 * N := by ring
     have hpp_n : (p * p + 1) * N ≤ 20 * (p * p + 1) * N := by
       have : 20 * (p * p + 1) * N = 20 * ((p * p + 1) * N) := by ring
-      omega
+      wr_omega
     have hpp_a : (p * p + 1) * (a + 3) + 1 ≤ 20 * (p * p + 1) * (a + 4) := by
-      have h1 : (p * p + 1) * (a + 3) ≤ (p * p + 1) * (a + 4) := Nat.mul_le_mul_left _ (by omega)
-      have h2 : 1 ≤ (p * p + 1) * (a + 4) := Nat.mul_pos (by omega) (by omega)
+      have h1 : (p * p + 1) * (a + 3) ≤ (p * p + 1) * (a + 4) := Nat.mul_le_mul_left _ (by wr_omega)
+      have h2 : 1 ≤ (p * p + 1) * (a + 4) := Nat.mul_pos (by wr_omega) (by wr_omega)
       have h3 : 20 * (p * p + 1) * (a + 4) = 20 * ((p * p + 1) * (a + 4)) := by ring
-      omega
-    linarith only [hwt_bound, hbq_bound, hlin_m, hrhs_m, hpp_n, hpp_a, hwitM]
+      wr_omega
+    wr_linarith only [hwt_bound, hbq_bound, hlin_m, hrhs_m, hpp_n, hpp_a, hwitM]
   have hglue :
       (a + 2) * (100 * (cwt * (ss * N + 2)) + 500 * (N + a + 2)) ≤
         (a + 2) * (100 * cwt * ss + 500) * N + (a + 2) * (200 * cwt + 500 * (a + 2)) := by
     have heq : (a + 2) * (100 * (cwt * (ss * N + 2)) + 500 * (N + a + 2)) =
         (a + 2) * (100 * cwt * ss + 500) * N + (a + 2) * (200 * cwt + 500 * (a + 2)) := by ring
-    linarith only [heq]
+    wr_linarith only [heq]
   have hcompwt : 200 * (cwt * (ss * N + 2)) ≤ 500 * cwt * ss * N + 500 * cwt * (a * a + 2 * a + 4) := by
     have h1 : 200 * (ss * N + 2) ≤ 500 * (ss * N) + 500 * (a * a + 2 * a + 4) := by
-      linarith only [Nat.zero_le (ss * N), Nat.zero_le (a * a), Nat.zero_le a]
+      wr_linarith only [Nat.zero_le (ss * N), Nat.zero_le (a * a), Nat.zero_le a]
     calc 200 * (cwt * (ss * N + 2)) = cwt * (200 * (ss * N + 2)) := by ring
       _ ≤ cwt * (500 * (ss * N) + 500 * (a * a + 2 * a + 4)) := Nat.mul_le_mul_left cwt h1
       _ = 500 * cwt * ss * N + 500 * cwt * (a * a + 2 * a + 4) := by ring
   have hlin_rest :
       (2400 * ss * N + 5000) + 4000 * (ss * N + a * a + p * p + 2) + 20000 ≤
         7000 * ss * N + 6000 * (a * a + p * p + 2) + 50000 := by
-    linarith only [Nat.zero_le (ss * N), Nat.zero_le (a * a), Nat.zero_le (p * p)]
+    wr_linarith only [Nat.zero_le (ss * N), Nat.zero_le (a * a), Nat.zero_le (p * p)]
   have hA_exp :
       (7000 * ss + (a + 2) * (100 * cwt * ss + 500) + 1000 * cwt * ss +
         10 * cbq * (3 + 3 * cwt) + 20 * (p * p + 1) + 2000) * N =
       7000 * ss * N + (a + 2) * (100 * cwt * ss + 500) * N +
       (500 * cwt * (ss * N) + 500 * cwt * ss * N) +
       (10 * cbq * (3 + 3 * cwt) + 20 * (p * p + 1) + 1500) * N + 500 * N := by ring
-  linarith only [hsw_tot, hmark, hglue, hcompwt, hlin_rest, hA_exp, Nat.zero_le N]
+  wr_linarith only [hsw_tot, hmark, hglue, hcompwt, hlin_rest, hA_exp, Nat.zero_le N]
 
 theorem folioApexFitsCost_almostLinear
     {T_dyn : ℕ × ℕ × List ℕ → ℕ → ℕ} {T_wt : ℕ → ℕ → ℕ} {T_bq : ℕ × List ℕ → ℕ → ℕ}
@@ -755,7 +755,7 @@ theorem folioApexFitsCost_almostLinear
       (Primrec.list_length.to_comp.comp computable_apexGridBagFormula_encode') (Computable.const 1)
   have heval : AlmostLinear (fun (_ : ℕ × ℕ × ℕ) N => evalCodeCappedCost N + 160) := by
     refine AlmostLinear.of_le (T₂ := fun _ N => 110 * (N * (Nat.size N + 1)) + (395 * N + 280))
-      (fun _ N => by unfold evalCodeCappedCost evalStepCost; nlinarith) ?_
+      (fun _ N => by unfold evalCodeCappedCost evalStepCost; wr_nlinarith) ?_
     exact (almostLinear_mul_size.const_mul 110).add (AlmostLinear.linear_nat 395 280)
   have hcapD : AlmostLinear (fun q : ℕ × ℕ × ℕ => fun N =>
       emitCodeListCappedCost (folioApexFormula q.1 q.2.1 q.2.2).encode.length N) := by
@@ -776,7 +776,7 @@ theorem folioApexFitsCost_almostLinear
       T_bq (widthTestBound (folioApexWidth q.1 q.2.1 q.2.2), (apexGridBagFormula q.1).encode) N) :=
     hT_bq.comp_param (Computable.pair hkBq computable_apexGridBagFormula_encode')
   unfold folioApexFitsCost
-  refine AlmostLinear.of_le (fun q N => by simp only [Nat.one_mul]; omega)
+  refine AlmostLinear.of_le (fun q N => by simp only [Nat.one_mul]; wr_omega)
     (((((((AlmostLinear.const (10 * folioApexMinBase)).add heval).add hcapD).add hcapB).add hdynF).add hwtF).add
       (hbqF.add (AlmostLinear.const 2000)))
 
@@ -793,9 +793,9 @@ private lemma dynAmortizedCost_mono {c n m : ℕ} (h : n ≤ m) :
   have h1m : (1 : ℝ) ≤ dynLog m := one_le_dynLog m
   have hsqrt : Real.sqrt (dynLog n) ≤ Real.sqrt (dynLog m) := Real.sqrt_le_sqrt hlog
   have hlog2 : Real.logb 2 (2 + dynLog n) ≤ Real.logb 2 (2 + dynLog m) :=
-    Real.logb_le_logb_of_le (by norm_num) (by linarith) (by linarith)
+    Real.logb_le_logb_of_le (by norm_num) (by wr_linarith) (by wr_linarith)
   have hlog2_nn : (0 : ℝ) ≤ Real.logb 2 (2 + dynLog n) :=
-    Real.logb_nonneg (by norm_num) (by linarith)
+    Real.logb_nonneg (by norm_num) (by wr_linarith)
   have hexp : (c : ℝ) * Real.sqrt (dynLog n) * Real.logb 2 (2 + dynLog n) ≤
       (c : ℝ) * Real.sqrt (dynLog m) * Real.logb 2 (2 + dynLog m) := by
     gcongr
@@ -817,197 +817,197 @@ theorem folioApexBudget_le_pow
     folioApexBudget c_dyn C_wt C_bq (p, a, d) N ≤ (N + 2) ^ folioApexBudgetExp e_dyn e_wt e_bq ∧
     folioApexWidthBound (p, a, d) ≤ (N + 2) ^ folioApexBudgetExp e_dyn e_wt e_bq ∧
     folioApexBoundTime (p, a, d) ≤ (N + 2) ^ folioApexBudgetExp e_dyn e_wt e_bq := by
-  set M := N + 2
+  wr_set M := N + 2
   have hM_def : M = N + 2 := rfl
   simp only [folioApexThreshold, max_le_iff] at hN
   obtain ⟨hmb, hpN, haN, hdN, hpairN, hpadN, hmWN, hkBqN, hwBN, hmDN, hmBN, hθD, hθW, hθB⟩ := hN
   have h2000 : 2000 ≤ N := le_trans (le_max_left _ _) hmb
-  have hM2002 : 2002 ≤ M := by omega
-  have hM_pos : 1 ≤ M := by omega
-  set kDyn := folioApexWidth p a d
-  set kBq := widthTestBound kDyn
-  set c0 := c_dyn (kDyn, a + 1, (folioApexFormula p a d).encode)
-  set cwt := C_wt kDyn
-  set cbq := C_bq (kBq, (apexGridBagFormula p).encode)
-  have hθD_big : θ_dyn (kDyn, a + 1, (folioApexFormula p a d).encode) ≤ a + N + 2 := by omega
+  have hM2002 : 2002 ≤ M := by wr_omega
+  have hM_pos : 1 ≤ M := by wr_omega
+  wr_set kDyn := folioApexWidth p a d
+  wr_set kBq := widthTestBound kDyn
+  wr_set c0 := c_dyn (kDyn, a + 1, (folioApexFormula p a d).encode)
+  wr_set cwt := C_wt kDyn
+  wr_set cbq := C_bq (kBq, (apexGridBagFormula p).encode)
+  have hθD_big : θ_dyn (kDyn, a + 1, (folioApexFormula p a d).encode) ≤ a + N + 2 := by wr_omega
   have ⟨hc0_b, hda_b⟩ := hc_dyn kDyn (a + 1) (folioApexFormula p a d).encode (a + N + 2) hθD_big
   have hwt_b := hC_wt kDyn N hθW
   have hbq_b := hC_bq kBq (apexGridBagFormula p).encode N hθB
   have hc0_le : c0 ≤ (2 * M) ^ e_dyn := by
-    have h1 : c0 ≤ c0 * (a + N + 2 + 1) := Nat.le_mul_of_pos_right c0 (by omega)
-    have h2 : (a + N + 2 + 2) ^ e_dyn ≤ (2 * M) ^ e_dyn := Nat.pow_le_pow_left (by omega) e_dyn
+    have h1 : c0 ≤ c0 * (a + N + 2 + 1) := Nat.le_mul_of_pos_right c0 (by wr_omega)
+    have h2 : (a + N + 2 + 2) ^ e_dyn ≤ (2 * M) ^ e_dyn := Nat.pow_le_pow_left (by wr_omega) e_dyn
     exact h1.trans (hc0_b.trans h2)
   have hda_le : dynAmortizedCost c0 (a + N + 1) ≤ (2 * M) ^ e_dyn :=
-    (dynAmortizedCost_mono (by omega : a + N + 1 ≤ a + N + 2)).trans
-      (hda_b.trans (Nat.pow_le_pow_left (by omega) e_dyn))
+    (dynAmortizedCost_mono (by wr_omega : a + N + 1 ≤ a + N + 2)).trans
+      (hda_b.trans (Nat.pow_le_pow_left (by wr_omega) e_dyn))
   have h2M_pow : (2 * M) ^ e_dyn ≤ M ^ (2 * e_dyn) := by
-    have h2le : 2 * M ≤ M ^ 2 := by nlinarith
+    have h2le : 2 * M ≤ M ^ 2 := by wr_nlinarith
     calc (2 * M) ^ e_dyn ≤ (M ^ 2) ^ e_dyn := Nat.pow_le_pow_left h2le e_dyn
       _ = M ^ (2 * e_dyn) := (pow_mul M 2 e_dyn).symm
   have hc0_M : c0 ≤ M ^ (2 * e_dyn) := hc0_le.trans h2M_pow
   have hda_M : dynAmortizedCost c0 (a + N + 1) ≤ M ^ (2 * e_dyn) := hda_le.trans h2M_pow
   have hcwt_M : cwt ≤ M ^ e_wt :=
-    (Nat.le_mul_of_pos_right cwt (by omega : 0 < N + 1)).trans hwt_b
+    (Nat.le_mul_of_pos_right cwt (by wr_omega : 0 < N + 1)).trans hwt_b
   have hcbq_M : cbq ≤ M ^ e_bq :=
-    (Nat.le_mul_of_pos_right cbq (by omega : 0 < N + 1)).trans hbq_b
+    (Nat.le_mul_of_pos_right cbq (by wr_omega : 0 < N + 1)).trans hbq_b
   have hlD_le : (folioApexFormula p a d).encode.length ≤ M := by
     have h1 : (folioApexDynCodeFn (encodeTriple p a d)).length ≤ folioApexDynListMinCap p a d := by
       unfold folioApexDynListMinCap minListCap; exact le_trans (le_max_right _ _) (le_max_left _ _)
     have h2 : folioApexDynCodeFn (encodeTriple p a d) = (folioApexFormula p a d).encode := by
       unfold folioApexDynCodeFn; rw [decodeTriple_encodeTriple]
-    rw [h2] at h1; omega
+    rw [h2] at h1; wr_omega
   have hlB_le : (apexGridBagFormula p).encode.length ≤ M := by
     have h1 : (folioApexBagCodeFn p).length ≤ folioApexBagListMinCap p := by
       unfold folioApexBagListMinCap minListCap; exact le_trans (le_max_right _ _) (le_max_left _ _)
-    exact le_trans h1 (by omega)
+    exact le_trans h1 (by wr_omega)
   have hM2_ge : 4000000 ≤ M ^ 2 := by
     rw [sq]; exact le_trans (by decide) (Nat.mul_le_mul hM2002 hM2002)
   have hM2_ge_2M : 2 * M ≤ M ^ 2 := by
-    rw [sq]; exact Nat.mul_le_mul_right M (by omega)
+    rw [sq]; exact Nat.mul_le_mul_right M (by wr_omega)
   have hM2_ge_2002M : 2002 * M ≤ M ^ 2 := by
     rw [sq]; exact Nat.mul_le_mul_right M hM2002
   have hdblCost_le : ∀ mcap, mcap ≤ M → evalCodeDoublingCost mcap ≤ M ^ 4 := fun mcap hm => by
     unfold evalCodeDoublingCost evalStepCost
-    have hK : 2 * max 1 mcap ≤ 2 * M := by omega
+    have hK : 2 * max 1 mcap ≤ 2 * M := by wr_omega
     have hsz : Nat.size (2 * max 1 mcap) ≤ 2 * M := (nat_size_le_self _).trans hK
-    have h1 : 4 * (2 * max 1 mcap) ≤ 8 * M := by omega
-    have h2 : 110 * (Nat.size (2 * max 1 mcap) + 1) + 320 + 120 ≤ 300 * M := by omega
+    have h1 : 4 * (2 * max 1 mcap) ≤ 8 * M := by wr_omega
+    have h2 : 110 * (Nat.size (2 * max 1 mcap) + 1) + 320 + 120 ≤ 300 * M := by wr_omega
     have hmul := Nat.mul_le_mul h1 h2
     have hM4 : 2400 * M ^ 2 + 400 ≤ M ^ 4 := by
-      calc 2400 * M ^ 2 + 400 ≤ 2401 * M ^ 2 := by omega
-        _ ≤ M ^ 2 * M ^ 2 := Nat.mul_le_mul_right _ (by omega)
+      calc 2400 * M ^ 2 + 400 ≤ 2401 * M ^ 2 := by wr_omega
+        _ ≤ M ^ 2 * M ^ 2 := Nat.mul_le_mul_right _ (by wr_omega)
         _ = M ^ 4 := by ring
     have heq8 : 8 * M * (300 * M) = 2400 * M ^ 2 := by ring
-    linarith only [hmul, hM4, heq8]
+    wr_linarith only [hmul, hM4, heq8]
   have hE := show folioApexBudgetExp e_dyn e_wt e_bq = 2 * e_dyn + e_wt + e_bq + 25 from rfl
   have hpow_mono : ∀ k, k ≤ folioApexBudgetExp e_dyn e_wt e_bq → M ^ k ≤ M ^ folioApexBudgetExp e_dyn e_wt e_bq :=
     fun k hk => Nat.pow_le_pow_right hM_pos hk
   -- 1. `folioApexWidthBound ≤ M ^ dSpace`
   have hwB_pow : folioApexWidthBound (p, a, d) ≤ M ^ folioApexBudgetExp e_dyn e_wt e_bq :=
-    (show folioApexWidthBound (p, a, d) ≤ M ^ 1 by simp; omega).trans (hpow_mono 1 (by omega))
+    (show folioApexWidthBound (p, a, d) ≤ M ^ 1 by simp; wr_omega).trans (hpow_mono 1 (by wr_omega))
   -- 2. `folioApexBoundTime ≤ M ^ dSpace`
   have hbT_pow : folioApexBoundTime (p, a, d) ≤ M ^ folioApexBudgetExp e_dyn e_wt e_bq := by
     have hcW_le : (codeArr folioApexWidthCode).length ≤ folioApexMinBase := by
-      have := folioApexMinBase_bounds.2.1; omega
+      have := folioApexMinBase_bounds.2.1; wr_omega
     have h1 : folioApexBoundTime (p, a, d) ≤ M ^ 5 := by
       unfold folioApexBoundTime evalCodeDoublingSpace; dsimp only
-      have hct := hdblCost_le (folioApexWidthMinCap p a d) (by omega)
+      have hct := hdblCost_le (folioApexWidthMinCap p a d) (by wr_omega)
       have hM5 : 30 * M + M ^ 4 + 600 ≤ M ^ 5 := by
-        have hM2_le_4 : M ^ 2 ≤ M ^ 4 := Nat.pow_le_pow_right hM_pos (by omega)
-        calc 30 * M + M ^ 4 + 600 ≤ 2 * M ^ 4 := by linarith only [hM2_ge, hM2_ge_2002M, hM2_le_4]
-          _ ≤ M * M ^ 4 := Nat.mul_le_mul_right _ (by omega)
+        have hM2_le_4 : M ^ 2 ≤ M ^ 4 := Nat.pow_le_pow_right hM_pos (by wr_omega)
+        calc 30 * M + M ^ 4 + 600 ≤ 2 * M ^ 4 := by wr_linarith only [hM2_ge, hM2_ge_2002M, hM2_le_4]
+          _ ≤ M * M ^ 4 := Nat.mul_le_mul_right _ (by wr_omega)
           _ = M ^ 5 := by ring
-      have hmx : max 1 (folioApexWidthMinCap p a d) ≤ M := max_le hM_pos (by omega)
-      linarith only [hmb, hpN, haN, hdN, hpadN, hcW_le, hmx, hct, hM5, hM_def]
-    exact h1.trans (hpow_mono 5 (by omega))
+      have hmx : max 1 (folioApexWidthMinCap p a d) ≤ M := max_le hM_pos (by wr_omega)
+      wr_linarith only [hmb, hpN, haN, hdN, hpadN, hcW_le, hmx, hct, hM5, hM_def]
+    exact h1.trans (hpow_mono 5 (by wr_omega))
   -- 3. `folioApexBudget ≤ M ^ dSpace`
   have hov_le : folioApexParamOverhead (p, a, d) ≤ M ^ 7 := by
     unfold folioApexParamOverhead emitCodeListDoublingSpace emitCodeListDoublingCost evalCodeDoublingSpace
     dsimp only
-    have hctW := hdblCost_le (folioApexWidthMinCap p a d) (by omega)
-    have hctD := hdblCost_le (folioApexDynListMinCap p a d) (by omega)
-    have hctB := hdblCost_le (folioApexBagListMinCap p) (by omega)
+    have hctW := hdblCost_le (folioApexWidthMinCap p a d) (by wr_omega)
+    have hctD := hdblCost_le (folioApexDynListMinCap p a d) (by wr_omega)
+    have hctB := hdblCost_le (folioApexBagListMinCap p) (by wr_omega)
     have hD_mul : ((folioApexDynCodeFn (encodeTriple p a d)).length + 1) *
         (evalCodeDoublingCost (folioApexDynListMinCap p a d) + 120) ≤ (M + 1) * (M ^ 4 + 120) := by
       have hlD' : (folioApexDynCodeFn (encodeTriple p a d)).length ≤ M := by
         unfold folioApexDynCodeFn; rw [decodeTriple_encodeTriple]; exact hlD_le
-      exact Nat.mul_le_mul (by omega) (by omega)
+      exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
     have hB_mul : ((folioApexBagCodeFn p).length + 1) *
         (evalCodeDoublingCost (folioApexBagListMinCap p) + 120) ≤ (M + 1) * (M ^ 4 + 120) := by
       have hlB' : (folioApexBagCodeFn p).length ≤ M := hlB_le
-      exact Nat.mul_le_mul (by omega) (by omega)
+      exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
     have hM7 : 60 * M + M ^ 4 + 2 * ((M + 1) * (M ^ 4 + 120)) + 6000 ≤ M ^ 7 := by
-      have h1 : M + 1 ≤ 2 * M := by omega
+      have h1 : M + 1 ≤ 2 * M := by wr_omega
       have h2 : M ^ 4 + 120 ≤ 2 * M ^ 4 := by
-        have : 120 ≤ M ^ 4 := le_trans (by omega) (Nat.le_self_pow (by omega) M)
-        omega
+        have : 120 ≤ M ^ 4 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
+        wr_omega
       have h3 : (M + 1) * (M ^ 4 + 120) ≤ 4 * M ^ 5 := by
         calc (M + 1) * (M ^ 4 + 120) ≤ (2 * M) * (2 * M ^ 4) := Nat.mul_le_mul h1 h2
           _ = 4 * M ^ 5 := by ring
-      have h4 : M ^ 4 ≤ M ^ 5 := Nat.pow_le_pow_right hM_pos (by omega)
-      have h5 : M ≤ M ^ 5 := Nat.le_self_pow (by omega) M
-      have h7 : M ^ 2 ≤ M ^ 5 := Nat.pow_le_pow_right hM_pos (by omega)
+      have h4 : M ^ 4 ≤ M ^ 5 := Nat.pow_le_pow_right hM_pos (by wr_omega)
+      have h5 : M ≤ M ^ 5 := Nat.le_self_pow (by wr_omega) M
+      have h7 : M ^ 2 ≤ M ^ 5 := Nat.pow_le_pow_right hM_pos (by wr_omega)
       calc 60 * M + M ^ 4 + 2 * ((M + 1) * (M ^ 4 + 120)) + 6000
-          ≤ 100 * M ^ 5 := by linarith only [h3, h4, h5, h7, hM2_ge]
-        _ ≤ M ^ 2 * M ^ 5 := Nat.mul_le_mul_right _ (by omega)
+          ≤ 100 * M ^ 5 := by wr_linarith only [h3, h4, h5, h7, hM2_ge]
+        _ ≤ M ^ 2 * M ^ 5 := Nat.mul_le_mul_right _ (by wr_omega)
         _ = M ^ 7 := by ring
-    have hmxW : max 1 (folioApexWidthMinCap p a d) ≤ M := max_le hM_pos (by omega)
-    have hmxD : max 1 (folioApexDynListMinCap p a d) ≤ M := max_le hM_pos (by omega)
-    have hmxB : max 1 (folioApexBagListMinCap p) ≤ M := max_le hM_pos (by omega)
+    have hmxW : max 1 (folioApexWidthMinCap p a d) ≤ M := max_le hM_pos (by wr_omega)
+    have hmxD : max 1 (folioApexDynListMinCap p a d) ≤ M := max_le hM_pos (by wr_omega)
+    have hmxB : max 1 (folioApexBagListMinCap p) ≤ M := max_le hM_pos (by wr_omega)
     have hkBq_def : folioApexKBq (p, a, d) = kBq := rfl
     unfold folioApexDynListMinCap at hmxD hD_mul
     unfold folioApexBagListMinCap at hmxB hB_mul
-    linarith only [hmb, hpN, haN, hdN, hpadN, hwBN, hkBqN, hkBq_def, hmxW, hmxD, hmxB,
+    wr_linarith only [hmb, hpN, haN, hdN, hpadN, hwBN, hkBqN, hkBq_def, hmxW, hmxD, hmxB,
       hctW, hlD_le, hlB_le, hD_mul, hB_mul, hM7, hM_def]
   have hbud_pow : folioApexBudget c_dyn C_wt C_bq (p, a, d) N ≤ M ^ folioApexBudgetExp e_dyn e_wt e_bq := by
     unfold folioApexBudget folioApexMarkerExitSpace folioApexMarkerExitCost folioApexExtractQuotSpace witnessBound
     dsimp only
     have hss : a * a + a + 4 ≤ 2 * M ^ 2 := by
-      have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-      have : M ≤ M ^ 2 := Nat.le_self_pow (by omega) M
-      omega
+      have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      have : M ≤ M ^ 2 := Nat.le_self_pow (by wr_omega) M
+      wr_omega
     have hssN : (a * a + a + 4) * N + 2 ≤ 3 * M ^ 3 := by
-      have h1 : (a * a + a + 4) * N ≤ (2 * M ^ 2) * M := Nat.mul_le_mul hss (by omega)
-      have h2 : 2 ≤ M ^ 3 := le_trans (by omega) (Nat.le_self_pow (by omega) M)
+      have h1 : (a * a + a + 4) * N ≤ (2 * M ^ 2) * M := Nat.mul_le_mul hss (by wr_omega)
+      have h2 : 2 ≤ M ^ 3 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
       have h3 : 2 * M ^ 2 * M = 2 * M ^ 3 := by ring
-      omega
-    have hM2 : M ≤ M ^ 2 := Nat.le_self_pow (by omega) M
-    have hM3 : M ^ 2 ≤ M ^ 3 := Nat.pow_le_pow_right hM_pos (by omega)
+      wr_omega
+    have hM2 : M ≤ M ^ 2 := Nat.le_self_pow (by wr_omega) M
+    have hM3 : M ^ 2 ≤ M ^ 3 := Nat.pow_le_pow_right hM_pos (by wr_omega)
     have hdynS : dynAmortizedCost c0 (a + N + 1) + c0 + 150 ≤ 3 * M ^ (2 * e_dyn + 1) := by
-      have h150 : 150 ≤ M ^ (2 * e_dyn + 1) := le_trans (by omega) (Nat.le_self_pow (by omega) M)
-      have h1 : c0 ≤ M ^ (2 * e_dyn + 1) := hc0_M.trans (Nat.pow_le_pow_right hM_pos (by omega))
+      have h150 : 150 ≤ M ^ (2 * e_dyn + 1) := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
+      have h1 : c0 ≤ M ^ (2 * e_dyn + 1) := hc0_M.trans (Nat.pow_le_pow_right hM_pos (by wr_omega))
       have h2 : dynAmortizedCost c0 (a + N + 1) ≤ M ^ (2 * e_dyn + 1) :=
-        hda_M.trans (Nat.pow_le_pow_right hM_pos (by omega))
-      omega
+        hda_M.trans (Nat.pow_le_pow_right hM_pos (by wr_omega))
+      wr_omega
     have hsw : 4 * (c0 * ((a * a + a + 4) * N + 2) + (4 * (a * a + a + 4) * N + 8) *
         (dynAmortizedCost c0 (a + N + 1) + c0 + 150)) ≤ M ^ (2 * e_dyn + 8) := by
       have h1 : c0 * ((a * a + a + 4) * N + 2) ≤ M ^ (2 * e_dyn) * (3 * M ^ 3) :=
         Nat.mul_le_mul hc0_M hssN
       have h4ss : 4 * (a * a + a + 4) * N + 8 ≤ 12 * M ^ 3 := by
         have : 4 * (a * a + a + 4) * N = 4 * ((a * a + a + 4) * N) := by ring
-        linarith only [hssN, this]
+        wr_linarith only [hssN, this]
       have h2 : (4 * (a * a + a + 4) * N + 8) * (dynAmortizedCost c0 (a + N + 1) + c0 + 150) ≤
           (12 * M ^ 3) * (3 * M ^ (2 * e_dyn + 1)) :=
         Nat.mul_le_mul h4ss hdynS
       have he1 : M ^ (2 * e_dyn) * (3 * M ^ 3) = 3 * M ^ (2 * e_dyn + 3) := by ring
       have he2 : (12 * M ^ 3) * (3 * M ^ (2 * e_dyn + 1)) = 36 * M ^ (2 * e_dyn + 4) := by ring
-      have he3 : M ^ (2 * e_dyn + 3) ≤ M ^ (2 * e_dyn + 4) := Nat.pow_le_pow_right hM_pos (by omega)
+      have he3 : M ^ (2 * e_dyn + 3) ≤ M ^ (2 * e_dyn + 4) := Nat.pow_le_pow_right hM_pos (by wr_omega)
       have he4 : 156 * M ^ (2 * e_dyn + 4) ≤ M ^ (2 * e_dyn + 8) := by
-        have h156 : 156 ≤ M ^ 4 := le_trans (by omega) (Nat.le_self_pow (by omega) M)
+        have h156 : 156 ≤ M ^ 4 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
         calc 156 * M ^ (2 * e_dyn + 4) ≤ M ^ 4 * M ^ (2 * e_dyn + 4) := Nat.mul_le_mul_right _ h156
           _ = M ^ (2 * e_dyn + 8) := by ring
-      linarith only [h1, h2, he1, he2, he3, he4]
+      wr_linarith only [h1, h2, he1, he2, he3, he4]
     have hcompWt : cwt * ((a * a + a + 4) * N + 2) ≤ 3 * M ^ (e_wt + 3) := by
       calc cwt * ((a * a + a + 4) * N + 2) ≤ M ^ e_wt * (3 * M ^ 3) := Nat.mul_le_mul hcwt_M hssN
         _ = 3 * M ^ (e_wt + 3) := by ring
     have hglue : (a + 2) * (100 * (cwt * ((a * a + a + 4) * N + 2)) + 500 * (N + a + 2)) ≤
         M ^ (e_wt + 7) := by
-      have ha2 : a + 2 ≤ 2 * M := by omega
-      have h500 : 500 * (N + a + 2) ≤ 1000 * M := by omega
+      have ha2 : a + 2 ≤ 2 * M := by wr_omega
+      have h500 : 500 * (N + a + 2) ≤ 1000 * M := by wr_omega
       have h1000 : 1000 * M ≤ 1000 * M ^ (e_wt + 3) :=
         Nat.mul_le_mul_left 1000 (Nat.le_self_pow (Nat.succ_ne_zero _) M)
       have h1 : (a + 2) * (100 * (cwt * ((a * a + a + 4) * N + 2)) + 500 * (N + a + 2)) ≤
-          (2 * M) * (1300 * M ^ (e_wt + 3)) := Nat.mul_le_mul ha2 (by linarith only [hcompWt, h500, h1000])
+          (2 * M) * (1300 * M ^ (e_wt + 3)) := Nat.mul_le_mul ha2 (by wr_linarith only [hcompWt, h500, h1000])
       have he1 : (2 * M) * (1300 * M ^ (e_wt + 3)) = 2600 * M ^ (e_wt + 4) := by ring
       have he2 : 2600 * M ^ (e_wt + 4) ≤ M ^ (e_wt + 7) := by
-        have h2600 : 2600 ≤ M ^ 3 := le_trans (by omega) (Nat.pow_le_pow_right hM_pos (by omega : 2 ≤ 3))
+        have h2600 : 2600 ≤ M ^ 3 := le_trans (by wr_omega) (Nat.pow_le_pow_right hM_pos (by wr_omega : 2 ≤ 3))
         calc 2600 * M ^ (e_wt + 4) ≤ M ^ 3 * M ^ (e_wt + 4) := Nat.mul_le_mul_right _ h2600
           _ = M ^ (e_wt + 7) := by ring
-      linarith only [h1, he1, he2]
+      wr_linarith only [h1, he1, he2]
     have hwtM : cwt * (2 * (a + N) + (a * a + N) + 2) ≤ 3 * M ^ (e_wt + 2) := by
       have h1 : 2 * (a + N) + (a * a + N) + 2 ≤ 3 * M ^ 2 := by
-        have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-        omega
+        have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
+        wr_omega
       calc cwt * (2 * (a + N) + (a * a + N) + 2) ≤ M ^ e_wt * (3 * M ^ 2) := Nat.mul_le_mul hcwt_M h1
         _ = 3 * M ^ (e_wt + 2) := by ring
     have hbqM : cbq * (2 * (a + N) + (a * a + N) + cwt * (2 * (a + N) + (a * a + N) + 2) + 2) ≤
         6 * M ^ (e_wt + e_bq + 2) := by
       have h1 : 2 * (a + N) + (a * a + N) + 2 ≤ 3 * M ^ (e_wt + 2) := by
-        have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-        have : 3 * M ^ 2 ≤ 3 * M ^ (e_wt + 2) := Nat.mul_le_mul_left 3 (Nat.pow_le_pow_right hM_pos (by omega))
-        omega
+        have : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
+        have : 3 * M ^ 2 ≤ 3 * M ^ (e_wt + 2) := Nat.mul_le_mul_left 3 (Nat.pow_le_pow_right hM_pos (by wr_omega))
+        wr_omega
       calc cbq * (2 * (a + N) + (a * a + N) + cwt * (2 * (a + N) + (a * a + N) + 2) + 2)
-          ≤ M ^ e_bq * (6 * M ^ (e_wt + 2)) := Nat.mul_le_mul hcbq_M (by omega)
+          ≤ M ^ e_bq * (6 * M ^ (e_wt + 2)) := Nat.mul_le_mul hcbq_M (by wr_omega)
         _ = 6 * M ^ (e_wt + e_bq + 2) := by ring
     have hmark :
         (5 + (6 + 5 * (a + N) + 2 * (a * a + N)) + cwt * (2 * (a + N) + (a * a + N) + 2) +
@@ -1020,47 +1020,47 @@ theorem folioApexBudget_le_pow
           (1 + cbq * (2 * (a + N) + (a * a + N) + cwt * (2 * (a + N) + (a * a + N) + 2) + 2)) +
           550 * p * p + 2500) ≤
         M ^ (e_wt + e_bq + 7) := by
-      have haa : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-      have hpp : p * p ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
+      have haa : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      have hpp : p * p ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
       have h4pp : 4 * p * p = 4 * (p * p) := Nat.mul_assoc ..
       have h550pp : 550 * p * p = 550 * (p * p) := Nat.mul_assoc ..
       have hwit : (p * p + 1) * (a + N + 1) ≤ (2 * M ^ 2) * (2 * M) :=
-        Nat.mul_le_mul (by omega) (by omega)
+        Nat.mul_le_mul (by wr_omega) (by wr_omega)
       have hwit2 : (2 * M ^ 2) * (2 * M) = 4 * M ^ 3 := by ring
-      have hM3_b : M ^ 3 ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by omega)
-      have hM2_b : M ^ (e_wt + 2) ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by omega)
-      have hMbq_b : M ^ (e_wt + e_bq + 2) ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by omega)
+      have hM3_b : M ^ 3 ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by wr_omega)
+      have hM2_b : M ^ (e_wt + 2) ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by wr_omega)
+      have hMbq_b : M ^ (e_wt + e_bq + 2) ≤ M ^ (e_wt + e_bq + 3) := Nat.pow_le_pow_right hM_pos (by wr_omega)
       have hfin : 4000 * M ^ (e_wt + e_bq + 3) ≤ M ^ (e_wt + e_bq + 7) := by
-        have h4000 : 4000 ≤ M ^ 4 := le_trans (by omega) (Nat.pow_le_pow_right hM_pos (by omega : 2 ≤ 4))
+        have h4000 : 4000 ≤ M ^ 4 := le_trans (by wr_omega) (Nat.pow_le_pow_right hM_pos (by wr_omega : 2 ≤ 4))
         calc 4000 * M ^ (e_wt + e_bq + 3) ≤ M ^ 4 * M ^ (e_wt + e_bq + 3) := Nat.mul_le_mul_right _ h4000
           _ = M ^ (e_wt + e_bq + 7) := by ring
       rw [h4pp, h550pp]
       have h1M3 : 1 ≤ M ^ 3 := Nat.one_le_pow _ _ hM_pos
-      linarith only [haa, hpp, hwit, hwit2, hM2, hM3, hM3_b, hM2_b, hMbq_b, hwtM, hbqM, hfin, haN, hpN, hM_def, hM2_ge, h1M3]
+      wr_linarith only [haa, hpp, hwit, hwit2, hM2, hM3, hM3_b, hM2_b, hMbq_b, hwtM, hbqM, hfin, haN, hpN, hM_def, hM2_ge, h1M3]
     have hlin : 4000 * ((a * a + a + 4) * N + a * a + p * p + 2) + 200 * (cwt * ((a * a + a + 4) * N + 2)) + 20000 ≤
         M ^ (e_wt + 7) := by
-      have haa : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
-      have hpp : p * p ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by omega) (by omega)
+      have haa : a * a ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
+      have hpp : p * p ≤ M ^ 2 := by rw [sq]; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
       have h1 : 4000 * ((a * a + a + 4) * N + a * a + p * p + 2) + 20000 ≤ 40000 * M ^ 3 := by
-        linarith only [hssN, haa, hpp, hM2, hM3, hM2_ge]
+        wr_linarith only [hssN, haa, hpp, hM2, hM3, hM2_ge]
       have h2 : M ^ 3 ≤ M ^ (e_wt + 3) := Nat.pow_le_pow_right hM_pos (Nat.le_add_left 3 e_wt)
       have h3 : 41000 * M ^ (e_wt + 3) ≤ M ^ (e_wt + 7) := by
-        have h41 : 41000 ≤ M ^ 4 := le_trans (by linarith only [hM2_ge]) (Nat.pow_le_pow_right hM_pos (by decide : 2 ≤ 4))
+        have h41 : 41000 ≤ M ^ 4 := le_trans (by wr_linarith only [hM2_ge]) (Nat.pow_le_pow_right hM_pos (by decide : 2 ≤ 4))
         calc 41000 * M ^ (e_wt + 3) ≤ M ^ 4 * M ^ (e_wt + 3) := Nat.mul_le_mul_right _ h41
           _ = M ^ (e_wt + 7) := by ring
-      linarith only [h1, h2, h3, hcompWt, Nat.zero_le (M ^ (e_wt + 3))]
+      wr_linarith only [h1, h2, h3, hcompWt, Nat.zero_le (M ^ (e_wt + 3))]
     -- Sum all 5 terms ≤ `5 * M ^ (2 * e_dyn + e_wt + e_bq + 8) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 25)`
-    have hT : 2 * e_dyn + e_wt + e_bq + 8 ≤ folioApexBudgetExp e_dyn e_wt e_bq := by omega
-    have h1 : M ^ 7 ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by omega)
-    have h2 : M ^ (2 * e_dyn + 8) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by omega)
-    have h3 : M ^ (e_wt + 7) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by omega)
-    have h4 : M ^ (e_wt + e_bq + 7) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by omega)
+    have hT : 2 * e_dyn + e_wt + e_bq + 8 ≤ folioApexBudgetExp e_dyn e_wt e_bq := by wr_omega
+    have h1 : M ^ 7 ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by wr_omega)
+    have h2 : M ^ (2 * e_dyn + 8) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by wr_omega)
+    have h3 : M ^ (e_wt + 7) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by wr_omega)
+    have h4 : M ^ (e_wt + e_bq + 7) ≤ M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.pow_le_pow_right hM_pos (by wr_omega)
     have h5 : 5 * M ^ (2 * e_dyn + e_wt + e_bq + 8) ≤ M ^ folioApexBudgetExp e_dyn e_wt e_bq := by
-      have h5le : 5 ≤ M ^ 17 := le_trans (by omega) (Nat.le_self_pow (by omega) M)
+      have h5le : 5 ≤ M ^ 17 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
       calc 5 * M ^ (2 * e_dyn + e_wt + e_bq + 8)
           ≤ M ^ 17 * M ^ (2 * e_dyn + e_wt + e_bq + 8) := Nat.mul_le_mul_right _ h5le
-        _ = M ^ folioApexBudgetExp e_dyn e_wt e_bq := by rw [hE, ← pow_add]; congr 1; omega
-    linarith only [hov_le, hsw, hglue, hmark, hlin, h1, h2, h3, h4, h5]
+        _ = M ^ folioApexBudgetExp e_dyn e_wt e_bq := by rw [hE, ← pow_add]; congr 1; wr_omega
+    wr_linarith only [hov_le, hsw, hglue, hmark, hlin, h1, h2, h3, h4, h5]
   exact ⟨hbud_pow, hwB_pow, hbT_pow⟩
 
 /-! ## Section 3: Verified width-bound evaluator (`folioApexBoundEntry`) -/
@@ -1086,7 +1086,7 @@ private lemma free_le_block_f (a n : ℕ) : Assn.free a n ≤ Assn.block a n :=
 private lemma block_merge_le_f {a b c : ℕ} (h1 : a ≤ b) (h2 : b ≤ c) :
     Assn.block a (b - a) * Assn.block b (c - b) = Assn.block a (c - a) := by
   have h := Assn.block_add a (b - a) (c - b)
-  rw [Nat.add_sub_of_le h1, show (b - a) + (c - b) = c - a by omega] at h
+  rw [Nat.add_sub_of_le h1, show (b - a) + (c - b) = c - a by wr_omega] at h
   exact h.symm
 
 private lemma pt_le_block1_f (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
@@ -1100,29 +1100,31 @@ theorem folioApexBoundEntry_meets {w : ℕ} {prog : Program} {f pPair pLoadW pEv
     Meets w prog f (folioApexBoundSpec w folioApexWidthBound folioApexBoundTime) := by
   sep_enter ⟨p, a, d, r⟩ with hbW hfit
   have hmb := folioApexMinBase_bounds
-  set cW := codeArr folioApexWidthCode
-  set pad := encodeTriple p a d
-  set mW := folioApexWidthMinCap p a d
-  set spW := evalCodeDoublingSpace mW
-  set T := folioApexBoundTime (p, a, d)
+  wr_set cW := codeArr folioApexWidthCode
+  wr_set pad := encodeTriple p a d
+  wr_set mW := folioApexWidthMinCap p a d
+  wr_set spW := evalCodeDoublingSpace mW
+  wr_set T := folioApexBoundTime (p, a, d)
   have hT_def : T = folioApexMinBase + p + a + d + pad + spW + evalCodeDoublingCost mW + 10 * cW.length + 500 := rfl
-  have hw10 : 10 < 2 ^ w := by omega
+  have hw10 : 10 < 2 ^ w := by wr_omega
   have hpairAD_le : Nat.pair a d ≤ pad := by
     have h1 : Nat.pair a d ≤ Nat.pair p (Nat.pair a d) := Nat.right_le_pair p (Nat.pair a d)
     exact h1
-  have hpad_w : Nat.pair p (Nat.pair a d) < 2 ^ w := by change pad < 2 ^ w; omega
-  have hcW_w : ∀ v ∈ cW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.1 v hv) (by omega)
+  have hpad_w : Nat.pair p (Nat.pair a d) < 2 ^ w := by change pad < 2 ^ w; wr_omega
+  have hcW_w : ∀ v ∈ cW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.1 v hv) (by wr_omega)
   have h3k_w : 3 * folioApexWidth p a d + a + 2 < 2 ^ w := by simpa [folioApexWidthBound] using hbW
   have hspW_eq : evalCodeDoublingSpace (minCodeCap folioApexWidthCode folioApexWidthCode_eval pad) = spW := rfl
   have hfn_eq : folioApexWidthFn pad = folioApexWidth p a d := by
     simp [folioApexWidthFn, pad, decodeTriple_encodeTriple]
   -- Split free memory `[hp, hp + T + r)` into `1`, `cW.length`, `spW + (r + (T - (1 + cW.length + spW)))`
-  have hrem_split : T + r = 1 + (cW.length + (spW + (r + (T - (1 + cW.length + spW))))) := by omega
+  have hrem_split : T + r = 1 + (cW.length + (spW + (r + (T - (1 + cW.length + spW))))) := by wr_omega
   rw [hrem_split]
   sep_apply Assn.free_add' hp_1 1 (cW.length + (spW + (r + (T - (1 + cW.length + spW)))))
   sep_apply Assn.free_add' (hp_1 + 1) cW.length (spW + (r + (T - (1 + cW.length + spW))))
   sep_step from (a, d)
   sep_step from (p, Nat.pair a d)
+  -- match returned pair to encoded triple
+  have hpad_eq : pad_1 = pad := by assumption
   sep_step -- progW := hp + 1
   sep_step from (hp_1 + 1)
   sep_step -- resHp := progW + lenW
@@ -1132,11 +1134,11 @@ theorem folioApexBoundEntry_meets {w : ℕ} {prog : Program} {f pPair pLoadW pEv
         (evalCodeDoublingSpace (minCodeCap folioApexWidthCode folioApexWidthCode_eval pad) +
           (r + (T - (1 + cW.length + spW)))) := rfl
   have hres_w : resHp + evalCodeDoublingSpace (minCodeCap folioApexWidthCode folioApexWidthCode_eval pad) +
-      (r + (T - (1 + cW.length + spW))) < 2 ^ w := by rw [hspW_eq]; omega
+      (r + (T - (1 + cW.length + spW))) < 2 ^ w := by rw [hspW_eq]; wr_omega
   sep_apply hres_free
   sep_step from (pad, r + (T - (1 + cW.length + spW)))
   have hend_le : endPtr ≤ hp_1 + folioApexBoundTime (p, a, d) := by
-    change endPtr ≤ hp_1 + T; rw [hspW_eq] at *; omega
+    change endPtr ≤ hp_1 + T; rw [hspW_eq] at *; wr_omega
   sep_step -- kDyn := mem[resHp]
   rw [hfn_eq]
   sep_step -- mem[hp] := 3 * kDyn + a + 2
@@ -1152,12 +1154,12 @@ theorem folioApexBoundEntry_meets {w : ℕ} {prog : Program} {f pPair pLoadW pEv
   sep_apply (show Assn.block (hp_1 + 1) (cW.length + 1) *
       Assn.block (hp_1 + 1 + cW.length + 1) (endPtr - (hp_1 + 1 + cW.length + 1)) =
       Assn.block (hp_1 + 1) (endPtr - (hp_1 + 1)) by
-    rw [show hp_1 + 1 + cW.length + 1 = hp_1 + 1 + (cW.length + 1) by omega, ← Assn.block_add]
-    congr 1; omega)
+    rw [show hp_1 + 1 + cW.length + 1 = hp_1 + 1 + (cW.length + 1) by wr_omega, ← Assn.block_add]
+    congr 1; wr_omega)
   sep_entail
   have hmW_eq : minCodeCap folioApexWidthCode folioApexWidthCode_eval pad = mW := rfl
   rw [hmW_eq]
-  omega
+  wr_omega
 
 /-! ## Section 4: Verified 3-parameter threshold tester (`folioApexFitsEntry`) and
 `folioApexFitsMod` -/
@@ -1264,11 +1266,11 @@ private lemma folioApexMinBase_lt_fitsSpace3 (d_dyn d_wt d_bq p a d N : ℕ) :
   unfold fitsSpace3 folioApexFitsDegree
   have h1 : 2 ^ (Nat.log2 folioApexMinBase + 1) ≤ (p + a + d + N + 2) ^ (2 * max d_dyn (max d_wt d_bq) + max 15 (Nat.log2 folioApexMinBase + 2) + 1) := by
     calc 2 ^ (Nat.log2 folioApexMinBase + 1)
-        ≤ (p + a + d + N + 2) ^ (Nat.log2 folioApexMinBase + 1) := Nat.pow_le_pow_left (by omega) _
+        ≤ (p + a + d + N + 2) ^ (Nat.log2 folioApexMinBase + 1) := Nat.pow_le_pow_left (by wr_omega) _
       _ ≤ (p + a + d + N + 2) ^ (2 * max d_dyn (max d_wt d_bq) + max 15 (Nat.log2 folioApexMinBase + 2) + 1) :=
-          Nat.pow_le_pow_right (by omega) (by omega)
+          Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h2 : folioApexMinBase < 2 ^ (Nat.log2 folioApexMinBase + 1) := Nat.lt_log2_self
-  omega
+  wr_omega
 
 private lemma evalCodeCapped_match_iff (c : Nat.Partrec.Code) {fn : ℕ → ℕ}
     (hc : ∀ x, c.eval x = Part.some (fn x)) (x cap : ℕ) :
@@ -1311,25 +1313,25 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
     Meets w prog f (thresholdFitsSpec3 w (folioApexThreshold θ_dyn θ_wt θ_bq)
       (folioApexFitsDegree d_dyn d_wt d_bq) (folioApexFitsCost T_dyn T_wt T_bq)) := by
   sep_enter ⟨p, a, d, N, r⟩ with hFit
-  set dFits := folioApexFitsDegree d_dyn d_wt d_bq
-  set big := fitsSpace3 dFits p a d N
-  set M := p + a + d + N + 2
-  set θ := folioApexThreshold θ_dyn θ_wt θ_bq
-  set Tf := folioApexFitsCost T_dyn T_wt T_bq
+  wr_set dFits := folioApexFitsDegree d_dyn d_wt d_bq
+  wr_set big := fitsSpace3 dFits p a d N
+  wr_set M := p + a + d + N + 2
+  wr_set θ := folioApexThreshold θ_dyn θ_wt θ_bq
+  wr_set Tf := folioApexFitsCost T_dyn T_wt T_bq
   have hmb := folioApexMinBase_bounds
   have hmb_lt : folioApexMinBase < big := folioApexMinBase_lt_fitsSpace3 d_dyn d_wt d_bq p a d N
   have hM_le_big : M ^ 16 ≤ big := by
     unfold big fitsSpace3 dFits folioApexFitsDegree
-    exact Nat.pow_le_pow_right (by omega) (by omega)
-  have hM_le : M ≤ big := le_trans (Nat.le_self_pow (by omega) M) hM_le_big
-  have h1_le : 1 ≤ big := by omega
-  have hTf_ge : 2000 ≤ Tf (p, a, d) N := by unfold Tf folioApexFitsCost; dsimp only; omega
-  have hfree0 : big + r = 1 + (r + (big - 1)) := by omega
+    exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  have hM_le : M ≤ big := le_trans (Nat.le_self_pow (by wr_omega) M) hM_le_big
+  have h1_le : 1 ≤ big := by wr_omega
+  have hTf_ge : 2000 ≤ Tf (p, a, d) N := by unfold Tf folioApexFitsCost; dsimp only; wr_omega
+  have hfree0 : big + r = 1 + (r + (big - 1)) := by wr_omega
   have hfail : ∀ (hnot : ¬ θ (p, a, d) ≤ N), (if θ (p, a, d) ≤ N then (1 : ℕ) else 0) = 0 :=
     fun hnot => ite_eq_right hnot
   -- Check 1: `if N < folioApexMinBase`
   sep_step
-  · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+  · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
     rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
     sep_step; sep_step; sep_run
     rw [hfail hnot]
@@ -1338,7 +1340,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
     sep_entail
   · sep_step -- skip
     sep_step -- Check 2: `if N < p`
-    · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+    · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
       rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
       sep_step; sep_step; sep_run
       rw [hfail hnot]
@@ -1347,7 +1349,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
       sep_entail
     · sep_step -- skip
       sep_step -- Check 3: `if N < a`
-      · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+      · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
         rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
         sep_step; sep_step; sep_run
         rw [hfail hnot]
@@ -1356,7 +1358,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
         sep_entail
       · sep_step -- skip
         sep_step -- Check 4: `if N < d`
-        · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+        · have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
           rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
           sep_step; sep_step; sep_run
           rw [hfail hnot]
@@ -1365,13 +1367,13 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
           sep_entail
         · sep_step -- skip
           -- Now `folioApexMinBase ≤ N`, `p ≤ N`, `a ≤ N`, `d ≤ N`!
-          have h2000 : 2000 ≤ N := by omega
+          have h2000 : 2000 ≤ N := by wr_omega
           sep_step from (a, d, N) -- enc1 := pPairCap(a, d, N)
           subst henc1
           sep_step -- if enc1 == 0
           · have hnot_ad : ¬ Nat.pair a d ≤ N := by
-              by_contra hle; rw [ite_eq_left hle] at hcond_4; omega
-            have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+              by_contra hle; rw [ite_eq_left hle] at hcond_4; wr_omega
+            have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
             rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
             sep_step; sep_step; sep_run
             rw [hfail hnot]
@@ -1380,7 +1382,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
             sep_entail
           · sep_step -- skip
             have hpairAD : Nat.pair a d ≤ N := by
-              by_contra hgt; rw [ite_eq_right hgt] at hcond_4; omega
+              by_contra hgt; rw [ite_eq_right hgt] at hcond_4; wr_omega
             have henc1_val : (if Nat.pair a d ≤ N then Nat.pair a d + 1 else 0) = Nat.pair a d + 1 :=
               ite_eq_left hpairAD
             sep_step -- ad := enc1 - 1
@@ -1389,8 +1391,8 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
             subst henc2
             sep_step -- if enc2 == 0
             · have hnot_pad : ¬ encodeTriple p a d ≤ N := by
-                unfold encodeTriple; by_contra hle; rw [ite_eq_left hle] at hcond_5; omega
-              have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+                unfold encodeTriple; by_contra hle; rw [ite_eq_left hle] at hcond_5; wr_omega
+              have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
               rw [hfree0]; sep_apply Assn.free_add' hp_1 1 (r + (big - 1)); sep_apply Assn.free_add' (hp_1 + 1) r (big - 1)
               sep_step; sep_step; sep_run
               rw [hfail hnot]
@@ -1399,69 +1401,69 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
               sep_entail
             · sep_step -- skip
               have hpad_le : encodeTriple p a d ≤ N := by
-                unfold encodeTriple; by_contra hgt; rw [ite_eq_right hgt] at hcond_5; omega
+                unfold encodeTriple; by_contra hgt; rw [ite_eq_right hgt] at hcond_5; wr_omega
               have henc2_val : (if Nat.pair p (Nat.pair a d) ≤ N then Nat.pair p (Nat.pair a d) + 1 else 0) =
                   encodeTriple p a d + 1 := ite_eq_left hpad_le
               sep_step -- pad := enc2 - 1
               rw [henc2_val, Nat.add_sub_cancel] at hpad; subst hpad
-              set cW := codeArr folioApexWidthCode
-              set cDL := codeArr folioApexDynLenCode
-              set cDW := codeArr folioApexDynWordCode
-              set cBL := codeArr folioApexBagLenCode
-              set cBW := codeArr folioApexBagWordCode
-              have hcW_w : ∀ v ∈ cW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.1 v hv) (by omega)
-              have hcDL_w : ∀ v ∈ cDL, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.1 v hv) (by omega)
-              have hcDW_w : ∀ v ∈ cDW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.1 v hv) (by omega)
-              have hcBL_w : ∀ v ∈ cBL, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.2.1 v hv) (by omega)
-              have hcBW_w : ∀ v ∈ cBW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.2.2 v hv) (by omega)
+              wr_set cW := codeArr folioApexWidthCode
+              wr_set cDL := codeArr folioApexDynLenCode
+              wr_set cDW := codeArr folioApexDynWordCode
+              wr_set cBL := codeArr folioApexBagLenCode
+              wr_set cBW := codeArr folioApexBagWordCode
+              have hcW_w : ∀ v ∈ cW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.1 v hv) (by wr_omega)
+              have hcDL_w : ∀ v ∈ cDL, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.1 v hv) (by wr_omega)
+              have hcDW_w : ∀ v ∈ cDW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.1 v hv) (by wr_omega)
+              have hcBL_w : ∀ v ∈ cBL, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.2.1 v hv) (by wr_omega)
+              have hcBW_w : ∀ v ∈ cBW, v < 2 ^ w := fun v hv => lt_of_le_of_lt (hmb.2.2.2.2.2.2 v hv) (by wr_omega)
               have hsp_pre : 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length + N +
-                  cBL.length + cBW.length + N ≤ 10 * N := by omega
+                  cBL.length + cBW.length + N ≤ 10 * N := by wr_omega
               have hsp_sub :
                   dynFitsSpace d_dyn N (a + 1) N (N + 2) +
                   fitsSpace d_wt N N +
                   fitsSpace2 d_bq N N N ≤ big - 10 * N := by
-                set maxD := max d_dyn (max d_wt d_bq)
-                have hM4 : 4 * N + 6 ≤ 4 * M := by omega
+                wr_set maxD := max d_dyn (max d_wt d_bq)
+                have hM4 : 4 * N + 6 ≤ 4 * M := by wr_omega
                 have hd1 : dynFitsSpace d_dyn N (a + 1) N (N + 2) ≤ (4 * M) ^ (maxD + 1) := by
                   unfold dynFitsSpace
                   calc (N + (a + 1) + N + (N + 2) + 2) ^ (d_dyn + 1)
-                      ≤ (4 * M) ^ (d_dyn + 1) := Nat.pow_le_pow_left (by omega) _
-                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+                      ≤ (4 * M) ^ (d_dyn + 1) := Nat.pow_le_pow_left (by wr_omega) _
+                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
                 have hd2 : fitsSpace d_wt N N ≤ (4 * M) ^ (maxD + 1) := by
                   unfold fitsSpace
                   calc (N + N + 2) ^ (d_wt + 1)
-                      ≤ (4 * M) ^ (d_wt + 1) := Nat.pow_le_pow_left (by omega) _
-                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+                      ≤ (4 * M) ^ (d_wt + 1) := Nat.pow_le_pow_left (by wr_omega) _
+                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
                 have hd3 : fitsSpace2 d_bq N N N ≤ (4 * M) ^ (maxD + 1) := by
                   unfold fitsSpace2
                   calc (N + N + N + 2) ^ (d_bq + 1)
-                      ≤ (4 * M) ^ (d_bq + 1) := Nat.pow_le_pow_left (by omega) _
-                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+                      ≤ (4 * M) ^ (d_bq + 1) := Nat.pow_le_pow_left (by wr_omega) _
+                    _ ≤ (4 * M) ^ (maxD + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
                 have h4M : (4 * M) ^ (maxD + 1) ≤ M ^ (2 * maxD + 2) := by
-                  have hle : 4 * M ≤ M ^ 2 := by nlinarith
+                  have hle : 4 * M ≤ M ^ 2 := by wr_nlinarith
                   calc (4 * M) ^ (maxD + 1) ≤ (M ^ 2) ^ (maxD + 1) := Nat.pow_le_pow_left hle _
                     _ = M ^ (2 * maxD + 2) := by rw [← pow_mul, Nat.mul_add]
                 have hbig_ge : M ^ (2 * maxD + 16) ≤ big := by
                   unfold big fitsSpace3 dFits folioApexFitsDegree
-                  exact Nat.pow_le_pow_right (by omega) (by omega)
+                  exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
                 have h10N : 10 * N ≤ M ^ (2 * maxD + 2) := by
-                  have : 10 * N ≤ M ^ 2 := by nlinarith
-                  exact this.trans (Nat.pow_le_pow_right (by omega) (by omega))
+                  have : 10 * N ≤ M ^ 2 := by wr_nlinarith
+                  exact this.trans (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
                 have hfin : 4 * M ^ (2 * maxD + 2) ≤ M ^ (2 * maxD + 16) := by
-                  have : M ^ (2 * maxD + 16) = M ^ 14 * M ^ (2 * maxD + 2) := by rw [← pow_add]; congr 1; omega
-                  have : 4 ≤ M ^ 14 := le_trans (by omega) (Nat.le_self_pow (by omega) M)
-                  nlinarith
-                omega
+                  have : M ^ (2 * maxD + 16) = M ^ 14 * M ^ (2 * maxD + 2) := by rw [← pow_add]; congr 1; wr_omega
+                  have : 4 ≤ M ^ 14 := le_trans (by wr_omega) (Nat.le_self_pow (by wr_omega) M)
+                  wr_nlinarith
+                wr_omega
               have h10N_le_big : 10 * N ≤ big := by
                 have h1 : 10 * N ≤ M ^ 2 := by
                   rw [sq]
-                  exact le_trans (Nat.mul_le_mul_right N (by dsimp [M]; omega : 10 ≤ M))
-                    (Nat.mul_le_mul_left M (by dsimp [M]; omega : N ≤ M))
-                have h2 : M ^ 2 ≤ M ^ 16 := Nat.pow_le_pow_right (by dsimp [M]; omega) (by decide)
-                omega
+                  exact le_trans (Nat.mul_le_mul_right N (by dsimp [M]; wr_omega : 10 ≤ M))
+                    (Nat.mul_le_mul_left M (by dsimp [M]; wr_omega : N ≤ M))
+                have h2 : M ^ 2 ≤ M ^ 16 := Nat.pow_le_pow_right (by dsimp [M]; wr_omega) (by decide)
+                wr_omega
               -- Split `hp_1` into `1`, `cW.length`, `3 + 5 * N`, and rest `big - (1 + cW.length + (3 + 5 * N)) + r`
-              set s1 := 1 + cW.length + (3 + 5 * N)
-              rw [show big + r = 1 + (cW.length + ((3 + 5 * N) + ((big - s1) + r))) by omega]
+              wr_set s1 := 1 + cW.length + (3 + 5 * N)
+              rw [show big + r = 1 + (cW.length + ((3 + 5 * N) + ((big - s1) + r))) by wr_omega]
               sep_apply Assn.free_add' hp_1 1 (cW.length + ((3 + 5 * N) + ((big - s1) + r)))
               sep_apply Assn.free_add' (hp_1 + 1) cW.length ((3 + 5 * N) + ((big - s1) + r))
               sep_apply Assn.free_add' (hp_1 + 1 + cW.length) (3 + 5 * N) ((big - s1) + r)
@@ -1487,25 +1489,25 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                 calc _ ≤ Assn.block (hp_1 + 1) cW.length * Assn.block (hp_1 + 1 + cW.length) (3 + 5 * N) :=
                       Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
                   _ = Assn.block (hp_1 + 1) (hp_1 + 1 + cW.length + (3 + 5 * N) - (hp_1 + 1)) := by
-                      rw [← Assn.block_add]; congr 1; omega
+                      rw [← Assn.block_add]; congr 1; wr_omega
               -- Check 5: `if resW == 0`
               sep_step
               · have hnotW : ¬ folioApexWidthMinCap p a d ≤ N := by
-                  by_contra hle; rw [ite_eq_left hle] at hresW; omega
-                have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
-                rw [show (big - s1) + r = r + (big - s1) by omega]
+                  by_contra hle; rw [ite_eq_left hle] at hresW; wr_omega
+                have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
+                rw [show (big - s1) + r = r + (big - s1) by wr_omega]
                 sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N)) r (big - s1)
                 sep_step; sep_step; sep_run
                 rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                 sep_apply hfold_s1
                 sep_entail
-                unfold Tf folioApexFitsCost; dsimp only; omega
+                unfold Tf folioApexFitsCost; dsimp only; wr_omega
               · sep_step -- skip
                 have hmW_le : folioApexWidthMinCap p a d ≤ N := by
-                  by_contra hgt; rw [ite_eq_right hgt] at hresW; omega
+                  by_contra hgt; rw [ite_eq_right hgt] at hresW; wr_omega
                 rw [ite_eq_left hmW_le] at hresW; subst hresW
-                set kDyn := folioApexWidth p a d
-                set kBq := widthTestBound kDyn
+                wr_set kDyn := folioApexWidth p a d
+                wr_set kBq := widthTestBound kDyn
                 sep_step -- kDyn := resW - 1
                 have hkDyn_le : kDyn ≤ N := by
                   have hrm := (runMachine_eq_some_iff folioApexWidthCode folioApexWidthCode_eval N (encodeTriple p a d)).mpr hmW_le
@@ -1513,12 +1515,12 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                     unfold folioApexWidthFn; rw [decodeTriple_encodeTriple]
                   rw [hfn] at hrm
                   unfold runMachine at hrm
-                  set fin := (stepMachine (codeArr folioApexWidthCode) N)^[N] (initMState (encodeTriple p a d))
+                  wr_set fin := (stepMachine (codeArr folioApexWidthCode) N)^[N] (initMState (encodeTriple p a d))
                   have hinitB : MStateBounded ((codeArr folioApexWidthCode).length / 3) N (initMState (encodeTriple p a d)) := by
                     have hnd0 : 0 < (codeArr folioApexWidthCode).length / 3 := by
-                      rw [codeArr_length]; have := codeSize_pos folioApexWidthCode; omega
+                      rw [codeArr_length]; have := codeSize_pos folioApexWidthCode; wr_omega
                     unfold MStateBounded initMState
-                    exact ⟨by simp, by simp, by simp; omega, fun f hf => by
+                    exact ⟨by simp, by simp, by simp; wr_omega, fun f hf => by
                       simp only [List.mem_cons, List.not_mem_nil, or_false] at hf
                       subst hf; exact ⟨hnd0, by simp, hpad_le, by simp, by simp⟩⟩
                   have hiterB : ∀ k, MStateBounded ((codeArr folioApexWidthCode).length / 3) N
@@ -1531,35 +1533,35 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                   split_ifs at hrm with hm2
                   simp only [Option.some.injEq] at hrm
                   have : fin.2.1 ≤ N := hfinB.2.1
-                  omega
+                  wr_omega
                 sep_step; sep_step -- kBq, bW
                 -- Check 6: `if N < kBq`
                 sep_step
                 · have hnot : ¬ θ (p, a, d) ≤ N := by
-                    simp only [θ, folioApexThreshold, widthTestBound, max_le_iff]; omega
-                  rw [show (big - s1) + r = r + (big - s1) by omega]
+                    simp only [θ, folioApexThreshold, widthTestBound, max_le_iff]; wr_omega
+                  rw [show (big - s1) + r = r + (big - s1) by wr_omega]
                   sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N)) r (big - s1)
                   sep_step; sep_step; sep_run
                   rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                   sep_apply hfold_s1
                   sep_entail
-                  unfold Tf folioApexFitsCost; dsimp only; omega
+                  unfold Tf folioApexFitsCost; dsimp only; wr_omega
                 · sep_step -- skip
                   -- Check 7: `if N < bW`
                   sep_step
                   · have hnot : ¬ θ (p, a, d) ≤ N := by
-                      simp only [θ, folioApexThreshold, folioApexWidthBound, max_le_iff]; omega
-                    rw [show (big - s1) + r = r + (big - s1) by omega]
+                      simp only [θ, folioApexThreshold, folioApexWidthBound, max_le_iff]; wr_omega
+                    rw [show (big - s1) + r = r + (big - s1) by wr_omega]
                     sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N)) r (big - s1)
                     sep_step; sep_step; sep_run
                     rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                     sep_apply hfold_s1
                     sep_entail
-                    unfold Tf folioApexFitsCost; dsimp only; omega
+                    unfold Tf folioApexFitsCost; dsimp only; wr_omega
                   · sep_step -- skip
                     -- Emit `(folioApexFormula p a d).encode` via `pEmitCap`
-                    set s2 := s1 + cDL.length + cDW.length + N
-                    rw [show (big - s1) + r = cDL.length + (cDW.length + (N + ((big - s2) + r))) by omega]
+                    wr_set s2 := s1 + cDL.length + cDW.length + N
+                    rw [show (big - s1) + r = cDL.length + (cDW.length + (N + ((big - s2) + r))) by wr_omega]
                     sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N)) cDL.length (cDW.length + (N + ((big - s2) + r)))
                     sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length) cDW.length (N + ((big - s2) + r))
                     sep_apply Assn.free_add' (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length) N ((big - s2) + r)
@@ -1577,7 +1579,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                     sep_step from (encodeTriple p a d, N) -- resDyn := pEmitCap(...)
                     clear hEmitDyn'
                     subst hresDyn
-                    set dynEnd0 := hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length + N
+                    wr_set dynEnd0 := hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length + N
                     have hdynCode : folioApexDynCodeFn (encodeTriple p a d) = (folioApexFormula p a d).encode := by
                       unfold folioApexDynCodeFn; rw [decodeTriple_encodeTriple]
                     have hfold_s2pre :
@@ -1595,24 +1597,24 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                               · exact Assn.list_le_block rfl
                         _ = Assn.block (hp_1 + 1) (cW.length + (3 + 5 * N) + cDL.length + cDW.length) := by
                               rw [← Assn.block_add (hp_1 + 1) cW.length (3 + 5 * N),
-                                show hp_1 + 1 + cW.length + (3 + 5 * N) = hp_1 + 1 + (cW.length + (3 + 5 * N)) by omega,
+                                show hp_1 + 1 + cW.length + (3 + 5 * N) = hp_1 + 1 + (cW.length + (3 + 5 * N)) by wr_omega,
                                 ← Assn.block_add (hp_1 + 1) (cW.length + (3 + 5 * N)) cDL.length,
                                 show hp_1 + 1 + (cW.length + (3 + 5 * N)) + cDL.length =
-                                  hp_1 + 1 + (cW.length + (3 + 5 * N) + cDL.length) by omega,
+                                  hp_1 + 1 + (cW.length + (3 + 5 * N) + cDL.length) by wr_omega,
                                 ← Assn.block_add (hp_1 + 1) (cW.length + (3 + 5 * N) + cDL.length) cDW.length]
                     have hfold_s2end :
                         Assn.block (hp_1 + 1) (cW.length + (3 + 5 * N) + cDL.length + cDW.length) *
                         Assn.block (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length) N =
                         Assn.block (hp_1 + 1) (dynEnd0 - (hp_1 + 1)) := by
                       rw [show hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length =
-                        hp_1 + 1 + (cW.length + (3 + 5 * N) + cDL.length + cDW.length) by omega, ← Assn.block_add]
-                      congr 1; dsimp [dynEnd0]; omega
+                        hp_1 + 1 + (cW.length + (3 + 5 * N) + cDL.length + cDW.length) by wr_omega, ← Assn.block_add]
+                      congr 1; dsimp [dynEnd0]; wr_omega
                     -- Check 8: `if resDyn == 0`
                     sep_step
                     · have hnotD : ¬ folioApexDynListMinCap p a d ≤ N := by
                         unfold folioApexDynListMinCap
-                        by_contra hle; rw [ite_eq_left hle] at hcond_9; omega
-                      have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+                        by_contra hle; rw [ite_eq_left hle] at hcond_9; wr_omega
+                      have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
                       have hnotD' : ¬ minListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval
                           (encodeTriple p a d) ≤ N := hnotD
                       have hite_d0 :
@@ -1627,18 +1629,18 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                           Assn.block (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length) N :=
                         ite_eq_right hnotD'
                       sep_apply hite_d0
-                      rw [show (big - s2) + r = r + (big - s2) by omega]
+                      rw [show (big - s2) + r = r + (big - s2) by wr_omega]
                       sep_apply Assn.free_add' dynEnd0 r (big - s2)
                       sep_step; sep_step; sep_run
                       rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                       sep_apply hfold_s2pre
                       sep_apply hfold_s2end
                       sep_entail
-                      unfold Tf folioApexFitsCost; dsimp only; rw [hdynCode]; omega
+                      unfold Tf folioApexFitsCost; dsimp only; rw [hdynCode]; wr_omega
                     · sep_step -- skip
                       have hmD_le : folioApexDynListMinCap p a d ≤ N := by
                         unfold folioApexDynListMinCap
-                        by_contra hgt; rw [ite_eq_right hgt] at hcond_9; omega
+                        by_contra hgt; rw [ite_eq_right hgt] at hcond_9; wr_omega
                       have hmD_le' : minListCap folioApexDynLenCode folioApexDynWordCode folioApexDynLenCode_eval folioApexDynWordCode_eval
                           (encodeTriple p a d) ≤ N := hmD_le
                       have hite_d1 :
@@ -1661,11 +1663,11 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                       have hdynLen_le : (folioApexFormula p a d).encode.length ≤ N := by
                         have h1 : (folioApexDynCodeFn (encodeTriple p a d)).length ≤ folioApexDynListMinCap p a d := by
                           unfold folioApexDynListMinCap minListCap; exact le_trans (le_max_right _ _) (le_max_left _ _)
-                        rw [hdynCode] at h1; omega
+                        rw [hdynCode] at h1; wr_omega
                       sep_step -- dynLen := resDyn - 1
                       -- Emit `(apexGridBagFormula p).encode` via `pEmitCap`
-                      set s3 := s2 + cBL.length + cBW.length + N
-                      rw [show (big - s2) + r = cBL.length + (cBW.length + (N + ((big - s3) + r))) by omega]
+                      wr_set s3 := s2 + cBL.length + cBW.length + N
+                      rw [show (big - s2) + r = cBL.length + (cBW.length + (N + ((big - s3) + r))) by wr_omega]
                       sep_apply Assn.free_add' dynEnd0 cBL.length (cBW.length + (N + ((big - s3) + r)))
                       sep_apply Assn.free_add' (dynEnd0 + cBL.length) cBW.length (N + ((big - s3) + r))
                       sep_apply Assn.free_add' (dynEnd0 + cBL.length + cBW.length) N ((big - s3) + r)
@@ -1681,7 +1683,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                       sep_apply free_le_block_f (dynEnd0 + cBL.length + cBW.length) N
                       sep_step from (p, N) -- resBag := pEmitCap(...)
                       subst hresBag
-                      set bagEnd0 := dynEnd0 + cBL.length + cBW.length + N
+                      wr_set bagEnd0 := dynEnd0 + cBL.length + cBW.length + N
                       have hbagCode : folioApexBagCodeFn p = (apexGridBagFormula p).encode := rfl
                       have hseg_dyn :
                           Assn.list (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length)
@@ -1692,7 +1694,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                           Assn.block (hp_1 + 1 + cW.length + (3 + 5 * N) + cDL.length + cDW.length) N := by
                         calc _ ≤ Assn.block _ (folioApexFormula p a d).encode.length * Assn.block _ _ :=
                               Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-                          _ = Assn.block _ N := by rw [← Assn.block_add]; congr 1; omega
+                          _ = Assn.block _ N := by rw [← Assn.block_add]; congr 1; wr_omega
                       have hfold_s3pre :
                           Assn.list dynEnd0 cBL * Assn.list (dynEnd0 + cBL.length) cBW ≤
                           Assn.block dynEnd0 (cBL.length + cBW.length) := by
@@ -1708,16 +1710,16 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                         have h2 : Assn.block dynEnd0 (cBL.length + cBW.length) *
                             Assn.block (dynEnd0 + cBL.length + cBW.length) N =
                             Assn.block dynEnd0 (bagEnd0 - dynEnd0) := by
-                          rw [show dynEnd0 + cBL.length + cBW.length = dynEnd0 + (cBL.length + cBW.length) by omega,
+                          rw [show dynEnd0 + cBL.length + cBW.length = dynEnd0 + (cBL.length + cBW.length) by wr_omega,
                             ← Assn.block_add]
-                          congr 1; dsimp [bagEnd0]; omega
-                        rw [hfold_s2end, mul_assoc, h2, block_merge_le_f (by dsimp [dynEnd0]; omega) (by dsimp [bagEnd0]; omega)]
+                          congr 1; dsimp [bagEnd0]; wr_omega
+                        rw [hfold_s2end, mul_assoc, h2, block_merge_le_f (by dsimp [dynEnd0]; wr_omega) (by dsimp [bagEnd0]; wr_omega)]
                       -- Check 9: `if resBag == 0`
                       sep_step
                       · have hnotB : ¬ folioApexBagListMinCap p ≤ N := by
                           unfold folioApexBagListMinCap
-                          by_contra hle; rw [ite_eq_left hle] at hcond_10; omega
-                        have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; omega
+                          by_contra hle; rw [ite_eq_left hle] at hcond_10; wr_omega
+                        have hnot : ¬ θ (p, a, d) ≤ N := by simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
                         have hnotB' : ¬ minListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p ≤ N := hnotB
                         have hite_b0 :
                             (if minListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p ≤ N then
@@ -1728,7 +1730,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                             Assn.block (dynEnd0 + cBL.length + cBW.length) N :=
                           ite_eq_right hnotB'
                         sep_apply hite_b0
-                        rw [show (big - s3) + r = r + (big - s3) by omega]
+                        rw [show (big - s3) + r = r + (big - s3) by wr_omega]
                         sep_apply Assn.free_add' bagEnd0 r (big - s3)
                         sep_step; sep_step; sep_run
                         rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
@@ -1737,11 +1739,11 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                         sep_apply hfold_s3pre
                         sep_apply hfold_prefix
                         sep_entail
-                        unfold Tf folioApexFitsCost; dsimp only; rw [hdynCode, hbagCode]; omega
+                        unfold Tf folioApexFitsCost; dsimp only; rw [hdynCode, hbagCode]; wr_omega
                       · sep_step -- skip
                         have hmB_le : folioApexBagListMinCap p ≤ N := by
                           unfold folioApexBagListMinCap
-                          by_contra hgt; rw [ite_eq_right hgt] at hcond_10; omega
+                          by_contra hgt; rw [ite_eq_right hgt] at hcond_10; wr_omega
                         have hmB_le' : minListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p ≤ N := hmB_le
                         have hite_b1 :
                             (if minListCap folioApexBagLenCode folioApexBagWordCode folioApexBagLenCode_eval folioApexBagWordCode_eval p ≤ N then
@@ -1761,15 +1763,15 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                           exact h1.trans hmB_le
                         sep_step -- bagLen := resBag - 1
                         -- All prefix thresholds hold! Now run the 3 sub-testers sequentially.
-                        set spD := dynFitsSpace d_dyn kDyn (a + 1) (folioApexFormula p a d).encode.length (N + 2)
-                        set spW := fitsSpace d_wt kDyn N
-                        set spB := fitsSpace2 d_bq kBq (apexGridBagFormula p).encode.length N
-                        have hkBq_le_N : kBq ≤ N := by dsimp [kBq, widthTestBound]; omega
+                        wr_set spD := dynFitsSpace d_dyn kDyn (a + 1) (folioApexFormula p a d).encode.length (N + 2)
+                        wr_set spW := fitsSpace d_wt kDyn N
+                        wr_set spB := fitsSpace2 d_bq kBq (apexGridBagFormula p).encode.length N
+                        have hkBq_le_N : kBq ≤ N := by dsimp [kBq, widthTestBound]; wr_omega
                         have hspD_le : spD ≤ dynFitsSpace d_dyn N (a + 1) N (N + 2) :=
-                          Nat.pow_le_pow_left (by omega) _
-                        have hspW_le : spW ≤ fitsSpace d_wt N N := Nat.pow_le_pow_left (by omega) _
-                        have hspB_le : spB ≤ fitsSpace2 d_bq N N N := Nat.pow_le_pow_left (by omega) _
-                        have hsub_fit : spD + spW + spB ≤ big - s3 := by omega
+                          Nat.pow_le_pow_left (by wr_omega) _
+                        have hspW_le : spW ≤ fitsSpace d_wt N N := Nat.pow_le_pow_left (by wr_omega) _
+                        have hspB_le : spB ≤ fitsSpace2 d_bq N N N := Nat.pow_le_pow_left (by wr_omega) _
+                        have hsub_fit : spD + spW + spB ≤ big - s3 := by wr_omega
                         have hseg_bag :
                             Assn.list (dynEnd0 + cBL.length + cBW.length) (apexGridBagFormula p).encode *
                             Assn.block (dynEnd0 + cBL.length + cBW.length + (apexGridBagFormula p).encode.length)
@@ -1777,30 +1779,30 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                             Assn.block (dynEnd0 + cBL.length + cBW.length) N := by
                           calc _ ≤ Assn.block _ (apexGridBagFormula p).encode.length * Assn.block _ _ :=
                                 Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-                            _ = Assn.block _ N := by rw [← Assn.block_add]; congr 1; omega
+                            _ = Assn.block _ N := by rw [← Assn.block_add]; congr 1; wr_omega
                         -- Fold `[hp_1 + 1, dynOut)` and `[dynEnd0, bagOut)` once right now so all 3 branches have tiny heaps!
                         sep_apply hfold_s2pre
                         sep_apply hfold_s3pre
                         -- 1. Call `pDynFits`
-                        rw [show (big - s3) + r = spD + (spW + spB + (big - s3 - (spD + spW + spB)) + r) by omega]
+                        rw [show (big - s3) + r = spD + (spW + spB + (big - s3 - (spD + spW + spB)) + r) by wr_omega]
                         sep_step from (kDyn, a + 1, (folioApexFormula p a d).encode, N + 2,
                           spW + spB + (big - s3 - (spD + spW + spB)) + r)
                         sep_step -- ok1 := mem[bagEnd]
                         subst hok1
                         sep_step -- if ok1 == 0
                         · have hnotD_th : ¬ θ_dyn (kDyn, a + 1, (folioApexFormula p a d).encode) ≤ N + 2 := by
-                            by_contra hle; rw [ite_eq_left hle] at hcond_11; omega
+                            by_contra hle; rw [ite_eq_left hle] at hcond_11; wr_omega
                           have hnot : ¬ θ (p, a, d) ≤ N := by
-                            dsimp only [kDyn] at hnotD_th; simp only [θ, folioApexThreshold, max_le_iff]; omega
+                            dsimp only [kDyn] at hnotD_th; simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
                           rw [show spW + spB + (big - s3 - (spD + spW + spB)) + r =
-                              r + (spW + spB + (big - s3 - (spD + spW + spB))) by omega]
+                              r + (spW + spB + (big - s3 - (spD + spW + spB))) by wr_omega]
                           sep_apply Assn.free_add' end1 r (spW + spB + (big - s3 - (spD + spW + spB)))
                           sep_step; sep_step; sep_run
                           rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                           have hm1 : Assn.block bagEnd0 1 * Assn.block (bagEnd0 + 1) (end1 - (bagEnd0 + 1)) =
-                              Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; omega
-                          have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; omega
-                          have hm1b : bagEnd0 ≤ end1 := by omega
+                              Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; wr_omega
+                          have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; wr_omega
+                          have hm1b : bagEnd0 ≤ end1 := by wr_omega
                           sep_apply hseg_dyn
                           sep_apply hseg_bag
                           sep_apply hfold_prefix
@@ -1808,34 +1810,34 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                           sep_apply hm1
                           sep_apply block_merge_le_f (a := hp_1 + 1) (b := bagEnd0) (c := end1) hm1a hm1b
                           sep_entail
-                          unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; omega
+                          unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; wr_omega
                         · sep_step -- skip
                           have hokD : θ_dyn (kDyn, a + 1, (folioApexFormula p a d).encode) ≤ N + 2 := by
-                            by_contra hgt; rw [ite_eq_right hgt] at hcond_11; omega
+                            by_contra hgt; rw [ite_eq_right hgt] at hcond_11; wr_omega
                           -- 2. Call `pWtFits`
                           rw [show spW + spB + (big - s3 - (spD + spW + spB)) + r =
-                              spW + (spB + (big - s3 - (spD + spW + spB)) + r) by omega]
+                              spW + (spB + (big - s3 - (spD + spW + spB)) + r) by wr_omega]
                           sep_step from (kDyn, N, spB + (big - s3 - (spD + spW + spB)) + r)
                           sep_step -- ok2 := mem[end1]
                           subst hok2
                           sep_step -- if ok2 == 0
                           · have hnotW_th : ¬ θ_wt kDyn ≤ N := by
-                              by_contra hle; rw [ite_eq_left hle] at hcond_12; omega
+                              by_contra hle; rw [ite_eq_left hle] at hcond_12; wr_omega
                             have hnot : ¬ θ (p, a, d) ≤ N := by
-                              dsimp only [kDyn] at hnotW_th; simp only [θ, folioApexThreshold, max_le_iff]; omega
+                              dsimp only [kDyn] at hnotW_th; simp only [θ, folioApexThreshold, max_le_iff]; wr_omega
                             rw [show spB + (big - s3 - (spD + spW + spB)) + r =
-                                r + (spB + (big - s3 - (spD + spW + spB))) by omega]
+                                r + (spB + (big - s3 - (spD + spW + spB))) by wr_omega]
                             sep_apply Assn.free_add' end2 r (spB + (big - s3 - (spD + spW + spB)))
                             sep_step; sep_step; sep_run
                             rw [hfail hnot, show ((List.replicate 1 0).set 0 0) = [0] by rfl, Assn.list_singleton]
                             have hm1 : Assn.block bagEnd0 1 * Assn.block (bagEnd0 + 1) (end1 - (bagEnd0 + 1)) =
-                                Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; omega
+                                Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; wr_omega
                             have hm2 : Assn.block end1 1 * Assn.block (end1 + 1) (end2 - (end1 + 1)) =
-                                Assn.block end1 (end2 - end1) := by rw [← Assn.block_add]; congr 1; omega
-                            have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; omega
-                            have hm1b : bagEnd0 ≤ end1 := by omega
-                            have hm2a : hp_1 + 1 ≤ end1 := by omega
-                            have hm2b : end1 ≤ end2 := by omega
+                                Assn.block end1 (end2 - end1) := by rw [← Assn.block_add]; congr 1; wr_omega
+                            have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; wr_omega
+                            have hm1b : bagEnd0 ≤ end1 := by wr_omega
+                            have hm2a : hp_1 + 1 ≤ end1 := by wr_omega
+                            have hm2b : end1 ≤ end2 := by wr_omega
                             sep_apply hseg_dyn
                             sep_apply hseg_bag
                             sep_apply hfold_prefix
@@ -1846,16 +1848,18 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                             sep_apply block_merge_le_f (a := hp_1 + 1) (b := bagEnd0) (c := end1) hm1a hm1b
                             sep_apply block_merge_le_f (a := hp_1 + 1) (b := end1) (c := end2) hm2a hm2b
                             sep_entail
-                            unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; omega
+                            unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; wr_omega
                           · sep_step -- skip
                             have hokW : θ_wt kDyn ≤ N := by
-                              by_contra hgt; rw [ite_eq_right hgt] at hcond_12; omega
+                              by_contra hgt; rw [ite_eq_right hgt] at hcond_12; wr_omega
                             -- 3. Call `pBqFits`
+                            -- match computed kBq register to widthTestBound kDyn
+                            have hkBq_eq : kBq_1 = kBq := by dsimp only [kBq, widthTestBound]; wr_omega
                             sep_step from (kBq, (apexGridBagFormula p).encode, N,
                               (big - s3 - (spD + spW + spB)) + r)
                             sep_step -- ok3 := mem[end2]
                             subst hok3
-                            rw [show (big - s3 - (spD + spW + spB)) + r = r + (big - s3 - (spD + spW + spB)) by omega]
+                            rw [show (big - s3 - (spD + spW + spB)) + r = r + (big - s3 - (spD + spW + spB)) by wr_omega]
                             sep_apply Assn.free_add' end3 r (big - s3 - (spD + spW + spB))
                             sep_step -- mem[hp] := ok3
                             have hiff : (θ (p, a, d) ≤ N) ↔ θ_bq (kBq, (apexGridBagFormula p).encode) ≤ N := by
@@ -1863,8 +1867,8 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                               dsimp only [kDyn, kBq, widthTestBound] at hokD hokW hcond_7 hcond_8 ⊢
                               constructor
                               · intro h; exact h.2.2.2.2.2.2.2.2.2.2.2.2.2
-                              · intro hB; exact ⟨by omega, by omega, by omega, by omega, hpairAD, hpad_le, hmW_le,
-                                  by omega, by omega, hmD_le, hmB_le, by omega, hokW, hB⟩
+                              · intro hB; exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hpairAD, hpad_le, hmW_le,
+                                  by wr_omega, by wr_omega, hmD_le, hmB_le, by wr_omega, hokW, hB⟩
                             have hpt_fin :
                                 Assn.list hp_1 ((List.replicate 1 0).set 0
                                   (if θ_bq (kBq, (apexGridBagFormula p).encode) ≤ N then 1 else 0)) =
@@ -1874,17 +1878,17 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                             rw [hpt_fin]
                             sep_run
                             have hm1 : Assn.block bagEnd0 1 * Assn.block (bagEnd0 + 1) (end1 - (bagEnd0 + 1)) =
-                                Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; omega
+                                Assn.block bagEnd0 (end1 - bagEnd0) := by rw [← Assn.block_add]; congr 1; wr_omega
                             have hm2 : Assn.block end1 1 * Assn.block (end1 + 1) (end2 - (end1 + 1)) =
-                                Assn.block end1 (end2 - end1) := by rw [← Assn.block_add]; congr 1; omega
+                                Assn.block end1 (end2 - end1) := by rw [← Assn.block_add]; congr 1; wr_omega
                             have hm3 : Assn.block end2 1 * Assn.block (end2 + 1) (end3 - (end2 + 1)) =
-                                Assn.block end2 (end3 - end2) := by rw [← Assn.block_add]; congr 1; omega
-                            have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; omega
-                            have hm1b : bagEnd0 ≤ end1 := by omega
-                            have hm2a : hp_1 + 1 ≤ end1 := by omega
-                            have hm2b : end1 ≤ end2 := by omega
-                            have hm3a : hp_1 + 1 ≤ end2 := by omega
-                            have hm3b : end2 ≤ end3 := by omega
+                                Assn.block end2 (end3 - end2) := by rw [← Assn.block_add]; congr 1; wr_omega
+                            have hm1a : hp_1 + 1 ≤ bagEnd0 := by dsimp [bagEnd0, dynEnd0]; wr_omega
+                            have hm1b : bagEnd0 ≤ end1 := by wr_omega
+                            have hm2a : hp_1 + 1 ≤ end1 := by wr_omega
+                            have hm2b : end1 ≤ end2 := by wr_omega
+                            have hm3a : hp_1 + 1 ≤ end2 := by wr_omega
+                            have hm3b : end2 ≤ end3 := by wr_omega
                             sep_apply hseg_dyn
                             sep_apply hseg_bag
                             sep_apply hfold_prefix
@@ -1898,7 +1902,7 @@ theorem folioApexFitsEntry_meets {w d_dyn d_wt d_bq : ℕ}
                             sep_apply block_merge_le_f (a := hp_1 + 1) (b := end1) (c := end2) hm2a hm2b
                             sep_apply block_merge_le_f (a := hp_1 + 1) (b := end2) (c := end3) hm3a hm3b
                             sep_entail
-                            unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; omega
+                            unfold Tf folioApexFitsCost; dsimp only [kDyn, kBq]; rw [hbagCode]; wr_omega
 
 /-- Deterministic linkable module exporting `"folioApexBoundEntry"` and `"folioApexFitsEntry"`. -/
 public noncomputable def folioApexFitsMod

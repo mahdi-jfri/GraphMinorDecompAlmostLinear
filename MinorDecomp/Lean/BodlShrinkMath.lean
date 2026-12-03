@@ -78,8 +78,8 @@ lemma RootedOrder.inSubtree_of_parFin (hT : D.tree.IsTree) (hR : RootedOrder D o
   have h4 := hR.idxOf_par_lt hz0
   rcases hw.1 with h1 | h1
   · rcases hw.2 with h2 | h2
-    · rw [h2, ← h1] at h3; omega
-    · rw [h2] at h3; rw [← h1] at h4; omega
+    · rw [h2, ← h1] at h3; wr_omega
+    · rw [h2] at h3; rw [← h1] at h4; wr_omega
   · exact hne h1.symm
 
 /-- Subtrees are nested. -/
@@ -95,14 +95,14 @@ lemma RootedOrder.inSubtree_trans (hT : D.tree.IsTree) (hR : RootedOrder D ord p
     · rw [hzy]; exact hxy
     have hz0 : z.1 ≠ 0 := by
       intro hz0
-      have hy0 : y.1 ≠ 0 := fun hy0 => hzy (Fin.ext (by omega))
+      have hy0 : y.1 ≠ 0 := fun hy0 => hzy (Fin.ext (by wr_omega))
       have h1 := hyz.resolve_left hy0
       have h2 := hR.zero_mem_treeBranch_par hT hy0
       rw [show z = ⟨0, RootedOrder.k_pos hT⟩ from Fin.ext hz0] at h1
       exact notMem_treeBranch_symm h2 h1
     have hp := hR.inSubtree_parFin_of_ne hT hyz hzy
     have hlt := hR.idxOf_par_lt hz0
-    have h2 := ih _ (by omega) _ rfl hp
+    have h2 := ih _ (by wr_omega) _ rfl hp
     by_cases hzx : z = x
     · rw [hzx]; exact hR.inSubtree_self hT x
     · exact hR.inSubtree_of_parFin hT h2 hzx hz0
@@ -136,9 +136,9 @@ lemma sh_idxOf_filter_lt {l : List ℕ} {p : ℕ → Bool} (hnd : l.Nodup) {a b 
     rw [List.nodup_cons] at hnd
     by_cases hax : a = x
     · subst hax
-      have hba : b ≠ a := by rintro rfl; omega
+      have hba : b ≠ a := by rintro rfl; wr_omega
       rw [List.filter_cons_of_pos hpa, List.idxOf_cons_self, List.idxOf_cons_ne _ hba.symm]
-      omega
+      wr_omega
     · have hbx : b ≠ x := by rintro rfl; simp at h
       rw [List.idxOf_cons_ne _ (Ne.symm hax), List.idxOf_cons_ne _ (Ne.symm hbx)] at h
       have ha' : a ∈ l := (List.mem_cons.mp ha).resolve_left hax
@@ -146,9 +146,9 @@ lemma sh_idxOf_filter_lt {l : List ℕ} {p : ℕ → Bool} (hnd : l.Nodup) {a b 
       by_cases hpx : p x = true
       · rw [List.filter_cons_of_pos hpx, List.idxOf_cons_ne _ (Ne.symm hax),
           List.idxOf_cons_ne _ (Ne.symm hbx)]
-        exact Nat.succ_lt_succ (ih hnd.2 ha' hb' (by omega))
+        exact Nat.succ_lt_succ (ih hnd.2 ha' hb' (by wr_omega))
       · rw [List.filter_cons_of_neg hpx]
-        exact ih hnd.2 ha' hb' (by omega)
+        exact ih hnd.2 ha' hb' (by wr_omega)
 
 /-- Node `t` is necessary: it is the root `0`, or its bag is not inside its parent's bag. -/
 def shNec (D : TreeDecomp) (par : List ℕ) (t : ℕ) : Prop :=
@@ -197,7 +197,7 @@ lemma shNodes_eq_cons (hT : D.tree.IsTree) (hR : RootedOrder D ord par) :
     shNodes D ord par = 0 :: (shNodes D ord par).tail := by
   have hk := RootedOrder.k_pos hT
   obtain ⟨a, l, hl⟩ : ∃ a l, ord = a :: l :=
-    List.exists_cons_of_ne_nil (fun h => by have := hR.ord_len; rw [h] at this; simp at this; omega)
+    List.exists_cons_of_ne_nil (fun h => by have := hR.ord_len; rw [h] at this; simp at this; wr_omega)
   have ha : a = 0 := by have := hR.ord_zero; rw [hl] at this; simpa using this
   subst ha
   have h0 : shNec D par 0 := Or.inl rfl
@@ -252,7 +252,7 @@ lemma exists_rep (hT : D.tree.IsTree) (t : Fin D.k) :
     · have hn' := hn
       simp only [shNec, not_or, not_not] at hn'
       obtain ⟨r, hr1, hr2, hr3, hr4⟩ :=
-        ih _ (by have := h.rooted.idxOf_par_lt hn'.1; omega) (h.rooted.parFin t) rfl
+        ih _ (by have := h.rooted.idxOf_par_lt hn'.1; wr_omega) (h.rooted.parFin t) rfl
       refine ⟨r, hr1, ?_, h.rooted.inSubtree_trans hT hr3 (h.rooted.inSubtree_par hT hn'.1),
         hn'.2.trans hr4⟩
       rw [h.rid_up t.1 t.2 hn]; exact hr2
@@ -274,7 +274,7 @@ lemma exists_rep_of (P : Fin D.k → Prop)
       exact ⟨t, htN, ht, h.rid_nec _ htN⟩
     · have ht0 : t.1 ≠ 0 := fun h0 => hn (Or.inl h0)
       obtain ⟨s, hs1, hs2, hs3⟩ :=
-        ih _ (by have := h.rooted.idxOf_par_lt ht0; omega) (h.rooted.parFin t) rfl (hP t hn ht)
+        ih _ (by have := h.rooted.idxOf_par_lt ht0; wr_omega) (h.rooted.parFin t) rfl (hP t hn ht)
       exact ⟨s, hs1, hs2, by rw [h.rid_up t.1 t.2 hn]; exact hs3⟩
 
 lemma rid_lt (hT : D.tree.IsTree) (t : Fin D.k) : rid t.1 < (shNodes D ord par).length := by
@@ -292,7 +292,7 @@ lemma rid_par_lt (hT : D.tree.IsTree) {t : ℕ} (ht : t ∈ (shNodes D ord par).
     h.rooted.idxOf_par_lt (u := ⟨t, htk⟩) ht0
   change rid (h.rooted.parFin ⟨t, htk⟩).1 < rid t
   rw [hr2, h.rid_nec t htN]
-  exact shNodes_idxOf_lt h.rooted hr1 htN (by omega)
+  exact shNodes_idxOf_lt h.rooted hr1 htN (by wr_omega)
 
 end ShrinkOk
 
@@ -335,7 +335,7 @@ lemma edges_valid (hT : D.tree.IsTree) :
   have h1 := h.rid_par_lt hT ht
   have h2 : rid t < _ := h.rid_lt hT ⟨t, htk⟩
   rw [shrinkTD_k]
-  exact ⟨by simp only; omega, h2, by simp only; omega⟩
+  exact ⟨by simp only; wr_omega, h2, by simp only; wr_omega⟩
 
 lemma edges_nodup (hT : D.tree.IsTree) :
     ((shrinkTD D ord par rid bo).treeEdges.map fun e => s(e.1, e.2)).Nodup := by
@@ -346,7 +346,7 @@ lemma edges_nodup (hT : D.tree.IsTree) :
   simp only [Function.comp_apply, Sym2.eq_iff] at hab
   have ha1 := h.rid_par_lt hT ha
   have hb1 := h.rid_par_lt hT hb
-  have hbt : rid a = rid b := by rcases hab with ⟨_, h2⟩ | ⟨h1, h2⟩ <;> omega
+  have hbt : rid a = rid b := by rcases hab with ⟨_, h2⟩ | ⟨h1, h2⟩ <;> wr_omega
   have haN := ((mem_shNodes_tail hT h.rooted).mp ha).1
   have hbN := ((mem_shNodes_tail hT h.rooted).mp hb).1
   rw [h.rid_nec a haN, h.rid_nec b hbN] at hbt
@@ -364,7 +364,7 @@ lemma adj_of_tail (hT : D.tree.IsTree) {t : ℕ} (ht : t ∈ (shNodes D ord par)
     (hb : rid t < (shrinkTD D ord par rid bo).k) :
     (shrinkTD D ord par rid bo).tree.Adj ⟨rid t, hb⟩ ⟨rid (par.getD t 0), ha⟩ := by
   have h1 := h.rid_par_lt hT ht
-  refine ⟨fun he => by simp only [Fin.mk.injEq] at he; omega, _, mem_edges.mpr ⟨t, ht, rfl⟩,
+  refine ⟨fun he => by simp only [Fin.mk.injEq] at he; wr_omega, _, mem_edges.mpr ⟨t, ht, rfl⟩,
     Or.inr ⟨rfl, rfl⟩⟩
 
 omit h in
@@ -387,25 +387,25 @@ lemma isTree (hT : D.tree.IsTree) : (shrinkTD D ord par rid bo).tree.IsTree := b
   refine TreeDecomp.isTree_of_connected (h.edges_valid hT) (h.edges_nodup hT)
     (TreeDecomp.connected_of_down hk fun x hx => ?_) ?_
   · have hxl : x.1 < (shNodes D ord par).length := by rw [← shrinkTD_k]; exact x.2
-    set t := (shNodes D ord par)[x.1] with ht_def
+    wr_set t := (shNodes D ord par)[x.1] with ht_def
     have hrt : rid t = x.1 := h.rid_getElem hxl
     have htN : t ∈ shNodes D ord par := List.getElem_mem hxl
     have ht0 : t ≠ 0 := by
       intro h0
       have h1 := (shNodes_nodup h.rooted).idxOf_getElem x.1 hxl
       rw [← ht_def, h0, shNodes_eq_cons hT h.rooted, List.idxOf_cons_self] at h1
-      omega
+      wr_omega
     have htt := (mem_shNodes_tail hT h.rooted).mpr ⟨htN, ht0⟩
     have h1 := h.rid_par_lt hT htt
-    have ha : rid (par.getD t 0) < (shrinkTD D ord par rid bo).k := by omega
-    refine ⟨⟨rid (par.getD t 0), ha⟩, by simp only; omega, ?_⟩
-    have := h.adj_of_tail hT htt ha (by omega)
+    have ha : rid (par.getD t 0) < (shrinkTD D ord par rid bo).k := by wr_omega
+    refine ⟨⟨rid (par.getD t 0), ha⟩, by simp only; wr_omega, ?_⟩
+    have := h.adj_of_tail hT htt ha (by wr_omega)
     convert this using 1
     exact Fin.ext hrt.symm
   · rw [shrinkTD_k]
     simp only [shrinkTD, List.length_map, List.length_tail]
     have := List.length_pos_of_ne_nil hne
-    omega
+    wr_omega
 
 end ShrinkOk
 

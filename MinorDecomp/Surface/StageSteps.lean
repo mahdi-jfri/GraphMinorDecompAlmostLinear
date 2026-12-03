@@ -54,10 +54,10 @@ theorem mapThrough_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   · have hx := hI _ (List.getElem_mem hhi)
     sep_step
     sep_step
-    exact set_take_append_drop (by simp; omega) (by simp; omega)
+    exact set_take_append_drop (by simp; wr_omega) (by simp; wr_omega)
       (by rw [List.getElem_map, List.getD_eq_getElem _ _ hx])
   · sep_run
-    rw [List.take_of_length_le (by simp), List.drop_of_length_le (by omega), List.append_nil]
+    rw [List.take_of_length_le (by simp), List.drop_of_length_le (by wr_omega), List.append_nil]
 
 
 open Classical in
@@ -81,7 +81,7 @@ theorem Lemma107Out.mono {D D' : ℕ → ℕ} (hle : ∀ q, D q ≤ D' q) {p : �
       arcChoice' C' hN' P' sel legs := by
   obtain ⟨hZ, hZ2, hB, hBχ, hBor, hBord, hcg, hgle, rest⟩ := h
   have hpn : D p * n ≤ D' p * n := Nat.mul_le_mul_right n (hle p)
-  exact ⟨hZ.trans (hle p), hZ2, hB, hBχ, hBor, hBord, hcg, by omega, rest⟩
+  exact ⟨hZ.trans (hle p), hZ2, hB, hBχ, hBor, hBord, hcg, by wr_omega, rest⟩
 
 namespace Stage
 
@@ -94,7 +94,7 @@ cycle `c`, the letter `ℓ` of width `r` with linkage `L`, and the gap radial pa
 noncomputable def idx107 (St : Stage G WD t0 M keep j s a) (p n T₀ c : ℕ) (hT₀n : T₀ + n ≤ s)
     (ℓ : SurfaceLetter) (r : ℕ) (L : List Path) (rem : ℕ) : Lemma107Idx :=
   ⟨p, n, St.S, St.Rc, St.T, St.hRc, St.arcChoice, s, St.C, St.hN, s, St.P, c, ℓ, r, L,
-    fun k => ⟨T₀ + k.1, by omega⟩, rem⟩
+    fun k => ⟨T₀ + k.1, by wr_omega⟩, rem⟩
 
 /-- The hypotheses of Lemma 10.7 hold at a hit of a stage (as in `Stage.hitWith`). -/
 theorem idx107_pre {D : ℕ → ℕ} (St : Stage G WD t0 M keep j s a) {p n T₀ c : ℕ} (hp : 5 ≤ p)
@@ -102,18 +102,18 @@ theorem idx107_pre {D : ℕ → ℕ} (St : Stage G WD t0 M keep j s a) {p n T₀
     (hT₀ : 4 * (surfaceD D p * n) ≤ T₀) (hT₀n : T₀ + n ≤ s)
     (hc : c + surfaceD D p * n + 2 ≤ s) {ℓ : SurfaceLetter} {L : List Path}
     (hL : IsRayLinkage St.S St.P (surfaceWordPairs [ℓ] (surfaceD D p * n)) L
-      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by omega⟩)) (rem : ℕ) :
+      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by wr_omega⟩)) (rem : ℕ) :
     Lemma107Pre D (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L rem) := by
   have hbc : SurfaceWord.blockCount [ℓ] * (surfaceD D p * n) ≤ 4 * (surfaceD D p * n) := by
     rw [SurfaceWord.blockCount_singleton]
     apply Nat.mul_le_mul_right
-    cases ℓ <;> simp only [letterFamilies] <;> omega
+    cases ℓ <;> simp only [letterFamilies] <;> wr_omega
   have hDn : D p * n ≤ surfaceD D p * n := Nat.mul_le_mul_right n (le_max_left _ _)
-  refine ⟨hp, hn, St.hS, St.kpFree hKp, St.hCyl, St.hs, by show c < s; omega, St.hP,
-    by show c + D p * n < s; omega, hDn,
-    by show SurfaceWord.blockCount [ℓ] * (surfaceD D p * n) ≤ s; omega, hL,
-    fun x y hxy => Fin.mk_lt_mk.mpr (by have := Fin.lt_def.mp hxy; omega),
-    fun k => by show SurfaceWord.blockCount [ℓ] * (surfaceD D p * n) ≤ T₀ + k.1; omega⟩
+  refine ⟨hp, hn, St.hS, St.kpFree hKp, St.hCyl, St.hs, by show c < s; wr_omega, St.hP,
+    by show c + D p * n < s; wr_omega, hDn,
+    by show SurfaceWord.blockCount [ℓ] * (surfaceD D p * n) ≤ s; wr_omega, hL,
+    fun x y hxy => Fin.mk_lt_mk.mpr (by have := Fin.lt_def.mp hxy; wr_omega),
+    fun k => by show SurfaceWord.blockCount [ℓ] * (surfaceD D p * n) ≤ T₀ + k.1; wr_omega⟩
 
 set_option maxHeartbeats 800000 in
 /-- **The hit step on words** (Lemma 10.1, step 4). An answer of Lemma 10.7 at a
@@ -126,7 +126,7 @@ theorem hitStep {D : ℕ → ℕ} (St : Stage G WD t0 M keep j s a) (hLst : St.I
     (hT₀ : 4 * (surfaceD D p * n) ≤ T₀) (hT₀n : T₀ + n ≤ s)
     (hc : c + surfaceD D p * n + 2 ≤ s) {ℓ : SurfaceLetter} {L : List Path}
     (hL : IsRayLinkage St.S St.P (surfaceWordPairs [ℓ] (surfaceD D p * n)) L
-      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by omega⟩)) {rem107 : ℕ} {out : List ℕ}
+      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by wr_omega⟩)) {rem107 : ℕ} {out : List ℕ}
     (h107 : IsLemma107Answer D (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L rem107) out) :
     ∃ (Zl : List ℕ) (B : Rendition) (vE eE : List ℕ) (cd : CylData),
       out = lemma107Words Zl B vE eE cd.enc ∧ n ≤ cd.s ∧ n ≤ cd.K ∧
@@ -152,7 +152,7 @@ theorem hitStep {D : ℕ → ℕ} (St : Stage G WD t0 M keep j s a) (hLst : St.I
     rw [hLst.1]; ext x; simp only [List.mem_toFinset, List.mem_map, Finset.mem_image]
   refine ⟨Zl, B, List.ofFn fun u : Fin S'.graph.n => e.vEmb u,
     List.ofFn fun i : Fin S'.graph.m => e.eEmb i,
-    ⟨S', R', T', hR', ac', 3 * n, C', hN', n, P'⟩, hw, by show n ≤ 3 * n; omega, le_rfl,
+    ⟨S', R', T', hR', ac', 3 * n, C', hN', n, P'⟩, hw, by show n ≤ 3 * n; wr_omega, le_rfl,
     fun z hz => hout.2.1 z (List.mem_toFinset.mpr hz), ?_, ?_, hZnd,
     fun rem => St.pasteIdx_pre hLst rem hout.2.1 hBrel, ?_⟩
   · intro x hx
@@ -176,7 +176,7 @@ theorem hitStep {D : ℕ → ℕ} (St : Stage G WD t0 M keep j s a) (hLst : St.I
       rw [List.map_ofFn, hLst.2]
       rfl
     · show encodeCylinder _ _ _ _ _ = _
-      rw [CylData.restrictWords_eq _ (by simp only; omega) le_rfl]
+      rw [CylData.restrictWords_eq _ (by simp only; wr_omega) le_rfl]
       rfl
     · show (St.R.cells.eraseIdx St.i₀).length + B.center = _
       rw [List.length_eraseIdx_of_lt St.i₀.2]

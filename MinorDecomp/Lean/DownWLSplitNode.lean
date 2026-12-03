@@ -187,7 +187,7 @@ private lemma dw_edgeSetWork_eq (H : HGraph ℕ ℕ) (C : List ℕ) :
   unfold edgeSetWork lsSumInc
   induction C with
   | nil => simp
-  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
 
 private lemma dw_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C ≠ []) :
     D.length ≤ D.flatten.length := by
@@ -197,7 +197,7 @@ private lemma dw_length_le_flatten {D : List (List ℕ)} (hne : ∀ C ∈ D, C �
     have h1 := List.length_pos_of_ne_nil (hne C (List.mem_cons_self ..))
     have h2 := ih fun C' h => hne C' (List.mem_cons_of_mem _ h)
     simp only [List.length_cons, List.flatten_cons, List.length_append]
-    omega
+    wr_omega
 
 private lemma dw_off_fold (a : ℕ) {o E : List ℕ} {m : ℕ} (h : o.take m = E) :
     (a ↦ 0) * Assn.list (a + 1) (o.take m) = Assn.list a (0 :: E) := by
@@ -236,23 +236,23 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     htc hmo hAd hw1 hw2 haP hfP htP hstP houtP hhP hblkP hnoP hvOP hbdOP hgbdOP htcP hmoP hohP
     ho2P hom2P
   have hV := hVA.1
-  set yN : S.ActiveNode := ⟨y, hyc, hya⟩
+  wr_set yN : S.ActiveNode := ⟨y, hyc, hya⟩
   have ht : 2 ≤ S.activeTree.degree yN := by
     by_contra hlt
-    have h1 := (hV.leaf_flag yN).1.mpr (by omega)
+    have h1 := (hV.leaf_flag yN).1.mpr (by wr_omega)
     change S.nIsLeaf.getD y 0 = 1 at h1
-    omega
+    wr_omega
   obtain ⟨hpv, hp_in, hp_edge, hnd, hset, hpmem, hpar, hlen⟩ := hV.childArena_facts yN hyr ht
   have hlen' : (S.childArena y).length + 1 = (S.nodeHalfEdges y).length := hlen
   have hset' : (S.childArena y).toFinset = S.torsoEdgeSet y \ {S.hTorsoE.getD hpv 0} := hset
   have hnd' : (S.childArena y).Nodup := hnd
   have hdegL : (S.nodeHalfEdges y).length = S.activeTree.degree yN := by
     rw [(hV.node_dll y hyc hya).2.1]; exact sbd_node_deg_eq hV yN
-  set Ar := S.childArena y with hAr
+  wr_set Ar := S.childArena y with hAr
   have hAne : Ar ≠ [] := by
     intro h0
     have : Ar.length = 0 := by rw [h0]; rfl
-    omega
+    wr_omega
   have hsubT : ∀ e ∈ Ar, e ∈ S.torsoEdgeSet y := by
     intro e he
     have : e ∈ Ar.toFinset := List.mem_toFinset.mpr he
@@ -270,7 +270,7 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
   have hsumI := lsSumInc_le_mul S.hg.toHGraph hrank
   have hsumQ := lsSumSq_le_mul S.hg.toHGraph hrank
   have hctx : PwCtx w L.hgL S.hg Ar kk sI sQ :=
-    ⟨hV.hg_valid, hnd', hsub, hrank, by omega, by omega, hw1, hw2, hAd.hgDescP,
+    ⟨hV.hg_valid, hnd', hsub, hrank, by wr_omega, by wr_omega, hw1, hw2, hAd.hgDescP,
       hAd.hgVDegP, hAd.hgVMarkP, hAd.hgEIncHeadP, hAd.hgIncVP, hAd.hgEiNextP⟩
   have hNB' : 2 * 2 ^ S.hg.toHGraph.lam Ar.toFinset ≤ NB :=
     le_trans (Nat.mul_le_mul_left 2 (Nat.pow_le_pow_right (by norm_num) hlamA)) hNB
@@ -289,10 +289,10 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
   sep_apply (sbdNodeAssn_unfold L S).symm
   sep_apply (sbdEdgeAssn_unfold L S).symm
   sep_apply (sbdArenaAssn_unfold L S)
-  sep_apply (list_split aP (xs := A) (h := Ar.length) (by omega))
+  sep_apply (list_split aP (xs := A) (h := Ar.length) (by wr_omega))
   rw [h_1]
-  have houtP' : outP + 1 + Ar.length < 2 ^ w := by omega
-  have haP' : aP + Ar.length < 2 ^ w := by omega
+  have houtP' : outP + 1 + Ar.length < 2 ^ w := by wr_omega
+  have haP' : aP + Ar.length < 2 ^ w := by wr_omega
   sep_step
   sep_step from (⟨L.hgL, S.hg, Ar, kk, NB⟩ : PwPartIn)
   have hwlD : ∀ C ∈ D, S.hg.toHGraph.IsWellLinked C.toFinset := fun C hC =>
@@ -305,17 +305,17 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     have h1 : lsSumInc S.hg.toHGraph D.flatten = lsSumInc S.hg.toHGraph Ar := hsumE
     rw [dw_edgeSetWork_eq, hDflat, h1]
   have hAj : (D.flatten ++ List.drop Ar.length A).take Ar.length = D.flatten := by
-    rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+    rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
   have hAl : (D.flatten ++ List.drop Ar.length A).length = A0.length := by
-    rw [List.length_append, List.length_drop]; omega
+    rw [List.length_append, List.length_drop]; wr_omega
   sep_apply (sbdArenaAssn_unfold L S).symm
   sep_apply (sbdAssn_unfold L S).symm
   sep_step -- if 1 < h
   · -- At least two parts: split `y` by them.
-    have hD2 : 2 ≤ D.length := by omega
+    have hD2 : 2 ≤ D.length := by wr_omega
     sep_step
     sep_step -- mem[outP] := 0
-    sep_apply (list_split (outP + 1) (xs := o_1) (h := D.length) (by omega))
+    sep_apply (list_split (outP + 1) (xs := o_1) (h := D.length) (by wr_omega))
     sep_apply (dw_off_fold outP h_9)
     sep_apply (dwFam_buf_unfold ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut,
       gBdOut, touched, mapOut⟩ D outP aP nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P
@@ -332,9 +332,9 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
     have hF11 := hFam.vW; have hF12 := hFam.sW; have hF13 := hFam.numW; have hF14 := hFam.totW
     have hF16 := hFam.szW; have hF17 := hFam.cW
     have hF15 : ∀ lv < S.hg.capV, S.hg.vDeg.getD lv 0 + D.flatten.length + 2 * D.length + 3 <
-        2 ^ w := fun lv hlv => by have := hFam.degW lv hlv; omega
-    have hoff : outP + (0 :: pwEnds 0 D).length < 2 ^ w := by simp; omega
-    have hedg : aP + D.flatten.length < 2 ^ w := by omega
+        2 ^ w := fun lv hlv => by have := hFam.degW lv hlv; wr_omega
+    have hoff : outP + (0 :: pwEnds 0 D).length < 2 ^ w := by simp; wr_omega
+    have hedg : aP + D.flatten.length < 2 ^ w := by wr_omega
     sep_step from (dwFam ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut, gBdOut,
       touched, mapOut⟩ D)
     sep_apply (dwFam_buf_unfold ⟨G, L, S, y, kk, NB, A0, F, T, stk, o, nodeOut, vOut, bdOut,
@@ -345,22 +345,23 @@ theorem dwSplitNode_meets {w : ℕ} {p : Program} {f collectP partP famP : ℕ}
       (length_pwEnds 0 D))
     sep_apply (list_join aP (xs := D.flatten) (ys := A.drop Ar.length) hDflat)
     have hoj : (pwEnds 0 D ++ o_1.drop D.length).take D.length = pwEnds 0 D := by simp
-    have hol : (pwEnds 0 D ++ o_1.drop D.length).length = Ar.length := by simp; omega
+    have hol : (pwEnds 0 D ++ o_1.drop D.length).length = Ar.length := by simp; wr_omega
     sep_step
     all_goals (try (refine Or.inr ⟨hD2, ?_⟩; assumption))
     all_goals (try dsimp only [dwFam])
     all_goals (try rw [hwork])
     all_goals (try exact h_18.nodeOut_len)
+    all_goals (try assumption)
     all_goals (try (unfold dwSplitCost))
     all_goals (try rw [hsumE])
-    all_goals omega
+    all_goals wr_omega
   · -- One part: nothing to split.
     sep_apply (list_join aP (xs := D.flatten) (ys := A.drop Ar.length) hDflat)
     sep_step
     sep_step
     all_goals (try (refine Or.inl ⟨hcond, ?_⟩; rfl))
     all_goals (try (unfold dwSplitCost))
-    all_goals omega
+    all_goals wr_omega
 
 end SBDState
 

@@ -37,18 +37,18 @@ private lemma we_reverse_path_ok {J : Graph} {B : List ℕ} {P : Path} {c0 c1 : 
   · intro i
     have hi : i.1 < P.edges.length := by simpa [reversePath] using i.2
     let k := P.edges.length - 1 - i.1
-    have hk : k < P.edges.length := by omega
+    have hk : k < P.edges.length := by wr_omega
     obtain ⟨hlt, heE, hj⟩ := hP.2.2.2.2 ⟨k, hk⟩
     have hedge_eq : (reversePath P).edges[i] = P.edges[k]'hk := by
       change (reversePath P).edges[i.1]'i.2 = P.edges[k]'hk
       simp only [reversePath, List.getElem_reverse]; congr 1
     refine ⟨hedge_eq.symm ▸ hlt, hedge_eq.symm ▸ heE, ?_⟩
     have h1 : (reversePath P).verts.getD i.1 0 = P.verts.getD (k + 1) 0 := by
-      rw [we_getD_lt (by simp [reversePath]; omega), we_getD_lt (by omega)]
-      simp only [reversePath, List.getElem_reverse]; congr 1; omega
+      rw [we_getD_lt (by simp [reversePath]; wr_omega), we_getD_lt (by wr_omega)]
+      simp only [reversePath, List.getElem_reverse]; congr 1; wr_omega
     have h2 : (reversePath P).verts.getD (i.1 + 1) 0 = P.verts.getD k 0 := by
-      rw [we_getD_lt (by simp [reversePath]; omega), we_getD_lt (by omega)]
-      simp only [reversePath, List.getElem_reverse]; congr 1; omega
+      rw [we_getD_lt (by simp [reversePath]; wr_omega), we_getD_lt (by wr_omega)]
+      simp only [reversePath, List.getElem_reverse]; congr 1; wr_omega
     rw [h1, h2]
     have hjeq : J.edge ⟨(reversePath P).edges[i], hedge_eq.symm ▸ hlt⟩ = J.edge ⟨P.edges[k]'hk, hlt⟩ := by
       congr 1; exact Fin.ext hedge_eq
@@ -95,8 +95,8 @@ private lemma we_deg2_post {s : WeBranchDegInput}
           (s.locId.getD (s.st.incC.getD (3 * s.u + 1) 0) 0)).1.length - 1)⟩) :
     let B := s.W_row.branches.getD s.u []
     let numE := (elemWallEdgePairs s.Q).length
-    let e0 := (weIncList s.Q numE s.u)[0]'(by dsimp [numE]; omega)
-    let e1 := (weIncList s.Q numE s.u)[1]'(by dsimp [numE]; omega)
+    let e0 := (weIncList s.Q numE s.u)[0]'(by dsimp [numE]; wr_omega)
+    let e1 := (weIncList s.Q numE s.u)[1]'(by dsimp [numE]; wr_omega)
     let c0 := s.st.incC.getD (3 * s.u) 0
     let c1 := s.st.incC.getD (3 * s.u + 1) 0
     let sd0 := s.st.incSide.getD (3 * s.u) 0
@@ -123,20 +123,20 @@ private lemma we_deg2_post {s : WeBranchDegInput}
     BranchSlotOk s.J s.W_row s.Q s.u s.st s.c1Of s.c2Of
       c0 ⟨a1O2, a1L2, a2O2, a2L2, pool'_1⟩ pPos2 := by
   intro B numE e0 e1 c0 c1 sd0 sd1 wk1 a1O1 a1L1 a2O1 a2L1 a1O2 a1L2 a2O2 a2L2 pPos2
-  have hBpos : 0 < B.length := by have := hT.2.2.1; dsimp [B]; omega
-  have hs0 := we_slot_info hinv hu (r := 0) (by omega)
-  have hs1 := we_slot_info hinv hu (r := 1) (by omega)
+  have hBpos : 0 < B.length := by have := hT.2.2.1; dsimp [B]; wr_omega
+  have hs0 := we_slot_info hinv hu (r := 0) (by wr_omega)
+  have hs1 := we_slot_info hinv hu (r := 1) (by wr_omega)
   have he01_ne : e0 ≠ e1 := fun h => by
-    have := (List.Nodup.getElem_inj_iff (weIncList_nodup s.Q numE s.u)).mp h; omega
+    have := (List.Nodup.getElem_inj_iff (weIncList_nodup s.Q numE s.u)).mp h; wr_omega
   have hloc0 := we_locId_of_mem hloc hs0.2.2.2.2.2.2.2.2
   have hloc1 := we_locId_of_mem hloc hs1.2.2.2.2.2.2.2.2
   have hd1_lt : s.dist.getD (s.locId.getD c1 0) 0 < B.length := isBranchBfsTree_dist_lt hT hloc1.1
-  have hwk1 := bfsWalkUp_spec hT (· == s.r0) (by simp) B.length (s.locId.getD c1 0) hloc1.1 (by omega)
+  have hwk1 := bfsWalkUp_spec hT (· == s.r0) (by simp) B.length (s.locId.getD c1 0) hloc1.1 (by wr_omega)
   have hwk1_vlen_pos : 1 ≤ wk1.1.length := List.length_pos_of_ne_nil hwk1.2.2.2.1
   have hwk1_vlen_le : wk1.1.length ≤ B.length := by
-    have := hwk1.2.2.2.2.2.2.2.1; dsimp only [wk1] at *; omega
+    have := hwk1.2.2.2.2.2.2.2.1; dsimp only [wk1] at *; wr_omega
   have hwk1_elen : wk1.2.1.length = wk1.1.length - 1 := by
-    have := hwk1.2.2.2.2.2.2.1; dsimp only [wk1] at *; omega
+    have := hwk1.2.2.2.2.2.2.1; dsimp only [wk1] at *; wr_omega
   have hs0Sd : sd0 = if ((elemWallEdgePairs s.Q).getD e0 (0, 0)).1 = s.u then 0 else 1 := hs0.2.2.2.2.2.1
   have hs1Sd : sd1 = if ((elemWallEdgePairs s.Q).getD e1 (0, 0)).1 = s.u then 0 else 1 := hs1.2.2.2.2.2.1
   have hsd0_iff : sd0 = 0 ↔ ((elemWallEdgePairs s.Q).getD e0 (0, 0)).1 = s.u := by
@@ -150,7 +150,7 @@ private lemma we_deg2_post {s : WeBranchDegInput}
   have hget0 := hupd.2.2.2.2.1
   have hget1 := hupd.2.2.2.2.2.1
   have harm0_dec : decodePoolArm pool'_1 s.poolPos 1 = ⟨[c0], []⟩ := by
-    rw [decodePoolArm_eq_of_take_eq hp2Take (by omega), harm0_eq]
+    rw [decodePoolArm_eq_of_take_eq hp2Take (by wr_omega), harm0_eq]
     have hbuf0 : (buf.set 0 c0).take 1 = [c0] := by
       cases buf with | nil => exact absurd hv0L.symm (Nat.ne_of_gt hBpos) | cons _ _ => simp
     change (⟨(buf.set 0 c0).take 1, []⟩ : Path) = ⟨[c0], []⟩
@@ -167,9 +167,9 @@ private lemma we_deg2_post {s : WeBranchDegInput}
     hwk1.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have htake02 : pool'_1.take s.poolPos = s.arms.pool.take s.poolPos := by
     have h1 : pool'_1.take s.poolPos = (pool'_1.take (s.poolPos + 1 + (1 - 1))).take s.poolPos := by
-      rw [List.take_take, Nat.min_eq_left (by omega)]
-    rw [h1, hp2Take, List.take_take, Nat.min_eq_left (by omega), hp1Take]
-  refine ⟨by omega, hupd.1, hupd.2.1, hupd.2.2.1, hupd.2.2.2.1, hp2L.trans hp1L, htake02, ?_, ?_, ?_⟩
+      rw [List.take_take, Nat.min_eq_left (by wr_omega)]
+    rw [h1, hp2Take, List.take_take, Nat.min_eq_left (by wr_omega), hp1Take]
+  refine ⟨by wr_omega, hupd.1, hupd.2.1, hupd.2.2.1, hupd.2.2.2.1, hp2L.trans hp1L, htake02, ?_, ?_, ?_⟩
   · intro eIdx heIdx hne1
     have he_lt : eIdx < 3 * s.Q * s.Q := lt_of_lt_of_le heIdx (elemWallEdgePairs_length_le_3QQ s.Q)
     exact hupd.2.2.2.2.2.2.1 eIdx he_lt (fun ⟨h1, h2⟩ => hne1 (h2 ▸ hsd0_iff.mp h1))
@@ -181,15 +181,15 @@ private lemma we_deg2_post {s : WeBranchDegInput}
       (fun ⟨h1, h2⟩ => hne2 (h2 ▸ hs1.2.2.1.resolve_left (fun h => h1 (hsd1_iff.mpr h))))
   · refine ⟨List.mem_toFinset.mpr hs0.2.2.2.2.2.2.2.2,
       fun r hr => ?_, fun r₁ hr₁ r₂ hr₂ hne v hv1 hv2 => ?_⟩
-    · have hr01 : r = 0 ∨ r = 1 := by omega
+    · have hr01 : r = 0 ∨ r = 1 := by wr_omega
       rcases hr01 with rfl | rfl
       · dsimp only; rw [show (weIncList s.Q numE s.u)[0]'hr = e0 from rfl, hget0.1, hget0.2, harm0_dec]
-        refine ⟨le_rfl, by omega, trivial_path_ok hs0.2.2.2.2.2.2.2.1, rfl, hs0.2.2.2.2.2.2.1, fun v hv => by
+        refine ⟨le_rfl, by wr_omega, trivial_path_ok hs0.2.2.2.2.2.2.2.1, rfl, hs0.2.2.2.2.2.2.1, fun v hv => by
           simp at hv; rw [hv]; exact List.mem_toFinset.mpr hs0.2.2.2.2.2.2.2.2⟩
       · dsimp only; rw [show (weIncList s.Q numE s.u)[1]'hr = e1 from rfl, hget1.1, hget1.2, harm1_dec]
-        refine ⟨hwk1_vlen_pos, by omega, hrev1.1, hrev1.2.1, hrev1.2.2.1.trans hs1.2.2.2.2.2.2.1, hrev1.2.2.2⟩
-    · have hr1_01 : r₁ = 0 ∨ r₁ = 1 := by omega
-      have hr2_01 : r₂ = 0 ∨ r₂ = 1 := by omega
+        refine ⟨hwk1_vlen_pos, by wr_omega, hrev1.1, hrev1.2.1, hrev1.2.2.1.trans hs1.2.2.2.2.2.2.1, hrev1.2.2.2⟩
+    · have hr1_01 : r₁ = 0 ∨ r₁ = 1 := by wr_omega
+      have hr2_01 : r₂ = 0 ∨ r₂ = 1 := by wr_omega
       rcases hr1_01 with rfl | rfl <;> rcases hr2_01 with rfl | rfl
       · exact absurd rfl hne
       · dsimp only at hv1
@@ -206,7 +206,7 @@ private lemma we_walk_reaches_r0 {J : Graph} {B vis dist parV parE : List ℕ} {
     1 ≤ (bfsWalkUp parV parE (· == r0) B.length start).1.length ∧
     (bfsWalkUp parV parE (· == r0) B.length start).1.length ≤ B.length := by
   have hd := isBranchBfsTree_dist_lt hT hstart
-  have hwk := bfsWalkUp_spec hT (· == r0) (by simp) B.length start hstart (by omega)
+  have hwk := bfsWalkUp_spec hT (· == r0) (by simp) B.length start hstart (by wr_omega)
   have hne := hwk.2.2.2.1
   have hlast : (bfsWalkUp parV parE (· == r0) B.length start).2.2 = r0 := beq_iff_eq.mp hwk.2.1
   have hgl : ∀ {l : List ℕ} (hl : l ≠ []), l.getLastD 0 = l.getLast hl := by
@@ -214,7 +214,7 @@ private lemma we_walk_reaches_r0 {J : Graph} {B vis dist parV parE : List ℕ} {
       induction xs generalizing a with | nil => rfl | cons b ys ih => exact ih b (by simp)
   have hmem := List.getLast_mem hne
   rw [← hgl hne, hwk.2.2.2.2.2.1, hlast] at hmem
-  exact ⟨hmem, List.length_pos_of_ne_nil hne, by have := hwk.2.2.2.2.2.2.2.1; omega⟩
+  exact ⟨hmem, List.length_pos_of_ne_nil hne, by have := hwk.2.2.2.2.2.2.2.1; wr_omega⟩
 
 private lemma weBranchDeg2_ret {w : ℕ} {p : Program}
     {s : WeBranchDegInput}
@@ -308,8 +308,8 @@ private lemma weBranchDeg2_ret {w : ℕ} {p : Program}
   · rw [← ha2O2_eq]; split_ifs <;> simp [← ha2O1_eq] <;> split_ifs <;> simp [ha2O]
   · rw [← ha2L2_eq]; split_ifs <;> simp [← ha2L1_eq] <;> split_ifs <;> simp [ha2L]
   · have h1 : pool'_1.take s.poolPos = (pool'_1.take (s.poolPos + 1 + (1 - 1))).take s.poolPos := by
-      rw [List.take_take, Nat.min_eq_left (by omega)]
-    rw [h1, hp2Take, List.take_take, Nat.min_eq_left (by omega), hp1Take]
+      rw [List.take_take, Nat.min_eq_left (by wr_omega)]
+    rw [h1, hp2Take, List.take_take, Nat.min_eq_left (by wr_omega), hp1Take]
   · subst ha1O2_eq ha1L2_eq ha1O1_eq ha1L1_eq he0_eq he1_eq
     exact (we_deg2_post hu hinv hdeg hloc hr0_eq hT hmedL ha1O ha1L ha2O ha2L hv0L
       hp1L hp1Take harm0_eq hp2L hp2Take hvTake1 heTake1 harm1_eq).2.2.2.2.2.2.2.1
@@ -384,7 +384,7 @@ private lemma weBranchDeg2_tail2 {w : ℕ} {p : Program} {storeP : ℕ}
   sep_step from (⟨e1, sd1, vBuf', eBuf', wk1Len, 1, poolPos1, ⟨a1O1, a1L1, a2O1, a2L1, pool'⟩⟩ : WeStoreArmInput)
     with hp2L hp2Take harm1_eq
   subst hpoolPos
-  exact hret pool'_1 _ _ _ _ _ hp2L hp2Take harm1_eq rfl rfl rfl rfl (by omega)
+  exact hret pool'_1 _ _ _ _ _ hp2L hp2Take harm1_eq rfl rfl rfl rfl (by wr_omega)
 
 private lemma weBranchDeg2_tail {w : ℕ} {p : Program} {traceVertP storeP : ℕ}
     (htv : Meets w p traceVertP ((weTraceToVertSpec w).withCost fun s _ => 80 * s.B.length + 55))
@@ -447,13 +447,13 @@ private lemma weBranchDeg2_tail {w : ℕ} {p : Program} {traceVertP storeP : ℕ
         ((weBranchDeg2Spec w).withCost fun s _ => 360 * (s.W_row.branches.getD s.u []).length + 450).post s
           [s.u, bPtr, locIdP, parVP, parEP, vBufP, eBufP, incEP, incSdP, incCP, medP, a1OffP, a1LenP, a2OffP, a2LenP, poolP,
            s.poolPos] o.value) := by
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
-  set B := s.W_row.branches.getD s.u []
-  set numE := (elemWallEdgePairs s.Q).length
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  wr_set B := s.W_row.branches.getD s.u []
+  wr_set numE := (elemWallEdgePairs s.Q).length
   have hBpos : 0 < B.length := Nat.zero_lt_of_lt hT.2.2.1
-  set e1 := (weIncList s.Q numE s.u)[1]'(by dsimp [numE]; rw [hdeg]; decide)
-  set c0 := s.st.incC.getD (3 * s.u) 0
-  set c1 := s.st.incC.getD (3 * s.u + 1) 0
+  wr_set e1 := (weIncList s.Q numE s.u)[1]'(by dsimp [numE]; rw [hdeg]; decide)
+  wr_set c0 := s.st.incC.getD (3 * s.u) 0
+  wr_set c1 := s.st.incC.getD (3 * s.u + 1) 0
   have he1_3Q : e1 < 3 * s.Q * s.Q := (we_slot_info hinv hu (r := 1) (by rw [hdeg]; decide)).2.1
   have hs1E : s.st.incE.getD (3 * s.u + 1) 0 = e1 :=
     (we_slot_info hinv hu (r := 1) (by rw [hdeg]; decide)).2.2.2.2.1
@@ -464,14 +464,14 @@ private lemma weBranchDeg2_tail {w : ℕ} {p : Program} {traceVertP storeP : ℕ
   have hr1_lt : s.locId.getD c1 0 < B.length :=
     (we_locId_of_mem hloc (we_slot_info hinv hu (r := 1) (by rw [hdeg]; decide)).2.2.2.2.2.2.2.2).1
   have hr0_lt : s.r0 < B.length := hT.2.2.1
-  have h3u_lt : 3 * s.u + 1 < 3 * (2 * s.Q * s.Q) := by clear * - hu; omega
+  have h3u_lt : 3 * s.u + 1 < 3 * (2 * s.Q * s.Q) := by clear * - hu; wr_omega
   have h3u_incC : 3 * s.u + 1 < s.st.incC.length := by rw [hinv.2.2.2.2.1]; exact h3u_lt
   have h3u_incE : 3 * s.u + 1 < s.st.incE.length := by rw [hinv.2.2.1]; exact h3u_lt
   have h3u_incSd : 3 * s.u + 1 < s.st.incSide.length := by rw [hinv.2.2.2.1]; exact h3u_lt
   have hbuf0L : (buf.set 0 c0).length = B.length := by rw [List.length_set]; exact hv0L
-  sep_step with hc1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.2.1]; omega)] at hc1_s; subst hc1_s
-  sep_step with he1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.1]; omega), hs1E] at he1_s; subst he1_s
-  sep_step with hsd1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.1]; omega)] at hsd1_s; subst hsd1_s
+  sep_step with hc1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.2.1]; wr_omega)] at hc1_s; subst hc1_s
+  sep_step with he1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.1]; wr_omega), hs1E] at he1_s; subst he1_s
+  sep_step with hsd1_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.1]; wr_omega)] at hsd1_s; subst hsd1_s
   sep_step with hr0_s; rw [← we_getD_lt (d := 0) hc0_loc, ← hr0_eq] at hr0_s; subst hr0_s
   sep_step with hr1_s; rw [← we_getD_lt (d := 0) hc1_loc] at hr1_s; subst hr1_s
   obtain ⟨hr0_on_wk1, hwk1_vlen_pos, hwk1_vlen_le⟩ := we_walk_reaches_r0 hT hr1_lt
@@ -482,13 +482,13 @@ private lemma weBranchDeg2_tail {w : ℕ} {p : Program} {traceVertP storeP : ℕ
   have ha1L1L : a1L1.length = 3 * s.Q * s.Q := by rw [← ha1L1_eq]; split_ifs <;> simp [ha1L]
   have ha2O1L : a2O1.length = 3 * s.Q * s.Q := by rw [← ha2O1_eq]; split_ifs <;> simp [ha2O]
   have ha2L1L : a2L1.length = 3 * s.Q * s.Q := by rw [← ha2L1_eq]; split_ifs <;> simp [ha2L]
-  exact weBranchDeg2_tail2 hst hw1 (by rw [ha1O1L]; exact he1_3Q) (by omega) (by omega) (by omega) hwk1_vlen_pos
-    (by omega) (by omega) (by clear * - hpoolB hp1L hBpos hwk1_vlen_le; dsimp only [B] at *; omega)
-    (by omega) fun pool'_1 a1O2 a1L2 a2O2 a2L2 budget' hp2L hp2Take harm1_eq ha1O2_eq ha1L2_eq ha2O2_eq ha2L2_eq hbud' =>
+  exact weBranchDeg2_tail2 hst hw1 (by rw [ha1O1L]; exact he1_3Q) (by wr_omega) (by wr_omega) (by wr_omega) hwk1_vlen_pos
+    (by wr_omega) (by wr_omega) (by clear * - hpoolB hp1L hBpos hwk1_vlen_le; dsimp only [B] at *; wr_omega)
+    (by wr_omega) fun pool'_1 a1O2 a1L2 a2O2 a2L2 budget' hp2L hp2Take harm1_eq ha1O2_eq ha1L2_eq ha2O2_eq ha2L2_eq hbud' =>
       weBranchDeg2_ret hu hinv hdeg he0_eq rfl hloc hr0_eq hT hmedL ha1O ha1L ha2O ha2L hv0L
         hp1L hp1Take harm0_eq ha1O1_eq ha1L1_eq ha2O1_eq ha2L1_eq hvB1L heB1L hvTake1 heTake1
         hwk1_vlen_le hp2L hp2Take harm1_eq ha1O2_eq ha1L2_eq ha2O2_eq ha2L2_eq
-        (by clear * - hbud hbud' hBpos hwk1_vlen_le; dsimp only [B] at *; omega)
+        (by clear * - hbud hbud' hBpos hwk1_vlen_le; dsimp only [B] at *; wr_omega)
 
 theorem weBranchDeg2_meets {w : ℕ} {p : Program} {f traceVertP storeP : ℕ}
     (hp : p.procs[f]? = some (weBranchDeg2 traceVertP storeP))
@@ -497,13 +497,13 @@ theorem weBranchDeg2_meets {w : ℕ} {p : Program} {f traceVertP storeP : ℕ}
     Meets w p f ((weBranchDeg2Spec w).withCost fun s _ =>
       360 * (s.W_row.branches.getD s.u []).length + 450) := by
   sep_enter s with hQ hu hinv hdeg hloc hr0_eq hT hmedL ha1O ha1L ha2O ha2L hpoolB hpoolF h8Q hBfit
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
-  set B := s.W_row.branches.getD s.u []
-  set numE := (elemWallEdgePairs s.Q).length
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  wr_set B := s.W_row.branches.getD s.u []
+  wr_set numE := (elemWallEdgePairs s.Q).length
   have hBpos : 0 < B.length := Nat.zero_lt_of_lt hT.2.2.1
-  set e0 := (weIncList s.Q numE s.u)[0]'(by dsimp [numE]; rw [hdeg]; decide)
-  set c0 := s.st.incC.getD (3 * s.u) 0
-  set sd0 := s.st.incSide.getD (3 * s.u) 0
+  wr_set e0 := (weIncList s.Q numE s.u)[0]'(by dsimp [numE]; rw [hdeg]; decide)
+  wr_set c0 := s.st.incC.getD (3 * s.u) 0
+  wr_set sd0 := s.st.incSide.getD (3 * s.u) 0
   have he0_3Q : e0 < 3 * s.Q * s.Q := (we_slot_info hinv hu (r := 0) (by rw [hdeg]; decide)).2.1
   have hs0E : s.st.incE.getD (3 * s.u) 0 = e0 :=
     (we_slot_info hinv hu (r := 0) (by rw [hdeg]; decide)).2.2.2.2.1
@@ -511,14 +511,14 @@ theorem weBranchDeg2_meets {w : ℕ} {p : Program} {f traceVertP storeP : ℕ}
   sep_apply we_list_of_block eBufP B.length
   have hv0L : buf.length = B.length := by assumption
   have he0L : buf_1.length = B.length := by assumption
-  have h3u_lt : 3 * s.u + 1 < 3 * (2 * s.Q * s.Q) := by clear * - hu; omega
+  have h3u_lt : 3 * s.u + 1 < 3 * (2 * s.Q * s.Q) := by clear * - hu; wr_omega
   have h3u_incC : 3 * s.u + 1 < s.st.incC.length := by rw [hinv.2.2.2.2.1]; exact h3u_lt
   have h3u_incE : 3 * s.u + 1 < s.st.incE.length := by rw [hinv.2.2.1]; exact h3u_lt
   have h3u_incSd : 3 * s.u + 1 < s.st.incSide.length := by rw [hinv.2.2.2.1]; exact h3u_lt
-  sep_step with hs_s; rw [show s.u + s.u + s.u = 3 * s.u by omega] at hs_s; subst hs_s
-  sep_step with hc0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.2.1]; omega)] at hc0_s; subst hc0_s
-  sep_step with he0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.1]; omega), hs0E] at he0_s; subst he0_s
-  sep_step with hsd0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.1]; omega)] at hsd0_s; subst hsd0_s
+  sep_step with hs_s; rw [show s.u + s.u + s.u = 3 * s.u by wr_omega] at hs_s; subst hs_s
+  sep_step with hc0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.2.1]; wr_omega)] at hc0_s; subst hc0_s
+  sep_step with he0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.1]; wr_omega), hs0E] at he0_s; subst he0_s
+  sep_step with hsd0_s; rw [← we_getD_lt (d := 0) (by rw [hinv.2.2.2.1]; wr_omega)] at hsd0_s; subst hsd0_s
   sep_step -- mem[medP + u] := c0
   sep_step -- mem[vBufP] := c0
   have hbuf0L : (buf.set 0 c0).length = B.length := by rw [List.length_set]; exact hv0L
@@ -531,6 +531,6 @@ theorem weBranchDeg2_meets {w : ℕ} {p : Program} {f traceVertP storeP : ℕ}
   generalize ha2L1_eq : (if sd0 = 0 then s.arms.a2Len else s.arms.a2Len.set e0 1) = a2L1
   exact weBranchDeg2_tail htv hst hQ hu hinv hdeg rfl hloc hr0_eq hT hmedL ha1O ha1L ha2O ha2L
     hpoolB hpoolF h8Q hBfit hv0L he0L hp1L hp1Take harm0_eq
-    ha1O1_eq ha1L1_eq ha2O1_eq ha2L1_eq (by clear * -; dsimp only [B]; omega)
+    ha1O1_eq ha1L1_eq ha2O1_eq ha2L1_eq (by clear * -; dsimp only [B]; wr_omega)
 
 end MinorDecomp

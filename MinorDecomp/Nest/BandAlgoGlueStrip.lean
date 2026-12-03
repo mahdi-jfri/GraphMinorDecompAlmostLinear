@@ -62,8 +62,8 @@ theorem cropLinkagePathDet_zero_eq_pullPath (vInv eInv : List ℕ) (Q : Path)
     (hE : Q.edges.length + 1 = Q.verts.length) (hne : 0 < Q.verts.length) :
     cropLinkagePathDet 0 0 vInv eInv Q =
       pullPath (fun u => vInv.getD u 0) (fun e => eInv.getD e 0) Q := by
-  have hv := lcCropPath_verts 0 0 vInv eInv Q (by omega)
-  have he := lcCropPath_edges 0 0 vInv eInv Q hE (by omega)
+  have hv := lcCropPath_verts 0 0 vInv eInv Q (by wr_omega)
+  have he := lcCropPath_edges 0 0 vInv eInv Q hE (by wr_omega)
   cases hc : cropLinkagePathDet 0 0 vInv eInv Q with
   | mk cv ce =>
     rw [hc] at hv he
@@ -71,7 +71,7 @@ theorem cropLinkagePathDet_zero_eq_pullPath (vInv eInv : List ℕ) (Q : Path)
     simp only [pullPath, Path.mk.injEq]
     constructor
     · rw [hv, List.drop_zero, Nat.sub_zero, Nat.sub_zero, List.take_length]
-    · rw [he, List.drop_zero, Nat.sub_zero, Nat.sub_zero, show Q.verts.length - 1 = Q.edges.length by omega,
+    · rw [he, List.drop_zero, Nat.sub_zero, Nat.sub_zero, show Q.verts.length - 1 = Q.edges.length by wr_omega,
         List.take_length]
 
 /-- Orient a path `P`: keep `P` if `mask[P.first] = 1`, else reverse `P`. -/
@@ -166,15 +166,15 @@ public theorem lcTxPathOff_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcTxPathOffSpec w).withCost fun x _ => lcTxPathOffCost x.2) := by
   sep_enter ⟨Ps, k⟩ with hk hpL hw
   dsimp only [lcTxPathOffCost]
-  set E := (Transaction.mk Ps).encode with hE
+  wr_set E := (Transaction.mk Ps).encode with hE
   have hEL : E.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp only [hE, Transaction.encode, List.length_cons]; omega
+    simp only [hE, Transaction.encode, List.length_cons]; wr_omega
   sep_step
   sep_for (fun i (st : ℕ × ℕ) =>
     ⟨[pL, k, 1 + ((Ps.take i).flatMap Path.encode).length, i, st.1, st.2],
      i ≤ k, 35 * (k - i) + 4,
      [Assn.list pL E]⟩) with ⟨n10, n20⟩
-  · have hi : i < Ps.length := by omega
+  · have hi : i < Ps.length := by wr_omega
     have hpre := glue_path_prefix hi
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields Ps[i]
     have h1 := glue_path_flatMap_take_succ Ps hi
@@ -184,11 +184,11 @@ public theorem lcTxPathOff_meets {w : ℕ} {p : Program} {fn : ℕ}
       rintro a j ha hj rfl; rw [← List.getD_eq_getElem _ 0 ha]; exact glue_prefix_getD hpre hj
     sep_step
     have hn1' : n1 = Ps[i].verts.length :=
-      hn1.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+      hn1.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hn1'
     sep_step
     have hn2' : n2 = Ps[i].edges.length :=
-      hn2.trans ((rd _ (1 + Ps[i].verts.length) _ (by omega) (by omega)).trans e1)
+      hn2.trans ((rd _ (1 + Ps[i].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
     subst hn2'
     sep_step
   · sep_run
@@ -250,9 +250,9 @@ public theorem lcCopyRevSlice_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hsL hdL hpS hpD hw
   rcases x with ⟨S, off, len, D, dOff, rev⟩
   dsimp only [lcCopyRevSliceCost] at *
-  set sl := (S.drop off).take len with hsl
-  set X := if rev = 0 then sl else sl.reverse with hX
-  have hslL : sl.length = len := by simp [sl]; omega
+  wr_set sl := (S.drop off).take len with hsl
+  wr_set X := if rev = 0 then sl else sl.reverse with hX
+  have hslL : sl.length = len := by simp [sl]; wr_omega
   have hXL : X.length = len := by
     simp only [X]; split_ifs <;> simp [hslL]
   sep_apply (show Assn.list pDst D = Assn.list pDst (D.take dOff ++ X.take 0 ++ D.drop (dOff + 0))
@@ -261,21 +261,21 @@ public theorem lcCopyRevSlice_meets {w : ℕ} {p : Program} {fn : ℕ}
     ⟨[pSrc, off, len, pDst, dOff, rev, i, st.1, st.2], i ≤ len, 45 * (len - i) + 4,
      [Assn.list pSrc S, Assn.list pDst (D.take dOff ++ X.take i ++ D.drop (dOff + i))]⟩)
     with ⟨v0, j0⟩
-  · have hi : i < len := by omega
+  · have hi : i < len := by wr_omega
     sep_step
     · sep_step
-      have hXi : X[i]'(by omega) = S[off + i]'(by omega) := by
+      have hXi : X[i]'(by wr_omega) = S[off + i]'(by wr_omega) := by
         simp [X, hcond, sl, List.getElem_take, List.getElem_drop]
-      have hset := glue_window_set D X (o := dOff) (i := i) (by omega) (by omega)
+      have hset := glue_window_set D X (o := dOff) (i := i) (by wr_omega) (by wr_omega)
       rw [hXi] at hset
       sep_step
     · sep_step
       subst hj
       sep_step
-      have hXi : X[i]'(by omega) = S[off + (len - 1 - i)]'(by omega) := by
+      have hXi : X[i]'(by wr_omega) = S[off + (len - 1 - i)]'(by wr_omega) := by
         simp only [X, hcond, ↓reduceIte, List.getElem_reverse, hslL, sl, List.getElem_take,
           List.getElem_drop]
-      have hset := glue_window_set D X (o := dOff) (i := i) (by omega) (by omega)
+      have hset := glue_window_set D X (o := dOff) (i := i) (by wr_omega) (by wr_omega)
       rw [hXi] at hset
       sep_step
   · rw [List.take_of_length_le (le_of_eq hXL)]
@@ -358,9 +358,9 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_enter x with hsr hok h01 hpL hpM hpO hw
   rcases x with ⟨Ps, s, r, mask⟩
   dsimp only [lcOrientTxCost] at *
-  set E := (Transaction.mk Ps).encode with hE
+  wr_set E := (Transaction.mk Ps).encode with hE
   have hEL : E.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp only [hE, Transaction.encode, List.length_cons]; omega
+    simp only [hE, Transaction.encode, List.length_cons]; wr_omega
   sep_step
   sep_for (fun k (st : ℕ × ℕ) =>
     ⟨[pL, s, r, pMask, pOut, 1 + ((Ps.take k).flatMap Path.encode).length, k,
@@ -368,7 +368,7 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
      k ≤ s, 35 * (s - k) + 170 * r + 130 * E.length + 30,
      [Assn.list pL E, Assn.list pMask mask,
       Assn.free pOut (lcOrientTxDet Ps s r mask).encode.length]⟩) with ⟨n10, n20⟩
-  · have hk : k < Ps.length := by omega
+  · have hk : k < Ps.length := by wr_omega
     have hpre := glue_path_prefix hk
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields Ps[k]
     have h1 := glue_path_flatMap_take_succ Ps hk
@@ -378,25 +378,25 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
       rintro a j ha hj rfl; rw [← List.getD_eq_getElem _ 0 ha]; exact glue_prefix_getD hpre hj
     sep_step
     have hn1' : n1 = Ps[k].verts.length :=
-      hn1.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+      hn1.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hn1'
     sep_step
     have hn2' : n2 = Ps[k].edges.length :=
-      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by omega) (by omega)).trans e1)
+      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
     subst hn2'
     sep_step
-  · set C := lcOrientTxDet Ps s r mask with hC
-    set Cs := C.paths with hCs
+  · wr_set C := lcOrientTxDet Ps s r mask with hC
+    wr_set Cs := C.paths with hCs
     have hCsL : Cs.length = r := by simp [Cs, C, lcOrientTxDet]
     have hNL : C.encode.length = 1 + (Cs.flatMap Path.encode).length := by
-      simp only [Transaction.encode, List.length_cons, Cs]; omega
+      simp only [Transaction.encode, List.length_cons, Cs]; wr_omega
     have hCj : ∀ j (hj : j < Cs.length), Cs[j] = lcOrientPathDet mask Ps[s + j] := by
       intro j hj
-      simp [Cs, C, lcOrientTxDet, List.getElem?_eq_getElem (show s + j < Ps.length by omega)]
+      simp [Cs, C, lcOrientTxDet, List.getElem?_eq_getElem (show s + j < Ps.length by wr_omega)]
     have hN0 : (List.replicate C.encode.length 0).set 0 r =
         (r :: (Cs.take 0).flatMap Path.encode) ++
           List.replicate (C.encode.length - (1 + ((Cs.take 0).flatMap Path.encode).length)) 0 := by
-      obtain ⟨n, hn⟩ : ∃ n, C.encode.length = n + 1 := ⟨C.encode.length - 1, by omega⟩
+      obtain ⟨n, hn⟩ : ∃ n, C.encode.length = n + 1 := ⟨C.encode.length - 1, by wr_omega⟩
       rw [hn, List.replicate_succ]; simp
     sep_step
     rw [hN0]
@@ -412,9 +412,9 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
         Assn.list pOut ((r :: (Cs.take j).flatMap Path.encode) ++
           List.replicate (C.encode.length - (1 + ((Cs.take j).flatMap Path.encode).length)) 0)]⟩)
       with ⟨nv0, ne0, v00, mk0, rev0, t0⟩
-    · have hj : j < r := by omega
-      have hjP : s + j < Ps.length := by omega
-      have hjC : j < Cs.length := by omega
+    · have hj : j < r := by wr_omega
+      have hjP : s + j < Ps.length := by wr_omega
+      have hjC : j < Cs.length := by wr_omega
       obtain ⟨hQv, hQf⟩ : 0 < Ps[s + j].verts.length ∧ Ps[s + j].first < mask.length := by
         have := hok j hj; rwa [List.getD_eq_getElem _ _ hjP] at this
       have hpre := glue_path_prefix hjP
@@ -435,32 +435,32 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
         rintro a i' n h rfl; exact glue_prefix_slice hpre h
       sep_step
       have hnv' : nv = Ps[s + j].verts.length :=
-        hnv.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+        hnv.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
       subst hnv'
       sep_step
       have hne' : ne = Ps[s + j].edges.length :=
-        hne.trans ((rd _ (1 + Ps[s + j].verts.length) _ (by omega) (by omega)).trans e1)
+        hne.trans ((rd _ (1 + Ps[s + j].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
       subst hne'
       sep_step
       have hv0' : v0 = Ps[s + j].first :=
-        hv0.trans ((rd _ 1 _ (by omega) (by omega)).trans hfst)
+        hv0.trans ((rd _ 1 _ (by wr_omega) (by wr_omega)).trans hfst)
       subst hv0'
       sep_step
       have hmk_get : mk = mask.getD Ps[s + j].first 0 := by
         rw [hmk, List.getD_eq_getElem _ _ hQf]
       have hmk01 : mk = 0 ∨ mk = 1 := h01 _ (by rw [hmk]; exact List.getElem_mem _)
       sep_step
-      set X := (Cs.take j).flatMap Path.encode with hX
-      set P0 := (Ps.take (s + j)).flatMap Path.encode with hP0
-      set Q := Ps[s + j] with hQ
-      set Cj := lcOrientPathDet mask Q with hCjd
+      wr_set X := (Cs.take j).flatMap Path.encode with hX
+      wr_set P0 := (Ps.take (s + j)).flatMap Path.encode with hP0
+      wr_set Q := Ps[s + j] with hQ
+      wr_set Cj := lcOrientPathDet mask Q with hCjd
       have hCjeq : Cs[j] = Cj := hCj j hjC
       have hCjeqL : Cs[j].encode.length = Cj.encode.length := by rw [hCjeq]
       have hCjL : Cj.encode.length = 2 + Q.verts.length + Q.edges.length := by
         rw [lcOrientPathDet_encode_length]; exact eL
       have hOL : C.encode.length ≥ 1 + X.length + Cj.encode.length := by
-        rw [← hCjeq]; omega
-      have hrev_iff : (1 - mk = 0) ↔ (mask.getD Q.first 0 = 1) := by omega
+        rw [← hCjeq]; wr_omega
+      have hrev_iff : (1 - mk = 0) ↔ (mask.getD Q.first 0 = 1) := by wr_omega
       have hCjV : Cj.verts = if 1 - mk = 0 then Q.verts else Q.verts.reverse := by
         simp only [Cj, lcOrientPathDet, Path.reverse]
         by_cases h : 1 - mk = 0
@@ -479,23 +479,23 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
         rw [hCjE]; split_ifs <;> simp
       sep_step
       rw [glue_set_after (m := C.encode.length - (1 + X.length)) (o := 1 + X.length) (r :: X)
-        Q.verts.length (by omega) (by simp; omega)]
+        Q.verts.length (by wr_omega) (by simp; wr_omega)]
       have hsv : (E.drop (1 + P0.length + 1)).take Q.verts.length = Q.verts := by
-        rw [sl _ (1 + 0) _ (by omega) (by omega), sV 0 _ (by omega), List.drop_zero,
+        rw [sl _ (1 + 0) _ (by wr_omega) (by wr_omega), sV 0 _ (by wr_omega), List.drop_zero,
           List.take_length]
       sep_step from (⟨E, 1 + P0.length + 1, Q.verts.length,
         ((r :: X) ++ [Q.verts.length]) ++
           List.replicate (C.encode.length - (1 + X.length) - 1) 0,
         1 + X.length + 1, 1 - mk⟩ : CopyRevSliceInput)
       rw [hsv, ← hCjV, glue_copy_after_of ((r :: X) ++ [Q.verts.length]) Cj.verts
-        (t := 1 + X.length + 1) (n := Q.verts.length) (by simp; omega) (by omega)]
+        (t := 1 + X.length + 1) (n := Q.verts.length) (by simp; wr_omega) (by wr_omega)]
       sep_step
       rw [glue_set_after (m := C.encode.length - (1 + X.length) - 1 - Cj.verts.length)
         (o := X.length + Q.verts.length + 2)
         ((r :: X) ++ [Q.verts.length] ++ Cj.verts) Q.edges.length
-        (by omega) (by simp; omega)]
+        (by wr_omega) (by simp; wr_omega)]
       have hse : (E.drop (1 + P0.length + 2 + Q.verts.length)).take Q.edges.length = Q.edges := by
-        rw [sl _ (2 + Q.verts.length + 0) _ (by omega) (by omega), sE 0 _ (by omega),
+        rw [sl _ (2 + Q.verts.length + 0) _ (by wr_omega) (by wr_omega), sE 0 _ (by wr_omega),
           List.drop_zero, List.take_length]
       sep_step from (⟨E, 1 + P0.length + 2 + Q.verts.length, Q.edges.length,
         ((r :: X) ++ [Q.verts.length] ++ Cj.verts ++ [Q.edges.length]) ++
@@ -504,29 +504,29 @@ public theorem lcOrientTx_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
       rw [hse, ← hCjE, glue_copy_after_of
         ((r :: X) ++ [Q.verts.length] ++ Cj.verts ++ [Q.edges.length]) Cj.edges
         (t := 1 + X.length + 2 + Q.verts.length) (n := Q.edges.length)
-        (by simp; omega) (by omega),
+        (by simp; wr_omega) (by wr_omega),
         glue_out_path_step (r :: X) Cj (m' := C.encode.length -
-          (1 + ((Cs.take (j + 1)).flatMap Path.encode).length)) (by omega) (by omega) (by omega),
+          (1 + ((Cs.take (j + 1)).flatMap Path.encode).length)) (by wr_omega) (by wr_omega) (by wr_omega),
         show (r :: X) ++ Cj.encode = r :: (Cs.take (j + 1)).flatMap Path.encode by
           rw [glue_path_flatMap_take_succ_eq Cs hjC, hCjeq]; rfl]
       have h1' : ((Ps.take (s + (j + 1))).flatMap Path.encode).length =
           P0.length + Q.encode.length := by
-        rw [show s + (j + 1) = s + j + 1 by omega]; exact h1
+        rw [show s + (j + 1) = s + j + 1 by wr_omega]; exact h1
       have h2' : ((Ps.take (s + (j + 1))).flatMap Path.encode).length ≤
           (Ps.flatMap Path.encode).length := by
-        rw [show s + (j + 1) = s + j + 1 by omega]; exact h2
+        rw [show s + (j + 1) = s + j + 1 by wr_omega]; exact h2
       dsimp only [lcCopyRevSliceCost]
       sep_step
       sep_step
     · have hfin : (r :: (Cs.take r).flatMap Path.encode) ++ List.replicate (C.encode.length -
           (1 + ((Cs.take r).flatMap Path.encode).length)) 0 = C.encode := by
-        rw [List.take_of_length_le (by omega),
-          show C.encode.length - (1 + (Cs.flatMap Path.encode).length) = 0 by omega,
+        rw [List.take_of_length_le (by wr_omega),
+          show C.encode.length - (1 + (Cs.flatMap Path.encode).length) = 0 by wr_omega,
           List.replicate_zero, List.append_nil]
         show r :: Cs.flatMap Path.encode = C.paths.length :: C.paths.flatMap Path.encode
         rw [← hCs, hCsL]
       have ho : 1 + ((Cs.take r).flatMap Path.encode).length = C.encode.length := by
-        rw [List.take_of_length_le (by omega)]; omega
+        rw [List.take_of_length_le (by wr_omega)]; wr_omega
       have hle := glue_path_flatMap_take_le Ps (s + r)
       rw [hfin]
       sep_run
@@ -572,13 +572,13 @@ theorem lcFirstIdxTab_getD (n : ℕ) (crop : List Path) (k : ℕ) (hk : k ≤ cr
     rw [List.getD_eq_getElem _ _ (by simp [lcFirstIdxTab]; exact hv)]
     simp [lcFirstIdxTab]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < crop.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < crop.length := by wr_omega
     have hL : (lcFirstIdxTab n crop k).length = n := lcFirstIdxTab_length n crop k
     have htake : (crop.take (k + 1)).map Path.first =
         (crop.take k).map Path.first ++ [crop[k].first] := by
       rw [List.take_succ_eq_append_getElem hk', List.map_append]; simp
-    have hlen_t : ((crop.take k).map Path.first).length = k := by simp; omega
+    have hlen_t : ((crop.take k).map Path.first).length = k := by simp; wr_omega
     rw [lcFirstIdxTab_succ, htake]
     dsimp only
     rw [List.getD_eq_getElem _ _ hk']
@@ -594,16 +594,16 @@ theorem lcFirstIdxTab_getD (n : ℕ) (crop : List Path) (k : ℕ) (hk : k ≤ cr
     rw [hidx_eq]
     by_cases hm : v ∈ (crop.take k).map Path.first
     · have hlt : ((crop.take k).map Path.first).idxOf v < k := by
-        have := List.idxOf_lt_length_iff.mpr hm; omega
+        have := List.idxOf_lt_length_iff.mpr hm; wr_omega
       have hne0 : (lcFirstIdxTab n crop k).getD v 0 ≠ 0 := by
-        rw [ih]; dsimp only; simp only [hlt, ↓reduceIte]; omega
-      have hlt1 : ((crop.take k).map Path.first).idxOf v < k + 1 := by omega
+        rw [ih]; dsimp only; simp only [hlt, ↓reduceIte]; wr_omega
+      have hlt1 : ((crop.take k).map Path.first).idxOf v < k + 1 := by wr_omega
       simp only [hm, ↓reduceIte, hlt1]
       split_ifs with h1 h2
       · by_cases hv' : crop[k].first = v
         · rw [hv'] at h2; exact absurd h2 hne0
         · rw [List.getD_eq_getElem _ _ (by simp [hL]; exact hv), List.getElem_set_ne hv',
-            ← List.getD_eq_getElem _ _ (by omega), ih]
+            ← List.getD_eq_getElem _ _ (by wr_omega), ih]
           dsimp only; simp only [hlt, ↓reduceIte]
       · rw [ih]; dsimp only; simp only [hlt, ↓reduceIte]
       · rw [ih]; dsimp only; simp only [hlt, ↓reduceIte]
@@ -611,7 +611,7 @@ theorem lcFirstIdxTab_getD (n : ℕ) (crop : List Path) (k : ℕ) (hk : k ≤ cr
         have hle := List.idxOf_le_length (l := (crop.take k).map Path.first) (a := v)
         have hnot : ¬ ((crop.take k).map Path.first).idxOf v < ((crop.take k).map Path.first).length :=
           fun h => hm (List.idxOf_lt_length_iff.mp h)
-        omega
+        wr_omega
       have heq0 : (lcFirstIdxTab n crop k).getD v 0 = 0 := by
         rw [ih]; dsimp only; simp only [hge, Nat.lt_irrefl, ↓reduceIte]
       simp only [hm, ↓reduceIte]
@@ -623,7 +623,7 @@ theorem lcFirstIdxTab_getD (n : ℕ) (crop : List Path) (k : ℕ) (hk : k ≤ cr
       · simp only [heq, ↓reduceIte, Nat.lt_irrefl]
         split_ifs with h1 h2
         · rw [List.getD_eq_getElem _ _ (by simp [hL]; exact hv), List.getElem_set_ne heq,
-            ← List.getD_eq_getElem _ _ (by omega), heq0]
+            ← List.getD_eq_getElem _ _ (by wr_omega), heq0]
         · exact heq0
         · exact heq0
 
@@ -640,7 +640,7 @@ theorem lcFirstIdxTab_lookup (n : ℕ) (crop : List Path) {v : ℕ} (hv : v < n)
   · have hle : (crop.map Path.first).idxOf v ≤ crop.length := by
       have := List.idxOf_le_length (l := crop.map Path.first) (a := v)
       simpa using this
-    simp [hlt]; omega
+    simp [hlt]; wr_omega
 
 end
 
@@ -719,14 +719,14 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hcrop hrails hpC hpR hpT hpO hr0fit hw
   rcases x with ⟨n, crop, rails⟩
   dsimp only [lcSelAllCost] at *
-  set EC := (Transaction.mk crop).encode with hEC
-  set ER := (Transaction.mk rails).encode with hER
+  wr_set EC := (Transaction.mk crop).encode with hEC
+  wr_set ER := (Transaction.mk rails).encode with hER
   have hECL : EC.length = 1 + (crop.flatMap Path.encode).length := by
-    simp only [hEC, Transaction.encode, List.length_cons]; omega
+    simp only [hEC, Transaction.encode, List.length_cons]; wr_omega
   have hERL : ER.length = 1 + (rails.flatMap Path.encode).length := by
-    simp only [hER, Transaction.encode, List.length_cons]; omega
-  have hEC0 : EC[0]'(by omega) = crop.length := rfl
-  have hER0 : ER[0]'(by omega) = rails.length := rfl
+    simp only [hER, Transaction.encode, List.length_cons]; wr_omega
+  have hEC0 : EC[0]'(by wr_omega) = crop.length := rfl
+  have hER0 : ER[0]'(by wr_omega) = rails.length := rfl
   sep_apply (show Assn.free pTab n = Assn.list pTab (lcFirstIdxTab n crop 0) by rfl)
   sep_step
   sep_step
@@ -738,7 +738,7 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pCrop EC, Assn.list pRails ER,
       Assn.list pTab (lcFirstIdxTab n crop j), Assn.free pOut rails.length]⟩)
     with ⟨nv0, ne0, v00, cur0⟩
-  · have hj : j < crop.length := by omega
+  · have hj : j < crop.length := by wr_omega
     obtain ⟨hQv, hQf⟩ := hcrop _ (List.getElem_mem hj)
     have hpre := glue_path_prefix hj
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields crop[j]
@@ -753,19 +753,19 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
       rw [← List.getD_eq_getElem _ 0 ha]; exact glue_prefix_getD hpre hi'
     sep_step
     have hnv' : nv = crop[j].verts.length :=
-      hnv.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+      hnv.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hnv'
     sep_step
     have hne' : ne = crop[j].edges.length :=
-      hne.trans ((rd _ (1 + crop[j].verts.length) _ (by omega) (by omega)).trans e1)
+      hne.trans ((rd _ (1 + crop[j].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
     subst hne'
     sep_step
     have hv0' : v0 = crop[j].first :=
-      hv0.trans ((rd _ 1 _ (by omega) (by omega)).trans hfst)
+      hv0.trans ((rd _ 1 _ (by wr_omega) (by wr_omega)).trans hfst)
     subst hv0'
     sep_step
     have hcur_get : cur = (lcFirstIdxTab n crop j).getD crop[j].first 0 := by
-      rw [hcur, List.getD_eq_getElem _ _ (by omega)]
+      rw [hcur, List.getD_eq_getElem _ _ (by wr_omega)]
     sep_step
     · sep_step
       have hsucc : (lcFirstIdxTab n crop j).set crop[j].first (j + 1) =
@@ -784,7 +784,7 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
       rw [hsucc]
       sep_step
       sep_step
-  · set ans := rails.map fun P => (crop.map Path.first).idxOf P.first with hans
+  · wr_set ans := rails.map fun P => (crop.map Path.first).idxOf P.first with hans
     have hansL : ans.length = rails.length := by simp [ans]
     let g : ℕ → ℕ := fun k => ans.getD k 0
     sep_apply (show Assn.free pOut rails.length = Assn.list pOut (glueTabPref rails.length 0 g) by
@@ -802,7 +802,7 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.list pTab (lcFirstIdxTab n crop crop.length),
         Assn.list pOut (glueTabPref rails.length k g)]⟩)
       with ⟨nv20, ne20, v10, t0⟩
-    · have hk : k < rails.length := by omega
+    · have hk : k < rails.length := by wr_omega
       obtain ⟨hQv, hQf⟩ := hrails _ (List.getElem_mem hk)
       have hpre := glue_path_prefix hk
       obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields rails[k]
@@ -818,25 +818,25 @@ public theorem lcSelAll_meets {w : ℕ} {p : Program} {fn : ℕ}
         rw [← List.getD_eq_getElem _ 0 ha]; exact glue_prefix_getD hpre hi'
       sep_step
       have hnv2' : nv2 = rails[k].verts.length :=
-        hnv2.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+        hnv2.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
       subst hnv2'
       sep_step
       have hne2' : ne2 = rails[k].edges.length :=
-        hne2.trans ((rd _ (1 + rails[k].verts.length) _ (by omega) (by omega)).trans e1)
+        hne2.trans ((rd _ (1 + rails[k].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
       subst hne2'
       sep_step
       have hv1' : v1 = rails[k].first :=
-        hv1.trans ((rd _ 1 _ (by omega) (by omega)).trans hfst)
+        hv1.trans ((rd _ 1 _ (by wr_omega) (by wr_omega)).trans hfst)
       subst hv1'
       sep_step
       have ht_get : t = (lcFirstIdxTab n crop crop.length).getD rails[k].first 0 := by
-        rw [ht, List.getD_eq_getElem _ _ (by omega)]
+        rw [ht, List.getD_eq_getElem _ _ (by wr_omega)]
       have hlook := lcFirstIdxTab_lookup n crop hQf
       dsimp only at hlook
       rw [← ht_get] at hlook
       have hgk : g k = (crop.map Path.first).idxOf rails[k].first := by
         show ans.getD k 0 = _
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         simp [ans]
       sep_step
       · sep_step

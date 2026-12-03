@@ -159,7 +159,7 @@ private lemma wSlice_len {l : List ℕ} {k F : ℕ} (hlen : l.length = 14 * F) (
     (wSlice l k F).length = F := by
   simp only [wSlice, List.length_take, List.length_drop, hlen]
   have hle : k * F + F ≤ 14 * F := by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right F hk
-  omega
+  wr_omega
 
 private lemma block_le_work14 (p F : ℕ) :
     Assn.block p (14 * F) ≤
@@ -175,7 +175,7 @@ private lemma block_le_work14 (p F : ℕ) :
     have hstep : ∀ k, l.drop (k * F) = wSlice l k F ++ l.drop ((k + 1) * F) := fun k => by
       dsimp only [wSlice]
       rw [show (k + 1) * F = k * F + F by ring, ← List.drop_drop, List.take_append_drop]
-    have h14 : l.drop (14 * F) = [] := List.drop_eq_nil_of_le (by omega)
+    have h14 : l.drop (14 * F) = [] := List.drop_eq_nil_of_le (by wr_omega)
     have h0 : l = l.drop (0 * F) := by simp
     conv_lhs =>
       rw [h0, hstep 0, hstep 1, hstep 2, hstep 3, hstep 4, hstep 5, hstep 6,
@@ -186,10 +186,10 @@ private lemma block_le_work14 (p F : ℕ) :
         (wSlice l 9 F) (wSlice l 10 F) (wSlice l 11 F) (wSlice l 12 F) (wSlice l 13 F) := by
     conv_lhs => rw [hcat]
     unfold work14Assn
-    simp only [Assn.list_append, hsl 0 (by omega), hsl 1 (by omega), hsl 2 (by omega),
-      hsl 3 (by omega), hsl 4 (by omega), hsl 5 (by omega), hsl 6 (by omega),
-      hsl 7 (by omega), hsl 8 (by omega), hsl 9 (by omega), hsl 10 (by omega),
-      hsl 11 (by omega), hsl 12 (by omega)]
+    simp only [Assn.list_append, hsl 0 (by wr_omega), hsl 1 (by wr_omega), hsl 2 (by wr_omega),
+      hsl 3 (by wr_omega), hsl 4 (by wr_omega), hsl 5 (by wr_omega), hsl 6 (by wr_omega),
+      hsl 7 (by wr_omega), hsl 8 (by wr_omega), hsl 9 (by wr_omega), hsl 10 (by wr_omega),
+      hsl 11 (by wr_omega), hsl 12 (by wr_omega)]
     ac_rfl
   rw [hmul]
   refine Assn.le_iSup_of l ?_
@@ -197,7 +197,7 @@ private lemma block_le_work14 (p F : ℕ) :
 
 private lemma load5_fits {pIn F B : ℕ} (h : pIn + (1 + 5 * F) < B) :
     pIn + 1 < B ∧ pIn + 1 + F < B ∧ pIn + 1 + F + F < B ∧
-    pIn + 1 + F + F + F < B ∧ pIn + 1 + F + F + F + F < B := by omega
+    pIn + 1 + F + F + F < B ∧ pIn + 1 + F + F + F + F < B := by wr_omega
 
 private lemma work14_fits {pW F B : ℕ} (h : pW + 14 * F < B) (h4 : 4 < B) :
     1 < B ∧ F < B ∧ 0 < B ∧
@@ -213,7 +213,7 @@ private lemma work14_fits {pW F B : ℕ} (h : pW + 14 * F < B) (h4 : 4 < B) :
     pW + F + F + F + F + F + F + F + F + F + F < B ∧
     pW + F + F + F + F + F + F + F + F + F + F + F < B ∧
     pW + F + F + F + F + F + F + F + F + F + F + F + F < B ∧
-    pW + F + F + F + F + F + F + F + F + F + F + F + F + F < B := by omega
+    pW + F + F + F + F + F + F + F + F + F + F + F + F + F < B := by wr_omega
 
 private lemma work14_le_block {p F : ℕ}
     {a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 : List ℕ}
@@ -303,11 +303,11 @@ theorem mapLoadEnc_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_enter s with h0 h1 h2 hl hr hfit hw
   obtain ⟨hfit1, hfit2, hfit3, hfit4, hfit5⟩ := load5_fits hfit
   sep_apply list_split_baseMap_encode pIn s.M
-  set a0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  set a1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  set a2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  set al := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  set ar := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  wr_set a0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set a1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set a2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set al := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set ar := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
   have ha0 : a0.length = s.M.F := by simp [a0]
   have ha1 : a1.length = s.M.F := by simp [a1]
   have ha2 : a2.length = s.M.F := by simp [a2]
@@ -346,13 +346,13 @@ private lemma baseMap_arr_facts {M : BaseMap} (hM : M.IsValid) :
 
 private lemma floodQueueGood_zero' {F : ℕ} {q : List ℕ} (hq : q.length = F) :
     FloodQueueGood F (List.replicate F 0) q 0 := by
-  refine ⟨by simp, hq, Nat.zero_le F, by simp, fun i hi => by omega, fun x hx => ?_⟩
+  refine ⟨by simp, hq, Nat.zero_le F, by simp, fun i hi => by wr_omega, fun x hx => ?_⟩
   rw [getD_eq_getElem' (by simp [hx])]; simp
 
 private lemma replicate_zero_getD (F i : ℕ) : (List.replicate F 0).getD i 0 = 0 := by
   by_cases hi : i < F
   · rw [getD_eq_getElem' (by simp [hi])]; simp
-  · rw [List.getD_eq_default _ _ (by simp; omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
 
 private lemma pass1_seed_facts {M : BaseMap} (hM : M.IsValid)
     {vis q : List ℕ} {tl : ℕ}
@@ -429,8 +429,8 @@ private theorem pass1_bfs_complete {M : BaseMap} (hM : M.IsValid)
   have hne : ∃ z : Fin M.F, visB z = true := by
     have h0_lt := hgood.2.2.2.2.1 0 htl_pos
     have hmem : q.getD 0 0 ∈ q.take tl' := by
-      rw [getD_eq_getElem' (by rw [hgood.2.1]; omega)]
-      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; omega
+      rw [getD_eq_getElem' (by rw [hgood.2.1]; wr_omega)]
+      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; wr_omega
       have := List.getElem_mem hidx
       rwa [List.getElem_take] at this
     exact ⟨⟨q.getD 0 0, h0_lt⟩, decide_eq_true ((hgood.2.2.2.2.2 _ h0_lt).mpr hmem)⟩
@@ -483,7 +483,7 @@ private theorem pass1_bfs_complete {M : BaseMap} (hM : M.IsValid)
     primal_forest_complete hM hne hinvB hlabB hstepB
   have htl_eq : tl' = M.F := by
     by_contra hneF
-    have hltF : tl' < M.F := by omega
+    have hltF : tl' < M.F := by wr_omega
     have hcard_le : (q.take tl').toFinset.card ≤ tl' :=
       (List.toFinset_card_le _).trans (by simp [hgood.2.1])
     have hsub : Finset.range M.F ⊆ (q.take tl').toFinset := by
@@ -492,7 +492,7 @@ private theorem pass1_bfs_complete {M : BaseMap} (hM : M.IsValid)
       exact List.mem_toFinset.mpr ((hgood.2.2.2.2.2 z hz').mp (of_decide_eq_true (hallB ⟨z, hz'⟩)))
     have hle := Finset.card_le_card hsub
     rw [Finset.card_range] at hle
-    omega
+    wr_omega
   subst htl_eq
   have hfd : ForestData M.F t1 t2 t0 real tl0 q eList orbLo orbHi eCnt :=
     bfsForestInv_to_forestData hinv htl0_pos
@@ -569,15 +569,15 @@ private theorem pass1_apply_pre {M : BaseMap} (hM : M.IsValid) {tl0 eCnt : ℕ}
     obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
     simp only [List.length_take, hf.q_len] at hidx
     rw [List.getElem_take] at heq
-    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; omega)]
-    exact hf.q_lt idx (by omega)
+    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+    exact hf.q_lt idx (by wr_omega)
   have hzy_lt : t0.getD (eList.getD k 0) 0 < M.F := by
     simp only [t0, getD_ofFn' _ hzx_lt]; exact (M.t0 ⟨eList.getD k 0, hzx_lt⟩).2
   have hzy_in_slice : t0.getD (eList.getD k 0) 0 ∈
       (q.drop (orbLo.getD k 0)).take (orbHi.getD k 0 - orbLo.getD k 0) :=
     (hf.slice_is_orb k hk ⟨t0.getD (eList.getD k 0) 0, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
   have hzy_not_prev : t0.getD (eList.getD k 0) 0 ∉ q.take (orbLo.getD k 0) := fun hm =>
-    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) hm hzy_in_slice
+    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hm hzy_in_slice
   obtain ⟨Mk, lg, hMk, _, _, _, _, _, ht1_lt, hval_len, _, hdead_out, _, _, _, _, _, _⟩ :=
     pass1_forest_ind hM hf hseed_closed (fun z hz => by_contra fun hne => hz (hseed_lab z hne)) hseed_kind (Nat.le_of_lt hk)
   have hzy_alive : st.2.1.getD (t0.getD (eList.getD k 0) 0) 0 = 0 :=
@@ -832,8 +832,8 @@ private theorem pass2_bfs_complete {M : BaseMap} (hM : M.IsValid) {b : ℕ}
   have hne : ∃ z : Fin M.F, visB z = true := by
     have h0_lt := hgood.2.2.2.2.1 0 htl_pos
     have hmem : q.getD 0 0 ∈ q.take tl' := by
-      rw [getD_eq_getElem' (by rw [hgood.2.1]; omega)]
-      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; omega
+      rw [getD_eq_getElem' (by rw [hgood.2.1]; wr_omega)]
+      have hidx : 0 < (q.take tl').length := by simp [hgood.2.1]; wr_omega
       have := List.getElem_mem hidx
       rwa [List.getElem_take] at this
     exact ⟨⟨q.getD 0 0, h0_lt⟩, decide_eq_true ((hgood.2.2.2.2.2 _ h0_lt).mpr hmem)⟩
@@ -886,7 +886,7 @@ private theorem pass2_bfs_complete {M : BaseMap} (hM : M.IsValid) {b : ℕ}
     dual_forest_complete hM hne hinvB hrealB hstepB
   have htl_eq : tl' = M.F := by
     by_contra hneF
-    have hltF : tl' < M.F := by omega
+    have hltF : tl' < M.F := by wr_omega
     have hcard_le : (q.take tl').toFinset.card ≤ tl' :=
       (List.toFinset_card_le _).trans (by simp [hgood.2.1])
     have hsub : Finset.range M.F ⊆ (q.take tl').toFinset := by
@@ -895,7 +895,7 @@ private theorem pass2_bfs_complete {M : BaseMap} (hM : M.IsValid) {b : ℕ}
       exact List.mem_toFinset.mpr ((hgood.2.2.2.2.2 z hz').mp (of_decide_eq_true (hallB ⟨z, hz'⟩)))
     have hle := Finset.card_le_card hsub
     rw [Finset.card_range] at hle
-    omega
+    wr_omega
   subst htl_eq
   have hfd : ForestData M.F t0 t1 t2 real tl0 q eList orbLo orbHi eCnt :=
     bfsForestInv_to_forestData hinv htl0_pos
@@ -979,15 +979,15 @@ private theorem pass2_apply_pre {M : BaseMap} (hM : M.IsValid) {b tl0 eCnt : ℕ
     obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hzx_in_prev
     simp only [List.length_take, hf.q_len] at hidx
     rw [List.getElem_take] at heq
-    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; omega)]
-    exact hf.q_lt idx (by omega)
+    rw [← heq, ← getD_eq_getElem' (by rw [hf.q_len]; wr_omega)]
+    exact hf.q_lt idx (by wr_omega)
   have hzy_lt : t2.getD (eList.getD k 0) 0 < M.F := by
     simp only [t2, getD_ofFn' _ hzx_lt]; exact (M.t2 ⟨eList.getD k 0, hzx_lt⟩).2
   have hzy_in_slice : t2.getD (eList.getD k 0) 0 ∈
       (q.drop (orbLo.getD k 0)).take (orbHi.getD k 0 - orbLo.getD k 0) :=
     (hf.slice_is_orb k hk ⟨t2.getD (eList.getD k 0) 0, hzy_lt⟩ hzy_lt).mpr (Relation.EqvGen.refl _)
   have hzy_not_prev : t2.getD (eList.getD k 0) 0 ∉ q.take (orbLo.getD k 0) := fun hm =>
-    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; omega) hm hzy_in_slice
+    q_disjoint_prefix_slice hf.q_nodup hlo_lt_hi.le (by rw [hf.q_len]; wr_omega) hm hzy_in_slice
   obtain ⟨Mk, lg, hMk, _, _, _, _, _, _, _, _, ht1_lt, hval_len, _, _, _, hdead_out, _, _, _, _⟩ :=
     pass2_forest_ind hM hω_nd hω_app hfaces_disj hfaceId_len hfaceId_lt hfaceId_iff
       hf hseed_closed hseed_faces hseed_kind (Nat.le_of_lt hk)
@@ -1226,11 +1226,11 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
   obtain ⟨hw1, hF_fit, h0_fit, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
   obtain ⟨hlt_all, hinv_all⟩ := baseMap_arr_facts hM
-  set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
   have ht0_l : t0.length = s.M.F := by simp [t0]
   have ht1_l : t1.length = s.M.F := by simp [t1]
   have ht2_l : t2.length = s.M.F := by simp [t2]
@@ -1256,13 +1256,13 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
   sep_step with h_p12; subst h_p12
   sep_step with h_p13; subst h_p13
   sep_apply block_le_work14 pW s.M.F
-  have h0 := wSlice_len h (k := 0) (by omega); have h1 := wSlice_len h (k := 1) (by omega)
-  have h2 := wSlice_len h (k := 2) (by omega); have h3 := wSlice_len h (k := 3) (by omega)
-  have h4 := wSlice_len h (k := 4) (by omega); have h5 := wSlice_len h (k := 5) (by omega)
-  have h6 := wSlice_len h (k := 6) (by omega); have h7 := wSlice_len h (k := 7) (by omega)
-  have h8 := wSlice_len h (k := 8) (by omega); have h9 := wSlice_len h (k := 9) (by omega)
-  have h10 := wSlice_len h (k := 10) (by omega); have h11 := wSlice_len h (k := 11) (by omega)
-  have h12 := wSlice_len h (k := 12) (by omega); have h13 := wSlice_len h (k := 13) (by omega)
+  have h0 := wSlice_len h (k := 0) (by wr_omega); have h1 := wSlice_len h (k := 1) (by wr_omega)
+  have h2 := wSlice_len h (k := 2) (by wr_omega); have h3 := wSlice_len h (k := 3) (by wr_omega)
+  have h4 := wSlice_len h (k := 4) (by wr_omega); have h5 := wSlice_len h (k := 5) (by wr_omega)
+  have h6 := wSlice_len h (k := 6) (by wr_omega); have h7 := wSlice_len h (k := 7) (by wr_omega)
+  have h8 := wSlice_len h (k := 8) (by wr_omega); have h9 := wSlice_len h (k := 9) (by wr_omega)
+  have h10 := wSlice_len h (k := 10) (by wr_omega); have h11 := wSlice_len h (k := 11) (by wr_omega)
+  have h12 := wSlice_len h (k := 12) (by wr_omega); have h13 := wSlice_len h (k := 13) (by wr_omega)
   sep_apply work14_unfold pW s.M.F (wSlice l 0 s.M.F) (wSlice l 1 s.M.F) (wSlice l 2 s.M.F)
     (wSlice l 3 s.M.F) (wSlice l 4 s.M.F) (wSlice l 5 s.M.F) (wSlice l 6 s.M.F) (wSlice l 7 s.M.F)
     (wSlice l 8 s.M.F) (wSlice l 9 s.M.F) (wSlice l 10 s.M.F) (wSlice l 11 s.M.F) (wSlice l 12 s.M.F)
@@ -1322,7 +1322,6 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
     refine se_ret_reg' (v := eCnt) rfl ?_
     dsimp only [Spec.withCost, mapPass1SetupSpec]
     sep_exists pIn, pW, (wSlice l 6 s.M.F), vis'_3, q'_3, eList', orbLo', orbHi', val', val'_3
-    clear_value t0 t1 t2 lab real; clear * - htl_fb_le; omega
   · have htl_pos : 0 < tl := Nat.pos_of_ne_zero hcond
     sep_step -- nop
     sep_step from ⟨s.M.F, t1, t2, t0, real, vis'_1, val'_1, q'_1, tl, wSlice l 9 s.M.F, wSlice l 10 s.M.F, wSlice l 11 s.M.F⟩
@@ -1345,7 +1344,6 @@ theorem mapPass1Setup_meets {w : ℕ} {p : Program} {f loadP fillP labelP seedPr
     refine se_ret_reg' (v := eCnt) rfl ?_
     dsimp only [Spec.withCost, mapPass1SetupSpec]
     sep_exists pIn, pW, (wSlice l 6 s.M.F), vis'_2, q'_2, eList', orbLo', orbHi', val', val'_2
-    clear_value t0 t1 t2 lab real; clear * - htl_s_le; omega
 
 /-- Pass-1 finish: apply the primal forest (`mode = 0`), compact into `mapOut`, and remap `vFaces`. -/
 wram_def mapPass1Finish (applyP compactP remapP : ℕ) (F, b, mapOut, vFaces, work, eCnt) {
@@ -1441,12 +1439,12 @@ theorem mapPass1Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
   obtain ⟨tl0, hf, hseed_cl, hseed_lab, hseed_kind⟩ := hfor_ex
   obtain ⟨hw1, hF_fit, _, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
-  set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  set dead0 := List.replicate s.M.F 0
+  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  wr_set dead0 := List.replicate s.M.F 0
   have ht0_l : t0.length = s.M.F := by simp [t0]
   have ht1_l : t1.length = s.M.F := by simp [t1]
   have ht2_l : t2.length = s.M.F := by simp [t2]
@@ -1517,7 +1515,6 @@ theorem mapPass1Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
     hok hbd hchain hq_lt hlt02 hseed_cl hseed_lab hseed_kind hf hfid_sf hfid_lt hvf_lt
     hfaces_disj hω_app hω_nd hM hvf_eq hst
   sep_run
-  rw [hvf_len]; clear * -; omega
 
 /-- Complete Pass 1 (primal contraction): calls `mapPass1Setup` then `mapPass1Finish`. -/
 wram_def mapPass1 (setupP finishP : ℕ) (F, b, mapIn, mapOut, vFaces, work) {
@@ -1669,11 +1666,11 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
   obtain ⟨hw1, hF_fit, h0_fit, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
   obtain ⟨hlt_all, hinv_all⟩ := baseMap_arr_facts hM
-  set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
   have ht0_l : t0.length = s.M.F := by simp [t0]
   have ht1_l : t1.length = s.M.F := by simp [t1]
   have ht2_l : t2.length = s.M.F := by simp [t2]
@@ -1698,13 +1695,13 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
   sep_step with h_p12; subst h_p12
   sep_step with h_p13; subst h_p13
   sep_apply block_le_work14 pW s.M.F
-  have h0 := wSlice_len h (k := 0) (by omega); have h1 := wSlice_len h (k := 1) (by omega)
-  have h2 := wSlice_len h (k := 2) (by omega); have h3 := wSlice_len h (k := 3) (by omega)
-  have h4 := wSlice_len h (k := 4) (by omega); have h5 := wSlice_len h (k := 5) (by omega)
-  have h6 := wSlice_len h (k := 6) (by omega); have h7 := wSlice_len h (k := 7) (by omega)
-  have h8 := wSlice_len h (k := 8) (by omega); have h9 := wSlice_len h (k := 9) (by omega)
-  have h10 := wSlice_len h (k := 10) (by omega); have h11 := wSlice_len h (k := 11) (by omega)
-  have h12 := wSlice_len h (k := 12) (by omega); have h13 := wSlice_len h (k := 13) (by omega)
+  have h0 := wSlice_len h (k := 0) (by wr_omega); have h1 := wSlice_len h (k := 1) (by wr_omega)
+  have h2 := wSlice_len h (k := 2) (by wr_omega); have h3 := wSlice_len h (k := 3) (by wr_omega)
+  have h4 := wSlice_len h (k := 4) (by wr_omega); have h5 := wSlice_len h (k := 5) (by wr_omega)
+  have h6 := wSlice_len h (k := 6) (by wr_omega); have h7 := wSlice_len h (k := 7) (by wr_omega)
+  have h8 := wSlice_len h (k := 8) (by wr_omega); have h9 := wSlice_len h (k := 9) (by wr_omega)
+  have h10 := wSlice_len h (k := 10) (by wr_omega); have h11 := wSlice_len h (k := 11) (by wr_omega)
+  have h12 := wSlice_len h (k := 12) (by wr_omega); have h13 := wSlice_len h (k := 13) (by wr_omega)
   sep_apply work14_unfold pW s.M.F (wSlice l 0 s.M.F) (wSlice l 1 s.M.F) (wSlice l 2 s.M.F)
     (wSlice l 3 s.M.F) (wSlice l 4 s.M.F) (wSlice l 5 s.M.F) (wSlice l 6 s.M.F) (wSlice l 7 s.M.F)
     (wSlice l 8 s.M.F) (wSlice l 9 s.M.F) (wSlice l 10 s.M.F) (wSlice l 11 s.M.F) (wSlice l 12 s.M.F)
@@ -1744,7 +1741,7 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
       with htl_fb_pos hgood_fb hval_fb_l hqp_fb hvo_fb hvalo_fb hvaln_fb hnew_fb hcl_fb -- floodP(0)
     obtain ⟨hb0, hreal0⟩ := hs_zero rfl
     have hseed_fb_faces : ∀ i : Fin s.b, vis'_3.getD (s.faces i).1 0 ≠ 0 :=
-      fun i => absurd i.2 (by omega)
+      fun i => absurd i.2 (by wr_omega)
     have hseed_fb_real : ∀ z : Fin s.M.F, s.M.real z = true → vis'_3.getD z.1 0 ≠ 0 :=
       fun z hz => by rw [hreal0 z] at hz; cases hz
     have hseed_fb_same : ∀ a b : Fin s.M.F, vis'_3.getD a.1 0 ≠ 0 → vis'_3.getD b.1 0 ≠ 0 →
@@ -1780,7 +1777,6 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
     refine se_ret_reg' (v := eCnt) rfl ?_
     dsimp only [Spec.withCost, mapPass2SetupSpec]
     sep_exists pIn, pVF, pW, (wSlice l 6 s.M.F), vis'_4, q'_4, eList', orbLo', orbHi', val', val'_4
-    clear_value t0 t1 t2 lab real; rw [hvf_len]; clear * - htl_fb_le; omega
   · have htl_pos : 0 < tl_1 := Nat.pos_of_ne_zero hcond
     sep_step -- nop
     sep_step from ⟨s.M.F, t0, t1, t2, real, vis'_2, val'_2, q'_2, tl_1, wSlice l 9 s.M.F, wSlice l 10 s.M.F, wSlice l 11 s.M.F⟩
@@ -1805,7 +1801,6 @@ theorem mapPass2Setup_meets {w : ℕ} {p : Program}
     refine se_ret_reg' (v := eCnt) rfl ?_
     dsimp only [Spec.withCost, mapPass2SetupSpec]
     sep_exists pIn, pVF, pW, (wSlice l 6 s.M.F), vis'_3, q'_3, eList', orbLo', orbHi', val', val'_3
-    clear_value t0 t1 t2 lab real; rw [hvf_len]; clear * - htl2_le; omega
 
 /-- Pass-2 finish: apply the dual forest (`mode = 1`, updating `curFace` in `p12`), compact into
 `mapOut`, and remap `vFaces` using `curFace`. -/
@@ -1907,12 +1902,12 @@ theorem mapPass2Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
   obtain ⟨tl0, hf, hseed_cl, hseed_faces, hseed_kind⟩ := hfor_ex
   obtain ⟨hw1, hF_fit, _, hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9, hp10, hp11, hp12, hp13⟩ :=
     work14_fits hW_fit hw4
-  set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
-  set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
-  set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
-  set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
-  set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
-  set dead0 := List.replicate s.M.F 0
+  wr_set t0 := List.ofFn fun j : Fin s.M.F => (s.M.t0 j : ℕ)
+  wr_set t1 := List.ofFn fun j : Fin s.M.F => (s.M.t1 j : ℕ)
+  wr_set t2 := List.ofFn fun j : Fin s.M.F => (s.M.t2 j : ℕ)
+  wr_set lab := List.ofFn fun j : Fin s.M.F => labCode (s.M.lab j)
+  wr_set real := List.ofFn fun j : Fin s.M.F => (s.M.real j).toNat
+  wr_set dead0 := List.replicate s.M.F 0
   have ht0_l : t0.length = s.M.F := by simp [t0]
   have ht1_l : t1.length = s.M.F := by simp [t1]
   have ht2_l : t2.length = s.M.F := by simp [t2]
@@ -1985,7 +1980,6 @@ theorem mapPass2Finish_meets {w : ℕ} {p : Program} {f applyP compactP remapP :
     hok hbd hchain hq_lt hlt02 hseed_cl hseed_faces hseed_kind hf hfid_sf hfid_lt hvf_lt
     hfaces_disj hω_app hω_nd hM hvf_eq hval_fin_lt hst
   sep_run
-  rw [hvf_len]; clear * -; omega
 
 /-- Complete Pass 2 (dual deletion): calls `mapPass2Setup` then `mapPass2Finish`. -/
 wram_def mapPass2 (setupP finishP : ℕ) (F, b, mapIn, mapOut, vFaces, work) {
@@ -2101,7 +2095,7 @@ theorem mapCompressed_F_le {s : MapCompressInput} {M' : BaseMap} {vFaces' : List
   · obtain ⟨hM', _, hχ, _, hnode, hadj, _, hV, faces', _, _, _, hF⟩ := hc
     exact compressed_F_le hM' (hχ.symm ▸ hgenus) (fun v hv => hnodes v ((hnode v).mp hv))
       (fun u v huv => hreal u v ((hadj u v).mp huv)) hb faces' (hV hgt) (hF hgt)
-  · omega
+  · wr_omega
 
 /-- Specification for `mapCompress`. -/
 def mapCompressSpec (w : ℕ) : Spec MapCompressInput where
@@ -2125,13 +2119,13 @@ def mapCompressSpec (w : ℕ) : Spec MapCompressInput where
 private lemma block_split_scr (pScr F : ℕ) :
     Assn.block pScr (mapCompressSpace F) =
       Assn.block pScr (1 + 5 * F) * Assn.block (pScr + 1 + F + F + F + F + F) (14 * F) := by
-  have h1 : mapCompressSpace F = (1 + 5 * F) + 14 * F := by unfold mapCompressSpace; omega
+  have h1 : mapCompressSpace F = (1 + 5 * F) + 14 * F := by unfold mapCompressSpace; wr_omega
   have h2 : pScr + (1 + 5 * F) = pScr + 1 + F + F + F + F + F := by ring
   rw [h1, Assn.block_add, h2]
 
 private lemma block_split_le (p a b : ℕ) (hab : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.block_add p a (b - a)
 
 private lemma block_merge_two (p a b : ℕ) :
@@ -2141,7 +2135,7 @@ private lemma block_merge_two (p a b : ℕ) :
 private lemma baseMap_encode_le_block (p : ℕ) (M : BaseMap) :
     Assn.list p M.encode ≤ Assn.block p (1 + 5 * M.F) := by
   apply Assn.list_le_block
-  simp [BaseMap.encode, NodeMap.encode, Map.encode]; omega
+  simp [BaseMap.encode, NodeMap.encode, Map.encode]; wr_omega
 
 theorem mapCompress_meets {w : ℕ} {p : Program} {f pass1P pass2P : ℕ}
     (hp : p.procs[f]? = some (mapCompress pass1P pass2P))
@@ -2150,14 +2144,14 @@ theorem mapCompress_meets {w : ℕ} {p : Program} {f pass1P pass2P : ℕ}
     Meets w p f ((mapCompressSpec w).withCost fun s _ => 6000 * s.M.F + 350 * s.b + 3800) := by
   sep_enter s with hM hω_nd hω_app hfaces_disj hvf_len hvf_eq hIn_fit hOut_fit hScr_fit hw4
   have hsp : mapCompressSpace s.M.F = 19 * s.M.F + 1 := rfl
-  have hw1 : pScr + 1 < 2 ^ w := by omega
-  have hw2 : pScr + 1 + s.M.F < 2 ^ w := by omega
-  have hw3 : pScr + 1 + s.M.F + s.M.F < 2 ^ w := by omega
-  have hw4' : pScr + 1 + s.M.F + s.M.F + s.M.F < 2 ^ w := by omega
-  have hw5 : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F < 2 ^ w := by omega
-  have hw6 : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F < 2 ^ w := by omega
-  have hW_fit : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F + 14 * s.M.F < 2 ^ w := by omega
-  have hBuf_fit : pScr + (1 + 5 * s.M.F) < 2 ^ w := by omega
+  have hw1 : pScr + 1 < 2 ^ w := by wr_omega
+  have hw2 : pScr + 1 + s.M.F < 2 ^ w := by wr_omega
+  have hw3 : pScr + 1 + s.M.F + s.M.F < 2 ^ w := by wr_omega
+  have hw4' : pScr + 1 + s.M.F + s.M.F + s.M.F < 2 ^ w := by wr_omega
+  have hw5 : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F < 2 ^ w := by wr_omega
+  have hw6 : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F < 2 ^ w := by wr_omega
+  have hW_fit : pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F + 14 * s.M.F < 2 ^ w := by wr_omega
+  have hBuf_fit : pScr + (1 + 5 * s.M.F) < 2 ^ w := by wr_omega
   sep_apply block_split_scr pScr s.M.F
   sep_step -- work := ...
   sep_step from ⟨s.M, s.b, s.faces, s.ωs, s.vFaces⟩
@@ -2165,8 +2159,8 @@ theorem mapCompress_meets {w : ℕ} {p : Program} {f pass1P pass2P : ℕ}
   subst hnf1_eq
   obtain ⟨faces1, hfaces1_val, hfaces1_app, hfaces1_disj⟩ := hfaces1_ex
   have hvf1_eq : ∀ i : Fin s.b, vFaces1.getD i.1 0 = (faces1 i).1 := fun i => (hfaces1_val i).symm
-  have hOut_split : 1 + 5 * M1.F ≤ 1 + 5 * s.M.F := by omega
-  have hW_split : 14 * M1.F ≤ 14 * s.M.F := by omega
+  have hOut_split : 1 + 5 * M1.F ≤ 1 + 5 * s.M.F := by wr_omega
+  have hW_split : 14 * M1.F ≤ 14 * s.M.F := by wr_omega
   sep_apply block_split_le pOut (1 + 5 * M1.F) (1 + 5 * s.M.F) hOut_split
   sep_apply block_split_le (pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F)
     (14 * M1.F) (14 * s.M.F) hW_split
@@ -2174,19 +2168,19 @@ theorem mapCompress_meets {w : ℕ} {p : Program} {f pass1P pass2P : ℕ}
     with hM2_val hM2_le hχ2 hor2 hnode2 hadj2 hVcard2 hall_lab2 hvf2_l hfaces2_ex hnf2_eq
   subst hnf2_eq
   -- Reassemble `pOut` tail block and `pScr` block
-  have htail_eq : (1 + 5 * s.M.F) - (1 + 5 * M1.F) = 5 * (s.M.F - M1.F) := by omega
-  have htail_add : 5 * (M1.F - M2.F) + 5 * (s.M.F - M1.F) = 5 * (s.M.F - M2.F) := by omega
-  have htail_addr : pOut + (1 + 5 * M2.F) + 5 * (M1.F - M2.F) = pOut + (1 + 5 * M1.F) := by omega
+  have htail_eq : (1 + 5 * s.M.F) - (1 + 5 * M1.F) = 5 * (s.M.F - M1.F) := by wr_omega
+  have htail_add : 5 * (M1.F - M2.F) + 5 * (s.M.F - M1.F) = 5 * (s.M.F - M2.F) := by wr_omega
+  have htail_addr : pOut + (1 + 5 * M2.F) + 5 * (M1.F - M2.F) = pOut + (1 + 5 * M1.F) := by wr_omega
   rw [htail_eq, ← htail_addr]
   sep_apply block_merge_two (pOut + (1 + 5 * M2.F)) (5 * (M1.F - M2.F)) (5 * (s.M.F - M1.F))
   rw [htail_add]
   sep_apply baseMap_encode_le_block pScr M1
   sep_apply block_merge_two pScr (1 + 5 * M1.F) (5 * (s.M.F - M1.F))
-  have hbuf_eq : 1 + 5 * M1.F + 5 * (s.M.F - M1.F) = 1 + 5 * s.M.F := by omega
+  have hbuf_eq : 1 + 5 * M1.F + 5 * (s.M.F - M1.F) = 1 + 5 * s.M.F := by wr_omega
   rw [hbuf_eq]
   sep_apply block_merge_two (pScr + 1 + s.M.F + s.M.F + s.M.F + s.M.F + s.M.F)
     (14 * M1.F) (14 * s.M.F - 14 * M1.F)
-  have hwk_eq : 14 * M1.F + (14 * s.M.F - 14 * M1.F) = 14 * s.M.F := by omega
+  have hwk_eq : 14 * M1.F + (14 * s.M.F - 14 * M1.F) = 14 * s.M.F := by wr_omega
   rw [hwk_eq]
   sep_apply (block_split_scr pScr s.M.F).symm
   have hcomp : MapCompressed s M2 vFaces2 := by

@@ -302,7 +302,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
       ports0 hports0_nd hports0_app out.D1 out.Γ1
       (fun i => (out.hD_cyc i).1) (fun i j h => (out.hD_disj i j h).1)
       (fun i e he => let ⟨k, hk, _⟩ := rb.hcells_cov e ((out.hD_E i).1 e he); ⟨k, hk⟩)
-      (fun v hv => ((extra.hports_off_all ⟨0, by omega⟩).1 v hv).1)
+      (fun v hv => ((extra.hports_off_all ⟨0, by wr_omega⟩).1 v hv).1)
       (fun i => (out.hΓ_props i).1) (fun i => (out.hΓ_len4 i).1)
       (fun i => (out.hΓ_props i).2.2.2.2.1) (fun i => (out.hΓ_props i).2.2.2.2.2.2.1)
       (fun i => (out.hpieces i).1) (fun i => (out.hsep i).2.1) (fun i j hij => (out.hnest i j hij).1)
@@ -317,7 +317,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
       ports1 hports1_nd hports1_app out.D2 out.Γ2
       (fun i => (out.hD_cyc i).2) (fun i j h => (out.hD_disj i j h).2)
       (fun i e he => let ⟨k, hk, _⟩ := rb.hcells_cov e ((out.hD_E i).2 e he); ⟨k, hk⟩)
-      (fun v hv => ((extra.hports_off_all ⟨0, by omega⟩).2 v hv).2)
+      (fun v hv => ((extra.hports_off_all ⟨0, by wr_omega⟩).2 v hv).2)
       (fun i => (out.hΓ_props i).2.1) (fun i => (out.hΓ_len4 i).2)
       (fun i => (out.hΓ_props i).2.2.2.2.2.1) (fun i => (out.hΓ_props i).2.2.2.2.2.2.2)
       (fun i => (out.hpieces i).2) (fun i => (out.hsep i).2.2.2) (fun i j hij => (out.hnest i j hij).2)
@@ -481,7 +481,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
     (T.inner_outer_partition hR hCyl arcChoice
       (T.fullTrace_isCycle hR (hN.grounded r) (hN.avoids_center r)) (hN.separates r)).2.2.2.2.2.2.1 v hvs
   have hD_miss_Or : ∀ (o : Fin 2) (i : Fin (3 * n + 2)),
-      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; have := i.2; omega⟩
+      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; have := i.2; wr_omega⟩
       ∀ v ∈ ((sph o).D i).verts,
         v ∉ (T.outerSubgraph arcChoice (T.fullTrace hR (hN.grounded r_next) (hN.avoids_center r_next))).verts := by
     intro o i r_next v hvD hvO
@@ -498,7 +498,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
     refine ⟨hVout_eq_b0 ▸ (b₀.sites_out v hvs).1, fun o hvin => ?_⟩
     obtain ⟨z0, hsf0, hlz0⟩ := flag_of_appearsAround rb.houter hvs
     have hv_notD : v ∉ ((sph o).D top).verts := fun hvD =>
-      hD_miss_Or o top v hvD (hsites_in_O ⟨g.1 + 2 + top.1, by have := bandStep_g_room hn hc_room; omega⟩ v hvs)
+      hD_miss_Or o top v hvD (hsites_in_O ⟨g.1 + 2 + top.1, by have := bandStep_g_room hn hc_room; wr_omega⟩ v hvs)
     rcases fin2_cases o with rfl | rfl
     · rw [hsph0, cs0.hinsideV_eq top] at hvin; rw [hsph0, cs0.hD_eq] at hv_notD
       have hmiss : ∀ c ∈ out.Γ1 top, M.lab c ≠ some v := fun c hc hlc =>
@@ -541,7 +541,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
     · exact h01
     · exact h01.symm
     · exact (hne rfl).elim
-  have hforeign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by omega⟩,
+  have hforeign : ∀ o o' : Fin 2, o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by wr_omega⟩,
       ¬ (sph o).M.IsNode v ∧ ∀ cl ∈ (sph o).cells, v ∉ cl.verts := by
     intro o o' hne v hv
     rcases fin2_cases o with rfl | rfl <;> rcases fin2_cases o' with rfl | rfl
@@ -565,13 +565,13 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
     · exact (hne rfl).elim
   have henclose : ∀ o (i : Fin (3 * n + 2)) (_hi : i.1 < 3 * n),
       (∀ v ∈ (sph o).insideV i,
-        v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        v ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
       ∀ e ∈ (sph o).insideE i,
-        e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩).edges := by
+        e ∈ (T.ringInner hR arcChoice hN ⟨g.1 + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩).edges := by
     intro o i hi
-    let r_next' : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; omega⟩
-    have hr_eq : (⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; omega⟩ : Fin s) = r_next' :=
-      Fin.ext (by dsimp [r_next']; omega)
+    let r_next' : Fin s := ⟨g.1 + 2 + i.1, by have := bandStep_g_room hn hc_room; wr_omega⟩
+    have hr_eq : (⟨(c + Wall.lemma106L p + 1) + i.1 + 2, by have := bandStep_g_room hn hc_room; wr_omega⟩ : Fin s) = r_next' :=
+      Fin.ext (by dsimp [r_next']; wr_omega)
     rw [hr_eq]
     have hΓr_cyc := T.fullTrace_isCycle hR (hN.grounded r_next') (hN.avoids_center r_next')
     obtain ⟨_, hO_r_sub, _, _, _, hIO_rE, _, _, _⟩ := T.inner_outer_partition hR hCyl arcChoice hΓr_cyc (hN.separates r_next')
@@ -597,7 +597,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
         obtain ⟨⟨v1, hv1, hl1⟩, ⟨v2, hv2, hl2⟩⟩ := (out.hΓ_props i).2.2.2.2.1 c hc
         exact ⟨⟨v1, hD_miss_Or 0 i v1 (by rw [hsph0, cs0.hD_eq]; exact hv1), hl1⟩,
                ⟨v2, hD_miss_Or 0 i v2 (by rw [hsph0, cs0.hD_eq]; exact hv2), hl2⟩⟩
-      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by omega))
+      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by wr_omega))
         (out.Γ1 i) rb.f_open₁ (Or.inl rfl) hlab_off (out.hsep i).2.1
       rw [hsph0, cs0.hinsideV_eq i, cs0.hinsideE_eq i]
       exact ⟨fun v hv => by rcases hv with ⟨z, hz, hlz⟩ | ⟨k, hk, hvk⟩ | hvD; exact hen.1 z hz v hlz; exact (hen.2 k hk).1 v hvk; exact (out.hD_enc i).1 v hvD,
@@ -609,7 +609,7 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
         obtain ⟨⟨v1, hv1, hl1⟩, ⟨v2, hv2, hl2⟩⟩ := (out.hΓ_props i).2.2.2.2.2.1 c hc
         exact ⟨⟨v1, hD_miss_Or 1 i v1 (by rw [hsph1, cs1.hD_eq]; exact hv1), hl1⟩,
                ⟨v2, hD_miss_Or 1 i v2 (by rw [hsph1, cs1.hD_eq]; exact hv2), hl2⟩⟩
-      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by omega))
+      have hen := extra.hring_enclose r_next' (Fin.mk_lt_mk.mpr (by wr_omega))
         (out.Γ2 i) rb.f_open₂ (Or.inr rfl) hlab_off (out.hsep i).2.2.2
       rw [hsph1, cs1.hinsideV_eq i, cs1.hinsideE_eq i]
       exact ⟨fun v hv => by rcases hv with ⟨z, hz, hlz⟩ | ⟨k, hk, hvk⟩ | hvD; exact hen.1 z hz v hlz; exact (hen.2 k hk).1 v hvk; exact (out.hD_enc i).2 v hvD,
@@ -664,8 +664,8 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
       P.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} → 2 ≤ P.verts.length →
       P.first ∈ (sph o).ports →
       (∀ e ∈ P.edges, e ∈ (T.outerSubgraph arcChoice rc.Γ_g).edges ∨ e ∈ rc.emb.eEmb '' rect.E_rect) →
-      Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by omega⟩).verts} →
-      ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by omega⟩ := by
+      Disjoint {v | v ∈ P.verts} {v | v ∈ ((sph o).D ⟨0, by wr_omega⟩).verts} →
+      ∀ v ∈ P.verts, v ∈ (sph o).insideV ⟨0, by wr_omega⟩ := by
     intro o P hP hPlen hPf hPE hPdisj v hv
     have hPcov : ∀ e ∈ P.edges, ∃ k : Fin rb.surfCells.length, e ∈ rb.surfCells[k].edges :=
       fun e he => let ⟨k, hk, _⟩ := rb.hcells_cov e (hPE e he); ⟨k, hk⟩
@@ -675,13 +675,13 @@ theorem planarBandSphereBundle_explicit {S : Society} {R : Rendition} (T : Trace
       · obtain ⟨k, hk⟩ := hPcov _ (List.getElem_mem hj0); obtain ⟨_, _, hjoin⟩ := hP.2.2.2.2 ⟨j, hj0⟩
         obtain ⟨_, h1, h2⟩ := hcells_edges_S _ (List.getElem_mem k.2) _ hk; rw [List.getD_eq_getElem _ _ hj] at hjoin
         refine ⟨k, ?_⟩; rcases hjoin with ⟨ha, _⟩ | ⟨_, hb⟩; exact ha ▸ h1; exact hb ▸ h2
-      · have hpred : j - 1 < P.edges.length := by omega
+      · have hpred : j - 1 < P.edges.length := by wr_omega
         obtain ⟨k, hk⟩ := hPcov _ (List.getElem_mem hpred); obtain ⟨_, _, hjoin⟩ := hP.2.2.2.2 ⟨j - 1, hpred⟩
         obtain ⟨_, h1, h2⟩ := hcells_edges_S _ (List.getElem_mem k.2) _ hk
-        have hjeq : j - 1 + 1 = j := by omega
+        have hjeq : j - 1 + 1 = j := by wr_omega
         rw [hjeq, List.getD_eq_getElem _ _ hj] at hjoin
         refine ⟨k, ?_⟩; rcases hjoin with ⟨_, hb⟩ | ⟨ha, _⟩; exact hb ▸ h2; exact ha ▸ h1
-    obtain ⟨k, hvk⟩ := hv_cell; let lvl0 : Fin (3 * n + 2) := ⟨0, by omega⟩
+    obtain ⟨k, hvk⟩ := hv_cell; let lvl0 : Fin (3 * n + 2) := ⟨0, by wr_omega⟩
     rcases fin2_cases o with rfl | rfl
     · obtain ⟨z0, hsf0, hlz0⟩ := flag_of_appearsAround hports0_app (hcs0_ports ▸ hPf)
       have hPdisj1 : Disjoint {v | v ∈ P.verts} {v | v ∈ (out.D1 lvl0).verts} := by rwa [hsph0, cs0.hD_eq] at hPdisj

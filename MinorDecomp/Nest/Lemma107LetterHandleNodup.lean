@@ -100,21 +100,21 @@ theorem IsInR_ne {φ ψ : Fin 2} (h : φ ≠ ψ) {v : ℕ} (hφ : su.IsInR φ v)
     False := by
   have hφ2 := φ.2
   have hψ2 := ψ.2
-  obtain rfl | rfl : φ = 0 ∨ φ = 1 := by omega
-  · obtain rfl : ψ = 1 := by omega
+  obtain rfl | rfl : φ = 0 ∨ φ = 1 := by wr_omega
+  · obtain rfl : ψ = 1 := by wr_omega
     exact su.IsInR_disj hφ hψ
-  · obtain rfl : ψ = 0 := by omega
+  · obtain rfl : ψ = 0 := by wr_omega
     exact su.IsInR_disj hψ hφ
 
 /-- The two sides of a rectangle are pushed from its strip. -/
 theorem side_inR {φ : Fin 2} {v : ℕ} (hv : v ∈ su.Rs φ ∨ v ∈ su.Ls φ) : su.IsInR φ v := by
   rcases hv with hv | hv
   · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    have hP := su.ext.hst_paths φ ⟨8 * n - 2, by omega⟩
+    have hP := su.ext.hst_paths φ ⟨8 * n - 2, by wr_omega⟩
     exact ⟨u, (su.ext.st φ).hrails_V _ u ((Path.mem_inner_iff hP.2.1 hP.1 u).mp
       ((su.prep.rect φ).hR_sub u hu)).1, rfl⟩
   · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    have hP := su.ext.hst_paths φ ⟨1, by omega⟩
+    have hP := su.ext.hst_paths φ ⟨1, by wr_omega⟩
     exact ⟨u, (su.ext.st φ).hrails_V _ u ((Path.mem_inner_iff hP.2.1 hP.1 u).mp
       ((su.prep.rect φ).hL_sub u hu)).1, rfl⟩
 
@@ -158,13 +158,13 @@ theorem legY_mem {φ : Fin 2} {k : Fin (8 * n)} {v : ℕ} (hv : v ∈ (su.legY �
 theorem legX_ring {φ : Fin 2} {k : Fin (8 * n)} {v : ℕ} (hv : v ∈ (su.legX φ k).verts)
     (hC : v ∈ (C (su.ring (letterEx n))).verts) :
     v = (su.radX φ k).verts[su.cyc.ax (letterEx n) φ k]'(by
-      have := su.ax_lt_fX (letterEx n) φ k; have := su.fX_lt φ k; omega) := by
+      have := su.ax_lt_fX (letterEx n) φ k; have := su.fX_lt φ k; wr_omega) := by
   have h1 := su.ax_lt_fX (letterEx n) φ k
   obtain ⟨t, ht1, ht2, ht, rfl⟩ :=
     (Path.mem_subpath_verts_iff (le_of_lt h1) (su.fX_lt φ k) v).mp hv
   rcases Nat.lt_or_ge (su.cyc.ax (letterEx n) φ k) t with h | h
   · exact absurd hC (su.X_off (letterEx n) φ k ht h (le_trans ht2 (su.fX_le φ k)))
-  · have : t = su.cyc.ax (letterEx n) φ k := by omega
+  · have : t = su.cyc.ax (letterEx n) φ k := by wr_omega
     subst this
     rfl
 
@@ -172,13 +172,13 @@ theorem legX_ring {φ : Fin 2} {k : Fin (8 * n)} {v : ℕ} (hv : v ∈ (su.legX 
 theorem legY_ring {φ : Fin 2} {k : Fin (8 * n)} {v : ℕ} (hv : v ∈ (su.legY φ k).verts)
     (hC : v ∈ (C (su.ring (letterEx n))).verts) :
     v = (su.radY φ k).verts[su.cyc.ay (letterEx n) φ k]'(by
-      have := su.ay_lt_fY (letterEx n) φ k; have := su.fY_lt φ k; omega) := by
+      have := su.ay_lt_fY (letterEx n) φ k; have := su.fY_lt φ k; wr_omega) := by
   have h1 := su.ay_lt_fY (letterEx n) φ k
   obtain ⟨t, ht1, ht2, ht, rfl⟩ :=
     (Path.mem_subpath_verts_iff (le_of_lt h1) (su.fY_lt φ k) v).mp hv
   rcases Nat.lt_or_ge (su.cyc.ay (letterEx n) φ k) t with h | h
   · exact absurd hC (su.Y_off (letterEx n) φ k ht h (le_trans ht2 (su.fY_le φ k)))
-  · have : t = su.cyc.ay (letterEx n) φ k := by omega
+  · have : t = su.cyc.ay (letterEx n) φ k := by wr_omega
     subst this
     rfl
 
@@ -506,11 +506,11 @@ theorem bank_X0 (x : ℕ) :
   have hp := su.ends_pos 0
   have ho := su.ends_order 0
   have hX := letterBank_count (l := su.Xb 0) (e₁ := su.b3p) (m₁ := max (su.pwA 0) (su.pcA 0))
-    (m₂ := min (su.pwB 0) (su.pcB 0)) (e₂ := su.b0p) (by simp only [b3p]; omega)
-    (by simp only [b3p]; omega) (by omega) (by simp only [b0p]; omega)
-    (by simp only [b0p]; omega) x
-  rw [Xb_first, Xb_last, letterSlice_single (by simp only [b3p]; omega),
-    letterSlice_single (by simp only [b0p]; omega)] at hX
+    (m₂ := min (su.pwB 0) (su.pcB 0)) (e₂ := su.b0p) (by simp only [b3p]; wr_omega)
+    (by simp only [b3p]; wr_omega) (by wr_omega) (by simp only [b0p]; wr_omega)
+    (by simp only [b0p]; wr_omega) x
+  rw [Xb_first, Xb_last, letterSlice_single (by simp only [b3p]; wr_omega),
+    letterSlice_single (by simp only [b0p]; wr_omega)] at hX
   have hmin : (letterSlice (su.Xb 0) (su.b3p + 1) (su.pwA 0 + 1)).count x +
       (letterSlice (su.Xb 0) (su.b3p + 1) (su.pcA 0 + 1)).count x =
       (letterSlice (su.Xb 0) (su.b3p + 1) (max (su.pwA 0) (su.pcA 0) + 1)).count x :=
@@ -519,7 +519,7 @@ theorem bank_X0 (x : ℕ) :
       (letterSlice (su.Xb 0) (su.pcB 0) su.b0p).count x =
       (letterSlice (su.Xb 0) (min (su.pwB 0) (su.pcB 0)) su.b0p).count x :=
     letterSlice_count_max _ _ _ _
-  omega
+  wr_omega
 
 theorem bank_X1 (x : ℕ) :
     [su.x1' 1].count x + (letterSlice (su.Xb 1) 1 su.b1p).count x +
@@ -534,11 +534,11 @@ theorem bank_X1 (x : ℕ) :
   have hp := su.ends_pos 1
   have ho := su.ends_order 1
   have hX := letterBank_count (l := su.Xb 1) (e₁ := su.b1p) (m₁ := max (su.pwA 1) (su.pcA 1))
-    (m₂ := min (su.pwB 1) (su.pcB 1)) (e₂ := su.b6p) (by simp only [b1p]; omega)
-    (by simp only [b1p]; omega) (by omega) (by simp only [b6p]; omega)
-    (by simp only [b6p]; omega) x
-  rw [Xb_first, Xb_last, letterSlice_single (by simp only [b1p]; omega),
-    letterSlice_single (by simp only [b6p]; omega)] at hX
+    (m₂ := min (su.pwB 1) (su.pcB 1)) (e₂ := su.b6p) (by simp only [b1p]; wr_omega)
+    (by simp only [b1p]; wr_omega) (by wr_omega) (by simp only [b6p]; wr_omega)
+    (by simp only [b6p]; wr_omega) x
+  rw [Xb_first, Xb_last, letterSlice_single (by simp only [b1p]; wr_omega),
+    letterSlice_single (by simp only [b6p]; wr_omega)] at hX
   have hmin : (letterSlice (su.Xb 1) (su.b1p + 1) (su.pwA 1 + 1)).count x +
       (letterSlice (su.Xb 1) (su.b1p + 1) (su.pcA 1 + 1)).count x =
       (letterSlice (su.Xb 1) (su.b1p + 1) (max (su.pwA 1) (su.pcA 1) + 1)).count x :=
@@ -547,7 +547,7 @@ theorem bank_X1 (x : ℕ) :
       (letterSlice (su.Xb 1) (su.pcB 1) su.b6p).count x =
       (letterSlice (su.Xb 1) (min (su.pwB 1) (su.pcB 1)) su.b6p).count x :=
     letterSlice_count_max _ _ _ _
-  omega
+  wr_omega
 
 theorem bank_Y0 (x : ℕ) :
     [su.yR' 0].count x + (letterSlice (su.Yb 0) 1 su.b7p).count x +
@@ -562,11 +562,11 @@ theorem bank_Y0 (x : ℕ) :
   have hp := su.ends_pos 0
   have ho := su.ends_order 0
   have hY := letterBank_count (l := su.Yb 0) (e₁ := su.b7p) (m₁ := max (su.qwB 0) (su.qcB 0))
-    (m₂ := min (su.qwA 0) (su.qcA 0)) (e₂ := su.b4p) (by simp only [b7p]; omega)
-    (by simp only [b7p]; omega) (by omega) (by simp only [b4p]; omega)
-    (by simp only [b4p]; omega) x
-  rw [Yb_first, Yb_last, letterSlice_single (by simp only [b7p]; omega),
-    letterSlice_single (by simp only [b4p]; omega)] at hY
+    (m₂ := min (su.qwA 0) (su.qcA 0)) (e₂ := su.b4p) (by simp only [b7p]; wr_omega)
+    (by simp only [b7p]; wr_omega) (by wr_omega) (by simp only [b4p]; wr_omega)
+    (by simp only [b4p]; wr_omega) x
+  rw [Yb_first, Yb_last, letterSlice_single (by simp only [b7p]; wr_omega),
+    letterSlice_single (by simp only [b4p]; wr_omega)] at hY
   have hmin : (letterSlice (su.Yb 0) (su.b7p + 1) (su.qwB 0 + 1)).count x +
       (letterSlice (su.Yb 0) (su.b7p + 1) (su.qcB 0 + 1)).count x =
       (letterSlice (su.Yb 0) (su.b7p + 1) (max (su.qwB 0) (su.qcB 0) + 1)).count x :=
@@ -575,7 +575,7 @@ theorem bank_Y0 (x : ℕ) :
       (letterSlice (su.Yb 0) (su.qcA 0) su.b4p).count x =
       (letterSlice (su.Yb 0) (min (su.qwA 0) (su.qcA 0)) su.b4p).count x :=
     letterSlice_count_max _ _ _ _
-  omega
+  wr_omega
 
 theorem bank_Y1 (x : ℕ) :
     [su.yR' 1].count x + (letterSlice (su.Yb 1) 1 su.b5p).count x +
@@ -590,11 +590,11 @@ theorem bank_Y1 (x : ℕ) :
   have hp := su.ends_pos 1
   have ho := su.ends_order 1
   have hY := letterBank_count (l := su.Yb 1) (e₁ := su.b5p) (m₁ := max (su.qwB 1) (su.qcB 1))
-    (m₂ := min (su.qwA 1) (su.qcA 1)) (e₂ := su.b2p) (by simp only [b5p]; omega)
-    (by simp only [b5p]; omega) (by omega) (by simp only [b2p]; omega)
-    (by simp only [b2p]; omega) x
-  rw [Yb_first, Yb_last, letterSlice_single (by simp only [b5p]; omega),
-    letterSlice_single (by simp only [b2p]; omega)] at hY
+    (m₂ := min (su.qwA 1) (su.qcA 1)) (e₂ := su.b2p) (by simp only [b5p]; wr_omega)
+    (by simp only [b5p]; wr_omega) (by wr_omega) (by simp only [b2p]; wr_omega)
+    (by simp only [b2p]; wr_omega) x
+  rw [Yb_first, Yb_last, letterSlice_single (by simp only [b5p]; wr_omega),
+    letterSlice_single (by simp only [b2p]; wr_omega)] at hY
   have hmin : (letterSlice (su.Yb 1) (su.b5p + 1) (su.qwB 1 + 1)).count x +
       (letterSlice (su.Yb 1) (su.b5p + 1) (su.qcB 1 + 1)).count x =
       (letterSlice (su.Yb 1) (su.b5p + 1) (max (su.qwB 1) (su.qcB 1) + 1)).count x :=
@@ -603,7 +603,7 @@ theorem bank_Y1 (x : ℕ) :
       (letterSlice (su.Yb 1) (su.qcA 1) su.b2p).count x =
       (letterSlice (su.Yb 1) (min (su.qwA 1) (su.qcA 1)) su.b2p).count x :=
     letterSlice_count_max _ _ _ _
-  omega
+  wr_omega
 
 /-- The list of all labels, written out. -/
 theorem labels_all : ch.labels.all =
@@ -639,9 +639,9 @@ theorem labels_nodup : ch.labels.all.Nodup := by
         [g].count x + [h].count x := by
     intro a b c d e f g h
     simp only [List.count_cons, List.count_nil]
-    omega
+    wr_omega
   rw [e, e]
-  omega
+  wr_omega
 
 end Chords
 

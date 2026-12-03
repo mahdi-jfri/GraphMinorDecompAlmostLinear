@@ -32,14 +32,14 @@ theorem l108BlkW_length (πw sw : List ℕ) (t r : ℕ) : (l108BlkW πw sw t r).
   simp [l108BlkW]
 
 theorem l108BlkW_getElem_lt {πw sw : List ℕ} {t r i : ℕ} (hi : i < r) :
-    (l108BlkW πw sw t r)[i]'(by rw [l108BlkW_length]; omega) = sw.getD i 0 - sw.getD 0 0 := by
+    (l108BlkW πw sw t r)[i]'(by rw [l108BlkW_length]; wr_omega) = sw.getD i 0 - sw.getD 0 0 := by
   simp [l108BlkW, hi]
 
 theorem l108BlkW_getElem_ge {πw sw : List ℕ} {t r j : ℕ} (hj : j < r) :
-    (l108BlkW πw sw t r)[r + j]'(by rw [l108BlkW_length]; omega) =
+    (l108BlkW πw sw t r)[r + j]'(by rw [l108BlkW_length]; wr_omega) =
       t / 2 + πw.getD (sw.getD (r - 1 - j) 0) 0 - sw.getD 0 0 := by
   simp only [l108BlkW, List.getElem_ofFn]
-  rw [ite_eq_right (by omega), show 2 * r - 1 - (r + j) = r - 1 - j by omega]
+  rw [ite_eq_right (by wr_omega), show 2 * r - 1 - (r + j) = r - 1 - j by wr_omega]
 
 /-- The block radial paths: the red ends `sw[i] - sw[0]`, then the blue ends
 `t/2 + πw[sw[r - 1 - j]] - sw[0]`. The argument `h` is `t / 2`. -/
@@ -74,7 +74,7 @@ theorem l108BlkP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     Meets w p f ((l108BlkPSpec w).withCost fun x _ => 80 * x.2.1.length + 40) := by
   sep_enter ⟨πw, sw, t⟩ with hw hr hsw hπb hpw hswP hdst
   have hWl : (l108BlkW πw sw t sw.length).length = 2 * sw.length := l108BlkW_length _ _ _ _
-  have h0 : sw.getD 0 0 = sw[0] := List.getD_eq_getElem _ _ (by omega)
+  have h0 : sw.getD 0 0 = sw[0] := List.getD_eq_getElem _ _ (by wr_omega)
   sep_apply (show Assn.free dst (2 * sw.length) = Assn.list dst
       ((l108BlkW πw sw t sw.length).take 0 ++ (List.replicate (2 * sw.length) 0).drop 0) by
     simp [Assn.free])
@@ -84,31 +84,31 @@ theorem l108BlkP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     [Assn.list pw πw, Assn.list swP sw,
       Assn.list dst ((l108BlkW πw sw t sw.length).take i ++
         (List.replicate (2 * sw.length) 0).drop i)]⟩) with a0
-  · have hv : (l108BlkW πw sw t sw.length)[i]'(by omega) = sw[i] - sw[0] := by
+  · have hv : (l108BlkW πw sw t sw.length)[i]'(by wr_omega) = sw[i] - sw[0] := by
       rw [l108BlkW_getElem_lt hhi, h0, List.getD_eq_getElem _ _ hhi]
     sep_run
-    exact set_take_append_drop (by omega) (by simp; omega) hv
+    exact set_take_append_drop (by wr_omega) (by simp; wr_omega) hv
   · sep_for (fun j (st : ℕ × ℕ × ℕ) =>
       ⟨[pw, swP, t / 2, sw.length, dst, sw[0], sw.length, st.1, j, st.2.1, st.2.2],
       j ≤ sw.length, 32 * (sw.length - j) + 2,
       [Assn.list pw πw, Assn.list swP sw,
         Assn.list dst ((l108BlkW πw sw t sw.length).take (sw.length + j) ++
           (List.replicate (2 * sw.length) 0).drop (sw.length + j))]⟩) with ⟨a1, k0, b0⟩
-    · have hk' : sw.length - 1 - j < sw.length := by omega
+    · have hk' : sw.length - 1 - j < sw.length := by wr_omega
       have ha' : sw[sw.length - 1 - j] < πw.length := hsw _ (List.getElem_mem _)
       have hb' : t / 2 + πw[sw[sw.length - 1 - j]] < 2 ^ w := hπb _ (List.getElem_mem _)
-      have hv : (l108BlkW πw sw t sw.length)[sw.length + j]'(by omega) =
+      have hv : (l108BlkW πw sw t sw.length)[sw.length + j]'(by wr_omega) =
           t / 2 + πw[sw[sw.length - 1 - j]] - sw[0] := by
         rw [l108BlkW_getElem_ge hhi, h0, List.getD_eq_getElem _ _ hk',
           List.getD_eq_getElem _ _ ha']
       sep_run
-      exact set_take_append_drop (by omega) (by simp; omega) (by rw [hv, hb]; subst hk; rfl)
+      exact set_take_append_drop (by wr_omega) (by simp; wr_omega) (by rw [hv, hb]; subst hk; rfl)
     · sep_apply (show Assn.list dst
           (List.take (sw.length + sw.length) (l108BlkW πw sw t sw.length) ++
             List.drop (sw.length + sw.length) (List.replicate (2 * sw.length) 0)) =
           Assn.list dst (l108BlkW πw sw t sw.length) by
-        rw [show sw.length + sw.length = (l108BlkW πw sw t sw.length).length by omega,
-          List.take_length, List.drop_eq_nil_of_le (by simp; omega), List.append_nil])
+        rw [show sw.length + sw.length = (l108BlkW πw sw t sw.length).length by wr_omega,
+          List.take_length, List.drop_eq_nil_of_le (by simp; wr_omega), List.append_nil])
       sep_run
 
 /-! ## The radial path pairs of the guards -/
@@ -119,7 +119,7 @@ theorem l108_set2 {l : List ℕ} {i : ℕ} (hl : l.length = i) (m a b : ℕ) :
   subst hl
   rw [List.set_append_right _ _ (le_refl _), Nat.sub_self, List.replicate_succ,
     List.set_cons_zero, List.set_append_right _ _ (by simp), show l.length + 1 - l.length = 1 by
-    omega, List.replicate_succ]
+    wr_omega, List.replicate_succ]
   simp
 
 theorem l108GPairW_take_succ (πw gw : List ℕ) (t s0 j : ℕ) (hj : j < gw.length) :
@@ -132,7 +132,7 @@ theorem l108GPairW_length (πw gw : List ℕ) (t s0 : ℕ) :
     (l108GPairW πw gw t s0).length = 2 * gw.length := by
   induction gw with
   | nil => simp [l108GPairW]
-  | cons g gw ih => simp [l108GPairW] at ih ⊢; omega
+  | cons g gw ih => simp [l108GPairW] at ih ⊢; wr_omega
 
 /-- The radial path pairs of the guards: for each guard `g` the words `(g + t - s0) % t` and
 `t / 2 + πw[g] - s0`. The argument `h` is `t / 2`. -/
@@ -174,10 +174,10 @@ theorem l108GPairP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   · obtain ⟨hg1, hg2⟩ := hgw _ (List.getElem_mem hhi)
     have hb' : t / 2 + πw[gw[j]] < 2 ^ w := hπb _ (List.getElem_mem _)
     have hpl : (l108GPairW πw (gw.take j) t s0).length = j + j := by
-      rw [l108GPairW_length, List.length_take]; omega
+      rw [l108GPairW_length, List.length_take]; wr_omega
     have hnext := l108_set2 hpl (2 * (gw.length - (j + 1))) ((gw[j] + t - s0) % t)
       (t / 2 + πw[gw[j]] - s0)
-    rw [show 2 * (gw.length - (j + 1)) + 2 = 2 * (gw.length - j) by omega] at hnext
+    rw [show 2 * (gw.length - (j + 1)) + 2 = 2 * (gw.length - j) by wr_omega] at hnext
     have htk := l108GPairW_take_succ πw gw t s0 j hhi
     rw [List.getD_eq_getElem _ _ hg1] at htk
     sep_run
@@ -267,11 +267,11 @@ theorem l108MarkR_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       by_cases hc : L108Between lo hi (base + i) <;> simp [hc]
     rw [hstep]
     sep_run
-    · have hc : L108Between lo hi (base + i) = true := by simp [L108Between]; omega
+    · have hc : L108Between lo hi (base + i) = true := by simp [L108Between]; wr_omega
       simp only [hc, ↓reduceIte, ← List.append_assoc]
       exact l108MarkL_set _
     all_goals
-      have hc : L108Between lo hi (base + i) = false := by simp [L108Between]; omega
+      have hc : L108Between lo hi (base + i) = false := by simp [L108Between]; wr_omega
       simp only [hc, Bool.false_eq_true, ↓reduceIte, List.append_nil]
   · sep_run
 
@@ -315,11 +315,11 @@ theorem l108MarkA_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       by_cases hc : L108Between lo hi as[j] <;> simp [hc]
     rw [hstep]
     sep_run
-    · have hc : L108Between lo hi as[j] = true := by simp [L108Between]; omega
+    · have hc : L108Between lo hi as[j] = true := by simp [L108Between]; wr_omega
       simp only [hc, ↓reduceIte, ← List.append_assoc]
       exact l108MarkL_set _
     all_goals
-      have hc : L108Between lo hi as[j] = false := by simp [L108Between]; omega
+      have hc : L108Between lo hi as[j] = false := by simp [L108Between]; wr_omega
       simp only [hc, Bool.false_eq_true, ↓reduceIte, List.append_nil]
   · sep_apply (show Assn.list mk (l108MarkL t (vs ++ (as.take as.length).filter
         (L108Between lo hi))) = Assn.list mk (l108MarkL t (vs ++ as.filter (L108Between lo hi))) by
@@ -420,14 +420,14 @@ theorem l108GapW_eq (πw sw gw : List ℕ) {t x : ℕ} (r o : ℕ) (ht : 2 ∣ t
     apply List.map_congr_left
     intro i hi
     rw [List.mem_range] at hi
-    by_cases ho : o = 0 <;> simp only [ho, ↓reduceIte] <;> omega
+    by_cases ho : o = 0 <;> simp only [ho, ↓reduceIte] <;> wr_omega
   have hblue : l108BlueLegW t x (sw.getD 0 0) o =
       (List.range x).map (l108BlueBase t x (sw.getD 0 0) o + ·) := by
     unfold l108BlueLegW l108BlueBase
     apply List.map_congr_left
     intro j hj
     rw [List.mem_range] at hj
-    by_cases ho : o = 0 <;> simp only [ho, ↓reduceIte] <;> omega
+    by_cases ho : o = 0 <;> simp only [ho, ↓reduceIte] <;> wr_omega
   unfold l108GapW l108GapList
   apply List.filter_congr
   intro k _

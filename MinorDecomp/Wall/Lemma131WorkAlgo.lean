@@ -96,20 +96,20 @@ public lemma mapSubFacesFold_getD (idxs cFace otn : List ℕ) (nC : ℕ)
         otn.getD (cFace.getD (idxs.getD t 0) 0) 0 := by
   intro k
   induction k with
-  | zero => intro _ t ht; omega
+  | zero => intro _ t ht; wr_omega
   | succ m ih =>
     intro hm t ht
-    have hml : m < idxs.length := by omega
+    have hml : m < idxs.length := by wr_omega
     have hlen := mapSubFacesFold_length idxs cFace otn nC m
     have hi_lt : idxs.getD t 0 < nC := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hlt _ (List.getElem_mem (by omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hlt _ (List.getElem_mem (by wr_omega))
     simp only [mapSubFacesFold]
     by_cases heq : idxs.getD m 0 = idxs.getD t 0
     · rw [heq, List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hi_lt), List.getElem_set_self]
     · have htm : t ≠ m := fun h => heq (by rw [h])
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hi_lt), List.getElem_set_ne heq,
           ← List.getD_eq_getElem _ _ (by rw [hlen]; exact hi_lt)]
-      exact ih (by omega) t (by omega)
+      exact ih (by wr_omega) t (by wr_omega)
 
 lemma workVertsPref_length_le (inZ wVMark : List ℕ) (k : ℕ) :
     (workVertsPref inZ wVMark k).length ≤ k := by
@@ -140,7 +140,7 @@ public lemma vToWorkFold_getD_eq (inZ wVMark : List ℕ) (nG : ℕ) :
       (vToWorkFold inZ wVMark nG k).getD v 0 = (workVertsPref inZ wVMark k).idxOf v := by
     intro k
     induction k with
-    | zero => intro _ v hv; omega
+    | zero => intro _ v hv; wr_omega
     | succ m ih =>
       intro hm v hvm hmem
       have hlen := vToWorkFold_length inZ wVMark nG m
@@ -150,22 +150,22 @@ public lemma vToWorkFold_getD_eq (inZ wVMark : List ℕ) (nG : ℕ) :
       · rw [ite_eq_left hc] at hws ⊢
         by_cases hvm' : v = m
         · subst hvm'
-          rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_self, hws]
+          rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_self, hws]
           have hnot : v ∉ workVertsPref inZ wVMark v := by
-            intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); omega
+            intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); wr_omega
           rw [List.idxOf_append_of_notMem hnot, List.idxOf_cons_self, Nat.add_zero]
-        · rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_ne (Ne.symm hvm'),
-              ← List.getD_eq_getElem _ _ (by rw [hlen]; omega), hws]
+        · rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_ne (Ne.symm hvm'),
+              ← List.getD_eq_getElem _ _ (by rw [hlen]; wr_omega), hws]
           rw [hws] at hmem
           have hm' : v ∈ workVertsPref inZ wVMark m := by
             rcases List.mem_append.mp hmem with h | h
             · exact h
             · simp only [List.mem_singleton] at h; exact (hvm' h).elim
-          rw [List.idxOf_append_of_mem hm', ih (by omega) v (by omega) hm']
+          rw [List.idxOf_append_of_mem hm', ih (by wr_omega) v (by wr_omega) hm']
       · rw [ite_eq_right hc] at hws ⊢
         rw [hws] at hmem ⊢
         have hltm : v < m := List.mem_range.mp (List.mem_of_mem_filter hmem)
-        exact ih (by omega) v hltm hmem
+        exact ih (by wr_omega) v hltm hmem
   intro v hv
   exact hinv nG le_rfl v (List.mem_range.mp (List.mem_of_mem_filter hv)) hv
 
@@ -198,7 +198,7 @@ public lemma eToWorkFold_getD_eq (wEOwner : List ℕ) (mG : ℕ) :
       (eToWorkFold wEOwner mG k).getD e 0 = (workEdgesPref wEOwner k).idxOf e := by
     intro k
     induction k with
-    | zero => intro _ e he; omega
+    | zero => intro _ e he; wr_omega
     | succ m ih =>
       intro hm e hem hmem
       have hlen := eToWorkFold_length wEOwner mG m
@@ -208,22 +208,22 @@ public lemma eToWorkFold_getD_eq (wEOwner : List ℕ) (mG : ℕ) :
       · rw [ite_eq_left hc] at hws ⊢
         by_cases hem' : e = m
         · subst hem'
-          rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_self, hws]
+          rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_self, hws]
           have hnot : e ∉ workEdgesPref wEOwner e := by
-            intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); omega
+            intro h; have := List.mem_range.mp (List.mem_of_mem_filter h); wr_omega
           rw [List.idxOf_append_of_notMem hnot, List.idxOf_cons_self, Nat.add_zero]
-        · rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_ne (Ne.symm hem'),
-              ← List.getD_eq_getElem _ _ (by rw [hlen]; omega), hws]
+        · rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_ne (Ne.symm hem'),
+              ← List.getD_eq_getElem _ _ (by rw [hlen]; wr_omega), hws]
           rw [hws] at hmem
           have hm' : e ∈ workEdgesPref wEOwner m := by
             rcases List.mem_append.mp hmem with h | h
             · exact h
             · simp only [List.mem_singleton] at h; exact (hem' h).elim
-          rw [List.idxOf_append_of_mem hm', ih (by omega) e (by omega) hm']
+          rw [List.idxOf_append_of_mem hm', ih (by wr_omega) e (by wr_omega) hm']
       · rw [ite_eq_right hc] at hws ⊢
         rw [hws] at hmem ⊢
         have hltm : e < m := List.mem_range.mp (List.mem_of_mem_filter hmem)
-        exact ih (by omega) e hltm hmem
+        exact ih (by wr_omega) e hltm hmem
   intro e he
   exact hinv mG le_rfl e (List.mem_range.mp (List.mem_of_mem_filter he)) he
 
@@ -302,13 +302,13 @@ public theorem filterSubCellsAndFaces_meets {w : ℕ} {p : Program} {f : ℕ} (h
      [Assn.list pIdxs idxs, Assn.list pF cFace, Assn.list pSide side, Assn.list pOTN otn,
       Assn.list pOutI (filterSubCellsPref idxs cFace side t ++ D.drop (filterSubCellsPref idxs cFace side t).length),
       Assn.list pOutF (mapSubFacesFold idxs cFace otn cFace.length t)]⟩) with st
-  · have ht : t < idxs.length := by omega
+  · have ht : t < idxs.length := by wr_omega
     let i0 := idxs[t]'ht
     have hi0_g : idxs.getD t 0 = i0 := List.getD_eq_getElem _ _ ht
     have ⟨hi0_lt, hfc_s, hfc_o⟩ := hok i0 (List.getElem_mem ht)
     have hkle := filterSubCellsPref_length_le idxs cFace side t
     have hcurI_l : (filterSubCellsPref idxs cFace side t ++ D.drop (filterSubCellsPref idxs cFace side t).length).length =
-        idxs.length := by simp [hDlen]; omega
+        idxs.length := by simp [hDlen]; wr_omega
     have hcurF_l : (mapSubFacesFold idxs cFace otn cFace.length t).length = cFace.length :=
       mapSubFacesFold_length idxs cFace otn cFace.length t
     have hfc_g : cFace[i0]'hi0_lt = cFace.getD i0 0 := (List.getD_eq_getElem _ _ hi0_lt).symm
@@ -329,7 +329,7 @@ public theorem filterSubCellsAndFaces_meets {w : ℕ} {p : Program} {f : ℕ} (h
           (filterSubCellsPref idxs cFace side t).length i0 =
           filterSubCellsPref idxs cFace side (t + 1) ++ D.drop (filterSubCellsPref idxs cFace side (t + 1)).length := by
         have h1 := list_set_pref_at_emit (D := D) (pref := filterSubCellsPref idxs cFace side t)
-          (i := (filterSubCellsPref idxs cFace side t).length) (v := i0) rfl (by rw [hDlen]; omega)
+          (i := (filterSubCellsPref idxs cFace side t).length) (v := i0) rfl (by rw [hDlen]; wr_omega)
         rw [h1, hk1]; simp
       have hlen1 : (filterSubCellsPref idxs cFace side (t + 1)).length = (filterSubCellsPref idxs cFace side t).length + 1 := by
         rw [hk1]; simp
@@ -410,13 +410,13 @@ public theorem collectWorkVerts_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
      [Assn.list pZ inZ, Assn.list pM wVMark,
       Assn.list pOut (workVertsPref inZ wVMark v ++ D.drop (workVertsPref inZ wVMark v).length),
       Assn.list pVTW (vToWorkFold inZ wVMark nG v)]⟩) with st
-  · have hv : v < nG := by omega
+  · have hv : v < nG := by wr_omega
     have hle := workVertsPref_length_le inZ wVMark v
     have hcurO_l : (workVertsPref inZ wVMark v ++ D.drop (workVertsPref inZ wVMark v).length).length = nG := by
-      simp [hDlen]; omega
+      simp [hDlen]; wr_omega
     have hcurV_l : (vToWorkFold inZ wVMark nG v).length = nG := vToWorkFold_length inZ wVMark nG v
     have hz_g : inZ[v]'hv = inZ.getD v 0 := (List.getD_eq_getElem _ _ hv).symm
-    have hm_g : wVMark[v]'(by omega) = wVMark.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hm_g : wVMark[v]'(by wr_omega) = wVMark.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; rw [hz_g]
     sep_step -- if z == 0
     · have hz0 : inZ.getD v 0 = 0 := hcond; clear hcond
@@ -438,7 +438,7 @@ public theorem collectWorkVerts_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
             (workVertsPref inZ wVMark v).length v =
             workVertsPref inZ wVMark (v + 1) ++ D.drop (workVertsPref inZ wVMark (v + 1)).length := by
           have h1 := list_set_pref_at_emit (D := D) (pref := workVertsPref inZ wVMark v)
-            (i := (workVertsPref inZ wVMark v).length) (v := v) rfl (by rw [hDlen]; omega)
+            (i := (workVertsPref inZ wVMark v).length) (v := v) rfl (by rw [hDlen]; wr_omega)
           rw [h1, hw1]; simp
         have hlen1 : (workVertsPref inZ wVMark (v + 1)).length = (workVertsPref inZ wVMark v).length + 1 := by
           rw [hw1]; simp
@@ -522,22 +522,22 @@ public theorem collectWorkEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
       Assn.list pOut (workEdgesPref wEOwner e ++ D.drop (workEdgesPref wEOwner e).length),
       Assn.list pETW (eToWorkFold wEOwner mG e),
       Assn.list pEWOw (workEdgeOwners wEOwner e ++ D.drop (workEdgesPref wEOwner e).length)]⟩) with st
-  · have he : e < mG := by omega
+  · have he : e < mG := by wr_omega
     have hle := workEdgesPref_length_le wEOwner e
     have hcurO_l : (workEdgesPref wEOwner e ++ D.drop (workEdgesPref wEOwner e).length).length = mG := by
-      simp [hDlen]; omega
+      simp [hDlen]; wr_omega
     have hcurE_l : (eToWorkFold wEOwner mG e).length = mG := eToWorkFold_length wEOwner mG e
     have hcurW_l : (workEdgeOwners wEOwner e ++ D.drop (workEdgesPref wEOwner e).length).length = mG := by
       rw [List.length_append, List.length_drop, hDlen,
           show (workEdgeOwners wEOwner e).length = (workEdgesPref wEOwner e).length by simp [workEdgeOwners]]
-      omega
+      wr_omega
     have how_g : wEOwner[e]'he = wEOwner.getD e 0 := (List.getD_eq_getElem _ _ he).symm
     sep_step; rw [how_g]
     sep_step -- if ow == 0
     · have hw1 : workEdgesPref wEOwner (e + 1) = workEdgesPref wEOwner e := by
-        rw [workEdgesPref_succ, ite_eq_right (by omega)]
+        rw [workEdgesPref_succ, ite_eq_right (by wr_omega)]
       have he1 : eToWorkFold wEOwner mG (e + 1) = eToWorkFold wEOwner mG e := by
-        dsimp only [eToWorkFold]; rw [if_neg (by omega)]
+        dsimp only [eToWorkFold]; rw [if_neg (by wr_omega)]
       have hwo1 : workEdgeOwners wEOwner (e + 1) = workEdgeOwners wEOwner e := by
         simp only [workEdgeOwners, hw1]
       rw [hw1, he1, hwo1]; sep_step
@@ -552,13 +552,13 @@ public theorem collectWorkEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
           (workEdgesPref wEOwner e).length e =
           workEdgesPref wEOwner (e + 1) ++ D.drop (workEdgesPref wEOwner (e + 1)).length := by
         have h1 := list_set_pref_at_emit (D := D) (pref := workEdgesPref wEOwner e)
-          (i := (workEdgesPref wEOwner e).length) (v := e) rfl (by rw [hDlen]; omega)
+          (i := (workEdgesPref wEOwner e).length) (v := e) rfl (by rw [hDlen]; wr_omega)
         rw [h1, hw1]; simp
       have hsetW : (workEdgeOwners wEOwner e ++ D.drop (workEdgesPref wEOwner e).length).set
           (workEdgesPref wEOwner e).length (wEOwner.getD e 0) =
           workEdgeOwners wEOwner (e + 1) ++ D.drop (workEdgesPref wEOwner (e + 1)).length := by
         have h1 := list_set_pref_at_emit (D := D) (pref := workEdgeOwners wEOwner e)
-          (i := (workEdgesPref wEOwner e).length) (v := wEOwner.getD e 0) (by simp [workEdgeOwners]) (by rw [hDlen]; omega)
+          (i := (workEdgesPref wEOwner e).length) (v := wEOwner.getD e 0) (by simp [workEdgeOwners]) (by rw [hDlen]; wr_omega)
         rw [h1, hwo1, hw1]; simp
       have hlen1 : (workEdgesPref wEOwner (e + 1)).length = (workEdgesPref wEOwner e).length + 1 := by
         rw [hw1]; simp
@@ -650,7 +650,7 @@ private lemma flatMap_pair_len (l : List (ℕ × ℕ)) :
     (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
   induction l with
   | nil => simp
-  | cons a as ih => simp [List.flatMap_cons, ih]; omega
+  | cons a as ih => simp [List.flatMap_cons, ih]; wr_omega
 
 public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ} (hw : 4 < 2 ^ w)
     (hp : p.procs[f]? = some (emitWorkSociety relSliceP))
@@ -663,7 +663,7 @@ public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ}
   let pairs := edges_work.map fun e => (vs_work.idxOf (G.edge e).1, vs_work.idxOf (G.edge e).2)
   let flatP (k : ℕ) := (pairs.take k).flatMap fun p => [p.1, p.2]
   have hfl_len : ∀ k ≤ mW, (flatP k).length = 2 * k := fun k hk => by
-    have hp_l : (pairs.take k).length = k := by simp [pairs]; omega
+    have hp_l : (pairs.take k).length = k := by simp [pairs]; wr_omega
     dsimp only [flatP]; rw [flatMap_pair_len, hp_l]
   let D := List.replicate (2 * mW) 0
   have hDlen : D.length = 2 * mW := List.length_replicate
@@ -672,11 +672,11 @@ public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ}
       Assn.list (pOut + (pref.length + 2)) (flatP 0 ++ D.drop 0) *
       Assn.free (pOut + (pref.length + 2 + 2 * mW)) (rem - (2 + 2 * mW)) := by
     have h1 := Assn.free_add' (pOut + pref.length) 2 (rem - 2)
-    rw [show 2 + (rem - 2) = rem by omega, Assn.free_succ, Assn.free_succ, Assn.free_zero, mul_one] at h1
+    rw [show 2 + (rem - 2) = rem by wr_omega, Assn.free_succ, Assn.free_succ, Assn.free_zero, mul_one] at h1
     have h2 := Assn.free_add (pOut + (pref.length + 2)) (2 * mW) (rem - (2 + 2 * mW))
-    rw [show 2 * mW + (rem - (2 + 2 * mW)) = rem - 2 by omega] at h2
-    rw [h1, show pOut + pref.length + 1 + 1 = pOut + (pref.length + 2) by omega, h2,
-        show pOut + (pref.length + 2) + 2 * mW = pOut + (pref.length + 2 + 2 * mW) by omega]
+    rw [show 2 * mW + (rem - (2 + 2 * mW)) = rem - 2 by wr_omega] at h2
+    rw [h1, show pOut + pref.length + 1 + 1 = pOut + (pref.length + 2) by wr_omega, h2,
+        show pOut + (pref.length + 2) + 2 * mW = pOut + (pref.length + 2 + 2 * mW) by wr_omega]
     simp [flatP, D, mul_assoc]
   sep_apply hsp
   sep_step -- mem[out + pos] := nW
@@ -692,35 +692,35 @@ public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ}
       (pOut + pref.length + 1 ↦ mW),
       Assn.list (pOut + (pref.length + 2)) (flatP k ++ D.drop (2 * k)),
       Assn.free (pOut + (pref.length + 2 + 2 * mW)) (rem - (2 + 2 * mW))]⟩) with st
-  · have hk : k < mW := by omega
+  · have hk : k < mW := by wr_omega
     let ek := edges_work[k]'hk
-    have hfl_k := hfl_len k (by omega)
-    have hcur_l : (flatP k ++ D.drop (2 * k)).length = 2 * mW := by simp [hfl_k, hDlen]; omega
-    have hEW_g : (edges_work.map Fin.val)[k]'(by simp; omega) = ek.1 := by simp [ek]
+    have hfl_k := hfl_len k (by wr_omega)
+    have hcur_l : (flatP k ++ D.drop (2 * k)).length = 2 * mW := by simp [hfl_k, hDlen]; wr_omega
+    have hEW_g : (edges_work.map Fin.val)[k]'(by simp; wr_omega) = ek.1 := by simp [ek]
     obtain ⟨hgL, _, hgu, hgv⟩ := graph_encode_edges_getElem G ek.1 ek.2
     have he_eq : G.edges[ek.1]'ek.2 = G.edge ek := rfl
-    have heu_idx : G.encode[ek.1 + ek.1 + 2]'(by rw [hgL]; omega) = (G.edge ek).1 := by
-      rw [← he_eq]; convert hgu using 2; omega
-    have hev_idx : G.encode[ek.1 + ek.1 + 3]'(by rw [hgL]; omega) = (G.edge ek).2 := by
-      rw [← he_eq]; convert hgv using 2; omega
+    have heu_idx : G.encode[ek.1 + ek.1 + 2]'(by rw [hgL]; wr_omega) = (G.edge ek).1 := by
+      rw [← he_eq]; convert hgu using 2; wr_omega
+    have hev_idx : G.encode[ek.1 + ek.1 + 3]'(by rw [hgL]; wr_omega) = (G.edge ek).2 := by
+      rw [← he_eq]; convert hgv using 2; wr_omega
     have hu_lt : (G.edge ek).1 < G.n := (hG _ (List.getElem_mem ek.2)).1
     have hv_lt : (G.edge ek).2 < G.n := (hG _ (List.getElem_mem ek.2)).2
     have ⟨hu_mem, hv_mem⟩ := heMem ek (List.getElem_mem hk)
-    have hnu_g : vToWork[(G.edge ek).1]'(by omega) = vs_work.idxOf (G.edge ek).1 := by
-      rw [← List.getD_eq_getElem _ _ (by omega)]; exact hvtwEq _ hu_mem
-    have hnv_g : vToWork[(G.edge ek).2]'(by omega) = vs_work.idxOf (G.edge ek).2 := by
-      rw [← List.getD_eq_getElem _ _ (by omega)]; exact hvtwEq _ hv_mem
+    have hnu_g : vToWork[(G.edge ek).1]'(by wr_omega) = vs_work.idxOf (G.edge ek).1 := by
+      rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact hvtwEq _ hu_mem
+    have hnv_g : vToWork[(G.edge ek).2]'(by wr_omega) = vs_work.idxOf (G.edge ek).2 := by
+      rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact hvtwEq _ hv_mem
     have hset1 : (flatP k ++ D.drop (2 * k)).set (k + k) (vs_work.idxOf (G.edge ek).1) =
         (flatP k ++ [vs_work.idxOf (G.edge ek).1]) ++ D.drop (2 * k + 1) := by
-      rw [show k + k = 2 * k by omega]
+      rw [show k + k = 2 * k by wr_omega]
       exact list_set_pref_at_emit (D := D) (pref := flatP k) (i := 2 * k)
-        (v := vs_work.idxOf (G.edge ek).1) hfl_k (by rw [hDlen]; omega)
+        (v := vs_work.idxOf (G.edge ek).1) hfl_k (by rw [hDlen]; wr_omega)
     have hk_p : k < pairs.length := by simp [pairs]; exact hk
     have hset2 : ((flatP k ++ [vs_work.idxOf (G.edge ek).1]) ++ D.drop (2 * k + 1)).set (k + k + 1)
         (vs_work.idxOf (G.edge ek).2) = flatP (k + 1) ++ D.drop (2 * (k + 1)) := by
-      rw [show k + k + 1 = 2 * k + 1 by omega, show 2 * (k + 1) = (2 * k + 1) + 1 by omega]
+      rw [show k + k + 1 = 2 * k + 1 by wr_omega, show 2 * (k + 1) = (2 * k + 1) + 1 by wr_omega]
       have h1 := list_set_pref_at_emit (D := D) (pref := flatP k ++ [vs_work.idxOf (G.edge ek).1])
-        (i := 2 * k + 1) (v := vs_work.idxOf (G.edge ek).2) (by simp [hfl_k]) (by rw [hDlen]; omega)
+        (i := 2 * k + 1) (v := vs_work.idxOf (G.edge ek).2) (by simp [hfl_k]) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1
       dsimp only [flatP]
       rw [List.take_succ_eq_append_getElem hk_p, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
@@ -753,9 +753,9 @@ public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ}
     have hglen : (pref ++ (concreteWorkSociety G vs_work edges_work omW).graph.encode).length =
         pref.length + 2 + 2 * mW := by
       rw [List.length_append, hgenc, List.length_append, flatMap_pair_len]
-      simp [pairs]; omega
+      simp [pairs]; wr_omega
     rw [show pref.length + 2 + mW + mW = (pref ++ (concreteWorkSociety G vs_work edges_work omW).graph.encode).length by
-      omega]
+      wr_omega]
     have hom_lt : ∀ t < omW.length, omW.getD (0 + t) 0 < vToWork.length := fun t ht => by
       rw [Nat.zero_add, List.getD_eq_getElem _ _ ht, hvtwL]
       exact (homMem _ (List.getElem_mem ht)).1
@@ -772,8 +772,8 @@ public theorem emitWorkSociety_meets {w : ℕ} {p : Program} {f relSliceP : ℕ}
         encList (concreteWorkSociety G vs_work edges_work omW).sites =
         (concreteWorkSociety G vs_work edges_work omW).encode := rfl
     rw [hsenc, hglen, show pref.length + 2 + 2 * mW + omW.length + 1 =
-      pref.length + (2 + 2 * mW + omW.length + 1) by omega, Nat.sub_sub,
-      show 2 + 2 * mW + (omW.length + 1) = 2 + 2 * mW + omW.length + 1 by omega]
+      pref.length + (2 + 2 * mW + omW.length + 1) by wr_omega, Nat.sub_sub,
+      show 2 + 2 * mW + (omW.length + 1) = 2 + 2 * mW + omW.length + 1 by wr_omega]
     sep_step
 
 end MinorDecomp.Wall

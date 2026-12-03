@@ -200,18 +200,18 @@ private theorem diskSuppliedPlanarWrap_tail {w : ℕ} {p : Program} {planarP : �
     pieceVerts_start_le L S.graph.n numC
   have heStart : start (pieceEdgeIds S.graph L numC) numC ≤ S.graph.m :=
     pieceEdgeIds_start_le S.graph L numC
-  have hsp_er : er + embR.length < 2 ^ w := by linarith only [hbuf_hi, hh2V, herV, hemb_len]
-  have hsp_c : h2 + 2 + 2 * C_B.m < 2 ^ w := by linarith only [hbuf_hi, hh2V, hmB_le]
-  have hsp_ov : ovPtr + origV.length < 2 ^ w := by linarith only [hbuf_hi, hh2V, hovPtrV, hnB_le]
-  have hsp_oe : oePtr + origE.length < 2 ^ w := by linarith only [hbuf_hi, hh2V, hovPtrV, hoePtrV, hoe_le]
-  have hsp_vO : vO + numC + 1 < 2 ^ w := by linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, hnumC_le]
+  have hsp_er : er + embR.length < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, herV, hemb_len]
+  have hsp_c : h2 + 2 + 2 * C_B.m < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, hmB_le]
+  have hsp_ov : ovPtr + origV.length < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, hovPtrV, hnB_le]
+  have hsp_oe : oePtr + origE.length < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, hovPtrV, hoePtrV, hoe_le]
+  have hsp_vO : vO + numC + 1 < 2 ^ w := by wr_linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, hnumC_le]
   have hsp_vL : vL + start (pieceVerts L S.graph.n numC) numC < 2 ^ w := by
-    linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, hvLV, hnumC_le, hvStart]
+    wr_linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, hvLV, hnumC_le, hvStart]
   have hsp_eO : eO + numC + 1 < 2 ^ w := by
-    linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, heOV, hnumC_le]
+    wr_linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, heOV, hnumC_le]
   have hsp_eL : eL + start (pieceEdgeIds S.graph L numC) numC < 2 ^ w := by
-    linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, heOV, heLV, hnumC_le, heStart]
-  have hsp_outCap : diskOutCap S.graph.n S.graph.m + 4 < 2 ^ w := by linarith only [hout]
+    wr_linarith only [hbuf_hi, hh2V, herV, hh4V, hh5V, hvOV, heOV, heLV, hnumC_le, heStart]
+  have hsp_outCap : diskOutCap S.graph.n S.graph.m + 4 < 2 ^ w := by wr_linarith only [hout]
   sep_step from (S, B, M_B, numC, L, N, origV, origE, embR, C_B, H_test, P_0, R_rot, kept, eIdx)
     with _ hR_len_le hR_val
   clear hplanar hpure hsp_er hsp_c hsp_ov hsp_oe hsp_vO hsp_vL hsp_eO hsp_eL hsp_outCap hvStart heStart
@@ -292,20 +292,20 @@ private theorem diskSuppliedPlanarWrap_mid {w : ℕ} {p : Program} {planarP : �
   obtain ⟨vLV, hvLV⟩ : ∃ x, x = vOV + numC + 2 := ⟨_, rfl⟩
   obtain ⟨eOV, heOV⟩ : ∃ x, x = vOV + (numC + 1 + 1 + S.graph.n) + (S.graph.m + S.graph.m) := ⟨_, rfl⟩
   obtain ⟨eLV, heLV⟩ : ∃ x, x = eOV + numC + 2 := ⟨_, rfl⟩
-  sep_step; have hh5_eq : h5 = h5V := by linarith only [hh5, hh5V]
+  sep_step; have hh5_eq : h5 = h5V := by wr_linarith only [hh5, hh5V]
   subst hh5_eq; clear hh5
-  sep_step; have hvO_eq : vO = vOV := by linarith only [hvO, hvOV]
+  sep_step; have hvO_eq : vO = vOV := by wr_linarith only [hvO, hvOV]
   subst hvO_eq; clear hvO
-  sep_step; have hvL_eq : vL = vLV := by linarith only [hvL, hvLV]
+  sep_step; have hvL_eq : vL = vLV := by wr_linarith only [hvL, hvLV]
   subst hvL_eq; clear hvL
-  sep_step; have heO_eq : eO = eOV := by linarith only [heO, hvLV, heOV]
+  sep_step; have heO_eq : eO = eOV := by wr_linarith only [heO, hvLV, heOV]
   subst heO_eq; clear heO
-  sep_step; have heL_eq : eL = eLV := by linarith only [heL, heLV]
+  sep_step; have heL_eq : eL = eLV := by wr_linarith only [heL, heLV]
   subst heL_eq; clear heL
   subst hPost
   refine diskSuppliedPlanarWrap_tail hw1 hplanar hpure hstartN homP hbuf_hi hp0_hi
     hscr hout h4m hw6 hh2V hovPtrV hoePtrV herV hh4V hnoV hnlV hh5V hvOV hvLV heOV heLV ?_
-  linarith only [hc0]
+  wr_linarith only [hc0]
 
 theorem diskSuppliedPlanarWrap_meets {w : ℕ} {p : Program} {f planarP : ℕ}
     (hproc : p.procs[f]? = some (diskSuppliedPlanarWrap planarP))
@@ -329,21 +329,21 @@ theorem diskSuppliedPlanarWrap_meets {w : ℕ} {p : Program} {f planarP : ℕ}
   obtain ⟨h4V, hh4V⟩ : ∃ x, x = erV + S.graph.n := ⟨_, rfl⟩
   obtain ⟨noV, hnoV⟩ : ∃ x, x = h4V + S.graph.n := ⟨_, rfl⟩
   obtain ⟨nlV, hnlV⟩ : ∃ x, x = noV + S.graph.n + 1 := ⟨_, rfl⟩
-  sep_step; have hov_eq : ovPtr = ovPtrV := by linarith only [hovPtr, hovPtrV]
+  sep_step; have hov_eq : ovPtr = ovPtrV := by wr_linarith only [hovPtr, hovPtrV]
   subst hov_eq; clear hovPtr
-  sep_step; have hoe_eq : oePtr = oePtrV := by linarith only [hoePtr, hoePtrV]
+  sep_step; have hoe_eq : oePtr = oePtrV := by wr_linarith only [hoePtr, hoePtrV]
   subst hoe_eq; clear hoePtr
-  sep_step; have her_eq : er = erV := by linarith only [her, herV]
+  sep_step; have her_eq : er = erV := by wr_linarith only [her, herV]
   subst her_eq; clear her
-  sep_step; have hh4_eq : h4 = h4V := by linarith only [hh4, hh4V]
+  sep_step; have hh4_eq : h4 = h4V := by wr_linarith only [hh4, hh4V]
   subst hh4_eq; clear hh4
-  sep_step; have hno_eq : no = noV := by linarith only [hno, hnoV]
+  sep_step; have hno_eq : no = noV := by wr_linarith only [hno, hnoV]
   subst hno_eq; clear hno
-  sep_step; have hnl_eq : nl = nlV := by linarith only [hnl, hnlV]
+  sep_step; have hnl_eq : nl = nlV := by wr_linarith only [hnl, hnlV]
   subst hnl_eq; clear hnl
   subst hPost
-  refine diskSuppliedPlanarWrap_mid (by omega) hplanar hpure hstartN homP hbuf_hi hp0_hi
+  refine diskSuppliedPlanarWrap_mid (by wr_omega) hplanar hpure hstartN homP hbuf_hi hp0_hi
     hscr hout h4m hw6 hh2V hovPtrV hoePtrV herV hh4V hnoV hnlV ?_
-  omega
+  wr_omega
 
 end MinorDecomp

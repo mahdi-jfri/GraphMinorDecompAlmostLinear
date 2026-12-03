@@ -53,7 +53,7 @@ the children `childrenOf` of the drawing, with the filled host `l107ChildHostFil
 `c0`, `c1` of the two spheres. -/
 theorem answer (c0 : L107CoreChData (x.core l107Op0)) (c1 : L107CoreChData (x.core l107Op1)) :
     IsPlanarChildrenAnswer x.idx (encParts (x.ansParts c0 c1)) := by
-  have hm : x.idx.m ≤ 3 * x.idx.I.n := by have := x.m_le; omega
+  have hm : x.idx.m ≤ 3 * x.idx.I.n := by have := x.m_le; wr_omega
   have hA : x.idx.d.IsAssign x.idx.m x.idx.Z₂l.toFinset x.idx.side := x.pre.2.2
   obtain ⟨out, hB, hholes⟩ := x.idx.d.l107ChildHostFill hm hA
   let chF : ∀ o : Fin BandKind.planar.openings, L107CoreChData (x.core o) :=

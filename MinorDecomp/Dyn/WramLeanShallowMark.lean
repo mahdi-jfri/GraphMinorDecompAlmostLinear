@@ -66,10 +66,10 @@ noncomputable def toRootedTree (hT : RcActiveTree m actSet cPar cLeft cRight) :
     have hr := hT.root_unique.choose_spec
     obtain ⟨d, hd⟩ := hr.2.2 u.1 u.2
     refine ⟨d, ?_⟩
-    set fSub : Option {x : ℕ // x ∈ actSet} → Option {x : ℕ // x ∈ actSet} :=
+    wr_set fSub : Option {x : ℕ // x ∈ actSet} → Option {x : ℕ // x ∈ actSet} :=
       parentStep (fun v : {x : ℕ // x ∈ actSet} =>
         if h : cPar.getD v.1 m < m then some ⟨cPar.getD v.1 m, hT.par_mem v.1 v.2 h⟩ else none)
-    set fNat : Option ℕ → Option ℕ :=
+    wr_set fNat : Option ℕ → Option ℕ :=
       fun o => o.bind fun y => if cPar.getD y m < m then some (cPar.getD y m) else none
     have hmap : ∀ k (o : Option {x : ℕ // x ∈ actSet}),
         (fSub^[k] o).map Subtype.val = fNat^[k] (o.map Subtype.val) := by
@@ -114,7 +114,7 @@ lemma toRootedTree_mem_children_iff (hT : RcActiveTree m actSet cPar cLeft cRigh
 lemma toRootedTree_isBinary (hT : RcActiveTree m actSet cPar cLeft cRight) :
     hT.toRootedTree.IsBinary := by
   intro u
-  set S : Finset {x : ℕ // x ∈ actSet} :=
+  wr_set S : Finset {x : ℕ // x ∈ actSet} :=
     (if hl : cLeft.getD u.1 m < m then {⟨cLeft.getD u.1 m, hT.left_mem u.1 u.2 hl⟩} else ∅) ∪
     (if hr : cRight.getD u.1 m < m then {⟨cRight.getD u.1 m, hT.right_mem u.1 u.2 hr⟩} else ∅)
   have hsub : hT.toRootedTree.children u ⊆ S := by
@@ -145,12 +145,12 @@ lemma toRootedTree_leaf_iff (hT : RcActiveTree m actSet cPar cLeft cRight)
     have hempty : hT.toRootedTree.children u = ∅ := Finset.card_eq_zero.mp hc
     constructor
     · by_contra hne
-      have hlt : cLeft.getD u.1 m < m := by omega
+      have hlt : cLeft.getD u.1 m < m := by wr_omega
       have hmem : (⟨cLeft.getD u.1 m, hT.left_mem u.1 u.2 hlt⟩ : {x // x ∈ actSet}) ∈
           hT.toRootedTree.children u := (hT.toRootedTree_mem_children_iff _ _).mpr (Or.inl rfl)
       rw [hempty] at hmem; exact Finset.notMem_empty _ hmem
     · by_contra hne
-      have hlt : cRight.getD u.1 m < m := by omega
+      have hlt : cRight.getD u.1 m < m := by wr_omega
       have hmem : (⟨cRight.getD u.1 m, hT.right_mem u.1 u.2 hlt⟩ : {x // x ∈ actSet}) ∈
           hT.toRootedTree.children u := (hT.toRootedTree_mem_children_iff _ _).mpr (Or.inr rfl)
       rw [hempty] at hmem; exact Finset.notMem_empty _ hmem
@@ -158,8 +158,8 @@ lemma toRootedTree_leaf_iff (hT : RcActiveTree m actSet cPar cLeft cRight)
     rw [Finset.card_eq_zero, Finset.eq_empty_iff_forall_notMem]
     intro v hv
     rcases (hT.toRootedTree_mem_children_iff u v).mp hv with h1 | h2
-    · have := hT.sub_m v.1 v.2; omega
-    · have := hT.sub_m v.1 v.2; omega
+    · have := hT.sub_m v.1 v.2; wr_omega
+    · have := hT.sub_m v.1 v.2; wr_omega
 
 lemma toRootedTree_uniqueChild_iff (hT : RcActiveTree m actSet cPar cLeft cRight)
     (u v : {x : ℕ // x ∈ actSet}) :
@@ -172,43 +172,43 @@ lemma toRootedTree_uniqueChild_iff (hT : RcActiveTree m actSet cPar cLeft cRight
   · intro hch
     have hv_mem : v ∈ hT.toRootedTree.children u := by rw [hch]; exact Finset.mem_singleton_self v
     rcases (hT.toRootedTree_mem_children_iff u v).mp hv_mem with hl | hr
-    · have hlt : cLeft.getD u.1 m < m := by omega
+    · have hlt : cLeft.getD u.1 m < m := by wr_omega
       have hr_m : cRight.getD u.1 m = m := by
         by_contra hne
-        have hr_lt : cRight.getD u.1 m < m := by omega
+        have hr_lt : cRight.getD u.1 m < m := by wr_omega
         have hw : (⟨cRight.getD u.1 m, hT.right_mem u.1 u.2 hr_lt⟩ : {x // x ∈ actSet}) ∈
             hT.toRootedTree.children u := (hT.toRootedTree_mem_children_iff _ _).mpr (Or.inr rfl)
         rw [hch, Finset.mem_singleton] at hw
         have heq : cRight.getD u.1 m = v.1 := congrArg Subtype.val hw
-        exact hT.distinct_ch u.1 u.2 hlt (by omega)
+        exact hT.distinct_ch u.1 u.2 hlt (by wr_omega)
       rw [if_pos ⟨hlt, hr_m⟩, hl]
-    · have hlt : cRight.getD u.1 m < m := by omega
+    · have hlt : cRight.getD u.1 m < m := by wr_omega
       have hl_m : cLeft.getD u.1 m = m := by
         by_contra hne
-        have hl_lt : cLeft.getD u.1 m < m := by omega
+        have hl_lt : cLeft.getD u.1 m < m := by wr_omega
         have hw : (⟨cLeft.getD u.1 m, hT.left_mem u.1 u.2 hl_lt⟩ : {x // x ∈ actSet}) ∈
             hT.toRootedTree.children u := (hT.toRootedTree_mem_children_iff _ _).mpr (Or.inl rfl)
         rw [hch, Finset.mem_singleton] at hw
         have heq : cLeft.getD u.1 m = v.1 := congrArg Subtype.val hw
-        exact hT.distinct_ch u.1 u.2 hl_lt (by omega)
-      rw [if_neg (by omega), if_pos ⟨hl_m, hlt⟩, hr]
+        exact hT.distinct_ch u.1 u.2 hl_lt (by wr_omega)
+      rw [if_neg (by wr_omega), if_pos ⟨hl_m, hlt⟩, hr]
   · intro huc
     split_ifs at huc with h1 h2
     · ext w
       rw [hT.toRootedTree_mem_children_iff, Finset.mem_singleton]
       constructor
       · rintro (hl | hr)
-        · exact Subtype.ext (by omega)
-        · have := hT.sub_m w.1 w.2; omega
+        · exact Subtype.ext (by wr_omega)
+        · have := hT.sub_m w.1 w.2; wr_omega
       · intro hw; left; rw [hw]; exact huc
     · ext w
       rw [hT.toRootedTree_mem_children_iff, Finset.mem_singleton]
       constructor
       · rintro (hl | hr)
-        · have := hT.sub_m w.1 w.2; omega
-        · exact Subtype.ext (by omega)
+        · have := hT.sub_m w.1 w.2; wr_omega
+        · exact Subtype.ext (by wr_omega)
       · intro hw; right; rw [hw]; exact huc
-    · omega
+    · wr_omega
 
 lemma par_ne_self (hT : RcActiveTree m actSet cPar cLeft cRight) {u : ℕ} (hu : u ∈ actSet) :
     cPar.getD u m ≠ u := by
@@ -216,7 +216,7 @@ lemma par_ne_self (hT : RcActiveTree m actSet cPar cLeft cRight) {u : ℕ} (hu :
   have hlt : cPar.getD u m < m := by rw [heq]; exact hT.sub_m u hu
   obtain ⟨r, hr_a, hr_par, hr_reach⟩ := hT.root_unique
   obtain ⟨d, hd⟩ := hr_reach u hu
-  set f : Option ℕ → Option ℕ := fun o => o.bind fun y => if cPar.getD y m < m then some (cPar.getD y m) else none
+  wr_set f : Option ℕ → Option ℕ := fun o => o.bind fun y => if cPar.getD y m < m then some (cPar.getD y m) else none
   have hfix : ∀ k, f^[k] (some u) = some u := by
     intro k
     induction k with
@@ -227,16 +227,16 @@ lemma par_ne_self (hT : RcActiveTree m actSet cPar cLeft cRight) {u : ℕ} (hu :
   have hur : u = r := Option.some.inj ((hfix d).symm.trans hd)
   subst hur
   have hrm : cPar.getD u m = m := (hr_par u hr_a).mpr rfl
-  omega
+  wr_omega
 
 lemma not_leaf_of_par (hT : RcActiveTree m actSet cPar cLeft cRight) {u p : ℕ}
     (hu : u ∈ actSet) (hp : cPar.getD u m = p) (hlt : p < m) :
     ¬ (cLeft.getD p m = m ∧ cRight.getD p m = m) := by
-  have hp_mem : p ∈ actSet := hp ▸ hT.par_mem u hu (by omega)
+  have hp_mem : p ∈ actSet := hp ▸ hT.par_mem u hu (by wr_omega)
   rintro ⟨hl, hr⟩
   have hch := (hT.par_iff_ch p hp_mem u hu).mp hp
   have hu_lt := hT.sub_m u hu
-  omega
+  wr_omega
 
 end RcActiveTree
 
@@ -252,7 +252,7 @@ private lemma getD_set_ne {l : List ℕ} {i j d v : ℕ} (hne : i ≠ j) :
     (l.set i v).getD j d = l.getD j d := by
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj, List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Invariant of `rcRakeStep` after processing `active[0..i)`. -/
 def RcRakeMarkInv (m : ℕ) (actSet : Finset ℕ) (cPar cLeft cRight active : List ℕ)
@@ -291,15 +291,15 @@ lemma rcRakeStep_inv {m alive : ℕ} {actSet : Finset ℕ} {cPar cLeft cRight ac
     · intro u hu h1; simp [rcRakeStep, hT.sub_m u hu] at h1
     · intro p hp h2; simp [rcRakeStep, hT.sub_m p hp] at h2
     · intro p hp _; simp [rcRakeStep, hT.sub_m p hp]
-    · intro j hj; omega
+    · intro j hj; wr_omega
   | succ i ih =>
     intro hi
-    obtain ⟨hrl, hpl, hout, h012, h1ok, h2ok, hne2, hcov⟩ := ih (by omega)
-    set res := rcRakeStep m cPar cLeft cRight active i
-    set role := res.1
-    set partner := res.2
-    set u := active.getD i m
-    have hu_mem : u ∈ actSet := hact_eq i (by omega)
+    obtain ⟨hrl, hpl, hout, h012, h1ok, h2ok, hne2, hcov⟩ := ih (by wr_omega)
+    wr_set res := rcRakeStep m cPar cLeft cRight active i
+    wr_set role := res.1
+    wr_set partner := res.2
+    wr_set u := active.getD i m
+    have hu_mem : u ∈ actSet := hact_eq i (by wr_omega)
     have hu_lt : u < m := hT.sub_m u hu_mem
     have hstep_eq : rcRakeStep m cPar cLeft cRight active (i + 1) =
         if cLeft.getD u m = m ∧ cRight.getD u m = m ∧ cPar.getD u m < m then
@@ -313,13 +313,13 @@ lemma rcRakeStep_inv {m alive : ℕ} {actSet : Finset ℕ} {cPar cLeft cRight ac
       by_cases hrp0 : role.getD (cPar.getD u m) 0 = 0
       · rw [if_pos hrp0]
         rcases hleaf with ⟨hlu, hru, hpu_lt⟩
-        set pu := cPar.getD u m
+        wr_set pu := cPar.getD u m
         have hpu_mem : pu ∈ actSet := hT.par_mem u hu_mem hpu_lt
         have hpu_ne_u : pu ≠ u := hT.par_ne_self hu_mem
         have hrole_u0 : role.getD u 0 = 0 := by
           rcases h012 u hu_lt with h | h | h
           · exact h
-          · have h2 := (h1ok u hu_mem h).2.2.2.1; change role.getD pu 0 = 2 at h2; omega
+          · have h2 := (h1ok u hu_mem h).2.2.2.1; change role.getD pu 0 = 2 at h2; wr_omega
           · exfalso; exact hT.not_leaf_of_par (h2ok u hu_mem h).1 (h2ok u hu_mem h).2.2.1 hu_lt ⟨hlu, hru⟩
         refine ⟨by simp [hrl], by simp [hpl], ?_, ?_, ?_, ?_, ?_, ?_⟩
         · intro x hx
@@ -332,59 +332,59 @@ lemma rcRakeStep_inv {m alive : ℕ} {actSet : Finset ℕ} {cPar cLeft cRight ac
           · subst hxu; right; left; exact getD_set_eq (by simp [hrl, hu_lt])
           · rw [getD_set_ne hxu]
             by_cases hxp : pu = x
-            · subst hxp; right; right; exact getD_set_eq (by omega)
+            · subst hxp; right; right; exact getD_set_eq (by wr_omega)
             · rw [getD_set_ne hxp]; exact h012 x hx
         · intro w hw hw1
           by_cases hwu : u = w
           · subst hwu
             refine ⟨hlu, hru, hpu_lt, ?_, ?_⟩
-            · rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by omega)]
-            · exact getD_set_eq (by omega)
+            · rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by wr_omega)]
+            · exact getD_set_eq (by wr_omega)
           · rw [getD_set_ne hwu] at hw1
             have hwp : pu ≠ w := by
-              intro heq; subst heq; rw [getD_set_eq (by omega)] at hw1; omega
+              intro heq; subst heq; rw [getD_set_eq (by wr_omega)] at hw1; wr_omega
             rw [getD_set_ne hwp] at hw1
             obtain ⟨h1, h2, h3, h4, h5⟩ := h1ok w hw hw1
             have hpw_ne_u : cPar.getD w m ≠ u := fun h => by
-              rw [h] at h4; omega
+              rw [h] at h4; wr_omega
             have hpw_ne_pu : cPar.getD w m ≠ pu := fun h => by
-              rw [h] at h4; omega
+              rw [h] at h4; wr_omega
             refine ⟨h1, h2, h3, ?_, ?_⟩
             · rw [getD_set_ne hpw_ne_u.symm, getD_set_ne hpw_ne_pu.symm]; exact h4
             · rw [getD_set_ne hpw_ne_pu.symm]; exact h5
         · intro p hp hp2
           by_cases hpu : u = p
-          · subst hpu; rw [getD_set_eq (by simp [hrl, hu_lt])] at hp2; omega
+          · subst hpu; rw [getD_set_eq (by simp [hrl, hu_lt])] at hp2; wr_omega
           · rw [getD_set_ne hpu] at hp2
             by_cases hpp : pu = p
             · subst hpp
-              rw [getD_set_eq (by omega)]
+              rw [getD_set_eq (by wr_omega)]
               refine ⟨hu_mem, hpu_ne_u.symm, rfl, hlu, hru, getD_set_eq (by simp [hrl, hu_lt])⟩
             · rw [getD_set_ne hpp] at hp2 ⊢
               obtain ⟨hm1, hne1, hp1, hl1, hr1, hrw1⟩ := h2ok p hp hp2
-              have hne_u : partner.getD p m ≠ u := fun h => by rw [h] at hrw1; omega
-              have hne_pu : partner.getD p m ≠ pu := fun h => by rw [h] at hrw1; omega
+              have hne_u : partner.getD p m ≠ u := fun h => by rw [h] at hrw1; wr_omega
+              have hne_pu : partner.getD p m ≠ pu := fun h => by rw [h] at hrw1; wr_omega
               refine ⟨hm1, hne1, hp1, hl1, hr1, ?_⟩
               rw [getD_set_ne hne_u.symm, getD_set_ne hne_pu.symm]; exact hrw1
         · intro p hp hpne
           by_cases hpp : pu = p
           · subst hpp
             have h2 : ((role.set pu 2).set u 1).getD pu 0 = 2 := by
-              rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by omega)]
+              rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by wr_omega)]
             exact absurd h2 hpne
           · rw [getD_set_ne hpp]
             apply hne2 p hp
             intro h2
             by_cases hpu : u = p
-            · subst hpu; omega
+            · subst hpu; wr_omega
             · apply hpne; rw [getD_set_ne hpu, getD_set_ne hpp]; exact h2
         · intro j hj; dsimp only; intro hlf
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
           · have h2 := hcov j hlt hlf
-            have hne_u : cPar.getD (active.getD j m) m ≠ u := fun h => by rw [h] at h2; omega
-            have hne_pu : cPar.getD (active.getD j m) m ≠ pu := fun h => by rw [h] at h2; omega
+            have hne_u : cPar.getD (active.getD j m) m ≠ u := fun h => by rw [h] at h2; wr_omega
+            have hne_pu : cPar.getD (active.getD j m) m ≠ pu := fun h => by rw [h] at h2; wr_omega
             rw [getD_set_ne hne_u.symm, getD_set_ne hne_pu.symm]; exact h2
-          · rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by omega)]
+          · rw [getD_set_ne hpu_ne_u.symm, getD_set_eq (by wr_omega)]
       · rw [if_neg hrp0]
         refine ⟨hrl, hpl, hout, h012, h1ok, h2ok, hne2, ?_⟩
         intro j hj; dsimp only; intro hlf
@@ -436,11 +436,11 @@ lemma rcUniqueChildVal_mem {m : ℕ} {actSet : Finset ℕ} {cPar cLeft cRight : 
     split_ifs at hlt ⊢ with h1 h2
     · exact Or.inl rfl
     · exact Or.inr rfl
-    · omega
+    · wr_omega
   have hv_mem : v ∈ actSet := by
     rcases hch with h | h
-    · exact h ▸ hT.left_mem u hu (by omega)
-    · exact h ▸ hT.right_mem u hu (by omega)
+    · exact h ▸ hT.left_mem u hu (by wr_omega)
+    · exact h ▸ hT.right_mem u hu (by wr_omega)
   have hpar : cPar.getD v m = u := (hT.par_iff_ch u hu v hv_mem).mpr hch
   exact ⟨hv_mem, hpar, fun heq => hT.par_ne_self hv_mem (by rw [hpar, heq])⟩
 
@@ -459,21 +459,21 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
     intro _
     rcases hrk with ⟨hrl, hpl, hout, h012, _, _, _, _⟩
     dsimp only [rcCompressStep]
-    refine ⟨hrl, hpl, hout, fun x hx => by rcases h012 x hx with h | h | h <;> omega,
+    refine ⟨hrl, hpl, hout, fun x hx => by rcases h012 x hx with h | h | h <;> wr_omega,
       fun _ _ _ => ⟨rfl, rfl⟩, fun _ _ h => h, fun _ _ h => ⟨h, rfl⟩,
-      fun u hu h3 => by rcases h012 u (hT.sub_m u hu) with h | h | h <;> omega,
-      fun v hv h4 => by rcases h012 v (hT.sub_m v hv) with h | h | h <;> omega,
-      fun j hj => by omega⟩
+      fun u hu h3 => by rcases h012 u (hT.sub_m u hu) with h | h | h <;> wr_omega,
+      fun v hv h4 => by rcases h012 v (hT.sub_m v hv) with h | h | h <;> wr_omega,
+      fun j hj => by wr_omega⟩
   | succ i ih =>
     intro hi
-    obtain ⟨hrl, hpl, hout, hle4, hpres, h1eq, h2eq, h3ok, h4ok, hmax⟩ := ih (by omega)
-    set res := rcCompressStep m cLeft cRight active role1 partner1 i
-    set role := res.1
-    set partner := res.2
-    set u := active.getD i m
-    have hu_mem : u ∈ actSet := hact_eq i (by omega)
+    obtain ⟨hrl, hpl, hout, hle4, hpres, h1eq, h2eq, h3ok, h4ok, hmax⟩ := ih (by wr_omega)
+    wr_set res := rcCompressStep m cLeft cRight active role1 partner1 i
+    wr_set role := res.1
+    wr_set partner := res.2
+    wr_set u := active.getD i m
+    have hu_mem : u ∈ actSet := hact_eq i (by wr_omega)
     have hu_lt : u < m := hT.sub_m u hu_mem
-    set v := rcUniqueChildVal (cLeft.getD u m) (cRight.getD u m) m
+    wr_set v := rcUniqueChildVal (cLeft.getD u m) (cRight.getD u m) m
     have hstep_eq : rcCompressStep m cLeft cRight active role1 partner1 (i + 1) =
         if role.getD u 0 = 0 then
           if v < m then
@@ -490,9 +490,9 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
         · rw [if_pos hrv0]
           obtain ⟨hv_mem, hpar_v, hvu_ne⟩ := rcUniqueChildVal_mem hT hu_mem hv_lt
           have hr1u : role1.getD u 0 = 0 := by
-            by_contra hne; have := (hpres u hu_lt hne).1; omega
+            by_contra hne; have := (hpres u hu_lt hne).1; wr_omega
           have hr1v : role1.getD v 0 = 0 := by
-            by_contra hne; have := (hpres v hv_lt hne).1; omega
+            by_contra hne; have := (hpres v hv_lt hne).1; wr_omega
           refine ⟨by simp [hrl], by simp [hpl], ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
           · intro x hx
             have hxu : u ≠ x := fun h => hx (h ▸ hu_mem)
@@ -504,7 +504,7 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
             · subst hxv; rw [getD_set_eq (by simp [hrl, hv_lt])]
             · rw [getD_set_ne hxv]
               by_cases hxu : u = x
-              · subst hxu; rw [getD_set_eq (by omega)]; omega
+              · subst hxu; rw [getD_set_eq (by wr_omega)]; wr_omega
               · rw [getD_set_ne hxu]; exact hle4 x hx
           · intro x hx hr1ne
             have hxu : u ≠ x := fun h => hr1ne (h ▸ hr1u)
@@ -512,65 +512,65 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
             rw [getD_set_ne hxv, getD_set_ne hxu, getD_set_ne hxu]
             exact hpres x hx hr1ne
           · intro x hx h1
-            have hxv : v ≠ x := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at h1; omega
+            have hxv : v ≠ x := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at h1; wr_omega
             rw [getD_set_ne hxv] at h1
-            have hxu : u ≠ x := fun h => by subst h; rw [getD_set_eq (by omega)] at h1; omega
+            have hxu : u ≠ x := fun h => by subst h; rw [getD_set_eq (by wr_omega)] at h1; wr_omega
             rw [getD_set_ne hxu] at h1
             exact h1eq x hx h1
           · intro x hx h2
-            have hxv : v ≠ x := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at h2; omega
+            have hxv : v ≠ x := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at h2; wr_omega
             rw [getD_set_ne hxv] at h2
-            have hxu : u ≠ x := fun h => by subst h; rw [getD_set_eq (by omega)] at h2; omega
+            have hxu : u ≠ x := fun h => by subst h; rw [getD_set_eq (by wr_omega)] at h2; wr_omega
             rw [getD_set_ne hxu] at h2
             rw [getD_set_ne hxu]; exact h2eq x hx h2
           · intro w hw hw3
-            have hwv : v ≠ w := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at hw3; omega
+            have hwv : v ≠ w := fun h => by subst h; rw [getD_set_eq (by simp [hrl, hv_lt])] at hw3; wr_omega
             rw [getD_set_ne hwv] at hw3
             by_cases hwu : u = w
             · subst hwu
-              rw [getD_set_eq (by omega)]
+              rw [getD_set_eq (by wr_omega)]
               exact ⟨hv_mem, hvu_ne, rfl, hpar_v, hr1u, hr1v, getD_set_eq (by simp [hrl, hv_lt])⟩
             · rw [getD_set_ne hwu] at hw3 ⊢
               obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h3ok w hw hw3
-              have hne_u : partner.getD w m ≠ u := fun h => by rw [h] at h7; omega
-              have hne_v : partner.getD w m ≠ v := fun h => by rw [h] at h7; omega
+              have hne_u : partner.getD w m ≠ u := fun h => by rw [h] at h7; wr_omega
+              have hne_v : partner.getD w m ≠ v := fun h => by rw [h] at h7; wr_omega
               refine ⟨h1, h2, h3, h4, h5, h6, ?_⟩
               rw [getD_set_ne hne_v.symm, getD_set_ne hne_u.symm]; exact h7
           · intro w hw hw4
             by_cases hwv : v = w
             · subst hwv
               refine ⟨by rw [hpar_v]; exact hu_lt, hpar_v ▸ hu_mem, ?_, ?_⟩
-              · rw [hpar_v, getD_set_ne hvu_ne, getD_set_eq (by omega)]
-              · rw [hpar_v, getD_set_eq (by omega)]
+              · rw [hpar_v, getD_set_ne hvu_ne, getD_set_eq (by wr_omega)]
+              · rw [hpar_v, getD_set_eq (by wr_omega)]
             · rw [getD_set_ne hwv] at hw4
-              have hwu : u ≠ w := fun h => by subst h; rw [getD_set_eq (by omega)] at hw4; omega
+              have hwu : u ≠ w := fun h => by subst h; rw [getD_set_eq (by wr_omega)] at hw4; wr_omega
               rw [getD_set_ne hwu] at hw4
               obtain ⟨h1, h2, h3, h4⟩ := h4ok w hw hw4
-              have hpw_ne_u : cPar.getD w m ≠ u := fun h => by rw [h] at h3; omega
-              have hpw_ne_v : cPar.getD w m ≠ v := fun h => by rw [h] at h3; omega
+              have hpw_ne_u : cPar.getD w m ≠ u := fun h => by rw [h] at h3; wr_omega
+              have hpw_ne_v : cPar.getD w m ≠ v := fun h => by rw [h] at h3; wr_omega
               refine ⟨h1, h2, ?_, ?_⟩
               · rw [getD_set_ne hpw_ne_v.symm, getD_set_ne hpw_ne_u.symm]; exact h3
               · rw [getD_set_ne hpw_ne_u.symm]; exact h4
           · intro j hj; dsimp only; intro hvc hr1a hr1b
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
             · rcases hmax j hlt hvc hr1a hr1b with h | h | h | h
-              · have hne1 : active.getD j m ≠ u := fun he => by rw [he] at h; omega
-                have hne2 : active.getD j m ≠ v := fun he => by rw [he] at h; omega
+              · have hne1 : active.getD j m ≠ u := fun he => by rw [he] at h; wr_omega
+                have hne2 : active.getD j m ≠ v := fun he => by rw [he] at h; wr_omega
                 left; rw [getD_set_ne hne2.symm, getD_set_ne hne1.symm]; exact h
-              · have hne1 : active.getD j m ≠ u := fun he => by rw [he] at h; omega
-                have hne2 : active.getD j m ≠ v := fun he => by rw [he] at h; omega
+              · have hne1 : active.getD j m ≠ u := fun he => by rw [he] at h; wr_omega
+                have hne2 : active.getD j m ≠ v := fun he => by rw [he] at h; wr_omega
                 right; left; rw [getD_set_ne hne2.symm, getD_set_ne hne1.symm]; exact h
               · have hne1 : rcUniqueChildVal (cLeft.getD (active.getD j m) m) (cRight.getD (active.getD j m) m) m ≠ u :=
-                  fun he => by rw [he] at h; omega
+                  fun he => by rw [he] at h; wr_omega
                 have hne2 : rcUniqueChildVal (cLeft.getD (active.getD j m) m) (cRight.getD (active.getD j m) m) m ≠ v :=
-                  fun he => by rw [he] at h; omega
+                  fun he => by rw [he] at h; wr_omega
                 right; right; left; rw [getD_set_ne hne2.symm, getD_set_ne hne1.symm]; exact h
               · have hne1 : rcUniqueChildVal (cLeft.getD (active.getD j m) m) (cRight.getD (active.getD j m) m) m ≠ u :=
-                  fun he => by rw [he] at h; omega
+                  fun he => by rw [he] at h; wr_omega
                 have hne2 : rcUniqueChildVal (cLeft.getD (active.getD j m) m) (cRight.getD (active.getD j m) m) m ≠ v :=
-                  fun he => by rw [he] at h; omega
+                  fun he => by rw [he] at h; wr_omega
                 right; right; right; rw [getD_set_ne hne2.symm, getD_set_ne hne1.symm]; exact h
-            · left; rw [getD_set_ne hvu_ne, getD_set_eq (by omega)]
+            · left; rw [getD_set_ne hvu_ne, getD_set_eq (by wr_omega)]
         · rw [if_neg hrv0]
           refine ⟨hrl, hpl, hout, hle4, hpres, h1eq, h2eq, h3ok, h4ok, ?_⟩
           intro j hj; dsimp only; intro hvc hr1a hr1b
@@ -578,9 +578,9 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
           · exact hmax j hlt hvc hr1a hr1b
           · change role1.getD v 0 = 0 at hr1b
             have hle := hle4 v hv_lt
-            have hne1 : role.getD v 0 ≠ 1 := fun h => by have := h1eq v hv_lt h; omega
-            have hne2 : role.getD v 0 ≠ 2 := fun h => by have := (h2eq v hv_lt h).1; omega
-            have h34 : role.getD v 0 = 3 ∨ role.getD v 0 = 4 := by omega
+            have hne1 : role.getD v 0 ≠ 1 := fun h => by have := h1eq v hv_lt h; wr_omega
+            have hne2 : role.getD v 0 ≠ 2 := fun h => by have := (h2eq v hv_lt h).1; wr_omega
+            have h34 : role.getD v 0 = 3 ∨ role.getD v 0 = 4 := by wr_omega
             right; right; exact h34
       · rw [if_neg hv_lt]
         refine ⟨hrl, hpl, hout, hle4, hpres, h1eq, h2eq, h3ok, h4ok, ?_⟩
@@ -595,9 +595,9 @@ lemma rcCompressStep_inv {m alive : ℕ} {actSet : Finset ℕ}
       · exact hmax j hlt hvc hr1a hr1b
       · change role1.getD u 0 = 0 at hr1a
         have hle := hle4 u hu_lt
-        have hne1 : role.getD u 0 ≠ 1 := fun h => by have := h1eq u hu_lt h; omega
-        have hne2 : role.getD u 0 ≠ 2 := fun h => by have := (h2eq u hu_lt h).1; omega
-        have h34 : role.getD u 0 = 3 ∨ role.getD u 0 = 4 := by omega
+        have hne1 : role.getD u 0 ≠ 1 := fun h => by have := h1eq u hu_lt h; wr_omega
+        have hne2 : role.getD u 0 ≠ 2 := fun h => by have := (h2eq u hu_lt h).1; wr_omega
+        have h34 : role.getD u 0 = 3 ∨ role.getD u 0 = 4 := by wr_omega
         rcases h34 with h3 | h4
         · exact Or.inl h3
         · exact Or.inr (Or.inl h4)
@@ -626,20 +626,20 @@ lemma rcCompactStep_spec {m alive : ℕ} {active role0 partner0 : List ℕ}
       fun x _ => by simp [rcCompactStep]⟩
   | succ i ih =>
     intro hi
-    obtain ⟨hnd_i, hmem_i, hr_i, hp_i⟩ := ih (by omega)
-    set st := rcCompactStep m active role0 partner0 i
-    set u := active.getD i m
-    have hu_lt : u < m := hact_lt i (by omega)
+    obtain ⟨hnd_i, hmem_i, hr_i, hp_i⟩ := ih (by wr_omega)
+    wr_set st := rcCompactStep m active role0 partner0 i
+    wr_set u := active.getD i m
+    have hu_lt : u < m := hact_lt i (by wr_omega)
     have hu_not_prev : ∀ j < i, active.getD j m ≠ u := by
       intro j hj heq
-      have h1 : active.getD j m = (active.take alive)[j]'(by rw [List.length_take, Nat.min_eq_left hal]; omega) := by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take]
-      have h2 : u = (active.take alive)[i]'(by rw [List.length_take, Nat.min_eq_left hal]; omega) := by
+      have h1 : active.getD j m = (active.take alive)[j]'(by rw [List.length_take, Nat.min_eq_left hal]; wr_omega) := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take]
+      have h2 : u = (active.take alive)[i]'(by rw [List.length_take, Nat.min_eq_left hal]; wr_omega) := by
         show active.getD i m = _
-        rw [List.getD_eq_getElem _ _ (by omega), List.getElem_take]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take]
       rw [h1, h2] at heq
       have := (List.Nodup.getElem_inj_iff hnd).mp heq
-      omega
+      wr_omega
     have hru_eq : st.2.1.getD u 0 = role0.getD u 0 := by
       rw [hr_i u hu_lt, if_neg (by rintro ⟨j, hj, hju⟩; exact hu_not_prev j hj hju)]
     have hst_lens := rcCompactStep_lengths m active role0 partner0 hrl hpl i
@@ -659,15 +659,15 @@ lemma rcCompactStep_spec {m alive : ℕ} {active role0 partner0 : List ℕ}
       · rw [List.mem_append, List.mem_singleton, hmem_i]
         constructor
         · rintro (⟨j, hj, hju, hrj⟩ | rfl)
-          · exact ⟨j, by omega, hju, hrj⟩
-          · exact ⟨i, by omega, rfl, hr⟩
+          · exact ⟨j, by wr_omega, hju, hrj⟩
+          · exact ⟨i, by wr_omega, rfl, hr⟩
         · rintro ⟨j, hj, hjx, hrj⟩
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
           · exact Or.inl ⟨j, hlt, hjx, hrj⟩
           · exact Or.inr hjx.symm
       · rw [hmem_i]
         constructor
-        · rintro ⟨j, hj, hjx, hrj⟩; exact ⟨j, by omega, hjx, hrj⟩
+        · rintro ⟨j, hj, hjx, hrj⟩; exact ⟨j, by wr_omega, hjx, hrj⟩
         · rintro ⟨j, hj, hjx, hrj⟩
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
           · exact ⟨j, hlt, hjx, hrj⟩
@@ -681,7 +681,7 @@ lemma rcCompactStep_spec {m alive : ℕ} {active role0 partner0 : List ℕ}
       · rw [getD_set_ne hux, hr_i x hx]
         have hiff : (∃ j < i, active.getD j m = x) ↔ (∃ j < i + 1, active.getD j m = x) := by
           constructor
-          · rintro ⟨j, hj, h⟩; exact ⟨j, by omega, h⟩
+          · rintro ⟨j, hj, h⟩; exact ⟨j, by wr_omega, h⟩
           · rintro ⟨j, hj, h⟩
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
             · exact ⟨j, hlt, h⟩
@@ -698,7 +698,7 @@ lemma rcCompactStep_spec {m alive : ℕ} {active role0 partner0 : List ℕ}
       · rw [getD_set_ne hux, hp_i x hx]
         have hiff : (∃ j < i, active.getD j m = x) ↔ (∃ j < i + 1, active.getD j m = x) := by
           constructor
-          · rintro ⟨j, hj, h⟩; exact ⟨j, by omega, h⟩
+          · rintro ⟨j, hj, h⟩; exact ⟨j, by wr_omega, h⟩
           · rintro ⟨j, hj, h⟩
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hlt | rfl
             · exact ⟨j, hlt, h⟩
@@ -728,9 +728,9 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
   intro r12 r22 comp R C
   have hact_mem : ∀ j < alive, active.getD j m ∈ actSet := fun j hj => by
     rw [hact_set, List.mem_toFinset]
-    have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left hal_le]; omega
-    have hgt : active[j]'(by omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
-    rw [List.getD_eq_getElem _ _ (by omega), hgt]
+    have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left hal_le]; wr_omega
+    have hgt : active[j]'(by wr_omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
+    rw [List.getD_eq_getElem _ _ (by wr_omega), hgt]
     exact List.getElem_mem hj_len
   have hmem_iff : ∀ x, x ∈ actSet ↔ ∃ j < alive, active.getD j m = x := fun x => by
     rw [hact_set, List.mem_toFinset]
@@ -739,12 +739,12 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
       obtain ⟨j, hj, hget⟩ := List.getElem_of_mem hx
       rw [List.length_take, Nat.min_eq_left hal_le] at hj
       refine ⟨j, hj, ?_⟩
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simpa [List.getElem_take] using hget
     · rintro ⟨j, hj, rfl⟩
-      have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left hal_le]; omega
-      have hgt : active[j]'(by omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
-      rw [List.getD_eq_getElem _ _ (by omega), hgt]
+      have hj_len : j < (active.take alive).length := by rw [List.length_take, Nat.min_eq_left hal_le]; wr_omega
+      have hgt : active[j]'(by wr_omega) = (active.take alive)[j]'hj_len := (List.getElem_take).symm
+      rw [List.getD_eq_getElem _ _ (by wr_omega), hgt]
       exact List.getElem_mem hj_len
   have hcard_act : actSet.card = alive := by
     rw [hact_set, List.toFinset_card_of_nodup hnd, List.length_take, Nat.min_eq_left hal_le]
@@ -757,11 +757,11 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
     alive le_rfl
   rcases hcomp with ⟨hnd_c, hmem_c, hr_c, hp_c⟩
   -- Surviving set = `{x ∈ actSet | role2[x] ∈ {0, 2, 3}}`, eliminated = `{role2 = 1} ∪ {role2 = 4}`.
-  set S1 := actSet.filter fun x => r22.1.getD x 0 = 1
-  set S2 := actSet.filter fun x => r22.1.getD x 0 = 2
-  set S3 := actSet.filter fun x => r22.1.getD x 0 = 3
-  set S4 := actSet.filter fun x => r22.1.getD x 0 = 4
-  set Skeep := actSet.filter fun x => r22.1.getD x 0 = 0 ∨ r22.1.getD x 0 = 2 ∨ r22.1.getD x 0 = 3
+  wr_set S1 := actSet.filter fun x => r22.1.getD x 0 = 1
+  wr_set S2 := actSet.filter fun x => r22.1.getD x 0 = 2
+  wr_set S3 := actSet.filter fun x => r22.1.getD x 0 = 3
+  wr_set S4 := actSet.filter fun x => r22.1.getD x 0 = 4
+  wr_set Skeep := actSet.filter fun x => r22.1.getD x 0 = 0 ∨ r22.1.getD x 0 = 2 ∨ r22.1.getD x 0 = 3
   have hcomp_set : comp.1.toFinset = Skeep := by
     ext x
     rw [List.mem_toFinset, hmem_c, Finset.mem_filter, hmem_iff]
@@ -777,7 +777,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
       have h1 := h1eq u (hT.sub_m u hu_a) hu1
       obtain ⟨_, _, hpu_lt, hp2, _⟩ := h1ok1 u hu_a h1
       have hpu_a := hT.par_mem u hu_a hpu_lt
-      exact Finset.mem_filter.mpr ⟨hpu_a, by rw [(hpres _ hpu_lt (by omega)).1, hp2]⟩
+      exact Finset.mem_filter.mpr ⟨hpu_a, by rw [(hpres _ hpu_lt (by wr_omega)).1, hp2]⟩
     · intro u1 hu1 u2 hu2 heq
       obtain ⟨h1a, h1r⟩ := Finset.mem_filter.mp hu1
       obtain ⟨h2a, h2r⟩ := Finset.mem_filter.mp hu2
@@ -789,7 +789,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
       obtain ⟨hp2_1, hpart_eq⟩ := h2eq p (hT.sub_m p hp_a) hp2
       obtain ⟨hu_a, _, hpar_u, _, _, hu1_1⟩ := h2ok1 p hp_a hp2_1
       refine ⟨r12.2.getD p m, Finset.mem_filter.mpr ⟨hu_a, ?_⟩, hpar_u⟩
-      rw [(hpres _ (hT.sub_m _ hu_a) (by omega)).1, hu1_1]
+      rw [(hpres _ (hT.sub_m _ hu_a) (by wr_omega)).1, hu1_1]
   have hS4_eq_S3 : S4.card = S3.card := by
     apply Finset.card_bij (fun v _ => cPar.getD v m)
     · intro v hv
@@ -808,12 +808,12 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
       exact ⟨r22.2.getD u m, Finset.mem_filter.mpr ⟨hv_a, hv4⟩, hpar_v⟩
   have hpart_sum : Skeep.card + S1.card + S4.card = actSet.card := by
     have hd1 : Disjoint Skeep S1 := Finset.disjoint_left.mpr fun x h1 h2 => by
-      have a := (Finset.mem_filter.mp h1).2; have b := (Finset.mem_filter.mp h2).2; omega
+      have a := (Finset.mem_filter.mp h1).2; have b := (Finset.mem_filter.mp h2).2; wr_omega
     have hd2 : Disjoint (Skeep ∪ S1) S4 := Finset.disjoint_left.mpr fun x h1 h2 => by
       have b := (Finset.mem_filter.mp h2).2
       rcases Finset.mem_union.mp h1 with h | h
-      · have a := (Finset.mem_filter.mp h).2; omega
-      · have a := (Finset.mem_filter.mp h).2; omega
+      · have a := (Finset.mem_filter.mp h).2; wr_omega
+      · have a := (Finset.mem_filter.mp h).2; wr_omega
     have hun : (Skeep ∪ S1) ∪ S4 = actSet := by
       ext x
       simp only [Skeep, S1, S4, Finset.mem_union, Finset.mem_filter]
@@ -827,7 +827,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
         | 2 => simp [hx]
         | 3 => simp [hx]
         | 4 => simp [hx]
-        | n + 5 => omega
+        | n + 5 => wr_omega
     rw [← hun, Finset.card_union_of_disjoint hd2, Finset.card_union_of_disjoint hd1]
   -- Apply `rc_six_mul_elim_ge` to `hT.toRootedTree`!
   let T := hT.toRootedTree
@@ -859,7 +859,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
       exact ⟨⟨u, hua⟩, Finset.mem_filter.mpr ⟨Finset.mem_univ _, hu3⟩, rfl⟩
   have hcard_fin : Fintype.card {x : ℕ // x ∈ actSet} = alive := by
     rw [Fintype.card_coe, hcard_act]
-  have hsix := rc_six_mul_elim_ge T hT.toRootedTree_isBinary (by omega) rakeParents
+  have hsix := rc_six_mul_elim_ge T hT.toRootedTree_isBinary (by wr_omega) rakeParents
     (fun p => by
       simp only [rakeParents, Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
@@ -901,7 +901,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
           rw [huv] at this; simp at this
         · exfalso
           apply hu_nr; simp only [rakeParents, Finset.mem_filter, Finset.mem_univ, true_and]
-          rw [(hpres u.1 (hT.sub_m u.1 u.2) (by omega)).1, h]
+          rw [(hpres u.1 (hT.sub_m u.1 u.2) (by wr_omega)).1, h]
       have hr1v : r12.1.getD v.1 0 = 0 := by
         rcases h012_1 v.1 (hT.sub_m v.1 v.2) with h | h | h
         · exact h
@@ -914,7 +914,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
           rw [hp2_1] at hr1u; cases hr1u
         · exfalso
           apply hv_nr; simp only [rakeParents, Finset.mem_filter, Finset.mem_univ, true_and]
-          rw [(hpres v.1 (hT.sub_m v.1 v.2) (by omega)).1, h]
+          rw [(hpres v.1 (hT.sub_m v.1 v.2) (by wr_omega)).1, h]
       obtain ⟨j, hj, hju⟩ := (hmem_iff u.1).mp u.2
       have hdisj := hmax j hj (by rw [hju, huc]; exact hT.sub_m v.1 v.2) (by rwa [hju]) (by rwa [hju, huc])
       rw [hju, huc] at hdisj
@@ -934,11 +934,11 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
   obtain ⟨r, hr_a, hr_par, _⟩ := hT.root_unique
   have hr_m : cPar.getD r m = m := (hr_par r hr_a).mpr rfl
   have hr_ne1 : r22.1.getD r 0 ≠ 1 := fun h => by
-    have := (h1ok1 r hr_a (h1eq r (hT.sub_m r hr_a) h)).2.2.1; omega
+    have := (h1ok1 r hr_a (h1eq r (hT.sub_m r hr_a) h)).2.2.1; wr_omega
   have hr_ne4 : r22.1.getD r 0 ≠ 4 := fun h => by
-    have := (h4ok r hr_a h).1; omega
+    have := (h4ok r hr_a h).1; wr_omega
   have hr_keep : r ∈ Skeep := Finset.mem_filter.mpr ⟨hr_a, by
-    have hle : r22.1.getD r 0 ≤ 4 := hle4 r (hT.sub_m r hr_a); omega⟩
+    have hle : r22.1.getD r 0 ≤ 4 := hle4 r (hT.sub_m r hr_a); wr_omega⟩
   have hkeep_pos : 1 ≤ Skeep.card := Finset.card_pos.mpr ⟨r, hr_keep⟩
   -- Reset arrays equal `List.replicate m 0` and `List.replicate m m`!
   have hcomp_lens := rcCompactStep_lengths m active r22.1 r22.2 hr2l hp2l alive
@@ -960,7 +960,7 @@ theorem rcMark_shrink_and_reset {m alive : ℕ} {actSet : Finset ℕ}
     · exact (hout2 x (fun hxm => h ((hmem_iff x).mp hxm))).2
   have hR_eq : R = S2.card := rfl
   have hC_eq : C = S3.card := rfl
-  exact ⟨by omega, hsix, by omega, hreset_r, hreset_p⟩
+  exact ⟨by wr_omega, hsix, by wr_omega, hreset_r, hreset_p⟩
 
 end MarkingSpec
 

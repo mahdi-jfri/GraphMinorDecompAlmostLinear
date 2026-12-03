@@ -63,9 +63,9 @@ theorem powConst_meets {w e : ℕ} {p : Program} {f : ℕ}
   sep_step
   sep_for fun i =>
       ⟨[x, x ^ i, i], i ≤ e, 8 * (e - i) + 2, []⟩
-  · have hle : x ^ (i + 1) ≤ x ^ e := Nat.pow_le_pow_right hx (by omega)
+  · have hle : x ^ (i + 1) ≤ x ^ e := Nat.pow_le_pow_right hx (by wr_omega)
     have hmul : x ^ i * x = x ^ (i + 1) := (Nat.pow_succ x i).symm
-    have hfit : x ^ i * x < 2 ^ w := by rw [hmul]; omega
+    have hfit : x ^ i * x < 2 ^ w := by rw [hmul]; wr_omega
     sep_run
   · sep_run
 
@@ -144,10 +144,10 @@ theorem emptyTarget_answer {H G : Graph} {β : ℕ} (hH : H.IsSimple) (hHn : H.n
     | nil => simp [Graph.m, he]
     | cons e es =>
       have hlt := (hH.1 e (he ▸ List.mem_cons_self)).1
-      omega
+      wr_omega
   refine Or.inl ⟨⟨[], []⟩, ⟨by simp [hHn], by simp [hHm],
-    fun _ hu => by omega, fun _ hu => by omega, fun _ hu => by omega,
-    fun j => absurd j.isLt (by omega)⟩, rfl⟩
+    fun _ hu => by wr_omega, fun _ hu => by wr_omega, fun _ hu => by wr_omega,
+    fun j => absurd j.isLt (by wr_omega)⟩, rfl⟩
 
 /-- Length bounds for the tagged minor-model answer extracted from an unrooted witness. -/
 theorem unrootedHit_length_le {H G : Graph} {W : RowWitness}
@@ -158,13 +158,13 @@ theorem unrootedHit_length_le {H G : Graph} {W : RowWitness}
   intro words
   have h1 : words.length = 1 + (encLists W.branches).length + (encList W.joinEdges).length := by
     simp only [words, MinorModel.encode, List.length_cons, List.length_append]
-    omega
+    wr_omega
   have hWlen : W.encode.length =
       (encLists W.branches).length + (encLists W.branchTrees).length + (encList W.joinEdges).length := by
     simp only [RowWitness.encode, List.length_append]
   have hTpos : 1 ≤ (encLists W.branchTrees).length := by
-    simp only [encLists, List.length_cons]; omega
-  have hleW : words.length ≤ W.encode.length := by omega
+    simp only [encLists, List.length_cons]; wr_omega
+  have hleW : words.length ≤ W.encode.length := by wr_omega
   have hBsum : (W.branches.flatMap encList).length ≤ H.n * (G.n + 1) := by
     have haux : ∀ k ≤ W.branches.length,
         ((W.branches.take k).flatMap encList).length ≤ k * (G.n + 1) := by
@@ -172,8 +172,8 @@ theorem unrootedHit_length_le {H G : Graph} {W : RowWitness}
       induction k with
       | zero => simp
       | succ k ih =>
-        have hklt : k < W.branches.length := by omega
-        have hkH : k < H.n := by have := hW.1; simp [unrootedRow] at this; omega
+        have hklt : k < W.branches.length := by wr_omega
+        have hkH : k < H.n := by have := hW.1; simp [unrootedRow] at this; wr_omega
         rw [List.take_succ_eq_append_getElem hklt, List.flatMap_append, List.length_append,
           List.flatMap_singleton, encList, List.length_cons]
         have hbk : (W.branches[k]'hklt).length ≤ G.n := by
@@ -186,20 +186,20 @@ theorem unrootedHit_length_le {H G : Graph} {W : RowWitness}
           rwa [List.toFinset_card_of_nodup hnd, Finset.card_range] at hc
         have hprev := ih (Nat.le_of_lt hklt)
         rw [Nat.succ_mul]
-        omega
+        wr_omega
     have hfull := haux W.branches.length le_rfl
     rw [List.take_length] at hfull
     have hbl : W.branches.length = H.n := hW.1
     rwa [hbl] at hfull
   have hBlen : (encLists W.branches).length ≤ 1 + H.n * (G.n + 1) := by
-    simp only [encLists, List.length_cons]; omega
+    simp only [encLists, List.length_cons]; wr_omega
   have hJlen : (encList W.joinEdges).length = 1 + H.m := by
     have hjl : W.joinEdges.length = H.m := hW.2.2.1
-    simp only [encList, List.length_cons, hjl]; omega
+    simp only [encList, List.length_cons, hjl]; wr_omega
   have hlin : words.length ≤ (H.size + 3) * (G.size + 1) := by
     have hGn : G.n ≤ G.size := Nat.le_add_right _ _
     have hsz : H.size = H.n + H.m := rfl
-    nlinarith
+    wr_nlinarith
   exact ⟨hleW, hlin⟩
 
 /-- Length of `(unrootedRow H).encode` is `H.encode.length + H.n + 1`. -/
@@ -208,7 +208,7 @@ theorem unrootedRow_encode_length (H : Graph) :
   have h := unrootedAllowed_length H
   simp only [encodeConcreteRows, List.length_cons, List.flatMap_cons, List.flatMap_nil,
     List.append_nil] at h
-  omega
+  wr_omega
 
 /-! ## The outer driver procedure `decomposeMain` -/
 
@@ -436,7 +436,7 @@ private theorem free_for_unrooted_answer (out : ℕ) (W : RowWitness) (rem : ℕ
       Assn.free (out + (1 + bLen + jLen)) rem := by
   intro bLen jLen
   rw [Assn.free_add' out (1 + bLen + jLen) rem]
-  have h1 : 1 + bLen + jLen = 1 + (bLen + jLen) := by omega
+  have h1 : 1 + bLen + jLen = 1 + (bLen + jLen) := by wr_omega
   rw [h1, Assn.free_add', Assn.free_add' (out + 1)]
   simp only [show Assn.free out 1 = (out ↦ 0) by simp [Assn.free_succ], mul_assoc]
   rfl
@@ -515,8 +515,8 @@ theorem decomposeMain_meets
   have hFit_orig := hFit
   obtain ⟨hw, hEFit, hdFwtFit, h15HFit, hin_le_sc, hsm_le_sc, hrm_le_sc, hpl_le_sc, hgr_fit, htot_lt⟩ := hFit
   let inp := H.encode ++ G.encode
-  have hHenc : H.encode.length = 2 + H.m + H.m := by rw [graph_encode_length]; omega
-  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; omega
+  have hHenc : H.encode.length = 2 + H.m + H.m := by rw [graph_encode_length]; wr_omega
+  have hGenc : G.encode.length = 2 + G.m + G.m := by rw [graph_encode_length]; wr_omega
   have hinp_len : inp.length = H.encode.length + G.encode.length := List.length_append
   have htot_unfold : decomposeTotalSpace E dF_rm dF_wt dF_sp
       (decomposeBranchSpace R θ_rm T_rm C_wt θ_wt θ_sp T_bsp d_sm splitSpaceCoeff H G) H G < 2 ^ w := htot_lt
@@ -534,7 +534,7 @@ theorem decomposeMain_meets
     sep_apply (graph_encode_head_cells H 0).symm
     sep_step
     sep_step
-    have hlen_eq : hlen = H.encode.length := by omega
+    have hlen_eq : hlen = H.encode.length := by wr_omega
     rw [hlen_eq]
     sep_apply graph_encode_head_cells G H.encode.length
     sep_step
@@ -544,21 +544,21 @@ theorem decomposeMain_meets
       intro h0
       rw [h0, pow_zero] at hin_le_sc
       change inp.length ≤ 1 at hin_le_sc
-      omega
+      wr_omega
     have hbase_le_sc : H.size + G.size + 2 ≤ (H.size + G.size + 2) ^ E :=
       Nat.le_self_pow hE_ne0 (H.size + G.size + 2)
     have hbase_lt_w : H.n + H.m + G.n + G.m + 2 < 2 ^ w := by
-      unfold Graph.size at hbase_le_sc htot_unfold; omega
-    have hgsz_lt_w : G.n + G.m < 2 ^ w := by omega
+      unfold Graph.size at hbase_le_sc htot_unfold; wr_omega
+    have hgsz_lt_w : G.n + G.m < 2 ^ w := by wr_omega
     sep_step
     sep_step
     have hgsz_eq : gsz = G.size := hgsz
     rw [hgsz_eq]
     sep_step
-    have hbase_eq : base = H.size + G.size + 2 := by unfold Graph.size; omega
+    have hbase_eq : base = H.size + G.size + 2 := by unfold Graph.size; wr_omega
     rw [hbase_eq]
-    have hbase_ge2 : 1 ≤ H.size + G.size + 2 := by omega
-    have hsc_lt : (H.size + G.size + 2) ^ E < 2 ^ w := by omega
+    have hbase_ge2 : 1 ≤ H.size + G.size + 2 := by wr_omega
+    have hsc_lt : (H.size + G.size + 2) ^ E < 2 ^ w := by wr_omega
     sep_step from (H.size + G.size + 2)
     rw [hscratch]
     let sc := (H.size + G.size + 2) ^ E
@@ -574,7 +574,7 @@ theorem decomposeMain_meets
         (sc - inp.length) + ((planSp + (rmFitsSp + (brFits + brSp))) +
           (2 ^ w - (sc + planSp + rmFitsSp + brFits + brSp))) := by
       have : inp.length ≤ sc := hin_le_sc
-      omega
+      wr_omega
     sep_apply (congrArg (Assn.free inp.length) hfree_sc)
     sep_apply Assn.free_add' inp.length (sc - inp.length) _
     have hsc_addr : inp.length + (sc - inp.length) = sc := Nat.add_sub_of_le hin_le_sc
@@ -586,53 +586,56 @@ theorem decomposeMain_meets
     sep_apply (show Assn.tank sc planSp =
         Assn.tank sc (planarIncidenceSpace H.n H.m + (planaritySpace H.n H.m + 0)) by
       dsimp only [planSp]; rw [Nat.add_zero])
-    have hHfit : 0 + H.encode.length < 2 ^ w := by omega
+    have hHfit : 0 + H.encode.length < 2 ^ w := by wr_omega
     have hpl_fit : sc + planarIncidenceSpace H.n H.m + planaritySpace H.n H.m < 2 ^ w := by
-      dsimp only [planSp] at htot_bd; omega
+      dsimp only [planSp] at htot_bd; wr_omega
+    have hpl_fit_u : (H.size + G.size + 2) ^ E +
+        (8 * H.m + (H.n + 1 + 2 * H.m) + (H.n + 1 + 2 * H.m)) + 64 * (H.n + H.m + 2) < 2 ^ w := by
+      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
     have h64H_fit : 64 * (H.n + H.m + 2) < 2 ^ w := by
-      dsimp only [planSp, planarIncidenceSpace, planaritySpace] at htot_bd; omega
+      dsimp only [planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
     have hincH_fit : (H.size + G.size + 2) ^ E +
         (8 * H.m + (H.n + 1 + 2 * H.m) + (H.n + 1 + 2 * H.m)) < 2 ^ w := by
-      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace] at htot_bd; omega
+      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace] at htot_bd; wr_omega
     sep_step from (H, 0) with hisP_bit hisP_iff
     sep_step
     sep_step
     have hh1_eq : h1 = sc + planSp := by
-      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace]; omega
-    have hrows_eq : rows = rwLen := by dsimp only [rwLen]; omega
+      dsimp only [sc, planSp, planarIncidenceSpace, planaritySpace]; wr_omega
+    have hrows_eq : rows = rwLen := by dsimp only [rwLen]; wr_omega
     rw [hh1_eq, hrows_eq]
     -- Call `rmFitsP(0, H.n, G.size + rwLen, sc + planSp)`.
-    have hrm_fit : sc + planSp + rmFitsSp + (brFits + brSp) < 2 ^ w := by omega
+    have hrm_fit : sc + planSp + rmFitsSp + (brFits + brSp) < 2 ^ w := by wr_omega
     sep_step from (0, H.n, G.size + rwLen, brFits + brSp) with hh2_lo hh2_hi
     sep_step
     sep_step
     · -- Subbranch A1: `H` is planar (`isPlanar = 1`).
-      have hisP1 : isPlanar = 1 := by omega
+      have hisP1 : isPlanar = 1 := by wr_omega
       have hHplanar : H.EmbedsIn 2 True := hisP_iff.mp hisP1
       let kVal := planarForcingBound H.n
       let wtFSp := fitsSpace dF_wt G.size G.size
       have hwtFits_le : wtFSp ≤ brFits := le_max_left _ _
-      have hrem_split : brFits + brSp = wtFSp + ((brFits - wtFSp) + brSp) := by omega
+      have hrem_split : brFits + brSp = wtFSp + ((brFits - wtFSp) + brSp) := by wr_omega
       sep_apply (congrArg (Assn.free h2) hrem_split)
       sep_apply Assn.free_add' h2 wtFSp ((brFits - wtFSp) + brSp)
-      have hwt_fit : h2 + wtFSp < 2 ^ w := by omega
+      have hwt_fit : h2 + wtFSp < 2 ^ w := by wr_omega
       sep_step from (H.n, G.size)
       have hk_eq : k = if kVal ≤ G.size ∧ θ_wt kVal ≤ G.size then kVal else 0 := by assumption
       have h2gsz_fit : G.size + G.size + 2 < 2 ^ w := by
         have hle : G.size + G.size + 2 ≤ wtFSp :=
           Nat.le_self_pow (Nat.succ_ne_zero dF_wt) (G.size + G.size + 2)
-        omega
+        wr_omega
       have hwt_pow_lt : (G.size + G.size + 2) ^ (dF_wt + 1) < 2 ^ w := by
-        change wtFSp < 2 ^ w; omega
+        change wtFSp < 2 ^ w; wr_omega
       sep_step from (G.size + G.size + 2)
       have hwtFitsSp_eq : wtFitsSp = wtFSp := by assumption
       rw [hwtFitsSp_eq]
       sep_step
       have hrmOk_le1 : rmOk ≤ 1 := by
         have : rmOk = if θ_rm (0, H.n) ≤ G.size + rwLen then 1 else 0 := by assumption
-        split_ifs at this <;> omega
+        split_ifs at this <;> wr_omega
       have hk_lt_w : k < 2 ^ w := by
-        rw [hk_eq]; split_ifs <;> omega
+        rw [hk_eq]; split_ifs <;> wr_omega
       have hok_lt : rmOk * k < 2 ^ w := by
         calc rmOk * k ≤ 1 * k := Nat.mul_le_mul_right _ hrmOk_le1
           _ = k := Nat.one_mul _
@@ -663,13 +666,13 @@ theorem decomposeMain_meets
             (encodeConcreteRows [unrootedRow H]).length +
             (T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
               (max rmBud plBud + (brFits - wtFSp))) := by
-          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; omega
+          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; wr_omega
         sep_apply (congrArg (Assn.free (h2 + wtFSp)) hbrSp_split)
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
         have hq_fit : h2 + wtFSp + (encodeConcreteRows [unrootedRow H]).length +
             T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
             (max rmBud plBud + (brFits - wtFSp)) < 2 ^ w := by
-          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; omega
+          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; wr_omega
         sep_step from (H, G, max rmBud plBud + (brFits - wtFSp)) with
           hq_lo hq_hi hv_le hq_res
         rw [hrows_enc] at hq_lo hv_le ⊢
@@ -694,7 +697,7 @@ theorem decomposeMain_meets
             obtain ⟨hm_le_W, hm_lin⟩ := unrootedHit_length_le hWvalid
             have hW_le_rm : W.encode.length ≤ rmBud := by
               simp only [rootedQueryWords, List.length_append] at hq_hi
-              omega
+              wr_omega
             have hm_le_rm : minorWords.length ≤ rmBud := hm_le_W.trans hW_le_rm
             have hm_le_sc : minorWords.length ≤ sc := hm_le_rm.trans (hrm_le_sc hrm_ok)
             have hrow_len : (unrootedRow H).encode.length = H.encode.length + H.n + 1 :=
@@ -705,19 +708,19 @@ theorem decomposeMain_meets
             -- Split `Assn.free v ...` for `writeUnrootedAnswer`.
             have hm_eq_sum : 1 + (encLists W.branches).length + (encList W.joinEdges).length =
                 minorWords.length := by
-              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; omega
+              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; wr_omega
             have hv_free_split : max rmBud plBud + (brFits - wtFSp) =
                 1 + (encLists W.branches).length + (encList W.joinEdges).length +
                 (max rmBud plBud - minorWords.length + (brFits - wtFSp)) := by
-              have : rmBud ≤ max rmBud plBud := le_max_left _ _; omega
+              have : rmBud ≤ max rmBud plBud := le_max_left _ _; wr_omega
             sep_apply (congrArg (Assn.free v) hv_free_split)
             sep_apply free_for_unrooted_answer v W _
             have hWfit : outPtr + H.encode.length + H.n + 1 + W.encode.length < 2 ^ w := by
               simp only [rootedQueryWords, List.length_append, hrow_len] at hq_hi
-              omega
+              wr_omega
             have hv_out_fit : v + 1 + (encLists W.branches).length + (encList W.joinEdges).length < 2 ^ w := by
-              omega
-            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by omega
+              wr_omega
+            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by wr_omega
             rw [← harg_off]
             sep_step from W
             -- Copy `minorWords` from `v` to `0`.
@@ -748,12 +751,12 @@ theorem decomposeMain_meets
                     ((18 * C_wt kVal + 160) * (G.size + 1) +
                       17 * decomposePlanarOutputSpace C_wt kVal G.size + 100) := le_max_left _ _
                 dsimp only [rwLen, rmBud, kVal, planSp] at hmax hW_le_rm hm_le_rm ⊢
-                omega
+                wr_omega
               have hcast := Int.ofNat_le.mpr htime_cmp
               dsimp only [kVal, rmBud] at hcast
               push_cast at hcast ⊢
               rw [ite_eq_left hwt_ok.1]
-              linarith
+              wr_linarith
             · exact (Assn.noDebt_block _ _).mul
                 ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
                   ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -768,13 +771,13 @@ theorem decomposeMain_meets
           rw [hk_val]
           have hv_pl_split : max rmBud plBud + (brFits - wtFSp) =
               plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) := by
-            have : plBud ≤ max rmBud plBud := le_max_right _ _; omega
+            have : plBud ≤ max rmBud plBud := le_max_right _ _; wr_omega
           sep_apply (congrArg (Assn.free v) hv_pl_split)
-          have hglen_eq : glen = G.encode.length := by omega
+          have hglen_eq : glen = G.encode.length := by wr_omega
           rw [hglen_eq]
-          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by omega
-          have hk_lt_w' : kVal < 2 ^ w := by omega
-          have hpl_sp_fit : v + plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) < 2 ^ w := by omega
+          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by wr_omega
+          have hk_lt_w' : kVal < 2 ^ w := by wr_omega
+          have hpl_sp_fit : v + plBud + (max rmBud plBud - plBud + (brFits - wtFSp)) < 2 ^ w := by wr_omega
           sep_step from (H, G, max rmBud plBud - plBud + (brFits - wtFSp)) with
             hpl_lo hpl_words_le hpl_ans hpl_v2_le
           sep_step
@@ -814,12 +817,12 @@ theorem decomposeMain_meets
                   max (117 * rmBud + 200) ((18 * C_wt kVal + 160) * (G.size + 1) +
                     17 * decomposePlanarOutputSpace C_wt kVal G.size + 100) := le_max_right _ _
               dsimp only [rwLen, rmBud, kVal, planSp] at hmax ⊢
-              omega
+              wr_omega
             have hcast := Int.ofNat_le.mpr htime_cmp
             dsimp only [kVal, rmBud] at hcast
             push_cast at hcast ⊢
             rw [ite_eq_left hwt_ok.1]
-            linarith
+            wr_linarith
           · exact (Assn.noDebt_block _ _).mul
               ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
                 ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -839,23 +842,23 @@ theorem decomposeMain_meets
           have hk1 : k = kVal := hk_eq.trans (ite_eq_left ⟨h2, h3⟩)
           have hok0 : rmOk * k = 0 := hcond_2
           rw [hrm1, hk1, Nat.one_mul] at hok0
-          omega
+          wr_omega
         have hbrSp_eq : brSp = smallDecompositionSpace d_sm H G := by
           dsimp only [brSp, decomposeBranchSpace]
           rw [ite_eq_left hHplanar, ite_eq_right hnot_all]
         have hsm_split : (brFits - wtFSp) + brSp =
             smallDecompositionSpace d_sm H G + (brFits - wtFSp) := by
-          rw [hbrSp_eq]; omega
+          rw [hbrSp_eq]; wr_omega
         sep_apply (congrArg (Assn.free (h2 + wtFSp)) hsm_split)
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        have hinp_fit : 0 + inp.length < 2 ^ w := by omega
+        have hinp_fit : 0 + inp.length < 2 ^ w := by wr_omega
         have hsm_fit : h2 + wtFSp + smallDecompositionSpace d_sm H G + (brFits - wtFSp) < 2 ^ w := by
-          rw [hbrSp_eq] at htot_bd; omega
+          rw [hbrSp_eq] at htot_bd; wr_omega
         sep_step from (H, G, brFits - wtFSp) with
           hsm_lo hsm_hi hsm_v_le hsm_ans
         sep_step
         sep_step
-        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by omega
+        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by wr_omega
         have hout_le_sc : out.length ≤ sc := hout_le_sm.trans hsm_le_sc
         sep_apply block_zero_split_for_copy hin_le_sc hout_le_sc
         sep_step from out
@@ -880,10 +883,10 @@ theorem decomposeMain_meets
             dsimp only
             rw [ite_eq_left hHplanar, ite_eq_right hnot_all]
             dsimp only [rwLen, kVal, planSp] at *
-            omega
+            wr_omega
           have hcast := Int.ofNat_le.mpr htime_cmp
           push_cast at hcast ⊢
-          linarith
+          wr_linarith
         · exact (Assn.noDebt_block _ _).mul
             ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
               ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -893,23 +896,23 @@ theorem decomposeMain_meets
     · -- Subbranch A2: `H` is non-planar (`isPlanar = 0`).
       have hisP0 : isPlanar = 0 := hcond_1
       have hHnonplan : ¬ H.EmbedsIn 2 True := fun hp => by
-        have := hisP_iff.mpr hp; omega
+        have := hisP_iff.mpr hp; wr_omega
       let spFitsSp := fitsSpace dF_sp H.encode.length G.size
       have hspFits_le : spFitsSp ≤ brFits := le_max_right _ _
-      have hrem_split : brFits + brSp = spFitsSp + ((brFits - spFitsSp) + brSp) := by omega
+      have hrem_split : brFits + brSp = spFitsSp + ((brFits - spFitsSp) + brSp) := by wr_omega
       sep_apply (congrArg (Assn.free h2) hrem_split)
-      have hsp_fits_fit : h2 + spFitsSp + ((brFits - spFitsSp) + brSp) < 2 ^ w := by omega
+      have hsp_fits_fit : h2 + spFitsSp + ((brFits - spFitsSp) + brSp) < 2 ^ w := by wr_omega
       sep_step from (H, G.size, (brFits - spFitsSp) + brSp) with hh3_lo hh3_hi
       sep_step
       have hrmOk_le1 : rmOk ≤ 1 := by
         have : rmOk = if θ_rm (0, H.n) ≤ G.size + rwLen then 1 else 0 := by assumption
-        split_ifs at this <;> omega
+        split_ifs at this <;> wr_omega
       have hspOk_le1 : spOk ≤ 1 := by
         have : spOk = if θ_sp H.encode ≤ G.size then 1 else 0 := by assumption
-        split_ifs at this <;> omega
+        split_ifs at this <;> wr_omega
       have hok_lt : rmOk * spOk < 2 ^ w := by
         have : rmOk * spOk ≤ 1 := Nat.mul_le_mul hrmOk_le1 hspOk_le1
-        omega
+        wr_omega
       sep_step
       sep_step
       · -- Subbranch A2a: `ok ≠ 0` (both `rmFits` and `spFits` passed!).
@@ -936,13 +939,13 @@ theorem decomposeMain_meets
             (encodeConcreteRows [unrootedRow H]).length +
             (T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
               (max rmBud grBud + (brFits - spFitsSp))) := by
-          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; omega
+          rw [hrows_enc, hbrSp_eq]; dsimp only [rmBud]; wr_omega
         sep_apply (congrArg (Assn.free h3) hbrSp_split)
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
         have hq_fit : h3 + (encodeConcreteRows [unrootedRow H]).length +
             T_rm (0, H.n) (G.size + (encodeConcreteRows [unrootedRow H]).length) +
             (max rmBud grBud + (brFits - spFitsSp)) < 2 ^ w := by
-          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; omega
+          rw [hrows_enc]; rw [hbrSp_eq] at htot_bd; dsimp only [rmBud] at htot_bd ⊢; wr_omega
         sep_step from (H, G, max rmBud grBud + (brFits - spFitsSp)) with
           hq_lo hq_hi hv_le hq_res
         rw [hrows_enc] at hq_lo hv_le ⊢
@@ -967,7 +970,7 @@ theorem decomposeMain_meets
             obtain ⟨hm_le_W, hm_lin⟩ := unrootedHit_length_le hWvalid
             have hW_le_rm : W.encode.length ≤ rmBud := by
               simp only [rootedQueryWords, List.length_append] at hq_hi
-              omega
+              wr_omega
             have hm_le_rm : minorWords.length ≤ rmBud := hm_le_W.trans hW_le_rm
             have hm_le_sc : minorWords.length ≤ sc := hm_le_rm.trans (hrm_le_sc hrm_ok)
             have hrow_len : (unrootedRow H).encode.length = H.encode.length + H.n + 1 :=
@@ -977,19 +980,19 @@ theorem decomposeMain_meets
             rw [hrow_len]
             have hm_eq_sum : 1 + (encLists W.branches).length + (encList W.joinEdges).length =
                 minorWords.length := by
-              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; omega
+              simp only [minorWords, MinorModel.encode, List.length_cons, List.length_append]; wr_omega
             have hv_free_split : max rmBud grBud + (brFits - spFitsSp) =
                 1 + (encLists W.branches).length + (encList W.joinEdges).length +
                 (max rmBud grBud - minorWords.length + (brFits - spFitsSp)) := by
-              have : rmBud ≤ max rmBud grBud := le_max_left _ _; omega
+              have : rmBud ≤ max rmBud grBud := le_max_left _ _; wr_omega
             sep_apply (congrArg (Assn.free v) hv_free_split)
             sep_apply free_for_unrooted_answer v W _
             have hWfit : outPtr + H.encode.length + H.n + 1 + W.encode.length < 2 ^ w := by
               simp only [rootedQueryWords, List.length_append, hrow_len] at hq_hi
-              omega
+              wr_omega
             have hv_out_fit : v + 1 + (encLists W.branches).length + (encList W.joinEdges).length < 2 ^ w := by
-              omega
-            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by omega
+              wr_omega
+            have harg_off : outPtr + H.encode.length + H.n + 1 = outPtr + (H.encode.length + H.n + 1) := by wr_omega
             rw [← harg_off]
             sep_step from W
             sep_apply (Assn.list_append 0 H.encode G.encode).symm
@@ -1018,11 +1021,11 @@ theorem decomposeMain_meets
                       17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) + 100) :=
                   le_max_left _ _
                 dsimp only [rwLen, rmBud, planSp] at hmax hW_le_rm hm_le_rm ⊢
-                omega
+                wr_omega
               have hcast := Int.ofNat_le.mpr htime_cmp
               dsimp only [rmBud] at hcast
               push_cast at hcast ⊢
-              linarith
+              wr_linarith
             · exact (Assn.noDebt_block _ _).mul
                 ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
                   ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -1043,18 +1046,18 @@ theorem decomposeMain_meets
               (growForestSpace (R H.encode) splitSpaceCoeff G +
                 (max rmBud grBud - grBud + (brFits - spFitsSp))) := by
             have : grBud ≤ max rmBud grBud := le_max_right _ _
-            dsimp only [grBud] at this ⊢; omega
+            dsimp only [grBud] at this ⊢; wr_omega
           sep_apply (congrArg (Assn.free v) hv_gr_split)
           have hspb_fit : v + T_bsp H.encode G.size +
               (growForestSpace (R H.encode) splitSpaceCoeff G +
-                (max rmBud grBud - grBud + (brFits - spFitsSp))) < 2 ^ w := by omega
+                (max rmBud grBud - grBud + (brFits - spFitsSp))) < 2 ^ w := by wr_omega
           sep_step from (H, G.size,
               growForestSpace (R H.encode) splitSpaceCoeff G +
                 (max rmBud grBud - grBud + (brFits - spFitsSp))) with hv2_lo hv2_hi
           sep_step
-          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by omega
+          have hGfit : H.encode.length + G.encode.length < 2 ^ w := by wr_omega
           have hgf_fit : v2 + growForestSpace (R H.encode) splitSpaceCoeff G +
-              (max rmBud grBud - grBud + (brFits - spFitsSp)) < 2 ^ w := by omega
+              (max rmBud grBud - grBud + (brFits - spFitsSp)) < 2 ^ w := by wr_omega
           sep_step from (H, G, max rmBud grBud - grBud + (brFits - spFitsSp)) with
             hgf_eq hgf_lo hgf_sc_le hgf_lin_le hgf_ans hgf_v3_le
           sep_step
@@ -1095,11 +1098,11 @@ theorem decomposeMain_meets
                   17 * growOutputCoeff (R H.encode) (L H.encode) * (G.size + 1) := by
                 rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left 17 hgf_lin_le
               dsimp only [rwLen, rmBud, planSp] at hmax ⊢
-              omega
+              wr_omega
             have hcast := Int.ofNat_le.mpr htime_cmp
             dsimp only [rmBud] at hcast
             push_cast at hcast ⊢
-            linarith
+            wr_linarith
           · exact (Assn.noDebt_block _ _).mul
               ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
                 ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -1123,23 +1126,23 @@ theorem decomposeMain_meets
             rw [this, ite_eq_left h2]
           have hok0 : rmOk * spOk = 0 := hcond_2
           rw [hrm1, hsp1] at hok0
-          omega
+          wr_omega
         have hbrSp_eq : brSp = smallDecompositionSpace d_sm H G := by
           dsimp only [brSp, decomposeBranchSpace]
           rw [ite_eq_right hHnonplan, ite_eq_right hnot_all]
         have hsm_split : (brFits - spFitsSp) + brSp =
             smallDecompositionSpace d_sm H G + (brFits - spFitsSp) := by
-          rw [hbrSp_eq]; omega
+          rw [hbrSp_eq]; wr_omega
         sep_apply (congrArg (Assn.free h3) hsm_split)
         sep_apply (Assn.list_append 0 H.encode G.encode).symm
-        have hinp_fit : 0 + inp.length < 2 ^ w := by omega
+        have hinp_fit : 0 + inp.length < 2 ^ w := by wr_omega
         have hsm_fit : h3 + smallDecompositionSpace d_sm H G + (brFits - spFitsSp) < 2 ^ w := by
-          rw [hbrSp_eq] at htot_bd; omega
+          rw [hbrSp_eq] at htot_bd; wr_omega
         sep_step from (H, G, brFits - spFitsSp) with
           hsm_lo hsm_hi hsm_v_le hsm_ans
         sep_step
         sep_step
-        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by omega
+        have hout_le_sm : out.length ≤ smallDecompositionSpace d_sm H G := by wr_omega
         have hout_le_sc : out.length ≤ sc := hout_le_sm.trans hsm_le_sc
         sep_apply block_zero_split_for_copy hin_le_sc hout_le_sc
         sep_step from out
@@ -1162,10 +1165,10 @@ theorem decomposeMain_meets
             dsimp only
             rw [ite_eq_right hHnonplan, ite_eq_right hnot_all]
             dsimp only [rwLen, planSp] at *
-            omega
+            wr_omega
           have hcast := Int.ofNat_le.mpr htime_cmp
           push_cast at hcast ⊢
-          linarith
+          wr_linarith
         · exact (Assn.noDebt_block _ _).mul
             ((Assn.noDebt_free _ _).mul ((Assn.noDebt_tank _ _).mul
               ((Assn.noDebt_pointsTo _ _).mul ((Assn.noDebt_block _ _).mul
@@ -1180,14 +1183,14 @@ theorem decomposeMain_meets
       | nil => simp [Graph.m, he]
       | cons e es =>
         have hlt := (hH.1 e (he ▸ List.mem_cons_self)).1
-        omega
+        wr_omega
     have hHedges0 : edgeCells H.edges = [] := by
       cases he : H.edges with
       | nil => rfl
       | cons e es =>
         have hlt := (hH.1 e (he ▸ List.mem_cons_self)).1
-        omega
-    have hHenc2 : H.encode.length = 2 := by omega
+        wr_omega
+    have hHenc2 : H.encode.length = 2 := by wr_omega
     rw [hHedges0, hHenc2]
     sep_apply (show Assn.list 2 ([] : List ℕ) = 1 from Assn.list_nil 2)
     sep_apply graph_encode_head_cells G 2
@@ -1207,7 +1210,7 @@ theorem decomposeMain_meets
         θ_sp T_fsp T_bsp T_sm splitTimeCoeff H G := by
       unfold decomposeTime
       dsimp only
-      omega
+      wr_omega
     sep_run
 
 /-! ## Linking the single deterministic program `Decompose(G, H)` -/
@@ -1298,7 +1301,7 @@ private lemma mem_prefixed_of_ne_take3 {l l' : List String} {p : String}
   intro x hx y hy heq
   obtain ⟨z, _, rfl⟩ := List.mem_map.mp hy
   have h1 := h x hx
-  rw [heq, String.toList_append, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)] at h1
+  rw [heq, String.toList_append, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)] at h1
   exact h1 rfl
 
 theorem decomposeMods_names_nodup (E dF_wt : ℕ)

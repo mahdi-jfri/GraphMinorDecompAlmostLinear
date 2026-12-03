@@ -34,8 +34,8 @@ private lemma IsContractedOf.lmap_symm_eq {𝒯 𝒯' : SuperbranchDecomp G} {tC
     {π : 𝒯'.ι → 𝒯.ι} (hc : IsContractedOf 𝒯 𝒯' tC tR t π) {e : E} (he : e ∈ G.edges) :
     (𝒯.lmap.symm ⟨e, he⟩).1 = π (𝒯'.lmap.symm ⟨e, he⟩).1 := by
   let ℓ' := 𝒯'.lmap.symm ⟨e, he⟩
-  have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; omega
-  have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; omega
+  have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; wr_omega
+  have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; wr_omega
   have hdeg_pi : 𝒯.tree.degree (π ℓ'.1) ≤ 1 := by
     rw [isContractedOf_deg_eq hc hℓ'neC hℓ'neR]; exact ℓ'.2
   have hval_pi : 𝒯.leafVal (π ℓ'.1) hdeg_pi = e := by
@@ -81,8 +81,8 @@ lemma isSplitOf_edgeSide_new {𝒯' 𝒯 : SuperbranchDecomp G} {t : 𝒯.ι} {C
   constructor
   · rintro ⟨he, hbr⟩
     let ℓ' := 𝒯'.lmap.symm ⟨e, he⟩
-    have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; omega
-    have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; omega
+    have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; wr_omega
+    have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; wr_omega
     obtain ⟨s, -, hsC, hπ⟩ := (hSG.mem_treeBranch_new_edge hT ℓ'.1 hℓ'neC hℓ'neR).mp hbr
     refine ⟨s, hsC, 𝒯.mem_edgeSide.mpr ⟨he, ?_⟩⟩
     rw [hc.lmap_symm_eq he]
@@ -91,8 +91,8 @@ lemma isSplitOf_edgeSide_new {𝒯' 𝒯 : SuperbranchDecomp G} {t : 𝒯.ι} {C
     obtain ⟨he, hbr⟩ := 𝒯.mem_edgeSide.mp hes
     refine ⟨he, ?_⟩
     let ℓ' := 𝒯'.lmap.symm ⟨e, he⟩
-    have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; omega
-    have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; omega
+    have hℓ'neC : ℓ'.1 ≠ tC := fun h => by have := hc.deg_u; have := ℓ'.2; rw [h] at this; wr_omega
+    have hℓ'neR : ℓ'.1 ≠ tR := fun h => by have := hc.deg_v; have := ℓ'.2; rw [h] at this; wr_omega
     have hts : 𝒯.tree.Adj t s := (𝒯.mem_nbr).mp (hSp.C_sub hsC)
     rw [hc.lmap_symm_eq he] at hbr
     exact (hSG.mem_treeBranch_new_edge hT ℓ'.1 hℓ'neC hℓ'neR).mpr ⟨s, hts, hsC, hbr⟩
@@ -152,9 +152,9 @@ lemma edgeSepOK_split (hSp : SuperbranchDecomp.IsSplitOf 𝒯' 𝒯 t C tC tR π
   have hdeg : ∀ z : 𝒯'.ι, 𝒯.tree.degree (π z) ≤ 1 → 𝒯'.tree.degree z ≤ 1 := by
     intro z hz
     by_cases hzC : z = tC
-    · rw [hzC, hc.map_u] at hz; have := hSp.deg_t; omega
+    · rw [hzC, hc.map_u] at hz; have := hSp.deg_t; wr_omega
     by_cases hzR : z = tR
-    · rw [hzR, hc.map_v] at hz; have := hSp.deg_t; omega
+    · rw [hzR, hc.map_v] at hz; have := hSp.deg_t; wr_omega
     rwa [← isContractedOf_deg_eq hc hzC hzR]
   rcases h with h | h | ⟨a, b, hab, h1, h2⟩
   · exact Or.inl (hdeg x h)
@@ -214,7 +214,7 @@ theorem isDerivedFromTD_of_sepOK {𝒯 : SuperbranchDecomp (HGraph.ofGraphNat G)
         exact h1 _ ((𝒯.leaf_mem_treeBranch_iff hℓ y x).mp hbr)
       · simp only [hℓ, ↓reduceDIte]
         exact h2 _ ((𝒯.leaf_mem_treeBranch_iff hℓ x y).mp hbr)
-  · have ht' : ¬ 𝒯.tree.degree t ≤ 1 := by omega
+  · have ht' : ¬ 𝒯.tree.degree t ≤ 1 := by wr_omega
     have hl : (if h : 𝒯.tree.degree t ≤ 1 then att (𝒯.leafVal t h) else lab t) = lab t := by
       simp only [ht', ↓reduceDIte]
     have key : ∀ (a b : Fin D.k), a = att (𝒯.leafVal ℓ₁ hℓ₁) → b = att (𝒯.leafVal ℓ₂ hℓ₂) →

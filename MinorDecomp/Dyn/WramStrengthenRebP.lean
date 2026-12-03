@@ -337,44 +337,44 @@ private lemma strengthen_reb_ws_bounds {M k numColors Q n m ws : ℕ}
       2 * n + 256 < 2 ^ ws at hws
   have hcap4 : 4 ≤ cap := dynCap_pos M k n
   have hB_le_cap : B ≤ cap := by
-    have hpow : B < 2 ^ (B + 3) := lt_trans (Nat.lt_add_of_pos_right (by omega)) (Nat.lt_two_pow_self)
+    have hpow : B < 2 ^ (B + 3) := lt_trans (Nat.lt_add_of_pos_right (by wr_omega)) (Nat.lt_two_pow_self)
     have hfac : B ≤ 2 ^ (B + 3) * (4 * M * B ^ 5 + 4) + 16 := by
-      have h1 : 1 ≤ 4 * M * B ^ 5 + 4 := by omega
+      have h1 : 1 ≤ 4 * M * B ^ 5 + 4 := by wr_omega
       have h2 := Nat.le_mul_of_pos_right (2 ^ (B + 3)) h1
-      omega
+      wr_omega
     have hsh : 1 ≤ leanShrinkThreshLin M k n := le_trans (by decide : 1 ≤ 4) (leanShrinkThreshLin_pos M k n)
     exact le_trans hfac (Nat.le_mul_of_pos_right _ hsh)
   have hm_cap : m + 1 ≤ cap := by
-    have := dynShrinkThreshLin_le_dynCap M k n; omega
+    have := dynShrinkThreshLin_le_dynCap M k n; wr_omega
   have hmul : cap * (B * B + dynScl k + dynSwit k Q + 2 * cCl + 8) =
       cap * (B * B) + cap * dynScl k + cap * dynSwit k Q + cap * (2 * cCl) + 8 * cap := by ring
   have h1 : 2 * cCl * (m + 1) ≤ cap * (2 * cCl) := by
     calc 2 * cCl * (m + 1) = (m + 1) * (2 * cCl) := Nat.mul_comm _ _
       _ ≤ cap * (2 * cCl) := Nat.mul_le_mul_right _ hm_cap
-  have h2 : dynScl k ≤ cap * dynScl k := Nat.le_mul_of_pos_left _ (by omega)
-  have h3 : dynSwit k Q ≤ cap * dynSwit k Q := Nat.le_mul_of_pos_left _ (by omega)
-  refine ⟨by omega, by omega, by omega, by omega, by omega⟩
+  have h2 : dynScl k ≤ cap * dynScl k := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h3 : dynSwit k Q ≤ cap * dynSwit k Q := Nat.le_mul_of_pos_left _ (by wr_omega)
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma reb_single_cost_le {K C wLen H : ℕ} (hw : wLen ≤ 2 * H) (hC : 1 ≤ C) :
     K * (wLen * C + 1) + 120 ≤ (K + 120) * ((2 * H + 1) * C) := by
   have h1 : wLen * C + 1 ≤ (2 * H + 1) * C := by
     have ha : wLen * C ≤ (2 * H) * C := Nat.mul_le_mul_right C hw
     have hb : (2 * H + 1) * C = (2 * H) * C + C := by ring
-    omega
+    wr_omega
   have h2 : K * (wLen * C + 1) ≤ K * ((2 * H + 1) * C) := Nat.mul_le_mul_left K h1
-  have h3 : 1 ≤ (2 * H + 1) * C := Nat.mul_pos (by omega) hC
-  nlinarith
+  have h3 : 1 ≤ (2 * H + 1) * C := Nat.mul_pos (by wr_omega) hC
+  wr_nlinarith
 
 private lemma reb_total_cost_le {Kcl Kwit Ccl Cwit ell H : ℕ} :
     (Kcl + 120) * ((2 * H + 1) * (Ccl + ell + 2)) +
       (Kwit + 120) * ((2 * H + 1) * (Cwit + ell + 2)) + 40 ≤
       (Kcl + Kwit + 280) * ((2 * H + 1) * (Ccl + Cwit + ell + 3)) := by
   have h1 : (2 * H + 1) * (Ccl + ell + 2) ≤ (2 * H + 1) * (Ccl + Cwit + ell + 3) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have h2 : (2 * H + 1) * (Cwit + ell + 2) ≤ (2 * H + 1) * (Ccl + Cwit + ell + 3) :=
-    Nat.mul_le_mul_left _ (by omega)
-  have h3 : 1 ≤ (2 * H + 1) * (Ccl + Cwit + ell + 3) := Nat.mul_pos (by omega) (by omega)
-  nlinarith
+    Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : 1 ≤ (2 * H + 1) * (Ccl + Cwit + ell + 3) := Nat.mul_pos (by wr_omega) (by wr_omega)
+  wr_nlinarith
 
 private lemma prefix_len_le_2H {m M k n : ℕ} {D : AnnotatedTD (Fin m)}
     (hh : D.tree.height D.tree.root < leanHeightLimitLin M k n) (tu tv : Fin m) :
@@ -402,17 +402,17 @@ private lemma prefix_len_le_2H {m M k n : ℕ} {D : AnnotatedTD (Fin m)}
       have h1 := Finset.le_sup (f := fun y => D.tree.depth y - D.tree.depth D.tree.root + 1)
         ((D.tree.mem_subtree_iff).mpr (D.tree.root_ancestor v))
       simpa [D.tree.depth_root] using h1
-    omega
+    wr_omega
   have hu := hpath tu
   have hv := hpath tv
   have hunion : (pathToRoot D.tree tu ∪ pathToRoot D.tree tv).card ≤
       (pathToRoot D.tree tu).card + (pathToRoot D.tree tv).card := Finset.card_union_le _ _
-  omega
+  wr_omega
 
 private lemma clAutWrapScrWords_pos (c ell : ℕ) : 1 ≤ clAutWrapScrWords c ell := by
   unfold clAutWrapScrWords clEvalScrWords clTransScrWords clTransZScrWords clEnumScrWords
     clEntryWords clMaxVerts
-  omega
+  wr_omega
 
 /-! ## Opaque Heap Wrappers for Fast Header Loads -/
 
@@ -477,7 +477,7 @@ theorem dynStrengthenRebClP_meets {ws : ℕ} {prog : Program} {f clRebP : ℕ} {
   sep_words
   have hhdr_len : r.g.hdr.toList.length = 36 := r.g.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change ell = r.g.hdr.ell_aut at hell; subst ell
   sep_step; change cap = r.g.hdr.cap at hcap; subst cap
   sep_step; change Scl = r.g.hdr.Scl at hScl; subst Scl
@@ -507,22 +507,22 @@ theorem dynStrengthenRebClP_meets {ws : ℕ} {prog : Program} {f clRebP : ℕ} {
   have hpar := hv.params
   have hell_eq : r.g.hdr.ell_aut = dynEllAut r.g.k := hpar.2.2.2.1
   have hScl_eq : r.g.hdr.Scl = dynScl r.g.k := hpar.2.2.2.2.2.2.2.2.2.2.1
-  set d := r.g
-  set cCl := leanSmallClosureC d.k
-  set ell := dynEllAut d.k
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set W_fin := treePathPrefixBU d.D.tree tu tv
-  set D₁ := strengthenAnnTD d.D hv.isAnn d.hu d.hv
-  set hD₁ := strengthenAnnTD_isAnnotatedTD d.D hv.isAnn d.hu d.hv d.huv
-  set BG₁ : BoundariedGraph :=
+  wr_set d := r.g
+  wr_set cCl := leanSmallClosureC d.k
+  wr_set ell := dynEllAut d.k
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set W_fin := treePathPrefixBU d.D.tree tu tv
+  wr_set D₁ := strengthenAnnTD d.D hv.isAnn d.hu d.hv
+  wr_set hD₁ := strengthenAnnTD_isAnnotatedTD d.D hv.isAnn d.hu d.hv d.huv
+  wr_set BG₁ : BoundariedGraph :=
     ⟨(d.s.addEdge d.hu d.hv d.huv).adj, Finset.range d.s.n, ∅, Finset.empty_subset _,
       fun _ h => absurd h (Finset.notMem_empty _)⟩
-  set ρCl := (closureAutomaton cCl ell).run (closureAutomaton_isSymmetric _ _)
+  wr_set ρCl := (closureAutomaton cCl ell).run (closureAutomaton_isSymmetric _ _)
     (BoundariedTD.ofAnnotatedTD D₁) (BG := BG₁) ⟨hD₁, Finset.empty_subset _, rfl⟩ hv.isBin
-  set qCl : ℕ → ClosureState := fun idx =>
+  wr_set qCl : ℕ → ClosureState := fun idx =>
     if hex : ∃ y : Fin d.m, d.nid y = idx then ρCl (Classical.choose hex) else ρCl tu
-  set dCl : TdRebuildIn ClosureState :=
+  wr_set dCl : TdRebuildIn ClosureState :=
     ⟨d.hdr.cap, ell, dynScl d.k, clAutWrapScrWords cCl ell, W_fin.map d.nid,
      d.a.par, d.a.left, d.a.right, r.blList, r.bagFlat, r.edgesFlat,
      ⟨d.a.height, d.a.size, d.a.cmp, d.a.clState⟩, annSlotFinGraph D₁ d.nid, qCl, [cCl, ell]⟩
@@ -558,7 +558,7 @@ theorem dynStrengthenRebClP_meets {ws : ℕ} {prog : Program} {f clRebP : ℕ} {
     dsimp only [dCl]; rw [List.length_map]; exact prefix_len_le_2H hh tu tv
   have hcost : Kcl * (dCl.order.length * (clEvalCost cCl dCl.ell + dCl.ell + 2) + 1) + 120 ≤
       (Kcl + 120) * ((2 * leanHeightLimitLin d.M d.k d.s.n + 1) * (clEvalCost cCl ell + ell + 2)) :=
-    reb_single_cost_le (K := Kcl) (C := clEvalCost cCl ell + ell + 2) hw_le_2H (by omega)
+    reb_single_cost_le (K := Kcl) (C := clEvalCost cCl ell + ell + 2) hw_le_2H (by wr_omega)
   have hpost : DynStrengthenRebClPost r hL' sL' cL' stF' := ⟨hv, h⟩
   sep_step -- return 0
 
@@ -592,7 +592,7 @@ theorem dynStrengthenRebWitP_meets {ws : ℕ} {prog : Program} {f witRebP : ℕ}
   sep_words
   have hhdr_len : wi.r.g.hdr.toList.length = 36 := wi.r.g.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hwitReb_inst := hwitReb (dynEllAut wi.r.g.k) wi.r.g.numColors wi.r.g.s.n wi.r.g.s.colorMask
     (witnessDTA (dynEllAut wi.r.g.k) wi.r.g.numColors wi.r.g.φ)
   clear hwitReb
@@ -628,23 +628,23 @@ theorem dynStrengthenRebWitP_meets {ws : ℕ} {prog : Program} {f witRebP : ℕ}
   have hell_eq : wi.r.g.hdr.ell_aut = dynEllAut wi.r.g.k := hpar.2.2.2.1
   have hSwit_eq : wi.r.g.hdr.Swit = dynSwit wi.r.g.k (witnessDTA (dynEllAut wi.r.g.k) wi.r.g.numColors wi.r.g.φ).numStates :=
     hpar.2.2.2.2.2.2.2.2.2.2.2.1
-  set d := wi.r.g
-  set ell := dynEllAut d.k
-  set A := witnessDTA ell d.numColors d.φ
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set W_fin := treePathPrefixBU d.D.tree tu tv
-  set D₁ := strengthenAnnTD d.D hv.isAnn d.hu d.hv
-  set hD₁ := strengthenAnnTD_isAnnotatedTD d.D hv.isAnn d.hu d.hv d.huv
-  set BG₁ : BoundariedGraph :=
+  wr_set d := wi.r.g
+  wr_set ell := dynEllAut d.k
+  wr_set A := witnessDTA ell d.numColors d.φ
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set W_fin := treePathPrefixBU d.D.tree tu tv
+  wr_set D₁ := strengthenAnnTD d.D hv.isAnn d.hu d.hv
+  wr_set hD₁ := strengthenAnnTD_isAnnotatedTD d.D hv.isAnn d.hu d.hv d.huv
+  wr_set BG₁ : BoundariedGraph :=
     ⟨(d.s.addEdge d.hu d.hv d.huv).adj, Finset.range d.s.n, ∅, Finset.empty_subset _,
       fun _ h => absurd h (Finset.notMem_empty _)⟩
-  set ρWit := (witAutFamily ell d.numColors d.s.colorMask A ell).run
+  wr_set ρWit := (witAutFamily ell d.numColors d.s.colorMask A ell).run
     (hornerWitnessAutomatonOf_isSymmetric _ _ _ _) (BoundariedTD.ofAnnotatedTD D₁)
     (BG := BG₁) ⟨hD₁, Finset.empty_subset _, rfl⟩ hv.isBin
-  set qWit : ℕ → WitnessStateOf ell A.numStates := fun idx =>
+  wr_set qWit : ℕ → WitnessStateOf ell A.numStates := fun idx =>
     if hex : ∃ y : Fin d.m, d.nid y = idx then ρWit (Classical.choose hex) else ρWit tu
-  set dWit : TdRebuildIn (WitnessStateOf ell A.numStates) :=
+  wr_set dWit : TdRebuildIn (WitnessStateOf ell A.numStates) :=
     ⟨d.hdr.cap, ell, dynSwit d.k A.numStates, witEvalScrWords ell, W_fin.map d.nid,
      d.a.par, d.a.left, d.a.right, wi.r.blList, wi.r.bagFlat, wi.r.edgesFlat,
      ⟨wi.hL₁, wi.sL₁, wi.cL₁, d.a.witState⟩, annSlotFinGraph D₁ d.nid, qWit,
@@ -688,7 +688,7 @@ theorem dynStrengthenRebWitP_meets {ws : ℕ} {prog : Program} {f witRebP : ℕ}
       (witExtraPre ell d.s.n d.numColors A ws) hbl_l hbag_l hedg_l
       hcl_inv.2.1 hcl_inv.2.2.1 hcl_inv.2.2.2.1
       hv.witRep.wellSized.2.2.2.2.2.2.2.2.2.2.2
-      ⟨rfl, rfl⟩ (by have := witEvalScrWords_pos ell; omega) hwit_ws' hgeom hstat_out hn_ws
+      ⟨rfl, rfl⟩ (by have := witEvalScrWords_pos ell; wr_omega) hwit_ws' hgeom hstat_out hn_ws
       (fun x dyn => strengthen_witExtraPre hv d.hu d.hv d.huv dyn x hwit_ext_ws)
   sep_apply (show Assn.list pW wi.r.W_ids *
       Assn.block pAutScr (3 * dynBagCap wi.r.g.k + witEvalScrWords (dynEllAut wi.r.g.k)) =
@@ -703,7 +703,7 @@ theorem dynStrengthenRebWitP_meets {ws : ℕ} {prog : Program} {f witRebP : ℕ}
     dsimp only [dWit]; rw [List.length_map]; exact prefix_len_le_2H hh tu tv
   have hcost : Kwit * (dWit.order.length * (witEvalCost ell A.numStates + dWit.ell + 2) + 1) + 120 ≤
       (Kwit + 120) * ((2 * leanHeightLimitLin d.M d.k d.s.n + 1) * (witEvalCost ell A.numStates + ell + 2)) :=
-    reb_single_cost_le (K := Kwit) (C := witEvalCost ell A.numStates + ell + 2) hw_le_2H (by omega)
+    reb_single_cost_le (K := Kwit) (C := witEvalCost ell A.numStates + ell + 2) hw_le_2H (by wr_omega)
   have hpost : DynStrengthenRebWitPost wi.r wi.hL₁ wi.sL₁ wi.cL₁ hL' sL' cL' stF' := ⟨hv, h⟩
   sep_step -- return 0
 
@@ -728,15 +728,15 @@ theorem dynStrengthenRebuildP_meets {ws : ℕ} {prog : Program}
       let Q := (witnessDTA ell r.g.numColors r.g.φ).numStates
       (Kcl + Kwit + 280) * ((2 * H + 1) * (clEvalCost cCl ell + witEvalCost ell Q + ell + 3))) := by
   sep_enter r with hgp hWok hm hh hws
-  set d := r.g
-  set ell := dynEllAut d.k
-  set B := dynBagCap d.k
-  set cCl := leanSmallClosureC d.k
-  set clScr := 3 * B + clAutWrapScrWords cCl ell
-  set witScr := 3 * B + witEvalScrWords ell
-  set autScr := 3 * B + max (clAutWrapScrWords cCl ell) (witEvalScrWords ell)
-  have hcl_le : clScr ≤ autScr := by dsimp only [clScr, autScr]; omega
-  have hwit_le : witScr ≤ autScr := by dsimp only [witScr, autScr]; omega
+  wr_set d := r.g
+  wr_set ell := dynEllAut d.k
+  wr_set B := dynBagCap d.k
+  wr_set cCl := leanSmallClosureC d.k
+  wr_set clScr := 3 * B + clAutWrapScrWords cCl ell
+  wr_set witScr := 3 * B + witEvalScrWords ell
+  wr_set autScr := 3 * B + max (clAutWrapScrWords cCl ell) (witEvalScrWords ell)
+  have hcl_le : clScr ≤ autScr := by dsimp only [clScr, autScr]; wr_omega
+  have hwit_le : witScr ≤ autScr := by dsimp only [witScr, autScr]; wr_omega
   -- 1. Slice `pAutScr` to `clScr` and run `clWrapP`
   sep_apply (show Assn.block pAutScr autScr = Assn.block pAutScr clScr * Assn.block (pAutScr + clScr) (autScr - clScr) from by
     rw [← Assn.block_add, Nat.add_sub_of_le hcl_le])

@@ -251,24 +251,24 @@ side. -/
 theorem enc_ring (sph : BandSphere S.graph n) (hM : sph.M = X.toChordRing.toRing.fin.A)
     (hfo : HEq sph.fOpen X.toChordRing.toRing.fo) (hft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hcells : sph.cells = X.toChordRing.cells) (hrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (i : Fin (3 * n + 2)) (r : Fin s) (hr : su.gR.1 + 1 + i.1 < r.1) :
     (∀ v ∈ sph.insideV i, v ∈ (T.ringInner hR arcChoice hN r).verts) ∧
     ∀ e ∈ sph.insideE i, e ∈ (T.ringInner hR arcChoice hN r).edges := by
   obtain ⟨Γ, hΓ, hsep, hV, hE⟩ := letterSph_inside _ _ _ _ _ sph hM hfo hft hcells hrefs i
-  have hgr : su.gR < r := Fin.lt_def.mpr (by omega)
-  have hDi : ∀ v ∈ (sph.D i).verts, v ∈ (su.cyc.D ⟨i.1, by omega⟩).verts := fun v hv => hD i ▸ hv
+  have hgr : su.gR < r := Fin.lt_def.mpr (by wr_omega)
+  have hDi : ∀ v ∈ (sph.D i).verts, v ∈ (su.cyc.D ⟨i.1, by wr_omega⟩).verts := fun v hv => hD i ▸ hv
   have hDO : ∀ v ∈ (sph.D i).verts, v ∉ (T.ringOuter hR arcChoice hN r).verts := fun v hv =>
-    su.D_not_outer ⟨i.1, by omega⟩ r hr (hDi v hv)
+    su.D_not_outer ⟨i.1, by wr_omega⟩ r hr (hDi v hv)
   obtain ⟨hL, hC⟩ := X.enc_level hΓ hsep r hgr hDO
   refine ⟨fun v hv => ?_, fun e he => ?_⟩
   · rcases hV v hv with ⟨z, hz, hl⟩ | ⟨t, ht, hvt⟩ | hvD
     · exact hL z hz v hl
     · exact (hC t ht).1 v hvt
-    · exact (su.cyc.hD_out ⟨i.1, by omega⟩ r hr).2 v (hDi v hvD)
+    · exact (su.cyc.hD_out ⟨i.1, by wr_omega⟩ r hr).2 v (hDi v hvD)
   · rcases hE e he with ⟨t, ht, het⟩ | heD
     · exact (hC t ht).2 e het
-    · exact su.D_edge_inner ⟨i.1, by omega⟩ r hr (hD i ▸ heD)
+    · exact su.D_edge_inner ⟨i.1, by wr_omega⟩ r hr (hD i ▸ heD)
 
 /-- **The society vertices miss the top closed inside.** The top closed inside is in the inner graph
 of the cycle `C (g + 3n + 3)` (`enc_ring`), and a society vertex is in the outer graph of the next
@@ -276,19 +276,19 @@ cycle (`inner_outer_partition`), which misses it (`ringInner_not_outer`). -/
 theorem enc_sites (sph : BandSphere S.graph n) (hM : sph.M = X.toChordRing.toRing.fin.A)
     (hfo : HEq sph.fOpen X.toChordRing.toRing.fo) (hft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hcells : sph.cells = X.toChordRing.cells) (hrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) :
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) :
     ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n) := by
   intro v hv hin
   have hroom := letterEnc_room hn hc_room
-  let r : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 3, by omega⟩
+  let r : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 3, by wr_omega⟩
   let r' : Fin s := ⟨c + Wall.lemma106L p + 1 + 3 * n + 4, hroom⟩
   have h1 := (X.enc_ring sph hM hfo hft hcells hrefs hD (BandSphere.top n) r
-    (by simp only [gR, BandSphere.top, r]; omega)).1 v hin
+    (by simp only [gR, BandSphere.top, r]; wr_omega)).1 v hin
   have hΓ := T.fullTrace_isCycle hR (hN.grounded r') (hN.avoids_center r')
   have hsite := (T.inner_outer_partition hR su.hCyl arcChoice hΓ (hN.separates r')).2.2.2.2.2.2.1
     v hv
   exact (TracedMap.ringInner_not_outer T hR su.hCyl arcChoice hN
-    (show r < r' from Fin.lt_def.mpr (by simp only [r, r']; omega))).1 v h1 hsite
+    (show r < r' from Fin.lt_def.mpr (by simp only [r, r']; wr_omega))).1 v h1 hsite
 
 end PieceRing
 
@@ -324,10 +324,10 @@ def LetterHandleRailStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = su.openPorts →
     (∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) →
-    ∀ (φ : Fin 2) (t : Fin n), ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by omega⟩)).verts,
+    ∀ (φ : Fin 2) (t : Fin n), ∀ v ∈ (P_paths φ (su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩)).verts,
       v ∉ sph.insideV (BandSphere.top n)
 
 /-- **The closed insides of the traces of a handle** (`LetterHandleEncloseStatement`, Lemma 10.7),
@@ -342,7 +342,7 @@ theorem letterHandleEnclose_of_rail (hrail : LetterHandleRailStatement) :
     hrail T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG su ch X sph hM hfo hft
       hcells hrefs hD hports hsites⟩
   simp only [LetterHandleSetup.gR]
-  omega
+  wr_omega
 
 end
 

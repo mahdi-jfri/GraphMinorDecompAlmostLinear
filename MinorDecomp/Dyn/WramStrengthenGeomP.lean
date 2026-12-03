@@ -194,19 +194,19 @@ noncomputable def dynStrengthenGeomSpec (ws : ℕ) : Spec DynStrengthenGeomIn wh
       Assn.block pTmpBag (dynBagCap d.k) *
       Assn.block pTmpMat (dynBagCap d.k * dynBagCap d.k)
 
-private lemma cost_add_60 (K x : ℕ) : K * (x + 1) + 60 ≤ (K + 60) * (x + 1) := by nlinarith
+private lemma cost_add_60 (K x : ℕ) : K * (x + 1) + 60 ≤ (K + 60) * (x + 1) := by wr_nlinarith
 
 private lemma geomP_total_cost_le {Kins Krel Kpl B H : ℕ} (hB1 : 1 ≤ B) :
     (170 * (2 * H) + 260) + (Kins + 100) * ((2 * H + 1) * (B * B + 1)) +
       (Krel + 60) * (B * B + 1) + (Kpl + 60) * (B + 1) + 60 ≤
       (Kins + Krel + Kpl + 560) * ((2 * H + 1) * (B * B + 1)) := by
-  have h2 : B + 1 ≤ B * B + 1 := by nlinarith
-  have h3 : 1 ≤ B * B + 1 := by omega
-  have h4 : 1 ≤ 2 * H + 1 := by omega
+  have h2 : B + 1 ≤ B * B + 1 := by wr_nlinarith
+  have h3 : 1 ≤ B * B + 1 := by wr_omega
+  have h4 : 1 ≤ 2 * H + 1 := by wr_omega
   have h5 : B * B + 1 ≤ (2 * H + 1) * (B * B + 1) := Nat.le_mul_of_pos_left _ h4
   have h6 : 1 ≤ (2 * H + 1) * (B * B + 1) := le_trans h3 h5
   have h7 : 2 * H + 1 ≤ (2 * H + 1) * (B * B + 1) := Nat.le_mul_of_pos_right _ h3
-  nlinarith
+  wr_nlinarith
 
 /-- Verification of `dynStrengthenRelocP`. -/
 theorem dynStrengthenRelocP_meets {ws : ℕ} {prog : Program}
@@ -224,17 +224,17 @@ theorem dynStrengthenRelocP_meets {ws : ℕ} {prog : Program}
   have hB_eq : r.g.hdr.B = dynBagCap r.g.k := hv.params.2.2.2.2.1
   have hhdr_len : r.g.hdr.toList.length = 36 := r.g.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change B = r.g.hdr.B at hB; rw [hB_eq] at hB; subst B
   sep_step; change pBagLen = r.g.hdr.pBagLen at hpBagLen; subst pBagLen
   sep_step; change pBag = r.g.hdr.pBag at hpBag; subst pBag
   sep_step; change pEdges = r.g.hdr.pEdges at hpEdges; subst pEdges
   sep_step; change pHeight = r.g.hdr.pHeight at hpHeight; subst pHeight
   sep_step; change pTop = r.g.hdr.pTop at hpTop; subst pTop
-  set d := r.g
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set B := dynBagCap d.k
-  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; omega
+  wr_set d := r.g
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set B := dynBagCap d.k
+  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; wr_omega
   have hu := d.hu
   have htu_id : r.tuId = d.nid tu := htuId_eq hv
   have htu_lt : d.nid tu < d.hdr.cap := hcl.nid_lt tu
@@ -242,7 +242,7 @@ theorem dynStrengthenRelocP_meets {ws : ℕ} {prog : Program}
   have hgeom := strengthen_geom_agree hv d.hu d.hv d.huv
   dsimp only at hgeom
   rw [← hbl1_eq, ← hbag1_eq, ← hedg1_eq, ← htop1_eq] at hgeom
-  set H1 := stInsSlotFinGraph d.D hv.isAnn d.hu d.hv d.nid
+  wr_set H1 := stInsSlotFinGraph d.D hv.isAnn d.hu d.hv d.nid
   have hH1_can : ∀ x : ℕ, (H1 x).IsCanonical := fun x =>
     stInsSlotFinGraph_isCanonical hv.isAnn d.hu d.hv d.nid x
   obtain ⟨hins_bl_l, hins_bag_l, _, _, htop1_l, hnbr_rel, _⟩ := hgeom
@@ -263,8 +263,8 @@ theorem dynStrengthenRelocP_meets {ws : ℕ} {prog : Program}
       (fun idx hidx => by
         rcases List.mem_map.mp hidx with ⟨y, _, rfl⟩
         rw [annSlotFinGraph_nid hcl.nid_inj y]
-        change (d.D.bag y).card + 1 ≤ B; have := hv.width_le y; unfold B dynBagCap dynEllAut; omega)).2.2
-  set dRel : StRelocIn := ⟨d.hdr.cap, d.s.n, B, r.tuId, d.u, r.top1, d.a.height, r.bl1, r.bag1, r.edg1, H1⟩
+        change (d.D.bag y).card + 1 ≤ B; have := hv.width_le y; unfold B dynBagCap dynEllAut; wr_omega)).2.2
+  wr_set dRel : StRelocIn := ⟨d.hdr.cap, d.s.n, B, r.tuId, d.u, r.top1, d.a.height, r.bl1, r.bag1, r.edg1, H1⟩
   have htu_lt' : r.tuId < d.hdr.cap := htu_id ▸ htu_lt
   have hH1_tu_card' : (H1 r.tuId).verts.card ≤ B := htu_id ▸ hH1_tu_card
   have hH1_tu_u' : d.u ∈ (H1 r.tuId).verts := htu_id ▸ hH1_tu_u
@@ -287,7 +287,7 @@ theorem dynStrengthenRelocP_meets {ws : ℕ} {prog : Program}
   have hdRel_ws : dRel.cap * (dRel.B * dRel.B) + dRel.n + 64 < 2 ^ ws := by
     change d.hdr.cap * (B * B) + d.s.n + 64 < 2 ^ ws
     have hws' : d.hdr.cap * (B * B) + B * B + 4 * d.hdr.cap + d.s.n + 64 < 2 ^ ws := hws
-    omega
+    wr_omega
   sep_step from dRel
   obtain ⟨edg2, hedg2_eq⟩ : ∃ e2, (relocModel B r.tuId d.u r.top1
       ((H1 r.tuId).verts.sort (· ≤ ·)) H1 r.edg1 ((H1 r.tuId).verts.sort (· ≤ ·)).length).2 = e2 :=
@@ -317,18 +317,18 @@ theorem dynStrengthenPlaceP_meets {ws : ℕ} {prog : Program}
   have hB_eq : p.g.hdr.B = dynBagCap p.g.k := hv.params.2.2.2.2.1
   have hhdr_len : p.g.hdr.toList.length = 36 := p.g.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change B = p.g.hdr.B at hB; rw [hB_eq] at hB; subst B
   sep_step; change pBagLen = p.g.hdr.pBagLen at hpBagLen; subst pBagLen
   sep_step; change pBag = p.g.hdr.pBag at hpBag; subst pBag
   sep_step; change pEdges = p.g.hdr.pEdges at hpEdges; subst pEdges
   sep_step; change pHeight = p.g.hdr.pHeight at hpHeight; subst pHeight
   sep_step; change pTop = p.g.hdr.pTop at hpTop; subst pTop
-  set d := p.g
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set B := dynBagCap d.k
-  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; omega
+  wr_set d := p.g
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set B := dynBagCap d.k
+  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; wr_omega
   have hu := d.hu
   have hv_lt := d.hv
   have huv := d.huv
@@ -340,13 +340,13 @@ theorem dynStrengthenPlaceP_meets {ws : ℕ} {prog : Program}
   have htop_v : d.a.top.getD d.v 0 = d.nid tv := by
     have h1 := hcl.top_eq d.v d.hv
     change d.a.top.getD d.v d.hdr.cap = d.nid tv at h1
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢; exact h1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢; exact h1
   have hgeom := strengthen_geom_agree hv d.hu d.hv d.huv
   dsimp only at hgeom
-  set resIns := insertVertOnPrefixModel B d.u (annSlotFinGraph d.D d.nid)
+  wr_set resIns := insertVertOnPrefixModel B d.u (annSlotFinGraph d.D d.nid)
     ((treePathPrefixBU d.D.tree tu tv).map d.nid) d.a.bagLen d.a.bag d.a.edges
-  set H1 := stInsSlotFinGraph d.D hv.isAnn d.hu d.hv d.nid
-  set vs := (H1 (d.nid tu)).verts.sort (· ≤ ·)
+  wr_set H1 := stInsSlotFinGraph d.D hv.isAnn d.hu d.hv d.nid
+  wr_set vs := (H1 (d.nid tu)).verts.sort (· ≤ ·)
   obtain ⟨H2, edg2', hrel_eq⟩ : ∃ H2 edg2', relocModel B (d.nid tu) d.u (d.a.top.set d.u d.hdr.root)
       vs H1 resIns.2.2 vs.length = (H2, edg2') := ⟨_, _, rfl⟩
   have hedg2'_eq : edg2' = p.edg2 := by rw [hedg2_eq]; exact (congrArg Prod.snd hrel_eq).symm
@@ -359,8 +359,8 @@ theorem dynStrengthenPlaceP_meets {ws : ℕ} {prog : Program}
     rw [htop1_eq, List.getD_eq_getElem _ _ (by simp [htop_l, d.hu])]; simp
   have htop1_v : p.top1.getD d.v 0 = d.nid tv := by
     rw [htop1_eq, List.getD_eq_getElem _ _ (by simp [htop_l, d.hv]), List.getElem_set_ne d.huv (by simp [htop_l, d.hv])]
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact htop_v
-  set dPl : TdPlaceEdgeHIn :=
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact htop_v
+  wr_set dPl : TdPlaceEdgeHIn :=
     ⟨d.hdr.cap, d.s.n, B, d.u, d.v, p.top1, d.a.height, p.bl1, p.bag1, p.edg2, H2 (d.nid tv)⟩
   have hdPl_node : tdPlaceEdgeHNode dPl = d.nid tv := by
     unfold tdPlaceEdgeHNode; dsimp only [dPl]
@@ -378,8 +378,8 @@ theorem dynStrengthenPlaceP_meets {ws : ℕ} {prog : Program}
     have h1 := hv.width_le tv
     dsimp only [strengthenAnnTD, addVertexOnPrefix]
     split_ifs
-    · have := Finset.card_insert_le d.u (d.D.bag tv); unfold B dynBagCap dynEllAut; omega
-    · unfold B dynBagCap dynEllAut; omega
+    · have := Finset.card_insert_le d.u (d.D.bag tv); unfold B dynBagCap dynEllAut; wr_omega
+    · unfold B dynBagCap dynEllAut; wr_omega
   have hdPl_bl : dPl.blList.getD (tdPlaceEdgeHNode dPl) 0 = dPl.H.verts.card := by
     rw [hdPl_node]; dsimp only [dPl]; rw [hrel_verts_tv]; exact (hgeom_all tv).1
   have hdPl_bag : flatRow dPl.bagFlat dPl.B (tdPlaceEdgeHNode dPl) = encodeBagRow dPl.B dPl.H.verts := by
@@ -395,7 +395,7 @@ theorem dynStrengthenPlaceP_meets {ws : ℕ} {prog : Program}
   have hdPl_ws : dPl.cap * (dPl.B * dPl.B) + dPl.n + 32 < 2 ^ ws := by
     change d.hdr.cap * (B * B) + d.s.n + 32 < 2 ^ ws
     have hws' : d.hdr.cap * (B * B) + B * B + 4 * d.hdr.cap + d.s.n + 64 < 2 ^ ws := hws
-    omega
+    wr_omega
   sep_step from dPl
   obtain ⟨edg3, hedg3_eq⟩ : ∃ e3, flatSetRow p.edg2 (B * B) (tdPlaceEdgeHNode dPl)
       (encodeClAdj B ⟨dPl.H.verts, insert s(dPl.u, dPl.v) dPl.H.edges⟩) = e3 := ⟨_, rfl⟩
@@ -438,9 +438,9 @@ theorem dynStrengthenGeomP_meets {ws : ℕ} {prog : Program}
   have htop_l : d.a.top.length = d.s.n := hcl.wellSized.2.2.2.2.2.2.2.2.2.2.1
   have hhdr_len : d.hdr.toList.length = 36 := d.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpTop_end : d.hdr.pTop + d.s.n ≤ 2 ^ ws := by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change pTop = d.hdr.pTop at hpTop; subst pTop
   sep_step -- tuId := mem[pTop + u]
   have htuId_eq : ∀ hv' : DynTDCoreValid d.M d.k d.φ d.hdr d.a d.s d.D d.nid,
@@ -448,7 +448,7 @@ theorem dynStrengthenGeomP_meets {ws : ℕ} {prog : Program}
     rw [htuId]
     have h1 := hv'.clRep.top_eq d.u d.hu
     change d.a.top.getD d.u d.hdr.cap = _ at h1
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1; exact h1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1; exact h1
   sep_step from d
   have hWok : DynStrengthenGeomWOk d kW W_ids := by
     rcases h with ⟨hv', hkW, _, _, hW_ids⟩
@@ -456,7 +456,7 @@ theorem dynStrengthenGeomP_meets {ws : ℕ} {prog : Program}
   sep_step from (⟨d, kW, W_ids⟩ : DynStrengthenInsIn)
   sep_step from (⟨d, kW, bl1, bag1, edg1, top1, W_ids, tuId⟩ : DynStrengthenRelocIn)
   sep_step from (⟨d, kW, bl1, bag1, edg2, top1⟩ : DynStrengthenPlaceIn)
-  have hB1 : 1 ≤ dynBagCap d.k := by have := dynBagCap_ge_19 d.k; omega
+  have hB1 : 1 ≤ dynBagCap d.k := by have := dynBagCap_ge_19 d.k; wr_omega
   have hcost := geomP_total_cost_le (Kins := Kins) (Krel := Krel) (Kpl := Kpl)
     (H := leanHeightLimitLin d.M d.k d.s.n) hB1
   sep_step -- return kW

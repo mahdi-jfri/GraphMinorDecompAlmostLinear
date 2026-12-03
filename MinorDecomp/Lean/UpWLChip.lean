@@ -54,7 +54,7 @@ theorem UpInvAt.chip (hI : UpInvAt G k s S P hVA) {p : S.ActiveNode} (hp : p.1 �
     UpInvAt G k s S' (Insert.insert S.nodeNext P) hVA' := by
   classical
   have ht := hI.int p hp
-  set f := arenaEdgeNbr hVA.1 p ht
+  wr_set f := arenaEdgeNbr hVA.1 p ht
   have hdwl := hI.dwl_of_arena_violator hp ht hX hv hCX hC2
   have hadj : ∀ v ∈ (hVA.1.toSBD.torso p).edges, S.activeTree.Adj v p := fun v hv =>
     ((S.activeTree.mem_neighborFinset _ _).mp hv).symm
@@ -65,7 +65,7 @@ theorem UpInvAt.chip (hI : UpInvAt G k s S P hVA) {p : S.ActiveNode} (hp : p.1 �
   have hlam : (hVA.1.toSBD.torso p).lam (C.toFinset.image f) ≤ 2 * k := by
     refine le_trans ?_ hI.adh
     refine torso_lam_le_of_same_inc hVA p hCsub ?_ ?_
-    · have : C.toFinset.Nonempty := Finset.card_pos.mp (by omega)
+    · have : C.toFinset.Nonempty := Finset.card_pos.mp (by wr_omega)
       exact this.image f
     · intro a ha b hb
       exact hXT.2.2 a (Finset.image_subset_image hCX ha) b (Finset.image_subset_image hCX hb)

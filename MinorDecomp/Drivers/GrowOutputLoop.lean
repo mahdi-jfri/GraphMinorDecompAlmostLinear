@@ -47,7 +47,7 @@ private theorem stream_fit {w a : ℕ} {past next rest full : List ℕ}
     (h : past ++ (next ++ rest) = full) (hf : a + full.length < 2 ^ w) :
     a + past.length + next.length < 2 ^ w := by
   rw [← h, List.length_append, List.length_append] at hf
-  omega
+  wr_omega
 
 /-- The output pass costs linear time in the node count and output length. -/
 theorem copyGrowOutput_meets {w : ℕ} {p : Program} {f recordP : ℕ}

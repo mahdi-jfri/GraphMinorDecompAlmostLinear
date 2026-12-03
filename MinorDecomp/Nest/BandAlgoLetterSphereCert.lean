@@ -85,7 +85,7 @@ theorem traceCycleDet_traceProps (hM : M.IsValid)
         simp only [P, decide_eq_true_eq, List.getD_eq_getElem _ _ hx]
         exact hvn
     simp only [List.length_map] at h
-    omega
+    wr_omega
   have H : LetterTraceHyp G M cs D P cell :=
     { edges := h_edges
       uniq := fun e i i' h h' => by
@@ -150,7 +150,7 @@ theorem detTrace_exists (i : Fin (3 * n + 2)) :
   have h4 := B.Γ_len i
   obtain ⟨Γ, hval, hprops⟩ := traceCycleDet_traceProps B.refs B.valid B.cell_edges B.cell_edisj
     B.cell_np B.cell_sh hD (B.D_cov i) (hD.2.2.1.filter _) (l₀ := (B.D i).verts.filter
-      fun v => decide (B.M.IsNode v)) (by omega)
+      fun v => decide (B.M.IsNode v)) (by wr_omega)
     (fun v hv => by simpa using List.mem_filter.mp hv) isNode edgeCell chordFn hisNode hedgeCell
     hchordFn
   obtain ⟨Γ_det, hdet, -, honC, -⟩ := traceCycleDet_spec B i isNode edgeCell chordFn hisNode
@@ -173,7 +173,7 @@ theorem detTrace_exists (i : Fin (3 * n + 2)) :
         i).choose_spec.2.1.2.1 ((B.D i).verts.filter fun v => decide (B.M.IsNode v))
         ((B.D_cyc i).2.2.1.filter _) (fun v hv => by simpa using List.mem_filter.mp hv)
       have := B.Γ_len i
-      omega)
+      wr_omega)
     (fun i => (B.detTrace_exists isNode edgeCell chordFn hisNode hedgeCell hchordFn i).choose_spec.2.2)
 
 /-- The values of the trace of level `i` are the trace of the program. -/

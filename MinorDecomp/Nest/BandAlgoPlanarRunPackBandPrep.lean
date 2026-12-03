@@ -112,16 +112,16 @@ end
 
 private theorem bandPrep_join12 (p : ℕ) (a b : List ℕ) (ha : a.length = 6) :
     Assn.list p a * Assn.list (p + 6) b = Assn.list p (a ++ b) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append]
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append]
 
 private theorem bandPrep_join9 (p : ℕ) (a b : List ℕ) (ha : a.length = 5) :
     Assn.list (p + 12) a * Assn.list (p + 17) b = Assn.list (p + 12) (a ++ b) := by
-  rw [show p + 17 = (p + 12) + a.length by omega, ← Assn.list_append]
+  rw [show p + 17 = (p + 12) + a.length by wr_omega, ← Assn.list_append]
 
 private theorem bandPrep_join15 (p : ℕ) (a b c : List ℕ) (ha : a.length = 5) (hb : b.length = 5) :
     Assn.list (p + 21) a * Assn.list (p + 26) b * Assn.list (p + 31) c =
       Assn.list (p + 21) (a ++ b ++ c) := by
-  rw [show p + 26 = (p + 21) + a.length by omega, ← Assn.list_append,
+  rw [show p + 26 = (p + 21) + a.length by wr_omega, ← Assn.list_append,
     show p + 31 = (p + 21) + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 private theorem bandPrep_free36 (p : ℕ) :

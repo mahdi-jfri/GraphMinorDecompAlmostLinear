@@ -148,7 +148,7 @@ private lemma lpPackBandWords_cost_le (nP sA sB1 sB2 nIn W : ℕ)
     (hW : W = nP + 2 + (sA + 1) + (sB1 + sB2 + 4))
     (hnP : nIn ≤ nP) :
     (45 * sA + 1200) + (45 * sB1 + 120 * nIn + 350) + (45 * sB2 + 600) + 160 ≤ 150 * W + 2400 := by
-  omega
+  wr_omega
 
 set_option maxHeartbeats 4000000 in
 /-- **`lpPackBandWords`**: packs all 13 groups of `BandSphereData.parts`
@@ -167,10 +167,10 @@ public theorem lpPackBandWords_meets {w : ℕ} {p : Program} {fn packA packB1 pa
   have hE0 := hVL.2.2.2.2.2.2.2.1
   have hE1 := hVL.2.2.2.2.2.2.2.2.1
   have hjCEq : 13 + 2 * b.inV0.length + 2 * b.inV1.length =
-      13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length := by omega
+      13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length := by wr_omega
   have hpsL : (lpBandParts b).length =
       13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length + 7 := by
-    have h1 := lpBandParts_length b; omega
+    have h1 := lpBandParts_length b; wr_omega
   have hW_decomp := lpBandParts_encParts_length b
   have hps0 : partStart (lpBandParts b) 0 = (lpBandParts b).length + 2 :=
     partStart_zero (lpBandParts b)
@@ -181,7 +181,7 @@ public theorem lpPackBandWords_meets {w : ℕ} {p : Program} {fn packA packB1 pa
     dsimp only [lpPackBandPartsACost, lpPackBandPartsB1Cost, lpPackBandPartsB2Cost]
     have hnIn : b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length ≤
         (lpBandParts b).length := by
-      have h1 := lpBandParts_length b; omega
+      have h1 := lpBandParts_length b; wr_omega
     exact lpPackBandWords_cost_le (lpBandParts b).length
       (b.zMask.length + b.voutMask.length + b.eoutMask.length +
        b.cut0.length + b.cut1.length + b.join0.length + b.join1.length +
@@ -192,7 +192,7 @@ public theorem lpPackBandWords_meets {w : ℕ} {p : Program} {fn packA packB1 pa
       (b.coreV0.length + b.coreV1.length + b.coreE0.length + b.coreE1.length +
        b.hostEnc.length)
       (b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length)
-      (encParts (lpBandParts b)).length (by omega) hnIn
+      (encParts (lpBandParts b)).length (by wr_omega) hnIn
   sep_words
   sep_apply (show Assn.list pLens (lpBandLens b) =
       Assn.list pLens [b.n, b.m, b.g, b.cut0.length, b.cut1.length, b.sel.length,
@@ -234,7 +234,7 @@ public theorem lpPackBandWords_meets {w : ℕ} {p : Program} {fn packA packB1 pa
       Assn.list_append]; rfl)
   subst cur_2
   have hhdrL : (l131EncHdrPref (lpBandParts b) (lpBandParts b).length).length =
-      (lpBandParts b).length + 2 := l131EncHdrPref_length (lpBandParts b) (by omega)
+      (lpBandParts b).length + 2 := l131EncHdrPref_length (lpBandParts b) (by wr_omega)
   sep_step
   rw [l131EncHdrPref_set_step (lpBandParts b) le_rfl]
   sep_apply (assn_encParts_finish pOut (lpBandParts b))

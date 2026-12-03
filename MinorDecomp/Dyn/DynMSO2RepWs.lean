@@ -32,7 +32,7 @@ theorem dynRep_refRefine_ws {w M k numColors n hp : ℕ} {φ : MSO2Formula numCo
     (hzero : dynScrZeroWords h ≤ h.scrSize) :
     h.pScr + dynScrZeroWords h + refRefineWordBound M k n < 2 ^ w := by
   unfold dynWsNeed at hws
-  omega
+  wr_omega
 
 /-- Variant of `dynRep_refRefine_ws` discharging `dynScrZeroWords h ≤ h.scrSize` from
 `h.scrSize = dynInitScrSize M k n` and the header scalar equalities of `DynTDCoreValid`. -/

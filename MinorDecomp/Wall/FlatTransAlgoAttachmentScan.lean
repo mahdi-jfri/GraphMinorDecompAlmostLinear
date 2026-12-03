@@ -123,7 +123,7 @@ theorem flatScanAttachments_meets {w : ℕ} {p : Program} {f recordP : ℕ}
     try subst lab
     sep_step
     · sep_step
-      have hcol : labels[neighbors[j]'hhi]'hvertex.1 - 1 < blocked.length := by omega
+      have hcol : labels[neighbors[j]'hhi]'hvertex.1 - 1 < blocked.length := by wr_omega
       have hbg := List.getD_eq_getElem blocked 0 hcol
       sep_step
       · subst col
@@ -139,7 +139,7 @@ theorem flatScanAttachments_meets {w : ℕ} {p : Program} {f recordP : ℕ}
                 (labels[neighbors[j]'hhi]'hvertex.1 - 1) (neighbors[j]'hhi) := by
             rw [flatAttachmentPrefix]
             simp only [hng, hlg, hbg]
-            split_ifs <;> first | rfl | omega
+            split_ifs <;> first | rfl | wr_omega
           sep_step from (s.1, s.2.1, s.2.2.1, s.2.2.2, comp,
             labels[neighbors[j]'hhi]'hvertex.1 - 1, neighbors[j]'hhi)
           rw [hnext]

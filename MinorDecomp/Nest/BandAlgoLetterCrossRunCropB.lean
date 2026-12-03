@@ -30,7 +30,7 @@ theorem lcRun_cylParts_getD_ringV (idx : Lemma107Idx) {i : ℕ} (hi : i < idx.s)
     (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD (9 + i) [] =
       (idx.C ⟨i, hi⟩).verts := by
   unfold cylParts
-  set hdr : List (List ℕ) :=
+  wr_set hdr : List (List ℕ) :=
     [[idx.s, idx.K, idx.R.cells.length], idx.S.graph.encode, idx.S.sites, idx.R.encode,
      idx.T.map.encode, [idx.T.outerFlag.1, idx.T.centerFlag.1],
      List.ofFn (fun i => (idx.T.shrunkFace (fun _ => false) i).1),
@@ -42,10 +42,10 @@ theorem lcRun_cylParts_getD_ringV (idx : Lemma107Idx) {i : ℕ} (hi : i < idx.s)
         List.ofFn (fun k => (idx.P k).verts) ++ List.ofFn (fun k => (idx.P k).edges) ++
         List.ofFn (fun j => idx.T.innerMask idx.arcChoice
           (idx.T.fullTrace idx.hR (idx.hN.grounded j) (idx.hN.avoids_center j))) ++
-        List.ofFn idx.T.chordWords).length := by simp [hhdr]; omega
+        List.ofFn idx.T.chordWords).length := by simp [hhdr]; wr_omega
   rw [List.getD_eq_getElem _ _ hlen]
   simp only [List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by simp [hhdr]; omega)]
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by simp [hhdr]; wr_omega)]
   simp only [List.getElem_ofFn]
   congr 2; exact Fin.ext (by simp [hhdr])
 
@@ -53,7 +53,7 @@ theorem lcRun_cylParts_getD_ringE (idx : Lemma107Idx) {i : ℕ} (hi : i < idx.s)
     (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD (9 + idx.s + i) [] =
       (idx.C ⟨i, hi⟩).edges := by
   unfold cylParts
-  set hdr : List (List ℕ) :=
+  wr_set hdr : List (List ℕ) :=
     [[idx.s, idx.K, idx.R.cells.length], idx.S.graph.encode, idx.S.sites, idx.R.encode,
      idx.T.map.encode, [idx.T.outerFlag.1, idx.T.centerFlag.1],
      List.ofFn (fun i => (idx.T.shrunkFace (fun _ => false) i).1),
@@ -65,19 +65,19 @@ theorem lcRun_cylParts_getD_ringE (idx : Lemma107Idx) {i : ℕ} (hi : i < idx.s)
         List.ofFn (fun k => (idx.P k).verts) ++ List.ofFn (fun k => (idx.P k).edges) ++
         List.ofFn (fun j => idx.T.innerMask idx.arcChoice
           (idx.T.fullTrace idx.hR (idx.hN.grounded j) (idx.hN.avoids_center j))) ++
-        List.ofFn idx.T.chordWords).length := by simp [hhdr]; omega
+        List.ofFn idx.T.chordWords).length := by simp [hhdr]; wr_omega
   rw [List.getD_eq_getElem _ _ hlen]
   simp only [List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_right (by simp [hhdr]; omega),
-    List.getElem_append_left (by simp [hhdr]; omega)]
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by simp [hhdr]; wr_omega),
+    List.getElem_append_left (by simp [hhdr]; wr_omega)]
   simp only [List.getElem_ofFn]
-  congr 2; exact Fin.ext (by simp [hhdr]; omega)
+  congr 2; exact Fin.ext (by simp [hhdr]; wr_omega)
 
 theorem lcRun_ring_len_le_enc (idx : Lemma107Idx) {i : ℕ} (hi : i < idx.s) :
     (idx.C ⟨i, hi⟩).verts.length ≤ idx.cylEnc.length := by
   let ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hlen : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lcRun_cylParts_len idx
-  have h := lcRun_part_len_le_encParts ls (i := 9 + i) (by omega)
+  have h := lcRun_part_len_le_encParts ls (i := 9 + i) (by wr_omega)
   rwa [lcRun_cylParts_getD_ringV idx hi] at h
 
 end
@@ -240,12 +240,12 @@ public theorem lcRunCropTraceOne_meets {w : ℕ} {p : Program} {fn traceCycle pe
   have hLinks : cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P = ls ∧ idx.cylEnc = encParts ls :=
     ⟨hls_eq, henc_ls⟩
   clear hls_eq henc_ls hpCyl
-  have hlen_enc : ls.length < (encParts ls).length := by rw [encParts_length]; omega
-  have hiV : 9 + i.1 < ls.length := by omega
-  have hiE : 9 + idx.s + i.1 < ls.length := by omega
-  have hstV_eq := encParts_getD_start ls (i := 9 + i.1) (by omega)
-  have henV_eq := encParts_getD_start ls (i := 9 + i.1 + 1) (by omega)
-  have hstE_eq := encParts_getD_start ls (i := 9 + idx.s + i.1) (by omega)
+  have hlen_enc : ls.length < (encParts ls).length := by rw [encParts_length]; wr_omega
+  have hiV : 9 + i.1 < ls.length := by wr_omega
+  have hiE : 9 + idx.s + i.1 < ls.length := by wr_omega
+  have hstV_eq := encParts_getD_start ls (i := 9 + i.1) (by wr_omega)
+  have henV_eq := encParts_getD_start ls (i := 9 + i.1 + 1) (by wr_omega)
+  have hstE_eq := encParts_getD_start ls (i := 9 + idx.s + i.1) (by wr_omega)
   have hsuccV := partStart_succ ls hiV
   have hleV := partStart_add_le ls hiV
   have hleE := partStart_add_le ls hiE
@@ -264,7 +264,7 @@ public theorem lcRunCropTraceOne_meets {w : ℕ} {p : Program} {fn traceCycle pe
     refine ⟨by rw [lcRun_edgeCellTab_length]; exact he_m, ?_⟩
     rw [chordTabDet_len]
     have hlt := lcRun_edgeCellTab_lt idx.R.cells idx.S.graph.m ((idx.C i).edges[j]) hf.hR_pos
-    omega
+    wr_omega
   have hch_len : (lcChordTabDet idx.R.cells fun k => ls.getD (9 + 3 * idx.s + 2 * idx.K + k) []).length =
       10 * idx.R.cells.length := chordTabDet_len _ _
   have hnm_len : (lcNodeMaskDet idx.T.map idx.S.graph.n).length = idx.S.graph.n := lcRun_nodeMask_length _ _
@@ -273,18 +273,18 @@ public theorem lcRunCropTraceOne_meets {w : ℕ} {p : Program} {fn traceCycle pe
   rw [hcost_eq]
   -- Read `stV`, `enV`, `lenC`, `stE`
   sep_step; have hstV' : stV = partStart ls (9 + i.1) := by
-    rw [hstV, ← List.getD_eq_getElem _ 0, show i.1 + 10 = 9 + i.1 + 1 by omega]; exact hstV_eq
+    rw [hstV, ← List.getD_eq_getElem _ 0, show i.1 + 10 = 9 + i.1 + 1 by wr_omega]; exact hstV_eq
   subst hstV'
   sep_step; have henV' : enV = partStart ls (9 + i.1 + 1) := by
-    rw [henV, ← List.getD_eq_getElem _ 0, show i.1 + 11 = 9 + i.1 + 1 + 1 by omega]; exact henV_eq
+    rw [henV, ← List.getD_eq_getElem _ 0, show i.1 + 11 = 9 + i.1 + 1 + 1 by wr_omega]; exact henV_eq
   subst henV'
-  sep_step; have hlenC' : lenC = (idx.C i).verts.length := by rw [hlenC, hsuccV]; omega
+  sep_step; have hlenC' : lenC = (idx.C i).verts.length := by rw [hlenC, hsuccV]; wr_omega
   subst hlenC'
   sep_step; have hstE' : stE = partStart ls (9 + idx.s + i.1) := by
-    rw [hstE, ← List.getD_eq_getElem _ 0, show idx.s + i.1 + 10 = 9 + idx.s + i.1 + 1 by omega]; exact hstE_eq
+    rw [hstE, ← List.getD_eq_getElem _ 0, show idx.s + i.1 + 10 = 9 + idx.s + i.1 + 1 by wr_omega]; exact hstE_eq
   subst hstE'
   -- Split `C_i.verts` and `C_i.edges` out of `encParts ls`, call `layerTraceCycle`
-  have hsplit2 := lcRun_encParts_split2 pCyl ls (i := 9 + i.1) (j := 9 + idx.s + i.1) (by omega) hiE
+  have hsplit2 := lcRun_encParts_split2 pCyl ls (i := 9 + i.1) (j := 9 + idx.s + i.1) (by wr_omega) hiE
   rw [hringV, hringE] at hsplit2
   sep_apply hsplit2
   sep_step from ({
@@ -294,7 +294,7 @@ public theorem lcRunCropTraceOne_meets {w : ℕ} {p : Program} {fn traceCycle pe
     chordTab := lcChordTabDet idx.R.cells fun k => ls.getD (9 + 3 * idx.s + 2 * idx.K + k) []
   } : TraceCycleInput)
   sep_apply hsplit2.symm
-  set F_i := idx.T.fullTrace idx.hR (idx.hN.grounded i) (idx.hN.avoids_center i)
+  wr_set F_i := idx.T.fullTrace idx.hR (idx.hN.grounded i) (idx.hN.avoids_center i)
   have hgam_eq : traceCycleDet (idx.C i)
       (fun v => decide ((lcNodeMaskDet idx.T.map idx.S.graph.n).getD v 0 ≠ 0))
       (fun e => (lcEdgeCellTabDet idx.R.cells idx.S.graph.m).getD e 0)
@@ -304,9 +304,9 @@ public theorem lcRunCropTraceOne_meets {w : ℕ} {p : Program} {fn traceCycle pe
       (fun v => decide ((lcNodeMaskDet idx.T.map idx.S.graph.n).getD v 0 ≠ 0))).length = F_i.length := by
     have h1 := congrArg List.length hgam_eq
     simpa [traceCycleDet] using h1
-  have hlenF' : lenF = F_i.length := by omega
+  have hlenF' : lenF = F_i.length := by wr_omega
   subst hlenF'
-  have hFi_le : F_i.length ≤ (idx.C i).verts.length := by omega
+  have hFi_le : F_i.length ≤ (idx.C i).verts.length := by wr_omega
   rw [hgam_eq]
   sep_apply (lcRun_list_pad_split pGamRaw (F_i.map Fin.val) ((idx.C i).verts.length - (F_i.map Fin.val).length))
   sep_apply (lcRun_free_split pCycA F_i.length (idx.C i).verts.length hFi_le)
@@ -403,12 +403,12 @@ end
 private lemma lcRunCropTraceR0_work_getElems (idx : Lemma107Idx) (wp : LcRunCropWorkPtrs)
     {D : List ℕ} (hD : lcRunCropWorkDesc idx wp = D) :
     ∃ hL : D.length = 30,
-    D[3]'(by omega) = wp.pLb ∧ D[4]'(by omega) = wp.pPT0 ∧ D[5]'(by omega) = wp.pPT1 ∧
-    D[6]'(by omega) = wp.pPT2 ∧ D[8]'(by omega) = wp.pNodeMask ∧ D[13]'(by omega) = wp.pVF ∧
-    D[14]'(by omega) = wp.pVO ∧ D[17]'(by omega) = wp.pChTab ∧ D[18]'(by omega) = wp.pEdgeCell ∧
-    D[19]'(by omega) = wp.pShr ∧ D[20]'(by omega) = idx.s ∧ D[22]'(by omega) = idx.R.cells.length ∧
-    D[23]'(by omega) = idx.S.graph.n ∧ D[25]'(by omega) = idx.T.map.F ∧
-    D[27]'(by omega) = idx.T.centerFlag.1 := by
+    D[3]'(by wr_omega) = wp.pLb ∧ D[4]'(by wr_omega) = wp.pPT0 ∧ D[5]'(by wr_omega) = wp.pPT1 ∧
+    D[6]'(by wr_omega) = wp.pPT2 ∧ D[8]'(by wr_omega) = wp.pNodeMask ∧ D[13]'(by wr_omega) = wp.pVF ∧
+    D[14]'(by wr_omega) = wp.pVO ∧ D[17]'(by wr_omega) = wp.pChTab ∧ D[18]'(by wr_omega) = wp.pEdgeCell ∧
+    D[19]'(by wr_omega) = wp.pShr ∧ D[20]'(by wr_omega) = idx.s ∧ D[22]'(by wr_omega) = idx.R.cells.length ∧
+    D[23]'(by wr_omega) = idx.S.graph.n ∧ D[25]'(by wr_omega) = idx.T.map.F ∧
+    D[27]'(by wr_omega) = idx.T.centerFlag.1 := by
   subst hD
   exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
@@ -451,10 +451,10 @@ public theorem lcRunCropTraceR0_meets {w : ℕ} {p : Program}
   have hLinks : cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P = ls ∧ idx.cylEnc = encParts ls ∧
       lcRunCropWorkDesc idx wp = D := ⟨hls_eq, henc_ls, hD_eq⟩
   clear hls_eq henc_ls hD_eq hF_le hR_le hn_le hm_le hnc_le hs_le hK_le hr_le hfm_le hpF_le heF_le hlenC_le hpCyl hpBuf
-  have hlen_enc : ls.length < (encParts ls).length := by rw [encParts_length]; omega
-  have hiV : 9 + (idx.c + 1) < ls.length := by omega
-  have hstV_eq := encParts_getD_start ls (i := 9 + (idx.c + 1)) (by omega)
-  have henV_eq := encParts_getD_start ls (i := 9 + (idx.c + 1) + 1) (by omega)
+  have hlen_enc : ls.length < (encParts ls).length := by rw [encParts_length]; wr_omega
+  have hiV : 9 + (idx.c + 1) < ls.length := by wr_omega
+  have hstV_eq := encParts_getD_start ls (i := 9 + (idx.c + 1)) (by wr_omega)
+  have henV_eq := encParts_getD_start ls (i := 9 + (idx.c + 1) + 1) (by wr_omega)
   have hsuccV := partStart_succ ls hiV
   have hleV := partStart_add_le ls hiV
   rw [hringV] at hsuccV hleV
@@ -471,14 +471,14 @@ public theorem lcRunCropTraceR0_meets {w : ℕ} {p : Program}
   sep_step; rw [hD23]; sep_step; rw [hD25]; sep_step; rw [hD27]
   -- Read `stV, enV, lenC` from `encParts ls`
   sep_step; have hstV' : stV = partStart ls (9 + (idx.c + 1)) := by
-    rw [hstV, ← List.getD_eq_getElem _ 0, show idx.c + 11 = 9 + (idx.c + 1) + 1 by omega]
+    rw [hstV, ← List.getD_eq_getElem _ 0, show idx.c + 11 = 9 + (idx.c + 1) + 1 by wr_omega]
     exact hstV_eq
   subst hstV'
   sep_step; have henV' : enV = partStart ls (9 + (idx.c + 1) + 1) := by
-    rw [henV, ← List.getD_eq_getElem _ 0, show idx.c + 12 = 9 + (idx.c + 1) + 1 + 1 by omega]
+    rw [henV, ← List.getD_eq_getElem _ 0, show idx.c + 12 = 9 + (idx.c + 1) + 1 + 1 by wr_omega]
     exact henV_eq
   subst henV'
-  sep_step; have hlenC' : lenC = (idx.C r0f).verts.length := by rw [hlenC, hsuccV]; omega
+  sep_step; have hlenC' : lenC = (idx.C r0f).verts.length := by rw [hlenC, hsuccV]; wr_omega
   subst hlenC'
   clear hstV henV hlenC hD3 hD4 hD5 hD6 hD8 hD13 hD14 hD17 hD18 hD19 hD20 hD22 hD23 hD25 hD27
     hstV_eq henV_eq hsuccV
@@ -488,16 +488,16 @@ public theorem lcRunCropTraceR0_meets {w : ℕ} {p : Program}
   let lenCv := (idx.C r0f).verts.length
   let Fv := idx.T.map.F
   have hbuf_sz : lenCv + lenCv + Fv + (Fv + Fv) + lenCv + lenCv ≤ lcRunCropTraceR0Space (encParts ls).length := by
-    dsimp only [lenCv, Fv, lcRunCropTraceR0Space]; omega
+    dsimp only [lenCv, Fv, lcRunCropTraceR0Space]; wr_omega
   sep_apply (lcRun_free_split pBuf (lenCv + lenCv + Fv + (Fv + Fv) + lenCv + lenCv)
     (lcRunCropTraceR0Space (encParts ls).length) hbuf_sz)
   have hsplitBuf : Assn.free pBuf (lenCv + lenCv + Fv + (Fv + Fv) + lenCv + lenCv) =
       Assn.free pBuf lenCv * Assn.free pGam lenCv * Assn.free pOnC Fv *
       Assn.free pTank (Fv + Fv) * Assn.free pCycA lenCv * Assn.free pOm lenCv := by
-    have hff : Fv + Fv = 2 * Fv := by omega
+    have hff : Fv + Fv = 2 * Fv := by wr_omega
     rw [hff]; simp only [Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (congr 1; dsimp only [lenCv, Fv]; omega)
+    all_goals first | rfl | (congr 1; dsimp only [lenCv, Fv]; wr_omega)
   sep_apply hsplitBuf
   -- Unpack `lcRunCropMapAssn` and `lcRunCropCellsAssn` to pass tables into `traceOne`
   sep_apply (show lcRunCropMapAssn idx wp =
@@ -526,9 +526,9 @@ public theorem lcRunCropTraceR0_meets {w : ℕ} {p : Program}
   sep_step from (⟨idx, r0f⟩ : Σ idx : Lemma107Idx, Fin idx.s)
   clear hpCyl0
   -- Now `lenF = F_r0.length ≤ lenCv`. Split `pOm` and call `lcFlagLabels`.
-  set F_r0 := idx.T.fullTrace idx.hR (idx.hN.grounded r0f) (idx.hN.avoids_center r0f)
-  set sideInR0 := lcSideMaskDet idx.T.map.toMap F_r0 idx.T.centerFlag
-  set cycA := alignCycleBySideDet idx.T.map.toMap F_r0 sideInR0
+  wr_set F_r0 := idx.T.fullTrace idx.hR (idx.hN.grounded r0f) (idx.hN.avoids_center r0f)
+  wr_set sideInR0 := lcSideMaskDet idx.T.map.toMap F_r0 idx.T.centerFlag
+  wr_set cycA := alignCycleBySideDet idx.T.map.toMap F_r0 sideInR0
   have hcycA_len : cycA.length = F_r0.length := by simp [cycA, alignCycleBySideDet]
   have hlenF_eq : lenF = F_r0.length := by assumption
   have hFi_le : F_r0.length ≤ lenCv := by assumption
@@ -542,7 +542,7 @@ public theorem lcRunCropTraceR0_meets {w : ℕ} {p : Program}
   sep_apply hsplitV
   sep_apply (lcRun_list_pad_split wp.pVF (idx.R.cells.map Cell.verts).flatten
     (idx.R.encode.length - (idx.R.cells.map Cell.verts).flatten.length))
-  have hwpVF_flat : wp.pVF + (idx.R.cells.map Cell.verts).flatten.length < 2 ^ w := by omega
+  have hwpVF_flat : wp.pVF + (idx.R.cells.map Cell.verts).flatten.length < 2 ^ w := by wr_omega
   have hsh_len : (List.ofFn fun i : Fin idx.R.cells.length => (idx.T.shrunkFace idx.arcChoice i).1).length =
       idx.R.cells.length := List.length_ofFn
   have hsh_lt : ∀ u ∈ List.ofFn fun i : Fin idx.R.cells.length => (idx.T.shrunkFace idx.arcChoice i).1,

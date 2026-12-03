@@ -45,41 +45,41 @@ lemma refGraftDeepestTopModel_spec {ms : ℕ} {H : SimpleGraph ℕ} {X : Finset 
   induction k with
   | zero =>
     dsimp only [refGraftDeepestTopModel]
-    exact ⟨D_s.tree.root.2, fun _ => D_s.tree.depth_root.symm, fun _ => rfl, fun h => by omega, fun _ h => by omega⟩
+    exact ⟨D_s.tree.root.2, fun _ => D_s.tree.depth_root.symm, fun _ => rfl, fun h => by wr_omega, fun _ h => by wr_omega⟩
   | succ k ih =>
-    obtain ⟨h1, h2, h0, hpos, hmax⟩ := ih (fun j hj => hsubX j (by omega))
+    obtain ⟨h1, h2, h0, hpos, hmax⟩ := ih (fun j hj => hsubX j (by wr_omega))
     dsimp only [refGraftDeepestTopModel]
     let prev := refGraftDeepestTopModel ifaceRow mapV depS D_s.tree.root.1 k
     have hvk : ifaceRow.getD k 0 ∈ X := hsubX k (Nat.lt_succ_self k)
     let topK := D_s.topNode hDs hvk
-    have hrk : mapV.getD (ifaceRow.getD k 0) 0 - 1 = topK.1 := by rw [hmap _ hvk]; omega
+    have hrk : mapV.getD (ifaceRow.getD k 0) 0 - 1 = topK.1 := by rw [hmap _ hvk]; wr_omega
     have hdk : depS.getD (mapV.getD (ifaceRow.getD k 0) 0 - 1) 0 = D_s.tree.depth topK := by
       rw [hrk]; exact hdep topK
     by_cases hlt : prev.2 < D_s.tree.depth topK
     · have hlt' : prev.2 < depS.getD (mapV.getD (ifaceRow.getD k 0) 0 - 1) 0 := by rwa [hdk]
       rw [ite_eq_left_iff.mpr fun h => absurd hlt' h]
-      refine ⟨by rw [hrk]; exact topK.2, fun hlt_ms => ?_, fun h => by omega, fun _ => ⟨k, Nat.lt_succ_self k, hrk⟩, fun j hj => ?_⟩
+      refine ⟨by rw [hrk]; exact topK.2, fun hlt_ms => ?_, fun h => by wr_omega, fun _ => ⟨k, Nat.lt_succ_self k, hrk⟩, fun j hj => ?_⟩
       · have : (⟨mapV.getD (ifaceRow.getD k 0) 0 - 1, hlt_ms⟩ : Fin ms) = topK := Fin.ext hrk
         rw [this, hdk]
       · rw [hdk]
         by_cases hjk : j < k
         · exact le_of_lt (lt_of_le_of_lt (hmax j hjk) hlt)
-        · have hj_eq : j = k := by omega
+        · have hj_eq : j = k := by wr_omega
           subst hj_eq; exact le_rfl
     · have hge' : ¬ prev.2 < depS.getD (mapV.getD (ifaceRow.getD k 0) 0 - 1) 0 := by rwa [hdk]
       rw [ite_eq_right_iff.mpr fun h => absurd h hge']
-      refine ⟨h1, fun hlt_ms => h2 hlt_ms, fun h => by omega, fun _ => ?_, fun j hj => ?_⟩
+      refine ⟨h1, fun hlt_ms => h2 hlt_ms, fun h => by wr_omega, fun _ => ?_, fun j hj => ?_⟩
       · by_cases hk0 : k = 0
         · subst hk0
           have hdep0 : prev.2 = 0 := rfl
-          have : D_s.tree.depth topK = 0 := by omega
+          have : D_s.tree.depth topK = 0 := by wr_omega
           have htop_rt := D_s.tree.depth_eq_zero_iff.mp this
           exact ⟨0, Nat.lt_succ_self 0, by rw [h0 rfl]; exact congrArg Fin.val htop_rt.symm⟩
-        · obtain ⟨j, hj, hjeq⟩ := hpos (by omega)
-          exact ⟨j, by omega, hjeq⟩
+        · obtain ⟨j, hj, hjeq⟩ := hpos (by wr_omega)
+          exact ⟨j, by wr_omega, hjeq⟩
       · by_cases hjk : j < k
         · exact hmax j hjk
-        · have hj_eq : j = k := by omega
+        · have hj_eq : j = k := by wr_omega
           subst hj_eq; exact Nat.not_lt.mp hlt
 
 /-- `refGraftDeepestTopModel` depends only on the `k`-element prefix of `ifaceRow`. -/
@@ -96,14 +96,14 @@ lemma refGraftDeepestTopModel_congr {iface1 iface2 mapV depS : List ℕ} {rootX 
     have hk : iface1.getD k 0 = iface2.getD k 0 := by
       have h1 := congrArg (fun l => l.getD k 0) h
       by_cases hlt1 : k < iface1.length <;> by_cases hlt2 : k < iface2.length
-      · rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; omega), List.getElem_take,
-          List.getD_eq_getElem _ _ (by rw [List.length_take]; omega), List.getElem_take] at h1
+      · rw [List.getD_eq_getElem _ _ (by rw [List.length_take]; wr_omega), List.getElem_take,
+          List.getD_eq_getElem _ _ (by rw [List.length_take]; wr_omega), List.getElem_take] at h1
         rw [List.getD_eq_getElem _ _ hlt1, List.getD_eq_getElem _ _ hlt2, h1]
       · have hlen := congrArg List.length h
-        rw [List.length_take, List.length_take] at hlen; omega
+        rw [List.length_take, List.length_take] at hlen; wr_omega
       · have hlen := congrArg List.length h
-        rw [List.length_take, List.length_take] at hlen; omega
-      · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
+        rw [List.length_take, List.length_take] at hlen; wr_omega
+      · rw [List.getD_eq_default _ _ (by wr_omega), List.getD_eq_default _ _ (by wr_omega)]
     dsimp only [refGraftDeepestTopModel]
     rw [ih hprev, hk]
 
@@ -127,7 +127,7 @@ noncomputable def refGraftLeafOf {ms BX capIn capX : ℕ} {D_s : RootedTD (Fin m
       rw [(hIn.2.2.2.2.2.2 r).2.1]
       exact (subsetMaskLeafGo_bounds _ bl).2)⟩
   else
-    ⟨D_s.tree.root.1, lt_of_lt_of_le (lt_of_lt_of_le D_s.tree.root.2 (by omega : ms ≤ 2 * ms))
+    ⟨D_s.tree.root.1, lt_of_lt_of_le (lt_of_lt_of_le D_s.tree.root.2 (by wr_omega : ms ≤ 2 * ms))
       (expandSubBase_ge inBL ms ms)⟩
 
 /-- Semantic summary of Phase 3a (`refGraftFindLeavesLoopModel` + `refGraftGroupByLeafModel`):
@@ -229,9 +229,9 @@ noncomputable def refGraft_phase3a_spec
           locRight locBL locBag ifaceLen ifaceFlat mapV depS
           (refGraftFindLeavesLoopModel D_s.tree.root.1 B localCap locRight locBL locBag
             ifaceLen ifaceFlat mapV depS cid targetLeaf0))) } := by
-  set D := AT.toRootedTD
-  set mX := expandSubBase inBL ms ms
-  set DX := expandedTD hIn hExp hmX_le
+  wr_set D := AT.toRootedTD
+  wr_set mX := expandSubBase inBL ms ms
+  wr_set DX := expandedTD hIn hExp hmX_le
   -- Every interface B_set ∈ refGraftAllIfaces is a subset of X and a clique in torso G VG X!
   have hiface_clique : ∀ B_set ∈ refGraftAllIfaces G VG D Tpref X,
       B_set ⊆ X ∧ ∀ u ∈ B_set, ∀ v ∈ B_set, u ≠ v → (torso G VG X).Adj u v := by
@@ -260,7 +260,7 @@ noncomputable def refGraft_phase3a_spec
           subsetMaskLeafGo (subsetBitmaskOf ((flatRow locBag B rStar).take (locBL.getD rStar 0)) sub) (locBL.getD rStar 0) := by
     intro B_set hB
     obtain ⟨hBX, hBclique⟩ := hiface_clique B_set hB
-    set sub := B_set.sort (· ≤ ·)
+    wr_set sub := B_set.sort (· ≤ ·)
     have hsubX : ∀ j < sub.length, sub.getD j 0 ∈ X := fun j hj => by
       rw [List.getD_eq_getElem _ _ hj]
       exact hBX ((Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem hj))
@@ -270,7 +270,7 @@ noncomputable def refGraft_phase3a_spec
       by_cases hneB : B_set.Nonempty
       · have hlen_pos : 0 < sub.length := by rw [Finset.length_sort]; exact Finset.card_pos.mpr hneB
         obtain ⟨jStar, hjStar, hjEq⟩ := hpos hlen_pos
-        set vStar := sub.getD jStar 0
+        wr_set vStar := sub.getD jStar 0
         have hvStar_mem : vStar ∈ B_set := by
           dsimp only [vStar]; rw [List.getD_eq_getElem _ _ hjStar]
           exact (Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem hjStar)
@@ -310,18 +310,18 @@ noncomputable def refGraft_phase3a_spec
       ∀ cid < m, tl_m.getD cid 0 =
         refGraftFindOneLeafModel D_s.tree.root.1 B localCap cid locRight locBL locBag ifaceLen ifaceFlat mapV depS := by
     intro m; induction m with
-    | zero => intro _; exact ⟨htl0, fun _ h => by omega⟩
+    | zero => intro _; exact ⟨htl0, fun _ h => by wr_omega⟩
     | succ m ih =>
       intro hm
-      obtain ⟨hlen, hprev⟩ := ih (by omega)
+      obtain ⟨hlen, hprev⟩ := ih (by wr_omega)
       dsimp only [refGraftFindLeavesLoopModel]
       refine ⟨by rw [List.length_set, hlen], fun cid hcid => ?_⟩
       by_cases hcm : cid = m
       · subst hcm
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; omega), List.getElem_set_self]
-      · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; omega),
-          List.getElem_set_ne (Ne.symm hcm), ← List.getD_eq_getElem _ _ (by rw [hlen]; omega)]
-        exact hprev cid (by omega)
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; wr_omega), List.getElem_set_self]
+      · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; wr_omega),
+          List.getElem_set_ne (Ne.symm hcm), ← List.getD_eq_getElem _ _ (by rw [hlen]; wr_omega)]
+        exact hprev cid (by wr_omega)
   -- For each cid < p1.numComps, refGraftFindOneLeafModel agrees with leafOf and is valid!
   have hone_eq_and_valid : ∀ cid (hcid : cid < p1.numComps),
       refGraftFindOneLeafModel D_s.tree.root.1 B localCap cid locRight locBL locBag ifaceLen ifaceFlat mapV depS =
@@ -331,7 +331,7 @@ noncomputable def refGraft_phase3a_spec
         (refGraftFindLeavesLoopModel D_s.tree.root.1 B localCap locRight locBL locBag
           ifaceLen ifaceFlat mapV depS cid targetLeaf0)) := by
     intro cid hcid
-    set I := refGraftUnitIface G VG D Tpref X (p1.eUnit ⟨cid, hcid⟩).1
+    wr_set I := refGraftUnitIface G VG D Tpref X (p1.eUnit ⟨cid, hcid⟩).1
     have hI_mem : I ∈ refGraftAllIfaces G VG D Tpref X :=
       Finset.mem_image.mpr ⟨(p1.eUnit ⟨cid, hcid⟩).1, (p1.eUnit ⟨cid, hcid⟩).2, rfl⟩
     obtain ⟨hif_c, hif_le, hif_sort⟩ := hif_spec cid hcid
@@ -343,7 +343,7 @@ noncomputable def refGraft_phase3a_spec
     have hdeep_eq : refGraftDeepestTopModel (flatRow ifaceFlat B cid) mapV depS D_s.tree.root.1 (ifaceLen.getD cid 0) =
         refGraftDeepestTopModel (I.sort (· ≤ ·)) mapV depS D_s.tree.root.1 (I.sort (· ≤ ·)).length := by
       rw [hlen_I]; exact refGraftDeepestTopModel_congr htake_eq
-    set rStar := (refGraftDeepestTopModel (I.sort (· ≤ ·)) mapV depS D_s.tree.root.1 (I.sort (· ≤ ·)).length).1
+    wr_set rStar := (refGraftDeepestTopModel (I.sort (· ≤ ·)) mapV depS D_s.tree.root.1 (I.sort (· ≤ ·)).length).1
     obtain ⟨hlR_r, hlBL_r, _⟩ := hloc_r ⟨rStar, hr_lt⟩
     have hin_r := hIn.2.2.2.2.2.2 ⟨rStar, hr_lt⟩
     constructor
@@ -353,31 +353,31 @@ noncomputable def refGraft_phase3a_spec
       dsimp only
       rw [hdeep_eq]
       refine ⟨hcid, by rw [hdepL]; exact D_s.tree.root.2,
-        by rw [hdepL]; exact le_trans (by omega : ms ≤ 2 * ms) (le_trans (expandSubBase_ge inBL ms ms) hmX_loc),
+        by rw [hdepL]; exact le_trans (by wr_omega : ms ≤ 2 * ms) (le_trans (expandSubBase_ge inBL ms ms) hmX_loc),
         hlrL, hlblL, hlbfL, hif_len, hif_flat,
-        (htl_get cid (by omega)).1, by rw [hif_c]; exact hif_le,
+        (htl_get cid (by wr_omega)).1, by rw [hif_c]; exact hif_le,
         by rw [hlBL_r, hin_r.2.1]; exact le_trans hin_r.1 hBX_le,
-        lt_of_lt_of_le (lt_of_lt_of_le hr_lt (by omega : ms ≤ 2 * ms)) (le_trans (expandSubBase_ge inBL ms ms) hmX_loc),
+        lt_of_lt_of_le (lt_of_lt_of_le hr_lt (by wr_omega : ms ≤ 2 * ms)) (le_trans (expandSubBase_ge inBL ms ms) hmX_loc),
         fun j hj => ?_, ?_⟩
       · have hrow_len : (flatRow ifaceFlat B cid).length = B := flatRow_length hif_flat hcid
         have hv_mem : (flatRow ifaceFlat B cid).getD j 0 ∈ I := by
           have hj_take : j < ((flatRow ifaceFlat B cid).take (ifaceLen.getD cid 0)).length := by
-            rw [List.length_take, hrow_len]; omega
+            rw [List.length_take, hrow_len]; wr_omega
           have hget : (flatRow ifaceFlat B cid).getD j 0 = ((flatRow ifaceFlat B cid).take (ifaceLen.getD cid 0))[j]'hj_take := by
-            rw [List.getElem_take, List.getD_eq_getElem _ _ (by rw [hrow_len]; omega)]
+            rw [List.getElem_take, List.getD_eq_getElem _ _ (by rw [hrow_len]; wr_omega)]
           have hm : (flatRow ifaceFlat B cid).getD j 0 ∈ (flatRow ifaceFlat B cid).take (ifaceLen.getD cid 0) := by
             rw [hget]; exact List.getElem_mem hj_take
           rw [hif_sort, Finset.mem_sort] at hm; exact hm
         have hvX : (flatRow ifaceFlat B cid).getD j 0 ∈ X := (hiface_clique I hI_mem).1 hv_mem
         rw [hmvL, hdepL, hmap _ hvX]
-        exact ⟨hXn _ hvX, by omega, by have := (D_s.topNode hDs hvX).2; omega⟩
+        exact ⟨hXn _ hvX, by wr_omega, by have := (D_s.topNode hDs hvX).2; wr_omega⟩
       · rw [hlR_r, hlBL_r]
         have h1 : expandSubBase inBL ms rStar + (2 ^ (inBL.getD rStar 0 + 1) - 1) = expandSubBase inBL ms (rStar + 1) := rfl
         rw [h1]; exact le_trans (expandSubBase_mono inBL ms hr_lt) hmX_loc
   -- Extract targetLeaf and groupByLeaf results
-  set tl := refGraftFindLeavesLoopModel D_s.tree.root.1 B localCap locRight locBL locBag
+  wr_set tl := refGraftFindLeavesLoopModel D_s.tree.root.1 B localCap locRight locBL locBag
     ifaceLen ifaceFlat mapV depS p1.numComps targetLeaf0
-  set grp := refGraftGroupByLeafModel tl p1.numComps (leafHead0, leafNext0, leafCount0)
+  wr_set grp := refGraftGroupByLeafModel tl p1.numComps (leafHead0, leafNext0, leafCount0)
   have htl_len : tl.length = p1.numComps := (htl_get p1.numComps le_rfl).1
   have htl_eq : ∀ cid (hcid : cid < p1.numComps),
       tl.getD cid 0 = (leafOf (refGraftUnitIface G VG D Tpref X (p1.eUnit ⟨cid, hcid⟩).1)).1 := fun cid hcid =>
@@ -433,7 +433,7 @@ noncomputable def refGraft_phase3a_spec
       have hne_l : refGraftLeafComps tl p1.numComps ell ≠ [] := List.ne_nil_of_length_pos hpos
       obtain ⟨cid, hmem⟩ := List.exists_mem_of_ne_nil _ hne_l
       obtain ⟨hcid, ht_c⟩ := (refGraftLeafComps_mem_iff ..).mp hmem
-      set I := refGraftUnitIface G VG D Tpref X (p1.eUnit ⟨cid, hcid⟩).1
+      wr_set I := refGraftUnitIface G VG D Tpref X (p1.eUnit ⟨cid, hcid⟩).1
       have hI_mem : I ∈ refGraftAllIfaces G VG D Tpref X :=
         Finset.mem_image.mpr ⟨_, (p1.eUnit ⟨cid, hcid⟩).2, rfl⟩
       rw [htl_eq cid hcid] at ht_c
@@ -448,7 +448,7 @@ noncomputable def refGraft_phase3a_spec
         (refGraftLeafComps_mem_iff ..).mpr ⟨hcid, by rw [htl_eq cid hcid, congrArg Subtype.val hcu, hEq]⟩
       have hlen_pos : 0 < (refGraftLeafComps tl p1.numComps ell).length :=
         List.length_pos_of_mem hmem
-      rw [(hgrp_spec ell hell).1] at h0; omega
+      rw [(hgrp_spec ell hell).1] at h0; wr_omega
   }, rfl, rfl, rfl, rfl, fun cid hcid => (hone_eq_and_valid cid hcid).2⟩
 
 end RefGraftLeavesGroupBridge

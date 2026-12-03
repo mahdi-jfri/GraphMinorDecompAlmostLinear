@@ -47,7 +47,7 @@ lemma slExt_set {b₁ b₂ kk : ℕ} {ds q ds' : List ℕ} {i d : ℕ} (hi : i <
     (hq : q.length = ds.length) (hqt : q.take i = ds.take i) (h : SlExt b₁ b₂ kk ds i ds')
     (hd : ds'[i]'(by rw [h.1]; exact hi) = d) : SlExt b₁ b₂ kk (q.set i d) (i + 1) ds' := by
   obtain ⟨hl, ht, hb⟩ := h
-  refine ⟨by rw [List.length_set, hq, hl], ?_, fun j hj hij => hb j hj (by omega)⟩
+  refine ⟨by rw [List.length_set, hq, hl], ?_, fun j hj hij => hb j hj (by wr_omega)⟩
   rw [take_succ_eq (by rw [hl]; exact hi), take_succ_eq (by rw [List.length_set, hq]; exact hi), ht,
     List.getElem_set_self, hd]
   congr 1
@@ -126,7 +126,7 @@ lemma SlRecArg.none_base {x : SlRecArg} (hi : x.i = x.kk + x.kk) (hds : x.ds.len
   intro ds' hext
   obtain ⟨hl, ht, -⟩ := hext
   have e : ds' = x.ds := by
-    rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)] at ht
+    rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega)] at ht
     exact ht
   subst e
   exact h
@@ -211,11 +211,11 @@ theorem slRec_meets {w : ℕ} {p : Program} {f lf sel : ℕ}
   refine meets_of_below slRecMeasure hp fun M hM => ?_
   sep_enter ⟨G, L₁, L₂, ds, kk, al, i⟩ with hμ hG hds hi hL₁ hL₂ hh hkw hb₁ hb₂ hw
   simp only [slRecMeasure] at hμ
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step
   · -- position `2kk`: one test
     have hcost : slRecCost ⟨G, L₁, L₂, ds, kk, al, i⟩ = slLeafCost G.n G.m kk + 40 := by
-      simp only [slRecCost, show kk + kk - i = 0 by omega]; rfl
+      simp only [slRecCost, show kk + kk - i = 0 by wr_omega]; rfl
     sep_step
     sep_step from (⟨G, L₁, L₂, ds, kk, al⟩ : SlLeafArg)
     sep_run
@@ -224,17 +224,17 @@ theorem slRec_meets {w : ℕ} {p : Program} {f lf sel : ℕ}
     · exact Or.inr ⟨rfl, hR, hS,
         SlRecArg.none_base (x := ⟨G, L₁, L₂, ds, kk, al, i⟩) hcond hds h0⟩
   · -- position `i < 2kk`: try each digit
-    have hik : i < kk + kk := by omega
-    have hμ' : kk + kk - (i + 1) < M := by omega
-    have hil : i < ds.length := by omega
+    have hik : i < kk + kk := by wr_omega
+    have hμ' : kk + kk - (i + 1) < M := by wr_omega
+    have hil : i < ds.length := by wr_omega
     sep_step
     sep_step from (i, kk, L₁.length, L₂.length)
     have hB1 : B + 1 < 2 ^ w := by
-      rw [hB]; unfold slBnd; split_ifs <;> omega
+      rw [hB]; unfold slBnd; split_ifs <;> wr_omega
     obtain ⟨Cn, hCn⟩ : ∃ Cn, slRecCostAux (slLeafCost G.n G.m kk) L₁.length L₂.length kk
         (kk + kk - (i + 1)) (i + 1) = Cn := ⟨_, rfl⟩
     have hcost : slRecCost ⟨G, L₁, L₂, ds, kk, al, i⟩ = (B + 1) * (Cn + 80) + 80 := by
-      rw [slRecCost_eq, show kk + kk - i = (kk + kk - (i + 1)) + 1 by omega, ← hCn, hB]
+      rw [slRecCost_eq, show kk + kk - i = (kk + kk - (i + 1)) + 1 by wr_omega, ← hCn, hB]
       rfl
     rw [hcost]
     sep_step
@@ -247,7 +247,7 @@ theorem slRec_meets {w : ℕ} {p : Program} {f lf sel : ℕ}
         Assn.list mB (wsMarks G.n ∅), Assn.list mV (List.replicate G.n 1),
         Assn.list mR (wsMarks G.n ∅), Assn.list mS (wsMarks G.n ∅),
         Wram.incAssn io ib ie G, Assn.tank h_1 (Flow.flowSpace G.n)]⟩) with q
-    · have hiq : i < q.length := by omega
+    · have hiq : i < q.length := by wr_omega
       sep_step
       sep_step from (⟨G, L₁, L₂, q.set i d, kk, al, i + 1⟩ : SlRecArg)
       rw [slRecCost_eq, hCn]
@@ -260,8 +260,8 @@ theorem slRec_meets {w : ℕ} {p : Program} {f lf sel : ℕ}
       sep_step
       · subst hcond_1
         sep_run
-        · have hd1 : (1 : ℤ) ≤ ↑B + 1 - ↑d := by omega
-          nlinarith
+        · have hd1 : (1 : ℤ) ≤ ↑B + 1 - ↑d := by wr_omega
+          wr_nlinarith
         · rcases h_3 with ⟨-, hS⟩ | ⟨h0, -⟩
           · exact Or.inl ⟨rfl, hS⟩
           · exact absurd h0 one_ne_zero

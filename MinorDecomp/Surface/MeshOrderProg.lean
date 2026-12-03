@@ -53,36 +53,36 @@ theorem eulerGenus_wordOfDigits_le (ds : List ℕ) :
     (wordOfDigits ds).eulerGenus ≤ 2 * ds.length := by
   rw [eulerGenus_wordOfDigits]
   have := List.count_le_length (a := 1) (l := ds)
-  omega
+  wr_omega
 
 theorem encode_length_le_meshCap {ds : List ℕ} {lim M : ℕ} (h : ds.length ≤ lim) :
     (surfaceMesh (wordOfDigits ds) M).encode.length ≤ meshCap lim M := by
   rw [graph_encode_length, surfaceMesh_m, blockCount_eq]
   have hg := eulerGenus_wordOfDigits_le ds
-  set g := (wordOfDigits ds).eulerGenus
+  wr_set g := (wordOfDigits ds).eulerGenus
   have h1 : (M - 1) * (2 * g * M) ≤ M * (2 * g * M) := Nat.mul_le_mul_right _ (Nat.sub_le M 1)
-  have h2 : g ≤ 2 * lim := by omega
+  have h2 : g ≤ 2 * lim := by wr_omega
   have h3 : M * (2 * g * M) ≤ M * (2 * (2 * lim) * M) := by gcongr
   have h4 : g * M ≤ 2 * lim * M := Nat.mul_le_mul_right _ h2
   unfold meshCap
-  nlinarith
+  wr_nlinarith
 
 theorem embedTestCost_mono {n m g g' : ℕ} (h : g ≤ g') :
     embedTestCost n m g ≤ embedTestCost n m g' := by
   unfold embedTestCost
-  have hB : 4 * (n + m + g + 1) ≤ 4 * (n + m + g' + 1) := by omega
-  have hR := embedRoundCost_mono (n := n) (m := m) hB (by omega)
+  have hB : 4 * (n + m + g + 1) ≤ 4 * (n + m + g' + 1) := by wr_omega
+  have hR := embedRoundCost_mono (n := n) (m := m) hB (by wr_omega)
   have := Nat.mul_le_mul (Nat.add_le_add_right hR 10) hB
-  omega
+  wr_omega
 
 theorem embedSpace_mono {n m g g' : ℕ} (h : g ≤ g') : embedSpace n m g ≤ embedSpace n m g' := by
   unfold embedSpace
-  omega
+  wr_omega
 
 theorem le_meshCap {lim M : ℕ} (h : 1 ≤ lim) : M ≤ meshCap lim M := by
   unfold meshCap
-  have : M ≤ 2 * lim * M := by nlinarith
-  omega
+  have : M ≤ 2 * lim * M := by wr_nlinarith
+  wr_omega
 
 theorem meshCap_mono {lim M M' : ℕ} (h : M ≤ M') : meshCap lim M ≤ meshCap lim M' := by
   unfold meshCap
@@ -98,9 +98,9 @@ theorem block_rejoin (work n sp : ℕ) (ws : List ℕ) (h : n + ws.length ≤ sp
   have h2 : Assn.block (work + n) ws.length *
       Assn.block (work + n + ws.length) (sp - (n + ws.length)) =
       Assn.block (work + n) (sp - n) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have h3 : Assn.block work n * Assn.block (work + n) (sp - n) = Assn.block work sp := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   calc Assn.block work n * Assn.list (work + n) ws *
         Assn.block (work + n + ws.length) (sp - (n + ws.length))
       ≤ Assn.block work n * Assn.block (work + n) ws.length *
@@ -206,7 +206,7 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
   have hde := d.he
   have hdm := d.hm
   have hcost0 : (300 : ℤ) ≤ wordTestCost d.H d.lim d.M := by
-    have : 300 ≤ wordTestCost d.H d.lim d.M := by unfold wordTestCost; omega
+    have : 300 ≤ wordTestCost d.H d.lim d.M := by unfold wordTestCost; wr_omega
     exact_mod_cast this
   sep_step
   simp only [List.getElem_cons_zero] at hhPtr
@@ -229,14 +229,14 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
   sep_step
   · sep_run
     · unfold wordFrame; sep_entail
-    · exact ⟨fun h => by omega, fun h => absurd h.1 (by omega)⟩
-  · have hlen : ds.length ≤ d.lim := by omega
+    · exact ⟨fun h => by wr_omega, fun h => absurd h.1 (by wr_omega)⟩
+  · have hlen : ds.length ≤ d.lim := by wr_omega
     have hcnt := List.count_le_length (a := 1) (l := ds)
-    have hEsp : 2 * d.lim ≤ embedSpace d.H.n d.H.m (2 * d.lim) := by unfold embedSpace; omega
+    have hEsp : 2 * d.lim ≤ embedSpace d.H.n d.H.m (2 * d.lim) := by unfold embedSpace; wr_omega
     have hgE : ds.length + ds.count 1 = (wordOfDigits ds).eulerGenus :=
       (eulerGenus_wordOfDigits ds).symm
     have hgle : (wordOfDigits ds).eulerGenus ≤ 2 * d.lim :=
-      (eulerGenus_wordOfDigits_le ds).trans (by omega)
+      (eulerGenus_wordOfDigits_le ds).trans (by wr_omega)
     have hori' : (if ds.count 1 = ds.length then 1 else 0) =
         (wordOfDigits ds).isOrientable.toNat := by
       rw [isOrientable_wordOfDigits]
@@ -258,7 +258,7 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
         Assn.block (d.ework + embedSpace d.H.n d.H.m (wordOfDigits ds).eulerGenus)
           (embedSpace d.H.n d.H.m (2 * d.lim) -
             embedSpace d.H.n d.H.m (wordOfDigits ds).eulerGenus) := by
-      rw [← Assn.block_add]; congr 1; omega
+      rw [← Assn.block_add]; congr 1; wr_omega
     sep_apply hsplitE
     have hV : d.H.IsValid := hdS.1
     sep_step from (d.H, (wordOfDigits ds).eulerGenus, (wordOfDigits ds).isOrientable)
@@ -270,17 +270,17 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
     have hm2 := graph_encode_length (surfaceMesh (wordOfDigits ds) d.M)
     have hnm := surfaceMesh_n_le_m (wordOfDigits ds) d.M
     have hsize : (surfaceMesh (wordOfDigits ds) d.M).size ≤ meshCap d.lim d.M := by
-      unfold Graph.size; omega
+      unfold Graph.size; wr_omega
     have hcE := embedTestCost_mono (n := d.H.n) (m := d.H.m) hgle
     have hcM : 60 * (surfaceMesh (wordOfDigits ds) d.M).m + (80 * d.M + 130) * ds.length + 200 ≤
         60 * meshCap d.lim d.M + (80 * d.M + 130) * d.lim + 200 := by
       have := Nat.mul_le_mul_left (80 * d.M + 130) hlen
-      omega
+      wr_omega
     have hcT : hasMinorSearchTime d.H.size (surfaceMesh (wordOfDigits ds) d.M).size ≤
         ∑ g ∈ Finset.range (2 * d.lim + 1), hasMinorSearchTime d.H.size (meshSizeOf g d.M) := by
       rw [surfaceMesh_size]
       exact Finset.single_le_sum (f := fun g => hasMinorSearchTime d.H.size (meshSizeOf g d.M))
-        (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by omega))
+        (fun _ _ => Nat.zero_le _) (Finset.mem_range.mpr (by wr_omega))
     have hWC : (wordTestCost d.H d.lim d.M : ℤ) = 25 * d.lim +
         embedTestCost d.H.n d.H.m (2 * d.lim) +
         60 * meshCap d.lim d.M + (80 * d.M + 130) * d.lim +
@@ -301,23 +301,23 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
     · sep_run
       all_goals first
         | (unfold wordFrame; sep_entail)
-        | exact ⟨fun h => by omega, fun h => absurd (he2.mpr h.2.1) (by omega)⟩
-    · have he : e = 1 := by omega
+        | exact ⟨fun h => by wr_omega, fun h => absurd (he2.mpr h.2.1) (by wr_omega)⟩
+    · have he : e = 1 := by wr_omega
       have hemb := he2.mp he
       sep_step
       have hsplitM : Assn.block d.mPtr (meshCap d.lim d.M) =
           Assn.block d.mPtr (surfaceMesh (wordOfDigits ds) d.M).encode.length *
           Assn.block (d.mPtr + (surfaceMesh (wordOfDigits ds) d.M).encode.length)
             (meshCap d.lim d.M - (surfaceMesh (wordOfDigits ds) d.M).encode.length) := by
-        rw [← Assn.block_add]; congr 1; omega
+        rw [← Assn.block_add]; congr 1; wr_omega
       sep_apply hsplitM
       have hmfit : d.mPtr + (surfaceMesh (wordOfDigits ds) d.M).encode.length < 2 ^ w := by
-        omega
+        wr_omega
       sep_step from (ds, d.M)
-      have hGS := surfaceMesh_isSimple (wordOfDigits ds) (M := d.M) (by omega)
+      have hGS := surfaceMesh_isSimple (wordOfDigits ds) (M := d.M) (by wr_omega)
       have hmsp : hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size ≤
           hasMinorSearchSpace d.H.size (meshCap d.lim d.M) := by
-        unfold hasMinorSearchSpace; omega
+        unfold hasMinorSearchSpace; wr_omega
       have hsplitS : Assn.block (d.mPtr + meshCap d.lim d.M)
           (hasMinorSearchSpace d.H.size (meshCap d.lim d.M)) =
           Assn.block (d.mPtr + meshCap d.lim d.M)
@@ -326,7 +326,7 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
               hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size)
             (hasMinorSearchSpace d.H.size (meshCap d.lim d.M) -
               hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size) := by
-        rw [← Assn.block_add]; congr 1; omega
+        rw [← Assn.block_add]; congr 1; wr_omega
       sep_apply hsplitS
       sep_step from (d.H, surfaceMesh (wordOfDigits ds) d.M) with hws hr0 hrne
       have hre : Assn.block (d.mPtr + meshCap d.lim d.M)
@@ -341,7 +341,7 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
             (hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size) := by
         have hle : 4 + 2 * (surfaceMesh (wordOfDigits ds) d.M).n + ws.length ≤
             hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size := by
-          unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+          unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
         simpa only [Nat.add_assoc] using block_rejoin (d.mPtr + meshCap d.lim d.M)
           (4 + 2 * (surfaceMesh (wordOfDigits ds) d.M).n)
           (hasMinorSearchSpace d.H.size (surfaceMesh (wordOfDigits ds) d.M).size) ws hle
@@ -359,7 +359,7 @@ theorem wordTest_meets {w : ℕ} {p : Program} {f count embed mesh minor : ℕ}
         sep_run
         all_goals first
           | (unfold wordFrame; sep_entail)
-          | exact ⟨fun h => by omega, fun h => absurd (hr0.mpr h.2.2) (by assumption)⟩
+          | exact ⟨fun h => by wr_omega, fun h => absurd (hr0.mpr h.2.2) (by assumption)⟩
 
 /-- For `M ≥ 4`, a bad word of length at most `Nat.choose H.n 2` exists exactly when `M` is not a
 mesh order of `H`. -/
@@ -450,7 +450,7 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
       (embedSpace H.n H.m (2 * H.n.choose 2) +
       (meshCap (H.n.choose 2) (surfaceMeshBound H.encode) +
         hasMinorSearchSpace H.size (meshCap (H.n.choose 2) (surfaceMeshBound H.encode)))))) := by
-    unfold meshOrderSpace; omega
+    unfold meshOrderSpace; wr_omega
   sep_apply (show Assn.block work (meshOrderSpace H) =
       Assn.block work (smallPlanarTestSpace H.size) *
       Assn.block (work + smallPlanarTestSpace H.size) (6 + (H.n.choose 2 +
@@ -475,13 +475,13 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
     have hnn : H.n * (H.n - 1) = 2 * H.n.choose 2 := by
       rw [Nat.choose_two_right, Nat.mul_div_cancel' (Nat.even_mul_pred_self H.n).two_dvd]
     have hPS : smallPlanarTestSpace H.size = 59 + 4 * (H.n + H.m) := by
-      unfold smallPlanarTestSpace hasMinorSearchSpace Graph.size; omega
+      unfold smallPlanarTestSpace hasMinorSearchSpace Graph.size; wr_omega
     have hES : embedSpace H.n H.m (2 * H.n.choose 2) =
         10 * (4 * (H.n + H.m + 2 * H.n.choose 2 + 1)) + H.n + H.m + 10 := by
-      unfold embedSpace; omega
-    have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-    have hH0 : H.encode[0]'(by omega) = H.n := rfl
-    have hH1 : H.encode[1]'(by omega) = H.m := rfl
+      unfold embedSpace; wr_omega
+    have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+    have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
+    have hH1 : H.encode[1]'(by wr_omega) = H.m := rfl
     sep_step
     sep_step
     have hhn' := hhn.trans hH0
@@ -506,7 +506,7 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
     generalize hPdef :
       E + 10 * (4 * (H.n + H.m + 2 * H.n.choose 2 + 1)) + H.n + H.m + 10 = P at *
     generalize hMbdef : surfaceMeshBound H.encode = Mb at *
-    have hEP : P = E + embedSpace H.n H.m (2 * H.n.choose 2) := by rw [hES]; omega
+    have hEP : P = E + embedSpace H.n H.m (2 * H.n.choose 2) := by rw [hES]; wr_omega
     sep_apply (show Assn.block (work + smallPlanarTestSpace H.size) (6 + (H.n.choose 2 +
         (embedSpace H.n H.m (2 * H.n.choose 2) + (meshCap (H.n.choose 2) Mb +
           hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb))))) =
@@ -514,21 +514,21 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
           Assn.block E (embedSpace H.n H.m (2 * H.n.choose 2)) *
           Assn.block P (meshCap (H.n.choose 2) Mb +
             hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb)) by
-      rw [show work + smallPlanarTestSpace H.size = I by omega]
+      rw [show work + smallPlanarTestSpace H.size = I by wr_omega]
       exact block_four _ _ _ _ rfl hEdef.symm hEP)
     sep_apply (show Assn.block I 6 = ⨆ ys : List ℕ, ⌜ys.length = 6⌝ * Assn.list I ys from rfl)
     have hys : ys.length = 6 := by assumption
     have hcap4 := meshCap_mono (lim := H.n.choose 2) hMb4
     have hP : P + meshCap (H.n.choose 2) Mb +
         hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb) + 1 < 2 ^ w := by
-      unfold meshOrderSpace at hwork; rw [hPS, hMbdef] at hwork; omega
+      unfold meshOrderSpace at hwork; rw [hPS, hMbdef] at hwork; wr_omega
     have hcap4' : meshCap (H.n.choose 2) 4 =
         2 + 2 * (8 * H.n.choose 2 * 4 * 4 + 2 * H.n.choose 2 * 4) := rfl
     have hLe : 2 * H.n.choose 2 ≤ embedSpace H.n H.m (2 * H.n.choose 2) := by
-      unfold embedSpace; omega
+      unfold embedSpace; wr_omega
     have hL1 : 1 ≤ H.n.choose 2 := by
       have := nonplanar_simple_bounds hS hnp
-      omega
+      wr_omega
     have hMbcap : Mb ≤ meshCap (H.n.choose 2) Mb := le_meshCap hL1
     sep_step
     sep_step
@@ -555,7 +555,7 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
       conv_rhs => rw [hsp, Assn.block_add]
       rw [← block_four 6 (H.n.choose 2) (embedSpace H.n H.m (2 * H.n.choose 2))
         (meshCap (H.n.choose 2) Mb + hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb))
-        rfl hEdef.symm hEP, show work + smallPlanarTestSpace H.size = I by omega]
+        rfl hEdef.symm hEP, show work + smallPlanarTestSpace H.size = I by wr_omega]
     sep_while (fun st : ℕ × ℕ =>
       ⟨[hPtr, work, r, H.n, H.m, H.n.choose 2, I, I + 6, E,
           4 * (H.n + H.m + 2 * H.n.choose 2 + 1), P, st.1, 1, st.2],
@@ -571,7 +571,7 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
       have hRM : meshCap (H.n.choose 2) mo +
           hasMinorSearchSpace H.size (meshCap (H.n.choose 2) mo) ≤
           meshCap (H.n.choose 2) Mb + hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb) := by
-        unfold hasMinorSearchSpace; omega
+        unfold hasMinorSearchSpace; wr_omega
       have hsplitR : Assn.block P (meshCap (H.n.choose 2) Mb +
             hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb)) =
           Assn.block P (meshCap (H.n.choose 2) mo) *
@@ -589,13 +589,13 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
                 hasMinorSearchSpace H.size (meshCap (H.n.choose 2) Mb) -
               (meshCap (H.n.choose 2) mo +
                 hasMinorSearchSpace H.size (meshCap (H.n.choose 2) mo))))
-          by omega]
+          by wr_omega]
         exact block_three _ _ _ rfl rfl
       sep_apply hsplitR
-      have hd1 : 4 < 2 ^ w := by omega
-      have hd2 : E + embedSpace H.n H.m (2 * H.n.choose 2) + 1 < 2 ^ w := by omega
+      have hd1 : 4 < 2 ^ w := by wr_omega
+      have hd2 : E + embedSpace H.n H.m (2 * H.n.choose 2) + 1 < 2 ^ w := by wr_omega
       have hd3 : P + meshCap (H.n.choose 2) mo +
-          hasMinorSearchSpace H.size (meshCap (H.n.choose 2) mo) + 1 < 2 ^ w := by omega
+          hasMinorSearchSpace H.size (meshCap (H.n.choose 2) mo) + 1 < 2 ^ w := by wr_omega
       let d : WordData w := ⟨H, mo, H.n.choose 2, hPtr, E, P, hS, hinv, hd1, hh, hd2, hd3⟩
       sep_apply (show Assn.list I [hPtr, mo, H.n.choose 2, E, P, P + meshCap (H.n.choose 2) mo] *
           Assn.list hPtr H.encode * Assn.block E (embedSpace H.n H.m (2 * H.n.choose 2)) *
@@ -614,7 +614,7 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
       have hbad := exists_badWord_iff (H := H) hinv
       have hsumE : (∑ M ∈ Finset.Ico mo (Mb + 1), meshRoundCost H M) = meshRoundCost H mo +
           ∑ M ∈ Finset.Ico (mo + 1) (Mb + 1), meshRoundCost H M :=
-        Finset.sum_eq_sum_Ico_succ_bot (by omega) _
+        Finset.sum_eq_sum_Ico_succ_bot (by wr_omega) _
       have hround : meshRoundCost H mo = (scanDepthRoundCost (wordTestCost d.H d.lim d.M)
           (H.n.choose 2) 2 + 15) * (H.n.choose 2 + 1) + 40 + 60 := rfl
       have hrec6 : [hPtr, mo, H.n.choose 2, E, P, P + meshCap (H.n.choose 2) mo].length = 6 := rfl
@@ -622,26 +622,26 @@ theorem meshOrder_meets {w : ℕ} {p : Program} {f planar scanL : ℕ}
       · have hgood : IsMeshOrder H mo := by
           by_contra hc
           have := hbiff.mpr (hbad.mpr hc)
-          omega
+          wr_omega
         have hle := hMbLeast hgood
         sep_apply (Assn.list_le_block (a := I) hrec6)
         sep_apply hjoin
         sep_run
-      · have hb : b = 1 := by omega
+      · have hb : b = 1 := by wr_omega
         have hnot : ¬ IsMeshOrder H mo := hbad.mp (hbiff.mp hb)
         have hlt : mo < Mb := by
           rcases Nat.lt_or_eq_of_le hinv_1 with h | h
           · exact h
           · exact absurd (h ▸ hMbGood) hnot
-        have hcapM1 := meshCap_mono (lim := H.n.choose 2) (show mo + 1 ≤ Mb by omega)
+        have hcapM1 := meshCap_mono (lim := H.n.choose 2) (show mo + 1 ≤ Mb by wr_omega)
         have hcap1' : meshCap (H.n.choose 2) (mo + 1) = 2 + 2 * (8 * H.n.choose 2 * (mo + 1) *
             (mo + 1) + 2 * H.n.choose 2 * (mo + 1)) := rfl
         have hm1 : 8 * H.n.choose 2 * (mo + 1) ≤ 8 * H.n.choose 2 * (mo + 1) * (mo + 1) :=
-          Nat.le_mul_of_pos_right _ (by omega)
+          Nat.le_mul_of_pos_right _ (by wr_omega)
         have hm2 : 8 * H.n.choose 2 ≤ 8 * H.n.choose 2 * (mo + 1) :=
-          Nat.le_mul_of_pos_right _ (by omega)
+          Nat.le_mul_of_pos_right _ (by wr_omega)
         have hm3 : 2 * H.n.choose 2 ≤ 2 * H.n.choose 2 * (mo + 1) :=
-          Nat.le_mul_of_pos_right _ (by omega)
+          Nat.le_mul_of_pos_right _ (by wr_omega)
         sep_step
         sep_step
         sep_step

@@ -40,7 +40,7 @@ lemma flatPairs_length (ps : List (ℕ × ℕ)) : (flatPairs ps).length = 2 * ps
   | nil => simp [flatPairs]
   | cons p tl ih =>
     simp only [flatPairs, List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 lemma graph_encode_eq_cons_flatPairs (G : Graph) :
     G.encode = G.n :: G.m :: flatPairs G.edges := rfl
@@ -61,9 +61,9 @@ lemma extractRowEdgesTake_le (B : ℕ) (bagRow adjRow : List ℕ) (i : ℕ) :
   | 0, _ => rfl
   | j + 1, hk => by
     dsimp only [extractRowEdgesTake]
-    have hnot : ¬ (i < j ∧ adjRow.getD (i * B + j) 0 = 1) := by omega
+    have hnot : ¬ (i < j ∧ adjRow.getD (i * B + j) 0 = 1) := by wr_omega
     simp only [hnot, ↓reduceIte, List.append_nil]
-    exact extractRowEdgesTake_le B bagRow adjRow i j (by omega)
+    exact extractRowEdgesTake_le B bagRow adjRow i j (by wr_omega)
 
 lemma mem_extractRowEdgesTake_iff (B : ℕ) (bagRow adjRow : List ℕ) (i : ℕ) :
     ∀ k p, p ∈ extractRowEdgesTake B bagRow adjRow i k ↔
@@ -73,15 +73,15 @@ lemma mem_extractRowEdgesTake_iff (B : ℕ) (bagRow adjRow : List ℕ) (i : ℕ)
     simp only [extractRowEdgesTake, List.mem_append, mem_extractRowEdgesTake_iff B bagRow adjRow i j]
     constructor
     · rintro (⟨j', h1, h2, h3, h4⟩ | h)
-      · exact ⟨j', h1, by omega, h3, h4⟩
+      · exact ⟨j', h1, by wr_omega, h3, h4⟩
       · split_ifs at h with hc
         · simp only [List.mem_singleton] at h
-          exact ⟨j, hc.1, by omega, hc.2, h⟩
+          exact ⟨j, hc.1, by wr_omega, hc.2, h⟩
         · simp at h
     · rintro ⟨j', h1, h2, h3, h4⟩
       by_cases hlt : j' < j
       · exact Or.inl ⟨j', h1, hlt, h3, h4⟩
-      · have heq : j' = j := by omega
+      · have heq : j' = j := by wr_omega
         subst heq; right
         simp only [h1, h3, and_self, ↓reduceIte, List.mem_singleton]
         exact h4
@@ -105,12 +105,12 @@ lemma mem_extractBagEdgesTake_iff (B : ℕ) (bagRow adjRow : List ℕ) (lx : ℕ
       extractRowEdges, mem_extractRowEdgesTake_iff]
     constructor
     · rintro (⟨i, j, h1, h2, h3, h4, h5⟩ | ⟨j, h2, h3, h4, h5⟩)
-      · exact ⟨i, j, by omega, h2, h3, h4, h5⟩
-      · exact ⟨r, j, by omega, h2, h3, h4, h5⟩
+      · exact ⟨i, j, by wr_omega, h2, h3, h4, h5⟩
+      · exact ⟨r, j, by wr_omega, h2, h3, h4, h5⟩
     · rintro ⟨i, j, h1, h2, h3, h4, h5⟩
       by_cases hlt : i < r
       · exact Or.inl ⟨i, j, hlt, h2, h3, h4, h5⟩
-      · have heq : i = r := by omega
+      · have heq : i = r := by wr_omega
         subst heq; exact Or.inr ⟨j, h2, h3, h4, h5⟩
 
 /-- Edges extracted across nodes `0 .. x - 1`. -/
@@ -128,12 +128,12 @@ lemma mem_extractGraphEdges_iff (B : ℕ) (blList bagFlat edgesFlat : List ℕ) 
     simp only [extractGraphEdges, List.mem_append, mem_extractGraphEdges_iff B blList bagFlat edgesFlat m]
     constructor
     · rintro (⟨x, hx, hp⟩ | hp)
-      · exact ⟨x, by omega, hp⟩
-      · exact ⟨m, by omega, hp⟩
+      · exact ⟨x, by wr_omega, hp⟩
+      · exact ⟨m, by wr_omega, hp⟩
     · rintro ⟨x, hx, hp⟩
       by_cases hlt : x < m
       · exact Or.inl ⟨x, hlt, hp⟩
-      · have heq : x = m := by omega
+      · have heq : x = m := by wr_omega
         subst heq; exact Or.inr hp
 
 /-- For a canonical `FinGraph` `H` (`H.verts.card ≤ B`), `extractBagEdges` produces the exact
@@ -146,7 +146,7 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
       (u, v) ∈ extractBagEdges B (encodeBagRow B H.verts) (encodeClAdj B H) H.verts.card) ∧
     ((extractBagEdges B (encodeBagRow B H.verts) (encodeClAdj B H) H.verts.card).map
       fun p => s(p.1, p.2)).Nodup := by
-  set vs := H.verts.sort (· ≤ ·)
+  wr_set vs := H.verts.sort (· ≤ ·)
   have hvs_len : vs.length = H.verts.card := Finset.length_sort _
   have hvs_pw : vs.Pairwise (· < ·) :=
     ((Finset.pairwise_sort H.verts (· ≤ ·)).and (Finset.sort_nodup H.verts (· ≤ ·))).imp
@@ -154,13 +154,13 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
   have hrow_get : ∀ i < H.verts.card, (encodeBagRow B H.verts).getD i 0 = vs.getD i 0 := by
     intro i hi
     unfold encodeBagRow
-    rw [List.getD_eq_getElem _ 0 (by rw [List.length_append, Finset.length_sort]; omega),
-      List.getElem_append_left (by rw [Finset.length_sort]; omega),
-      List.getD_eq_getElem _ 0 (by omega)]
+    rw [List.getD_eq_getElem _ 0 (by rw [List.length_append, Finset.length_sort]; wr_omega),
+      List.getElem_append_left (by rw [Finset.length_sort]; wr_omega),
+      List.getD_eq_getElem _ 0 (by wr_omega)]
   have hlt_of_idx : ∀ i j, i < j → j < H.verts.card → vs.getD i 0 < vs.getD j 0 := by
     intro i j hij hj
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega)]
-    exact List.pairwise_iff_getElem.mp hvs_pw i j (by omega) (by omega) hij
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)]
+    exact List.pairwise_iff_getElem.mp hvs_pw i j (by wr_omega) (by wr_omega) hij
   have hadj_iff : ∀ i j, i < H.verts.card → j < H.verts.card →
       ((encodeClAdj B H).getD (i * B + j) 0 = 1 ↔
         vs.getD i 0 ≠ vs.getD j 0 ∧ s(vs.getD i 0, vs.getD j 0) ∈ H.edges) := by
@@ -170,14 +170,14 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
     · simp only [true_iff]
       rcases h with ⟨hne, _, _, he⟩
       exact ⟨hne, he⟩
-    · simp only [show (0 : ℕ) ≠ 1 by omega, false_iff]
+    · simp only [show (0 : ℕ) ≠ 1 by wr_omega, false_iff]
       rintro ⟨hne, he⟩
       apply h
       have hi_mem : vs.getD i 0 ∈ H.verts := by
-        rw [List.getD_eq_getElem _ 0 (by omega)]
+        rw [List.getD_eq_getElem _ 0 (by wr_omega)]
         exact (Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem _)
       have hj_mem : vs.getD j 0 ∈ H.verts := by
-        rw [List.getD_eq_getElem _ 0 (by omega)]
+        rw [List.getD_eq_getElem _ 0 (by wr_omega)]
         exact (Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem _)
       exact ⟨hne, hi_mem, hj_mem, he⟩
   refine ⟨?_, ?_, ?_⟩
@@ -193,17 +193,17 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
     have hv_vs : v ∈ vs := (Finset.mem_sort (· ≤ ·)).mpr hv_mem
     obtain ⟨i, hi, hui⟩ := List.getElem_of_mem hu_vs
     obtain ⟨j, hj, hvj⟩ := List.getElem_of_mem hv_vs
-    have hi' : i < H.verts.card := by omega
-    have hj' : j < H.verts.card := by omega
+    have hi' : i < H.verts.card := by wr_omega
+    have hj' : j < H.verts.card := by wr_omega
     have hu_gd : vs.getD i 0 = u := by rw [List.getD_eq_getElem _ 0 hi, hui]
     have hv_gd : vs.getD j 0 = v := by rw [List.getD_eq_getElem _ 0 hj, hvj]
     have hij : i < j := by
       by_contra hge
       rcases lt_or_eq_of_le (Nat.le_of_not_lt hge) with hji | rfl
-      · have := hlt_of_idx j i hji hi'; omega
-      · omega
+      · have := hlt_of_idx j i hji hi'; wr_omega
+      · wr_omega
     rw [extractBagEdges, mem_extractBagEdgesTake_iff]
-    refine ⟨i, j, hi', hij, hj', (hadj_iff i j hi' hj').mpr ⟨by omega, by rw [hu_gd, hv_gd]; exact he⟩, ?_⟩
+    refine ⟨i, j, hi', hij, hj', (hadj_iff i j hi' hj').mpr ⟨by wr_omega, by rw [hu_gd, hv_gd]; exact he⟩, ?_⟩
     rw [hrow_get i hi', hrow_get j hj', hu_gd, hv_gd]
   · -- Pairwise distinctness of `s(u, v)` from strictly increasing `(i, j)`
     have hnd_row : ∀ i (hi : i < H.verts.card) k (hk : k ≤ H.verts.card),
@@ -215,7 +215,7 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
       | succ j ih =>
         dsimp only [extractRowEdgesTake]
         rw [List.map_append, List.nodup_append]
-        refine ⟨ih (by omega), ?_, ?_⟩
+        refine ⟨ih (by wr_omega), ?_, ?_⟩
         · split_ifs <;> simp
         · intro a ha b hb
           split_ifs at hb with hc
@@ -226,10 +226,10 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
             rw [mem_extractRowEdgesTake_iff] at hp
             rcases hp with ⟨j', h1, h2, _, rfl⟩
             intro heq
-            rw [hrow_get i hi, hrow_get j' (by omega), hrow_get j (by omega)] at heq
-            have hlt1 := hlt_of_idx i j' h1 (by omega)
-            have hlt2 := hlt_of_idx j' j h2 (by omega)
-            rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> omega
+            rw [hrow_get i hi, hrow_get j' (by wr_omega), hrow_get j (by wr_omega)] at heq
+            have hlt1 := hlt_of_idx i j' h1 (by wr_omega)
+            have hlt2 := hlt_of_idx j' j h2 (by wr_omega)
+            rcases Sym2.eq_iff.mp heq with ⟨_, h⟩ | ⟨h, _⟩ <;> wr_omega
           · simp at hb
     have hnd_bag : ∀ r (hr : r ≤ H.verts.card),
         ((extractBagEdgesTake B (encodeBagRow B H.verts) (encodeClAdj B H) H.verts.card r).map
@@ -240,7 +240,7 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
       | succ i ih =>
         dsimp only [extractBagEdgesTake]
         rw [List.map_append, List.nodup_append]
-        refine ⟨ih (by omega), hnd_row i (by omega) H.verts.card le_rfl, ?_⟩
+        refine ⟨ih (by wr_omega), hnd_row i (by wr_omega) H.verts.card le_rfl, ?_⟩
         intro a ha b hb
         rw [List.mem_map] at ha hb
         rcases ha with ⟨p1, hp1, rfl⟩
@@ -250,11 +250,11 @@ lemma extractBagEdges_canonical_spec {B : ℕ} {H : FinGraph}
         rcases hp1 with ⟨i1, j1, hi1, hij1, hj1, _, rfl⟩
         rcases hp2 with ⟨j2, hij2, hj2, _, rfl⟩
         intro heq
-        rw [hrow_get i1 (by omega), hrow_get j1 hj1, hrow_get i (by omega), hrow_get j2 hj2] at heq
-        have h1 := hlt_of_idx i1 i hi1 (by omega)
+        rw [hrow_get i1 (by wr_omega), hrow_get j1 hj1, hrow_get i (by wr_omega), hrow_get j2 hj2] at heq
+        have h1 := hlt_of_idx i1 i hi1 (by wr_omega)
         have h2 := hlt_of_idx i1 j1 hij1 hj1
         have h3 := hlt_of_idx i j2 hij2 hj2
-        rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩ <;> omega
+        rcases Sym2.eq_iff.mp heq with ⟨h, _⟩ | ⟨h, _⟩ <;> wr_omega
     exact hnd_bag H.verts.card le_rfl
 
 end GraphExtractMath
@@ -265,7 +265,7 @@ section WramGraphExtract
 
 private lemma block_two_pop_ge (p cap : ℕ) (h : 2 ≤ cap) :
     Assn.block p cap = (⨆ a : ℕ, ⨆ b : ℕ, Assn.list p [a, b]) * Assn.block (p + 2) (cap - 2) := by
-  have hc : cap = 2 + (cap - 2) := by omega
+  have hc : cap = 2 + (cap - 2) := by wr_omega
   conv_lhs => rw [hc, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -346,24 +346,24 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((tdExtractEdgesRowSpec ws).withCost fun d _ => 80 * d.lx + 40) := by
   sep_enter d with hi_lx hlx_B hblen halen hfit hpP_ws hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   have hpB_end : pBagRow + d.B ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpA_end : pAdjRow + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [halen]; exact Nat.mul_pos (by omega) (by omega))); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [halen]; exact Nat.mul_pos (by wr_omega) (by wr_omega))); wr_omega
   have hpP_end : pPairs + 2 * d.capPairs < 2 ^ ws := hpP_ws
   have hiB_le : d.i * d.B + d.lx ≤ d.B * d.B := by
-    have h1 : (d.i + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
+    have h1 : (d.i + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
     have h2 : (d.i + 1) * d.B = d.i * d.B + d.B := by ring
-    omega
-  have hi_get : d.bagRow[d.i]'(by omega) = d.bagRow.getD d.i 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    wr_omega
+  have hi_get : d.bagRow[d.i]'(by wr_omega) = d.bagRow.getD d.i 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step -- u := mem[pBagRow + i]
   sep_step -- cnt := cnt0
   sep_step -- j := i + 1
   sep_while (fun st : ℕ × List (ℕ × ℕ) × ℕ × ℕ × ℕ =>
     (⟨[pBagRow, pAdjRow, d.B, d.lx, d.i, pPairs, d.acc0.length,
-        d.bagRow[d.i]'(by omega), st.2.1.length, st.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2],
+        d.bagRow[d.i]'(by wr_omega), st.2.1.length, st.1, st.2.2.1, st.2.2.2.1, st.2.2.2.2],
       ExtractRowInv d st.1 st.2.1,
       80 * (d.lx - st.1) + 12,
       [Assn.list pBagRow d.bagRow, Assn.list pAdjRow d.adjRow,
@@ -374,7 +374,7 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨j, cur, e0, v0, off0⟩
   · rw [ExtractRowInv_def] at hinv
     rcases hinv with ⟨hj_ge, hj_le, hcur⟩
-    have hj_lt : j < d.lx := by omega
+    have hj_lt : j < d.lx := by wr_omega
     have hcur_le : cur.length ≤ d.capPairs := by
       have hsub : (extractRowEdgesTake d.B d.bagRow d.adjRow d.i j).length ≤
           (extractRowEdges d.B d.bagRow d.adjRow d.i d.lx).length := by
@@ -383,16 +383,16 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
             (extractRowEdgesTake d.B d.bagRow d.adjRow d.i b).length := by
           intro a b hab; induction hab with
           | refl => exact le_rfl
-          | step _ ih => dsimp only [extractRowEdgesTake]; rw [List.length_append]; omega
+          | step _ ih => dsimp only [extractRowEdgesTake]; rw [List.length_append]; wr_omega
         exact hmono j d.lx hj_le
-      rw [hcur, List.length_append]; omega
-    have hiBj_lt : d.i * d.B + j < d.adjRow.length := by omega
+      rw [hcur, List.length_append]; wr_omega
+    have hiBj_lt : d.i * d.B + j < d.adjRow.length := by wr_omega
     have hiBj_get : d.adjRow[d.i * d.B + j]'hiBj_lt = d.adjRow.getD (d.i * d.B + j) 0 :=
       (List.getD_eq_getElem _ 0 hiBj_lt).symm
-    have hj_get : d.bagRow[j]'(by omega) = d.bagRow.getD j 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hpA_ij : pAdjRow + d.i * d.B + j < 2 ^ ws := by omega
-    have hiB_ws : d.i * d.B < 2 ^ ws := by omega
-    have hpA_iB : pAdjRow + d.i * d.B < 2 ^ ws := by omega
+    have hj_get : d.bagRow[j]'(by wr_omega) = d.bagRow.getD j 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hpA_ij : pAdjRow + d.i * d.B + j < 2 ^ ws := by wr_omega
+    have hiB_ws : d.i * d.B < 2 ^ ws := by wr_omega
+    have hpA_iB : pAdjRow + d.i * d.B < 2 ^ ws := by wr_omega
     sep_step -- e := mem[pAdjRow + i * B + j]
     subst he
     sep_step -- seq_assoc
@@ -406,35 +406,35 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
               (extractRowEdgesTake d.B d.bagRow d.adjRow d.i b).length := by
             intro a b hab; induction hab with
             | refl => exact le_rfl
-            | step _ ih => dsimp only [extractRowEdgesTake]; rw [List.length_append]; omega
-          exact hmono (j + 1) d.lx (by omega)
+            | step _ ih => dsimp only [extractRowEdgesTake]; rw [List.length_append]; wr_omega
+          exact hmono (j + 1) d.lx (by wr_omega)
         have hadd1 : (extractRowEdgesTake d.B d.bagRow d.adjRow d.i (j + 1)).length =
             (extractRowEdgesTake d.B d.bagRow d.adjRow d.i j).length + 1 := by
           dsimp only [extractRowEdgesTake]
-          simp only [show d.i < j by omega, he1, and_self, ↓reduceIte, List.length_append, List.length_singleton]
-        rw [hcur, List.length_append]; omega
-      have h2cnt_ws : 2 * cur.length < 2 ^ ws := by omega
-      have hpP_off : pPairs + 2 * cur.length < 2 ^ ws := by omega
-      have hpP_off1 : pPairs + 2 * cur.length + 1 < 2 ^ ws := by omega
-      have hpB_j : pBagRow + j < 2 ^ ws := by omega
+          simp only [show d.i < j by wr_omega, he1, and_self, ↓reduceIte, List.length_append, List.length_singleton]
+        rw [hcur, List.length_append]; wr_omega
+      have h2cnt_ws : 2 * cur.length < 2 ^ ws := by wr_omega
+      have hpP_off : pPairs + 2 * cur.length < 2 ^ ws := by wr_omega
+      have hpP_off1 : pPairs + 2 * cur.length + 1 < 2 ^ ws := by wr_omega
+      have hpB_j : pBagRow + j < 2 ^ ws := by wr_omega
       sep_step -- seq_assoc
       sep_step -- v := mem[pBagRow + j]
       subst hv
       sep_step -- off := 2 * cnt
       subst hoff
-      sep_apply (block_two_pop_ge (pPairs + 2 * cur.length) (2 * (d.capPairs - cur.length)) (by omega))
+      sep_apply (block_two_pop_ge (pPairs + 2 * cur.length) (2 * (d.capPairs - cur.length)) (by wr_omega))
       sep_step -- seq_assoc
       sep_step -- mem[pPairs + off] := u
       sep_step -- seq_assoc
       sep_step -- mem[pPairs + off + 1] := v
-      set cur' := cur ++ [(d.bagRow.getD d.i 0, d.bagRow.getD j 0)]
+      wr_set cur' := cur ++ [(d.bagRow.getD d.i 0, d.bagRow.getD j 0)]
       have hcur'_eq : cur' = d.acc0 ++ extractRowEdgesTake d.B d.bagRow d.adjRow d.i (j + 1) := by
         dsimp only [cur', extractRowEdgesTake]
         rw [hcur, List.append_assoc]
-        simp only [show d.i < j by omega, he1, and_self, ↓reduceIte]
+        simp only [show d.i < j by wr_omega, he1, and_self, ↓reduceIte]
       have hlist_merge : Assn.list pPairs (flatPairs cur) *
           Assn.list (pPairs + 2 * cur.length)
-            (([a, b].set 0 (d.bagRow[d.i]'(by omega))).set 1 (d.bagRow[j]'(by omega))) =
+            (([a, b].set 0 (d.bagRow[d.i]'(by wr_omega))).set 1 (d.bagRow[j]'(by wr_omega))) =
           Assn.list pPairs (flatPairs cur') := by
         have hfp : flatPairs cur' = flatPairs cur ++ [d.bagRow.getD d.i 0, d.bagRow.getD j 0] := by
           simp [cur', flatPairs_append, flatPairs_singleton]
@@ -442,13 +442,13 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
       have hblk_eq : Assn.block (pPairs + 2 * cur.length + 2) (2 * (d.capPairs - cur.length) - 2) =
           Assn.block (pPairs + 2 * cur'.length) (2 * (d.capPairs - cur'.length)) := by
         have hlen' : cur'.length = cur.length + 1 := by simp [cur']
-        rw [hlen']; congr 1 <;> omega
+        rw [hlen']; congr 1 <;> wr_omega
       sep_apply hlist_merge
       sep_apply hblk_eq
       sep_step -- cnt := cnt + 1
       have hcnt'_eq : cur.length + 1 = cur'.length := by simp [cur']
       sep_step -- j := j + 1
-      rw [ExtractRowInv_def]; exact ⟨by omega, by omega, hcur'_eq⟩
+      rw [ExtractRowInv_def]; exact ⟨by wr_omega, by wr_omega, hcur'_eq⟩
     · have he0 : d.adjRow.getD (d.i * d.B + j) 0 ≠ 1 := by rw [← hiBj_get]; exact hcond_1
       have hcur'_eq : cur = d.acc0 ++ extractRowEdgesTake d.B d.bagRow d.adjRow d.i (j + 1) := by
         dsimp only [extractRowEdgesTake]
@@ -456,15 +456,15 @@ theorem tdExtractEdgesRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         simp only [he0, and_false, ↓reduceIte, List.append_nil]
       sep_step -- skip
       sep_step -- j := j + 1
-      rw [ExtractRowInv_def]; exact ⟨by omega, by omega, hcur'_eq⟩
+      rw [ExtractRowInv_def]; exact ⟨by wr_omega, by wr_omega, hcur'_eq⟩
   · rw [ExtractRowInv_def] at hinv
     rcases hinv with ⟨hj_ge, hj_le, hcur⟩
-    have hj_eq : j = d.lx := by omega
+    have hj_eq : j = d.lx := by wr_omega
     subst hj_eq; subst hcur
     dsimp only [extractRowEdges]
     sep_step -- return cnt
   · rw [ExtractRowInv_def]
-    refine ⟨le_rfl, by omega, ?_⟩
+    refine ⟨le_rfl, by wr_omega, ?_⟩
     rw [extractRowEdgesTake_le d.B d.bagRow d.adjRow d.i (d.i + 1) le_rfl, List.append_nil]
 
 /-- Extracts all edges from one bag `(pBagRow, pAdjRow, lx)` into `pPairs`, returning updated count. -/
@@ -516,7 +516,7 @@ theorem tdExtractEdgesBag_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     Meets ws prog f ((tdExtractEdgesBagSpec ws).withCost fun d _ => d.lx * (80 * d.lx + 75) + 40) := by
   sep_enter d with hlx_B hblen halen hfit hpP_ws hws
   sep_words
-  set stepC := 80 * d.lx + 75 with hsc_def
+  wr_set stepC := 80 * d.lx + 75 with hsc_def
   sep_step -- cnt := cnt0
   sep_step -- i := 0
   sep_while (fun st : ℕ × List (ℕ × ℕ) =>
@@ -531,28 +531,28 @@ theorem tdExtractEdgesBag_meets {ws : ℕ} {prog : Program} {f rowP : ℕ}
     with ⟨i, cur⟩
   · rw [ExtractBagInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur⟩
-    have hi_lt : i < d.lx := by omega
+    have hi_lt : i < d.lx := by wr_omega
     have hfit_i : cur.length + (extractRowEdges d.B d.bagRow d.adjRow i d.lx).length ≤ d.capPairs := by
       have hmono : ∀ a b, a ≤ b →
           (extractBagEdgesTake d.B d.bagRow d.adjRow d.lx a).length ≤
           (extractBagEdgesTake d.B d.bagRow d.adjRow d.lx b).length := by
         intro a b hab; induction hab with
         | refl => exact le_rfl
-        | step _ ih => dsimp only [extractBagEdgesTake]; rw [List.length_append]; omega
-      have h1 := hmono (i + 1) d.lx (by omega)
+        | step _ ih => dsimp only [extractBagEdgesTake]; rw [List.length_append]; wr_omega
+      have h1 := hmono (i + 1) d.lx (by wr_omega)
       dsimp only [extractBagEdgesTake] at h1
       dsimp only [extractBagEdges] at hfit
       rw [List.length_append] at h1
-      rw [hcur, List.length_append]; omega
+      rw [hcur, List.length_append]; wr_omega
     have hsplit : ((d.lx : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.lx : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step from (ExtractRowIn.mk d.B d.lx i d.capPairs d.bagRow d.adjRow cur)
     sep_step -- i := i + 1
-    rw [ExtractBagInv_def]; refine ⟨by omega, ?_⟩
+    rw [ExtractBagInv_def]; refine ⟨by wr_omega, ?_⟩
     rw [hcur, List.append_assoc]; rfl
   · rw [ExtractBagInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur⟩
-    have hi_eq : i = d.lx := by omega
+    have hi_eq : i = d.lx := by wr_omega
     subst hi_eq; subst hcur
     dsimp only [extractBagEdges]
     sep_step -- return cnt
@@ -615,18 +615,18 @@ theorem tdExtractGraph_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
     Meets ws prog f ((tdExtractGraphSpec ws).withCost fun d _ =>
       d.m * (d.B * (80 * d.B + 75) + 110) + 60) := by
   sep_enter d with hB1 hbllen hbaglen hedglen hbl_le hfit hpOut_ws hws
-  sep_apply (block_two_pop_ge pOut (2 + 2 * d.capPairs) (by omega))
+  sep_apply (block_two_pop_ge pOut (2 + 2 * d.capPairs) (by wr_omega))
   sep_words
-  set stepC := d.B * (80 * d.B + 75) + 110 with hsc_def
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  wr_set stepC := d.B * (80 * d.B + 75) + 110 with hsc_def
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   have hpBL_end : 0 < d.m → pBagLen + d.m ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_end : 0 < d.m * d.B → pBag + d.m * d.B ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpEdg_end : 0 < d.m * (d.B * d.B) → pEdges + d.m * (d.B * d.B) ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpOut_2 : pOut + 2 < 2 ^ ws := by omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpOut_2 : pOut + 2 < 2 ^ ws := by wr_omega
   sep_step -- mem[pOut] := n
   sep_step -- pPairs := pOut + 2
   sep_step -- cnt := 0
@@ -648,31 +648,31 @@ theorem tdExtractGraph_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
     with ⟨x, cur, lx0, pBR0, pAR0⟩
   · rw [ExtractGraphInv_def] at hinv
     rcases hinv with ⟨hx_le, hcur⟩
-    have hx_lt : x < d.m := by omega
+    have hx_lt : x < d.m := by wr_omega
     have hlx_le : d.blList.getD x 0 ≤ d.B := hbl_le x hx_lt
-    have hlx_get : d.blList[x]'(by omega) = d.blList.getD x 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hlx_get : d.blList[x]'(by wr_omega) = d.blList.getD x 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     have hB2_ws : d.B * d.B + 2 * d.capPairs + 32 < 2 ^ ws := by
-      have : d.B * d.B ≤ d.m * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by omega)
-      omega
+      have : d.B * d.B ≤ d.m * (d.B * d.B) := Nat.le_mul_of_pos_left _ (by wr_omega)
+      wr_omega
     have hxB_le : x * d.B ≤ d.m * d.B := Nat.mul_le_mul_right d.B hx_le
     have hxBB_le : x * (d.B * d.B) ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_right (d.B * d.B) hx_le
     have hxB_ws : x * d.B < 2 ^ ws := by
       have h1 : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
       have h2 : d.m * d.B ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_left d.m h1
-      omega
-    have hxBB_ws : x * (d.B * d.B) < 2 ^ ws := by omega
-    have hpBL_x : pBagLen + x < 2 ^ ws := by have := hpBL_end (by omega); omega
+      wr_omega
+    have hxBB_ws : x * (d.B * d.B) < 2 ^ ws := by wr_omega
+    have hpBL_x : pBagLen + x < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
     have hpB_x : pBag + x * d.B < 2 ^ ws := by
-      have := hpBag_end (Nat.mul_pos (by omega) (by omega))
-      have : (x + 1) * d.B ≤ d.m * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have := hpBag_end (Nat.mul_pos (by wr_omega) (by wr_omega))
+      have : (x + 1) * d.B ≤ d.m * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have : x * d.B + d.B = (x + 1) * d.B := by ring
-      omega
+      wr_omega
     have hpE_x : pEdges + x * (d.B * d.B) < 2 ^ ws := by
-      have h1 := hpEdg_end (Nat.mul_pos (by omega) (Nat.mul_pos (by omega) (by omega)))
-      have h2 : (x + 1) * (d.B * d.B) ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_right (d.B * d.B) (by omega)
+      have h1 := hpEdg_end (Nat.mul_pos (by wr_omega) (Nat.mul_pos (by wr_omega) (by wr_omega)))
+      have h2 : (x + 1) * (d.B * d.B) ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_right (d.B * d.B) (by wr_omega)
       have h3 : x * (d.B * d.B) + d.B * d.B = (x + 1) * (d.B * d.B) := by ring
-      have h4 : 1 ≤ d.B * d.B := Nat.mul_pos (by omega) (by omega)
-      omega
+      have h4 : 1 ≤ d.B * d.B := Nat.mul_pos (by wr_omega) (by wr_omega)
+      wr_omega
     have hfit_x : cur.length +
         (extractBagEdges d.B (flatRow d.bagFlat d.B x) (flatRow d.edgesFlat (d.B * d.B) x)
           (d.blList.getD x 0)).length ≤ d.capPairs := by
@@ -681,14 +681,14 @@ theorem tdExtractGraph_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
           (extractGraphEdges d.B d.blList d.bagFlat d.edgesFlat b).length := by
         intro a b hab; induction hab with
         | refl => exact le_rfl
-        | step _ ih => dsimp only [extractGraphEdges]; rw [List.length_append]; omega
-      have h1 := hmono (x + 1) d.m (by omega)
+        | step _ ih => dsimp only [extractGraphEdges]; rw [List.length_append]; wr_omega
+      have h1 := hmono (x + 1) d.m (by wr_omega)
       dsimp only [extractGraphEdges] at h1
-      rw [hcur]; rw [List.length_append] at h1; omega
+      rw [hcur]; rw [List.length_append] at h1; wr_omega
     have hbag_cost : d.blList.getD x 0 * (80 * d.blList.getD x 0 + 75) + 40 ≤
         d.B * (80 * d.B + 75) + 40 := by
-      have h1 := Nat.mul_le_mul hlx_le (show 80 * d.blList.getD x 0 + 75 ≤ 80 * d.B + 75 by omega)
-      omega
+      have h1 := Nat.mul_le_mul hlx_le (show 80 * d.blList.getD x 0 + 75 ≤ 80 * d.B + 75 by wr_omega)
+      wr_omega
     have hsplit : ((d.m : ℤ) - (x : ℤ)) * (stepC : ℤ) =
         ((d.m : ℤ) - ((x + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step -- lx := mem[pBagLen + x]
@@ -701,28 +701,28 @@ theorem tdExtractGraph_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
     sep_apply (assn_flat_split_row pEdges hedglen hx_lt)
     have hrowB_len : (flatRow d.bagFlat d.B x).length = d.B := by
       unfold flatRow; rw [List.length_take, List.length_drop, hbaglen]
-      have : (x + 1) * d.B ≤ d.m * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have : (x + 1) * d.B ≤ d.m * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have : x * d.B + d.B = (x + 1) * d.B := by ring
-      omega
+      wr_omega
     have hrowE_len : (flatRow d.edgesFlat (d.B * d.B) x).length = d.B * d.B := by
       unfold flatRow; rw [List.length_take, List.length_drop, hedglen]
-      have : (x + 1) * (d.B * d.B) ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_right (d.B * d.B) (by omega)
+      have : (x + 1) * (d.B * d.B) ≤ d.m * (d.B * d.B) := Nat.mul_le_mul_right (d.B * d.B) (by wr_omega)
       have : x * (d.B * d.B) + d.B * d.B = (x + 1) * (d.B * d.B) := by ring
-      omega
+      wr_omega
     rw [hlx_get]
     sep_step from (ExtractBagIn.mk d.B (d.blList.getD x 0) d.capPairs
       (flatRow d.bagFlat d.B x) (flatRow d.edgesFlat (d.B * d.B) x) cur)
     sep_apply (assn_flat_split_row pBag hbaglen hx_lt).symm
     sep_apply (assn_flat_split_row pEdges hedglen hx_lt).symm
     sep_step -- x := x + 1
-    rw [ExtractGraphInv_def]; exact ⟨by omega, by rw [hcur]; rfl⟩
+    rw [ExtractGraphInv_def]; exact ⟨by wr_omega, by rw [hcur]; rfl⟩
   · rw [ExtractGraphInv_def] at hinv
     rcases hinv with ⟨hx_le, hcur⟩
-    have hx_eq : x = d.m := by omega
+    have hx_eq : x = d.m := by wr_omega
     subst hx_eq; subst hcur
-    have hpOut_1 : pOut + 1 < 2 ^ ws := by omega
+    have hpOut_1 : pOut + 1 < 2 ^ ws := by wr_omega
     sep_step -- mem[pOut + 1] := cnt
-    set G0 : Graph := ⟨d.n, extractGraphEdges d.B d.blList d.bagFlat d.edgesFlat d.m⟩
+    wr_set G0 : Graph := ⟨d.n, extractGraphEdges d.B d.blList d.bagFlat d.edgesFlat d.m⟩
     sep_apply (show Assn.list pOut ([d.n, b].set 1 G0.edges.length) *
         Assn.list (pOut + 2) (flatPairs G0.edges) = Assn.list pOut G0.encode by
       rw [graph_encode_eq_cons_flatPairs]
@@ -732,8 +732,8 @@ theorem tdExtractGraph_meets {ws : ℕ} {prog : Program} {f bagP : ℕ}
     sep_apply (show Assn.block (pOut + 2 + 2 * G0.edges.length) (2 * (d.capPairs - G0.edges.length)) =
         Assn.block (pOut + G0.encode.length) (2 * (d.capPairs - G0.m)) by
       have hl : G0.encode.length = 2 + 2 * G0.m := by
-        rw [graph_encode_eq_cons_flatPairs]; simp [flatPairs_length, Graph.m]; omega
-      rw [hl]; congr 1; dsimp only [Graph.m]; omega)
+        rw [graph_encode_eq_cons_flatPairs]; simp [flatPairs_length, Graph.m]; wr_omega
+      rw [hl]; congr 1; dsimp only [Graph.m]; wr_omega)
     sep_step -- return cnt
   · rw [ExtractGraphInv_def]; exact ⟨Nat.zero_le _, rfl⟩
 

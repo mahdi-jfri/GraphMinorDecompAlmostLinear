@@ -261,9 +261,9 @@ lemma ordChildGraph_m_sum (H : Graph) (markA markS : List ℕ) :
       simp only [List.filter_cons, List.length_cons]
       cases hA : ordEdgePredA markA markS (H.edges.getD j (0, 0)) <;>
       cases hB : ordEdgePredB markA markS (H.edges.getD j (0, 0))
-      · simp only [Bool.false_eq_true, ↓reduceIte]; omega
-      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
-      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_cons]; omega
+      · simp only [Bool.false_eq_true, ↓reduceIte]; wr_omega
+      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_cons]; wr_omega
+      · simp only [Bool.false_eq_true, ↓reduceIte, List.length_cons]; wr_omega
       · exfalso
         simp only [ordEdgePredA, ordEdgePredB, Bool.and_eq_true, Bool.not_eq_true',
           Bool.and_eq_false_iff] at hA hB
@@ -477,7 +477,7 @@ lemma ordBagsOf_append {Ds₁ Ps₁ Ds₂ Ps₂ : List (List ℕ)} (h : Ds₁.le
 lemma ordBagsOf_getD {Ds Ps : List (List ℕ)} (h : Ds.length = Ps.length) {i : ℕ} (hi : i < Ds.length) :
     (ordBagsOf Ds Ps).getD i ∅ = (Ds.getD i [] ++ Ps.getD i []).toFinset := by
   rw [List.getD_eq_getElem _ _ (by rw [ordBagsOf_length h]; exact hi),
-    List.getD_eq_getElem Ds [] hi, List.getD_eq_getElem Ps [] (by omega)]
+    List.getD_eq_getElem Ds [] hi, List.getD_eq_getElem Ps [] (by wr_omega)]
   simp [ordBagsOf]
 
 /-! ## Leaf case of `OrdResult` -/
@@ -490,9 +490,9 @@ lemma ordResult_leaf {d : ℕ} {H : Graph} {origV Y L R markD : List ℕ}
     OrdResult d H origV Y L R
       [(subOrigV H.n (markPred markD)).map (fun u => origV.getD u 0)]
       [(subOrigV H.n (fun u => !markPred markD u)).map (fun u => origV.getD u 0)] := by
-  set f : ℕ → ℕ := fun u => origV.getD u 0
-  set D₀ := (subOrigV H.n (markPred markD)).map f
-  set P₀ := (subOrigV H.n (fun u => !markPred markD u)).map f
+  wr_set f : ℕ → ℕ := fun u => origV.getD u 0
+  wr_set D₀ := (subOrigV H.n (markPred markD)).map f
+  wr_set P₀ := (subOrigV H.n (fun u => !markPred markD u)).map f
   have hf_inj : ∀ u < H.n, ∀ v < H.n, f u = f v → u = v := by
     intro u hu v hv heq
     dsimp only [f] at heq
@@ -537,27 +537,27 @@ lemma ordResult_leaf {d : ℕ} {H : Graph} {origV Y L R markD : List ℕ}
     exact List.getElem_mem _
   refine ⟨by simp [hY_len], by simp [hY_len], ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i
-    have hi0 : i.1 = 0 := by omega
+    have hi0 : i.1 = 0 := by wr_omega
     simp only [hi0, List.getD_cons_zero]
     exact ⟨hD_nd, hP_nd, hdisj⟩
   · intro i
-    have hi0 : i.1 = 0 := by omega
+    have hi0 : i.1 = 0 := by wr_omega
     simp only [hBs, hi0, List.getD_cons_zero]
     exact Finset.Subset.refl _
   · intro u hu
-    refine ⟨⟨0, by omega⟩, ?_⟩
+    refine ⟨⟨0, by wr_omega⟩, ?_⟩
     simp only [hBs, List.getD_cons_zero]
     exact hfu_mem u hu
   · intro e he
-    refine ⟨⟨0, by omega⟩, ?_⟩
+    refine ⟨⟨0, by wr_omega⟩, ?_⟩
     simp only [hBs, List.getD_cons_zero]
     exact ⟨hfu_mem e.1 (hH e he).1, hfu_mem e.2 (hH e he).2⟩
   · intro v i j l _ _ hi _
-    have hi0 : i.1 = 0 := by omega
-    have hj0 : j.1 = 0 := by omega
+    have hi0 : i.1 = 0 := by wr_omega
+    have hj0 : j.1 = 0 := by wr_omega
     simpa only [hi0, hj0] using hi
   · intro i
-    have hi0 : i.1 = 0 := by omega
+    have hi0 : i.1 = 0 := by wr_omega
     simp only [hBs, hi0, List.getD_cons_zero]
     exact hfu_mem Y[i] (hY_lt Y[i] (List.getElem_mem i.2))
   · intro _
@@ -575,14 +575,14 @@ lemma ordResult_leaf {d : ℕ} {H : Graph} {origV Y L R markD : List ℕ}
   · intro i hi
     simp [hBs] at hi
   · intro i
-    have hi0 : i.1 = 0 := by omega
-    have hi1 : 0 + 1 = Y.length := by omega
+    have hi0 : i.1 = 0 := by wr_omega
+    have hi1 : 0 + 1 = Y.length := by wr_omega
     simp only [hi0, hi1, ↓reduceIte, List.getD_cons_zero]
     ext v
     simp only [D₀, Finset.mem_union, Finset.mem_singleton, List.mem_toFinset, List.mem_map,
       mem_subOrigV_iff, markPred_eq_true_iff]
     have hY0 : Y[i] = Y.getD 0 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [Fin.getElem_fin, hi0]
     rw [hY0]
     constructor
@@ -593,8 +593,8 @@ lemma ordResult_leaf {d : ℕ} {H : Graph} {origV Y L R markD : List ℕ}
       · exact Or.inr ⟨u, h3, rfl⟩
     · rintro ((rfl | ⟨u, hu, rfl⟩) | ⟨u, hu, rfl⟩)
       · have h0lt : Y.getD 0 0 < H.n := by
-          rw [List.getD_eq_getElem _ _ (by omega)]
-          exact hY_lt _ (List.getElem_mem (by omega))
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          exact hY_lt _ (List.getElem_mem (by wr_omega))
         exact ⟨Y.getD 0 0, ⟨h0lt, (hM _ h0lt).mpr (Or.inl rfl)⟩, rfl⟩
       · exact ⟨u, ⟨hL_lt u hu, (hM u (hL_lt u hu)).mpr (Or.inr (Or.inl hu))⟩, rfl⟩
       · exact ⟨u, ⟨hR_lt u hu, (hM u (hR_lt u hu)).mpr (Or.inr (Or.inr hu))⟩, rfl⟩
@@ -616,13 +616,13 @@ lemma ordCutInv_left {d : ℕ} {H : Graph} {Y L R markA markS S_list : List ℕ}
       (ordMapIds markA (Y.take (Y.length / 2)))
       (ordMapIds markA L)
       (ordMapIds markA S_list) := by
-  set k := Y.length / 2
-  set I := Y.take k
-  set J := Y.drop k
-  have hk_pos : 0 < k := by omega
-  have hk_lt : k < Y.length := by omega
-  have hI_ne : I ≠ [] := List.length_pos_iff.mp (by simp [I]; omega)
-  have hJ_ne : J ≠ [] := List.length_pos_iff.mp (by simp [J]; omega)
+  wr_set k := Y.length / 2
+  wr_set I := Y.take k
+  wr_set J := Y.drop k
+  have hk_pos : 0 < k := by wr_omega
+  have hk_lt : k < Y.length := by wr_omega
+  have hI_ne : I ≠ [] := List.length_pos_iff.mp (by simp [I]; wr_omega)
+  have hJ_ne : J ≠ [] := List.length_pos_iff.mp (by simp [J]; wr_omega)
   have hIJ : I ++ J = Y := List.take_append_drop k Y
   have hE : ∀ e ∈ H.edges, e.1 ∈ Finset.range H.n ∧ e.2 ∈ Finset.range H.n :=
     fun e he => ⟨Finset.mem_range.mpr (hH e he).1, Finset.mem_range.mpr (hH e he).2⟩
@@ -642,17 +642,17 @@ lemma ordCutInv_left {d : ℕ} {H : Graph} {Y L R markA markS S_list : List ℕ}
   have hSA : S_list.toFinset ⊆ A := hS_eq ▸ Finset.inter_subset_left
   intro I₁' I₂' hI₁'_ne hI₂'_ne hI₁₂'
   -- Pull the split `I₁' ++ I₂' = ordMapIds markA I` back to `I₁ ++ I₂ = I`.
-  set m₁ := I₁'.length
-  set I₁ := I.take m₁
-  set I₂ := I.drop m₁
+  wr_set m₁ := I₁'.length
+  wr_set I₁ := I.take m₁
+  wr_set I₂ := I.drop m₁
   have hm₁_len : I₁'.length + I₂'.length = I.length := by
     have := congrArg List.length hI₁₂'
     simp only [List.length_append, ordMapIds_length] at this
     exact this
   have hI₁_ne : I₁ ≠ [] := List.length_pos_iff.mp (by
-    have := List.length_pos_iff.mpr hI₁'_ne; simp [I₁]; omega)
+    have := List.length_pos_iff.mpr hI₁'_ne; simp [I₁]; wr_omega)
   have hI₂_ne : I₂ ≠ [] := List.length_pos_iff.mp (by
-    have := List.length_pos_iff.mpr hI₂'_ne; simp [I₂]; omega)
+    have := List.length_pos_iff.mpr hI₂'_ne; simp [I₂]; wr_omega)
   have hI₁₂ : I₁ ++ I₂ = I := List.take_append_drop m₁ I
   have hI₁'_eq : I₁' = ordMapIds markA I₁ := by
     have h := congrArg (List.take m₁) hI₁₂'
@@ -714,14 +714,14 @@ lemma ordCutInv_right {d : ℕ} {H : Graph} {Y L R markA markS S_list : List ℕ
       (ordMapIds (ordMarkB markA markS H.n) (Y.drop (Y.length / 2)))
       (ordMapIds (ordMarkB markA markS H.n) S_list)
       (ordMapIds (ordMarkB markA markS H.n) R) := by
-  set k := Y.length / 2
-  set I := Y.take k
-  set J := Y.drop k
-  set mB := ordMarkB markA markS H.n
-  have hk_pos : 0 < k := by omega
-  have hk_lt : k < Y.length := by omega
-  have hI_ne : I ≠ [] := List.length_pos_iff.mp (by simp [I]; omega)
-  have hJ_ne : J ≠ [] := List.length_pos_iff.mp (by simp [J]; omega)
+  wr_set k := Y.length / 2
+  wr_set I := Y.take k
+  wr_set J := Y.drop k
+  wr_set mB := ordMarkB markA markS H.n
+  have hk_pos : 0 < k := by wr_omega
+  have hk_lt : k < Y.length := by wr_omega
+  have hI_ne : I ≠ [] := List.length_pos_iff.mp (by simp [I]; wr_omega)
+  have hJ_ne : J ≠ [] := List.length_pos_iff.mp (by simp [J]; wr_omega)
   have hIJ : I ++ J = Y := List.take_append_drop k Y
   have hE : ∀ e ∈ H.edges, e.1 ∈ Finset.range H.n ∧ e.2 ∈ Finset.range H.n :=
     fun e he => ⟨Finset.mem_range.mpr (hH e he).1, Finset.mem_range.mpr (hH e he).2⟩
@@ -752,17 +752,17 @@ lemma ordCutInv_right {d : ℕ} {H : Graph} {Y L R markA markS S_list : List ℕ
   have hRB : R.toFinset ⊆ B := Finset.subset_union_right.trans hsplit.2.2.1
   have hSB : S_list.toFinset ⊆ B := hS_eq ▸ Finset.inter_subset_right
   intro J₁' J₂' hJ₁'_ne hJ₂'_ne hJ₁₂'
-  set m₁ := J₁'.length
-  set J₁ := J.take m₁
-  set J₂ := J.drop m₁
+  wr_set m₁ := J₁'.length
+  wr_set J₁ := J.take m₁
+  wr_set J₂ := J.drop m₁
   have hm₁_len : J₁'.length + J₂'.length = J.length := by
     have := congrArg List.length hJ₁₂'
     simp only [List.length_append, ordMapIds_length] at this
     exact this
   have hJ₁_ne : J₁ ≠ [] := List.length_pos_iff.mp (by
-    have := List.length_pos_iff.mpr hJ₁'_ne; simp [J₁]; omega)
+    have := List.length_pos_iff.mpr hJ₁'_ne; simp [J₁]; wr_omega)
   have hJ₂_ne : J₂ ≠ [] := List.length_pos_iff.mp (by
-    have := List.length_pos_iff.mpr hJ₂'_ne; simp [J₂]; omega)
+    have := List.length_pos_iff.mpr hJ₂'_ne; simp [J₂]; wr_omega)
   have hJ₁₂ : J₁ ++ J₂ = J := List.take_append_drop m₁ J
   have hJ₁'_eq : J₁' = ordMapIds mB J₁ := by
     have h := congrArg (List.take m₁) hJ₁₂'
@@ -824,15 +824,15 @@ private lemma pathAdhesionAtMost_append {BsL BsR : List (Finset ℕ)} {d : ℕ}
   · rw [List.getElem_append_left (Nat.lt_of_succ_lt hlt), List.getElem_append_left hlt]
     exact hadhL i hlt
   · by_cases hge : BsL.length ≤ i
-    · rw [List.getElem_append_right hge, List.getElem_append_right (by omega)]
-      have hidx : i + 1 - BsL.length = (i - BsL.length) + 1 := by omega
-      have hRlt : (i - BsL.length) + 1 < BsR.length := by omega
+    · rw [List.getElem_append_right hge, List.getElem_append_right (by wr_omega)]
+      have hidx : i + 1 - BsL.length = (i - BsL.length) + 1 := by wr_omega
+      have hRlt : (i - BsL.length) + 1 < BsR.length := by wr_omega
       simpa only [hidx] using hadhR (i - BsL.length) hRlt
-    · have hi_eq : i = BsL.length - 1 := by omega
-      have hi1_eq : BsL.length - 1 + 1 - BsL.length = 0 := by omega
-      rw [List.getElem_append_left (by omega), List.getElem_append_right (by omega)]
+    · have hi_eq : i = BsL.length - 1 := by wr_omega
+      have hi1_eq : BsL.length - 1 + 1 - BsL.length = 0 := by wr_omega
+      rw [List.getElem_append_left (by wr_omega), List.getElem_append_right (by wr_omega)]
       simp only [hi_eq, hi1_eq]
-      rwa [List.getD_eq_getElem BsL ∅ (by omega), List.getD_eq_getElem BsR ∅ hRpos] at hjoin
+      rwa [List.getD_eq_getElem BsL ∅ (by wr_omega), List.getD_eq_getElem BsR ∅ hRpos] at hjoin
 
 private lemma ordResult_combine_retained {k : ℕ} {Y L R S_list : List ℕ}
     {DsL PsL DsR PsR : List (List ℕ)} {f : ℕ → ℕ}
@@ -859,47 +859,47 @@ private lemma ordResult_combine_retained {k : ℕ} {Y L R S_list : List ℕ}
           else (ordBagsOf (DsL ++ DsR) (PsL ++ PsR)).getD i.1 ∅ ∩
             (ordBagsOf (DsL ++ DsR) (PsL ++ PsR)).getD (i.1 + 1) ∅) := by
   have hBs_eq : ordBagsOf (DsL ++ DsR) (PsL ++ PsR) = ordBagsOf DsL PsL ++ ordBagsOf DsR PsR :=
-    ordBagsOf_append (by omega)
+    ordBagsOf_append (by wr_omega)
   have hL : ∀ j < k, (ordBagsOf (DsL ++ DsR) (PsL ++ PsR)).getD j ∅ = (ordBagsOf DsL PsL).getD j ∅ := by
-    intro j hj; rw [hBs_eq, List.getD_append _ _ _ _ (by omega)]
+    intro j hj; rw [hBs_eq, List.getD_append _ _ _ _ (by wr_omega)]
   have hR : ∀ j, k ≤ j → (ordBagsOf (DsL ++ DsR) (PsL ++ PsR)).getD j ∅ = (ordBagsOf DsR PsR).getD (j - k) ∅ := by
-    intro j hj; rw [hBs_eq, List.getD_append_right _ _ _ _ (by omega), hBsL_len]
+    intro j hj; rw [hBs_eq, List.getD_append_right _ _ _ _ (by wr_omega), hBsL_len]
   intro i
   have hYi : Y.getD i.1 0 = Y[i] := List.getD_eq_getElem Y 0 i.2
   by_cases hi : i.1 < k
-  · rw [List.getD_append _ _ _ _ (by omega), hD_eqL i.1 hi, hYi]
+  · rw [List.getD_append _ _ _ _ (by wr_omega), hD_eqL i.1 hi, hYi]
     congr 1
     · congr 1
       split_ifs with h0
       · rfl
-      · rw [hL (i.1 - 1) (by omega), hL i.1 hi]
+      · rw [hL (i.1 - 1) (by wr_omega), hL i.1 hi]
     · by_cases hlastL : i.1 + 1 = k
-      · have hnotY : ¬ (i.1 + 1 = Y.length) := by omega
+      · have hnotY : ¬ (i.1 + 1 = Y.length) := by wr_omega
         simp only [hnotY, ↓reduceIte]
         simp only [hlastL, ↓reduceIte]
-        have hi_eq : i.1 = k - 1 := by omega
-        rw [hi_eq, hL (k - 1) (by omega), hR k le_rfl, Nat.sub_self, hjoin]
-      · have hnotY : ¬ (i.1 + 1 = Y.length) := by omega
+        have hi_eq : i.1 = k - 1 := by wr_omega
+        rw [hi_eq, hL (k - 1) (by wr_omega), hR k le_rfl, Nat.sub_self, hjoin]
+      · have hnotY : ¬ (i.1 + 1 = Y.length) := by wr_omega
         simp only [hlastL, hnotY, ↓reduceIte]
-        rw [hL i.1 hi, hL (i.1 + 1) (by omega)]
+        rw [hL i.1 hi, hL (i.1 + 1) (by wr_omega)]
   · have hi_ge : k ≤ i.1 := Nat.le_of_not_lt hi
-    rw [List.getD_append_right _ _ _ _ (by omega), hDL_len, hD_eqR (i.1 - k) (by omega),
+    rw [List.getD_append_right _ _ _ _ (by wr_omega), hDL_len, hD_eqR (i.1 - k) (by wr_omega),
       Nat.add_sub_cancel' hi_ge, hYi]
     congr 1
     · congr 1
       by_cases hfirstR : i.1 - k = 0
-      · have hne0 : i.1 ≠ 0 := by omega
-        have hik : i.1 = k := by omega
+      · have hne0 : i.1 ≠ 0 := by wr_omega
+        have hik : i.1 = k := by wr_omega
         simp only [hfirstR, hne0, ↓reduceIte]
-        rw [hik, hL (k - 1) (by omega), hR k le_rfl, Nat.sub_self, hjoin]
-      · have hne0 : i.1 ≠ 0 := by omega
+        rw [hik, hL (k - 1) (by wr_omega), hR k le_rfl, Nat.sub_self, hjoin]
+      · have hne0 : i.1 ≠ 0 := by wr_omega
         simp only [hfirstR, hne0, ↓reduceIte]
-        rw [hR (i.1 - 1) (by omega), hR i.1 hi_ge, show i.1 - 1 - k = i.1 - k - 1 by omega]
-    · have hiff : i.1 - k + 1 = Y.length - k ↔ i.1 + 1 = Y.length := by omega
+        rw [hR (i.1 - 1) (by wr_omega), hR i.1 hi_ge, show i.1 - 1 - k = i.1 - k - 1 by wr_omega]
+    · have hiff : i.1 - k + 1 = Y.length - k ↔ i.1 + 1 = Y.length := by wr_omega
       by_cases hlastR : i.1 + 1 = Y.length
       · simp only [hiff.mpr hlastR, hlastR, ↓reduceIte]
       · simp only [mt hiff.mp hlastR, hlastR, ↓reduceIte]
-        rw [hR i.1 hi_ge, hR (i.1 + 1) (by omega), show i.1 + 1 - k = i.1 - k + 1 by omega]
+        rw [hR i.1 hi_ge, hR (i.1 + 1) (by wr_omega), show i.1 + 1 - k = i.1 - k + 1 by wr_omega]
 
 lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : List ℕ}
     {A B : Finset ℕ} {DsL PsL DsR PsR : List (List ℕ)}
@@ -924,19 +924,19 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
       (ordMapIds (ordMarkB markA markS H.n) S_list)
       (ordMapIds (ordMarkB markA markS H.n) R) DsR PsR) :
     OrdResult d H origV Y L R (DsL ++ DsR) (PsL ++ PsR) := by
-  set k := Y.length / 2
-  set I := Y.take k
-  set J := Y.drop k
-  set mB := ordMarkB markA markS H.n
-  set f : ℕ → ℕ := fun u => origV.getD u 0
-  set fA : ℕ → ℕ := fun u => (ordChildOrigV origV markA H.n).getD u 0
-  set fB : ℕ → ℕ := fun u => (ordChildOrigV origV mB H.n).getD u 0
-  set BsL := ordBagsOf DsL PsL
-  set BsR := ordBagsOf DsR PsR
-  set Bs := ordBagsOf (DsL ++ DsR) (PsL ++ PsR)
-  have hk_pos : 0 < k := by omega
-  have hk_lt : k < Y.length := by omega
-  have hI_len : I.length = k := by simp [I]; omega
+  wr_set k := Y.length / 2
+  wr_set I := Y.take k
+  wr_set J := Y.drop k
+  wr_set mB := ordMarkB markA markS H.n
+  wr_set f : ℕ → ℕ := fun u => origV.getD u 0
+  wr_set fA : ℕ → ℕ := fun u => (ordChildOrigV origV markA H.n).getD u 0
+  wr_set fB : ℕ → ℕ := fun u => (ordChildOrigV origV mB H.n).getD u 0
+  wr_set BsL := ordBagsOf DsL PsL
+  wr_set BsR := ordBagsOf DsR PsR
+  wr_set Bs := ordBagsOf (DsL ++ DsR) (PsL ++ PsR)
+  have hk_pos : 0 < k := by wr_omega
+  have hk_lt : k < Y.length := by wr_omega
+  have hI_len : I.length = k := by simp [I]; wr_omega
   have hJ_len : J.length = Y.length - k := by simp [J]
   have hIJ : I ++ J = Y := List.take_append_drop k Y
   have hAV : A ⊆ Finset.range H.n := by rw [← hsplit.1]; exact Finset.subset_union_left
@@ -966,10 +966,10 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
   rcases hResR with ⟨hDR_len, hPR_len, hndR, hsubR, hcovR, hedgeR, hintR, hsiteR, hS_first, hR_last, hadhR, hD_eqR⟩
   rw [ordMapIds_length, hI_len] at hDL_len hPL_len
   rw [ordMapIds_length, hJ_len] at hDR_len hPR_len
-  have hBsL_len : BsL.length = k := by rw [ordBagsOf_length (by omega), hDL_len]
-  have hBsR_len : BsR.length = Y.length - k := by rw [ordBagsOf_length (by omega), hDR_len]
-  have hBs_eq : Bs = BsL ++ BsR := ordBagsOf_append (by omega)
-  have hBs_len : Bs.length = Y.length := by rw [hBs_eq, List.length_append, hBsL_len, hBsR_len]; omega
+  have hBsL_len : BsL.length = k := by rw [ordBagsOf_length (by wr_omega), hDL_len]
+  have hBsR_len : BsR.length = Y.length - k := by rw [ordBagsOf_length (by wr_omega), hDR_len]
+  have hBs_eq : Bs = BsL ++ BsR := ordBagsOf_append (by wr_omega)
+  have hBs_len : Bs.length = Y.length := by rw [hBs_eq, List.length_append, hBsL_len, hBsR_len]; wr_omega
   -- Global image sets for `A`, `B`, `S`, `L`, `R`.
   have hovA_fin : (ordChildOrigV origV markA H.n).toFinset = A.image f :=
     ordChildOrigV_toFinset hAV hA
@@ -1024,18 +1024,18 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
         markPred_eq_true_iff.mpr ((hmB u (hY_lt u (hIJ ▸ List.mem_append_right I hu))).mpr
           (hJB (List.mem_toFinset.mpr hu)))⟩
   have hS_last' : (S_list.map f).toFinset ⊆ BsL.getD (k - 1) ∅ := by
-    have h := hS_last (by rw [ordMapIds_length, hI_len]; omega)
+    have h := hS_last (by rw [ordMapIds_length, hI_len]; wr_omega)
     rwa [hSA_map, ordMapIds_length, hI_len] at h
   have hS_first' : (S_list.map f).toFinset ⊆ BsR.getD 0 ∅ := by
-    have h := hS_first (by rw [ordMapIds_length, hJ_len]; omega)
+    have h := hS_first (by rw [ordMapIds_length, hJ_len]; wr_omega)
     rwa [hSB_map] at h
   -- Join adhesion equals `(S_list.map f).toFinset`.
   have hjoin_inter : BsL.getD (k - 1) ∅ ∩ BsR.getD 0 ∅ = (S_list.map f).toFinset := by
     apply Finset.Subset.antisymm
     · have h1 : BsL.getD (k - 1) ∅ ⊆ A.image f :=
-        hovA_fin ▸ hsubL ⟨k - 1, by rw [ordMapIds_length, hI_len]; omega⟩
+        hovA_fin ▸ hsubL ⟨k - 1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
       have h2 : BsR.getD 0 ∅ ⊆ B.image f :=
-        hovB_fin ▸ hsubR ⟨0, by rw [ordMapIds_length, hJ_len]; omega⟩
+        hovB_fin ▸ hsubR ⟨0, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
       exact (Finset.inter_subset_inter h1 h2).trans (le_of_eq hAB_inter_img)
     · exact Finset.subset_inter hS_last' hS_first'
   have hS_img_card : (S_list.map f).toFinset.card ≤ d := by
@@ -1043,20 +1043,20 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
     exact le_trans Finset.card_image_le hS_card
   -- Helpers for indexing into `Bs = BsL ++ BsR`, `DsL ++ DsR`, `PsL ++ PsR`.
   have hBs_left : ∀ i < k, Bs.getD i ∅ = BsL.getD i ∅ := fun i hi => by
-    rw [hBs_eq, List.getD_append _ _ _ _ (by omega)]
+    rw [hBs_eq, List.getD_append _ _ _ _ (by wr_omega)]
   have hBs_right : ∀ i, k ≤ i → Bs.getD i ∅ = BsR.getD (i - k) ∅ := fun i hi => by
-    rw [hBs_eq, List.getD_append_right _ _ _ _ (by omega), hBsL_len]
-  refine ⟨by rw [List.length_append, hDL_len, hDR_len]; omega,
-    by rw [List.length_append, hPL_len, hPR_len]; omega,
+    rw [hBs_eq, List.getD_append_right _ _ _ _ (by wr_omega), hBsL_len]
+  refine ⟨by rw [List.length_append, hDL_len, hDR_len]; wr_omega,
+    by rw [List.length_append, hPL_len, hPR_len]; wr_omega,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- `Nodup` and `Disjoint`
     intro i
     by_cases hi : i.1 < k
-    · rw [List.getD_append _ _ _ _ (by omega), List.getD_append _ _ _ _ (by omega)]
+    · rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_append _ _ _ _ (by wr_omega)]
       exact hndL ⟨i.1, by rw [ordMapIds_length, hI_len]; exact hi⟩
-    · rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega),
+    · rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega),
         hDL_len, hPL_len]
-      exact hndR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
+      exact hndR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
   · -- `Bs.getD i ∅ ⊆ origV.toFinset`
     intro i
     by_cases hi : i.1 < k
@@ -1064,7 +1064,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
       exact (hsubL ⟨i.1, by rw [ordMapIds_length, hI_len]; exact hi⟩).trans
         (by rw [hovA_fin, hov_fin]; exact Finset.image_subset_image hAV)
     · rw [hBs_right i.1 (Nat.le_of_not_lt hi)]
-      exact (hsubR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩).trans
+      exact (hsubR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩).trans
         (by rw [hovB_fin, hov_fin]; exact Finset.image_subset_image hBV)
   · -- Vertex coverage
     intro u hu
@@ -1075,7 +1075,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
         subNewId_lt hu hp
       obtain ⟨i, hi⟩ := hcovL _ hu_lt
       have hi_lt : i.1 < k := by simpa only [ordMapIds_length, hI_len] using i.2
-      refine ⟨⟨i.1, by omega⟩, ?_⟩
+      refine ⟨⟨i.1, by wr_omega⟩, ?_⟩
       rw [hBs_left i.1 hi_lt]
       simpa only [fA, ordChildOrigV_getD_subNewId hu hp] using hi
     · have hp : markPred mB u = true := markPred_eq_true_iff.mpr ((hmB u hu).mpr huB)
@@ -1083,17 +1083,17 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
         subNewId_lt hu hp
       obtain ⟨j, hj⟩ := hcovR _ hu_lt
       have hj_lt : j.1 < Y.length - k := by simpa only [ordMapIds_length, hJ_len] using j.2
-      refine ⟨⟨k + j.1, by omega⟩, ?_⟩
+      refine ⟨⟨k + j.1, by wr_omega⟩, ?_⟩
       rw [hBs_right (k + j.1) (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
       simpa only [fB, ordChildOrigV_getD_subNewId hu hp] using hj
   · -- Edge coverage
     intro e he
     have ⟨he1, he2⟩ := hH e he
     by_cases hbothS : e.1 ∈ S_list.toFinset ∧ e.2 ∈ S_list.toFinset
-    · refine ⟨⟨k - 1, by omega⟩, ?_, ?_⟩
-      · rw [hBs_left (k - 1) (by omega)]
+    · refine ⟨⟨k - 1, by wr_omega⟩, ?_, ?_⟩
+      · rw [hBs_left (k - 1) (by wr_omega)]
         exact hS_last' (List.mem_toFinset.mpr (List.mem_map.mpr ⟨e.1, List.mem_toFinset.mp hbothS.1, rfl⟩))
-      · rw [hBs_left (k - 1) (by omega)]
+      · rw [hBs_left (k - 1) (by wr_omega)]
         exact hS_last' (List.mem_toFinset.mpr (List.mem_map.mpr ⟨e.2, List.mem_toFinset.mp hbothS.2, rfl⟩))
     · by_cases hbothA : e.1 ∈ A ∧ e.2 ∈ A
       · have hQA : ordEdgePredA markA markS e = true :=
@@ -1109,7 +1109,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
         have hi_lt : i.1 < k := by simpa only [ordMapIds_length, hI_len] using i.2
         have hp1 : markPred markA e.1 = true := markPred_eq_true_iff.mpr ((hA e.1 he1).mpr hbothA.1)
         have hp2 : markPred markA e.2 = true := markPred_eq_true_iff.mpr ((hA e.2 he2).mpr hbothA.2)
-        refine ⟨⟨i.1, by omega⟩, ?_, ?_⟩
+        refine ⟨⟨i.1, by wr_omega⟩, ?_, ?_⟩
         · rw [hBs_left i.1 hi_lt]; simpa only [fA, ordChildOrigV_getD_subNewId he1 hp1] using h1
         · rw [hBs_left i.1 hi_lt]; simpa only [fA, ordChildOrigV_getD_subNewId he2 hp2] using h2
       · have hQB : ordEdgePredB markA markS e = true := by
@@ -1135,7 +1135,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
           simpa only [ordMapIds_length, hJ_len] using j.2
         have hp1 : markPred mB e.1 = true := markPred_eq_true_iff.mpr ((hmB e.1 he1).mpr hbothB.1)
         have hp2 : markPred mB e.2 = true := markPred_eq_true_iff.mpr ((hmB e.2 he2).mpr hbothB.2.1)
-        refine ⟨⟨k + j.1, by omega⟩, ?_, ?_⟩
+        refine ⟨⟨k + j.1, by wr_omega⟩, ?_, ?_⟩
         · rw [hBs_right (k + j.1) (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
           simpa only [fB, ordChildOrigV_getD_subNewId he1 hp1] using h1
         · rw [hBs_right (k + j.1) (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
@@ -1143,39 +1143,39 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
   · -- Interval occurrence
     intro v i j l hij hjl hvi hvl
     by_cases hl : l.1 < k
-    · have hi : i.1 < k := by omega
-      have hj : j.1 < k := by omega
+    · have hi : i.1 < k := by wr_omega
+      have hj : j.1 < k := by wr_omega
       rw [hBs_left i.1 hi] at hvi; rw [hBs_left l.1 hl] at hvl; rw [hBs_left j.1 hj]
-      exact hintL v ⟨i.1, by rw [ordMapIds_length, hI_len]; omega⟩
-        ⟨j.1, by rw [ordMapIds_length, hI_len]; omega⟩
-        ⟨l.1, by rw [ordMapIds_length, hI_len]; omega⟩ hij hjl hvi hvl
+      exact hintL v ⟨i.1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
+        ⟨j.1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
+        ⟨l.1, by rw [ordMapIds_length, hI_len]; wr_omega⟩ hij hjl hvi hvl
     · by_cases hi : k ≤ i.1
-      · have hj : k ≤ j.1 := by omega
-        have hl' : k ≤ l.1 := by omega
+      · have hj : k ≤ j.1 := by wr_omega
+        have hl' : k ≤ l.1 := by wr_omega
         rw [hBs_right i.1 hi] at hvi; rw [hBs_right l.1 hl'] at hvl; rw [hBs_right j.1 hj]
-        exact hintR v ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-          ⟨j.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-          ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-          (by change i.1 - k ≤ j.1 - k; omega)
-          (by change j.1 - k ≤ l.1 - k; omega) hvi hvl
+        exact hintR v ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+          ⟨j.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+          ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+          (by change i.1 - k ≤ j.1 - k; wr_omega)
+          (by change j.1 - k ≤ l.1 - k; wr_omega) hvi hvl
       · have hi_lt : i.1 < k := Nat.lt_of_not_le hi
         have hl_ge : k ≤ l.1 := Nat.le_of_not_lt hl
         rw [hBs_left i.1 hi_lt] at hvi; rw [hBs_right l.1 hl_ge] at hvl
         have hvA : v ∈ A.image f := hovA_fin ▸ hsubL ⟨i.1, by rw [ordMapIds_length, hI_len]; exact hi_lt⟩ hvi
-        have hvB : v ∈ B.image f := hovB_fin ▸ hsubR ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩ hvl
+        have hvB : v ∈ B.image f := hovB_fin ▸ hsubR ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩ hvl
         have hvS : v ∈ (S_list.map f).toFinset := hAB_inter_img ▸ Finset.mem_inter.mpr ⟨hvA, hvB⟩
         by_cases hj : j.1 < k
         · rw [hBs_left j.1 hj]
-          exact hintL v ⟨i.1, by rw [ordMapIds_length, hI_len]; omega⟩
-            ⟨j.1, by rw [ordMapIds_length, hI_len]; omega⟩
-            ⟨k - 1, by rw [ordMapIds_length, hI_len]; omega⟩
-            hij (by change j.1 ≤ k - 1; omega) hvi (hS_last' hvS)
+          exact hintL v ⟨i.1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
+            ⟨j.1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
+            ⟨k - 1, by rw [ordMapIds_length, hI_len]; wr_omega⟩
+            hij (by change j.1 ≤ k - 1; wr_omega) hvi (hS_last' hvS)
         · have hj_ge : k ≤ j.1 := Nat.le_of_not_lt hj
           rw [hBs_right j.1 hj_ge]
-          exact hintR v ⟨0, by rw [ordMapIds_length, hJ_len]; omega⟩
-            ⟨j.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-            ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-            (Nat.zero_le _) (by change j.1 - k ≤ l.1 - k; omega) (hS_first' hvS) hvl
+          exact hintR v ⟨0, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+            ⟨j.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+            ⟨l.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+            (Nat.zero_le _) (by change j.1 - k ≤ l.1 - k; wr_omega) (hS_first' hvS) hvl
   · -- Society vertex containment
     intro i
     by_cases hi : i.1 < k
@@ -1189,10 +1189,10 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
       simpa only [Fin.getElem_fin, hYi] using hs
     · have hi_ge : k ≤ i.1 := Nat.le_of_not_lt hi
       rw [hBs_right i.1 hi_ge]
-      have hs := hsiteR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; omega⟩
-      have hYi : fB ((ordMapIds mB J)[i.1 - k]'(by rw [ordMapIds_length, hJ_len]; omega)) = f Y[i] := by
-        have h1 : ((ordMapIds mB J).map fB)[i.1 - k]'(by rw [List.length_map, ordMapIds_length, hJ_len]; omega) =
-            (J.map f)[i.1 - k]'(by rw [List.length_map, hJ_len]; omega) := by simp [hJ_map]
+      have hs := hsiteR ⟨i.1 - k, by rw [ordMapIds_length, hJ_len]; wr_omega⟩
+      have hYi : fB ((ordMapIds mB J)[i.1 - k]'(by rw [ordMapIds_length, hJ_len]; wr_omega)) = f Y[i] := by
+        have h1 : ((ordMapIds mB J).map fB)[i.1 - k]'(by rw [List.length_map, ordMapIds_length, hJ_len]; wr_omega) =
+            (J.map f)[i.1 - k]'(by rw [List.length_map, hJ_len]; wr_omega) := by simp [hJ_map]
         simp only [List.getElem_map, J, List.getElem_drop, Fin.getElem_fin] at h1 ⊢
         have hidx : k + (i.1 - k) = i.1 := Nat.add_sub_cancel' hi_ge
         simpa only [hidx] using h1
@@ -1204,15 +1204,15 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
     exact hL_first (by rw [ordMapIds_length, hI_len]; exact hk_pos)
   · -- Right end set `R ⊆ Bs[Y.length - 1]`
     intro _
-    rw [hBs_right (Y.length - 1) (by omega), ← hR_map]
+    rw [hBs_right (Y.length - 1) (by wr_omega), ← hR_map]
     have hsub : Y.length - 1 - k = (ordMapIds mB J).length - 1 := by
-      rw [ordMapIds_length, hJ_len]; omega
+      rw [ordMapIds_length, hJ_len]; wr_omega
     rw [hsub]
-    exact hR_last (by rw [ordMapIds_length, hJ_len]; omega)
+    exact hR_last (by rw [ordMapIds_length, hJ_len]; wr_omega)
   · -- `PathAdhesionAtMost Bs d`
-    rw [ordBagsOf_append (by omega : DsL.length = PsL.length)]
+    rw [ordBagsOf_append (by wr_omega : DsL.length = PsL.length)]
     exact pathAdhesionAtMost_append (hBsL_len.symm ▸ hk_pos)
-      (by rw [ordBagsOf_length (by omega), hDR_len]; omega) hadhL hadhR (by
+      (by rw [ordBagsOf_length (by wr_omega), hDR_len]; wr_omega) hadhL hadhR (by
         rw [hBsL_len, hjoin_inter]; exact hS_img_card)
   · -- Exact retained bag identity for every `i`
     refine ordResult_combine_retained hk_pos hk_lt hDL_len hPL_len hBsL_len hjoin_inter ?_ ?_
@@ -1221,7 +1221,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
       have hYi : fA ((ordMapIds markA I)[i]'(by rw [ordMapIds_length, hI_len]; exact hi)) = f (Y.getD i 0) := by
         have h1 : ((ordMapIds markA I).map fA)[i]'(by rw [List.length_map, ordMapIds_length, hI_len]; exact hi) =
             (I.map f)[i]'(by rw [List.length_map, hI_len]; exact hi) := by simp [hI_map]
-        rw [List.getD_eq_getElem Y 0 (by omega)]
+        rw [List.getD_eq_getElem Y 0 (by wr_omega)]
         simpa [I] using h1
       dsimp only [f, fA] at hYi hL_map hSA_map
       simpa only [Fin.getElem_fin, hYi, ordMapIds_length, hI_len, hL_map, hSA_map] using hDL
@@ -1230,7 +1230,7 @@ lemma ordResult_combine {d : ℕ} {H : Graph} {origV Y L R markA markS S_list : 
       have hYj : fB ((ordMapIds mB J)[j]'(by rw [ordMapIds_length, hJ_len]; exact hj)) = f (Y.getD (k + j) 0) := by
         have h1 : ((ordMapIds mB J).map fB)[j]'(by rw [List.length_map, ordMapIds_length, hJ_len]; exact hj) =
             (J.map f)[j]'(by rw [List.length_map, hJ_len]; exact hj) := by simp [hJ_map]
-        rw [List.getD_eq_getElem Y 0 (by omega)]
+        rw [List.getD_eq_getElem Y 0 (by wr_omega)]
         simpa [J] using h1
       dsimp only [f, fB] at hYj hSB_map hR_map
       simpa only [Fin.getElem_fin, hYj, ordMapIds_length, hJ_len, hSB_map, hR_map] using hDR
@@ -1241,33 +1241,33 @@ private lemma isIntervalPartition_of_append' {Ω I J : List ℕ} (hnd : Ω.Nodup
     (hI : I ≠ []) (hJ : J ≠ []) (hIJ : I ++ J = Ω) :
     IsIntervalPartition Ω I.toFinset J.toFinset := by
   have hlen : I.length + J.length = Ω.length := by rw [← hIJ, List.length_append]
-  have hΩ_pos : 0 < Ω.length := by have := List.length_pos_iff.mpr hI; omega
+  have hΩ_pos : 0 < Ω.length := by have := List.length_pos_iff.mpr hI; wr_omega
   have hsegI : IsSegment Ω (I.toFinset : Set ℕ) := by
-    refine ⟨0, I.length, by omega, ?_⟩
+    refine ⟨0, I.length, by wr_omega, ?_⟩
     ext v
     simp only [Finset.mem_coe, List.mem_toFinset, Set.mem_ofPred_eq]
     constructor
     · intro hv
       rcases List.mem_iff_getElem.mp hv with ⟨j, hj, rfl⟩
       refine ⟨j, hj, ?_⟩
-      rw [Nat.zero_add, Nat.mod_eq_of_lt (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       subst hIJ; exact List.getElem_append_left hj
     · rintro ⟨j, hj, rfl⟩
-      rw [Nat.zero_add, Nat.mod_eq_of_lt (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       subst hIJ; rw [List.getElem_append_left hj]; exact List.getElem_mem hj
   have hsegJ : IsSegment Ω (J.toFinset : Set ℕ) := by
-    refine ⟨I.length, J.length, by omega, ?_⟩
+    refine ⟨I.length, J.length, by wr_omega, ?_⟩
     ext v
     simp only [Finset.mem_coe, List.mem_toFinset, Set.mem_ofPred_eq]
     constructor
     · intro hv
       rcases List.mem_iff_getElem.mp hv with ⟨j, hj, rfl⟩
       refine ⟨j, hj, ?_⟩
-      rw [Nat.mod_eq_of_lt (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [Nat.mod_eq_of_lt (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       subst hIJ
       simp only [List.getElem_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
     · rintro ⟨j, hj, rfl⟩
-      rw [Nat.mod_eq_of_lt (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [Nat.mod_eq_of_lt (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       subst hIJ
       simp only [List.getElem_append_right (Nat.le_add_right _ _), Nat.add_sub_cancel_left]
       exact List.getElem_mem hj
@@ -1323,8 +1323,8 @@ theorem ordResult_top_to_lemma_11_1 {F : Society} {d : ℕ} {Ds Ps : List (List 
       F.graph.openNbr (privateBag F.sites B i.1) ⊆ retainedBag F.sites B i.1) ∧
     (∀ v : ℕ, v ∈ retainedSet F.sites B ↔ ∃ i : Fin F.sites.length, v ∈ Ds.getD i.1 []) := by
   rcases hRes with ⟨hD_len, hP_len, hnd, hsub, hcov, hedge, hint, hsites, _, _, hadh, hD_eq⟩
-  set B := ordBagsOf Ds Ps
-  have hB_len : B.length = F.sites.length := by rw [ordBagsOf_length (by omega), hD_len]
+  wr_set B := ordBagsOf Ds Ps
+  have hB_len : B.length = F.sites.length := by rw [ordBagsOf_length (by wr_omega), hD_len]
   have hf_id : ∀ u < F.graph.n, (List.range F.graph.n).getD u 0 = u := fun u hu => by
     rw [List.getD_eq_getElem _ _ (by simp [hu]), List.getElem_range]
   have hrange_fin : (List.range F.graph.n).toFinset = Finset.range F.graph.n := by
@@ -1332,7 +1332,7 @@ theorem ordResult_top_to_lemma_11_1 {F : Society} {d : ℕ} {Ds Ps : List (List 
   have hn_ne0 : F.graph.n ≠ 0 := by
     cases h : F.sites with
     | nil => exact (hne h).elim
-    | cons y _ => have := hF.2.2 y (by simp [h]); omega
+    | cons y _ => have := hF.2.2 y (by simp [h]); wr_omega
   have hPD : F.graph.IsPathDecomposition B := by
     refine ⟨List.length_pos_iff.mp (by rw [hB_len]; exact List.length_pos_iff.mpr hne),
       fun h0 => (hn_ne0 h0).elim, ?_, ?_, ?_, ?_⟩
@@ -1379,7 +1379,7 @@ theorem ordResult_top_to_lemma_11_1 {F : Society} {d : ℕ} {Ds Ps : List (List 
     congr 1
     by_cases hlast : i.1 + 1 = F.sites.length
     · simp only [hlast, ↓reduceIte]
-      have hge : B.length ≤ F.sites.length := by omega
+      have hge : B.length ≤ F.sites.length := by wr_omega
       rw [List.getD_eq_default B ∅ hge, Finset.inter_empty]
     · simp only [hlast, ↓reduceIte]
   have hlist_props : ∀ i : Fin F.sites.length,
@@ -1397,7 +1397,7 @@ theorem ordResult_top_to_lemma_11_1 {F : Society} {d : ℕ} {Ds Ps : List (List 
       subst hxy
       exact Finset.disjoint_left.mp hdisj (List.mem_toFinset.mpr hx) (List.mem_toFinset.mpr hy)
     have hB_eq : (Ds.getD i.1 [] ++ Ps.getD i.1 []).toFinset = B.getD i.1 ∅ :=
-      (ordBagsOf_getD (by omega) (by omega)).symm
+      (ordBagsOf_getD (by wr_omega) (by wr_omega)).symm
     have hD_len_le : (Ds.getD i.1 []).length ≤ 2 * d + 1 := by
       rw [← List.toFinset_card_of_nodup hDnd, hDi_eq i]
       exact retainedBag_card_le hadh i.1
@@ -1417,8 +1417,8 @@ theorem ordResult_top_to_lemma_11_1 {F : Society} {d : ℕ} {Ds Ps : List (List 
         rw [hDi_eq ⟨i, hi⟩]
         simp only [retainedBag, Finset.mem_union, Finset.mem_singleton]
         left; left; exact (List.getD_eq_getElem _ _ hi).symm
-      · refine ⟨⟨k, by omega⟩, List.mem_toFinset.mp ?_⟩
-        rw [hDi_eq ⟨k, by omega⟩]
+      · refine ⟨⟨k, by wr_omega⟩, List.mem_toFinset.mp ?_⟩
+        rw [hDi_eq ⟨k, by wr_omega⟩]
         exact Finset.mem_union_right _ hvk
     · rintro ⟨i, hi⟩
       have hvDi : v ∈ retainedBag F.sites B i.1 := hDi_eq i ▸ List.mem_toFinset.mpr hi
@@ -1456,47 +1456,47 @@ lemma ordPot_one (d n m : ℕ) : ordPot d n m 1 = n + m + 1 := by
 
 lemma clog2_split_left {t : ℕ} (ht : 2 ≤ t) : Nat.clog 2 (t / 2) + 1 ≤ Nat.clog 2 t := by
   have h1 : Nat.clog 2 t = Nat.clog 2 (t - t / 2) + 1 := by
-    rw [Nat.clog_of_two_le (by norm_num) ht, show (t + 2 - 1) / 2 = t - t / 2 by omega]
-  have h2 : Nat.clog 2 (t / 2) ≤ Nat.clog 2 (t - t / 2) := Nat.clog_mono_right 2 (by omega)
-  omega
+    rw [Nat.clog_of_two_le (by norm_num) ht, show (t + 2 - 1) / 2 = t - t / 2 by wr_omega]
+  have h2 : Nat.clog 2 (t / 2) ≤ Nat.clog 2 (t - t / 2) := Nat.clog_mono_right 2 (by wr_omega)
+  wr_omega
 
 lemma clog2_split_right {t : ℕ} (ht : 2 ≤ t) : Nat.clog 2 (t - t / 2) + 1 ≤ Nat.clog 2 t := by
   have h1 : Nat.clog 2 t = Nat.clog 2 (t - t / 2) + 1 := by
-    rw [Nat.clog_of_two_le (by norm_num) ht, show (t + 2 - 1) / 2 = t - t / 2 by omega]
-  omega
+    rw [Nat.clog_of_two_le (by norm_num) ht, show (t + 2 - 1) / 2 = t - t / 2 by wr_omega]
+  wr_omega
 
 /-- Key potential decrease at every bisection split: because `n₁ + n₂ ≤ n + d`, `m₁ + m₂ ≤ m`,
 and both halves decrease `Nat.clog 2` by at least `1`, the potential drops by at least `n + m + 1`. -/
 theorem ordPot_split {d n m t n₁ m₁ n₂ m₂ : ℕ} (ht : 2 ≤ t)
     (hn : n₁ + n₂ ≤ n + d) (hm : m₁ + m₂ ≤ m) :
     ordPot d n₁ m₁ (t / 2) + ordPot d n₂ m₂ (t - t / 2) + (n + m + 1) ≤ ordPot d n m t := by
-  set t₁ := t / 2
-  set t₂ := t - t / 2
-  have ht₁ : 1 ≤ t₁ := by omega
-  have ht₂ : 1 ≤ t₂ := by omega
+  wr_set t₁ := t / 2
+  wr_set t₂ := t - t / 2
+  have ht₁ : 1 ≤ t₁ := by wr_omega
+  have ht₂ : 1 ≤ t₂ := by wr_omega
   have hcl₁ : Nat.clog 2 t₁ + 1 ≤ Nat.clog 2 t := clog2_split_left ht
   have hcl₂ : Nat.clog 2 t₂ + 1 ≤ Nat.clog 2 t := clog2_split_right ht
-  set w₁ := n₁ + m₁ + (d + 1) * (t₁ - 1)
-  set w₂ := n₂ + m₂ + (d + 1) * (t₂ - 1)
-  set w := n + m + (d + 1) * (t - 1)
+  wr_set w₁ := n₁ + m₁ + (d + 1) * (t₁ - 1)
+  wr_set w₂ := n₂ + m₂ + (d + 1) * (t₂ - 1)
+  wr_set w := n + m + (d + 1) * (t - 1)
   have hw_sum : w₁ + w₂ ≤ w := by
     have hmul : (d + 1) * (t₁ - 1) + (d + 1) * (t₂ - 1) = (d + 1) * (t - 2) := by
-      rw [← Nat.mul_add]; congr 1; omega
+      rw [← Nat.mul_add]; congr 1; wr_omega
     have hmul2 : (d + 1) * (t - 2) + (d + 1) = (d + 1) * (t - 1) := by
-      rw [← Nat.mul_succ]; congr 1; omega
+      rw [← Nat.mul_succ]; congr 1; wr_omega
     dsimp only [w₁, w₂, w]
-    omega
+    wr_omega
   have h1 : w₁ * (Nat.clog 2 t₁ + 1) ≤ w₁ * Nat.clog 2 t := Nat.mul_le_mul_left w₁ hcl₁
   have h2 : w₂ * (Nat.clog 2 t₂ + 1) ≤ w₂ * Nat.clog 2 t := Nat.mul_le_mul_left w₂ hcl₂
   have h3 : (w₁ + w₂) * Nat.clog 2 t ≤ w * Nat.clog 2 t := Nat.mul_le_mul_right _ hw_sum
   have h4 : w₁ * Nat.clog 2 t + w₂ * Nat.clog 2 t = (w₁ + w₂) * Nat.clog 2 t :=
     (Nat.add_mul w₁ w₂ _).symm
   have h5 : w * (Nat.clog 2 t + 1) = w * Nat.clog 2 t + w := Nat.mul_succ w _
-  have hw_ge : n + m ≤ w := by dsimp only [w]; omega
+  have hw_ge : n + m ≤ w := by dsimp only [w]; wr_omega
   unfold ordPot
   change w₁ * (Nat.clog 2 t₁ + 1) + (2 * t₁ - 1) + (w₂ * (Nat.clog 2 t₂ + 1) + (2 * t₂ - 1)) +
       (n + m + 1) ≤ w * (Nat.clog 2 t + 1) + (2 * t - 1)
-  omega
+  wr_omega
 
 theorem ordRecSpace_split {d n m t n₁ m₁ n₂ m₂ : ℕ} (ht : 2 ≤ t)
     (hn : n₁ + n₂ ≤ n + d) (hm : m₁ + m₂ ≤ m) :
@@ -1504,24 +1504,24 @@ theorem ordRecSpace_split {d n m t n₁ m₁ n₂ m₂ : ℕ} (ht : 2 ≤ t)
       ordRecSpace d n m t := by
   have h := ordPot_split ht hn hm
   unfold ordRecSpace
-  omega
+  wr_omega
 
 lemma clog2_le_log2_succ_add_one (t : ℕ) :
     Nat.clog 2 t ≤ Nat.log 2 (t + 1) + 1 := by
   rw [Nat.clog_le_iff_le_pow (by norm_num)]
   have hlt : t + 1 < 2 ^ (Nat.log 2 (t + 1) + 1) := Nat.lt_pow_succ_log_self (by norm_num) (t + 1)
-  omega
+  wr_omega
 
 lemma one_le_log2_succ {t : ℕ} (ht : 1 ≤ t) : 1 ≤ Nat.log 2 (t + 1) := by
-  rw [Nat.le_log_iff_pow_le (by norm_num) (by omega)]
-  omega
+  rw [Nat.le_log_iff_pow_le (by norm_num) (by wr_omega)]
+  wr_omega
 
 /-- Upper bound relating `ordPot` to the paper's `log(t + 1)` expression. -/
 theorem ordPot_le_log {d n m t : ℕ} (ht : 1 ≤ t) :
     ordPot d n m t ≤ 5 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) := by
   have hcl := clog2_le_log2_succ_add_one t
   have hlog : 1 ≤ Nat.log 2 (t + 1) := one_le_log2_succ ht
-  have hcl3 : Nat.clog 2 t + 1 ≤ 3 * Nat.log 2 (t + 1) := by omega
+  have hcl3 : Nat.clog 2 t + 1 ≤ 3 * Nat.log 2 (t + 1) := by wr_omega
   have hw : n + m + (d + 1) * (t - 1) ≤ n + m + (d + 1) * t :=
     Nat.add_le_add_left (Nat.mul_le_mul_left (d + 1) (Nat.sub_le t 1)) (n + m)
   have h1 : (n + m + (d + 1) * (t - 1)) * (Nat.clog 2 t + 1) ≤
@@ -1529,17 +1529,17 @@ theorem ordPot_le_log {d n m t : ℕ} (ht : 1 ≤ t) :
     Nat.mul_le_mul hw hcl3
   have h2 : 2 * t - 1 ≤ 2 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) := by
     have hdt : t ≤ (d + 1) * t := Nat.le_mul_of_pos_left t (Nat.succ_pos d)
-    have h3 : 2 * t ≤ 2 * (n + m + (d + 1) * t) := by omega
+    have h3 : 2 * t ≤ 2 * (n + m + (d + 1) * t) := by wr_omega
     have h4 : 2 * (n + m + (d + 1) * t) ≤ 2 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) :=
       Nat.le_mul_of_pos_right _ hlog
-    omega
+    wr_omega
   unfold ordPot
   have hmul : (n + m + (d + 1) * t) * (3 * Nat.log 2 (t + 1)) =
       3 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) := by ring
   have h5 : 3 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) +
       2 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) =
       5 * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) := by ring
-  omega
+  wr_omega
 
 /-- Full asymptotic domination: any linear combination of `(d + 1) * ordPot d n m t`, `n`,
 `(d + 1) * t`, and `1` is `O((d + 1)(n + m + (d + 1)t) log(t + 1))` for `1 ≤ t`. -/
@@ -1557,13 +1557,13 @@ theorem orderedBags_time_dom {C₁ C₂ : ℕ} {d n m t : ℕ} (ht : 1 ≤ t) :
   have h2 : n + (d + 1) * t + 1 ≤ 2 * orderedBagsCostShape d n m t := by
     unfold orderedBagsCostShape
     have hdt : 1 ≤ (d + 1) * t := Nat.mul_pos (Nat.succ_pos d) ht
-    have ha : n + (d + 1) * t + 1 ≤ 2 * (n + m + (d + 1) * t) := by omega
+    have ha : n + (d + 1) * t + 1 ≤ 2 * (n + m + (d + 1) * t) := by wr_omega
     have hb : n + m + (d + 1) * t ≤ (d + 1) * (n + m + (d + 1) * t) :=
       Nat.le_mul_of_pos_left _ (Nat.succ_pos d)
     have hc : (d + 1) * (n + m + (d + 1) * t) ≤
         (d + 1) * (n + m + (d + 1) * t) * Nat.log 2 (t + 1) :=
       Nat.le_mul_of_pos_right _ hlog
-    omega
+    wr_omega
   have h3 := Nat.mul_le_mul_left C₁ h1
   have h4 := Nat.mul_le_mul_left C₂ h2
   calc C₁ * ((d + 1) * ordPot d n m t) + C₂ * (n + (d + 1) * t + 1)

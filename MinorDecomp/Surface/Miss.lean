@@ -106,7 +106,7 @@ cross in the sense of Lemma 10.5 when their ends cross in the cyclic order of `�
 theorem pathsCross_of_crosses {Ω : List ℕ} (hΩ : Ω.Nodup) {P Q : Path} (hP1 : P.first ∈ Ω)
     (hP2 : P.last ∈ Ω) (hQ1 : Q.first ∈ Ω) (hQ2 : Q.last ∈ Ω) (hne : P.first ≠ P.last)
     (h : Crosses Ω P.first P.last Q.first Q.last) : PathsCross Ω P Q := by
-  set Ω' := Ω.rotate (Ω.idxOf P.first) with hΩ'
+  wr_set Ω' := Ω.rotate (Ω.idxOf P.first) with hΩ'
   have hnd' : Ω'.Nodup := List.nodup_rotate.mpr hΩ
   have hcyc : CyclicSublist Ω' Ω := ⟨Ω.idxOf P.first, List.Sublist.refl _⟩
   have hmem : ∀ x ∈ Ω, x ∈ Ω' := fun x hx => List.mem_rotate.mpr hx
@@ -116,7 +116,7 @@ theorem pathsCross_of_crosses {Ω : List ℕ} (hΩ : Ω.Nodup) {P Q : Path} (hP1
     rw [hΩ', CyclicSublist.idxOf_rotate hΩ _ hP1]
     have hi := List.idxOf_lt_length_iff.mpr hP1
     rw [Nat.mod_eq_of_lt hi, show Ω.idxOf P.first + (Ω.length - Ω.idxOf P.first) = Ω.length by
-      omega, Nat.mod_self]
+      wr_omega, Nat.mod_self]
   have hlt : ∀ x ∈ Ω, Ω'.idxOf x < Ω'.length := fun x hx =>
     List.idxOf_lt_length_iff.mpr (hmem x hx)
   have hb : Ω'.idxOf P.last ≠ 0 := fun h0 => hne (by
@@ -134,7 +134,7 @@ theorem pathsCross_of_crosses {Ω : List ℕ} (hΩ : Ω.Nodup) {P Q : Path} (hP1
         · exact hlt c hc
         · exact hlt d hd)
       (fun i j hij => by
-        fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> omega)
+        fin_cases i <;> fin_cases j <;> simp at hij ⊢ <;> wr_omega)
     have heq : (List.ofFn fun i : Fin 4 =>
         Ω'[[Ω'.idxOf a, Ω'.idxOf b, Ω'.idxOf c, Ω'.idxOf d][i.1]'(by simp)]'(by
           fin_cases i
@@ -150,13 +150,13 @@ theorem pathsCross_of_crosses {Ω : List ℕ} (hΩ : Ω.Nodup) {P Q : Path} (hP1
   unfold PathsCross
   rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · rw [ite_eq_left (Nat.pos_of_ne_zero hb)] at h1
-    rw [ite_eq_right (by omega)] at h2
+    rw [ite_eq_right (by wr_omega)] at h2
     left
-    exact ⟨Ω.idxOf P.first, hsub _ _ _ _ hP1 hQ1 hP2 hQ2 (by omega) (by omega) (by omega)⟩
+    exact ⟨Ω.idxOf P.first, hsub _ _ _ _ hP1 hQ1 hP2 hQ2 (by wr_omega) (by wr_omega) (by wr_omega)⟩
   · rw [ite_eq_left (Nat.pos_of_ne_zero hb)] at h1
-    rw [ite_eq_right (by omega)] at h2
+    rw [ite_eq_right (by wr_omega)] at h2
     right
-    exact ⟨Ω.idxOf P.first, hsub _ _ _ _ hP1 hQ2 hP2 hQ1 (by omega) (by omega) (by omega)⟩
+    exact ⟨Ω.idxOf P.first, hsub _ _ _ _ hP1 hQ2 hP2 hQ1 (by wr_omega) (by wr_omega) (by wr_omega)⟩
 
 namespace TracedMap
 
@@ -186,20 +186,20 @@ theorem IsRays.eq_first_of_mem_sites (hCyl : R.IsCylindrical)
       rw [← hIO]
       exact ⟨hlast, hsitesO _ hsite⟩
     obtain ⟨f, hf, hlab⟩ := h0
-    have hdisk := hN.nested ⟨0, hs⟩ ⟨1, by omega⟩ (Fin.mk_lt_mk.mpr Nat.zero_lt_one) f hf
-    have hΓ₁ := T.fullTrace_isCycle hR (hN.grounded ⟨1, by omega⟩)
-      (hN.avoids_center ⟨1, by omega⟩)
+    have hdisk := hN.nested ⟨0, hs⟩ ⟨1, by wr_omega⟩ (Fin.mk_lt_mk.mpr Nat.zero_lt_one) f hf
+    have hΓ₁ := T.fullTrace_isCycle hR (hN.grounded ⟨1, by wr_omega⟩)
+      (hN.avoids_center ⟨1, by wr_omega⟩)
     obtain ⟨-, -, hIO1, -, -, -, hsitesO1, -, -⟩ :=
-      T.inner_outer_partition hR hCyl arcChoice hΓ₁ (hN.separates ⟨1, by omega⟩)
+      T.inner_outer_partition hR hCyl arcChoice hΓ₁ (hN.separates ⟨1, by wr_omega⟩)
     have h1 : (P c).last ∈ T.trackNodes
-        (T.fullTrace hR (hN.grounded ⟨1, by omega⟩) (hN.avoids_center ⟨1, by omega⟩)) := by
+        (T.fullTrace hR (hN.grounded ⟨1, by wr_omega⟩) (hN.avoids_center ⟨1, by wr_omega⟩)) := by
       rw [← hIO1]
       exact ⟨Or.inr ⟨f, hlab, hdisk⟩, hsitesO1 _ hsite⟩
     have hC0 := T.trackNodes_fullTrace_subset hR (hN.grounded ⟨0, hs⟩)
       (hN.avoids_center ⟨0, hs⟩) ⟨f, hf, hlab⟩
-    have hC1 := T.trackNodes_fullTrace_subset hR (hN.grounded ⟨1, by omega⟩)
-      (hN.avoids_center ⟨1, by omega⟩) h1
-    exact Set.disjoint_left.mp (hN.disjoint ⟨0, hs⟩ ⟨1, by omega⟩
+    have hC1 := T.trackNodes_fullTrace_subset hR (hN.grounded ⟨1, by wr_omega⟩)
+      (hN.avoids_center ⟨1, by wr_omega⟩) h1
+    exact Set.disjoint_left.mp (hN.disjoint ⟨0, hs⟩ ⟨1, by wr_omega⟩
       (fun he => by simp [Fin.ext_iff] at he)) hC0 hC1
   · exact absurd hsite (hinner v h)
 
@@ -254,11 +254,11 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
     (hQ_ends : ∀ q, ((Q q).first = e (pA q) ∧ (Q q).last = e (pB q)) ∨
       ((Q q).first = e (pB q) ∧ (Q q).last = e (pA q)))
     {rs : List Path} (hrs : ∀ ρ ∈ rs, ∃ c : Fin K, c.1 < t ∧ ρ = P c)
-    (hcot : IsCoterminal (List.ofFn Q) rs (T.ringOuter hR arcChoice hN ⟨t, by omega⟩)) :
+    (hcot : IsCoterminal (List.ofFn Q) rs (T.ringOuter hR arcChoice hN ⟨t, by wr_omega⟩)) :
     ∃ L, IsRayLinkage S P (List.ofFn fun q => ((pA q).1, (pB q).1)) L
-      (T.ringOuter hR arcChoice hN ⟨t + 4 * k + 1, by omega⟩) := by
+      (T.ringOuter hR arcChoice hN ⟨t + 4 * k + 1, by wr_omega⟩) := by
   classical
-  have hs2 : 2 ≤ s := by omega
+  have hs2 : 2 ≤ s := by wr_omega
   have he_inj : Function.Injective e := List.nodup_ofFn.mp (he.nodup hS.2.1)
   have hpne : ∀ q, pA q ≠ pB q := fun q h =>
     (hpm.1 _ (List.mem_ofFn.mpr ⟨q, rfl⟩)).2.2 (congrArg Fin.val h)
@@ -283,9 +283,9 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
     obtain rfl := hPinj _ _ hc'
     exact ⟨c, hc't, hc, hcj⟩
   choose oldC holdt holdrs holdfirst using hold
-  let P' : Fin t → Path := fun i => P ⟨i.1, by omega⟩
+  let P' : Fin t → Path := fun i => P ⟨i.1, by wr_omega⟩
   let oldSel : Fin (2 * k) → Fin t := fun j => ⟨(oldC j).1, holdt j⟩
-  let newSel : Fin (2 * k) → Fin t := fun j => ⟨j.1, by omega⟩
+  let newSel : Fin (2 * k) → Fin t := fun j => ⟨j.1, by wr_omega⟩
   -- The paths oriented from `e (pA q)` to `e (pB q)`.
   let Q'' : Fin k → Path := fun q => if (Q q).first = e (pA q) then Q q else (Q q).reverse
   have hQ''_ends : ∀ q, (Q'' q).first = e (pA q) ∧ (Q'' q).last = e (pB q) := by
@@ -336,12 +336,12 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
     · intro hx
       obtain ⟨c, hct, rfl⟩ := hrs x hx
       have hsite := hP.first_mem_sites c
-      have hΓ := T.fullTrace_isCycle hR (hN.grounded ⟨t, by omega⟩)
-        (hN.avoids_center ⟨t, by omega⟩)
+      have hΓ := T.fullTrace_isCycle hR (hN.grounded ⟨t, by wr_omega⟩)
+        (hN.avoids_center ⟨t, by wr_omega⟩)
       obtain ⟨-, -, -, -, -, -, hsitesO, -, -⟩ :=
-        T.inner_outer_partition hR hCyl arcChoice hΓ (hN.separates ⟨t, by omega⟩)
+        T.inner_outer_partition hR hCyl arcChoice hΓ (hN.separates ⟨t, by wr_omega⟩)
       have hv : (P c).first ∈ (unionPaths (List.ofFn Q)).verts ∩
-          (T.ringOuter hR arcChoice hN ⟨t, by omega⟩).verts := by
+          (T.ringOuter hR arcChoice hN ⟨t, by wr_omega⟩).verts := by
         rw [hcot.1]
         exact ⟨⟨P c, hx, Path.first_mem_verts (hP.isPath c).1⟩, hsitesO _ hsite⟩
       obtain ⟨f, hf, hvf⟩ := hv.1
@@ -358,8 +358,8 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
       obtain ⟨j, hj⟩ := hend
       have hcj : c = oldC j := hP.first_injective (hj.trans (holdfirst j))
       exact List.mem_ofFn.mpr ⟨j, by rw [hcj]⟩
-  have hb : t + (s - t) ≤ s := by omega
-  have hst' : 0 < s - t := by omega
+  have hb : t + (s - t) ≤ s := by wr_omega
+  have hst' : 0 < s - t := by wr_omega
   have hN' := hN.shift t (s - t) hb
   have hold_cyc : CyclicSublist (List.ofFn fun i => (P' (oldSel i)).first) S.sites := by
     have : (List.ofFn fun i => (P' (oldSel i)).first) = List.ofFn e :=
@@ -369,14 +369,14 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
   have hnew_cyc : CyclicSublist (List.ofFn fun i => (P' (newSel i)).first) S.sites := by
     refine CyclicSublist.of_sublist_left ?_ hP.2.2
     have hsub := ofFn_getElem_sublist (xs := List.ofFn fun i : Fin K => (P i).first)
-      (fun i : Fin (2 * k) => i.1) (fun i => by simp; omega) (fun i j hij => hij)
+      (fun i : Fin (2 * k) => i.1) (fun i => by simp; wr_omega) (fun i j hij => hij)
     have : (List.ofFn fun i : Fin (2 * k) =>
-        (List.ofFn fun i : Fin K => (P i).first)[i.1]'(by simp; omega)) =
+        (List.ofFn fun i : Fin K => (P i).first)[i.1]'(by simp; wr_omega)) =
         List.ofFn fun i => (P' (newSel i)).first := by
       simp [P', newSel]
     rwa [this] at hsub
   obtain ⟨Q', hQ'path, hQ'disj, hQ'ends, hQ'cot⟩ :=
-    ktw_lemma_4_6 T hS hR hCyl arcChoice hN' hk (by omega) h4k P'
+    ktw_lemma_4_6 T hS hR hCyl arcChoice hN' hk (by wr_omega) h4k P'
       (fun c => IsOrthogonal.shift arcChoice hs hN (hP.1 _) t (s - t) hst' hb)
       (fun c₁ c₂ hne => hP.2.1 _ _ (fun h => hne (Fin.ext (by
         have := congrArg Fin.val h; exact this))))
@@ -393,26 +393,26 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
     simp only [selectedRays, List.mem_flatMap, List.mem_ofFn]
     constructor
     · rintro ⟨_, ⟨q, rfl⟩, hx⟩
-      rw [dite_eq_left ⟨by omega, by omega⟩] at hx
+      rw [dite_eq_left ⟨by wr_omega, by wr_omega⟩] at hx
       rcases List.mem_pair.mp hx with rfl | rfl
       · exact ⟨pA q, rfl⟩
       · exact ⟨pB q, rfl⟩
     · rintro ⟨j, rfl⟩
       obtain ⟨q, hq⟩ := hcover j
       refine ⟨_, ⟨q, rfl⟩, ?_⟩
-      rw [dite_eq_left ⟨by omega, by omega⟩]
+      rw [dite_eq_left ⟨by wr_omega, by wr_omega⟩]
       rcases hq with rfl | rfl
       · exact List.mem_cons_self ..
       · exact List.mem_cons_of_mem _ (List.mem_singleton_self _)
   have hfirst : ∀ (j : Fin (2 * k)),
       (List.ofFn fun i : Fin K => (P i).first).getD j.1 0 = (P' (newSel j)).first := by
     intro j
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_ofFn]
   have hget : ∀ a (ha : a < k), (List.ofFn Q').getD a ⟨[], []⟩ = Q' ⟨a, ha⟩ := fun a ha => by
     rw [List.getD_eq_getElem _ _ (by simpa using ha), List.getElem_ofFn]
   refine ⟨List.ofFn Q', ⟨fun q hq => ?_, hpm.2⟩, ⟨by simp, fun a ha => ?_, ?_⟩, ?_, ?_⟩
   · obtain ⟨h1, h2, h3⟩ := hpm.1 q hq
-    exact ⟨by omega, by omega, h3⟩
+    exact ⟨by wr_omega, by wr_omega, h3⟩
   · have ha' : a < k := by simpa using ha
     simp only [List.getElem_ofFn]
     rw [hget a ha']
@@ -431,10 +431,10 @@ theorem rotate_linkage (hS : S.IsValid) (hCyl : R.IsCylindrical)
     exact (hQ'path ⟨a, ha⟩).2 v hv
   · unfold IsCoterminal
     rw [unionPaths_congr hsel]
-    have hring : (⟨t + (4 * k + 1), by omega⟩ : Fin s) = ⟨t + 4 * k + 1, by omega⟩ :=
+    have hring : (⟨t + (4 * k + 1), by wr_omega⟩ : Fin s) = ⟨t + 4 * k + 1, by wr_omega⟩ :=
       Fin.ext (Nat.add_assoc t (4 * k) 1).symm
     have h := hQ'cot
-    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t + (4 * k + 1), by omega⟩) at h
+    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t + (4 * k + 1), by wr_omega⟩) at h
     rw [hring] at h
     exact h
 
@@ -444,11 +444,11 @@ end TracedMap
 
 /-- The ends of a crosscap letter of width `r`: `x_0, …, x_{r-1}, y_0, …, y_{r-1}`. -/
 private def crosscapEnd {r : ℕ} (x y : Fin r → ℕ) (j : Fin (2 * r)) : ℕ :=
-  if h : j.1 < r then x ⟨j.1, h⟩ else y ⟨j.1 - r, by have := j.2; omega⟩
+  if h : j.1 < r then x ⟨j.1, h⟩ else y ⟨j.1 - r, by have := j.2; wr_omega⟩
 
 private theorem ofFn_crosscapEnd {r : ℕ} (x y : Fin r → ℕ) :
     List.ofFn (crosscapEnd x y) = List.ofFn x ++ List.ofFn y := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 h2
   simp only [List.getElem_ofFn, crosscapEnd, List.getElem_append, List.length_ofFn]
 
@@ -456,53 +456,53 @@ private theorem ofFn_crosscapEnd {r : ℕ} (x y : Fin r → ℕ) :
 `xa_0, …, xa_{r-1}, xb_0, …, xb_{r-1}, ya_{r-1}, …, ya_0, yb_{r-1}, …, yb_0`. -/
 private def handleEnd {r : ℕ} (xa ya xb yb : Fin r → ℕ) (j : Fin (2 * (2 * r))) : ℕ :=
   if h : j.1 < r then xa ⟨j.1, h⟩
-  else if h' : j.1 < 2 * r then xb ⟨j.1 - r, by omega⟩
-  else if h'' : j.1 < 3 * r then ya ⟨3 * r - 1 - j.1, by omega⟩
-  else yb ⟨4 * r - 1 - j.1, by have := j.2; omega⟩
+  else if h' : j.1 < 2 * r then xb ⟨j.1 - r, by wr_omega⟩
+  else if h'' : j.1 < 3 * r then ya ⟨3 * r - 1 - j.1, by wr_omega⟩
+  else yb ⟨4 * r - 1 - j.1, by have := j.2; wr_omega⟩
 
 private theorem ofFn_handleEnd {r : ℕ} (xa ya xb yb : Fin r → ℕ) :
     List.ofFn (handleEnd xa ya xb yb) =
       List.ofFn xa ++ List.ofFn xb ++ (List.ofFn ya).reverse ++ (List.ofFn yb).reverse := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 h2
   have hi4 : i < 4 * r := by simpa [show 2 * (2 * r) = 4 * r by ring] using h1
   simp only [List.getElem_ofFn, handleEnd, List.getElem_append, List.length_ofFn,
     List.length_append, List.length_reverse, List.getElem_reverse]
   by_cases ha : i < r
-  · simp [ha, show i < r + r by omega, show i < r + r + r by omega]
+  · simp [ha, show i < r + r by wr_omega, show i < r + r + r by wr_omega]
   by_cases hb : i < 2 * r
-  · simp [ha, hb, show i < r + r by omega, show i < r + r + r by omega]
+  · simp [ha, hb, show i < r + r by wr_omega, show i < r + r + r by wr_omega]
   by_cases hc : i < 3 * r
-  · simp only [ha, hb, hc, dite_false, dite_true, show ¬ i < r + r by omega,
-      show i < r + r + r by omega]
+  · simp only [ha, hb, hc, dite_false, dite_true, show ¬ i < r + r by wr_omega,
+      show i < r + r + r by wr_omega]
     congr 1
     ext
     simp only
-    omega
-  · simp only [ha, hb, hc, dite_false, show ¬ i < r + r by omega,
-      show ¬ i < r + r + r by omega]
+    wr_omega
+  · simp only [ha, hb, hc, dite_false, show ¬ i < r + r by wr_omega,
+      show ¬ i < r + r + r by wr_omega]
     congr 1
     ext
     simp only
-    omega
+    wr_omega
 
 private theorem surfaceWordPairs_crosscap (r : ℕ) :
     surfaceWordPairs [.crosscap] r =
-      List.ofFn fun q : Fin r => (q.1, (⟨r + q.1, by omega⟩ : Fin (2 * r)).1) := by
+      List.ofFn fun q : Fin r => (q.1, (⟨r + q.1, by wr_omega⟩ : Fin (2 * r)).1) := by
   apply List.ext_getElem (by simp [surfaceWordPairs, surfaceWordPairsAux])
   intro i h1 h2
   simp [surfaceWordPairs, surfaceWordPairsAux]
 
 /-- The partner of path `q` of a handle letter of width `r`. -/
 private def handlePartner {r : ℕ} (q : Fin (2 * r)) : Fin (2 * (2 * r)) :=
-  if h : q.1 < r then ⟨3 * r - 1 - q.1, by have := q.2; omega⟩
-  else ⟨5 * r - 1 - q.1, by have := q.2; omega⟩
+  if h : q.1 < r then ⟨3 * r - 1 - q.1, by have := q.2; wr_omega⟩
+  else ⟨5 * r - 1 - q.1, by have := q.2; wr_omega⟩
 
 private theorem surfaceWordPairs_handle (r : ℕ) :
     surfaceWordPairs [.handle] r =
       List.ofFn fun q : Fin (2 * r) =>
-        ((⟨q.1, by omega⟩ : Fin (2 * (2 * r))).1, (handlePartner q).1) := by
-  apply List.ext_getElem (by simp [surfaceWordPairs, surfaceWordPairsAux]; omega)
+        ((⟨q.1, by wr_omega⟩ : Fin (2 * (2 * r))).1, (handlePartner q).1) := by
+  apply List.ext_getElem (by simp [surfaceWordPairs, surfaceWordPairsAux]; wr_omega)
   intro i h1 h2
   have hi : i < 2 * r := by simpa using h2
   simp only [surfaceWordPairs, surfaceWordPairsAux, List.append_nil, List.getElem_append,
@@ -511,26 +511,26 @@ private theorem surfaceWordPairs_handle (r : ℕ) :
   by_cases ha : i < r
   · simp [ha]
   · simp only [ha, dite_false, Prod.mk.injEq]
-    omega
+    wr_omega
 
 private theorem handleEnd_xa {r : ℕ} (xa ya xb yb : Fin r → ℕ) (j : Fin (2 * (2 * r)))
     (h : j.1 < r) : handleEnd xa ya xb yb j = xa ⟨j.1, h⟩ := by
   simp [handleEnd, h]
 
 private theorem handleEnd_xb {r : ℕ} (xa ya xb yb : Fin r → ℕ) (j : Fin (2 * (2 * r)))
-    (h1 : r ≤ j.1) (h2 : j.1 < 2 * r) : handleEnd xa ya xb yb j = xb ⟨j.1 - r, by omega⟩ := by
-  simp [handleEnd, h2, show ¬ j.1 < r by omega]
+    (h1 : r ≤ j.1) (h2 : j.1 < 2 * r) : handleEnd xa ya xb yb j = xb ⟨j.1 - r, by wr_omega⟩ := by
+  simp [handleEnd, h2, show ¬ j.1 < r by wr_omega]
 
 private theorem handleEnd_ya {r : ℕ} (xa ya xb yb : Fin r → ℕ) (j : Fin (2 * (2 * r)))
     (h1 : 2 * r ≤ j.1) (h2 : j.1 < 3 * r) :
-    handleEnd xa ya xb yb j = ya ⟨3 * r - 1 - j.1, by omega⟩ := by
-  simp [handleEnd, h2, show ¬ j.1 < r by omega, show ¬ j.1 < 2 * r by omega]
+    handleEnd xa ya xb yb j = ya ⟨3 * r - 1 - j.1, by wr_omega⟩ := by
+  simp [handleEnd, h2, show ¬ j.1 < r by wr_omega, show ¬ j.1 < 2 * r by wr_omega]
 
 private theorem handleEnd_yb {r : ℕ} (xa ya xb yb : Fin r → ℕ) (j : Fin (2 * (2 * r)))
     (h1 : 3 * r ≤ j.1) :
-    handleEnd xa ya xb yb j = yb ⟨4 * r - 1 - j.1, by have := j.2; omega⟩ := by
-  simp [handleEnd, show ¬ j.1 < r by omega, show ¬ j.1 < 2 * r by omega,
-    show ¬ j.1 < 3 * r by omega]
+    handleEnd xa ya xb yb j = yb ⟨4 * r - 1 - j.1, by have := j.2; wr_omega⟩ := by
+  simp [handleEnd, show ¬ j.1 < r by wr_omega, show ¬ j.1 < 2 * r by wr_omega,
+    show ¬ j.1 < 3 * r by wr_omega]
 
 private theorem handlePartner_val {r : ℕ} (q : Fin (2 * r)) :
     (handlePartner q).1 = if q.1 < r then 3 * r - 1 - q.1 else 5 * r - 1 - q.1 := by
@@ -554,15 +554,15 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
     (hP : T.IsRays hR arcChoice hN hs P) {p r B t : ℕ} (hp : 5 ≤ p) (hr : 4 ≤ r)
     (hB : crossingBudget p r ≤ B) (hKp : ¬ (completeGraph p).HasMinor S.graph)
     (h8r : 8 * r ≤ t) (htK : t ≤ K) (hts : t + 4 * p ^ 2 < s) (hts' : t + 8 * r + 2 ≤ s)
-    (hcross : HasDisjointCrossingPairs S (fun i : Fin t => P ⟨i.1, by omega⟩)
-      (T.ringOuter hR arcChoice hN ⟨t - 1, by omega⟩) B) :
+    (hcross : HasDisjointCrossingPairs S (fun i : Fin t => P ⟨i.1, by wr_omega⟩)
+      (T.ringOuter hR arcChoice hN ⟨t - 1, by wr_omega⟩) B) :
     ∃ (ℓ : SurfaceLetter) (L : List Path), IsRayLinkage S P (surfaceWordPairs [ℓ] r) L
-      (T.ringOuter hR arcChoice hN ⟨t + 8 * r + 1, by omega⟩) := by
+      (T.ringOuter hR arcChoice hN ⟨t + 8 * r + 1, by wr_omega⟩) := by
   classical
-  have hs2 : 2 ≤ s := by omega
+  have hs2 : 2 ≤ s := by wr_omega
   have hΩ : S.sites.Nodup := hS.2.1
   obtain ⟨Q₁, Q₂, sel, hsel, hQ, hcr, hcot⟩ := hcross
-  let P85 : Fin (4 * B) → Path := fun i => P ⟨(sel i).1, by omega⟩
+  let P85 : Fin (4 * B) → Path := fun i => P ⟨(sel i).1, by wr_omega⟩
   obtain ⟨hQpath, hQdisj, A, A', hA, hA', hAA', hQends⟩ := id hQ
   have hendsQ : ∀ f ∈ List.ofFn Q₁ ++ List.ofFn Q₂,
       f.first ∈ S.sites ∧ f.last ∈ S.sites ∧ f.first ≠ f.last := by
@@ -604,35 +604,35 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
     exact pathsCross_of_crosses hΩ (hendsQ _ hf1).1 (hendsQ _ hf1).2.1 (hendsQ _ hf2).1
       (hendsQ _ hf2).2.1 (hendsQ _ hf1).2.2 (hcr i)
   have hlenQ : (List.ofFn Q₁ ++ List.ofFn Q₂).length = B + B := by simp
-  have hrings : (⟨t - 1, by omega⟩ : Fin s).1 + 4 * p ^ 2 + 1 < s := by
+  have hrings : (⟨t - 1, by wr_omega⟩ : Fin s).1 + 4 * p ^ 2 + 1 < s := by
     show t - 1 + 4 * p ^ 2 + 1 < s
-    omega
+    wr_omega
   -- The chosen radial paths lie among the first `t` radial paths.
   have hrs : ∀ {m : ℕ} (rad : Fin m → Fin (4 * B)), ∀ ρ ∈ List.ofFn fun j => P85 (rad j),
       ∃ c : Fin K, c.1 < t ∧ ρ = P c := by
     intro m rad ρ hρ
     obtain ⟨j, rfl⟩ := List.mem_ofFn.mp hρ
     exact ⟨_, (sel (rad j)).2, rfl⟩
-  have hring : ∀ (h : t - 1 + 1 < s), (⟨t - 1 + 1, h⟩ : Fin s) = ⟨t, by omega⟩ :=
-    fun h => Fin.ext (show t - 1 + 1 = t by omega)
-  rcases lemma_10_5 T hS hR hCyl arcChoice hp hr hN ⟨t - 1, by omega⟩ hrings P85
+  have hring : ∀ (h : t - 1 + 1 < s), (⟨t - 1 + 1, h⟩ : Fin s) = ⟨t, by wr_omega⟩ :=
+    fun h => Fin.ext (show t - 1 + 1 = t by wr_omega)
+  rcases lemma_10_5 T hS hR hCyl arcChoice hp hr hN ⟨t - 1, by wr_omega⟩ hrings P85
       (fun c => hP.1 _)
       (fun c₁ c₂ hne => hP.2.1 _ _ (fun h => hne (hsel (Fin.ext (by
         have := congrArg Fin.val h; exact this)))))
       hQ hQ_ends_in_P hcot hB
-      (fun i => ⟨i.1, by simp only [List.length_append, List.length_ofFn]; omega⟩)
-      (fun i => ⟨B + i.1, by simp only [List.length_append, List.length_ofFn]; omega⟩)
-      ⟨fun i h => by have := congrArg Fin.val h; simp only at this; omega,
+      (fun i => ⟨i.1, by simp only [List.length_append, List.length_ofFn]; wr_omega⟩)
+      (fun i => ⟨B + i.1, by simp only [List.length_append, List.length_ofFn]; wr_omega⟩)
+      ⟨fun i h => by have := congrArg Fin.val h; simp only at this; wr_omega,
         fun i j h => Fin.ext (by have := congrArg Fin.val h; simpa using this),
-        fun i j h => Fin.ext (by have := congrArg Fin.val h; simp only at this; omega),
-        fun i j h => by have := congrArg Fin.val h; simp only at this; omega⟩
+        fun i j h => Fin.ext (by have := congrArg Fin.val h; simp only at this; wr_omega),
+        fun i j h => by have := congrArg Fin.val h; simp only at this; wr_omega⟩
       (fun i => by
-        have h1 : (List.ofFn Q₁ ++ List.ofFn Q₂)[i.1]'(by rw [hlenQ]; omega) = Q₁ i := by
+        have h1 : (List.ofFn Q₁ ++ List.ofFn Q₂)[i.1]'(by rw [hlenQ]; wr_omega) = Q₁ i := by
           simp
-        have h2 : (List.ofFn Q₁ ++ List.ofFn Q₂)[B + i.1]'(by rw [hlenQ]; omega) = Q₂ i := by
+        have h2 : (List.ofFn Q₁ ++ List.ofFn Q₂)[B + i.1]'(by rw [hlenQ]; wr_omega) = Q₂ i := by
           simp
-        show PathsCross S.sites ((List.ofFn Q₁ ++ List.ofFn Q₂)[i.1]'(by rw [hlenQ]; omega))
-          ((List.ofFn Q₁ ++ List.ofFn Q₂)[B + i.1]'(by rw [hlenQ]; omega))
+        show PathsCross S.sites ((List.ofFn Q₁ ++ List.ofFn Q₂)[i.1]'(by rw [hlenQ]; wr_omega))
+          ((List.ofFn Q₁ ++ List.ofFn Q₂)[B + i.1]'(by rw [hlenQ]; wr_omega))
         rw [h1, h2]
         exact hcross' i) 0 with
     hK | ⟨idx, radSel, hidx, -, hlet, hcot'⟩ | ⟨idxA, idxB, radSel, hiA, hiB, hAB, -, hlet, hcot'⟩
@@ -644,36 +644,36 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
     have hbc : SurfaceWord.blockCount [.crosscap] * r = 2 * r := by
       rw [SurfaceWord.blockCount_singleton]; simp [letterFamilies]
     rw [hbc, surfaceWordPairs_crosscap] at hpm
-    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t - 1 + 1, by omega⟩) at hcot'
+    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t - 1 + 1, by wr_omega⟩) at hcot'
     rw [hring] at hcot'
-    obtain ⟨L, hL⟩ := rotate_linkage hS hCyl hP (t := t) (k := r) (by omega) (by omega) htK
-      (by omega) (crosscapEnd x y) (by rw [ofFn_crosscapEnd]; exact ⟨_, hsub⟩)
-      (fun q => ⟨q.1, by omega⟩) (fun q => ⟨r + q.1, by omega⟩) hpm
+    obtain ⟨L, hL⟩ := rotate_linkage hS hCyl hP (t := t) (k := r) (by wr_omega) (by wr_omega) htK
+      (by wr_omega) (crosscapEnd x y) (by rw [ofFn_crosscapEnd]; exact ⟨_, hsub⟩)
+      (fun q => ⟨q.1, by wr_omega⟩) (fun q => ⟨r + q.1, by wr_omega⟩) hpm
       (fun j => if hj : j.1 < r then ⟨⟨j.1, hj⟩, Or.inl (Fin.ext rfl)⟩
-        else ⟨⟨j.1 - r, by omega⟩, Or.inr (Fin.ext (by show r + (j.1 - r) = j.1; omega))⟩)
+        else ⟨⟨j.1 - r, by wr_omega⟩, Or.inr (Fin.ext (by show r + (j.1 - r) = j.1; wr_omega))⟩)
       Qc (fun q => hQpath _ (List.getElem_mem _))
       (fun q₁ q₂ hne => Set.disjoint_left.mpr fun v h1 h2 =>
         hQdisj (idx q₁) (idx q₂) (hidx.ne hne) v h1 h2)
       (fun q => by
-        have hcx : crosscapEnd x y ⟨q.1, by omega⟩ = x q := by simp [crosscapEnd]
-        have hcy : crosscapEnd x y ⟨r + q.1, by omega⟩ = y q := by simp [crosscapEnd]
+        have hcx : crosscapEnd x y ⟨q.1, by wr_omega⟩ = x q := by simp [crosscapEnd]
+        have hcy : crosscapEnd x y ⟨r + q.1, by wr_omega⟩ = y q := by simp [crosscapEnd]
         have := hxy q
         rw [← hcx, ← hcy] at this
         exact this)
       (hrs radSel) hcot'
     refine ⟨.crosscap, L, ?_⟩
     rw [surfaceWordPairs_crosscap]
-    exact hL.mono (ringOuter_anti arcChoice hN (Fin.mk_le_mk.mpr (by omega)))
+    exact hL.mono (ringOuter_anti arcChoice hN (Fin.mk_le_mk.mpr (by wr_omega)))
   · -- A handle letter.
     obtain ⟨xa, ya, xb, yb, hxa, hxb, hsub⟩ := hlet
     let Lq := List.ofFn Q₁ ++ List.ofFn Q₂
     let Qh : Fin (2 * r) → Path := fun q =>
-      if h : q.1 < r then Lq[idxA ⟨q.1, h⟩] else Lq[idxB ⟨q.1 - r, by omega⟩]
+      if h : q.1 < r then Lq[idxA ⟨q.1, h⟩] else Lq[idxB ⟨q.1 - r, by wr_omega⟩]
     have hpm := isPartialMatching_surfaceWordPairs [.handle] r
     have hbc : SurfaceWord.blockCount [.handle] * r = 2 * (2 * r) := by
       rw [SurfaceWord.blockCount_singleton]; simp [letterFamilies]; ring
     rw [hbc, surfaceWordPairs_handle] at hpm
-    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t - 1 + 1, by omega⟩) at hcot'
+    change IsCoterminal _ _ (T.ringOuter hR arcChoice hN ⟨t - 1 + 1, by wr_omega⟩) at hcot'
     rw [hring] at hcot'
     have hQh_mem : ∀ q, Qh q ∈ Lq := by
       intro q
@@ -681,7 +681,7 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
       · simp only [Qh, dite_eq_left h]; exact List.getElem_mem _
       · simp only [Qh, dite_eq_right h]; exact List.getElem_mem _
     have hcot'' : IsCoterminal (List.ofFn Qh) (List.ofFn fun j => P85 (radSel j))
-        (T.ringOuter hR arcChoice hN ⟨t, by omega⟩) := by
+        (T.ringOuter hR arcChoice hN ⟨t, by wr_omega⟩) := by
       unfold IsCoterminal
       rw [unionPaths_congr (l₂ := List.ofFn (fun i => Lq[idxA i]) ++
         List.ofFn (fun i => Lq[idxB i])) (fun f => ?_)]
@@ -691,25 +691,25 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
       · rintro ⟨q, rfl⟩
         by_cases h : q.1 < r
         · exact Or.inl ⟨⟨q.1, h⟩, by simp only [Qh, dite_eq_left h]⟩
-        · exact Or.inr ⟨⟨q.1 - r, by omega⟩, by simp only [Qh, dite_eq_right h]⟩
+        · exact Or.inr ⟨⟨q.1 - r, by wr_omega⟩, by simp only [Qh, dite_eq_right h]⟩
       · rintro (⟨i, rfl⟩ | ⟨i, rfl⟩)
-        · exact ⟨⟨i.1, by omega⟩, by simp [Qh]⟩
-        · refine ⟨⟨r + i.1, by omega⟩, ?_⟩
+        · exact ⟨⟨i.1, by wr_omega⟩, by simp [Qh]⟩
+        · refine ⟨⟨r + i.1, by wr_omega⟩, ?_⟩
           simp [Qh]
-    obtain ⟨L, hL⟩ := rotate_linkage hS hCyl hP (t := t) (k := 2 * r) (by omega) (by omega)
-      htK (by omega) (handleEnd xa ya xb yb) (by rw [ofFn_handleEnd]; exact ⟨_, hsub⟩)
-      (fun q => ⟨q.1, by omega⟩) handlePartner hpm
+    obtain ⟨L, hL⟩ := rotate_linkage hS hCyl hP (t := t) (k := 2 * r) (by wr_omega) (by wr_omega)
+      htK (by wr_omega) (handleEnd xa ya xb yb) (by rw [ofFn_handleEnd]; exact ⟨_, hsub⟩)
+      (fun q => ⟨q.1, by wr_omega⟩) handlePartner hpm
       (fun j => by
         by_cases h1 : j.1 < 2 * r
         · exact ⟨⟨j.1, h1⟩, Or.inl (Fin.ext rfl)⟩
         by_cases h2 : j.1 < 3 * r
-        · refine ⟨⟨3 * r - 1 - j.1, by omega⟩, Or.inr (Fin.ext ?_)⟩
+        · refine ⟨⟨3 * r - 1 - j.1, by wr_omega⟩, Or.inr (Fin.ext ?_)⟩
           rw [handlePartner_val]
-          split_ifs with hc <;> simp only at hc ⊢ <;> omega
-        · refine ⟨⟨5 * r - 1 - j.1, by omega⟩, Or.inr (Fin.ext ?_)⟩
+          split_ifs with hc <;> simp only at hc ⊢ <;> wr_omega
+        · refine ⟨⟨5 * r - 1 - j.1, by wr_omega⟩, Or.inr (Fin.ext ?_)⟩
           rw [handlePartner_val]
           have := j.2
-          split_ifs <;> simp only at * <;> omega)
+          split_ifs <;> simp only at * <;> wr_omega)
       Qh (fun q => hQpath _ (hQh_mem q))
       (fun q₁ q₂ hne => by
         refine Set.disjoint_left.mpr fun v h1 h2 => ?_
@@ -723,41 +723,41 @@ theorem miss_letter (hS : S.IsValid) (hCyl : R.IsCylindrical)
           exact hQdisj _ _ (fun h => hAB _ _ h.symm) v h1 h2
         · simp only [Qh, dite_eq_right ha, dite_eq_right hb] at h1 h2
           exact hQdisj _ _ (hiB.ne fun h => hne (Fin.ext (by
-            have := congrArg Fin.val h; simp at this; omega))) v h1 h2)
+            have := congrArg Fin.val h; simp at this; wr_omega))) v h1 h2)
       (fun q => by
         by_cases h : q.1 < r
-        · have he1 : handleEnd xa ya xb yb ⟨q.1, by omega⟩ = xa ⟨q.1, h⟩ :=
+        · have he1 : handleEnd xa ya xb yb ⟨q.1, by wr_omega⟩ = xa ⟨q.1, h⟩ :=
             handleEnd_xa _ _ _ _ _ h
           have he2 : handleEnd xa ya xb yb (handlePartner q) = ya ⟨q.1, h⟩ := by
-            rw [show handlePartner q = ⟨3 * r - 1 - q.1, by omega⟩ from
+            rw [show handlePartner q = ⟨3 * r - 1 - q.1, by wr_omega⟩ from
               Fin.ext (by rw [handlePartner_val, ite_eq_left h])]
-            rw [handleEnd_ya _ _ _ _ _ (by simp only; omega) (by simp only; omega)]
+            rw [handleEnd_ya _ _ _ _ _ (by simp only; wr_omega) (by simp only; wr_omega)]
             congr 1
             ext
             simp only
-            omega
+            wr_omega
           have := hxa ⟨q.1, h⟩
           simp only [Qh, dite_eq_left h]
           rw [he1, he2]
           exact this
-        · have he1 : handleEnd xa ya xb yb ⟨q.1, by omega⟩ = xb ⟨q.1 - r, by omega⟩ :=
-            handleEnd_xb _ _ _ _ _ (by simp only; omega) (by simp only; omega)
-          have he2 : handleEnd xa ya xb yb (handlePartner q) = yb ⟨q.1 - r, by omega⟩ := by
-            rw [show handlePartner q = ⟨5 * r - 1 - q.1, by omega⟩ from
+        · have he1 : handleEnd xa ya xb yb ⟨q.1, by wr_omega⟩ = xb ⟨q.1 - r, by wr_omega⟩ :=
+            handleEnd_xb _ _ _ _ _ (by simp only; wr_omega) (by simp only; wr_omega)
+          have he2 : handleEnd xa ya xb yb (handlePartner q) = yb ⟨q.1 - r, by wr_omega⟩ := by
+            rw [show handlePartner q = ⟨5 * r - 1 - q.1, by wr_omega⟩ from
               Fin.ext (by rw [handlePartner_val, ite_eq_right h])]
-            rw [handleEnd_yb _ _ _ _ _ (by simp only; omega)]
+            rw [handleEnd_yb _ _ _ _ _ (by simp only; wr_omega)]
             congr 1
             ext
             simp only
-            omega
-          have := hxb ⟨q.1 - r, by omega⟩
+            wr_omega
+          have := hxb ⟨q.1 - r, by wr_omega⟩
           simp only [Qh, dite_eq_right h]
           rw [he1, he2]
           exact this)
       (hrs radSel) hcot''
     refine ⟨.handle, L, ?_⟩
     rw [surfaceWordPairs_handle]
-    have hring' : (⟨t + 4 * (2 * r) + 1, by omega⟩ : Fin s) = ⟨t + 8 * r + 1, by omega⟩ :=
+    have hring' : (⟨t + 4 * (2 * r) + 1, by wr_omega⟩ : Fin s) = ⟨t + 8 * r + 1, by wr_omega⟩ :=
       Fin.ext (by simp only; ring)
     rw [hring'] at hL
     exact hL

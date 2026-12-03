@@ -48,9 +48,9 @@ theorem l108_region_block {h oP v x y : ℕ} {out : List ℕ} (h1 : h + 2 ≤ oP
       Assn.block (oP + out.length) (v - (oP + out.length)) ≤ Assn.block h (v - h) := by
   have e : (h ↦ x) * (h + 1 ↦ y) = Assn.list h [x, y] := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one]
-  rw [e, show v - h = 2 + (oP - (h + 2)) + out.length + (v - (oP + out.length)) by omega]
+  rw [e, show v - h = 2 + (oP - (h + 2)) + out.length + (v - (oP + out.length)) by wr_omega]
   exact surf_block_after (l108_list_after (surf_block_after (Assn.list_le_block rfl) rfl)
-    (by omega)) (by omega)
+    (by wr_omega)) (by wr_omega)
 
 /-! ## The deleted vertices of the parent -/
 
@@ -105,17 +105,17 @@ theorem l108PZ_meets {w : ℕ} {p : Program} {f copyP mapP : ℕ}
   sep_step from (Zl, List.replicate (Zl.length + Z₁.length + Z₂.length) 0, 0, 0, Zl.length)
   rw [List.take_zero, List.nil_append, List.drop_zero, List.take_length, Nat.zero_add,
     List.drop_replicate, show Zl.length + Z₁.length + Z₂.length - Zl.length =
-      Z₁.length + Z₂.length by omega]
+      Z₁.length + Z₂.length by wr_omega]
   sep_step
   obtain rfl : k1 = Z₁.length := by rw [hk1]; simp [encList]
   sep_step from (encList Z₁ ++ B₁, 1, Z₁.length, T₁, Zl, Z₁.length + Z₂.length)
-  rw [l108_drop_one_take, show Z₁.length + Z₂.length - Z₁.length = Z₂.length by omega]
+  rw [l108_drop_one_take, show Z₁.length + Z₂.length - Z₁.length = Z₂.length by wr_omega]
   sep_step
   obtain rfl : k2 = Z₂.length := by rw [hk2]; simp [encList]
   sep_step from (encList Z₂ ++ B₂, 1, Z₂.length, T₂, Zl ++ Z₁.map (T₁.getD · 0), Z₂.length)
   rw [l108_drop_one_take, Nat.sub_self, List.replicate_zero, List.append_nil]
   sep_step
-  all_goals first | omega | (simp [encList]; omega)
+  all_goals first | wr_omega | (simp [encList]; wr_omega)
 
 /-! ## The disk rendition of the result -/
 
@@ -124,9 +124,9 @@ theorem l108_conv_split (d a r : ℕ) : Assn.free d (a + 3 + r) =
     Assn.free d a * (d + a ↦ 0) * (d + a + 1 ↦ 0) * Assn.free (d + a + 2) r *
       (d + a + 2 + r ↦ 0) := by
   have e : ∀ x, Assn.free x 1 = (x ↦ 0) := fun x => by simp [Assn.free]
-  rw [show a + 3 + r = a + 1 + 1 + r + 1 by omega, Assn.free_add', Assn.free_add',
-    Assn.free_add', Assn.free_add', e, e, e, show d + (a + 1 + 1 + r) = d + a + 2 + r by omega,
-    show d + (a + 1 + 1) = d + a + 2 by omega, show d + (a + 1) = d + a + 1 by omega]
+  rw [show a + 3 + r = a + 1 + 1 + r + 1 by wr_omega, Assn.free_add', Assn.free_add',
+    Assn.free_add', Assn.free_add', e, e, e, show d + (a + 1 + 1 + r) = d + a + 2 + r by wr_omega,
+    show d + (a + 1 + 1) = d + a + 2 by wr_omega, show d + (a + 1) = d + a + 1 by wr_omega]
 
 /-- The words of `l108Conv` make the words of the disk rendition. -/
 theorem l108_conv_join (d : ℕ) (E RW : List ℕ) (x y a : ℕ) (ha : a = E.length) :
@@ -134,7 +134,7 @@ theorem l108_conv_join (d : ℕ) (E RW : List ℕ) (x y a : ℕ) (ha : a = E.len
       (d + a + 2 + RW.length ↦ 0) = Assn.list d (E ++ x :: y :: (RW ++ [0])) := by
   subst ha
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one,
-    show d + E.length + 1 + 1 = d + E.length + 2 by omega, mul_assoc]
+    show d + E.length + 1 + 1 = d + E.length + 2 by wr_omega, mul_assoc]
 
 /-- The words of the surface rendition with the map `M`, the cell on the outer face `f` with the
 society vertices `Ω`, and the cells `rest`. -/
@@ -191,50 +191,50 @@ theorem l108Conv_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       21 * (l108SurfW x.1 x.2.1 x.2.2.1 x.2.2.2).length + 100) := by
   sep_enter ⟨M, Ω, f0, rest⟩ with hw hrP hdst
   have hML := surf_encode_length M
-  set W := l108SurfW M Ω f0 rest with hW
-  set RW := rest.flatMap Cell.encode with hRW
+  wr_set W := l108SurfW M Ω f0 rest with hW
+  wr_set RW := rest.flatMap Cell.encode with hRW
   have hWe := l108SurfW_eq M Ω f0 rest
   rw [← hW, ← hRW] at hWe
   have hDe := l108DiskW_eq M f0 rest
   rw [← hRW] at hDe
   have hWl : W.length = 4 * M.F + 1 + 2 * Ω.length + 5 + RW.length := by
-    rw [hWe]; simp; omega
+    rw [hWe]; simp; wr_omega
   have hDl : (l108DiskW M f0 rest).length = 4 * M.F + 1 + 3 + RW.length := by
-    rw [hDe]; simp; omega
+    rw [hDe]; simp; wr_omega
   have hF : W.getD 0 0 = M.F := by
-    rw [hWe, List.getD_append _ _ _ _ (by omega)]
+    rw [hWe, List.getD_append _ _ _ _ (by wr_omega)]
     simp [NodeMap.encode, Map.encode]
   have hnc : W.getD (4 * M.F + 1) 0 = rest.length + 1 := by
-    rw [hWe, List.getD_append_right _ _ _ _ (by omega), show 4 * M.F + 1 - M.encode.length = 0
-      by omega]
+    rw [hWe, List.getD_append_right _ _ _ _ (by wr_omega), show 4 * M.F + 1 - M.encode.length = 0
+      by wr_omega]
     rfl
   have hks : W.getD (4 * M.F + 1 + 1) 0 = Ω.length := by
-    rw [hWe, List.getD_append_right _ _ _ _ (by omega), show 4 * M.F + 1 + 1 - M.encode.length = 1
-      by omega]
+    rw [hWe, List.getD_append_right _ _ _ _ (by wr_omega), show 4 * M.F + 1 + 1 - M.encode.length = 1
+      by wr_omega]
     rfl
-  set P := M.encode ++ [rest.length + 1, Ω.length] ++ Ω ++ [Ω.length] ++ Ω ++ [0, f0] with hP
+  wr_set P := M.encode ++ [rest.length + 1, Ω.length] ++ Ω ++ [Ω.length] ++ Ω ++ [0, f0] with hP
   have hWP : W = P ++ RW := by rw [hWe, hP]; simp
-  have hPl : P.length = 4 * M.F + 1 + 2 * Ω.length + 5 := by rw [hP]; simp; omega
+  have hPl : P.length = 4 * M.F + 1 + 2 * Ω.length + 5 := by rw [hP]; simp; wr_omega
   have hfo : W.getD (4 * M.F + 1 + 2 * Ω.length + 4) 0 = f0 := by
-    rw [hWP, List.getD_append _ _ _ _ (by omega), hP,
-      List.getD_append_right _ _ _ _ (by simp; omega),
+    rw [hWP, List.getD_append _ _ _ _ (by wr_omega), hP,
+      List.getD_append_right _ _ _ _ (by simp; wr_omega),
       show 4 * M.F + 1 + 2 * Ω.length + 4 -
         (M.encode ++ [rest.length + 1, Ω.length] ++ Ω ++ [Ω.length] ++ Ω).length = 1 by
-        simp; omega]
+        simp; wr_omega]
     rfl
   have hhead : (W.drop 0).take (4 * M.F + 1) = M.encode := by
     rw [List.drop_zero, hWe]
-    exact List.take_left' (by omega)
+    exact List.take_left' (by wr_omega)
   have htail : (W.drop (4 * M.F + 1 + 2 * Ω.length + 5)).take
       (W.length - (4 * M.F + 1 + 2 * Ω.length + 5)) = RW := by
     rw [← hPl, hWP, List.drop_left, List.length_append, Nat.add_sub_cancel_left, List.take_length]
   rw [hDl, show 4 * M.F + 1 + 3 + RW.length = 4 * M.F + 1 + 3 + RW.length from rfl,
     l108_conv_split]
-  have e0 : W[0]'(by omega) = M.F := surf_getElem_of_getD hF rfl (by omega)
-  have e1 : W[4 * M.F + 1]'(by omega) = rest.length + 1 := surf_getElem_of_getD hnc rfl (by omega)
-  have e2 : W[4 * M.F + 1 + 1]'(by omega) = Ω.length := surf_getElem_of_getD hks rfl (by omega)
-  have e3 : W[4 * M.F + 1 + 2 * Ω.length + 4]'(by omega) = f0 :=
-    surf_getElem_of_getD hfo rfl (by omega)
+  have e0 : W[0]'(by wr_omega) = M.F := surf_getElem_of_getD hF rfl (by wr_omega)
+  have e1 : W[4 * M.F + 1]'(by wr_omega) = rest.length + 1 := surf_getElem_of_getD hnc rfl (by wr_omega)
+  have e2 : W[4 * M.F + 1 + 1]'(by wr_omega) = Ω.length := surf_getElem_of_getD hks rfl (by wr_omega)
+  have e3 : W[4 * M.F + 1 + 2 * Ω.length + 4]'(by wr_omega) = f0 :=
+    surf_getElem_of_getD hfo rfl (by wr_omega)
   sep_step
   simp only [e0]
   sep_step
@@ -244,7 +244,7 @@ theorem l108Conv_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_step
   obtain rfl : ks = Ω.length := hks_1.trans e2
   sep_step
-  obtain rfl : fo = f0 := hfo_1.trans (surf_getElem_of_getD hfo (by omega) (by omega))
+  obtain rfl : fo = f0 := hfo_1.trans (surf_getElem_of_getD hfo (by wr_omega) (by wr_omega))
   sep_apply (show Assn.free dst (4 * M.F + 1) =
       Assn.list dst (List.replicate (4 * M.F + 1) 0) from rfl)
   sep_step from (W, List.replicate (4 * M.F + 1) 0, 0, 0, 4 * M.F + 1)
@@ -259,9 +259,9 @@ theorem l108Conv_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     W.length - (4 * M.F + 1 + 2 * Ω.length + 5))
   subst hrs
   rw [htail, List.take_zero, List.nil_append, Nat.zero_add,
-    show W.length - (4 * M.F + 1 + 2 * Ω.length + 5) = RW.length by omega, List.drop_replicate,
+    show W.length - (4 * M.F + 1 + 2 * Ω.length + 5) = RW.length by wr_omega, List.drop_replicate,
     Nat.sub_self, List.replicate_zero, List.append_nil]
-  sep_apply (l108_conv_join dst M.encode RW fo rest.length (4 * M.F + 1) (by omega))
+  sep_apply (l108_conv_join dst M.encode RW fo rest.length (4 * M.F + 1) (by wr_omega))
   rw [← hDe]
   sep_step
 

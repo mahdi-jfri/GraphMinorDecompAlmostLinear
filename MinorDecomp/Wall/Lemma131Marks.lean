@@ -88,12 +88,12 @@ public lemma markSliceFold_getD (src : List ℕ) (off val : ℕ) (dst : List ℕ
           List.getElem_set_ne hxm (by simp [hlen, hx]),
           ← List.getD_eq_getElem _ _ (by rw [hlen]; exact hx), ih x hx]
       by_cases hex : ∃ t < m, src.getD (off + t) 0 = x
-      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by omega, h⟩)]
+      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by wr_omega, h⟩)]
       · rw [ite_eq_right hex, ite_eq_right]
         rintro ⟨t, ht, h⟩
         by_cases htm : t = m
         · subst htm; exact hxm h
-        · exact hex ⟨t, by omega, h⟩
+        · exact hex ⟨t, by wr_omega, h⟩
 
 public lemma markMappedFold_length (src : List ℕ) (off : ℕ) (mapTbl : List ℕ) (val : ℕ)
     (dst : List ℕ) (k : ℕ) :
@@ -121,12 +121,12 @@ public lemma markMappedFold_getD (src : List ℕ) (off : ℕ) (mapTbl : List ℕ
           List.getElem_set_ne hxm (by simp [hlen, hx]),
           ← List.getD_eq_getElem _ _ (by rw [hlen]; exact hx), ih x hx]
       by_cases hex : ∃ t < m, mapTbl.getD (src.getD (off + t) 0) 0 = x
-      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by omega, h⟩)]
+      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by wr_omega, h⟩)]
       · rw [ite_eq_right hex, ite_eq_right]
         rintro ⟨t, ht, h⟩
         by_cases htm : t = m
         · subst htm; exact hxm h
-        · exact hex ⟨t, by omega, h⟩
+        · exact hex ⟨t, by wr_omega, h⟩
 
 public lemma markCellsFold_length (idxs : List ℕ) (f : ℕ → List ℕ) (dst : List ℕ) (k : ℕ) :
     (markCellsFold idxs f dst k).length = dst.length := by
@@ -156,12 +156,12 @@ public lemma markCellsFold_getD (idxs : List ℕ) (f : ℕ → List ℕ) (dst : 
     · rw [ite_eq_left (hmem_iff.mpr hm), ite_eq_left ⟨m, Nat.lt_succ_self m, hm⟩]
     · rw [ite_eq_right (fun h => hm (hmem_iff.mp h))]
       by_cases hex : ∃ t < m, x ∈ f (idxs.getD t 0)
-      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by omega, h⟩)]
+      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by wr_omega, h⟩)]
       · rw [ite_eq_right hex, ite_eq_right]
         rintro ⟨t, ht, h⟩
         by_cases htm : t = m
         · subst htm; exact hm h
-        · exact hex ⟨t, by omega, h⟩
+        · exact hex ⟨t, by wr_omega, h⟩
 
 public lemma markCellsMappedFold_length (idxs : List ℕ) (f : ℕ → List ℕ) (mapTbl : List ℕ)
     (baseVal : ℕ) (dst : List ℕ) (k : ℕ) :
@@ -182,11 +182,11 @@ public lemma markCellsMappedFold_getD_disj (idxs : List ℕ) (f : ℕ → List �
         (markCellsMappedFold idxs f mapTbl baseVal dst k).getD x 0 = baseVal + t) := by
   intro k
   induction k with
-  | zero => intro _ x _; exact ⟨fun _ => rfl, fun t ht _ => by omega⟩
+  | zero => intro _ x _; exact ⟨fun _ => rfl, fun t ht _ => by wr_omega⟩
   | succ m ih =>
     intro hm x hx
     have hlen := markCellsMappedFold_length idxs f mapTbl baseVal dst m
-    obtain ⟨ihN, ihY⟩ := ih (by omega) x hx
+    obtain ⟨ihN, ihY⟩ := ih (by wr_omega) x hx
     have hm_iff : (∃ r < (f (idxs.getD m 0)).length, mapTbl.getD ((f (idxs.getD m 0)).getD (0 + r) 0) 0 = x) ↔
         ∃ j ∈ f (idxs.getD m 0), mapTbl.getD j 0 = x := by
       constructor
@@ -198,17 +198,17 @@ public lemma markCellsMappedFold_getD_disj (idxs : List ℕ) (f : ℕ → List �
     rw [markMappedFold_getD _ 0 mapTbl (baseVal + m) _ _ x (by rw [hlen]; exact hx)]
     constructor
     · intro hnone
-      rw [ite_eq_right (fun h => by rcases hm_iff.mp h with ⟨j, hj, heq⟩; exact hnone m (by omega) j hj heq)]
-      exact ihN (fun t ht j hj => hnone t (by omega) j hj)
+      rw [ite_eq_right (fun h => by rcases hm_iff.mp h with ⟨j, hj, heq⟩; exact hnone m (by wr_omega) j hj heq)]
+      exact ihN (fun t ht j hj => hnone t (by wr_omega) j hj)
     · intro t ht hmem
       by_cases htm : t = m
       · subst htm; rw [ite_eq_left (hm_iff.mpr hmem)]
       · rw [ite_eq_right]
-        · exact ihY t (by omega) hmem
+        · exact ihY t (by wr_omega) hmem
         · intro h
           rcases hm_iff.mp h with ⟨j₂, hj₂, heq₂⟩
           rcases hmem with ⟨j₁, hj₁, heq₁⟩
-          exact hdisj t m (by omega) (by omega) htm j₁ hj₁ j₂ hj₂ (heq₁.trans heq₂.symm)
+          exact hdisj t m (by wr_omega) (by wr_omega) htm j₁ hj₁ j₂ hj₂ (heq₁.trans heq₂.symm)
 
 lemma filterCellsPref_length_le (cFace side : List ℕ) (k : ℕ) :
     (filterCellsPref cFace side k).length ≤ k := by
@@ -235,24 +235,24 @@ private lemma targets_getElem_slice (n : ℕ) (f : ℕ → List ℕ) {i : ℕ} (
     | succ m ih => rw [hts, List.range_succ, List.flatMap_append, List.flatMap_singleton,
         List.length_append, ← hts, ih, start_succ]
   have hget : ∀ m (hm : i < m),
-      (targets m f)[start f i + t]'(by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ m by omega); omega) =
+      (targets m f)[start f i + t]'(by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ m by wr_omega); wr_omega) =
       (f i)[t]'ht := by
     intro m
     induction m with
-    | zero => intro hm; omega
+    | zero => intro hm; wr_omega
     | succ r ih =>
       intro hr
       have hsp : targets (r + 1) f = targets r f ++ f r := by
         rw [hts, hts, List.range_succ, List.flatMap_append, List.flatMap_singleton]
       by_cases hir : i < r
       · simp only [hsp]
-        rw [List.getElem_append_left (by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ r by omega); omega)]
+        rw [List.getElem_append_left (by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ r by wr_omega); wr_omega)]
         exact ih hir
-      · have heq : i = r := by omega
+      · have heq : i = r := by wr_omega
         subst heq; simp only [hsp]
-        rw [List.getElem_append_right (by rw [htlen]; omega)]
+        rw [List.getElem_append_right (by rw [htlen]; wr_omega)]
         simp [htlen]
-  rw [List.getD_eq_getElem _ _ (by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ n by omega); omega),
+  rw [List.getD_eq_getElem _ _ (by rw [htlen]; have := start_succ f i; have := start_mono f (show i + 1 ≤ n by wr_omega); wr_omega),
       List.getD_eq_getElem _ _ ht]
   exact hget n hi
 
@@ -300,13 +300,13 @@ public theorem mapLookupArray_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 
      i ≤ src.length,
      40 * (src.length - i) + 12,
      [Assn.list pSrc src, Assn.list pTbl tbl, Assn.list pDst (out.take i ++ D.drop i)]⟩) with st
-  · have hi : i < src.length := by omega
-    have hcur_l : (out.take i ++ D.drop i).length = src.length := by simp [out, D]; omega
+  · have hi : i < src.length := by wr_omega
+    have hcur_l : (out.take i ++ D.drop i).length = src.length := by simp [out, D]; wr_omega
     have hx_lt : src[i]'hi < tbl.length := hlt _ (List.getElem_mem hi)
     have hy_g : tbl[src[i]'hi]'hx_lt = tbl.getD (src[i]'hi) 0 := (List.getD_eq_getElem _ _ hx_lt).symm
     have hset : (out.take i ++ D.drop i).set i (tbl.getD (src[i]'hi) 0) = out.take (i + 1) ++ D.drop (i + 1) := by
       have h1 := list_set_pref_at_emit (D := D) (pref := out.take i) (i := i)
-        (v := tbl.getD (src[i]'hi) 0) (by simp [out]; omega) (by simp [D]; omega)
+        (v := tbl.getD (src[i]'hi) 0) (by simp [out]; wr_omega) (by simp [D]; wr_omega)
       rw [h1]; congr 1
       rw [List.take_succ_eq_append_getElem (by simp [out]; exact hi)]; simp [out]
     sep_step
@@ -379,12 +379,12 @@ public theorem filterCellsAndFaces_meets {w : ℕ} {p : Program} {f : ℕ} (hw :
      [Assn.list pF cFace, Assn.list pSide side, Assn.list pOTN otn,
       Assn.list pIdxs (filterCellsPref cFace side i ++ D.drop (filterCellsPref cFace side i).length),
       Assn.list pOF (mapFacesPref cFace otn i ++ D.drop i)]⟩) with st
-  · have hi : i < cFace.length := by omega
+  · have hi : i < cFace.length := by wr_omega
     have hkle := filterCellsPref_length_le cFace side i
     have hcurI_l : (filterCellsPref cFace side i ++ D.drop (filterCellsPref cFace side i).length).length =
-        cFace.length := by simp [hDlen]; omega
+        cFace.length := by simp [hDlen]; wr_omega
     have hcurF_l : (mapFacesPref cFace otn i ++ D.drop i).length = cFace.length := by
-      simp [mapFacesPref, hDlen]; omega
+      simp [mapFacesPref, hDlen]; wr_omega
     have hfc_s : cFace[i]'hi < side.length := (hfcLt _ (List.getElem_mem hi)).1
     have hfc_o : cFace[i]'hi < otn.length := (hfcLt _ (List.getElem_mem hi)).2
     have hfc_g : cFace[i]'hi = cFace.getD i 0 := (List.getD_eq_getElem _ _ hi).symm
@@ -408,7 +408,7 @@ public theorem filterCellsAndFaces_meets {w : ℕ} {p : Program} {f : ℕ} (hw :
           (filterCellsPref cFace side i).length i =
           filterCellsPref cFace side (i + 1) ++ D.drop (filterCellsPref cFace side (i + 1)).length := by
         have h1 := list_set_pref_at_emit (D := D) (pref := filterCellsPref cFace side i)
-          (i := (filterCellsPref cFace side i).length) (v := i) rfl (by rw [hDlen]; omega)
+          (i := (filterCellsPref cFace side i).length) (v := i) rfl (by rw [hDlen]; wr_omega)
         rw [h1, hk1]; simp
       have hlen1 : (filterCellsPref cFace side (i + 1)).length = (filterCellsPref cFace side i).length + 1 := by
         rw [hk1]; simp
@@ -468,9 +468,9 @@ public theorem markSliceVal_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 
      t ≤ len,
      30 * (len - t) + 12,
      [Assn.list pSrc src, Assn.list pDst (markSliceFold src off val dst t)]⟩) with x_t
-  · have ht : t < len := by omega
+  · have ht : t < len := by wr_omega
     have hdl := markSliceFold_length src off val dst t
-    have hx_g : src[off + t]'(by omega) = src.getD (off + t) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hx_g : src[off + t]'(by wr_omega) = src.getD (off + t) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hx_lt : src.getD (off + t) 0 < dst.length := hlt t ht
     sep_step; (try subst x); rw [hx_g]
     sep_step
@@ -525,9 +525,9 @@ public theorem markMappedSliceVal_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 
      t ≤ len,
      40 * (len - t) + 12,
      [Assn.list pSrc src, Assn.list pMap mapTbl, Assn.list pDst (markMappedFold src off mapTbl val dst t)]⟩) with st
-  · have ht : t < len := by omega
+  · have ht : t < len := by wr_omega
     have hdl := markMappedFold_length src off mapTbl val dst t
-    have hj_g : src[off + t]'(by omega) = src.getD (off + t) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hj_g : src[off + t]'(by wr_omega) = src.getD (off + t) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hj_lt : src.getD (off + t) 0 < mapTbl.length := (hlt t ht).1
     have he_g : mapTbl[src.getD (off + t) 0]'hj_lt = mapTbl.getD (src.getD (off + t) 0) 0 :=
       (List.getD_eq_getElem _ _ hj_lt).symm
@@ -605,14 +605,14 @@ public theorem markCellsVal_meets {w : ℕ} {p : Program} {f markP : ℕ} (hw : 
      70 * (idxs.length - t) + 50 * remSum t + 15,
      [Assn.list pIdxs idxs, Assn.list pOff (offsets nC g), Assn.list pData (targets nC g),
       Assn.list pDst (markCellsFold idxs g dst t)]⟩) with st
-  · have ht : t < idxs.length := by omega
+  · have ht : t < idxs.length := by wr_omega
     let i0 := idxs[t]'ht
     have hi0 : i0 < nC := hidxLt i0 (List.getElem_mem ht)
-    have hO0 : (offsets nC g)[i0]'(by rw [hO_len]; omega) = start g i0 := by simp [offsets]
-    have hO1 : (offsets nC g)[i0 + 1]'(by rw [hO_len]; omega) = start g (i0 + 1) := by simp [offsets]
+    have hO0 : (offsets nC g)[i0]'(by rw [hO_len]; wr_omega) = start g i0 := by simp [offsets]
+    have hO1 : (offsets nC g)[i0 + 1]'(by rw [hO_len]; wr_omega) = start g (i0 + 1) := by simp [offsets]
     have hlen_eq : start g (i0 + 1) - start g i0 = (g i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
     have hst_le : start g i0 + (g i0).length ≤ (targets nC g).length := by
-      rw [hT_len, ← start_succ]; exact start_mono g (by omega)
+      rw [hT_len, ← start_succ]; exact start_mono g (by wr_omega)
     have hdl := markCellsFold_length idxs g dst t
     have hmem_t : ∀ r < (g i0).length, (targets nC g).getD (start g i0 + r) 0 < (markCellsFold idxs g dst t).length := by
       intro r hr
@@ -630,8 +630,8 @@ public theorem markCellsVal_meets {w : ℕ} {p : Program} {f markP : ℕ} (hw : 
         | zero => intro _; rfl
         | succ m ihm =>
           intro hm
-          simp only [markSliceFold, ihm (by omega), Nat.zero_add]
-          rw [targets_getElem_slice nC g hi0 (show m < (g i0).length by omega)]
+          simp only [markSliceFold, ihm (by wr_omega), Nat.zero_add]
+          rw [targets_getElem_slice nC g hi0 (show m < (g i0).length by wr_omega)]
       exact hgen (g i0).length le_rfl
     have hrem_step : remSum t = (g i0).length + remSum (t + 1) := by
       simp only [remSum, ← List.cons_getElem_drop_succ (h := ht), List.map_cons, List.sum_cons, i0]
@@ -642,10 +642,10 @@ public theorem markCellsVal_meets {w : ℕ} {p : Program} {f markP : ℕ} (hw : 
     sep_step from (targets nC g, start g i0, (g i0).length, 1, markCellsFold idxs g dst t)
     rw [hfold_eq]
     sep_step -- tmp := 0
-    · dsimp only [markSliceValCost]; clear * - ht hrem_step; omega
+    · dsimp only [markSliceValCost]; clear * - ht hrem_step; wr_omega
   · sep_apply hadj.symm; sep_step
   · have hrem0 : remSum 0 = (idxs.map fun i => (g i).length).sum := by simp [remSum]
-    rw [hrem0]; clear * -; omega
+    rw [hrem0]; clear * -; wr_omega
 
 @[expose] public section
 
@@ -713,14 +713,14 @@ public theorem markCellsMappedVal_meets {w : ℕ} {p : Program} {f markMapP : �
      80 * (idxs.length - t) + 60 * remSum t + 15,
      [Assn.list pIdxs idxs, Assn.list pOff (offsets nC g), Assn.list pData (targets nC g),
       Assn.list pMap mapTbl, Assn.list pDst (markCellsMappedFold idxs g mapTbl baseVal dst t)]⟩) with st
-  · have ht : t < idxs.length := by omega
+  · have ht : t < idxs.length := by wr_omega
     let i0 := idxs[t]'ht
     have hi0 : i0 < nC := hidxLt i0 (List.getElem_mem ht)
-    have hO0 : (offsets nC g)[i0]'(by rw [hO_len]; omega) = start g i0 := by simp [offsets]
-    have hO1 : (offsets nC g)[i0 + 1]'(by rw [hO_len]; omega) = start g (i0 + 1) := by simp [offsets]
+    have hO0 : (offsets nC g)[i0]'(by rw [hO_len]; wr_omega) = start g i0 := by simp [offsets]
+    have hO1 : (offsets nC g)[i0 + 1]'(by rw [hO_len]; wr_omega) = start g (i0 + 1) := by simp [offsets]
     have hlen_eq : start g (i0 + 1) - start g i0 = (g i0).length := by rw [start_succ, Nat.add_sub_cancel_left]
     have hst_le : start g i0 + (g i0).length ≤ (targets nC g).length := by
-      rw [hT_len, ← start_succ]; exact start_mono g (by omega)
+      rw [hT_len, ← start_succ]; exact start_mono g (by wr_omega)
     have hdl := markCellsMappedFold_length idxs g mapTbl baseVal dst t
     have hmem_t : ∀ r < (g i0).length,
         (targets nC g).getD (start g i0 + r) 0 < mapTbl.length ∧
@@ -744,8 +744,8 @@ public theorem markCellsMappedVal_meets {w : ℕ} {p : Program} {f markMapP : �
         | zero => intro _; rfl
         | succ m ihm =>
           intro hm
-          simp only [markMappedFold, ihm (by omega), Nat.zero_add]
-          rw [targets_getElem_slice nC g hi0 (show m < (g i0).length by omega)]
+          simp only [markMappedFold, ihm (by wr_omega), Nat.zero_add]
+          rw [targets_getElem_slice nC g hi0 (show m < (g i0).length by wr_omega)]
       exact hgen (g i0).length le_rfl
     have hrem_step : remSum t = (g i0).length + remSum (t + 1) := by
       simp only [remSum, ← List.cons_getElem_drop_succ (h := ht), List.map_cons, List.sum_cons, i0]
@@ -758,9 +758,9 @@ public theorem markCellsMappedVal_meets {w : ℕ} {p : Program} {f markMapP : �
       markCellsMappedFold idxs g mapTbl baseVal dst t⟩ : MarkMappedInput)
     rw [hfold_eq]
     sep_step -- tmp := 0
-    · dsimp only [markMappedSliceValCost]; clear * - ht hrem_step; omega
+    · dsimp only [markMappedSliceValCost]; clear * - ht hrem_step; wr_omega
   · sep_apply hadj.symm; sep_step
   · have hrem0 : remSum 0 = (idxs.map fun i => (g i).length).sum := by simp [remSum]
-    rw [hrem0]; clear * -; omega
+    rw [hrem0]; clear * -; wr_omega
 
 end MinorDecomp.Wall

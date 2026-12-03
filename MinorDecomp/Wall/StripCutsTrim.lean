@@ -56,7 +56,7 @@ private theorem subSlice_idxOf_getLast? {l : List ℕ} {a b : ℕ} (hb : b ∈ l
     (subSlice l (l.idxOf a) (l.idxOf b)).getLast? = some b := by
   have hlt : l.idxOf b < l.length := List.idxOf_lt_length_iff.mpr hb
   have hlen : (subSlice l (l.idxOf a) (l.idxOf b)).length = l.idxOf b - l.idxOf a + 1 := by
-    simp only [subSlice, List.length_take, List.length_drop]; omega
+    simp only [subSlice, List.length_take, List.length_drop]; wr_omega
   rw [List.getLast?_eq_getElem?, hlen, Nat.add_sub_cancel]
   simp only [subSlice, List.getElem?_take, Nat.lt_add_one, ↓reduceIte, List.getElem?_drop]
   rw [Nat.add_sub_cancel' hab, List.getElem?_eq_getElem hlt, List.getElem_idxOf]

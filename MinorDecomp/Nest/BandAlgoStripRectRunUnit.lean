@@ -29,9 +29,9 @@ public section
 theorem bandRect_rend_drop_cells (R : Rendition) :
     R.encode.drop (4 * R.map.F + 3) = R.cells.flatMap Cell.encode ++ [R.center] := by
   rw [bandRect_rend_encode_eq,
-    show 4 * R.map.F + 3 = R.map.encode.length + 2 by rw [glueNodeMap_encode_length]; omega,
-    List.drop_append, List.drop_of_length_le (by omega), List.nil_append,
-    show R.map.encode.length + 2 - R.map.encode.length = 2 by omega]
+    show 4 * R.map.F + 3 = R.map.encode.length + 2 by rw [glueNodeMap_encode_length]; wr_omega,
+    List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append,
+    show R.map.encode.length + 2 - R.map.encode.length = 2 by wr_omega]
   rfl
 
 /-- The words of a transaction: its first word, then the words of all its paths. -/
@@ -39,7 +39,7 @@ theorem bandRect_tx_encode_length (Ps : List Path) :
     (Transaction.mk Ps).encode.length = 1 + ((Ps.take Ps.length).flatMap Path.encode).length := by
   rw [List.take_length]
   simp only [Transaction.encode, List.length_cons]
-  omega
+  wr_omega
 
 end
 
@@ -101,12 +101,12 @@ public theorem bandStripRectUnit_meets {w : â„•} {p : Program} {fn cellsLen : â„
   sep_step
   simp only [Graph.encode, encPairs, List.getElem_cons_succ, List.getElem_cons_zero] at hsn hsm
   subst hsn hsm
-  have h0 : 0 < x.sp.R_st.encode.length := by omega
+  have h0 : 0 < x.sp.R_st.encode.length := by wr_omega
   sep_step
   rw [bandRect_rend_get_zero _ h0] at hF
   subst hF
   sep_step
-  rw [bandRect_rend_get_nc _ (by omega)] at hnc
+  rw [bandRect_rend_get_nc _ (by wr_omega)] at hnc
   subst hnc
   have hpre : x.sp.R_st.cells.flatMap Cell.encode <+:
       x.sp.R_st.encode.drop (4 * x.sp.R_st.map.F + 3) := by

@@ -49,7 +49,7 @@ private lemma namedAdjPrefix_zero (G : Graph) (X : List ℕ) :
   rw [List.getElem_replicate]
   have h1 : idx < X.length * X.length := by rwa [namedAdjPrefix_length] at hidx
   have ha_pos : 0 < X.length := by
-    by_contra h0; simp [show X.length = 0 by omega] at h1
+    by_contra h0; simp [show X.length = 0 by wr_omega] at h1
   have hi : idx / X.length < X.length := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
   have hj : idx % X.length < X.length := Nat.mod_lt _ ha_pos
   have hidx_eq : idx / X.length * X.length + idx % X.length = idx := by
@@ -59,7 +59,7 @@ private lemma namedAdjPrefix_zero (G : Graph) (X : List ℕ) :
     (G.edges.take 0).any fun e =>
       (e.1 == X.getD i 0 && e.2 == X.getD j 0) || (e.1 == X.getD j 0 && e.2 == X.getD i 0)) hi hj
   rw [← List.getD_eq_getElem _ 0 hidx, ← hidx_eq,
-    List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; nlinarith)]
+    List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; wr_nlinarith)]
   simpa [namedAdjPrefix] using hget
 
 private lemma namedAdjPrefix_full (G : Graph) (X : List ℕ) :
@@ -77,9 +77,9 @@ private lemma namedAdjPrefix_succ_set {G : Graph} {X : List ℕ} (hnd : X.Nodup)
   apply List.ext_getElem (by simp [namedAdjPrefix_length])
   intro idx hidx _
   have h1 : idx < X.length * X.length := by simpa [namedAdjPrefix_length] using hidx
-  have ha_pos : 0 < X.length := by omega
-  set i := idx / X.length
-  set j := idx % X.length
+  have ha_pos : 0 < X.length := by wr_omega
+  wr_set i := idx / X.length
+  wr_set j := idx % X.length
   have hi : i < X.length := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
   have hj : j < X.length := Nat.mod_lt _ ha_pos
   have hij_eq : i * X.length + j = idx := by rw [Nat.mul_comm]; exact Nat.div_add_mod idx X.length
@@ -97,14 +97,14 @@ private lemma namedAdjPrefix_succ_set {G : Graph} {X : List ℕ} (hnd : X.Nodup)
         (G.edges.take (k + 1)).any fun e =>
           (e.1 == X.getD i 0 && e.2 == X.getD j 0) || (e.1 == X.getD j 0 && e.2 == X.getD i 0)) then 1 else 0 := by
     rw [← List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; exact h1), ← hij_eq,
-      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; nlinarith)]
+      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; wr_nlinarith)]
     exact flatBoolMat_getElem X.length _ hi hj
   have hget_lhs : (namedAdjPrefix G X k)[idx]'(by rw [namedAdjPrefix_length]; exact h1) =
       if ((X.getD i 0 != X.getD j 0) &&
         (G.edges.take k).any fun e =>
           (e.1 == X.getD i 0 && e.2 == X.getD j 0) || (e.1 == X.getD j 0 && e.2 == X.getD i 0)) then 1 else 0 := by
     rw [← List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; exact h1), ← hij_eq,
-      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; nlinarith)]
+      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; wr_nlinarith)]
     exact flatBoolMat_getElem X.length _ hi hj
   change (((namedAdjPrefix G X k).set (iu * X.length + iv) 1).set (iv * X.length + iu) 1)[idx]'hidx = _
   rw [hget_rhs, List.take_succ_eq_append_getElem hk, List.any_append, List.any_cons, List.any_nil, Bool.or_false]
@@ -145,9 +145,9 @@ private lemma namedAdjPrefix_succ_skip {G : Graph} {X : List ℕ} {k : ℕ} (hk 
   intro idx hidx _
   have h1 : idx < X.length * X.length := by rwa [namedAdjPrefix_length] at hidx
   have ha_pos : 0 < X.length := by
-    by_contra h0; simp [show X.length = 0 by omega] at h1
-  set i := idx / X.length
-  set j := idx % X.length
+    by_contra h0; simp [show X.length = 0 by wr_omega] at h1
+  wr_set i := idx / X.length
+  wr_set j := idx % X.length
   have hi : i < X.length := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
   have hj : j < X.length := Nat.mod_lt _ ha_pos
   have hij_eq : i * X.length + j = idx := by rw [Nat.mul_comm]; exact Nat.div_add_mod idx X.length
@@ -156,14 +156,14 @@ private lemma namedAdjPrefix_succ_skip {G : Graph} {X : List ℕ} {k : ℕ} (hk 
         (G.edges.take (k + 1)).any fun e =>
           (e.1 == X.getD i 0 && e.2 == X.getD j 0) || (e.1 == X.getD j 0 && e.2 == X.getD i 0)) then 1 else 0 := by
     rw [← List.getD_eq_getElem _ 0 hidx, ← hij_eq,
-      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; nlinarith)]
+      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; wr_nlinarith)]
     exact flatBoolMat_getElem X.length _ hi hj
   have hget2 : (namedAdjPrefix G X k)[idx]'(by rw [namedAdjPrefix_length]; exact h1) =
       if ((X.getD i 0 != X.getD j 0) &&
         (G.edges.take k).any fun e =>
           (e.1 == X.getD i 0 && e.2 == X.getD j 0) || (e.1 == X.getD j 0 && e.2 == X.getD i 0)) then 1 else 0 := by
     rw [← List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; exact h1), ← hij_eq,
-      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; nlinarith)]
+      List.getD_eq_getElem _ 0 (by rw [namedAdjPrefix_length]; wr_nlinarith)]
     exact flatBoolMat_getElem X.length _ hi hj
   rw [hget1, hget2]
   have hXi : X.getD i 0 ∈ X := by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
@@ -240,9 +240,9 @@ theorem buildNamedAdjEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some buildNamedAdjEdgesProg) :
     Meets w prog f ((buildNamedAdjEdgesSpec w).withCost fun x _ => buildNamedAdjEdgesCost x.1.m) := by
   sep_enter ⟨G, X⟩ with hG hX_nd hX_lt hgW hxiW hadjW h2mW ha2W
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hxi_len : (initXIdxStep X G.n X.length).length = G.n := initXIdxStep_length X G.n X.length
-  have hG_enc : G.encode.length = 2 + 2 * G.m := by simp [Graph.encode, encPairs, Graph.m]; omega
+  have hG_enc : G.encode.length = 2 + 2 * G.m := by simp [Graph.encode, encPairs, Graph.m]; wr_omega
   sep_apply Wram.list_encode_eq gPtr G
   sep_step -- gm := mem[gPtr + 1]
   sep_step -- e := 0
@@ -260,16 +260,16 @@ theorem buildNamedAdjEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => G.m - st.1)
     from (0, 0, 0, 0, 0)
     with ⟨e, u_, v_, iu_, iv_⟩
-  · have he : e < G.m := by omega
+  · have he : e < G.m := by wr_omega
     have hec_len : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
     have he_mem : G.edges[e]'he ∈ G.edges := List.getElem_mem he
     have he_lt := hG _ he_mem
-    have hU : (edgeCells G.edges)[e + e]'(by omega) = (G.edges[e]'he).1 := by
+    have hU : (edgeCells G.edges)[e + e]'(by wr_omega) = (G.edges[e]'he).1 := by
       have := (edgeCells_getD (E := G.edges) he).1
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ he] at this; exact this
-    have hV : (edgeCells G.edges)[e + e + 1]'(by omega) = (G.edges[e]'he).2 := by
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ he] at this; exact this
+    have hV : (edgeCells G.edges)[e + e + 1]'(by wr_omega) = (G.edges[e]'he).2 := by
       have := (edgeCells_getD (E := G.edges) he).2
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ he] at this; exact this
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ he] at this; exact this
     have hpref_len : (namedAdjPrefix G X e).length = X.length * X.length := namedAdjPrefix_length G X e
     sep_step -- u
     have hu_eq : u = (G.edges[e]'he).1 := by rw [‹u = _›]; exact hU
@@ -278,31 +278,31 @@ theorem buildNamedAdjEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hv_eq : v = (G.edges[e]'he).2 := by rw [‹v = _›]; exact hV
     subst hv_eq
     sep_step -- if u == v
-    · have heq : (G.edges[e]'he).1 = (G.edges[e]'he).2 := by omega
+    · have heq : (G.edges[e]'he).1 = (G.edges[e]'he).2 := by wr_omega
       sep_step -- skip
       sep_apply (congrArg (Assn.list adjOut) (namedAdjPrefix_succ_skip he (Or.inl heq)).symm)
       sep_step -- e := e + 1
-    · have hne : (G.edges[e]'he).1 ≠ (G.edges[e]'he).2 := by omega
+    · have hne : (G.edges[e]'he).1 ≠ (G.edges[e]'he).2 := by wr_omega
       sep_step -- seq_assoc
       sep_step -- iu
       have hiu_eq : iu = if (G.edges[e]'he).1 ∈ X then X.idxOf (G.edges[e]'he).1 else X.length := by
-        rw [‹iu = _›, ← List.getD_eq_getElem _ 0 (by omega), initXIdx_full hX_nd hX_lt he_lt.1]
+        rw [‹iu = _›, ← List.getD_eq_getElem _ 0 (by wr_omega), initXIdx_full hX_nd hX_lt he_lt.1]
       sep_step -- seq_assoc
       sep_step -- iv
       have hiv_eq : iv = if (G.edges[e]'he).2 ∈ X then X.idxOf (G.edges[e]'he).2 else X.length := by
-        rw [‹iv = _›, ← List.getD_eq_getElem _ 0 (by omega), initXIdx_full hX_nd hX_lt he_lt.2]
+        rw [‹iv = _›, ← List.getD_eq_getElem _ 0 (by wr_omega), initXIdx_full hX_nd hX_lt he_lt.2]
       sep_step -- if iu < a
       · have hu_in : (G.edges[e]'he).1 ∈ X := by
-          by_contra hnot; simp only [hnot, ↓reduceIte] at hiu_eq; omega
+          by_contra hnot; simp only [hnot, ↓reduceIte] at hiu_eq; wr_omega
         simp only [hu_in, ↓reduceIte] at hiu_eq; subst hiu_eq
         sep_step -- if iv < a
         · have hv_in : (G.edges[e]'he).2 ∈ X := by
-            by_contra hnot; simp only [hnot, ↓reduceIte] at hiv_eq; omega
+            by_contra hnot; simp only [hnot, ↓reduceIte] at hiv_eq; wr_omega
           simp only [hv_in, ↓reduceIte] at hiv_eq; subst hiv_eq
           have hiu_lt : X.idxOf (G.edges[e]'he).1 < X.length := List.idxOf_lt_length_of_mem hu_in
           have hiv_lt : X.idxOf (G.edges[e]'he).2 < X.length := List.idxOf_lt_length_of_mem hv_in
-          have hmul1 : X.idxOf (G.edges[e]'he).1 * X.length + X.idxOf (G.edges[e]'he).2 < X.length * X.length := by nlinarith
-          have hmul2 : X.idxOf (G.edges[e]'he).2 * X.length + X.idxOf (G.edges[e]'he).1 < X.length * X.length := by nlinarith
+          have hmul1 : X.idxOf (G.edges[e]'he).1 * X.length + X.idxOf (G.edges[e]'he).2 < X.length * X.length := by wr_nlinarith
+          have hmul2 : X.idxOf (G.edges[e]'he).2 * X.length + X.idxOf (G.edges[e]'he).1 < X.length * X.length := by wr_nlinarith
           sep_step -- seq_assoc
           sep_step -- mem[adjOut + iu * a + iv] := 1
           sep_step -- mem[adjOut + iv * a + iu] := 1
@@ -311,22 +311,22 @@ theorem buildNamedAdjEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- e := e + 1
         · have hv_not : (G.edges[e]'he).2 ∉ X := by
             intro hmem; simp only [hmem, ↓reduceIte] at hiv_eq
-            have := List.idxOf_lt_length_of_mem hmem; omega
+            have := List.idxOf_lt_length_of_mem hmem; wr_omega
           sep_step -- skip
           sep_apply (congrArg (Assn.list adjOut) (namedAdjPrefix_succ_skip he (Or.inr (Or.inr hv_not))).symm)
           sep_step -- e := e + 1
       · have hu_not : (G.edges[e]'he).1 ∉ X := by
           intro hmem; simp only [hmem, ↓reduceIte] at hiu_eq
-          have := List.idxOf_lt_length_of_mem hmem; omega
+          have := List.idxOf_lt_length_of_mem hmem; wr_omega
         sep_step -- skip
         sep_apply (congrArg (Assn.list adjOut) (namedAdjPrefix_succ_skip he (Or.inr (Or.inl hu_not))).symm)
         sep_step -- e := e + 1
-  · have heeq : e = G.m := by omega
+  · have heeq : e = G.m := by wr_omega
     subst heeq
     sep_apply (Wram.list_encode_eq gPtr G).symm
     sep_apply (congrArg (Assn.list adjOut) (namedAdjPrefix_full G X))
     sep_step -- return 0
-  · unfold buildNamedAdjEdgesCost; omega
+  · unfold buildNamedAdjEdgesCost; wr_omega
 
 /-- Computes `flatBoolMat X.length (fun i j => folioAdjBool G (X.getD i 0) (X.getD j 0))` in
 `O(a^2 + G.n + G.m)` steps using `G.n` words of scratch `xIdxBuf`. -/
@@ -370,7 +370,7 @@ theorem buildNamedAdjMat_meets {w : ℕ} {prog : Program} {f fillP initXP edgesP
     Meets w prog f ((buildNamedAdjMatSpec w).withCost fun x _ =>
       buildNamedAdjMatCost x.2.length x.1.n x.1.m) := by
   sep_enter ⟨G, X⟩ with hG hX_nd hX_lt hgW hxW hadjW hxiW h2mW hgnW ha2W
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hG_enc_pos : 0 < G.encode.length := by simp [Graph.encode]
   have ha_le_sq : X.length ≤ X.length * X.length := Nat.le_mul_self X.length
   refine se_unpack_block
@@ -403,7 +403,7 @@ lemma realizeBumpSpace_mono {a d n₁ n₂ : ℕ} (h : n₁ ≤ n₂) :
     realizeBumpSpace a d n₁ ≤ realizeBumpSpace a d n₂ := by
   unfold realizeBumpSpace realizeOrderScratch rowHasModelScratch
   have hsq : n₁ * n₁ ≤ n₂ * n₂ := Nat.mul_le_mul h h
-  omega
+  wr_omega
 
 /-- Bump-allocator version of Operation 1 (`findRealizingGraphProg`): tries `n = a, a + 1, …`
 placing `tryOrderNP`'s scratch at `outPtr + 2 + 2 * n * n`, so it NEVER needs the existential
@@ -506,7 +506,7 @@ private lemma checkGraphMatchesCost_mono' {a d n₁ n₂ : ℕ} (h : n₁ ≤ n�
     checkGraphMatchesCost a d n₁ ≤ checkGraphMatchesCost a d n₂ := by
   unfold checkGraphMatchesCost
   dsimp only
-  have hpow : (a + d + 1) ^ n₁ ≤ (a + d + 1) ^ n₂ := Nat.pow_le_pow_right (by omega) h
+  have hpow : (a + d + 1) ^ n₁ ≤ (a + d + 1) ^ n₂ := Nat.pow_le_pow_right (by wr_omega) h
   have hass : assignIsModelCost a n₁ (a + d) ((a + d) * (a + d)) ≤
       assignIsModelCost a n₂ (a + d) ((a + d) * (a + d)) := by
     unfold assignIsModelCost branchConnCost
@@ -515,41 +515,41 @@ private lemma checkGraphMatchesCost_mono' {a d n₁ n₂ : ℕ} (h : n₁ ≤ n�
     have h65 : 65 * n₁ * n₁ * n₁ ≤ 65 * n₂ * n₂ * n₂ := by
       have : 65 * n₁ * n₁ * n₁ = 65 * (n₁ * n₁ * n₁) := by ring
       have : 65 * n₂ * n₂ * n₂ = 65 * (n₂ * n₂ * n₂) := by ring
-      nlinarith
-    have h100 : 100 * n₁ * n₁ ≤ 100 * n₂ * n₂ := by nlinarith
-    have h60 : 60 * n₁ * n₁ ≤ 60 * n₂ * n₂ := by nlinarith
+      wr_nlinarith
+    have h100 : 100 * n₁ * n₁ ≤ 100 * n₂ * n₂ := by wr_nlinarith
+    have h60 : 60 * n₁ * n₁ ≤ 60 * n₂ * n₂ := by wr_nlinarith
     have h1 : (a + d) * (65 * n₁ * n₁ * n₁ + 100 * n₁ * n₁ + 130 * n₁ + 300 + 40) ≤
         (a + d) * (65 * n₂ * n₂ * n₂ + 100 * n₂ * n₂ + 130 * n₂ + 300 + 40) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h2 : (a + d) * (a + d) * (60 * n₁ * n₁ + 50 * n₁ + 90) ≤
         (a + d) * (a + d) * (60 * n₂ * n₂ + 50 * n₂ + 90) :=
-      Nat.mul_le_mul_left _ (by omega)
-    omega
-  have hod : gfOdomNextCost n₁ ≤ gfOdomNextCost n₂ := by unfold gfOdomNextCost; omega
+      Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
+  have hod : gfOdomNextCost n₁ ≤ gfOdomNextCost n₂ := by unfold gfOdomNextCost; wr_omega
   have hmul := Nat.mul_le_mul hpow (show assignIsModelCost a n₁ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₁ + 50 ≤
-      assignIsModelCost a n₂ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₂ + 50 by omega)
+      assignIsModelCost a n₂ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₂ + 50 by wr_omega)
   have hrow := Nat.mul_le_mul_left (allCanonicalRowSpecs a d).length (show
       80 * (rowTable a d).length + 100 * (a + d) + 200 +
         (20 * a + 50 * ((a + d) + a + 2) + 60 * (a + d) + 100 + 20 * n₁ +
           (a + d + 1) ^ n₁ * (assignIsModelCost a n₁ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₁ + 50) + 250) + 80 ≤
       80 * (rowTable a d).length + 100 * (a + d) + 200 +
         (20 * a + 50 * ((a + d) + a + 2) + 60 * (a + d) + 100 + 20 * n₂ +
-          (a + d + 1) ^ n₂ * (assignIsModelCost a n₂ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₂ + 50) + 250) + 80 by omega)
-  omega
+          (a + d + 1) ^ n₂ * (assignIsModelCost a n₂ (a + d) ((a + d) * (a + d)) + gfOdomNextCost n₂ + 50) + 250) + 80 by wr_omega)
+  wr_omega
 
 private lemma tryOrderNCost_le_findBumpPerOrder {a d n B : ℕ} (hnB : n ≤ B) :
     tryOrderNCost a d n + 140 ≤ findBumpPerOrder a d B := by
   have hnn_le : n * n ≤ B * B := Nat.mul_le_mul hnB hnB
-  have hfp : gfFillPairsCost n ≤ gfFillPairsCost B := by unfold gfFillPairsCost; nlinarith
+  have hfp : gfFillPairsCost n ≤ gfFillPairsCost B := by unfold gfFillPairsCost; wr_nlinarith
   have hchk := checkGraphMatchesCost_mono' (a := a) (d := d) hnB
-  have hod : gfOdomNextCost (n * n) ≤ gfOdomNextCost (B * B) := by unfold gfOdomNextCost; omega
-  have hpow : 2 ^ (n * n) ≤ 2 ^ (B * B) := Nat.pow_le_pow_right (by omega) hnn_le
+  have hod : gfOdomNextCost (n * n) ≤ gfOdomNextCost (B * B) := by unfold gfOdomNextCost; wr_omega
+  have hpow : 2 ^ (n * n) ≤ 2 ^ (B * B) := Nat.pow_le_pow_right (by wr_omega) hnn_le
   have hmul : 2 ^ (n * n) * (100 * (n * n) + 100 + checkGraphMatchesCost a d n +
         110 * (n * n) + 120 + gfOdomNextCost (n * n) + 100) ≤
       2 ^ (B * B) * (100 * (B * B) + 100 + checkGraphMatchesCost a d B +
         110 * (B * B) + 120 + gfOdomNextCost (B * B) + 120) :=
-    Nat.mul_le_mul hpow (by omega)
-  unfold tryOrderNCost findBumpPerOrder; omega
+    Nat.mul_le_mul hpow (by wr_omega)
+  unfold tryOrderNCost findBumpPerOrder; wr_omega
 
 private lemma findBumpPerOrder_total_le (a d B : ℕ) :
     (B + 1 - a) * findBumpPerOrder a d B + 100 ≤ findRealizingGraphBumpCost a d B := by
@@ -561,7 +561,7 @@ private lemma findBumpPerOrder_total_le (a d B : ℕ) :
       2 ^ (B * B) * (100 * (B * B) + 100 + checkGraphMatchesCost a d B +
         110 * (B * B) + 120 + gfOdomNextCost (B * B) + 120) + 180) + (B + 1 - a) * 120 := by
     rw [← Nat.mul_add]
-  omega
+  wr_omega
 
 theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : ℕ}
     (hp : prog.procs[f]? = some (findRealizingGraphBumpProg tryOrderNP))
@@ -569,10 +569,10 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
     Meets w prog f ((findRealizingGraphBumpSpec w).withCost fun x _ =>
       findRealizingGraphBumpCost x.1 x.2.1 x.2.2.1) := by
   sep_enter ⟨a, d, B, checkAdj, adjMat, vec, r⟩ with haB hvecLen hca hex hadjW htblW hvecW houtW hBW hadW hmW hnrW
-  set numRows := (allCanonicalRowSpecs a d).length
-  set totSp := realizeBumpSpace a d B
-  set rBufLen := maxRowBufLen a d
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set numRows := (allCanonicalRowSpecs a d).length
+  wr_set totSp := realizeBumpSpace a d B
+  wr_set rBufLen := maxRowBufLen a d
+  have hw1 : 1 < 2 ^ w := by wr_omega
   obtain ⟨H₀, hH₀_simp, hH₀_ge, hH₀_le, hH₀_ok⟩ := hex
   obtain ⟨bits₀, hbits₀_mem, hbits₀_adj⟩ := exists_bits_adj_eq hH₀_simp.1
   have hbits₀_adjBool : ∀ u v, folioAdjBool (graphOfBits H₀.n bits₀) u v = folioAdjBool H₀ u v := fun u v => by
@@ -582,8 +582,8 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
     rw [matches_of_adjBool_eq' (H₁ := graphOfBits H₀.n bits₀) (H₂ := H₀) rfl hbits₀_adjBool]; exact hH₀_ok
   have hrbl_eq : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) + a = rBufLen := by
     unfold rBufLen maxRowBufLen; ring
-  have h2KK_W : 2 * (a + d) * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; nlinarith
-  have h2K_W : 2 * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; nlinarith
+  have h2KK_W : 2 * (a + d) * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; wr_nlinarith
+  have h2K_W : 2 * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; wr_nlinarith
   sep_step -- K := a + d
   sep_step -- rBufLen := ...
   have hrbl_reg : rBufLen_1 = rBufLen := by rw [‹rBufLen_1 = _›, hrbl_eq]
@@ -622,21 +622,21 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
   · have hoH_none : oH = none := by
       cases oH with
       | none => rfl
-      | some H => exact absurd hcond (by omega)
+      | some H => exact absurd hcond (by wr_omega)
     subst hoH_none
     obtain ⟨hend_eq, hn_le_H0, hhi_le_n⟩ := hinv_2
     have hnB : n ≤ B := le_trans hn_le_H0 hH₀_le
     have hnn_le : n * n ≤ B * B := Nat.mul_le_mul hnB hnB
-    set hi' := realizeBumpSpace a d n
+    wr_set hi' := realizeBumpSpace a d n
     have hhi'_le : hi' ≤ totSp := realizeBumpSpace_mono hnB
     have hhi'_def : hi' = 2 + 2 * (n * n) + realizeOrderScratch a d n := rfl
     have hhi'_exp : outPtr + 2 + n * n + n * n + n * n + n * n + n * n + n * n + rBufLen + a + n + n + n =
         outPtr + hi' := by
-      unfold hi' realizeBumpSpace realizeOrderScratch rowHasModelScratch rBufLen; omega
+      unfold hi' realizeBumpSpace realizeOrderScratch rowHasModelScratch rBufLen; wr_omega
     sep_apply (show Assn.free (outPtr + hi) (totSp - hi + r) =
         Assn.free (outPtr + hi) (hi' - hi) * Assn.free (outPtr + hi') (totSp - hi' + r) by
-      rw [show totSp - hi + r = (hi' - hi) + (totSp - hi' + r) by omega, free_split,
-        show outPtr + hi + (hi' - hi) = outPtr + hi' by omega])
+      rw [show totSp - hi + r = (hi' - hi) + (totSp - hi' + r) by wr_omega, free_split,
+        show outPtr + hi + (hi' - hi) = outPtr + hi' by wr_omega])
     sep_apply (show Assn.block outPtr hi * Assn.free (outPtr + hi) (hi' - hi) ≤
         Assn.block outPtr (2 + 2 * (n * n)) * Assn.block (outPtr + 2 + n * n + n * n) (realizeOrderScratch a d n) by
       calc Assn.block outPtr hi * Assn.free (outPtr + hi) (hi' - hi)
@@ -645,7 +645,7 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
         _ = Assn.block outPtr hi' := by rw [← Assn.block_add, Nat.add_sub_cancel' hhi_le_n]
         _ = Assn.block outPtr (2 + 2 * (n * n)) * Assn.block (outPtr + (2 + 2 * (n * n))) (realizeOrderScratch a d n) :=
             Assn.block_add ..
-        _ = _ := by congr 2; omega)
+        _ = _ := by congr 2; wr_omega)
     sep_step -- nn := n * n
     sep_step -- scr := outPtr + 2 + nn + nn
     sep_step from (a, d, n, checkAdj, adjMat, vec, 2 + 2 * (n * n)) -- endPtr := tryOrderNP(...)
@@ -657,10 +657,10 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
     have htry_le : tryOrderNCost a d n + 140 ≤ perC := by
       rw [← hC_eq]; exact tryOrderNCost_le_findBumpPerOrder hnB
     have hdiff : (B + 1 - n) * perC = perC + (B - n) * perC := by
-      rw [show B + 1 - n = 1 + (B - n) by omega, Nat.add_mul, Nat.one_mul]
+      rw [show B + 1 - n = 1 + (B - n) by wr_omega, Nat.add_mul, Nat.one_mul]
     have hcr_le : ∀ (c₁ c₂ : ℤ), c₂ ≤ c₁ → ($ c₁ : Assn) ≤ $ c₂ * Assn.gc := fun c₁ c₂ h => by
-      have : ($ c₁ : Assn) = $ c₂ * $ (c₁ - c₂) := by rw [← Assn.credits_add]; congr 1; omega
-      rw [this]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+      have : ($ c₁ : Assn) = $ c₂ * $ (c₁ - c₂) := by rw [← Assn.credits_add]; congr 1; wr_omega
+      rw [this]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
     cases oH with
     | none =>
       dsimp only
@@ -670,29 +670,29 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
       subst endPtr_1
       have hmerge : Assn.block outPtr (2 + 2 * (n * n)) *
           Assn.block (outPtr + 2 + n * n + n * n) (realizeOrderScratch a d n) = Assn.block outPtr hi' := by
-        rw [show outPtr + 2 + n * n + n * n = outPtr + (2 + 2 * (n * n)) by omega, ← Assn.block_add]; rfl
+        rw [show outPtr + 2 + n * n + n * n = outPtr + (2 + 2 * (n * n)) by wr_omega, ← Assn.block_add]; rfl
       sep_apply hmerge
       have hlt_H0 : n + 1 ≤ H₀.n := by
         by_contra hgt
-        have hneq : n = H₀.n := by omega
+        have hneq : n = H₀.n := by wr_omega
         subst hneq
         have hf := h2 bits₀ hbits₀_mem
         rw [hbits₀_ok] at hf; exact Bool.noConfusion hf
       have hhi'_mono : hi' ≤ realizeBumpSpace a d (n + 1) := realizeBumpSpace_mono (Nat.le_succ n)
       refine SE.assign (v := n + 1)
-        (EvalsTo.add (EvalsTo.reg 10) (EvalsTo.const hw1) (by omega)) (by simp) rfl rfl rfl ?_
+        (EvalsTo.add (EvalsTo.reg 10) (EvalsTo.const hw1) (by wr_omega)) (by simp) rfl rfl rfl ?_
       refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ (n + 1, outPtr, hi', n * n, outPtr + 2 + n * n + n * n, none)) le_rfl)
       dsimp only [SE.loopPost, outcomePost, SInv.assn]
       have hmeas : (if (none : Option Graph).isNone then B + 1 - (n + 1) else 0) <
-            (if (none : Option Graph).isNone then B + 1 - n else 0) := by simp; omega
+            (if (none : Option Graph).isNone then B + 1 - n else 0) := by simp; wr_omega
       have hinv_next : a ≤ n + 1 ∧ hi' ≤ totSp ∧ outPtr = outPtr ∧ n + 1 ≤ H₀.n ∧ hi' ≤ realizeBumpSpace a d (n + 1) :=
-        ⟨by omega, hhi'_le, rfl, hlt_H0, hhi'_mono⟩
+        ⟨by wr_omega, hhi'_le, rfl, hlt_H0, hhi'_mono⟩
       dsimp only [List.set]
       rw [pure_eq_one' (P := _ < _) hmeas, pure_eq_one' (P := argRegs _ = argRegs _ ∧ _) ⟨rfl, hinv_next⟩]
       simp only [one_mul, mul_one]
       refine le_trans (Assn.mul_le_mul_of_le
         (hcr_le _ (((if (none : Option Graph).isNone then (B + 1 - (n + 1)) * perC else 0) : ℕ) + 40 : ℤ) ?_) le_rfl) ?_
-      · simp only [Expr.size, Option.isNone_none, ↓reduceIte]; push_cast [hdiff]; omega
+      · simp only [Expr.size, Option.isNone_none, ↓reduceIte]; push_cast [hdiff]; wr_omega
       · rw [mul_assoc, mul_comm Assn.gc, ← mul_assoc]
         apply le_of_eq; congr 1; congr 1
         simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -709,32 +709,32 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
         (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat H else matchesFolio a d vec H) = true›
       have hH_le : H.encode.length ≤ 2 + 2 * (n * n) := by
         have hm := simple_m_le_sq' h3; rw [h4] at hm
-        have henc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; omega
-        omega
+        have henc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; wr_omega
+        wr_omega
       have hmerge : Assn.list outPtr H.encode *
           Assn.block (outPtr + H.encode.length) (2 + 2 * (n * n) - H.encode.length) *
           Assn.block (outPtr + 2 + n * n + n * n) (realizeOrderScratch a d n) =
           Assn.list outPtr H.encode * Assn.block (outPtr + H.encode.length) (hi' - H.encode.length) := by
-        rw [mul_assoc, show outPtr + 2 + n * n + n * n = outPtr + H.encode.length + (2 + 2 * (n * n) - H.encode.length) by omega,
-          ← Assn.block_add, show 2 + 2 * (n * n) - H.encode.length + realizeOrderScratch a d n = hi' - H.encode.length by omega]
+        rw [mul_assoc, show outPtr + 2 + n * n + n * n = outPtr + H.encode.length + (2 + 2 * (n * n) - H.encode.length) by wr_omega,
+          ← Assn.block_add, show 2 + 2 * (n * n) - H.encode.length + realizeOrderScratch a d n = hi' - H.encode.length by wr_omega]
       sep_apply hmerge
       refine SE.assign (v := n + 1)
-        (EvalsTo.add (EvalsTo.reg 10) (EvalsTo.const hw1) (by omega)) (by simp) rfl rfl rfl ?_
+        (EvalsTo.add (EvalsTo.reg 10) (EvalsTo.const hw1) (by wr_omega)) (by simp) rfl rfl rfl ?_
       refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ (n + 1, endPtr_1, hi', n * n, outPtr + 2 + n * n + n * n, some H)) le_rfl)
       dsimp only [SE.loopPost, outcomePost, SInv.assn]
       have hmeas : (if (some H).isNone then B + 1 - (n + 1) else 0) <
-            (if (none : Option Graph).isNone then B + 1 - n else 0) := by simp; omega
+            (if (none : Option Graph).isNone then B + 1 - n else 0) := by simp; wr_omega
       have hinv_next : a ≤ n + 1 ∧ hi' ≤ totSp ∧ endPtr_1 = outPtr + H.encode.length ∧ outPtr < endPtr_1 ∧
             H.encode.length ≤ hi' ∧ H.IsSimple ∧ a ≤ H.n ∧ H.n ≤ B ∧
             (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat H else matchesFolio a d vec H) = true :=
-        ⟨by omega, hhi'_le, h1, h2, by omega, h3, by omega, by omega, h5⟩
+        ⟨by wr_omega, hhi'_le, h1, h2, by wr_omega, h3, by wr_omega, by wr_omega, h5⟩
       dsimp only [List.set]
       rw [pure_eq_one' (P := _ < _) hmeas, pure_eq_one' (P := argRegs _ = argRegs _ ∧ _) ⟨rfl, hinv_next⟩]
       simp only [one_mul, mul_one]
       refine le_trans (Assn.mul_le_mul_of_le
         (hcr_le _ (((if (some H).isNone then (B + 1 - (n + 1)) * perC else 0) : ℕ) + 40 : ℤ) ?_) le_rfl) ?_
       · simp only [Expr.size, Option.isNone_none, Option.isNone_some, ↓reduceIte, Bool.false_eq_true]
-        push_cast [hdiff]; omega
+        push_cast [hdiff]; wr_omega
       · rw [mul_assoc, mul_comm Assn.gc, ← mul_assoc]
         apply le_of_eq; congr 1; congr 1
         simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -757,9 +757,9 @@ theorem findRealizingGraphBump_meets {w : ℕ} {prog : Program} {f tryOrderNP : 
         (Assn.noDebt_list (outPtr + hi + r) (List.replicate (totSp - hi) 0)).le_gc)
       sep_step -- return v
       all_goals try exact h7
-      try omega
+      try wr_omega
   · simp only [Option.isNone_none, ↓reduceIte]
-    push_cast; omega
+    push_cast; wr_omega
 
 /-! ## Section 3: End-to-end bump-allocator wrapper `realizeFromSrcProg` -/
 
@@ -973,7 +973,7 @@ theorem realizeFillVec_meets {w : ℕ} {prog : Program} {f fillP extVecP : ℕ}
     (hext : Meets w prog extVecP ((extractFolioVecSpec w).withCost fun x _ => extractFolioVecCost x.1 x.2.1 x.2.2)) :
     Meets w prog f ((realizeFillVecSpec w).withCost fun x _ => realizeFillVecCost x.1 x.2.1 x.2.2) := by
   sep_enter ⟨a, d, src⟩ with hsrcP htblW hvecW hextW hnrW hK2W hKW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   cases src with
   | inr u =>
     cases u
@@ -997,6 +997,7 @@ theorem realizeFillVec_meets {w : ℕ} {prog : Program} {f fillP extVecP : ℕ}
         Assn.list vecPtr (boolsToWords (folioPresenceBools a d (rowSrcRows s))) by
       rw [boolsToWords_folioPresenceBools])
     sep_step -- return 0
+    exact hsW
 
 /-- Bundled dead scratch blocks between `adjBuf` and `outPtr` (keeps `sep_step` low-atom). -/
 def realizeDeadScr (hp a gn d : ℕ) : Assn :=
@@ -1049,7 +1050,7 @@ private lemma free_split_genAdj (hp a gn genScrSz tblLen : ℕ) :
       Assn.free (hp + 5 + a * a + gn) genScrSz *
       Assn.free (hp + 5 + a * a + gn + genScrSz) tblLen := by
   rw [show 5 + a * a + gn + genScrSz + tblLen =
-      2 + (3 + (a * a + (gn + (genScrSz + tblLen)))) by omega]
+      2 + (3 + (a * a + (gn + (genScrSz + tblLen)))) by wr_omega]
   repeat rw [free_split]
   have h3 : Assn.free (hp + 2) 3 = (hp + 2 ↦ 0) * (hp + 3 ↦ 0) * (hp + 4 ↦ 0) := by
     simp [Assn.free, Assn.list, List.replicate_succ, mul_assoc]
@@ -1063,20 +1064,20 @@ theorem realizeGenAndAdj_meets {w : ℕ} {prog : Program} {f genTblP buildAdjP :
     Meets w prog f ((realizeGenAndAdjSpec w).withCost fun x _ =>
       realizeGenAndAdjCost x.2.1.length x.2.2 x.1.n x.1.m) := by
   sep_enter ⟨G, X, d⟩ with hpre
-  set a := X.length
-  set K := a + d
-  set tblLen := (rowTable a d).length
-  set genScrSz := gfRowGenScratch a d
+  wr_set a := X.length
+  wr_set K := a + d
+  wr_set tblLen := (rowTable a d).length
+  wr_set genScrSz := gfRowGenScratch a d
   -- Extract ONLY compact bounds into context so `omega` certificates stay tiny!
   have hhpW : hp + 5 + a * a + G.n + genScrSz + tblLen < 2 ^ w := by
-    have := hpre.2.2.2.2.2.1; unfold realizeGenAndAdjSpace at this; dsimp only [a, genScrSz, tblLen]; omega
+    have := hpre.2.2.2.2.2.1; unfold realizeGenAndAdjSpace at this; dsimp only [a, genScrSz, tblLen]; wr_omega
   have hgW : gPtr + G.encode.length < 2 ^ w := hpre.2.2.2.1
   have hG_enc_pos : 0 < G.encode.length := by simp [Graph.encode]
   have hK2W : K * K * 2 + 4 * K + 10 < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.1
-  have hK2_lt : (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hK2W; omega
+  have hK2_lt : (a + d) * (a + d) < 2 ^ w := by dsimp only [K] at hK2W; wr_omega
   have hgs_eq0 : a + (2 * K + 2) + K * K + K * K + K * K + 2 = genScrSz := by
     unfold genScrSz gfRowGenScratch; rfl
-  have hgs_lt : a + (2 * K + 2) + K * K + K * K + K * K + 2 < 2 ^ w := by omega
+  have hgs_lt : a + (2 * K + 2) + K * K + K * K + K * K + 2 < 2 ^ w := by wr_omega
   unfold realizeGenAndAdjSpace
   sep_apply (free_split_genAdj hp a G.n genScrSz tblLen)
   sep_apply (free_le_block hp 2)
@@ -1113,9 +1114,9 @@ theorem realizeGenAndAdj_meets {w : ℕ} {prog : Program} {f genTblP buildAdjP :
   sep_step -- mem[hp + 2] := tblPtr
   have hcr : (gfGenRowTableCost a d : ℤ) + (buildNamedAdjMatCost a G.n G.m : ℤ) + 100 ≤
       (realizeGenAndAdjCost a d G.n G.m : ℤ) := by
-    unfold realizeGenAndAdjCost; push_cast; omega
+    unfold realizeGenAndAdjCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.add (EvalsTo.reg 12) (EvalsTo.reg 14)
-    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; omega)) rfl rfl ?_
+    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; wr_omega)) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr) le_rfl)
@@ -1126,7 +1127,7 @@ theorem realizeGenAndAdj_meets {w : ℕ} {prog : Program} {f genTblP buildAdjP :
       hp + 5 + X.length * X.length + G.n + gfRowGenScratch X.length d + (rowTable X.length d).length :=
     ⟨rfl, rfl⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; dsimp only [a] at hcr ⊢; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; dsimp only [a] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1203,25 +1204,25 @@ theorem realizeSetup_meets {w : ℕ} {prog : Program} {f genAdjP fillVecP : ℕ}
     Meets w prog f ((realizeSetupSpec w).withCost fun x _ =>
       realizeSetupCost x.2.1.length x.2.2.1 x.1.n x.1.m x.2.2.2) := by
   sep_enter ⟨G, X, d, src⟩ with hpre
-  set K := X.length + d
-  set gaSp := realizeGenAndAdjSpace X.length d G.n
-  set numRows := (allCanonicalRowSpecs X.length d).length
-  set extScrSz := extractFolioVecScratch X.length d
-  set tblPtr0 := hp + 5 + X.length * X.length + G.n + gfRowGenScratch X.length d
-  set vecPtr0 := tblPtr0 + (rowTable X.length d).length
+  wr_set K := X.length + d
+  wr_set gaSp := realizeGenAndAdjSpace X.length d G.n
+  wr_set numRows := (allCanonicalRowSpecs X.length d).length
+  wr_set extScrSz := extractFolioVecScratch X.length d
+  wr_set tblPtr0 := hp + 5 + X.length * X.length + G.n + gfRowGenScratch X.length d
+  wr_set vecPtr0 := tblPtr0 + (rowTable X.length d).length
   have hvp_eq0 : hp + gaSp = vecPtr0 := by
-    dsimp only [gaSp, realizeGenAndAdjSpace, vecPtr0, tblPtr0]; omega
+    dsimp only [gaSp, realizeGenAndAdjSpace, vecPtr0, tblPtr0]; wr_omega
   have hsp_eq : realizeSetupSpace X.length d G.n = gaSp + (numRows + extScrSz) := by
-    unfold realizeSetupSpace; dsimp only [gaSp, realizeGenAndAdjSpace, numRows, extScrSz]; omega
+    unfold realizeSetupSpace; dsimp only [gaSp, realizeGenAndAdjSpace, numRows, extScrSz]; wr_omega
   have hhpW : vecPtr0 + numRows + extScrSz < 2 ^ w := by
-    have := hpre.2.2.2.2.2.2.1; rw [hsp_eq] at this; omega
+    have := hpre.2.2.2.2.2.2.1; rw [hsp_eq] at this; wr_omega
   have hgaPre : RealizeGenAndAdjPre w G X d gPtr xPtr hp :=
-    ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.2.1, hpre.2.2.2.2.2.1, by change hp + gaSp < 2 ^ w; omega,
+    ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.2.1, hpre.2.2.2.2.2.1, by change hp + gaSp < 2 ^ w; wr_omega,
      hpre.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.1,
      hpre.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
   have hK2W : K * K * 2 + 4 * K + 10 < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.1
-  have h2K2W : 2 * (X.length + d) * (X.length + d) + 4 < 2 ^ w := by dsimp only [K] at hK2W; nlinarith
-  have hK2_lt : (X.length + d) * (X.length + d) < 2 ^ w := by dsimp only [K] at hK2W; omega
+  have h2K2W : 2 * (X.length + d) * (X.length + d) + 4 < 2 ^ w := by dsimp only [K] at hK2W; wr_nlinarith
+  have hK2_lt : (X.length + d) * (X.length + d) < 2 ^ w := by dsimp only [K] at hK2W; wr_omega
   have hes_eq0 : 4 * (K * K) + 3 * K + 3 * X.length + 3 = extScrSz := by
     unfold extScrSz extractFolioVecScratch rowIsoScratch; dsimp only [K]; ring
   rw [hsp_eq]
@@ -1231,10 +1232,10 @@ theorem realizeSetup_meets {w : ℕ} {prog : Program} {f genAdjP fillVecP : ℕ}
     rw [hvp_eq0, free_split])
   sep_apply (free_le_block (vecPtr0 + numRows) extScrSz)
   have hsrcP := hpre.2.2.2.1
-  have hnr2W : numRows + 2 < 2 ^ w := by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [numRows]; omega
-  have h4K2W : 4 * (K * K) + 3 * K + 3 * X.length + 3 < 2 ^ w := by omega
-  have htblW : tblPtr0 + (rowTable X.length d).length < 2 ^ w := by dsimp only [vecPtr0] at hhpW; omega
-  have hKW : K + 4 < 2 ^ w := by omega
+  have hnr2W : numRows + 2 < 2 ^ w := by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [numRows]; wr_omega
+  have h4K2W : 4 * (K * K) + 3 * K + 3 * X.length + 3 < 2 ^ w := by wr_omega
+  have htblW : tblPtr0 + (rowTable X.length d).length < 2 ^ w := by dsimp only [vecPtr0] at hhpW; wr_omega
+  have hKW : K + 4 < 2 ^ w := by wr_omega
   clear hpre hvp_eq0 hsp_eq
   sep_step from (G, X, d) -- vecPtr := genAdjP(...)
   clear hgaPre
@@ -1265,9 +1266,9 @@ theorem realizeSetup_meets {w : ℕ} {prog : Program} {f genAdjP fillVecP : ℕ}
     simp only [realizeDeadScr, vecPtr0, tblPtr0, numRows, extScrSz])
   have hcr : (realizeGenAndAdjCost X.length d G.n G.m : ℤ) + (realizeFillVecCost X.length d src : ℤ) + 120 ≤
       (realizeSetupCost X.length d G.n G.m src : ℤ) := by
-    unfold realizeSetupCost; push_cast; omega
+    unfold realizeSetupCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.add (EvalsTo.reg 10) (EvalsTo.reg 14)
-    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; omega)) rfl rfl ?_
+    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; wr_omega)) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr) le_rfl)
@@ -1281,7 +1282,7 @@ theorem realizeSetup_meets {w : ℕ} {prog : Program} {f genAdjP fillVecP : ℕ}
         (allCanonicalRowSpecs X.length d).length + extractFolioVecScratch X.length d :=
     ⟨rfl, by simp only [vecPtr0, tblPtr0, numRows, extScrSz]⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1317,11 +1318,11 @@ private lemma realizeFromSrc_pre_block {hp a gn d : ℕ}
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
             (pt_le_block (hp + 2) _) (pt_le_block (hp + 3) _)) (pt_le_block (hp + 4) _)
       _ = Assn.block (hp + 2) 3 := by
-          rw [block_merge_eq (by omega), block_merge_eq (by omega)]
-  set genScrSz := gfRowGenScratch a d
-  set tblLen := (rowTable a d).length
-  set numRows := (allCanonicalRowSpecs a d).length
-  set extScrSz := extractFolioVecScratch a d
+          rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+  wr_set genScrSz := gfRowGenScratch a d
+  wr_set tblLen := (rowTable a d).length
+  wr_set numRows := (allCanonicalRowSpecs a d).length
+  wr_set extScrSz := extractFolioVecScratch a d
   calc _ = ((hp + 2 ↦ hp + 5 + a * a + gn + genScrSz) *
             (hp + 3 ↦ hp + 5 + a * a + gn + genScrSz + tblLen) * (hp + 4 ↦ numRows)) *
           Assn.list (hp + 5) (flatBoolMat a adjMat) *
@@ -1340,9 +1341,9 @@ private lemma realizeFromSrc_pre_block {hp a gn d : ℕ}
           (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h3 (Assn.list_le_block (flatBoolMat_length ..))) le_rfl) le_rfl)
           (Assn.list_le_block rfl)) (Assn.list_le_block (by simp [boolsToWords, hvec]))) le_rfl
     _ = _ := by
-        rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-          block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-        congr 1; omega
+        rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+          block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        congr 1; wr_omega
 
 theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : ℕ}
     (hproc : prog.procs[f]? = some (realizeFromSrcProg setupP findBumpP))
@@ -1352,18 +1353,18 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
     Meets w prog f ((realizeFromSrcSpec w).withCost fun x _ =>
       realizeFromSrcCost x.2.1.length x.2.2.1 x.2.2.2.1 x.1.n x.1.m x.2.2.2.2.2.1) := by
   sep_enter ⟨G, X, d, B, checkAdj, src, r⟩ with hpre
-  set a := X.length
-  set numRows := (allCanonicalRowSpecs a d).length
-  set setupSp := realizeSetupSpace a d G.n
-  set bumpSp := realizeBumpSpace a d B
-  set outP0 := hp + 5 + a * a + G.n + gfRowGenScratch a d + (rowTable a d).length +
+  wr_set a := X.length
+  wr_set numRows := (allCanonicalRowSpecs a d).length
+  wr_set setupSp := realizeSetupSpace a d G.n
+  wr_set bumpSp := realizeBumpSpace a d B
+  wr_set outP0 := hp + 5 + a * a + G.n + gfRowGenScratch a d + (rowTable a d).length +
     (allCanonicalRowSpecs a d).length + extractFolioVecScratch a d
   have hsp_sum : realizeFromSrcSpace a d B G.n = setupSp + bumpSp := rfl
-  have hsp_eq : realizeFromSrcSpace a d B G.n + r = setupSp + (bumpSp + r) := by omega
+  have hsp_eq : realizeFromSrcSpace a d B G.n + r = setupSp + (bumpSp + r) := by wr_omega
   have houtP0_eq : hp + setupSp = outP0 := by
-    dsimp only [setupSp, realizeSetupSpace, outP0]; omega
+    dsimp only [setupSp, realizeSetupSpace, outP0]; wr_omega
   have hhpW : hp + setupSp + bumpSp + r < 2 ^ w := by
-    have := hpre.2.2.2.2.2.2.2.2.2.1; rw [hsp_sum] at this; omega
+    have := hpre.2.2.2.2.2.2.2.2.2.1; rw [hsp_sum] at this; wr_omega
   have hvec_len : (realizeSrcVec a d src).length = numRows := by
     cases src with
     | inl s => exact folioPresenceBools_length a d (rowSrcRows s)
@@ -1372,8 +1373,8 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
     have ha2 : a * a ≤ B * B := Nat.mul_le_mul hpre.2.2.2.1 hpre.2.2.2.1
     have hBW : B * B + 4 < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.2.2.1
     exact ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.2.2.1,
-      hpre.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.1, by change hp + setupSp < 2 ^ w; omega,
-      hpre.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.1, by dsimp only [a] at ha2; omega,
+      hpre.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.1, by change hp + setupSp < 2 ^ w; wr_omega,
+      hpre.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.1, by dsimp only [a] at ha2; wr_omega,
       hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
   rw [hsp_eq]
@@ -1387,11 +1388,11 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
   sep_step -- numRows := mem[hp + 4]
   sep_step -- adjBuf := hp + 5
   have hvecW : vecPtr + (allCanonicalRowSpecs a d).length < 2 ^ w := by
-    rw [‹vecPtr = _›]; dsimp only [a, outP0] at houtP0_eq hhpW ⊢; omega
+    rw [‹vecPtr = _›]; dsimp only [a, outP0] at houtP0_eq hhpW ⊢; wr_omega
   have htblW : tblPtr + (rowTable a d).length < 2 ^ w := by
-    rw [‹tblPtr = _›]; dsimp only [a, outP0] at houtP0_eq hhpW ⊢; omega
+    rw [‹tblPtr = _›]; dsimp only [a, outP0] at houtP0_eq hhpW ⊢; wr_omega
   have hadjW : hp + 5 + a * a < 2 ^ w := by
-    dsimp only [a, outP0] at houtP0_eq hhpW ⊢; omega
+    dsimp only [a, outP0] at houtP0_eq hhpW ⊢; wr_omega
   have hfind_aux : a ≤ B ∧ (checkAdj = 0 ∨ checkAdj = 1) ∧
       (∃ H₀ : Graph, H₀.IsSimple ∧ a ≤ H₀.n ∧ H₀.n ≤ B ∧
         (if checkAdj = 1 then matchesFolioAndAdj a d (realizeSrcVec a d src) (fun i j => folioAdjBool G (X.getD i 0) (X.getD j 0)) H₀
@@ -1400,11 +1401,11 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
     have hK2 := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     have hnr := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     exact ⟨hpre.2.2.2.1, hpre.2.2.2.2.1, hpre.2.2.2.2.2.2.1,
-      hpre.2.2.2.2.2.2.2.2.2.2.2.2.1, by omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, by dsimp only [numRows]; omega⟩
+      hpre.2.2.2.2.2.2.2.2.2.2.2.2.1, by wr_omega, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, by dsimp only [numRows]; wr_omega⟩
   rcases hfind_aux with ⟨hXB, hca, hex, hBW, hadW, hmW, hnr2W⟩
   sep_step from (a, d, B, checkAdj, fun i j => folioAdjBool G (X.getD i 0) (X.getD j 0),
       realizeSrcVec a d src, r) -- v := findBumpP(...)
-  have hH_enc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; omega
+  have hH_enc : H.encode.length = 2 + 2 * H.m := by simp [Graph.encode, encPairs, Graph.m]; wr_omega
   sep_step -- hm := mem[outPtr + 1]
   have hhm_eq : hm = H.m := by rw [‹hm = _›]; rfl
   subst hhm_eq
@@ -1415,7 +1416,7 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
   sep_step -- mem[hp + 1] := 2 + hm + hm
   have hhdr : Assn.list hp (([x0, x1].set 0 outP0).set 1 (2 + H.m + H.m)) =
       (hp ↦ outP0) * (hp + 1 ↦ H.encode.length) := by
-    rw [show 2 + H.m + H.m = H.encode.length by omega]; simp [Assn.list]
+    rw [show 2 + H.m + H.m = H.encode.length by wr_omega]; simp [Assn.list]
   sep_apply hhdr
   have hpre_blk := realizeFromSrc_pre_block (hp := hp) (a := a) (gn := G.n) (d := d)
     (adjMat := fun i j => folioAdjBool G (X.getD i 0) (X.getD j 0)) hvec_len
@@ -1423,7 +1424,7 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
   sep_apply hpre_blk
   have hcr : (realizeSetupCost a d G.n G.m src : ℤ) + (findRealizingGraphBumpCost a d B : ℤ) + 80 ≤
       (realizeFromSrcCost a d B G.n G.m src : ℤ) := by
-    cases src <;> simp only [realizeFromSrcCost, realizeSetupCost, realizeGenAndAdjCost, realizeFillVecCost] <;> push_cast <;> omega
+    cases src <;> simp only [realizeFromSrcCost, realizeSetupCost, realizeGenAndAdjCost, realizeFillVecCost] <;> push_cast <;> wr_omega
   refine SE.ret (EvalsTo.reg 13) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
@@ -1433,8 +1434,8 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ outP0) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ H) le_rfl)
   have hv_le : v ≤ hp + realizeFromSrcSpace X.length d B G.n := by
-    change v ≤ hp + (setupSp + bumpSp); omega
-  have houtP0_ge : hp + 2 ≤ outP0 := by dsimp only [outP0]; omega
+    change v ≤ hp + (setupSp + bumpSp); wr_omega
+  have houtP0_ge : hp + 2 ≤ outP0 := by dsimp only [outP0]; wr_omega
   have hret_pure : [a, d, checkAdj, gPtr, xPtr, realizeSrcMode src, srcPtr, hp] =
       [X.length, d, checkAdj, gPtr, xPtr, realizeSrcMode src, srcPtr, hp] ∧
       hp + 2 ≤ outP0 ∧ outP0 + H.encode.length ≤ v ∧
@@ -1443,10 +1444,10 @@ theorem realizeFromSrc_meets {w : ℕ} {prog : Program} {f setupP findBumpP : �
       (if checkAdj = 1 then
         matchesFolioAndAdj X.length d (realizeSrcVec X.length d src) (fun i j => folioAdjBool G (X.getD i 0) (X.getD j 0)) H
        else matchesFolio X.length d (realizeSrcVec X.length d src) H) = true :=
-    ⟨rfl, houtP0_ge, by omega, hv_le, ‹H.IsSimple›, by omega, by omega,
+    ⟨rfl, houtP0_ge, by wr_omega, hv_le, ‹H.IsSimple›, by wr_omega, by wr_omega,
      ‹(if checkAdj = 1 then _ else _) = true›⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; dsimp only [a] at hcr ⊢; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; dsimp only [a] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]

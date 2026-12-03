@@ -64,7 +64,7 @@ lemma l71_simple_m_le_of_adj_le {G' F_graph : Graph}
 /-- Sum of `l71MarkedSlice` lengths over a contiguous partition of `[0, m)` equals the full count.
 -/
 private lemma l71_graph_encode_len (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; omega
+  unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; wr_omega
 
 private lemma l71_block_split_le (p a b : ℕ) (h : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
@@ -92,18 +92,18 @@ lemma l71_sum_markedSlice_partition {es : List (ℕ × ℕ)} {keep : List ℕ} {
     induction n with
     | zero => simp [l71MarkedSlice]
     | succ n' ih =>
-      have hn' : n' < sCnt := by omega
+      have hn' : n' < sCnt := by wr_omega
       have htk : (List.finRange sCnt).take (n' + 1) = (List.finRange sCnt).take n' ++ [⟨n', hn'⟩] := by
-        rw [List.take_add_one, List.getElem?_eq_getElem (by simp; omega), Option.toList_some]; simp
-      rw [htk, List.map_append, List.sum_append, ih (by omega)]
+        rw [List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega), Option.toList_some]; simp
+      rw [htk, List.map_append, List.sum_append, ih (by wr_omega)]
       simp only [List.map_singleton, List.sum_singleton, Nat.add_eq_zero_iff, one_ne_zero,
         and_false, ↓reduceIte, Nat.add_sub_cancel]
       have hlo : (if n' = 0 then 0 else vfE.getD (n' - 1) 0) = vfS.getD n' 0 := by
         by_cases h0' : n' = 0
-        · subst h0'; exact (hpos (by omega)).1.symm
+        · subst h0'; exact (hpos (by wr_omega)).1.symm
         · simp only [h0', ↓reduceIte]
-          have := hchain (n' - 1) (by omega)
-          simpa [Nat.sub_add_cancel (by omega : 1 ≤ n')] using this
+          have := hchain (n' - 1) (by wr_omega)
+          simpa [Nat.sub_add_cancel (by wr_omega : 1 ≤ n')] using this
       rw [hlo]
       have hle := (hord n' hn').1
       have happ : l71MarkedSlice es keep 0 (vfS.getD n' 0) ++
@@ -111,7 +111,7 @@ lemma l71_sum_markedSlice_partition {es : List (ℕ × ℕ)} {keep : List ℕ} {
           l71MarkedSlice es keep 0 (vfE.getD n' 0) := by
         unfold l71MarkedSlice
         simp only [Nat.sub_zero, Nat.zero_add]
-        have hsplit : vfE.getD n' 0 = vfS.getD n' 0 + (vfE.getD n' 0 - vfS.getD n' 0) := by omega
+        have hsplit : vfE.getD n' 0 = vfS.getD n' 0 + (vfE.getD n' 0 - vfS.getD n' 0) := by wr_omega
         conv_rhs => rw [hsplit, List.range_add (n := vfS.getD n' 0) (m := vfE.getD n' 0 - vfS.getD n' 0),
           List.filter_append, List.map_append]
         congr 1
@@ -122,14 +122,14 @@ lemma l71_sum_markedSlice_partition {es : List (ℕ × ℕ)} {keep : List ℕ} {
   rw [hfull]
   by_cases hc : sCnt = 0
   · simp [hc, h0 hc]
-  · rw [ite_eq_right hc, (hpos (by omega)).2]
+  · rw [ite_eq_right hc, (hpos (by wr_omega)).2]
 
 /-- Count of nonzero entries in `markListRun (List.replicate m 0) origE` is at most `origE.length`. -/
 lemma l71_markedSlice_markListRun_le {es : List (ℕ × ℕ)} {origE : List ℕ}
     (horig : ∀ x ∈ origE, x < es.length) :
     (l71MarkedSlice es (markListRun (List.replicate es.length 0) origE) 0 es.length).length ≤
       origE.length := by
-  set keep := markListRun (List.replicate es.length 0) origE
+  wr_set keep := markListRun (List.replicate es.length 0) origE
   unfold l71MarkedSlice
   rw [List.length_map, Nat.sub_zero]
   have hnd : ((List.range es.length).filter fun d => decide (keep.getD (0 + d) 0 ≠ 0)).Nodup :=
@@ -183,7 +183,7 @@ lemma l71_markListRun_mem_ne_zero {ms xs : List ℕ} (hxs : ∀ x ∈ xs, x < ms
               (fun h => hvn (List.mem_cons_of_mem y h)), l71_getD_set hy, ite_eq_right hne]
         rw [hstay xs' (ms.set v 1) (fun y hy => by simpa using hxs y (List.mem_cons_of_mem v hy)) hmem,
           l71_getD_set hx, ite_eq_left rfl]
-        omega
+        wr_omega
     · exact ih (fun y hy => by simpa using hxs y (List.mem_cons_of_mem x hy)) hv'
 
 /-- `markListRun` starting from `ms` marks `v` iff `ms[v] ≠ 0 ∨ v ∈ xs`. -/
@@ -238,8 +238,8 @@ lemma l71_stage3_edges_correct
         ∃ e' ∈ es', Joins e' u v)) ∧
     ((List.finRange survFin.length).map fun k =>
       (l71MarkedSlice GvF.edges keep (vfStart.getD k.1 0) (vfEnd.getD k.1 0)).length).sum ≤ F_graph.m := by
-  set survFin := l71SurvFin E₀.vortices markZ
-  set keep := markListRun (List.replicate GvF.m 0) origE
+  wr_set survFin := l71SurvFin E₀.vortices markZ
+  wr_set keep := markListRun (List.replicate GvF.m 0) origE
   have hV_props := hAE.2.2.2.2.1
   have hV_disj := hAE.2.2.2.2.2.2.2.1
   have hsurv_nd : survFin.Nodup := (List.nodup_finRange _).filter _
@@ -269,18 +269,18 @@ lemma l71_stage3_edges_correct
       unfold l71SurvVortEdges
       rw [List.take_add_one, List.getElem?_eq_getElem k.2, Option.toList_some,
         List.flatMap_append, List.flatMap_singleton, List.length_append]
-      simp only [Fin.getElem_fin]; omega
+      simp only [Fin.getElem_fin]; wr_omega
     have hidx_lt : idx < Gv.edges.length := by
-      rw [hsplit, List.length_append, List.length_append]; omega
+      rw [hsplit, List.length_append, List.length_append]; wr_omega
     rw [List.getD_eq_getElem _ _ hidx_lt]
     have hget : Gv.edges[idx]'hidx_lt =
-        (l71FilterVortEdges (E₀.vortices[survFin[k]]).edges markZ)[idx - vEdgeStart.getD k.1 0]'(by omega) := by
+        (l71FilterVortEdges (E₀.vortices[survFin[k]]).edges markZ)[idx - vEdgeStart.getD k.1 0]'(by wr_omega) := by
       simp only [hsplit]
-      rw [List.getElem_append_left (by rw [List.length_append]; omega),
-        List.getElem_append_right (by omega)]
-      congr 1; omega
+      rw [List.getElem_append_left (by rw [List.length_append]; wr_omega),
+        List.getElem_append_right (by wr_omega)]
+      congr 1; wr_omega
     rw [hget]
-    exact List.getElem_mem (by omega)
+    exact List.getElem_mem (by wr_omega)
   -- Helper: slice `[vfStart[k], vfEnd[k])` of `GvF.edges` equals
   -- `l71MarkedSlice Gv.edges inFVort vEdgeStart[k] vEdgeEnd[k]`
   have hGvF_slice_eq : ∀ k : Fin survFin.length, ∀ idx,
@@ -300,10 +300,10 @@ lemma l71_stage3_edges_correct
           List.flatMap_append, List.flatMap_singleton]; rfl
       have h2 := List.take_append_drop (k.1 + 1) survFin
       constructor
-      · rw [← h1, List.length_append]; omega
+      · rw [← h1, List.length_append]; wr_omega
       · rw [List.take_length]
         conv_rhs => rw [← h2, List.flatMap_append, List.length_append]
-        omega
+        wr_omega
     have hsplit : GvF.edges =
         l71MarkedSlice Gv.edges inFVort 0 (vEdgeStart.getD k.1 0) ++
         l71MarkedSlice Gv.edges inFVort (vEdgeStart.getD k.1 0) (vEdgeEnd.getD k.1 0) ++
@@ -314,7 +314,7 @@ lemma l71_stage3_edges_correct
           l71MarkedSlice Gv.edges inFVort 0 (vEdgeEnd.getD k.1 0) := by
         unfold l71MarkedSlice
         simp only [Nat.sub_zero, Nat.zero_add]
-        have hs : vEdgeEnd.getD k.1 0 = vEdgeStart.getD k.1 0 + (vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0) := by omega
+        have hs : vEdgeEnd.getD k.1 0 = vEdgeStart.getD k.1 0 + (vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0) := by wr_omega
         conv_rhs => rw [hs, List.range_add (n := vEdgeStart.getD k.1 0) (m := vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0),
           List.filter_append, List.map_append]
         congr 1; rw [List.filter_map, List.map_map]; rfl
@@ -323,7 +323,7 @@ lemma l71_stage3_edges_correct
           l71MarkedSlice Gv.edges inFVort 0 Gv.m := by
         unfold l71MarkedSlice
         simp only [Nat.sub_zero, Nat.zero_add]
-        have hs : Gv.m = vEdgeEnd.getD k.1 0 + (Gv.m - vEdgeEnd.getD k.1 0) := by omega
+        have hs : Gv.m = vEdgeEnd.getD k.1 0 + (Gv.m - vEdgeEnd.getD k.1 0) := by wr_omega
         conv_rhs => rw [hs, List.range_add (n := vEdgeEnd.getD k.1 0) (m := Gv.m - vEdgeEnd.getD k.1 0),
           List.filter_append, List.map_append]
         congr 1; rw [List.filter_map, List.map_map]; rfl
@@ -335,26 +335,26 @@ lemma l71_stage3_edges_correct
           l71MarkedSlice Gv.edges inFVort (vEdgeStart.getD k.1 0) (vEdgeEnd.getD k.1 0) =
           l71MarkedSlice Gv.edges inFVort 0 (vEdgeEnd.getD k.1 0) := by
         unfold l71MarkedSlice; simp only [Nat.sub_zero, Nat.zero_add]
-        have hs : vEdgeEnd.getD k.1 0 = vEdgeStart.getD k.1 0 + (vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0) := by omega
+        have hs : vEdgeEnd.getD k.1 0 = vEdgeStart.getD k.1 0 + (vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0) := by wr_omega
         conv_rhs => rw [hs, List.range_add (n := vEdgeStart.getD k.1 0) (m := vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0),
           List.filter_append, List.map_append]
         congr 1; rw [List.filter_map, List.map_map]; rfl
-      rw [← h1, List.length_append]; omega
+      rw [← h1, List.length_append]; wr_omega
     have hidx_lt : idx < GvF.edges.length := by
-      rw [hsplit, List.length_append, List.length_append]; omega
+      rw [hsplit, List.length_append, List.length_append]; wr_omega
     have hmem : GvF.edges.getD idx (0, 0) ∈
         l71MarkedSlice Gv.edges inFVort (vEdgeStart.getD k.1 0) (vEdgeEnd.getD k.1 0) := by
       rw [List.getD_eq_getElem _ _ hidx_lt]
       have hget : GvF.edges[idx]'hidx_lt =
-          (l71MarkedSlice Gv.edges inFVort (vEdgeStart.getD k.1 0) (vEdgeEnd.getD k.1 0))[idx - vfStart.getD k.1 0]'(by omega) := by
+          (l71MarkedSlice Gv.edges inFVort (vEdgeStart.getD k.1 0) (vEdgeEnd.getD k.1 0))[idx - vfStart.getD k.1 0]'(by wr_omega) := by
         simp only [hsplit]
-        rw [List.getElem_append_left (by rw [List.length_append]; omega),
-          List.getElem_append_right (by omega)]
-        congr 1; omega
-      rw [hget]; exact List.getElem_mem (by omega)
+        rw [List.getElem_append_left (by rw [List.length_append]; wr_omega),
+          List.getElem_append_right (by wr_omega)]
+        congr 1; wr_omega
+      rw [hget]; exact List.getElem_mem (by wr_omega)
     simp only [l71MarkedSlice, List.mem_map, List.mem_filter, List.mem_range, decide_eq_true_eq] at hmem
     rcases hmem with ⟨d, ⟨hd, hnz⟩, heq⟩
-    exact ⟨vEdgeStart.getD k.1 0 + d, by omega, by omega, hnz, heq.symm⟩
+    exact ⟨vEdgeStart.getD k.1 0 + d, by wr_omega, by wr_omega, hnz, heq.symm⟩
   -- Every edge in `GvF.edges` is adjacent in `F_graph`
   have hGvF_adj_F : ∀ e ∈ GvF.edges, F_graph.adj.Adj e.1 e.2 := by
     intro e he
@@ -382,12 +382,12 @@ lemma l71_stage3_edges_correct
   have hvf_pos : 0 < survFin.length → vfStart.getD 0 0 = 0 ∧ vfEnd.getD (survFin.length - 1) 0 = GvF.edges.length := by
     intro hpos
     obtain ⟨hfs0, _⟩ := hvfSE_eq 0 hpos
-    obtain ⟨_, hfeL⟩ := hvfSE_eq (survFin.length - 1) (by omega)
+    obtain ⟨_, hfeL⟩ := hvfSE_eq (survFin.length - 1) (by wr_omega)
     obtain ⟨hvs0, _⟩ := hvSE_eq ⟨0, hpos⟩
-    obtain ⟨_, hveL⟩ := hvSE_eq ⟨survFin.length - 1, by omega⟩
+    obtain ⟨_, hveL⟩ := hvSE_eq ⟨survFin.length - 1, by wr_omega⟩
     have hvs0' : vEdgeStart.getD 0 0 = 0 := by simpa [l71SurvVortEdges] using hvs0
     have hveL' : vEdgeEnd.getD (survFin.length - 1) 0 = Gv.m := by
-      rw [show survFin.length - 1 + 1 = survFin.length by omega] at hveL
+      rw [show survFin.length - 1 + 1 = survFin.length by wr_omega] at hveL
       rw [show Gv.m = Gv.edges.length from rfl, hGv_edges]; exact hveL
     exact ⟨by rw [hfs0, hvs0']; simp [l71MarkedSlice], by rw [hfeL, hveL', hGvF_edges]⟩
   have hvf_ord : ∀ k < survFin.length, vfStart.getD k 0 ≤ vfEnd.getD k 0 ∧ vfEnd.getD k 0 ≤ GvF.edges.length := by
@@ -396,47 +396,47 @@ lemma l71_stage3_edges_correct
     obtain ⟨hvs, hve⟩ := hvSE_eq ⟨k, hk⟩
     have hle1 : vEdgeStart.getD k 0 ≤ vEdgeEnd.getD k 0 := by
       rw [hvs, hve]; unfold l71SurvVortEdges
-      rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, List.flatMap_append, List.length_append]; omega
+      rw [List.take_add_one, List.getElem?_eq_getElem hk, Option.toList_some, List.flatMap_append, List.length_append]; wr_omega
     have hle2 : vEdgeEnd.getD k 0 ≤ Gv.m := by
       dsimp only at hve
       rw [hve, show Gv.m = Gv.edges.length from rfl, hGv_edges]; unfold l71SurvVortEdges
       have hsp := List.take_append_drop (k + 1) survFin
       rw [List.take_length]
       conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-      omega
+      wr_omega
     have hmono : ∀ a b, a ≤ b → (l71MarkedSlice Gv.edges inFVort 0 a).length ≤ (l71MarkedSlice Gv.edges inFVort 0 b).length := by
       intro a b hab
       have happ : l71MarkedSlice Gv.edges inFVort 0 a ++ l71MarkedSlice Gv.edges inFVort a b =
           l71MarkedSlice Gv.edges inFVort 0 b := by
         unfold l71MarkedSlice; simp only [Nat.sub_zero, Nat.zero_add]
-        have hs : b = a + (b - a) := by omega
+        have hs : b = a + (b - a) := by wr_omega
         conv_rhs => rw [hs, List.range_add (n := a) (m := b - a), List.filter_append, List.map_append]
         congr 1; rw [List.filter_map, List.map_map]; rfl
-      rw [← happ, List.length_append]; omega
+      rw [← happ, List.length_append]; wr_omega
     exact ⟨by rw [hfs, hfe]; exact hmono _ _ hle1, by rw [hfe, hGvF_edges]; exact hmono _ _ hle2⟩
   have hvf_chain : ∀ k, k + 1 < survFin.length → vfEnd.getD k 0 = vfStart.getD (k + 1) 0 := by
     intro k hk
-    rw [(hvfSE_eq k (by omega)).2, (hvfSE_eq (k + 1) hk).1,
-      (hvSE_eq ⟨k, by omega⟩).2, (hvSE_eq ⟨k + 1, hk⟩).1]
+    rw [(hvfSE_eq k (by wr_omega)).2, (hvfSE_eq (k + 1) hk).1,
+      (hvSE_eq ⟨k, by wr_omega⟩).2, (hvSE_eq ⟨k + 1, hk⟩).1]
   -- Every index `idx < GvF.m` belongs to some unique vortex slice `k'`
   have hex_slice : ∀ idx < GvF.edges.length, ∃ k : Fin survFin.length,
       vfStart.getD k.1 0 ≤ idx ∧ idx < vfEnd.getD k.1 0 := by
     intro idx hidx
-    have hpos : 0 < survFin.length := by by_contra h0; exact absurd hidx (by rw [hvf_part0 (by omega)]; omega)
+    have hpos : 0 < survFin.length := by by_contra h0; exact absurd hidx (by rw [hvf_part0 (by wr_omega)]; wr_omega)
     have hgen : ∀ n (hn : n ≤ survFin.length), 0 < n → idx < vfEnd.getD (n - 1) 0 →
         ∃ k : Fin survFin.length, k.1 < n ∧ vfStart.getD k.1 0 ≤ idx ∧ idx < vfEnd.getD k.1 0 := by
       intro n hn hn0 hlt
       induction n with
-      | zero => omega
+      | zero => wr_omega
       | succ n' ih =>
         by_cases h0 : n' = 0
-        · subst h0; exact ⟨⟨0, hpos⟩, by omega, by rw [(hvf_pos hpos).1]; omega, hlt⟩
+        · subst h0; exact ⟨⟨0, hpos⟩, by wr_omega, by rw [(hvf_pos hpos).1]; wr_omega, hlt⟩
         · by_cases hlt' : idx < vfEnd.getD (n' - 1) 0
-          · obtain ⟨k, hk, h1, h2⟩ := ih (by omega) (by omega) hlt'
-            exact ⟨k, by omega, h1, h2⟩
-          · have hch := hvf_chain (n' - 1) (by omega)
-            rw [show n' - 1 + 1 = n' by omega] at hch
-            exact ⟨⟨n', by omega⟩, by dsimp; omega, by rw [← hch]; omega, by simpa only [Nat.add_sub_cancel] using hlt⟩
+          · obtain ⟨k, hk, h1, h2⟩ := ih (by wr_omega) (by wr_omega) hlt'
+            exact ⟨k, by wr_omega, h1, h2⟩
+          · have hch := hvf_chain (n' - 1) (by wr_omega)
+            rw [show n' - 1 + 1 = n' by wr_omega] at hch
+            exact ⟨⟨n', by wr_omega⟩, by dsimp; wr_omega, by rw [← hch]; wr_omega, by simpa only [Nat.add_sub_cancel] using hlt⟩
     obtain ⟨k, _, h1, h2⟩ := hgen survFin.length le_rfl hpos (by rw [(hvf_pos hpos).2]; exact hidx)
     exact ⟨k, h1, h2⟩
   have horig_lt : ∀ x ∈ origE, x < GvF.edges.length := by
@@ -446,13 +446,13 @@ lemma l71_stage3_edges_correct
     rw [← l71_getD_lt hj]; exact (hsh.2.2.2.2.2 j hj').1
   constructor
   · intro k
-    set W0 := E₀.vortices[survFin[k]]
+    wr_set W0 := E₀.vortices[survFin[k]]
     have hW0_mem : W0 ∈ E₀.vortices := List.getElem_mem (survFin[k]).2
     constructor
     · intro e he
       simp only [l71MarkedSlice, List.mem_map, List.mem_filter, List.mem_range, decide_eq_true_eq] at he
       rcases he with ⟨d, ⟨hd, _⟩, rfl⟩
-      obtain ⟨eid, hlo, hhi, hnz, heq⟩ := hGvF_slice_eq k (vfStart.getD k.1 0 + d) (by omega) (by omega)
+      obtain ⟨eid, hlo, hhi, hnz, heq⟩ := hGvF_slice_eq k (vfStart.getD k.1 0 + d) (by wr_omega) (by wr_omega)
       rw [heq]
       have hmemF := hGv_slice k eid hlo hhi
       simp only [l71FilterVortEdges, List.mem_filter, decide_eq_true_eq] at hmemF
@@ -471,8 +471,8 @@ lemma l71_stage3_edges_correct
           have hsp := List.take_append_drop (k.1 + 1) survFin
           rw [List.take_length]
           conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-          omega
-        omega
+          wr_omega
+        wr_omega
       exact ⟨heW0, h1Z, h2Z, (hinF_iff eid heid_lt).mp hnz⟩
     · rintro u v ⟨e, heW0, h1Z, h2Z, hFadj, hJ⟩
       have hne_e : e.1 ≠ e.2 := F_graph.adj.ne_of_adj hFadj
@@ -506,7 +506,7 @@ lemma l71_stage3_edges_correct
       rcases hadj_G'.2 with ⟨eG', heG', hJG'⟩
       rcases List.mem_iff_getElem.mp heG' with ⟨j, hj, rfl⟩
       obtain ⟨hidx_lt, hJidx⟩ := hsh.2.2.2.2.2 j hj
-      set idx := origE.getD j 0
+      wr_set idx := origE.getD j 0
       have hidx_mem : idx ∈ origE := by
         have hj' : j < origE.length := by rw [hsh.2.2.2.1]; exact hj
         unfold idx; rw [l71_getD_lt hj']; exact List.getElem_mem hj'
@@ -540,9 +540,9 @@ lemma l71_stage3_edges_correct
       refine ⟨GvF.edges.getD idx (0, 0), ?_, hJ_idx_uv⟩
       unfold l71MarkedSlice
       simp only [List.mem_map, List.mem_filter, List.mem_range, decide_eq_true_eq]
-      refine ⟨idx - vfStart.getD k'.1 0, ⟨by omega, ?_⟩, ?_⟩
-      · rwa [show vfStart.getD k'.1 0 + (idx - vfStart.getD k'.1 0) = idx by omega]
-      · rw [show vfStart.getD k'.1 0 + (idx - vfStart.getD k'.1 0) = idx by omega]
+      refine ⟨idx - vfStart.getD k'.1 0, ⟨by wr_omega, ?_⟩, ?_⟩
+      · rwa [show vfStart.getD k'.1 0 + (idx - vfStart.getD k'.1 0) = idx by wr_omega]
+      · rw [show vfStart.getD k'.1 0 + (idx - vfStart.getD k'.1 0) = idx by wr_omega]
   · rw [l71_sum_markedSlice_partition hvf_part0 hvf_pos hvf_ord hvf_chain]
     exact (l71_markedSlice_markListRun_le horig_lt).trans (by rw [hsh.2.2.2.1]; exact hG'_m_le)
 
@@ -863,7 +863,7 @@ private lemma l71_e0_encode_split (p : ℕ) {E₀ : AlmostEmbedding} (hapex : E�
       (p + 1 + (1 + 5 * E₀.map.F) ↦ E₀.vortices.length) *
       Assn.list (p + 1 + (1 + 5 * E₀.map.F) + 1) (E₀.vortices.flatMap Vortex.encode) := by
   have hm : E₀.map.encode.length = 1 + 5 * E₀.map.F := by
-    simp [BaseMap.encode, NodeMap.encode, Map.encode]; omega
+    simp [BaseMap.encode, NodeMap.encode, Map.encode]; wr_omega
   simp only [AlmostEmbedding.encode, hapex, encList, List.length_nil, List.cons_append,
     List.nil_append, Assn.list_cons, Assn.list_append, hm]
   rw [show p + 1 + (1 + 5 * E₀.map.F) = p + 1 + (1 + 5 * E₀.map.F) from rfl]
@@ -874,22 +874,22 @@ private lemma l71_e0_encode_len_bounds {E₀ : AlmostEmbedding} (hapex : E₀.ap
     E₀.vortices.length ≤ (E₀.vortices.flatMap Vortex.encode).length ∧
     (E₀.vortices.map fun W => W.edges.length).sum ≤ (E₀.vortices.flatMap Vortex.encode).length := by
   have hm : E₀.map.encode.length = 1 + 5 * E₀.map.F := by
-    simp [BaseMap.encode, NodeMap.encode, Map.encode]; omega
+    simp [BaseMap.encode, NodeMap.encode, Map.encode]; wr_omega
   refine ⟨?_, ?_, ?_⟩
   · simp only [AlmostEmbedding.encode, hapex, encList, List.length_nil, List.length_append,
-      List.length_cons, hm]; omega
+      List.length_cons, hm]; wr_omega
   · induction E₀.vortices with
     | nil => simp
     | cons W ws ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
-      have h1 : 1 ≤ W.encode.length := by have := l71_vortex_encode_len_eq W; omega
-      omega
+      have h1 : 1 ≤ W.encode.length := by have := l71_vortex_encode_len_eq W; wr_omega
+      wr_omega
   · induction E₀.vortices with
     | nil => simp
     | cons W ws ih =>
       simp only [List.map_cons, List.sum_cons, List.flatMap_cons, List.length_append]
       have h1 := l71_vortex_edges_len_le_enc W
-      omega
+      wr_omega
 
 set_option maxHeartbeats 400000 in
 theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
@@ -908,7 +908,7 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
         s.E₀.encode.length + s.A.length + s.D.length + 1)) := by
   sep_enter s with hJ hAK₀ hK₀V hDV hXD hk0L hk0Iff hdeg hapex hVlt
     hjF haF hk0F he0F hdF hxF hfF hmPF hmZF hmAF hapF hspF hvfF hinfoF htbF hw4
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hA_lt : ∀ v ∈ s.A, v < s.J.n := fun v hv =>
     Finset.mem_range.mp (hK₀V (hAK₀ (List.mem_toFinset.mpr hv)))
   have hD_lt : ∀ v ∈ s.D, v < s.J.n := fun v hv =>
@@ -923,16 +923,16 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
   -- Copy `k0Mark` → `markP` and mark `D`
   sep_apply l71_list_of_block mPPtr s.J.n
   have hmp0_l : l.length = s.J.n := by assumption
-  have hk0_eq : s.k0Mark.length = l.length := by omega
+  have hk0_eq : s.k0Mark.length = l.length := by wr_omega
   rw [← hk0L]
   sep_step from (s.k0Mark, l) -- copyP
   rw [hk0L]
   have hD_lt' : ∀ v ∈ s.D, v < s.k0Mark.length := fun v hv => by rw [hk0L]; exact hD_lt v hv
   sep_step from (s.D, s.k0Mark) -- markListP D into markP
-  set markP_l := markListRun s.k0Mark s.D
+  wr_set markP_l := markListRun s.k0Mark s.D
   have hmP_len : markP_l.length = s.J.n := by rw [length_markListRun, hk0L]
   have hmP_iff : ∀ u < s.J.n, markP_l.getD u 0 ≠ 0 ↔ u ∈ s.K₀ ∪ s.D.toFinset := fun u hu => by
-    rw [l71_markListRun_getD_ne_zero_iff hD_lt' (by omega), hk0Iff u hu, Finset.mem_union, List.mem_toFinset]
+    rw [l71_markListRun_getD_ne_zero_iff hD_lt' (by wr_omega), hk0Iff u hu, Finset.mem_union, List.mem_toFinset]
   -- Call `buildTorsoEdges`
   sep_step from ⟨s.J, s.K₀ ∪ s.D.toFinset, markP_l, s.X, s.degBound, s.r⟩
     with hFm_le hF_simp hF_n hF_nd hF_ll hF_adj
@@ -947,7 +947,7 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
   have hD_lt2 : ∀ v ∈ s.D, v < (markListRun (List.replicate s.J.n 0) s.A).length := fun v hv => by
     rw [length_markListRun, List.length_replicate]; exact hD_lt v hv
   sep_step from (s.D, markListRun (List.replicate s.J.n 0) s.A) -- markListP D
-  set markZ_l := markListRun (markListRun (List.replicate s.J.n 0) s.A) s.D
+  wr_set markZ_l := markListRun (markListRun (List.replicate s.J.n 0) s.A) s.D
   have hmZ_len : markZ_l.length = s.J.n := by rw [length_markListRun, length_markListRun, List.length_replicate]
   have hmZ_iff : ∀ u < s.J.n, markZ_l.getD u 0 ≠ 0 ↔ u ∈ s.A.toFinset ∪ s.D.toFinset := fun u hu => by
     rw [l71_markListRun_getD_ne_zero_iff hD_lt2 (by rw [length_markListRun, List.length_replicate]; exact hu),
@@ -990,11 +990,11 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
   sep_apply (l71_baseMap_encode_split (e0Ptr + 1) s.E₀.map).symm
   sep_step with hvHdr_eq; subst hvHdr_eq
   have hvHdr_a : e0Ptr + 1 + 1 + s.E₀.map.F + s.E₀.map.F + s.E₀.map.F + s.E₀.map.F + s.E₀.map.F =
-      e0Ptr + 1 + (1 + 5 * s.E₀.map.F) := by omega
+      e0Ptr + 1 + (1 + 5 * s.E₀.map.F) := by wr_omega
   rw [hvHdr_a]
   sep_step with hb0_eq; subst hb0_eq
   -- Split `spPtr` and `vfPtr` blocks into `b0` + leftover `e0Len - b0`
-  have hb0_le_e0 : s.E₀.vortices.length ≤ s.E₀.encode.length := by omega
+  have hb0_le_e0 : s.E₀.vortices.length ≤ s.E₀.encode.length := by wr_omega
   sep_apply l71_block_split_le spPtr s.E₀.vortices.length s.E₀.encode.length hb0_le_e0
   sep_apply l71_block_split_le vfPtr s.E₀.vortices.length s.E₀.encode.length hb0_le_e0
   sep_step from ⟨s.E₀.vortices, markZ_l, mark'_1, out'_1, s.J.n⟩
@@ -1006,18 +1006,18 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
       Assn.block (spPtr + survPtrs.length) (s.E₀.encode.length - survPtrs.length) := by
     have hle : survPtrs.length ≤ s.E₀.vortices.length := by
       rw [hsp_l]; exact (List.length_filter_le _ _).trans (by simp)
-    rw [l71_block_add_eq (by omega)]; congr 1; omega
+    rw [l71_block_add_eq (by wr_omega)]; congr 1; wr_omega
   have hvf_tail : Assn.block (vfPtr + vFaces.length) (s.E₀.vortices.length - vFaces.length) *
       Assn.block (vfPtr + s.E₀.vortices.length) (s.E₀.encode.length - s.E₀.vortices.length) =
       Assn.block (vfPtr + vFaces.length) (s.E₀.encode.length - vFaces.length) := by
     have hle : vFaces.length ≤ s.E₀.vortices.length := by
       rw [hvf_l]; exact (List.length_filter_le _ _).trans (by simp)
-    rw [l71_block_add_eq (by omega)]; congr 1; omega
+    rw [l71_block_add_eq (by wr_omega)]; congr 1; wr_omega
   sep_apply hsp_tail; sep_apply hvf_tail
   have hsurv_le_e0 : (l71SurvFin s.E₀.vortices markZ_l).length ≤ s.E₀.encode.length := by
     have : (l71SurvFin s.E₀.vortices markZ_l).length ≤ s.E₀.vortices.length :=
       (List.length_filter_le _ _).trans (by simp)
-    omega
+    wr_omega
   have ha3_fin' : a'Out.toFinset = (s.A.toFinset ∪ s.D.toFinset) ∪
       (Finset.univ.filter fun i : Fin s.E₀.vortices.length =>
         (survIdxL s.E₀.vortices[i] markZ_l).length < 4).biUnion
@@ -1030,14 +1030,14 @@ theorem l71Stage1Apex_meets {w : ℕ} {p : Program}
     have hKtb_le : Ktb * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length) ≤
         Ktb * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
           s.E₀.encode.length + s.A.length + s.D.length + 1) :=
-      Nat.mul_le_mul_left Ktb (by omega)
+      Nat.mul_le_mul_left Ktb (by wr_omega)
     have hdist : (Ktb + 600) * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
         s.E₀.encode.length + s.A.length + s.D.length + 1) =
         Ktb * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
           s.E₀.encode.length + s.A.length + s.D.length + 1) +
         600 * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
           s.E₀.encode.length + s.A.length + s.D.length + 1) := Nat.add_mul ..
-    rw [hdist]; omega
+    rw [hdist]; wr_omega
   · intro u hu; rw [hmk3_iff u hu, List.mem_toFinset]
 
 structure L71Stage2Input where
@@ -1063,8 +1063,8 @@ private lemma l71_s2_head_split (s2Head e0Len : ℕ) :
       Assn.block (s2Head + (2 + 2 * e0Len) + e0Len + e0Len + (1 + 5 * e0Len))
         (mapCompressSpace e0Len) := by
   symm
-  repeat' rw [l71_block_add_eq (by omega)]
-  congr 1; unfold mapCompressSpace; omega
+  repeat' rw [l71_block_add_eq (by wr_omega)]
+  congr 1; unfold mapCompressSpace; wr_omega
 
 def l71Stage2MapSpec (w : ℕ) : Spec L71Stage2Input where
   pre := fun s args => ⨆ (mPtr : ℕ) (maPtr : ℕ) (fOutPtr : ℕ) (vfPtr : ℕ) (s2Head : ℕ)
@@ -1115,9 +1115,9 @@ theorem l71Stage2Map_meets {w : ℕ} {p : Program}
       (Kmq + Kmc + 500) * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1)) := by
   sep_enter s with hM hF_le hmAl hMn hmA hFs hFn hFm hωs hdist hvfL hvfEq
     hmF hmaF hfF hs2F hmcF hmqF hnF hw5
-  have hw4 : 4 < 2 ^ w := by omega
-  set F0 := s.M.F
-  set spMQ := markQuerySpace s.n s.mCap s.e0Len
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  wr_set F0 := s.M.F
+  wr_set spMQ := markQuerySpace s.n s.mCap s.e0Len
   -- Read `F0` and compute `s2Head` sub-buffer pointers BEFORE splitting `s2Head`
   sep_apply l71_baseMap_encode_split mPtr s.M
   sep_step with hF0_eq; subst hF0_eq
@@ -1127,39 +1127,39 @@ theorem l71Stage2Map_meets {w : ℕ} {p : Program}
   sep_step with hin_p; subst hin_p
   sep_step with hmr_p; subst hmr_p
   sep_step with hmcs_p; subst hmcs_p
-  set gbPtr := s2Head
-  set fqPtr := s2Head + (2 + 2 * s.e0Len)
-  set inFPtr := fqPtr + s.e0Len
-  set mrPtr := inFPtr + s.e0Len
-  set mcScr := mrPtr + (1 + 5 * s.e0Len)
-  have hp1 : s2Head + 2 + 2 * s.e0Len = fqPtr := by dsimp [fqPtr]; omega
-  have hp2 : mrPtr + 1 + 5 * s.e0Len = mcScr := by dsimp [mcScr]; omega
+  wr_set gbPtr := s2Head
+  wr_set fqPtr := s2Head + (2 + 2 * s.e0Len)
+  wr_set inFPtr := fqPtr + s.e0Len
+  wr_set mrPtr := inFPtr + s.e0Len
+  wr_set mcScr := mrPtr + (1 + 5 * s.e0Len)
+  have hp1 : s2Head + 2 + 2 * s.e0Len = fqPtr := by dsimp [fqPtr]; wr_omega
+  have hp2 : mrPtr + 1 + 5 * s.e0Len = mcScr := by dsimp [mcScr]; wr_omega
   rw [hp1, hp2]
   have hmcScr_fit : mcScr + mapCompressSpace s.e0Len < 2 ^ w := by
-    dsimp [mcScr, mrPtr, inFPtr, fqPtr, mapCompressSpace]; omega
+    dsimp [mcScr, mrPtr, inFPtr, fqPtr, mapCompressSpace]; wr_omega
   sep_apply l71_s2_head_split s2Head s.e0Len
   -- Split buffers to exact `F0` sizes using `l71_block_split_le` (never rewrites `s.e0Len`!)
-  sep_apply l71_block_split_le gbPtr (2 + 2 * F0) (2 + 2 * s.e0Len) (by omega)
+  sep_apply l71_block_split_le gbPtr (2 + 2 * F0) (2 + 2 * s.e0Len) (by wr_omega)
   sep_apply l71_block_split_le fqPtr F0 s.e0Len hF_le
   -- Step 1: `l71BuildBaseQuery`
   sep_step from ⟨s.M, s.n, s.markA', s.A'⟩
     with hGq_m_le hGq_n hGq_val hfq_l hfq_iff
   -- Step 2: `markQueryEdgesInF`
   have hGq_enc : Gq.encode.length = 2 + 2 * Gq.m := l71_graph_encode_len Gq
-  sep_apply l71_block_split_le inFPtr Gq.m s.e0Len (by omega)
-  set spMQ_act := markQuerySpace s.F_graph.n s.F_graph.m Gq.m
-  have hsp_le : spMQ_act ≤ spMQ := by unfold spMQ_act spMQ markQuerySpace; omega
+  sep_apply l71_block_split_le inFPtr Gq.m s.e0Len (by wr_omega)
+  wr_set spMQ_act := markQuerySpace s.F_graph.n s.F_graph.m Gq.m
+  have hsp_le : spMQ_act ≤ spMQ := by unfold spMQ_act spMQ markQuerySpace; wr_omega
   sep_apply (show Assn.tank mqWork (spMQ + s.r) = Assn.tank mqWork (spMQ_act + ((spMQ - spMQ_act) + s.r)) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_step from ⟨s.F_graph, Gq, (spMQ - spMQ_act) + s.r⟩ with hin_l hin_iff
   -- Step 3: `l71BuildRestMap`
-  sep_apply l71_block_split_le mrPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by omega)
+  sep_apply l71_block_split_le mrPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by wr_omega)
   sep_step from ⟨s.M, s.n, s.markA', s.A', s.F_graph.adj, Gq, flagQid, inF⟩ with _
   -- Step 4: `mapCompress`
-  sep_apply l71_block_split_le mcPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by omega)
-  have hmcSp_le : mapCompressSpace F0 ≤ mapCompressSpace s.e0Len := by unfold mapCompressSpace; omega
+  sep_apply l71_block_split_le mcPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by wr_omega)
+  have hmcSp_le : mapCompressSpace F0 ≤ mapCompressSpace s.e0Len := by unfold mapCompressSpace; wr_omega
   have hmcScr_F0 : mcScr + mapCompressSpace s.M.F < 2 ^ w := by
-    have := hmcSp_le; dsimp [F0] at this; omega
+    have := hmcSp_le; dsimp [F0] at this; wr_omega
   sep_apply l71_block_split_le mcScr (mapCompressSpace F0) (mapCompressSpace s.e0Len) hmcSp_le
   have hMr_val : (baseMapRestrict s.M s.A' s.F_graph.adj).IsValid :=
     baseMapRestrict_isValid hM s.A' s.F_graph.adj
@@ -1174,39 +1174,39 @@ theorem l71Stage2Map_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.block gbPtr (2 + 2 * Gq.m + (2 + 2 * F0 - Gq.encode.length)) *
       Assn.block (gbPtr + (2 + 2 * F0)) (2 + 2 * s.e0Len - (2 + 2 * F0)) =
       Assn.block gbPtr (2 + 2 * s.e0Len) by
-    rw [l71_block_add_eq (by rw [l71_graph_encode_len Gq]; omega)]; congr 1; rw [l71_graph_encode_len Gq]; omega)
+    rw [l71_block_add_eq (by rw [l71_graph_encode_len Gq]; wr_omega)]; congr 1; rw [l71_graph_encode_len Gq]; wr_omega)
   sep_apply Assn.list_le_block (a := fqPtr) hfq_l
   sep_apply (l71_block_split_le fqPtr F0 s.e0Len hF_le).symm
   sep_apply Assn.list_le_block (a := inFPtr) hin_l
-  sep_apply (l71_block_split_le inFPtr Gq.m s.e0Len (by omega)).symm
+  sep_apply (l71_block_split_le inFPtr Gq.m s.e0Len (by wr_omega)).symm
   have hMr_len : (baseMapRestrict s.M s.A' s.F_graph.adj).encode.length = 1 + 5 * F0 := by
-    simp [BaseMap.encode, NodeMap.encode, Map.encode, F0]; omega
+    simp [BaseMap.encode, NodeMap.encode, Map.encode, F0]; wr_omega
   sep_apply Assn.list_le_block (a := mrPtr) hMr_len
-  sep_apply (l71_block_split_le mrPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by omega)).symm
+  sep_apply (l71_block_split_le mrPtr (1 + 5 * F0) (1 + 5 * s.e0Len) (by wr_omega)).symm
   have hM'_le : M'.F ≤ F0 := hcomp.2.1
   sep_apply (show Assn.block (mcPtr + (1 + 5 * M'.F)) (5 * (F0 - M'.F)) *
       Assn.block (mcPtr + (1 + 5 * F0)) (1 + 5 * s.e0Len - (1 + 5 * F0)) =
       Assn.block (mcPtr + (1 + 5 * M'.F)) (5 * (s.e0Len - M'.F)) by
-    rw [l71_block_add_eq (by omega)]; congr 1; omega)
+    rw [l71_block_add_eq (by wr_omega)]; congr 1; wr_omega)
   sep_apply (l71_block_split_le mcScr (mapCompressSpace F0) (mapCompressSpace s.e0Len) hmcSp_le).symm
   sep_apply (l71_s2_head_split s2Head s.e0Len).symm
   sep_apply Assn.tank_take (mqWork + spMQ_act) (spMQ - spMQ_act) s.r
   sep_apply Assn.list_le_block (a := mqWork + spMQ_act) (List.length_replicate (n := spMQ - spMQ_act) (a := 0))
   sep_apply (show Assn.block mqWork spMQ_act * Assn.block (mqWork + spMQ_act) (spMQ - spMQ_act) =
-      Assn.block mqWork spMQ by rw [l71_block_add_eq rfl]; congr 1; omega)
+      Assn.block mqWork spMQ by rw [l71_block_add_eq rfl]; congr 1; wr_omega)
   sep_apply (show Assn.tank (mqWork + spMQ_act + (spMQ - spMQ_act)) s.r = Assn.tank (mqWork + spMQ) s.r by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_run
   have h1 : Kmq * (s.F_graph.n + s.F_graph.m + Gq.m + 1) ≤
       Kmq * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) :=
-    Nat.mul_le_mul_left Kmq (by omega)
+    Nat.mul_le_mul_left Kmq (by wr_omega)
   have h2 : Kmc * (s.M.F + s.sCnt + 1) ≤ Kmc * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) :=
-    Nat.mul_le_mul_left Kmc (by omega)
+    Nat.mul_le_mul_left Kmc (by wr_omega)
   have hdist : (Kmq + Kmc + 500) * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) =
       Kmq * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) +
       Kmc * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) +
       500 * (s.n + s.F_graph.m + s.e0Len + s.sCnt + 1) := by ring
-  rw [hdist]; omega
+  rw [hdist]; wr_omega
 
 structure L71Stage3Input where
   E₀ : AlmostEmbedding
@@ -1236,8 +1236,8 @@ private lemma l71_s3_head_split (s3Head n e0Len : ℕ) :
       Assn.block (s3Head + (2 + 2 * e0Len) + e0Len + e0Len + e0Len + (2 + 2 * e0Len) + e0Len + e0Len + e0Len) n *
       Assn.block (s3Head + (2 + 2 * e0Len) + e0Len + e0Len + e0Len + (2 + 2 * e0Len) + e0Len + e0Len + e0Len + n) e0Len := by
   symm
-  repeat' rw [l71_block_add_eq (by omega)]
-  congr 1; omega
+  repeat' rw [l71_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 def l71Stage3VorticesSpec (w : ℕ) : Spec L71Stage3Input where
   pre := fun s args => ⨆ (spPtr : ℕ) (mzPtr : ℕ) (fOutPtr : ℕ) (vfPtr : ℕ)
@@ -1315,16 +1315,16 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_enter s with hAE hapex hK₀V hFs hFm hmZl hmZiff hspL hvfL hspEq houtCap
     hvF hspF hmF hfF hvfF hvoutF hinfoF hs3F hmqF hshW hnF he02F hw4
   subst hshW
-  have hw1 : 1 < 2 ^ w := by omega
-  set survFin := l71SurvFin s.E₀.vortices s.markZ
-  set e0Len := s.E₀.encode.length
-  set n := s.F_graph.n
-  set spMQ := markQuerySpace n s.mCap e0Len
-  set spSh := (n + 1 + 4 * e0Len) + (2 + 3 * e0Len + n)
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set survFin := l71SurvFin s.E₀.vortices s.markZ
+  wr_set e0Len := s.E₀.encode.length
+  wr_set n := s.F_graph.n
+  wr_set spMQ := markQuerySpace n s.mCap e0Len
+  wr_set spSh := (n + 1 + 4 * e0Len) + (2 + 3 * e0Len + n)
   obtain ⟨he0_len, hb0_le, he_sum_le⟩ := l71_e0_encode_len_bounds hapex
   have hsurv_le_e0 : survFin.length ≤ e0Len := by
     have : survFin.length ≤ s.E₀.vortices.length := (List.length_filter_le _ _).trans (by simp)
-    omega
+    wr_omega
   have hV_props := hAE.2.2.2.2.1
   have hV_sites := hAE.2.2.2.2.2.2.2.2.1
   have hV_pd := hAE.2.2.2.2.2.2.2.2.2.1
@@ -1342,42 +1342,42 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_step with hkp_p; subst hkp_p
   sep_step with hst_p; subst hst_p
   sep_step with hsi_p; subst hsi_p
-  set gvPtr := s3Head
-  set vsPtr := s3Head + (2 + 2 * e0Len)
-  set vePtr := vsPtr + e0Len
-  set inFPtr := vePtr + e0Len
-  set gvfPtr := inFPtr + e0Len
-  set vfsPtr := gvfPtr + (2 + 2 * e0Len)
-  set vfePtr := vfsPtr + e0Len
-  set kPtr := vfePtr + e0Len
-  set stPtr := kPtr + e0Len
-  set siPtr := stPtr + n
-  have h3a : s3Head + 2 + 2 * e0Len = vsPtr := by dsimp [vsPtr]; omega
-  have h3b : gvfPtr + 2 + 2 * e0Len = vfsPtr := by dsimp [vfsPtr]; omega
+  wr_set gvPtr := s3Head
+  wr_set vsPtr := s3Head + (2 + 2 * e0Len)
+  wr_set vePtr := vsPtr + e0Len
+  wr_set inFPtr := vePtr + e0Len
+  wr_set gvfPtr := inFPtr + e0Len
+  wr_set vfsPtr := gvfPtr + (2 + 2 * e0Len)
+  wr_set vfePtr := vfsPtr + e0Len
+  wr_set kPtr := vfePtr + e0Len
+  wr_set stPtr := kPtr + e0Len
+  wr_set siPtr := stPtr + n
+  have h3a : s3Head + 2 + 2 * e0Len = vsPtr := by dsimp [vsPtr]; wr_omega
+  have h3b : gvfPtr + 2 + 2 * e0Len = vfsPtr := by dsimp [vfsPtr]; wr_omega
   rw [h3a, h3b]
   sep_apply l71_s3_head_split s3Head n e0Len
   -- Split `vsPtr`, `vePtr` to `survFin.length` via `l71_block_split_le`
   sep_apply l71_block_split_le vsPtr survFin.length e0Len hsurv_le_e0
   sep_apply l71_block_split_le vePtr survFin.length e0Len hsurv_le_e0
   have hvs_fit : vsPtr + (l71SurvFin s.E₀.vortices s.markZ).length < 2 ^ w := by
-    dsimp [vsPtr, survFin] at *; omega
+    dsimp [vsPtr, survFin] at *; wr_omega
   have hve_fit : vsPtr + e0Len + (l71SurvFin s.E₀.vortices s.markZ).length < 2 ^ w := by
-    dsimp [vsPtr, survFin] at *; omega
+    dsimp [vsPtr, survFin] at *; wr_omega
   -- Step 1: `l71CollectVortEdges`
   sep_step from ⟨s.E₀.vortices, s.survPtrs, s.vStart, s.markZ, n, e0Len⟩
     with hGv_le hGv_n hGv_val hGv_edges hvS_l hvE_l hvSE_eq
   -- Step 2: `markQueryEdgesInF` on `Gv`
   have hGv_enc : Gv.encode.length = 2 + 2 * Gv.m := l71_graph_encode_len Gv
   sep_apply l71_block_split_le inFPtr Gv.m e0Len hGv_le
-  set spMQ_act := markQuerySpace n s.F_graph.m Gv.m
-  have hspMQ_le : spMQ_act ≤ spMQ := by unfold spMQ_act spMQ markQuerySpace; omega
+  wr_set spMQ_act := markQuerySpace n s.F_graph.m Gv.m
+  have hspMQ_le : spMQ_act ≤ spMQ := by unfold spMQ_act spMQ markQuerySpace; wr_omega
   have hmq_fit : mqWork + markQuerySpace s.F_graph.n s.F_graph.m Gv.m + (spMQ - spMQ_act + (spSh + s.r)) < 2 ^ w := by
-    change mqWork + spMQ_act + (spMQ - spMQ_act + (spSh + s.r)) < 2 ^ w; omega
+    change mqWork + spMQ_act + (spMQ - spMQ_act + (spSh + s.r)) < 2 ^ w; wr_omega
   sep_apply (show Assn.tank mqWork (spMQ + spSh + s.r) =
-      Assn.tank mqWork (spMQ_act + ((spMQ - spMQ_act) + (spSh + s.r))) by congr 1; omega)
+      Assn.tank mqWork (spMQ_act + ((spMQ - spMQ_act) + (spSh + s.r))) by congr 1; wr_omega)
   sep_step from ⟨s.F_graph, Gv, (spMQ - spMQ_act) + (spSh + s.r)⟩ with hin_l hin_iff
   -- Step 3: `l71CopyMarkedEdges`
-  sep_apply l71_block_split_le gvfPtr (2 + 2 * Gv.m) (2 + 2 * e0Len) (by omega)
+  sep_apply l71_block_split_le gvfPtr (2 + 2 * Gv.m) (2 + 2 * e0Len) (by wr_omega)
   sep_apply l71_block_split_le vfsPtr survFin.length e0Len hsurv_le_e0
   sep_apply l71_block_split_le vfePtr survFin.length e0Len hsurv_le_e0
   have hGv0 : survFin.length = 0 → Gv.m = 0 := fun h0 => by
@@ -1385,9 +1385,9 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   have hGvPos : 0 < survFin.length → vEdgeStart.getD 0 0 = 0 ∧ vEdgeEnd.getD (survFin.length - 1) 0 = Gv.m := fun hp => by
     have hlen_p : 0 < (l71SurvFin s.E₀.vortices s.markZ).length := hp
     refine ⟨by simpa [l71SurvVortEdges] using (hvSE_eq ⟨0, hlen_p⟩).1, ?_⟩
-    have hve := (hvSE_eq ⟨survFin.length - 1, by dsimp [survFin]; omega⟩).2
+    have hve := (hvSE_eq ⟨survFin.length - 1, by dsimp [survFin]; wr_omega⟩).2
     dsimp only at hve
-    rw [show survFin.length - 1 + 1 = (l71SurvFin s.E₀.vortices s.markZ).length by dsimp [survFin]; omega] at hve
+    rw [show survFin.length - 1 + 1 = (l71SurvFin s.E₀.vortices s.markZ).length by dsimp [survFin]; wr_omega] at hve
     rw [hve, show Gv.m = Gv.edges.length from rfl, hGv_edges]
   have hGvOrd : ∀ k < survFin.length, vEdgeStart.getD k 0 ≤ vEdgeEnd.getD k 0 ∧ vEdgeEnd.getD k 0 ≤ Gv.m := fun k hk => by
     have hk' : k < (l71SurvFin s.E₀.vortices s.markZ).length := hk
@@ -1397,13 +1397,13 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
     rw [hvs, hve, show Gv.m = Gv.edges.length from rfl, hGv_edges]
     unfold l71SurvVortEdges
     constructor
-    · rw [List.take_add_one, List.getElem?_eq_getElem hk', Option.toList_some, List.flatMap_append, List.length_append]; omega
+    · rw [List.take_add_one, List.getElem?_eq_getElem hk', Option.toList_some, List.flatMap_append, List.length_append]; wr_omega
     · have hsp := List.take_append_drop (k + 1) (l71SurvFin s.E₀.vortices s.markZ)
       rw [List.take_length]
       conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-      omega
+      wr_omega
   have hGvChain : ∀ k, k + 1 < survFin.length → vEdgeEnd.getD k 0 = vEdgeStart.getD (k + 1) 0 := fun k hk => by
-    have hk1 : k < (l71SurvFin s.E₀.vortices s.markZ).length := by dsimp [survFin] at hk; omega
+    have hk1 : k < (l71SurvFin s.E₀.vortices s.markZ).length := by dsimp [survFin] at hk; wr_omega
     have hk2 : k + 1 < (l71SurvFin s.E₀.vortices s.markZ).length := hk
     rw [(hvSE_eq ⟨k, hk1⟩).2, (hvSE_eq ⟨k + 1, hk2⟩).1]
   sep_step from ⟨Gv, inF, vEdgeStart, vEdgeEnd, survFin.length⟩
@@ -1413,34 +1413,34 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_apply Assn.tank_take (mqWork + spMQ_act) (spMQ - spMQ_act) (spSh + s.r)
   sep_apply Assn.list_le_block (a := mqWork + spMQ_act) (List.length_replicate (n := spMQ - spMQ_act) (a := 0))
   sep_apply (show Assn.block mqWork spMQ_act * Assn.block (mqWork + spMQ_act) (spMQ - spMQ_act) =
-      Assn.block mqWork spMQ by rw [l71_block_add_eq rfl]; congr 1; omega)
+      Assn.block mqWork spMQ by rw [l71_block_add_eq rfl]; congr 1; wr_omega)
   sep_apply (show Assn.tank (mqWork + spMQ_act + (spMQ - spMQ_act)) (spSh + s.r) =
-      Assn.tank (mqWork + spMQ) (spSh + s.r) by congr 1; omega)
+      Assn.tank (mqWork + spMQ) (spSh + s.r) by congr 1; wr_omega)
   -- Step 4: `incBuild` + `simpleShadow` on `GvF`
-  set spInc := n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m)
-  set spShAct := 1 + 1 + (GvF.m + GvF.m) + GvF.m + n
-  have hspSh_le : spInc + spShAct ≤ spSh := by dsimp [spInc, spShAct, spSh]; omega
+  wr_set spInc := n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m)
+  wr_set spShAct := 1 + 1 + (GvF.m + GvF.m) + GvF.m + n
+  have hspSh_le : spInc + spShAct ≤ spSh := by dsimp [spInc, spShAct, spSh]; wr_omega
   sep_apply (show Assn.tank (mqWork + spMQ) (spSh + s.r) =
       Assn.tank (mqWork + spMQ) (GvF.n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m) +
-        (spShAct + ((spSh - spInc - spShAct) + s.r))) by congr 1; dsimp [spInc]; omega)
+        (spShAct + ((spSh - spInc - spShAct) + s.r))) by congr 1; dsimp [spInc]; wr_omega)
   sep_step from (GvF, spShAct + ((spSh - spInc - spShAct) + s.r)) with hshOut_eq
   subst hshOut_eq
-  have hGvF_sp : GvF.n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m) = spInc := by dsimp [spInc]; omega
+  have hGvF_sp : GvF.n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m) = spInc := by dsimp [spInc]; wr_omega
   rw [hGvF_sp]
-  have hGvF_sh : 1 + 1 + (GvF.m + GvF.m) + GvF.m + GvF.n = spShAct := by dsimp [spShAct]; omega
+  have hGvF_sh : 1 + 1 + (GvF.m + GvF.m) + GvF.m + GvF.n = spShAct := by dsimp [spShAct]; wr_omega
   sep_apply (show Assn.tank (mqWork + spMQ + spInc) (spShAct + ((spSh - spInc - spShAct) + s.r)) =
       Assn.tank (mqWork + spMQ + spInc)
         (1 + 1 + (GvF.m + GvF.m) + GvF.m + GvF.n + ((spSh - spInc - spShAct) + s.r)) by
-    congr 1; omega)
+    congr 1; wr_omega)
   have hGvF_inc_eq : incAssn (mqWork + spMQ) (mqWork + spMQ + GvF.n + 1)
       (mqWork + spMQ + GvF.n + 1 + (GvF.m + GvF.m)) GvF =
       incAssn (mqWork + spMQ) (mqWork + spMQ + n + 1)
-      (mqWork + spMQ + n + 1 + (GvF.m + GvF.m)) GvF := by congr 1 <;> omega
+      (mqWork + spMQ + n + 1 + (GvF.m + GvF.m)) GvF := by congr 1 <;> wr_omega
   sep_apply hGvF_inc_eq
   sep_step from (GvF, (spSh - spInc - spShAct) + s.r)
   rw [hGvF_sh]
   have hshOut_a : mqWork + spMQ + GvF.n + 1 + (GvF.m + GvF.m) + (GvF.m + GvF.m) = mqWork + spMQ + spInc := by
-    dsimp [spInc]; omega
+    dsimp [spInc]; wr_omega
   rw [hshOut_a]
   -- Unpack `simpleShadowAssn`
   sep_apply (show simpleShadowAssn (mqWork + spMQ + spInc) GvF =
@@ -1458,7 +1458,7 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_apply (list_encode_eq (mqWork + spMQ + spInc) G').symm
   sep_step with hoe_eq; subst hoe_eq
   -- Step 5: fill `keep` + mark `origE`, fill `stamp`
-  sep_apply l71_block_split_le kPtr GvF.m e0Len (by omega)
+  sep_apply l71_block_split_le kPtr GvF.m e0Len (by wr_omega)
   sep_apply l71_list_of_block kPtr GvF.m
   have hkp0_l : l.length = GvF.m := by assumption
   rw [← hkp0_l]
@@ -1469,7 +1469,7 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
     rcases List.mem_iff_getElem.mp hx with ⟨j, hj, rfl⟩
     rw [← l71_getD_lt hj]; exact (hsh.2.2.2.2.2 j (by rw [← hsh.2.2.2.1]; exact hj)).1
   have hoe_a : mqWork + spMQ + spInc + 2 + GvF.m + GvF.m =
-      mqWork + spMQ + spInc + 1 + 1 + (GvF.m + GvF.m) := by omega
+      mqWork + spMQ + spInc + 1 + 1 + (GvF.m + GvF.m) := by wr_omega
   rw [hoe_a, ← hsh.2.2.2.1]
   sep_step from (origE, List.replicate GvF.m 0) -- markListP origE into keep
   rw [hsh.2.2.2.1]
@@ -1490,8 +1490,8 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
       have h2 : W.encode.length ≤ (s.E₀.vortices.flatMap Vortex.encode).length := by
         rcases List.mem_iff_getElem.mp hW with ⟨i, hi, rfl⟩
         have hsp := l71VortOff_succ hi
-        have hle := l71VortOff_le (vs := s.E₀.vortices) (i := i + 1); omega
-      omega
+        have hle := l71VortOff_le (vs := s.E₀.vortices) (i := i + 1); wr_omega
+      wr_omega
     exact ⟨hpd.1, hs_le, fun v hv => hv_lt v (((hV_sites W hW).2 v).mp hv).2, hv_lt,
       fun b hb v hv => hv_lt v (hpd.2.2.1 b hb v hv)⟩
   have hvf_diff : ∀ k : Fin survFin.length,
@@ -1513,7 +1513,7 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
       have happ : l71MarkedSlice Gv.edges inF 0 a ++ l71MarkedSlice Gv.edges inF a b =
           l71MarkedSlice Gv.edges inF 0 b := by
         unfold l71MarkedSlice; simp only [Nat.sub_zero, Nat.zero_add]
-        have hs : b = a + (b - a) := by omega
+        have hs : b = a + (b - a) := by wr_omega
         conv_rhs => rw [hs, List.range_add (n := a) (m := b - a), List.filter_append, List.map_append]
         congr 1; rw [List.filter_map, List.map_map]; rfl
       rw [← happ, List.length_append]
@@ -1521,19 +1521,19 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
         vEdgeEnd.getD k.1 0 - vEdgeStart.getD k.1 0 := by
       unfold l71MarkedSlice; rw [List.length_map]; exact (List.length_filter_le _ _).trans (by simp)
     rw [hfs, hfe, hsplit_len _ _ hle1]
-    refine ⟨by omega, ?_, by omega⟩
-    rw [show GvF.m = GvF.edges.length from rfl, hGvF_edges, hsplit_len _ _ hle2, hsplit_len _ _ hle1]; omega
+    refine ⟨by wr_omega, ?_, by wr_omega⟩
+    rw [show GvF.m = GvF.edges.length from rfl, hGvF_edges, hsplit_len _ _ hle2, hsplit_len _ _ hle1]; wr_omega
   have hmZ_iff' : ∀ v < s.markZ.length, s.markZ.getD v 0 ≠ 0 ↔ v ∈ s.Z := by rw [hmZl]; exact hmZiff
   have hkp_len : (markListRun (List.replicate GvF.m 0) origE).length = GvF.m := by
     rw [length_markListRun, List.length_replicate]
   have hst_zero : ∀ v < s.markZ.length, (List.replicate n 0).getD v 0 = 0 := fun v hv =>
     l71_getD_replicate_zero (by rw [hmZl] at hv; exact hv)
   have hvfs_fit : vfsPtr + (l71SurvFin s.E₀.vortices s.markZ).length < 2 ^ w := by
-    dsimp [vfsPtr, gvfPtr, inFPtr, vePtr, vsPtr, survFin] at *; omega
+    dsimp [vfsPtr, gvfPtr, inFPtr, vePtr, vsPtr, survFin] at *; wr_omega
   have hvfe_fit : vfsPtr + e0Len + (l71SurvFin s.E₀.vortices s.markZ).length < 2 ^ w := by
-    dsimp [vfsPtr, gvfPtr, inFPtr, vePtr, vsPtr, survFin] at *; omega
+    dsimp [vfsPtr, gvfPtr, inFPtr, vePtr, vsPtr, survFin] at *; wr_omega
   have htk_fit : (l71SurvFin s.E₀.vortices s.markZ).length + (s.E₀.vortices.flatMap Vortex.encode).length + 2 < 2 ^ w := by
-    dsimp [survFin] at *; omega
+    dsimp [survFin] at *; wr_omega
   sep_step from ⟨s.E₀.vortices, s.survPtrs, s.vStart, s.markZ, s.Z, GvF, vfStart, vfEnd,
       markListRun (List.replicate GvF.m 0) origE, s.vFaces', List.replicate n 0, e0Len, s.outCap⟩
     with hv'_enc_le hv'_len hv'_spec hst'_l hvEnd_eq
@@ -1542,7 +1542,7 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_apply Assn.list_le_block (a := gvPtr) (l71_graph_encode_len Gv)
   sep_apply (show Assn.block gvPtr (2 + 2 * Gv.m) * Assn.block (gvPtr + Gv.encode.length) (2 + 2 * e0Len - Gv.encode.length) =
       Assn.block gvPtr (2 + 2 * e0Len) by
-    rw [l71_block_add_eq (by rw [l71_graph_encode_len Gv])]; congr 1; rw [l71_graph_encode_len Gv]; omega)
+    rw [l71_block_add_eq (by rw [l71_graph_encode_len Gv])]; congr 1; rw [l71_graph_encode_len Gv]; wr_omega)
   sep_apply Assn.list_le_block (a := vsPtr) hvS_l
   sep_apply (l71_block_split_le vsPtr survFin.length e0Len hsurv_le_e0).symm
   sep_apply Assn.list_le_block (a := vePtr) hvE_l
@@ -1552,15 +1552,15 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   sep_apply Assn.list_le_block (a := gvfPtr) (l71_graph_encode_len GvF)
   sep_apply (show Assn.block gvfPtr (2 + 2 * GvF.m) * Assn.block (gvfPtr + GvF.encode.length) (2 + 2 * Gv.m - GvF.encode.length) =
       Assn.block gvfPtr (2 + 2 * Gv.m) by
-    rw [l71_block_add_eq (by rw [l71_graph_encode_len GvF])]; congr 1; rw [l71_graph_encode_len GvF]; omega)
-  sep_apply (l71_block_split_le gvfPtr (2 + 2 * Gv.m) (2 + 2 * e0Len) (by omega)).symm
+    rw [l71_block_add_eq (by rw [l71_graph_encode_len GvF])]; congr 1; rw [l71_graph_encode_len GvF]; wr_omega)
+  sep_apply (l71_block_split_le gvfPtr (2 + 2 * Gv.m) (2 + 2 * e0Len) (by wr_omega)).symm
   sep_apply Assn.list_le_block (a := vfsPtr) hvfS_l
   sep_apply (l71_block_split_le vfsPtr survFin.length e0Len hsurv_le_e0).symm
   sep_apply Assn.list_le_block (a := vfePtr) hvfE_l
   sep_apply (l71_block_split_le vfePtr survFin.length e0Len hsurv_le_e0).symm
   sep_apply Assn.list_le_block (a := kPtr) (by rw [length_markListRun, List.length_replicate] : (markListRun (List.replicate GvF.m 0) origE).length = GvF.m)
-  sep_apply (l71_block_split_le kPtr GvF.m e0Len (by omega)).symm
-  sep_apply Assn.list_le_block (a := stPtr) (by omega : stamp'.length = n)
+  sep_apply (l71_block_split_le kPtr GvF.m e0Len (by wr_omega)).symm
+  sep_apply Assn.list_le_block (a := stPtr) (by wr_omega : stamp'.length = n)
   -- Fold `incAssn` + `simpleShadow` + leftover tank into `Assn.block mqWork (spMQ + spSh)`
   sep_apply hGvF_inc_eq.symm
   have hinc_blk : incAssn (mqWork + spMQ) (mqWork + spMQ + GvF.n + 1)
@@ -1569,11 +1569,11 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
     have h1 := Assn.list_le_block (a := mqWork + spMQ) (length_offsets GvF.n (incNbrList GvF))
     have h2 : Assn.list (mqWork + spMQ + GvF.n + 1) (targets GvF.n (incNbrList GvF)) ≤
         Assn.block (mqWork + spMQ + (GvF.n + 1)) (GvF.m + GvF.m) := by
-      rw [show mqWork + spMQ + (GvF.n + 1) = mqWork + spMQ + GvF.n + 1 by omega]
+      rw [show mqWork + spMQ + (GvF.n + 1) = mqWork + spMQ + GvF.n + 1 by wr_omega]
       exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hGvF_val])
     have h3 : Assn.list (mqWork + spMQ + GvF.n + 1 + (GvF.m + GvF.m)) (targets GvF.n (incEidList GvF)) ≤
         Assn.block (mqWork + spMQ + (GvF.n + 1 + (GvF.m + GvF.m))) (GvF.m + GvF.m) := by
-      rw [show mqWork + spMQ + (GvF.n + 1 + (GvF.m + GvF.m)) = mqWork + spMQ + GvF.n + 1 + (GvF.m + GvF.m) by omega]
+      rw [show mqWork + spMQ + (GvF.n + 1 + (GvF.m + GvF.m)) = mqWork + spMQ + GvF.n + 1 + (GvF.m + GvF.m) by wr_omega]
       exact Assn.list_le_block (Wram.length_targets_incEidList hGvF_val)
     have h12 := le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (l71_block_add_eq rfl))
     have h123 := le_trans (Assn.mul_le_mul_of_le h12 h3) (le_of_eq (l71_block_add_eq rfl))
@@ -1594,14 +1594,14 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
       Assn.block (mqWork + spMQ + spInc + 1 + 1 + (GvF.m + GvF.m) + GvF.m) GvF.n *
       Assn.block (mqWork + spMQ + spInc + spShAct) (spSh - spInc - spShAct) =
       Assn.block mqWork (spMQ + spSh) := by
-    rw [l71_block_add_eq rfl, l71_block_add_eq (by omega),
-      l71_block_add_eq (by omega), l71_block_add_eq (by omega),
-      l71_block_add_eq (by omega), l71_block_add_eq (by omega),
-      l71_block_add_eq (by dsimp [spShAct]; omega)]
-    congr 1; dsimp [spShAct]; omega
+    rw [l71_block_add_eq rfl, l71_block_add_eq (by wr_omega),
+      l71_block_add_eq (by wr_omega), l71_block_add_eq (by wr_omega),
+      l71_block_add_eq (by wr_omega), l71_block_add_eq (by wr_omega),
+      l71_block_add_eq (by dsimp [spShAct]; wr_omega)]
+    congr 1; dsimp [spShAct]; wr_omega
   sep_apply hmerge_sh
   sep_apply (l71_s3_head_split s3Head n e0Len).symm
-  rw [show mqWork + spMQ + spInc + spShAct + (spSh - spInc - spShAct) = mqWork + (spMQ + spSh) by omega]
+  rw [show mqWork + spMQ + spInc + spShAct + (spSh - spInc - spShAct) = mqWork + (spMQ + spSh) by wr_omega]
   -- Apply `l71_stage3_edges_correct`!
   obtain ⟨hed_ok, hsum_ok⟩ := l71_stage3_edges_correct hAE hFs hmZiff hK₀V hGv_edges hvS_l hvE_l
     hvSE_eq hin_l hin_iff hGvF_edges hvfS_l hvfE_l hvfSE_eq hsh
@@ -1609,15 +1609,15 @@ theorem l71Stage3Vortices_meets {w : ℕ} {p : Program}
   · unfold simpleShadowCost
     have hsz : GvF.size = s.F_graph.n + GvF.m := by simp [Graph.size, hGvF_n, hGv_n, n]
     have hKinc_le : Kinc * (GvF.size + 1) ≤ Kinc * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) := by
-      rw [hsz]; exact Nat.mul_le_mul_left Kinc (by dsimp [e0Len] at *; omega)
+      rw [hsz]; exact Nat.mul_le_mul_left Kinc (by dsimp [e0Len] at *; wr_omega)
     have hKmq_le : Kmq * (s.F_graph.n + s.F_graph.m + Gv.m + 1) ≤
         Kmq * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) :=
-      Nat.mul_le_mul_left Kmq (by dsimp [e0Len] at *; omega)
+      Nat.mul_le_mul_left Kmq (by dsimp [e0Len] at *; wr_omega)
     have hdist : (Kmq + Kinc + 2000) * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) =
         Kmq * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) +
         Kinc * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) +
         2000 * (s.F_graph.n + s.F_graph.m + s.E₀.encode.length + 1) := by ring
-    rw [hdist]; dsimp only [n, e0Len] at *; omega
+    rw [hdist]; dsimp only [n, e0Len] at *; wr_omega
   · intro k hk
     obtain ⟨hs, hvnd, hvf, heq, hbl, hbs, hfc⟩ := hv'_spec k hk
     obtain ⟨he1, he2⟩ := hed_ok k
@@ -1651,8 +1651,8 @@ private lemma l71_s1_head_split (h n e0Len : ℕ) :
       Assn.block (h + n + n + n + n + e0Len) e0Len *
       Assn.block (h + n + n + n + n + e0Len + e0Len) 4 := by
   symm
-  repeat' rw [l71_block_add_eq (by omega)]
-  congr 1; omega
+  repeat' rw [l71_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 set_option maxHeartbeats 2400000 in
 theorem lemma71Main_meets {w : ℕ} {p : Program}
@@ -1670,18 +1670,18 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
       (K1 + 3 * K2 + 3 * K3 + 500) * lemma71CostShape s) := by
   sep_enter s with hJ hAK₀ hK₀V hDV hXD hk0L hk0Iff hdeg hsub hAE hapex hvort hb_le hgenus hbag
     hjF haF hk0F he0F hdF hxF hfF heoutF hspF hw4
-  have hw1 : 1 < 2 ^ w := by omega
-  set n := s.J.n
-  set m := s.J.m
-  set e0Len := s.E₀.encode.length
-  set mCap := torsoCandCap m s.degBound s.X.length
-  set spTB := torsoBuildSpace n m s.degBound s.X.length
-  set spMQ := markQuerySpace n mCap e0Len
-  set spSh := (n + 1 + 4 * e0Len) + (2 + 3 * e0Len + n)
-  set spHead := (4 * n + 2 * e0Len + 4) + (14 * e0Len + 4 + mapCompressSpace e0Len) + (11 * e0Len + n + 4)
-  set sp := lemma71Space n m s.degBound s.X.length e0Len
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set e0Len := s.E₀.encode.length
+  wr_set mCap := torsoCandCap m s.degBound s.X.length
+  wr_set spTB := torsoBuildSpace n m s.degBound s.X.length
+  wr_set spMQ := markQuerySpace n mCap e0Len
+  wr_set spSh := (n + 1 + 4 * e0Len) + (2 + 3 * e0Len + n)
+  wr_set spHead := (4 * n + 2 * e0Len + 4) + (14 * e0Len + 4 + mapCompressSpace e0Len) + (11 * e0Len + n + 4)
+  wr_set sp := lemma71Space n m s.degBound s.X.length e0Len
   have hsp_eq : sp + s.r = spHead + (spTB + (spMQ + (spMQ + spSh + s.r))) := by
-    dsimp only [sp, lemma71Space, spHead, spTB, spMQ, spSh, mCap]; omega
+    dsimp only [sp, lemma71Space, spHead, spTB, spMQ, spSh, mCap]; wr_omega
   obtain ⟨he0_len, hb0_le, he_sum_le⟩ := l71_e0_encode_len_bounds hapex
   have hM0_val : s.E₀.map.IsValid := hAE.1
   have hM0_nodes : ∀ v, s.E₀.map.IsNode v → v < n := fun v hv =>
@@ -1692,19 +1692,19 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
      fun v hv => Finset.mem_range.mp (hK₀V (Finset.mem_sdiff.mp ((hAE.2.2.2.2.1 W hW).1 v hv).1).1)⟩
   -- Read `n`, `m`, compute all pointers BEFORE splitting the tank (only 16 assignments on 9 atoms!)
   have hsp_ge28 : 28 ≤ sp := by
-    dsimp only [sp, lemma71Space, torsoBuildSpace, markQuerySpace, mapCompressSpace]; omega
+    dsimp only [sp, lemma71Space, torsoBuildSpace, markQuerySpace, mapCompressSpace]; wr_omega
   have hmCap_def : mCap = s.J.m + s.degBound * (s.J.m + s.J.m) + s.X.length * s.X.length := rfl
   have hspTB_def : spTB = 7 * n + 6 * m + 9 * mCap + 8 := by
-    dsimp only [spTB, torsoBuildSpace, mCap]; omega
+    dsimp only [spTB, torsoBuildSpace, mCap]; wr_omega
   have hspMQ_def : spMQ = 3 * n + 4 * mCap + 4 * e0Len + 2 := by
-    dsimp only [spMQ, markQuerySpace]; omega
+    dsimp only [spMQ, markQuerySpace]; wr_omega
   have hspHead_def : spHead = 5 * n + 46 * e0Len + 13 := by
-    dsimp only [spHead, mapCompressSpace]; omega
+    dsimp only [spHead, mapCompressSpace]; wr_omega
   have hsp_def : sp = spHead + spTB + spMQ + spMQ + spSh := by
-    dsimp only [sp, lemma71Space, spHead, spTB, spMQ, spSh, mCap]; omega
-  have hspSh_def : spSh = 2 * n + 7 * e0Len + 3 := by dsimp only [spSh]; omega
+    dsimp only [sp, lemma71Space, spHead, spTB, spMQ, spSh, mCap]; wr_omega
+  have hspSh_def : spSh = 2 * n + 7 * e0Len + 3 := by dsimp only [spSh]; wr_omega
   have htb_fit : h + spHead + torsoBuildSpace s.J.n s.J.m s.degBound s.X.length + (spMQ + (spMQ + spSh + s.r)) < 2 ^ w := by
-    change h + spHead + spTB + (spMQ + (spMQ + spSh + s.r)) < 2 ^ w; omega
+    change h + spHead + spTB + (spMQ + (spMQ + spSh + s.r)) < 2 ^ w; wr_omega
   sep_apply list_encode_eq jPtr s.J
   sep_step with hn_eq; subst hn_eq
   sep_step with hm_eq; subst hm_eq
@@ -1728,23 +1728,23 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   sep_step with hp13; subst hp13 -- spMQ
   sep_step with hp14; subst hp14 -- mq2Work
   sep_step with hp15; subst hp15 -- shWork
-  set p1 := h + n
-  set p2 := p1 + n
-  set p3 := p2 + n
-  set p4 := p3 + n
-  set p5 := p4 + e0Len
-  set p6 := p5 + e0Len
-  set s2H := p6 + 4
-  set mcP := s2H + (28 * e0Len + 4)
-  set s3H := mcP + (1 + 5 * e0Len)
-  have hmcP_eq : s2H + 28 * e0Len + 4 = mcP := by dsimp [mcP]; omega
-  have hs3H_eq : mcP + 1 + 5 * e0Len = s3H := by dsimp [s3H]; omega
+  wr_set p1 := h + n
+  wr_set p2 := p1 + n
+  wr_set p3 := p2 + n
+  wr_set p4 := p3 + n
+  wr_set p5 := p4 + e0Len
+  wr_set p6 := p5 + e0Len
+  wr_set s2H := p6 + 4
+  wr_set mcP := s2H + (28 * e0Len + 4)
+  wr_set s3H := mcP + (1 + 5 * e0Len)
+  have hmcP_eq : s2H + 28 * e0Len + 4 = mcP := by dsimp [mcP]; wr_omega
+  have hs3H_eq : mcP + 1 + 5 * e0Len = s3H := by dsimp [s3H]; wr_omega
   have htbW_eq : s3H + 11 * e0Len + n + 4 = h + spHead := by
-    dsimp [s3H, mcP, s2H, p6, p5, p4, p3, p2, p1, spHead, mapCompressSpace]; omega
+    dsimp [s3H, mcP, s2H, p6, p5, p4, p3, p2, p1, spHead, mapCompressSpace]; wr_omega
   have hspTB_eq : 7 * n + 6 * m + 9 * mCap + 8 = spTB := by
-    dsimp only [spTB, torsoBuildSpace, mCap]; omega
+    dsimp only [spTB, torsoBuildSpace, mCap]; wr_omega
   have hspMQ_eq : 3 * n + 4 * mCap + 4 * e0Len + 2 = spMQ := by
-    dsimp only [spMQ, markQuerySpace]; omega
+    dsimp only [spMQ, markQuerySpace]; wr_omega
   rw [hmcP_eq, hs3H_eq, htbW_eq, hspTB_eq, hspMQ_eq]
   -- Split tank into Stage-1 head + s2Head + mCompPtr + s3Head + tank tail
   sep_apply (show Assn.tank h (sp + s.r) = Assn.tank h (spHead + (spTB + (spMQ + (spMQ + spSh + s.r)))) by
@@ -1757,10 +1757,10 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
       Assn.block mcP (1 + 5 * e0Len) *
       Assn.block s3H (11 * e0Len + n + 4) := by
     symm
-    rw [l71_block_add_eq (by dsimp [s2H, p6, p5, p4, p3, p2, p1]; omega),
-      l71_block_add_eq (by dsimp [mcP, s2H, p6, p5, p4, p3, p2, p1]; omega),
-      l71_block_add_eq (by dsimp [s3H, mcP, s2H, p6, p5, p4, p3, p2, p1]; omega)]
-    congr 1; dsimp [spHead, mapCompressSpace]; omega
+    rw [l71_block_add_eq (by dsimp [s2H, p6, p5, p4, p3, p2, p1]; wr_omega),
+      l71_block_add_eq (by dsimp [mcP, s2H, p6, p5, p4, p3, p2, p1]; wr_omega),
+      l71_block_add_eq (by dsimp [s3H, mcP, s2H, p6, p5, p4, p3, p2, p1]; wr_omega)]
+    congr 1; dsimp [spHead, mapCompressSpace]; wr_omega
   sep_apply hhead4
   sep_apply l71_s1_head_split h n e0Len
   -- Stage 1: `l71Stage1Apex`
@@ -1770,7 +1770,7 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
       hmA'iff hspL hvfL hsurvLe hspEq
   subst hsCnt
   have hF_enc : F_graph.encode.length = 2 + 2 * F_graph.m := l71_graph_encode_len F_graph
-  set survFin := l71SurvFin s.E₀.vortices markZ
+  wr_set survFin := l71SurvFin s.E₀.vortices markZ
   -- Read `a'Len := mem[infoPtr]` and merge `infoPtr` back into `Assn.block p6 4`
   sep_step
   sep_apply (by simpa [Assn.list_singleton] using
@@ -1779,10 +1779,10 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   -- Split `E₀.encode` for Stages 2 and 3
   sep_apply l71_e0_encode_split e0Ptr hapex
   -- Stage 2: `l71Stage2Map`
-  set faces0 : Fin survFin.length → Fin s.E₀.map.F := fun k =>
+  wr_set faces0 : Fin survFin.length → Fin s.E₀.map.F := fun k =>
     ⟨(s.E₀.vortices[survFin[k]]).face,
       (hAE.2.2.2.2.2.2.2.2.2.2.1 _ (List.getElem_mem (survFin[k]).2)).1⟩
-  set ωs : Fin survFin.length → List ℕ := fun k =>
+  wr_set ωs : Fin survFin.length → List ℕ := fun k =>
     (s.E₀.vortices[survFin[k]]).sites.filter (fun v => decide (markZ.getD v 0 = 0))
   have hsurv_nd : survFin.Nodup := (List.nodup_finRange _).filter _
   have hsurv_inj : Function.Injective (fun k : Fin survFin.length => survFin[k]) :=
@@ -1804,7 +1804,7 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
         have hlt4 : (survIdxL s.E₀.vortices[j] markZ).length < 4 := (Finset.mem_filter.mp hj).2
         have hge4 : 4 ≤ (survIdxL s.E₀.vortices[survFin[k]] markZ).length :=
           decide_eq_true_eq.mp (List.mem_filter.mp (List.getElem_mem k.2)).2
-        have hne : j ≠ survFin[k] := fun h => by rw [h] at hlt4; omega
+        have hne : j ≠ survFin[k] := fun h => by rw [h] at hlt4; wr_omega
         exact hAE.2.2.2.2.2.2.2.1 j (survFin[k]) hne v (List.mem_toFinset.mp hvj) hv_vert
     · exact l71_appearsAround_sublist
         (hAE.2.2.2.2.2.2.2.2.2.2.1 _ hiW).2 List.filter_sublist
@@ -1814,25 +1814,25 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
       (faces0 k₁).2 (faces0 k₂).2
   have hvf_eq0 : ∀ i : Fin survFin.length, vFaces.getD i.1 0 = (faces0 i).1 := fun i => (hspEq i).2
   have hf_enc_fit : fOutPtr + F_graph.encode.length < 2 ^ w := by
-    rw [hF_enc]; change F_graph.m ≤ mCap at hFm_cap; omega
+    rw [hF_enc]; change F_graph.m ≤ mCap at hFm_cap; wr_omega
   sep_step from ⟨s.E₀.map, n, e0Len, mCap, markA', A'.toFinset, F_graph,
       survFin.length, faces0, ωs, vFaces, spMQ + spSh + s.r⟩
     with hM'_F_le hcomp
   subst hnf
   -- Emit `A'.length`, `A'`, `M'.encode`, `sCnt` into `eOutPtr`
   have hM'_enc_len : M'.encode.length = 1 + 5 * M'.F := by
-    simp [BaseMap.encode, NodeMap.encode, Map.encode]; omega
-  set outCap := (n + e0Len) - (1 + A'.length + (1 + 5 * M'.F) + 1)
+    simp [BaseMap.encode, NodeMap.encode, Map.encode]; wr_omega
+  wr_set outCap := (n + e0Len) - (1 + A'.length + (1 + 5 * M'.F) + 1)
   have hout_ge : (s.E₀.vortices.flatMap Vortex.encode).length ≤ outCap := by
-    dsimp [outCap]; omega
+    dsimp [outCap]; wr_omega
   sep_apply (show Assn.block eOutPtr (n + e0Len) =
       Assn.block eOutPtr 1 *
       Assn.block (eOutPtr + 1) A'.length *
       Assn.block (eOutPtr + 1 + A'.length) (1 + 5 * M'.F) *
       Assn.block (eOutPtr + 1 + A'.length + (1 + 5 * M'.F)) 1 *
       Assn.block (eOutPtr + 1 + A'.length + (1 + 5 * M'.F) + 1) outCap by
-    symm; repeat' rw [l71_block_add_eq (by omega)]
-    congr 1; dsimp [outCap]; omega)
+    symm; repeat' rw [l71_block_add_eq (by wr_omega)]
+    congr 1; dsimp [outCap]; wr_omega)
   sep_apply l71_list_of_block eOutPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨ze0, rfl⟩
   sep_apply Assn.list_singleton eOutPtr ze0
@@ -1851,7 +1851,7 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   rw [hM'_enc_len]
   sep_apply Assn.list_le_block (a := mcP) hM'_enc_len
   sep_apply (show Assn.block mcP (1 + 5 * M'.F) * Assn.block (mcP + (1 + 5 * M'.F)) (5 * (e0Len - M'.F)) =
-      Assn.block mcP (1 + 5 * e0Len) by rw [l71_block_add_eq rfl]; congr 1; omega)
+      Assn.block mcP (1 + 5 * e0Len) by rw [l71_block_add_eq rfl]; congr 1; wr_omega)
   sep_step with hvCntPtr_eq; subst hvCntPtr_eq
   sep_apply l71_list_of_block (eOutPtr + 1 + A'.length + (1 + 5 * M'.F)) 1
   rcases List.length_eq_one_iff.mp (by assumption : l_2.length = 1) with ⟨zv0, rfl⟩
@@ -1872,9 +1872,9 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
       h + spHead + spTB + spMQ + markQuerySpace F_graph.n mCap s.E₀.encode.length := by rw [hmq_Fn]
   have hmq3_fit : h + spHead + spTB + spMQ + markQuerySpace F_graph.n mCap s.E₀.encode.length +
       (F_graph.n + 1 + 4 * s.E₀.encode.length + (2 + 3 * s.E₀.encode.length + F_graph.n)) + s.r < 2 ^ w := by
-    rw [hmq_Fn, hsh_Fn]; omega
-  have hp4_fit : p4 + survFin.length < 2 ^ w := by dsimp [p4, p3, p2, p1]; omega
-  have hp5_fit : p5 + survFin.length < 2 ^ w := by dsimp [p5, p4, p3, p2, p1]; omega
+    rw [hmq_Fn, hsh_Fn]; wr_omega
+  have hp4_fit : p4 + survFin.length < 2 ^ w := by dsimp [p4, p3, p2, p1]; wr_omega
+  have hp5_fit : p5 + survFin.length < 2 ^ w := by dsimp [p5, p4, p3, p2, p1]; wr_omega
   sep_apply (show Assn.tank (h + spHead + spTB + spMQ) (spMQ + spSh + s.r) =
       Assn.tank (h + spHead + spTB + spMQ)
         (markQuerySpace F_graph.n mCap e0Len + ((F_graph.n + 1 + 4 * e0Len) + (2 + 3 * e0Len + F_graph.n)) + s.r) by
@@ -1907,14 +1907,14 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
         Assn.list (eOutPtr + (1 + A'.length + (1 + 5 * M'.F)))
           (vortices'.length :: vortices'.flatMap Vortex.encode) := by
       rw [hvort_len, Assn.list_cons,
-        show eOutPtr + 1 + A'.length + (1 + 5 * M'.F) = eOutPtr + (1 + A'.length + (1 + 5 * M'.F)) by omega]
-    have h3 : (encList A').length = 1 + A'.length := by simp [encList]; omega
+        show eOutPtr + 1 + A'.length + (1 + 5 * M'.F) = eOutPtr + (1 + A'.length + (1 + 5 * M'.F)) by wr_omega]
+    have h3 : (encList A').length = 1 + A'.length := by simp [encList]; wr_omega
     simp only [E', AlmostEmbedding.encode, Assn.list_append, List.length_append, h3, hM'_enc_len]
-    rw [show eOutPtr + (1 + A'.length) = eOutPtr + 1 + A'.length by omega, ← h1, ← h2]
+    rw [show eOutPtr + (1 + A'.length) = eOutPtr + 1 + A'.length by wr_omega, ← h1, ← h2]
     ac_rfl
   have hE'_enc_len : E'.encode.length =
       1 + A'.length + (1 + 5 * M'.F) + 1 + (vortices'.flatMap Vortex.encode).length := by
-    simp [E', AlmostEmbedding.encode, encList, hM'_enc_len]; omega
+    simp [E', AlmostEmbedding.encode, encList, hM'_enc_len]; wr_omega
   sep_apply hE'_enc_eq
   sep_apply (l71_e0_encode_split e0Ptr hapex).symm
   -- Reassemble Stage-1 head and merge everything into `Assn.block h sp * Assn.tank (h + sp) s.r`!
@@ -1922,29 +1922,29 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   sep_apply Assn.list_le_block (a := p2) hmA'l
   sep_apply Assn.list_le_block (a := p3) (rfl : A'.length = A'.length)
   sep_apply l71_block_add_eq (a := p3) (b := p3 + A'.length) (k := A'.length) (m := n - A'.length) rfl
-  rw [show A'.length + (n - A'.length) = n by omega]
+  rw [show A'.length + (n - A'.length) = n by wr_omega]
   sep_apply Assn.list_le_block (a := p4) hspL
   sep_apply l71_block_add_eq (a := p4) (b := p4 + survPtrs.length)
     (k := survPtrs.length) (m := e0Len - survPtrs.length) rfl
-  rw [show survPtrs.length + (e0Len - survPtrs.length) = e0Len by omega]
+  rw [show survPtrs.length + (e0Len - survPtrs.length) = e0Len by wr_omega]
   sep_apply Assn.list_le_block (a := p5) hvf'_l
   sep_apply l71_block_add_eq (a := p5) (b := p5 + survFin.length)
     (k := survFin.length) (m := e0Len - survFin.length) (by rw [← hvfL])
-  rw [show survFin.length + (e0Len - survFin.length) = e0Len by omega]
+  rw [show survFin.length + (e0Len - survFin.length) = e0Len by wr_omega]
   sep_apply (l71_s1_head_split h n e0Len).symm
   sep_apply hhead4.symm
   have hmerge_tail :
       Assn.block h spHead * Assn.block (h + spHead) spTB * Assn.block (h + spHead + spTB) spMQ *
       Assn.block (h + spHead + spTB + spMQ) (spMQ + spSh) =
       Assn.block h sp := by
-    rw [l71_block_add_eq (by omega), l71_block_add_eq (by omega), l71_block_add_eq (by omega)]
-    congr 1; omega
+    rw [l71_block_add_eq (by wr_omega), l71_block_add_eq (by wr_omega), l71_block_add_eq (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge_tail
-  rw [show h + spHead + spTB + spMQ + (spMQ + spSh) = h + sp by omega]
+  rw [show h + spHead + spTB + spMQ + (spMQ + spSh) = h + sp by wr_omega]
   rw [show eOutPtr + 1 + A'.length + (1 + 5 * M'.F) + 1 + (vortices'.flatMap Vortex.encode).length =
-      eOutPtr + E'.encode.length by omega]
+      eOutPtr + E'.encode.length by wr_omega]
   rw [show outCap - (vortices'.flatMap Vortex.encode).length = n + e0Len - E'.encode.length by
-    dsimp [outCap]; omega]
+    dsimp [outCap]; wr_omega]
   -- Apply `lemma71Algo_correct`!
   have hF_edges_iff : ∀ u v, (addClique (s.J.torso (s.K₀ ∪ s.D.toFinset)) s.X.toFinset).Adj u v ↔
       F_graph.adj.Adj u v := fun u v => by
@@ -1983,6 +1983,9 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   have hE'_vl := hcorrect.2.2.2.2.1
   have hE'_bg := hcorrect.2.2.2.2.2.1
   have hE'_lin := hcorrect.2.2.2.2.2.2
+  have hE'_lin' : E'.encode.length ≤
+      lemma71LinFactor (s.A.toFinset ∪ s.D.toFinset).card s.b s.wBag s.σ *
+        ((s.K₀ ∪ s.D.toFinset).card + F_graph.m + 1) := hE'_lin
   sep_run
   -- Credit bound!
   have hsz_n : n ≤ s.J.size := Nat.le_add_right ..
@@ -1990,7 +1993,7 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
   have hmul : s.J.size + 1 ≤ (s.degBound + 1) * (s.J.size + 1) :=
     Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
   have hdeg_m : s.degBound * m ≤ s.degBound * (s.J.size + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hmul_exp : (s.degBound + 1) * (s.J.size + 1) =
       s.degBound * (s.J.size + 1) + (s.J.size + 1) := by ring
   have hFm_le : F_graph.m ≤ 2 * ((s.degBound + 1) * (s.J.size + 1)) + s.X.length * s.X.length := by
@@ -1998,25 +2001,25 @@ theorem lemma71Main_meets {w : ℕ} {p : Program}
     change F_graph.m ≤ mCap at hFm_cap
     change s.degBound * s.J.m ≤ s.degBound * (s.J.size + 1) at hdeg_m
     change s.J.m ≤ s.J.size at hsz_m
-    omega
+    wr_omega
   have hcs : lemma71CostShape s =
       (s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
         e0Len + s.A.length + s.D.length + 1 := rfl
   have hK2 : K2 * (n + F_graph.m + e0Len + survFin.length + 1) ≤ 3 * K2 * lemma71CostShape s := by
     rw [show 3 * K2 * lemma71CostShape s = K2 * (3 * lemma71CostShape s) by ring]
-    exact Nat.mul_le_mul_left K2 (by rw [hcs]; omega)
+    exact Nat.mul_le_mul_left K2 (by rw [hcs]; wr_omega)
   have hK3 : K3 * (F_graph.n + F_graph.m + e0Len + 1) ≤ 3 * K3 * lemma71CostShape s := by
     rw [show 3 * K3 * lemma71CostShape s = K3 * (3 * lemma71CostShape s) by ring]
-    exact Nat.mul_le_mul_left K3 (by rw [hcs, hFn]; omega)
+    exact Nat.mul_le_mul_left K3 (by rw [hcs, hFn]; wr_omega)
   have hK1 : K1 * ((s.degBound + 1) * (s.J.size + 1) + s.X.length * s.X.length +
       s.E₀.encode.length + s.A.length + s.D.length + 1) = K1 * lemma71CostShape s := rfl
   have hdist : (K1 + 3 * K2 + 3 * K3 + 500) * lemma71CostShape s =
       K1 * lemma71CostShape s + 3 * K2 * lemma71CostShape s +
       3 * K3 * lemma71CostShape s + 500 * lemma71CostShape s := by ring
-  have hM'_F_e0 : M'.F ≤ e0Len := by omega
+  have hM'_F_e0 : M'.F ≤ e0Len := by wr_omega
   have hK3' : K3 * (F_graph.n + F_graph.m + s.E₀.encode.length + 1) ≤ 3 * K3 * lemma71CostShape s := hK3
   rw [hdist, hK1]
-  omega
+  wr_omega
 
 /-! ## Linkable module `lemma71Mod` -/
 

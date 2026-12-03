@@ -48,7 +48,7 @@ theorem crossRays_without_R_node
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
     (_hsrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse)
     (Z : Finset ℕ) (hZ : ∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u) :
@@ -63,10 +63,10 @@ theorem crossRays_without_R_node
       (∀ o k (i : Fin (3 * n + 2)),
         (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts)) ∧
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
         ∀ j < (P (gap o k)).verts.length,
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts →
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
           j < cut o k) ∧
       (∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
         ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)) ∧
@@ -90,11 +90,11 @@ theorem crossRays_without_R_node
           (sph.D i).verts.reverse) ∧
       (∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
         v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-          have := bandStep_g_room hn hc_room; omega⟩).verts) := by
+          have := bandStep_g_room hn hc_room; wr_omega⟩).verts) := by
   classical
   let o0 : Fin (BandKind.letter .crosscap).openings := ⟨0, by decide⟩
   have ho_eq : ∀ o : Fin (BandKind.letter .crosscap).openings, o = o0 := fun ⟨v, hv⟩ =>
-    Fin.ext (by change v < 1 at hv; change v = 0; omega)
+    Fin.ext (by change v < 1 at hv; change v = 0; wr_omega)
   -- For each `k : Fin (nG o0)`, define `join0 k` as the largest index `< su.cyc.fg2 k` on
   -- `sph.D (BandSphere.top n)` that is a node of `sph.M`.
   let topNodes (k : Fin (nG o0)) : Finset ℕ :=
@@ -123,15 +123,15 @@ theorem crossRays_without_R_node
     have hmem : j ∈ topNodes k :=
       Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj_lt, hjD, hjN⟩
     have hle' : j ≤ join0 k := Finset.le_max' (topNodes k) j hmem
-    omega
+    wr_omega
   let cut : (o : Fin (BandKind.letter .crosscap).openings) → Fin (nG o) → ℕ :=
     fun ⟨v, hv⟩ => match v, hv with
       | 0, _ => fun k => su.cyc.fg2 k
-      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; omega)
+      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; wr_omega)
   let join : (o : Fin (BandKind.letter .crosscap).openings) → Fin (nG o) → ℕ :=
     fun ⟨v, hv⟩ => match v, hv with
       | 0, _ => fun k => join0 k
-      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; omega)
+      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; wr_omega)
   refine ⟨cut, join, join, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro o k; exact le_refl _
   · intro o k
@@ -187,7 +187,7 @@ theorem crossRays_of_topNodes
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
     (hsrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse)
     (Z : Finset ℕ) (hZ : ∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u)
@@ -206,10 +206,10 @@ theorem crossRays_of_topNodes
       (∀ o k (i : Fin (3 * n + 2)),
         (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts)) ∧
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
         ∀ j < (P (gap o k)).verts.length,
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts →
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
           j < cut o k) ∧
       (∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
         ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)) ∧
@@ -235,12 +235,12 @@ theorem crossRays_of_topNodes
           (sph.D i).verts.reverse) ∧
       (∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
         v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-          have := bandStep_g_room hn hc_room; omega⟩).verts) := by
+          have := bandStep_g_room hn hc_room; wr_omega⟩).verts) := by
   obtain ⟨cut, join, enter, h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11⟩ :=
     crossRays_without_R_node T hR arcChoice hn hs hN hc_room P hP nG gap hgap P_paths radX₀
       radY₀ su ch X sph hsM hsfo hsft hscs hsrefs hD hports Z hZ
   have ho_eq : ∀ o : Fin (BandKind.letter .crosscap).openings, o = ⟨0, by decide⟩ :=
-    fun ⟨v, hv⟩ => Fin.ext (by change v < 1 at hv; change v = 0; omega)
+    fun ⟨v, hv⟩ => Fin.ext (by change v < 1 at hv; change v = 0; wr_omega)
   -- Check that `cut ⟨0, _⟩ k = su.cyc.fg2 k` from `h3` (`cut_opening`) and `su.cyc.hG2_trim`!
   have hcut_eq : ∀ k : Fin (nG ⟨0, by decide⟩), cut ⟨0, by decide⟩ k = su.cyc.fg2 k := by
     intro k
@@ -287,7 +287,7 @@ theorem crossRays_of_annulusNodes
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
     (hsrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse)
     (Z : Finset ℕ) (hZ : ∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u)
@@ -304,10 +304,10 @@ theorem crossRays_of_annulusNodes
       (∀ o k (i : Fin (3 * n + 2)),
         (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts)) ∧
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
         ∀ j < (P (gap o k)).verts.length,
           (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-            have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts →
+            have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
           j < cut o k) ∧
       (∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
         ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)) ∧
@@ -333,7 +333,7 @@ theorem crossRays_of_annulusNodes
           (sph.D i).verts.reverse) ∧
       (∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
         v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-          have := bandStep_g_room hn hc_room; omega⟩).verts) :=
+          have := bandStep_g_room hn hc_room; wr_omega⟩).verts) :=
   crossRays_of_topNodes T hR arcChoice hn hs hN hc_room P hP nG gap hgap P_paths radX₀ radY₀ su
     ch X sph hsM hsfo hsft hscs hsrefs hD hports Z hZ fun k j hj _ => by
       have hfg := su.cyc.hfg2 k

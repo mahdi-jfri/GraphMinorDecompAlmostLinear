@@ -148,31 +148,31 @@ lemma dynStrengthenWork_add_stepBound_le (M k numColors : ℕ) (φ : MSO2Formula
   rw [dynAddEdgeUnit_def]
   unfold dynStrengthenWork dynAddEdgeStepBound refRefineUnit refRefineSizeFactor refRefineNodeWork
   dsimp only
-  set c := leanSmallClosureC k
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set Q := (witnessDTA ell numColors φ).numStates
-  set H := leanHeightLimitLin M k n
-  set SB := 2 * H + 15 * leanRefinePotConst M k c * H ^ 2 *
+  wr_set c := leanSmallClosureC k
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set Q := (witnessDTA ell numColors φ).numStates
+  wr_set H := leanHeightLimitLin M k n
+  wr_set SB := 2 * H + 15 * leanRefinePotConst M k c * H ^ 2 *
       (Nat.log 2 (leanShrinkThreshLin M k n) + 1) +
       4 * gFun (leanDynWidth k) (leanDynWidth k + 2) * H ^ 2
-  set sf := (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
+  wr_set sf := (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
       (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2
-  set nw := zetaNodeStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
+  wr_set nw := zetaNodeStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
       zetaTraceStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
       bkMaxNodes (c + ell) + zetaMaxEntries (2 * k + 1) (c + ell) ell +
       refComputeProfCost c ell + clEvalCost c ell + witEvalCost ell Q + 1
   have hH_pos : 1 ≤ H :=
-    le_trans (by omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
+    le_trans (by wr_omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
   have hsf_ge_2 : 2 ≤ sf := by
     have h1 : 1 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 :=
-      Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
+      Nat.mul_pos (by wr_omega) (Nat.pow_pos (by wr_omega))
     have h2 : 2 ≤ 2 ^ (B + 2) := by
-      have : 2 ^ 1 ≤ 2 ^ (B + 2) := Nat.pow_le_pow_right (by decide) (by omega)
-      omega
+      have : 2 ^ 1 ≤ 2 ^ (B + 2) := Nat.pow_le_pow_right (by decide) (by wr_omega)
+      wr_omega
     have h3 : 1 ≤ (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2 :=
-      Nat.mul_pos (Nat.pow_pos (by omega)) (Nat.pow_pos (by omega))
+      Nat.mul_pos (Nat.pow_pos (by wr_omega)) (Nat.pow_pos (by wr_omega))
     have h4 : 2 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) :=
       le_trans h2 (Nat.le_mul_of_pos_left _ h1)
     have h5 : (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
@@ -180,46 +180,46 @@ lemma dynStrengthenWork_add_stepBound_le (M k numColors : ℕ) (φ : MSO2Formula
     rw [← h5]; exact le_trans h4 (Nat.le_mul_of_pos_right _ h3)
   have hB2_le_sf : B ^ 2 + ell + 4 ≤ sf := by
     have hlin : B ^ 2 + ell + 4 ≤ (B + 1) ^ 2 := by
-      have : ell ≤ B := by unfold B dynBagCap; omega
-      nlinarith
+      have : ell ≤ B := by unfold B dynBagCap; wr_omega
+      wr_nlinarith
     have h1 : 1 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) :=
-      Nat.mul_pos (Nat.mul_pos (by omega) (Nat.pow_pos (by omega))) (Nat.pow_pos (by decide))
-    have h2 : 1 ≤ (9 * (2 * k + 1) + 9) ^ 2 := Nat.pow_pos (by omega)
+      Nat.mul_pos (Nat.mul_pos (by wr_omega) (Nat.pow_pos (by wr_omega))) (Nat.pow_pos (by decide))
+    have h2 : 1 ≤ (9 * (2 * k + 1) + 9) ^ 2 := Nat.pow_pos (by wr_omega)
     have h3 : (B + 1) ^ 2 ≤
         (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) * (B + 1) ^ 2 :=
       Nat.le_mul_of_pos_left _ h1
     exact le_trans hlin (le_trans h3 (Nat.le_mul_of_pos_right _ h2))
-  have hnw_pos : 1 ≤ nw := by omega
-  have hunit_pos : 1 ≤ sf * nw := Nat.mul_pos (by omega) hnw_pos
+  have hnw_pos : 1 ≤ nw := by wr_omega
+  have hunit_pos : 1 ≤ sf * nw := Nat.mul_pos (by wr_omega) hnw_pos
   have hwork_le_unit : clEvalCost c ell + witEvalCost ell Q + B ^ 2 + ell + 4 ≤ 2 * (sf * nw) := by
-    have h1 : clEvalCost c ell + witEvalCost ell Q ≤ nw := by omega
-    have h2 : nw ≤ sf * nw := Nat.le_mul_of_pos_left nw (by omega)
+    have h1 : clEvalCost c ell + witEvalCost ell Q ≤ nw := by wr_omega
+    have h2 : nw ≤ sf * nw := Nat.le_mul_of_pos_left nw (by wr_omega)
     have h3 : B ^ 2 + ell + 4 ≤ sf * nw := le_trans hB2_le_sf (Nat.le_mul_of_pos_right sf hnw_pos)
-    omega
+    wr_omega
   have h2H1 : (2 * H + 1) * (clEvalCost c ell + witEvalCost ell Q + B ^ 2 + ell + 4) ≤
       3 * (sf * nw) * SB := by
-    have hSB : 2 * H + 1 ≤ 3 * H := by omega
-    have hH_SB : 2 * H ≤ SB := by dsimp only [SB]; omega
+    have hSB : 2 * H + 1 ≤ 3 * H := by wr_omega
+    have hH_SB : 2 * H ≤ SB := by dsimp only [SB]; wr_omega
     have hmul : (2 * H + 1) * (clEvalCost c ell + witEvalCost ell Q + B ^ 2 + ell + 4) ≤
         (3 * H) * (2 * (sf * nw)) := Nat.mul_le_mul hSB hwork_le_unit
     have heq : 3 * H * (2 * (sf * nw)) = 3 * (sf * nw) * (2 * H) := by ring
     exact le_trans hmul (by rw [heq]; exact Nat.mul_le_mul_left _ hH_SB)
-  have hSB_pos : 2 ≤ SB := by dsimp only [SB]; omega
+  have hSB_pos : 2 ≤ SB := by dsimp only [SB]; wr_omega
   have hpart1 : 2 * gFun (leanDynWidth k) (leanDynWidth k + 2) * H ^ 2 +
       5 * leanRefinePotConst M k c * H ^ 2 * (Nat.log 2 (leanShrinkThreshLin M k n) + 1) +
       SB + 2 ≤ 2 * SB := by
     have h1 : 2 * gFun (leanDynWidth k) (leanDynWidth k + 2) * H ^ 2 ≤
         4 * gFun (leanDynWidth k) (leanDynWidth k + 2) * H ^ 2 :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : 5 * leanRefinePotConst M k c * H ^ 2 * (Nat.log 2 (leanShrinkThreshLin M k n) + 1) ≤
         15 * leanRefinePotConst M k c * H ^ 2 * (Nat.log 2 (leanShrinkThreshLin M k n) + 1) :=
-      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by omega))
-    dsimp only [SB]; linarith
+      Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by wr_omega))
+    dsimp only [SB]; wr_linarith
   have h2SB : 2 * SB ≤ (sf * nw) * SB := by
     have h2u : 2 ≤ sf * nw := le_trans hsf_ge_2 (Nat.le_mul_of_pos_right sf hnw_pos)
     exact Nat.mul_le_mul_right SB h2u
   have h4eq : 4 * (sf * nw) * SB = 3 * (sf * nw) * SB + (sf * nw) * SB := by ring
-  linarith
+  wr_linarith
 
 /-- `K * dynAddEdgeAmortWork M k numColors φ n` fits in `dynAmortizedCost c₀ n` whenever
 `2 * (4 * K * dynAddEdgeUnit M k numColors φ ^ 2) * leanDynTDConst M k ≤ c₀`. -/
@@ -251,27 +251,27 @@ theorem dynDelEdgeCost_le_unit_mul_stepBound (M k numColors : ℕ) (φ : MSO2For
   unfold refRefineUnit refRefineSizeFactor refRefineNodeWork
   dsimp only
   have hH_pos : 1 ≤ leanHeightLimitLin M k n :=
-    le_trans (by omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
+    le_trans (by wr_omega : 1 ≤ leanHeightStepCLin M k n + 1) (le_max_right _ _)
   have hH_le : leanHeightLimitLin M k n + 1 ≤
       2 * leanHeightLimitLin M k n +
         15 * leanRefinePotConst M k (leanSmallClosureC k) * leanHeightLimitLin M k n ^ 2 *
           (Nat.log 2 (leanShrinkThreshLin M k n) + 1) +
         4 * gFun (leanDynWidth k) (leanDynWidth k + 2) * leanHeightLimitLin M k n ^ 2 := by
-    omega
-  set c := leanSmallClosureC k
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set Q := (witnessDTA ell numColors φ).numStates
+    wr_omega
+  wr_set c := leanSmallClosureC k
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set Q := (witnessDTA ell numColors φ).numStates
   have hB19 : 19 ≤ B := dynBagCap_ge_19 k
   have hsf_ge : 8 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
       (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2 := by
     have h1 : 1 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 :=
-      Nat.mul_pos (by omega) (Nat.pow_pos (by omega))
+      Nat.mul_pos (by wr_omega) (Nat.pow_pos (by wr_omega))
     have h2 : 8 ≤ 2 ^ (B + 2) := by
-      have : 2 ^ 3 ≤ 2 ^ (B + 2) := Nat.pow_le_pow_right (by decide) (by omega)
-      omega
+      have : 2 ^ 3 ≤ 2 ^ (B + 2) := Nat.pow_le_pow_right (by decide) (by wr_omega)
+      wr_omega
     have h3 : 1 ≤ (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2 :=
-      Nat.mul_pos (Nat.pow_pos (by omega)) (Nat.pow_pos (by omega))
+      Nat.mul_pos (Nat.pow_pos (by wr_omega)) (Nat.pow_pos (by wr_omega))
     have h4 : 8 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) :=
       le_trans h2 (Nat.le_mul_of_pos_left _ h1)
     have h5 : (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
@@ -284,31 +284,31 @@ theorem dynDelEdgeCost_le_unit_mul_stepBound (M k numColors : ℕ) (φ : MSO2For
       (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
         (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2 := by
     have hlin : B + 1 + (ell + 2) + (ell + 2) + 4 ≤ (B + 1) ^ 2 := by
-      have : ell ≤ B := by unfold B dynBagCap; omega
-      nlinarith
+      have : ell ≤ B := by unfold B dynBagCap; wr_omega
+      wr_nlinarith
     have h1 : 1 ≤ (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) :=
-      Nat.mul_pos (Nat.mul_pos (by omega) (Nat.pow_pos (by omega))) (Nat.pow_pos (by decide))
-    have h2 : 1 ≤ (9 * (2 * k + 1) + 9) ^ 2 := Nat.pow_pos (by omega)
+      Nat.mul_pos (Nat.mul_pos (by wr_omega) (Nat.pow_pos (by wr_omega))) (Nat.pow_pos (by decide))
+    have h2 : 1 ≤ (9 * (2 * k + 1) + 9) ^ 2 := Nat.pow_pos (by wr_omega)
     have h3 : (B + 1) ^ 2 ≤
         (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) * (B + 1) ^ 2 :=
       Nat.le_mul_of_pos_left _ h1
     exact le_trans hlin (le_trans h3 (Nat.le_mul_of_pos_right _ h2))
-  set sf := (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
+  wr_set sf := (M + 1) * (clMaxVerts c ell + 1) ^ 2 * 2 ^ (B + 2) *
       (B + 1) ^ 2 * (9 * (2 * k + 1) + 9) ^ 2
-  set nw := zetaNodeStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
+  wr_set nw := zetaNodeStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
       zetaTraceStepCost (2 * k + 1) (c + ell) c ell (zetaMaxEntries (2 * k + 1) (c + ell) ell) +
       bkMaxNodes (c + ell) + zetaMaxEntries (2 * k + 1) (c + ell) ell +
       refComputeProfCost c ell + clEvalCost c ell + witEvalCost ell Q + 1
   have hwf_le : (B + 1) + (clEvalCost c ell + ell + 2) + (witEvalCost ell Q + ell + 2) + 4 ≤
       8 * (sf * nw) := by
-    have hcl_le : clEvalCost c ell ≤ nw := by omega
-    have hwit_le : witEvalCost ell Q ≤ nw := by omega
-    have h1_le : 1 ≤ nw := by omega
-    have ha : clEvalCost c ell + witEvalCost ell Q ≤ 2 * nw := by omega
-    have hb : 2 * nw ≤ 2 * (sf * nw) := Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_left _ (by omega))
+    have hcl_le : clEvalCost c ell ≤ nw := by wr_omega
+    have hwit_le : witEvalCost ell Q ≤ nw := by wr_omega
+    have h1_le : 1 ≤ nw := by wr_omega
+    have ha : clEvalCost c ell + witEvalCost ell Q ≤ 2 * nw := by wr_omega
+    have hb : 2 * nw ≤ 2 * (sf * nw) := Nat.mul_le_mul_left 2 (Nat.le_mul_of_pos_left _ (by wr_omega))
     have hc : B + 1 + (ell + 2) + (ell + 2) + 4 ≤ sf * nw :=
       le_trans hB_le_sf (Nat.le_mul_of_pos_right sf h1_le)
-    omega
+    wr_omega
   calc ((B + 1) + (clEvalCost c ell + ell + 2) + (witEvalCost ell Q + ell + 2) + 4) *
         (leanHeightLimitLin M k n + 1)
       ≤ (8 * (sf * nw)) * _ := Nat.mul_le_mul hwf_le hH_le

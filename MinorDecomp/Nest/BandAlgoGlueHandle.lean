@@ -111,8 +111,8 @@ public theorem lhHostCornerPair_meets {w : ℕ} {p : Program} {fn cornerIdxP : �
   sep_enter x with hcLen hpOld hmI hmC hi0 hi1 hpIn hpP hpI hpC ha1 ha2 hb1 hb2 hw1
   rcases x with ⟨bank, a1, a2, b1, b2, pairOld, idxsPref, mIdx, cornsPref, mCorn⟩
   dsimp only [lhHostCornerPairCost] at *
-  set i0 := max (bank.idxOf a1) (bank.idxOf a2) with hi0_def
-  set i1 := min (bank.idxOf b1) (bank.idxOf b2) with hi1_def
+  wr_set i0 := max (bank.idxOf a1) (bank.idxOf a2) with hi0_def
+  wr_set i1 := min (bank.idxOf b1) (bank.idxOf b2) with hi1_def
   have hc0g : bank[i0]'hi0 = bank.getD i0 0 := (List.getD_eq_getElem bank 0 hi0).symm
   have hc1g : bank[i1]'hi1 = bank.getD i1 0 := (List.getD_eq_getElem bank 0 hi1).symm
   clear_value i0 i1
@@ -121,16 +121,16 @@ public theorem lhHostCornerPair_meets {w : ℕ} {p : Program} {fn cornerIdxP : �
   sep_step; dsimp only [List.getElem_cons_zero] at hi0_1; subst i0_1
   sep_step; dsimp only [List.getElem_cons_succ, List.getElem_cons_zero] at hi1_1; subst i1_1
   sep_step
-  rw [glue_set_after idxsPref i0 (by omega) rfl]
+  rw [glue_set_after idxsPref i0 (by wr_omega) rfl]
   sep_step
-  rw [glue_set_after (idxsPref ++ [i0]) i1 (by omega) (by simp), Nat.sub_sub, List.append_assoc]
+  rw [glue_set_after (idxsPref ++ [i0]) i1 (by wr_omega) (by simp), Nat.sub_sub, List.append_assoc]
   sep_step; rw [hc0g]
   sep_step; rw [hc1g]
   sep_step
-  rw [glue_set_after cornsPref (bank.getD i0 0) (by omega) hcLen.symm]
+  rw [glue_set_after cornsPref (bank.getD i0 0) (by wr_omega) hcLen.symm]
   sep_step
-  rw [glue_set_after (cornsPref ++ [bank.getD i0 0]) (bank.getD i1 0) (by omega)
-    (by simp; omega), Nat.sub_sub, List.append_assoc]
+  rw [glue_set_after (cornsPref ++ [bank.getD i0 0]) (bank.getD i1 0) (by wr_omega)
+    (by simp; wr_omega), Nat.sub_sub, List.append_assoc]
   dsimp only [lcBankCornerIdxCost]
   sep_run
 
@@ -192,8 +192,8 @@ public theorem lhHostAppendInner_meets {w : ℕ} {p : Program} {fn copyOffP : �
   sep_enter x with hi0 hi1 hmF hmO hpIn hpF hpO hw1
   rcases x with ⟨bank, i0, i1, edges, mF, mO⟩
   dsimp only [lhHostAppendInnerCost] at *
-  set edge := (bank.drop (i0 + 1)).take (i1 - i0 - 1) with hedge
-  have hedgeL : edge.length = i1 - i0 - 1 := by simp [edge]; omega
+  wr_set edge := (bank.drop (i0 + 1)).take (i1 - i0 - 1) with hedge
+  have hedgeL : edge.length = i1 - i0 - 1 := by simp [edge]; wr_omega
   have hOPL := lcOffsPref_length edges
   sep_step
   rw [glue_set_after (lcOffsPref edges) edges.flatten.length hmO hOPL.symm,
@@ -204,7 +204,7 @@ public theorem lhHostAppendInner_meets {w : ℕ} {p : Program} {fn copyOffP : �
   rw [← hedge, glue_copy_after_of edges.flatten edge rfl hedgeL.symm,
     show edges.flatten ++ edge = (edges ++ [edge]).flatten by simp]
   sep_run
-  simp; omega
+  simp; wr_omega
 
 @[expose] public section
 
@@ -275,7 +275,7 @@ public theorem lhHostAppendSide_meets {w : ℕ} {p : Program} {fn hostSideP : �
   sep_enter x with hnds hu1 he1 hs2 hv2 hroom hmO hpB1 hpN hpB2 hpF hpO huW hvW hw1
   rcases x with ⟨b1, u, nds, b2, v, edges, mF, mO⟩
   dsimp only [lhHostAppendSideCost] at *
-  set side := lcHostSide b1 u nds b2 v with hside
+  wr_set side := lcHostSide b1 u nds b2 v with hside
   have hsideLe : side.length ≤ (lcBankSeg b1 u (nds.getLastD 0)).length + (nds.length - 1) +
       (lcBankSeg b2 (nds.getD 0 0) v).length := lcHostSide_length_le b1 u nds b2 v
   have hOPL := lcOffsPref_length edges
@@ -387,53 +387,61 @@ public theorem lhHostLists_meets {w : ℕ} {p : Program} {fn cornerPairP : ℕ}
   sep_enter x with heL h0 h1 h2 h3 h4 h5 h6 h7 hpXA hpXB hpYA hpYB hpE hpP hpI hpC hw15
   rcases x with ⟨inXA, inXB, inYA, inYB, ends⟩
   dsimp only [lhHostListsCost] at *
-  have heGet : ∀ j (hj : j < 16), ends[j]'(by omega) = ends.getD j 0 := fun j hj =>
-    (List.getD_eq_getElem ends 0 (by omega)).symm
+  have heGet : ∀ j (hj : j < 16), ends[j]'(by wr_omega) = ends.getD j 0 := fun j hj =>
+    (List.getD_eq_getElem ends 0 (by wr_omega)).symm
   dsimp only [lhHostIdxs] at h0 h1 h2 h3 h4 h5 h6 h7
   simp only [List.getD_eq_getElem?_getD, List.getElem?_cons_zero, List.getElem?_cons_succ,
     Option.getD_some] at h0 h1 h2 h3 h4 h5 h6 h7
-  set i0 := max (inXA.idxOf (ends.getD 6 0)) (inXA.idxOf (ends.getD 8 0)) with hi0_def
-  set i1 := min (inXA.idxOf (ends.getD 1 0)) (inXA.idxOf (ends.getD 11 0)) with hi1_def
-  set i2 := max (inXB.idxOf (ends.getD 0 0)) (inXB.idxOf (ends.getD 12 0)) with hi2_def
-  set i3 := min (inXB.idxOf (ends.getD 3 0)) (inXB.idxOf (ends.getD 15 0)) with hi3_def
-  set i4 := max (inYA.idxOf (ends.getD 2 0)) (inYA.idxOf (ends.getD 10 0)) with hi4_def
-  set i5 := min (inYA.idxOf (ends.getD 5 0)) (inYA.idxOf (ends.getD 9 0)) with hi5_def
-  set i6 := max (inYB.idxOf (ends.getD 4 0)) (inYB.idxOf (ends.getD 14 0)) with hi6_def
-  set i7 := min (inYB.idxOf (ends.getD 7 0)) (inYB.idxOf (ends.getD 13 0)) with hi7_def
+  wr_set i0 := max (inXA.idxOf (ends.getD 6 0)) (inXA.idxOf (ends.getD 8 0)) with hi0_def
+  wr_set i1 := min (inXA.idxOf (ends.getD 1 0)) (inXA.idxOf (ends.getD 11 0)) with hi1_def
+  wr_set i2 := max (inXB.idxOf (ends.getD 0 0)) (inXB.idxOf (ends.getD 12 0)) with hi2_def
+  wr_set i3 := min (inXB.idxOf (ends.getD 3 0)) (inXB.idxOf (ends.getD 15 0)) with hi3_def
+  wr_set i4 := max (inYA.idxOf (ends.getD 2 0)) (inYA.idxOf (ends.getD 10 0)) with hi4_def
+  wr_set i5 := min (inYA.idxOf (ends.getD 5 0)) (inYA.idxOf (ends.getD 9 0)) with hi5_def
+  wr_set i6 := max (inYB.idxOf (ends.getD 4 0)) (inYB.idxOf (ends.getD 14 0)) with hi6_def
+  wr_set i7 := min (inYB.idxOf (ends.getD 7 0)) (inYB.idxOf (ends.getD 13 0)) with hi7_def
   have hIdxsEq : lhHostIdxs ⟨inXA, inXB, inYA, inYB, ends⟩ = [i0, i1, i2, i3, i4, i5, i6, i7] := rfl
   have hCornsEq : lhHostCorners ⟨inXA, inXB, inYA, inYB, ends⟩ =
       [inXA.getD i0 0, inXA.getD i1 0, inXB.getD i2 0, inXB.getD i3 0,
        inYA.getD i4 0, inYA.getD i5 0, inYB.getD i6 0, inYB.getD i7 0] := rfl
   clear_value i0 i1 i2 i3 i4 i5 i6 i7
+  have h0' : max (inXA.idxOf (ends.getD 6 0)) (inXA.idxOf (ends.getD 8 0)) < inXA.length := hi0_def ▸ h0
+  have h1' : min (inXA.idxOf (ends.getD 1 0)) (inXA.idxOf (ends.getD 11 0)) < inXA.length := hi1_def ▸ h1
+  have h2' : max (inXB.idxOf (ends.getD 0 0)) (inXB.idxOf (ends.getD 12 0)) < inXB.length := hi2_def ▸ h2
+  have h3' : min (inXB.idxOf (ends.getD 3 0)) (inXB.idxOf (ends.getD 15 0)) < inXB.length := hi3_def ▸ h3
+  have h4' : max (inYA.idxOf (ends.getD 2 0)) (inYA.idxOf (ends.getD 10 0)) < inYA.length := hi4_def ▸ h4
+  have h5' : min (inYA.idxOf (ends.getD 5 0)) (inYA.idxOf (ends.getD 9 0)) < inYA.length := hi5_def ▸ h5
+  have h6' : max (inYB.idxOf (ends.getD 4 0)) (inYB.idxOf (ends.getD 14 0)) < inYB.length := hi6_def ▸ h6
+  have h7' : min (inYB.idxOf (ends.getD 7 0)) (inYB.idxOf (ends.getD 13 0)) < inYB.length := hi7_def ▸ h7
   sep_apply (show Assn.free pPair 2 = Assn.list pPair [0, 0] from rfl)
   sep_apply (show Assn.free pIdxs 8 = Assn.list pIdxs ([] ++ List.replicate 8 0) from rfl)
   sep_apply (show Assn.free pCorners 8 = Assn.list pCorners ([] ++ List.replicate 8 0) from rfl)
-  sep_step; rw [heGet 6 (by omega)]
-  sep_step; rw [heGet 8 (by omega)]
-  sep_step; rw [heGet 1 (by omega)]
-  sep_step; rw [heGet 11 (by omega)]
+  sep_step; rw [heGet 6 (by wr_omega)]
+  sep_step; rw [heGet 8 (by wr_omega)]
+  sep_step; rw [heGet 1 (by wr_omega)]
+  sep_step; rw [heGet 11 (by wr_omega)]
   sep_step from ⟨inXA, ends.getD 6 0, ends.getD 8 0, ends.getD 1 0, ends.getD 11 0,
     [0, 0], [], 8, [], 8⟩
   rw [← hi0_def, ← hi1_def]
-  sep_step; rw [heGet 0 (by omega)]
-  sep_step; rw [heGet 12 (by omega)]
-  sep_step; rw [heGet 3 (by omega)]
-  sep_step; rw [heGet 15 (by omega)]
+  sep_step; rw [heGet 0 (by wr_omega)]
+  sep_step; rw [heGet 12 (by wr_omega)]
+  sep_step; rw [heGet 3 (by wr_omega)]
+  sep_step; rw [heGet 15 (by wr_omega)]
   sep_step from ⟨inXB, ends.getD 0 0, ends.getD 12 0, ends.getD 3 0, ends.getD 15 0,
     [i0, i1], [i0, i1], 6, [inXA.getD i0 0, inXA.getD i1 0], 6⟩
   rw [← hi2_def, ← hi3_def]
-  sep_step; rw [heGet 2 (by omega)]
-  sep_step; rw [heGet 10 (by omega)]
-  sep_step; rw [heGet 5 (by omega)]
-  sep_step; rw [heGet 9 (by omega)]
+  sep_step; rw [heGet 2 (by wr_omega)]
+  sep_step; rw [heGet 10 (by wr_omega)]
+  sep_step; rw [heGet 5 (by wr_omega)]
+  sep_step; rw [heGet 9 (by wr_omega)]
   sep_step from ⟨inYA, ends.getD 2 0, ends.getD 10 0, ends.getD 5 0, ends.getD 9 0,
     [i2, i3], [i0, i1] ++ [i2, i3], 4,
     [inXA.getD i0 0, inXA.getD i1 0] ++ [inXB.getD i2 0, inXB.getD i3 0], 4⟩
   rw [← hi4_def, ← hi5_def]
-  sep_step; rw [heGet 4 (by omega)]
-  sep_step; rw [heGet 14 (by omega)]
-  sep_step; rw [heGet 7 (by omega)]
-  sep_step; rw [heGet 13 (by omega)]
+  sep_step; rw [heGet 4 (by wr_omega)]
+  sep_step; rw [heGet 14 (by wr_omega)]
+  sep_step; rw [heGet 7 (by wr_omega)]
+  sep_step; rw [heGet 13 (by wr_omega)]
   sep_step from ⟨inYB, ends.getD 4 0, ends.getD 14 0, ends.getD 7 0, ends.getD 13 0,
     [i4, i5], ([i0, i1] ++ [i2, i3]) ++ [i4, i5], 2,
     ([inXA.getD i0 0, inXA.getD i1 0] ++ [inXB.getD i2 0, inXB.getD i3 0]) ++
@@ -598,14 +606,14 @@ public theorem lhHostFlags_meets {w : ℕ} {p : Program} {fn segLenP facePowP al
   sep_step from (XbB, sb1S, c2)
   sep_step from ⟨farRB, capRB, farRB_bdry, (lcBankSeg XbB sb1S c2).length⟩
   subst hxRB
-  have ho8g : edgesOffs[8]'(by omega) = edgesOffs.getD 8 0 :=
-    (List.getD_eq_getElem edgesOffs 0 (by omega)).symm
-  have ho9g : edgesOffs[9]'(by omega) = edgesOffs.getD 9 0 :=
-    (List.getD_eq_getElem edgesOffs 0 (by omega)).symm
+  have ho8g : edgesOffs[8]'(by wr_omega) = edgesOffs.getD 8 0 :=
+    (List.getD_eq_getElem edgesOffs 0 (by wr_omega)).symm
+  have ho9g : edgesOffs[9]'(by wr_omega) = edgesOffs.getD 9 0 :=
+    (List.getD_eq_getElem edgesOffs 0 (by wr_omega)).symm
   sep_step
   sep_step
   sep_step
-  · have hdiff0 : edgesOffs.getD 9 0 - edgesOffs.getD 8 0 = 0 := by rw [← ho8g, ← ho9g]; omega
+  · have hdiff0 : edgesOffs.getD 9 0 - edgesOffs.getD 8 0 = 0 := by rw [← ho8g, ← ho9g]; wr_omega
     have hsRnil : sR1 = [] := by rw [← hsR1, hdiff0]; rfl
     have hhd : c4 = (sR1 ++ [c4]).headD 0 := by rw [hsRnil]; rfl
     sep_step
@@ -614,14 +622,14 @@ public theorem lhHostFlags_meets {w : ℕ} {p : Program} {fn segLenP facePowP al
     sep_step; sep_step; sep_step; sep_step
     dsimp only [List.set, lcBankSegLenCost, lcFaceStepPowCost, lcAlignFlagProcCost]
     sep_run
-  · have hlt : edgesOffs.getD 8 0 < edgesOffs.getD 9 0 := by rw [← ho8g, ← ho9g]; omega
-    have hhd : edgesFlat[edgesOffs.getD 8 0]'(by omega) = (sR1 ++ [c4]).headD 0 := by
-      have hsRpos : 0 < sR1.length := by rw [← hsR1, List.length_take, List.length_drop]; omega
-      have h0 : sR1[0]'hsRpos = edgesFlat[edgesOffs.getD 8 0]'(by omega) := by
+  · have hlt : edgesOffs.getD 8 0 < edgesOffs.getD 9 0 := by rw [← ho8g, ← ho9g]; wr_omega
+    have hhd : edgesFlat[edgesOffs.getD 8 0]'(by wr_omega) = (sR1 ++ [c4]).headD 0 := by
+      have hsRpos : 0 < sR1.length := by rw [← hsR1, List.length_take, List.length_drop]; wr_omega
+      have h0 : sR1[0]'hsRpos = edgesFlat[edgesOffs.getD 8 0]'(by wr_omega) := by
         have := congrArg (fun l => l.getD 0 0) hsR1
         have htkpos : 0 < ((edgesFlat.drop (edgesOffs.getD 8 0)).take
             (edgesOffs.getD 9 0 - edgesOffs.getD 8 0)).length := by
-          rw [List.length_take, List.length_drop]; omega
+          rw [List.length_take, List.length_drop]; wr_omega
         rw [List.getD_eq_getElem sR1 0 hsRpos, List.getD_eq_getElem _ 0 htkpos,
           List.getElem_take, List.getElem_drop] at this
         simp only [Nat.add_zero] at this

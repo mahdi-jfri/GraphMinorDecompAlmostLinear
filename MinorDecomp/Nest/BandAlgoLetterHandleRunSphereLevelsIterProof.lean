@@ -90,13 +90,13 @@ private lemma lhRunSphLv_iter_bounds {w : ℕ} (x : LhRunSphLevelsInput) (hp i :
     have h := Nat.mul_le_mul_right SCR hi
     rwa [Nat.succ_mul] at h
   dsimp only [lhRunSphLevelsOutPtrs, lhRunSphLevelsSpace] at hhpFit ⊢
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma lhRunSphLv_offs_len (g : ℕ → ℕ) (n i : ℕ) (hi : i < n + 1) :
     ((List.range i).map g ++ List.replicate (n + 1 - i) 0).length = n + 1 := by
-  simp; omega
+  simp; wr_omega
 
 private lemma lhRunSphLv_ptDVFlat (x : LhRunSphLevelsInput) (hp : ℕ) :
     (lhRunSphLevelsOutPtrs x hp).pDVFlat = hp := rfl
@@ -309,13 +309,13 @@ private lemma lhIter_split_step_low (x : LhRunSphLevelsInput) (pLvlIn hp pLvlOut
     Assn.free (LvAS + i * SCR) SCR *
     Assn.block LvSO 2 *
     lhIterRestLow x hp pLvlOut i := by
-  have hi1 : i < 3 * x.n + 2 + 1 := by omega
+  have hi1 : i < 3 * x.n + 2 + 1 := by wr_omega
   unfold lhIterBodyBox lhIterRestLow
   rw [lhRunSphLv_set_prefix (lhRunSphLvSD x) hi1,
     lhRunSphLv_set_prefix (lhRunSphLvSG x) hi1,
-    lhRunSphLv_free_cut (hp + lhRunSphLvSD x i) x.capD _ (by omega),
-    lhRunSphLv_free_cut ((PT).pDEFlat + lhRunSphLvSD x i) x.capD _ (by omega),
-    lhRunSphLv_free_cut ((PT).pGamFlat + lhRunSphLvSG x i) x.capD _ (by omega),
+    lhRunSphLv_free_cut (hp + lhRunSphLvSD x i) x.capD _ (by wr_omega),
+    lhRunSphLv_free_cut ((PT).pDEFlat + lhRunSphLvSD x i) x.capD _ (by wr_omega),
+    lhRunSphLv_free_cut ((PT).pGamFlat + lhRunSphLvSG x i) x.capD _ (by wr_omega),
     lhRunSphLv_slot_take (PT).pInV x.N (3 * x.n + 2) i hi,
     lhRunSphLv_slot_take (PT).pInE x.M (3 * x.n + 2) i hi,
     lhRunSphLv_slot_take (PT).pCoreE x.M (3 * x.n + 2) i hi,
@@ -351,14 +351,14 @@ private lemma lhIter_split_step_top (x : LhRunSphLevelsInput) (pLvlIn hp pLvlOut
     Assn.block LvSO 2 *
     lhIterRestTop x hp pLvlOut := by
   dsimp only
-  have hi : 3 * x.n + 1 < 3 * x.n + 2 := by omega
-  have hi1 : 3 * x.n + 1 < 3 * x.n + 2 + 1 := by omega
+  have hi : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
+  have hi1 : 3 * x.n + 1 < 3 * x.n + 2 + 1 := by wr_omega
   unfold lhIterBodyBox lhIterRestTop; dsimp only
   rw [lhRunSphLv_set_prefix (lhRunSphLvSD x) hi1,
     lhRunSphLv_set_prefix (lhRunSphLvSG x) hi1,
-    lhRunSphLv_free_cut (hp + lhRunSphLvSD x (3 * x.n + 1)) x.capD _ (by omega),
-    lhRunSphLv_free_cut ((PT).pDEFlat + lhRunSphLvSD x (3 * x.n + 1)) x.capD _ (by omega),
-    lhRunSphLv_free_cut ((PT).pGamFlat + lhRunSphLvSG x (3 * x.n + 1)) x.capD _ (by omega),
+    lhRunSphLv_free_cut (hp + lhRunSphLvSD x (3 * x.n + 1)) x.capD _ (by wr_omega),
+    lhRunSphLv_free_cut ((PT).pDEFlat + lhRunSphLvSD x (3 * x.n + 1)) x.capD _ (by wr_omega),
+    lhRunSphLv_free_cut ((PT).pGamFlat + lhRunSphLvSG x (3 * x.n + 1)) x.capD _ (by wr_omega),
     lhRunSphLv_slot_take (PT).pInV x.N (3 * x.n + 2) (3 * x.n + 1) hi,
     lhRunSphLv_slot_take (PT).pInE x.M (3 * x.n + 2) (3 * x.n + 1) hi,
     lhRunSphLv_slot_take (PT).pCoreE x.M (3 * x.n + 2) (3 * x.n + 1) hi,
@@ -560,12 +560,12 @@ private theorem lhRunSphLv_iter_low {w : ℕ} {p : Program} {levelStepP : ℕ}
       (lhRunSphLvInv x pLvlIn hp pLvlOut i b).own (lhRunSphLvBody levelStepP)
       (outcomePost (fun ρ => ⨆ b', ((lhRunSphLvInv x pLvlIn hp pLvlOut (i + 1) b').setReg
         44 i).assn ρ) fun u => Q (.returned u)) := by
-  have hi : i < 3 * x.n + 2 := by omega
-  have hiLe : i ≤ 3 * x.n + 2 := by omega
-  have hi1 : i < 3 * x.n + 2 + 1 := by omega
-  have hne : ¬ i = 3 * x.n + 2 := by omega
-  have hne1 : ¬ i + 1 = 3 * x.n + 2 := by omega
-  have hne2 : ¬ i = 3 * x.n + 1 := by omega
+  have hi : i < 3 * x.n + 2 := by wr_omega
+  have hiLe : i ≤ 3 * x.n + 2 := by wr_omega
+  have hi1 : i < 3 * x.n + 2 + 1 := by wr_omega
+  have hne : ¬ i = 3 * x.n + 2 := by wr_omega
+  have hne1 : ¬ i + 1 = 3 * x.n + 2 := by wr_omega
+  have hne2 : ¬ i = 3 * x.n + 1 := by wr_omega
   rcases hfact with ⟨-, hinvG⟩
   have hDcap : ∀ j < 3 * x.n + 2, (lhRunSphLevelsDAt x j).verts.length ≤ x.capD := fun j hj => by
     have h := (hVal.hStep j hj).hTr.hCapGam
@@ -575,14 +575,14 @@ private theorem lhRunSphLv_iter_low {w : ℕ} {p : Program} {levelStepP : ℕ}
     have h := (hVal.hStep j hj).hTr.hEL
     rwa [lhRunSphLv_trIn_D] at h
   have hDi : (lhRunSphLevelsDAt x i).verts.length ≤ x.capD := hDcap i hi
-  have hSDr := lhRunSphLv_SD_room x hi fun j hj => hDcap j (by omega)
+  have hSDr := lhRunSphLv_SD_room x hi fun j hj => hDcap j (by wr_omega)
   have hSGr := lhRunSphLv_SG_room x hi hinvG
   have hSDs := lhRunSphLv_SD_succ x i
   have hSGs := lhRunSphLv_SG_succ x i
   have hSum := lhRunSphLv_sum_succ (lhRunSphLevelStepCost x) i
   have hEVi : ∀ j < i + 1,
       (lhRunSphLevelsDAt x j).edges.length = (lhRunSphLevelsDAt x j).verts.length :=
-    fun j hj => hEV j (by omega)
+    fun j hj => hEV j (by wr_omega)
   have hVi := hVal.hStep i hi
   dsimp only at hVi
   rw [lhRunSphLv_offD_eq x hiLe, lhRunSphLv_offG_eq x hiLe, lhRunSphLv_ptDVFlat,
@@ -608,11 +608,11 @@ private theorem lhRunSphLv_iter_low {w : ℕ} {p : Program} {levelStepP : ℕ}
   sep_step from (x, i)
   simp only [lhRunSphLv_gam_eq] at *
   have hGi : (lhRunSphLvGam x i).length ≤ x.capD := by assumption
-  have hwSG_add : lhRunSphLvSG x i + (lhRunSphLvGam x i).length < 2 ^ w := by omega
+  have hwSG_add : lhRunSphLvSG x i + (lhRunSphLvGam x i).length < 2 ^ w := by wr_omega
   have hGc' : ∀ j < i + 1, (lhRunSphLvGam x j).length ≤ x.capD := fun j hj => by
     rcases Nat.lt_or_ge j i with h | h
     · exact hinvG j h
-    · obtain rfl : j = i := by omega
+    · obtain rfl : j = i := by wr_omega
       exact hGi
   -- 4. Merge all 15 updated atoms + rest box into `lhIterDoneNoSO`.
   sep_apply lhIter_merge_low x pLvlIn hp pLvlOut i hlow hEVi hDi hGi hSDr hSGr
@@ -641,11 +641,11 @@ private theorem lhRunSphLv_iter_top {w : ℕ} {p : Program} {levelStepP : ℕ}
       (lhRunSphLvInv x pLvlIn hp pLvlOut (3 * x.n + 1) b).own (lhRunSphLvBody levelStepP)
       (outcomePost (fun ρ => ⨆ b', ((lhRunSphLvInv x pLvlIn hp pLvlOut (3 * x.n + 1 + 1) b').setReg
         44 (3 * x.n + 1)).assn ρ) fun u => Q (.returned u)) := by
-  have hi : 3 * x.n + 1 < 3 * x.n + 2 := by omega
-  have hiLe : 3 * x.n + 1 ≤ 3 * x.n + 2 := by omega
-  have hi1 : 3 * x.n + 1 < 3 * x.n + 2 + 1 := by omega
-  have hne : ¬ 3 * x.n + 1 = 3 * x.n + 2 := by omega
-  have heqTop : 3 * x.n + 1 + 1 = 3 * x.n + 2 := by omega
+  have hi : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
+  have hiLe : 3 * x.n + 1 ≤ 3 * x.n + 2 := by wr_omega
+  have hi1 : 3 * x.n + 1 < 3 * x.n + 2 + 1 := by wr_omega
+  have hne : ¬ 3 * x.n + 1 = 3 * x.n + 2 := by wr_omega
+  have heqTop : 3 * x.n + 1 + 1 = 3 * x.n + 2 := by wr_omega
   rcases hfact with ⟨-, hinvG⟩
   have hDcap : ∀ j < 3 * x.n + 2, (lhRunSphLevelsDAt x j).verts.length ≤ x.capD := fun j hj => by
     have h := (hVal.hStep j hj).hTr.hCapGam
@@ -655,14 +655,14 @@ private theorem lhRunSphLv_iter_top {w : ℕ} {p : Program} {levelStepP : ℕ}
     have h := (hVal.hStep j hj).hTr.hEL
     rwa [lhRunSphLv_trIn_D] at h
   have hDi : (lhRunSphLevelsDAt x (3 * x.n + 1)).verts.length ≤ x.capD := hDcap _ hi
-  have hSDr := lhRunSphLv_SD_room x hi fun j hj => hDcap j (by omega)
+  have hSDr := lhRunSphLv_SD_room x hi fun j hj => hDcap j (by wr_omega)
   have hSGr := lhRunSphLv_SG_room x hi hinvG
   have hSDs := lhRunSphLv_SD_succ x (3 * x.n + 1)
   have hSGs := lhRunSphLv_SG_succ x (3 * x.n + 1)
   have hSum := lhRunSphLv_sum_succ (lhRunSphLevelStepCost x) (3 * x.n + 1)
   have hEVi : ∀ j < 3 * x.n + 1 + 1,
       (lhRunSphLevelsDAt x j).edges.length = (lhRunSphLevelsDAt x j).verts.length :=
-    fun j hj => hEV j (by omega)
+    fun j hj => hEV j (by wr_omega)
   have hVi := hVal.hStep (3 * x.n + 1) hi
   dsimp only at hVi
   rw [lhRunSphLv_offD_eq x hiLe, lhRunSphLv_offG_eq x hiLe, lhRunSphLv_ptDVFlat,
@@ -693,11 +693,11 @@ private theorem lhRunSphLv_iter_top {w : ℕ} {p : Program} {levelStepP : ℕ}
   simp only [lhRunSphLv_gam_eq] at *
   have hGi : (lhRunSphLvGam x (3 * x.n + 1)).length ≤ x.capD := by assumption
   have hwSG_add : lhRunSphLvSG x (3 * x.n + 1) + (lhRunSphLvGam x (3 * x.n + 1)).length < 2 ^ w := by
-    omega
+    wr_omega
   have hGc' : ∀ j < 3 * x.n + 1 + 1, (lhRunSphLvGam x j).length ≤ x.capD := fun j hj => by
     rcases Nat.lt_or_ge j (3 * x.n + 1) with h | h
     · exact hinvG j h
-    · obtain rfl : j = 3 * x.n + 1 := by omega
+    · obtain rfl : j = 3 * x.n + 1 := by wr_omega
       exact hGi
   -- 4. Merge all 15 updated atoms + rest box into `lhIterDoneNoSO`.
   sep_apply lhIter_merge_top x pLvlIn hp pLvlOut hEVi hDi hGi hSDr hSGr
@@ -725,7 +725,7 @@ public theorem lhRunSphLevelsIterMeets_holds {w : ℕ} {p : Program} {levelStepP
   intro hStep x pLvlIn hp pLvlOut hVal Q i b hi hfact
   rcases Nat.lt_or_ge (i + 1) (3 * x.n + 2) with hlow | htop
   · exact lhRunSphLv_iter_low hStep x pLvlIn hp pLvlOut hVal Q i b hlow hfact
-  · obtain rfl : i = 3 * x.n + 1 := by omega
+  · obtain rfl : i = 3 * x.n + 1 := by wr_omega
     exact lhRunSphLv_iter_top hStep x pLvlIn hp pLvlOut hVal Q b hfact
 
 end MinorDecomp

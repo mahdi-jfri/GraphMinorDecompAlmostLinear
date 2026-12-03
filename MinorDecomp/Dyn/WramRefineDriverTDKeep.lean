@@ -73,7 +73,7 @@ theorem refTriReclaim {ι : Type*} {w : ℕ} {p : Program} {P : Regs → Assn} {
   have hon : ∀ a, a ∈ D z o → ((h1.union hB).union h2') a = some (st'.mem a) := fun a ha => by
     simp only [Heap.union_apply, hQn a ha, hB_in a ha]
     rfl
-  refine ⟨o, st', k, (h1.union hB).union h2', c1 + 0 + c2, hrun, ?_, ?_, ?_, ?_, by omega⟩
+  refine ⟨o, st', k, (h1.union hB).union h2', c1 + 0 + c2, hrun, ?_, ?_, ?_, ?_, by wr_omega⟩
   · refine ⟨h1.union hB, h2', c1 + 0, c2, d2, rfl, rfl, (Assn.iSup_apply _ _ _).mpr ⟨z,
       ⟨h1, hB, c1, 0, d1, rfl, rfl, hQ1, ?_⟩⟩, ?_⟩
     · exact (Assn.iSup_apply _ _ _).mpr ⟨st'.mem, rfl, rfl⟩
@@ -146,7 +146,7 @@ theorem refIco_disjoint {lo hi a n : ℕ} (h : a + n ≤ lo) :
     Disjoint (Set.Ico lo hi) (Set.Ico a (a + n)) :=
   Set.disjoint_left.mpr fun x hx hx' => by
     simp only [Set.mem_Ico] at hx hx'
-    omega
+    wr_omega
 
 /-- The zero words `free v r` and the cells after them, up to `e`, give the block from `v` to `e`.
 The other parts `L, A, B, C, H` of the assertion stay as they are. -/
@@ -166,7 +166,7 @@ theorem refFreeTail_le {φ : Prop} {L A B C H : Assn} {v r e : ℕ} (he : φ →
   have hfree : Assn.free v r ≤ Assn.block v r :=
     Assn.list_le_block (l := List.replicate r 0) (by simp)
   refine Assn.le_pure_mul hφ (mul_le_mul' le_rfl (le_trans (mul_le_mul' hfree hcells) ?_))
-  rw [← Assn.block_add, show r + (e - (v + r)) = e - v by omega]
+  rw [← Assn.block_add, show r + (e - (v + r)) = e - v by wr_omega]
 
 end RefReclaim
 
@@ -263,18 +263,18 @@ theorem refShallowPostQ_avoids {C : ℕ → ℕ} {C' : ℕ} {d : RefShallowIn} {
   have hsub : refShallowGap C C' d hpEnd z ⊆ Set.Ico z.hp (z.hp + refShallowSpace d.M d.w d.G) :=
     fun x hx => by
       simp only [refShallowGap, Set.mem_Ico] at hx ⊢
-      omega
+      wr_omega
   have hlo : ∀ a n, a + n ≤ hpEnd + refShallowRest C C' d →
       Disjoint (refShallowGap C C' d hpEnd z) (Set.Ico a (a + n)) := fun a n h =>
     refIco_disjoint h
   refine Avoids.mul (avoids_list _ _ (Disjoint.mono_left hsub hG))
-    (Avoids.mul (refAvoids_block (hlo _ _ (by omega))) (Avoids.mul ?_
-    (Avoids.mul (refAvoids_block (hlo _ _ (by omega)))
+    (Avoids.mul (refAvoids_block (hlo _ _ (by wr_omega))) (Avoids.mul ?_
+    (Avoids.mul (refAvoids_block (hlo _ _ (by wr_omega)))
     (Avoids.mul (avoids_list _ _ (hlo _ _ (by simp)))
     (avoids_list _ _ (Disjoint.mono_left hsub (by simpa using hH)))))))
   rw [rcOutArraysAssn_def]
   refine Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul ?_ ?_) ?_) ?_) ?_ <;>
-    refine avoids_list _ _ (hlo _ _ ?_) <;> omega
+    refine avoids_list _ _ (hlo _ _ ?_) <;> wr_omega
 
 /-- **`refShallowStage` gives back all of its space.** If it meets `refShallowStageSpec` with
 some cost, it meets `refShallowStageKeepSpec` with the same cost. -/
@@ -323,7 +323,7 @@ theorem refShallowStage_keep {ws : ℕ} {prog : Program} {f : ℕ} {C : ℕ → 
     refine ⟨refUnion_ne_none_left (hown a ?_), refShallowPostQ_avoids dG.symm dH h' c' hq a ha⟩
     obtain ⟨-, -, -, -, -, -, -, -, hpo, hpoE, -, -, -⟩ := hφ
     simp only [refShallowGap, Set.mem_Ico] at ha ⊢
-    omega
+    wr_omega
 
 end RefShallowKeep
 

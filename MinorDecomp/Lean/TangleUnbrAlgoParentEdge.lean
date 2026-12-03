@@ -52,9 +52,9 @@ theorem connChipParentEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
   have hparA := hAd.nParEdgeP
   have hnodeA := hAd.hNodeP
   have htorsoA := hAd.hTorsoEP
-  have hw2 : 2 < 2 ^ w := by have hpos := hV.teNext_pos; omega
-  have h0 : 2 * S.nParEdge.getD t 0 < 2 * S.capTE := by omega
-  have h1 : 2 * S.nParEdge.getD t 0 + 1 < 2 * S.capTE := by omega
+  have hw2 : 2 < 2 ^ w := by have hpos := hV.teNext_pos; wr_omega
+  have h0 : 2 * S.nParEdge.getD t 0 < 2 * S.capTE := by wr_omega
+  have h1 : 2 * S.nParEdge.getD t 0 + 1 < 2 * S.capTE := by wr_omega
   sep_step
   rw [List.getElem_eq_getD 0] at hpe
   subst pe
@@ -64,11 +64,11 @@ theorem connChipParentEdge_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_step
   · have hparent : connChipParentHalf S t = 2 * S.nParEdge.getD t 0 := by
       simp only [connChipParentHalf]
-      exact ite_eq_left (by omega)
+      exact ite_eq_left (by wr_omega)
     sep_run
   · have hparent : connChipParentHalf S t = 2 * S.nParEdge.getD t 0 + 1 := by
       simp only [connChipParentHalf]
-      exact ite_eq_right (by omega)
+      exact ite_eq_right (by wr_omega)
     sep_run
 
 end MinorDecomp

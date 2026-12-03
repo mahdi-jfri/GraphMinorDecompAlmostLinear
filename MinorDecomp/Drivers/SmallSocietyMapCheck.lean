@@ -155,7 +155,7 @@ theorem checkedRenditionMap_meets {w : ℕ} {p : Program} {f inv pair conn euler
     (hUnique : Meets w p unique (checkedUniqueLabelsSpec w)) :
     Meets w p f (checkedRenditionMapSpec w) := by
   sep_enter ⟨M, cap⟩ with hn ha hb hc hd ho he hh
-  have hw : 1 < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
   let as := List.ofFn fun i => (M.t0 i).val
   let bs := List.ofFn fun i => (M.t1 i).val
   let cs := List.ofFn fun i => (M.t2 i).val
@@ -171,21 +171,21 @@ theorem checkedRenditionMap_meets {w : ℕ} {p : Program} {f inv pair conn euler
   sep_step
   swap
   sep_step
-  have h0 := (hfirstGood.mp (by omega)).1
+  have h0 := (hfirstGood.mp (by wr_omega)).1
   sep_step from bs with _ hsecond hsecondGood
   rw [flagImages_iff] at hsecondGood
   sep_step
   swap
   sep_step
-  have h1 := (hsecondGood.mp (by omega)).1
+  have h1 := (hsecondGood.mp (by wr_omega)).1
   sep_step from cs with _ hthird hthirdGood
   rw [flagImages_iff] at hthirdGood
   sep_step
   swap
   sep_step
-  have h2 := (hthirdGood.mp (by omega)).1
-  have hrawA := (flagImages_iff (f := M.t0)).mpr (hfirstGood.mp (by omega))
-  have hrawC := (flagImages_iff (f := M.t2)).mpr (hthirdGood.mp (by omega))
+  have h2 := (hthirdGood.mp (by wr_omega)).1
+  have hrawA := (flagImages_iff (f := M.t0)).mpr (hfirstGood.mp (by wr_omega))
+  have hrawC := (flagImages_iff (f := M.t2)).mpr (hthirdGood.mp (by wr_omega))
   sep_step from (as, cs) with _ hpair hpairGood
   rw [flagPair_iff] at hpairGood
   sep_step
@@ -210,9 +210,9 @@ theorem checkedRenditionMap_meets {w : ℕ} {p : Program} {f inv pair conn euler
     sep_apply Assn.list_le_block (a := e) hE
     sep_run
     rw [renditionMap_conditions M cap hn, hjoinGood]
-    exact ⟨fun h => ⟨hfirstGood.mp (by omega), hsecondGood.mp (by omega), hthirdGood.mp (by omega),
-      hpairGood.mp (by omega), heulerGood.mp (by omega), hlocalGood.mp (by omega),
-      huniqueGood.mp (by omega), h⟩, fun h => h.2.2.2.2.2.2.2⟩
+    exact ⟨fun h => ⟨hfirstGood.mp (by wr_omega), hsecondGood.mp (by wr_omega), hthirdGood.mp (by wr_omega),
+      hpairGood.mp (by wr_omega), heulerGood.mp (by wr_omega), hlocalGood.mp (by wr_omega),
+      huniqueGood.mp (by wr_omega), h⟩, fun h => h.2.2.2.2.2.2.2⟩
   all_goals
     sep_apply Assn.list_le_block (a := o) (List.length_replicate (a := (0 : ℕ)))
     sep_apply Assn.list_le_block (a := e) (List.length_replicate (a := (0 : ℕ)))
@@ -220,13 +220,13 @@ theorem checkedRenditionMap_meets {w : ℕ} {p : Program} {f inv pair conn euler
     sep_run
   all_goals
     rw [renditionMap_conditions M cap hn]
-    refine ⟨fun h => by omega, fun h => False.elim ?_⟩
+    refine ⟨fun h => by wr_omega, fun h => False.elim ?_⟩
     first
-      | have := hfirstGood.mpr h.1; omega
-      | have := hsecondGood.mpr h.2.1; omega
-      | have := hthirdGood.mpr h.2.2.1; omega
-      | have := hpairGood.mpr h.2.2.2.1; omega
-      | have := hlocalGood.mpr h.2.2.2.2.2.1; omega
-      | have := huniqueGood.mpr h.2.2.2.2.2.2.1; omega
+      | have := hfirstGood.mpr h.1; wr_omega
+      | have := hsecondGood.mpr h.2.1; wr_omega
+      | have := hthirdGood.mpr h.2.2.1; wr_omega
+      | have := hpairGood.mpr h.2.2.2.1; wr_omega
+      | have := hlocalGood.mpr h.2.2.2.2.2.1; wr_omega
+      | have := huniqueGood.mpr h.2.2.2.2.2.2.1; wr_omega
 
 end MinorDecomp

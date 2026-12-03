@@ -111,7 +111,7 @@ private lemma sumIntEdgeAdh_le_mul {H : HGraph ℕ ℕ} {St : SBDState} (hVAt : 
     sumIntEdgeAdh St St.teNext ≤ St.teNext * hVAt.1.toSBD.adhSize := by
   classical
   have hVt := hVAt.1
-  set a := hVt.toSBD.adhSize
+  wr_set a := hVt.toSBD.adhSize
   have haux : ∀ k ≤ St.teNext, sumIntEdgeAdh St k ≤ k * a := by
     intro k hk
     induction k with
@@ -130,10 +130,10 @@ private lemma sumIntEdgeAdh_le_mul {H : HGraph ℕ ℕ} {St : SBDState} (hVAt : 
           have hadj : St.activeTree.Adj u v :=
             ⟨fun heq => hv.2.2.2.2.1 (congrArg Subtype.val heq), k, hact, Or.inl ⟨rfl, rfl⟩⟩
           exact hVt.toSBD.card_adh_le_adhSize hadj
-        have := ih (by omega)
+        have := ih (by wr_omega)
         calc sumIntEdgeAdh St k + St.teAdhLen.getD k 0 ≤ k * a + a := Nat.add_le_add this hlen_le
           _ = (k + 1) * a := by ring
-      · exact le_trans (ih (by omega)) (Nat.mul_le_mul_right a (by omega))
+      · exact le_trans (ih (by wr_omega)) (Nat.mul_le_mul_right a (by wr_omega))
   exact haux St.teNext le_rfl
 
 /-- `sumLeafDstInc St St.nodeNext ≤ (S0.torsoHGraph t).size` for any valid refinement `St` of
@@ -153,8 +153,8 @@ private lemma sumLeafDstInc_le_torso_size {G : HGraph ℕ ℕ} {S0 St : SBDState
     have hl_cap : l < St.capN := lt_of_lt_of_le hl hVt.nodeNext_le
     have hld := (hVt.leaf_flag ⟨l, hl_cap, ha⟩).1.mp hl1
     have hlopp := leaf_opp_internal hVt hhintEx ⟨hl, ha, hl1⟩
-    set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
-    set v : St.ActiveNode := ⟨St.hNode.getD hV_ 0,
+    wr_set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
+    wr_set v : St.ActiveNode := ⟨St.hNode.getD hV_ 0,
       lt_of_lt_of_le hlopp.2.2.2.2.2.2.2.2.1 hVt.nodeNext_le,
       hlopp.2.2.2.2.2.2.2.2.2.1⟩
     have hv_deg : 2 ≤ St.activeTree.degree v := hVt.deg_ge2_of_isLeaf_zero v hlopp.2.2.2.2.2.2.2.2.2.2.1
@@ -170,7 +170,7 @@ private lemma sumLeafDstInc_le_torso_size {G : HGraph ℕ ℕ} {S0 St : SBDState
     have hactV := ((hVt.node_dll v.1 v.2.1 v.2.2).2.2.1 hV_).mp hhV_mem
     have hne_lv : (⟨l, hl_cap, ha⟩ : St.ActiveNode) ≠ v := fun h => by
       have h0 := congrArg Subtype.val h; dsimp only [v] at h0
-      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; omega
+      have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; wr_omega
     have hepsV : (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = l ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = v.1) ∨
         (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = v.1 ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = l) := by
       rcases hactV.1.2 with c | c
@@ -202,7 +202,7 @@ private lemma sumLeafDstInc_le_torso_size {G : HGraph ℕ ℕ} {S0 St : SBDState
     | zero => simp [sumLeafDstInc]
     | succ k ih => rw [Finset.sum_range_succ, sumLeafDstInc, ih]
   rw [hsum_eq]
-  set Lset := (Finset.range St.nodeNext).filter fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1
+  wr_set Lset := (Finset.range St.nodeNext).filter fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1
   calc ∑ l ∈ Finset.range St.nodeNext,
         (if St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1 then
           (St.hg.toHGraph.inc (St.hTorsoE.getD (St.hOpp.getD (St.nEdgeHead.getD l 0) 0) 0)).card
@@ -228,7 +228,7 @@ private lemma sumLeafDstInc_le_torso_size {G : HGraph ℕ ℕ} {S0 St : SBDState
             ((hVt.leaf_flag ⟨l, lt_of_lt_of_le hl.1 hVt.nodeNext_le, hl.2.1⟩).1.mp hl.2.2)
         rw [← Finset.sum_image (f := fun e => ((S0.torsoHGraph t).inc e).card) (fun a ha b hb => hinj ha hb)]
         exact Finset.sum_le_sum_of_subset hsub
-    _ ≤ (S0.torsoHGraph t).size := by unfold HGraph.size; omega
+    _ ≤ (S0.torsoHGraph t).size := by unfold HGraph.size; wr_omega
 
 /-- Generic sum bound comparing a `refSuffixSum` (or indexed sum over `targets`/`refs`) to the
 corresponding sum over all active internal nodes in `Finset.range S0.nodeNext`. -/
@@ -441,7 +441,7 @@ private lemma main_to_refine_ok {w : ℕ} {I : TangleUnbrMainIn} {workP : ℕ}
       have hlf := hV0.leaf_flag ⟨targets[j]'hj, ht_cap, ht_act⟩
       rcases hlf.2 with h0 | h1
       · exact h0
-      · exfalso; have := hlf.1.mp h1; omega
+      · exfalso; have := hlf.1.mp h1; wr_omega
     exact ⟨hlt, ht_act, hnl⟩
   have hEntryStats : ∀ (j : ℕ) (hj : j < targets.length) (hjr : j < refs.length),
       let t := targets[j]'hj
@@ -520,7 +520,7 @@ private lemma main_to_refine_ok {w : ℕ} {I : TangleUnbrMainIn} {workP : ℕ}
       (fun j hj hjr => by
         have h1 := (countIntEdges_le (refs[j]'hjr).2 (refs[j]'hjr).2.teNext).trans (hEntryStats j hj hjr).2.2.2.2.1
         have h2 := (countLeaves_le (refs[j]'hjr).2 (refs[j]'hjr).2.nodeNext).trans (hEntryStats j hj hjr).2.2.2.1
-        omega)
+        wr_omega)
   have hSumI : refSuffixSum refs (fun St => 2 * sumIntEdgeAdh St St.teNext + sumLeafDstInc St St.nodeNext) 0 ≤
       mainRefCapI I.S0 I.k := by
     rw [refSuffixSum_zero_eq refs _ hlen]
@@ -537,7 +537,7 @@ private lemma main_to_refine_ok {w : ℕ} {I : TangleUnbrMainIn} {workP : ℕ}
       (fun j hj hjr => by
         have h1 := (hEntryStats j hj hjr).2.2.2.2.2.1
         have h2 := (hEntryStats j hj hjr).2.2.2.2.2.2
-        omega)
+        wr_omega)
   -- Bound `tangleUnbrRefineRemWork Iref 0 ≤ mainRefineWorkBound I.S0 I.s I.k`.
   have hRefWork : tangleUnbrRefineRemWork Iref 0 ≤ mainRefineWorkBound I.S0 I.s I.k := by
     unfold tangleUnbrRefineRemWork tangleUnbrRefineItemWork mainRefineWorkBound
@@ -553,7 +553,7 @@ private lemma main_to_refine_ok {w : ℕ} {I : TangleUnbrMainIn} {workP : ℕ}
         have hS := hEntryStats j hj hjr
         rw [hS.1]
         have := hS.2.1
-        omega)
+        wr_omega)
   -- Bound `targets.length ≤ I.S0.nodeNext`.
   have hTargLe : targets.length ≤ I.S0.nodeNext := by
     rw [← List.toFinset_card_of_nodup hnd]
@@ -581,23 +581,23 @@ private lemma main_to_refine_ok {w : ℕ} {I : TangleUnbrMainIn} {workP : ℕ}
         rw [ite_eq_left hMask] at this; exact this
       exact hS.2.2.2.2.2.2.trans hterm
     refine ⟨hE.1, hE.2.1, hE.2.2.1,
-      by simp only [nm0, List.length_replicate]; have := hS.2.2.1; have := hS.2.2.2.1; omega,
+      by simp only [nm0, List.length_replicate]; have := hS.2.2.1; have := hS.2.2.2.1; wr_omega,
       by simp only [nm0, List.length_replicate]; have := countIntNodes_le (refs[j]'hjr).2 (refs[j]'hjr).2.nodeNext;
-         have := hS.2.2.1; have := hS.2.2.2.1; omega,
-      by have := hOk.hTotI; unfold mainRefCapI at this; omega,
-      by have := hOk.hTotI; unfold mainRefCapI at this; omega,
+         have := hS.2.2.1; have := hS.2.2.2.1; wr_omega,
+      by have := hOk.hTotI; unfold mainRefCapI at this; wr_omega,
+      by have := hOk.hTotI; unfold mainRefCapI at this; wr_omega,
       hE.2.2.2.2.2.2.2.1, hE.2.2.2.2.2.2.2.2.1, hE.2.2.2.2.2.2.2.2.2⟩
   · refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · have := hOk.hCapV; dsimp only [Iref]; omega
-    · have := hOk.hCapN; dsimp only [Iref]; omega
-    · have := hOk.hCapTE; dsimp only [Iref]; omega
-    · have := hOk.hCapA; dsimp only [Iref]; omega
-    · have := hOk.hCapE; dsimp only [Iref]; omega
-    · have := hOk.hCapI; dsimp only [Iref]; omega
-    · have := hOk.hNumE; dsimp only [Iref]; omega
-    · have := hOk.hTotI; dsimp only [Iref]; omega
-    · intro lv hlv; have := hOk.hVDeg lv hlv; dsimp only [Iref]; omega
-    · have := hOk.h2TE; dsimp only [Iref]; omega
+    · have := hOk.hCapV; dsimp only [Iref]; wr_omega
+    · have := hOk.hCapN; dsimp only [Iref]; wr_omega
+    · have := hOk.hCapTE; dsimp only [Iref]; wr_omega
+    · have := hOk.hCapA; dsimp only [Iref]; wr_omega
+    · have := hOk.hCapE; dsimp only [Iref]; wr_omega
+    · have := hOk.hCapI; dsimp only [Iref]; wr_omega
+    · have := hOk.hNumE; dsimp only [Iref]; wr_omega
+    · have := hOk.hTotI; dsimp only [Iref]; wr_omega
+    · intro lv hlv; have := hOk.hVDeg lv hlv; dsimp only [Iref]; wr_omega
+    · have := hOk.h2TE; dsimp only [Iref]; wr_omega
 
 /-- Split `sbdAssn` to expose `descP` and `hdrP` for `tangleUnbrMain`. -/
 private def mainHdrFrameBox (L : SBDLayout) (S : SBDState) : Assn :=
@@ -624,11 +624,11 @@ private lemma main_tank_split (workP nodeNext totalTank : ℕ)
         (List.replicate (2 * nodeNext + 1) 0) *
       Assn.tank (workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) + (2 * nodeNext + 1))
         (totalTank - (6 * nodeNext + 4)) * Assn.gc := by
-  have hEq : totalTank = (6 * nodeNext + 4) + (totalTank - (6 * nodeNext + 4)) := by omega
+  have hEq : totalTank = (6 * nodeNext + 4) + (totalTank - (6 * nodeNext + 4)) := by wr_omega
   have hRep : List.replicate (6 * nodeNext + 4) 0 =
       List.replicate nodeNext 0 ++ List.replicate nodeNext 0 ++ [0, 0] ++
       List.replicate (2 * nodeNext + 1) 0 ++ List.replicate (2 * nodeNext + 1) 0 := by
-    have h1 : 6 * nodeNext + 4 = (((nodeNext + nodeNext) + 2) + (2 * nodeNext + 1)) + (2 * nodeNext + 1) := by omega
+    have h1 : 6 * nodeNext + 4 = (((nodeNext + nodeNext) + 2) + (2 * nodeNext + 1)) + (2 * nodeNext + 1) := by wr_omega
     rw [h1, List.replicate_add, List.replicate_add, List.replicate_add, List.replicate_add]
     rfl
   calc Assn.tank workP totalTank
@@ -641,13 +641,13 @@ private lemma main_tank_split (workP nodeNext totalTank : ℕ)
         simp only [Assn.list_append, List.length_append, List.length_replicate, List.length_cons,
           List.length_nil, Assn.list, mul_one]
         have ha1 : workP + (nodeNext + nodeNext + (0 + 1 + 1) + (2 * nodeNext + 1) + (2 * nodeNext + 1)) =
-            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) + (2 * nodeNext + 1) := by omega
+            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) + (2 * nodeNext + 1) := by wr_omega
         have ha2 : workP + (6 * nodeNext + 4) =
-            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) + (2 * nodeNext + 1) := by omega
-        have ha3 : workP + (nodeNext + nodeNext) = workP + nodeNext + nodeNext := by omega
-        have ha4 : workP + (nodeNext + nodeNext + (0 + 1 + 1)) = workP + nodeNext + nodeNext + 2 := by omega
+            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) + (2 * nodeNext + 1) := by wr_omega
+        have ha3 : workP + (nodeNext + nodeNext) = workP + nodeNext + nodeNext := by wr_omega
+        have ha4 : workP + (nodeNext + nodeNext + (0 + 1 + 1)) = workP + nodeNext + nodeNext + 2 := by wr_omega
         have ha5 : workP + (nodeNext + nodeNext + (0 + 1 + 1) + (2 * nodeNext + 1)) =
-            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) := by omega
+            workP + nodeNext + nodeNext + 2 + (2 * nodeNext + 1) := by wr_omega
         rw [ha2, ha3, ha4, ha5]
         ac_rfl
 
@@ -668,7 +668,7 @@ theorem tangleUnbrMain_meets {w : ℕ} {prog : Program} {f collectRunP refineP :
   have hHdrLen : [I.S0.nodeNext, I.S0.teNext, I.S0.adhNext, I.S0.vNext, I.S0.root].length = 5 := rfl
   have hHdrW : I.L.hdrP + 5 < 2 ^ w := hAd.hdrP
   have hPre6 : 6 * I.S0.nodeNext + 4 ≤ I.totalTank := by
-    have := hOk.hTankLen; unfold tangleUnbrMainSpace at this; omega
+    have := hOk.hTankLen; unfold tangleUnbrMainSpace at this; wr_omega
   have hWorkW := hOk.hWorkAddr
   -- Load `hdrP` and `nodeNext`, then re-pack `sbdAssn`.
   sep_apply sbdAssn_split_mainHdr I.L I.S0
@@ -703,11 +703,11 @@ theorem tangleUnbrMain_meets {w : ℕ} {prog : Program} {f collectRunP refineP :
       hAddrs0 := hOk.hAddrs0
       htBufLen := List.length_replicate
       hrBufLen := List.length_replicate
-      hTankLen := by have := hOk.hTankLen; unfold tangleUnbrMainSpace at this; dsimp only [Icol, remTank]; omega
-      hWorkAddr := by dsimp only [Icol, decompWorkP, remTank]; omega
-      hTargAddr := by dsimp only [Icol, targetsP]; omega
-      hRefAddr := by dsimp only [Icol, refsP]; omega
-      hOutAddr := by dsimp only [Icol, outResP]; omega
+      hTankLen := by have := hOk.hTankLen; unfold tangleUnbrMainSpace at this; dsimp only [Icol, remTank]; wr_omega
+      hWorkAddr := by dsimp only [Icol, decompWorkP, remTank]; wr_omega
+      hTargAddr := by dsimp only [Icol, targetsP]; wr_omega
+      hRefAddr := by dsimp only [Icol, refsP]; wr_omega
+      hOutAddr := by dsimp only [Icol, outResP]; wr_omega
       hGeomFit := hOk.hGeomFit
       h2kW := hOk.h2kW
       h28 := hOk.h28
@@ -719,12 +719,12 @@ theorem tangleUnbrMain_meets {w : ℕ} {prog : Program} {f collectRunP refineP :
   have hBridge := main_to_refine_ok hOk hlen hnd hEnt
   let nm0 := List.replicate (2 * I.S0.nodeNext + 1) 0
   let Iref : RefineBySetIn := ⟨I.L, I.G, I.S0, 2 * I.k, targets, refs, nm0, nm0⟩
-  have hTargLenW : targets.length < 2 ^ w := by have := hBridge.2.2.2; omega
-  have hTargAddr' : targetsP + targets.length < 2 ^ w := by have := hBridge.2.2.2; dsimp only [targetsP]; omega
-  have hRefAddr' : refsP + refs.length < 2 ^ w := by have := hBridge.2.2.2; dsimp only [refsP]; omega
-  have hNmAddr' : nodeMapP + nm0.length < 2 ^ w := by simp only [nm0, List.length_replicate, nodeMapP]; omega
-  have hQAddr' : qBufP + nm0.length < 2 ^ w := by simp only [nm0, List.length_replicate, qBufP]; omega
-  have h1W : 1 < 2 ^ w := by have := hOk.h28; omega
+  have hTargLenW : targets.length < 2 ^ w := by have := hBridge.2.2.2; wr_omega
+  have hTargAddr' : targetsP + targets.length < 2 ^ w := by have := hBridge.2.2.2; dsimp only [targetsP]; wr_omega
+  have hRefAddr' : refsP + refs.length < 2 ^ w := by have := hBridge.2.2.2; dsimp only [refsP]; wr_omega
+  have hNmAddr' : nodeMapP + nm0.length < 2 ^ w := by simp only [nm0, List.length_replicate, nodeMapP]; wr_omega
+  have hQAddr' : qBufP + nm0.length < 2 ^ w := by simp only [nm0, List.length_replicate, qBufP]; wr_omega
+  have h1W : 1 < 2 ^ w := by have := hOk.h28; wr_omega
   have hInitRef : ∃ hVA0 : Iref.S0.ValidAdh Iref.G,
       Iref.S0.AllIntSepMixedKWL Iref.G hVA0.1 I.k ∧
       (∀ u : Iref.S0.ActiveNode, 2 ≤ Iref.S0.activeTree.degree u → u.1 ∈ Iref.targets) ∧
@@ -752,17 +752,17 @@ theorem tangleUnbrMain_meets {w : ℕ} {prog : Program} {f collectRunP refineP :
     have hLe := hAdhMax hOk.hVA0
     dsimp only [Iref] at hLe
     have hAdh0 := hOk.hAdh0
-    exact ⟨hVA', hMix', hTU', by omega⟩
+    exact ⟨hVA', hMix', hTU', by wr_omega⟩
   have hDw : SBDState.DwRes I.L w I.S0 (mainRefGrowthBound I.S0 I.s I.k) S' := by
     obtain ⟨g1, g2, g3, g4, g5, g6, g7, g8, g9, g10, g11, g12, g13, g14⟩ := hGrow
     obtain ⟨b1, b2, b3, b4, b5, b6⟩ := hBridge.2.2.2.2
     dsimp only [Iref] at g1 g2 g3 g4 g5 g6 g7 g8 g9 g10 g11 g12 g13 g14
     have hU : mainRefGrowthBound I.S0 I.s I.k =
         mainRefCapV I.S0 I.s I.k + 3 * mainRefCapN I.S0 + mainRefCapI I.S0 I.k := rfl
-    have hAI : mainRefCapA I.S0 I.k ≤ mainRefCapI I.S0 I.k := by unfold mainRefCapI; omega
+    have hAI : mainRefCapA I.S0 I.k ≤ mainRefCapI I.S0 I.k := by unfold mainRefCapI; wr_omega
     have hE3 : mainRefCapE I.S0 = 3 * mainRefCapN I.S0 := rfl
-    exact ⟨hAd', g2, g3, g4, g5, g6, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, g1⟩
+    exact ⟨hAd', g2, g3, g4, g5, g6, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, g1⟩
   rw [main_pure_eq_one ⟨rfl, rfl, hPostFact, hDw⟩, one_mul]
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [mul_comm ($ _)]
@@ -770,7 +770,7 @@ theorem tangleUnbrMain_meets {w : ℕ} {prog : Program} {f collectRunP refineP :
   have hRW := hBridge.2.2.1
   unfold tangleUnbrMainCost
   dsimp only [Icol, Iref, nm0] at hRW ⊢
-  omega
+  wr_omega
 
 /-! ## Korhonen's `s^{O(k)} (‖G‖ + 1)` asymptotic running-time bound -/
 
@@ -779,14 +779,14 @@ lemma connChipDecompCapV_le_torso {s k m size0 : ℕ} (hk1 : 1 ≤ k) (hks : k �
     connChipDecompCapV s (2 * k) m size0 ≤ 50 * s ^ (6 * k) * (size0 + 1) := by
   unfold connChipDecompCapV
   by_cases hs : s = 1
-  · have hk : k = 1 := by omega
+  · have hk : k = 1 := by wr_omega
     subst hs; subst hk
     simp only [one_pow, Nat.mul_one]
     have h1 : 2 * (3 * (1 + 1) ^ (2 * 1) * (2 * 1)) = 48 := by decide
     rw [h1]
-    nlinarith only [hm]
-  · have hs2 : 2 ≤ s := by omega
-    have hbase : s + 1 ≤ s ^ 2 := by nlinarith only [hs2]
+    wr_nlinarith only [hm]
+  · have hs2 : 2 ≤ s := by wr_omega
+    have hbase : s + 1 ≤ s ^ 2 := by wr_nlinarith only [hs2]
     have h1 : (s + 1) ^ (2 * k) ≤ s ^ (4 * k) := by
       calc (s + 1) ^ (2 * k) ≤ (s ^ 2) ^ (2 * k) := Nat.pow_le_pow_left hbase (2 * k)
         _ = s ^ (2 * (2 * k)) := (pow_mul s 2 (2 * k)).symm
@@ -801,8 +801,8 @@ lemma connChipDecompCapV_le_torso {s k m size0 : ℕ} (hk1 : 1 ≤ k) (hks : k �
         _ = 6 * s ^ (6 * k) := by congr 2; ring
     have h4 : m * (2 * (3 * (s + 1) ^ (2 * k) * (2 * k))) ≤ size0 * (6 * s ^ (6 * k)) :=
       Nat.mul_le_mul hm h3
-    have hP : 1 ≤ s ^ (6 * k) := Nat.one_le_pow _ _ (by omega)
-    nlinarith only [h4, hP]
+    have hP : 1 ≤ s ^ (6 * k) := Nat.one_le_pow _ _ (by wr_omega)
+    wr_nlinarith only [h4, hP]
 
 /-- **Korhonen, Main Lemma 4.5 running-time bound**:
 `tangleUnbrMainCost S0 s k ≤ 2000000000000 * s ^ (67 * k) * (G.size + 1) + 60 * S0.nodeNext + 200`. -/
@@ -813,7 +813,7 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
       2000000000000 * s ^ (67 * k) * (G.size + 1) + 100 * S0.nodeNext + 200 := by
   classical
   have hV0 := hVA0.1
-  set Iset := (Finset.range S0.nodeNext).filter (mainIntMask S0)
+  wr_set Iset := (Finset.range S0.nodeNext).filter (mainIntMask S0)
   have hdeg_inst : ∀ (x : S0.ActiveNode) (i1 i2 : Fintype (S0.activeTree.neighborSet x)),
       @SimpleGraph.degree _ S0.activeTree x i1 = @SimpleGraph.degree _ S0.activeTree x i2 :=
     fun x i1 i2 => congrArg (@SimpleGraph.degree _ S0.activeTree x) (Subsingleton.elim i1 i2)
@@ -837,17 +837,17 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
         S0.activeTree.degree ⟨t, ht_cap, ht.2.1⟩ :=
       SimpleGraph.card_neighborFinset_eq_degree (G := S0.activeTree) (v := ⟨t, ht_cap, ht.2.1⟩)
     have hmLeSz : S0.nDeg.getD t 0 ≤ S0.nSize.getD t 0 := by
-      have h1 : (S0.torsoHGraph t).edges.card ≤ (S0.torsoHGraph t).size := by unfold HGraph.size; omega
+      have h1 : (S0.torsoHGraph t).edges.card ≤ (S0.torsoHGraph t).size := by unfold HGraph.size; wr_omega
       rw [hcs.1, hTorsoEdges, ← hdegEq] at h1
       exact h1.trans (hszEq ▸ hcs.2)
     have hDecomp := connChipDecompCost_le_torso (s := s) (kB := k - 1) (r := 2 * k)
-      (by omega) (by omega) hmLeSz
-    have hkEq : k - 1 + 1 = k := by omega
+      (by wr_omega) (by wr_omega) hmLeSz
+    have hkEq : k - 1 + 1 = k := by wr_omega
     rw [hkEq] at hDecomp
     have hCapV := connChipDecompCapV_le_torso hk1 hks hmLeSz
-    have hP6 : s ^ (6 * k) ≤ s ^ (66 * k) := Nat.pow_le_pow_right (by omega) (by omega)
-    have hP1 : 1 ≤ s ^ (66 * k) := Nat.one_le_pow _ _ (by omega)
-    have hkPow : k ≤ s ^ (66 * k) := hks.trans (Nat.le_self_pow (by omega) s)
+    have hP6 : s ^ (6 * k) ≤ s ^ (66 * k) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    have hP1 : 1 ≤ s ^ (66 * k) := Nat.one_le_pow _ _ (by wr_omega)
+    have hkPow : k ≤ s ^ (66 * k) := hks.trans (Nat.le_self_pow (by wr_omega) s)
     have hCapV' : 50 * connChipDecompCapV s (2 * k) (S0.nDeg.getD t 0) (S0.nSize.getD t 0) ≤
         2500 * s ^ (66 * k) * (S0.nSize.getD t 0 + 1) := by
       calc 50 * connChipDecompCapV s (2 * k) (S0.nDeg.getD t 0) (S0.nSize.getD t 0)
@@ -858,9 +858,9 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
     have hLin : 10000 * ((2 * k + 1) * S0.nDeg.getD t 0 + 2 * k + S0.nSize.getD t 0 + 1) + 50 ≤
         50000 * s ^ (66 * k) * (S0.nSize.getD t 0 + 1) := by
       have hkm : (2 * k + 1) * S0.nDeg.getD t 0 ≤ (3 * s ^ (66 * k)) * S0.nSize.getD t 0 :=
-        Nat.mul_le_mul (by omega) hmLeSz
-      nlinarith only [hkm, hkPow, hP1]
-    nlinarith only [hDecomp, hCapV', hLin]
+        Nat.mul_le_mul (by wr_omega) hmLeSz
+      wr_nlinarith only [hkm, hkPow, hP1]
+    wr_nlinarith only [hDecomp, hCapV', hLin]
   -- Sum `(S0.nSize.getD t 0 + 1)` over `Iset` using `SuperbranchDecomp.sum_torso_size_le`.
   have hSumSize : ∑ t ∈ Iset, (S0.nSize.getD t 0 + 1) ≤ 10 * k * (G.size + 1) := by
     let embed : (t : ℕ) → t ∈ Iset → S0.ActiveNode := fun t ht =>
@@ -894,18 +894,18 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
             rcases hV0.supercubic x with hle1 | hge3
             · exfalso
               have hle1' : hV0.toSBD.tree.degree x ≤ 1 := by convert hle1 using 1; exact hdeg_inst x _ _
-              omega
+              wr_omega
             · convert hge3 using 1; exact hdeg_inst x _ _
-      omega
-    have hEdgesLe : G.edges.card ≤ G.size := by unfold HGraph.size; omega
+      wr_omega
+    have hEdgesLe : G.edges.card ≤ G.size := by unfold HGraph.size; wr_omega
     calc ∑ t ∈ Iset, (S0.nSize.getD t 0 + 1)
         ≤ ∑ x ∈ hV0.toSBD.internals, ((hV0.toSBD.torso x).size + 1) := heq_img ▸ hle
       _ = (∑ x ∈ hV0.toSBD.internals, (hV0.toSBD.torso x).size) + hV0.toSBD.internals.card := by
           rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one]
       _ ≤ 3 * (2 * k + 1) * G.edges.card + G.edges.card := by
           have := Nat.mul_le_mul_right G.edges.card (Nat.mul_le_mul_left 3 (Nat.add_le_add_right hAdh0 1))
-          omega
-      _ ≤ 10 * k * (G.size + 1) := by nlinarith only [hk1, hEdgesLe]
+          wr_omega
+      _ ≤ 10 * k * (G.size + 1) := by wr_nlinarith only [hk1, hEdgesLe]
   -- Combine `collectRemWork` and `mainRefineWorkBound`.
   have hColEq : collectRemWork S0 s k 0 =
       (∑ t ∈ Iset, connChipDecompCost s (k - 1) (2 * k) (S0.nDeg.getD t 0) (S0.nSize.getD t 0)) +
@@ -935,7 +935,7 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
   have hTotSum : (∑ t ∈ Iset, connChipDecompCost s (k - 1) (2 * k) (S0.nDeg.getD t 0) (S0.nSize.getD t 0)) +
       mainRefineWorkBound S0 s k ≤ 2000000000000 * s ^ (67 * k) * (G.size + 1) := by
     rw [hRefEq, ← Finset.sum_add_distrib]
-    have hkLe : k ≤ s ^ k := hks.trans (Nat.le_self_pow (by omega) s)
+    have hkLe : k ≤ s ^ k := hks.trans (Nat.le_self_pow (by wr_omega) s)
     calc _ ≤ ∑ t ∈ Iset, 100001000000 * s ^ (66 * k) * (S0.nSize.getD t 0 + 1) :=
           Finset.sum_le_sum hItemLe
       _ = 100001000000 * s ^ (66 * k) * ∑ t ∈ Iset, (S0.nSize.getD t 0 + 1) := (Finset.mul_sum ..).symm
@@ -949,6 +949,6 @@ theorem tangleUnbrMainCost_le {G : HGraph ℕ ℕ} {S0 : SBDState} {s k : ℕ}
           rw [this]; exact Nat.mul_le_mul_right _ (Nat.mul_le_mul_right _ (by decide))
   unfold tangleUnbrMainCost
   rw [hColEq]
-  omega
+  wr_omega
 
 end MinorDecomp

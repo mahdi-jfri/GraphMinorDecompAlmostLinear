@@ -82,7 +82,7 @@ private lemma usedLoopInv_step {gl : GlueLayout} {X_J : List ℕ} {R_J : Concret
     UsedLoopInv gl X_J R_J W_J jnFn usedList seenV0 bPairs0 ePairs0 lJoin0 eCap (k + 1)
       seenV1 bPairs1 ePairs1 lJoin1 := by
   classical
-  set pi := usedList[k]'hk
+  wr_set pi := usedList[k]'hk
   obtain ⟨_, heCap_k, _, parts, partBr, padPorts, R_i, W_i,
     hValid_k, hb0_sub, hb_mem, hb_cov, he_iff, hlj_out, hlj_in⟩ := hinv
   obtain ⟨hi, parts_p, partBr_p, padPorts_p, R_p, W_p,
@@ -92,17 +92,17 @@ private lemma usedLoopInv_step {gl : GlueLayout} {X_J : List ℕ} {R_J : Concret
   have hpi_not_prev : pi ∉ usedList.take k := by
     intro hm
     obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hm
-    have hj_lt : j < k := by simp at hj; omega
-    have h1 : usedList[j]'(by omega) = usedList[k]'hk :=
+    have hj_lt : j < k := by simp at hj; wr_omega
+    have h1 : usedList[j]'(by wr_omega) = usedList[k]'hk :=
       (List.getElem_take (h := hj)).symm.trans hjeq
-    have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by omega⟩) (a₂ := ⟨k, hk⟩) h1
-    simp at this; omega
+    have := (List.nodup_iff_injective_getElem.mp hnd) (a₁ := ⟨j, by wr_omega⟩) (a₂ := ⟨k, hk⟩) h1
+    simp at this; wr_omega
   have htake_succ : usedList.take (k + 1) = usedList.take k ++ [pi] :=
     List.take_succ_eq_append_getElem hk
   have hdrop_eq : usedList.drop k = pi :: usedList.drop (k + 1) :=
     List.drop_eq_getElem_cons hk
   have heCap_next : ePairs1.length + ((usedList.drop (k + 1)).map fun i => (gl.tblFn i).length).sum ≤ eCap := by
-    rw [hdrop_eq, List.map_cons, List.sum_cons] at heCap_k; omega
+    rw [hdrop_eq, List.map_cons, List.sum_cons] at heCap_k; wr_omega
   let parts' := Function.update parts fp parts_p
   let partBr' := Function.update partBr fp partBr_p
   let padPorts' := Function.update padPorts fp padPorts_p
@@ -178,7 +178,7 @@ private lemma usedLoopInv_step {gl : GlueLayout} {X_J : List ℕ} {R_J : Concret
     · have hne := hne_of_prev fi hprev
       have hnot_p : j.1 ∉ jnFn pi := by
         intro hm; have := ((hSc.jn_mem fp j.1).mp hm).2
-        have : fi.1 = pi := by omega
+        have : fi.1 = pi := by wr_omega
         exact hne (Fin.ext this)
       rw [hlj1_out j.1 j.2 hnot_p]
       dsimp only [parts', partBr', R_i', W_i']
@@ -357,7 +357,7 @@ theorem liftUsedPiecesLoop_meets {w : ℕ} {prog : Program} {f onePieceP : ℕ}
     hEntW, huW, hu2W, hgBrW, hjeW, heluW, helvW, htoW, htdW, hjoW, hjdW, hpoW, hpdW, hrnW, hrpoW,
     hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW, hsW, hbpW, hblW, hepW, helW, hljW, hp1W, hp2W,
     h2nnW, hjnW, hrNJW, h2gW, h2eW, h2trW, h2jnW, hwCapW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- k := 0
   sep_while
     (fun (st : ℕ × ℕ × ℕ × List ℕ × List (ℕ × ℕ) × List (ℕ × ℕ) × List ℕ) =>
@@ -397,14 +397,14 @@ theorem liftUsedPiecesLoop_meets {w : ℕ} {prog : Program} {f onePieceP : ℕ}
     (fun st => usedList.length - st.1)
     from (0, 0, 0, seenV0, bPairs0, ePairs0, lJoin0)
     with ⟨k, pi_, x_, seenV, bPairs, ePairs, lJoin⟩
-  · have hk_lt : k < usedList.length := by omega
-    set pIdx := usedList[k]'hk_lt
+  · have hk_lt : k < usedList.length := by wr_omega
+    wr_set pIdx := usedList[k]'hk_lt
     have hpi_mem : pIdx ∈ usedList := List.getElem_mem hk_lt
     have hpi_lt : pIdx < gl.c := huLt pIdx hpi_mem
     have hdrop_eq : usedList.drop k = pIdx :: usedList.drop (k + 1) := List.drop_eq_getElem_cons hk_lt
     have hinv_k := hinv_1
     have heCap_pi : ePairs.length + (gl.tblFn pIdx).length ≤ eCap := by
-      have := hinv_k.2.1; rw [hdrop_eq, List.map_cons, List.sum_cons] at this; omega
+      have := hinv_k.2.1; rw [hdrop_eq, List.map_cons, List.sum_cons] at this; wr_omega
     have hone_pre : LiftOnePiecePre w gl X_J R_J W_J gBrOf trFn jnFn trCap jnCap eCap pIdx
         seenV bPairs ePairs lJoin
         gBrOfPtr jEdgesPtr eLocUPtr eLocVPtr trOffPtr trDataPtr jnOffPtr jnDataPtr
@@ -426,10 +426,10 @@ theorem liftUsedPiecesLoop_meets {w : ℕ} {prog : Program} {f onePieceP : ℕ}
         ((usedList.drop (k + 1)).map fun i => liftOnePieceCostBound gl (trFn i).length (jnFn i).length i + 60).sum := by
       rw [hdrop_eq, List.map_cons, List.sum_cons]
     sep_step -- k := k + 1
-  · have hkeq : k = usedList.length := by omega
+  · have hkeq : k = usedList.length := by wr_omega
     subst hkeq
     sep_step -- return 0
-  · unfold liftUsedPiecesLoopCost; simp only [List.drop_zero]; push_cast; omega
+  · unfold liftUsedPiecesLoopCost; simp only [List.drop_zero]; push_cast; wr_omega
   · exact usedLoopInv_zero hseen0 heCap0 hljLen
 
 end MinorDecomp

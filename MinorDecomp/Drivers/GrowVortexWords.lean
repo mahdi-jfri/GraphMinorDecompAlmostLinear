@@ -48,7 +48,7 @@ private theorem edge_word_count (es : List (ℕ × ℕ)) :
   | nil => rfl
   | cons e es ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]
-    omega
+    wr_omega
 
 private theorem map_edge_words (es : List (ℕ × ℕ)) (f : ℕ → ℕ) :
     (es.flatMap fun e => [e.1, e.2]).map f =
@@ -82,20 +82,20 @@ theorem restoreGrowVortexFront_meets {w : ℕ} {p : Program} {f recordsP : ℕ}
     have he' := he e hm
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     exact hl.elim (fun h => h ▸ he'.1) (fun h => h ▸ he'.2)
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   rw [hwhole]
   sep_apply Assn.list_append b (S ++ V) E
   sep_apply Assn.list_append b S V
   simp only [List.length_append]
   sep_step from (labels, W.sites, W.sites.length, 1)
-  have hp1' : p1 = b + S.length := by omega
+  have hp1' : p1 = b + S.length := by wr_omega
   rw [hp1']
   sep_step from (labels, W.verts, W.verts.length, 1)
-  have hp2' : p2 = b + (S.length + V.length) := by omega
+  have hp2' : p2 = b + (S.length + V.length) := by wr_omega
   rw [hp2']
   sep_step from (labels, edgeWords, W.edges.length, 2)
-  have hfinal : p3 = b + (growVortexFront W).length := by omega
-  have hfinalFit : p3 < 2 ^ w := by omega
+  have hfinal : p3 = b + (growVortexFront W).length := by wr_omega
+  have hfinalFit : p3 < 2 ^ w := by wr_omega
   let g := fun v => labels.getD v 0
   let S' := encList (W.sites.map g)
   let V' := encList (W.verts.map g)
@@ -149,9 +149,9 @@ theorem restoreGrowVortex_meets {w : ℕ} {p : Program} {f frontP bagsP : ℕ}
   let B := encLists W.bags
   have hwhole : W.encode = (F ++ B) ++ [W.face] := rfl
   have hlen : W.encode.length = F.length + B.length + 1 := by simp [hwhole, Nat.add_assoc]
-  have hFfit : b + F.length < 2 ^ w := by omega
-  have hBfit : b + F.length + B.length < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hFfit : b + F.length < 2 ^ w := by wr_omega
+  have hBfit : b + F.length + B.length < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   rw [hwhole]
   sep_apply Assn.list_append b (F ++ B) [W.face]
   sep_apply Assn.list_append b F B
@@ -160,8 +160,8 @@ theorem restoreGrowVortex_meets {w : ℕ} {p : Program} {f frontP bagsP : ℕ}
   rw [hp3]
   sep_step from (labels, W.bags)
   change p4 = b + F.length + B.length at hp4
-  have hfinal : p4 + 1 = b + W.encode.length := by omega
-  have hretFit : p4 + 1 < 2 ^ w := by omega
+  have hfinal : p4 + 1 = b + W.encode.length := by wr_omega
+  have hretFit : p4 + 1 < 2 ^ w := by wr_omega
   let g := fun v => labels.getD v 0
   have hF' : (growVortexFront (W.relabel g)).length = F.length := by
     simp only [growVortexFront, F, Vortex.relabel, encList, encPairs, List.length_append,
@@ -178,6 +178,6 @@ theorem restoreGrowVortex_meets {w : ℕ} {p : Program} {f frontP bagsP : ℕ}
   sep_run
   change (0 : ℤ) ≤ ((110 * (F.length + B.length + 1) + 270 : ℕ) : ℤ) -
     ((45 * F.length + 220 : ℕ) : ℤ) - 4 - ((110 * B.length + 25 : ℕ) : ℤ) - 8
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -136,24 +136,24 @@ private theorem precedes_filter {α : Type*} {l : List α} {p : α → Bool} {x 
       cases i with
       | zero =>
         cases j with
-        | zero => omega
+        | zero => wr_omega
         | succ j' =>
           simp only [List.getElem_cons_zero] at hxi
           simp only [List.getElem_cons_succ] at hyj
           have hym : y ∈ t := (List.mem_filter.mp (hyj ▸ List.getElem_mem _)).1
           obtain ⟨k, hk, htk⟩ := List.mem_iff_getElem.mp hym
-          exact ⟨0, k + 1, by simp, by simp [hk], by omega, hxi, by simpa using htk⟩
+          exact ⟨0, k + 1, by simp, by simp [hk], by wr_omega, hxi, by simpa using htk⟩
       | succ i' =>
         cases j with
-        | zero => omega
+        | zero => wr_omega
         | succ j' =>
           simp only [List.getElem_cons_succ] at hxi hyj
           obtain ⟨i₀, j₀, hi₀, hj₀, hlt₀, hx₀, hy₀⟩ :=
-            ih ⟨i', j', by simpa using hi, by simpa using hj, by omega, hxi, hyj⟩
-          exact ⟨i₀ + 1, j₀ + 1, by simp [hi₀], by simp [hj₀], by omega,
+            ih ⟨i', j', by simpa using hi, by simpa using hj, by wr_omega, hxi, hyj⟩
+          exact ⟨i₀ + 1, j₀ + 1, by simp [hi₀], by simp [hj₀], by wr_omega,
             by simpa using hx₀, by simpa using hy₀⟩
     · obtain ⟨i₀, j₀, hi₀, hj₀, hlt₀, hx₀, hy₀⟩ := ih h
-      exact ⟨i₀ + 1, j₀ + 1, by simp [hi₀], by simp [hj₀], by omega,
+      exact ⟨i₀ + 1, j₀ + 1, by simp [hi₀], by simp [hj₀], by wr_omega,
         by simpa using hx₀, by simpa using hy₀⟩
 
 private theorem precedes_reverse {α : Type*} {l : List α} {x y : α}
@@ -161,7 +161,7 @@ private theorem precedes_reverse {α : Type*} {l : List α} {x y : α}
   obtain ⟨i, j, hi, hj, hlt, hxi, hyj⟩ := h
   rw [List.length_reverse] at hi hj
   rw [List.getElem_reverse] at hxi hyj
-  refine ⟨l.length - 1 - j, l.length - 1 - i, by omega, by omega, by omega, hyj, hxi⟩
+  refine ⟨l.length - 1 - j, l.length - 1 - i, by wr_omega, by wr_omega, by wr_omega, hyj, hxi⟩
 
 private theorem precedes_append {α : Type*} {l₁ l₂ : List α} {x y : α}
     (h : Precedes (l₁ ++ l₂) x y) :
@@ -170,19 +170,19 @@ private theorem precedes_append {α : Type*} {l₁ l₂ : List α} {x y : α}
   rw [List.length_append] at hi hj
   by_cases hj1 : j < l₁.length
   · left
-    have hi1 : i < l₁.length := by omega
+    have hi1 : i < l₁.length := by wr_omega
     rw [List.getElem_append_left hi1] at hxi
     rw [List.getElem_append_left hj1] at hyj
     exact ⟨i, j, hi1, hj1, hlt, hxi, hyj⟩
   · by_cases hi1 : i < l₁.length
     · right; left
       rw [List.getElem_append_left hi1] at hxi
-      rw [List.getElem_append_right (by omega)] at hyj
-      exact ⟨hxi ▸ List.getElem_mem hi1, hyj ▸ List.getElem_mem (by omega)⟩
+      rw [List.getElem_append_right (by wr_omega)] at hyj
+      exact ⟨hxi ▸ List.getElem_mem hi1, hyj ▸ List.getElem_mem (by wr_omega)⟩
     · right; right
-      rw [List.getElem_append_right (by omega)] at hxi
-      rw [List.getElem_append_right (by omega)] at hyj
-      exact ⟨i - l₁.length, j - l₁.length, by omega, by omega, by omega, hxi, hyj⟩
+      rw [List.getElem_append_right (by wr_omega)] at hxi
+      rw [List.getElem_append_right (by wr_omega)] at hyj
+      exact ⟨i - l₁.length, j - l₁.length, by wr_omega, by wr_omega, by wr_omega, hxi, hyj⟩
 
 /-- Helper: extract bucket relationship and original `out u` order from `Precedes (outOrdered ...)`. -/
 private theorem precedes_outOrdered_cases {D : DfsForest G} {out : ℕ → List ℕ} {side : ℕ → Bool}
@@ -194,9 +194,9 @@ private theorem precedes_outOrdered_cases {D : DfsForest G} {out : ℕ → List 
     (ka = 0 → kb = 0 → Precedes (out u) e_b e_a) ∧
     (ka = 2 → kb = 2 → Precedes (out u) e_a e_b) := by
   unfold outOrdered at h
-  set L0 := ((out u).filter (fun e => outBucket D out side u e == 0)).reverse
-  set L1 := (out u).filter (fun e => outBucket D out side u e == 1)
-  set L2 := (out u).filter (fun e => outBucket D out side u e == 2)
+  wr_set L0 := ((out u).filter (fun e => outBucket D out side u e == 0)).reverse
+  wr_set L1 := (out u).filter (fun e => outBucket D out side u e == 1)
+  wr_set L2 := (out u).filter (fun e => outBucket D out side u e == 2)
   have hmem0 : ∀ x ∈ L0, x ∈ out u ∧ outBucket D out side u x = 0 := fun x hx => by
     have := List.mem_filter.mp (List.mem_reverse.mp hx); exact ⟨this.1, beq_iff_eq.mp this.2⟩
   have hmem1 : ∀ x ∈ L1, x ∈ out u ∧ outBucket D out side u x = 1 := fun x hx => by
@@ -209,24 +209,24 @@ private theorem precedes_outOrdered_cases {D : DfsForest G} {out : ℕ → List 
       have horig := precedes_filter hrev
       have ha := hmem0 e_a (by obtain ⟨i, _, hi, _, _, rfl, _⟩ := h00; exact List.getElem_mem hi)
       have hb := hmem0 e_b (by obtain ⟨_, j, _, hj, _, _, rfl⟩ := h00; exact List.getElem_mem hj)
-      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ _ => horig, fun h0 => by omega⟩
+      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ _ => horig, fun h0 => by wr_omega⟩
     · have ha := hmem0 e_a h0
       have hb := hmem1 e_b h1
-      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ h => by omega, fun h => by omega⟩
+      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ h => by wr_omega, fun h => by wr_omega⟩
     · have ha := hmem1 e_a (by obtain ⟨i, _, hi, _, _, rfl, _⟩ := h11; exact List.getElem_mem hi)
       have hb := hmem1 e_b (by obtain ⟨_, j, _, hj, _, _, rfl⟩ := h11; exact List.getElem_mem hj)
-      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by omega, fun h => by omega⟩
+      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by wr_omega, fun h => by wr_omega⟩
   · rcases List.mem_append.mp h01 with h0 | h1
     · have ha := hmem0 e_a h0
       have hb := hmem2 e_b h2
-      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ h => by omega, fun h => by omega⟩
+      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun _ h => by wr_omega, fun h => by wr_omega⟩
     · have ha := hmem1 e_a h1
       have hb := hmem2 e_b h2
-      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by omega, fun h => by omega⟩
+      exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by wr_omega, fun h => by wr_omega⟩
   · have horig := precedes_filter h22
     have ha := hmem2 e_a (by obtain ⟨i, _, hi, _, _, rfl, _⟩ := h22; exact List.getElem_mem hi)
     have hb := hmem2 e_b (by obtain ⟨_, j, _, hj, _, _, rfl⟩ := h22; exact List.getElem_mem hj)
-    exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by omega, fun _ _ => horig⟩
+    exact ⟨ha.1, hb.1, by simp [ha.2, hb.2], fun h => by wr_omega, fun _ _ => horig⟩
 
 /-- **The three non-crossing rules of `outOrdered`**: under `D.IsLRPartition side` and
 `LowptUniform D side`, for any `e_a` strictly preceding `e_b` in `outOrdered D out side u` and
@@ -248,7 +248,7 @@ public theorem outOrdered_rules (hG : G.IsSimple) {D : DfsForest G} {out : ℕ �
     obtain ⟨i, j, hi, hj, hlt, rfl, rfl⟩ := hprec
     intro heq
     have := (List.Nodup.getElem_inj_iff hnd_ord).mp heq
-    omega
+    wr_omega
   obtain ⟨hea_mem, heb_mem, hkle, hrev0, hfwd2⟩ := precedes_outOrdered_cases hprec
   obtain ⟨hea_lt, hea_src⟩ := (hout.mem_iff u hu e_a).mp hea_mem
   obtain ⟨heb_lt, heb_src⟩ := (hout.mem_iff u hu e_b).mp heb_mem
@@ -266,7 +266,7 @@ public theorem outOrdered_rules (hG : G.IsSimple) {D : DfsForest G} {out : ℕ �
       simp only [List.mem_singleton] at hea_mem heb_mem
       exact absurd (hea_mem.trans heb_mem.symm) hne_ab
     | cons e₂ rest' =>
-      set lam := D.lowpt e₁
+      wr_set lam := D.lowpt e₁
       have he₁_mem : e₁ ∈ out u := by rw [hout_u]; exact List.mem_cons_self ..
       have he₂_mem : e₂ ∈ out u := by rw [hout_u]; exact List.mem_cons_of_mem _ (List.mem_cons_self ..)
       obtain ⟨he₁_lt, he₁_src⟩ := (hout.mem_iff u hu e₁).mp he₁_mem
@@ -294,7 +294,7 @@ public theorem outOrdered_rules (hG : G.IsSimple) {D : DfsForest G} {out : ℕ �
         · subst he1
           have hle12 : lam ≤ D.lowpt e₂ := hmin_lam e₂ he₂_mem
           have hge12 : ¬ lam < D.lowpt e₂ := fun h => hnot ⟨rfl, h⟩
-          exact ⟨e₂, he₂_mem, hne_12.symm, by omega⟩
+          exact ⟨e₂, he₂_mem, hne_12.symm, by wr_omega⟩
         · exact ⟨e₁, he₁_mem, fun h => he1 h.symm, rfl⟩
       -- Helper: if `e ∈ out u` is NOT uniqueMin, all return edges of `e` with `retH > lam` have the same `side`.
       have halike_lam : ∀ e ∈ out u, ¬ (e = e₁ ∧ lam < D.lowpt e₂) →
@@ -336,7 +336,7 @@ public theorem outOrdered_rules (hG : G.IsSimple) {D : DfsForest G} {out : ℕ �
           ¬ (e = e₁ ∧ lam < D.lowpt e₂) ∧ ∃ b' ∈ D.returnEdges e, lam < retH D b' ∧ side b' = false := by
         intro e _ hk2
         unfold outBucket at hk2; rw [hout_u] at hk2; dsimp only at hk2
-        split_ifs at hk2 with h1 h2 h3 <;> try omega
+        split_ifs at hk2 with h1 h2 h3 <;> try wr_omega
         exact ⟨h1, h3⟩
       -- Helper: if `e = e₁ ∧ lam < D.lowpt e₂`, then every OTHER `e' ∈ out u` (`e' ≠ e₁`) has `lam < D.lowpt e'`.
       have huniq_other_gt : lam < D.lowpt e₂ → ∀ e' ∈ out u, e' ≠ e₁ → lam < D.lowpt e' := by
@@ -382,112 +382,112 @@ public theorem outOrdered_rules (hG : G.IsSimple) {D : DfsForest G} {out : ℕ �
             have hnot_b : ¬ (e_b = e₁ ∧ lam < D.lowpt e₂) := fun h => hne_ab (huniq_a.1.trans h.1.symm)
             have hkb : outBucket D out side u e_b = 0 := by
               rw [hbucket_of_gt e_b heb_mem hnot_b b_b hbb hgt_b, hsbb]; rfl
-            omega
+            wr_omega
           · -- `e_a` is not uniqueMin, so `bucket e_a = 2`, hence `bucket e_b = 2`.
             have hka : outBucket D out side u e_a = 2 := by
               rw [hbucket_of_gt e_a hea_mem huniq_a b_a hba hgt_a, hsba]; rfl
             have hkb : outBucket D out side u e_b = 2 := by
-              rcases outBucket_range D out side u e_b with h | h | h <;> omega
+              rcases outBucket_range D out side u e_b with h | h | h <;> wr_omega
             obtain ⟨hnot_b, b_b', hbb', hgt_b', hsb'⟩ := hbucket2_spec e_b heb_mem hkb
             have hret_b : retH D b_b = lam := by
               by_contra hne_lam
-              have hgt_b : lam < retH D b_b := by omega
+              have hgt_b : lam < retH D b_b := by wr_omega
               have := halike_lam e_b heb_mem hnot_b b_b hbb b_b' hbb' hgt_b hgt_b'
               rw [hsbb, hsb'] at this; cases this
-            have hlp_b : D.lowpt e_b = lam := by have := hbb_props.2.2.2.1; omega
+            have hlp_b : D.lowpt e_b = lam := by have := hbb_props.2.2.2.1; wr_omega
             have hlp_a : D.lowpt e_a = lam := by
               have hnd := hprec_nd e_a e_b (hfwd2 hka hkb)
-              have := (D.nestingDepth_le_props hnd).1; omega
+              have := (D.nestingDepth_le_props hnd).1; wr_omega
             exact hopp_ab b_a hba b_b' hbb' (hlp_b ▸ hgt_a) (hlp_a ▸ hgt_b') (by rw [hsba, hsb'])
         · -- `retH b_a = lam`, hence `lam < retH b_b`.
-          have hret_a : retH D b_a = lam := by omega
-          have hgt_b : lam < retH D b_b := by omega
+          have hret_a : retH D b_a = lam := by wr_omega
+          have hgt_b : lam < retH D b_b := by wr_omega
           by_cases huniq_b : e_b = e₁ ∧ lam < D.lowpt e₂
           · have := huniq_other_gt huniq_b.2 e_a hea_mem (huniq_b.1 ▸ hne_ab)
-            have := hba_props.2.2.2.1; omega
+            have := hba_props.2.2.2.1; wr_omega
           · have hkb : outBucket D out side u e_b = 0 := by
               rw [hbucket_of_gt e_b heb_mem huniq_b b_b hbb hgt_b, hsbb]; rfl
-            have hka : outBucket D out side u e_a = 0 := by omega
+            have hka : outBucket D out side u e_a = 0 := by wr_omega
             obtain ⟨_, b_a', hba', hgt_a', hsa'⟩ := hbucket0_spec e_a hea_mem hka
-            have hlp_a : D.lowpt e_a = lam := by have := hba_props.2.2.2.1; omega
+            have hlp_a : D.lowpt e_a = lam := by have := hba_props.2.2.2.1; wr_omega
             have hlp_b : D.lowpt e_b = lam := by
               have hnd := hprec_nd e_b e_a (hrev0 hka hkb)
-              have := (D.nestingDepth_le_props hnd).1; omega
+              have := (D.nestingDepth_le_props hnd).1; wr_omega
             exact hopp_ab b_a' hba' b_b hbb (hlp_b ▸ hgt_a') (hlp_a ▸ hgt_b) (by rw [hsa', hsbb])
       · -- Rule 2: `side b_a = true → side b_b = true → retH D b_b ≤ retH D b_a`.
         intro hsba hsbb
         by_contra hlt_ab
         push Not at hlt_ab
-        have hgt_b : lam < retH D b_b := by omega
+        have hgt_b : lam < retH D b_b := by wr_omega
         by_cases huniq_b : e_b = e₁ ∧ lam < D.lowpt e₂
         · have hlp_a_gt : lam < D.lowpt e_a :=
             huniq_other_gt huniq_b.2 e_a hea_mem (huniq_b.1 ▸ hne_ab)
           have hlp_b : D.lowpt e_b = lam := by rw [huniq_b.1]
           exact hopp_ab b_a hba b_b hbb
-            (by have := hba_props.2.2.2.1; omega)
-            (by have := hba_props.2.2.2.1; omega)
+            (by have := hba_props.2.2.2.1; wr_omega)
+            (by have := hba_props.2.2.2.1; wr_omega)
             (by rw [hsba, hsbb])
         · have hkb : outBucket D out side u e_b = 0 := by
             rw [hbucket_of_gt e_b heb_mem huniq_b b_b hbb hgt_b, hsbb]; rfl
-          have hka : outBucket D out side u e_a = 0 := by omega
+          have hka : outBucket D out side u e_a = 0 := by wr_omega
           obtain ⟨hnot_a, b_a', hba', hgt_a', hsa'⟩ := hbucket0_spec e_a hea_mem hka
           have hnd_ba := hprec_nd e_b e_a (hrev0 hka hkb)
           have hlp_le : D.lowpt e_b ≤ D.lowpt e_a := (D.nestingDepth_le_props hnd_ba).1
           by_cases hlt_ba : D.lowpt e_b < retH D b_a
-          · exact hopp_ab b_a hba b_b hbb hlt_ba (by have := hba_props.2.2.2.1; omega)
+          · exact hopp_ab b_a hba b_b hbb hlt_ba (by have := hba_props.2.2.2.1; wr_omega)
               (by rw [hsba, hsbb])
-          · have heq_lp : D.lowpt e_b = D.lowpt e_a := by have := hba_props.2.2.2.1; omega
-            have heq_a : D.lowpt e_a = retH D b_a := by have := hba_props.2.2.2.1; omega
+          · have heq_lp : D.lowpt e_b = D.lowpt e_a := by have := hba_props.2.2.2.1; wr_omega
+            have heq_a : D.lowpt e_a = retH D b_a := by have := hba_props.2.2.2.1; wr_omega
             by_cases hlam_eq : D.lowpt e_a = lam
-            · exact hopp_ab b_a' hba' b_b hbb (by omega) (by omega) (by rw [hsa', hsbb])
+            · exact hopp_ab b_a' hba' b_b hbb (by wr_omega) (by wr_omega) (by rw [hsa', hsbb])
             · have hlp2_b : D.lowpt2 e_b < D.height (D.edgeSrc e_b) :=
-                lowpt2_lt_of_returnEdge_gt hG hbb (by omega)
+                lowpt2_lt_of_returnEdge_gt hG hbb (by wr_omega)
               have hlp2_a : D.lowpt2 e_a < D.height (D.edgeSrc e_a) :=
                 (D.nestingDepth_le_props hnd_ba).2 heq_lp hlp2_b
               obtain ⟨b_a2, hba2, hba2_h, hba2_gt⟩ := D.exists_returnEdge_lowpt2 hlp2_a
               have hsa2 : side b_a2 = true := by
                 have := halike_lam e_a hea_mem hnot_a b_a2 hba2 b_a hba
-                  (by unfold retH; omega) (by omega)
+                  (by unfold retH; wr_omega) (by wr_omega)
                 rw [this, hsba]
-              exact hopp_ab b_a2 hba2 b_b hbb (by unfold retH; omega) (by omega)
+              exact hopp_ab b_a2 hba2 b_b hbb (by unfold retH; wr_omega) (by wr_omega)
                 (by rw [hsa2, hsbb])
       · -- Rule 3: `side b_a = false → side b_b = false → retH D b_a ≤ retH D b_b`.
         intro hsba hsbb
         by_contra hlt_ba
         push Not at hlt_ba
-        have hgt_a : lam < retH D b_a := by omega
+        have hgt_a : lam < retH D b_a := by wr_omega
         by_cases huniq_a : e_a = e₁ ∧ lam < D.lowpt e₂
         · have hlp_b_gt : lam < D.lowpt e_b :=
             huniq_other_gt huniq_a.2 e_b heb_mem (huniq_a.1 ▸ hne_ab.symm)
           have hlp_a : D.lowpt e_a = lam := by rw [huniq_a.1]
           exact hopp_ab b_a hba b_b hbb
-            (by have := hbb_props.2.2.2.1; omega)
-            (by have := hbb_props.2.2.2.1; omega)
+            (by have := hbb_props.2.2.2.1; wr_omega)
+            (by have := hbb_props.2.2.2.1; wr_omega)
             (by rw [hsba, hsbb])
         · have hka : outBucket D out side u e_a = 2 := by
             rw [hbucket_of_gt e_a hea_mem huniq_a b_a hba hgt_a, hsba]; rfl
           have hkb : outBucket D out side u e_b = 2 := by
-            rcases outBucket_range D out side u e_b with h | h | h <;> omega
+            rcases outBucket_range D out side u e_b with h | h | h <;> wr_omega
           obtain ⟨hnot_b, b_b', hbb', hgt_b', hsb'⟩ := hbucket2_spec e_b heb_mem hkb
           have hnd_ab := hprec_nd e_a e_b (hfwd2 hka hkb)
           have hlp_le : D.lowpt e_a ≤ D.lowpt e_b := (D.nestingDepth_le_props hnd_ab).1
           by_cases hlt_ab : D.lowpt e_a < retH D b_b
-          · exact hopp_ab b_a hba b_b hbb (by have := hbb_props.2.2.2.1; omega) hlt_ab
+          · exact hopp_ab b_a hba b_b hbb (by have := hbb_props.2.2.2.1; wr_omega) hlt_ab
               (by rw [hsba, hsbb])
-          · have heq_lp : D.lowpt e_a = D.lowpt e_b := by have := hbb_props.2.2.2.1; omega
-            have heq_b : D.lowpt e_b = retH D b_b := by have := hbb_props.2.2.2.1; omega
+          · have heq_lp : D.lowpt e_a = D.lowpt e_b := by have := hbb_props.2.2.2.1; wr_omega
+            have heq_b : D.lowpt e_b = retH D b_b := by have := hbb_props.2.2.2.1; wr_omega
             by_cases hlam_eq : D.lowpt e_b = lam
-            · exact hopp_ab b_a hba b_b' hbb' (by omega) (by omega) (by rw [hsba, hsb'])
+            · exact hopp_ab b_a hba b_b' hbb' (by wr_omega) (by wr_omega) (by rw [hsba, hsb'])
             · have hlp2_a : D.lowpt2 e_a < D.height (D.edgeSrc e_a) :=
-                lowpt2_lt_of_returnEdge_gt hG hba (by omega)
+                lowpt2_lt_of_returnEdge_gt hG hba (by wr_omega)
               have hlp2_b : D.lowpt2 e_b < D.height (D.edgeSrc e_b) :=
                 (D.nestingDepth_le_props hnd_ab).2 heq_lp hlp2_a
               obtain ⟨b_b2, hbb2, hbb2_h, hbb2_gt⟩ := D.exists_returnEdge_lowpt2 hlp2_b
               have hsb2 : side b_b2 = false := by
                 have := halike_lam e_b heb_mem hnot_b b_b2 hbb2 b_b hbb
-                  (by unfold retH; omega) (by omega)
+                  (by unfold retH; wr_omega) (by wr_omega)
                 rw [this, hsbb]
-              exact hopp_ab b_a hba b_b2 hbb2 (by omega) (by unfold retH; omega)
+              exact hopp_ab b_a hba b_b2 hbb2 (by wr_omega) (by unfold retH; wr_omega)
                 (by rw [hsba, hsb2])
 
 end OutOrdered
@@ -513,12 +513,12 @@ public theorem trivialRotSystem_spec {G : Graph} (hG : G.IsSimple) (hn : G.n ≤
     have hmem : G.edge ⟨0, hlt⟩ ∈ G.edges := List.getElem_mem hlt
     have hv := hG.1 _ hmem
     have hne := hG.2.1 _ hmem
-    omega
+    wr_omega
   have hC : trivialRotSystem.Contains G := by
-    refine ⟨by dsimp [trivialRotSystem]; omega, by dsimp [trivialRotSystem]; omega, ?_, ?_⟩
-    · intro j; exact absurd j.2 (by omega)
+    refine ⟨by dsimp [trivialRotSystem]; wr_omega, by dsimp [trivialRotSystem]; wr_omega, ?_, ?_⟩
+    · intro j; exact absurd j.2 (by wr_omega)
     · intro e he
-      have : e = 0 := by dsimp [trivialRotSystem] at he; omega
+      have : e = 0 := by dsimp [trivialRotSystem] at he; wr_omega
       subst this; simp [trivialRotSystem, hm0]
   have hV : trivialRotSystem.IsValid := by
     refine ⟨by decide, rfl, rfl, rfl, ?_, ?_, ?_, ?_⟩
@@ -528,17 +528,17 @@ public theorem trivialRotSystem_spec {G : Graph} (hG : G.IsSimple) (hn : G.n ≤
     · decide
   have hS : trivialRotSystem.IsSphereEmbedding := by
     refine sphereEmbedding_of_eulerTour trivialRotSystem hV (by decide) ?_ [0, 1] (by decide)
-      id (fun _ => rfl) (fun a b h1 h2 _ => by dsimp at h2; omega) ?_ 0 (by decide) ?_
+      id (fun _ => rfl) (fun a b h1 h2 _ => by dsimp at h2; wr_omega) ?_ 0 (by decide) ?_
     · intro u hu v hv
       dsimp [trivialRotSystem] at hu hv
       have h01 : Relation.ReflTransGen (fun a b => ∃ e < 1,
           trivialRotSystem.ends.getD e (0, 0) = (a, b) ∨
           trivialRotSystem.ends.getD e (0, 0) = (b, a)) 0 1 :=
-        Relation.ReflTransGen.single ⟨0, by omega, Or.inl rfl⟩
+        Relation.ReflTransGen.single ⟨0, by wr_omega, Or.inl rfl⟩
       have h10 : Relation.ReflTransGen (fun a b => ∃ e < 1,
           trivialRotSystem.ends.getD e (0, 0) = (a, b) ∨
           trivialRotSystem.ends.getD e (0, 0) = (b, a)) 1 0 :=
-        Relation.ReflTransGen.single ⟨0, by omega, Or.inr rfl⟩
+        Relation.ReflTransGen.single ⟨0, by wr_omega, Or.inr rfl⟩
       interval_cases u <;> interval_cases v
       · exact Relation.ReflTransGen.refl
       · exact h01
@@ -547,7 +547,7 @@ public theorem trivialRotSystem_spec {G : Graph} (hG : G.IsSimple) (hn : G.n ≤
     · intro i; fin_cases i <;> decide
     · have : IsEmpty { i : Fin (2 * trivialRotSystem.m') // id i ≠ i } := ⟨fun ⟨_, h⟩ => h rfl⟩
       exact Nat.card_eq_zero.mpr (Or.inl this)
-  exact ⟨hC, hS, by dsimp [trivialRotSystem]; omega, by dsimp [trivialRotSystem]; omega⟩
+  exact ⟨hC, hS, by dsimp [trivialRotSystem]; wr_omega, by dsimp [trivialRotSystem]; wr_omega⟩
 
 /-- The list of DFS roots (`parentEdge v = none`) in increasing vertex order. -/
 @[expose] public def dfsRoots (G : Graph) (D : DfsForest G) : List ℕ :=
@@ -764,13 +764,13 @@ public theorem extraRoots_length_lt {D : DfsForest G} (hG : G.IsSimple) (hn : 0 
     simpa [dfsRoots] using this
   have hcons := primaryRoot_cons (D := D) hG hn
   rw [hcons, List.length_cons] at hlen
-  omega
+  wr_omega
 
 public theorem extDepth_lt {D : DfsForest G} (hG : G.IsSimple) (_hn : 0 < G.n) {v : ℕ}
     (hv : v < G.n) : extDepth G D v ≤ G.n := by
   unfold extDepth
   have hh := D.height_lt_n hG hv
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 public theorem extEdge_props {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     {e : ℕ} (he : e < extM G D) :
@@ -782,18 +782,18 @@ public theorem extEdge_props {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     refine ⟨by simp [extSrc, hlt, het.1], by simp [extDst, hlt, het.2.1],
       by simp [extSrc, extDst, hlt, het.2.2], ?_⟩
     unfold extEnds
-    rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, List.length_map, List.length_range]; omega),
+    rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, List.length_map, List.length_range]; wr_omega),
       List.getElem_append_left (by simp [hlt])]
     simp [extSrc, extDst, hlt]
-  · have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; omega
+  · have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; wr_omega
     have hmem : (extraRoots G D).getD (e - G.m) 0 ∈ extraRoots G D := by
       rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
     have hex := (mem_extraRoots hG hn).mp hmem
     refine ⟨by simp [extSrc, hlt, hpr.1], by simp only [extDst, hlt, ↓reduceIte]; exact hex.1,
       by simp only [extSrc, extDst, hlt, ↓reduceIte]; exact hex.2.2.symm, ?_⟩
     unfold extEnds
-    rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, List.length_map, List.length_range]; unfold extM at he; omega),
-      List.getElem_append_right (by simp; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, List.length_map, List.length_range]; unfold extM at he; wr_omega),
+      List.getElem_append_right (by simp; wr_omega)]
     simp only [List.getElem_map, List.length_map, List.length_range, extSrc, extDst, hlt, ↓reduceIte]
     change (primaryRoot G D, (extraRoots G D)[e - G.m]'hj) =
       (primaryRoot G D, (extraRoots G D).getD (e - G.m) 0)
@@ -811,8 +811,8 @@ public theorem extTree_depth_succ {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < 
       ⟨e, D.tree_parent e hlt ht, rfl⟩
     have hrt : D.root (D.edgeSrc e) = D.root (D.edgeDst e) :=
       D.root_eq_of_anc hG hdst_lt (Relation.ReflTransGen.single hpar)
-    rw [hrt]; split_ifs <;> omega
-  · have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; omega
+    rw [hrt]; split_ifs <;> wr_omega
+  · have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; wr_omega
     have hmem : (extraRoots G D).getD (e - G.m) 0 ∈ extraRoots G D := by
       rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
     obtain ⟨hr_lt, hr_none, hr_ne⟩ := (mem_extraRoots hG hn).mp hmem
@@ -838,16 +838,16 @@ public theorem outExt_mem_iff {D : DfsForest G} {out : ℕ → List ℕ} (hout :
       bridgeEdges, List.mem_map, List.mem_range]
     constructor
     · rintro (⟨hlt, hsrc⟩ | ⟨j, hj, rfl⟩)
-      · exact ⟨by unfold extM; omega, by simp [extSrc, hlt, hsrc]⟩
-      · exact ⟨by unfold extM; omega, by simp [extSrc, show ¬ (G.m + j < G.m) by omega]⟩
+      · exact ⟨by unfold extM; wr_omega, by simp [extSrc, hlt, hsrc]⟩
+      · exact ⟨by unfold extM; wr_omega, by simp [extSrc, show ¬ (G.m + j < G.m) by wr_omega]⟩
     · rintro ⟨hlt, hsrc⟩
       by_cases hm : e < G.m
       · left; exact ⟨hm, by simpa [extSrc, hm] using hsrc⟩
-      · right; refine ⟨e - G.m, by unfold extM at hlt; omega, by omega⟩
+      · right; refine ⟨e - G.m, by unfold extM at hlt; wr_omega, by wr_omega⟩
   · simp only [(outOrdered_perm D out side _).mem_iff, hout.mem_iff _ hu]
     constructor
     · rintro ⟨hlt, hsrc⟩
-      exact ⟨by unfold extM; omega, by simp [extSrc, hlt, hsrc]⟩
+      exact ⟨by unfold extM; wr_omega, by simp [extSrc, hlt, hsrc]⟩
     · rintro ⟨hlt, hsrc⟩
       by_cases hm : e < G.m
       · exact ⟨hm, by simpa [extSrc, hm] using hsrc⟩
@@ -861,10 +861,10 @@ public theorem outExt_nodup {D : DfsForest G} {out : ℕ → List ℕ} (hout : O
   split_ifs with hpr
   · rw [List.nodup_append]
     refine ⟨hnd1, ?_, fun a ha b hb => ?_⟩
-    · exact List.Nodup.map (fun _ _ h => by omega) List.nodup_range
+    · exact List.Nodup.map (fun _ _ h => by wr_omega) List.nodup_range
     · have ha_lt := ((hout.mem_iff u hu a).mp ((outOrdered_perm D out side u).mem_iff.mp ha)).1
       simp only [bridgeEdges, List.mem_map, List.mem_range] at hb
-      obtain ⟨j, _, rfl⟩ := hb; omega
+      obtain ⟨j, _, rfl⟩ := hb; wr_omega
   · exact hnd1
 
 public theorem extParentEdge_spec {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
@@ -877,7 +877,7 @@ public theorem extParentEdge_spec {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < 
   cases hpe : D.parentEdge v with
   | some e =>
     rw [hpe] at hs
-    exact ⟨by unfold extM; omega, by simp [extIsTree, hs.1, hs.2.1], by simp [extDst, hs.1, hs.2.2.1]⟩
+    exact ⟨by unfold extM; wr_omega, by simp [extIsTree, hs.1, hs.2.1], by simp [extDst, hs.1, hs.2.2.1]⟩
   | none =>
     by_cases hpr : v = primaryRoot G D
     · have hnot : v ∉ extraRoots G D := hpr ▸ (primaryRoot_spec hG hn).2.2
@@ -888,8 +888,8 @@ public theorem extParentEdge_spec {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < 
       obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.mp hne
       rw [hj]
       have hjs := List.idxOf?_eq_some_iff.mp hj
-      refine ⟨by have := hjs.1; unfold extM; omega, by simp [extIsTree, show ¬ (G.m + j < G.m) by omega], ?_⟩
-      simp only [extDst, show ¬ (G.m + j < G.m) by omega, ↓reduceIte, Nat.add_sub_cancel_left]
+      refine ⟨by have := hjs.1; unfold extM; wr_omega, by simp [extIsTree, show ¬ (G.m + j < G.m) by wr_omega], ?_⟩
+      simp only [extDst, show ¬ (G.m + j < G.m) by wr_omega, ↓reduceIte, Nat.add_sub_cancel_left]
       rw [List.getD_eq_getElem _ _ hjs.1]; exact hjs.2.1
 
 public theorem extTree_parent {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
@@ -901,7 +901,7 @@ public theorem extTree_parent {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     simp only [extDst, hlt, ↓reduceIte]
     rw [D.tree_parent e hlt ht]
   · simp only [extDst, hlt, ↓reduceIte]
-    have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; omega
+    have hj : e - G.m < (extraRoots G D).length := by unfold extM at he; wr_omega
     have hmem : (extraRoots G D).getD (e - G.m) 0 ∈ extraRoots G D := by
       rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
     have hpe := ((mem_extraRoots hG hn).mp hmem).2.1
@@ -912,9 +912,9 @@ public theorem extTree_parent {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
       rw [hget, List.idxOf?_eq_some_iff]
       refine ⟨hj, rfl, fun k hk heq => ?_⟩
       have := (List.Nodup.getElem_inj_iff (extraRoots_nodup hG hn)).mp heq
-      omega
+      wr_omega
     rw [hidx]
-    exact congrArg some (by omega)
+    exact congrArg some (by wr_omega)
 
 /-- Extended ancestor relation in the spanning tree rooted at `primaryRoot G D`. -/
 @[expose] public def ExtAnc (G : Graph) (D : DfsForest G) (u v : ℕ) : Prop :=
@@ -943,7 +943,7 @@ public theorem extAnc_primaryRoot {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < 
     have hne : (extraRoots G D).idxOf? (D.root v) ≠ none := fun h => (List.idxOf?_eq_none_iff.mp h) hmem
     obtain ⟨j, hj⟩ := Option.ne_none_iff_exists'.mp hne
     have hstep : IsParent (extParentEdge G D) (extSrc G D) (primaryRoot G D) (D.root v) := by
-      refine ⟨G.m + j, ?_, by simp [extSrc, show ¬ (G.m + j < G.m) by omega]⟩
+      refine ⟨G.m + j, ?_, by simp [extSrc, show ¬ (G.m + j < G.m) by wr_omega]⟩
       unfold extParentEdge; rw [hr_none, hj]
     exact Relation.ReflTransGen.head hstep h1
 
@@ -960,14 +960,14 @@ public theorem extAnc_depth_le {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n
     have hsucc := extTree_depth_succ hG hn hps.1 hps.2.1
     rw [hps.2.2, hsrc] at hsucc
     obtain ⟨hu_lt, hud, _⟩ := ih (hsrc ▸ hsrc_lt)
-    exact ⟨hu_lt, by omega, by omega⟩
+    exact ⟨hu_lt, by wr_omega, by wr_omega⟩
 
 public theorem extAnc_antisymm {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     {u v : ℕ} (hu : u < G.n) (hv : v < G.n) (h1 : ExtAnc G D u v) (h2 : ExtAnc G D v u) :
     u = v := by
   have hd1 := extAnc_depth_le hG hn hv h1
   have hd2 := extAnc_depth_le hG hn hu h2
-  exact hd1.2.2 (by omega)
+  exact hd1.2.2 (by wr_omega)
 
 private theorem extAnc_total_of_common_desc {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     {u v w : ℕ} (hw : w < G.n) (hu : ExtAnc G D u w) (hv : ExtAnc G D v w) :
@@ -1010,8 +1010,8 @@ public theorem extAnc_child_unique {D : DfsForest G} (hG : G.IsSimple) (hn : 0 <
   rw [hs₁] at hd1; rw [hs₂] at hd2
   have hdst_eq : extDst G D e₁ = extDst G D e₂ := by
     rcases extAnc_total_of_common_desc hG hn hw h1 h2 with h | h
-    · exact (extAnc_depth_le hG hn (extEdge_props hG hn he₂).2.1 h).2.2 (by omega)
-    · exact ((extAnc_depth_le hG hn (extEdge_props hG hn he₁).2.1 h).2.2 (by omega)).symm
+    · exact (extAnc_depth_le hG hn (extEdge_props hG hn he₂).2.1 h).2.2 (by wr_omega)
+    · exact ((extAnc_depth_le hG hn (extEdge_props hG hn he₁).2.1 h).2.2 (by wr_omega)).symm
   have hp1 := extTree_parent hG hn he₁ ht₁
   have hp2 := extTree_parent hG hn he₂ ht₂
   rw [hdst_eq] at hp1
@@ -1027,25 +1027,25 @@ private theorem dart_props {D : DfsForest G} (hG : G.IsSimple) (hn : 0 < G.n)
     (∀ R : RotationSystem, R.ends = extEnds G D →
       R.origin (outDart G D e) = extSrc G D e ∧ R.origin (inDart G D e) = extDst G D e) := by
   have hep := extEdge_props hG hn he
-  have htw_inv : ∀ d, twin (twin d) = d := fun d => by dsimp only [twin]; split_ifs <;> omega
+  have htw_inv : ∀ d, twin (twin d) = d := fun d => by dsimp only [twin]; split_ifs <;> wr_omega
   have ho : outDart G D e = 2 * e := rfl
   have hi : inDart G D e = 2 * e + 1 := by unfold inDart outDart twin; simp
-  refine ⟨by omega, by omega, by omega, by omega, by omega, rfl, htw_inv _, fun R hR => ?_⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, rfl, htw_inv _, fun R hR => ?_⟩
   have hend : R.ends.getD e (0, 0) = (extSrc G D e, extDst G D e) := by
     rw [hR]; exact hep.2.2.2
   constructor
   · simp only [RotationSystem.origin, ho, Nat.mul_mod_right, ↓reduceIte,
-      Nat.mul_div_right _ (by omega : 0 < 2), hend]
-  · simp only [RotationSystem.origin, hi, show (2 * e + 1) % 2 = 1 by omega, Nat.one_ne_zero,
-      ↓reduceIte, show (2 * e + 1) / 2 = e by omega, hend]
+      Nat.mul_div_right _ (by wr_omega : 0 < 2), hend]
+  · simp only [RotationSystem.origin, hi, show (2 * e + 1) % 2 = 1 by wr_omega, Nat.one_ne_zero,
+      ↓reduceIte, show (2 * e + 1) / 2 = e by wr_omega, hend]
 
 /-- `backOrderAux` is independent of `fuel` once `fuel ≥ G.n + 1 - extDepth u`. -/
 private theorem backOrderAux_eq {D : DfsForest G} {out : ℕ → List ℕ} (hout : OutSorted G D out)
     {side : ℕ → Bool} (hG : G.IsSimple) (hn : 0 < G.n) :
     ∀ k₁ k₂ u, u < G.n → G.n + 1 - extDepth G D u ≤ k₁ → G.n + 1 - extDepth G D u ≤ k₂ →
       backOrderAux G D out side k₁ u = backOrderAux G D out side k₂ u
-  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn hu; omega
-  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn hu; omega
+  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn hu; wr_omega
+  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn hu; wr_omega
   | k₁ + 1, k₂ + 1, u, hu, h1, h2 => by
     simp only [backOrderAux]
     refine List.flatMap_congr fun e he => ?_
@@ -1054,7 +1054,7 @@ private theorem backOrderAux_eq {D : DfsForest G} {out : ℕ → List ℕ} (hout
     · have hdst_lt := (extEdge_props hG hn he_lt).2.1
       have hsucc := extTree_depth_succ hG hn he_lt ht
       rw [he_src] at hsucc
-      exact backOrderAux_eq hout hG hn k₁ k₂ (extDst G D e) hdst_lt (by omega) (by omega)
+      exact backOrderAux_eq hout hG hn k₁ k₂ (extDst G D e) hdst_lt (by wr_omega) (by wr_omega)
     · rfl
 
 public theorem backOrder_unfold {D : DfsForest G} {out : ℕ → List ℕ} (hout : OutSorted G D out)
@@ -1064,7 +1064,7 @@ public theorem backOrder_unfold {D : DfsForest G} {out : ℕ → List ℕ} (hout
         if extIsTree G D e then backOrder G D out side (extDst G D e) else [e] := by
   unfold backOrder
   have hd := extDepth_lt (D := D) hG hn hu
-  have hpos : G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 := by omega
+  have hpos : G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 := by wr_omega
   rw [hpos]
   simp only [backOrderAux]
   refine List.flatMap_congr fun e he => ?_
@@ -1073,15 +1073,15 @@ public theorem backOrder_unfold {D : DfsForest G} {out : ℕ → List ℕ} (hout
   · have hdst_lt := (extEdge_props hG hn he_lt).2.1
     have hsucc := extTree_depth_succ hG hn he_lt ht
     rw [he_src] at hsucc
-    exact backOrderAux_eq hout hG hn _ _ _ hdst_lt (by omega) le_rfl
+    exact backOrderAux_eq hout hG hn _ _ _ hdst_lt (by wr_omega) le_rfl
   · rfl
 
 private theorem tourSubtreeAux_eq {D : DfsForest G} {out : ℕ → List ℕ} (hout : OutSorted G D out)
     {side : ℕ → Bool} (hG : G.IsSimple) (hn : 0 < G.n) :
     ∀ k₁ k₂ u, u < G.n → G.n + 1 - extDepth G D u ≤ k₁ → G.n + 1 - extDepth G D u ≤ k₂ →
       tourSubtreeAux G D out side k₁ u = tourSubtreeAux G D out side k₂ u
-  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn hu; omega
-  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn hu; omega
+  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn hu; wr_omega
+  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn hu; wr_omega
   | k₁ + 1, k₂ + 1, u, hu, h1, h2 => by
     simp only [tourSubtreeAux]
     refine List.flatMap_congr fun e he => ?_
@@ -1090,7 +1090,7 @@ private theorem tourSubtreeAux_eq {D : DfsForest G} {out : ℕ → List ℕ} (ho
     · have hdst_lt := (extEdge_props hG hn he_lt).2.1
       have hsucc := extTree_depth_succ hG hn he_lt ht
       rw [he_src] at hsucc
-      rw [tourSubtreeAux_eq hout hG hn k₁ k₂ (extDst G D e) hdst_lt (by omega) (by omega)]
+      rw [tourSubtreeAux_eq hout hG hn k₁ k₂ (extDst G D e) hdst_lt (by wr_omega) (by wr_omega)]
     · rfl
 
 private theorem tourSubtree_unfold {D : DfsForest G} {out : ℕ → List ℕ} (hout : OutSorted G D out)
@@ -1098,7 +1098,7 @@ private theorem tourSubtree_unfold {D : DfsForest G} {out : ℕ → List ℕ} (h
     tourSubtree G D out side u = (outExt G D out side u).flatMap (edgeBlock G D out side) := by
   unfold tourSubtree
   have hd := extDepth_lt (D := D) hG hn hu
-  have hpos : G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 := by omega
+  have hpos : G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 := by wr_omega
   rw [hpos]
   simp only [tourSubtreeAux]
   refine List.flatMap_congr fun e he => ?_
@@ -1109,7 +1109,7 @@ private theorem tourSubtree_unfold {D : DfsForest G} {out : ℕ → List ℕ} (h
     have hdst_lt := (extEdge_props hG hn he_lt).2.1
     have hsucc := extTree_depth_succ hG hn he_lt ht
     rw [he_src] at hsucc
-    rw [tourSubtreeAux_eq (side := side) hout hG hn _ _ _ hdst_lt (by omega) le_rfl]
+    rw [tourSubtreeAux_eq (side := side) hout hG hn _ _ _ hdst_lt (by wr_omega) le_rfl]
   · unfold edgeBlock
     simp [ht]
 
@@ -1123,7 +1123,7 @@ public theorem backOrder_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout :
         b < G.m ∧ D.isTree b = false ∧ ExtAnc G D u (D.edgeSrc b) := by
   intro k
   induction k with
-  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; omega
+  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; wr_omega
   | succ k ih =>
     intro u hu hk
     rw [backOrder_unfold hout hG hn hu]
@@ -1138,7 +1138,7 @@ public theorem backOrder_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout :
       · have hdst_lt := (extEdge_props hG hn he_lt).2.1
         have hsucc := extTree_depth_succ hG hn he_lt ht
         rw [he_src] at hsucc
-        exact ih (extDst G D e) hdst_lt (by omega)
+        exact ih (extDst G D e) hdst_lt (by wr_omega)
       · exact ⟨List.nodup_singleton e, fun b => List.mem_singleton⟩
     have hmem : ∀ b, b ∈ ((outExt G D out side u).flatMap fun e =>
         if extIsTree G D e then backOrder G D out side (extDst G D e) else [e]) ↔
@@ -1166,7 +1166,7 @@ public theorem backOrder_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout :
         have hb_src_lt := (D.edge_lt hG hb_lt).1
         by_cases heq : u = D.edgeSrc b
         · refine ⟨b, (outExt_mem_iff hout hG hn hu b).mpr
-            ⟨by unfold extM; omega, by simp [extSrc, hb_lt, heq]⟩, ?_⟩
+            ⟨by unfold extM; wr_omega, by simp [extSrc, hb_lt, heq]⟩, ?_⟩
           have hnt : extIsTree G D b = false := by simp [extIsTree, hb_lt, hb_bk]
           simp [hnt]
         · obtain ⟨e, he_lt, ht, hsrc, hanc'⟩ := extAnc_exists_child hG hn hb_src_lt hanc heq
@@ -1193,13 +1193,13 @@ public theorem backOrder_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout :
       have hsrc_b : D.edgeSrc b = u := by simpa [extSrc, hlt_b] using he₂_src
       have hd1 := extTree_depth_succ hG hn he₁_lt ht₁
       have hd2 := (extAnc_depth_le hG hn (hsrc_b ▸ hu) h1.2.2).2.1
-      rw [he₁_src] at hd1; rw [hsrc_b] at hd2; omega
+      rw [he₁_src] at hd1; rw [hsrc_b] at hd2; wr_omega
     · subst h1
       have hlt_b : b < G.m := h2.1
       have hsrc_b : D.edgeSrc b = u := by simpa [extSrc, hlt_b] using he₁_src
       have hd1 := extTree_depth_succ hG hn he₂_lt ht₂
       have hd2 := (extAnc_depth_le hG hn (hsrc_b ▸ hu) h2.2.2).2.1
-      rw [he₂_src] at hd1; rw [hsrc_b] at hd2; omega
+      rw [he₂_src] at hd1; rw [hsrc_b] at hd2; wr_omega
     · exact hne (h1.symm.trans h2)
 
 /-- Exact characterization of `inR c` and `inL c` for a tree edge `c`. -/
@@ -1217,9 +1217,9 @@ private theorem inRL_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Out
   have ⟨hbo_nd, hbo_mem⟩ := backOrder_spec (side := side) hout hG hn _ (extDst G D c) hdst_lt rfl
   have hinj : ∀ b₁ b₂, b₁ < G.m → b₂ < G.m → inDart G D b₁ = inDart G D b₂ → b₁ = b₂ := by
     intro b₁ b₂ h1 h2 heq
-    have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.1
-    have d2 := (dart_props (D := D) hG hn (e := b₂) (by unfold extM; omega)).2.2.2.1
-    omega
+    have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.1
+    have d2 := (dart_props (D := D) hG hn (e := b₂) (by unfold extM; wr_omega)).2.2.2.1
+    wr_omega
   refine ⟨?_, ?_, ?_, ?_⟩
   · refine List.Nodup.map_on (fun b₁ h1 b₂ h2 heq => ?_) ((List.nodup_reverse.mpr hbo_nd).filter _)
     have hm1 := (hbo_mem b₁).mp (List.mem_reverse.mp (List.mem_filter.mp h1).1)
@@ -1249,7 +1249,7 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
     ∀ d, d ∈ rotAt G D out side u ↔
       ∃ e < extM G D, (d = outDart G D e ∧ extSrc G D e = u) ∨
         (d = inDart G D e ∧ extDst G D e = u) := by
-  have hn0 : 0 < G.n := by omega
+  have hn0 : 0 < G.n := by wr_omega
   have hmem_er : ∀ e ∈ outExt G D out side u,
       (edgeRot G D out side e).Nodup ∧
       ∀ d, d ∈ edgeRot G D out side e ↔
@@ -1266,23 +1266,23 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
         intro d h1 h2
         obtain ⟨b₁, hb₁, _, _, _, hs₁, rfl⟩ := (hR_mem d).mp h1
         obtain ⟨b₂, hb₂, _, _, _, hs₂, heq⟩ := (hL_mem _).mp h2
-        have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; omega)).2.2.2.1
-        have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; omega)).2.2.2.1
-        have : b₁ = b₂ := by omega
+        have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; wr_omega)).2.2.2.1
+        have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; wr_omega)).2.2.2.1
+        have : b₁ = b₂ := by wr_omega
         subst this; rw [hs₁] at hs₂; cases hs₂
       have hnot_out_R : outDart G D e ∉ inR G D out side e := by
         intro h1
         obtain ⟨b, hb, hbk, _, _, _, heq⟩ := (hR_mem _).mp h1
         have d1 := (dart_props hG hn0 he_lt).2.2.1
-        have d2 := (dart_props (D := D) hG hn0 (e := b) (by unfold extM; omega)).2.2.2.1
-        have : e = b := by omega
+        have d2 := (dart_props (D := D) hG hn0 (e := b) (by unfold extM; wr_omega)).2.2.2.1
+        have : e = b := by wr_omega
         subst this; simp [extIsTree, hb, hbk] at ht
       have hnot_out_L : outDart G D e ∉ inL G D out side e := by
         intro h1
         obtain ⟨b, hb, hbk, _, _, _, heq⟩ := (hL_mem _).mp h1
         have d1 := (dart_props hG hn0 he_lt).2.2.1
-        have d2 := (dart_props (D := D) hG hn0 (e := b) (by unfold extM; omega)).2.2.2.1
-        have : e = b := by omega
+        have d2 := (dart_props (D := D) hG hn0 (e := b) (by unfold extM; wr_omega)).2.2.2.1
+        have : e = b := by wr_omega
         subst this; simp [extIsTree, hb, hbk] at ht
       refine ⟨?_, fun d => ?_⟩
       · simp only [List.append_assoc, List.cons_append, List.nil_append,
@@ -1316,7 +1316,7 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
       obtain ⟨he_lt, he_src⟩ := (outExt_mem_iff hout hG hn0 hu e).mp he
       rcases ((hmem_er e he).2 d).mp hd with rfl | ⟨_, b, hb_lt, hbk, _, hbdst, rfl⟩
       · exact ⟨e, he_lt, Or.inl ⟨rfl, he_src⟩⟩
-      · exact ⟨b, by unfold extM; omega,
+      · exact ⟨b, by unfold extM; wr_omega,
           Or.inr ⟨by simp [extIsTree, hb_lt, hbk], rfl, by simp [extDst, hb_lt, hbdst]⟩⟩
     · rintro ⟨e, he_lt, ⟨rfl, hsrc⟩ | ⟨hbk, rfl, hdst⟩⟩
       · have he_mem := (outExt_mem_iff (side := side) hout hG hn0 hu e).mpr ⟨he_lt, hsrc⟩
@@ -1344,20 +1344,20 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
     rcases ((hmem_er e₂ he₂).2 _).mp hd₂ with heq | ⟨ht₂, b₂, hb₂, hbk₂, hanc₂, _, heq⟩
     · have d1 := (dart_props hG hn0 he₁_lt).2.2.1
       have d2 := (dart_props hG hn0 he₂_lt).2.2.1
-      exact hne (by omega)
+      exact hne (by wr_omega)
     · have d1 := (dart_props hG hn0 he₁_lt).2.2.1
-      have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; omega)).2.2.2.1
-      have hEq : e₁ = b₂ := by omega
+      have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; wr_omega)).2.2.2.1
+      have hEq : e₁ = b₂ := by wr_omega
       subst hEq
       exact (dart_props hG hn0 he₁_lt).2.2.2.2.1 heq
-    · have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; omega)).2.2.2.1
+    · have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; wr_omega)).2.2.2.1
       have d2 := (dart_props hG hn0 he₂_lt).2.2.1
-      have hEq : b₁ = e₂ := by omega
+      have hEq : b₁ = e₂ := by wr_omega
       subst hEq
       exact (dart_props hG hn0 he₂_lt).2.2.2.2.1 heq.symm
-    · have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; omega)).2.2.2.1
-      have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; omega)).2.2.2.1
-      have hEq : b₁ = b₂ := by omega
+    · have d1 := (dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; wr_omega)).2.2.2.1
+      have d2 := (dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; wr_omega)).2.2.2.1
+      have hEq : b₁ = b₂ := by wr_omega
       subst hEq
       have hsrc_lt := (D.edge_lt hG hb₁).1
       exact hne (extAnc_child_unique hG hn0 hsrc_lt he₁_lt ht₁ he₁_src he₂_lt ht₂ he₂_src hanc₁ hanc₂)
@@ -1409,11 +1409,11 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
       obtain ⟨e, he, ⟨heq, _⟩ | ⟨hbk, heq, _⟩⟩ := (hmem_flat _).mp hm
       · have d1 := (dart_props hG hn0 hps.1).2.2.2.1
         have d2 := (dart_props hG hn0 he).2.2.1
-        have : p = e := by omega
+        have : p = e := by wr_omega
         subst this; exact (dart_props hG hn0 hps.1).2.2.2.2.1 heq.symm
       · have d1 := (dart_props hG hn0 hps.1).2.2.2.1
         have d2 := (dart_props hG hn0 he).2.2.2.1
-        have : p = e := by omega
+        have : p = e := by wr_omega
         subst this; rw [hps.2.1] at hbk; cases hbk
   have hpos_rot : 0 < (rotAt G D out side u).length := by
     have hps := extParentEdge_spec (D := D) hG hn0 hu
@@ -1426,8 +1426,8 @@ private theorem rotAt_spec {D : DfsForest G} {out : ℕ → List ℕ} (hout : Ou
       -- some child edge leaving `u`!
       obtain ⟨v, hv_lt, hv_ne⟩ : ∃ v < G.n, v ≠ u := by
         by_cases h0 : u = 0
-        · exact ⟨1, by omega, by omega⟩
-        · exact ⟨0, by omega, fun h => h0 h.symm⟩
+        · exact ⟨1, by wr_omega, by wr_omega⟩
+        · exact ⟨0, by wr_omega, fun h => h0 h.symm⟩
       have hanc := extAnc_primaryRoot (D := D) hG hn0 hv_lt
       rw [← hps] at hanc
       obtain ⟨e, he_lt, _, he_src, _⟩ := extAnc_exists_child hG hn0 hv_lt hanc hv_ne.symm
@@ -1441,20 +1441,20 @@ private theorem buildRotSystem_valid_contains {D : DfsForest G} {out : ℕ → L
     (hout : OutSorted G D out) {side : ℕ → Bool} (hG : G.IsSimple) (hn : 2 ≤ G.n) :
     let R := buildRotSystem G D out side
     R.IsValid ∧ R.Contains G ∧ R.n' ≤ max G.n 2 ∧ R.m' ≤ G.m + max G.n 2 := by
-  have hn0 : 0 < G.n := by omega
-  have hnot1 : ¬ G.n ≤ 1 := by omega
-  set R := buildRotSystem G D out side
+  have hn0 : 0 < G.n := by wr_omega
+  have hnot1 : ¬ G.n ≤ 1 := by wr_omega
+  wr_set R := buildRotSystem G D out side
   have hR_eq : R = RotationSystem.mk G.n (extM G D) (extEnds G D) (extIsOrig G D)
       ((List.range G.n).map (rotAt G D out side)) := by
     simp [R, buildRotSystem, hnot1]
   have hm_pos : 0 < extM G D := by
     obtain ⟨v, hv_lt, hv_ne⟩ : ∃ v < G.n, v ≠ primaryRoot G D := by
       by_cases h0 : primaryRoot G D = 0
-      · exact ⟨1, by omega, by omega⟩
-      · exact ⟨0, by omega, fun h => h0 h.symm⟩
+      · exact ⟨1, by wr_omega, by wr_omega⟩
+      · exact ⟨0, by wr_omega, fun h => h0 h.symm⟩
     obtain ⟨e, he_lt, _, _, _⟩ :=
       extAnc_exists_child hG hn0 hv_lt (extAnc_primaryRoot hG hn0 hv_lt) hv_ne.symm
-    omega
+    wr_omega
   have hV : R.IsValid := by
     rw [hR_eq]
     refine ⟨hm_pos, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
@@ -1463,7 +1463,7 @@ private theorem buildRotSystem_valid_contains {D : DfsForest G} {out : ℕ → L
     · simp
     · intro p hp
       obtain ⟨e, he_lt, rfl⟩ := List.mem_iff_getElem.mp hp
-      have he' : e < extM G D := by simp only [extEnds, List.length_append, List.length_map, List.length_range] at he_lt; unfold extM; omega
+      have he' : e < extM G D := by simp only [extEnds, List.length_append, List.length_map, List.length_range] at he_lt; unfold extM; wr_omega
       have hep := extEdge_props hG hn0 he'
       have hget : (extEnds G D)[e]'he_lt = (extEnds G D).getD e (0, 0) :=
         (List.getD_eq_getElem _ _ he_lt).symm
@@ -1510,12 +1510,12 @@ private theorem buildRotSystem_valid_contains {D : DfsForest G} {out : ℕ → L
         · exact (dart_props hG hn0 he_lt).1
         · exact (dart_props hG hn0 he_lt).2.1
       · intro hd_lt
-        set e := d / 2
-        have he_lt : e < extM G D := by omega
+        wr_set e := d / 2
+        have he_lt : e < extM G D := by wr_omega
         have dp := dart_props hG hn0 he_lt
         have hep := extEdge_props hG hn0 he_lt
         have hcases : d = outDart G D e ∨ d = inDart G D e := by
-          have ho := dp.2.2.1; have hi := dp.2.2.2.1; have hne := dp.2.2.2.2.1; omega
+          have ho := dp.2.2.1; have hi := dp.2.2.2.1; have hne := dp.2.2.2.2.1; wr_omega
         rcases hcases with hd_eq | hd_eq
         · rw [hd_eq]
           exact ⟨rotAt G D out side (extSrc G D e), ⟨extSrc G D e, hep.1, rfl⟩,
@@ -1525,8 +1525,8 @@ private theorem buildRotSystem_valid_contains {D : DfsForest G} {out : ℕ → L
             ((rotAt_spec hout hG hn hep.2.1).2.2 _).mpr ⟨e, he_lt, Or.inr ⟨rfl, rfl⟩⟩⟩
   have hC : R.Contains G := by
     rw [hR_eq]
-    refine ⟨le_rfl, by dsimp only [extM]; omega, fun j => ?_, fun e he => ?_⟩
-    · have h := (extEdge_props (D := D) hG hn0 (e := j.1) (by unfold extM; omega)).2.2.2
+    refine ⟨le_rfl, by dsimp only [extM]; wr_omega, fun j => ?_, fun e he => ?_⟩
+    · have h := (extEdge_props (D := D) hG hn0 (e := j.1) (by unfold extM; wr_omega)).2.2.2
       simp only [extSrc, extDst, j.2, ↓reduceIte] at h
       rw [h]
       have hj := D.edge_joins j.1 j.2
@@ -1534,15 +1534,15 @@ private theorem buildRotSystem_valid_contains {D : DfsForest G} {out : ℕ → L
       · left; exact Prod.ext h1.symm h2.symm
       · right; exact Prod.ext h2.symm h1.symm
     · unfold extIsOrig
-      rw [List.getD_eq_getElem _ _ (by simp [extM] at he ⊢; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [extM] at he ⊢; wr_omega)]
       by_cases hm : e < G.m
       · rw [List.getElem_append_left (by simp [hm])]; simp [hm]
-      · rw [List.getElem_append_right (by simp; omega)]; simp [hm]
+      · rw [List.getElem_append_right (by simp; wr_omega)]; simp [hm]
   have hbd_n : R.n' ≤ max G.n 2 := by rw [hR_eq]; exact le_max_left _ _
   have hbd_m : R.m' ≤ G.m + max G.n 2 := by
     rw [hR_eq]; dsimp only [extM]
     have := extraRoots_length_lt (D := D) hG hn0
-    omega
+    wr_omega
   exact ⟨hV, hC, hbd_n, hbd_m⟩
 
 end ExtTreeProps
@@ -1573,7 +1573,7 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
             ExtAnc G D u (extSrc G D e))) := by
   intro k
   induction k with
-  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; omega
+  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; wr_omega
   | succ k ih =>
     intro u hu hk
     rw [tourSubtree_unfold hout hG hn hu]
@@ -1598,7 +1598,7 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
       · have hdst_lt := (extEdge_props hG hn he_lt).2.1
         have hsucc := extTree_depth_succ hG hn he_lt ht
         rw [he_src] at hsucc
-        obtain ⟨ht_nd, ht_mem⟩ := ih (extDst G D e) hdst_lt (by omega)
+        obtain ⟨ht_nd, ht_mem⟩ := ih (extDst G D e) hdst_lt (by wr_omega)
         obtain ⟨hR_nd, hL_nd, hR_mem, hL_mem⟩ := inRL_spec (side := side) hout hG hn he_lt ht
         -- Helper: for any `d ∈ tourSubtree (extDst e)`, its edge `e'` has `extDepth (extSrc e') ≥ extDepth (extDst e)`,
         -- and if `d = inDart b` then `extDst b ≠ u` (since `extDepth u < extDepth (extDst e)`).
@@ -1609,51 +1609,51 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
           obtain ⟨e', he', h1 | h2 | h3⟩ := (ht_mem d).mp hd
           · rcases h1 with ⟨rfl, hanc⟩
             have hdepth := (extAnc_depth_le hG hn (extEdge_props hG hn he').1 hanc).2.1
-            have hne_e : e' ≠ e := fun h => by subst h; rw [he_src] at hdepth; omega
+            have hne_e : e' ≠ e := fun h => by subst h; rw [he_src] at hdepth; wr_omega
             have dp := dart_props hG hn he_lt
             have dp' := dart_props hG hn he'
-            refine ⟨fun h => hne_e (by omega), fun h => hne_e (by omega), fun hr => ?_, fun hl => ?_⟩
+            refine ⟨fun h => hne_e (by wr_omega), fun h => hne_e (by wr_omega), fun hr => ?_, fun hl => ?_⟩
             · obtain ⟨b, hb, _, _, _, _, heq⟩ := (hR_mem _).mp hr
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this; exact dp'.2.2.2.2.1 heq
             · obtain ⟨b, hb, _, _, _, _, heq⟩ := (hL_mem _).mp hl
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this; exact dp'.2.2.2.2.1 heq
           · rcases h2 with ⟨rfl, hanc, hne_d⟩
             have hne_e : e' ≠ e := fun h => by subst h; exact hne_d rfl
             have dp := dart_props hG hn he_lt
             have dp' := dart_props hG hn he'
             have hdepth := (extAnc_depth_le hG hn (extEdge_props hG hn he').2.1 hanc).2.1
-            refine ⟨fun h => hne_e (by omega), fun h => hne_e (by omega), fun hr => ?_, fun hl => ?_⟩
+            refine ⟨fun h => hne_e (by wr_omega), fun h => hne_e (by wr_omega), fun hr => ?_, fun hl => ?_⟩
             · obtain ⟨b, hb, _, _, hbdst, _, heq⟩ := (hR_mem _).mp hr
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this
               have : extDst G D e' = u := by simp [extDst, hb, hbdst, he_src]
-              rw [this] at hdepth; omega
+              rw [this] at hdepth; wr_omega
             · obtain ⟨b, hb, _, _, hbdst, _, heq⟩ := (hL_mem _).mp hl
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this
               have : extDst G D e' = u := by simp [extDst, hb, hbdst, he_src]
-              rw [this] at hdepth; omega
+              rw [this] at hdepth; wr_omega
           · rcases h3 with ⟨rfl, hbk, hdst_eq, _⟩
             have hne_e : e' ≠ e := fun h => by subst h; rw [ht] at hbk; cases hbk
             have dp := dart_props hG hn he_lt
             have dp' := dart_props hG hn he'
-            refine ⟨fun h => hne_e (by omega), fun h => hne_e (by omega), fun hr => ?_, fun hl => ?_⟩
+            refine ⟨fun h => hne_e (by wr_omega), fun h => hne_e (by wr_omega), fun hr => ?_, fun hl => ?_⟩
             · obtain ⟨b, hb, _, _, hbdst, _, heq⟩ := (hR_mem _).mp hr
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this
               have : extDst G D e' = u := by simp [extDst, hb, hbdst, he_src]
               rw [this] at hdst_eq
               have := extEdge_props hG hn he_lt; rw [he_src] at this; exact this.2.2.1 hdst_eq
             · obtain ⟨b, hb, _, _, hbdst, _, heq⟩ := (hL_mem _).mp hl
-              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; omega)
-              have : e' = b := by omega
+              have dpb := dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)
+              have : e' = b := by wr_omega
               subst this
               have : extDst G D e' = u := by simp [extDst, hb, hbdst, he_src]
               rw [this] at hdst_eq
@@ -1662,9 +1662,9 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
           intro d h1 h2
           obtain ⟨b₁, hb₁, _, _, _, hs₁, rfl⟩ := (hR_mem d).mp h1
           obtain ⟨b₂, hb₂, _, _, _, hs₂, heq⟩ := (hL_mem _).mp h2
-          have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.1
-          have d2 := (dart_props (D := D) hG hn (e := b₂) (by unfold extM; omega)).2.2.2.1
-          have : b₁ = b₂ := by omega
+          have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.1
+          have d2 := (dart_props (D := D) hG hn (e := b₂) (by unfold extM; wr_omega)).2.2.2.1
+          have : b₁ = b₂ := by wr_omega
           subst this; rw [hs₁] at hs₂; cases hs₂
         have hnot_RL : ∀ d, (d = outDart G D e ∨ d = inDart G D e) →
             d ∉ inR G D out side e ∧ d ∉ inL G D out side e := by
@@ -1676,11 +1676,11 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
           constructor
           · intro hr
             obtain ⟨b, hb, hbk, _, _, _, rfl⟩ := (hR_mem d).mp hr
-            have : e = b := by have := (dart_props (D := D) hG hn (e := b) (by unfold extM; omega)).2.2.2.1; omega
+            have : e = b := by have := (dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)).2.2.2.1; wr_omega
             subst this; simp [extIsTree, hb, hbk] at ht
           · intro hl
             obtain ⟨b, hb, hbk, _, _, _, rfl⟩ := (hL_mem d).mp hl
-            have : e = b := by have := (dart_props (D := D) hG hn (e := b) (by unfold extM; omega)).2.2.2.1; omega
+            have : e = b := by have := (dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)).2.2.2.1; wr_omega
             subst this; simp [extIsTree, hb, hbk] at ht
         refine ⟨?_, fun d => ?_⟩
         · simp only [List.append_assoc, List.cons_append, List.nil_append,
@@ -1705,7 +1705,7 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
           · intro hd
             rcases hd with (((⟨b, hb, hbk, hanc, hbdst, _, rfl⟩ | rfl) |
                 ⟨e', he', h1 | h2 | h3⟩) | rfl) | ⟨b, hb, hbk, hanc, hbdst, _, rfl⟩
-            · exact Or.inr (Or.inr ⟨b, by unfold extM; omega, Or.inr (Or.inr
+            · exact Or.inr (Or.inr ⟨b, by unfold extM; wr_omega, Or.inr (Or.inr
                 ⟨rfl, by simp [extIsTree, hb, hbk], Or.inr (by simp [extDst, hb, hbdst]),
                   by simpa [extSrc, hb] using hanc⟩)⟩)
             · exact Or.inl rfl
@@ -1713,7 +1713,7 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
             · exact Or.inr (Or.inr ⟨e', he', Or.inr (Or.inl h2)⟩)
             · exact Or.inr (Or.inr ⟨e', he', Or.inr (Or.inr ⟨h3.1, h3.2.1, Or.inl h3.2.2.1, h3.2.2.2⟩)⟩)
             · exact Or.inr (Or.inl rfl)
-            · exact Or.inr (Or.inr ⟨b, by unfold extM; omega, Or.inr (Or.inr
+            · exact Or.inr (Or.inr ⟨b, by unfold extM; wr_omega, Or.inr (Or.inr
                 ⟨rfl, by simp [extIsTree, hb, hbk], Or.inr (by simp [extDst, hb, hbdst]),
                   by simpa [extSrc, hb] using hanc⟩)⟩)
           · rintro (rfl | rfl | ⟨e', he', h1 | h2 | ⟨rfl, hbk, hdst_or, hanc⟩⟩)
@@ -1761,7 +1761,7 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
             intro heq; rw [heq] at h2
             have hd1 := extTree_depth_succ hG hn he_lt ht
             have hd2 := (extAnc_depth_le hG hn hu h2.2.1).2.1
-            rw [he_src] at hd1; omega
+            rw [he_src] at hd1; wr_omega
           exact ⟨e', he', Or.inr (Or.inl ⟨h2.1, Relation.ReflTransGen.head hstep h2.2.1, hne_du⟩)⟩
         · have hstep : IsParent (extParentEdge G D) (extSrc G D) u (extDst G D e) :=
             ⟨e, extTree_parent hG hn he_lt ht, he_src⟩
@@ -1851,11 +1851,11 @@ private theorem tourSubtree_mem_and_nodup {D : DfsForest G} {out : ℕ → List 
     · rw [heq1, he₁_src] at hanc₂
       have hd1 := extTree_depth_succ hG hn he₂_lt ht₂
       have hd2 := (extAnc_depth_le hG hn hu hanc₂).2.1
-      rw [he₂_src] at hd1; omega
+      rw [he₂_src] at hd1; wr_omega
     · rw [heq2, he₂_src] at hanc₁
       have hd1 := extTree_depth_succ hG hn he₁_lt ht₁
       have hd2 := (extAnc_depth_le hG hn hu hanc₁).2.1
-      rw [he₁_src] at hd1; omega
+      rw [he₁_src] at hd1; wr_omega
     · have hd_lt : d / 2 < extM G D := by
         obtain ⟨e', he', h1 | h2 | h3⟩ := (hmem_all d).mp (List.mem_flatMap.mpr ⟨e₁, he₁, hd₁⟩)
         · rw [h1.1, (dart_props hG hn he').2.2.1]; exact he'
@@ -1878,12 +1878,12 @@ private theorem tourSubtree_perm {D : DfsForest G} {out : ℕ → List ℕ}
     · exact (dart_props hG hn he).2.1
     · exact (dart_props hG hn he).2.1
   · intro hd_lt
-    set e := d / 2
-    have he_lt : e < extM G D := by omega
+    wr_set e := d / 2
+    have he_lt : e < extM G D := by wr_omega
     have dp := dart_props hG hn he_lt
     have hep := extEdge_props hG hn he_lt
     have hcases : d = outDart G D e ∨ d = inDart G D e := by
-      have ho := dp.2.2.1; have hi := dp.2.2.2.1; have hne := dp.2.2.2.2.1; omega
+      have ho := dp.2.2.1; have hi := dp.2.2.2.1; have hne := dp.2.2.2.2.1; wr_omega
     rcases hcases with hd_eq | hd_eq
     · exact ⟨e, he_lt, Or.inl ⟨hd_eq, extAnc_primaryRoot hG hn hep.1⟩⟩
     · by_cases hdst_r : extDst G D e = primaryRoot G D
@@ -1899,13 +1899,13 @@ private theorem tourSubtree_perm {D : DfsForest G} {out : ℕ → List ℕ}
 
 /-- Helper: cyclic successor of `l[i]` in a `Nodup` list `l` is `l[(i + 1) % l.length]`. -/
 private theorem nextInList_getElem {l : List ℕ} (hnd : l.Nodup) {i : ℕ} (hi : i < l.length) :
-    nextInList l (l[i]'hi) = l[(i + 1) % l.length]'(Nat.mod_lt _ (by omega)) := by
+    nextInList l (l[i]'hi) = l[(i + 1) % l.length]'(Nat.mod_lt _ (by wr_omega)) := by
   have hidx : l.idxOf? (l[i]'hi) = some i := by
     rw [List.idxOf?_eq_some_iff]
     refine ⟨hi, rfl, fun j hj heq => ?_⟩
-    have := (List.Nodup.getElem_inj_iff hnd).mp heq; omega
+    have := (List.Nodup.getElem_inj_iff hnd).mp heq; wr_omega
   dsimp only [nextInList]; rw [hidx]; dsimp only
-  exact List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))
+  exact List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))
 
 /-- Helper: if `a, b` are adjacent (`l = pref ++ [a, b] ++ suff`) in a `Nodup` list `l`, then
 `nextInList l a = b`. -/
@@ -1925,7 +1925,7 @@ private theorem nextInList_adj {l : List ℕ} (hnd : l.Nodup) {a b : ℕ}
 private theorem nextInList_last {l : List ℕ} (hnd : l.Nodup) (hne : l ≠ []) :
     nextInList l (l.getLast hne) = l.head hne := by
   have hpos : 0 < l.length := List.length_pos_of_ne_nil hne
-  have hi : l.length - 1 < l.length := by omega
+  have hi : l.length - 1 < l.length := by wr_omega
   have hlast : l[l.length - 1]'hi = l.getLast hne := (List.getLast_eq_getElem hne).symm
   rw [← hlast, nextInList_getElem hnd hi]
   have hmod : (l.length - 1 + 1) % l.length = 0 := by rw [Nat.sub_add_cancel hpos, Nat.mod_self]
@@ -1935,7 +1935,7 @@ private theorem nextInList_last {l : List ℕ} (hnd : l.Nodup) (hne : l ≠ []) 
 /-- Adjacent-step property for a list `xs` with respect to `R.nextDart ∘ enterDart`. -/
 private def AdjStep (G : Graph) (D : DfsForest G) (R : RotationSystem) (xs : List ℕ) : Prop :=
   ∀ i (hi : i + 1 < xs.length),
-    R.nextDart (enterDart G D (xs[i]'(by omega))) = xs[i + 1]'hi
+    R.nextDart (enterDart G D (xs[i]'(by wr_omega))) = xs[i + 1]'hi
 
 private theorem adjStep_append {D : DfsForest G} {R : RotationSystem} {xs ys : List ℕ}
     (hx : AdjStep G D R xs) (hy : AdjStep G D R ys)
@@ -1945,23 +1945,23 @@ private theorem adjStep_append {D : DfsForest G} {R : RotationSystem} {xs ys : L
   intro i hi
   rw [List.length_append] at hi
   by_cases h1 : i + 1 < xs.length
-  · rw [List.getElem_append_left (by omega), List.getElem_append_left h1]
+  · rw [List.getElem_append_left (by wr_omega), List.getElem_append_left h1]
     exact hx i h1
   · by_cases h2 : i < xs.length
-    · have hi_eq : i = xs.length - 1 := by omega
-      have hx_ne : xs ≠ [] := List.ne_nil_of_length_pos (by omega)
-      have hy_ne : ys ≠ [] := List.ne_nil_of_length_pos (by omega)
-      rw [List.getElem_append_left h2, List.getElem_append_right (by omega)]
+    · have hi_eq : i = xs.length - 1 := by wr_omega
+      have hx_ne : xs ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+      have hy_ne : ys ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+      rw [List.getElem_append_left h2, List.getElem_append_right (by wr_omega)]
       have hlast : xs[i]'h2 = xs.getLast hx_ne := by
         rw [List.getLast_eq_getElem hx_ne]; congr 1
-      have hhead : ys[i + 1 - xs.length]'(by omega) = ys.head hy_ne := by
-        rw [List.head_eq_getElem hy_ne]; congr 1; omega
+      have hhead : ys[i + 1 - xs.length]'(by wr_omega) = ys.head hy_ne := by
+        rw [List.head_eq_getElem hy_ne]; congr 1; wr_omega
       rw [hlast, hhead]
       exact hlink hx_ne hy_ne
-    · rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega)]
-      have hidx : i + 1 - xs.length = (i - xs.length) + 1 := by omega
+    · rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega)]
+      have hidx : i + 1 - xs.length = (i - xs.length) + 1 := by wr_omega
       simp only [hidx]
-      exact hy (i - xs.length) (by omega)
+      exact hy (i - xs.length) (by wr_omega)
 
 /-- Inductive local-step invariant of `tourSubtree u`:
 1. `AdjStep (tourSubtree u)`.
@@ -1981,9 +1981,9 @@ private theorem tourSubtree_adjStep {D : DfsForest G} {out : ℕ → List ℕ}
            ((outExt G D out side u).flatMap (edgeRot G D out side)).head h2 ∧
          enterDart G D ((tourSubtree G D out side u).getLast h1) =
            ((outExt G D out side u).flatMap (edgeRot G D out side)).getLast h2) := by
-  have hn0 : 0 < G.n := by omega
-  have hnot1 : ¬ G.n ≤ 1 := by omega
-  set R := buildRotSystem G D out side
+  have hn0 : 0 < G.n := by wr_omega
+  have hnot1 : ¬ G.n ≤ 1 := by wr_omega
+  wr_set R := buildRotSystem G D out side
   have hR_ends : R.ends = extEnds G D := by simp [R, buildRotSystem, hnot1]
   have hR_rot : ∀ v < G.n, R.rot.getD v [] = rotAt G D out side v := by
     intro v hv
@@ -2013,21 +2013,21 @@ private theorem tourSubtree_adjStep {D : DfsForest G} {out : ℕ → List ℕ}
       (∃ p s, rotAt G D out side v = p ++ l ++ s) →
       AdjStep G D R l := by
     intro v hv l hbk ⟨p, s, hrot⟩ i hi
-    have hdi : extIsTree G D ((l[i]'(by omega)) / 2) = false := hbk _ (List.getElem_mem _)
+    have hdi : extIsTree G D ((l[i]'(by wr_omega)) / 2) = false := hbk _ (List.getElem_mem _)
     simp only [enterDart, hdi, Bool.false_eq_true, ↓reduceIte]
     apply hnext_adj v hv
     refine ⟨p ++ l.take i, l.drop (i + 2) ++ s, ?_⟩
-    have hsplit : l = l.take i ++ l[i]'(by omega) :: l[i + 1]'hi :: l.drop (i + 2) := by
+    have hsplit : l = l.take i ++ l[i]'(by wr_omega) :: l[i + 1]'hi :: l.drop (i + 2) := by
       have h1 := (List.take_append_drop i l).symm
-      rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons hi] at h1
+      rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons hi] at h1
       exact h1
-    have hsp : l ++ s = l.take i ++ l[i]'(by omega) :: l[i + 1]'hi :: (l.drop (i + 2) ++ s) := by
+    have hsp : l ++ s = l.take i ++ l[i]'(by wr_omega) :: l[i + 1]'hi :: (l.drop (i + 2) ++ s) := by
       rw [← List.cons_append, ← List.cons_append, ← List.append_assoc, ← hsplit]
     rw [hrot, List.append_assoc, hsp, ← List.append_assoc]
   dsimp only
   intro k
   induction k with
-  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn0 hu; omega
+  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn0 hu; wr_omega
   | succ k ih =>
     intro u hu hk
     -- First prove the 3 properties for every `e ∈ outExt u` (each `edgeBlock e` vs `edgeRot e`),
@@ -2048,15 +2048,15 @@ private theorem tourSubtree_adjStep {D : DfsForest G} {out : ℕ → List ℕ}
         have hdst_lt := (extEdge_props hG hn0 he_lt).2.1
         have hsucc := extTree_depth_succ hG hn0 he_lt ht
         rw [he_src] at hsucc
-        obtain ⟨ih_adj, ih_nil, ih_ends⟩ := ih (extDst G D e) hdst_lt (by omega)
+        obtain ⟨ih_adj, ih_nil, ih_ends⟩ := ih (extDst G D e) hdst_lt (by wr_omega)
         obtain ⟨_, _, hR_mem, hL_mem⟩ := inRL_spec (side := side) hout hG hn0 he_lt ht
         have hR_bk : ∀ d ∈ inR G D out side e, extIsTree G D (d / 2) = false := fun d hd => by
           obtain ⟨b, hb, hbk, _, _, _, rfl⟩ := (hR_mem d).mp hd
-          rw [(dart_props (D := D) hG hn0 (e := b) (by unfold extM; omega)).2.2.2.1]
+          rw [(dart_props (D := D) hG hn0 (e := b) (by unfold extM; wr_omega)).2.2.2.1]
           simp [extIsTree, hb, hbk]
         have hL_bk : ∀ d ∈ inL G D out side e, extIsTree G D (d / 2) = false := fun d hd => by
           obtain ⟨b, hb, hbk, _, _, _, rfl⟩ := (hL_mem d).mp hd
-          rw [(dart_props (D := D) hG hn0 (e := b) (by unfold extM; omega)).2.2.2.1]
+          rw [(dart_props (D := D) hG hn0 (e := b) (by unfold extM; wr_omega)).2.2.2.1]
           simp [extIsTree, hb, hbk]
         have hrot_v : rotAt G D out side (extDst G D e) =
             inDart G D e :: (outExt G D out side (extDst G D e)).flatMap (edgeRot G D out side) := by
@@ -2246,7 +2246,7 @@ private theorem back_order_in_tour {D : DfsForest G} {out : ℕ → List ℕ}
         Precedes (tourSubtree G D out side u) (outDart G D b₁) (outDart G D b₂) := by
   intro k
   induction k with
-  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; omega
+  | zero => intro u hu h; have := extDepth_lt (D := D) hG hn hu; wr_omega
   | succ k ih =>
     intro u hu hk b₁ b₂ hprec
     rw [backOrder_unfold hout hG hn hu] at hprec
@@ -2275,7 +2275,7 @@ private theorem back_order_in_tour {D : DfsForest G} {out : ℕ → List ℕ}
             have htour_mem := (tourSubtree_mem_and_nodup (side := side) hout hG hn _ _ hdst_lt rfl).2 (outDart G D b)
             simp only [List.mem_append, List.mem_singleton]
             left; left; right
-            exact htour_mem.mpr ⟨b, by unfold extM; omega,
+            exact htour_mem.mpr ⟨b, by unfold extM; wr_omega,
               Or.inl ⟨rfl, by simpa [extSrc, hb_spec.1] using hb_spec.2.2⟩⟩
           · rw [List.mem_singleton.mp hb]; exact List.mem_singleton_self _
         simp only [List.flatMap_cons] at hp ⊢
@@ -2287,7 +2287,7 @@ private theorem back_order_in_tour {D : DfsForest G} {out : ℕ → List ℕ}
             · have hdst_lt := (extEdge_props hG hn he_lt).2.1
               have hsucc := extTree_depth_succ hG hn he_lt ht
               rw [he_src] at hsucc
-              have hmid := ih (extDst G D e) hdst_lt (by omega) b₁ b₂ h1
+              have hmid := ih (extDst G D e) hdst_lt (by wr_omega) b₁ b₂ h1
               have hre : inR G D out side e ++ [outDart G D e] ++
                   tourSubtree G D out side (extDst G D e) ++ [inDart G D e] ++ inL G D out side e =
                   (inR G D out side e ++ [outDart G D e]) ++
@@ -2295,15 +2295,15 @@ private theorem back_order_in_tour {D : DfsForest G} {out : ℕ → List ℕ}
                     ([inDart G D e] ++ inL G D out side e) := by simp [List.append_assoc]
               rw [hre]
               obtain ⟨i, j, hi, hj, hlt, hxi, hyj⟩ := hmid
-              set p := inR G D out side e ++ [outDart G D e]
-              refine ⟨p.length + i, p.length + j, by simp; omega, by simp; omega, by omega, ?_, ?_⟩
-              · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+              wr_set p := inR G D out side e ++ [outDart G D e]
+              refine ⟨p.length + i, p.length + j, by simp; wr_omega, by simp; wr_omega, by wr_omega, ?_, ?_⟩
+              · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
                 simp only [Nat.add_sub_cancel_left]; exact hxi
-              · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+              · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
                 simp only [Nat.add_sub_cancel_left]; exact hyj
-            · obtain ⟨i, j, hi, hj, hlt, _, _⟩ := h1; simp at hi hj; omega
+            · obtain ⟨i, j, hi, hj, hlt, _, _⟩ := h1; simp at hi hj; wr_omega
           obtain ⟨i, j, hi, hj, hlt, hxi, hyj⟩ := hblk_prec
-          refine ⟨i, j, by simp; omega, by simp; omega, hlt, ?_, ?_⟩
+          refine ⟨i, j, by simp; wr_omega, by simp; wr_omega, hlt, ?_, ?_⟩
           · rw [List.getElem_append_left hi]; exact hxi
           · rw [List.getElem_append_left hj]; exact hyj
         · -- `b₁` in `e`'s branch, `b₂` in `rest`'s branch!
@@ -2313,27 +2313,27 @@ private theorem back_order_in_tour {D : DfsForest G} {out : ℕ → List ℕ}
             List.mem_flatMap.mpr ⟨e₂, he₂, hmem_to_blk e₂ (hsub e₂ (List.mem_cons_of_mem _ he₂)) b₂ hb₂⟩
           obtain ⟨i, hi, hxi⟩ := List.mem_iff_getElem.mp hm1
           obtain ⟨j, hj, hyj⟩ := List.mem_iff_getElem.mp hm2
-          refine ⟨i, (edgeBlock G D out side e).length + j, by rw [List.length_append]; omega,
-            by rw [List.length_append]; omega, by omega, ?_, ?_⟩
+          refine ⟨i, (edgeBlock G D out side e).length + j, by rw [List.length_append]; wr_omega,
+            by rw [List.length_append]; wr_omega, by wr_omega, ?_, ?_⟩
           · rw [List.getElem_append_left hi]; exact hxi
-          · rw [List.getElem_append_right (by omega)]; simp only [Nat.add_sub_cancel_left]; exact hyj
+          · rw [List.getElem_append_right (by wr_omega)]; simp only [Nat.add_sub_cancel_left]; exact hyj
         · -- Both in `rest`!
           obtain ⟨i, j, hi, hj, hlt, hxi, hyj⟩ :=
             ih_es (fun e' he' => hsub e' (List.mem_cons_of_mem _ he')) h2
           refine ⟨(edgeBlock G D out side e).length + i, (edgeBlock G D out side e).length + j,
-            by rw [List.length_append]; omega, by rw [List.length_append]; omega, by omega, ?_, ?_⟩
-          · rw [List.getElem_append_right (by omega)]; simp only [Nat.add_sub_cancel_left]; exact hxi
-          · rw [List.getElem_append_right (by omega)]; simp only [Nat.add_sub_cancel_left]; exact hyj
+            by rw [List.length_append]; wr_omega, by rw [List.length_append]; wr_omega, by wr_omega, ?_, ?_⟩
+          · rw [List.getElem_append_right (by wr_omega)]; simp only [Nat.add_sub_cancel_left]; exact hxi
+          · rw [List.getElem_append_right (by wr_omega)]; simp only [Nat.add_sub_cancel_left]; exact hyj
     exact hmap_prec (outExt G D out side u) (fun _ h => h) hprec
 
 /-- Helper: if `l = p ++ m ++ s` and `Precedes m x y`, then `Precedes l x y`. -/
 private theorem precedes_of_sublist_mid {α : Type*} {p m s : List α} {x y : α}
     (h : Precedes m x y) : Precedes (p ++ m ++ s) x y := by
   obtain ⟨i, j, hi, hj, hlt, hxi, hyj⟩ := h
-  refine ⟨p.length + i, p.length + j, by simp; omega, by simp; omega, by omega, ?_, ?_⟩
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+  refine ⟨p.length + i, p.length + j, by simp; wr_omega, by simp; wr_omega, by wr_omega, ?_, ?_⟩
+  · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
     simp only [Nat.add_sub_cancel_left]; exact hxi
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+  · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
     simp only [Nat.add_sub_cancel_left]; exact hyj
 
 /-- Helper: if `x ∈ l₁` and `y ∈ l₂`, then `Precedes (l₁ ++ l₂) x y`. -/
@@ -2341,9 +2341,9 @@ private theorem precedes_of_mem_append {α : Type*} {l₁ l₂ : List α} {x y :
     (hx : x ∈ l₁) (hy : y ∈ l₂) : Precedes (l₁ ++ l₂) x y := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hy
-  refine ⟨i, l₁.length + j, by simp; omega, by simp; omega, by omega, ?_, ?_⟩
+  refine ⟨i, l₁.length + j, by simp; wr_omega, by simp; wr_omega, by wr_omega, ?_, ?_⟩
   · rw [List.getElem_append_left hi]
-  · rw [List.getElem_append_right (by omega)]; simp only [Nat.add_sub_cancel_left]
+  · rw [List.getElem_append_right (by wr_omega)]; simp only [Nat.add_sub_cancel_left]
 
 /-- Helper: if `x, y ∈ l` with `l.Nodup`, then `Precedes l x y` is transitive and irreflexive, and
 `Precedes (p ++ m ++ s) x y` restricts to `Precedes m x y` when `x, y ∈ m`. -/
@@ -2354,7 +2354,7 @@ private theorem precedes_iff_idx_lt {α : Type*} {l : List α} (hnd : l.Nodup)
   · rintro ⟨i', j', hi', hj', hlt, h1, h2⟩
     have hi_eq := (List.Nodup.getElem_inj_iff hnd).mp h1
     have hj_eq := (List.Nodup.getElem_inj_iff hnd).mp h2
-    omega
+    wr_omega
   · intro hlt; exact ⟨i, j, hi, hj, hlt, rfl, rfl⟩
 
 /-- Helper: `tourSubtree v` appears as a contiguous subinterval of `tourSubtree u` whenever
@@ -2412,17 +2412,17 @@ private theorem precedes_of_edgeBlock_order {D : DfsForest G} {out : ℕ → Lis
   apply precedes_of_sublist_mid
   rw [tourSubtree_unfold hout hG hn hu]
   obtain ⟨i, j, hi, hj, hlt, h1, h2⟩ := hprec
-  set es := outExt G D out side u
+  wr_set es := outExt G D out side u
   have hsplit : es = es.take i ++ [e₁] ++ (es.drop (i + 1)).take (j - i - 1) ++ [e₂] ++ es.drop (j + 1) := by
     have hA := (List.take_append_drop i es).symm
     rw [List.drop_eq_getElem_cons hi, h1] at hA
     have hB := (List.take_append_drop (j - i - 1) (es.drop (i + 1))).symm
-    have hj' : j - i - 1 < (es.drop (i + 1)).length := by simp; omega
+    have hj' : j - i - 1 < (es.drop (i + 1)).length := by simp; wr_omega
     rw [List.drop_eq_getElem_cons hj'] at hB
     have hget2 : (es.drop (i + 1))[j - i - 1]'hj' = e₂ := by
-      rw [List.getElem_drop]; convert h2 using 2; omega
+      rw [List.getElem_drop]; convert h2 using 2; wr_omega
     have hdrop2 : (es.drop (i + 1)).drop (j - i - 1 + 1) = es.drop (j + 1) := by
-      rw [List.drop_drop]; congr 1; omega
+      rw [List.drop_drop]; congr 1; wr_omega
     rw [hget2, hdrop2] at hB
     calc es = es.take i ++ e₁ :: es.drop (i + 1) := hA
       _ = es.take i ++ e₁ :: ((es.drop (i + 1)).take (j - i - 1) ++ e₂ :: es.drop (j + 1)) := by rw [← hB]
@@ -2482,7 +2482,7 @@ private theorem outDart_rules_of_common_anc {D : DfsForest G} {out : ℕ → Lis
       unfold outExt
       split_ifs
       · obtain ⟨i, j, hi, hj, hlt, hx, hy⟩ := hp
-        exact ⟨i, j, by simp; omega, by simp; omega, hlt,
+        exact ⟨i, j, by simp; wr_omega, by simp; wr_omega, hlt,
           by rw [List.getElem_append_left hi]; exact hx,
           by rw [List.getElem_append_left hj]; exact hy⟩
       · exact hp
@@ -2498,13 +2498,13 @@ private theorem outDart_rules_of_common_anc {D : DfsForest G} {out : ℕ → Lis
     · rcases h12_or_21 with h12 | h21
       · exfalso
         have := (outOrdered_rules hG hout hlr hunif hv h12 hret₁ hret₂).2.1 hs₁ hs₂
-        omega
+        wr_omega
       · exact precedes_of_edgeBlock_order hout hG hn hv (hprec_ext e₂ e₁ h21) hblk₂ hblk₁
     · rcases h12_or_21 with h12 | h21
       · exact precedes_of_edgeBlock_order hout hG hn hv (hprec_ext e₁ e₂ h12) hblk₁ hblk₂
       · exfalso
         have := (outOrdered_rules hG hout hlr hunif hv h21 hret₂ hret₁).2.2 hs₂ hs₁
-        omega
+        wr_omega
   -- Construct the LCA `v` by strong induction on `G.n - D.height u` starting at `u = w`!
   suffices ∀ k u, u < G.n → G.n - D.height u = k →
       D.Anc w u → D.Anc u (D.edgeSrc b₁) → D.Anc u (D.edgeSrc b₂) →
@@ -2545,7 +2545,7 @@ private theorem outDart_rules_of_common_anc {D : DfsForest G} {out : ℕ → Lis
           simp only [List.mem_append, List.mem_singleton]
           left; left; right
           rw [(tourSubtree_mem_and_nodup hout hG hn _ _ (by simp [extDst, he_lt, hdst_lt]) rfl).2]
-          refine ⟨b, by unfold extM; omega, Or.inl ⟨rfl, ?_⟩⟩
+          refine ⟨b, by unfold extM; wr_omega, Or.inl ⟨rfl, ?_⟩⟩
           simp only [extDst, extSrc, he_lt, hb, ↓reduceIte]
           exact extAnc_of_anc hG (D.edge_lt hG hb).1 he_anc
     obtain ⟨e₁, he₁_lt, he₁_src, hret₁, hblk₁, ht₁_anc, hf₁_eq⟩ := hex_edge b₁ hb₁ hbk₁ hu1 hlt_u1
@@ -2560,7 +2560,7 @@ private theorem outDart_rules_of_common_anc {D : DfsForest G} {out : ℕ → Lis
         have hstep : IsParent D.parentEdge D.edgeSrc u (D.edgeDst e₁) :=
           ⟨e₁, D.tree_parent e₁ he₁_lt ht, he₁_src⟩
         have hlt_n := D.height_lt_n hG hdst_lt
-        exact ih (G.n - D.height (D.edgeDst e₁)) (by omega) (D.edgeDst e₁) hdst_lt rfl
+        exact ih (G.n - D.height (D.edgeDst e₁)) (by wr_omega) (D.edgeDst e₁) hdst_lt rfl
           (Relation.ReflTransGen.tail hwu hstep) (ht₁_anc ht) (ht₂_anc ht)
     · exact ⟨u, hu, hwu, hu1, hu2, e₁, e₂,
         (outOrdered_perm D out side u).mem_iff.mpr ((hout.mem_iff u hu e₁).mpr ⟨he₁_lt, he₁_src⟩),
@@ -2588,17 +2588,17 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
       ¬ (Precedes L (inDart G D b₁) (outDart G D b₂) ∧
          Precedes L (outDart G D b₂) (outDart G D b₁) ∧
          Precedes L (outDart G D b₁) (inDart G D b₂)) := by
-  set L := tourSubtree G D out side (primaryRoot G D)
+  wr_set L := tourSubtree G D out side (primaryRoot G D)
   have hpr := primaryRoot_spec (D := D) hG hn
   have hL_nd : L.Nodup := (tourSubtree_perm hout hG hn).nodup_iff.mpr List.nodup_range
   -- Helper: `Precedes L` is irreflexive, asymmetric, transitive.
   have hprec_irrefl : ∀ x, ¬ Precedes L x x := by
     rintro x ⟨i, j, hi, hj, hlt, h1, h2⟩
-    have := (List.Nodup.getElem_inj_iff hL_nd).mp (h1.trans h2.symm); omega
+    have := (List.Nodup.getElem_inj_iff hL_nd).mp (h1.trans h2.symm); wr_omega
   have hprec_trans : ∀ {x y z}, Precedes L x y → Precedes L y z → Precedes L x z := by
     rintro x y z ⟨i₁, j₁, hi₁, hj₁, hlt₁, h1, h2⟩ ⟨i₂, j₂, hi₂, hj₂, hlt₂, h3, h4⟩
     have heq := (List.Nodup.getElem_inj_iff hL_nd).mp (h2.trans h3.symm)
-    exact ⟨i₁, j₂, hi₁, hj₂, by omega, h1, h4⟩
+    exact ⟨i₁, j₂, hi₁, hj₂, by wr_omega, h1, h4⟩
   have hprec_asym : ∀ {x y}, Precedes L x y → ¬ Precedes L y x :=
     fun h1 h2 => hprec_irrefl _ (hprec_trans h1 h2)
   -- Helper: for any `b` (back edge), find its unique child edge `c` of `a = D.edgeDst b` containing `src b`!
@@ -2620,8 +2620,8 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
       simp only [extDst, hc, ↓reduceIte]; exact extAnc_of_anc hG (D.edge_lt hG hb).1 hanc
     have hout_mem : outDart G D b ∈ tourSubtree G D out side (extDst G D c) := by
       rw [(tourSubtree_mem_and_nodup hout hG hn _ _ (by simp [extDst, hc, hdst_lt]) rfl).2]
-      exact ⟨b, by unfold extM; omega, Or.inl ⟨rfl, by simpa [extSrc, hb] using hanc_ext⟩⟩
-    have hc_ext : c < extM G D := by unfold extM; omega
+      exact ⟨b, by unfold extM; wr_omega, Or.inl ⟨rfl, by simpa [extSrc, hb] using hanc_ext⟩⟩
+    have hc_ext : c < extM G D := by unfold extM; wr_omega
     have hct_ext : extIsTree G D c = true := by simp [extIsTree, hc, hct]
     have hcsrc_ext : extSrc G D c = D.edgeDst b := by simp [extSrc, hc, hcsrc]
     obtain ⟨_, _, hR_mem, hL_mem⟩ := inRL_spec (side := side) hout hG hn hc_ext hct_ext
@@ -2697,13 +2697,13 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
     obtain ⟨hout₂, hin₂, hord₂R, hord₂L⟩ := hlocate b₂ c₂ hb₂ hbk₂ hc₂ hct₂ hcs₂ ha₂
     rcases hrel with rfl | hanc12
     · -- Case 1: `c₁ = c₂`!
-      have hc_ext : c₁ < extM G D := by unfold extM; omega
+      have hc_ext : c₁ < extM G D := by unfold extM; wr_omega
       have hct_ext : extIsTree G D c₁ = true := by simp [extIsTree, hc₁, hct₁]
       have hdst_lt := (D.edge_lt hG hc₁).2.1
       have hlt_h : D.height (D.edgeDst b₁) < D.height (D.edgeDst c₁) := by
-        rw [← hcs₁, D.tree_height_succ hG hc₁ hct₁]; omega
+        rw [← hcs₁, D.tree_height_succ hG hc₁ hct₁]; wr_omega
       have hlt_h2 : D.height (D.edgeDst b₂) < D.height (D.edgeDst c₁) := by
-        rw [← hcs₂, D.tree_height_succ hG hc₁ hct₁]; omega
+        rw [← hcs₂, D.tree_height_succ hG hc₁ hct₁]; wr_omega
       have hrules := outDart_rules_of_common_anc hout hG hn hlr hunif hb₁ hbk₁ hb₂ hbk₂ hne_b
         hdst_lt ha₁ ha₂ hlt_h hlt_h2
       have hrules' := outDart_rules_of_common_anc hout hG hn hlr hunif hb₂ hbk₂ hb₁ hbk₁ hne_b.symm
@@ -2726,15 +2726,15 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
           have hlt_ij : i < j := by
             have hLnd := hL_nd
             rw [hL'] at hLnd hpin
-            have h1 : (p' ++ seg ++ s')[p'.length + i]'(by simp; omega) = inDart G D bx := by
-              rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+            have h1 : (p' ++ seg ++ s')[p'.length + i]'(by simp; wr_omega) = inDart G D bx := by
+              rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
               simp only [Nat.add_sub_cancel_left]; exact hxi
-            have h2 : (p' ++ seg ++ s')[p'.length + j]'(by simp; omega) = inDart G D by_ := by
-              rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by omega)]
+            have h2 : (p' ++ seg ++ s')[p'.length + j]'(by simp; wr_omega) = inDart G D by_ := by
+              rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by wr_omega)]
               simp only [Nat.add_sub_cancel_left]; exact hyj
             rw [← h1, ← h2] at hpin
             have := (precedes_iff_idx_lt hLnd _ _).mp hpin
-            omega
+            wr_omega
           exact ⟨i, j, hi, hj, hlt_ij, hxi, hyj⟩
         have hbo_nd_mem := backOrder_spec (side := side) hout hG hn _ (extDst G D c₁) (by simp [extDst, hc₁, hdst_lt]) rfl
         have hinj_in : ∀ a ∈ (backOrder G D out side (extDst G D c₁)).reverse.filter
@@ -2745,9 +2745,9 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
           intro a ha b hb heq
           have ha_m := (hbo_nd_mem.2 a).mp (List.mem_reverse.mp (List.mem_filter.mp ha).1)
           have hb_m := (hbo_nd_mem.2 b).mp (List.mem_reverse.mp (List.mem_filter.mp hb).1)
-          have d1 := (dart_props (D := D) hG hn (e := a) (by unfold extM; omega)).2.2.2.1
-          have d2 := (dart_props (D := D) hG hn (e := b) (by unfold extM; omega)).2.2.2.1
-          omega
+          have d1 := (dart_props (D := D) hG hn (e := a) (by unfold extM; wr_omega)).2.2.2.1
+          have d2 := (dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)).2.2.2.1
+          wr_omega
         have hmap_prec : Precedes (((backOrder G D out side (extDst G D c₁)).reverse.filter
             (fun b => D.edgeDst b == extSrc G D c₁ && side b == s)).map (inDart G D))
             (inDart G D bx) (inDart G D by_) := by
@@ -2813,7 +2813,7 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
         · exact hprec_asym h34 (hrev_in b₁ b₂ true hb₁ hb₂ hf1 hf2 h12)
         · exact hprec_asym h34 (hrev_in b₂ b₁ true hb₂ hb₁ hf2 hf1 h12)
     · -- Case 2: `D.Anc (D.edgeDst c₁) (D.edgeSrc c₂)`!
-      have hc₂_ext : c₂ < extM G D := by unfold extM; omega
+      have hc₂_ext : c₂ < extM G D := by unfold extM; wr_omega
       have hct₂_ext : extIsTree G D c₂ = true := by simp [extIsTree, hc₂, hct₂]
       have hdst₂_lt := (D.edge_lt hG hc₂).2.1
       have hblk₂_sub : ∃ p s, tourSubtree G D out side (extDst G D c₁) =
@@ -2831,7 +2831,7 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
         simp [List.flatMap_append, List.flatMap_cons, List.append_assoc]
       have hin₁_not_tour₁ : inDart G D b₁ ∉ tourSubtree G D out side (extDst G D c₁) := by
         intro hm
-        have hc₁_ext : c₁ < extM G D := by unfold extM; omega
+        have hc₁_ext : c₁ < extM G D := by unfold extM; wr_omega
         have hct₁_ext : extIsTree G D c₁ = true := by simp [extIsTree, hc₁, hct₁]
         obtain ⟨p, s, hL⟩ := edgeBlock_contiguous_root (side := side) hout hG hn hc₁_ext
         have hnd : (tourSubtree G D out side (primaryRoot G D)).Nodup := hL_nd
@@ -2857,16 +2857,16 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
         unfold edgeBlock; simp only [hct₂_ext, ↓reduceIte]
         cases hs2 : side b₂ <;> rw [hs2] at hin₂ <;> simp at hin₂ ⊢ <;> simp [hin₂]
       have hin₁_mem_L : inDart G D b₁ ∈ L :=
-        (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.1)
+        (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.1)
       have hout₁_mem_L : outDart G D b₁ ∈ L :=
-        (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).1)
+        (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).1)
       have hin₁_side_blk₂ : ∀ d ∈ edgeBlock G D out side c₂,
           (side b₁ = true → Precedes L (inDart G D b₁) d) ∧
           (side b₁ = false → Precedes L d (inDart G D b₁)) := by
         intro d hd
         obtain ⟨p₂, s₂, hsub⟩ := hblk₂_sub
         have hd_t1 : d ∈ tourSubtree G D out side (extDst G D c₁) := by rw [hsub]; simp [hd]
-        have hc₁_ext : c₁ < extM G D := by unfold extM; omega
+        have hc₁_ext : c₁ < extM G D := by unfold extM; wr_omega
         have hct₁_ext : extIsTree G D c₁ = true := by simp [extIsTree, hc₁, hct₁]
         obtain ⟨p₁, s₁, hL⟩ := edgeBlock_contiguous_root (side := side) hout hG hn hc₁_ext
         refine ⟨fun hs1 => ?_, fun hs1 => ?_⟩
@@ -2890,30 +2890,30 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
           simp only [List.mem_append, List.mem_singleton] at hout₁_in
           rcases hout₁_in with (((hr | heq) | ht) | heq) | hl
           · obtain ⟨b', hb', _, _, _, _, heq⟩ := (inRL_spec (side := side) hout hG hn hc₂_ext hct₂_ext).2.2.1 _ |>.mp hr
-            have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
-            have d2 := (dart_props (D := D) hG hn (e := b') (by unfold extM; omega)).2.2.2.1
-            have : b₁ = b' := by omega
-            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.2.1
-          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
+            have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
+            have d2 := (dart_props (D := D) hG hn (e := b') (by unfold extM; wr_omega)).2.2.2.1
+            have : b₁ = b' := by wr_omega
+            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.2.1
+          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
             have d2 := (dart_props hG hn hc₂_ext).2.2.1
-            have : b₁ = c₂ := by omega
+            have : b₁ = c₂ := by wr_omega
             subst this; rw [hct₂] at hbk₁; cases hbk₁
           · exact ht
-          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
+          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
             have d2 := (dart_props hG hn hc₂_ext).2.2.2.1
-            have : b₁ = c₂ := by omega
+            have : b₁ = c₂ := by wr_omega
             subst this; rw [hct₂] at hbk₁; cases hbk₁
           · obtain ⟨b', hb', _, _, _, _, heq⟩ := (inRL_spec (side := side) hout hG hn hc₂_ext hct₂_ext).2.2.2 _ |>.mp hl
-            have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
-            have d2 := (dart_props (D := D) hG hn (e := b') (by unfold extM; omega)).2.2.2.1
-            have : b₁ = b' := by omega
-            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.2.1
+            have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
+            have d2 := (dart_props (D := D) hG hn (e := b') (by unfold extM; wr_omega)).2.2.2.1
+            have : b₁ = b' := by wr_omega
+            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.2.1
         have ha₁₂ : D.Anc (D.edgeDst c₂) (D.edgeSrc b₁) := by
           obtain ⟨e', he', ⟨heq, hanc'⟩ | ⟨heq, _, _⟩ | ⟨heq, _, _, _⟩⟩ :=
             ((tourSubtree_mem_and_nodup hout hG hn _ _ (by simp [extDst, hc₂, hdst₂_lt]) rfl).2 _).mp hout₁_tour₂
-          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
+          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
             have d2 := (dart_props hG hn he').2.2.1
-            have : b₁ = e' := by omega
+            have : b₁ = e' := by wr_omega
             subst this
             simp only [extDst, extSrc, hc₂, hb₁, ↓reduceIte] at hanc'
             have hconv : ∀ v < G.n, ExtAnc G D (D.edgeDst c₂) v → D.Anc (D.edgeDst c₂) v := by
@@ -2935,7 +2935,7 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
                     unfold extDepth DfsForest.root; rw [hh0]; simp [DfsForest.rootAux]
                   have hc2_d := extTree_depth_succ hG hn hc₂_ext hct₂_ext
                   simp only [extDst, hc₂, ↓reduceIte] at hc2_d
-                  rw [hx_pr, hpr_d] at hd1; omega
+                  rw [hx_pr, hpr_d] at hd1; wr_omega
                 have hpe_D : D.parentEdge y = some e := by
                   unfold extParentEdge at hpe
                   cases hp : D.parentEdge y with
@@ -2944,28 +2944,28 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
                     rw [hp] at hpe
                     cases hj : (extraRoots G D).idxOf? y with
                     | none => rw [hj] at hpe; cases hpe
-                    | some j => rw [hj] at hpe; have := Option.some.inj hpe; omega
+                    | some j => rw [hj] at hpe; have := Option.some.inj hpe; wr_omega
                 have hsrc_D : D.edgeSrc e = x := by simpa [extSrc, hye] using hsrc
                 exact Relation.ReflTransGen.tail (ih (hsrc_D ▸ (D.edge_lt hG hye).1)) ⟨e, hpe_D, hsrc_D⟩
             exact hconv (D.edgeSrc b₁) (D.edge_lt hG hb₁).1 hanc'
-          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
+          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
             have d2 := (dart_props hG hn he').2.2.2.1
-            have : b₁ = e' := by omega
-            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.2.1
-          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.1
+            have : b₁ = e' := by wr_omega
+            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.2.1
+          · have d1 := (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.1
             have d2 := (dart_props hG hn he').2.2.2.1
-            have : b₁ = e' := by omega
-            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.2.2.2.1
+            have : b₁ = e' := by wr_omega
+            subst this; exact absurd heq (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.2.2.2.1
         have hret_lt : retH D b₁ < retH D b₂ := by
           unfold retH
           rw [← hcs₁, ← hcs₂]
           have h1 := D.tree_height_succ hG hc₁ hct₁
           have h2 := D.anc_height_le hG (D.edge_lt hG hc₂).1 hanc12
-          omega
+          wr_omega
         have hlt_w2 : D.height (D.edgeDst b₂) < D.height (D.edgeDst c₂) := by
-          rw [← hcs₂, D.tree_height_succ hG hc₂ hct₂]; omega
+          rw [← hcs₂, D.tree_height_succ hG hc₂ hct₂]; wr_omega
         have hlt_w1 : D.height (D.edgeDst b₁) < D.height (D.edgeDst c₂) := by
-          unfold retH at hret_lt; omega
+          unfold retH at hret_lt; wr_omega
         have hrules := outDart_rules_of_common_anc hout hG hn hlr hunif hb₁ hbk₁ hb₂ hbk₂ hne_b
           hdst₂_lt ha₁₂ ha₂ hlt_w1 hlt_w2
         have hrules' := outDart_rules_of_common_anc hout hG hn hlr hunif hb₂ hbk₂ hb₁ hbk₁ hne_b.symm
@@ -3041,8 +3041,8 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
             (Or.inr h21) hc.symm
         · -- Disjoint blocks `edgeBlock c₁` and `edgeBlock c₂`!
           intro hcross
-          have hc₁_ext : c₁ < extM G D := by unfold extM; omega
-          have hc₂_ext : c₂ < extM G D := by unfold extM; omega
+          have hc₁_ext : c₁ < extM G D := by unfold extM; wr_omega
+          have hc₂_ext : c₂ < extM G D := by unfold extM; wr_omega
           have hct₁_ext : extIsTree G D c₁ = true := by simp [extIsTree, hc₁, hct₁]
           have hct₂_ext : extIsTree G D c₂ = true := by simp [extIsTree, hc₂, hct₂]
           obtain ⟨hout₁, hin₁, _, _⟩ := hlocate b₁ c₁ hb₁ hbk₁ hc₁ hct₁ hcs₁ ha₁
@@ -3077,9 +3077,9 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
                     have hh0 : D.height (primaryRoot G D) = 0 := by
                       have hs := D.parentEdge_spec _ hpr_s.1; rw [hpr_s.2.1] at hs; exact hs
                     unfold extDepth DfsForest.root; rw [hh0]; simp [DfsForest.rootAux]
-                  have hcd := extTree_depth_succ (D := D) hG hn (e := c) (by unfold extM; omega) (by simp [extIsTree, hc, hct])
+                  have hcd := extTree_depth_succ (D := D) hG hn (e := c) (by unfold extM; wr_omega) (by simp [extIsTree, hc, hct])
                   simp only [extDst, hc, ↓reduceIte] at hcd
-                  rw [ha_pr, hpr_d] at hd1; omega
+                  rw [ha_pr, hpr_d] at hd1; wr_omega
                 have hpe_D : D.parentEdge b = some e := by
                   unfold extParentEdge at hpe
                   cases hp : D.parentEdge b with
@@ -3088,7 +3088,7 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
                     rw [hp] at hpe
                     cases hj : (extraRoots G D).idxOf? b with
                     | none => rw [hj] at hpe; cases hpe
-                    | some j => rw [hj] at hpe; have := Option.some.inj hpe; omega
+                    | some j => rw [hj] at hpe; have := Option.some.inj hpe; wr_omega
                 have hsrc_D : D.edgeSrc e = a := by simpa [extSrc, hye] using hsrc
                 exact Relation.ReflTransGen.tail (ih (hsrc_D ▸ (D.edge_lt hG hye).1)) ⟨e, hpe_D, hsrc_D⟩
             have hno_common : ∀ x < G.n, ¬ (ExtAnc G D (extDst G D c₁) x ∧ ExtAnc G D (extDst G D c₂) x) := by
@@ -3128,8 +3128,8 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
               simp only [List.mem_append, List.mem_singleton] at hd
               rcases hd with (((hr | rfl) | ht) | rfl) | hl
               · obtain ⟨b, hb, _, hanc, _, _, rfl⟩ := (inRL_spec (side := side) hout hG hn hc hct).2.2.1 _ |>.mp hr
-                rw [(dart_props (D := D) hG hn (e := b) (by unfold extM; omega)).2.2.2.1]
-                exact ⟨by unfold extM; omega, Or.inr (by simpa [extSrc, hb] using hanc)⟩
+                rw [(dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)).2.2.2.1]
+                exact ⟨by unfold extM; wr_omega, Or.inr (by simpa [extSrc, hb] using hanc)⟩
               · rw [(dart_props hG hn hc).2.2.1]; exact ⟨hc, Or.inl rfl⟩
               · have hdst_lt := (extEdge_props hG hn hc).2.1
                 obtain ⟨e', he', ⟨rfl, hanc⟩ | ⟨rfl, hanc, hne_d⟩ | ⟨rfl, _, _, hanc⟩⟩ :=
@@ -3151,8 +3151,8 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
                 · rw [(dart_props hG hn he').2.2.2.1]; exact ⟨he', Or.inr hanc⟩
               · rw [(dart_props hG hn hc).2.2.2.1]; exact ⟨hc, Or.inl rfl⟩
               · obtain ⟨b, hb, _, hanc, _, _, rfl⟩ := (inRL_spec (side := side) hout hG hn hc hct).2.2.2 _ |>.mp hl
-                rw [(dart_props (D := D) hG hn (e := b) (by unfold extM; omega)).2.2.2.1]
-                exact ⟨by unfold extM; omega, Or.inr (by simpa [extSrc, hb] using hanc)⟩
+                rw [(dart_props (D := D) hG hn (e := b) (by unfold extM; wr_omega)).2.2.2.1]
+                exact ⟨by unfold extM; wr_omega, Or.inr (by simpa [extSrc, hb] using hanc)⟩
             obtain ⟨hd_lt, h1⟩ := hblk_anc c₁ hc₁_ext hct₁_ext hd₁
             obtain ⟨_, h2⟩ := hblk_anc c₂ hc₂_ext hct₂_ext hd₂
             rcases h1 with heq1 | ha1' <;> rcases h2 with heq2 | ha2'
@@ -3173,12 +3173,12 @@ private theorem tourSubtree_nonCrossing {D : DfsForest G} {out : ℕ → List �
           have hhi₂_blk : hiDart b₂ ∈ edgeBlock G D out side c₂ := by dsimp only [hiDart]; split_ifs <;> assumption
           have hlo₁_L : loDart b₁ ∈ L := by
             dsimp only [loDart]; split_ifs
-            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.1)
-            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).1)
+            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.1)
+            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).1)
           have hhi₁_L : hiDart b₁ ∈ L := by
             dsimp only [hiDart]; split_ifs
-            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).1)
-            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; omega)).2.1)
+            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).1)
+            · exact (tourSubtree_perm hout hG hn).symm.subset (List.mem_range.mpr (dart_props (D := D) hG hn (e := b₁) (by unfold extM; wr_omega)).2.1)
           have hlo₁_not : loDart b₁ ∉ edgeBlock G D out side c₂ := by
             dsimp only [loDart]; split_ifs
             · exact hdisj _ hin₁_blk
@@ -3246,9 +3246,9 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
   by_cases hn1 : G.n ≤ 1
   · simp only [buildRotSystem, hn1, ↓reduceIte]
     exact trivialRotSystem_spec hG hn1
-  · have hn2 : 2 ≤ G.n := by omega
-    have hn0 : 0 < G.n := by omega
-    set R := buildRotSystem G D out side
+  · have hn2 : 2 ≤ G.n := by wr_omega
+    have hn0 : 0 < G.n := by wr_omega
+    wr_set R := buildRotSystem G D out side
     obtain ⟨hV, hC, hbn, hbm⟩ := buildRotSystem_valid_contains hout hG hn2
     refine ⟨hC, ?_, hbn, hbm⟩
     have hR_n : R.n' = G.n := by simp [R, buildRotSystem, hn1]
@@ -3294,14 +3294,14 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
       intro u hu v hv
       exact (hsym _ _ (hreach_root u (hR_n ▸ hu))).trans (hreach_root v (hR_n ▸ hv))
     -- Augmented Euler tour `L := tourSubtree (primaryRoot G D)`.
-    set L := tourSubtree G D out side (primaryRoot G D)
+    wr_set L := tourSubtree G D out side (primaryRoot G D)
     have hL_perm : L.Perm (List.range (2 * R.m')) := by
       rw [hR_m]; exact tourSubtree_perm hout hG hn0
     have hL_len : L.length = 2 * R.m' := by rw [hL_perm.length_eq, List.length_range]
     have hL_nd : L.Nodup := hL_perm.nodup_iff.mpr List.nodup_range
     -- Bijection `eL : Fin (2 * R.m') ≃ Fin (2 * R.m')` sending `i ↦ L[i]`.
     let fL : Fin (2 * R.m') → Fin (2 * R.m') := fun i =>
-      ⟨L[i.1]'(by omega), List.mem_range.mp (hL_perm.subset (List.getElem_mem _))⟩
+      ⟨L[i.1]'(by wr_omega), List.mem_range.mp (hL_perm.subset (List.getElem_mem _))⟩
     have hfL_bij : Function.Bijective fL :=
       (Finite.injective_iff_bijective).mp fun i j hij => Fin.ext <|
         (List.Nodup.getElem_inj_iff hL_nd).mp (congrArg Fin.val hij)
@@ -3315,7 +3315,7 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
       split_ifs with h1 h2
       · rfl
       · exfalso; rw [twin_div_two] at h2; exact h1 h2
-      · apply Fin.ext; dsimp only [twin]; split_ifs <;> omega
+      · apply Fin.ext; dsimp only [twin]; split_ifs <;> wr_omega
     have hτ_inv : Function.Involutive τ := fun i => by
       dsimp only [τ]; rw [Equiv.apply_symm_apply, hτDart_inv, Equiv.symm_apply_apply]
     -- Count non-fixed points of `τ`: `2 * k` where `k = back-edge count` and `R.n' + k = R.m' + 1`!
@@ -3354,17 +3354,17 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
       have hS_tree_len : S_tree.card = ((List.range (extM G D)).filter (extIsTree G D)).length := by
         rw [← List.toFinset_card_of_nodup (List.nodup_range.filter _)]
         congr 1; ext e; simp [S_tree]
-      omega
-    set k := ((List.range (extM G D)).filter (fun e => !extIsTree G D e)).length
+      wr_omega
+    wr_set k := ((List.range (extM G D)).filter (fun e => !extIsTree G D e)).length
     have hk_sum : R.n' + k = R.m' + 1 := by
       have hlen_part : ∀ (l : List ℕ) (p : ℕ → Bool),
           (l.filter p).length + (l.filter (fun x => !p x)).length = l.length := by
         intro l p; induction l with
         | nil => rfl
-        | cons a t ih => cases hp : p a <;> simp [hp] <;> omega
+        | cons a t ih => cases hp : p a <;> simp [hp] <;> wr_omega
       have hlp := hlen_part (List.range (extM G D)) (extIsTree G D)
       rw [List.length_range] at hlp
-      omega
+      wr_omega
     have hnf : Nat.card { i : Fin (2 * R.m') // τ i ≠ i } = 2 * k := by
       have hbij1 : { i : Fin (2 * R.m') // τ i ≠ i } ≃ { d : Fin (2 * R.m') // τDart d ≠ d } :=
         { toFun := fun ⟨i, hi⟩ => ⟨eL i, fun h => hi (by dsimp [τ]; rw [h, Equiv.symm_apply_apply])⟩
@@ -3387,7 +3387,7 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
         · intro d hd
           simp only [S_nf, Finset.mem_filter, Finset.mem_univ, true_and] at hd
           simp only [Finset.mem_product, S_bk, Finset.mem_filter, Finset.mem_range, Finset.mem_univ, and_true]
-          refine ⟨by omega, ?_⟩
+          refine ⟨by wr_omega, ?_⟩
           cases ht : extIsTree G D (d.1 / 2)
           · rfl
           · exfalso; exact hd (by simp [τDart, ht])
@@ -3395,29 +3395,29 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
           have h1 : d₁.1 / 2 = d₂.1 / 2 := congrArg Prod.fst heq
           have h2 : (d₁.1 % 2 == 1) = (d₂.1 % 2 == 1) := congrArg Prod.snd heq
           apply Fin.ext
-          by_cases hm : d₁.1 % 2 = 1 <;> simp [hm] at h2 <;> omega
+          by_cases hm : d₁.1 % 2 = 1 <;> simp [hm] at h2 <;> wr_omega
         · rintro ⟨e, b⟩ heb
           simp only [Finset.mem_product, S_bk, Finset.mem_filter, Finset.mem_range, Finset.mem_univ, and_true] at heb
           have hbk : extIsTree G D e = false := by cases h : extIsTree G D e <;> simp_all
-          refine ⟨⟨2 * e + b.toNat, by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega⟩, ?_, ?_⟩
+          refine ⟨⟨2 * e + b.toNat, by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> wr_omega⟩, ?_, ?_⟩
           · simp only [S_nf, Finset.mem_filter, Finset.mem_univ, true_and]
-            have hdiv : (2 * e + b.toNat) / 2 = e := by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega
+            have hdiv : (2 * e + b.toNat) / 2 = e := by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> wr_omega
             intro hEq
             have hval := congrArg Fin.val hEq
             simp only [τDart, hdiv, hbk, Bool.false_eq_true, ↓reduceIte, twin] at hval
-            split_ifs at hval <;> omega
-          · refine Prod.ext (by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega) ?_
+            split_ifs at hval <;> wr_omega
+          · refine Prod.ext (by cases b <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> wr_omega) ?_
             cases b
             · simp
-            · have : (2 * e + 1) % 2 = 1 := by omega
+            · have : (2 * e + 1) % 2 = 1 := by wr_omega
               simp [this]
       rw [hSnf_eq, hcard_prod, Finset.card_product, hSbk_eq]
-      change k * 2 = 2 * k; omega
+      change k * 2 = 2 * k; wr_omega
     -- Verify `NonCrossing τ` from `tourSubtree_nonCrossing`!
     have hnc : NonCrossing τ := by
       intro a b h1 h2 h3
-      have ha_nf : τ a ≠ a := fun h => by rw [h] at h2; omega
-      have hb_nf : τ b ≠ b := fun h => by rw [h] at h3; omega
+      have ha_nf : τ a ≠ a := fun h => by rw [h] at h2; wr_omega
+      have hb_nf : τ b ≠ b := fun h => by rw [h] at h3; wr_omega
       have ha_bk : extIsTree G D ((eL a).1 / 2) = false := by
         cases ht : extIsTree G D ((eL a).1 / 2)
         · rfl
@@ -3426,8 +3426,8 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
         cases ht : extIsTree G D ((eL b).1 / 2)
         · rfl
         · exfalso; exact hb_nf (by dsimp [τ, τDart]; simp [ht])
-      set b₁ := (eL a).1 / 2
-      set b₂ := (eL b).1 / 2
+      wr_set b₁ := (eL a).1 / 2
+      wr_set b₂ := (eL b).1 / 2
       have hb₁_lt : b₁ < G.m := by by_contra hge; simp [extIsTree, hge] at ha_bk
       have hb₂_lt : b₂ < G.m := by by_contra hge; simp [extIsTree, hge] at hb_bk
       have hb₁_f : D.isTree b₁ = false := by simp [extIsTree, hb₁_lt] at ha_bk; exact ha_bk
@@ -3436,17 +3436,17 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
         dsimp only [τ]; rw [Equiv.apply_symm_apply]; dsimp only [τDart]; rw [ha_bk]; rfl
       have hτb_val : (eL (τ b)).1 = twin (eL b).1 := by
         dsimp only [τ]; rw [Equiv.apply_symm_apply]; dsimp only [τDart]; rw [hb_bk]; rfl
-      have hp1 : Precedes L (eL a).1 (eL b).1 := ⟨a.1, b.1, by omega, by omega, h1, rfl, rfl⟩
+      have hp1 : Precedes L (eL a).1 (eL b).1 := ⟨a.1, b.1, by wr_omega, by wr_omega, h1, rfl, rfl⟩
       have hp2 : Precedes L (eL b).1 (twin (eL a).1) :=
-        ⟨b.1, (τ a).1, by omega, by omega, h2, rfl, hτa_val⟩
+        ⟨b.1, (τ a).1, by wr_omega, by wr_omega, h2, rfl, hτa_val⟩
       have hp3 : Precedes L (twin (eL a).1) (twin (eL b).1) :=
-        ⟨(τ a).1, (τ b).1, by omega, by omega, h3, hτa_val, hτb_val⟩
-      have dp₁ := dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; omega)
-      have dp₂ := dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; omega)
+        ⟨(τ a).1, (τ b).1, by wr_omega, by wr_omega, h3, hτa_val, hτb_val⟩
+      have dp₁ := dart_props (D := D) hG hn0 (e := b₁) (by unfold extM; wr_omega)
+      have dp₂ := dart_props (D := D) hG hn0 (e := b₂) (by unfold extM; wr_omega)
       have hca : (eL a).1 = outDart G D b₁ ∨ (eL a).1 = inDart G D b₁ := by
-        have := dp₁.2.2.1; have := dp₁.2.2.2.1; have := dp₁.2.2.2.2.1; omega
+        have := dp₁.2.2.1; have := dp₁.2.2.2.1; have := dp₁.2.2.2.2.1; wr_omega
       have hcb : (eL b).1 = outDart G D b₂ ∨ (eL b).1 = inDart G D b₂ := by
-        have := dp₂.2.2.1; have := dp₂.2.2.2.1; have := dp₂.2.2.2.2.1; omega
+        have := dp₂.2.2.1; have := dp₂.2.2.2.1; have := dp₂.2.2.2.2.1; wr_omega
       have hnc_tour := tourSubtree_nonCrossing hout hG hn0 hlr hunif b₁ b₂ hb₁_lt hb₁_f hb₂_lt hb₂_f
       rcases hca with ha_eq | ha_eq <;> rcases hcb with hb_eq | hb_eq
       · rw [ha_eq, hb_eq] at hp1 hp2 hp3
@@ -3463,11 +3463,11 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
         exact hnc_tour.2.1 ⟨hp1, hp2, hp3⟩
     -- Verify `hstep`: `R.nextDart (twin L[i]) = L[cycSucc (τ i)]`!
     have hstep : ∀ i : Fin (2 * R.m'),
-        R.nextDart (twin (L[i.1]'(by omega))) =
-          L[(cycSucc (by omega : 0 < 2 * R.m') (τ i)).1]'(by omega) := by
+        R.nextDart (twin (L[i.1]'(by wr_omega))) =
+          L[(cycSucc (by wr_omega : 0 < 2 * R.m') (τ i)).1]'(by wr_omega) := by
       have hpr := primaryRoot_spec (D := D) hG hn0
       obtain ⟨hL_adj, hL_nil, hL_ends⟩ := tourSubtree_adjStep hout hG hn2 _ (primaryRoot G D) hpr.1 rfl
-      have hL_ne : L ≠ [] := List.ne_nil_of_length_pos (by omega)
+      have hL_ne : L ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       have hrot_pr : rotAt G D out side (primaryRoot G D) =
           (outExt G D out side (primaryRoot G D)).flatMap (edgeRot G D out side) := by
         unfold rotAt
@@ -3493,26 +3493,26 @@ public theorem buildRotSystem_spec (hG : G.IsSimple) {D : DfsForest G} {out : �
         dsimp only [RotationSystem.nextDart]
         rw [horig, hR_rot _ hpr.1, nextInList_last (rotAt_spec hout hG hn2 hpr.1).1]
       have hstep_ent : ∀ j : Fin (2 * R.m'),
-          R.nextDart (enterDart G D (L[j.1]'(by omega))) =
-            L[(cycSucc (by omega : 0 < 2 * R.m') j).1]'(by omega) := by
+          R.nextDart (enterDart G D (L[j.1]'(by wr_omega))) =
+            L[(cycSucc (by wr_omega : 0 < 2 * R.m') j).1]'(by wr_omega) := by
         intro j
         by_cases hj : j.1 + 1 < 2 * R.m'
         · have hmod : (j.1 + 1) % (2 * R.m') = j.1 + 1 := Nat.mod_eq_of_lt hj
           have hjL : j.1 + 1 < L.length := by rw [hL_len]; exact hj
           dsimp only [cycSucc]; simp only [hmod]
           exact hL_adj j.1 hjL
-        · have hj_eq : j.1 = L.length - 1 := by omega
+        · have hj_eq : j.1 = L.length - 1 := by wr_omega
           have hmod : (j.1 + 1) % (2 * R.m') = 0 := by
-            rw [show j.1 + 1 = 2 * R.m' by omega, Nat.mod_self]
+            rw [show j.1 + 1 = 2 * R.m' by wr_omega, Nat.mod_self]
           dsimp only [cycSucc]; simp only [hmod]
-          have hlast_eq : L[j.1]'(by omega) = L.getLast hL_ne := by
+          have hlast_eq : L[j.1]'(by wr_omega) = L.getLast hL_ne := by
             rw [List.getLast_eq_getElem hL_ne]; congr 1
-          have hhead_eq : L[0]'(by omega) = L.head hL_ne := (List.head_eq_getElem hL_ne).symm
+          have hhead_eq : L[0]'(by wr_omega) = L.head hL_ne := (List.head_eq_getElem hL_ne).symm
           rw [hlast_eq, hhead_eq]; exact hL_wrap
       intro i
       -- Key identity: `twin L[i] = enterDart L[τ i]`!
-      have htw_eq : twin (L[i.1]'(by omega)) = enterDart G D (L[(τ i).1]'(by omega)) := by
-        have hτ_val : L[(τ i).1]'(by omega) = (τDart (eL i)).1 := by
+      have htw_eq : twin (L[i.1]'(by wr_omega)) = enterDart G D (L[(τ i).1]'(by wr_omega)) := by
+        have hτ_val : L[(τ i).1]'(by wr_omega) = (τDart (eL i)).1 := by
           have := congrArg Fin.val (Equiv.apply_symm_apply eL (τDart (eL i)))
           exact this
         rw [hτ_val]
@@ -3546,7 +3546,7 @@ public theorem embedsIn_sphere_of_hasLRPartition (hG : G.IsSimple) (D : DfsFores
           (fun a b => by
             by_cases h : D.nestingDepth a ≤ D.nestingDepth b
             · simp [h]
-            · have h2 : D.nestingDepth b ≤ D.nestingDepth a := by omega
+            · have h2 : D.nestingDepth b ≤ D.nestingDepth a := by wr_omega
               simp [h2])
         exact List.Pairwise.imp (fun h => of_decide_eq_true h) hp }
   -- Run the constraint solver `solveAll D out`! By completeness, it succeeds and produces a

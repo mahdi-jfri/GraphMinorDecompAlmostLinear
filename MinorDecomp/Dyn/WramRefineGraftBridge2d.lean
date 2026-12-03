@@ -138,24 +138,24 @@ lemma refGraft_buildUnbOne_spec
             b ∈ assocBlockages G VG D Tpref X C → AT.tree.parent b = some t →
             res.2.1.getD (S_base + bIdx) localCap = mX + ej)) := by
   intro D
-  set F := exploration G VG D Tpref X
-  set N_H := p1.numV + nBlk
+  wr_set F := exploration G VG D Tpref X
+  wr_set N_H := p1.numV + nBlk
   have hcomp_get0 : ∀ u < N_H, p1.compId.getD u 0 = p1.compId.getD u N_H := fun u hu => by
     rw [List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu),
       List.getD_eq_getElem _ _ (by rw [p1.hcompId_len]; exact hu)]
   have hexp_len : nTot ≤ p1.expOrd.length := by
     by_contra hlt_l
-    have h1 : (p1.expOrd.take nTot).length < nTot := by rw [List.length_take]; omega
+    have h1 : (p1.expOrd.take nTot).length < nTot := by rw [List.length_take]; wr_omega
     have hcard : (p1.expOrd.take nTot).toFinset.card = F.card := by
       have hset : (p1.expOrd.take nTot).toFinset = F.image nid := by
         ext s; simp only [List.mem_toFinset, p1.hexp_mem, Finset.mem_image, eq_comm]; rfl
       rw [hset, Finset.card_image_of_injective F hinj]
-    rw [List.toFinset_card_of_nodup p1.hexp_nd, ← p1.hnTot] at hcard; omega
+    rw [List.toFinset_card_of_nodup p1.hexp_nd, ← p1.hnTot] at hcard; wr_omega
   have hexp_in : ∀ i < nTot, ∃ x ∈ F, p1.expOrd.getD i 0 = nid x := fun i hi => by
     have hmem : p1.expOrd.getD i 0 ∈ p1.expOrd.take nTot := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
-      have hi' : i < (p1.expOrd.take nTot).length := by rw [List.length_take]; omega
-      have : (p1.expOrd.take nTot)[i]'hi' = p1.expOrd[i]'(by omega) := List.getElem_take
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
+      have hi' : i < (p1.expOrd.take nTot).length := by rw [List.length_take]; wr_omega
+      have : (p1.expOrd.take nTot)[i]'hi' = p1.expOrd[i]'(by wr_omega) := List.getElem_take
       rw [← this]; exact List.getElem_mem hi'
     obtain ⟨x, hxF, hx⟩ := (p1.hexp_mem _).mp hmem
     exact ⟨x, hxF, hx.symm⟩
@@ -173,19 +173,19 @@ lemma refGraft_buildUnbOne_spec
     obtain ⟨hi1, heq1⟩ := cn.hchain_expIdx_lt _ he1
     obtain ⟨hi2, heq2⟩ := cn.hchain_expIdx_lt _ he2
     have hnd_inj := List.nodup_iff_injective_getElem.mp p1.hexp_nd
-    have hget : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₁)]'(by rw [List.length_take]; omega) =
-        (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₂)]'(by rw [List.length_take]; omega) := by
+    have hget : (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₁)]'(by rw [List.length_take]; wr_omega) =
+        (p1.expOrd.take nTot)[cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₂)]'(by rw [List.length_take]; wr_omega) := by
       rw [List.getElem_take, List.getElem_take,
-        ← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega),
+        ← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega),
         ← heq1, ← heq2, hEq]
     have hidx_eq : cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₁) =
         cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₂) :=
       congrArg Fin.val (hnd_inj
-        (a₁ := ⟨cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₁), by rw [List.length_take]; omega⟩)
-        (a₂ := ⟨cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₂), by rw [List.length_take]; omega⟩) hget)
+        (a₁ := ⟨cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₁), by rw [List.length_take]; wr_omega⟩)
+        (a₂ := ⟨cn.expIdxOf (refGraftChainAt cn.cnNext (cn.compHead.getD cid 0) k₂), by rw [List.length_take]; wr_omega⟩) hget)
     rcases Nat.lt_or_gt_of_ne hne with hlt' | hgt'
-    · have := cn.hchain_strictDec cid hcid k₁ k₂ hlt' hk2; omega
-    · have := cn.hchain_strictDec cid hcid k₂ k₁ hgt' hk1; omega
+    · have := cn.hchain_strictDec cid hcid k₁ k₂ hlt' hk2; wr_omega
+    · have := cn.hchain_strictDec cid hcid k₂ k₁ hgt' hk1; wr_omega
   -- Helper: for an unblocked C, every entry in `cn` has `C` collected & unblocked
   have hC_props : ∀ cid (hcid : cid < p1.numComps) (C : Finset ℕ),
       (p1.eUnit ⟨cid, hcid⟩).1 = RefGraftUnit.unblocked C →
@@ -223,29 +223,29 @@ lemma refGraft_buildUnbOne_spec
     · right
       simp only [hex, ↓reduceDIte] at hget
       refine ⟨fun k' hk' hEq => hex ⟨k', hk', hEq⟩, ?_⟩
-      rw [hget, hinF ch]; split_ifs <;> omega
+      rw [hget, hinF ch]; split_ifs <;> wr_omega
   -- Induction on step ≤ cnt
   intro step; induction step with
   | zero =>
     intro _
     dsimp only [refGraftBuildOneTreeModel]
-    refine ⟨fun _ h => by omega, hs1, hs2, hs3, hs4, hs5, hs6, hs7, fun h => by omega,
+    refine ⟨fun _ h => by wr_omega, hs1, hs2, hs3, hs4, hs5, hs6, hs7, fun h => by wr_omega,
       fun _ _ _ => ⟨rfl, rfl, rfl, rfl⟩, fun _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ => rfl,
-      fun _ h => by omega⟩
+      fun _ h => by wr_omega⟩
   | succ step ih =>
     intro hstep
-    obtain ⟨hval_prev, hr1, hr2, hr3, hr4, hr5, hr6, hr7, _, hunt_u, hunt_e, hunt_p, hproc⟩ := ih (by omega)
+    obtain ⟨hval_prev, hr1, hr2, hr3, hr4, hr5, hr6, hr7, _, hunt_u, hunt_e, hunt_p, hproc⟩ := ih (by wr_omega)
     dsimp only [refGraftBuildOneTreeModel]
-    set cur := refGraftBuildOneTreeModel cap mX S_base localCap B p1.numV head cid
+    wr_set cur := refGraftBuildOneTreeModel cap mX S_base localCap B p1.numV head cid
       cn.cnNode cn.cnNext leftL rightL blL bagFlat inXL inF1 p1.inBlk p1.mapV p1.compId
       ifaceLen ifaceFlat step 0 st
-    set es := refGraftChainAt cn.cnNext head step
-    have hes_lt : es < cn.nCN := cn.hchain_lt cid hcid step (by omega)
+    wr_set es := refGraftChainAt cn.cnNext head step
+    have hes_lt : es < cn.nCN := cn.hchain_lt cid hcid step (by wr_omega)
     have hes_max : es < maxNodes := lt_of_lt_of_le hes_lt (le_trans cn.hnCN_le hmax)
-    have hes_u : mX + es < localCap := by omega
+    have hes_u : mX + es < localCap := by wr_omega
     obtain ⟨ts, htsF, hts_eq⟩ := hcnNode_inF es hes_lt
     have hts_C : (C ∩ AT.bag ts).Nonempty :=
-      ((cn.hunb_chain_iff cid hcid C hC ts).mp ⟨step, by omega, hts_eq⟩).2
+      ((cn.hunb_chain_iff cid hcid C hC ts).mp ⟨step, by wr_omega, hts_eq⟩).2
     have hts_notPref : ts ∉ Tpref := by
       have hmem_cn : ts ∈ compNodes G VG D Tpref X C := by
         simp only [compNodes, hunbC, ↓reduceIte, Finset.mem_union, Finset.mem_filter]
@@ -263,14 +263,14 @@ lemma refGraft_buildUnbOne_spec
       by_contra hge
       dsimp only [es, head] at htop
       by_cases heq_k : k' = step
-      · subst heq_k; omega
-      · have := cn.hchain_strictDec cid hcid step k' (by omega) hk'; omega
+      · subst heq_k; wr_omega
+      · have := cn.hchain_strictDec cid hcid step k' (by wr_omega) hk'; wr_omega
     -- Freshness of es in cur.2
     have hes_ne_prev : ∀ j < step, es ≠ refGraftChainAt cn.cnNext head j := fun j hj hEq => by
-      have h1 := cn.hchain_strictDec cid hcid j step hj (by omega)
-      dsimp only [es, head] at hEq; rw [← hEq] at h1; omega
-    have hfresh_es := hfresh_e step (by omega)
-    have hcur_es_u := hunt_u (mX + es) hes_u (fun j hj h => hes_ne_prev j hj (by omega))
+      have h1 := cn.hchain_strictDec cid hcid j step hj (by wr_omega)
+      dsimp only [es, head] at hEq; rw [← hEq] at h1; wr_omega
+    have hfresh_es := hfresh_e step (by wr_omega)
+    have hcur_es_u := hunt_u (mX + es) hes_u (fun j hj h => hes_ne_prev j hj (by wr_omega))
     have hcur_es_e := hunt_e es hes_max hes_ne_prev
     have hcur_es_bag0 : flatRow cur.2.2.2.2.2.1 B (mX + es) = List.replicate B 0 :=
       hcur_es_u.2.2.2.trans hfresh_es.2.2.2.2.1
@@ -279,12 +279,12 @@ lemma refGraft_buildUnbOne_spec
     -- Characterize refGraftInterSet and refGraftFilterCompSet for ts
     have hts_row_len : (flatRow bagFlat B (nid ts)).length = B := by
       rw [hbag ts]; unfold encodeBagRow; rw [List.length_append, Finset.length_sort, List.length_replicate]
-      have := (hbl ts).2; omega
+      have := (hbl ts).2; wr_omega
     have hts_row_get : ∀ (j : ℕ) (hj : j < (AT.bag ts).card),
         (flatRow bagFlat B (nid ts)).getD j 0 = ((AT.bag ts).sort (· ≤ ·))[j]'(by rw [Finset.length_sort]; exact hj) := by
       intro j hj; rw [hbag ts]; unfold encodeBagRow
       have hlen : ((AT.bag ts).sort (· ≤ ·)).length = (AT.bag ts).card := Finset.length_sort _
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_replicate, hlen]; have := (hbl ts).2; omega),
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_append, List.length_replicate, hlen]; have := (hbl ts).2; wr_omega),
         List.getElem_append_left (by rw [hlen]; exact hj)]
     have hinter_eq : refGraftInterSet (flatRow bagFlat B (nid ts)) (flatRow ifaceFlat B cid)
         (blL.getD (nid ts) 0) (ifaceLen.getD cid 0) = AT.bag ts ∩ openNeigh G VG C := by
@@ -301,12 +301,12 @@ lemma refGraft_buildUnbOne_spec
           rw [hts_row_get j hj]; exact (Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem _)
         have hvVG : (flatRow bagFlat B (nid ts)).getD j 0 ∈ VG := hAT.1.1 ts hmem_t
         have hvX : (flatRow bagFlat B (nid ts)).getD j 0 ∉ X := by
-          intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+          intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
         have hvFX : (flatRow bagFlat B (nid ts)).getD j 0 ∈ D.bags F \ X :=
           Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨ts, htsF, hmem_t⟩, hvX⟩
         have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
         have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-        rw [hcomp_get0 _ (by omega)] at hvc
+        rw [hcomp_get0 _ (by wr_omega)] at hvc
         exact ⟨hmem_t, (p1.hunb_vert_iff cid hcid C hC _ hvFX).mpr hvc⟩
       · rintro ⟨hxt, hxC⟩
         obtain ⟨hxVG, hxX⟩ := Finset.mem_sdiff.mp (hcolC.subset_vg_sdiff_X hAT.1 hpref hne hmin hxC)
@@ -317,7 +317,7 @@ lemma refGraft_buildUnbOne_spec
         have hj' : j < (AT.bag ts).card := by rwa [Finset.length_sort] at hj
         refine ⟨j, ⟨hj', ?_, ?_⟩, (hts_row_get j hj').trans hjx⟩
         · rw [(hts_row_get j hj').trans hjx, hinX x (hVGn x hxVG), ite_eq_right_iff.mpr fun h => absurd h hxX]
-        · rw [(hts_row_get j hj').trans hjx, hcomp_get0 _ (by omega)]
+        · rw [(hts_row_get j hj').trans hjx, hcomp_get0 _ (by wr_omega)]
           exact (p1.hunb_vert_iff cid hcid C hC x hxFX).mp hxC
     -- Helper: analyze a child slot `ch` (left or right of `ts`)
     have hch_classify : ∀ ch, ch = leftL.getD (nid ts) cap ∨ ch = rightL.getD (nid ts) cap →
@@ -348,7 +348,7 @@ lemma refGraft_buildUnbOne_spec
           rw [hpr.1, hpr.2.2.1]
           ext v
           rw [List.mem_toFinset, encodeBagRow, List.take_left' (Finset.length_sort _), Finset.mem_sort]
-        · rw [← hchV_nid] at hgt1; omega
+        · rw [← hchV_nid] at hgt1; wr_omega
       · intro hch_cap hnotgt1 hblk_pos
         obtain ⟨chV, hchV_nid, hchV_par⟩ : ∃ chV : V, nid chV = ch ∧ AT.tree.parent chV = some ts := by
           rcases hch_lr with rfl | rfl
@@ -357,15 +357,15 @@ lemma refGraft_buildUnbOne_spec
         have hex_b : ∃ bIdx < nBlk, blkL.getD bIdx 0 = ch := by
           by_contra hno
           have h0 := p1.hinBlk_zero ch hch_cap (fun bIdx hb h => hno ⟨bIdx, hb, h⟩)
-          omega
+          wr_omega
         obtain ⟨bIdx, hbIdx, hb_eq⟩ := hex_b
         have hset := p1.hinBlk_set bIdx hbIdx; rw [hb_eq] at hset
         refine ⟨bIdx, hbIdx, chV, hset, hb_eq.trans hchV_nid.symm, hchV_nid, hchV_par, ?_⟩
-        rw [hcomp_get0 (p1.numV + bIdx) (by omega)]
+        rw [hcomp_get0 (p1.numV + bIdx) (by wr_omega)]
         exact (p1.hunb_blk_iff cid hcid C hC bIdx hbIdx chV (hb_eq.trans hchV_nid.symm)).symm
     -- Exact XSub(ts) = S_X(ts) identity!
-    set XSub_ts := openNeigh G VG C ∩ D.bags (D.tree.subtree ts)
-    set S_X :=
+    wr_set XSub_ts := openNeigh G VG C ∩ D.bags (D.tree.subtree ts)
+    wr_set S_X :=
       refGraftInterSet (flatRow bagFlat B (nid ts)) (flatRow ifaceFlat B cid)
         (blL.getD (nid ts) 0) (ifaceLen.getD cid 0) ∪
       (if leftL.getD (nid ts) cap < cap ∧ 1 < inF1.getD (leftL.getD (nid ts) cap) 0 then
@@ -386,7 +386,7 @@ lemma refGraft_buildUnbOne_spec
           · obtain ⟨k', hk', chV, hnid, hpar, hf1, _, hset⟩ :=
               (hch_classify _ (Or.inl rfl)).1 hL.1 hL.2
             have hchE : (inF1.getD (leftL.getD (nid ts) cap) 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by
-              rw [hf1]; omega
+              rw [hf1]; wr_omega
             rw [hchE, hset, Finset.mem_inter] at hxL
             refine ⟨hxL.1, ?_⟩
             obtain ⟨s, hsSub, hxs⟩ := (D.mem_bags_iff).mp hxL.2
@@ -397,7 +397,7 @@ lemma refGraft_buildUnbOne_spec
           · obtain ⟨k', hk', chV, hnid, hpar, hf1, _, hset⟩ :=
               (hch_classify _ (Or.inr rfl)).1 hR.1 hR.2
             have hchE : (inF1.getD (rightL.getD (nid ts) cap) 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by
-              rw [hf1]; omega
+              rw [hf1]; wr_omega
             rw [hchE, hset, Finset.mem_inter] at hxR
             refine ⟨hxR.1, ?_⟩
             obtain ⟨s, hsSub, hxs⟩ := (D.mem_bags_iff).mp hxR.2
@@ -417,25 +417,25 @@ lemma refGraft_buildUnbOne_spec
           rcases hch ts chV hch_par with hL_eq | hR_eq
           · left; right
             have hL_cond : leftL.getD (nid ts) cap < cap ∧ 1 < inF1.getD (leftL.getD (nid ts) cap) 0 := by
-              rw [← hL_eq]; exact ⟨hlt chV, by omega⟩
+              rw [← hL_eq]; exact ⟨hlt chV, by wr_omega⟩
             simp only [hL_cond]
             obtain ⟨k'', hk'', chV', hnid', _, hf1', _, hset⟩ :=
               (hch_classify _ (Or.inl rfl)).1 hL_cond.1 hL_cond.2
             have hchV_eq : chV' = chV := hinj (hnid'.trans hL_eq.symm)
             subst hchV_eq
             have hchE : (inF1.getD (leftL.getD (nid ts) cap) 0 - 2) - mX = refGraftChainAt cn.cnNext head k'' := by
-              rw [hf1']; omega
+              rw [hf1']; wr_omega
             rw [hchE, hset]; exact Finset.mem_inter.mpr ⟨hxN, hxChSub⟩
           · right
             have hR_cond : rightL.getD (nid ts) cap < cap ∧ 1 < inF1.getD (rightL.getD (nid ts) cap) 0 := by
-              rw [← hR_eq]; exact ⟨hlt chV, by omega⟩
+              rw [← hR_eq]; exact ⟨hlt chV, by wr_omega⟩
             simp only [hR_cond]
             obtain ⟨k'', hk'', chV', hnid', _, hf1', _, hset⟩ :=
               (hch_classify _ (Or.inr rfl)).1 hR_cond.1 hR_cond.2
             have hchV_eq : chV' = chV := hinj (hnid'.trans hR_eq.symm)
             subst hchV_eq
             have hchE : (inF1.getD (rightL.getD (nid ts) cap) 0 - 2) - mX = refGraftChainAt cn.cnNext head k'' := by
-              rw [hf1']; omega
+              rw [hf1']; wr_omega
             rw [hchE, hset]; exact Finset.mem_inter.mpr ⟨hxN, hxChSub⟩
     -- Width bound: (compBag C ts).card ≤ B (in fact < (AT.bag ts).card ≤ B by lemma_5_11)
     have hcompBag_le : (compBag G VG D Tpref X C ts).card ≤ B := by
@@ -446,7 +446,7 @@ lemma refGraft_buildUnbOne_spec
       have hlt_card : (compBag G VG D Tpref X C ts).card < (D.bag ts).card :=
         ((lemma_5_11 hAT.1 hpref hne hmin).1 C hC_in_cc ⟨ts, hts_cn⟩).1 htsF
       have hle_B : (D.bag ts).card ≤ B := (hbl ts).2
-      omega
+      wr_omega
     have hSX_union_eq : S_X ∪ refGraftFilterCompSet (flatRow bagFlat B (nid ts)) inXL p1.mapV p1.compId
         (blL.getD (nid ts) 0) cid = compBag G VG D Tpref X C ts := by
       rw [hSX_eq_XSub, hfilt_eq, refGraft_compBag_eq_union_subtree hunbC htsF, Finset.union_comm]
@@ -468,12 +468,12 @@ lemma refGraft_buildUnbOne_spec
         have hvVG : (flatRow bagFlat B (nid ts)).getD j 0 ∈ VG := hAT.1.1 ts hv_bag
         refine ⟨by rw [hinX_len]; exact hVGn _ hvVG, fun hv0 => ?_⟩
         have hvX : (flatRow bagFlat B (nid ts)).getD j 0 ∉ X := by
-          intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; omega
+          intro hx; rw [hinX _ (hVGn _ hvVG), ite_eq_left_iff.mpr fun h => absurd hx h] at hv0; wr_omega
         have hvFX : (flatRow bagFlat B (nid ts)).getD j 0 ∈ D.bags F \ X :=
           Finset.mem_sdiff.mpr ⟨(D.mem_bags_iff).mpr ⟨ts, htsF, hv_bag⟩, hvX⟩
         have hpos := (p1.hmapV_pos_iff _ (hVGn _ hvVG)).mpr hvFX
         have hlt_v := (p1.hmapV_inv _ (hVGn _ hvVG) hpos).1
-        exact ⟨hpos, by rw [p1.hcompId_len]; omega⟩
+        exact ⟨hpos, by rw [p1.hcompId_len]; wr_omega⟩
       · rw [hinter_eq]
         exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hbl ts).2
       · intro ch hch_mem
@@ -482,19 +482,19 @@ lemma refGraft_buildUnbOne_spec
         constructor
         · intro hch_cap hgt1
           obtain ⟨k', hk', chV, _, _, hf1, hkeq, _⟩ := (hch_classify ch hch_lr).1 hch_cap hgt1
-          have hk'_lt : refGraftChainAt cn.cnNext head k' < cn.nCN := cn.hchain_lt cid hcid k' (by omega)
+          have hk'_lt : refGraftChainAt cn.cnNext head k' < cn.nCN := cn.hchain_lt cid hcid k' (by wr_omega)
           have hk'_max : refGraftChainAt cn.cnNext head k' < maxNodes :=
             lt_of_lt_of_le hk'_lt (le_trans cn.hnCN_le hmax)
           have hpr := hproc k' hk' chV hkeq
-          refine ⟨by rw [hf1]; omega, by rw [hf1]; omega, by rw [hf1]; omega, ?_, ?_⟩
+          refine ⟨by rw [hf1]; wr_omega, by rw [hf1]; wr_omega, by rw [hf1]; wr_omega, ?_, ?_⟩
           · intro hEq; rw [hf1] at hEq
-            have hch_eq : refGraftChainAt cn.cnNext head k' = es := by omega
+            have hch_eq : refGraftChainAt cn.cnNext head k' = es := by wr_omega
             exact hes_ne_prev k' hk' hch_eq.symm
-          · have hchE : (inF1.getD ch 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by rw [hf1]; omega
+          · have hchE : (inF1.getD ch 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by rw [hf1]; wr_omega
             rw [hchE, hpr.1]; exact hpr.2.1
         · intro hch_cap hnotgt1 hblk_pos
           obtain ⟨bIdx, hbIdx, _, hset, _, _, _, _⟩ := (hch_classify ch hch_lr).2 hch_cap hnotgt1 hblk_pos
-          rw [hset, p1.hcompId_len]; omega
+          rw [hset, p1.hcompId_len]; wr_omega
       · rw [hSX_union_eq]; exact hcompBag_le
     -- Characterize the attached children of `mX + es` in `r2`!
     let chOpt : ℕ → Option ℕ := fun ch =>
@@ -520,12 +520,12 @@ lemma refGraft_buildUnbOne_spec
           by_cases h2 : 1 < inF1.getD ch 0
           · rw [ite_eq_left_iff.mpr fun h => absurd h2 h] at hEq
             obtain ⟨k', hk', chV, hnid, hpar, hf1, hkeq, _⟩ := (hch_classify ch hch_lr).1 h1 h2
-            exact Or.inl ⟨k', by omega, chV, hnid, hpar, (Option.some.inj hEq).symm.trans (by rw [hf1]; omega), hkeq⟩
+            exact Or.inl ⟨k', by wr_omega, chV, hnid, hpar, (Option.some.inj hEq).symm.trans (by rw [hf1]; wr_omega), hkeq⟩
           · rw [ite_eq_right_iff.mpr fun h => absurd h h2] at hEq
             by_cases h3 : 0 < p1.inBlk.getD ch 0 ∧ p1.compId.getD (p1.numV + (p1.inBlk.getD ch 0 - 1)) 0 = cid
             · rw [ite_eq_left_iff.mpr fun h => absurd h3 h] at hEq
               obtain ⟨bIdx, hbIdx, bV, hset, hbeq, hnid, hpar, hiff⟩ := (hch_classify ch hch_lr).2 h1 h2 h3.1
-              have hbIdx_eq : p1.inBlk.getD ch 0 - 1 = bIdx := by rw [hset]; omega
+              have hbIdx_eq : p1.inBlk.getD ch 0 - 1 = bIdx := by rw [hset]; wr_omega
               exact Or.inr ⟨bIdx, hbIdx, bV, hnid, hpar, (Option.some.inj hEq).symm.trans (by rw [hbIdx_eq]),
                 hbeq, hiff.mp (hbIdx_eq ▸ h3.2)⟩
             · rw [ite_eq_right_iff.mpr fun h => absurd h h3] at hEq; cases hEq
@@ -537,8 +537,8 @@ lemma refGraft_buildUnbOne_spec
             rcases hinF1_of_V chV with ⟨k'', hk'', hkeq'', hf1⟩ | ⟨hno, _⟩
             · have := hcnNode_inj cid hcid k' k'' hk' hk'' (hkeq.trans hkeq''.symm); subst this; exact hf1
             · exact absurd hkeq (hno k' hk')
-          simp only [hch_cap, show 1 < inF1.getD ch 0 by omega, ↓reduceIte]
-          congr 1; omega
+          simp only [hch_cap, show 1 < inF1.getD ch 0 by wr_omega, ↓reduceIte]
+          congr 1; wr_omega
         · have hch_cap : ch < cap := hnid ▸ hlt bV
           have hb_notF : bV ∉ F := (D.tree.mem_appendices_iff.mp
             ((appendices_exploration_eq_blockages G VG hpref hne X).symm ▸ (by
@@ -549,13 +549,13 @@ lemma refGraft_buildUnbOne_spec
             · obtain ⟨t', ht'F, ht'_eq⟩ := hcnNode_inF _ (cn.hchain_lt cid hcid k' hk')
               have : bV = t' := hinj (hkeq.symm.trans ht'_eq)
               exact absurd (this ▸ ht'F) hb_notF
-            · omega
+            · wr_omega
           have hset : p1.inBlk.getD ch 0 = bIdx + 1 := by rw [← hnid, ← hbeq]; exact p1.hinBlk_set bIdx hbIdx
           have hcb : p1.compId.getD (p1.numV + (p1.inBlk.getD ch 0 - 1)) 0 = cid := by
-            rw [hset, Nat.add_sub_cancel, hcomp_get0 (p1.numV + bIdx) (by omega)]
+            rw [hset, Nat.add_sub_cancel, hcomp_get0 (p1.numV + bIdx) (by wr_omega)]
             exact (p1.hunb_blk_iff cid hcid C hC bIdx hbIdx bV hbeq).mp hbA
-          simp only [hch_cap, hnotgt1, show 0 < p1.inBlk.getD ch 0 by omega, hcb, and_self, ↓reduceIte]
-          congr 1; omega
+          simp only [hch_cap, hnotgt1, show 0 < p1.inBlk.getD ch 0 by wr_omega, hcb, and_self, ↓reduceIte]
+          congr 1; wr_omega
     -- Distinctness of left and right attached children (since leftL[ts] ≠ rightL[ts])
     have hLR_disj : ∀ u1 u2, chOpt (leftL.getD (nid ts) cap) = some u1 →
         chOpt (rightL.getD (nid ts) cap) = some u2 → u1 ≠ u2 := by
@@ -565,13 +565,13 @@ lemma refGraft_buildUnbOne_spec
       have h2' := (hchOpt_iff _ (Or.inr rfl) u1).mp h2
       rcases h1' with ⟨k1, hk1, ch1, hnid1, _, hu1, hkeq1⟩ | ⟨b1, hb1, ch1, hnid1, _, hu1, hb1eq, _⟩
       · rcases h2' with ⟨k2, hk2, ch2, hnid2, _, hu2, hkeq2⟩ | ⟨b2, hb2, ch2, hnid2, _, hu2, _, _⟩
-        · have he_eq : refGraftChainAt cn.cnNext head k1 = refGraftChainAt cn.cnNext head k2 := by omega
+        · have he_eq : refGraftChainAt cn.cnNext head k1 = refGraftChainAt cn.cnNext head k2 := by wr_omega
           have : nid ch1 = nid ch2 := hkeq1.symm.trans (he_eq ▸ hkeq2)
           exact hdisj ts (hnid1 ▸ hlt ch1) (hnid2 ▸ hlt ch2) (hnid1.symm.trans (this.trans hnid2))
-        · have : refGraftChainAt cn.cnNext head k1 < cn.nCN := cn.hchain_lt cid hcid k1 hk1; omega
+        · have : refGraftChainAt cn.cnNext head k1 < cn.nCN := cn.hchain_lt cid hcid k1 hk1; wr_omega
       · rcases h2' with ⟨k2, hk2, _, _, _, hu2, _⟩ | ⟨b2, hb2, ch2, hnid2, _, hu2, hb2eq, _⟩
-        · have : refGraftChainAt cn.cnNext head k2 < cn.nCN := cn.hchain_lt cid hcid k2 hk2; omega
-        · have hb_eq : b1 = b2 := by omega
+        · have : refGraftChainAt cn.cnNext head k2 < cn.nCN := cn.hchain_lt cid hcid k2 hk2; wr_omega
+        · have hb_eq : b1 = b2 := by wr_omega
           subst hb_eq
           have : nid ch1 = nid ch2 := hb1eq.symm.trans hb2eq
           exact hdisj ts (hnid1 ▸ hlt ch1) (hnid2 ▸ hlt ch2) (hnid1.symm.trans (this.trans hnid2))
@@ -584,12 +584,12 @@ lemma refGraft_buildUnbOne_spec
         ((flatRow cur.2.2.2.2.2.2.2 B chE).take (cur.2.2.2.2.2.2.1.getD chE 0)).toFinset ⊆ XSub_ts := by
       intro ch hch_lr hch_cap hgt1
       obtain ⟨k', hk', chV, _, hpar, hf1, hkeq, hset⟩ := (hch_classify ch hch_lr).1 hch_cap hgt1
-      have hk'_lt : refGraftChainAt cn.cnNext head k' < cn.nCN := cn.hchain_lt cid hcid k' (by omega)
+      have hk'_lt : refGraftChainAt cn.cnNext head k' < cn.nCN := cn.hchain_lt cid hcid k' (by wr_omega)
       have hk'_max : refGraftChainAt cn.cnNext head k' < maxNodes :=
         lt_of_lt_of_le hk'_lt (le_trans cn.hnCN_le hmax)
-      have hchE_eq : (inF1.getD ch 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by rw [hf1]; omega
+      have hchE_eq : (inF1.getD ch 0 - 2) - mX = refGraftChainAt cn.cnNext head k' := by rw [hf1]; wr_omega
       have hpr := hproc k' hk' chV hkeq
-      refine ⟨by rw [hf1]; omega, by rw [hchE_eq]; exact hk'_max,
+      refine ⟨by rw [hf1]; wr_omega, by rw [hchE_eq]; exact hk'_max,
         by rw [hchE_eq]; exact fun h => hes_ne_prev k' hk' h.symm,
         by rw [hchE_eq, hpr.1]; exact hpr.2.1, ?_⟩
       rw [hchE_eq, hset]

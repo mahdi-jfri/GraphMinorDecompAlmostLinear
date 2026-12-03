@@ -39,8 +39,8 @@ lemma wcPre_set (F : ℕ → ℕ) (N t : ℕ) :
   · subst h; simp
   · simp only [h, ↓reduceIte]
     by_cases hi : i < t
-    · simp [hi, show i < t + 1 by omega]
-    · simp [hi, show ¬ i < t + 1 by omega]
+    · simp [hi, show i < t + 1 by wr_omega]
+    · simp [hi, show ¬ i < t + 1 by wr_omega]
 
 lemma wcPre_zero (F : ℕ → ℕ) (N : ℕ) : wcPre F N 0 = List.replicate N 0 := by
   apply List.ext_getElem (by simp)
@@ -111,11 +111,11 @@ theorem wcCopyRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     [Assn.list pA (wcPre FA N (o + i)), Assn.list pB (wcPre FB N (o + i)),
       Assn.list pV (wcPre (fun _ => 1) N (o + i)), Assn.list pO (wcPre FO N (o + i))]⟩
   · obtain ⟨hA, hB, hO⟩ := hF i hhi
-    have hl : o + i < N := by omega
-    have hlA : o + i < (wcPre FA N (o + i)).length := by simp; omega
-    have hlB : o + i < (wcPre FB N (o + i)).length := by simp; omega
-    have hlV : o + i < (wcPre (fun _ => 1) N (o + i)).length := by simp; omega
-    have hlO : o + i < (wcPre FO N (o + i)).length := by simp; omega
+    have hl : o + i < N := by wr_omega
+    have hlA : o + i < (wcPre FA N (o + i)).length := by simp; wr_omega
+    have hlB : o + i < (wcPre FB N (o + i)).length := by simp; wr_omega
+    have hlV : o + i < (wcPre (fun _ => 1) N (o + i)).length := by simp; wr_omega
+    have hlO : o + i < (wcPre FO N (o + i)).length := by simp; wr_omega
     sep_step
     rw [show cA = FA (o + i) from hA.symm, wcPre_set FA N (o + i)]
     sep_step
@@ -124,7 +124,7 @@ theorem wcCopyRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     rw [show (1 : ℕ) = (fun _ => 1) (o + i) from rfl, wcPre_set (fun _ => 1) N (o + i)]
     sep_step
     rw [show v = FO (o + i) from hO.symm, wcPre_set FO N (o + i),
-      show o + i + 1 = o + (i + 1) by omega]
+      show o + i + 1 = o + (i + 1) by wr_omega]
   · sep_run
 
 /-! ## All vertices -/
@@ -166,8 +166,8 @@ theorem wcMarks_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = 
     Meets w p f ((wcMarksSpec w).withCost fun x _ =>
       45 * wcOff (wcW x.2.1) x.1 + 70 * x.1 + 20) := by
   sep_enter ⟨n, wl, mlA, mlB⟩ with hwl hA hB hw
-  set W := wcW wl with hW
-  set N := wcOff W n with hN
+  wr_set W := wcW wl with hW
+  wr_set N := wcOff W n with hN
   have hlo := length_wcOffs wl n
   have hz : ∀ F : ℕ → ℕ, List.replicate N 0 = wcPre F N (wcOff W 0) := fun F => by
     rw [show wcOff W 0 = 0 from rfl, wcPre_zero]
@@ -186,24 +186,24 @@ theorem wcMarks_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = 
       Assn.list pB (wcPre (wcMarkF mlB wl n) N (wcOff W v)),
       Assn.list pV (wcPre (fun _ => 1) N (wcOff W v)),
       Assn.list pO (wcPre (wcOwner W n) N (wcOff W v))]⟩
-  · have hv1 := wcOff_mono W (show v + 1 ≤ n by omega)
+  · have hv1 := wcOff_mono W (show v + 1 ≤ n by wr_omega)
     rw [wcOff_succ] at hv1
-    have ho : (wcOffs wl n)[v]'(by omega) = wcOff W v := getElem_wcOffs wl n _
-    have hwv : wl[v]'(by omega) = W v := by rw [hW, wcW, List.getD_eq_getElem _ _ (by omega)]
+    have ho : (wcOffs wl n)[v]'(by wr_omega) = wcOff W v := getElem_wcOffs wl n _
+    have hwv : wl[v]'(by wr_omega) = W v := by rw [hW, wcW, List.getD_eq_getElem _ _ (by wr_omega)]
     have hcopy : ∀ i < W v, wcOwner W n (wcOff W v + i) = v := fun i hi =>
-      wcOwner_eq hhi (mem_wcCopies.mpr ⟨by omega, by omega⟩)
-    have hF : ∀ i < W v, wcMarkF mlA wl n (wcOff W v + i) = mlA[v]'(by omega) ∧
-        wcMarkF mlB wl n (wcOff W v + i) = mlB[v]'(by omega) ∧
+      wcOwner_eq hhi (mem_wcCopies.mpr ⟨by wr_omega, by wr_omega⟩)
+    have hF : ∀ i < W v, wcMarkF mlA wl n (wcOff W v + i) = mlA[v]'(by wr_omega) ∧
+        wcMarkF mlB wl n (wcOff W v + i) = mlB[v]'(by wr_omega) ∧
         wcOwner W n (wcOff W v + i) = v := fun i hi => by
       refine ⟨?_, ?_, hcopy i hi⟩
-      · rw [wcMarkF, ← hW, hcopy i hi, List.getD_eq_getElem _ _ (by omega)]
-      · rw [wcMarkF, ← hW, hcopy i hi, List.getD_eq_getElem _ _ (by omega)]
-    have hfit : wcOff W v + W v ≤ N := by omega
+      · rw [wcMarkF, ← hW, hcopy i hi, List.getD_eq_getElem _ _ (by wr_omega)]
+      · rw [wcMarkF, ← hW, hcopy i hi, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hfit : wcOff W v + W v ≤ N := by wr_omega
     sep_step from (WcRowArg.mk (wcMarkF mlA wl n) (wcMarkF mlB wl n) (wcOwner W n) N
-      (wcOff W v) (W v) (mlA[v]'(by omega)) (mlB[v]'(by omega)) v)
+      (wcOff W v) (W v) (mlA[v]'(by wr_omega)) (mlB[v]'(by wr_omega)) v)
     all_goals first
       | (rw [← wcOff_succ])
-      | (have := wcOff_succ W v; omega)
+      | (have := wcOff_succ W v; wr_omega)
   · rw [← hN]
     simp only [wcPre_full]
     sep_run

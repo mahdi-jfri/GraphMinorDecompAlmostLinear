@@ -58,8 +58,8 @@ private theorem smallCandidate_context (info : ℕ) (x : SmallCandidateData) :
       (info ↦ x.order) * ((info + 1) ↦ x.input) * ((info + 2) ↦ x.society.encode.length) *
       ((info + 3) ↦ x.scratch) * ((info + 4) ↦ x.limit) := by
   simp only [SmallCandidateData.fields, Assn.list_cons, Assn.list_nil, mul_one]
-  rw [show info + 1 + 1 = info + 2 by omega, show info + 2 + 1 = info + 3 by omega,
-    show info + 3 + 1 = info + 4 by omega]
+  rw [show info + 1 + 1 = info + 2 by wr_omega, show info + 2 + 1 = info + 3 by wr_omega,
+    show info + 3 + 1 = info + 4 by wr_omega]
   ac_rfl
 
 private theorem smallCandidate_block_split (h l n : ℕ) (hn : n ≤ l) :
@@ -96,14 +96,14 @@ theorem checkSmallCandidate_meets {w : ℕ} {p : Program} {f check : ℕ}
   sep_step
   · have hBad : (0 : ℕ) = 1 ↔ smallCandidateAnswer x ws := by
       unfold smallCandidateAnswer
-      omega
+      wr_omega
     sep_apply hFrame
     sep_run
-  · have hLen : ws.length ≤ x.limit := by omega
+  · have hLen : ws.length ≤ x.limit := by wr_omega
     let used := smallSocietySpace smallSocietyCheckDegree x.order (x.society.size + ws.length)
     have hu : used ≤ x.workspace := by
       unfold used SmallCandidateData.workspace smallSocietySpace
-      exact Nat.pow_le_pow_left (by omega) _
+      exact Nat.pow_le_pow_left (by wr_omega) _
     have hfit : x.scratch + used < 2 ^ w :=
       lt_of_le_of_lt (Nat.add_le_add_left hu _) (by assumption)
     have hsplit := smallCandidate_block_split x.scratch x.workspace used hu

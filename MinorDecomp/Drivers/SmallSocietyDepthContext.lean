@@ -54,11 +54,11 @@ private theorem depth_rec_array (info y0 y1 y2 y3 y4 y5 y6 : ℕ) :
       (info ↦ y0) * ((info + 1) ↦ y1) * ((info + 2) ↦ y2) * ((info + 3) ↦ y3) *
       ((info + 4) ↦ y4) * ((info + 5) ↦ y5) * ((info + 6) ↦ y6) := by
   simp only [Assn.list_cons, Assn.list_nil, mul_one]
-  have h2 : info + 1 + 1 = info + 2 := by omega
-  have h3 : info + 2 + 1 = info + 3 := by omega
-  have h4 : info + 3 + 1 = info + 4 := by omega
-  have h5 : info + 4 + 1 = info + 5 := by omega
-  have h6 : info + 5 + 1 = info + 6 := by omega
+  have h2 : info + 1 + 1 = info + 2 := by wr_omega
+  have h3 : info + 2 + 1 = info + 3 := by wr_omega
+  have h4 : info + 3 + 1 = info + 4 := by wr_omega
+  have h5 : info + 4 + 1 = info + 5 := by wr_omega
+  have h6 : info + 5 + 1 = info + 6 := by wr_omega
   rw [h2, h3, h4, h5, h6]
   ac_rfl
 

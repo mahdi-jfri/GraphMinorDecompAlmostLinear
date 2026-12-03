@@ -54,8 +54,8 @@ theorem extTwoEnds {S S_c : Society} {V_c E_c : Set ℕ} {Ω_c : List ℕ}
     have hpos : 0 < P.verts.length := List.length_pos_of_ne_nil hP.1
     unfold Path.last SocietyEmbed.pushPath
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-        List.getElem?_eq_getElem (by simp; omega),
-        List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+        List.getElem?_eq_getElem (by simp; wr_omega),
+        List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]
     simp [List.getElem_map]
   have hpush_G : (emb.pushPath P).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
     ⟨hpush.1, hpush.2.1, hpush.2.2.1,
@@ -109,7 +109,7 @@ theorem extTwoEnds {S S_c : Society} {V_c E_c : Set ℕ} {Ω_c : List ℕ}
       intro heq; subst heq
       have hpos : 0 < P'.verts.length := List.length_pos_of_ne_nil hP'_path.1
       have hlen_in : P'.verts.tail.dropLast.length = P'.verts.length - 2 := by
-        simp [List.length_dropLast, List.length_tail]; omega
+        simp [List.length_dropLast, List.length_tail]; wr_omega
       obtain ⟨r, hr, hget⟩ :=
         List.mem_iff_getElem.mp (show P'.first ∈ P'.verts.tail.dropLast from hv)
       rw [List.getElem_dropLast, List.getElem_tail] at hget
@@ -117,21 +117,21 @@ theorem extTwoEnds {S S_c : Society} {V_c E_c : Set ℕ} {Ω_c : List ℕ}
         unfold Path.first
         rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem hpos]; rfl
       rw [hf_eq] at hget
-      have := (List.Nodup.getElem_inj_iff hnd).mp hget; omega
+      have := (List.Nodup.getElem_inj_iff hnd).mp hget; wr_omega
     have hne_l : v ≠ P'.last := by
       intro heq; subst heq
       have hpos : 0 < P'.verts.length := List.length_pos_of_ne_nil hP'_path.1
       have hlen_in : P'.verts.tail.dropLast.length = P'.verts.length - 2 := by
-        simp [List.length_dropLast, List.length_tail]; omega
+        simp [List.length_dropLast, List.length_tail]; wr_omega
       obtain ⟨r, hr, hget⟩ :=
         List.mem_iff_getElem.mp (show P'.last ∈ P'.verts.tail.dropLast from hv)
       rw [List.getElem_dropLast, List.getElem_tail] at hget
-      have hl_eq : P'.last = P'.verts[P'.verts.length - 1]'(by omega) := by
+      have hl_eq : P'.last = P'.verts[P'.verts.length - 1]'(by wr_omega) := by
         unfold Path.last
         rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-          List.getElem?_eq_getElem (by omega)]; rfl
+          List.getElem?_eq_getElem (by wr_omega)]; rfl
       rw [hl_eq] at hget
-      have := (List.Nodup.getElem_inj_iff hnd).mp hget; omega
+      have := (List.Nodup.getElem_inj_iff hnd).mp hget; wr_omega
     rcases (hP'_verts v).mp hv_mem with h1 | h2 | h3
     · exact hne_f (hP'_first ▸ hleg_sites j₁ v h1 hvs)
     · obtain ⟨u, hu, rfl⟩ := List.mem_map.mp h2
@@ -190,7 +190,7 @@ theorem ext_path (hCyl : R.IsCylindrical) (hgap : ∀ o, StrictMono (gap o)) (hq
         e ∈ (P (gap o ⟨x.1, hx1⟩)).edges ∨ e ∈ (P (gap o ⟨x.2, hx2⟩)).edges)) ∧
     (∀ φ t, ∀ v ∈ (legExtend (legAt (d.legOf o)) ch.emb.vEmb ch.emb.eEmb f x).verts,
       v ∉ (letterPath L r φ.1 (d.sel φ t).1).verts) := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   have hleg := fun k => d.leg_split hP hCyl o k
   have hjoinH : ∀ k : Fin (nG o), (P (gap o k)).verts.getD (d.join o k) 0 ∈ ch.H_c.verts :=
     fun k => (d.seg_hole hP hmq hA ch k).1 _

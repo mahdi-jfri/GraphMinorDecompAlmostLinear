@@ -174,14 +174,14 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
   sep_enter x with hchPtrLen hR hbrLen hjnLen hWJ hScan hused_le hstTr_le hstJn_le hremCap
     hscOffW hscValW hbaseW hchAW hchGW hbiW hjiW hwjW hscrW hp2W htrLocW hjnLocW hthW
     heMaxSqW hrNW hjNW h2jMW h2eMaxSqW h2eMaxW hdegW hnbW
-  set V := x.V
-  set deg := V.chSeps.length
-  set jN := V.J.n
-  set jM := V.J.m
+  wr_set V := x.V
+  wr_set deg := V.chSeps.length
+  wr_set jN := V.J.n
+  wr_set jM := V.J.m
   have hdeg_eq : V.chSeps.length = deg := rfl
   have hjN_eq : V.J.n = jN := rfl
   have hjM_eq : V.J.m = jM := rfl
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hscrW' : x.scrBase + (2 * jN + 9 * jM + 4 * deg + 5) < 2 ^ w := hscrW
   have hp1_unp : rocPhase1ScratchAssn V x.scrBase x.gBrOf x.usedList x.trFn x.jnFn
       (x.wJBuf + (encLists x.W_J.branches).length + (encLists x.W_J.branchTrees).length) =
@@ -213,8 +213,8 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
       Assn.block (x.tasksHdr + 1) (x.usedList.length * rocOneTaskCap x.eMax) *
       Assn.block (x.tasksHdr + 1 + x.usedList.length * rocOneTaskCap x.eMax)
         (x.tasksRemCap - 1 - x.usedList.length * rocOneTaskCap x.eMax) by
-    repeat rw [roc_block_add_eq (by omega)]
-    congr 1; omega)
+    repeat rw [roc_block_add_eq (by wr_omega)]
+    congr 1; wr_omega)
   sep_step -- eLocUPtr
   sep_step -- eLocVPtr
   sep_step -- gBrOfPtr
@@ -224,12 +224,12 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
   sep_step -- jnOffPtr
   sep_step -- jnValPtr
   sep_step -- usedCntCell
-  have heLU_eq : eLocUPtr = x.scrBase + jN + jM := by omega
-  have hgBr_eq : gBrOfPtr = x.scrBase + jN + 3 * jM := by omega
-  have hul_eq : usedListPtr = x.scrBase + 2 * jN + 3 * jM + deg := by omega
-  have htrO_eq : trOffPtr = x.scrBase + 2 * jN + 7 * jM + 2 * deg := by omega
-  have htrV_eq : trValPtr = x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1 := by omega
-  have hjnV_eq : jnValPtr = x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2 := by omega
+  have heLU_eq : eLocUPtr = x.scrBase + jN + jM := by wr_omega
+  have hgBr_eq : gBrOfPtr = x.scrBase + jN + 3 * jM := by wr_omega
+  have hul_eq : usedListPtr = x.scrBase + 2 * jN + 3 * jM + deg := by wr_omega
+  have htrO_eq : trOffPtr = x.scrBase + 2 * jN + 7 * jM + 2 * deg := by wr_omega
+  have htrV_eq : trValPtr = x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1 := by wr_omega
+  have hjnV_eq : jnValPtr = x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2 := by wr_omega
   subst heLU_eq hgBr_eq hul_eq htrO_eq htrV_eq hjnV_eq
   sep_step -- usedCnt := mem[usedCntCell]
   have husedCnt_v : usedCnt = x.usedList.length := ‹usedCnt = _›
@@ -259,7 +259,7 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
       p2Scr := x.p2Scr, trLocPtr := x.trLocPtr, jnLocPtr := x.jnLocPtr,
       tasksOut := x.tasksHdr + 1 }
   sep_step from emAllIn -- outEnd := emitAllP(...)
-  set encTasks := tasks.flatMap fun p => p.1 :: p.2.encode
+  wr_set encTasks := tasks.flatMap fun p => p.1 :: p.2.encode
   have hencTasks_le : encTasks.length ≤
       x.usedList.length * rocOneTaskCap x.eMax := by
     simpa only [encTasks, emAllIn] using
@@ -273,7 +273,7 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
       Assn.block (x.tasksHdr + 1 + x.usedList.length * rocOneTaskCap x.eMax)
         (x.tasksRemCap - 1 - x.usedList.length * rocOneTaskCap x.eMax) =
       Assn.block (x.tasksHdr + 1 + encTasks.length) (x.tasksRemCap - (1 + encTasks.length)) by
-    rw [roc_block_add_eq (by omega)]; congr 1; omega)
+    rw [roc_block_add_eq (by wr_omega)]; congr 1; wr_omega)
   have hp1_col :
       Assn.block x.scrBase (jN + jM) *
       Assn.list (x.scrBase + jN + jM) (rocBagELocUList V) *
@@ -293,8 +293,8 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
       Assn.block x.scrBase (rocPhase1ScrSize jN jM deg) := by
     have htr_adj := roc_adj_le_block (x.scrBase + 2 * jN + 7 * jM + 2 * deg) deg x.trFn
     have hjn_adj := roc_adj_le_block (x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1) deg x.jnFn
-    rw [show x.scrBase + 2 * jN + 7 * jM + 2 * deg + deg + 1 = x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1 by omega] at htr_adj
-    rw [show x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 + deg + 1 = x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2 by omega] at hjn_adj
+    rw [show x.scrBase + 2 * jN + 7 * jM + 2 * deg + deg + 1 = x.scrBase + 2 * jN + 7 * jM + 3 * deg + 1 by wr_omega] at htr_adj
+    rw [show x.scrBase + 2 * jN + 8 * jM + 3 * deg + 1 + deg + 1 = x.scrBase + 2 * jN + 8 * jM + 4 * deg + 2 by wr_omega] at hjn_adj
     calc _ ≤
         Assn.block x.scrBase (jN + jM) *
         Assn.block (x.scrBase + jN + jM) jM *
@@ -327,8 +327,8 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
           · exact le_rfl
       _ = Assn.block x.scrBase (rocPhase1ScrSize jN jM deg) := by
           unfold rocPhase1ScrSize
-          repeat rw [roc_block_add_eq (by omega)]
-          congr 1; omega
+          repeat rw [roc_block_add_eq (by wr_omega)]
+          congr 1; wr_omega
   sep_apply hp1_col
   sep_step -- return outEnd
   all_goals
@@ -337,15 +337,15 @@ theorem rocLiftBagPhase2Wrap_meets {w : ℕ} {prog : Program} {f emitAllP : ℕ}
     try rw [hdeg_eq]
     try rw [hjN_eq]
     try rw [hjM_eq]
-    try omega
+    try wr_omega
     try exact hR
     try exact hWJ
     try exact hScan
     try exact ‹∀ p ∈ tasks, _›
-    try (have := rowWitness_encode_len_split x.W_J; omega)
+    try (have := rowWitness_encode_len_split x.W_J; wr_omega)
     try (have : (tasks.flatMap fun p => p.1 :: p.2.encode).length ≤
-          x.usedList.length * rocOneTaskCap x.eMax := hencTasks_le; omega)
-    try (unfold rocLiftBagPhase2WrapCost; push_cast; omega)
+          x.usedList.length * rocOneTaskCap x.eMax := hencTasks_le; wr_omega)
+    try (unfold rocLiftBagPhase2WrapCost; push_cast; wr_omega)
 
 
 end MinorDecomp

@@ -143,7 +143,7 @@ def Lemma131WallOut {G : Graph} {σ hW : ℕ} (hσ : 10 ≤ σ) (W : Wall G hW h
         S_work.sites = Ω_work.map vs_work.idxOf ∧
         (∀ a b : Fin σ, a ≠ b → Disjoint {v | v ∈ (P_work a).verts} {v | v ∈ (P_work b).verts}) ∧
         (∀ (arcChoice : Fin R_work.cells.length → Bool) (k : Fin σ),
-          T_work.IsOrthogonal arcChoice (by omega : 0 < σ) Γ_work C_work (P_work k)) ∧
+          T_work.IsOrthogonal arcChoice (by wr_omega : 0 < σ) Γ_work C_work (P_work k)) ∧
         (∀ k : Fin σ, (P_work k).last ∈ (R_work.cells[R_work.center]'hCyl_work.1).ports) ∧
         (∀ k : Fin σ, ∃ (a₀ a₁ : Fin σ → ℕ),
           (∀ i : Fin σ, a₀ i ≤ a₁ i ∧ a₁ i < (P_work k).verts.length ∧
@@ -177,7 +177,7 @@ structure L131Stage4CInput where
   W : Wall s.u.G hW hW
   hr0_le : claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + (6 * s.u.σ + 21) ≤ hW
   hr0_sub : ∀ i < 6 * s.u.σ + 21,
-    (candSubwallInterior (by have := s.u.hσ; omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
+    (candSubwallInterior (by have := s.u.hσ; wr_omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
       W.rowVerts (claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + i)
 
 noncomputable def L131Stage4CInput.C_work (x : L131Stage4CInput) : Fin x.s.u.σ → Cycle :=
@@ -191,7 +191,7 @@ def L131Stage4CInput.rows (x : L131Stage4CInput) : Fin (3 * x.s.u.σ + 4) → Fi
   fun m => ⟨x.s.u.d.rInt + (x.s.u.σ + 7) + m.1, by
     have := x.hr0_le
     have hr : x.s.u.d.rInt = claim13AR0 x.s.u.p (6 * x.s.u.σ + 21) x.s.u.a₀.1 + 2 := rfl
-    have := m.2; omega⟩
+    have := m.2; wr_omega⟩
 
 def l131Stage4CSpec (w : ℕ) : Spec L131Stage4CInput where
   pre := fun x args =>
@@ -401,7 +401,7 @@ public lemma s4c_math_facts (x : L131Stage4CInput)
     list_range_map_eq_ofFn u.σ _ _ fun i => rfl
   have hRows_eq : markedRowsList u.d.rInt u.σ = List.ofFn (fun m => (x.rows m).1) :=
     list_range_map_eq_ofFn (3 * u.σ + 4) _ _ fun m => by
-      dsimp only [L131Stage4CInput.rows, u, s]; omega
+      dsimp only [L131Stage4CInput.rows, u, s]; wr_omega
   have hEncC_le : (encodeCycles (List.ofFn x.C_work)).length ≤ l131CapCwork u.σ u.G.n := by
     refine encodeCycles_length_le x.C_work fun i => ?_
     have hc := (hNest₀.grounded i).1
@@ -417,11 +417,11 @@ public lemma s4c_math_facts (x : L131Stage4CInput)
       have hvs_le : o4.vs_work.length ≤ u.G.n := by
         unfold L131Stage4AOut.vs_work concreteVsWork
         exact le_trans (List.length_filter_le _ _) (by simp [u, s])
-      rw [hsn₀'] at hv_lt; exact Finset.mem_range.mpr (by omega)
+      rw [hsn₀'] at hv_lt; exact Finset.mem_range.mpr (by wr_omega)
     have hcard := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup (show (x.P_work k).verts.Nodup from hp.2.1), Finset.card_range] at hcard
     have hpe : (x.P_work k).verts.length = (x.P_work k).edges.length + 1 := hp.2.2.1.symm
-    exact ⟨hpe, by omega⟩
+    exact ⟨hpe, by wr_omega⟩
   refine ⟨hWall, ?_, ?_, hEncC_le, hEncP_le, honW_len, honE_len, hRings_eq, hRad_eq, hRows_eq⟩
   · intro r hr
     obtain ⟨h1, h2, h3⟩ := hRing_pre ⟨r, hr⟩
@@ -430,9 +430,9 @@ public lemma s4c_math_facts (x : L131Stage4CInput)
   · intro pWD pBuf pOnW pOnE pVTW pETW rm k hk
     obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := hRad_pre ⟨k, hk⟩
     dsimp only [u, s] at h1 h2 h3 h4 h5 h6 h7
-    refine ⟨h1, by dsimp only; omega, h4, h5, fun t ht => ?_,
+    refine ⟨h1, by dsimp only; wr_omega, h4, h5, fun t ht => ?_,
       fun t ht => hM4B.hETW_len.symm ▸ h7 t ht⟩
-    have hv := h6 t (by dsimp only at ht ⊢; omega)
+    have hv := h6 t (by dsimp only at ht ⊢; wr_omega)
     exact ⟨honW_len.symm ▸ hv, honE_len.symm ▸ hv, hM4B.hVTW_len.symm ▸ hv⟩
 
 end MinorDecomp.Wall

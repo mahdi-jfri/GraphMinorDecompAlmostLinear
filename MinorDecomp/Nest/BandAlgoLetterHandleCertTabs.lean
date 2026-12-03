@@ -128,7 +128,7 @@ theorem lhSpD_coreVTop_def : (lhSpD idx st).lv.coreVTop = bandCoreVertMaskDet id
       (lhSpD idx st).sphCells (lhSpD idx st).sphFaceAs := by
     rw [lhSpD_lv]
     rfl
-  rw [hdef, getD_map_of_lt _ (by rw [lhSpD_lvΓ_length]; omega) [] []]
+  rw [hdef, getD_map_of_lt _ (by rw [lhSpD_lvΓ_length]; wr_omega) [] []]
 
 /-- The core edge mask of the top level of the program is the core edge mask of level `3n + 1`. -/
 theorem lhSpD_coreETop_def :

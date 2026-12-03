@@ -92,9 +92,9 @@ private lemma edgeCells_append_one_gt (ps : List (ℕ × ℕ)) (p : ℕ × ℕ) 
   simp [edgeCells, List.flatMap_append]
 
 private lemma graph_encode_edge_get {G : Graph} {eid : ℕ} (heid : eid < G.m) :
-    G.encode[eid + eid + 2]'(by rw [show G.encode.length = 2 + 2 * G.m by simp [Graph.encode, encPairs, Graph.m]; omega]; omega) =
+    G.encode[eid + eid + 2]'(by rw [show G.encode.length = 2 + 2 * G.m by simp [Graph.encode, encPairs, Graph.m]; wr_omega]; wr_omega) =
       (G.edges.getD eid (0, 0)).1 ∧
-    G.encode[eid + eid + 3]'(by rw [show G.encode.length = 2 + 2 * G.m by simp [Graph.encode, encPairs, Graph.m]; omega]; omega) =
+    G.encode[eid + eid + 3]'(by rw [show G.encode.length = 2 + 2 * G.m by simp [Graph.encode, encPairs, Graph.m]; wr_omega]; wr_omega) =
       (G.edges.getD eid (0, 0)).2 := by
   have hec : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
       (edgeCells es).getD (k + k) 0 = (es.getD k (0, 0)).1 ∧
@@ -111,20 +111,20 @@ private lemma graph_encode_edge_get {G : Graph} {eid : ℕ} (heid : eid < G.m) :
         have hcons : edgeCells (e :: t) = e.1 :: e.2 :: edgeCells t := by simp [edgeCells]
         rw [hcons, List.getD_cons_succ]
         constructor
-        · rw [show (k + 1) + (k + 1) = (k + k + 1) + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]; exact ha
-        · rw [show (k + 1) + (k + 1) + 1 = (k + k + 1 + 1) + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]; exact hb
+        · rw [show (k + 1) + (k + 1) = (k + k + 1) + 1 by wr_omega, List.getD_cons_succ, List.getD_cons_succ]; exact ha
+        · rw [show (k + 1) + (k + 1) + 1 = (k + k + 1 + 1) + 1 by wr_omega, List.getD_cons_succ, List.getD_cons_succ]; exact hb
   obtain ⟨ha, hb⟩ := hec G.edges eid heid
   have hg_eq : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
   constructor
-  · rw [← List.getD_eq_getElem _ 0, hg_eq, show eid + eid + 2 = (eid + eid + 1) + 1 by omega,
+  · rw [← List.getD_eq_getElem _ 0, hg_eq, show eid + eid + 2 = (eid + eid + 1) + 1 by wr_omega,
       List.getD_cons_succ, List.getD_cons_succ]; exact ha
-  · rw [← List.getD_eq_getElem _ 0, hg_eq, show eid + eid + 3 = (eid + eid + 1 + 1) + 1 by omega,
+  · rw [← List.getD_eq_getElem _ 0, hg_eq, show eid + eid + 3 = (eid + eid + 1 + 1) + 1 by wr_omega,
       List.getD_cons_succ, List.getD_cons_succ]; exact hb
 
 private lemma emitChunkEdges_rejoin_pair (rowBuf j a b : ℕ) (ec : List ℕ) (hec : ec.length = 2 * j) :
     Assn.list (rowBuf + 2) ec * ((rowBuf + 2 + j + j ↦ a) * (rowBuf + 2 + j + j + 1 ↦ b)) =
     Assn.list (rowBuf + 2) (ec ++ [a, b]) := by
-  have h1 : rowBuf + 2 + j + j = rowBuf + 2 + 2 * j := by omega
+  have h1 : rowBuf + 2 + j + j = rowBuf + 2 + 2 * j := by wr_omega
   have h2 : (rowBuf + 2 + j + j ↦ a) * (rowBuf + 2 + j + j + 1 ↦ b) =
       Assn.list (rowBuf + 2 + 2 * j) [a, b] := by
     simp only [Assn.list, mul_one, h1]
@@ -134,16 +134,16 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some emitChunkEdgesProg) :
     Meets w prog f ((emitChunkEdgesSpec w).withCost fun x _ => emitChunkEdgesCost x.2.2.1.length) := by
   sep_enter ⟨G, brOf, jEdges, cap⟩ with hG hbrLen hjLt hcap hgW hbrW hjW hrW hmW h2jW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList jEdges).length = 1 + jEdges.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList jEdges).length = 1 + jEdges.length := by simp [encList]; wr_omega
   have hg_len : G.encode.length = 2 + 2 * G.m := by
-    simp [Graph.encode, encPairs, Graph.m]; omega
+    simp [Graph.encode, encPairs, Graph.m]; wr_omega
   sep_apply (show Assn.block rowBuf cap =
       Assn.block rowBuf 2 *
       Assn.block (rowBuf + 2) (2 * jEdges.length) *
       Assn.block (rowBuf + 2 + 2 * jEdges.length) (cap - (2 + 2 * jEdges.length)) by
-    rw [show rowBuf + 2 + 2 * jEdges.length = rowBuf + (2 + 2 * jEdges.length) by omega,
-      ← Assn.block_add, ← Assn.block_add]; congr 1; omega)
+    rw [show rowBuf + 2 + 2 * jEdges.length = rowBuf + (2 + 2 * jEdges.length) by wr_omega,
+      ← Assn.block_add, ← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list gPtr G.encode, Assn.list brOfPtr brOf, Assn.list jPtr (encList jEdges)])
     (post := [Assn.block (rowBuf + 2) (2 * jEdges.length),
@@ -175,25 +175,25 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => jEdges.length - st.1)
     from (0, 0, 0, 0, 0, 0, [])
     with ⟨j, eid_, u_, v_, bu_, bv_, ec⟩
-  · have hj_lt : j < jEdges.length := by omega
-    set eid := jEdges[j]'hj_lt
+  · have hj_lt : j < jEdges.length := by wr_omega
+    wr_set eid := jEdges[j]'hj_lt
     have heid_lt : eid < G.m := hjLt eid (List.getElem_mem hj_lt)
     have he_lt := hG (G.edges[eid]'heid_lt) (List.getElem_mem heid_lt)
     have he_get : G.edges.getD eid (0, 0) = G.edges[eid]'heid_lt := List.getD_eq_getElem _ _ heid_lt
     have he1_lt : (G.edges.getD eid (0, 0)).1 < G.n := he_get ▸ he_lt.1
     have he2_lt : (G.edges.getD eid (0, 0)).2 < G.n := he_get ▸ he_lt.2
     have hge := graph_encode_edge_get heid_lt
-    have hbu_get : brOf[(G.edges.getD eid (0, 0)).1]'(by omega) = brOf.getD (G.edges.getD eid (0, 0)).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hbv_get : brOf[(G.edges.getD eid (0, 0)).2]'(by omega) = brOf.getD (G.edges.getD eid (0, 0)).2 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hbu_get : brOf[(G.edges.getD eid (0, 0)).1]'(by wr_omega) = brOf.getD (G.edges.getD eid (0, 0)).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hbv_get : brOf[(G.edges.getD eid (0, 0)).2]'(by wr_omega) = brOf.getD (G.edges.getD eid (0, 0)).2 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hec_len_j : ec.length = 2 * j := by
-      rw [hinv_1, length_edgeCells]; simp [reconChunkEdges]; omega
+      rw [hinv_1, length_edgeCells]; simp [reconChunkEdges]; wr_omega
     sep_apply (show Assn.block (rowBuf + 2 + 2 * j) (2 * jEdges.length - 2 * j) =
         Assn.block (rowBuf + 2 + 2 * j) 2 *
         Assn.block (rowBuf + 2 + 2 * (j + 1)) (2 * jEdges.length - 2 * (j + 1)) by
-      rw [show rowBuf + 2 + 2 * (j + 1) = (rowBuf + 2 + 2 * j) + 2 by omega, ← Assn.block_add]
-      congr 1; omega)
+      rw [show rowBuf + 2 + 2 * (j + 1) = (rowBuf + 2 + 2 * j) + 2 by wr_omega, ← Assn.block_add]
+      congr 1; wr_omega)
     refine se_unpack_block
       (pre := [Assn.list gPtr G.encode, Assn.list brOfPtr brOf, Assn.list jPtr (encList jEdges),
         Assn.list rowBuf [r0, jEdges.length], Assn.list (rowBuf + 2) ec])
@@ -217,8 +217,8 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step -- bv
     have hbv_eq : bv = brOf.getD (G.edges.getD eid (0, 0)).2 0 := by rw [← hbv_get]; exact ‹bv = _›
     subst hbv_eq
-    set b1 := brOf.getD (G.edges.getD eid (0, 0)).1 0
-    set b2 := brOf.getD (G.edges.getD eid (0, 0)).2 0
+    wr_set b1 := brOf.getD (G.edges.getD eid (0, 0)).1 0
+    wr_set b2 := brOf.getD (G.edges.getD eid (0, 0)).2 0
     have htake_succ : reconChunkEdges G brOf (jEdges.take (j + 1)) =
         reconChunkEdges G brOf (jEdges.take j) ++ [(min b1 b2, max b1 b2)] := by
       unfold reconChunkEdges
@@ -226,10 +226,10 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_apply (show Assn.list (rowBuf + 2 + 2 * j) [c0, c1] =
         (rowBuf + 2 + j + j ↦ c0) * (rowBuf + 2 + j + j + 1 ↦ c1) by
       simp only [Assn.list, mul_one]
-      have h1 : rowBuf + 2 + 2 * j = rowBuf + 2 + j + j := by omega
+      have h1 : rowBuf + 2 + 2 * j = rowBuf + 2 + j + j := by wr_omega
       rw [h1])
     sep_step -- if bv < bu
-    · have hgt : b2 ≤ b1 := by omega
+    · have hgt : b2 ≤ b1 := by wr_omega
       sep_step -- mem[rowBuf + 2 + j + j] := bv
       sep_step -- reassoc
       sep_step -- mem[rowBuf + 2 + j + j + 1] := bu
@@ -237,7 +237,7 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
         rw [htake_succ, min_eq_right hgt, max_eq_left hgt, edgeCells_append_one_gt, ← hinv_1]
       sep_apply (emitChunkEdges_rejoin_pair rowBuf j b2 b1 ec hec_len_j)
       sep_step -- j := j + 1
-    · have hle : b1 ≤ b2 := by omega
+    · have hle : b1 ≤ b2 := by wr_omega
       sep_step -- mem[rowBuf + 2 + j + j] := bu
       sep_step -- reassoc
       sep_step -- mem[rowBuf + 2 + j + j + 1] := bv
@@ -245,7 +245,7 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
         rw [htake_succ, min_eq_left hle, max_eq_right hle, edgeCells_append_one_gt, ← hinv_1]
       sep_apply (emitChunkEdges_rejoin_pair rowBuf j b1 b2 ec hec_len_j)
       sep_step -- j := j + 1
-  · have hjeq : j = jEdges.length := by omega
+  · have hjeq : j = jEdges.length := by wr_omega
     subst hjeq
     have hec_full : ec = edgeCells (reconChunkEdges G brOf jEdges) := by
       simpa [List.take_length] using hinv_1
@@ -254,7 +254,7 @@ theorem emitChunkEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       simp [Assn.list])
     sep_step -- return jPtr + 1 + rM
     rw [Nat.sub_self, Assn.block_zero, mul_one]; sep_entail
-  · unfold emitChunkEdgesCost; push_cast; omega
+  · unfold emitChunkEdgesCost; push_cast; wr_omega
 
 /-! ## Section 2: `reconstructOneChunkProg` -/
 
@@ -351,9 +351,9 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
       reconstructOneChunkCost x.2.1 x.2.2.2.2.1) := by
   sep_enter ⟨G, X, xIdx, brOf0, W, rowCap, lblCap⟩ with
     hG hxiLen hbrLen hxiSpec hbv hdisj hje hlblCap hrowCap hgW hxiW hbrW hcW hrW hlW heW hw2W h2mW h2jW haW htrW
-  have hw1 : 1 < 2 ^ w := by omega
-  set R := reconstructRowFromWitness G X W.branches W.joinEdges
-  set lbls := W.branches.map (chunkBranchLabel X)
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set R := reconstructRowFromWitness G X W.branches W.joinEdges
+  wr_set lbls := W.branches.map (chunkBranchLabel X)
   have hR_lbl : R.labels = lbls := rfl
   have hW_enc : W.encode = encLists W.branches ++ encLists W.branchTrees ++ encList W.joinEdges := rfl
   have hW_len : W.encode.length = (encLists W.branches).length + (encLists W.branchTrees).length + (encList W.joinEdges).length := by
@@ -365,25 +365,25 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
     rw [hW_enc, Assn.list_append, Assn.list_append, List.length_append, Nat.add_assoc]
   have hR_enc_len : R.encode.length = 2 + 2 * W.joinEdges.length + (encLists lbls).length := by
     have hfm : ∀ es : List (ℕ × ℕ), (List.flatMap (fun e => [e.1, e.2]) es).length = 2 * es.length := fun es => by
-      induction es with | nil => simp | cons _ t ih => simp [ih]; omega
+      induction es with | nil => simp | cons _ t ih => simp [ih]; wr_omega
     have h1 : R.encode.length = 2 + 2 * R.graph.edges.length + (encLists R.labels).length := by
       unfold ConcreteRow.encode Graph.encode encPairs
-      rw [List.length_append, List.length_cons, List.length_cons, hfm]; omega
+      rw [List.length_append, List.length_cons, List.length_cons, hfm]; wr_omega
     have h2 : R.graph.edges.length = W.joinEdges.length := by simp [R, reconstructRowFromWitness]
     rw [h1, h2, hR_lbl]
   have hWbr_pos : 1 ≤ (encLists W.branches).length := by simp [encLists]
   have hWje_pos : 1 ≤ (encList W.joinEdges).length := by simp [encList]
-  have hbrSliceW : chunkPtr + (encLists W.branches).length < 2 ^ w := by omega
-  have htrSliceW : chunkPtr + (encLists W.branches).length + (encLists W.branchTrees).length < 2 ^ w := by omega
-  have hjeSliceW : chunkPtr + (encLists W.branches).length + (encLists W.branchTrees).length + (encList W.joinEdges).length < 2 ^ w := by omega
-  have hbrLenW : (encLists W.branches).length + 2 < 2 ^ w := by omega
+  have hbrSliceW : chunkPtr + (encLists W.branches).length < 2 ^ w := by wr_omega
+  have htrSliceW : chunkPtr + (encLists W.branches).length + (encLists W.branchTrees).length < 2 ^ w := by wr_omega
+  have hjeSliceW : chunkPtr + (encLists W.branches).length + (encLists W.branchTrees).length + (encList W.joinEdges).length < 2 ^ w := by wr_omega
+  have hbrLenW : (encLists W.branches).length + 2 < 2 ^ w := by wr_omega
   sep_apply hW_rejoin.symm
   sep_step from (G.n, X, xIdx, brOf0, W.branches, lblCap) -- tPtr := scanBrP(...)
-  set brOf1 := setAllBranchOwners W.branches W.branches.length brOf0
+  wr_set brOf1 := setAllBranchOwners W.branches W.branches.length brOf0
   have hbr1_len : brOf1.length = G.n := by rw [setAllBranchOwners_length, hbrLen]
   sep_step -- lblEnd := mem[endRowCell]
   sep_step -- lblLen := lblEnd - lblTmp
-  have hlblLen_eq : lblEnd - lblTmp = (encLists lbls).length := by rw [‹lblEnd = _›]; dsimp only [lbls]; omega
+  have hlblLen_eq : lblEnd - lblTmp = (encLists lbls).length := by rw [‹lblEnd = _›]; dsimp only [lbls]; wr_omega
   sep_step from W.branchTrees -- jPtr := skipEncP(tPtr)
   sep_step from (G, brOf1, W.joinEdges, rowCap) -- nextChunk := emitEdP(...)
   sep_step -- rN := mem[chunkPtr]
@@ -396,9 +396,9 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
   sep_apply (show Assn.block (rowBuf + 2 + 2 * W.joinEdges.length) (rowCap - (2 + 2 * W.joinEdges.length)) =
       Assn.block (rowBuf + 2 + W.joinEdges.length + W.joinEdges.length) (encLists lbls).length *
       Assn.block (rowBuf + R.encode.length) (rowCap - R.encode.length) by
-    have h1 : rowBuf + 2 + 2 * W.joinEdges.length = rowBuf + 2 + W.joinEdges.length + W.joinEdges.length := by omega
-    have h2 : rowBuf + R.encode.length = (rowBuf + 2 + W.joinEdges.length + W.joinEdges.length) + (encLists lbls).length := by omega
-    rw [h1, h2, ← Assn.block_add]; congr 1; omega)
+    have h1 : rowBuf + 2 + 2 * W.joinEdges.length = rowBuf + 2 + W.joinEdges.length + W.joinEdges.length := by wr_omega
+    have h2 : rowBuf + R.encode.length = (rowBuf + 2 + W.joinEdges.length + W.joinEdges.length) + (encLists lbls).length := by wr_omega
+    rw [h1, h2, ← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list xIdxPtr xIdx, Assn.list chunkPtr (encLists W.branches),
       Assn.list lblTmp (encLists (W.branches.map (chunkBranchLabel X))),
@@ -410,8 +410,8 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
       Assn.list (rowBuf + 2) (edgeCells (reconChunkEdges G brOf1 W.joinEdges))])
     (post := [Assn.block (rowBuf + R.encode.length) (rowCap - R.encode.length)]) fun dst0 hdst0 => ?_
   simp only [List.cons_append, List.nil_append]
-  have hdstW : rowBuf + 2 + W.joinEdges.length + W.joinEdges.length + (encLists lbls).length < 2 ^ w := by omega
-  have hlblW : lblTmp + (encLists lbls).length < 2 ^ w := by omega
+  have hdstW : rowBuf + 2 + W.joinEdges.length + W.joinEdges.length + (encLists lbls).length < 2 ^ w := by wr_omega
+  have hlblW : lblTmp + (encLists lbls).length < 2 ^ w := by wr_omega
   sep_step from (encLists lbls, dst0) -- copyP
   sep_step -- mem[endRowCell] := rowBuf + 2 + rM + rM + lblLen
   sep_apply hW_rejoin
@@ -436,10 +436,10 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
     have h2 : R.encode = ([W.branches.length, W.joinEdges.length] ++ edgeCells R.graph.edges) ++ encLists lbls := by
       simp [ConcreteRow.encode, Graph.encode, encPairs, edgeCells, R, reconstructRowFromWitness, lbls]; rfl
     have hec_len : (edgeCells R.graph.edges).length = 2 * W.joinEdges.length := by
-      rw [length_edgeCells]; simp [R, reconstructRowFromWitness]; omega
+      rw [length_edgeCells]; simp [R, reconstructRowFromWitness]; wr_omega
     rw [h1, h2, Assn.list_append, Assn.list_append, List.length_append, hec_len]
     simp only [List.length_cons, List.length_nil]
-    congr 1; congr 1; omega)
+    congr 1; congr 1; wr_omega)
   sep_apply (show Assn.list lblTmp (encLists lbls) * Assn.block (lblTmp + (encLists lbls).length) (lblCap - (encLists lbls).length) ≤
       Assn.block lblTmp lblCap by
     calc Assn.list lblTmp (encLists lbls) * Assn.block (lblTmp + (encLists lbls).length) (lblCap - (encLists lbls).length)
@@ -447,11 +447,11 @@ theorem reconstructOneChunk_meets {w : ℕ} {prog : Program} {f scanBrP skipEncP
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
       _ = Assn.block lblTmp lblCap := by rw [← Assn.block_add, Nat.add_sub_cancel' hlblCap])
   sep_apply (show (endRowCell ↦ rowBuf + 2 + W.joinEdges.length + W.joinEdges.length + (encLists lbls).length) =
-      (endRowCell ↦ rowBuf + R.encode.length) by congr 1; omega)
+      (endRowCell ↦ rowBuf + R.encode.length) by congr 1; wr_omega)
   have hcr : (scanChunkBranchesCost W.branches : ℤ) + (rmSkipEncListsCost W.branchTrees.length : ℤ) +
       (emitChunkEdgesCost W.joinEdges.length : ℤ) + (18 * (encLists lbls).length + 12 : ℤ) + 80 ≤
       (reconstructOneChunkCost X W : ℤ) := by
-    unfold reconstructOneChunkCost; dsimp only [lbls]; push_cast; omega
+    unfold reconstructOneChunkCost; dsimp only [lbls]; push_cast; wr_omega
   sep_step -- return nextChunk
 
 /-! ## Section 3: Deduplication & Cost Helpers -/
@@ -495,17 +495,17 @@ theorem genericDedupStep_props {a : ℕ} {raw : List (ConcreteRow × RowWitness)
       fun _ hi => by simp [genericDedupStep] at hi,
       fun _ h => by simp at h, by simp [genericDedupStep]⟩
   | succ k ih =>
-    obtain ⟨hsub, hnd, hcov, hlen⟩ := ih (by omega)
-    set acc := genericDedupStep a raw k
-    have hk_lt : k < raw.length := by omega
-    set rwk := raw[k]'hk_lt
+    obtain ⟨hsub, hnd, hcov, hlen⟩ := ih (by wr_omega)
+    wr_set acc := genericDedupStep a raw k
+    have hk_lt : k < raw.length := by wr_omega
+    wr_set rwk := raw[k]'hk_lt
     have hget : raw.getD k (emptyConcreteRow, emptyRowWitness) = rwk := List.getD_eq_getElem _ _ hk_lt
     have htake : raw.take (k + 1) = raw.take k ++ [rwk] := List.take_succ_eq_append_getElem hk_lt
     dsimp only
     simp only [genericDedupStep, hget]
     split_ifs with hdup
     · refine ⟨fun e he => by rw [htake]; exact List.mem_append_left _ (hsub e he), hnd, fun r hr => ?_,
-        by dsimp only [acc] at hlen; omega⟩
+        by dsimp only [acc] at hlen; wr_omega⟩
       rw [htake] at hr
       rcases List.mem_append.mp hr with h1 | h2
       · exact hcov r h1
@@ -514,17 +514,17 @@ theorem genericDedupStep_props {a : ℕ} {raw : List (ConcreteRow × RowWitness)
         obtain ⟨e, he, rfl⟩ := List.mem_map.mp hR'_mem
         exact ⟨e, he, hiso⟩
     · have hdupf : (acc.map Prod.fst).any (rowIsoCheck a rwk.1) = false := Bool.eq_false_iff.mpr hdup
-      refine ⟨fun e he => ?_, fun i hi j hj hij => ?_, fun r hr => ?_, by simp; dsimp only [acc] at hlen; omega⟩
+      refine ⟨fun e he => ?_, fun i hi j hj hij => ?_, fun r hr => ?_, by simp; dsimp only [acc] at hlen; wr_omega⟩
       · rw [htake]
         rcases List.mem_append.mp he with h1 | h2
         · exact List.mem_append_left _ (hsub e h1)
         · exact List.mem_append_right _ h2
       · by_cases hj_acc : j < acc.length
-        · have hi_acc : i < acc.length := by omega
+        · have hi_acc : i < acc.length := by wr_omega
           rw [List.getElem_append_left hi_acc, List.getElem_append_left hj_acc]
           exact hnd i hi_acc j hj_acc hij
-        · have hj_eq : j = acc.length := by dsimp only [acc] at hj hj_acc ⊢; simp at hj; omega
-          have hi_acc : i < acc.length := by omega
+        · have hj_eq : j = acc.length := by dsimp only [acc] at hj hj_acc ⊢; simp at hj; wr_omega
+          have hi_acc : i < acc.length := by wr_omega
           subst hj_eq
           rw [List.getElem_append_left hi_acc, List.getElem_append_right le_rfl]
           simp only [Nat.sub_self, List.getElem_cons_zero]
@@ -562,7 +562,7 @@ theorem witnessChunks_unique :
     ∀ {ws₁ ws₂ : List RowWitness},
       (hlen : ws₁.length = ws₂.length) →
       (ws₁.map RowWitness.encode).flatten = (ws₂.map RowWitness.encode).flatten →
-      ∀ i (hi : i < ws₁.length), (ws₁[i]'hi).encode = (ws₂[i]'(by omega)).encode := by
+      ∀ i (hi : i < ws₁.length), (ws₁[i]'hi).encode = (ws₂[i]'(by wr_omega)).encode := by
   intro ws₁
   induction ws₁ with
   | nil => intro ws₂ _ _ i hi; simp at hi
@@ -587,12 +587,12 @@ theorem encLists_lbls_len_le {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a) :
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-          List.toFinset_card_of_nodup (hR.2.2.1 k (by omega)).1]
-        · omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+          List.toFinset_card_of_nodup (hR.2.2.1 k (by wr_omega)).1]
+        · wr_omega
         · rw [Finset.disjoint_biUnion_right]
-          intro u hu; exact hR.2.2.2 k (by omega) u (by have := Finset.mem_range.mp hu; omega)
-            (by have := Finset.mem_range.mp hu; omega)
+          intro u hu; exact hR.2.2.2 k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
+            (by have := Finset.mem_range.mp hu; wr_omega)
     have hsub : ((Finset.range R.graph.n).biUnion fun u => (R.labels.getD u []).toFinset) ⊆ Finset.range a := by
       intro x hx
       obtain ⟨u, hu, hxu⟩ := Finset.mem_biUnion.mp hx
@@ -609,9 +609,9 @@ theorem encLists_lbls_len_le {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a) :
   have hfm : (R.labels.flatMap encList).length = R.labels.length + (R.labels.map List.length).sum := by
     induction R.labels with
     | nil => simp
-    | cons l ls ih => simp [encList, ih]; omega
+    | cons l ls ih => simp [encList, ih]; wr_omega
   unfold encLists
-  rw [List.length_cons, hfm, hR.2.1]; omega
+  rw [List.length_cons, hfm, hR.2.1]; wr_omega
 
 theorem genericDedupStep_encode_le {a K : ℕ} {raw : List (ConcreteRow × RowWitness)}
     (hrow : ∀ p ∈ raw, p.1.encode.length ≤ 2 + 2 * K * K + 1 + 2 * K + a)
@@ -621,10 +621,10 @@ theorem genericDedupStep_encode_le {a K : ℕ} {raw : List (ConcreteRow × RowWi
   induction k with
   | zero => simp [genericDedupStep, encodeFolioTable]
   | succ k ih =>
-    have hk_lt : k < raw.length := by omega
-    have hih := ih (by omega)
-    set acc := genericDedupStep a raw k
-    set rwk := raw[k]'hk_lt
+    have hk_lt : k < raw.length := by wr_omega
+    have hih := ih (by wr_omega)
+    wr_set acc := genericDedupStep a raw k
+    wr_set rwk := raw[k]'hk_lt
     have hget : raw.getD k (emptyConcreteRow, emptyRowWitness) = rwk := List.getD_eq_getElem _ _ hk_lt
     have htake : ((raw.take (k + 1)).flatMap fun p => p.2.encode).length =
         ((raw.take k).flatMap fun p => p.2.encode).length + rwk.2.encode.length := by
@@ -634,13 +634,13 @@ theorem genericDedupStep_encode_le {a K : ℕ} {raw : List (ConcreteRow × RowWi
     split_ifs
     · have : (k + 1) * (2 + 2 * K * K + 1 + 2 * K + a) =
           k * (2 + 2 * K * K + 1 + 2 * K + a) + (2 + 2 * K * K + 1 + 2 * K + a) := Nat.succ_mul _ _
-      dsimp only [acc, rwk] at hih hrk_le htake ⊢; omega
+      dsimp only [acc, rwk] at hih hrk_le htake ⊢; wr_omega
     · have henc_app : (encodeFolioTable (acc ++ [rwk])).length =
           (encodeFolioTable acc).length + rwk.1.encode.length + rwk.2.encode.length := by
-        simp [encodeFolioTable, List.flatMap_append]; omega
+        simp [encodeFolioTable, List.flatMap_append]; wr_omega
       have : (k + 1) * (2 + 2 * K * K + 1 + 2 * K + a) =
           k * (2 + 2 * K * K + 1 + 2 * K + a) + (2 + 2 * K * K + 1 + 2 * K + a) := Nat.succ_mul _ _
-      dsimp only [acc, rwk] at hih hrk_le htake henc_app ⊢; omega
+      dsimp only [acc, rwk] at hih hrk_le htake henc_app ⊢; wr_omega
 
 def genericToTablePerChunk (a d : ℕ) : ℕ :=
   let K := a + d
@@ -665,7 +665,7 @@ theorem scanRowInSrcCost_le_gt {a d : ℕ} {R : ConcreteRow}
          (20 * a + 50 * ((a + d) + a + 2) + 60 * (a + d) + 100) * 2 +
          20 * (a + d) + (a + d) ^ (a + d) * (isRowIsoPermCost a (a + d) + gfOdomNextCost (a + d) + 50) +
          3 * rmSkipEncListsCost (a + d) + 500) + 120 := by
-  set K := a + d
+  wr_set K := a + d
   have hfold_le : ∀ (f : ConcreteRow → ℕ) (xs : List ConcreteRow) (init B : ℕ),
       init ≤ B → (∀ x ∈ xs, f x ≤ B) → xs.foldl (fun acc x => max acc (f x)) init ≤ B := by
     intro f xs; induction xs with
@@ -676,8 +676,8 @@ theorem scanRowInSrcCost_le_gt {a d : ℕ} {R : ConcreteRow}
         (fun y hy => hall y (List.mem_cons_of_mem x hy))
   unfold scanRowInSrcCost scanRowInSrcPerSrc
   dsimp only [rowSrcRows]
-  set mN := (entries.map Prod.fst).foldl (fun acc Rj => max acc Rj.graph.n) R.graph.n
-  set mM := (entries.map Prod.fst).foldl (fun acc Rj => max acc Rj.graph.m) R.graph.m
+  wr_set mN := (entries.map Prod.fst).foldl (fun acc Rj => max acc Rj.graph.n) R.graph.n
+  wr_set mM := (entries.map Prod.fst).foldl (fun acc Rj => max acc Rj.graph.m) R.graph.m
   have hmN : mN ≤ K := by
     change (entries.map Prod.fst).foldl (fun acc Rj => max acc Rj.graph.n) R.graph.n ≤ K
     exact hfold_le (fun Rj => Rj.graph.n) (entries.map Prod.fst) R.graph.n K hRN
@@ -689,15 +689,15 @@ theorem scanRowInSrcCost_le_gt {a d : ℕ} {R : ConcreteRow}
   have hsq : mN * mN ≤ K * K := Nat.mul_le_mul hmN hmN
   have hpow : R.graph.n ^ R.graph.n ≤ K ^ K := by
     rcases Nat.eq_zero_or_pos K with hK0 | hKpos
-    · have : R.graph.n = 0 := by omega
+    · have : R.graph.n = 0 := by wr_omega
       rw [this, hK0]
     · exact le_trans (Nat.pow_le_pow_left hRN _) (Nat.pow_le_pow_right hKpos hRN)
   have hisop : isRowIsoPermCost a R.graph.n ≤ isRowIsoPermCost a K := by
-    unfold isRowIsoPermCost; have := Nat.mul_le_mul hRN hRN; omega
-  have hodp : gfOdomNextCost R.graph.n ≤ gfOdomNextCost K := by unfold gfOdomNextCost; omega
+    unfold isRowIsoPermCost; have := Nat.mul_le_mul hRN hRN; wr_omega
+  have hodp : gfOdomNextCost R.graph.n ≤ gfOdomNextCost K := by unfold gfOdomNextCost; wr_omega
   have hmul_p : R.graph.n ^ R.graph.n * (isRowIsoPermCost a R.graph.n + gfOdomNextCost R.graph.n + 50) ≤
-      K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) := Nat.mul_le_mul hpow (by omega)
-  have hsk : rmSkipEncListsCost mN ≤ rmSkipEncListsCost K := by unfold rmSkipEncListsCost; omega
+      K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) := Nat.mul_le_mul hpow (by wr_omega)
+  have hsk : rmSkipEncListsCost mN ≤ rmSkipEncListsCost K := by unfold rmSkipEncListsCost; wr_omega
   have hper_le :
       (20 * (mN * mN) + 80 * mM + 100) * 2 +
       (20 * a + 50 * (mN + a + 2) + 60 * mN + 100) * 2 +
@@ -713,7 +713,7 @@ theorem scanRowInSrcCost_le_gt {a d : ℕ} {R : ConcreteRow}
     generalize K ^ K * (isRowIsoPermCost a K + gfOdomNextCost K + 50) = p2 at hmul_p ⊢
     generalize rmSkipEncListsCost mN = k1 at hsk ⊢
     generalize rmSkipEncListsCost K = k2 at hsk ⊢
-    omega
+    wr_omega
   have hmul := Nat.mul_le_mul (by simp; exact hcnt : (entries.map Prod.fst).length ≤ (allCanonicalRowSpecs a d).length) hper_le
   exact Nat.add_le_add_right hmul 120
 

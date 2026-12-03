@@ -54,17 +54,17 @@ theorem decodedCrookedBudget_le {n nv k ns en b : ℕ}
     (hn : n ≤ b) (hv : nv ≤ b) (he : en ≤ b) :
     decodedCrookedBudget n nv k ns en ≤ decodedCrookedBudget b b k ns b := by
   have hPath : pathListRoundCost n ns ≤ pathListRoundCost b ns := by
-    have hm := Nat.mul_le_mul (show 20 * n + 100 ≤ 20 * b + 100 by omega) hn
+    have hm := Nat.mul_le_mul (show 20 * n + 100 ≤ 20 * b + 100 by wr_omega) hn
     have hq := Nat.mul_le_mul_left (20 * ns + 100) hn
     unfold pathListRoundCost
-    omega
-  have h1 := Nat.mul_le_mul_right k (show pathListRoundCost n ns + 15 ≤ pathListRoundCost b ns + 15 by omega)
-  have h2 := Nat.mul_le_mul_right k (show 17 * n + 550 ≤ 17 * b + 550 by omega)
-  have h3 := Nat.mul_le_mul (show 20 * nv + 100 ≤ 20 * b + 100 by omega) hv
+    wr_omega
+  have h1 := Nat.mul_le_mul_right k (show pathListRoundCost n ns + 15 ≤ pathListRoundCost b ns + 15 by wr_omega)
+  have h2 := Nat.mul_le_mul_right k (show 17 * n + 550 ≤ 17 * b + 550 by wr_omega)
+  have h3 := Nat.mul_le_mul (show 20 * nv + 100 ≤ 20 * b + 100 by wr_omega) hv
   have h4 := Nat.mul_le_mul_left (20 * ns + 120) he
-  have h5 := Nat.mul_le_mul_right k (show 220 * en + 200 ≤ 220 * b + 200 by omega)
+  have h5 := Nat.mul_le_mul_right k (show 220 * en + 200 ≤ 220 * b + 200 by wr_omega)
   unfold decodedCrookedBudget
-  omega
+  wr_omega
 
 /-- The checker's inputs are the graph array, the society vertex list and the decoded
 candidate payload. The five scratch regions are reused after return. -/
@@ -97,8 +97,8 @@ def checkedDecodedCrookedSpec (w : ℕ) : Spec (Society × Transaction × ℕ) w
 
 private theorem two_bits_product {x y : ℕ} (hx : x ≤ 1) (hy : y ≤ 1) :
     x * y ≤ 1 ∧ (x * y = 1 ↔ x = 1 ∧ y = 1) := by
-  have hx' : x = 0 ∨ x = 1 := by omega
-  have hy' : y = 0 ∨ y = 1 := by omega
+  have hx' : x = 0 ∨ x = 1 := by wr_omega
+  have hy' : y = 0 ∨ y = 1 := by wr_omega
   rcases hx' with rfl | rfl <;> rcases hy' with rfl | rfl <;> decide
 
 private theorem four_bits_product {a b c d : ℕ} (ha : a ≤ 1) (hb : b ≤ 1)
@@ -130,7 +130,7 @@ private theorem segment_context_cells (ctx s ns e k : ℕ) :
     Assn.list ctx [s, ns, e, k] =
       (ctx ↦ s) * ((ctx + 1) ↦ ns) * ((ctx + 2) ↦ e) * ((ctx + 3) ↦ k) := by
   simp only [Assn.list_cons, Assn.list_nil, mul_one]
-  rw [show ctx + 1 + 1 = ctx + 2 by omega, show ctx + 2 + 1 = ctx + 3 by omega]
+  rw [show ctx + 1 + 1 = ctx + 2 by wr_omega, show ctx + 2 + 1 = ctx + 3 by wr_omega]
   ac_rfl
 
 /-- The decoded checker accepts exactly proper crooked transactions. -/
@@ -144,7 +144,7 @@ theorem checkedDecodedCrooked_meets {w : ℕ} {p : Program} {f proper collect ve
     (hCrooked : Meets w p crooked (checkedCrookedEndsSpec w)) :
     Meets w p f (checkedDecodedCrookedSpec w) := by
   sep_enter ⟨S, T, need⟩ with hea hs ha hv he hd hc ht hsum hnd hshape
-  have hw : 2 < 2 ^ w := by omega
+  have hw : 2 < 2 ^ w := by wr_omega
   have heLen : T.ends.length = 2 * T.paths.length := pathEnds_length T.paths
   simp only [decodedCrookedCost, decodedCrookedBudget]
   sep_step from (S, T.paths) with hpaths hPaths
@@ -182,13 +182,13 @@ theorem checkedDecodedCrooked_meets {w : ℕ} {p : Program} {f proper collect ve
     have hresult := four_bits_product hpaths hdist hcov (show (1 : ℕ) ≤ 1 by decide)
     sep_run
     · simp only [segmentWitnessCost, Nat.cast_add]
-      omega
+      wr_omega
     rw [hresult.2, hPaths, hDistinct, hCovered, ← decodedTransaction_iff]
     simp [hcond]
   · have hresult := four_bits_product hpaths hdist hcov hbent
     sep_run
     · simp only [segmentWitnessCost, Nat.cast_add]
-      omega
+      wr_omega
     rw [hresult.2, hPaths, hDistinct, hCovered, hBent, ← decodedTransaction_iff]
     simp [hcond]
 

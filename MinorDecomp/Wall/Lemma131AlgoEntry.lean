@@ -104,7 +104,7 @@ public theorem c1e_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {p : Program} {f :
       intro b hb
       simp only [c1eGap, Set.mem_union, Set.mem_Ico] at hb
       simp only [Set.mem_Ico]
-      omega
+      wr_omega
     have dG : Disjoint (c1eGap z v) (Set.Ico z.g (z.g + x.G.encode.length)) := by
       rw [← eg]
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
@@ -120,15 +120,15 @@ public theorem c1e_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {p : Program} {f :
     have dH : Disjoint (c1eGap z v) (Set.Ico z.h (z.h + [z.y, z.out.length].length)) := by
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
       simp only [c1eGap, Set.mem_union, Set.mem_Ico, List.length_cons, List.length_nil] at hb hb'
-      omega
+      wr_omega
     have dO : Disjoint (c1eGap z v) (Set.Ico z.y (z.y + z.out.length)) := by
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
       simp only [c1eGap, Set.mem_union, Set.mem_Ico] at hb hb'
-      omega
+      wr_omega
     have dF : Disjoint (c1eGap z v) (Set.Ico v (v + (List.replicate x.rem 0).length)) := by
       refine Set.disjoint_left.mpr fun b hb hb' => ?_
       simp only [c1eGap, Set.mem_union, Set.mem_Ico] at hb hb'
-      omega
+      wr_omega
     have av := Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul (avoids_list _ _ dG)
       (avoids_list _ _ dW)) (avoids_list _ _ dH)) (avoids_list _ _ dO))
       (avoids_list v (List.replicate x.rem 0) dF)
@@ -146,7 +146,7 @@ public theorem c1e_post_le {w : ℕ} {c : ℕ × ℕ → ℕ} {idx : Lemma131Idx
   refine le_trans (le_of_eq (mul_assoc _ _ _)) ?_
   rw [Assn.pure_mul_le]
   rintro ⟨hargs, hy, hyv, hvC, hans⟩
-  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by omega))) ?_
+  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by wr_omega))) ?_
   simp only [Assn.list_cons]
   sep_exists z.g, z.wp, z.h, z.y, z.out
 

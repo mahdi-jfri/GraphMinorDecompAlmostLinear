@@ -106,10 +106,10 @@ theorem growSplitSetup_meets {w : ℕ} {p : Program} {f splitP setupP : ℕ}
   have hKlen : K.length ≤ J.n := by
     rw [← List.toFinset_card_of_nodup hresult.1, ← Finset.card_range J.n]
     exact Finset.card_le_card hresult.2.1
-  have hw2 : 2 < 2 ^ w := by omega
-  have hhead : h + 2 + J.n < 2 ^ w := by omega
-  have hrecord : p_1 + (splitWords K edges E).length < 2 ^ w := by omega
-  have hsetup : work + A + D < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hhead : h + 2 + J.n < 2 ^ w := by wr_omega
+  have hrecord : p_1 + (splitWords K edges E).length < 2 ^ w := by wr_omega
+  have hsetup : work + A + D < 2 ^ w := by wr_omega
   sep_step
   sep_apply Assn.free_add' work S r
   sep_apply (congrArg (Assn.free work) hS)
@@ -121,7 +121,7 @@ theorem growSplitSetup_meets {w : ℕ} {p : Program} {f splitP setupP : ℕ}
   have hcost : growNodeSetupCost J K X ≤
       incBuildCost J.n J.m + growBucketsCost J + 40 * (J.n + X.length) + 350 := by
     unfold growNodeSetupCost
-    omega
+    wr_omega
   obtain ⟨DeadSS, hDeadSS_eq⟩ : ∃ DeadSS : Assn,
       DeadSS =
         Assn.list (h + 2) (growWeightWords marks (R H.encode) m) *
@@ -163,8 +163,8 @@ theorem growSplitSetup_meets {w : ℕ} {p : Program} {f splitP setupP : ℕ}
                 Assn.block p_1 (splitWords K edges E).length *
                 Assn.block (p_1 + (splitWords K edges E).length) (work - (p_1 + (splitWords K edges E).length)) := by gcongr
         _ = Assn.block (h + 2 + J.n) (work - (h + 2 + J.n)) := by
-            rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-            exact congrArg (Assn.block _) (by omega)
+            rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+            exact congrArg (Assn.block _) (by wr_omega)
     have hrearr : DeadSS * (h ↦ p_1) * (h + 1 ↦ work) *
           (h + 2 + J.n + 1 ↦ (splitWords K edges E).length) *
           Assn.block p_1 (splitWords K edges E).length * Assn.list work (growCentreMask J.n K X) *
@@ -183,8 +183,8 @@ theorem growSplitSetup_meets {w : ℕ} {p : Program} {f splitP setupP : ℕ}
               Assn.block (h + 2 + J.n) (work - (h + 2 + J.n)) *
               Assn.block work (growNodeSetupSpace J) := by gcongr
       _ = Assn.block h (work + growNodeSetupSpace J - h) := by
-          rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-          exact congrArg (Assn.block h) (by omega)
+          rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block h) (by wr_omega)
   sep_apply (show Assn.list (h + 2) (growWeightWords marks (R H.encode) m) *
       (h + 2 + J.n ↦ p_1) *
       Assn.block (h + 2 + J.n + 2) (p_1 - (h + 2 + J.n + 2)) *

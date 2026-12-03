@@ -40,7 +40,7 @@ lemma mlGoodTo_succ (D : TreeDecomp) (A : Finset ℕ) (t v : ℕ) :
     mlGoodTo D A t (v + 1) ↔ mlGoodTo D A t v ∧ (v ∈ A → v ∈ D.bag t) := by
   unfold mlGoodTo
   constructor
-  · intro h; exact ⟨fun u hu => h u (by omega), h v (by omega)⟩
+  · intro h; exact ⟨fun u hu => h u (by wr_omega), h v (by wr_omega)⟩
   · rintro ⟨h, hv⟩ u hu
     rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hu | rfl
     · exact h u hu
@@ -62,11 +62,11 @@ theorem mlRootTest_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
   sep_step
   sep_for fun v => ⟨[bm, n, t, am, if mlGoodTo D A t v then 1 else 0, v], v ≤ n,
     30 * (n - v) + 10, [Assn.list bm (D.slBM n), Assn.list am (wsMarks n A)]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hal : v < (wsMarks n A).length := by rw [length_wsMarks]; exact hhi
     have ea : (wsMarks n A)[v] = if v ∈ A then 1 else 0 := by simp [wsMarks]
-    have hc : 30 * (n - v) = 30 * (n - (v + 1)) + 30 := by omega
+    have hc : 30 * (n - v) = 30 * (n - (v + 1)) + 30 := by wr_omega
     sep_step
     · rw [ea] at hcond
       have hvA : v ∈ A := by
@@ -105,10 +105,10 @@ lemma mlLastGood_lt (D : TreeDecomp) (A : Finset ℕ) (n : ℕ) :
   | t + 1, _ => by
     simp only [mlLastGood]
     split_ifs
-    · omega
+    · wr_omega
     · rcases Nat.eq_zero_or_pos t with rfl | ht
       · simp [mlLastGood]
-      · have := mlLastGood_lt D A n t ht; omega
+      · have := mlLastGood_lt D A n t ht; wr_omega
 
 lemma mlLastGood_good (D : TreeDecomp) (A : Finset ℕ) (n : ℕ) :
     ∀ t, (∃ t' < t, mlGoodTo D A t' n) → mlGoodTo D A (mlLastGood D A n t) n
@@ -152,7 +152,7 @@ theorem mlRootOf_meets {w : ℕ} {p : Program} {f rt : ℕ} (hp : p.procs[f]? = 
   sep_for fun t => ⟨[bm, n, D.k, am, mlLastGood D A n t, t, 0], t ≤ D.k,
     (40 * n + 50) * (D.k - t) + 10, [Assn.list bm (D.slBM n), Assn.list am (wsMarks n A)]⟩
   · have hc : (40 * n + 50) * (D.k - t) = (40 * n + 50) * (D.k - (t + 1)) + (40 * n + 50) := by
-      rw [show D.k - t = D.k - (t + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show D.k - t = D.k - (t + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_step from ((D, n, t, A) : TreeDecomp × ℕ × ℕ × Finset ℕ)
     subst hc_1
     sep_step
@@ -161,14 +161,14 @@ theorem mlRootOf_meets {w : ℕ} {p : Program} {f rt : ℕ} (hp : p.procs[f]? = 
       have he : mlLastGood D A n (t + 1) = t := by simp [mlLastGood, hg]
       sep_step
       sep_step
-      all_goals first | rw [he] | omega
+      all_goals first | rw [he] | wr_omega
     · have hg : ¬ mlGoodTo D A t n := by
         intro h; rw [ite_eq_left_of_eq_true _ _ (eq_true h)] at hcond; exact hcond rfl
       have he : mlLastGood D A n (t + 1) = mlLastGood D A n t := by simp [mlLastGood, hg]
       rw [he]
       sep_step
       sep_step
-      all_goals omega
+      all_goals wr_omega
   · sep_step
 
 end MinorDecomp

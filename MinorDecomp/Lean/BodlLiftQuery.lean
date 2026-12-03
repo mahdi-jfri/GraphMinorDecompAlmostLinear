@@ -51,20 +51,20 @@ theorem lfMapNb_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_for fun j => ⟨[nb, ps, A, L.length, j, 0], j ≤ L.length, 20 * (L.length - j) + 5,
     [Assn.list nb L, Assn.list ps psl,
       Assn.list A ((L.take j).map (fun v => psl.getD v 0) ++ List.replicate (L.length - j) 0)]⟩
-  · have hj : j < L.length := by omega
+  · have hj : j < L.length := by wr_omega
     have hvl : L[j] < psl.length := hL _ (List.getElem_mem hj)
     have hps : psl[L[j]] = psl.getD L[j] 0 := (List.getD_eq_getElem _ _ hvl).symm
-    have htk : ((L.take j).map (fun v => psl.getD v 0)).length = j := by simp; omega
+    have htk : ((L.take j).map (fun v => psl.getD v 0)).length = j := by simp; wr_omega
     have hnext : (L.take (j + 1)).map (fun v => psl.getD v 0) =
         (L.take j).map (fun v => psl.getD v 0) ++ [psl.getD L[j] 0] := by
       rw [List.take_succ_eq_append_getElem hj, List.map_append]; simp
     have hU : j < ((L.take j).map (fun v => psl.getD v 0) ++
-        List.replicate (L.length - j) 0).length := by simp; omega
+        List.replicate (L.length - j) 0).length := by simp; wr_omega
     sep_step
     sep_step
     sep_step
-    rw [hps, lf_set_append_zeros' _ _ _ _ htk (by omega), ← hnext,
-      show L.length - j - 1 = L.length - (j + 1) by omega]
+    rw [hps, lf_set_append_zeros' _ _ _ _ htk (by wr_omega), ← hnext,
+      show L.length - j - 1 = L.length - (j + 1) by wr_omega]
   · rw [List.take_length, Nat.sub_self, List.replicate_zero, List.append_nil]
     sep_run
 
@@ -76,7 +76,7 @@ lemma targets_split3 (F : ℕ → List ℕ) {n u : ℕ} (hu : u < n) :
     targets n F = targets u F ++ F u ++
       ((List.range (n - (u + 1))).map ((u + 1) + ·)).flatMap F := by
   have h : List.range (u + 1 + (n - (u + 1))) = _ := List.range_add
-  rw [show u + 1 + (n - (u + 1)) = n by omega] at h
+  rw [show u + 1 + (n - (u + 1)) = n by wr_omega] at h
   rw [targets, h, List.flatMap_append, ← targets, targets_succ]
 
 /-- The sum of the degrees of the first `i` vertices of `Il`. -/
@@ -185,15 +185,15 @@ theorem lfQueries_meets {w : ℕ} {p : Program} {f cq : ℕ} (hp : p.procs[f]? =
     40 * (lfDegSum x.F x.Il x.Il.length - lfDegSum x.F x.Il i) + 100 * (x.Il.length - i) + 10,
     [Assn.list tw T, Assn.list off (offsets x.n x.F), Assn.list A (targets x.n x.F),
       Assn.list topP x.top, Assn.list ordP x.ord, Assn.list pI x.Il]⟩) with T
-  · have hi : i < x.Il.length := by omega
+  · have hi : i < x.Il.length := by wr_omega
     have hu : x.Il[i] < x.n := hIl _ (List.getElem_mem hi)
     have hgi : x.Il.getD i 0 = x.Il[i] := List.getD_eq_getElem _ _ hi
-    have hO0 : (offsets x.n x.F)[x.Il[i]]'(by omega) = start x.F x.Il[i] := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by omega)]
-    have hO1 : (offsets x.n x.F)[x.Il[i] + 1]'(by omega) =
+    have hO0 : (offsets x.n x.F)[x.Il[i]]'(by wr_omega) = start x.F x.Il[i] := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by wr_omega)]
+    have hO1 : (offsets x.n x.F)[x.Il[i] + 1]'(by wr_omega) =
         start x.F x.Il[i] + (x.F x.Il[i]).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by omega), start_succ]
-    have hsw := start_mono x.F (show x.Il[i] ≤ x.n by omega)
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by wr_omega), start_succ]
+    have hsw := start_mono x.F (show x.Il[i] ≤ x.n by wr_omega)
     have hsd := lfDegSum_succ x.F x.Il hi
     have hsl := lfDegSum_le x.F x.Il (i + 1)
     sep_step
@@ -214,12 +214,12 @@ theorem lfQueries_meets {w : ℕ} {p : Program} {f cq : ℕ} (hp : p.procs[f]? =
     sep_step
     sep_step
     intro j hj
-    rw [lf_getD_set _ _ _ (by omega)]
+    rw [lf_getD_set _ _ _ (by wr_omega)]
     by_cases hji : j = i
     · subst hji
       simp only [↓reduceIte, hgi]
       exact ⟨h, h_1⟩
-    · simp only [hji, ↓reduceIte]; exact hinv_3 j (by omega)
+    · simp only [hji, ↓reduceIte]; exact hinv_3 j (by wr_omega)
   · sep_apply adj_eq off A x.n x.F
     sep_run
 

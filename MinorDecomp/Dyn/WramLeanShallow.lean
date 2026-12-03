@@ -42,7 +42,7 @@ private lemma rcStage_space_le {m B B0 : ℕ} (hm : m ≤ 2 * B) :
   have h1 : m * B0 ≤ (2 * B) * B0 := Nat.mul_le_mul_right B0 hm
   have h2 : (2 * m) * (3 * B0) = 6 * (m * B0) := by ring
   have h3 : (2 * B) * (14 + 7 * B0) = 14 * (2 * B) + 7 * ((2 * B) * B0) := by ring
-  omega
+  wr_omega
 
 private lemma rcStage_credit {m B B0 Krem Krg Kcopy Kfill Kwid Krc : ℕ}
     (hm : m ≤ 2 * B) :
@@ -52,11 +52,11 @@ private lemma rcStage_credit {m B B0 Krem Krg Kcopy Kfill Kwid Krc : ℕ}
       (Krc * (m * (B0 + 1) + 1) + 210) + 260 ≤
       (6 * Krem + 4 * Krg + 6 * Kcopy + 16 * Kfill + 2 * Kwid + 2 * Krc + 860) *
         ((B + 1) * (B0 + 1)) := by
-  have h0 : 1 ≤ (B + 1) * (B0 + 1) := by nlinarith
-  have hm1 : m + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by nlinarith
-  have h2m1 : 2 * m + 1 ≤ 4 * ((B + 1) * (B0 + 1)) := by nlinarith
-  have hmB1 : m * B0 + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by nlinarith
-  have hmB2 : m * (B0 + 1) + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by nlinarith
+  have h0 : 1 ≤ (B + 1) * (B0 + 1) := by wr_nlinarith
+  have hm1 : m + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
+  have h2m1 : 2 * m + 1 ≤ 4 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
+  have hmB1 : m * B0 + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
+  have hmB2 : m * (B0 + 1) + 1 ≤ 2 * ((B + 1) * (B0 + 1)) := by wr_nlinarith
   have hrem := Nat.mul_le_mul_left Krem hm1
   have hrg := Nat.mul_le_mul_left Krg hm1
   have hcopy1 := Nat.mul_le_mul_left Kcopy hm1
@@ -65,7 +65,7 @@ private lemma rcStage_credit {m B B0 Krem Krg Kcopy Kfill Kwid Krc : ℕ}
   have hfill2 := Nat.mul_le_mul_left Kfill h2m1
   have hwid := Nat.mul_le_mul_left Kwid hmB2
   have hrc := Nat.mul_le_mul_left Krc hmB2
-  linarith
+  wr_linarith
 
 end LeanShallowSpaces
 
@@ -178,7 +178,7 @@ private lemma rcOut_set_root_matches {ms capOut B3 rootOut : ℕ}
     let outFinal : RcOutTD := { out with outPar := out.outPar.set rootOut capOut }
     outFinal.outPar.getD rootOut capOut = capOut ∧
     FlatOutTDMatches D_out outFinal capOut B3 := by
-  have hroot_lt : rootOut < capOut := by have := D_out.tree.root.2; have := hflat.1; omega
+  have hroot_lt : rootOut < capOut := by have := D_out.tree.root.2; have := hflat.1; wr_omega
   have hpar_len : out.outPar.length = capOut := hflat.2.1
   refine ⟨?_, hflat.1, by simp [hpar_len], hflat.2.2.1, hflat.2.2.2.1,
     hflat.2.2.2.2.1, hflat.2.2.2.2.2.1, fun x => ?_⟩
@@ -188,9 +188,9 @@ private lemma rcOut_set_root_matches {ms capOut B3 rootOut : ℕ}
     refine ⟨h1, h2, fun hxne p hp => ?_, h4, h5, h6⟩
     have hxne_r : x.1 ≠ rootOut := fun h => hxne (Fin.ext (h.trans hroot.symm))
     dsimp only
-    rw [List.getD_eq_getElem _ _ (by simp [hpar_len]; have := x.2; have := hflat.1; omega),
+    rw [List.getD_eq_getElem _ _ (by simp [hpar_len]; have := x.2; have := hflat.1; wr_omega),
       List.getElem_set_ne (Ne.symm hxne_r),
-      ← List.getD_eq_getElem _ _ (by have := x.2; have := hflat.1; omega)]
+      ← List.getD_eq_getElem _ _ (by have := x.2; have := hflat.1; wr_omega)]
     exact h3 hxne p hp
 
 private lemma list_take_one_eq_head {xs : List ℕ} (h : 0 < xs.length) :
@@ -206,8 +206,8 @@ theorem tdLeanRcRun_meets {ws : ℕ} {prog : Program} {f rcLoopP writeHdr9P : �
     Meets ws prog f ((tdLeanRcRunSpec ws).withCost fun d _ => Krc * (d.m * (d.B0 + 1) + 1) + 210) := by
   sep_enter d with hm1 hcap2 hB0 hDbin hWbin hLoop0 hpR2 hpOut hhp5 hpOP hpTmp hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  set capTmp := 2 * (3 * d.B0) + 16
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  wr_set capTmp := 2 * (3 * d.B0) + 16
   sep_step -- pAct := hp5
   sep_step -- pActNext := pAct + m
   try subst hpActNext
@@ -251,8 +251,8 @@ theorem tdLeanRcRun_meets {ws : ℕ} {prog : Program} {f rcLoopP writeHdr9P : �
       RcRoundPre ws dRc.m alive dRc.capOut dRc.B0 dRc.capTmp active dRc.topBL dRc.topBag st ∧
       res.2.1 ≤ alive ∧ alive + 1 ≤ 6 * (alive - res.2.1) ∧
       dRc.Inv res.2.1 (res.1 ++ active.drop res.2.1) res.2.2 := fun alive active st hgt hInv =>
-    rcLoopInv_round hDbin hWbin (by omega : 2 * d.B0 ≤ capTmp)
-      (by omega : d.m * d.B0 + d.capOut * (3 * d.B0) + capTmp + 3 * d.B0 + 2 * d.m + 64 < 2 ^ ws)
+    rcLoopInv_round hDbin hWbin (by wr_omega : 2 * d.B0 ≤ capTmp)
+      (by wr_omega : d.m * d.B0 + d.capOut * (3 * d.B0) + capTmp + 3 * d.B0 + 2 * d.m + 64 < 2 ^ ws)
       hgt hInv
   sep_step from dRc
   have hInvF : ∃ aliveF ≤ 1, dRc.Inv aliveF actF stF := by assumption
@@ -266,9 +266,9 @@ theorem tdLeanRcRun_meets {ws : ℕ} {prog : Program} {f rcLoopP writeHdr9P : �
   have houtN_l : stF.outNode.length = d.m := hI.hOk.2.2.2.1
   have hbotBL_l : stF.botBL.length = d.m := hI.hOk.2.2.2.2.1
   have hbotBag_l : stF.botBag.length = d.m * d.B0 := hI.hOk.2.2.2.2.2.1
-  have hact0_eq : actF[0]'(by omega) = d.Dbin.tree.root.1 := by
+  have hact0_eq : actF[0]'(by wr_omega) = d.Dbin.tree.root.1 := by
     have hr_mem : d.Dbin.tree.root.1 ∈ (actF.take aliveF).toFinset := hI.hroot_eq.1
-    rw [hal1, list_take_one_eq_head (by omega)] at hr_mem
+    rw [hal1, list_take_one_eq_head (by wr_omega)] at hr_mem
     simpa [Eq.comm] using hr_mem
   have hrootIdx_lt : d.Dbin.tree.root.1 < d.m := d.Dbin.tree.root.2
   have hroot_lt_ms : stF.outNode.getD d.Dbin.tree.root.1 0 < 2 * d.m - 1 := by
@@ -297,7 +297,7 @@ theorem tdLeanRcRun_meets {ws : ℕ} {prog : Program} {f rcLoopP writeHdr9P : �
       D_out.tree.root.1 = stF.outNode.getD d.Dbin.tree.root.1 0 ∧ FlatOutTDMatches D_out outFinal d.capOut (3 * d.B0) :=
     ⟨D_out, hD_out, hbin_out, hW_out, hh_out, hpot_out, hroot_out, houtFinal_matches⟩
   sep_step -- return hpEnd
-  dsimp only [dRc]; omega
+  dsimp only [dRc]; wr_omega
 
 end LeanRcRun
 
@@ -366,7 +366,7 @@ theorem tdLeanRcPrep_meets {ws : ℕ} {prog : Program} {f prepAP prepBP : ℕ}
         (3 * (Kfill * (d.capOut + 1)) + Kcopy * (d.m + 1) + Kwid * (d.m * (d.B0 + 1) + 1) + 120) + 80) := by
   sep_enter d with hm1 hm_cap hm_out hB0 hbl hbag hp hl hr hpBL hpBag hpP hpL hpR hws1 hws2 hws3 hws4
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step from (⟨d.m, d.mCap, d.B0, d.topBL, d.topBag, d.cPar, d.cLeft, d.cRight⟩ : RcPrepAIn)
   subst hpOutPar
   sep_step from (⟨d.m, d.capOut, d.B0, d.topBL, d.topBag⟩ : RcPrepBIn)
@@ -464,12 +464,12 @@ private lemma carve_rcStage_free (hp5 m B0 slack r : ℕ) :
       Assn.free (hp5 + 6 * m + m * B0 + 4 * capOut + capOut * (3 * B0) + capTmp + r) slack := by
   dsimp only
   rw [show (6 * m + m * B0) + (4 * (2 * m) + 2 * m * (3 * B0)) + (2 * (3 * B0) + 16) + (r + slack) =
-        (6 * m + m * B0) + ((4 * (2 * m) + 2 * m * (3 * B0)) + ((2 * (3 * B0) + 16) + (r + slack))) by omega,
+        (6 * m + m * B0) + ((4 * (2 * m) + 2 * m * (3 * B0)) + ((2 * (3 * B0) + 16) + (r + slack))) by wr_omega,
     free_split_le hp5 (6 * m + m * B0),
-    show hp5 + (6 * m + m * B0) = hp5 + 6 * m + m * B0 by omega,
+    show hp5 + (6 * m + m * B0) = hp5 + 6 * m + m * B0 by wr_omega,
     free_split_le (hp5 + 6 * m + m * B0) (4 * (2 * m) + 2 * m * (3 * B0)),
     show hp5 + 6 * m + m * B0 + (4 * (2 * m) + 2 * m * (3 * B0)) =
-      hp5 + 6 * m + m * B0 + 4 * (2 * m) + 2 * m * (3 * B0) by omega,
+      hp5 + 6 * m + m * B0 + 4 * (2 * m) + 2 * m * (3 * B0) by wr_omega,
     free_split_le (hp5 + 6 * m + m * B0 + 4 * (2 * m) + 2 * m * (3 * B0)) (2 * (3 * B0) + 16),
     free_split_le (hp5 + 6 * m + m * B0 + 4 * (2 * m) + 2 * m * (3 * B0) + (2 * (3 * B0) + 16)) r]
   have h1 := free_le_block_lb (hp5 + 6 * m + m * B0 + 4 * (2 * m) + 2 * m * (3 * B0)) (2 * (3 * B0) + 16)
@@ -568,12 +568,12 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
         ((d.B + 1) * (d.B0 + 1))) := by
   sep_enter d with hD hB0 hW hK_le hbfs hstF_eq hhp5_ge hpMid hpOut hhp5_ws hsp_ws
   sep_words
-  set mCap := 3 * d.D.k
-  set m := d.stF.nextId
-  set capOut := 2 * m
-  set capTmp := 2 * (3 * d.B0) + 16
+  wr_set mCap := 3 * d.D.k
+  wr_set m := d.stF.nextId
+  wr_set capOut := 2 * m
+  wr_set capTmp := 2 * (3 * d.B0) + 16
   obtain ⟨hnext0, hbl0, hbag0, hp0, hl0, hr0, hbag_init⟩ := binInitState_props hW
-  have houter := binTreeModel_outer_inv hD (by omega : 2 * d.D.k ≤ mCap) hbfs
+  have houter := binTreeModel_outer_inv hD (by wr_omega : 2 * d.D.k ≤ mCap) hbfs
     hnext0 hbl0 hbag0 hp0 hl0 hr0 hbag_init
   dsimp only at houter
   rw [← hstF_eq] at houter
@@ -581,11 +581,11 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
     obtain ⟨t⟩ := hD.2.2.1.1.nonempty; exact Nat.lt_of_le_of_lt (Nat.zero_le t.1) t.2
   have hm_ge : d.D.k ≤ m := houter.1
   have hm_le : m ≤ 2 * d.D.k - 1 := houter.2.1
-  have hm_pos : 1 ≤ m := by omega
-  have hm_cap : m ≤ mCap := by omega
-  have hm_2B : m ≤ 2 * d.B := by omega
+  have hm_pos : 1 ≤ m := by wr_omega
+  have hm_cap : m ≤ mCap := by wr_omega
+  have hm_2B : m ≤ 2 * d.B := by wr_omega
   rcases houter.2.2 with ⟨_, _, hblF, hbagF, hpF, hlF, hrF, _⟩
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hsp_le := rcStage_space_le (B0 := d.B0) hm_2B
   have hmB_le : m * d.B0 ≤ mCap * d.B0 := Nat.mul_le_mul_right d.B0 hm_cap
   -- Read 8-word header from `pMid`:
@@ -603,11 +603,11 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
   try subst hcapOut_1
   -- Split `binArraysAssn` and carve `Assn.free hp5`:
   sep_apply split_binArrays_at_m hm_cap hblF hbagF hpF hlF hrF
-  set slack := leanRcStageSpace d.B d.B0 -
+  wr_set slack := leanRcStageSpace d.B d.B0 -
     ((6 * m + m * d.B0) + (4 * capOut + capOut * (3 * d.B0)) + capTmp)
   have hcarve : leanRcStageSpace d.B d.B0 + d.r =
       (6 * m + m * d.B0) + (4 * capOut + capOut * (3 * d.B0)) + capTmp + (d.r + slack) := by
-    dsimp only [capOut, capTmp, slack]; omega
+    dsimp only [capOut, capTmp, slack]; wr_omega
   rw [hcarve]
   sep_apply carve_rcStage_free hp5 m d.B0 slack d.r
   have htopBL_l : (d.stF.topBL.take m).length = m := by simp [hblF, hm_cap]
@@ -617,31 +617,31 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
   have hcRight_l : (d.stF.cRight.take m).length = m := by simp [hrF, hm_cap]
   -- Pre-prove all nonlinear `< 2 ^ ws` bounds linearly so `sep_step` never invokes `nlinarith`:
   have hcapOut_B3_eq : capOut * (3 * d.B0) = 6 * (m * d.B0) := by dsimp only [capOut]; ring
-  have h3B0_le : 3 * d.B0 ≤ mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by omega)
-  have hprepA_ws1 : hp5 + 6 * m + m * d.B0 + 32 < 2 ^ ws := by omega
-  have hprepA_ws2 : mCap + m + m * d.B0 + d.B0 + 32 < 2 ^ ws := by omega
+  have h3B0_le : 3 * d.B0 ≤ mCap * d.B0 := Nat.mul_le_mul_right d.B0 (by wr_omega)
+  have hprepA_ws1 : hp5 + 6 * m + m * d.B0 + 32 < 2 ^ ws := by wr_omega
+  have hprepA_ws2 : mCap + m + m * d.B0 + d.B0 + 32 < 2 ^ ws := by wr_omega
   have hprepB_ws1 : hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0) + 32 < 2 ^ ws := by
-    dsimp only [capOut, capTmp] at hsp_le ⊢; omega
+    dsimp only [capOut, capTmp] at hsp_le ⊢; wr_omega
   have hprepB_ws2 : capOut * (3 * d.B0) + capOut + 3 * d.B0 + m + 32 < 2 ^ ws := by
-    dsimp only [capOut, capTmp] at hsp_le ⊢; omega
+    dsimp only [capOut, capTmp] at hsp_le ⊢; wr_omega
   have hrun_ws1 : hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0) + capTmp + 16 < 2 ^ ws := by
-    dsimp only [capOut, capTmp] at hsp_le ⊢; omega
+    dsimp only [capOut, capTmp] at hsp_le ⊢; wr_omega
   have hrun_ws2 : m * d.B0 + capOut * (3 * d.B0) + capTmp + 3 * d.B0 + 2 * m + 64 < 2 ^ ws := by
-    dsimp only [capOut, capTmp] at hsp_le ⊢; omega
-  have hpBL_ws : d.hp1 + m < 2 ^ ws := by omega
-  have hpBag_ws : d.hp1 + mCap + m * d.B0 < 2 ^ ws := by omega
-  have hpP_ws : d.hp1 + mCap + mCap * d.B0 + m < 2 ^ ws := by omega
-  have hpL_ws : d.hp1 + mCap + mCap * d.B0 + mCap + m < 2 ^ ws := by omega
-  have hpR_ws : d.hp1 + mCap + mCap * d.B0 + mCap + mCap + m < 2 ^ ws := by omega
-  have hpR2_ws : d.hp1 + mCap + mCap * d.B0 + mCap + mCap + mCap + 2 < 2 ^ ws := by omega
+    dsimp only [capOut, capTmp] at hsp_le ⊢; wr_omega
+  have hpBL_ws : d.hp1 + m < 2 ^ ws := by wr_omega
+  have hpBag_ws : d.hp1 + mCap + m * d.B0 < 2 ^ ws := by wr_omega
+  have hpP_ws : d.hp1 + mCap + mCap * d.B0 + m < 2 ^ ws := by wr_omega
+  have hpL_ws : d.hp1 + mCap + mCap * d.B0 + mCap + m < 2 ^ ws := by wr_omega
+  have hpR_ws : d.hp1 + mCap + mCap * d.B0 + mCap + mCap + m < 2 ^ ws := by wr_omega
+  have hpR2_ws : d.hp1 + mCap + mCap * d.B0 + mCap + mCap + mCap + 2 < 2 ^ ws := by wr_omega
   sep_step from (⟨m, mCap, capOut, d.B0, d.stF.topBL.take m, d.stF.topBag.take (m * d.B0),
     d.stF.cPar.take m, d.stF.cLeft.take m, d.stF.cRight.take m⟩ : LeanRcPrepIn)
   subst hpTmp
   sep_step -- pOutPar := hp5 + 6 * mBin + mBin * B0
   try subst hpOutPar
   -- Invoke `binTreeModel_to_rootedTD`:
-  set out0 := rcInitOutTD m capOut d.B0 (d.stF.topBL.take m) (d.stF.topBag.take (m * d.B0))
-  obtain ⟨hl1, hl2, hl3, hl4, hl5, hleaves⟩ := rcInitOutTD_props (by omega : m ≤ capOut) htopBL_l htopBag_l
+  wr_set out0 := rcInitOutTD m capOut d.B0 (d.stF.topBL.take m) (d.stF.topBag.take (m * d.B0))
+  obtain ⟨hl1, hl2, hl3, hl4, hl5, hleaves⟩ := rcInitOutTD_props (by wr_omega : m ≤ capOut) htopBL_l htopBag_l
   have hleaves' : ∀ x < m,
       out0.outLeft.getD x capOut = capOut ∧ out0.outRight.getD x capOut = capOut ∧
       out0.outBL.getD x 0 = d.stF.topBL.getD x 0 ∧
@@ -649,14 +649,14 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
     intro x hx
     obtain ⟨a, b, c, e⟩ := hleaves x hx
     refine ⟨a, b, ?_, ?_⟩
-    · rw [c, List.getD_eq_getElem _ _ (by omega), List.getElem_take,
-        ← List.getD_eq_getElem _ _ (by omega)]
+    · rw [c, List.getD_eq_getElem _ _ (by wr_omega), List.getElem_take,
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     · rw [e]; congr 1
       unfold flatRow
       have hx1 : (x + 1) * d.B0 ≤ m * d.B0 := Nat.mul_le_mul_right d.B0 hx
       have hx2 : x * d.B0 + d.B0 = (x + 1) * d.B0 := by ring
-      rw [List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
-  have htoR := binTreeModel_to_rootedTD hD hW (by omega : 2 * d.D.k ≤ mCap) hbfs
+      rw [List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
+  have htoR := binTreeModel_to_rootedTD hD hW (by wr_omega : 2 * d.D.k ≤ mCap) hbfs
     hnext0 hbl0 hbag0 hp0 hl0 hr0 hbag_init (out0 := out0)
     (by rw [← hstF_eq]) ⟨hl1, hl2, hl3, hl4, hl5⟩ (by rw [← hstF_eq]; exact hleaves')
   dsimp only at htoR
@@ -687,12 +687,12 @@ theorem tdLeanRcStage_meets {ws : ℕ} {prog : Program} {f rcPrepP runP : ℕ}
       (∀ ℓ : ℕ, tdPotential ℓ D_out ≤ gFun ℓ (3 * d.B0) * (18 * d.D.k)) ∧
       D_out.tree.root.1 = rootOut ∧ FlatOutTDMatches D_out outFinal capOut (3 * d.B0) := by
     obtain ⟨D_out, h1, h2, h3, h4, hpot, h5, h6⟩ := (by assumption : ∃ D_out : RootedTD (Fin (2 * m - 1)), _)
-    have hlog : Nat.log 2 m ≤ Nat.log 2 (2 * d.D.k) := Nat.log_mono_right (by omega)
-    exact ⟨D_out, h1, h2, h3, by omega,
-      fun ℓ => le_trans (hpot ℓ) (Nat.mul_le_mul_left _ (by omega)), h5, h6⟩
-  have hsub1 : hp5 + 6 * m + m * d.B0 - hp5 = 6 * m + m * d.B0 := by omega
+    have hlog : Nat.log 2 m ≤ Nat.log 2 (2 * d.D.k) := Nat.log_mono_right (by wr_omega)
+    exact ⟨D_out, h1, h2, h3, by wr_omega,
+      fun ℓ => le_trans (hpot ℓ) (Nat.mul_le_mul_left _ (by wr_omega)), h5, h6⟩
+  have hsub1 : hp5 + 6 * m + m * d.B0 - hp5 = 6 * m + m * d.B0 := by wr_omega
   have hsub2 : hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0) + capTmp -
-      (hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0)) = capTmp := by omega
+      (hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0)) = capTmp := by wr_omega
   sep_apply (show Assn.block hp5 (6 * m + m * d.B0) =
       Assn.block hp5 (hp5 + 6 * m + m * d.B0 - hp5) from congrArg (Assn.block hp5) hsub1.symm)
   sep_apply (show Assn.block (hp5 + 6 * m + m * d.B0 + 4 * capOut + capOut * (3 * d.B0)) capTmp =
@@ -778,10 +778,10 @@ private lemma reclaim_shallow_prefix {hp hp1 mCap B0 hp5 pOutPar : ℕ}
       Assn.block hp (pOutPar - hp) := by
   have hstep1 : Assn.block hp 8 * Assn.block (hp + 8) (hp1 - (hp + 8)) =
       Assn.block hp (hp1 - hp) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hstep2 : Assn.block hp (hp1 - hp) * Assn.block hp1 (4 * mCap + mCap * B0 + 2) =
       Assn.block hp (hp1 - hp + (4 * mCap + mCap * B0 + 2)) := by
-    have heq : hp1 = hp + (hp1 - hp) := by omega
+    have heq : hp1 = hp + (hp1 - hp) := by wr_omega
     conv_lhs => arg 2; rw [heq]
     rw [← Assn.block_add]
   have hstep3 : Assn.block hp (hp1 - hp + (4 * mCap + mCap * B0 + 2)) *
@@ -789,14 +789,14 @@ private lemma reclaim_shallow_prefix {hp hp1 mCap B0 hp5 pOutPar : ℕ}
         (hp5 - (hp1 + mCap + mCap * B0 + mCap + mCap + mCap + 2)) =
       Assn.block hp (hp5 - hp) := by
     have heq : hp1 + mCap + mCap * B0 + mCap + mCap + mCap + 2 =
-        hp + (hp1 - hp + (4 * mCap + mCap * B0 + 2)) := by omega
+        hp + (hp1 - hp + (4 * mCap + mCap * B0 + 2)) := by wr_omega
     conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hstep4 : Assn.block hp (hp5 - hp) * Assn.block hp5 (pOutPar - hp5) =
       Assn.block hp (pOutPar - hp) := by
-    have heq : hp5 = hp + (hp5 - hp) := by omega
+    have heq : hp5 = hp + (hp5 - hp) := by wr_omega
     conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   rw [hstep1, hstep2, hstep3, hstep4]
 
 theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP : ℕ}
@@ -810,15 +810,15 @@ theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP 
       (K1 + K2 + 60) * ((leanBudget (C (d.w + 2)) C' d.G + 1) * (3 * d.w + 4))) := by
   sep_enter d with hsimp htw hpG hpOut hhp hsp_ws
   sep_words
-  set B := leanBudget (C (d.w + 2)) C' d.G
-  set B0 := 3 * d.w + 3
+  wr_set B := leanBudget (C (d.w + 2)) C' d.G
+  wr_set B0 := 3 * d.w + 3
   have hsp_def : leanShallowSpace (C (d.w + 2)) C' d.w d.G =
       8 + leanBinStageSpace (C (d.w + 2)) C' d.w d.G + leanRcStageSpace B B0 := rfl
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- pMid := hp
   sep_step -- hp0 := hp + 8
   have hcarve0 : leanShallowSpace (C (d.w + 2)) C' d.w d.G + d.r =
-      8 + (leanBinStageSpace (C (d.w + 2)) C' d.w d.G + (leanRcStageSpace B B0 + d.r)) := by omega
+      8 + (leanBinStageSpace (C (d.w + 2)) C' d.w d.G + (leanRcStageSpace B B0 + d.r)) := by wr_omega
   rw [hcarve0]
   sep_apply free_split_le hp 8 _
   sep_apply free_le_block_lb hp 8
@@ -828,16 +828,16 @@ theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP 
   have hDlean : D.IsLean d.G (d.w + 2) := by assumption
   have hD : D.IsTreeDecomposition d.G := hDlean.1
   have hK_le : D.k ≤ B := by assumption
-  have hmCap_B : 3 * D.k * B0 ≤ 3 * B * B0 := Nat.mul_le_mul_right B0 (by omega)
+  have hmCap_B : 3 * D.k * B0 ≤ 3 * B * B0 := Nat.mul_le_mul_right B0 (by wr_omega)
   have hcd_def : leanBinStageSpace (C (d.w + 2)) C' d.w d.G =
       8 + (B + (3 * B) * (B0 + 4) + 8) + (12 * B + 16) := rfl
   have h3B_exp : (3 * B) * (B0 + 4) = (3 * B) * B0 + 12 * B := by ring
-  have hsp_rc_ws : leanRcStageSpace B B0 + 3 * D.k * B0 + 3 * D.k + 128 < 2 ^ ws := by omega
+  have hsp_rc_ws : leanRcStageSpace B B0 + 3 * D.k * B0 + 3 * D.k + 128 < 2 ^ ws := by wr_omega
   sep_step -- B0 := 3 * w + 3
   try subst hB0_1
   sep_step from (⟨d.G, D, dist, stF, hp1, B, B0, d.r⟩ : LeanRcStageIn)
   sep_apply reclaim_shallow_prefix (hp := hp) (hp1 := hp1) (mCap := 3 * D.k) (B0 := B0)
-    (hp5 := hp5) (pOutPar := pOutPar) (by omega) (by dsimp only [B0] at *; omega) (by omega)
+    (hp5 := hp5) (pOutPar := pOutPar) (by wr_omega) (by dsimp only [B0] at *; wr_omega) (by wr_omega)
   sep_step -- return hpEnd
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (le_iSup_of_le pG (le_iSup_of_le hp (le_iSup_of_le pOutHdr (le_iSup_of_le D.k
@@ -845,8 +845,8 @@ theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP 
         (le_iSup_of_le pOutPar (le_iSup_of_le out le_rfl))))))))) le_rfl)
   have hK_pos : 1 ≤ D.k := by
     obtain ⟨t⟩ := hD.2.2.1.1.nonempty; exact Nat.lt_of_le_of_lt (Nat.zero_le t.1) t.2
-  have h3B0 : 3 * B0 = 9 * d.w + 9 := by dsimp only [B0]; omega
-  have h3B0m1 : 3 * B0 - 1 = 9 * d.w + 8 := by dsimp only [B0]; omega
+  have h3B0 : 3 * B0 = 9 * d.w + 9 := by dsimp only [B0]; wr_omega
+  have h3B0m1 : 3 * B0 - 1 = 9 * d.w + 8 := by dsimp only [B0]; wr_omega
   have hex_D : ∃ D_out : RootedTD (Fin ms),
       D_out.IsRootedTD d.G.adj (Finset.range d.G.n) ∧ D_out.tree.IsBinary ∧
       D_out.WidthAtMost (9 * d.w + 8) ∧ D_out.tree.height D_out.tree.root ≤ 24 * Nat.log 2 D.k + 25 ∧
@@ -854,10 +854,10 @@ theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP 
       D_out.tree.root.1 = rootOut ∧ FlatOutTDMatches D_out out capOut (9 * d.w + 9) := by
     obtain ⟨D_out, ha, hb, hc, hd, hpot, he, hf⟩ := (by assumption : ∃ D_out : RootedTD (Fin ms), _)
     have hlog2 : Nat.log 2 (2 * D.k) ≤ Nat.log 2 D.k + 1 := by
-      rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ 2 * D.k),
+      rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by wr_omega : 2 ≤ 2 * D.k),
         Nat.mul_div_cancel_left D.k (by decide : 0 < 2)]
     rw [h3B0m1] at hc; rw [h3B0] at hf hpot
-    exact ⟨D_out, ha, hb, hc, by omega, hpot, he, hf⟩
+    exact ⟨D_out, ha, hb, hc, by wr_omega, hpot, he, hf⟩
   have hpure : [d.w, pG, d.G.encode.length, hp, pOutHdr] = [d.w, pG, d.G.encode.length, hp, pOutHdr] ∧
       1 ≤ D.k ∧ D.k ≤ B ∧ 1 ≤ ms ∧ ms ≤ 4 * D.k ∧ ms ≤ capOut ∧ capOut ≤ 4 * D.k ∧
       out.outPar.getD rootOut capOut = capOut ∧ hp ≤ pOutPar ∧
@@ -869,27 +869,27 @@ theorem tdLeanToShallow_meets {ws : ℕ} {prog : Program} {f binStageP rcStageP 
         (∀ ℓ : ℕ, tdPotential ℓ D_out ≤ gFun ℓ (9 * d.w + 9) * (18 * D.k)) ∧
         D_out.tree.root.1 = rootOut ∧ FlatOutTDMatches D_out out capOut (9 * d.w + 9)) := by
     refine ⟨rfl, hK_pos, hK_le, by assumption, by assumption, by assumption, by assumption,
-      by assumption, by omega, ?_, by omega, hex_D⟩
+      by assumption, by wr_omega, ?_, by wr_omega, hex_D⟩
     rwa [← h3B0]
   rw [eq_true hpure, Assn.pure_true, one_mul]
   have hcr : (0 : ℤ) ≤
       ↑((K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4))) - 8 -
       ↑(K1 * ((leanBudget (C (d.w + 2)) C' d.G + 1) * (3 * d.w + 4))) - 14 -
       ↑(K2 * ((B + 1) * (B0 + 1))) - 8 := by
-    have hB01 : B0 + 1 = 3 * d.w + 4 := by omega
+    have hB01 : B0 + 1 = 3 * d.w + 4 := by wr_omega
     have hsum : K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (B0 + 1)) + 60 ≤
         (K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) := by
       rw [hB01]
       have h60 : 60 ≤ 60 * ((B + 1) * (3 * d.w + 4)) :=
-        Nat.le_mul_of_pos_right 60 (Nat.mul_pos (by omega) (by omega))
+        Nat.le_mul_of_pos_right 60 (Nat.mul_pos (by wr_omega) (by wr_omega))
       have hdist : (K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) =
           K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (3 * d.w + 4)) + 60 * ((B + 1) * (3 * d.w + 4)) := by ring
-      omega
+      wr_omega
     have hZ : ((K1 * ((B + 1) * (3 * d.w + 4)) + K2 * ((B + 1) * (B0 + 1)) + 60 : ℕ) : ℤ) ≤
         (((K1 + K2 + 60) * ((B + 1) * (3 * d.w + 4)) : ℕ) : ℤ) := by exact_mod_cast hsum
     dsimp only [B, B0] at hZ ⊢; push_cast at hZ ⊢
     rw [show (3 * (d.w : ℤ) + 3 + 1) = 3 * (d.w : ℤ) + 4 by ring] at hZ ⊢
-    linarith
+    wr_linarith
   refine le_trans (le_of_eq (by rw [← h3B0]; simp only [List.prod_cons, List.prod_nil, mul_one]; ac_rfl))
     (Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc hcr))
 
@@ -953,16 +953,16 @@ theorem leanShallowMod_meetsO :
     have hdupM : Meets ws prog (idx "tdDupEdges")
         ((tdDupEdgesSpec ws).withCost fun es _ => 90 * (es.length + 1)) :=
       (tdDupEdges_meets (hdt "tdDupEdges" (fun _ => tdDupEdges)
-        (by simp [tdDecodeTreeMod]))).withCost_mono fun es _ => by omega
+        (by simp [tdDecodeTreeMod]))).withCost_mono fun es _ => by wr_omega
     have hbinM := tdBinarizeTree_meets_unif (ws := ws) ha hdt hbin
     have hremM : Meets ws prog (idx "tdRemapSentinel")
         ((tdRemapSentinelSpec ws).withCost fun (m, _, _) _ => 60 * (m + 1)) :=
       (tdRemapSentinel_meets (hli "tdRemapSentinel" (fun _ => tdRemapSentinel)
-        (by simp [leanInitMod]))).withCost_mono fun (m, _, _) _ => by dsimp only; omega
+        (by simp [leanInitMod]))).withCost_mono fun (m, _, _) _ => by dsimp only; wr_omega
     have hrgM : Meets ws prog (idx "tdInitRange")
         ((tdInitRangeSpec ws).withCost fun m _ => 35 * (m + 1)) :=
       (tdInitRange_meets (hli "tdInitRange" (fun _ => tdInitRange)
-        (by simp [leanInitMod]))).withCost_mono fun m _ => by omega
+        (by simp [leanInitMod]))).withCost_mono fun m _ => by wr_omega
     have hwidM : Meets ws prog (idx "tdWidenBagRows")
         ((tdWidenBagRowsSpec ws).withCost fun (m, B0, _) _ => kTdWidenBagRows * (m * (B0 + 1) + 1)) :=
       tdWidenBagRows_meets (hli "tdWidenBagRows" (fun i => tdWidenBagRows (i "copy"))
@@ -1014,7 +1014,7 @@ theorem leanShallowMod_meetsO :
     rcases hL' with ⟨hL1, _, _, _, _, _, _, hL1', _⟩
     rcases hL1' with ⟨hL2, _, _, _, _, _, _, hpure, _⟩
     have h9 : pOutHdr + 9 < 2 ^ ws := (Assn.pure_apply.mp hpure).1.2.2.2.2.1
-    omega
+    wr_omega
 
 end LeanToShallowTop
 

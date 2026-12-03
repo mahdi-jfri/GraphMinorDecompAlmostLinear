@@ -100,12 +100,12 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
   sep_enter x with hx1 hxR hyR hy1 hpX hpY hpR hpL hpXb hpYb hpLam hw
   rcases x with ⟨r⟩
   dsimp only [lhBuildBankLambdaCost] at *
-  set Xb := [r.x1] ++ r.inX ++ [r.xR] with hXb
-  set Yb := [r.yR] ++ r.inY ++ [r.y1] with hYb
-  set Λ := Xb ++ r.inR ++ Yb ++ r.inL with hLam
+  wr_set Xb := [r.x1] ++ r.inX ++ [r.xR] with hXb
+  wr_set Yb := [r.yR] ++ r.inY ++ [r.y1] with hYb
+  wr_set Λ := Xb ++ r.inR ++ Yb ++ r.inL with hLam
   have hXbL : Xb.length = r.inX.length + 2 := by simp [Xb]
   have hYbL : Yb.length = r.inY.length + 2 := by simp [Yb]
-  have hLamL : Λ.length = Xb.length + r.inR.length + Yb.length + r.inL.length := by simp [Λ]; omega
+  have hLamL : Λ.length = Xb.length + r.inR.length + Yb.length + r.inL.length := by simp [Λ]; wr_omega
   sep_apply (show Assn.free pXb (r.inX.length + 2) =
     Assn.list pXb (List.replicate (r.inX.length + 2) 0) from rfl)
   sep_apply (show Assn.free pYb (r.inY.length + 2) =
@@ -125,7 +125,7 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
     simpa using this
   rw [hX1]
   sep_step
-  rw [glue_set_after ([r.x1] ++ r.inX) r.xR (by omega) (by simp; omega)]
+  rw [glue_set_after ([r.x1] ++ r.inX) r.xR (by wr_omega) (by simp; wr_omega)]
   simp only [Nat.sub_self, List.replicate_zero, List.append_nil, ← hXb]
   sep_step
   sep_step
@@ -140,7 +140,7 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
     simpa using this
   rw [hY1]
   sep_step
-  rw [glue_set_after ([r.yR] ++ r.inY) r.y1 (by omega) (by simp; omega)]
+  rw [glue_set_after ([r.yR] ++ r.inY) r.y1 (by wr_omega) (by simp; wr_omega)]
   simp only [Nat.sub_self, List.replicate_zero, List.append_nil, ← hYb]
   sep_step
   sep_step
@@ -154,7 +154,7 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
     have := glue_copy_after_of (r := r.inX.length + 2 + r.inR.length + (r.inY.length + 2) +
       r.inL.length) [] Xb rfl rfl
     rw [show r.inX.length + 2 + r.inR.length + (r.inY.length + 2) + r.inL.length - Xb.length =
-      r.inR.length + (r.inY.length + 2) + r.inL.length by omega] at this
+      r.inR.length + (r.inY.length + 2) + r.inL.length by wr_omega] at this
     simpa using this
   rw [hL1]
   sep_step
@@ -168,7 +168,7 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
     have := glue_copy_after_of (r := r.inR.length + (r.inY.length + 2) + r.inL.length)
       Xb r.inR rfl rfl
     rw [show r.inR.length + (r.inY.length + 2) + r.inL.length - r.inR.length =
-      (r.inY.length + 2) + r.inL.length by omega] at this
+      (r.inY.length + 2) + r.inL.length by wr_omega] at this
     simpa using this
   rw [hL2]
   sep_step
@@ -182,7 +182,7 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
       (Xb ++ r.inR ++ Yb) ++ List.replicate r.inL.length 0 := by
     have := glue_copy_after_of (r := (r.inY.length + 2) + r.inL.length)
       (t := Xb.length + r.inR.length) (Xb ++ r.inR) Yb (by simp) rfl
-    rw [show (r.inY.length + 2) + r.inL.length - Yb.length = r.inL.length by omega] at this
+    rw [show (r.inY.length + 2) + r.inL.length - Yb.length = r.inL.length by wr_omega] at this
     simpa [List.append_assoc] using this
   rw [hL3]
   sep_step
@@ -194,11 +194,11 @@ public theorem lhBuildBankLambda_meets {w : ℕ} {p : Program} {fn copyOffP : �
       ((Xb ++ r.inR ++ Yb) ++ List.replicate r.inL.length 0).drop
         (Xb.length + r.inR.length + Yb.length + r.inL.length)) = Λ := by
     have := glue_copy_after_of (r := r.inL.length)
-      (t := Xb.length + r.inR.length + Yb.length) (Xb ++ r.inR ++ Yb) r.inL (by simp; omega) rfl
+      (t := Xb.length + r.inR.length + Yb.length) (Xb ++ r.inR ++ Yb) r.inL (by simp; wr_omega) rfl
     simpa [Λ, List.append_assoc] using this
   rw [hL4]
   sep_step
-  have hpos1 : pos_1 = Λ.length := by omega
+  have hpos1 : pos_1 = Λ.length := by wr_omega
   rw [hpos1]
   sep_run
 
@@ -322,20 +322,20 @@ public theorem lhBuildOmegaGaps_meets {w : ℕ} {p : Program}
     hpG1 hpG2 hpG3 hpG4 hpLens hw
   rcases x with ⟨Ω_g, x1A, x1B, yRA, yRB, nXbA, nXbB, nYbA, nYbB, M, cap, holeOut⟩
   dsimp only [lhBuildOmegaGapsCost] at *
-  set sh0 := Ω_g.idxOf x1A with hsh0
-  set Ωc := Ω_g.rotate sh0 with hOmC
+  wr_set sh0 := Ω_g.idxOf x1A with hsh0
+  wr_set Ωc := Ω_g.rotate sh0 with hOmC
   have hOmCL : Ωc.length = Ω_g.length := by simp [Ωc]
   have hshLe : sh0 ≤ Ω_g.length := List.idxOf_le_length
-  set pxb0 := Ωc.idxOf x1B with hpxb0
-  set pya0 := Ωc.idxOf yRA with hpya0
-  set pyb0 := Ωc.idxOf yRB with hpyb0
-  set inG1 := lcSlice Ωc nXbA pxb0
-  set inG2 := lcSlice Ωc (pxb0 + nXbB) pya0
-  set inG3 := lcSlice Ωc (pya0 + nYbA) pyb0
-  set inG4 := Ωc.drop (pyb0 + nYbB)
-  have hl1 : inG1.length = pxb0 - nXbA := by simp [inG1, lcSlice, hOmCL]; omega
-  have hl2 : inG2.length = pya0 - (pxb0 + nXbB) := by simp [inG2, lcSlice, hOmCL]; omega
-  have hl3 : inG3.length = pyb0 - (pya0 + nYbA) := by simp [inG3, lcSlice, hOmCL]; omega
+  wr_set pxb0 := Ωc.idxOf x1B with hpxb0
+  wr_set pya0 := Ωc.idxOf yRA with hpya0
+  wr_set pyb0 := Ωc.idxOf yRB with hpyb0
+  wr_set inG1 := lcSlice Ωc nXbA pxb0
+  wr_set inG2 := lcSlice Ωc (pxb0 + nXbB) pya0
+  wr_set inG3 := lcSlice Ωc (pya0 + nYbA) pyb0
+  wr_set inG4 := Ωc.drop (pyb0 + nYbB)
+  have hl1 : inG1.length = pxb0 - nXbA := by simp [inG1, lcSlice, hOmCL]; wr_omega
+  have hl2 : inG2.length = pya0 - (pxb0 + nXbB) := by simp [inG2, lcSlice, hOmCL]; wr_omega
+  have hl3 : inG3.length = pyb0 - (pya0 + nYbA) := by simp [inG3, lcSlice, hOmCL]; wr_omega
   have hl4 : inG4.length = Ω_g.length - (pyb0 + nYbB) := by simp [inG4, hOmCL]
   have hg4_eq : (Ωc.drop (pyb0 + nYbB)).take (Ω_g.length - (pyb0 + nYbB)) = inG4 := by
     rw [List.take_of_length_le (by simp [hOmCL])]
@@ -443,14 +443,14 @@ public theorem lhGlueFlagProc_meets {w : ℕ} {p : Program} {fn findRotP facePow
   sep_enter x with hcap hp0 hp1 hpL hFw haW hw
   rcases x with ⟨pc, hbdry, cap, a, rev⟩
   dsimp only [lhGlueFlagProcCost] at *
-  set M := pc.piece with hM
-  set r0 := lcFindFaceRot M ⟨pc.bdry, hbdry⟩ M.F a with hr0
+  wr_set M := pc.piece with hM
+  wr_set r0 := lcFindFaceRot M ⟨pc.bdry, hbdry⟩ M.F a with hr0
   have hr0Le : r0 ≤ M.F := lcFindFaceRot_le M ⟨pc.bdry, hbdry⟩ M.F a
   sep_step from (⟨M, cap, ⟨pc.bdry, hbdry⟩, M.F, a⟩ : Σ M : NodeMap, ℕ × Fin M.F × ℕ × ℕ)
   have hr' : r = r0 := by assumption
   subst hr'
   sep_step from (⟨M, cap, ⟨pc.bdry, hbdry⟩, r0⟩ : Σ M : NodeMap, ℕ × Fin M.F × ℕ)
-  set z0 : Fin M.F := M.faceStep^[r0] ⟨pc.bdry, hbdry⟩ with hz0
+  wr_set z0 : Fin M.F := M.faceStep^[r0] ⟨pc.bdry, hbdry⟩ with hz0
   have hz' : z = z0.1 := by assumption
   subst hz'
   sep_step

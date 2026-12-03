@@ -40,16 +40,16 @@ variable {K r : ℕ} (blk : Fin ((BandKind.letter .handle).blocks * r) → Fin K
 def letterHBlkX (φ : Fin 2) (j : Fin r) : Fin K :=
   blk ⟨φ.1 * r + j.1, by
     rw [letterHandle_blocks]; have := φ.2; have := j.2
-    have : φ.1 * r ≤ 1 * r := Nat.mul_le_mul_right r (by omega)
-    omega⟩
+    have : φ.1 * r ≤ 1 * r := Nat.mul_le_mul_right r (by wr_omega)
+    wr_omega⟩
 
 /-- The radial path of position `j` of the boundary `Y` of family `φ`: block position
 `(3 + φ) r - 1 - j`. -/
 def letterHBlkY (φ : Fin 2) (j : Fin r) : Fin K :=
   blk ⟨(3 + φ.1) * r - 1 - j.1, by
     rw [letterHandle_blocks]; have := φ.2; have := j.2
-    have : (3 + φ.1) * r ≤ 4 * r := Nat.mul_le_mul_right r (by omega)
-    omega⟩
+    have : (3 + φ.1) * r ≤ 4 * r := Nat.mul_le_mul_right r (by wr_omega)
+    wr_omega⟩
 
 end Blk
 

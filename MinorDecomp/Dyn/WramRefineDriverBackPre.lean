@@ -113,7 +113,7 @@ theorem refBack_rebuildPre {ws cap ell S witS : ℕ} (hv : RefDynValid M k φ h 
   obtain ⟨hm', hord'⟩ := refBack_sizes hrep' hord
   rw [hcap] at hm' hord'
   have hWe : D'.toRootedTD.WidthAtMost (dynEllAut k) := fun t =>
-    (hW' t).trans (by unfold dynEllAut; omega)
+    (hW' t).trans (by unfold dynEllAut; wr_omega)
   obtain ⟨-, -, -, -, -, -, -, -, hsL, hcL, -, hstL⟩ := hv.clRep.wellSized
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, hwL⟩ := hv.witRep.wellSized
   have hkept := refKept_clExact hv hrep' hord hAT' hbin'
@@ -124,9 +124,9 @@ theorem refBack_rebuildPre {ws cap ell S witS : ℕ} (hv : RefDynValid M k φ h 
       (by rw [hcap]; exact hstL) hkept ?_
     rw [hcap]
     have : 2 * leanSmallClosureC k * (m' + 1) ≤ 2 * leanSmallClosureC k * (h.cap + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     unfold dynBagCap at hws ⊢
-    omega
+    wr_omega
   · obtain ⟨-, hhL, hsL', hcL', hstL', -⟩ := id hinv
     have hcl := refRebuildDone_exact hrep' hAT' hord.bottomUp hkept hinv
     have hkeptW := refKept_witExact hv hrep' hord hAT' hbin' hcl
@@ -134,7 +134,7 @@ theorem refBack_rebuildPre {ws cap ell S witS : ℕ} (hv : RefDynValid M k φ h 
       (by rw [hcap]; exact hwL) hkeptW ?_
     rw [hcap]
     unfold dynBagCap at hws ⊢
-    omega
+    wr_omega
 
 /-- **After the rebuild stage the arrays hold `D'`** as `DynTDCoreValid` asks: both rebuilds
 make every node exact (`refRebuildDone_exact`, with `refKept_clExact` and `refKept_witExact` for
@@ -183,7 +183,7 @@ theorem RefGraftOut.explored_le {d : RefGraftIn} {h' : DynHdr} {a' : DynTDArrays
   obtain ⟨-, -, -, g4⟩ := hp.final_props hc
   rw [← e.tdPotential_eq] at g4
   have hH : (0 : ℤ) ≤ (∑ t ∈ d.W.toFinset, d.D.tree.height t : ℤ) := by positivity
-  omega
+  wr_omega
 
 end RefBackPre
 

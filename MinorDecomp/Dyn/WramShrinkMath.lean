@@ -97,7 +97,7 @@ theorem extractGraph_of_dynCoreValid {numColors m M k : ℕ} {φ : MSO2Formula n
     rw [hB_eq]
     have hw := hv.width_le v
     change (D.bag v).card ≤ dynEllAut k + 1
-    unfold dynEllAut; omega
+    unfold dynEllAut; wr_omega
   -- Characterization of membership in `G0.edges`:
   have hmem_iff : ∀ p : ℕ × ℕ, p ∈ G0.edges ↔
       p.1 < p.2 ∧ p.1 < s.n ∧ p.2 < s.n ∧ s.adj.Adj p.1 p.2 := by
@@ -122,7 +122,7 @@ theorem extractGraph_of_dynCoreValid {numColors m M k : ℕ} {φ : MSO2Formula n
         rw [hbag_empty x hx hex] at hp
         cases hp
     · rintro ⟨hlt, h1, h2, hadj⟩
-      set v := D.toRootedTD.topEdgeNode hD (Finset.mem_range.mpr h1) (Finset.mem_range.mpr h2)
+      wr_set v := D.toRootedTD.topEdgeNode hD (Finset.mem_range.mpr h1) (Finset.mem_range.mpr h2)
       refine ⟨nid v, hrep.nid_lt v, ?_⟩
       rw [hbag_live v]
       have hspec := extractBagEdges_canonical_spec
@@ -141,14 +141,14 @@ theorem extractGraph_of_dynCoreValid {numColors m M k : ℕ} {φ : MSO2Formula n
     | succ x ih =>
       dsimp only [extractGraphEdges]
       rw [List.map_append, List.nodup_append]
-      refine ⟨ih (by omega), ?_, ?_⟩
+      refine ⟨ih (by wr_omega), ?_, ?_⟩
       · by_cases hex : ∃ v : Fin m, nid v = x
         · rcases hex with ⟨v, rfl⟩
           rw [hbag_live v]
           exact (extractBagEdges_canonical_spec
             (bagFinGraph_isCanonical (D.bag v) (D.edges v)) (hH_card v)).2.2
         · push Not at hex
-          rw [hbag_empty x (by omega) hex]; simp
+          rw [hbag_empty x (by wr_omega) hex]; simp
       · intro e1 he1 e2 he2 heq
         subst heq
         rw [List.mem_map] at he1 he2
@@ -176,18 +176,18 @@ theorem extractGraph_of_dynCoreValid {numColors m M k : ℕ} {φ : MSO2Formula n
               rcases Sym2.eq_iff.mp hsym with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · rfl
               · exact topEdgeNode_symm_of_adj hD hu1 hw1 hadj1
-            subst hv_eq; omega
+            subst hv_eq; wr_omega
           · push Not at hex2
-            rw [hbag_empty x (by omega) hex2] at hp2; cases hp2
+            rw [hbag_empty x (by wr_omega) hex2] at hp2; cases hp2
         · push Not at hex1
-          rw [hbag_empty x1 (by omega) hex1] at hp1; cases hp1
+          rw [hbag_empty x1 (by wr_omega) hex1] at hp1; cases hp1
   refine ⟨rfl, ⟨?_, ?_, hnd h.cap le_rfl⟩, ?_⟩
   · intro p hp
     have := (hmem_iff p).mp hp
     exact ⟨this.2.1, this.2.2.1⟩
   · intro p hp
     have := (hmem_iff p).mp hp
-    omega
+    wr_omega
   · ext u v
     constructor
     · rintro ⟨hne, p, hp, hcase⟩
@@ -261,22 +261,22 @@ below `leanHeightLimitLin M k n` whenever `K_orig ≤ M * (n + 1)` and `1 ≤ M`
 theorem shallow_height_lt_limit {M k n K_orig : ℕ}
     (_hM : 1 ≤ M) (hK : K_orig ≤ M * (n + 1)) :
     24 * Nat.log 2 K_orig + 25 < leanHeightLimitLin M k n := by
-  set N := leanShrinkThreshLin M k n
-  set c := leanHeightStepCLin M k n
+  wr_set N := leanShrinkThreshLin M k n
+  wr_set c := leanHeightStepCLin M k n
   have hK_le_N : K_orig ≤ N := by
     have hg : 1 ≤ gFun (leanDynWidth k) (leanDynWidth k + 1) := gFun_pos _ _
     have h1 : M * (n + 1) ≤ 36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1) * (n + 1) := by
-      have ha : 1 ≤ 36 * gFun (leanDynWidth k) (leanDynWidth k + 1) := by omega
+      have ha : 1 ≤ 36 * gFun (leanDynWidth k) (leanDynWidth k + 1) := by wr_omega
       calc M * (n + 1) = 1 * (M * (n + 1)) := (one_mul _).symm
         _ ≤ (36 * gFun (leanDynWidth k) (leanDynWidth k + 1)) * (M * (n + 1)) :=
             Nat.mul_le_mul_right _ ha
         _ = 36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1) * (n + 1) := by ring
-    unfold N leanShrinkThreshLin; omega
+    unfold N leanShrinkThreshLin; wr_omega
   have hlog : Nat.log 2 K_orig ≤ Nat.log 2 N := Nat.log_mono_right hK_le_N
   have hpot_ge : 100 ≤ leanRefinePotConst M k (leanSmallClosureC k) := by
     unfold leanRefinePotConst
     have hg : 1 ≤ gFun (leanDynWidth k) (leanDynWidth k + 1) := gFun_pos _ _
-    have h52 : 100 ≤ 52 * (leanDynWidth k + 4) := by unfold leanDynWidth; omega
+    have h52 : 100 ≤ 52 * (leanDynWidth k + 4) := by unfold leanDynWidth; wr_omega
     calc 100 = 1 * 100 := (one_mul 100).symm
       _ ≤ gFun (leanDynWidth k) (leanDynWidth k + 1) *
             (14 * M * (2 ^ (leanDynWidth k + 2) + 1) * (leanDynWidth k + 3 + 2 * leanSmallClosureC k) *
@@ -285,13 +285,13 @@ theorem shallow_height_lt_limit {M k n K_orig : ℕ}
              (leanSmallClosureC k + leanDynWidth k + 3) ^ (2 * k + 2) *
               (48 * (Nat.log 2 (M * (leanDynWidth k + 3 + 2 * leanSmallClosureC k)) + 2) + leanDynWidth k + 52) +
              52 * (leanDynWidth k + 4)) :=
-          Nat.mul_le_mul hg (by omega)
+          Nat.mul_le_mul hg (by wr_omega)
   have hc_ge : 2000 * (Nat.log 2 N + 1) ≤ c := by
     refine le_trans ?_ (le_max_right 2 _)
-    have h1 : 2000 ≤ 20 * leanRefinePotConst M k (leanSmallClosureC k) := by omega
+    have h1 : 2000 ≤ 20 * leanRefinePotConst M k (leanSmallClosureC k) := by wr_omega
     exact Nat.mul_le_mul_right _ h1
   have hlim : c + 1 ≤ leanHeightLimitLin M k n := le_max_right _ _
-  omega
+  wr_omega
 
 end ShrinkAnnotateMath
 
@@ -331,14 +331,14 @@ lemma bfsQueueRun_prefix_le (cap : ℕ) (leftList rightList : List ℕ) (root : 
 lemma bfsQueueRun_length_mono (cap : ℕ) (leftList rightList : List ℕ) (root : ℕ) {a b : ℕ} (h : a ≤ b) :
     (bfsQueueRun cap leftList rightList root a).length ≤ (bfsQueueRun cap leftList rightList root b).length := by
   obtain ⟨suf, hs⟩ := bfsQueueRun_prefix_le cap leftList rightList root a b h
-  rw [hs, List.length_append]; omega
+  rw [hs, List.length_append]; wr_omega
 
 lemma bfsQueueRun_getD_stable (cap : ℕ) (leftList rightList : List ℕ) (root : ℕ) {a b i : ℕ}
     (hab : a ≤ b) (hi : i < (bfsQueueRun cap leftList rightList root a).length) :
     (bfsQueueRun cap leftList rightList root b).getD i 0 =
       (bfsQueueRun cap leftList rightList root a).getD i 0 := by
   obtain ⟨suf, hs⟩ := bfsQueueRun_prefix_le cap leftList rightList root a b hab
-  rw [hs, List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
+  rw [hs, List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
     List.getElem_append_left hi, ← List.getD_eq_getElem _ _ hi]
 
 /-- Flat binary tree representation on `0 .. ms - 1` inside capacity `cap ≥ ms`. -/
@@ -376,13 +376,13 @@ lemma flatBinTree_bfsChildren_spec {ms cap : ℕ} {D : RootedTD (Fin ms)}
     rcases hl with hl | ⟨hl_lt, _, hne⟩ <;> rcases hr with hr | ⟨hr_lt, _⟩
     · rw [hl, hr]; simp
     · rw [hl, show (if rightList.getD x.1 cap < cap then [rightList.getD x.1 cap] else []) =
-        [rightList.getD x.1 cap] by simp only [show rightList.getD x.1 cap < cap by omega, ↓reduceIte]]; simp
+        [rightList.getD x.1 cap] by simp only [show rightList.getD x.1 cap < cap by wr_omega, ↓reduceIte]]; simp
     · rw [hr, show (if leftList.getD x.1 cap < cap then [leftList.getD x.1 cap] else []) =
-        [leftList.getD x.1 cap] by simp only [show leftList.getD x.1 cap < cap by omega, ↓reduceIte]]; simp
+        [leftList.getD x.1 cap] by simp only [show leftList.getD x.1 cap < cap by wr_omega, ↓reduceIte]]; simp
     · rw [show (if leftList.getD x.1 cap < cap then [leftList.getD x.1 cap] else []) =
-          [leftList.getD x.1 cap] by simp only [show leftList.getD x.1 cap < cap by omega, ↓reduceIte],
+          [leftList.getD x.1 cap] by simp only [show leftList.getD x.1 cap < cap by wr_omega, ↓reduceIte],
         show (if rightList.getD x.1 cap < cap then [rightList.getD x.1 cap] else []) =
-          [rightList.getD x.1 cap] by simp only [show rightList.getD x.1 cap < cap by omega, ↓reduceIte]]
+          [rightList.getD x.1 cap] by simp only [show rightList.getD x.1 cap < cap by wr_omega, ↓reduceIte]]
       simpa using hne
   · intro y hy
     unfold bfsChildrenOf at hy
@@ -391,23 +391,23 @@ lemma flatBinTree_bfsChildren_spec {ms cap : ℕ} {D : RootedTD (Fin ms)}
     · split_ifs at hy with hlc
       · rw [List.mem_singleton] at hy; subst hy
         rcases hl with h1 | ⟨h1, h2, _⟩
-        · omega
+        · wr_omega
         · exact ⟨h1, h2⟩
       · cases hy
     · split_ifs at hy with hrc
       · rw [List.mem_singleton] at hy; subst hy
         rcases hr with h1 | ⟨h1, h2⟩
-        · omega
+        · wr_omega
         · exact ⟨h1, h2⟩
       · cases hy
   · intro y hy
     unfold bfsChildrenOf
     rcases ht.children_cover x y hy with h1 | h2
     · rw [List.mem_append]; left
-      rw [h1, show (if y.1 < cap then [y.1] else []) = [y.1] by simp only [show y.1 < cap by omega, ↓reduceIte]]
+      rw [h1, show (if y.1 < cap then [y.1] else []) = [y.1] by simp only [show y.1 < cap by wr_omega, ↓reduceIte]]
       exact List.mem_singleton.mpr rfl
     · rw [List.mem_append]; right
-      rw [h2, show (if y.1 < cap then [y.1] else []) = [y.1] by simp only [show y.1 < cap by omega, ↓reduceIte]]
+      rw [h2, show (if y.1 < cap then [y.1] else []) = [y.1] by simp only [show y.1 < cap by wr_omega, ↓reduceIte]]
       exact List.mem_singleton.mpr rfl
 
 /-- Core BFS correctness theorem on `FlatBinTree`: after `k ≤ ms` queue steps starting from
@@ -445,10 +445,10 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
       subst hi; left; exact ⟨rfl, rfl⟩
     | succ k ih =>
       intro hlt
-      obtain ⟨hnd, hmem_lt, hpar_idx⟩ := ih (fun j hj => hlt j (by omega))
-      set qk := bfsQueueRun cap leftList rightList D.tree.root.1 k
+      obtain ⟨hnd, hmem_lt, hpar_idx⟩ := ih (fun j hj => hlt j (by wr_omega))
+      wr_set qk := bfsQueueRun cap leftList rightList D.tree.root.1 k
       have hk_len : k < qk.length := hlt k (Nat.lt_succ_self k)
-      set x := qk[k]'hk_len
+      wr_set x := qk[k]'hk_len
       have hx_get : qk.getD k 0 = x := List.getD_eq_getElem _ _ hk_len
       have hx_lt : x < ms := hmem_lt x (List.getElem_mem hk_len)
       obtain ⟨hch_nd, hch_par, _⟩ := flatBinTree_bfsChildren_spec ht ⟨x, hx_lt⟩
@@ -466,10 +466,10 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
           rw [hroot_eq, D.tree.parent_root] at hb_par; cases hb_par
         · have heq := Option.some.inj (hb_par.symm.trans hpar_a)
           have hval : x = qk.getD j 0 := congrArg Fin.val heq
-          have hj_lt : j < qk.length := by omega
+          have hj_lt : j < qk.length := by wr_omega
           rw [List.getD_eq_getElem _ _ hj_lt] at hval
           have := (List.Nodup.getElem_inj_iff hnd).mp hval
-          omega
+          wr_omega
       change (bfsQueueRun cap leftList rightList D.tree.root.1 (k + 1)).Nodup ∧ _
       rw [hqsucc]
       refine ⟨List.nodup_append.mpr ⟨hnd, hch_nd, hdisj⟩, ?_, ?_⟩
@@ -485,55 +485,55 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
           · exact Or.inl ⟨h0, hr⟩
           · right
             have hj_eq : (qk ++ bfsChildrenOf cap leftList rightList x).getD j 0 = qk.getD j 0 := by
-              rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
-                List.getElem_append_left (by omega), ← List.getD_eq_getElem _ _ (by omega)]
-            exact ⟨j, by omega, hji, hx', by rwa [hj_eq], by simp only [hj_eq]; exact hpeq⟩
+              rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
+                List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem _ _ (by wr_omega)]
+            exact ⟨j, by wr_omega, hji, hx', by rwa [hj_eq], by simp only [hj_eq]; exact hpeq⟩
         · right
           have hy_mem : (qk ++ bfsChildrenOf cap leftList rightList x)[i]'hi ∈
               bfsChildrenOf cap leftList rightList x := by
-            rw [List.getElem_append_right (by omega)]
+            rw [List.getElem_append_right (by wr_omega)]
             exact List.getElem_mem _
           obtain ⟨hy_lt, hy_par⟩ := hch_par _ hy_mem
           have hk_eq : (qk ++ bfsChildrenOf cap leftList rightList x).getD k 0 = x := by
-            rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
+            rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
               List.getElem_append_left hk_len]
-          exact ⟨k, Nat.lt_succ_self k, by omega, hy_lt, by rwa [hk_eq], by simp only [hk_eq]; exact hy_par⟩
+          exact ⟨k, Nat.lt_succ_self k, by wr_omega, hy_lt, by rwa [hk_eq], by simp only [hk_eq]; exact hy_par⟩
   have hlen_gt : ∀ k ≤ ms,
       (∀ j < k, j < (bfsQueueRun cap leftList rightList D.tree.root.1 j).length) ∧
       (k < ms → k < (bfsQueueRun cap leftList rightList D.tree.root.1 k).length) := by
     intro k hk
     induction k with
-    | zero => exact ⟨fun j hj => by omega, fun _ => by simp [bfsQueueRun]⟩
+    | zero => exact ⟨fun j hj => by wr_omega, fun _ => by simp [bfsQueueRun]⟩
     | succ k ih =>
-      obtain ⟨hprev, hk_gt⟩ := ih (by omega)
+      obtain ⟨hprev, hk_gt⟩ := ih (by wr_omega)
       have hall : ∀ j < k + 1, j < (bfsQueueRun cap leftList rightList D.tree.root.1 j).length := by
         intro j hj
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with h | rfl
         · exact hprev j h
-        · exact hk_gt (by omega)
+        · exact hk_gt (by wr_omega)
       refine ⟨hall, fun hk1_lt => ?_⟩
       by_contra hle
       push Not at hle
-      set q1 := bfsQueueRun cap leftList rightList D.tree.root.1 (k + 1) with hq1_def
+      wr_set q1 := bfsQueueRun cap leftList rightList D.tree.root.1 (k + 1) with hq1_def
       have hq1_ge : k + 1 ≤ q1.length := by
-        have h0 := hk_gt (by omega)
+        have h0 := hk_gt (by wr_omega)
         have h1 := bfsQueueRun_length_mono cap leftList rightList D.tree.root.1 (Nat.le_succ k)
-        rw [← hq1_def] at h1; omega
-      have hq1_eq : q1.length = k + 1 := by omega
+        rw [← hq1_def] at h1; wr_omega
+      have hq1_eq : q1.length = k + 1 := by wr_omega
       have hclosed : ∀ x : Fin ms, x.1 ∈ q1 → ∀ y : Fin ms, D.tree.parent y = some x → y.1 ∈ q1 := by
         intro x hx y hy
         obtain ⟨j, hj, hjx⟩ := List.getElem_of_mem hx
-        have hj_lt : j < k + 1 := by omega
+        have hj_lt : j < k + 1 := by wr_omega
         have hch := (flatBinTree_bfsChildren_spec ht x).2.2 y hy
         have hj_get : (bfsQueueRun cap leftList rightList D.tree.root.1 j).getD j 0 = x.1 := by
           have := bfsQueueRun_getD_stable cap leftList rightList D.tree.root.1 (a := j) (b := k + 1)
-            (by omega) (hall j hj_lt)
+            (by wr_omega) (hall j hj_lt)
           rw [← hq1_def, List.getD_eq_getElem _ _ hj, hjx] at this
           exact this.symm
         have hmem_j1 : y.1 ∈ bfsQueueRun cap leftList rightList D.tree.root.1 (j + 1) := by
           dsimp only [bfsQueueRun, bfsQueueStep]
           rw [hj_get]; exact List.mem_append_right _ hch
-        obtain ⟨suf, hs⟩ := bfsQueueRun_prefix_le cap leftList rightList D.tree.root.1 (j + 1) (k + 1) (by omega)
+        obtain ⟨suf, hs⟩ := bfsQueueRun_prefix_le cap leftList rightList D.tree.root.1 (j + 1) (k + 1) (by wr_omega)
         rw [hq1_def, hs]; exact List.mem_append_left suf hmem_j1
       have hroot_in : D.tree.root.1 ∈ q1 := by
         obtain ⟨suf, hs⟩ := bfsQueueRun_prefix_le cap leftList rightList D.tree.root.1 0 (k + 1) (Nat.zero_le _)
@@ -549,10 +549,10 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
           cases hp : D.tree.parent v with
           | none =>
             have hvr := D.tree.parent_eq_none_iff.mp hp
-            rw [hvr, D.tree.depth_root] at hv; omega
+            rw [hvr, D.tree.depth_root] at hv; wr_omega
           | some p =>
             have hdp := D.tree.depth_eq_succ_of_parent hp
-            exact hclosed p (ihd p (by omega)) v hp
+            exact hclosed p (ihd p (by wr_omega)) v hp
       have hsub : Finset.range ms ⊆ q1.toFinset := by
         intro v hv
         have hv' := Finset.mem_range.mp hv
@@ -560,11 +560,11 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
       have hcard := Finset.card_le_card hsub
       rw [Finset.card_range] at hcard
       have hcard2 := List.toFinset_card_le q1
-      omega
+      wr_omega
   have hall_lt : ∀ k < ms, k < (bfsQueueRun cap leftList rightList D.tree.root.1 k).length :=
     fun k hk => (hlen_gt k (le_of_lt hk)).2 hk
   have hms_step := hstep ms hall_lt
-  set q := bfsQueueRun cap leftList rightList D.tree.root.1 ms with hq_def
+  wr_set q := bfsQueueRun cap leftList rightList D.tree.root.1 ms with hq_def
   have hq_le : q.length ≤ ms := by
     have hsub : q.toFinset ⊆ Finset.range ms := fun y hy =>
       Finset.mem_range.mpr (hms_step.2.1 y (List.mem_toFinset.mp hy))
@@ -574,9 +574,9 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
   have hq_ge : ms ≤ q.length := by
     rcases Nat.eq_zero_or_pos ms with rfl | hpos
     · exact Nat.zero_le _
-    · have h1 := hall_lt (ms - 1) (by omega)
-      have h2 := bfsQueueRun_length_mono cap leftList rightList D.tree.root.1 (show ms - 1 ≤ ms by omega)
-      rw [← hq_def] at h2; omega
+    · have h1 := hall_lt (ms - 1) (by wr_omega)
+      have h2 := bfsQueueRun_length_mono cap leftList rightList D.tree.root.1 (show ms - 1 ≤ ms by wr_omega)
+      rw [← hq_def] at h2; wr_omega
   have hq_len : q.length = ms := le_antisymm hq_le hq_ge
   have hq_all : ∀ x : Fin ms, x.1 ∈ q := by
     have hsub : q.toFinset ⊆ Finset.range ms := fun y hy =>
@@ -586,7 +586,7 @@ theorem bfsQueueRun_correct {ms cap : ℕ} {D : RootedTD (Fin ms)}
     intro x
     exact List.mem_toFinset.mp (heq ▸ Finset.mem_range.mpr x.isLt)
   refine ⟨fun k hk => ?_, hall_lt, hq_len, hms_step.1, hq_all, ?_⟩
-  · obtain ⟨h1, h2, _⟩ := hstep k (fun j hj => hall_lt j (by omega))
+  · obtain ⟨h1, h2, _⟩ := hstep k (fun j hj => hall_lt j (by wr_omega))
     exact ⟨h1, h2⟩
   · intro i hi hx p hp
     rcases hms_step.2.2 i hi with ⟨rfl, hroot⟩ | ⟨j, _, hji, _, _, hpeq⟩
@@ -612,25 +612,25 @@ lemma computeDepthsModel_of_bfs {ms cap : ℕ} {D : RootedTD (Fin ms)}
   have hpar_before := hbfs.2.2.2.2.2
   intro k hk
   induction k with
-  | zero => intro j hj; omega
+  | zero => intro j hj; wr_omega
   | succ k ih =>
     intro j hj hx
     dsimp only [computeDepthsModel]
-    have hk_lt : k < ms := by omega
+    have hk_lt : k < ms := by wr_omega
     have hxk_lt : topOrd.getD k 0 < ms := by
-      have h1 := (hbfs.1 ms le_rfl).2 (topOrd[k]'(by omega)) (List.getElem_mem _)
-      rwa [List.getD_eq_getElem _ _ (by omega)]
+      have h1 := (hbfs.1 ms le_rfl).2 (topOrd[k]'(by wr_omega)) (List.getElem_mem _)
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)]
     have hdlen : (computeDepthsModel cap topOrd parList dep0 k).length = cap := by
       rw [computeDepthsModel_length, hdep0]
     have hms := ht.ms_le
     rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hjk | rfl
     · have hne : topOrd.getD k 0 ≠ topOrd.getD j 0 := by
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
-        intro heq; have := (List.Nodup.getElem_inj_iff hnd).mp heq; omega
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hdlen]; omega),
-        List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by rw [hdlen]; omega)]
-      exact ih (by omega) j hjk hx
-    · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hdlen]; omega), List.getElem_set_self]
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
+        intro heq; have := (List.Nodup.getElem_inj_iff hnd).mp heq; wr_omega
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hdlen]; wr_omega),
+        List.getElem_set_ne hne, ← List.getD_eq_getElem _ _ (by rw [hdlen]; wr_omega)]
+      exact ih (by wr_omega) j hjk hx
+    · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hdlen]; wr_omega), List.getElem_set_self]
       have hpar := ht.par_eq ⟨topOrd.getD j 0, hx⟩
       cases hp : D.tree.parent ⟨topOrd.getD j 0, hx⟩ with
       | none =>
@@ -642,14 +642,14 @@ lemma computeDepthsModel_of_bfs {ms cap : ℕ} {D : RootedTD (Fin ms)}
         rw [hp] at hpar
         dsimp only at hpar
         have hp_lt_ms : p.1 < ms := p.isLt
-        have hp_ne : p.1 ≠ cap := by omega
+        have hp_ne : p.1 ≠ cap := by wr_omega
         simp only [hpar, hp_ne, ↓reduceIte]
-        have hj_ord : j < topOrd.length := by omega
+        have hj_ord : j < topOrd.length := by wr_omega
         have hxp : D.tree.parent ⟨topOrd[j]'hj_ord, by
             rw [← List.getD_eq_getElem _ 0 hj_ord]; exact hx⟩ = some p := by
           convert hp using 2; exact Fin.ext (List.getD_eq_getElem _ 0 hj_ord).symm
         obtain ⟨j', hj'_lt, hj'_eq⟩ := hpar_before j hj_ord _ p hxp
-        rw [← hj'_eq, ih (by omega) j' hj'_lt (by rw [hj'_eq]; exact p.isLt)]
+        rw [← hj'_eq, ih (by wr_omega) j' hj'_lt (by rw [hj'_eq]; exact p.isLt)]
         have hp_fin : (⟨topOrd.getD j' 0, by rw [hj'_eq]; exact p.isLt⟩ : Fin ms) = p := Fin.ext hj'_eq
         rw [hp_fin, D.tree.depth_eq_succ_of_parent hp]
 
@@ -679,11 +679,11 @@ lemma updateTopListModel_of_bfs {ms cap n : ℕ} {G : SimpleGraph ℕ}
     | zero => simp [updateTopListModel]
     | succ k ih =>
       dsimp only [updateTopListModel]
-      have hk_lt : k < ms := by omega
+      have hk_lt : k < ms := by wr_omega
       have hxk_lt : topOrd.getD k 0 < ms := by
-        have h1 := (hbfs.1 ms le_rfl).2 (topOrd[k]'(by omega)) (List.getElem_mem _)
-        rwa [List.getD_eq_getElem _ _ (by omega)]
-      set v : Fin ms := ⟨topOrd.getD k 0, hxk_lt⟩
+        have h1 := (hbfs.1 ms le_rfl).2 (topOrd[k]'(by wr_omega)) (List.getElem_mem _)
+        rwa [List.getD_eq_getElem _ _ (by wr_omega)]
+      wr_set v : Fin ms := ⟨topOrd.getD k 0, hxk_lt⟩
       have htl : (updateTopListModel cap topOrd parList bagOf top0 k).length = n := by
         rw [updateTopListModel_length, htop0]
       have hbx : bagOf v.1 = D.bag v := by
@@ -697,7 +697,7 @@ lemma updateTopListModel_of_bfs {ms cap n : ℕ} {G : SimpleGraph ℕ}
           rw [hp] at hpar; rw [hpar]; simp
         | some p =>
           rw [hp] at hpar; rw [hpar]
-          have hp_lt : p.1 < cap := by omega
+          have hp_lt : p.1 < cap := by wr_omega
           simp [hp_lt, bagOf, p.isLt]
       have hupd := updateTopOneModel_correct hD (nid := Fin.val) v htl hu
       dsimp only at hupd
@@ -730,7 +730,7 @@ lemma updateTopListModel_of_bfs {ms cap n : ℕ} {G : SimpleGraph ℕ}
             | zero => rfl
             | succ m' ihm => simp [updateTopOneModel, ihm]
           rw [hign _ _ (D.bag v).card, hupd]
-      rw [hget, ih (by omega)]
+      rw [hget, ih (by wr_omega)]
       by_cases hv : v = D.topNode hD (Finset.mem_range.mpr hu)
       · have hex : ∃ j < k + 1, topOrd.getD j 0 = (D.topNode hD (Finset.mem_range.mpr hu)).1 :=
           ⟨k, Nat.lt_succ_self k, congrArg Fin.val hv⟩
@@ -744,12 +744,12 @@ lemma updateTopListModel_of_bfs {ms cap n : ℕ} {G : SimpleGraph ℕ}
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with h | rfl
             · exact ⟨j, h, hjeq⟩
             · exact absurd hjeq hne
-          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by omega, hjeq⟩
+          · rintro ⟨j, hj, hjeq⟩; exact ⟨j, by wr_omega, hjeq⟩
         simp only [hv, ↓reduceIte, hiff]
   rw [hstep ms le_rfl]
   obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem (hall (D.topNode hD (Finset.mem_range.mpr hu)))
   have hex : ∃ j < ms, topOrd.getD j 0 = (D.topNode hD (Finset.mem_range.mpr hu)).1 :=
-    ⟨j, by omega, by rw [List.getD_eq_getElem _ _ hj, hjeq]⟩
+    ⟨j, by wr_omega, by rw [List.getD_eq_getElem _ _ hj, hjeq]⟩
   simp only [hex, ↓reduceIte]
 
 /-- Pure edge-placement model: inserts `G0.edges[0..i)` into `edgesFlat` via `tdPlaceEdge`. -/
@@ -889,8 +889,8 @@ lemma closureRun_entry_props {ms n c ℓ : ℕ} {G : SimpleGraph ℕ}
     intro u
     unfold bDepthFun
     split_ifs with hu
-    · set T := (BT.inducedSubTD v).tree
-      set w := (BT.inducedSubTD v).toRootedTD.topNode (BT.inducedSubTD_isBoundariedTD hBT v).1.1 hu
+    · wr_set T := (BT.inducedSubTD v).tree
+      wr_set w := (BT.inducedSubTD v).toRootedTD.topNode (BT.inducedSubTD_isBoundariedTD hBT v).1.1 hu
       have hle_h : T.depth w + 1 ≤ T.height T.root := by
         unfold RootedTree.height
         have := Finset.le_sup (f := fun y => T.depth y - T.depth T.root + 1)
@@ -902,8 +902,8 @@ lemma closureRun_entry_props {ms n c ℓ : ℕ} {G : SimpleGraph ℕ}
         Finset.card_le_univ _
       have hle_m : Fintype.card {x : Fin ms // x ∈ BT.tree.subtree v} ≤ ms := by
         simpa using Fintype.card_subtype_le (p := fun x : Fin ms => x ∈ BT.tree.subtree v)
-      omega
-    · omega
+      wr_omega
+    · wr_omega
   refine ⟨fun q hq => ?_, fun q₁ hq₁ q₂ hq₂ hsd => ?_⟩
   · rw [hrun] at hq
     obtain ⟨Y, hcan, hp, hH⟩ := mem_reps_iff.mp hq
@@ -999,7 +999,7 @@ lemma child_component_disjoint_parent_bag {V : Type*} [Fintype V] [DecidableEq V
   have hnot_anc : ¬ D.tree.Ancestor y x := fun hyx => by
     have h1 := D.tree.depth_le_of_ancestor hyx
     have h2 := D.tree.depth_eq_succ_of_parent hp
-    omega
+    wr_omega
   exact D.mem_bag_of_ancestor_between hD huw hux hy_anc_w hnot_anc
 
 /-- Helper: components of two distinct children `y ≠ z` of `x` are disjoint. -/
@@ -1016,7 +1016,7 @@ lemma distinct_children_components_disjoint {V : Type*} [Fintype V] [DecidableEq
   have hu_VG : u ∈ VG := hD.1 wy huwy
   have htop_wy := D.topNode_ancestor_of_mem_bag hD hu_VG huwy
   have htop_wz := D.topNode_ancestor_of_mem_bag hD hu_VG huwz
-  set t := D.topNode hD hu_VG
+  wr_set t := D.topNode hD hu_VG
   have hy_wy : D.tree.Ancestor y wy := (D.tree.mem_subtree_iff).mp hwy
   have hz_wz : D.tree.Ancestor z wz := (D.tree.mem_subtree_iff).mp hwz
   have hcomp_y := D.tree.ancestor_total htop_wy hy_wy
@@ -1027,10 +1027,10 @@ lemma distinct_children_components_disjoint {V : Type*} [Fintype V] [DecidableEq
       rcases hcomp_z with hyz_anc | hzy_anc
       · have hdy := D.tree.depth_eq_succ_of_parent hpy
         have hdz := D.tree.depth_eq_succ_of_parent hpz
-        exact hyz (D.tree.eq_of_ancestor_of_depth_eq hyz_anc (by omega))
+        exact hyz (D.tree.eq_of_ancestor_of_depth_eq hyz_anc (by wr_omega))
       · have hdy := D.tree.depth_eq_succ_of_parent hpy
         have hdz := D.tree.depth_eq_succ_of_parent hpz
-        exact hyz (D.tree.eq_of_ancestor_of_depth_eq hzy_anc (by omega)).symm
+        exact hyz (D.tree.eq_of_ancestor_of_depth_eq hzy_anc (by wr_omega)).symm
     · have htx : D.tree.Ancestor t x := D.tree.ancestor_parent_of_ne hty hteq hpy
       have hux : u ∈ D.bag x := D.mem_bag_of_ancestor_of_mem_bag hD hu_VG htx
         (D.tree.ancestor_trans (D.tree.ancestor_of_parent hpy) hy_wy) huwy
@@ -1039,10 +1039,10 @@ lemma distinct_children_components_disjoint {V : Type*} [Fintype V] [DecidableEq
     rcases D.tree.ancestor_total hy_wz hz_wz with hyz_anc | hzy_anc
     · have hdy := D.tree.depth_eq_succ_of_parent hpy
       have hdz := D.tree.depth_eq_succ_of_parent hpz
-      exact hyz (D.tree.eq_of_ancestor_of_depth_eq hyz_anc (by omega))
+      exact hyz (D.tree.eq_of_ancestor_of_depth_eq hyz_anc (by wr_omega))
     · have hdy := D.tree.depth_eq_succ_of_parent hpy
       have hdz := D.tree.depth_eq_succ_of_parent hpz
-      exact hyz (D.tree.eq_of_ancestor_of_depth_eq hzy_anc (by omega)).symm
+      exact hyz (D.tree.eq_of_ancestor_of_depth_eq hzy_anc (by wr_omega)).symm
 
 /-- Reversing the BFS order `topOrd` yields a `Nodup` bottom-up order `botOrd` of `0 .. ms - 1`
 in which every child appears strictly before its parent. -/
@@ -1067,20 +1067,20 @@ lemma bfsReverse_bottomUp {ms cap : ℕ} {D : RootedTD (Fin ms)}
     fun i hi => (hbfs.1 ms le_rfl).2 _ (List.mem_reverse.mp (List.getElem_mem hi)), ?_⟩
   intro i hi hx y hy j hij hj heq
   rw [List.getD_eq_getElem _ _ hj] at heq
-  have hbi : botOrd[i]'hi = topOrd[ms - 1 - i]'(by omega) := by
+  have hbi : botOrd[i]'hi = topOrd[ms - 1 - i]'(by wr_omega) := by
     simp [botOrd, List.getElem_reverse, hlen]
-  have hbj : botOrd[j]'hj = topOrd[ms - 1 - j]'(by omega) := by
+  have hbj : botOrd[j]'hj = topOrd[ms - 1 - j]'(by wr_omega) := by
     simp [botOrd, List.getElem_reverse, hlen]
-  have hy_top : topOrd[ms - 1 - j]'(by omega) = y.1 := hbj.symm.trans heq
-  have hpar_y : D.tree.parent ⟨topOrd[ms - 1 - j]'(by omega), by rw [hy_top]; exact y.isLt⟩ =
-      some ⟨topOrd[ms - 1 - i]'(by omega), by rw [← hbi]; exact hx⟩ := by
+  have hy_top : topOrd[ms - 1 - j]'(by wr_omega) = y.1 := hbj.symm.trans heq
+  have hpar_y : D.tree.parent ⟨topOrd[ms - 1 - j]'(by wr_omega), by rw [hy_top]; exact y.isLt⟩ =
+      some ⟨topOrd[ms - 1 - i]'(by wr_omega), by rw [← hbi]; exact hx⟩ := by
     convert hy using 1
     · exact congrArg D.tree.parent (Fin.ext hy_top)
     · exact congrArg some (Fin.ext hbi.symm)
-  obtain ⟨r, hr_lt, hr_eq⟩ := hpar (ms - 1 - j) (by omega) (by rw [hy_top]; exact y.isLt) _ hpar_y
-  rw [List.getD_eq_getElem _ _ (by omega)] at hr_eq
+  obtain ⟨r, hr_lt, hr_eq⟩ := hpar (ms - 1 - j) (by wr_omega) (by rw [hy_top]; exact y.isLt) _ hpar_y
+  rw [List.getD_eq_getElem _ _ (by wr_omega)] at hr_eq
   have hidx_eq := (List.Nodup.getElem_inj_iff hnd).mp hr_eq
-  omega
+  wr_omega
 
 end ShrinkBfsMath
 

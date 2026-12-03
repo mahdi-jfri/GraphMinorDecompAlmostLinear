@@ -227,29 +227,29 @@ theorem stripCutsCrosscap_meets {w C_disk : ℕ} {prog : Program} {f flipP singl
     have h2 := Finset.card_le_card h1
     rw [List.toFinset_card_of_nodup hYnd, List.toFinset_card_of_nodup hS.2.1] at h2; exact h2
   have hflip_space : Y.length + sLen + n ≤ (8 * C_disk + 500000) * (p ^ 3 + 1) * inSz := by
-    have h1 : Y.length + sLen + n ≤ 3 * inSz := by dsimp only [inSz, stripSingleInputSize, sLen, n]; omega
+    have h1 : Y.length + sLen + n ≤ 3 * inSz := by dsimp only [inSz, stripSingleInputSize, sLen, n]; wr_omega
     have h2 : 3 ≤ (8 * C_disk + 500000) * (p ^ 3 + 1) := by
-      have : 1 ≤ p ^ 3 + 1 := by omega
-      have := Nat.mul_le_mul (show 3 ≤ 8 * C_disk + 500000 by omega) this
+      have : 1 ≤ p ^ 3 + 1 := by wr_omega
+      have := Nat.mul_le_mul (show 3 ≤ 8 * C_disk + 500000 by wr_omega) this
       simpa using this
     exact le_trans h1 (Nat.mul_le_mul_right inSz h2)
   have hflip_time : 20 * n + 260 * sLen + 210 + 100 ≤ (8 * C_disk + 500000) * (p ^ 3 + 1) * inSz := by
     have h1 : 20 * n + 260 * sLen + 210 + 100 ≤ 600 * inSz := by
-      dsimp only [inSz, stripSingleInputSize, sLen, n]; omega
+      dsimp only [inSz, stripSingleInputSize, sLen, n]; wr_omega
     have h2 : 600 ≤ (8 * C_disk + 500000) * (p ^ 3 + 1) := by
-      have : 1 ≤ p ^ 3 + 1 := by omega
-      have := Nat.mul_le_mul (show 600 ≤ 8 * C_disk + 500000 by omega) this
+      have : 1 ≤ p ^ 3 + 1 := by wr_omega
+      have := Nat.mul_le_mul (show 600 ≤ 8 * C_disk + 500000 by wr_omega) this
       simpa using this
     exact le_trans h1 (Nat.mul_le_mul_right inSz h2)
   have htotal_le : (Y.length + sLen + n) + ccStripSingleFactor C_disk p * inSz ≤
       stripCutsFactor C_disk p * inSz := by
-    rw [ccWrap_factor_split]; omega
+    rw [ccWrap_factor_split]; wr_omega
   obtain ⟨extra, hextra⟩ := Nat.exists_eq_add_of_le htotal_le
   have hGenc_len : S.graph.encode.length = 2 + (m + m) := sc_graph_encode_len S.graph
-  have hG0 : S.graph.encode[0]'(by omega) = n := rfl
+  have hG0 : S.graph.encode[0]'(by wr_omega) = n := rfl
   have hcur_flip_fit : curHp + Y.length + sLen + n < 2 ^ w := by
-    have h1 : Y.length + sLen + n ≤ stripCutsFactor C_disk p * inSz := by omega
-    dsimp only [inSz, r0Len, r0, sLen, n] at h1 hhpfit ⊢; omega
+    have h1 : Y.length + sLen + n ≤ stripCutsFactor C_disk p * inSz := by wr_omega
+    dsimp only [inSz, r0Len, r0, sLen, n] at h1 hhpfit ⊢; wr_omega
   sep_step; rw [hG0] at hn_1; subst hn_1
   sep_step -- yRev := curHp
   sep_step -- spFlip := yRev + yLen
@@ -257,18 +257,18 @@ theorem stripCutsCrosscap_meets {w C_disk : ℕ} {prog : Program} {f flipP singl
   sep_step -- hpNext := markBuf + n
   -- Split `Assn.free curHp (stripCutsFactor C_disk p * inSz + rem)`
   have hfree_eq : stripCutsFactor C_disk p * inSz + rem =
-      Y.length + (sLen + (n + (ccStripSingleFactor C_disk p * inSz + (extra + rem)))) := by omega
+      Y.length + (sLen + (n + (ccStripSingleFactor C_disk p * inSz + (extra + rem)))) := by wr_omega
   sep_apply (congrArg (Assn.free curHp) hfree_eq)
   sep_apply sc_free_split curHp Y.length _
   sep_apply sc_free_split (curHp + Y.length) sLen _
   sep_apply sc_free_split (curHp + Y.length + sLen) n _
-  have e_spFlip : curHp + Y.length = spFlip := by omega
-  have e_markBuf : spFlip + sLen = markBuf := by dsimp only [sLen] at hmarkBuf ⊢; omega
+  have e_spFlip : curHp + Y.length = spFlip := by wr_omega
+  have e_markBuf : spFlip + sLen = markBuf := by dsimp only [sLen] at hmarkBuf ⊢; wr_omega
   rw [e_spFlip, e_markBuf]
   sep_apply (sc_free_le_block curHp Y.length)
   sep_apply (sc_free_le_block spFlip sLen)
   sep_apply (sc_free_le_block markBuf n)
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hS_nd : S.sites.Nodup := hS.2.1
   have hS_lt : ∀ v ∈ S.sites, v < n := hS.2.2
   -- 1. `flipP(sp, sLen, xp, xLen, yp, yLen, n, yRev, spFlip, markBuf)`
@@ -281,11 +281,11 @@ theorem stripCutsCrosscap_meets {w C_disk : ℕ} {prog : Program} {f flipP singl
     ⟨⟨hS, hCyl, hp5, hn2, hOT, hord, hnoKp, hgd_p, hgd_disj, hgd_miss, hgd_ends,
       hMCI_len, hMCI_iff⟩⟩
   have hhpNext_fit : (markBuf + n) + ccStripSingleFactor C_disk p * inSz + (extra + rem) < 2 ^ w := by
-    dsimp only [inSz, r0Len, r0, sLen, n] at hextra hhpfit hspFlip hmarkBuf ⊢; omega
+    dsimp only [inSz, r0Len, r0, sLen, n] at hextra hhpfit hspFlip hmarkBuf ⊢; wr_omega
   have hSFit : CcStripCutsSingleFit w (ccStripSingleFactor C_disk) singleIn
       g spFlip xp curHp tx r0Ptr mci gd mzOut qOut outBuf (markBuf + n) :=
-    ⟨⟨hgfit, by simp only [singleIn]; dsimp only [sLen] at hcur_flip_fit ⊢; omega, hxpfit,
-      by simp only [singleIn]; dsimp only [sLen] at hcur_flip_fit ⊢; omega, htxfit, hr0fit, hmcifit, hgdfit, hmzfit,
+    ⟨⟨hgfit, by simp only [singleIn]; dsimp only [sLen] at hcur_flip_fit ⊢; wr_omega, hxpfit,
+      by simp only [singleIn]; dsimp only [sLen] at hcur_flip_fit ⊢; wr_omega, htxfit, hr0fit, hmcifit, hgdfit, hmzfit,
       hqoutfit, houtfit, hhpNext_fit, hpwfit, hw3⟩⟩
   sep_step from singleIn with hnewHp_le hSPost
   have hPost : StripCutsCrosscapPost
@@ -297,18 +297,18 @@ theorem stripCutsCrosscap_meets {w C_disk : ℕ} {prog : Program} {f flipP singl
   sep_apply hfree_drop
   have hnewHp_bound : newHp ≤ curHp + stripCutsFactor C_disk p * inSz := by
     simp only [singleIn] at hnewHp_le
-    dsimp only [inSz, r0Len, r0, sLen, n] at hextra hspFlip hmarkBuf hnewHp_le ⊢; omega
+    dsimp only [inSz, r0Len, r0, sLen, n] at hextra hspFlip hmarkBuf hnewHp_le ⊢; wr_omega
   have hcred_z : (20 * S.graph.n + 260 * S.sites.length + 210 + 100 : ℤ) +
       (ccStripSingleFactor C_disk p : ℤ) *
         (stripSingleInputSize S P (C ⟨0, by simp [lemma106L]⟩).verts.length guards : ℤ) ≤
       (stripCutsFactor C_disk p : ℤ) *
         (stripSingleInputSize S P (C ⟨0, by simp [lemma106L]⟩).verts.length guards : ℤ) := by
     exact_mod_cast (show 20 * n + 260 * sLen + 210 + 100 + ccStripSingleFactor C_disk p * inSz ≤
-      stripCutsFactor C_disk p * inSz by rw [ccWrap_factor_split]; omega)
+      stripCutsFactor C_disk p * inSz by rw [ccWrap_factor_split]; wr_omega)
   sep_run
   dsimp only [singleIn, n]
   push_cast
-  linarith only [hcred_z]
+  wr_linarith only [hcred_z]
 
 /-! ## Bundled deterministic module `stripCutsCrosscapMod` -/
 
@@ -552,7 +552,7 @@ theorem stripCutsCrosscapMod_meets {w C_disk : ℕ} {prog : Program} {idx : Stri
       (b := fun idx => stripCutsCrosscap (idx "sc_cc_build_flip_sites") (idx "strip_cuts_single"))
       (by simp [stripCutsCrosscapTopMod])
     sep_enter _ with _ hFit
-    exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 (by omega)
+    exact absurd hFit.holds.2.2.2.2.2.2.2.2.2.2.2.2.2 (by wr_omega)
 
 end
 

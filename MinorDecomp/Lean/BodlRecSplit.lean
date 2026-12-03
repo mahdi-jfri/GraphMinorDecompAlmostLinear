@@ -48,19 +48,19 @@ theorem brI_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f ips bj
     Assn.list o (offsets x.G.n (incNbrList x.G)) * Assn.list nb (targets x.G.n (incNbrList x.G))
     from rfl)
   sep_step
-  rb_side omega
+  rb_side wr_omega
   try subst B
   sep_step
-  rb_side omega
+  rb_side wr_omega
   try subst V
   sep_step from ((x.G, x.k, x.I) : Graph × ℕ × List ℕ)
-  rb_side omega
+  rb_side wr_omega
   rb_side (exact hIn)
   clear hips
   have ha : a = (ipS x.G x.k x.I).length := by with_reducible assumption
   subst ha
-  have hbj1 : 1 ≤ bjZ (RT x.k) x.k x.G (ipPick x.G x.k x.I) := by unfold bjZ bjA; omega
-  have h2a : (ipS x.G x.k x.I).length + (ipS x.G x.k x.I).length + 1 < 2 ^ w := by omega
+  have hbj1 : 1 ≤ bjZ (RT x.k) x.k x.G (ipPick x.G x.k x.I) := by unfold bjZ bjA; wr_omega
+  have h2a : (ipS x.G x.k x.I).length + (ipS x.G x.k x.I).length + 1 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   · -- the vertices of degree `< k`
@@ -76,7 +76,7 @@ theorem brI_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f ips bj
         Assn.list nb (targets x.G.n (incNbrList x.G)) = Assn.adj o nb x.G.n (incNbrList x.G)
       from rfl)
     sep_step from (⟨x.G, x.k, ipS x.G x.k x.I, 1, x.L⟩ : BjArg)
-    rb_side omega
+    rb_side wr_omega
     rb_side (exact hG)
     rb_side (exact hnd.filter _)
     rb_side (exact isIndepSet_sub hind hmemS)
@@ -86,16 +86,16 @@ theorem brI_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f ips bj
     clear hbj
     have hc : 70 * x.I.length + 20 + bjCost (RT x.k) x.k x.G (ipS x.G x.k x.I) + 100 ≤
         biCost (RT x.k) x.k x.G x.I := by
-      unfold biCost; rw [hP]; omega
+      unfold biCost; rw [hP]; wr_omega
     sep_run
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals omega
+    all_goals wr_omega
   · -- the vertices of degree `≥ k`
     have hP : ipPick x.G x.k x.I = ipB x.G x.k x.I := by
       unfold ipPick
       rw [ite_eq_right (show ¬ (x.I.length < (ipS x.G x.k x.I).length +
-        (ipS x.G x.k x.I).length + 1) by omega)]
+        (ipS x.G x.k x.I).length + 1) by wr_omega)]
     rw [hP] at hWw
     sep_apply rb_rep (W + x.I.length + x.I.length)
       (show bjZ (RT x.k) x.k x.G (ipPick x.G x.k x.I) = bjZ (RT x.k) x.k x.G (ipB x.G x.k x.I)
@@ -106,7 +106,7 @@ theorem brI_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f ips bj
         Assn.list nb (targets x.G.n (incNbrList x.G)) = Assn.adj o nb x.G.n (incNbrList x.G)
       from rfl)
     sep_step from (⟨x.G, x.k, ipB x.G x.k x.I, 0, x.L⟩ : BjArg)
-    rb_side omega
+    rb_side wr_omega
     rb_side (exact hG)
     rb_side (exact hnd.filter _)
     rb_side (exact isIndepSet_sub hind hmemB)
@@ -116,10 +116,10 @@ theorem brI_meets {w : ℕ} {RT : ℕ → ℕ} {N : ℕ} {p : Program} {f ips bj
     clear hbj
     have hc : 70 * x.I.length + 20 + bjCost (RT x.k) x.k x.G (ipB x.G x.k x.I) + 100 ≤
         biCost (RT x.k) x.k x.G x.I := by
-      unfold biCost; rw [hP]; omega
+      unfold biCost; rw [hP]; wr_omega
     sep_run
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals omega
+    all_goals wr_omega
 
 end MinorDecomp

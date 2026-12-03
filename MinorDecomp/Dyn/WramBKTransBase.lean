@@ -45,12 +45,12 @@ lemma bkEdgesCovered_bgEdgeFinset_iff {tw W : ℕ} {BG : BoundariedGraph} {qB : 
 lemma bkState_alpha_card_le_of_isValid {tw W b : ℕ} {q : BKState tw W} (hq : q.IsValid b)
     (i : Fin q.1.1) : (q.2.alpha i).card ≤ tw + 1 := by
   by_cases hb0 : b = 0
-  · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2; have := i.2; omega
+  · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2; have := i.2; wr_omega
   · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2
     have hnode := h2.choose_spec.choose_spec.1 i
     obtain ⟨c, hc⟩ := List.exists_mem_of_ne_nil _ hnode.2.1
     have := hnode.2.2 c hc
-    omega
+    wr_omega
 
 lemma encodeBKState_join_preconds {tw W b : ℕ} {q : BKState tw W} (hq : q.IsValid b) :
     (∀ i < (encodeBKState tw W q).getD 0 0, bufAlphaCard (encodeBKState tw W q) tw W i ≤ W + 1) ∧
@@ -62,30 +62,30 @@ lemma encodeBKState_join_preconds {tw W b : ℕ} {q : BKState tw W} (hq : q.IsVa
   refine ⟨fun i hi => ?_, fun i hi => ?_⟩
   · rw [bufAlphaCard_encodeBKState q hi]
     exact le_trans (Finset.card_le_univ _) (by simp)
-  · have hiM : i < bkMaxNodes W := by have := q.1.2; omega
+  · have hiM : i < bkMaxNodes W := by have := q.1.2; wr_omega
     have hslen : (encodeBKState tw W q).getD (1 + i * bkNodeWords tw W + W + 2) 0 =
         (q.2.seq ⟨i, hi⟩).1.length := by
       rw [List.getD_eq_getElem _ _ (by
         rw [encodeBKState_length]
         have := bkNode_end_le_stateWords (tw := tw) (W := W) hiM
-        unfold bkNodeWords at this ⊢; omega)]
+        unfold bkNodeWords at this ⊢; wr_omega)]
       exact encodeBKState_getElem_seqLen tw W q hi
     have hlen_le : (q.2.seq ⟨i, hi⟩).1.length ≤ 2 * tw + 3 :=
       (mem_bkTypicalSeq_iff.mp (q.2.seq ⟨i, hi⟩).2).2.1
-    refine ⟨by omega, fun j hj => ?_⟩
+    refine ⟨by wr_omega, fun j hj => ?_⟩
     rw [hslen] at hj
     have hval : (encodeBKState tw W q).getD (1 + i * bkNodeWords tw W + W + 3 + j) 0 =
         (q.2.seq ⟨i, hi⟩).1[j]'hj := by
       rw [List.getD_eq_getElem _ _ (by
         rw [encodeBKState_length]
         have := bkNode_end_le_stateWords (tw := tw) (W := W) hiM
-        unfold bkNodeWords at this ⊢; omega),
-        encodeBKState_getElem_seq tw W q hi (by omega), List.getD_eq_getElem _ _ hj]
+        unfold bkNodeWords at this ⊢; wr_omega),
+        encodeBKState_getElem_seq tw W q hi (by wr_omega), List.getD_eq_getElem _ _ hj]
     rw [hval]
     by_cases hb0 : b = 0
-    · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2; omega
+    · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2; wr_omega
     · have h2 := hq.2; simp only [hb0, ↓reduceDIte] at h2
-      have := (h2.choose_spec.choose_spec.1 ⟨i, hi⟩).2.2 _ (List.getElem_mem hj); omega
+      have := (h2.choose_spec.choose_spec.1 ⟨i, hi⟩).2.2 _ (List.getElem_mem hj); wr_omega
 
 /-- Same-trunk join predicate for `qB` and fixed `qY` (with `qY.1 = qB.1`). -/
 def BKHasJoinZ {tw W : ℕ} (B Z : Finset ℕ) (S₂ : Finset (BKState tw W)) (hZ : Z ⊆ B)
@@ -247,7 +247,7 @@ lemma bkTargetSetStep_full {tw W : ℕ} (arity : ℕ) (B X Y Z : Finset ℕ) (J 
   constructor
   · rintro ⟨qB, hqB, hord, hcand, rfl⟩
     refine ⟨qB, hqB, ?_, hcand, rfl⟩
-    rcases hord with hlt | ⟨heq, _⟩ <;> omega
+    rcases hord with hlt | ⟨heq, _⟩ <;> wr_omega
   · rintro ⟨qB, hqB, hlt, hcand, rfl⟩
     refine ⟨qB, hqB, ?_, hcand, rfl⟩
     rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hlt) with hlt' | heq
@@ -295,8 +295,8 @@ lemma bkTargetSetStep_succ_hit {tw W : ℕ} {arity : ℕ} {B X Y Z : Finset ℕ}
         have hqeq : qB' = qB := encodeBKState_injective tw W henc'
         subst hqeq; rfl
   · rintro (rfl | ⟨qB', hqB', hord, hcand', rfl⟩)
-    · exact ⟨qB, hqB, Or.inr ⟨hm_eq, by rw [hact_eq]; omega⟩, hcand, rfl⟩
-    · exact ⟨qB', hqB', by rcases hord with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by omega⟩, hcand', rfl⟩
+    · exact ⟨qB, hqB, Or.inr ⟨hm_eq, by rw [hact_eq]; wr_omega⟩, hcand, rfl⟩
+    · exact ⟨qB', hqB', by rcases hord with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by wr_omega⟩, hcand', rfl⟩
 
 lemma bkTargetSetStep_succ_miss {tw W : ℕ} {arity : ℕ} {B X Y Z : Finset ℕ} {J : Finset (Sym2 ℕ)}
     {S₁ S₂ : Finset (BKState tw W)} {hX : X ⊆ B} {hY : Y ⊆ B} {hZ : Z ⊆ B}
@@ -323,7 +323,7 @@ lemma bkTargetSetStep_succ_miss {tw W : ℕ} {arity : ℕ} {B X Y Z : Finset ℕ
           rw [← hact', ← heq, (encodeBKState_active_odoValid hqB').2]
         exact hmiss qB' hqB' henc' hcand'
   · rintro ⟨qB', hqB', hord, hcand', rfl⟩
-    exact ⟨qB', hqB', by rcases hord with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by omega⟩, hcand', rfl⟩
+    exact ⟨qB', hqB', by rcases hord with h | ⟨h1, h2⟩; exact Or.inl h; exact Or.inr ⟨h1, by wr_omega⟩, hcand', rfl⟩
 
 /-- Representation invariant after `bkSetInsert` of `qProj = projectCharModel true qB` (which is
 isomorphic to `projectChar true qB`). -/
@@ -334,8 +334,8 @@ lemma bkStateSetRep_insert_projectModel {tw W : ℕ} {qs : List (BKState tw W)} 
     let qs' := if ∃ q ∈ qs, BKCharIso q qP then qs else qs ++ [qP]
     BKStateSetRep qs' (insert (projectChar tw W true qB B X hX hqB) S) := by
   dsimp only
-  set qP := projectCharModel tw W true qB B X hX hqB
-  set qC := projectChar tw W true qB B X hX hqB
+  wr_set qP := projectCharModel tw W true qB B X hX hqB
+  wr_set qC := projectChar tw W true qB B X hX hqB
   have hiso : BKCharIso qP qC := projectCharModel_iso tw W true qB B X hX hqB
   have hrep1 : BKStateSetRep (if ∃ q ∈ qs, BKCharIso q qP then qs else qs ++ [qP]) (insert qP S) := by
     by_cases hhit : ∃ q ∈ qs, BKCharIso q qP
@@ -373,7 +373,7 @@ def bkWorkScrWords (tw W : ℕ) : ℕ :=
 /-- Prefix-split lemma for a shared scratch buffer `Assn.block p total`. -/
 lemma block_prefix_split (p a b : ℕ) (h : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega, Assn.block_add]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega, Assn.block_add]
 
 /-- 0-loop wrapper around `bkCheckValid` taking a single shared `pwork` buffer. -/
 wram_def bkCheckValidWrap (validP : ℕ) (pq, tw, W, b, pwork) {
@@ -413,20 +413,20 @@ theorem bkCheckValidWrap_meets {ws : ℕ} {prog : Program} {f validP : ℕ}
     ⨆ initW : List ℕ, ⌜initW.length = bkWorkScrWords tw W⌝ * Assn.list pwork initW from rfl)
   sep_words
   have hwk_pos : 0 < bkWorkScrWords tw W := by
-    unfold bkWorkScrWords bkValidScrWords; omega
+    unfold bkWorkScrWords bkValidScrWords; wr_omega
   have hwk_end : pwork + bkWorkScrWords tw W ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [h]; exact hwk_pos)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [h]; exact hwk_pos)); wr_omega
   sep_apply (Assn.list_le_block (a := pwork) h)
   generalize hM0_def : bkMaxNodes W = M0
   generalize hS0_def : 2 * tw + 3 = S0
   have hM_eq : 2 * (W + 1) * (W + 1) + 7 * (W + 1) = M0 := by rw [← hM0_def]; unfold bkMaxNodes; ring
   have hM_le_stW : M0 ≤ bkStateWords tw W := by rw [← hM0_def]; exact bkMaxNodes_le_stateWords tw W
   have hM2_le_wk : M0 * M0 + 3 * S0 + 2 ≤ bkWorkScrWords tw W := by
-    unfold bkWorkScrWords bkValidScrWords; rw [hM0_def, hS0_def]; omega
-  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by omega
-  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by nlinarith
-  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by omega
-  have hlen_pos : 0 < buf.length := by rw [hlen]; unfold bkStateWords; omega
+    unfold bkWorkScrWords bkValidScrWords; rw [hM0_def, hS0_def]; wr_omega
+  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by wr_omega
+  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by wr_nlinarith
+  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by wr_omega
+  have hlen_pos : 0 < buf.length := by rw [hlen]; unfold bkStateWords; wr_omega
   have h0_getD : buf[0]'hlen_pos = buf.getD 0 0 := (List.getD_eq_getElem buf 0 hlen_pos).symm
   sep_step; rw [hM_eq] at hM; subst M
   sep_step -- m := mem[pq]
@@ -436,17 +436,17 @@ theorem bkCheckValidWrap_meets {ws : ℕ} {prog : Program} {f validP : ℕ}
       intro hval
       rcases hval with ⟨_, hbody⟩
       by_cases hb0 : b = 0
-      · simp only [hb0, ↓reduceIte] at hbody; omega
+      · simp only [hb0, ↓reduceIte] at hbody; wr_omega
       · simp only [hb0, ↓reduceIte] at hbody
         have hm_le : buf.getD 0 0 ≤ bkMaxNodes W := hbody.1.2.1
-        rw [hM0_def] at hm_le; omega
+        rw [hM0_def] at hm_le; wr_omega
     sep_run
-  · have hmM : buf.getD 0 0 ≤ M0 := by omega
+  · have hmM : buf.getD 0 0 ≤ M0 := by wr_omega
     have hm2 : buf.getD 0 0 * buf.getD 0 0 ≤ M0 * M0 := Nat.mul_le_mul hmM hmM
-    have hS0_lt : S0 < 2 ^ ws := by omega
-    have hM2_lt : M0 * M0 < 2 ^ ws := by omega
+    have hS0_lt : S0 < 2 ^ ws := by wr_omega
+    have hM2_lt : M0 * M0 < 2 ^ ws := by wr_omega
     have hws_v : bkStateWords tw W + bkMaxNodes W * bkMaxNodes W + (2 * tw + 3) + 16 < 2 ^ ws := by
-      rw [hM0_def]; omega
+      rw [hM0_def]; wr_omega
     have hv_le := hv_mono (buf.getD 0 0) M0 tw W b hmM
     sep_step -- skip
     sep_step; rw [hS0_def] at hS; subst S
@@ -463,7 +463,7 @@ theorem bkCheckValidWrap_meets {ws : ℕ} {prog : Program} {f validP : ℕ}
         Assn.block (pwork + (M0 * M0 + 3 * S0 + 2)) (bkWorkScrWords tw W - (M0 * M0 + 3 * S0 + 2)) := by
       rw [block_prefix_split pwork (M0 * M0 + 3 * S0 + 2) (bkWorkScrWords tw W) hM2_le_wk]
       congr 1
-      have htot : M0 * M0 + 3 * S0 + 2 = M0 * M0 + (S0 + (S0 + (S0 + 2))) := by omega
+      have htot : M0 * M0 + 3 * S0 + 2 = M0 * M0 + (S0 + (S0 + (S0 + 2))) := by wr_omega
       conv_lhs =>
         rw [htot, Assn.block_add, Assn.block_add, Assn.block_add]
         rw [block_prefix_split pwork (buf.getD 0 0 * buf.getD 0 0) (M0 * M0) hm2]
@@ -527,18 +527,18 @@ theorem bkJoinSameWrap_meets {ws : ℕ} {prog : Program} {f joinP : ℕ}
   sep_apply (show Assn.block pwork (bkWorkScrWords tw W) =
     ⨆ initW : List ℕ, ⌜initW.length = bkWorkScrWords tw W⌝ * Assn.list pwork initW from rfl)
   sep_words
-  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkJoinScrWords; omega
+  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkJoinScrWords; wr_omega
   have hwk_end : pwork + bkWorkScrWords tw W ≤ 2 ^ ws := by
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [h]; exact hwk_pos)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [h]; exact hwk_pos)); wr_omega
   sep_apply (Assn.list_le_block (a := pwork) h)
   generalize hS0_def : 2 * tw + 3 = S0
   generalize hN0_def : 4 * tw + 4 = N0
   have hjn_le_wk : 3 * S0 + 5 * N0 + 5 ≤ bkWorkScrWords tw W := by
-    unfold bkWorkScrWords bkJoinScrWords; rw [hS0_def, hN0_def]; omega
-  have hS0_lt : S0 < 2 ^ ws := by omega
-  have hN0_lt : N0 < 2 ^ ws := by omega
-  have hws_j : bkStateWords tw W + (4 * tw + 4) + 16 < 2 ^ ws := by rw [hN0_def]; omega
-  have hj_le := hj_mono (bufY.getD 0 0 + bufZ.getD 0 0 + bufB.getD 0 0) (3 * bkMaxNodes W) tw W (by omega)
+    unfold bkWorkScrWords bkJoinScrWords; rw [hS0_def, hN0_def]; wr_omega
+  have hS0_lt : S0 < 2 ^ ws := by wr_omega
+  have hN0_lt : N0 < 2 ^ ws := by wr_omega
+  have hws_j : bkStateWords tw W + (4 * tw + 4) + 16 < 2 ^ ws := by rw [hN0_def]; wr_omega
+  have hj_le := hj_mono (bufY.getD 0 0 + bufZ.getD 0 0 + bufB.getD 0 0) (3 * bkMaxNodes W) tw W (by wr_omega)
   sep_step; rw [hS0_def] at hS; subst S
   sep_step; rw [hN0_def] at hN; subst N
   sep_step -- pseqY := pwork
@@ -561,16 +561,16 @@ theorem bkJoinSameWrap_meets {ws : ℕ} {prog : Program} {f joinP : ℕ}
       Assn.block (pwork + (3 * S0 + 5 * N0 + 5)) (bkWorkScrWords tw W - (3 * S0 + 5 * N0 + 5)) := by
     rw [block_prefix_split pwork (3 * S0 + 5 * N0 + 5) (bkWorkScrWords tw W) hjn_le_wk]
     congr 1
-    have htot : 3 * S0 + 5 * N0 + 5 = ((((((S0 + S0) + S0) + N0) + N0) + (N0 + 1)) + (N0 + 1)) + (N0 + 3) := by omega
+    have htot : 3 * S0 + 5 * N0 + 5 = ((((((S0 + S0) + S0) + N0) + N0) + (N0 + 1)) + (N0 + 1)) + (N0 + 3) := by wr_omega
     conv_lhs =>
       rw [htot, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add,
         Assn.block_add, Assn.block_add, Assn.block_add]
-    have ha1 : pwork + (S0 + S0) = pseqB := by omega
-    have ha2 : pwork + (S0 + S0 + S0) = pseqB + S0 := by omega
-    have ha3 : pwork + (S0 + S0 + S0 + N0) = pbounds := by omega
-    have ha4 : pwork + (S0 + S0 + S0 + N0 + N0) = pbounds + N0 := by omega
-    have ha5 : pwork + (S0 + S0 + S0 + N0 + N0 + (N0 + 1)) = ptmp := by omega
-    have ha6 : pwork + (S0 + S0 + S0 + N0 + N0 + (N0 + 1) + (N0 + 1)) = ptyp := by omega
+    have ha1 : pwork + (S0 + S0) = pseqB := by wr_omega
+    have ha2 : pwork + (S0 + S0 + S0) = pseqB + S0 := by wr_omega
+    have ha3 : pwork + (S0 + S0 + S0 + N0) = pbounds := by wr_omega
+    have ha4 : pwork + (S0 + S0 + S0 + N0 + N0) = pbounds + N0 := by wr_omega
+    have ha5 : pwork + (S0 + S0 + S0 + N0 + N0 + (N0 + 1)) = ptmp := by wr_omega
+    have ha6 : pwork + (S0 + S0 + S0 + N0 + N0 + (N0 + 1) + (N0 + 1)) = ptyp := by wr_omega
     rw [ha1, ha2, ha3, ha4, ha5, ha6, ← hS0_def, ← hN0_def]
   sep_apply hsplit
   sep_step -- ok := joinP(...)
@@ -632,41 +632,41 @@ lemma bkLoadSeqsLoop_pres_prefix {tw W m : ℕ} {bufZ cur : List ℕ}
     | zero => intro idx _ _ _; rfl
     | succ k' ih =>
       intro idx h1 h2 hidx
-      have hlen' := bkLoadSeqsLoop_length hbuf_len hmM hcur_len k' (by omega)
+      have hlen' := bkLoadSeqsLoop_length hbuf_len hmM hcur_len k' (by wr_omega)
       have h1' : idx < (bkLoadSeqsLoop bufZ cur tw W k').length := by rw [hlen', ← hbuf_len]; exact h2
       have hhs' : (k' + 1) * (2 * tw + 4) ≤ cur.length := by rw [hcur_len]; exact Nat.mul_le_mul_right _ hk
-      have hk'M : k' < bkMaxNodes W := by omega
+      have hk'M : k' < bkMaxNodes W := by wr_omega
       simp only [bkLoadSeqsLoop] at h1 ⊢
       by_cases hlt : i ≤ k'
       · have hlt_idx : idx < 1 + k' * bkNodeWords tw W + W + 2 := by
-          have := Nat.mul_le_mul_right (bkNodeWords tw W) hlt; omega
+          have := Nat.mul_le_mul_right (bkNodeWords tw W) hlt; wr_omega
         rw [show (bkLoadSeqsStep (bkLoadSeqsLoop bufZ cur tw W k') cur tw W k')[idx]'h1 =
             (bkLoadSeqsLoop bufZ cur tw W k')[idx]'h1' from by
           dsimp only [bkLoadSeqsStep] at h1 ⊢
-          rw [List.getElem_append_left (by rw [List.length_take]; omega), List.getElem_take]]
-        exact ih (by omega) idx h1' h2 hidx
+          rw [List.getElem_append_left (by rw [List.length_take]; wr_omega), List.getElem_take]]
+        exact ih (by wr_omega) idx h1' h2 hidx
       · have hge_idx : 1 + k' * bkNodeWords tw W + W + 2 + (2 * tw + 4) ≤ idx := by
-          have h1' : k' + 1 ≤ i := by omega
+          have h1' : k' + 1 ≤ i := by wr_omega
           have hmul := Nat.mul_le_mul_right (bkNodeWords tw W) h1'
-          rw [Nat.add_mul, Nat.one_mul] at hmul; unfold bkNodeWords at hmul hidx ⊢; omega
+          rw [Nat.add_mul, Nat.one_mul] at hmul; unfold bkNodeWords at hmul hidx ⊢; wr_omega
         have hend := bkNode_end_le_stateWords (tw := tw) (W := W) hk'M
         have hoff : 1 + k' * bkNodeWords tw W + W + 2 + (2 * tw + 4) ≤ (bkLoadSeqsLoop bufZ cur tw W k').length := by
-          rw [hlen']; unfold bkNodeWords at hend ⊢; omega
+          rw [hlen']; unfold bkNodeWords at hend ⊢; wr_omega
         have ht1 : ((bkLoadSeqsLoop bufZ cur tw W k').take (1 + k' * bkNodeWords tw W + W + 2)).length =
-            1 + k' * bkNodeWords tw W + W + 2 := List.length_take_of_le (by omega)
+            1 + k' * bkNodeWords tw W + W + 2 := List.length_take_of_le (by wr_omega)
         have ht2 : ((cur.drop (k' * (2 * tw + 4))).take (2 * tw + 4)).length = 2 * tw + 4 := by
-          rw [List.length_take, List.length_drop]; rw [Nat.add_mul, Nat.one_mul] at hhs'; omega
+          rw [List.length_take, List.length_drop]; rw [Nat.add_mul, Nat.one_mul] at hhs'; wr_omega
         rw [show (bkLoadSeqsStep (bkLoadSeqsLoop bufZ cur tw W k') cur tw W k')[idx]'h1 =
             (bkLoadSeqsLoop bufZ cur tw W k')[idx]'h1' from by
           dsimp only [bkLoadSeqsStep] at h1 ⊢
-          rw [List.getElem_append_right (by omega), List.getElem_append_right (by omega), List.getElem_drop]
-          congr 1; omega]
-        exact ih (by omega) idx h1' h2 hidx
-  have hiM : i < bkMaxNodes W := by omega
+          rw [List.getElem_append_right (by wr_omega), List.getElem_append_right (by wr_omega), List.getElem_drop]
+          congr 1; wr_omega]
+        exact ih (by wr_omega) idx h1' h2 hidx
+  have hiM : i < bkMaxNodes W := by wr_omega
   have hend := bkNode_end_le_stateWords (tw := tw) (W := W) hiM
   have hlen_m := bkLoadSeqsLoop_length hbuf_len hmM hcur_len m le_rfl
   have hlt1 : 1 + i * bkNodeWords tw W + r < (bkLoadSeqsLoop bufZ cur tw W m).length := by
-    rw [hlen_m]; unfold bkNodeWords at hend ⊢; omega
+    rw [hlen_m]; unfold bkNodeWords at hend ⊢; wr_omega
   have hlt2 : 1 + i * bkNodeWords tw W + r < bufZ.length := by rw [hbuf_len, ← hlen_m]; exact hlt1
   rw [List.getD_eq_getElem _ 0 hlt1, hkeep m le_rfl _ hlt1 hlt2 rfl, ← List.getD_eq_getElem _ 0 hlt2]
 
@@ -691,15 +691,15 @@ lemma bkLoadSeqsLoop_eq_encode_of_flat {tw W b : ℕ} {qB : BKState tw W}
   by_cases h0 : idx = 0
   · subst h0
     rw [← List.getD_eq_getElem _ 0 h1, hzt_next.2, encodeBKState_getElem_zero]
-  · have hnw_pos : 0 < bkNodeWords tw W := by unfold bkNodeWords; omega
+  · have hnw_pos : 0 < bkNodeWords tw W := by unfold bkNodeWords; wr_omega
     by_cases hlt : idx < 1 + qB.1.1 * bkNodeWords tw W
     · generalize hi_d : (idx - 1) / bkNodeWords tw W = i
       generalize hr_d : (idx - 1) % bkNodeWords tw W = r
       have hi : i < qB.1.1 := by
-        rw [← hi_d]; exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; omega)
+        rw [← hi_d]; exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; wr_omega)
       have hr : r < bkNodeWords tw W := by rw [← hr_d]; exact Nat.mod_lt _ hnw_pos
       have hidx_eq : idx = 1 + i * bkNodeWords tw W + r := by
-        have := Nat.div_add_mod (idx - 1) (bkNodeWords tw W); rw [hi_d, hr_d, Nat.mul_comm] at this; omega
+        have := Nat.div_add_mod (idx - 1) (bkNodeWords tw W); rw [hi_d, hr_d, Nat.mul_comm] at this; wr_omega
       rw [← List.getD_eq_getElem _ 0 h1, ← List.getD_eq_getElem _ 0 h2, hidx_eq]
       by_cases hr2 : r < W + 2
       · rw [bkLoadSeqsLoop_pres_prefix hbuf_zt.1 hmM hcur_len i hi r hr2, hbuf_pres i hi r hr2]
@@ -713,13 +713,13 @@ lemma bkLoadSeqsLoop_eq_encode_of_flat {tw W b : ℕ} {qB : BKState tw W}
           rw [encodeBKState_getElem_par tw W qB hi,
             encodeBKState_getElem_par tw W (⟨qB.1, ⟨qB.2.parent, qB.2.alpha, seqZ⟩⟩ : BKState tw W) hi]
           dsimp only; cases qB.2.parent ⟨i, hi⟩ <;> rfl
-        · have hk : r - 1 < W + 1 := by omega
+        · have hk : r - 1 < W + 1 := by wr_omega
           have haB := encodeBKState_getElem_alpha tw W qB hi hk
           have haZ := encodeBKState_getElem_alpha tw W (⟨qB.1, ⟨qB.2.parent, qB.2.alpha, seqZ⟩⟩ : BKState tw W) hi hk
           have h1B : (encodeBKState tw W qB)[1 + i * bkNodeWords tw W + r]'hltB =
-              if ⟨r - 1, hk⟩ ∈ qB.2.alpha ⟨i, hi⟩ then 1 else 0 := by convert haB using 2; omega
+              if ⟨r - 1, hk⟩ ∈ qB.2.alpha ⟨i, hi⟩ then 1 else 0 := by convert haB using 2; wr_omega
           have h1Z : (encodeBKState tw W (⟨qB.1, ⟨qB.2.parent, qB.2.alpha, seqZ⟩⟩ : BKState tw W))[1 + i * bkNodeWords tw W + r]'hltZ =
-              if ⟨r - 1, hk⟩ ∈ qB.2.alpha ⟨i, hi⟩ then 1 else 0 := by convert haZ using 2; omega
+              if ⟨r - 1, hk⟩ ∈ qB.2.alpha ⟨i, hi⟩ then 1 else 0 := by convert haZ using 2; wr_omega
           rw [h1B, h1Z]
       · rw [← hload, ← hcur_f]
         have hsame_seq : ∀ (b1 b2 : List ℕ) (hb1 : b1.length = bkStateWords tw W) (hb2 : b2.length = bkStateWords tw W)
@@ -730,47 +730,47 @@ lemma bkLoadSeqsLoop_eq_encode_of_flat {tw W b : ℕ} {qB : BKState tw W}
             (bkLoadSeqsLoop b2 cur tw W k)[1 + i * bkNodeWords tw W + r]'hb := by
           intro b1 b2 hb1 hb2 k hk hkm
           induction k with
-          | zero => omega
+          | zero => wr_omega
           | succ k' ih =>
             intro ha hb
-            have hl1' := bkLoadSeqsLoop_length hb1 hmM hcur_len k' (by omega)
-            have hl2' := bkLoadSeqsLoop_length hb2 hmM hcur_len k' (by omega)
+            have hl1' := bkLoadSeqsLoop_length hb1 hmM hcur_len k' (by wr_omega)
+            have hl2' := bkLoadSeqsLoop_length hb2 hmM hcur_len k' (by wr_omega)
             have hhs' : (k' + 1) * (2 * tw + 4) ≤ cur.length := by rw [hcur_len]; exact Nat.mul_le_mul_right _ hkm
-            have hk'M : k' < bkMaxNodes W := by omega
+            have hk'M : k' < bkMaxNodes W := by wr_omega
             by_cases hik : i = k'
             · subst hik
-              have hr' : r - (W + 2) < 2 * tw + 4 := by unfold bkNodeWords at hr; omega
-              have hidx_r : 1 + i * bkNodeWords tw W + r = 1 + i * bkNodeWords tw W + W + 2 + (r - (W + 2)) := by omega
+              have hr' : r - (W + 2) < 2 * tw + 4 := by unfold bkNodeWords at hr; wr_omega
+              have hidx_r : 1 + i * bkNodeWords tw W + r = 1 + i * bkNodeWords tw W + W + 2 + (r - (W + 2)) := by wr_omega
               have hsr : i * (2 * tw + 4) + (r - (W + 2)) < cur.length := by
-                rw [hcur_len]; have := Nat.mul_le_mul_right (2 * tw + 4) hkm; rw [Nat.add_mul, Nat.one_mul] at this; omega
+                rw [hcur_len]; have := Nat.mul_le_mul_right (2 * tw + 4) hkm; rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
               have ht1 : ((bkLoadSeqsLoop b1 cur tw W i).take (1 + i * bkNodeWords tw W + W + 2)).length =
                   1 + i * bkNodeWords tw W + W + 2 := List.length_take_of_le (by
-                    rw [hl1']; have := bkNode_end_le_stateWords (tw := tw) (W := W) hk'M; unfold bkNodeWords at this ⊢; omega)
+                    rw [hl1']; have := bkNode_end_le_stateWords (tw := tw) (W := W) hk'M; unfold bkNodeWords at this ⊢; wr_omega)
               have ht2 : ((bkLoadSeqsLoop b2 cur tw W i).take (1 + i * bkNodeWords tw W + W + 2)).length =
                   1 + i * bkNodeWords tw W + W + 2 := List.length_take_of_le (by
-                    rw [hl2']; have := bkNode_end_le_stateWords (tw := tw) (W := W) hk'M; unfold bkNodeWords at this ⊢; omega)
+                    rw [hl2']; have := bkNode_end_le_stateWords (tw := tw) (W := W) hk'M; unfold bkNodeWords at this ⊢; wr_omega)
               have htc : ((cur.drop (i * (2 * tw + 4))).take (2 * tw + 4)).length = 2 * tw + 4 := by
-                rw [List.length_take, List.length_drop]; rw [Nat.add_mul, Nat.one_mul] at hhs'; omega
+                rw [List.length_take, List.length_drop]; rw [Nat.add_mul, Nat.one_mul] at hhs'; wr_omega
               simp only [bkLoadSeqsLoop] at ha hb ⊢
               dsimp only [bkLoadSeqsStep] at ha hb ⊢
-              rw [List.getElem_append_right (by omega), List.getElem_append_left (by omega),
-                List.getElem_append_right (by omega), List.getElem_append_left (by omega),
+              rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by wr_omega),
+                List.getElem_append_right (by wr_omega), List.getElem_append_left (by wr_omega),
                 List.getElem_take, List.getElem_take, List.getElem_drop, List.getElem_drop]
-              congr 1; omega
-            · have hlt' : i < k' := by omega
+              congr 1; wr_omega
+            · have hlt' : i < k' := by wr_omega
               have hlt_idx : 1 + i * bkNodeWords tw W + r < 1 + k' * bkNodeWords tw W + W + 2 := by
-                have := Nat.mul_le_mul_right (bkNodeWords tw W) (show i + 1 ≤ k' by omega)
-                rw [Nat.add_mul, Nat.one_mul] at this; omega
+                have := Nat.mul_le_mul_right (bkNodeWords tw W) (show i + 1 ≤ k' by wr_omega)
+                rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
               have ha' : 1 + i * bkNodeWords tw W + r < (bkLoadSeqsLoop b1 cur tw W k').length := by
-                rw [hl1']; have := bkNode_end_le_stateWords (tw := tw) (W := W) (i := i) (by omega); omega
+                rw [hl1']; have := bkNode_end_le_stateWords (tw := tw) (W := W) (i := i) (by wr_omega); wr_omega
               have hb' : 1 + i * bkNodeWords tw W + r < (bkLoadSeqsLoop b2 cur tw W k').length := by
                 rw [hl2', ← hl1']; exact ha'
               simp only [bkLoadSeqsLoop] at ha hb ⊢
               dsimp only [bkLoadSeqsStep] at ha hb ⊢
-              rw [List.getElem_append_left (by rw [List.length_take]; omega),
-                List.getElem_append_left (by rw [List.length_take]; omega),
+              rw [List.getElem_append_left (by rw [List.length_take]; wr_omega),
+                List.getElem_append_left (by rw [List.length_take]; wr_omega),
                 List.getElem_take, List.getElem_take]
-              exact ih hlt' (by omega) ha' hb'
+              exact ih hlt' (by wr_omega) ha' hb'
         have h1' : 1 + i * bkNodeWords tw W + r < (bkLoadSeqsLoop bufZ cur tw W qB.1.1).length := hidx_eq ▸ h1
         have h2' : 1 + i * bkNodeWords tw W + r < (bkLoadSeqsLoop (encodeBKState tw W qB) cur tw W qB.1.1).length := by
           rw [hcur_f, hload, ← hidx_eq]; exact h2
@@ -778,16 +778,16 @@ lemma bkLoadSeqsLoop_eq_encode_of_flat {tw W b : ℕ} {qB : BKState tw W}
         exact hsame_seq bufZ (encodeBKState tw W qB) hbuf_zt.1 (encodeBKState_length tw W qB) qB.1.1 hi le_rfl h1' h2'
     · have hiM : (idx - 1) / bkNodeWords tw W < bkMaxNodes W := by
         rw [encodeBKState_length] at h2; unfold bkStateWords at h2
-        exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; omega)
+        exact Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; wr_omega)
       have him : qB.1.1 ≤ (idx - 1) / bkNodeWords tw W := by
         have hdm := Nat.div_add_mod (idx - 1) (bkNodeWords tw W)
         have hmod := Nat.mod_lt (idx - 1) hnw_pos
         by_contra hlt'; push Not at hlt'
         have hmul : ((idx - 1) / bkNodeWords tw W + 1) * bkNodeWords tw W ≤ qB.1.1 * bkNodeWords tw W :=
-          Nat.mul_le_mul_right _ (by omega)
-        rw [Nat.add_mul, Nat.one_mul] at hmul; rw [Nat.mul_comm] at hdm; omega
+          Nat.mul_le_mul_right _ (by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at hmul; rw [Nat.mul_comm] at hdm; wr_omega
       have hidx_eq : idx = 1 + ((idx - 1) / bkNodeWords tw W) * bkNodeWords tw W + (idx - 1) % bkNodeWords tw W := by
-        have := Nat.div_add_mod (idx - 1) (bkNodeWords tw W); rw [Nat.mul_comm] at this; omega
+        have := Nat.div_add_mod (idx - 1) (bkNodeWords tw W); rw [Nat.mul_comm] at this; wr_omega
       rw [← List.getD_eq_getElem _ 0 h1, ← List.getD_eq_getElem _ 0 h2, hidx_eq]
       rw [hzt_next.1.2 _ hiM (by rw [hzt_next.2]; exact him) _ (Nat.mod_lt _ hnw_pos),
         (encodeBKState_zeroTail tw W _).2 _ hiM (by rw [encodeBKState_getD_zero]; exact him) _ (Nat.mod_lt _ hnw_pos)]
@@ -836,21 +836,21 @@ def bkCheckCandCost (tw W b len1 len2 : ℕ) : ℕ :=
 lemma bkMaxNodes_mul_seq_le_stateWords (tw W : ℕ) :
     bkMaxNodes W * (2 * tw + 4) ≤ bkStateWords tw W := by
   unfold bkStateWords bkNodeWords
-  have := Nat.mul_le_mul_left (bkMaxNodes W) (show 2 * tw + 4 ≤ W + 2 * tw + 6 by omega)
-  omega
+  have := Nat.mul_le_mul_left (bkMaxNodes W) (show 2 * tw + 4 ≤ W + 2 * tw + 6 by wr_omega)
+  wr_omega
 
 lemma bkMaxNodes_mul_tw1_le_stateWords (tw W : ℕ) :
     bkMaxNodes W * (tw + 1) ≤ bkStateWords tw W := by
   unfold bkStateWords bkNodeWords
-  have := Nat.mul_le_mul_left (bkMaxNodes W) (show tw + 1 ≤ W + 2 * tw + 6 by omega)
-  omega
+  have := Nat.mul_le_mul_left (bkMaxNodes W) (show tw + 1 ≤ W + 2 * tw + 6 by wr_omega)
+  wr_omega
 
 lemma bkCheckValid_le_stepCost (tw W b len : ℕ) :
     let M := bkMaxNodes W
     M * M + M * (W + (tw + 1) * (tw + 1) + 1) + b * (M + 1) + 1 ≤
       bkCheckZStepCost tw W b len := by
   dsimp only [bkCheckZStepCost]
-  set M := bkMaxNodes W
+  wr_set M := bkMaxNodes W
   have hpow : 1 ≤ M ^ M := Nat.one_le_pow M M (by unfold M bkMaxNodes; positivity)
   have h1 : M * (W + (tw + 1) * (tw + 1) + 1) + 1 ≤
       M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) :=
@@ -858,7 +858,7 @@ lemma bkCheckValid_le_stepCost (tw W b len : ℕ) :
   have h2 : M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1 ≤
       (len + 1) * (M ^ M * (M * (W + (tw + 1) * (tw + 1) + 1) + 1) + M + 1) :=
     Nat.le_mul_of_pos_left _ (Nat.succ_pos len)
-  omega
+  wr_omega
 
 
 end BKCheckCand

@@ -81,19 +81,19 @@ theorem flatExtremaRep_record {slots cols : ℕ} {trace : Finset (ℕ × ℕ × 
       get_self lowSite hcls, get_self highSite hchs]
     all_goals
       simp only [Finset.mem_insert]
-      refine ⟨by omega, by omega, ?_, ?_, ?_⟩
-      · intro h; omega
+      refine ⟨by wr_omega, by wr_omega, ?_, ?_, ?_⟩
+      · intro h; wr_omega
       · intro a b hab
         rcases hab with hab | hab
-        · cases hab; constructor <;> omega
+        · cases hab; constructor <;> wr_omega
         · have bounds := old.2.2.2.1 a b hab
-          constructor <;> omega
+          constructor <;> wr_omega
       · intro h
         constructor
         all_goals first
           | exact Or.inl trivial
-          | solve | exact Or.inr (old.2.2.2.2 (by omega)).1
-          | solve | exact Or.inr (old.2.2.2.2 (by omega)).2
+          | solve | exact Or.inr (old.2.2.2.2 (by wr_omega)).1
+          | solve | exact Or.inr (old.2.2.2.2 (by wr_omega)).2
   · dsimp only [flatAttachmentExtrema]
     split_ifs <;> try simp only [getD_set_other _ heq]
     all_goals
@@ -118,7 +118,7 @@ theorem flatExtremaRep_low_fit {slots cols bound : ℕ}
   have hjs : j < slots := hrep.1 ▸ hj
   have h := (hrep.2.2.2.2 j hjs).1
   rw [List.getD_eq_getElem low 0 hj] at h
-  omega
+  wr_omega
 
 /-- Two recorded independent columns force a wide component entry. -/
 theorem flatExtremaRep_wide_of_independent {slots cols : ℕ}
@@ -130,7 +130,7 @@ theorem flatExtremaRep_wide_of_independent {slots cols : ℕ}
   have h := hrep.2.2.2.2 c hc
   have hl := h.2.2.2.1 lo.1 u hlo
   have hh := h.2.2.2.1 hi.1 v hhi
-  rcases hind with hind | hind <;> omega
+  rcases hind with hind | hind <;> wr_omega
 
 /-- Wide extrema certify two recorded attachments in independent columns.
 The witnesses are the terminal vertices stored by the component scan. -/
@@ -141,7 +141,7 @@ theorem flatExtremaRep_wide {slots cols : ℕ} {trace : Finset (ℕ × ℕ × �
     ∃ lo hi : Fin cols, SeqIndep lo hi ∧
       (c, lo.1, lowSite.getD c 0) ∈ trace ∧ (c, hi.1, highSite.getD c 0) ∈ trace := by
   have h := hrep.2.2.2.2 c hc
-  have hlo : low.getD c 0 < cols := by omega
+  have hlo : low.getD c 0 < cols := by wr_omega
   obtain ⟨hlow, hhigh⟩ := h.2.2.2.2 hlo
   exact ⟨⟨low.getD c 0, hlo⟩, ⟨high.getD c 0, h.2.1⟩, Or.inl hwide, hlow, hhigh⟩
 

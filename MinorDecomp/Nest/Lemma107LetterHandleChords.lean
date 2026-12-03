@@ -68,7 +68,7 @@ theorem Xb_pos {φ : Fin 2} {v : ℕ} (hv : v ∈ su.inX' φ) :
   have h : (su.Xb φ).idxOf v = (su.inX' φ).idxOf v + 1 ∧
       (su.inX' φ).idxOf v < (su.inX' φ).length := letterIdxOf_mid (su.Xb_nodup φ) hv
   rw [Xb_length]
-  omega
+  wr_omega
 
 /-- A point of an inner path on a boundary `Y` sits strictly inside the boundary. -/
 theorem Yb_pos {φ : Fin 2} {v : ℕ} (hv : v ∈ su.inY' φ) :
@@ -76,15 +76,15 @@ theorem Yb_pos {φ : Fin 2} {v : ℕ} (hv : v ∈ su.inY' φ) :
   have h : (su.Yb φ).idxOf v = (su.inY' φ).idxOf v + 1 ∧
       (su.inY' φ).idxOf v < (su.inY' φ).length := letterIdxOf_mid (su.Yb_nodup φ) hv
   rw [Yb_length]
-  omega
+  wr_omega
 
 /-- The path `a*` is an inner path. -/
-theorem aS_inner : 2 ≤ su.aS.1 ∧ su.aS.1 ≤ 8 * n - 3 := by rw [aS_val]; omega
+theorem aS_inner : 2 ≤ su.aS.1 ∧ su.aS.1 ≤ 8 * n - 3 := by rw [aS_val]; wr_omega
 
 /-- The path `b*` is an inner path. -/
-theorem bS_inner : 2 ≤ su.bS.1 ∧ su.bS.1 ≤ 8 * n - 3 := by rw [bS_val]; omega
+theorem bS_inner : 2 ≤ su.bS.1 ∧ su.bS.1 ≤ 8 * n - 3 := by rw [bS_val]; wr_omega
 
-theorem aS_lt_bS : su.aS < su.bS := by rw [Fin.lt_def, aS_val, bS_val]; omega
+theorem aS_lt_bS : su.aS < su.bS := by rw [Fin.lt_def, aS_val, bS_val]; wr_omega
 
 theorem wX_inX (φ : Fin 2) {k : Fin (8 * n)} (hk : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3) :
     su.wX φ k ∈ su.inX' φ :=
@@ -109,10 +109,10 @@ theorem offX_zero : su.offX 0 = 0 := by simp [offX]
 theorem offX_one : su.offX 1 = (su.Xb 0).length + su.prep.inG1.length := by simp [offX]
 
 theorem offY_zero : su.offY 0 = (su.Xb 0).length + su.prep.inG1.length + (su.Xb 1).length +
-    su.prep.inG2.length := by simp [offY]; omega
+    su.prep.inG2.length := by simp [offY]; wr_omega
 
 theorem offY_one : su.offY 1 = (su.Xb 0).length + su.prep.inG1.length + (su.Xb 1).length +
-    su.prep.inG2.length + (su.Yb 0).length + su.prep.inG3.length := by simp [offY]; omega
+    su.prep.inG2.length + (su.Yb 0).length + su.prep.inG3.length := by simp [offY]; wr_omega
 
 theorem Ωc_length : su.Ωc.length = (su.Xb 0).length + su.prep.inG1.length + (su.Xb 1).length +
     su.prep.inG2.length + (su.Yb 0).length + su.prep.inG3.length + (su.Yb 1).length +
@@ -251,13 +251,13 @@ theorem chordS1_exists (φ : Fin 2) :
   have hS1 := su.rail_props φ su.aS ha.1 ha.2
   have hcX := su.mem_Xb_of_inX (su.cX_inX φ ha)
   have hcY := su.mem_Yb_of_inY (su.cY_inY φ ha)
-  have hl₁ : (su.Λ φ).idxOf (su.cX φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX]; omega
-  have hl₂ : (su.Λ φ).idxOf (su.cY φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY]; omega
+  have hl₁ : (su.Λ φ).idxOf (su.cX φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX]; wr_omega
+  have hl₂ : (su.Λ φ).idxOf (su.cY φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY]; wr_omega
   exact su.rectChord φ hS1.1 hS1.2.1 hS1.2.2.2.2.1 hl₁ hl₂
     (by rw [List.getElem_idxOf]; exact hS1.2.2.1) (by rw [List.getElem_idxOf]; exact hS1.2.2.2.1)
     hS1.2.2.2.2.2
-    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega) hl₂,
-      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega)
+    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega) hl₂,
+      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega)
 
 /-- The chord `S2 φ` exists. -/
 theorem chordS2_exists (φ : Fin 2) :
@@ -273,8 +273,8 @@ theorem chordS2_exists (φ : Fin 2) :
   have hne : (su.ext.rc.emb.pushPath ((su.ext.st φ).rails su.bS)).verts ≠ [] := hS2.1.1
   have hcX' := su.mem_Xb_of_inX (su.cX_inX φ hb)
   have hcY' := su.mem_Yb_of_inY (su.cY_inY φ hb)
-  have hm₁ : (su.Λ φ).idxOf (su.cY φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY']; omega
-  have hm₂ : (su.Λ φ).idxOf (su.cX φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX']; omega
+  have hm₁ : (su.Λ φ).idxOf (su.cY φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY']; wr_omega
+  have hm₂ : (su.Λ φ).idxOf (su.cX φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX']; wr_omega
   exact su.rectChord φ (Q := su.pathS2 φ)
     (Path.reverse_isPathIn hS2.1) (by simpa [pathS2, Path.reverse] using hS2.2.1)
     (fun e he => hS2.2.2.2.2.1 e (by simpa [pathS2, Path.reverse] using he)) hm₁ hm₂
@@ -283,8 +283,8 @@ theorem chordS2_exists (φ : Fin 2) :
     (fun v hv hvΛ => by
       rw [pathS2, Path.reverse_first hne, Path.reverse_last hne]
       exact (hS2.2.2.2.2.2 v (by simpa [pathS2, Path.reverse] using hv) hvΛ).symm)
-    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega) hm₁,
-      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega)
+    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega) hm₁,
+      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega)
 
 theorem chords_exist : Nonempty su.Chords := by
   have ha := su.aS_inner
@@ -325,13 +325,13 @@ theorem chords_exist : Nonempty su.Chords := by
   have hΩ : ∀ {φ : Fin 2} {v : ℕ}, v ∈ su.Xb φ ∨ v ∈ su.Yb φ → v ∈ su.Ωc := fun h =>
     su.mem_Ωc.mpr (h.elim su.Xb_Ω su.Yb_Ω)
   obtain ⟨W1, a1, a2, a3, a4, a5⟩ := su.annChord_of su.pathW1_props (hΩ (Or.inl mX1a))
-    (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W2, b1, b2, b3, b4, b5⟩ := su.annChord_of su.pathW2_props (hΩ (Or.inr mY0b))
-    (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W3, c1, c2, c3, c4, c5⟩ := su.annChord_of su.pathW3_props (hΩ (Or.inr mY1b))
-    (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W4, d1, d2, d3, d4, d5⟩ := su.annChord_of su.pathW4_props (hΩ (Or.inl mX0a))
-    (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by wr_omega) (by wr_omega)]; wr_omega)
   choose S1 e1 e2 e3 e4 e5 using su.chordS1_exists
   choose S2 f1 f2 f3 f4 f5 using su.chordS2_exists
   exact ⟨⟨W1, W2, W3, W4, S1, S2, a1, a2, b1, b2, c1, c2, d1, d2, e1, e2, f1, f2, a3, b3, c3,

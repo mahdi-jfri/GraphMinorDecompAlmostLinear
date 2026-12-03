@@ -63,7 +63,7 @@ private lemma subWt_one (u : Fin X.D.k) :
 
 lemma getD_subAt_one (u : Fin X.D.k) :
     (subAt (fakeG X.N) X.D X.att (fun _ => 1) X.hR 1).getD u.1 0 = (X.leafSet u).card := by
-  rw [subAt_getElem_eq_subWt_of_le _ _ _ _ X.hT X.hR (by omega), subWt_one]
+  rw [subAt_getElem_eq_subWt_of_le _ _ _ _ X.hT X.hR (by wr_omega), subWt_one]
 
 lemma totalWt_one : totalWt (fakeG X.N) (fun _ => 1) = X.N := by simp [totalWt, fakeG]
 
@@ -268,8 +268,8 @@ lemma validSLL_pushes {hd nx : List ℕ} {cap : ℕ} {items : List (ℕ × ℕ)}
     · subst hox
       have hb : bucketSlots (items ++ [x]) x.2 = x.1 :: bucketSlots items x.2 := by
         simp [bucketSlots, List.filter_append]
-      rw [hb, List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some]
-      exact (ih' x.2 ho').cons hx1.1 hx1.2 (by omega) (hnot _)
+      rw [hb, List.getD_eq_getElem?_getD, List.getElem?_set_self (by wr_omega), Option.getD_some]
+      exact (ih' x.2 ho').cons hx1.1 hx1.2 (by wr_omega) (hnot _)
     · have hb : bucketSlots (items ++ [x]) o = bucketSlots items o := by
         simp [bucketSlots, List.filter_append, hox]
       rw [hb, List.getD_eq_getElem?_getD, List.getElem?_set_ne hox, ← List.getD_eq_getElem?_getD]

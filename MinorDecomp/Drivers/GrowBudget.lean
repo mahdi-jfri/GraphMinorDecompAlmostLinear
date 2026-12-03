@@ -27,7 +27,7 @@ theorem growCreditRank_lt {parent child : ℕ} (hc : 0 < child) (h : 4 * child �
   have hp : (4 * child) ^ 3 ≤ (3 * parent) ^ 3 := Nat.pow_le_pow_left h _
   rw [mul_pow, mul_pow] at hp
   norm_num at hp
-  have hhalf : child ^ 3 * 2 ≤ parent ^ 3 := by omega
+  have hhalf : child ^ 3 * 2 ≤ parent ^ 3 := by wr_omega
   have hl := Nat.log_mono_right (b := 2) hhalf
   rw [Nat.log_mul_base (by decide) (pow_ne_zero _ hc.ne')] at hl
   exact hl
@@ -57,7 +57,7 @@ theorem grow_bucket_creditRank_lt {H J : Graph} {U : Finset ℕ} {K X marks L : 
     growCreditRank ((pieceVerts L J.n count c).length * (3 * R + (N c).length)) <
       growCreditRank (U.card * (3 * R + X.toFinset.card)) := by
   obtain ⟨hu, _, hpot⟩ := grow_bucket_of_split hJ hcomp hc hmarks hprivate hcover hdisj hb hsplit
-  exact growCreditRank_lt (Nat.mul_pos hu (by omega)) hpot
+  exact growCreditRank_lt (Nat.mul_pos hu (by wr_omega)) hpot
 
 /-- Give the current node one level of credits and pass the rest to the
 children. Their private vertices and original edges are counted at most once. -/

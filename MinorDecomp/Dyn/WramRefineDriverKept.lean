@@ -134,7 +134,7 @@ theorem refKept_eq {G : SimpleGraph ℕ} {VG : Finset ℕ} {ℓ : ℕ} {Q : Type
     have hheq := D'.tree.height_eq_succ_sup_children ⟨c, hmem⟩
     have hle : D'.tree.height c ≤ (D'.tree.children y).sup D'.tree.height :=
       Finset.le_sup (f := D'.tree.height) hmem
-    omega
+    wr_omega
   induction hH : D'.tree.height y using Nat.strongRecOn generalizing x y with
   | ind H ih =>
     have hbag : (BoundariedTD.ofAnnotatedTD D').bag y = (BoundariedTD.ofAnnotatedTD D).bag x :=

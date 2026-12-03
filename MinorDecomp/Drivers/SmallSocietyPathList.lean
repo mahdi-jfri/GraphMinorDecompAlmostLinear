@@ -72,7 +72,14 @@ theorem checkedChunksEnd_meets {w cost : ℕ} {p : Program} {f chunkEnd : ℕ}
       (cost + 40) * (k - i) + 5, [Assn.list a xs]⟩) with cursor
   · sep_step
     · sep_run
-      exact (checkedChunksEndOffset_eq_zero_of_le (Nat.le_of_lt hhi) (hinv_1.symm.trans hcond)).symm
+      -- remaining loop credits cover the early return
+      · have hmul : (0 : ℤ) ≤ ((cost : ℤ) + 40) * ((k : ℤ) - i - 1) :=
+          Int.mul_nonneg (by wr_omega) (by wr_omega)
+        have hstep : ((cost : ℤ) + 40) * ((k : ℤ) - i - 1) =
+            ((cost : ℤ) + 40) * ((k : ℤ) - i) - ((cost : ℤ) + 40) := by
+          rw [Int.mul_sub, Int.mul_one]
+        wr_omega
+      · exact (checkedChunksEndOffset_eq_zero_of_le (Nat.le_of_lt hhi) (hinv_1.symm.trans hcond)).symm
     · sep_step
       sep_step from (xs, cursor) with hend
       simp only [checkedChunksEndOffset, ← hinv_1, hcond, ↓reduceIte]
@@ -114,7 +121,7 @@ theorem checkedPathsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ}
       have hz : ps = [] := List.length_eq_zero_iff.mp hps
       simpa [checkedPathsEndOffset, checkedChunksEndOffset, hz] using hend.symm
   | succ k ih =>
-    set cursor := checkedPathsEndOffset xs start k
+    wr_set cursor := checkedPathsEndOffset xs start k
     change (if cursor = 0 then 0 else checkedPathEndOffset xs cursor) = e ↔ _
     constructor
     · intro h
@@ -135,7 +142,7 @@ theorem checkedPathsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ}
           · simpa using (List.mem_singleton.mp hQ) ▸ hP
         · simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
             List.append_nil, List.length_append]
-          omega
+          wr_omega
     · rintro ⟨ps, suffix, hlen, hprefix, hshape, hend⟩
       rcases List.eq_nil_or_concat' ps with hnil | ⟨pre, P, rfl⟩
       · simp [hnil] at hlen
@@ -145,7 +152,7 @@ theorem checkedPathsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ}
         have hpShape : ∀ Q ∈ pre, Q.edges.length + 1 = Q.verts.length :=
           fun Q hQ => hshape Q (List.mem_append_left _ hQ)
         have hcur : cursor = start + (pre.flatMap Path.encode).length :=
-          (ih (by omega)).mpr ⟨pre, P.encode ++ suffix, hpLen, hp, hpShape, rfl⟩
+          (ih (by wr_omega)).mpr ⟨pre, P.encode ++ suffix, hpLen, hp, hpShape, rfl⟩
         have hr : xs.drop cursor = P.encode ++ suffix := by
           rw [hcur, ← List.drop_drop, hp]
           simp
@@ -153,8 +160,8 @@ theorem checkedPathsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ}
         have hout : e = cursor + P.encode.length := by
           simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
             List.append_nil, List.length_append] at hend
-          omega
-        have hn : cursor ≠ 0 := by omega
+          wr_omega
+        have hn : cursor ≠ 0 := by wr_omega
         simp only [hn, ↓reduceIte]
         exact (checkedPathEndOffset_eq_iff he).mpr ⟨P, suffix, hr, hP, hout⟩
 
@@ -188,20 +195,20 @@ private theorem transaction_layout_parts {out : List ℕ} {q : ℕ} :
   · rintro ⟨T, hlen, hshape, rfl⟩
     have htotal : (0 :: T.encode).length = 2 + (T.paths.flatMap Path.encode).length := by
       simp only [Transaction.encode, List.length_cons]
-      omega
-    refine ⟨by omega, rfl, hlen, ?_⟩
-    apply (checkedPathsEndOffset_eq_iff (by decide) (by omega)).mpr
+      wr_omega
+    refine ⟨by wr_omega, rfl, hlen, ?_⟩
+    apply (checkedPathsEndOffset_eq_iff (by decide) (by wr_omega)).mpr
     exact ⟨T.paths, [], hlen, by simp [Transaction.encode], hshape, htotal⟩
   · rintro ⟨hlen, ht, hq, hr⟩
     obtain ⟨ps, suffix, hps, hp, hshape, he⟩ :=
-      (checkedPathsEndOffset_eq_iff (by decide) (by omega)).mp hr
+      (checkedPathsEndOffset_eq_iff (by decide) (by wr_omega)).mp hr
     have hlen' := congrArg List.length hp
     simp only [List.length_drop, List.length_append] at hlen'
-    have hnil : suffix = [] := List.length_eq_zero_iff.mp (by omega)
+    have hnil : suffix = [] := List.length_eq_zero_iff.mp (by wr_omega)
     refine ⟨⟨ps⟩, hps, hshape, ?_⟩
     rw [hnil, List.append_nil] at hp
-    have h0 : 0 < out.length := by omega
-    have h1 : 1 < out.length := by omega
+    have h0 : 0 < out.length := by wr_omega
+    have h1 : 1 < out.length := by wr_omega
     have hh : out = out[0] :: out[1] :: out.drop 2 := by
       have h0' := List.drop_eq_getElem_cons h0
       have h1' := List.drop_eq_getElem_cons h1
@@ -221,8 +228,8 @@ theorem checkedTransactionLayout_meets {w : ℕ} {p : Program} {f pathsEnd : ℕ
   · sep_run
     simp [transaction_layout_parts, Nat.not_le.mpr hcond]
   · sep_step
-    have h0 : 0 < out.length := by omega
-    have h1 : 1 < out.length := by omega
+    have h0 : 0 < out.length := by wr_omega
+    have h1 : 1 < out.length := by wr_omega
     sep_step
     · sep_step
       sep_step
@@ -270,7 +277,7 @@ private theorem list_pathEncode (b : ℕ) (P : Path) :
         ((b + 1 + P.verts.length) ↦ P.edges.length) *
           Assn.list (b + 1 + P.verts.length + 1) P.edges := by
   simp only [Path.encode, encList, Assn.list_append, Assn.list_cons, List.length_cons]
-  rw [show b + (P.verts.length + 1) = b + 1 + P.verts.length by omega]
+  rw [show b + (P.verts.length + 1) = b + 1 + P.verts.length by wr_omega]
   ac_rfl
 
 /-- The encoded path checker meets the path and properness conditions of a transaction. -/
@@ -282,7 +289,7 @@ theorem checkedEncodedPath_meets {w : ℕ} {p : Program} {f gp ip : ℕ}
   sep_enter ⟨S, P⟩ with ha hb hc hlen hw
   have henc : P.encode.length = P.verts.length + P.edges.length + 2 := by
     simp only [Path.encode, encList, List.length_append, List.length_cons]
-    omega
+    wr_omega
   sep_apply list_pathEncode b P
   sep_step
   sep_step
@@ -293,13 +300,13 @@ theorem checkedEncodedPath_meets {w : ℕ} {p : Program} {f gp ip : ℕ}
   sep_step
   · sep_apply (list_pathEncode b P).symm
     sep_run
-    exact ⟨fun hEq => by omega, fun h => by have := hgood.mpr h.1; omega⟩
+    exact ⟨fun hEq => by wr_omega, fun h => by have := hgood.mpr h.1; wr_omega⟩
   · sep_step
     sep_step from (P, S.sites) with _ hi hin
     sep_apply (list_pathEncode b P).symm
     sep_run
     rw [hin]
-    exact ⟨fun h => ⟨hgood.mp (by omega), h⟩, And.right⟩
+    exact ⟨fun h => ⟨hgood.mp (by wr_omega), h⟩, And.right⟩
 
 /-- Test whether position `k` is strictly between `i` and `j` in forward cyclic order. -/
 wram_def checkedCyclicBetween (i, j, k) {
@@ -327,7 +334,7 @@ theorem checkedCyclicBetween_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨i, j, k⟩
   sep_run
   all_goals unfold CyclicBetween
-  all_goals split <;> omega
+  all_goals split <;> wr_omega
 
 /-- Scan the positions of all ends for one strictly inside the given directed arc. -/
 wram_def checkedArcHasEnd (between : ℕ) (a, n, i, j) {
@@ -365,13 +372,13 @@ theorem checkedArcHasEnd_meets {w : ℕ} {p : Program} {f between : ℕ}
       exact ⟨fun _ => ⟨ends[t], List.getElem_mem hhi, hbetween.mp hcond⟩, fun _ => rfl⟩
     · sep_run
       intro s hs hsBetween
-      rcases Nat.lt_or_eq_of_le (show s ≤ t by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show s ≤ t by wr_omega) with hlt | rfl
       · exact hinv_1 s hlt hsBetween
       · exact hcond (hbetween.mpr (by rwa [List.getD_eq_getElem _ _ hhi] at hsBetween))
   · sep_run
-    refine ⟨fun hEq => by omega, fun ⟨k, hk, hb⟩ => False.elim ?_⟩
+    refine ⟨fun hEq => by wr_omega, fun ⟨k, hk, hb⟩ => False.elim ?_⟩
     obtain ⟨t, ht, rfl⟩ := List.mem_iff_getElem.mp hk
-    exact hinv_1 t (by omega) (by rwa [List.getD_eq_getElem _ _ ht])
+    exact hinv_1 t (by wr_omega) (by rwa [List.getD_eq_getElem _ _ ht])
 
 /-- Test for a transaction end in each of the two open arcs between the given positions. -/
 wram_def checkedEndsSeparated (arc : ℕ) (a, n, i, j) {
@@ -415,11 +422,11 @@ theorem checkedEndsSeparated_meets {w : ℕ} {p : Program} {f arc : ℕ}
   sep_step
   · sep_run
     rw [not_consecutive_iff_arc_ends]
-    exact ⟨fun he => by omega, fun h => by have := hforward.mpr h.1; omega⟩
+    exact ⟨fun he => by wr_omega, fun h => by have := hforward.mpr h.1; wr_omega⟩
   · sep_step
     sep_step from (ends.map Ω.idxOf, Ω.idxOf v, Ω.idxOf u) with _ hbb hbackward
     sep_run
     rw [not_consecutive_iff_arc_ends, hbackward]
-    exact ⟨fun h => ⟨hforward.mp (by omega), h⟩, And.right⟩
+    exact ⟨fun h => ⟨hforward.mp (by wr_omega), h⟩, And.right⟩
 
 end MinorDecomp

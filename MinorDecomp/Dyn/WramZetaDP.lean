@@ -160,24 +160,24 @@ theorem zetaStepTwoInnerBody_meets {ws : ℕ} {prog : Program} {f evalTwoP insBa
       Teval d.tw d.W d.ell + Tins d.tw d.W d.ell d.capTab (bkMaxStates d.tw d.W) + 100) := by
   sep_enter d with hcan hXB hYB hZB hBB hBW heyW hezW hs_ws hd_ws hl_ws hbase_inv hrep0 hes0_cap
       hcapTab hcapOut hws
-  set Z := zetaEntryWords d.tw d.W d.ell
-  set B := d.ell + 1
-  set qOff := 3 + B * B
-  set qW := bkStateWords d.tw d.W
+  wr_set Z := zetaEntryWords d.tw d.W d.ell
+  wr_set B := d.ell + 1
+  wr_set qOff := 3 + B * B
+  wr_set qW := bkStateWords d.tw d.W
   have hXleB : d.X.card ≤ B := le_trans (Finset.card_le_card hXB) hBB
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hqW_pos : 1 ≤ qW := by dsimp only [qW, bkStateWords]; omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hqW_pos : 1 ≤ qW := by dsimp only [qW, bkStateWords]; wr_omega
   have hZ_eq : Z = qOff + qW := rfl
-  have h2_le_qOff : 3 ≤ qOff := by dsimp only [qOff]; omega
+  have h2_le_qOff : 3 ≤ qOff := by dsimp only [qOff]; wr_omega
   have hpEz_end : pEz + Z ≤ 2 ^ ws := by
     have hlen : (encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez).length = Z := encodeZetaEntry_length
     have := ‹encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez ≠ [] →
         pEz + (encodeZetaEntry d.L d.tw d.W d.ell d.Z d.ez).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen]; omega))
+      (List.ne_nil_of_length_pos (by rw [hlen]; wr_omega))
     rwa [hlen] at this
   have hws_eval : d.capOut * bkStateWords d.tw d.W + zetaEvalScrWords d.tw d.W +
-      (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by dsimp only [B, qW] at hws; omega
+      (d.ell + 1) * (d.ell + 1) + 128 < 2 ^ ws := by dsimp only [B, qW] at hws; wr_omega
   sep_apply (assn_encodeZetaEntry_split pEz)
   sep_step -- sz := mem[pEz]
   sep_step -- hz := mem[pEz + 1]
@@ -189,7 +189,7 @@ theorem zetaStepTwoInnerBody_meets {ws : ℕ} {prog : Program} {f evalTwoP insBa
   sep_apply (show Assn.list (pEz + 3 + (d.ell + 1) * (d.ell + 1))
       (encodeBKState d.tw d.W d.ez.2.2.2) =
     Assn.list (pEz + qOff) (encodeBKState d.tw d.W d.ez.2.2.2) from
-    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ez.2.2.2)) (by dsimp only [qOff, B]; omega))
+    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ez.2.2.2)) (by dsimp only [qOff, B]; wr_omega))
   sep_step -- sTot := sy + sz
   try subst sTot
   -- The digits of `d.ey.2.1 + d.ez.2.1` (`zetaDigits_add`): every partial sum fits in a word.
@@ -212,7 +212,7 @@ theorem zetaStepTwoInnerBody_meets {ws : ℕ} {prog : Program} {f evalTwoP insBa
     d.ey.2.2.1, d.ey.2.2.2, d.ez.2.2.1, d.ez.2.2.2, d.capOut⟩ : ZetaEvalTwoCandIn)
   sep_apply (show Assn.list (pEz + qOff) (encodeBKState d.tw d.W d.ez.2.2.2) =
     Assn.list (pEz + 3 + (d.ell + 1) * (d.ell + 1)) (encodeBKState d.tw d.W d.ez.2.2.2) from
-    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ez.2.2.2)) (by dsimp only [qOff, B]; omega))
+    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ez.2.2.2)) (by dsimp only [qOff, B]; wr_omega))
   sep_apply (assn_encodeZetaEntry_split pEz).symm
   rw [← hdig_hi, ← hdig_lo]
   have hqsOut_le : qsOut.length ≤ bkMaxStates d.tw d.W := bkStateSetRep_length_le ‹BKStateSetRep qsOut _›
@@ -226,7 +226,7 @@ theorem zetaStepTwoInnerBody_meets {ws : ℕ} {prog : Program} {f evalTwoP insBa
   have hws_ins : d.capTab * zetaEntryWords d.tw d.W d.ell + qsOut.length * bkStateWords d.tw d.W +
       zetaEntryWords d.tw d.W d.ell + zetaInsScrWords d.tw d.W + 128 < 2 ^ ws := by
     have : qsOut.length * qW ≤ d.capOut * qW := Nat.mul_le_mul_right qW hqsOut_cap
-    dsimp only [Z, qW] at hws this; omega
+    dsimp only [Z, qW] at hws this; wr_omega
   sep_step from (⟨d.tw, d.W, d.ell, d.X, d.capTab, d.es0,
     d.ey.1 + d.ez.1, d.ey.2.1 + d.ez.2.1, (d.ey.2.2.1 ∪ d.ez.2.2.1) ∩ pairFinset d.X, qsOut,
     d.L⟩ : ZetaInsertBatchIn)
@@ -365,27 +365,27 @@ theorem zetaStepTwoInner_meets {ws : ℕ} {prog : Program} {f bodyP : ℕ}
     Meets ws prog f ((zetaStepTwoInnerSpec ws).withCost fun d _ =>
       d.esZ.length * (Tbody d.tw d.W d.ell d.capTab + 60) + 80) := by
   sep_enter d with hcan hXB hYB hZB hBB hBW heyW hesZ_ok hbase_inv hrep0 hes0_cap hesZ_max hcapTab hcapOut hws
-  set Z := zetaEntryWords d.tw d.W d.ell
-  set B := d.ell + 1
-  set qOff := 3 + B * B
-  set qW := bkStateWords d.tw d.W
+  wr_set Z := zetaEntryWords d.tw d.W d.ell
+  wr_set B := d.ell + 1
+  wr_set qOff := 3 + B * B
+  wr_set qW := bkStateWords d.tw d.W
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hqW_pos : 1 ≤ qW := by dsimp only [qW, bkStateWords]; omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hqW_pos : 1 ≤ qW := by dsimp only [qW, bkStateWords]; wr_omega
   have hZ_eq : Z = qOff + qW := rfl
-  have h2_le_qOff : 3 ≤ qOff := by dsimp only [qOff]; omega
+  have h2_le_qOff : 3 ≤ qOff := by dsimp only [qOff]; wr_omega
   have hpEy_end : pEy + Z ≤ 2 ^ ws := by
     have hlen : (encodeZetaEntry d.L d.tw d.W d.ell d.Y d.ey).length = Z := encodeZetaEntry_length
     have := ‹encodeZetaEntry d.L d.tw d.W d.ell d.Y d.ey ≠ [] →
         pEy + (encodeZetaEntry d.L d.tw d.W d.ell d.Y d.ey).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen]; omega))
+      (List.ne_nil_of_length_pos (by rw [hlen]; wr_omega))
     rwa [hlen] at this
   have hpTabZ_end : 0 < d.esZ.length → pTabZ + d.esZ.length * Z ≤ 2 ^ ws := fun h => by
     have hlen : (encodeZetaTable d.L d.tw d.W d.ell d.Z d.esZ).length = d.esZ.length * Z :=
         encodeZetaTable_length
     have := ‹encodeZetaTable d.L d.tw d.W d.ell d.Z d.esZ ≠ [] →
         pTabZ + (encodeZetaTable d.L d.tw d.W d.ell d.Z d.esZ).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos h (by omega)))
+      (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos h (by wr_omega)))
     rwa [hlen] at this
   have hws_body : d.capTab * zetaEntryWords d.tw d.W d.ell + d.capOut * bkStateWords d.tw d.W +
       zetaEvalScrWords d.tw d.W + zetaInsScrWords d.tw d.W + zetaEntryWords d.tw d.W d.ell +
@@ -402,7 +402,7 @@ theorem zetaStepTwoInner_meets {ws : ℕ} {prog : Program} {f bodyP : ℕ}
   sep_apply (show Assn.list (pEy + 3 + (d.ell + 1) * (d.ell + 1))
       (encodeBKState d.tw d.W d.ey.2.2.2) =
     Assn.list (pEy + qOff) (encodeBKState d.tw d.W d.ey.2.2.2) from
-    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ey.2.2.2)) (by dsimp only [qOff, B]; omega))
+    congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ey.2.2.2)) (by dsimp only [qOff, B]; wr_omega))
   sep_step -- len := len0
   sep_step -- iz := 0
   sep_while (fun st : ℕ × List (ZetaEntry d.tw d.W) × ℕ =>
@@ -433,14 +433,14 @@ theorem zetaStepTwoInner_meets {ws : ℕ} {prog : Program} {f bodyP : ℕ}
     with ⟨iz, es, pEz0⟩
   · rw [ZetaStepTwoInnerInv_def] at hinv
     rcases hinv with ⟨hi_le, hes_cap, hrep_i⟩
-    have hi_lt : iz < d.esZ.length := by omega
-    set ez := d.esZ[iz]'hi_lt
+    have hi_lt : iz < d.esZ.length := by wr_omega
+    wr_set ez := d.esZ[iz]'hi_lt
     obtain ⟨hez_W, hs_ws, hd_ws, hl_ws⟩ := hesZ_ok ez (List.getElem_mem hi_lt)
     have hizZ_le : (iz + 1) * Z ≤ d.esZ.length * Z := Nat.mul_le_mul_right Z hi_lt
     have hpEz_lt : pTabZ + iz * Z < 2 ^ ws := by
-      have := hpTabZ_end (by omega)
+      have := hpTabZ_end (by wr_omega)
       have : iz * Z + Z = (iz + 1) * Z := by ring
-      omega
+      wr_omega
     sep_step -- pEz := pTabZ + iz * Z
     subst pEz
     sep_apply (assn_encodeZetaTable_split_at pTabZ hi_lt)
@@ -451,25 +451,25 @@ theorem zetaStepTwoInner_meets {ws : ℕ} {prog : Program} {f bodyP : ℕ}
           d.capOut, d.L⟩ :
       ZetaStepTwoInnerBodyIn)
     sep_apply (assn_encodeZetaTable_split_at pTabZ hi_lt).symm
-    set es' := zetaInsertBatchModel (d.ey.1 + ez.1) (d.ey.2.1 + ez.2.1)
+    wr_set es' := zetaInsertBatchModel (d.ey.1 + ez.1) (d.ey.2.1 + ez.2.1)
       ((d.ey.2.2.1 ∪ ez.2.2.1) ∩ pairFinset d.X) es qsOut
     have hrep_next : ZetaTableRep d.tw d.W d.X es'
         (zetaStepTwoInnerFn d.tw d.W d.HB d.X d.Y d.Z d.ey d.esZ d.baseFn (iz + 1)) := by
       rw [← zetaStepTwoInnerFn_succ hi_lt ‹BKStateSetRep qsOut _›]
       exact zetaInsertBatchModel_rep hinv_iz hrep_i Finset.inter_subset_right qsOut
     have hinv' : ZetaStepTwoInnerInv d.HB d.X d.Y d.Z d.capTab d.ey d.esZ d.baseFn (iz + 1) es' := by
-      rw [ZetaStepTwoInnerInv_def]; exact ⟨by omega, ‹es'.length ≤ d.capTab›, hrep_next⟩
+      rw [ZetaStepTwoInnerInv_def]; exact ⟨by wr_omega, ‹es'.length ≤ d.capTab›, hrep_next⟩
     have hstep_split : ((d.esZ.length : ℤ) - (iz : ℤ)) * (stepC : ℤ) =
         ((d.esZ.length : ℤ) - ((iz + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
     sep_step -- iz := iz + 1
   · rw [ZetaStepTwoInnerInv_def] at hinv
     rcases hinv with ⟨hi_le, hes_cap, hrep_end⟩
-    have hi_eq : iz = d.esZ.length := by omega
+    have hi_eq : iz = d.esZ.length := by wr_omega
     subst hi_eq
     sep_apply (show Assn.list (pEy + qOff) (encodeBKState d.tw d.W d.ey.2.2.2) =
       Assn.list (pEy + 3 + (d.ell + 1) * (d.ell + 1)) (encodeBKState d.tw d.W d.ey.2.2.2) from
-      congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ey.2.2.2)) (by dsimp only [qOff, B]; omega))
+      congrArg (fun a => Assn.list a (encodeBKState d.tw d.W d.ey.2.2.2)) (by dsimp only [qOff, B]; wr_omega))
     sep_apply (assn_encodeZetaEntry_split pEy).symm
     sep_step -- return len
   · rw [ZetaStepTwoInnerInv_def]
@@ -591,19 +591,19 @@ theorem zetaStepTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
     Meets ws prog f ((zetaStepTwoSpec ws).withCost fun d _ =>
       d.esY.length * (Tinner d.tw d.W d.ell d.capTab d.esZ.length + 60) + 60) := by
   sep_enter d with hcan hXB hYB hZB hBB hBW hesY_W hesZ_W hsum_ws hesY_max hesZ_max hcapTab hcapOut hws
-  set Z := zetaEntryWords d.tw d.W d.ell
-  set B := d.ell + 1
-  set qOff := 3 + B * B
-  set qW := bkStateWords d.tw d.W
+  wr_set Z := zetaEntryWords d.tw d.W d.ell
+  wr_set B := d.ell + 1
+  wr_set qOff := 3 + B * B
+  wr_set qW := bkStateWords d.tw d.W
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hZ_pos : 2 ≤ Z := by dsimp only [Z, zetaEntryWords]; omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hZ_pos : 2 ≤ Z := by dsimp only [Z, zetaEntryWords]; wr_omega
   have hpTabY_end : 0 < d.esY.length → pTabY + d.esY.length * Z ≤ 2 ^ ws := fun h => by
     have hlen : (encodeZetaTable d.L d.tw d.W d.ell d.Y d.esY).length = d.esY.length * Z :=
         encodeZetaTable_length
     have := ‹encodeZetaTable d.L d.tw d.W d.ell d.Y d.esY ≠ [] →
         pTabY + (encodeZetaTable d.L d.tw d.W d.ell d.Y d.esY).length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos h (by omega)))
+      (List.ne_nil_of_length_pos (by rw [hlen]; exact Nat.mul_pos h (by wr_omega)))
     rwa [hlen] at this
   have hws_inner : d.capTab * zetaEntryWords d.tw d.W d.ell + d.capOut * bkStateWords d.tw d.W +
       zetaEvalScrWords d.tw d.W + zetaInsScrWords d.tw d.W + zetaEntryWords d.tw d.W d.ell +
@@ -643,8 +643,8 @@ theorem zetaStepTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
     with ⟨iy, es, pEy0⟩
   · rw [ZetaStepTwoInv_def] at hinv
     rcases hinv with ⟨hi_le, hes_cap, hrep_i⟩
-    have hi_lt : iy < d.esY.length := by omega
-    set ey := d.esY[iy]'hi_lt
+    have hi_lt : iy < d.esY.length := by wr_omega
+    wr_set ey := d.esY[iy]'hi_lt
     have hey_mem : ey ∈ d.esY := List.getElem_mem hi_lt
     have hey_W : ey.2.2.1 ⊆ pairFinset d.Y := hesY_W ey hey_mem
     have hesZ_ok : ∀ ez ∈ d.esZ, ez.2.2.1 ⊆ pairFinset d.Z ∧ ey.1 + ez.1 < 2 ^ ws ∧
@@ -652,9 +652,9 @@ theorem zetaStepTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
       fun ez hez => ⟨hesZ_W ez hez, hsum_ws ey hey_mem ez hez⟩
     have hiyZ_le : (iy + 1) * Z ≤ d.esY.length * Z := Nat.mul_le_mul_right Z hi_lt
     have hpEy_lt : pTabY + iy * Z < 2 ^ ws := by
-      have := hpTabY_end (by omega)
+      have := hpTabY_end (by wr_omega)
       have : iy * Z + Z = (iy + 1) * Z := by ring
-      omega
+      wr_omega
     sep_step -- pEy := pTabY + iy * Z
     subst pEy
     sep_apply (assn_encodeZetaTable_split_at pTabY hi_lt)
@@ -667,14 +667,14 @@ theorem zetaStepTwo_meets {ws : ℕ} {prog : Program} {f innerP : ℕ}
         (zetaStepTwoFn d.tw d.W d.HB d.X d.Y d.Z d.esY d.esZ (iy + 1)) := by
       rw [← zetaStepTwoFn_succ hi_lt]; exact ‹ZetaTableRep d.tw d.W d.X es_1 _›
     have hinv' : ZetaStepTwoInv d.HB d.X d.Y d.Z d.capTab d.esY d.esZ (iy + 1) es_1 := by
-      rw [ZetaStepTwoInv_def]; exact ⟨by omega, ‹es_1.length ≤ d.capTab›, hrep_next⟩
+      rw [ZetaStepTwoInv_def]; exact ⟨by wr_omega, ‹es_1.length ≤ d.capTab›, hrep_next⟩
     have hstep_split : ((d.esY.length : ℤ) - (iy : ℤ)) * (stepC : ℤ) =
         ((d.esY.length : ℤ) - ((iy + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
     sep_step -- iy := iy + 1
   · rw [ZetaStepTwoInv_def] at hinv
     rcases hinv with ⟨hi_le, hes_cap, hrep_end⟩
-    have hi_eq : iy = d.esY.length := by omega
+    have hi_eq : iy = d.esY.length := by wr_omega
     subst hi_eq
     sep_step -- return len
   · rw [ZetaStepTwoInv_def]

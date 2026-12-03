@@ -93,10 +93,10 @@ theorem connChipInitLocal_meets {w : ℕ} {prog : Program} {f capacityP copyP : 
       1300 * edgeSetWork x.S.hg.toHGraph x.C + 1400) := by
   sep_enter x with hcanon hCset hun hr hV hndC hCsub hcapVOut hcapBOut hdstCapI hlenW hsumW
     hw17 hdesc hvD hvM heH hiV heiN hcP hvOutP hbdOutP hhdrP hdstTank
-  have hm : x.C.length + 1 < 2 ^ w := by omega
+  have hm : x.C.length + 1 < 2 ^ w := by wr_omega
   have hcapIword : x.dstCapI < 2 ^ w := by
     dsimp only [hgSpace] at hdstTank
-    omega
+    wr_omega
   have hcap : 1 + 2 * x.r * (x.C.length + 1) < 2 ^ w := hcanon ▸ hcapIword
   sep_step from (x.r, x.C.length)
   sep_step from x with hV' hun' hr' hcapV hcapE hcapI hNext hvLen hbdLen hvOLen hbOLen

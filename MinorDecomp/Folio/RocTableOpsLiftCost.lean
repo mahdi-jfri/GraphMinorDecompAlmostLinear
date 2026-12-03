@@ -156,7 +156,7 @@ private lemma primrec_rocLiftBagConst : Primrec rocLiftBagConst := by
   generalize rocChildPerTrCost = x5
   generalize rocChildPerJnCost e = x6
   generalize rocRowCountBound a d * (rocTableLookupBasePer a d + 105 * (a + d) + 400) = x7
-  omega
+  wr_omega
 
 /-- Computability of the one-bag exchange parameter factor `rocLiftBagConst`. -/
 theorem computable_rocLiftBagConst : Computable rocLiftBagConst :=
@@ -183,7 +183,7 @@ theorem rocBag_witness_len_le_folioTable {entries : List (ConcreteRow × RowWitn
     List.mem_map.mpr ⟨e, he, rfl⟩
   have hle := List.le_sum_of_mem hmem
   rw [List.length_append] at hle
-  omega
+  wr_omega
 
 private lemma foldl_max_le {α : Type*} (f : α → ℕ) (xs : List α) {init B : ℕ}
     (hinit : init ≤ B) (hxs : ∀ x ∈ xs, f x ≤ B) :
@@ -205,17 +205,17 @@ theorem rocBag_measureTblCost_le {a d' : ℕ} {entries : List (ConcreteRow × Ro
     | cons e t ih =>
       simp only [List.map_cons, List.sum_cons, List.length_cons]
       have he := hn e List.mem_cons_self
-      have ht := ih (by simp at hlen; omega) (fun x hx => hn x (List.mem_cons_of_mem _ hx))
+      have ht := ih (by simp at hlen; wr_omega) (fun x hx => hn x (List.mem_cons_of_mem _ hx))
       have hcost : skipSrcEntryCost (.inr e) + 50 ≤ 105 * (a + d') + 330 := by
-        unfold skipSrcEntryCost srcEntryRow rmSkipEncListsCost; dsimp only; omega
+        unfold skipSrcEntryCost srcEntryRow rmSkipEncListsCost; dsimp only; wr_omega
       have hmul : (t.length + 1) * (105 * (a + d') + 330) =
           (105 * (a + d') + 330) + t.length * (105 * (a + d') + 330) := by ring
-      omega
+      wr_omega
   have h1 : entries.length * (105 * (a + d') + 330) + 10 * entries.length =
       entries.length * (105 * (a + d') + 340) := by ring
   have h2 : entries.length * (105 * (a + d') + 340) ≤ rocRowCountBound a d' * (105 * (a + d') + 340) :=
     Nat.mul_le_mul_right _ hlen
-  omega
+  wr_omega
 
 theorem rocBag_tableLookupCost_le {a d' : ℕ} {R : ConcreteRow}
     {entries : List (ConcreteRow × RowWitness)}
@@ -227,12 +227,12 @@ theorem rocBag_tableLookupCost_le {a d' : ℕ} {R : ConcreteRow}
   unfold tableLookupCost
   suffices hper : tableLookupMaxPer a R entries ≤
       rocTableLookupBasePer a d' + 50 * (encodeFolioTable entries).length by
-    have := Nat.mul_le_mul hlen hper; omega
+    have := Nat.mul_le_mul hlen hper; wr_omega
   unfold tableLookupMaxPer rocTableLookupBasePer
-  set K := a + d'
-  set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
-  set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
-  set maxWLen := entries.foldl (fun acc e => max acc e.2.encode.length) 0
+  wr_set K := a + d'
+  wr_set maxRowN := entries.foldl (fun acc e => max acc e.1.graph.n) R.graph.n
+  wr_set maxRowM := entries.foldl (fun acc e => max acc e.1.graph.m) R.graph.m
+  wr_set maxWLen := entries.foldl (fun acc e => max acc e.2.encode.length) 0
   have hN : maxRowN ≤ K := foldl_max_le _ entries hRn (fun e he => (hent e he).1)
   have hM : maxRowM ≤ K * K := foldl_max_le _ entries hRm (fun e he => (hent e he).2)
   have hW : maxWLen ≤ (encodeFolioTable entries).length :=
@@ -243,21 +243,21 @@ theorem rocBag_tableLookupCost_le {a d' : ℕ} {R : ConcreteRow}
     le_trans (Nat.pow_le_pow_left hRn R.graph.n)
       (by
         by_cases hK0 : K = 0
-        · have : R.graph.n = 0 := by omega
+        · have : R.graph.n = 0 := by wr_omega
           rw [this, hK0]
-        · exact Nat.pow_le_pow_right (by omega) hRn)
+        · exact Nat.pow_le_pow_right (by wr_omega) hRn)
   have hiso : isRowIsoPermCost a R.graph.n + gfOdomNextCost R.graph.n + 50 ≤
       isRowIsoPermCost a K + gfOdomNextCost K + 50 := by
-    unfold isRowIsoPermCost gfOdomNextCost; omega
+    unfold isRowIsoPermCost gfOdomNextCost; wr_omega
   have hpowMul := Nat.mul_le_mul hpow hiso
   have hskip : rmSkipEncListsCost maxRowN ≤ rmSkipEncListsCost K := by
-    unfold rmSkipEncListsCost; omega
+    unfold rmSkipEncListsCost; wr_omega
   have hidx : indexEncListsCost R.graph.n ≤ indexEncListsCost K := by
-    unfold indexEncListsCost; omega
+    unfold indexEncListsCost; wr_omega
   have hmMul : R.graph.m * (80 * maxRowM + 90) ≤ K * K * (80 * (K * K) + 90) :=
-    Nat.mul_le_mul hRm (by omega)
+    Nat.mul_le_mul hRm (by wr_omega)
   dsimp only
-  omega
+  wr_omega
 
 theorem rocBag_WJ_len_le_tblLen {G : Graph} {d' eMax : ℕ} (V : BagAssemblyView G d' eMax)
     {R : ConcreteRow} {W_J : RowWitness}
@@ -281,7 +281,7 @@ theorem roc_adj_le_block (offPtr n : ℕ) (F : ℕ → List ℕ) :
   calc _ ≤ Assn.block offPtr (n + 1) * Assn.block (offPtr + n + 1) (start F n) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets n F))
           (Assn.list_le_block (length_targets n F))
-    _ = Assn.block offPtr (n + 1 + start F n) := roc_block_add_eq (by omega)
+    _ = Assn.block offPtr (n + 1 + start F n) := roc_block_add_eq (by wr_omega)
 
 theorem roc_pts_le_block (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
   have h : (a ↦ v) = Assn.list a [v] := by simp [Assn.list]
@@ -393,24 +393,24 @@ theorem rocPhase2ScrSize_eq (eMax : ℕ) :
 
 theorem rocLiftBagConst_ge_5000 (a d' eMax : ℕ) :
     5000 ≤ rocLiftBagConst (a, d', eMax) := by
-  unfold rocLiftBagConst; dsimp only; omega
+  unfold rocLiftBagConst; dsimp only; wr_omega
 
 theorem rocLiftBagConst_ge_sp (a d' eMax : ℕ) :
     25 + rocOneTaskCap eMax + tableLookupScratch a (a + d') + rocPhase2ScrSize eMax ≤
       rocLiftBagConst (a, d', eMax) := by
-  unfold rocLiftBagConst; dsimp only; omega
+  unfold rocLiftBagConst; dsimp only; wr_omega
 
 theorem rocLiftBagConst_ge_rc (a d' eMax : ℕ) :
     rocRowCountBound a d' + 4 ≤ rocLiftBagConst (a, d', eMax) := by
-  have h1 : 1 ≤ rocTableLookupBasePer a d' + 105 * (a + d') + 400 := by omega
+  have h1 : 1 ≤ rocTableLookupBasePer a d' + 105 * (a + d') + 400 := by wr_omega
   have h2 : rocRowCountBound a d' * 1 ≤
       rocRowCountBound a d' * (rocTableLookupBasePer a d' + 105 * (a + d') + 400) :=
     Nat.mul_le_mul_left _ h1
-  unfold rocLiftBagConst; dsimp only; omega
+  unfold rocLiftBagConst; dsimp only; wr_omega
 
 theorem rocEncPairs_length (ps : List (ℕ × ℕ)) :
     (rocEncPairs ps).length = 1 + 2 * ps.length := by
-  unfold rocEncPairs; simp [length_edgeCells]; omega
+  unfold rocEncPairs; simp [length_edgeCells]; wr_omega
 
 theorem assn_list_rocEncPairs (ptr : ℕ) (ps : List (ℕ × ℕ)) :
     (ptr ↦ ps.length) * Assn.list (ptr + 1) (edgeCells ps) = Assn.list ptr (rocEncPairs ps) := by
@@ -430,12 +430,12 @@ theorem rowWitness_encode_len_split (W : RowWitness) :
   simp only [List.length_append]
 
 theorem graph_encode_len_main (G : Graph) : G.encode.length = 2 + 2 * G.m := by
-  simp [Graph.encode, encPairs, Graph.m]; omega
+  simp [Graph.encode, encPairs, Graph.m]; wr_omega
 
 theorem liftReq_encode_len (req : LiftReq) :
     req.encode.length = 2 + 2 * req.row.graph.m + (encLists req.row.labels).length +
       (1 + req.brIds.length) + (1 + req.jnIds.length) := by
   show (req.row.graph.encode ++ encLists req.row.labels ++ encList req.brIds ++ encList req.jnIds).length = _
-  simp only [List.length_append, graph_encode_len_main, encList, List.length_cons]; omega
+  simp only [List.length_append, graph_encode_len_main, encList, List.length_cons]; wr_omega
 
 end MinorDecomp

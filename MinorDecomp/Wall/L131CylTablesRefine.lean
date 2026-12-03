@@ -104,8 +104,8 @@ private theorem sum_faceLength_disjoint' {M : Map} (hM : M.IsClosed)
     | zero => intro _; simp
     | succ k ih =>
       intro hk
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-          List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by omega)]
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+          List.map_append, List.sum_append, List.map_singleton, List.sum_singleton, ih (by wr_omega)]
       let S1 := Finset.univ.filter fun z : Fin M.F => ∃ i : Fin k, M.SameFaceOrbit fs[i.1] z
       let S2 := Finset.univ.filter fun z : Fin M.F => M.SameFaceOrbit fs[k] z
       have hdisj : Disjoint S1 S2 := by
@@ -114,8 +114,8 @@ private theorem sum_faceLength_disjoint' {M : Map} (hM : M.IsClosed)
         simp only [S1, S2, Finset.mem_filter, Finset.mem_univ, true_and] at hz1 hz2
         obtain ⟨i, m1, hm1⟩ := hz1
         obtain ⟨m2, hm2⟩ := hz2
-        have hne : (⟨i.1, by omega⟩ : Fin fs.length) ≠ ⟨k, by omega⟩ := fun h => by
-          have := congrArg Fin.val h; dsimp only at this; omega
+        have hne : (⟨i.1, by wr_omega⟩ : Fin fs.length) ≠ ⟨k, by wr_omega⟩ := fun h => by
+          have := congrArg Fin.val h; dsimp only at this; wr_omega
         have hsf1 : M.SameFace fs[i.1] z := hm1 ▸ M.sameFace_faceStep_iterate _ m1
         have hsf2 : M.SameFace fs[k] z := hm2 ▸ M.sameFace_faceStep_iterate _ m2
         exact hdist _ _ hne (hsf1.trans hsf2.symm)
@@ -126,11 +126,11 @@ private theorem sum_faceLength_disjoint' {M : Map} (hM : M.IsClosed)
         · rintro ⟨i, hi⟩
           by_cases hik : i.1 < k
           · exact Or.inl ⟨⟨i.1, hik⟩, hi⟩
-          · have hke : i.1 = k := by omega
+          · have hke : i.1 = k := by wr_omega
             exact Or.inr (by simpa [hke] using hi)
         · rintro (⟨i, hi⟩ | hk')
-          · exact ⟨⟨i.1, by omega⟩, hi⟩
-          · exact ⟨⟨k, by omega⟩, hk'⟩
+          · exact ⟨⟨i.1, by wr_omega⟩, hi⟩
+          · exact ⟨⟨k, by wr_omega⟩, hk'⟩
       rw [hunion, Finset.card_union_of_disjoint hdisj]
       congr 1
       have hcard : S2.card = M.faceLength fs[k] := by
@@ -263,15 +263,15 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
           unfold refineCellDet; split_ifs
           · unfold refineCellAtCorners
             generalize (scanFaceCornersDet M0 _ _).map (fun t => t.2.1) = cs
-            rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> omega
-          · omega
+            rcases cs with _ | ⟨_, _ | ⟨_, _ | ⟨_, _ | _⟩⟩⟩ <;> dsimp only <;> wr_omega
+          · wr_omega
         have := ih (refineCellDet M0 c)
-        simp only [refineCellsListDet, List.length_cons] at this ⊢; omega
+        simp only [refineCellsListDet, List.length_cons] at this ⊢; wr_omega
     have hord_len : csP.length ≤ k := by
       have h1 : ordPref.length ≤ ((List.finRange x.cells.length).take k).length := List.length_filter_le _ _
-      simp only [csP, List.length_map, List.length_take, List.length_finRange] at h1 ⊢; omega
+      simp only [csP, List.length_map, List.length_take, List.length_finRange] at h1 ⊢; wr_omega
     have hMk_eq : refineOrdPrefix x.M x.cells x.center k = ms.M'.toNodeMap := hms_eq.symm
-    refine ⟨hMk_eq ▸ ms.valid.1, hMk_eq ▸ ms.hF, le_trans (hF_le12 x.M csP) (by omega), fun i hik hic => ?_⟩
+    refine ⟨hMk_eq ▸ ms.valid.1, hMk_eq ▸ ms.hF, le_trans (hF_le12 x.M csP) (by wr_omega), fun i hik hic => ?_⟩
     obtain ⟨hf0, happ0⟩ := (hord i hic).2.2
     have hunt : ∀ c ∈ csP, ∀ hcf : c.face < x.M.F, ¬ x.M.SameFace ⟨c.face, hcf⟩ ⟨x.cells[i].face, hf0⟩ := by
       intro c hc hcf
@@ -282,8 +282,8 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
         simp only [List.length_take, List.length_finRange, Nat.min_eq_left hk] at hidx
         simp only [List.getElem_take, List.getElem_finRange] at hget
         have hv : idx = j.1 := by simpa using congrArg Fin.val hget
-        omega
-      exact hdist j i (fun h => by rw [h] at hj_lt; omega) hj.2 hic hcf hf0
+        wr_omega
+      exact hdist j i (fun h => by rw [h] at hj_lt; wr_omega) hj.2 hic hcf hf0
     have hf_mk : x.cells[i].face < ms.M'.toNodeMap.F := Nat.lt_of_lt_of_le hf0 ms.hF
     have hfl_eq : ms.M'.toNodeMap.faceLength ⟨x.cells[i].face, hf_mk⟩ = x.M.faceLength ⟨x.cells[i].face, hf0⟩ := by
       have hiter : ∀ t, ms.M'.toNodeMap.faceStep^[t] ⟨x.cells[i].face, hf_mk⟩ =
@@ -332,7 +332,7 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
       Assn.block pTmp (3 * i),
       Assn.free (pTmp + 3 * i) (3 * (x.cells.length - i)),
       Assn.list pBase (basePref i)]⟩) with ⟨nop0, f0, np0, p00, p10, p20⟩
-  · have hi_lt : i < x.cells.length := by omega
+  · have hi_lt : i < x.cells.length := by wr_omega
     have hstep_pref := refineOrdPrefix_succ' x.M x.cells x.center hi_lt
     have hrem_step : remFaceSum i =
         (if i = x.center then 0
@@ -346,26 +346,26 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
       by_cases hic : i = x.center <;> simp [hic]
     have hsplit_tmp : Assn.free (pTmp + 3 * i) (3 * (x.cells.length - i)) =
         Assn.free (pTmp + 3 * i) 3 * Assn.free (pTmp + 3 * (i + 1)) (3 * (x.cells.length - (i + 1))) := by
-      rw [show pTmp + 3 * (i + 1) = (pTmp + 3 * i) + 3 by omega, ← Assn.free_add']
-      congr 1; omega
-    have hbp_len : (basePref i).length = x.cells.length := by simp [basePref]; omega
+      rw [show pTmp + 3 * (i + 1) = (pTmp + 3 * i) + 3 by wr_omega, ← Assn.free_add']
+      congr 1; wr_omega
+    have hbp_len : (basePref i).length = x.cells.length := by simp [basePref]; wr_omega
     have hbp_set : (basePref i).set i (refineOrdPrefix x.M x.cells x.center i).F =
         basePref (i + 1) := by
       have h1 := surf_set_acc
         (acc := (List.range i).map fun j => (refineOrdPrefix x.M x.cells x.center j).F)
-        (r := x.cells.length - i) (by omega) (refineOrdPrefix x.M x.cells x.center i).F
+        (r := x.cells.length - i) (by wr_omega) (refineOrdPrefix x.M x.cells x.center i).F
       have hal : ((List.range i).map fun j => (refineOrdPrefix x.M x.cells x.center j).F).length = i := by
         simp
       rw [hal] at h1
       simpa only [basePref, List.range_succ, List.map_append, List.map_singleton,
-        show x.cells.length - i - 1 = x.cells.length - (i + 1) by omega] using h1
-    obtain ⟨hMi_val, hMi_Fge, hMi_Fle, hMi_rem⟩ := hpref_spec i (by omega)
+        show x.cells.length - i - 1 = x.cells.length - (i + 1) by wr_omega] using h1
+    obtain ⟨hMi_val, hMi_Fge, hMi_Fle, hMi_rem⟩ := hpref_spec i (by wr_omega)
     sep_apply hsplit_tmp
     sep_step; rw [hbp_set]
     sep_step
     · have hblock_merge : Assn.block pTmp (3 * i) * Assn.free (pTmp + 3 * i) 3 ≤
           Assn.block pTmp (3 * (i + 1)) := by
-        rw [show 3 * (i + 1) = 3 * i + 3 by omega, Assn.block_add]
+        rw [show 3 * (i + 1) = 3 * i + 3 by wr_omega, Assn.block_add]
         exact Assn.mul_le_mul_of_le le_rfl (Assn.free_le_block _ _)
       sep_apply hblock_merge
       have hpref_eq : refineOrdPrefix x.M x.cells x.center (i + 1) = refineOrdPrefix x.M x.cells x.center i := by
@@ -384,7 +384,7 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
       sep_step from (⟨refineOrdPrefix x.M x.cells x.center i, x.cap, x.cells[i]⟩ : RectRefineCellInput)
       have hblock_merge : Assn.block pTmp (3 * i) * Assn.block (pTmp + 3 * i) 3 =
           Assn.block pTmp (3 * (i + 1)) := by
-        rw [show 3 * (i + 1) = 3 * i + 3 by omega, Assn.block_add]
+        rw [show 3 * (i + 1) = 3 * i + 3 by wr_omega, Assn.block_add]
       sep_apply hblock_merge
       have hL_cell : (if h : x.cells[i].face < (refineOrdPrefix x.M x.cells x.center i).F then
           (refineOrdPrefix x.M x.cells x.center i).faceLength ⟨x.cells[i].face, h⟩ else 0) =
@@ -397,7 +397,7 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
       all_goals first
         | exact ⟨hfi', happ_i'⟩
         | (rw [hL_cell, hrem_step, ite_eq_right hcond, dite_eq_left hci_f0]
-           dsimp only [rectRefineCellCost, rectScanCellCost]; omega)
+           dsimp only [rectRefineCellCost, rectScanCellCost]; wr_omega)
   · have hfin_eq : refineOrdPrefix x.M x.cells x.center x.cells.length =
         refineOrdCellsDet x.M x.cells x.center := by
       unfold refineOrdPrefix refineOrdCellsDet
@@ -412,6 +412,6 @@ public theorem l131RefineWithBase_meets {w : ℕ} {p : Program} {fn refineCell :
     rw [hbase_fin]
     sep_run
     rw [← hfin_eq]; exact hFle
-  · dsimp only [l131RefineWithBaseCost]; omega
+  · dsimp only [l131RefineWithBaseCost]; wr_omega
 
 end MinorDecomp.Wall

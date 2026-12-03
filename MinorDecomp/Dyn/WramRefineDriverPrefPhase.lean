@@ -159,12 +159,12 @@ lemma refPrefPhase_lookupOk {d : RefPrefPhaseIn}
     have hrow : d.W.getD i 0 * d.B + d.B ≤ d.bagFlat.length := by
       have := Nat.mul_le_mul_right d.B (hWlt _ hxW)
       rw [Nat.succ_mul] at this
-      omega
+      wr_omega
     have hjl : j < d.blList.getD (d.W.getD i 0) 0 := by
-      rw [List.length_take] at hj; omega
+      rw [List.length_take] at hj; wr_omega
     have hjB : j < d.B := le_trans hjl (hbl _ (hWlt _ hxW))
     rw [List.getElem_take, refFlatRow_getElem hjB hrow,
-      ← List.getD_eq_getElem _ 0 (by omega)]
+      ← List.getD_eq_getElem _ 0 (by wr_omega)]
     exact (hmapB _ hxW j hjl).2
   intro u hu v hv
   exact hok u (hlt u hu) v (hlt v hv)
@@ -273,14 +273,14 @@ theorem refPrefPhase_meetsO (Km Ki : ℕ) :
   refine ⟨Km + Ki + 50, fun hf hKm hKi =>
     (refPrefPhase_meets hf hKm hKi).withCost_mono fun d _ => ?_⟩
   unfold refPrefPhaseCost
-  set A := d.W.length * (d.B * (d.B * (d.BOut + 1) + 1) + 1)
+  wr_set A := d.W.length * (d.B * (d.B * (d.BOut + 1) + 1) + 1)
   have hB : d.B + 1 ≤ d.B * (d.B * (d.BOut + 1) + 1) + 1 :=
-    Nat.add_le_add_right (Nat.le_mul_of_pos_right _ (by omega)) 1
+    Nat.add_le_add_right (Nat.le_mul_of_pos_right _ (by wr_omega)) 1
   have h1 : Km * (d.W.length * (d.B + 1) + 1) ≤ Km * (A + 1) :=
     Nat.mul_le_mul_left _ (Nat.add_le_add_right (Nat.mul_le_mul_left _ hB) 1)
-  have h2 : 50 ≤ 50 * (A + 1) := by omega
+  have h2 : 50 ≤ 50 * (A + 1) := by wr_omega
   have hR : (Km + Ki + 50) * (A + 1) = Km * (A + 1) + Ki * (A + 1) + 50 * (A + 1) := by ring
-  omega
+  wr_omega
 
 /-! ## The rows are valid profile rows -/
 

@@ -68,7 +68,7 @@ lemma tank_split_add (p a b : ℕ) :
 /-- Helper: split a tank of length `slotW` into a zeroed list of length `len` and `gc` tail. -/
 lemma tank_to_list_gc (p len slotW : ℕ) (hle : len ≤ slotW) :
     Assn.tank p slotW ≤ Assn.list p (List.replicate len 0) * Assn.gc := by
-  have h1 : slotW = len + (slotW - len) := by omega
+  have h1 : slotW = len + (slotW - len) := by wr_omega
   rw [h1]
   calc Assn.tank p (len + (slotW - len))
       ≤ Assn.list p (List.replicate len 0) * Assn.tank (p + len) (slotW - len) * Assn.gc :=
@@ -122,7 +122,7 @@ lemma mkHGLayout_fullAddrs {h capV capE capI w : ℕ} {S : HGState}
     (mkHGLayout h capV capE capI).FullAddrs w S := by
   unfold HGLayout.FullAddrs mkHGLayout hgSpace at *
   dsimp only
-  omega
+  wr_omega
 
 /-- Semantic and memory invariant for one active internal torso `u` in `St`. -/
 structure ConnChipLocalEntry.Ok (St : SBDState) (w s k r m : ℕ)
@@ -174,13 +174,13 @@ lemma connChipRegistryAssn_congr {St St' : SBDState} {loc loc' : ℕ → ConnChi
   | succ n ih =>
     intro hiff heq
     unfold connChipRegistryAssn
-    rw [ih (fun u hu => hiff u (by omega)) (fun u hu ha hl => heq u (by omega) ha hl)]
+    rw [ih (fun u hu => hiff u (by wr_omega)) (fun u hu ha hl => heq u (by wr_omega) ha hl)]
     congr 1
     by_cases h : St.nActive.getD n 0 = 1 ∧ St.nIsLeaf.getD n 0 = 0
-    · have h' : St'.nActive.getD n 0 = 1 ∧ St'.nIsLeaf.getD n 0 = 0 := (hiff n (by omega)).mp h
-      rw [ite_eq_left h, ite_eq_left h', heq n (by omega) h.1 h.2]
+    · have h' : St'.nActive.getD n 0 = 1 ∧ St'.nIsLeaf.getD n 0 = 0 := (hiff n (by wr_omega)).mp h
+      rw [ite_eq_left h, ite_eq_left h', heq n (by wr_omega) h.1 h.2]
     · have h' : ¬ (St'.nActive.getD n 0 = 1 ∧ St'.nIsLeaf.getD n 0 = 0) :=
-        fun hh => h ((hiff n (by omega)).mpr hh)
+        fun hh => h ((hiff n (by wr_omega)).mpr hh)
       rw [ite_eq_right h, ite_eq_right h']
 
 /-- Frame out one active internal node `t < n` from `connChipRegistryAssn`, leaving a context
@@ -195,7 +195,7 @@ lemma connChipRegistryAssn_extract (St : SBDState) (locals : ℕ → ConnChipLoc
             ctx * (hgAssn E'.L E'.S * Assn.list E'.fwdP E'.F) := by
   intro n
   induction n with
-  | zero => intro t ht; omega
+  | zero => intro t ht; wr_omega
   | succ n ih =>
     intro t ht ha hl
     by_cases htn : t = n
@@ -205,10 +205,10 @@ lemma connChipRegistryAssn_extract (St : SBDState) (locals : ℕ → ConnChipLoc
       · rw [connChipRegistryAssn, ite_eq_left ⟨ha, hl⟩, Function.update_self]
         congr 1
         exact connChipRegistryAssn_congr (St' := St) (loc' := locals) t (fun _ _ => Iff.rfl)
-          (fun u hu _ _ => Function.update_of_ne (show u ≠ t by omega) _ _)
-    · have hlt : t < n := by omega
+          (fun u hu _ _ => Function.update_of_ne (show u ≠ t by wr_omega) _ _)
+    · have hlt : t < n := by wr_omega
       obtain ⟨ctx, hEq, hUpd⟩ := ih t hlt ha hl
-      set tail := if St.nActive.getD n 0 = 1 ∧ St.nIsLeaf.getD n 0 = 0 then
+      wr_set tail := if St.nActive.getD n 0 = 1 ∧ St.nIsLeaf.getD n 0 = 0 then
           hgAssn (locals n).L (locals n).S * Assn.list (locals n).fwdP (locals n).F
         else 1
       refine ⟨ctx * tail, ?_, fun E' => ?_⟩
@@ -228,7 +228,7 @@ lemma connChipRegistryAssn_append_child {St St' : SBDState} {locals : ℕ → Co
   rw [connChipRegistryAssn, ite_eq_left ⟨hActC, hLeafC⟩, Function.update_self]
   congr 1
   exact connChipRegistryAssn_congr n hOther
-    (fun u hu _ _ => (Function.update_of_ne (show u ≠ n by omega) _ _).symm)
+    (fun u hu _ _ => (Function.update_of_ne (show u ≠ n by wr_omega) _ _).symm)
 
 /-! ## Sub-procedures for one chipping iteration -/
 
@@ -581,6 +581,6 @@ lemma ConnChipCfg.Inv.splitsDone_lt {C : ConnChipCfg} {w : ℕ} {st : ConnChipLo
   have h1 := hI.hVA.1.intCount_le_edges
   have h2 := hI.hIntCard
   have h3 := hS.hG_edges
-  omega
+  wr_omega
 
 end MinorDecomp

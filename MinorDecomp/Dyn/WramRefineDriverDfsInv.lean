@@ -61,7 +61,7 @@ lemma exists_blockage_ancestor {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT : A
     {Tpref : Finset V} {y a : V} (hay : AT.tree.Ancestor a y)
     (ha : IsBlockageCandidate G VG AT.toRootedTD Tpref X a) :
     ∃ b, AT.tree.Ancestor b y ∧ IsBlockage G VG AT.toRootedTD Tpref X b := by
-  set S := Finset.univ.filter fun b =>
+  wr_set S := Finset.univ.filter fun b =>
     AT.tree.Ancestor b y ∧ IsBlockageCandidate G VG AT.toRootedTD Tpref X b
   have hS : S.Nonempty := ⟨a, by simp [S, hay, ha]⟩
   obtain ⟨b, hbS, hmin⟩ := S.exists_min_image AT.tree.depth hS
@@ -146,7 +146,7 @@ lemma refTake_succ_set {l : List ℕ} {i : ℕ} (a : ℕ) (hi : i < l.length) :
 lemma refGetD_of_take {l L : List ℕ} {n a : ℕ} (h : l.take (n + 1) = L ++ [a])
     (hL : L.length = n) : l.getD n 0 = a := by
   have h1 : (l.take (n + 1))[n]? = (L ++ [a])[n]? := by rw [h]
-  rw [List.getElem?_take_of_lt (Nat.lt_succ_self n), List.getElem?_append_right (by omega), hL,
+  rw [List.getElem?_take_of_lt (Nat.lt_succ_self n), List.getElem?_append_right (by wr_omega), hL,
     Nat.sub_self] at h1
   rw [List.getD_eq_getElem?_getD, h1]
   rfl
@@ -195,7 +195,7 @@ lemma refSetNodeProf_facts {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT : Annot
       B * B := by
     rw [List.length_append, encodeBoolMat_length, Finset.length_sort, List.length_drop,
       flatRow_length hlen hy_cap]
-    omega
+    wr_omega
   refine ⟨flatSetRow_length hlen hrl hy_cap, ?_, fun z hz hv => ?_⟩
   · refine profRowValid_of_fwRel hAT hpy ?_
     dsimp only [prof', setNodeProfModel]
@@ -265,7 +265,7 @@ lemma refPushChildren_spec {T : RootedTree V} {cap t : ℕ} {left right stack : 
       · exact List.mem_cons.mpr (Or.inl (hinj (hcleq.symm.trans h)).symm)
       · exact List.mem_cons_of_mem _ (List.mem_singleton.mpr (hinj (hcreq.symm.trans h)).symm)
     · rw [show t + [cl, cr].length = (t + 1) + 1 by simp,
-        refTake_succ_set _ (by rw [hset1]; omega), refTake_succ_set _ (by omega)]
+        refTake_succ_set _ (by rw [hset1]; wr_omega), refTake_succ_set _ (by wr_omega)]
       rw [hcleq, hcreq]
       simp
     · rw [List.length_set, hset1]
@@ -278,7 +278,7 @@ lemma refPushChildren_spec {T : RootedTree V} {cap t : ℕ} {left right stack : 
     · rcases hall c hc with h | h
       · exact List.mem_singleton.mpr (hinj (hcleq.symm.trans h)).symm
       · exact absurd (h ▸ hlt c) hrc
-    · rw [show t + [cl].length = t + 1 by simp, refTake_succ_set _ (by omega)]
+    · rw [show t + [cl].length = t + 1 by simp, refTake_succ_set _ (by wr_omega)]
       rw [hcleq]
       simp
   · obtain ⟨cr, hcr, hcreq⟩ := hr hrc
@@ -290,7 +290,7 @@ lemma refPushChildren_spec {T : RootedTree V} {cap t : ℕ} {left right stack : 
     · rcases hall c hc with h | h
       · exact absurd (h ▸ hlt c) hlc
       · exact List.mem_singleton.mpr (hinj (hcreq.symm.trans h)).symm
-    · rw [show t + [cr].length = t + 1 by simp, refTake_succ_set _ (by omega)]
+    · rw [show t + [cr].length = t + 1 by simp, refTake_succ_set _ (by wr_omega)]
       rw [hcreq]
       simp
   · simp only [hlc, hrc, ↓reduceIte]
@@ -357,7 +357,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
     intro hnil
     have := h.top_eq
     rw [hnil, List.length_nil] at this
-    omega
+    wr_omega
   obtain ⟨S0, y, rfl⟩ : ∃ S0 y, SV = S0 ++ [y] :=
     ⟨SV.dropLast, SV.getLast hSV, (List.dropLast_append_getLast hSV).symm⟩
   have hyR : y ∈ refDfsReach G VG X AT Tpref := h.reach y (by simp)
@@ -394,7 +394,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
     have h1 := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup hEV_nd, List.length_cons] at h1
     have := h.count
-    omega
+    wr_omega
   have hstk : st.dfs.stack.take (S0.length + 1) = S0.map nid ++ [nid y] := by
     have := h.stack_eq
     rwa [List.length_append, List.length_singleton, List.map_append, List.map_singleton] at this
@@ -410,8 +410,8 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
       ⟨G, VG, X, AT, hAT, Tpref, hpref, repMap, nid, qsOf, ro, addrs, st, x, y⟩ := by
     unfold RefLazyDfsStepPre
     dsimp only
-    exact ⟨hRO, h.prof_len, by omega, by omega, h.stack_len, h.exp_len, h.blk_len, by omega,
-      by omega, hu, hpy, hyT, h.prof x hxTE⟩
+    exact ⟨hRO, h.prof_len, by wr_omega, by wr_omega, h.stack_len, h.exp_len, h.blk_len, by wr_omega,
+      by wr_omega, hu, hpy, hyT, h.prof x hxTE⟩
   refine ⟨hrem, x, y, hpre, ?_⟩
   obtain ⟨hplen', hvy, hvo⟩ := refSetNodeProf_facts (G := G) (VG := VG) (X := X) hAT hinj
     hnid_lt hbagB h.prof_len hpy
@@ -435,7 +435,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
   have hexp' : (st.dfs.explored.set st.dfs.nExp (nid y)).take (EV ++ [y]).length =
       (EV ++ [y]).map nid := by
     rw [hnExp, List.length_append, List.length_singleton,
-      refTake_succ_set _ (by rw [h.exp_len]; omega), h.exp_eq, List.map_append, List.map_singleton]
+      refTake_succ_set _ (by rw [h.exp_len]; wr_omega), h.exp_eq, List.map_append, List.map_singleton]
   have hprof' : ∀ z, z ∈ Tpref ∨ z ∈ EV ++ [y] →
       ProfRowValid G VG X AT ro.B (setNodeProfModel X AT hAT ro.B nid st.profFlat x y) nid z := by
     intro z hz
@@ -458,12 +458,12 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
     refine ⟨S0, EV ++ [y], BV ++ [y], ⟨?_, ?_, ?_, hstk0, hexp', ?_, h.stack_len, ?_, ?_, hplen',
       ?_, ?_, ?_, fun z => ?_, fun z hz => ?_, fun z hz => ?_, hprof', fun z hz => ?_, ?_⟩⟩
     · dsimp only
-      omega
+      wr_omega
     · simp [hnExp]
     · simp [hnBlk]
     · dsimp only
       rw [hnBlk, List.length_append, List.length_singleton,
-        refTake_succ_set _ (by rw [h.blk_len]; omega), h.blk_eq, List.map_append,
+        refTake_succ_set _ (by rw [h.blk_len]; wr_omega), h.blk_eq, List.map_append,
         List.map_singleton]
     · simp [h.exp_len]
     · simp [h.blk_len]
@@ -474,7 +474,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
     · exact (List.perm_append_singleton y BV).nodup_iff.mpr
         (List.nodup_cons.mpr ⟨hyBV, h.blk_nodup⟩)
     · simp only [List.length_append, List.length_singleton]
-      omega
+      wr_omega
     · rw [List.mem_append, List.mem_singleton, List.mem_append, List.mem_singleton, h.blk_mem z]
       constructor
       · rintro (⟨hz, hzc⟩ | rfl)
@@ -503,7 +503,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
           · exact absurd hc ((mem_refDfsReach.mp hz).2 s (Ne.symm hzs) hsz)
     · simp only [List.length_append, List.length_singleton]
       have := h.count
-      omega
+      wr_omega
   · -- The popped node is not a blockage: its children are pushed.
     have hb : isBlockageMat ((flatRow ro.bagFlat ro.B (nid y)).take (ro.blList.getD (nid y) 0))
         ro.inX ((flatRow (setNodeProfModel X AT hAT ro.B nid st.profFlat x y) (ro.B * ro.B)
@@ -513,7 +513,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
     rw [refCqStep_push hu hb]
     obtain ⟨CL, hCLnd, hCLmem, hpush2, hpush1, hpushlen⟩ :=
       refPushChildren_spec (T := AT.tree) (t := st.dfs.top - 1) hinj hnid_lt (hchild y)
-        h.stack_len (by omega)
+        h.stack_len (by wr_omega)
     have hCLpar : ∀ c ∈ CL, AT.tree.parent c = some y := fun c hcCL =>
       (AT.tree.mem_children_iff).mp ((hCLmem c).mp hcCL)
     refine ⟨S0 ++ CL, EV ++ [y], BV, ⟨?_, ?_, hnBlk, ?_, hexp', h.blk_eq, hpushlen, ?_,
@@ -521,11 +521,11 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
       fun z hz => ?_, ?_⟩⟩
     · dsimp only
       rw [hpush2, List.length_append]
-      omega
+      wr_omega
     · simp [hnExp]
     · dsimp only
-      rw [List.length_append, show S0.length = st.dfs.top - 1 by omega, hpush1,
-        show st.dfs.top - 1 = S0.length by omega, hstk0, List.map_append]
+      rw [List.length_append, show S0.length = st.dfs.top - 1 by wr_omega, hpush1,
+        show st.dfs.top - 1 = S0.length by wr_omega, hstk0, List.map_append]
     · simp [h.exp_len]
     · have hp : (S0 ++ CL ++ (EV ++ [y])).Perm (CL ++ (S0 ++ [y] ++ EV)) := by
         have := (List.perm_append_comm (l₁ := S0) (l₂ := CL)).append
@@ -541,7 +541,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
       · exact hyT hx'
       · exact hyEV hx'
     · simp only [List.length_append, List.length_singleton]
-      omega
+      wr_omega
     · rw [h.blk_mem z, List.mem_append, List.mem_singleton]
       constructor
       · rintro ⟨hz, hzc⟩
@@ -580,7 +580,7 @@ theorem refDfsInv_step {ws : ℕ} {G : SimpleGraph ℕ} {VG X : Finset ℕ} {AT 
             exact Or.inr ⟨c, List.mem_append_right _ ((hCLmem c).mpr hc'), hcz⟩
     · simp only [List.length_append, List.length_singleton]
       have := h.count
-      omega
+      wr_omega
 
 /-- **The invariant at the end.** When the stack is empty, the explored nodes are exactly the
 reached nodes, and the blockages found are exactly the blockages. -/

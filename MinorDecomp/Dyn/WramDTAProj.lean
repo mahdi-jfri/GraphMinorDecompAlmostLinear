@@ -71,8 +71,8 @@ theorem dtaMaskAccepts_meets {ws : ℕ} {prog : Program} {f : ℕ}
       90 * A.numStates + 40) := by
   sep_enter ⟨σ, n, A, S⟩ with hS_lt hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   have hacc_len : (acceptTableList A).length = A.numStates := by simp [acceptTableList]
   have hpA_end : 0 < A.numStates → pAccIn + A.numStates ≤ 2 ^ ws := fun hpos => by
     have := hwords (List.ne_nil_of_length_pos (by rw [hacc_len]; exact hpos))
@@ -105,27 +105,27 @@ theorem dtaMaskAccepts_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- if a == 1
       · have haq : A.accept ⟨q, hcond⟩ = true := by
           have ha1 : (if A.accept ⟨q, hcond⟩ = true then 1 else 0) = 1 := by
-            rw [← hacc_get]; omega
+            rw [← hacc_get]; wr_omega
           cases h : A.accept ⟨q, hcond⟩ <;> simp [h] at ha1; rfl
         sep_step -- res := 1
         sep_step -- cur := cur / 2
         have hinv' : DtaMaskAccInv A S (q + 1) 1 (cur / 2) := by
           rw [DtaMaskAccInv_def]
-          refine ⟨by omega, hcur_div2, Or.inr rfl, ?_⟩
+          refine ⟨by wr_omega, hcur_div2, Or.inr rfl, ?_⟩
           exact ⟨fun _ => ⟨⟨q, hcond⟩, Nat.lt_succ_self q, htbq, haq⟩, fun _ => rfl⟩
         sep_step -- q := q + 1
       · have haq : A.accept ⟨q, hcond⟩ = false := by
           have ha0 : (if A.accept ⟨q, hcond⟩ = true then 1 else 0) ≠ 1 := by
-            rw [← hacc_get]; omega
+            rw [← hacc_get]; wr_omega
           cases h : A.accept ⟨q, hcond⟩ <;> simp [h] at ha0 ⊢
         sep_step -- skip
         sep_step -- cur := cur / 2
         have hinv' : DtaMaskAccInv A S (q + 1) res (cur / 2) := by
           rw [DtaMaskAccInv_def]
-          refine ⟨by omega, hcur_div2, hres01, ?_⟩
+          refine ⟨by wr_omega, hcur_div2, hres01, ?_⟩
           rw [hres_iff]
           constructor
-          · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by omega, h1, h2⟩
+          · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by wr_omega, h1, h2⟩
           · rintro ⟨i, hi, h1, h2⟩
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | heq
             · exact ⟨i, hilt, h1, h2⟩
@@ -135,15 +135,15 @@ theorem dtaMaskAccepts_meets {ws : ℕ} {prog : Program} {f : ℕ}
     · have htbq : S.testBit q = false := by
         cases h : S.testBit q
         · rfl
-        · exfalso; have := htb_iff.mp h; omega
+        · exfalso; have := htb_iff.mp h; wr_omega
       sep_step -- skip
       sep_step -- cur := cur / 2
       have hinv' : DtaMaskAccInv A S (q + 1) res (cur / 2) := by
         rw [DtaMaskAccInv_def]
-        refine ⟨by omega, hcur_div2, hres01, ?_⟩
+        refine ⟨by wr_omega, hcur_div2, hres01, ?_⟩
         rw [hres_iff]
         constructor
-        · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by omega, h1, h2⟩
+        · rintro ⟨i, hi, h1, h2⟩; exact ⟨i, by wr_omega, h1, h2⟩
         · rintro ⟨i, hi, h1, h2⟩
           rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | heq
           · exact ⟨i, hilt, h1, h2⟩
@@ -151,7 +151,7 @@ theorem dtaMaskAccepts_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- q := q + 1
   · rw [DtaMaskAccInv_def] at hinv
     rcases hinv with ⟨hq_le, _, hres01, hres_iff⟩
-    have hq_eq : q = A.numStates := by omega
+    have hq_eq : q = A.numStates := by wr_omega
     subst hq_eq
     have hres_eq : res = if hS : S < 2 ^ A.numStates then (if A.project.accept ⟨S, hS⟩ = true then 1 else 0) else 0 := by
       simp only [hS_lt, ↓reduceDIte]
@@ -207,9 +207,9 @@ theorem dtaBuildProjAcc_meets {ws : ℕ} {prog : Program} {f maskAccP : ℕ}
   sep_apply (show Assn.block pAccOut (2 ^ A.numStates) =
     ⨆ out0 : List ℕ, ⌜out0.length = 2 ^ A.numStates⌝ * Assn.list pAccOut out0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpO_end : 0 < 2 ^ A.numStates → pAccOut + 2 ^ A.numStates ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- s := 0
   sep_while (fun st : ℕ × List ℕ × ℕ =>
     (⟨[pAccIn, pAccOut, A.numStates, 2 ^ A.numStates, st.1, st.2.2],
@@ -225,24 +225,24 @@ theorem dtaBuildProjAcc_meets {ws : ℕ} {prog : Program} {f maskAccP : ℕ}
     sep_step -- mem[pAccOut + s] := a
     have hinv' : DtaProjAccInv A (s + 1) (out.set s a) := by
       rw [DtaProjAccInv_def]
-      refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+      refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+      · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
       · rw [List.getElem_set_self, ha,
           List.getD_eq_getElem _ _ (by simp [acceptTableList, DTA.project]; exact hcond)]
         simp only [hcond, ↓reduceDIte, acceptTableList, List.getElem_map, List.getElem_finRange, Fin.cast_mk]
     sep_step -- s := s + 1
   · rw [DtaProjAccInv_def] at hinv
     rcases hinv with ⟨hs_le, hout_len, hprev⟩
-    have hs_eq : s = 2 ^ A.numStates := by omega
+    have hs_eq : s = 2 ^ A.numStates := by wr_omega
     subst hs_eq
     have hout_eq : out = acceptTableList A.project := by
       apply List.ext_getElem
       · simp [hout_len, acceptTableList, DTA.project]
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (acceptTableList A.project) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pAccOut out = Assn.list pAccOut (acceptTableList A.project) from congrArg _ hout_eq)
     sep_step -- return 0
 

@@ -100,8 +100,8 @@ theorem connChipCopyEdges_meets {w : ℕ} {prog : Program} {f copyP delP : ℕ}
       1300 * edgeSetWork x.2.1.toHGraph x.2.2.1 + 1200) := by
   sep_enter ⟨L, S, C, vOut, bdOut, dstCapI⟩ with hV hndC hCsub hcapVOut hcapBOut
     hdstCapI hlenW hsumW hw17 hdesc hvD hvM heH hiV heiN hcP hvOutP hbdOutP hhdrP hdstTank
-  set capV' := (S.toHGraph.edgeVerts C.toFinset).card
-  set L' := mkHGLayout dstH capV' (2 * (C.length + 1)) dstCapI
+  wr_set capV' := (S.toHGraph.edgeVerts C.toFinset).card
+  wr_set L' := mkHGLayout dstH capV' (2 * (C.length + 1)) dstCapI
   have hLbounds : L'.descP + 13 < 2 ^ w ∧ L'.hdrP + 4 < 2 ^ w ∧
       L'.vDegP + capV' < 2 ^ w ∧ L'.vIncHeadP + capV' < 2 ^ w ∧
       L'.eActiveP + (2 * (C.length + 1)) < 2 ^ w ∧ L'.eSizeP + (2 * (C.length + 1)) < 2 ^ w ∧
@@ -109,14 +109,14 @@ theorem connChipCopyEdges_meets {w : ℕ} {prog : Program} {f copyP delP : ℕ}
       L'.viPrevP + dstCapI < 2 ^ w ∧ L'.viNextP + dstCapI < 2 ^ w ∧
       L'.eiNextP + dstCapI < 2 ^ w := by
     dsimp only [L', mkHGLayout, hgSpace] at hdstTank ⊢
-    refine ⟨by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   obtain ⟨hL1, hL2, hL3, hL4, hL5, hL6, hL7, hL8, hL9, hL10, hL11⟩ := hLbounds
   sep_step from (L, S, C, vOut, bdOut, dstCapI)
     with hV' hcapV hcapE hcapI hNext hvLen hbdLen hvOLen hbOLen hvnd hvset hedges hmap hbmap hverts
   have hIncStart : S'.incNext = 1 + (C.map fun e => (S.toHGraph.inc e).card).sum +
       S.toHGraph.lam C.toFinset := by assumption
-  have hbMem : C.length ∈ S'.toHGraph.edges := by rw [hedges]; exact Finset.mem_range.mpr (by omega)
+  have hbMem : C.length ∈ S'.toHGraph.edges := by rw [hedges]; exact Finset.mem_range.mpr (by wr_omega)
   have hbInc : (S'.toHGraph.inc C.length).card ≤ capV' := by
     change (S'.toHGraph.inc C.length).card ≤ (S.toHGraph.edgeVerts C.toFinset).card
     rw [← hvLen]
@@ -130,19 +130,19 @@ theorem connChipCopyEdges_meets {w : ℕ} {prog : Program} {f copyP delP : ℕ}
     rw [hEdges, hedges]
     ext i
     simp only [Finset.mem_erase, Finset.mem_range]
-    omega
+    wr_omega
   have hmap' : ∀ i (hi : i < C.length),
       ((S'.delEdge C.length).toHGraph.inc i).image (fun j => vOut'.getD j 0) =
         S.toHGraph.inc (C[i]'hi) := by
     intro i hi
-    rw [hInc i (by omega)]
+    rw [hInc i (by wr_omega)]
     exact hmap i hi
   have hverts' : ∀ e' ∈ (S'.delEdge C.length).toHGraph.edges,
       ∀ j ∈ (S'.delEdge C.length).toHGraph.inc e', j < vLen := by
     intro e' he' j hj
     have hlt : e' < C.length := Finset.mem_range.mp (hEdges' ▸ he')
-    rw [hInc e' (by omega)] at hj
-    exact hverts e' (by rw [hedges]; exact Finset.mem_range.mpr (by omega)) j hj
+    rw [hInc e' (by wr_omega)] at hj
+    exact hverts e' (by rw [hedges]; exact Finset.mem_range.mpr (by wr_omega)) j hj
   have hcaps := S'.delEdge_capacities C.length
   have hcapVdel := hcaps.1.trans hcapV
   have hcapEdel := hcaps.2.1.trans hcapE

@@ -150,9 +150,9 @@ public section
     (rc : RingCropData I.T I.hR I.arcChoice I.hN g) (bRay : Fin I.K → ℕ) : Transaction :=
   ⟨List.ofFn fun i : Fin I.r =>
     pullPath rc.vInv rc.eInv ((letterPath I.L I.r 0 i.1).subpath
-      (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩))
+      (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩))
       ((letterPath I.L I.r 0 i.1).verts.length - 1 -
-        bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)))⟩
+        bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)))⟩
 
 /-- The restricted X-boundary in `rc.S_g` from last contacts `bRay`. -/
 @[expose] def planarCropBankXSub {I : Lemma107PlanarInput} {g : Fin I.s}
@@ -187,9 +187,9 @@ structure PlanarCropCert (I : Lemma107PlanarInput) where
   homMask_eq : (planarCropDet I).omMask = markListMask I.S.graph.n rc.Ω_g
   hbRay_getD : ∀ a : Fin I.K, (planarCropDet I).bRay.getD a.1 0 = bRay a
   hbX0_getD : ∀ j : Fin I.r, (planarCropDet I).bX0.getD j.1 0 =
-    bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; omega⟩)
+    bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; wr_omega⟩)
   hbY0_getD : ∀ j : Fin I.r, (planarCropDet I).bY0.getD j.1 0 =
-    bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; omega⟩)
+    bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; wr_omega⟩)
   hM_out_eq : (planarCropDet I).M_out = rc.M_out
   houter_out_eq : (planarCropDet I).outer_out = rc.outer_out.1
   hhole_out_eq : (planarCropDet I).hole_out = rc.hole_out.1
@@ -218,7 +218,7 @@ structure PlanarCropCert (I : Lemma107PlanarInput) where
     (planarCropDet I).Gd_crop.paths[j.1]'(hGd_crop_len.symm ▸ j.2) =
       pullPath rc.vInv rc.eInv ((I.Gd[j]).subpath (bRay a) ((I.Gd[j]).verts.length - 1 - bRay b))
   hN_off : rc.T_g.IsNest rc.hR_g (fun j : Fin (Wall.lemma106L I.p) =>
-    rc.C_sub ⟨I.c + 1 + j.1, by have := j.2; dsimp; omega⟩)
+    rc.C_sub ⟨I.c + 1 + j.1, by have := j.2; dsimp; wr_omega⟩)
   hOT : Wall.IsOrthogonalPlanarTransaction rc.T_g rc.hR_g rc.arcChoice_g (by simp [Wall.lemma106L])
     hN_off (planarCropTx rc bRay) (planarCropBankXSub hn hr rc bRay) (planarCropBankYSub hn hr rc bRay)
   hP_last : ∀ i : Fin (planarCropTx rc bRay).paths.length,
@@ -232,7 +232,7 @@ structure PlanarCropCert (I : Lemma107PlanarInput) where
       (hN_off.avoids_center ⟨0, by simp [Wall.lemma106L]⟩))).verts ∨
     u ∈ (rc.C_sub ⟨I.c + 1, by
       have hLpos : 0 < Wall.lemma106L I.p := by simp [Wall.lemma106L]
-      dsimp; omega⟩).verts
+      dsimp; wr_omega⟩).verts
 
 private theorem lpRay_of_lt (I : Lemma107PlanarInput) {k : ℕ} (hk : k < I.K) :
     lpRay I k = I.P ⟨k, hk⟩ := dite_eq_left hk
@@ -252,17 +252,17 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
   let G := I.S.graph; let T := I.T; let M := T.map
   let g_fin : Fin I.s := ⟨I.c + Wall.lemma106L I.p + 1, bandStep_g_lt hn hc_room⟩
   have hg_lt : I.c + Wall.lemma106L I.p + 1 < I.s := g_fin.2
-  have hg_pos : 0 < g_fin.1 := by dsimp only [g_fin]; omega
-  have hr0_lt : I.c + 1 < I.s := lt_of_le_of_lt (by omega) hg_lt
+  have hg_pos : 0 < g_fin.1 := by dsimp only [g_fin]; wr_omega
+  have hr0_lt : I.c + 1 < I.s := lt_of_le_of_lt (by wr_omega) hg_lt
   let r0_fin : Fin I.s := ⟨I.c + 1, hr0_lt⟩
   have hr_pos : 0 < I.r := lemma107Planar_r_pos hn hr
   have hr2 : 2 ≤ I.r := by
     have hD : 1 ≤ wallBandStepD I.p := by
       unfold wallBandStepD bandStepD
-      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); omega
+      have := le_max_right I.p (Wall.lemma106L I.p + 8 * Wall.lemma106A I.p + 8); wr_omega
     have hmul : 1 * 10 ≤ wallBandStepD I.p * I.n := Nat.mul_le_mul hD hn
     have hr' : wallBandStepD I.p * I.n ≤ I.r := hr
-    omega
+    wr_omega
   -- Build nest cycle restriction `rc` on `buildOuterAnnulus_det` and `compactSocietyDet`.
   let F_g := T.fullTrace I.hR (I.hN.grounded g_fin) (I.hN.avoids_center g_fin)
   let Γ_g := T.posTrace F_g
@@ -339,8 +339,8 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
       rc (hP.1 a)
     exact ⟨hb, hbΩ, hsuf⟩
   have hbX0_eq : ∀ i : Fin I.r,
-      bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩) = pre.bX0 i := fun i => by
-    obtain ⟨hb, hmem, hsuf⟩ := hbRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩)
+      bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bX0 i := fun i => by
+    obtain ⟨hb, hmem, hsuf⟩ := hbRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩)
     have hrad := inp.hradX₀_eq i
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
@@ -350,8 +350,8 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     · exact pre.hbX0_suf i _ (hrad.symm ▸ hb) hgt
         (path_verts_getElem_congr hrad.symm hb (hrad.symm ▸ hb) ▸ hmem)
   have hbY0_eq : ∀ i : Fin I.r,
-      bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩) = pre.bY0 i := fun i => by
-    obtain ⟨hb, hmem, hsuf⟩ := hbRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)
+      bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩) = pre.bY0 i := fun i => by
+    obtain ⟨hb, hmem, hsuf⟩ := hbRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)
     have hrad := inp.hradY₀_eq i
     by_contra hne
     rcases lt_or_gt_of_ne hne with hlt | hgt
@@ -366,19 +366,19 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
       (path_verts_getElem_congr hja (hja.symm ▸ hb) hb ▸ hmem)
       (fun k hk hlt => path_verts_getElem_congr hja hk (hja ▸ hk) ▸ hsuf k (hja ▸ hk) hlt)
   -- The four boundary endpoints on `Ω_g`.
-  let x0 := (I.P (I.blk ⟨0, by simp [BandKind.blocks]; omega⟩)).verts.getD
-    (bRay (I.blk ⟨0, by simp [BandKind.blocks]; omega⟩)) 0
-  let xLast := (I.P (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; omega⟩)).verts.getD
-    (bRay (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; omega⟩)) 0
-  let yFirst := (I.P (I.blk ⟨I.r, by simp [BandKind.blocks]; omega⟩)).verts.getD
-    (bRay (I.blk ⟨I.r, by simp [BandKind.blocks]; omega⟩)) 0
-  let yLast := (I.P (I.blk ⟨2 * I.r - 1, by simp [BandKind.blocks]; omega⟩)).verts.getD
-    (bRay (I.blk ⟨2 * I.r - 1, by simp [BandKind.blocks]; omega⟩)) 0
+  let x0 := (I.P (I.blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+    (bRay (I.blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)) 0
+  let xLast := (I.P (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+    (bRay (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; wr_omega⟩)) 0
+  let yFirst := (I.P (I.blk ⟨I.r, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+    (bRay (I.blk ⟨I.r, by simp [BandKind.blocks]; wr_omega⟩)) 0
+  let yLast := (I.P (I.blk ⟨2 * I.r - 1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+    (bRay (I.blk ⟨2 * I.r - 1, by simp [BandKind.blocks]; wr_omega⟩)) 0
   have hpt_radX : ∀ (i : Fin I.r),
-      (I.P (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩)).verts.getD
-        (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩)) 0 =
+      (I.P (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+        (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩)) 0 =
       (inp.radX₀ i).verts[pre.bX0 i]'(Nat.lt_of_succ_lt (pre.hbX0 i)) := fun i => by
-    have hlt := (hbRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩)).1
+    have hlt := (hbRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩)).1
     rw [List.getD_eq_getElem _ _ hlt]
     have hrad := inp.hradX₀_eq i
     have hb1 := hbX0_eq i
@@ -386,10 +386,10 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     have hcongr := path_verts_getElem_congr hrad hlt' (by rw [← hrad]; exact hlt')
     simp only [hb1]; exact hcongr.symm
   have hpt_radY : ∀ (i : Fin I.r),
-      (I.P (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)).verts.getD
-        (bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)) 0 =
+      (I.P (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)).verts.getD
+        (bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)) 0 =
       (inp.radY₀ i).verts[pre.bY0 i]'(Nat.lt_of_succ_lt (pre.hbY0 i)) := fun i => by
-    have hlt := (hbRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)).1
+    have hlt := (hbRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)).1
     rw [List.getD_eq_getElem _ _ hlt]
     have hrad := inp.hradY₀_eq i
     have hb1 := hbY0_eq i
@@ -397,17 +397,17 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     have hcongr := path_verts_getElem_congr hrad hlt' (by rw [← hrad]; exact hlt')
     simp only [hb1]; exact hcongr.symm
   have hx0_pre : x0 = pre.x0_v := (hpt_radX ⟨0, hr_pos⟩).trans pre.hx0_v.symm
-  have hxLast_pre : xLast = (inp.radX₀ ⟨I.r - 1, by omega⟩).verts[pre.bX0 ⟨I.r - 1, by omega⟩]'(
-      Nat.lt_of_succ_lt (pre.hbX0 ⟨I.r - 1, by omega⟩)) := hpt_radX ⟨I.r - 1, by omega⟩
-  have hyFirst_pre : yFirst = (inp.radY₀ ⟨I.r - 1, by omega⟩).verts[pre.bY0 ⟨I.r - 1, by omega⟩]'(
-      Nat.lt_of_succ_lt (pre.hbY0 ⟨I.r - 1, by omega⟩)) := by
-    have hidx : (⟨I.r, by simp [BandKind.blocks]; omega⟩ : Fin (BandKind.planar.blocks * I.r)) =
-        ⟨2 * I.r - 1 - (I.r - 1), by simp [BandKind.blocks]; omega⟩ := Fin.ext (by dsimp; omega)
-    dsimp only [yFirst]; rw [hidx]; exact hpt_radY ⟨I.r - 1, by omega⟩
+  have hxLast_pre : xLast = (inp.radX₀ ⟨I.r - 1, by wr_omega⟩).verts[pre.bX0 ⟨I.r - 1, by wr_omega⟩]'(
+      Nat.lt_of_succ_lt (pre.hbX0 ⟨I.r - 1, by wr_omega⟩)) := hpt_radX ⟨I.r - 1, by wr_omega⟩
+  have hyFirst_pre : yFirst = (inp.radY₀ ⟨I.r - 1, by wr_omega⟩).verts[pre.bY0 ⟨I.r - 1, by wr_omega⟩]'(
+      Nat.lt_of_succ_lt (pre.hbY0 ⟨I.r - 1, by wr_omega⟩)) := by
+    have hidx : (⟨I.r, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * I.r)) =
+        ⟨2 * I.r - 1 - (I.r - 1), by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext (by dsimp; wr_omega)
+    dsimp only [yFirst]; rw [hidx]; exact hpt_radY ⟨I.r - 1, by wr_omega⟩
   have hyLast_pre : yLast = (inp.radY₀ ⟨0, hr_pos⟩).verts[pre.bY0 ⟨0, hr_pos⟩]'(
       Nat.lt_of_succ_lt (pre.hbY0 ⟨0, hr_pos⟩)) := by
-    have hidx : (⟨2 * I.r - 1, by simp [BandKind.blocks]; omega⟩ : Fin (BandKind.planar.blocks * I.r)) =
-        ⟨2 * I.r - 1 - 0, by simp [BandKind.blocks]; omega⟩ := Fin.ext rfl
+    have hidx : (⟨2 * I.r - 1, by simp [BandKind.blocks]; wr_omega⟩ : Fin (BandKind.planar.blocks * I.r)) =
+        ⟨2 * I.r - 1 - 0, by simp [BandKind.blocks]; wr_omega⟩ := Fin.ext rfl
     dsimp only [yLast]; rw [hidx]; exact hpt_radY ⟨0, hr_pos⟩
   have hpt_mem_Ω : ∀ a : Fin I.K, (I.P a).verts.getD (bRay a) 0 ∈ Ω_g := fun a => by
     obtain ⟨hb, hmem, _⟩ := hbRay a
@@ -417,13 +417,13 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
   have hyFirstΩ : yFirst ∈ Ω_g := hpt_mem_Ω _
   have hxLast_ne : xLast ≠ x0 := by
     intro heq
-    have h0 := List.getElem_mem (hbRay (I.blk ⟨0, by simp [BandKind.blocks]; omega⟩)).1
-    have h1 := List.getElem_mem (hbRay (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; omega⟩)).1
+    have h0 := List.getElem_mem (hbRay (I.blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩)).1
+    have h1 := List.getElem_mem (hbRay (I.blk ⟨I.r - 1, by simp [BandKind.blocks]; wr_omega⟩)).1
     have hx0_eq : x0 = _ := List.getD_eq_getElem _ _ (hbRay _).1
     have hx1_eq : xLast = _ := List.getD_eq_getElem _ _ (hbRay _).1
-    have hne : I.blk ⟨I.r - 1, by simp [BandKind.blocks]; omega⟩ ≠
-        I.blk ⟨0, by simp [BandKind.blocks]; omega⟩ := fun h => by
-      have := hblk.injective h; have := congrArg Fin.val this; dsimp at this; omega
+    have hne : I.blk ⟨I.r - 1, by simp [BandKind.blocks]; wr_omega⟩ ≠
+        I.blk ⟨0, by simp [BandKind.blocks]; wr_omega⟩ := fun h => by
+      have := hblk.injective h; have := congrArg Fin.val this; dsimp at this; wr_omega
     exact Set.disjoint_left.mp (hP.2.1 _ _ hne) (hx1_eq ▸ h1) (heq ▸ hx0_eq ▸ h0)
   have hord_Ω : (Ω_g.rotate (Ω_g.idxOf x0)).idxOf xLast <
       (Ω_g.rotate (Ω_g.idxOf x0)).idxOf yFirst := by
@@ -590,23 +590,23 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     rw [List.getD_eq_getElem _ _ (by simp [bRayL, a.2])]
     simp [bRayL, bRay, lpRay_of_lt I a.2]
   have hbX0L_get : ∀ j : Fin I.r,
-      bX0L.getD j.1 0 = bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; omega⟩) := fun j => by
+      bX0L.getD j.1 0 = bRay (I.blk ⟨j.1, by simp [BandKind.blocks]; wr_omega⟩) := fun j => by
     rw [List.getD_eq_getElem _ _ (by simp [bX0L, j.2])]
     simp only [bX0L, List.getElem_map, List.getElem_range]
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega)]; exact hbRayL_get _
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega)]; exact hbRayL_get _
   have hbY0L_get : ∀ j : Fin I.r,
-      bY0L.getD j.1 0 = bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; omega⟩) := fun j => by
+      bY0L.getD j.1 0 = bRay (I.blk ⟨2 * I.r - 1 - j.1, by simp [BandKind.blocks]; wr_omega⟩) := fun j => by
     rw [List.getD_eq_getElem _ _ (by simp [bY0L, j.2])]
     simp only [bY0L, List.getElem_map, List.getElem_range]
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega)]; exact hbRayL_get _
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega)]; exact hbRayL_get _
   have hx0_det : (lpRay I (lpBlk I 0)).verts.getD (bRayL.getD (lpBlk I 0) 0) 0 = x0 := by
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
   have hxLast_det : (lpRay I (lpBlk I (I.r - 1))).verts.getD (bRayL.getD (lpBlk I (I.r - 1)) 0) 0 = xLast := by
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
   have hyFirst_det : (lpRay I (lpBlk I I.r)).verts.getD (bRayL.getD (lpBlk I I.r) 0) 0 = yFirst := by
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
   have hyLast_det : (lpRay I (lpBlk I (2 * I.r - 1))).verts.getD (bRayL.getD (lpBlk I (2 * I.r - 1)) 0) 0 = yLast := by
-    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
+    rw [lpBlk_of_lt I (by simp [BandKind.blocks]; wr_omega), lpRay_of_lt I (I.blk _).2, hbRayL_get]
   have hdir_det : (if (Ω_raw.rotate (Ω_raw.idxOf x0)).idxOf xLast <
       (Ω_raw.rotate (Ω_raw.idxOf x0)).idxOf yFirst then F_g else M.toMap.reverseCycle F_g) =
       Γ_dir := by
@@ -660,13 +660,13 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     rw [hLj]
     have hQ := inp.hL_path _ (inp.hP_in_crop ⟨j, hj⟩).1
     have hlen := (pre.hcrop_P ⟨j, hj⟩).1
-    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hQ (by omega) (by omega)
+    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hQ (by wr_omega) (by wr_omega)
   have hPcrop_eq : (planarCropDet I).P_crop =
       ⟨List.ofFn fun i : Fin I.r =>
         pullPath rc.vInv rc.eInv ((letterPath I.L I.r 0 i.1).subpath
-          (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; omega⟩))
+          (bRay (I.blk ⟨i.1, by simp [BandKind.blocks]; wr_omega⟩))
           ((letterPath I.L I.r 0 i.1).verts.length - 1 -
-            bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; omega⟩)))⟩ := by
+            bRay (I.blk ⟨2 * I.r - 1 - i.1, by simp [BandKind.blocks]; wr_omega⟩)))⟩ := by
     rw [hPcrop_pre]; apply congrArg Transaction.mk; apply List.ext_getElem (by simp)
     intro j h1 _; have hj : j < I.r := by simpa using h1
     simp only [List.getElem_ofFn, inp.hP_paths_eq ⟨j, hj⟩, hbX0_eq ⟨j, hj⟩, hbY0_eq ⟨j, hj⟩]
@@ -689,7 +689,7 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     have hgA_eq : bRay a = pre.bR (pre.gA j) := by
       obtain ⟨cA, hcA⟩ := inp.hR_crop_isP (pre.gA j)
       obtain ⟨h0g, h0eq⟩ := pre.hgPref j 0 (Nat.zero_le _)
-      have hpos_r : 0 < (inp.R_crop (pre.gA j)).verts.length := by have := pre.hbR (pre.gA j); omega
+      have hpos_r : 0 < (inp.R_crop (pre.gA j)).verts.length := by have := pre.hbR (pre.gA j); wr_omega
       have hf1 : (I.Gd[j]).verts[0]'h0g = (I.Gd[j]).first := by
         unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem h0g]; rfl
       have hf2 : (inp.R_crop (pre.gA j)).verts[0]'hpos_r = (inp.R_crop (pre.gA j)).first := by
@@ -699,12 +699,12 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     have hgB_eq : bRay b = pre.bR (pre.gB j) := by
       obtain ⟨cB, hcB⟩ := inp.hR_crop_isP (pre.gB j)
       obtain ⟨h0g, h0eq⟩ := pre.hgSuff j 0 (Nat.zero_le _)
-      have hpos_r : 0 < (inp.R_crop (pre.gB j)).verts.length := by have := pre.hbR (pre.gB j); omega
+      have hpos_r : 0 < (inp.R_crop (pre.gB j)).verts.length := by have := pre.hbR (pre.gB j); wr_omega
       have hlen_g := pre.hgLen j
-      have hlt_last : (I.Gd[j]).verts.length - 1 - 0 < (I.Gd[j]).verts.length := by omega
+      have hlt_last : (I.Gd[j]).verts.length - 1 - 0 < (I.Gd[j]).verts.length := by wr_omega
       have hl1 : (I.Gd[j]).verts[(I.Gd[j]).verts.length - 1 - 0]'hlt_last = (I.Gd[j]).last := by
         unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-          List.getElem?_eq_getElem (by omega)]; rfl
+          List.getElem?_eq_getElem (by wr_omega)]; rfl
       have hf2 : (inp.R_crop (pre.gB j)).verts[0]'hpos_r = (inp.R_crop (pre.gB j)).first := by
         unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem hpos_r]; rfl
       have hb_cB : b = cB := hray_uniq b cB (by rw [← hlb, ← hl1, h0eq, hf2, hcB])
@@ -725,7 +725,7 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
     have hb2 : bRayL.getD (I.gpairs[j.1]'(inp.hGd_len ▸ j.2)).2 0 = bRay b := by
       rw [hb_eq]; exact hbRayL_get ⟨_, h2⟩
     rw [hb1, hb2]
-    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hQ (by omega) (by omega)
+    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hQ (by wr_omega) (by wr_omega)
   -- 6. `mCI0` characterization.
   have hmCI0_spec : (planarCropDet I).mCI0.length = rc.S_g.graph.n ∧
       ∀ u < rc.S_g.graph.n, (planarCropDet I).mCI0.getD u 0 ≠ 0 ↔
@@ -734,7 +734,7 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
           (pre.hN_off.avoids_center ⟨0, by simp [Wall.lemma106L]⟩))).verts ∨
         u ∈ (rc.C_sub ⟨I.c + 1, by
           have hLpos : 0 < Wall.lemma106L I.p := by simp [Wall.lemma106L]
-          change I.c + 1 < I.c + Wall.lemma106L I.p + 1; omega⟩).verts := by
+          change I.c + 1 < I.c + Wall.lemma106L I.p + 1; wr_omega⟩).verts := by
     let sideInR0 := lcSideMaskDet M.toMap F_r0 T.centerFlag
     have hsideR0_disk : ∀ z : Fin M.F, sideInR0.getD z.1 0 = 1 ↔ T.onDiskSide F_r0 z := fun z =>
       (lcSideMaskDet_getD_eq_one M.toMap F_r0 T.centerFlag z).trans ⟨fun h => h.symm, fun h => h.symm⟩
@@ -768,7 +768,7 @@ theorem planarCropDet_cert (I : Lemma107PlanarInput) (hpre : I.Pre lemma107Plana
       rw [show rc.S_g = compactSocietyDet G vMask_g eMask_g Ω_g from hD_S_eq.symm]; rfl
     let r0_sub : Fin g_fin.1 := ⟨I.c + 1, by
       have hLpos : 0 < Wall.lemma106L I.p := by simp [Wall.lemma106L]
-      dsimp only [g_fin]; omega⟩
+      dsimp only [g_fin]; wr_omega⟩
     have hpm := pullVertMask_closedInner_iff T I.hR hCyl I.arcChoice I.hN g_fin rc r0_sub
       hkeptV_len hcomp.2.1 hinV_r0
     rw [hcr_eq]; dsimp only; rw [lpRing, dite_eq_left hr0_lt]

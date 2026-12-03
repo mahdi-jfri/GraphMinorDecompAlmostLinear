@@ -74,14 +74,14 @@ lemma refShallowWordsB_mono {w a b : ℕ} (h : a ≤ b) :
   unfold refShallowWordsB
   have h1 := Nat.mul_le_mul_right (3 * w + 3 + 4) (Nat.mul_le_mul_left 3 h)
   have h2 := Nat.mul_le_mul_right (14 + 7 * (3 * w + 3)) (Nat.mul_le_mul_left 2 h)
-  omega
+  wr_omega
 
 /-- The space holds `(b + 1) (3w + 4)`, the cost of the lean call. -/
 lemma refShallowWordsB_ge (w b : ℕ) :
     (b + 1) * (3 * w + 4) ≤ refShallowWordsB w b ∧ 9 * w + 9 ≤ refShallowWordsB w b ∧
       b * (9 * w + 9) ≤ refShallowWordsB w b := by
   unfold refShallowWordsB
-  refine ⟨by nlinarith, by omega, by nlinarith⟩
+  refine ⟨by wr_nlinarith, by wr_omega, by wr_nlinarith⟩
 
 end RefTorsoPhaseSizes
 
@@ -226,7 +226,7 @@ noncomputable def refTorsoPhaseSpec (ws : ℕ) (C : ℕ → ℕ) (C' : ℕ) : Sp
 /-- The words of a graph: `n`, `m` and two words per edge. -/
 lemma refGraph_encode_length (G : Graph) : G.encode.length = 2 * G.m + 2 := by
   simp [Graph.encode, encPairs, Graph.m]
-  omega
+  wr_omega
 
 /-- Two blocks, one right after the other, make one block. -/
 lemma refBlock_cat {a b n k : ℕ} (h : b = a + n) :
@@ -247,14 +247,14 @@ lemma refTorsoScr_split {hp pRawA pRawB pCnt pHead pBuf pSeen nX capRaw : ℕ}
         Assn.block pHead (nX + 1) * Assn.block pBuf capRaw * Assn.block pSeen nX =
       Assn.block (hp + (2 + 2 * capRaw)) (refTorsoScrWords nX capRaw) := by
   rw [refBlock_cat (a := pRawA) (b := pRawB) (n := capRaw) (k := capRaw) h2,
-    refBlock_cat (a := pRawA) (b := pCnt) (n := capRaw + capRaw) (k := nX) (by omega),
-    refBlock_cat (a := pRawA) (b := pHead) (n := capRaw + capRaw + nX) (k := nX + 1) (by omega),
+    refBlock_cat (a := pRawA) (b := pCnt) (n := capRaw + capRaw) (k := nX) (by wr_omega),
+    refBlock_cat (a := pRawA) (b := pHead) (n := capRaw + capRaw + nX) (k := nX + 1) (by wr_omega),
     refBlock_cat (a := pRawA) (b := pBuf) (n := capRaw + capRaw + nX + (nX + 1)) (k := capRaw)
-      (by omega),
+      (by wr_omega),
     refBlock_cat (a := pRawA) (b := pSeen) (n := capRaw + capRaw + nX + (nX + 1) + capRaw)
-      (k := nX) (by omega)]
+      (k := nX) (by wr_omega)]
   unfold refTorsoScrWords
-  congr 1 <;> omega
+  congr 1 <;> wr_omega
 
 /-- The scratch of the torso phase splits into the graph, the six arrays of `refExtractTorso`,
 the shallow space `S` and the lookup space `L`. -/
@@ -266,24 +266,24 @@ lemma refTorsoPhase_split {hp pRawA pRawB pCnt pHead pBuf pSeen hs nX capRaw S L
       Assn.block hp (2 + 2 * capRaw) * Assn.block pRawA capRaw * Assn.block pRawB capRaw *
       Assn.block pCnt nX * Assn.block pHead (nX + 1) * Assn.block pBuf capRaw *
       Assn.block pSeen nX * Assn.block hs S * Assn.block (hs + S) L := by
-  rw [refBlock_cat (a := hp) (b := pRawA) (n := 2 + 2 * capRaw) (k := capRaw) (by omega),
-    refBlock_cat (a := hp) (b := pRawB) (n := 2 + 2 * capRaw + capRaw) (k := capRaw) (by omega),
+  rw [refBlock_cat (a := hp) (b := pRawA) (n := 2 + 2 * capRaw) (k := capRaw) (by wr_omega),
+    refBlock_cat (a := hp) (b := pRawB) (n := 2 + 2 * capRaw + capRaw) (k := capRaw) (by wr_omega),
     refBlock_cat (a := hp) (b := pCnt) (n := 2 + 2 * capRaw + capRaw + capRaw) (k := nX)
-      (by omega),
+      (by wr_omega),
     refBlock_cat (a := hp) (b := pHead) (n := 2 + 2 * capRaw + capRaw + capRaw + nX)
-      (k := nX + 1) (by omega),
+      (k := nX + 1) (by wr_omega),
     refBlock_cat (a := hp) (b := pBuf) (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1))
-      (k := capRaw) (by omega),
+      (k := capRaw) (by wr_omega),
     refBlock_cat (a := hp) (b := pSeen)
-      (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1) + capRaw) (k := nX) (by omega),
+      (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1) + capRaw) (k := nX) (by wr_omega),
     refBlock_cat (a := hp) (b := hs)
-      (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1) + capRaw + nX) (k := S) (by omega),
+      (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1) + capRaw + nX) (k := S) (by wr_omega),
     refBlock_cat (a := hp) (b := hs + S)
       (n := 2 + 2 * capRaw + capRaw + capRaw + nX + (nX + 1) + capRaw + nX + S) (k := L)
-      (by omega)]
+      (by wr_omega)]
   unfold refTorsoScrWords
   congr 1
-  omega
+  wr_omega
 
 /-- The space after the end `e` of `D_s` splits into the lookup arrays and a rest. -/
 lemma refLookup_split {e c nX bb R : ℕ} (h : c + c + c + nX + c * bb ≤ R) :
@@ -292,14 +292,14 @@ lemma refLookup_split {e c nX bb R : ℕ} (h : c + c + c + nX + c * bb ≤ R) :
       Assn.block (e + c + c + c) nX * Assn.block (e + c + c + c + nX) (c * bb) *
       Assn.block (e + c + c + c + nX + c * bb) (R - (c + c + c + nX + c * bb)) := by
   rw [refBlock_cat (a := e) (b := e + c) (n := c) (k := c) rfl,
-    refBlock_cat (a := e) (b := e + c + c) (n := c + c) (k := c) (by omega),
-    refBlock_cat (a := e) (b := e + c + c + c) (n := c + c + c) (k := nX) (by omega),
+    refBlock_cat (a := e) (b := e + c + c) (n := c + c) (k := c) (by wr_omega),
+    refBlock_cat (a := e) (b := e + c + c + c) (n := c + c + c) (k := nX) (by wr_omega),
     refBlock_cat (a := e) (b := e + c + c + c + nX) (n := c + c + c + nX) (k := c * bb)
-      (by omega),
+      (by wr_omega),
     refBlock_cat (a := e) (b := e + c + c + c + nX + c * bb) (n := c + c + c + nX + c * bb)
-      (k := R - (c + c + c + nX + c * bb)) (by omega)]
+      (k := R - (c + c + c + nX + c * bb)) (by wr_omega)]
   congr 1
-  omega
+  wr_omega
 
 /-- The sizes of the torso phase: the lean budget, the shallow space, the capacity of `D_s`, and
 the costs and word bounds of the shallow and lookup calls, all bounded through
@@ -320,16 +320,16 @@ lemma refTorsoPhase_bounds {M w nX capRaw : ℕ} {G : Graph} {C : ℕ → ℕ} {
   have hlb : leanBudget (C (w + 2)) C' G ≤ refTorsoBud M nX capRaw := by
     unfold leanBudget refTorsoBud
     rw [hGn]
-    exact Nat.add_le_add (Nat.mul_le_mul hCM le_rfl) (Nat.mul_le_mul hC'M (by omega))
+    exact Nat.add_le_add (Nat.mul_le_mul hCM le_rfl) (Nat.mul_le_mul hC'M (by wr_omega))
   have hlbM : leanBudget M M G ≤ refTorsoBud M nX capRaw := by
     unfold leanBudget refTorsoBud
     rw [hGn]
-    exact Nat.add_le_add le_rfl (Nat.mul_le_mul le_rfl (by omega))
-  set b := refTorsoBud M nX capRaw with hb
-  set bs := 9 * w + 9 with hbs
+    exact Nat.add_le_add le_rfl (Nat.mul_le_mul le_rfl (by wr_omega))
+  wr_set b := refTorsoBud M nX capRaw with hb
+  wr_set bs := 9 * w + 9 with hbs
   have hsp : refShallowSpace M w G ≤ refShallowWordsB w b := by
     rw [refShallowSpace_eq_wordsB]; exact refShallowWordsB_mono hlbM
-  have hcapB : capOut ≤ 4 * b := by omega
+  have hcapB : capOut ≤ 4 * b := by wr_omega
   have hcapbb : capOut * (bs * bs) ≤ 4 * b * (bs * bs) := Nat.mul_le_mul_right _ hcapB
   obtain ⟨hS1, hS2, hS3⟩ := refShallowWordsB_ge w b
   have hP : refTorsoPhaseWords M w nX capRaw =
@@ -338,26 +338,26 @@ lemma refTorsoPhase_bounds {M w nX capRaw : ℕ} {G : Graph} {C : ℕ → ℕ} {
   have hb1 : capRaw + 1 ≤ b := by
     have h1 : capRaw + 1 ≤ M * (capRaw + 1) := Nat.le_mul_of_pos_left _ hM1
     have h2 : b = M * (nX + 1) + M * (capRaw + 1) := rfl
-    omega
+    wr_omega
   have hlbS : (leanBudget (C (w + 2)) C' G + 1) * (3 * w + 4) ≤ (b + 1) * (3 * w + 4) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have hbs1 : 1 ≤ bs := by omega
+    Nat.mul_le_mul_right _ (by wr_omega)
+  have hbs1 : 1 ≤ bs := by wr_omega
   have hcbs : capOut * bs ≤ capOut * (bs * bs) :=
     Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_left _ hbs1)
   have hmsbb : (ms + capOut) * (bs * bs + 1) ≤ 8 * b * (bs * bs) + 8 * b := by
-    have h1 : ms + capOut ≤ 8 * b := by omega
+    have h1 : ms + capOut ≤ 8 * b := by wr_omega
     calc (ms + capOut) * (bs * bs + 1) ≤ 8 * b * (bs * bs + 1) := Nat.mul_le_mul_right _ h1
       _ = 8 * b * (bs * bs) + 8 * b := by ring
   have hmbs : G.m * (bs + 1) ≤ b * bs + capRaw := by
     have h1 : G.m * (bs + 1) ≤ capRaw * (bs + 1) := Nat.mul_le_mul_right _ hGm
-    have h2 : capRaw * bs ≤ b * bs := Nat.mul_le_mul_right _ (by omega)
+    have h2 : capRaw * bs ≤ b * bs := Nat.mul_le_mul_right _ (by wr_omega)
     have h3 : capRaw * (bs + 1) = capRaw * bs + capRaw := by ring
-    omega
+    wr_omega
   have hb4 : 4 * b * (bs * bs) = 4 * (b * (bs * bs)) := by ring
   have hb8 : 8 * b * (bs * bs) = 8 * (b * (bs * bs)) := by ring
   have hbsS : b * bs ≤ refShallowWordsB w b := by rw [hbs]; exact hS3
-  have hbsb : bs ≤ b * bs := Nat.le_mul_of_pos_left _ (by omega)
-  refine ⟨hsp, hcapB, hcapbb, by omega, by omega, by omega⟩
+  have hbsb : bs ≤ b * bs := Nat.le_mul_of_pos_left _ (by wr_omega)
+  refine ⟨hsp, hcapB, hcapbb, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## The proof -/
 
@@ -399,32 +399,32 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   sep_step -- hs
   sep_apply (show Assn.block hp (refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw) = _
     from refTorsoPhase_split hpRawA hpRawB hpCnt hpHead hpBuf hpSeen hhs)
-  have hw1 : d.t.xToV.length + 3 * d.t.base.capRaw + 32 < 2 ^ ws := by omega
-  have hw2 : pRawA + d.t.base.capRaw ≤ 2 ^ ws := by omega
-  have hw3 : pRawB + d.t.base.capRaw ≤ 2 ^ ws := by omega
-  have hw4 : hp + 2 + 2 * d.t.base.capRaw < 2 ^ ws := by omega
+  have hw1 : d.t.xToV.length + 3 * d.t.base.capRaw + 32 < 2 ^ ws := by wr_omega
+  have hw2 : pRawA + d.t.base.capRaw ≤ 2 ^ ws := by wr_omega
+  have hw3 : pRawB + d.t.base.capRaw ≤ 2 ^ ws := by wr_omega
+  have hw4 : hp + 2 + 2 * d.t.base.capRaw < 2 ^ ws := by wr_omega
   sep_step from d.t with hGn hGm hsimp hadj
   sep_step -- lenG
   have hlenE : G.encode.length = lenG := by rw [hlenG, refGraph_encode_length]
   have hlbM : leanBudget d.M d.M G ≤ refTorsoBud d.M d.t.xToV.length d.t.base.capRaw := by
     unfold leanBudget refTorsoBud
     rw [hGn]
-    exact Nat.add_le_add le_rfl (Nat.mul_le_mul le_rfl (by omega))
+    exact Nat.add_le_add le_rfl (Nat.mul_le_mul le_rfl (by wr_omega))
   have hspace : refShallowSpace d.M d.w G ≤
       refShallowWordsB d.w (refTorsoBud d.M d.t.xToV.length d.t.base.capRaw) := by
     rw [refShallowSpace_eq_wordsB]
     exact refShallowWordsB_mono hlbM
   sep_apply (refBlock_split_le (a := hs) hspace)
   have htwG := htw G hGn hsimp hadj
-  have hb1 : hp + G.encode.length < 2 ^ ws := by rw [refGraph_encode_length]; omega
-  have hb2 : hs + refShallowSpace d.M d.w G + 256 < 2 ^ ws := by omega
-  have hb3 : refShallowSpace d.M d.w G + 3 * d.w + 256 < 2 ^ ws := by omega
+  have hb1 : hp + G.encode.length < 2 ^ ws := by rw [refGraph_encode_length]; wr_omega
+  have hb2 : hs + refShallowSpace d.M d.w G + 256 < 2 ^ ws := by wr_omega
+  have hb3 : refShallowSpace d.M d.w G + 3 * d.w + 256 < 2 ^ ws := by wr_omega
   sep_step from (⟨d.w, d.M, G⟩ : RefShallowIn) with hlenE' hK1 hKle hms1 hms4 hmsc hcap4 hroot
     hhpo hpoE hEnd1 hEnd2 hTD
   sep_step -- cap
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hcap
   subst hcap
-  have hw9 : 9 * d.w + 9 < 2 ^ ws := by omega
+  have hw9 : 9 * d.w + 9 < 2 ^ ws := by wr_omega
   sep_step -- bs
   subst hbs
   sep_step -- pBotOrd
@@ -439,18 +439,18 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
       3 * (4 * refTorsoBud d.M d.t.xToV.length d.t.base.capRaw) + d.t.xToV.length +
         4 * refTorsoBud d.M d.t.xToV.length d.t.base.capRaw * ((9 * d.w + 9) * (9 * d.w + 9)) :=
     rfl
-  have hspE : hpEnd ≤ hs + refShallowSpace d.M d.w G := by omega
+  have hspE : hpEnd ≤ hs + refShallowSpace d.M d.w G := by wr_omega
   clear hlenE' hlbM htwG hb1 hb2 hb3 hw1 hw2 hw3 hw4 htw hcan hbase hmark
   generalize hBudE : refTorsoBud d.M d.t.xToV.length d.t.base.capRaw = Bud at *
   generalize hSBE : refShallowWordsB d.w Bud = SB at *
   generalize hLWE : refTorsoLookupWords d.w d.t.xToV.length Bud = LW at *
   generalize hspE' : refShallowSpace d.M d.w G = sp at *
   sep_apply (refBlock_cat (a := hpEnd) (b := hs + sp) (n := hs + sp - hpEnd) (k := SB - sp)
-    (by omega))
+    (by wr_omega))
   sep_apply (refBlock_cat (a := hpEnd) (b := hs + SB) (n := hs + sp - hpEnd + (SB - sp)) (k := LW)
-    (by omega))
+    (by wr_omega))
   sep_apply (refLookup_split (e := hpEnd) (c := cap) (nX := d.t.xToV.length)
-    (bb := (9 * d.w + 9) * (9 * d.w + 9)) (R := hs + sp - hpEnd + (SB - sp) + LW) (by omega))
+    (bb := (9 * d.w + 9) * (9 * d.w + 9)) (R := hs + sp - hpEnd + (SB - sp) + LW) (by wr_omega))
   sep_apply (show Assn.block (hpEnd + cap + cap + cap) d.t.xToV.length =
     Assn.block (hpEnd + cap + cap + cap) G.n by rw [hGn])
   have hTD' := hTD
@@ -459,21 +459,21 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
   sep_apply (show Assn.list pOutHdr [D_out.tree.root.1, ms, cap, pOutPar, pOutPar + cap,
       pOutPar + cap + cap, pOutPar + cap + cap + cap, pOutPar + cap + cap + cap + cap, hpEnd] =
     Assn.list pOutHdr (refShallowHdr D_out.tree.root.1 ms cap pOutPar hpEnd) from rfl)
-  have hcard : ∀ x, (D_out.bag x).card ≤ 9 * d.w + 9 := fun x => by have := hwid x; omega
+  have hcard : ∀ x, (D_out.bag x).card ≤ 9 * d.w + 9 := fun x => by have := hwid x; wr_omega
   have hwL : refLookupWords ⟨G, ms, D_out, hD, cap, 9 * d.w + 9, out, pOutPar, hpEnd⟩ < 2 ^ ws := by
-    unfold refLookupWords; dsimp only; omega
-  have hb4 : hpEnd + cap < 2 ^ ws := by omega
-  have hb5 : hpEnd + cap + cap < 2 ^ ws := by omega
+    unfold refLookupWords; dsimp only; wr_omega
+  have hb4 : hpEnd + cap < 2 ^ ws := by wr_omega
+  have hb5 : hpEnd + cap + cap < 2 ^ ws := by wr_omega
   sep_step from (⟨G, ms, D_out, hD, cap, 9 * d.w + 9, out, pOutPar, hpEnd⟩ : RefLookupIn)
     with hvalid hok
   have hsE : hs = refTorsoHs hp d.t.xToV.length d.t.base.capRaw := by
-    unfold refTorsoHs; rw [hScr]; omega
+    unfold refTorsoHs; rw [hScr]; wr_omega
   sep_apply (refTorsoScr_split hpRawA hpRawB hpCnt hpHead hpBuf hpSeen)
   sep_apply (show Assn.list pOutHdr (refShallowHdr D_out.tree.root.1 ms cap pOutPar hpEnd) =
     Assn.list pOutHdr [D_out.tree.root.1, ms, cap, pOutPar, pOutPar + cap, pOutPar + cap + cap,
       pOutPar + cap + cap + cap, pOutPar + cap + cap + cap + cap, hpEnd] from rfl)
   have hpLEb : hpEnd + cap + cap + cap + d.t.xToV.length + cap * ((9 * d.w + 9) * (9 * d.w + 9)) ≤
-      hp + refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw := by omega
+      hp + refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw := by wr_omega
   sep_apply (show Assn.block
       (hpEnd + cap + cap + cap + d.t.xToV.length + cap * ((9 * d.w + 9) * (9 * d.w + 9)))
       (hs + sp - hpEnd + (SB - sp) + LW -
@@ -481,7 +481,7 @@ theorem refTorsoPhase_meets {ws : ℕ} {prog : Program} {f torsoP shallowP looku
     Assn.block (hpEnd + cap + cap + cap + d.t.xToV.length + cap * ((9 * d.w + 9) * (9 * d.w + 9)))
       (hp + refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw -
         (hpEnd + cap + cap + cap + d.t.xToV.length + cap * ((9 * d.w + 9) * (9 * d.w + 9)))) from
-    congrArg _ (by omega))
+    congrArg _ (by wr_omega))
   have hEndS : hpEnd ≤ hs + refShallowSpace d.M d.w G := by rw [hspE']; exact hspE
   subst hsE
   have hKs := Nat.mul_le_mul_left Ks hcostS
@@ -516,24 +516,24 @@ theorem refTorsoPhase_meetsO (Kt Ks Kl : ℕ) :
   refine ⟨Kt + 2 * Ks + 4 * Kl + 150, fun hf hKt hKs hKl =>
     (refTorsoPhase_meets hf hKt hKs hKl).withCost_mono fun d _ => ?_⟩
   unfold refTorsoPhaseCost
-  set A := d.t.base.order.length *
+  wr_set A := d.t.base.order.length *
     (clMaxVerts d.t.base.c d.t.base.ell * clMaxVerts d.t.base.c d.t.base.ell + 1)
-  set P := refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw
+  wr_set P := refTorsoPhaseWords d.M d.w d.t.xToV.length d.t.base.capRaw
   have hP : d.t.xToV.length + d.t.base.capRaw ≤ P := by
     have : P = (2 + 2 * d.t.base.capRaw) + refTorsoScrWords d.t.xToV.length d.t.base.capRaw +
       refShallowWordsB d.w (refTorsoBud d.M d.t.xToV.length d.t.base.capRaw) +
       refTorsoLookupWords d.w d.t.xToV.length (refTorsoBud d.M d.t.xToV.length d.t.base.capRaw) :=
       rfl
     unfold refTorsoScrWords at this
-    omega
+    wr_omega
   have h1 : Kt * (A + d.t.xToV.length + d.t.base.capRaw + 1) ≤ Kt * (A + P + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
-  have h2 : Ks * (2 * P + 1) ≤ 2 * Ks * (A + P + 1) := by nlinarith
-  have h3 : Kl * (4 * P + 1) ≤ 4 * Kl * (A + P + 1) := by nlinarith
-  have h4 : 150 ≤ 150 * (A + P + 1) := by nlinarith
+    Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Ks * (2 * P + 1) ≤ 2 * Ks * (A + P + 1) := by wr_nlinarith
+  have h3 : Kl * (4 * P + 1) ≤ 4 * Kl * (A + P + 1) := by wr_nlinarith
+  have h4 : 150 ≤ 150 * (A + P + 1) := by wr_nlinarith
   have hR : (Kt + 2 * Ks + 4 * Kl + 150) * (A + P + 1) = Kt * (A + P + 1) + 2 * Ks * (A + P + 1) +
       4 * Kl * (A + P + 1) + 150 * (A + P + 1) := by ring
-  omega
+  wr_omega
 
 end RefTorsoPhase
 

@@ -32,31 +32,31 @@ lemma l107CylCore_peel_cost_le {F topLen mLen sphLen : ℕ}
     markCycleFlagsCost traceSideScanCost alignCycleBySideCost
     collectKeptFlagsCost copyPeeledTablesCost rewirePeelT1Cost
     l107LiftCycleCost l107CopyComposeCost
-  omega
+  wr_omega
 
 lemma l107CylCore_peel_scratch_le {F topLen mLen sphLen : ℕ}
     (hF : 4 * F + 1 ≤ sphLen) (htop : topLen ≤ sphLen) (hm : mLen ≤ sphLen) :
     l107PeelTwoScratch F topLen mLen ≤ 10 * sphLen := by
-  unfold l107PeelTwoScratch; omega
+  unfold l107PeelTwoScratch; wr_omega
 
 lemma l107CylCore_top_m_le {G : Graph} {n : ℕ} (B : BandSphere G n) (m : ℕ) (hm : m ≤ 3 * n) :
     ((B.Γ (BandSphere.top n)).map Fin.val).length ≤ B.words.length ∧
     (L107PeelInput.mCycWords ⟨G, n, B, m, hm⟩).length ≤ B.words.length := by
   have hplen := B.sphParts_length
   have htopIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (BandSphere.top n).1 < B.parts.length := by
-    simp [BandSphere.top]; omega
+    simp [BandSphere.top]; wr_omega
   have htop : ((B.Γ (BandSphere.top n)).map Fin.val).length ≤ B.words.length := by
     have h := partStart_add_le B.parts htopIdx
     rw [B.sphParts_getD_Γ (BandSphere.top n)] at h
-    change _ ≤ (encParts B.parts).length; omega
+    change _ ≤ (encParts B.parts).length; wr_omega
   have hmL : (L107PeelInput.mCycWords ⟨G, n, B, m, hm⟩).length ≤ B.words.length := by
     by_cases h0 : m = 0
     · simp [L107PeelInput.mCycWords, h0]
-    · have hmIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) < B.parts.length := by omega
+    · have hmIdx : 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1) < B.parts.length := by wr_omega
       have h := partStart_add_le B.parts hmIdx
-      rw [B.sphParts_getD_Γ ⟨m - 1, by omega⟩] at h
+      rw [B.sphParts_getD_Γ ⟨m - 1, by wr_omega⟩] at h
       simp only [L107PeelInput.mCycWords, h0, ↓reduceDIte]
-      change _ ≤ (encParts B.parts).length; omega
+      change _ ≤ (encParts B.parts).length; wr_omega
   exact ⟨htop, hmL⟩
 
 /-! ## 2. Domain preconditions for `l107ChildCylBuildMaps` -/
@@ -64,25 +64,25 @@ lemma l107CylCore_top_m_le {G : Graph} {n : ℕ} (B : BandSphere G n) (m : ℕ) 
 lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     {w : ℕ} (hw : s.S.graph.n + 1 < 2 ^ w)
     {otn : List ℕ}
-    (hotn : L107PeelOtnValid ⟨s.S.graph, s.n, s.d.sph s.o, s.m, by have := s.hmq; omega⟩ otn)
-    (chData : (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; omega)
+    (hotn : L107PeelOtnValid ⟨s.S.graph, s.n, s.d.sph s.o, s.m, by have := s.hmq; wr_omega⟩ otn)
+    (chData : (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
       (setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o))
       (setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o)) (s.d.rev s.o)
       (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
       (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
       (l107ChildTracedMap (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
         (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
-        ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; omega)).1
-        ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; omega),
+        ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; wr_omega)).1
+        ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; wr_omega),
           setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o),
           setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o),
-          ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; omega)).1⟩
-        ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; omega)))) :
+          ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; wr_omega)).1⟩
+        ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; wr_omega)))) :
     let B := s.d.sph s.o
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let nV := s.S.graph.n
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let vInv := List.ofFn fun v : Fin nV => l107ChildVInv vList v.1
@@ -94,7 +94,7 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     let mCyc := L107PeelInput.mCycWords ⟨s.S.graph, s.n, B, s.m, hm⟩
     let bdryKs := l107ChildBdryKs (B.l107PeelOrdCells s.m hm).length (B.l107PeelIsInt s.m hm)
     let bdryCells : List Cell := bdryKs.map fun j =>
-      chData.ch.R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← B.l107PeelOrdCells_length s.m hm]; have := j.2; omega)
+      chData.ch.R_c.cells[j.1 + 1]'(by rw [chData.hRc_len, ← B.l107PeelOrdCells_length s.m hm]; have := j.2; wr_omega)
     let bdryFaces : Fin bdryCells.length → Fin R_c_map.F := fun p =>
       let j := bdryKs[p.1]'(by simpa [bdryCells] using p.2)
       ⟨((B.l107PeelOrdCells s.m hm)[j.1]'j.2).face, B.l107PeelOrdCells_face_lt s.m hm j⟩
@@ -144,10 +144,10 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     by_cases h0 : s.m = 0
     · obtain ⟨y, hy⟩ := htr_lab M_c B.l107Peel0Map (by simp [M_c, BandSphere.l107PeelMap, h0]) z
       rw [hy] at hl; exact B.nodes_lt v ⟨B.l107Peel0Kept[y.1]'y.2, hl⟩
-    · obtain ⟨y, hy⟩ := htr_lab M_c (B.l107Peel2Map s.m (by omega))
+    · obtain ⟨y, hy⟩ := htr_lab M_c (B.l107Peel2Map s.m (by wr_omega))
         (by simp [M_c, BandSphere.l107PeelMap, h0]) z
       rw [hy] at hl
-      exact B.nodes_lt v ⟨(B.l107Peel1Kept s.m (by omega))[(B.l107Peel2Kept s.m (by omega))[y.1]'y.2], hl⟩
+      exact B.nodes_lt v ⟨(B.l107Peel1Kept s.m (by wr_omega))[(B.l107Peel2Kept s.m (by wr_omega))[y.1]'y.2], hl⟩
   have hrelabel : ((nodeMapLabEnc M_c).map fun c => if c = 0 then 0 else vInv.getD (c - 1) 0 + 1) =
       nodeMapLabEnc R_c_map := by
     symm
@@ -163,7 +163,7 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
       dsimp only [vInv]; rw [List.getD_eq_getElem _ 0 (by simp [hv']), List.getElem_ofFn]
     rw [heq]
     have hle : l107ChildVInv vList v ≤ vList.length := List.idxOf_le_length
-    omega
+    wr_omega
   have htop_lt : ∀ z ∈ topCyc, z < (nodeMapLabEnc B.M).length := fun z hz => by
     rw [nodeMapLabEnc_length]
     obtain ⟨x, _, rfl⟩ := List.mem_map.mp hz
@@ -178,18 +178,18 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
       partStart B.parts 2 + B.ports.length ≤ B.words.length ∧
       (B.words.drop (partStart B.parts 2)).take B.ports.length = B.ports := fun _ => by
     have hplen := B.sphParts_length
-    have h2 : 2 < B.parts.length := by omega
+    have h2 : 2 < B.parts.length := by wr_omega
     have hparts_le : B.parts.length + 2 ≤ B.words.length := by
       unfold BandSphere.words encParts; simp [partStarts_length]
     have hadd := partStart_add_le B.parts h2
     rw [B.sphParts_getD_ports] at hadd
     have hsucc := partStart_succ B.parts h2
     rw [B.sphParts_getD_ports] at hsucc
-    have hs3 : B.words.getD 3 0 = partStart B.parts 2 := encParts_getD_start B.parts (by omega)
-    have hs4 : B.words.getD 4 0 = partStart B.parts 3 := encParts_getD_start B.parts (by omega)
+    have hs3 : B.words.getD 3 0 = partStart B.parts 2 := encParts_getD_start B.parts (by wr_omega)
+    have hs4 : B.words.getD 4 0 = partStart B.parts 3 := encParts_getD_start B.parts (by wr_omega)
     have hsl := l107_sph_slice_part B h2
     rw [B.sphParts_getD_ports] at hsl
-    refine ⟨by omega, hs3, by rw [hs4, hsucc], hadd, hsl⟩
+    refine ⟨by wr_omega, hs3, by rw [hs4, hsucc], hadd, hsl⟩
   have hmne_lt : s.m ≠ 0 → ∀ z ∈ mCyc, z < (nodeMapLabEnc B.M).length := fun hne z hz => by
     rw [nodeMapLabEnc_length]
     simp only [mCyc, L107PeelInput.mCycWords, hne, ↓reduceDIte] at hz
@@ -201,8 +201,8 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     split_ifs with h0
     · rfl
     · simp only [mCyc, L107PeelInput.mCycWords, h0, ↓reduceDIte]
-      exact traceLabels_eq_map B.M (B.Γ ⟨s.m - 1, by omega⟩) (fun z hz => by
-        obtain ⟨⟨u, _, hzu⟩, _⟩ := B.Γ_lab ⟨s.m - 1, by omega⟩ z hz
+      exact traceLabels_eq_map B.M (B.Γ ⟨s.m - 1, by wr_omega⟩) (fun z hz => by
+        obtain ⟨⟨u, _, hzu⟩, _⟩ := B.Γ_lab ⟨s.m - 1, by wr_omega⟩ z hz
         simp [hzu])
   have hprep_dom : ∀ j < survKs.length, isIntW.getD j 0 = 0 →
       let k := survKs.getD j 0
@@ -222,18 +222,18 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     have hplen := B.sphParts_length
     have hparts_le : B.parts.length + 2 ≤ B.words.length := by
       unfold BandSphere.words encParts; simp [partStarts_length]
-    have hp_ref : 3 + B.cells.length + k.1 < B.parts.length := by omega
-    have hp_cell : 3 + k.1 < B.parts.length := by omega
+    have hp_ref : 3 + B.cells.length + k.1 < B.parts.length := by wr_omega
+    have hp_cell : 3 + k.1 < B.parts.length := by wr_omega
     have hs_ref : B.words.getD (4 + B.cells.length + k.1) 0 = partStart B.parts (3 + B.cells.length + k.1) := by
       have h := encParts_getD_start B.parts (Nat.le_of_lt hp_ref)
-      rwa [show 3 + B.cells.length + k.1 + 1 = 4 + B.cells.length + k.1 by omega] at h
+      rwa [show 3 + B.cells.length + k.1 + 1 = 4 + B.cells.length + k.1 by wr_omega] at h
     have hs_cell : B.words.getD (4 + k.1) 0 = partStart B.parts (3 + k.1) := by
       have h := encParts_getD_start B.parts (Nat.le_of_lt hp_cell)
-      rwa [show 3 + k.1 + 1 = 4 + k.1 by omega] at h
+      rwa [show 3 + k.1 + 1 = 4 + k.1 by wr_omega] at h
     have href_add : partStart B.parts (3 + B.cells.length + k.1) + 2 ≤ B.words.length := by
       have h := partStart_add_le B.parts hp_ref
       rw [B.sphParts_getD_ref k] at h; simp [BandSphere.refWords] at h
-      change _ ≤ (encParts B.parts).length; omega
+      change _ ≤ (encParts B.parts).length; wr_omega
     have href0 : B.words.getD (partStart B.parts (3 + B.cells.length + k.1)) 0 = (B.refs k).faceA.1 := by
       have h := encParts_getD_part B.parts hp_ref (j := 0) (by rw [B.sphParts_getD_ref k]; simp [BandSphere.refWords])
       rw [show B.words = encParts B.parts from rfl, ← Nat.add_zero (partStart B.parts _), h, B.sphParts_getD_ref k]
@@ -261,19 +261,19 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     have hcell_add : partStart B.parts (3 + k.1) + 3 ≤ B.words.length := by
       have h := partStart_add_le B.parts hp_cell
       rw [B.sphParts_getD_cell k] at h; simp [Cell.encode, encList] at h
-      change _ ≤ (encParts B.parts).length; omega
+      change _ ≤ (encParts B.parts).length; wr_omega
     have hport_get : ∀ idx < 2, B.words.getD (partStart B.parts (3 + k.1) + (idx + 1)) 0 < vInv.length := fun idx hidx => by
       have h := encParts_getD_part B.parts hp_cell (j := idx + 1)
-        (by rw [B.sphParts_getD_cell k]; simp [Cell.encode, encList]; omega)
+        (by rw [B.sphParts_getD_cell k]; simp [Cell.encode, encList]; wr_omega)
       rw [show B.words = encParts B.parts from rfl, h, B.sphParts_getD_cell k]
       simp only [Cell.encode, encList, List.append_assoc, List.cons_append, List.getD_cons_succ]
-      rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)]
       simp only [vInv, List.length_ofFn]
       exact (B.cell_nd _ (List.getElem_mem k.2)).2.2 _
         ((B.cell_nd _ (List.getElem_mem k.2)).2.1 _ (List.getElem_mem _))
-    refine ⟨by omega, by rw [hs_ref]; omega, by rw [hs_ref, href0, hotn.1]; exact (B.refs k).faceA.2,
-      by omega, by rw [hs_cell]; omega, by rw [hs_cell]; exact hport_get 0 (by omega),
-      by rw [hs_cell]; exact hport_get 1 (by omega)⟩
+    refine ⟨by wr_omega, by rw [hs_ref]; wr_omega, by rw [hs_ref, href0, hotn.1]; exact (B.refs k).faceA.2,
+      by wr_omega, by rw [hs_cell]; wr_omega, by rw [hs_cell]; exact hport_get 0 (by wr_omega),
+      by rw [hs_cell]; exact hport_get 1 (by wr_omega)⟩
   have hmap_eq : chData.ch.R_c.map = R_c_map := by rw [chData.hR_eq]; rfl
   have htr : ∀ (M1 M2 : NodeMap) (hM : M1 = M2) (bf1 : Fin bdryCells.length → Fin M1.F)
       (bf2 : Fin bdryCells.length → Fin M2.F) (hbf : ∀ p, (bf1 p).1 = (bf2 p).1),
@@ -295,7 +295,7 @@ lemma l107CylCore_buildMaps_pre (s : L107CylCoreInput)
     obtain ⟨h0, h1⟩ := hportLt i
     change bdryCells[i].ports.getD 0 0 < vList.length at h0
     change bdryCells[i].ports.getD 1 0 < vList.length at h1
-    exact ⟨by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega⟩
   exact ⟨hrelabel, hdom_c, hvInv_w, htop_lt, htop_eq, hm0_ports, hmne_lt, hctr_eq,
     ho1, ho21, ho22, hprep_dom, hRcV', hlen2, hnd2, happ2', hdisj2', hportW, hrefEq'⟩
 
@@ -315,25 +315,25 @@ set_option maxHeartbeats 600000 in
 lemma l107CylCore_emit_pre (s : L107CylCoreInput)
     (hGv : s.S.graph.IsValid)
     {otn : List ℕ}
-    (hotn : L107PeelOtnValid ⟨s.S.graph, s.n, s.d.sph s.o, s.m, by have := s.hmq; omega⟩ otn)
-    (chData : (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; omega)
+    (hotn : L107PeelOtnValid ⟨s.S.graph, s.n, s.d.sph s.o, s.m, by have := s.hmq; wr_omega⟩ otn)
+    (chData : (s.d.sph s.o).L107SphereChildData s.m s.q (by have := s.hmq; wr_omega)
       (setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o))
       (setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o)) (s.d.rev s.o)
       (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
       (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
       (l107ChildTracedMap (l107ChildSetList s.S.graph.n (s.d.holeV s.m s.Z₂ s.side s.o))
         (l107ChildSetList s.S.graph.m (s.d.holeE s.m s.Z₂ s.side s.o))
-        ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; omega)).1
-        ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; omega),
+        ((s.d.sph s.o).l107PeelMap s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelOuterF s.m (by have := s.hmq; wr_omega)).1
+        ⟨(s.d.sph s.o).l107PeelCtrPorts s.m (by have := s.hmq; wr_omega),
           setList s.S.graph.n (s.d.ctrV s.m s.Z₂ s.side s.o),
           setList s.S.graph.m (s.d.ctrE s.m s.Z₂ s.side s.o),
-          ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; omega)).1⟩
-        ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; omega))
-        ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; omega)))) :
+          ((s.d.sph s.o).l107PeelCenterF s.m (by have := s.hmq; wr_omega)).1⟩
+        ((s.d.sph s.o).l107PeelOrdCells s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelIsInt s.m (by have := s.hmq; wr_omega))
+        ((s.d.sph s.o).l107PeelOrdCells_face_lt s.m (by have := s.hmq; wr_omega)))) :
     let B := s.d.sph s.o
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let nV := s.S.graph.n
     let nE := s.S.graph.m
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
@@ -352,7 +352,7 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
     let cylPartsL := cylParts s.T s.hR s.arcChoice s.hN s.P
     let rayEnds := List.ofFn fun k => s.d.rayEnd (m := s.m) s.hP hm s.o k
     let masks := List.ofFn fun i : Fin s.q =>
-      l107ChildInnerMask B s.m s.q (by have := s.hmq; omega) E_ctr eList i
+      l107ChildInnerMask B s.m s.q (by have := s.hmq; wr_omega) E_ctr eList i
     let nParts := 9 + 3 * s.q + 2 * s.nG s.o + (1 + survKs.length)
     let p03In : L107EmitP0To3Input :=
       { nParts := nParts, q := s.q, nG := s.nG s.o, nCells := B.cells.length,
@@ -468,7 +468,7 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
       simp only [vInv, List.length_ofFn]
       exact B.nodes_lt _ ⟨_, hlab ⟨i, hi⟩⟩
     · obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hv
-      obtain ⟨⟨u, _, hzu⟩, _⟩ := B.Γ_lab ⟨s.m - 1, by omega⟩ z hz
+      obtain ⟨⟨u, _, hzu⟩, _⟩ := B.Γ_lab ⟨s.m - 1, by wr_omega⟩ z hz
       rw [hzu]; simp only [Option.getD_some, vInv, List.length_ofFn]
       exact B.nodes_lt u ⟨z, hzu⟩
   have hVctr_dom : ∀ v ∈ V_ctr, v < vInv.length := fun v hv => by
@@ -491,7 +491,7 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
       List.getD_eq_getElem _ _ kf.2
     have hcnd := B.cell_nd _ (List.getElem_mem kf.2)
     have href_eq := B.sphParts_getD_ref kf
-    refine ⟨kf.2, kf.2, by omega, by rw [B.sphParts_getD_cell kf, hcell_eq],
+    refine ⟨kf.2, kf.2, by wr_omega, by rw [B.sphParts_getD_cell kf, hcell_eq],
       by rw [href_eq]; simp [BandSphere.refWords],
       by rw [href_eq]; simp only [BandSphere.refWords, hotn.1, List.cons_append, List.getD_cons_zero]; exact (B.refs kf).faceA.2,
       fun v hv => by rw [hcell_eq] at hv; simp only [vInv, List.length_ofFn]; exact hcnd.2.2 _ (hcnd.2.1 _ hv),
@@ -508,14 +508,14 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
     have hk_eq : survKs.getD j 0 = k.1 := by
       dsimp only [survKs]; rw [List.getD_eq_getElem _ 0 (by simp [hjS]), List.getElem_map]
     dsimp only; rw [hk_eq]
-    have hp_ref : 3 + B.cells.length + k.1 < B.parts.length := by omega
+    have hp_ref : 3 + B.cells.length + k.1 < B.parts.length := by wr_omega
     have hs_ref : B.words.getD (4 + B.cells.length + k.1) 0 = partStart B.parts (3 + B.cells.length + k.1) := by
       have h := encParts_getD_start B.parts (Nat.le_of_lt hp_ref)
-      rwa [show 3 + B.cells.length + k.1 + 1 = 4 + B.cells.length + k.1 by omega] at h
+      rwa [show 3 + B.cells.length + k.1 + 1 = 4 + B.cells.length + k.1 by wr_omega] at h
     have href_add : partStart B.parts (3 + B.cells.length + k.1) + 2 ≤ B.words.length := by
       have h := partStart_add_le B.parts hp_ref
       rw [B.sphParts_getD_ref k] at h; simp [BandSphere.refWords] at h
-      change _ ≤ (encParts B.parts).length; omega
+      change _ ≤ (encParts B.parts).length; wr_omega
     have hr0 : B.words.getD (partStart B.parts (3 + B.cells.length + k.1)) 0 = (B.refs k).faceA.1 := by
       have h := encParts_getD_part B.parts hp_ref (j := 0) (by rw [B.sphParts_getD_ref k]; simp [BandSphere.refWords])
       rw [show B.words = encParts B.parts from rfl, ← Nat.add_zero (partStart B.parts _), h, B.sphParts_getD_ref k]
@@ -524,14 +524,14 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
       have h := encParts_getD_part B.parts hp_ref (j := 1) (by rw [B.sphParts_getD_ref k]; simp [BandSphere.refWords])
       rw [show B.words = encParts B.parts from rfl, h, B.sphParts_getD_ref k]
       simp [BandSphere.refWords]
-    refine ⟨by omega, by rw [hs_ref]; omega,
+    refine ⟨by wr_omega, by rw [hs_ref]; wr_omega,
       by rw [hs_ref, hr0, hotn.1]; exact (B.refs k).faceA.2,
       by rw [hs_ref, hr1, hotn.1]; exact (B.refs k).faceB.2⟩
   have hcyl_len : 9 + 2 * s.s + s.K ≤ cylPartsL.length := by
-    rw [cylParts_length]; omega
+    rw [cylParts_length]; wr_omega
   have hringsV : ∀ i < s.q, ∀ v ∈ B.parts.getD (3 + 2 * B.cells.length + s.m + i) [], v < vInv.length := by
     intro i hi v hv
-    have hi' : s.m + i < 3 * s.n + 2 := by have := s.hmq; omega
+    have hi' : s.m + i < 3 * s.n + 2 := by have := s.hmq; wr_omega
     have hidx : 3 + 2 * B.cells.length + s.m + i = 3 + 2 * B.cells.length + (⟨s.m + i, hi'⟩ : Fin (3 * s.n + 2)).1 := by
       simp [Nat.add_assoc]
     rw [hidx, B.sphParts_getD_Dverts ⟨s.m + i, hi'⟩] at hv
@@ -540,7 +540,7 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
   have hringsE : ∀ i < s.q, ∀ e ∈ B.parts.getD (3 + 2 * B.cells.length + (3 * s.n + 2) + s.m + i) [],
       e < eInv.length := by
     intro i hi e he
-    have hi' : s.m + i < 3 * s.n + 2 := by have := s.hmq; omega
+    have hi' : s.m + i < 3 * s.n + 2 := by have := s.hmq; wr_omega
     have hidx : 3 + 2 * B.cells.length + (3 * s.n + 2) + s.m + i =
         3 + 2 * B.cells.length + (3 * s.n + 2) + (⟨s.m + i, hi'⟩ : Fin (3 * s.n + 2)).1 := by
       simp [Nat.add_assoc]
@@ -574,7 +574,7 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
     have hb := s.d.seg_bounds s.hP hm s.o kf
     have he_len : (s.P (s.gap s.o kf)).edges.length + 1 = (s.P (s.gap s.o kf)).verts.length :=
       hrayP.2.2.1
-    refine ⟨by rw [cylParts_length]; omega, hb.1, by rw [hrayV]; omega, by rw [hrayE]; omega,
+    refine ⟨by rw [cylParts_length]; wr_omega, hb.1, by rw [hrayV]; wr_omega, by rw [hrayE]; wr_omega,
       fun v hv => by
         rw [hrayV] at hv
         have hv' := List.mem_of_mem_drop (List.mem_of_mem_take hv)
@@ -604,16 +604,16 @@ lemma l107CylCore_emit_pre (s : L107CylCoreInput)
     have hd0 : (B.cells[k].encode).getD 0 0 = B.cells[k].ports.length := by
       simp [Cell.encode, encList]
     have hrlen : (B.refWords k).length = 2 + B.cells[k].ports.length * B.cells[k].ports.length := by
-      simp [BandSphere.refWords]; omega
-    refine ⟨k.2, by omega, by simp [Cell.encode, encList], by rw [hd0, hrlen],
+      simp [BandSphere.refWords]; wr_omega
+    refine ⟨k.2, by wr_omega, by simp [Cell.encode, encList], by rw [hd0, hrlen],
       by simp only [BandSphere.refWords, hotn.1, List.cons_append, List.getD_cons_zero]; exact (B.refs k).faceA.2, fun r hr c hc _ => ?_⟩
     rw [hd0] at hr hc ⊢
     have hidx_lt : 2 + r * B.cells[k].ports.length + c < (B.refWords k).length := by
-      rw [hrlen]; nlinarith
+      rw [hrlen]; wr_nlinarith
     rw [List.getD_eq_getElem _ 0 hidx_lt, hotn.1]
     exact refWords_mem_lt B k _ (List.getElem_mem hidx_lt)
   exact ⟨hall_len, henc_eq, heList_dom, htop_dom, hctrP_dom, hVctr_dom, hEctr_dom,
-    hsurv_dom, hp48_dom, by have := s.hmq; omega, hcyl_len, hringsV, hringsE, hrays, hchords⟩
+    hsurv_dom, hp48_dom, by have := s.hmq; wr_omega, hcyl_len, hringsV, hringsE, hrays, hchords⟩
 
 /-! ## 4. Combined emitter cost and total core cost bounds -/
 
@@ -632,11 +632,11 @@ lemma l107CylCore_emit_cost_le {n cylLen sphLen nG nParts q nSurv eLen topLen Fc
     l107EmitCylTailCost tailFlatLen q nG nSurv + 200 ≤
       12000 * (n + 1) * (cylLen + sphLen + nG + 1) := by
   unfold l107EmitCylP0To3Cost l107EmitCylP4To8Cost l107EmitCylTailCost
-  have hL : 1 ≤ cylLen + sphLen + nG + 1 := by omega
+  have hL : 1 ≤ cylLen + sphLen + nG + 1 := by wr_omega
   have h1 : (n + 1) * (cylLen + sphLen + nG + 1) ≥ cylLen + sphLen + nG + 1 :=
-    Nat.le_mul_of_pos_left _ (by omega)
-  have h2 : n ≤ (n + 1) * (cylLen + sphLen + nG + 1) := by nlinarith
-  nlinarith
+    Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h2 : n ≤ (n + 1) * (cylLen + sphLen + nG + 1) := by wr_nlinarith
+  wr_nlinarith
 
 end
 

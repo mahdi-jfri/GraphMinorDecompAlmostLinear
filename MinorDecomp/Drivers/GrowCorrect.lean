@@ -56,7 +56,7 @@ theorem torsoEdgeCard_relabel {F F' : SimpleGraph ℕ} {V : Finset ℕ}
     split_ifs with h
     · exact ⟨⟨Finset.mem_image_of_mem f h1, Finset.mem_image_of_mem f h2⟩, h, hadj'⟩
     · exact ⟨⟨Finset.mem_image_of_mem f h2, Finset.mem_image_of_mem f h1⟩,
-        by omega, F'.adj_symm hadj'⟩
+        by wr_omega, F'.adj_symm hadj'⟩
   have hinj : ∀ p₁ ∈ S, ∀ p₂ ∈ S, orient p₁ = orient p₂ → p₁ = p₂ := by
     intro p₁ hp₁ p₂ hp₂ heq
     simp only [S, Finset.mem_filter] at hp₁ hp₂
@@ -65,10 +65,10 @@ theorem torsoEdgeCard_relabel {F F' : SimpleGraph ℕ} {V : Finset ℕ}
     · exact Prod.ext (f.injective (congrArg Prod.fst heq)) (f.injective (congrArg Prod.snd heq))
     · have h1 := f.injective (congrArg Prod.fst heq)
       have h2 := f.injective (congrArg Prod.snd heq)
-      omega
+      wr_omega
     · have h1 := f.injective (congrArg Prod.fst heq)
       have h2 := f.injective (congrArg Prod.snd heq)
-      omega
+      wr_omega
     · exact Prod.ext (f.injective (congrArg Prod.snd heq)) (f.injective (congrArg Prod.fst heq))
   have hsurj : ∀ q ∈ S', ∃ p ∈ S, orient p = q := by
     intro q hq
@@ -80,10 +80,10 @@ theorem torsoEdgeCard_relabel {F F' : SimpleGraph ℕ} {V : Finset ℕ}
     · refine ⟨(u, v), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hu, hv⟩, huv, hadj⟩, ?_⟩
       dsimp only [orient]
       rw [hfu, hfv, ite_eq_left hlt]
-    · refine ⟨(v, u), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hv, hu⟩, by omega,
+    · refine ⟨(v, u), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨hv, hu⟩, by wr_omega,
         F.adj_symm hadj⟩, ?_⟩
       dsimp only [orient]
-      rw [hfu, hfv, ite_eq_right (by omega)]
+      rw [hfu, hfv, ite_eq_right (by wr_omega)]
   have hcard : S.card = S'.card :=
     Finset.card_bij (fun p _ => orient p) hmem hinj
       (fun q hq => let ⟨p, hp, h⟩ := hsurj q hq; ⟨p, hp, h⟩)
@@ -116,7 +116,7 @@ theorem edges_length_eq_torsoEdgeCard {F : SimpleGraph ℕ} {V : Finset ℕ} {ed
     simp only [S, Finset.mem_filter, Finset.mem_product, orient]
     split_ifs with h
     · exact ⟨⟨h1, h2⟩, h, hadj⟩
-    · exact ⟨⟨h2, h1⟩, by omega, F.adj_symm hadj⟩
+    · exact ⟨⟨h2, h1⟩, by wr_omega, F.adj_symm hadj⟩
   · intro e₁ he₁ e₂ he₂ heq
     have h1L : e₁ ∈ edges := List.mem_toFinset.mp he₁
     have h2L : e₂ ∈ edges := List.mem_toFinset.mp he₂
@@ -142,7 +142,7 @@ theorem edges_length_eq_torsoEdgeCard {F : SimpleGraph ℕ} {V : Finset ℕ} {ed
     dsimp only [orient]
     rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · rw [h1, h2, ite_eq_left hlt]
-    · rw [h1, h2, ite_eq_right (by omega)]
+    · rw [h1, h2, ite_eq_right (by wr_omega)]
 
 /-- In any valid tree decomposition of `G` with adhesion at most `a`, the sum of
 torso edge counts over all bags is at most `G.m + a * a * D.treeEdges.length`
@@ -241,8 +241,8 @@ theorem sum_torsoEdgeCard_le {G : Graph} {D : TreeDecomp} {a : ℕ}
       have hp : x₁.2 = x₂.2 := by
         rcases hj1 with ⟨a1, b1⟩ | ⟨a1, b1⟩ <;> rcases hj2 with ⟨a2, b2⟩ | ⟨a2, b2⟩
         · exact Prod.ext (a1.symm.trans a2) (b1.symm.trans b2)
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · exact Prod.ext (b1.symm.trans b2) (a1.symm.trans a2)
       have ht : x₁.1 = x₂.1 := huniq x₁.1 x₂.1 x₁.2 (Finset.mem_sigma.mp hx₁').2
         (hp ▸ (Finset.mem_sigma.mp hx₂').2)
@@ -269,7 +269,7 @@ theorem sum_torsoEdgeCard_le {G : Graph} {D : TreeDecomp} {a : ℕ}
         rw [Finset.disjoint_left]
         intro p h1 h2
         simp only [S1, S2, Finset.mem_filter] at h1 h2
-        omega
+        wr_omega
       have hsub : S1 ∪ S2 ⊆ A ×ˢ A := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
       have hswap : S1.card = S2.card := by
         refine Finset.card_bij (fun p _ => (p.2, p.1)) ?_ ?_ ?_
@@ -281,7 +281,7 @@ theorem sum_torsoEdgeCard_le {G : Graph} {D : TreeDecomp} {a : ℕ}
       have hle := Finset.card_le_card hsub
       rw [Finset.card_union_of_disjoint hdisj, ← hswap, Finset.card_product] at hle
       change 2 * S1.card ≤ A.card * A.card
-      omega
+      wr_omega
     -- Sum over all directed edges `(t, s)` of `D.tree`: each undirected edge in `D.treeEdges`
     -- appears in both directions, contributing `2 * (adhPairs e.1 e.2).card ≤ a * a`.
     have hstep1 : ∑ t : Fin D.k, (Eadh t).card ≤
@@ -339,12 +339,12 @@ theorem sum_torsoEdgeCard_le {G : Graph} {D : TreeDecomp} {a : ℕ}
                 have hne2 := hne p₂ (Finset.mem_filter.mp hp₂).1
                 have he12 : e.1 ≠ e.2 := by
                   rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> intro h <;> apply hne1 <;>
-                    exact Fin.ext (by omega)
+                    exact Fin.ext (by wr_omega)
                 rcases h1 with ⟨ha1, hb1⟩ | ⟨ha1, hb1⟩ <;> rcases h2 with ⟨ha2, hb2⟩ | ⟨ha2, hb2⟩
-                · exact Sigma.ext (Fin.ext (by omega)) (heq_of_eq (Fin.ext (by omega)))
+                · exact Sigma.ext (Fin.ext (by wr_omega)) (heq_of_eq (Fin.ext (by wr_omega)))
                 · dsimp only [f] at heqf; rw [← ha1, ← hb2] at heqf; simp [he12.symm] at heqf
                 · dsimp only [f] at heqf; rw [← hb1, ← ha2] at heqf; simp [he12.symm] at heqf
-                · exact Sigma.ext (Fin.ext (by omega)) (heq_of_eq (Fin.ext (by omega)))
+                · exact Sigma.ext (Fin.ext (by wr_omega)) (heq_of_eq (Fin.ext (by wr_omega)))
               have := Finset.card_le_card_of_injOn f (fun _ _ => Finset.mem_univ _) hinjSe
               simpa using this
             calc ∑ p ∈ Se, (adhPairs p.1.val p.2.val).card
@@ -390,7 +390,7 @@ theorem sum_torsoEdgeCard_le {G : Graph} {D : TreeDecomp} {a : ℕ}
         have h1 := hEach e List.mem_cons_self
         have h2 := ih (fun f hf => hEach f (List.mem_cons_of_mem _ hf))
         simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.mul_add, Nat.mul_one]
-        omega
+        wr_omega
     exact hstep1.trans (hdir_sum.le.trans (hdir_le.trans hsum_edges))
 
 /-! ## Subtree tree decomposition of saved Grow nodes -/
@@ -425,20 +425,20 @@ theorem mem_growSavedSubtreeTD_treeEdges {base : ℕ} {xs : List GrowSavedNode} 
   · rintro ⟨⟨x, i⟩, hmem, rfl⟩
     obtain ⟨j, hj, hget⟩ := List.mem_iff_getElem.mp hmem
     simp only [List.length_drop, List.length_zipIdx] at hj
-    have hk : j + 1 < xs.length := by omega
+    have hk : j + 1 < xs.length := by wr_omega
     rw [List.getElem_drop, List.getElem_zipIdx] at hget
-    have hx : x = xs[1 + j]'(by omega) := (congrArg Prod.fst hget).symm
+    have hx : x = xs[1 + j]'(by wr_omega) := (congrArg Prod.fst hget).symm
     have hi : i = 1 + j := by
       have := (congrArg Prod.snd hget).symm
-      omega
-    refine ⟨1 + j, by omega, by omega, ?_⟩
+      wr_omega
+    refine ⟨1 + j, by wr_omega, by wr_omega, ?_⟩
     subst hi; rw [hx]
   · rintro ⟨k, hk, hkpos, rfl⟩
     refine ⟨(xs[k]'hk, k), ?_, rfl⟩
-    have hj : k - 1 < (xs.zipIdx.drop 1).length := by simp; omega
+    have hj : k - 1 < (xs.zipIdx.drop 1).length := by simp; wr_omega
     have hget : (xs.zipIdx.drop 1)[k - 1]'hj = (xs[k]'hk, k) := by
       rw [List.getElem_drop, List.getElem_zipIdx]
-      simp [show 1 + (k - 1) = k by omega]
+      simp [show 1 + (k - 1) = k by wr_omega]
     rw [← hget]
     exact List.getElem_mem hj
 
@@ -458,7 +458,7 @@ theorem growSavedSubtreeTD_isTree {base : ℕ} {xs : List GrowSavedNode}
     intro e he
     obtain ⟨k, hk, hkpos, rfl⟩ := mem_growSavedSubtreeTD_treeEdges.mp he
     obtain ⟨hlo, hhi⟩ := hpar k hk hkpos
-    refine ⟨by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega⟩
   have hnd : (D.treeEdges.map fun e => s(e.1, e.2)).Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro i j hij
@@ -467,47 +467,47 @@ theorem growSavedSubtreeTD_isTree {base : ℕ} {xs : List GrowSavedNode}
     have hget (m : Fin (D.treeEdges.map fun e => s(e.1, e.2)).length)
         (hm : m.val < xs.length - 1) :
         (D.treeEdges.map fun e => s(e.1, e.2))[m.val] =
-          s((xs[m.val + 1]'(by omega)).parent - base, m.val + 1) := by
+          s((xs[m.val + 1]'(by wr_omega)).parent - base, m.val + 1) := by
       simp [D, growSavedSubtreeTD, Nat.add_comm]
     dsimp only at hij
     rw [hget i hi, hget j hj, Sym2.eq_iff] at hij
-    have hpi := hpar (i.val + 1) (by omega) (by omega)
-    have hpj := hpar (j.val + 1) (by omega) (by omega)
+    have hpi := hpar (i.val + 1) (by wr_omega) (by wr_omega)
+    have hpj := hpar (j.val + 1) (by wr_omega) (by wr_omega)
     rcases hij with ⟨_, h2⟩ | ⟨h1, h2⟩
-    · exact Fin.ext (by omega)
-    · exact Fin.ext (by omega)
+    · exact Fin.ext (by wr_omega)
+    · exact Fin.ext (by wr_omega)
   -- Connectedness: every `i : Fin D.k` reaches `0`.
-  have hreach0 : ∀ n (hn : n < D.k), D.tree.Reachable ⟨0, by omega⟩ ⟨n, hn⟩ := by
+  have hreach0 : ∀ n (hn : n < D.k), D.tree.Reachable ⟨0, by wr_omega⟩ ⟨n, hn⟩ := by
     intro n
     induction n using Nat.strong_induction_on with
     | h n ih =>
       intro hn
       by_cases h0 : n = 0
       · subst h0; exact .rfl
-      · have hn_xs : n < xs.length := by omega
-        obtain ⟨hlo, hhi⟩ := hpar n hn_xs (by omega)
+      · have hn_xs : n < xs.length := by wr_omega
+        obtain ⟨hlo, hhi⟩ := hpar n hn_xs (by wr_omega)
         let p := (xs[n]'hn_xs).parent - base
-        have hp_lt : p < n := by omega
-        have hp_k : p < D.k := by omega
+        have hp_lt : p < n := by wr_omega
+        have hp_k : p < D.k := by wr_omega
         have hadj : D.tree.Adj ⟨p, hp_k⟩ ⟨n, hn⟩ := by
-          refine ⟨fun h => by have := congrArg Fin.val h; dsimp at this; omega, (p, n), ?_, Or.inl ⟨rfl, rfl⟩⟩
-          exact mem_growSavedSubtreeTD_treeEdges.mpr ⟨n, hn_xs, by omega, rfl⟩
+          refine ⟨fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega, (p, n), ?_, Or.inl ⟨rfl, rfl⟩⟩
+          exact mem_growSavedSubtreeTD_treeEdges.mpr ⟨n, hn_xs, by wr_omega, rfl⟩
         exact (ih p hp_lt hp_k).trans ⟨.cons hadj .nil⟩
   have hconn : D.tree.Connected := by
-    have : Nonempty (Fin D.k) := ⟨⟨0, by omega⟩⟩
+    have : Nonempty (Fin D.k) := ⟨⟨0, by wr_omega⟩⟩
     exact { preconnected := fun u v => (hreach0 u.val u.isLt).symm.trans (hreach0 v.val v.isLt)
             nonempty := ‹_› }
   -- Edge count: bijection `Fin (xs.length - 1) ≃ D.tree.edgeSet`.
   have hcardE : Nat.card D.tree.edgeSet = xs.length - 1 := by
     let edgeOf (i : Fin (xs.length - 1)) : D.tree.edgeSet :=
       let k := i.val + 1
-      have hk : k < xs.length := by omega
-      have hp := hpar k hk (by omega)
-      ⟨s(⟨(xs[k]'hk).parent - base, by omega⟩, ⟨k, by omega⟩), by
+      have hk : k < xs.length := by wr_omega
+      have hp := hpar k hk (by wr_omega)
+      ⟨s(⟨(xs[k]'hk).parent - base, by wr_omega⟩, ⟨k, by wr_omega⟩), by
         rw [SimpleGraph.mem_edgeSet]
-        exact ⟨fun h => by have := congrArg Fin.val h; dsimp at this; omega,
+        exact ⟨fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega,
           ((xs[k]'hk).parent - base, k),
-          mem_growSavedSubtreeTD_treeEdges.mpr ⟨k, hk, by omega, rfl⟩,
+          mem_growSavedSubtreeTD_treeEdges.mpr ⟨k, hk, by wr_omega, rfl⟩,
           Or.inl ⟨rfl, rfl⟩⟩⟩
     have hbij : Function.Bijective edgeOf := by
       constructor
@@ -515,34 +515,34 @@ theorem growSavedSubtreeTD_isTree {base : ℕ} {xs : List GrowSavedNode}
         have heq := congrArg Subtype.val hij
         dsimp only [edgeOf] at heq
         rw [Sym2.eq_iff] at heq
-        have hpi := hpar (i.val + 1) (by omega) (by omega)
-        have hpj := hpar (j.val + 1) (by omega) (by omega)
+        have hpi := hpar (i.val + 1) (by wr_omega) (by wr_omega)
+        have hpj := hpar (j.val + 1) (by wr_omega) (by wr_omega)
         rcases heq with ⟨_, h2⟩ | ⟨h1, h2⟩
-        · exact Fin.ext (by have := congrArg Fin.val h2; dsimp at this; omega)
+        · exact Fin.ext (by have := congrArg Fin.val h2; dsimp at this; wr_omega)
         · have h1' := congrArg Fin.val h1; have h2' := congrArg Fin.val h2
-          dsimp at h1' h2'; omega
+          dsimp at h1' h2'; wr_omega
       · rintro ⟨e, he⟩
         induction e using Sym2.ind with
         | _ u v =>
           rw [SimpleGraph.mem_edgeSet] at he
           obtain ⟨_, ed, hed, hjoin⟩ := he
           obtain ⟨k, hk, hkpos, rfl⟩ := mem_growSavedSubtreeTD_treeEdges.mp hed
-          refine ⟨⟨k - 1, by omega⟩, Subtype.ext ?_⟩
+          refine ⟨⟨k - 1, by wr_omega⟩, Subtype.ext ?_⟩
           dsimp only [edgeOf]
-          have hkk : k - 1 + 1 = k := by omega
-          have hpar_eq : (xs[k - 1 + 1]'(by omega)).parent - base = (xs[k]'hk).parent - base := by
+          have hkk : k - 1 + 1 = k := by wr_omega
+          have hpar_eq : (xs[k - 1 + 1]'(by wr_omega)).parent - base = (xs[k]'hk).parent - base := by
             simp only [hkk]
           rw [Sym2.eq_iff]
           rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact Or.inl ⟨Fin.ext (by dsimp; rw [hpar_eq]; exact h1), Fin.ext (by dsimp; omega)⟩
-          · exact Or.inr ⟨Fin.ext (by dsimp; rw [hpar_eq]; exact h1), Fin.ext (by dsimp; omega)⟩
+          · exact Or.inl ⟨Fin.ext (by dsimp; rw [hpar_eq]; exact h1), Fin.ext (by dsimp; wr_omega)⟩
+          · exact Or.inr ⟨Fin.ext (by dsimp; rw [hpar_eq]; exact h1), Fin.ext (by dsimp; wr_omega)⟩
     have h := Nat.card_congr (Equiv.ofBijective edgeOf hbij)
     simpa [Nat.card_fin] using h.symm
   have htree : D.tree.IsTree := by
     rw [SimpleGraph.isTree_iff_connected_and_card]
     refine ⟨hconn, ?_⟩
     rw [hcardE, Nat.card_fin, hDk]
-    omega
+    wr_omega
   exact ⟨hvalid, hnd, htree⟩
 
 /-! ## Inductive invariant for a saved Grow subtree -/
@@ -608,22 +608,22 @@ theorem concatChildren_getElem (subs : ℕ → List GrowSavedNode) {count c j : 
     ∃ hlt : childOffset subs c + j < (concatChildren subs count).length,
       (concatChildren subs count)[childOffset subs c + j]'hlt = (subs c)[j]'hj := by
   induction count with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     by_cases hcm : c < m
     · obtain ⟨hlt, heq⟩ := ih hcm
       have hlt' : childOffset subs c + j < (concatChildren subs (m + 1)).length := by
-        rw [concatChildren_succ, List.length_append]; omega
+        rw [concatChildren_succ, List.length_append]; wr_omega
       refine ⟨hlt', ?_⟩
       rw [List.getElem_of_eq (concatChildren_succ subs m) hlt', List.getElem_append_left hlt, heq]
-    · have hce : c = m := by omega
+    · have hce : c = m := by wr_omega
       subst hce
       have hlen : (concatChildren subs c).length = childOffset subs c := concatChildren_length subs c
       have hlt' : childOffset subs c + j < (concatChildren subs (c + 1)).length := by
-        rw [concatChildren_succ, List.length_append, hlen]; omega
+        rw [concatChildren_succ, List.length_append, hlen]; wr_omega
       refine ⟨hlt', ?_⟩
       rw [List.getElem_of_eq (concatChildren_succ subs c) hlt',
-        List.getElem_append_right (by omega)]
+        List.getElem_append_right (by wr_omega)]
       simp [hlen]
 
 /-- Decompose any index into `concatChildren subs count` into a unique child `c` and offset `j`. -/
@@ -642,24 +642,24 @@ theorem concatChildren_locate (subs : ℕ → List GrowSavedNode) {count idx : �
     · have hlt' : idx < (concatChildren subs m).length := by
         rwa [concatChildren_length]
       obtain ⟨c, hc, j, hj, hpos, heq⟩ := ih hlt'
-      refine ⟨c, by omega, j, hj, hpos, ?_⟩
+      refine ⟨c, by wr_omega, j, hj, hpos, ?_⟩
       rw [List.getElem_of_eq (concatChildren_succ subs m) hidx, List.getElem_append_left hlt', heq]
-    · refine ⟨m, Nat.lt_succ_self m, idx - childOffset subs m, by omega, by omega, ?_⟩
+    · refine ⟨m, Nat.lt_succ_self m, idx - childOffset subs m, by wr_omega, by wr_omega, ?_⟩
       rw [List.getElem_of_eq (concatChildren_succ subs m) hidx,
-        List.getElem_append_right (by rw [concatChildren_length]; omega)]
+        List.getElem_append_right (by rw [concatChildren_length]; wr_omega)]
       simp [concatChildren_length]
 
 theorem childOffset_mono (subs : ℕ → List GrowSavedNode) {a b : ℕ} (hab : a ≤ b) :
     childOffset subs a ≤ childOffset subs b := by
   induction b with
   | zero =>
-    have ha0 : a = 0 := by omega
+    have ha0 : a = 0 := by wr_omega
     subst ha0
     exact le_rfl
   | succ m ih =>
     by_cases ham : a ≤ m
-    · exact (ih ham).trans (by rw [childOffset_succ]; omega)
-    · have ha1 : a = m + 1 := by omega
+    · exact (ih ham).trans (by rw [childOffset_succ]; wr_omega)
+    · have ha1 : a = m + 1 := by wr_omega
       subst ha1
       exact le_rfl
 
@@ -670,10 +670,10 @@ theorem childOffset_unique (subs : ℕ → List GrowSavedNode) {c₁ c₂ j₁ j
     c₁ = c₂ ∧ j₁ = j₂ := by
   rcases Nat.lt_trichotomy c₁ c₂ with hlt | rfl | hgt
   · have h1 : childOffset subs (c₁ + 1) ≤ childOffset subs c₂ := childOffset_mono subs hlt
-    rw [childOffset_succ] at h1; omega
-  · exact ⟨rfl, by omega⟩
+    rw [childOffset_succ] at h1; wr_omega
+  · exact ⟨rfl, by wr_omega⟩
   · have h1 : childOffset subs (c₂ + 1) ≤ childOffset subs c₁ := childOffset_mono subs hgt
-    rw [childOffset_succ] at h1; omega
+    rw [childOffset_succ] at h1; wr_omega
 
 /-! ## Inductive step of `Grow` (Lemma 5.2) -/
 
@@ -738,15 +738,15 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
     have hpos : 0 < (P ∩ U).card := Finset.card_pos.mpr hretained
     change (concatChildren subs count).length + 1 ≤ U.card
     rw [concatChildren_length]
-    omega
+    wr_omega
   -- Parent bounds for `k > 0`.
   have hpar : ∀ k (hk : k < xs.length), 0 < k →
       base ≤ (xs[k]'hk).parent ∧ (xs[k]'hk).parent < base + k := by
     intro k hk hkpos
-    have hidx : k - 1 < (concatChildren subs count).length := by simp [xs] at hk; omega
+    have hidx : k - 1 < (concatChildren subs count).length := by simp [xs] at hk; wr_omega
     have hx_eq : xs[k]'hk = (concatChildren subs count)[k - 1]'hidx := by
       cases k with
-      | zero => omega
+      | zero => wr_omega
       | succ k' => rfl
     obtain ⟨c, hc, j, hj, hpos, hget⟩ := concatChildren_locate subs hidx
     rw [hx_eq, hget]
@@ -754,9 +754,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
     by_cases hj0 : j = 0
     · subst hj0
       rw [hrp_c]
-      exact ⟨le_rfl, by omega⟩
-    · obtain ⟨hlo, hhi⟩ := hpar_c j hj (by omega)
-      exact ⟨by omega, by omega⟩
+      exact ⟨le_rfl, by wr_omega⟩
+    · obtain ⟨hlo, hhi⟩ := hpar_c j hj (by wr_omega)
+      exact ⟨by wr_omega, by wr_omega⟩
   -- Nodup and subset bounds for every node in `xs`.
   have hmem_xs : ∀ x ∈ xs, x.bag.Nodup ∧ x.bag.toFinset ⊆ U ∪ X := by
     intro x hx
@@ -777,10 +777,10 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
   have hchild_bag (c : ℕ) (hc : c < count) (j : ℕ) (hj : j < (subs c).length) :
       D.bag (1 + childOffset subs c + j) = (Dc c).bag j := by
     have ⟨hlt, hget⟩ := concatChildren_getElem subs hc hj
-    have hlt' : 1 + childOffset subs c + j < xs.length := by simp [xs]; omega
+    have hlt' : 1 + childOffset subs c + j < xs.length := by simp [xs]; wr_omega
     rw [growSavedSubtreeTD_bag base xs hlt', growSavedSubtreeTD_bag (base_c c) (subs c) hj]
     have hx : xs[1 + childOffset subs c + j]'hlt' = (concatChildren subs count)[childOffset subs c + j]'hlt := by
-      have : 1 + childOffset subs c + j = (childOffset subs c + j) + 1 := by omega
+      have : 1 + childOffset subs c + j = (childOffset subs c + j) + 1 := by wr_omega
       simp [xs, this]
     rw [hx, hget]
   have hroot_bag : D.bag 0 = P := by
@@ -795,57 +795,57 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
     rw [mem_growSavedSubtreeTD_treeEdges]
     constructor
     · rintro ⟨k, hk, hkpos, rfl⟩
-      have hidx : k - 1 < (concatChildren subs count).length := by simp [xs] at hk; omega
+      have hidx : k - 1 < (concatChildren subs count).length := by simp [xs] at hk; wr_omega
       have hx : xs[k]'hk = (concatChildren subs count)[k - 1]'hidx := by
-        cases k with | zero => omega | succ k' => rfl
+        cases k with | zero => wr_omega | succ k' => rfl
       obtain ⟨c, hc, j, hj, hpos, hget⟩ := concatChildren_locate subs hidx
       rw [hx, hget]
       obtain ⟨hne_c, _, hrp_c, hpar_c, _⟩ := hsubs c hc
       by_cases hj0 : j = 0
       · subst hj0
         left
-        refine ⟨c, hc, Prod.ext ?_ (by omega)⟩
+        refine ⟨c, hc, Prod.ext ?_ (by wr_omega)⟩
         rw [hrp_c, Nat.sub_self]
       · right
-        obtain ⟨hlo, hhi⟩ := hpar_c j hj (by omega)
+        obtain ⟨hlo, hhi⟩ := hpar_c j hj (by wr_omega)
         refine ⟨c, hc, (((subs c)[j]'hj).parent - base_c c, j),
-          mem_growSavedSubtreeTD_treeEdges.mpr ⟨j, hj, by omega, rfl⟩, ?_⟩
-        exact Prod.ext (by dsimp [base_c]; omega) (by omega)
+          mem_growSavedSubtreeTD_treeEdges.mpr ⟨j, hj, by wr_omega, rfl⟩, ?_⟩
+        exact Prod.ext (by dsimp [base_c]; wr_omega) (by wr_omega)
     · rintro (⟨c, hc, rfl⟩ | ⟨c, hc, e', he', rfl⟩)
       · obtain ⟨hne_c, _, hrp_c, _⟩ := hsubs c hc
         obtain ⟨hlt, hget⟩ := concatChildren_getElem subs hc hne_c
-        refine ⟨1 + childOffset subs c, by simp [xs]; omega, by omega, ?_⟩
-        have hx : xs[1 + childOffset subs c]'(by simp [xs]; omega) =
+        refine ⟨1 + childOffset subs c, by simp [xs]; wr_omega, by wr_omega, ?_⟩
+        have hx : xs[1 + childOffset subs c]'(by simp [xs]; wr_omega) =
             (concatChildren subs count)[childOffset subs c + 0]'hlt := by
-          have : 1 + childOffset subs c = (childOffset subs c + 0) + 1 := by omega
+          have : 1 + childOffset subs c = (childOffset subs c + 0) + 1 := by wr_omega
           simp [xs, this]
         rw [hx, hget, hrp_c, Nat.sub_self]
       · obtain ⟨j, hj, hjpos, rfl⟩ := mem_growSavedSubtreeTD_treeEdges.mp he'
         obtain ⟨hlt, hget⟩ := concatChildren_getElem subs hc hj
         obtain ⟨_, _, _, hpar_c, _⟩ := hsubs c hc
         obtain ⟨hlo, _⟩ := hpar_c j hj hjpos
-        refine ⟨1 + childOffset subs c + j, by simp [xs]; omega, by omega, ?_⟩
-        have hx : xs[1 + childOffset subs c + j]'(by simp [xs]; omega) =
+        refine ⟨1 + childOffset subs c + j, by simp [xs]; wr_omega, by wr_omega, ?_⟩
+        have hx : xs[1 + childOffset subs c + j]'(by simp [xs]; wr_omega) =
             (concatChildren subs count)[childOffset subs c + j]'hlt := by
-          have : 1 + childOffset subs c + j = (childOffset subs c + j) + 1 := by omega
+          have : 1 + childOffset subs c + j = (childOffset subs c + j) + 1 := by wr_omega
           simp [xs, this]
         rw [hx, hget]
-        exact Prod.ext (by dsimp [base_c]; omega) rfl
+        exact Prod.ext (by dsimp [base_c]; wr_omega) rfl
   -- Exact characterization of `D.tree.Adj`:
   -- 1. Neighbors of `0` are precisely the child roots `1 + childOffset subs c`.
   have hadj_root (t : Fin D.k) :
-      D.tree.Adj ⟨0, by omega⟩ t ↔ ∃ c < count, t.val = 1 + childOffset subs c := by
+      D.tree.Adj ⟨0, by wr_omega⟩ t ↔ ∃ c < count, t.val = 1 + childOffset subs c := by
     constructor
     · rintro ⟨hne0, e, he, hjoin⟩
       rcases (hedge_iff e).mp he with ⟨c, hc, rfl⟩ | ⟨c, hc, e', _, rfl⟩
       · rcases hjoin with ⟨_, h2⟩ | ⟨_, h2⟩
         · exact ⟨c, hc, h2.symm⟩
-        · change 1 + childOffset subs c = 0 at h2; omega
+        · change 1 + childOffset subs c = 0 at h2; wr_omega
       · rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩
-        · change 1 + childOffset subs c + e'.1 = 0 at h1; omega
-        · change 1 + childOffset subs c + e'.2 = 0 at h2; omega
+        · change 1 + childOffset subs c + e'.1 = 0 at h1; wr_omega
+        · change 1 + childOffset subs c + e'.2 = 0 at h2; wr_omega
     · rintro ⟨c, hc, ht⟩
-      refine ⟨fun h => by have := congrArg Fin.val h; dsimp at this; omega,
+      refine ⟨fun h => by have := congrArg Fin.val h; dsimp at this; wr_omega,
         (0, 1 + childOffset subs c), (hedge_iff _).mpr (Or.inl ⟨c, hc, rfl⟩),
         Or.inl ⟨rfl, ht.symm⟩⟩
   -- 2. For a child node `t = 1 + childOffset subs c + j`, its neighbors are:
@@ -853,7 +853,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
   have hadj_child (c : ℕ) (hc : c < count) (j : ℕ) (hj : j < (subs c).length) (s : Fin D.k) :
       let t : Fin D.k := ⟨1 + childOffset subs c + j, by
         have := (concatChildren_getElem subs hc hj).choose
-        simp [D, growSavedSubtreeTD_k, xs]; omega⟩
+        simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩
       D.tree.Adj t s ↔
         (j = 0 ∧ s.val = 0) ∨
         ∃ j' : Fin (Dc c).k,
@@ -866,21 +866,21 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
       rcases (hedge_iff e).mp he with ⟨c', hc', rfl⟩ | ⟨c', hc', e', he', rfl⟩
       · obtain ⟨hne_c', _⟩ := hsubs c' hc'
         rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · dsimp [t] at h1; omega
+        · dsimp [t] at h1; wr_omega
         · have hu := childOffset_unique subs (c₁ := c) (c₂ := c') (j₁ := j) (j₂ := 0) hj hne_c'
-            (by dsimp [t] at h2; omega)
+            (by dsimp [t] at h2; wr_omega)
           exact Or.inl ⟨hu.2, h1.symm⟩
       · obtain ⟨hne_c', _, _, _, _, _, hTD_c', _⟩ := hsubs c' hc'
         obtain ⟨he1, he2, hene⟩ := hTD_c'.1.1 e' he'
         have he1' : e'.1 < (subs c').length := by rw [growSavedSubtreeTD_k] at he1; exact he1
         have he2' : e'.2 < (subs c').length := by rw [growSavedSubtreeTD_k] at he2; exact he2
         rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · have hu := childOffset_unique subs hj he1' (by dsimp [t] at h1; omega)
+        · have hu := childOffset_unique subs hj he1' (by dsimp [t] at h1; wr_omega)
           obtain ⟨rfl, rfl⟩ := hu
           right
           refine ⟨⟨e'.2, he2⟩, ⟨fun h => hene (congrArg Fin.val h), e', he', Or.inl ⟨rfl, rfl⟩⟩,
             h2.symm⟩
-        · have hu := childOffset_unique subs hj he2' (by dsimp [t] at h2; omega)
+        · have hu := childOffset_unique subs hj he2' (by dsimp [t] at h2; wr_omega)
           obtain ⟨rfl, rfl⟩ := hu
           right
           refine ⟨⟨e'.1, he1⟩, ⟨fun h => hene (congrArg Fin.val h).symm, e', he', Or.inr ⟨rfl, rfl⟩⟩,
@@ -888,22 +888,22 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
     · rintro (⟨rfl, hs0⟩ | ⟨j', hadj', hsEq⟩)
       · exact (hadj_root t).mpr ⟨c, hc, by simp [t]⟩ |> fun h =>
           by
-            have hs : s = ⟨0, by omega⟩ := Fin.ext hs0
+            have hs : s = ⟨0, by wr_omega⟩ := Fin.ext hs0
             rw [hs]; exact D.tree.adj_symm h
       · obtain ⟨hjj', e', he', hj'⟩ := hadj'
         refine ⟨fun h => hjj' (Fin.ext (by
             have h' := congrArg Fin.val h
             change 1 + childOffset subs c + j = s.val at h'
-            change j = j'.val; omega)),
+            change j = j'.val; wr_omega)),
           (1 + childOffset subs c + e'.1, 1 + childOffset subs c + e'.2),
           (hedge_iff _).mpr (Or.inr ⟨c, hc, e', he', rfl⟩), ?_⟩
         rcases hj' with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · change e'.1 = j at h1; change e'.2 = j'.val at h2
-          exact Or.inl ⟨by change 1 + childOffset subs c + e'.1 = 1 + childOffset subs c + j; omega,
-            by change 1 + childOffset subs c + e'.2 = s.val; omega⟩
+          exact Or.inl ⟨by change 1 + childOffset subs c + e'.1 = 1 + childOffset subs c + j; wr_omega,
+            by change 1 + childOffset subs c + e'.2 = s.val; wr_omega⟩
         · change e'.1 = j'.val at h1; change e'.2 = j at h2
-          exact Or.inr ⟨by change 1 + childOffset subs c + e'.1 = s.val; omega,
-            by change 1 + childOffset subs c + e'.2 = 1 + childOffset subs c + j; omega⟩
+          exact Or.inr ⟨by change 1 + childOffset subs c + e'.1 = s.val; wr_omega,
+            by change 1 + childOffset subs c + e'.2 = 1 + childOffset subs c + j; wr_omega⟩
   -- Child bag inclusion in `C c ∪ Y c` and `P ∩ child_root = Y c`.
   have hchild_root_inter (c : ℕ) (hc : c < count) :
       P ∩ D.bag (1 + childOffset subs c) = Y c := by
@@ -927,20 +927,20 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
     refine ⟨⟨hD_edges, hD_nd, hD_tree, ?_, ?_, ?_, ?_⟩, fun h => ?_⟩
     · -- Bag subset `U ∪ X`.
       intro t
-      have ht : t.val < xs.length := by omega
+      have ht : t.val < xs.length := by wr_omega
       rw [growSavedSubtreeTD_bag base xs ht]
       exact (hmem_xs _ (List.getElem_mem ht)).2
     · -- Vertex cover.
       intro v hv
       by_cases hvP : v ∈ P
-      · exact ⟨⟨0, by omega⟩, hroot_bag.symm ▸ hvP⟩
+      · exact ⟨⟨0, by wr_omega⟩, hroot_bag.symm ▸ hvP⟩
       · have hvU : v ∈ U := (Finset.mem_union.mp hv).resolve_right (fun hvX => hvP (hXP hvX))
         obtain ⟨c, hc, hvC⟩ := hC_cover v hvU hvP
         obtain ⟨hne_c, _, _, _, _, _, hTD_c, _⟩ := hsubs c hc
         obtain ⟨t', ht'⟩ := hTD_c.1.2.2.2.2.1 v (Finset.mem_union_left _ hvC)
         have hj : t'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using t'.isLt
         have hlt := (concatChildren_getElem subs hc hj).choose
-        refine ⟨⟨1 + childOffset subs c + t'.val, by simp [D, growSavedSubtreeTD_k, xs]; omega⟩, ?_⟩
+        refine ⟨⟨1 + childOffset subs c + t'.val, by simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, ?_⟩
         rw [hchild_bag c hc t'.val hj]
         exact ht'
     · -- Edge cover (edges of `G` in `U ∪ X` incident with `U`).
@@ -948,7 +948,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
       obtain ⟨heIn, hinc⟩ := List.mem_filter.mp he
       obtain ⟨heG, h1UX, h2UX⟩ := TreeDecomp.mem_edgesIn.mp heIn
       by_cases hboth : e.1 ∈ P ∧ e.2 ∈ P
-      · exact ⟨⟨0, by omega⟩, hroot_bag.symm ▸ hboth.1, hroot_bag.symm ▸ hboth.2⟩
+      · exact ⟨⟨0, by wr_omega⟩, hroot_bag.symm ▸ hboth.1, hroot_bag.symm ▸ hboth.2⟩
       · have hnot : (e.1 ∈ U ∧ e.1 ∉ P) ∨ (e.2 ∈ U ∧ e.2 ∉ P) := by
           by_cases h1P : e.1 ∈ P
           · have h2P : e.2 ∉ P := fun h => hboth ⟨h1P, h⟩
@@ -967,7 +967,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
         obtain ⟨t', ht1, ht2⟩ := hTD_c.1.2.2.2.2.2.1 e he_c
         have hj : t'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using t'.isLt
         have hlt := (concatChildren_getElem subs hc hj).choose
-        refine ⟨⟨1 + childOffset subs c + t'.val, by simp [D, growSavedSubtreeTD_k, xs]; omega⟩, ?_, ?_⟩
+        refine ⟨⟨1 + childOffset subs c + t'.val, by simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, ?_, ?_⟩
         · rw [hchild_bag c hc t'.val hj]; exact ht1
         · rw [hchild_bag c hc t'.val hj]; exact ht2
     · -- Connected occurrence subtrees.
@@ -979,13 +979,13 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             ⟨⟨1 + childOffset subs c + j₁.val, by
               have h1 : j₁.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j₁.isLt
               have := (concatChildren_getElem subs hc h1).choose
-              simp [D, growSavedSubtreeTD_k, xs]; omega⟩, by
+              simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, by
               have h1 : j₁.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j₁.isLt
               simpa [hchild_bag c hc j₁.val h1] using hj₁⟩
             ⟨⟨1 + childOffset subs c + j₂.val, by
               have h2 : j₂.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j₂.isLt
               have := (concatChildren_getElem subs hc h2).choose
-              simp [D, growSavedSubtreeTD_k, xs]; omega⟩, by
+              simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, by
               have h2 : j₂.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j₂.isLt
               simpa [hchild_bag c hc j₂.val h2] using hj₂⟩ := by
         obtain ⟨_, _, _, _, _, _, hTD_c, _⟩ := hsubs c hc
@@ -997,7 +997,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             have ha : a.1.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using a.1.isLt
             ⟨⟨1 + childOffset subs c + a.1.val, by
               have := (concatChildren_getElem subs hc ha).choose
-              simp [D, growSavedSubtreeTD_k, xs]; omega⟩,
+              simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩,
               by show v ∈ D.bag (1 + childOffset subs c + a.1.val); rw [hchild_bag c hc a.1.val ha]; exact a.2⟩,
            fun {a b} hab => by
             have ha : a.1.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using a.1.isLt
@@ -1005,7 +1005,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
         exact ⟨w.map liftHom⟩
       by_cases hvP : v ∈ P
       · -- Every bag containing `v` reaches `0` inside `{t | v ∈ D.bag t}`.
-        let r0 : {t : Fin D.k // v ∈ D.bag t} := ⟨⟨0, by omega⟩, hroot_bag.symm ▸ hvP⟩
+        let r0 : {t : Fin D.k // v ∈ D.bag t} := ⟨⟨0, by wr_omega⟩, hroot_bag.symm ▸ hvP⟩
         have hto0 : ∀ x : {t : Fin D.k // v ∈ D.bag t},
             (D.tree.induce {t : Fin D.k | v ∈ D.bag t}).Reachable r0 x := by
           intro x
@@ -1013,9 +1013,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
           · have : x = r0 := Subtype.ext (Fin.ext hx0)
             rw [this]
           · have hidx : x.1.val - 1 < (concatChildren subs count).length := by
-              have := x.1.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; omega
+              have := x.1.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; wr_omega
             obtain ⟨c, hc, j, hj, hpos, _⟩ := concatChildren_locate subs hidx
-            have hxEq : x.1.val = 1 + childOffset subs c + j := by omega
+            have hxEq : x.1.val = 1 + childOffset subs c + j := by wr_omega
             have hDck : (Dc c).k = (subs c).length := growSavedSubtreeTD_k _ _
             have hxj : v ∈ (Dc c).bag j := by
               have hmem := x.2
@@ -1033,12 +1033,12 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             have hstep0 : (D.tree.induce {t : Fin D.k | v ∈ D.bag t}).Adj r0
                 ⟨⟨1 + childOffset subs c + 0, by
                   have := (concatChildren_getElem subs hc hne_c).choose
-                  simp [D, growSavedSubtreeTD_k, xs]; omega⟩, by
+                  simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, by
                   show v ∈ D.bag (1 + childOffset subs c + 0)
                   rw [hchild_bag c hc 0 hne_c]
                   exact hv_r⟩ :=
-              (hadj_root _).mpr ⟨c, hc, by change 1 + childOffset subs c + 0 = 1 + childOffset subs c; omega⟩
-            have hstep1 := hlift c hc ⟨0, by omega⟩ ⟨j, by omega⟩ hv_r hxj
+              (hadj_root _).mpr ⟨c, hc, by change 1 + childOffset subs c + 0 = 1 + childOffset subs c; wr_omega⟩
+            have hstep1 := hlift c hc ⟨0, by wr_omega⟩ ⟨j, by wr_omega⟩ hv_r hxj
             have hx_sub : ∀ (h1 : 1 + childOffset subs c + j < D.k) (h2 : v ∈ D.bag (1 + childOffset subs c + j)),
                 (⟨⟨1 + childOffset subs c + j, h1⟩, h2⟩ : {t : Fin D.k // v ∈ D.bag t}) = x :=
               fun _ _ => Subtype.ext (Fin.ext hxEq.symm)
@@ -1055,7 +1055,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
         let base_node : {t : Fin D.k // v ∈ D.bag t} :=
           ⟨⟨1 + childOffset subs c + t0.val, by
             have := (concatChildren_getElem subs hc h0lt).choose
-            simp [D, growSavedSubtreeTD_k, xs]; omega⟩, by
+            simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩, by
             simpa [hchild_bag c hc t0.val h0lt] using ht0⟩
         have honly (x : {t : Fin D.k // v ∈ D.bag t}) :
             ∃ j : Fin (Dc c).k, x.1.val = 1 + childOffset subs c + j.val ∧ v ∈ (Dc c).bag j := by
@@ -1064,9 +1064,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             rw [show D.bag x.1 = D.bag 0 from congrArg D.bag h0, hroot_bag] at hmem
             exact hmem)
           have hidx : x.1.val - 1 < (concatChildren subs count).length := by
-            have := x.1.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; omega
+            have := x.1.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; wr_omega
           obtain ⟨c', hc', j, hj, hpos, _⟩ := concatChildren_locate subs hidx
-          have hxEq : x.1.val = 1 + childOffset subs c' + j := by omega
+          have hxEq : x.1.val = 1 + childOffset subs c' + j := by wr_omega
           have hmem' : v ∈ (Dc c').bag j := by
             have hmem := x.2
             rwa [show D.bag x.1 = D.bag (1 + childOffset subs c' + j) from congrArg D.bag hxEq,
@@ -1079,7 +1079,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             by_contra hne'
             exact Finset.disjoint_left.mp (hC_disj c' hc' c hc hne') hvC' hvC
           subst hcc'
-          exact ⟨⟨j, by omega⟩, hxEq, hmem'⟩
+          exact ⟨⟨j, by wr_omega⟩, hxEq, hmem'⟩
         refine { preconnected := fun a b => ?_, nonempty := ⟨base_node⟩ }
         obtain ⟨ja, hja, hva⟩ := honly a
         obtain ⟨jb, hjb, hvb⟩ := honly b
@@ -1101,24 +1101,24 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
   have hadh_le : D.AdhesionAtMost (6 * R) := by
     intro s t hst
     by_cases hs0 : s.val = 0
-    · have hs : s = ⟨0, by omega⟩ := Fin.ext hs0
+    · have hs : s = ⟨0, by wr_omega⟩ := Fin.ext hs0
       rw [hs] at hst ⊢
       obtain ⟨c, hc, ht⟩ := (hadj_root t).mp hst
       rw [show D.bag t = D.bag (1 + childOffset subs c) from congrArg D.bag ht,
         hroot_bag, hchild_root_inter c hc]
       exact hY_card c hc
     · have hidx : s.val - 1 < (concatChildren subs count).length := by
-        have := s.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; omega
+        have := s.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; wr_omega
       obtain ⟨c, hc, j, hj, hpos, _⟩ := concatChildren_locate subs hidx
       have hsEq : s = ⟨1 + childOffset subs c + j, by
           have := (concatChildren_getElem subs hc hj).choose
-          simp only [D, growSavedSubtreeTD_k, xs, List.length_cons]; omega⟩ :=
-        Fin.ext (by change s.val = 1 + childOffset subs c + j; omega)
+          simp only [D, growSavedSubtreeTD_k, xs, List.length_cons]; wr_omega⟩ :=
+        Fin.ext (by change s.val = 1 + childOffset subs c + j; wr_omega)
       rw [hsEq] at hst
       rcases (hadj_child c hc j hj t).mp hst with ⟨rfl, ht0⟩ | ⟨j', hadj', htEq⟩
       · rw [show D.bag t = D.bag 0 from congrArg D.bag ht0,
           show D.bag s = D.bag (1 + childOffset subs c) from congrArg D.bag (by
-            have := congrArg Fin.val hsEq; dsimp at this; omega),
+            have := congrArg Fin.val hsEq; dsimp at this; wr_omega),
           Finset.inter_comm, hroot_bag, hchild_root_inter c hc]
         exact hY_card c hc
       · have hj' : j'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j'.isLt
@@ -1141,9 +1141,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
           A.encode.length ≤ L * ((D.bag t).card + torsoEdgeCard F (D.bag t) + 1) := by
     intro t
     by_cases ht0 : t.val = 0
-    · have ht_eq : t = ⟨0, by omega⟩ := Fin.ext ht0
+    · have ht_eq : t = ⟨0, by wr_omega⟩ := Fin.ext ht0
       rw [ht_eq]
-      have hFeq : growSubtreeTorso G D X ⟨0, by omega⟩ = F_root := by
+      have hFeq : growSubtreeTorso G D X ⟨0, by wr_omega⟩ = F_root := by
         ext u v
         simp only [growSubtreeTorso, ↓reduceIte, addClique_adj_iff, TreeDecomp.torso, hroot_bag,
           hF_root]
@@ -1164,8 +1164,8 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
           · exact ⟨hneuv, Or.inr ⟨huX, hvX⟩⟩
           · obtain ⟨hne_c, _⟩ := hsubs c hc
             have hlt := (concatChildren_getElem subs hc hne_c).choose
-            let s : Fin D.k := ⟨1 + childOffset subs c, by simp [D, growSavedSubtreeTD_k, xs]; omega⟩
-            have hadj : D.tree.Adj ⟨0, by omega⟩ s := (hadj_root s).mpr ⟨c, hc, rfl⟩
+            let s : Fin D.k := ⟨1 + childOffset subs c, by simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩
+            have hadj : D.tree.Adj ⟨0, by wr_omega⟩ s := (hadj_root s).mpr ⟨c, hc, rfl⟩
             have hus : u ∈ D.bag s := (Finset.mem_inter.mp ((hchild_root_inter c hc).symm ▸ huY)).2
             have hvs : v ∈ D.bag s := (Finset.mem_inter.mp ((hchild_root_inter c hc).symm ▸ hvY)).2
             exact ⟨hneuv, Or.inl ⟨hneuv, hu, hv, Or.inr ⟨s, hadj, hus, hvs⟩⟩⟩
@@ -1174,25 +1174,25 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
       exact hroot_draw
     · -- Child node `t.val > 0`.
       have hidx : t.val - 1 < (concatChildren subs count).length := by
-        have := t.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; omega
+        have := t.isLt; simp [D, growSavedSubtreeTD_k, xs] at this; wr_omega
       obtain ⟨c, hc, j, hj, hpos, hget⟩ := concatChildren_locate subs hidx
-      have ht_val : t.val = 1 + childOffset subs c + j := by omega
+      have ht_val : t.val = 1 + childOffset subs c + j := by wr_omega
       have ht_eq : t = ⟨1 + childOffset subs c + j, by
           have := (concatChildren_getElem subs hc hj).choose
-          simp only [D, growSavedSubtreeTD_k, xs, List.length_cons]; omega⟩ := Fin.ext ht_val
+          simp only [D, growSavedSubtreeTD_k, xs, List.length_cons]; wr_omega⟩ := Fin.ext ht_val
       have hDck : (Dc c).k = (subs c).length := growSavedSubtreeTD_k _ _
-      let jfin : Fin (Dc c).k := ⟨j, by omega⟩
+      let jfin : Fin (Dc c).k := ⟨j, by wr_omega⟩
       have hbag_eq : D.bag t = (Dc c).bag jfin := by
         rw [show D.bag t = D.bag (1 + childOffset subs c + j) from congrArg D.bag ht_val]
         exact hchild_bag c hc j hj
       have hxs_tail : ∀ (k : ℕ) (hk : k < xs.length) (hk0 : 0 < k),
-          xs[k]'hk = (concatChildren subs count)[k - 1]'(by simp [xs] at hk; omega) := by
+          xs[k]'hk = (concatChildren subs count)[k - 1]'(by simp [xs] at hk; wr_omega) := by
         intro k hk hk0
         cases k with
-        | zero => omega
+        | zero => wr_omega
         | succ k' => rfl
       have hx_eq : xs[t.val]'(by simpa [D, growSavedSubtreeTD_k] using t.isLt) = (subs c)[j]'hj := by
-        rw [hxs_tail t.val _ (by omega), hget]
+        rw [hxs_tail t.val _ (by wr_omega), hget]
       have hFeq : growSubtreeTorso G D X t = growSubtreeTorso G (Dc c) (Y c) jfin := by
         ext u v
         simp only [growSubtreeTorso, ht0, ↓reduceIte]
@@ -1214,7 +1214,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
                 have hvB : v ∈ D.bag (1 + childOffset subs c) := hchild0.symm ▸ hv
                 exact ⟨hneuv, Or.inr ⟨(hchild_root_inter c hc) ▸ Finset.mem_inter.mpr ⟨huP, huB⟩,
                   (hchild_root_inter c hc) ▸ Finset.mem_inter.mpr ⟨hvP, hvB⟩⟩⟩
-              · have hj' : j'.val < (subs c).length := by omega
+              · have hj' : j'.val < (subs c).length := by wr_omega
                 have hus' : u ∈ (Dc c).bag j' := by
                   rwa [show D.bag s = D.bag (1 + childOffset subs c + j'.val) from congrArg D.bag hsEq,
                     hchild_bag c hc j'.val hj'] at hus
@@ -1224,9 +1224,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
                 exact ⟨hneuv, Or.inl ⟨hneuv, hu, hv, Or.inr ⟨j', hadj', hus', hvs'⟩⟩⟩
           · rintro ⟨hneuv, ⟨_, hu, hv, hGadj | ⟨j', hadj', hus', hvs'⟩⟩ | ⟨huY, hvY⟩⟩
             · exact ⟨hneuv, hu, hv, Or.inl hGadj⟩
-            · have hj' : j'.val < (subs c).length := by omega
+            · have hj' : j'.val < (subs c).length := by wr_omega
               have hlt := (concatChildren_getElem subs hc hj').choose
-              let s : Fin D.k := ⟨1 + childOffset subs c + j'.val, by simp [D, growSavedSubtreeTD_k, xs]; omega⟩
+              let s : Fin D.k := ⟨1 + childOffset subs c + j'.val, by simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩
               have hadj : D.tree.Adj t s := by
                 rw [ht_eq]
                 exact (hadj_child c hc 0 hj s).mpr (Or.inr ⟨j', hadj', rfl⟩)
@@ -1250,7 +1250,7 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
             · rw [ht_eq] at hadj
               rcases (hadj_child c hc j hj s).mp hadj with ⟨h0, _⟩ | ⟨j', hadj', hsEq⟩
               · exact (hj0 h0).elim
-              · have hj' : j'.val < (subs c).length := by omega
+              · have hj' : j'.val < (subs c).length := by wr_omega
                 exact ⟨hneuv, hu, hv, Or.inr ⟨j', hadj',
                   by rwa [show D.bag s = D.bag (1 + childOffset subs c + j'.val) from congrArg D.bag hsEq,
                     hchild_bag c hc j'.val hj'] at hus,
@@ -1258,9 +1258,9 @@ theorem growSubtree_step {H G : Graph} {R β L base parent count : ℕ}
                     hchild_bag c hc j'.val hj'] at hvs⟩⟩
           · rintro ⟨hneuv, hu, hv, hGadj | ⟨j', hadj', hus', hvs'⟩⟩
             · exact ⟨hneuv, hu, hv, Or.inl hGadj⟩
-            · have hj' : j'.val < (subs c).length := by omega
+            · have hj' : j'.val < (subs c).length := by wr_omega
               have hlt := (concatChildren_getElem subs hc hj').choose
-              let s : Fin D.k := ⟨1 + childOffset subs c + j'.val, by simp [D, growSavedSubtreeTD_k, xs]; omega⟩
+              let s : Fin D.k := ⟨1 + childOffset subs c + j'.val, by simp [D, growSavedSubtreeTD_k, xs]; wr_omega⟩
               have hadj : D.tree.Adj t s := by
                 rw [ht_eq]
                 exact (hadj_child c hc j hj s).mpr (Or.inr ⟨j', hadj', rfl⟩)
@@ -1304,7 +1304,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
     rw [concatChildren_length]
     have := childOffset_mono subs (Nat.succ_le_of_lt hcount)
     rw [childOffset_succ, childOffset_zero, zero_add] at this
-    omega
+    wr_omega
   have hDk : D.k = xs.length := growSavedSubtreeTD_k 0 xs
   have hDk_cc : D.k = (concatChildren subs count).length := hDk
   -- Total nodes `≤ G.n`.
@@ -1330,8 +1330,8 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
     rw [hget]
     obtain ⟨_, _, hrp, hpar_c, _⟩ := hsubs c hc
     by_cases hj0 : j = 0
-    · subst hj0; rw [hrp]; omega
-    · obtain ⟨_, hhi⟩ := hpar_c j hj (by omega); omega
+    · subst hj0; rw [hrp]; wr_omega
+    · obtain ⟨_, hhi⟩ := hpar_c j hj (by wr_omega); wr_omega
   obtain ⟨hD_edges, hD_nd, hD_tree⟩ := growSavedSubtreeTD_isTree hne hpar
   let Dc (c : ℕ) := growSavedSubtreeTD (childOffset subs c) (subs c)
   have hchild_bag (c : ℕ) (hc : c < count) (j : ℕ) (hj : j < (subs c).length) :
@@ -1358,22 +1358,22 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       · subst hj0
         have hcpos : 0 < c := by
           by_contra hc0
-          have : c = 0 := by omega
-          subst this; simp [childOffset] at hpos; omega
+          have : c = 0 := by wr_omega
+          subst this; simp [childOffset] at hpos; wr_omega
         left
-        exact ⟨c, hc, hcpos, Prod.ext (by rw [hrp]) (by omega)⟩
+        exact ⟨c, hc, hcpos, Prod.ext (by rw [hrp]) (by wr_omega)⟩
       · right
-        obtain ⟨hlo, _⟩ := hpar_c j hj (by omega)
+        obtain ⟨hlo, _⟩ := hpar_c j hj (by wr_omega)
         refine ⟨c, hc, (((subs c)[j]'hj).parent - childOffset subs c, j),
-          mem_growSavedSubtreeTD_treeEdges.mpr ⟨j, hj, by omega, rfl⟩,
-          Prod.ext (by omega) (by omega)⟩
+          mem_growSavedSubtreeTD_treeEdges.mpr ⟨j, hj, by wr_omega, rfl⟩,
+          Prod.ext (by wr_omega) (by wr_omega)⟩
     · rintro (⟨c, hc, hcpos, rfl⟩ | ⟨c, hc, e', he', rfl⟩)
       · obtain ⟨hne_c, _, hrp, _⟩ := hsubs c hc
         obtain ⟨hlt, hget⟩ := concatChildren_getElem subs hc hne_c
         have hpos_off : 0 < childOffset subs c := by
           have := childOffset_mono subs (Nat.succ_le_of_lt hcpos)
           rw [childOffset_succ, childOffset_zero, zero_add] at this
-          omega
+          wr_omega
         refine ⟨childOffset subs c, by simpa using hlt, hpos_off, ?_⟩
         have hget0 : xs[childOffset subs c]'(by simpa using hlt) = (subs c)[0]'hne_c := by
           simpa using hget
@@ -1382,13 +1382,13 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
         obtain ⟨hlt, hget⟩ := concatChildren_getElem subs hc hj
         obtain ⟨_, _, _, hpar_c, _⟩ := hsubs c hc
         obtain ⟨hlo, _⟩ := hpar_c j hj hjpos
-        refine ⟨childOffset subs c + j, hlt, by omega, ?_⟩
+        refine ⟨childOffset subs c + j, hlt, by wr_omega, ?_⟩
         rw [hget]
-        exact Prod.ext (by omega) rfl
+        exact Prod.ext (by wr_omega) rfl
   -- Adjacency in `D.tree`: component-internal edges, plus empty-adhesion edges `(0, childOffset subs c)`.
   have hadj_in (c : ℕ) (hc : c < count) (j : ℕ) (hj : j < (subs c).length) (s : Fin D.k) :
       let t : Fin D.k := ⟨childOffset subs c + j, by
-        have := (concatChildren_getElem subs hc hj).choose; omega⟩
+        have := (concatChildren_getElem subs hc hj).choose; wr_omega⟩
       D.tree.Adj t s ↔
         (c = 0 ∧ j = 0 ∧ ∃ c' < count, 0 < c' ∧ s.val = childOffset subs c') ∨
         (0 < c ∧ j = 0 ∧ s.val = 0) ∨
@@ -1405,24 +1405,24 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
         · have hc0 : c = 0 ∧ j = 0 := by
             change 0 = childOffset subs c + j at h1
             have := childOffset_unique subs (c₁ := c) (c₂ := 0) (j₁ := j) (j₂ := 0) hj hne0
-              (by rw [childOffset_zero]; omega)
+              (by rw [childOffset_zero]; wr_omega)
             exact this
           exact Or.inl ⟨hc0.1, hc0.2, c', hc', hc'pos, h2.symm⟩
         · have hu := childOffset_unique subs (c₁ := c) (c₂ := c') (j₁ := j) (j₂ := 0) hj hne_c'
-            (by dsimp [t] at h2; omega)
+            (by dsimp [t] at h2; wr_omega)
           obtain ⟨rfl, rfl⟩ := hu
           exact Or.inr (Or.inl ⟨hc'pos, rfl, h1.symm⟩)
       · obtain ⟨_, _, _, _, _, _, hTD_c', _⟩ := hsubs c' hc'
         obtain ⟨he1, he2, hene⟩ := hTD_c'.1.1 e' he'
         have hDc'k : (Dc c').k = (subs c').length := growSavedSubtreeTD_k _ _
-        have he1' : e'.1 < (subs c').length := by dsimp [Dc] at hDc'k; omega
-        have he2' : e'.2 < (subs c').length := by dsimp [Dc] at hDc'k; omega
+        have he1' : e'.1 < (subs c').length := by dsimp [Dc] at hDc'k; wr_omega
+        have he2' : e'.2 < (subs c').length := by dsimp [Dc] at hDc'k; wr_omega
         rcases hjoin with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · have hu := childOffset_unique subs hj he1' (by dsimp [t] at h1; omega)
+        · have hu := childOffset_unique subs hj he1' (by dsimp [t] at h1; wr_omega)
           obtain ⟨rfl, rfl⟩ := hu
           exact Or.inr (Or.inr ⟨⟨e'.2, he2⟩,
             ⟨fun h => hene (congrArg Fin.val h), e', he', Or.inl ⟨rfl, rfl⟩⟩, h2.symm⟩)
-        · have hu := childOffset_unique subs hj he2' (by dsimp [t] at h2; omega)
+        · have hu := childOffset_unique subs hj he2' (by dsimp [t] at h2; wr_omega)
           obtain ⟨rfl, rfl⟩ := hu
           exact Or.inr (Or.inr ⟨⟨e'.1, he1⟩,
             ⟨fun h => hene (congrArg Fin.val h).symm, e', he', Or.inr ⟨rfl, rfl⟩⟩, h1.symm⟩)
@@ -1430,34 +1430,34 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       · have hpos_off : 0 < childOffset subs c' := by
           have := childOffset_mono subs (Nat.succ_le_of_lt hc'pos)
           rw [childOffset_succ, childOffset_zero, zero_add] at this
-          omega
+          wr_omega
         refine ⟨fun h => by
             have h1 := congrArg Fin.val h
             change childOffset subs 0 + 0 = s.val at h1
-            rw [childOffset_zero] at h1; omega,
+            rw [childOffset_zero] at h1; wr_omega,
           (0, childOffset subs c'), (hedge_iff _).mpr (Or.inl ⟨c', hc', hc'pos, rfl⟩),
           Or.inl ⟨by simp [t, childOffset], hsEq.symm⟩⟩
       · have hpos_off : 0 < childOffset subs c := by
           have := childOffset_mono subs (Nat.succ_le_of_lt hcpos)
           rw [childOffset_succ, childOffset_zero, zero_add] at this
-          omega
+          wr_omega
         refine ⟨fun h => by
             have h1 := congrArg Fin.val h
-            change childOffset subs c + 0 = s.val at h1; omega,
+            change childOffset subs c + 0 = s.val at h1; wr_omega,
           (0, childOffset subs c), (hedge_iff _).mpr (Or.inl ⟨c, hc, hcpos, rfl⟩),
           Or.inr ⟨hs0.symm, by simp [t]⟩⟩
       · obtain ⟨hjj', e', he', hj'⟩ := hadj'
-        refine ⟨fun h => hjj' (Fin.ext (by have h' := congrArg Fin.val h; dsimp [t] at h' ⊢; omega)),
+        refine ⟨fun h => hjj' (Fin.ext (by have h' := congrArg Fin.val h; dsimp [t] at h' ⊢; wr_omega)),
           (childOffset subs c + e'.1, childOffset subs c + e'.2),
           (hedge_iff _).mpr (Or.inr ⟨c, hc, e', he', rfl⟩), ?_⟩
         rcases hj' with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · dsimp at h1 h2; exact Or.inl ⟨by dsimp [t]; omega, by omega⟩
-        · dsimp at h1 h2; exact Or.inr ⟨by omega, by dsimp [t]; omega⟩
+        · dsimp at h1 h2; exact Or.inl ⟨by dsimp [t]; wr_omega, by wr_omega⟩
+        · dsimp at h1 h2; exact Or.inr ⟨by wr_omega, by dsimp [t]; wr_omega⟩
   -- Tree decomposition validity for `D` on `G`.
   have hTD : D.IsTreeDecomposition G := by
-    refine ⟨hD_edges, hD_nd, hD_tree, fun h => by omega, ?_, ?_, ?_, ?_⟩
+    refine ⟨hD_edges, hD_nd, hD_tree, fun h => by wr_omega, ?_, ?_, ?_, ?_⟩
     · intro t v hv
-      have ht : t.val < xs.length := by omega
+      have ht : t.val < xs.length := by wr_omega
       obtain ⟨c, hc, j, hj, hpos, _⟩ := concatChildren_locate subs ht
       have hvC : v ∈ C c := hbag_sub c hc j hj (by
         rwa [show D.bag t = D.bag (childOffset subs c + j) from congrArg D.bag hpos,
@@ -1469,7 +1469,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       obtain ⟨t', ht'⟩ := hTD_c.1.2.2.2.2.1 v (by simpa using hvC)
       have hj : t'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using t'.isLt
       have hlt := (concatChildren_getElem subs hc hj).choose
-      exact ⟨⟨childOffset subs c + t'.val, by omega⟩, by simpa [hchild_bag c hc t'.val hj] using ht'⟩
+      exact ⟨⟨childOffset subs c + t'.val, by wr_omega⟩, by simpa [hchild_bag c hc t'.val hj] using ht'⟩
     · intro e he
       have h1lt := (hG e he).1
       obtain ⟨c, hc, h1C⟩ := hC_cover e.1 h1lt
@@ -1481,7 +1481,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       obtain ⟨t', ht1, ht2⟩ := hTD_c.1.2.2.2.2.2.1 e he_c
       have hj : t'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using t'.isLt
       have hlt := (concatChildren_getElem subs hc hj).choose
-      exact ⟨⟨childOffset subs c + t'.val, by omega⟩,
+      exact ⟨⟨childOffset subs c + t'.val, by wr_omega⟩,
         by simpa [hchild_bag c hc t'.val hj] using ht1,
         by simpa [hchild_bag c hc t'.val hj] using ht2⟩
     · intro v hv
@@ -1492,11 +1492,11 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       have hj0 : t0.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using t0.isLt
       let base_node : {t : Fin D.k // v ∈ D.bag t} :=
         ⟨⟨childOffset subs c + t0.val, by
-          have := (concatChildren_getElem subs hc hj0).choose; omega⟩,
+          have := (concatChildren_getElem subs hc hj0).choose; wr_omega⟩,
           by simpa [hchild_bag c hc t0.val hj0] using ht0⟩
       have honly (x : {t : Fin D.k // v ∈ D.bag t}) :
           ∃ j : Fin (Dc c).k, x.1.val = childOffset subs c + j.val ∧ v ∈ (Dc c).bag j := by
-        obtain ⟨c', hc', j, hj, hpos, _⟩ := concatChildren_locate subs (by omega : x.1.val < xs.length)
+        obtain ⟨c', hc', j, hj, hpos, _⟩ := concatChildren_locate subs (by wr_omega : x.1.val < xs.length)
         have hmem' : v ∈ (Dc c').bag j := by
           have hmem := x.2
           rwa [show D.bag x.1 = D.bag (childOffset subs c' + j) from congrArg D.bag hpos,
@@ -1506,7 +1506,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
           by_contra hne'
           exact Finset.disjoint_left.mp (hC_disj c' hc' c hc hne') hvC' hvC
         subst hcc'
-        exact ⟨⟨j, by omega⟩, hpos, hmem'⟩
+        exact ⟨⟨j, by wr_omega⟩, hpos, hmem'⟩
       refine { preconnected := fun a b => ?_, nonempty := ⟨base_node⟩ }
       obtain ⟨ja, hja, hva⟩ := honly a
       obtain ⟨jb, hjb, hvb⟩ := honly b
@@ -1514,12 +1514,12 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       let liftHom : ((Dc c).tree.induce {t : Fin (Dc c).k | v ∈ (Dc c).bag t}) →g
           (D.tree.induce {t : Fin D.k | v ∈ D.bag t}) :=
         ⟨fun x =>
-          have hx : x.1.val < (subs c).length := by omega
+          have hx : x.1.val < (subs c).length := by wr_omega
           have hlt := (concatChildren_getElem subs hc hx).choose
-          ⟨⟨childOffset subs c + x.1.val, by change _ < xs.length at hlt; omega⟩,
+          ⟨⟨childOffset subs c + x.1.val, by change _ < xs.length at hlt; wr_omega⟩,
             by show v ∈ D.bag (childOffset subs c + x.1.val); rw [hchild_bag c hc x.1.val hx]; exact x.2⟩,
          fun {x y} hxy => by
-          have hx : x.1.val < (subs c).length := by omega
+          have hx : x.1.val < (subs c).length := by wr_omega
           exact (hadj_in c hc x.1.val hx _).mpr (Or.inr (Or.inr ⟨y.1, hxy, rfl⟩))⟩
       have hr : (D.tree.induce {t : Fin D.k | v ∈ D.bag t}).Reachable
           (liftHom ⟨ja, hva⟩) (liftHom ⟨jb, hvb⟩) := ⟨w.map liftHom⟩
@@ -1529,9 +1529,9 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
   -- Adhesion bound `≤ 6 * R` (inter-component edges have empty adhesion!).
   have hadh : D.AdhesionAtMost (6 * R) := by
     intro s t hst
-    obtain ⟨c, hc, j, hj, hpos, _⟩ := concatChildren_locate subs (by omega : s.val < xs.length)
+    obtain ⟨c, hc, j, hj, hpos, _⟩ := concatChildren_locate subs (by wr_omega : s.val < xs.length)
     have hsEq : s = ⟨childOffset subs c + j, by
-        have := (concatChildren_getElem subs hc hj).choose; omega⟩ := Fin.ext hpos
+        have := (concatChildren_getElem subs hc hj).choose; wr_omega⟩ := Fin.ext hpos
     rw [hsEq] at hst
     rcases (hadj_in c hc j hj t).mp hst with
         ⟨rfl, rfl, c', hc', hc'pos, htEq⟩ | ⟨hcpos, rfl, ht0⟩ | ⟨j', hadj', htEq⟩
@@ -1542,9 +1542,9 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
           rw [show D.bag s = D.bag (childOffset subs 0 + 0) from congrArg D.bag (by simpa [childOffset] using hpos),
             hchild_bag 0 hc 0 hj]; exact hbag_sub 0 hc 0 hj
         have ht' : D.bag t ⊆ C c' := by
-          rw [show D.bag t = D.bag (childOffset subs c' + 0) from congrArg D.bag (by omega),
+          rw [show D.bag t = D.bag (childOffset subs c' + 0) from congrArg D.bag (by wr_omega),
             hchild_bag c' hc' 0 hne_c']; exact hbag_sub c' hc' 0 hne_c'
-        exact (hC_disj 0 hc c' hc' (by omega)).mono hs' ht'
+        exact (hC_disj 0 hc c' hc' (by wr_omega)).mono hs' ht'
       rw [hemp]; simp
     · have hemp : D.bag s ∩ D.bag t = ∅ := by
         apply Finset.disjoint_iff_inter_eq_empty.mp
@@ -1552,9 +1552,9 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
           rw [show D.bag s = D.bag (childOffset subs c + 0) from congrArg D.bag hpos,
             hchild_bag c hc 0 hj]; exact hbag_sub c hc 0 hj
         have ht' : D.bag t ⊆ C 0 := by
-          rw [show D.bag t = D.bag (childOffset subs 0 + 0) from congrArg D.bag (by simp [childOffset]; omega),
+          rw [show D.bag t = D.bag (childOffset subs 0 + 0) from congrArg D.bag (by simp [childOffset]; wr_omega),
             hchild_bag 0 hcount 0 hne0]; exact hbag_sub 0 hcount 0 hne0
-        exact (hC_disj c hc 0 hcount (by omega)).mono hs' ht'
+        exact (hC_disj c hc 0 hcount (by wr_omega)).mono hs' ht'
       rw [hemp]; simp
     · have hj' : j'.val < (subs c).length := by simpa [Dc, growSavedSubtreeTD_k] using j'.isLt
       rw [show D.bag s = (Dc c).bag j from by
@@ -1566,7 +1566,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       exact (hsubs c hc).choose_spec.2.2.2.2.2.2.1 _ _ hadj'
   -- Exact torso identity `D.torso G t = growSubtreeTorso G (Dc c) ∅ j` (since empty adhesions add no edges).
   have htorsos : ∀ t : Fin D.k,
-      let x := xs[t.val]'(by omega)
+      let x := xs[t.val]'(by wr_omega)
       match x.drawing with
       | none => (D.bag t).card ≤ β
       | some A =>
@@ -1574,11 +1574,11 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
           ¬ H.EmbedsIn A.map.eulerChar A.map.IsOrientable ∧
           A.encode.length ≤ L * ((D.bag t).card + torsoEdgeCard (D.torso G t) (D.bag t) + 1) := by
     intro t
-    obtain ⟨c, hc, j, hj, hpos, hget⟩ := concatChildren_locate subs (by omega : t.val < xs.length)
+    obtain ⟨c, hc, j, hj, hpos, hget⟩ := concatChildren_locate subs (by wr_omega : t.val < xs.length)
     have htEq : t = ⟨childOffset subs c + j, by
-        have := (concatChildren_getElem subs hc hj).choose; omega⟩ := Fin.ext hpos
+        have := (concatChildren_getElem subs hc hj).choose; wr_omega⟩ := Fin.ext hpos
     have hDck : (Dc c).k = (subs c).length := growSavedSubtreeTD_k _ _
-    let jfin : Fin (Dc c).k := ⟨j, by omega⟩
+    let jfin : Fin (Dc c).k := ⟨j, by wr_omega⟩
     have hbag_eq : D.bag t = (Dc c).bag jfin := by
       rw [show D.bag t = D.bag (childOffset subs c + j) from congrArg D.bag hpos]
       exact hchild_bag c hc j hj
@@ -1601,15 +1601,15 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
           · have hne_c' := (hsubs c' hc').choose
             have hu0 : u ∈ C 0 := hbag_sub 0 hc 0 hj hu
             have huc' : u ∈ C c' := hbag_sub c' hc' 0 hne_c' (by
-              rwa [show D.bag s = D.bag (childOffset subs c' + 0) from congrArg D.bag (by omega),
+              rwa [show D.bag s = D.bag (childOffset subs c' + 0) from congrArg D.bag (by wr_omega),
                 hchild_bag c' hc' 0 hne_c'] at hus)
-            exact (Finset.disjoint_left.mp (hC_disj 0 hc c' hc' (by omega)) hu0 huc').elim
+            exact (Finset.disjoint_left.mp (hC_disj 0 hc c' hc' (by wr_omega)) hu0 huc').elim
           · have huc : u ∈ C c := hbag_sub c hc 0 hj hu
             have hu0 : u ∈ C 0 := hbag_sub 0 hcount 0 hne0 (by
-              rwa [show D.bag s = D.bag (childOffset subs 0 + 0) from congrArg D.bag (by simp [childOffset]; omega),
+              rwa [show D.bag s = D.bag (childOffset subs 0 + 0) from congrArg D.bag (by simp [childOffset]; wr_omega),
                 hchild_bag 0 hcount 0 hne0] at hus)
-            exact (Finset.disjoint_left.mp (hC_disj c hc 0 hcount (by omega)) huc hu0).elim
-          · have hj' : j'.val < (subs c).length := by omega
+            exact (Finset.disjoint_left.mp (hC_disj c hc 0 hcount (by wr_omega)) huc hu0).elim
+          · have hj' : j'.val < (subs c).length := by wr_omega
             exact ⟨hneuv, hu, hv, Or.inr ⟨j', hadj',
               by rwa [show D.bag s = D.bag (childOffset subs c + j'.val) from congrArg D.bag hsEq,
                 hchild_bag c hc j'.val hj'] at hus,
@@ -1617,9 +1617,9 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
                 hchild_bag c hc j'.val hj'] at hvs⟩⟩
       · rintro ⟨hneuv, hu, hv, hGadj | ⟨j', hadj', hus', hvs'⟩⟩
         · exact ⟨hneuv, hu, hv, Or.inl hGadj⟩
-        · have hj' : j'.val < (subs c).length := by omega
+        · have hj' : j'.val < (subs c).length := by wr_omega
           have hlt := (concatChildren_getElem subs hc hj').choose
-          let s : Fin D.k := ⟨childOffset subs c + j'.val, by change _ < xs.length at hlt; omega⟩
+          let s : Fin D.k := ⟨childOffset subs c + j'.val, by change _ < xs.length at hlt; wr_omega⟩
           have hadj : D.tree.Adj t s := by
             rw [htEq]; exact (hadj_in c hc j hj s).mpr (Or.inr (Or.inr ⟨j', hadj', rfl⟩))
           exact ⟨hneuv, hu, hv, Or.inr ⟨s, hadj,
@@ -1645,7 +1645,7 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       exact (hadh _ _ (htree_adj s t hst)).trans (le_max_left _ _)
     intro t
     have ht_lt : t.val < xs.length := by simpa [growSavedDecomposition, TreeDecomp.k] using t.isLt
-    let tD : Fin D.k := ⟨t.val, by omega⟩
+    let tD : Fin D.k := ⟨t.val, by wr_omega⟩
     have hgetD : (growSavedDecomposition xs).embeddings.getD t.val none = (xs[t.val]'ht_lt).drawing := by
       simp only [growSavedDecomposition]
       rw [List.getD_eq_getElem _ _ (by simp [ht_lt]), List.getElem_map]
@@ -1685,22 +1685,22 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
     rw [growSavedDecomposition_words xs]
     simp only [List.length_append, List.length_cons, List.length_nil]
     have hElen : (growEdgeStream 0 xs).length = 2 * (xs.length - 1) := by
-      rw [growEdgeStream_eq, WordRAM.Std.length_edgeCells, growSavedTreeEdges_length]; omega
+      rw [growEdgeStream_eq, WordRAM.Std.length_edgeCells, growSavedTreeEdges_length]; wr_omega
     have hbag_nodup : ∀ t : Fin D.k, (D.bags.getD t []).Nodup := by
       intro t
-      have ht : t.val < xs.length := by omega
+      have ht : t.val < xs.length := by wr_omega
       simp only [D, growSavedSubtreeTD]
       rw [List.getD_eq_getElem _ _ (by simp [ht]), List.getElem_map]
       obtain ⟨c, hc, j, hj, _, hget⟩ := concatChildren_locate subs ht
       rw [hget]
       exact ((hsubs c hc).choose_spec.2.2.2.1 _ (List.getElem_mem hj)).1
     have hBcard_sum : ∑ t : Fin D.k, (D.bag t).card ≤ G.n + 6 * R * D.treeEdges.length :=
-      decompose_bag_card_le hTD ⟨0, by omega⟩ hadh
+      decompose_bag_card_le hTD ⟨0, by wr_omega⟩ hadh
     have hEcard_sum : ∑ t : Fin D.k, torsoEdgeCard (D.torso G t) (D.bag t) ≤
         G.m + (6 * R) * (6 * R) * D.treeEdges.length :=
       sum_torsoEdgeCard_le hG hTD hadh
     have hDedges_le : D.treeEdges.length ≤ G.n := by
-      rw [growSavedSubtreeTD_treeEdges_length]; omega
+      rw [growSavedSubtreeTD_treeEdges_length]; wr_omega
     have hBstream : (growBagStream xs).length ≤ G.n + (6 * R + 1) * G.n := by
       have h1 : (growBagStream xs).length = xs.length + ∑ t : Fin D.k, (D.bag t).card := by
         unfold growBagStream
@@ -1715,17 +1715,17 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
             | cons y ys ih =>
               rw [List.map_cons, List.sum_cons, List.map_cons, List.sum_cons, List.length_cons, ih]
               simp only [encList, List.length_cons]
-              omega
+              wr_omega
           exact haux xs
         rw [hmap]
         congr 1
         rw [← List.ofFn_getElem_eq_map, List.sum_ofFn]
-        refine Finset.sum_bij (fun (i : Fin xs.length) _ => (⟨i.val, by omega⟩ : Fin D.k))
+        refine Finset.sum_bij (fun (i : Fin xs.length) _ => (⟨i.val, by wr_omega⟩ : Fin D.k))
           (fun _ _ => Finset.mem_univ _)
           (fun _ _ _ _ h => Fin.ext (congrArg (fun t : Fin D.k => t.val) h))
-          (fun t _ => ⟨⟨t.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) ?_
+          (fun t _ => ⟨⟨t.val, by wr_omega⟩, Finset.mem_univ _, Fin.ext rfl⟩) ?_
         intro i _
-        have hnd := hbag_nodup ⟨i.val, by omega⟩
+        have hnd := hbag_nodup ⟨i.val, by wr_omega⟩
         have hbagt : D.bag i.val = (xs[i.val]'i.isLt).bag.toFinset := growSavedSubtreeTD_bag 0 xs i.isLt
         have hnd' : (xs[i.val]'i.isLt).bag.Nodup := by
           simp only [D, growSavedSubtreeTD] at hnd
@@ -1734,33 +1734,33 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
         rw [hbagt, List.toFinset_card_of_nodup hnd']
       rw [h1]
       have hR_le : 6 * R * D.treeEdges.length ≤ 6 * R * G.n := Nat.mul_le_mul_left _ hDedges_le
-      nlinarith only [hBcard_sum, hR_le, hlen_le]
+      wr_nlinarith only [hBcard_sum, hR_le, hlen_le]
     have hDstream : (growDrawingStream xs).length ≤
         xs.length + L * ((∑ t : Fin D.k, (D.bag t).card) +
           (∑ t : Fin D.k, torsoEdgeCard (D.torso G t) (D.bag t)) + xs.length) := by
       have h1 : (growDrawingStream xs).length =
-          ∑ t : Fin D.k, (splitDrawingWords (xs[t.val]'(by omega)).drawing).length := by
+          ∑ t : Fin D.k, (splitDrawingWords (xs[t.val]'(by wr_omega)).drawing).length := by
         unfold growDrawingStream
         rw [List.length_flatMap, ← List.ofFn_getElem_eq_map, List.sum_ofFn]
-        exact Finset.sum_bij (fun (i : Fin xs.length) _ => (⟨i.val, by omega⟩ : Fin D.k))
+        exact Finset.sum_bij (fun (i : Fin xs.length) _ => (⟨i.val, by wr_omega⟩ : Fin D.k))
           (fun _ _ => Finset.mem_univ _)
           (fun _ _ _ _ h => Fin.ext (congrArg (fun t : Fin D.k => t.val) h))
-          (fun t _ => ⟨⟨t.val, by omega⟩, Finset.mem_univ _, Fin.ext rfl⟩)
+          (fun t _ => ⟨⟨t.val, by wr_omega⟩, Finset.mem_univ _, Fin.ext rfl⟩)
           (fun _ _ => rfl)
       rw [h1]
       have hterm (t : Fin D.k) :
-          (splitDrawingWords (xs[t.val]'(by omega)).drawing).length ≤
+          (splitDrawingWords (xs[t.val]'(by wr_omega)).drawing).length ≤
             1 + L * ((D.bag t).card + torsoEdgeCard (D.torso G t) (D.bag t) + 1) := by
         have htd := htorsos t
         dsimp only at htd
-        cases hd : (xs[t.val]'(by omega)).drawing with
+        cases hd : (xs[t.val]'(by wr_omega)).drawing with
         | none => simp [splitDrawingWords]
         | some A =>
           rw [hd] at htd
           simp only [splitDrawingWords, Option.elim_some, List.length_cons]
           have := htd.2.2.2
-          omega
-      calc ∑ t : Fin D.k, (splitDrawingWords (xs[t.val]'(by omega)).drawing).length
+          wr_omega
+      calc ∑ t : Fin D.k, (splitDrawingWords (xs[t.val]'(by wr_omega)).drawing).length
           ≤ ∑ t : Fin D.k, (1 + L * ((D.bag t).card + torsoEdgeCard (D.torso G t) (D.bag t) + 1)) :=
             Finset.sum_le_sum fun t _ => hterm t
         _ = xs.length + L * ((∑ t : Fin D.k, (D.bag t).card) +
@@ -1778,38 +1778,38 @@ theorem growForest_valid {H G : Graph} {R β L count : ℕ}
       have hGn_le : G.n ≤ G.size := Nat.le_add_right _ _
       have hGm_le : G.m ≤ G.size := Nat.le_add_left _ _
       have hsz : G.n + G.m = G.size := rfl
-      nlinarith only [hBcard_sum, hEcard_sum, h6R, h36R, hlen_le, hGn_le, hGm_le, hsz]
+      wr_nlinarith only [hBcard_sum, hEcard_sum, h6R, h36R, hlen_le, hGn_le, hGm_le, hsz]
     have hDstream' : (growDrawingStream xs).length ≤
         G.n + L * ((36 * R * R + 6 * R + 2) * (G.size + 1)) :=
       hDstream.trans (Nat.add_le_add hlen_le (Nat.mul_le_mul_left L hsum_inner))
     unfold growOutputCoeff
     have hGn_le : G.n ≤ G.size := Nat.le_add_right _ _
-    have hElen' : (growEdgeStream 0 xs).length ≤ 2 * G.n := by omega
+    have hElen' : (growEdgeStream 0 xs).length ≤ 2 * G.n := by wr_omega
     have hBstream' : (growBagStream xs).length ≤ (6 * R + 2) * (G.size + 1) := by
-      nlinarith only [hBstream, hGn_le]
-    have hElen'' : (growEdgeStream 0 xs).length ≤ 2 * (G.size + 1) := by omega
+      wr_nlinarith only [hBstream, hGn_le]
+    have hElen'' : (growEdgeStream 0 xs).length ≤ 2 * (G.size + 1) := by wr_omega
     have hDstream'' : (growDrawingStream xs).length ≤
         (G.size + 1) + L * ((36 * R * R + 6 * R + 2) * (G.size + 1)) := by
-      nlinarith only [hDstream', hGn_le]
+      wr_nlinarith only [hDstream', hGn_le]
     have hcomb : 0 + 1 + 1 + (growBagStream xs).length + (0 + 1) +
         (growEdgeStream 0 xs).length + (0 + 1) + (growDrawingStream xs).length ≤
         4 + (6 * R + 5) * (G.size + 1) + L * ((36 * R * R + 6 * R + 2) * (G.size + 1)) := by
       have hmul : (6 * R + 2) * (G.size + 1) + 2 * (G.size + 1) + (G.size + 1) =
           (6 * R + 5) * (G.size + 1) := by ring
-      omega
+      wr_omega
     have hcoeff : 4 + (6 * R + 5) * (G.size + 1) +
         L * ((36 * R * R + 6 * R + 2) * (G.size + 1)) ≤
         ((L + 1) * (36 * R * R + 6 * R + 6) + 10) * (G.size + 1) := by
-      have h1 : 4 ≤ 10 * (G.size + 1) := by omega
+      have h1 : 4 ≤ 10 * (G.size + 1) := by wr_omega
       have h2 : (6 * R + 5) * (G.size + 1) ≤ (36 * R * R + 6 * R + 6) * (G.size + 1) :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       have h3 : L * ((36 * R * R + 6 * R + 2) * (G.size + 1)) ≤
           L * ((36 * R * R + 6 * R + 6) * (G.size + 1)) :=
-        Nat.mul_le_mul_left L (Nat.mul_le_mul_right _ (by omega))
+        Nat.mul_le_mul_left L (Nat.mul_le_mul_right _ (by wr_omega))
       have hring : (36 * R * R + 6 * R + 6) * (G.size + 1) +
           L * ((36 * R * R + 6 * R + 6) * (G.size + 1)) + 10 * (G.size + 1) =
           ((L + 1) * (36 * R * R + 6 * R + 6) + 10) * (G.size + 1) := by ring
-      omega
+      wr_omega
     exact hcomb.trans hcoeff
   exact ⟨hans, hlen_out⟩
 

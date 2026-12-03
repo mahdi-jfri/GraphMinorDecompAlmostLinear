@@ -48,10 +48,10 @@ theorem letterPath_vert_sub {G : Graph} {V E : Set ℕ} {H : Subgraph} (hH : H.I
     rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩
     · exact h1 ▸ he1
     · exact h2 ▸ he2
-  · have hpred : j - 1 < Q.edges.length := by omega
+  · have hpred : j - 1 < Q.edges.length := by wr_omega
     obtain ⟨h, -, hjoin⟩ := hQ.2.2.2.2 ⟨j - 1, hpred⟩
     obtain ⟨h', he1, he2⟩ := hH.2 _ (hE _ (List.getElem_mem hpred))
-    have hjeq : j - 1 + 1 = j := by omega
+    have hjeq : j - 1 + 1 = j := by wr_omega
     rw [hjeq, List.getD_eq_getElem _ _ hj] at hjoin
     rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
     · exact h2 ▸ he2
@@ -96,15 +96,15 @@ theorem rail_inner_full (k : Fin (8 * n)) {u : ℕ} (hu : u ∈ (su.ext.st.rails
 
 /-- The side `R` is on the full path `8n - 2`, and the side `L` on the full path `1`. -/
 theorem side_full {v : ℕ} :
-    (v ∈ su.Rs → v ∈ (P_paths (su.ext.sel ⟨8 * n - 2, by omega⟩)).verts) ∧
-    (v ∈ su.Ls → v ∈ (P_paths (su.ext.sel ⟨1, by omega⟩)).verts) := by
+    (v ∈ su.Rs → v ∈ (P_paths (su.ext.sel ⟨8 * n - 2, by wr_omega⟩)).verts) ∧
+    (v ∈ su.Ls → v ∈ (P_paths (su.ext.sel ⟨1, by wr_omega⟩)).verts) := by
   constructor
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact su.rail_inner_full ⟨8 * n - 2, by omega⟩ (su.prep.rect.hR_sub u hu)
+    exact su.rail_inner_full ⟨8 * n - 2, by wr_omega⟩ (su.prep.rect.hR_sub u hu)
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact su.rail_inner_full ⟨1, by omega⟩ (su.prep.rect.hL_sub u hu)
+    exact su.rail_inner_full ⟨1, by wr_omega⟩ (su.prep.rect.hL_sub u hu)
 
 /-! ## The gap radial paths on a level cycle -/
 
@@ -133,7 +133,7 @@ theorem gap_sublist (i : Fin (3 * n + 3)) (w : Fin g2 → ℕ)
         (Path.mem_subpath_verts_iff (Nat.zero_le _) (su.cyc.hfg2 k) _).mp (hw k).1
       exact hq_eq ▸ List.getElem_mem hq_lt
     have hdisj := su.allRad_disj (su.ext.sel (letterRailA hn i)).1 (mP + g1 + mP + k.1)
-      (by omega) (by omega) (by omega)
+      (by wr_omega) (by wr_omega) (by wr_omega)
     rw [letterAllRad_X, letterAllRad_G2] at hdisj
     exact Set.disjoint_left.mp hdisj hradX hradG
   have hsub_dl := letterSublist_dropLast hne_arcW hsub_arcW hlast_not
@@ -175,7 +175,7 @@ theorem openPorts_nodup : su.openPorts.Nodup := by
     List.flatMap_nil, List.append_nil, List.count_append, List.count_cons, List.count_nil,
     labels, letterFin4] at h
   simp only [openPorts, List.count_append, List.count_singleton]
-  omega
+  wr_omega
 
 include ch in
 /-- **The opening nodes miss the level cycles.** An opening node on `Ω_g` on a level cycle would
@@ -218,10 +218,10 @@ theorem openPorts_off (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) {v : ℕ}
         v ∉ (P_paths (su.ext.sel k)).verts := by
       intro k hk1 hk2 hk
       rcases hside with h | h
-      · exact su.P_disj (k' := ⟨8 * n - 2, by omega⟩) (fun e => by
-          have := congrArg Fin.val e; simp only at this; omega) hk (su.side_full.1 h)
-      · exact su.P_disj (k' := ⟨1, by omega⟩) (fun e => by
-          have := congrArg Fin.val e; simp only at this; omega) hk (su.side_full.2 h)
+      · exact su.P_disj (k' := ⟨8 * n - 2, by wr_omega⟩) (fun e => by
+          have := congrArg Fin.val e; simp only at this; wr_omega) hk (su.side_full.1 h)
+      · exact su.P_disj (k' := ⟨1, by wr_omega⟩) (fun e => by
+          have := congrArg Fin.val e; simp only at this; wr_omega) hk (su.side_full.2 h)
     rcases (su.cyc.hD_verts i v).mp hvD with h | h | h | h
     · exact hfull _ hA1 hA2 (su.mid_P i _ ((su.cyc.hmid_verts i _ v).mp h))
     · exact hΩ (su.inOut hvI (su.arc_out i (Or.inl h)))
@@ -249,7 +249,7 @@ around the opening face (`hfs0`), are distinct (`openPorts_nodup`) and miss the 
 theorem letterCrossSphere : LetterCrossSphereStatement := by
   intro S R T hR arcChoice s p n c hn hs C hN hc_room mP g1 g2 P_paths radX₀ radY₀ radG1 radG2
     su ch X
-  choose Γ hΓ hlen _ using fun l : Fin (3 * n + 2) => X.level_trace ⟨l.1, by omega⟩ l.2
+  choose Γ hΓ hlen _ using fun l : Fin (3 * n + 2) => X.level_trace ⟨l.1, by wr_omega⟩ l.2
   obtain ⟨hsep, hnest⟩ := ch.cross_sides X Γ hΓ
   refine ⟨{
     M := X.toChordRing.toRing.fin.A
@@ -272,12 +272,12 @@ theorem letterCrossSphere : LetterCrossSphereStatement := by
     ports := su.openPorts
     ports_nodup := ch.openPorts_nodup
     ports_app := NodeMap.appearsAround_of_faceLabs (ch.fo_labs X)
-    D := fun i => su.cyc.D ⟨i.1, by omega⟩
+    D := fun i => su.cyc.D ⟨i.1, by wr_omega⟩
     Γ := Γ
     D_cyc := fun i => su.cyc.hD_cyc _
     D_disj := fun i j h => su.cyc.hD_disj _ _ (Fin.ne_of_val_ne fun e => h (Fin.ext e))
     D_cov := fun i => ch.D_cov X _ i.2
-    ports_off := fun v hv => ch.openPorts_off ⟨0, by omega⟩ (by simp only; omega) hv
+    ports_off := fun v hv => ch.openPorts_off ⟨0, by wr_omega⟩ (by simp only; wr_omega) hv
     Γ_cyc := fun i => (hΓ i).1
     Γ_len := hlen
     Γ_lab := fun i => (hΓ i).2.2.1
@@ -289,7 +289,7 @@ theorem letterCrossSphere : LetterCrossSphereStatement := by
     dsimp only
     try exact HEq.rfl
   intro w hw
-  have hsub := su.gap_sublist ⟨3 * n + 1, by omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
+  have hsub := su.gap_sublist ⟨3 * n + 1, by wr_omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
   refine (hΓ (BandSphere.top n)).2.2.2.2.2.1 _ hsub fun v hv => ?_
   obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hv
   exact (hw k).2.2

@@ -93,7 +93,7 @@ theorem regE_ends {m e : ℕ} (he : e ∈ d.regE m) :
 theorem lt_top_of_le {m : ℕ} (hm : m ≤ 3 * n) (h : m - 1 < 3 * n + 2) :
     (⟨m - 1, h⟩ : Fin (3 * n + 2)) < BandSphere.top n := by
   show m - 1 < 3 * n + 1
-  omega
+  wr_omega
 
 /-- The host misses the region. -/
 theorem regV_not_host {m v : ℕ} (hm : m ≤ 3 * n) (hv : v ∈ d.regV m) :
@@ -144,13 +144,13 @@ theorem cross_rim {m : ℕ} (hm : m ≤ 3 * n) {e : ℕ} (h : e < S.graph.m)
       rw [if_pos rfl]
       exact hp
     · exact absurd h0 (lt_irrefl 0)
-  have hi : m - 1 < 3 * n + 2 := by omega
+  have hi : m - 1 < 3 * n + 2 := by wr_omega
   -- a vertex of the strict inside of level `m - 1` would put `e` in the region
   have hstrict : ∀ o, a ∈ (d.sph o).insideV ⟨m - 1, hi⟩ →
       a ∉ ((d.sph o).D ⟨m - 1, hi⟩).verts → False := by
     intro o hai haD
     rcases (d.separate_of ⟨m - 1, hi⟩ e h hz1 hz2 a b hab o hai haD).2 with he' | he'
-    · exact he (Or.inr ⟨o, hi, by omega, he'⟩)
+    · exact he (Or.inr ⟨o, hi, by wr_omega, he'⟩)
     · exact hEout he'
   have hrim : ∀ o, a ∈ ((d.sph o).D ⟨m - 1, hi⟩).verts → a ∈ d.rimS m o := by
     intro o haD

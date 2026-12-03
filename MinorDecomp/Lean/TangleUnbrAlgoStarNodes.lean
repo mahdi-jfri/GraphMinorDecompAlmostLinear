@@ -29,9 +29,9 @@ theorem ConnChipStarInitIn.result_active {x : ConnChipStarInitIn} {q : ConnChipS
   change (affList x.loop.S.nActive 1 0 0 1 (x.edgeLabels.length+1)).getD t 0 = _
   rw [hzero,hlabels]
   by_cases htm : t ≤ x.loop.m
-  · rw [ite_eq_left htm,getD_affList_hit (i := t) (by omega) (by omega) (by omega) (by simpa)]
-    omega
-  · rw [ite_eq_right htm,getD_affList_miss (by intro i hi; omega)]
+  · rw [ite_eq_left htm,getD_affList_hit (i := t) (by wr_omega) (by wr_omega) (by wr_omega) (by simpa)]
+    wr_omega
+  · rw [ite_eq_right htm,getD_affList_miss (by intro i hi; wr_omega)]
     exact getD_replicate_zero _ _
 
 /-- Every active node's number is at most the number of source hyperedges. -/
@@ -54,7 +54,7 @@ theorem ConnChipStarInitIn.result_centerFlag {x : ConnChipStarInitIn} {q : ConnC
     (x.result q).nIsLeaf.getD 0 0 = 0 := by
   rw [x.result_eq h]
   change (affList x.loop.S.nIsLeaf 1 1 0 1 x.edgeLabels.length).getD 0 0 = 0
-  rw [getD_affList_miss (by intro i hi; omega)]
+  rw [getD_affList_miss (by intro i hi; wr_omega)]
   exact hzero
 
 /-- Every source edge has a leaf flag at its node. -/
@@ -64,9 +64,9 @@ theorem ConnChipStarInitIn.result_leafFlag {x : ConnChipStarInitIn} {q : ConnChi
     {e : ℕ} (he : e < x.loop.m) : (x.result q).nIsLeaf.getD (e+1) 0 = 1 := by
   rw [x.result_eq h]
   change (affList x.loop.S.nIsLeaf 1 1 0 1 x.edgeLabels.length).getD (e+1) 0 = 1
-  rw [hlabels,getD_affList_hit (i := e) (by omega) he (by omega)
-    (by rw [hS.len_nIsLeaf]; omega)]
-  omega
+  rw [hlabels,getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+    (by rw [hS.len_nIsLeaf]; wr_omega)]
+  wr_omega
 
 /-- The center's stored degree is the number of source hyperedges. -/
 theorem ConnChipStarInitIn.result_centerDegree {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -75,7 +75,7 @@ theorem ConnChipStarInitIn.result_centerDegree {x : ConnChipStarInitIn} {q : Con
     (x.result q).nDeg.getD 0 0 = x.loop.m := by
   rw [x.result_eq h]
   change ((affList x.loop.S.nDeg 1 1 0 1 x.edgeLabels.length).set 0 x.edgeLabels.length).getD 0 0 = _
-  rw [getD_set_eq (by rw [length_affList,hS.len_nDeg]; omega),hlabels]
+  rw [getD_set_eq (by rw [length_affList,hS.len_nDeg]; wr_omega),hlabels]
 
 /-- Each leaf has stored degree one. -/
 theorem ConnChipStarInitIn.result_leafDegree {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -84,10 +84,10 @@ theorem ConnChipStarInitIn.result_leafDegree {x : ConnChipStarInitIn} {q : ConnC
     {e : ℕ} (he : e < x.loop.m) : (x.result q).nDeg.getD (e+1) 0 = 1 := by
   rw [x.result_eq h]
   change ((affList x.loop.S.nDeg 1 1 0 1 x.edgeLabels.length).set 0 x.edgeLabels.length).getD (e+1) 0 = 1
-  rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by omega),← List.getD_eq_getElem?_getD]
-  rw [hlabels,getD_affList_hit (i := e) (by omega) he (by omega)
-    (by rw [hS.len_nDeg]; omega)]
-  omega
+  rw [List.getD_eq_getElem?_getD,List.getElem?_set_ne (by wr_omega),← List.getD_eq_getElem?_getD]
+  rw [hlabels,getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+    (by rw [hS.len_nDeg]; wr_omega)]
+  wr_omega
 
 /-- The center keeps its null parent pointer from the fresh store. -/
 theorem ConnChipStarInitIn.result_centerParent {x : ConnChipStarInitIn} {q : ConnChipStarLoopState}
@@ -95,7 +95,7 @@ theorem ConnChipStarInitIn.result_centerParent {x : ConnChipStarInitIn} {q : Con
     (x.result q).nParEdge.getD 0 0 = 0 := by
   rw [x.result_eq h]
   change (affList x.loop.S.nParEdge 1 1 1 1 x.edgeLabels.length).getD 0 0 = 0
-  rw [getD_affList_miss (by intro i hi; omega)]
+  rw [getD_affList_miss (by intro i hi; wr_omega)]
   exact hzero
 
 /-- The parent edge of a leaf joins it to the center. -/
@@ -105,8 +105,8 @@ theorem ConnChipStarInitIn.result_leafParent {x : ConnChipStarInitIn} {q : ConnC
     {e : ℕ} (he : e < x.loop.m) : (x.result q).nParEdge.getD (e+1) 0 = e+1 := by
   rw [x.result_eq h]
   change (affList x.loop.S.nParEdge 1 1 1 1 x.edgeLabels.length).getD (e+1) 0 = e+1
-  rw [hlabels,getD_affList_hit (i := e) (by omega) he (by omega)
-    (by rw [hS.len_nParEdge]; omega)]
-  omega
+  rw [hlabels,getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+    (by rw [hS.len_nParEdge]; wr_omega)]
+  wr_omega
 
 end MinorDecomp

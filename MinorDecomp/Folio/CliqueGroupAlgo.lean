@@ -136,8 +136,8 @@ theorem dedupGroupModel_nodup {J : Graph} {h a g : ℕ} {M : MinorModel}
     simp only [List.mem_flatten, List.mem_map, List.mem_range] at hv
     obtain ⟨l, ⟨r, hr, rfl⟩, hvl⟩ := hv
     have hidx : q * a + r < h := by
-      have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     exact hM.2.2.1 (q * a + r) hidx v hvl
   exact (dedupVertsStep_seen_and_mem (List.length_replicate) hvs).2.2.1
 
@@ -154,8 +154,8 @@ theorem dedupGroupModel_branchSet {J : Graph} {h a g : ℕ} {M : MinorModel}
     simp only [List.mem_flatten, List.mem_map, List.mem_range] at hu
     obtain ⟨l, ⟨r, hr, rfl⟩, hul⟩ := hu
     have hidx : q * a + r < h := by
-      have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     exact hM.2.2.1 (q * a + r) hidx u hul
   rw [(dedupVertsStep_seen_and_mem (List.length_replicate) hvs).2.2.2 v]
   have hzero : ∀ u < J.n, (List.replicate J.n 0).getD u 1 = 0 := fun u hu => by
@@ -237,13 +237,13 @@ theorem cliqueRowOff_le_completeGraph_m {h u : ℕ} (hu : u ≤ h) :
         | zero => simp
         | succ m ih =>
           rw [List.range_succ, List.filterMap_append, List.length_append, ih]
-          by_cases him : i < m <;> simp [him] <;> omega
+          by_cases him : i < m <;> simp [him] <;> wr_omega
       simpa [Nat.sub_sub, Nat.add_comm] using hgo h
     exact hflt
   rw [hm]
   have hadd := cliqueRowOff_add h u (h - u)
   rw [Nat.add_sub_cancel' hu] at hadd
-  omega
+  wr_omega
 
 /-- Word-RAM procedure extracting `M'.edge = (groupCliqueModel h a g M).edge` from `encList M.edge`
 at `ePtr`, writing `(completeGraph g).m` edge IDs to `clEdgesOut` without division. -/
@@ -295,7 +295,7 @@ private lemma completeGraph_edges_prefix_eq (g : ℕ) :
       (completeGraph g).edges.take (cliqueRowOff g q1) := by
   intro q1 hq1
   have hsplit : List.range g = List.range q1 ++ (List.range (g - q1)).map (q1 + ·) := by
-    nth_rw 1 [show g = q1 + (g - q1) by omega]; rw [List.range_add]
+    nth_rw 1 [show g = q1 + (g - q1) by wr_omega]; rw [List.range_add]
   have hlen : ((List.range q1).flatMap fun i =>
       (List.range g).filterMap fun j => if i < j then some (i, j) else none).length = cliqueRowOff g q1 := by
     rw [List.length_flatMap]; unfold cliqueRowOff; congr 1
@@ -307,7 +307,7 @@ private lemma completeGraph_edges_prefix_eq (g : ℕ) :
       | zero => simp
       | succ m ih =>
         rw [List.range_succ, List.filterMap_append, List.length_append, ih]
-        by_cases him : i < m <;> simp [him] <;> omega
+        by_cases him : i < m <;> simp [him] <;> wr_omega
     simpa [Nat.sub_sub, Nat.add_comm] using hgo g
   change _ = ((List.range g).flatMap fun i =>
       (List.range g).filterMap fun j => if i < j then some (i, j) else none).take (cliqueRowOff g q1)
@@ -319,7 +319,7 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((groupCliqueEdgesSpec w).withCost fun x _ => groupCliqueEdgesCost x.1 x.2.2.1) := by
   sep_enter ⟨h, a, g, M⟩ with ha hga hMlen heW hclW hhW
   refine se_unpack_block (pre := [Assn.list ePtr (encList M.edge)]) (post := []) fun buf hbuf => ?_
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hgm_le : (completeGraph g).m ≤ g * g := by
     unfold completeGraph Graph.m
     have h1 : ∀ i < g, ((List.range g).filterMap fun j => if i < j then some (i, j) else none).length ≤ g := by
@@ -334,7 +334,7 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
             | succ k ih =>
               rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
                 Nat.add_mul, Nat.one_mul]
-              exact Nat.add_le_add (ih (by omega)) (h1 k (by omega))
+              exact Nat.add_le_add (ih (by wr_omega)) (h1 k (by wr_omega))
           simpa [List.sum_replicate, smul_eq_mul] using this g le_rfl
       _ = g * g := by simp [List.sum_replicate, smul_eq_mul]
   have hhm_le : (completeGraph h).m ≤ h * h := by
@@ -350,11 +350,11 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
           Nat.add_mul, Nat.one_mul]
-        exact Nat.add_le_add (ih (by omega)) (h1 k (by omega))
+        exact Nat.add_le_add (ih (by wr_omega)) (h1 k (by wr_omega))
     exact this h le_rfl
   have hge_len : (groupCliqueModel h a g M).edge.length = (completeGraph g).m := by
     simp [groupCliqueModel, Graph.m]
-  have hg_le_h : g ≤ h := by nlinarith
+  have hg_le_h : g ≤ h := by wr_nlinarith
   sep_step -- rowOff := 0
   sep_step -- out := 0
   sep_step -- q1 := 0
@@ -371,10 +371,10 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => g - st.1)
     from (0, 0, 0, 0, 0, 0, buf)
     with ⟨q1, u1_, q2_, u2_, eIdx_, r_, curBuf⟩
-  · have hq1_lt : q1 < g := by omega
-    have hu1_le : q1 * a ≤ h := by nlinarith
+  · have hq1_lt : q1 < g := by wr_omega
+    have hu1_le : q1 * a ≤ h := by wr_nlinarith
     have hro_le : cliqueRowOff h (q1 * a) ≤ (completeGraph h).m := cliqueRowOff_le_completeGraph_m hu1_le
-    have hout_le : cliqueRowOff g q1 ≤ (completeGraph g).m := cliqueRowOff_le_completeGraph_m (by omega)
+    have hout_le : cliqueRowOff g q1 ≤ (completeGraph g).m := cliqueRowOff_le_completeGraph_m (by wr_omega)
     sep_step -- u1 := q1 * a
     sep_step -- q2 := q1 + 1
     sep_while
@@ -389,11 +389,11 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       (fun st2 => g - st2.1)
       from (q1 + 1, u2_, eIdx_, curBuf)
       with ⟨q2, u2_2, eIdx_2, b2⟩
-    · have hq2_lt : q2 < g := by omega
-      have hu1_lt_u2 : q1 * a < q2 * a := Nat.mul_lt_mul_of_pos_right (by omega) (by omega)
+    · have hq2_lt : q2 < g := by wr_omega
+      have hu1_lt_u2 : q1 * a < q2 * a := Nat.mul_lt_mul_of_pos_right (by wr_omega) (by wr_omega)
       have hu2_lt_h : q2 * a < h := by
-        have : (q2 + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        have : (q2 + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have heIdx_eq : cliqueRowOff h (q1 * a) + (q2 * a - q1 * a - 1) =
           completeGraphEdgeIdx h (q1 * a) (q2 * a) := rfl
       have heIdx_lt : completeGraphEdgeIdx h (q1 * a) (q2 * a) < (completeGraph h).m :=
@@ -401,18 +401,18 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       have heIdx_lt' : cliqueRowOff h (q1 * a) + (q2 * a - q1 * a - 1) < (completeGraph h).m := by
         rwa [heIdx_eq]
       have henc_len : (encList M.edge).length = 1 + (completeGraph h).m := by
-        simp [encList, hMlen]; omega
+        simp [encList, hMlen]; wr_omega
       have hout_eq : cliqueRowOff g q1 + (q2 - (q1 + 1)) = completeGraphEdgeIdx g q1 q2 := by
-        unfold completeGraphEdgeIdx cliqueRowOff; omega
+        unfold completeGraphEdgeIdx cliqueRowOff; wr_omega
       have hout_lt : cliqueRowOff g q1 + (q2 - (q1 + 1)) < (completeGraph g).m := by
-        rw [hout_eq]; exact completeGraphEdgeIdx_lt (by omega) hq2_lt
+        rw [hout_eq]; exact completeGraphEdgeIdx_lt (by wr_omega) hq2_lt
       have hedge_g : (completeGraph g).edges[cliqueRowOff g q1 + (q2 - (q1 + 1))]'hout_lt = (q1, q2) := by
         simp only [hout_eq]
-        exact completeGraph_edge_at_idx (h := g) (u := q1) (v := q2) (by omega) hq2_lt
+        exact completeGraph_edge_at_idx (h := g) (u := q1) (v := q2) (by wr_omega) hq2_lt
       have hval_eq : (encList M.edge)[1 + (cliqueRowOff h (q1 * a) + (q2 * a - q1 * a - 1))]'(by
-          omega) =
+          wr_omega) =
           (groupCliqueModel h a g M).edge[cliqueRowOff g q1 + (q2 - (q1 + 1))]'(by rw [hge_len]; exact hout_lt) := by
-        trans M.edge[cliqueRowOff h (q1 * a) + (q2 * a - q1 * a - 1)]'(by omega)
+        trans M.edge[cliqueRowOff h (q1 * a) + (q2 * a - q1 * a - 1)]'(by wr_omega)
         · unfold encList
           simp only [Nat.add_comm 1 _, List.getElem_cons_succ]
         · unfold groupCliqueModel
@@ -422,25 +422,25 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
               (((completeGraph g).edges[cliqueRowOff g q1 + (q2 - (q1 + 1))]'hout_lt).2 * a)) 0
           rw [hedge_g]
           dsimp only
-          rw [← heIdx_eq, List.getD_eq_getElem _ _ (by omega)]
+          rw [← heIdx_eq, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step -- u2 := q2 * a
       sep_step -- eIdx := rowOff + (u2 - u1 - 1)
       sep_step -- mem[clEdgesOut + out] := mem[ePtr + 1 + eIdx]
       sep_step -- out := out + 1
       sep_step -- q2 := q2 + 1
-      · set k := cliqueRowOff g q1 + (q2 - (q1 + 1))
-        have hk1 : cliqueRowOff g q1 + (q2 + 1 - (q1 + 1)) = k + 1 := by omega
+      · wr_set k := cliqueRowOff g q1 + (q2 - (q1 + 1))
+        have hk1 : cliqueRowOff g q1 + (q2 + 1 - (q1 + 1)) = k + 1 := by wr_omega
         rw [hk1]
         rw [List.take_succ_eq_append_getElem (by simp [‹b2.length = (completeGraph g).m›]; exact hout_lt),
           List.take_succ_eq_append_getElem (by rw [hge_len]; exact hout_lt)]
         rw [List.take_set_of_le (le_refl k), ‹b2.take k = (groupCliqueModel h a g M).edge.take k›,
           List.getElem_set_self]
         congr 1; congr 1
-        convert hval_eq using 2; omega
-    · have hq2eq : q2 = g := by omega
+        convert hval_eq using 2; wr_omega
+    · have hq2eq : q2 = g := by wr_omega
       subst q2
       have hout_succ : cliqueRowOff g q1 + (g - (q1 + 1)) = cliqueRowOff g (q1 + 1) := by
-        rw [cliqueRowOff_succ]; omega
+        rw [cliqueRowOff_succ]; wr_omega
       sep_step -- r := 0
       sep_while
         (fun (r : ℕ) =>
@@ -451,25 +451,25 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
         (fun r => a - r)
         from 0
         with r
-      · have hr_lt : r < a := by omega
+      · have hr_lt : r < a := by wr_omega
         have hur_lt : q1 * a + r < h := by
-          have : (q1 + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          have : (q1 + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         have hro_next_le : cliqueRowOff h (q1 * a + r + 1) ≤ (completeGraph h).m :=
-          cliqueRowOff_le_completeGraph_m (by omega)
+          cliqueRowOff_le_completeGraph_m (by wr_omega)
         have hro_succ : cliqueRowOff h (q1 * a + (r + 1)) = cliqueRowOff h (q1 * a + r) + (h - 1 - (q1 * a + r)) := by
           rw [← Nat.add_assoc, cliqueRowOff_succ]
         have hro_w : cliqueRowOff h (q1 * a + r) + (h - 1 - (q1 * a + r)) < 2 ^ w := by
-          rw [← hro_succ, ← Nat.add_assoc]; omega
+          rw [← hro_succ, ← Nat.add_assoc]; wr_omega
         sep_step -- rowOff := rowOff + (h - 1 - (u1 + r))
         sep_step -- r := r + 1
-      · have hreq : r = a := by omega
+      · have hreq : r = a := by wr_omega
         subst r
         have hmul_succ : q1 * a + a = (q1 + 1) * a := by ring
         rw [hmul_succ]
         sep_step -- q1 := q1 + 1
         · rw [← hout_succ]; exact ‹b2.take (cliqueRowOff g q1 + (g - (q1 + 1))) = _›
-  · have hq1eq : q1 = g := by omega
+  · have hq1eq : q1 = g := by wr_omega
     subst q1
     have hfull : cliqueRowOff g g = (completeGraph g).m := by
       have h1 := completeGraph_edges_prefix_eq g g le_rfl
@@ -479,7 +479,7 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hlen := congrArg List.length h1
       simp only [List.length_take] at hlen
       have hle := cliqueRowOff_le_completeGraph_m (h := g) le_rfl
-      unfold Graph.m at *; omega
+      unfold Graph.m at *; wr_omega
     have hbuf_eq : curBuf = (groupCliqueModel h a g M).edge := by
       have ht := ‹curBuf.take (cliqueRowOff g g) = (groupCliqueModel h a g M).edge.take (cliqueRowOff g g)›
       rw [hfull, ← ‹curBuf.length = (completeGraph g).m›, List.take_length] at ht
@@ -491,7 +491,7 @@ theorem groupCliqueEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     have h0 : ((g : ℤ) - ↑(0 : ℕ)) * (50 * g + 40 * a + 50) = 50 * (↑g * ↑g) + 40 * (↑g * ↑a) + 50 * ↑g := by
       push_cast; ring
     have hgaZ : (↑g : ℤ) * ↑a ≤ ↑h := by exact_mod_cast hga
-    rw [h0]; push_cast; omega
+    rw [h0]; push_cast; wr_omega
   · simp [cliqueRowOff]
 
 end MinorDecomp

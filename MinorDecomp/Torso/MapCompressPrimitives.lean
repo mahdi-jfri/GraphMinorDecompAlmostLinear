@@ -48,7 +48,7 @@ private lemma getD_set_ne' {l : List ℕ} {i j v : ℕ} (hne : j ≠ i) :
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj,
       List.getElem_set_ne (Ne.symm hne)]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-! ## 1. `mapSkipDead` -/
 
@@ -83,14 +83,14 @@ theorem mapSkipDead_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some mapSkipDead) :
     Meets w p f ((mapSkipDeadSpec w).withCost fun _ _ => 65) := by
   sep_enter ⟨F, tA, t1, dead, u⟩ with htA ht1 hd hu hlt hw
-  set v1 := t1.getD u 0
+  wr_set v1 := t1.getD u 0
   have hv1_lt : v1 < F := (hlt u hu).2
-  have hv1_el : t1[u]'(by omega) = v1 := (getD_eq_getElem' (by omega)).symm
-  have hv1_lt' : t1[u]'(by omega) < F := hv1_el.symm ▸ hv1_lt
+  have hv1_el : t1[u]'(by wr_omega) = v1 := (getD_eq_getElem' (by wr_omega)).symm
+  have hv1_lt' : t1[u]'(by wr_omega) < F := hv1_el.symm ▸ hv1_lt
   sep_step -- c1 := mem[t1 + u]
   sep_step -- if dead[c1] == 0
   · have hd1_eq : dead.getD v1 0 = 0 := by
-      have h1 : dead.getD (t1[u]'(by omega)) 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+      have h1 : dead.getD (t1[u]'(by wr_omega)) 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       rwa [hv1_el] at h1
     sep_run
     unfold skipDead
@@ -98,28 +98,28 @@ theorem mapSkipDead_meets {w : ℕ} {p : Program} {f : ℕ}
     simp only [v1] at hb1 hv1_el ⊢
     rw [hb1]; simp only [↓reduceIte]; exact hv1_el
   · have hd1_ne : dead.getD v1 0 ≠ 0 := by
-      have h1 : dead.getD (t1[u]'(by omega)) 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+      have h1 : dead.getD (t1[u]'(by wr_omega)) 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       rwa [hv1_el] at h1
-    set va1 := tA.getD v1 0
+    wr_set va1 := tA.getD v1 0
     have ha1_lt : va1 < F := (hlt v1 hv1_lt).1
-    have ha1_el : tA[t1[u]'(by omega)]'(by omega) = va1 := by
-      rw [← getD_eq_getElem' (by omega), hv1_el]
-    have ha1_lt' : tA[t1[u]'(by omega)]'(by omega) < F := ha1_el.symm ▸ ha1_lt
-    set v2 := t1.getD va1 0
+    have ha1_el : tA[t1[u]'(by wr_omega)]'(by wr_omega) = va1 := by
+      rw [← getD_eq_getElem' (by wr_omega), hv1_el]
+    have ha1_lt' : tA[t1[u]'(by wr_omega)]'(by wr_omega) < F := ha1_el.symm ▸ ha1_lt
+    wr_set v2 := t1.getD va1 0
     have hv2_lt : v2 < F := (hlt va1 ha1_lt).2
-    have hv2_el : t1[tA[t1[u]'(by omega)]'(by omega)]'(by omega) = v2 := by
-      rw [← getD_eq_getElem' (by omega), ha1_el]
-    have hv2_lt' : t1[tA[t1[u]'(by omega)]'(by omega)]'(by omega) < F := hv2_el.symm ▸ hv2_lt
+    have hv2_el : t1[tA[t1[u]'(by wr_omega)]'(by wr_omega)]'(by wr_omega) = v2 := by
+      rw [← getD_eq_getElem' (by wr_omega), ha1_el]
+    have hv2_lt' : t1[tA[t1[u]'(by wr_omega)]'(by wr_omega)]'(by wr_omega) < F := hv2_el.symm ▸ hv2_lt
     sep_step -- skip
     sep_step -- a1 := mem[tA + c1]
     have ha1_v : a1 = va1 := ha1.trans ha1_el
     subst ha1_v
-    have hv2_el' : t1[va1]'(by omega) = v2 := (getD_eq_getElem' (by omega)).symm
-    have hv2_lt'' : t1[va1]'(by omega) < F := hv2_el'.symm ▸ hv2_lt
+    have hv2_el' : t1[va1]'(by wr_omega) = v2 := (getD_eq_getElem' (by wr_omega)).symm
+    have hv2_lt'' : t1[va1]'(by wr_omega) < F := hv2_el'.symm ▸ hv2_lt
     sep_step -- c2 := mem[t1 + a1]
     sep_step -- if dead[c2] == 0
     · have hd2_eq : dead.getD v2 0 = 0 := by
-        have h1 : dead.getD (t1[va1]'(by omega)) 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+        have h1 : dead.getD (t1[va1]'(by wr_omega)) 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
         rwa [hv2_el'] at h1
       sep_run
       unfold skipDead
@@ -128,13 +128,13 @@ theorem mapSkipDead_meets {w : ℕ} {p : Program} {f : ℕ}
       simp only [v1, va1, v2] at hb1 hb2 hv2_el' ⊢
       rw [hb1]; simp only [Bool.false_eq_true, ↓reduceIte, hb2]; exact hv2_el'
     · have hd2_ne : dead.getD v2 0 ≠ 0 := by
-        have h1 : dead.getD (t1[va1]'(by omega)) 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+        have h1 : dead.getD (t1[va1]'(by wr_omega)) 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
         rwa [hv2_el'] at h1
-      set va2 := tA.getD v2 0
+      wr_set va2 := tA.getD v2 0
       have ha2_lt : va2 < F := (hlt v2 hv2_lt).1
-      have ha2_el : tA[t1[va1]'(by omega)]'(by omega) = va2 := by
-        rw [← getD_eq_getElem' (by omega), hv2_el']
-      have ha2_lt' : tA[t1[va1]'(by omega)]'(by omega) < F := ha2_el.symm ▸ ha2_lt
+      have ha2_el : tA[t1[va1]'(by wr_omega)]'(by wr_omega) = va2 := by
+        rw [← getD_eq_getElem' (by wr_omega), hv2_el']
+      have ha2_lt' : tA[t1[va1]'(by wr_omega)]'(by wr_omega) < F := ha2_el.symm ▸ ha2_lt
       sep_step -- skip
       sep_step -- a2 := mem[tA + c2]
       have ha2_v : a2 = va2 := ha2.trans ha2_el
@@ -143,7 +143,7 @@ theorem mapSkipDead_meets {w : ℕ} {p : Program} {f : ℕ}
       unfold skipDead
       have hb1 : (dead.getD v1 0 == 0) = false := beq_false_of_ne hd1_ne
       have hb2 : (dead.getD v2 0 == 0) = false := beq_false_of_ne hd2_ne
-      have ha2_lt_t1 : va2 < t1.length := by omega
+      have ha2_lt_t1 : va2 < t1.length := by wr_omega
       simp only [v1, va1, v2, va2] at hb1 hb2 ha2_lt_t1 ⊢
       rw [hb1]; simp only [Bool.false_eq_true, ↓reduceIte, hb2]
       exact (getD_eq_getElem' ha2_lt_t1).symm
@@ -178,10 +178,10 @@ theorem mapSpliceEval_meets {w : ℕ} {p : Program} {f skipP : ℕ}
   sep_enter ⟨F, tA, t1, dead, u⟩ with htA ht1 hd hu hlt hw
   sep_step -- v := 0
   sep_step -- if dead[u] == 0
-  · have hdu : dead.getD u 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hdu : dead.getD u 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     sep_step from (F, tA, t1, dead, u)
     sep_run
-  · have hdu : dead.getD u 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hdu : dead.getD u 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     sep_run
 
 /-- If `dead[u] == 0`, set `t1[u] := v`. -/
@@ -207,9 +207,9 @@ theorem mapSpliceWrite_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((mapSpliceWriteSpec w).withCost fun _ _ => 25) := by
   sep_enter ⟨F, t1, dead, u, v⟩ with ht1 hd hu hv hw
   sep_step
-  · have hdu : dead.getD u 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hdu : dead.getD u 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     sep_run
-  · have hdu : dead.getD u 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hdu : dead.getD u 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     sep_run
 
 /-- Mark the 4 flags of edge `zx` dead and splice `t1` on its `≤ 4` surviving `t1`-neighbors.
@@ -285,7 +285,7 @@ theorem spliceT1_spec {F : ℕ} {t0 t1 t2 real dead : List ℕ} {M : BaseMap}
   refine ⟨hlen, fun z hz => ?_⟩
   obtain ⟨_, hdead'_z, hdead'_i⟩ := markEdgeDead_spec hM lg x
   obtain ⟨hdz, _⟩ := (hdead'_z z).mp hz
-  set i := lg.equiv.symm ⟨z, hdz⟩
+  wr_set i := lg.equiv.symm ⟨z, hdz⟩
   have hz_eq : (lg.equiv i).1.1 = z.1 := by simp [i]
   have h0 : t0.getD zx 0 = (lg.equiv (M.t0 x)).1.1 := (lg.map_t0 x).symm
   have h2 : t2.getD zx 0 = (lg.equiv (M.t2 x)).1.1 := (lg.map_t2 x).symm
@@ -298,10 +298,10 @@ theorem spliceT1_spec {F : ℕ} {t0 t1 t2 real dead : List ℕ} {M : BaseMap}
     rw [h2]; exact (lg.map_t1 (M.t2 x)).symm
   have hn3 : t1.getD (t0.getD (t2.getD zx 0) 0) 0 = (lg.equiv (M.t1 (M.t0 (M.t2 x)))).1.1 := by
     rw [h02]; exact (lg.map_t1 (M.t0 (M.t2 x))).symm
-  set n0 := t1.getD zx 0
-  set n1 := t1.getD (t0.getD zx 0) 0
-  set n2 := t1.getD (t2.getD zx 0) 0
-  set n3 := t1.getD (t0.getD (t2.getD zx 0) 0) 0
+  wr_set n0 := t1.getD zx 0
+  wr_set n1 := t1.getD (t0.getD zx 0) 0
+  wr_set n2 := t1.getD (t2.getD zx 0) 0
+  wr_set n3 := t1.getD (t0.getD (t2.getD zx 0) 0) 0
   have hlt0 : n0 < F := by rw [hn0]; exact (lg.equiv _).1.2
   have hlt1 : n1 < F := by rw [hn1]; exact (lg.equiv _).1.2
   have hlt2 : n2 < F := by rw [hn2]; exact (lg.equiv _).1.2
@@ -343,7 +343,7 @@ theorem spliceT1_spec {F : ℕ} {t0 t1 t2 real dead : List ℕ} {M : BaseMap}
         by_cases c0 : z.1 = n0
         · rw [c0] at hz ⊢
           simp only [hz, ↓reduceIte]
-          rw [getD_set_self' (by omega)]
+          rw [getD_set_self' (by wr_omega)]
         · have step0 : (if dead'.getD n0 0 = 0 then t1.set n0 (skipDead tA t1 dead' n0) else t1).getD z.1 0 =
               t1.getD z.1 0 := by split_ifs; exact getD_set_ne' c0; rfl
           rw [step0]
@@ -394,19 +394,19 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
   sep_enter s with hcl hlg hlt hFfit hw
   obtain ⟨lg, rfl⟩ := hlg
   have hF0 := lg.len_t0; have hF1 := lg.len_t1; have hF2 := lg.len_t2; have hFd := lg.len_dead
-  set zx := (lg.equiv s.x).1.1
+  wr_set zx := (lg.equiv s.x).1.1
   have hzx_lt : zx < s.F := (lg.equiv s.x).1.2
   have hz0_lt : s.t0.getD zx 0 < s.F := (hlt zx hzx_lt).1
   have hz2_lt : s.t2.getD zx 0 < s.F := (hlt zx hzx_lt).2.2
   have hz02_lt : s.t0.getD (s.t2.getD zx 0) 0 < s.F := (hlt _ hz2_lt).1
-  sep_step with hz0_eq; rw [← getD_eq_getElem' (by omega)] at hz0_eq; subst hz0_eq
-  sep_step with hz2_eq; rw [← getD_eq_getElem' (by omega)] at hz2_eq; subst hz2_eq
-  sep_step with hz02_eq; rw [← getD_eq_getElem' (by omega)] at hz02_eq; subst hz02_eq
+  sep_step with hz0_eq; rw [← getD_eq_getElem' (by wr_omega)] at hz0_eq; subst hz0_eq
+  sep_step with hz2_eq; rw [← getD_eq_getElem' (by wr_omega)] at hz2_eq; subst hz2_eq
+  sep_step with hz02_eq; rw [← getD_eq_getElem' (by wr_omega)] at hz02_eq; subst hz02_eq
   sep_step -- dead[zx] := 1
   sep_step -- dead[z0] := 1
   sep_step -- dead[z2] := 1
   sep_step -- dead[z02] := 1
-  set dead' := markEdgeDead s.t0 s.t2 s.dead zx
+  wr_set dead' := markEdgeDead s.t0 s.t2 s.dead zx
   have hdead'_len : dead'.length = s.F := by simp [dead', markEdgeDead, hFd]
   have hdead'_eq : (((s.dead.set zx 1).set (s.t0.getD zx 0) 1).set (s.t2.getD zx 0) 1).set
       (s.t0.getD (s.t2.getD zx 0) 0) 1 = dead' := rfl
@@ -415,14 +415,14 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
   sep_step -- if mode
   · have hm_ne : s.mode ≠ 0 := hcond
     sep_step -- tA := t2
-    sep_step with hn0; rw [← getD_eq_getElem' (by omega)] at hn0; subst hn0
-    sep_step with hn1; rw [← getD_eq_getElem' (by omega)] at hn1; subst hn1
-    sep_step with hn2; rw [← getD_eq_getElem' (by omega)] at hn2; subst hn2
-    sep_step with hn3; rw [← getD_eq_getElem' (by omega)] at hn3; subst hn3
-    set n0 := s.t1.getD zx 0
-    set n1 := s.t1.getD (s.t0.getD zx 0) 0
-    set n2 := s.t1.getD (s.t2.getD zx 0) 0
-    set n3 := s.t1.getD (s.t0.getD (s.t2.getD zx 0) 0) 0
+    sep_step with hn0; rw [← getD_eq_getElem' (by wr_omega)] at hn0; subst hn0
+    sep_step with hn1; rw [← getD_eq_getElem' (by wr_omega)] at hn1; subst hn1
+    sep_step with hn2; rw [← getD_eq_getElem' (by wr_omega)] at hn2; subst hn2
+    sep_step with hn3; rw [← getD_eq_getElem' (by wr_omega)] at hn3; subst hn3
+    wr_set n0 := s.t1.getD zx 0
+    wr_set n1 := s.t1.getD (s.t0.getD zx 0) 0
+    wr_set n2 := s.t1.getD (s.t2.getD zx 0) 0
+    wr_set n3 := s.t1.getD (s.t0.getD (s.t2.getD zx 0) 0) 0
     have hn0_lt : n0 < s.F := (hlt zx hzx_lt).2.1
     have hn1_lt : n1 < s.F := (hlt _ hz0_lt).2.1
     have hn2_lt : n2 < s.F := (hlt _ hz2_lt).2.1
@@ -434,16 +434,16 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     sep_step from (s.F, s.t2, s.t1, dead', n2)
     sep_step from (s.F, s.t2, s.t1, dead', n3)
     have hv0_fit : (if dead'.getD n0 0 = 0 then skipDead s.t2 s.t1 dead' n0 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn0_lt ht21).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn0_lt ht21).trans hFfit; wr_omega
     have hv1_fit : (if dead'.getD n1 0 = 0 then skipDead s.t2 s.t1 dead' n1 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn1_lt ht21).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn1_lt ht21).trans hFfit; wr_omega
     have hv2_fit : (if dead'.getD n2 0 = 0 then skipDead s.t2 s.t1 dead' n2 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn2_lt ht21).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn2_lt ht21).trans hFfit; wr_omega
     have hv3_fit : (if dead'.getD n3 0 = 0 then skipDead s.t2 s.t1 dead' n3 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn3_lt ht21).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn3_lt ht21).trans hFfit; wr_omega
     sep_step from (s.F, s.t1, dead', n0,
       if dead'.getD n0 0 = 0 then skipDead s.t2 s.t1 dead' n0 else 0)
-    set s0 := if dead'.getD n0 0 = 0 then s.t1.set n0 (skipDead s.t2 s.t1 dead' n0) else s.t1
+    wr_set s0 := if dead'.getD n0 0 = 0 then s.t1.set n0 (skipDead s.t2 s.t1 dead' n0) else s.t1
     have hs0_eq : (if dead'.getD n0 0 = 0 then
         s.t1.set n0 (if dead'.getD n0 0 = 0 then skipDead s.t2 s.t1 dead' n0 else 0) else s.t1) = s0 := by
       dsimp only [s0]; split_ifs <;> rfl
@@ -451,7 +451,7 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     have hs0_len : s0.length = s.F := by dsimp only [s0]; split_ifs <;> simp [hF1]
     sep_step from (s.F, s0, dead', n1,
       if dead'.getD n1 0 = 0 then skipDead s.t2 s.t1 dead' n1 else 0)
-    set s1 := if dead'.getD n1 0 = 0 then s0.set n1 (skipDead s.t2 s.t1 dead' n1) else s0
+    wr_set s1 := if dead'.getD n1 0 = 0 then s0.set n1 (skipDead s.t2 s.t1 dead' n1) else s0
     have hs1_eq : (if dead'.getD n1 0 = 0 then
         s0.set n1 (if dead'.getD n1 0 = 0 then skipDead s.t2 s.t1 dead' n1 else 0) else s0) = s1 := by
       dsimp only [s1]; split_ifs <;> rfl
@@ -459,7 +459,7 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     have hs1_len : s1.length = s.F := by dsimp only [s1]; split_ifs <;> simp [hs0_len]
     sep_step from (s.F, s1, dead', n2,
       if dead'.getD n2 0 = 0 then skipDead s.t2 s.t1 dead' n2 else 0)
-    set s2 := if dead'.getD n2 0 = 0 then s1.set n2 (skipDead s.t2 s.t1 dead' n2) else s1
+    wr_set s2 := if dead'.getD n2 0 = 0 then s1.set n2 (skipDead s.t2 s.t1 dead' n2) else s1
     have hs2_eq : (if dead'.getD n2 0 = 0 then
         s1.set n2 (if dead'.getD n2 0 = 0 then skipDead s.t2 s.t1 dead' n2 else 0) else s1) = s2 := by
       dsimp only [s2]; split_ifs <;> rfl
@@ -476,14 +476,14 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     sep_run
   · have hm_eq : s.mode = 0 := hcond
     sep_step -- skip
-    sep_step with hn0; rw [← getD_eq_getElem' (by omega)] at hn0; subst hn0
-    sep_step with hn1; rw [← getD_eq_getElem' (by omega)] at hn1; subst hn1
-    sep_step with hn2; rw [← getD_eq_getElem' (by omega)] at hn2; subst hn2
-    sep_step with hn3; rw [← getD_eq_getElem' (by omega)] at hn3; subst hn3
-    set n0 := s.t1.getD zx 0
-    set n1 := s.t1.getD (s.t0.getD zx 0) 0
-    set n2 := s.t1.getD (s.t2.getD zx 0) 0
-    set n3 := s.t1.getD (s.t0.getD (s.t2.getD zx 0) 0) 0
+    sep_step with hn0; rw [← getD_eq_getElem' (by wr_omega)] at hn0; subst hn0
+    sep_step with hn1; rw [← getD_eq_getElem' (by wr_omega)] at hn1; subst hn1
+    sep_step with hn2; rw [← getD_eq_getElem' (by wr_omega)] at hn2; subst hn2
+    sep_step with hn3; rw [← getD_eq_getElem' (by wr_omega)] at hn3; subst hn3
+    wr_set n0 := s.t1.getD zx 0
+    wr_set n1 := s.t1.getD (s.t0.getD zx 0) 0
+    wr_set n2 := s.t1.getD (s.t2.getD zx 0) 0
+    wr_set n3 := s.t1.getD (s.t0.getD (s.t2.getD zx 0) 0) 0
     have hn0_lt : n0 < s.F := (hlt zx hzx_lt).2.1
     have hn1_lt : n1 < s.F := (hlt _ hz0_lt).2.1
     have hn2_lt : n2 < s.F := (hlt _ hz2_lt).2.1
@@ -495,16 +495,16 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     sep_step from (s.F, s.t0, s.t1, dead', n2)
     sep_step from (s.F, s.t0, s.t1, dead', n3)
     have hv0_fit : (if dead'.getD n0 0 = 0 then skipDead s.t0 s.t1 dead' n0 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn0_lt ht01).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn0_lt ht01).trans hFfit; wr_omega
     have hv1_fit : (if dead'.getD n1 0 = 0 then skipDead s.t0 s.t1 dead' n1 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn1_lt ht01).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn1_lt ht01).trans hFfit; wr_omega
     have hv2_fit : (if dead'.getD n2 0 = 0 then skipDead s.t0 s.t1 dead' n2 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn2_lt ht01).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn2_lt ht01).trans hFfit; wr_omega
     have hv3_fit : (if dead'.getD n3 0 = 0 then skipDead s.t0 s.t1 dead' n3 else 0) < 2 ^ w := by
-      split_ifs; exact (skipDead_lt hn3_lt ht01).trans hFfit; omega
+      split_ifs; exact (skipDead_lt hn3_lt ht01).trans hFfit; wr_omega
     sep_step from (s.F, s.t1, dead', n0,
       if dead'.getD n0 0 = 0 then skipDead s.t0 s.t1 dead' n0 else 0)
-    set s0 := if dead'.getD n0 0 = 0 then s.t1.set n0 (skipDead s.t0 s.t1 dead' n0) else s.t1
+    wr_set s0 := if dead'.getD n0 0 = 0 then s.t1.set n0 (skipDead s.t0 s.t1 dead' n0) else s.t1
     have hs0_eq : (if dead'.getD n0 0 = 0 then
         s.t1.set n0 (if dead'.getD n0 0 = 0 then skipDead s.t0 s.t1 dead' n0 else 0) else s.t1) = s0 := by
       dsimp only [s0]; split_ifs <;> rfl
@@ -512,7 +512,7 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     have hs0_len : s0.length = s.F := by dsimp only [s0]; split_ifs <;> simp [hF1]
     sep_step from (s.F, s0, dead', n1,
       if dead'.getD n1 0 = 0 then skipDead s.t0 s.t1 dead' n1 else 0)
-    set s1 := if dead'.getD n1 0 = 0 then s0.set n1 (skipDead s.t0 s.t1 dead' n1) else s0
+    wr_set s1 := if dead'.getD n1 0 = 0 then s0.set n1 (skipDead s.t0 s.t1 dead' n1) else s0
     have hs1_eq : (if dead'.getD n1 0 = 0 then
         s0.set n1 (if dead'.getD n1 0 = 0 then skipDead s.t0 s.t1 dead' n1 else 0) else s0) = s1 := by
       dsimp only [s1]; split_ifs <;> rfl
@@ -520,7 +520,7 @@ theorem mapSpliceEdge_meets {w : ℕ} {p : Program} {f evalP writeP : ℕ}
     have hs1_len : s1.length = s.F := by dsimp only [s1]; split_ifs <;> simp [hs0_len]
     sep_step from (s.F, s1, dead', n2,
       if dead'.getD n2 0 = 0 then skipDead s.t0 s.t1 dead' n2 else 0)
-    set s2 := if dead'.getD n2 0 = 0 then s1.set n2 (skipDead s.t0 s.t1 dead' n2) else s1
+    wr_set s2 := if dead'.getD n2 0 = 0 then s1.set n2 (skipDead s.t0 s.t1 dead' n2) else s1
     have hs2_eq : (if dead'.getD n2 0 = 0 then
         s1.set n2 (if dead'.getD n2 0 = 0 then skipDead s.t0 s.t1 dead' n2 else 0) else s1) = s2 := by
       dsimp only [s2]; split_ifs <;> rfl
@@ -591,17 +591,17 @@ private lemma drop_take_set_tl {q : List ℕ} {tl0 tl y : ℕ}
     apply List.ext_getElem (by simp)
     intro i hi1 hi2
     simp only [List.getElem_drop, List.getElem_set]
-    split_ifs <;> try omega
+    split_ifs <;> try wr_omega
   rw [h1]
-  have hlen_d : tl - tl0 < (q.drop tl0).length := by simp; omega
-  have hsub : tl + 1 - tl0 = (tl - tl0) + 1 := by omega
-  rw [hsub, List.take_add_one, List.getElem?_eq_getElem (by simp; omega),
+  have hlen_d : tl - tl0 < (q.drop tl0).length := by simp; wr_omega
+  have hsub : tl + 1 - tl0 = (tl - tl0) + 1 := by wr_omega
+  rw [hsub, List.take_add_one, List.getElem?_eq_getElem (by simp; wr_omega),
     List.getElem_set_self, Option.toList_some]
   congr 1
   apply List.ext_getElem (by simp)
   intro i hi1 hi2
   simp only [List.getElem_take, List.getElem_set]
-  have hne : tl - tl0 ≠ i := by simp only [List.length_take, List.length_set, List.length_drop] at hi1; omega
+  have hne : tl - tl0 ≠ i := by simp only [List.length_take, List.length_set, List.length_drop] at hi1; wr_omega
   simp [hne]
 
 private lemma take_set_tl {q : List ℕ} {tl y : ℕ} (hlt : tl < q.length) :
@@ -613,21 +613,21 @@ private lemma take_set_ge {q : List ℕ} {k tl y : ℕ} (hle : k ≤ tl) :
   apply List.ext_getElem (by simp)
   intro i hi1 hi2
   simp only [List.getElem_take, List.getElem_set]
-  have hne : tl ≠ i := by simp only [List.length_take, List.length_set] at hi1; omega
+  have hne : tl ≠ i := by simp only [List.length_take, List.length_set] at hi1; wr_omega
   simp [hne]
 
 private lemma mem_take_append_split {q : List ℕ} {tl0 tl x : ℕ}
     (hle : tl0 ≤ tl) (hlt : tl ≤ q.length) :
     x ∈ q.take tl ↔ x ∈ q.take tl0 ∨ x ∈ (q.drop tl0).take (tl - tl0) := by
   have hsplit : q.take tl = q.take tl0 ++ (q.drop tl0).take (tl - tl0) := by
-    apply List.ext_getElem (by simp; omega)
+    apply List.ext_getElem (by simp; wr_omega)
     intro i hi1 hi2
     by_cases hi : i < tl0
-    · rw [List.getElem_take, List.getElem_append_left (by simp; omega), List.getElem_take]
-    · rw [List.getElem_take, List.getElem_append_right (by simp; omega),
+    · rw [List.getElem_take, List.getElem_append_left (by simp; wr_omega), List.getElem_take]
+    · rw [List.getElem_take, List.getElem_append_right (by simp; wr_omega),
         List.getElem_take, List.getElem_drop]
-      simp only [List.length_take, Nat.min_eq_left (by omega : tl0 ≤ q.length)]
-      congr 1; omega
+      simp only [List.length_take, Nat.min_eq_left (by wr_omega : tl0 ≤ q.length)]
+      congr 1; wr_omega
   rw [hsplit, List.mem_append]
 
 private lemma floodQueue_push {F : ℕ} {vis q : List ℕ} {tl y : ℕ}
@@ -637,32 +637,32 @@ private lemma floodQueue_push {F : ℕ} {vis q : List ℕ} {tl y : ℕ}
   have hy_not_q : y ∉ q.take tl := fun hm => ((hvis_iff y hy_lt).mpr hm) hy_unvis
   have htl_lt : tl < F := by
     by_contra hge
-    have htl_eq : tl = F := by omega
+    have htl_eq : tl = F := by wr_omega
     have hcard : (q.take tl).toFinset.card = tl := by
-      rw [List.toFinset_card_of_nodup hqnd, List.length_take, Nat.min_eq_left (by omega)]
+      rw [List.toFinset_card_of_nodup hqnd, List.length_take, Nat.min_eq_left (by wr_omega)]
     have hsub : (q.take tl).toFinset ⊆ Finset.range F := by
       intro a ha
       rw [List.mem_toFinset] at ha
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp ha
       simp only [List.length_take] at hi
-      have hi' : i < tl := by omega
-      rw [List.getElem_take, ← getD_eq_getElem' (by omega)]
+      have hi' : i < tl := by wr_omega
+      rw [List.getElem_take, ← getD_eq_getElem' (by wr_omega)]
       exact Finset.mem_range.mpr (hqlt i hi')
     have heq_set : (q.take tl).toFinset = Finset.range F :=
       Finset.eq_of_subset_of_card_le hsub (by rw [Finset.card_range, hcard, htl_eq])
     exact hy_not_q (List.mem_toFinset.mp (heq_set ▸ Finset.mem_range.mpr hy_lt))
-  have htake_q : (q.set tl y).take (tl + 1) = q.take tl ++ [y] := take_set_tl (by omega)
-  refine ⟨htl_lt, by simp [hvlen], by simp [hqlen], by omega, ?_, ?_, ?_⟩
+  have htake_q : (q.set tl y).take (tl + 1) = q.take tl ++ [y] := take_set_tl (by wr_omega)
+  refine ⟨htl_lt, by simp [hvlen], by simp [hqlen], by wr_omega, ?_, ?_, ?_⟩
   · rw [htake_q]; exact List.nodup_append.mpr ⟨hqnd, List.nodup_singleton y,
       fun a ha b hb hab => by simp only [List.mem_singleton] at hb; subst hb; subst hab; exact hy_not_q ha⟩
   · intro i hi
     by_cases h : i = tl
-    · subst h; rw [getD_set_self' (by omega)]; exact hy_lt
-    · rw [getD_set_ne' h]; exact hqlt i (by omega)
+    · subst h; rw [getD_set_self' (by wr_omega)]; exact hy_lt
+    · rw [getD_set_ne' h]; exact hqlt i (by wr_omega)
   · intro x hx
     rw [htake_q, List.mem_append, List.mem_singleton]
     by_cases hxy : x = y
-    · subst hxy; rw [getD_set_self' (by omega)]; simp
+    · subst hxy; rw [getD_set_self' (by wr_omega)]; simp
     · rw [getD_set_ne' hxy, hvis_iff x hx]; simp [hxy]
 
 /-- Input bundle for `mapFloodVisit`. -/
@@ -699,11 +699,11 @@ theorem mapFloodVisit_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter s with hgood hval hy hFfit hrVal hw
   have hvlen := hgood.1; have hqlen := hgood.2.1
   sep_step -- if vis[y] == 0
-  · have hy0 : s.vis.getD s.y 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hy0 : s.vis.getD s.y 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     obtain ⟨htl_lt, hgood1⟩ := floodQueue_push hgood hy hy0
-    have hy1 : (s.vis.set s.y 1).getD s.y 0 ≠ 0 := by rw [getD_set_self' (by omega)]; omega
+    have hy1 : (s.vis.set s.y 1).getD s.y 0 ≠ 0 := by rw [getD_set_self' (by wr_omega)]; wr_omega
     sep_run
-  · have hy1 : s.vis.getD s.y 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+  · have hy1 : s.vis.getD s.y 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
     sep_run
 
 /-- Input bundle for `mapFloodOrbit`. -/
@@ -755,17 +755,17 @@ private lemma bfsOrbInv_visit {s : MapFloodInput} {vis' val' q' : List ℕ} {hd 
     obtain ⟨htl_lt, hgood1⟩ := floodQueue_push hi.good hy_lt hu
     have hvlen := hi.good.1; have hqlen := hi.good.2.1; have htl_le := hi.good.2.2.1
     have hdrop1 := drop_take_set_tl (q := q') (tl0 := s.tl) (tl := tl') (y := y)
-      (by have := hi.tl_ge; omega) (by omega)
+      (by have := hi.tl_ge; wr_omega) (by wr_omega)
     have hq_pres : ∀ i, s.tl ≤ i → i < tl' → (q'.set tl' y).getD i 0 = q'.getD i 0 :=
-      fun i _ hlt => getD_set_ne' (by omega)
+      fun i _ hlt => getD_set_ne' (by wr_omega)
     have hvis_mono : ∀ a < s.F, vis'.getD a 0 ≠ 0 → (vis'.set y 1).getD a 0 ≠ 0 := by
       intro a _ hne
       by_cases hay : a = y
-      · rw [hay, getD_set_self' (by omega)]; omega
+      · rw [hay, getD_set_self' (by wr_omega)]; wr_omega
       · rw [getD_set_ne' hay]; exact hne
-    refine ⟨⟨hgood1, by simp [hi.val_len], by have := hi.tl_ge; omega, hi.hd_lo,
-      by have := hi.hd_hi; omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hq_pres, hvis_mono⟩
-    · rw [take_set_ge (by have := hi.tl_ge; omega), hi.q_prefix]
+    refine ⟨⟨hgood1, by simp [hi.val_len], by have := hi.tl_ge; wr_omega, hi.hd_lo,
+      by have := hi.hd_hi; wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, hq_pres, hvis_mono⟩
+    · rw [take_set_ge (by have := hi.tl_ge; wr_omega), hi.q_prefix]
     · intro a ha hne
       have hay : a ≠ y := fun h => by subst h; exact hne ((hi.vis_old a ha hne).symm.trans hu)
       rw [getD_set_ne' hay]; exact hi.vis_old a ha hne
@@ -777,9 +777,9 @@ private lemma bfsOrbInv_visit {s : MapFloodInput} {vis' val' q' : List ℕ} {hd 
       rcases ha with ha | rfl
       · have hay : a ≠ y := fun h => by
           subst h; exact absurd hu ((hi.good.2.2.2.2.2 a hy_lt).mpr
-            ((mem_take_append_split (by have := hi.tl_ge; omega) (by omega)).mpr (Or.inr ha)))
+            ((mem_take_append_split (by have := hi.tl_ge; wr_omega) (by wr_omega)).mpr (Or.inr ha)))
         rw [getD_set_ne' hay]; exact hi.val_new a ha
-      · rw [getD_set_self' (by rw [hi.val_len]; omega)]
+      · rw [getD_set_self' (by rw [hi.val_len]; wr_omega)]
     · intro a ha hmem hz'
       rw [hdrop1] at hmem; simp only [List.mem_append, List.mem_singleton] at hmem
       rcases hmem with hmem | rfl
@@ -789,14 +789,14 @@ private lemma bfsOrbInv_visit {s : MapFloodInput} {vis' val' q' : List ℕ} {hd 
         exact Relation.EqvGen.trans _ _ _ h1 h2
     · rw [hdrop1]; exact List.mem_append_left _ hi.z_mem
     · intro i hlo hlt
-      rw [hq_pres i hlo (by have := hi.hd_hi; omega)]
+      rw [hq_pres i hlo (by have := hi.hd_hi; wr_omega)]
       obtain ⟨hA, hB⟩ := hi.expanded i hlo hlt
       refine ⟨?_, ?_⟩
       · by_cases h : s.tA.getD (q'.getD i 0) 0 = y
-        · rw [h, getD_set_self' (by omega)]; omega
+        · rw [h, getD_set_self' (by wr_omega)]; wr_omega
         · rw [getD_set_ne' h]; exact hA
       · by_cases h : s.tB.getD (q'.getD i 0) 0 = y
-        · rw [h, getD_set_self' (by omega)]; omega
+        · rw [h, getD_set_self' (by wr_omega)]; wr_omega
         · rw [getD_set_ne' h]; exact hB
   · simp only [hu, ↓reduceIte]
     exact ⟨hi, fun _ _ _ => trivial, fun _ _ h => h⟩
@@ -843,20 +843,20 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
   sep_step from ⟨s.F, s.vis, s.val, s.q, s.z, s.rVal, s.tl⟩ with hz1 hgood1 htl1
   simp only [hz0, ↓reduceIte] at htl1 hgood1 hz1 ⊢
   subst htl1
-  have htl_lt0 : s.tl < s.F := by have := hgood1.2.2.1; omega
+  have htl_lt0 : s.tl < s.F := by have := hgood1.2.2.1; wr_omega
   have hinv0 : BfsOrbInv s (s.vis.set s.z 1) (s.val.set s.z s.rVal)
       (s.q.set s.tl s.z) s.tl (s.tl + 1) := by
     have hdrop1 : ((s.q.set s.tl s.z).drop s.tl).take (s.tl + 1 - s.tl) = [s.z] := by
-      simpa using drop_take_set_tl (q := s.q) (tl0 := s.tl) (tl := s.tl) (y := s.z) (le_refl _) (by omega)
-    refine ⟨hgood1, by simp [hval], by omega, le_refl _, by omega, take_set_ge (le_refl s.tl),
-      ?_, ?_, ?_, ?_, ?_, fun _ hlo hlt => by omega⟩
+      simpa using drop_take_set_tl (q := s.q) (tl0 := s.tl) (tl := s.tl) (y := s.z) (le_refl _) (by wr_omega)
+    refine ⟨hgood1, by simp [hval], by wr_omega, le_refl _, by wr_omega, take_set_ge (le_refl s.tl),
+      ?_, ?_, ?_, ?_, ?_, fun _ hlo hlt => by wr_omega⟩
     · intro x _ hne
       have hxz : x ≠ s.z := fun h => hne (h ▸ hz0)
       exact getD_set_ne' hxz
     · intro x _ hnot
       rw [hdrop1, List.mem_singleton] at hnot; exact getD_set_ne' hnot
     · intro x hx
-      rw [hdrop1, List.mem_singleton] at hx; subst hx; exact getD_set_self' (by omega)
+      rw [hdrop1, List.mem_singleton] at hx; subst hx; exact getD_set_self' (by wr_omega)
     · intro x _ hmem hz'
       rw [hdrop1, List.mem_singleton] at hmem; subst hmem; exact Relation.EqvGen.refl _
     · rw [hdrop1]; simp
@@ -874,39 +874,39 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
     have hgood := hinv_1.good
     have hval'_len := hinv_1.val_len
     have hvlen := hgood.1; have hqlen := hgood.2.1; have htl_le := hgood.2.2.1
-    have hhd_lt : hd < s.F := by omega
-    set x := q'.getD hd 0
+    have hhd_lt : hd < s.F := by wr_omega
+    wr_set x := q'.getD hd 0
     have hx_lt : x < s.F := hgood.2.2.2.2.1 hd hcond
-    have hx_el : q'[hd]'(by omega) = x := (getD_eq_getElem' (by omega)).symm
+    have hx_el : q'[hd]'(by wr_omega) = x := (getD_eq_getElem' (by wr_omega)).symm
     have hx_mem : x ∈ (q'.drop s.tl).take (tl' - s.tl) := by
       have hidx : hd - s.tl < ((q'.drop s.tl).take (tl' - s.tl)).length := by
-        simp [hqlen]; have := hinv_1.hd_lo; omega
+        simp [hqlen]; have := hinv_1.hd_lo; wr_omega
       have hget : ((q'.drop s.tl).take (tl' - s.tl))[hd - s.tl]'hidx = x := by
-        rw [List.getElem_take, List.getElem_drop, ← getD_eq_getElem' (by omega)]
-        congr 1; have := hinv_1.hd_lo; omega
+        rw [List.getElem_take, List.getElem_drop, ← getD_eq_getElem' (by wr_omega)]
+        congr 1; have := hinv_1.hd_lo; wr_omega
       rw [← hget]; exact List.getElem_mem hidx
-    set y1 := s.tA.getD x 0
-    set y2 := s.tB.getD x 0
+    wr_set y1 := s.tA.getD x 0
+    wr_set y2 := s.tB.getD x 0
     have hy1_lt : y1 < s.F := (hlt x hx_lt).1
     have hy2_lt : y2 < s.F := (hlt x hx_lt).2
-    have hx_lt' : q'[hd]'(by omega) < s.F := hx_el.symm ▸ hx_lt
-    have hy1_q : s.tA[q'[hd]'(by omega)]'(by omega) = y1 := by
-      rw [← getD_eq_getElem' (by omega), hx_el]
-    have hy2_q : s.tB[q'[hd]'(by omega)]'(by omega) = y2 := by
-      rw [← getD_eq_getElem' (by omega), hx_el]
+    have hx_lt' : q'[hd]'(by wr_omega) < s.F := hx_el.symm ▸ hx_lt
+    have hy1_q : s.tA[q'[hd]'(by wr_omega)]'(by wr_omega) = y1 := by
+      rw [← getD_eq_getElem' (by wr_omega), hx_el]
+    have hy2_q : s.tB[q'[hd]'(by wr_omega)]'(by wr_omega) = y2 := by
+      rw [← getD_eq_getElem' (by wr_omega), hx_el]
     sep_step -- x := q[hd]
     sep_step -- hd := hd + 1
     sep_step -- y := tA[x]
     -- Call `visitP` on `y1 = tA[x]`
     sep_step from ⟨s.F, vis', val', q', y1, s.rVal, tl'⟩ with htl1
     subst htl1
-    set vis1 := if vis'.getD y1 0 = 0 then vis'.set y1 1 else vis'
-    set val1 := if vis'.getD y1 0 = 0 then val'.set y1 s.rVal else val'
-    set q1 := if vis'.getD y1 0 = 0 then q'.set tl' y1 else q'
-    set tl1 := if vis'.getD y1 0 = 0 then tl' + 1 else tl'
+    wr_set vis1 := if vis'.getD y1 0 = 0 then vis'.set y1 1 else vis'
+    wr_set val1 := if vis'.getD y1 0 = 0 then val'.set y1 s.rVal else val'
+    wr_set q1 := if vis'.getD y1 0 = 0 then q'.set tl' y1 else q'
+    wr_set tl1 := if vis'.getD y1 0 = 0 then tl' + 1 else tl'
     have hy1_vis : vis1.getD y1 0 ≠ 0 := by
       dsimp only [vis1]; split_ifs with h
-      · rw [getD_set_self' (by omega)]; omega
+      · rw [getD_set_self' (by wr_omega)]; wr_omega
       · exact h
     obtain ⟨hinv1, hq1_pres, hvis1_mono⟩ := bfsOrbInv_visit hinv_1 hx_lt hx_mem hy1_lt (Or.inl rfl)
     have hval1_len : val1.length = s.F := hinv1.val_len
@@ -914,47 +914,47 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
       dsimp only [q1, tl1]
       split_ifs with hu1
       · have htl'_lt : tl' < s.F := (floodQueue_push hgood hy1_lt hu1).1
-        rw [drop_take_set_tl (by have := hinv_1.tl_ge; omega) (by omega)]
+        rw [drop_take_set_tl (by have := hinv_1.tl_ge; wr_omega) (by wr_omega)]
         exact List.mem_append_left _ hx_mem
       · exact hx_mem
     sep_step -- y := tB[x]
     -- Call `visitP` on `y2 = tB[x]`
     sep_step from ⟨s.F, vis1, val1, q1, y2, s.rVal, tl1⟩ with htl2
     subst htl2
-    set vis2 := if vis1.getD y2 0 = 0 then vis1.set y2 1 else vis1
-    set val2 := if vis1.getD y2 0 = 0 then val1.set y2 s.rVal else val1
-    set q2 := if vis1.getD y2 0 = 0 then q1.set tl1 y2 else q1
-    set tl2 := if vis1.getD y2 0 = 0 then tl1 + 1 else tl1
+    wr_set vis2 := if vis1.getD y2 0 = 0 then vis1.set y2 1 else vis1
+    wr_set val2 := if vis1.getD y2 0 = 0 then val1.set y2 s.rVal else val1
+    wr_set q2 := if vis1.getD y2 0 = 0 then q1.set tl1 y2 else q1
+    wr_set tl2 := if vis1.getD y2 0 = 0 then tl1 + 1 else tl1
     have hvis1_len : vis1.length = s.F := hinv1.good.1
     have hy2_vis : vis2.getD y2 0 ≠ 0 := by
       dsimp only [vis2]; split_ifs with h
-      · rw [getD_set_self' (by omega)]; omega
+      · rw [getD_set_self' (by wr_omega)]; wr_omega
       · exact h
     obtain ⟨hinv2, hq2_pres, hvis2_mono⟩ := bfsOrbInv_visit hinv1 hx_lt hx_mem1 hy2_lt (Or.inr rfl)
     have hinv_next : BfsOrbInv s vis2 val2 q2 (hd + 1) tl2 := by
-      refine ⟨hinv2.good, hinv2.val_len, hinv2.tl_ge, by have := hinv2.hd_lo; omega,
-        by have := hinv2.hd_hi; dsimp only [tl2, tl1] at *; split_ifs at * <;> omega,
+      refine ⟨hinv2.good, hinv2.val_len, hinv2.tl_ge, by have := hinv2.hd_lo; wr_omega,
+        by have := hinv2.hd_hi; dsimp only [tl2, tl1] at *; split_ifs at * <;> wr_omega,
         hinv2.q_prefix, hinv2.vis_old, hinv2.val_old, hinv2.val_new, hinv2.new_in_orb,
         hinv2.z_mem, fun i hlo hlt_i => ?_⟩
       by_cases hi_hd : i = hd
       · subst hi_hd
-        have htl1_ge : tl' ≤ tl1 := by dsimp only [tl1]; split_ifs <;> omega
+        have htl1_ge : tl' ≤ tl1 := by dsimp only [tl1]; split_ifs <;> wr_omega
         have hq2_hd : q2.getD i 0 = x := by
-          rw [hq2_pres i hlo (by omega), hq1_pres i hlo hcond]
+          rw [hq2_pres i hlo (by wr_omega), hq1_pres i hlo hcond]
         rw [hq2_hd]
         exact ⟨hvis2_mono y1 hy1_lt hy1_vis, hy2_vis⟩
-      · exact hinv2.expanded i hlo (by omega)
+      · exact hinv2.expanded i hlo (by wr_omega)
     sep_run
   · -- Loop exit (`hd = tl'`)
-    have hhd_eq : hd = tl' := by have := hinv_1.hd_hi; omega
+    have hhd_eq : hd = tl' := by have := hinv_1.hd_hi; wr_omega
     subst hhd_eq
     have hgood := hinv_1.good
     have hclosed_new : ∀ i < s.F, vis'.getD i 0 ≠ 0 →
         vis'.getD (s.tA.getD i 0) 0 ≠ 0 ∧ vis'.getD (s.tB.getD i 0) 0 ≠ 0 := by
       intro i hi hvi
       have hmem := (hgood.2.2.2.2.2 i hi).mp hvi
-      rcases (mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; omega)
-        (by have := hgood.2.1; have := hgood.2.2.1; omega)).mp hmem with hold | hnew
+      rcases (mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; wr_omega)
+        (by have := hgood.2.1; have := hgood.2.2.1; wr_omega)).mp hmem with hold | hnew
       · rw [hinv_1.q_prefix] at hold
         have hvi0 : s.vis.getD i 0 ≠ 0 := (hgood0.2.2.2.2.2 i hi).mpr hold
         obtain ⟨hA0, hB0⟩ := hclosed_old i hi hvi0
@@ -962,10 +962,10 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
                by rw [hinv_1.vis_old _ (hlt i hi).2 hB0]; exact hB0⟩
       · obtain ⟨k, hk, heq⟩ := List.mem_iff_getElem.mp hnew
         simp only [List.length_take, List.length_drop, hgood.2.1] at hk
-        have hk' : k < hd - s.tl := by omega
-        rw [List.getElem_take, List.getElem_drop, ← getD_eq_getElem' (by have := hgood.2.1; have := hgood.2.2.1; omega)] at heq
+        have hk' : k < hd - s.tl := by wr_omega
+        rw [List.getElem_take, List.getElem_drop, ← getD_eq_getElem' (by have := hgood.2.1; have := hgood.2.2.1; wr_omega)] at heq
         rw [← heq]
-        exact hinv_1.expanded (s.tl + k) (by omega) (by omega)
+        exact hinv_1.expanded (s.tl + k) (by wr_omega) (by wr_omega)
     have hnew_iff : ∀ (x : Fin s.F) (hz' : s.z < s.F),
         x.1 ∈ (q'.drop s.tl).take (hd - s.tl) ↔ SameOrb s.F s.tA s.tB ⟨s.z, hz'⟩ x := by
       intro x hz'
@@ -1002,27 +1002,27 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
             · intro hm
               have hvis'_a : vis'.getD a.1 0 ≠ 0 :=
                 (hgood.2.2.2.2.2 a.1 a.2).mpr
-                  ((mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; omega)
-                    (by have := hgood.2.1; have := hgood.2.2.1; omega)).mpr (Or.inr hm))
+                  ((mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; wr_omega)
+                    (by have := hgood.2.1; have := hgood.2.2.1; wr_omega)).mpr (Or.inr hm))
               refine ⟨hvis'_a, ?_⟩
               by_contra hne0
               have hm0 : a.1 ∈ q'.take s.tl := by
                 rw [hinv_1.q_prefix]; exact (hgood0.2.2.2.2.2 a.1 a.2).mp hne0
               have hsplit : q'.take hd = q'.take s.tl ++ (q'.drop s.tl).take (hd - s.tl) := by
-                apply List.ext_getElem (by simp; have := hgood.2.1; have := hgood.2.2.1; have := hinv_1.tl_ge; omega)
+                apply List.ext_getElem (by simp; have := hgood.2.1; have := hgood.2.2.1; have := hinv_1.tl_ge; wr_omega)
                 intro i hi1 hi2
                 by_cases hi : i < s.tl
-                · rw [List.getElem_take, List.getElem_append_left (by simp; have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; omega), List.getElem_take]
-                · rw [List.getElem_take, List.getElem_append_right (by simp; have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; omega),
+                · rw [List.getElem_take, List.getElem_append_left (by simp; have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; wr_omega), List.getElem_take]
+                · rw [List.getElem_take, List.getElem_append_right (by simp; have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; wr_omega),
                     List.getElem_take, List.getElem_drop]
-                  simp only [List.length_take, Nat.min_eq_left (by have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; omega : s.tl ≤ q'.length)]
-                  congr 1; omega
+                  simp only [List.length_take, Nat.min_eq_left (by have := hgood.2.1; have := hinv_1.tl_ge; have := hgood.2.2.1; wr_omega : s.tl ≤ q'.length)]
+                  congr 1; wr_omega
               have hnd := hgood.2.2.2.1; rw [hsplit, List.nodup_append] at hnd
               exact hnd.2.2 a.1 hm0 a.1 hm rfl
             · rintro ⟨hva, hva0⟩
               have hm := (hgood.2.2.2.2.2 a.1 a.2).mp hva
-              rcases (mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; omega)
-                (by have := hgood.2.1; have := hgood.2.2.1; omega)).mp hm with hold | hnew
+              rcases (mem_take_append_split (tl0 := s.tl) (by have := hinv_1.tl_ge; wr_omega)
+                (by have := hgood.2.1; have := hgood.2.2.1; wr_omega)).mp hm with hold | hnew
               · rw [hinv_1.q_prefix] at hold
                 exact absurd hva0 ((hgood0.2.2.2.2.2 a.1 a.2).mpr hold)
               · exact hnew
@@ -1038,7 +1038,7 @@ theorem mapFloodOrbit_meets {w : ℕ} {p : Program} {f visitP : ℕ}
           | trans _ _ _ _ _ ih1 ih2 => exact ih1.trans ih2
           | rel c d hcd => exact hstep_pres c d hcd
         exact (heqv ⟨s.z, hz'⟩ x horb).mp hinv_1.z_mem
-    have htl_lt_hd : s.tl < hd := by have := hinv_1.tl_ge; omega
+    have htl_lt_hd : s.tl < hd := by have := hinv_1.tl_ge; wr_omega
     have hhd_le_F : hd ≤ s.F := hgood.2.2.1
     have hval'_len := hinv_1.val_len
     have hq_pref := hinv_1.q_prefix
@@ -1068,11 +1068,11 @@ lemma fillSlice_zero (arr q : List ℕ) (lo rv : ℕ) :
 lemma fillSlice_succ {arr q : List ℕ} {lo p rv : ℕ} (hle : lo ≤ p) (hp : p < q.length) :
     fillSlice arr q lo (p + 1) rv = (fillSlice arr q lo p rv).set (q.getD p 0) rv := by
   unfold fillSlice
-  have h1 : p + 1 - lo = (p - lo) + 1 := by omega
-  have hlen : p - lo < (q.drop lo).length := by simp; omega
+  have h1 : p + 1 - lo = (p - lo) + 1 := by wr_omega
+  have hlen : p - lo < (q.drop lo).length := by simp; wr_omega
   rw [h1, List.take_add_one, List.getElem?_eq_getElem hlen, Option.toList_some, List.foldl_append]
   simp only [List.foldl_cons, List.foldl_nil, List.getElem_drop,
-    show lo + (p - lo) = p by omega, getD_eq_getElem' hp]
+    show lo + (p - lo) = p by wr_omega, getD_eq_getElem' hp]
 
 lemma fillSlice_length (arr q : List ℕ) (lo hi rv : ℕ) :
     (fillSlice arr q lo hi rv).length = arr.length := by
@@ -1137,7 +1137,7 @@ theorem mapFillSlice_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun k => ⟨[pArr, pQ, lo, hi, rv, k], lo ≤ k,
     18 * (hi - k) + 5,
     [Assn.list pArr (fillSlice arr q lo k rv), Assn.list pQ q]⟩
-  · have hk_lt : k < q.length := by omega
+  · have hk_lt : k < q.length := by wr_omega
     have hqk : q[k]'hk_lt < arr.length := by rw [← getD_eq_getElem' hk_lt]; exact hqlt k hinv hhi_1
     have hflen := fillSlice_length arr q lo k rv
     sep_run
@@ -1237,12 +1237,12 @@ lemma liveCount_le (dead : List ℕ) (k : ℕ) : liveCount dead k ≤ k := by
 lemma liveCount_strictMono {dead : List ℕ} {a b : ℕ} (hab : a < b) (ha : dead.getD a 0 = 0) :
     liveCount dead a < liveCount dead b := by
   induction b with
-  | zero => omega
+  | zero => wr_omega
   | succ b ih =>
     rw [liveCount_succ]
     by_cases h : a = b
-    · subst h; simp only [ha, ↓reduceIte]; omega
-    · have := ih (by omega); split_ifs <;> omega
+    · subst h; simp only [ha, ↓reduceIte]; wr_omega
+    · have := ih (by wr_omega); split_ifs <;> wr_omega
 
 lemma compactIdx_length (dead newIdx0 : List ℕ) (k : ℕ) :
     (compactIdx dead newIdx0 k).length = newIdx0.length := by
@@ -1256,16 +1256,16 @@ lemma compactIdx_getD_of_lt {dead newIdx0 : List ℕ} {k z : ℕ}
     (hzk : z < k) (hk : k ≤ newIdx0.length) (hz : dead.getD z 0 = 0) :
     (compactIdx dead newIdx0 k).getD z 0 = liveCount dead z := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     dsimp [compactIdx]
     by_cases h : z = k
     · subst h
       simp only [hz, ↓reduceIte]
-      exact getD_set_self' (by rw [compactIdx_length]; omega)
+      exact getD_set_self' (by rw [compactIdx_length]; wr_omega)
     · split_ifs
-      · rw [getD_set_ne' h]; exact ih (by omega) (by omega)
-      · exact ih (by omega) (by omega)
+      · rw [getD_set_ne' h]; exact ih (by wr_omega) (by wr_omega)
+      · exact ih (by wr_omega) (by wr_omega)
 
 lemma card_live_eq_liveCount (F : ℕ) (dead : List ℕ) :
     Fintype.card {z : Fin F // dead.getD z.1 0 = 0} = liveCount dead F := by
@@ -1299,7 +1299,7 @@ noncomputable def compactedBaseMap {F : ℕ} {t0 t1 t2 real dead : List ℕ} {M 
     rw [← Fintype.card_fin M.F, Fintype.card_congr lg.equiv, card_live_eq_liveCount]
   let f : Fin M.F → Fin M.F := fun i =>
     ⟨liveCount dead (lg.equiv i).1.1, by
-      have := liveCount_strictMono (lg.equiv i).1.2 (lg.equiv i).2; omega⟩
+      have := liveCount_strictMono (lg.equiv i).1.2 (lg.equiv i).2; wr_omega⟩
   have hf_inj : Function.Injective f := by
     intro a b hab
     have hval : liveCount dead (lg.equiv a).1.1 = liveCount dead (lg.equiv b).1.1 :=
@@ -1307,8 +1307,8 @@ noncomputable def compactedBaseMap {F : ℕ} {t0 t1 t2 real dead : List ℕ} {M 
     have heq : (lg.equiv a).1.1 = (lg.equiv b).1.1 := by
       by_contra hne
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := liveCount_strictMono hlt (lg.equiv a).2; omega
-      · have := liveCount_strictMono hgt (lg.equiv b).2; omega
+      · have := liveCount_strictMono hlt (lg.equiv a).2; wr_omega
+      · have := liveCount_strictMono hgt (lg.equiv b).2; wr_omega
     exact lg.equiv.injective (Subtype.ext (Fin.ext heq))
   exact ⟨Equiv.ofBijective f (Finite.injective_iff_bijective.mp hf_inj), fun _ => rfl⟩
 
@@ -1359,7 +1359,7 @@ theorem mapCompactArr_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some mapCompactArr) :
     Meets w p f ((mapCompactArrSpec w).withCost fun x _ => 60 * x.1 + 30) := by
   sep_enter ⟨F, src, dead, newIdx, dst, tgt, remap⟩ with hsrc hd hidx hdst htgt hw hidx_get hvals
-  set nf := liveCount dead F
+  wr_set nf := liveCount dead F
   let mix := fun z => tgt.take (liveCount dead z) ++ dst.drop (liveCount dead z)
   have hmix0 : mix 0 = dst := by simp [mix, liveCount]
   sep_apply (congrArg (Assn.list pDst) hmix0).symm
@@ -1368,39 +1368,39 @@ theorem mapCompactArr_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun z => ⟨[F, pSrc, pD, pIdx, pDst, remap, 0, 0, z], z ≤ F, 48 * (F - z) + 8,
     [Assn.list pSrc src, Assn.list pD dead, Assn.list pIdx newIdx, Assn.list pDst (mix z)]⟩
   · sep_step
-    · have hdz : dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
-      set k := liveCount dead z
+    · have hdz : dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
+      wr_set k := liveCount dead z
       have hk_lt : k < nf := liveCount_strictMono hhi hdz
-      have hk_eq : newIdx[z]'(by omega) = k := by
-        rw [← getD_eq_getElem' (by omega)]; exact hidx_get z hhi hdz
+      have hk_eq : newIdx[z]'(by wr_omega) = k := by
+        rw [← getD_eq_getElem' (by wr_omega)]; exact hidx_get z hhi hdz
       have hcnt_s : liveCount dead (z + 1) = k + 1 := by
         rw [liveCount_succ]; simp only [hdz, ↓reduceIte]; rfl
       have hmix_len : (mix z).length = nf := by
         have hle : liveCount dead z ≤ nf := hk_lt.le
         simp only [mix, List.length_append, List.length_take, List.length_drop, htgt, hdst]
         rw [Nat.min_eq_left hle]; exact Nat.add_sub_of_le hle
-      have hnewIdx_lt : newIdx[z]'(by omega) < (mix z).length := by omega
+      have hnewIdx_lt : newIdx[z]'(by wr_omega) < (mix z).length := by wr_omega
       obtain ⟨hrm_ne, hrm_eq⟩ := hvals z hhi hdz
       sep_step -- i := newIdx[z]
       sep_step -- v := src[z]
       sep_step -- if remap
       · obtain ⟨hsv_lt, hval_eq⟩ := hrm_ne hcond_1
-        have hsv_lt' : src[z]'(by omega) < newIdx.length := by
-          rw [← getD_eq_getElem' (by omega)]; omega
+        have hsv_lt' : src[z]'(by wr_omega) < newIdx.length := by
+          rw [← getD_eq_getElem' (by wr_omega)]; wr_omega
         sep_run
         rw [hv]
         simp only [mix, hcnt_s, hk_eq]
-        rw [← getD_eq_getElem' (by omega), ← getD_eq_getElem' (by omega), hval_eq,
-          getD_eq_getElem' (by omega)]
-        exact set_take_append_drop (by omega) (by omega) rfl
+        rw [← getD_eq_getElem' (by wr_omega), ← getD_eq_getElem' (by wr_omega), hval_eq,
+          getD_eq_getElem' (by wr_omega)]
+        exact set_take_append_drop (by wr_omega) (by wr_omega) rfl
       · have hval_eq := hrm_eq hcond_1
         sep_run
         simp only [mix, hcnt_s, hk_eq]
-        rw [← getD_eq_getElem' (by omega), hval_eq, getD_eq_getElem' (by omega)]
-        exact set_take_append_drop (by omega) (by omega) rfl
-    · have hdz : dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+        rw [← getD_eq_getElem' (by wr_omega), hval_eq, getD_eq_getElem' (by wr_omega)]
+        exact set_take_append_drop (by wr_omega) (by wr_omega) rfl
+    · have hdz : dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       have hcnt_s : liveCount dead (z + 1) = liveCount dead z := by
-        rw [liveCount_succ]; simp only [hdz, ↓reduceIte]; omega
+        rw [liveCount_succ]; simp only [hdz, ↓reduceIte]; wr_omega
       sep_run
       simp only [mix, hcnt_s]
   · have hmix_end : mix F = tgt := by
@@ -1437,7 +1437,7 @@ private lemma mapCompact_step_vals {F : ℕ} {t0 t1 t2 lab real dead newIdx : Li
   have hM_eq_cnt : M.F = liveCount dead F := by
     rw [← Fintype.card_fin M.F, Fintype.card_congr lg.equiv, card_live_eq_liveCount]
   have hk_lt : k < M.F := by rw [hM_eq_cnt]; exact liveCount_strictMono hhi hdz
-  set m_i : Fin M.F := lg.equiv.symm ⟨⟨z, hhi⟩, hdz⟩
+  wr_set m_i : Fin M.F := lg.equiv.symm ⟨⟨z, hhi⟩, hdz⟩
   have hmi_eq : (lg.equiv m_i).1.1 = z := by simp [m_i]
   have hkj : (ep m_i).1 = k := by rw [hep m_i, hmi_eq]
   have hsymm : ep.symm ⟨k, hk_lt⟩ = m_i := by
@@ -1488,18 +1488,18 @@ theorem mapBuildNewIdx_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hclen := compactIdx_length dead newIdx0 z
     have hcnt_le := liveCount_le dead z
     sep_step
-    · have hdz : dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hdz : dead.getD z 0 = 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       sep_run
       · dsimp [compactIdx]; simp only [hdz, ↓reduceIte]
       · rw [liveCount_succ]; simp only [hdz, ↓reduceIte]
-    · have hdz : dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by omega)]
+    · have hdz : dead.getD z 0 ≠ 0 := by rwa [getD_eq_getElem' (by wr_omega)]
       sep_run
       · dsimp [compactIdx]; simp only [hdz, ↓reduceIte]
-      · rw [liveCount_succ]; simp only [hdz, ↓reduceIte]; omega
+      · rw [liveCount_succ]; simp only [hdz, ↓reduceIte]; wr_omega
   · have hclen := compactIdx_length dead newIdx0 F
     have hget : ∀ z < F, dead.getD z 0 = 0 →
         (compactIdx dead newIdx0 F).getD z 0 = liveCount dead z :=
-      fun z hz hdz => compactIdx_getD_of_lt hz (by omega) hdz
+      fun z hz hdz => compactIdx_getD_of_lt hz (by wr_omega) hdz
     sep_run
 
 private lemma list_split_compact_out {pOut nf F : ℕ} {out0 : List ℕ}
@@ -1518,14 +1518,14 @@ private lemma list_split_compact_out {pOut nf F : ℕ} {out0 : List ℕ}
       Assn.list (pOut + 1 + nf + nf + nf + nf + nf) tail := by
   intro out1 a0 a1 a2 al ar tail
   have hout1_len : out1.length = 1 + 5 * F := by simp [out1, hlen]
-  have ha0_len : a0.length = nf := by simp [a0, hout1_len]; omega
-  have ha1_len : a1.length = nf := by simp [a1, hout1_len]; omega
-  have ha2_len : a2.length = nf := by simp [a2, hout1_len]; omega
-  have hal_len : al.length = nf := by simp [al, hout1_len]; omega
-  have har_len : ar.length = nf := by simp [ar, hout1_len]; omega
+  have ha0_len : a0.length = nf := by simp [a0, hout1_len]; wr_omega
+  have ha1_len : a1.length = nf := by simp [a1, hout1_len]; wr_omega
+  have ha2_len : a2.length = nf := by simp [a2, hout1_len]; wr_omega
+  have hal_len : al.length = nf := by simp [al, hout1_len]; wr_omega
+  have har_len : ar.length = nf := by simp [ar, hout1_len]; wr_omega
   have htake1 : out1.take 1 = [nf] := by
     rw [show (1 : ℕ) = 0 + 1 from rfl, List.take_add_one, List.take_zero,
-      List.getElem?_eq_getElem (by omega)]
+      List.getElem?_eq_getElem (by wr_omega)]
     simp [out1]
   have hsplit_out : out1 = nf :: (a0 ++ (a1 ++ (a2 ++ (al ++ (ar ++ tail))))) := by
     have h1 : out1 = [nf] ++ (a0 ++ (a1 ++ (a2 ++ (al ++ (ar ++ tail))))) := by
@@ -1621,7 +1621,7 @@ theorem mapCompact_meets {w : ℕ} {p : Program} {f idxP arrP : ℕ}
   subst hnf_def
   obtain ⟨M_out, iso, hM_nf, hM_le_F, hidx_iso, hstep_vals⟩ :=
     compactedOut_exists lg hlab_eq hidx_get
-  set nf := liveCount s.dead s.F
+  wr_set nf := liveCount s.dead s.F
   sep_step -- mem[outBase] := nf
   sep_step -- o0 := outBase + 1
   sep_step -- o1 := o0 + nf
@@ -1629,14 +1629,14 @@ theorem mapCompact_meets {w : ℕ} {p : Program} {f idxP arrP : ℕ}
   sep_step -- ol := o2 + nf
   sep_step -- or := ol + nf
   have hout1_len : (s.out0.set 0 nf).length = 1 + 5 * s.F := by simp [hout_len]
-  have ha0_len : (((s.out0.set 0 nf).drop 1).take nf).length = nf := by simp [hout1_len]; omega
-  have ha1_len : (((s.out0.set 0 nf).drop (1 + nf)).take nf).length = nf := by simp [hout1_len]; omega
-  have ha2_len : (((s.out0.set 0 nf).drop (1 + nf + nf)).take nf).length = nf := by simp [hout1_len]; omega
-  have hal_len : (((s.out0.set 0 nf).drop (1 + nf + nf + nf)).take nf).length = nf := by simp [hout1_len]; omega
-  have har_len : (((s.out0.set 0 nf).drop (1 + nf + nf + nf + nf)).take nf).length = nf := by simp [hout1_len]; omega
+  have ha0_len : (((s.out0.set 0 nf).drop 1).take nf).length = nf := by simp [hout1_len]; wr_omega
+  have ha1_len : (((s.out0.set 0 nf).drop (1 + nf)).take nf).length = nf := by simp [hout1_len]; wr_omega
+  have ha2_len : (((s.out0.set 0 nf).drop (1 + nf + nf)).take nf).length = nf := by simp [hout1_len]; wr_omega
+  have hal_len : (((s.out0.set 0 nf).drop (1 + nf + nf + nf)).take nf).length = nf := by simp [hout1_len]; wr_omega
+  have har_len : (((s.out0.set 0 nf).drop (1 + nf + nf + nf + nf)).take nf).length = nf := by simp [hout1_len]; wr_omega
   have htail_len : ((s.out0.set 0 nf).drop (1 + nf + nf + nf + nf + nf)).length = 5 * (s.F - nf) := by
-    simp [hout1_len]; omega
-  sep_apply list_split_compact_out (pOut := pOut) (nf := nf) hout_len (by omega)
+    simp [hout1_len]; wr_omega
+  sep_apply list_split_compact_out (pOut := pOut) (nf := nf) hout_len (by wr_omega)
   have ht0_tlen : (List.ofFn fun j : Fin M_out.F => (M_out.t0 j : ℕ)).length = nf := by
     simp [hM_nf, nf]
   have ht1_tlen : (List.ofFn fun j : Fin M_out.F => (M_out.t1 j : ℕ)).length = nf := by

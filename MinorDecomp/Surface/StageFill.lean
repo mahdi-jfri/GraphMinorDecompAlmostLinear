@@ -38,15 +38,15 @@ theorem fillCyl_no_cross_of_miss (St : Stage G WD t0 M keep j s a) {t₀ : ℕ} 
     (hB : crossingBudget p r ≤ B) (hKp : ¬ (completeGraph p).HasMinor St.S.graph)
     (h8r : 8 * r ≤ t₀) (hts' : t₀ + 4 * p ^ 2 < s) (hcs : c < s) (hc : t₀ + 8 * r + 3 ≤ c)
     (hmiss : ∀ ℓ : SurfaceLetter, ¬ ∃ L, IsRayLinkage St.S St.P (surfaceWordPairs [ℓ] r) L
-      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c - 2, by omega⟩)) :
+      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c - 2, by wr_omega⟩)) :
     ¬ HasDisjointCrossingPairs St.S (St.fillCyl ht0 heven hts).allRadials
-      ((St.fillCyl ht0 heven hts).outerAt ⟨t₀ - 1, by omega⟩) B := by
+      ((St.fillCyl ht0 heven hts).outerAt ⟨t₀ - 1, by wr_omega⟩) B := by
   rw [fillCyl_allRadials]
   intro hcross
   obtain ⟨ℓ, L, hL⟩ := TracedMap.miss_letter St.hS St.hCyl St.hP hp hr hB hKp h8r hts hts'
-    (by omega) hcross
+    (by wr_omega) hcross
   exact hmiss ℓ ⟨L, hL.mono (TracedMap.ringOuter_anti St.arcChoice St.hN
-    (Fin.mk_le_mk.mpr (by omega)))⟩
+    (Fin.mk_le_mk.mpr (by wr_omega)))⟩
 
 /-- **The fill step on words** (Lemma 10.1, step 3). An answer of
 Lemma 10.2 for the society of the current disk is the deletions `Zl` and a disk rendition `B'`
@@ -153,7 +153,7 @@ noncomputable def fillSpec (w : ℕ) (m : ℕ → ℕ → ℕ) (FB : ℕ × ℕ 
       (∃ (ht0 : 0 < (m x.p x.B) ^ (3 * x.B - 2)) (heven : 2 ∣ (m x.p x.B) ^ (3 * x.B - 2))
         (hts : (m x.p x.B) ^ (3 * x.B - 2) ≤ x.s),
         ¬ HasDisjointCrossingPairs x.St.S (x.St.fillCyl ht0 heven hts).allRadials
-          ((x.St.fillCyl ht0 heven hts).outerAt ⟨(m x.p x.B) ^ (3 * x.B - 2) - 1, by omega⟩)
+          ((x.St.fillCyl ht0 heven hts).outerAt ⟨(m x.p x.B) ^ (3 * x.B - 2) - 1, by wr_omega⟩)
           x.B) ∧
       (stageWords x.Al x.St.R.words x.St.emb.vList x.St.emb.eList x.St.cylWords).length ≤ x.N ∧
       fillOrderBound m x.p x.B < 2 ^ w ∧
@@ -244,7 +244,7 @@ theorem writeOut_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
       (Assn.list (vq + 1 + A.length + Z.length) (List.replicate R.words.length 0) *
         Assn.free (vq + 1 + A.length + Z.length + R.words.length) rem))) := by
     rw [show 1 + A.length + Z.length + R.words.length + rem =
-        1 + (A.length + (Z.length + (R.words.length + rem))) by omega,
+        1 + (A.length + (Z.length + (R.words.length + rem))) by wr_omega,
       free_cut vq 1 _ (vq + 1) rfl, free_cut (vq + 1) A.length _ _ rfl,
       free_cut (vq + 1 + A.length) Z.length _ _ rfl,
       free_cut (vq + 1 + A.length + Z.length) R.words.length _ _ rfl, free_one]
@@ -262,7 +262,7 @@ theorem writeOut_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
   sep_step
   have hOL : (surfaceOutWords (A ++ Z) R).length = 1 + A.length + Z.length + R.words.length := by
     simp only [surfaceOutWords, encList, List.length_append, List.length_cons]
-    omega
+    wr_omega
   sep_apply (show (vq ↦ A.length + Z.length) * (Assn.list (vq + 1) A *
       (Assn.list (vq + 1 + A.length) Z * Assn.list (vq + 1 + A.length + Z.length) R.words)) =
       Assn.list vq (surfaceOutWords (A ++ Z) R) by
@@ -271,7 +271,7 @@ theorem writeOut_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     simp only [Nat.add_assoc, mul_assoc])
   rw [← hOL]
   sep_step
-  all_goals ((try simp only [writeOutCost]); omega)
+  all_goals ((try simp only [writeOutCost]); wr_omega)
 
 set_option maxHeartbeats 2000000 in
 /-- **The fill step** (Lemma 10.1, step 3): `surfFill` meets `fillSpec`. -/
@@ -299,7 +299,7 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
   rw [hF, hbud] at hhp ⊢
   have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; omega
+        St.cylWords.length := by simp [stageWords]; wr_omega
   rw [hswl] at hsz
   have hvl := SocietyEmbed.vList_length St.emb
   have hel := SocietyEmbed.eList_length St.emb
@@ -307,11 +307,11 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
   have hfree : Assn.free hp (bud + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) *
       Assn.free (hp + 2) (2 * St.cylData.enc.length + R0)) := by
     rw [show bud + rem = 1 + (1 + (2 * St.cylData.enc.length + R0)) by
-        rw [Stage.cylData_enc]; omega,
-      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega), free_one, free_one]
+        rw [Stage.cylData_enc]; wr_omega,
+      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega), free_one, free_one]
   sep_apply hfree
   sep_apply (show Assn.list cyP St.cylWords = Assn.list cyP St.cylData.enc from rfl)
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hts1 : (m p B) ^ (3 * B - 2) ≤ St.cylData.s := hts
   have hts2 : (m p B) ^ (3 * B - 2) ≤ St.cylData.K := hts
   -- the budget of Lemma 10.2 counts the society and the words of the banked cylinder
@@ -331,14 +331,14 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
     exact Finset.le_sup (f := fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B))
       (Finset.mem_range.mpr (by
         show St.S.graph.n + St.S.graph.m + _ < N + 1
-        omega))
+        wr_omega))
   have hFAi : ((fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B)
       (St.S.size + (St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
         ((m p B) ^ (3 * B - 2))).length) : ℕ) : ℤ) = FA := by rw [hFA]
   clear hrlen0 hrlen
   have hcyw : cyP + St.cylData.enc.length < 2 ^ w := hcyP
   have hrw : hp + 2 + 2 * St.cylData.enc.length + R0 < 2 ^ w := by
-    rw [Stage.cylData_enc]; omega
+    rw [Stage.cylData_enc]; wr_omega
   sep_step from (St.cylData, (m p B) ^ (3 * B - 2), (m p B) ^ (3 * B - 2), R0)
   -- the length of the banked cylinder
   obtain ⟨ls', hls'⟩ : ∃ ls', St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
@@ -351,11 +351,11 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
     rw [hls', encParts_getD_start ls' le_rfl, partStart_length]
   have hrwlen : ls'.length + 2 ≤ (St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
       ((m p B) ^ (3 * B - 2))).length := by
-    rw [hls', encParts_length]; omega
+    rw [hls', encParts_length]; wr_omega
   sep_step
-  have e := hk2.trans (getElem_of_getD hrw0 (by omega)); subst e
+  have e := hk2.trans (getElem_of_getD hrw0 (by wr_omega)); subst e
   sep_step
-  have e := hcl.trans (getElem_of_getD hrwL (by omega)); subst e
+  have e := hcl.trans (getElem_of_getD hrwL (by wr_omega)); subst e
   clear hk2 hcl hrw0 hrwL hrwlen
   -- Lemma 10.2 on the banked cylinder
   obtain ⟨R1, hR1⟩ : ∃ R1, R1 = R0 - FA := ⟨_, rfl⟩
@@ -365,24 +365,24 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
         (fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B)
           (St.S.size + (St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
             ((m p B) ^ (3 * B - 2))).length) + R1) by
-    rw [hFA, hcdl]; congr 1; omega)
+    rw [hFA, hcdl]; congr 1; wr_omega)
   have hS := St.hS
   have hKpS : ¬ (completeGraph p).HasMinor St.S.graph := St.kpFree hKp
   have hno' : ∃ ht01 : 1 ≤ (m p B) ^ (3 * B - 2), ¬ HasDisjointCrossingPairs St.S
       (St.fillCyl ht0 heven hts).allRadials
-      ((St.fillCyl ht0 heven hts).outerAt ⟨(m p B) ^ (3 * B - 2) - 1, by omega⟩) B := ⟨ht0, hno⟩
+      ((St.fillCyl ht0 heven hts).outerAt ⟨(m p B) ^ (3 * B - 2) - 1, by wr_omega⟩) B := ⟨ht0, hno⟩
   have hroot : bankedRootRep m p B St.S (St.fillCyl ht0 heven hts)
       (St.cylData.restrictWords ((m p B) ^ (3 * B - 2)) ((m p B) ^ (3 * B - 2))) :=
     (Stage.encodeBankedCylinder_fillCyl St ht0 heven hts).symm
-  have h6 : 6 < 2 ^ w := by omega
-  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by omega
+  have h6 : 6 < 2 ^ w := by wr_omega
+  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by wr_omega
   have hinw : vr + (St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
-      ((m p B) ^ (3 * B - 2))).length < 2 ^ w := by omega
+      ((m p B) ^ (3 * B - 2))).length < 2 ^ w := by wr_omega
   have hfitF : hp + 2 + 2 * St.cylWords.length +
       fillMainBud m T_m T_RM T_cyl T_init T_prep T_split T_paste (p, B)
         (St.S.size + (St.cylData.restrictWords ((m p B) ^ (3 * B - 2))
           ((m p B) ^ (3 * B - 2))).length) + R1 <
-      2 ^ w := by rw [hFA]; omega
+      2 ^ w := by rw [hFA]; wr_omega
   sep_step
   try subst hh2
   sep_step from (⟨p, B, St.S, St.fillCyl ht0 heven hts, St.cylData.restrictWords
@@ -407,11 +407,11 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
     rw [← hKP, ← hPb, CellPasteIdx.cost]
     apply Nat.mul_le_mul_left
     simp only [Stage.pasteIdx, List.length_map] at hlb ⊢
-    omega
+    wr_omega
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = R1 - (Zl.length + KP) := ⟨_, rfl⟩
   have hfree2 : Assn.free vf R1 =
       Assn.list vf (List.replicate Zl.length 0) * Assn.free (vf + Zl.length) (KP + R2) := by
-    rw [show R1 = Zl.length + (KP + R2) by omega, free_cut vf Zl.length _ (vf + Zl.length) rfl]
+    rw [show R1 = Zl.length + (KP + R2) by wr_omega, free_cut vf Zl.length _ (vf + Zl.length) rfl]
     rfl
   sep_apply hfree2
   have hZlt : ∀ x ∈ Zl, x < St.emb.vList.length := fun x hx => by
@@ -423,15 +423,15 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
   sep_apply (show Assn.free (vf + Zl.length) (KP + R2) = Assn.free (vf + Zl.length)
       ((St.pasteIdx Zl B' R2).cost cPaste + (St.pasteIdx Zl B' R2).rem) by rw [hKPeq]; rfl)
   have hzw : vf + (St.pasteIdx Zl B' R2).Z.length < 2 ^ w := by
-    simp only [Stage.pasteIdx, List.length_map]; omega
+    simp only [Stage.pasteIdx, List.length_map]; wr_omega
   have hbw : outPtr + 1 + Zl.length + (St.pasteIdx Zl B' R2).B.encode.length < 2 ^ w := by
-    show outPtr + 1 + Zl.length + B'.encode.length < 2 ^ w; omega
+    show outPtr + 1 + Zl.length + B'.encode.length < 2 ^ w; wr_omega
   have hpw : vf + Zl.length + (St.pasteIdx Zl B' R2).cost cPaste + (St.pasteIdx Zl B' R2).rem <
       2 ^ w := by
-    rw [hKPeq]; show vf + Zl.length + KP + R2 < 2 ^ w; omega
+    rw [hKPeq]; show vf + Zl.length + KP + R2 < 2 ^ w; wr_omega
   have hZlen : Zl.length = (St.pasteIdx Zl B' R2).Z.length := by simp [Stage.pasteIdx]
   have hBlen : (encodeDeletedRendition Zl B').length - (1 + Zl.length) =
-      (St.pasteIdx Zl B' R2).B.encode.length := by show _ = B'.encode.length; omega
+      (St.pasteIdx Zl B' R2).B.encode.length := by show _ = B'.encode.length; wr_omega
   have hpreP' := hpreP R2
   have hremR2 : (St.pasteIdx Zl B' R2).rem = R2 := rfl
   have hrPw : rP + (St.pasteIdx Zl B' R2).R.words.length < 2 ^ w := hrP
@@ -453,10 +453,10 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
       Assn.free (vq + (1 + Al.length + (St.pasteIdx Zl B' R2).Z.length + R''.words.length +
         rem)) R5 := by
     show Assn.free vq R2 = _
-    rw [← free_cut _ _ _ _ rfl, ← hZlen]; congr 1; omega
+    rw [← free_cut _ _ _ _ rfl, ← hZlen]; congr 1; wr_omega
   sep_apply hfree3
   have hvqw : vq + 1 + Al.length + (St.pasteIdx Zl B' R2).Z.length + R''.words.length + rem <
-      2 ^ w := by rw [← hZlen]; omega
+      2 ^ w := by rw [← hZlen]; wr_omega
   have hOC : writeOutCost Al (St.pasteIdx Zl B' R2).Z R'' =
       17 * (Al.length + Zl.length + R''.words.length) + 100 := by
     rw [writeOutCost, ← hZlen]
@@ -474,15 +474,15 @@ theorem surfFill_meets {w : ℕ} {prog : Program} {f restrP fillP mapP pasteP ou
       1 + Al.length + Zl.length + R''.words.length := by
     simp only [surfaceOutWords, encList, List.length_append, List.length_cons, Stage.pasteIdx,
       List.length_map]
-    omega
-  have hvb : vq + (1 + Al.length + Zl.length + R''.words.length) ≤ hp + bud := by omega
+    wr_omega
+  have hvb : vq + (1 + Al.length + Zl.length + R''.words.length) ≤ hp + bud := by wr_omega
   have hcr : 200 * St.cylData.enc.length + 300 + FA + (25 * Zl.length + 12) + KP +
-      (17 * (Al.length + Zl.length + R''.words.length) + 100) + 300 ≤ bud := by omega
-  have hy2 : hp + 2 ≤ vq := by omega
+      (17 * (Al.length + Zl.length + R''.words.length) + 100) + 300 ≤ bud := by wr_omega
+  have hy2 : hp + 2 ≤ vq := by wr_omega
   clear * - hout hnd hsub hcard hRoff hdep hbr hχ hor hdisj hkeep hvb hcr hy2 hFAi hOCi hbudE
     h_12 hOL hvqw hw1 hZlen
   sep_step from (Al, (St.pasteIdx Zl B' R2).Z, R'', rem)
   sep_step
-  all_goals omega
+  all_goals wr_omega
 
 end MinorDecomp

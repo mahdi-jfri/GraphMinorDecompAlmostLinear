@@ -53,7 +53,7 @@ theorem flatEscapePath_newTree_valid {G : Graph} (F : FinSubgraph G.adj)
   have hpos : 0 < w.length := by
     have hlen := h.1
     rw [← hsupp, w.length_support] at hlen
-    omega
+    wr_omega
   refine ⟨w, hp, hsupp, flatDisjointForestPath_valid 𝒜 w F hacyclic hdegree hleaf hfamily
     hp hdisj hpos hstart.1 hend.1 hinner ?_ ?_⟩
   · intro X hX hmem

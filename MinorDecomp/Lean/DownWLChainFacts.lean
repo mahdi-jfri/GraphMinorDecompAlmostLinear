@@ -42,7 +42,7 @@ lemma Valid.half_lt (hV : S.Valid G) {x : ℕ} (hx : x < S.capN) (hxa : S.nActiv
     {h : ℕ} (hh : h ∈ S.nodeHalfEdges x) : h < 2 * S.teNext := by
   obtain ⟨⟨hact, hpar⟩, -⟩ := ((hV.node_dll x hx hxa).2.2.1 h).mp hh
   have := hact.2.1
-  omega
+  wr_omega
 
 /-- What a chain of contractions into `y` of the nodes `K` does, for the invariant of
 Lemma 9.9. -/
@@ -99,7 +99,7 @@ theorem ContractChain.facts {hs : List ℕ} (hc : ContractChain G S y hs S') (hV
     have hpe : S.hEdge.getD h 0 ≠ S.nParEdge.getD y 0 := hok.par h (List.mem_cons_self ..)
     have hul : S.nIsLeaf.getD (S.kidOf h) 0 = 0 := hok.leaf h (List.mem_cons_self ..)
     obtain ⟨hch, hpar⟩ := hV.child_of_half ⟨y, hy, hya⟩ hh hpe
-    set u := S.kidOf h with hu_def
+    wr_set u := S.kidOf h with hu_def
     have hC' : IsContractedState S S₁ (S.hEdge.getD h 0) u y := hC
     have hte : S.hEdge.getD h 0 = S.nParEdge.getD u 0 := hpar.symm
     have huy : u ≠ y := by
@@ -152,7 +152,7 @@ theorem ContractChain.facts {hs : List ℕ} (hc : ContractChain G S y hs S') (hV
     · rw [hC'.root_eq, if_neg hur']
     · intro x hx
       obtain ⟨h1, h2⟩ := IH.act_back x hx
-      have hxu : x ≠ u := fun e => by rw [e, hC'.nActive_u] at h1; exact absurd h1 (by omega)
+      have hxu : x ≠ u := fun e => by rw [e, hC'.nActive_u] at h1; exact absurd h1 (by wr_omega)
       refine ⟨(hC'.nActive_other x hxu).symm.trans h1, ?_⟩
       rw [List.mem_cons, not_or]; exact ⟨hxu, h2⟩
     · intro x hx hxK
@@ -309,18 +309,18 @@ theorem _root_.MinorDecomp.SplitChain.facts {Cs : List (List ℕ)} (hc : SplitCh
     have hn0a : S₁.nActive.getD S.nodeNext 0 = 1 := hSp.nActive_tC
     have hn0c : S.nodeNext < S₁.capN := by
       have := hV.nodeNext_le; have := hSp.nodeNext_eq; have := hVA₁.1.nodeNext_le
-      rw [hcap₁]; omega
+      rw [hcap₁]; wr_omega
     have hn0r : S.nodeNext ≠ S₁.root := by rw [hroot₁]; exact hrootN.symm
     have htn : t ≠ S.nodeNext := hold t hSp.t_lt hSp.t_act
     refine ⟨IH.validAdh, IH.root_eq.trans hroot₁, IH.capN_eq.trans hcap₁, ?_, ?_, ?_, ?_, ?_,
       ?_, ?_, ?_, IH.bag_t.trans (hSp.bagOf_t_subset hVA), ?_⟩
-    · rw [IH.nodeNext_eq, hn, List.length_cons]; omega
+    · rw [IH.nodeNext_eq, hn, List.length_cons]; wr_omega
     · intro x hx
       rcases IH.act_back x hx with h1 | ⟨i, hi, rfl⟩
       · by_cases hxn : x = S.nodeNext
         · exact Or.inr ⟨0, by simp, by rw [hxn]; simp⟩
         · exact Or.inl ((hSp.nActive_other x hxn).symm.trans h1)
-      · exact Or.inr ⟨i + 1, by simp; omega, by rw [hn]; omega⟩
+      · exact Or.inr ⟨i + 1, by simp; wr_omega, by rw [hn]; wr_omega⟩
     · intro x hx
       by_cases hxn : x = S.nodeNext
       · have := hV.active_lt
@@ -328,8 +328,8 @@ theorem _root_.MinorDecomp.SplitChain.facts {Cs : List (List ℕ)} (hc : SplitCh
         have hc : S.nodeNext < S.capN := by
           by_contra hlt
           have : S.nActive.length ≤ S.nodeNext := by
-            rw [hV.len_nActive]; omega
-          rw [List.getD_eq_default _ _ this] at hx; omega
+            rw [hV.len_nActive]; wr_omega
+          rw [List.getD_eq_default _ _ this] at hx; wr_omega
         exact absurd rfl (hold _ hc hx)
       · obtain ⟨k1, k2⟩ := IH.keep x ((hSp.nActive_other x hxn).trans hx)
         exact ⟨k1, k2.trans (hSp.nIsLeaf_other x hxn)⟩
@@ -356,7 +356,7 @@ theorem _root_.MinorDecomp.SplitChain.facts {Cs : List (List ℕ)} (hc : SplitCh
       have hpm := hSp.parNode_map hV hCp ⟨x, hxc, hx⟩ hxr
       have hn₁ := hSp.nodeNext_eq
       rcases IH.par_new_or x (by rw [hcap₁]; exact hxc) (hact₁ x hxc hx) hxr₁ with h | h
-      · left; omega
+      · left; wr_omega
       · by_cases hpn : S₁.parNode x = S.nodeNext
         · left; rw [h, hpn]
         · right; rw [h, ← hpm, sMap_of_ne hpn]
@@ -370,9 +370,9 @@ theorem _root_.MinorDecomp.SplitChain.facts {Cs : List (List ℕ)} (hc : SplitCh
         simp only [Nat.add_zero, List.getD_cons_zero]
         exact d1.trans hd
       · -- A node made by a later split.
-        have hi' : i < Cs.length := by simp at hi; omega
+        have hi' : i < Cs.length := by simp at hi; wr_omega
         obtain ⟨k1, k2, k3⟩ := IH.new_side i hi'
-        have he : S.nodeNext + (i + 1) = S₁.nodeNext + i := by rw [hn]; omega
+        have he : S.nodeNext + (i + 1) = S₁.nodeNext + i := by rw [hn]; wr_omega
         rw [he]
         refine ⟨k1, k2, ?_⟩
         rw [k3, List.getD_cons_succ]
@@ -398,15 +398,15 @@ theorem _root_.MinorDecomp.SplitChain.facts {Cs : List (List ℕ)} (hc : SplitCh
         have := (IH.keep_other _ hn0c hn0a htn.symm).1
         simp only [Nat.add_zero]
         rw [this]; exact hb
-      · have hi' : i < Cs.length := by simp at hi; omega
-        have he : S.nodeNext + (i + 1) = S₁.nodeNext + i := by rw [hn]; omega
+      · have hi' : i < Cs.length := by simp at hi; wr_omega
+        have he : S.nodeNext + (i + 1) = S₁.nodeNext + i := by rw [hn]; wr_omega
         rw [he]
         exact (IH.new_bag i hi').trans (hSp.bagOf_t_subset hVA)
     · have h1 := IH.nDeg_t
       have h2 := hSp.nDeg_t
       have h3 := hSp.C_compl_ge2
       simp only [List.map_cons, List.sum_cons, List.length_cons]
-      omega
+      wr_omega
 
 end Split
 

@@ -234,7 +234,7 @@ private lemma acc_unfold (O : List (Cell × ℕ × ℕ × List ℕ)) (S pCellsBu
       Assn.list (pCellsBuf + 38 * S + 7) ((O.map (·.2.2.1)) ++ List.replicate (4 * S - O.length) 0) *
       Assn.list (pCellsBuf + 42 * S + 7) ((O.map (·.2.2.2)).flatten ++ List.replicate (10 * (4 * S) - (O.map (·.2.2.2)).flatten.length) 0) := by
   unfold lcRunCellsAccOwn
-  rw [show 10 * (4 * S) = 40 * S by omega]
+  rw [show 10 * (4 * S) = 40 * S by wr_omega]
 
 attribute [local irreducible] lcRunCellsAccOwn lcRunCellsStepRO lcPieceRecPref
 
@@ -251,17 +251,17 @@ public theorem lcRunSphereCellsStepA_meets {w : ℕ} {p : Program} {fn pieceCell
   have gS : ∀ i (hi : i < u.dSrc.length), u.dSrc[i]! = u.dSrc[i] := fun i hi => getElem!_pos _ i hi
   have gR : ∀ i (hi : i < u.dRef.length), u.dRef[i]! = u.dRef[i] := fun i hi => getElem!_pos _ i hi
   unfold lcRunCellsStepRO
-  sep_step; rw [← gS 35 (by omega), hS35] at hnc; subst nc
-  sep_step; rw [← gS 7 (by omega), hS7] at hpFace; subst pFace
-  sep_step; rw [← gS 9 (by omega), hS9] at hpPF; subst pPF
-  sep_step; rw [← gS 10 (by omega), hS10] at hpPO; subst pPO
-  sep_step; rw [← gS 11 (by omega), hS11] at hpVF; subst pVF
-  sep_step; rw [← gS 12 (by omega), hS12] at hpVO; subst pVO
-  sep_step; rw [← gS 13 (by omega), hS13] at hpEF; subst pEF
-  sep_step; rw [← gS 14 (by omega), hS14] at hpEO; subst pEO
-  sep_step; rw [← gR 4 (by omega), hR4] at hpFA; subst pFA
-  sep_step; rw [← gR 5 (by omega), hR5] at hpFB; subst pFB
-  sep_step; rw [← gR 6 (by omega), hR6] at hpCh; subst pCh
+  sep_step; rw [← gS 35 (by wr_omega), hS35] at hnc; subst nc
+  sep_step; rw [← gS 7 (by wr_omega), hS7] at hpFace; subst pFace
+  sep_step; rw [← gS 9 (by wr_omega), hS9] at hpPF; subst pPF
+  sep_step; rw [← gS 10 (by wr_omega), hS10] at hpPO; subst pPO
+  sep_step; rw [← gS 11 (by wr_omega), hS11] at hpVF; subst pVF
+  sep_step; rw [← gS 12 (by wr_omega), hS12] at hpVO; subst pVO
+  sep_step; rw [← gS 13 (by wr_omega), hS13] at hpEF; subst pEF
+  sep_step; rw [← gS 14 (by wr_omega), hS14] at hpEO; subst pEO
+  sep_step; rw [← gR 4 (by wr_omega), hR4] at hpFA; subst pFA
+  sep_step; rw [← gR 5 (by wr_omega), hR5] at hpFB; subst pFB
+  sep_step; rw [← gR 6 (by wr_omega), hR6] at hpCh; subst pCh
   clear hSrcL hS7 hS9 hS10 hS11 hS12 hS13 hS14 hS35 hR4 hR5 hR6 gS gR
   have hfBdAll : ∀ i < u.cells.length, u.fAs.getD i 0 < u.side.length ∧ u.fBs.getD i 0 < u.side.length ∧
       u.fAs.getD i 0 < u.mp.length ∧ u.fBs.getD i 0 < u.mp.length := by
@@ -299,17 +299,17 @@ public theorem lcRunSphereCellsStepR_meets {w : ℕ} {p : Program} {fn pieceCell
   have gS : ∀ i (hi : i < u.dSrc.length), u.dSrc[i]! = u.dSrc[i] := fun i hi => getElem!_pos _ i hi
   have gR : ∀ i (hi : i < u.dRef.length), u.dRef[i]! = u.dRef[i] := fun i hi => getElem!_pos _ i hi
   unfold lcRunCellsStepRO
-  sep_step; rw [← gS 26 (by omega), hS26] at hnc; subst nc
-  sep_step; rw [← gS 8 (by omega), hS8] at hpFace; subst pFace
-  sep_step; rw [← gS 10 (by omega), hS10] at hpPF; subst pPF
-  sep_step; rw [← gS 11 (by omega), hS11] at hpPO; subst pPO
-  sep_step; rw [← gS 12 (by omega), hS12] at hpVF; subst pVF
-  sep_step; rw [← gS 13 (by omega), hS13] at hpVO; subst pVO
-  sep_step; rw [← gS 14 (by omega), hS14] at hpEF; subst pEF
-  sep_step; rw [← gS 15 (by omega), hS15] at hpEO; subst pEO
-  sep_step; rw [← gR 11 (by omega), hR11] at hpFA; subst pFA
-  sep_step; rw [← gR 12 (by omega), hR12] at hpFB; subst pFB
-  sep_step; rw [← gR 13 (by omega), hR13] at hpCh; subst pCh
+  sep_step; rw [← gS 26 (by wr_omega), hS26] at hnc; subst nc
+  sep_step; rw [← gS 8 (by wr_omega), hS8] at hpFace; subst pFace
+  sep_step; rw [← gS 10 (by wr_omega), hS10] at hpPF; subst pPF
+  sep_step; rw [← gS 11 (by wr_omega), hS11] at hpPO; subst pPO
+  sep_step; rw [← gS 12 (by wr_omega), hS12] at hpVF; subst pVF
+  sep_step; rw [← gS 13 (by wr_omega), hS13] at hpVO; subst pVO
+  sep_step; rw [← gS 14 (by wr_omega), hS14] at hpEF; subst pEF
+  sep_step; rw [← gS 15 (by wr_omega), hS15] at hpEO; subst pEO
+  sep_step; rw [← gR 11 (by wr_omega), hR11] at hpFA; subst pFA
+  sep_step; rw [← gR 12 (by wr_omega), hR12] at hpFB; subst pFB
+  sep_step; rw [← gR 13 (by wr_omega), hR13] at hpCh; subst pCh
   clear hSrcL hS8 hS10 hS11 hS12 hS13 hS14 hS15 hS26 hR11 hR12 hR13 gS gR
   have hfBdAll : ∀ i < u.cells.length, u.fAs.getD i 0 < u.side.length ∧ u.fBs.getD i 0 < u.side.length ∧
       u.fAs.getD i 0 < u.mp.length ∧ u.fBs.getD i 0 < u.mp.length := by

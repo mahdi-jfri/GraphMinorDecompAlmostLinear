@@ -105,7 +105,7 @@ private lemma scanCells3_snd_lt {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
     · simp only [hodd, ↓reduceDIte]
       have hri : recs.getD i [] ∈ recs := by
         rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
-      exact scanCells3_snd_lt h0 (i + 1) ((recs.getD i []).getD 3 0 / 2) (h0 _ hri (by omega))
+      exact scanCells3_snd_lt h0 (i + 1) ((recs.getD i []).getD 3 0 / 2) (h0 _ hri (by wr_omega))
   · simp only [hi, ↓reduceDIte]; intro p hp; simp at hp
 termination_by recs.length - i
 
@@ -227,13 +227,13 @@ theorem diskBuildTables_meets {w : ℕ} {p : Program} {f rec3P rec2P rec10P : �
         ((diskRecs2Cap P_0.m numC C_B.m + P_0.n) +
         (diskRecs2Cap P_0.m numC C_B.m +
         ((diskRecs10Cap numC C_B.m + C_B.n) + diskRecs10Cap numC C_B.m)))) := by
-      unfold diskTablesSpace diskRecs3ScrSpace diskRecs2Cap diskRecs10Cap; linarith only [hCBn]
+      unfold diskTablesSpace diskRecs3ScrSpace diskRecs2Cap diskRecs10Cap; wr_linarith only [hCBn]
     rw [h1]; repeat rw [free_split_e]
-    rw [show scr + diskRecs3ScrSpace P_0.m numC P_0.n = rp3V by unfold diskRecs3ScrSpace; linarith only [hrp3V],
-        show rp3V + (8 * P_0.m + 4 * numC) = sRec2V by linarith only [hsRec2V],
-        show sRec2V + (diskRecs2Cap P_0.m numC C_B.m + P_0.n) = rp2V by unfold diskRecs2Cap; linarith only [hrp2V],
-        show rp2V + diskRecs2Cap P_0.m numC C_B.m = sRec10V by unfold diskRecs2Cap; linarith only [hsRec10V],
-        show sRec10V + (diskRecs10Cap numC C_B.m + C_B.n) = rp10V by unfold diskRecs10Cap; linarith only [hrp10V, hCBn]]
+    rw [show scr + diskRecs3ScrSpace P_0.m numC P_0.n = rp3V by unfold diskRecs3ScrSpace; wr_linarith only [hrp3V],
+        show rp3V + (8 * P_0.m + 4 * numC) = sRec2V by wr_linarith only [hsRec2V],
+        show sRec2V + (diskRecs2Cap P_0.m numC C_B.m + P_0.n) = rp2V by unfold diskRecs2Cap; wr_linarith only [hrp2V],
+        show rp2V + diskRecs2Cap P_0.m numC C_B.m = sRec10V by unfold diskRecs2Cap; wr_linarith only [hsRec10V],
+        show sRec10V + (diskRecs10Cap numC C_B.m + C_B.n) = rp10V by unfold diskRecs10Cap; wr_linarith only [hrp10V, hCBn]]
     simp only [mul_assoc]
   have hmeta_sp : Assn.free metaPtr 6 =
       (metaPtr ↦ 0) * (metaPtr + 1 ↦ 0) * (metaPtr + 2 ↦ 0) *
@@ -243,37 +243,37 @@ theorem diskBuildTables_meets {w : ℕ} {p : Program} {f rec3P rec2P rec10P : �
   sep_apply hsp
   sep_apply hmeta_sp
   clear hsp hmeta_sp
-  sep_step; have hrp3_eq : rp3 = rp3V := by linarith only [hrp3, hrp3V]
+  sep_step; have hrp3_eq : rp3 = rp3V := by wr_linarith only [hrp3, hrp3V]
   subst hrp3_eq; clear hrp3
-  sep_step; have hsRec2_eq : sRec2 = sRec2V := by linarith only [hsRec2, hsRec2V]
+  sep_step; have hsRec2_eq : sRec2 = sRec2V := by wr_linarith only [hsRec2, hsRec2V]
   subst hsRec2_eq; clear hsRec2
-  sep_step; have hrp2_eq : rp2 = rp2V := by linarith only [hrp2, hrp2V]
+  sep_step; have hrp2_eq : rp2 = rp2V := by wr_linarith only [hrp2, hrp2V]
   subst hrp2_eq; clear hrp2
-  sep_step; have hsRec10_eq : sRec10 = sRec10V := by linarith only [hsRec10, hsRec10V]
+  sep_step; have hsRec10_eq : sRec10 = sRec10V := by wr_linarith only [hsRec10, hsRec10V]
   subst hsRec10_eq; clear hsRec10
-  sep_step; have hrp10_eq : rp10 = rp10V := by linarith only [hrp10, hrp10V]
+  sep_step; have hrp10_eq : rp10 = rp10V := by wr_linarith only [hrp10, hrp10V]
   subst hrp10_eq; clear hrp10
   have h3_s : scr + diskRecs3ScrSpace P_0.m numC P_0.n + 4 < 2 ^ w := by
-    unfold diskRecs3ScrSpace; linarith only [hscr']
-  have h3_d : rp3 + (8 * P_0.m + 4 * numC) + 4 < 2 ^ w := by linarith only [hscr', hrp3V]
+    unfold diskRecs3ScrSpace; wr_linarith only [hscr']
+  have h3_d : rp3 + (8 * P_0.m + 4 * numC) + 4 < 2 ^ w := by wr_linarith only [hscr', hrp3V]
   sep_step from (P_0, d_0, isEven, omLen, numC, N, embR) -- n3 := rec3P
   clear h3_s h3_d
   have h2_s : sRec2 + (diskRecs2Cap P_0.m numC C_B.m + P_0.n) + 4 < 2 ^ w := by
-    unfold diskRecs2Cap; linarith only [hscr', hrp3V, hsRec2V]
+    unfold diskRecs2Cap; wr_linarith only [hscr', hrp3V, hsRec2V]
   have h2_d : rp2 + diskRecs2Cap P_0.m numC C_B.m + 4 < 2 ^ w := by
-    unfold diskRecs2Cap; linarith only [hscr', hrp3V, hsRec2V, hrp2V]
+    unfold diskRecs2Cap; wr_linarith only [hscr', hrp3V, hsRec2V, hrp2V]
   have h2_c : diskRecs2Cap P_0.m numC C_B.m + 4 < 2 ^ w := by
-    unfold diskRecs2Cap; linarith only [hcap]
+    unfold diskRecs2Cap; wr_linarith only [hcap]
   sep_step from (P_0, C_B, numC, N, embR) -- n2 := rec2P
   clear h2_s h2_d h2_c
   have hN_cb : ∀ c < numC, ∀ x ∈ N c, x < embR.length ∧ embR.getD x 0 < C_B.n := by
     rw [hCBn]; exact hN
   have h10_s : sRec10 + (diskRecs10Cap numC C_B.m + C_B.n) + 4 < 2 ^ w := by
-    unfold diskRecs10Cap; linarith only [hscr', hrp3V, hsRec2V, hrp2V, hsRec10V, hCBn]
+    unfold diskRecs10Cap; wr_linarith only [hscr', hrp3V, hsRec2V, hrp2V, hsRec10V, hCBn]
   have h10_d : rp10 + diskRecs10Cap numC C_B.m + 4 < 2 ^ w := by
-    unfold diskRecs10Cap; linarith only [hscr', hrp3V, hsRec2V, hrp2V, hsRec10V, hrp10V]
+    unfold diskRecs10Cap; wr_linarith only [hscr', hrp3V, hsRec2V, hrp2V, hsRec10V, hrp10V]
   have h10_c : diskRecs10Cap numC C_B.m + 4 < 2 ^ w := by
-    unfold diskRecs10Cap; linarith only [hcap]
+    unfold diskRecs10Cap; wr_linarith only [hcap]
   sep_step from (C_B, numC, N, embR) with _ h10_le -- n10 := rec10P
   clear h10_s h10_d h10_c
   rw [hCBn] at h10_le
@@ -312,7 +312,7 @@ theorem diskBuildTables_meets {w : ℕ} {p : Program} {f rec3P rec2P rec10P : �
   subst hrp10V; subst hsRec10V; subst hrp2V; subst hsRec2V; subst hrp3V
   unfold diskTablesSpace at hscr
   sep_step -- return rp10 + 4 * numC + 2 * mB
-  unfold diskTablesSpace; omega
+  unfold diskTablesSpace; wr_omega
 
 /-! ## Section 2: `diskBuildExpLists` (extracts `ds`, `ls`, and `parEnter`) -/
 
@@ -400,10 +400,10 @@ theorem diskBuildExpLists_meets {w : ℕ} {p : Program} {f ext2P bufP ext10P par
     have h1 : diskExpListsSpace P_0.n P_0.m numC mB =
         r2.length + ((2 * P_0.m + numC + mB + P_0.n - r2.length) +
         (r10.length + ((2 * numC + mB - r10.length) + 2 * P_0.m))) := by
-      unfold diskExpListsSpace; omega
+      unfold diskExpListsSpace; wr_omega
     rw [h1]; repeat rw [free_split_e]
-    rw [show dst + r2.length + (2 * P_0.m + numC + mB + P_0.n - r2.length) = lsPtrV by omega,
-        show lsPtrV + r10.length + (2 * numC + mB - r10.length) = parEntV by omega]
+    rw [show dst + r2.length + (2 * P_0.m + numC + mB + P_0.n - r2.length) = lsPtrV by wr_omega,
+        show lsPtrV + r10.length + (2 * numC + mB - r10.length) = parEntV by wr_omega]
     simp only [mul_assoc]
   have hmeta_sp : Assn.free metaPtr 4 =
       (metaPtr ↦ 0) * (metaPtr + 1 ↦ 0) * (metaPtr + 2 ↦ 0) * (metaPtr + 3 ↦ 0) := by
@@ -412,35 +412,35 @@ theorem diskBuildExpLists_meets {w : ℕ} {p : Program} {f ext2P bufP ext10P par
   sep_apply hsp
   sep_apply hmeta_sp
   clear hsp hmeta_sp
-  sep_step; have hls_eq : lsPtr = lsPtrV := by linarith only [hlsPtr, hlsPtrV]
+  sep_step; have hls_eq : lsPtr = lsPtrV := by wr_linarith only [hlsPtr, hlsPtrV]
   subst hls_eq; clear hlsPtr
-  sep_step; have hpe_eq : parEnt = parEntV := by linarith only [hparEnt, hparEntV]
+  sep_step; have hpe_eq : parEnt = parEntV := by wr_linarith only [hparEnt, hparEntV]
   subst hpe_eq; clear hparEnt
   sep_step from r2 -- nC2 := ext2P
-  set c2Ds := scanC2Darts r2 0 0
+  wr_set c2Ds := scanC2Darts r2 0 0
   have hds_re :
       Assn.free (dst + c2Ds.length) (r2.length - c2Ds.length) *
       Assn.free (dst + r2.length) (2 * P_0.m + numC + mB + P_0.n - r2.length) =
       Assn.free (dst + c2Ds.length) P_0.n *
       Assn.free (dst + c2Ds.length + P_0.n) (2 * P_0.m + numC + mB - c2Ds.length) := by
-    have ha : dst + c2Ds.length + (r2.length - c2Ds.length) = dst + r2.length := by omega
+    have ha : dst + c2Ds.length + (r2.length - c2Ds.length) = dst + r2.length := by wr_omega
     rw [← ha, ← free_split_e,
       show r2.length - c2Ds.length + (2 * P_0.m + numC + mB + P_0.n - r2.length) =
-        P_0.n + (2 * P_0.m + numC + mB - c2Ds.length) by omega, free_split_e]
+        P_0.n + (2 * P_0.m + numC + mB - c2Ds.length) by wr_omega, free_split_e]
   sep_apply hds_re; clear hds_re
   sep_step from P_0 -- x := bufP
-  set ds := c2Ds ++ (List.range P_0.n).map (bufDart P_0)
+  wr_set ds := c2Ds ++ (List.range P_0.n).map (bufDart P_0)
   have hds_len : ds.length = c2Ds.length + P_0.n := by simp [ds]
   sep_apply (Assn.list_append dst c2Ds ((List.range P_0.n).map (bufDart P_0))).symm
   sep_step from (P_0, r10) -- nC10 := ext10P
-  set ls := (scanC10Anch r10 0).map (bufDart P_0)
+  wr_set ls := (scanC10Anch r10 0).map (bufDart P_0)
   have hls_re :
       Assn.free (lsPtr + ls.length) (r10.length - ls.length) *
       Assn.free (lsPtr + r10.length) (2 * numC + mB - r10.length) =
       Assn.free (lsPtr + ls.length) (2 * numC + mB - ls.length) := by
-    have ha : lsPtr + ls.length + (r10.length - ls.length) = lsPtr + r10.length := by omega
+    have ha : lsPtr + ls.length + (r10.length - ls.length) = lsPtr + r10.length := by wr_omega
     rw [← ha, ← free_split_e,
-      show r10.length - ls.length + (2 * numC + mB - r10.length) = 2 * numC + mB - ls.length by omega]
+      show r10.length - ls.length + (2 * numC + mB - r10.length) = 2 * numC + mB - ls.length by wr_omega]
   sep_apply hls_re; clear hls_re
   have hds_lt : ∀ d ∈ ds, d < 2 * P_0.m := by
     intro d hd
@@ -459,13 +459,13 @@ theorem diskBuildExpLists_meets {w : ℕ} {p : Program} {f ext2P bufP ext10P par
   sep_apply (Assn.free_le_block (dst + c2Ds.length + P_0.n) (2 * P_0.m + numC + mB - c2Ds.length))
   sep_apply (show Assn.block (dst + c2Ds.length + P_0.n) (2 * P_0.m + numC + mB - c2Ds.length) =
       Assn.block (dst + ds.length) (2 * P_0.m + numC + mB + P_0.n - ds.length) by
-    rw [hds_len, show dst + c2Ds.length + P_0.n = dst + (c2Ds.length + P_0.n) by omega,
-      show 2 * P_0.m + numC + mB - c2Ds.length = 2 * P_0.m + numC + mB + P_0.n - (c2Ds.length + P_0.n) by omega])
+    rw [hds_len, show dst + c2Ds.length + P_0.n = dst + (c2Ds.length + P_0.n) by wr_omega,
+      show 2 * P_0.m + numC + mB - c2Ds.length = 2 * P_0.m + numC + mB + P_0.n - (c2Ds.length + P_0.n) by wr_omega])
   sep_apply (Assn.free_le_block (lsPtr + ls.length) (2 * numC + mB - ls.length))
   subst parEnt; subst lsPtr
   unfold diskExpListsSpace at hdst
   sep_step -- return parEnt + m0 + m0
-  unfold diskExpListsSpace; omega
+  unfold diskExpListsSpace; wr_omega
 
 /-! ## Section 3: `diskPlanEmit` (connects to `diskGroupPlan_valid` and `diskGroupPlan_encode_length_le`) -/
 
@@ -744,8 +744,8 @@ def diskPlanEmitSpec (w : ℕ) :
         ∃ d < 2 * P_0.m, P_0.origin d = u ∧ P_0.target d = v) ∧
       (∃ hd0 : d_0 < 2 * P_0.m,
         let f_out0 : Fin P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_out0 = S.sites.length ∧
         ∀ i : Fin S.sites.length,
           origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i]) ∧
@@ -909,8 +909,8 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
     (hd0 : d_0 < 2 * P_0.m)
     (hf_out0 :
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_out0 = S.sites.length ∧
       ∀ i : Fin S.sites.length,
         origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i]) :
@@ -929,24 +929,24 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
   have hctx := mkDiskGroupSetup hS hΩ4 hB hMB_len hMB_set hComp horigV horigE hCB hembR
     hP0 hCl0 hχ0 hP0_n hP0_edge hP0_simple hP0_complete hd0 hf_out0
   have hPn_pos : 0 < P_0.n := by
-    have hv0 : S.sites[0]'(by omega) ∈ B := hB.1 (List.mem_toFinset.mpr (List.getElem_mem (by omega)))
-    have := (hctx.hvOld_vNew _ hv0).1; omega
+    have hv0 : S.sites[0]'(by wr_omega) ∈ B := hB.1 (List.mem_toFinset.mpr (List.getElem_mem (by wr_omega)))
+    have := (hctx.hvOld_vNew _ hv0).1; wr_omega
   have hN_ok : ∀ c < numC, ∀ x ∈ N c, x < embR.length ∧ embR.getD x 0 < P_0.n := fun c hc x hx => by
     have hxB : x ∈ B := hctx.hNc_sub_B c hc x hx
     have hlt : x < S.graph.n := Finset.mem_range.mp (hB.2.1 hxB)
     have her_len : embR.length = S.graph.n := by rw [hembR]; exact length_embRListStep ..
     refine ⟨her_len ▸ hlt, ?_⟩
     rw [hctx.hembR_eq x hxB, hP0_n]; exact (hctx.hvOld_vNew x hxB).1
-  set V := pieceVerts L S.graph.n numC
-  set E := pieceEdgeIds S.graph L numC
-  set isOutArr := outerMarkPrefix P_0 d_0 isEven S.sites.length
-  set triRecs := triFaceRecsPrefix P_0 isOutArr (2 * P_0.m)
-  set plan := diskGroupPlan origV.length P_0 origV origE embR numC N V E C_B triRecs
-  set r3S := recs3Sorted P_0.n triRecs numC N embR
-  set r2S := recs2Sorted P_0.n P_0 numC N embR C_B
-  set r10S := recs10Sorted P_0.n numC N embR C_B
-  set ds := scanC2Darts r2S 0 0 ++ (List.range P_0.n).map (bufDart P_0)
-  set ls := (scanC10Anch r10S 0).map (bufDart P_0)
+  wr_set V := pieceVerts L S.graph.n numC
+  wr_set E := pieceEdgeIds S.graph L numC
+  wr_set isOutArr := outerMarkPrefix P_0 d_0 isEven S.sites.length
+  wr_set triRecs := triFaceRecsPrefix P_0 isOutArr (2 * P_0.m)
+  wr_set plan := diskGroupPlan origV.length P_0 origV origE embR numC N V E C_B triRecs
+  wr_set r3S := recs3Sorted P_0.n triRecs numC N embR
+  wr_set r2S := recs2Sorted P_0.n P_0 numC N embR C_B
+  wr_set r10S := recs10Sorted P_0.n numC N embR C_B
+  wr_set ds := scanC2Darts r2S 0 0 ++ (List.range P_0.n).map (bufDart P_0)
+  wr_set ls := (scanC10Anch r10S 0).map (bufDart P_0)
   have hds_eq : ds = diskParDarts P_0 origV.length plan := by
     simp only [ds, diskParDarts, plan, diskGroupPlan, r2S, hP0_n]
     rw [scanC2Darts_eq_map_snd]
@@ -960,7 +960,7 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
     rw [← hr_eq]
     have h3l := length_sort3 (P_0.origin z) (P_0.origin (evenFaceNext P_0 z))
       (P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z)))
-    rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero]; omega
+    rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero]; wr_omega
   have hr3_perm : r3S.Perm (recs3Raw triRecs numC N embR) := by
     have : r3S = recs3Sorted origV.length triRecs numC N embR := by simp only [r3S, hP0_n]
     rw [this]; exact hctx.hrecs3_perm
@@ -977,24 +977,24 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
       · simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨d, hd, hsome⟩ := h1; split_ifs at hsome
         · simp only [List.mem_singleton] at hsome; subst hsome
-          simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+          simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
         · simp only [List.not_mem_nil] at hsome
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, _, hsome⟩ := h2
         split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
     · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, _, hsome⟩ := h3
       split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
   have hc2_lt : ∀ p ∈ plan.cells2, p.2 < 2 * P_0.m := by
     intro p hp
     have hmem : p.2 ∈ scanC2Darts r2S 0 0 := by
       rw [scanC2Darts_eq_map_snd (origV := origV) (origE := origE) (V := V) (E := E)]
       exact List.mem_map.mpr ⟨p, by simpa [plan, diskGroupPlan, r2S, hP0_n] using hp, rfl⟩
-    exact scanC2Darts_lt hr2_d0 0 0 (by omega) p.2 hmem
+    exact scanC2Darts_lt hr2_d0 0 0 (by wr_omega) p.2 hmem
   have hr10_keys : ∀ r ∈ r10S, r.getD 0 0 < origV.length :=
     fun r hr => hctx.hrecs10_keys r (hr10_perm.mem_iff.mp hr)
   have hc10_lt : ∀ p ∈ plan.cells10, p.2 < origV.length := by
@@ -1040,13 +1040,13 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
     · exact uniform_loop1RecsPrefix C_B C_B.m r h3
   have hr3_odd : ∀ r ∈ r3S, r.getD 3 0 % 2 = 1 → r.getD 3 0 / 2 < numC := fun r hr hmod => by
     rcases List.mem_append.mp (hr3_perm.mem_iff.mp hr) with h1 | h2
-    · exact absurd (htri_even r h1) (by omega)
+    · exact absurd (htri_even r h1) (by wr_omega)
     · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨c, hc, hsome⟩ := h2; split_ifs at hsome
       · simp only [List.mem_singleton] at hsome; subst hsome
         have h3l := length_sort3 (embR.getD ((N c).getD 0 0) 0)
           (embR.getD ((N c).getD 1 0) 0) (embR.getD ((N c).getD 2 0) 0)
-        rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero]; omega
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero]; wr_omega
       · simp only [List.not_mem_nil] at hsome
   have hr3_even : ∀ r ∈ r3S, r.getD 3 0 % 2 = 0 → r.getD 3 0 / 2 < 2 * P_0.m := fun r hr hmod => by
     rcases List.mem_append.mp (hr3_perm.mem_iff.mp hr) with h1 | h2
@@ -1055,13 +1055,13 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
       rw [← hr_eq]
       have h3l := length_sort3 (P_0.origin z) (P_0.origin (evenFaceNext P_0 z))
         (P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z)))
-      rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero]; omega
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero]; wr_omega
     · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨c, _, hsome⟩ := h2; split_ifs at hsome
       · simp only [List.mem_singleton] at hsome; subst hsome
         have h3l := length_sort3 (embR.getD ((N c).getD 0 0) 0)
           (embR.getD ((N c).getD 1 0) 0) (embR.getD ((N c).getD 2 0) 0)
-        rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero] at hmod; omega
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero] at hmod; wr_omega
       · simp only [List.not_mem_nil] at hsome
   have hr2_keys : ∀ r ∈ r2S, r.getD 0 0 < origV.length ∧ r.getD 1 0 < origV.length := by
     intro r hr
@@ -1075,12 +1075,12 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, hc, hsome⟩ := h2; split_ifs at hsome with hl2 hba
         · simp only [List.mem_singleton] at hsome; subst hsome
-          have h0 := (hN_ok c hc ((N c).getD 0 0) (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)).2
-          have h1 := (hN_ok c hc ((N c).getD 1 0) (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)).2
+          have h0 := (hN_ok c hc ((N c).getD 0 0) (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)).2
+          have h1 := (hN_ok c hc ((N c).getD 1 0) (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)).2
           exact ⟨hP0_n ▸ h1, hP0_n ▸ h0⟩
         · simp only [List.mem_singleton] at hsome; subst hsome
-          have h0 := (hN_ok c hc ((N c).getD 0 0) (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)).2
-          have h1 := (hN_ok c hc ((N c).getD 1 0) (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)).2
+          have h0 := (hN_ok c hc ((N c).getD 0 0) (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)).2
+          have h1 := (hN_ok c hc ((N c).getD 1 0) (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)).2
           exact ⟨hP0_n ▸ h0, hP0_n ▸ h1⟩
         · simp only [List.not_mem_nil] at hsome
     · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
@@ -1095,53 +1095,53 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
     · rcases List.mem_append.mp h12 with h1 | h2
       · simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨d, _, hsome⟩ := h1; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, hc, hsome⟩ := h2; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
     · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, _, hsome⟩ := h3; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
   have hr2_2 : ∀ r ∈ r2S, r.getD 2 0 % 3 = 2 → r.getD 2 0 / 3 < origE.length := fun r hr hmod => by
     rcases List.mem_append.mp (hr2_perm.mem_iff.mp hr) with h12 | h3
     · rcases List.mem_append.mp h12 with h1 | h2
       · simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨d, _, hsome⟩ := h1; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, _, hsome⟩ := h2; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
-        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
+        · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at hmod; wr_omega
     · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, hj, hsome⟩ := h3; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
-      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
+      · subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
   have hr10_01 : ∀ r ∈ r10S, r.getD 1 0 % 3 = 0 ∨ r.getD 1 0 % 3 = 1 → r.getD 1 0 / 3 < numC := fun r hr h01 => by
     rcases List.mem_append.mp (hr10_perm.mem_iff.mp hr) with h12 | h3
     · rcases List.mem_append.mp h12 with h1 | h2
       · simp only [comp0RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨c, hc, hsome⟩ := h1; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
       · simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, hc, hsome⟩ := h2; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
     · simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, _, hsome⟩ := h3; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-      subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h01; omega
+      subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h01; wr_omega
   have hr10_2 : ∀ r ∈ r10S, r.getD 1 0 % 3 = 2 → r.getD 1 0 / 3 < origE.length := fun r hr h2 => by
     rcases List.mem_append.mp (hr10_perm.mem_iff.mp hr) with h12 | h3
     · rcases List.mem_append.mp h12 with h1 | h2'
       · simp only [comp0RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨c, _, hsome⟩ := h1; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
       · simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at h2'
         obtain ⟨c, _, hsome⟩ := h2'; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
     · simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, hj, hsome⟩ := h3; split_ifs at hsome <;> simp only [List.mem_singleton, List.not_mem_nil] at hsome
-      subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; omega
+      subst hsome; simp only [List.getD_cons_zero, List.getD_cons_succ]; wr_omega
   have hcells_eq :
       let parEntL := (List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds)
       ((scanCells3 P_0 origV V E r3S 0 0).map fun p => { p.1 with face := 2 * parEntL.getD p.2 0 }) ++
@@ -1156,7 +1156,7 @@ private theorem mkDiskPlanEmitPure {S : Society} {B : Finset ℕ} {M_B : List �
         simp only [plan, diskGroupPlan, r3S, hP0_n]
       rw [hsc_eq]
       refine List.map_congr_left fun p hp => ?_
-      have hp_lt : p.2 < 2 * P_0.m := scanCells3_snd_lt hr3_even 0 0 (by omega) p (hsc_eq ▸ hp)
+      have hp_lt : p.2 < 2 * P_0.m := scanCells3_snd_lt hr3_even 0 0 (by wr_omega) p (hsc_eq ▸ hp)
       have hgd : parEntL.getD p.2 0 = PosRot.parEnter P_0.m ds p.2 := by
         rw [List.getD_eq_getElem _ _ (by simp [parEntL, hp_lt])]; simp [parEntL]
       rw [hgd]
@@ -1208,16 +1208,16 @@ theorem diskPlanStage1_meets {w : ℕ} {p : Program} {f tablesP listsP : ℕ}
     rw [show Assn.free (scr + 6 + 4) 1 = (scr + 10 ↦ 0) by
           change Assn.list (scr + 6 + 4) [0] = _
           simp only [Assn.list_cons, Assn.list_nil, mul_one, Nat.add_assoc],
-        show scr + 6 + 4 + 1 = tabScrV by linarith only [htabScrV],
-        show tabScrV + diskTablesSpace P_0.n P_0.m numC C_B.m = dsPtrV by linarith only [hdsPtrV]]
+        show scr + 6 + 4 + 1 = tabScrV by wr_linarith only [htabScrV],
+        show tabScrV + diskTablesSpace P_0.n P_0.m numC C_B.m = dsPtrV by wr_linarith only [hdsPtrV]]
     simp only [mul_assoc]
   sep_apply hscr_sp; clear hscr_sp
   have htab_scr : (scr + 11) + diskTablesSpace P_0.n P_0.m numC C_B.m + 4 < 2 ^ w := by
-    unfold diskTablesSpace; linarith only [hscr']
+    unfold diskTablesSpace; wr_linarith only [hscr']
   sep_step -- tabScr := scr + 11
   sep_apply (congrArg (fun a => Assn.free a (diskTablesSpace P_0.n P_0.m numC C_B.m)) htabScrV)
   sep_step from (P_0, d_0, isEven, omLen, C_B, numC, N, embR) with hr3_le hr2_le hr10_le
-  have hdsP_eq : dsPtr = dsPtrV := by linarith only [hdsPtr, htabScrV, hdsPtrV]
+  have hdsP_eq : dsPtr = dsPtrV := by wr_linarith only [hdsPtr, htabScrV, hdsPtrV]
   subst hdsP_eq; clear hdsPtr htab_scr hCB hCBn hPn_pos hN
   obtain ⟨r3S, hr3S_eq⟩ : ∃ x, x = recs3Sorted P_0.n (triFaceRecsPrefix P_0 (outerMarkPrefix P_0 d_0 isEven omLen) (2 * P_0.m)) numC N embR := ⟨_, rfl⟩
   obtain ⟨r2S, hr2S_eq⟩ : ∃ x, x = recs2Sorted P_0.n P_0 numC N embR C_B := ⟨_, rfl⟩
@@ -1234,16 +1234,16 @@ theorem diskPlanStage1_meets {w : ℕ} {p : Program} {f tablesP listsP : ℕ}
   sep_step; subst hrp2
   sep_step; subst hrp10
   have hlst_dst : dsPtr + diskExpListsSpace P_0.n P_0.m numC C_B.m + 2 < 2 ^ w := by
-    unfold diskTablesSpace at hdsPtrV; unfold diskExpListsSpace; linarith only [hscr', htabScrV, hdsPtrV]
+    unfold diskTablesSpace at hdsPtrV; unfold diskExpListsSpace; wr_linarith only [hscr', htabScrV, hdsPtrV]
   have hlst_cap : 6 * P_0.m + 2 * numC + 2 * C_B.m + 2 * P_0.n + 4 < 2 ^ w := by
-    linarith only [hcap]
+    wr_linarith only [hcap]
   have hrp2_w : rp2 + 3 * r2S.length + 3 < 2 ^ w := by
-    linarith only [hscr', htabScrV, hrp3V, hrp2V, hr2_le]
+    wr_linarith only [hscr', htabScrV, hrp3V, hrp2V, hr2_le]
   have hrp10_w : rp10 + 2 * r10S.length + 2 < 2 ^ w := by
-    linarith only [hscr', htabScrV, hrp3V, hrp2V, hrp10V, hr10_le]
+    wr_linarith only [hscr', htabScrV, hrp3V, hrp2V, hrp10V, hr10_le]
   sep_step from (P_0, numC, C_B.m, r2S, r10S) with hc2_le hl_le
   clear hlst_dst hlst_cap hrp2_w hrp10_w hr2U hr10U hr2_d0 hr10_k
-  have hsExp_eq : sExp = sExpV := by linarith only [hsExp, hsExpV]
+  have hsExp_eq : sExp = sExpV := by wr_linarith only [hsExp, hsExpV]
   subst hsExp_eq; clear hsExp
   obtain ⟨c2Ds, hc2Ds_eq⟩ : ∃ x, x = scanC2Darts r2S 0 0 := ⟨_, rfl⟩
   obtain ⟨ds, hds_def⟩ : ∃ x, x = c2Ds ++ (List.range P_0.n).map (bufDart P_0) := ⟨_, rfl⟩
@@ -1294,7 +1294,7 @@ theorem diskPlanStage1_meets {w : ℕ} {p : Program} {f tablesP listsP : ℕ}
       Assn.block (dsPtr + ds.length) (2 * P_0.m + numC + C_B.m + P_0.n - ds.length) by rw [hdsLen_eq])
   sep_apply hpack; clear hpack
   have hsExp_final : sExp = scr + diskStage1Space P_0.n P_0.m numC C_B.m := by
-    unfold diskStage1Space; linarith only [htabScrV, hdsPtrV, hsExpV]
+    unfold diskStage1Space; wr_linarith only [htabScrV, hdsPtrV, hsExpV]
   sep_step -- return sExp
 
 private lemma collapse_planEmit_scratch
@@ -1337,8 +1337,8 @@ private lemma collapse_planEmit_scratch
       Assn.block tabScrV (diskTablesSpace nB m0 numC mB) := by
     unfold diskTablesScrAssn; dsimp only
     rw [← hrp3, ← hrp2, ← hrp10]
-    set s2 := rp3V + 8 * m0 + 4 * numC
-    set s10 := rp2V + 6 * m0 + 3 * numC + 3 * mB
+    wr_set s2 := rp3V + 8 * m0 + 4 * numC
+    wr_set s10 := rp2V + 6 * m0 + 3 * numC + 3 * mB
     calc
       _ = Assn.block tabScrV (diskRecs3ScrSpace m0 numC nB) *
           (Assn.list rp3V r3F * Assn.block (rp3V + 4 * n3) (8 * m0 + 4 * numC - 4 * n3)) *
@@ -1360,9 +1360,9 @@ private lemma collapse_planEmit_scratch
       _ = Assn.block tabScrV (diskTablesSpace nB m0 numC mB) := by
             rw [block_merge_e rfl, block_merge_e rfl, block_merge_e rfl]
             unfold diskRecs3ScrSpace diskRecs2Cap diskRecs10Cap diskTablesSpace at *
-            rw [block_merge_e (by omega), block_merge_e (by omega), block_merge_e (by omega),
-                block_merge_e (by omega), block_merge_e (by omega)]
-            exact congrArg (Assn.block tabScrV) (by omega)
+            rw [block_merge_e (by wr_omega), block_merge_e (by wr_omega), block_merge_e (by wr_omega),
+                block_merge_e (by wr_omega), block_merge_e (by wr_omega)]
+            exact congrArg (Assn.block tabScrV) (by wr_omega)
   have hlst_blk :
       Assn.list dsPtrV ds * Assn.block (dsPtrV + dsLen) (2 * m0 + numC + mB + nB - dsLen) *
       Assn.list lsPtrV ls * Assn.block (lsPtrV + lsLen) (2 * numC + mB - lsLen) *
@@ -1378,9 +1378,9 @@ private lemma collapse_planEmit_scratch
             · exact Assn.list_le_block hpeL
       _ = Assn.block dsPtrV (diskExpListsSpace nB m0 numC mB) := by
             unfold diskExpListsSpace at *
-            rw [block_merge_e rfl, block_merge_e (by omega), block_merge_e (by omega),
-                block_merge_e (by omega)]
-            exact congrArg (Assn.block dsPtrV) (by omega)
+            rw [block_merge_e rfl, block_merge_e (by wr_omega), block_merge_e (by wr_omega),
+                block_merge_e (by wr_omega)]
+            exact congrArg (Assn.block dsPtrV) (by wr_omega)
   have hexp_blk :
       Assn.block sExpV (diskExpandSpace nB m0 dsLen lsLen) *
       Assn.free (sExpV + diskExpandSpace nB m0 dsLen lsLen)
@@ -1407,7 +1407,7 @@ private lemma collapse_planEmit_scratch
           exact Assn.list_le_block rfl
     _ = Assn.block scr (diskPlanScrSpace nB m0 numC mB) := by
           unfold diskPlanScrSpace diskStage1Space
-          rw [block_merge_e (by omega), block_merge_e (by omega), block_merge_e (by omega)]
+          rw [block_merge_e (by wr_omega), block_merge_e (by wr_omega), block_merge_e (by wr_omega)]
 
 private lemma parEnter_lt_two_mPar' {m0 : ℕ} {ds : List ℕ} (hds : ∀ d ∈ ds, d < 2 * m0)
     {z : ℕ} (hz : z < 2 * m0) :
@@ -1418,11 +1418,11 @@ private lemma parEnter_lt_two_mPar' {m0 : ℕ} {ds : List ℕ} (hds : ∀ d ∈ 
     unfold PosRot.parEnter
     have hd_lt : d < 2 * m0 := hds d List.mem_cons_self
     have htl : ∀ x ∈ tl, x < 2 * (m0 + 1) := fun x hx => by
-      have := hds x (List.mem_cons_of_mem _ hx); omega
+      have := hds x (List.mem_cons_of_mem _ hx); wr_omega
     have h1 : (if z = twin d then 2 * m0 + 1 else z) < 2 * (m0 + 1) := by
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     have := ih htl h1
-    simp only [List.length_cons]; omega
+    simp only [List.length_cons]; wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ}
@@ -1453,7 +1453,7 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
   obtain ⟨parEntV, hparEntV⟩ : ∃ x, x = lsPtrV + 2 * numC + mB := ⟨_, rfl⟩
   obtain ⟨sExpV, hsExpV⟩ : ∃ x, x = dsPtrV + diskExpListsSpace P_0.n P_0.m numC mB := ⟨_, rfl⟩
   have hsExp_eq : scr + diskStage1Space P_0.n P_0.m numC mB = sExpV := by
-    unfold diskStage1Space; linarith only [htabScrV, hdsPtrV, hsExpV]
+    unfold diskStage1Space; wr_linarith only [htabScrV, hdsPtrV, hsExpV]
   rw [hsExp_eq]
   have hscr' : scr + ((11 + (3 * P_0.n + 30 * P_0.m + 22 * numC + 10 * mB) +
       (P_0.n + 4 * P_0.m + 3 * numC + 2 * mB)) +
@@ -1478,10 +1478,10 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hlsPtr; subst hlsPtr
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hparEnt; subst hparEnt
   sep_step; simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hdsPtr; subst hdsPtr
-  have hds_w0 : c2Ds.length + P_0.n < 2 ^ w := by linarith only [hscr', hpure.hc2_le, hpure.hr2_le]
+  have hds_w0 : c2Ds.length + P_0.n < 2 ^ w := by wr_linarith only [hscr', hpure.hc2_le, hpure.hr2_le]
   sep_step -- dsLen := nC2 + nB
   clear hds_w0
-  have hdsLen_eq : dsLen = ds.length := by linarith only [hdsLen, hpure.hdsLen]
+  have hdsLen_eq : dsLen = ds.length := by wr_linarith only [hdsLen, hpure.hdsLen]
   subst hdsLen_eq; clear hdsLen
   -- Unpack `diskStage1ListsAssn` for `expMapP`, keeping `diskStage1TabsAssn` opaque.
   have hunpack_lst : diskStage1ListsAssn dsPtr P_0.n P_0.m numC mB ds ls parEntL =
@@ -1491,11 +1491,11 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
     unfold diskStage1ListsAssn; dsimp only; rw [← hlsPtrV, ← hparEntV, ← hpure.hparEntL]
   sep_apply hunpack_lst; clear hunpack_lst
   have hds_le_cap : ds.length ≤ 2 * P_0.m + numC + mB + P_0.n := by
-    linarith only [hpure.hdsLen, hpure.hc2_le, hpure.hr2_le]
-  have hls_le_cap : ls.length ≤ 2 * numC + mB := by linarith only [hpure.hl_le, hpure.hr10_le]
+    wr_linarith only [hpure.hdsLen, hpure.hc2_le, hpure.hr2_le]
+  have hls_le_cap : ls.length ≤ 2 * numC + mB := by wr_linarith only [hpure.hl_le, hpure.hr10_le]
   have hexp_le : diskExpandSpace P_0.n P_0.m ds.length ls.length ≤
       diskExpMaxSpace P_0.n P_0.m numC mB := by
-    unfold diskExpandSpace diskExpMaxSpace; linarith only [hds_le_cap, hls_le_cap]
+    unfold diskExpandSpace diskExpMaxSpace; wr_linarith only [hds_le_cap, hls_le_cap]
   have hsExp_sp : Assn.free sExpV (diskExpMaxSpace P_0.n P_0.m numC mB) =
       Assn.free sExpV (diskExpandSpace P_0.n P_0.m ds.length ls.length) *
       Assn.free (sExpV + diskExpandSpace P_0.n P_0.m ds.length ls.length)
@@ -1519,12 +1519,12 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
       Assn.free (outPtr + R.encode.length) (outCap - R.encode.length) := by
     have h1 : outCap = (2 + 16 * (P_0.m + ds.length + ls.length)) +
         ((2 + (R.cells.flatMap Cell.encode).length) + (outCap - R.encode.length)) := by
-      have := Nat.add_sub_of_le hpure.hR_len_le; linarith only [this, hR_enc_len]
+      have := Nat.add_sub_of_le hpure.hR_len_le; wr_linarith only [this, hR_enc_len]
     conv_lhs =>
       rw [h1, free_split_e outPtr (2 + 16 * (P_0.m + ds.length + ls.length)),
         free_split_e (outPtr + (2 + 16 * (P_0.m + ds.length + ls.length))) (2 + (R.cells.flatMap Cell.encode).length)]
     rw [show outPtr + (2 + 16 * (P_0.m + ds.length + ls.length)) + (2 + (R.cells.flatMap Cell.encode).length) =
-        outPtr + R.encode.length by linarith only [hR_enc_len]]
+        outPtr + R.encode.length by wr_linarith only [hR_enc_len]]
     simp only [mul_assoc]
   sep_apply hout_sp; clear hout_sp
   have hP0 := hpure.hP0; have hPfin := hpure.hPfin; have hP0n := hpure.hP0n
@@ -1532,19 +1532,19 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
   have hPfinm := hpure.hPfinm; have hrot_fin := hpure.hrot_fin
   have hd0 := hpure.hd0; have hds_lt := hpure.hds_lt; have hls_lt := hpure.hls_lt
   have hds_w : dsPtr + ds.length < 2 ^ w := by
-    unfold diskTablesSpace at hdsPtrV; linarith only [hscr', htabScrV, hdsPtrV, hds_le_cap]
+    unfold diskTablesSpace at hdsPtrV; wr_linarith only [hscr', htabScrV, hdsPtrV, hds_le_cap]
   have hls_w : lsPtr + ls.length < 2 ^ w := by
-    unfold diskTablesSpace at hdsPtrV; linarith only [hscr', htabScrV, hdsPtrV, hlsPtrV, hls_le_cap]
+    unfold diskTablesSpace at hdsPtrV; wr_linarith only [hscr', htabScrV, hdsPtrV, hlsPtrV, hls_le_cap]
   have hpe_w : parEnt + 2 * P_0.m < 2 ^ w := by
-    unfold diskTablesSpace at hdsPtrV; linarith only [hscr', htabScrV, hdsPtrV, hlsPtrV, hparEntV]
+    unfold diskTablesSpace at hdsPtrV; wr_linarith only [hscr', htabScrV, hdsPtrV, hlsPtrV, hparEntV]
   have hexp_s : sExpV + diskExpandSpace P_0.n P_0.m ds.length ls.length < 2 ^ w := by
     unfold diskTablesSpace at hdsPtrV; unfold diskExpListsSpace at hsExpV
     unfold diskExpMaxSpace at hexp_le
-    linarith only [hscr', htabScrV, hdsPtrV, hsExpV, hexp_le]
+    wr_linarith only [hscr', htabScrV, hdsPtrV, hsExpV, hexp_le]
   have hexp_o : outPtr + 2 + 16 * (P_0.m + ds.length + ls.length) < 2 ^ w := by
-    linarith only [hout, hpure.hR_len_le, hR_enc_len]
+    wr_linarith only [hout, hpure.hR_len_le, hR_enc_len]
   have hexp_m : 4 * (P_0.m + ds.length + ls.length) + 4 < 2 ^ w := by
-    linarith only [houtCap, hpure.hR_len_le, hR_enc_len]
+    wr_linarith only [houtCap, hpure.hR_len_le, hR_enc_len]
   sep_step from (P_0, ds, ls, P_fin, origV, d_0, isEven)
   clear hexp_s hexp_o hexp_m hds_w hls_w hPfin hPfin_n0 hrot_fin hls_lt
   sep_apply (show Assn.list parEnt ((List.range (2 * P_0.m)).map (PosRot.parEnter P_0.m ds)) =
@@ -1558,15 +1558,15 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
   have hcnt_eq : cntPtr = outPtr + (2 + 16 * (P_0.m + ds.length + ls.length)) := by
     rw [hcntPtr, hpure.hnm, hR_map_len, hPfinm]; ring
   have hpeL : parEntL.length = 2 * P_0.m := by rw [hpure.hparEntL]; simp
-  have hm0pos : 0 < 2 * P_0.m := by linarith only [hd0]
+  have hm0pos : 0 < 2 * P_0.m := by wr_linarith only [hd0]
   have hpeW : ∀ x ∈ parEntL, 2 * x + 1 < 2 ^ w := fun x hx => by
     rw [hpure.hparEntL] at hx
     obtain ⟨z, hz, rfl⟩ := List.mem_map.mp hx
     have hlt := parEnter_lt_two_mPar' hds_lt (List.mem_range.mp hz)
     have h4m : 4 * (P_0.m + ds.length) + 1 < 2 ^ w := by
-      have : 16 * (P_0.m + ds.length + ls.length) ≤ R.encode.length := by linarith only [hR_enc_len]
-      linarith only [this, hpure.hR_len_le, houtCap]
-    linarith only [hlt, h4m]
+      have : 16 * (P_0.m + ds.length + ls.length) ≤ R.encode.length := by wr_linarith only [hR_enc_len]
+      wr_linarith only [this, hpure.hR_len_le, houtCap]
+    wr_linarith only [hlt, h4m]
   have hr3U := hpure.hr3U; have hr2U := hpure.hr2U; have hr10U := hpure.hr10U
   have hr3_odd := hpure.hr3_odd; have hr3_even := hpure.hr3_even
   have hr2_keys := hpure.hr2_keys; have hr2_1 := hpure.hr2_1; have hr2_2 := hpure.hr2_2
@@ -1581,27 +1581,27 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
         ((scanCells10 origV origE V E r10S 0).zipIdx.map
         fun (q : (Cell × ℕ) × ℕ) => { q.1.1 with face := 4 * (P_0.m + ds.length + q.2) + 2 })).flatMap Cell.encode).length) by
     rw [hcnt_eq, hcells])
-  have hec_rp3 : rp3 + r3S.length * 4 + 4 < 2 ^ w := by linarith only [hscr', htabScrV, hrp3V, hpure.hr3_le]
-  have hec_rp2 : rp2 + r2S.length * 3 + 3 < 2 ^ w := by linarith only [hscr', htabScrV, hrp3V, hrp2V, hpure.hr2_le]
-  have hec_rp10 : rp10 + r10S.length * 2 + 2 < 2 ^ w := by linarith only [hscr', htabScrV, hrp3V, hrp2V, hrp10V, hpure.hr10_le]
+  have hec_rp3 : rp3 + r3S.length * 4 + 4 < 2 ^ w := by wr_linarith only [hscr', htabScrV, hrp3V, hpure.hr3_le]
+  have hec_rp2 : rp2 + r2S.length * 3 + 3 < 2 ^ w := by wr_linarith only [hscr', htabScrV, hrp3V, hrp2V, hpure.hr2_le]
+  have hec_rp10 : rp10 + r10S.length * 2 + 2 < 2 ^ w := by wr_linarith only [hscr', htabScrV, hrp3V, hrp2V, hrp10V, hpure.hr10_le]
   have hec_dst : cntPtr + 2 + ((((scanCells3 P_0 origV V E r3S 0 0).map
         fun (q : Cell × ℕ) => { q.1 with face := 2 * parEntL.getD q.2 0 }) ++
         ((scanCells2 origV origE V E r2S 0 0).zipIdx.map
         fun (q : (Cell × ℕ) × ℕ) => { q.1.1 with face := 4 * (P_0.m + q.2) }) ++
         ((scanCells10 origV origE V E r10S 0).zipIdx.map
         fun (q : (Cell × ℕ) × ℕ) => { q.1.1 with face := 4 * (P_0.m + ds.length + q.2) + 2 })).flatMap Cell.encode).length < 2 ^ w := by
-    rw [hcells]; linarith only [hout, hpure.hR_len_le, hR_enc_len, hcnt_eq]
+    rw [hcells]; wr_linarith only [hout, hpure.hR_len_le, hR_enc_len, hcnt_eq]
   have hec_cnt : ((scanCells2 origV origE V E r2S 0 0).zipIdx.map
         fun (q : (Cell × ℕ) × ℕ) => { q.1.1 with face := 4 * (P_0.m + q.2) }).length +
       ((scanCells10 origV origE V E r10S 0).zipIdx.map
         fun (q : (Cell × ℕ) × ℕ) => { q.1.1 with face := 4 * (P_0.m + ds.length + q.2) + 2 }).length +
       r3S.length + 1 < 2 ^ w := by
     rw [← hnc2, ← hnc10]
-    linarith only [hscr', hpure.hc2_le, hpure.hr2_le, hpure.hl_le, hpure.hr10_le, hpure.hr3_le]
+    wr_linarith only [hscr', hpure.hc2_le, hpure.hr2_le, hpure.hl_le, hpure.hr10_le, hpure.hr3_le]
   have hec_f2 : 4 * (P_0.m + r2S.length) + 4 < 2 ^ w := by
-    linarith only [hscr', hpure.hr2_le]
+    wr_linarith only [hscr', hpure.hr2_le]
   have hec_f10 : 4 * (P_0.m + ds.length + r10S.length) + 4 < 2 ^ w := by
-    linarith only [hscr', hds_le_cap, hpure.hr10_le]
+    wr_linarith only [hscr', hds_le_cap, hpure.hr10_le]
   sep_step from (P_0, origV, origE, parEntL, numC, V, E, r3S, r2S, r10S, P_0.m + ds.length)
   clear hec_rp3 hec_rp2 hec_rp10 hpe_w hec_dst hec_cnt hec_f2 hec_f10 hr3_odd hr3_even hr2_keys hr2_1 hr2_2 hr10_keys hr10_01 hr10_2 hpeW hnc2 hnc10 hovW hds_lt hm0pos
   have hout_merge :
@@ -1628,13 +1628,13 @@ theorem diskPlanStage2_meets {w : ℕ} {p : Program} {f expMapP emitCellsP : ℕ
     rw [show cntPtr = outPtr + (R.map.encode.length + 1) by rw [hcntPtr, hpure.hnm, Nat.add_assoc]]
   sep_apply hout_merge; clear hout_merge hR_enc_eq hR_map_len hPfinm hcntPtr
   sep_apply (collapse_planEmit_scratch
-    (by have := hr3U.length_flatten; linarith only [this])
-    (by have := hr2U.length_flatten; linarith only [this])
-    (by have := hr10U.length_flatten; linarith only [this])
+    (by have := hr3U.length_flatten; wr_linarith only [this])
+    (by have := hr2U.length_flatten; wr_linarith only [this])
+    (by have := hr10U.length_flatten; wr_linarith only [this])
     rfl rfl hpeL
-    (by linarith only [hpure.hr3_le])
-    (by unfold diskRecs2Cap; linarith only [hpure.hr2_le])
-    (by unfold diskRecs10Cap; linarith only [hpure.hr10_le])
+    (by wr_linarith only [hpure.hr3_le])
+    (by unfold diskRecs2Cap; wr_linarith only [hpure.hr2_le])
+    (by unfold diskRecs10Cap; wr_linarith only [hpure.hr10_le])
     hds_le_cap hls_le_cap hexp_le
     htabScrV hrp3V hrp2V hrp10V hdsPtrV hlsPtrV hparEntV hsExpV)
   have houtEnd_eq : outEnd = outPtr + R.encode.length := by
@@ -1674,11 +1674,11 @@ theorem diskPlanEmit_meets {w : ℕ} {p : Program} {f stage1P stage2P : ℕ}
       (P_0.n + 4 * P_0.m + 3 * numC + 2 * C_B.m)) +
       (15 * P_0.n + 42 * P_0.m + 36 * numC + 25 * C_B.m + 4)) + 4 < 2 ^ w := hscr
   have hs1_scr : scr + diskStage1Space P_0.n P_0.m numC C_B.m + 4 < 2 ^ w := by
-    unfold diskStage1Space diskTablesSpace diskExpListsSpace; linarith only [hscr']
+    unfold diskStage1Space diskTablesSpace diskExpListsSpace; wr_linarith only [hscr']
   have hs1_cap : 10 * P_0.m + 4 * numC + 4 * C_B.m + 2 * P_0.n + 8 < 2 ^ w := by
-    linarith only [hscr']
+    wr_linarith only [hscr']
   have hom_w : S.sites.length < 2 ^ w := by
-    unfold diskOutCap at houtCap; linarith only [hom_le, houtCap]
+    unfold diskOutCap at houtCap; wr_linarith only [hom_le, houtCap]
   have hr2U := hpure.hr2_U; have hr10U := hpure.hr10_U
   have hr2_d0 := hpure.hr2_d0; have hr10_k : ∀ r ∈ recs10Sorted P_0.n numC N embR C_B, r.getD 0 0 < P_0.n :=
     fun r hr => hP0_n ▸ hpure.hr10_keys r hr
@@ -1738,15 +1738,15 @@ theorem diskPlanEmit_meets {w : ℕ} {p : Program} {f stage1P stage2P : ℕ}
         (V := pieceVerts L S.graph.n numC) (E := pieceEdgeIds S.graph L numC) r10S 0)
   have hovW : ∀ x ∈ origV, x + 1 < 2 ^ w := fun x hx => by
     have hxlt : x < S.graph.n := (Wram.mem_subOrigV_iff.mp (horigV ▸ hx)).1
-    unfold diskOutCap at houtCap; linarith only [hxlt, houtCap]
+    unfold diskOutCap at houtCap; wr_linarith only [hxlt, houtCap]
   clear hpure hr3S_eq hr2S_eq hr10S_eq hR_def hPfin_eq hr2U hr10U hc2Ds_eq hds_def hls_def hparEntL_eq hP0 hd0
   sep_step from (P_0, P_fin, origV, origE, d_0, isEven, numC, C_B.m,
     pieceVerts L S.graph.n numC, pieceEdgeIds S.graph L numC,
     r3S, r2S, r10S, c2Ds, ds, ls, parEntL, R, diskOutCap S.graph.n S.graph.m)
   have hbody_le : (R.cells.flatMap Cell.encode).length ≤ diskOutCap S.graph.n S.graph.m := by
     have hlen : (R.cells.flatMap Cell.encode).length ≤ R.encode.length := by
-      simp only [Rendition.encode, List.length_append, List.length_cons, List.length_nil]; omega
-    linarith only [hlen, hR_len_le]
+      simp only [Rendition.encode, List.length_append, List.length_cons, List.length_nil]; wr_omega
+    wr_linarith only [hlen, hR_len_le]
   have hsz : S.size = S.graph.n + S.graph.m := rfl
   unfold diskOutCap at hbody_le
   sep_step -- return outEnd

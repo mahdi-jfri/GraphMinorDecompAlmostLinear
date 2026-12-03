@@ -43,7 +43,7 @@ section StrengthenPathBU
 
 private lemma block_pop_one_bu (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -95,10 +95,10 @@ lemma clearMarksModel_markListModel_eq_zero (src : List ℕ) (cap : ℕ) :
     rw [markListModel_length, List.length_replicate]
   have h := clearMarksModel_eq_replicate_zero (xs := src)
     (marks := markListModel src (List.replicate cap 0)) (fun i hi hne => by
-      rw [markListModel_getD src (List.replicate cap 0) i (by rw [List.length_replicate]; omega)] at hne
+      rw [markListModel_getD src (List.replicate cap 0) i (by rw [List.length_replicate]; wr_omega)] at hne
       split_ifs at hne with hm
       · exact hm
-      · exfalso; simp [show i < cap by omega] at hne)
+      · exfalso; simp [show i < cap by wr_omega] at hne)
   simpa [hlen] using h
 
 /-- Sets `mem[pMark + mem[pSrc + i]] := 1` for every `i < len` (`O(len + 1)`). -/
@@ -129,11 +129,11 @@ theorem stMarkList_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((stMarkListSpec ws).withCost fun (src, _) _ => 45 * src.length + 25) := by
   sep_enter ⟨src, marks⟩ with hsrc_lt hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpS_end : 0 < src.length → pSrc + src.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpM_end : 0 < marks.length → pMark + marks.length ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos h); omega
+    have := hwords_2 (List.ne_nil_of_length_pos h); wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
     let k := st.1
@@ -145,11 +145,11 @@ theorem stMarkList_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < src.length := by omega
+    have hk_lt : k < src.length := by wr_omega
     have hmlen : (markListModel (src.take k) marks).length = marks.length := markListModel_length _ _
     have hx_lt : src[k]'hk_lt < marks.length := hsrc_lt _ (List.getElem_mem hk_lt)
-    have hpS_k : pSrc + k < 2 ^ ws := by have := hpS_end (by omega); omega
-    have hpM_x : pMark + src[k]'hk_lt < 2 ^ ws := by have := hpM_end (by omega); omega
+    have hpS_k : pSrc + k < 2 ^ ws := by have := hpS_end (by wr_omega); wr_omega
+    have hpM_x : pMark + src[k]'hk_lt < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
     have htake_nxt : src.take (k + 1) = src.take k ++ [src[k]'hk_lt] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some]
     have hnxt : markListModel (src.take (k + 1)) marks =
@@ -161,7 +161,7 @@ theorem stMarkList_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = src.length := by omega
+    have hk_eq : k = src.length := by wr_omega
     subst k
     sep_apply (show Assn.list pMark (markListModel (src.take src.length) marks) =
       Assn.list pMark (markListModel src marks) from by simp)
@@ -185,7 +185,7 @@ lemma collectUntilMarkModel_length_le (cap : ℕ) (parList marks : List ℕ) :
     unfold collectUntilMarkModel
     split_ifs
     · simp only [List.length_cons]
-      have := collectUntilMarkModel_length_le cap parList marks fuel (parList.getD cur cap); omega
+      have := collectUntilMarkModel_length_le cap parList marks fuel (parList.getD cur cap); wr_omega
     · simp
     · simp
 
@@ -265,15 +265,15 @@ theorem stCollectUntilMark_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_apply (show Assn.block pW d.capW =
     ⨆ w0 : List ℕ, ⌜w0.length = d.capW⌝ * Assn.list pW w0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpP_end : 0 < d.cap → pPar + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpM_end : 0 < d.cap → pMark + d.cap ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpW_end : 0 < d.capW → pW + d.capW ≤ 2 ^ ws := fun h => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pW) ‹w0.length = d.capW›)
-  set fuel := if d.start < d.cap then d.depList.getD d.start 0 + 1 else 0
+  wr_set fuel := if d.start < d.cap then d.depList.getD d.start 0 + 1 else 0
   sep_apply (show Assn.block pW d.capW =
     Assn.list pW ([] : List ℕ) * Assn.block (pW + ([] : List ℕ).length) (d.capW - ([] : List ℕ).length) from by simp)
   sep_step -- cur := start
@@ -293,17 +293,17 @@ theorem stCollectUntilMark_meets {ws : ℕ} {prog : Program} {f : ℕ}
     dsimp only at hinv hcond ⊢
     rw [StCollectInv_def] at hinv
     rcases hinv with ⟨hcur_le, hdep_rem, hacc_rem, heq⟩
-    have hrem_pos : 1 ≤ rem := by have := hdep_rem hcond; omega
-    obtain ⟨rem', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : rem ≠ 0)
-    have hpM_c : pMark + cur < 2 ^ ws := by have := hpM_end (by omega); omega
-    have hget_m : d.marks[cur]'(by omega) = d.marks.getD cur 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hrem_pos : 1 ≤ rem := by have := hdep_rem hcond; wr_omega
+    obtain ⟨rem', rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by wr_omega : rem ≠ 0)
+    have hpM_c : pMark + cur < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
+    have hget_m : d.marks[cur]'(by wr_omega) = d.marks.getD cur 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step; subst m -- m := mem[pMark + cur]
     sep_step -- if m == 0
     · have hm0 : (d.marks.getD cur 0 == 0) = true := by rw [← hget_m]; simp [hcond_1]
-      have hpW_k : pW + acc.length < 2 ^ ws := by have := hpW_end (by omega); omega
-      have hpP_c : pPar + cur < 2 ^ ws := by have := hpP_end (by omega); omega
-      have hget_p : d.parList[cur]'(by omega) = d.parList.getD cur d.cap := (List.getD_eq_getElem _ d.cap (by omega)).symm
-      sep_apply (block_pop_one_bu (pW + acc.length) (d.capW - acc.length) (by omega))
+      have hpW_k : pW + acc.length < 2 ^ ws := by have := hpW_end (by wr_omega); wr_omega
+      have hpP_c : pPar + cur < 2 ^ ws := by have := hpP_end (by wr_omega); wr_omega
+      have hget_p : d.parList[cur]'(by wr_omega) = d.parList.getD cur d.cap := (List.getD_eq_getElem _ d.cap (by wr_omega)).symm
+      sep_apply (block_pop_one_bu (pW + acc.length) (d.capW - acc.length) (by wr_omega))
       sep_step -- mem[pW + k] := cur
       sep_step; rw [hget_p] at hcur_1; subst cur_1 -- cur := mem[pPar + cur]
       sep_apply (show Assn.list pW acc * Assn.list (pW + acc.length) ([v].set 0 cur) =
@@ -313,33 +313,33 @@ theorem stCollectUntilMark_meets {ws : ℕ} {prog : Program} {f : ℕ}
         simp [Nat.add_assoc, Nat.sub_sub])
       have hinv' : StCollectInv d fuel (d.parList.getD cur d.cap) (acc ++ [cur]) rem' := by
         rw [StCollectInv_def]
-        refine ⟨hple cur hcond, fun hp => ?_, by simp; omega, ?_⟩
-        · have := hdec cur hcond hp; have := hdep_rem hcond; omega
+        refine ⟨hple cur hcond, fun hp => ?_, by simp; wr_omega, ?_⟩
+        · have := hdec cur hcond hp; have := hdep_rem hcond; wr_omega
         · rw [← heq]; simp only [collectUntilMarkModel, hcond, hm0, ↓reduceIte,
             List.append_assoc, List.singleton_append]
       sep_step -- k := k + 1
       refine le_trans ?_ (Assn.mul_le_mul_of_le
-        (le_iSup _ (d.parList.getD cur d.cap, acc ++ [cur], rem', d.marks[cur]'(by omega))) le_rfl)
+        (le_iSup _ (d.parList.getD cur d.cap, acc ++ [cur], rem', d.marks[cur]'(by wr_omega))) le_rfl)
       have hlen_app : (acc ++ [cur]).length = acc.length + 1 := by simp
       sep_entail
     · have hmne : (d.marks.getD cur 0 == 0) = false := by rw [← hget_m]; simp [hcond_1]
       have hinv' : StCollectInv d fuel d.cap acc rem' := by
         rw [StCollectInv_def]
-        refine ⟨le_rfl, fun h => by omega, by omega, ?_⟩
+        refine ⟨le_rfl, fun h => by wr_omega, by wr_omega, ?_⟩
         have hnil : collectUntilMarkModel d.cap d.parList d.marks rem' d.cap = [] := by
           cases rem' <;> simp [collectUntilMarkModel]
         rw [hnil, List.append_nil, ← heq]
         simp only [collectUntilMarkModel, hcond, hmne, Bool.false_eq_true, ↓reduceIte, List.append_nil]
       sep_step -- cur := cap
       refine le_trans ?_ (Assn.mul_le_mul_of_le
-        (le_iSup _ (d.cap, acc, rem', d.marks[cur]'(by omega))) le_rfl)
+        (le_iSup _ (d.cap, acc, rem', d.marks[cur]'(by wr_omega))) le_rfl)
       sep_entail
   · rcases st with ⟨cur, acc, rem, _⟩
     dsimp only at hinv hcond ⊢
     rw [StCollectInv_def] at hinv
     rcases hinv with ⟨hcur_le, _, _, heq⟩
     have hnil : collectUntilMarkModel d.cap d.parList d.marks rem cur = [] := by
-      cases rem <;> simp [collectUntilMarkModel, show ¬ cur < d.cap by omega]
+      cases rem <;> simp [collectUntilMarkModel, show ¬ cur < d.cap by wr_omega]
     rw [hnil, List.append_nil] at heq
     subst heq
     have hlen_le : (collectUntilMarkModel d.cap d.parList d.marks fuel d.start).length ≤ fuel :=
@@ -390,11 +390,11 @@ theorem stAppendAndClear_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ w0 : List ℕ, ⌜w0.length = d.capW - d.pref.length⌝ * Assn.list (pW + d.pref.length) w0 from rfl)
   sep_words
   have hpS_end : 0 < d.src.length → pSrc + d.src.length ≤ 2 ^ ws := fun h => by
-    have := hwords (List.ne_nil_of_length_pos h); omega
+    have := hwords (List.ne_nil_of_length_pos h); wr_omega
   have hpM_end : 0 < d.marks.length → pMark + d.marks.length ≤ 2 ^ ws := fun h => by
-    have := hwords_2 (List.ne_nil_of_length_pos h); omega
+    have := hwords_2 (List.ne_nil_of_length_pos h); wr_omega
   have hpW_end : 0 < d.capW - d.pref.length → pW + d.pref.length + (d.capW - d.pref.length) ≤ 2 ^ ws := fun h => by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pW + d.pref.length) ‹w0.length = d.capW - d.pref.length›)
   sep_apply (show Assn.list pW d.pref * Assn.block (pW + d.pref.length) (d.capW - d.pref.length) =
     Assn.list pW (d.pref ++ d.src.take 0) *
@@ -412,23 +412,23 @@ theorem stAppendAndClear_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < d.src.length := by omega
+    have hk_lt : k < d.src.length := by wr_omega
     have hmlen : (clearMarksModel (d.src.take k) d.marks).length = d.marks.length := clearMarksModel_len _ _
     have hx_lt : d.src[k]'hk_lt < d.marks.length := hsrc_lt _ (List.getElem_mem hk_lt)
-    have hpS_k : pSrc + k < 2 ^ ws := by have := hpS_end (by omega); omega
-    have hpM_x : pMark + d.src[k]'hk_lt < 2 ^ ws := by have := hpM_end (by omega); omega
-    have hpW_k : pW + (d.pref.length + k) < 2 ^ ws := by have := hpW_end (by omega); omega
+    have hpS_k : pSrc + k < 2 ^ ws := by have := hpS_end (by wr_omega); wr_omega
+    have hpM_x : pMark + d.src[k]'hk_lt < 2 ^ ws := by have := hpM_end (by wr_omega); wr_omega
+    have hpW_k : pW + (d.pref.length + k) < 2 ^ ws := by have := hpW_end (by wr_omega); wr_omega
     have htake_nxt : d.src.take (k + 1) = d.src.take k ++ [d.src[k]'hk_lt] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some]
     have hclr_nxt : clearMarksModel (d.src.take (k + 1)) d.marks =
         (clearMarksModel (d.src.take k) d.marks).set (d.src[k]'hk_lt) 0 := by
       unfold clearMarksModel; rw [htake_nxt, List.foldl_append, List.foldl_cons, List.foldl_nil]
     have htk_len : (d.pref ++ d.src.take k).length = d.pref.length + k := by
-      rw [List.length_append, List.length_take, Nat.min_eq_left (by omega)]
+      rw [List.length_append, List.length_take, Nat.min_eq_left (by wr_omega)]
     sep_step; subst x -- x := mem[pSrc + i]
     sep_step -- mem[pMark + x] := 0
     rw [← hclr_nxt]
-    sep_apply (block_pop_one_bu (pW + (d.pref.length + k)) (d.capW - (d.pref.length + k)) (by omega))
+    sep_apply (block_pop_one_bu (pW + (d.pref.length + k)) (d.capW - (d.pref.length + k)) (by wr_omega))
     sep_step -- mem[pW + (k0 + i)] := x
     sep_apply (show Assn.list pW (d.pref ++ d.src.take k) *
         Assn.list (pW + (d.pref.length + k)) ([v].set 0 (d.src[k]'hk_lt)) =
@@ -441,7 +441,7 @@ theorem stAppendAndClear_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = d.src.length := by omega
+    have hk_eq : k = d.src.length := by wr_omega
     subst k
     sep_apply (show Assn.list pMark (clearMarksModel (d.src.take d.src.length) d.marks) =
       Assn.list pMark (clearMarksModel d.src d.marks) from by simp)
@@ -484,10 +484,10 @@ lemma buildPathPrefixBUModel_eq_takeWhile (d : StBuildPrefIn)
     let pv := tdPathModel d.cap d.parList (d.depList.getD tv 0 + 1) tv
     buildPathPrefixBUModel d = pv.takeWhile (fun x => decide (x ∉ pu)) ++ pu := by
   dsimp only [buildPathPrefixBUModel]
-  set tu := d.topList.getD d.u 0
-  set tv := d.topList.getD d.v 0
-  set pu := tdPathModel d.cap d.parList (d.depList.getD tu 0 + 1) tu
-  set pv := tdPathModel d.cap d.parList (d.depList.getD tv 0 + 1) tv
+  wr_set tu := d.topList.getD d.u 0
+  wr_set tv := d.topList.getD d.v 0
+  wr_set pu := tdPathModel d.cap d.parList (d.depList.getD tu 0 + 1) tu
+  wr_set pv := tdPathModel d.cap d.parList (d.depList.getD tv 0 + 1) tv
   rw [collectUntilMarkModel_eq_takeWhile]
   congr 1
   have heq : ∀ l : List ℕ, (∀ x ∈ l, x < d.cap) →
@@ -554,27 +554,27 @@ theorem stBuildPathPrefixBU_meets {ws : ℕ} {prog : Program}
       170 * (fu + fv) + 180) := by
   sep_enter d with hu hv htop_l hpar_l hdep_l htu htv hfu_tmp hfuv_W hple hdec hws
   sep_words
-  set tu := d.topList.getD d.u 0
-  set tv := d.topList.getD d.v 0
-  set fu := d.depList.getD tu 0 + 1
-  set fv := d.depList.getD tv 0 + 1
+  wr_set tu := d.topList.getD d.u 0
+  wr_set tv := d.topList.getD d.v 0
+  wr_set fu := d.depList.getD tu 0 + 1
+  wr_set fv := d.depList.getD tv 0 + 1
   have hpTop_end : pTop + d.n ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hget_tu : d.topList[d.u]'(by omega) = tu := (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hget_tv : d.topList[d.v]'(by omega) = tv := (List.getD_eq_getElem _ 0 (by omega)).symm
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hget_tu : d.topList[d.u]'(by wr_omega) = tu := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hget_tv : d.topList[d.v]'(by wr_omega) = tv := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step; rw [hget_tu] at htu_1; subst tu_1
   sep_step; rw [hget_tv] at htv_1; subst tv_1
   sep_step from (⟨d.cap, d.capTmp, tu, d.parList, d.depList⟩ : TDPathIn) -- pathP
-  set pu := tdPathModel d.cap d.parList fu tu
+  wr_set pu := tdPathModel d.cap d.parList fu tu
   have hpu_len : pu.length ≤ fu := tdPathModel_length_le d.cap d.parList fu tu
   have hpu_lt : ∀ x ∈ pu, x < d.cap := tdPathModel_mem_lt d.cap d.parList hple fu tu htu
   sep_step from (pu, List.replicate d.cap 0) -- markP
-  set marks1 := markListModel pu (List.replicate d.cap 0)
+  wr_set marks1 := markListModel pu (List.replicate d.cap 0)
   have hm1_len : marks1.length = d.cap := by rw [markListModel_length, List.length_replicate]
   have hfv_W : (if tv < d.cap then d.depList.getD tv 0 + 1 else 0) ≤ d.capW := by
-    simp only [htv, ↓reduceIte]; omega
+    simp only [htv, ↓reduceIte]; wr_omega
   sep_step from (⟨d.cap, d.capW, tv, d.parList, d.depList, marks1⟩ : StCollectIn) -- collP
-  set pv_diff := collectUntilMarkModel d.cap d.parList marks1 fv tv
+  wr_set pv_diff := collectUntilMarkModel d.cap d.parList marks1 fv tv
   have hpvd_eq_if : collectUntilMarkModel d.cap d.parList marks1 (if tv < d.cap then d.depList.getD tv 0 + 1 else 0) tv = pv_diff := by
     simp [pv_diff, fv, htv]
   rw [hpvd_eq_if] at hk1 ⊢
@@ -591,7 +591,7 @@ theorem stBuildPathPrefixBU_meets {ws : ℕ} {prog : Program}
       Assn.block pTmp d.capTmp from by
     calc _ ≤ Assn.block pTmp pu.length * Assn.block (pTmp + pu.length) (d.capTmp - pu.length) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
-      _ = Assn.block pTmp d.capTmp := by rw [← Assn.block_add, Nat.add_sub_of_le (by omega)])
+      _ = Assn.block pTmp d.capTmp := by rw [← Assn.block_add, Nat.add_sub_of_le (by wr_omega)])
   have hW_eq : pv_diff ++ pu = buildPathPrefixBUModel d := rfl
   have hW_len_eq : (buildPathPrefixBUModel d).length = pv_diff.length + pu.length := by
     rw [← hW_eq, List.length_append]
@@ -629,7 +629,7 @@ lemma treePathToRootList_mem_iff_ancestor {V : Type*} [Fintype V] [DecidableEq V
     ∀ fuel x, T.depth x + 1 ≤ fuel → ∀ y, y ∈ treePathToRootList T fuel x ↔ T.Ancestor y x := by
   intro fuel
   induction fuel with
-  | zero => intro x h; omega
+  | zero => intro x h; wr_omega
   | succ f ih =>
     intro x h y
     unfold treePathToRootList
@@ -652,7 +652,7 @@ lemma treePathToRootList_mem_iff_ancestor {V : Type*} [Fintype V] [DecidableEq V
           rw [hnone] at hk; cases hk
     | some p =>
       have hdp : T.depth p + 1 = T.depth x := (T.depth_eq_succ_of_parent hp).symm
-      rw [List.mem_cons, ih p (by omega)]
+      rw [List.mem_cons, ih p (by wr_omega)]
       constructor
       · rintro (rfl | hanc)
         · exact T.ancestor_refl y
@@ -677,13 +677,13 @@ lemma treePathToRootList_depth_strict {V : Type*} [Fintype V] [DecidableEq V]
         i < j → T.depth ((treePathToRootList T fuel x)[j]'hj) < T.depth ((treePathToRootList T fuel x)[i]'hi) := by
   intro fuel
   induction fuel with
-  | zero => intro x h; omega
+  | zero => intro x h; wr_omega
   | succ f ih =>
     intro x h i j hi hj hij
     cases hp : T.parent x with
     | none =>
       have hlen : (treePathToRootList T (f + 1) x).length = 1 := by simp [treePathToRootList, hp]
-      omega
+      wr_omega
     | some p =>
       have hdp : T.depth p + 1 = T.depth x := (T.depth_eq_succ_of_parent hp).symm
       have heq_list : treePathToRootList T (f + 1) x = x :: treePathToRootList T f p := by
@@ -693,27 +693,27 @@ lemma treePathToRootList_depth_strict {V : Type*} [Fintype V] [DecidableEq V]
       cases i with
       | zero =>
         cases j with
-        | zero => omega
+        | zero => wr_omega
         | succ j' =>
           have hgi : (treePathToRootList T (f + 1) x)[0]'hi = x := by simp [heq_list]
-          have hgj : (treePathToRootList T (f + 1) x)[j' + 1]'hj = (treePathToRootList T f p)[j']'(by omega) := by
+          have hgj : (treePathToRootList T (f + 1) x)[j' + 1]'hj = (treePathToRootList T f p)[j']'(by wr_omega) := by
             simp [heq_list]
           rw [hgi, hgj]
-          have hmem : (treePathToRootList T f p)[j']'(by omega) ∈ treePathToRootList T f p :=
+          have hmem : (treePathToRootList T f p)[j']'(by wr_omega) ∈ treePathToRootList T f p :=
             List.getElem_mem _
-          have hanc := (treePathToRootList_mem_iff_ancestor T f p (by omega) _).mp hmem
+          have hanc := (treePathToRootList_mem_iff_ancestor T f p (by wr_omega) _).mp hmem
           have hle := T.depth_le_of_ancestor hanc
-          omega
+          wr_omega
       | succ i' =>
         cases j with
-        | zero => omega
+        | zero => wr_omega
         | succ j' =>
-          have hgi : (treePathToRootList T (f + 1) x)[i' + 1]'hi = (treePathToRootList T f p)[i']'(by omega) := by
+          have hgi : (treePathToRootList T (f + 1) x)[i' + 1]'hi = (treePathToRootList T f p)[i']'(by wr_omega) := by
             simp [heq_list]
-          have hgj : (treePathToRootList T (f + 1) x)[j' + 1]'hj = (treePathToRootList T f p)[j']'(by omega) := by
+          have hgj : (treePathToRootList T (f + 1) x)[j' + 1]'hj = (treePathToRootList T f p)[j']'(by wr_omega) := by
             simp [heq_list]
           rw [hgi, hgj]
-          exact ih p (by omega) i' j' (by omega) (by omega) (by omega)
+          exact ih p (by wr_omega) i' j' (by wr_omega) (by wr_omega) (by wr_omega)
 
 lemma treePathToRootList_nodup {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (fuel : ℕ) (x : V) (h : T.depth x + 1 ≤ fuel) :
@@ -809,8 +809,8 @@ lemma treePathPrefixBU_toFinset {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (tu tv : V) :
     (treePathPrefixBU T tu tv).toFinset = pathToRoot T tu ∪ pathToRoot T tv := by
   unfold treePathPrefixBU
-  set pu := treePathToRootList T (T.depth tu + 1) tu
-  set pv := treePathToRootList T (T.depth tv + 1) tv
+  wr_set pu := treePathToRootList T (T.depth tu + 1) tu
+  wr_set pv := treePathToRootList T (T.depth tv + 1) tv
   have hpu : ∀ z, z ∈ pu ↔ T.Ancestor z tu := treePathToRootList_mem_iff_ancestor T _ tu le_rfl
   have hpv : ∀ z, z ∈ pv ↔ T.Ancestor z tv := treePathToRootList_mem_iff_ancestor T _ tv le_rfl
   have hup : ∀ a p, T.parent a = some p → a ∈ pu → p ∈ pu := fun a p hp ha =>
@@ -832,10 +832,10 @@ lemma treePathPrefixBU_toFinset {V : Type*} [Fintype V] [DecidableEq V]
 
 lemma treePathPrefixBU_refPrefixOk {m : ℕ} (D : AnnotatedTD (Fin m)) (tu tv : Fin m) :
     RefPrefixOk D (treePathPrefixBU D.tree tu tv) := by
-  set T := D.tree
-  set pu := treePathToRootList T (T.depth tu + 1) tu
-  set pv := treePathToRootList T (T.depth tv + 1) tv
-  set pvd := pv.takeWhile (fun x => decide (x ∉ pu))
+  wr_set T := D.tree
+  wr_set pu := treePathToRootList T (T.depth tu + 1) tu
+  wr_set pv := treePathToRootList T (T.depth tv + 1) tv
+  wr_set pvd := pv.takeWhile (fun x => decide (x ∉ pu))
   have hpu : ∀ z, z ∈ pu ↔ T.Ancestor z tu := treePathToRootList_mem_iff_ancestor T _ tu le_rfl
   have hup : ∀ a p, T.parent a = some p → a ∈ pu → p ∈ pu := fun a p hp ha =>
     (hpu p).mpr (T.ancestor_trans (T.ancestor_of_parent hp) ((hpu a).mp ha))
@@ -865,7 +865,7 @@ lemma treePathPrefixBU_refPrefixOk {m : ℕ} (D : AnnotatedTD (Fin m)) (tu tv : 
       rw [hW_def, List.length_append]
     have hdp : T.depth ((treePathPrefixBU T tu tv)[j]'hj) <
         T.depth ((treePathPrefixBU T tu tv)[i]'hi) := by
-      have := T.depth_eq_succ_of_parent hpar; omega
+      have := T.depth_eq_succ_of_parent hpar; wr_omega
     by_cases hi1 : i < pvd.length
     · by_cases hj1 : j < pvd.length
       · have hgi : (treePathPrefixBU T tu tv)[i]'hi = pvd[i]'hi1 := by
@@ -878,38 +878,38 @@ lemma treePathPrefixBU_refPrefixOk {m : ℕ} (D : AnnotatedTD (Fin m)) (tu tv : 
         have hpj : pvd[j]'hj1 = pv[j]'(lt_of_lt_of_le hj1 hpvd_pref.length_le) :=
           hpvd_pref.getElem hj1
         by_contra hge
-        have hle : j ≤ i := by omega
+        have hle : j ≤ i := by wr_omega
         rcases eq_or_lt_of_le hle with rfl | hji
         · exact lt_irrefl _ hdp
         · have hlt := treePathToRootList_depth_strict T _ tv le_rfl j i
             (lt_of_lt_of_le hj1 hpvd_pref.length_le) (lt_of_lt_of_le hi1 hpvd_pref.length_le) hji
-          rw [← hpi, ← hpj, ← hgi, ← hgj] at hlt; omega
-      · omega
-    · have hgi : (treePathPrefixBU T tu tv)[i]'hi = pu[i - pvd.length]'(by omega) := by
-        simp only [hW_def]; exact List.getElem_append_right (by omega)
+          rw [← hpi, ← hpj, ← hgi, ← hgj] at hlt; wr_omega
+      · wr_omega
+    · have hgi : (treePathPrefixBU T tu tv)[i]'hi = pu[i - pvd.length]'(by wr_omega) := by
+        simp only [hW_def]; exact List.getElem_append_right (by wr_omega)
       have hi_pu : (treePathPrefixBU T tu tv)[i]'hi ∈ pu := by
         rw [hgi]; exact List.getElem_mem _
       have hj_pu : (treePathPrefixBU T tu tv)[j]'hj ∈ pu := hup _ _ hpar hi_pu
       have hj_ge : pvd.length ≤ j := by
         by_contra hj_lt
-        have hgj : (treePathPrefixBU T tu tv)[j]'hj = pvd[j]'(by omega) := by
-          simp only [hW_def]; exact List.getElem_append_left (by omega)
+        have hgj : (treePathPrefixBU T tu tv)[j]'hj = pvd[j]'(by wr_omega) := by
+          simp only [hW_def]; exact List.getElem_append_left (by wr_omega)
         have hmem_pvd : (treePathPrefixBU T tu tv)[j]'hj ∈ pvd := by
           rw [hgj]; exact List.getElem_mem _
         rw [hpvd_eq, List.mem_filter] at hmem_pvd
         simp [hj_pu] at hmem_pvd
-      have hgj : (treePathPrefixBU T tu tv)[j]'hj = pu[j - pvd.length]'(by omega) := by
+      have hgj : (treePathPrefixBU T tu tv)[j]'hj = pu[j - pvd.length]'(by wr_omega) := by
         simp only [hW_def]; exact List.getElem_append_right hj_ge
       by_contra hge
-      have hle : j - pvd.length ≤ i - pvd.length := by omega
+      have hle : j - pvd.length ≤ i - pvd.length := by wr_omega
       rcases eq_or_lt_of_le hle with heq | hji
-      · have hij : i = j := by omega
+      · have hij : i = j := by wr_omega
         subst hij; exact lt_irrefl _ hdp
-      · have hi_pu_lt : i - pvd.length < pu.length := by omega
-        have hj_pu_lt : j - pvd.length < pu.length := by omega
+      · have hi_pu_lt : i - pvd.length < pu.length := by wr_omega
+        have hj_pu_lt : j - pvd.length < pu.length := by wr_omega
         have hlt := treePathToRootList_depth_strict T _ tu le_rfl (j - pvd.length) (i - pvd.length)
           hj_pu_lt hi_pu_lt hji
-        rw [← hgi, ← hgj] at hlt; omega
+        rw [← hgi, ← hgj] at hlt; wr_omega
 
 lemma treePathPrefixBU_map_nid {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (d : StBuildPrefIn) (nid : V → ℕ) (tu tv : V)
@@ -922,8 +922,8 @@ lemma treePathPrefixBU_map_nid {V : Type*} [Fintype V] [DecidableEq V]
     (htv_eq : d.topList.getD d.v 0 = nid tv) :
     (treePathPrefixBU T tu tv).map nid = buildPathPrefixBUModel d := by
   unfold treePathPrefixBU
-  set puF := treePathToRootList T (T.depth tu + 1) tu
-  set pvF := treePathToRootList T (T.depth tv + 1) tv
+  wr_set puF := treePathToRootList T (T.depth tu + 1) tu
+  wr_set pvF := treePathToRootList T (T.depth tv + 1) tv
   have hpu_map : puF.map nid =
       tdPathModel d.cap d.parList (d.depList.getD (d.topList.getD d.u 0) 0 + 1) (d.topList.getD d.u 0) := by
     rw [htu_eq, hdep_eq tu]

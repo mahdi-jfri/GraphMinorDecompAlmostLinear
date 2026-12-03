@@ -31,14 +31,14 @@ theorem l107RegionWords_slice_e (c : ℕ) (vL eL re cy : List ℕ) :
   unfold l107RegionWords
   rw [List.append_assoc _ re cy, List.append_assoc _ eL (re ++ cy), List.drop_left',
     List.take_left']
-  all_goals (simp; try omega)
+  all_goals (simp; try wr_omega)
 
 /-- The ends of the gap radial paths, inside the words of an opening. -/
 theorem l107RegionWords_slice_re (c : ℕ) (vL eL re cy : List ℕ) :
     ((l107RegionWords c vL eL re cy).drop (8 + vL.length + eL.length)).take re.length = re := by
   unfold l107RegionWords
   rw [List.append_assoc _ re cy, List.drop_left', List.take_left']
-  all_goals (simp; try omega)
+  all_goals (simp; try wr_omega)
 
 /-- The child cylinder, inside the words of an opening. -/
 theorem l107RegionWords_slice_cy (c : ℕ) (vL eL re cy : List ℕ) :
@@ -46,7 +46,7 @@ theorem l107RegionWords_slice_cy (c : ℕ) (vL eL re cy : List ℕ) :
       cy.length = cy := by
   unfold l107RegionWords
   rw [List.drop_left']
-  all_goals (simp; try omega)
+  all_goals (simp; try wr_omega)
 
 /-- Copying a slice to the start of a list of zeros. -/
 theorem l107cm_copy_first (A : List ℕ) (i m r : ℕ) :

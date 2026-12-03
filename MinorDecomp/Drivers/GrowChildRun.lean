@@ -85,7 +85,7 @@ theorem runBucketGrowChild_meets {w : ℕ} {p : Program} {f prepareP callP : ℕ
   have hspace' : h + growChildInputWords b u C.m < 2 ^ w := hm.symm ▸ hspace
   have hu : u < 2 ^ w := by
     change h + (2 + (C.m + C.m) + (b + u) + b + (b + u)) < 2 ^ w at hspace'
-    omega
+    wr_omega
   sep_step from (J, P, L, N, count, c, lid, labels)
   rw [hprivateCount]
   have hmem : preparedGrowChildMemory C childLabels h b u =
@@ -100,7 +100,7 @@ theorem runBucketGrowChild_meets {w : ℕ} {p : Program} {f prepareP callP : ℕ
   sep_step from (C, childLabels, b, u)
   sep_run
   dsimp only [C, childLabels, b, u, V]
-  omega
+  wr_omega
 
 /-- Return the child input block to the caller after Grow returns. -/
 wram_def visitBucketGrowChild (runP fillP : ℕ)
@@ -175,7 +175,7 @@ theorem visitBucketGrowChild_meets {w : ℕ} {p : Program} {f runP fillP : ℕ}
   have hlen : childLabels.length = b + u := by simp [childLabels, b, u]
   have hx : xs.length = growChildInputWords b u (pieceEdgeIds J L count c).length :=
     (growChildInput_length C childLabels b u hlen).trans (congrArg _ hm)
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hxFit : h + xs.length < 2 ^ w := hx.symm ▸ hspace
   sep_step from (J, P, L, N, count, c, lid, labels)
   have hpack : Assn.list h xs = preparedGrowChildMemory C childLabels h b u :=
@@ -212,14 +212,14 @@ theorem visitBucketGrowChild_overhead_sum_le {J : Graph} {P : Finset ℕ} {L : L
     simp only [S, Graph.size, Graph.m, bucketPieceGraph, List.length_append,
       List.length_map] at hspace ⊢
     dsimp only [W]
-    omega
+    wr_omega
   have hsum (cs : List ℕ) : (cs.map W).sum ≤ 178 * (cs.map S).sum + 1308 * cs.length := by
     induction cs with
     | nil => simp
     | cons c cs ih =>
       have hc := hlocal c
       simp only [List.map_cons, List.sum_cons, List.length_cons]
-      omega
+      wr_omega
   have hsize : ((List.range count).map S).sum ≤ (6 * R + 1) * J.size :=
     grow_bucket_size hJ h hb
   have hcount : count ≤ J.size := h.2.1.trans (Nat.le_add_right _ _)

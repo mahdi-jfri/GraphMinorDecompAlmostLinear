@@ -63,16 +63,16 @@ private lemma list_set_take_seg {D seg : List ℕ} {pos t : ℕ}
     (hpos : pos + seg.length ≤ D.length) (ht : t < seg.length) :
     (D.take pos ++ seg.take t ++ D.drop (pos + t)).set (pos + t) (seg[t]'ht) =
       D.take pos ++ seg.take (t + 1) ++ D.drop (pos + (t + 1)) := by
-  have h1 : (D.take pos).length = pos := List.length_take_of_le (by omega)
-  have h2 : (seg.take t).length = t := List.length_take_of_le (by omega)
+  have h1 : (D.take pos).length = pos := List.length_take_of_le (by wr_omega)
+  have h2 : (seg.take t).length = t := List.length_take_of_le (by wr_omega)
   have hlen12 : (D.take pos ++ seg.take t).length = pos + t := by simp [h1, h2]
   have hdrop_ne : D.drop (pos + t) ≠ [] := by
     intro heq
     have := congrArg List.length heq
-    simp at this; omega
-  have hdrop_cons : D.drop (pos + t) = D[pos + t]'(by omega) :: D.drop (pos + (t + 1)) := by
-    rw [List.drop_eq_getElem_cons (by omega)]; rfl
-  rw [List.set_append, if_neg (by rw [hlen12]; omega), hlen12, Nat.sub_self,
+    simp at this; wr_omega
+  have hdrop_cons : D.drop (pos + t) = D[pos + t]'(by wr_omega) :: D.drop (pos + (t + 1)) := by
+    rw [List.drop_eq_getElem_cons (by wr_omega)]; rfl
+  rw [List.set_append, if_neg (by rw [hlen12]; wr_omega), hlen12, Nat.sub_self,
       hdrop_cons, List.set_cons_zero]
   simp only [List.append_assoc]
   congr 1
@@ -82,14 +82,14 @@ private lemma targets_drop_take_len {srcN u : ℕ} {g : ℕ → List ℕ} (hu : 
     ((targets srcN g).drop (start g u)).take (g u).length = g u := by
   apply List.ext_getElem
   · have hlen := length_targets srcN g
-    have hmo := start_mono g (show u + 1 ≤ srcN by omega)
+    have hmo := start_mono g (show u + 1 ≤ srcN by wr_omega)
     rw [start_succ] at hmo
-    simp [hlen]; omega
+    simp [hlen]; wr_omega
   · intro r h1 h2
     have hlt : start g u + r < (targets srcN g).length := by
       rw [length_targets]
-      have hmo := start_mono g (show u + 1 ≤ srcN by omega)
-      rw [start_succ] at hmo; omega
+      have hmo := start_mono g (show u + 1 ≤ srcN by wr_omega)
+      rw [start_succ] at hmo; wr_omega
     simp only [List.getElem_take, List.getElem_drop]
     have hgd := targets_getD (n := srcN) (G := g) hu h2
     rwa [List.getD_eq_getElem _ _ hlt, List.getD_eq_getElem _ _ h2] at hgd
@@ -165,31 +165,31 @@ theorem appendOrientedSeg_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
   let pe := (srcE.drop loE).take lenE
   let segV := orientSegV pv startV
   let segE := orientSegE pv pe eMap startV
-  have hpv_len : pv.length = lenE + 1 := by simp [pv]; omega
-  have hpe_len : pe.length = lenE := by simp [pe]; omega
+  have hpv_len : pv.length = lenE + 1 := by simp [pv]; wr_omega
+  have hpe_len : pe.length = lenE := by simp [pe]; wr_omega
   have hsegV_len : segV.length = lenE := orientSegV_length hpv_len
   have hsegE_len : segE.length = lenE := orientSegE_length hpe_len
-  have hpv_head : pv.headD 0 = srcV[loV]'(by omega) := by
-    have h0 : 0 < pv.length := by omega
+  have hpv_head : pv.headD 0 = srcV[loV]'(by wr_omega) := by
+    have h0 : 0 < pv.length := by wr_omega
     rw [List.headD_eq_getD, List.getD_eq_getElem _ _ h0]
     simp [pv]
-  have heLt' : ∀ t (ht : t < lenE), srcE[loE + t]'(by omega) < eMap.length := by
+  have heLt' : ∀ t (ht : t < lenE), srcE[loE + t]'(by wr_omega) < eMap.length := by
     intro t ht
     have := heLt t ht
-    rwa [List.getD_eq_getElem _ _ (by omega)] at this
+    rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
   have hinitV : dstV = dstV.take pos ++ segV.take 0 ++ dstV.drop (pos + 0) := by
     simp [List.take_append_drop]
   have hinitE : dstE = dstE.take pos ++ segE.take 0 ++ dstE.drop (pos + 0) := by
     simp [List.take_append_drop]
   sep_step -- if mem[srcV + loV] == startV
   · -- Forward branch: srcV[loV] = startV
-    have hfwd : pv.headD 0 = startV := by rw [hpv_head]; omega
-    have hsegV_get : ∀ t (ht : t < lenE), segV[t]'(by omega) = srcV[loV + t]'(by omega) := by
+    have hfwd : pv.headD 0 = startV := by rw [hpv_head]; wr_omega
+    have hsegV_get : ∀ t (ht : t < lenE), segV[t]'(by wr_omega) = srcV[loV + t]'(by wr_omega) := by
       intro t ht
       simp only [segV, orientSegV, hfwd, ↓reduceIte, List.getElem_dropLast, pv,
         List.getElem_take, List.getElem_drop]
     have hsegE_get : ∀ t (ht : t < lenE),
-        segE[t]'(by omega) = eMap[srcE[loE + t]'(by omega)]'(heLt' t ht) := by
+        segE[t]'(by wr_omega) = eMap[srcE[loE + t]'(by wr_omega)]'(heLt' t ht) := by
       intro t ht
       simp only [segE, orientSegE, hfwd, ↓reduceIte, List.getElem_map, pe,
         List.getElem_take, List.getElem_drop]
@@ -202,16 +202,16 @@ theorem appendOrientedSeg_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
         Assn.list pDV (dstV.take pos ++ segV.take t ++ dstV.drop (pos + t)),
         Assn.list pDE (dstE.take pos ++ segE.take t ++ dstE.drop (pos + t))]⟩) with e_t
     · have hcurV : (dstV.take pos ++ segV.take t ++ dstV.drop (pos + t)).length = dstV.length := by
-        simp [hsegV_len]; omega
+        simp [hsegV_len]; wr_omega
       have hcurE : (dstE.take pos ++ segE.take t ++ dstE.drop (pos + t)).length = dstE.length := by
-        simp [hsegE_len]; omega
+        simp [hsegE_len]; wr_omega
       have hsetV := list_set_take_seg (D := dstV) (seg := segV) (pos := pos) (t := t)
-        (by omega) (by omega)
+        (by wr_omega) (by wr_omega)
       have hsetE := list_set_take_seg (D := dstE) (seg := segE) (pos := pos) (t := t)
-        (by omega) (by omega)
-      have hgv := hsegV_get t (by omega)
-      have hge := hsegE_get t (by omega)
-      have he_lt := heLt' t (by omega)
+        (by wr_omega) (by wr_omega)
+      have hgv := hsegV_get t (by wr_omega)
+      have hge := hsegE_get t (by wr_omega)
+      have he_lt := heLt' t (by wr_omega)
       sep_step -- mem[dstV + pos + t] := mem[srcV + loV + t]
       rw [← hgv, hsetV]
       sep_step; subst e -- e := mem[srcE + loE + t]
@@ -220,23 +220,23 @@ theorem appendOrientedSeg_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
     · rw [List.take_of_length_le (le_of_eq hsegV_len), List.take_of_length_le (le_of_eq hsegE_len)]
       sep_run
   · -- Reversed branch: srcV[loV] ≠ startV
-    have hrev : pv.headD 0 ≠ startV := by rw [hpv_head]; omega
-    have hsegV_get : ∀ t (ht : t < lenE), segV[t]'(by omega) = srcV[loV + lenE - t]'(by omega) := by
+    have hrev : pv.headD 0 ≠ startV := by rw [hpv_head]; wr_omega
+    have hsegV_get : ∀ t (ht : t < lenE), segV[t]'(by wr_omega) = srcV[loV + lenE - t]'(by wr_omega) := by
       intro t ht
       simp only [segV, orientSegV, hrev, ↓reduceIte, List.getElem_dropLast, List.getElem_reverse,
         hpv_len, pv, List.getElem_take, List.getElem_drop]
-      congr 1; omega
-    have hrev_lt : ∀ t (ht : t < lenE), srcE[loE + lenE - 1 - t]'(by omega) < eMap.length := by
+      congr 1; wr_omega
+    have hrev_lt : ∀ t (ht : t < lenE), srcE[loE + lenE - 1 - t]'(by wr_omega) < eMap.length := by
       intro t ht
-      have h1 := heLt' (lenE - 1 - t) (by omega)
-      have heq : loE + (lenE - 1 - t) = loE + lenE - 1 - t := by omega
+      have h1 := heLt' (lenE - 1 - t) (by wr_omega)
+      have heq : loE + (lenE - 1 - t) = loE + lenE - 1 - t := by wr_omega
       simpa [heq] using h1
     have hsegE_get : ∀ t (ht : t < lenE),
-        segE[t]'(by omega) = eMap[srcE[loE + lenE - 1 - t]'(by omega)]'(hrev_lt t ht) := by
+        segE[t]'(by wr_omega) = eMap[srcE[loE + lenE - 1 - t]'(by wr_omega)]'(hrev_lt t ht) := by
       intro t ht
       simp only [segE, orientSegE, hrev, ↓reduceIte, List.getElem_map, List.getElem_reverse,
         hpe_len, pe, List.getElem_take, List.getElem_drop]
-      have heq : loE + (lenE - 1 - t) = loE + lenE - 1 - t := by omega
+      have heq : loE + (lenE - 1 - t) = loE + lenE - 1 - t := by wr_omega
       simp only [heq]
       exact List.getD_eq_getElem _ _ (hrev_lt t ht)
     sep_for (fun t (e_t : ℕ) =>
@@ -247,18 +247,18 @@ theorem appendOrientedSeg_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
         Assn.list pDV (dstV.take pos ++ segV.take t ++ dstV.drop (pos + t)),
         Assn.list pDE (dstE.take pos ++ segE.take t ++ dstE.drop (pos + t))]⟩) with e_t
     · have hcurV : (dstV.take pos ++ segV.take t ++ dstV.drop (pos + t)).length = dstV.length := by
-        simp [hsegV_len]; omega
+        simp [hsegV_len]; wr_omega
       have hcurE : (dstE.take pos ++ segE.take t ++ dstE.drop (pos + t)).length = dstE.length := by
-        simp [hsegE_len]; omega
+        simp [hsegE_len]; wr_omega
       have hsetV := list_set_take_seg (D := dstV) (seg := segV) (pos := pos) (t := t)
-        (by omega) (by omega)
+        (by wr_omega) (by wr_omega)
       have hsetE := list_set_take_seg (D := dstE) (seg := segE) (pos := pos) (t := t)
-        (by omega) (by omega)
-      have hgv := hsegV_get t (by omega)
-      have hge := hsegE_get t (by omega)
-      have he_lt' := hrev_lt t (by omega)
-      have haddrV : pSV + loV + lenE - t = pSV + (loV + lenE - t) := by omega
-      have haddrE : pSE + loE + lenE - 1 - t = pSE + (loE + lenE - 1 - t) := by omega
+        (by wr_omega) (by wr_omega)
+      have hgv := hsegV_get t (by wr_omega)
+      have hge := hsegE_get t (by wr_omega)
+      have he_lt' := hrev_lt t (by wr_omega)
+      have haddrV : pSV + loV + lenE - t = pSV + (loV + lenE - t) := by wr_omega
+      have haddrE : pSE + loE + lenE - 1 - t = pSE + (loE + lenE - 1 - t) := by wr_omega
       sep_step -- mem[dstV + pos + t] := mem[srcV + loV + lenE - t]
       rw [← hgv, hsetV]
       sep_step; subst e -- e := mem[srcE + loE + lenE - 1 - t]
@@ -343,32 +343,32 @@ theorem appendHorizEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2
   let eIdx := row * (2 * Q - 1) + cMin
   let lenE := (gE eIdx).length
   have heIdx_lt : eIdx < nH := by
-    have h1 : (row + 1) * (2 * Q - 1) ≤ Q * (2 * Q - 1) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (row + 1) * (2 * Q - 1) ≤ Q * (2 * Q - 1) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (row + 1) * (2 * Q - 1) = row * (2 * Q - 1) + (2 * Q - 1) := by ring
-    omega
+    wr_omega
   have hbtIdx_lt : row * (2 * Q) + startCol < bt.length := by
     rw [hbtl]
-    have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (row + 1) * (2 * Q) = row * (2 * Q) + 2 * Q := by ring
-    omega
+    wr_omega
   have hOlenV : (offsets nH gV).length = nH + 1 := length_offsets nH gV
   have hOlenE : (offsets nH gE).length = nH + 1 := length_offsets nH gE
   have hBlenV : (targets nH gV).length = start gV nH := length_targets nH gV
   have hBlenE : (targets nH gE).length = start gE nH := length_targets nH gE
   have hstV_le : start gV eIdx + lenE + 1 ≤ start gV nH := by
-    have := start_mono gV (show eIdx + 1 ≤ nH by omega)
-    rw [start_succ, hgvLen] at this; omega
+    have := start_mono gV (show eIdx + 1 ≤ nH by wr_omega)
+    rw [start_succ, hgvLen] at this; wr_omega
   have hstE_le : start gE eIdx + lenE ≤ start gE nH := by
-    have := start_mono gE (show eIdx + 1 ≤ nH by omega)
+    have := start_mono gE (show eIdx + 1 ≤ nH by wr_omega)
     rw [start_succ] at this; exact this
-  have hloV_eq : (offsets nH gV)[eIdx]'(by omega) = start gV eIdx := by
-    have := offsets_getD (n := nH) gV (by omega : eIdx ≤ nH)
+  have hloV_eq : (offsets nH gV)[eIdx]'(by wr_omega) = start gV eIdx := by
+    have := offsets_getD (n := nH) gV (by wr_omega : eIdx ≤ nH)
     rwa [List.getD_eq_getElem] at this
-  have hloE_eq : (offsets nH gE)[eIdx]'(by omega) = start gE eIdx := by
-    have := offsets_getD (n := nH) gE (by omega : eIdx ≤ nH)
+  have hloE_eq : (offsets nH gE)[eIdx]'(by wr_omega) = start gE eIdx := by
+    have := offsets_getD (n := nH) gE (by wr_omega : eIdx ≤ nH)
     rwa [List.getD_eq_getElem] at this
-  have hhiE_eq : (offsets nH gE)[eIdx + 1]'(by omega) = start gE eIdx + lenE := by
-    have := offsets_getD (n := nH) gE (by omega : eIdx + 1 ≤ nH)
+  have hhiE_eq : (offsets nH gE)[eIdx + 1]'(by wr_omega) = start gE eIdx + lenE := by
+    have := offsets_getD (n := nH) gE (by wr_omega : eIdx + 1 ≤ nH)
     rw [List.getD_eq_getElem, start_succ] at this; exact this
   have hsegV_eq : ((targets nH gV).drop (start gV eIdx)).take (lenE + 1) = gV eIdx :=
     targets_drop_take_add_one heIdx_lt hgvLen
@@ -382,7 +382,7 @@ theorem appendHorizEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2
     (List.getD_eq_getElem _ _ hbtIdx_lt).symm
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   have hpVH' : pVH + start gV nH < 2 ^ w := hpVH
   have hpHE' : pHE + start gE nH < 2 ^ w := hpHE
   have hadjV : Assn.adj pOH pVH nH gV =
@@ -403,7 +403,7 @@ theorem appendHorizEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2
   sep_step -- return pos
   simp only [Assn.adj]
   sep_entail
-  clear * -; dsimp only [appendOrientedSegCost, lenE, eIdx]; omega
+  clear * -; dsimp only [appendOrientedSegCost, lenE, eIdx]; wr_omega
 
 /-- Word-RAM procedure `appendVertEdge`: looks up vertical wall edge-path
 `(rMin, col) ↔ (rMin + 1, col)` oriented from `(startRow, col)` and delegates to `appP`
@@ -479,32 +479,32 @@ theorem appendVertEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2 
   let eIdx := rMin * (2 * Q) + col
   let lenE := (gE eIdx).length
   have heIdx_lt : eIdx < nV := by
-    have h1 : (rMin + 1) * (2 * Q) ≤ (Q - 1) * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (rMin + 1) * (2 * Q) ≤ (Q - 1) * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (rMin + 1) * (2 * Q) = rMin * (2 * Q) + 2 * Q := by ring
-    omega
+    wr_omega
   have hbtIdx_lt : startRow * (2 * Q) + col < bt.length := by
     rw [hbtl]
-    have h1 : (startRow + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (startRow + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (startRow + 1) * (2 * Q) = startRow * (2 * Q) + 2 * Q := by ring
-    omega
+    wr_omega
   have hOlenV : (offsets nV gV).length = nV + 1 := length_offsets nV gV
   have hOlenE : (offsets nV gE).length = nV + 1 := length_offsets nV gE
   have hBlenV : (targets nV gV).length = start gV nV := length_targets nV gV
   have hBlenE : (targets nV gE).length = start gE nV := length_targets nV gE
   have hstV_le : start gV eIdx + lenE + 1 ≤ start gV nV := by
-    have := start_mono gV (show eIdx + 1 ≤ nV by omega)
-    rw [start_succ, hgvLen] at this; omega
+    have := start_mono gV (show eIdx + 1 ≤ nV by wr_omega)
+    rw [start_succ, hgvLen] at this; wr_omega
   have hstE_le : start gE eIdx + lenE ≤ start gE nV := by
-    have := start_mono gE (show eIdx + 1 ≤ nV by omega)
+    have := start_mono gE (show eIdx + 1 ≤ nV by wr_omega)
     rw [start_succ] at this; exact this
-  have hloV_eq : (offsets nV gV)[eIdx]'(by omega) = start gV eIdx := by
-    have := offsets_getD (n := nV) gV (by omega : eIdx ≤ nV)
+  have hloV_eq : (offsets nV gV)[eIdx]'(by wr_omega) = start gV eIdx := by
+    have := offsets_getD (n := nV) gV (by wr_omega : eIdx ≤ nV)
     rwa [List.getD_eq_getElem] at this
-  have hloE_eq : (offsets nV gE)[eIdx]'(by omega) = start gE eIdx := by
-    have := offsets_getD (n := nV) gE (by omega : eIdx ≤ nV)
+  have hloE_eq : (offsets nV gE)[eIdx]'(by wr_omega) = start gE eIdx := by
+    have := offsets_getD (n := nV) gE (by wr_omega : eIdx ≤ nV)
     rwa [List.getD_eq_getElem] at this
-  have hhiE_eq : (offsets nV gE)[eIdx + 1]'(by omega) = start gE eIdx + lenE := by
-    have := offsets_getD (n := nV) gE (by omega : eIdx + 1 ≤ nV)
+  have hhiE_eq : (offsets nV gE)[eIdx + 1]'(by wr_omega) = start gE eIdx + lenE := by
+    have := offsets_getD (n := nV) gE (by wr_omega : eIdx + 1 ≤ nV)
     rw [List.getD_eq_getElem, start_succ] at this; exact this
   have hsegV_eq : ((targets nV gV).drop (start gV eIdx)).take (lenE + 1) = gV eIdx :=
     targets_drop_take_add_one heIdx_lt hgvLen
@@ -518,7 +518,7 @@ theorem appendVertEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2 
     (List.getD_eq_getElem _ _ hbtIdx_lt).symm
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   have hpVV' : pVV + start gV nV < 2 ^ w := hpVV
   have hpVE' : pVE + start gE nV < 2 ^ w := hpVE
   have hadjV : Assn.adj pOV pVV nV gV =
@@ -539,7 +539,7 @@ theorem appendVertEdge_meets {w : ℕ} {p : Program} {f appP : ℕ} (hw : 1 < 2 
   sep_step -- return pos
   simp only [Assn.adj]
   sep_entail
-  clear * -; dsimp only [appendOrientedSegCost, lenE, eIdx]; omega
+  clear * -; dsimp only [appendOrientedSegCost, lenE, eIdx]; wr_omega
 
 /-! ## 4. `readCoreEdge`: O(1) lookup of the core cell `i_core` -/
 
@@ -607,52 +607,52 @@ theorem readCoreEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   have hgePos' : 0 < lenE := hgePos
   have hgvLen' : (gV eIdx).length = lenE + 1 := hgvLen
   have heIdx_lt : eIdx < nH := by
-    have h1 : (row + 1) * (2 * Q - 1) ≤ Q * (2 * Q - 1) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (row + 1) * (2 * Q - 1) ≤ Q * (2 * Q - 1) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (row + 1) * (2 * Q - 1) = row * (2 * Q - 1) + (2 * Q - 1) := by ring
-    omega
+    wr_omega
   have hbtIdx_lt : row * (2 * Q) + col < bt.length := by
     rw [hbtl]
-    have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (row + 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (row + 1) * (2 * Q) = row * (2 * Q) + 2 * Q := by ring
-    omega
+    wr_omega
   have hOlenV : (offsets nH gV).length = nH + 1 := length_offsets nH gV
   have hOlenE : (offsets nH gE).length = nH + 1 := length_offsets nH gE
   have hBlenV : (targets nH gV).length = start gV nH := length_targets nH gV
   have hBlenE : (targets nH gE).length = start gE nH := length_targets nH gE
   have hstV_le : start gV eIdx + lenE + 1 ≤ start gV nH := by
-    have := start_mono gV (show eIdx + 1 ≤ nH by omega)
-    rw [start_succ, hgvLen'] at this; omega
+    have := start_mono gV (show eIdx + 1 ≤ nH by wr_omega)
+    rw [start_succ, hgvLen'] at this; wr_omega
   have hstE_le : start gE eIdx + lenE ≤ start gE nH := by
-    have := start_mono gE (show eIdx + 1 ≤ nH by omega)
+    have := start_mono gE (show eIdx + 1 ≤ nH by wr_omega)
     rw [start_succ] at this; exact this
   have hpHE' : pHE + start gE nH < 2 ^ w := hpHE
-  have hloV_eq : (offsets nH gV)[eIdx]'(by omega) = start gV eIdx := by
-    have := offsets_getD (n := nH) gV (by omega : eIdx ≤ nH)
+  have hloV_eq : (offsets nH gV)[eIdx]'(by wr_omega) = start gV eIdx := by
+    have := offsets_getD (n := nH) gV (by wr_omega : eIdx ≤ nH)
     rwa [List.getD_eq_getElem] at this
-  have hloE_eq : (offsets nH gE)[eIdx]'(by omega) = start gE eIdx := by
-    have := offsets_getD (n := nH) gE (by omega : eIdx ≤ nH)
+  have hloE_eq : (offsets nH gE)[eIdx]'(by wr_omega) = start gE eIdx := by
+    have := offsets_getD (n := nH) gE (by wr_omega : eIdx ≤ nH)
     rwa [List.getD_eq_getElem] at this
-  have hhiE_eq : (offsets nH gE)[eIdx + 1]'(by omega) = start gE eIdx + lenE := by
-    have := offsets_getD (n := nH) gE (by omega : eIdx + 1 ≤ nH)
+  have hhiE_eq : (offsets nH gE)[eIdx + 1]'(by wr_omega) = start gE eIdx + lenE := by
+    have := offsets_getD (n := nH) gE (by wr_omega : eIdx + 1 ≤ nH)
     rw [List.getD_eq_getElem, start_succ] at this; exact this
-  have hv0_eq : (targets nH gV)[start gV eIdx]'(by omega) = (gV eIdx).headD 0 := by
-    have hgd := targets_getD (n := nH) (G := gV) heIdx_lt (show 0 < (gV eIdx).length by omega)
-    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hgd
-    rw [hgd, List.headD_eq_getD, List.getD_eq_getElem _ _ (by omega)]
-  have he0_eq : (targets nH gE)[start gE eIdx]'(by omega) = (gE eIdx)[0]'hgePos' := by
+  have hv0_eq : (targets nH gV)[start gV eIdx]'(by wr_omega) = (gV eIdx).headD 0 := by
+    have hgd := targets_getD (n := nH) (G := gV) heIdx_lt (show 0 < (gV eIdx).length by wr_omega)
+    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hgd
+    rw [hgd, List.headD_eq_getD, List.getD_eq_getElem _ _ (by wr_omega)]
+  have he0_eq : (targets nH gE)[start gE eIdx]'(by wr_omega) = (gE eIdx)[0]'hgePos' := by
     have hgd := targets_getD (n := nH) (G := gE) heIdx_lt hgePos'
-    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hgePos'] at hgd
+    rw [Nat.add_zero, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hgePos'] at hgd
     exact hgd
-  have helast_eq : (targets nH gE)[start gE eIdx + lenE - 1]'(by omega) = (gE eIdx)[lenE - 1]'(by omega) := by
-    have hgd := targets_getD (n := nH) (G := gE) heIdx_lt (show lenE - 1 < (gE eIdx).length by omega)
-    have hadd : start gE eIdx + (lenE - 1) = start gE eIdx + lenE - 1 := by omega
-    rw [hadd, List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hgd
+  have helast_eq : (targets nH gE)[start gE eIdx + lenE - 1]'(by wr_omega) = (gE eIdx)[lenE - 1]'(by wr_omega) := by
+    have hgd := targets_getD (n := nH) (G := gE) heIdx_lt (show lenE - 1 < (gE eIdx).length by wr_omega)
+    have hadd : start gE eIdx + (lenE - 1) = start gE eIdx + lenE - 1 := by wr_omega
+    rw [hadd, List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hgd
     exact hgd
   have hbt_get : bt[row * (2 * Q) + col]'hbtIdx_lt = bt.getD (row * (2 * Q) + col) 0 :=
     (List.getD_eq_getElem _ _ hbtIdx_lt).symm
   have h2Q_lt : 2 * Q < 2 ^ w := by
     have : 2 * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ hQ2
-    omega
+    wr_omega
   have hpVH' : pVH + start gV nH < 2 ^ w := hpVH
   have hpHE' : pHE + start gE nH < 2 ^ w := hpHE
   have hadjV : Assn.adj pOH pVH nH gV =
@@ -668,12 +668,12 @@ theorem readCoreEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_step; subst hiE; rw [hhiE_eq]
   sep_step; subst startV; rw [hbt_get]
   sep_step -- if mem[vh + loV] == startV
-  · have hfwd : (gV eIdx).headD 0 = bt.getD (row * (2 * Q) + col) 0 := by rw [← hv0_eq]; omega
+  · have hfwd : (gV eIdx).headD 0 = bt.getD (row * (2 * Q) + col) 0 := by rw [← hv0_eq]; wr_omega
     have hm0 := heMem _ (List.getElem_mem hgePos')
     have hhead_eq : (orientSegE (gV eIdx) (gE eIdx) eMap (bt.getD (row * (2 * Q) + col) 0)).headD 0 =
         eMap.getD ((gE eIdx)[0]'hgePos') 0 := by
       simp only [orientSegE, hfwd, ↓reduceIte, List.headD_eq_getD]
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map]
     sep_step; subst eG; rw [he0_eq]
     sep_step; subst eComp
     rw [(List.getD_eq_getElem eMap 0 hm0.1).symm]
@@ -681,15 +681,15 @@ theorem readCoreEdge_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     rw [(List.getD_eq_getElem eToCell 0 hm0.2).symm, ← hhead_eq]
     sep_step -- return res
     simp only [Assn.adj]; sep_entail
-  · have hrev : (gV eIdx).headD 0 ≠ bt.getD (row * (2 * Q) + col) 0 := by rw [← hv0_eq]; omega
-    have hml := heMem _ (List.getElem_mem (show lenE - 1 < (gE eIdx).length by omega))
+  · have hrev : (gV eIdx).headD 0 ≠ bt.getD (row * (2 * Q) + col) 0 := by rw [← hv0_eq]; wr_omega
+    have hml := heMem _ (List.getElem_mem (show lenE - 1 < (gE eIdx).length by wr_omega))
     have hhead_eq : (orientSegE (gV eIdx) (gE eIdx) eMap (bt.getD (row * (2 * Q) + col) 0)).headD 0 =
-        eMap.getD ((gE eIdx)[lenE - 1]'(by omega)) 0 := by
+        eMap.getD ((gE eIdx)[lenE - 1]'(by wr_omega)) 0 := by
       unfold orientSegE
-      rw [if_neg hrev, List.headD_eq_getD, List.getD_eq_getElem _ _ (by simp; omega),
+      rw [if_neg hrev, List.headD_eq_getD, List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_map, List.getElem_reverse]
       simp [lenE]
-    have haddr : pHE + (start gE eIdx + lenE) - 1 = pHE + (start gE eIdx + lenE - 1) := by omega
+    have haddr : pHE + (start gE eIdx + lenE) - 1 = pHE + (start gE eIdx + lenE - 1) := by wr_omega
     sep_step; subst eG; rw [helast_eq]
     sep_step; subst eComp
     rw [(List.getD_eq_getElem eMap 0 hml.1).symm]

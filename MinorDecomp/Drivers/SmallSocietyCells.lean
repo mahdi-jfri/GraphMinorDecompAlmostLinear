@@ -71,7 +71,7 @@ private theorem encoded_list_drop {xs l rest : List ℕ} {i : ℕ}
     xs.drop (i + 1 + l.length) = rest := by
   have he : i + 1 + l.length = i + (encList l).length := by
     simp only [encList, List.length_cons]
-    omega
+    wr_omega
   rw [he, ← List.drop_drop, h]
   simp
 
@@ -80,9 +80,9 @@ theorem checkedCellEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
     checkedCellEndOffset xs i = e ↔
       ∃ c : Cell, ∃ suffix : List ℕ, xs.drop i = c.encode ++ suffix ∧
         e = i + c.encode.length := by
-  set p := checkedListEndOffset xs i
-  set v := checkedListEndOffset xs p
-  set z := checkedListEndOffset xs v
+  wr_set p := checkedListEndOffset xs i
+  wr_set v := checkedListEndOffset xs p
+  wr_set z := checkedListEndOffset xs v
   change (if p ≠ 0 ∧ v ≠ 0 ∧ z ≠ 0 ∧ z < xs.length then z + 1 else 0) = e ↔ _
   constructor
   · intro h
@@ -101,34 +101,34 @@ theorem checkedCellEndOffset_eq_iff {xs : List ℕ} {i e : ℕ} (he : e ≠ 0) :
       · rw [hp, ← hrp, ← hrv, ← hre]
         simp [Cell.encode, List.append_assoc]
       · simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-        omega
+        wr_omega
     · exact False.elim (he h.symm)
   · rintro ⟨c, suffix, hc, hend⟩
     have hp : xs.drop i = encList c.ports ++
         (encList c.verts ++ (encList c.edges ++ (c.face :: suffix))) := by
       simpa [Cell.encode, List.append_assoc] using hc
     have ep : p = i + 1 + c.ports.length :=
-      (checkedListEndOffset_eq_iff (by omega)).mpr ⟨_, _, hp, rfl⟩
+      (checkedListEndOffset_eq_iff (by wr_omega)).mpr ⟨_, _, hp, rfl⟩
     have hv : xs.drop p = encList c.verts ++ (encList c.edges ++ (c.face :: suffix)) := by
       rw [ep]
       exact encoded_list_drop hp
     have ev : v = p + 1 + c.verts.length :=
-      (checkedListEndOffset_eq_iff (by omega)).mpr ⟨_, _, hv, rfl⟩
+      (checkedListEndOffset_eq_iff (by wr_omega)).mpr ⟨_, _, hv, rfl⟩
     have hz : xs.drop v = encList c.edges ++ (c.face :: suffix) := by
       rw [ev]
       exact encoded_list_drop hv
     have ez : z = v + 1 + c.edges.length :=
-      (checkedListEndOffset_eq_iff (by omega)).mpr ⟨_, _, hz, rfl⟩
+      (checkedListEndOffset_eq_iff (by wr_omega)).mpr ⟨_, _, hz, rfl⟩
     have hzTail : xs.drop z = c.face :: suffix := by
       rw [ez]
       exact encoded_list_drop hz
     have hlen := congrArg List.length hzTail
     simp only [List.length_drop, List.length_cons] at hlen
     have hbound : p ≠ 0 ∧ v ≠ 0 ∧ z ≠ 0 ∧ z < xs.length :=
-      ⟨by omega, by omega, by omega, by omega⟩
+      ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
     split
     · simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil] at hend
-      omega
+      wr_omega
     · contradiction
 
 /-- Check that a listed edge exists and both its endpoints occur in the cell's vertex list. -/
@@ -171,7 +171,7 @@ theorem findResult_lt_iff_mem (xs : List ℕ) (v r : ℕ)
   · intro hm
     obtain ⟨i, hi, hval⟩ := List.mem_iff_getElem.mp hm
     by_contra! h
-    exact hb i (by omega) ((List.getD_eq_getElem _ _ hi).trans hval)
+    exact hb i (by wr_omega) ((List.getD_eq_getElem _ _ hi).trans hval)
 
 /-- Checking the actual two input endpoints works for loops and parallel edges as well. -/
 theorem checkedCellEdge_meets {w : ℕ} {p : Program} {f findWord : ℕ}
@@ -183,10 +183,10 @@ theorem checkedCellEdge_meets {w : ℕ} {p : Program} {f findWord : ℕ}
   sep_step
   · sep_step
     have hl : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
-    have hU : (edgeCells G.edges)[j + j]'(by omega) = (G.edge ⟨j, hcond⟩).1 := by
+    have hU : (edgeCells G.edges)[j + j]'(by wr_omega) = (G.edge ⟨j, hcond⟩).1 := by
       rw [edgeCells_getElem_fst hcond, List.getD_eq_getElem _ _ hcond]
       rfl
-    have hV : (edgeCells G.edges)[j + j + 1]'(by omega) = (G.edge ⟨j, hcond⟩).2 := by
+    have hV : (edgeCells G.edges)[j + j + 1]'(by wr_omega) = (G.edge ⟨j, hcond⟩).2 := by
       rw [edgeCells_getElem_snd hcond, List.getD_eq_getElem _ _ hcond]
       rfl
     sep_step
@@ -205,7 +205,7 @@ theorem checkedCellEdge_meets {w : ℕ} {p : Program} {f findWord : ℕ}
       exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨hcond, h⟩⟩
     sep_run
     all_goals rw [he]
-    all_goals omega
+    all_goals wr_omega
   · sep_run
     simp [CellContainsEdge, Nat.not_lt.mpr hcond]
 
@@ -247,24 +247,24 @@ theorem checkedCellEdges_meets {w : ℕ} {p : Program} {f edgeTest : ℕ}
     sep_step from (G, C.verts, C.edges[i]) with _ hbit hcorrect
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (C.edges.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (C.edges.length : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ 40 * C.verts.length + 230 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by
         have := hcorrect.mpr (hall _ (List.getElem_mem hhi))
-        omega⟩
+        wr_omega⟩
     · sep_run
       intro t ht
-      rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 t hlt
       · rw [List.getD_eq_getElem _ _ hhi]
-        exact hcorrect.mp (by omega)
+        exact hcorrect.mp (by wr_omega)
   · sep_run
     refine ⟨fun _ j hj => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hj
-    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by omega)
+    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by wr_omega)
 
 /-- Test that each entry of the first array occurs in the second array. -/
 wram_def checkedListSubset (findWord : ℕ) (a, n, b, m) {
@@ -303,24 +303,24 @@ theorem checkedListSubset_meets {w : ℕ} {p : Program} {f findWord : ℕ}
     have hmem := findResult_lt_iff_mem _ _ _ hbefore hat
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (xs.length : ℤ) - i := by omega
+      · have hd : (1 : ℤ) ≤ (xs.length : ℤ) - i := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd
           (show (0 : ℤ) ≤ 20 * ys.length + 80 by positivity)
         push_cast
-        linarith only [hm]
-      exact ⟨fun he => by omega, fun hall => by
+        wr_linarith only [hm]
+      exact ⟨fun he => by wr_omega, fun hall => by
         have := hmem.mpr (hall _ (List.getElem_mem hhi))
-        omega⟩
+        wr_omega⟩
     · sep_run
       intro t ht
-      rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 t hlt
       · rw [List.getD_eq_getElem _ _ hhi]
-        exact hmem.mp (by omega)
+        exact hmem.mp (by wr_omega)
   · sep_run
     refine ⟨fun _ x hx => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
-    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by omega)
+    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by wr_omega)
 
 /-- Reject a cell vertex number outside the graph. Repeated entries are allowed. -/
 wram_def checkedAllBelow (a, n, cap) {
@@ -348,14 +348,14 @@ theorem checkedAllBelow_meets {w : ℕ} {p : Program} {f : ℕ}
       20 * (xs.length - i) + 5, [Assn.list a xs]⟩)
   · sep_run
     · intro t ht
-      rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 t hlt
       · rwa [List.getD_eq_getElem _ _ hhi]
-    · exact ⟨fun he => by omega, fun hall => False.elim
+    · exact ⟨fun he => by wr_omega, fun hall => False.elim
         ((Nat.not_lt.mpr hcond) (hall _ (List.getElem_mem hhi)))⟩
   · sep_run
     refine ⟨fun _ x hx => ?_, fun _ => rfl⟩
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hx
-    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by omega)
+    simpa only [List.getD_eq_getElem _ _ hi] using hinv_1 i (by wr_omega)
 
 end MinorDecomp

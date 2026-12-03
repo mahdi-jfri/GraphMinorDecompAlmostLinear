@@ -69,7 +69,7 @@ private lemma l131CollExtBytes_add_rem_le (R : SurfaceRendition) (side : List �
       ((R.cells.drop k).flatMap Cell.encode).length = (R.cells.flatMap Cell.encode).length := by
     rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
   unfold surfCellsRemBytes
-  omega
+  wr_omega
 
 private lemma l131CollExtCell_encode (M : Map) (side : List ℕ) (c : Cell) :
     (l131CollExtCell M side c).encode =
@@ -173,7 +173,7 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
   have hRlen : R.encode.length = 1 + 4 * F + 1 + (R.cells.flatMap Cell.encode).length :=
     surfaceRendition_encode_length R
   have hR_off0 : 1 + F + F + F + F + 1 = surfCellEncOffset R 0 := by
-    simp [surfCellEncOffset]; omega
+    simp [surfCellEncOffset]; wr_omega
   sep_step; try subst rPos
   sep_step; try subst rPos
   sep_step; try subst rPos
@@ -208,7 +208,7 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
       Assn.list pBody (pref ++ l131CollExtBytes R side i),
       Assn.free (pBody + (pref.length + (l131CollExtBytes R side i).length))
         (rem - (l131CollExtBytes R side i).length)]⟩) with st
-  · have hi : i < R.cells.length := by omega
+  · have hi : i < R.cells.length := by wr_omega
     let c := R.cells[i]'hi
     have hface_lt : c.face < F := hfaces c (List.getElem_mem hi)
     obtain ⟨hpos3_eq, hpos3_le, hpLen_g, hvLen_g, heLen_g, hface_g, hbody_sl⟩ :=
@@ -222,11 +222,11 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
     have hbound := l131CollExtBytes_add_rem_le R side i
     have hc_len : c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 :=
       cell_encode_length c
-    have hpos0_lt : surfCellEncOffset R i < R.encode.length := by omega
-    have hpos1_lt : surfCellEncOffset R i + 1 + c.ports.length < R.encode.length := by omega
-    have hpos2_lt : surfCellEncOffset R i + 1 + c.ports.length + 1 + c.verts.length < R.encode.length := by omega
+    have hpos0_lt : surfCellEncOffset R i < R.encode.length := by wr_omega
+    have hpos1_lt : surfCellEncOffset R i + 1 + c.ports.length < R.encode.length := by wr_omega
+    have hpos2_lt : surfCellEncOffset R i + 1 + c.ports.length + 1 + c.verts.length < R.encode.length := by wr_omega
     have hpos3_lt : surfCellEncOffset R i + 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length <
-        R.encode.length := by omega
+        R.encode.length := by wr_omega
     have hpLen_e : R.encode[surfCellEncOffset R i]'hpos0_lt = c.ports.length := by
       rw [← List.getD_eq_getElem _ _ hpos0_lt]; exact hpLen_g
     have hvLen_e : R.encode[surfCellEncOffset R i + 1 + c.ports.length]'hpos1_lt = c.verts.length := by
@@ -237,10 +237,10 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
     have hface_e : R.encode[surfCellEncOffset R i + 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length]'hpos3_lt =
         c.face := by
       rw [← List.getD_eq_getElem _ _ hpos3_lt]; exact hface_g
-    have hside_e : side[c.face]'(by omega) = side.getD c.face 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hotn_e : otn[c.face]'(by omega) = otn.getD c.face 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hside_e : side[c.face]'(by wr_omega) = side.getD c.face 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hotn_e : otn[c.face]'(by wr_omega) = otn.getD c.face 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; (try subst pLen); rw [hpLen_e]
     sep_step; try subst vOff
     sep_step; try subst vOff
@@ -270,9 +270,9 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
       have hcur_l : (pref ++ l131CollExtBytes R side i).length = pref.length + (l131CollExtBytes R side i).length :=
         List.length_append
       have hbody_len : surfCellEncOffset R i + 1 + c.ports.length + 1 + c.verts.length + 1 + c.edges.length -
-          surfCellEncOffset R i = c.ports.length + c.verts.length + c.edges.length + 3 := by omega
+          surfCellEncOffset R i = c.ports.length + c.verts.length + c.edges.length + 3 := by wr_omega
       have hcur_rem : c.ports.length + c.verts.length + c.edges.length + 4 ≤ rem - (l131CollExtBytes R side i).length := by
-        omega
+        wr_omega
       sep_step; try subst bodyLen
       rw [hbody_len]
       rw [← hcur_l]
@@ -283,7 +283,7 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
       have hsl_len : ((R.encode.drop (surfCellEncOffset R i)).take
           (c.ports.length + c.verts.length + c.edges.length + 3)).length =
           c.ports.length + c.verts.length + c.edges.length + 3 := by
-        simp; omega
+        simp; wr_omega
       have hafter_l : (pref ++ l131CollExtBytes R side i ++
           (R.encode.drop (surfCellEncOffset R i)).take
             (c.ports.length + c.verts.length + c.edges.length + 3)).length =
@@ -298,9 +298,9 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
             (rem - (l131CollExtBytes R side (i + 1)).length) := by
         have hsub : rem - (l131CollExtBytes R side i).length -
             (c.ports.length + c.verts.length + c.edges.length + 3) =
-            1 + (rem - (l131CollExtBytes R side (i + 1)).length) := by omega
+            1 + (rem - (l131CollExtBytes R side (i + 1)).length) := by wr_omega
         rw [hsub, Assn.free_add', Assn.free_succ, Assn.free_zero, mul_one]
-        congr 2; omega
+        congr 2; wr_omega
       sep_apply hsp1
       sep_step -- reassociate `;;` before `newFace := mem[pOTN + oldFace]`
       sep_step; (try subst newFace); rw [hotn_e]
@@ -333,7 +333,7 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
         have h : ∀ l : List Cell, l.length ≤ (l.flatMap Cell.encode).length := fun l => by
           induction l with
           | nil => simp
-          | cons a t ih => simp [cell_encode_length]; omega
+          | cons a t ih => simp [cell_encode_length]; wr_omega
         exact h R.cells
       sep_step -- reassociate `;;` before `pos := pos + 1`
       sep_step -- pos := pos + 1
@@ -341,8 +341,8 @@ public theorem filterEmitExtCells_meets {w : ℕ} {p : Program} {f copyRawP : �
       dsimp only [copyRawToFreeCost]
       have hpos_eq : (pref ++ l131CollExtBytes R side i).length +
           (c.ports.length + c.verts.length + c.edges.length + 3) + 1 =
-          pref.length + (l131CollExtBytes R side (i + 1)).length := by omega
-      have hcnt_eq : 1 + (l131CollExtPref R side i).length + 1 = 1 + (l131CollExtPref R side (i + 1)).length := by omega
+          pref.length + (l131CollExtBytes R side (i + 1)).length := by wr_omega
+      have hcnt_eq : 1 + (l131CollExtPref R side i).length + 1 = 1 + (l131CollExtPref R side (i + 1)).length := by wr_omega
       sep_step -- rPos := fOff + 1
     · -- Case `side.getD c.face 0 ≠ 1`: skip cell `c`
       have hs0 : (side.getD c.face 0 == 1) = false := beq_false_of_ne hcond

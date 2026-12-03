@@ -39,7 +39,7 @@ theorem flatCompOff_memory_block {G : Graph} {X : Set ℕ} {c : ℕ}
       Assn.block (h + G.n + (c + 1)) (G.n - c) = Assn.block (h + G.n) (G.n + 1) := by
     rw [← Assn.block_add]
     congr 1
-    omega
+    wr_omega
   have hnb : Assn.block (h + G.n + G.n + 1) (start N c) *
       Assn.block (h + G.n + G.n + 1 + start N c) (G.m + G.m - start N c) =
       Assn.block (h + G.n + G.n + 1) (G.m + G.m) := by
@@ -51,13 +51,13 @@ theorem flatCompOff_memory_block {G : Graph} {X : Set ℕ} {c : ℕ}
       Assn.block (h + G.n + G.n + 1 + (G.m + G.m)) (G.n + G.n + 1) =
       Assn.block h (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1) := by
     rw [← Assn.block_add,
-      show h + G.n + G.n + 1 = h + (G.n + (G.n + 1)) by omega,
+      show h + G.n + G.n + 1 = h + (G.n + (G.n + 1)) by wr_omega,
       ← Assn.block_add,
       show h + (G.n + (G.n + 1)) + (G.m + G.m) =
-        h + (G.n + (G.n + 1) + (G.m + G.m)) by omega,
+        h + (G.n + (G.n + 1) + (G.m + G.m)) by wr_omega,
       ← Assn.block_add]
     congr 1
-    omega
+    wr_omega
   sep_apply hjoin
   sep_entail
 

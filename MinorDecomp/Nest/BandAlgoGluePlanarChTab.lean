@@ -101,7 +101,7 @@ public theorem lpFilterSphereChTab_meets {w : ℕ} {p : Program} {fn remapRow : 
   sep_enter x with hfaL hfbL hsdL hchL hfaF hfbF hchF hpFA hpFB hpSd hpOT hpCh hqCh h10w hw
   rcases x with ⟨cells, faceAs, faceBs, side, otn, chTab⟩
   dsimp only [lpFilterSphereChTabCost] at *
-  set nc := cells.length with hnc
+  wr_set nc := cells.length with hnc
   sep_step
   sep_apply (show Assn.free qChTab (10 * nc) = Assn.list qChTab (List.replicate (10 * nc) 0)
     from rfl)
@@ -115,26 +115,26 @@ public theorem lpFilterSphereChTab_meets {w : ℕ} {p : Program} {fn remapRow : 
       Assn.list pSide side, Assn.list pOTN otn, Assn.list pChTab chTab,
       Assn.list qChTab (CT ++ List.replicate (10 * nc - 10 * R.length) 0)]⟩)
     with ⟨fA0, fB0, sA0, sB0, u0⟩
-  · have hi : i < nc := by omega
-    set R := lpSphereRecsPref cells faceAs faceBs side otn chTab i with hRdef
-    set CT := (R.map (·.2.2)).flatten with hCTdef
-    have hfa_lt : faceAs[i]'(by omega) < otn.length := hfaF _ (List.getElem_mem _)
-    have hfb_lt : faceBs[i]'(by omega) < otn.length := hfbF _ (List.getElem_mem _)
+  · have hi : i < nc := by wr_omega
+    wr_set R := lpSphereRecsPref cells faceAs faceBs side otn chTab i with hRdef
+    wr_set CT := (R.map (·.2.2)).flatten with hCTdef
+    have hfa_lt : faceAs[i]'(by wr_omega) < otn.length := hfaF _ (List.getElem_mem _)
+    have hfb_lt : faceBs[i]'(by wr_omega) < otn.length := hfbF _ (List.getElem_mem _)
     have hRL : R.length ≤ i := lpSphereRecsPref_length_le cells faceAs faceBs side otn chTab i
     have hCTL : CT.length = 10 * R.length :=
-      lpSphereRecsPref_chTab_length cells faceAs faceBs side otn chTab (by omega)
-    have hgfa : faceAs.getD i 0 = faceAs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    have hgfb : faceBs.getD i 0 = faceBs[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+      lpSphereRecsPref_chTab_length cells faceAs faceBs side otn chTab (by wr_omega)
+    have hgfa : faceAs.getD i 0 = faceAs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    have hgfb : faceBs.getD i 0 = faceBs[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     sep_step; sep_step; sep_step; sep_step; sep_step
     · sep_step
       · have hsA1 : side.getD (faceAs.getD i 0) 0 = 1 := by
-          rw [hgfa, List.getD_eq_getElem _ _ (by omega)]; omega
+          rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
         have hsB1 : side.getD (faceBs.getD i 0) 0 = 1 := by
-          rw [hgfb, List.getD_eq_getElem _ _ (by omega)]; omega
+          rw [hgfb, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
         have hgc : cells.getD i emptyCell = cells[i] := List.getD_eq_getElem _ _ hi
-        set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
+        wr_set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
           otn.getD (faceAs.getD i 0) 0⟩
-        set row' := lpRemapRow10 otn chTab i
+        wr_set row' := lpRemapRow10 otn chTab i
         have hsome : lpSphereCellRec cells faceAs faceBs side otn chTab i =
             some (c', otn.getD (faceBs.getD i 0) 0, row') := by
           unfold lpSphereCellRec
@@ -146,13 +146,14 @@ public theorem lpFilterSphereChTab_meets {w : ℕ} {p : Program} {fn remapRow : 
             R.length + 1 := by rw [hR1]; simp
         have hCT1 : ((lpSphereRecsPref cells faceAs faceBs side otn chTab (i + 1)).map
             (·.2.2)).flatten = CT ++ row' := by rw [hR1]; simp [CT]
+        have hchF_i : ∀ z ∈ (chTab.drop (10 * i + 4)).take 6, z < otn.length := hchF i hi
         sep_step from (⟨chTab, i, otn, CT, R.length, 10 * nc - 10 * R.length⟩ : RemapChordRowInput)
-        rw [show 10 * nc - 10 * R.length - 10 = 10 * nc - 10 * (R.length + 1) by omega,
+        rw [show 10 * nc - 10 * R.length - 10 = 10 * nc - 10 * (R.length + 1) by wr_omega,
           ← hCT1, ← hRL1]
         dsimp only [lpRemapChordRowCost]
         sep_step
       · have hneB : side.getD (faceBs.getD i 0) 0 ≠ 1 := by
-          rw [hgfb, List.getD_eq_getElem _ _ (by omega), ← hsB]; omega
+          rw [hgfb, List.getD_eq_getElem _ _ (by wr_omega), ← hsB]; wr_omega
         have hnone : lpSphereCellRec cells faceAs faceBs side otn chTab i = none := by
           unfold lpSphereCellRec
           rw [ite_eq_right (by intro h; exact hneB (of_decide_eq_true h).2)]
@@ -161,7 +162,7 @@ public theorem lpFilterSphereChTab_meets {w : ℕ} {p : Program} {fn remapRow : 
         rw [hstay]
         sep_run
     · have hneA : side.getD (faceAs.getD i 0) 0 ≠ 1 := by
-        rw [hgfa, List.getD_eq_getElem _ _ (by omega), ← hsA]; omega
+        rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega), ← hsA]; wr_omega
       have hnone : lpSphereCellRec cells faceAs faceBs side otn chTab i = none := by
         unfold lpSphereCellRec
         rw [ite_eq_right (by intro h; exact hneA (of_decide_eq_true h).1)]

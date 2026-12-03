@@ -121,7 +121,7 @@ lemma mlLeafGCost_mono {c s : ℕ} (h : c ≤ s) : mlLeafGCost c ≤ mlLeafGCost
 lemma length_encode (H : Graph) : H.encode.length = H.m + H.m + 2 := by
   rw [Wram.encode_eq_cons, List.length_cons, List.length_cons, length_edgeCells]
   show 2 * H.edges.length + 1 + 1 = H.edges.length + H.edges.length + 2
-  omega
+  wr_omega
 
 /-- One leaf: copy it out (`mlPrep`), write its graph (`mlLeafG`), run Lemma 15.13 on it
 (`mlRun`) with the nodes moved by `oc`, write the tree edge from the root `0` to the node `oc + r`
@@ -224,7 +224,7 @@ theorem mlLeafRun_meets {w : ℕ} {p : Program} {f pr lg rn fl : ℕ}
     exact List.mem_of_mem_filter hv
   have hYlen : x.Y.length < x.s := by
     have := length_mlKeep_le x.rem x.i (x.Xs.getD x.i []) (x.Xs.getD x.i []).length
-    rw [hYdef]; omega
+    rw [hYdef]; wr_omega
   have hYn : ∀ v ∈ x.Y, v < x.G.n := fun v hv => hXn v (hYsub v hv)
   have hYnd : x.Y.Nodup := by
     rw [hYdef, mlKeep_length]; exact hnd.filter _
@@ -252,35 +252,35 @@ theorem mlLeafRun_meets {w : ℕ} {p : Program} {f pr lg rn fl : ℕ}
   sep_apply (Assn.list_append ge (mlLeafGraph x.N x.Y x.R).encode
     (List.replicate (2 * (x.s * x.s) + 2 - (2 + 2 * (mlLeafGraph x.N x.Y x.R).m)) 0))
   have hz := mlZ_mono (P := x.P) (s := x.s) (k := x.k) hYlen.le
-    (show (mlLeafGraph x.N x.Y x.R).m ≤ x.s * x.s by omega)
+    (show (mlLeafGraph x.N x.Y x.R).m ≤ x.s * x.s by wr_omega)
   sep_apply (assn_list_replicate_split W (mlZ x.Y.length (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k)
     (mlZ x.s (x.s * x.s) x.P x.s x.k)
     (mlZ x.s (x.s * x.s) x.P x.s x.k - mlZ x.Y.length (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k) 0
-    (by omega))
-  sep_apply (assn_list_replicate_split oe 2 x.Le (x.Le - 2) 0 (by omega))
+    (by wr_omega))
+  sep_apply (assn_list_replicate_split oe 2 x.Le (x.Le - 2) 0 (by wr_omega))
   rw [map_mlMk]
   sep_apply (Assn.list_append am (wsMarks x.Y.length (mlAdh x.Y x.R))
     (List.replicate (x.s - x.Y.length) 0))
   have hc2 : mlRunCost (mlLeafGraph x.N x.Y x.R).n (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k ≤
       mlRunCost x.s (x.s * x.s) x.P x.s x.k :=
-    mlRunCost_mono hYlen.le (show (mlLeafGraph x.N x.Y x.R).m ≤ x.s * x.s by omega)
+    mlRunCost_mono hYlen.le (show (mlLeafGraph x.N x.Y x.R).m ≤ x.s * x.s by wr_omega)
   have hbp := bagPot_range_mono (k := x.k) hYlen.le
   have hS : (mlLeafGraph x.N x.Y x.R).IsSimple := mlLeafGraph_isSimple
   have hU : (mlLeafGraph x.N x.Y x.R).IsUnbreakable x.s x.k := isUnbreakable_of_lt hYlen
   have hP' : 2 * bagPot x.k (Finset.range (mlLeafGraph x.N x.Y x.R).n) + 1 ≤ x.P := by
-    show 2 * bagPot x.k (Finset.range x.Y.length) + 1 ≤ x.P; omega
+    show 2 * bagPot x.k (Finset.range x.Y.length) + 1 ≤ x.P; wr_omega
   have hLb' : x.P * ((mlLeafGraph x.N x.Y x.R).n + 1) ≤ x.Lb :=
-    le_trans (Nat.mul_le_mul_left _ (show x.Y.length + 1 ≤ x.s by omega)) hLb
-  have hLe' : 2 * (x.P * x.P) ≤ x.Le - 2 := by omega
+    le_trans (Nat.mul_le_mul_left _ (show x.Y.length + 1 ≤ x.s by wr_omega)) hLb
+  have hLe' : 2 * (x.P * x.P) ≤ x.Le - 2 := by wr_omega
   have hW' : W + mlZ (mlLeafGraph x.N x.Y x.R).n (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k <
-      2 ^ w := by show W + mlZ x.Y.length _ x.P x.s x.k < 2 ^ w; omega
+      2 ^ w := by show W + mlZ x.Y.length _ x.P x.s x.k < 2 ^ w; wr_omega
   have hMW' : MlWords w (mlLeafGraph x.N x.Y x.R).n x.P x.s x.k := by
     refine ⟨?_, hMW.2⟩
     have h1 := hMW.1
     unfold SlFits at h1 ⊢
-    exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (by show x.Y.length + x.P + 2 ≤ x.s + x.P + 2; omega)) h1
-  have hge' : ge + 2 < 2 ^ w := by omega
-  have hoe' : oe + 2 + (x.Le - 2) < 2 ^ w := by omega
+    exact lt_of_le_of_lt (Nat.mul_le_mul_left _ (by show x.Y.length + x.P + 2 ≤ x.s + x.P + 2; wr_omega)) h1
+  have hge' : ge + 2 < 2 ^ w := by wr_omega
+  have hoe' : oe + 2 + (x.Le - 2) < 2 ^ w := by wr_omega
   sep_step from (⟨mlLeafGraph x.N x.Y x.R, x.s, x.k, x.P, x.Y, mlAdh x.Y x.R, x.oc, x.Lb, x.Le - 2,
     x.rv0⟩ : MlRunArg)
   have hpos := h.1.k_pos
@@ -291,7 +291,7 @@ theorem mlLeafRun_meets {w : ℕ} {p : Program} {f pr lg rn fl : ℕ}
   have hst : x.oc + mlLastGood D (mlAdh x.Y x.R) (mlLeafGraph x.N x.Y x.R).n D.k < 2 ^ w := by
     have : bagPot x.k (Finset.range (mlLeafGraph x.N x.Y x.R).n) ≤ bagPot x.k (Finset.range x.s) :=
       hbp
-    omega
+    wr_omega
   sep_step
   have hwl : (wsMarks (mlLeafGraph x.N x.Y x.R).n (mlAdh x.Y x.R)).length = x.Y.length :=
     length_wsMarks _ _
@@ -302,22 +302,22 @@ theorem mlLeafRun_meets {w : ℕ} {p : Program} {f pr lg rn fl : ℕ}
   have hKP : D.k ≤ x.P := by
     have : bagPot x.k (Finset.range (mlLeafGraph x.N x.Y x.R).n) ≤ bagPot x.k (Finset.range x.s) :=
       hbp
-    omega
+    wr_omega
   have hOK := mlLeafOK_of_lean h
   have hbl : (mlBagsPre D x.Y.length x.Y D.k).length ≤ x.P * x.s :=
-    (length_mlBagsPre_le _ _ _ _).trans (Nat.mul_le_mul hKP (by omega))
+    (length_mlBagsPre_le _ _ _ _).trans (Nat.mul_le_mul hKP (by wr_omega))
   have hel2 : (mlEdgesPre D D.k).length ≤ x.P * x.P :=
     (length_mlEdgesPre_le D D.k).trans (Nat.mul_le_mul hKP hKP)
   -- put the areas back together
   rw [← h_1, length_wsMarks]
   sep_apply (assn_list_replicate_join ge (mlLeafGraph x.N x.Y x.R).encode.length
     (2 * (x.s * x.s) + 2 - (2 + 2 * (mlLeafGraph x.N x.Y x.R).m)) (2 * (x.s * x.s) + 2) 0
-    (by omega))
-  sep_apply (assn_list_replicate_join ys x.Y.length (x.s - x.Y.length) x.s 0 (by omega))
-  sep_apply (assn_list_replicate_join am x.Y.length (x.s - x.Y.length) x.s 0 (by omega))
+    (by wr_omega))
+  sep_apply (assn_list_replicate_join ys x.Y.length (x.s - x.Y.length) x.s 0 (by wr_omega))
+  sep_apply (assn_list_replicate_join am x.Y.length (x.s - x.Y.length) x.s 0 (by wr_omega))
   sep_apply (assn_list_replicate_join W (mlZ x.Y.length (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k)
     (mlZ x.s (x.s * x.s) x.P x.s x.k - mlZ x.Y.length (mlLeafGraph x.N x.Y x.R).m x.P x.s x.k)
-    (mlZ x.s (x.s * x.s) x.P x.s x.k) 0 (by omega))
+    (mlZ x.s (x.s * x.s) x.P x.s x.k) 0 (by wr_omega))
   have joe : Assn.list oe ((List.replicate 2 0).set 1
         (x.oc + mlLastGood D (mlAdh x.Y x.R) x.Y.length D.k)) *
       Assn.list (oe + 2) (mlEdgeCells x.oc (mlEdgesPre D D.k) ++
@@ -333,7 +333,7 @@ theorem mlLeafRun_meets {w : ℕ} {p : Program} {f pr lg rn fl : ℕ}
         (mlEdgesPre D D.k).length + 1 := by
       simp [mlEntryEdges, ← mlEdgesPre_k D x.Y.length]
     rw [this, show x.Le - 2 * ((mlEdgesPre D D.k).length + 1) =
-      x.Le - 2 - 2 * (mlEdgesPre D D.k).length by omega]
+      x.Le - 2 - 2 * (mlEdgesPre D D.k).length by wr_omega]
     rfl
   sep_apply joe
   rw [← h_1] at hc2

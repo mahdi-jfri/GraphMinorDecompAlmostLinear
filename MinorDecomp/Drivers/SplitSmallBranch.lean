@@ -133,15 +133,15 @@ def splitMainBudget (P : SplitBudgetParams) (target : List ℕ) (N : ℕ) : ℕ 
 lemma splitSmallBagSpace_simplified (n m R xLen : ℕ) :
     splitSmallBagSpace n m R xLen = 8 * n + 6 * m + 11 * torsoCandCap m (7 * R) xLen + 10 := by
   unfold splitSmallBagSpace torsoBuildSpace
-  dsimp only; omega
+  dsimp only; wr_omega
 
 lemma torsoCandCap_mono {m₁ m₂ d₁ d₂ x₁ x₂ : ℕ}
     (hm : m₁ ≤ m₂) (hd : d₁ ≤ d₂) (hx : x₁ ≤ x₂) :
     torsoCandCap m₁ d₁ x₁ ≤ torsoCandCap m₂ d₂ x₂ := by
   unfold torsoCandCap
-  have h1 : d₁ * (m₁ + m₁) ≤ d₂ * (m₂ + m₂) := Nat.mul_le_mul hd (by omega)
+  have h1 : d₁ * (m₁ + m₁) ≤ d₂ * (m₂ + m₂) := Nat.mul_le_mul hd (by wr_omega)
   have h2 : x₁ * x₁ ≤ x₂ * x₂ := Nat.mul_le_mul hx hx
-  omega
+  wr_omega
 
 lemma lemma61E0Cap_mono {σ n₁ n₂ F₁ F₂ c₁ c₂ : ℕ}
     (hn : n₁ ≤ n₂) (hF : F₁ ≤ F₂) (hc : c₁ ≤ c₂) :
@@ -149,7 +149,7 @@ lemma lemma61E0Cap_mono {σ n₁ n₂ F₁ F₂ c₁ c₂ : ℕ}
   unfold lemma61E0Cap
   have h1 : (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) * n₁ ≤
       (2 * (2 * σ + 1) ^ 2 + 2 * σ + 4) * n₂ := Nat.mul_le_mul_left _ hn
-  omega
+  wr_omega
 
 lemma lemma61Space_mono {σ n₁ n₂ F₁ F₂ c₁ c₂ r₁ r₂ : ℕ}
     (hn : n₁ ≤ n₂) (hF : F₁ ≤ F₂) (hc : c₁ ≤ c₂) (hr : r₁ ≤ r₂) :
@@ -161,15 +161,15 @@ lemma lemma61Space_mono {σ n₁ n₂ F₁ F₂ c₁ c₂ r₁ r₂ : ℕ}
     Nat.add_le_add (Nat.mul_le_mul_left _ hn) hr
   have hv : 40 * ((σ + 2) * n₁ + r₁) * (Nat.clog 2 n₁ + 1) ≤
       40 * ((σ + 2) * n₂ + r₂) * (Nat.clog 2 n₂ + 1) :=
-    Nat.mul_le_mul (Nat.mul_le_mul_left 40 hlin) (by omega)
-  omega
+    Nat.mul_le_mul (Nat.mul_le_mul_left 40 hlin) (by wr_omega)
+  wr_omega
 
 lemma lemma71Space_mono {n₁ n₂ m₁ m₂ d₁ d₂ x₁ x₂ e₁ e₂ : ℕ}
     (hn : n₁ ≤ n₂) (hm : m₁ ≤ m₂) (hd : d₁ ≤ d₂) (hx : x₁ ≤ x₂) (he : e₁ ≤ e₂) :
     lemma71Space n₁ m₁ d₁ x₁ e₁ ≤ lemma71Space n₂ m₂ d₂ x₂ e₂ := by
   rw [lemma71Space_simplified, lemma71Space_simplified]
   have hmc := torsoCandCap_mono hm hd hx
-  omega
+  wr_omega
 
 lemma splitLargeStage2BSpace_mono {n₁ n₂ m₁ m₂ d₁ d₂ x₁ x₂ e₁ e₂ k₁ k₂ : ℕ}
     (hn : n₁ ≤ n₂) (hm : m₁ ≤ m₂) (hd : d₁ ≤ d₂) (hx : x₁ ≤ x₂) (he : e₁ ≤ e₂) (hk : k₁ ≤ k₂) :
@@ -178,7 +178,7 @@ lemma splitLargeStage2BSpace_mono {n₁ n₂ m₁ m₂ d₁ d₂ x₁ x₂ e₁ 
   dsimp only
   have hmc := torsoCandCap_mono hm hd hx
   have h51 := lemma71Space_mono hn hm hd hx he
-  omega
+  wr_omega
 
 lemma surfaceWords_parts_le (A : List ℕ) (R : SurfaceRendition) :
     A.length ≤ (surfaceWords A R).length ∧
@@ -187,17 +187,17 @@ lemma surfaceWords_parts_le (A : List ℕ) (R : SurfaceRendition) :
     R.cells.length ≤ (surfaceWords A R).length ∧
     R.encode.length + A.length ≤ (surfaceWords A R).length := by
   have hsw : (surfaceWords A R).length = 1 + A.length + R.encode.length := by
-    unfold surfaceWords encList; simp; omega
+    unfold surfaceWords encList; simp; wr_omega
   have hR : R.encode.length = 1 + 4 * R.map.F + 1 + (R.cells.flatMap Cell.encode).length := by
-    unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp; omega
+    unfold SurfaceRendition.encode NodeMap.encode Map.encode; simp; wr_omega
   have hc : R.cells.length ≤ (R.cells.flatMap Cell.encode).length := by
     induction R.cells with
     | nil => simp
     | cons c tl ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
       have : 1 ≤ c.encode.length := by unfold Cell.encode encList; simp
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 /-- Pure bound showing `Y.card ≤ 3 * σ + 3` in Stage 2A, so `degB = 3 * σ + 3 + D.length` is
 bounded solely by `6 * σ + 6 + 6 * R0` independent of `J`. -/
@@ -353,9 +353,9 @@ private lemma sm_small_split_free {h outCap spSB bud r : ℕ} (hle : outCap + sp
       Assn.block h outCap *
       Assn.tank (h + outCap) (spSB + 0) * $ (-(spSB : ℤ)) *
       Assn.free (h + outCap + spSB) r * Assn.gc := by
-  have h1 : bud + r = outCap + (spSB + (r + (bud - (outCap + spSB)))) := by omega
+  have h1 : bud + r = outCap + (spSB + (r + (bud - (outCap + spSB)))) := by wr_omega
   rw [h1, s2_free_split h outCap _, s2_free_split (h + outCap) spSB _,
-    s2_free_split (h + outCap + spSB) r _, show spSB + 0 = spSB by omega]
+    s2_free_split (h + outCap + spSB) r _, show spSB + 0 = spSB by wr_omega]
   have hle' := Assn.mul_le_mul_of_le (s2_free_le_block h outCap)
     (Assn.mul_le_mul_of_le (sh_free_to_tank (h + outCap) spSB)
       (Assn.mul_le_mul_of_le (le_rfl : Assn.free (h + outCap + spSB) r ≤ _)
@@ -372,7 +372,7 @@ private lemma sm_small_arith_bounds {w h n m R0 xLen mCap outCap spSB r : ℕ}
     mCap < 2 ^ w ∧
     outCap < 2 ^ w ∧
     spSB < 2 ^ w := by
-  omega
+  wr_omega
 
 private lemma sm_small_prep {P : SplitBudgetParams} {s : SplitSmallBagInput}
     (hσeq : s.σ = P.σ s.H.encode) (hQeq : s.Q = P.Q s.H.encode)
@@ -390,18 +390,18 @@ private lemma sm_small_prep {P : SplitBudgetParams} {s : SplitSmallBagInput}
     torsoCandCap_mono hm_le le_rfl hXlen
   have hsp_le : splitSmallBagSpace s.J.n s.J.m (splitR s.σ s.Q) s.X.length ≤
       splitSmallBagSpace s.J.size s.J.size (splitR s.σ s.Q) (6 * splitR s.σ s.Q) := by
-    rw [splitSmallBagSpace_simplified, splitSmallBagSpace_simplified]; omega
+    rw [splitSmallBagSpace_simplified, splitSmallBagSpace_simplified]; wr_omega
   have hout_le : splitSmallBagOutCap s.J.n s.J.m (splitR s.σ s.Q) s.X.length ≤
       splitSmallBagOutCap s.J.size s.J.size (splitR s.σ s.Q) (6 * splitR s.σ s.Q) := by
-    unfold splitSmallBagOutCap; omega
+    unfold splitSmallBagOutCap; wr_omega
   have hXsq : s.X.length * s.X.length ≤ (6 * splitR s.σ s.Q) * (6 * splitR s.σ s.Q) :=
     Nat.mul_le_mul hXlen hXlen
   have hcost_le : (P.K_tb + 450) * ((7 * splitR s.σ s.Q + 1) * (s.J.size + 1) + s.X.length * s.X.length) ≤
       (P.K_tb + 450) * ((7 * splitR s.σ s.Q + 1) * (s.J.size + 1) + (6 * splitR s.σ s.Q) * (6 * splitR s.σ s.Q)) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   constructor
-  · unfold splitSmallSpaceMax; rw [← hσeq, ← hQeq]; dsimp only; omega
-  · unfold splitSmallCostMax; rw [← hσeq, ← hQeq]; dsimp only; omega
+  · unfold splitSmallSpaceMax; rw [← hσeq, ← hQeq]; dsimp only; wr_omega
+  · unfold splitSmallCostMax; rw [← hσeq, ← hQeq]; dsimp only; wr_omega
 
 /-- Verification of `splitSmallBranchCall`. -/
 theorem splitSmallBranchCall_meets {w : ℕ} {p : Program} {f smallBagP : ℕ} {P : SplitBudgetParams}
@@ -412,13 +412,13 @@ theorem splitSmallBranchCall_meets {w : ℕ} {p : Program} {f smallBagP : ℕ} {
       splitSmallCostMax P s.H.encode s.J.size - 100) := by
   sep_enter s with hσeq hQeq hJ hXsub hwtL hXlen hTD hown hcent hBnd hBeq hBle
     hjFit hresFit hbudFit hw4 h7Rfit
-  have hw1 : 1 < 2 ^ w := by clear * - hw4; omega
+  have hw1 : 1 < 2 ^ w := by clear * - hw4; wr_omega
   have ⟨hact_le_bud, hcost_tot⟩ := sm_small_prep (P := P) hσeq hQeq hXlen
-  set outCap := splitSmallBagOutCap s.J.n s.J.m (splitR s.σ s.Q) s.X.length
-  set spSB := splitSmallBagSpace s.J.n s.J.m (splitR s.σ s.Q) s.X.length
-  set bud := splitSmallSpaceMax P s.H.encode s.J.size
-  have hho_fit : h + outCap < 2 ^ w := by clear * - hact_le_bud hbudFit; omega
-  have hhos_fit : h + outCap + spSB + 0 < 2 ^ w := by clear * - hact_le_bud hbudFit; omega
+  wr_set outCap := splitSmallBagOutCap s.J.n s.J.m (splitR s.σ s.Q) s.X.length
+  wr_set spSB := splitSmallBagSpace s.J.n s.J.m (splitR s.σ s.Q) s.X.length
+  wr_set bud := splitSmallSpaceMax P s.H.encode s.J.size
+  have hho_fit : h + outCap < 2 ^ w := by clear * - hact_le_bud hbudFit; wr_omega
+  have hhos_fit : h + outCap + spSB + 0 < 2 ^ w := by clear * - hact_le_bud hbudFit; wr_omega
   sep_step -- sbWork := h + outCapS
   sep_apply sm_small_split_free (h := h) (r := s.r) hact_le_bud
   sep_step from ({ s with r := 0 } : SplitSmallBagInput) with hout_le hSR
@@ -430,11 +430,11 @@ theorem splitSmallBranchCall_meets {w : ℕ} {p : Program} {f smallBagP : ℕ} {
       Assn.block (h + outCap) spSB =
       Assn.block (h + (splitWords s.B edges none).length)
         (h + outCap + spSB - (h + (splitWords s.B edges none).length)) := by
-    rw [sh_block_add_eq (by clear * - hout_le; omega)]; congr 1; clear * - hout_le; omega
+    rw [sh_block_add_eq (by clear * - hout_le; wr_omega)]; congr 1; clear * - hout_le; wr_omega
   sep_apply hmerge_tail
   have hlo_ret : h + (splitWords s.B edges none).length ≤ h + outCap + spSB := by
-    clear * - hout_le; omega
-  have hhi_ret : h + outCap + spSB ≤ h + bud := by clear * - hact_le_bud; omega
+    clear * - hout_le; wr_omega
+  have hhi_ret : h + outCap + spSB ≤ h + bud := by clear * - hact_le_bud; wr_omega
   clear hσeq hQeq hJ hXsub hwtL hXlen hTD hown hcent hBnd hBeq hBle hjFit hresFit hbudFit hw4 hw1
     h7Rfit hact_le_bud hho_fit hout_le
   sep_step
@@ -448,11 +448,11 @@ theorem splitSmallBranch_meets {w : ℕ} {p : Program} {f smallBranchCallP : ℕ
       splitSmallCostMax P s.H.encode s.J.size) := by
   sep_enter s with hσeq hQeq hJ hXsub hwtL hXlen hTD hown hcent hBnd hBeq hBle
     hjFit hresFit hbudFit hw11 h7Rfit
-  have hw4 : 4 < 2 ^ w := by clear * - hw11; omega
-  have hw1 : 1 < 2 ^ w := by clear * - hw11; omega
+  have hw4 : 4 < 2 ^ w := by clear * - hw11; wr_omega
+  have hw1 : 1 < 2 ^ w := by clear * - hw11; wr_omega
   have hact_le_bud := (sm_small_prep (P := P) hσeq hQeq hXlen).1
   have hcost_ge : 100 ≤ splitSmallCostMax P s.H.encode s.J.size := by
-    unfold splitSmallCostMax; dsimp only; omega
+    unfold splitSmallCostMax; dsimp only; wr_omega
   have hmCap_eq : s.J.m + (7 * splitR s.σ s.Q) * (s.J.m + s.J.m) + s.X.length * s.X.length =
       torsoCandCap s.J.m (7 * splitR s.σ s.Q) s.X.length := rfl
   have houtCap_eq : 3 + s.J.n + 2 * torsoCandCap s.J.m (7 * splitR s.σ s.Q) s.X.length =
@@ -466,7 +466,7 @@ theorem splitSmallBranch_meets {w : ℕ} {p : Program} {f smallBranchCallP : ℕ
         (And.intro hbudFit (And.intro hw4 (And.intro hw1 hcost_ge))))))))))))))))
   have hact_fit : h + (splitSmallBagOutCap s.J.n s.J.m (splitR s.σ s.Q) s.X.length +
       splitSmallBagSpace s.J.n s.J.m (splitR s.σ s.Q) s.X.length) + s.r < 2 ^ w := by
-    clear * - hact_le_bud hbudFit; omega
+    clear * - hact_le_bud hbudFit; wr_omega
   clear hσeq hQeq hJ hXsub hwtL hXlen hTD hown hcent hBnd hBeq hBle hjFit hresFit hbudFit hw4 hw1
     hcost_ge hact_le_bud
   generalize hmCap_def : torsoCandCap s.J.m (7 * splitR s.σ s.Q) s.X.length = mCap at hmCap_eq houtCap_eq hsp_simp

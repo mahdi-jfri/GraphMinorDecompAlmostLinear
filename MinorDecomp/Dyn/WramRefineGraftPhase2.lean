@@ -333,22 +333,22 @@ lemma refGraftPhase2_cost_le {nC nE nB nT B L M T Kf Kif Kcn Kt : ℕ} (hT : T �
   have hTB : T * (B * B + 1) ≤ nT * ((B + 1) * (B * B + 1)) := by
     calc T * (B * B + 1) ≤ nT * B * (B * B + 1) := Nat.mul_le_mul_right _ hT
       _ ≤ nT * ((B + 1) * (B * B + 1)) := by
-        rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by omega))
+        rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right _ (by wr_omega))
   have hnT : nT * (B + 1) ≤ nT * ((B + 1) * (B * B + 1)) :=
-    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ (by omega))
+    Nat.mul_le_mul_left _ (Nat.le_mul_of_pos_right _ (by wr_omega))
   have hLM : (L + M) * (B + 1) = L * B + L + (M * B + M) := by ring
   have h1 : Kif * (nC + nE * (B + 1) + nB * (B * B + 1) + 1) ≤ Kif * c :=
-    Nat.mul_le_mul_left _ (by omega)
-  have h2 : Kcn * (nT * (B + 1) + 1) ≤ Kcn * c := Nat.mul_le_mul_left _ (by omega)
-  have h3 : Kt * (T * (B * B + 1) + nC + 1) ≤ Kt * c := Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Kcn * (nT * (B + 1) + 1) ≤ Kcn * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : Kt * (T * (B * B + 1) + nC + 1) ≤ Kt * c := Nat.mul_le_mul_left _ (by wr_omega)
   have h4 : Kf * (3 * nC + 4 * L + L * B + M + M * B + 10) ≤ Kf * (10 * c) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hF : 3 * (Kf * (nC + 1)) + 4 * (Kf * (L + 1)) + Kf * (L * B + 1) + Kf * (M + 1) +
       Kf * (M * B + 1) = Kf * (3 * nC + 4 * L + L * B + M + M * B + 10) := by ring
   have hR : (300 + 10 * Kf + Kif + Kcn + Kt) * c =
       300 * c + Kf * (10 * c) + Kif * c + Kcn * c + Kt * c := by ring
-  have h5 : 1 ≤ c := by omega
-  omega
+  have h5 : 1 ≤ c := by wr_omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- **Phase 2 meets its spec**, for callees with the given constants. -/
@@ -373,7 +373,7 @@ theorem refGraftPhase2_meets {ws : ℕ} {prog : Program}
   sep_words
   -- Step 1: the interfaces.
   have hwI : d.cap * d.B + d.numComps * d.B + d.nEdges + d.numV + d.nBlk + d.B + 64 < 2 ^ ws := by
-    omega
+    wr_omega
   sep_step from ((⟨d.numComps, d.nEdges, d.nBlk, d.numV, d.cap, d.B, d.edgeU, d.edgeV, d.blk,
     d.bagLen, d.bagFlat, d.inX, d.mapV, d.compId, d.ifaceLen0, d.ifaceFlat0⟩ :
     RefGraftComputeIfacesIn))
@@ -385,7 +385,7 @@ theorem refGraftPhase2_meets {ws : ℕ} {prog : Program}
   sep_step from ((d.last0, d.cap))
   rw [hH0, hC0, hL0]
   -- Step 3: the chains of explored nodes.
-  have hwC : d.cap * d.B + d.maxNodes + d.numComps + d.B + 64 < 2 ^ ws := by omega
+  have hwC : d.cap * d.B + d.maxNodes + d.numComps + d.B + 64 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.nTot, d.numComps, d.cap, d.B, d.maxNodes, d.expOrd, d.bagLen, d.bagFlat,
     d.inX, d.mapV, d.compId, List.replicate d.numComps d.maxNodes, List.replicate d.numComps 0,
     List.replicate d.numComps d.cap, d.cnNode0, d.cnNext0⟩ : RefGraftCollectCNIn))
@@ -448,8 +448,8 @@ theorem refGraftPhase2_meets {ws : ℕ} {prog : Program}
   sep_step
   simp only [List.set_cons_succ, List.set_cons_zero]
   -- Step 5: clear the arrays of the local trees and of their bags.
-  have hwL : d.localCap * d.B < 2 ^ ws := by omega
-  have hwM : d.maxNodes * d.B < 2 ^ ws := by omega
+  have hwL : d.localCap * d.B < 2 ^ ws := by wr_omega
+  have hwM : d.maxNodes * d.B < 2 ^ ws := by wr_omega
   sep_step
   sep_step
   subst hlB hmB
@@ -522,7 +522,7 @@ theorem refGraftPhase2_meets {ws : ℕ} {prog : Program}
   unfold refGraftPhase2Cost
   simp only [RefGraftCompTreesPassIn.totalCompNodes]
   unfold RefGraftPhase2In.totalNodes at hcost
-  omega
+  wr_omega
 
 end RefGraftPhase2
 

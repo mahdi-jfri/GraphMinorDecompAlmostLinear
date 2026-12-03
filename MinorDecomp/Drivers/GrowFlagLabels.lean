@@ -63,17 +63,17 @@ theorem restoreGrowFlagLabels_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hsplit : (out.take i).length = i := by simp [List.length_take, hlen, hinv]
     have hsz : (out.take i ++ flags.drop i).length = flags.length := by
       simp only [List.length_append, List.length_drop, hsplit]
-      omega
-    have hread : (out.take i ++ flags.drop i)[i]'(by omega) = flags[i] := by
-      simp only [List.getElem_append_right (by omega : (out.take i).length ≤ i),
+      wr_omega
+    have hread : (out.take i ++ flags.drop i)[i]'(by wr_omega) = flags[i] := by
+      simp only [List.getElem_append_right (by wr_omega : (out.take i).length ≤ i),
         hsplit, Nat.sub_self, List.getElem_drop, Nat.add_zero]
-    have hi : i < out.length := by omega
+    have hi : i < out.length := by wr_omega
     sep_step
     rw [hread] at hx
     sep_step
-    · have hxPos : 0 < flags[i] := by omega
+    · have hxPos : 0 < flags[i] := by wr_omega
       have hxLe := hidx _ (List.getElem_mem hhi)
-      have hl : flags[i] - 1 < labels.length := by omega
+      have hl : flags[i] - 1 < labels.length := by wr_omega
       have hlfit := hfit _ (List.getElem_mem hl)
       have hval : out[i] = labels[flags[i] - 1] + 1 := by
         change (flags.map (growFlagLabelWord labels))[i] = _
@@ -81,7 +81,7 @@ theorem restoreGrowFlagLabels_meets {w : ℕ} {p : Program} {f : ℕ}
           List.getD_eq_getElem _ _ hl]
       sep_run
       exact WordRAM.Std.set_take_append_drop hi hlen.le (by simpa [horig, hx] using hval)
-    · have hz : flags[i] = 0 := by omega
+    · have hz : flags[i] = 0 := by wr_omega
       have heq : out.take (i + 1) ++ flags.drop (i + 1) = out.take i ++ flags.drop i := by
         rw [List.take_succ_eq_append_getElem hi, List.drop_eq_getElem_cons hhi]
         have hval : out[i] = flags[i] := by simp [out, growFlagLabelWord, hz]
@@ -128,7 +128,7 @@ theorem restoreGrowBase_meets {w : ℕ} {p : Program} {f labelsP : ℕ}
   have hwords : words.length = M.F := List.length_ofFn
   have hm : M.toMap.encode.length = 1 + M.F + M.F + M.F := by
     simp only [Map.encode, List.length_cons, List.length_append, List.length_ofFn]
-    omega
+    wr_omega
   have hidx : ∀ x ∈ words, x ≤ labels.length := by
     intro x hx
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hx
@@ -137,20 +137,20 @@ theorem restoreGrowBase_meets {w : ℕ} {p : Program} {f labelsP : ℕ}
     | some v =>
       have hv := hlabels i v hi
       simp only [hi, labCode]
-      omega
+      wr_omega
   have hsz : b + M.toMap.encode.length + words.length < 2 ^ w := by
     rw [he, List.length_append, List.length_append] at hb
-    omega
+    wr_omega
   rw [he]
   sep_apply Assn.list_append b (M.toMap.encode ++ words) bits
   sep_apply Assn.list_append b M.toMap.encode words
-  have hnonempty : 0 < M.toMap.encode.length := by omega
+  have hnonempty : 0 < M.toMap.encode.length := by wr_omega
   have hfirst : M.toMap.encode[0]'hnonempty = M.F := rfl
   sep_step
   have hn' : n = M.F := hn.trans hfirst
   rw [hn']
   sep_step
-  have hp' : flagPtr = b + M.toMap.encode.length := by omega
+  have hp' : flagPtr = b + M.toMap.encode.length := by wr_omega
   rw [hp', ← hwords]
   sep_step from (labels, words)
   have hmapped : words.map (growFlagLabelWord labels) =

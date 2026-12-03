@@ -65,7 +65,7 @@ theorem l108MarkEnds_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     20 * (len - i) + 2,
     [Assn.list wP W, Assn.list mk (l108Put M (endsWords W base i) a)]⟩) with ⟨b0, c0⟩
   · obtain ⟨hi1, hi2⟩ := hidx i hhi
-    have hg : W.getD (base + i) 0 = W[base + i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hg : W.getD (base + i) 0 = W[base + i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     rw [hg] at hi1 hi2
     have hg2 : W.getD W[base + i] 0 = W[W[base + i]]'hi1 := List.getD_eq_getElem _ _ hi1
     rw [hg2] at hi2
@@ -90,7 +90,7 @@ def blueBase (o : ℕ) : ℕ :=
 theorem x_le_half : x ≤ I.t / 2 := by
   have := I.half_eq
   have := I.u_ge
-  omega
+  wr_omega
 
 /-- **The words read for gap `o`** are the first vertices of its `x` blue legs. -/
 theorem blueEnds_words (o : ℕ) :
@@ -99,7 +99,7 @@ theorem blueEnds_words (o : ℕ) :
   have hx := I.x_le_half
   have ht : I.t = M * x := rfl
   by_cases ho : o = 0
-  · have h := l108_blue_ends I.cyl (x := 0) (u := x) (by omega)
+  · have h := l108_blue_ends I.cyl (x := 0) (u := x) (by wr_omega)
     have e : I.blueBase o = 10 + 2 * (M * x) + M * x / 2 + 0 := by
       unfold blueBase; simp [ho]
     rw [e, h]
@@ -110,7 +110,7 @@ theorem blueEnds_words (o : ℕ) :
     unfold blueLeg
     simp only [ho, ↓reduceIte]
     exact Fin.ext (by simp)
-  · have h := l108_blue_ends I.cyl (x := I.t / 2 - x) (u := x) (by omega)
+  · have h := l108_blue_ends I.cyl (x := I.t / 2 - x) (u := x) (by wr_omega)
     have e : I.blueBase o = 10 + 2 * (M * x) + M * x / 2 + (I.t / 2 - x) := by
       unfold blueBase; simp [ho]
     rw [e, h]
@@ -145,14 +145,14 @@ theorem blueEnds_ok (o : ℕ) :
   have ht : I.t = M * x := rfl
   have hte := I.cyl.ht_even
   have hok := l108_blue_ends_ok I.cyl (x := if o = 0 then 0 else I.t / 2 - x) (u := x)
-    (by split_ifs <;> omega)
+    (by split_ifs <;> wr_omega)
   have he : encodeBankedCylinder I.cyl = encParts I.cyl.l108Parts := rfl
   have hl := I.cyl.l108Parts_length
   have hel := encParts_length I.cyl.l108Parts
   refine ⟨?_, fun i hi => ⟨(hok i hi).2, ?_⟩⟩
   · rw [he]
     unfold blueBase
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · rw [I.blueEnds_getD o hi]
     have hp := I.cyl.blue_isPath (I.blueLeg o ⟨i, hi⟩)
     obtain ⟨v, l, hvl⟩ := List.exists_cons_of_ne_nil hp.1

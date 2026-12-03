@@ -77,33 +77,33 @@ lemma dtaProjStepModel_getD_eq_one_iff (delIn : List ℕ) (Q sym Sl Sr : ℕ)
   | zero =>
     intro q hq
     simp only [dtaProjStepModel, Nat.not_lt_zero, false_and, exists_false, iff_false]
-    rw [List.getD_eq_getElem _ _ (by simp; exact hq), List.getElem_replicate]; omega
+    rw [List.getD_eq_getElem _ _ (by simp; exact hq), List.getElem_replicate]; wr_omega
   | succ k ih =>
     intro q hq
-    have hk_le : k ≤ Q := by omega
+    have hk_le : k ≤ Q := by wr_omega
     have hb0 : (2 * sym) * Q * Q + k * Q + Q ≤ delIn.length := by
       have h1 : (k + 1) * Q ≤ Q * Q := Nat.mul_le_mul_right Q hk
       have h2 : (2 * sym) * Q * Q ≤ (2 * sym + 1) * Q * Q := by
-        apply Nat.mul_le_mul_right; apply Nat.mul_le_mul_right; omega
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega
+        apply Nat.mul_le_mul_right; apply Nat.mul_le_mul_right; wr_omega
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
     have hb1 : (2 * sym + 1) * Q * Q + k * Q + Q ≤ delIn.length := by
       have h1 : (k + 1) * Q ≤ Q * Q := Nat.mul_le_mul_right Q hk
-      rw [Nat.add_mul, Nat.one_mul] at h1; omega
+      rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
     dsimp only [dtaProjStepModel]
     split_ifs with htb
     · rw [dtaProjRowModel_getD_eq_one_iff delIn Q _ _ Sr _ (dtaProjStepModel_length _ _ _ _ _ k)
         hvals hb0 hb1 Q le_rfl q hq, ih hk_le q hq]
       constructor
       · rintro (⟨ql, hql, qr, hqr, h1, h2, h3⟩ | ⟨qr, hqr, h2, h3⟩)
-        · exact ⟨ql, by omega, qr, hqr, h1, h2, h3⟩
-        · exact ⟨k, by omega, qr, hqr, htb, h2, h3⟩
+        · exact ⟨ql, by wr_omega, qr, hqr, h1, h2, h3⟩
+        · exact ⟨k, by wr_omega, qr, hqr, htb, h2, h3⟩
       · rintro ⟨ql, hql, qr, hqr, h1, h2, h3⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hql) with hlt | rfl
         · exact Or.inl ⟨ql, hlt, qr, hqr, h1, h2, h3⟩
         · exact Or.inr ⟨qr, hqr, h2, h3⟩
     · rw [ih hk_le q hq]
       constructor
-      · rintro ⟨ql, hql, qr, hqr, h1, h2, h3⟩; exact ⟨ql, by omega, qr, hqr, h1, h2, h3⟩
+      · rintro ⟨ql, hql, qr, hqr, h1, h2, h3⟩; exact ⟨ql, by wr_omega, qr, hqr, h1, h2, h3⟩
       · rintro ⟨ql, hql, qr, hqr, h1, h2, h3⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hql) with hlt | rfl
         · exact ⟨ql, hlt, qr, hqr, h1, h2, h3⟩
@@ -124,17 +124,17 @@ lemma packHitPrefix_dtaProjStepModel {σ n : ℕ} (A : DTA (Fin σ × (Fin (n + 
       (deltaTableList A).length := by
     rw [length_deltaTableList]
     have hsym : a.1 * 2 ^ n + v.1 + 1 ≤ σ * 2 ^ n := by
-      have := Nat.mul_le_mul_right (2 ^ n) (show a.1 + 1 ≤ σ by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have := Nat.mul_le_mul_right (2 ^ n) (show a.1 + 1 ≤ σ by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have h1 : 2 * (a.1 * 2 ^ n + v.1) + 2 ≤ σ * 2 ^ (n + 1) := by
-      rw [Nat.pow_succ]; nlinarith
+      rw [Nat.pow_succ]; wr_nlinarith
     have h2 : (2 * (a.1 * 2 ^ n + v.1) + 2) * A.numStates * A.numStates ≤
         σ * (2 ^ (n + 1) * A.numStates * A.numStates) := by
       calc (2 * (a.1 * 2 ^ n + v.1) + 2) * A.numStates * A.numStates
           ≤ (σ * 2 ^ (n + 1)) * A.numStates * A.numStates := by
             apply Nat.mul_le_mul_right; apply Nat.mul_le_mul_right; exact h1
         _ = σ * (2 ^ (n + 1) * A.numStates * A.numStates) := by ring
-    linarith
+    wr_linarith
   apply Bool.eq_iff_iff.mpr
   rw [decide_eq_true_eq,
     dtaProjStepModel_getD_eq_one_iff _ _ _ _ _ hvals hbound A.numStates le_rfl q.1 q.2]
@@ -176,10 +176,10 @@ theorem dtaProjStep_meets {ws : ℕ} {prog : Program} {f markRowP packP : ℕ}
       A.numStates * (110 * A.numStates + 120) + 110 * A.numStates + 120) := by
   sep_enter ⟨σ, n, A, sym, Sl, Sr⟩ with hsym_lt hSl_lt hSr_lt hws
   sep_words
-  set Q := A.numStates
+  wr_set Q := A.numStates
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   have hQ_pos : 0 < Q := A.init.pos
   have hpow_pos : 0 < 2 ^ n := Nat.two_pow_pos n
   have ha_lt : sym / 2 ^ n < σ := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hsym_lt)
@@ -188,22 +188,22 @@ theorem dtaProjStep_meets {ws : ℕ} {prog : Program} {f markRowP packP : ℕ}
     rw [Nat.mul_comm]; exact Nat.div_add_mod sym (2 ^ n)
   have hbound : (2 * sym + 1) * Q * Q + Q * Q ≤ (deltaTableList A).length := by
     rw [length_deltaTableList]
-    have h1 : 2 * sym + 2 ≤ σ * 2 ^ (n + 1) := by rw [Nat.pow_succ]; nlinarith
+    have h1 : 2 * sym + 2 ≤ σ * 2 ^ (n + 1) := by rw [Nat.pow_succ]; wr_nlinarith
     have h2 : (2 * sym + 2) * Q * Q ≤ σ * (2 ^ (n + 1) * Q * Q) := by
       calc (2 * sym + 2) * Q * Q ≤ (σ * 2 ^ (n + 1)) * Q * Q := by
             apply Nat.mul_le_mul_right; apply Nat.mul_le_mul_right; exact h1
         _ = σ * (2 ^ (n + 1) * Q * Q) := by ring
-    linarith
+    wr_linarith
   have h2sym_le : 2 * sym + 1 ≤ (2 * sym + 1) * Q * Q := by
     have h1 : 2 * sym + 1 ≤ (2 * sym + 1) * Q := Nat.le_mul_of_pos_right _ hQ_pos
     have h2 : (2 * sym + 1) * Q ≤ (2 * sym + 1) * Q * Q := Nat.le_mul_of_pos_right _ hQ_pos
-    omega
+    wr_omega
   have h2symQ_le : (2 * sym + 1) * Q ≤ (2 * sym + 1) * Q * Q := Nat.le_mul_of_pos_right _ hQ_pos
-  have h2sym0Q_le : (2 * sym) * Q ≤ (2 * sym + 1) * Q := Nat.mul_le_mul_right Q (by omega)
+  have h2sym0Q_le : (2 * sym) * Q ≤ (2 * sym + 1) * Q := Nat.mul_le_mul_right Q (by wr_omega)
   have h2sym0QQ_le : (2 * sym) * Q * Q ≤ (2 * sym + 1) * Q * Q :=
     Nat.mul_le_mul_right Q h2sym0Q_le
-  have hb00_ws : 2 * sym * Q * Q < 2 ^ ws := by omega
-  have hb10_ws : (2 * sym + 1) * Q * Q < 2 ^ ws := by omega
+  have hb00_ws : 2 * sym * Q * Q < 2 ^ ws := by wr_omega
+  have hb10_ws : (2 * sym + 1) * Q * Q < 2 ^ ws := by wr_omega
   sep_step -- sym0 := 2 * sym
   sep_step -- sym1 := sym0 + 1
   sep_step -- base00 := sym0 * Q * Q
@@ -228,7 +228,7 @@ theorem dtaProjStep_meets {ws : ℕ} {prog : Program} {f markRowP packP : ℕ}
     have htb_iff : Sl.testBit ql = true ↔ cur % 2 = 1 := by
       rw [testBit_eq_true_iff_div_mod, hcur_eq]
     have hqlQ_le : ql * Q + Q ≤ Q * Q := by
-      have := Nat.mul_le_mul_right Q (show ql + 1 ≤ Q by omega)
+      have := Nat.mul_le_mul_right Q (show ql + 1 ≤ Q by wr_omega)
       rw [Nat.add_mul, Nat.one_mul] at this; exact this
     sep_step -- bit := cur % 2
     sep_step -- if bit == 1
@@ -245,28 +245,28 @@ theorem dtaProjStep_meets {ws : ℕ} {prog : Program} {f markRowP packP : ℕ}
           (dtaProjRowModel (deltaTableList A) Q ((2 * sym) * Q * Q + ql * Q)
             ((2 * sym + 1) * Q * Q + ql * Q) Sr hitCur Q) := by
         rw [DtaProjStepInv_def]
-        refine ⟨by omega, hcur_div2, ?_⟩
+        refine ⟨by wr_omega, hcur_div2, ?_⟩
         dsimp only [dtaProjStepModel]
         simp only [htb, ↓reduceIte, ← hhit_eq]; rfl
       sep_step -- ql := ql + 1
     · have htb : Sl.testBit ql = false := by
         cases h : Sl.testBit ql
         · rfl
-        · exfalso; have := htb_iff.mp h; omega
+        · exfalso; have := htb_iff.mp h; wr_omega
       sep_step -- skip
       sep_step -- cur := cur / 2
       have hinv' : DtaProjStepInv A sym Sl Sr (ql + 1) (cur / 2) hitCur := by
         rw [DtaProjStepInv_def]
-        refine ⟨by omega, hcur_div2, ?_⟩
+        refine ⟨by wr_omega, hcur_div2, ?_⟩
         dsimp only [dtaProjStepModel]
         simp only [htb, Bool.false_eq_true, ↓reduceIte, ← hhit_eq]
       sep_step -- ql := ql + 1
   · rw [DtaProjStepInv_def] at hinv
     rcases hinv with ⟨hql_le, _, hhit_eq⟩
-    have hql_eq : ql = Q := by omega
+    have hql_eq : ql = Q := by wr_omega
     subst hql_eq
     have hhc_len : hitCur.length = Q := by rw [hhit_eq, dtaProjStepModel_length]
-    have hpack_ws : 2 ^ hitCur.length + hitCur.length + 32 < 2 ^ ws := by rw [hhc_len]; omega
+    have hpack_ws : 2 ^ hitCur.length + hitCur.length + 32 < 2 ^ ws := by rw [hhc_len]; wr_omega
     sep_step from hitCur
     have hmask_eq : mask = (deltaTableList A.project).getD
         (sym * (2 ^ Q * 2 ^ Q) + Sl * 2 ^ Q + Sr) 0 := by
@@ -279,13 +279,13 @@ theorem dtaProjStep_meets {ws : ℕ} {prog : Program} {f markRowP packP : ℕ}
       have hidx_lt : sym * (2 ^ Q * 2 ^ Q) + Sl * 2 ^ Q + Sr < (deltaTableList A.project).length := by
         rw [length_deltaTableList]; dsimp only [DTA.project]
         have h1 : Sl * 2 ^ Q + Sr < 2 ^ Q * 2 ^ Q := by
-          have := Nat.mul_le_mul_right (2 ^ Q) (show Sl + 1 ≤ 2 ^ Q by omega)
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
-        have h2 := Nat.mul_le_mul_right (2 ^ Q * 2 ^ Q) (show sym + 1 ≤ σ * 2 ^ n by omega)
+          have := Nat.mul_le_mul_right (2 ^ Q) (show Sl + 1 ≤ 2 ^ Q by wr_omega)
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
+        have h2 := Nat.mul_le_mul_right (2 ^ Q * 2 ^ Q) (show sym + 1 ≤ σ * 2 ^ n by wr_omega)
         rw [Nat.add_mul, Nat.one_mul] at h2
         have h3 : σ * (2 ^ n * 2 ^ A.numStates * 2 ^ A.numStates) = σ * 2 ^ n * (2 ^ Q * 2 ^ Q) := by
           dsimp only [Q]; ring
-        rw [h3]; omega
+        rw [h3]; wr_omega
       rw [List.getD_eq_getElem _ _ hidx_lt]
       have hget := deltaTableList_getElem_av A.project ⟨sym / 2 ^ n, ha_lt⟩ ⟨sym % 2 ^ n, hv_lt⟩
         ⟨Sl, hSl_lt⟩ ⟨Sr, hSr_lt⟩
@@ -349,19 +349,19 @@ theorem dtaBuildProjDelta_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
       σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates) *
         (A.numStates * (110 * A.numStates + 120) + 110 * A.numStates + 200) + 80) := by
   sep_enter ⟨σ, n, A⟩ with hws
-  set Q := A.numStates
-  set P := 2 ^ Q
+  wr_set Q := A.numStates
+  wr_set P := 2 ^ Q
   sep_apply (show Assn.block pDelOut (σ * 2 ^ n * (P * P)) =
     ⨆ out0 : List ℕ, ⌜out0.length = σ * 2 ^ n * (P * P)⌝ * Assn.list pDelOut out0 from rfl)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hP_pos : 0 < P := Nat.two_pow_pos Q
   have hPP_pos : 0 < P * P := Nat.mul_pos hP_pos hP_pos
   have hP_le_PP : P ≤ P * P := Nat.le_mul_of_pos_right P hP_pos
   have hpO_end : 0 < σ * 2 ^ n * (P * P) → pDelOut + σ * 2 ^ n * (P * P) ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  set stepC := Q * (110 * Q + 120) + 110 * Q + 200
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  wr_set stepC := Q * (110 * Q + 120) + 110 * Q + 200
   sep_step -- PP := pow2Q * pow2Q
   sep_step -- tot := symCount * PP
   subst htot
@@ -379,10 +379,10 @@ theorem dtaBuildProjDelta_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
     change idx ≤ σ * 2 ^ n * (P * P) at hidx_le
     change out.length = σ * 2 ^ n * (P * P) at hout_len
-    set sym0 := idx / (P * P)
-    set rem0 := idx % (P * P)
-    set Sl0 := rem0 / P
-    set Sr0 := rem0 % P
+    wr_set sym0 := idx / (P * P)
+    wr_set rem0 := idx % (P * P)
+    wr_set Sl0 := rem0 / P
+    wr_set Sr0 := rem0 % P
     have hsym_lt : sym0 < σ * 2 ^ n := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hcond)
     have hrem_lt : rem0 < P * P := Nat.mod_lt idx hPP_pos
     have hSl_lt : Sl0 < P := Nat.div_lt_of_lt_mul (by rw [Nat.mul_comm]; exact hrem_lt)
@@ -390,7 +390,7 @@ theorem dtaBuildProjDelta_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     have hidx_eq : sym0 * (P * P) + Sl0 * P + Sr0 = idx := by
       have h1 : sym0 * (P * P) + rem0 = idx := by rw [Nat.mul_comm]; exact Nat.div_add_mod idx (P * P)
       have h2 : Sl0 * P + Sr0 = rem0 := by rw [Nat.mul_comm]; exact Nat.div_add_mod rem0 P
-      omega
+      wr_omega
     sep_step -- sym := idx / PP
     sep_step -- rem := idx % PP
     subst hsym; subst hrem
@@ -400,11 +400,11 @@ theorem dtaBuildProjDelta_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     sep_step -- mem[pDelOut + idx] := m
     have hinv' : DtaProjDelInv A (idx + 1) (out.set idx m) := by
       rw [DtaProjDelInv_def]
-      refine ⟨by change idx + 1 ≤ σ * 2 ^ n * (P * P); omega,
+      refine ⟨by change idx + 1 ≤ σ * 2 ^ n * (P * P); wr_omega,
         by rw [List.length_set, hout_len], fun i hi => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hout_len]; omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hout_len]; wr_omega)]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+      · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
       · rw [List.getElem_set_self, hm]
         change (deltaTableList A.project).getD (sym0 * (P * P) + Sl0 * P + Sr0) 0 = _
         rw [hidx_eq]
@@ -417,17 +417,17 @@ theorem dtaBuildProjDelta_meets {ws : ℕ} {prog : Program} {f stepP : ℕ}
     rcases hinv with ⟨hidx_le, hout_len, hprev⟩
     change idx ≤ σ * 2 ^ n * (P * P) at hidx_le
     change out.length = σ * 2 ^ n * (P * P) at hout_len
-    have hidx_eq : idx = σ * 2 ^ n * (P * P) := by omega
+    have hidx_eq : idx = σ * 2 ^ n * (P * P) := by wr_omega
     subst hidx_eq
     have hout_eq : out = deltaTableList A.project := by
       apply List.ext_getElem
       · rw [length_deltaTableList]; dsimp only [DTA.project]; rw [hout_len]; ring
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (deltaTableList A.project) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pDelOut out = Assn.list pDelOut (deltaTableList A.project) from congrArg _ hout_eq)
     sep_step -- return 0
-  · rw [DtaProjDelInv_def]; exact ⟨Nat.zero_le _, h, fun _ hi => by omega⟩
+  · rw [DtaProjDelInv_def]; exact ⟨Nat.zero_le _, h, fun _ hi => by wr_omega⟩
 
 end WramDTAProjDriver
 

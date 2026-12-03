@@ -40,8 +40,8 @@ private lemma strengthen_childOrder_spec {numColors m : ℕ} {M k : ℕ} {φ : M
     (ord.1 = 1 → ∃ y : Fin m, nid y = ord.2.1 ∧ D.tree.children x = {y}) ∧
     (ord.1 = 2 → ∃ y z : Fin m, y ≠ z ∧ nid y = ord.2.1 ∧ nid z = ord.2.2 ∧
       D.tree.children x = {y, z}) := by
-  set l := a.left.getD (nid x) h.cap
-  set r := a.right.getD (nid x) h.cap
+  wr_set l := a.left.getD (nid x) h.cap
+  wr_set r := a.right.getD (nid x) h.cap
   obtain ⟨h0, h1, h2, h3, hl_le, hr_le⟩ := hv.clRep.children_eq x
   change l ≤ h.cap at hl_le; change r ≤ h.cap at hr_le
   unfold tdChildOrder
@@ -51,23 +51,23 @@ private lemma strengthen_childOrder_spec {numColors m : ℕ} {M k : ℕ} {φ : M
       obtain ⟨y, z, hyz, hny, hnz, hch⟩ := h3 hl hr
       have hpy : D.tree.parent y = some x :=
         (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_insert_self y {z})
-      exact ⟨by omega, fun _ => ⟨y, hny, hpy⟩, by omega, fun _ => ⟨y, z, hyz, hny, hnz, hch⟩⟩
-    · have hr_eq : r = h.cap := by omega
+      exact ⟨by wr_omega, fun _ => ⟨y, hny, hpy⟩, by wr_omega, fun _ => ⟨y, z, hyz, hny, hnz, hch⟩⟩
+    · have hr_eq : r = h.cap := by wr_omega
       simp only [hl, hr, ↓reduceIte]
       obtain ⟨y, hny, hch⟩ := h1 hl hr_eq
       have hpy : D.tree.parent y = some x :=
         (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self y)
-      exact ⟨by omega, fun _ => ⟨y, hny, hpy⟩, fun _ => ⟨y, hny, hch⟩, by omega⟩
-  · have hl_eq : l = h.cap := by omega
+      exact ⟨by wr_omega, fun _ => ⟨y, hny, hpy⟩, fun _ => ⟨y, hny, hch⟩, by wr_omega⟩
+  · have hl_eq : l = h.cap := by wr_omega
     by_cases hr : r < h.cap
     · simp only [hl, hr, ↓reduceIte]
       obtain ⟨z, hnz, hch⟩ := h2 hl_eq hr
       have hpz : D.tree.parent z = some x :=
         (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self z)
-      exact ⟨by omega, fun _ => ⟨z, hnz, hpz⟩, fun _ => ⟨z, hnz, hch⟩, by omega⟩
-    · have hr_eq : r = h.cap := by omega
+      exact ⟨by wr_omega, fun _ => ⟨z, hnz, hpz⟩, fun _ => ⟨z, hnz, hch⟩, by wr_omega⟩
+    · have hr_eq : r = h.cap := by wr_omega
       simp only [hl, hr, ↓reduceIte]
-      exact ⟨fun _ => h0 hl_eq hr_eq, by omega, by omega, by omega⟩
+      exact ⟨fun _ => h0 hl_eq hr_eq, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma strengthen_adhesion_of_parent {numColors m : ℕ} {s : ColoredGraph numColors}
     {D : AnnotatedTD (Fin m)} (hD : D.IsAnnotatedTD s.adj (Finset.range s.n))
@@ -134,7 +134,7 @@ private lemma strengthen_tdAutEvalResult_eq {numColors m : ℕ} {M k S scrWords 
     cases D₁.tree.parent x <;> rfl
   have hbg_x : (annSlotFinGraph D₁ nid (nid x)) = ⟨D₁.bag x, D₁.edges x⟩ := by
     rw [hhb_x, bagFinGraph_eq_mk_of_isAnnotatedTD hD₁ x]
-  set ord := tdChildOrder h.cap (a.left.getD (nid x) h.cap) (a.right.getD (nid x) h.cap)
+  wr_set ord := tdChildOrder h.cap (a.left.getD (nid x) h.cap) (a.right.getD (nid x) h.cap)
   by_cases ho0 : ord.1 = 0
   · rw [ite_eq_left ho0, hrun₁.1 x (hch_x.1 ho0)]
     congr 1
@@ -182,11 +182,11 @@ private lemma strengthen_tdAutEvalResult_eq {numColors m : ℕ} {M k S scrWords 
         change D₁.bag y ∩ D₁.bag x = _; rw [hpy₁]
       rw [hadh_x, h1, hbg_x, ← hny, hqOf_nid y]
       have ho1_ge : (tdChildOrder h.cap (a.left.getD (nid x) h.cap) (a.right.getD (nid x) h.cap)).1 ≥ 1 := by
-        change ord.1 ≥ 1; omega
+        change ord.1 ≥ 1; wr_omega
       simp only [ho1_ge, ↓reduceIte]; rfl
     · rw [ite_eq_right ho1]
       have ho2 : ord.1 = 2 := by
-        unfold ord tdChildOrder at ho0 ho1 ⊢; split_ifs at ho0 ho1 ⊢ <;> omega
+        unfold ord tdChildOrder at ho0 ho1 ⊢; split_ifs at ho0 ho1 ⊢ <;> wr_omega
       obtain ⟨y, z, hyz, hny, hnz, hch2⟩ := hch_x.2.2.2 ho2
       have hpy : D.tree.parent y = some x :=
         (D.tree.mem_children_iff).mp (hch2 ▸ Finset.mem_insert_self y {z})
@@ -206,7 +206,7 @@ private lemma strengthen_tdAutEvalResult_eq {numColors m : ℕ} {M k S scrWords 
         change D₁.bag z ∩ D₁.bag x = _; rw [hpz₁]
       rw [hadh_x, h1, h2, hbg_x, ← hny, ← hnz, hqOf_nid y, hqOf_nid z]
       have ho2_eq : (tdChildOrder h.cap (a.left.getD (nid x) h.cap) (a.right.getD (nid x) h.cap)).1 = 2 := ho2
-      simp only [ho2_eq, show (2 : ℕ) ≥ 1 by omega, ↓reduceIte]
+      simp only [ho2_eq, show (2 : ℕ) ≥ 1 by wr_omega, ↓reduceIte]
       dsimp only [ρ₁]
       rcases hrun₁.2.2 x y z hyz hch2 with hrun_yz | hrun_zy
       · exact hrun_yz.symm
@@ -282,20 +282,20 @@ private lemma strengthen_dyn_stats_exact {numColors m : ℕ} {M k S : ℕ}
             have hq_y : q ∈ D.tree.subtree y := (D.tree.mem_subtree_iff).mpr
               (D.tree.ancestor_trans (D.tree.ancestor_of_parent hpz) hanc_zq)
             have hdq := D.tree.depth_le_of_ancestor hanc_zq
-            have : D.tree.depth q - D.tree.depth z + 1 + 1 = D.tree.depth q - D.tree.depth y + 1 := by omega
+            have : D.tree.depth q - D.tree.depth z + 1 + 1 = D.tree.depth q - D.tree.depth y + 1 := by wr_omega
             rw [this]; exact Finset.le_sup (f := fun q => D.tree.depth q - D.tree.depth y + 1) hq_y
-          omega
+          wr_omega
         apply ih _ hhz z _ rfl
         by_cases hzW : z ∈ pathToRoot D.tree tu ∪ pathToRoot D.tree tv
         · left
           have hz_in : z ∈ W_fin := List.mem_toFinset.mp (hW_set ▸ hzW)
           obtain ⟨r, hr, hrg⟩ := List.getElem_of_mem hz_in
-          have hj_fin : j < W_fin.length := by omega
+          have hj_fin : j < W_fin.length := by wr_omega
           have hy_eq : W_fin[j]'hj_fin = y := by
-            rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map] at hget
+            rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map] at hget
             exact hcl.nid_inj hget
           have hr_lt_j : r < j := hW_ok.bottomUp r j hr hj_fin (by rw [hrg, hy_eq]; exact hpz)
-          exact ⟨r, by omega, by rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, hrg]⟩
+          exact ⟨r, by wr_omega, by rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, hrg]⟩
         · exact Or.inr hzW
       have hadh_y : (if a.par.getD (nid y) h.cap = h.cap then ∅
           else (annSlotFinGraph D₁ nid (nid y)).verts ∩
@@ -324,8 +324,8 @@ private lemma strengthen_dyn_stats_exact {numColors m : ℕ} {M k S : ℕ}
           rw [← hc1, ← hc2, hr1.1, hr1.2.1, hr1.2.2, hr2.1, hr2.2.1, hr2.2.2,
             hh_eq, hs_eq, hcmp_eq.2.2 c1 c2 hcne hch, hch, Finset.sup_insert, Finset.sup_singleton,
             Finset.sum_pair hcne]
-          exact ⟨rfl, by omega, by omega⟩
-        · have hry_eq : a.right.getD (nid y) h.cap = h.cap := by omega
+          exact ⟨rfl, by wr_omega, by wr_omega⟩
+        · have hry_eq : a.right.getD (nid y) h.cap = h.cap := by wr_omega
           obtain ⟨c1, hc1, hch⟩ := hl1 hly hry_eq
           change nid c1 = a.left.getD (nid y) h.cap at hc1
           have hp1 : D.tree.parent c1 = some y := (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _)
@@ -335,8 +335,8 @@ private lemma strengthen_dyn_stats_exact {numColors m : ℕ} {M k S : ℕ}
           simp only [hly, hry, ↓reduceIte]
           rw [← hc1, hr1.1, hr1.2.1, hr1.2.2,
             hh_eq, hs_eq, hcmp_eq.2.1 c1 hch, hch, Finset.sup_singleton, Finset.sum_singleton]
-          exact ⟨by omega, by omega, by omega⟩
-      · have hly_eq : a.left.getD (nid y) h.cap = h.cap := by omega
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · have hly_eq : a.left.getD (nid y) h.cap = h.cap := by wr_omega
         by_cases hry : a.right.getD (nid y) h.cap < h.cap
         · obtain ⟨c2, hc2, hch⟩ := hl2 hly_eq hry
           change nid c2 = a.right.getD (nid y) h.cap at hc2
@@ -347,17 +347,17 @@ private lemma strengthen_dyn_stats_exact {numColors m : ℕ} {M k S : ℕ}
           simp only [hly, hry, ↓reduceIte]
           rw [← hc2, hr2.1, hr2.2.1, hr2.2.2,
             hh_eq, hs_eq, hcmp_eq.2.1 c2 hch, hch, Finset.sup_singleton, Finset.sum_singleton]
-          exact ⟨by omega, by omega, by omega⟩
-        · have hry_eq : a.right.getD (nid y) h.cap = h.cap := by omega
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+        · have hry_eq : a.right.getD (nid y) h.cap = h.cap := by wr_omega
           have hch := hl0 hly_eq hry_eq
           have hh_eq := D.tree.height_leaf hch
           simp only [hly, hry, ↓reduceIte]
           rw [hh_eq, hs_eq, hcmp_eq.1 hch, hch, Finset.sum_empty]
-          exact ⟨by omega, by omega, by omega⟩
+          exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     · have hnot_in : ∀ j < i, (W_fin.map nid).getD j 0 ≠ nid y := by
         intro j hj heq
-        have hj_fin : j < W_fin.length := by omega
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map] at heq
+        have hj_fin : j < W_fin.length := by wr_omega
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map] at heq
         have hyj : W_fin[j]'hj_fin = y := hcl.nid_inj heq
         exact hy_out (hW_set ▸ List.mem_toFinset.mpr (hyj ▸ List.getElem_mem hj_fin))
       have hkeep := hinv.2.2.2.2.2.1 (nid y) (hnid_lt y) hnot_in
@@ -451,30 +451,30 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
     have hp := hcl.parent_eq z
     cases hpz : D.tree.parent z <;> simpa [hpz, DynTDArrays.toClFlatTD] using hp
   have hW_set := treePathPrefixBU_toFinset D.tree tu tv
-  have hm_le_cap : m ≤ h.cap := by have := hv.mLive_eq; have := hv.free_sum; omega
+  have hm_le_cap : m ≤ h.cap := by have := hv.mLive_eq; have := hv.free_sum; wr_omega
   have hW_len_le : (W_fin.map nid).length ≤ h.cap := by
     rw [List.length_map]
     have h1 : W_fin.length = W_fin.toFinset.card := (List.toFinset_card_of_nodup hW_ok.nodup).symm
     have h2 : W_fin.toFinset.card ≤ Fintype.card (Fin m) := Finset.card_le_univ _
-    simp only [Fintype.card_fin] at h2; omega
+    simp only [Fintype.card_fin] at h2; wr_omega
   have hqOf_nid : ∀ y : Fin m, qOf (nid y) = ρ₁ y := fun y => by
     dsimp only [qOf]; have hex : ∃ z : Fin m, nid z = nid y := ⟨y, rfl⟩
     rw [dite_eq_left hex, hcl.nid_inj (Classical.choose_spec hex)]
   have hD₁_w : ∀ y : Fin m, (D₁.bag y).card ≤ dynBagCap k := fun y => by
     have := hv.width_le y
     dsimp only [D₁, strengthenAnnTD, addVertexOnPrefix]; split_ifs
-    · have := Finset.card_insert_le u (D.bag y); unfold dynBagCap dynEllAut; omega
-    · unfold dynBagCap dynEllAut; omega
+    · have := Finset.card_insert_le u (D.bag y); unfold dynBagCap dynEllAut; wr_omega
+    · unfold dynBagCap dynEllAut; wr_omega
   have hws_goal : h.cap + h.cap * ((dynEllAut k + 1) * (dynEllAut k + 1)) + h.cap * S +
       3 * (dynEllAut k + 1) + scrWords + (W_fin.map nid).length + 64 < 2 ^ ws := by
     have hB_eq : dynBagCap k = dynEllAut k + 1 := rfl
     rw [hB_eq] at hws
-    omega
+    wr_omega
   refine ⟨hW_ok.nodup.map hcl.nid_inj, hws0.2.1, hws0.2.2.1, hws0.2.2.2.1, hbl_l, hbag_l, hedg_l,
     hh0_l, hs0_l, hc0_l, hst0_l, hctx, hscr, hws_goal, ?_⟩
   intro i hi
   have hi_fin : i < W_fin.length := by simpa using hi
-  set x := W_fin[i]'hi_fin
+  wr_set x := W_fin[i]'hi_fin
   have hx_eq : (W_fin.map nid)[i]'hi = nid x := by rw [List.getElem_map]
   dsimp only
   rw [hx_eq]
@@ -493,17 +493,17 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
     by rw [hhb_x]; exact (hgeom x).2.2, ?_, ?_, ?_, ?_⟩
   · intro hpx_lt
     cases hp : D.tree.parent x with
-    | none => rw [hp] at hpx_eq; dsimp only at hpx_eq; omega
+    | none => rw [hp] at hpx_eq; dsimp only at hpx_eq; wr_omega
     | some p =>
       rw [hp] at hpx_eq; dsimp only at hpx_eq
       rw [hpx_eq, annSlotFinGraph_nid hcl.nid_inj p]
       have hne_px : p ≠ x := fun h => by
-        subst h; have := D.tree.depth_eq_succ_of_parent hp; omega
+        subst h; have := D.tree.depth_eq_succ_of_parent hp; wr_omega
       exact ⟨fun h => hne_px (hcl.nid_inj h), (hgeom p).1, hD₁_w p, (hgeom p).2.1⟩
   · intro hord1
     obtain ⟨y, hny, hpy⟩ := hch_x.2.1 hord1
     rw [← hny, annSlotFinGraph_nid hcl.nid_inj y]
-    have hne_yx : y ≠ x := fun h => by subst h; have := D.tree.depth_eq_succ_of_parent hpy; omega
+    have hne_yx : y ≠ x := fun h => by subst h; have := D.tree.depth_eq_succ_of_parent hpy; wr_omega
     have hpy_eq : a.par.getD (nid y) h.cap = nid x := by rw [hpar_eq y, hpy]
     have hnot_ge : ∀ j, i ≤ j → j < (W_fin.map nid).length → (W_fin.map nid).getD j 0 ≠ nid y := by
       intro j hij hj heq
@@ -511,7 +511,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
       rw [List.getD_eq_getElem _ _ hj, List.getElem_map] at heq
       have hyj : W_fin[j]'hj_fin = y := hcl.nid_inj heq
       have hlt := hW_ok.bottomUp j i hj_fin hi_fin (by rwa [hyj])
-      omega
+      wr_omega
     refine ⟨hcl.nid_lt y, fun h => hne_yx (hcl.nid_inj h), hpy_eq,
       (hgeom y).1, hD₁_w y, (hgeom y).2.1, hnot_ge, fun hnot_lt => ?_⟩
     have hy_not_W : y ∉ pathToRoot D.tree tu ∪ pathToRoot D.tree tv := by
@@ -523,7 +523,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
         rw [List.getD_eq_getElem _ _ hj_m, List.getElem_map, hget]
       by_cases hji : j < i
       · exact hnot_lt j hji hj_getD
-      · exact hnot_ge j (by omega) hj_m hj_getD
+      · exact hnot_ge j (by wr_omega) hj_m hj_getD
     have hout := strengthenAnnTD_outside_eq D hv.isAnn hu hv_lt y hy_not_W
     have hrun_out := strengthenAnnTD_run_outside_eq hv.isAnn hv.isBin hu hv_lt huv (A (dynEllAut k)) (hsym _) y hy_not_W
     have hadh_y : (D₁.bag y ∩ (annSlotFinGraph D₁ nid (nid x)).verts) = D.adhesion y := by
@@ -542,7 +542,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
     have hpz : D.tree.parent z = some x :=
       (D.tree.mem_children_iff).mp (hch2 ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self z))
     rw [← hnz, annSlotFinGraph_nid hcl.nid_inj z]
-    have hne_zx : z ≠ x := fun h => by subst h; have := D.tree.depth_eq_succ_of_parent hpz; omega
+    have hne_zx : z ≠ x := fun h => by subst h; have := D.tree.depth_eq_succ_of_parent hpz; wr_omega
     have hpz_eq : a.par.getD (nid z) h.cap = nid x := by rw [hpar_eq z, hpz]
     have hnot_ge : ∀ j, i ≤ j → j < (W_fin.map nid).length → (W_fin.map nid).getD j 0 ≠ nid z := by
       intro j hij hj heq
@@ -550,7 +550,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
       rw [List.getD_eq_getElem _ _ hj, List.getElem_map] at heq
       have hzj : W_fin[j]'hj_fin = z := hcl.nid_inj heq
       have hlt := hW_ok.bottomUp j i hj_fin hi_fin (by rwa [hzj])
-      omega
+      wr_omega
     refine ⟨hcl.nid_lt z, fun h => hne_zx (hcl.nid_inj h),
       fun h => hyz.symm (hcl.nid_inj (h.trans hny.symm)), hpz_eq,
       (hgeom z).1, hD₁_w z, (hgeom z).2.1, hnot_ge, fun hnot_lt => ?_⟩
@@ -563,7 +563,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
         rw [List.getD_eq_getElem _ _ hj_m, List.getElem_map, hget]
       by_cases hji : j < i
       · exact hnot_lt j hji hj_getD
-      · exact hnot_ge j (by omega) hj_m hj_getD
+      · exact hnot_ge j (by wr_omega) hj_m hj_getD
     have hout := strengthenAnnTD_outside_eq D hv.isAnn hu hv_lt z hz_not_W
     have hrun_out := strengthenAnnTD_run_outside_eq hv.isAnn hv.isBin hu hv_lt huv (A (dynEllAut k)) (hsym _) z hz_not_W
     have hadh_z : (D₁.bag z ∩ (annSlotFinGraph D₁ nid (nid x)).verts) = D.adhesion z := by
@@ -590,17 +590,17 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
         · left
           obtain ⟨j, hj, hget⟩ := List.getElem_of_mem (List.mem_toFinset.mp (hW_set ▸ hwW))
           have hlt := hW_ok.bottomUp j i hj hi_fin (by rw [hget]; exact hpw)
-          exact ⟨j, hlt, by rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, hget]⟩
+          exact ⟨j, hlt, by rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, hget]⟩
         · exact Or.inr hwW
       have hex := strengthen_dyn_stats_exact hv hu hv_lt huv A StateRep qOf dyn i (le_of_lt hi_fin)
         (fun y hy => ⟨(hstat_out y hy).1, (hstat_out y hy).2.1, (hstat_out y hy).2.2.1⟩)
         hinv w hw_case
       have h1 : D.tree.height w ≤ m := by
         have := D.tree.height_le_size w; have : D.tree.size w ≤ Fintype.card (Fin m) := Finset.card_le_univ _
-        simp only [Fintype.card_fin] at this; omega
+        simp only [Fintype.card_fin] at this; wr_omega
       have h2 : D.tree.size w ≤ m := by
         have : D.tree.size w ≤ Fintype.card (Fin m) := Finset.card_le_univ _
-        simp only [Fintype.card_fin] at this; omega
+        simp only [Fintype.card_fin] at this; wr_omega
       have h3 : (D₁.component w).card ≤ s.n := by
         have hsub : D₁.component w ⊆ Finset.range s.n := by
           intro z hz; obtain ⟨y, _, hzy⟩ := (D₁.mem_bags_iff).mp (Finset.mem_sdiff.mp hz).1
@@ -619,8 +619,8 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
         1 + max lh rh < 2 ^ ws ∧ 1 + ls + rs < 2 ^ ws ∧ lc + rc + (dynEllAut k + 1) < 2 ^ ws := by
       dsimp only
       obtain ⟨_, h1, h2, h3, hl_le, hr_le⟩ := hcl.children_eq x
-      set l := a.left.getD (nid x) h.cap
-      set r := a.right.getD (nid x) h.cap
+      wr_set l := a.left.getD (nid x) h.cap
+      wr_set r := a.right.getD (nid x) h.cap
       change l ≤ h.cap at hl_le; change r ≤ h.cap at hr_le
       have hl_b : (if l < h.cap then dyn.hList.getD l 0 else 0) ≤ m ∧
           (if l < h.cap then dyn.sList.getD l 0 else 0) ≤ m ∧
@@ -631,7 +631,7 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
           · obtain ⟨c1, _, _, hc1, _, hch⟩ := h3 hl hr
             change nid c1 = l at hc1
             rw [← hc1]; exact hstat_le c1 ((D.tree.mem_children_iff).mp (hch ▸ Finset.mem_insert_self _ _))
-          · obtain ⟨c1, hc1, hch⟩ := h1 hl (show r = h.cap by omega)
+          · obtain ⟨c1, hc1, hch⟩ := h1 hl (show r = h.cap by wr_omega)
             change nid c1 = l at hc1
             rw [← hc1]; exact hstat_le c1 ((D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _))
         · simp [hl]
@@ -644,11 +644,11 @@ theorem strengthen_tdRebuildPre_generic {numColors m ws : ℕ} {M k S scrWords :
           · obtain ⟨_, c2, _, _, hc2, hch⟩ := h3 hl hr
             change nid c2 = r at hc2
             rw [← hc2]; exact hstat_le c2 ((D.tree.mem_children_iff).mp (hch ▸ Finset.mem_insert_of_mem (Finset.mem_singleton_self _)))
-          · obtain ⟨c2, hc2, hch⟩ := h2 (show l = h.cap by omega) hr
+          · obtain ⟨c2, hc2, hch⟩ := h2 (show l = h.cap by wr_omega) hr
             change nid c2 = r at hc2
             rw [← hc2]; exact hstat_le c2 ((D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _))
         · simp [hr]
-      unfold dynBagCap at hn_ws; omega
+      unfold dynBagCap at hn_ws; wr_omega
     exact ⟨heval_eq, hextra x dyn, hbounds⟩
 
 /-- `clAutExtraPre` holds at every node of `strengthenAnnTD`. -/
@@ -698,15 +698,15 @@ theorem strengthen_clAutExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Fo
   have hXB : D₁.adhesion x ⊆ D₁.bag x := by
     unfold RootedTD.adhesion; cases D₁.tree.parent x <;> simp [Finset.inter_subset_left]
   obtain ⟨_, hl1, hl2, hl3, hl_le, hr_le⟩ := hcl.children_eq x
-  set l := a.left.getD (nid x) h.cap
-  set r := a.right.getD (nid x) h.cap
+  wr_set l := a.left.getD (nid x) h.cap
+  wr_set r := a.right.getD (nid x) h.cap
   change l ≤ h.cap at hl_le; change r ≤ h.cap at hr_le
   have hc_pos : 2 * leanSmallClosureC k < 2 ^ ws := by
-    have : 1 ≤ m + 1 := by omega
+    have : 1 ≤ m + 1 := by wr_omega
     have : 2 * leanSmallClosureC k ≤ 2 * leanSmallClosureC k * (m + 1) := Nat.le_mul_of_pos_right _ this
-    omega
+    wr_omega
   refine ⟨rfl, rfl, ?_, ?_, fun _ => hc_pos, ?_, ?_,
-    by dsimp only [TdRecomputeNodeIn.toEvalIn, TdRebuildIn.nodeAt, dIn]; omega⟩
+    by dsimp only [TdRecomputeNodeIn.toEvalIn, TdRebuildIn.nodeAt, dIn]; wr_omega⟩
   · unfold TdRecomputeNodeIn.toEvalIn TdRebuildIn.nodeAt; dsimp only [dIn]
     rw [hadh_x]
     by_cases hl : l < h.cap
@@ -734,7 +734,7 @@ theorem strengthen_clAutExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Fo
           hXB
           (fun q hq => (hpy_props.1 q hq).2) (fun q hq => (hpz_props.1 q hq).2)
           hpy_props.2 hpz_props.2
-      · obtain ⟨y, hny, hch⟩ := hl1 hl (show r = h.cap by omega)
+      · obtain ⟨y, hny, hch⟩ := hl1 hl (show r = h.cap by wr_omega)
         change nid y = l at hny
         have hpy : D.tree.parent y = some x := (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _)
         have hord : tdChildOrder h.cap l r = (1, l, h.cap) := by unfold tdChildOrder; simp [hl, hr]
@@ -754,7 +754,7 @@ theorem strengthen_clAutExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Fo
           hpy_props.2
           (fun q₁ h1 q₂ h2 _ => (Finset.mem_singleton.mp h1).trans (Finset.mem_singleton.mp h2).symm)
     · by_cases hr : r < h.cap
-      · obtain ⟨y, hny, hch⟩ := hl2 (show l = h.cap by omega) hr
+      · obtain ⟨y, hny, hch⟩ := hl2 (show l = h.cap by wr_omega) hr
         change nid y = r at hny
         have hpy : D.tree.parent y = some x := (D.tree.mem_children_iff).mp (hch ▸ Finset.mem_singleton_self _)
         have hord : tdChildOrder h.cap l r = (1, r, h.cap) := by unfold tdChildOrder; simp [hl, hr]
@@ -790,7 +790,7 @@ theorem strengthen_clAutExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Fo
     rw [← hny, hqOf_nid y] at hqy
     have hqy_le := ((closureRun_entry_props (c := leanSmallClosureC k) (ℓ := dynEllAut k) hD₁ hv.isBin y).1 qy hqy).1
     have hmul : 2 * leanSmallClosureC k * (m + 1) = 2 * (leanSmallClosureC k * m) + 2 * leanSmallClosureC k := by ring
-    omega
+    wr_omega
   · intro har2 qy hqy qz hqz
     dsimp only [TdRecomputeNodeIn.toEvalIn, TdRebuildIn.nodeAt, dIn] at har2 hqy hqz ⊢
     have hch := strengthen_childOrder_spec hv x
@@ -800,7 +800,7 @@ theorem strengthen_clAutExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Fo
     have hqy_le := ((closureRun_entry_props (c := leanSmallClosureC k) (ℓ := dynEllAut k) hD₁ hv.isBin y).1 qy hqy).1
     have hqz_le := ((closureRun_entry_props (c := leanSmallClosureC k) (ℓ := dynEllAut k) hD₁ hv.isBin z).1 qz hqz).1
     have hmul : 2 * leanSmallClosureC k * (m + 1) = 2 * (leanSmallClosureC k * m) + 2 * leanSmallClosureC k := by ring
-    omega
+    wr_omega
 
 /-- `witExtraPre` holds at every node of `strengthenAnnTD`. -/
 theorem strengthen_witExtraPre {numColors m ws : ℕ} {M k : ℕ} {φ : MSO2Formula numColors}

@@ -76,14 +76,14 @@ end
 
 public lemma c1_p_choose_two_le_Q2 (p σ : ℕ) :
     p.choose 2 ≤ wallStateHeight p σ * wallStateHeight p σ := by
-  have h1 : p.choose 2 ≤ claim13AT p := by unfold claim13AT; omega
+  have h1 : p.choose 2 ≤ claim13AT p := by unfold claim13AT; wr_omega
   have h2 : claim13AT p ≤ wallStateHeight p σ := by
     have hH := claim13AHeight_sub_one_ge p (6 * σ + 21)
-    have hst : 1 ≤ claim13AStep p (6 * σ + 21) := by unfold claim13AStep; omega
+    have hst : 1 ≤ claim13AStep p (6 * σ + 21) := by unfold claim13AStep; wr_omega
     have hmul : claim13AT p * 1 ≤ (claim13AT p + 1) * claim13AStep p (6 * σ + 21) :=
-      Nat.mul_le_mul (by omega) hst
+      Nat.mul_le_mul (by wr_omega) hst
     change claim13AT p ≤ claim13AHeight p (6 * σ + 21)
-    omega
+    wr_omega
   exact le_trans (le_trans h1 h2) (Nat.le_mul_self _)
 
 public lemma c1_cell_sum_le_start {nC : ℕ} (idxs : List (Fin nC)) (hnd : idxs.Nodup)
@@ -131,7 +131,7 @@ public theorem lemma131_totalSpace_le (C_disk p σ n m oeLen rLen nC fFin fSph l
     l131RunPhase4EdgesSpace, l131Phase4WorkEdgesSpace,
     l131RunPhase4RendSpace,
     l131RunPhase4RingsRadSpace, l131Phase4RadRowsSpace]
-  set Q := wallStateHeight p σ
+  wr_set Q := wallStateHeight p σ
   have hSlice : l131SliceSpace Q n m ≤ 10 * Q * Q + 2 * n + 4 * m + 26 := by
     unfold l131SliceSpace l131SliceHSpace l131SliceVSpace
     have h1 : Q * (2 * Q - 1) ≤ 2 * Q * Q := by
@@ -141,8 +141,8 @@ public theorem lemma131_totalSpace_le (C_disk p σ n m oeLen rLen nC fFin fSph l
       calc (Q - 1) * (2 * Q) ≤ Q * (2 * Q) := Nat.mul_le_mul_right _ (Nat.sub_le _ _)
       _ = 2 * Q * Q := by ring
     have h3 : Q * (2 * Q) = 2 * Q * Q := by ring
-    dsimp only; nlinarith
-  nlinarith
+    dsimp only; wr_nlinarith
+  wr_nlinarith
 
 public theorem lemma131_totalTime_le (C_disk p σ n m zCnt oeLen rLen f0 nC fFin fSph fWork
     lenE lenW kSph totE1 totV1 kAnn totV2 totE2 ceVLen ceELen mW : ℕ)
@@ -186,7 +186,7 @@ public theorem lemma131_totalTime_le (C_disk p σ n m zCnt oeLen rLen f0 nC fFin
     l131RunPhase4RendCost, l131Phase4WorkRendCost,
     l131RunPhase4RingsRadCost, liftAllRingsCost, liftOneRingCost,
       l131Phase4RadialsRowsCost, fillIdArrCost, buildAllRadialsCost, buildOneRadialCost, emitMarkedRowsCost]
-  set Q := wallStateHeight p σ
-  nlinarith
+  wr_set Q := wallStateHeight p σ
+  wr_nlinarith
 
 end MinorDecomp.Wall

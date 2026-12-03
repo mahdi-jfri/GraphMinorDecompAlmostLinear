@@ -55,10 +55,10 @@ theorem l108_find_idxOf {xs : List ℕ} (hnd : xs.Nodup) {key v : ℕ} (hk : key
 theorem l108_sel_eq {rs : List ℕ} {r c : ℕ} (h : c * r + r ≤ rs.length) :
     (rs.drop (c * r)).take r = List.ofFn fun j : Fin r => rs.getD (c * r + j) 0 := by
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro j h1 h2
     simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn]
-    rw [List.getD_eq_getElem _ _ (by simp at h2; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp at h2; wr_omega)]
 
 /-- The scratch of `l108Choice`, as one block: the greedy family and the unmarked paths. -/
 theorem l108_choice_scratch (sp u : ℕ) (U rs : List ℕ) (hU : U.length = u) (hrs : rs.length ≤ u) :
@@ -75,7 +75,7 @@ theorem l108_choice_scratch (sp u : ℕ) (U rs : List ℕ) (hU : U.length = u) (
       rw [mul_assoc, mul_comm (Assn.block (sp + u + rs.length) _), ← Assn.block_add, hU,
         ← Assn.block_add]
       congr 1
-      omega
+      wr_omega
 
 /-- The planar choice: the greedy family, the unmarked paths, the ends `0` and `u - 1`, the good
 block, the words of the group and the guards. The group goes at `sp + 2u` and the four words of
@@ -141,8 +141,8 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
   sep_enter ⟨πw, r⟩ with hw hr hnd hperm hsome h9 hpw hsp
   have hRl := l108Zeros_length_le (l108Used πw πw.length) πw.length
   rw [← l108Rs_eq] at hRl
-  have hu9 : 9 ≤ πw.length := by omega
-  rw [show 2 * πw.length + r + 4 = πw.length + (πw.length + (r + 4)) by omega, Assn.free_add',
+  have hu9 : 9 ≤ πw.length := by wr_omega
+  rw [show 2 * πw.length + r + 4 = πw.length + (πw.length + (r + 4)) by wr_omega, Assn.free_add',
     Assn.free_add', Assn.free_add' _ r 4]
   sep_apply (show Assn.free sp πw.length = Assn.list sp (List.replicate πw.length 0) from rfl)
   sep_step from (πw, List.replicate πw.length 0)
@@ -159,15 +159,15 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
   rw [hRs, hUl]
   -- the ends `0` and `u - 1`
   sep_step from (πw, 0) with hv1 hv2 hv3
-  obtain rfl : j0 = πw.idxOf 0 := l108_find_idxOf hnd (hperm 0 (by omega)) hv1 hv2 hv3
+  obtain rfl : j0 = πw.idxOf 0 := l108_find_idxOf hnd (hperm 0 (by wr_omega)) hv1 hv2 hv3
   sep_step
   sep_step from (πw, πw.length - 1) with he hw1 hw2 hw3
   obtain rfl : ju = πw.idxOf (πw.length - 1) :=
-    l108_find_idxOf hnd (hperm _ (by omega)) hw1 hw2 hw3
+    l108_find_idxOf hnd (hperm _ (by wr_omega)) hw1 hw2 hw3
   have hrs : ∀ x ∈ l108Rs πw πw.length, x < πw.length := fun x hx => (mem_l108Rs.mp hx).1
-  have hj0 : πw.idxOf 0 < πw.length := List.idxOf_lt_length_of_mem (hperm 0 (by omega))
+  have hj0 : πw.idxOf 0 < πw.length := List.idxOf_lt_length_of_mem (hperm 0 (by wr_omega))
   have hju : πw.idxOf (πw.length - 1) < πw.length :=
-    List.idxOf_lt_length_of_mem (hperm _ (by omega))
+    List.idxOf_lt_length_of_mem (hperm _ (by wr_omega))
   have hcC : ((List.range 9).find? (l108GoodB πw (l108Rs πw πw.length) r (πw.idxOf 0)
       (πw.idxOf (πw.length - 1)))).getD 9 = l108ChC πw r := rfl
   have hc9 : l108ChC πw r < 9 := by
@@ -178,13 +178,13 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
   subst hrsP
   sep_step from (πw, rs, r, πw.idxOf 0, πw.idxOf (πw.length - 1))
   rotate_left
-  · exact ⟨hw, hr, h9, hrs, hj0, hju, hpw, by omega⟩
+  · exact ⟨hw, hr, h9, hrs, hj0, hju, hpw, by wr_omega⟩
   rw [hcC] at hc
   subst hc
   -- the words of the group
   have hcr : l108ChC πw r * r + r ≤ rs.length := by
-    have := l108_place_lt h9 hc9 (j := r - 1) (by omega); omega
-  have hcrw : l108ChC πw r * r < 2 ^ w := by omega
+    have := l108_place_lt h9 hc9 (j := r - 1) (by wr_omega); wr_omega
+  have hcrw : l108ChC πw r * r < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_apply (show Assn.free (sp + πw.length + πw.length) r =
@@ -198,12 +198,12 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
   rw [hsel]
   subst hdst
   -- the guards
-  have hi1 : l108ChC πw r * r < rs.length := by omega
-  have hi2 : l108ChC πw r * r + r - 1 < rs.length := by omega
+  have hi1 : l108ChC πw r * r < rs.length := by wr_omega
+  have hi2 : l108ChC πw r * r + r - 1 < rs.length := by wr_omega
   have hLo : l108ChLo πw r = rs[l108ChC πw r * r] := by
     unfold l108ChLo l108Lo; rw [hRS, List.getD_eq_getElem _ _ hi1]
   have hHi : l108ChHi πw r = rs[l108ChC πw r * r + r - 1] := by
-    unfold l108ChHi l108Hi; rw [hRS, List.getD_eq_getElem _ _ (by omega)]; congr 1; omega
+    unfold l108ChHi l108Hi; rw [hRS, List.getD_eq_getElem _ _ (by wr_omega)]; congr 1; wr_omega
   have hlo : rs[l108ChC πw r * r] < πw.length := hrs _ (List.getElem_mem _)
   have hhi : rs[l108ChC πw r * r + r - 1] < πw.length := hrs _ (List.getElem_mem _)
   sep_step
@@ -217,7 +217,7 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
     intro hmu
     revert hm
     cases l108SoleM πw πw.length (l108ChLo πw r) (l108ChHi πw r) with
-    | none => intro hm; simp at hm; omega
+    | none => intro hm; simp at hm; wr_omega
     | some x => intro hm; simp at hm; rw [hm]
   have hS2 : ¬ m < πw.length → l108SoleM πw πw.length (l108ChLo πw r) (l108ChHi πw r) = none := by
     intro hmu
@@ -228,18 +228,18 @@ theorem l108Choice_meets {w : ℕ} {p : Program} {f grP colP findP pickCP pickMP
       intro hm
       unfold l108SoleM at h
       have := List.mem_of_find?_eq_some h
-      simp at hm this; omega
+      simp at hm this; wr_omega
   sep_apply (show Assn.free (sp + πw.length + πw.length + r) 4 =
     Assn.list (sp + πw.length + πw.length + r) [0, 0, 0, 0] from rfl)
   sep_run
   · unfold l108GuardBlock; rw [hS1 hcond]; rfl
   · unfold l108GuardWords; rw [hS1 hcond]; rfl
-  · have h1 : g + 1 - (sp + πw.length + πw.length + r) = 1 := by omega
-    have h2 : g + 2 - (sp + πw.length + πw.length + r) = 2 := by omega
-    have h3 : g + 3 - (sp + πw.length + πw.length + r) = 3 := by omega
+  · have h1 : g + 1 - (sp + πw.length + πw.length + r) = 1 := by wr_omega
+    have h2 : g + 2 - (sp + πw.length + πw.length + r) = 2 := by wr_omega
+    have h3 : g + 3 - (sp + πw.length + πw.length + r) = 3 := by wr_omega
     rw [h1, h2, h3, he]
-    unfold l108GuardBlock; rw [hS2 (by omega)]; rfl
-  · unfold l108GuardWords; rw [hS2 (by omega)]; rfl
+    unfold l108GuardBlock; rw [hS2 (by wr_omega)]; rfl
+  · unfold l108GuardWords; rw [hS2 (by wr_omega)]; rfl
 
 /-- **The words of `l108Choice` are a planar choice**. For a split input with
 `9 r + 2 B ≤ u`, the words of `π` meet the pre of `l108ChoiceSpec`, and the words that `l108Choice`
@@ -259,7 +259,7 @@ theorem SplitInput.choice_prog {p B x M : ℕ} (I : SplitInput p B x M) {r : ℕ
   have hC : l108ChC (l108PiWords I.π) r = c := by unfold l108ChC; rw [hl, hc]; rfl
   have hrsl : I.u + 2 ≤ (l108Rs (l108PiWords I.π) I.u).length + 2 * B :=
     l108Rs_length (l108PiWords_getD I.π) I.no_perm_crosses
-  refine ⟨hl, l108PiWords_nodup I.π, fun v hv => ?_, by rw [hc]; rfl, by omega, pc, ?_, ?_⟩
+  refine ⟨hl, l108PiWords_nodup I.π, fun v hv => ?_, by rw [hc]; rfl, by wr_omega, pc, ?_, ?_⟩
   · simp only [l108PiWords, List.mem_ofFn]
     exact ⟨I.π.symm ⟨v, hv⟩, by simp⟩
   · rw [hC]; exact hsel

@@ -71,9 +71,9 @@ theorem letterPath_out {cs : List Cell} {Z : Finset ℕ} {Eout : Set ℕ}
       exact h0 ▸ hfirst
     | succ j ih =>
       intro hj
-      have hje : j < P.edges.length := by omega
+      have hje : j < P.edges.length := by wr_omega
       obtain ⟨hm, -, hJ⟩ := hP.2.2.2.2 ⟨j, hje⟩
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj] at hJ
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj] at hJ
       have hm0 : P.verts[j] ∈ P.verts := List.getElem_mem _
       have hm1 : P.verts[j + 1] ∈ P.verts := List.getElem_mem _
       have hZ1 : (G.edge ⟨P.edges[j], hm⟩).1 ∉ Z := by
@@ -94,7 +94,7 @@ theorem letterPath_out {cs : List Cell} {Z : Finset ℕ} {Eout : Set ℕ}
         rcases hJ with ⟨-, h2⟩ | ⟨h1, -⟩
         · exact h2 ▸ h2c
         · exact h1 ▸ h1c
-      exact B.letterStep_out (hcs c hc) hu hw (ih (by omega)) (hD _ hm1)
+      exact B.letterStep_out (hcs c hc) hu hw (ih (by wr_omega)) (hD _ hm1)
   intro v hv
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hv
   exact key j hj

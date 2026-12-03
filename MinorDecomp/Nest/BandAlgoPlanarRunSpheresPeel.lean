@@ -194,16 +194,16 @@ public theorem lpRunSpheresPeel_meets {w : ℕ} {p : Program} {fn ptrsP peelP : 
     peelMapSideCost, peelMapScanCost, peelMapBuildCost, markCycleFlagsCost, traceSideScanCost,
     alignCycleBySideCost, collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost] at *
   simp only [lpRunSphRefTabs]
-  have hF : x.rb.M_ref.F ≤ x.S := by omega
-  have hFF : x.rb.M_ref.F + x.rb.M_ref.F ≤ x.S := by omega
-  have hnc : x.rb.surfCells.length ≤ x.S := by omega
-  have hnc1 : x.rb.surfCells.length + 1 ≤ x.S := by omega
-  have hnc10 : 10 * x.rb.surfCells.length ≤ x.S := by omega
-  sep_apply (lpRunSphPl_slot (a := b) (a' := b + x.S) (N' := 2) (by omega : 16 ≤ x.S) (by ring)
+  have hF : x.rb.M_ref.F ≤ x.S := by wr_omega
+  have hFF : x.rb.M_ref.F + x.rb.M_ref.F ≤ x.S := by wr_omega
+  have hnc : x.rb.surfCells.length ≤ x.S := by wr_omega
+  have hnc1 : x.rb.surfCells.length + 1 ≤ x.S := by wr_omega
+  have hnc10 : 10 * x.rb.surfCells.length ≤ x.S := by wr_omega
+  sep_apply (lpRunSphPl_slot (a := b) (a' := b + x.S) (N' := 2) (by wr_omega : 16 ≤ x.S) (by ring)
     rfl)
   sep_apply (lpRunSphPl_slot (a := b + x.S) (a' := b + 2 * x.S) (N' := 1) hS19 (by ring) rfl)
   sep_apply (lpRunSphPl_slot (a := b + 2 * x.S) (a' := b + 3 * x.S) (N' := 0)
-    (by omega : 4 ≤ x.S) (by ring) rfl)
+    (by wr_omega : 4 ≤ x.S) (by ring) rfl)
   sep_step from x.S
   sep_apply (lpRunSphPl_slot (a := b + 4 * x.S) (a' := b + 5 * x.S) (N' := 22) hF (by ring) rfl)
   sep_apply (lpRunSphPl_slot (a := b + 5 * x.S) (a' := b + 6 * x.S) (N' := 21) hFF (by ring) rfl)
@@ -218,9 +218,9 @@ public theorem lpRunSpheresPeel_meets {w : ℕ} {p : Program} {fn ptrsP peelP : 
   sep_apply (lpRunSphPl_slot (a := b + 12 * x.S) (a' := b + 13 * x.S) (N' := 14) hF (by ring)
     rfl)
   sep_apply (lpRunSphPl_slot (a := b + 13 * x.S) (a' := b + 14 * x.S) (N' := 13)
-    (by omega : 1 ≤ x.S) (by ring) rfl)
+    (by wr_omega : 1 ≤ x.S) (by ring) rfl)
   sep_apply (lpRunSphPl_slot (a := b + 14 * x.S) (a' := b + 15 * x.S) (N' := 12)
-    (by omega : 4 ≤ x.S) (by ring) rfl)
+    (by wr_omega : 4 ≤ x.S) (by ring) rfl)
   sep_apply (lpRunSphPl_slot (a := b + 15 * x.S) (a' := b + 16 * x.S) (N' := 11) hnc (by ring)
     rfl)
   sep_apply (lpRunSphPl_slot (a := b + 16 * x.S) (a' := b + 17 * x.S) (N' := 10) hnc (by ring)
@@ -274,6 +274,7 @@ public theorem lpRunSpheresPeel_meets {w : ℕ} {p : Program} {fn ptrsP peelP : 
   simp only [Assn.list_append]
   sep_apply (show Assn.tank (b + 5 * x.S + (x.rb.M_ref.F + x.rb.M_ref.F)) 0 = 1 by
     simp [Assn.tank, Assn.free])
+  subst hF2
   sep_run
   all_goals simp only [lpRunSphPeelTabs, LpRunSphPeelIn.sp, LpRunSphPeelIn.ch, lpRunSphRefTabs]
   all_goals sep_entail

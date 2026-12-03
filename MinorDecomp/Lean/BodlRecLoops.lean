@@ -65,38 +65,38 @@ theorem cmPiP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some c
   sep_for fun i => ⟨[mt, pl, n, vl.length / 2 + elCnt vl i, i, 0], i ≤ n, 30 * (n - i) + 5,
     [Assn.list mt (mmIdx n vl), Assn.list pl (cmPiL i vl ++ List.replicate (n - i) 0)]⟩
   · have hml := length_mmIdx n vl
-    have hmi : (mmIdx n vl)[i]'(by omega) = if i ∈ vl then vl.idxOf i + 1 else 0 :=
+    have hmi : (mmIdx n vl)[i]'(by wr_omega) = if i ∈ vl then vl.idxOf i + 1 else 0 :=
       mmIdx_getElem _
     have hcl : (cmPiL i vl).length = i := length_cmPiL i vl
     have hcn := elCnt_le vl i
     have hpl : (cmPiL i vl ++ List.replicate (n - i) 0).length = n := by
-      simp [length_cmPiL]; omega
+      simp [length_cmPiL]; wr_omega
     sep_step
     rw [hmi] at hx
     subst x
     sep_step
     · have hvl : i ∉ vl := by
-        intro h; rw [ite_eq_left h] at hcond; omega
+        intro h; rw [ite_eq_left h] at hcond; wr_omega
       sep_step
       sep_step
-      rw [gs_wf_write _ _ hcl (by omega), cmPiL_succ' (show vl.length / 2 + elCnt vl i = cmPi vl i by
-        rw [cmPi, if_neg hvl]), show n - i - 1 = n - (i + 1) by omega]
+      rw [gs_wf_write _ _ hcl (by wr_omega), cmPiL_succ' (show vl.length / 2 + elCnt vl i = cmPi vl i by
+        rw [cmPi, if_neg hvl]), show n - i - 1 = n - (i + 1) by wr_omega]
       sep_step
       sep_step
       sep_run
-      all_goals first | (rw [elCnt_succ, if_neg hvl]; omega) | omega | skip
+      all_goals first | (rw [elCnt_succ, if_neg hvl]; wr_omega) | wr_omega | skip
     · have hvl : i ∈ vl := by
         by_contra h; rw [ite_eq_right h] at hcond; exact hcond rfl
       sep_step
-      rw [gs_wf_write _ _ hcl (by omega), cmPiL_succ' (show ((if i ∈ vl then vl.idxOf i + 1 else 0)
+      rw [gs_wf_write _ _ hcl (by wr_omega), cmPiL_succ' (show ((if i ∈ vl then vl.idxOf i + 1 else 0)
         - 1) / 2 = cmPi vl i by rw [cmPi, ite_eq_left hvl, ite_eq_left hvl, Nat.add_sub_cancel]),
-        show n - i - 1 = n - (i + 1) by omega]
+        show n - i - 1 = n - (i + 1) by wr_omega]
       sep_step
       sep_run
-      all_goals first | (rw [elCnt_succ, if_pos hvl]; omega) | omega | skip
+      all_goals first | (rw [elCnt_succ, if_pos hvl]; wr_omega) | wr_omega | skip
   · rw [Nat.sub_self, List.replicate_zero, List.append_nil]
     sep_run
-  all_goals first | omega | (simp [elCnt, elPhi]) | (rintro rfl; simp at hw1) | skip
+  all_goals first | wr_omega | (simp [elCnt, elPhi]) | (rintro rfl; simp at hw1) | skip
 
 /-! ## Renaming the edges -/
 
@@ -157,20 +157,20 @@ theorem cmEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have hx : (G.edges.getD j (0, 0)).1 < G.n := (hG _ hmem).1
     have hy : (G.edges.getD j (0, 0)).2 < G.n := (hG _ hmem).2
-    have hU : (edgeCells G.edges)[j + j]'(by omega) = (G.edges.getD j (0, 0)).1 :=
+    have hU : (edgeCells G.edges)[j + j]'(by wr_omega) = (G.edges.getD j (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hV : (edgeCells G.edges)[j + j + 1]'(by omega) = (G.edges.getD j (0, 0)).2 :=
+    have hV : (edgeCells G.edges)[j + j + 1]'(by wr_omega) = (G.edges.getD j (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
-    have hPx : pll[(G.edges.getD j (0, 0)).1]'(by omega) = pll.getD (G.edges.getD j (0, 0)).1 0 :=
+    have hPx : pll[(G.edges.getD j (0, 0)).1]'(by wr_omega) = pll.getD (G.edges.getD j (0, 0)).1 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hPy : pll[(G.edges.getD j (0, 0)).2]'(by omega) = pll.getD (G.edges.getD j (0, 0)).2 0 :=
+    have hPy : pll[(G.edges.getD j (0, 0)).2]'(by wr_omega) = pll.getD (G.edges.getD j (0, 0)).2 0 :=
       (List.getD_eq_getElem _ _ _).symm
     have htake : G.edges.take (j + 1) = G.edges.take j ++ [G.edges.getD j (0, 0)] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some,
         List.getD_eq_getElem _ _ hhi]
     have hjm : j < G.edges.length := hhi
     have hlen : (edMap pll (G.edges.take j)).length = j := by
-      simp [edMap]; omega
+      simp [edMap]; wr_omega
     have hol : (edgeCells (edMap pll (G.edges.take j)) ++
         List.replicate (2 * (G.m - j)) 0).length = j + j + 2 * (G.m - j) := by
       simp only [List.length_append, length_edgeCells, hlen, List.length_replicate]
@@ -188,13 +188,13 @@ theorem cmEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     subst y
     sep_step
     sep_step
-    rw [gs_cells_write _ _ _ hlen (by omega), edMap_succ pll hjm,
-      show 2 * (G.m - j) - 2 = 2 * (G.m - (j + 1)) by omega]
+    rw [gs_cells_write _ _ _ hlen (by wr_omega), edMap_succ pll hjm,
+      show 2 * (G.m - j) - 2 = 2 * (G.m - (j + 1)) by wr_omega]
     sep_run
   · rw [Nat.sub_self, Nat.mul_zero, List.replicate_zero, List.append_nil,
       show G.edges.take G.m = G.edges from List.take_length]
     sep_run
-  all_goals first | omega | (rintro rfl; simp at hw1) | skip
+  all_goals first | wr_omega | (rintro rfl; simp at hw1) | skip
 
 /-! ## The marks of a list -/
 
@@ -253,7 +253,7 @@ theorem elMark_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     sep_run
   · rw [show l.take l.length = l from List.take_length]
     sep_run
-  all_goals first | omega | skip
+  all_goals first | wr_omega | skip
 
 /-! ## The vertices outside a list -/
 
@@ -318,57 +318,57 @@ theorem elPhiP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       Assn.list ps (elPsiL i l ++ List.replicate (n - i) 0),
       Assn.list ph (elPhi i l ++ List.replicate (n - elCnt l i) 0)]⟩
   · have hkl := length_elMk n l
-    have hki : (elMk n l)[i]'(by omega) = if i ∈ l then 1 else 0 := by simp [elMk]
+    have hki : (elMk n l)[i]'(by wr_omega) = if i ∈ l then 1 else 0 := by simp [elMk]
     have hml : (elMtL i l).length = i := by simp [elMtL]
     have hpl : (elPsiL i l).length = i := length_elPsiL i l
     have hhl : (elPhi i l).length = elCnt l i := rfl
     have hcn := elCnt_le l i
     have hmtl : (elMtL i l ++ List.replicate (n - i) 0).length = n := by
-      simp only [List.length_append, hml, List.length_replicate]; omega
+      simp only [List.length_append, hml, List.length_replicate]; wr_omega
     have hpsl : (elPsiL i l ++ List.replicate (n - i) 0).length = n := by
-      simp only [List.length_append, hpl, List.length_replicate]; omega
+      simp only [List.length_append, hpl, List.length_replicate]; wr_omega
     have hphl : (elPhi i l ++ List.replicate (n - elCnt l i) 0).length = n := by
-      simp only [List.length_append, hhl, List.length_replicate]; omega
+      simp only [List.length_append, hhl, List.length_replicate]; wr_omega
     sep_step
     rw [hki] at hx
     subst x
     sep_step
-    rw [gs_wf_write _ _ hpl (by omega), ← elPsiL_succ, show n - i - 1 = n - (i + 1) by omega]
+    rw [gs_wf_write _ _ hpl (by wr_omega), ← elPsiL_succ, show n - i - 1 = n - (i + 1) by wr_omega]
     sep_step
     · have hvl : i ∉ l := by
-        intro h; rw [ite_eq_left h] at hcond; omega
+        intro h; rw [ite_eq_left h] at hcond; wr_omega
       have hph : elPhi (i + 1) l = elPhi i l ++ [i] := by rw [elPhi_succ, if_neg hvl]
       have hcs : elCnt l (i + 1) = elCnt l i + 1 := by rw [elCnt_succ, if_neg hvl]
       sep_step
       sep_step
-      rw [gs_wf_write _ _ hml (by omega), elMtL_succ' (show elCnt l i + 1 =
+      rw [gs_wf_write _ _ hml (by wr_omega), elMtL_succ' (show elCnt l i + 1 =
         (if i ∈ l then 0 else elCnt l i + 1) by rw [if_neg hvl]),
-        show n - i - 1 = n - (i + 1) by omega]
+        show n - i - 1 = n - (i + 1) by wr_omega]
       sep_step
       sep_step
-      rw [gs_wf_write _ _ hhl (by omega)]
+      rw [gs_wf_write _ _ hhl (by wr_omega)]
       sep_step
       sep_step
-      rw [← hph, show n - elCnt l i - 1 = n - elCnt l (i + 1) by omega]
+      rw [← hph, show n - elCnt l i - 1 = n - elCnt l (i + 1) by wr_omega]
       try sep_run
-      all_goals first | omega | (rw [if_neg hvl]) | skip
+      all_goals first | wr_omega | (rw [if_neg hvl]) | skip
     · have hvl : i ∈ l := by
         by_contra h; rw [ite_eq_right h] at hcond; exact hcond rfl
       have hph : elPhi (i + 1) l = elPhi i l := by rw [elPhi_succ, if_pos hvl, List.append_nil]
       have hcs : elCnt l (i + 1) = elCnt l i := by rw [elCnt_succ, if_pos hvl, Nat.add_zero]
       sep_step
-      rw [gs_wf_write _ _ hml (by omega), elMtL_succ' (show (0 : ℕ) =
+      rw [gs_wf_write _ _ hml (by wr_omega), elMtL_succ' (show (0 : ℕ) =
         (if i ∈ l then 0 else elCnt l i + 1) by rw [if_pos hvl]),
-        show n - i - 1 = n - (i + 1) by omega]
+        show n - i - 1 = n - (i + 1) by wr_omega]
       rw [← hph, show elCnt l i = elCnt l (i + 1) from hcs.symm]
       sep_step
       try sep_run
-      all_goals first | omega | skip
+      all_goals first | wr_omega | skip
   · rw [Nat.sub_self, List.replicate_zero, List.append_nil, List.append_nil]
     have hmt : elMtL n l = mmIdx n (elPhi n l) := (mmIdx_elPhi n l).symm
     rw [hmt]
     sep_run
-  all_goals first | omega | (simp [elCnt, elPhi]) | skip
+  all_goals first | wr_omega | (simp [elCnt, elPhi]) | skip
 
 /-! ## Splitting by degree -/
 
@@ -438,21 +438,21 @@ theorem ipSplit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   · have hmem : l[i] ∈ l := List.getElem_mem hhi
     have hv := hl _ hmem
     have hol := length_offsets G.n (incNbrList G)
-    have hO0 : (offsets G.n (incNbrList G))[l[i]]'(by omega) = start (incNbrList G) l[i] := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets G.n (incNbrList G))[l[i] + 1]'(by omega) =
+    have hO0 : (offsets G.n (incNbrList G))[l[i]]'(by wr_omega) = start (incNbrList G) l[i] := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets G.n (incNbrList G))[l[i] + 1]'(by wr_omega) =
         start (incNbrList G) l[i] + (incNbrList G l[i]).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
     have htake : l.take (i + 1) = l.take i ++ [l[i]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]
     have hsum := ipS_add_ipB G k (l.take i)
-    have hti : (l.take i).length = i := by simp; omega
+    have hti : (l.take i).length = i := by simp; wr_omega
     have hsl : (ipS G k (l.take i) ++
         List.replicate (l.length - (ipS G k (l.take i)).length) 0).length = l.length := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     have hbl : (ipB G k (l.take i) ++
         List.replicate (l.length - (ipB G k (l.take i)).length) 0).length = l.length := by
-      simp only [List.length_append, List.length_replicate]; omega
+      simp only [List.length_append, List.length_replicate]; wr_omega
     sep_step
     try subst u
     sep_step
@@ -462,7 +462,7 @@ theorem ipSplit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     rw [hO1] at hhi_1
     subst hi
     sep_step
-    · have hd : (incNbrList G l[i]).length < k := by omega
+    · have hd : (incNbrList G l[i]).length < k := by wr_omega
       have hS : ipS G k (l.take (i + 1)) = ipS G k (l.take i) ++ [l[i]] := by
         rw [ipS, ipS, htake, List.filter_append]; simp [hd]
       have hB : ipB G k (l.take (i + 1)) = ipB G k (l.take i) := by
@@ -471,13 +471,13 @@ theorem ipSplit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
         rw [hS, List.length_append, List.length_singleton]
       sep_step
       sep_step
-      rw [gs_wf_write _ _ rfl (by omega), ← hS, show l.length - (ipS G k (l.take i)).length - 1 =
-        l.length - (ipS G k (l.take (i + 1))).length by omega]
+      rw [gs_wf_write _ _ rfl (by wr_omega), ← hS, show l.length - (ipS G k (l.take i)).length - 1 =
+        l.length - (ipS G k (l.take (i + 1))).length by wr_omega]
       sep_step
       rw [← hB]
       sep_run
-      all_goals first | omega | skip
-    · have hd : ¬ (incNbrList G l[i]).length < k := by omega
+      all_goals first | wr_omega | skip
+    · have hd : ¬ (incNbrList G l[i]).length < k := by wr_omega
       have hS : ipS G k (l.take (i + 1)) = ipS G k (l.take i) := by
         rw [ipS, ipS, htake, List.filter_append]; simp [hd]
       have hB : ipB G k (l.take (i + 1)) = ipB G k (l.take i) ++ [l[i]] := by
@@ -485,13 +485,13 @@ theorem ipSplit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have hBl : (ipB G k (l.take (i + 1))).length = (ipB G k (l.take i)).length + 1 := by
         rw [hB, List.length_append, List.length_singleton]
       sep_step
-      rw [show i - (ipS G k (l.take i)).length = (ipB G k (l.take i)).length by omega,
-        gs_wf_write _ _ rfl (by omega), ← hB, ← hS, show l.length - (ipB G k (l.take i)).length - 1 =
-        l.length - (ipB G k (l.take (i + 1))).length by omega]
+      rw [show i - (ipS G k (l.take i)).length = (ipB G k (l.take i)).length by wr_omega,
+        gs_wf_write _ _ rfl (by wr_omega), ← hB, ← hS, show l.length - (ipB G k (l.take i)).length - 1 =
+        l.length - (ipB G k (l.take (i + 1))).length by wr_omega]
       sep_run
-      all_goals first | omega | skip
+      all_goals first | wr_omega | skip
   · rw [show l.take l.length = l from List.take_length]
     sep_run
-  all_goals first | omega | (simp [ipS, ipB]) | (rintro rfl; simp at hw1) | skip
+  all_goals first | wr_omega | (simp [ipS, ipB]) | (rintro rfl; simp at hw1) | skip
 
 end MinorDecomp

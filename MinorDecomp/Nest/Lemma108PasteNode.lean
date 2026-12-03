@@ -95,10 +95,10 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
     l108_child_facts hS₂ h₂ hZ2ok hR₂ hd₂ hdisj₂
   obtain ⟨f0, fc, hc1, -, he1, -, t12, t13⟩ := hT1
   obtain ⟨g0, gc, hc2, hR2, he2, t21, t22, t23⟩ := hT2
-  set C1 := R₁.relabel (vl₁.getD · 0) (el₁.getD · 0) with hC1
-  set C2 := R₂.relabel (vl₂.getD · 0) (el₂.getD · 0) with hC2
-  set Zh₁ := Z₁.map (vl₁.getD · 0) with hZh₁
-  set Zh₂ := Z₂.map (vl₂.getD · 0) with hZh₂
+  wr_set C1 := R₁.relabel (vl₁.getD · 0) (el₁.getD · 0) with hC1
+  wr_set C2 := R₂.relabel (vl₂.getD · 0) (el₂.getD · 0) with hC2
+  wr_set Zh₁ := Z₁.map (vl₁.getD · 0) with hZh₁
+  wr_set Zh₂ := Z₂.map (vl₂.getD · 0) with hZh₂
   -- The cells of the two results.
   have hc1' : R1.cells = Cell.withFace f0 (l108OuterCell S.sites D.outer.1) ::
       Cell.withFace f0 ⟨Ω₂, vl₂, el₂, D.hole₂.1⟩ ::
@@ -107,7 +107,7 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
   have her1 : R1.cells.eraseIdx 1 = Cell.withFace f0 (l108OuterCell S.sites D.outer.1) ::
       (D.cells.map (Cell.withFace f0) ++ C1.cells.map (Cell.withFace fc)) := by
     rw [hc1']; rfl
-  set tail := (D.cells.map (Cell.withFace f0) ++ C1.cells.map (Cell.withFace fc)).map
+  wr_set tail := (D.cells.map (Cell.withFace f0) ++ C1.cells.map (Cell.withFace fc)).map
     (Cell.withFace g0) ++ C2.cells.map (Cell.withFace gc) with htail
   have hc2' : R2.cells = l108OuterCell S.sites (g0 (f0 D.outer.1)) :: tail := by
     rw [hc2, pasteCells_eq_withFace]
@@ -158,11 +158,11 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
       intro c hc
       have := D.hord c hc
       simp only [decide_eq_true_eq, not_le]
-      omega
+      wr_omega
     unfold Rendition.breadth at hbr1 hbr2 hb₁ hb₂ ⊢
     rw [hcells, htail]
     simp only [List.map_append, List.filter_append, List.length_append, l108_filter_withFace]
-    omega
+    wr_omega
   -- The depth.
   have hdep : R2.toDisk.DepthAtMostOn S.graph dep := by
     intro c hc h4 T hT
@@ -172,7 +172,7 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
       rcases List.mem_append.mp hx with hx | hx
       · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
         have := D.hord d hd
-        exact absurd h4 (by simp only [Cell.withFace]; omega)
+        exact absurd h4 (by simp only [Cell.withFace]; wr_omega)
       · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hx
         exact hdep1 k hk h4 T hT
     · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hc
@@ -190,7 +190,7 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
         rcases List.mem_append.mp hx with hx | hx
         · obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hx
           have := D.hord d hd
-          exact absurd h4 (by simp only [Cell.withFace]; omega)
+          exact absurd h4 (by simp only [Cell.withFace]; wr_omega)
         · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hx
           exact Or.inl ⟨k, hk, rfl⟩
       · obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hc
@@ -237,7 +237,7 @@ theorem l108_paste_nodeAnswer (hS : S.IsValid) (hS₁ : S₁.IsValid) (hS₂ : S
     rw [hZh₁, List.length_map, List.toFinset_card_of_nodup hZ1]
   have e2 : Zh₂.length = Z₂.toFinset.card := by
     rw [hZh₂, List.length_map, List.toFinset_card_of_nodup hZ2]
-  omega
+  wr_omega
 
 end Node
 

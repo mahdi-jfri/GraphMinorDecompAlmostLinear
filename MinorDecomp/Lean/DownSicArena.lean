@@ -44,8 +44,8 @@ theorem arena_bd_intComp (hV : S.Valid G) {tN : S.ActiveNode} (ht : 2 ≤ S.acti
     S.hg.toHGraph.bd (S.hg.toHGraph.intComp (S.torsoEdgeSet tN.1 \ {ep}) e) =
       S.hg.toHGraph.edgeVerts (S.hg.toHGraph.intComp (S.torsoEdgeSet tN.1 \ {ep}) e) ∩
         S.hg.toHGraph.inc ep := by
-  set H := S.hg.toHGraph
-  set A := S.torsoEdgeSet tN.1 \ {ep} with hA
+  wr_set H := S.hg.toHGraph
+  wr_set A := S.torsoEdgeSet tN.1 \ {ep} with hA
   have hTG := hV.torsoEdgeSet_sub ht
   have hAG : A ⊆ H.edges := Finset.sdiff_subset.trans hTG
   rw [H.bd_intComp_eq hAG e]
@@ -101,7 +101,7 @@ theorem sic_biUnion_sides (hVA : S.ValidAdh G) (tN : S.ActiveNode)
     G.IsSemiInternallyConnected (C.biUnion fun e => sideOf G S (S.nbrOf e) tN.1) := by
   classical
   have hV := hVA.1
-  set f := arenaEdgeNbr hV tN ht with hf
+  wr_set f := arenaEdgeNbr hV tN ht with hf
   have hsubN : C.image f ⊆ hV.toSBD.tree.neighborFinset tN := by
     intro s hs
     obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hs

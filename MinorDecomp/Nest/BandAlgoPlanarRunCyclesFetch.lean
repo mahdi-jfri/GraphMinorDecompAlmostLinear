@@ -60,8 +60,8 @@ public theorem lpRunCyclesFetch_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   dsimp only [lpRunCyclesFetchCost]
   have hlen := encParts_length ls
   have hle := partStart_add_le ls hj
-  have hlt1 : j + 1 < (encParts ls).length := by omega
-  have hlt2 : j + 2 < (encParts ls).length := by omega
+  have hlt1 : j + 1 < (encParts ls).length := by wr_omega
+  have hlt2 : j + 2 < (encParts ls).length := by wr_omega
   have hs : (encParts ls)[j + 1]'hlt1 = partStart ls j := by
     rw [← List.getD_eq_getElem _ 0 hlt1]
     exact encParts_getD_start ls (Nat.le_of_lt hj)
@@ -69,7 +69,7 @@ public theorem lpRunCyclesFetch_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
     rw [← List.getD_eq_getElem _ 0 hlt2]
     exact encParts_getD_start ls (Nat.succ_le_of_lt hj)
   have hsub : partStart ls (j + 1) - partStart ls j = (ls.getD j []).length := by
-    rw [partStart_succ ls hj]; omega
+    rw [partStart_succ ls hj]; wr_omega
   have hfree : Assn.free pDst (ls.getD j []).length =
       Assn.list pDst (List.replicate (ls.getD j []).length 0) := by simp [Assn.free]
   have hcopy : (List.replicate (ls.getD j []).length 0).take 0 ++

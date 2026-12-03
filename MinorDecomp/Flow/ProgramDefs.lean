@@ -168,13 +168,13 @@ theorem queue_le_block (q cap hd : ℕ) (l : List ℕ) :
   have hbuf : Assn.block (q + 2) hd * Assn.block (q + 2 + hd) l.length *
       Assn.block (q + 2 + hd + l.length) (cap - hd - l.length) = Assn.block (q + 2) cap := by
     rw [← Assn.block_add (q + 2) hd l.length,
-      show q + 2 + hd + l.length = q + 2 + (hd + l.length) by omega,
+      show q + 2 + hd + l.length = q + 2 + (hd + l.length) by wr_omega,
       ← Assn.block_add (q + 2) (hd + l.length) (cap - hd - l.length),
-      show hd + l.length + (cap - hd - l.length) = cap by omega]
+      show hd + l.length + (cap - hd - l.length) = cap by wr_omega]
   have htot : Assn.block q 1 * Assn.block (q + 1) 1 * Assn.block (q + 2) cap =
       Assn.block q (cap + 2) := by
-    rw [← Assn.block_add q 1 1, show q + (1 + 1) = q + 2 by omega, ← Assn.block_add q 2 cap,
-      show 2 + cap = cap + 2 by omega]
+    rw [← Assn.block_add q 1 1, show q + (1 + 1) = q + 2 by wr_omega, ← Assn.block_add q 2 cap,
+      show 2 + cap = cap + 2 by wr_omega]
   calc (q ↦ hd) * ((q + 1 ↦ hd + l.length) * (Assn.block (q + 2) hd *
         (Assn.list (q + 2 + hd) l * Assn.block (q + 2 + hd + l.length) (cap - hd - l.length))))
       ≤ Assn.block q 1 * (Assn.block (q + 1) 1 * (Assn.block (q + 2) hd *
@@ -188,11 +188,11 @@ theorem queue_le_block (q cap hd : ℕ) (l : List ℕ) :
 /-- Open the first two cells of a block of `cap + 2` cells (for resetting queue head and tail). -/
 theorem block_open_two (q cap : ℕ) :
     Assn.block q (cap + 2) = ⨆ (y₀ : ℕ) (y₁ : ℕ), (q ↦ y₀) * (q + 1 ↦ y₁) * Assn.block (q + 2) cap := by
-  rw [show cap + 2 = (cap + 1) + 1 by omega, Assn.block_succ]
+  rw [show cap + 2 = (cap + 1) + 1 by wr_omega, Assn.block_succ]
   congr 1; funext y₀
   rw [Assn.block_succ, Assn.mul_iSup]
   congr 1; funext y₁
-  rw [show q + 1 + 1 = q + 2 by omega, mul_assoc]
+  rw [show q + 1 + 1 = q + 2 by wr_omega, mul_assoc]
 
 /-- Two zero cells followed by a `cap`-cell block form an empty queue of capacity `cap`. -/
 theorem queue_of_zeros (q cap : ℕ) :
@@ -218,7 +218,7 @@ structure FlowBfsInv (G : Graph) (V A B : Set ℕ) (f : FlowState) (n hd : ℕ)
     (SplitNode.ofNat n x).vertex ∈ V ∧
     ((par.getD x 0 = n + n ∧ ∃ a, a ∈ V ∧ a ∈ A ∧ x = a) ∨
      (∃ (j : ℕ) (hji : j < i),
-       let p := Qs[j]'(by omega)
+       let p := Qs[j]'(by wr_omega)
        par.getD x 0 = p ∧
        ResStep G V A B f (SplitNode.ofNat n p) (SplitNode.ofNat n x)
          (if n ≤ p ∧ x < n ∧ p - n ≠ x then some (parE.getD x 0) else none)))
@@ -260,7 +260,7 @@ theorem FlowBfsInv.toClosedNoSink {G : Graph} {V A B : Set ℕ} {f : FlowState}
     IsClosedNoSink G V A B f (visPred n vis) where
   start v hvV hvA := by
     have hv := hV v hvV
-    refine ⟨hv, (hi.vis_iff v (by omega)).mp (hi.sources v hvV hvA)⟩
+    refine ⟨hv, (hi.vis_iff v (by wr_omega)).mp (hi.sources v hvV hvA)⟩
   closed x y e? hx hstep := by
     have hxlt : x.toNat n < n + n := SplitNode.toNat_lt hx.1
     have hxQ : x.toNat n ∈ Qs := (hi.vis_iff _ hxlt).mpr hx.2
@@ -271,10 +271,10 @@ theorem FlowBfsInv.toClosedNoSink {G : Graph} {V A B : Set ℕ} {f : FlowState}
     exact ⟨hyV, (hi.vis_iff _ (SplitNode.toNat_lt hyV)).mp hyQ⟩
   noSink b hbV hbB hR := by
     have hb := hV b hbV
-    have hQ : b + n ∈ Qs := (hi.vis_iff (b + n) (by omega)).mpr hR.2
+    have hQ : b + n ∈ Qs := (hi.vis_iff (b + n) (by wr_omega)).mpr hR.2
     rcases hi.found_ok with ⟨_, hno⟩ | ⟨_, b', _, _, hcontra⟩
     · exact hno b hbV hbB hQ
-    · have := hV b' ‹_›; omega
+    · have := hV b' ‹_›; wr_omega
 
 /-- Reverse parent chain of arcs walked by `flowAugRemove` and `flowAugAdd`: starting at `cur`,
 repeatedly step to `p = par.getD cur 0` while `p < n + n`, collecting each arc `(ofNat p, ofNat cur, e?)`. -/
@@ -300,13 +300,13 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
         (∃ a, a ∈ V ∧ a ∈ A ∧ ns.head? = some (.inNode a)) ∧
         ns.getLast? = some (SplitNode.ofNat n x) ∧
         (∀ i : Fin es.length,
-          ResStep G V A B f (ns[i.1]'(by omega)) (ns[i.1 + 1]'(by omega)) (es[i.1]'i.2)) ∧
+          ResStep G V A B f (ns[i.1]'(by wr_omega)) (ns[i.1 + 1]'(by wr_omega)) (es[i.1]'i.2)) ∧
         ((List.finRange es.length).map fun i =>
-          (ns[i.1]'(by omega), ns[i.1 + 1]'(by omega), es[i.1]'i.2)).reverse =
+          (ns[i.1]'(by wr_omega), ns[i.1 + 1]'(by wr_omega), es[i.1]'i.2)).reverse =
           parArcsRev n par parE fuel x := by
   intro fuel
   induction fuel with
-  | zero => intro _ _ h; omega
+  | zero => intro _ _ h; wr_omega
   | succ fuel ih =>
     intro idx hidx hlt
     have hxV := (hi.parent_ok idx hidx).1
@@ -316,7 +316,7 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
       have ha_lt : a < n := hV a haV
       have hof : SplitNode.ofNat n (Qs[idx]'hidx) = .inNode a := by
         rw [hxa]; simp [SplitNode.ofNat, ha_lt]
-      have hpar_not_lt : ¬ (par.getD (Qs[idx]'hidx) 0 < n + n) := by omega
+      have hpar_not_lt : ¬ (par.getD (Qs[idx]'hidx) 0 < n + n) := by wr_omega
       refine ⟨[.inNode a], [], List.nodup_singleton _, rfl, ?_, ⟨a, haV, haA, rfl⟩, ?_,
         fun i => Fin.elim0 i, ?_⟩
       · intro z hz
@@ -326,11 +326,11 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
       · simp only [parArcsRev, hp_end, lt_self_iff_false, ↓reduceIte, List.length_nil,
           List.finRange_zero, List.map_nil, List.reverse_nil]
     · -- Non-root node `Qs[idx]` with parent `p = Qs[j]` (`j < idx`)
-      have hj_lt : j < Qs.length := by omega
-      obtain ⟨ns, es, hnd, hlen, hmem, hhead, hlast, hsteps, harcs⟩ := ih j hj_lt (by omega)
-      set x := Qs[idx]'hidx
-      set p := Qs[j]'hj_lt
-      set e? := if n ≤ p ∧ x < n ∧ p - n ≠ x then some (parE.getD x 0) else none
+      have hj_lt : j < Qs.length := by wr_omega
+      obtain ⟨ns, es, hnd, hlen, hmem, hhead, hlast, hsteps, harcs⟩ := ih j hj_lt (by wr_omega)
+      wr_set x := Qs[idx]'hidx
+      wr_set p := Qs[j]'hj_lt
+      wr_set e? := if n ≤ p ∧ x < n ∧ p - n ≠ x then some (parE.getD x 0) else none
       have hnotmem : SplitNode.ofNat n x ∉ ns := by
         intro hxin
         obtain ⟨k, hkj, hk_lt, hkeq⟩ := hmem _ hxin
@@ -342,11 +342,11 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
         have hfin : (⟨idx, hidx⟩ : Fin Qs.length) = ⟨k, hk_lt⟩ :=
           (List.nodup_iff_injective_getElem.mp hi.nodup) hnat
         have : idx = k := Fin.mk.inj hfin
-        omega
+        wr_omega
       have hns_ne : ns ≠ [] := by intro h0; rw [h0] at hlast; simp at hlast
-      have hns_last : ns[es.length]'(by omega) = SplitNode.ofNat n p := by
-        rw [List.getLast?_eq_getElem?, show ns.length - 1 = es.length by omega,
-          List.getElem?_eq_getElem (by omega)] at hlast
+      have hns_last : ns[es.length]'(by wr_omega) = SplitNode.ofNat n p := by
+        rw [List.getLast?_eq_getElem?, show ns.length - 1 = es.length by wr_omega,
+          List.getElem?_eq_getElem (by wr_omega)] at hlast
         exact Option.some.inj hlast
       refine ⟨ns ++ [SplitNode.ofNat n x], es ++ [e?], ?_, by simp [hlen], ?_, ?_, ?_, ?_, ?_⟩
       · rw [List.nodup_append]
@@ -356,7 +356,7 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
       · intro z hz
         rcases List.mem_append.mp hz with hz | hz
         · obtain ⟨k, hkj, hk_lt, hkeq⟩ := hmem z hz
-          exact ⟨k, by omega, hk_lt, hkeq⟩
+          exact ⟨k, by wr_omega, hk_lt, hkeq⟩
         · simp only [List.mem_singleton] at hz; subst hz
           exact ⟨idx, le_rfl, hidx, rfl⟩
       · obtain ⟨a, haV, haA, ha⟩ := hhead
@@ -366,20 +366,20 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
       · intro ⟨i, hi_lt⟩
         simp only [List.length_append, List.length_singleton] at hi_lt
         by_cases hil : i < es.length
-        · have h1 : (ns ++ [SplitNode.ofNat n x])[i]'(by simp; omega) = ns[i]'(by omega) :=
-            List.getElem_append_left (by omega)
-          have h2 : (ns ++ [SplitNode.ofNat n x])[i + 1]'(by simp; omega) = ns[i + 1]'(by omega) :=
-            List.getElem_append_left (by omega)
-          have h3 : (es ++ [e?])[i]'(by simp; omega) = es[i]'hil :=
+        · have h1 : (ns ++ [SplitNode.ofNat n x])[i]'(by simp; wr_omega) = ns[i]'(by wr_omega) :=
+            List.getElem_append_left (by wr_omega)
+          have h2 : (ns ++ [SplitNode.ofNat n x])[i + 1]'(by simp; wr_omega) = ns[i + 1]'(by wr_omega) :=
+            List.getElem_append_left (by wr_omega)
+          have h3 : (es ++ [e?])[i]'(by simp; wr_omega) = es[i]'hil :=
             List.getElem_append_left hil
           rw [h1, h2, h3]; exact hsteps ⟨i, hil⟩
-        · have hieq : i = es.length := by omega
+        · have hieq : i = es.length := by wr_omega
           subst hieq
-          have h1 : (ns ++ [SplitNode.ofNat n x])[es.length]'(by simp; omega) = ns[es.length]'(by omega) :=
-            List.getElem_append_left (by omega)
-          have h2 : (ns ++ [SplitNode.ofNat n x])[es.length + 1]'(by simp; omega) = SplitNode.ofNat n x := by
-            rw [List.getElem_append_right (by omega)]
-            simp [show es.length + 1 - ns.length = 0 by omega]
+          have h1 : (ns ++ [SplitNode.ofNat n x])[es.length]'(by simp; wr_omega) = ns[es.length]'(by wr_omega) :=
+            List.getElem_append_left (by wr_omega)
+          have h2 : (ns ++ [SplitNode.ofNat n x])[es.length + 1]'(by simp; wr_omega) = SplitNode.ofNat n x := by
+            rw [List.getElem_append_right (by wr_omega)]
+            simp [show es.length + 1 - ns.length = 0 by wr_omega]
           have h3 : (es ++ [e?])[es.length]'(by simp) = e? := by
             rw [List.getElem_append_right le_rfl]; simp
           rw [h1, h2, h3, hns_last]
@@ -388,35 +388,35 @@ private theorem parChain_spec {G : Graph} {V A B : Set ℕ} {f : FlowState} {n h
         have hp_lt : p < n + n := hi.lt p (List.getElem_mem hj_lt)
         have hpar_eq : par.getD x 0 = p := hp_eq
         have hrev_eq : ((List.finRange (es ++ [e?]).length).map fun i =>
-            ((ns ++ [SplitNode.ofNat n x])[i.1]'(by have hi2 := i.2; simp only [List.length_append, List.length_singleton] at hi2 ⊢; omega),
-             (ns ++ [SplitNode.ofNat n x])[i.1 + 1]'(by have hi2 := i.2; simp only [List.length_append, List.length_singleton] at hi2 ⊢; omega),
+            ((ns ++ [SplitNode.ofNat n x])[i.1]'(by have hi2 := i.2; simp only [List.length_append, List.length_singleton] at hi2 ⊢; wr_omega),
+             (ns ++ [SplitNode.ofNat n x])[i.1 + 1]'(by have hi2 := i.2; simp only [List.length_append, List.length_singleton] at hi2 ⊢; wr_omega),
              (es ++ [e?])[i.1]'i.2)) =
             ((List.finRange es.length).map fun i =>
-              (ns[i.1]'(by omega), ns[i.1 + 1]'(by omega), es[i.1]'i.2)) ++
+              (ns[i.1]'(by wr_omega), ns[i.1 + 1]'(by wr_omega), es[i.1]'i.2)) ++
             [(SplitNode.ofNat n p, SplitNode.ofNat n x, e?)] := by
           refine List.ext_getElem (by simp) fun i h1 h2 => ?_
           simp only [List.length_map, List.length_finRange, List.length_append, List.length_singleton] at h1
           simp only [List.getElem_map, List.getElem_finRange]
           by_cases hil : i < es.length
           · have hltL : i < ((List.finRange es.length).map fun i =>
-                (ns[i.1]'(by omega), ns[i.1 + 1]'(by omega), es[i.1]'i.2)).length := by
+                (ns[i.1]'(by wr_omega), ns[i.1 + 1]'(by wr_omega), es[i.1]'i.2)).length := by
               simp [hil]
             rw [List.getElem_append_left hltL]
             simp only [List.getElem_map, List.getElem_finRange, Fin.val_cast]
-            exact Prod.ext (List.getElem_append_left (by omega))
-              (Prod.ext (List.getElem_append_left (by omega)) (List.getElem_append_left hil))
-          · have hieq : i = es.length := by omega
+            exact Prod.ext (List.getElem_append_left (by wr_omega))
+              (Prod.ext (List.getElem_append_left (by wr_omega)) (List.getElem_append_left hil))
+          · have hieq : i = es.length := by wr_omega
             subst hieq
             have hge : ((List.finRange es.length).map fun i =>
-                (ns[i.1]'(by omega), ns[i.1 + 1]'(by omega), es[i.1]'i.2)).length ≤ es.length := by
+                (ns[i.1]'(by wr_omega), ns[i.1 + 1]'(by wr_omega), es[i.1]'i.2)).length ≤ es.length := by
               simp
             rw [List.getElem_append_right hge]
             simp only [List.length_map, List.length_finRange, Nat.sub_self, List.getElem_singleton,
               Fin.val_cast]
             refine Prod.ext ?_ (Prod.ext ?_ ?_)
-            · dsimp only; rw [List.getElem_append_left (by omega), hns_last]
+            · dsimp only; rw [List.getElem_append_left (by wr_omega), hns_last]
             · dsimp only
-              have hge2 : ns.length ≤ es.length + 1 := by omega
+              have hge2 : ns.length ≤ es.length + 1 := by wr_omega
               rw [List.getElem_append_right hge2]
               simp
             · dsimp only; rw [List.getElem_append_right le_rfl]; simp
@@ -431,17 +431,17 @@ theorem FlowBfsInv.toAugPath {G : Graph} {V A B : Set ℕ} {f : FlowState} {n hd
     ∃ P : AugPath G V A B f, P.arcs.reverse = parArcsRev n par parE (n + n) found := by
   have hbranch : found ∈ Qs ∧ ∃ b, b ∈ V ∧ b ∈ B ∧ found = b + n := by
     rcases hi.found_ok with ⟨heq, _⟩ | hok
-    · omega
+    · wr_omega
     · exact hok
   obtain ⟨hmem, b, hbV, hbB, hfb⟩ := hbranch
   obtain ⟨idx, hidx, hidx_eq⟩ := List.getElem_of_mem hmem
   have hle := hi.length_le
   obtain ⟨ns, es, hnd, hlen, -, hhead, hlast, hsteps, harcs⟩ :=
-    parChain_spec hV hi (n + n) idx hidx (by omega)
+    parChain_spec hV hi (n + n) idx hidx (by wr_omega)
   have hb_lt : b < n := hV b hbV
   have hof : SplitNode.ofNat n (Qs[idx]'hidx) = .outNode b := by
     rw [hidx_eq, hfb]
-    simp [SplitNode.ofNat, show ¬ (b + n < n) by omega]
+    simp [SplitNode.ofNat, show ¬ (b + n < n) by wr_omega]
   rw [hof] at hlast
   rw [hidx_eq] at harcs
   exact ⟨⟨ns, es, hnd, hlen, hhead, ⟨b, hbV, hbB, hlast⟩, hsteps⟩, harcs⟩

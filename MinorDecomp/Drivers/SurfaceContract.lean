@@ -219,26 +219,26 @@ theorem mem_elemWallEdgePairs_iff {Q : ℕ} {p : ℕ × ℕ} :
   · rintro (⟨i, hi, j, hj, hopt⟩ | ⟨i, hi, j, hj, hopt⟩)
     · split_ifs at hopt with hc
       simp only [Option.some.injEq, Bool.and_eq_true, Bool.not_eq_true'] at hopt hc
-      exact Or.inl ⟨i, hi, j, by omega, hc.1, hc.2, hopt.symm⟩
+      exact Or.inl ⟨i, hi, j, by wr_omega, hc.1, hc.2, hopt.symm⟩
     · split_ifs at hopt with hc
       simp only [Option.some.injEq, Bool.and_eq_true, beq_iff_eq, Bool.not_eq_true'] at hopt hc
-      exact Or.inr ⟨i, by omega, j, hj, hc.1.1, hc.1.2, hc.2, hopt.symm⟩
+      exact Or.inr ⟨i, by wr_omega, j, hj, hc.1.1, hc.1.2, hc.2, hopt.symm⟩
   · rintro (⟨i, hi, j, hj, hc1, hc2, rfl⟩ | ⟨i, hi, j, hj, hpar, hc1, hc2, rfl⟩)
     · left
-      refine ⟨i, hi, j, by omega, ?_⟩
+      refine ⟨i, hi, j, by wr_omega, ?_⟩
       simp [hc1, hc2]
     · right
-      refine ⟨i, by omega, j, hj, ?_⟩
+      refine ⟨i, by wr_omega, j, hj, ?_⟩
       simp [hpar, hc1, hc2]
 
 /-- Every entry `(u, v)` of `elemWallEdgePairs Q` satisfies `u < v`. -/
 theorem elemWallEdgePairs_lt {Q : ℕ} {p : ℕ × ℕ} (hp : p ∈ elemWallEdgePairs Q) : p.1 < p.2 := by
   rcases mem_elemWallEdgePairs_iff.mp hp with ⟨i, _, j, _, _, _, rfl⟩ | ⟨i, _, j, hj, _, _, _, rfl⟩
-  · unfold gridVertex; omega
+  · unfold gridVertex; wr_omega
   · unfold gridVertex
-    have hQ : 0 < 2 * Q := by omega
+    have hQ : 0 < 2 * Q := by wr_omega
     have hstep : (i + 1) * (2 * Q) = i * (2 * Q) + 2 * Q := Nat.succ_mul i (2 * Q)
-    omega
+    wr_omega
 
 /-- `elemWallEdgePairs Q` has at most `4 * Q * Q` edges. -/
 theorem elemWallEdgePairs_length_le (Q : ℕ) : (elemWallEdgePairs Q).length ≤ 4 * Q * Q := by
@@ -250,7 +250,7 @@ theorem elemWallEdgePairs_length_le (Q : ℕ) : (elemWallEdgePairs Q).length ≤
     | nil => simp
     | cons a t ih =>
       simp only [List.filterMap_cons, List.length_cons]
-      cases f a <;> simp <;> omega
+      cases f a <;> simp <;> wr_omega
   have hfm : ∀ {α β : Type} (l : List α) (f : α → List β) (B : ℕ),
       (∀ a ∈ l, (f a).length ≤ B) → (l.flatMap f).length ≤ l.length * B := by
     intro α β l f B hB
@@ -260,7 +260,7 @@ theorem elemWallEdgePairs_length_le (Q : ℕ) : (elemWallEdgePairs Q).length ≤
       simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.succ_mul]
       have ha := hB a (List.mem_cons_self ..)
       have ht := ih (fun x hx => hB x (List.mem_cons_of_mem _ hx))
-      omega
+      wr_omega
   have h2 : Q * (2 * Q - 1) ≤ 2 * Q * Q := by
     calc Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left Q (Nat.sub_le _ _)
     _ = 2 * Q * Q := by ring
@@ -271,7 +271,7 @@ theorem elemWallEdgePairs_length_le (Q : ℕ) : (elemWallEdgePairs Q).length ≤
   exact (Nat.add_le_add
     (hfm (List.range Q) _ (2 * Q - 1) (fun i _ => (h1 _ _).trans (by rw [List.length_range])))
     (hfm (List.range (Q - 1)) _ (2 * Q) (fun i _ => (h1 _ _).trans (by rw [List.length_range])))).trans
-    (by rw [List.length_range, List.length_range]; omega)
+    (by rw [List.length_range, List.length_range]; wr_omega)
 
 /-- Distinct indices in `elemWallEdgePairs Q` give distinct unordered edges. -/
 theorem elemWallEdgePairs_sym2_nodup (Q : ℕ) :
@@ -302,14 +302,14 @@ theorem elemWallEdgePairs_sym2_nodup (Q : ℕ) :
       · rw [List.mem_range] at hj₁ hj₂
         split_ifs at h1; split_ifs at h2
         simp only [Option.some.injEq] at h1 h2
-        exact (gridVertex_inj (by omega) (by omega) (Prod.mk.inj (h1.trans h2.symm)).1).2
+        exact (gridVertex_inj (by wr_omega) (by wr_omega) (Prod.mk.inj (h1.trans h2.symm)).1).2
       · refine List.Pairwise.imp_of_mem (fun {i₁ i₂} _ _ hne e he₁ he₂ => ?_) List.nodup_range
         rw [List.mem_filterMap] at he₁ he₂
         obtain ⟨j₁, hj₁, h1⟩ := he₁; obtain ⟨j₂, hj₂, h2⟩ := he₂
         rw [List.mem_range] at hj₁ hj₂
         split_ifs at h1; split_ifs at h2
         simp only [Option.some.injEq] at h1 h2
-        exact hne (gridVertex_inj (by omega) (by omega) (Prod.mk.inj (h1.trans h2.symm)).1).1
+        exact hne (gridVertex_inj (by wr_omega) (by wr_omega) (Prod.mk.inj (h1.trans h2.symm)).1).1
     · rw [List.nodup_flatMap]
       refine ⟨fun i _ => hnodup_fm List.nodup_range (fun j₁ hj₁ j₂ hj₂ e h1 h2 => ?_), ?_⟩
       · rw [List.mem_range] at hj₁ hj₂
@@ -331,9 +331,9 @@ theorem elemWallEdgePairs_sym2_nodup (Q : ℕ) :
       split_ifs at h2
       simp only [Option.some.injEq] at h1 h2
       have heq := h1.trans h2.symm
-      have hfst := gridVertex_inj (by omega) hj₂ (Prod.mk.inj heq).1
-      have hsnd := gridVertex_inj (by omega) hj₂ (Prod.mk.inj heq).2
-      omega
+      have hfst := gridVertex_inj (by wr_omega) hj₂ (Prod.mk.inj heq).1
+      have hsnd := gridVertex_inj (by wr_omega) hj₂ (Prod.mk.inj heq).2
+      wr_omega
   rw [List.nodup_map_iff_inj_on hnd]
   intro e₁ he₁ e₂ he₂ hs
   have h1 := elemWallEdgePairs_lt he₁
@@ -341,7 +341,7 @@ theorem elemWallEdgePairs_sym2_nodup (Q : ℕ) :
   rw [Sym2.eq_iff] at hs
   rcases hs with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · exact Prod.ext ha hb
-  · omega
+  · wr_omega
 
 /-- Every edge of `elemWallAdj Q Q` appears in `elemWallEdgePairs Q` (in ascending order). -/
 theorem elemWallAdj_iff_mem_elemWallEdgePairs {Q u v : ℕ} :
@@ -358,15 +358,15 @@ theorem elemWallAdj_iff_mem_elemWallEdgePairs {Q u v : ℕ} :
     · rcases mem_elemWallEdgePairs_iff.mp h with
         ⟨i, hi, j, hj, hc1, hc2, heq⟩ | ⟨i, hi, j, hj, hpar, hc1, hc2, heq⟩
       · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-        exact ⟨i, j, i, j + 1, rfl, rfl, hi, by omega, hi, hj, hc1, hc2, Or.inl ⟨rfl, Or.inl rfl⟩⟩
+        exact ⟨i, j, i, j + 1, rfl, rfl, hi, by wr_omega, hi, hj, hc1, hc2, Or.inl ⟨rfl, Or.inl rfl⟩⟩
       · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-        exact ⟨i, j, i + 1, j, rfl, rfl, by omega, hj, hi, hj, hc1, hc2, Or.inr ⟨rfl, Or.inl ⟨rfl, hpar⟩⟩⟩
+        exact ⟨i, j, i + 1, j, rfl, rfl, by wr_omega, hj, hi, hj, hc1, hc2, Or.inr ⟨rfl, Or.inl ⟨rfl, hpar⟩⟩⟩
     · rcases mem_elemWallEdgePairs_iff.mp h with
         ⟨i, hi, j, hj, hc1, hc2, heq⟩ | ⟨i, hi, j, hj, hpar, hc1, hc2, heq⟩
       · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-        exact ⟨i, j + 1, i, j, rfl, rfl, hi, hj, hi, by omega, hc2, hc1, Or.inl ⟨rfl, Or.inr rfl⟩⟩
+        exact ⟨i, j + 1, i, j, rfl, rfl, hi, hj, hi, by wr_omega, hc2, hc1, Or.inl ⟨rfl, Or.inr rfl⟩⟩
       · rcases Prod.mk.inj heq with ⟨rfl, rfl⟩
-        exact ⟨i + 1, j, i, j, rfl, rfl, hi, hj, by omega, hj, hc2, hc1, Or.inr ⟨rfl, Or.inr ⟨rfl, hpar⟩⟩⟩
+        exact ⟨i + 1, j, i, j, rfl, rfl, hi, hj, by wr_omega, hj, hc2, hc1, Or.inr ⟨rfl, Or.inr ⟨rfl, hpar⟩⟩⟩
 
 namespace LabelledWall
 
@@ -457,7 +457,7 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
       P.encode.length = 2 * P.inner.length + 5 := by
     intro k
     have hP := (hW.2.2.2.2.2.2.1 k).1
-    set P := W.edgePaths.getD k.1 ⟨[], []⟩
+    wr_set P := W.edgePaths.getD k.1 ⟨[], []⟩
     have hlen : P.edges.length + 1 = P.verts.length := hP.2.2.1
     have hv2 : 2 ≤ P.verts.length := by
       have hne : P.verts ≠ [] := hP.1
@@ -472,10 +472,10 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
         rcases mem_elemWallEdgePairs_iff.mp hpair with
           ⟨i, hi, j, hj, hc1, hc2, heq⟩ | ⟨i, hi, j, hj, _, hc1, hc2, heq⟩
         · rw [heq]; simp only [elemWallVerts, List.mem_toFinset, List.mem_map]
-          exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨hi, by omega, hc1⟩, rfl⟩,
+          exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨hi, by wr_omega, hc1⟩, rfl⟩,
             ⟨(i, j + 1), mem_elemWallCoords_iff.mpr ⟨hi, hj, hc2⟩, rfl⟩⟩
         · rw [heq]; simp only [elemWallVerts, List.mem_toFinset, List.mem_map]
-          exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨by omega, hj, hc1⟩, rfl⟩,
+          exact ⟨⟨(i, j), mem_elemWallCoords_iff.mpr ⟨by wr_omega, hj, hc1⟩, rfl⟩,
             ⟨(i + 1, j), mem_elemWallCoords_iff.mpr ⟨hi, hj, hc2⟩, rfl⟩⟩
       have hne_img : W.vertMap.getD (elemWallEdgePairs Q)[k].1 0 ≠
           W.vertMap.getD (elemWallEdgePairs Q)[k].2 0 := fun heq =>
@@ -486,7 +486,7 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
         · rw [h1, h2]; exact hne_img.symm
       by_contra hlt2
       have h1 : P.verts.length = 1 := by
-        have := List.length_pos_of_ne_nil hne; omega
+        have := List.length_pos_of_ne_nil hne; wr_omega
       cases hvs : P.verts with
       | nil => exact hne hvs
       | cons a t =>
@@ -497,10 +497,10 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
           simp [Path.first, Path.last, hvs]
         | cons _ _ => simp at h1
     have hinner_len : P.inner.length = P.verts.length - 2 := by
-      unfold Path.inner; rw [List.length_dropLast, List.length_tail]; omega
+      unfold Path.inner; rw [List.length_dropLast, List.length_tail]; wr_omega
     unfold Path.encode encList
     simp only [List.length_append, List.length_cons]
-    omega
+    wr_omega
   -- Sum of `P.inner.length` over all `k` is at most `G.n`, since their inner lists are Nodup
   -- and pairwise disjoint inside `Finset.range G.n`.
   have hinner_sum : (W.edgePaths.flatMap fun P => P.inner).length ≤ G.n := by
@@ -521,7 +521,7 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
       rw [List.mem_toFinset, List.mem_flatMap] at hx
       obtain ⟨P, hPmem, hxP⟩ := hx
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hPmem
-      have hi' : i < (elemWallEdgePairs Q).length := by omega
+      have hi' : i < (elemWallEdgePairs Q).length := by wr_omega
       have hPi : W.edgePaths[i]'hi = W.edgePaths.getD i ⟨[], []⟩ := (List.getD_eq_getElem _ _ hi).symm
       rw [hPi] at hxP
       exact Finset.mem_range.mpr ((hW.2.2.2.2.2.2.1 ⟨i, hi'⟩).1.2.2.2.1 x
@@ -539,15 +539,15 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
       induction n with
       | zero => simp
       | succ m ih =>
-        have hm : m < W.edgePaths.length := by omega
+        have hm : m < W.edgePaths.length := by wr_omega
         rw [List.take_succ_eq_append_getElem hm, List.flatMap_append, List.flatMap_append,
           List.length_append, List.length_append, List.flatMap_singleton, List.flatMap_singleton,
-          ih (by omega)]
+          ih (by wr_omega)]
         have hget : W.edgePaths[m]'hm = W.edgePaths.getD m ⟨[], []⟩ := (List.getD_eq_getElem _ _ hm).symm
         rw [hget]
-        have hpm := hpe ⟨m, by omega⟩
+        have hpm := hpe ⟨m, by wr_omega⟩
         dsimp only at hpm
-        omega
+        wr_omega
     have h1 := haux (elemWallEdgePairs Q).length le_rfl
     rw [← hep, List.take_length] at h1
     exact h1
@@ -555,7 +555,7 @@ theorem encode_length_le {W : LabelledWall} {G : Graph} {Q : ℕ}
   have h22 : 2 * Q * Q + 5 * (4 * Q * Q) = 22 * Q * Q := by ring
   unfold encode encList
   simp only [List.length_cons, List.length_append, hvm, hflat_len, hep]
-  omega
+  wr_omega
 
 end LabelledWall
 

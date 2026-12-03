@@ -47,7 +47,7 @@ def advanceDigitArraySpec (w : ℕ) : Spec (List ℕ × ℕ) where
     Assn.list a (advanceDigits base xs).2
 
 private theorem repDrop_get {xs : List ℕ} {i : ℕ} (hi : i < xs.length) :
-    (List.replicate i 0 ++ xs.drop i)[i]'(by simp; omega) = xs[i] := by
+    (List.replicate i 0 ++ xs.drop i)[i]'(by simp; wr_omega) = xs[i] := by
   rw [List.getElem_append_right (by simp)]
   simp only [List.length_replicate, Nat.sub_self, List.getElem_drop, Nat.add_zero]
 
@@ -65,7 +65,7 @@ theorem advanceDigitArray_meets {w : ℕ} {p : Program} {f : ℕ}
   have hlen (i : ℕ) (hi : i ≤ xs.length) :
       (List.replicate i 0 ++ xs.drop i).length = xs.length := by
     simp only [List.length_append, List.length_replicate, List.length_drop]
-    omega
+    wr_omega
   sep_for (fun i (oldX : ℕ) =>
     ⟨[a, xs.length, base, i, oldX], i ≤ xs.length ∧
       advanceDigits base xs = ((advanceDigits base (xs.drop i)).1,
@@ -90,7 +90,7 @@ theorem advanceDigitArray_meets {w : ℕ} {p : Program} {f : ℕ}
           ((advanceDigits base (xs.drop (i + 1))).1,
             List.replicate (i + 1) 0 ++ (advanceDigits base (xs.drop (i + 1))).2) := by
         rw [hinv_1, List.drop_eq_getElem_cons hhi, advanceDigits]
-        have hno : ¬ xs[i] + 1 < base := by omega
+        have hno : ¬ xs[i] + 1 < base := by wr_omega
         cases h : advanceDigits base (xs.drop (i + 1))
         simp [hno, List.replicate_succ', List.append_assoc]
       sep_run
@@ -119,7 +119,7 @@ theorem digitRank_lt_pow {base : ℕ} (xs : List ℕ) (hx : ∀ x ∈ xs, x < ba
     have hm := Nat.mul_le_mul_left base (Nat.succ_le_of_lt h)
     simp only [Nat.mul_succ] at hm
     simp only [digitRank, List.length_cons, pow_succ']
-    omega
+    wr_omega
 
 /-- The successor preserves length and the alphabet. A successful step adds one to
 the rank. Wraparound occurs at the last rank and restores rank zero. -/
@@ -137,15 +137,15 @@ theorem advanceDigits_rank {base : ℕ} (xs : List ℕ) (hb : 0 < base)
     have hrec := ih htail
     by_cases h : x + 1 < base
     · simp only [advanceDigits, h, ↓reduceIte, List.length_cons, digitRank, List.mem_cons]
-      refine ⟨True.intro, fun y hy => ?_, Or.inl ⟨True.intro, by omega⟩⟩
+      refine ⟨True.intro, fun y hy => ?_, Or.inl ⟨True.intro, by wr_omega⟩⟩
       rcases hy with rfl | hy
       · exact h
       · exact htail y hy
-    · have hxB : x + 1 = base := by omega
+    · have hxB : x + 1 = base := by wr_omega
       obtain ⟨hlen, hdigits, hadvance⟩ := hrec
       have hsucc : digitRank base (x :: xs) + 1 = base * (digitRank base xs + 1) := by
         simp only [digitRank, Nat.mul_add, Nat.mul_one]
-        omega
+        wr_omega
       simp only [advanceDigits, h, ↓reduceIte]
       cases he : advanceDigits base xs with
       | mk bit ds =>
@@ -177,7 +177,7 @@ theorem eq_of_digitRank_eq {base : ℕ} (hb : 0 < base) {xs ys : List ℕ}
       subst y
       have hmul : base * digitRank base xs = base * digitRank base ys := by
         simp only [digitRank] at he
-        omega
+        wr_omega
       have ht := Nat.eq_of_mul_eq_mul_left hb hmul
       exact congrArg (x :: ·) (ih (by simpa using hlen)
         (fun z hz => hx z (List.mem_cons_of_mem _ hz))

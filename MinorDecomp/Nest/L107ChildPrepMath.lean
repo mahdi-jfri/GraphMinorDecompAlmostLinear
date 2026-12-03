@@ -39,24 +39,24 @@ lemma l107p_cell_encode_getD_portsLen (c : Cell) : c.encode.getD 0 0 = c.ports.l
 lemma l107p_cell_encode_getD_vertsLen (c : Cell) :
     c.encode.getD (1 + c.ports.length) 0 = c.verts.length := by
   simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
-  rw [show 1 + c.ports.length = c.ports.length + 1 by omega, List.getD_cons_succ]
+  rw [show 1 + c.ports.length = c.ports.length + 1 by wr_omega, List.getD_cons_succ]
   rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
   rfl
 
 lemma l107p_cell_encode_getD_vert (c : Cell) {t : ℕ} (ht : t < c.verts.length) :
     c.encode.getD (2 + c.ports.length + t) 0 = c.verts[t]'ht := by
   simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
-  rw [show 2 + c.ports.length + t = (c.ports.length + t + 1) + 1 by omega, List.getD_cons_succ,
-    List.getD_append_right _ _ _ _ (by omega)]
-  rw [show c.ports.length + t + 1 - c.ports.length = t + 1 by omega, List.getD_cons_succ,
+  rw [show 2 + c.ports.length + t = (c.ports.length + t + 1) + 1 by wr_omega, List.getD_cons_succ,
+    List.getD_append_right _ _ _ _ (by wr_omega)]
+  rw [show c.ports.length + t + 1 - c.ports.length = t + 1 by wr_omega, List.getD_cons_succ,
     List.getD_append _ _ _ _ ht, List.getD_eq_getElem _ _ ht]
 
 lemma l107p_cell_encode_getD_edgesLen (c : Cell) :
     c.encode.getD (2 + c.ports.length + c.verts.length) 0 = c.edges.length := by
   simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
-  rw [show 2 + c.ports.length + c.verts.length = (c.ports.length + c.verts.length + 1) + 1 by omega,
-    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by omega)]
-  rw [show c.ports.length + c.verts.length + 1 - c.ports.length = c.verts.length + 1 by omega,
+  rw [show 2 + c.ports.length + c.verts.length = (c.ports.length + c.verts.length + 1) + 1 by wr_omega,
+    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by wr_omega)]
+  rw [show c.ports.length + c.verts.length + 1 - c.ports.length = c.verts.length + 1 by wr_omega,
     List.getD_cons_succ, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self]
   rfl
 
@@ -64,12 +64,12 @@ lemma l107p_cell_encode_getD_edge (c : Cell) {t : ℕ} (ht : t < c.edges.length)
     c.encode.getD (3 + c.ports.length + c.verts.length + t) 0 = c.edges[t]'ht := by
   simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
   rw [show 3 + c.ports.length + c.verts.length + t =
-      (c.ports.length + c.verts.length + t + 2) + 1 by omega,
-    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by omega)]
+      (c.ports.length + c.verts.length + t + 2) + 1 by wr_omega,
+    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by wr_omega)]
   rw [show c.ports.length + c.verts.length + t + 2 - c.ports.length =
-      (c.verts.length + t + 1) + 1 by omega,
-    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by omega)]
-  rw [show c.verts.length + t + 1 - c.verts.length = t + 1 by omega,
+      (c.verts.length + t + 1) + 1 by wr_omega,
+    List.getD_cons_succ, List.getD_append_right _ _ _ _ (by wr_omega)]
+  rw [show c.verts.length + t + 1 - c.verts.length = t + 1 by wr_omega,
     List.getD_cons_succ, List.getD_append _ _ _ _ ht, List.getD_eq_getElem _ _ ht]
 
 lemma l107p_graph_edgesFlat_length (G : Graph) :
@@ -77,7 +77,7 @@ lemma l107p_graph_edgesFlat_length (G : Graph) :
   unfold Graph.m
   induction G.edges with
   | nil => simp
-  | cons p ps ih => simp [ih]; omega
+  | cons p ps ih => simp [ih]; wr_omega
 
 lemma l107p_graph_edgesFlat_getD_fst (G : Graph) {e : ℕ} (he : e < G.m) :
     (G.edges.flatMap fun p => [p.1, p.2]).getD (2 * e) 0 = (G.edge ⟨e, he⟩).1 := by
@@ -93,8 +93,8 @@ lemma l107p_graph_edgesFlat_getD_fst (G : Graph) {e : ℕ} (he : e < G.m) :
     | succ e =>
       simp only [List.length_cons] at he
       simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-      rw [show 2 * (e + 1) = (2 * e + 1) + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
-      exact ih (by omega)
+      rw [show 2 * (e + 1) = (2 * e + 1) + 1 by wr_omega, List.getD_cons_succ, List.getD_cons_succ]
+      exact ih (by wr_omega)
 
 lemma l107p_graph_edgesFlat_getD_snd (G : Graph) {e : ℕ} (he : e < G.m) :
     (G.edges.flatMap fun p => [p.1, p.2]).getD (2 * e + 1) 0 = (G.edge ⟨e, he⟩).2 := by
@@ -110,18 +110,18 @@ lemma l107p_graph_edgesFlat_getD_snd (G : Graph) {e : ℕ} (he : e < G.m) :
     | succ e =>
       simp only [List.length_cons] at he
       simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-      rw [show 2 * (e + 1) + 1 = (2 * e + 2) + 1 by omega, List.getD_cons_succ, List.getD_cons_succ]
-      exact ih (by omega)
+      rw [show 2 * (e + 1) + 1 = (2 * e + 2) + 1 by wr_omega, List.getD_cons_succ, List.getD_cons_succ]
+      exact ih (by wr_omega)
 
 lemma l107p_nodeMap_encode_length (M : NodeMap) : M.encode.length = 1 + 4 * M.F := by
-  simp [NodeMap.encode, Map.encode]; omega
+  simp [NodeMap.encode, Map.encode]; wr_omega
 
 lemma l107p_nodeMap_encode_getD_F (M : NodeMap) : M.encode.getD 0 0 = M.F := by
   simp [NodeMap.encode, Map.encode]
 
 lemma l107p_nodeMap_encode_getD_t0 (M : NodeMap) (z : Fin M.F) :
     M.encode.getD (1 + z.1) 0 = (M.t0 z).1 := by
-  rw [nodeMap_encode_eq_tables, show 1 + z.1 = z.1 + 1 by omega, List.getD_cons_succ]
+  rw [nodeMap_encode_eq_tables, show 1 + z.1 = z.1 + 1 by wr_omega, List.getD_cons_succ]
   simp only [List.append_assoc]
   rw [List.getD_append _ _ _ _ (by rw [mapT0Table_length]; exact z.2),
     List.getD_eq_getElem _ _ (by rw [mapT0Table_length]; exact z.2)]
@@ -129,36 +129,36 @@ lemma l107p_nodeMap_encode_getD_t0 (M : NodeMap) (z : Fin M.F) :
 
 lemma l107p_nodeMap_encode_getD_t1 (M : NodeMap) (z : Fin M.F) :
     M.encode.getD (1 + M.F + z.1) 0 = (M.t1 z).1 := by
-  rw [nodeMap_encode_eq_tables, show 1 + M.F + z.1 = (M.F + z.1) + 1 by omega, List.getD_cons_succ]
+  rw [nodeMap_encode_eq_tables, show 1 + M.F + z.1 = (M.F + z.1) + 1 by wr_omega, List.getD_cons_succ]
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; omega)]
-  rw [show M.F + z.1 - (mapT0Table M.toMap).length = z.1 by rw [mapT0Table_length]; omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; wr_omega)]
+  rw [show M.F + z.1 - (mapT0Table M.toMap).length = z.1 by rw [mapT0Table_length]; wr_omega]
   rw [List.getD_append _ _ _ _ (by rw [mapT1Table_length]; exact z.2),
     List.getD_eq_getElem _ _ (by rw [mapT1Table_length]; exact z.2)]
   simp [mapT1Table]
 
 lemma l107p_nodeMap_encode_getD_t2 (M : NodeMap) (z : Fin M.F) :
     M.encode.getD (1 + 2 * M.F + z.1) 0 = (M.t2 z).1 := by
-  rw [nodeMap_encode_eq_tables, show 1 + 2 * M.F + z.1 = (2 * M.F + z.1) + 1 by omega, List.getD_cons_succ]
+  rw [nodeMap_encode_eq_tables, show 1 + 2 * M.F + z.1 = (2 * M.F + z.1) + 1 by wr_omega, List.getD_cons_succ]
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; omega)]
-  rw [show 2 * M.F + z.1 - (mapT0Table M.toMap).length = M.F + z.1 by rw [mapT0Table_length]; omega]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT1Table_length]; omega)]
-  rw [show M.F + z.1 - (mapT1Table M.toMap).length = z.1 by rw [mapT1Table_length]; omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; wr_omega)]
+  rw [show 2 * M.F + z.1 - (mapT0Table M.toMap).length = M.F + z.1 by rw [mapT0Table_length]; wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT1Table_length]; wr_omega)]
+  rw [show M.F + z.1 - (mapT1Table M.toMap).length = z.1 by rw [mapT1Table_length]; wr_omega]
   rw [List.getD_append _ _ _ _ (by rw [mapT2Table_length]; exact z.2),
     List.getD_eq_getElem _ _ (by rw [mapT2Table_length]; exact z.2)]
   simp [mapT2Table]
 
 lemma l107p_nodeMap_encode_getD_lab (M : NodeMap) (z : Fin M.F) :
     M.encode.getD (1 + 3 * M.F + z.1) 0 = labCode (M.lab z) := by
-  rw [nodeMap_encode_eq_tables, show 1 + 3 * M.F + z.1 = (3 * M.F + z.1) + 1 by omega, List.getD_cons_succ]
+  rw [nodeMap_encode_eq_tables, show 1 + 3 * M.F + z.1 = (3 * M.F + z.1) + 1 by wr_omega, List.getD_cons_succ]
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; omega)]
-  rw [show 3 * M.F + z.1 - (mapT0Table M.toMap).length = 2 * M.F + z.1 by rw [mapT0Table_length]; omega]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT1Table_length]; omega)]
-  rw [show 2 * M.F + z.1 - (mapT1Table M.toMap).length = M.F + z.1 by rw [mapT1Table_length]; omega]
-  rw [List.getD_append_right _ _ _ _ (by rw [mapT2Table_length]; omega)]
-  rw [show M.F + z.1 - (mapT2Table M.toMap).length = z.1 by rw [mapT2Table_length]; omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT0Table_length]; wr_omega)]
+  rw [show 3 * M.F + z.1 - (mapT0Table M.toMap).length = 2 * M.F + z.1 by rw [mapT0Table_length]; wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT1Table_length]; wr_omega)]
+  rw [show 2 * M.F + z.1 - (mapT1Table M.toMap).length = M.F + z.1 by rw [mapT1Table_length]; wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by rw [mapT2Table_length]; wr_omega)]
+  rw [show M.F + z.1 - (mapT2Table M.toMap).length = z.1 by rw [mapT2Table_length]; wr_omega]
   rw [List.getD_eq_getElem _ _ (by rw [nodeMapLabEnc_length]; exact z.2), nodeMapLabEnc_getElem]
 
 namespace BandSphere
@@ -166,7 +166,7 @@ namespace BandSphere
 variable {G : Graph} {n : ℕ} (B : BandSphere G n)
 
 lemma l107p_parts_length : B.parts.length = 3 + 2 * B.cells.length + 3 * (3 * n + 2) := by
-  simp [parts]; omega
+  simp [parts]; wr_omega
 
 lemma l107p_parts_getD_map : B.parts.getD 0 [] = B.M.encode := by
   simp [parts]
@@ -190,9 +190,9 @@ lemma l107p_parts_getD_ref (k : Fin B.cells.length) :
     B.parts.getD (3 + B.cells.length + k.1) [] = B.refWords k := by
   unfold parts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil, Nat.reduceAdd]
-  rw [show 3 + B.cells.length + k.1 - 3 = B.cells.length + k.1 by omega]
+  rw [show 3 + B.cells.length + k.1 - 3 = B.cells.length + k.1 by wr_omega]
   rw [List.getD_append_right _ _ _ _ (by simp)]
   simp only [List.length_ofFn, Nat.add_sub_cancel_left]
   rw [List.getD_append _ _ _ _ (by simp [k.2]), List.getD_eq_getElem _ _ (by simp [k.2]),
@@ -202,12 +202,12 @@ lemma l107p_parts_getD_Dverts (i : Fin (3 * n + 2)) :
     B.parts.getD (3 + 2 * B.cells.length + i.1) [] = (B.D i).verts := by
   unfold parts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil, Nat.reduceAdd]
-  rw [show 3 + 2 * B.cells.length + i.1 - 3 = 2 * B.cells.length + i.1 by omega]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [show 3 + 2 * B.cells.length + i.1 - 3 = 2 * B.cells.length + i.1 by wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_ofFn]
-  rw [show 2 * B.cells.length + i.1 - B.cells.length = B.cells.length + i.1 by omega]
+  rw [show 2 * B.cells.length + i.1 - B.cells.length = B.cells.length + i.1 by wr_omega]
   rw [List.getD_append_right _ _ _ _ (by simp)]
   simp only [List.length_ofFn, Nat.add_sub_cancel_left]
   rw [List.getD_append _ _ _ _ (by simp [i.2]), List.getD_eq_getElem _ _ (by simp [i.2]),
@@ -217,21 +217,21 @@ lemma l107p_parts_getD_Gamma (i : Fin (3 * n + 2)) :
     B.parts.getD (3 + 2 * B.cells.length + 2 * (3 * n + 2) + i.1) [] = (B.Γ i).map Fin.val := by
   unfold parts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil, Nat.reduceAdd]
   rw [show 3 + 2 * B.cells.length + 2 * (3 * n + 2) + i.1 - 3 =
-      2 * B.cells.length + 2 * (3 * n + 2) + i.1 by omega]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      2 * B.cells.length + 2 * (3 * n + 2) + i.1 by wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_ofFn]
   rw [show 2 * B.cells.length + 2 * (3 * n + 2) + i.1 - B.cells.length =
-      B.cells.length + 2 * (3 * n + 2) + i.1 by omega]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      B.cells.length + 2 * (3 * n + 2) + i.1 by wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_ofFn]
   rw [show B.cells.length + 2 * (3 * n + 2) + i.1 - B.cells.length =
-      2 * (3 * n + 2) + i.1 by omega]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+      2 * (3 * n + 2) + i.1 by wr_omega]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_ofFn]
-  rw [show 2 * (3 * n + 2) + i.1 - (3 * n + 2) = (3 * n + 2) + i.1 by omega]
+  rw [show 2 * (3 * n + 2) + i.1 - (3 * n + 2) = (3 * n + 2) + i.1 by wr_omega]
   rw [List.getD_append_right _ _ _ _ (by simp)]
   simp only [List.length_ofFn, Nat.add_sub_cancel_left]
   rw [List.getD_eq_getElem _ _ (by simp [i.2]), List.getElem_ofFn]
@@ -239,7 +239,7 @@ lemma l107p_parts_getD_Gamma (i : Fin (3 * n + 2)) :
 lemma l107p_words_getD_faceA (k : Fin B.cells.length) :
     B.words.getD (partStart B.parts (3 + B.cells.length + k.1)) 0 = (B.refs k).faceA.1 := by
   unfold words
-  have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [l107p_parts_length]; omega
+  have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [l107p_parts_length]; wr_omega
   have h0 : 0 < (B.parts.getD (3 + B.cells.length + k.1) []).length := by
     rw [l107p_parts_getD_ref]; simp [refWords]
   have h := encParts_getD_part B.parts hlt h0
@@ -249,7 +249,7 @@ lemma l107p_words_getD_faceA (k : Fin B.cells.length) :
 lemma l107p_words_getD_faceB (k : Fin B.cells.length) :
     B.words.getD (partStart B.parts (3 + B.cells.length + k.1) + 1) 0 = (B.refs k).faceB.1 := by
   unfold words
-  have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [l107p_parts_length]; omega
+  have hlt : 3 + B.cells.length + k.1 < B.parts.length := by rw [l107p_parts_length]; wr_omega
   have h1 : 1 < (B.parts.getD (3 + B.cells.length + k.1) []).length := by
     rw [l107p_parts_getD_ref]; simp [refWords]
   have h := encParts_getD_part B.parts hlt h1
@@ -296,7 +296,7 @@ lemma l107p_cells_length_le_encode : B.cells.length ≤ (B.cells.flatMap Cell.en
   | nil => simp
   | cons c cs ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, cell_encode_length]
-    omega
+    wr_omega
 
 /-! ## 2. Characterizations of `rimN`, `rimS`, and gap radial path vertices -/
 
@@ -382,7 +382,7 @@ lemma l107InvPlusPref_succ_pos {N k : ℕ} (hkN : k < N) {A : Set ℕ} (hk : k �
   · subst hik
     rw [List.getElem_set_self]
     simp only [l107InvPlusPref, List.getElem_ofFn]
-    have hcond : i < i + 1 ∧ i ∈ A := ⟨by omega, hk⟩
+    have hcond : i < i + 1 ∧ i ∈ A := ⟨by wr_omega, hk⟩
     rw [ite_eq_left hcond, l107FilterPref_succ_pos hk]
     have hnot : i ∉ l107FilterPref i A := fun h => Nat.lt_irrefl i (l107FilterPref_lt h)
     rw [List.idxOf_append_of_notMem hnot]
@@ -390,7 +390,7 @@ lemma l107InvPlusPref_succ_pos {N k : ℕ} (hkN : k < N) {A : Set ℕ} (hk : k �
   · rw [List.getElem_set_ne (Ne.symm hik)]
     simp only [l107InvPlusPref, List.getElem_ofFn]
     have hcond_iff : (i < k ∧ i ∈ A) ↔ (i < k + 1 ∧ i ∈ A) :=
-      ⟨fun ⟨h1, h2⟩ => ⟨by omega, h2⟩, fun ⟨h1, h2⟩ => ⟨by omega, h2⟩⟩
+      ⟨fun ⟨h1, h2⟩ => ⟨by wr_omega, h2⟩, fun ⟨h1, h2⟩ => ⟨by wr_omega, h2⟩⟩
     by_cases h : i < k ∧ i ∈ A
     · rw [ite_eq_left h, ite_eq_left (hcond_iff.mp h), l107FilterPref_succ_pos hk]
       have hmem : i ∈ l107FilterPref k A := by
@@ -406,10 +406,10 @@ lemma l107InvPlusPref_succ_neg {N k : ℕ} {A : Set ℕ} (hk : k ∉ A) :
   simp only [l107InvPlusPref, List.getElem_ofFn, l107FilterPref_succ_neg hk]
   have hcond_iff : (i < k ∧ i ∈ A) ↔ (i < k + 1 ∧ i ∈ A) := by
     constructor
-    · intro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+    · intro ⟨h1, h2⟩; exact ⟨by wr_omega, h2⟩
     · intro ⟨h1, h2⟩
       have hne : i ≠ k := fun h => hk (h ▸ h2)
-      exact ⟨by omega, h2⟩
+      exact ⟨by wr_omega, h2⟩
   by_cases h : i < k ∧ i ∈ A
   · rw [ite_eq_left h, ite_eq_left (hcond_iff.mp h)]
   · rw [ite_eq_right h, ite_eq_right (fun h' => h (hcond_iff.mpr h'))]

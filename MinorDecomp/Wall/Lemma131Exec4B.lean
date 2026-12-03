@@ -222,7 +222,7 @@ public theorem l131Stage4BHi_meets {w : ℕ} {p : Program} {f socP rendP : ℕ}
   sep_step
   · dsimp only [F_st]
     calc _ ≤ Assn.gc * _ :=
-          Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) (by ac_rfl : _ = _).le
+          Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) (by ac_rfl : _ = _).le
       _ = _ := mul_comm _ _
 
 /-! ## 3. Core Executor Lemma (`l131Stage4B_core`) -/
@@ -399,9 +399,9 @@ private lemma l131Stage4B_core {w : ℕ} {p : Program} {calcCapRP edgesP hiP : �
     hsE_pCeE, hsE_pAnn, hsE_pEO, hsE_pED, hsE_pCTG,
     huHi_link, huHi_pre, huHi_pS2, huHi_pTr, huHi_pS3B, huHi_pS4A, huHi_p4E, huHi_p4Soc, huHi_p4Rend,
     huHi_capR, huHi_pBuf, hcost⟩
-  have hm1' : metaW[1]'(by omega) = n := by rw [← List.getD_eq_getElem]; exact hm1
-  have hm2' : metaW[2]'(by omega) = m := by rw [← List.getD_eq_getElem]; exact hm2
-  have hp21' : p2W[1]'(by omega) = rLen := by rw [← List.getD_eq_getElem]; exact hp21
+  have hm1' : metaW[1]'(by wr_omega) = n := by rw [← List.getD_eq_getElem]; exact hm1
+  have hm2' : metaW[2]'(by wr_omega) = m := by rw [← List.getD_eq_getElem]; exact hm2
+  have hp21' : p2W[1]'(by wr_omega) = rLen := by rw [← List.getD_eq_getElem]; exact hp21
   dsimp only [l131Stage4B]
   sep_step; (try subst pP2A_1); sep_step; (try subst pP2B_1)
   sep_step; rw [← hpP2Ptr]
@@ -519,7 +519,7 @@ private lemma l131Stage4B_core {w : ℕ} {p : Program} {calcCapRP edgesP hiP : �
       rw [show Assn.gc * (A * Assn.gc) = A * Assn.gc * Assn.gc by ac_rfl, Assn.mul_gc_mul_gc]
     refine le_trans ?_ (hgc _)
     rw [hsE_mG] at hcost
-    exact Assn.mul_le_mul_of_le (Assn.credits_le_gc (by omega)) (hPost _)
+    exact Assn.mul_le_mul_of_le (Assn.credits_le_gc (by wr_omega)) (hPost _)
 
 /-! ## 4. Main Stage-4B Theorem (`l131Stage4B_meets`) -/
 
@@ -543,81 +543,81 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
   have hM4 := s4a_math_facts ⟨u, o, pS3A, pS3B⟩ o4 hZcard hZmem hZinj
   have hM4B := s4b_math_facts ⟨u, o, pS3A, pS3B⟩ o4 hZcard hZmem hZinj
   have hR0_len : u.R0.cells.length = u.s₀.R.cells.length := List.length_map _
-  set rLen := u.s₀.R.encode.length; set capF := 4 * rLen; set oeLen := u.origE.length
-  set nC := u.s₀.R.cells.length; set h := 6 * u.σ + 21; set F := o.T.map.F
-  set lenE := o.Γ_e.length; set lenW := o.Γ_w.length
-  set kSph := o.keptSphIdxs.length; set fSph := o.M_sph.F
-  set kAnn := o4.annIdxs.length
-  set capR := l131CapR rLen u.G.n u.G.m; set capS := l131CapS u.G.n u.G.m
-  set pWD := u.pBuf + 4; set pP2A := u.pBuf + 17
-  set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
-  set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
-  set pPrep := pP2A + 33; set pInZ := pPrep; set pCTG := pInZ + u.G.n + u.G.m
-  set pGTC := pCTG + oeLen; set pT0 := pGTC + u.G.m; set pT1 := pT0 + capF
-  set pT2 := pT1 + capF; set pLab := pT2 + capF; set pIsN := pLab + capF
-  set pRefBuf := pP2B + 20
-  set pP3Tr := pS3A + 3; set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
-  set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
-  set pTrBuf := pP3Tr + 12
-  set p3B1 := pS3B + 4
-  set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
-  set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n
-  set pNext3B := p3BE + l131RunPhase3SphEmitSpace capR
-  set pPEBuf := p3B1 + 29
-  set pOmE := pPEBuf + 4; set pGws := pOmE + lenE
-  set pKept := pGws + lenW; set pCF1 := pKept + nC
-  set pCeE := pCF1 + nC + u.G.m + 3 + (nC + 1) + nC + u.G.m
-  set pOmM := p3BV + 14; set pCeV := pOmM + u.G.n + u.G.n; set pRsph := p3BE + 23
-  set pVOut := p3BV + 10
-  set p4P2 := pS4A + 4
-  set p4Post := p4P2 + l131RunPhase4Peel2Space u.G.n fSph
-  set p4V := p4Post + l131RunPhase4PostSpace lenW u.G.n kSph nC
-  set pNext4A := p4V + l131RunPhase4VertsSpace u.G.n
-  set pMid2 := p4P2 + 35
-  set pTank2 := pMid2 + fSph
-  set pOTN2 := pTank2 + (fSph + fSph) + (u.G.n + 1) + fSph
-  set pWT0 := pOTN2 + fSph; set pWT1 := pWT0 + fSph; set pWT2 := pWT1 + fSph; set pWLab := pWT2 + fSph
-  set pPostBuf := p4Post + 15
-  set pOmW := pPostBuf + 4; set pOnW := pOmW + lenW
-  set pAnn := pOnW + u.G.n; set pCF2 := pAnn + kSph
-  set pVsW := p4V + 14 + u.G.n; set pVTW := pVsW + u.G.n
-  set p4E := pS4B + 4
-  set p4Soc := p4E + l131RunPhase4EdgesSpace u.G.m kAnn capS
-  set p4Rend := p4Soc + 9
-  set pNext4B := p4Rend + l131RunPhase4RendSpace capR
-  set pEBuf := p4E + 19
-  set pEW := pEBuf + u.G.m; set pETW := pEW + u.G.m
-  set pWBO := pETW + u.G.m + u.G.m + 3
-  set pWBD := pWBO + (kAnn + 2) + (kAnn + 1)
-  set pSwork := pWBD + u.G.m
-  set pRwork := p4Rend + 26
-  set pPO := pRefBuf
-  set pPD := pPO + (nC + 1)
-  set pVO := pPD + rLen; set pVD := pVO + (nC + 1)
-  set pEO := pVD + rLen; set pED := pEO + (nC + 1)
-  set fP := fun i => (u.R0.cells.getD i emptyCell).ports
-  set fV := fun i => (u.R0.cells.getD i emptyCell).verts
-  set fE := fun i => (u.R0.cells.getD i emptyCell).edges
-  set ctg := u.origE.map fun d => (delEdgeToG u.G u.Z).getD d 0
-  set metaW := u.prepIn.metaWords
-  set ptrW := l131Phase2PrepPtrs u.G.n u.G.m oeLen rLen pPrep
-  set p2W := [u.s₀.outPtr, rLen, u.s₀.ovPtr, oeLen, u.σ, pGTC, pT0, pT1, pT2, pLab, pIsN, u.s₀.R.map.F]
-  set refW := l131Phase2RefinePtrs nC rLen oeLen pRefBuf
-  set outA := l131Phase3TracePtrsA u.G.n h pTrBuf
-  set outL := [lenE, lenW]
-  set outF1 := [fSph, o.f_e.1, o.f_ext.1]
-  set pePtrs := l131Phase3SphPEPtrs lenE lenW nC u.G.m pPEBuf
-  set res3B := [kSph, o.c_e.edges.length]
-  set vOut := [pOmM, pCeV, o.c_e.verts.length, p3BE]
-  set outB2 := l131PeelBufPtrs (u.G.n + 1) fSph pMid2
-  set outF2 := [o4.M_work0.F, o4.f_work.1, o4.f_e_work.1]
-  set postPtrs := l131Phase4PostPtrs lenW u.G.n kSph nC pPostBuf
-  set vOut4 := [pVsW, o4.vs_work.length, pVTW, pNext4A]
-  set ePtrs := l131Phase4WorkEdgesPtrs u.G.m kAnn capS pEBuf
-  set cf1 := mapFacesPref (cShrunkPref u.M₀ u.R0.cells u.iCore nC)
+  wr_set rLen := u.s₀.R.encode.length; wr_set capF := 4 * rLen; wr_set oeLen := u.origE.length
+  wr_set nC := u.s₀.R.cells.length; wr_set h := 6 * u.σ + 21; wr_set F := o.T.map.F
+  wr_set lenE := o.Γ_e.length; wr_set lenW := o.Γ_w.length
+  wr_set kSph := o.keptSphIdxs.length; wr_set fSph := o.M_sph.F
+  wr_set kAnn := o4.annIdxs.length
+  wr_set capR := l131CapR rLen u.G.n u.G.m; wr_set capS := l131CapS u.G.n u.G.m
+  wr_set pWD := u.pBuf + 4; wr_set pP2A := u.pBuf + 17
+  wr_set pP2B := pP2A + l131RunPhase2ASpace u.G.n u.G.m oeLen rLen
+  wr_set pNext2 := pP2B + l131RunPhase2BSpace nC rLen oeLen
+  wr_set pPrep := pP2A + 33; wr_set pInZ := pPrep; wr_set pCTG := pInZ + u.G.n + u.G.m
+  wr_set pGTC := pCTG + oeLen; wr_set pT0 := pGTC + u.G.m; wr_set pT1 := pT0 + capF
+  wr_set pT2 := pT1 + capF; wr_set pLab := pT2 + capF; wr_set pIsN := pLab + capF
+  wr_set pRefBuf := pP2B + 20
+  wr_set pP3Tr := pS3A + 3; wr_set pP3P1 := pP3Tr + l131RunPhase3TraceSpace u.G.n h
+  wr_set pNext3A := pP3P1 + l131RunPhase3Peel1Space u.G.n F
+  wr_set pTrBuf := pP3Tr + 12
+  wr_set p3B1 := pS3B + 4
+  wr_set p3BV := p3B1 + l131RunPhase3SphPESpace lenE lenW nC u.G.m
+  wr_set p3BE := p3BV + l131RunPhase3SphVSpace u.G.n
+  wr_set pNext3B := p3BE + l131RunPhase3SphEmitSpace capR
+  wr_set pPEBuf := p3B1 + 29
+  wr_set pOmE := pPEBuf + 4; wr_set pGws := pOmE + lenE
+  wr_set pKept := pGws + lenW; wr_set pCF1 := pKept + nC
+  wr_set pCeE := pCF1 + nC + u.G.m + 3 + (nC + 1) + nC + u.G.m
+  wr_set pOmM := p3BV + 14; wr_set pCeV := pOmM + u.G.n + u.G.n; wr_set pRsph := p3BE + 23
+  wr_set pVOut := p3BV + 10
+  wr_set p4P2 := pS4A + 4
+  wr_set p4Post := p4P2 + l131RunPhase4Peel2Space u.G.n fSph
+  wr_set p4V := p4Post + l131RunPhase4PostSpace lenW u.G.n kSph nC
+  wr_set pNext4A := p4V + l131RunPhase4VertsSpace u.G.n
+  wr_set pMid2 := p4P2 + 35
+  wr_set pTank2 := pMid2 + fSph
+  wr_set pOTN2 := pTank2 + (fSph + fSph) + (u.G.n + 1) + fSph
+  wr_set pWT0 := pOTN2 + fSph; wr_set pWT1 := pWT0 + fSph; wr_set pWT2 := pWT1 + fSph; wr_set pWLab := pWT2 + fSph
+  wr_set pPostBuf := p4Post + 15
+  wr_set pOmW := pPostBuf + 4; wr_set pOnW := pOmW + lenW
+  wr_set pAnn := pOnW + u.G.n; wr_set pCF2 := pAnn + kSph
+  wr_set pVsW := p4V + 14 + u.G.n; wr_set pVTW := pVsW + u.G.n
+  wr_set p4E := pS4B + 4
+  wr_set p4Soc := p4E + l131RunPhase4EdgesSpace u.G.m kAnn capS
+  wr_set p4Rend := p4Soc + 9
+  wr_set pNext4B := p4Rend + l131RunPhase4RendSpace capR
+  wr_set pEBuf := p4E + 19
+  wr_set pEW := pEBuf + u.G.m; wr_set pETW := pEW + u.G.m
+  wr_set pWBO := pETW + u.G.m + u.G.m + 3
+  wr_set pWBD := pWBO + (kAnn + 2) + (kAnn + 1)
+  wr_set pSwork := pWBD + u.G.m
+  wr_set pRwork := p4Rend + 26
+  wr_set pPO := pRefBuf
+  wr_set pPD := pPO + (nC + 1)
+  wr_set pVO := pPD + rLen; wr_set pVD := pVO + (nC + 1)
+  wr_set pEO := pVD + rLen; wr_set pED := pEO + (nC + 1)
+  wr_set fP := fun i => (u.R0.cells.getD i emptyCell).ports
+  wr_set fV := fun i => (u.R0.cells.getD i emptyCell).verts
+  wr_set fE := fun i => (u.R0.cells.getD i emptyCell).edges
+  wr_set ctg := u.origE.map fun d => (delEdgeToG u.G u.Z).getD d 0
+  wr_set metaW := u.prepIn.metaWords
+  wr_set ptrW := l131Phase2PrepPtrs u.G.n u.G.m oeLen rLen pPrep
+  wr_set p2W := [u.s₀.outPtr, rLen, u.s₀.ovPtr, oeLen, u.σ, pGTC, pT0, pT1, pT2, pLab, pIsN, u.s₀.R.map.F]
+  wr_set refW := l131Phase2RefinePtrs nC rLen oeLen pRefBuf
+  wr_set outA := l131Phase3TracePtrsA u.G.n h pTrBuf
+  wr_set outL := [lenE, lenW]
+  wr_set outF1 := [fSph, o.f_e.1, o.f_ext.1]
+  wr_set pePtrs := l131Phase3SphPEPtrs lenE lenW nC u.G.m pPEBuf
+  wr_set res3B := [kSph, o.c_e.edges.length]
+  wr_set vOut := [pOmM, pCeV, o.c_e.verts.length, p3BE]
+  wr_set outB2 := l131PeelBufPtrs (u.G.n + 1) fSph pMid2
+  wr_set outF2 := [o4.M_work0.F, o4.f_work.1, o4.f_e_work.1]
+  wr_set postPtrs := l131Phase4PostPtrs lenW u.G.n kSph nC pPostBuf
+  wr_set vOut4 := [pVsW, o4.vs_work.length, pVTW, pNext4A]
+  wr_set ePtrs := l131Phase4WorkEdgesPtrs u.G.m kAnn capS pEBuf
+  wr_set cf1 := mapFacesPref (cShrunkPref u.M₀ u.R0.cells u.iCore nC)
     (oldToNewTable o.T.map.toMap o.side₁) nC
-  set cf2 := mapSubFacesFold (o.keptSphIdxs.map Fin.val) cf1 (oldToNewTable o.M_sph.toMap o4.side₂) nC kSph
-  set fE_b := bucketList (workEdgeOwners o4.wEOw u.G.m) o4.edges_work.length
+  wr_set cf2 := mapSubFacesFold (o.keptSphIdxs.map Fin.val) cf1 (oldToNewTable o.M_sph.toMap o4.side₂) nC kSph
+  wr_set fE_b := bucketList (workEdgeOwners o4.wEOw u.G.m) o4.edges_work.length
   have hAdj : l131R0CellsAdjAssn pRefBuf rLen u.R0 =
       Assn.adj pPO pPD nC fP * Assn.adj pVO pVD nC fV * Assn.adj pEO pED nC fE := by
     unfold l131R0CellsAdjAssn; dsimp only; rw [hR0_len]
@@ -626,7 +626,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
   have hOmW_len : o4.Ω_work.length ≤ lenW := by
     have h1 : o4.Ω_work.length ≤ o.Γ_work_sph.length := List.length_filterMap_le _ _
     have h2 : o.Γ_work_sph.length = lenW := List.length_map _
-    omega
+    wr_omega
   have hPtrB :
       u.pBuf + 4 < 2 ^ w ∧ pP2A + 11 < 2 ^ w ∧ pP2A + 11 + 10 < 2 ^ w ∧
       pP2A + 21 + 12 < 2 ^ w ∧ pP2B + 12 < 2 ^ w ∧
@@ -644,7 +644,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
       l131Stage4BSpace, l131RunPhase4EdgesSpace, l131Phase4WorkEdgesSpace, l131RunPhase4RendSpace,
       pP2A, pP2B, pP3Tr, pP3P1, p3B1, p3BV, p3BE, pVOut, p4P2, p4Post, p4V, p4E, p4Soc, p4Rend,
       rLen, nC, oeLen, lenE, lenW, kSph, fSph, kAnn, capS, capR] at *
-    omega
+    wr_omega
   have hArrB :
       pCeE + o.c_e.edges.length < 2 ^ w ∧ pAnn + kAnn < 2 ^ w ∧
       pEO + nC + 1 < 2 ^ w ∧ pED + start fE nC < 2 ^ w ∧ pCTG + ctg.length < 2 ^ w ∧
@@ -674,7 +674,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
       pCF2, pVTW, pVsW, p4V, pEO, pED, pVO, pVD, pPO, pPD, pRefBuf, pP2B, pP2A, pCTG, pInZ, pPrep,
       pSwork, pWBD, pWBO, pETW, pEW, pEBuf, p4E, rLen, nC, oeLen, lenE, lenW, kSph, fSph, kAnn, capS, capR,
       fP, fV, fE, fE_b] at *
-    omega
+    wr_omega
   let sE : L131RunPhase4EdgesInput :=
     ⟨⟨o.c_e.edges, o4.annIdxs.map Fin.val, ctg, nC, u.G.m, capS, fE, pCeE, pAnn, pEO, pED, pCTG, pEBuf⟩,
      pP2A, pP2A + 11, pP2B, p3B1, p4Post, p4E, metaW, ptrW, refW, pePtrs, res3B, postPtrs⟩
@@ -737,7 +737,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
         Assn.free p4Soc 9 * Assn.free p4Rend (l131RunPhase4RendSpace capR) := by
       rw [show l131Stage4BSpace u.G.n u.G.m rLen kAnn =
         4 + (l131RunPhase4EdgesSpace u.G.m kAnn capS + (9 + l131RunPhase4RendSpace capR)) by
-        dsimp only [l131Stage4BSpace, capS, capR]; omega]
+        dsimp only [l131Stage4BSpace, capS, capR]; wr_omega]
       simp only [free_split_e4b, mul_assoc]; rfl
     have hcf1_r : cShrunkPref u.M₀ u.R0.cells u.iCore u.R0.cells.length =
         cShrunkPref u.M₀ u.R0.cells u.iCore nC := by rw [hR0_len]
@@ -773,7 +773,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
   have hCoreB : S4B_CoreBnds w sE uHi u.pBuf pS3A pS3B pS4A pS4B pP2A pP2B (pP2A + 11) (pP2A + 21)
       pP3Tr p3B1 p4Post p4E p4Soc p4Rend u.G.n u.G.m rLen capS capR
       (l131Stage4BCost u.G.m kAnn (start fE nC) u.G.m u.G.m lenW rLen u.G.n) metaW p2W := by
-    refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [capS, l131CapS]; omega,
+    refine ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, by dsimp only [capS, l131CapS]; wr_omega,
       hPtrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2,
       rfl, rfl, by dsimp only [sE]; rw [hAnn_mlen],
       hPtrB.1, hPtrB.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.2.2.1,
@@ -823,11 +823,11 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
           have h1 : o4.vs_work.idxOf v < o4.vs_work.length := List.idxOf_lt_length_iff.mpr hv_vs
           have h2 := hM4.hVsW_le
           have h3 := hArrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-          omega,
+          wr_omega,
         fun v hv => hM4B.hVTW_len.symm ▸ hM4B.hOmE_lt v hv,
         fun v hv => hM4B.hVTW_len.symm ▸ hM4B.hCeV_lt v hv,
         hArrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
-        by dsimp only [uHi, sR]; rw [hAnn_mlen]; have := hArrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega,
+        by dsimp only [uHi, sR]; rw [hAnn_mlen]; have := hArrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega,
         hArrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
         hM4B.hCF2_len,
         fun i hi => by
@@ -836,7 +836,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
           have hmw_lt := hArrB.2.2.2.2.2.2.2.2.2.1
           refine ⟨hi_lt, fun v hv => hM4B.hVTW_len.symm ▸ hP_lt v hv,
             fun v hv => hM4B.hVTW_len.symm ▸ hV_lt v hv, ?_⟩
-          dsimp only [uHi, sR, cf2, cf1, nC, kSph] at hcf_lt ⊢; omega,
+          dsimp only [uHi, sR, cf2, cf1, nC, kSph] at hcf_lt ⊢; wr_omega,
         by rw [hsR_full]; exact hM4B.hRwork_le,
         hPtrB.1, hPtrB.2.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
         hPtrB.2.1, hPtrB.2.2.2.2.1, hPtrB.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.1, hPtrB.2.2.2.2.2.2.2.2.2.1,
@@ -859,7 +859,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
       dsimp only [l131Stage4BCost, l131Stage4BHiCost, l131RunPhase4EdgesCost, l131Phase4WorkEdgesCost,
         markSliceValCost, l131RunPhase4SocCost, emitWorkSocietyCost, emitRelabelSliceCost,
         l131RunPhase4RendCost, l131Phase4WorkRendCost, capR, kAnn, lenW]
-      omega
+      wr_omega
   unfold SE
   rw [show ([l131Stage4AOutAssn ⟨u, o, pS3A, pS3B⟩ o4 pS4A,
       Assn.free pS4B (l131Stage4BSpace u.G.n u.G.m rLen kAnn)] : List Assn).prod =
@@ -881,7 +881,7 @@ public theorem l131Stage4B_meets {w : ℕ} {p : Program} {f calcCapRP edgesP hiP
   · dsimp only [F_keep, uHi, sS, sR, l131Stage4BSpec, Spec.withCost]
     intro ρ
     have hRetEq : p4Rend + l131RunPhase4RendSpace capR = pS4B + l131Stage4BSpace u.G.n u.G.m rLen kAnn := by
-      dsimp only [p4Rend, p4Soc, p4E, l131Stage4BSpace, capS, capR]; omega
+      dsimp only [p4Rend, p4Soc, p4E, l131Stage4BSpace, capS, capR]; wr_omega
     have hSw_eq : concreteWorkSociety u.G o4.vs_work o4.edges_work o4.Ω_work = o4.S_work := rfl
     have hEq :
         (Assn.list u.pZList u.zList * Assn.list u.pMz u.mz *

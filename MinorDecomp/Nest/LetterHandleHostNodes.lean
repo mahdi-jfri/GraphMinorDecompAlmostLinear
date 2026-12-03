@@ -56,9 +56,9 @@ private theorem ring_B_node_in_piece {k : ℕ} (X : LetterChordRing k) {v : ℕ}
   obtain ⟨j, hj⟩ := X.hfs_cover z
   have hfrom_q : ∀ (l : Fin (k + 2)) (w : Fin X.B.F), 2 ≤ l.1 → X.B.SameFace (X.fs l) w →
       X.B.lab w = some v → ∃ i : Fin k, (X.ch i).piece.IsNode v := fun l w hl2 hlw hlab => by
-    let i : Fin k := ⟨l.1 - 2, by omega⟩
-    have hl_eq : l = ⟨i.1 + 2, by omega⟩ := Fin.ext (by simp [i]; omega)
-    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by omega⟩) :=
+    let i : Fin k := ⟨l.1 - 2, by wr_omega⟩
+    have hl_eq : l = ⟨i.1 + 2, by wr_omega⟩ := Fin.ext (by simp [i]; wr_omega)
+    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by wr_omega⟩) :=
       mem_faceLabs_of_sameFace X.hB (hl_eq ▸ hlw) hlab
     rw [← X.hg_labs i] at hmem
     obtain ⟨u, _, hlu⟩ := exists_flag_of_mem_faceLabs hmem
@@ -71,12 +71,12 @@ private theorem ring_B_node_in_piece {k : ℕ} (X : LetterChordRing k) {v : ℕ}
       have hj01 : j = 0 ∨ j = 1 := by
         rcases Nat.eq_zero_or_pos j.1 with h0 | hpos
         · exact Or.inl (Fin.ext (by simp [h0]))
-        · exact Or.inr (Fin.ext (by change j.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by omega)]; omega))
+        · exact Or.inr (Fin.ext (by change j.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega))
       by_contra hnot
       have hl01 : l = 0 ∨ l = 1 := by
         rcases Nat.eq_zero_or_pos l.1 with h0 | hpos
         · exact Or.inl (Fin.ext (by simp [h0]))
-        · exact Or.inr (Fin.ext (by change l.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by omega)]; omega))
+        · exact Or.inr (Fin.ext (by change l.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega))
       rcases hj01 with rfl | rfl <;> rcases hl01 with rfl | rfl
       · exact (X.hfs_simple 0).1 z hj hl
       · exact X.hOT z hj hl
@@ -149,7 +149,7 @@ private theorem unpack_X_sph_core
   cases sph
   dsimp only at hsM hsfo hsft hscs hsrefs
   subst hsM; subst hsfo; subst hsft; subst hscs; subst hsrefs
-  set X0 : LetterChordRing 8 := ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
+  wr_set X0 : LetterChordRing 8 := ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
   dsimp only
   have hkept_to_X0 : ∀ (i : Fin 8) (k : Fin (X0.cs i).length),
       onChosenSide (X0.Ms i).toMap (X0.ch i).C (X0.ch i).side (X0.refs i k).faceA ∧
@@ -365,12 +365,12 @@ private theorem mem_chord_dl {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : L
   constructor
   · by_cases hkl : k = ch.Φ.length
     · subst hkl; exact Or.inr ch.hlast
-    · left; exact List.mem_iff_getElem.mpr ⟨k, by simp [hlen]; omega, by rw [List.getElem_dropLast]⟩
+    · left; exact List.mem_iff_getElem.mpr ⟨k, by simp [hlen]; wr_omega, by rw [List.getElem_dropLast]⟩
   · by_cases hk0 : k = 0
     · subst hk0; exact Or.inr ch.hfirst
     · left
-      refine List.mem_iff_getElem.mpr ⟨ch.Φ.length - k, by simp [hlen]; omega, ?_⟩
-      rw [List.getElem_dropLast, List.getElem_reverse]; congr 1; omega
+      refine List.mem_iff_getElem.mpr ⟨ch.Φ.length - k, by simp [hlen]; wr_omega, ?_⟩
+      rw [List.getElem_dropLast, List.getElem_reverse]; congr 1; wr_omega
 
 private theorem mem_seg_left {bank : List ℕ} (hnd : bank.Nodup) {p q : ℕ}
     (hp : p ∈ bank) (hq : q ∈ bank) : p = q ∨ p ∈ letterSeg bank p q := by
@@ -389,8 +389,8 @@ private theorem mem_rev_dl_end {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch :
   have hpos : 0 < ch.nds.reverse.dropLast.length := by simp [ch.hlen]; exact ch.hΦ
   have h0 : ch.nds.reverse.dropLast[0]'hpos = ch.endLab := by
     rw [List.getElem_dropLast, List.getElem_reverse]
-    refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; omega)).trans ch.hlast
-    congr 1; have := ch.hlen; omega
+    refine (?_ : _ = ch.nds[ch.Φ.length]'(by have := ch.hlen; wr_omega)).trans ch.hlast
+    congr 1; have := ch.hlen; wr_omega
   exact h0 ▸ List.getElem_mem hpos
 
 private theorem mem_dl_start {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω) :

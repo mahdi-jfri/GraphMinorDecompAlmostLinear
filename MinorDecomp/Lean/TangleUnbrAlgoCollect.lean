@@ -61,18 +61,18 @@ theorem connChipCollectTorso_meets {w : ℕ} {prog : Program} {f collectP parent
   sep_step
   rw [List.getElem_eq_getD 0] at hpe
   sep_step
-  · have hzero : S.nParEdge.getD t 0 = 0 := by omega
+  · have hzero : S.nParEdge.getD t 0 = 0 := by wr_omega
     have hlist : connChipTorsoEdges S t = S.childArena t := by simp only [connChipTorsoEdges, hzero, ↓reduceIte]
     sep_apply (SBDState.collectAssn_unfold L S).symm
     sep_run
-  · have hnzero : S.nParEdge.getD t 0 ≠ 0 := by omega
-    have hroot : t ≠ S.root := by intro h; have := hV.par_root; rw [← h] at this; omega
+  · have hnzero : S.nParEdge.getD t 0 ≠ 0 := by wr_omega
+    have hroot : t ≠ S.root := by intro h; have := hV.par_root; rw [← h] at this; wr_omega
     have hlist : connChipTorsoEdges S t = S.childArena t ++
         [S.hTorsoE.getD (connChipParentHalf S t) 0] := by
       simp only [connChipTorsoEdges, hnzero, ↓reduceIte]
     have hchildLen : (S.childArena t).length + 1 = (S.nodeHalfEdges t).length := by
       simpa only [hlist, List.length_append, List.length_singleton] using hfull.2.2
-    have hnlt : n < A.length := by omega
+    have hnlt : n < A.length := by wr_omega
     sep_step
     sep_step from (G,L,S,t) with he
     have htake : (A.set n e).take (n + 1) = connChipTorsoEdges S t := by
@@ -80,7 +80,7 @@ theorem connChipCollectTorso_meets {w : ℕ} {prog : Program} {f collectP parent
         List.take_set_of_le (le_refl n), hn, hpref, he, hlist]
     have hnfull : n + 1 = (connChipTorsoEdges S t).length := by
       rw [hlist, List.length_append, List.length_singleton]
-      omega
+      wr_omega
     sep_apply (SBDState.collectAssn_unfold L S).symm
     sep_run
 

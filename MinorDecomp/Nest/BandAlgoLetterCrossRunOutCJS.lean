@@ -144,7 +144,7 @@ private lemma bandCutDet_le_length (P : Path) (mask : List ℕ) :
   | none => simp
   | some j =>
     have hmem := List.mem_range.mp (List.mem_of_find?_eq_some h)
-    simp; omega
+    simp; wr_omega
 
 private lemma rayRemSum_succ (rays : List Path) {k : ℕ} (hk : k < rays.length) :
     ((rays.drop k).map fun P => P.verts.length).sum =
@@ -163,15 +163,15 @@ private lemma assn_list_split_slice (base : ℕ) (xs sub : List ℕ) {s : ℕ}
     congr 1
     rw [← List.take_append_drop sub.length (xs.drop s), hslice, List.drop_drop, Nat.add_comm]
   conv_lhs => rw [heq]
-  simp only [Assn.list_append, List.length_append, List.length_take_of_le (by omega : s ≤ xs.length),
+  simp only [Assn.list_append, List.length_append, List.length_take_of_le (by wr_omega : s ≤ xs.length),
     Nat.add_assoc]
 
 private lemma take_rep_set_cjs (xs : List ℕ) {i : ℕ} (hi : i < xs.length) :
     (xs.take i ++ List.replicate (xs.length - i) 0).set i (xs[i]'hi) =
       xs.take (i + 1) ++ List.replicate (xs.length - (i + 1)) 0 := by
-  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by omega) (xs[i]'hi)
+  have h := surf_set_acc (xs.take i) (show 0 < xs.length - i by wr_omega) (xs[i]'hi)
   rw [List.length_take_of_le (le_of_lt hi)] at h
-  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by omega]
+  rw [h, List.take_succ_eq_append_getElem hi, show xs.length - i - 1 = xs.length - (i + 1) by wr_omega]
 
 private lemma free7_split (a : ℕ) :
     Assn.free a 7 =
@@ -197,8 +197,8 @@ public theorem lcRunOutCutJoinSel_meets {w : ℕ} {p : Program} {fn cutP joinP s
     hcylW hgapW hselW hportsW htopDW htopNW hopW hopLW hvoutW heoutW hcutW hjoinW hpselW
     hauxW hbaseW hw10
   dsimp only [lcRunOutCJSCost, lcRunOutRaysSum]
-  set cuts := lcRunOutCutsList x
-  set joins := lcRunOutJoinsList x
+  wr_set cuts := lcRunOutCutsList x
+  wr_set joins := lcRunOutJoinsList x
   have hcutsL : cuts.length = x.n := by simp [cuts, lcRunOutCutsList, hraysL]
   have hjoinsL : joins.length = x.n := by simp [joins, lcRunOutJoinsList, hraysL]
   have hs0Get : x.cylEnc[1]'hcyl1 = x.s0 := by
@@ -230,25 +230,25 @@ public theorem lcRunOutCutJoinSel_meets {w : ℕ} {p : Program} {fn cutP joinP s
       Assn.list pCut (cuts.take k ++ List.replicate (x.n - k) 0),
       Assn.list pJoin (joins.take k ++ List.replicate (x.n - k) 0),
       Assn.free pSel x.n, Assn.free pAuxDesc 7]⟩) with ⟨t0, sr0, rl0, c0, j0⟩
-  · have hk : k < x.n := by omega
+  · have hk : k < x.n := by wr_omega
     obtain ⟨hpidLt, hsRGetD, heRGetD, hsRLe, hSlice, hVBounds⟩ := hraysSpec k hk
-    set rIdx := x.gapEnc.getD k 0
-    set pid := 9 + 2 * x.sCyl + rIdx
-    set sRk := x.rayStarts.getD k 0
-    set Pk := x.rays.getD k ⟨[], []⟩
-    have hrIdxGet : x.gapEnc[k]'(by omega) = rIdx := (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hPkGet : x.rays[k]'(by omega) = Pk := (List.getD_eq_getElem _ (⟨[], []⟩ : Path) (by omega)).symm
-    have hsRGet : x.cylEnc[pid + 1]'(by omega) = sRk := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hsRGetD
-    have heRGet : x.cylEnc[pid + 2]'(by omega) = sRk + Pk.verts.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact heRGetD
-    have hremStep := rayRemSum_succ x.rays (k := k) (by omega)
+    wr_set rIdx := x.gapEnc.getD k 0
+    wr_set pid := 9 + 2 * x.sCyl + rIdx
+    wr_set sRk := x.rayStarts.getD k 0
+    wr_set Pk := x.rays.getD k ⟨[], []⟩
+    have hrIdxGet : x.gapEnc[k]'(by wr_omega) = rIdx := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hPkGet : x.rays[k]'(by wr_omega) = Pk := (List.getD_eq_getElem _ (⟨[], []⟩ : Path) (by wr_omega)).symm
+    have hsRGet : x.cylEnc[pid + 1]'(by wr_omega) = sRk := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hsRGetD
+    have heRGet : x.cylEnc[pid + 2]'(by wr_omega) = sRk + Pk.verts.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact heRGetD
+    have hremStep := rayRemSum_succ x.rays (k := k) (by wr_omega)
     rw [hPkGet] at hremStep
     have hcutLe : bandCutDet Pk x.portsMask ≤ Pk.verts.length :=
       bandCutDet_le_length Pk x.portsMask
-    have hcutGet : cuts[k]'(by omega) = bandCutDet Pk x.portsMask := by
+    have hcutGet : cuts[k]'(by wr_omega) = bandCutDet Pk x.portsMask := by
       simp [cuts, lcRunOutCutsList, hPkGet]
-    have hjoinGet : joins[k]'(by omega) =
+    have hjoinGet : joins[k]'(by wr_omega) =
         bandJoinDet Pk (bandCutDet Pk x.portsMask) x.topDMask x.topNodeMask := by
       simp [joins, lcRunOutJoinsList, hPkGet]
     sep_step; obtain rfl : t = rIdx := ht.trans hrIdxGet
@@ -265,12 +265,12 @@ public theorem lcRunOutCutJoinSel_meets {w : ℕ} {p : Program} {fn cutP joinP s
     sep_step
     · have hcEq : c = bandCutDet Pk x.portsMask := by assumption
       rw [hcEq, ← hcutGet]
-      simpa only [hcutsL] using take_rep_set_cjs cuts (i := k) (by omega)
+      simpa only [hcutsL] using take_rep_set_cjs cuts (i := k) (by wr_omega)
     · have hcEq : c = bandCutDet Pk x.portsMask := by assumption
       have hjEq : j = bandJoinDet Pk (bandCutDet Pk x.portsMask) x.topDMask x.topNodeMask := by
         simpa only [hcEq] using (by assumption : j = _)
       rw [hjEq, ← hjoinGet]
-      simpa only [hjoinsL] using take_rep_set_cjs joins (i := k) (by omega)
+      simpa only [hjoinsL] using take_rep_set_cjs joins (i := k) (by wr_omega)
   · rw [show cuts.take x.n ++ List.replicate (x.n - x.n) 0 = cuts by
         rw [Nat.sub_self, List.replicate_zero, List.append_nil, ← hcutsL, List.take_length],
       show joins.take x.n ++ List.replicate (x.n - x.n) 0 = joins by

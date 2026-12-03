@@ -53,13 +53,13 @@ private theorem four_arrays {n : ℕ} {raw : List ℕ} (h : raw.length = 4 * n) 
   let b := raw.drop n
   let c := b.drop n
   let l := c.drop n
-  have hb : b.length = 3 * n := by simp [b, h]; omega
-  have hc : c.length = 2 * n := by simp [c, hb]; omega
-  have hl : l.length = n := by simp [l, hc]; omega
+  have hb : b.length = 3 * n := by simp [b, h]; wr_omega
+  have hc : c.length = 2 * n := by simp [c, hb]; wr_omega
+  have hl : l.length = n := by simp [l, hc]; wr_omega
   refine ⟨raw.take n, b.take n, c.take n, l, ?_, ?_, ?_, hl, ?_⟩
-  · rw [List.length_take, h, Nat.min_eq_left (by omega)]
-  · rw [List.length_take, hb, Nat.min_eq_left (by omega)]
-  · rw [List.length_take, hc, Nat.min_eq_left (by omega)]
+  · rw [List.length_take, h, Nat.min_eq_left (by wr_omega)]
+  · rw [List.length_take, hb, Nat.min_eq_left (by wr_omega)]
+  · rw [List.length_take, hc, Nat.min_eq_left (by wr_omega)]
   · simp [List.append_assoc, l, List.take_append_drop, c, b]
 
 /-- The bounded cursors recognize exactly complete rendition word strings. -/
@@ -75,14 +75,14 @@ theorem checkedRenditionLayoutOffset_iff_words {out : List ℕ} {r : ℕ} :
     simp [RenditionWords.encode, List.append_assoc]
   · rintro ⟨⟨F, a, b, c, l, outer, cs, center⟩, ⟨ha, hb, hc, hl⟩, hr, rfl⟩
     let raw := a ++ b ++ c ++ l
-    have hraw : raw.length = 4 * F := by simp only [raw, List.length_append, ha, hb, hc, hl]; omega
+    have hraw : raw.length = 4 * F := by simp only [raw, List.length_append, ha, hb, hc, hl]; wr_omega
     let suffix := outer :: cs.length :: cs.flatMap Cell.encode ++ [center]
     have henc : (RenditionWords.encode ⟨F, a, b, c, l, outer, cs, center⟩) = (1 :: F :: raw) ++ suffix := by
       simp [RenditionWords.encode, raw, suffix, List.append_assoc]
     have hprefix : (1 :: F :: raw).length = r := by
       change r = 2 + 4 * F at hr
       simp only [List.length_cons, hraw]
-      omega
+      wr_omega
     refine ⟨F, raw, hraw, hr.trans (congrArg (2 + ·) hraw.symm), ?_, outer, center, ?_⟩
     · rw [henc, ← hprefix]
       simp

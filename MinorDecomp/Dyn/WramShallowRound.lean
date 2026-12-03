@@ -123,7 +123,7 @@ def rcShallowRoundSpec (ws : ℕ) : Spec RcRoundIn where
 lemma list_block_merge_sd {p k cap : ℕ} {l : List ℕ}
     (hlen : l.length = k) (hk : k ≤ cap) :
     Assn.list p l * Assn.block (p + k) (cap - k) ≤ Assn.block p cap := by
-  conv_rhs => rw [show cap = k + (cap - k) by omega, Assn.block_add]
+  conv_rhs => rw [show cap = k + (cap - k) by wr_omega, Assn.block_add]
   rw [Assn.le_def]
   rintro s c ⟨s1, s2, c1, c2, hdisj, hunion, hsum, h1, h2⟩
   exact ⟨s1, s2, c1, c2, hdisj, hunion, hsum, Assn.list_le_block hlen s1 c1 h1, h2⟩
@@ -182,13 +182,13 @@ theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
   have hch2_le : ∀ u < d.m, d.st0.cLeft.getD u d.m ≤ d.m ∧ d.st0.cRight.getD u d.m ≤ d.m :=
     fun u hu => (hch_le u hu).2
   sep_step from (RcRakeIn.mk d.m d.alive d.st0.cPar d.st0.cLeft d.st0.cRight d.active)
-  set r1 := (rcRakeStep d.m d.st0.cPar d.st0.cLeft d.st0.cRight d.active d.alive).1
-  set p1 := (rcRakeStep d.m d.st0.cPar d.st0.cLeft d.st0.cRight d.active d.alive).2
+  wr_set r1 := (rcRakeStep d.m d.st0.cPar d.st0.cLeft d.st0.cRight d.active d.alive).1
+  wr_set p1 := (rcRakeStep d.m d.st0.cPar d.st0.cLeft d.st0.cRight d.active d.alive).2
   have hr1_len : r1.length = d.m := (rcRakeStep_length ..).1
   have hp1_len : p1.length = d.m := (rcRakeStep_length ..).2
   sep_step from (RcCompressIn.mk d.m d.alive d.st0.cLeft d.st0.cRight d.active r1 p1)
-  set r2 := (rcCompressStep d.m d.st0.cLeft d.st0.cRight d.active r1 p1 d.alive).1
-  set p2 := (rcCompressStep d.m d.st0.cLeft d.st0.cRight d.active r1 p1 d.alive).2
+  wr_set r2 := (rcCompressStep d.m d.st0.cLeft d.st0.cRight d.active r1 p1 d.alive).1
+  wr_set p2 := (rcCompressStep d.m d.st0.cLeft d.st0.cRight d.active r1 p1 d.alive).2
   have hr2_len : r2.length = d.m := (rcCompressStep_length _ _ _ _ _ _ hr1_len hp1_len _).1
   have hp2_len : p2.length = d.m := (rcCompressStep_length _ _ _ _ _ _ hr1_len hp1_len _).2
   have hrk_all : ∀ i < d.alive, d.active.getD i d.m < d.m ∧
@@ -197,7 +197,7 @@ theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
         (rcRakeApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag d.st0 i).nextOut < d.capOut) :=
     fun i hi => ⟨hact_lt i hi, hrk_ok i hi⟩
   sep_step from (RcPassIn.mk d.m d.alive d.capOut d.B0 d.active r2 p2 d.topBL d.topBag d.st0 d.capTmp)
-  set st1 := rcRakeApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag d.st0 d.alive
+  wr_set st1 := rcRakeApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag d.st0 d.alive
   have hst1_ok : RcPassStateOk d.m d.capOut d.B0 st1 := by
     have hloop_ok : ∀ k ≤ d.alive, RcPassStateOk d.m d.capOut d.B0
         (rcRakeApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag d.st0 k) := by
@@ -205,8 +205,8 @@ theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
       induction k with
       | zero => exact hst0_ok
       | succ k ih =>
-        exact rcRakeApplyStepModel_ok (topBL := d.topBL) (topBag := d.topBag) (ih (by omega))
-          (hact_lt k (by omega)) (hrk_ok k (by omega))
+        exact rcRakeApplyStepModel_ok (topBL := d.topBL) (topBag := d.topBag) (ih (by wr_omega))
+          (hact_lt k (by wr_omega)) (hrk_ok k (by wr_omega))
     exact hloop_ok d.alive le_rfl
   have hcp_all : ∀ i < d.alive, d.active.getD i d.m < d.m ∧
       (r2.getD (d.active.getD i d.m) 0 = 3 →
@@ -216,26 +216,26 @@ theorem rcShallowRound_meets {ws : ℕ} {prog : Program}
   have hst1_cPar : d.st0.cPar = st1.cPar := (rcRakeApplyLoopModel_cPar ..).symm
   sep_apply (show Assn.list pCPar d.st0.cPar = Assn.list pCPar st1.cPar from congrArg _ hst1_cPar)
   sep_step from (RcPassIn.mk d.m d.alive d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 d.capTmp)
-  set st2 := rcCompApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 d.alive
+  wr_set st2 := rcCompApplyLoopModel d.m d.capOut d.B0 d.active r2 p2 d.topBL d.topBag st1 d.alive
   sep_step from (RcCompactIn.mk d.m d.alive d.active r2 p2 d.m)
-  set comp := rcCompactStep d.m d.active r2 p2 d.alive
+  wr_set comp := rcCompactStep d.m d.active r2 p2 d.alive
   have hcomp_le : comp.1.length ≤ d.alive := (rcCompactStep_lengths _ _ _ _ hr2_len hp2_len _).1
   have hact_split : Assn.list pAct d.active =
       Assn.list pAct (d.active.take comp.1.length) *
       Assn.list (pAct + comp.1.length) (d.active.drop comp.1.length) := by
     conv_lhs => rw [← List.take_append_drop comp.1.length d.active]
-    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by omega)]
+    rw [Assn.list_append, List.length_take, Nat.min_eq_left (by wr_omega)]
   sep_apply hact_split
   have htake_len : (d.active.take comp.1.length).length = comp.1.length := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hTcopy_le : (Tcopy comp.1.length : ℤ) ≤ Tcopy d.alive := Nat.cast_le.mpr (hcopy_mono _ _ hcomp_le)
   sep_step from (comp.1, d.active.take comp.1.length)
   sep_apply (show Assn.list pAct comp.1 * Assn.list (pAct + comp.1.length) (d.active.drop comp.1.length) =
     Assn.list pAct (comp.1 ++ d.active.drop comp.1.length) from (Assn.list_append _ _ _).symm)
-  sep_apply (list_block_merge_sd (p := pActNext) (k := comp.1.length) (cap := d.m) rfl (by omega))
+  sep_apply (list_block_merge_sd (p := pActNext) (k := comp.1.length) (cap := d.m) rfl (by wr_omega))
   sep_apply (show Assn.list pRole comp.2.1 = Assn.list pRole (List.replicate d.m 0) from congrArg _ hres_r)
   sep_apply (show Assn.list pPartner comp.2.2 = Assn.list pPartner (List.replicate d.m d.m) from congrArg _ hres_p)
-  have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
+  have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
   sep_step -- mem[pRes] := newAlive
   sep_step -- mem[pRes + 1] := nxt2
   have hres_eq : (([a, b].set 0 newAlive).set 1 nxt2) =

@@ -54,7 +54,7 @@ def LsOdoInv (D : List ℕ) (j r : ℕ) (arr : List ℕ) : Prop :=
       Nat.ofDigits 3 arr = Nat.ofDigits 3 D + 1)
 
 lemma lsOdo_getElem {D : List ℕ} {j : ℕ} (hj : j < D.length) :
-    (List.replicate j 0 ++ D.drop j)[j]'(by simp; omega) = D[j] := by
+    (List.replicate j 0 ++ D.drop j)[j]'(by simp; wr_omega) = D[j] := by
   rw [List.getElem_append_right (by simp)]
   simp
 
@@ -77,7 +77,7 @@ theorem lsOdoNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     with ⟨j, r, arr, d⟩
   · rcases hinv with ⟨hr, hjle, harr, htake⟩ | ⟨_, hj, _⟩
     · subst hr harr
-      have hlen : (List.replicate j 0 ++ D.drop j).length = D.length := by simp; omega
+      have hlen : (List.replicate j 0 ++ D.drop j).length = D.length := by simp; wr_omega
       have hget := lsOdo_getElem hcond
       have hDj : D[j] < 3 := hD3 _ (List.getElem_mem hcond)
       sep_step
@@ -87,26 +87,26 @@ theorem lsOdoNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       · have h2 : D[j] = 2 := by assumption
         sep_step; sep_step
         rw [lsOdo_set hcond]
-        refine Or.inl ⟨rfl, by omega, by simp [List.replicate_succ'], ?_⟩
+        refine Or.inl ⟨rfl, by wr_omega, by simp [List.replicate_succ'], ?_⟩
         rw [List.take_add_one, htake, List.getElem?_eq_getElem hcond, h2]
         simp [List.replicate_succ']
       · have h2 : D[j] ≠ 2 := by assumption
         sep_step; sep_step; sep_step
         rw [lsOdo_set hcond]
-        refine Or.inr ⟨rfl, rfl, by simp; omega, ?_, ?_⟩
+        refine Or.inr ⟨rfl, rfl, by simp; wr_omega, ?_, ?_⟩
         · intro x hx
           simp only [List.mem_append, List.mem_replicate, List.mem_cons] at hx
           rcases hx with ⟨_, rfl⟩ | rfl | hx
-          · omega
-          · omega
+          · wr_omega
+          · wr_omega
           · exact hD3 x (List.mem_of_mem_drop hx)
         · rw [lsOdo_succ]
           congr 1
           conv_rhs => rw [← List.take_append_drop j D, List.drop_eq_getElem_cons hcond, htake]
-    · omega
+    · wr_omega
   · rcases hinv with ⟨hr, hjle, harr, htake⟩ | ⟨hr, hj, hlen, h3, hval⟩
     · subst hr harr
-      have hj : j = D.length := by omega
+      have hj : j = D.length := by wr_omega
       subst hj
       have hD2 : D = List.replicate D.length 2 := by rw [← htake, List.take_length]
       sep_run

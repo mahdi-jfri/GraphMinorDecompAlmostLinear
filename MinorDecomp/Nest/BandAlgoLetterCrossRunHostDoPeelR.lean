@@ -117,7 +117,7 @@ attribute [local irreducible] letterCrossCropDet letterCrossRectDet letterCrossR
 
 private theorem free_split_le_pr (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_pr (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -157,17 +157,17 @@ private theorem peelR_pack_block (p S F fF encL : ℕ) (l1 l2 l3 l4 l5 : List �
         (Assn.block (p + 5 * S) encL * Assn.block (p + 5 * S + encL) (5 * S - encL)) *
         Assn.block (p + 10 * S) (120 * S) := interleave5_1_pr ..
     _ = Assn.block p (130 * S) := by
-        rw [block_merge_pr p F (2 * S - F) rfl, show F + (2 * S - F) = 2 * S by omega,
-          block_merge_pr (p + 2 * S) F (S - F) rfl, show F + (S - F) = S by omega,
-          block_merge_pr (p + 3 * S) fF (S - fF) rfl, show fF + (S - fF) = S by omega,
-          block_merge_pr (p + 4 * S) fF (S - fF) rfl, show fF + (S - fF) = S by omega,
-          block_merge_pr (p + 5 * S) encL (5 * S - encL) rfl, show encL + (5 * S - encL) = 5 * S by omega,
+        rw [block_merge_pr p F (2 * S - F) rfl, show F + (2 * S - F) = 2 * S by wr_omega,
+          block_merge_pr (p + 2 * S) F (S - F) rfl, show F + (S - F) = S by wr_omega,
+          block_merge_pr (p + 3 * S) fF (S - fF) rfl, show fF + (S - fF) = S by wr_omega,
+          block_merge_pr (p + 4 * S) fF (S - fF) rfl, show fF + (S - fF) = S by wr_omega,
+          block_merge_pr (p + 5 * S) encL (5 * S - encL) rfl, show encL + (5 * S - encL) = 5 * S by wr_omega,
           block_merge_pr p (2 * S) S rfl,
-          block_merge_pr p (2 * S + S) S (by omega),
-          block_merge_pr p (2 * S + S + S) S (by omega),
-          block_merge_pr p (2 * S + S + S + S) (5 * S) (by omega),
-          block_merge_pr p (2 * S + S + S + S + 5 * S) (120 * S) (by omega)]
-        congr 1; omega
+          block_merge_pr p (2 * S + S) S (by wr_omega),
+          block_merge_pr p (2 * S + S + S) S (by wr_omega),
+          block_merge_pr p (2 * S + S + S + S) (5 * S) (by wr_omega),
+          block_merge_pr p (2 * S + S + S + S + 5 * S) (120 * S) (by wr_omega)]
+        congr 1; wr_omega
 
 private theorem list38_pr_slots
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 a16 a17 a18 a19 a20 a21 a22
@@ -175,14 +175,14 @@ private theorem list38_pr_slots
     let L := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15, a16, a17,
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37]
-    ∃ (_ : L.length = 38), L[25]'(by omega) = a25 :=
+    ∃ (_ : L.length = 38), L[25]'(by wr_omega) = a25 :=
   ⟨rfl, rfl⟩
 
 private theorem lcRunRectDesc_pr_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (pt : LcRunRectPtrs) :
     let rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
     ∃ (D : List ℕ) (_ : D.length = 38),
-      D = lcRunRectDesc idx st pt ∧ D[25]'(by omega) = rc2.f_rect := by
+      D = lcRunRectDesc idx st pt ∧ D[25]'(by wr_omega) = rc2.f_rect := by
   dsimp only [lcRunRectDesc]
   obtain ⟨hL, h25⟩ := list38_pr_slots ..
   exact ⟨_, hL, rfl, h25⟩
@@ -191,8 +191,8 @@ private theorem list16_pr_slots
     (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 a13 a14 a15 : ℕ) :
     let L := [a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13, a14, a15]
     ∃ (_ : L.length = 16),
-      L[7]'(by omega) = a7 ∧ L[8]'(by omega) = a8 ∧ L[9]'(by omega) = a9 ∧
-      L[10]'(by omega) = a10 ∧ L[15]'(by omega) = a15 :=
+      L[7]'(by wr_omega) = a7 ∧ L[8]'(by wr_omega) = a8 ∧ L[9]'(by wr_omega) = a9 ∧
+      L[10]'(by wr_omega) = a10 ∧ L[15]'(by wr_omega) = a15 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunRefineDesc_pr_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -201,9 +201,9 @@ private theorem lcRunRefineDesc_pr_slots (idx : Lemma107Idx) (st : LetterCrossSt
       (letterCrossRectDet idx (letterCrossCropDet idx) st)
     ∃ (D : List ℕ) (_ : D.length = 16),
       D = lcRunRefineDesc idx st pt ∧
-      D[7]'(by omega) = pt.pRT0 ∧ D[8]'(by omega) = pt.pRT1 ∧
-      D[9]'(by omega) = pt.pRT2 ∧ D[10]'(by omega) = pt.pRLb ∧
-      D[15]'(by omega) = rf.M_R.F := by
+      D[7]'(by wr_omega) = pt.pRT0 ∧ D[8]'(by wr_omega) = pt.pRT1 ∧
+      D[9]'(by wr_omega) = pt.pRT2 ∧ D[10]'(by wr_omega) = pt.pRLb ∧
+      D[15]'(by wr_omega) = rf.M_R.F := by
   dsimp only [lcRunRefineDesc]
   obtain ⟨hL, h7, h8, h9, h10, h15⟩ := list16_pr_slots ..
   exact ⟨_, hL, rfl, h7, h8, h9, h10, h15⟩
@@ -218,9 +218,9 @@ private theorem list75_pr_slots
       a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48, a49, a50, a51, a52, a53, a54, a55, a56,
       a57, a58, a59, a60, a61, a62, a63, a64, a65, a66, a67, a68, a69, a70, a71, a72, a73, a74]
     ∃ (_ : L.length = 75),
-      L[8]'(by omega) = a8 ∧ L[12]'(by omega) = a12 ∧ L[50]'(by omega) = a50 ∧
-      L[55]'(by omega) = a55 ∧ L[56]'(by omega) = a56 ∧ L[57]'(by omega) = a57 ∧
-      L[63]'(by omega) = a63 ∧ L[64]'(by omega) = a64 ∧ L[65]'(by omega) = a65 :=
+      L[8]'(by wr_omega) = a8 ∧ L[12]'(by wr_omega) = a12 ∧ L[50]'(by wr_omega) = a50 ∧
+      L[55]'(by wr_omega) = a55 ∧ L[56]'(by wr_omega) = a56 ∧ L[57]'(by wr_omega) = a57 ∧
+      L[63]'(by wr_omega) = a63 ∧ L[64]'(by wr_omega) = a64 ∧ L[65]'(by wr_omega) = a65 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lcRunSphereDesc_pr_slots (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -231,11 +231,11 @@ private theorem lcRunSphereDesc_pr_slots (idx : Lemma107Idx) (st : LetterCrossSt
         (letterCrossRectDet idx (letterCrossCropDet idx) st))
     ∃ (D : List ℕ) (_ : D.length = 75),
       D = lcRunSphereDesc idx st pt ∧
-      D[8]'(by omega) = pt.pS1Phi ∧ D[12]'(by omega) = pt.pS2Phi ∧
-      D[50]'(by omega) = sp.Λ.length ∧ D[55]'(by omega) = sp.S1.i1 ∧
-      D[56]'(by omega) = sp.S1.i2 ∧ D[57]'(by omega) = sp.S1.Φ.length ∧
-      D[63]'(by omega) = sp.S2.i1 ∧ D[64]'(by omega) = sp.S2.i2 ∧
-      D[65]'(by omega) = sp.S2.Φ.length := by
+      D[8]'(by wr_omega) = pt.pS1Phi ∧ D[12]'(by wr_omega) = pt.pS2Phi ∧
+      D[50]'(by wr_omega) = sp.Λ.length ∧ D[55]'(by wr_omega) = sp.S1.i1 ∧
+      D[56]'(by wr_omega) = sp.S1.i2 ∧ D[57]'(by wr_omega) = sp.S1.Φ.length ∧
+      D[63]'(by wr_omega) = sp.S2.i1 ∧ D[64]'(by wr_omega) = sp.S2.i2 ∧
+      D[65]'(by wr_omega) = sp.S2.Φ.length := by
   dsimp only [lcRunSphereDesc]
   obtain ⟨hL, h8, h12, h50, h55, h56, h57, h63, h64, h65⟩ := list75_pr_slots ..
   exact ⟨_, hL, rfl, h8, h12, h50, h55, h56, h57, h63, h64, h65⟩
@@ -245,13 +245,13 @@ private theorem free_split_peelR_pr (p S : ℕ) :
       Assn.free p (2 * S) * Assn.free (p + 2 * S) S *
       Assn.free (p + 3 * S) S * Assn.free (p + 4 * S) S *
       Assn.free (p + 5 * S) (5 * S) * Assn.free (p + 10 * S) (120 * S) := by
-  have h1 : 130 * S = 2 * S + (S + (S + (S + (5 * S + 120 * S)))) := by omega
+  have h1 : 130 * S = 2 * S + (S + (S + (S + (5 * S + 120 * S)))) := by wr_omega
   conv_lhs => rw [h1]
   repeat rw [Assn.free_add]
-  have e1 : p + 2 * S + S = p + 3 * S := by omega
-  have e2 : p + 3 * S + S = p + 4 * S := by omega
-  have e3 : p + 4 * S + S = p + 5 * S := by omega
-  have e4 : p + 5 * S + 5 * S = p + 10 * S := by omega
+  have e1 : p + 2 * S + S = p + 3 * S := by wr_omega
+  have e2 : p + 3 * S + S = p + 4 * S := by wr_omega
+  have e3 : p + 4 * S + S = p + 5 * S := by wr_omega
+  have e4 : p + 5 * S + 5 * S = p + 10 * S := by wr_omega
   rw [e1, e2, e3, e4]; simp only [Assn.free]; ac_rfl
 
 private theorem lcFlagsFin_len_pr (M : NodeMap) (Φ : List ℕ) (hΦ : ∀ z ∈ Φ, z < M.F) :
@@ -265,12 +265,12 @@ private theorem lcFlagsFin_len_pr (M : NodeMap) (Φ : List ℕ) (hΦ : ∀ z ∈
 
 private theorem lcRunHostSize_pos_pr (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MR_le_pr (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_R.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem pfR_peel_eq_pr (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (hfr : (letterCrossRectDet idx (letterCrossCropDet idx) st).f_rect <
@@ -317,7 +317,7 @@ private theorem pfR_cycLen_eq_pr (idx : Lemma107Idx) (st : LetterCrossStripOut)
 private theorem pfR_scr_le_pr (x : LcRunHostTwoChordIn) (S : ℕ)
     (hF : x.M.F ≤ S) (hL : x.len ≤ 8 * S) (hC : x.cycLen ≤ 18 * S) :
     lcRunHostPeelFarScrSize x ≤ 120 * S := by
-  dsimp only [lcRunHostPeelFarScrSize]; omega
+  dsimp only [lcRunHostPeelFarScrSize]; wr_omega
 
 private theorem pfR_cost_le_pr (x : LcRunHostTwoChordIn) (S : ℕ)
     (hS : 1 ≤ S) (hF : x.M.F ≤ S) (hL : x.len ≤ 8 * S)
@@ -326,7 +326,7 @@ private theorem pfR_cost_le_pr (x : LcRunHostTwoChordIn) (S : ℕ)
   dsimp only [lcRunHostPeelFarCost, lcRunHostTwoChordCycleCost, lcPeelCycleCost,
     peelMapSideCost, peelMapScanCost, peelMapBuildCost, markCycleFlagsCost,
     traceSideScanCost, alignCycleBySideCost, collectKeptFlagsCost,
-    copyPeeledTablesCost, rewirePeelT1Cost]; omega
+    copyPeeledTablesCost, rewirePeelT1Cost]; wr_omega
 
 private theorem pfR_tc_eq_pr (idx : Lemma107Idx) (st : LetterCrossStripOut)
     (hfr : (letterCrossRectDet idx (letterCrossCropDet idx) st).f_rect <
@@ -353,11 +353,11 @@ public theorem lcRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
     Meets w p fn ((lcRunHostDoPeelRSpec w).withCost fun x _ => lcRunHostDoPeelRCost x.1 x.2.1) := by
   sep_enter ⟨idx, st, ptRc, ptRf, ptSp⟩ with hFacts hRcF hRfF hSpF hhpW hw4
   dsimp only [lcRunHostDoPeelRCost] at *
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
   have hS_pos : 1 ≤ S := lcRunHostSize_pos_pr idx st
   obtain ⟨DRc, hDRcL, hDRcEq, hRc25⟩ := lcRunRectDesc_pr_slots idx st ptRc
   obtain ⟨DRf, hDRfL, hDRfEq, hRf7, hRf8, hRf9, hRf10, hRf15⟩ :=
@@ -418,30 +418,30 @@ public theorem lcRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   have hpfR_scrLe : lcRunHostPeelFarScrSize pfR ≤ 120 * S :=
     pfR_scr_le_pr pfR S hMR_le hLam_le hpfR_cycL
   sep_apply (free_split_peelR_pr (hp + 38 + 1627 * S) S)
-  have eR1 : hp + 38 + 1627 * S + 2 * S = hp + 38 + 1629 * S := by omega
-  have eR2 : hp + 38 + 1627 * S + 3 * S = hp + 38 + 1630 * S := by omega
-  have eR3 : hp + 38 + 1627 * S + 4 * S = hp + 38 + 1631 * S := by omega
-  have eR4 : hp + 38 + 1627 * S + 5 * S = hp + 38 + 1632 * S := by omega
-  have eR5 : hp + 38 + 1627 * S + 10 * S = hp + 38 + 1637 * S := by omega
+  have eR1 : hp + 38 + 1627 * S + 2 * S = hp + 38 + 1629 * S := by wr_omega
+  have eR2 : hp + 38 + 1627 * S + 3 * S = hp + 38 + 1630 * S := by wr_omega
+  have eR3 : hp + 38 + 1627 * S + 4 * S = hp + 38 + 1631 * S := by wr_omega
+  have eR4 : hp + 38 + 1627 * S + 5 * S = hp + 38 + 1632 * S := by wr_omega
+  have eR5 : hp + 38 + 1627 * S + 10 * S = hp + 38 + 1637 * S := by wr_omega
   rw [eR1, eR2, eR3, eR4, eR5]
-  sep_apply (free_split_le_pr (hp + 38 + 1627 * S) (rf.M_R.F + rf.M_R.F) (2 * S) (by omega))
+  sep_apply (free_split_le_pr (hp + 38 + 1627 * S) (rf.M_R.F + rf.M_R.F) (2 * S) (by wr_omega))
   sep_apply (free_split_le_pr (hp + 38 + 1629 * S) rf.M_R.F S hMR_le)
   sep_apply (free_split_le_pr (hp + 38 + 1630 * S) rf.M_R.F S hMR_le)
   sep_apply (free_split_le_pr (hp + 38 + 1631 * S) rf.M_R.F S hMR_le)
-  sep_apply (free_split_le_pr (hp + 38 + 1632 * S) (1 + 4 * rf.M_R.F) (5 * S) (by omega))
+  sep_apply (free_split_le_pr (hp + 38 + 1632 * S) (1 + 4 * rf.M_R.F) (5 * S) (by wr_omega))
   sep_apply (free_split_le_pr (hp + 38 + 1637 * S) (lcRunHostPeelFarScrSize pfR) (120 * S) hpfR_scrLe)
-  have hpe1 : pfR.e1 + pfR.len < 2 ^ w := by dsimp only [pfR]; omega
-  have hpe2 : pfR.e2 + pfR.len < 2 ^ w := by dsimp only [pfR]; omega
-  have hps1 : pfR.s1 + pfR.len < 2 ^ w := by dsimp only [pfR]; omega
-  have hps2 : pfR.s2 + pfR.len < 2 ^ w := by dsimp only [pfR]; omega
-  have hpF4 : pfR.M.F + 4 < 2 ^ w := by dsimp only [pfR]; omega
-  have hpSideW : hp + 38 + 1627 * S + pfR.M.F + pfR.M.F < 2 ^ w := by dsimp only [pfR]; omega
-  have hpOtnW : hp + 38 + 1629 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; omega
-  have hpNT0W : hp + 38 + 1630 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; omega
-  have hpNT1W : hp + 38 + 1631 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; omega
-  have hpBdryW : hp + 25 + 1 < 2 ^ w := by omega
-  have hpEncW : hp + 38 + 1632 * S + (1 + 4 * pfR.M.F) < 2 ^ w := by dsimp only [pfR]; omega
-  have hpScrRW : hp + 38 + 1637 * S + lcRunHostPeelFarScrSize pfR < 2 ^ w := by omega
+  have hpe1 : pfR.e1 + pfR.len < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpe2 : pfR.e2 + pfR.len < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hps1 : pfR.s1 + pfR.len < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hps2 : pfR.s2 + pfR.len < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpF4 : pfR.M.F + 4 < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpSideW : hp + 38 + 1627 * S + pfR.M.F + pfR.M.F < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpOtnW : hp + 38 + 1629 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpNT0W : hp + 38 + 1630 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpNT1W : hp + 38 + 1631 * S + pfR.M.F < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpBdryW : hp + 25 + 1 < 2 ^ w := by wr_omega
+  have hpEncW : hp + 38 + 1632 * S + (1 + 4 * pfR.M.F) < 2 ^ w := by dsimp only [pfR]; wr_omega
+  have hpScrRW : hp + 38 + 1637 * S + lcRunHostPeelFarScrSize pfR < 2 ^ w := by wr_omega
   have hpfR_cyc : pfR.M.toMap.IsCycle
       (lcTwoChordCycleDet pfR.M ⟨pfR.f, pfR.hf⟩ pfR.len pfR.s1 pfR.e1 pfR.s2 pfR.e2 pfR.Φ1 pfR.Φ2).1 := by
     change rf.M_R.toMap.IsCycle
@@ -460,7 +460,7 @@ public theorem lcRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   sep_apply (show Assn.list ptSp.pDesc DSp = Assn.list ptSp.pDesc (lcRunSphereDesc idx st ptSp) by
     rw [hDSpEq])
   rw [hpfR_peel]
-  set farR := lcRunHostFarR idx st
+  wr_set farR := lcRunHostFarR idx st
   sep_apply (free_le_block_pr (hp + 38 + 1627 * S + (rf.M_R.F + rf.M_R.F)) (2 * S - (rf.M_R.F + rf.M_R.F)))
   sep_apply (free_le_block_pr (hp + 38 + 1629 * S + rf.M_R.F) (S - rf.M_R.F))
   sep_apply (free_le_block_pr (hp + 38 + 1630 * S + rf.M_R.F) (S - rf.M_R.F))
@@ -469,29 +469,29 @@ public theorem lcRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
   sep_apply (free_le_block_pr (hp + 38 + 1637 * S + lcRunHostPeelFarScrSize pfR)
     (120 * S - lcRunHostPeelFarScrSize pfR))
   have hEL : farR.1.encode.length ≤ 1 + 4 * rf.M_R.F := by
-    rw [glueNodeMap_encode_length]; omega
+    rw [glueNodeMap_encode_length]; wr_omega
   sep_apply (show Assn.block (hp + 38 + 1627 * S + rf.M_R.F) rf.M_R.F *
       Assn.block (hp + 38 + 1627 * S + (rf.M_R.F + rf.M_R.F)) (2 * S - (rf.M_R.F + rf.M_R.F)) =
       Assn.block (hp + 38 + 1627 * S + rf.M_R.F) (2 * S - rf.M_R.F) by
-    rw [block_merge_pr _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pr _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1630 * S + farR.1.F) (rf.M_R.F - farR.1.F) *
       Assn.block (hp + 38 + 1630 * S + rf.M_R.F) (S - rf.M_R.F) =
       Assn.block (hp + 38 + 1630 * S + farR.1.F) (S - farR.1.F) by
-    rw [block_merge_pr _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pr _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1631 * S + farR.1.F) (rf.M_R.F - farR.1.F) *
       Assn.block (hp + 38 + 1631 * S + rf.M_R.F) (S - rf.M_R.F) =
       Assn.block (hp + 38 + 1631 * S + farR.1.F) (S - farR.1.F) by
-    rw [block_merge_pr _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pr _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1632 * S + farR.1.encode.length)
         (1 + 4 * rf.M_R.F - farR.1.encode.length) *
       Assn.block (hp + 38 + 1632 * S + (1 + 4 * rf.M_R.F)) (5 * S - (1 + 4 * rf.M_R.F)) =
       Assn.block (hp + 38 + 1632 * S + farR.1.encode.length) (5 * S - farR.1.encode.length) by
-    rw [block_merge_pr _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pr _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (hp + 38 + 1637 * S) (lcRunHostPeelFarScrSize pfR) *
       Assn.block (hp + 38 + 1637 * S + lcRunHostPeelFarScrSize pfR)
         (120 * S - lcRunHostPeelFarScrSize pfR) =
       Assn.block (hp + 38 + 1637 * S) (120 * S) by
-    rw [block_merge_pr _ _ _ rfl]; congr 1; omega)
+    rw [block_merge_pr _ _ _ rfl]; congr 1; wr_omega)
   obtain ⟨junkR, hjEq, hjLe⟩ : ∃ J : Assn,
       (Assn.block (hp + 38 + 1627 * S + rf.M_R.F) (2 * S - rf.M_R.F) *
        Assn.block (hp + 38 + 1629 * S + rf.M_R.F) (S - rf.M_R.F) *
@@ -508,7 +508,7 @@ public theorem lcRunHostDoPeelR_meets {w : ℕ} {p : Program} {fn peelFarP : ℕ
     refine ⟨_, rfl, ?_⟩
     have hPack := peelR_pack_block (hp + 38 + 1627 * S) S rf.M_R.F farR.1.F farR.1.encode.length
       farR.2.1 farR.2.2.1 (tab farR.1.F farR.1.t0N) (tab farR.1.F farR.1.t1N) farR.1.encode
-      hFarRSideL hFarROtnL (by simp) (by simp) rfl hMR_le hFarRFle (by omega)
+      hFarRSideL hFarROtnL (by simp) (by simp) rfl hMR_le hFarRFle (by wr_omega)
     rw [eR1, eR2, eR3, eR4, eR5] at hPack
     exact hPack
   sep_apply hjEq

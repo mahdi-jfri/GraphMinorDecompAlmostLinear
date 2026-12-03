@@ -68,7 +68,7 @@ lemma slX_card_le (L ds : List ℕ) (o j : ℕ) : (slX L ds o j).card ≤ j := b
     rw [slX_succ]
     refine le_trans (Finset.card_union_le _ _) ?_
     have : (slXd L ds o j).card ≤ 1 := by unfold slXd; split_ifs <;> simp
-    omega
+    wr_omega
 
 /-! ## Marking a picked set -/
 
@@ -111,7 +111,7 @@ theorem slMarkX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       i ≤ kk, 40 * (kk - i) + 5,
     [Assn.list mA (wsMarks n (slX L ds o i)), Assn.list dg ds, Assn.list l L]⟩) with ⟨d0, u0⟩
   · have hci := slX_card_le L ds o i
-    have hoi : o + i < ds.length := by omega
+    have hoi : o + i < ds.length := by wr_omega
     sep_step
     sep_step
     · have hdl : ds[o + i] < L.length := by rw [← hd]; exact hcond
@@ -176,7 +176,7 @@ theorem slMn_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some sl
 /-- The answer and the rest of the work area of `disjointPaths` form one block. -/
 lemma slBlock_join (h N : ℕ) {out : List ℕ} (hle : out.length ≤ N) :
     Assn.list h out * Assn.block (h + out.length) (N - out.length) ≤ Assn.block h N := by
-  have e : N = out.length + (N - out.length) := by omega
+  have e : N = out.length + (N - out.length) := by wr_omega
   calc Assn.list h out * Assn.block (h + out.length) (N - out.length)
       ≤ Assn.block h out.length * Assn.block (h + out.length) (N - out.length) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
@@ -319,9 +319,9 @@ lemma disjointPathsCost_le_of_le {n m c kk : ℕ} (h : c ≤ kk) :
     Flow.disjointPathsCost n m c ≤ kk * (900 * n + 250 * m + 250) + 280 * n + 260 := by
   unfold Flow.disjointPathsCost
   split_ifs
-  · omega
+  · wr_omega
   · have := Nat.mul_le_mul_right (900 * n + 250 * m + 250) h
-    linarith
+    wr_linarith
 
 theorem slLeaf_meets {w : ℕ} {p : Program} {f mk mn fl fi sd : ℕ}
     (hp : p.procs[f]? = some (slLeaf mk mn fl fi sd))
@@ -334,9 +334,9 @@ theorem slLeaf_meets {w : ℕ} {p : Program} {f mk mn fl fi sd : ℕ}
       20 * x.2.1.length + 20 * x.2.2.length + 80)) :
     Meets w p f ((slLeafSpec w).withCost fun x _ => slLeafCost x.G.n x.G.m x.kk) := by
   sep_enter ⟨G, L₁, L₂, ds, kk, al⟩ with hG hds hL₁ hL₂ hh hkw hw15
-  have hkw1 : kk < 2 ^ w := by omega
-  have hw : 1 < 2 ^ w := by omega
-  have hw14 : 14 < 2 ^ w := by omega
+  have hkw1 : kk < 2 ^ w := by wr_omega
+  have hw : 1 < 2 ^ w := by wr_omega
+  have hw14 : 14 < 2 ^ w := by wr_omega
   sep_step from (G.n, L₁, ds, 0, kk)
   sep_step from (G.n, L₂, ds, kk, kk)
   sep_step from (al, (slX L₁ ds 0 kk).card)
@@ -353,7 +353,7 @@ theorem slLeaf_meets {w : ℕ} {p : Program} {f mk mn fl fi sd : ℕ}
     Flow.FlowInput)
   obtain ⟨a, rest, hout, h1, h0⟩ := slLeaf_answer hG hX₁ hX₂ h_6
   subst hout
-  have hle : (a :: rest).length ≤ Flow.flowSpace G.n := by unfold Flow.flowSpace; omega
+  have hle : (a :: rest).length ≤ Flow.flowSpace G.n := by unfold Flow.flowSpace; wr_omega
   have hfs : Flow.flowSpace G.n = 14 * G.n + 5 := rfl
   have hfc' : Flow.disjointPathsCost G.n G.m (min al (min (slX L₁ ds 0 kk).card
       (slX L₂ ds kk kk).card)) ≤ kk * (900 * G.n + 250 * G.m + 250) + 280 * G.n + 260 := by
@@ -371,7 +371,7 @@ theorem slLeaf_meets {w : ℕ} {p : Program} {f mk mn fl fi sd : ℕ}
     obtain ⟨S, A, hrest, hhit, hS, hA⟩ := slLeaf_answer_hit hG hX₁ hX₂ h_6
     subst hrest
     have hlen : (1 :: (encList S ++ encList A)).length = S.length + A.length + 3 := by
-      simp [encList]; omega
+      simp [encList]; wr_omega
     sep_step
     sep_step from (G.n, S, A)
     sep_apply (slBlock_join h (Flow.flowSpace G.n) hle)

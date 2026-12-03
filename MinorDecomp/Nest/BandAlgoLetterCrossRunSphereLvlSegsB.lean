@@ -128,7 +128,7 @@ private lemma midB_lengths (u : LcRunLvlSegsInput)
   · simp only [LcRunLvlSegsInput.midB, lcMidPath, Path.append, Path.reverse,
       Path.subpath_verts_length, Path.subpath_edges_length, List.length_append,
       List.length_reverse, List.length_tail]
-    omega
+    wr_omega
 
 private lemma arcW_lengths (u : LcRunLvlSegsInput)
     (hvB : u.vB ∈ u.ls.getD (9 + u.g + 1 + u.i) [])
@@ -166,9 +166,9 @@ private lemma merge_tail_block (base used cap aLen cLen : ℕ) (h1 : aLen ≤ cL
       Assn.block (base + (used + aLen)) (cap - (used + aLen)) := by
   refine (Assn.mul_le_mul_of_le le_rfl (lcRunLvlSegs_free_le_block _ _)).trans ?_
   have hb := lcRunLvlSegs_block_merge (base + (used + aLen)) (cLen - aLen) (cap - used - cLen)
-  rw [show base + (used + aLen) + (cLen - aLen) = base + used + cLen by omega,
-    show cLen - aLen + (cap - used - cLen) = cap - (used + aLen) by omega] at hb
-  rwa [show base + used + aLen = base + (used + aLen) by omega]
+  rw [show base + (used + aLen) + (cLen - aLen) = base + used + cLen by wr_omega,
+    show cLen - aLen + (cap - used - cLen) = cap - (used + aLen) by wr_omega] at hb
+  rwa [show base + used + aLen = base + (used + aLen) by wr_omega]
 
 private lemma segsB_pre_extract {w : ℕ} {u : LcRunLvlSegsInput}
     {pCyl pCropDesc pRectDesc pPrepBuf pCutOut pSegBuf : ℕ}
@@ -220,7 +220,7 @@ private lemma segsB_pre_extract {w : ℕ} {u : LcRunLvlSegsInput}
   exact ⟨hn10, hi, hsPos, h2rK, hgLt, hjBLt, hlsL,
     hbXL, hbYL, hSelL, hRlL, hCiPos, hCiEL, hCiS, huAIn, hvBIn,
     huAw, hvAw, huBw, hvBw,
-    by omega, by omega, harcGE.trans hCiS, by omega,
+    by wr_omega, by wr_omega, harcGE.trans hCiS, by wr_omega,
     haxB, hbxBV, hbxBE, hayB, hbyBV, hbyBE, hRbEL,
     hXbVS, hXbES, hYbVS, hYbES, hRbVS, hRbES,
     hCrL, hCr20, hCr21, hCr26, hRcL, hRc2, hRc3,
@@ -253,18 +253,18 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   obtain ⟨hMidBE, hMidBV⟩ := midB_lengths u hRbEL haxB hbxBV hbxBE hayB hbyBV hbyBE
   obtain ⟨harcWEV, harcWE⟩ := arcW_lengths u hvBIn huAIn
   have harcWE_S : u.arcW.edges.length ≤ u.S := harcWE.trans hCiS
-  have harcWV_S : u.arcW.verts.length ≤ u.S + 1 := by omega
+  have harcWV_S : u.arcW.verts.length ≤ u.S + 1 := by wr_omega
   have hEL : (encParts u.ls).length = 2 + u.ls.length + u.ls.flatten.length := by
-    rw [encParts_length, List.length_flatten]; omega
-  set rB := 8 * u.n - 3 - u.i
-  set jB := u.selAll.getD rB 0
-  set Ci : Cycle := ⟨u.ls.getD (9 + u.g + 1 + u.i) [], u.ls.getD (9 + u.s + u.g + 1 + u.i) []⟩
-  set radXb : Path := ⟨u.ls.getD (9 + 2 * u.s + jB) [], u.ls.getD (9 + 2 * u.s + u.K + jB) []⟩
-  set radYb : Path := ⟨u.ls.getD (9 + 2 * u.s + u.r + jB) [], u.ls.getD (9 + 2 * u.s + u.K + u.r + jB) []⟩
-  set railB := u.rails_S.getD rB ⟨[], []⟩
-  set bxB := u.bX0.getD jB 0; set byB := u.bY0.getD jB 0
-  set v12 := u.midA.verts ++ u.arcG.reverse.verts
-  set e12 := u.midA.edges ++ u.arcG.reverse.edges
+    rw [encParts_length, List.length_flatten]; wr_omega
+  wr_set rB := 8 * u.n - 3 - u.i
+  wr_set jB := u.selAll.getD rB 0
+  wr_set Ci : Cycle := ⟨u.ls.getD (9 + u.g + 1 + u.i) [], u.ls.getD (9 + u.s + u.g + 1 + u.i) []⟩
+  wr_set radXb : Path := ⟨u.ls.getD (9 + 2 * u.s + jB) [], u.ls.getD (9 + 2 * u.s + u.K + jB) []⟩
+  wr_set radYb : Path := ⟨u.ls.getD (9 + 2 * u.s + u.r + jB) [], u.ls.getD (9 + 2 * u.s + u.K + u.r + jB) []⟩
+  wr_set railB := u.rails_S.getD rB ⟨[], []⟩
+  wr_set bxB := u.bX0.getD jB 0; wr_set byB := u.bY0.getD jB 0
+  wr_set v12 := u.midA.verts ++ u.arcG.reverse.verts
+  wr_set e12 := u.midA.edges ++ u.arcG.reverse.edges
   have hv12L : v12.length = u.midA.verts.length + u.arcG.verts.length := by
     simp [v12, Path.reverse]
   have he12L : e12.length = u.midA.edges.length + u.arcG.edges.length := by
@@ -273,10 +273,10 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
     unfold LcRunLvlSegsInput.midB; rfl
   have harcW_eq : u.arcW = lcCycleArcAvoiding Ci u.vB u.uA [u.uB, u.vA] := by
     unfold LcRunLvlSegsInput.arcW; rfl
-  have hv12_le : v12.length ≤ 4 * u.S + 2 := by omega
-  have he12_le : e12.length ≤ 4 * u.S := by omega
-  have hMidB_le : u.midB.edges.length ≤ 3 * u.S := by omega
-  have hMidBV_le : u.midB.verts.length ≤ 3 * u.S + 1 := by omega
+  have hv12_le : v12.length ≤ 4 * u.S + 2 := by wr_omega
+  have he12_le : e12.length ≤ 4 * u.S := by wr_omega
+  have hMidB_le : u.midB.edges.length ≤ 3 * u.S := by wr_omega
+  have hMidBV_le : u.midB.verts.length ≤ 3 * u.S + 1 := by wr_omega
   have hUnfRO : lcRunLvlSegsRO u pCyl pCropDesc pRectDesc pPrepBuf pCutOut =
       Assn.list pCyl (encParts u.ls) * Assn.list pCropDesc u.dCrop * Assn.list pRectDesc u.dRect *
       Assn.list u.pBX0 u.bX0 * Assn.list u.pBY0 u.bY0 * Assn.list u.pSelAll u.selAll *
@@ -296,11 +296,11 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   sep_apply hUnfRO
   sep_apply hUnfMid
   -- Read scalars from descriptors, selAll, cutOut, bX0, bY0, pSegVO[2], pSegEO[2]
-  have hCr26' : u.dCrop[26]'(by omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by omega)]; exact hCr26
-  have hCr20' : u.dCrop[20]'(by omega) = u.pBX0 := by rw [← getElem!_pos u.dCrop 20 (by omega)]; exact hCr20
-  have hCr21' : u.dCrop[21]'(by omega) = u.pBY0 := by rw [← getElem!_pos u.dCrop 21 (by omega)]; exact hCr21
-  have hRc2' : u.dRect[2]'(by omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by omega)]; exact hRc2
-  have hRc3' : u.dRect[3]'(by omega) = u.pRailsS := by rw [← getElem!_pos u.dRect 3 (by omega)]; exact hRc3
+  have hCr26' : u.dCrop[26]'(by wr_omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by wr_omega)]; exact hCr26
+  have hCr20' : u.dCrop[20]'(by wr_omega) = u.pBX0 := by rw [← getElem!_pos u.dCrop 20 (by wr_omega)]; exact hCr20
+  have hCr21' : u.dCrop[21]'(by wr_omega) = u.pBY0 := by rw [← getElem!_pos u.dCrop 21 (by wr_omega)]; exact hCr21
+  have hRc2' : u.dRect[2]'(by wr_omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by wr_omega)]; exact hRc2
+  have hRc3' : u.dRect[3]'(by wr_omega) = u.pRailsS := by rw [← getElem!_pos u.dRect 3 (by wr_omega)]; exact hRc3
   sep_step; rw [hCr26'] at hg; subst g
   sep_step; rw [hCr20'] at hpBX0; subst pBX0
   sep_step; rw [hCr21'] at hpBY0; subst pBY0
@@ -308,7 +308,7 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   sep_step; rw [hRc3'] at hpRailsS; subst pRailsS
   sep_step; subst pRailOffs
   sep_step; subst rB_1
-  sep_step; have hjB_e : jB_1 = jB := by rw [hjB_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  sep_step; have hjB_e : jB_1 = jB := by rw [hjB_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hjB_e
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at haxB_1; subst axB
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hayB_1; subst ayB
@@ -316,9 +316,9 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hvA; subst vA
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at huB; subst uB
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hvB; subst vB
-  sep_step; have hbxB_e : bxB_1 = bxB := by rw [hbxB_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  sep_step; have hbxB_e : bxB_1 = bxB := by rw [hbxB_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hbxB_e
-  sep_step; have hbyB_e : byB_1 = byB := by rw [hbyB_1]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+  sep_step; have hbyB_e : byB_1 = byB := by rw [hbyB_1]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hbyB_e
   clear hCr26' hCr20' hCr21' hRc2' hRc3'
   have hBox := (lcSepBox_eq (Assn.list pCropDesc u.dCrop * Assn.list pRectDesc u.dRect *
@@ -333,58 +333,58 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at he12_1; subst e12_1
   -- Call 1: midB via `lcRunMidPath`
   have hXbV_le : partStart u.ls (9 + 2 * u.s + jB) + radXb.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + jB < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + jB < u.ls.length by wr_omega)
   have hYbV_le : partStart u.ls (9 + 2 * u.s + u.r + jB) + radYb.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.r + jB < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.r + jB < u.ls.length by wr_omega)
   have hXbE_le : partStart u.ls (9 + 2 * u.s + u.K + jB) + radXb.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + jB < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + jB < u.ls.length by wr_omega)
   have hYbE_le : partStart u.ls (9 + 2 * u.s + u.K + u.r + jB) + radYb.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by wr_omega)
   sep_step; have hstXbV' : stXbV = partStart u.ls (9 + 2 * u.s + jB) := by
-    rw [hstXbV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + jB < u.ls.length by omega) using 2; omega
+    rw [hstXbV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + jB < u.ls.length by wr_omega) using 2; wr_omega
   subst hstXbV'
   sep_step; have hstYbV' : stYbV = partStart u.ls (9 + 2 * u.s + u.r + jB) := by
-    rw [hstYbV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.r + jB < u.ls.length by omega) using 2; omega
+    rw [hstYbV]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.r + jB < u.ls.length by wr_omega) using 2; wr_omega
   subst hstYbV'
   sep_step; have hstXbE' : stXbE = partStart u.ls (9 + 2 * u.s + u.K + jB) := by
-    rw [hstXbE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + jB < u.ls.length by omega) using 2; omega
+    rw [hstXbE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + jB < u.ls.length by wr_omega) using 2; wr_omega
   subst hstXbE'
   sep_step; have hstYbE' : stYbE = partStart u.ls (9 + 2 * u.s + u.K + u.r + jB) := by
-    rw [hstYbE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by omega) using 2; omega
+    rw [hstYbE]; convert lcRunLvlSegs_encParts_start u.ls (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by wr_omega) using 2; wr_omega
   subst hstYbE'
   have hOffsL : (lcRunTxPathOffs u.rails_S).length = 8 * u.n := by simp [lcRunTxPathOffs, hRlL]
-  have hTxB := lcRunLvlSegs_tx_split_path u.pRailsS u.rails_S (k := rB) (by omega)
-  have hoffB_le := lcRunLvlSegs_tx_off_le u.rails_S (k := rB) (by omega)
-  set offBv := (lcRunTxPathOffs u.rails_S).getD rB 0
+  have hTxB := lcRunLvlSegs_tx_split_path u.pRailsS u.rails_S (k := rB) (by wr_omega)
+  have hoffB_le := lcRunLvlSegs_tx_off_le u.rails_S (k := rB) (by wr_omega)
+  wr_set offBv := (lcRunTxPathOffs u.rails_S).getD rB 0
   sep_step; have hoffB' : offB = offBv := by
-    rw [hoffB]; exact (List.getD_eq_getElem _ 0 (by omega)).symm
+    rw [hoffB]; exact (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   subst hoffB'
   sep_apply hTxB
   sep_step; subst vLB
   sep_step; subst eLB
   have hSpB := lcRunLvlSegs_encParts_split4 pCyl u.ls
-    (show 9 + 2 * u.s + jB < 9 + 2 * u.s + u.r + jB by omega)
-    (show 9 + 2 * u.s + u.r + jB < 9 + 2 * u.s + u.K + jB by omega)
-    (show 9 + 2 * u.s + u.K + jB < 9 + 2 * u.s + u.K + u.r + jB by omega)
-    (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by omega)
+    (show 9 + 2 * u.s + jB < 9 + 2 * u.s + u.r + jB by wr_omega)
+    (show 9 + 2 * u.s + u.r + jB < 9 + 2 * u.s + u.K + jB by wr_omega)
+    (show 9 + 2 * u.s + u.K + jB < 9 + 2 * u.s + u.K + u.r + jB by wr_omega)
+    (show 9 + 2 * u.s + u.K + u.r + jB < u.ls.length by wr_omega)
   sep_apply hSpB
   have hPeelVF3 : Assn.free (pSegBuf + 2 * u.S + 1 + v12.length) (8 * u.S + 4 - v12.length) =
       Assn.free (pSegBuf + 2 * u.S + 1 + v12.length) u.midB.verts.length *
       Assn.free (pSegBuf + 2 * u.S + 1 + v12.length + u.midB.verts.length)
         (8 * u.S + 4 - v12.length - u.midB.verts.length) := by
-    rw [← lcRunLvlSegs_free_peel]; congr 1; omega
+    rw [← lcRunLvlSegs_free_peel]; congr 1; wr_omega
   have hPeelEF3 : Assn.free (pSegBuf + 10 * u.S + 5 + e12.length) (8 * u.S - e12.length) =
       Assn.free (pSegBuf + 10 * u.S + 5 + e12.length) u.midB.edges.length *
       Assn.free (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length)
         (8 * u.S - e12.length - u.midB.edges.length) := by
-    rw [← lcRunLvlSegs_free_peel]; congr 1; omega
+    rw [← lcRunLvlSegs_free_peel]; congr 1; wr_omega
   sep_apply hPeelVF3
   sep_apply hPeelEF3
   have hMidB_V_lt : u.pRailsS + offBv + 1 + railB.verts.length < 2 ^ w := by
-    change u.pRailsS + offBv + 1 + (u.rails_S.getD rB ⟨[], []⟩).verts.length < 2 ^ w; omega
+    change u.pRailsS + offBv + 1 + (u.rails_S.getD rB ⟨[], []⟩).verts.length < 2 ^ w; wr_omega
   have hMidB_E_lt : u.pRailsS + offBv + 2 + (u.rails_S.getD rB ⟨[], []⟩).verts.length + railB.edges.length < 2 ^ w := by
     change u.pRailsS + offBv + 2 + (u.rails_S.getD rB ⟨[], []⟩).verts.length +
-      (u.rails_S.getD rB ⟨[], []⟩).edges.length < 2 ^ w; omega
+      (u.rails_S.getD rB ⟨[], []⟩).edges.length < 2 ^ w; wr_omega
   sep_step from (⟨radXb, u.axB, bxB, railB, radYb, u.ayB, byB, u.midB.verts.length, u.midB.edges.length⟩ : LcRunMidPathInput)
   sep_apply hSpB.symm
   sep_apply hTxB.symm
@@ -405,39 +405,39 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
   -- Call 2: arcW via `lcCycleArcAvoiding`
   sep_step; subst cVIdx
   sep_step; subst cEIdx
-  have hstCV_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
-  have henCV_g := lcRunLvlSegs_encParts_end u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
-  have hstCE_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+  have hstCV_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
+  have henCV_g := lcRunLvlSegs_encParts_end u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
+  have hstCE_g := lcRunLvlSegs_encParts_start u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   have hCV_le : partStart u.ls (9 + u.g + 1 + u.i) + Ci.verts.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + u.g + 1 + u.i < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + u.g + 1 + u.i < u.ls.length by wr_omega)
   have hCE_le : partStart u.ls (9 + u.s + u.g + 1 + u.i) + Ci.edges.length ≤ (encParts u.ls).length :=
-    partStart_add_le u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+    partStart_add_le u.ls (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   sep_step; have hstCV' : stCV = partStart u.ls (9 + u.g + 1 + u.i) := by
-    rw [hstCV]; convert hstCV_g using 2; omega
+    rw [hstCV]; convert hstCV_g using 2; wr_omega
   subst hstCV'
   sep_step; have henCV' : enCV = partStart u.ls (9 + u.g + 1 + u.i) + Ci.verts.length := by
-    rw [henCV]; convert henCV_g using 2; omega
+    rw [henCV]; convert henCV_g using 2; wr_omega
   subst henCV'
   sep_step; subst lenC
   sep_step; have hstCE' : stCE = partStart u.ls (9 + u.s + u.g + 1 + u.i) := by
-    rw [hstCE]; convert hstCE_g using 2; omega
+    rw [hstCE]; convert hstCE_g using 2; wr_omega
   subst hstCE'
   have hSpCi := lcRun_encParts_split2 pCyl u.ls
-    (show 9 + u.g + 1 + u.i < 9 + u.s + u.g + 1 + u.i by omega)
-    (show 9 + u.s + u.g + 1 + u.i < u.ls.length by omega)
+    (show 9 + u.g + 1 + u.i < 9 + u.s + u.g + 1 + u.i by wr_omega)
+    (show 9 + u.s + u.g + 1 + u.i < u.ls.length by wr_omega)
   sep_apply hSpCi
   have hPeelVF4 : Assn.free (pSegBuf + 2 * u.S + 1 + v12.length + u.midB.verts.length)
       (8 * u.S + 4 - v12.length - u.midB.verts.length) =
       Assn.free (pSegBuf + 2 * u.S + 1 + v12.length + u.midB.verts.length) (Ci.verts.length + 1) *
       Assn.free (pSegBuf + 2 * u.S + 1 + v12.length + u.midB.verts.length + (Ci.verts.length + 1))
         (8 * u.S + 4 - v12.length - u.midB.verts.length - (Ci.verts.length + 1)) := by
-    rw [← lcRunLvlSegs_free_peel]; congr 1; omega
+    rw [← lcRunLvlSegs_free_peel]; congr 1; wr_omega
   have hPeelEF4 : Assn.free (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length)
       (8 * u.S - e12.length - u.midB.edges.length) =
       Assn.free (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length) Ci.verts.length *
       Assn.free (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length + Ci.verts.length)
         (8 * u.S - e12.length - u.midB.edges.length - Ci.verts.length) := by
-    rw [← lcRunLvlSegs_free_peel]; congr 1; omega
+    rw [← lcRunLvlSegs_free_peel]; congr 1; wr_omega
   sep_apply hPeelVF4
   sep_apply hPeelEF4
   sep_step from (⟨Ci, u.vB, u.uA, u.uB, u.vA⟩ : CycleArcInput)
@@ -452,12 +452,12 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
       (lcCycleArcAvoiding Ci u.vB u.uA [u.uB, u.vA]).verts.length)
       (Ci.verts.length + 1 - (lcCycleArcAvoiding Ci u.vB u.uA [u.uB, u.vA]).verts.length) =
       Assn.block (pSegBuf + 2 * u.S + 1 + (v12.length + u.midB.verts.length) + u.arcW.verts.length)
-      (Ci.verts.length + 1 - u.arcW.verts.length) := by rw [harcW_eq]; congr 1; omega
+      (Ci.verts.length + 1 - u.arcW.verts.length) := by rw [harcW_eq]; congr 1; wr_omega
   have hArcWBE_rw : Assn.block (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length +
       (lcCycleArcAvoiding Ci u.vB u.uA [u.uB, u.vA]).edges.length)
       (Ci.verts.length - (lcCycleArcAvoiding Ci u.vB u.uA [u.uB, u.vA]).edges.length) =
       Assn.block (pSegBuf + 10 * u.S + 5 + (e12.length + u.midB.edges.length) + u.arcW.edges.length)
-      (Ci.verts.length - u.arcW.edges.length) := by rw [harcW_eq]; congr 1; omega
+      (Ci.verts.length - u.arcW.edges.length) := by rw [harcW_eq]; congr 1; wr_omega
   rw [← harcW_eq] at hlW
   sep_apply hArcWV_rw; sep_apply hArcWE_rw; sep_apply hArcWBV_rw; sep_apply hArcWBE_rw
   -- Write `pSegVO[3..4]` and `pSegEO[3..4]`
@@ -469,17 +469,17 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
       (8 * u.S + 4 - v12.length - u.midB.verts.length - (Ci.verts.length + 1)) =
       Assn.free (pSegBuf + 2 * u.S + 1 + (v12.length + u.midB.verts.length) + (Ci.verts.length + 1))
       (8 * u.S + 4 - (v12.length + u.midB.verts.length) - (Ci.verts.length + 1)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   have hFreeE_rw : Assn.free (pSegBuf + 10 * u.S + 5 + e12.length + u.midB.edges.length + Ci.verts.length)
       (8 * u.S - e12.length - u.midB.edges.length - Ci.verts.length) =
       Assn.free (pSegBuf + 10 * u.S + 5 + (e12.length + u.midB.edges.length) + Ci.verts.length)
       (8 * u.S - (e12.length + u.midB.edges.length) - Ci.verts.length) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   sep_apply hFreeV_rw; sep_apply hFreeE_rw
   sep_apply merge_tail_block (pSegBuf + 2 * u.S + 1) (v12.length + u.midB.verts.length) (8 * u.S + 4)
-    u.arcW.verts.length (Ci.verts.length + 1) (by dsimp only [Ci] at *; omega) (by omega)
+    u.arcW.verts.length (Ci.verts.length + 1) (by dsimp only [Ci] at *; wr_omega) (by wr_omega)
   sep_apply merge_tail_block (pSegBuf + 10 * u.S + 5) (e12.length + u.midB.edges.length) (8 * u.S)
-    u.arcW.edges.length Ci.verts.length harcWE (by omega)
+    u.arcW.edges.length Ci.verts.length harcWE (by wr_omega)
   sep_apply hBox.symm
   sep_apply hUnfRO.symm
   have hPackOut :
@@ -520,7 +520,7 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
           u.midA.verts.length + u.arcG.reverse.verts.length + u.midB.verts.length,
           u.midA.verts.length + u.arcG.reverse.verts.length + u.midB.verts.length + u.arcW.verts.length] := by
       simp only [Path.reverse, List.length_reverse, List.cons.injEq, true_and, and_true]
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     have hEOffEq :
         [0, u.midA.edges.length, e12.length, e12.length + u.midB.edges.length,
           e12.length + u.midB.edges.length + u.arcW.edges.length] =
@@ -528,13 +528,13 @@ public theorem lcRunSphereLvlSegsB_meets {w : ℕ} {p : Program}
           u.midA.edges.length + u.arcG.reverse.edges.length + u.midB.edges.length,
           u.midA.edges.length + u.arcG.reverse.edges.length + u.midB.edges.length + u.arcW.edges.length] := by
       simp only [Path.reverse, List.length_reverse, List.cons.injEq, true_and, and_true]
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     rw [hVOffEq, hEOffEq, hVF, hEF, hVL, hEL']
   sep_apply hPackOut
   have hRetEq : (gluePathsToCycle u.segs).edges.length =
       e12.length + u.midB.edges.length + u.arcW.edges.length := by
     simp [LcRunLvlSegsInput.segs, gluePathsToCycle, e12, Path.reverse, List.length_append]
-    omega
+    wr_omega
   dsimp only [lcCycleArcAvoidingCost, lcRunMidPathCost]
   sep_step
 

@@ -82,8 +82,8 @@ theorem l108Ext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [(g ↦ G.n), (g + 1 ↦ G.m), Assn.list (g + 1 + 1) (edgeCells G.edges), Assn.list mF F,
       Assn.list mV V]⟩)
     with ⟨a0, b0, fa0, fb0, va0, vb0⟩
-  · have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by omega)
-    have hW := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by omega)
+  · have hU := edgeCells_getElem_fst (E := G.edges) (i := j) hhi (by wr_omega)
+    have hW := edgeCells_getElem_snd (E := G.edges) (i := j) hhi (by wr_omega)
     have hjm : j < G.edges.length := hhi
     have hE := hG _ (List.getElem_mem hjm)
     have hgd : G.edges.getD j (0, 0) = G.edges[j] := List.getD_eq_getElem _ _ hjm
@@ -100,11 +100,11 @@ theorem l108Ext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have ha2 : a < V.length := by rw [ha, hU]; exact hva
       have hb2 : b < V.length := by rw [hb, hW]; exact hvb
     all_goals first
-      | exact Or.inr ⟨j, hhi, by rw [hp, l108ExtHit_pair ha1 hb1 ha2 hb2]; omega⟩
+      | exact Or.inr ⟨j, hhi, by rw [hp, l108ExtHit_pair ha1 hb1 ha2 hb2]; wr_omega⟩
       | (intro i hi
          rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | hi
          · exact hinv_1 i hi
-         · rw [hi, hp, l108ExtC_pair ha1 hb1 ha2 hb2]; omega)
+         · rw [hi, hp, l108ExtC_pair ha1 hb1 ha2 hb2]; wr_omega)
   · sep_apply (Wram.list_encode_eq g G).symm
     sep_run
     exact Or.inl ⟨rfl, hinv_1⟩

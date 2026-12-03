@@ -50,11 +50,11 @@ structure PieceRing where
   hB_lab : ∀ z, ∃ v, B.lab z = some v
   hg_simple : ∀ i, (ch.handleCh i).piece.IsSimpleFace (g i)
   hg_labs : ∀ i : Fin 8,
-    (ch.handleCh i).piece.faceLabs (g i) = B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    (ch.handleCh i).piece.faceLabs (g i) = B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hnodesB : ∀ (i : Fin 8) v, B.IsNode v → (ch.handleCh i).piece.IsNode v →
-    some v ∈ B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    some v ∈ B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hnodesP : ∀ (i i' : Fin 8) v, i ≠ i' → (ch.handleCh i).piece.IsNode v →
-    (ch.handleCh i').piece.IsNode v → some v ∈ B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    (ch.handleCh i').piece.IsNode v → some v ∈ B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hOT : ∀ a, B.SameFace (fs 0) a → ¬ B.SameFace (fs 1) (B.t2 a)
   hg_bdry : ∀ i, (ch.handleCh i).piece.SameFace (g i) (ch.handleCh i).bdry
   hB_node : ∀ v, B.IsNode v ↔ v ∈ ch.labels.all
@@ -68,7 +68,7 @@ structure PieceRing where
     ch.labels.inO 3 ++ [ch.labels.b 4] ++ ch.labels.inO 4 ++ [ch.labels.b 5] ++
     ch.labels.inO 5 ++ [ch.labels.b 6] ++ ch.labels.inO 6 ++ [ch.labels.b 7] ++
     ch.labels.inO 7).map some
-  hquad : ∀ i : Fin 8, B.faceLabs (fs ⟨i.1 + 2, by omega⟩) = (ch.labels.quad i).map some
+  hquad : ∀ i : Fin 8, B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) = (ch.labels.quad i).map some
 
 variable {ch} in
 /-- The cycle of the eight pieces as a `LetterChordRing`: the sources are the refined annulus and

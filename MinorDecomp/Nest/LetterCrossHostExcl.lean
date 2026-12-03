@@ -97,7 +97,7 @@ private theorem mem_farA_ν_in_Ωa_imp_inX_or_inY {v : ℕ} (hv : v ∈ I.farA.�
     · subst hk0; rw [I.W1.hfirst] at hkeq; change I.W1.startLab = v at hkeq; subst hkeq; exact Or.inr I.W1_ends.1
     by_cases hkl : k = I.W1.Φ.length
     · subst hkl; rw [I.W1.hlast] at hkeq; change I.W1.endLab = v at hkeq; subst hkeq; exact Or.inl I.W1_ends.2
-    · exact absurd (hkeq.symm ▸ hΩ) (I.W1.hinner k (by omega) (by have := I.W1.hlen; omega))
+    · exact absurd (hkeq.symm ▸ hΩ) (I.W1.hinner k (by wr_omega) (by have := I.W1.hlen; wr_omega))
   · rw [Yb, letterSeg_pad I.Yb_nd I.W1_ends.1 I.W2_ends.2,
       mem_letterSeg_iff I.Ωr_sub_inY_nd I.W1_ends.1 I.W2_ends.2] at h
     exact Or.inr h.1
@@ -106,7 +106,7 @@ private theorem mem_farA_ν_in_Ωa_imp_inX_or_inY {v : ℕ} (hv : v ∈ I.farA.�
     · subst hk0; rw [I.W2.hfirst] at hkeq; change I.W2.startLab = v at hkeq; subst hkeq; exact Or.inl I.W2_ends.1
     by_cases hkl : k = I.W2.Φ.length
     · subst hkl; rw [I.W2.hlast] at hkeq; change I.W2.endLab = v at hkeq; subst hkeq; exact Or.inr I.W2_ends.2
-    · exact absurd (hkeq.symm ▸ hΩ) (I.W2.hinner k (by omega) (by have := I.W2.hlen; omega))
+    · exact absurd (hkeq.symm ▸ hΩ) (I.W2.hinner k (by wr_omega) (by have := I.W2.hlen; wr_omega))
 
 private theorem mem_farR_ν_in_Ωr_imp_inX_or_inY {v : ℕ} (hv : v ∈ I.farR.ν) (hΩ : v ∈ I.Ωr) :
     v ∈ I.inX ∨ v ∈ I.inY := by
@@ -121,7 +121,7 @@ private theorem mem_farR_ν_in_Ωr_imp_inX_or_inY {v : ℕ} (hv : v ∈ I.farR.�
     · subst hk0; rw [I.S2.hfirst] at hkeq; change I.S2.startLab = v at hkeq; subst hkeq; exact Or.inr I.S2_ends.1
     by_cases hkl : k = I.S2.Φ.length
     · subst hkl; rw [I.S2.hlast] at hkeq; change I.S2.endLab = v at hkeq; subst hkeq; exact Or.inl I.S2_ends.2
-    · exact absurd (hkeq.symm ▸ hΩ) (I.S2.hinner k (by omega) (by have := I.S2.hlen; omega))
+    · exact absurd (hkeq.symm ▸ hΩ) (I.S2.hinner k (by wr_omega) (by have := I.S2.hlen; wr_omega))
   · rw [Yb, letterSeg_pad I.Yb_nd I.S2_ends.1 I.S1_ends.2,
       mem_letterSeg_iff I.Ωr_sub_inY_nd I.S2_ends.1 I.S1_ends.2] at h
     exact Or.inr h.1
@@ -130,7 +130,7 @@ private theorem mem_farR_ν_in_Ωr_imp_inX_or_inY {v : ℕ} (hv : v ∈ I.farR.�
     · subst hk0; rw [I.S1.hfirst] at hkeq; change I.S1.startLab = v at hkeq; subst hkeq; exact Or.inl I.S1_ends.1
     by_cases hkl : k = I.S1.Φ.length
     · subst hkl; rw [I.S1.hlast] at hkeq; change I.S1.endLab = v at hkeq; subst hkeq; exact Or.inr I.S1_ends.2
-    · exact absurd (hkeq.symm ▸ hΩ) (I.S1.hinner k (by omega) (by have := I.S1.hlen; omega))
+    · exact absurd (hkeq.symm ▸ hΩ) (I.S1.hinner k (by wr_omega) (by have := I.S1.hlen; wr_omega))
 
 private theorem not_inRL_of_banks {v : ℕ} (hb : v ∈ I.Xb ++ I.Yb) : v ∉ I.inR ∧ v ∉ I.inL := by
   have hndR := I.Ωr_nd
@@ -301,7 +301,7 @@ theorem not_near_cell_of_ports {t : Fin sph.cells.length}
     (ht : onChosenSide sph.M.toMap (sph.Γ (BandSphere.top n)) sph.fOut (sph.refs t).faceA)
     {v : ℕ} (hvt : v ∈ sph.cells[t].verts) : v ∉ sph.ports := by
   intro hv
-  have hin := sph.insideV_mono (BandSphere.le_top ⟨0, by omega⟩) (sph.ports_insideV hv)
+  have hin := sph.insideV_mono (BandSphere.le_top ⟨0, by wr_omega⟩) (sph.ports_insideV hv)
   have hoff := sph.ports_off_D hv (BandSphere.top n)
   exact sph.not_both (BandSphere.top n) (sph.face_side hin hoff hvt) ht
 

@@ -57,7 +57,7 @@ theorem ConnChipStarInitIn.result_node_dll {x : ConnChipStarInitIn} {q : ConnChi
       · rintro ⟨⟨e,he,rfl | rfl⟩,hn⟩
         · exact ⟨e,List.mem_range.mpr he,rfl⟩
         · rw [x.result_leafEndpoint h hS hlabels hTE he] at hn
-          omega
+          wr_omega
     · intro a ha b hb hab
       rw [hcenter,List.mem_map] at ha hb
       obtain ⟨ea,hea,rfl⟩ := ha
@@ -66,9 +66,9 @@ theorem ConnChipStarInitIn.result_node_dll {x : ConnChipStarInitIn} {q : ConnChi
       have heb' := List.mem_range.mp heb
       rw [x.result_centerOpp h hS hlabels hTE hea',x.result_centerOpp h hS hlabels hTE heb',
         x.result_leafEndpoint h hS hlabels hTE hea',x.result_leafEndpoint h hS hlabels hTE heb'] at hab
-      omega
-  · obtain ⟨e,rfl⟩ : ∃ e, t = e+1 := ⟨t-1,by omega⟩
-    have he : e < x.loop.m := by omega
+      wr_omega
+  · obtain ⟨e,rfl⟩ : ∃ e, t = e+1 := ⟨t-1,by wr_omega⟩
+    have he : e < x.loop.m := by wr_omega
     refine ⟨?_,?_,?_,?_⟩
     · rw [hleaf he]
       exact x.result_leafDLL h hS hlabels hN hzeroP hzeroNx he
@@ -81,9 +81,9 @@ theorem ConnChipStarInitIn.result_node_dll {x : ConnChipStarInitIn} {q : ConnChi
         exact ⟨⟨e,he,Or.inr rfl⟩,x.result_leafEndpoint h hS hlabels hTE he⟩
       · rintro ⟨⟨f,hf,rfl | rfl⟩,hn⟩
         · rw [x.result_centerEndpoint h hzeroHN] at hn
-          omega
+          wr_omega
         · rw [x.result_leafEndpoint h hS hlabels hTE hf] at hn
-          rw [show f = e by omega]
+          rw [show f = e by wr_omega]
     · intro a ha b hb _
       rw [hleaf he,List.mem_singleton] at ha hb
       rw [ha,hb]

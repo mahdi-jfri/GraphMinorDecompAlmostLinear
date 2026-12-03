@@ -48,9 +48,9 @@ lemma listLexLe_antisymm {xs ys : List ℕ} (hlen : xs.length = ys.length)
     | nil => simp at hlen
     | cons y ys =>
       rcases h1 with hlt1 | ⟨rfl, hle1⟩
-      · rcases h2 with hlt2 | ⟨rfl, _⟩ <;> omega
+      · rcases h2 with hlt2 | ⟨rfl, _⟩ <;> wr_omega
       · rcases h2 with hlt2 | ⟨_, hle2⟩
-        · omega
+        · wr_omega
         · rw [ih (by simpa using hlen) hle1 hle2]
 
 /-- If `ord` is sorted by `keyVec` under `listLexLe` and `ord[i]` and `ord[j]` (`i ≤ l ≤ j`)
@@ -65,16 +65,16 @@ lemma keyVec_eq_between {keyVec : ℕ → List ℕ} {ord : List ℕ} {kLen : ℕ
   have h1 : listLexLe (keyVec (ord.getD i 0)) (keyVec (ord.getD l 0)) := by
     rcases eq_or_lt_of_le hil with rfl | hlt
     · exact listLexLe_refl _
-    · exact hsorted i l hlt (by omega)
+    · exact hsorted i l hlt (by wr_omega)
   have h2 : listLexLe (keyVec (ord.getD l 0)) (keyVec (ord.getD j 0)) := by
     rcases eq_or_lt_of_le hlj with rfl | hlt
     · exact listLexLe_refl _
     · exact hsorted l j hlt hj
   rw [← heq] at h2
   have hm_i : ord.getD i 0 ∈ ord := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   have hm_l : ord.getD l 0 ∈ ord := by
-    rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   exact listLexLe_antisymm ((hlen _ hm_l).trans (hlen _ hm_i).symm) h2 h1
 
 /-- Key vector of item `id` in a flat row-major table `keys` with row width `kLen`. -/
@@ -99,7 +99,7 @@ lemma keySuffixAt_cons' {keys : List ℕ} {kLen col id : ℕ}
       keys.getD (id * kLen + col) 0 :: keySuffixAt keys kLen (col + 1) id := by
   unfold keySuffixAt
   rw [List.drop_eq_getElem_cons hlt]
-  have hsub : kLen - col = (kLen - (col + 1)) + 1 := by omega
+  have hsub : kLen - col = (kLen - (col + 1)) + 1 := by wr_omega
   rw [hsub, List.take_succ_cons, List.getD_eq_getElem _ _ hlt]
   rfl
 
@@ -126,14 +126,14 @@ lemma bktStart_succ (key : ℕ → ℕ) (ord : List ℕ) (b : ℕ) :
   | cons x xs ih =>
     simp only [List.filter_cons, decide_eq_true_eq]
     by_cases h1 : key x < b
-    · have h2 : key x < b + 1 := by omega
-      have h3 : key x ≠ b := by omega
-      simp only [h1, h2, h3, ↓reduceIte, List.length_cons]; omega
+    · have h2 : key x < b + 1 := by wr_omega
+      have h3 : key x ≠ b := by wr_omega
+      simp only [h1, h2, h3, ↓reduceIte, List.length_cons]; wr_omega
     · by_cases h3 : key x = b
-      · have h2 : key x < b + 1 := by omega
+      · have h2 : key x < b + 1 := by wr_omega
         rw [ite_eq_left h2, ite_eq_right h1, ite_eq_left h3]
-        simp only [List.length_cons]; omega
-      · have h2 : ¬ key x < b + 1 := by omega
+        simp only [List.length_cons]; wr_omega
+      · have h2 : ¬ key x < b + 1 := by wr_omega
         simp only [h1, h2, h3, ↓reduceIte]; exact ih
 
 lemma bktStart_eq_len_of_all_lt {key : ℕ → ℕ} {ord : List ℕ} {nBkt : ℕ}
@@ -145,7 +145,7 @@ lemma bktStart_mono (key : ℕ → ℕ) (ord : List ℕ) {a b : ℕ} (hab : a �
     bktStart key ord a ≤ bktStart key ord b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => rw [bktStart_succ]; omega
+  | step _ ih => rw [bktStart_succ]; wr_omega
 
 lemma stableBucketSort_length_prefix (key : ℕ → ℕ) (ord : List ℕ) (b : ℕ) :
     ((List.range b).flatMap fun c => ord.filter fun id => decide (key id = c)).length =
@@ -195,7 +195,7 @@ lemma stableBucketSort_perm {key : ℕ → ℕ} {nBkt : ℕ} {ord : List ℕ}
           have hsum0 : (l.map fun b => (ord.filter fun id => decide (key id = b)).count x).sum = 0 := by
             rw [List.sum_eq_zero_iff]; intro v hv
             obtain ⟨b, hb, rfl⟩ := List.mem_map.mp hv; exact h0 b hb
-          omega
+          wr_omega
         · have ha : a ≠ key x := fun heq => hnd.1 (heq ▸ hml)
           rw [hsub a (List.mem_cons_self ..) ha, Nat.zero_add]
           exact ih hml (fun b hb => hsub b (List.mem_cons_of_mem _ hb)) hnd.2
@@ -220,17 +220,17 @@ lemma stableBucketSort_getElem {key : ℕ → ℕ} {nBkt : ℕ} {ord : List ℕ}
       (ord.filter fun id => decide (key id = b))[r]'hr := by
   have hsplit : List.range nBkt = List.range b ++ [b] ++ (List.range (nBkt - (b + 1))).map (· + (b + 1)) := by
     apply List.ext_getElem
-    · simp; omega
+    · simp; wr_omega
     · intro i h1 h2
       by_cases hi1 : i < b
-      · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+      · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
         simp
       · by_cases hi2 : i = b
         · subst hi2
           rw [List.getElem_append_left (by simp), List.getElem_append_right (by simp)]
           simp
-        · rw [List.getElem_append_right (by simp; omega)]
-          simp; omega
+        · rw [List.getElem_append_right (by simp; wr_omega)]
+          simp; wr_omega
   have hflat : stableBucketSort key nBkt ord =
       ((List.range b).flatMap fun c => ord.filter fun id => decide (key id = c)) ++
       (ord.filter fun id => decide (key id = b)) ++
@@ -242,9 +242,9 @@ lemma stableBucketSort_getElem {key : ℕ → ℕ} {nBkt : ℕ} {ord : List ℕ}
   have hlen1 := stableBucketSort_length_prefix key ord b
   have hlen2 : (ord.filter fun id => decide (key id = b)).length = bktCount key ord b := rfl
   simp only [hflat]
-  rw [List.getElem_append_left (by rw [List.length_append, hlen1, hlen2]; omega)]
-  rw [List.getElem_append_right (by rw [hlen1]; omega)]
-  congr 1; omega
+  rw [List.getElem_append_left (by rw [List.length_append, hlen1, hlen2]; wr_omega)]
+  rw [List.getElem_append_right (by rw [hlen1]; wr_omega)]
+  congr 1; wr_omega
 
 /-- Every index `idx < (stableBucketSort key nBkt ord).length` decomposes uniquely into
 `bktStart key ord b + r` with `b < nBkt` and `r < bktCount key ord b`. -/
@@ -256,14 +256,14 @@ lemma exists_bucket_offset {key : ℕ → ℕ} {nBkt : ℕ} {ord : List ℕ}
       ∃ b r, b < m ∧ r < bktCount key ord b ∧ idx = bktStart key ord b + r := by
     intro m
     induction m with
-    | zero => intro _ h; rw [bktStart_zero] at h; omega
+    | zero => intro _ h; rw [bktStart_zero] at h; wr_omega
     | succ m ih =>
       intro hm hlt
       rw [bktStart_succ] at hlt
       by_cases hlt' : idx < bktStart key ord m
-      · obtain ⟨b, r, hb, hr, heq⟩ := ih (by omega) hlt'
-        exact ⟨b, r, by omega, hr, heq⟩
-      · exact ⟨m, idx - bktStart key ord m, Nat.lt_succ_self m, by omega, by omega⟩
+      · obtain ⟨b, r, hb, hr, heq⟩ := ih (by wr_omega) hlt'
+        exact ⟨b, r, by wr_omega, hr, heq⟩
+      · exact ⟨m, idx - bktStart key ord m, Nat.lt_succ_self m, by wr_omega, by wr_omega⟩
   exact hrec nBkt le_rfl (htot.symm ▸ hidx)
 
 /-- Stability + monotonicity of `stableBucketSort`: if `ord` is sorted by `f` (under `listLexLe`),
@@ -278,18 +278,18 @@ lemma stableBucketSort_sorted {key : ℕ → ℕ} {f : ℕ → List ℕ} {nBkt :
         (key ((stableBucketSort key nBkt ord).getD q 0) :: f ((stableBucketSort key nBkt ord).getD q 0)) := by
   intro p q hpq hq
   have hlen := stableBucketSort_length hlt_all
-  obtain ⟨bp, rp, hbp, hrp, hp_eq⟩ := exists_bucket_offset hlt_all (by omega : p < ord.length)
-  obtain ⟨bq, rq, hbq, hrq, hq_eq⟩ := exists_bucket_offset hlt_all (by omega : q < ord.length)
+  obtain ⟨bp, rp, hbp, hrp, hp_eq⟩ := exists_bucket_offset hlt_all (by wr_omega : p < ord.length)
+  obtain ⟨bq, rq, hbq, hrq, hq_eq⟩ := exists_bucket_offset hlt_all (by wr_omega : q < ord.length)
   have hgp : (stableBucketSort key nBkt ord).getD p 0 =
       (ord.filter fun id => decide (key id = bp))[rp]'hrp := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have hp' : bktStart key ord bp + rp < (stableBucketSort key nBkt ord).length := by omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hp' : bktStart key ord bp + rp < (stableBucketSort key nBkt ord).length := by wr_omega
     have h1 := stableBucketSort_getElem hbp hrp hp'
     convert h1 using 2
   have hgq : (stableBucketSort key nBkt ord).getD q 0 =
       (ord.filter fun id => decide (key id = bq))[rq]'hrq := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    have hq' : bktStart key ord bq + rq < (stableBucketSort key nBkt ord).length := by omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    have hq' : bktStart key ord bq + rq < (stableBucketSort key nBkt ord).length := by wr_omega
     have h1 := stableBucketSort_getElem hbq hrq hq'
     convert h1 using 2
   have hkp : key ((stableBucketSort key nBkt ord).getD p 0) = bp := by
@@ -301,12 +301,12 @@ lemma stableBucketSort_sorted {key : ℕ → ℕ} {f : ℕ → List ℕ} {nBkt :
   · exact Or.inl hlt_b
   · have hbe : bp = bq := by
       by_contra hne
-      have hgt : bq + 1 ≤ bp := by omega
+      have hgt : bq + 1 ≤ bp := by wr_omega
       have hmono := bktStart_mono key ord hgt
       rw [bktStart_succ] at hmono
-      omega
+      wr_omega
     subst hbe
-    have hrpq : rp < rq := by omega
+    have hrpq : rp < rq := by wr_omega
     -- Sublist preserves order!
     have hsub : (ord.filter fun id => decide (key id = bp)).Sublist ord := List.filter_sublist
     -- Extract strictly increasing indices in `ord` for `rp < rq` in a sublist.
@@ -326,17 +326,17 @@ lemma stableBucketSort_sorted {key : ℕ → ℕ} {f : ℕ → List ℕ} {nBkt :
         cases i with
         | zero =>
           cases j with
-          | zero => omega
+          | zero => wr_omega
           | succ j =>
             have hmem := List.getElem_mem (by simpa using hj : j < _)
             obtain ⟨j', hj', hj'eq⟩ := List.mem_iff_getElem.mp (List.Sublist.subset hrest hmem)
             exact ⟨0, j' + 1, Nat.zero_lt_succ _, Nat.succ_lt_succ hj', Nat.zero_lt_succ _, rfl, hj'eq⟩
         | succ i =>
           cases j with
-          | zero => omega
+          | zero => wr_omega
           | succ j =>
             obtain ⟨i', j', hi', hj', hlt', h1, h2⟩ :=
-              ih i j (by simpa using hi) (by simpa using hj) (by omega)
+              ih i j (by simpa using hi) (by simpa using hj) (by wr_omega)
             exact ⟨i' + 1, j' + 1, Nat.succ_lt_succ hi', Nat.succ_lt_succ hj', Nat.succ_lt_succ hlt', h1, h2⟩
     obtain ⟨ip, iq, hip, hiq, hlt', hep, heq⟩ := hsub_idx hsub rp rq hrp hrq hrpq
     refine Or.inr ⟨rfl, ?_⟩
@@ -416,50 +416,50 @@ private lemma list_swap_perm {cur : List ℕ} {i j : ℕ} (hi : i < cur.length) 
   · intro p1 _ p2 _ heq
     apply Fin.ext
     split_ifs at heq with h1 h2 h3 h4 h5 h6
-    · omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
-    · omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
-    · have := congrArg Fin.val heq; dsimp at this; omega
+    · wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
+    · wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
+    · have := congrArg Fin.val heq; dsimp at this; wr_omega
     · simpa using congrArg Fin.val heq
   · intro q hq
     simp only [Finset.mem_filter, Finset.mem_univ, true_and] at hq
     by_cases h1 : q.1 = i
-    · refine ⟨⟨j, by omega⟩, ?_, ?_⟩
+    · refine ⟨⟨j, by wr_omega⟩, ?_, ?_⟩
       · simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.getElem_set]
         simpa [h1] using hq
       · apply Fin.ext; simp [Ne.symm hne, h1]
     · by_cases h2 : q.1 = j
-      · refine ⟨⟨i, by omega⟩, ?_, ?_⟩
+      · refine ⟨⟨i, by wr_omega⟩, ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.getElem_set]
           simpa [Ne.symm hne, h2] using hq
         · apply Fin.ext; simp [h2]
-      · refine ⟨⟨q.1, by omega⟩, ?_, ?_⟩
+      · refine ⟨⟨q.1, by wr_omega⟩, ?_, ?_⟩
         · simp only [Finset.mem_filter, Finset.mem_univ, true_and, List.getElem_set]
           simp [Ne.symm h1, Ne.symm h2, hq]
         · apply Fin.ext; simp [h1, h2]
 
 private lemma insInnerInv_swap {xs cur : List ℕ} {i j : ℕ}
     (hinv : InsInnerInv xs cur i j 0) (hj0 : 0 < j)
-    (hba : cur[j]'(by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; omega) <
-           cur[j - 1]'(by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; omega)) :
-    let hjm1 : j - 1 < cur.length := by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; omega
-    let hj : j < cur.length := by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; omega
+    (hba : cur[j]'(by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; wr_omega) <
+           cur[j - 1]'(by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; wr_omega)) :
+    let hjm1 : j - 1 < cur.length := by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; wr_omega
+    let hj : j < cur.length := by have := hinv.1; have := hinv.2.2.1; have := hinv.2.2.2.1; wr_omega
     InsInnerInv xs ((cur.set (j - 1) (cur[j]'hj)).set j (cur[j - 1]'hjm1)) i (j - 1) 0 := by
   obtain ⟨hlen, hperm, hji, hi, _, h1, h2, _⟩ := hinv
-  have hjm1 : j - 1 < cur.length := by omega
-  have hj : j < cur.length := by omega
-  set cur' := (cur.set (j - 1) (cur[j]'hj)).set j (cur[j - 1]'hjm1)
+  have hjm1 : j - 1 < cur.length := by wr_omega
+  have hj : j < cur.length := by wr_omega
+  wr_set cur' := (cur.set (j - 1) (cur[j]'hj)).set j (cur[j - 1]'hjm1)
   have hlen' : cur'.length = cur.length := by simp [cur']
   have hget : ∀ k, k < cur.length →
       cur'.getD k 0 = if k = j then cur.getD (j - 1) 0
                       else if k = j - 1 then cur.getD j 0
                       else cur.getD k 0 := by
     intro k hk
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     dsimp only [cur']
     by_cases hkj : k = j
     · subst hkj; rw [List.getElem_set_self, List.getD_eq_getElem _ _ hjm1]; simp
@@ -469,33 +469,33 @@ private lemma insInnerInv_swap {xs cur : List ℕ} {i j : ℕ}
       · rw [List.getElem_set_ne (Ne.symm hk1), List.getD_eq_getElem _ _ hk]; simp [hkj, hk1]
   have hba' : cur.getD j 0 < cur.getD (j - 1) 0 := by
     rw [List.getD_eq_getElem _ _ hj, List.getD_eq_getElem _ _ hjm1]; exact hba
-  refine ⟨by simp [hlen], (list_swap_perm hjm1 hj (by omega)).trans hperm,
-    by omega, hi, Or.inl rfl, ?_, ?_, fun h => (h rfl).elim⟩
+  refine ⟨by simp [hlen], (list_swap_perm hjm1 hj (by wr_omega)).trans hperm,
+    by wr_omega, hi, Or.inl rfl, ?_, ?_, fun h => (h rfl).elim⟩
   · intro p q hpq hqi hqne
-    rw [hget p (by omega), hget q (by omega)]
+    rw [hget p (by wr_omega), hget q (by wr_omega)]
     by_cases hqj : q = j
-    · rw [hqj, ite_eq_left rfl, ite_eq_right (by omega : p ≠ j)]
+    · rw [hqj, ite_eq_left rfl, ite_eq_right (by wr_omega : p ≠ j)]
       by_cases hp1 : p = j - 1
-      · rw [ite_eq_left hp1]; omega
+      · rw [ite_eq_left hp1]; wr_omega
       · rw [ite_eq_right hp1]
-        exact h1 p (j - 1) (by omega) (by omega) (by omega)
+        exact h1 p (j - 1) (by wr_omega) (by wr_omega) (by wr_omega)
     · rw [ite_eq_right hqj, ite_eq_right hqne]
       by_cases hpj : p = j
       · rw [ite_eq_left hpj]
-        exact h1 (j - 1) q (by omega) hqi hqj
+        exact h1 (j - 1) q (by wr_omega) hqi hqj
       · rw [ite_eq_right hpj]
         by_cases hp1 : p = j - 1
         · rw [ite_eq_left hp1]
-          exact h2 q (by omega) hqi
+          exact h2 q (by wr_omega) hqi
         · rw [ite_eq_right hp1]
           exact h1 p q hpq hqi hqj
   · intro q hqj1 hqi
-    rw [hget (j - 1) (by omega), hget q (by omega)]
-    rw [ite_eq_right (by omega : j - 1 ≠ j), ite_eq_left rfl]
+    rw [hget (j - 1) (by wr_omega), hget q (by wr_omega)]
+    rw [ite_eq_right (by wr_omega : j - 1 ≠ j), ite_eq_left rfl]
     by_cases hqj : q = j
-    · rw [ite_eq_left hqj]; omega
-    · rw [ite_eq_right hqj, ite_eq_right (by omega : q ≠ j - 1)]
-      exact h2 q (by omega) hqi
+    · rw [ite_eq_left hqj]; wr_omega
+    · rw [ite_eq_right hqj, ite_eq_right (by wr_omega : q ≠ j - 1)]
+      exact h2 q (by wr_omega) hqi
 
 /-- Specification of `tubrInsSort`. -/
 def tubrInsSortSpec (w : ℕ) : Spec (List ℕ) where
@@ -534,13 +534,13 @@ theorem tubrInsSort_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     · have hrd0 : rdone = 0 := hcond_1
       subst hrd0
       have hlen_r : rcur.length = xs.length := hinv_1.1
-      have haP' : aP + rcur.length < 2 ^ w := by omega
+      have haP' : aP + rcur.length < 2 ^ w := by wr_omega
       have hrj_le : rj ≤ qi := hinv_1.2.2.1
       sep_step
       · -- `0 < rj`
         have hj0 : 0 < rj := hcond_2
-        have hjm1 : rj - 1 < rcur.length := by omega
-        have hj : rj < rcur.length := by omega
+        have hjm1 : rj - 1 < rcur.length := by wr_omega
+        have hj : rj < rcur.length := by wr_omega
         sep_step -- a := mem[aP + (j - 1)]
         try subst a
         sep_step -- b := mem[aP + j]
@@ -552,7 +552,7 @@ theorem tubrInsSort_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
           sep_step -- j := j - 1
         · -- `¬ (b < a)` → `done := 1`
           have hle_ab : rcur.getD (rj - 1) 0 ≤ rcur.getD rj 0 := by
-            rw [List.getD_eq_getElem _ _ hjm1, List.getD_eq_getElem _ _ hj]; omega
+            rw [List.getD_eq_getElem _ _ hjm1, List.getD_eq_getElem _ _ hj]; wr_omega
           sep_step -- done := 1
           refine ⟨hinv_1.1, hinv_1.2.1, hinv_1.2.2.1, hinv_1.2.2.2.1, Or.inr rfl,
             hinv_1.2.2.2.2.2.1, hinv_1.2.2.2.2.2.2.1, fun _ r s hrs hsi => ?_⟩
@@ -560,33 +560,33 @@ theorem tubrInsSort_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
           · rw [hsj]
             by_cases hr1 : r = rj - 1
             · rw [hr1]; exact hle_ab
-            · exact le_trans (hinv_1.2.2.2.2.2.1 r (rj - 1) (by omega) (by omega) (by omega)) hle_ab
+            · exact le_trans (hinv_1.2.2.2.2.2.1 r (rj - 1) (by wr_omega) (by wr_omega) (by wr_omega)) hle_ab
           · exact hinv_1.2.2.2.2.2.1 r s hrs hsi hsj
       · -- `rj = 0` → `done := 1`
-        have hj0 : rj = 0 := by omega
+        have hj0 : rj = 0 := by wr_omega
         subst hj0
         sep_step -- done := 1
         refine ⟨hinv_1.1, hinv_1.2.1, hinv_1.2.2.1, hinv_1.2.2.2.1, Or.inr rfl,
           hinv_1.2.2.2.2.2.1, hinv_1.2.2.2.2.2.2.1, fun _ r s hrs hsi => ?_⟩
-        exact hinv_1.2.2.2.2.2.1 r s hrs hsi (by omega)
+        exact hinv_1.2.2.2.2.2.1 r s hrs hsi (by wr_omega)
     · -- Inner loop exit (`rdone ≠ 0`)
-      have hrd1 : rdone = 1 := by rcases hinv_1.2.2.2.2.1 with h | h <;> omega
+      have hrd1 : rdone = 1 := by rcases hinv_1.2.2.2.2.1 with h | h <;> wr_omega
       subst hrd1
       have hsorted' := hinv_1.2.2.2.2.2.2.2 hcond_1
       sep_step -- i := i + 1
-      exact ⟨by omega, hinv_1.1, hinv_1.2.1, fun r s hrs hsi => hsorted' r s hrs (by omega)⟩
+      exact ⟨by wr_omega, hinv_1.1, hinv_1.2.1, fun r s hrs hsi => hsorted' r s hrs (by wr_omega)⟩
     · -- Initial inner invariant
       refine ⟨hinv.2.1, hinv.2.2.1, le_rfl, hi_lt, Or.inl rfl,
-        fun r s hrs hsi hne => hinv.2.2.2 r s hrs (by omega),
-        fun s hs hsi => by omega, fun h => (h rfl).elim⟩
+        fun r s hrs hsi hne => hinv.2.2.2 r s hrs (by wr_omega),
+        fun s hs hsi => by wr_omega, fun h => (h rfl).elim⟩
   · -- Outer loop exit (`qi = xs.length`)
-    have hqi_eq : qi = xs.length := by have := hinv.1; omega
+    have hqi_eq : qi = xs.length := by have := hinv.1; wr_omega
     sep_run
     · exact hinv.2.1
     · exact hinv.2.2.1
     · intro r s hrs hs
       have := hinv.2.1
-      exact hinv.2.2.2 r s hrs (by omega)
+      exact hinv.2.2.2 r s hrs (by wr_omega)
 
 /-! ## Procedure 2: Stable counting-sort pass (`tubrCountPass`) -/
 
@@ -705,7 +705,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((tubrCountPassSpec w).withCost fun I _ => 110 * I.m + 80 * I.nBkt + 160) := by
   sep_enter I with hkeysL hordInL hordOutL hcntL hcol hIdLt hKeyLt
     hkeysP hordInP hordOutP hcntP hmW hnW hmkW h1W
-  set key : ℕ → ℕ := fun id => I.keys.getD (id * I.kLen + I.col) 0
+  wr_set key : ℕ → ℕ := fun id => I.keys.getD (id * I.kLen + I.col) 0
   have hordInP' : ordInP + I.ordIn.length < 2 ^ w := by rw [hordInL]; exact hordInP
   have hordOutP' : ordOutP + I.ordOut.length < 2 ^ w := by rw [hordOutL]; exact hordOutP
   have hcntP' : cntP + I.cnt.length < 2 ^ w := by rw [hcntL]; exact hcntP
@@ -722,7 +722,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
     exact set_take_append_drop (by simpa [hcntL] using hhi) (by simp [hcntL]) (by simp)
   · -- After Loop 1: `cnt = List.replicate nBkt 0`
     have hcnt0 : (List.replicate I.nBkt 0).take I.nBkt ++ I.cnt.drop I.nBkt = List.replicate I.nBkt 0 := by
-      rw [List.take_of_length_le (by simp), List.drop_eq_nil_of_le (by omega), List.append_nil]
+      rw [List.take_of_length_le (by simp), List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     rw [hcnt0]
     sep_step -- i := 0
     -- Loop 2: histogram into `cnt`.
@@ -743,7 +743,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [hkeysL]
         have : (I.ordIn[qi]'hi_lt + 1) * I.kLen ≤ I.m * I.kLen :=
           Nat.mul_le_mul_right I.kLen hid_lt
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       have hv_eq : I.keys[I.ordIn[qi]'hi_lt * I.kLen + I.col]'hidx_lt = key (I.ordIn[qi]'hi_lt) :=
         (List.getD_eq_getElem I.keys 0 hidx_lt).symm
       have hv_lt : key (I.ordIn[qi]'hi_lt) < I.nBkt := hKeyLt _ hid_mem
@@ -757,7 +757,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [bktCount_take_succ key hi_lt, ite_eq_left rfl] at hle
         have hle2 : bktCount key I.ordIn (key (I.ordIn[qi]'hi_lt)) ≤ I.ordIn.length :=
           List.length_filter_le _ _
-        omega
+        wr_omega
       sep_step -- id := mem[ordInP + i]
       try subst id
       sep_step -- v := mem[keysP + (id * kLen + col)]
@@ -765,17 +765,17 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
       try subst v
       sep_step -- mem[cntP + v] := mem[cntP + v] + 1
       sep_step -- i := i + 1
-      refine ⟨by omega, by simp [hinv_1.2.1], fun b hb => ?_⟩
+      refine ⟨by wr_omega, by simp [hinv_1.2.1], fun b hb => ?_⟩
       rw [bktCount_take_succ key hi_lt]
       by_cases hbe : b = key (I.ordIn[qi]'hi_lt)
       · subst hbe
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_set_self, ite_eq_left rfl,
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_set_self, ite_eq_left rfl,
           ← List.getD_eq_getElem _ _ hv_cnt, hinv_1.2.2 _ hv_lt]
       · rw [List.getD_eq_getElem _ _ (by simp [hinv_1.2.1]; exact hb),
           List.getElem_set_ne (Ne.symm hbe), ← List.getD_eq_getElem _ _ (by rw [hinv_1.2.1]; exact hb),
           hinv_1.2.2 b hb, ite_eq_right (Ne.symm hbe), Nat.add_zero]
     · -- After Loop 2: `qi = I.m`, `qcnt[b] = bktCount key I.ordIn b`
-      have hqi_eq : qi = I.m := by have := hinv_1.1; omega
+      have hqi_eq : qi = I.m := by have := hinv_1.1; wr_omega
       have hcnt_hist : ∀ b < I.nBkt, qcnt.getD b 0 = bktCount key I.ordIn b := by
         intro b hb
         have h := hinv_1.2.2 b hb
@@ -805,22 +805,22 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step -- acc := acc + c
         try subst acc
         sep_step -- b := b + 1
-        refine ⟨by omega, by rw [hinv_2.2.1, hqc_eq, bktStart_succ], by simp [hinv_2.2.2.1],
+        refine ⟨by wr_omega, by rw [hinv_2.2.1, hqc_eq, bktStart_succ], by simp [hinv_2.2.2.1],
           fun b hb => ?_, fun b hb1 hb2 => ?_⟩
         · by_cases hbe : b = qb
           · subst hbe
             rw [List.getD_eq_getElem _ _ (by simp [hinv_2.2.2.1]; exact hcond_1),
               List.getElem_set_self, hinv_2.2.1]
-          · rw [List.getD_eq_getElem _ _ (by simp [hinv_2.2.2.1]; omega),
+          · rw [List.getD_eq_getElem _ _ (by simp [hinv_2.2.2.1]; wr_omega),
               List.getElem_set_ne (Ne.symm hbe),
-              ← List.getD_eq_getElem _ _ (by rw [hinv_2.2.2.1]; omega)]
-            exact hinv_2.2.2.2.1 b (by omega)
+              ← List.getD_eq_getElem _ _ (by rw [hinv_2.2.2.1]; wr_omega)]
+            exact hinv_2.2.2.2.1 b (by wr_omega)
         · rw [List.getD_eq_getElem _ _ (by simp [hinv_2.2.2.1]; exact hb2),
-            List.getElem_set_ne (by omega),
+            List.getElem_set_ne (by wr_omega),
             ← List.getD_eq_getElem _ _ (by rw [hinv_2.2.2.1]; exact hb2)]
-          exact hinv_2.2.2.2.2 b (by omega) hb2
+          exact hinv_2.2.2.2.2 b (by wr_omega) hb2
       · -- After Loop 3: `qb = I.nBkt`, `qcnt3[b] = bktStart key I.ordIn b`
-        have hqb_eq : qb = I.nBkt := by have := hinv_2.1; omega
+        have hqb_eq : qb = I.nBkt := by have := hinv_2.1; wr_omega
         sep_step -- i := 0
         -- Loop 4: stable scatter into `ordOut`.
         sep_while (fun (q : ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
@@ -841,7 +841,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
             rw [hkeysL]
             have : (I.ordIn[si]'hi_lt + 1) * I.kLen ≤ I.m * I.kLen :=
               Nat.mul_le_mul_right I.kLen hid_lt
-            rw [Nat.add_mul, Nat.one_mul] at this; omega
+            rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
           have hv_eq : I.keys[I.ordIn[si]'hi_lt * I.kLen + I.col]'hidx_lt = key (I.ordIn[si]'hi_lt) :=
             (List.getD_eq_getElem I.keys 0 hidx_lt).symm
           have hv_lt : key (I.ordIn[si]'hi_lt) < I.nBkt := hKeyLt _ hid_mem
@@ -861,7 +861,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
           have hpos_lt : scnt[key (I.ordIn[si]'hi_lt)]'hv_cnt < sout.length := by
             rw [hpos_eq, hinv_3.2.1, ← hordInL]
             have h1 := bktStart_add_bktCount_le (key := key) hKeyLt hv_lt
-            omega
+            wr_omega
           sep_step -- id := mem[ordInP + i]
           try subst id
           sep_step -- v := mem[keysP + (id * kLen + col)]
@@ -872,14 +872,14 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
           sep_step -- mem[ordOutP + pos] := id
           sep_step -- mem[cntP + v] := pos + 1
           sep_step -- i := i + 1
-          set pos := scnt[key (I.ordIn[si]'hi_lt)]'hv_cnt
-          refine ⟨by omega, by simp [hinv_3.2.1], by simp [hinv_3.2.2.1],
+          wr_set pos := scnt[key (I.ordIn[si]'hi_lt)]'hv_cnt
+          refine ⟨by wr_omega, by simp [hinv_3.2.1], by simp [hinv_3.2.2.1],
             fun b hb => ?_, fun b hb r hr => ?_⟩
           · rw [bktCount_take_succ key hi_lt]
             by_cases hbe : b = key (I.ordIn[si]'hi_lt)
             · subst hbe
               rw [List.getD_eq_getElem _ _ (by simp [hinv_3.2.2.1]; exact hv_lt),
-                List.getElem_set_self, ite_eq_left rfl, hpos_eq]; omega
+                List.getElem_set_self, ite_eq_left rfl, hpos_eq]; wr_omega
             · rw [List.getD_eq_getElem _ _ (by simp [hinv_3.2.2.1]; exact hb),
                 List.getElem_set_ne (Ne.symm hbe),
                 ← List.getD_eq_getElem _ _ (by rw [hinv_3.2.2.1]; exact hb),
@@ -890,7 +890,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
             have hidx_b_lt : bktStart key I.ordIn b + r < sout.length := by
               rw [hinv_3.2.1, ← hordInL]
               have h1 := bktStart_add_bktCount_le (key := key) hKeyLt hb
-              omega
+              wr_omega
             rw [List.getD_eq_getElem _ _ (by simp; exact hidx_b_lt)]
             by_cases hbe : b = key (I.ordIn[si]'hi_lt)
             · subst hbe
@@ -906,9 +906,9 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
                 simp only [hfilt]
                 rw [List.getElem_append_right (by rw [hreq]; exact le_rfl)]
                 simp [bktCount, hreq]
-              · have hr_old : r < bktCount key (I.ordIn.take si) (key (I.ordIn[si]'hi_lt)) := by omega
+              · have hr_old : r < bktCount key (I.ordIn.take si) (key (I.ordIn[si]'hi_lt)) := by wr_omega
                 have hpne : pos ≠ bktStart key I.ordIn (key (I.ordIn[si]'hi_lt)) + r := by
-                  rw [hpos_eq]; omega
+                  rw [hpos_eq]; wr_omega
                 rw [List.getElem_set_ne hpne, ← List.getD_eq_getElem _ _ hidx_b_lt,
                   hinv_3.2.2.2.2 _ hv_lt r hr_old]
                 simp only [hfilt]
@@ -923,23 +923,23 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
                 rcases lt_or_gt_of_ne hbe with hlt_b | hgt_b
                 · have hmono := bktStart_mono key I.ordIn (Nat.succ_le_of_lt hlt_b)
                   rw [bktStart_succ] at hmono
-                  omega
+                  wr_omega
                 · have hmono := bktStart_mono key I.ordIn (Nat.succ_le_of_lt hgt_b)
                   rw [bktStart_succ] at hmono
                   have hle_c := bktCount_take_le key I.ordIn si (key (I.ordIn[si]'hi_lt))
-                  omega
+                  wr_omega
               rw [List.getElem_set_ne hpne, ← List.getD_eq_getElem _ _ hidx_b_lt,
                 hinv_3.2.2.2.2 b hb r hr_old]
               simp only [hfilt]
               rfl
         · -- Loop 4 exit (`si = I.m`): `sout = stableBucketSort key I.nBkt I.ordIn`!
-          have hsi_eq : si = I.m := by have := hinv_3.1; omega
+          have hsi_eq : si = I.m := by have := hinv_3.1; wr_omega
           have hsout_eq : sout = stableBucketSort key I.nBkt I.ordIn := by
             apply List.ext_getElem
             · rw [hinv_3.2.1, stableBucketSort_length hKeyLt, hordInL]
             · intro idx h1 h2
               obtain ⟨b, r, hb, hr, hidx_eq⟩ :=
-                exists_bucket_offset (key := key) hKeyLt (by rw [hordInL]; have := hinv_3.2.1; omega : idx < I.ordIn.length)
+                exists_bucket_offset (key := key) hKeyLt (by rw [hordInL]; have := hinv_3.2.1; wr_omega : idx < I.ordIn.length)
               have hr' : r < bktCount key (I.ordIn.take si) b := by
                 rwa [hsi_eq, ← hordInL, List.take_length]
               have hget_out := hinv_3.2.2.2.2 b hb r hr'
@@ -957,7 +957,7 @@ theorem tubrCountPass_meets {w : ℕ} {p : Program} {f : ℕ}
           exact hinv_3.2.2.1
         · -- Initial Loop 4 invariant
           exact ⟨Nat.zero_le _, hordOutL, hinv_2.2.2.1,
-            fun b hb => by rw [List.take_zero]; simp [bktCount]; exact hinv_2.2.2.2.1 b (by omega),
+            fun b hb => by rw [List.take_zero]; simp [bktCount]; exact hinv_2.2.2.2.1 b (by wr_omega),
             fun b _ r hr => by rw [List.take_zero] at hr; simp [bktCount] at hr⟩
       · -- Initial Loop 3 invariant
         exact ⟨Nat.zero_le _, by simp [bktStart], hinv_1.2.1,
@@ -1048,7 +1048,7 @@ theorem tubrRadixSort_meets {w : ℕ} {p : Program} {f countPassP : ℕ}
     exact set_take_append_drop (by simp; exact hhi) (by simp [hordL]) (by simp)
   · -- After init loop: `ord = List.range I.m`.
     have hord0 : (List.range I.m).take I.m ++ I.ord.drop I.m = List.range I.m := by
-      rw [List.take_of_length_le (by simp), List.drop_eq_nil_of_le (by omega), List.append_nil]
+      rw [List.take_of_length_le (by simp), List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     rw [hord0]
     sep_step -- pass := 0
     sep_while (fun (q : ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
@@ -1060,7 +1060,7 @@ theorem tubrRadixSort_meets {w : ℕ} {p : Program} {f countPassP : ℕ}
       from (0, List.range I.m, I.tmp, I.cnt, I.m, 0, 0)
       with ⟨qpass, qord, qtmp, qcnt, qi_old, qcol, qres⟩
     · -- Pass body (`qpass < I.kLen`)
-      have hcol_lt : I.kLen - 1 - qpass < I.kLen := by omega
+      have hcol_lt : I.kLen - 1 - qpass < I.kLen := by wr_omega
       have hqordL : qord.length = I.m := hinv_1.2.1
       have hqtmpL : qtmp.length = I.m := hinv_1.2.2.1
       have hqcntL : qcnt.length = I.nBkt := hinv_1.2.2.2.1
@@ -1071,7 +1071,7 @@ theorem tubrRadixSort_meets {w : ℕ} {p : Program} {f countPassP : ℕ}
       sep_step -- col := kLen - 1 - pass
       -- Call `countPassP`.
       sep_step from (CountPassIn.mk I.keys qord qtmp qcnt I.m I.kLen (I.kLen - 1 - qpass) I.nBkt)
-      set newOrd := stableBucketSort (fun id => I.keys.getD (id * I.kLen + (I.kLen - 1 - qpass)) 0) I.nBkt qord
+      wr_set newOrd := stableBucketSort (fun id => I.keys.getD (id * I.kLen + (I.kLen - 1 - qpass)) 0) I.nBkt qord
       have hnewLen : newOrd.length = I.m := by
         rw [stableBucketSort_length hKeyLt_col, hinv_1.2.1]
       have hnewPerm : newOrd.Perm (List.range I.m) :=
@@ -1080,29 +1080,29 @@ theorem tubrRadixSort_meets {w : ℕ} {p : Program} {f countPassP : ℕ}
           listLexLe (keySuffixAt I.keys I.kLen (I.kLen - (qpass + 1)) (newOrd.getD r 0))
             (keySuffixAt I.keys I.kLen (I.kLen - (qpass + 1)) (newOrd.getD s 0)) := by
         intro r s hrs hs
-        have hcol_eq : I.kLen - (qpass + 1) = I.kLen - 1 - qpass := by omega
-        have hcol_succ : I.kLen - 1 - qpass + 1 = I.kLen - qpass := by omega
+        have hcol_eq : I.kLen - (qpass + 1) = I.kLen - 1 - qpass := by wr_omega
+        have hcol_succ : I.kLen - 1 - qpass + 1 = I.kLen - qpass := by wr_omega
         have hid_r : newOrd.getD r 0 < I.m := by
           have hm : newOrd.getD r 0 ∈ newOrd := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           exact List.mem_range.mp (hnewPerm.subset hm)
         have hid_s : newOrd.getD s 0 < I.m := by
           have hm : newOrd.getD s 0 ∈ newOrd := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           exact List.mem_range.mp (hnewPerm.subset hm)
         have hlt_r : newOrd.getD r 0 * I.kLen + (I.kLen - 1 - qpass) < I.keys.length := by
           rw [hkeysL]
           have : (newOrd.getD r 0 + 1) * I.kLen ≤ I.m * I.kLen :=
             Nat.mul_le_mul_right I.kLen hid_r
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         have hlt_s : newOrd.getD s 0 * I.kLen + (I.kLen - 1 - qpass) < I.keys.length := by
           rw [hkeysL]
           have : (newOrd.getD s 0 + 1) * I.kLen ≤ I.m * I.kLen :=
             Nat.mul_le_mul_right I.kLen hid_s
-          rw [Nat.add_mul, Nat.one_mul] at this; omega
+          rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
         rw [hcol_eq, keySuffixAt_cons' hcol_lt hlt_r, keySuffixAt_cons' hcol_lt hlt_s, hcol_succ]
         exact stableBucketSort_sorted hKeyLt_col
-          (fun p q hpq hq => hinv_1.2.2.2.2.2 p q hpq (by omega))
+          (fun p q hpq hq => hinv_1.2.2.2.2.2 p q hpq (by wr_omega))
           r s hrs (hnewLen.symm ▸ hs)
       -- Copy `tmp` (which holds `newOrd`) back to `ord`.
       sep_for fun i =>
@@ -1113,18 +1113,18 @@ theorem tubrRadixSort_meets {w : ℕ} {p : Program} {f countPassP : ℕ}
           Assn.list tmpP newOrd, Assn.list cntP cnt']⟩
       · -- Copy loop body
         have hordP' : ordP + (newOrd.take i ++ qord.drop i).length < 2 ^ w := by
-          simp [hnewLen, hinv_1.2.1]; omega
+          simp [hnewLen, hinv_1.2.1]; wr_omega
         have htmpP' : tmpP + newOrd.length < 2 ^ w := by rw [hnewLen]; exact htmpP
         sep_run
-        exact set_take_append_drop (by omega) (by omega) rfl
+        exact set_take_append_drop (by wr_omega) (by wr_omega) rfl
       · -- After copy loop: `ord = newOrd`.
         have hcopy_done : newOrd.take I.m ++ qord.drop I.m = newOrd := by
-          rw [List.take_of_length_le (by omega), List.drop_eq_nil_of_le (by omega), List.append_nil]
+          rw [List.take_of_length_le (by wr_omega), List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
         rw [hcopy_done]
         sep_step -- pass := pass + 1
-        exact ⟨by omega, hnewLen, hnewLen, ‹_›, hnewPerm, hnewSorted⟩
+        exact ⟨by wr_omega, hnewLen, hnewLen, ‹_›, hnewPerm, hnewSorted⟩
     · -- Outer pass loop exit (`qpass = I.kLen`)
-      have hpass_eq : qpass = I.kLen := by have := hinv_1.1; omega
+      have hpass_eq : qpass = I.kLen := by have := hinv_1.1; wr_omega
       sep_run
       · exact hinv_1.2.1
       · exact hinv_1.2.2.1

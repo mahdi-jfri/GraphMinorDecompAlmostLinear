@@ -36,17 +36,17 @@ subset-tree block `[expandSubBase inBL ms r, expandSubBase inBL ms (r + 1))` for
 lemma expandSubBase_exists_block (inBL : List ℕ) (ms : ℕ) :
     ∀ t u, 2 * ms ≤ u → u < expandSubBase inBL ms t →
       ∃ r < t, expandSubBase inBL ms r ≤ u ∧ u < expandSubBase inBL ms (r + 1)
-  | 0, u, hge, hlt => by simp [expandSubBase] at hlt; omega
+  | 0, u, hge, hlt => by simp [expandSubBase] at hlt; wr_omega
   | t + 1, u, hge, hlt => by
       by_cases hprev : u < expandSubBase inBL ms t
       · obtain ⟨r, hr, h1, h2⟩ := expandSubBase_exists_block inBL ms t u hge hprev
-        exact ⟨r, by omega, h1, h2⟩
-      · exact ⟨t, Nat.lt_succ_self t, by omega, hlt⟩
+        exact ⟨r, by wr_omega, h1, h2⟩
+      · exact ⟨t, Nat.lt_succ_self t, by wr_omega, hlt⟩
 
 lemma expandSubBase_sub_lt {inBL : List ℕ} {ms r u : ℕ}
     (h1 : expandSubBase inBL ms r ≤ u) (h2 : u < expandSubBase inBL ms (r + 1)) :
     u - expandSubBase inBL ms r < 2 ^ (inBL.getD r 0 + 1) - 1 := by
-  dsimp only [expandSubBase] at h2; omega
+  dsimp only [expandSubBase] at h2; wr_omega
 
 lemma expandSubBase_block_unique (inBL : List ℕ) (ms : ℕ) {r₁ r₂ u : ℕ}
     (h1l : expandSubBase inBL ms r₁ ≤ u) (h1r : u < expandSubBase inBL ms (r₁ + 1))
@@ -54,8 +54,8 @@ lemma expandSubBase_block_unique (inBL : List ℕ) (ms : ℕ) {r₁ r₂ u : ℕ
     r₁ = r₂ := by
   by_contra hne
   rcases lt_or_gt_of_ne hne with hlt | hgt
-  · have := expandSubBase_mono inBL ms (show r₁ + 1 ≤ r₂ by omega); omega
-  · have := expandSubBase_mono inBL ms (show r₂ + 1 ≤ r₁ by omega); omega
+  · have := expandSubBase_mono inBL ms (show r₁ + 1 ≤ r₂ by wr_omega); wr_omega
+  · have := expandSubBase_mono inBL ms (show r₂ + 1 ≤ r₁ by wr_omega); wr_omega
 
 /-- For every node `j < 2 ^ (bl + 1) - 1`, all bits `k` with `Nat.log 2 (j + 1) ≤ k < bl` are set
 in `subsetNodeMask bl j`. -/
@@ -68,19 +68,19 @@ lemma subsetNodeMask_testBit_ge_log (bl : ℕ) :
     rw [subsetNodeMask]
     split_ifs with h0 hodd
     · rw [Nat.one_shiftLeft, Nat.testBit_two_pow_sub_one]; simp [hkb]
-    · have hp_lt : (j - 1) / 2 < j := by omega
+    · have hp_lt : (j - 1) / 2 < j := by wr_omega
       have hlog_p : Nat.log 2 ((j - 1) / 2 + 1) < Nat.log 2 (j + 1) := by
-        have hj2 : 2 ≤ j + 1 := by omega
-        have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by omega
-        rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) hj2, hdiv]; omega
-      exact ih ((j - 1) / 2) hp_lt k (by omega) hkb
-    · have hp_lt : (j - 1) / 2 < j := by omega
+        have hj2 : 2 ≤ j + 1 := by wr_omega
+        have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by wr_omega
+        rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) hj2, hdiv]; wr_omega
+      exact ih ((j - 1) / 2) hp_lt k (by wr_omega) hkb
+    · have hp_lt : (j - 1) / 2 < j := by wr_omega
       have hlog_p : Nat.log 2 ((j - 1) / 2 + 1) < Nat.log 2 (j + 1) := by
-        have hj2 : 2 ≤ j + 1 := by omega
-        have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by omega
-        rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) hj2, hdiv]; omega
-      have hprev := ih ((j - 1) / 2) hp_lt k (by omega) hkb
-      have hne : Nat.log 2 ((j - 1) / 2 + 1) ≠ k := by omega
+        have hj2 : 2 ≤ j + 1 := by wr_omega
+        have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by wr_omega
+        rw [Nat.log_of_one_lt_of_le (by decide : 1 < 2) hj2, hdiv]; wr_omega
+      have hprev := ih ((j - 1) / 2) hp_lt k (by wr_omega) hkb
+      have hne : Nat.log 2 ((j - 1) / 2 + 1) ≠ k := by wr_omega
       rw [Nat.testBit_xor, hprev, Nat.one_shiftLeft, Nat.testBit_two_pow]
       simp [hne]
 
@@ -89,7 +89,7 @@ lemma subsetNodeMask_testBit_ge_log (bl : ℕ) :
 lemma subsetNodeMask_bit_mono (bl j : ℕ) (hj : 0 < j) (hj_lt : j < 2 ^ (bl + 1) - 1) (k : ℕ)
     (hb : (subsetNodeMask bl j).testBit k = true) :
     (subsetNodeMask bl ((j - 1) / 2)).testBit k = true := by
-  have hne : j ≠ 0 := by omega
+  have hne : j ≠ 0 := by wr_omega
   rw [subsetNodeMask] at hb
   simp only [hne, ↓reduceDIte] at hb
   split_ifs at hb with hodd
@@ -98,10 +98,10 @@ lemma subsetNodeMask_bit_mono (bl j : ℕ) (hj : 0 < j) (hj_lt : j < 2 ^ (bl + 1
     by_cases heq : Nat.log 2 ((j - 1) / 2 + 1) = k
     · subst heq
       have hlog_lt : Nat.log 2 ((j - 1) / 2 + 1) < bl := by
-        have h2 : 2 * ((j - 1) / 2 + 1) ≤ j + 1 := by omega
-        have hlt2 : 2 * ((j - 1) / 2 + 1) < 2 ^ (bl + 1) := by omega
-        have hlt1 : (j - 1) / 2 + 1 < 2 ^ bl := by rw [Nat.pow_succ] at hlt2; omega
-        exact (Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by omega)).mpr hlt1
+        have h2 : 2 * ((j - 1) / 2 + 1) ≤ j + 1 := by wr_omega
+        have hlt2 : 2 * ((j - 1) / 2 + 1) < 2 ^ (bl + 1) := by wr_omega
+        have hlt1 : (j - 1) / 2 + 1 < 2 ^ bl := by rw [Nat.pow_succ] at hlt2; wr_omega
+        exact (Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by wr_omega)).mpr hlt1
       exact subsetNodeMask_testBit_ge_log bl ((j - 1) / 2) _ le_rfl hlog_lt
     · simp only [heq, decide_false, Bool.bne_false] at hb
       exact hb
@@ -174,9 +174,9 @@ noncomputable def expandedDepth {ms : ℕ} (D_s : RootedTD (Fin ms)) (inBL : Lis
   if h1 : u.1 < ms then
     2 * D_s.tree.depth ⟨u.1, h1⟩
   else if h2 : u.1 < 2 * ms then
-    2 * D_s.tree.depth ⟨u.1 - ms, by omega⟩ + 1
+    2 * D_s.tree.depth ⟨u.1 - ms, by wr_omega⟩ + 1
   else
-    let hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
+    let hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
     let r := hex.choose
     let hr : r < ms := hex.choose_spec.1
     let j := u.1 - expandSubBase inBL ms r
@@ -208,7 +208,7 @@ lemma expandedParent_lt_mX {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     unfold expandedParent
     dsimp only
     rw [hxpar]
-    exact dif_neg (by omega)
+    exact dif_neg (by wr_omega)
   · intro hne_root
     by_cases h1 : u.1 < ms
     · -- Upper copy `r ≠ root`
@@ -226,89 +226,89 @@ lemma expandedParent_lt_mX {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         rw [hinv_r.2.1, hpar_eq]
         have hq_cap : q.1 < capIn := lt_of_lt_of_le q.2 hIn.1
         simp [hq_cap]
-      have hp_lt : ms + q.1 < mX := by have := q.2; omega
+      have hp_lt : ms + q.1 < mX := by have := q.2; wr_omega
       refine ⟨⟨ms + q.1, hp_lt⟩, ?_, ?_⟩
       · unfold expandedParent; dsimp only; rw [hxpar]; exact dif_pos hp_lt
       · unfold expandedDepth
-        have hn1 : ¬ ms + q.1 < ms := by omega
-        have hn2 : ms + q.1 < 2 * ms := by have := q.2; omega
+        have hn1 : ¬ ms + q.1 < ms := by wr_omega
+        have hn2 : ms + q.1 < 2 * ms := by have := q.2; wr_omega
         simp only [h1, hn1, hn2, ↓reduceDIte]
-        have hq_fin : (⟨ms + q.1 - ms, by omega⟩ : Fin ms) = q := Fin.ext (by dsimp only; omega)
+        have hq_fin : (⟨ms + q.1 - ms, by wr_omega⟩ : Fin ms) = q := Fin.ext (by dsimp only; wr_omega)
         have hu_fin : (⟨u.1, h1⟩ : Fin ms) = r := rfl
         rw [hq_fin, hu_fin, D_s.tree.depth_eq_succ_of_parent hq]
-        omega
+        wr_omega
     · by_cases h2 : u.1 < 2 * ms
       · -- Lower copy `ms + r`, parent is upper copy `r`
-        let r : Fin ms := ⟨u.1 - ms, by omega⟩
+        let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
         have hinv_r := hExp.2.2.2.2.2.2 r.1 r.2
-        have hms_r : ms + r.1 = u.1 := by dsimp only [r]; omega
+        have hms_r : ms + r.1 = u.1 := by dsimp only [r]; wr_omega
         have hxpar : xPar.getD u.1 capX = r.1 := by rw [← hms_r]; exact hinv_r.2.2.2.2.2.2.1
-        have hp_lt : r.1 < mX := by have := r.2; omega
+        have hp_lt : r.1 < mX := by have := r.2; wr_omega
         refine ⟨⟨r.1, hp_lt⟩, ?_, ?_⟩
         · unfold expandedParent; dsimp only; rw [hxpar]; exact dif_pos hp_lt
         · unfold expandedDepth
           simp only [h1, h2, r.2, ↓reduceDIte]
           rfl
       · -- Subset-tree node `base_r + j`
-        have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
-        set r := hex.choose
+        have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
+        wr_set r := hex.choose
         have hr : r < ms := hex.choose_spec.1
         have hbl_r := hex.choose_spec.2.1
         have hbr_r := hex.choose_spec.2.2
-        set base := expandSubBase inBL ms r
-        set bl := inBL.getD r 0
-        set j := u.1 - base
+        wr_set base := expandSubBase inBL ms r
+        wr_set bl := inBL.getD r 0
+        wr_set j := u.1 - base
         have hsz : j < 2 ^ (bl + 1) - 1 := by
-          change u.1 < base + (2 ^ (bl + 1) - 1) at hbr_r; omega
+          change u.1 < base + (2 ^ (bl + 1) - 1) at hbr_r; wr_omega
         have hinv_r := hExp.2.2.2.2.2.2 r hr
         have hsub_j := hinv_r.2.2.2.2.2.2.2.2.2.2.2 j hsz
-        have hu_eq : base + j = u.1 := by omega
+        have hu_eq : base + j = u.1 := by wr_omega
         have hxpar : xPar.getD u.1 capX = if j = 0 then r else base + (j - 1) / 2 := by
           rw [← hu_eq]; exact hsub_j.1
         by_cases hj0 : j = 0
         · -- Root of `r`'s subset tree: parent is upper copy `r`
-          have hp_lt : r < mX := by omega
+          have hp_lt : r < mX := by wr_omega
           refine ⟨⟨r, hp_lt⟩, ?_, ?_⟩
           · unfold expandedParent; dsimp only; rw [hxpar, if_pos hj0]; exact dif_pos hp_lt
           · unfold expandedDepth
             simp only [hr, h1, h2, ↓reduceDIte]
-            have huniq : (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose = r :=
+            have huniq : (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose = r :=
               expandSubBase_block_unique inBL ms
-                (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose_spec.2.1
-                (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose_spec.2.2 hbl_r hbr_r
+                (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose_spec.2.1
+                (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose_spec.2.2 hbl_r hbr_r
             simp only [huniq]
-            have hj_eq : u.1 - expandSubBase inBL ms r = 0 := by omega
+            have hj_eq : u.1 - expandSubBase inBL ms r = 0 := by wr_omega
             rw [hj_eq]; simp
         · -- Internal/leaf node of `r`'s subset tree: parent is `base + (j - 1) / 2`
           have hp_ge : 2 * ms ≤ base + (j - 1) / 2 := by
-            have := expandSubBase_ge inBL ms r; omega
+            have := expandSubBase_ge inBL ms r; wr_omega
           have hp_lt_br : base + (j - 1) / 2 < expandSubBase inBL ms (r + 1) := by
-            change base + (j - 1) / 2 < base + (2 ^ (bl + 1) - 1); omega
+            change base + (j - 1) / 2 < base + (2 ^ (bl + 1) - 1); wr_omega
           have hp_lt : base + (j - 1) / 2 < mX :=
-            lt_of_lt_of_le hp_lt_br (expandSubBase_mono inBL ms (by omega))
+            lt_of_lt_of_le hp_lt_br (expandSubBase_mono inBL ms (by wr_omega))
           refine ⟨⟨base + (j - 1) / 2, hp_lt⟩, ?_, ?_⟩
           · unfold expandedParent; dsimp only; rw [hxpar, if_neg hj0]; exact dif_pos hp_lt
           · unfold expandedDepth
-            have hn1 : ¬ base + (j - 1) / 2 < ms := by omega
-            have hn2 : ¬ base + (j - 1) / 2 < 2 * ms := by omega
+            have hn1 : ¬ base + (j - 1) / 2 < ms := by wr_omega
+            have hn2 : ¬ base + (j - 1) / 2 < 2 * ms := by wr_omega
             simp only [h1, h2, hn1, hn2, ↓reduceDIte]
-            have huniq_u : (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose = r :=
+            have huniq_u : (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose = r :=
               expandSubBase_block_unique inBL ms
-                (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose_spec.2.1
-                (expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2).choose_spec.2.2 hbl_r hbr_r
-            have huniq_p : (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by omega) hp_lt).choose = r :=
+                (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose_spec.2.1
+                (expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2).choose_spec.2.2 hbl_r hbr_r
+            have huniq_p : (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by wr_omega) hp_lt).choose = r :=
               expandSubBase_block_unique inBL ms
-                (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by omega) hp_lt).choose_spec.2.1
-                (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by omega) hp_lt).choose_spec.2.2
-                (by omega) hp_lt_br
+                (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by wr_omega) hp_lt).choose_spec.2.1
+                (expandSubBase_exists_block inBL ms ms (base + (j - 1) / 2) (by wr_omega) hp_lt).choose_spec.2.2
+                (by wr_omega) hp_lt_br
             simp only [huniq_u, huniq_p]
-            have hj1 : base + (j - 1) / 2 - expandSubBase inBL ms r = (j - 1) / 2 := by omega
+            have hj1 : base + (j - 1) / 2 - expandSubBase inBL ms r = (j - 1) / 2 := by wr_omega
             have hj2 : u.1 - expandSubBase inBL ms r = j := rfl
             rw [hj1, hj2]
-            have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by omega
-            have hlog := Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by omega : 2 ≤ j + 1)
+            have hdiv : (j + 1) / 2 = (j - 1) / 2 + 1 := by wr_omega
+            have hlog := Nat.log_of_one_lt_of_le (by decide : 1 < 2) (by wr_omega : 2 ≤ j + 1)
             rw [hdiv] at hlog
-            omega
+            wr_omega
 
 /-- The rooted tree structure on `Fin mX` constructed from `ExpandAllInv`. -/
 def expandedRootedTree {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
@@ -318,7 +318,7 @@ def expandedRootedTree {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     (hmX_le : expandSubBase inBL ms ms ≤ capX) :
     RootedTree (Fin (expandSubBase inBL ms ms)) :=
   let rt : Fin (expandSubBase inBL ms ms) :=
-    ⟨D_s.tree.root.1, lt_of_lt_of_le (lt_of_lt_of_le D_s.tree.root.2 (by omega : ms ≤ 2 * ms))
+    ⟨D_s.tree.root.1, lt_of_lt_of_le (lt_of_lt_of_le D_s.tree.root.2 (by wr_omega : ms ≤ 2 * ms))
       (expandSubBase_ge inBL ms ms)⟩
   { root := rt
     parent := expandedParent hIn hExp
@@ -335,7 +335,7 @@ def expandedRootedTree {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         have hv_root : v.1 = D_s.tree.root.1 := by
           by_contra hne
           obtain ⟨p, _, hp⟩ := (expandedParent_lt_mX hIn hExp hmX_le v).2 hne
-          omega
+          wr_omega
         exact congrArg some (Fin.ext hv_root)
       | succ d ih =>
         intro v hv
@@ -347,12 +347,12 @@ def expandedRootedTree {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
             simp only [hv_lt, ↓reduceDIte]
             have : (⟨v.1, hv_lt⟩ : Fin ms) = D_s.tree.root := Fin.ext hroot
             rw [this, D_s.tree.depth_root]
-          omega
+          wr_omega
         obtain ⟨p, hp, hdp⟩ := (expandedParent_lt_mX hIn hExp hmX_le v).2 hne
         rw [Function.iterate_succ_apply]
         change (parentStep (expandedParent hIn hExp))^[d] (expandedParent hIn hExp v) = _
         rw [hp]
-        exact ih p (by omega) }
+        exact ih p (by wr_omega) }
 
 /-- The rooted tree decomposition `DX : RootedTD (Fin mX)` decoded from `ExpandAllInv`. -/
 def expandedTD {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
@@ -382,7 +382,7 @@ lemma expandedTD_depth_eq {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     have hv_root : v.1 = D_s.tree.root.1 := by
       by_contra hne
       obtain ⟨p, _, hp⟩ := (expandedParent_lt_mX hIn hExp hmX_le v).2 hne
-      omega
+      wr_omega
     exact congrArg some (Fin.ext hv_root)
   | succ d ih =>
     intro v hv
@@ -394,12 +394,12 @@ lemma expandedTD_depth_eq {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         simp only [hv_lt, ↓reduceDIte]
         have : (⟨v.1, hv_lt⟩ : Fin ms) = D_s.tree.root := Fin.ext hroot
         rw [this, D_s.tree.depth_root]
-      omega
+      wr_omega
     obtain ⟨p, hp, hdp⟩ := (expandedParent_lt_mX hIn hExp hmX_le v).2 hne
     rw [Function.iterate_succ_apply]
     change (expandedTD hIn hExp hmX_le).tree.step^[d] (expandedParent hIn hExp v) = _
     rw [hp]
-    exact ih p (by omega)
+    exact ih p (by wr_omega)
 
 lemma expandedTD_bag_upper {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     {inPar inLeft inRight inBL inBag xPar xLeft xRight xBL xBag subBase : List ℕ}
@@ -407,7 +407,7 @@ lemma expandedTD_bag_upper {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     (hExp : ExpandAllInv ms B capIn capX inPar inLeft inRight inBL inBag xPar xLeft xRight xBL xBag subBase ms)
     (hmX_le : expandSubBase inBL ms ms ≤ capX)
     (r : Fin ms) :
-    (expandedTD hIn hExp hmX_le).bag ⟨r.1, lt_of_lt_of_le (by have := r.2; omega) (expandSubBase_ge inBL ms ms)⟩ =
+    (expandedTD hIn hExp hmX_le).bag ⟨r.1, lt_of_lt_of_le (by have := r.2; wr_omega) (expandSubBase_ge inBL ms ms)⟩ =
       D_s.bag r := by
   have hinv_r := hExp.2.2.2.2.2.2 r.1 r.2
   have hin_r := hIn.2.2.2.2.2.2 r
@@ -424,7 +424,7 @@ lemma expandedTD_bag_lower {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     (hExp : ExpandAllInv ms B capIn capX inPar inLeft inRight inBL inBag xPar xLeft xRight xBL xBag subBase ms)
     (hmX_le : expandSubBase inBL ms ms ≤ capX)
     (r : Fin ms) :
-    (expandedTD hIn hExp hmX_le).bag ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; omega) (expandSubBase_ge inBL ms ms)⟩ =
+    (expandedTD hIn hExp hmX_le).bag ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; wr_omega) (expandSubBase_ge inBL ms ms)⟩ =
       D_s.bag r := by
   have hinv_r := hExp.2.2.2.2.2.2 r.1 r.2
   have hin_r := hIn.2.2.2.2.2.2 r
@@ -439,7 +439,7 @@ lemma expandSubBase_slot_lt (inBL : List ℕ) {ms r j : ℕ} (hr : r < ms)
     (hj : j < 2 ^ (inBL.getD r 0 + 1) - 1) :
     expandSubBase inBL ms r + j < expandSubBase inBL ms ms :=
   lt_of_lt_of_le (show expandSubBase inBL ms r + j < expandSubBase inBL ms (r + 1) by
-    dsimp only [expandSubBase]; omega) (expandSubBase_mono inBL ms (by omega))
+    dsimp only [expandSubBase]; wr_omega) (expandSubBase_mono inBL ms (by wr_omega))
 
 lemma expandedTD_bag_subset_node {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     {inPar inLeft inRight inBL inBag xPar xLeft xRight xBL xBag subBase : List ℕ}
@@ -476,13 +476,13 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
   by_cases h1 : u.1 < ms
   · -- Upper copy `r`: children are at most `{ms + r, expandSubBase inBL ms r}`
     have hbl_pos : 1 ≤ 2 ^ (inBL.getD u.1 0 + 1) - 1 := by
-      have := Nat.two_pow_pos (inBL.getD u.1 0); rw [Nat.pow_succ]; omega
+      have := Nat.two_pow_pos (inBL.getD u.1 0); rw [Nat.pow_succ]; wr_omega
     have hsub_lt : expandSubBase inBL ms u.1 < mX :=
       lt_of_lt_of_le (show expandSubBase inBL ms u.1 < expandSubBase inBL ms (u.1 + 1) by
-          dsimp only [expandSubBase]; omega)
-        (expandSubBase_mono inBL ms (by omega))
+          dsimp only [expandSubBase]; wr_omega)
+        (expandSubBase_mono inBL ms (by wr_omega))
     have hch_sub : T.children u ⊆
-        {⟨ms + u.1, by omega⟩, ⟨expandSubBase inBL ms u.1, hsub_lt⟩} := by
+        {⟨ms + u.1, by wr_omega⟩, ⟨expandSubBase inBL ms u.1, hsub_lt⟩} := by
       intro c hc
       rw [RootedTree.mem_children_iff] at hc
       have hpar_c : xPar.getD c.1 capX = u.1 := by
@@ -492,18 +492,18 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         exact congrArg Fin.val (Option.some.inj hc)
       by_cases hc1 : c.1 < ms
       · have hinv := hExp.2.2.2.2.2.2 c.1 hc1
-        rw [hinv.2.1] at hpar_c; split_ifs at hpar_c <;> omega
+        rw [hinv.2.1] at hpar_c; split_ifs at hpar_c <;> wr_omega
       · by_cases hc2 : c.1 < 2 * ms
-        · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by omega)
-          have hms : ms + (c.1 - ms) = c.1 := by omega
+        · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by wr_omega)
+          have hms : ms + (c.1 - ms) = c.1 := by wr_omega
           have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this
-          exact Finset.mem_insert.mpr (Or.inl (Fin.ext (by dsimp only; omega)))
-        · have hex := expandSubBase_exists_block inBL ms ms c.1 (by omega) c.2
-          set r := hex.choose
+          exact Finset.mem_insert.mpr (Or.inl (Fin.ext (by dsimp only; wr_omega)))
+        · have hex := expandSubBase_exists_block inBL ms ms c.1 (by wr_omega) c.2
+          wr_set r := hex.choose
           have hr : r < ms := hex.choose_spec.1
           have hsz : c.1 - expandSubBase inBL ms r < 2 ^ (inBL.getD r 0 + 1) - 1 :=
             expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
-          set j := c.1 - expandSubBase inBL ms r
+          wr_set j := c.1 - expandSubBase inBL ms r
           have hinv := hExp.2.2.2.2.2.2 r hr
           have hsub := hinv.2.2.2.2.2.2.2.2.2.2.2 j hsz
           have hc_eq : expandSubBase inBL ms r + j = c.1 := Nat.add_sub_of_le hex.choose_spec.2.1
@@ -513,17 +513,17 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
           by_cases hj0 : j = 0
           · rw [ite_eq_left_iff.mpr (fun h => absurd hj0 h)] at hpar_sub
             have hru : r = u.1 := hpar_sub.symm
-            exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (Fin.ext (by dsimp only; rw [← hc_eq, hru, hj0]; omega))))
+            exact Finset.mem_insert.mpr (Or.inr (Finset.mem_singleton.mpr (Fin.ext (by dsimp only; rw [← hc_eq, hru, hj0]; wr_omega))))
           · rw [ite_eq_right_iff.mpr (fun h => absurd h hj0)] at hpar_sub
-            have := expandSubBase_ge inBL ms r; omega
-    calc (T.children u).card ≤ ({⟨ms + u.1, by omega⟩, ⟨expandSubBase inBL ms u.1, hsub_lt⟩} : Finset (Fin mX)).card :=
+            have := expandSubBase_ge inBL ms r; wr_omega
+    calc (T.children u).card ≤ ({⟨ms + u.1, by wr_omega⟩, ⟨expandSubBase inBL ms u.1, hsub_lt⟩} : Finset (Fin mX)).card :=
           Finset.card_le_card hch_sub
       _ ≤ 2 := Finset.card_le_two
   · by_cases h2 : u.1 < 2 * ms
     · -- Lower copy `ms + r`: children are upper copies `c < ms` with `D_s.tree.parent c = some r`
-      let r : Fin ms := ⟨u.1 - ms, by omega⟩
+      let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
       let S : Finset (Fin mX) := (D_s.tree.children r).image fun c =>
-        ⟨c.1, lt_of_lt_of_le (by have := c.2; omega) h2ms_le⟩
+        ⟨c.1, lt_of_lt_of_le (by have := c.2; wr_omega) h2ms_le⟩
       have hch_sub : T.children u ⊆ S := by
         intro c hc
         rw [RootedTree.mem_children_iff] at hc
@@ -536,24 +536,24 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         · have hinv := hExp.2.2.2.2.2.2 c.1 hc1
           rw [hinv.2.1] at hpar_c
           split_ifs at hpar_c with hlt_in
-          · have hp_eq : inPar.getD c.1 capIn = r.1 := by dsimp only [r]; omega
+          · have hp_eq : inPar.getD c.1 capIn = r.1 := by dsimp only [r]; wr_omega
             have hpar_Ds : D_s.tree.parent ⟨c.1, hc1⟩ = some r := by
               have h0 := (hIn.2.2.2.2.2.2 ⟨c.1, hc1⟩).2.2.2.1
               cases hpd : D_s.tree.parent ⟨c.1, hc1⟩ with
-              | none => rw [hpd] at h0; dsimp only at h0; omega
-              | some p => rw [hpd] at h0; dsimp only at h0; exact congrArg some (Fin.ext (by omega))
+              | none => rw [hpd] at h0; dsimp only at h0; wr_omega
+              | some p => rw [hpd] at h0; dsimp only at h0; exact congrArg some (Fin.ext (by wr_omega))
             exact Finset.mem_image.mpr ⟨⟨c.1, hc1⟩, (D_s.tree.mem_children_iff).mpr hpar_Ds, rfl⟩
-          · omega
+          · wr_omega
         · by_cases hc2 : c.1 < 2 * ms
-          · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by omega)
-            have hms : ms + (c.1 - ms) = c.1 := by omega
-            have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; omega
-          · have hex := expandSubBase_exists_block inBL ms ms c.1 (by omega) c.2
-            set r' := hex.choose
+          · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by wr_omega)
+            have hms : ms + (c.1 - ms) = c.1 := by wr_omega
+            have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; wr_omega
+          · have hex := expandSubBase_exists_block inBL ms ms c.1 (by wr_omega) c.2
+            wr_set r' := hex.choose
             have hr' : r' < ms := hex.choose_spec.1
             have hsz : c.1 - expandSubBase inBL ms r' < 2 ^ (inBL.getD r' 0 + 1) - 1 :=
               expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
-            set j := c.1 - expandSubBase inBL ms r'
+            wr_set j := c.1 - expandSubBase inBL ms r'
             have hinv := hExp.2.2.2.2.2.2 r' hr'
             have hsub := hinv.2.2.2.2.2.2.2.2.2.2.2 j hsz
             have hc_eq : expandSubBase inBL ms r' + j = c.1 := Nat.add_sub_of_le hex.choose_spec.2.1
@@ -561,8 +561,8 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
               rw [← hc_eq]; exact hsub.1
             rw [hpar_c] at hpar_sub
             split_ifs at hpar_sub
-            · omega
-            · have := expandSubBase_ge inBL ms r'; omega
+            · wr_omega
+            · have := expandSubBase_ge inBL ms r'; wr_omega
       have hcard_r : (D_s.tree.children r).card ≤ 2 := by
         let l := inLeft.getD r.1 capIn
         let rt := inRight.getD r.1 capIn
@@ -578,11 +578,11 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
         _ ≤ (D_s.tree.children r).card := Finset.card_image_le
         _ ≤ 2 := hcard_r
     · -- Subset-tree node `base + j`: children are at most `{base + 2*j + 1, base + 2*j + 2}`
-      have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
-      set r := hex.choose
+      have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
+      wr_set r := hex.choose
       have hr : r < ms := hex.choose_spec.1
       let base := expandSubBase inBL ms r
-      set j := u.1 - base
+      wr_set j := u.1 - base
       have hch_sub : (T.children u).image Fin.val ⊆ {base + (2 * j + 1), base + (2 * j + 2)} := by
         intro x hx
         obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
@@ -597,21 +597,21 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
           have hpar_in := (hIn.2.2.2.2.2.2 ⟨c.1, hc1⟩).2.2.2.1
           rw [hinv.2.1] at hpar_c
           cases hp : D_s.tree.parent ⟨c.1, hc1⟩ with
-          | none => rw [hp] at hpar_in; dsimp only at hpar_in; rw [hpar_in] at hpar_c; simp at hpar_c; omega
+          | none => rw [hp] at hpar_in; dsimp only at hpar_in; rw [hpar_in] at hpar_c; simp at hpar_c; wr_omega
           | some p =>
             rw [hp] at hpar_in; dsimp only at hpar_in; rw [hpar_in] at hpar_c
             have hp_cap : p.1 < capIn := lt_of_lt_of_le p.2 hIn.1
-            rw [ite_eq_left_iff.mpr (fun h => absurd hp_cap h)] at hpar_c; have := p.2; omega
+            rw [ite_eq_left_iff.mpr (fun h => absurd hp_cap h)] at hpar_c; have := p.2; wr_omega
         · by_cases hc2 : c.1 < 2 * ms
-          · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by omega)
-            have hms : ms + (c.1 - ms) = c.1 := by omega
-            have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; omega
-          · have hex_c := expandSubBase_exists_block inBL ms ms c.1 (by omega) c.2
-            set rc := hex_c.choose
+          · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by wr_omega)
+            have hms : ms + (c.1 - ms) = c.1 := by wr_omega
+            have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; wr_omega
+          · have hex_c := expandSubBase_exists_block inBL ms ms c.1 (by wr_omega) c.2
+            wr_set rc := hex_c.choose
             have hrc : rc < ms := hex_c.choose_spec.1
             have hsz_c : c.1 - expandSubBase inBL ms rc < 2 ^ (inBL.getD rc 0 + 1) - 1 :=
               expandSubBase_sub_lt hex_c.choose_spec.2.1 hex_c.choose_spec.2.2
-            set jc := c.1 - expandSubBase inBL ms rc
+            wr_set jc := c.1 - expandSubBase inBL ms rc
             have hinv_c := hExp.2.2.2.2.2.2 rc hrc
             have hsub_c := hinv_c.2.2.2.2.2.2.2.2.2.2.2 jc hsz_c
             have hc_eq : expandSubBase inBL ms rc + jc = c.1 := Nat.add_sub_of_le hex_c.choose_spec.2.1
@@ -619,17 +619,17 @@ theorem expandedTD_isBinary {ms B capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
               rw [← hc_eq]; exact hsub_c.1
             rw [hpar_c] at hpar_sub
             by_cases hjc0 : jc = 0
-            · rw [ite_eq_left_iff.mpr (fun h => absurd hjc0 h)] at hpar_sub; omega
+            · rw [ite_eq_left_iff.mpr (fun h => absurd hjc0 h)] at hpar_sub; wr_omega
             · rw [ite_eq_right_iff.mpr (fun h => absurd h hjc0)] at hpar_sub
               have hu_eq' : u.1 = expandSubBase inBL ms rc + (jc - 1) / 2 := hpar_sub
               have hrc_eq : rc = r := expandSubBase_block_unique inBL ms
-                (by omega : expandSubBase inBL ms rc ≤ u.1)
+                (by wr_omega : expandSubBase inBL ms rc ≤ u.1)
                 (show u.1 < expandSubBase inBL ms (rc + 1) by
-                  change u.1 < expandSubBase inBL ms rc + (2 ^ (inBL.getD rc 0 + 1) - 1); omega)
+                  change u.1 < expandSubBase inBL ms rc + (2 ^ (inBL.getD rc 0 + 1) - 1); wr_omega)
                 hex.choose_spec.2.1 hex.choose_spec.2.2
               rw [hrc_eq] at hu_eq' hc_eq
-              have hj_eq : j = (jc - 1) / 2 := by dsimp only [j, base] at hu_eq' ⊢; omega
-              have hcases : jc = 2 * j + 1 ∨ jc = 2 * j + 2 := by omega
+              have hj_eq : j = (jc - 1) / 2 := by dsimp only [j, base] at hu_eq' ⊢; wr_omega
+              have hcases : jc = 2 * j + 1 ∨ jc = 2 * j + 2 := by wr_omega
               rcases hcases with h | h <;> simp [← hc_eq, h, base]
       have h1 : (T.children u).card = ((T.children u).image Fin.val).card :=
         (Finset.card_image_of_injective _ Fin.val_injective).symm
@@ -648,12 +648,12 @@ theorem expandedTD_width {ms ℓ capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
   · have := expandedTD_bag_upper hIn hExp hmX_le ⟨u.1, h1⟩
     convert (hIn.2.2.2.2.2.2 ⟨u.1, h1⟩).1 using 2
   · by_cases h2 : u.1 < 2 * ms
-    · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-      have hu_eq : u = ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; omega) (expandSubBase_ge inBL ms ms)⟩ :=
-        Fin.ext (by dsimp only [r]; omega)
+    · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+      have hu_eq : u = ⟨ms + r.1, lt_of_lt_of_le (by have := r.2; wr_omega) (expandSubBase_ge inBL ms ms)⟩ :=
+        Fin.ext (by dsimp only [r]; wr_omega)
       rw [hu_eq, expandedTD_bag_lower hIn hExp hmX_le r]
       exact (hIn.2.2.2.2.2.2 r).1
-    · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
+    · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
       let r : Fin ms := ⟨hex.choose, hex.choose_spec.1⟩
       have hj0 : u.1 - expandSubBase inBL ms r.1 < 2 ^ (inBL.getD r.1 0 + 1) - 1 :=
         expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
@@ -684,7 +684,7 @@ theorem expandedTD_size_le {ms ℓ capIn : ℕ} {D_s : RootedTD (Fin ms)}
     zify [hpos]; ring
   have hadd : ℓ + 1 + 1 = ℓ + 2 := rfl
   rw [hadd] at h1
-  omega
+  wr_omega
 
 /-- Height bound of Lemma 5.23:
 `DX.tree.height DX.tree.root ≤ 2 * D_s.tree.height D_s.tree.root + ℓ + 2`. -/
@@ -706,7 +706,7 @@ theorem expandedTD_height_le {ms ℓ capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     have hrt : (expandedTD hIn hExp hmX_le).tree.depth (expandedTD hIn hExp hmX_le).tree.root = 0 :=
       (expandedTD hIn hExp hmX_le).tree.depth_root
     have hdu : (expandedTD hIn hExp hmX_le).tree.depth u ≤ 2 * D_s.tree.height D_s.tree.root + ℓ + 1 := hdep u
-    rw [hrt]; omega
+    rw [hrt]; wr_omega
   intro u
   rw [expandedTD_depth_eq]
   have hDs_dep : ∀ r : Fin ms, D_s.tree.depth r + 1 ≤ D_s.tree.height D_s.tree.root := fun r => by
@@ -716,11 +716,11 @@ theorem expandedTD_height_le {ms ℓ capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
     simpa [RootedTree.height] using h1
   unfold expandedDepth
   split_ifs with h1 h2
-  · have := hDs_dep ⟨u.1, h1⟩; omega
-  · have := hDs_dep ⟨u.1 - ms, by omega⟩; omega
-  · set hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
+  · have := hDs_dep ⟨u.1, h1⟩; wr_omega
+  · have := hDs_dep ⟨u.1 - ms, by wr_omega⟩; wr_omega
+  · wr_set hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
     let r : Fin ms := ⟨hex.choose, hex.choose_spec.1⟩
-    set j := u.1 - expandSubBase inBL ms r.1
+    wr_set j := u.1 - expandSubBase inBL ms r.1
     have hbl_r : inBL.getD r.1 0 ≤ ℓ + 1 := by
       rw [(hIn.2.2.2.2.2.2 r).2.1]; exact (hIn.2.2.2.2.2.2 r).1
     have hj_lt : j + 1 < 2 ^ (inBL.getD r.1 0 + 1) := by
@@ -728,13 +728,13 @@ theorem expandedTD_height_le {ms ℓ capIn capX : ℕ} {D_s : RootedTD (Fin ms)}
       have hbl1 := hex.choose_spec.2.1
       change u.1 < expandSubBase inBL ms r.1 + (2 ^ (inBL.getD r.1 0 + 1) - 1) at hbr
       have hpow : 1 ≤ 2 ^ (inBL.getD r.1 0 + 1) := Nat.one_le_two_pow
-      omega
+      wr_omega
     have hlog_le : Nat.log 2 (j + 1) ≤ inBL.getD r.1 0 :=
-      Nat.lt_succ_iff.mp ((Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by omega)).mpr hj_lt)
+      Nat.lt_succ_iff.mp ((Nat.log_lt_iff_lt_pow (by decide : 1 < 2) (by wr_omega)).mpr hj_lt)
     have hr_dep := hDs_dep r
     have hfin_r : (⟨hex.choose, hex.choose_spec.1⟩ : Fin ms) = r := rfl
     change 2 * D_s.tree.depth r + 1 + Nat.log 2 (j + 1) ≤ _
-    omega
+    wr_omega
 
 /-- Valid rooted tree decomposition theorem: `expandedTD` is a valid `RootedTD` of `(H, X)` whenever
 `D_s` is a valid `RootedTD` of `(H, X)`. -/
@@ -749,8 +749,8 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
   let DX := expandedTD hIn hExp hmX_le
   let mX := expandSubBase inBL ms ms
   have h2ms_le : 2 * ms ≤ mX := expandSubBase_ge inBL ms ms
-  have hup_lt : ∀ r : Fin ms, r.1 < mX := fun r => lt_of_lt_of_le (by have := r.2; omega) h2ms_le
-  have hlo_lt : ∀ r : Fin ms, ms + r.1 < mX := fun r => lt_of_lt_of_le (by have := r.2; omega) h2ms_le
+  have hup_lt : ∀ r : Fin ms, r.1 < mX := fun r => lt_of_lt_of_le (by have := r.2; wr_omega) h2ms_le
+  have hlo_lt : ∀ r : Fin ms, ms + r.1 < mX := fun r => lt_of_lt_of_le (by have := r.2; wr_omega) h2ms_le
   have hbag_up := expandedTD_bag_upper hIn hExp hmX_le
   have hbag_lo := expandedTD_bag_lower hIn hExp hmX_le
   refine ⟨?_, ?_, ?_, ?_⟩
@@ -760,10 +760,10 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
     · have hu : u = ⟨u.1, hup_lt ⟨u.1, h1⟩⟩ := Fin.ext rfl
       rw [hu, hbag_up ⟨u.1, h1⟩]; exact hD.1 ⟨u.1, h1⟩
     · by_cases h2 : u.1 < 2 * ms
-      · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-        have hu : u = ⟨ms + r.1, hlo_lt r⟩ := Fin.ext (by dsimp only [r]; omega)
+      · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+        have hu : u = ⟨ms + r.1, hlo_lt r⟩ := Fin.ext (by dsimp only [r]; wr_omega)
         rw [hu, hbag_lo r]; exact hD.1 r
-      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
+      · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
         let r : Fin ms := ⟨hex.choose, hex.choose_spec.1⟩
         have hj0 : u.1 - expandSubBase inBL ms r.1 < 2 ^ (inBL.getD r.1 0 + 1) - 1 :=
           expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
@@ -853,8 +853,8 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
             Subtype.ext (Fin.ext rfl)
           rw [this]⟩
       · by_cases h2 : u.1 < 2 * ms
-        · let r : Fin ms := ⟨u.1 - ms, by omega⟩
-          have hu_eq : u = ⟨ms + r.1, hlo_lt r⟩ := Fin.ext (by dsimp only [r]; omega)
+        · let r : Fin ms := ⟨u.1 - ms, by wr_omega⟩
+          have hu_eq : u = ⟨ms + r.1, hlo_lt r⟩ := Fin.ext (by dsimp only [r]; wr_omega)
           have hr : v ∈ D_s.bag r := by
             change v ∈ DX.bag u at hu; rw [hu_eq, hbag_lo r] at hu; exact hu
           refine ⟨r, hr, ?_⟩
@@ -863,7 +863,7 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
             change DX.tree.toSimpleGraph.Adj u ⟨r.1, hup_lt r⟩
             rw [hu_eq]; exact hup_lo_adj r
           exact hadj.reachable
-        · have hex := expandSubBase_exists_block inBL ms ms u.1 (by omega) u.2
+        · have hex := expandSubBase_exists_block inBL ms ms u.1 (by wr_omega) u.2
           let r : Fin ms := ⟨hex.choose, hex.choose_spec.1⟩
           let base := expandSubBase inBL ms r.1
           let bl := (D_s.bag r).card
@@ -890,15 +890,15 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
                 apply hpar_edge
                 unfold DX expandedTD expandedRootedTree expandedParent; dsimp only
                 rw [hsub_j.1, if_pos hj0]; exact dif_pos (hup_lt r)
-              · set jp := (j - 1) / 2
-                have hjp_lt : jp < j := by omega
-                have hjp_sz : jp < 2 ^ (bl + 1) - 1 := by omega
+              · wr_set jp := (j - 1) / 2
+                have hjp_lt : jp < j := by wr_omega
+                have hjp_sz : jp < 2 ^ (bl + 1) - 1 := by wr_omega
                 have hup' : base + jp < mX := expandSubBase_slot_lt inBL r.2 (by rwa [hbl_eq])
                 have hv_jp : v ∈ DX.bag ⟨base + jp, hup'⟩ := by
                   rw [expandedTD_bag_subset_node hIn hExp hmX_le r hjp_sz hup', List.mem_toFinset]
                   rw [hbag_j, List.mem_toFinset] at hvj
                   exact mem_maskSubList_of_bit_imp
-                    (fun k _ hb => subsetNodeMask_bit_mono bl j (by omega) hj k hb) hvj
+                    (fun k _ hb => subsetNodeMask_bit_mono bl j (by wr_omega) hj k hb) hvj
                 obtain ⟨hr, hrec⟩ := ih jp hjp_lt hjp_sz hv_jp
                 refine ⟨hr, (SimpleGraph.Adj.reachable ?_).trans hrec⟩
                 change DX.tree.toSimpleGraph.Adj ⟨base + j, hu'⟩ ⟨base + jp, hup'⟩
@@ -908,7 +908,7 @@ theorem expandedTD_isRootedTD {ms B capIn capX : ℕ} {H : SimpleGraph ℕ} {X :
           have hj0 : u.1 - base < 2 ^ (inBL.getD r.1 0 + 1) - 1 :=
             expandSubBase_sub_lt hex.choose_spec.2.1 hex.choose_spec.2.2
           have hj : u.1 - base < 2 ^ (bl + 1) - 1 := by rwa [hbl_eq] at hj0
-          set j := u.1 - base
+          wr_set j := u.1 - base
           have hu' : base + j < mX := expandSubBase_slot_lt inBL r.2 (by rwa [hbl_eq])
           have hu_add : base + j = u.1 := Nat.add_sub_of_le hex.choose_spec.2.1
           have hu_eq : u = ⟨base + j, hu'⟩ := Fin.ext hu_add.symm
@@ -945,8 +945,8 @@ theorem expandedTD_leaf_of_subset {ms B capIn capX : ℕ} {D_s : RootedTD (Fin m
       (expandedTD hIn hExp hmX_le).tree.children ⟨leaf, hleaf⟩ = ∅ ∧
       (expandedTD hIn hExp hmX_le).bag ⟨leaf, hleaf⟩ = Sub := by
   intro src mask j leaf
-  set bl := (D_s.bag r).card
-  set base := expandSubBase inBL ms r.1
+  wr_set bl := (D_s.bag r).card
+  wr_set base := expandSubBase inBL ms r.1
   have hinv_r := hExp.2.2.2.2.2.2 r.1 r.2
   have hbl_eq : inBL.getD r.1 0 = bl := (hIn.2.2.2.2.2.2 r).2.1
   have hbase_eq : subBase.getD r.1 0 = base := hinv_r.1
@@ -971,21 +971,21 @@ theorem expandedTD_leaf_of_subset {ms B capIn capX : ℕ} {D_s : RootedTD (Fin m
       have hpar_in := (hIn.2.2.2.2.2.2 ⟨c.1, hc1⟩).2.2.2.1
       rw [hinv.2.1] at hpar_c
       cases hp : D_s.tree.parent ⟨c.1, hc1⟩ with
-      | none => rw [hp] at hpar_in; rw [hpar_in] at hpar_c; simp at hpar_c; omega
+      | none => rw [hp] at hpar_in; rw [hpar_in] at hpar_c; simp at hpar_c; wr_omega
       | some p =>
         rw [hp] at hpar_in; rw [hpar_in] at hpar_c
         have hp_cap : p.1 < capIn := lt_of_lt_of_le p.2 hIn.1
-        rw [if_pos hp_cap] at hpar_c; have := p.2; omega
+        rw [if_pos hp_cap] at hpar_c; have := p.2; wr_omega
     · by_cases hc2 : c.1 < 2 * ms
-      · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by omega)
-        have hms : ms + (c.1 - ms) = c.1 := by omega
-        have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; omega
-      · have hex_c := expandSubBase_exists_block inBL ms ms c.1 (by omega) c.2
-        set rc := hex_c.choose
+      · have hinv := hExp.2.2.2.2.2.2 (c.1 - ms) (by wr_omega)
+        have hms : ms + (c.1 - ms) = c.1 := by wr_omega
+        have := hinv.2.2.2.2.2.2.1; rw [hms, hpar_c] at this; wr_omega
+      · have hex_c := expandSubBase_exists_block inBL ms ms c.1 (by wr_omega) c.2
+        wr_set rc := hex_c.choose
         have hrc : rc < ms := hex_c.choose_spec.1
         have hsz_c : c.1 - expandSubBase inBL ms rc < 2 ^ (inBL.getD rc 0 + 1) - 1 :=
           expandSubBase_sub_lt hex_c.choose_spec.2.1 hex_c.choose_spec.2.2
-        set jc := c.1 - expandSubBase inBL ms rc
+        wr_set jc := c.1 - expandSubBase inBL ms rc
         have hinv_c := hExp.2.2.2.2.2.2 rc hrc
         have hsub_c := hinv_c.2.2.2.2.2.2.2.2.2.2.2 jc hsz_c
         have hc_eq : expandSubBase inBL ms rc + jc = c.1 := Nat.add_sub_of_le hex_c.choose_spec.2.1
@@ -993,22 +993,22 @@ theorem expandedTD_leaf_of_subset {ms B capIn capX : ℕ} {D_s : RootedTD (Fin m
           rw [← hc_eq]; exact hsub_c.1
         rw [hpar_c] at hpar_sub
         by_cases hjc0 : jc = 0
-        · rw [ite_eq_left_iff.mpr (fun h => absurd hjc0 h)] at hpar_sub; omega
+        · rw [ite_eq_left_iff.mpr (fun h => absurd hjc0 h)] at hpar_sub; wr_omega
         · rw [ite_eq_right_iff.mpr (fun h => absurd h hjc0)] at hpar_sub
           have hrc_eq : rc = r.1 := expandSubBase_block_unique inBL ms
-            (by rw [hpar_sub]; omega : expandSubBase inBL ms rc ≤ base + j)
+            (by rw [hpar_sub]; wr_omega : expandSubBase inBL ms rc ≤ base + j)
             (show base + j < expandSubBase inBL ms (rc + 1) by
-              rw [hpar_sub]; change expandSubBase inBL ms rc + (jc - 1) / 2 < expandSubBase inBL ms rc + (2 ^ (inBL.getD rc 0 + 1) - 1); omega)
-            (by omega) (show base + j < expandSubBase inBL ms (r.1 + 1) by
+              rw [hpar_sub]; change expandSubBase inBL ms rc + (jc - 1) / 2 < expandSubBase inBL ms rc + (2 ^ (inBL.getD rc 0 + 1) - 1); wr_omega)
+            (by wr_omega) (show base + j < expandSubBase inBL ms (r.1 + 1) by
               change base + j < base + (2 ^ (inBL.getD r.1 0 + 1) - 1); rw [hbl_eq]; exact Nat.add_lt_add_left hj_bd.2 _)
           rw [hrc_eq] at hpar_sub hsz_c
-          have hj_eq : j = (jc - 1) / 2 := by dsimp only [base] at hpar_sub; omega
+          have hj_eq : j = (jc - 1) / 2 := by dsimp only [base] at hpar_sub; wr_omega
           have hj_ge : 2 ^ bl - 1 ≤ j := hj_bd.1
           rw [hbl_eq] at hsz_c
           have hpow : 2 ^ (bl + 1) = 2 * 2 ^ bl := by rw [Nat.pow_succ]; ring
           have hjc_lt : jc < 2 * 2 ^ bl - 1 := by rw [← hpow]; exact hsz_c
           have h1 : 1 ≤ 2 ^ bl := Nat.one_le_two_pow
-          omega
+          wr_omega
   · -- Exact bag `Sub`
     have hfin_eq : (⟨leaf, hleaf_lt⟩ : Fin (expandSubBase inBL ms ms)) =
         ⟨base + j, by rw [← hleaf_eq]; exact hleaf_lt⟩ := Fin.ext hleaf_eq
@@ -1025,7 +1025,7 @@ theorem expandedTD_leaf_of_subset {ms B capIn capX : ℕ} {D_s : RootedTD (Fin m
       by_cases hkb : k < bl
       · simp [hkb]
       · have hmf : mask.testBit k = false :=
-          Nat.testBit_lt_two_pow (lt_of_lt_of_le hmask_lt (Nat.pow_le_pow_right (by decide) (by omega)))
+          Nat.testBit_lt_two_pow (lt_of_lt_of_le hmask_lt (Nat.pow_le_pow_right (by decide) (by wr_omega)))
         simp [hkb, hmf]
     rw [hnm, maskSubList_subsetBitmaskOf_eq hSub]
     ext v; simp

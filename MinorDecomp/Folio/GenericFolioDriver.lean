@@ -374,9 +374,9 @@ private lemma free_split_find (k δ n m scratch : ℕ) :
       Assn.free p7 2 *
       Assn.free p8 (numSub * trySliceSize n m) := by
   dsimp only [gfFindSpace]
-  set K := k + δ; set h' := 2 * k + δ; set numSub := (subsetsOfSize h' K).length
+  wr_set K := k + δ; wr_set h' := 2 * k + δ; wr_set numSub := (subsetsOfSize h' K).length
   have hsum : K + numSub * K + 4 * n + (m + m) + h' + 4 + numSub * trySliceSize n m =
-      K + (numSub * K + (n + (n + (h' + (n + (n + ((2 + (m + m)) + (2 + numSub * trySliceSize n m)))))))) := by omega
+      K + (numSub * K + (n + (n + (h' + (n + (n + ((2 + (m + m)) + (2 + numSub * trySliceSize n m)))))))) := by wr_omega
   rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add,
     Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add]
   simp only [Assn.free, Nat.add_assoc]
@@ -396,30 +396,30 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
       gfRunFindCost k δ x.1.n x.1.m) := by
   sep_enter ⟨G, X, h, M⟩ with hG hXlen hXnd hXlt hh hM hMnd hscr_fit hres_fit hg_fit hh'K_w hsub1_w hw15
   subst hXlen
-  set K := X.length + δ; set h' := 2 * X.length + δ; set subs := subsetsOfSize h' K
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set K := X.length + δ; wr_set h' := 2 * X.length + δ; wr_set subs := subsetsOfSize h' K
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hts_eq : trySliceSize G.n G.m = 15 * G.n + 4 * G.m + 6 := by
-    unfold trySliceSize Flow.flowSpace; omega
+    unfold trySliceSize Flow.flowSpace; wr_omega
   have hscr_fit' : scratch + (K + subs.length * K + 4 * G.n + (G.m + G.m) + h' + 4 +
       subs.length * trySliceSize G.n G.m) < 2 ^ w := hscr_fit
   have hsub_pos : 1 ≤ subs.length := by
     have hmem : List.range K ∈ subsetsOfSize h' K := by
       rw [mem_subsetsOfSize_iff]
       refine ⟨List.length_range, List.pairwise_lt_range, fun x hx => ?_⟩
-      rw [List.mem_range] at hx; dsimp only [K, h'] at *; omega
+      rw [List.mem_range] at hx; dsimp only [K, h'] at *; wr_omega
     exact List.length_pos_of_mem hmem
   have hsl_le_mul : 15 * G.n + 4 * G.m + 6 ≤ subs.length * trySliceSize G.n G.m := by
     rw [← hts_eq]; exact Nat.le_mul_of_pos_left _ hsub_pos
-  have hsub_w : subs.length < 2 ^ w := by omega
+  have hsub_w : subs.length < 2 ^ w := by wr_omega
   have hM_vlt : ∀ i < h, ∀ v ∈ M.branch.getD i [], v < G.n := fun i hi v hv => hM.1.2.2.1 i hi v hv
   have hscr_fit_mix : scratch + K + subs.length * K + G.n + G.n + h' + G.n + G.n +
-      (2 + (G.m + G.m)) + 2 + subs.length * trySliceSize G.n G.m < 2 ^ w := by omega
+      (2 + (G.m + G.m)) + 2 + subs.length * trySliceSize G.n G.m < 2 ^ w := by wr_omega
   have hscr_fit_raw : scratch + (X.length + δ) + (subsetsOfSize h' K).length * (X.length + δ) +
       G.n + G.n + (2 * X.length + δ) + G.n + G.n + (2 + (G.m + G.m)) + 2 +
       (subsetsOfSize h' K).length * (15 * G.n + 4 * G.m + 6) < 2 ^ w := by
     rw [← hts_eq]; exact hscr_fit_mix
   have hgenSub_tblW : scratch + (X.length + δ) + (subsetsOfSize h' K).length * K < 2 ^ w := by
-    dsimp only [K, h', subs] at hscr_fit' ⊢; omega
+    dsimp only [K, h', subs] at hscr_fit' ⊢; wr_omega
   have hh_le_n : h ≤ G.n := h_le_n_of_cliqueModel hM.1
   have hstart_le_n : start (fun i => M.branch.getD i []) h ≤ G.n := start_branch_le_n hM.1 hMnd
   have havail_ge : h' ≤ ((List.range h).filter fun b => decide (Disjoint (M.branch.getD b []).toFinset X.toFinset)).length := by
@@ -449,12 +449,12 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
           (List.mem_toFinset.mp (hfB b1)) (hval ▸ List.mem_toFinset.mp (hfB b2))
       have hle := Fintype.card_le_of_injective _ hinj
       simp only [Fintype.card_coe] at hle
-      change hitF.card ≤ X.length; omega
+      change hitF.card ≤ X.length; wr_omega
     have hnd_f := List.Nodup.filter (fun b => decide (Disjoint (M.branch.getD b []).toFinset X.toFinset)) (List.nodup_range (n := h))
     rw [← List.toFinset_card_of_nodup hnd_f]
     have hcard_sdiff := Finset.card_sdiff_of_subset (Finset.filter_subset (fun b => ¬ Disjoint (M.branch.getD b []).toFinset X.toFinset) (Finset.range h))
     have hle := Finset.card_le_card hdisj_sub
-    rw [hcard_sdiff, Finset.card_range] at hle; omega
+    rw [hcard_sdiff, Finset.card_range] at hle; wr_omega
   have havail_len : (availPrefix M X.toFinset h' h).length = h' := by
     unfold availPrefix; rw [List.length_take_of_le havail_ge]
   -- Split `Assn.free scratch (gfFindSpace ...)` and `G.encode` header
@@ -488,10 +488,10 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
     (subs.length * trySliceSize G.n G.m)
   sep_step from (G, M, h, X, δ, 0) -- findP
   have hwin_lt : winIdx < subs.length := by assumption
-  have hwi_K : winIdx * K ≤ subs.length * K := Nat.mul_le_mul_right K (by omega)
+  have hwi_K : winIdx * K ≤ subs.length * K := Nat.mul_le_mul_right K (by wr_omega)
   have hwi_K_raw : winIdx * (X.length + δ) ≤ (subsetsOfSize h' K).length * (X.length + δ) := hwi_K
   have hwi_sl : (winIdx + 1) * trySliceSize G.n G.m ≤ subs.length * trySliceSize G.n G.m :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   sep_step -- winIdx := mem[outMeta]
   have hwi_eq : winIdx_1 = winIdx := by simpa using hwinIdx_1
   subst winIdx_1
@@ -504,7 +504,7 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
   sep_step; subst slSz -- slSz := 15 * n + 4 * m + 6
   have hs2_eq : scratch + K + subs.length * K + G.n + G.n + h' + G.n + G.n + (2 + (G.m + G.m)) + 2 +
       subs.length * (15 * G.n + 4 * G.m + 6) = scratch + gfFindSpace X.length δ G.n G.m := by
-    unfold gfFindSpace; rw [hts_eq]; dsimp only [K, h', subs]; omega
+    unfold gfFindSpace; rw [hts_eq]; dsimp only [K, h', subs]; wr_omega
   sep_step; subst s2 -- s2 := hptr + numSub * slSz
   sep_step -- mem[resMeta] := avail
   sep_step -- mem[resMeta + 1] := wBuf
@@ -534,7 +534,7 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
             Assn.block (scratch + K + subs.length * K + G.n + G.n + h' + G.n + G.n + (2 + (G.m + G.m))) 2 := by
               exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block rfl)
       _ = _ := by
-            rw [block_mul_block (by omega), block_mul_block (by omega), block_mul_block (by omega)]
+            rw [block_mul_block (by wr_omega), block_mul_block (by wr_omega), block_mul_block (by wr_omega)]
   sep_apply hblk_mXV
   sep_apply hblk_rmco
   sep_apply (congrArg (Assn.block
@@ -555,11 +555,11 @@ theorem gfRunFind_meets {w k δ : ℕ} {p : Program} {f genSubP fillP markXP ava
        scratch + gfFindSpace X.length δ G.n G.m] := by
     simp [List.set, hs2_eq]
   sep_apply (congrArg (Assn.list resMeta) hres_eq)
-  refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   unfold gfRunFindSpec gfFindOutAssn; dsimp only
   sep_exists gAddr, xAddr, brOff, brVerts, scratch, resMeta, winIdx, winOut, ps
   unfold gfRunFindCost; dsimp only; dsimp only [K, h', subs] at *
-  simp only [List.length_replicate]; push_cast; omega
+  simp only [List.length_replicate]; push_cast; wr_omega
 
 /-- Specification of `gfPrepPhase2`. -/
 def gfPrepPhase2Spec (w k δ : ℕ) : Spec (Graph × List ℕ) where
@@ -602,9 +602,9 @@ private lemma free_split_prepPhase2 (k δ n m s2 : ℕ) :
       Assn.free s2 rScr * Assn.free (s2 + rScr) 2 * Assn.free (s2 + rScr + 2) rLen *
       Assn.free (s2 + rScr + 2 + rLen) incSz := by
   dsimp only [gfPrepPhase2Space]
-  set rScr := gfRowGenScratch k δ; set rLen := (rowTable k δ).length
-  set incSz := n + 1 + (m + m) + (m + m)
-  have hsum : rScr + 2 + rLen + incSz = rScr + (2 + (rLen + incSz)) := by omega
+  wr_set rScr := gfRowGenScratch k δ; wr_set rLen := (rowTable k δ).length
+  wr_set incSz := n + 1 + (m + m) + (m + m)
+  have hsum : rScr + 2 + rLen + incSz = rScr + (2 + (rLen + incSz)) := by wr_omega
   rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add]
   simp only [Assn.free, Nat.add_assoc, mul_assoc]
 
@@ -615,11 +615,11 @@ theorem gfPrepPhase2_meets {w k δ : ℕ} {p : Program} {f genRowP incBuildP : �
     (hinc : Meets w p incBuildP ((Wram.incBuildSpec w).withCost fun x _ => Wram.incBuildCost x.1.n x.1.m)) :
     Meets w p f ((gfPrepPhase2Spec w k δ).withCost fun x _ => gfPrepPhase2Cost k δ x.1.n x.1.m) := by
   sep_enter ⟨G, oldMeta⟩ with hG holdLen hs2_fit hres_fit hg_fit hnr_w hKK_w
-  set K := k + δ; set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set K := k + δ; wr_set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hs2_fit' : s2 + (gfRowGenScratch k δ + 2 + (rowTable k δ).length + incSz) < 2 ^ w := hs2_fit
   have hs2_raw : s2 + (k + (2 * (k + δ) + 2) + (k + δ) * (k + δ) + (k + δ) * (k + δ) + (k + δ) * (k + δ) + 2) < 2 ^ w := by
-    unfold gfRowGenScratch at hs2_fit'; dsimp only at hs2_fit'; omega
+    unfold gfRowGenScratch at hs2_fit'; dsimp only at hs2_fit'; wr_omega
   sep_apply free_split_prepPhase2 k δ G.n G.m s2
   sep_apply Assn.free_le_block (s2 + gfRowGenScratch k δ) 2
   sep_apply Wram.list_encode_eq gAddr G
@@ -642,7 +642,7 @@ theorem gfPrepPhase2_meets {w k δ : ℕ} {p : Program} {f genRowP incBuildP : �
   clear hrowTblLen hnumRows
   rcases hrowTblLen_eq.symm with rfl
   sep_step; subst incG -- incG := rowTbl + rLen
-  set pT := s2 + rScr + 2
+  wr_set pT := s2 + rScr + 2
   sep_apply free_eq_tank_mul_debt (pT + rLen) incSz
   sep_step from (G, 0) -- incBuildP
   clear hinc
@@ -658,17 +658,17 @@ theorem gfPrepPhase2_meets {w k δ : ℕ} {p : Program} {f genRowP incBuildP : �
   sep_apply (block_mul_block (a := s2) (n := rScr) (m := 2) (a' := s2 + rScr) rfl)
   have hwork2_eq : pT + rLen + G.n + 1 + (G.m + G.m) + (G.m + G.m) =
       s2 + gfPrepPhase2Space k δ G.n G.m := by
-    unfold gfPrepPhase2Space; rw [hrScr_def, hrLen_def]; dsimp only [pT]; omega
+    unfold gfPrepPhase2Space; rw [hrScr_def, hrLen_def]; dsimp only [pT]; wr_omega
   have hres_eq : ((([a0, a1, a2, a3].set 0 pT).set 1 numRows).set 2 (pT + rLen)).set 3
       (pT + rLen + G.n + 1 + (G.m + G.m) + (G.m + G.m)) =
       [pT, (allCanonicalRowSpecs k δ).length, pT + rLen, s2 + gfPrepPhase2Space k δ G.n G.m] := by
     simp [List.set, hnumRows_eq, hwork2_eq]
   sep_apply (congrArg (Assn.list resMeta) hres_eq)
-  refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   unfold gfPrepPhase2Spec; dsimp only [Spec.withCost]
   rw [hrScr_def, hrLen_def]
   sep_exists gAddr, s2, resMeta
-  unfold gfPrepPhase2Cost; dsimp only [incSz]; push_cast; omega
+  unfold gfPrepPhase2Cost; dsimp only [incSz]; push_cast; wr_omega
 
 end
 

@@ -119,7 +119,7 @@ lemma IsUnbreakableSet.union_small {G : HGraph V E} {s k m : ℕ} {X Y : Finset 
     rw [Finset.inter_union_distrib_left]
     have h1 := Finset.card_union_le (Z ∩ X) (Z ∩ Y)
     have h2 := Finset.card_le_card (Finset.inter_subset_right (s₁ := Z) (s₂ := Y))
-    omega
+    wr_omega
   rcases h A hA hl with h1 | h2
   · exact Or.inl (key _ h1)
   · exact Or.inr (key _ h2)
@@ -313,7 +313,7 @@ theorem UpInvAt.out {P : Finset ℕ} {hVA : S.ValidAdh G} {k s : ℕ} (hI : UpIn
   by_cases hu : 2 ≤ S.activeTree.degree u
   · exact hI.one u v₁ v₂ (hall u hu) hv₁ hv₂ hn₁ hn₂
   · have hcard : (S.activeTree.neighborFinset u).card ≤ 1 := by
-      rw [SimpleGraph.card_neighborFinset_eq_degree]; omega
+      rw [SimpleGraph.card_neighborFinset_eq_degree]; wr_omega
     exact Finset.card_le_one.mp hcard v₁ ((S.activeTree.mem_neighborFinset _ _).mpr hv₁.symm)
       v₂ ((S.activeTree.mem_neighborFinset _ _).mpr hv₂.symm)
 
@@ -327,7 +327,7 @@ theorem arena_isKWellLinked_torso (hVA : S.ValidAdh G) {tN : S.ActiveNode}
     (hwl : S.hg.toHGraph.IsKWellLinked k C) :
     (hVA.1.toSBD.torso tN).IsKWellLinked k (C.image (arenaEdgeNbr hVA.1 tN ht)) := by
   classical
-  set f := arenaEdgeNbr hVA.1 tN ht
+  wr_set f := arenaEdgeNbr hVA.1 tN ht
   have hlam : ∀ B ⊆ C, S.hg.toHGraph.lam B = (hVA.1.toSBD.torso tN).lam (B.image f) :=
     fun B hB => (arena_bd_image_eq_torso_bd hVA ht (hB.trans hC)).2.2.2.1
   intro B₁' B₂' hU hD

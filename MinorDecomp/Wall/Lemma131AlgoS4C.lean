@@ -111,8 +111,8 @@ theorem l131S4C_ends_le (y : L131S4CIn) (hZcard : y.s.u.Z.card = y.s.u.zCnt)
   simp only [encList, List.length_cons, List.length_ofFn, l131S4CSpace, l131RunPhase4RingsRadSpace,
     l131Phase4RadRowsSpace, l131RunPhase3SphPESpace, l131Phase3SphPESpace, l131RunPhase4EdgesSpace,
     l131Phase4WorkEdgesSpace, l131CapS]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega⟩
 
 /-- Stage 4C meets `l131S4CSpec`, the spec by which the top of the program calls it, when it meets
 `l131Stage4CSpec`. The pre facts are the same, the buffers are the same, and so is the cost. The

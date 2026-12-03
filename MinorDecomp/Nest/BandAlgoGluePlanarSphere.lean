@@ -36,7 +36,7 @@ theorem lpSphereParts_length (sp : PlanarSphereDet) :
     (lpSphereParts sp).length = 3 + 2 * sp.cells.length + 2 * sp.D.length + sp.Γ.length := by
   simp only [lpSphereParts, List.length_append, List.length_cons, List.length_nil,
     List.length_map, List.length_range]
-  omega
+  wr_omega
 
 theorem lpSphereParts_getD_0 (sp : PlanarSphereDet) :
     (lpSphereParts sp).getD 0 [] = sp.M.encode := rfl
@@ -52,7 +52,7 @@ theorem lpSphereParts_getD_cell (sp : PlanarSphereDet) {k : ℕ} (hk : k < sp.ce
   unfold lpSphereParts
   simp only [List.append_assoc]
   rw [List.getD_append_right _ _ _ _ (by simp)]
-  simp only [List.length_cons, List.length_nil, show 3 + k - 3 = k by omega]
+  simp only [List.length_cons, List.length_nil, show 3 + k - 3 = k by wr_omega]
   rw [List.getD_append _ _ _ _ (by simp; exact hk), List.getD_eq_getElem _ _ (by simp; exact hk),
     List.getElem_map]
 
@@ -60,10 +60,10 @@ theorem lpSphereParts_getD_ref (sp : PlanarSphereDet) {k : ℕ} (hk : k < sp.cel
     (lpSphereParts sp).getD (3 + sp.cells.length + k) [] = lpRefWords sp k := by
   unfold lpSphereParts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
-  simp only [List.length_map, show 3 + sp.cells.length + k - 3 - sp.cells.length = k by omega]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
+  simp only [List.length_map, show 3 + sp.cells.length + k - 3 - sp.cells.length = k by wr_omega]
   rw [List.getD_append _ _ _ _ (by simp; exact hk), List.getD_eq_getElem _ _ (by simp; exact hk),
     List.getElem_map, List.getElem_range]
 
@@ -71,13 +71,13 @@ theorem lpSphereParts_getD_dVerts (sp : PlanarSphereDet) {i : ℕ} (hi : i < sp.
     (lpSphereParts sp).getD (3 + 2 * sp.cells.length + i) [] = (sp.D[i]'hi).verts := by
   unfold lpSphereParts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map, List.length_range,
-    show 3 + 2 * sp.cells.length + i - 3 - sp.cells.length - sp.cells.length = i by omega]
+    show 3 + 2 * sp.cells.length + i - 3 - sp.cells.length - sp.cells.length = i by wr_omega]
   rw [List.getD_append _ _ _ _ (by simp; exact hi), List.getD_eq_getElem _ _ (by simp; exact hi),
     List.getElem_map]
 
@@ -85,16 +85,16 @@ theorem lpSphereParts_getD_dEdges (sp : PlanarSphereDet) {i : ℕ} (hi : i < sp.
     (lpSphereParts sp).getD (3 + 2 * sp.cells.length + sp.D.length + i) [] = (sp.D[i]'hi).edges := by
   unfold lpSphereParts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map, List.length_range]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map,
     show 3 + 2 * sp.cells.length + sp.D.length + i - 3 - sp.cells.length - sp.cells.length -
-      sp.D.length = i by omega]
+      sp.D.length = i by wr_omega]
   rw [List.getD_append _ _ _ _ (by simp; exact hi), List.getD_eq_getElem _ _ (by simp; exact hi),
     List.getElem_map]
 
@@ -102,18 +102,18 @@ theorem lpSphereParts_getD_gamma (sp : PlanarSphereDet) {i : ℕ} (hi : i < sp.�
     (lpSphereParts sp).getD (3 + 2 * sp.cells.length + 2 * sp.D.length + i) [] = sp.Γ[i]'hi := by
   unfold lpSphereParts
   simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map, List.length_range]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_map,
     show 3 + 2 * sp.cells.length + 2 * sp.D.length + i - 3 - sp.cells.length - sp.cells.length -
-      sp.D.length - sp.D.length = i by omega]
+      sp.D.length - sp.D.length = i by wr_omega]
   rw [List.getD_eq_getElem _ _ hi]
 
 theorem lpSphereWords_length_decomp (sp : PlanarSphereDet) :
@@ -129,7 +129,7 @@ theorem lpSphereWords_length_decomp (sp : PlanarSphereDet) :
   unfold lpSphereParts
   simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.length_append,
     List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 end
 
@@ -177,14 +177,14 @@ public theorem lpEmitEnc3_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lpEmitEnc3Cost] at *
   have hpsj : ps[j]'hj = [v0, v1, v2] := by rw [← List.getD_eq_getElem _ _ hj]; exact heq
   have hlen : (ps[j]'hj).length = 3 := by rw [hpsj]; rfl
-  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
+  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
   have hps_succ : partStart ps (j + 1) = partStart ps j + 3 := by
     rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hlen]
   have hps_le : partStart ps (j + 1) ≤ (encParts ps).length := partStart_le_encParts ps (j + 1)
   have hps0_le : partStart ps j ≤ (encParts ps).length := partStart_le_encParts ps j
   sep_words
   sep_step
-  rw [l131EncHdrPref_set_step ps (by omega)]
+  rw [l131EncHdrPref_set_step ps (by wr_omega)]
   sep_apply (show Assn.free (pOut + partStart ps j) ((encParts ps).length - partStart ps j) =
       Assn.list (pOut + partStart ps j) (List.replicate 3 0) *
       Assn.free (pOut + partStart ps (j + 1)) ((encParts ps).length - partStart ps (j + 1)) by
@@ -268,13 +268,13 @@ end
 
 private lemma cell_encode_len_ge4 (c : Cell) :
     c.encode.length = c.ports.length + c.verts.length + c.edges.length + 4 := by
-  simp [Cell.encode, encList]; omega
+  simp [Cell.encode, encList]; wr_omega
 
 private lemma cell_encode_step_cost (c : Cell) :
     lcEmitCellCost c + 50 ≤ 135 * c.encode.length := by
   unfold lcEmitCellCost
   have h := cell_encode_len_ge4 c
-  omega
+  wr_omega
 
 private lemma cells_encode_ge4 (cells : List Cell) :
     4 * cells.length ≤ (cells.map Cell.encode).flatten.length := by
@@ -283,7 +283,7 @@ private lemma cells_encode_ge4 (cells : List Cell) :
   | cons a as ih =>
     have ha := cell_encode_len_ge4 a
     simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons]
-    omega
+    wr_omega
 
 set_option maxHeartbeats 4000000 in
 public theorem lpEmitSphereCells_meets {w : ℕ} {p : Program} {fn emitCell : ℕ}
@@ -294,10 +294,10 @@ public theorem lpEmitSphereCells_meets {w : ℕ} {p : Program} {fn emitCell : �
   sep_enter x with hlen hget hpOut hpFace hpPF hpPO hpVF hpVO hpEF hpEO hw1
   rcases x with ⟨ps, j0, cells⟩
   dsimp only [lpEmitSphereCellsCost] at *
-  set pL := cells.map Cell.ports
-  set vL := cells.map Cell.verts
-  set eL := cells.map Cell.edges
-  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+  wr_set pL := cells.map Cell.ports
+  wr_set vL := cells.map Cell.verts
+  wr_set eL := cells.map Cell.edges
+  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
   have h0 : ((cells.drop 0).map Cell.encode).flatten.length =
       (cells.map Cell.encode).flatten.length := by simp
   have h4le : 4 * cells.length ≤ (cells.map Cell.encode).flatten.length := cells_encode_ge4 cells
@@ -323,14 +323,14 @@ public theorem lpEmitSphereCells_meets {w : ℕ} {p : Program} {fn emitCell : �
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + k)).flatten,
       Assn.free (pOut + partStart ps (j0 + k)) ((encParts ps).length - partStart ps (j0 + k))]⟩)
     with ⟨fc0, d0⟩
-  · have hk : k < cells.length := by omega
-    have hj : j0 + k < ps.length := by omega
+  · have hk : k < cells.length := by wr_omega
+    have hj : j0 + k < ps.length := by wr_omega
     have hps_k : ps[j0 + k]'hj = (cells[k]'hk).encode := by
       rw [← List.getD_eq_getElem _ _ hj]; exact hget k hk
     have hc_get : cells.getD k emptyCell = cells[k]'hk := List.getD_eq_getElem _ _ hk
     have hcL := cell_encode_len_ge4 (cells[k]'hk)
-    have hhdrL : (l131EncHdrPref ps (j0 + k)).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
-    have hcur_eq : j0 + k + 1 = j0 + (k + 1) := by omega
+    have hhdrL : (l131EncHdrPref ps (j0 + k)).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
+    have hcur_eq : j0 + k + 1 = j0 + (k + 1) := by wr_omega
     have hps_succ : partStart ps (j0 + k + 1) = partStart ps (j0 + k) + (cells[k]'hk).encode.length := by
       rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hps_k]
     have hps_le : partStart ps (j0 + k + 1) ≤ (encParts ps).length := partStart_le_encParts ps _
@@ -339,7 +339,7 @@ public theorem lpEmitSphereCells_meets {w : ℕ} {p : Program} {fn emitCell : �
       rw [← List.cons_getElem_drop_succ (h := hk), List.map_cons, List.flatten_cons, List.length_append]
     have hstepC := cell_encode_step_cost (cells[k]'hk)
     sep_step
-    rw [l131EncHdrPref_set_step ps (by omega)]
+    rw [l131EncHdrPref_set_step ps (by wr_omega)]
     sep_step
     rw [List.getElem_map] at hfc; subst fc
     have hfcW : (cells[k]'hk).face < 2 ^ w := by
@@ -354,6 +354,9 @@ public theorem lpEmitSphereCells_meets {w : ℕ} {p : Program} {fn emitCell : �
     sep_apply (show Assn.list pPF pL.flatten = Assn.list pPF (pL.flatten ++ ([] : List ℕ)) by simp)
     sep_apply (show Assn.list pVF vL.flatten = Assn.list pVF (vL.flatten ++ ([] : List ℕ)) by simp)
     sep_apply (show Assn.list pEF eL.flatten = Assn.list pEF (eL.flatten ++ ([] : List ℕ)) by simp)
+    have hpPF' : pPF + ((cells.map Cell.ports).flatten ++ []).length < 2 ^ w := by simpa [pL] using hpPF
+    have hpVF' : pVF + ((cells.map Cell.verts).flatten ++ []).length < 2 ^ w := by simpa [vL] using hpVF
+    have hpEF' : pEF + ((cells.map Cell.edges).flatten ++ []).length < 2 ^ w := by simpa [eL] using hpEF
     sep_step from (⟨cells, [], [], [], k, (cells[k]'hk).face, [], (cells[k]'hk).encode.length⟩ : LcEmitCellInput)
     sep_apply (show Assn.list pPF (pL.flatten ++ ([] : List ℕ)) = Assn.list pPF pL.flatten by simp)
     sep_apply (show Assn.list pVF (vL.flatten ++ ([] : List ℕ)) = Assn.list pVF vL.flatten by simp)
@@ -444,7 +447,7 @@ def lpEmitSphereRefsCost (sp : PlanarSphereDet) : ℕ :=
 end
 
 private lemma refWords_len_ge2 (sp : PlanarSphereDet) (k : ℕ) : 2 ≤ (lpRefWords sp k).length := by
-  rw [lpRefWords_length]; omega
+  rw [lpRefWords_length]; wr_omega
 
 private lemma refWords_list_ge2 (sp : PlanarSphereDet) (m : ℕ) :
     2 * m ≤ ((List.range m).map (lpRefWords sp)).flatten.length := by
@@ -454,7 +457,7 @@ private lemma refWords_list_ge2 (sp : PlanarSphereDet) (m : ℕ) :
     have h := refWords_len_ge2 sp m
     rw [List.range_succ, List.map_append, List.map_singleton, List.flatten_append,
       List.flatten_singleton, List.length_append]
-    omega
+    wr_omega
 
 set_option maxHeartbeats 4000000 in
 public theorem lpEmitSphereRefs_meets {w : ℕ} {p : Program} {fn emitRef : ℕ}
@@ -464,10 +467,10 @@ public theorem lpEmitSphereRefs_meets {w : ℕ} {p : Program} {fn emitRef : ℕ}
   sep_enter x with hlen hFA hFB hch hget hagree hpOut hpPF hpPO hpFA hpFB hpCh h10
   rcases x with ⟨ps, j0, sp, chTab⟩
   dsimp only [lpEmitSphereRefsCost] at *
-  set pL := sp.cells.map Cell.ports
-  set refs := (List.range sp.cells.length).map (lpRefWords sp)
+  wr_set pL := sp.cells.map Cell.ports
+  wr_set refs := (List.range sp.cells.length).map (lpRefWords sp)
   have hrefsL : refs.length = sp.cells.length := by simp [refs]
-  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+  have hpsL : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
   have h0 : (refs.drop 0).flatten.length = refs.flatten.length := by simp
   have h2le : 2 * sp.cells.length ≤ refs.flatten.length := refWords_list_ge2 sp sp.cells.length
   sep_words
@@ -490,22 +493,22 @@ public theorem lpEmitSphereRefs_meets {w : ℕ} {p : Program} {fn emitRef : ℕ}
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + k)).flatten,
       Assn.free (pOut + partStart ps (j0 + k)) ((encParts ps).length - partStart ps (j0 + k))]⟩)
     with d0
-  · have hk : k < sp.cells.length := by omega
-    have hj : j0 + k < ps.length := by omega
+  · have hk : k < sp.cells.length := by wr_omega
+    have hj : j0 + k < ps.length := by wr_omega
     have hps_k : ps[j0 + k]'hj = lpRefWords sp k := by
       rw [← List.getD_eq_getElem _ _ hj]; exact hget k hk
-    have hhdrL : (l131EncHdrPref ps (j0 + k)).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
-    have hcur_eq : j0 + k + 1 = j0 + (k + 1) := by omega
+    have hhdrL : (l131EncHdrPref ps (j0 + k)).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
+    have hcur_eq : j0 + k + 1 = j0 + (k + 1) := by wr_omega
     have hps_succ : partStart ps (j0 + k + 1) = partStart ps (j0 + k) + (lpRefWords sp k).length := by
       rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hps_k]
     have hps_le : partStart ps (j0 + k + 1) ≤ (encParts ps).length := partStart_le_encParts ps _
     have hdrop : (refs.drop k).flatten.length =
         (lpRefWords sp k).length + (refs.drop (k + 1)).flatten.length := by
-      have hrk : refs[k]'(by omega) = lpRefWords sp k := by simp [refs]
-      rw [← List.cons_getElem_drop_succ (h := by omega), List.flatten_cons, List.length_append, hrk]
+      have hrk : refs[k]'(by wr_omega) = lpRefWords sp k := by simp [refs]
+      rw [← List.cons_getElem_drop_succ (h := by wr_omega), List.flatten_cons, List.length_append, hrk]
     have hge2 := refWords_len_ge2 sp k
     sep_step
-    rw [l131EncHdrPref_set_step ps (by omega)]
+    rw [l131EncHdrPref_set_step ps (by wr_omega)]
     sep_apply (show Assn.free (pOut + partStart ps (j0 + k)) ((encParts ps).length - partStart ps (j0 + k)) =
         Assn.free (pOut + partStart ps (j0 + k)) (lpRefWords sp k).length *
         Assn.free (pOut + partStart ps (j0 + k + 1)) ((encParts ps).length - partStart ps (j0 + k + 1)) by
@@ -712,7 +715,7 @@ private lemma lpPackSphereWords_cost_le (nP mL pL cL rL nD dvL deL nG gL W : ℕ
     (45 * mL + 60) + 60 + (45 * pL + 60) + (140 * cL + 60) + (350 * rL + 60) +
     (45 * dvL + 120 * nD + 40) + (45 * deL + 120 * nD + 40) +
     (45 * gL + 120 * nG + 40) + 320 ≤ 420 * W + 800 := by
-  omega
+  wr_omega
 
 set_option maxHeartbeats 8000000 in
 public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
@@ -729,12 +732,12 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
   rcases x with ⟨sp, chTab, pMEnc, pPorts, pFace, pPF, pPO, pVF, pVO, pEF, pEO, pFA, pFB, pChTab,
     pDvF, pDvO, pDeF, pDeO, pGfF, pGfO⟩
   dsimp only [lpPackSphereWordsCost] at *
-  set ps := lpSphereParts sp with hpsdef
-  set pL := sp.cells.map Cell.ports
-  set vL := sp.cells.map Cell.verts
-  set eL := sp.cells.map Cell.edges
-  set dvL := sp.D.map Cycle.verts
-  set deL := sp.D.map Cycle.edges
+  wr_set ps := lpSphereParts sp with hpsdef
+  wr_set pL := sp.cells.map Cell.ports
+  wr_set vL := sp.cells.map Cell.verts
+  wr_set eL := sp.cells.map Cell.edges
+  wr_set dvL := sp.D.map Cycle.verts
+  wr_set deL := sp.D.map Cycle.edges
   have hpsL : ps.length = 3 + 2 * sp.cells.length + 2 * sp.D.length + sp.Γ.length :=
     lpSphereParts_length sp
   have hW_eq : (lpSphereWords sp).length = (encParts ps).length := rfl
@@ -744,7 +747,7 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
   have hpsFull : partStart ps ps.length = (encParts ps).length := partStart_full ps
   have hpPO_len : (csrListOffs (sp.cells.map Cell.ports)).length = sp.cells.length + 1 := by
     simp [csrListOffs]
-  have hpPO' : pPO + (csrListOffs (sp.cells.map Cell.ports)).length < 2 ^ w := by omega
+  have hpPO' : pPO + (csrListOffs (sp.cells.map Cell.ports)).length < 2 ^ w := by wr_omega
   have hdvLen : dvL.length = sp.D.length := by simp [dvL]
   have hdeLen : deL.length = sp.D.length := by simp [deL]
   have hget0 : sp.M.encode = ps.getD 0 [] := (lpSphereParts_getD_0 sp).symm
@@ -756,11 +759,11 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
     fun k hk => lpSphereParts_getD_ref sp hk
   have hgetDv : ∀ i (hi : i < dvL.length), ps.getD (3 + 2 * sp.cells.length + i) [] = dvL[i]'hi :=
     fun i hi => by
-      have hiD : i < sp.D.length := by omega
+      have hiD : i < sp.D.length := by wr_omega
       simpa [dvL] using lpSphereParts_getD_dVerts sp hiD
   have hgetDe : ∀ i (hi : i < deL.length), ps.getD (3 + 2 * sp.cells.length + sp.D.length + i) [] = deL[i]'hi :=
     fun i hi => by
-      have hiD : i < sp.D.length := by omega
+      have hiD : i < sp.D.length := by wr_omega
       simpa [deL] using lpSphereParts_getD_dEdges sp hiD
   have hgetG : ∀ i (hi : i < sp.Γ.length),
       ps.getD (3 + 2 * sp.cells.length + 2 * sp.D.length + i) [] = sp.Γ[i]'hi :=
@@ -769,7 +772,7 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
     (sp.cells.map Cell.encode).flatten.length
     ((List.range sp.cells.length).map (lpRefWords sp)).flatten.length
     sp.D.length dvL.flatten.length deL.flatten.length sp.Γ.length sp.Γ.flatten.length
-    (lpSphereWords sp).length hW_decomp (by omega)
+    (lpSphereWords sp).length hW_decomp (by wr_omega)
   clear_value ps
   sep_words
   sep_step; subst mLen
@@ -809,7 +812,7 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
   sep_step; subst pChTab_1
   sep_step from (⟨ps, 3 + sp.cells.length, sp, chTab⟩ : EmitSphereRefsInput)
   sep_step; subst jD
-  have hjD_eq : 3 + sp.cells.length + sp.cells.length = 3 + 2 * sp.cells.length := by omega
+  have hjD_eq : 3 + sp.cells.length + sp.cells.length = 3 + 2 * sp.cells.length := by wr_omega
   rw [hjD_eq] at *
   subst cur_1
   sep_step; subst pDvF_1
@@ -823,14 +826,14 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
   sep_step; subst pGfF_1
   sep_step; subst pGfO_1
   have hjG_eq : 3 + 2 * sp.cells.length + sp.D.length + sp.D.length =
-      3 + 2 * sp.cells.length + 2 * sp.D.length := by omega
+      3 + 2 * sp.cells.length + 2 * sp.D.length := by wr_omega
   rw [hdeLen, hjG_eq] at *
   subst cur_1
   sep_step from (⟨ps, 3 + 2 * sp.cells.length + 2 * sp.D.length, sp.Γ⟩ : EmitEncCsrInput)
   have hfin_idx : 3 + 2 * sp.cells.length + 2 * sp.D.length + sp.Γ.length = ps.length := hpsL.symm
   rw [hfin_idx] at *
   subst cur_1
-  have hhdrL : (l131EncHdrPref ps ps.length).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
+  have hhdrL : (l131EncHdrPref ps ps.length).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
   sep_step
   rw [← hpsL, l131EncHdrPref_set_step ps le_rfl]
   sep_apply (assn_encParts_finish pOut ps)
@@ -841,6 +844,6 @@ public theorem lpPackSphereWords_meets {w : ℕ} {p : Program}
   sep_run
   have hdvL' : dvL.length = sp.D.length := List.length_map ..
   have hdeL' : deL.length = sp.D.length := List.length_map ..
-  omega
+  wr_omega
 
 end MinorDecomp

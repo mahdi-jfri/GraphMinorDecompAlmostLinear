@@ -63,7 +63,7 @@ lemma pwEnds_append (d : ℕ) (Q R : List (List ℕ)) :
 lemma pw_stack_top {stk : List ℕ} {d : ℕ} {C : List ℕ} {P : List (List ℕ)}
     (hs : stk.take (P.length + 1) = (pwEnds d (C :: P)).reverse)
     (hlen : P.length < stk.length) : stk[P.length] = d + C.length := by
-  have h1 : stk[P.length] = (stk.take (P.length + 1))[P.length]'(by simp; omega) := by
+  have h1 : stk[P.length] = (stk.take (P.length + 1))[P.length]'(by simp; wr_omega) := by
     simp
   rw [h1]
   simp only [hs, pwEnds_cons, List.reverse_cons]
@@ -81,18 +81,18 @@ lemma pw_stack_push {stk : List ℕ} {d : ℕ} {C B₁ B₂ : List ℕ} {P : Lis
     rw [List.take_set, show P.length + 2 = (P.length + 1) + 1 from rfl, List.take_add_one]
     rw [List.getElem?_eq_getElem hlen]
     simp only [Option.toList_some]
-    rw [List.set_append_right _ _ (by simp only [List.length_take]; omega)]
-    simp [Nat.min_eq_left (by omega : P.length + 1 ≤ stk.length)]
+    rw [List.set_append_right _ _ (by simp only [List.length_take]; wr_omega)]
+    simp [Nat.min_eq_left (by wr_omega : P.length + 1 ≤ stk.length)]
   rw [h1, hs]
   simp only [pwEnds_cons, List.reverse_cons, List.append_assoc, List.singleton_append]
-  rw [show d + B₁.length + B₂.length = d + C.length by omega]
+  rw [show d + B₁.length + B₂.length = d + C.length by wr_omega]
 
 /-- A finished first part leaves the stack with the ends of the rest. -/
 lemma pw_stack_pop {stk : List ℕ} {d : ℕ} {C : List ℕ} {P : List (List ℕ)}
     (hs : stk.take (P.length + 1) = (pwEnds d (C :: P)).reverse) :
     stk.take P.length = (pwEnds (d + C.length) P).reverse := by
   have h1 : stk.take P.length = (stk.take (P.length + 1)).take P.length := by
-    rw [List.take_take]; congr 1; omega
+    rw [List.take_take]; congr 1; wr_omega
   rw [h1, hs]
   simp only [pwEnds_cons, List.reverse_cons]
   rw [List.take_append_of_le_length (by simp), List.take_of_length_le (by simp)]
@@ -103,7 +103,7 @@ lemma pw_out_push {o : List ℕ} {D : List (List ℕ)} {C : List ℕ}
     (o.set D.length (D.flatten.length + C.length)).take (D.length + 1) = pwEnds 0 (D ++ [C]) := by
   rw [List.take_set, List.take_add_one, List.getElem?_eq_getElem hlen]
   simp only [Option.toList_some]
-  rw [List.set_append_right _ _ (by simp only [List.length_take]; omega)]
+  rw [List.set_append_right _ _ (by simp only [List.length_take]; wr_omega)]
   simp [ho, pwEnds_append]
 
 /-! ## The first part of `P` -/
@@ -112,8 +112,8 @@ private lemma sum_map_le_of_sublist {l₁ l₂ : List ℕ} (h : l₁.Sublist l�
     (l₁.map f).sum ≤ (l₂.map f).sum := by
   induction h with
   | slnil => simp
-  | cons a _ ih => simp only [List.map_cons, List.sum_cons]; omega
-  | cons_cons a _ ih => simp only [List.map_cons, List.sum_cons]; omega
+  | cons a _ ih => simp only [List.map_cons, List.sum_cons]; wr_omega
+  | cons_cons a _ ih => simp only [List.map_cons, List.sum_cons]; wr_omega
 
 /-- The first part of `P` is a piece of the array of all parts. -/
 lemma pw_part_sublist (D P : List (List ℕ)) (C : List ℕ) :
@@ -134,7 +134,7 @@ lemma PwInv.length_le {kk : ℕ} {A : List ℕ} {D P : List (List ℕ)} (hI : Pw
       have h2 : 1 ≤ C.length := List.length_pos_iff.mpr h1
       simp only [List.length_cons, List.flatten_cons, List.length_append]
       have := ih fun X hX => hQ X (by simp [hX])
-      omega
+      wr_omega
   exact key _ hI.ne
 
 /-- The facts about the first part `C` of `P` that Lemma 7.2 needs: no repeated hyperedge, only
@@ -168,11 +168,11 @@ lemma lsWlCost_part_le {C : List ℕ} {β r n k : ℕ} (hβ : G.lam C.toFinset �
     lsWlCost G C k ≤ pwWlBound β r n := by
   have h1 := lsWlCost_le G C k
   have h2 := lsBipCost_le G C hr
-  set c := G.lam C.toFinset
-  have h3 : (c + 1) * (c + 1) ≤ (β + 1) * (β + 1) := Nat.mul_le_mul (by omega) (by omega)
+  wr_set c := G.lam C.toFinset
+  have h3 : (c + 1) * (c + 1) ≤ (β + 1) * (β + 1) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
   have h4 : 6 ^ c ≤ 6 ^ β := Nat.pow_le_pow_right (by norm_num) hβ
   have h5 : (r + 1) * (r + 1) * (C.length + 1) ≤ (r + 1) * (r + 1) * (n + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   calc lsWlCost G C k ≤ 4 * (c + 1) * (c + 1) * lsBipCost G C := h1
     _ ≤ 4 * (c + 1) * (c + 1) * (8000 * 6 ^ c * ((r + 1) * (r + 1) * (C.length + 1))) :=
         Nat.mul_le_mul_left _ h2
@@ -204,12 +204,12 @@ lemma pw_carve {b m sI sQ tk : ℕ} (hm : 1 ≤ m) (htk : tk ≤ 21 * sI + 4 * s
         Assn.tank (b + pwBlk sI sQ) ((m - 1) * pwBlk sI sQ) * Assn.gc := by
   have e : m * pwBlk sI sQ = 4 + (sQ + sQ) + sI + sI + tk + (21 * sI + 4 * sQ + 6 - tk) +
       (m - 1) * pwBlk sI sQ := by
-    obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by omega⟩
+    obtain ⟨j, rfl⟩ : ∃ j, m = j + 1 := ⟨m - 1, by wr_omega⟩
     simp only [Nat.add_sub_cancel, Nat.succ_mul, pwBlk]
-    omega
+    wr_omega
   rw [e, tank_add, tank_add, tank_add, tank_add, tank_add, tank_add]
   have e2 : b + (4 + (sQ + sQ) + sI + sI + tk + (21 * sI + 4 * sQ + 6 - tk)) = b + pwBlk sI sQ := by
-    unfold pwBlk; omega
+    unfold pwBlk; wr_omega
   rw [e2]
   unfold Assn.tank Assn.free
   rw [show List.replicate 4 0 = [0, 0, 0, 0] from rfl]

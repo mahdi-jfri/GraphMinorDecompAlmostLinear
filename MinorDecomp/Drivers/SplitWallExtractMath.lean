@@ -50,35 +50,35 @@ private lemma flatMap_range_const_length {α : Type*} (r k : ℕ) (f : ℕ → L
   | zero => simp
   | succ r ih =>
     rw [List.range_succ, List.flatMap_append, List.length_append,
-      ih (fun i hi => hf i (by omega)), List.flatMap_singleton, hf r (Nat.lt_succ_self r)]
+      ih (fun i hi => hf i (by wr_omega)), List.flatMap_singleton, hf r (Nat.lt_succ_self r)]
     ring
 
 private lemma flatMap_range_const_getD {α : Type*} (d : α) (r k : ℕ) (f : ℕ → List α)
     (hf : ∀ i < r, (f i).length = k) {i j : ℕ} (hi : i < r) (hj : j < k) :
     ((List.range r).flatMap f).getD (i * k + j) d = (f i).getD j d := by
   induction r with
-  | zero => omega
+  | zero => wr_omega
   | succ r ih =>
     rw [List.range_succ, List.flatMap_append, List.flatMap_singleton]
     have hlen : ((List.range r).flatMap f).length = r * k :=
-      flatMap_range_const_length r k f (fun x hx => hf x (by omega))
+      flatMap_range_const_length r k f (fun x hx => hf x (by wr_omega))
     have hlt_tot : i * k + j < ((List.range r).flatMap f ++ f r).length := by
       rw [List.length_append, hlen, hf r (Nat.lt_succ_self r)]
       have h1 : (i + 1) * k ≤ (r + 1) * k := Nat.mul_le_mul_right k hi
       have h2 : (r + 1) * k = r * k + k := by ring
-      rw [Nat.add_mul, one_mul, h2] at h1; omega
+      rw [Nat.add_mul, one_mul, h2] at h1; wr_omega
     rw [List.getD_eq_getElem _ _ hlt_tot]
     by_cases hir : i < r
     · have hlt_l : i * k + j < ((List.range r).flatMap f).length := by
         rw [hlen]
         have h1 : (i + 1) * k ≤ r * k := Nat.mul_le_mul_right k hir
-        rw [Nat.add_mul, one_mul] at h1; omega
+        rw [Nat.add_mul, one_mul] at h1; wr_omega
       rw [List.getElem_append_left hlt_l, ← List.getD_eq_getElem _ _ hlt_l]
-      exact ih (fun x hx => hf x (by omega)) hir
-    · have hir_eq : i = r := by omega
+      exact ih (fun x hx => hf x (by wr_omega)) hir
+    · have hir_eq : i = r := by wr_omega
       subst i
-      rw [List.getElem_append_right (by rw [hlen]; omega)]
-      have hsub : r * k + j - ((List.range r).flatMap f).length = j := by rw [hlen]; omega
+      rw [List.getElem_append_right (by rw [hlen]; wr_omega)]
+      have hsub : r * k + j - ((List.range r).flatMap f).length = j := by rw [hlen]; wr_omega
       simp only [hsub]
       exact (List.getD_eq_getElem _ _ (by rw [hf r (Nat.lt_succ_self r)]; exact hj)).symm
 
@@ -100,18 +100,18 @@ theorem weGridHorizIdx_lt {g i j : ℕ} (hi : i < g) (hj : j + 1 < g) :
   have h1 : (i + 1) * (g - 1) ≤ g * (g - 1) := Nat.mul_le_mul_right _ hi
   rw [Nat.add_mul, one_mul] at h1
   have h2 : g * (g - 1) ≤ 2 * g * (g - 1) := by
-    rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by omega)
-  omega
+    rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
+  wr_omega
 
 theorem weGridVertIdx_lt {g i j : ℕ} (hi : i + 1 < g) (hj : j < g) :
     weGridVertIdx g i j < (grid g g).m := by
   rw [weGrid_m_eq]
   unfold weGridVertIdx
-  have h1 : (i + 1) * g ≤ (g - 1) * g := Nat.mul_le_mul_right g (by omega)
+  have h1 : (i + 1) * g ≤ (g - 1) * g := Nat.mul_le_mul_right g (by wr_omega)
   rw [Nat.add_mul, one_mul] at h1
   have hcomm : (g - 1) * g = g * (g - 1) := Nat.mul_comm _ _
   have h2 : 2 * g * (g - 1) = g * (g - 1) + g * (g - 1) := by ring
-  omega
+  wr_omega
 
 theorem grid_edges_getD_horiz {g i j : ℕ} (hi : i < g) (hj : j + 1 < g) :
     (grid g g).edges.getD (weGridHorizIdx g i j) (0, 0) =
@@ -123,14 +123,14 @@ theorem grid_edges_getD_horiz {g i j : ℕ} (hi : i < g) (hj : j + 1 < g) :
   have hlt1 : weGridHorizIdx g i j < g * (g - 1) := by
     unfold weGridHorizIdx
     have h1 : (i + 1) * (g - 1) ≤ g * (g - 1) := Nat.mul_le_mul_right _ hi
-    rw [Nat.add_mul, one_mul] at h1; omega
+    rw [Nat.add_mul, one_mul] at h1; wr_omega
   have hlt_tot : weGridHorizIdx g i j < (grid g g).edges.length := weGridHorizIdx_lt hi hj
   dsimp only [grid] at hlt_tot ⊢
   rw [List.getD_eq_getElem _ _ hlt_tot, List.getElem_append_left (by rw [hlen1]; exact hlt1),
     ← List.getD_eq_getElem _ (0, 0) (by rw [hlen1]; exact hlt1)]
   unfold weGridHorizIdx
-  rw [flatMap_range_const_getD (0, 0) g (g - 1) _ (fun _ _ => by simp) hi (by omega)]
-  rw [List.getD_eq_getElem _ _ (by simp; omega)]
+  rw [flatMap_range_const_getD (0, 0) g (g - 1) _ (fun _ _ => by simp) hi (by wr_omega)]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega)]
   simp
 
 theorem grid_edges_getD_vert {g i j : ℕ} (hi : i + 1 < g) (hj : j < g) :
@@ -142,20 +142,20 @@ theorem grid_edges_getD_vert {g i j : ℕ} (hi : i + 1 < g) (hj : j < g) :
     flatMap_range_const_length g (g - 1) _ (fun _ _ => by simp)
   have hlt_tot : weGridVertIdx g i j < (grid g g).edges.length := weGridVertIdx_lt hi hj
   dsimp only [grid] at hlt_tot ⊢
-  rw [List.getD_eq_getElem _ _ hlt_tot, List.getElem_append_right (by rw [hlen1]; unfold weGridVertIdx; omega)]
+  rw [List.getD_eq_getElem _ _ hlt_tot, List.getElem_append_right (by rw [hlen1]; unfold weGridVertIdx; wr_omega)]
   have hsub : weGridVertIdx g i j -
       ((List.range g).flatMap fun i =>
         (List.range (g - 1)).map fun j => (gridVertex g i j, gridVertex g i (j + 1))).length =
-      i * g + j := by rw [hlen1]; unfold weGridVertIdx; omega
+      i * g + j := by rw [hlen1]; unfold weGridVertIdx; wr_omega
   have hlt2 : i * g + j < ((List.range (g - 1)).flatMap fun i =>
       (List.range g).map fun j => (gridVertex g i j, gridVertex g (i + 1) j)).length := by
     rw [flatMap_range_const_length (g - 1) g _ (fun _ _ => by simp)]
-    have h1 : (i + 1) * g ≤ (g - 1) * g := Nat.mul_le_mul_right g (by omega)
-    rw [Nat.add_mul, one_mul] at h1; omega
+    have h1 : (i + 1) * g ≤ (g - 1) * g := Nat.mul_le_mul_right g (by wr_omega)
+    rw [Nat.add_mul, one_mul] at h1; wr_omega
   simp only [hsub]
   rw [← List.getD_eq_getElem _ (0, 0) hlt2,
-    flatMap_range_const_getD (0, 0) (g - 1) g _ (fun _ _ => by simp) (by omega) hj]
-  rw [List.getD_eq_getElem _ _ (by simp; omega)]
+    flatMap_range_const_getD (0, 0) (g - 1) g _ (fun _ _ => by simp) (by wr_omega) hj]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega)]
   simp
 
 /-! ## 2. Elementary wall edge count and structure -/
@@ -185,7 +185,7 @@ private lemma filterMap_length_le {α β : Type*} (f : α → Option β) (l : Li
   | nil => simp
   | cons a xs ih =>
     simp only [List.filterMap_cons, List.length_cons]
-    cases f a <;> simp <;> omega
+    cases f a <;> simp <;> wr_omega
 
 private lemma flatMap_range_length_le {α : Type*} (r k : ℕ) (f : ℕ → List α)
     (hf : ∀ i < r, (f i).length ≤ k) :
@@ -194,9 +194,9 @@ private lemma flatMap_range_length_le {α : Type*} (r k : ℕ) (f : ℕ → List
   | zero => simp
   | succ r ih =>
     rw [List.range_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
-    have h1 := ih (fun i hi => hf i (by omega))
+    have h1 := ih (fun i hi => hf i (by wr_omega))
     have h2 := hf r (Nat.lt_succ_self r)
-    rw [Nat.add_mul, one_mul]; omega
+    rw [Nat.add_mul, one_mul]; wr_omega
 
 /-- Tight upper bound `≤ 3 * Q * Q` on the number of edges in `elemWallEdgePairs Q`. -/
 theorem elemWallEdgePairs_length_le_3QQ (Q : ℕ) :
@@ -228,7 +228,7 @@ theorem elemWallEdgePairs_length_le_3QQ (Q : ℕ) :
         · have h1 : (i % 2 == j % 2) = true := beq_iff_eq.mpr hpar
           have h2 : (j % 2 == i % 2) = true := beq_iff_eq.mpr hpar.symm
           simp only [h1, h2, Bool.true_and, ↓reduceIte]
-          split_ifs <;> simp only [List.length_cons] <;> omega
+          split_ifs <;> simp only [List.length_cons] <;> wr_omega
         · have h1 : (i % 2 == j % 2) = false := beq_eq_false_iff_ne.mpr hpar
           have h2 : (j % 2 == i % 2) = false := beq_eq_false_iff_ne.mpr (Ne.symm hpar)
           simp only [h1, h2, Bool.false_and, Bool.false_eq_true, ↓reduceIte]
@@ -240,21 +240,21 @@ theorem elemWallEdgePairs_length_le_3QQ (Q : ℕ) :
       induction n with
       | zero => simp
       | succ n ih =>
-        have h2 : 2 * (n + 1) = 2 * n + 1 + 1 := by omega
+        have h2 : 2 * (n + 1) = 2 * n + 1 + 1 := by wr_omega
         rw [h2, List.range_succ, List.range_succ, List.filter_append, List.filter_append,
           List.length_append, List.length_append, ih]
         simp only [List.filter_cons, List.filter_nil]
-        have hm0 : (2 * n) % 2 = 0 := by omega
-        have hm1 : (2 * n + 1) % 2 = 1 := by omega
-        rcases (show p = 0 ∨ p = 1 by omega) with rfl | rfl <;> simp [hm0, hm1]
-    exact le_of_eq (hcnt Q (i % 2) (Nat.mod_lt i (by omega)))
+        have hm0 : (2 * n) % 2 = 0 := by wr_omega
+        have hm1 : (2 * n + 1) % 2 = 1 := by wr_omega
+        rcases (show p = 0 ∨ p = 1 by wr_omega) with rfl | rfl <;> simp [hm0, hm1]
+    exact le_of_eq (hcnt Q (i % 2) (Nat.mod_lt i (by wr_omega)))
   have hQ1 : Q * (2 * Q - 1) ≤ 2 * Q * Q := by
     have : 2 * Q - 1 ≤ 2 * Q := Nat.sub_le _ _
     calc Q * (2 * Q - 1) ≤ Q * (2 * Q) := Nat.mul_le_mul_left Q this
       _ = 2 * Q * Q := by ring
   have hQ2 : (Q - 1) * Q ≤ Q * Q := Nat.mul_le_mul_right Q (Nat.sub_le Q 1)
   have hQ3 : 2 * Q * Q + Q * Q = 3 * Q * Q := by ring
-  omega
+  wr_omega
 
 /-- Every vertex `u < 2 * Q * Q` has at most 3 incident edges in `elemWallEdgePairs Q`. -/
 theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
@@ -273,20 +273,20 @@ theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
       · refine List.Nodup.filterMap (fun j₁ j₂ p h1 h2 => ?_) List.nodup_range
         split_ifs at h1 <;> simp at h1; subst h1
         split_ifs at h2 <;> simp at h2
-        have := h2.1; dsimp [gridVertex] at this; omega
+        have := h2.1; dsimp [gridVertex] at this; wr_omega
       · refine List.Pairwise.imp_of_mem (fun {i₁ i₂} _ _ hne e he₁ he₂ => ?_) List.nodup_range
         rcases List.mem_filterMap.mp he₁ with ⟨j₁, hj₁, h1⟩
         rcases List.mem_filterMap.mp he₂ with ⟨j₂, hj₂, h2⟩
         split_ifs at h1; simp at h1; subst h1
         split_ifs at h2; simp at h2
-        exact hne (gridVertex_inj (by have := List.mem_range.mp hj₁; omega)
-          (by have := List.mem_range.mp hj₂; omega) h2.1.symm).1
+        exact hne (gridVertex_inj (by have := List.mem_range.mp hj₁; wr_omega)
+          (by have := List.mem_range.mp hj₂; wr_omega) h2.1.symm).1
     · rw [List.nodup_flatMap]
       refine ⟨fun i _ => ?_, ?_⟩
       · refine List.Nodup.filterMap (fun j₁ j₂ p h1 h2 => ?_) List.nodup_range
         split_ifs at h1 <;> simp at h1; subst h1
         split_ifs at h2 <;> simp at h2
-        have := h2.1; dsimp [gridVertex] at this; omega
+        have := h2.1; dsimp [gridVertex] at this; wr_omega
       · refine List.Pairwise.imp_of_mem (fun {i₁ i₂} _ _ hne e he₁ he₂ => ?_) List.nodup_range
         rcases List.mem_filterMap.mp he₁ with ⟨j₁, hj₁, h1⟩
         rcases List.mem_filterMap.mp he₂ with ⟨j₂, hj₂, h2⟩
@@ -302,7 +302,7 @@ theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
       split_ifs at h2; simp at h2
       have hfst := h2.1; have hsnd := h2.2
       dsimp [gridVertex] at hfst hsnd
-      rw [Nat.add_mul, one_mul] at hsnd; omega
+      rw [Nat.add_mul, one_mul] at hsnd; wr_omega
   let other : Fin (elemWallEdgePairs Q).length → ℕ := fun k =>
     if (elemWallEdgePairs Q)[k].1 = u then (elemWallEdgePairs Q)[k].2 else (elemWallEdgePairs Q)[k].1
   have hother_inj : Set.InjOn other (L.toFinset : Set (Fin (elemWallEdgePairs Q).length)) := by
@@ -319,10 +319,10 @@ theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
       simp only [Fin.getElem_fin] at hf1 hf2 heq hlt1 hlt2 ⊢
       rcases hf1 with h1 | h1 <;> rcases hf2 with h2 | h2
       · simp only [h1, h2, ↓reduceIte] at heq; exact Prod.ext (h1.trans h2.symm) heq
-      · simp only [h1, show ¬ (elemWallEdgePairs Q)[k₂.1].1 = u by omega, ↓reduceIte] at heq; omega
-      · simp only [show ¬ (elemWallEdgePairs Q)[k₁.1].1 = u by omega, h2, ↓reduceIte] at heq; omega
-      · simp only [show ¬ (elemWallEdgePairs Q)[k₁.1].1 = u by omega,
-          show ¬ (elemWallEdgePairs Q)[k₂.1].1 = u by omega, ↓reduceIte] at heq
+      · simp only [h1, show ¬ (elemWallEdgePairs Q)[k₂.1].1 = u by wr_omega, ↓reduceIte] at heq; wr_omega
+      · simp only [show ¬ (elemWallEdgePairs Q)[k₁.1].1 = u by wr_omega, h2, ↓reduceIte] at heq; wr_omega
+      · simp only [show ¬ (elemWallEdgePairs Q)[k₁.1].1 = u by wr_omega,
+          show ¬ (elemWallEdgePairs Q)[k₂.1].1 = u by wr_omega, ↓reduceIte] at heq
         exact Prod.ext heq (h1.trans h2.symm)
     exact Fin.ext ((List.Nodup.getElem_inj_iff hnd_pairs).mp hpair_eq)
   let i0 := u / (2 * Q); let j0 := u % (2 * Q)
@@ -340,9 +340,9 @@ theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
       rcases hf with hf1 | hf2
       · rw [h1] at hf1
         simp only [hf1, ↓reduceIte, target, Finset.mem_insert, Finset.mem_singleton]
-        right; left; rw [← hf1]; dsimp [gridVertex]; omega
+        right; left; rw [← hf1]; dsimp [gridVertex]; wr_omega
       · rw [h2] at hf2
-        have hne : gridVertex (2 * Q) i j ≠ u := by rw [← hf2]; dsimp [gridVertex]; omega
+        have hne : gridVertex (2 * Q) i j ≠ u := by rw [← hf2]; dsimp [gridVertex]; wr_omega
         simp only [hne, ↓reduceIte, target, Finset.mem_insert, Finset.mem_singleton]
         left; rw [← hf2]; rfl
     · have h1 : (elemWallEdgePairs Q)[k.1].1 = gridVertex (2 * Q) i j := congrArg Prod.fst heq
@@ -351,25 +351,25 @@ theorem elemWall_deg_le_three {Q : ℕ} (hQ : 2 ≤ Q) (u : ℕ) :
       rcases hf with hf1 | hf2
       · rw [h1] at hf1
         have hi0 : i0 = i := by
-          dsimp [i0]; rw [← hf1, gridVertex, Nat.mul_comm, Nat.mul_add_div (by omega),
-            Nat.div_eq_of_lt hj]; omega
+          dsimp [i0]; rw [← hf1, gridVertex, Nat.mul_comm, Nat.mul_add_div (by wr_omega),
+            Nat.div_eq_of_lt hj]; wr_omega
         have hj0 : j0 = j := by
           dsimp [j0]; rw [← hf1, gridVertex, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
         simp only [hf1, ↓reduceIte, target, Finset.mem_insert, Finset.mem_singleton]
         right; right; simp only [vnbr, hi0, hj0, hpar, ↓reduceIte]
-        rw [← hf1]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; omega
+        rw [← hf1]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; wr_omega
       · rw [h2] at hf2
         have hne : gridVertex (2 * Q) i j ≠ u := by
-          rw [← hf2]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; omega
+          rw [← hf2]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; wr_omega
         have hi0 : i0 = i + 1 := by
-          dsimp [i0]; rw [← hf2, gridVertex, Nat.mul_comm, Nat.mul_add_div (by omega),
+          dsimp [i0]; rw [← hf2, gridVertex, Nat.mul_comm, Nat.mul_add_div (by wr_omega),
             Nat.div_eq_of_lt hj, Nat.add_zero]
         have hj0 : j0 = j := by
           dsimp [j0]; rw [← hf2, gridVertex, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
-        have hpar_ne : i0 % 2 ≠ j0 % 2 := by rw [hi0, hj0]; omega
+        have hpar_ne : i0 % 2 ≠ j0 % 2 := by rw [hi0, hj0]; wr_omega
         simp only [hne, ↓reduceIte, target, Finset.mem_insert, Finset.mem_singleton]
         right; right; simp only [vnbr, hpar_ne, ↓reduceIte]
-        rw [← hf2]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; omega
+        rw [← hf2]; dsimp [gridVertex]; rw [Nat.add_mul, one_mul]; wr_omega
   rw [← List.toFinset_card_of_nodup ((List.nodup_finRange _).filter _),
     ← Finset.card_image_of_injOn hother_inj]
   calc (L.toFinset.image other).card ≤ target.card :=
@@ -390,8 +390,8 @@ theorem rowWitness_branch_tree_lt {J : Graph} (hJ : J.IsSimple) {Z : List ℕ} {
     (W_row.branchTrees.getD u []).length < (W_row.branches.getD u []).length := by
   classical
   have hbu := hW.2.2.2.1 u hu
-  set B := W_row.branches.getD u []
-  set T := W_row.branchTrees.getD u []
+  wr_set B := W_row.branches.getD u []
+  wr_set T := W_row.branchTrees.getD u []
   have htree := hbu.2.2.2.2.2
   have hne_sub : Nonempty {v : ℕ // v ∈ (B.toFinset : Set ℕ)} := htree.1.nonempty
   obtain ⟨⟨v0, hv0⟩⟩ := hne_sub
@@ -405,7 +405,7 @@ theorem rowWitness_branch_tree_lt {J : Graph} (hJ : J.IsSimple) {Z : List ℕ} {
   have hcard_E : G_T.edgeFinset.card + 1 = B.length := by
     have h := htree.card_edgeFinset
     change G_T.edgeFinset.card + 1 = Fintype.card {v : ℕ // v ∈ (B.toFinset : Set ℕ)} at h
-    omega
+    wr_omega
   let toEdge (eid : ℕ) (h : eid ∈ T.toFinset) : Sym2 {v : ℕ // v ∈ (B.toFinset : Set ℕ)} :=
     have he := hbu.2.2.2.2.1 eid (List.mem_toFinset.mp h)
     s(⟨(J.edges.getD eid (0, 0)).1, Finset.mem_coe.mpr he.2.1⟩,
@@ -443,7 +443,7 @@ theorem rowWitness_branch_tree_lt {J : Graph} (hJ : J.IsSimple) {Z : List ℕ} {
         simp only [h1, h2, ↓reduceDIte] at heq
         exact htoEdge_inj e1 h1 e2 h2 heq)
   rw [List.toFinset_card_of_nodup hbu.2.2.2.1] at hT_le
-  omega
+  wr_omega
 
 /-- The sum of branch sizes over any prefix `k ≤ R.graph.n` of a valid `RowWitness` is at most
 `J.n`. -/
@@ -501,7 +501,7 @@ theorem isBranchBfsTree_dist_eq_zero {J : Graph} {B : List ℕ} {r0 : ℕ}
   · intro hz
     by_contra hne
     have hstep := hT.2.2.2.2.2.2.2.2.2.2 x hx hne
-    omega
+    wr_omega
   · rintro rfl; exact hT.2.2.2.2.2.2.2.2.1
 
 /-- Walk upward along `parV` from `cur` until `stop cur = true` (or `fuel` runs out), returning
@@ -543,7 +543,7 @@ theorem bfsWalkUp_spec {J : Graph} {B : List ℕ} {r0 : ℕ}
   induction fuel with
   | zero =>
     intro cur hcur hdist
-    have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by omega)
+    have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by wr_omega)
     subst cur
     have hBr0 : B.getD r0 0 ∈ B := by
       rw [List.getD_eq_getElem _ _ hcur]; exact List.getElem_mem hcur
@@ -572,12 +572,12 @@ theorem bfsWalkUp_spec {J : Graph} {B : List ℕ} {r0 : ℕ}
     · have hst_f : stop cur = false := Bool.eq_false_iff.mpr hst
       have hne_r0 : cur ≠ r0 := fun h => hst (h ▸ hstop_r0)
       obtain ⟨hp_lt, hp_dist, he_lt, he_joins⟩ := hT.2.2.2.2.2.2.2.2.2.2 cur hcur hne_r0
-      have hrec := ih (parV.getD cur 0) hp_lt (by omega)
-      set r := bfsWalkUp parV parE stop fuel (parV.getD cur 0)
+      have hrec := ih (parV.getD cur 0) hp_lt (by wr_omega)
+      wr_set r := bfsWalkUp parV parE stop fuel (parV.getD cur 0)
       obtain ⟨hm_lt, hm_st, hm_dist, hr_ne, hr_hd, hr_last, hr_elen, hr_len, hr_rng, hr_gt,
         hr_nd, hr_Pin, hr_Pf, hr_Pl, hr_PB⟩ := hrec
       have hcur_not_r1 : cur ∉ r.1 := fun hmem => by
-        have := (hr_rng cur hmem).2.2; omega
+        have := (hr_rng cur hmem).2.2; wr_omega
       have hBcur_not_map : B.getD cur 0 ∉ r.1.map (B.getD · 0) := fun hmem => by
         rcases List.mem_map.mp hmem with ⟨x, hx, heq⟩
         have hx_lt := (hr_rng x hx).1
@@ -599,16 +599,16 @@ theorem bfsWalkUp_spec {J : Graph} {B : List ℕ} {r0 : ℕ}
         (⟨(cur :: r.1).map (B.getD · 0), parE.getD cur 0 :: r.2.1⟩ : Path).first = B.getD cur 0 ∧
         (⟨(cur :: r.1).map (B.getD · 0), parE.getD cur 0 :: r.2.1⟩ : Path).last = B.getD r.2.2 0 ∧
         ∀ v ∈ (cur :: r.1).map (B.getD · 0), v ∈ B.toFinset
-      refine ⟨hm_lt, hm_st, by omega, List.cons_ne_nil _ _, rfl, ?_, by simp [hr_elen],
-        by dsimp only [List.length_cons]; rw [hr_len]; omega, ?_, ?_, List.nodup_cons.mpr ⟨hcur_not_r1, hr_nd⟩, ?_, rfl, ?_, ?_⟩
+      refine ⟨hm_lt, hm_st, by wr_omega, List.cons_ne_nil _ _, rfl, ?_, by simp [hr_elen],
+        by dsimp only [List.length_cons]; rw [hr_len]; wr_omega, ?_, ?_, List.nodup_cons.mpr ⟨hcur_not_r1, hr_nd⟩, ?_, rfl, ?_, ?_⟩
       · simpa [ha_eq] using hr_last
       · intro x hx
         rcases List.mem_cons.mp hx with rfl | hx'
-        · exact ⟨hcur, by omega, le_rfl⟩
-        · have hx0 := hr_rng x hx'; exact ⟨hx0.1, hx0.2.1, by omega⟩
+        · exact ⟨hcur, by wr_omega, le_rfl⟩
+        · have hx0 := hr_rng x hx'; exact ⟨hx0.1, hx0.2.1, by wr_omega⟩
       · intro x hx hxm
         rcases List.mem_cons.mp hx with rfl | hx'
-        · exact ⟨hst_f, by omega⟩
+        · exact ⟨hst_f, by wr_omega⟩
         · exact hr_gt x hx' hxm
       · refine ⟨by simp, List.nodup_cons.mpr ⟨hBcur_not_map, hr_Pin.2.1⟩,
           by simp [hr_elen], ?_, ?_⟩
@@ -647,7 +647,7 @@ theorem bfsWalkUp_to_mem {J : Graph} {B : List ℕ} {r0 : ℕ}
   induction fuel1 with
   | zero =>
     intro cur hcur hdist m hm fuel2 hdist2
-    have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by omega)
+    have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by wr_omega)
     subst hcur0
     simp only [bfsWalkUp, List.mem_singleton] at hm
     subst hm
@@ -683,13 +683,13 @@ theorem bfsWalkUp_to_mem {J : Graph} {B : List ℕ} {r0 : ℕ}
       have hm_tail : m ∈ (bfsWalkUp parV parE stop1 fuel1 (parV.getD cur 0)).1 := by
         simp only [bfsWalkUp, hst1_f, Bool.false_eq_true, ↓reduceIte, List.mem_cons] at hm
         exact hm.resolve_left (Ne.symm hcm)
-      have hf2_pos : 1 ≤ fuel2 := by omega
-      obtain ⟨f2, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : fuel2 ≠ 0)
-      have hrec := ih (parV.getD cur 0) hp_lt (by omega) m hm_tail f2 (by omega)
+      have hf2_pos : 1 ≤ fuel2 := by wr_omega
+      obtain ⟨f2, rfl⟩ := Nat.exists_eq_succ_of_ne_zero (by wr_omega : fuel2 ≠ 0)
+      have hrec := ih (parV.getD cur 0) hp_lt (by wr_omega) m hm_tail f2 (by wr_omega)
       have hbeq_f : (cur == m) = false := beq_eq_false_iff_ne.mpr hcm
-      have hspec1 := bfsWalkUp_spec hT stop1 hstop1_r0 fuel1 (parV.getD cur 0) hp_lt (by omega)
+      have hspec1 := bfsWalkUp_spec hT stop1 hstop1_r0 fuel1 (parV.getD cur 0) hp_lt (by wr_omega)
       have hm_dist_lt : dist.getD m 0 < dist.getD cur 0 := by
-        have := (hspec1.2.2.2.2.2.2.2.2.1 m hm_tail).2.2; omega
+        have := (hspec1.2.2.2.2.2.2.2.2.1 m hm_tail).2.2; wr_omega
       simp only [bfsWalkUp, hst1_f, hbeq_f, Bool.false_eq_true, ↓reduceIte]
       refine ⟨hrec.1, fun x hx => ?_, fun x hx hxm => ?_⟩
       · rcases List.mem_cons.mp hx with rfl | hx'
@@ -729,8 +729,8 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
     (∀ v ∈ arm0.verts, v ∈ arm2.verts → v = B.getD m 0) ∧
     (∀ v ∈ arm1.verts, v ∈ arm2.verts → v = B.getD m 0) := by
   dsimp only
-  set w10 := bfsWalkUp parV parE (· == r0) B.length r1
-  set onP01 : ℕ → Bool := fun x => decide (x ∈ w10.1)
+  wr_set w10 := bfsWalkUp parV parE (· == r0) B.length r1
+  wr_set onP01 : ℕ → Bool := fun x => decide (x ∈ w10.1)
   have hs10 := bfsWalkUp_spec hT (· == r0) (by simp) B.length r1 hr1 hd1
   have hr0_in_w10 : r0 ∈ w10.1 := by
     have hlast_eq : w10.2.2 = r0 := beq_iff_eq.mp hs10.2.1
@@ -746,14 +746,14 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
         | cons y ys ih => exact ih y (by simp)
     rw [hgl hne]; exact List.getLast_mem hne
   have hon_r0 : onP01 r0 = true := by simp [onP01, hr0_in_w10]
-  set w2m := bfsWalkUp parV parE onP01 B.length r2
+  wr_set w2m := bfsWalkUp parV parE onP01 B.length r2
   have hs2m := bfsWalkUp_spec hT onP01 hon_r0 B.length r2 hr2 hd2
-  set m := w2m.2.2
+  wr_set m := w2m.2.2
   have hm_lt : m < B.length := hs2m.1
   have hm_in_w10 : m ∈ w10.1 := of_decide_eq_true hs2m.2.1
   have hm_dist : dist.getD m 0 ≤ B.length := by
-    have := (hs10.2.2.2.2.2.2.2.2.1 m hm_in_w10).2.2; omega
-  set w1m := bfsWalkUp parV parE (· == m) B.length r1
+    have := (hs10.2.2.2.2.2.2.2.2.1 m hm_in_w10).2.2; wr_omega
+  wr_set w1m := bfsWalkUp parV parE (· == m) B.length r1
   have h1m_to := bfsWalkUp_to_mem hT (· == r0) (by simp) B.length r1 hr1 hd1 m hm_in_w10 B.length hd1
   have hw1m_eq : w1m = bfsWalkUp parV parE (fun x => (x == m) || (x == r0)) B.length r1 := by
     have hgen : ∀ (fuel cur : ℕ), cur < B.length → dist.getD cur 0 ≤ fuel →
@@ -775,18 +775,18 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
               simp [bfsWalkUp, h1]
             have hgt0 := hgt cur hcur_mem hcm
             rw [h] at hgt0
-            have hz := hT.2.2.2.2.2.2.2.2.1; omega
+            have hz := hT.2.2.2.2.2.2.2.2.1; wr_omega
           have h1 : (cur == m) = false := beq_eq_false_iff_ne.mpr hcm
           have h2 : (cur == r0) = false := beq_eq_false_iff_ne.mpr hne_r0
           obtain ⟨hp_lt, hp_dist, _, _⟩ := hT.2.2.2.2.2.2.2.2.2.2 cur hcur hne_r0
           simp only [bfsWalkUp, h1, h2, Bool.or_false, Bool.false_eq_true, ↓reduceIte] at hreach hgt ⊢
-          have hrec := ih (parV.getD cur 0) hp_lt (by omega) hreach
+          have hrec := ih (parV.getD cur 0) hp_lt (by wr_omega) hreach
             (fun x hx hxm => hgt x (List.mem_cons_of_mem _ hx) hxm)
           rw [hrec]
     exact hgen B.length r1 hr1 hd1 h1m_to.1 h1m_to.2.2
   have hs1m_raw := bfsWalkUp_spec hT (fun x => (x == m) || (x == r0)) (by simp) B.length r1 hr1 hd1
   rw [← hw1m_eq] at hs1m_raw
-  set wm0 := bfsWalkUp parV parE (· == r0) B.length m
+  wr_set wm0 := bfsWalkUp parV parE (· == r0) B.length m
   have hsm0 := bfsWalkUp_spec hT (· == r0) (by simp) B.length m hm_lt hm_dist
   have hsm0_end : wm0.2.2 = r0 := beq_iff_eq.mp hsm0.2.1
   have hwm0_sub_w10 : ∀ x ∈ wm0.1, x ∈ w10.1 := by
@@ -799,7 +799,7 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
       induction fuel with
       | zero =>
         intro cur hcur hdist z hz f2 hf2 x hx
-        have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by omega)
+        have hcur0 : cur = r0 := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by wr_omega)
         subst cur
         simp only [bfsWalkUp, List.mem_singleton] at hz; subst z
         cases f2 with
@@ -820,20 +820,20 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
           rcases hz with hzc | hz'
           · subst z
             cases f2 with
-            | zero => have := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by omega); exact absurd this hcr
+            | zero => have := (isBranchBfsTree_dist_eq_zero hT hcur).mp (by wr_omega); exact absurd this hcr
             | succ f2 =>
               simp only [bfsWalkUp, hbf, Bool.false_eq_true, ↓reduceIte, List.mem_cons] at hx
               rcases hx with rfl | hx'
               · exact Or.inl rfl
               · right
                 have hp_mem : parV.getD cur 0 ∈ (bfsWalkUp parV parE (· == r0) fuel (parV.getD cur 0)).1 := by
-                  have hne := (bfsWalkUp_spec hT (· == r0) (by simp) fuel (parV.getD cur 0) hp_lt (by omega)).2.2.2.1
-                  have hhd := (bfsWalkUp_spec hT (· == r0) (by simp) fuel (parV.getD cur 0) hp_lt (by omega)).2.2.2.2.1
+                  have hne := (bfsWalkUp_spec hT (· == r0) (by simp) fuel (parV.getD cur 0) hp_lt (by wr_omega)).2.2.2.1
+                  have hhd := (bfsWalkUp_spec hT (· == r0) (by simp) fuel (parV.getD cur 0) hp_lt (by wr_omega)).2.2.2.2.1
                   cases h : (bfsWalkUp parV parE (· == r0) fuel (parV.getD cur 0)).1 with
                   | nil => exact absurd h hne
                   | cons a as => rw [h] at hhd; simp at hhd; subst a; exact List.mem_cons_self ..
-                exact ih (parV.getD cur 0) hp_lt (by omega) (parV.getD cur 0) hp_mem f2 (by omega) x hx'
-          · exact Or.inr (ih (parV.getD cur 0) hp_lt (by omega) z hz' f2 hf2 x hx)
+                exact ih (parV.getD cur 0) hp_lt (by wr_omega) (parV.getD cur 0) hp_mem f2 (by wr_omega) x hx'
+          · exact Or.inr (ih (parV.getD cur 0) hp_lt (by wr_omega) z hz' f2 hf2 x hx)
     exact hgen B.length r1 hr1 hd1 m hm_in_w10 B.length hm_dist
   have hwm0_lt : ∀ x ∈ wm0.1, x ≠ m → dist.getD x 0 < dist.getD m 0 := by
     intro x hx hxm
@@ -842,12 +842,12 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
     · have hlen : wm0.1.length = 1 := by
         have h1 := hsm0.2.2.2.2.2.2.2.1
         change wm0.1.length = dist.getD m 0 - dist.getD wm0.2.2 0 + 1 at h1
-        rw [hsm0_end, ← hmr] at h1; omega
+        rw [hsm0_end, ← hmr] at h1; wr_omega
       cases h : wm0.1 with
       | nil => exact absurd h hsm0.2.2.2.1
       | cons a as =>
         simp only [h, List.length_cons] at hlen
-        have has : as = [] := List.eq_nil_of_length_eq_zero (by omega)
+        have has : as = [] := List.eq_nil_of_length_eq_zero (by wr_omega)
         subst has
         have ha : a = m := by
           have h1 := hsm0.2.2.2.2.1
@@ -856,14 +856,14 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
         rw [h, List.mem_singleton] at hx; exact absurd (hx.trans ha) hxm
     · have hbf : (m == r0) = false := beq_eq_false_iff_ne.mpr hmr
       obtain ⟨hp_lt, hp_dist, _, _⟩ := hT.2.2.2.2.2.2.2.2.2.2 m hm_lt hmr
-      obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero (by omega : B.length ≠ 0)
-      have hspec_p := bfsWalkUp_spec hT (· == r0) (by simp) f (parV.getD m 0) hp_lt (by omega)
+      obtain ⟨f, hf⟩ := Nat.exists_eq_succ_of_ne_zero (by wr_omega : B.length ≠ 0)
+      have hspec_p := bfsWalkUp_spec hT (· == r0) (by simp) f (parV.getD m 0) hp_lt (by wr_omega)
       have hx' : x ∈ (bfsWalkUp parV parE (· == r0) f (parV.getD m 0)).1 := by
         have hwm : wm0 = bfsWalkUp parV parE (· == r0) (f + 1) m := by dsimp only [wm0]; rw [hf]
         rw [hwm] at hx
         simp only [bfsWalkUp, hbf, Bool.false_eq_true, ↓reduceIte, List.mem_cons] at hx
         exact hx.resolve_left hxm
-      have := (hspec_p.2.2.2.2.2.2.2.2.1 x hx').2.2; omega
+      have := (hspec_p.2.2.2.2.2.2.2.2.1 x hx').2.2; wr_omega
   -- Helper: recover unique local index from `v = B.getD x 0` (`x < B.length`).
   have hB_inj : ∀ x y, x < B.length → y < B.length → B.getD x 0 = B.getD y 0 → x = y := by
     intro x y hx hy heq
@@ -883,20 +883,20 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
     · intro i
       have hi : i.1 < P.edges.length := by simpa [reversePath] using i.2
       let k : ℕ := P.edges.length - 1 - i.1
-      have hk : k < P.edges.length := by omega
+      have hk : k < P.edges.length := by wr_omega
       obtain ⟨hlt, heE, hj⟩ := hP.2.2.2.2 ⟨k, hk⟩
       have hedge_eq : (reversePath P).edges[i] = P.edges[k]'hk := by
         change (reversePath P).edges[i.1]'i.2 = P.edges[k]'hk
         simp only [reversePath, List.getElem_reverse]; congr 1
       refine ⟨hedge_eq.symm ▸ hlt, hedge_eq.symm ▸ heE, ?_⟩
       have h1 : (reversePath P).verts.getD i.1 0 = P.verts.getD (k + 1) 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp [reversePath]; omega),
-          List.getD_eq_getElem _ _ (by omega)]
-        simp only [reversePath, List.getElem_reverse]; congr 1; omega
+        rw [List.getD_eq_getElem _ _ (by simp [reversePath]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
+        simp only [reversePath, List.getElem_reverse]; congr 1; wr_omega
       have h2 : (reversePath P).verts.getD (i.1 + 1) 0 = P.verts.getD k 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp [reversePath]; omega),
-          List.getD_eq_getElem _ _ (by omega)]
-        simp only [reversePath, List.getElem_reverse]; congr 1; omega
+        rw [List.getD_eq_getElem _ _ (by simp [reversePath]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
+        simp only [reversePath, List.getElem_reverse]; congr 1; wr_omega
       rw [h1, h2]
       have hjeq : J.edge ⟨(reversePath P).edges[i], hedge_eq.symm ▸ hlt⟩ = J.edge ⟨P.edges[k]'hk, hlt⟩ := by
         congr 1; exact Fin.ext hedge_eq
@@ -953,7 +953,7 @@ theorem bfs_deg3_arms_ok {J : Graph} {B : List ℕ} {r0 r1 r2 : ℕ}
     have hxm : x ≠ m := fun h => hne (by rw [h])
     have hlt := hwm0_lt x hx0 hxm
     have hgt := h1m_to.2.2 x hy1 hxm
-    omega
+    wr_omega
   · -- `arm0 ∩ arm2 = {B[m]}`: `arm0 ⊆ w10` (`onP01 = true`), `arm2 \ {m}` has `onP01 = false`.
     intro v hv0 hv2
     rcases List.mem_map.mp hv0 with ⟨x, hx0, rfl⟩
@@ -991,13 +991,13 @@ theorem isBranchBfsTree_dist_lt {J : Graph} {B : List ℕ} {r0 : ℕ}
     beq_iff_eq.mp hspec.2.1
   have hlen : (bfsWalkUp parV parE (· == r0) (dist.getD x 0) x).1.length = dist.getD x 0 + 1 := by
     have := hspec.2.2.2.2.2.2.2.1
-    rw [hend, hT.2.2.2.2.2.2.2.2.1] at this; omega
+    rw [hend, hT.2.2.2.2.2.2.2.2.1] at this; wr_omega
   have hnd := hspec.2.2.2.2.2.2.2.2.2.2.1
   have hsub : (bfsWalkUp parV parE (· == r0) (dist.getD x 0) x).1.toFinset ⊆ Finset.range B.length :=
     fun y hy => Finset.mem_range.mpr (hspec.2.2.2.2.2.2.2.2.1 y (List.mem_toFinset.mp hy)).1
   have hcard := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup hnd, Finset.card_range, hlen] at hcard
-  omega
+  wr_omega
 
 /-- If a BFS on the connected branch tree `((branchTreeGraph J T).induce B)` starting from `r0`
 finishes with every visited vertex's tree-neighbors also visited, then EVERY vertex `x < B.length`
@@ -1063,7 +1063,7 @@ theorem wallOfBranchArms_encode_length_le {J : Graph} {Z : List ℕ} {Q : ℕ} (
       ∀ v ∈ (arm2 k).verts, v ∈ (W_row.branches.getD (elemWallEdgePairs Q)[k].2 []).toFinset) :
     (wallOfBranchArms Q medOf joinId arm1 arm2).encode.length ≤ wallOutCap J.n Q := by
   have hRn : R.graph.n = (2 * Q) * (2 * Q) := by rw [hRg]; rfl
-  have h2QQ_le : 2 * Q * Q ≤ R.graph.n := by rw [hRn]; nlinarith
+  have h2QQ_le : 2 * Q * Q ≤ R.graph.n := by rw [hRn]; wr_nlinarith
   have hwE_le : (elemWallEdgePairs Q).length ≤ 3 * Q * Q := elemWallEdgePairs_length_le_3QQ Q
   have hsum_B : ∑ u ∈ Finset.range (2 * Q * Q), (W_row.branches.getD u []).length ≤ J.n :=
     rowWitness_sum_branches_le hW h2QQ_le
@@ -1170,7 +1170,7 @@ theorem wallOfBranchArms_encode_length_le {J : Graph} {Z : List ℕ} {Q : ℕ} (
       simp only [Path.encode, joinPaths, reversePath, encList, List.length_append,
         List.length_cons, List.length_reverse]
       dsimp only [k] at h1 h2
-      omega
+      wr_omega
     have hle := Finset.sum_le_sum fun i (_ : i ∈ Finset.univ) => hterm i
     refine hle.trans ?_
     have heq_s : ∑ i : Fin (List.finRange (elemWallEdgePairs Q).length).length,
@@ -1182,11 +1182,11 @@ theorem wallOfBranchArms_encode_length_le {J : Graph} {Z : List ℕ} {Q : ℕ} (
       simp [List.getElem_finRange]
     rw [Finset.sum_add_distrib, Finset.sum_const, Finset.card_univ, Fintype.card_fin,
       smul_eq_mul, Nat.mul_comm _ 2, ← Finset.mul_sum, heq_s, List.length_finRange]
-    omega
+    wr_omega
   rw [List.map_map]
   dsimp only [Function.comp_def]
   unfold wallOutCap
   have h8 : 8 * Q * Q = 2 * Q * Q + 2 * (3 * Q * Q) := by ring
-  omega
+  wr_omega
 
 end MinorDecomp

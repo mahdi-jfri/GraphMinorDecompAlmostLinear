@@ -163,10 +163,10 @@ public lemma lhRunSphArcSlotAssn_le_block (base lenC : ℕ) (arc : Path)
       Assn.block (base + lenC + 1 + arc.edges.length) (lenC - arc.edges.length) =
       Assn.block base (2 * lenC + 1) := by
     rw [lhRunSph_block_add_eq rfl,
-      show arc.verts.length + (lenC + 1 - arc.verts.length) = lenC + 1 by omega,
-      lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega)]
-    congr 1; omega
+      show arc.verts.length + (lenC + 1 - arc.verts.length) = lenC + 1 by wr_omega,
+      lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega)]
+    congr 1; wr_omega
   rw [← hall]; gcongr
 
 public lemma lhRunSphFourArcsAssn_le_block (pArcBuf lenC : ℕ) (ar : Path × Path × Path × Path)
@@ -176,7 +176,7 @@ public lemma lhRunSphFourArcsAssn_le_block (pArcBuf lenC : ℕ) (ar : Path × Pa
     (h4 : ar.2.2.2.verts.length ≤ lenC + 1 ∧ ar.2.2.2.edges.length ≤ lenC) :
     lhRunSphFourArcsAssn pArcBuf lenC ar ≤ Assn.block pArcBuf (4 * (2 * lenC + 1)) := by
   unfold lhRunSphFourArcsAssn
-  set s := 2 * lenC + 1
+  wr_set s := 2 * lenC + 1
   have b1 := lhRunSphArcSlotAssn_le_block pArcBuf lenC ar.1 h1.1 h1.2
   have b2 := lhRunSphArcSlotAssn_le_block (pArcBuf + s) lenC ar.2.1 h2.1 h2.2
   have b3 := lhRunSphArcSlotAssn_le_block (pArcBuf + 2 * s) lenC ar.2.2.1 h3.1 h3.2
@@ -184,9 +184,9 @@ public lemma lhRunSphFourArcsAssn_le_block (pArcBuf lenC : ℕ) (ar : Path × Pa
   have hall : Assn.block pArcBuf s * Assn.block (pArcBuf + s) s *
       Assn.block (pArcBuf + 2 * s) s * Assn.block (pArcBuf + 3 * s) s =
       Assn.block pArcBuf (4 * s) := by
-    rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega)]
-    congr 1; omega
+    rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega)]
+    congr 1; wr_omega
   rw [← hall]; dsimp only; gcongr
 
 private lemma lhRunSph_free_split_arcs (pArcBuf L : ℕ) :
@@ -199,17 +199,17 @@ private lemma lhRunSph_free_split_arcs (pArcBuf L : ℕ) :
   intro s
   have hslot : ∀ base : ℕ, Assn.free base s = Assn.free base (L + 1) * Assn.free (base + L + 1) L := by
     intro base
-    calc Assn.free base s = Assn.free base ((L + 1) + L) := by congr 1; dsimp only [s]; omega
+    calc Assn.free base s = Assn.free base ((L + 1) + L) := by congr 1; dsimp only [s]; wr_omega
       _ = Assn.free base (L + 1) * Assn.free (base + (L + 1)) L := lhRunSph_free_peel base (L + 1) L
       _ = _ := by rw [Nat.add_assoc]
   calc Assn.free pArcBuf (4 * s)
-      = Assn.free pArcBuf (s + (s + (s + s))) := by congr 1; omega
+      = Assn.free pArcBuf (s + (s + (s + s))) := by congr 1; wr_omega
     _ = Assn.free pArcBuf s * Assn.free (pArcBuf + s) s *
         Assn.free (pArcBuf + 2 * s) s * Assn.free (pArcBuf + 3 * s) s := by
           rw [lhRunSph_free_peel pArcBuf s, lhRunSph_free_peel (pArcBuf + s) s,
-            show pArcBuf + s + s = pArcBuf + 2 * s by omega,
+            show pArcBuf + s + s = pArcBuf + 2 * s by wr_omega,
             lhRunSph_free_peel (pArcBuf + 2 * s) s,
-            show pArcBuf + 2 * s + s = pArcBuf + 3 * s by omega]
+            show pArcBuf + 2 * s + s = pArcBuf + 3 * s by wr_omega]
           ac_rfl
     _ = _ := by rw [hslot pArcBuf, hslot (pArcBuf + s), hslot (pArcBuf + 2 * s),
         hslot (pArcBuf + 3 * s)]; ac_rfl
@@ -227,29 +227,29 @@ public theorem lhRunSphFourArcs_meets {w : ℕ} {p : Program} {fn arc6P : ℕ}
   obtain ⟨hEL, hPos, hC8, hCMem, hCLt, hpCV, hpCE, hpCont, hpAv, hpArcBuf, hpLens, hw2L⟩ := hVal
   change conts.length = 8 at hC8
   dsimp only [lhRunSphFourArcsCost] at *
-  set L := C.verts.length
-  set s := 2 * L + 1
+  wr_set L := C.verts.length
+  wr_set s := 2 * L + 1
   sep_apply lhRunSph_free_split_arcs pArcBuf L
   sep_apply (show Assn.free pAv 6 = Assn.list pAv [0, 0, 0, 0, 0, 0] by rfl)
   sep_apply (show Assn.free pLens 4 = Assn.list pLens [0, 0, 0, 0] by rfl)
   iterate 9 sep_step
-  have hg : ∀ j (hj : j < 8), conts[j]'(by omega) = conts.getD j 0 := fun j hj =>
-    (List.getD_eq_getElem _ _ (by omega)).symm
-  simp only [hg 0 (by omega), hg 1 (by omega), hg 2 (by omega), hg 3 (by omega),
-    hg 4 (by omega), hg 5 (by omega), hg 6 (by omega), hg 7 (by omega)] at *
+  have hg : ∀ j (hj : j < 8), conts[j]'(by wr_omega) = conts.getD j 0 := fun j hj =>
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  simp only [hg 0 (by wr_omega), hg 1 (by wr_omega), hg 2 (by wr_omega), hg 3 (by wr_omega),
+    hg 4 (by wr_omega), hg 5 (by wr_omega), hg 6 (by wr_omega), hg 7 (by wr_omega)] at *
   subst_vars
-  set xAa := conts.getD 0 0; set xAb := conts.getD 1 0
-  set xBa := conts.getD 2 0; set xBb := conts.getD 3 0
-  set yAa := conts.getD 4 0; set yAb := conts.getD 5 0
-  set yBa := conts.getD 6 0; set yBb := conts.getD 7 0
-  have hxAaM : xAa ∈ C.verts := hCMem 0 (by omega)
-  have hxAbM : xAb ∈ C.verts := hCMem 1 (by omega)
-  have hxBaM : xBa ∈ C.verts := hCMem 2 (by omega)
-  have hxBbM : xBb ∈ C.verts := hCMem 3 (by omega)
-  have hyAaM : yAa ∈ C.verts := hCMem 4 (by omega)
-  have hyAbM : yAb ∈ C.verts := hCMem 5 (by omega)
-  have hyBaM : yBa ∈ C.verts := hCMem 6 (by omega)
-  have hyBbM : yBb ∈ C.verts := hCMem 7 (by omega)
+  wr_set xAa := conts.getD 0 0; wr_set xAb := conts.getD 1 0
+  wr_set xBa := conts.getD 2 0; wr_set xBb := conts.getD 3 0
+  wr_set yAa := conts.getD 4 0; wr_set yAb := conts.getD 5 0
+  wr_set yBa := conts.getD 6 0; wr_set yBb := conts.getD 7 0
+  have hxAaM : xAa ∈ C.verts := hCMem 0 (by wr_omega)
+  have hxAbM : xAb ∈ C.verts := hCMem 1 (by wr_omega)
+  have hxBaM : xBa ∈ C.verts := hCMem 2 (by wr_omega)
+  have hxBbM : xBb ∈ C.verts := hCMem 3 (by wr_omega)
+  have hyAaM : yAa ∈ C.verts := hCMem 4 (by wr_omega)
+  have hyAbM : yAb ∈ C.verts := hCMem 5 (by wr_omega)
+  have hyBaM : yBa ∈ C.verts := hCMem 6 (by wr_omega)
+  have hyBbM : yBb ∈ C.verts := hCMem 7 (by wr_omega)
   -- Arc 0
   iterate 6 sep_step
   sep_apply (show Assn.list pAv _ = Assn.list pAv [xAa, xBb, yAa, yAb, yBa, yBb] by rfl)
@@ -272,7 +272,7 @@ public theorem lhRunSphFourArcs_meets {w : ℕ} {p : Program} {fn arc6P : ℕ}
   sep_step
   sep_apply (Assn.list_le_block rfl :
     Assn.list pAv [xAb, xBa, xBb, yAa, yAb, yBb] ≤ Assn.block pAv 6)
-  set ar := lhRunSphFourArcsOut C conts
+  wr_set ar := lhRunSphFourArcsOut C conts
   let a0 := lcCycleArcAvoiding C xAb xBa [xAa, xBb, yAa, yAb, yBa, yBb]
   let a1 := lcCycleArcAvoiding C xBb yAb [xAa, xAb, xBa, yAa, yBa, yBb]
   let a2 := lcCycleArcAvoiding C yAa yBb [xAa, xAb, xBa, xBb, yAb, yBa]
@@ -305,7 +305,20 @@ public theorem lhRunSphFourArcs_meets {w : ℕ} {p : Program} {fn arc6P : ℕ}
       lhRunSphArcSlotAssn (pArcBuf + 2 * s) L ar.2.2.1 *
       lhRunSphArcSlotAssn (pArcBuf + 3 * s) L ar.2.2.2 =
       lhRunSphFourArcsAssn pArcBuf L ar from rfl)
+  -- expose arc length facts for the unfolded output tuple
+  have ha0e : (lhRunSphFourArcsOut C conts).1.edges.length + 1 =
+      (lhRunSphFourArcsOut C conts).1.verts.length := by assumption
+  have ha0l : (lhRunSphFourArcsOut C conts).1.edges.length ≤ C.verts.length := by assumption
+  have ha1e : (lhRunSphFourArcsOut C conts).2.1.edges.length + 1 =
+      (lhRunSphFourArcsOut C conts).2.1.verts.length := by assumption
+  have ha1l : (lhRunSphFourArcsOut C conts).2.1.edges.length ≤ C.verts.length := by assumption
+  have ha2e : (lhRunSphFourArcsOut C conts).2.2.1.edges.length + 1 =
+      (lhRunSphFourArcsOut C conts).2.2.1.verts.length := by assumption
+  have ha2l : (lhRunSphFourArcsOut C conts).2.2.1.edges.length ≤ C.verts.length := by assumption
+  have ha3e : (lhRunSphFourArcsOut C conts).2.2.2.edges.length + 1 =
+      (lhRunSphFourArcsOut C conts).2.2.2.verts.length := by assumption
+  have ha3l : (lhRunSphFourArcsOut C conts).2.2.2.edges.length ≤ C.verts.length := by assumption
   sep_step
-  dsimp only [lhRunCycleArc6Cost] at *; omega
+  dsimp only [lhRunCycleArc6Cost] at *; wr_omega
 
 end MinorDecomp

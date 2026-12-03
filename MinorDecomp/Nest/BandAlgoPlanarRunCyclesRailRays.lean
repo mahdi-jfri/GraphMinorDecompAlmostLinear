@@ -148,7 +148,7 @@ public theorem lpRunCyclesRailRays_meets {w : ℕ} {p : Program} {fn rayP railP 
   simp only [LpRunCycIn.bX, LpRunCycIn.bY, LpRunCycIn.ray, LpRunCycIn.rayV, LpRunCycIn.rayE,
     LpRunCycIn.jX, LpRunCycIn.jY] at *
   have hmaskL : (y.x.mask y.i).length = y.x.gn := by simp [LpRunCycIn.mask, markListMask]
-  have hcylL : y.x.cylPs.length < 2 ^ w := by have := encParts_length y.x.cylPs; omega
+  have hcylL : y.x.cylPs.length < 2 ^ w := by have := encParts_length y.x.cylPs; wr_omega
   sep_apply (lp_free_split (h := b + 4 * y.cap)
     (k := (y.x.rails.getD y.k ⟨[], []⟩).verts.length) (n := y.cap) hrv)
   sep_apply (lp_free_split (h := b + 5 * y.cap)

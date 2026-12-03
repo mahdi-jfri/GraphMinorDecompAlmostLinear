@@ -62,7 +62,7 @@ theorem cell_encode_layout (C : Cell) (a : ℕ) :
 theorem cell_encode_length (C : Cell) :
     C.encode.length = C.ports.length + C.verts.length + C.edges.length + 4 := by
   simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- A cell contributes one membership bit even if it contains the same ID more than once. -/
 theorem checkedCellMember_meets {w : ℕ} {p : Program} {f findWord : ℕ}

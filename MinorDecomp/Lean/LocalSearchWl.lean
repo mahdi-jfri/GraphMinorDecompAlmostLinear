@@ -44,32 +44,32 @@ lemma lsLoopCost_le {S : HGState} {A : List ℕ} {H : Graph} {β k B : ℕ}
     lsLoopCost S A H β k ≤ (min β k + β) * (min β k * (B + 60) + 70) + 40 := by
   unfold lsLoopCost lsLoopStep lsRowCost lsRowStep
   have h1 : min β k * (lsCoreCost S A H β + 60) ≤ min β k * (B + 60) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have h2 : (min β k + β) * (min β k * (lsCoreCost S A H β + 60) + 30 + 40) ≤
-      (min β k + β) * (min β k * (B + 60) + 70) := Nat.mul_le_mul_left _ (by omega)
-  omega
+      (min β k + β) * (min β k * (B + 60) + 70) := Nat.mul_le_mul_left _ (by wr_omega)
+  wr_omega
 
 /-- Lemma 7.2 costs at most `4 (λ(A) + 1)²` times Lemma 7.1. -/
 lemma lsWlCost_le (G : HGraph ℕ ℕ) (A : List ℕ) (k : ℕ) :
     lsWlCost G A k ≤ 4 * (G.lam A.toFinset + 1) * (G.lam A.toFinset + 1) * lsBipCost G A := by
   unfold lsWlCost
-  set β := G.lam A.toFinset
-  set X := lsBipCost G A
+  wr_set β := G.lam A.toFinset
+  wr_set X := lsBipCost G A
   have hX : lsWlCoreBound G A + 60 ≤ X := by
-    simp only [X, lsBipCost, lsWlCoreBound]; omega
+    simp only [X, lsBipCost, lsWlCoreBound]; wr_omega
   have hX2 : 350 * lsCliqWork G A + 1500 * lsSumInc G A + 2000 ≤ X := by
-    simp only [X, lsBipCost]; omega
+    simp only [X, lsBipCost]; wr_omega
   have hm : min β k ≤ β := min_le_left _ _
   have h1 : min β k * (lsWlCoreBound G A + 60) + 70 ≤ (β + 1) * X := by
     have := Nat.mul_le_mul hm hX
     have e : (β + 1) * X = β * X + X := by ring
-    omega
+    wr_omega
   have h2 : (min β k + β) * (min β k * (lsWlCoreBound G A + 60) + 70) ≤
-      (2 * (β + 1)) * ((β + 1) * X) := Nat.mul_le_mul (by omega) h1
+      (2 * (β + 1)) * ((β + 1) * X) := Nat.mul_le_mul (by wr_omega) h1
   have e2 : (2 * (β + 1)) * ((β + 1) * X) = 2 * ((β + 1) * (β + 1) * X) := by ring
   have e4 : 4 * (β + 1) * (β + 1) * X = 4 * ((β + 1) * (β + 1) * X) := by ring
   have hP : X ≤ (β + 1) * (β + 1) * X := Nat.le_mul_of_pos_left _ (by positivity)
-  omega
+  wr_omega
 
 /-! ## The program -/
 
@@ -159,12 +159,12 @@ theorem lsWl_meets {w : ℕ} {p : Program} {f prepP loopP clearP : ℕ}
   have hmle : (lsPrimalGraph S vMark A vLen).m ≤ lsSumSq S.toHGraph A := hout.m_le
   have hfsv : Flow.flowSpace vLen = 14 * vLen + 5 := rfl
   have hfit : h2 + bdLen + bdLen + vLen + vLen + vLen + vLen + (14 * vLen + 5) < 2 ^ w := by
-    rw [hh2]; omega
+    rw [hh2]; wr_omega
   have hrepl : (List.replicate vLen 0).length = (lsPrimalGraph S vMark A vLen).n := by
     simp [lsPrimalGraph_n]
   have hreplD : (List.replicate bdLen 0).length = (lsBdNums vMark bdOut' bdLen).length := by
     simp [hIlen]
-  have hI1 : (lsBdNums vMark bdOut' bdLen).length + 1 < 2 ^ w := by omega
+  have hI1 : (lsBdNums vMark bdOut' bdLen).length + 1 < 2 ^ w := by wr_omega
   have hhf : h2 + bdLen + bdLen + vLen + vLen + vLen + vLen +
       Flow.flowSpace (lsPrimalGraph S vMark A vLen).n < 2 ^ w := hfit
   have hvlt : ∀ v ∈ vOut'.take vLen, v < S.capV := fun v hv =>
@@ -178,7 +178,7 @@ theorem lsWl_meets {w : ℕ} {p : Program} {f prepP loopP clearP : ℕ}
   have hcore : lsCoreCost S A (lsPrimalGraph S vMark A vLen) bdLen ≤ lsWlCoreBound S.toHGraph A := by
     unfold lsCoreCost lsWlCoreBound
     rw [hlam, lsPrimalGraph_n]
-    omega
+    wr_omega
   have hlc := lsLoopCost_le (k := k) hcore
   have hcost : (lsWlCost S.toHGraph A k : ℤ) - (350 * lsCliqWork S.toHGraph A +
       40 * lsSumInc S.toHGraph A + 900 : ℕ) - 200 -
@@ -189,14 +189,14 @@ theorem lsWl_meets {w : ℕ} {p : Program} {f prepP loopP clearP : ℕ}
         lsWlCost S.toHGraph A k := by
       unfold lsWlCost
       rw [hlam]
-      omega
+      wr_omega
     rw [hIlen]
-    omega
+    wr_omega
   have hβI : (lsBdNums vMark bdOut' bdLen).length = S.toHGraph.lam A.toFinset := by
     rw [hIlen, hlam]
   have hI2 : (lsBdNums vMark bdOut' bdLen).length + (lsBdNums vMark bdOut' bdLen).length + 1 <
       2 ^ w := by
-    rw [hIlen]; unfold lsSumInc at hvL; omega
+    rw [hIlen]; unfold lsSumInc at hvL; wr_omega
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   rw [show Flow.flowSpace vLen = Flow.flowSpace (lsPrimalGraph S vMark A vLen).n from rfl]
   sep_step from ((⟨L, S, vMark, A, lsPrimalGraph S vMark A vLen, lsBdNums vMark bdOut' bdLen,

@@ -40,10 +40,10 @@ theorem letter_idxOf_rotate_idxOf {L : List ℕ} (hL : L.Nodup) {v w : ℕ} (hv 
   have hvl : L.idxOf v < L.length := List.idxOf_lt_length_iff.mpr hv
   rw [CyclicSublist.idxOf_rotate hL _ hv, Nat.mod_eq_of_lt hwl]
   split_ifs with h
-  · rw [show L.idxOf v + (L.length - L.idxOf w) = L.idxOf v - L.idxOf w + L.length by omega,
-      Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-  · rw [Nat.mod_eq_of_lt (by omega)]
-    omega
+  · rw [show L.idxOf v + (L.length - L.idxOf w) = L.idxOf v - L.idxOf w + L.length by wr_omega,
+      Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+  · rw [Nat.mod_eq_of_lt (by wr_omega)]
+    wr_omega
 
 /-- Turning a list to start at `w` is turning it to start at `w₀` and then at `w`. -/
 theorem letter_rotate_idxOf_trans {L : List ℕ} (hL : L.Nodup) {w₀ w : ℕ} (hw₀ : w₀ ∈ L)
@@ -53,11 +53,11 @@ theorem letter_rotate_idxOf_trans {L : List ℕ} (hL : L.Nodup) {w₀ w : ℕ} (
   rw [List.rotate_rotate, letter_idxOf_rotate_idxOf hL hw hw₀]
   by_cases h : L.idxOf w₀ ≤ L.idxOf w
   · simp only [h, ↓reduceIte]
-    rw [show L.idxOf w₀ + (L.idxOf w - L.idxOf w₀) = L.idxOf w by omega]
+    rw [show L.idxOf w₀ + (L.idxOf w - L.idxOf w₀) = L.idxOf w by wr_omega]
   · have h1 := List.rotate_mod L (L.idxOf w + L.length)
     rw [Nat.add_mod_right, List.rotate_mod] at h1
     simp only [h, ↓reduceIte]
-    rw [show L.idxOf w₀ + (L.idxOf w + L.length - L.idxOf w₀) = L.idxOf w + L.length by omega]
+    rw [show L.idxOf w₀ + (L.idxOf w + L.length - L.idxOf w₀) = L.idxOf w + L.length by wr_omega]
     exact h1
 
 /-- A turn of a list without repeats is the turn that starts at its head. -/
@@ -66,8 +66,8 @@ theorem letter_rotate_eq_of_head {L : List ℕ} (hL : L.Nodup) {k x : ℕ} {rest
   have hpos : 0 < L.length := by
     have := congrArg List.length h
     simp only [List.length_rotate, List.length_cons] at this
-    omega
-  have h1 : (L.rotate k)[0]'(by simp only [List.length_rotate]; omega) = x := by
+    wr_omega
+  have h1 : (L.rotate k)[0]'(by simp only [List.length_rotate]; wr_omega) = x := by
     rw [List.getElem_of_eq h]
     rfl
   rw [List.getElem_rotate] at h1
@@ -84,15 +84,15 @@ theorem letter_mem_slice {L : List ℕ} (hL : L.Nodup) (a m v : ℕ) :
     obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hv
     simp only [List.length_take, List.length_drop] at hj
     rw [List.getElem_take, List.getElem_drop]
-    have hlt : a + j < L.length := by omega
+    have hlt : a + j < L.length := by wr_omega
     rw [hL.idxOf_getElem _ hlt]
-    exact ⟨List.getElem_mem _, by omega, by omega⟩
+    exact ⟨List.getElem_mem _, by wr_omega, by wr_omega⟩
   · rintro ⟨hv, h1, h2⟩
     have hi := List.idxOf_lt_length_iff.mpr hv
     apply List.mem_iff_getElem.mpr
-    refine ⟨L.idxOf v - a, by simp only [List.length_take, List.length_drop]; omega, ?_⟩
+    refine ⟨L.idxOf v - a, by simp only [List.length_take, List.length_drop]; wr_omega, ?_⟩
     rw [List.getElem_take, List.getElem_drop]
-    simp only [show a + (L.idxOf v - a) = L.idxOf v by omega, List.getElem_idxOf]
+    simp only [show a + (L.idxOf v - a) = L.idxOf v by wr_omega, List.getElem_idxOf]
 
 /-- In `P ++ G ++ Q` without repeats, `G` holds the elements whose place is in its range. -/
 theorem letter_mem_mid {L P G Q : List ℕ} (hL : L.Nodup) (hLeq : L = P ++ G ++ Q) (v : ℕ) :
@@ -117,12 +117,12 @@ theorem letter_mem_out {L P G Q : List ℕ} (hL : L.Nodup) (hLeq : L = P ++ G ++
   rw [letter_mem_slice hL, letter_mem_slice hL]
   constructor
   · rintro (⟨h1, -, h2⟩ | ⟨h1, h2, -⟩)
-    · exact ⟨h1, Or.inl (by omega)⟩
+    · exact ⟨h1, Or.inl (by wr_omega)⟩
     · exact ⟨h1, Or.inr h2⟩
   · rintro ⟨h1, h2 | h2⟩
-    · exact Or.inl ⟨h1, by omega, by omega⟩
+    · exact Or.inl ⟨h1, by wr_omega, by wr_omega⟩
     · have := List.idxOf_lt_length_iff.mpr h1
-      exact Or.inr ⟨h1, h2, by omega⟩
+      exact Or.inr ⟨h1, h2, by wr_omega⟩
 
 /-- **A block inside a segment.** Let `L` read `P`, then `G`, then `Q`, without repeats, and let a
 turn of `L` start with a block `Bl` whose two ends lie in `G`. If some element of `P` or `Q` is
@@ -137,29 +137,29 @@ theorem letter_infix_of_rotate {L P G Q Bl R : List ℕ} (hL : L.Nodup) (hLeq : 
   have hmn : Bl.length ≤ L.length := by
     have := congrArg List.length hrot
     simp only [List.length_rotate, List.length_append] at this
-    omega
+    wr_omega
   have hm2 : Bl.length = M.length + 2 := by rw [hBl]; simp
-  have hn : 0 < L.length := by omega
+  have hn : 0 < L.length := by wr_omega
   -- The block, read off the list.
   have hBj : ∀ j (hj : j < Bl.length),
       Bl[j] = L[(j + k % L.length) % L.length]'(Nat.mod_lt _ hn) := by
     intro j hj
-    have h1 := List.getElem_of_eq hrot (i := j) (by simp only [List.length_rotate]; omega)
+    have h1 := List.getElem_of_eq hrot (i := j) (by simp only [List.length_rotate]; wr_omega)
     rw [List.getElem_rotate, List.getElem_append_left hj] at h1
     rw [← h1]
     simp only [Nat.add_mod_mod]
   have hk : k % L.length < L.length := Nat.mod_lt _ hn
-  have ha0 : a = Bl[0]'(by omega) := by simp [hBl]
-  have hb0 : b = Bl[Bl.length - 1]'(by omega) := by
+  have ha0 : a = Bl[0]'(by wr_omega) := by simp [hBl]
+  have hb0 : b = Bl[Bl.length - 1]'(by wr_omega) := by
     simp only [hBl, List.length_cons, List.length_append]
     rw [List.getElem_cons (by simp)]
     simp
   have hia : L.idxOf a = k % L.length := by
-    rw [ha0, hBj 0 (by omega)]
+    rw [ha0, hBj 0 (by wr_omega)]
     simp only [Nat.zero_add, Nat.mod_mod]
     exact hL.idxOf_getElem _ _
   have hib : L.idxOf b = (Bl.length - 1 + k % L.length) % L.length := by
-    rw [hb0, hBj _ (by omega)]
+    rw [hb0, hBj _ (by wr_omega)]
     exact hL.idxOf_getElem _ _
   have haG := (letter_mem_mid hL hLeq a).mp ha
   have hbG := (letter_mem_mid hL hLeq b).mp hb
@@ -171,18 +171,18 @@ theorem letter_infix_of_rotate {L P G Q Bl R : List ℕ} (hL : L.Nodup) (hLeq : 
     let d := k % L.length - P.length
     refine ⟨G.take d, (G.drop d).drop Bl.length, ?_⟩
     have hBl' : Bl = (G.drop d).take Bl.length := by
-      apply List.ext_getElem (by simp only [List.length_take, List.length_drop]; omega)
+      apply List.ext_getElem (by simp only [List.length_take, List.length_drop]; wr_omega)
       intro j h1 h2
       rw [hBj j h1, List.getElem_take, List.getElem_drop]
-      have hG : G[d + j]'(by omega) = L[P.length + (d + j)]'(by omega) := by
+      have hG : G[d + j]'(by wr_omega) = L[P.length + (d + j)]'(by wr_omega) := by
         simp only [hLeq, List.append_assoc]
-        rw [List.getElem_append_right (by omega), List.getElem_append_left (by omega)]
+        rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by wr_omega)]
         congr 1
-        omega
+        wr_omega
       rw [hG]
       congr 1
-      rw [Nat.mod_eq_of_lt (by omega)]
-      omega
+      rw [Nat.mod_eq_of_lt (by wr_omega)]
+      wr_omega
     have e1 : G = G.take d ++ ((G.drop d).take Bl.length ++ (G.drop d).drop Bl.length) := by
       rw [List.take_append_drop, List.take_append_drop]
     rw [← hBl'] at e1
@@ -192,7 +192,7 @@ theorem letter_infix_of_rotate {L P G Q Bl R : List ℕ} (hL : L.Nodup) (hLeq : 
     apply hxB
     have hib' : (Bl.length - 1 + k % L.length) % L.length =
         Bl.length - 1 + k % L.length - L.length := by
-      rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
     rw [hib'] at hbG
     obtain ⟨hxL, hxo⟩ := (letter_mem_out hL hLeq x).mp hx
     have hix := List.idxOf_lt_length_iff.mpr hxL
@@ -203,11 +203,11 @@ theorem letter_infix_of_rotate {L P G Q Bl R : List ℕ} (hL : L.Nodup) (hLeq : 
       simp only [hjx, List.getElem_idxOf] at this
       exact this ▸ List.getElem_mem hj
     rcases hxo with h | h
-    · refine hmem (L.idxOf x + L.length - k % L.length) (by omega) ?_
-      rw [show L.idxOf x + L.length - k % L.length + k % L.length = L.idxOf x + L.length by omega,
+    · refine hmem (L.idxOf x + L.length - k % L.length) (by wr_omega) ?_
+      rw [show L.idxOf x + L.length - k % L.length + k % L.length = L.idxOf x + L.length by wr_omega,
         Nat.add_mod_right, Nat.mod_eq_of_lt hix]
-    · refine hmem (L.idxOf x - k % L.length) (by omega) ?_
-      rw [show L.idxOf x - k % L.length + k % L.length = L.idxOf x by omega,
+    · refine hmem (L.idxOf x - k % L.length) (by wr_omega) ?_
+      rw [show L.idxOf x - k % L.length + k % L.length = L.idxOf x by wr_omega,
         Nat.mod_eq_of_lt hix]
 
 /-- Three places in increasing order give a sublist of length three. -/
@@ -221,11 +221,11 @@ theorem letter_sublist3 {M : List ℕ} {a b c : ℕ} {i0 i1 i2 : ℕ} (h0 : i0 <
         rw [← hMx, ← List.drop_eq_getElem_cons hk, List.take_append_drop]
       rw [hsp]
       exact (List.Sublist.cons_cons x htl).trans (List.sublist_append_right _ _)
-  refine h1d h0 e0 (h1d (k := i1 - (i0 + 1)) (by rw [List.length_drop]; omega)
-      (by rw [List.getElem_drop]; convert e1 using 2; omega) ?_)
+  refine h1d h0 e0 (h1d (k := i1 - (i0 + 1)) (by rw [List.length_drop]; wr_omega)
+      (by rw [List.getElem_drop]; convert e1 using 2; wr_omega) ?_)
   rw [List.drop_drop]
-  exact h1d (k := i2 - (i1 + 1)) (by rw [List.length_drop]; omega)
-    (by rw [List.getElem_drop]; convert e2 using 2; omega) (List.nil_sublist _)
+  exact h1d (k := i2 - (i1 + 1)) (by rw [List.length_drop]; wr_omega)
+    (by rw [List.getElem_drop]; convert e2 using 2; wr_omega) (List.nil_sublist _)
 
 end Lists
 
@@ -262,14 +262,14 @@ theorem letter_LΩ_lt (rc : RingCropData T hR arcChoice hN g) {K : ℕ} (all : F
   obtain ⟨q1, hq1_lo, hq1_hi, hq1_lt, hq1_eq⟩ := (hcont t₁ v₁).mp ⟨hv₁, htr_sub _ hv₁Ω⟩
   obtain ⟨q2, hq2_lo, -, hq2_lt, hq2_eq⟩ := (hcont t₂ v₂).mp ⟨hv₂, htr_sub _ hv₂Ω⟩
   have h3 := letter_sublist3 hq0_lt hq1_lt hq2_lt
-    (by have := hhi t₀ t₁ h01; omega) (by have := hhi t₁ t₂ h12; omega) hq0_eq hq1_eq hq2_eq
+    (by have := hhi t₀ t₁ h01; wr_omega) (by have := hhi t₁ t₂ h12; wr_omega) hq0_eq hq1_eq hq2_eq
   have hcyc := cyclicSublist_of_subset hCori_nd ⟨rot, h3⟩ rc.hΩ_cyc (by
     intro w hw
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hw
     rcases hw with rfl | rfl | rfl
     exacts [hv₀Ω, hv₁Ω, hv₂Ω])
   exact Wall.sublist_idxOf_lt (cyclicSublist_rotate_head rc.hΩ_nd hcyc).1
-    (List.nodup_rotate.mpr rc.hΩ_nd) (i := 1) (j := 2) (by simp) (by simp) (by omega)
+    (List.nodup_rotate.mpr rc.hΩ_nd) (i := 1) (j := 2) (by simp) (by simp) (by wr_omega)
 
 /-- The boundary `X` of a planar family on `Ω_g`: turned to start at the restriction point of its
 first `X` radial path, `Ω_g` up to the restriction point of its last `X` radial path
@@ -278,12 +278,12 @@ first `X` radial path, `Ω_g` up to the restriction point of its last `X` radial
 def letterPlanarX (rc : RingCropData T hR arcChoice hN g) {mP : ℕ} (hmP : 2 ≤ mP)
     (radX₀ : Fin mP → Path) (bX0 : Fin mP → ℕ) (hbX0 : ∀ i, bX0 i + 1 < (radX₀ i).verts.length) :
     List ℕ :=
-  (rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by omega⟩).verts[bX0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt
-      (hbX0 ⟨0, by omega⟩))))).take
-    ((rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by omega⟩).verts[bX0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt
-      (hbX0 ⟨0, by omega⟩))))).idxOf
-      ((radX₀ ⟨mP - 1, by omega⟩).verts[bX0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-        (hbX0 ⟨mP - 1, by omega⟩))) + 1)
+  (rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by wr_omega⟩).verts[bX0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt
+      (hbX0 ⟨0, by wr_omega⟩))))).take
+    ((rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by wr_omega⟩).verts[bX0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt
+      (hbX0 ⟨0, by wr_omega⟩))))).idxOf
+      ((radX₀ ⟨mP - 1, by wr_omega⟩).verts[bX0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+        (hbX0 ⟨mP - 1, by wr_omega⟩))) + 1)
 
 /-- The boundary `Y` of a planar family on `Ω_g`: on `Ω_g` turned as for `letterPlanarX`, the slice
 from the restriction point of the last `Y` radial path to that of the first
@@ -292,12 +292,12 @@ def letterPlanarY (rc : RingCropData T hR arcChoice hN g) {mP : ℕ} (hmP : 2 �
     (radX₀ radY₀ : Fin mP → Path) (bX0 bY0 : Fin mP → ℕ)
     (hbX0 : ∀ i, bX0 i + 1 < (radX₀ i).verts.length)
     (hbY0 : ∀ i, bY0 i + 1 < (radY₀ i).verts.length) : List ℕ :=
-  let L_Ω := rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by omega⟩).verts[bX0 ⟨0, by omega⟩]'(
-    Nat.lt_of_succ_lt (hbX0 ⟨0, by omega⟩))))
-  let yM_v := (radY₀ ⟨mP - 1, by omega⟩).verts[bY0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbY0 ⟨mP - 1, by omega⟩))
-  let y0_v := (radY₀ ⟨0, by omega⟩).verts[bY0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbY0 ⟨0, by omega⟩))
+  let L_Ω := rc.Ω_g.rotate (rc.Ω_g.idxOf ((radX₀ ⟨0, by wr_omega⟩).verts[bX0 ⟨0, by wr_omega⟩]'(
+    Nat.lt_of_succ_lt (hbX0 ⟨0, by wr_omega⟩))))
+  let yM_v := (radY₀ ⟨mP - 1, by wr_omega⟩).verts[bY0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbY0 ⟨mP - 1, by wr_omega⟩))
+  let y0_v := (radY₀ ⟨0, by wr_omega⟩).verts[bY0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbY0 ⟨0, by wr_omega⟩))
   (L_Ω.drop (L_Ω.idxOf yM_v)).take (L_Ω.idxOf y0_v - L_Ω.idxOf yM_v + 1)
 
 /-- **The order of one planar family on `Ω_g`** (the output of `planar_build_XY_segs`).
@@ -314,14 +314,14 @@ def LetterPlanarOrd (rc : RingCropData T hR arcChoice hN g) {mP g1 g2 : ℕ} (hm
   let all : List Path :=
     List.ofFn radX₀ ++ List.ofFn radG1 ++ (List.ofFn radY₀).reverse ++ List.ofFn radG2
   let Cori_g := T.orientedVerts hR (hN.grounded g) (hN.avoids_center g)
-  let x0_v := (radX₀ ⟨0, by omega⟩).verts[bX0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbX0 ⟨0, by omega⟩))
-  let xM_v := (radX₀ ⟨mP - 1, by omega⟩).verts[bX0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbX0 ⟨mP - 1, by omega⟩))
-  let yM_v := (radY₀ ⟨mP - 1, by omega⟩).verts[bY0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbY0 ⟨mP - 1, by omega⟩))
-  let y0_v := (radY₀ ⟨0, by omega⟩).verts[bY0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt
-    (hbY0 ⟨0, by omega⟩))
+  let x0_v := (radX₀ ⟨0, by wr_omega⟩).verts[bX0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbX0 ⟨0, by wr_omega⟩))
+  let xM_v := (radX₀ ⟨mP - 1, by wr_omega⟩).verts[bX0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbX0 ⟨mP - 1, by wr_omega⟩))
+  let yM_v := (radY₀ ⟨mP - 1, by wr_omega⟩).verts[bY0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbY0 ⟨mP - 1, by wr_omega⟩))
+  let y0_v := (radY₀ ⟨0, by wr_omega⟩).verts[bY0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt
+    (hbY0 ⟨0, by wr_omega⟩))
   let L_Ω := rc.Ω_g.rotate (rc.Ω_g.idxOf x0_v)
   let X_g := letterPlanarX rc hmP radX₀ bX0 hbX0
   let Y_g := letterPlanarY rc hmP radX₀ radY₀ bX0 bY0 hbX0 hbY0
@@ -330,7 +330,7 @@ def LetterPlanarOrd (rc : RingCropData T hR arcChoice hN g) {mP g1 g2 : ℕ} (hm
   (∃ (rot_g : ℕ) (lo_g hi_g : Fin (mP + g1 + mP + g2) → ℕ),
     (∀ t₁ t₂ : Fin (mP + g1 + mP + g2), t₁ < t₂ → hi_g t₁ < lo_g t₂) ∧
     ∀ (t : Fin (mP + g1 + mP + g2)) (v : ℕ),
-      (v ∈ (all[t.1]'(by simp [all]; omega)).verts ∧ v ∈ (C g).verts) ↔
+      (v ∈ (all[t.1]'(by simp [all]; wr_omega)).verts ∧ v ∈ (C g).verts) ↔
       ∃ q, lo_g t ≤ q ∧ q ≤ hi_g t ∧ ∃ hq : q < (Cori_g.rotate rot_g).length,
         (Cori_g.rotate rot_g)[q]'hq = v) ∧
   (L_Ω.idxOf xM_v < L_Ω.idxOf yM_v ∧ L_Ω.idxOf yM_v < L_Ω.idxOf y0_v ∧
@@ -370,7 +370,7 @@ theorem letterPlanarOrd_exists (T : TracedMap S R) (hS : S.IsValid) (hR : R.IsRe
     (hbX0_Ω : ∀ i, (radX₀ i).verts[bX0 i]'(Nat.lt_of_succ_lt (hbX0 i)) ∈ rc.Ω_g)
     (hbY0_Ω : ∀ i, (radY₀ i).verts[bY0 i]'(Nat.lt_of_succ_lt (hbY0 i)) ∈ rc.Ω_g) :
     LetterPlanarOrd rc hmP radX₀ radY₀ radG1 radG2 bX0 bY0 hbX0 hbY0 :=
-  planar_build_XY_segs T hS hR hCyl arcChoice hs (by omega) hmP hN g rc radX₀ radY₀ radG1 radG2
+  planar_build_XY_segs T hS hR hCyl arcChoice hs (by wr_omega) hmP hN g rc radX₀ radY₀ radG1 radG2
     hRadX₀_orth hRadY₀_orth hG1_orth hG2_orth hAll_disj hAll_cyc bX0 bY0 hbX0 hbY0 hbX0_Ω hbY0_Ω
 
 /-- **The restricted paths of one planar family form an orthogonal planar transaction** of the inner
@@ -468,7 +468,7 @@ theorem letterPlanar_tx (rc : RingCropData T hR arcChoice hN g) {L : ℕ} (hL_po
     have h1 : rc.emb.vEmb u ∈ (rc.emb.pushPath (P_sub i)).verts := List.mem_map_of_mem hu
     rw [hpush i] at h1
     have hlen1 := hlen i
-    obtain ⟨q, _, _, hq, heq⟩ := (Path.mem_subpath_verts_iff (by omega) (by omega) _).mp h1
+    obtain ⟨q, _, _, hq, heq⟩ := (Path.mem_subpath_verts_iff (by wr_omega) (by wr_omega) _).mp h1
     exact heq ▸ List.getElem_mem hq
   have hPtx_isTx : (⟨List.ofFn P_sub⟩ : Transaction).IsTransaction rc.S_g := by
     refine ⟨fun q hq => ?_, fun a b hab u hu1 hu2 => ?_, {v | v ∈ X_g.map rc.vInv},

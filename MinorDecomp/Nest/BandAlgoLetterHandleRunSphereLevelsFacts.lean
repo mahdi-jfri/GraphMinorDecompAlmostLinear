@@ -115,7 +115,7 @@ def lhRunSphLvPadAssn (x : LhRunSphLevelsInput) (hp : ℕ) : Assn :=
 theorem lhRunSphLv_set_prefix (g : ℕ → ℕ) {i n : ℕ} (hi : i < n) :
     ((List.range i).map g ++ List.replicate (n - i) 0).set i (g i) =
     (List.range (i + 1)).map g ++ List.replicate (n - (i + 1)) 0 := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro k h1 h2
   by_cases hki : k = i
   · subst hki
@@ -123,9 +123,9 @@ theorem lhRunSphLv_set_prefix (g : ℕ → ℕ) {i n : ℕ} (hi : i < n) :
       List.getElem_range]
   · rw [List.getElem_set_ne (Ne.symm hki)]
     by_cases hlt : k < i
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       simp
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp
 
 /-- A table of `i` entries of length `c` each has `i * c` words. -/
@@ -154,9 +154,9 @@ theorem lhRunSphLv_sum_le (f : ℕ → ℕ) (c : ℕ) {i : ℕ} (h : ∀ j < i, 
   | zero => simp
   | succ i ih =>
     rw [lhRunSphLv_sum_succ, Nat.succ_mul]
-    have := ih fun j hj => h j (by omega)
-    have := h i (by omega)
-    omega
+    have := ih fun j hj => h j (by wr_omega)
+    have := h i (by wr_omega)
+    wr_omega
 
 /-- The offsets table of a flat table, written as a map over `range`. -/
 theorem lhRunSphLv_csr_eq (xss : List (List ℕ)) :
@@ -221,18 +221,18 @@ theorem lhRunSphLv_block_glue (a m b n : ℕ) (h : b = a + m) :
 /-- Cut `k ≤ m` words off the front of a free region. -/
 theorem lhRunSphLv_free_cut (a k m : ℕ) (h : k ≤ m) :
     Assn.free a m = Assn.free a k * Assn.free (a + k) (m - k) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 /-- The level cycle at the top level, read from the list of all level cycles. -/
 theorem lhRunSphLv_Ds_getD (x : LhRunSphLevelsInput) {j : ℕ} (hj : j < 3 * x.n + 2) :
     (lhRunSphLevelsDs x).getD j ⟨[], []⟩ = lhRunSphLevelsDAt x j := by
-  rw [List.getD_eq_getElem _ _ (by simp [lhRunSphLevelsDs]; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp [lhRunSphLevelsDs]; wr_omega)]
   simp [lhRunSphLevelsDs]
 
 /-- The trace at the top level, read from the list of all traces. -/
 theorem lhRunSphLv_Gams_getD (x : LhRunSphLevelsInput) {j : ℕ} (hj : j < 3 * x.n + 2) :
     (lhRunSphLevelsGams x).getD j [] = lhRunSphLvGam x j := by
-  rw [List.getD_eq_getElem _ _ (by simp [lhRunSphLevelsGams]; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp [lhRunSphLevelsGams]; wr_omega)]
   simp [lhRunSphLevelsGams, lhRunSphLvGam]
 
 /-! ## Growing the tables by one level -/
@@ -275,18 +275,18 @@ theorem lhRunSphLv_SD_room (x : LhRunSphLevelsInput) {i : ℕ} (hi : i < 3 * x.n
     (hD : ∀ j < i, (lhRunSphLevelsDAt x j).verts.length ≤ x.capD) :
     lhRunSphLvSD x i + x.capD ≤ (3 * x.n + 2) * x.capD := by
   have h1 : lhRunSphLvSD x i ≤ i * x.capD := lhRunSphLv_sum_le _ _ hD
-  have h2 : (i + 1) * x.capD ≤ (3 * x.n + 2) * x.capD := Nat.mul_le_mul_right _ (by omega)
+  have h2 : (i + 1) * x.capD ≤ (3 * x.n + 2) * x.capD := Nat.mul_le_mul_right _ (by wr_omega)
   rw [Nat.succ_mul] at h2
-  omega
+  wr_omega
 
 /-- The trace table has room for one more trace. -/
 theorem lhRunSphLv_SG_room (x : LhRunSphLevelsInput) {i : ℕ} (hi : i < 3 * x.n + 2)
     (hG : ∀ j < i, (lhRunSphLvGam x j).length ≤ x.capD) :
     lhRunSphLvSG x i + x.capD ≤ (3 * x.n + 2) * x.capD := by
   have h1 : lhRunSphLvSG x i ≤ i * x.capD := lhRunSphLv_sum_le _ _ hG
-  have h2 : (i + 1) * x.capD ≤ (3 * x.n + 2) * x.capD := Nat.mul_le_mul_right _ (by omega)
+  have h2 : (i + 1) * x.capD ≤ (3 * x.n + 2) * x.capD := Nat.mul_le_mul_right _ (by wr_omega)
   rw [Nat.succ_mul] at h2
-  omega
+  wr_omega
 
 /-- Put one more list into a flat table whose free tail has room `cap` for it. -/
 theorem lhRunSphLv_flat_put (a s l cap tot : ℕ) (A B : List ℕ) (hA : A.length = s)
@@ -295,10 +295,10 @@ theorem lhRunSphLv_flat_put (a s l cap tot : ℕ) (A B : List ℕ) (hA : A.lengt
       Assn.free (a + s + cap) (tot - s - cap) =
     Assn.list a (A ++ B) * Assn.free (a + (s + l)) (tot - (s + l)) := by
   rw [lhRunSphLv_list_glue a s A B hA, mul_assoc,
-    lhRunSphLv_free_glue (a + s + l) (cap - l) (a + s + cap) (tot - s - cap) (by omega)]
+    lhRunSphLv_free_glue (a + s + l) (cap - l) (a + s + cap) (tot - s - cap) (by wr_omega)]
   congr 2
-  · omega
-  · omega
+  · wr_omega
+  · wr_omega
 
 /-- One more level cycle in the vertex table. -/
 theorem lhRunSphLv_DV_put (x : LhRunSphLevelsInput) (a i : ℕ)
@@ -333,9 +333,9 @@ theorem lhRunSphLv_DE_put (x : LhRunSphLevelsInput) (a i : ℕ)
     Assn.list a (lhRunSphLvDE x (i + 1)) *
       Assn.free (a + lhRunSphLvSD x (i + 1))
         ((3 * x.n + 2) * x.capD - lhRunSphLvSD x (i + 1)) := by
-  have hE := hEV i (by omega)
+  have hE := hEV i (by wr_omega)
   rw [lhRunSphLv_flat_put a _ _ _ _ _ _
-    (lhRunSphLv_DE_length x fun j hj => hEV j (by omega)) (by omega) hs,
+    (lhRunSphLv_DE_length x fun j hj => hEV j (by wr_omega)) (by wr_omega) hs,
     lhRunSphLv_SD_succ, hE]
   congr 2
   simp [lhRunSphLvDE, List.range_succ]
@@ -362,7 +362,7 @@ theorem lhRunSphLv_slot_take (a N n i : ℕ) (hi : i < n) :
     Assn.free (a + i * N) ((n - i) * N) =
     Assn.free (a + i * N) N * Assn.free (a + (i + 1) * N) ((n - (i + 1)) * N) := by
   rw [show (n - i) * N = N + (n - (i + 1)) * N by
-    rw [show n - i = (n - (i + 1)) + 1 by omega, Nat.succ_mul]; omega,
+    rw [show n - i = (n - (i + 1)) + 1 by wr_omega, Nat.succ_mul]; wr_omega,
     Assn.free_add', Nat.succ_mul, Nat.add_assoc]
 
 /-- One more mask in a table of masks of `N` words each. -/
@@ -451,23 +451,23 @@ theorem lhRunSphLv_block_zero (a n N : ℕ) :
 /-- The slot of the top core-vertex mask before the first level. -/
 theorem lhRunSphLv_CVT_zero (x : LhRunSphLevelsInput) (a : ℕ) :
     Assn.free a x.N = Assn.list a (lhRunSphLvCVT x 0) := by
-  rw [lhRunSphLvCVT, ite_eq_right (by omega)]; rfl
+  rw [lhRunSphLvCVT, ite_eq_right (by wr_omega)]; rfl
 
 /-- Below the top level, the slot of the top core-vertex mask is free. -/
 theorem lhRunSphLv_CVT_free (x : LhRunSphLevelsInput) (a i : ℕ) (hi : i < 3 * x.n + 2) :
     Assn.list a (lhRunSphLvCVT x i) = Assn.free a x.N := by
-  rw [lhRunSphLvCVT, ite_eq_right (by omega)]; rfl
+  rw [lhRunSphLvCVT, ite_eq_right (by wr_omega)]; rfl
 
 /-- Below the top level, a level leaves the slot of the top core-vertex mask free. -/
 theorem lhRunSphLv_CVT_low (x : LhRunSphLevelsInput) (a i : ℕ) (hi : i + 1 < 3 * x.n + 2) :
     Assn.list a (lhRunSphLvCVT x i) = Assn.list a (lhRunSphLvCVT x (i + 1)) := by
-  rw [lhRunSphLvCVT, lhRunSphLvCVT, ite_eq_right (by omega), ite_eq_right (by omega)]
+  rw [lhRunSphLvCVT, lhRunSphLvCVT, ite_eq_right (by wr_omega), ite_eq_right (by wr_omega)]
 
 /-- The top level writes the top core-vertex mask. -/
 theorem lhRunSphLv_CVT_top (x : LhRunSphLevelsInput) (a : ℕ) :
     Assn.list a (lhRunSphLevelsMasksAt x (3 * x.n + 1)).2.2.1 =
     Assn.list a (lhRunSphLvCVT x (3 * x.n + 1 + 1)) := by
-  rw [lhRunSphLvCVT, ite_eq_left (by omega)]; rfl
+  rw [lhRunSphLvCVT, ite_eq_left (by wr_omega)]; rfl
 
 /-! ## The copies after the loop -/
 
@@ -529,7 +529,7 @@ theorem lhRunSphLv_space_split (x : LhRunSphLevelsInput) (hp : ℕ) :
       (3 * x.n + 2) * x.N + 2 + (3 * x.n + 2) *
       lhRunSphLevelStepScratch x.capRayBuf x.capRailBuf x.capMid x.capD x.capCi x.N x.A_sph.F)
       x.rem := by
-  set pt := lhRunSphLevelsOutPtrs x hp with hpt
+  wr_set pt := lhRunSphLevelsOutPtrs x hp with hpt
   have a2 : pt.pDVOffs = hp + (3 * x.n + 2) * x.capD := rfl
   have a3 : pt.pDEFlat = pt.pDVOffs + (3 * x.n + 2 + 1) := rfl
   have a4 : pt.pDEOffs = pt.pDEFlat + (3 * x.n + 2) * x.capD := rfl
@@ -547,10 +547,10 @@ theorem lhRunSphLv_space_split (x : LhRunSphLevelsInput) (hp : ℕ) :
       (3 * x.n + 2) * x.N + 2 + (3 * x.n + 2) *
       lhRunSphLevelStepScratch x.capRayBuf x.capRailBuf x.capMid x.capD x.capCi x.N x.A_sph.F := rfl
   symm
-  simp (disch := omega) only [lhRunSphLv_free_glue]
+  simp (disch := wr_omega) only [lhRunSphLv_free_glue]
   congr 1
   rw [hspace]
-  omega
+  wr_omega
 
 /-- A free region of no words is empty. -/
 theorem lhRunSphLv_free_nil (a n N : ℕ) : Assn.free a ((n - n) * N) = 1 := by
@@ -567,7 +567,7 @@ theorem lhRunSphLv_offs_final (n : ℕ) (f : ℕ → List ℕ) :
     List.length_range]
   apply List.map_congr_left
   intro k hk
-  have hk' : k ≤ n := by simp only [List.mem_range] at hk; omega
+  have hk' : k ≤ n := by simp only [List.mem_range] at hk; wr_omega
   rw [← List.map_take, List.take_range, Nat.min_eq_left hk', List.length_flatten, List.map_map]
   rfl
 
@@ -596,7 +596,7 @@ theorem lhRunSphLv_offsE_final (x : LhRunSphLevelsInput)
   apply List.map_congr_left
   intro j hj
   simp only [List.mem_range] at hj hk
-  exact (hEV j (by omega)).symm
+  exact (hEV j (by wr_omega)).symm
 
 /-- The offset table of the traces. -/
 theorem lhRunSphLv_offsG_final (x : LhRunSphLevelsInput) :
@@ -663,7 +663,7 @@ theorem lhRunSphLv_final_fold (x : LhRunSphLevelsInput) (hp : ℕ)
         lhRunSphLevelStepScratch x.capRayBuf x.capRailBuf x.capMid x.capD x.capCi x.N
           x.A_sph.F) =
     lhRunSphLevelsKeepAssn x hp * lhRunSphLvPadAssn x hp := by
-  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by omega
+  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
   have hDV : lhRunSphLvDV x (3 * x.n + 2) = ((lhRunSphLevelsDs x).map Cycle.verts).flatten := by
     simp only [lhRunSphLvDV, lhRunSphLevelsDs, List.map_map]; rfl
   have hDE : lhRunSphLvDE x (3 * x.n + 2) = ((lhRunSphLevelsDs x).map Cycle.edges).flatten := by
@@ -697,7 +697,7 @@ theorem lhRunSphLv_outWords (x : LhRunSphLevelsInput) (hp : ℕ) :
       (lhRunSphLevelsOutPtrs x hp).pInE, (lhRunSphLevelsOutPtrs x hp).pCoreE,
       (lhRunSphLevelsOutPtrs x hp).pCoreVTop, (lhRunSphLevelsOutPtrs x hp).pCoreETop,
       (lhRunSphLevelsOutPtrs x hp).pGamTop, (lhRunSphLevelsOutPtrs x hp).pDTopV] := by
-  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by omega
+  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
   have h1 : ((lhRunSphLevelsDs x).map Cycle.verts).flatten.length =
       lhRunSphLvSD x (3 * x.n + 2) := by
     rw [lhRunSphLevelsDs, List.length_flatten, List.map_map, List.map_map]
@@ -734,7 +734,7 @@ theorem lhRunSphLv_keep_pad_le (x : LhRunSphLevelsInput) (hp : ℕ)
     (hGcap : ∀ j < 3 * x.n + 2, (lhRunSphLvGam x j).length ≤ x.capD) :
     lhRunSphLevelsKeepAssn x hp * lhRunSphLvPadAssn x hp ≤
     Assn.block hp (lhRunSphLevelsSpace x) := by
-  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by omega
+  have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
   have hSD : lhRunSphLvSD x (3 * x.n + 2) ≤ (3 * x.n + 2) * x.capD :=
     lhRunSphLv_sum_le _ _ hDcap
   have hSG : lhRunSphLvSG x (3 * x.n + 2) ≤ (3 * x.n + 2) * x.capD :=
@@ -763,13 +763,13 @@ theorem lhRunSphLv_keep_pad_le (x : LhRunSphLevelsInput) (hp : ℕ)
   have l11 : (lhRunTxOffsList x.rails0).length = 8 * x.n := by simp [lhRunTxOffsList, hR0]
   have l12 : (lhRunTxOffsList x.rails1).length = 8 * x.n := by simp [lhRunTxOffsList, hR1]
   rw [← lhRunSphLv_final_fold x hp hEV]
-  set pt := lhRunSphLevelsOutPtrs x hp with hpt
-  set nLv := 3 * x.n + 2 with hnLv
-  set sD := lhRunSphLvSD x nLv
-  set sG := lhRunSphLvSG x nLv
-  set lDT := (lhRunSphLevelsDAt x (3 * x.n + 1)).verts.length
-  set lGT := (lhRunSphLvGam x (3 * x.n + 1)).length
-  set perScr := lhRunSphLevelStepScratch x.capRayBuf x.capRailBuf x.capMid
+  wr_set pt := lhRunSphLevelsOutPtrs x hp with hpt
+  wr_set nLv := 3 * x.n + 2 with hnLv
+  wr_set sD := lhRunSphLvSD x nLv
+  wr_set sG := lhRunSphLvSG x nLv
+  wr_set lDT := (lhRunSphLevelsDAt x (3 * x.n + 1)).verts.length
+  wr_set lGT := (lhRunSphLvGam x (3 * x.n + 1)).length
+  wr_set perScr := lhRunSphLevelStepScratch x.capRayBuf x.capRailBuf x.capMid
     x.capD x.capCi x.N x.A_sph.F
   have a2 : pt.pDVOffs = hp + nLv * x.capD := rfl
   have a3 : pt.pDEFlat = pt.pDVOffs + (nLv + 1) := rfl
@@ -817,10 +817,10 @@ theorem lhRunSphLv_keep_pad_le (x : LhRunSphLevelsInput) (hp : ℕ)
           Assn.free_le_block _ _, Assn.list_le_block rfl, Assn.free_le_block _ _,
           Assn.list_le_block l11, Assn.list_le_block l12]
     _ = Assn.block hp (lhRunSphLevelsSpace x) := by
-        simp (disch := omega) only [lhRunSphLv_block_glue]
+        simp (disch := wr_omega) only [lhRunSphLv_block_glue]
         refine congrArg (Assn.block hp) ?_
         rw [hspace]
-        omega
+        wr_omega
 
 end
 

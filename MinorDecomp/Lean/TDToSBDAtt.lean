@@ -32,7 +32,7 @@ lemma length_edgeWords (G : Graph) : (edgeWords G).length = 2 * G.m := by
   unfold edgeWords Graph.m
   induction G.edges with
   | nil => simp
-  | cons p rest ih => simp [List.flatMap_cons, ih]; omega
+  | cons p rest ih => simp [List.flatMap_cons, ih]; wr_omega
 
 private lemma edgeWords_getD_aux (l : List (ℕ × ℕ)) (j : ℕ) (hj : j < l.length) :
     (l.flatMap fun p => [p.1, p.2]).getD (j + j) 0 = (l.getD j (0, 0)).1 ∧
@@ -43,9 +43,9 @@ private lemma edgeWords_getD_aux (l : List (ℕ × ℕ)) (j : ℕ) (hj : j < l.l
     cases j with
     | zero => simp
     | succ j =>
-      have := ih j (by simp at hj; omega)
+      have := ih j (by simp at hj; wr_omega)
       simp only [List.flatMap_cons, List.getD_cons_succ]
-      rw [show j + 1 + (j + 1) = (j + j) + 2 by omega, show j + j + 2 + 1 = (j + j + 1) + 2 by omega]
+      rw [show j + 1 + (j + 1) = (j + j) + 2 by wr_omega, show j + j + 2 + 1 = (j + j + 1) + 2 by wr_omega]
       simp only [List.cons_append, List.getD_cons_succ, List.nil_append]
       exact this
 
@@ -113,10 +113,10 @@ theorem tdsWrite2_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     simp [attWords, hen]
   · -- an edge
     have hen : ¬ e < G.n := Nat.not_lt.mpr hcond
-    have hj : e - G.n < G.m := by omega
+    have hj : e - G.n < G.m := by wr_omega
     obtain ⟨h1, h2⟩ := edgeWords_getD hj
-    have hl1 : e - G.n + (e - G.n) < (edgeWords G).length := by omega
-    have hl2 : e - G.n + (e - G.n) + 1 < (edgeWords G).length := by omega
+    have hl1 : e - G.n + (e - G.n) < (edgeWords G).length := by wr_omega
+    have hl2 : e - G.n + (e - G.n) + 1 < (edgeWords G).length := by wr_omega
     have hg1 : (edgeWords G)[e - G.n + (e - G.n)]'hl1 = (G.edges.getD (e - G.n) (0, 0)).1 := by
       rw [← h1, List.getD_eq_getElem _ _ hl1]
     have hg2 : (edgeWords G)[e - G.n + (e - G.n) + 1]'hl2 = (G.edges.getD (e - G.n) (0, 0)).2 := by
@@ -185,7 +185,7 @@ private lemma exists_bag_attWords {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDec
   · obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 e hen
     exact ⟨t, fun v hv => by simp only [List.mem_cons, List.not_mem_nil, or_false] at hv
                              rcases hv with rfl | rfl <;> exact ht⟩
-  · have hj : e - G.n < G.m := by omega
+  · have hj : e - G.n < G.m := by wr_omega
     have hmem : G.edges.getD (e - G.n) (0, 0) ∈ G.edges := by
       rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj
     obtain ⟨t, h1, h2⟩ := hD.2.2.2.2.2.2.1 _ hmem
@@ -223,15 +223,15 @@ theorem tdsAtt_meets {w : ℕ} {p : Program} {f writeP queryP : ℕ}
     sep_step
     sep_exists ⟨qe + 1, attWords G qe, qatt.set qe r, 0, r⟩
     all_goals first
-      | omega
+      | wr_omega
       | (intro e he
          by_cases hee : e = qe
          · subst hee
-           rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by omega), Option.getD_some]
+           rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by wr_omega), Option.getD_some]
            exact ⟨hrk, hbag⟩
          · rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hee), ← List.getD_eq_getElem?_getD]
-           exact hinv_3 e (by omega))
-  · have hqe : qe = G.n + G.m := by have : G.n + G.m ≤ qe := hcond; omega
+           exact hinv_3 e (by wr_omega))
+  · have hqe : qe = G.n + G.m := by have : G.n + G.m ≤ qe := hcond; wr_omega
     subst hqe
     sep_run
     exact ⟨hinv_2, hinv_3⟩

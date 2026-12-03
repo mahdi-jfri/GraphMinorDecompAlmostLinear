@@ -109,7 +109,7 @@ theorem length_rpnToWords (prog : List RpnInstr) :
   | cons i rest ih =>
     simp only [rpnToWords, List.flatMap_cons, List.length_append, RpnInstr.toWords,
       List.length_cons, List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem rpnToWords_append (p₁ p₂ : List RpnInstr) :
     rpnToWords (p₁ ++ p₂) = rpnToWords p₁ ++ rpnToWords p₂ :=
@@ -277,7 +277,7 @@ theorem singleton {k lv le maxQ maxNv maxDepth nv : ℕ} {ins : RpnInstr}
     cases j with
     | zero => exact ⟨[], rfl, by simp, by simp⟩
     | succ j =>
-      have hj0 : j = 0 := by simp at hj; omega
+      have hj0 : j = 0 := by simp at hj; wr_omega
       subst hj0
       refine ⟨[⟨nv, A⟩], by simp [evalRpn, hstep], hd, ?_⟩
       intro e he; simp at he; subst he; exact ⟨hnv, hQ⟩
@@ -298,7 +298,7 @@ theorem neg {k lv le maxQ maxNv maxDepth nv : ℕ} {prog : List RpnInstr}
     by_cases hjp : j ≤ prog.length
     · rw [List.take_append_of_le_length hjp]
       exact h.prefix_bounds stk j hjp
-    · have hjeq : j = prog.length + 1 := by omega
+    · have hjeq : j = prog.length + 1 := by wr_omega
       subst hjeq
       rw [show prog.length + 1 = (prog ++ [RpnInstr.neg]).length by simp, List.take_length,
         evalRpn_append, h.eval_eq]
@@ -307,7 +307,7 @@ theorem neg {k lv le maxQ maxNv maxDepth nv : ℕ} {prog : List RpnInstr}
       have hextra : extra = [⟨nv, A⟩] := by
         have h1 := Option.some.inj hev
         have h2 : extra.length = 1 := by
-          have := congrArg List.length h1; simp at this; omega
+          have := congrArg List.length h1; simp at this; wr_omega
         cases extra with
         | nil => simp at h2
         | cons e rest =>
@@ -351,13 +351,13 @@ theorem and {k lv le q₁ q₂ n₁ n₂ d₁ d₂ nv : ℕ} {p₁ p₂ : List R
           le_trans (hmem e he).2 (le_trans (le_max_left _ _) (le_max_left _ _))⟩⟩
     · by_cases hj2 : j ≤ p₁.length + p₂.length
       · have htake : (p₁ ++ p₂ ++ [RpnInstr.and]).take j = p₁ ++ p₂.take (j - p₁.length) := by
-          rw [List.take_append_of_le_length (by rw [List.length_append]; omega),
-            List.take_append, List.take_of_length_le (by omega)]
+          rw [List.take_append_of_le_length (by rw [List.length_append]; wr_omega),
+            List.take_append, List.take_of_length_le (by wr_omega)]
         rw [htake, evalRpn_append, h₁.eval_eq]
-        obtain ⟨extra, hev, hlen, hmem⟩ := h₂.prefix_bounds (⟨nv, A⟩ :: stk) (j - p₁.length) (by omega)
+        obtain ⟨extra, hev, hlen, hmem⟩ := h₂.prefix_bounds (⟨nv, A⟩ :: stk) (j - p₁.length) (by wr_omega)
         refine ⟨extra ++ [⟨nv, A⟩], ?_, ?_, ?_⟩
         · simpa [List.append_assoc] using hev
-        · simp only [List.length_append, List.length_singleton]; omega
+        · simp only [List.length_append, List.length_singleton]; wr_omega
         · intro e he
           rcases List.mem_append.mp he with he | he
           · exact ⟨le_trans (hmem e he).1 (le_max_right _ _),
@@ -365,7 +365,7 @@ theorem and {k lv le q₁ q₂ n₁ n₂ d₁ d₂ nv : ℕ} {p₁ p₂ : List R
           · simp at he; subst he
             exact ⟨le_trans hA_info.1 (le_max_left _ _),
               le_trans hA_info.2.1 (le_trans (le_max_left _ _) (le_max_left _ _))⟩
-      · have hjeq : j = (p₁ ++ p₂ ++ [RpnInstr.and]).length := by simp; omega
+      · have hjeq : j = (p₁ ++ p₂ ++ [RpnInstr.and]).length := by simp; wr_omega
         rw [hjeq, List.take_length, evalRpn_append, evalRpn_append, h₁.eval_eq]
         simp only [Option.bind_some, h₂.eval_eq, evalRpn, evalRpnStep, RpnInstr.and, ↓reduceDIte]
         refine ⟨[⟨nv, A.and B⟩], rfl, ?_, ?_⟩
@@ -398,12 +398,12 @@ theorem project {k lv le maxQ maxNv maxDepth nv : ℕ} {prog : List RpnInstr}
     · rw [List.take_append_of_le_length hjp]
       obtain ⟨extra, hev, hlen, hmem⟩ := h.prefix_bounds stk j hjp
       exact ⟨extra, hev, hlen, fun e he => ⟨(hmem e he).1, le_trans (hmem e he).2 (le_max_left _ _)⟩⟩
-    · have hjeq : j = (prog ++ [RpnInstr.project]).length := by simp; omega
+    · have hjeq : j = (prog ++ [RpnInstr.project]).length := by simp; wr_omega
       rw [hjeq, List.take_length, evalRpn_append, h.eval_eq]
       refine ⟨[⟨nv, A.project⟩], rfl, ?_, ?_⟩
       · simp; exact hA_info.2
       · intro e he; simp at he; subst he
-        exact ⟨by dsimp only; omega, le_max_right _ _⟩
+        exact ⟨by dsimp only; wr_omega, le_max_right _ _⟩
 
 theorem and_tower {k lv le h b n₁ n₂ d₁ d₂ nv : ℕ} {p₁ p₂ : List RpnInstr}
     {A B : DTA (Fin (treeAlphabetSize k lv le) × (Fin nv → Bool))}
@@ -426,7 +426,7 @@ theorem project_tower {k lv le h b maxNv maxDepth nv : ℕ} {prog : List RpnInst
     WellTypedRpn k lv le (tower2 (h + 1) b) maxNv maxDepth
       (prog ++ [RpnInstr.project]) nv A.project := by
   have hq : max (tower2 h b) (2 ^ A.numStates) ≤ tower2 (h + 1) b :=
-    max_le (tower2_le_succ h b) (Nat.pow_le_pow_right (by omega) h₁.numStates_le)
+    max_le (tower2_le_succ h b) (Nat.pow_le_pow_right (by wr_omega) h₁.numStates_le)
   exact h₁.project.mono hq le_rfl le_rfl
 
 end WellTypedRpn
@@ -651,7 +651,7 @@ private theorem wt_labPred (k lv le predId nv param : ℕ) (x : Fin nv)
     WellTypedRpn k lv le 2 nv 1 [RpnInstr.labPred predId nv param x.1] nv
       (TreeFormula.labPred (σ := treeAlphabetSize k lv le) (evalPred k lv le predId param) x).toDTA := by
   have hval : (RpnInstr.labPred predId nv param x.1).Valid k lv le nv := by
-    refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨by simp [RpnInstr.labPred], by simp [RpnInstr.labPred]; omega,
+    refine Or.inr (Or.inr (Or.inr (Or.inr (Or.inr ⟨by simp [RpnInstr.labPred], by simp [RpnInstr.labPred]; wr_omega,
       le_rfl, x.2, ?_⟩))))
     rcases hparam with ⟨hp, h0⟩ | ⟨hp, hc⟩ | ⟨rfl, hl⟩ | ⟨rfl, hl⟩
     · left; refine ⟨?_, h0⟩; rcases hp with rfl | rfl | rfl | rfl | rfl <;> simp [RpnInstr.labPred]
@@ -660,95 +660,95 @@ private theorem wt_labPred (k lv le predId nv param : ℕ) (x : Fin nv)
     · right; right; right; exact ⟨rfl, hl⟩
   refine WellTypedRpn.singleton hval (fun stk => ?_) le_rfl le_rfl le_rfl
   rcases (show predId = 0 ∨ predId = 1 ∨ predId = 2 ∨ predId = 3 ∨ predId = 4 ∨
-      predId = 5 ∨ predId = 6 ∨ predId = 7 ∨ predId = 8 ∨ predId = 9 by omega) with
+      predId = 5 ∨ predId = 6 ∨ predId = 7 ∨ predId = 8 ∨ predId = 9 by wr_omega) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
     simp [evalRpnStep, RpnInstr.labPred, x.2, TreeFormula.toDTA]
 
 private theorem wt_ownerBag {b : ℕ} (hb : 16 ≤ b) (k lv le nv : ℕ) (h z : Fin nv) :
     WellTypedRpn k lv le (tower2 10 b) (nv + 4) 10 (rpnOwnerBag nv h.1 z.1) nv
       (ownerBagF k lv le h z).toDTA := by
-  have hb4 : 4 ≤ b := by omega
-  have hbag := wt_labPred k lv le 0 nv 0 h (by omega) (Or.inl ⟨Or.inl rfl, rfl⟩)
-  have hatt := wt_labPred k lv le 5 nv 0 z (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩)
+  have hb4 : 4 ≤ b := by wr_omega
+  have hbag := wt_labPred k lv le 0 nv 0 h (by wr_omega) (Or.inl ⟨Or.inl rfl, rfl⟩)
+  have hatt := wt_labPred k lv le 5 nv 0 z (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩)
   have hlc0 := wt_leftChild k lv le (nv + 1) h.succ 0
   have hsub10 := wt_sub k lv le (nv + 2) 1 0
   have hsub12 := wt_sub k lv le (nv + 4) 1 2
-  have hatt1 := wt_labPred k lv le 5 (nv + 4) 0 1 (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩)
+  have hatt1 := wt_labPred k lv le 5 (nv + 4) 0 1 (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inr rfl))), rfl⟩)
   have hlc10 := wt_leftChild k lv le (nv + 4) 1 0
   have hsub02 := wt_sub k lv le (nv + 4) 0 2
   have hsubz := wt_sub k lv le (nv + 2) z.succ.succ 0
   have h0 := (hsub12.and (hatt1.and hlc10)).mono (q₂ := tower2 0 b) (n₂ := nv + 4) (d₂ := 3)
-    (by simp [DTA.and, TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]; omega)
-    (by omega) (by omega)
-  have h1 := wt_imp_tower hb4 h0 (hsub02.mono (q₂ := tower2 0 b) (by simp [tower2]; omega) le_rfl le_rfl)
+    (by simp [DTA.and, TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]; wr_omega)
+    (by wr_omega) (by wr_omega)
+  have h1 := wt_imp_tower hb4 h0 (hsub02.mono (q₂ := tower2 0 b) (by simp [tower2]; wr_omega) le_rfl le_rfl)
   have h2 := wt_all_tower (wt_all_tower h1)
   have h3 := wt_imp_tower hb4 h2
-    (hsubz.mono (q₂ := tower2 3 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 3 b)) (by omega) le_rfl)
+    (hsubz.mono (q₂ := tower2 3 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 3 b)) (by wr_omega) le_rfl)
   have h4 := wt_imp_tower hb4
-    (hsub10.mono (q₂ := tower2 4 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 4 b)) (by omega) le_rfl) h3
+    (hsub10.mono (q₂ := tower2 4 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 4 b)) (by wr_omega) le_rfl) h3
   have h5 := wt_all_tower h4
-  have h6 := ((hlc0.mono (q₂ := tower2 6 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 6 b))
-    (by omega) le_rfl).and_tower hb4 h5).project_tower
-  have h7 := (hatt.mono (q₂ := tower2 8 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 8 b))
-    (by omega) le_rfl).and_tower hb4 h6
-  have h8 := (hbag.mono (q₂ := tower2 9 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 9 b))
-    (by omega) le_rfl).and_tower hb4 h7
+  have h6 := ((hlc0.mono (q₂ := tower2 6 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 6 b))
+    (by wr_omega) le_rfl).and_tower hb4 h5).project_tower
+  have h7 := (hatt.mono (q₂ := tower2 8 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 8 b))
+    (by wr_omega) le_rfl).and_tower hb4 h6
+  have h8 := (hbag.mono (q₂ := tower2 9 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 9 b))
+    (by wr_omega) le_rfl).and_tower hb4 h7
   simpa [rpnOwnerBag, ownerBagF, TreeFormula.toDTA, TreeFormula.all, TreeFormula.imp, TreeFormula.or,
-    List.append_assoc, Nat.mod_eq_of_lt (show 2 < nv + 4 by omega), Nat.add_assoc] using
-    h8.mono le_rfl (by omega) (by omega)
+    List.append_assoc, Nat.mod_eq_of_lt (show 2 < nv + 4 by wr_omega), Nat.add_assoc] using
+    h8.mono le_rfl (by wr_omega) (by wr_omega)
 
 private theorem wt_bagAlive {b : ℕ} (hb : 16 ≤ b) (k lv le nv : ℕ) (c : Fin (k + 1)) (h₁ h₂ : Fin nv) :
     WellTypedRpn k lv le (tower2 11 b) (nv + 4) 12 (rpnBagAlive nv c.1 h₁.1 h₂.1) nv
       (bagAliveF k lv le c h₁ h₂).toDTA := by
-  have hb4 : 4 ≤ b := by omega
-  have hbag := wt_labPred k lv le 0 nv 0 h₁ (by omega) (Or.inl ⟨Or.inl rfl, rfl⟩)
-  have hinh := wt_labPred k lv le 1 nv c.1 h₂ (by omega) (Or.inr (Or.inl ⟨Or.inl rfl, c.2⟩))
+  have hb4 : 4 ≤ b := by wr_omega
+  have hbag := wt_labPred k lv le 0 nv 0 h₁ (by wr_omega) (Or.inl ⟨Or.inl rfl, rfl⟩)
+  have hinh := wt_labPred k lv le 1 nv c.1 h₂ (by wr_omega) (Or.inr (Or.inl ⟨Or.inl rfl, c.2⟩))
   have hrc0 := wt_rightChild k lv le (nv + 1) h₁.succ 0
   have hsub10 := wt_sub k lv le (nv + 2) 1 0
   have hsub12 := wt_sub k lv le (nv + 4) 1 2
-  have hglue := wt_labPred k lv le 2 (nv + 4) 0 1 (by omega) (Or.inl ⟨Or.inr (Or.inl rfl), rfl⟩)
+  have hglue := wt_labPred k lv le 2 (nv + 4) 0 1 (by wr_omega) (Or.inl ⟨Or.inr (Or.inl rfl), rfl⟩)
   have hlc10 := wt_leftChild k lv le (nv + 4) 1 0
   have hrc10 := wt_rightChild k lv le (nv + 4) 1 0
-  have hinh1 := wt_labPred k lv le 1 (nv + 4) c.1 1 (by omega) (Or.inr (Or.inl ⟨Or.inl rfl, c.2⟩))
+  have hinh1 := wt_labPred k lv le 1 (nv + 4) c.1 1 (by wr_omega) (Or.inr (Or.inl ⟨Or.inl rfl, c.2⟩))
   have hsub02 := wt_sub k lv le (nv + 4) 0 2
   have hsubh2 := wt_sub k lv le (nv + 2) h₂.succ.succ 0
   have hlr := ((hlc10.neg.and hrc10.neg).neg).mono (q₂ := tower2 0 b) (n₂ := nv + 4) (d₂ := 2)
-    (by simp [DTA.neg, TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]; omega)
-    (by omega) (by omega)
+    (by simp [DTA.neg, TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]; wr_omega)
+    (by wr_omega) (by wr_omega)
   have hbr1 := (hglue.and hlr).mono (q₂ := tower2 1 b) (n₂ := nv + 4) (d₂ := 3)
     (by simp only [DTA.and, DTA.neg, TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]
-        have h32 : 32 ≤ 2 ^ b := le_trans (by decide) (Nat.pow_le_pow_right (by omega) hb)
+        have h32 : 32 ≤ 2 ^ b := le_trans (by decide) (Nat.pow_le_pow_right (by wr_omega) hb)
         have h1 := le_two_pow b
-        omega)
-    (by omega) (by omega)
+        wr_omega)
+    (by wr_omega) (by wr_omega)
   have hbr2 := (hinh1.and hrc10).mono (q₂ := tower2 1 b) (n₂ := nv + 4) (d₂ := 2)
     (by simp [TreeFormula.toDTA_numStates, TreeFormula.stateCount, tower2]
-        exact le_trans (by omega : 8 ≤ b) (le_tower2 1 b))
-    (by omega) (by omega)
+        exact le_trans (by wr_omega : 8 ≤ b) (le_tower2 1 b))
+    (by wr_omega) (by wr_omega)
   have hmid := (hsub12.and ((hbr1.neg.and hbr2.neg).neg)).mono (q₂ := tower2 1 b) (n₂ := nv + 4) (d₂ := 5)
     (by simp only [DTA.and, DTA.neg, TreeFormula.toDTA_numStates, TreeFormula.stateCount]
         have h512 : 512 ≤ tower2 1 b :=
-          le_trans (by decide : 512 ≤ 2 ^ 16) (Nat.pow_le_pow_right (by omega) hb)
+          le_trans (by decide : 512 ≤ 2 ^ 16) (Nat.pow_le_pow_right (by wr_omega) hb)
         repeat' apply max_le
-        all_goals omega)
-    (by omega) (by omega)
+        all_goals wr_omega)
+    (by wr_omega) (by wr_omega)
   have h1 := wt_imp_tower hb4 hmid
-    (hsub02.mono (q₂ := tower2 1 b) (le_trans (by omega) (le_tower2 1 b)) le_rfl le_rfl)
+    (hsub02.mono (q₂ := tower2 1 b) (le_trans (by wr_omega) (le_tower2 1 b)) le_rfl le_rfl)
   have h2 := wt_all_tower (wt_all_tower h1)
   have h3 := wt_imp_tower hb4 h2
-    (hsubh2.mono (q₂ := tower2 4 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 4 b)) (by omega) le_rfl)
+    (hsubh2.mono (q₂ := tower2 4 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 4 b)) (by wr_omega) le_rfl)
   have h4 := wt_imp_tower hb4
-    (hsub10.mono (q₂ := tower2 5 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 5 b)) (by omega) le_rfl) h3
+    (hsub10.mono (q₂ := tower2 5 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 5 b)) (by wr_omega) le_rfl) h3
   have h5 := wt_all_tower h4
-  have h6 := ((hrc0.mono (q₂ := tower2 7 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 7 b))
-    (by omega) le_rfl).and_tower hb4 h5).project_tower
-  have h7 := (hinh.mono (q₂ := tower2 9 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 9 b))
-    (by omega) le_rfl).and_tower hb4 h6
-  have h8 := (hbag.mono (q₂ := tower2 10 b) (n₂ := nv + 4) (le_trans (by omega) (le_tower2 10 b))
-    (by omega) le_rfl).and_tower hb4 h7
+  have h6 := ((hrc0.mono (q₂ := tower2 7 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 7 b))
+    (by wr_omega) le_rfl).and_tower hb4 h5).project_tower
+  have h7 := (hinh.mono (q₂ := tower2 9 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 9 b))
+    (by wr_omega) le_rfl).and_tower hb4 h6
+  have h8 := (hbag.mono (q₂ := tower2 10 b) (n₂ := nv + 4) (le_trans (by wr_omega) (le_tower2 10 b))
+    (by wr_omega) le_rfl).and_tower hb4 h7
   simpa [rpnBagAlive, bagAliveF, TreeFormula.toDTA, TreeFormula.all, TreeFormula.imp, TreeFormula.or,
-    rpnOr, List.append_assoc, Nat.mod_eq_of_lt (show 2 < nv + 4 by omega), Nat.add_assoc] using
-    h8.mono le_rfl (by omega) (by omega)
+    rpnOr, List.append_assoc, Nat.mod_eq_of_lt (show 2 < nv + 4 by wr_omega), Nat.add_assoc] using
+    h8.mono le_rfl (by wr_omega) (by wr_omega)
 
 private theorem wt_incDisj {b : ℕ} (hb : 16 ≤ b) (k lv le nv : ℕ) (c : Fin (k + 1)) (x y : Fin nv) :
     WellTypedRpn k lv le (tower2 20 b) (nv + 6) 20 (rpnIncDisj nv c.1 x.1 y.1) nv
@@ -759,9 +759,9 @@ private theorem wt_incDisj {b : ℕ} (hb : 16 ≤ b) (k lv le nv : ℕ) (c : Fin
               (.and (ownerBagF k lv le 1 x.succ.succ)
                 (.and (ownerBagF k lv le 0 y.succ.succ)
                   (TreeFormula.or (.sub 1 0) (bagAliveF k lv le c 1 0)))))))))).toDTA := by
-  have hb4 : 4 ≤ b := by omega
-  have hvc := wt_labPred k lv le 6 nv c.1 x (by omega) (Or.inr (Or.inl ⟨Or.inr (Or.inl rfl), c.2⟩))
-  have hec := wt_labPred k lv le 8 nv c.1 y (by omega) (Or.inr (Or.inl ⟨Or.inr (Or.inr rfl), c.2⟩))
+  have hb4 : 4 ≤ b := by wr_omega
+  have hvc := wt_labPred k lv le 6 nv c.1 x (by wr_omega) (Or.inr (Or.inl ⟨Or.inr (Or.inl rfl), c.2⟩))
+  have hec := wt_labPred k lv le 8 nv c.1 y (by wr_omega) (Or.inr (Or.inl ⟨Or.inr (Or.inr rfl), c.2⟩))
   have hs1 := wt_isSingleton k lv le (nv + 1) 0
   have hs2 := wt_isSingleton k lv le (nv + 2) 0
   have hob1 := wt_ownerBag hb k lv le (nv + 2) 1 x.succ.succ
@@ -769,19 +769,19 @@ private theorem wt_incDisj {b : ℕ} (hb : 16 ≤ b) (k lv le nv : ℕ) (c : Fin
   have hsub10 := wt_sub k lv le (nv + 2) 1 0
   have hba := wt_bagAlive hb k lv le (nv + 2) c 1 0
   have h1 := wt_or_tower hb4
-    (hsub10.mono (q₂ := tower2 11 b) (n₂ := nv + 6) (le_trans (by omega) (le_tower2 11 b)) (by omega) le_rfl) hba
-  have h2 := (hob2.mono (tower2_mono_left (by omega)) le_rfl le_rfl).and_tower hb4 h1
-  have h3 := (hob1.mono (tower2_mono_left (by omega)) le_rfl le_rfl).and_tower hb4 h2
-  have h4 := ((hs2.mono (q₂ := tower2 14 b) (n₂ := nv + 6) (le_trans (by omega) (le_tower2 14 b))
-    (by omega) le_rfl).and_tower hb4 h3).project_tower
-  have h5 := ((hs1.mono (q₂ := tower2 16 b) (n₂ := nv + 6) (le_trans (by omega) (le_tower2 16 b))
-    (by omega) le_rfl).and_tower hb4 h4).project_tower
-  have h6 := (hec.mono (q₂ := tower2 18 b) (n₂ := nv + 6) (le_trans (by omega) (le_tower2 18 b))
-    (by omega) le_rfl).and_tower hb4 h5
-  have h7 := (hvc.mono (q₂ := tower2 19 b) (n₂ := nv + 6) (le_trans (by omega) (le_tower2 19 b))
-    (by omega) le_rfl).and_tower hb4 h6
+    (hsub10.mono (q₂ := tower2 11 b) (n₂ := nv + 6) (le_trans (by wr_omega) (le_tower2 11 b)) (by wr_omega) le_rfl) hba
+  have h2 := (hob2.mono (tower2_mono_left (by wr_omega)) le_rfl le_rfl).and_tower hb4 h1
+  have h3 := (hob1.mono (tower2_mono_left (by wr_omega)) le_rfl le_rfl).and_tower hb4 h2
+  have h4 := ((hs2.mono (q₂ := tower2 14 b) (n₂ := nv + 6) (le_trans (by wr_omega) (le_tower2 14 b))
+    (by wr_omega) le_rfl).and_tower hb4 h3).project_tower
+  have h5 := ((hs1.mono (q₂ := tower2 16 b) (n₂ := nv + 6) (le_trans (by wr_omega) (le_tower2 16 b))
+    (by wr_omega) le_rfl).and_tower hb4 h4).project_tower
+  have h6 := (hec.mono (q₂ := tower2 18 b) (n₂ := nv + 6) (le_trans (by wr_omega) (le_tower2 18 b))
+    (by wr_omega) le_rfl).and_tower hb4 h5
+  have h7 := (hvc.mono (q₂ := tower2 19 b) (n₂ := nv + 6) (le_trans (by wr_omega) (le_tower2 19 b))
+    (by wr_omega) le_rfl).and_tower hb4 h6
   simpa [rpnIncDisj, TreeFormula.toDTA, TreeFormula.or, List.append_assoc, Nat.add_assoc] using
-    h7.mono le_rfl (by omega) (by omega)
+    h7.mono le_rfl (by wr_omega) (by wr_omega)
 
 private theorem wt_bigOr {k lv le q n d nv : ℕ}
     (ps : List (List RpnInstr)) (fs : List (TreeFormula (treeAlphabetSize k lv le) nv))
@@ -795,22 +795,22 @@ private theorem wt_bigOr {k lv le q n d nv : ℕ}
   | nil =>
     cases fs with
     | nil =>
-      exact (wt_bot k lv le nv).mono (by simpa using hq_pos) hnv (by omega)
+      exact (wt_bot k lv le nv).mono (by simpa using hq_pos) hnv (by wr_omega)
     | cons _ _ => simp at hlen
   | cons p rest ih =>
     cases fs with
     | nil => simp at hlen
     | cons f fs' =>
-      have hlen' : rest.length = fs'.length := by simp at hlen; omega
+      have hlen' : rest.length = fs'.length := by simp at hlen; wr_omega
       have hp : WellTypedRpn k lv le q n d p nv f.toDTA := hall 0 (by simp)
-      have hrest := ih fs' hlen' fun i hi => hall (i + 1) (by simp; omega)
+      have hrest := ih fs' hlen' fun i hi => hall (i + 1) (by simp; wr_omega)
       have hor := (hp.neg.and hrest.neg).neg
       have hQ : max (max q (q ^ (rest.length + 1)))
           (f.toDTA.neg.numStates * (TreeFormula.bigOr fs').toDTA.neg.numStates) ≤
           q ^ (rest.length + 1 + 1) := by
-        have h1 : q ≤ q ^ (rest.length + 1 + 1) := le_self_pow₀ hq_pos (by omega)
+        have h1 : q ≤ q ^ (rest.length + 1 + 1) := le_self_pow₀ hq_pos (by wr_omega)
         have h2 : q ^ (rest.length + 1) ≤ q ^ (rest.length + 1 + 1) :=
-          Nat.pow_le_pow_right hq_pos (by omega)
+          Nat.pow_le_pow_right hq_pos (by wr_omega)
         have h3 : f.toDTA.neg.numStates * (TreeFormula.bigOr fs').toDTA.neg.numStates ≤
             q ^ (rest.length + 1 + 1) := by
           calc f.toDTA.numStates * (TreeFormula.bigOr fs').toDTA.numStates
@@ -818,7 +818,7 @@ private theorem wt_bigOr {k lv le q n d nv : ℕ}
             _ = q ^ (rest.length + 1 + 1) := by ring
         exact max_le (max_le h1 h2) h3
       simpa [rpnBigOr, rpnOr, TreeFormula.bigOr, TreeFormula.or, TreeFormula.toDTA,
-        List.append_assoc] using hor.mono hQ (by omega) (by omega)
+        List.append_assoc] using hor.mono hQ (by wr_omega) (by wr_omega)
 
 private theorem wt_bigAnd {k lv le q n d nv : ℕ}
     (ps : List (List RpnInstr)) (fs : List (TreeFormula (treeAlphabetSize k lv le) nv))
@@ -832,34 +832,34 @@ private theorem wt_bigAnd {k lv le q n d nv : ℕ}
   | nil =>
     cases fs with
     | nil =>
-      exact (wt_top k lv le nv).mono (by simpa using hq_pos) hnv (by omega)
+      exact (wt_top k lv le nv).mono (by simpa using hq_pos) hnv (by wr_omega)
     | cons _ _ => simp at hlen
   | cons p rest ih =>
     cases fs with
     | nil => simp at hlen
     | cons f fs' =>
-      have hlen' : rest.length = fs'.length := by simp at hlen; omega
+      have hlen' : rest.length = fs'.length := by simp at hlen; wr_omega
       have hp : WellTypedRpn k lv le q n d p nv f.toDTA := hall 0 (by simp)
-      have hrest := ih fs' hlen' fun i hi => hall (i + 1) (by simp; omega)
+      have hrest := ih fs' hlen' fun i hi => hall (i + 1) (by simp; wr_omega)
       have hand := hp.and hrest
       have hQ : max (max q (q ^ (rest.length + 1))) (f.toDTA.numStates * (TreeFormula.bigAnd fs').toDTA.numStates) ≤
           q ^ (rest.length + 1 + 1) := by
-        have h1 : q ≤ q ^ (rest.length + 1 + 1) := le_self_pow₀ hq_pos (by omega)
+        have h1 : q ≤ q ^ (rest.length + 1 + 1) := le_self_pow₀ hq_pos (by wr_omega)
         have h2 : q ^ (rest.length + 1) ≤ q ^ (rest.length + 1 + 1) :=
-          Nat.pow_le_pow_right hq_pos (by omega)
+          Nat.pow_le_pow_right hq_pos (by wr_omega)
         have h3 : f.toDTA.numStates * (TreeFormula.bigAnd fs').toDTA.numStates ≤ q ^ (rest.length + 1 + 1) := by
           calc f.toDTA.numStates * (TreeFormula.bigAnd fs').toDTA.numStates
               ≤ q * q ^ (rest.length + 1) := Nat.mul_le_mul hp.numStates_le hrest.numStates_le
             _ = q ^ (rest.length + 1 + 1) := by ring
         exact max_le (max_le h1 h2) h3
       simpa [rpnBigAnd, TreeFormula.bigAnd, TreeFormula.toDTA, List.append_assoc] using
-        hand.mono hQ (by omega) (by omega)
+        hand.mono hQ (by wr_omega) (by wr_omega)
 
 private theorem wt_inc {k b : ℕ} (hb : 16 + k ≤ b) (lv le nv : ℕ) (x y : Fin nv) :
     WellTypedRpn k lv le (tower2 22 b) (nv + 6) (k + 21) (rpnInc k nv x.1 y.1) nv
       (incF k lv le x y).toDTA := by
-  have hb16 : 16 ≤ b := by omega
-  have hb4 : 4 ≤ b := by omega
+  have hb16 : 16 ≤ b := by wr_omega
+  have hb4 : 4 ≤ b := by wr_omega
   let ps := (List.range (k + 1)).map fun c => rpnIncDisj nv c x.1 y.1
   let fs := (List.finRange (k + 1)).map fun c =>
     TreeFormula.and (.labPred (isVertWithColor k lv le c) x)
@@ -873,13 +873,13 @@ private theorem wt_inc {k b : ℕ} (hb : 16 + k ≤ b) (lv le nv : ℕ) (x y : F
   have hall : ∀ i (hi : i < ps.length),
       WellTypedRpn k lv le (tower2 20 b) (nv + 6) 20 (ps[i]'hi) nv (fs[i]'(hlen ▸ hi)).toDTA := by
     intro i hi
-    have hik : i < k + 1 := by simp [ps] at hi; omega
+    have hik : i < k + 1 := by simp [ps] at hi; wr_omega
     simpa [ps, fs, List.getElem_finRange] using wt_incDisj hb16 k lv le nv ⟨i, hik⟩ x y
-  have hbo := wt_bigOr ps fs hlen (tower2_pos 20 (by omega)) (by omega) hall
+  have hbo := wt_bigOr ps fs hlen (tower2_pos 20 (by wr_omega)) (by wr_omega) hall
   have hQ : (tower2 20 b) ^ (ps.length + 1) ≤ tower2 22 b := by
     have hps_len : ps.length + 1 = k + 2 := by simp [ps]
     rw [hps_len]
-    exact pow_le_tower2_add_two hb4 (le_trans (by omega : k + 2 ≤ b) (le_tower2 20 b))
+    exact pow_le_tower2_add_two hb4 (le_trans (by wr_omega : k + 2 ≤ b) (le_tower2 20 b))
   simpa [rpnInc, incF, ps, fs] using hbo.mono hQ le_rfl (by simp [ps])
 
 /-- Main inductive RPN soundness and resource bound for `rpnOfFormula`. -/
@@ -889,82 +889,82 @@ theorem rpnOfFormula_wellTyped {lv le nv ne nV nE m b : ℕ} (k : ℕ)
       (m + φ.encodeBody.length + 6)
       (k + 2 * φ.encodeBody.length + 22)
       (rpnOfFormula k μ φ) m (translateFormula k μ φ).toDTA := by
-  have hb4 : 4 ≤ b := by omega
+  have hb4 : 4 ≤ b := by wr_omega
   induction φ generalizing m with
   | vEq x y =>
     exact (wt_sub k lv le m (μ.v x) (μ.v y)).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | eEq e₁ e₂ =>
     exact (wt_sub k lv le m (μ.e e₁) (μ.e e₂)).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | inc x e =>
     exact (wt_inc hb lv le m (μ.v x) (μ.e e)).mono
-      (tower2_mono_left (by simp [Formula.encodeBody])) (by omega) (by omega)
+      (tower2_mono_left (by simp [Formula.encodeBody])) (by wr_omega) (by wr_omega)
   | vLab c x =>
-    exact (wt_labPred k lv le 7 m c.1 (μ.v x) (by omega) (Or.inr (Or.inr (Or.inl ⟨rfl, c.2⟩)))).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+    exact (wt_labPred k lv le 7 m c.1 (μ.v x) (by wr_omega) (Or.inr (Or.inr (Or.inl ⟨rfl, c.2⟩)))).mono
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | eLab c e =>
-    exact (wt_labPred k lv le 9 m c.1 (μ.e e) (by omega) (Or.inr (Or.inr (Or.inr ⟨rfl, c.2⟩)))).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+    exact (wt_labPred k lv le 9 m c.1 (μ.e e) (by wr_omega) (Or.inr (Or.inr (Or.inr ⟨rfl, c.2⟩)))).mono
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | vMem x X =>
     exact (wt_sub k lv le m (μ.v x) (μ.V X)).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | eMem e Y =>
     exact (wt_sub k lv le m (μ.e e) (μ.E Y)).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | bot =>
     exact (wt_bot k lv le m).mono
-      (le_trans (by omega) (le_tower2 _ b)) (by omega) (by omega)
+      (le_trans (by wr_omega) (le_tower2 _ b)) (by wr_omega) (by wr_omega)
   | neg φ ih =>
     have hlen : (Formula.neg φ).encodeBody.length = φ.encodeBody.length + 1 := by simp [Formula.encodeBody]
-    exact (ih μ).neg.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+    exact (ih μ).neg.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
   | and φ ψ ihφ ihψ =>
-    set l₁ := φ.encodeBody.length
-    set l₂ := ψ.encodeBody.length
-    have h1 := (ihφ μ).mono (tower2_mono_left (show 8 * l₁ ≤ 8 * (l₁ + l₂) by omega)) le_rfl le_rfl
-    have h2 := (ihψ μ).mono (tower2_mono_left (show 8 * l₂ ≤ 8 * (l₁ + l₂) by omega)) le_rfl le_rfl
+    wr_set l₁ := φ.encodeBody.length
+    wr_set l₂ := ψ.encodeBody.length
+    have h1 := (ihφ μ).mono (tower2_mono_left (show 8 * l₁ ≤ 8 * (l₁ + l₂) by wr_omega)) le_rfl le_rfl
+    have h2 := (ihψ μ).mono (tower2_mono_left (show 8 * l₂ ≤ 8 * (l₁ + l₂) by wr_omega)) le_rfl le_rfl
     have hand := h1.and_tower hb4 h2
     have hlen : (Formula.and φ ψ).encodeBody.length = l₁ + l₂ + 1 := by
       simp [Formula.encodeBody, l₁, l₂]
-    exact hand.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+    exact hand.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
   | exV φ ih =>
-    set l := φ.encodeBody.length
+    wr_set l := φ.encodeBody.length
     have hs := (wt_isSingleton k lv le (m + 1) 0).mono (q₂ := tower2 (8 * l + 1) b) (n₂ := m + l + 7)
-      (le_trans (by omega) (le_tower2 (8 * l + 1) b)) (by omega) le_rfl
-    have hv := (wt_labPred k lv le 3 (m + 1) 0 0 (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)).mono
-      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by omega) (le_tower2 (8 * l) b)) (by omega) le_rfl
+      (le_trans (by wr_omega) (le_tower2 (8 * l + 1) b)) (by wr_omega) le_rfl
+    have hv := (wt_labPred k lv le 3 (m + 1) 0 0 (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)).mono
+      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by wr_omega) (le_tower2 (8 * l) b)) (by wr_omega) le_rfl
     have h1 := hv.and_tower hb4 (ih μ.pushV)
     have h2 := (hs.and_tower hb4 h1).project_tower
     have hlen : (Formula.exV φ).encodeBody.length = l + 1 := by simp [Formula.encodeBody, l]
     simpa [rpnOfFormula, translateFormula, TreeFormula.toDTA, List.append_assoc] using
-      h2.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+      h2.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
   | exE φ ih =>
-    set l := φ.encodeBody.length
+    wr_set l := φ.encodeBody.length
     have hs := (wt_isSingleton k lv le (m + 1) 0).mono (q₂ := tower2 (8 * l + 1) b) (n₂ := m + l + 7)
-      (le_trans (by omega) (le_tower2 (8 * l + 1) b)) (by omega) le_rfl
-    have he := (wt_labPred k lv le 4 (m + 1) 0 0 (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩)).mono
-      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by omega) (le_tower2 (8 * l) b)) (by omega) le_rfl
+      (le_trans (by wr_omega) (le_tower2 (8 * l + 1) b)) (by wr_omega) le_rfl
+    have he := (wt_labPred k lv le 4 (m + 1) 0 0 (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩)).mono
+      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by wr_omega) (le_tower2 (8 * l) b)) (by wr_omega) le_rfl
     have h1 := he.and_tower hb4 (ih μ.pushE)
     have h2 := (hs.and_tower hb4 h1).project_tower
     have hlen : (Formula.exE φ).encodeBody.length = l + 1 := by simp [Formula.encodeBody, l]
     simpa [rpnOfFormula, translateFormula, TreeFormula.toDTA, List.append_assoc] using
-      h2.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+      h2.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
   | exVS φ ih =>
-    set l := φ.encodeBody.length
-    have hv := (wt_labPred k lv le 3 (m + 1) 0 0 (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)).mono
-      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by omega) (le_tower2 (8 * l) b)) (by omega) le_rfl
+    wr_set l := φ.encodeBody.length
+    have hv := (wt_labPred k lv le 3 (m + 1) 0 0 (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)).mono
+      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by wr_omega) (le_tower2 (8 * l) b)) (by wr_omega) le_rfl
     have h1 := (hv.and_tower hb4 (ih μ.pushVS)).project_tower
     have hlen : (Formula.exVS φ).encodeBody.length = l + 1 := by simp [Formula.encodeBody, l]
     simpa [rpnOfFormula, translateFormula, TreeFormula.toDTA, List.append_assoc] using
-      h1.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+      h1.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
   | exES φ ih =>
-    set l := φ.encodeBody.length
-    have he := (wt_labPred k lv le 4 (m + 1) 0 0 (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩)).mono
-      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by omega) (le_tower2 (8 * l) b)) (by omega) le_rfl
+    wr_set l := φ.encodeBody.length
+    have he := (wt_labPred k lv le 4 (m + 1) 0 0 (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩)).mono
+      (q₂ := tower2 (8 * l) b) (n₂ := m + l + 7) (le_trans (by wr_omega) (le_tower2 (8 * l) b)) (by wr_omega) le_rfl
     have h1 := (he.and_tower hb4 (ih μ.pushES)).project_tower
     have hlen : (Formula.exES φ).encodeBody.length = l + 1 := by simp [Formula.encodeBody, l]
     simpa [rpnOfFormula, translateFormula, TreeFormula.toDTA, List.append_assoc] using
-      h1.mono (tower2_mono_left (by omega)) (by omega) (by omega)
+      h1.mono (tower2_mono_left (by wr_omega)) (by wr_omega) (by wr_omega)
 
 /-- Main RPN compilation theorem for `translateQuery k φ` and `queryDTA k φ`. -/
 theorem rpnOfQuery_wellTyped {lv le nV nE : ℕ} (k : ℕ) (φ : Formula lv le 0 0 nV nE) :
@@ -975,7 +975,7 @@ theorem rpnOfQuery_wellTyped {lv le nV nE : ℕ} (k : ℕ) (φ : Formula lv le 0
       (nV + nE + k + 2 * φ.encodeBody.length + 25)
       (rpnOfQuery k φ) (nV + nE) (queryDTA k φ) := by
   dsimp only
-  set b := bagQueryBase k φ.encode
+  wr_set b := bagQueryBase k φ.encode
   have hb_eq : b = 16 + k + (6 + φ.encodeBody.length) + lv + le + nV + nE := by
     simp only [b, bagQueryBase, Formula.encode, List.length_append, List.length_cons, List.length_nil]
     have hg0 : ([lv, le, 0, 0, nV, nE] ++ φ.encodeBody).getD 0 0 = lv := rfl
@@ -983,40 +983,40 @@ theorem rpnOfQuery_wellTyped {lv le nV nE : ℕ} (k : ℕ) (φ : Formula lv le 0
     have hg4 : ([lv, le, 0, 0, nV, nE] ++ φ.encodeBody).getD 4 0 = nV := rfl
     have hg5 : ([lv, le, 0, 0, nV, nE] ++ φ.encodeBody).getD 5 0 = nE := rfl
     rw [hg0, hg1, hg4, hg5]
-  have hb4 : 4 ≤ b := by omega
-  have hb16k : 16 + k ≤ b := by omega
+  have hb4 : 4 ≤ b := by wr_omega
+  have hb16k : 16 + k ≤ b := by wr_omega
   let psV := (List.range nV).map fun i => [RpnInstr.labPred 3 (nV + nE) 0 i]
   let fsV : List (TreeFormula (treeAlphabetSize k lv le) (nV + nE)) :=
     (List.finRange nV).map fun i =>
-      TreeFormula.labPred (isVertCode k lv le) ⟨i.1, by omega⟩
-  have hV := wt_bigAnd (n := nV + nE) psV fsV (by simp [psV, fsV]) (by omega : 1 ≤ 2) le_rfl fun i hi => by
+      TreeFormula.labPred (isVertCode k lv le) ⟨i.1, by wr_omega⟩
+  have hV := wt_bigAnd (n := nV + nE) psV fsV (by simp [psV, fsV]) (by wr_omega : 1 ≤ 2) le_rfl fun i hi => by
     have hiV : i < nV := by simp [psV] at hi; exact hi
     simpa [psV, fsV, List.getElem_finRange] using
-      wt_labPred k lv le 3 (nV + nE) 0 ⟨i, by omega⟩ (by omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)
+      wt_labPred k lv le 3 (nV + nE) 0 ⟨i, by wr_omega⟩ (by wr_omega) (Or.inl ⟨Or.inr (Or.inr (Or.inl rfl)), rfl⟩)
   let psE := (List.range nE).map fun j => [RpnInstr.labPred 4 (nV + nE) 0 (nV + j)]
   let fsE : List (TreeFormula (treeAlphabetSize k lv le) (nV + nE)) :=
     (List.finRange nE).map fun j =>
-      TreeFormula.labPred (isEdgeCode k lv le) ⟨nV + j.1, by omega⟩
-  have hE := wt_bigAnd (n := nV + nE) psE fsE (by simp [psE, fsE]) (by omega : 1 ≤ 2) le_rfl fun j hj => by
+      TreeFormula.labPred (isEdgeCode k lv le) ⟨nV + j.1, by wr_omega⟩
+  have hE := wt_bigAnd (n := nV + nE) psE fsE (by simp [psE, fsE]) (by wr_omega : 1 ≤ 2) le_rfl fun j hj => by
     have hjE : j < nE := by simp [psE] at hj; exact hj
     simpa [psE, fsE, List.getElem_finRange] using
-      wt_labPred k lv le 4 (nV + nE) 0 ⟨nV + j, by omega⟩ (by omega)
+      wt_labPred k lv le 4 (nV + nE) 0 ⟨nV + j, by wr_omega⟩ (by wr_omega)
         (Or.inl ⟨Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩)
   have hV_q : 2 ^ (psV.length + 1) ≤ tower2 1 b := by
     simp only [psV, List.length_map, List.length_range, tower2]
-    exact Nat.pow_le_pow_right (by omega) (by omega)
+    exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hE_q : 2 ^ (psE.length + 1) ≤ tower2 1 b := by
     simp only [psE, List.length_map, List.length_range, tower2]
-    exact Nat.pow_le_pow_right (by omega) (by omega)
+    exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hφ := rpnOfFormula_wellTyped k hb16k (VarMap.init nV nE) φ
-  have h1 := (hE.mono (le_trans hE_q (tower2_mono_left (by omega : 1 ≤ 8 * φ.encodeBody.length + 1)))
+  have h1 := (hE.mono (le_trans hE_q (tower2_mono_left (by wr_omega : 1 ≤ 8 * φ.encodeBody.length + 1)))
     le_rfl le_rfl).and_tower hb4
-    (hφ.mono (tower2_mono_left (by omega : 8 * φ.encodeBody.length ≤ 8 * φ.encodeBody.length + 1)) le_rfl le_rfl)
-  have h2 := (hV.mono (le_trans hV_q (tower2_mono_left (by omega : 1 ≤ 8 * φ.encodeBody.length + 2)))
+    (hφ.mono (tower2_mono_left (by wr_omega : 8 * φ.encodeBody.length ≤ 8 * φ.encodeBody.length + 1)) le_rfl le_rfl)
+  have h2 := (hV.mono (le_trans hV_q (tower2_mono_left (by wr_omega : 1 ≤ 8 * φ.encodeBody.length + 2)))
     le_rfl le_rfl).and_tower hb4 h1
   simpa [rpnOfQuery, queryDTA, translateQuery, TreeFormula.toDTA, psV, fsV, psE, fsE,
     List.append_assoc] using
-    h2.mono le_rfl (by omega) (by simp [psV, psE]; omega)
+    h2.mono le_rfl (by wr_omega) (by simp [psV, psE]; wr_omega)
 
 /-! ## 6. Length upper bounds for `rpnOfFormula` and `rpnOfQuery` -/
 
@@ -1031,7 +1031,7 @@ theorem length_rpnIncDisj_le (nv c x y : ℕ) : (rpnIncDisj nv c x y).length ≤
   have h2 := length_rpnOwnerBag_le (nv + 2) 0 (y + 2)
   have h3 := length_rpnBagAlive_le (nv + 2) c 1 0
   simp only [rpnIncDisj, rpnOr, List.length_append, List.length_cons, List.length_nil] at *
-  omega
+  wr_omega
 
 theorem length_rpnInc_le (k nv x y : ℕ) : (rpnInc k nv x y).length ≤ 230 * (k + 1) + 1 := by
   unfold rpnInc
@@ -1040,34 +1040,34 @@ theorem length_rpnInc_le (k nv x y : ℕ) : (rpnInc k nv x y).length ≤ 230 * (
   have h1 : (((List.range (k + 1)).map fun c => rpnIncDisj nv c x y).flatMap fun p => p ++ [RpnInstr.neg]).length ≤
       221 * (k + 1) := by
     induction k with
-    | zero => have := length_rpnIncDisj_le nv 0 x y; simp; omega
+    | zero => have := length_rpnIncDisj_le nv 0 x y; simp; wr_omega
     | succ k ih =>
       have hd := length_rpnIncDisj_le nv (k + 1) x y
       simp only [List.range_succ, List.map_append, List.map_singleton, List.flatMap_append,
         List.flatMap_singleton, List.length_append, List.length_singleton] at ih ⊢
-      omega
+      wr_omega
   have h2 : (List.replicate (k + 1) [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten.length =
       3 * (k + 1) := by
     induction k with
     | zero => simp
-    | succ k _ => simp [List.replicate_succ]; omega
-  omega
+    | succ k _ => simp [List.replicate_succ]; wr_omega
+  wr_omega
 
 theorem length_rpnOfFormula_le {lv le nv ne nV nE m : ℕ} (k : ℕ) (μ : VarMap nv ne nV nE m)
     (φ : Formula lv le nv ne nV nE) :
     (rpnOfFormula k μ φ).length ≤ (240 * (k + 1) + 10) * φ.encodeBody.length := by
   induction φ generalizing m with
   | vEq _ _ | eEq _ _ | vLab _ _ | eLab _ _ | vMem _ _ | eMem _ _ | bot =>
-    simp [rpnOfFormula, Formula.encodeBody]; try omega
+    simp [rpnOfFormula, Formula.encodeBody]; try wr_omega
   | inc x e =>
     have hi := length_rpnInc_le k m (μ.v x).1 (μ.e e).1
     simp only [rpnOfFormula, Formula.encodeBody, List.length_cons, List.length_nil]
-    omega
+    wr_omega
   | neg φ ih =>
     have h := ih μ
     simp only [rpnOfFormula, Formula.encodeBody, List.length_append, List.length_cons,
       List.length_nil] at h ⊢
-    rw [Nat.mul_add, Nat.mul_one]; omega
+    rw [Nat.mul_add, Nat.mul_one]; wr_omega
   | and φ ψ ihφ ihψ =>
     have h1 := ihφ μ
     have h2 := ihψ μ
@@ -1076,27 +1076,27 @@ theorem length_rpnOfFormula_le {lv le nv ne nV nE m : ℕ} (k : ℕ) (μ : VarMa
     have hmul : (240 * (k + 1) + 10) * (φ.encodeBody.length + ψ.encodeBody.length + 1) =
         (240 * (k + 1) + 10) * φ.encodeBody.length +
         (240 * (k + 1) + 10) * ψ.encodeBody.length + (240 * (k + 1) + 10) := by ring
-    omega
+    wr_omega
   | exV φ ih =>
     have h := ih μ.pushV
     simp only [rpnOfFormula, Formula.encodeBody, List.length_append, List.length_cons,
       List.length_nil] at h ⊢
-    rw [Nat.mul_add, Nat.mul_one]; omega
+    rw [Nat.mul_add, Nat.mul_one]; wr_omega
   | exE φ ih =>
     have h := ih μ.pushE
     simp only [rpnOfFormula, Formula.encodeBody, List.length_append, List.length_cons,
       List.length_nil] at h ⊢
-    rw [Nat.mul_add, Nat.mul_one]; omega
+    rw [Nat.mul_add, Nat.mul_one]; wr_omega
   | exVS φ ih =>
     have h := ih μ.pushVS
     simp only [rpnOfFormula, Formula.encodeBody, List.length_append, List.length_cons,
       List.length_nil] at h ⊢
-    rw [Nat.mul_add, Nat.mul_one]; omega
+    rw [Nat.mul_add, Nat.mul_one]; wr_omega
   | exES φ ih =>
     have h := ih μ.pushES
     simp only [rpnOfFormula, Formula.encodeBody, List.length_append, List.length_cons,
       List.length_nil] at h ⊢
-    rw [Nat.mul_add, Nat.mul_one]; omega
+    rw [Nat.mul_add, Nat.mul_one]; wr_omega
 
 private theorem length_flatten_map_singleton (f : ℕ → RpnInstr) (n : ℕ) :
     ((List.range n).map fun i => [f i]).flatten.length = n := by
@@ -1113,6 +1113,6 @@ theorem length_rpnOfQuery_le {lv le nV nE : ℕ} (k : ℕ) (φ : Formula lv le 0
   have h3 := length_rpnOfFormula_le k (VarMap.init nV nE) φ
   simp only [List.length_append, List.length_replicate, List.length_map, List.length_range, rpnTop,
     List.length_cons, List.length_nil] at *
-  omega
+  wr_omega
 
 end MinorDecomp.Mso

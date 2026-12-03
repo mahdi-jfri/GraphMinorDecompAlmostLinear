@@ -60,7 +60,7 @@ lemma refMapRowModel_getD (bagFlat vToX cb : List ℕ) (B x j : ℕ) {p : ℕ} (
       if x * B ≤ p ∧ p < x * B + j then vToX.getD (bagFlat.getD p 0) 0 else cb.getD p 0 := by
   induction j with
   | zero =>
-    have hn : ¬ (x * B ≤ p ∧ p < x * B + 0) := by omega
+    have hn : ¬ (x * B ≤ p ∧ p < x * B + 0) := by wr_omega
     simp only [refMapRowModel, hn, ↓reduceIte]
   | succ j ih =>
     simp only [refMapRowModel]
@@ -72,9 +72,9 @@ lemma refMapRowModel_getD (bagFlat vToX cb : List ℕ) (B x j : ℕ) {p : ℕ} (
     · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set, refMapRowModel_length]; exact hp),
         List.getElem_set_ne (Ne.symm hpj), ← List.getD_eq_getElem _ 0, ih]
       by_cases hin : x * B ≤ p ∧ p < x * B + j
-      · have hin2 : x * B ≤ p ∧ p < x * B + (j + 1) := ⟨hin.1, by omega⟩
+      · have hin2 : x * B ≤ p ∧ p < x * B + (j + 1) := ⟨hin.1, by wr_omega⟩
         simp only [hin, hin2]
-      · have hin' : ¬ (x * B ≤ p ∧ p < x * B + (j + 1)) := by omega
+      · have hin' : ¬ (x * B ≤ p ∧ p < x * B + (j + 1)) := by wr_omega
         simp only [hin, hin', ↓reduceIte]
 
 /-- The input of `refMapBagRow`: the bag array, the map `vToX`, the target `cb`, the stride `B`,
@@ -122,33 +122,33 @@ theorem refMapBagRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨j, cCur, u0, v0⟩
   · rw [RefMapRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hcCur⟩
-    have hj_lt : j < d.kB := by omega
+    have hj_lt : j < d.kB := by wr_omega
     have hcLen : cCur.length = d.cb.length := by rw [hcCur, refMapRowModel_length]
-    have hidx_bag : d.x * d.B + j < d.bagFlat.length := by omega
-    have hidx_cb : d.x * d.B + j < cCur.length := by omega
+    have hidx_bag : d.x * d.B + j < d.bagFlat.length := by wr_omega
+    have hidx_cb : d.x * d.B + j < cCur.length := by wr_omega
     have hu_lt : d.bagFlat[d.x * d.B + j]'hidx_bag < d.vToX.length := by
       have := hu j hj_lt
       rwa [List.getD_eq_getElem _ 0 hidx_bag] at this
     have hpB : pBag + (d.x * d.B + j) < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (show 0 < d.bagFlat.length by omega)); omega
+      have := hwords (List.ne_nil_of_length_pos (show 0 < d.bagFlat.length by wr_omega)); wr_omega
     have hpC : pCBag + (d.x * d.B + j) < 2 ^ ws := by
-      have := hwords_3 (List.ne_nil_of_length_pos (show 0 < d.cb.length by omega)); omega
+      have := hwords_3 (List.ne_nil_of_length_pos (show 0 < d.cb.length by wr_omega)); wr_omega
     have hpV : pVToX + d.bagFlat[d.x * d.B + j]'hidx_bag < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.vToX.length by omega)); omega
-    have hj1 : j + 1 < 2 ^ ws := by omega
+      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.vToX.length by wr_omega)); wr_omega
+    have hj1 : j + 1 < 2 ^ ws := by wr_omega
     sep_step -- u := mem[pBag + base + j]
     sep_step -- v := mem[pVToX + u]
     sep_step -- mem[pCBag + base + j] := v
     have hinv' : RefMapRowInv d (j + 1) (cCur.set (d.x * d.B + j)
         (d.vToX[d.bagFlat[d.x * d.B + j]'hidx_bag]'hu_lt)) := by
       rw [RefMapRowInv_def]
-      refine ⟨by omega, ?_⟩
+      refine ⟨by wr_omega, ?_⟩
       rw [hcCur, List.getD_eq_getElem _ 0 hu_lt |>.symm, List.getD_eq_getElem _ 0 hidx_bag |>.symm]
       rfl
     sep_step -- j := j + 1
   · rw [RefMapRowInv_def] at hinv
     rcases hinv with ⟨hj_le, hcCur⟩
-    have hj_eq : j = d.kB := by omega
+    have hj_eq : j = d.kB := by wr_omega
     subst hj_eq; subst hcCur
     sep_step -- return 0
   · rw [RefMapRowInv_def]; exact ⟨Nat.zero_le _, rfl⟩
@@ -193,7 +193,7 @@ lemma refMapPrefModel_getD (W blList bagFlat vToX cb : List ℕ) (B i : ℕ) {p 
     rw [refMapRowModel_getD _ _ _ _ _ _ (by rw [refMapPrefModel_length]; exact hp), ih]
     by_cases hnew : W.getD i 0 * B ≤ p ∧ p < W.getD i 0 * B + blList.getD (W.getD i 0) 0
     · have hex : ∃ i' < i + 1, W.getD i' 0 * B ≤ p ∧
-          p < W.getD i' 0 * B + blList.getD (W.getD i' 0) 0 := ⟨i, by omega, hnew⟩
+          p < W.getD i' 0 * B + blList.getD (W.getD i' 0) 0 := ⟨i, by wr_omega, hnew⟩
       simp only [hnew, hex, and_self, ↓reduceIte]
     · have hiff : (∃ i' < i + 1, W.getD i' 0 * B ≤ p ∧
           p < W.getD i' 0 * B + blList.getD (W.getD i' 0) 0) ↔
@@ -204,13 +204,13 @@ lemma refMapPrefModel_getD (W blList bagFlat vToX cb : List ℕ) (B i : ℕ) {p 
           · exact ⟨i', hlt, h'⟩
           · exact absurd h' hnew
         · rintro ⟨i', hi', h'⟩
-          exact ⟨i', by omega, h'⟩
+          exact ⟨i', by wr_omega, h'⟩
       simp only [hnew, hiff, ↓reduceIte]
 
 /-- An entry of a row of a flat array. -/
 lemma refFlatRow_getElem {l : List ℕ} {B x j : ℕ} (hj : j < B) (hlen : x * B + B ≤ l.length)
     (h1 : j < (flatRow l B x).length) :
-    (flatRow l B x)[j]'h1 = l[x * B + j]'(by omega) := by
+    (flatRow l B x)[j]'h1 = l[x * B + j]'(by wr_omega) := by
   simp only [flatRow, List.getElem_take, List.getElem_drop]
 
 /-- **The row of a node of `W` after `refMapPrefBags`.** It is the row of the bag array, with
@@ -232,24 +232,24 @@ lemma refMapPrefModel_row {W blList bagFlat vToX cb : List ℕ} {cap B : ℕ}
       flatRow_length hbag hxc]
   · intro j h1 h2
     have hjl : j < blList.getD x 0 := by
-      rw [List.length_take] at h1; omega
-    have hjB : j < B := by omega
-    have hidx : x * B + j < cap * B := by omega
+      rw [List.length_take] at h1; wr_omega
+    have hjB : j < B := by wr_omega
+    have hidx : x * B + j < cap * B := by wr_omega
     have hex : ∃ i'' < W.length, W.getD i'' 0 * B ≤ x * B + j ∧
         x * B + j < W.getD i'' 0 * B + blList.getD (W.getD i'' 0) 0 := by
       obtain ⟨i', hi', hix⟩ := List.getElem_of_mem hx
       refine ⟨i', hi', ?_⟩
       rw [List.getD_eq_getElem _ 0 hi', hix]
-      omega
-    have hL : (refMapPrefModel W blList bagFlat vToX cb B W.length)[x * B + j]'(by omega) =
+      wr_omega
+    have hL : (refMapPrefModel W blList bagFlat vToX cb B W.length)[x * B + j]'(by wr_omega) =
         vToX.getD (bagFlat.getD (x * B + j) 0) 0 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega),
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega),
         refMapPrefModel_getD _ _ _ _ _ _ _ (by rw [hcb]; exact hidx)]
       simp only [hex, ↓reduceIte]
     rw [List.getElem_take, List.getElem_map, List.getElem_take,
       refFlatRow_getElem hjB (by rw [hmlen]; exact hrow),
       refFlatRow_getElem hjB (by rw [hbag]; exact hrow), hL,
-      List.getD_eq_getElem _ 0 (show x * B + j < bagFlat.length by omega)]
+      List.getD_eq_getElem _ 0 (show x * B + j < bagFlat.length by wr_omega)]
 
 /-- The input of `refMapPrefBags`: the prefix `W` (node ids), the bag lengths and the bag array
 of capacity `cap` and stride `B`, the map `vToX`, and the target `cb`. -/
@@ -288,7 +288,7 @@ theorem refMapPrefBags_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : 
       d.W.length * (Krow * (d.B + 1) + 40) + 30) := by
   sep_enter d with hblL hbagL hcbL hWlt hbl hu hws
   sep_words
-  set stepC := Krow * (d.B + 1) + 40 with hsc_def
+  wr_set stepC := Krow * (d.B + 1) + 40 with hsc_def
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ =>
     (⟨[pW, d.W.length, pBagLen, pBag, d.B, pVToX, pCBag, st.1, st.2.1, st.2.2.1, st.2.2.2],
@@ -299,13 +299,13 @@ theorem refMapPrefBags_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : 
        Assn.list pCBag (refMapPrefModel d.W d.blList d.bagFlat d.vToX d.cb d.B st.1)]⟩ : SInv))
     (fun st => d.W.length - st.1)
     from (0, 0, 0, 0) with ⟨i, x0, kB0, r0⟩
-  · have hi_lt : i < d.W.length := by omega
+  · have hi_lt : i < d.W.length := by wr_omega
     have hxW : d.W[i]'hi_lt ∈ d.W := List.getElem_mem hi_lt
     have hxc : d.W[i]'hi_lt < d.cap := hWlt _ hxW
     have hx_get : d.W.getD i 0 = d.W[i]'hi_lt := List.getD_eq_getElem _ 0 hi_lt
-    have hkB_get : d.blList.getD (d.W[i]'hi_lt) 0 = d.blList[d.W[i]'hi_lt]'(by omega) :=
-      List.getD_eq_getElem _ 0 (by omega)
-    have hkB_le : d.blList[d.W[i]'hi_lt]'(by omega) ≤ d.B := hkB_get ▸ hbl _ hxW
+    have hkB_get : d.blList.getD (d.W[i]'hi_lt) 0 = d.blList[d.W[i]'hi_lt]'(by wr_omega) :=
+      List.getD_eq_getElem _ 0 (by wr_omega)
+    have hkB_le : d.blList[d.W[i]'hi_lt]'(by wr_omega) ≤ d.B := hkB_get ▸ hbl _ hxW
     have hrowfit : d.W[i]'hi_lt * d.B + d.B ≤ d.cap * d.B := by
       have := Nat.mul_le_mul_right d.B hxc
       rw [Nat.succ_mul] at this
@@ -313,32 +313,32 @@ theorem refMapPrefBags_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : 
     have hcurL : (refMapPrefModel d.W d.blList d.bagFlat d.vToX d.cb d.B i).length =
         d.cap * d.B := by rw [refMapPrefModel_length, hcbL]
     have hpW : pW + i < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (show 0 < d.W.length by omega)); omega
+      have := hwords (List.ne_nil_of_length_pos (show 0 < d.W.length by wr_omega)); wr_omega
     have hpBL : pBagLen + d.W[i]'hi_lt < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.blList.length by omega)); omega
+      have := hwords_2 (List.ne_nil_of_length_pos (show 0 < d.blList.length by wr_omega)); wr_omega
     have hstep_split : ((d.W.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((d.W.length : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by
       push_cast; ring
-    have hcost_le : Krow * (d.blList[d.W[i]'hi_lt]'(by omega) + 1) ≤ Krow * (d.B + 1) :=
-      Nat.mul_le_mul_left Krow (by omega)
-    have hu' : ∀ j < d.blList[d.W[i]'hi_lt]'(by omega),
+    have hcost_le : Krow * (d.blList[d.W[i]'hi_lt]'(by wr_omega) + 1) ≤ Krow * (d.B + 1) :=
+      Nat.mul_le_mul_left Krow (by wr_omega)
+    have hu' : ∀ j < d.blList[d.W[i]'hi_lt]'(by wr_omega),
         d.bagFlat.getD (d.W[i]'hi_lt * d.B + j) 0 < d.vToX.length := by
       intro j hj
       exact hu _ hxW j (by rw [hkB_get]; exact hj)
-    have hi1 : i + 1 < 2 ^ ws := by omega
+    have hi1 : i + 1 < 2 ^ ws := by wr_omega
     sep_step -- x := mem[pW + i]
     sep_step -- kB := mem[pBagLen + x]
     sep_step from (⟨d.bagFlat, d.vToX,
       refMapPrefModel d.W d.blList d.bagFlat d.vToX d.cb d.B i, d.B, d.W[i]'hi_lt,
-      d.blList[d.W[i]'hi_lt]'(by omega)⟩ : RefMapRowIn)
+      d.blList[d.W[i]'hi_lt]'(by wr_omega)⟩ : RefMapRowIn)
     have hmodel : refMapRowModel d.bagFlat d.vToX
         (refMapPrefModel d.W d.blList d.bagFlat d.vToX d.cb d.B i) d.B (d.W[i]'hi_lt)
-        (d.blList[d.W[i]'hi_lt]'(by omega)) =
+        (d.blList[d.W[i]'hi_lt]'(by wr_omega)) =
         refMapPrefModel d.W d.blList d.bagFlat d.vToX d.cb d.B (i + 1) := by
       simp only [refMapPrefModel, hx_get, hkB_get]
     rw [hmodel]
     sep_step -- i := i + 1
-  · have heq : i = d.W.length := by omega
+  · have heq : i = d.W.length := by wr_omega
     subst heq
     sep_step -- return 0
 
@@ -351,14 +351,14 @@ theorem refMapPrefBags_meetsO :
         K * (d.W.length * (d.B + 1) + 1)) := by
   refine ⟨110, fun {ws prog f rowP} hp hrow => ?_⟩
   have hm := refMapPrefBags_meets (ws := ws) (Krow := 70) hp
-    ((refMapBagRow_meets (ws := ws) hrow).withCost_mono fun d _ => by omega)
+    ((refMapBagRow_meets (ws := ws) hrow).withCost_mono fun d _ => by wr_omega)
   refine hm.withCost_mono fun d _ => ?_
   have h1 : d.W.length * (70 * (d.B + 1) + 40) ≤ 110 * (d.W.length * (d.B + 1)) := by
     have : d.W.length * (70 * (d.B + 1) + 40) =
         70 * (d.W.length * (d.B + 1)) + 40 * d.W.length := by ring
-    have : d.W.length ≤ d.W.length * (d.B + 1) := Nat.le_mul_of_pos_right _ (by omega)
-    omega
-  omega
+    have : d.W.length ≤ d.W.length * (d.B + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
+  wr_omega
 
 end RefMapBags
 

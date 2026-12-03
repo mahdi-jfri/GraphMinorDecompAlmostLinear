@@ -32,7 +32,7 @@ theorem letterHandleRays : LetterHandleRaysStatement := by
     P_paths radX₀ radY₀ su ch X sph hsM _hsfo hsft hscs _hsrefs hD hports Z hZ hM_out_node
   let o0 : Fin (BandKind.letter .handle).openings := ⟨0, by decide⟩
   have ho_eq : ∀ o : Fin (BandKind.letter .handle).openings, o = o0 := fun ⟨v, hv⟩ =>
-    Fin.ext (by change v < 1 at hv; change v = 0; omega)
+    Fin.ext (by change v < 1 at hv; change v = 0; wr_omega)
   -- For each `k : Fin (nG o0)`, define `join0 k` as the largest index `< su.cyc.fg k` on
   -- `sph.D (BandSphere.top n)` that is a node of `sph.M`.
   let topNodes (k : Fin (nG o0)) : Finset ℕ :=
@@ -61,7 +61,7 @@ theorem letterHandleRays : LetterHandleRaysStatement := by
     have hmem : j ∈ topNodes k :=
       Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hj_lt, hjD, hjN⟩
     have hle' : j ≤ join0 k := Finset.le_max' (topNodes k) j hmem
-    omega
+    wr_omega
   have hTop_node : ∀ (k : Fin (nG o0)) (j : ℕ), j ≤ su.cyc.fg k →
       (P (gap o0 k)).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts →
       (su.ext.rc.M_out.IsNode ((P (gap o0 k)).verts.getD j 0) ↔
@@ -78,11 +78,11 @@ theorem letterHandleRays : LetterHandleRaysStatement := by
   let cut : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → ℕ :=
     fun ⟨v, hv⟩ => match v, hv with
       | 0, _ => fun k => su.cyc.fg k
-      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; omega)
+      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; wr_omega)
   let join : (o : Fin (BandKind.letter .handle).openings) → Fin (nG o) → ℕ :=
     fun ⟨v, hv⟩ => match v, hv with
       | 0, _ => fun k => join0 k
-      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; omega)
+      | _ + 1, hv => absurd hv (by change ¬ _ + 1 < 1; wr_omega)
   refine ⟨cut, join, join, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro o k; exact le_refl _
   · intro o k

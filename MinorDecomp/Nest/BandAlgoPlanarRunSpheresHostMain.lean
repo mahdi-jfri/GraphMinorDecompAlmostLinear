@@ -61,14 +61,14 @@ public theorem lpRunMain_words (I : Lemma107PlanarInput) :
       9 + (partStart (lpRunCylParts I) 1 + 1) < I.enc.length ∧ 11 < I.enc.length := by
   have hL : 9 ≤ (lpRunCylParts I).length := by
     rw [lpRunCylParts, cylParts_length]
-    omega
+    wr_omega
   have hc0 : (lpRunCylParts I).getD 0 [] = [I.s, I.K, I.R.cells.length] :=
     cylParts_getD_counts I.T I.hR I.arcChoice I.hN I.P
   have hc1 : (lpRunCylParts I).getD 1 [] = I.S.graph.encode := lpRunOut_part1 I
   have hG : 2 ≤ I.S.graph.encode.length := by
     simp [Graph.encode, encPairs]
-  have hle0 := partStart_add_le (lpRunCylParts I) (i := 0) (by omega)
-  have hle1 := partStart_add_le (lpRunCylParts I) (i := 1) (by omega)
+  have hle0 := partStart_add_le (lpRunCylParts I) (i := 0) (by wr_omega)
+  have hle1 := partStart_add_le (lpRunCylParts I) (i := 1) (by wr_omega)
   rw [hc0] at hle0
   rw [hc1] at hle1
   simp only [List.length_cons, List.length_nil] at hle0
@@ -77,28 +77,28 @@ public theorem lpRunMain_words (I : Lemma107PlanarInput) :
     rw [lpRunCyl_start, lpRunCyl_parts_zero] at h
     change 9 + _ ≤ (encParts I.parts).length at h
     change _ ≤ (encParts I.parts).length
-    omega
+    wr_omega
   have hEL := encParts_length (lpRunCylParts I)
-  have hs0 := encParts_getD_start (lpRunCylParts I) (i := 0) (by omega)
-  have hs1 := encParts_getD_start (lpRunCylParts I) (i := 1) (by omega)
-  have hp00 := encParts_getD_part (lpRunCylParts I) (i := 0) (j := 0) (by omega)
+  have hs0 := encParts_getD_start (lpRunCylParts I) (i := 0) (by wr_omega)
+  have hs1 := encParts_getD_start (lpRunCylParts I) (i := 1) (by wr_omega)
+  have hp00 := encParts_getD_part (lpRunCylParts I) (i := 0) (j := 0) (by wr_omega)
     (by rw [hc0]; simp)
-  have hp10 := encParts_getD_part (lpRunCylParts I) (i := 1) (j := 0) (by omega)
-    (by rw [hc1]; omega)
-  have hp11 := encParts_getD_part (lpRunCylParts I) (i := 1) (j := 1) (by omega)
-    (by rw [hc1]; omega)
+  have hp10 := encParts_getD_part (lpRunCylParts I) (i := 1) (j := 0) (by wr_omega)
+    (by rw [hc1]; wr_omega)
+  have hp11 := encParts_getD_part (lpRunCylParts I) (i := 1) (j := 1) (by wr_omega)
+    (by rw [hc1]; wr_omega)
   rw [hc0] at hp00
   rw [hc1] at hp10 hp11
-  refine ⟨?_, ?_, ?_, ?_, ?_, by omega, by omega, by omega⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, by wr_omega, by wr_omega, by wr_omega⟩
   · show I.enc.getD (9 + 1) 0 = _
-    rw [lpRunCyl_getD I (by omega), hs0]
-  · rw [lpRunCyl_getD I (by omega), ← Nat.add_zero (partStart _ 0), hp00]
+    rw [lpRunCyl_getD I (by wr_omega), hs0]
+  · rw [lpRunCyl_getD I (by wr_omega), ← Nat.add_zero (partStart _ 0), hp00]
     rfl
   · show I.enc.getD (9 + 2) 0 = _
-    rw [lpRunCyl_getD I (by omega), hs1]
-  · rw [lpRunCyl_getD I (by omega), ← Nat.add_zero (partStart _ 1), hp10]
+    rw [lpRunCyl_getD I (by wr_omega), hs1]
+  · rw [lpRunCyl_getD I (by wr_omega), ← Nat.add_zero (partStart _ 1), hp10]
     simp [Graph.encode]
-  · rw [lpRunCyl_getD I (by omega), hp11]
+  · rw [lpRunCyl_getD I (by wr_omega), hp11]
     simp [Graph.encode, encPairs, Graph.m]
 
 /-- A word of a list read with `getElem`, from its value read with `getD`. -/
@@ -113,7 +113,7 @@ after it, and the rest of the budget. -/
 theorem lpRunMain_free (hp a b rem : ℕ) (h : a ≤ b) :
     Assn.free hp (b + rem) =
       Assn.free hp a * Assn.free (hp + a) rem * Assn.free (hp + a + rem) (b - a) := by
-  rw [show b + rem = a + rem + (b - a) by omega, Assn.free_add', Assn.free_add']
+  rw [show b + rem = a + rem + (b - a) by wr_omega, Assn.free_add', Assn.free_add']
   simp only [Nat.add_assoc]
 
 /-- The input has more than eight words: the count and the eight part starts. -/
@@ -121,7 +121,7 @@ public theorem lpRunMain_enc_length (I : Lemma107PlanarInput) : 8 < I.enc.length
   have h7 : I.parts.length = 7 := lpRunCyl_parts_length I
   unfold Lemma107PlanarInput.enc
   rw [encParts_length]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- The wrapper meets the form of stage (e) that the run calls, for any budget `C_sh` that holds
@@ -144,7 +144,7 @@ public theorem lpRunSpheresHostMain_meets_of {w : ℕ} {p : Program} {fn stageP 
   have hlen : surfCh.length = 10 * (lpRunRB I st).surfCells.length := hsc.hlen
   clear hpre hstrip hRle hsc hRect hRef
   have hE8 := lpRunMain_enc_length I
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have hstage := hst hw2
   clear hst
   obtain ⟨v10, vs, v11, vgn, vgm, hlb, hld, hE11⟩ := lpRunMain_words I
@@ -156,7 +156,7 @@ public theorem lpRunSpheresHostMain_meets_of {w : ℕ} {p : Program} {fn stageP 
   sep_step
   have hs' : s = I.s := by
     rw [hs]
-    exact lpRunMain_getElem _ (by omega) vs
+    exact lpRunMain_getElem _ (by wr_omega) vs
   subst hs'
   sep_step
   have hd' : d = partStart (lpRunCylParts I) 1 := by
@@ -166,12 +166,12 @@ public theorem lpRunSpheresHostMain_meets_of {w : ℕ} {p : Program} {fn stageP 
   sep_step
   have hgn' : gn = I.S.graph.n := by
     rw [hgn]
-    exact lpRunMain_getElem _ (by omega) vgn
+    exact lpRunMain_getElem _ (by wr_omega) vgn
   subst hgn'
   sep_step
   have hgm' : gm = I.S.graph.m := by
     rw [hgm]
-    exact lpRunMain_getElem _ (by omega) vgm
+    exact lpRunMain_getElem _ (by wr_omega) vgm
   subst hgm'
   sep_apply (lpRunMain_free hp (lpRunSpheresSpace I st) (planarPictureCost C_sh I) rem hsp)
   sep_step from (I, st, inPtr, ptCrop, ptRect, ptRef, ptCyc, surfCh)

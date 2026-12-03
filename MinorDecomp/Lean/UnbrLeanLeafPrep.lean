@@ -31,10 +31,10 @@ lemma bagPot_range_mono {k n n' : ℕ} (h : n ≤ n') :
   unfold bagPot
   simp only [Finset.card_range]
   split_ifs with h1 h2 h2
-  · exact Nat.mul_le_mul_left _ (by omega)
-  · omega
-  · calc 4 ^ n ≤ 4 ^ (4 * k) := Nat.pow_le_pow_right (by norm_num) (by omega)
-      _ ≤ 4 ^ (4 * k) * (n' - 3 * k) := Nat.le_mul_of_pos_right _ (by omega)
+  · exact Nat.mul_le_mul_left _ (by wr_omega)
+  · wr_omega
+  · calc 4 ^ n ≤ 4 ^ (4 * k) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+      _ ≤ 4 ^ (4 * k) * (n' - 3 * k) := Nat.le_mul_of_pos_right _ (by wr_omega)
   · exact Nat.pow_le_pow_right (by norm_num) h
 
 lemma slStepCost_mono₃ {n n' m m' K K' s k : ℕ} (hn : n ≤ n') (hm : m ≤ m') (hK : K ≤ K') :
@@ -44,9 +44,9 @@ lemma slStepCost_mono₃ {n n' m m' K K' s k : ℕ} (hn : n ≤ n') (hm : m ≤ 
   have h3 : Flow.disjointPathsCost n m 1 ≤ Flow.disjointPathsCost n' m' 1 := by
     unfold Flow.disjointPathsCost
     rcases Nat.eq_zero_or_pos n with rfl | hn0
-    · split_ifs <;> omega
-    · rw [ite_eq_right (by omega), ite_eq_right (by omega), Nat.one_mul, Nat.one_mul]
-      omega
+    · split_ifs <;> wr_omega
+    · rw [ite_eq_right (by wr_omega), ite_eq_right (by wr_omega), Nat.one_mul, Nat.one_mul]
+      wr_omega
   unfold slStepCost slFindCost slLayerCost slRowCost slPairCost slSmallBound slAlphaCost
     slMinBound slWtsCost slWtvCost slRefineCost rfStepCost slBigCost slLeafCost
   gcongr
@@ -95,7 +95,7 @@ lemma getElem_flatten_take {Xs : List (List ℕ)} {T : List ℕ} {i r : ℕ} (hi
     (hr : r < (Xs.getD i []).length) (h : (Xs.take i).flatten.length + r < (Xs.flatten ++ T).length) :
     (Xs.flatten ++ T)[(Xs.take i).flatten.length + r] = (Xs.getD i [])[r] := by
   rw [← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0 hr]
-  rw [flatten_eq_take_getD hi, List.append_assoc, List.getD_append_right _ _ _ _ (by omega),
+  rw [flatten_eq_take_getD hi, List.append_assoc, List.getD_append_right _ _ _ _ (by wr_omega),
     Nat.add_sub_cancel_left, List.append_assoc, List.getD_append _ _ _ _ hr]
 
 /-! ## The program -/
@@ -188,11 +188,11 @@ theorem mlPrep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     Meets w p f ((mlPrepSpec w).withCost fun x _ => 50 * (x.Xs.getD x.i []).length + 40) := by
   sep_enter x with hil hXn hrem hXL hw
   have hlen := length_lpOfs x.Xs
-  have hO0 : (lpOfs x.Xs ++ x.T₂)[x.i]'(by simp; omega) = (x.Xs.take x.i).flatten.length := by
-    rw [List.getElem_append_left (by simp; omega), getElem_lpOfs]
-  have hO1 : (lpOfs x.Xs ++ x.T₂)[x.i + 1]'(by simp; omega) =
+  have hO0 : (lpOfs x.Xs ++ x.T₂)[x.i]'(by simp; wr_omega) = (x.Xs.take x.i).flatten.length := by
+    rw [List.getElem_append_left (by simp; wr_omega), getElem_lpOfs]
+  have hO1 : (lpOfs x.Xs ++ x.T₂)[x.i + 1]'(by simp; wr_omega) =
       (x.Xs.take x.i).flatten.length + (x.Xs.getD x.i []).length := by
-    rw [List.getElem_append_left (by simp; omega), getElem_lpOfs, length_flatten_take_succ hil]
+    rw [List.getElem_append_left (by simp; wr_omega), getElem_lpOfs, length_flatten_take_succ hil]
   sep_step
   sep_step
   rw [hO0] at hlo; rw [hO1] at hhi
@@ -221,18 +221,18 @@ theorem mlPrep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
         List.replicate (x.L - (mlKeep x.rem x.i (x.Xs.getD x.i [])
           (j - (x.Xs.take x.i).flatten.length)).length) 0)]⟩
   · obtain ⟨r, rfl⟩ : ∃ r, j = (x.Xs.take x.i).flatten.length + r :=
-      ⟨j - (x.Xs.take x.i).flatten.length, by omega⟩
-    have hr : r < (x.Xs.getD x.i []).length := by omega
+      ⟨j - (x.Xs.take x.i).flatten.length, by wr_omega⟩
+    have hr : r < (x.Xs.getD x.i []).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
     rw [show (x.Xs.take x.i).flatten.length + r + 1 - (x.Xs.take x.i).flatten.length = r + 1 by
-      omega]
+      wr_omega]
     have hfl : (x.Xs.take x.i).flatten.length + r < (x.Xs.flatten ++ x.T₁).length := by
       have e := congrArg List.length (flatten_eq_take_getD hil)
       simp only [List.length_append] at e ⊢
-      omega
+      wr_omega
     have eX := getElem_flatten_take (T := x.T₁) hil hr hfl
     have hv : (x.Xs.getD x.i [])[r] < x.n := hXn _ (List.getElem_mem hr)
-    have hvr : (x.Xs.getD x.i [])[r] < x.rem.length := by omega
+    have hvr : (x.Xs.getD x.i [])[r] < x.rem.length := by wr_omega
     have hvm : (x.Xs.getD x.i [])[r] < (wsMarks x.n x.R).length := by
       rw [length_wsMarks]; exact hv
     have em : (wsMarks x.n x.R)[(x.Xs.getD x.i [])[r]] = mlMk x.R (x.Xs.getD x.i [])[r] := by
@@ -247,24 +247,24 @@ theorem mlPrep_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     · rw [er] at hcond
       have hnext : mlKeep x.rem x.i (x.Xs.getD x.i []) (r + 1) =
           mlKeep x.rem x.i (x.Xs.getD x.i []) r ++ [(x.Xs.getD x.i [])[r]] := by
-        rw [mlKeep_succ hr, ite_eq_left_of_eq_true _ _ (eq_true (by omega))]
-      have hlen : (mlKeep x.rem x.i (x.Xs.getD x.i []) r).length < x.L := by omega
+        rw [mlKeep_succ hr, ite_eq_left_of_eq_true _ _ (eq_true (by wr_omega))]
+      have hlen : (mlKeep x.rem x.i (x.Xs.getD x.i []) r).length < x.L := by wr_omega
       sep_step
       sep_step
       sep_step
       sep_step
       rw [hnext, List.length_append, List.length_singleton, List.map_append, List.map_singleton,
-        set_append_zeros _ _ _ (by omega), em,
-        set_append_zeros_of_len (List.length_map _) _ _ (by omega)]
+        set_append_zeros _ _ _ (by wr_omega), em,
+        set_append_zeros_of_len (List.length_map _) _ _ (by wr_omega)]
       sep_run
     · rw [er] at hcond
       have hnext : mlKeep x.rem x.i (x.Xs.getD x.i []) (r + 1) =
           mlKeep x.rem x.i (x.Xs.getD x.i []) r := by
-        rw [mlKeep_succ hr, ite_eq_right (by omega), List.append_nil]
+        rw [mlKeep_succ hr, ite_eq_right (by wr_omega), List.append_nil]
       rw [hnext]
       sep_run
   · rw [show (x.Xs.take x.i).flatten.length + (x.Xs.getD x.i []).length -
-      (x.Xs.take x.i).flatten.length = (x.Xs.getD x.i []).length by omega]
+      (x.Xs.take x.i).flatten.length = (x.Xs.getD x.i []).length by wr_omega]
     sep_step
   all_goals simp [mlKeep]
 

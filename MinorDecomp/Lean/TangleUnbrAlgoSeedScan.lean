@@ -83,9 +83,9 @@ theorem connChipSeedScan_meets {w : ℕ} {prog : Program} {f scanP : ℕ}
   sep_enter x with hV hout hrk hk hks hun hT hB hW hfit haddrs hsrc hcnt hD
   have hcount := hout.seed_count_le hk
   have hspace := hout.scan_workspace_le (W := x.scan.W) hk
-  have hfit' : work + 24 * x.scan.W * x.scan.As.length + 2 < 2 ^ w := by omega
-  have hsrc' : a + (lcEnc x.scan.As).length < 2 ^ w := by omega
-  have hcnt' : cntP + (x.scan.s + 1) < 2 ^ w := by omega
+  have hfit' : work + 24 * x.scan.W * x.scan.As.length + 2 < 2 ^ w := by wr_omega
+  have hsrc' : a + (lcEnc x.scan.As).length < 2 ^ w := by wr_omega
+  have hcnt' : cntP + (x.scan.s + 1) < 2 ^ w := by wr_omega
   have hall : ∀ A ∈ x.scan.As, A.Nodup ∧ A.length ≤ x.scan.T ∧
       ∀ e ∈ A, e ∈ x.scan.S.toHGraph.edges := by
     intro A hA
@@ -104,7 +104,7 @@ theorem connChipSeedScan_meets {w : ℕ} {prog : Program} {f scanP : ℕ}
           24 * x.scan.W * x.scan.As.length) := by
     rw [ls_tank_merge]
     congr 1
-    omega
+    wr_omega
   sep_apply hbuf
   sep_apply hcounter
   sep_apply hsplit

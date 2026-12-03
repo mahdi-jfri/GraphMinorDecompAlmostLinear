@@ -61,7 +61,7 @@ theorem SE.free_to_tank {w : ℕ} {p : Program} {names : List String} {l : List 
     funext ρ
     simp only [List.prod_append, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -88,7 +88,7 @@ theorem SE.pull_free_to_tank {w : ℕ} {p : Program} {names : List String} {l : 
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -122,8 +122,8 @@ theorem headerOut_le_block {a outPtr v : ℕ} {xs : List ℕ}
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h12 le_rfl)
         (Assn.list_le_block rfl)) le_rfl
     _ = Assn.block a (v - a) := by
-      rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-      exact congrArg (Assn.block a) (by omega)
+      rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+      exact congrArg (Assn.block a) (by wr_omega)
 
 theorem adj_le_block {o b n : ℕ} {G : ℕ → List ℕ} {tot : ℕ}
     (hb : b = o + n + 1) (htot : start G n = tot) :
@@ -132,7 +132,7 @@ theorem adj_le_block {o b n : ℕ} {G : ℕ → List ℕ} {tot : ℕ}
   have h1 : Assn.list o (offsets n G) ≤ Assn.block o (n + 1) :=
     Assn.list_le_block (length_offsets n G)
   have h2 : Assn.list (o + n + 1) (targets n G) ≤ Assn.block (o + (n + 1)) tot := by
-    rw [show o + (n + 1) = o + n + 1 by omega]
+    rw [show o + (n + 1) = o + n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, htot])
   exact le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (Assn.block_add o (n + 1) tot).symm)
 
@@ -145,7 +145,7 @@ theorem incAssn_le_block {h : ℕ} {G : Graph} (hG : G.IsValid) :
     adj_le_block rfl (Wram.start_incNbrList_eq hG)
   have h2 : Assn.list (h + G.n + 1 + (G.m + G.m)) (targets G.n (Wram.incEidList G)) ≤
       Assn.block (h + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by omega]
+    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   exact le_trans (Assn.mul_le_mul_of_le h1 h2)
     (le_of_eq (Assn.block_add h (G.n + 1 + (G.m + G.m)) (G.m + G.m)).symm)
@@ -156,7 +156,7 @@ theorem subGraphAssn_le_block {h n m : ℕ} {G' : Graph} {origV origE : List ℕ
       Assn.block h (1 + 1 + (m + m) + n + m + n) := by
   unfold Wram.subGraphAssn
   have h1 : Assn.list h G'.encode ≤ Assn.block h (1 + 1 + (G'.m + G'.m)) :=
-    Assn.list_le_block (by rw [graph_encode_length]; omega)
+    Assn.list_le_block (by rw [graph_encode_length]; wr_omega)
   have h2 : Assn.list (h + 1 + 1 + (m + m)) origV ≤
       Assn.block (h + 1 + 1 + (m + m)) origV.length := Assn.list_le_block rfl
   have h3 : Assn.list (h + 1 + 1 + (m + m) + n) origE ≤
@@ -165,27 +165,27 @@ theorem subGraphAssn_le_block {h n m : ℕ} {G' : Graph} {origV origE : List ℕ
       Assn.block (h + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m)) ≤
       Assn.block h (1 + 1 + (m + m)) := by
     refine le_trans (Assn.mul_le_mul_of_le h1 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block h) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block h) (by wr_omega))
   have hB : Assn.list (h + 1 + 1 + (m + m)) origV *
       Assn.block (h + 1 + 1 + (m + m) + origV.length) (n - origV.length) ≤
       Assn.block (h + 1 + 1 + (m + m)) n := by
     refine le_trans (Assn.mul_le_mul_of_le h2 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block _) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block _) (by wr_omega))
   have hC : Assn.list (h + 1 + 1 + (m + m) + n) origE *
       Assn.block (h + 1 + 1 + (m + m) + n + origE.length) (m - origE.length) ≤
       Assn.block (h + 1 + 1 + (m + m) + n) m := by
     refine le_trans (Assn.mul_le_mul_of_le h3 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block _) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block _) (by wr_omega))
   have hAB : Assn.block h (1 + 1 + (m + m)) * Assn.block (h + 1 + 1 + (m + m)) n =
-      Assn.block h (1 + 1 + (m + m) + n) := block_merge_eq (by omega)
+      Assn.block h (1 + 1 + (m + m) + n) := block_merge_eq (by wr_omega)
   have hABC : Assn.block h (1 + 1 + (m + m) + n) * Assn.block (h + 1 + 1 + (m + m) + n) m =
-      Assn.block h (1 + 1 + (m + m) + n + m) := block_merge_eq (by omega)
+      Assn.block h (1 + 1 + (m + m) + n + m) := block_merge_eq (by wr_omega)
   have hABCD : Assn.block h (1 + 1 + (m + m) + n + m) *
       Assn.block (h + 1 + 1 + (m + m) + n + m) n =
-      Assn.block h (1 + 1 + (m + m) + n + m + n) := block_merge_eq (by omega)
+      Assn.block h (1 + 1 + (m + m) + n + m + n) := block_merge_eq (by wr_omega)
   calc Assn.list h G'.encode *
         Assn.block (h + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m)) *
         Assn.list (h + 1 + 1 + (m + m)) origV *
@@ -224,18 +224,18 @@ theorem compOffParts_le_block {h numC : ℕ} {G : Graph} {L : List ℕ} {N : ℕ
       Assn.block (h + G.n + (numC + 1)) (G.n - numC) ≤
       Assn.block (h + G.n) (G.n + 1) := by
     refine le_trans (Assn.mul_le_mul_of_le h2 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block _) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block _) (by wr_omega))
   have hB : Assn.list (h + G.n + G.n + 1) (targets numC N) *
       Assn.block (h + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC) ≤
       Assn.block (h + G.n + G.n + 1) (G.m + G.m) := by
     refine le_trans (Assn.mul_le_mul_of_le h3 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block _) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block _) (by wr_omega))
   have hM1 : Assn.block h G.n * Assn.block (h + G.n) (G.n + 1) =
-      Assn.block h (G.n + (G.n + 1)) := block_merge_eq (by omega)
+      Assn.block h (G.n + (G.n + 1)) := block_merge_eq (by wr_omega)
   have hM2 : Assn.block h (G.n + (G.n + 1)) * Assn.block (h + G.n + G.n + 1) (G.m + G.m) =
-      Assn.block h (G.n + (G.n + 1) + (G.m + G.m)) := block_merge_eq (by omega)
+      Assn.block h (G.n + (G.n + 1) + (G.m + G.m)) := block_merge_eq (by wr_omega)
   calc Assn.list h L *
         (Assn.list (h + G.n) (offsets numC N) * Assn.list (h + G.n + G.n + 1) (targets numC N)) *
         Assn.block (h + G.n + (numC + 1)) (G.n - numC) *
@@ -272,7 +272,7 @@ private lemma oneCompCost_large_le {T_rm : ℕ → ℕ} {M k s cv ce : ℕ} (hsk
       T_rm (s + cv + ce) + trimCost M + 100 ≤ oneCompCost T_rm M k (s + cv + ce) - 50 := by
   have hss : s * s ≤ k * k := Nat.mul_le_mul (le_of_lt hsk) (le_of_lt hsk)
   apply Nat.le_sub_of_add_le
-  unfold oneCompCost; nlinarith
+  unfold oneCompCost; wr_nlinarith
 
 /-- Worst-case `RootedMinor` graph-request budget across all arities `a < 2 * k`. -/
 def rmMaxBudget (T_rm : ℕ × ℕ → ℕ → ℕ) (k N : ℕ) : ℕ :=
@@ -327,7 +327,7 @@ theorem rmMaxBudget_almostLinear {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : Almos
   by_cases hk0 : 2 * k = 0
   · simp [rmMaxBudget, hk0]
   · have hne : (Finset.range (2 * k)).Nonempty :=
-      ⟨0, Finset.mem_range.mpr (by omega)⟩
+      ⟨0, Finset.mem_range.mpr (by wr_omega)⟩
     obtain ⟨a, ha, hmax⟩ := Finset.exists_mem_eq_sup (Finset.range (2 * k)) hne
       (fun i => T_rm (i, 0) N)
     unfold rmMaxBudget
@@ -433,7 +433,7 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
     Meets w p f (trimAndEmitSpec w M) := by
   sep_enter ⟨H₀, numC, N, embRList, c, es, cap, curN, hp, r⟩ with
     hSimp hsH0 hH0M hc hNlt hcap hfitN hh0Fit hhpFit hw2
-  set s := (N c).length
+  wr_set s := (N c).length
   have hH0v : H₀.IsValid := hSimp.1
   have hH0m_le : H₀.m ≤ M * M :=
     le_trans (isSimple_m_le_sq hSimp) (Nat.mul_le_mul hH0M hH0M)
@@ -442,7 +442,7 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
   let u3 := H₀.n + H₀.n
   let u4 := 1 + 1 + (H₀.m + H₀.m) + H₀.n + H₀.m + H₀.n
   have hu_le : u1 + u2 + u3 + u4 ≤ trimSpace M := by
-    simp only [u1, u2, u3, u4, trimSpace]; nlinarith
+    simp only [u1, u2, u3, u4, trimSpace]; wr_nlinarith
   -- Split `Assn.free hp (trimSpace M + r)` into `Assn.tank hp (trimSpace M)` + `Assn.free ... r`,
   -- then split the tank into `u1, u2, u3, u4` + leftover.
   sep_apply free_split hp (trimSpace M) r
@@ -450,7 +450,7 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
     Assn.list embR embRList, Assn.list outE (Wram.padList (cap + cap) (edgeCells es)),
     stPtr ↦ curN, stPtr + 1 ↦ es.length, stPtr + 2 ↦ hp])
   have hsplit_tank : trimSpace M = u1 + (u2 + (u3 + (u4 + (trimSpace M - (u1 + u2 + u3 + u4))))) := by
-    omega
+    wr_omega
   sep_apply (congrArg (Assn.tank hp) hsplit_tank)
   sep_apply tank_split hp u1 (u2 + (u3 + (u4 + (trimSpace M - (u1 + u2 + u3 + u4)))))
   sep_apply tank_split (hp + u1) u2 (u3 + (u4 + (trimSpace M - (u1 + u2 + u3 + u4))))
@@ -465,14 +465,14 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
       Assn.free (hp + trimSpace M) r =
       Assn.free (hp + u1 + u2 + u3 + u4) r *
       Assn.free (hp + u1 + u2 + u3 + u4 + r) (trimSpace M - (u1 + u2 + u3 + u4)) := by
-    have h1 : hp + u1 + u2 + u3 + u4 + (trimSpace M - (u1 + u2 + u3 + u4)) = hp + trimSpace M := by omega
+    have h1 : hp + u1 + u2 + u3 + u4 + (trimSpace M - (u1 + u2 + u3 + u4)) = hp + trimSpace M := by wr_omega
     rw [← h1, ← free_split, Nat.add_comm (trimSpace M - (u1 + u2 + u3 + u4)) r, free_split]
   sep_apply hmerge_r
   have hcost_ge : trimSpace M + (Wram.incBuildCost H₀.n H₀.m + Wram.componentsCost H₀.n H₀.m +
       (45 * s + 55 * H₀.n + 50) + Wram.inducedSubgraphCost H₀.n H₀.m + (110 * H₀.m + 30) + 200) ≤
       trimCost M := by
     simp only [trimSpace, Wram.incBuildCost, Wram.componentsCost, Wram.inducedSubgraphCost, trimCost]
-    nlinarith
+    wr_nlinarith
   sep_step -- curN
   sep_step -- curM
   sep_step -- hp
@@ -481,7 +481,7 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
   sep_apply (Wram.list_encode_eq h0Ptr H₀).symm
   -- Call `incBuild` (`r = 0`). Keep `h1, h2, h3, h4` opaque to keep `whnf` instant.
   sep_step from (H₀, 0) -- h1 := incP(h0Ptr, hp)
-  have hh1_eq : h1 = hp + u1 := by simp only [u1]; omega
+  have hh1_eq : h1 = hp + u1 := by simp only [u1]; wr_omega
   sep_apply Wram.incAssn_eq hp (hp + H₀.n + 1) (hp + H₀.n + 1 + (H₀.m + H₀.m)) H₀
   sep_apply (congrArg (fun a => Assn.tank a (u2 + 0)) hh1_eq.symm)
   -- Call `components` (unpacking `compLabelsAssn` directly).
@@ -500,7 +500,7 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
     rw [hLH_len] at hu ⊢
     exact lt_of_lt_of_le (hLH.2.1 u hu) hnc_le
   sep_step -- h2 := h1 + n0 + n0
-  have hh2_eq : h2 = hp + u1 + u2 := by simp only [u1, u2]; omega
+  have hh2_eq : h2 = hp + u1 + u2 := by simp only [u1, u2]; wr_omega
   -- Split `Assn.free (hp + u1 + u2) u3` into `H₀.n + H₀.n` at address `h2`.
   sep_apply free_split (hp + u1 + u2) H₀.n H₀.n
   sep_apply (show Assn.free (hp + u1 + u2) H₀.n = Assn.list h2 (List.replicate L.length 0) by
@@ -509,13 +509,13 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
     rw [← hh2_eq, hLH_len]; rfl)
   sep_step from (L, s) -- d := markP(h1, n0, s, h2, h2 + n0)
   sep_step -- h3 := h2 + n0 + n0
-  have hh3_eq : h3 = hp + u1 + u2 + u3 := by simp only [u1, u2, u3]; omega
+  have hh3_eq : h3 = hp + u1 + u2 + u3 := by simp only [u1, u2, u3]; wr_omega
   -- Call `inducedSubgraph`.
   have hmarks_len : (portReachMarks L H₀.n s).length = H₀.n := by
     simp [portReachMarks]
   sep_apply (congrArg (fun a => Assn.tank a (u4 + 0)) hh3_eq.symm)
   sep_step from (H₀, portReachMarks L H₀.n s, 0) -- h4 := indP(h0Ptr, h2 + n0, h3)
-  have hh4_eq : h4 = hp + u1 + u2 + u3 + u4 := by simp only [u1, u2, u3, u4]; omega
+  have hh4_eq : h4 = hp + u1 + u2 + u3 + u4 := by simp only [u1, u2, u3, u4]; wr_omega
   -- Identify `Wram.inducedGraph H₀ (portReachMarks L H₀.n s) = trimNoPortComps H₀ s`.
   have hHeq : Wram.inducedGraph H₀ (portReachMarks L H₀.n s) = trimNoPortComps H₀ s :=
     inducedGraph_portReachMarks_eq_trim hH0v hLH hsH0
@@ -548,13 +548,13 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
   have hblk2 : Assn.list h1 L * Assn.block (h1 + H₀.n) H₀.n ≤ Assn.block (hp + u1) u2 := by
     rw [hh1_eq]
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block hLH_len) le_rfl) ?_
-    exact le_of_eq (block_merge_eq (by omega))
+    exact le_of_eq (block_merge_eq (by wr_omega))
   have hblk3 : Assn.list h2 (portReachCompHit L H₀.n s) *
       Assn.list (h2 + H₀.n) (portReachMarks L H₀.n s) ≤ Assn.block (hp + u1 + u2) u3 := by
     rw [hh2_eq]
     have ha : (portReachCompHit L H₀.n s).length = H₀.n := by simp [portReachCompHit]
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block ha) (Assn.list_le_block hmarks_len)) ?_
-    exact le_of_eq (block_merge_eq (by omega))
+    exact le_of_eq (block_merge_eq (by wr_omega))
   have hblk4 :
       Assn.list h3 H.encode *
       Assn.block (h3 + 1 + 1 + (H.m + H.m)) (H₀.m + H₀.m - (H.m + H.m)) *
@@ -572,8 +572,8 @@ theorem trimAndEmit_meets {w M : ℕ} {p : Program} {f incP compP markP indP emi
   have hmerge : Assn.block hp u1 * Assn.block (hp + u1) u2 *
       Assn.block (hp + u1 + u2) u3 * Assn.block (hp + u1 + u2 + u3) u4 =
       Assn.block hp (h4 - hp) := by
-    rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-    exact congrArg (Assn.block hp) (by omega)
+    rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+    exact congrArg (Assn.block hp) (by wr_omega)
   sep_apply hmerge
   sep_apply (congrArg (fun a => Assn.free a r) hh4_eq.symm)
   sep_step -- return 0
@@ -760,11 +760,11 @@ def compactOneCompSpec (w k : ℕ) (m : ℕ → ℕ) (T_rm : ℕ × ℕ → ℕ 
     Assn.block hp (hpEnd - hp) * Assn.free hpEnd r
 
 private lemma offsets_getElem_start (numC : ℕ) (F : ℕ → List ℕ) {c : ℕ} (hc : c < numC) :
-    (offsets numC F)[c]'(by rw [length_offsets]; omega) = start F c ∧
-    (offsets numC F)[c + 1]'(by rw [length_offsets]; omega) = start F c + (F c).length := by
-  have h1 : (offsets numC F)[c]'(by rw [length_offsets]; omega) = start F c := by
+    (offsets numC F)[c]'(by rw [length_offsets]; wr_omega) = start F c ∧
+    (offsets numC F)[c + 1]'(by rw [length_offsets]; wr_omega) = start F c + (F c).length := by
+  have h1 : (offsets numC F)[c]'(by rw [length_offsets]; wr_omega) = start F c := by
     simp [offsets, List.getElem_map, List.getElem_range]
-  have h2 : (offsets numC F)[c + 1]'(by rw [length_offsets]; omega) = start F (c + 1) := by
+  have h2 : (offsets numC F)[c + 1]'(by rw [length_offsets]; wr_omega) = start F (c + 1) := by
     simp [offsets, List.getElem_map, List.getElem_range]
   rw [start_succ] at h2
   exact ⟨h1, h2⟩
@@ -797,16 +797,16 @@ private lemma pieceEdgeIds_endpoints_mem {G : Graph} (hG : G.IsValid) {R : Finse
       · simp only [hlv, ↓reduceIte] at hown
         have huR : u ∈ (R : Set ℕ) := by
           by_contra hnot; exact hlu (hLnot u hlt.1 hnot)
-        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; omega
+        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; wr_omega
         have hne : u ≠ v := fun he => hvR (he ▸ huR)
         exact List.mem_append_left _ ((hNspec u).mpr ⟨hlt.1, huR, v, hlt.2, hvR, hown,
           ⟨hne.symm, (u, v), he_mem, Or.inr ⟨rfl, rfl⟩⟩⟩)
-      · simp only [hlv, ↓reduceIte] at hown; omega
+      · simp only [hlv, ↓reduceIte] at hown; wr_omega
   · by_cases hlv : L.getD v 0 < numC
     · by_cases hlu : L.getD u 0 < numC
       · simp only [hlu, ↓reduceIte] at hown
-        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; omega
-        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; omega
+        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; wr_omega
+        have hvR : v ∉ (R : Set ℕ) := fun hvR => by rw [hLu_eq v hlt.2 hvR] at hlv; wr_omega
         have hLv_eq : L.getD v 0 = c := by
           by_cases huv : u = v
           · rw [← huv]; exact hown
@@ -822,16 +822,16 @@ private lemma pieceEdgeIds_endpoints_mem {G : Graph} (hG : G.IsValid) {R : Finse
       · simp only [hlu, ↓reduceIte] at hown
         have hvR : v ∈ (R : Set ℕ) := by
           by_contra hnot; exact hlv (hLnot v hlt.2 hnot)
-        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; omega
+        have huR : u ∉ (R : Set ℕ) := fun huR => by rw [hLu_eq u hlt.1 huR] at hlu; wr_omega
         have hne : u ≠ v := fun he => huR (he ▸ hvR)
         exact List.mem_append_left _ ((hNspec v).mpr ⟨hlt.2, hvR, u, hlt.1, huR, hown,
           ⟨hne, (u, v), he_mem, Or.inl ⟨rfl, rfl⟩⟩⟩)
-      · simp only [hlu, hlv, ↓reduceIte] at hown; omega
+      · simp only [hlu, hlv, ↓reduceIte] at hown; wr_omega
 
 private lemma free_split3 (a n1 n2 n3 : ℕ) :
     Assn.free a (n1 + n2 + n3) =
       Assn.free a n1 * Assn.free (a + n1) n2 * Assn.free (a + n1 + n2) n3 := by
-  have h1 : n1 + n2 + n3 = n1 + (n2 + n3) := by omega
+  have h1 : n1 + n2 + n3 = n1 + (n2 + n3) := by wr_omega
   rw [h1, free_split, free_split]
   simp only [mul_assoc, Nat.add_assoc]
 
@@ -863,28 +863,28 @@ private lemma merge_largeComp_scratch {hp pcLen xPtr s X_len hpRm outPtr hEncLen
     _ = Assn.block hp (h4 - hp) := by
       have hXblk : Assn.block xPtr X_len * Assn.block (xPtr + X_len) (s + s - X_len + s) =
           Assn.block xPtr (s + s + s) := by
-        rw [block_merge_eq rfl]; exact congrArg (Assn.block xPtr) (by omega)
+        rw [block_merge_eq rfl]; exact congrArg (Assn.block xPtr) (by wr_omega)
       have h1 : Assn.block hp pcLen * Assn.block xPtr (s + s + s) =
           Assn.block hp (pcLen + (s + s) + s) := by
-        rw [block_merge_eq hx.symm]; exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq hx.symm]; exact congrArg (Assn.block hp) (by wr_omega)
       have h2 : Assn.block hp (pcLen + (s + s) + s) * Assn.block hpRm 1 =
-          Assn.block hp (pcLen + (s + s) + s + 1) := block_merge_eq (by omega)
+          Assn.block hp (pcLen + (s + s) + s + 1) := block_merge_eq (by wr_omega)
       have h3 : Assn.block hp (pcLen + (s + s) + s + 1) * Assn.block (hpRm + 1) 1 =
-          Assn.block hp (pcLen + (s + s) + s + 1 + 1) := block_merge_eq (by omega)
+          Assn.block hp (pcLen + (s + s) + s + 1 + 1) := block_merge_eq (by wr_omega)
       have h5 : Assn.block hp (pcLen + (s + s) + s + 1 + 1) *
             Assn.block (hpRm + 2) (outPtr - (hpRm + 2)) =
           Assn.block hp (outPtr - hp) := by
-        rw [block_merge_eq (by omega)]; exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq (by wr_omega)]; exact congrArg (Assn.block hp) (by wr_omega)
       have h6 : Assn.block hp (outPtr - hp) * Assn.block outPtr hEncLen =
           Assn.block hp (outPtr + hEncLen - hp) := by
-        rw [block_merge_eq (by omega)]; exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq (by wr_omega)]; exact congrArg (Assn.block hp) (by wr_omega)
       have h7 : Assn.block hp (outPtr + hEncLen - hp) *
             Assn.block (outPtr + hEncLen) (hpAfterRm - (outPtr + hEncLen)) =
           Assn.block hp (hpAfterRm - hp) := by
-        rw [block_merge_eq (by omega)]; exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq (by wr_omega)]; exact congrArg (Assn.block hp) (by wr_omega)
       have h8 : Assn.block hp (hpAfterRm - hp) * Assn.block hpAfterRm (h4 - hpAfterRm) =
           Assn.block hp (h4 - hp) := by
-        rw [block_merge_eq (by omega)]; exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq (by wr_omega)]; exact congrArg (Assn.block hp) (by wr_omega)
       calc
         _ = (Assn.block hp pcLen *
               (Assn.block xPtr X_len * Assn.block (xPtr + X_len) (s + s - X_len + s))) *
@@ -905,11 +905,11 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
     Meets w p f (buildPieceAndXSpec w) := by
   sep_enter ⟨G, R, numC, L, N, lid, c, hp⟩ with
     hG hComp hc hlid_len hGnFit hs2Fit hhpFit hw2
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
-  set V := adjOf (vertPairs L G.n numC)
-  set E := adjOf (edgePairs G L numC)
-  have hc1 : c < numC + 1 := by omega
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set E := adjOf (edgePairs G L numC)
+  have hc1 : c < numC + 1 := by wr_omega
   have hnumC_le : numC ≤ G.n := hComp.2.1
   have hVoff_len : (offsets (numC + 1) V).length = numC + 2 := length_offsets (numC + 1) V
   have hEoff_len : (offsets (numC + 1) E).length = numC + 2 := length_offsets (numC + 1) E
@@ -925,8 +925,8 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
   rw [hEoff.1] at heo0; subst heo0
   sep_step -- ce
   rw [hEoff.2] at hce; simp only [Nat.add_sub_cancel_left] at hce; subst hce
-  set cv := (V c).length
-  set ce := (E c).length
+  wr_set cv := (V c).length
+  wr_set ce := (E c).length
   have hVc_eq : V c = pieceVerts L G.n numC c := rfl
   have hEc_eq : E c = pieceEdgeIds G L numC c := rfl
   have hP_n : P.n = s + cv := by simp [P, bucketPieceGraph, s, cv, hVc_eq]
@@ -936,14 +936,14 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
     rw [hlid_len]; exact ((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx |>.1
   have hV_lt_G : ∀ x ∈ V c, x < lid.length := fun x hx => by
     rw [hlid_len]; exact ((mem_pieceVerts_iff L G.n numC hc).mp hx).1
-  have hnv_fit : s + cv < 2 ^ w := by omega
+  have hnv_fit : s + cv < 2 ^ w := by wr_omega
   sep_step from (numC, N, V, c, lid) -- d1 := writeLidP(...)
   sep_apply adj_eq voff vlist (numC + 1) V
   have hNV_disj : List.Disjoint (N c) (V c) := by
     intro v hvN hvV
     have hvR : v ∈ (R : Set ℕ) := ((hComp.2.2.2.2.2.2.2 c hc).2 v).mp hvN |>.2.1
     have hV' := (mem_pieceVerts_iff L G.n numC hc).mp hvV
-    rw [hComp.2.2.1 v hV'.1 hvR] at hV'; omega
+    rw [hComp.2.2.1 v hV'.1 hvR] at hV'; wr_omega
   have hN_nd : (N c).Nodup := (hComp.2.2.2.2.2.2.2 c hc).1
   have hV_nd : (V c).Nodup := pieceVerts_nodup L G.n numC hc
   have hlid'_len0 : (setIdsStep (setIdsStep lid (N c) 0 s) (V c) s cv).length = G.n := by
@@ -977,18 +977,18 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
     simp only [pcLen, hP_m]
   sep_apply (congrArg (Assn.free hp) hfree_eq)
   sep_apply free_split3 hp pcLen (s + s) s
-  have hpcFit : hp + 2 < 2 ^ w := by omega
+  have hpcFit : hp + 2 < 2 ^ w := by wr_omega
   have hNV_len_eq : (N c ++ pieceVerts L G.n numC c).length = s + cv := by
     simp [s, cv, hVc_eq]
   sep_apply (show Assn.free hp pcLen = Assn.list hp (List.replicate (2 + (ce + ce)) 0) by rfl)
   sep_step from (G, L, N, numC, c, lid') -- d2 := emitPcP(...)
   sep_apply adj_eq eoff elist (numC + 1) E
   sep_step -- xPtr := hp + 2 + ce + ce
-  have hxPtr_eq : xPtr = hp + (2 + (P.m + P.m)) := by rw [hP_m]; omega
+  have hxPtr_eq : xPtr = hp + (2 + (P.m + P.m)) := by rw [hP_m]; wr_omega
   sep_step -- protPtr := xPtr + s + s
-  have hprotPtr_eq : protPtr = hp + pcLen + (s + s) := by simp only [pcLen]; omega
+  have hprotPtr_eq : protPtr = hp + pcLen + (s + s) := by simp only [pcLen]; wr_omega
   sep_apply (show Assn.free (hp + pcLen) (s + s) = Assn.list xPtr (List.replicate (s + s) 0) by
-    have : hp + pcLen = xPtr := by simp only [pcLen]; omega
+    have : hp + pcLen = xPtr := by simp only [pcLen]; wr_omega
     rw [this]; rfl)
   sep_apply (show Assn.free (hp + pcLen + (s + s)) s = Assn.list protPtr (List.replicate s 0) by
     rw [← hprotPtr_eq]; rfl)
@@ -1003,7 +1003,7 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
     exact ⟨u, hu.1, hu.2, P.adj.adj_symm hadj⟩
   have hXspec := protectedX_spec hpriv.1 hpriv.2.1 hadj_ex
   have hX_le_2s : (protectedX s P).length ≤ s + s := by
-    have := hXspec.2.2.1; dsimp only [s, P] at *; omega
+    have := hXspec.2.2.1; dsimp only [s, P] at *; wr_omega
   have hpadX : Wram.padList (s + s) (protectedX s P) =
       protectedX s P ++ List.replicate (s + s - (protectedX s P).length) 0 := rfl
   sep_apply (congrArg (Assn.list xPtr) hpadX)
@@ -1018,7 +1018,7 @@ theorem buildPieceAndX_meets {w : ℕ} {p : Program} {f writeLidP emitPcP buildX
           · exact Assn.list_le_block List.length_replicate
           · exact Assn.list_le_block (length_protScan s P.edges)
       _ = Assn.block (xPtr + (protectedX s P).length) (s + s - (protectedX s P).length + s) :=
-          block_merge_eq (by omega)
+          block_merge_eq (by wr_omega)
   sep_apply htail
   sep_apply (congrArg (fun a => Assn.list a (protectedX s P)) hxPtr_eq)
   sep_apply (congrArg (fun a => Assn.block (a + (protectedX s P).length) (s + s - (protectedX s P).length + s))
@@ -1037,7 +1037,7 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
     Meets w p f (compactLargeCompSpec w k m T_rm) := by
   sep_enter ⟨G, R, numC, L, N, lid, embRList, c, es, cap, curN, hp, r⟩ with
     hG hComp hk4 hc hs4 hsk hlid_len hNlt hcap hcapFit hcurNFit hGnFit h2kFit hhpFit hw2
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   have hM3 : 3 ≤ compactOrderBound m k := three_le_compactOrderBound m k
   have hM_le_all : ∀ a < 2 * k, m a ≤ compactOrderBound m k := fun _ ha => le_compactOrderBound ha
   generalize hM_def : compactOrderBound m k = M at hM3 hM_le_all hcap hcurNFit hhpFit htrim ⊢
@@ -1051,14 +1051,14 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
       x ≤ hp + oneCompSpace T_max (compactOrderBound m k) k sz :=
     fun _ _ h => hM_def ▸ h
   clear hM_def
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
   have hP_nm_le : P.n ≤ G.n ∧ P.m ≤ G.m := bucketPieceGraph_n_m_le hComp hc
   have hpriv := bucketPieceGraph_priv_conn_and_adj hG hComp hc
   have hP_sz : P.size = P.n + P.m := rfl
   let pcLen := 2 + (P.m + P.m)
   have hsp_ge0 : (pcLen + (s + s) + s) + T_max P.size + trimSpace M ≤ oneCompSpace T_max M k P.size := by
-    simp only [pcLen, oneCompSpace, hP_sz]; omega
+    simp only [pcLen, oneCompSpace, hP_sz]; wr_omega
   -- Extract properties of `X := protectedX s P` early so we know `T_rm (X.length, 0) P.size ≤ T_max P.size`.
   have hadj_ex : ∀ p < s, ∃ v, s ≤ v ∧ v < P.n ∧ P.adj.Adj p v := fun p hp' => by
     obtain ⟨u, huC, hadj⟩ := hpriv.2.2.2.2 p hp'
@@ -1066,30 +1066,30 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
     exact ⟨u, hu.1, hu.2, P.adj.adj_symm hadj⟩
   have hXspec := protectedX_spec hpriv.1 hpriv.2.1 hadj_ex
   have hX_lt_2k_pre : (protectedX s P).length < 2 * k := by
-    have := hXspec.2.2.1; dsimp only [P, s] at *; omega
+    have := hXspec.2.2.1; dsimp only [P, s] at *; wr_omega
   have hTrm_le : T_rm ((protectedX s P).length, 0) P.size ≤ T_max P.size :=
     le_rmMaxBudget hX_lt_2k_pre
   have hsp_ge : (pcLen + (s + s) + s) + T_rm ((protectedX s P).length, 0) P.size + trimSpace M ≤
-      oneCompSpace T_max M k P.size := by omega
+      oneCompSpace T_max M k P.size := by wr_omega
   have hsp_split : oneCompSpace T_max M k P.size + r =
       (pcLen + (s + s) + s) + (T_rm ((protectedX s P).length, 0) P.size + (trimSpace M + r)) +
         (oneCompSpace T_max M k P.size -
           ((pcLen + (s + s) + s) + T_rm ((protectedX s P).length, 0) P.size + trimSpace M)) := by
-    omega
+    wr_omega
   sep_step -- hp := mem[stPtr + 2]
   sep_apply (congrArg (Assn.free hp) hsp_split)
   sep_apply free_split3 hp (pcLen + (s + s) + s)
     (T_rm ((protectedX s P).length, 0) P.size + (trimSpace M + r)) _
-  have hs2Fit : s + s < 2 ^ w := by omega
+  have hs2Fit : s + s < 2 ^ w := by wr_omega
   have hpcBuildFit : hp + (2 + (P.m + P.m) + (s + s) + s) < 2 ^ w := by
     have : 2 + (P.m + P.m) + (s + s) + s ≤ oneCompSpace T_max M k P.size := by
-      simp only [oneCompSpace, hP_sz]; omega
-    omega
+      simp only [oneCompSpace, hP_sz]; wr_omega
+    wr_omega
   sep_step from (G, R, numC, L, N, lid, c, hp) with hlid'_len -- xLen := buildPcXP(...)
   subst hxLen
   have hP_valid : P.IsValid := hpriv.1
   have hP_enc_len : P.encode.length = 2 + 2 * P.m := graph_encode_length P
-  have hP_n_eq : P.n = s + (P.n - s) := by have := hpriv.2.1; dsimp only [P, s] at *; omega
+  have hP_n_eq : P.n = s + (P.n - s) := by have := hpriv.2.1; dsimp only [P, s] at *; wr_omega
   dsimp only [s] at hXspec hX_lt_2k_pre hTrm_le hsp_ge hsp_split
   generalize hX_def : protectedX (N c).length P = X at hXspec hX_lt_2k_pre hTrm_le hsp_ge hsp_split ⊢
   dsimp only [P, pcLen] at *
@@ -1098,25 +1098,25 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
       x ≤ hp + oneCompSpace T_max (compactOrderBound m k) k (bucketPieceGraph G L N numC c).size :=
     fun x h => hsp_M_lift x _ (hP_def ▸ h)
   clear hP_def hX_def hsp_M_lift
-  have hP_enc_get1 : P_op.encode[1]'(by rw [hP_enc_len]; omega) = P_op.m := rfl
+  have hP_enc_get1 : P_op.encode[1]'(by rw [hP_enc_len]; wr_omega) = P_op.m := rfl
   sep_step -- ce := mem[hp + 1]
   rw [hP_enc_get1] at hce; subst hce
   sep_step -- xPtr := hp + 2 + ce + ce
-  have hxPtr_eq : xPtr = hp + (2 + (P_op.m + P_op.m)) := by omega
+  have hxPtr_eq : xPtr = hp + (2 + (P_op.m + P_op.m)) := by wr_omega
   sep_step -- hpRm := xPtr + s + s + s
-  have hhpRm_eq : hpRm = hp + (2 + (P_op.m + P_op.m)) + (s + s) + s := by omega
+  have hhpRm_eq : hpRm = hp + (2 + (P_op.m + P_op.m)) + (s + s) + s := by wr_omega
   -- Call `rmP` (`rootedGraphSpec`).
   have hX_nd : X.Nodup := hXspec.1
   have hX_lt : ∀ v ∈ X, v < P_op.n := hXspec.2.2.2.1
   have hhpFit' : hp + ((2 + (P_op.m + P_op.m) + (s + s) + s) + T_rm (X.length, 0) P_op.size + trimSpace M) + r < 2 ^ w :=
     Nat.lt_of_le_of_lt (Nat.add_le_add_right (Nat.add_le_add_left hsp_ge hp) r) hhpFit
   have hhp_enc_fit : hp + P_op.encode.length < 2 ^ w := by
-    rw [hP_enc_len]; exact Nat.lt_of_le_of_lt (by omega) hhpFit'
+    rw [hP_enc_len]; exact Nat.lt_of_le_of_lt (by wr_omega) hhpFit'
   have hxPtr_fit : xPtr + X.length < 2 ^ w := by
-    have h1 : X.length ≤ s + s := by have := hXspec.2.2.1; omega
-    rw [hxPtr_eq]; exact Nat.lt_of_le_of_lt (by omega) hhpFit'
+    have h1 : X.length ≤ s + s := by have := hXspec.2.2.1; wr_omega
+    rw [hxPtr_eq]; exact Nat.lt_of_le_of_lt (by wr_omega) hhpFit'
   have hhpRm_fit : hpRm + T_rm (X.length, 0) P_op.size + (trimSpace M + r) < 2 ^ w := by
-    rw [hhpRm_eq]; exact Nat.lt_of_le_of_lt (by omega) hhpFit'
+    rw [hhpRm_eq]; exact Nat.lt_of_le_of_lt (by wr_omega) hhpFit'
   sep_apply (congrArg (fun a => Assn.list a X) hxPtr_eq.symm)
   sep_apply (congrArg (fun a => Assn.block (a + X.length) (s + s - X.length + s)) hxPtr_eq.symm)
   sep_apply (congrArg (fun a => Assn.free a (T_rm (X.length, 0) P_op.size + (trimSpace M + r))) hhpRm_eq.symm)
@@ -1134,13 +1134,13 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
   have hcap_H0 : es.length + H.m ≤ cap := le_trans (Nat.add_le_add_left hH0_m_le es.length) hcap
   have hcurN_H0 : curN + H.n < 2 ^ w := Nat.lt_of_le_of_lt (Nat.add_le_add_left hH0_M curN) hcurNFit
   have htrim_fit : hpAfterRm + trimSpace M + r < 2 ^ w :=
-    Nat.lt_of_le_of_lt (by linarith only [hrm_bound]) hhpRm_fit
+    Nat.lt_of_le_of_lt (by wr_linarith only [hrm_bound]) hhpRm_fit
   have hout_fit : outPtr + 2 < 2 ^ w := by
     have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; exact Nat.le_add_right 2 _
-    linarith only [hrm_hi, htrim_fit, hlen2]
+    wr_linarith only [hrm_hi, htrim_fit, hlen2]
   sep_step from (H, numC, N, embRList, c, es, cap, curN, hpAfterRm, r) with hh4_lo hh4_hi -- d3 := trimP(...)
   -- Prove `GoodCompRep m G L N numC k c (trimNoPortComps H s)`.
-  have htrim_spec := trimNoPortComps_spec (by linarith only [hs4]) hpriv.2.2.1 hpriv.2.2.2.1
+  have htrim_spec := trimNoPortComps_spec (by wr_linarith only [hs4]) hpriv.2.2.1 hpriv.2.2.2.1
     hXnd hXspec.2.1 hXspec.2.2.2.2.1
     (fun i hge hlt => Finset.mem_Ico.mpr (hXspec.2.2.2.2.2.1 i hge hlt))
     hXspec.2.2.2.2.2.2 hH0_rep
@@ -1153,7 +1153,7 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
   clear hH_trim htrim_spec
   -- Collapse scratch `[hp, h4)` into `Assn.block hp (h4 - hp)`.
   have hX_le_2s : X.length ≤ (N c).length + (N c).length := by
-    have := hXspec.2.2.1; linarith only [this]
+    have := hXspec.2.2.1; wr_linarith only [this]
   have hrm_le_after : hpRm ≤ hpAfterRm :=
     le_trans (Nat.le_add_right hpRm 2) (le_trans hrm_lo (le_trans (Nat.le_add_right _ _) hrm_hi))
   sep_apply merge_largeComp_scratch
@@ -1164,10 +1164,10 @@ theorem compactLargeComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ 
     have h1 := oneCompCost_large_le (T_rm := T_max) (M := M) (cv := P_op.n - s) (ce := P_op.m) hsk
     dsimp only [s] at h1
     rw [← hP_n_eq, ← hP_sz] at h1
-    omega
-  have hhp_le_h4 : hp ≤ h4 := by linarith only [hhpRm_eq, hrm_le_after, hh4_lo]
+    wr_omega
+  have hhp_le_h4 : hp ≤ h4 := by wr_linarith only [hhpRm_eq, hrm_le_after, hh4_lo]
   have hh4_le_end : h4 ≤ hp + oneCompSpace T_max M k P_op.size := by
-    linarith only [hhpRm_eq, hrm_bound, hh4_hi, hsp_ge]
+    wr_linarith only [hhpRm_eq, hrm_bound, hh4_hi, hsp_ge]
   have hh4_le_end' : h4 ≤ hp + oneCompSpace T_max (compactOrderBound m k) k (bucketPieceGraph G L N numC c).size :=
     hsp_P_lift h4 hh4_le_end
   sep_step -- return 0
@@ -1182,7 +1182,7 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     Meets w p f (compactOneCompSpec w k m T_rm) := by
   sep_enter ⟨G, R, numC, L, N, lid, embRList, c, es, cap, curN, hp, r⟩ with
     hG hComp hk4 hc hsk hlid_len hNlt hcap hcapFit hcurNFit hGnFit h2kFit hhpFit hw2
-  set T_max := rmMaxBudget T_rm k
+  wr_set T_max := rmMaxBudget T_rm k
   have hM3 : 3 ≤ compactOrderBound m k := three_le_compactOrderBound m k
   generalize hM_def : compactOrderBound m k = M at hM3 hcap hcurNFit hhpFit ⊢
   have hGood_of_M : ∀ H, H.IsSimple → (N c).length ≤ H.n → H.n ≤ M →
@@ -1191,8 +1191,8 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
       (IsPortClique H (N c).length ∨ HasFullPrivateComp H (N c).length) →
       GoodCompRep m G L N numC k c H :=
     fun H h1 h2 h3 h4 h5 => ⟨h1, h2, hM_def ▸ h3, h4, h5⟩
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
   have hNoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hNoff := offsets_getElem_start numC N hc
   sep_apply (adj_eq noff nlist numC N).symm
@@ -1202,7 +1202,7 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
   rw [hNoff.2, Nat.add_sub_cancel_left] at hs_1; subst hs_1
   sep_step -- if s < 4
   · -- Small-terminal branch (`s ≤ 3`): emit terminal clique directly.
-    have hs_le_M : s ≤ M := by omega
+    have hs_le_M : s ≤ M := by wr_omega
     have hss_le_MM : s * s ≤ M * M := Nat.mul_le_mul hs_le_M hs_le_M
     have hss_le_kk : s * s ≤ k * k := Nat.mul_le_mul (le_of_lt hsk) (le_of_lt hsk)
     have hcap_s : es.length + s * s ≤ cap := le_trans (Nat.add_le_add_left hss_le_MM es.length) hcap
@@ -1217,9 +1217,9 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     sep_apply (show Assn.free hp r = Assn.block hp (hp - hp) * Assn.free hp r by simp)
     have hgood : GoodCompRep m G L N numC k c (portCliqueGraph s) := by
       have hpriv := bucketPieceGraph_priv_conn_and_adj hG hComp hc
-      refine hGood_of_M _ (portCliqueGraph_isSimple s) le_rfl (by simp [portCliqueGraph]; omega) ?_
+      refine hGood_of_M _ (portCliqueGraph_isSimple s) le_rfl (by simp [portCliqueGraph]; wr_omega) ?_
         (Or.inl (portCliqueGraph_isPortClique s))
-      exact (small_port_piece_terminalFolio_eq_clique (by omega) hpriv.2.1
+      exact (small_port_piece_terminalFolio_eq_clique (by wr_omega) hpriv.2.1
         hpriv.2.2.1 hpriv.2.2.2.1 hpriv.2.2.2.2).symm
     have hsub0 : curN = curN + ((portCliqueGraph s).n - s) := by simp [portCliqueGraph]
     sep_apply (congrArg (fun x => stPtr ↦ x) hsub0)
@@ -1227,13 +1227,13 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
         oneCompCost T_max M k P.size := by
       have h1 : 75 * s * s ≤ 130 * k * k := by
         have := Nat.mul_le_mul_left 75 hss_le_kk
-        have : 75 * (k * k) ≤ 130 * (k * k) := Nat.mul_le_mul_right (k * k) (by omega)
-        linarith
-      unfold oneCompCost; dsimp only [s] at h1 hsk ⊢; omega
+        have : 75 * (k * k) ≤ 130 * (k * k) := Nat.mul_le_mul_right (k * k) (by wr_omega)
+        wr_linarith
+      unfold oneCompCost; dsimp only [s] at h1 hsk ⊢; wr_omega
     generalize hH_clq : portCliqueGraph s = Hclq at hgood hsub0 ⊢
     sep_step -- return 0
   · -- Large-terminal branch (`4 ≤ s < k`): invoke `compactLargeComp`.
-    have hs4 : 4 ≤ (N c).length := by omega
+    have hs4 : 4 ≤ (N c).length := by wr_omega
     rw [← hM_def] at hcap hcurNFit hhpFit ⊢
     sep_step from (G, R, numC, L, N, lid, embRList, c, es, cap, curN, hp, r)
       with hlid' hGood' hhp_lo hhp_hi -- d := largeP(...)
@@ -1241,7 +1241,7 @@ theorem compactOneComp_meets {w k : ℕ} {m : ℕ → ℕ} {T_rm : ℕ × ℕ �
     dsimp only [P, T_max] at *
     have h50 : 50 ≤ oneCompCost (rmMaxBudget T_rm k) (compactOrderBound m k) k
         (bucketPieceGraph G L N numC c).size := by
-      unfold oneCompCost; omega
+      unfold oneCompCost; wr_omega
     sep_step -- return 0
 
 /-! ## Step C: `compactLoop` -/
@@ -1291,9 +1291,9 @@ theorem privOff_le_add_mul {H_rep : ℕ → Graph} {N : ℕ → List ℕ} {base 
   induction c with
   | zero => simp [privOff]
   | succ k ih =>
-    have h1 := ih (fun i hi => hH i (by omega))
-    have h2 := hH k (by omega)
-    simp only [privOff, Nat.succ_mul]; omega
+    have h1 := ih (fun i hi => hH i (by wr_omega))
+    have h2 := hH k (by wr_omega)
+    simp only [privOff, Nat.succ_mul]; wr_omega
 
 theorem compactEdgesPrefix_length_le {C_R : Graph} {N : ℕ → List ℕ} {embR : ℕ → ℕ}
     {H_rep : ℕ → Graph} {M c : ℕ}
@@ -1303,12 +1303,12 @@ theorem compactEdgesPrefix_length_le {C_R : Graph} {N : ℕ → List ℕ} {embR 
   | zero => simp [compactEdgesPrefix_zero, Graph.m]
   | succ k ih =>
     rw [compactEdgesPrefix_succ, List.length_append]
-    have h1 := ih (fun i hi => hH i (by omega))
-    have hk := hH k (by omega)
+    have h1 := ih (fun i hi => hH i (by wr_omega))
+    have hk := hH k (by wr_omega)
     have hlen : (mapRepEdges N embR k (privOff H_rep N C_R.n k) (H_rep k)).length ≤ M * M := by
       simp only [mapRepEdges, List.length_map]
       exact le_trans (isSimple_m_le_sq hk.1) (Nat.mul_le_mul hk.2 hk.2)
-    rw [Nat.succ_mul]; omega
+    rw [Nat.succ_mul]; wr_omega
 
 /-- Loop over all components `c = 0, …, numC - 1`, invoking `compactOneComp` on each. -/
 wram_def compactLoop (oneP : ℕ)
@@ -1330,7 +1330,7 @@ theorem loopRemSpace_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLin
       sumBudget (rmMaxBudget T_rm k) k G.size +
         (trimSpace M + 5 * k + 2) * G.size := by
   let sizes : List ℕ := (List.range numC).map fun i => (bucketPieceGraph G L N numC i).size
-  have hsum_sz : sizes.sum ≤ k * G.size := sum_piece_sizes_le hComp (by omega) hNlt
+  have hsum_sz : sizes.sum ≤ k * G.size := sum_piece_sizes_le hComp (by wr_omega) hNlt
   have hlen_sz : sizes.length ≤ G.size := by
     simp only [sizes, List.length_map, List.length_range]
     exact le_trans hComp.2.1 (Nat.le_add_right G.n G.m)
@@ -1345,7 +1345,7 @@ theorem loopRemSpace_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLin
     | nil => simp
     | cons a tl ih =>
       simp only [List.map_cons, List.sum_cons, List.length_cons, oneCompSpace] at ih ⊢
-      linarith
+      wr_linarith
   have hrew : loopRemSpace (rmMaxBudget T_rm k) M k G L N numC 0 =
       (sizes.map fun sz => oneCompSpace (rmMaxBudget T_rm k) M k sz).sum := by
     simp [loopRemSpace, sizes, List.map_map, Function.comp_def]
@@ -1353,7 +1353,7 @@ theorem loopRemSpace_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLin
   have h1 : 2 * sizes.sum ≤ 2 * (k * G.size) := Nat.mul_le_mul_left 2 hsum_sz
   have h2 : (2 + 3 * k + trimSpace M) * sizes.length ≤ (2 + 3 * k + trimSpace M) * G.size :=
     Nat.mul_le_mul_left _ hlen_sz
-  nlinarith
+  wr_nlinarith
 
 theorem loopRemCost_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLinear T_rm)
     {M k : ℕ} (hk : 4 ≤ k) {G : Graph} {X : Set ℕ} {numC : ℕ}
@@ -1363,7 +1363,7 @@ theorem loopRemCost_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLine
       sumBudget (rmMaxBudget T_rm k) k G.size +
         (trimCost M + 130 * k * k + 600 * k + 450) * G.size := by
   let sizes : List ℕ := (List.range numC).map fun i => (bucketPieceGraph G L N numC i).size
-  have hsum_sz : sizes.sum ≤ k * G.size := sum_piece_sizes_le hComp (by omega) hNlt
+  have hsum_sz : sizes.sum ≤ k * G.size := sum_piece_sizes_le hComp (by wr_omega) hNlt
   have hlen_sz : sizes.length ≤ G.size := by
     simp only [sizes, List.length_map, List.length_range]
     exact le_trans hComp.2.1 (Nat.le_add_right G.n G.m)
@@ -1379,7 +1379,7 @@ theorem loopRemCost_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLine
     | nil => simp
     | cons a tl ih =>
       simp only [List.map_cons, List.sum_cons, List.length_cons, oneCompCost] at ih ⊢
-      linarith
+      wr_linarith
   have hrew : loopRemCost (rmMaxBudget T_rm k) M k G L N numC 0 =
       (sizes.map fun sz => oneCompCost (rmMaxBudget T_rm k) M k sz).sum := by
     simp [loopRemCost, sizes, List.map_map, Function.comp_def]
@@ -1388,6 +1388,6 @@ theorem loopRemCost_zero_le {T_rm : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLine
   have h2 : (130 * k * k + 250 * k + trimCost M + 450) * sizes.length ≤
       (130 * k * k + 250 * k + trimCost M + 450) * G.size :=
     Nat.mul_le_mul_left _ hlen_sz
-  nlinarith
+  wr_nlinarith
 
 end MinorDecomp

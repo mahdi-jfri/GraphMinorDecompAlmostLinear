@@ -82,15 +82,17 @@ theorem visitGrowChildInBuffer_meets {w capacity : ℕ} {p : Program} {f sizeP v
   sep_enter ⟨J, P, L, N, count, c, lid, labels⟩ with hJ hcomp hc hlid hw hlabels ha hcap hspace
   let V := pieceVerts L J.n count
   let E := adjOf (edgePairs J L count)
-  set need := growChildInputWords (N c).length (pieceVerts L J.n count c).length
+  wr_set need := growChildInputWords (N c).length (pieceVerts L J.n count c).length
     (pieceEdgeIds J L count c).length with hneed
   have hfit : h + need < 2 ^ w := by
     change need ≤ capacity at hcap
-    omega
-  have hsizefit : need < 2 ^ w := by omega
+    wr_omega
+  have hsizefit : need < 2 ^ w := by wr_omega
+  -- unfold `need` for the size-query precondition
+  have hsizefit' : growChildInputWords (N c).length (V c).length (E c).length < 2 ^ w := hsizefit
   have hsplit : capacity = need + (capacity - need) := by
     change need ≤ capacity at hcap
-    omega
+    wr_omega
   sep_apply (adj_eq no ns count N).symm
   sep_apply (adj_eq vo vs (count + 1) V).symm
   sep_apply (adj_eq eo es (count + 1) E).symm

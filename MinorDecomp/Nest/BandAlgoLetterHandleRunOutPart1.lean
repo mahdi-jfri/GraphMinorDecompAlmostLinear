@@ -201,7 +201,7 @@ private theorem lhRunOut_p1_split_sph (idx : Lemma107Idx) (st : LetterHandleStri
       Assn.list pt.pInG3 sp.inG3 * Assn.list pt.pInG4 sp.inG4 *
       lhRunOutP1SphRest idx st pt := by
   dsimp only
-  set sp := lhSpD idx st
+  wr_set sp := lhSpD idx st
   have hL :
       lhRunSphereTabs idx (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st) pt =
         Assn.list pt.pDesc (pt.desc idx sp) * lhRunOutP1SphPre sp pt *
@@ -331,22 +331,22 @@ public theorem lhRunOutPart1_meets {w : ℕ} {p : Program}
   sep_enter ⟨idx, st, ptIn, ptCrop, pr0, pr1, ptSp⟩ with
     hF hfIn hfCrop hfr0 hfr1 hfSp hpEndW hw2
   dsimp only [lhRunOutPart1Cost]
-  set G := idx.S.graph
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
-  set out := lhOutD idx st
-  set pVoutV := pAuxDesc + 7
-  set pEoutV := pVoutV + G.n
-  set pOpenV := pEoutV + G.m + 3 * idx.n
-  set opLenV := out.opening.length
-  set pPortsMaskV := pOpenV + opLenV
-  set pRectVV := pPortsMaskV + G.n
-  set pRectEV := pRectVV + G.n
-  set pEdgeUV := pRectEV + G.m
-  set pEdgeVV := pEdgeUV + G.m
+  wr_set G := idx.S.graph
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
+  wr_set out := lhOutD idx st
+  wr_set pVoutV := pAuxDesc + 7
+  wr_set pEoutV := pVoutV + G.n
+  wr_set pOpenV := pEoutV + G.m + 3 * idx.n
+  wr_set opLenV := out.opening.length
+  wr_set pPortsMaskV := pOpenV + opLenV
+  wr_set pRectVV := pPortsMaskV + G.n
+  wr_set pRectEV := pRectVV + G.n
+  wr_set pEdgeUV := pRectEV + G.m
+  wr_set pEdgeVV := pEdgeUV + G.m
   have hGnEq : idx.S.graph.n = G.n := rfl
   have hGmEq : idx.S.graph.m = G.m := rfl
   have hpEndW' : pAuxDesc + 7 + G.n + G.m + 3 * idx.n + (lhOutD idx st).opening.length +
@@ -367,7 +367,7 @@ public theorem lhRunOutPart1_meets {w : ℕ} {p : Program}
   have hOpW : ∀ v ∈ out.opening, v < 2 ^ w := fun v hv => by
     have h1 := hF.hOp_lt v hv
     have h2 := hF.hGn_le
-    omega
+    wr_omega
   -- Split input tables into touched atoms + opaque rests.
   sep_apply (show lhRunInputTabs idx ptIn =
       Assn.list ptIn.cylPtr idx.cylEnc * Assn.list ptIn.linkPtr idx.linkEnc *
@@ -380,7 +380,7 @@ public theorem lhRunOutPart1_meets {w : ℕ} {p : Program}
   have hfreeSplit : Assn.free pOpenV (opLenV + 2 * G.n + 3 * G.m) =
       Assn.free pOpenV opLenV * Assn.free pPortsMaskV G.n * Assn.free pRectVV G.n *
       Assn.free pRectEV G.m * Assn.free pEdgeUV G.m * Assn.free pEdgeVV G.m := by
-    rw [show opLenV + 2 * G.n + 3 * G.m = opLenV + (G.n + (G.n + (G.m + (G.m + G.m)))) by omega]
+    rw [show opLenV + 2 * G.n + 3 * G.m = opLenV + (G.n + (G.n + (G.m + (G.m + G.m)))) by wr_omega]
     rw [lhRunOut_free_add, lhRunOut_free_add, lhRunOut_free_add, lhRunOut_free_add, lhRunOut_free_add]
     simp only [pPortsMaskV, pRectVV, pRectEV, pEdgeUV, pEdgeVV, mul_assoc, Nat.add_assoc]
   sep_apply hfreeSplit
@@ -481,13 +481,13 @@ public theorem lhRunOutPart1_meets {w : ℕ} {p : Program}
             (lhRunOut_block_add pRectVV G.n G.m) le_rfl) le_rfl
       _ ≤ Assn.block pRectVV (G.n + G.m + G.m) * Assn.block pEdgeVV G.m :=
           Assn.mul_le_mul_of_le (by
-            have : pEdgeUV = pRectVV + (G.n + G.m) := by dsimp only [pEdgeUV, pRectEV]; omega
+            have : pEdgeUV = pRectVV + (G.n + G.m) := by dsimp only [pEdgeUV, pRectEV]; wr_omega
             rw [this]; exact lhRunOut_block_add pRectVV (G.n + G.m) G.m) le_rfl
       _ ≤ Assn.block pRectVV (G.n + G.m + G.m + G.m) := by
-          have : pEdgeVV = pRectVV + (G.n + G.m + G.m) := by dsimp only [pEdgeVV, pEdgeUV, pRectEV]; omega
+          have : pEdgeVV = pRectVV + (G.n + G.m + G.m) := by dsimp only [pEdgeVV, pEdgeUV, pRectEV]; wr_omega
           rw [this]; exact lhRunOut_block_add pRectVV (G.n + G.m + G.m) G.m
       _ = Assn.block (pPortsMaskV + G.n) (G.n + 3 * G.m) := by
-          dsimp only [pRectVV]; congr 1; omega
+          dsimp only [pRectVV]; congr 1; wr_omega
   sep_apply hdeadBlk
   -- Re-fold input tables.
   sep_apply (show Assn.list ptIn.cylPtr idx.cylEnc * Assn.list ptIn.linkPtr idx.linkEnc *

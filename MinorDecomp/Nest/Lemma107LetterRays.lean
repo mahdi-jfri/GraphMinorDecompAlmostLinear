@@ -87,7 +87,7 @@ def LetterCrossRaysStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse →
   ∀ (Z : Finset ℕ), (∀ z ∈ Z, ∃ u ∈ su.ext.Z_g, z = su.ext.rc.emb.vEmb u) →
@@ -104,10 +104,10 @@ def LetterCrossRaysStatement : Prop :=
     (∀ o k (i : Fin (3 * n + 2)),
       (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ (sph.D i).verts ↔
         (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts)) ∧
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)) ∧
       ∀ j < (P (gap o k)).verts.length,
         (P (gap o k)).verts.getD j 0 ∈ (C ⟨c + Wall.lemma106L p + 1 + i.1 + 1, by
-          have := i.2; have := bandStep_g_room hn hc_room; omega⟩).verts →
+          have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts →
         j < cut o k) ∧
     (∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
       ∀ o', o' ≠ o → (P (gap o k)).verts.getD j 0 ∉ sph.insideV (BandSphere.top n)) ∧
@@ -133,7 +133,7 @@ def LetterCrossRaysStatement : Prop :=
         (sph.D i).verts.reverse) ∧
     (∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
       v ∉ (T.ringClosedInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 3 * n + 1, by
-        have := bandStep_g_room hn hc_room; omega⟩).verts)
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts)
 
 end
 

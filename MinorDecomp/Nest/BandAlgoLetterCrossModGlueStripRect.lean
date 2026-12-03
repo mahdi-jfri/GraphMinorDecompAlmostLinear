@@ -137,7 +137,7 @@ theorem lcGlueStripRectMod_bandStripRect_meets {w : ℕ} {p : Program} {idx : St
     Meets w p (idx "bandStripRect")
       ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x) := by
   by_cases hw2 : 2 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     exact bandStripRectMod_meets hw2 hBSR hBR
       (lcGlueStripRectMod_decodeStrip_meets hw1 hGSR hGB hGC hBC)
       (lcGlueBaseMod_readCells_meets hGB hBL)
@@ -145,14 +145,14 @@ theorem lcGlueStripRectMod_bandStripRect_meets {w : ℕ} {p : Program} {idx : St
       (lcGlueStripRectMod_filterRectCells_meets hw1 hGSR hGB hBC)
   · refine ⟨_, hBSR.get (n := "bandStripRect") (by simp [bandStripRectMod]; rfl), fun x args => ?_⟩
     have hSp : 2 < bandStripRectSpace x := by
-      unfold bandStripRectSpace bandStripRectSize; omega
+      unfold bandStripRectSpace bandStripRectSize; wr_omega
     have hbot : ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x).pre x args ≤ ⊥ := by
       simp only [Spec.withCost, bandStripRectSpec, Assn.iSup_mul]
       refine iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
         iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ => iSup_le fun _ =>
         iSup_le fun _ => iSup_le fun hp => ?_
       simp only [mul_assoc]
-      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, hhp⟩ => (hw2 (by omega)).elim
+      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, hhp⟩ => (hw2 (by wr_omega)).elim
     refine Tri.mono_pre (Tri.pure_pre (P := fun _ => ⊤) fun (hf : False) => hf.elim) fun ρ => ?_
     calc ⌜ρ = argRegs args⌝ *
             ((bandStripRectSpec w).withCost fun x _ => bandStripRectCost x).pre x args

@@ -24,14 +24,14 @@ namespace MinorDecomp
 def rfPad (l : List ℕ) (N : ℕ) : List ℕ := l ++ List.replicate (N - l.length) 0
 
 @[simp] lemma length_rfPad {l : List ℕ} {N : ℕ} (h : l.length ≤ N) : (rfPad l N).length = N := by
-  simp [rfPad]; omega
+  simp [rfPad]; wr_omega
 
 /-- Writing the next entry of a padded list. -/
 lemma rfPad_set {l : List ℕ} {N : ℕ} (h : l.length < N) (a : ℕ) :
     (rfPad l N).set l.length a = rfPad (l ++ [a]) N := by
   unfold rfPad
   rw [List.set_append_right _ _ (le_refl _), Nat.sub_self,
-    show N - l.length = (N - (l ++ [a]).length) + 1 by simp; omega, List.replicate_succ]
+    show N - l.length = (N - (l ++ [a]).length) + 1 by simp; wr_omega, List.replicate_succ]
   simp
 
 /-- The positions in `l` of the nodes below `N`, and `0` for the nodes not in `l`. -/
@@ -96,7 +96,7 @@ lemma mem_ordPre {d i j : ℕ} : j ∈ x.ordPre d i ↔ x.Kept j ∧
     · exact Or.inr ⟨hj, hk, hd⟩
 
 lemma not_mem_ordPre {d i : ℕ} (hd : x.depth i = d) : i ∉ x.ordPre d i := by
-  rw [mem_ordPre]; omega
+  rw [mem_ordPre]; wr_omega
 
 lemma ordPre_nodup (d i : ℕ) : (x.ordPre d i).Nodup := by
   classical
@@ -126,10 +126,10 @@ lemma ordPre_nodup (d i : ℕ) : (x.ordPre d i).Nodup := by
 lemma kept_lt {j : ℕ} (h : x.Kept j) : j < x.D.k + x.D.k + 1 := by
   by_contra hj
   rcases h with h | h
-  · omega
+  · wr_omega
   · apply h
     have e : x.bag' j = x.S := by
-      unfold bag'; simp only [show ¬ j < x.D.k by omega, show ¬ j < x.D.k + x.D.k by omega,
+      unfold bag'; simp only [show ¬ j < x.D.k by wr_omega, show ¬ j < x.D.k + x.D.k by wr_omega,
         ↓reduceDIte]
     rw [e]
 
@@ -142,7 +142,7 @@ lemma length_ordPre_le (d i : ℕ) : (x.ordPre d i).length ≤ x.D.k + x.D.k + 1
     exact Finset.mem_range.mpr (x.kept_lt hj.1)
   have := Finset.card_le_card h2
   simp only [Finset.card_range] at this
-  omega
+  wr_omega
 
 end RfData
 
@@ -191,14 +191,14 @@ theorem rfKeptAll_meets {w : ℕ} {p : Program} {f kq : ℕ} (hp : p.procs[f]? =
       Assn.list m2 (wsMarks x.G.n x.C₂), Assn.list kp (x.keptPre i)]⟩
   · have h1 : (W + 60) * (x.D.k + x.D.k + 1 - i) = (W + 60) * (x.D.k + x.D.k + 1 - (i + 1)) +
         (W + 60) := by
-      rw [show x.D.k + x.D.k + 1 - i = x.D.k + x.D.k + 1 - (i + 1) + 1 by omega, Nat.mul_add,
+      rw [show x.D.k + x.D.k + 1 - i = x.D.k + x.D.k + 1 - (i + 1) + 1 by wr_omega, Nat.mul_add,
         Nat.mul_one]
     have hl : i < (x.keptPre i).length := by
-      unfold RfData.keptPre; rw [length_rfPad (by simp; omega)]; exact hhi
+      unfold RfData.keptPre; rw [length_rfPad (by simp; wr_omega)]; exact hhi
     have e : (x.keptPre i).set i (if x.Kept i then 1 else 0) = x.keptPre (i + 1) := by
       unfold RfData.keptPre
       have := rfPad_set (l := (List.range i).map fun j => if x.Kept j then 1 else 0)
-        (N := x.D.k + x.D.k + 1) (by simp; omega) (if x.Kept i then 1 else 0)
+        (N := x.D.k + x.D.k + 1) (by simp; wr_omega) (if x.Kept i then 1 else 0)
       simp only [List.length_map, List.length_range] at this
       rw [this, List.range_succ, List.map_append, List.map_singleton]
     sep_step from ((x, i) : RfData × ℕ)
@@ -209,7 +209,7 @@ theorem rfKeptAll_meets {w : ℕ} {p : Program} {f kq : ℕ} (hp : p.procs[f]? =
     rw [hW]
     push_cast
     ring_nf
-    omega
+    wr_omega
   · have e : x.keptPre (x.D.k + x.D.k + 1) = x.keptL := by
       simp [RfData.keptPre, rfPad, RfData.keptL]
     rw [e]
@@ -274,7 +274,7 @@ theorem rfOrdLayer_meets {w : ℕ} {p : Program} {f dp : ℕ}
       · have hin : i ∉ x.ordPre d i := x.not_mem_ordPre hcond_1
         simp only [hcond, hcond_1, and_self, ↓reduceIte] at hs
         have hlen : (x.ordPre d i).length < x.D.k + x.D.k + 1 := by
-          rw [hs, List.length_append, List.length_singleton] at hle; omega
+          rw [hs, List.length_append, List.length_singleton] at hle; wr_omega
         have hlod : (x.ordPre d i).length < (rfPad (x.ordPre d i) (x.D.k + x.D.k + 1)).length := by
           rw [length_rfPad hle']; exact hlen
         have hlps : i < (rfPos (x.ordPre d i) (x.D.k + x.D.k + 1)).length := by

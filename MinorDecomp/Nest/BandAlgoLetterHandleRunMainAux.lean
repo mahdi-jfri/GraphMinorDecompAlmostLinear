@@ -357,7 +357,7 @@ public theorem lhRunCrop_drop_junk_card {idx : Lemma107Idx} {pt : LhRunCropPtrs}
   have hcard : lhCropTabsCard idx ≤ n :=
     lcHeapCard_le_of_sub (lhHeapCard_cropTabs idx pt) (lcHeapCard_block p n) hh1 hblk
       (fun a ha => lcUnion_ne_none_left ha)
-  exact Assn.pure_mul_apply.mpr ⟨hcard, h1, h2, c1, c2, hd, rfl, rfl, hh1, by change 0 ≤ c2; omega⟩
+  exact Assn.pure_mul_apply.mpr ⟨hcard, h1, h2, c1, c2, hd, rfl, rfl, hh1, by change 0 ≤ c2; wr_omega⟩
 
 /-- Tail of `lhRunCropTabs` after its 52-word descriptor. -/
 public noncomputable def lhRunCropTabsTail (idx : Lemma107Idx) (pt : LhRunCropPtrs) : Assn :=
@@ -483,8 +483,8 @@ private lemma lhRunMain_graph_encode_len (G : Graph) : G.encode.length = 2 + 2 *
     | nil => simp
     | cons _ _ ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil] at ih ⊢
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 private lemma lhRunMain_outerCells_le (cells : List Cell) (shrunk : List ℕ) (M : Map)
     (side : List ℕ) :
@@ -505,8 +505,8 @@ private lemma lhRunMain_outerCells_le (cells : List Cell) (shrunk : List ℕ) (M
     induction k with
     | zero => simp
     | succ k ih =>
-      have hk_lt : k < cells.length := by omega
-      obtain ⟨h1, h2⟩ := ih (by omega)
+      have hk_lt : k < cells.length := by wr_omega
+      obtain ⟨h1, h2⟩ := ih (by wr_omega)
       dsimp only at h1 h2 ⊢
       rw [List.range_succ, List.filterMap_append, List.take_add_one, List.getElem?_eq_getElem hk_lt]
       simp only [List.filterMap_cons, List.filterMap_nil, Option.toList_some, List.length_append,
@@ -514,8 +514,8 @@ private lemma lhRunMain_outerCells_le (cells : List Cell) (shrunk : List ℕ) (M
       split_ifs
       · simp only [List.length_singleton, List.map_singleton, List.flatten_singleton,
           List.getD_eq_getElem _ _ hk_lt]
-        omega
-      · simp only [List.length_nil, List.map_nil, List.flatten_nil, Nat.add_zero]; omega
+        wr_omega
+      · simp only [List.length_nil, List.map_nil, List.flatten_nil, Nat.add_zero]; wr_omega
   simpa [oc, cropOuterCellsDet] using haux cells.length le_rfl
 
 private lemma lhRunMain_cyl_size_bounds (idx : Lemma107Idx) :
@@ -530,23 +530,23 @@ private lemma lhRunMain_cyl_size_bounds (idx : Lemma107Idx) :
   have hlsLen : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hE : idx.cylEnc = encParts ls := by unfold Lemma107Idx.cylEnc encodeCylinder; rfl
-  have hls_lt : ls.length < idx.cylEnc.length := by rw [hE, encParts_length]; omega
+  have hls_lt : ls.length < idx.cylEnc.length := by rw [hE, encParts_length]; wr_omega
   have hG_le : idx.S.graph.encode.length ≤ idx.cylEnc.length := by
     rw [hE, ← cylParts_getD_graph idx.T idx.hR idx.arcChoice idx.hN idx.P]
-    exact lhRun_part_len_le_encParts ls (by omega)
+    exact lhRun_part_len_le_encParts ls (by wr_omega)
   have hR_le : idx.R.encode.length ≤ idx.cylEnc.length := by
     rw [hE, ← cylParts_getD_rendition idx.T idx.hR idx.arcChoice idx.hN idx.P]
-    exact lhRun_part_len_le_encParts ls (by omega)
+    exact lhRun_part_len_le_encParts ls (by wr_omega)
   have hM_le : idx.T.map.encode.length ≤ idx.cylEnc.length := by
     rw [hE, ← cylParts_getD_map idx.T idx.hR idx.arcChoice idx.hN idx.P]
-    exact lhRun_part_len_le_encParts ls (by omega)
+    exact lhRun_part_len_le_encParts ls (by wr_omega)
   have hGenc := lhRunMain_graph_encode_len idx.S.graph
   have hMenc : idx.T.map.encode.length = 1 + 4 * idx.T.map.F := glueNodeMap_encode_length idx.T.map
   have hnR := lhRun_n_le_rend idx.hR
   have hcf := lhRun_cells_flat_le_rend idx.R
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, fun i hi => ?_⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, fun i hi => ?_⟩
   rw [hE, ← cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨i, hi⟩]
-  exact lhRun_part_len_le_encParts ls (by omega)
+  exact lhRun_part_len_le_encParts ls (by wr_omega)
 
 /-- Pure linear size and cost bounds for Stages (a) and 2a in terms of
 `inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1`. -/
@@ -589,12 +589,12 @@ public theorem lhRunMain_crop_bounds (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
         (idx.hN.avoids_center ⟨idx.c + Wall.lemma106L idx.p + 1, hf.hg_lt⟩)).length := by
       rw [hΩ_eq]; simp only [List.length_map, alignCycleBySideDet, lcOrientDir]
       split_ifs <;> simp [Map.reverseCycle]
-    omega
+    wr_omega
   have hPc_le : ∀ φ : Fin 2, ((letterHandleCropDet idx).P_crop φ).encode.length ≤ idx.linkEnc.length := by
     intro φ
     rw [(hfam φ).2.2.2, ← hb0_eq]
     have hsr : φ.1 * idx.r + idx.r ≤ idx.L.length := by
-      rw [hf.hL_len]; fin_cases φ <;> dsimp only <;> omega
+      rw [hf.hL_len]; fin_cases φ <;> dsimp only <;> wr_omega
     have hle := lhRun_cropTx_encode_le
       (bA := (List.range idx.r).map fun j => (letterHandleCropDet idx).ring.b0.getD (lhRayX idx.r φ j) 0)
       (bB := (List.range idx.r).map fun j => (letterHandleCropDet idx).ring.b0.getD (lhRayY idx.r φ j) 0)
@@ -625,7 +625,7 @@ public theorem lhRunMain_crop_bounds (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
   have hStripIn : lhRunStripInSz idx ≤ 4 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
     dsimp only [lhRunStripInSz, stripTwoInputSize]
     have h0 := hPc_le 0; have h1 := hPc_le 1
-    omega
+    wr_omega
   have hMulStrip : C_strip idx.p * lhRunStripInSz idx ≤
       4 * C_strip idx.p * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
     calc C_strip idx.p * lhRunStripInSz idx
@@ -633,20 +633,20 @@ public theorem lhRunMain_crop_bounds (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
           Nat.mul_le_mul_left _ hStripIn
       _ = 4 * C_strip idx.p * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by ring
   have hPc0 := hPc_le 0; have hPc1 := hPc_le 1
-  refine ⟨hf, hn_le, hm_le, by omega, by omega, by omega, lhRunMain_graph_encode_len _,
-    hrl.1, hrl.2.1, hPc0, hPc1, by omega, by omega, by omega, ?_, ?_, ?_, ?_⟩
-  · dsimp only [lhRunCropSpace]; omega
-  · dsimp only [lhRunCropCost]; omega
+  refine ⟨hf, hn_le, hm_le, by wr_omega, by wr_omega, by wr_omega, lhRunMain_graph_encode_len _,
+    hrl.1, hrl.2.1, hPc0, hPc1, by wr_omega, by wr_omega, by wr_omega, ?_, ?_, ?_, ?_⟩
+  · dsimp only [lhRunCropSpace]; wr_omega
+  · dsimp only [lhRunCropCost]; wr_omega
   · dsimp only [lhRunStripSpace, flatBlockOutSpace]
     have h1 : (4 * C_strip idx.p + 25) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) =
         4 * C_strip idx.p * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) +
         25 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by ring
-    omega
+    wr_omega
   · dsimp only [lhRunStripCost]
     have h1 : (4 * C_strip idx.p + 700) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) =
         4 * C_strip idx.p * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) +
         700 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by ring
-    omega
+    wr_omega
 
 /-- Pure Stage (b) bounds from `lhRunStripPost` and the Stage 2a footprint bound
 `st.st₁.R_st.encode.length + st.st₂.R_st.encode.length ≤ lhRunStripSpace C_strip idx`. -/
@@ -697,12 +697,12 @@ public theorem lhRunMain_strip_rect_bounds (C_strip : ℕ → ℕ) (idx : Lemma1
     unfold maskOrigE; exact (List.length_filter_le _ _).trans (by simp)
   have hSz0Le : bandStripRectSize (lhRunRectInput idx st 0) ≤ lhRunRectSz0 idx st := by
     have hp0 : st.part 0 = st.st₁ := rfl
-    dsimp only [bandStripRectSize, lhRunRectSz0, lhRunRectInput]; rw [hp0]; omega
+    dsimp only [bandStripRectSize, lhRunRectSz0, lhRunRectInput]; rw [hp0]; wr_omega
   have hSz1Le : bandStripRectSize (lhRunRectInput idx st 1) ≤ lhRunMainRectSz1 idx st := by
     have hp1 : st.part 1 = st.st₂ := rfl
-    dsimp only [bandStripRectSize, lhRunMainRectSz1, lhRunRectInput]; rw [hp1]; omega
+    dsimp only [bandStripRectSize, lhRunMainRectSz1, lhRunRectInput]; rw [hp1]; wr_omega
   have hSpLe : lhRunRectSpace idx st ≤ lhRunMainRectAlloc idx st := by
-    dsimp only [lhRunRectSpace, bandStripRectSpace, lhRunMainRectAlloc]; omega
+    dsimp only [lhRunRectSpace, bandStripRectSpace, lhRunMainRectAlloc]; wr_omega
   have hSumB : lhRunRectSz0 idx st + lhRunMainRectSz1 idx st ≤
       (4 * C_strip idx.p + 50) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
     dsimp only [lhRunRectSz0, lhRunMainRectSz1]
@@ -713,13 +713,13 @@ public theorem lhRunMain_strip_rect_bounds (C_strip : ℕ → ℕ) (idx : Lemma1
     have hY0 : st.st₁.YQ.length ≤ (letterHandleCropDet idx).ring.S_g.sites.length := hB0.2
     have hX1 : st.st₂.XQ.length ≤ (letterHandleCropDet idx).ring.S_g.sites.length := hB1.1
     have hY1 : st.st₂.YQ.length ≤ (letterHandleCropDet idx).ring.S_g.sites.length := hB1.2
-    omega
+    wr_omega
   have hAllocB : lhRunMainRectAlloc idx st ≤
       (8000 * C_strip idx.p + 100000) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
     dsimp only [lhRunMainRectAlloc]
     have h1 : (8000 * C_strip idx.p + 100000) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) =
         2000 * ((4 * C_strip idx.p + 50) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1)) := by ring
-    omega
+    wr_omega
   have hCostB : lhRunRectCost idx st ≤
       (2000000 * C_strip idx.p + 25001000) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by
     dsimp only [lhRunRectCost, bandStripRectCost]
@@ -727,7 +727,7 @@ public theorem lhRunMain_strip_rect_bounds (C_strip : ℕ → ℕ) (idx : Lemma1
         (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) =
         500000 * ((4 * C_strip idx.p + 50) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1)) +
         1000 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1) := by ring
-    omega
+    wr_omega
   exact ⟨hB0.1, hB0.2, hB1.1, hB1.2, hMV0, hME0, hMV1, hME1, hOV0, hOE0, hOV1, hOE1,
     hSpLe, hSumB, hAllocB, hCostB⟩
 
@@ -773,7 +773,7 @@ public theorem bandLetterHandleRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {p
       have hsub : lhRunReclaimGap z v ⊆ Set.Ico hp0 (hp0 + (lemma107Cost c idx + idx.rem)) := by
         intro b hb
         simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb
-        simp only [Set.mem_Ico]; omega
+        simp only [Set.mem_Ico]; wr_omega
       have dCyl : Disjoint (lhRunReclaimGap z v) (Set.Ico z.cylPtr (z.cylPtr + idx.cylEnc.length)) := by
         rw [← ecyl]
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
@@ -795,13 +795,13 @@ public theorem bandLetterHandleRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {p
       have dHp : Disjoint (lhRunReclaimGap z v) (Set.Ico z.hp (z.hp + [z.outPtr, z.out.length].length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
         simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico, List.length_cons, List.length_nil] at hb hb'
-        omega
+        wr_omega
       have dOut : Disjoint (lhRunReclaimGap z v) (Set.Ico z.outPtr (z.outPtr + z.out.length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
-        simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; omega
+        simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; wr_omega
       have dFree : Disjoint (lhRunReclaimGap z v) (Set.Ico v (v + (List.replicate idx.rem 0).length)) := by
         refine Set.disjoint_left.mpr fun b hb hb' => ?_
-        simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; omega
+        simp only [lhRunReclaimGap, Set.mem_union, Set.mem_Ico] at hb hb'; wr_omega
       have av := Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul (Avoids.mul
         (avoids_list _ _ dCyl) (avoids_list _ _ dLink)) (avoids_list _ _ dGap))
         (avoids_list _ _ dHp)) (avoids_list _ _ dOut)) (avoids_list v (List.replicate idx.rem 0) dFree)
@@ -828,7 +828,7 @@ public theorem bandLetterHandleRun_reclaim {w : ℕ} {c : ℕ × ℕ → ℕ} {p
     ac_rfl
   rw [hAssoc, Assn.pure_mul_le]
   rintro ⟨hargs, hout1, hout2, hvC, hpost⟩
-  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by omega))) ?_
+  refine le_trans (Assn.mul_le_mul_of_le le_rfl (surf_cells_two_blocks (by wr_omega))) ?_
   simp only [Assn.list_cons, Assn.list_nil, mul_one]
   refine le_iSup_of_le z.cylPtr (le_iSup_of_le z.linkPtr (le_iSup_of_le z.gapPtr
     (le_iSup_of_le z.hp (le_iSup_of_le z.outPtr (le_iSup_of_le z.out ?_)))))

@@ -117,11 +117,11 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   have hRwl : idx.R.words.length = 1 + 4 * idx.R.map.F + 1 +
       (idx.R.cells.flatMap Cell.encode).length := by
     simp [SurfaceRendition.words, hRl]
-    omega
+    wr_omega
   have hBwl : idx.B.encode.length = 1 + 4 * idx.B.map.F + 2 +
       (idx.B.cells.flatMap Cell.encode).length + 1 := by
     simp [Rendition.encode, hBl]
-    omega
+    wr_omega
   have hFc : idx.child.map.F = idx.B.map.F := rfl
   have hcost : idx.cost 10000 = 10000 * (idx.R.words.length + idx.Z.length +
       idx.B.encode.length + idx.vEmb.length + idx.eEmb.length + idx.labBound + 1) := rfl
@@ -131,11 +131,11 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
     fun v hv => idx.port_le_labBound hRv.1 happ hv
   have hmxb : idx.cell.ports.foldl max 0 + 1 ≤ idx.labBound := by
     have := surf_foldl_max_le (l := idx.cell.ports) (B := idx.labBound - 1)
-      (fun v hv => by have := hport v hv; omega) (a := 0) (Nat.zero_le _)
-    have := hport _ (List.getElem_mem (show 0 < idx.cell.ports.length by omega))
-    omega
+      (fun v hv => by have := hport v hv; wr_omega) (a := 0) (Nat.zero_le _)
+    have := hport _ (List.getElem_mem (show 0 < idx.cell.ports.length by wr_omega))
+    wr_omega
   have hvE : ∀ x ∈ idx.vEmb, x + 1 < 2 ^ w := fun x hx => by
-    have := idx.vEmb_le_labBound hx; omega
+    have := idx.vEmb_le_labBound hx; wr_omega
   have hfl1 := surf_cells_length_le idx.R.cells
   have hfl2 := surf_cells_length_le idx.B.cells
   have hq := surf_drop_cells hRdrop idx.i₀
@@ -157,16 +157,16 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   sep_step
   sep_apply (surf_free_layout2 (a2 := a2) (out := out)
     (S1 := 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1)
-    (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1) ha1 (by omega) (by omega)
+    (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1) ha1 (by wr_omega) (by wr_omega)
     (X := idx.cost 10000 + idx.rem) (rem := idx.rem)
     (r := 4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-      idx.B.encode.length + 2) (by omega))
+      idx.B.encode.length + 2) (by wr_omega))
   sep_apply (surf_free_two hp_1)
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2 +
       ((idx.R.cells.take idx.i₀).flatMap Cell.encode).length + 1,
     idx.cell.ports.length, List.foldl max 0 idx.cell.ports + 2)
-  obtain rfl : rPtr = base := by omega
+  obtain rfl : rPtr = base := by wr_omega
   rw [g6]
   sep_step from (⟨idx.R.map, idx.R.words, idx.vEmb, 0, ⟨idx.cell.face, hface⟩,
     idx.cell.ports, List.foldl max 0 idx.cell.ports + 2⟩ :
@@ -180,11 +180,11 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
   have hb1 : (surfSide (idx.R.map.rimFold csL) (idx.R.map.F + 2) idx.cell.ports.length
       (idx.R.map.F + 4 * idx.cell.ports.length)).Bounded
         (idx.child.map.F + 4 * idx.cell.ports.length) := by
-    rw [← h_2]; exact surfSide_bounded hL₁ (by omega)
+    rw [← h_2]; exact surfSide_bounded hL₁ (by wr_omega)
   have hb2 : (surfSide (idx.child.map.rimFold csL_1) (idx.child.map.F + 2) idx.cell.ports.length
       (idx.child.map.F + 4 * idx.cell.ports.length)).Bounded
         (idx.R.map.F + 4 * idx.cell.ports.length) := by
-    rw [← h_4]; exact surfSide_bounded hL₂ (by omega)
+    rw [← h_4]; exact surfSide_bounded hL₂ (by wr_omega)
   have hn1le := surfCount_le (fun u => surfMarkAt (idx.R.map.rimFold csL).toMap
     (idx.R.map.F + 2) idx.cell.ports.length u == 0) (idx.R.map.F + 4 * idx.cell.ports.length)
   have hn2le := surfCount_le (fun u => surfMarkAt (idx.child.map.rimFold csL_1).toMap
@@ -206,19 +206,22 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
       List.flatMap Cell.encode idx.R.cells ++ rest := ⟨_, hRdrop⟩
   have hBex : ∃ rest, List.drop (4 * idx.child.map.F + 3) idx.B.encode =
       List.flatMap Cell.encode idx.B.cells ++ rest := ⟨_, hBdrop⟩
+  -- isolate arithmetic proofs from large separation-logic terms in context
   have hK : idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length) + idx.R.words.length +
-      idx.B.encode.length < 2 ^ w := by omega
+      idx.B.encode.length < 2 ^ w := by clear * - hRwl hBwl hFc hcw hcost g10; wr_omega
   have t6 : ∀ z, NodeMap.pasteInRN (idx.R.map.rimFold csL) (idx.child.map.rimFold csL_1)
-      ⟨_, hx₁⟩ ⟨_, hx₂⟩ z < 2 ^ w := fun z => (t5 z).trans_lt (by omega)
+      ⟨_, hx₁⟩ ⟨_, hx₂⟩ z < 2 ^ w := fun z => (t5 z).trans_lt (by clear * - hn1le hK; wr_omega)
   have hN : surfCount (fun u => surfMarkAt (idx.R.map.rimFold csL).toMap (idx.R.map.F + 2)
         idx.cell.ports.length u == 0) (idx.R.map.F + 4 * idx.cell.ports.length) +
       surfCount (fun u => surfMarkAt (idx.child.map.rimFold csL_1).toMap (idx.child.map.F + 2)
         idx.cell.ports.length u == 0) (idx.child.map.F + 4 * idx.cell.ports.length) +
       (idx.R.map.F + 4 * idx.cell.ports.length) + (idx.child.map.F + 4 * idx.cell.ports.length) <
-      2 ^ w := by omega
-  have hA1 : a1 + 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by omega
-  have hA2 : a2 + 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by omega
+      2 ^ w := by clear * - hn1le hn2le hRwl hBwl hFc hcw hcost g10; wr_omega
+  have hA1 : a1 + 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by
+    clear * - ha1 hmxb hRwl hBwl hFc hcw hcost g10; wr_omega
+  have hA2 : a2 + 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1 < 2 ^ w := by
+    clear * - ha1 ha2 hmxb hRwl hBwl hFc hcw hcost g10; wr_omega
   have hlen : 1 + 4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + 1 +
       (surfHostOut idx.R.cells idx.i₀ (NodeMap.pasteInLN (idx.R.map.rimFold csL) ⟨_, hx₁⟩)
@@ -227,11 +230,13 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
         (idx.child.map.rimFold csL_1) ⟨_, hx₁⟩ ⟨_, hx₂⟩) idx.B.cells.length).length ≤
       4 * (idx.R.map.F + 4 * idx.cell.ports.length +
         (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-        idx.B.encode.length + 2 := by omega
+        idx.B.encode.length + 2 := by clear * - hHl hCl hRwl hBwl hFc; wr_omega
   have hO : out + (4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
-      idx.B.encode.length + 2) < 2 ^ w := by omega
-  have hC : idx.R.cells.length + idx.B.cells.length < 2 ^ w := by omega
+      idx.B.encode.length + 2) < 2 ^ w := by
+    clear * - ha1 ha2 hout hmxb hRwl hBwl hFc hcw hcost g10; wr_omega
+  have hC : idx.R.cells.length + idx.B.cells.length < 2 ^ w := by
+    clear * - hfl1 hfl2 hRwl hBwl hcw hcost; wr_omega
   sep_step from (pcTailIdxOf idx csL csL_1 idx.cell.ports.length hx₁ hx₂
     (4 * (idx.R.map.F + 4 * idx.cell.ports.length +
       (idx.child.map.F + 4 * idx.cell.ports.length)) + idx.R.words.length +
@@ -254,14 +259,14 @@ theorem l108Back_meets {w : ℕ} {p : Program} {f dict prepAt tail : ℕ}
     (D := tab (List.foldl max 0 idx.cell.ports + 2) (surfDictKey idx.cell.ports))
     (S1 := 15 * idx.R.map.F + 33 * idx.cell.ports.length + 1)
     (S2 := 15 * idx.child.map.F + 33 * idx.cell.ports.length + 1)
-    (by simp only [tab, List.length_map, List.length_range]; omega) (by omega) (by omega))
+    (by simp only [tab, List.length_map, List.length_range]; wr_omega) (by wr_omega) (by wr_omega))
   sep_apply (surf_out_block out (cellPasteWords idx csL csL_1) _)
   have hW2 : out + (cellPasteWords idx csL csL_1).length ≤ out + 4 * (idx.R.map.F +
       4 * idx.cell.ports.length + (idx.child.map.F + 4 * idx.cell.ports.length)) +
-      idx.R.words.length + idx.B.encode.length + 2 := by omega
+      idx.R.words.length + idx.B.encode.length + 2 := by clear * - hWl hlen; wr_omega
   have hW3 : out + 4 * (idx.R.map.F + 4 * idx.cell.ports.length + (idx.child.map.F +
       4 * idx.cell.ports.length)) + idx.R.words.length + idx.B.encode.length + 2 ≤
-      hp_1 + idx.cost 10000 := by omega
+      hp_1 + idx.cost 10000 := by clear * - ha1 ha2 hout hmxb hRwl hBwl hFc hcost g10; wr_omega
   have hpc1 : pcPrepCost idx.R.map.F idx.cell.ports.length =
       2000 * idx.R.map.F + 2000 * idx.cell.ports.length + 2000 := rfl
   have hpc2 : pcPrepCost idx.child.map.F idx.cell.ports.length =
@@ -286,11 +291,11 @@ theorem l108Paste_meets {w : ℕ} {p : Program} {f locate maxp back : ℕ}
   have hRwl : idx.R.words.length = 1 + 4 * idx.R.map.F + 1 +
       (idx.R.cells.flatMap Cell.encode).length := by
     simp [SurfaceRendition.words, hRl]
-    omega
+    wr_omega
   have hBwl : idx.B.encode.length = 1 + 4 * idx.B.map.F + 2 +
       (idx.B.cells.flatMap Cell.encode).length + 1 := by
     simp [Rendition.encode, hBl]
-    omega
+    wr_omega
   have hFc : idx.child.map.F = idx.B.map.F := rfl
   have hcost : idx.cost 10000 = 10000 * (idx.R.words.length + idx.Z.length +
       idx.B.encode.length + idx.vEmb.length + idx.eEmb.length + idx.labBound + 1) := rfl
@@ -302,37 +307,37 @@ theorem l108Paste_meets {w : ℕ} {p : Program} {f locate maxp back : ℕ}
   obtain ⟨g1, g2, g3, g4, -, g6, -, -, -, g10⟩ := surf_cell_read hq
   clear hq
   sep_step
-  obtain rfl : f1 = idx.R.map.F := hf1.trans (surf_getElem_of_getD hRW.1 rfl (by omega))
+  obtain rfl : f1 = idx.R.map.F := hf1.trans (surf_getElem_of_getD hRW.1 rfl (by wr_omega))
   sep_step
   obtain rfl : nc1 = idx.R.cells.length :=
-    hnc1_1.trans (surf_getElem_of_getD hnc1 (by omega) (by omega))
+    hnc1_1.trans (surf_getElem_of_getD hnc1 (by wr_omega) (by wr_omega))
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2, idx.R.cells, idx.i₀)
   subst hq
   sep_step
-  obtain rfl : m = idx.cell.ports.length := hm.trans (surf_getElem_of_getD g1 rfl (by omega))
+  obtain rfl : m = idx.cell.ports.length := hm.trans (surf_getElem_of_getD g1 rfl (by wr_omega))
   sep_step
   obtain rfl : b = idx.cell.verts.length :=
-    hb.trans (surf_getElem_of_getD g2 (by omega) (by omega))
+    hb.trans (surf_getElem_of_getD g2 (by wr_omega) (by wr_omega))
   sep_step
   obtain rfl : c = idx.cell.edges.length :=
-    hc.trans (surf_getElem_of_getD g3 (by omega) (by omega))
+    hc.trans (surf_getElem_of_getD g3 (by wr_omega) (by wr_omega))
   sep_step
-  obtain rfl : f0 = idx.cell.face := hf0.trans (surf_getElem_of_getD g4 (by omega) (by omega))
+  obtain rfl : f0 = idx.cell.face := hf0.trans (surf_getElem_of_getD g4 (by wr_omega) (by wr_omega))
   sep_step from (idx.R.words, 4 * idx.R.map.F + 2 +
     ((idx.R.cells.take idx.i₀).flatMap Cell.encode).length + 1, idx.cell.ports.length)
-  obtain rfl : rPtr = base := by omega
+  obtain rfl : rPtr = base := by wr_omega
   rw [g6] at hmx
   subst hmx
   sep_step
-  obtain rfl : f2 = idx.child.map.F := hf2.trans (surf_getElem_of_getD hBW.1 rfl (by omega))
+  obtain rfl : f2 = idx.child.map.F := hf2.trans (surf_getElem_of_getD hBW.1 rfl (by wr_omega))
   sep_step
-  obtain rfl : ou = idx.B.outer := hou_1.trans (surf_getElem_of_getD hou (by omega) (by omega))
+  obtain rfl : ou = idx.B.outer := hou_1.trans (surf_getElem_of_getD hou (by wr_omega) (by wr_omega))
   sep_step
   obtain rfl : nc2 = idx.B.cells.length :=
-    hnc2_1.trans (surf_getElem_of_getD hnc2 (by omega) (by omega))
+    hnc2_1.trans (surf_getElem_of_getD hnc2 (by wr_omega) (by wr_omega))
   sep_step from idx
   sep_step
-  all_goals omega
+  all_goals wr_omega
 
 /-- **The paste into a cell, with the words of its output**: in a program that places
 `cellPasteMod`, the entry `"pc:paste"` meets `l108CellSpec w 10000`. -/

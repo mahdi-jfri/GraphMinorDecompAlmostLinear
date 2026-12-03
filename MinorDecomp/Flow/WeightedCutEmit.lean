@@ -67,18 +67,18 @@ theorem wcRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some w
       List.replicate (2 * (M - (E ++ wcRowE a ob j).length)) 0)]⟩
   · generalize hF : E ++ wcRowE a ob j = F
     have hFl : F.length = E.length + j := by rw [← hF]; simp
-    have hFM : F.length < M := by omega
+    have hFM : F.length < M := by wr_omega
     have hl1 : F.length + F.length <
         (edgeCells F ++ List.replicate (2 * (M - F.length)) 0).length := by
-      simp only [List.length_append, length_edgeCells, List.length_replicate]; omega
+      simp only [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
     have hl2 : F.length + F.length + 1 <
         (edgeCells F ++ List.replicate (2 * (M - F.length)) 0).length := by
-      simp only [List.length_append, length_edgeCells, List.length_replicate]; omega
+      simp only [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
     rw [← hFl]
     sep_step
-    rw [show F.length + F.length = 2 * F.length by omega]
+    rw [show F.length + F.length = 2 * F.length by wr_omega]
     sep_step
-    rw [show F.length + F.length + 1 = 2 * F.length + 1 by omega, alSet_edge F hFM,
+    rw [show F.length + F.length + 1 = 2 * F.length + 1 by wr_omega, alSet_edge F hFM,
       show E ++ wcRowE a ob (j + 1) = F ++ [(a, ob + j)] by rw [wcRowE_succ, ← hF,
         List.append_assoc]]
     sep_run
@@ -135,19 +135,19 @@ theorem wcEdgeRows_meets {w : ℕ} {p : Program} {f row : ℕ}
     (40 * b + 45) * (a - i) + 5,
     [Assn.list g (edgeCells (E ++ wcRowsE oa i ob b) ++
       List.replicate (2 * (M - (E ++ wcRowsE oa i ob b).length)) 0)]⟩
-  · have hib : (i + 1) * b ≤ a * b := Nat.mul_le_mul_right _ (by omega)
+  · have hib : (i + 1) * b ≤ a * b := Nat.mul_le_mul_right _ (by wr_omega)
     have hlen : (E ++ wcRowsE oa i ob b).length = E.length + i * b := by simp
     have hpre1 : (E ++ wcRowsE oa i ob b).length + b ≤ M := by
       have := add_one_mul i b
-      rw [hlen]; omega
-    have hoi : oa + i < 2 ^ w := by omega
+      rw [hlen]; wr_omega
+    have hoi : oa + i < 2 ^ w := by wr_omega
     rw [← hlen]
     sep_step from (E ++ wcRowsE oa i ob b, M, oa + i, ob, b)
     rw [List.append_assoc, ← wcRowsE_succ]
   · sep_run
   all_goals first
-    | omega
-    | (simp only [wcEdgeRowsCost, Nat.sub_zero]; push_cast; nlinarith)
+    | wr_omega
+    | (simp only [wcEdgeRowsCost, Nat.sub_zero]; push_cast; wr_nlinarith)
 
 /-! ## All the edges -/
 
@@ -208,7 +208,7 @@ lemma wc_sum_sub (L : List (ℕ × ℕ)) (f : ℕ × ℕ → ℕ) (hf : ∀ x, 1
   | cons a L ih =>
     simp only [List.map_cons, List.sum_cons, List.length_cons]
     have := hf a
-    omega
+    wr_omega
 
 lemma wc_encode_eq (G : Graph) : G.encode = [G.n, G.m] ++ edgeCells G.edges := by
   simp [Graph.encode, encPairs, edgeCells, Graph.m]
@@ -218,11 +218,11 @@ theorem wcEmit_meets {w : ℕ} {p : Program} {f rows : ℕ} (hp : p.procs[f]? = 
       wcEdgeRowsCost x.2.2.2.1 x.2.2.2.2.2)) :
     Meets w p f ((wcEmitSpec w).withCost fun x _ => wcEmitCost x.1 x.2.1) := by
   sep_enter ⟨G, wl, M⟩ with hG hwl hM hMw hOw hw
-  set W := wcW wl with hW
+  wr_set W := wcW wl with hW
   have henc := wc_encode_eq G
   have hlenc : G.encode.length = 2 + (G.m + G.m) := by
-    rw [henc]; simp [length_edgeCells, Graph.m]; omega
-  have hm1 : G.encode[1]'(by omega) = G.m := by simp [henc]
+    rw [henc]; simp [length_edgeCells, Graph.m]; wr_omega
+  have hm1 : G.encode[1]'(by wr_omega) = G.m := by simp [henc]
   have hlo := length_wcOffs wl G.n
   sep_step
   rw [hm1] at hm
@@ -241,25 +241,25 @@ theorem wcEmit_meets {w : ℕ} {p : Program} {f rows : ℕ} (hp : p.procs[f]? = 
   · have he : e < G.edges.length := hhi
     have hgd : G.edges.getD e (0, 0) = G.edges[e] := List.getD_eq_getElem _ _ he
     obtain ⟨hu, hv⟩ := hG _ (List.getElem_mem he)
-    have hel : e + e < (edgeCells G.edges).length := by rw [length_edgeCells]; omega
-    have hel' : e + e + 1 < (edgeCells G.edges).length := by rw [length_edgeCells]; omega
-    have hx1 : G.encode[e + e + 2]'(by omega) = G.edges[e].1 := by
+    have hel : e + e < (edgeCells G.edges).length := by rw [length_edgeCells]; wr_omega
+    have hel' : e + e + 1 < (edgeCells G.edges).length := by rw [length_edgeCells]; wr_omega
+    have hx1 : G.encode[e + e + 2]'(by wr_omega) = G.edges[e].1 := by
       simp only [henc]
       rw [List.getElem_append_right (by simp)]
       simp only [List.length_cons, List.length_nil, Nat.add_sub_cancel]
       rw [WordRAM.Std.edgeCells_getElem_fst he hel, hgd]
-    have hx2 : G.encode[e + e + 3]'(by omega) = G.edges[e].2 := by
+    have hx2 : G.encode[e + e + 3]'(by wr_omega) = G.edges[e].2 := by
       simp only [henc]
       rw [List.getElem_append_right (by simp)]
-      simp only [List.length_cons, List.length_nil, show e + e + 3 - 2 = e + e + 1 by omega]
+      simp only [List.length_cons, List.length_nil, show e + e + 3 - 2 = e + e + 1 by wr_omega]
       rw [WordRAM.Std.edgeCells_getElem_snd he hel', hgd]
-    have hw1 : wl[G.edges[e].1]'(by omega) = W G.edges[e].1 := by
-      rw [hW, wcW, List.getD_eq_getElem _ _ (by omega)]
-    have hw2 : wl[G.edges[e].2]'(by omega) = W G.edges[e].2 := by
-      rw [hW, wcW, List.getD_eq_getElem _ _ (by omega)]
-    have ho1 : (wcOffs wl G.n)[G.edges[e].1]'(by omega) = wcOff W G.edges[e].1 :=
+    have hw1 : wl[G.edges[e].1]'(by wr_omega) = W G.edges[e].1 := by
+      rw [hW, wcW, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hw2 : wl[G.edges[e].2]'(by wr_omega) = W G.edges[e].2 := by
+      rw [hW, wcW, List.getD_eq_getElem _ _ (by wr_omega)]
+    have ho1 : (wcOffs wl G.n)[G.edges[e].1]'(by wr_omega) = wcOff W G.edges[e].1 :=
       getElem_wcOffs wl G.n _
-    have ho2 : (wcOffs wl G.n)[G.edges[e].2]'(by omega) = wcOff W G.edges[e].2 :=
+    have ho2 : (wcOffs wl G.n)[G.edges[e].2]'(by wr_omega) = wcOff W G.edges[e].2 :=
       getElem_wcOffs wl G.n _
     have htk : G.edges.take (e + 1) = G.edges.take e ++ [G.edges[e]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem he, Option.toList_some]
@@ -272,17 +272,17 @@ theorem wcEmit_meets {w : ℕ} {p : Program} {f rows : ℕ} (hp : p.procs[f]? = 
         rw [hW, wcEdges_eq, ← List.flatMap_append, List.take_append_drop]
       have := congrArg List.length hsplit
       rw [List.length_append] at this
-      omega
+      wr_omega
     have hpre : ((G.edges.take e).flatMap (wcEdgeE wl)).length +
         W G.edges[e].1 * W G.edges[e].2 ≤ M := by
       rw [hEe, List.length_append] at hle
       simpa [wcEdgeE, hW] using hle
     have hob1 : wcOff W G.edges[e].1 + W G.edges[e].1 < 2 ^ w := by
-      have := wcOff_mono W (show G.edges[e].1 + 1 ≤ G.n by omega)
-      rw [wcOff_succ] at this; omega
+      have := wcOff_mono W (show G.edges[e].1 + 1 ≤ G.n by wr_omega)
+      rw [wcOff_succ] at this; wr_omega
     have hob2 : wcOff W G.edges[e].2 + W G.edges[e].2 < 2 ^ w := by
-      have := wcOff_mono W (show G.edges[e].2 + 1 ≤ G.n by omega)
-      rw [wcOff_succ] at this; omega
+      have := wcOff_mono W (show G.edges[e].2 + 1 ≤ G.n by wr_omega)
+      rw [wcOff_succ] at this; wr_omega
     have hdrop : G.edges.drop e = G.edges[e] :: G.edges.drop (e + 1) :=
       List.drop_eq_getElem_cons he
     sep_step from ((G.edges.take e).flatMap (wcEdgeE wl), M, wcOff W G.edges[e].1,
@@ -293,19 +293,19 @@ theorem wcEmit_meets {w : ℕ} {p : Program} {f rows : ℕ} (hp : p.procs[f]? = 
       | (simp only [hx1, hw1])
       | (simp only [hx2, hw2])
       | (rw [h_4, hEe, List.length_append]; simp [wcEdgeE, hW])
-      | (rw [hdrop, List.map_cons, List.sum_cons]; unfold wcEdgeCost; simp only [← hW]; omega)
+      | (rw [hdrop, List.map_cons, List.sum_cons]; unfold wcEdgeCost; simp only [← hW]; wr_omega)
       | (rw [show wcRowsE (wcOff W G.edges[e].1) (W G.edges[e].1) (wcOff W G.edges[e].2)
           (W G.edges[e].2) = wcEdgeE wl G.edges[e] from rfl, ← hEe])
   · have hall : G.edges.take G.m = G.edges := List.take_of_length_le (le_refl _)
     have hnil : G.edges.drop G.m = [] := List.drop_of_length_le (le_refl _)
     rw [hall, hnil, ← wcEdges_eq, ← hW]
     sep_run
-  · have := wc_sum_sub G.edges (wcEdgeCost wl) (fun x => by unfold wcEdgeCost; omega)
+  · have := wc_sum_sub G.edges (wcEdgeCost wl) (fun x => by unfold wcEdgeCost; wr_omega)
     have hGm : G.m = G.edges.length := rfl
     have h2 : ((G.edges.map fun x => wcEdgeCost wl x - 10).sum : ℤ) + 10 * G.m =
         ((G.edges.map (wcEdgeCost wl)).sum : ℤ) := by rw [hGm]; exact_mod_cast this
     simp only [wcEmitCost, List.drop_zero, Nat.sub_zero, Nat.cast_add, Nat.cast_mul,
       Nat.cast_ofNat]
-    omega
+    wr_omega
 
 end MinorDecomp.Flow

@@ -175,11 +175,11 @@ private lemma weProcDeg23_cost_le {Kinc bLen tLen sz : ℕ} (ht : tLen < bLen) (
       (2 * Kinc + 1500) * (bLen + 1) + 1200 := by
   have hKmul : Kinc * (sz + 1) ≤ (2 * Kinc) * (bLen + 1) := by
     calc Kinc * (sz + 1)
-        ≤ Kinc * (2 * (bLen + 1)) := Nat.mul_le_mul_left Kinc (by omega)
+        ≤ Kinc * (2 * (bLen + 1)) := Nat.mul_le_mul_left Kinc (by wr_omega)
       _ = (2 * Kinc) * (bLen + 1) := by ring
   have hdist : (2 * Kinc + 1500) * (bLen + 1) = (2 * Kinc) * (bLen + 1) + 1500 * bLen + 1500 := by
     ring
-  rw [hdist]; omega
+  rw [hdist]; wr_omega
 
 private abbrev weProc23Names : List String :=
   ["u", "cnt", "jPtr", "bPtr", "tPtr", "incEP", "incSdP", "incCP", "medP",
@@ -287,9 +287,9 @@ private lemma weProc23_fin {w : ℕ} {p : Program} {clearLocP Kinc : ℕ}
   sep_apply (we_8blocks_split bfsBase B.length).symm
   sep_apply we_merge2 (a := bfsBase) (b := bfsBase + 8 * B.length)
     (k1 := 8 * B.length) (k2 := 8 * s.J.n - 8 * B.length) (k3 := 8 * s.J.n) rfl
-    (by dsimp only [B]; omega)
+    (by dsimp only [B]; wr_omega)
   sep_run
-  · clear * - hbud; dsimp only [B] at *; omega
+  · clear * - hbud; dsimp only [B] at *; wr_omega
 
 private lemma eval_bfs_off {w : ℕ} {ρ : Regs} {H : Assn} {bfsBase bLen k : ℕ}
     (h16 : ρ 16 = bfsBase) (h18 : ρ 18 = bLen)
@@ -391,12 +391,12 @@ private lemma weProc23_deg2_call {w : ℕ} {p : Program} {deg2P : ℕ}
           Expr.reg 5, Expr.reg 6, Expr.reg 7, Expr.reg 8, Expr.reg 9, Expr.reg 10, Expr.reg 11, Expr.reg 12,
           Expr.reg 13, Expr.reg 20] ;; rest) Q := by
   intro B
-  set degIn : WeBranchDegInput :=
+  wr_set degIn : WeBranchDegInput :=
     ⟨s.J, s.W_row, s.Q, s.u, s.st, s.joinIds, s.c1Of, s.c2Of,
      locId, locId.getD (s.st.incC.getD (3 * s.u) 0) 0, vis, dist, parV, parE,
      s.meds, s.arms, s.poolPos⟩
-  set cost : ℤ := ↑(360 * B.length + 450)
-  have hw8 : 8 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  wr_set cost : ℤ := ↑(360 * B.length + 450)
+  have hw8 : 8 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hbfsB' : bfsBase + 8 * B.length < 2 ^ w := hbfsB
   refine SE.call_seq hd2 degIn
     (vs := [s.u, bPtr, locIdP, bfsBase + 3 * B.length, bfsBase + 4 * B.length,
@@ -404,10 +404,10 @@ private lemma weProc23_deg2_call {w : ℕ} {p : Program} {deg2P : ℕ}
             incEP, incSdP, incCP, medP, a1OffP, a1LenP, a2OffP, a2LenP, poolP, s.poolPos])
     (c₁ := budget - cost) (Hs₁ := [F]) (n := 35) ?_ ?_ (by simp) (by rfl) ?_
   · refine EvalsArgs.cons (EvalsTo.reg 0) (EvalsArgs.cons (EvalsTo.reg 3) (EvalsArgs.cons (EvalsTo.reg 14)
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
       (EvalsArgs.cons (EvalsTo.reg 5) (EvalsArgs.cons (EvalsTo.reg 6) (EvalsArgs.cons (EvalsTo.reg 7)
       (EvalsArgs.cons (EvalsTo.reg 8) (EvalsArgs.cons (EvalsTo.reg 9) (EvalsArgs.cons (EvalsTo.reg 10)
       (EvalsArgs.cons (EvalsTo.reg 11) (EvalsArgs.cons (EvalsTo.reg 12) (EvalsArgs.cons (EvalsTo.reg 13)
@@ -456,7 +456,7 @@ private lemma weProc23_deg2_call {w : ℕ} {p : Program} {deg2P : ℕ}
     simp only [List.cons.injEq, and_true] at hargs_eq
     rcases hargs_eq with ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, _⟩
     refine hcont med poolPos' a1Off' a1Len' a2Off' a2Len' pool' (budget - cost - 35)
-      hpGe hpLe ha1O' ha1L' ha2O' ha2L' hpL' hpTake' hna1 hna2 hslot (by dsimp only [cost, B]; omega)
+      hpGe hpLe ha1O' ha1L' ha2O' ha2L' hpL' hpTake' hna1 hna2 hslot (by dsimp only [cost, B]; wr_omega)
       st ω (hF.union hP) hf c₀ ?_ hd hin hok hw
     refine Assn.pure_credits_apply.mpr ⟨hreg, ?_⟩
     rw [List.prod_cons, le_mul_assoc_list_15]
@@ -538,12 +538,12 @@ private lemma weProc23_deg3_call {w : ℕ} {p : Program} {deg3P : ℕ}
           Expr.reg 5, Expr.reg 6, Expr.reg 7, Expr.reg 8, Expr.reg 9, Expr.reg 10, Expr.reg 11, Expr.reg 12,
           Expr.reg 13, Expr.reg 20] ;; rest) Q := by
   intro B
-  set degIn : WeBranchDegInput :=
+  wr_set degIn : WeBranchDegInput :=
     ⟨s.J, s.W_row, s.Q, s.u, s.st, s.joinIds, s.c1Of, s.c2Of,
      locId, locId.getD (s.st.incC.getD (3 * s.u) 0) 0, vis, dist, parV, parE,
      s.meds, s.arms, s.poolPos⟩
-  set cost : ℤ := ↑(820 * B.length + 750)
-  have hw8 : 8 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  wr_set cost : ℤ := ↑(820 * B.length + 750)
+  have hw8 : 8 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   have hbfsB' : bfsBase + 8 * B.length < 2 ^ w := hbfsB
   refine SE.call_seq hd3 degIn
     (vs := [s.u, bPtr, locIdP, bfsBase + 2 * B.length, bfsBase + 3 * B.length,
@@ -552,12 +552,12 @@ private lemma weProc23_deg3_call {w : ℕ} {p : Program} {deg3P : ℕ}
             incEP, incSdP, incCP, medP, a1OffP, a1LenP, a2OffP, a2LenP, poolP, s.poolPos])
     (c₁ := budget - cost) (Hs₁ := [F]) (n := 45) ?_ ?_ (by simp) (by rfl) ?_
   · refine EvalsArgs.cons (EvalsTo.reg 0) (EvalsArgs.cons (EvalsTo.reg 3) (EvalsArgs.cons (EvalsTo.reg 14)
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
-      (EvalsArgs.cons (eval_bfs_off rfl rfl (by omega) (by clear * - hbfsB'; omega) (by clear * - hbfsB'; omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
+      (EvalsArgs.cons (eval_bfs_off rfl rfl (by wr_omega) (by clear * - hbfsB'; wr_omega) (by clear * - hbfsB'; wr_omega))
       (EvalsArgs.cons (EvalsTo.reg 5) (EvalsArgs.cons (EvalsTo.reg 6) (EvalsArgs.cons (EvalsTo.reg 7)
       (EvalsArgs.cons (EvalsTo.reg 8) (EvalsArgs.cons (EvalsTo.reg 9) (EvalsArgs.cons (EvalsTo.reg 10)
       (EvalsArgs.cons (EvalsTo.reg 11) (EvalsArgs.cons (EvalsTo.reg 12) (EvalsArgs.cons (EvalsTo.reg 13)
@@ -608,7 +608,7 @@ private lemma weProc23_deg3_call {w : ℕ} {p : Program} {deg3P : ℕ}
     simp only [List.cons.injEq, and_true] at hargs_eq
     rcases hargs_eq with ⟨_, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, _⟩
     refine hcont med poolPos' a1Off' a1Len' a2Off' a2Len' pool' (budget - cost - 45)
-      hpGe hpLe ha1O' ha1L' ha2O' ha2L' hpL' hpTake' hna1 hna2 hslot (by dsimp only [cost, B]; omega)
+      hpGe hpLe ha1O' ha1L' ha2O' ha2L' hpL' hpTake' hna1 hna2 hslot (by dsimp only [cost, B]; wr_omega)
       st ω (hF.union hP) hf c₀ ?_ hd hin hok hw
     refine Assn.pure_credits_apply.mpr ⟨hreg, ?_⟩
     rw [List.prod_cons, le_mul_assoc_list_17]
@@ -633,13 +633,13 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
   sep_enter s with hJ hQ hRg hW hu hcnt23 hinv hmedL ha1O ha1L ha2O ha2L hpoolB hneed
     hjFit hgFit hbfsFit hincFit hpoolF h8Q hnFit
   have hJv : s.J.IsValid := hJ.1
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
-  set B := s.W_row.branches.getD s.u []
-  set T := s.W_row.branchTrees.getD s.u []
-  set need := B.length + 1 + (T.length + T.length) + (T.length + T.length)
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
+  wr_set B := s.W_row.branches.getD s.u []
+  wr_set T := s.W_row.branchTrees.getD s.u []
+  wr_set need := B.length + 1 + (T.length + T.length) + (T.length + T.length)
   have huR : s.u < s.R.graph.n := by
     have hRn : s.R.graph.n = (2 * s.Q) * (2 * s.Q) := by rw [hRg]; rfl
-    rw [hRn]; nlinarith only [hu, hQ]
+    rw [hRn]; wr_nlinarith only [hu, hQ]
   have hbu := hW.2.2.2.1 s.u huR
   have hB_nd : B.Nodup := hbu.1
   have hB_lt : ∀ v ∈ B, v < s.J.n := fun v hv => hbu.2.1 v (List.mem_toFinset.mpr hv)
@@ -649,7 +649,7 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
       Finset.mem_range.mpr (hbu.2.1 v hv)
     have hc := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup hbu.1, Finset.card_range] at hc; exact hc
-  have hBfit : B.length + 1 < 2 ^ w := by omega
+  have hBfit : B.length + 1 < 2 ^ w := by wr_omega
   have hTok : ∀ eid ∈ T, eid < s.J.m ∧
       (s.J.edges.getD eid (0, 0)).1 ∈ B ∧ (s.J.edges.getD eid (0, 0)).2 ∈ B := fun eid he => by
     have h1 := hbu.2.2.2.2.1 eid he
@@ -666,39 +666,39 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
   sep_apply hTenc.symm
   sep_step -- poolPos := mem[curP]
   sep_step -- incH := mem[curP + 1]
-  sep_apply we_block_split_le (p := gLocP) (a := 2 + (T.length + T.length)) (b := 2 + 2 * s.J.n) (by omega)
+  sep_apply we_block_split_le (p := gLocP) (a := 2 + (T.length + T.length)) (b := 2 + 2 * s.J.n) (by wr_omega)
   sep_step from (s.J, B, T) with hloc hGloc hGn hGm hGe
   have htank_rw : Assn.tank s.incH s.incRem =
       Assn.tank s.incH ((branchLocGraph s.J B T locId).n + 1 +
         ((branchLocGraph s.J B T locId).m + (branchLocGraph s.J B T locId).m) +
         ((branchLocGraph s.J B T locId).m + (branchLocGraph s.J B T locId).m) + (s.incRem - need)) := by
-    congr 1; dsimp only [need]; rw [hGn, hGm]; omega
+    congr 1; dsimp only [need]; rw [hGn, hGm]; wr_omega
   sep_apply htank_rw
   sep_step from (branchLocGraph s.J B T locId, s.incRem - need)
   have hGloc_encL : (branchLocGraph s.J B T locId).encode.length = 2 + (T.length + T.length) := by
-    rw [graph_encode_length, hGm]; omega
+    rw [graph_encode_length, hGm]; wr_omega
   sep_apply Assn.list_le_block (a := gLocP) hGloc_encL
   sep_apply we_merge2 (a := gLocP) (b := gLocP + (2 + (T.length + T.length)))
     (k1 := 2 + (T.length + T.length)) (k2 := 2 + 2 * s.J.n - (2 + (T.length + T.length)))
-    (k3 := 2 + 2 * s.J.n) rfl (by omega)
+    (k3 := 2 + 2 * s.J.n) rfl (by wr_omega)
   have hGloc_need : (branchLocGraph s.J B T locId).n + 1 +
       ((branchLocGraph s.J B T locId).m + (branchLocGraph s.J B T locId).m) +
       ((branchLocGraph s.J B T locId).m + (branchLocGraph s.J B T locId).m) = need := by
     dsimp only [need]; rw [hGn, hGm]
   have hincH2_eq : incH2 = s.incH + need := by
-    rw [hincH2, ← hGloc_need]; omega
+    rw [hincH2, ← hGloc_need]; wr_omega
   subst hincH2_eq
   rw [hGloc_need]
   sep_step -- mem[curP + 1] := incH2
-  have h3u_eq : s.u + s.u + s.u = 3 * s.u := by omega
-  have h3u_lt : 3 * s.u < s.st.incC.length := by rw [hinv.2.2.2.2.1]; omega
+  have h3u_eq : s.u + s.u + s.u = 3 * s.u := by wr_omega
+  have h3u_lt : 3 * s.u < s.st.incC.length := by rw [hinv.2.2.2.2.1]; wr_omega
   have hc0_loc : s.st.incC.getD (3 * s.u) 0 < locId.length := by
-    rw [hloc.1]; exact (we_slot_info hinv hu (r := 0) (by omega)).2.2.2.2.2.2.2.1
+    rw [hloc.1]; exact (we_slot_info hinv hu (r := 0) (by wr_omega)).2.2.2.2.2.2.2.1
   have hr0_lt : locId.getD (s.st.incC.getD (3 * s.u) 0) 0 < B.length :=
-    (we_locId_of_mem hloc (we_slot_info hinv hu (r := 0) (by omega)).2.2.2.2.2.2.2.2).1
-  sep_step with hc0_s; rw [← we_getD_lt (d := 0) (by omega : s.u + s.u + s.u < s.st.incC.length), h3u_eq] at hc0_s; subst hc0_s
+    (we_locId_of_mem hloc (we_slot_info hinv hu (r := 0) (by wr_omega)).2.2.2.2.2.2.2.2).1
+  sep_step with hc0_s; rw [← we_getD_lt (d := 0) (by wr_omega : s.u + s.u + s.u < s.st.incC.length), h3u_eq] at hc0_s; subst hc0_s
   sep_step with hr0_s; rw [← we_getD_lt (d := 0) hc0_loc] at hr0_s; subst hr0_s
-  sep_apply we_block_split_le (p := bfsBase) (a := 8 * B.length) (b := 8 * s.J.n) (by omega)
+  sep_apply we_block_split_le (p := bfsBase) (a := 8 * B.length) (b := 8 * s.J.n) (by wr_omega)
   sep_apply we_8blocks_split bfsBase B.length
   have hinc_rw : incAssn s.incH (s.incH + (branchLocGraph s.J B T locId).n + 1)
       (s.incH + (branchLocGraph s.J B T locId).n + 1 +
@@ -706,7 +706,7 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
       (branchLocGraph s.J B T locId) =
       incAssn s.incH (s.incH + B.length + 1) (s.incH + B.length + 1 + T.length + T.length)
         (branchLocGraph s.J B T locId) := by
-    rw [hGn, hGm, show s.incH + B.length + 1 + (T.length + T.length) = s.incH + B.length + 1 + T.length + T.length by omega]
+    rw [hGn, hGm, show s.incH + B.length + 1 + (T.length + T.length) = s.incH + B.length + 1 + T.length + T.length by wr_omega]
   sep_apply hinc_rw
   have hbfs_conn : (SimpleGraph.induce (↑B.toFinset) (branchTreeGraph s.J T)).Connected :=
     hbu.2.2.2.2.2.connected
@@ -716,9 +716,9 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
   sep_apply we_incAssn_le_block s.incH hGloc
   rw [hGloc_need]
   have hGloc_sz : (branchLocGraph s.J B T locId).size ≤ 2 * B.length := by
-    unfold Graph.size; rw [hGn, hGm]; omega
+    unfold Graph.size; rw [hGn, hGm]; wr_omega
   have hcost := weProcDeg23_cost_le (Kinc := Kinc) hBT.2 hGloc_sz
-  have hbfsB : bfsBase + 8 * B.length < 2 ^ w := by clear * - hbfsFit hBleN; omega
+  have hbfsB : bfsBase + 8 * B.length < 2 ^ w := by clear * - hbfsFit hBleN; wr_omega
   sep_step -- if cnt == 2
   · refine se_of_prod_eq
       (se_chunk_deg2
@@ -748,7 +748,7 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
                 Assn.list a2OffP a2Off', Assn.list a2LenP a2Len', Assn.list poolP pool']))
       (weProc23_fin hcl hB_nd hB_lt hBleN hloc hT
         ⟨hpGe, hpLe, ha1O', ha1L', ha2O', ha2L', hpL', hpTake', hna1, hna2, hslot⟩ ?_)
-    clear * - hcost hbud'; dsimp only [B, T] at *; omega
+    clear * - hcost hbud'; dsimp only [B, T] at *; wr_omega
   · refine se_of_prod_eq
       (se_chunk_deg3
         (A1 := [Assn.list incEP s.st.incE, Assn.list incSdP s.st.incSide, Assn.list incCP s.st.incC,
@@ -771,6 +771,6 @@ theorem weProcessBranchDeg23_meets {w : ℕ} {p : Program}
     refine se_of_prod_eq se_unchunk_deg3
       (weProc23_fin hcl hB_nd hB_lt hBleN hloc hT
         ⟨hpGe, hpLe, ha1O', ha1L', ha2O', ha2L', hpL', hpTake', hna1, hna2, hslot⟩ ?_)
-    clear * - hcost hbud'; dsimp only [B, T] at *; omega
+    clear * - hcost hbud'; dsimp only [B, T] at *; wr_omega
 
 end MinorDecomp

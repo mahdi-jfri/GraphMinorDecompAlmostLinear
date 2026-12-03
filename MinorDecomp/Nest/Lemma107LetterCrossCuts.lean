@@ -32,30 +32,30 @@ namespace MinorDecomp
 theorem letterArc_mid {A B C D : List ℕ} {i j : ℕ} (hi : i ≤ A.length) (hj : j ≤ C.length) :
     ((A ++ B ++ C ++ D).rotate i).take (A.length + B.length + j - i) = A.drop i ++ B ++ C.take j
     := by
-  have hlen : i ≤ (A ++ B ++ C ++ D).length := by simp; omega
-  rw [List.rotate_eq_drop_append_take hlen, List.take_append_of_le_length (by simp; omega),
+  have hlen : i ≤ (A ++ B ++ C ++ D).length := by simp; wr_omega
+  rw [List.rotate_eq_drop_append_take hlen, List.take_append_of_le_length (by simp; wr_omega),
     List.append_assoc, List.append_assoc, List.drop_append_of_le_length hi, List.take_append,
-    List.take_of_length_le (by simp; omega), List.length_drop,
-    show A.length + B.length + j - i - (A.length - i) = B.length + j by omega, List.take_append,
-    List.take_of_length_le (by omega), Nat.add_sub_cancel_left, List.take_append_of_le_length hj]
+    List.take_of_length_le (by simp; wr_omega), List.length_drop,
+    show A.length + B.length + j - i - (A.length - i) = B.length + j by wr_omega, List.take_append,
+    List.take_of_length_le (by wr_omega), Nat.add_sub_cancel_left, List.take_append_of_le_length hj]
   simp only [List.append_assoc]
 
 /-- A run of a turned list that passes the start. -/
 theorem letterArc_wrap {A B C D : List ℕ} {i j : ℕ} (hi : i ≤ A.length) (hj : j ≤ C.length) :
     ((A ++ B ++ C ++ D).rotate (A.length + B.length + j)).take
       (i + (A ++ B ++ C ++ D).length - (A.length + B.length + j)) = C.drop j ++ D ++ A.take i := by
-  have hlen : A.length + B.length + j ≤ (A ++ B ++ C ++ D).length := by simp; omega
+  have hlen : A.length + B.length + j ≤ (A ++ B ++ C ++ D).length := by simp; wr_omega
   have hd : (A ++ B ++ C ++ D).drop (A.length + B.length + j) = C.drop j ++ D := by
-    rw [List.drop_append_of_le_length (by simp; omega), List.drop_append,
+    rw [List.drop_append_of_le_length (by simp; wr_omega), List.drop_append,
       List.drop_of_length_le (by simp), List.nil_append, List.length_append,
       Nat.add_sub_cancel_left]
   have ht : (A ++ B ++ C ++ D).take (A.length + B.length + j) = A ++ B ++ C.take j := by
-    rw [List.take_append_of_le_length (by simp; omega), List.take_append,
+    rw [List.take_append_of_le_length (by simp; wr_omega), List.take_append,
       List.take_of_length_le (by simp), List.length_append, Nat.add_sub_cancel_left]
   rw [List.rotate_eq_drop_append_take hlen, hd, ht, List.take_append,
-    List.take_of_length_le (by simp; omega)]
+    List.take_of_length_le (by simp; wr_omega)]
   have h2 : i + (A ++ B ++ C ++ D).length - (A.length + B.length + j) - (C.drop j ++ D).length
-      = i := by simp; omega
+      = i := by simp; wr_omega
   rw [h2, List.append_assoc A, List.take_append_of_le_length hi]
 
 /-! ## The inner nodes of a chord -/
@@ -68,10 +68,10 @@ variable {M : NodeMap} {f : Fin M.F} {Ω : List ℕ} (ch : LetterChord M f Ω)
 def mid : List ℕ := (ch.nds.drop 1).take (ch.Φ.length - 1)
 
 theorem nds_take : ch.nds.take ch.Φ.length = [Ω[ch.i₁]'ch.hi₁] ++ ch.mid := by
-  have h0 : 0 < ch.nds.length := by have := ch.hlen; omega
+  have h0 : 0 < ch.nds.length := by have := ch.hlen; wr_omega
   have hc : ch.nds = ch.nds[0] :: ch.nds.drop 1 := by
     rw [← List.drop_eq_getElem_cons h0, List.drop_zero]
-  obtain ⟨k, hk⟩ : ∃ k, ch.Φ.length = k + 1 := ⟨ch.Φ.length - 1, by have := ch.hΦ; omega⟩
+  obtain ⟨k, hk⟩ : ∃ k, ch.Φ.length = k + 1 := ⟨ch.Φ.length - 1, by have := ch.hΦ; wr_omega⟩
   rw [← ch.hfirst, mid, hk]
   conv_lhs => rw [hc]
   rw [List.take_succ_cons]
@@ -79,12 +79,12 @@ theorem nds_take : ch.nds.take ch.Φ.length = [Ω[ch.i₁]'ch.hi₁] ++ ch.mid :
 
 theorem nds_eq : ch.nds = [Ω[ch.i₁]'ch.hi₁] ++ ch.mid ++ [Ω[ch.i₂]'ch.hi₂] := by
   rw [← ch.nds_take, ← ch.hlast]
-  have hl : ch.Φ.length < ch.nds.length := by have := ch.hlen; omega
+  have hl : ch.Φ.length < ch.nds.length := by have := ch.hlen; wr_omega
   conv_lhs => rw [← List.take_append_drop ch.Φ.length ch.nds]
-  rw [List.drop_eq_getElem_cons hl, List.drop_of_length_le (by have := ch.hlen; omega)]
+  rw [List.drop_eq_getElem_cons hl, List.drop_of_length_le (by have := ch.hlen; wr_omega)]
 
 theorem mid_length : ch.mid.length = ch.Φ.length - 1 := by
-  simp [mid]; have := ch.hlen; omega
+  simp [mid]; have := ch.hlen; wr_omega
 
 /-- **The labels of the cut**: the start, the inner nodes, and the kept arc. -/
 theorem ν_eq : ch.ν = [Ω[ch.i₁]'ch.hi₁] ++ ch.mid ++ (Ω.rotate ch.i₂).take ch.steps := by
@@ -98,10 +98,10 @@ theorem mem_nds_of_mid {v : ℕ} (hv : v ∈ ch.mid) : v ∈ ch.nds := by
 theorem mid_not_Ω {v : ℕ} (hv : v ∈ ch.mid) : v ∉ Ω := by
   obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
   have hk' : k < ch.Φ.length - 1 := by rw [← ch.mid_length]; exact hk
-  have he : ch.mid[k] = ch.nds[k + 1]'(by have := ch.hlen; omega) := by
+  have he : ch.mid[k] = ch.nds[k + 1]'(by have := ch.hlen; wr_omega) := by
     simp [mid, List.getElem_take]
   rw [he]
-  exact ch.hinner (k + 1) (by omega) (by omega)
+  exact ch.hinner (k + 1) (by wr_omega) (by wr_omega)
 
 theorem mid_nodup : ch.mid.Nodup := by
   have h := ch.hnd
@@ -173,21 +173,21 @@ theorem ends_order :
     su.Y_order h1 hab h2 (su.cY_mem_pre _) (su.cY_Ω _) (su.wY_mem_pre _) (su.wY_Ω _),
     su.Y_order h1 hab h2 (su.cY_mem_pre _) (su.cY_Ω _) (su.cY_mem_pre _) (su.cY_Ω _)⟩
 
-theorem Xb_get_pwA : su.Xb[su.pwA]'(by have := su.ends_pos; omega) = su.wX su.aS :=
+theorem Xb_get_pwA : su.Xb[su.pwA]'(by have := su.ends_pos; wr_omega) = su.wX su.aS :=
   List.getElem_idxOf _
-theorem Xb_get_pwB : su.Xb[su.pwB]'(by have := su.ends_pos; omega) = su.wX su.bS :=
+theorem Xb_get_pwB : su.Xb[su.pwB]'(by have := su.ends_pos; wr_omega) = su.wX su.bS :=
   List.getElem_idxOf _
-theorem Xb_get_pcA : su.Xb[su.pcA]'(by have := su.ends_pos; omega) = su.cX su.aS :=
+theorem Xb_get_pcA : su.Xb[su.pcA]'(by have := su.ends_pos; wr_omega) = su.cX su.aS :=
   List.getElem_idxOf _
-theorem Xb_get_pcB : su.Xb[su.pcB]'(by have := su.ends_pos; omega) = su.cX su.bS :=
+theorem Xb_get_pcB : su.Xb[su.pcB]'(by have := su.ends_pos; wr_omega) = su.cX su.bS :=
   List.getElem_idxOf _
-theorem Yb_get_qwA : su.Yb[su.qwA]'(by have := su.ends_pos; omega) = su.wY su.aS :=
+theorem Yb_get_qwA : su.Yb[su.qwA]'(by have := su.ends_pos; wr_omega) = su.wY su.aS :=
   List.getElem_idxOf _
-theorem Yb_get_qwB : su.Yb[su.qwB]'(by have := su.ends_pos; omega) = su.wY su.bS :=
+theorem Yb_get_qwB : su.Yb[su.qwB]'(by have := su.ends_pos; wr_omega) = su.wY su.bS :=
   List.getElem_idxOf _
-theorem Yb_get_qcA : su.Yb[su.qcA]'(by have := su.ends_pos; omega) = su.cY su.aS :=
+theorem Yb_get_qcA : su.Yb[su.qcA]'(by have := su.ends_pos; wr_omega) = su.cY su.aS :=
   List.getElem_idxOf _
-theorem Yb_get_qcB : su.Yb[su.qcB]'(by have := su.ends_pos; omega) = su.cY su.bS :=
+theorem Yb_get_qcB : su.Yb[su.qcB]'(by have := su.ends_pos; wr_omega) = su.cY su.bS :=
   List.getElem_idxOf _
 
 /-! ## The labels of the four cuts -/
@@ -206,11 +206,11 @@ theorem W1_ν : ch.W1.ν = [su.wY su.aS] ++ ch.W1.mid ++
     rw [ch.W1_i₁, su.Ωc_idx_Y hmY]; rfl
   have h2 : ch.W1.i₂ = su.pwB := by rw [ch.W1_i₂, su.Ωc_idx_X hmX]; rfl
   have hst : ch.W1.steps = su.Xb.length + su.prep.inG1.length + su.qwA - su.pwB := by
-    rw [LetterChord.steps, h1, h2, letterSteps_of_lt (by omega) (by rw [su.Ωc_length]; omega)]
+    rw [LetterChord.steps, h1, h2, letterSteps_of_lt (by wr_omega) (by rw [su.Ωc_length]; wr_omega)]
   rw [ch.W1.ν_eq, hst, h2]
   have hs : (su.Ωc.rotate su.pwB).take (su.Xb.length + su.prep.inG1.length + su.qwA - su.pwB) =
       su.Xb.drop su.pwB ++ su.prep.inG1 ++ su.Yb.take su.qwA := by
-    rw [Ωc_eq]; exact letterArc_mid (by omega) (by omega)
+    rw [Ωc_eq]; exact letterArc_mid (by wr_omega) (by wr_omega)
   rw [hs]
   congr 2
   have := ch.W1.hi₁
@@ -227,12 +227,12 @@ theorem W2_ν : ch.W2.ν = [su.wX su.aS] ++ ch.W2.mid ++
     rw [ch.W2_i₂, su.Ωc_idx_Y hmY]; rfl
   have hst : ch.W2.steps = su.pwA + su.Ωc.length -
       (su.Xb.length + su.prep.inG1.length + su.qwB) := by
-    rw [LetterChord.steps, h1, h2, letterSteps_of_gt (by omega) (by rw [su.Ωc_length]; omega)]
+    rw [LetterChord.steps, h1, h2, letterSteps_of_gt (by wr_omega) (by rw [su.Ωc_length]; wr_omega)]
   rw [ch.W2.ν_eq, hst, h2]
   have hs : (su.Ωc.rotate (su.Xb.length + su.prep.inG1.length + su.qwB)).take
       (su.pwA + su.Ωc.length - (su.Xb.length + su.prep.inG1.length + su.qwB)) =
       su.Yb.drop su.qwB ++ su.prep.inG2 ++ su.Xb.take su.pwA := by
-    rw [Ωc_eq]; exact letterArc_wrap (by omega) (by omega)
+    rw [Ωc_eq]; exact letterArc_wrap (by wr_omega) (by wr_omega)
   rw [hs]
   congr 2
   have := ch.W2.hi₁
@@ -249,15 +249,15 @@ theorem S1_ν : ch.S1.ν = [su.cX su.aS] ++ ch.S1.mid ++
     rw [ch.S1_i₂, su.Λ_idx_Y hmY]; rfl
   have hst : ch.S1.steps = su.pcA + su.Λ.length -
       (su.Xb.length + su.Rs.length + (su.Yb.length - 1 - su.qcA)) := by
-    rw [LetterChord.steps, h1, h2, letterSteps_of_gt (by omega) (by rw [su.Λ_length]; omega)]
+    rw [LetterChord.steps, h1, h2, letterSteps_of_gt (by wr_omega) (by rw [su.Λ_length]; wr_omega)]
   rw [ch.S1.ν_eq, hst, h2]
   have hYr : su.Yb.reverse.length = su.Yb.length := List.length_reverse
   have hs : (su.Λ.rotate (su.Xb.length + su.Rs.length + (su.Yb.length - 1 - su.qcA))).take
       (su.pcA + su.Λ.length - (su.Xb.length + su.Rs.length + (su.Yb.length - 1 - su.qcA))) =
       su.Yb.reverse.drop (su.Yb.length - 1 - su.qcA) ++ su.Ls ++ su.Xb.take su.pcA := by
-    rw [Λ]; exact letterArc_wrap (by omega) (by omega)
+    rw [Λ]; exact letterArc_wrap (by wr_omega) (by wr_omega)
   rw [hs, List.drop_reverse, show su.Yb.length - (su.Yb.length - 1 - su.qcA) = su.qcA + 1 by
-    omega]
+    wr_omega]
   congr 2
   have := ch.S1.hi₁
   simp only [ch.S1_i₁, List.getElem_idxOf]
@@ -273,15 +273,15 @@ theorem S2_ν : ch.S2.ν = [su.cY su.bS] ++ ch.S2.mid ++
   have h2 : ch.S2.i₂ = su.pcB := by rw [ch.S2_i₂, su.Λ_idx_X hmX]; rfl
   have hst : ch.S2.steps = su.Xb.length + su.Rs.length + (su.Yb.length - 1 - su.qcB) - su.pcB
       := by
-    rw [LetterChord.steps, h1, h2, letterSteps_of_lt (by omega) (by rw [su.Λ_length]; omega)]
+    rw [LetterChord.steps, h1, h2, letterSteps_of_lt (by wr_omega) (by rw [su.Λ_length]; wr_omega)]
   rw [ch.S2.ν_eq, hst, h2]
   have hYr : su.Yb.reverse.length = su.Yb.length := List.length_reverse
   have hs : (su.Λ.rotate su.pcB).take
       (su.Xb.length + su.Rs.length + (su.Yb.length - 1 - su.qcB) - su.pcB) =
       su.Xb.drop su.pcB ++ su.Rs ++ su.Yb.reverse.take (su.Yb.length - 1 - su.qcB) := by
-    rw [Λ]; exact letterArc_mid (by omega) (by omega)
+    rw [Λ]; exact letterArc_mid (by wr_omega) (by wr_omega)
   rw [hs, List.take_reverse, show su.Yb.length - (su.Yb.length - 1 - su.qcB) = su.qcB + 1 by
-    omega]
+    wr_omega]
   congr 2
   have := ch.S2.hi₁
   simp only [ch.S2_i₁, List.getElem_idxOf]

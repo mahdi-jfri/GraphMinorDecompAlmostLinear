@@ -189,12 +189,12 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have h1 := hgap_ge k; rw [hℓ] at h1
     have hi : i.1 < 2 * idx.r := by simpa [letterCross_blocks] using i.2
     simp [SurfaceWord.blockCount, SurfaceWord.numHandles, SurfaceWord.numCrosscaps] at h1
-    change i.1 < (idx.gap k).1; omega
+    change i.1 < (idx.gap k).1; wr_omega
   let G := idx.S.graph; let T := idx.T; let M := T.map
   let g_fin : Fin idx.s := ⟨idx.c + Wall.lemma106L idx.p + 1, bandStep_g_lt hn hc_room⟩
   let r0_fin : Fin idx.s := ⟨idx.c + 1, by
     have := bandStep_g_lt hn hc_room
-    omega⟩
+    wr_omega⟩
   let F_g := T.fullTrace idx.hR (idx.hN.grounded g_fin) (idx.hN.avoids_center g_fin)
   let Γ_g := T.posTrace F_g
   have hFg_cyc : M.IsCycle F_g := T.fullTrace_isCycle idx.hR (idx.hN.grounded g_fin) (idx.hN.avoids_center g_fin)
@@ -267,7 +267,7 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
         ∀ k (hk : k < Q.verts.length), b < k → Q.verts[k]'hk ∉ rc.Ω_g := by
     intro Q hQ
     obtain ⟨b_max, hb_lt, hb_Ω, _, hb_after, _⟩ :=
-      cropOrthogonalRadialAtRing T idx.hR hCyl idx.arcChoice hs idx.hN g_fin (by dsimp [g_fin]; omega) rc hQ
+      cropOrthogonalRadialAtRing T idx.hR hCyl idx.arcChoice hs idx.hN g_fin (by dsimp [g_fin]; wr_omega) rc hQ
     have hb_last : ∀ k (hk : k < Q.verts.length), b_max < k → Q.verts[k]'hk ∉ rc.Ω_g :=
       fun k hk hgt => (hb_after k hk hgt).2
     have hv_lt : ∀ k (hk : k < Q.verts.length), Q.verts[k]'hk < G.n := fun k hk =>
@@ -398,12 +398,12 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     have h2 : 8 * 1 * 10 ≤ wallBandStepD idx.p * idx.n :=
       le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 (wall_lemma106A_pos idx.p)) hn)
         (Nat.mul_le_mul_right idx.n h1)
-    omega
+    wr_omega
   have hx0_eq : (radX ⟨0, hmP_pos⟩).verts.getD (bX0 ⟨0, hmP_pos⟩) 0 = lcr.x0_v := by
     rw [List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbX0 ⟨0, hmP_pos⟩)), ← lcr.hx0_v]
-  let xL_v := (radX ⟨idx.r - 1, by omega⟩).verts[bX0 ⟨idx.r - 1, by omega⟩]'(Nat.lt_of_succ_lt (lcr.hbX0 ⟨idx.r - 1, by omega⟩))
+  let xL_v := (radX ⟨idx.r - 1, by wr_omega⟩).verts[bX0 ⟨idx.r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (lcr.hbX0 ⟨idx.r - 1, by wr_omega⟩))
   let yF_v := (radY ⟨0, hmP_pos⟩).verts[bY0 ⟨0, hmP_pos⟩]'(Nat.lt_of_succ_lt (lcr.hbY0 ⟨0, hmP_pos⟩))
-  let yL_v := (radY ⟨idx.r - 1, by omega⟩).verts[bY0 ⟨idx.r - 1, by omega⟩]'(Nat.lt_of_succ_lt (lcr.hbY0 ⟨idx.r - 1, by omega⟩))
+  let yL_v := (radY ⟨idx.r - 1, by wr_omega⟩).verts[bY0 ⟨idx.r - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt (lcr.hbY0 ⟨idx.r - 1, by wr_omega⟩))
   have hdir_iff : (Ω_raw.rotate (Ω_raw.idxOf lcr.x0_v)).idxOf xL_v <
       (Ω_raw.rotate (Ω_raw.idxOf lcr.x0_v)).idxOf yF_v ↔ T.IsPositivelyOriented F_g := by
     by_cases hpos : T.IsPositivelyOriented F_g
@@ -427,7 +427,7 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
             have hmod : ((Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1) % Ω_raw.length + 1) % Ω_raw.length =
                 Ω_raw.idxOf lcr.x0_v := by
               rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-              have : Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1 + 1 = Ω_raw.idxOf lcr.x0_v + Ω_raw.length := by omega
+              have : Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1 + 1 = Ω_raw.idxOf lcr.x0_v + Ω_raw.length := by wr_omega
               rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hix]
             simp only [hmod]; exact List.getElem_idxOf hix
           have hix1 : (Ω_raw.rotate 1).idxOf lcr.x0_v < (Ω_raw.rotate 1).length :=
@@ -443,31 +443,31 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
         have hmod2 : (1 + (Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1) % Ω_raw.length) % Ω_raw.length =
             Ω_raw.idxOf lcr.x0_v := by
           rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-          have : 1 + (Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1) = Ω_raw.idxOf lcr.x0_v + Ω_raw.length := by omega
+          have : 1 + (Ω_raw.idxOf lcr.x0_v + Ω_raw.length - 1) = Ω_raw.idxOf lcr.x0_v + Ω_raw.length := by wr_omega
           rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hix]
         rw [hmod2]
       rw [hrot_eq]
       have hxL_ne_x0 : xL_v ≠ lcr.x0_v := by
         intro heq
         have hdisj := letterCross_all_disj hP hblk hgap hin
-          ⟨0, by simp; omega⟩ ⟨idx.r - 1, by simp; omega⟩ (by intro h; have := congrArg Fin.val h; dsimp at this; omega)
+          ⟨0, by simp; wr_omega⟩ ⟨idx.r - 1, by simp; wr_omega⟩ (by intro h; have := congrArg Fin.val h; dsimp at this; wr_omega)
         have hm0 : lcr.x0_v ∈ (radX ⟨0, hmP_pos⟩).verts := lcr.hx0_v ▸ List.getElem_mem _
-        have hm1 : xL_v ∈ (radX ⟨idx.r - 1, by omega⟩).verts := List.getElem_mem _
+        have hm1 : xL_v ∈ (radX ⟨idx.r - 1, by wr_omega⟩).verts := List.getElem_mem _
         have hget0 : (List.ofFn radX ++ List.ofFn (Fin.elim0 : Fin 0 → Path) ++ List.ofFn radY ++
-            List.ofFn fun k => idx.P (idx.gap k))[0]'(by simp; omega) = radX ⟨0, hmP_pos⟩ := by
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-            List.getElem_append_left (by simp; omega)]; simp
+            List.ofFn fun k => idx.P (idx.gap k))[0]'(by simp; wr_omega) = radX ⟨0, hmP_pos⟩ := by
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+            List.getElem_append_left (by simp; wr_omega)]; simp
         have hget1 : (List.ofFn radX ++ List.ofFn (Fin.elim0 : Fin 0 → Path) ++ List.ofFn radY ++
-            List.ofFn fun k => idx.P (idx.gap k))[idx.r - 1]'(by simp; omega) = radX ⟨idx.r - 1, by omega⟩ := by
-          rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-            List.getElem_append_left (by simp; omega)]; simp
+            List.ofFn fun k => idx.P (idx.gap k))[idx.r - 1]'(by simp; wr_omega) = radX ⟨idx.r - 1, by wr_omega⟩ := by
+          rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+            List.getElem_append_left (by simp; wr_omega)]; simp
         exact Set.disjoint_left.mp hdisj (by rw [Fin.getElem_fin, hget0]; exact hm0)
           (by rw [Fin.getElem_fin, hget1, ← heq]; exact hm1)
       have hyF_lt : (rc.Ω_g.rotate (rc.Ω_g.idxOf lcr.x0_v)).idxOf yF_v < Ω_g.length := by
         have h := lt_trans lcr.hidx_xy.2.1 lcr.hidx_xy.2.2
         rwa [List.length_rotate] at h
       exact idxOf_rotate_reverse_gt hΩ_nd (lcr.hx0_v ▸ lcr.hbX0_Ω ⟨0, hmP_pos⟩)
-        (lcr.hbX0_Ω ⟨idx.r - 1, by omega⟩) (lcr.hbY0_Ω ⟨0, hmP_pos⟩)
+        (lcr.hbX0_Ω ⟨idx.r - 1, by wr_omega⟩) (lcr.hbY0_Ω ⟨0, hmP_pos⟩)
         lcr.hidx_xy.1 hyF_lt hxL_ne_x0
   -- Deduce `Γ_dir`, `Γ_g_fin`, and `cr.Ω_g = rc.Ω_g`!
   let Γ_dir := if T.IsPositivelyOriented F_g then F_g else M.toMap.reverseCycle F_g
@@ -584,16 +584,16 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     rw [hbX0_get ⟨0, hmP_pos⟩, hradX_eq ⟨0, hmP_pos⟩]; exact hx0_eq
   have hxLast_det : (if h : idx.r - 1 < idx.K then idx.P ⟨idx.r - 1, h⟩ else ⟨[], []⟩).verts.getD
       (bX0L.getD (idx.r - 1) 0) 0 = xL_v := by
-    rw [hbX0_get ⟨idx.r - 1, by omega⟩, hradX_eq ⟨idx.r - 1, by omega⟩,
-      List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbX0 ⟨idx.r - 1, by omega⟩))]
+    rw [hbX0_get ⟨idx.r - 1, by wr_omega⟩, hradX_eq ⟨idx.r - 1, by wr_omega⟩,
+      List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbX0 ⟨idx.r - 1, by wr_omega⟩))]
   have hyFirst_det : (if h : idx.r + 0 < idx.K then idx.P ⟨idx.r + 0, h⟩ else ⟨[], []⟩).verts.getD
       (bY0L.getD 0 0) 0 = yF_v := by
     rw [hbY0_get ⟨0, hmP_pos⟩, hradY_eq ⟨0, hmP_pos⟩,
       List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbY0 ⟨0, hmP_pos⟩))]
   have hyLast_det : (if h : idx.r + (idx.r - 1) < idx.K then idx.P ⟨idx.r + (idx.r - 1), h⟩ else ⟨[], []⟩).verts.getD
       (bY0L.getD (idx.r - 1) 0) 0 = yL_v := by
-    rw [hbY0_get ⟨idx.r - 1, by omega⟩, hradY_eq ⟨idx.r - 1, by omega⟩,
-      List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbY0 ⟨idx.r - 1, by omega⟩))]
+    rw [hbY0_get ⟨idx.r - 1, by wr_omega⟩, hradY_eq ⟨idx.r - 1, by wr_omega⟩,
+      List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbY0 ⟨idx.r - 1, by wr_omega⟩))]
   have hdir_det : (if let Ω_raw' := F_g.map fun z => M.labN z.1 - 1
       let L_raw := Ω_raw'.rotate (Ω_raw'.idxOf lcr.x0_v)
       L_raw.idxOf xL_v < L_raw.idxOf yF_v then F_g else M.toMap.reverseCycle F_g) = Γ_dir := by
@@ -665,7 +665,7 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     rw [hbX0_get ⟨j, hj⟩, hbY0_get ⟨j, hj⟩]
     have hspec_j := (letterCross_L_spec hlink ⟨j, hj⟩).1
     have hcp_j := (lcr.hcrop_P ⟨j, hj⟩).1
-    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hspec_j (by omega) (by omega)
+    exact cropLinkagePathDet_eq rc.emb hcomp.2.2.2.1 hcomp.2.2.2.2 hspec_j (by wr_omega) (by wr_omega)
   -- `cr.mCI0` via `pullVertMask_closedInner_iff`!
   have hcr_mCI0_spec : cr.mCI0.length = rc.S_g.graph.n ∧
       ∀ u < rc.S_g.graph.n, cr.mCI0.getD u 0 ≠ 0 ↔
@@ -727,7 +727,7 @@ theorem letterCrossCropDet_cert (idx : Lemma107Idx) (hℓ : idx.ℓ = .crosscap)
     let r0_sub : Fin g_fin.1 := ⟨idx.c + 1, by
       dsimp only [g_fin]
       have hLpos : 0 < Wall.lemma106L idx.p := by simp [Wall.lemma106L]
-      omega⟩
+      wr_omega⟩
     have hpm := pullVertMask_closedInner_iff T idx.hR hCyl idx.arcChoice idx.hN g_fin rc r0_sub
       hkeptV_len hcomp.2.1 hinV_r0
     rw [show cr = letterCrossCropDet idx from rfl, hcr_eq]

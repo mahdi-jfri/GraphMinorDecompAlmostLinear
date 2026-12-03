@@ -70,7 +70,7 @@ theorem flatRecordGraft_meets {w : ℕ} {prog : Program} {f attachP markP : ℕ}
   have hverts : ∀ v ∈ p.support, v < kids.length ∧ kids.getD v 0 ≤ 2 :=
     fun v hv => ⟨hbound v hv, hcounts v hv⟩
   have hpathLen := flatWalk_support_length_le p hp hbound
-  have hsteps : p.support.length - 1 = p.length := by rw [p.length_support]; omega
+  have hsteps : p.support.length - 1 = p.length := by rw [p.length_support]; wr_omega
   have hparPost : (flatPathParents parents p.support p.length).length = kids.length :=
     (flatPathParents_length parents p.support p.length).trans hparents
   have hkidsPost := flatPathKids_length kids p.support p.length

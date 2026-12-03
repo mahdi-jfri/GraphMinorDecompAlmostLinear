@@ -125,7 +125,7 @@ theorem genericFolioMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
   have hEntry := hP_main.get (n := "genericFolio")
     (b := fun idx => gfEntry (idx "gfRunFind") (idx "gfPrepPhase2") (idx "gfRunBuildEmit")) (by simp [gfMainMod])
   by_cases hw14 : 14 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     -- Standard library + incidence + flow
     have hfill := fill_meets (w := w) (arrayMod_get hP_arr (n := "fill") (by simp [arrayMod]))
     have hcopy := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (by simp [arrayMod]))
@@ -137,7 +137,7 @@ theorem genericFolioMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
       hincCnt hpre hincFill
     -- Runtime table generators
     have hcopy25 : Meets w prog (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 25 * x.2.2.2.2 + 20) :=
-      hcopy.withCost_mono fun x _ => by omega
+      hcopy.withCost_mono fun x _ => by wr_omega
     have hnextC := gfNextComb_meets (w := w)
       (hP_tables.get (n := "gfNextComb") (b := fun _ => gfNextComb) (by simp [gfTablesMod]))
     have hgenSub := gfGenSubTable_meets (w := w)
@@ -260,8 +260,8 @@ theorem genericFolioMod_meets {w : ℕ} {prog : Program} {idx : String → ℕ}
   · sep_enter inp with _ _ _ _ _ _ _ _ _ _ _ _ hhpFit
     have hbud : 5000 ≤ genericFolioBudConst inp.k inp.δ * (inp.G.size + 1) := by
       have h1 : 5000 ≤ genericFolioBudConst inp.k inp.δ := (genericFolioBudConst_bounds inp.k inp.δ).1
-      exact le_trans h1 (Nat.le_mul_of_pos_right _ (by omega))
-    omega
+      exact le_trans h1 (Nat.le_mul_of_pos_right _ (by wr_omega))
+    wr_omega
 
 end
 

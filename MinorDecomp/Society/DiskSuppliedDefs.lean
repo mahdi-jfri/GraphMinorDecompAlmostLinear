@@ -82,7 +82,7 @@ theorem posRotBufAssn_le_block {p0Buf nB mH : ℕ} {P_0 : PosRot} (hP0 : P_0.IsV
   obtain ⟨h12a, h12b, c12a, c12b, hd12b, rfl, rfl, h121, h122⟩ := h111
   obtain ⟨⟨hPn, hPm⟩, rfl, rfl⟩ := h121
   have hle_e : (edgeCells P_0.ends).length = 2 * P_0.m := by
-    rw [length_edgeCells, hP0.ends_len]; omega
+    rw [length_edgeCells, hP0.ends_len]; wr_omega
   have hle_off : (posRotOffsets P_0).length = nB + 1 := by
     rw [posRotOffsets, length_offsets, hPn]
   have hle_flat : P_0.rot.flatten.length = 2 * P_0.m := by
@@ -126,11 +126,11 @@ theorem posRotBufAssn_le_block {p0Buf nB mH : ℕ} {P_0 : PosRot} (hP0 : P_0.IsV
           · exact Assn.list_le_block hle_og
       _ = Assn.block p0Buf (p0BufSpace nB mH) := by
           unfold p0BufSpace
-          rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega),
-              block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-              block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-              block_merge_eq (by omega), block_merge_eq (by omega)]
-          exact congrArg (Assn.block p0Buf) (by omega)
+          rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+              block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+              block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+              block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block p0Buf) (by wr_omega)
   apply hall
   rw [Heap.empty_union, Int.zero_add]
   exact ⟨_, _, _, _, hd12, rfl, rfl,
@@ -254,20 +254,20 @@ theorem diskPiecesAllAssn_le_block {buf : ℕ} {G C_B : Graph} {numC : ℕ}
   unfold diskPiecesAllAssn diskPiecesIdleAssn diskPiecesRestAssn
     diskSubTailAssn diskCompTailAssn diskBktTailAssn
   dsimp only
-  set h2 := buf + (G.n + 1 + (G.m + G.m) + (G.m + G.m))
-  set h3 := h2 + (1 + 1 + (G.m + G.m) + G.n + G.m + G.n)
-  set h4 := h3 + G.n
-  set h5 := h4 + (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1)
-  set h6 := h5 + (G.n + G.n)
-  set h7 := h6 + (numC + 1 + 1 + G.n)
-  set h8 := h7 + (G.m + G.m)
-  set h9 := h8 + (numC + 1 + 1 + G.m)
+  wr_set h2 := buf + (G.n + 1 + (G.m + G.m) + (G.m + G.m))
+  wr_set h3 := h2 + (1 + 1 + (G.m + G.m) + G.n + G.m + G.n)
+  wr_set h4 := h3 + G.n
+  wr_set h5 := h4 + (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1)
+  wr_set h6 := h5 + (G.n + G.n)
+  wr_set h7 := h6 + (numC + 1 + 1 + G.n)
+  wr_set h8 := h7 + (G.m + G.m)
+  wr_set h9 := h8 + (numC + 1 + 1 + G.m)
   have hvp_len : (vertPairs L G.n numC).length = G.n := by simp [vertPairs]
   have hvp_keys : ∀ x ∈ vertPairs L G.n numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> omega
+    obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> wr_omega
   have hep_len : (edgePairs G L numC).length = G.m := by simp [edgePairs]
   have hep_keys : ∀ x ∈ edgePairs G L numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> omega
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> wr_omega
   have hblk_h2 :
       Assn.list h2 C_B.encode *
       Assn.block (h2 + 1 + 1 + (C_B.m + C_B.m)) (G.m + G.m - (C_B.m + C_B.m)) *
@@ -306,27 +306,27 @@ theorem diskPiecesAllAssn_le_block {buf : ℕ} {G C_B : Graph} {numC : ℕ}
                     Assn.block (h4 + G.n + G.n + 1 + start N numC) (G.m + G.m - start N numC)) := by ac_rfl
               _ ≤ _ := by gcongr
         _ = Assn.block h4 (G.n + (G.n + 1) + (G.m + G.m)) := by
-            rw [block_merge_eq rfl, block_merge_eq rfl, block_merge_eq rfl, block_merge_eq (by omega)]
-            exact congrArg (Assn.block h4) (by omega)
+            rw [block_merge_eq rfl, block_merge_eq rfl, block_merge_eq rfl, block_merge_eq (by wr_omega)]
+            exact congrArg (Assn.block h4) (by wr_omega)
     refine le_trans (Assn.mul_le_mul_of_le h1 le_rfl) ?_
-    rw [block_merge_eq (by omega)]
-    exact le_of_eq (congrArg (Assn.block h4) (by omega))
+    rw [block_merge_eq (by wr_omega)]
+    exact le_of_eq (congrArg (Assn.block h4) (by wr_omega))
   have hblk_h6 :
       Assn.adj h6 (h6 + numC + 2) numC (pieceVerts L G.n numC) *
       (h6 + (numC + 1) ↦ start (pieceVerts L G.n numC) (numC + 1)) *
       Assn.list (h6 + numC + 2 + start (pieceVerts L G.n numC) numC) (pieceVerts L G.n numC numC) ≤
       Assn.block h6 (numC + 1 + 1 + G.n) := by
     rw [← adj_succ_split h6 (h6 + numC + 2) numC (pieceVerts L G.n numC)]
-    exact adj_le_block (by omega) (by change start (adjOf (vertPairs L G.n numC)) (numC + 1) = G.n
-                                      rw [start_adjOf_eq hvp_keys, hvp_len])
+    exact adj_le_block (by wr_omega) (by change start (adjOf (vertPairs L G.n numC)) (numC + 1) = G.n
+                                         rw [start_adjOf_eq hvp_keys, hvp_len])
   have hblk_h8 :
       Assn.adj h8 (h8 + numC + 2) numC (pieceEdgeIds G L numC) *
       (h8 + (numC + 1) ↦ start (pieceEdgeIds G L numC) (numC + 1)) *
       Assn.list (h8 + numC + 2 + start (pieceEdgeIds G L numC) numC) (pieceEdgeIds G L numC numC) ≤
       Assn.block h8 (numC + 1 + 1 + G.m) := by
     rw [← adj_succ_split h8 (h8 + numC + 2) numC (pieceEdgeIds G L numC)]
-    exact adj_le_block (by omega) (by change start (adjOf (edgePairs G L numC)) (numC + 1) = G.m
-                                      rw [start_adjOf_eq hep_keys, hep_len])
+    exact adj_le_block (by wr_omega) (by change start (adjOf (edgePairs G L numC)) (numC + 1) = G.m
+                                         rw [start_adjOf_eq hep_keys, hep_len])
   have hblk_h9 : Assn.free h9 (2 * (G.n - numC)) ≤ Assn.block h9 (2 * (G.n - numC)) :=
     Assn.free_le_block h9 (2 * (G.n - numC))
   have hreord :
@@ -388,10 +388,10 @@ theorem diskPiecesAllAssn_le_block {buf : ℕ} {G C_B : Graph} {numC : ℕ}
         Assn.block h9 (2 * (G.n - numC)) := by gcongr
     _ = Assn.block buf (diskPiecesSpace G.n G.m) := by
         unfold diskPiecesSpace
-        rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega)]
-        exact congrArg (Assn.block buf) (by omega)
+        rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block buf) (by wr_omega)
 
 /-! ## Test-graph space constants and supplied-bag budget -/
 
@@ -421,7 +421,7 @@ theorem diskSupplied_space_bound {n m nB mB numC omLen mH m0 : ℕ}
   unfold diskPiecesSpace diskTestPrepSpace diskTestInc2Off diskTestCapE
     planaritySpace p0BufSpace diskPlanScrSpace diskStage1Space diskTablesSpace
     diskExpListsSpace diskExpMaxSpace diskOutCap diskSuppliedBudget
-  dsimp only; omega
+  dsimp only; wr_omega
 
 theorem diskSupplied_space_gap4 {n m nB mB numC omLen mH m0 : ℕ}
     (hnB : nB ≤ n) (hmB : mB ≤ m) (hnumC : numC ≤ n) (hom : omLen ≤ n)
@@ -433,7 +433,7 @@ theorem diskSupplied_space_gap4 {n m nB mB numC omLen mH m0 : ℕ}
   unfold diskPiecesSpace diskTestPrepSpace diskTestInc2Off diskTestCapE
     planaritySpace p0BufSpace diskPlanScrSpace diskStage1Space diskTablesSpace
     diskExpListsSpace diskExpMaxSpace diskOutCap diskSuppliedBudget
-  dsimp only; omega
+  dsimp only; wr_omega
 
 theorem diskPlanScrSpace_eq (nB m0 numC mB : ℕ) :
     diskPlanScrSpace nB m0 numC mB = 15 + 19 * nB + 76 * m0 + 61 * numC + 37 * mB := by
@@ -446,7 +446,7 @@ theorem diskTestInc2Off_eq (nB mB numC omLen : ℕ) :
 
 theorem diskTestPrepSpace_mono {nB mB numC n omLen : ℕ} (h : numC ≤ n) :
     diskTestPrepSpace nB mB numC omLen ≤ diskTestPrepSpace nB mB n omLen := by
-  unfold diskTestPrepSpace diskTestInc2Off diskTestCapE; dsimp only; omega
+  unfold diskTestPrepSpace diskTestInc2Off diskTestCapE; dsimp only; wr_omega
 
 theorem diskSociety_encode_split (a : ℕ) (S : Society) :
     Assn.list a S.encode =
@@ -455,38 +455,38 @@ theorem diskSociety_encode_split (a : ℕ) (S : Society) :
       Assn.list (a + 2 + S.graph.m + S.graph.m + 1) S.sites := by
   rw [Society.encode, Assn.list_append, graph_encode_length,
     encList, Assn.list_cons,
-    show a + (2 + 2 * S.graph.m) = a + 2 + S.graph.m + S.graph.m by omega]
+    show a + (2 + 2 * S.graph.m) = a + 2 + S.graph.m + S.graph.m by wr_omega]
   ac_rfl
 
 theorem pieceVerts_start_le (L : List ℕ) (n numC : ℕ) :
     start (pieceVerts L n numC) numC ≤ n := by
   have hvp_keys : ∀ x ∈ vertPairs L n numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> omega
+    obtain ⟨u, _, rfl⟩ := List.mem_map.mp hx; dsimp only; split_ifs <;> wr_omega
   have h1 : start (pieceVerts L n numC) numC ≤ start (pieceVerts L n numC) (numC + 1) :=
     start_mono _ (Nat.le_succ numC)
   have h2 : start (pieceVerts L n numC) (numC + 1) = n := by
     change start (adjOf (vertPairs L n numC)) (numC + 1) = n
     rw [start_adjOf_eq hvp_keys]; simp [vertPairs]
-  omega
+  wr_omega
 
 theorem pieceEdgeIds_start_le (G : Graph) (L : List ℕ) (numC : ℕ) :
     start (pieceEdgeIds G L numC) numC ≤ G.m := by
   have hep_keys : ∀ x ∈ edgePairs G L numC, x.1 < numC + 1 := fun x hx => by
-    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> omega
+    obtain ⟨j, _, rfl⟩ := List.mem_map.mp hx; dsimp only [edgeOwner]; split_ifs <;> wr_omega
   have h1 : start (pieceEdgeIds G L numC) numC ≤ start (pieceEdgeIds G L numC) (numC + 1) :=
     start_mono _ (Nat.le_succ numC)
   have h2 : start (pieceEdgeIds G L numC) (numC + 1) = G.m := by
     change start (adjOf (edgePairs G L numC)) (numC + 1) = G.m
     rw [start_adjOf_eq hep_keys]; simp [edgePairs]
-  omega
+  wr_omega
 
 theorem disk_merge_3_blocks {hp buf hTest p0Buf scrV a c : ℕ}
     (hb : buf = hp + 3) (h1 : hTest = buf + a) (h2 : hTest ≤ p0Buf) (h4 : scrV = p0Buf + c) :
     Assn.block buf a * Assn.block hTest (p0Buf - hTest) * Assn.block p0Buf c =
     Assn.block (hp + 3) (scrV - (hp + 3)) := by
   subst hb h1 h4
-  rw [block_merge_eq rfl, block_merge_eq (by omega)]
-  exact congrArg (Assn.block (hp + 3)) (by omega)
+  rw [block_merge_eq rfl, block_merge_eq (by wr_omega)]
+  exact congrArg (Assn.block (hp + 3)) (by wr_omega)
 
 theorem disk_merge_4_blocks {hp buf hTest p0Buf scr outPtr a c d : ℕ}
     (hb : buf = hp + 3) (h1 : hTest = buf + a) (h2 : hTest ≤ p0Buf)
@@ -494,8 +494,8 @@ theorem disk_merge_4_blocks {hp buf hTest p0Buf scr outPtr a c d : ℕ}
     Assn.block buf a * Assn.block hTest (p0Buf - hTest) * Assn.block p0Buf c * Assn.block scr d =
     Assn.block (hp + 3) (outPtr - (hp + 3)) := by
   subst hb h1 h4 h5
-  rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-  exact congrArg (Assn.block (hp + 3)) (by omega)
+  rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+  exact congrArg (Assn.block (hp + 3)) (by wr_omega)
 
 theorem disk_merge_test_blocks {hTest hInc2 hPl p0Buf off nB mH capE plSp : ℕ}
     (h1 : hInc2 = hTest + off) (h2 : hPl = hInc2 + (nB + 2 + 4 * capE))
@@ -506,8 +506,8 @@ theorem disk_merge_test_blocks {hTest hInc2 hPl p0Buf off nB mH capE plSp : ℕ}
     Assn.block hPl plSp =
     Assn.block hTest (p0Buf - hTest) := by
   subst h1 h2 h3
-  rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega)]
-  exact congrArg (Assn.block hTest) (by omega)
+  rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+  exact congrArg (Assn.block hTest) (by wr_omega)
 
 theorem disk_tail_free_drop {outPtr len cap rem4 r : ℕ} (hle : len ≤ cap) :
     Assn.free (outPtr + len) (cap - len) * Assn.free (outPtr + cap) (rem4 + r) ≤
@@ -515,8 +515,8 @@ theorem disk_tail_free_drop {outPtr len cap rem4 r : ℕ} (hle : len ≤ cap) :
   have hcat : Assn.free (outPtr + len) (cap - len) * Assn.free (outPtr + cap) (rem4 + r) =
       Assn.free (outPtr + len) ((cap - len) + (rem4 + r)) := by
     rw [free_split (outPtr + len) (cap - len) (rem4 + r),
-      show outPtr + len + (cap - len) = outPtr + cap by omega]
-  rw [hcat, show (cap - len) + (rem4 + r) = r + ((cap - len) + rem4) by omega, free_split]
+      show outPtr + len + (cap - len) = outPtr + cap by wr_omega]
+  rw [hcat, show (cap - len) + (rem4 + r) = r + ((cap - len) + rem4) by wr_omega, free_split]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
 
 end MinorDecomp

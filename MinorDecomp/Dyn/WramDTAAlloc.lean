@@ -55,8 +55,8 @@ lemma dtaOwned_le_block {σ n : ℕ} {hp0 pAcc : ℕ} (hle : hp0 ≤ pAcc)
           (Assn.list_le_block hdel)
     _ = Assn.block hp0 ((pAcc - hp0) + A.numStates) *
         Assn.block (hp0 + ((pAcc - hp0) + A.numStates)) (σ * 2 ^ n * A.numStates * A.numStates) := by
-        have h1 : hp0 + (pAcc - hp0) = pAcc := by omega
-        have h2 : hp0 + ((pAcc - hp0) + A.numStates) = pAcc + A.numStates := by omega
+        have h1 : hp0 + (pAcc - hp0) = pAcc := by wr_omega
+        have h2 : hp0 + ((pAcc - hp0) + A.numStates) = pAcc + A.numStates := by wr_omega
         have hblk : Assn.block hp0 ((pAcc - hp0) + A.numStates) =
             Assn.block hp0 (pAcc - hp0) * Assn.block pAcc A.numStates := by
           rw [Assn.block_add, h1]
@@ -154,7 +154,7 @@ theorem dtaAllocNeg_meets {ws : ℕ} {prog : Program} {f negP : ℕ} {Tcopy : �
   sep_apply (block_four_pts pOut)
   sep_words
   have h64_ws : 64 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 64 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have htab : dtaTableWords σ n A.numStates = A.numStates + σ * 2 ^ n * A.numStates * A.numStates := rfl
   sep_apply (show Assn.free hp (dtaTableWords σ n A.numStates + r) =
       Assn.free hp A.numStates * Assn.free (hp + A.numStates) (σ * 2 ^ n * A.numStates * A.numStates) *
@@ -177,7 +177,7 @@ theorem dtaAllocNeg_meets {ws : ℕ} {prog : Program} {f negP : ℕ} {Tcopy : �
     have hQpos : 0 < A.numStates := A.init.pos
     have : σ * 2 ^ n * A.numStates ≤ σ * 2 ^ n * A.numStates * A.numStates :=
       Nat.le_mul_of_pos_right _ hQpos
-    omega
+    wr_omega
   sep_step -- hp1 := pDelOut + symCount * Q * Q
   sep_apply (list_four_eq pIn A.numStates A.init.1 pAccIn (pAccIn + A.numStates)).symm
   sep_apply (list_four_eq pOut A.numStates A.init.1 hp (hp + A.numStates)).symm
@@ -188,7 +188,7 @@ theorem dtaAllocNeg_meets {ws : ℕ} {prog : Program} {f negP : ℕ} {Tcopy : �
   have hhp1_eq : hp1 = hp + dtaTableWords σ n A.neg.numStates := by
     rw [hhp1, hQ]; unfold dtaTableWords
     change hp + A.numStates + σ * 2 ^ n * A.numStates * A.numStates =
-      hp + (A.numStates + σ * 2 ^ n * A.numStates * A.numStates); omega
+      hp + (A.numStates + σ * 2 ^ n * A.numStates * A.numStates); wr_omega
   sep_step -- return hp1
 
 /-! ## 2. `dtaAllocAnd`: bump-heap wrapper for `A.and B` -/
@@ -271,7 +271,7 @@ theorem dtaAllocAnd_meets {ws : ℕ} {prog : Program} {f andAccP andDelP : ℕ}
   sep_apply (block_four_pts pOut)
   sep_words
   have h128_ws : 128 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 128 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hQ_pos : 0 < A.numStates * B.numStates := Nat.mul_pos A.init.pos B.init.pos
   have hQ_le_QQ : A.numStates * B.numStates ≤ (A.numStates * B.numStates) * (A.numStates * B.numStates) :=
     Nat.le_mul_of_pos_right _ hQ_pos
@@ -369,7 +369,7 @@ lemma project_init_val {σ n : ℕ} (A : DTA (Fin σ × (Fin (n + 1) → Bool)))
       · simp only [Fin.val_zero, pow_zero, packBits, decide_true, ↓reduceIte]
         have h0 : (fun i : Fin k => decide (i.succ = (0 : Fin (k + 1)))) = fun _ => false := by
           funext i; simp [Fin.succ_ne_zero]
-        rw [h0, packBits_false k]; omega
+        rw [h0, packBits_false k]; wr_omega
       · intro i
         simp only [Fin.val_succ, packBits]
         have hne : (0 : Fin (k + 1)) ≠ i.succ := (Fin.succ_ne_zero i).symm
@@ -437,13 +437,13 @@ theorem dtaAllocProject_meets {ws : ℕ} {prog : Program} {f powP projAccP projD
   sep_apply (block_four_pts pOut)
   sep_words
   have h128_ws : 128 < 2 ^ ws := lt_of_le_of_lt (Nat.le_add_left 128 _) hws
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   have hP_pos : 0 < 2 ^ A.numStates := Nat.two_pow_pos A.numStates
   have hP_le_PP : 2 ^ A.numStates ≤ 2 ^ A.numStates * 2 ^ A.numStates :=
     Nat.le_mul_of_pos_right _ hP_pos
   have hqI_lt : A.init.1 < A.numStates := A.init.2
-  have h2qI_le : 2 ^ A.init.1 ≤ 2 ^ A.numStates := Nat.pow_le_pow_right (by omega) (by omega)
+  have h2qI_le : 2 ^ A.init.1 ≤ 2 ^ A.numStates := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have htab : dtaTableWords σ n (2 ^ A.numStates) =
       2 ^ A.numStates + σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates) := by
     unfold dtaTableWords; ring
@@ -452,7 +452,7 @@ theorem dtaAllocProject_meets {ws : ℕ} {prog : Program} {f powP projAccP projD
       Assn.free (hp + A.numStates + 2 ^ A.numStates) (σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates)) *
       Assn.free (hp + A.numStates + 2 ^ A.numStates + σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates)) r by
     rw [htab, show A.numStates + (2 ^ A.numStates + σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates)) + r =
-        A.numStates + (2 ^ A.numStates + (σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates) + r)) by omega,
+        A.numStates + (2 ^ A.numStates + (σ * 2 ^ n * (2 ^ A.numStates * 2 ^ A.numStates) + r)) by wr_omega,
       free_split_add, free_split_add, free_split_add, Assn.free, ← mul_assoc, ← mul_assoc])
   sep_apply (free_le_block (hp + A.numStates) (2 ^ A.numStates))
   sep_apply (free_le_block (hp + A.numStates + 2 ^ A.numStates)

@@ -188,15 +188,15 @@ theorem runEnd3_go_bounds (recs : List (List ℕ)) (s0 s1 s2 j : ℕ) (hj : j �
     by_cases hcond : (recs.getD j []).getD 0 0 = s0 ∧ (recs.getD j []).getD 1 0 = s1 ∧
         (recs.getD j []).getD 2 0 = s2 ∧ (recs.getD j []).getD 3 0 % 2 = 1
     · simp only [hcond, and_self, ↓reduceIte]
-      have ih := runEnd3_go_bounds recs s0 s1 s2 (j + 1) (by omega)
-      refine ⟨by omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
+      have ih := runEnd3_go_bounds recs s0 s1 s2 (j + 1) (by wr_omega)
+      refine ⟨by wr_omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
       by_cases htj : t = j
       · subst htj; exact hcond
-      · exact ih.2.2.1 t (by omega) h2
+      · exact ih.2.2.1 t (by wr_omega) h2
     · rw [ite_neg' hcond]
-      exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inr hcond⟩
+      exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inr hcond⟩
   · simp only [hlt, ↓reduceDIte]
-    exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inl (by omega)⟩
+    exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inl (by wr_omega)⟩
 termination_by recs.length - j
 
 theorem runEnd3_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length)
@@ -205,8 +205,8 @@ theorem runEnd3_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length)
   unfold runEnd3; dsimp only; unfold runEnd3.go
   simp only [hi, ↓reduceDIte, hodd, and_self, ↓reduceIte]
   have hb := runEnd3_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0)
-    ((recs.getD i []).getD 2 0) (i + 1) (by omega)
-  exact ⟨by omega, hb.2.1⟩
+    ((recs.getD i []).getD 2 0) (i + 1) (by wr_omega)
+  exact ⟨by wr_omega, hb.2.1⟩
 
 theorem runEnd2_go_bounds (recs : List (List ℕ)) (a b kd j : ℕ) (hj : j ≤ recs.length) :
     j ≤ runEnd2.go recs a b kd j ∧ runEnd2.go recs a b kd j ≤ recs.length ∧
@@ -223,15 +223,15 @@ theorem runEnd2_go_bounds (recs : List (List ℕ)) (a b kd j : ℕ) (hj : j ≤ 
     by_cases hcond : (recs.getD j []).getD 0 0 = a ∧ (recs.getD j []).getD 1 0 = b ∧
         (recs.getD j []).getD 2 0 % 3 = kd
     · simp only [hcond, and_self, ↓reduceIte]
-      have ih := runEnd2_go_bounds recs a b kd (j + 1) (by omega)
-      refine ⟨by omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
+      have ih := runEnd2_go_bounds recs a b kd (j + 1) (by wr_omega)
+      refine ⟨by wr_omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
       by_cases htj : t = j
       · subst htj; exact hcond
-      · exact ih.2.2.1 t (by omega) h2
+      · exact ih.2.2.1 t (by wr_omega) h2
     · rw [ite_neg' hcond]
-      exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inr hcond⟩
+      exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inr hcond⟩
   · simp only [hlt, ↓reduceDIte]
-    exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inl (by omega)⟩
+    exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inl (by wr_omega)⟩
 termination_by recs.length - j
 
 theorem runEnd2_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length) :
@@ -239,8 +239,8 @@ theorem runEnd2_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length) :
   unfold runEnd2; dsimp only; unfold runEnd2.go
   simp only [hi, ↓reduceDIte, and_self, ↓reduceIte]
   have hb := runEnd2_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0)
-    ((recs.getD i []).getD 2 0 % 3) (i + 1) (by omega)
-  exact ⟨by omega, hb.2.1⟩
+    ((recs.getD i []).getD 2 0 % 3) (i + 1) (by wr_omega)
+  exact ⟨by wr_omega, hb.2.1⟩
 
 theorem runEnd10_go_bounds (recs : List (List ℕ)) (u kd j : ℕ) (hj : j ≤ recs.length) :
     j ≤ runEnd10.go recs u kd j ∧ runEnd10.go recs u kd j ≤ recs.length ∧
@@ -254,15 +254,15 @@ theorem runEnd10_go_bounds (recs : List (List ℕ)) (u kd j : ℕ) (hj : j ≤ r
   · simp only [hlt, ↓reduceDIte]
     by_cases hcond : (recs.getD j []).getD 0 0 = u ∧ (recs.getD j []).getD 1 0 % 3 = kd
     · simp only [hcond, and_self, ↓reduceIte]
-      have ih := runEnd10_go_bounds recs u kd (j + 1) (by omega)
-      refine ⟨by omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
+      have ih := runEnd10_go_bounds recs u kd (j + 1) (by wr_omega)
+      refine ⟨by wr_omega, ih.2.1, fun t h1 h2 => ?_, ih.2.2.2⟩
       by_cases htj : t = j
       · subst htj; exact hcond
-      · exact ih.2.2.1 t (by omega) h2
+      · exact ih.2.2.1 t (by wr_omega) h2
     · rw [ite_neg' hcond]
-      exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inr hcond⟩
+      exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inr hcond⟩
   · simp only [hlt, ↓reduceDIte]
-    exact ⟨le_rfl, hj, fun t h1 h2 => by omega, Or.inl (by omega)⟩
+    exact ⟨le_rfl, hj, fun t h1 h2 => by wr_omega, Or.inl (by wr_omega)⟩
 termination_by recs.length - j
 
 theorem runEnd10_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length) :
@@ -270,8 +270,8 @@ theorem runEnd10_gt {recs : List (List ℕ)} {i : ℕ} (hi : i < recs.length) :
   unfold runEnd10; dsimp only; unfold runEnd10.go
   simp only [hi, ↓reduceDIte, and_self, ↓reduceIte]
   have hb := runEnd10_go_bounds recs ((recs.getD i []).getD 0 0)
-    ((recs.getD i []).getD 1 0 % 3) (i + 1) (by omega)
-  exact ⟨by omega, hb.2.1⟩
+    ((recs.getD i []).getD 1 0 % 3) (i + 1) (by wr_omega)
+  exact ⟨by wr_omega, hb.2.1⟩
 
 /-- Slice `recs[i .. j)` (`j - i` elements starting at index `i`). -/
 def listSlice {α : Type*} (xs : List α) (i j : ℕ) : List α :=
@@ -296,7 +296,7 @@ def scanCells3 (P_0 : PosRot) (origV : List ℕ) (V E : ℕ → List ℕ)
     if hodd : tag % 2 = 1 then
       let j := runEnd3 recs i
       have _ : recs.length - j < recs.length - i := by
-        have := (runEnd3_gt hi hodd).1; omega
+        have := (runEnd3_gt hi hodd).1; wr_omega
       (mkCell3 P_0 origV V E recs i j curZ, curZ) :: scanCells3 P_0 origV V E recs j curZ
     else
       scanCells3 P_0 origV V E recs (i + 1) (tag / 2)
@@ -310,7 +310,7 @@ def scanKeys3 (recs : List (List ℕ)) (i : ℕ) : List (ℕ × ℕ × ℕ) :=
     if hodd : r.getD 3 0 % 2 = 1 then
       let j := runEnd3 recs i
       have _ : recs.length - j < recs.length - i := by
-        have := (runEnd3_gt hi hodd).1; omega
+        have := (runEnd3_gt hi hodd).1; wr_omega
       (r.getD 0 0, r.getD 1 0, r.getD 2 0) :: scanKeys3 recs j
     else
       scanKeys3 recs (i + 1)
@@ -341,7 +341,7 @@ def scanCells2 (origV origE : List ℕ) (V E : ℕ → List ℕ)
     else
       let j := runEnd2 recs i
       have _ : recs.length - j < recs.length - i := by
-        have := (runEnd2_gt hi).1; omega
+        have := (runEnd2_gt hi).1; wr_omega
       (mkCell2 origV origE V E recs i j, curD) :: scanCells2 origV origE V E recs j curD
   else []
 termination_by recs.length - i
@@ -355,7 +355,7 @@ def scanKeys2 (recs : List (List ℕ)) (i : ℕ) : List (ℕ × ℕ × ℕ) :=
     else
       let j := runEnd2 recs i
       have _ : recs.length - j < recs.length - i := by
-        have := (runEnd2_gt hi).1; omega
+        have := (runEnd2_gt hi).1; wr_omega
       (r.getD 0 0, r.getD 1 0, r.getD 2 0 % 3) :: scanKeys2 recs j
   else []
 termination_by recs.length - i
@@ -369,7 +369,7 @@ def scanC2Darts (recs : List (List ℕ)) (i curD : ℕ) : List ℕ :=
     else
       let j := runEnd2 recs i
       have _ : recs.length - j < recs.length - i := by
-        have := (runEnd2_gt hi).1; omega
+        have := (runEnd2_gt hi).1; wr_omega
       curD :: scanC2Darts recs j curD
   else []
 termination_by recs.length - i
@@ -398,7 +398,7 @@ def scanCells10 (origV origE : List ℕ) (V E : ℕ → List ℕ)
     let u := (recs.getD i []).getD 0 0
     let j := runEnd10 recs i
     have _ : recs.length - j < recs.length - i := by
-      have := (runEnd10_gt hi).1; omega
+      have := (runEnd10_gt hi).1; wr_omega
     (mkCell10 origV origE V E recs i j, u) :: scanCells10 origV origE V E recs j
   else []
 termination_by recs.length - i
@@ -409,7 +409,7 @@ def scanKeys10 (recs : List (List ℕ)) (i : ℕ) : List (ℕ × ℕ) :=
     let r := recs.getD i []
     let j := runEnd10 recs i
     have _ : recs.length - j < recs.length - i := by
-      have := (runEnd10_gt hi).1; omega
+      have := (runEnd10_gt hi).1; wr_omega
     (r.getD 0 0, r.getD 1 0 % 3) :: scanKeys10 recs j
   else []
 termination_by recs.length - i
@@ -420,7 +420,7 @@ def scanC10Anch (recs : List (List ℕ)) (i : ℕ) : List ℕ :=
     let u := (recs.getD i []).getD 0 0
     let j := runEnd10 recs i
     have _ : recs.length - j < recs.length - i := by
-      have := (runEnd10_gt hi).1; omega
+      have := (runEnd10_gt hi).1; wr_omega
     u :: scanC10Anch recs j
   else []
 termination_by recs.length - i
@@ -442,7 +442,7 @@ theorem length_comp3RecsPrefix_le (N : ℕ → List ℕ) (embR : List ℕ) (k : 
   | succ k ih =>
     simp only [comp3RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_comp3RecsPrefix (N : ℕ → List ℕ) (embR : List ℕ) (k : ℕ) :
     Uniform 4 (comp3RecsPrefix N embR k) := by
@@ -456,7 +456,7 @@ theorem length_dart2RecsPrefix_le (P_0 : PosRot) (k : ℕ) :
   | succ k ih =>
     simp only [dart2RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_dart2RecsPrefix (P_0 : PosRot) (k : ℕ) :
     Uniform 3 (dart2RecsPrefix P_0 k) := by
@@ -470,7 +470,7 @@ theorem length_comp2RecsPrefix_le (N : ℕ → List ℕ) (embR : List ℕ) (k : 
   | succ k ih =>
     simp only [comp2RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_comp2RecsPrefix (N : ℕ → List ℕ) (embR : List ℕ) (k : ℕ) :
     Uniform 3 (comp2RecsPrefix N embR k) := by
@@ -484,7 +484,7 @@ theorem length_edge2RecsPrefix_le (C_B : Graph) (k : ℕ) :
   | succ k ih =>
     simp only [edge2RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_edge2RecsPrefix (C_B : Graph) (k : ℕ) :
     Uniform 3 (edge2RecsPrefix C_B k) := by
@@ -498,7 +498,7 @@ theorem length_comp0RecsPrefix_le (N : ℕ → List ℕ) (k : ℕ) :
   | succ k ih =>
     simp only [comp0RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_comp0RecsPrefix (N : ℕ → List ℕ) (k : ℕ) :
     Uniform 2 (comp0RecsPrefix N k) := by
@@ -512,7 +512,7 @@ theorem length_comp1RecsPrefix_le (N : ℕ → List ℕ) (embR : List ℕ) (k : 
   | succ k ih =>
     simp only [comp1RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_comp1RecsPrefix (N : ℕ → List ℕ) (embR : List ℕ) (k : ℕ) :
     Uniform 2 (comp1RecsPrefix N embR k) := by
@@ -526,7 +526,7 @@ theorem length_loop1RecsPrefix_le (C_B : Graph) (k : ℕ) :
   | succ k ih =>
     simp only [loop1RecsPrefix, List.range_succ, List.flatMap_append, List.flatMap_cons,
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
-    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> omega
+    split_ifs <;> simp only [List.length_nil, List.length_singleton] <;> wr_omega
 
 theorem uniform_loop1RecsPrefix (C_B : Graph) (k : ℕ) :
     Uniform 2 (loop1RecsPrefix C_B k) := by
@@ -547,22 +547,22 @@ theorem length_scanCells3_le (P_0 : PosRot) (origV : List ℕ) (V E : ℕ → Li
       have hsplit : recs.drop i = listSlice recs i (runEnd3 recs i) ++ recs.drop (runEnd3 recs i) := by
         unfold listSlice
         have h1 := (List.take_append_drop (runEnd3 recs i - i) (recs.drop i)).symm
-        rw [List.drop_drop, show i + (runEnd3 recs i - i) = runEnd3 recs i by omega] at h1
+        rw [List.drop_drop, show i + (runEnd3 recs i - i) = runEnd3 recs i by wr_omega] at h1
         exact h1
       have hmem : recs[i]'hi ∈ listSlice recs i (runEnd3 recs i) := by
         unfold listSlice
-        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show runEnd3 recs i - i ≠ 0 by omega)
+        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show runEnd3 recs i - i ≠ 0 by wr_omega)
         rw [hk, List.drop_eq_getElem_cons hi, List.take_succ_cons]; exact List.mem_cons_self
       have hpos : 1 ≤ ((listSlice recs i (runEnd3 recs i)).filter fun r => decide (r.getD 3 0 % 2 = 1)).length :=
         List.length_pos_of_mem (List.mem_filter.mpr ⟨hmem, decide_eq_true (by rwa [← List.getD_eq_getElem _ _ hi])⟩)
-      rw [hsplit, List.filter_append, List.length_append]; omega
+      rw [hsplit, List.filter_append, List.length_append]; wr_omega
     · simp only [hodd, ↓reduceDIte]
       have ih := length_scanCells3_le P_0 origV V E recs (i + 1) ((recs.getD i []).getD 3 0 / 2)
       rw [List.drop_eq_getElem_cons hi, List.filter_cons]
       have hfalse : decide ((recs[i]'hi).getD 3 0 % 2 = 1) = false := by
         rw [decide_eq_false_iff_not, ← List.getD_eq_getElem _ _ hi]; exact hodd
       rw [hfalse]; exact ih
-  · simp only [hi, ↓reduceDIte, List.length_nil]; omega
+  · simp only [hi, ↓reduceDIte, List.length_nil]; wr_omega
 termination_by recs.length - i
 
 theorem length_scanCells2_le (origV origE : List ℕ) (V E : ℕ → List ℕ)
@@ -585,16 +585,16 @@ theorem length_scanCells2_le (origV origE : List ℕ) (V E : ℕ → List ℕ)
       have hsplit : recs.drop i = listSlice recs i (runEnd2 recs i) ++ recs.drop (runEnd2 recs i) := by
         unfold listSlice
         have h1 := (List.take_append_drop (runEnd2 recs i - i) (recs.drop i)).symm
-        rw [List.drop_drop, show i + (runEnd2 recs i - i) = runEnd2 recs i by omega] at h1
+        rw [List.drop_drop, show i + (runEnd2 recs i - i) = runEnd2 recs i by wr_omega] at h1
         exact h1
       have hmem : recs[i]'hi ∈ listSlice recs i (runEnd2 recs i) := by
         unfold listSlice
-        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show runEnd2 recs i - i ≠ 0 by omega)
+        obtain ⟨k, hk⟩ := Nat.exists_eq_succ_of_ne_zero (show runEnd2 recs i - i ≠ 0 by wr_omega)
         rw [hk, List.drop_eq_getElem_cons hi, List.take_succ_cons]; exact List.mem_cons_self
       have hpos : 1 ≤ ((listSlice recs i (runEnd2 recs i)).filter fun r => decide (r.getD 2 0 % 3 ≠ 0)).length :=
         List.length_pos_of_mem (List.mem_filter.mpr ⟨hmem, decide_eq_true (by rwa [← List.getD_eq_getElem _ _ hi])⟩)
-      rw [hsplit, List.filter_append, List.length_append]; omega
-  · simp only [hi, ↓reduceDIte, List.length_nil]; omega
+      rw [hsplit, List.filter_append, List.length_append]; wr_omega
+  · simp only [hi, ↓reduceDIte, List.length_nil]; wr_omega
 termination_by recs.length - i
 
 theorem length_scanCells10_le (origV origE : List ℕ) (V E : ℕ → List ℕ)
@@ -604,7 +604,7 @@ theorem length_scanCells10_le (origV origE : List ℕ) (V E : ℕ → List ℕ)
   split_ifs with hi
   · have hgt := runEnd10_gt hi
     have ih := length_scanCells10_le origV origE V E recs (runEnd10 recs i)
-    simp only [List.length_cons]; omega
+    simp only [List.length_cons]; wr_omega
   · simp
 termination_by recs.length - i
 
@@ -637,13 +637,13 @@ theorem recs3Sorted_pairwise {nB : ℕ} {triRecs : List (List ℕ)}
     · simp only [List.mem_singleton] at hc; subst hc
       have h3l : (sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
           (embR.getD ((N c).getD 2 0) 0)).length = 3 := length_sort3 ..
-      rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero]; omega
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero]; wr_omega
     · simp at hc
   have hraw : (recs3Raw triRecs numC N embR).Pairwise fun a b => a.getD 3 0 % 2 ≤ b.getD 3 0 % 2 := by
     unfold recs3Raw; rw [List.pairwise_append]
-    exact ⟨List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [htri_even _ (List.getElem_mem hi)]; omega,
-           List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [hcomp_odd _ (List.getElem_mem hj)]; omega,
-           fun a ha b _ => by rw [htri_even a ha]; omega⟩
+    exact ⟨List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [htri_even _ (List.getElem_mem hi)]; wr_omega,
+           List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [hcomp_odd _ (List.getElem_mem hj)]; wr_omega,
+           fun a ha b _ => by rw [htri_even a ha]; wr_omega⟩
   have h0 := countSortList_stable (B := nB) (kf := 0)
     (countSortList_stable (B := nB) (kf := 1) (countSortList_stable (B := nB) (kf := 2) hraw))
   refine h0.imp fun {a b} h => ?_
@@ -669,12 +669,12 @@ theorem recs2Sorted_pairwise (nB : ℕ) (P_0 : PosRot) (numC : ℕ) (N : ℕ →
     unfold recs2Raw; rw [List.pairwise_append, List.pairwise_append]
     exact ⟨⟨List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [hd_mod _ (List.getElem_mem hi), hd_mod _ (List.getElem_mem hj)],
             List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [hc_mod _ (List.getElem_mem hi), hc_mod _ (List.getElem_mem hj)],
-            fun a ha b hb => by rw [hd_mod a ha, hc_mod b hb]; omega⟩,
+            fun a ha b hb => by rw [hd_mod a ha, hc_mod b hb]; wr_omega⟩,
            List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [he_mod _ (List.getElem_mem hi), he_mod _ (List.getElem_mem hj)],
            fun a ha b hb => by
              rw [he_mod b hb]; rcases List.mem_append.mp ha with h1 | h2
-             · rw [hd_mod a h1]; omega
-             · rw [hc_mod a h2]; omega⟩
+             · rw [hd_mod a h1]; wr_omega
+             · rw [hc_mod a h2]; wr_omega⟩
   have h0 := countSortList_stable (B := nB) (kf := 0) (countSortList_stable (B := nB) (kf := 1) hraw)
   refine h0.imp fun {a b} h => ?_
   rcases h with h0 | ⟨h0, h1 | ⟨h1, ht⟩⟩
@@ -697,12 +697,12 @@ theorem recs10Sorted_pairwise (nB numC : ℕ) (N : ℕ → List ℕ) (embR : Lis
     unfold recs10Raw; rw [List.pairwise_append, List.pairwise_append]
     exact ⟨⟨List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [h0_mod _ (List.getElem_mem hi), h0_mod _ (List.getElem_mem hj)],
             List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [h1_mod _ (List.getElem_mem hi), h1_mod _ (List.getElem_mem hj)],
-            fun a ha b hb => by rw [h0_mod a ha, h1_mod b hb]; omega⟩,
+            fun a ha b hb => by rw [h0_mod a ha, h1_mod b hb]; wr_omega⟩,
            List.pairwise_iff_getElem.mpr fun i j hi hj _ => by rw [h2_mod _ (List.getElem_mem hi), h2_mod _ (List.getElem_mem hj)],
            fun a ha b hb => by
              rw [h2_mod b hb]; rcases List.mem_append.mp ha with h1 | h2
-             · rw [h0_mod a h1]; omega
-             · rw [h1_mod a h2]; omega⟩
+             · rw [h0_mod a h1]; wr_omega
+             · rw [h1_mod a h2]; wr_omega⟩
   exact countSortList_stable (B := nB) (kf := 0) hraw
 
 /-! ## Section 4: Key-indexed characterization of `scanCells3`, `scanCells2`, `scanCells10` -/
@@ -714,12 +714,12 @@ private theorem mem_listSlice_iff {α : Type*} {xs : List α} {i j : ℕ} (hi : 
   constructor
   · intro hx
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hx
-    have hlt : k < j - i := by simp at hk; omega
-    have hik : i + k < xs.length := by omega
-    exact ⟨i + k, by omega, by omega, hik, by rw [List.getElem_take, List.getElem_drop]⟩
+    have hlt : k < j - i := by simp at hk; wr_omega
+    have hik : i + k < xs.length := by wr_omega
+    exact ⟨i + k, by wr_omega, by wr_omega, hik, by rw [List.getElem_take, List.getElem_drop]⟩
   · rintro ⟨t, h1, h2, ht, rfl⟩
-    refine List.mem_iff_getElem.mpr ⟨t - i, by simp; omega, ?_⟩
-    rw [List.getElem_take, List.getElem_drop]; congr 1; omega
+    refine List.mem_iff_getElem.mpr ⟨t - i, by simp; wr_omega, ?_⟩
+    rw [List.getElem_take, List.getElem_drop]; congr 1; wr_omega
 
 /-- Full characterization of `scanCells3` paired with `scanKeys3`. -/
 private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ → List ℕ}
@@ -759,23 +759,23 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
         r.getD 2 0 = k.2.2 ∧ r.getD 3 0 % 2 = 1 ∧ e ∈ E (r.getD 3 0 / 2)) := by
   have hpw_idx := List.pairwise_iff_getElem.mp hpw
   have hlex : ∀ t₁ t₂, t₁ < t₂ → t₂ < recs.length → Lex3 (recs.getD t₁ []) (recs.getD t₂ []) := fun t₁ t₂ h12 h2 => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by omega) h2 h12
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by wr_omega) h2 h12
   unfold scanCells3 scanKeys3
   by_cases hi : i < recs.length
   swap
   · simp only [hi, ↓reduceDIte]
-    exact ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨t, h1, h2, _⟩ => by omega⟩,
+    exact ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨t, h1, h2, _⟩ => by wr_omega⟩,
       fun _ hidx _ => by simp at hidx⟩
   simp only [hi, ↓reduceDIte]
   by_cases hodd : (recs.getD i []).getD 3 0 % 2 = 1
   · simp only [hodd, ↓reduceDIte]
-    set j := runEnd3 recs i
+    wr_set j := runEnd3 recs i
     have hgt := runEnd3_gt hi hodd
     have hgb := runEnd3_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0)
-      ((recs.getD i []).getD 2 0) i (by omega)
-    set s0 := (recs.getD i []).getD 0 0
-    set s1 := (recs.getD i []).getD 1 0
-    set s2 := (recs.getD i []).getD 2 0
+      ((recs.getD i []).getD 2 0) i (by wr_omega)
+    wr_set s0 := (recs.getD i []).getD 0 0
+    wr_set s1 := (recs.getD i []).getD 1 0
+    wr_set s2 := (recs.getD i []).getD 2 0
     have hj_def : runEnd3.go recs s0 s1 s2 i = j := rfl
     rw [hj_def] at hgb
     have hge_ne : ∀ t, j ≤ t → t < recs.length →
@@ -783,18 +783,18 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
            (recs.getD t []).getD 2 0 = s2) := by
       intro t ht1 ht2 hsame
       rcases hgb.2.2.2 with hjeq | hjne
-      · omega
-      · have hjlt : j < recs.length := by omega
+      · wr_omega
+      · have hjlt : j < recs.length := by wr_omega
         have hli := hlex i j hgt.1 hjlt
         have hlt_j : (recs.getD j []).getD 0 0 = s0 ∧ (recs.getD j []).getD 1 0 = s1 ∧
             (recs.getD j []).getD 2 0 = s2 := by
           by_cases htj : t = j
           · subst htj; exact hsame
-          · have hljt := hlex j t (by omega) ht2
-            unfold Lex3 at hli hljt; rcases hsame with ⟨a, b, c⟩; exact ⟨by omega, by omega, by omega⟩
+          · have hljt := hlex j t (by wr_omega) ht2
+            unfold Lex3 at hli hljt; rcases hsame with ⟨a, b, c⟩; exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
         unfold Lex3 at hli
         have hodd_j : (recs.getD j []).getD 3 0 % 2 = 1 := by
-          rcases hli with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> omega
+          rcases hli with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> wr_omega
         exact hjne ⟨hlt_j.1, hlt_j.2.1, hlt_j.2.2, hodd_j⟩
     have hcur_next : ∀ (hj : j < recs.length), (recs.getD j []).getD 3 0 % 2 = 1 →
         ∃ rf ∈ recs, rf.getD 0 0 = (recs.getD j []).getD 0 0 ∧
@@ -808,20 +808,20 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
       have htf_lt : tf < j := by
         by_contra hge; push Not at hge
         by_cases hteq : tf = j
-        · subst hteq; rw [List.getD_eq_getElem _ _ hj, hrf_eq] at hodd_j; omega
-        · have hl := hlex j tf (by omega) htf; rw [hrf_gd, List.getD_eq_getElem _ _ hj] at hl
+        · subst hteq; rw [List.getD_eq_getElem _ _ hj, hrf_eq] at hodd_j; wr_omega
+        · have hl := hlex j tf (by wr_omega) htf; rw [hrf_gd, List.getD_eq_getElem _ _ hj] at hl
           unfold Lex3 at hl
           rw [← List.getD_eq_getElem recs [] hj] at hrf0 hrf1 hrf2
           rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;>
-            ((try rw [← List.getD_eq_getElem recs [] hj] at h); omega)
+            ((try rw [← List.getD_eq_getElem recs [] hj] at h); wr_omega)
       have hkey_ne := hge_ne j le_rfl hj
       have hli := hlex i j hgt.1 hj
       by_cases hti : tf < i
       · have hlti := hlex tf i hti hi
         rw [hrf_gd] at hlti; rw [List.getD_eq_getElem _ _ hj] at hkey_ne
         unfold Lex3 at hli hlti; rw [List.getD_eq_getElem _ _ hj] at hli
-        apply hkey_ne; exact ⟨by omega, by omega, by omega⟩
-      · have hrun := hgb.2.2.1 tf (by omega) htf_lt; rw [hrf_gd] at hrun; omega
+        apply hkey_ne; exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · have hrun := hgb.2.2.1 tf (by wr_omega) htf_lt; rw [hrf_gd] at hrun; wr_omega
     have hno_prev_next : ∀ t < j, ∀ hj : j < recs.length, (recs.getD j []).getD 3 0 % 2 = 1 →
         (recs.getD t []).getD 3 0 % 2 = 1 →
         ¬ ((recs.getD t []).getD 0 0 = (recs.getD j []).getD 0 0 ∧
@@ -831,17 +831,17 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
       have hkey_ne := hge_ne j le_rfl hj
       by_cases hti : t < i
       · have hlti := hlex t i hti hi; have hlij := hlex i j hgt.1 hj
-        unfold Lex3 at hlti hlij; apply hkey_ne; exact ⟨by omega, by omega, by omega⟩
-      · have hrun := hgb.2.2.1 t (by omega) ht
-        exact hkey_ne ⟨by omega, by omega, by omega⟩
-    have _ : recs.length - j < recs.length - i := by omega
+        unfold Lex3 at hlti hlij; apply hkey_ne; exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · have hrun := hgb.2.2.1 t (by wr_omega) ht
+        exact hkey_ne ⟨by wr_omega, by wr_omega, by wr_omega⟩
+    have _ : recs.length - j < recs.length - i := by wr_omega
     obtain ⟨ih_len, ih_nd, ih_mem, ih_get⟩ :=
       scanCells3_char (P_0 := P_0) (origV := origV) (V := V) (E := E) hpw hface_ex j curZ hgt.2 hcur_next hno_prev_next
     have hslice_iff : ∀ r, r ∈ listSlice recs i j ↔
         r ∈ recs ∧ r.getD 0 0 = s0 ∧ r.getD 1 0 = s1 ∧ r.getD 2 0 = s2 ∧ r.getD 3 0 % 2 = 1 := by
       intro r; constructor
       · intro hr
-        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by omega) hgt.2).mp hr
+        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by wr_omega) hgt.2).mp hr
         have hmt := hgb.2.2.1 t ht1 ht2; rw [List.getD_eq_getElem _ _ ht_lt] at hmt
         exact ⟨List.getElem_mem ht_lt, hmt⟩
       · rintro ⟨hrm, h0, h1, h2, h3⟩
@@ -853,7 +853,7 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
         have ht2 : t < j := by
           by_contra hge; push Not at hge
           apply hge_ne t hge ht_lt; rw [List.getD_eq_getElem _ _ ht_lt]; exact ⟨h0, h1, h2⟩
-        exact (mem_listSlice_iff (by omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
+        exact (mem_listSlice_iff (by wr_omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
     have hnot_in_tl : (s0, s1, s2) ∉ scanKeys3 recs j := by
       intro hm; obtain ⟨t, ht1, ht2, h0, h1, h2, _⟩ := (ih_mem (s0, s1, s2)).mp hm
       exact hge_ne t ht1 ht2 ⟨h0, h1, h2⟩
@@ -863,12 +863,12 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
       constructor
       · rintro (rfl | ⟨t, ht1, ht2, hm⟩)
         · exact ⟨i, le_rfl, hi, rfl, rfl, rfl, hodd⟩
-        · exact ⟨t, by omega, ht2, hm⟩
+        · exact ⟨t, by wr_omega, ht2, hm⟩
       · rintro ⟨t, ht1, ht2, h0, h1, h2, h3⟩
         by_cases htj : t < j
         · left; have hrun := hgb.2.2.1 t ht1 htj; dsimp only [s0, s1, s2] at hrun
-          exact Prod.ext (by dsimp only; omega) (Prod.ext (by dsimp only; omega) (by dsimp only; omega))
-        · right; exact ⟨t, by omega, ht2, h0, h1, h2, h3⟩
+          exact Prod.ext (by dsimp only; wr_omega) (Prod.ext (by dsimp only; wr_omega) (by dsimp only; wr_omega))
+        · right; exact ⟨t, by wr_omega, ht2, h0, h1, h2, h3⟩
     · intro idx hidx hidxk
       cases idx with
       | zero =>
@@ -892,10 +892,10 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
             exact ⟨r.getD 3 0 / 2, ⟨r, (hslice_iff r).mpr ⟨hrm, h0, h1, h2, h3⟩, rfl⟩, he⟩
       | succ idx' =>
         simp only [List.getElem_cons_succ]
-        exact ih_get idx' (by simp at hidx; omega) (by simp at hidxk; omega)
+        exact ih_get idx' (by simp at hidx; wr_omega) (by simp at hidxk; wr_omega)
   · -- Face record (`tag % 2 = 0`): updates `curZ := tag / 2`, advances `i + 1`.
       simp only [hodd, ↓reduceDIte]
-      have hev : (recs.getD i []).getD 3 0 % 2 = 0 := by omega
+      have hev : (recs.getD i []).getD 3 0 % 2 = 0 := by wr_omega
       have hcur_next : ∀ (hi1 : i + 1 < recs.length), (recs.getD (i + 1) []).getD 3 0 % 2 = 1 →
           ∃ rf ∈ recs, rf.getD 0 0 = (recs.getD (i + 1) []).getD 0 0 ∧
             rf.getD 1 0 = (recs.getD (i + 1) []).getD 1 0 ∧
@@ -909,29 +909,29 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
         have htf_le : tf ≤ i := by
           by_contra hgt; push Not at hgt
           by_cases hteq : tf = i + 1
-          · subst hteq; rw [List.getD_eq_getElem _ _ hi1, hrf_eq] at hodd1; omega
-          · have hl := hlex (i + 1) tf (by omega) htf; rw [hrf_gd, List.getD_eq_getElem _ _ hi1] at hl
+          · subst hteq; rw [List.getD_eq_getElem _ _ hi1, hrf_eq] at hodd1; wr_omega
+          · have hl := hlex (i + 1) tf (by wr_omega) htf; rw [hrf_gd, List.getD_eq_getElem _ _ hi1] at hl
             unfold Lex3 at hl
             rw [← List.getD_eq_getElem recs [] hi1] at hrf0 hrf1 hrf2
             rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;>
-              ((try rw [← List.getD_eq_getElem recs [] hi1] at h); omega)
+              ((try rw [← List.getD_eq_getElem recs [] hi1] at h); wr_omega)
         have hsame_i : (recs.getD i []).getD 0 0 = (recs.getD (i + 1) []).getD 0 0 ∧
             (recs.getD i []).getD 1 0 = (recs.getD (i + 1) []).getD 1 0 ∧
             (recs.getD i []).getD 2 0 = (recs.getD (i + 1) []).getD 2 0 := by
           rw [← List.getD_eq_getElem recs [] hi1] at hrf0 hrf1 hrf2
           by_cases htfi : tf = i
           · subst htfi; rw [hrf_gd]; exact ⟨hrf0, hrf1, hrf2⟩
-          · have hl1 := hlex tf i (by omega) hi; have hl2 := hlex i (i + 1) (by omega) hi1
+          · have hl1 := hlex tf i (by wr_omega) hi; have hl2 := hlex i (i + 1) (by wr_omega) hi1
             rw [hrf_gd] at hl1
             unfold Lex3 at hl1 hl2
             rcases hl1 with h1 | ⟨h1, h2⟩ | ⟨h1, h2, h3⟩ | ⟨h1, h2, h3, _⟩ <;>
             rcases hl2 with g1 | ⟨g1, g2⟩ | ⟨g1, g2, g3⟩ | ⟨g1, g2, g3, _⟩ <;>
-              exact ⟨by omega, by omega, by omega⟩
+              exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
         refine ⟨recs[i]'hi, List.getElem_mem hi, ?_, ?_, ?_, ?_⟩
         · rw [← List.getD_eq_getElem recs [] hi]; exact hsame_i.1
         · rw [← List.getD_eq_getElem recs [] hi]; exact hsame_i.2.1
         · rw [← List.getD_eq_getElem recs [] hi]; exact hsame_i.2.2
-        · rw [← List.getD_eq_getElem recs [] hi]; omega
+        · rw [← List.getD_eq_getElem recs [] hi]; wr_omega
       have hno_prev_next : ∀ t < i + 1, ∀ hi1 : i + 1 < recs.length, (recs.getD (i + 1) []).getD 3 0 % 2 = 1 →
           (recs.getD t []).getD 3 0 % 2 = 1 →
           ¬ ((recs.getD t []).getD 0 0 = (recs.getD (i + 1) []).getD 0 0 ∧
@@ -939,20 +939,20 @@ private theorem scanCells3_char {P_0 : PosRot} {origV : List ℕ} {V E : ℕ →
              (recs.getD t []).getD 2 0 = (recs.getD (i + 1) []).getD 2 0) := by
         intro t ht hi1 _ hodd_t hsame
         by_cases hti : t = i
-        · subst hti; omega
-        · have hl1 := hlex t i (by omega) hi; have hl2 := hlex i (i + 1) (by omega) hi1
+        · subst hti; wr_omega
+        · have hl1 := hlex t i (by wr_omega) hi; have hl2 := hlex i (i + 1) (by wr_omega) hi1
           unfold Lex3 at hl1 hl2
-          rcases hl1 with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> omega
+          rcases hl1 with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;> wr_omega
       obtain ⟨ih_len, ih_nd, ih_mem, ih_get⟩ :=
-        scanCells3_char hpw hface_ex (i + 1) ((recs.getD i []).getD 3 0 / 2) (by omega) hcur_next hno_prev_next
+        scanCells3_char hpw hface_ex (i + 1) ((recs.getD i []).getD 3 0 / 2) (by wr_omega) hcur_next hno_prev_next
       refine ⟨ih_len, ih_nd, fun k => ?_, ih_get⟩
       rw [ih_mem]
       constructor
-      · rintro ⟨t, ht1, ht2, hm⟩; exact ⟨t, by omega, ht2, hm⟩
+      · rintro ⟨t, ht1, ht2, hm⟩; exact ⟨t, by wr_omega, ht2, hm⟩
       · rintro ⟨t, ht1, ht2, h0, h1, h2, h3⟩
         by_cases hti : t = i
-        · subst hti; omega
-        · exact ⟨t, by omega, ht2, h0, h1, h2, h3⟩
+        · subst hti; wr_omega
+        · exact ⟨t, by wr_omega, ht2, h0, h1, h2, h3⟩
 termination_by recs.length - i
 
 /-- Full characterization of `scanCells2` paired with `scanKeys2`. -/
@@ -992,12 +992,12 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
           r.getD 2 0 % 3 = 2 ∧ e = origE.getD (r.getD 2 0 / 3) 0)) := by
   have hpw_idx := List.pairwise_iff_getElem.mp hpw
   have hlex : ∀ t₁ t₂, t₁ < t₂ → t₂ < recs.length → Lex2 (recs.getD t₁ []) (recs.getD t₂ []) := fun t₁ t₂ h12 h2 => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by omega) h2 h12
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by wr_omega) h2 h12
   unfold scanCells2 scanKeys2
   by_cases hi : i < recs.length
   swap
   · simp only [hi, ↓reduceDIte]
-    exact ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨_, t, h1, h2, _⟩ => by omega⟩,
+    exact ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨_, t, h1, h2, _⟩ => by wr_omega⟩,
       fun _ hidx _ => by simp at hidx⟩
   simp only [hi, ↓reduceDIte]
   by_cases h0 : (recs.getD i []).getD 2 0 % 3 = 0
@@ -1014,53 +1014,53 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
       have htd_le : td ≤ i := by
         by_contra hgt; push Not at hgt
         by_cases hteq : td = i + 1
-        · subst hteq; rw [List.getD_eq_getElem _ _ hi1, hrd_eq] at hne1; omega
-        · have hl := hlex (i + 1) td (by omega) htd; rw [hrd_gd, List.getD_eq_getElem _ _ hi1] at hl
+        · subst hteq; rw [List.getD_eq_getElem _ _ hi1, hrd_eq] at hne1; wr_omega
+        · have hl := hlex (i + 1) td (by wr_omega) htd; rw [hrd_gd, List.getD_eq_getElem _ _ hi1] at hl
           unfold Lex2 at hl
           rw [← List.getD_eq_getElem recs [] hi1] at hrd0 hrd1
-          rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> ((try rw [← List.getD_eq_getElem recs [] hi1] at h); omega)
+          rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> ((try rw [← List.getD_eq_getElem recs [] hi1] at h); wr_omega)
       have hsame_i : (recs.getD i []).getD 0 0 = (recs.getD (i + 1) []).getD 0 0 ∧
           (recs.getD i []).getD 1 0 = (recs.getD (i + 1) []).getD 1 0 := by
         rw [← List.getD_eq_getElem recs [] hi1] at hrd0 hrd1
         by_cases htdi : td = i
         · subst htdi; rw [hrd_gd]; exact ⟨hrd0, hrd1⟩
-        · have hl1 := hlex td i (by omega) hi; have hl2 := hlex i (i + 1) (by omega) hi1
+        · have hl1 := hlex td i (by wr_omega) hi; have hl2 := hlex i (i + 1) (by wr_omega) hi1
           rw [hrd_gd] at hl1
           unfold Lex2 at hl1 hl2
           rcases hl1 with h1 | ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;>
           rcases hl2 with g1 | ⟨g1, g2⟩ | ⟨g1, g2, _⟩ <;>
-            exact ⟨by omega, by omega⟩
+            exact ⟨by wr_omega, by wr_omega⟩
       refine ⟨recs[i]'hi, List.getElem_mem hi, ?_, ?_, ?_⟩
       · rw [← List.getD_eq_getElem recs [] hi]; exact hsame_i.1
       · rw [← List.getD_eq_getElem recs [] hi]; exact hsame_i.2
-      · rw [← List.getD_eq_getElem recs [] hi]; omega
+      · rw [← List.getD_eq_getElem recs [] hi]; wr_omega
     have hno_prev_next : ∀ t < i + 1, ∀ hi1 : i + 1 < recs.length, (recs.getD (i + 1) []).getD 2 0 % 3 ≠ 0 →
         ¬ ((recs.getD t []).getD 0 0 = (recs.getD (i + 1) []).getD 0 0 ∧
            (recs.getD t []).getD 1 0 = (recs.getD (i + 1) []).getD 1 0 ∧
            (recs.getD t []).getD 2 0 % 3 = (recs.getD (i + 1) []).getD 2 0 % 3) := by
       intro t ht hi1 hne1 hsame
       by_cases hti : t = i
-      · subst hti; omega
-      · have hl1 := hlex t i (by omega) hi; have hl2 := hlex i (i + 1) (by omega) hi1
-        unfold Lex2 at hl1 hl2; rcases hl1 with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> omega
+      · subst hti; wr_omega
+      · have hl1 := hlex t i (by wr_omega) hi; have hl2 := hlex i (i + 1) (by wr_omega) hi1
+        unfold Lex2 at hl1 hl2; rcases hl1 with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> wr_omega
     obtain ⟨ih_len, ih_nd, ih_mem, ih_get⟩ :=
-      scanCells2_char hpw hdart_ex (i + 1) ((recs.getD i []).getD 2 0 / 3) (by omega) hcur_next hno_prev_next
+      scanCells2_char hpw hdart_ex (i + 1) ((recs.getD i []).getD 2 0 / 3) (by wr_omega) hcur_next hno_prev_next
     refine ⟨ih_len, ih_nd, fun k => ?_, ih_get⟩
     rw [ih_mem]
     constructor
-    · rintro ⟨hk0, t, ht1, ht2, hm⟩; exact ⟨hk0, t, by omega, ht2, hm⟩
+    · rintro ⟨hk0, t, ht1, ht2, hm⟩; exact ⟨hk0, t, by wr_omega, ht2, hm⟩
     · rintro ⟨hk0, t, ht1, ht2, h1, h2, h3⟩
       by_cases hti : t = i
       · subst hti; exact absurd (h3.symm.trans h0) hk0
-      · exact ⟨hk0, t, by omega, ht2, h1, h2, h3⟩
+      · exact ⟨hk0, t, by wr_omega, ht2, h1, h2, h3⟩
   · simp only [h0, ↓reduceIte] -- Non-dart run `[i, j)` of `(a, b, kd)` with `kd ∈ {1, 2}`!
-    set j := runEnd2 recs i
+    wr_set j := runEnd2 recs i
     have hgt := runEnd2_gt hi
     have hgb := runEnd2_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0)
-      ((recs.getD i []).getD 2 0 % 3) i (by omega)
-    set a := (recs.getD i []).getD 0 0
-    set b := (recs.getD i []).getD 1 0
-    set kd := (recs.getD i []).getD 2 0 % 3
+      ((recs.getD i []).getD 2 0 % 3) i (by wr_omega)
+    wr_set a := (recs.getD i []).getD 0 0
+    wr_set b := (recs.getD i []).getD 1 0
+    wr_set kd := (recs.getD i []).getD 2 0 % 3
     have hj_def : runEnd2.go recs a b kd i = j := rfl
     rw [hj_def] at hgb
     have hge_ne : ∀ t, j ≤ t → t < recs.length →
@@ -1068,14 +1068,14 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
            (recs.getD t []).getD 2 0 % 3 = kd) := by
       intro t ht1 ht2 hsame
       rcases hgb.2.2.2 with hjeq | hjne
-      · omega
-      · have hjlt : j < recs.length := by omega
+      · wr_omega
+      · have hjlt : j < recs.length := by wr_omega
         have hli := hlex i j hgt.1 hjlt
         by_cases htj : t = j
         · subst htj; exact hjne hsame
-        · have hljt := hlex j t (by omega) ht2
+        · have hljt := hlex j t (by wr_omega) ht2
           unfold Lex2 at hli hljt; rcases hsame with ⟨ha, hb, hk⟩
-          exact hjne ⟨by omega, by omega, by omega⟩
+          exact hjne ⟨by wr_omega, by wr_omega, by wr_omega⟩
     have hcur_next : ∀ (hj : j < recs.length), (recs.getD j []).getD 2 0 % 3 ≠ 0 →
         ∃ rd ∈ recs, rd.getD 0 0 = (recs.getD j []).getD 0 0 ∧
           rd.getD 1 0 = (recs.getD j []).getD 1 0 ∧ rd.getD 2 0 = 3 * curD := by
@@ -1084,7 +1084,7 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
       -- Or `recs[j]` has a DIFFERENT `(a', b')`, which is IMPOSSIBLE because its dart record `rd` would have to lie in `(i, j)`!
       by_cases hsame_ab : (recs.getD j []).getD 0 0 = a ∧ (recs.getD j []).getD 1 0 = b
       · obtain ⟨rd, hrd_m, hrd0, hrd1, hrd_t⟩ := hcur hi h0
-        exact ⟨rd, hrd_m, by omega, by omega, hrd_t⟩
+        exact ⟨rd, hrd_m, by wr_omega, by wr_omega, hrd_t⟩
       · exfalso
         obtain ⟨rd, hrd_m, hrd0, hrd1, hrd_z⟩ := hdart_ex (recs[j]'hj) (List.getElem_mem hj)
           (by rw [← List.getD_eq_getElem _ _ hj]; exact hne_j)
@@ -1093,11 +1093,11 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
         have htd_lt : td < j := by
           by_contra hge; push Not at hge
           by_cases hteq : td = j
-          · subst hteq; rw [List.getD_eq_getElem _ _ hj, hrd_eq] at hne_j; omega
-          · have hl := hlex j td (by omega) htd; rw [hrd_gd, List.getD_eq_getElem _ _ hj] at hl
+          · subst hteq; rw [List.getD_eq_getElem _ _ hj, hrd_eq] at hne_j; wr_omega
+          · have hl := hlex j td (by wr_omega) htd; rw [hrd_gd, List.getD_eq_getElem _ _ hj] at hl
             unfold Lex2 at hl
             rw [← List.getD_eq_getElem recs [] hj] at hrd0 hrd1
-            rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> ((try rw [← List.getD_eq_getElem recs [] hj] at h); omega)
+            rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;> ((try rw [← List.getD_eq_getElem recs [] hj] at h); wr_omega)
         have hli := hlex i j hgt.1 hj
         by_cases hti : td < i
         · have hlti := hlex td i hti hi; rw [hrd_gd] at hlti
@@ -1105,8 +1105,8 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
           unfold Lex2 at hli hlti; apply hsame_ab
           rcases hlti with h1 | ⟨h1, h2⟩ | ⟨h1, h2, _⟩ <;>
           rcases hli with g1 | ⟨g1, g2⟩ | ⟨g1, g2, _⟩ <;>
-            exact ⟨by omega, by omega⟩
-        · have hrun := hgb.2.2.1 td (by omega) htd_lt; rw [hrd_gd] at hrun
+            exact ⟨by wr_omega, by wr_omega⟩
+        · have hrun := hgb.2.2.1 td (by wr_omega) htd_lt; rw [hrd_gd] at hrun
           exact absurd (hrun.2.2.symm.trans hrd_z) h0
     have hno_prev_next : ∀ t < j, ∀ hj : j < recs.length, (recs.getD j []).getD 2 0 % 3 ≠ 0 →
         ¬ ((recs.getD t []).getD 0 0 = (recs.getD j []).getD 0 0 ∧
@@ -1116,16 +1116,16 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
       have hne_j := hge_ne j le_rfl hj
       by_cases hti : t < i
       · have hlti := hlex t i hti hi; have hlij := hlex i j hgt.1 hj
-        unfold Lex2 at hlti hlij; apply hne_j; exact ⟨by omega, by omega, by omega⟩
-      · have hrun := hgb.2.2.1 t (by omega) ht; apply hne_j; exact ⟨by omega, by omega, by omega⟩
-    have _ : recs.length - j < recs.length - i := by omega
+        unfold Lex2 at hlti hlij; apply hne_j; exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+      · have hrun := hgb.2.2.1 t (by wr_omega) ht; apply hne_j; exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
+    have _ : recs.length - j < recs.length - i := by wr_omega
     obtain ⟨ih_len, ih_nd, ih_mem, ih_get⟩ :=
       scanCells2_char (origV := origV) (origE := origE) (V := V) (E := E) hpw hdart_ex j curD hgt.2 hcur_next hno_prev_next
     have hslice_iff : ∀ r, r ∈ listSlice recs i j ↔
         r ∈ recs ∧ r.getD 0 0 = a ∧ r.getD 1 0 = b ∧ r.getD 2 0 % 3 = kd := by
       intro r; constructor
       · intro hr
-        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by omega) hgt.2).mp hr
+        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by wr_omega) hgt.2).mp hr
         have hmt := hgb.2.2.1 t ht1 ht2; rw [List.getD_eq_getElem _ _ ht_lt] at hmt
         exact ⟨List.getElem_mem ht_lt, hmt⟩
       · rintro ⟨hrm, h1, h2, h3⟩
@@ -1136,7 +1136,7 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
         have ht2 : t < j := by
           by_contra hge; push Not at hge
           apply hge_ne t hge ht_lt; rw [List.getD_eq_getElem _ _ ht_lt]; exact ⟨h1, h2, h3⟩
-        exact (mem_listSlice_iff (by omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
+        exact (mem_listSlice_iff (by wr_omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
     have hnot_in_tl : (a, b, kd) ∉ scanKeys2 recs j := by
       intro hm; obtain ⟨_, t, ht1, ht2, h1, h2, h3⟩ := (ih_mem (a, b, kd)).mp hm
       exact hge_ne t ht1 ht2 ⟨h1, h2, h3⟩
@@ -1146,12 +1146,12 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
       constructor
       · rintro (rfl | ⟨hk0, t, ht1, ht2, hm⟩)
         · exact ⟨h0, i, le_rfl, hi, rfl, rfl, rfl⟩
-        · exact ⟨hk0, t, by omega, ht2, hm⟩
+        · exact ⟨hk0, t, by wr_omega, ht2, hm⟩
       · rintro ⟨hk0, t, ht1, ht2, h1, h2, h3⟩
         by_cases htj : t < j
         · left; have hrun := hgb.2.2.1 t ht1 htj; dsimp only [a, b, kd] at hrun
-          exact Prod.ext (by dsimp only; omega) (Prod.ext (by dsimp only; omega) (by dsimp only; omega))
-        · right; exact ⟨hk0, t, by omega, ht2, h1, h2, h3⟩
+          exact Prod.ext (by dsimp only; wr_omega) (Prod.ext (by dsimp only; wr_omega) (by dsimp only; wr_omega))
+        · right; exact ⟨hk0, t, by wr_omega, ht2, h1, h2, h3⟩
     · intro idx hidx hidxk
       cases idx with
       | zero =>
@@ -1206,7 +1206,7 @@ private theorem scanCells2_char {origV origE : List ℕ} {V E : ℕ → List ℕ
             exact ⟨r.getD 2 0 / 3, ⟨r, (hslice_iff r).mpr ⟨hrm, h1, h2, h3.trans hkd2.symm⟩, rfl⟩, rfl⟩
       | succ idx' =>
         simp only [List.getElem_cons_succ]
-        exact ih_get idx' (by simp at hidx; omega) (by simp at hidxk; omega)
+        exact ih_get idx' (by simp at hidx; wr_omega) (by simp at hidxk; wr_omega)
 termination_by recs.length - i
 
 /-- Full characterization of `scanCells10` paired with `scanKeys10`. -/
@@ -1240,29 +1240,29 @@ private theorem scanCells10_char {origV origE : List ℕ} {V E : ℕ → List �
           e = origE.getD (r.getD 1 0 / 3) 0)) := by
   have hpw_idx := List.pairwise_iff_getElem.mp hpw
   have hlex : ∀ t₁ t₂, t₁ < t₂ → t₂ < recs.length → Lex10 (recs.getD t₁ []) (recs.getD t₂ []) := fun t₁ t₂ h12 h2 => by
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by omega) h2 h12
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ h2]; exact hpw_idx t₁ t₂ (by wr_omega) h2 h12
   unfold scanCells10 scanKeys10
   by_cases hi : i < recs.length
   · simp only [hi, ↓reduceDIte]
-    set j := runEnd10 recs i
+    wr_set j := runEnd10 recs i
     have hgt := runEnd10_gt hi
-    have hgb := runEnd10_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0 % 3) i (by omega)
-    set u := (recs.getD i []).getD 0 0
-    set kd := (recs.getD i []).getD 1 0 % 3
+    have hgb := runEnd10_go_bounds recs ((recs.getD i []).getD 0 0) ((recs.getD i []).getD 1 0 % 3) i (by wr_omega)
+    wr_set u := (recs.getD i []).getD 0 0
+    wr_set kd := (recs.getD i []).getD 1 0 % 3
     have hj_def : runEnd10.go recs u kd i = j := rfl
     rw [hj_def] at hgb
     have hge_ne : ∀ t, j ≤ t → t < recs.length →
         ¬ ((recs.getD t []).getD 0 0 = u ∧ (recs.getD t []).getD 1 0 % 3 = kd) := by
       intro t ht1 ht2 hsame
       rcases hgb.2.2.2 with hjeq | hjne
-      · omega
-      · have hjlt : j < recs.length := by omega
+      · wr_omega
+      · have hjlt : j < recs.length := by wr_omega
         have hli := hlex i j hgt.1 hjlt
         by_cases htj : t = j
         · subst htj; exact hjne hsame
-        · have hljt := hlex j t (by omega) ht2
+        · have hljt := hlex j t (by wr_omega) ht2
           unfold Lex10 at hli hljt; rcases hsame with ⟨hu, hk⟩
-          exact hjne ⟨by omega, by omega⟩
+          exact hjne ⟨by wr_omega, by wr_omega⟩
     have hno_prev_next : ∀ t < j, ∀ hj : j < recs.length,
         ¬ ((recs.getD t []).getD 0 0 = (recs.getD j []).getD 0 0 ∧
            (recs.getD t []).getD 1 0 % 3 = (recs.getD j []).getD 1 0 % 3) := by
@@ -1270,16 +1270,16 @@ private theorem scanCells10_char {origV origE : List ℕ} {V E : ℕ → List �
       have hne_j := hge_ne j le_rfl hj
       by_cases hti : t < i
       · have hlti := hlex t i hti hi; have hlij := hlex i j hgt.1 hj
-        unfold Lex10 at hlti hlij; apply hne_j; exact ⟨by omega, by omega⟩
-      · have hrun := hgb.2.2.1 t (by omega) ht; apply hne_j; exact ⟨by omega, by omega⟩
-    have _ : recs.length - j < recs.length - i := by omega
+        unfold Lex10 at hlti hlij; apply hne_j; exact ⟨by wr_omega, by wr_omega⟩
+      · have hrun := hgb.2.2.1 t (by wr_omega) ht; apply hne_j; exact ⟨by wr_omega, by wr_omega⟩
+    have _ : recs.length - j < recs.length - i := by wr_omega
     obtain ⟨ih_len, ih_nd, ih_mem, ih_get⟩ :=
       scanCells10_char (origV := origV) (origE := origE) (V := V) (E := E) hpw j hgt.2 hno_prev_next
     have hslice_iff : ∀ r, r ∈ listSlice recs i j ↔
         r ∈ recs ∧ r.getD 0 0 = u ∧ r.getD 1 0 % 3 = kd := by
       intro r; constructor
       · intro hr
-        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by omega) hgt.2).mp hr
+        obtain ⟨t, ht1, ht2, ht_lt, rfl⟩ := (mem_listSlice_iff (by wr_omega) hgt.2).mp hr
         have hmt := hgb.2.2.1 t ht1 ht2; rw [List.getD_eq_getElem _ _ ht_lt] at hmt
         exact ⟨List.getElem_mem ht_lt, hmt⟩
       · rintro ⟨hrm, h1, h2⟩
@@ -1290,7 +1290,7 @@ private theorem scanCells10_char {origV origE : List ℕ} {V E : ℕ → List �
         have ht2 : t < j := by
           by_contra hge; push Not at hge
           apply hge_ne t hge ht_lt; rw [List.getD_eq_getElem _ _ ht_lt]; exact ⟨h1, h2⟩
-        exact (mem_listSlice_iff (by omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
+        exact (mem_listSlice_iff (by wr_omega) hgt.2).mpr ⟨t, ht1, ht2, ht_lt, rfl⟩
     have hnot_in_tl : (u, kd) ∉ scanKeys10 recs j := by
       intro hm; obtain ⟨t, ht1, ht2, h1, h2⟩ := (ih_mem (u, kd)).mp hm
       exact hge_ne t ht1 ht2 ⟨h1, h2⟩
@@ -1300,12 +1300,12 @@ private theorem scanCells10_char {origV origE : List ℕ} {V E : ℕ → List �
       constructor
       · rintro (rfl | ⟨t, ht1, ht2, hm⟩)
         · exact ⟨i, le_rfl, hi, rfl, rfl⟩
-        · exact ⟨t, by omega, ht2, hm⟩
+        · exact ⟨t, by wr_omega, ht2, hm⟩
       · rintro ⟨t, ht1, ht2, h1, h2⟩
         by_cases htj : t < j
         · left; have hrun := hgb.2.2.1 t ht1 htj; dsimp only [u, kd] at hrun
-          exact Prod.ext (by omega) (by omega)
-        · right; exact ⟨t, by omega, ht2, h1, h2⟩
+          exact Prod.ext (by wr_omega) (by wr_omega)
+        · right; exact ⟨t, by wr_omega, ht2, h1, h2⟩
     · intro idx hidx hidxk
       cases idx with
       | zero =>
@@ -1372,9 +1372,9 @@ private theorem scanCells10_char {origV origE : List ℕ} {V E : ℕ → List �
             exact ⟨r.getD 1 0 / 3, ⟨r, (hslice_iff r).mpr ⟨hrm, h1, h2.trans hkd2.symm⟩, rfl⟩, rfl⟩
       | succ idx' =>
         simp only [List.getElem_cons_succ]
-        exact ih_get idx' (by simp at hidx; omega) (by simp at hidxk; omega)
+        exact ih_get idx' (by simp at hidx; wr_omega) (by simp at hidxk; wr_omega)
   · simp only [hi, ↓reduceDIte]
-    refine ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨t, h1, h2, _⟩ => by omega⟩,
+    refine ⟨rfl, List.nodup_nil, fun k => ⟨by simp, fun ⟨t, h1, h2, _⟩ => by wr_omega⟩,
       fun _ hidx _ => by simp at hidx⟩
 termination_by recs.length - i
 
@@ -1414,25 +1414,25 @@ theorem sort3_eq_iff_toFinset {a b c x y z : ℕ}
     rw [hx_set, Finset.card_insert_of_notMem (by simp [hxy, hzx.symm]),
       Finset.card_insert_of_notMem (by simp [hyz]), Finset.card_singleton]
   have ha_lt01 : a0 < a1 := by
-    by_contra h; have heq : a0 = a1 := by omega
+    by_contra h; have heq : a0 = a1 := by wr_omega
     subst heq; have hle : ({a0, a0, a2} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
+    wr_omega
   have ha_lt12 : a1 < a2 := by
-    by_contra h; have heq : a1 = a2 := by omega
+    by_contra h; have heq : a1 = a2 := by wr_omega
     subst heq; have hle : ({a0, a1, a1} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
+    wr_omega
   have hx_lt01 : x0 < x1 := by
-    by_contra h; have heq : x0 = x1 := by omega
+    by_contra h; have heq : x0 = x1 := by wr_omega
     subst heq; have hle : ({x0, x0, x2} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
+    wr_omega
   have hx_lt12 : x1 < x2 := by
-    by_contra h; have heq : x1 = x2 := by omega
+    by_contra h; have heq : x1 = x2 := by wr_omega
     subst heq; have hle : ({x0, x1, x1} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
+    wr_omega
   constructor
   · intro heq; injection heq with h0 htl; injection htl with h1 htl; injection htl with h2 _
     rw [← ha_set, ← hx_set, h0, h1, h2]
@@ -1443,7 +1443,7 @@ theorem sort3_eq_iff_toFinset {a b c x y z : ℕ}
     have ha2m : a2 ∈ ({x0, x1, x2} : Finset ℕ) := hset' ▸ by simp
     simp only [Finset.mem_insert, Finset.mem_singleton] at ha0m ha1m ha2m
     rcases ha0m with rfl | rfl | rfl <;> rcases ha1m with rfl | rfl | rfl <;>
-      rcases ha2m with rfl | rfl | rfl <;> first | rfl | omega
+      rcases ha2m with rfl | rfl | rfl <;> first | rfl | wr_omega
 
 private theorem sort3_eq_triple {s0 s1 s2 a b c : ℕ} :
     sort3 a b c = [s0, s1, s2] ↔
@@ -1464,7 +1464,7 @@ private theorem sort3_eq_triple {s0 s1 s2 a b c : ℕ} :
 
 theorem sort3_self {a b c : ℕ} (h01 : a ≤ b) (h12 : b ≤ c) :
     sort3 a b c = [a, b, c] := by
-  unfold sort3; dsimp only; split_ifs <;> first | rfl | omega
+  unfold sort3; dsimp only; split_ifs <;> first | rfl | wr_omega
 
 private theorem sort3_eq_of_set_eq {a b c s0 s1 s2 : ℕ} (h01 : s0 ≤ s1) (h12 : s1 ≤ s2)
     (hab : a ≠ b) (hbc : b ≠ c) (hca : c ≠ a)
@@ -1477,13 +1477,13 @@ private theorem sort3_eq_of_set_eq {a b c s0 s1 s2 : ℕ} (h01 : s0 ≤ s1) (h12
     intro h; subst h
     have : ({s0, s0, s2} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_idem]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
+    wr_omega
   have hs12 : s1 ≠ s2 := by
     intro h; subst h
     have : ({s0, s1, s1} : Finset ℕ).card ≤ 2 := by
       rw [Finset.insert_eq_of_mem (Finset.mem_singleton_self _)]; exact (Finset.card_insert_le ..).trans (by simp)
-    omega
-  have hs20 : s2 ≠ s0 := by omega
+    wr_omega
+  have hs20 : s2 ≠ s0 := by wr_omega
   rw [← sort3_self h01 h12]
   exact (sort3_eq_iff_toFinset hab hbc hca hs01 hs12 hs20).mpr hset
 
@@ -1595,7 +1595,7 @@ theorem cells_ok_of_classification {S : Society} (hS : S.IsValid) {B : Finset �
           · exact h1nb h1B
           · exact h2nb h2B
         · obtain ⟨_, hsym⟩ := (hta'.2.2 e).mp hj; rwa [hsym]
-      · set N_s := omittedCompNbrs S.graph B (S.graph.edge ⟨e, he⟩).2
+      · wr_set N_s := omittedCompNbrs S.graph B (S.graph.edge ⟨e, he⟩).2
         obtain ⟨i, hi_cg, hi_uniq⟩ := hraw_comp N_s ⟨_, he_lt.2, h2B, rfl⟩
         refine ⟨i, (hi_cg.2.2 e).mpr ⟨he, Or.inr ⟨h2B, rfl⟩⟩, fun j hj => hi_uniq j ?_⟩
         rcases hraw_cls _ (List.getElem_mem j.2) with ⟨N_s', _, hcg'⟩ | ⟨e', ⟨j0, h1B', h2B', heq'⟩, hta'⟩
@@ -1605,7 +1605,7 @@ theorem cells_ok_of_classification {S : Society} (hS : S.IsValid) {B : Finset �
         · exfalso; obtain ⟨_, hsym⟩ := (hta'.2.2 e).mp hj
           have : (S.graph.edge ⟨e, he⟩).2 ∈ e' := hsym ▸ Sym2.mem_mk_right ..
           rw [← heq', Sym2.mem_iff] at this; rcases this with h | h <;> exact h2B (h ▸ by assumption)
-    · set N_s := omittedCompNbrs S.graph B (S.graph.edge ⟨e, he⟩).1
+    · wr_set N_s := omittedCompNbrs S.graph B (S.graph.edge ⟨e, he⟩).1
       obtain ⟨i, hi_cg, hi_uniq⟩ := hraw_comp N_s ⟨_, he_lt.1, h1B, rfl⟩
       refine ⟨i, (hi_cg.2.2 e).mpr ⟨he, Or.inl ⟨h1B, rfl⟩⟩, fun j hj => hi_uniq j ?_⟩
       rcases hraw_cls _ (List.getElem_mem j.2) with ⟨N_s', _, hcg'⟩ | ⟨e', ⟨j0, h1B', h2B', heq'⟩, hta'⟩
@@ -1671,8 +1671,8 @@ structure DiskGroupSetup (S : Society) (B : Finset ℕ) (numC : ℕ) (L : List �
   hd_0 : d_0 < 2 * P_0.m
   hf_out0 :
     let f_out0 : Fin P_0.toMap.F :=
-      if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-      else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+      if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+      else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
     P_0.toMap.faceLength f_out0 = S.sites.length ∧
     ∀ i : Fin S.sites.length,
       origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i]
@@ -1699,7 +1699,7 @@ structure DiskGroupSetup (S : Society) (B : Finset ℕ) (numC : ℕ) (L : List �
   hrecs10_keys : ∀ r ∈ recs10Raw numC N embR C_B, r.getD 0 0 < origV.length
   hrecs10_perm : r10S.Perm (recs10Raw numC N embR C_B)
   htri_corners_nd : ∀ z (hz : z < 2 * P_0.m),
-    P_0.toMap.faceLength ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ = 3 →
+    P_0.toMap.faceLength ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ = 3 →
     P_0.origin z ≠ P_0.origin (evenFaceNext P_0 z) ∧
     P_0.origin (evenFaceNext P_0 z) ≠ P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z)) ∧
     P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z)) ≠ P_0.origin z
@@ -1777,10 +1777,10 @@ structure DiskGroupSetup (S : Society) (B : Finset ℕ) (numC : ℕ) (L : List �
       [r.getD 0 0, r.getD 1 0, r.getD 2 0]
   hdec3_ev : ∀ rf ∈ r3S, ∀ z, rf.getD 3 0 = 2 * z →
     ∃ hz : z < 2 * P_0.m,
-      let f_T : Fin P_0.toMap.F := ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩
+      let f_T : Fin P_0.toMap.F := ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_T = 3 ∧ ¬ P_0.toMap.SameFace f_out0 f_T ∧
       sort3 (P_0.origin z) (P_0.origin (evenFaceNext P_0 z))
         (P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z))) = [rf.getD 0 0, rf.getD 1 0, rf.getD 2 0]
@@ -1835,8 +1835,8 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     {isEven : Bool} {d_0 : ℕ} (hd_0 : d_0 < 2 * P_0.m)
     (hf_out0 :
       let f_out0 : Fin P_0.toMap.F :=
-        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+        if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+        else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
       P_0.toMap.faceLength f_out0 = S.sites.length ∧
       ∀ i : Fin S.sites.length,
         origV.getD (P_0.origin ((P_0.toMap.faceStep^[i.1] f_out0).1 / 2)) 0 = S.sites[i]) :
@@ -1853,8 +1853,8 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       r3S r2S r10S (scanKeys3 r3S 0) (scanKeys2 r2S 0) (scanKeys10 r10S 0)
       (Wram.subNewId (fun v => decide (M_B.getD v 0 ≠ 0))) := by
   intro nB V E isOutArr triRecs plan r3S r2S r10S
-  set vOld : ℕ → ℕ := fun i => origV.getD i 0
-  set vNew : ℕ → ℕ := Wram.subNewId (fun v => decide (M_B.getD v 0 ≠ 0))
+  wr_set vOld : ℕ → ℕ := fun i => origV.getD i 0
+  wr_set vNew : ℕ → ℕ := Wram.subNewId (fun v => decide (M_B.getD v 0 ≠ 0))
   have hP_iff : ∀ v, v ∈ B ↔ v < S.graph.n ∧ M_B.getD v 0 ≠ 0 := by
     intro v; have : v ∈ (B : Set ℕ) ↔ v ∈ Wram.markSet M_B := by rw [hMB_set]
     simpa [Wram.markSet, hMB_len] using this
@@ -1873,9 +1873,9 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     dsimp only [vNew, vOld, nB]; rw [horigV]
     exact ⟨Wram.subNewId_lt hv (by simpa using hM), Wram.subOrigV_getD_subNewId hv (by simpa using hM)⟩
   have hnB_pos : 0 < nB := by
-    have h0 : 0 < S.sites.length := by omega
+    have h0 : 0 < S.sites.length := by wr_omega
     have hv0 : S.sites[0]'h0 ∈ B := hB.1 (List.mem_toFinset.mpr (List.getElem_mem h0))
-    have := (hvOld_vNew _ hv0).1; omega
+    have := (hvOld_vNew _ hv0).1; wr_omega
   have hembR_eq : ∀ v ∈ B, embR.getD v 0 = vNew v := fun v hvB => by
     obtain ⟨hvn, hvo⟩ := hvOld_vNew v hvB
     have hnd : origV.Nodup := horigV ▸ Wram.subOrigV_nodup ..
@@ -1890,7 +1890,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     have hEq := omittedCompNbrs_eq_N_toFinset hS.1 hComp hw hwB
     rw [hLw] at hEq
     have hnd := (hComp.2.2.2.2.2.2.2 c hc).1
-    rw [hEq, List.toFinset_card_of_nodup hnd] at hcard; omega
+    rw [hEq, List.toFinset_card_of_nodup hnd] at hcard; wr_omega
   have hNc_sub_B : ∀ c < numC, ∀ x ∈ N c, x ∈ B := fun c hc x hx =>
     (((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx).2.1
   -- Key `< nB` bounds for all three radix-sort passes:
@@ -1904,14 +1904,14 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       rcases hx with rfl | rfl | rfl
       · dsimp only [nB]; rw [← hP0_n]; exact P_0.origin_lt hP0 hz
       · have h1 := toMap_faceStep_iterate_even hP0 hz 1
-        have hf1 : (P_0.toMap.faceStep ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩).1 / 2 = evenFaceNext P_0 z := by
-          have : P_0.toMap.faceStep ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ =
-              P_0.toMap.faceStep^[1] ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ := rfl
-          rw [this, h1]; dsimp; omega
+        have hf1 : (P_0.toMap.faceStep ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 = evenFaceNext P_0 z := by
+          have : P_0.toMap.faceStep ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ =
+              P_0.toMap.faceStep^[1] ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ := rfl
+          rw [this, h1]; dsimp; wr_omega
         rw [hf1]; dsimp only [nB]; rw [← hP0_n]; exact P_0.origin_lt hP0 (evenFaceNext_lt hP0 hz)
       · have h2 := toMap_faceStep_iterate_even hP0 hz 2
-        have hf2 : (P_0.toMap.faceStep^[2] ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩).1 / 2 =
-            evenFaceNext P_0 (evenFaceNext P_0 z) := by rw [h2]; dsimp; omega
+        have hf2 : (P_0.toMap.faceStep^[2] ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 =
+            evenFaceNext P_0 (evenFaceNext P_0 z) := by rw [h2]; dsimp; wr_omega
         rw [hf2]; dsimp only [nB]; rw [← hP0_n]; exact P_0.origin_lt hP0 (evenFaceNext_lt hP0 (evenFaceNext_lt hP0 hz))
     subst hr_eq
     refine ⟨hlt_s s0 (by simp), hlt_s s1 (by simp), hlt_s s2 (by simp), by simp⟩
@@ -1923,7 +1923,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h3
       · simp only [List.mem_singleton] at hr_c; subst hr_c
         have hlt_x : ∀ k < 3, embR.getD ((N c).getD k 0) 0 < nB := fun k hk => by
-          have hm : (N c).getD k 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm : (N c).getD k 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           have hB' := hNc_sub_B c hc _ hm
           rw [hembR_eq _ hB']; exact (hvOld_vNew _ hB').1
         have hlen3 := length_sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
@@ -1931,13 +1931,13 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         have hlt_s : ∀ x ∈ sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
             (embR.getD ((N c).getD 2 0) 0), x < nB := fun x hx => by
           rcases sort3_mem_set hx with rfl | rfl | rfl
-          · exact hlt_x 0 (by omega)
-          · exact hlt_x 1 (by omega)
-          · exact hlt_x 2 (by omega)
+          · exact hlt_x 0 (by wr_omega)
+          · exact hlt_x 1 (by wr_omega)
+          · exact hlt_x 2 (by wr_omega)
         refine ⟨?_, ?_, ?_⟩
-        · rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; exact hlt_s _ (List.getElem_mem _)
-        · rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; exact hlt_s _ (List.getElem_mem _)
-        · rw [List.getD_append _ _ _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]; exact hlt_s _ (List.getElem_mem _)
+        · rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; exact hlt_s _ (List.getElem_mem _)
+        · rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; exact hlt_s _ (List.getElem_mem _)
+        · rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; exact hlt_s _ (List.getElem_mem _)
       · simp at hr_c
   have hrecs3_perm : (recs3Sorted nB triRecs numC N embR).Perm (recs3Raw triRecs numC N embR) := by
     have p2 := countSortList_perm (B := nB) (kf := 2) (fun r hr => (hrecs3_keys r hr).2.2)
@@ -1962,14 +1962,14 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h2l hba
         · simp only [List.mem_singleton] at hr_c; subst hr_c
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           rw [List.getD_cons_zero, List.getD_cons_succ, List.getD_cons_zero,
             hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1)]
           exact ⟨(hvOld_vNew _ (hNc_sub_B c hc _ hm1)).1, (hvOld_vNew _ (hNc_sub_B c hc _ hm0)).1⟩
         · simp only [List.mem_singleton] at hr_c; subst hr_c
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           rw [List.getD_cons_zero, List.getD_cons_succ, List.getD_cons_zero,
             hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1)]
           exact ⟨(hvOld_vNew _ (hNc_sub_B c hc _ hm0)).1, (hvOld_vNew _ (hNc_sub_B c hc _ hm1)).1⟩
@@ -1997,7 +1997,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       · simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨c, hc, hr_c⟩ := h1; split_ifs at hr_c with h1l
         · simp only [List.mem_singleton] at hr_c; subst hr_c
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           rw [List.getD_cons_zero, hembR_eq _ (hNc_sub_B c hc _ hm0)]
           exact (hvOld_vNew _ (hNc_sub_B c hc _ hm0)).1
         · simp at hr_c
@@ -2056,28 +2056,28 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       congr 1; simp only [List.getD_eq_getElem origE 0 hj']
   -- Helper: distinctness of the 3 corners of any length-3 face in `P_0` (since `P_0` is loopless).
   have htri_corners_nd : ∀ z (hz : z < 2 * P_0.m),
-      P_0.toMap.faceLength ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ = 3 →
+      P_0.toMap.faceLength ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ = 3 →
       let z1 := evenFaceNext P_0 z; let z2 := evenFaceNext P_0 z1
       P_0.origin z ≠ P_0.origin z1 ∧ P_0.origin z1 ≠ P_0.origin z2 ∧ P_0.origin z2 ≠ P_0.origin z := by
     intro z hz hfl3 z1 z2
     have hne : ∀ x (hx : x < 2 * P_0.m), P_0.origin x ≠ P_0.origin (evenFaceNext P_0 x) := fun x hx => by
-      have hll := (hP0_edge (x / 2) (by omega)).1
+      have hll := (hP0_edge (x / 2) (by wr_omega)).1
       have horg : P_0.origin (evenFaceNext P_0 x) = P_0.origin (twin x) :=
         P_0.nextDart_origin hP0 (twin_lt hx)
       rw [horg]; unfold PosRot.origin twin; rcases Nat.mod_two_eq_zero_or_one x with hm | hm
-      · simp only [hm, show (x + 1) % 2 = 1 by omega, show (x + 1) / 2 = x / 2 by omega, ↓reduceIte,
+      · simp only [hm, show (x + 1) % 2 = 1 by wr_omega, show (x + 1) / 2 = x / 2 by wr_omega, ↓reduceIte,
           show (1 : ℕ) ≠ 0 by decide]
         exact hll
-      · simp only [hm, show (x - 1) % 2 = 0 by omega, show (x - 1) / 2 = x / 2 by omega, ↓reduceIte,
+      · simp only [hm, show (x - 1) % 2 = 0 by wr_omega, show (x - 1) / 2 = x / 2 by wr_omega, ↓reduceIte,
           show (1 : ℕ) ≠ 0 by decide]
         exact hll.symm
     have hz1 := evenFaceNext_lt hP0 hz; have hz2 := evenFaceNext_lt hP0 hz1
     have h3eq : evenFaceNext P_0 z2 = z := by
-      have hfix : P_0.toMap.faceStep^[3] ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ =
-          ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩ := by rw [← hfl3]; exact Function.iterate_minimalPeriod
+      have hfix : P_0.toMap.faceStep^[3] ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ =
+          ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩ := by rw [← hfl3]; exact Function.iterate_minimalPeriod
       rw [toMap_faceStep_iterate_even hP0 hz 3] at hfix
       have hval := congrArg Fin.val hfix; dsimp only [z2, z1]
-      change 2 * evenFaceNext P_0 (evenFaceNext P_0 (evenFaceNext P_0 z)) = 2 * z at hval; omega
+      change 2 * evenFaceNext P_0 (evenFaceNext P_0 (evenFaceNext P_0 z)) = 2 * z at hval; wr_omega
     exact ⟨hne z hz, hne z1 hz1, by rw [← h3eq]; exact hne z2 hz2⟩
   -- Every 3-terminal component record in `recs3Sorted` has a matching triangular-face record in
   -- `triRecs`!
@@ -2088,24 +2088,24 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     intro r hr hodd
     rw [hrecs3_perm.mem_iff] at hr
     rcases List.mem_append.mp hr with h1 | h2
-    · exfalso; have := (htri_keys r h1).2.2.2; omega
+    · exfalso; have := (htri_keys r h1).2.2.2; wr_omega
     · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h3
       · simp only [List.mem_singleton] at hr_c; subst hr_c
-        set x0 := (N c).getD 0 0; set x1 := (N c).getD 1 0; set x2 := (N c).getD 2 0
-        have hm0 : x0 ∈ N c := by dsimp only [x0]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm1 : x1 ∈ N c := by dsimp only [x1]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm2 : x2 ∈ N c := by dsimp only [x2]; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+        wr_set x0 := (N c).getD 0 0; wr_set x1 := (N c).getD 1 0; wr_set x2 := (N c).getD 2 0
+        have hm0 : x0 ∈ N c := by dsimp only [x0]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm1 : x1 ∈ N c := by dsimp only [x1]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm2 : x2 ∈ N c := by dsimp only [x2]; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have hnd := (hComp.2.2.2.2.2.2.2 c hc).1
         have h01 : x0 ≠ x1 := fun h => by
-          dsimp only [x0, x1] at h; rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-          have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+          dsimp only [x0, x1] at h; rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+          have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
         have h12 : x1 ≠ x2 := fun h => by
-          dsimp only [x1, x2] at h; rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-          have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+          dsimp only [x1, x2] at h; rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+          have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
         have h20 : x2 ≠ x0 := fun h => by
-          dsimp only [x2, x0] at h; rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-          have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+          dsimp only [x2, x0] at h; rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+          have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
         have hx0B := hNc_sub_B c hc x0 hm0; have hx1B := hNc_sub_B c hc x1 hm1; have hx2B := hNc_sub_B c hc x2 hm2
         obtain ⟨zT, hzT, hfl3, hnot_out, _, hlabs_set⟩ :=
           diskTestGraph_triple_faces hS hΩ4 hB hvOld_mem hvNew_vOld hvOld_vNew hP0 hCl0 hχ0 hP0_n
@@ -2116,16 +2116,16 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         obtain ⟨s0, s1, s2, z_min, hz_min, hrf_m, _, hset_s⟩ := htri_props.2 zT hzT hfl3 hnot_out
         obtain ⟨s0', s1', s2', z', _, hrf_eq', hs01', hs12', _, _, _⟩ := htri_props.1 _ hrf_m
         injection hrf_eq' with hs0e htl; injection htl with hs1e htl; injection htl with hs2e _
-        have hs01 : s0 ≤ s1 := by omega
-        have hs12 : s1 ≤ s2 := by omega
-        have hstep1 : (P_0.toMap.faceStep ⟨2 * zT, by dsimp [PosRot.toMap]; omega⟩).1 / 2 = evenFaceNext P_0 zT := by
+        have hs01 : s0 ≤ s1 := by wr_omega
+        have hs12 : s1 ≤ s2 := by wr_omega
+        have hstep1 : (P_0.toMap.faceStep ⟨2 * zT, by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 = evenFaceNext P_0 zT := by
           have h1 := toMap_faceStep_iterate_even hP0 hzT 1
-          have : P_0.toMap.faceStep ⟨2 * zT, by dsimp [PosRot.toMap]; omega⟩ =
-              P_0.toMap.faceStep^[1] ⟨2 * zT, by dsimp [PosRot.toMap]; omega⟩ := rfl
-          rw [this, h1]; dsimp; omega
-        have hstep2 : (P_0.toMap.faceStep^[2] ⟨2 * zT, by dsimp [PosRot.toMap]; omega⟩).1 / 2 =
+          have : P_0.toMap.faceStep ⟨2 * zT, by dsimp [PosRot.toMap]; wr_omega⟩ =
+              P_0.toMap.faceStep^[1] ⟨2 * zT, by dsimp [PosRot.toMap]; wr_omega⟩ := rfl
+          rw [this, h1]; dsimp; wr_omega
+        have hstep2 : (P_0.toMap.faceStep^[2] ⟨2 * zT, by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 =
             evenFaceNext P_0 (evenFaceNext P_0 zT) := by
-          rw [toMap_faceStep_iterate_even hP0 hzT 2]; dsimp; omega
+          rw [toMap_faceStep_iterate_even hP0 hzT 2]; dsimp; wr_omega
         rw [hstep1, hstep2] at hset_s hlabs_set
         have ho0 : P_0.origin zT < nB := by dsimp only [nB]; rw [← hP0_n]; exact P_0.origin_lt hP0 hzT
         have ho1 : P_0.origin (evenFaceNext P_0 zT) < nB := by
@@ -2174,28 +2174,28 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h2l hba
         · simp only [List.mem_singleton] at hr_c; subst hr_c
           simp only [List.getD_cons_zero, List.getD_cons_succ]
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           have h0B := hNc_sub_B c hc _ hm0; have h1B := hNc_sub_B c hc _ hm1
           rw [hembR_eq _ h0B, hembR_eq _ h1B] at hba ⊢
           have hne : (N c).getD 1 0 ≠ (N c).getD 0 0 := fun h => by
-            have := congrArg vNew h; omega
+            have := congrArg vNew h; wr_omega
           exact hmk_dart _ _ (hvOld_vNew _ h1B).1 (hvOld_vNew _ h0B).1 hba
             (by rw [(hvOld_vNew _ h1B).2, (hvOld_vNew _ h0B).2]; exact hNc_torso_adj c hc _ hm1 _ hm0 hne)
         · simp only [List.mem_singleton] at hr_c; subst hr_c
           simp only [List.getD_cons_zero, List.getD_cons_succ]
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           have h0B := hNc_sub_B c hc _ hm0; have h1B := hNc_sub_B c hc _ hm1
           have hnd := (hComp.2.2.2.2.2.2.2 c hc).1
           have hne : (N c).getD 0 0 ≠ (N c).getD 1 0 := fun h => by
-            rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h
-            have := (List.Nodup.getElem_inj_iff hnd).mp h; omega
+            rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h
+            have := (List.Nodup.getElem_inj_iff hnd).mp h; wr_omega
           rw [hembR_eq _ h0B, hembR_eq _ h1B] at hba ⊢
           have hlt : vNew ((N c).getD 0 0) < vNew ((N c).getD 1 0) := by
             have hne' : vNew ((N c).getD 0 0) ≠ vNew ((N c).getD 1 0) := fun h =>
               hne (by rw [← (hvOld_vNew _ h0B).2, ← (hvOld_vNew _ h1B).2, h])
-            omega
+            wr_omega
           exact hmk_dart _ _ (hvOld_vNew _ h0B).1 (hvOld_vNew _ h1B).1 hlt
             (by rw [(hvOld_vNew _ h0B).2, (hvOld_vNew _ h1B).2]; exact hNc_torso_adj c hc _ hm0 _ hm1 hne)
         · simp at hr_c
@@ -2209,7 +2209,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         have hlt1 := (hvOld_vNew _ h1B).1; have hlt2 := (hvOld_vNew _ h2B).1
         rw [he1, he2] at hlt ⊢
         have hne : (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 ≠ (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 := fun h => by
-          have := congrArg vNew h; omega
+          have := congrArg vNew h; wr_omega
         have hadj : (S.graph.torso B).Adj (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2
             (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 :=
           ⟨hne, h2B, h1B, Or.inl ⟨hne, S.graph.edge ⟨origE.getD j 0, hjOrig⟩, List.getElem_mem hjOrig, Or.inr ⟨rfl, rfl⟩⟩⟩
@@ -2218,9 +2218,9 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         simp only [List.getD_cons_zero, List.getD_cons_succ]
         have hlt1 := (hvOld_vNew _ h1B).1; have hlt2 := (hvOld_vNew _ h2B).1
         rw [he1, he2] at heq hlt ⊢
-        have hlt' : vNew (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 < vNew (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 := by omega
+        have hlt' : vNew (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 < vNew (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 := by wr_omega
         have hne : (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 ≠ (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 := fun h => by
-          have := congrArg vNew h; omega
+          have := congrArg vNew h; wr_omega
         have hadj : (S.graph.torso B).Adj (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1
             (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 :=
           ⟨hne, h1B, h2B, Or.inl ⟨hne, S.graph.edge ⟨origE.getD j 0, hjOrig⟩, List.getElem_mem hjOrig, Or.inl ⟨rfl, rfl⟩⟩⟩
@@ -2239,14 +2239,14 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         (by rw [← List.getD_eq_getElem _ _ hi]; exact hodd0)
     obtain ⟨tf, htf, hrf_eq⟩ := List.mem_iff_getElem.mp hrf_m
     cases tf with
-    | zero => rw [List.getD_eq_getElem _ _ hi, hrf_eq] at hodd0; omega
+    | zero => rw [List.getD_eq_getElem _ _ hi, hrf_eq] at hodd0; wr_omega
     | succ tf' =>
       have hl := List.pairwise_iff_getElem.mp (recs3Sorted_pairwise (fun r hr => (htri_keys r hr).2.2.2) numC N embR)
-        0 (tf' + 1) hi htf (by omega)
+        0 (tf' + 1) hi htf (by wr_omega)
       rw [hrf_eq] at hl; unfold Lex3 at hl
       rw [← List.getD_eq_getElem (recs3Sorted nB triRecs numC N embR) [] hi] at hrf0 hrf1 hrf2
       rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ | ⟨_, _, _, h⟩ <;>
-        ((try rw [← List.getD_eq_getElem (recs3Sorted nB triRecs numC N embR) [] hi] at h); omega)
+        ((try rw [← List.getD_eq_getElem (recs3Sorted nB triRecs numC N embR) [] hi] at h); wr_omega)
   have hcur2_0 : ∀ (hi : 0 < (recs2Sorted nB P_0 numC N embR C_B).length),
       ((recs2Sorted nB P_0 numC N embR C_B).getD 0 []).getD 2 0 % 3 ≠ 0 →
       ∃ rd ∈ recs2Sorted nB P_0 numC N embR C_B,
@@ -2259,23 +2259,23 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         (by rw [← List.getD_eq_getElem _ _ hi]; exact hne0)
     obtain ⟨td, htd, hrd_eq⟩ := List.mem_iff_getElem.mp hrd_m
     cases td with
-    | zero => rw [List.getD_eq_getElem _ _ hi, hrd_eq] at hne0; omega
+    | zero => rw [List.getD_eq_getElem _ _ hi, hrd_eq] at hne0; wr_omega
     | succ td' =>
       have hl := List.pairwise_iff_getElem.mp (recs2Sorted_pairwise nB P_0 numC N embR C_B)
-        0 (td' + 1) hi htd (by omega)
+        0 (td' + 1) hi htd (by wr_omega)
       rw [hrd_eq] at hl; unfold Lex2 at hl
       rw [← List.getD_eq_getElem (recs2Sorted nB P_0 numC N embR C_B) [] hi] at hrd0 hrd1
       rcases hl with h | ⟨_, h⟩ | ⟨_, _, h⟩ <;>
-        ((try rw [← List.getD_eq_getElem (recs2Sorted nB P_0 numC N embR C_B) [] hi] at h); omega)
+        ((try rw [← List.getD_eq_getElem (recs2Sorted nB P_0 numC N embR C_B) [] hi] at h); wr_omega)
   obtain ⟨hc3_len, hk3_nd, hk3_mem, hc3_get⟩ :=
     scanCells3_char (P_0 := P_0) (origV := origV) (V := V) (E := E)
-      (recs3Sorted_pairwise (fun r hr => (htri_keys r hr).2.2.2) numC N embR) hface_ex3 0 0 (Nat.zero_le _) hcur3_0 (by omega)
+      (recs3Sorted_pairwise (fun r hr => (htri_keys r hr).2.2.2) numC N embR) hface_ex3 0 0 (Nat.zero_le _) hcur3_0 (by wr_omega)
   obtain ⟨hc2_len, hk2_nd, hk2_mem, hc2_get⟩ :=
     scanCells2_char (origV := origV) (origE := origE) (V := V) (E := E)
-      (recs2Sorted_pairwise nB P_0 numC N embR C_B) hdart_ex2 0 0 (Nat.zero_le _) hcur2_0 (by omega)
+      (recs2Sorted_pairwise nB P_0 numC N embR C_B) hdart_ex2 0 0 (Nat.zero_le _) hcur2_0 (by wr_omega)
   obtain ⟨hc10_len, hk10_nd, hk10_mem, hc10_get⟩ :=
     scanCells10_char (origV := origV) (origE := origE) (V := V) (E := E)
-      (recs10Sorted_pairwise nB numC N embR C_B) 0 (Nat.zero_le _) (by omega)
+      (recs10Sorted_pairwise nB numC N embR C_B) 0 (Nat.zero_le _) (by wr_omega)
   have hpl3 : scanCells3 P_0 origV V E (recs3Sorted nB triRecs numC N embR) 0 0 = plan.cells3 := rfl
   have hpl2 : scanCells2 origV origE V E (recs2Sorted nB P_0 numC N embR C_B) 0 0 = plan.cells2 := rfl
   have hpl10 : scanCells10 origV origE V E (recs10Sorted nB numC N embR C_B) 0 = plan.cells10 := rfl
@@ -2292,7 +2292,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     intro r hr hodd
     rw [hrecs3_perm.mem_iff] at hr
     rcases List.mem_append.mp hr with h1 | h2
-    · exfalso; have := (htri_keys r h1).2.2.2; omega
+    · exfalso; have := (htri_keys r h1).2.2.2; wr_omega
     · simp only [comp3RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h3
       · simp only [List.mem_singleton] at hr_c; subst hr_c
@@ -2300,24 +2300,24 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
             (embR.getD ((N c).getD 2 0) 0)).length = 3 := length_sort3 ..
         have ht : (sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
             (embR.getD ((N c).getD 2 0) 0) ++ [2 * c + 1]).getD 3 0 = 2 * c + 1 := by
-          rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero]
-        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-        have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero]
+        have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+        have hm2 : (N c).getD 2 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have hc_eq : (sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
-            (embR.getD ((N c).getD 2 0) 0) ++ [2 * c + 1]).getD 3 0 / 2 = c := by rw [ht]; omega
+            (embR.getD ((N c).getD 2 0) 0) ++ [2 * c + 1]).getD 3 0 / 2 = c := by rw [ht]; wr_omega
         refine ⟨by rw [hc_eq]; exact hc, by rw [hc_eq]; exact h3, ?_⟩
         rw [hc_eq, ← hembR_eq _ (hNc_sub_B c hc _ hm0), ← hembR_eq _ (hNc_sub_B c hc _ hm1),
           ← hembR_eq _ (hNc_sub_B c hc _ hm2), sort3_eq_triple]
-        exact ⟨(List.getD_append _ _ _ _ (by omega)).symm, (List.getD_append _ _ _ _ (by omega)).symm,
-               (List.getD_append _ _ _ _ (by omega)).symm⟩
+        exact ⟨(List.getD_append _ _ _ _ (by wr_omega)).symm, (List.getD_append _ _ _ _ (by wr_omega)).symm,
+               (List.getD_append _ _ _ _ (by wr_omega)).symm⟩
       · simp at hr_c
   have hdec3_ev : ∀ rf ∈ recs3Sorted nB triRecs numC N embR, ∀ z, rf.getD 3 0 = 2 * z →
       ∃ hz : z < 2 * P_0.m,
-        let f_T : Fin P_0.toMap.F := ⟨2 * z, by dsimp [PosRot.toMap]; omega⟩
+        let f_T : Fin P_0.toMap.F := ⟨2 * z, by dsimp [PosRot.toMap]; wr_omega⟩
         let f_out0 : Fin P_0.toMap.F :=
-          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; omega⟩
-          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; omega⟩
+          if isEven then ⟨2 * d_0, by dsimp [PosRot.toMap]; wr_omega⟩
+          else ⟨2 * d_0 + 1, by dsimp [PosRot.toMap]; wr_omega⟩
         P_0.toMap.faceLength f_T = 3 ∧ ¬ P_0.toMap.SameFace f_out0 f_T ∧
         sort3 (P_0.origin z) (P_0.origin (evenFaceNext P_0 z))
           (P_0.origin (evenFaceNext P_0 (evenFaceNext P_0 z))) = [rf.getD 0 0, rf.getD 1 0, rf.getD 2 0] := by
@@ -2326,16 +2326,16 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     rcases List.mem_append.mp hrf with h1 | h2
     · obtain ⟨s0, s1, s2, z', hz', hrf_eq, hs01, hs12, hfl', hno', hset'⟩ := htri_props.1 rf h1
       have htz : rf.getD 3 0 = 2 * z' := by rw [hrf_eq]; rfl
-      have hzz : z' = z := by omega
+      have hzz : z' = z := by wr_omega
       subst hzz
-      have hstep1 : (P_0.toMap.faceStep ⟨2 * z', by dsimp [PosRot.toMap]; omega⟩).1 / 2 = evenFaceNext P_0 z' := by
+      have hstep1 : (P_0.toMap.faceStep ⟨2 * z', by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 = evenFaceNext P_0 z' := by
         have h1 := toMap_faceStep_iterate_even hP0 hz' 1
-        have : P_0.toMap.faceStep ⟨2 * z', by dsimp [PosRot.toMap]; omega⟩ =
-            P_0.toMap.faceStep^[1] ⟨2 * z', by dsimp [PosRot.toMap]; omega⟩ := rfl
-        rw [this, h1]; dsimp; omega
-      have hstep2 : (P_0.toMap.faceStep^[2] ⟨2 * z', by dsimp [PosRot.toMap]; omega⟩).1 / 2 =
+        have : P_0.toMap.faceStep ⟨2 * z', by dsimp [PosRot.toMap]; wr_omega⟩ =
+            P_0.toMap.faceStep^[1] ⟨2 * z', by dsimp [PosRot.toMap]; wr_omega⟩ := rfl
+        rw [this, h1]; dsimp; wr_omega
+      have hstep2 : (P_0.toMap.faceStep^[2] ⟨2 * z', by dsimp [PosRot.toMap]; wr_omega⟩).1 / 2 =
           evenFaceNext P_0 (evenFaceNext P_0 z') := by
-        rw [toMap_faceStep_iterate_even hP0 hz' 2]; dsimp; omega
+        rw [toMap_faceStep_iterate_even hP0 hz' 2]; dsimp; wr_omega
       rw [hstep1, hstep2] at hset'
       obtain ⟨hne01, hne12, hne20⟩ := htri_corners_nd z' hz' hfl'
       refine ⟨hz', hfl', hno', ?_⟩
@@ -2345,7 +2345,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       · simp only [List.mem_singleton] at hr_c; subst hr_c
         have h3l : (sort3 (embR.getD ((N c).getD 0 0) 0) (embR.getD ((N c).getD 1 0) 0)
             (embR.getD ((N c).getD 2 0) 0)).length = 3 := length_sort3 ..
-        rw [List.getD_append_right _ _ _ _ (by omega), h3l, Nat.sub_self, List.getD_cons_zero] at htag; omega
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), h3l, Nat.sub_self, List.getD_cons_zero] at htag; wr_omega
       · simp at hr_c
   -- Helper: decode records in `recs2Sorted` and `recs10Sorted`!
   have hdec2_0 : ∀ rd ∈ recs2Sorted nB P_0 numC N embR C_B, ∀ d, rd.getD 2 0 = 3 * d →
@@ -2357,19 +2357,19 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         obtain ⟨d', hd', hr_d⟩ := h1; split_ifs at hr_d with hlt
         · simp only [List.mem_singleton] at hr_d; subst hr_d
           simp only [List.getD_cons_zero, List.getD_cons_succ] at htag ⊢
-          have : d' = d := by omega
+          have : d' = d := by wr_omega
           subst this; exact ⟨hd', rfl, rfl, hlt⟩
         · simp at hr_d
       · exfalso; simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, _, hr_c⟩ := h2; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; omega
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; wr_omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; wr_omega
         · simp at hr_c
     · exfalso; simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, _, hr_j⟩ := h3; split_ifs at hr_j
       · simp at hr_j
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; omega
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; wr_omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at htag; wr_omega
   have hdec2_1 : ∀ r ∈ recs2Sorted nB P_0 numC N embR C_B, r.getD 2 0 % 3 = 1 →
       let c := r.getD 2 0 / 3
       c < numC ∧ (N c).length = 2 ∧
@@ -2379,15 +2379,15 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     · rcases List.mem_append.mp h12 with h0 | h2
       · exfalso; simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range] at h0
         obtain ⟨d, _, hr_d⟩ := h0; split_ifs at hr_d
-        · simp only [List.mem_singleton] at hr_d; subst hr_d; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; omega
+        · simp only [List.mem_singleton] at hr_d; subst hr_d; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; wr_omega
         · simp at hr_d
       · simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h2
         obtain ⟨c, hc, hr_c⟩ := h2; split_ifs at hr_c with h2l hba
         · simp only [List.mem_singleton] at hr_c; subst hr_c
           have hc_eq : ([embR.getD ((N c).getD 1 0) 0, embR.getD ((N c).getD 0 0) 0, 3 * c + 1]).getD 2 0 / 3 = c := by
-            simp; omega
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            simp; wr_omega
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨by rw [hc_eq]; exact hc, by rw [hc_eq]; exact h2l, ?_⟩
           rw [hc_eq]; simp only [List.getD_cons_zero, List.getD_cons_succ,
             hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1),
@@ -2403,9 +2403,9 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
               | cons _ _ => simp [hNc] at h2l
         · simp only [List.mem_singleton] at hr_c; subst hr_c
           have hc_eq : ([embR.getD ((N c).getD 0 0) 0, embR.getD ((N c).getD 1 0) 0, 3 * c + 1]).getD 2 0 / 3 = c := by
-            simp; omega
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            simp; wr_omega
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+          have hm1 : (N c).getD 1 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨by rw [hc_eq]; exact hc, by rw [hc_eq]; exact h2l, ?_⟩
           rw [hc_eq]; simp only [List.getD_cons_zero, List.getD_cons_succ,
             hembR_eq _ (hNc_sub_B c hc _ hm0), hembR_eq _ (hNc_sub_B c hc _ hm1),
@@ -2423,8 +2423,8 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     · exfalso; simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, _, hr_j⟩ := h3; split_ifs at hr_j
       · simp at hr_j
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; omega
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; wr_omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; wr_omega
   have hdec2_2 : ∀ r ∈ recs2Sorted nB P_0 numC N embR C_B, r.getD 2 0 % 3 = 2 →
       let j := r.getD 2 0 / 3
       j < C_B.m ∧ ∃ hjOrig : origE.getD j 0 < S.graph.m,
@@ -2435,12 +2435,12 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     · rcases List.mem_append.mp h12 with h0 | h1
       · exfalso; simp only [dart2RecsPrefix, List.mem_flatMap, List.mem_range] at h0
         obtain ⟨d, _, hr_d⟩ := h0; split_ifs at hr_d
-        · simp only [List.mem_singleton] at hr_d; subst hr_d; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        · simp only [List.mem_singleton] at hr_d; subst hr_d; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
         · simp at hr_d
       · exfalso; simp only [comp2RecsPrefix, List.mem_flatMap, List.mem_range] at h1
         obtain ⟨c, _, hr_c⟩ := h1; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
         · simp at hr_c
     · simp only [edge2RecsPrefix, List.mem_flatMap, List.mem_range] at h3
       obtain ⟨j, hj, hr_j⟩ := h3
@@ -2448,14 +2448,14 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
       split_ifs at hr_j with heq hlt
       · simp at hr_j
       · simp only [List.mem_singleton] at hr_j; subst hr_j
-        have hj_eq : ([(C_B.edges.getD j (0, 0)).2, (C_B.edges.getD j (0, 0)).1, 3 * j + 2]).getD 2 0 / 3 = j := by simp; omega
-        have hj_eq' : (3 * j + 2) / 3 = j := by omega
+        have hj_eq : ([(C_B.edges.getD j (0, 0)).2, (C_B.edges.getD j (0, 0)).1, 3 * j + 2]).getD 2 0 / 3 = j := by simp; wr_omega
+        have hj_eq' : (3 * j + 2) / 3 = j := by wr_omega
         refine ⟨by rw [hj_eq]; exact hj, by rw [hj_eq]; exact hjOrig, ?_⟩
         simp only [List.getD_cons_zero, List.getD_cons_succ, hj_eq', he1, he2,
           (hvOld_vNew _ h1B).2, (hvOld_vNew _ h2B).2, Sym2.eq_swap]
       · simp only [List.mem_singleton] at hr_j; subst hr_j
-        have hj_eq : ([(C_B.edges.getD j (0, 0)).1, (C_B.edges.getD j (0, 0)).2, 3 * j + 2]).getD 2 0 / 3 = j := by simp; omega
-        have hj_eq' : (3 * j + 2) / 3 = j := by omega
+        have hj_eq : ([(C_B.edges.getD j (0, 0)).1, (C_B.edges.getD j (0, 0)).2, 3 * j + 2]).getD 2 0 / 3 = j := by simp; wr_omega
+        have hj_eq' : (3 * j + 2) / 3 = j := by wr_omega
         refine ⟨by rw [hj_eq]; exact hj, by rw [hj_eq]; exact hjOrig, ?_⟩
         simp only [List.getD_cons_zero, List.getD_cons_succ, hj_eq', he1, he2,
           (hvOld_vNew _ h1B).2, (hvOld_vNew _ h2B).2]
@@ -2473,11 +2473,11 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         · simp at hr_c
       · exfalso; simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at hc1
         obtain ⟨c, _, hr_c⟩ := hc1; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h0; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h0; wr_omega
         · simp at hr_c
     · exfalso; simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨j, _, hr_j⟩ := h2; split_ifs at hr_j
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h0; omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h0; wr_omega
       · simp at hr_j
   have hdec10_1 : ∀ r ∈ recs10Sorted nB numC N embR C_B, r.getD 1 0 % 3 = 1 →
       let c := r.getD 1 0 / 3
@@ -2487,13 +2487,13 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     · rcases List.mem_append.mp h01 with hc0 | hc1
       · exfalso; simp only [comp0RecsPrefix, List.mem_flatMap, List.mem_range] at hc0
         obtain ⟨c, _, hr_c⟩ := hc0; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; wr_omega
         · simp at hr_c
       · simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at hc1
         obtain ⟨c, hc, hr_c⟩ := hc1; split_ifs at hr_c with hl1
         · simp only [List.mem_singleton] at hr_c; subst hr_c
-          have hc_eq : ([embR.getD ((N c).getD 0 0) 0, 3 * c + 1]).getD 1 0 / 3 = c := by simp; omega
-          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          have hc_eq : ([embR.getD ((N c).getD 0 0) 0, 3 * c + 1]).getD 1 0 / 3 = c := by simp; wr_omega
+          have hm0 : (N c).getD 0 0 ∈ N c := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           refine ⟨by rw [hc_eq]; exact hc, by rw [hc_eq]; exact hl1, ?_⟩
           rw [hc_eq]; simp only [List.getD_cons_zero, hembR_eq _ (hNc_sub_B c hc _ hm0),
             (hvOld_vNew _ (hNc_sub_B c hc _ hm0)).2]
@@ -2506,7 +2506,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
         · simp at hr_c
     · exfalso; simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range] at h2
       obtain ⟨j, _, hr_j⟩ := h2; split_ifs at hr_j
-      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; omega
+      · simp only [List.mem_singleton] at hr_j; subst hr_j; simp only [List.getD_cons_zero, List.getD_cons_succ] at h1; wr_omega
       · simp at hr_j
   have hdec10_2 : ∀ r ∈ recs10Sorted nB numC N embR C_B, r.getD 1 0 % 3 = 2 →
       let j := r.getD 1 0 / 3
@@ -2518,19 +2518,19 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
     · rcases List.mem_append.mp h01 with hc0 | hc1
       · exfalso; simp only [comp0RecsPrefix, List.mem_flatMap, List.mem_range] at hc0
         obtain ⟨c, _, hr_c⟩ := hc0; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
         · simp at hr_c
       · exfalso; simp only [comp1RecsPrefix, List.mem_flatMap, List.mem_range] at hc1
         obtain ⟨c, _, hr_c⟩ := hc1; split_ifs at hr_c
-        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; omega
+        · simp only [List.mem_singleton] at hr_c; subst hr_c; simp only [List.getD_cons_zero, List.getD_cons_succ] at h2; wr_omega
         · simp at hr_c
     · simp only [loop1RecsPrefix, List.mem_flatMap, List.mem_range] at h2'
       obtain ⟨j, hj, hr_j⟩ := h2'
       obtain ⟨hjOrig, h1B, h2B, he1, he2⟩ := hCB_edge_spec j hj
       split_ifs at hr_j with heq
       · simp only [List.mem_singleton] at hr_j; subst hr_j
-        have hj_eq : ([(C_B.edges.getD j (0, 0)).1, 3 * j + 2]).getD 1 0 / 3 = j := by simp; omega
-        have hj_eq' : (3 * j + 2) / 3 = j := by omega
+        have hj_eq : ([(C_B.edges.getD j (0, 0)).1, 3 * j + 2]).getD 1 0 / 3 = j := by simp; wr_omega
+        have hj_eq' : (3 * j + 2) / 3 = j := by wr_omega
         refine ⟨by rw [hj_eq]; exact hj, by rw [hj_eq]; exact hjOrig, ?_⟩
         have h12 : (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).2 = (S.graph.edge ⟨origE.getD j 0, hjOrig⟩).1 := by
           rw [← (hvOld_vNew _ h1B).2, ← (hvOld_vNew _ h2B).2, ← he1, ← he2, heq]
@@ -2553,7 +2553,7 @@ theorem mkDiskGroupSetup {S : Society} (hS : S.IsValid) (hΩ4 : 4 ≤ S.sites.le
 
 theorem length_cell_encode (c : Cell) :
     c.encode.length = 4 + c.ports.length + c.verts.length + c.edges.length := by
-  simp [Cell.encode, encList]; omega
+  simp [Cell.encode, encList]; wr_omega
 
 theorem length_rendition_encode (R : Rendition) :
     R.encode.length = R.map.encode.length + 3 + (R.cells.map fun c => c.encode.length).sum := by
@@ -2562,7 +2562,7 @@ theorem length_rendition_encode (R : Rendition) :
     | nil => simp
     | cons c cs ih => simp [List.flatMap_cons, ih]
   simp only [Rendition.encode, List.length_append, List.length_cons, List.length_nil, hflat]
-  omega
+  wr_omega
 
 /-- Linear bound on `P_fin.m` and `R.encode.length` for `diskOutputRendition` on `diskGroupPlan`. -/
 theorem diskGroupPlan_size_bounds {S : Society} {nB numC : ℕ} {P_0 : PosRot}
@@ -2592,11 +2592,11 @@ theorem diskGroupPlan_size_bounds {S : Society} {nB numC : ℕ} {P_0 : PosRot}
       (hrecs3_perm.filter _).length_eq
     have htri0 : (triRecs.filter fun r => decide (r.getD 3 0 % 2 = 1)).length = 0 := by
       rw [List.length_eq_zero_iff, List.filter_eq_nil_iff]
-      intro r hr; have := htri_even r hr; simp only [decide_eq_true_eq]; omega
+      intro r hr; have := htri_even r hr; simp only [decide_eq_true_eq]; wr_omega
     have h3 : ((recs3Raw triRecs numC N embR).filter fun r => decide (r.getD 3 0 % 2 = 1)).length ≤ numC := by
       unfold recs3Raw; rw [List.filter_append, List.length_append, htri0, Nat.zero_add]
       exact (List.length_filter_le ..).trans (length_comp3RecsPrefix_le N embR numC)
-    dsimp only [plan, diskGroupPlan]; omega
+    dsimp only [plan, diskGroupPlan]; wr_omega
   have hc2 : plan.cells2.length ≤ numC + C_B.m := by
     have h1 := length_scanCells2_le origV origE V E (recs2Sorted nB P_0 numC N embR C_B) 0 0
     simp only [List.drop_zero] at h1
@@ -2613,8 +2613,8 @@ theorem diskGroupPlan_size_bounds {S : Society} {nB numC : ℕ} {P_0 : PosRot}
         (length_comp2RecsPrefix_le N embR numC)
       have hb := (List.length_filter_le (fun r : List ℕ => decide (r.getD 2 0 % 3 ≠ 0)) (edge2RecsPrefix C_B C_B.m)).trans
         (length_edge2RecsPrefix_le C_B C_B.m)
-      omega
-    dsimp only [plan, diskGroupPlan]; omega
+      wr_omega
+    dsimp only [plan, diskGroupPlan]; wr_omega
   have hc10 : plan.cells10.length ≤ numC + C_B.m := by
     have h1 := length_scanCells10_le origV origE V E (recs10Sorted nB numC N embR C_B) 0
     rw [Nat.sub_zero, hrecs10_perm.length_eq] at h1
@@ -2632,16 +2632,16 @@ theorem diskGroupPlan_size_bounds {S : Society} {nB numC : ℕ} {P_0 : PosRot}
             (comp1RecsPrefix N embR k).length + (if (N k).length = 1 then 1 else 0) := by
           unfold comp1RecsPrefix; rw [List.range_succ, List.flatMap_append, List.length_append]
           simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil]; split_ifs <;> simp
-        rw [h0s, h1s]; split_ifs <;> omega
+        rw [h0s, h1s]; split_ifs <;> wr_omega
     have hlen_raw : (recs10Raw numC N embR C_B).length ≤ numC + C_B.m := by
       unfold recs10Raw; rw [List.length_append, List.length_append]
       have := hdisj numC
-      have := length_loop1RecsPrefix_le C_B C_B.m; omega
-    dsimp only [plan, diskGroupPlan]; omega
-  refine ⟨by omega, by omega, by omega, ?_, ?_, ?_⟩
-  · simp [diskParDarts]; omega
-  · simp [diskLoopDarts]; omega
-  · simp [diskParDarts, diskLoopDarts]; omega
+      have := length_loop1RecsPrefix_le C_B C_B.m; wr_omega
+    dsimp only [plan, diskGroupPlan]; wr_omega
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, ?_, ?_, ?_⟩
+  · simp [diskParDarts]; wr_omega
+  · simp [diskLoopDarts]; wr_omega
+  · simp [diskParDarts, diskLoopDarts]; wr_omega
 
 end
 

@@ -62,12 +62,12 @@ theorem l108_merge_head {a n y : ℕ} {P : Assn} (hP : P ≤ Assn.block a n) (hy
     P * (y ↦ v0) * (y + 1 ↦ v1) * (y + 2 ↦ v2) * (y + 3 ↦ v3) * (y + 4 ↦ v4) * (y + 5 ↦ v5) ≤
       Assn.block a (n + 6) := by
   have k1 := l108_pa (y := v0) hP hy
-  have k2 := l108_pa (y := v1) k1 (show y + 1 = a + (n + 1) by omega)
-  have k3 := l108_pa (y := v2) k2 (show y + 2 = a + (n + 1 + 1) by omega)
-  have k4 := l108_pa (y := v3) k3 (show y + 3 = a + (n + 1 + 1 + 1) by omega)
-  have k5 := l108_pa (y := v4) k4 (show y + 4 = a + (n + 1 + 1 + 1 + 1) by omega)
-  have k6 := l108_pa (y := v5) k5 (show y + 5 = a + (n + 1 + 1 + 1 + 1 + 1) by omega)
-  exact le_trans k6 (le_of_eq (congrArg (Assn.block a) (by omega)))
+  have k2 := l108_pa (y := v1) k1 (show y + 1 = a + (n + 1) by wr_omega)
+  have k3 := l108_pa (y := v2) k2 (show y + 2 = a + (n + 1 + 1) by wr_omega)
+  have k4 := l108_pa (y := v3) k3 (show y + 3 = a + (n + 1 + 1 + 1) by wr_omega)
+  have k5 := l108_pa (y := v4) k4 (show y + 4 = a + (n + 1 + 1 + 1 + 1) by wr_omega)
+  have k6 := l108_pa (y := v5) k5 (show y + 5 = a + (n + 1 + 1 + 1 + 1 + 1) by wr_omega)
+  exact le_trans k6 (le_of_eq (congrArg (Assn.block a) (by wr_omega)))
 
 /-- Six words written over a list of six words. -/
 theorem l108_set6 {L : List ℕ} (hL : L.length = 6) (v0 v1 v2 v3 v4 v5 : ℕ) :
@@ -100,14 +100,14 @@ theorem l108SplitMv_meets {w : ℕ} {prog : Program} {f mvP : ℕ}
   sep_step
   sep_step
   sep_apply (show Assn.block hp (y - hp) = Assn.block hp 6 * Assn.block (hp + 6) (y - (hp + 6)) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (l108_merge_head (a := hp + 6) (n := y - (hp + 6))
-    (P := Assn.block (hp + 6) (y - (hp + 6))) le_rfl (by omega) y0 a.length y2 b.length y4
+    (P := Assn.block (hp + 6) (y - (hp + 6))) le_rfl (by wr_omega) y0 a.length y2 b.length y4
     g.length)
   sep_apply (show Assn.block (hp + 6) (y - (hp + 6) + 6) =
     ⨆ J : List ℕ, ⌜J.length = y - (hp + 6) + 6⌝ * Assn.list (hp + 6) J from rfl)
   sep_apply (l108_list3 (y + 6) a b g)
-  have hlen : (a ++ b ++ g).length = a.length + b.length + g.length := by simp; omega
+  have hlen : (a ++ b ++ g).length = a.length + b.length + g.length := by simp; wr_omega
   sep_step from (J, a ++ b ++ g)
   sep_apply (l108_list3 (hp + 6) a b g).symm
   sep_apply (show Assn.block hp 6 = ⨆ L : List ℕ, ⌜L.length = 6⌝ * Assn.list hp L from rfl)
@@ -182,14 +182,14 @@ theorem l108_cm_scratch {rec iw dP ap hc y y0 : ℕ} {enc dw asg : List ℕ} (h1
     simp only [Assn.list_cons, Assn.list_nil, mul_one] at h
     exact h
   have k2 := l108_ba (b := rec + 1) (k := iw - (rec + 1)) k1 rfl
-  have k3 := l108_la (b := iw) (l := enc) k2 (by omega)
-  have k4 := l108_ba (b := iw + enc.length) (k := dP - (iw + enc.length)) k3 (by omega)
-  have k5 := l108_la (b := dP) (l := dw) k4 (by omega)
-  have k6 := l108_ba (b := dP + dw.length) (k := ap - (dP + dw.length)) k5 (by omega)
-  have k7 := l108_la (b := ap) (l := asg) k6 (by omega)
-  have k8 := l108_ba (b := ap + asg.length) (k := hc - (ap + asg.length)) k7 (by omega)
-  have k9 := l108_ba (b := hc) (k := y - hc) k8 (by omega)
-  exact le_trans k9 (le_of_eq (congrArg (Assn.block rec) (by omega)))
+  have k3 := l108_la (b := iw) (l := enc) k2 (by wr_omega)
+  have k4 := l108_ba (b := iw + enc.length) (k := dP - (iw + enc.length)) k3 (by wr_omega)
+  have k5 := l108_la (b := dP) (l := dw) k4 (by wr_omega)
+  have k6 := l108_ba (b := dP + dw.length) (k := ap - (dP + dw.length)) k5 (by wr_omega)
+  have k7 := l108_la (b := ap) (l := asg) k6 (by wr_omega)
+  have k8 := l108_ba (b := ap + asg.length) (k := hc - (ap + asg.length)) k7 (by wr_omega)
+  have k9 := l108_ba (b := hc) (k := y - hc) k8 (by wr_omega)
+  exact le_trans k9 (le_of_eq (congrArg (Assn.block rec) (by wr_omega)))
 
 /-- Two blocks one after the other make one block. -/
 theorem l108_bb {a n b k m : ℕ} (hb : b = a + n) (hm : m = n + k) :
@@ -211,18 +211,18 @@ theorem l108SplitCM_meets {w : ℕ} {prog : Program} {f cP mvP : ℕ} {D : ℕ �
   sep_step from (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R⟩ : L108SplitCArg D)
     with hcy hyv hvC hr1 hr2 hg
   sep_step
-  sep_apply (l108_cm_scratch (y0 := y) (show rec + 1 ≤ iw by omega) hid hda hah hcy)
-  have hy6 : rec + 6 ≤ y := by omega
-  have hyw : y + 6 + st1Enc.length + st2Enc.length + glueEnc.length < 2 ^ w := by omega
-  have h1w : 1 < 2 ^ w := by omega
+  sep_apply (l108_cm_scratch (y0 := y) (show rec + 1 ≤ iw by wr_omega) hid hda hah hcy)
+  have hy6 : rec + 6 ≤ y := by wr_omega
+  have hyw : y + 6 + st1Enc.length + st2Enc.length + glueEnc.length < 2 ^ w := by wr_omega
+  have h1w : 1 < 2 ^ w := by wr_omega
   sep_step from (st1Enc, st2Enc, glueEnc)
   sep_apply (l108_bb (a := rec + 6 + st1Enc.length + st2Enc.length + glueEnc.length)
     (n := y - rec) (b := y + 6 + st1Enc.length + st2Enc.length + glueEnc.length)
     (k := vC - (y + 6 + st1Enc.length + st2Enc.length + glueEnc.length))
-    (m := vC - (rec + 6 + st1Enc.length + st2Enc.length + glueEnc.length)) (by omega)
-    (by omega))
+    (m := vC - (rec + 6 + st1Enc.length + st2Enc.length + glueEnc.length)) (by wr_omega)
+    (by wr_omega))
   have hL : st1Enc.length + st2Enc.length + glueEnc.length ≤
-      (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R⟩ : L108SplitCArg D).need c := by omega
+      (⟨p, B, x, I, pc, d, sp, sc, Z₂l, R⟩ : L108SplitCArg D).need c := by wr_omega
   sep_step
   sep_exists stP, iw, dP, ap, hc, rec, st1Enc, st2Enc, glueEnc, out
 

@@ -33,7 +33,7 @@ lemma ml48Sum_mono (S : SBDState) (tds : ℕ → TorsoLean) {a b : ℕ} (h : a �
   | succ b ih =>
     rcases Nat.le_succ_iff_eq_or_le.mp h with rfl | h'
     · exact le_rfl
-    · have := ih h'; rw [ml48Sum]; omega
+    · have := ih h'; rw [ml48Sum]; wr_omega
 
 /-- An empty second form, for the nodes that are not internal. -/
 def ml48TD0 : TorsoTDData := ⟨⟨0, 0, 0, 0, 0, 0, 0⟩, ⟨0, []⟩, ⟨[], []⟩, fun _ => [], []⟩
@@ -62,14 +62,14 @@ def ml48DescPre (S : SBDState) (tds : ℕ → TorsoLean) (hp i nn : ℕ) : List 
 
 lemma ml48_length_descPre (S : SBDState) (tds : ℕ → TorsoLean) (hp : ℕ) {i nn : ℕ}
     (h : i ≤ nn) : (ml48DescPre S tds hp i nn).length = nn := by
-  simp [ml48DescPre]; omega
+  simp [ml48DescPre]; wr_omega
 
 lemma ml48_descPre_step (S : SBDState) (tds : ℕ → TorsoLean) (hp : ℕ) {i nn : ℕ} (h : i < nn)
     (v : ℕ) (hv : (ml48TDs S tds hp i).layout.descP = v) :
     (ml48DescPre S tds hp i nn).set i v = ml48DescPre S tds hp (i + 1) nn := by
   unfold ml48DescPre
   rw [List.set_append_right _ _ (by simp), List.length_map, List.length_range, Nat.sub_self,
-    show nn - i = (nn - (i + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+    show nn - i = (nn - (i + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
     List.range_succ, List.map_append, List.append_assoc, ← hv]
   rfl
 
@@ -87,11 +87,11 @@ def tlExcept (S : SBDState) (tds : ℕ → TorsoLean) (i : ℕ) : ℕ → Assn
 lemma tlAssn_split (S : SBDState) (tds : ℕ → TorsoLean) {i m : ℕ} (him : i < m)
     (hint : S.IsIntNode i) : tlAssn S tds m = (tds i).assn * tlExcept S tds i m := by
   induction m with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     simp only [tlAssn, tlExcept]
     rcases Nat.lt_succ_iff_lt_or_eq.mp him with hlt | rfl
-    · have hne : m ≠ i := by omega
+    · have hne : m ≠ i := by wr_omega
       rw [ih hlt]
       by_cases hm : S.IsIntNode m
       · rw [ite_eq_left hm, ite_eq_left ⟨hne, hm⟩]; ac_rfl
@@ -101,8 +101,8 @@ lemma tlAssn_split (S : SBDState) (tds : ℕ → TorsoLean) {i m : ℕ} (him : i
         induction k with
         | zero => rfl
         | succ k ihk =>
-          simp only [tlAssn, tlExcept, ihk (by omega)]
-          have hne : k ≠ i := by omega
+          simp only [tlAssn, tlExcept, ihk (by wr_omega)]
+          have hne : k ≠ i := by wr_omega
           by_cases hk' : S.IsIntNode k
           · rw [ite_eq_left hk', ite_eq_left ⟨hne, hk'⟩]
           · rw [ite_eq_right hk', ite_eq_right (fun h => hk' h.2)]
@@ -125,16 +125,16 @@ lemma ml48_length_tlTable (S : SBDState) (tds : ℕ → TorsoLean) (m : ℕ) :
 
 /-- Word `j` of row `i` of the table. -/
 lemma ml48_table_get (S : SBDState) (tds : ℕ → TorsoLean) {i m j : ℕ} (him : i < m) (hj : j < 4) :
-    (tlTable S tds m)[4 * i + j]'(by rw [ml48_length_tlTable]; omega) =
+    (tlTable S tds m)[4 * i + j]'(by rw [ml48_length_tlTable]; wr_omega) =
       (tlRow S tds i)[j]'(by rw [ml48_length_tlRow]; exact hj) := by
   induction m with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     simp only [ml48_tlTable_succ]
     rcases Nat.lt_succ_iff_lt_or_eq.mp him with hlt | rfl
-    · rw [List.getElem_append_left (by rw [ml48_length_tlTable]; omega)]
+    · rw [List.getElem_append_left (by rw [ml48_length_tlTable]; wr_omega)]
       exact ih hlt
-    · rw [List.getElem_append_right (by rw [ml48_length_tlTable]; omega)]
+    · rw [List.getElem_append_right (by rw [ml48_length_tlTable]; wr_omega)]
       simp only [ml48_length_tlTable, Nat.add_sub_cancel_left]
 
 /-! ## The loop -/
@@ -232,8 +232,8 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     (fun i => S.nodeNext - i)
     from 0
     with i
-  · have hSm := ml48Sum_mono S tds (show i + 1 ≤ S.nodeNext by omega)
-    have hlD := ml48_length_descPre S tds h0 (show i ≤ S.nodeNext by omega)
+  · have hSm := ml48Sum_mono S tds (show i + 1 ≤ S.nodeNext by wr_omega)
+    have hlD := ml48_length_descPre S tds h0 (show i ≤ S.nodeNext by wr_omega)
     have hlT := ml48_length_tlTable S tds S.capN
     -- The nodes that are not internal: nothing is written but a `0` in the table.
     have hnot : ∀ (hnint : ¬ S.IsIntNode i),
@@ -252,13 +252,13 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
       · -- An internal node: `ml48One` writes the second form of its record.
         have hint : S.IsIntNode i := by
           unfold SBDState.IsIntNode
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
           exact ⟨by rw [← hact]; exact hcond_1, by rw [← hlf]; exact hcond_2⟩
         obtain ⟨hvl, hE, hAd⟩ := hok i hcond hint
-        have hr : ∀ j (hj : j < 4), (tlTable S tds S.capN)[4 * i + j]'(by omega) =
+        have hr : ∀ j (hj : j < 4), (tlTable S tds S.capN)[4 * i + j]'(by wr_omega) =
             [(tds i).Pt.n, (tds i).vP, (tds i).bP, (tds i).eP][j]'(by simpa using hj) := by
           intro j hj
-          rw [ml48_table_get S tds (by omega) hj]
+          rw [ml48_table_get S tds (by wr_omega) hj]
           simp [tlRow, hint]
         have hr0 := hr 0 (by norm_num)
         have hr1 := hr 1 (by norm_num)
@@ -276,10 +276,10 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
         sep_step
         sep_step
         rw [ml48_descPre_step S tds h0 hcond _ (by simp [ml48TDs, hint, ml48TD])]
-        sep_apply (tlAssn_split S tds (m := S.capN) (by omega) hint)
+        sep_apply (tlAssn_split S tds (m := S.capN) (by wr_omega) hint)
         sep_step from ((tds i, ml48Sum S tds S.nodeNext - ml48Sum S tds (i + 1) + r) :
           TorsoLean × ℕ)
-        sep_apply (tlAssn_split S tds (m := S.capN) (by omega) hint).symm
+        sep_apply (tlAssn_split S tds (m := S.capN) (by wr_omega) hint).symm
         sep_apply (ml48_prefix_int S tds h0 hint)
         sep_apply (sbdNodeAssn_unfold L S).symm
         sep_apply (sbdAssn_unfold L S).symm
@@ -287,7 +287,7 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
       · -- A leaf: only a `0` in the table.
         have hnint : ¬ S.IsIntNode i := by
           unfold SBDState.IsIntNode
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
           intro h; apply ‹lf ≠ 0›; rw [hlf]; exact h.2
         obtain ⟨e1, e2⟩ := hnot hnint
         sep_step
@@ -299,7 +299,7 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     · -- A node that is not active: only a `0` in the table.
       have hnint : ¬ S.IsIntNode i := by
         unfold SBDState.IsIntNode
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         intro h; apply ‹act ≠ 1›; rw [hact]; exact h.1
       obtain ⟨e1, e2⟩ := hnot hnint
       sep_step
@@ -308,7 +308,7 @@ theorem ml48Conv_meets {w : ℕ} {p : Program} {f oneP : ℕ}
       sep_apply (sbdNodeAssn_unfold L S).symm
       sep_apply (sbdAssn_unfold L S).symm
       iterate 7 sep_step
-  · have hi : i = S.nodeNext := by omega
+  · have hi : i = S.nodeNext := by wr_omega
     subst hi
     rw [ml48_descPre_end]
     sep_run

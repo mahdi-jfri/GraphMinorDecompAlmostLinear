@@ -249,7 +249,7 @@ def Lemma107Out (D : ℕ → ℕ) (p : ℕ) {n : ℕ} (hn : 10 ≤ n) {S : Socie
   -- The cycle index `g`.
   c < g ∧ g + 3 * n + 3 ≤ c + D p * n ∧
   -- The cylinder on `D_{3n+2}` with `3n` cycles and the `n` gap radial paths.
-  S'.IsValid ∧ R'.IsCylindrical ∧ T'.IsRays hR' arcChoice' hN' (by omega) P' ∧
+  S'.IsValid ∧ R'.IsCylindrical ∧ T'.IsRays hR' arcChoice' hN' (by wr_omega) P' ∧
   -- The middle paths: `n` complete old paths per family.
   (∀ φ, StrictMono (sel φ)) ∧
   (∀ φ t, ∀ v ∈ (letterPath L r φ.1 (sel φ t).1).verts,
@@ -263,7 +263,7 @@ def Lemma107Out (D : ℕ → ℕ) (p : ℕ) {n : ℕ} (hn : 10 ≤ n) {S : Socie
     RealizesMatching S'.graph (List.ofFn fun k => (P' k).first) pairs' F →
     (∀ k < pairs'.length, ∀ v ∈ (F.getD k ⟨[], []⟩).inner, v ∉ S'.sites) →
     IsSupportedAt F (selectedRays P' pairs')
-      (T'.ringClosedInner hR' arcChoice' hN' ⟨3 * n - 1, by omega⟩) (C' ⟨3 * n - 1, by omega⟩) →
+      (T'.ringClosedInner hR' arcChoice' hN' ⟨3 * n - 1, by wr_omega⟩) (C' ⟨3 * n - 1, by wr_omega⟩) →
     IsRayLinkage S P (pairs'.map fun q => (gapIndex gap q.1, gapIndex gap q.2))
         (List.zipWith (legExtend (legAt legs) e.vEmb e.eEmb) F pairs')
         (T.ringOuter hR arcChoice hN ⟨g + 3 * n + 3, hg⟩) ∧

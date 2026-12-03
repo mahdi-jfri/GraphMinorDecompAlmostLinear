@@ -121,7 +121,7 @@ private lemma allPairs_len_le_sq (n : ℕ) : (allPairs n).length ≤ n * n := by
       simp only [List.map_cons, List.flatten_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
       have hfm : ((List.range n).filterMap fun v => if u < v then some (u, v) else none).length ≤ n :=
         (List.length_filterMap_le ..).trans (by simp)
-      omega
+      wr_omega
   have := hgo (List.range n)
   simpa [List.length_range, Function.comp_def] using this
 
@@ -195,23 +195,23 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
     (hemit : Meets w prog emitP ((emitGraphFromBitsSpec w).withCost fun x _ => emitGraphFromBitsCost x.1)) :
     Meets w prog f ((tryOrderNSpec w).withCost fun x _ => tryOrderNCost x.1 x.2.1 x.2.2.1) := by
   sep_enter ⟨a, d, n, checkAdj, adjMat, vec, outCap⟩ with han hvecLen hca houtCap hadjW htblW hvecW houtW hscrW hnW hadW hmW hnrW
-  set numRows := (allCanonicalRowSpecs a d).length
-  set K := a + d
-  set rBufLen := maxRowBufLen a d
-  set E := (allPairs n).length
-  have hw1 : 1 < 2 ^ w := by omega
-  have hn2_w : n + 2 < 2 ^ w := by nlinarith
+  wr_set numRows := (allCanonicalRowSpecs a d).length
+  wr_set K := a + d
+  wr_set rBufLen := maxRowBufLen a d
+  wr_set E := (allPairs n).length
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hn2_w : n + 2 < 2 ^ w := by wr_nlinarith
   have hE_le : E ≤ n * n := allPairs_len_le_sq n
-  have hmW_e : (a + d) * (a + d) * 2 + 4 < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW; omega
-  have h2K_w : 2 * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW; omega
+  have hmW_e : (a + d) * (a + d) * 2 + 4 < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW; wr_omega
+  have h2K_w : 2 * (a + d) < 2 ^ w := by unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW; wr_omega
   have h2KK_w : 2 * (a + d) * (a + d) < 2 ^ w := by
     unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW
     have : 2 * (a + d) * (a + d) = 2 * ((a + d) * (a + d)) := by ring
-    omega
+    wr_omega
   have hrbl_w : 2 + 2 * (a + d) * (a + d) + 1 + 2 * (a + d) + a < 2 ^ w := by
     unfold rBufLen maxRowBufLen at hmW; dsimp only at hmW
     have : 2 * (a + d) * (a + d) = 2 * ((a + d) * (a + d)) := by ring
-    omega
+    wr_omega
   have hrb_eq : 2 + 2 * K * K + 1 + 2 * K + a = rBufLen := by unfold rBufLen maxRowBufLen K; ring
   have hscr_split : Assn.block scratch (realizeOrderScratch a d n) =
       Assn.block scratch (n * n) *
@@ -227,12 +227,12 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
     have hbits_sp : Assn.block (scratch + n * n + n * n) (n * n) =
         Assn.block (scratch + n * n + n * n) E * Assn.block (scratch + n * n + n * n + E) (n * n - E) := by
       have h1 := Assn.block_add (scratch + n * n + n * n) E (n * n - E)
-      rwa [show E + (n * n - E) = n * n by omega] at h1
+      rwa [show E + (n * n - E) = n * n by wr_omega] at h1
     rw [hbits_sp]
     simp only [Nat.add_assoc, mul_assoc]
     rfl
   have hscr_w' : scratch + (n * n + n * n + n * n + n * n + rBufLen + rowHasModelScratch a n) < 2 ^ w := hscrW
-  have hrbW : scratch + n * n + n * n + n * n + n * n + rBufLen < 2 ^ w := by omega
+  have hrbW : scratch + n * n + n * n + n * n + n * n + rBufLen < 2 ^ w := by wr_omega
   sep_apply hscr_split
   refine se_unpack_block (pre := [Assn.list adjPtr (flatBoolMat a adjMat), Assn.list tblPtr (rowTable a d),
     Assn.list vecPtr (boolsToWords vec), Assn.block outPtr outCap,
@@ -251,16 +251,16 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
   sep_step -- hMat
   sep_step -- rowBuf
   have hrbl_eq : rowBufLen = rBufLen := by rw [hrowBufLen]; exact hrb_eq
-  have hrowBuf_w : rowBuf + rowBufLen < 2 ^ w := by rw [hrbl_eq, hrowBuf, hhMat, hbits, hpV]; omega
+  have hrowBuf_w : rowBuf + rowBufLen < 2 ^ w := by rw [hrbl_eq, hrowBuf, hhMat, hbits, hpV]; wr_omega
   sep_step -- rScr
   have hrScr_eq : rowBuf + rowBufLen = scratch + n * n + n * n + n * n + n * n + rBufLen := by
     rw [hrbl_eq, hrowBuf, hhMat, hbits, hpV]
   sep_step from (n, n * n) -- E := fillPairsP(n, pU, pV)
   sep_step from (bits0, 0) -- x := fillP(bits, E, 0)
   have hall_len : (allLists 2 E).length = 2 ^ E := allLists_length 2 E
-  have hall_pos : 0 < (allLists 2 E).length := by rw [hall_len]; exact Nat.pow_pos (by omega)
+  have hall_pos : 0 < (allLists 2 E).length := by rw [hall_len]; exact Nat.pow_pos (by wr_omega)
   have hhead : (allLists 2 E)[0]'hall_pos = List.replicate E 0 := by
-    have h0 := allLists_head (base := 2) (len := E) (by omega)
+    have h0 := allLists_head (base := 2) (len := E) (by wr_omega)
     rw [List.head?_eq_getElem?, List.getElem?_eq_getElem hall_pos, Option.some.injEq] at h0
     exact h0
   sep_apply (show Assn.list (scratch + n * n + n * n) (List.replicate bits0.length 0) =
@@ -268,11 +268,11 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
     rw [hbits0, List.getD_eq_getElem _ _ hall_pos, hhead])
   sep_step -- more := 1
   sep_step -- endPtr := outPtr
-  set perBitCost := 100 * (n * n) + 100 + checkGraphMatchesCost a d n +
+  wr_set perBitCost := 100 * (n * n) + 100 + checkGraphMatchesCost a d n +
     110 * (n * n) + 120 + gfOdomNextCost (n * n) + 100
-  have hfb_le : fillGraphFromBitsCost n ≤ 100 * (n * n) + 100 := by unfold fillGraphFromBitsCost; nlinarith
-  have hem_le : emitGraphFromBitsCost n ≤ 110 * (n * n) + 120 := by unfold emitGraphFromBitsCost; nlinarith
-  have hod_le : gfOdomNextCost E ≤ gfOdomNextCost (n * n) := by unfold gfOdomNextCost; omega
+  have hfb_le : fillGraphFromBitsCost n ≤ 100 * (n * n) + 100 := by unfold fillGraphFromBitsCost; wr_nlinarith
+  have hem_le : emitGraphFromBitsCost n ≤ 110 * (n * n) + 120 := by unfold emitGraphFromBitsCost; wr_nlinarith
+  have hod_le : gfOdomNextCost E ≤ gfOdomNextCost (n * n) := by unfold gfOdomNextCost; wr_omega
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × Option Graph) =>
       let more := st.1; let idx := st.2.1; let end2 := st.2.2.1
@@ -313,18 +313,22 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
     (fun st => if st.1 = 1 then 2 ^ E - st.2.1 else 0)
     from (1, 0, outPtr, 0, 0, none)
     with ⟨more, idx, end2, x2, ok2, oH⟩
-  · have hm1 : more = 1 := by omega
+  · have hm1 : more = 1 := by wr_omega
     obtain ⟨hoH, hend2, hprev_f⟩ := hinv_2 hm1
     subst more oH end2
-    set curB := (allLists 2 E).getD idx []
-    have hcur_eq : curB = (allLists 2 E)[idx]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    wr_set curB := (allLists 2 E).getD idx []
+    have hcur_eq : curB = (allLists 2 E)[idx]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hcur_mem : curB ∈ allLists 2 E := by rw [hcur_eq]; exact List.getElem_mem _
     have hcur_len : curB.length = E := (mem_allLists_r hcur_mem).1
     have hcur_lt : ∀ x ∈ curB, x < 2 := (mem_allLists_r hcur_mem).2
-    set curH := graphOfBits n curB
+    wr_set curH := graphOfBits n curB
     sep_step from (n, curB) -- fillBitsP
     have hrscr_curW : scratch + n * n + n * n + n * n + n * n + rBufLen + rowHasModelScratch a curH.n < 2 ^ w := by
-      change scratch + n * n + n * n + n * n + n * n + rBufLen + rowHasModelScratch a n < 2 ^ w; omega
+      change scratch + n * n + n * n + n * n + n * n + rBufLen + rowHasModelScratch a n < 2 ^ w; wr_omega
+    have ha_curH : a ≤ curH.n := by change a ≤ n; wr_omega
+    have hcurH_sq : scratch + n * n + n * n + n * n + curH.n * curH.n < 2 ^ w := by
+      change scratch + n * n + n * n + n * n + n * n < 2 ^ w; wr_omega
+    have hcurH_w : curH.n + 2 < 2 ^ w := by change n + 2 < 2 ^ w; wr_omega
     sep_apply (show Assn.block (scratch + n * n + n * n + n * n + n * n + rBufLen) (rowHasModelScratch a n) =
         Assn.block (scratch + n * n + n * n + n * n + n * n + rBufLen) (rowHasModelScratch a curH.n) from rfl)
     sep_step from (a, d, curH, checkAdj, adjMat, vec) -- checkP
@@ -332,7 +336,7 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
         Assn.block (scratch + n * n + n * n + n * n + n * n + rBufLen) (rowHasModelScratch a n) from rfl)
     sep_step -- if ok == 1
     · have hcur_ok : (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) = true := by
-        have h1 : (if (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) then 1 else 0) = 1 := by omega
+        have h1 : (if (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) then 1 else 0) = 1 := by wr_omega
         cases h : (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH)
         · rw [h] at h1; simp at h1
         · rfl
@@ -342,15 +346,15 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
           have h1 : curH.edges = (graphOfBitsPrefix n curB E).edges := congrArg Graph.edges this
           change curH.edges.length ≤ E
           rw [h1]; exact (List.length_filterMap_le ..).trans (by simp [E])
-        have := graph_encode_len_r curH; omega
-      have hcur_enc_pos : 0 < curH.encode.length := by have := graph_encode_len_r curH; omega
+        have := graph_encode_len_r curH; wr_omega
+      have hcur_enc_pos : 0 < curH.encode.length := by have := graph_encode_len_r curH; wr_omega
       sep_step from (n, curB, outCap) -- endPtr := emitP(...)
       sep_apply (Assn.list_le_block (flatAdjMat_length curH))
       sep_step -- more := 0
       refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ (0, idx, endPtr, 0, ok, some curH)) le_rfl)
       dsimp only
       have hmeas : (if (0 : ℕ) = 1 then 2 ^ E - idx else 0) < (if (1 : ℕ) = 1 then 2 ^ E - idx else 0) := by
-        simp only [↓reduceIte, zero_ne_one]; omega
+        simp only [↓reduceIte, zero_ne_one]; wr_omega
       have hfact_ok : idx < 2 ^ E ∧ (0 = 0 ∨ 0 = 1) ∧
           (0 = 1 → some curH = none ∧ endPtr = outPtr ∧
             ∀ j < idx,
@@ -359,10 +363,10 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
           (0 = 0 → endPtr = outPtr + curH.encode.length ∧ outPtr < endPtr ∧
             curH.IsSimple ∧ curH.n = n ∧
             (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) = true) :=
-        ⟨by omega, Or.inl rfl, fun h => absurd h (by omega),
-         fun _ => ⟨by dsimp only [curH]; omega, by dsimp only [curH] at hcur_enc_pos ⊢; omega,
+        ⟨by wr_omega, Or.inl rfl, fun h => absurd h (by wr_omega),
+         fun _ => ⟨by dsimp only [curH]; wr_omega, by dsimp only [curH] at hcur_enc_pos ⊢; wr_omega,
            graphOfBits_isSimple n curB, rfl, hcur_ok⟩⟩
-      have hnat_mul : perBitCost ≤ (2 ^ E - idx) * perBitCost := Nat.le_mul_of_pos_left _ (by omega)
+      have hnat_mul : perBitCost ≤ (2 ^ E - idx) * perBitCost := Nat.le_mul_of_pos_left _ (by wr_omega)
       have hmulZ : (perBitCost : ℤ) ≤ (((2 ^ E - idx) * perBitCost : ℕ) : ℤ) := Int.ofNat_le.mpr hnat_mul
       sep_entail
       · rw [mul_comm]
@@ -372,25 +376,25 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
           (Assn.credits_le_gc ?_)
         simp only [↓reduceIte, zero_ne_one]
         have hch : checkGraphMatchesCost a d curH.n = checkGraphMatchesCost a d n := rfl
-        rw [hch]; dsimp only [perBitCost] at hmulZ; push_cast at hmulZ ⊢; omega
+        rw [hch]; dsimp only [perBitCost] at hmulZ; push_cast at hmulZ ⊢; wr_omega
       · exact hfact_ok.2.2.2
     · have hcur_f : (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) = false := by
-        have h0 : (if (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) then 1 else 0) ≠ 1 := by omega
+        have h0 : (if (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH) then 1 else 0) ≠ 1 := by wr_omega
         cases h : (if checkAdj = 1 then matchesFolioAndAdj a d vec adjMat curH else matchesFolio a d vec curH)
         · rfl
         · rw [h] at h0; simp at h0
       sep_apply (Assn.list_le_block (flatAdjMat_length curH))
       sep_step from (E, 2, curB) -- more := odomP(E, 2, bits)
-      have hod := odomNext_allLists (base := 2) (len := E) (by omega) idx (by omega)
+      have hod := odomNext_allLists (base := 2) (len := E) (by wr_omega) idx (by wr_omega)
       rw [← hcur_eq] at hod
       rcases ‹(more = 1 ∧ ∃ nxt, odomNext 2 E curB = some nxt) ∨
         (more = 0 ∧ odomNext 2 E curB = none)› with ⟨h1, nxt, hnxt⟩ | ⟨h0, hnone⟩
       · have hidx1 : idx + 1 < 2 ^ E := by
           rw [hod] at hnxt; by_contra hge
-          have : (allLists 2 E)[idx + 1]? = none := List.getElem?_eq_none (by omega)
+          have : (allLists 2 E)[idx + 1]? = none := List.getElem?_eq_none (by wr_omega)
           rw [this] at hnxt; simp at hnxt
         have hnxt_eq : (odomNext 2 E curB).getD curB = (allLists 2 E).getD (idx + 1) [] := by
-          rw [hod, List.getElem?_eq_getElem (by omega), List.getD_eq_getElem _ _ (by omega)]; rfl
+          rw [hod, List.getElem?_eq_getElem (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]; rfl
         sep_apply (congrArg (Assn.list (scratch + n * n + n * n)) hnxt_eq)
         subst h1
         sep_step -- skip
@@ -403,9 +407,9 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
           refine fun _ => ⟨rfl, rfl, fun j hj => ?_⟩
           by_cases hje : j = idx
           · subst hje; exact hcur_f
-          · exact hprev_f j (by omega)
+          · exact hprev_f j (by wr_omega)
         have hnat_diff : (2 ^ E - idx) * perBitCost = perBitCost + (2 ^ E - (idx + 1)) * perBitCost := by
-          rw [show 2 ^ E - idx = 1 + (2 ^ E - (idx + 1)) by omega, Nat.add_mul, Nat.one_mul]
+          rw [show 2 ^ E - idx = 1 + (2 ^ E - (idx + 1)) by wr_omega, Nat.add_mul, Nat.one_mul]
         have hdiffZ : (((2 ^ E - idx) * perBitCost : ℕ) : ℤ) =
             (perBitCost : ℤ) + (((2 ^ E - (idx + 1)) * perBitCost : ℕ) : ℤ) := by exact_mod_cast hnat_diff
         sep_entail
@@ -416,9 +420,9 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
             (Assn.credits_le_gc ?_)
           simp only [↓reduceIte]
           have hch : checkGraphMatchesCost a d curH.n = checkGraphMatchesCost a d n := rfl
-          rw [hch]; dsimp only [perBitCost] at hdiffZ; push_cast at hdiffZ ⊢; omega
+          rw [hch]; dsimp only [perBitCost] at hdiffZ; push_cast at hdiffZ ⊢; wr_omega
       · have hidx_end : idx = 2 ^ E - 1 := by
-          rw [hod] at hnone; have := List.getElem?_eq_none_iff.mp hnone; omega
+          rw [hod] at hnone; have := List.getElem?_eq_none_iff.mp hnone; wr_omega
         have hgd : (odomNext 2 E curB).getD curB = curB := by rw [hnone]; rfl
         sep_apply (congrArg (Assn.list (scratch + n * n + n * n)) hgd)
         subst h0
@@ -432,8 +436,8 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
           refine fun _ => ⟨rfl, fun j hj => ?_⟩
           by_cases hje : j = idx
           · subst hje; exact hcur_f
-          · exact hprev_f j (by omega)
-        have hnat_mul : perBitCost ≤ (2 ^ E - idx) * perBitCost := Nat.le_mul_of_pos_left _ (by omega)
+          · exact hprev_f j (by wr_omega)
+        have hnat_mul : perBitCost ≤ (2 ^ E - idx) * perBitCost := Nat.le_mul_of_pos_left _ (by wr_omega)
         have hmulZ : (perBitCost : ℤ) ≤ (((2 ^ E - idx) * perBitCost : ℕ) : ℤ) := Int.ofNat_le.mpr hnat_mul
         sep_entail
         · rw [mul_comm]
@@ -443,10 +447,10 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
             (Assn.credits_le_gc ?_)
           simp only [↓reduceIte, zero_ne_one]
           have hch : checkGraphMatchesCost a d curH.n = checkGraphMatchesCost a d n := rfl
-          rw [hch]; dsimp only [perBitCost] at hmulZ; push_cast at hmulZ ⊢; omega
-  · have hm0 : more = 0 := by omega
+          rw [hch]; dsimp only [perBitCost] at hmulZ; push_cast at hmulZ ⊢; wr_omega
+  · have hm0 : more = 0 := by wr_omega
     have hcur_len_end : ((allLists 2 E).getD idx []).length = E := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact (mem_allLists_r (List.getElem_mem _)).1
     have hrepack_scr :
         Assn.list scratch ((allPairs n).map Prod.fst) *
@@ -500,11 +504,12 @@ theorem tryOrderN_meets {w : ℕ} {prog : Program} {f fillP fillPairsP odomP fil
         rwa [List.getD_eq_getElem _ _ hj] at this
       | some H => exact hres
   · unfold tryOrderNCost
-    have hpow_le : 2 ^ E ≤ 2 ^ (n * n) := Nat.pow_le_pow_right (by omega) hE_le
+    have hpow_le : 2 ^ E ≤ 2 ^ (n * n) := Nat.pow_le_pow_right (by wr_omega) hE_le
     have hmul_bit : 2 ^ E * perBitCost ≤ 2 ^ (n * n) * perBitCost := Nat.mul_le_mul_right _ hpow_le
     have hmulZ : ((2 ^ E * perBitCost : ℕ) : ℤ) ≤ ((2 ^ (n * n) * perBitCost : ℕ) : ℤ) := Int.ofNat_le.mpr hmul_bit
     dsimp only [perBitCost] at hmulZ ⊢
-    rw [hbits0, Nat.sub_zero]; push_cast at hmulZ ⊢; omega
+    rw [hbits0, Nat.sub_zero]; push_cast at hmulZ ⊢; wr_omega
+  · exact fun _ => ⟨rfl, rfl, fun j hj => (Nat.not_lt_zero j hj).elim⟩
 
 /-- Deterministic linkable module for Operation 1 (`RealizeAlgo`). -/
 def realizeMod : Module String := ⟨[

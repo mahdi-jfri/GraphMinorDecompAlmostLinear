@@ -132,21 +132,21 @@ private lemma encParts_getElem_part (ls : List (List ℕ)) {i j : ℕ} (hi : i <
 
 private lemma encParts_partStart_sub (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     partStart ls (i + 1) - partStart ls i = (ls.getD i []).length := by
-  rw [partStart_succ ls hi]; omega
+  rw [partStart_succ ls hi]; wr_omega
 
 private lemma lhRun_graph_encode_length (G : Graph) : G.encode.length = 2 + 2 * G.m := by
   have hfm : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = 2 * ps.length := by
     intro ps; induction ps with
     | nil => simp
-    | cons a tl ih => simp [ih]; omega
+    | cons a tl ih => simp [ih]; wr_omega
   unfold Graph.encode encPairs Graph.m
-  simp only [List.length_cons, hfm]; omega
+  simp only [List.length_cons, hfm]; wr_omega
 
 private lemma lhRun_list_join4 (p : ℕ) (a b c d : List ℕ)
     (ha : a.length = 5) (hb : b.length = 5) (hc : c.length = 5) :
     Assn.list p a * Assn.list (p + 5) b * Assn.list (p + 10) c * Assn.list (p + 15) d =
       Assn.list p (a ++ b ++ c ++ d) := by
-  rw [show p + 5 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 5 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 10 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append,
     show p + 15 = p + (a ++ b ++ c).length by simp [ha, hb, hc], ← Assn.list_append]
 
@@ -169,7 +169,7 @@ public theorem lhRunCropReadHdr_meets {w : ℕ} {p : Program} {fn : ℕ}
   have hg_lt := hf.hg_lt
   have hr0_lt := hf.hr0_lt
   have hg_eq : idx.c + idx.p + 20 = idx.c + Wall.lemma106L idx.p + 1 := by
-    simp [Wall.lemma106L]; omega
+    simp [Wall.lemma106L]; wr_omega
   -- Part contents & lengths
   have hp0 : (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD 0 [] =
       [idx.s, idx.K, idx.R.cells.length] := cylParts_getD_counts ..
@@ -197,94 +197,94 @@ public theorem lhRunCropReadHdr_meets {w : ℕ} {p : Program} {fn : ℕ}
   have hTenc : idx.T.map.encode.length = 1 + 4 * idx.T.map.F := glueNodeMap_encode_length idx.T.map
   have hpsLe : ∀ i < ls.length, partStart ls i + (ls.getD i []).length ≤ (encParts ls).length :=
     fun i hi => partStart_add_le ls hi
-  have hps0 := hpsLe 0 (by omega); rw [hp0] at hps0
-  have hps1 := hpsLe 1 (by omega); rw [hp1, hGenc] at hps1
-  have hps3 := hpsLe 3 (by omega); rw [hp3, hRenc] at hps3
-  have hps4 := hpsLe 4 (by omega); rw [hp4, hTenc] at hps4
-  have hps5 := hpsLe 5 (by omega); rw [hp5] at hps5
-  have hpsCgV := hpsLe (9 + (idx.c + Wall.lemma106L idx.p + 1)) (by omega)
-  have hpsCgE := hpsLe (9 + idx.s + (idx.c + Wall.lemma106L idx.p + 1)) (by omega)
-  have hpsCr0V := hpsLe (9 + (idx.c + 1)) (by omega)
-  have hpsCr0E := hpsLe (9 + idx.s + (idx.c + 1)) (by omega)
+  have hps0 := hpsLe 0 (by wr_omega); rw [hp0] at hps0
+  have hps1 := hpsLe 1 (by wr_omega); rw [hp1, hGenc] at hps1
+  have hps3 := hpsLe 3 (by wr_omega); rw [hp3, hRenc] at hps3
+  have hps4 := hpsLe 4 (by wr_omega); rw [hp4, hTenc] at hps4
+  have hps5 := hpsLe 5 (by wr_omega); rw [hp5] at hps5
+  have hpsCgV := hpsLe (9 + (idx.c + Wall.lemma106L idx.p + 1)) (by wr_omega)
+  have hpsCgE := hpsLe (9 + idx.s + (idx.c + Wall.lemma106L idx.p + 1)) (by wr_omega)
+  have hpsCr0V := hpsLe (9 + (idx.c + 1)) (by wr_omega)
+  have hpsCr0E := hpsLe (9 + idx.s + (idx.c + 1)) (by wr_omega)
   -- Step through reads
   sep_step; subst st0
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst s
-  rw [show (encParts ls)[partStart ls 0]'(by simp at hps0; omega) = idx.s by
-      have h := encParts_getElem_part ls (i := 0) (j := 0) (by omega) (by rw [hp0]; simp) (by simp at hps0; omega)
+  rw [show (encParts ls)[partStart ls 0]'(by simp at hps0; wr_omega) = idx.s by
+      have h := encParts_getElem_part ls (i := 0) (j := 0) (by wr_omega) (by rw [hp0]; simp) (by simp at hps0; wr_omega)
       rw [hp0] at h; simpa using h]
   sep_step; subst K
-  rw [encParts_getElem_part ls (i := 0) (j := 1) (by omega) (by rw [hp0]; simp) (by simp at hps0; omega), hp0]
+  rw [encParts_getElem_part ls (i := 0) (j := 1) (by wr_omega) (by rw [hp0]; simp) (by simp at hps0; wr_omega), hp0]
   dsimp only [List.getD, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.getD_some]
   sep_step; subst nc
-  rw [encParts_getElem_part ls (i := 0) (j := 2) (by omega) (by rw [hp0]; simp) (by simp at hps0; omega), hp0]
+  rw [encParts_getElem_part ls (i := 0) (j := 2) (by wr_omega) (by rw [hp0]; simp) (by simp at hps0; wr_omega), hp0]
   dsimp only [List.getD, List.getElem?_cons_succ, List.getElem?_cons_zero, Option.getD_some]
   sep_step; subst st1
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst pG
   sep_step; subst n
-  rw [show (encParts ls)[partStart ls 1]'(by omega) = idx.S.graph.n by
-    have h := encParts_getElem_part ls (i := 1) (j := 0) (by omega) (by rw [hp1, hGenc]; omega) (by omega)
+  rw [show (encParts ls)[partStart ls 1]'(by wr_omega) = idx.S.graph.n by
+    have h := encParts_getElem_part ls (i := 1) (j := 0) (by wr_omega) (by rw [hp1, hGenc]; wr_omega) (by wr_omega)
     rw [hp1] at h; simpa [Graph.encode] using h]
   sep_step; subst m
-  rw [show (encParts ls)[partStart ls 1 + 1]'(by omega) = idx.S.graph.m by
-    have h := encParts_getElem_part ls (i := 1) (j := 1) (by omega) (by rw [hp1, hGenc]; omega) (by omega)
+  rw [show (encParts ls)[partStart ls 1 + 1]'(by wr_omega) = idx.S.graph.m by
+    have h := encParts_getElem_part ls (i := 1) (j := 1) (by wr_omega) (by rw [hp1, hGenc]; wr_omega) (by wr_omega)
     rw [hp1] at h; simpa [Graph.encode, encPairs, Graph.m] using h]
   sep_step; subst st3
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst en3
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst rLen
-  rw [encParts_partStart_sub ls (by omega), hp3]
+  rw [encParts_partStart_sub ls (by wr_omega), hp3]
   sep_step; subst pR
   sep_step; subst fR
-  rw [show (encParts ls)[partStart ls 3]'(by omega) = idx.R.map.F by
-    have h := encParts_getElem_part ls (i := 3) (j := 0) (by omega) (by rw [hp3, hRenc]; omega) (by omega)
+  rw [show (encParts ls)[partStart ls 3]'(by wr_omega) = idx.R.map.F by
+    have h := encParts_getElem_part ls (i := 3) (j := 0) (by wr_omega) (by rw [hp3, hRenc]; wr_omega) (by wr_omega)
     rw [hp3] at h; simpa [Rendition.encode, NodeMap.encode, Map.encode] using h]
   sep_step; subst cellsStart
   sep_step; subst st4
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst pTM
   sep_step; subst FT
-  rw [show (encParts ls)[partStart ls 4]'(by omega) = idx.T.map.F by
-    have h := encParts_getElem_part ls (i := 4) (j := 0) (by omega) (by rw [hp4, hTenc]; omega) (by omega)
+  rw [show (encParts ls)[partStart ls 4]'(by wr_omega) = idx.T.map.F by
+    have h := encParts_getElem_part ls (i := 4) (j := 0) (by wr_omega) (by rw [hp4, hTenc]; wr_omega) (by wr_omega)
     rw [hp4] at h; simpa [NodeMap.encode, Map.encode] using h]
   sep_step; subst st5
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst outerFlag
-  rw [show (encParts ls)[partStart ls 5]'(by simp at hps5; omega) = idx.T.outerFlag.1 by
-    have h := encParts_getElem_part ls (i := 5) (j := 0) (by omega) (by rw [hp5]; simp) (by simp at hps5; omega)
+  rw [show (encParts ls)[partStart ls 5]'(by simp at hps5; wr_omega) = idx.T.outerFlag.1 by
+    have h := encParts_getElem_part ls (i := 5) (j := 0) (by wr_omega) (by rw [hp5]; simp) (by simp at hps5; wr_omega)
     rw [hp5] at h; simpa using h]
   sep_step; subst centerFlag
-  rw [show (encParts ls)[partStart ls 5 + 1]'(by simp at hps5; omega) = idx.T.centerFlag.1 by
-    have h := encParts_getElem_part ls (i := 5) (j := 1) (by omega) (by rw [hp5]; simp) (by simp at hps5; omega)
+  rw [show (encParts ls)[partStart ls 5 + 1]'(by simp at hps5; wr_omega) = idx.T.centerFlag.1 by
+    have h := encParts_getElem_part ls (i := 5) (j := 1) (by wr_omega) (by rw [hp5]; simp) (by simp at hps5; wr_omega)
     rw [hp5] at h; simpa using h]
   sep_step; subst g
   rw [hg_eq]
   sep_step; subst r0
   sep_step; subst stCgV
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst enCgV
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst lenCg
-  rw [encParts_partStart_sub ls (by omega),
-    show idx.c + Wall.lemma106L idx.p + 10 = 9 + (idx.c + Wall.lemma106L idx.p + 1) by omega, hpCgV]
+  rw [encParts_partStart_sub ls (by wr_omega),
+    show idx.c + Wall.lemma106L idx.p + 10 = 9 + (idx.c + Wall.lemma106L idx.p + 1) by wr_omega, hpCgV]
   sep_step; subst pCgV
   sep_step; subst stCgE
-  rw [encParts_getElem_start ls (by omega),
-    show idx.s + idx.c + Wall.lemma106L idx.p + 10 = 9 + idx.s + (idx.c + Wall.lemma106L idx.p + 1) by omega]
+  rw [encParts_getElem_start ls (by wr_omega),
+    show idx.s + idx.c + Wall.lemma106L idx.p + 10 = 9 + idx.s + (idx.c + Wall.lemma106L idx.p + 1) by wr_omega]
   sep_step; subst pCgE
   sep_step; subst stCr0V
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst enCr0V
-  rw [encParts_getElem_start ls (by omega)]
+  rw [encParts_getElem_start ls (by wr_omega)]
   sep_step; subst lenCr0
-  rw [encParts_partStart_sub ls (by omega),
-    show idx.c + 10 = 9 + (idx.c + 1) by omega, hpCr0V]
+  rw [encParts_partStart_sub ls (by wr_omega),
+    show idx.c + 10 = 9 + (idx.c + 1) by wr_omega, hpCr0V]
   sep_step; subst pCr0V
   sep_step; subst stCr0E
-  rw [encParts_getElem_start ls (by omega),
-    show idx.s + idx.c + 10 = 9 + idx.s + (idx.c + 1) by omega]
+  rw [encParts_getElem_start ls (by wr_omega),
+    show idx.s + idx.c + 10 = 9 + idx.s + (idx.c + 1) by wr_omega]
   sep_step; subst pCr0E
   -- Write 19 words to pHdr in 4 chunks
   sep_apply (lhRun_free_chunk4 pHdr)
@@ -480,7 +480,7 @@ private lemma lhRun_list_join23 (p : ℕ) (a b c d : List ℕ)
     (ha : a.length = 6) (hb : b.length = 6) (hc : c.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c * Assn.list (p + 18) d =
       Assn.list p (a ++ b ++ c ++ d) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append,
     show p + 18 = p + (a ++ b ++ c).length by simp [ha, hb, hc], ← Assn.list_append]
 
@@ -495,7 +495,7 @@ private lemma lhRun_list_join29 (p : ℕ) (a b c d e : List ℕ)
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c *
       Assn.list (p + 18) d * Assn.list (p + 24) e =
       Assn.list p (a ++ b ++ c ++ d ++ e) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append,
     show p + 18 = p + (a ++ b ++ c).length by simp [ha, hb, hc], ← Assn.list_append,
     show p + 24 = p + (a ++ b ++ c ++ d).length by simp [ha, hb, hc, hd], ← Assn.list_append]

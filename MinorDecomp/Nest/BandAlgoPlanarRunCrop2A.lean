@@ -144,26 +144,26 @@ lemma lpCO_encParts_focus3 (p : ℕ) (ls : List (List ℕ)) {i j k : ℕ}
     partStart_add_le ls hk
   have hpartk : ((encParts ls).drop (partStart ls k)).take (ls.getD k []).length = ls.getD k [] :=
     encParts_drop_take ls hk
-  set offJ := partStart ls j + (ls.getD j []).length
-  set offK := partStart ls k + (ls.getD k []).length
-  set tailJ := (encParts ls).drop offJ
+  wr_set offJ := partStart ls j + (ls.getD j []).length
+  wr_set offK := partStart ls k + (ls.getD k []).length
+  wr_set tailJ := (encParts ls).drop offJ
   have hsplit1 : tailJ = tailJ.take (partStart ls k - offJ) ++ tailJ.drop (partStart ls k - offJ) :=
     (List.take_append_drop _ _).symm
   have hdrop1 : tailJ.drop (partStart ls k - offJ) = (encParts ls).drop (partStart ls k) := by
-    simp only [tailJ, List.drop_drop]; congr 1; omega
+    simp only [tailJ, List.drop_drop]; congr 1; wr_omega
   have hsplit2 : (encParts ls).drop (partStart ls k) =
       ls.getD k [] ++ (encParts ls).drop offK := by
     conv_lhs => rw [← List.take_append_drop (ls.getD k []).length ((encParts ls).drop (partStart ls k))]
     rw [hpartk, List.drop_drop]
   have hlen1 : (tailJ.take (partStart ls k - offJ)).length = partStart ls k - offJ := by
-    rw [List.length_take]; simp only [tailJ, List.length_drop]; omega
+    rw [List.length_take]; simp only [tailJ, List.length_drop]; wr_omega
   rw [h2]
   conv_lhs =>
     arg 2
     rw [show (encParts ls).drop offJ = tailJ from rfl, hsplit1, hdrop1, hsplit2,
       Assn.list_append, Assn.list_append, hlen1]
   have ha1 : p + partStart ls j + (ls.getD j []).length + (partStart ls k - offJ) =
-      p + partStart ls k := by dsimp [offJ]; omega
+      p + partStart ls k := by dsimp [offJ]; wr_omega
   rw [ha1]
   ac_rfl
 
@@ -240,16 +240,16 @@ lemma lpCO_ray_facts (I : Lemma107PlanarInput) (hpre : I.Pre lemma107PlanarD)
     have hn10 := hpre.2.1
     obtain ⟨_, _, _, _, hr_ge, _⟩ := hpre.2.2.2.2.2
     have hD : 1 ≤ lemma107PlanarD I.p := by
-      have := lemma107Planar_r_pos (p := I.p) (n := 10) (r := lemma107PlanarD I.p * 10) (by omega) le_rfl
-      omega
-    nlinarith
+      have := lemma107Planar_r_pos (p := I.p) (n := 10) (r := lemma107PlanarD I.p * 10) (by wr_omega) le_rfl
+      wr_omega
+    wr_nlinarith
   have hblkL : blk.length = 2 * I.r := by simp [blk, BandKind.blocks]
   have hblk_get : ∀ j (hj : j < 2 * I.r), blk.getD j 0 = lpBlk I j := fun j hj => by
-    have hj' : j < BandKind.planar.blocks * I.r := by simp [BandKind.blocks]; omega
+    have hj' : j < BandKind.planar.blocks * I.r := by simp [BandKind.blocks]; wr_omega
     simp [blk, lpBlk, hj']
   have hblk_lt : ∀ j < 2 * I.r, blk.getD j 0 < I.K := fun j hj => by
     rw [hblk_get j hj]
-    have hj' : j < BandKind.planar.blocks * I.r := by simp [BandKind.blocks]; omega
+    have hj' : j < BandKind.planar.blocks * I.r := by simp [BandKind.blocks]; wr_omega
     simp only [lpBlk, hj', ↓reduceDIte]
     exact (I.blk ⟨j, hj'⟩).2
   have hray_eq : ∀ k (hk : k < I.K), cylPs.getD (base + k) [] = (lpRay I k).verts := fun k hk => by
@@ -273,7 +273,7 @@ lemma lpCO_ray_facts (I : Lemma107PlanarInput) (hpre : I.Pre lemma107PlanarD)
       lastIdxInMask cr.omMask (cylPs.getD (base + blk.getD j 0) []) <
         (cylPs.getD (base + blk.getD j 0) []).length := by
     intro j hj
-    have hjlt : j < 2 * I.r := by simp at hj; omega
+    have hjlt : j < 2 * I.r := by simp at hj; wr_omega
     have hk : blk.getD j 0 < I.K := hblk_lt j hjlt
     rw [hray_eq _ hk]
     have hget := rf.cc.hbRay_getD ⟨blk.getD j 0, hk⟩
@@ -286,16 +286,16 @@ lemma lpCO_ray_facts (I : Lemma107PlanarInput) (hpre : I.Pre lemma107PlanarD)
   have hbX0 : ((List.range I.r).map fun j => cr.bRay.getD (blk.getD j 0) 0) = cr.bX0 := by
     apply List.ext_getElem (by simp [cr, planarCropDet])
     intro j h1 _; have hj : j < I.r := by simpa using h1
-    simp only [List.getElem_map, List.getElem_range, hblk_get j (by omega), cr, planarCropDet]
+    simp only [List.getElem_map, List.getElem_range, hblk_get j (by wr_omega), cr, planarCropDet]
   have hbY0 : ((List.range I.r).map fun j => cr.bRay.getD (blk.getD (2 * I.r - 1 - j) 0) 0) = cr.bY0 := by
     apply List.ext_getElem (by simp [cr, planarCropDet])
     intro j h1 _; have hj : j < I.r := by simpa using h1
-    simp only [List.getElem_map, List.getElem_range, hblk_get (2 * I.r - 1 - j) (by omega), cr, planarCropDet]
+    simp only [List.getElem_map, List.getElem_range, hblk_get (2 * I.r - 1 - j) (by wr_omega), cr, planarCropDet]
   have hpts : ∀ j ∈ [0, I.r - 1, I.r, 2 * I.r - 1],
       (cylPs.getD (base + blk.getD j 0) []).getD (cr.bRay.getD (blk.getD j 0) 0) 0 =
         (lpRay I (lpBlk I j)).verts.getD (cr.bRay.getD (lpBlk I j) 0) 0 := by
     intro j hj
-    have hjlt : j < 2 * I.r := by simp at hj; omega
+    have hjlt : j < 2 * I.r := by simp at hj; wr_omega
     have hk : blk.getD j 0 < I.K := hblk_lt j hjlt
     rw [hray_eq _ hk, hblk_get j hjlt]
   have hsum : ((List.range I.K).map fun k => (cylPs.getD (base + k) []).length).sum ≤ I.enc.length := by
@@ -421,8 +421,8 @@ private lemma lpCO_peel_free_split (cur F lG lR : ℕ) :
       Assn.free (cur + 3 * F + lG) F * Assn.free (cur + 4 * F + lG) (F + F) *
       Assn.free (cur + 6 * F + lG) lR *
       Assn.free (cur + 6 * F + lG + lR) lG * Assn.free (cur + 6 * F + 2 * lG + lR) lR := by
-  symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; omega
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; wr_omega
 
 set_option maxHeartbeats 1200000 in
 public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP flagLabP : ℕ}
@@ -435,13 +435,13 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
   sep_enter ⟨I, hg, hr0, ptS⟩ with hpre hfitsS hpODFit hcurFit hw1
   dsimp only [lpCropPeelSideCost]
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set F := I.T.map.F
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set F := I.T.map.F
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
-  set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
+  wr_set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
     (I.hN.avoids_center ⟨I.c + 1, hr0⟩)
-  set lG := Fg.length
-  set lR := Fr0.length
+  wr_set lG := Fg.length
+  wr_set lR := Fr0.length
   have hlG_le : lG ≤ F := rf.hrawG_len
   have hlR_le : lR ≤ F := rf.hrawR0_len
   have hsp : lpCropPeelSideSpace ⟨I, hg, hr0, ptS⟩ = 6 * F + 2 * lG + 2 * lR := rfl
@@ -449,7 +449,7 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
       (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)).length := rfl
   have hlR_def : lR = (I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + 1, hr0⟩)
       (I.hN.avoids_center ⟨I.c + 1, hr0⟩)).length := rfl
-  have hcurW : cur + 6 * F + 2 * lG + 2 * lR < 2 ^ w := by rw [hsp] at hcurFit; omega
+  have hcurW : cur + 6 * F + 2 * lG + 2 * lR < 2 ^ w := by rw [hsp] at hcurFit; wr_omega
   have hM_val : I.T.map.IsValid := rf.hM_valid
   have hsideIn_eq := (lpCO_rawG_eq I hpre hg).2.1
   have hF_fits : ptS.pSD + 24 < 2 ^ w ∧ ptS.pT0 + F < 2 ^ w ∧ ptS.pT1 + F < 2 ^ w ∧
@@ -480,13 +480,13 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hlenFr0; subst hlenFr0
   -- Call 1: `peelMapScan` on `Fg`
   sep_step; sep_step
-  have hc1 : cur_1 = cur + F := by omega
+  have hc1 : cur_1 = cur + F := by wr_omega
   subst hc1; clear hcur_1
   sep_step; sep_step
-  have hc2 : cur_1 = cur + 3 * F := by omega
+  have hc2 : cur_1 = cur + 3 * F := by wr_omega
   subst hc2; clear hcur_1
   sep_step; sep_step
-  have hc3 : cur_1 = cur + 3 * F + lG := by omega
+  have hc3 : cur_1 = cur + 3 * F + lG := by wr_omega
   subst hc3; clear hcur_1
   sep_apply (lpCO_free_to_tank (cur + F) (F + F))
   sep_step from (⟨I.T.map, Fg, I.T.centerFlag, 0⟩ : PeelMapInput)
@@ -496,22 +496,22 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
   subst hsideG_eq
   -- Call 2: `peelMapScan` on `Fr0`
   sep_step
-  have hpOr0 : pOnCr0 = cur + 3 * F + lG := by omega
+  have hpOr0 : pOnCr0 = cur + 3 * F + lG := by wr_omega
   subst hpOr0; clear hpOnCr0
   sep_step
-  have hc4 : cur_1 = cur + 4 * F + lG := by omega
+  have hc4 : cur_1 = cur + 4 * F + lG := by wr_omega
   subst hc4; clear hcur_1
   sep_step
-  have hpSr0 : pSideR0 = cur + 4 * F + lG := by omega
+  have hpSr0 : pSideR0 = cur + 4 * F + lG := by wr_omega
   subst hpSr0; clear hpSideR0
   sep_step
-  have hc5 : cur_1 = cur + 6 * F + lG := by omega
+  have hc5 : cur_1 = cur + 6 * F + lG := by wr_omega
   subst hc5; clear hcur_1
   sep_step
-  have hpCr0 : pCycAR0 = cur + 6 * F + lG := by omega
+  have hpCr0 : pCycAR0 = cur + 6 * F + lG := by wr_omega
   subst hpCr0; clear hpCycAR0
   sep_step
-  have hc6 : cur_1 = cur + 6 * F + lG + lR := by omega
+  have hc6 : cur_1 = cur + 6 * F + lG + lR := by wr_omega
   subst hc6; clear hcur_1
   sep_apply (lpCO_free_to_tank (cur + 4 * F + lG) (F + F))
   sep_step from (⟨I.T.map, Fr0, I.T.centerFlag, 0⟩ : PeelMapInput)
@@ -521,18 +521,18 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
   subst hsideR0_eq
   -- Call 3: `lcFlagLabels` on `Fg`
   sep_step
-  have hpOR : pOmRaw = cur + 6 * F + lG + lR := by omega
+  have hpOR : pOmRaw = cur + 6 * F + lG + lR := by wr_omega
   subst hpOR; clear hpOmRaw
   sep_step
-  have hc7 : cur_1 = cur + 6 * F + 2 * lG + lR := by dsimp [lG, lR] at *; omega
+  have hc7 : cur_1 = cur + 6 * F + 2 * lG + lR := by dsimp [lG, lR] at *; wr_omega
   subst hc7; clear hcur_1
   sep_step from (⟨I.T.map, F, Fg⟩ : Σ M : NodeMap, ℕ × List (Fin M.F))
   -- Call 4: `lcFlagLabels` on `Fr0` (aligned)
   sep_step
-  have hpOR0 : pOmR0 = cur + 6 * F + 2 * lG + lR := by omega
+  have hpOR0 : pOmR0 = cur + 6 * F + 2 * lG + lR := by wr_omega
   subst hpOR0; clear hpOmR0
   sep_step
-  have hc8 : cur_1 = cur + 6 * F + 2 * lG + 2 * lR := by dsimp [lG, lR] at *; omega
+  have hc8 : cur_1 = cur + 6 * F + 2 * lG + 2 * lR := by dsimp [lG, lR] at *; wr_omega
   subst hc8; clear hcur_1
   have hFr0A_len : (I.T.map.toMap.alignCycleToSide Fr0 I.T.centerFlag).length = lR := by
     simp [Map.alignCycleToSide, lR]
@@ -550,8 +550,8 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
   -- Return
   refine SE.ret (v := cur + 6 * F + 2 * lG + 2 * lR) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropPeelSideSpec]
-  set FgA := I.T.map.toMap.alignCycleToSide Fg I.T.centerFlag
-  set Fr0A := I.T.map.toMap.alignCycleToSide Fr0 I.T.centerFlag
+  wr_set FgA := I.T.map.toMap.alignCycleToSide Fg I.T.centerFlag
+  wr_set Fr0A := I.T.map.toMap.alignCycleToSide Fr0 I.T.centerFlag
   have hFgA_len : FgA.length = lG := by
     simp [FgA, Map.alignCycleToSide, lG]
   let QP : Assn :=
@@ -585,15 +585,15 @@ public theorem lpCropPeelSide_meets {w : ℕ} {prog : Program} {fn peelScanP fla
         Assn.block (cur + 6 * F + 2 * lG + lR) lR := Assn.list_le_block (by simp [hFr0A_len])
     dsimp only [QP]
     rw [lpCO_rearrP, show lpCropPeelSideSpace ⟨I, hg, hr0, ptS⟩ =
-      F + F + F + lG + F + F + F + lR + lG + lR by omega]
+      F + F + F + lG + F + F + F + lR + lG + lR by wr_omega]
     exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
-      (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)) h3 (by omega))
-      h4 (by omega)) h5 (by omega)) h6 (by omega)) h7 (by omega)) h8 (by omega)) h9 (by omega)
+      (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)) h3 (by wr_omega))
+      h4 (by wr_omega)) h5 (by wr_omega)) h6 (by wr_omega)) h7 (by wr_omega)) h8 (by wr_omega)) h9 (by wr_omega)
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (Assn.le_iSup_of pOD (Assn.le_iSup_of cur (Assn.le_iSup_of QP le_rfl))) le_rfl)
   dsimp only [lpCropSetupTabs, lpCropSetupDesc, QP] at hQP_blk ⊢
   sep_entail
   unfold peelMapScanCost markCycleFlagsCost traceSideScanCost alignCycleBySideCost lcFlagLabelsCost
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -94,16 +94,16 @@ theorem slWtt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
   sep_enter ⟨D, n, t₁, t₂, v, t, c⟩ with hT ht₁ ht₂ hv ht hc hw
   have hKn := hw.mul_n
   have hKK := hw.mul_K
-  have hK0 : 0 < D.k := by omega
+  have hK0 : 0 < D.k := by wr_omega
   sep_for fun z => ⟨[bm, dm, n, D.k, t₁, t₂, D.tdist t₁ t₂, v, t,
       mnr (D.slVDArg t₁ t₂ v t) c z, z], z ≤ D.k, 60 * (D.k - z) + 5,
     [Assn.list bm (D.slBM n), Assn.list dm D.slDM]⟩
   · have hmc : mnr (D.slVDArg t₁ t₂ v t) c z ≤ D.k := le_trans (mnr_le_c _ _ _) hc
     have hl1 : t * n + v < (D.slBM n).length := by
-      rw [length_slBM]; nlinarith
-    have hl2 : t₁ * D.k + z < D.slDM.length := by rw [length_slDM]; nlinarith
-    have hl3 : z * D.k + t₂ < D.slDM.length := by rw [length_slDM]; nlinarith
-    have hl4 : t * D.k + z < D.slDM.length := by rw [length_slDM]; nlinarith
+      rw [length_slBM]; wr_nlinarith
+    have hl2 : t₁ * D.k + z < D.slDM.length := by rw [length_slDM]; wr_nlinarith
+    have hl3 : z * D.k + t₂ < D.slDM.length := by rw [length_slDM]; wr_nlinarith
+    have hl4 : t * D.k + z < D.slDM.length := by rw [length_slDM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hv hl1
     have e2 := D.getElem_slDM ht₁ hhi hl2
     have e3 := D.getElem_slDM hhi ht₂ hl3
@@ -111,8 +111,8 @@ theorem slWtt_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some s
     have d2 := D.tdist_lt hT t₁ z hK0
     have d3 := D.tdist_lt hT z t₂ hK0
     have hsum : D.slDM[t₁ * D.k + z] + D.slDM[z * D.k + t₂] < 2 ^ w := by
-      have : D.k + D.k < 2 ^ w := by nlinarith
-      rw [e2, e3]; omega
+      have : D.k + D.k < 2 ^ w := by wr_nlinarith
+      rw [e2, e3]; wr_omega
     sep_step
     · rw [e1] at hcond
       have hvt : v ∈ D.bag t := by
@@ -177,10 +177,10 @@ theorem slWtv_meets {w : ℕ} {p : Program} {f tt : ℕ} (hp : p.procs[f]? = som
   · have hmc : mnr2 (D.slVDArg t₁ t₂ v) D.k D.k t ≤ D.k := mnr2_le_c _ _ _ _
     sep_step from (SlWtArg.mk D n t₁ t₂ v t (mnr2 (D.slVDArg t₁ t₂ v) D.k D.k t))
   · have hmc : mnr2 (D.slVDArg t₁ t₂ v) D.k D.k D.k ≤ D.k := mnr2_le_c _ _ _ _
-    have hst : D.k * n + mnr2 (D.slVDArg t₁ t₂ v) D.k D.k D.k < 2 ^ w := by omega
-    have hvl : v < L.length := by omega
+    have hst : D.k * n + mnr2 (D.slVDArg t₁ t₂ v) D.k D.k D.k < 2 ^ w := by wr_omega
+    have hvl : v < L.length := by wr_omega
     sep_run
-  · unfold slWtvCost; simp only [Nat.sub_zero]; push_cast; ring_nf; omega
+  · unfold slWtvCost; simp only [Nat.sub_zero]; push_cast; ring_nf; wr_omega
 
 /-! ## The loop over `v` -/
 
@@ -215,7 +215,7 @@ theorem slWts_meets {w : ℕ} {p : Program} {f tv : ℕ} (hp : p.procs[f]? = som
     Meets w p f ((slWtsSpec w).withCost fun x _ => slWtsCost x.D.k x.n) := by
   sep_enter ⟨D, n, t₁, t₂, v0, t0, c0⟩ with hT ht₁ ht₂ hw
   have hKK := hw.mul_K
-  have hl0 : t₁ * D.k + t₂ < D.slDM.length := by rw [length_slDM]; nlinarith
+  have hl0 : t₁ * D.k + t₂ < D.slDM.length := by rw [length_slDM]; wr_nlinarith
   have e0 := D.getElem_slDM ht₁ ht₂ hl0
   sep_step
   rw [e0] at hdd
@@ -230,6 +230,6 @@ theorem slWts_meets {w : ℕ} {p : Program} {f tv : ℕ} (hp : p.procs[f]? = som
     exact Flow.wcPre_set _ _ _
   · rw [Flow.wcPre_full]
     sep_run
-  · unfold slWtsCost; simp only [Nat.sub_zero]; push_cast; ring_nf; omega
+  · unfold slWtsCost; simp only [Nat.sub_zero]; push_cast; ring_nf; wr_omega
 
 end MinorDecomp

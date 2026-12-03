@@ -25,7 +25,7 @@ private lemma list_set_pref_at {D pref : List ℕ} {i v : ℕ}
     (hi : pref.length = i) (hlt : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
   subst hi
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
@@ -63,7 +63,7 @@ private lemma markEdgesFold_getD_eq {eToC es : List ℕ} {cellIdx k : ℕ}
     intro x hx
     have hml : (markEdgesFold eToC es cellIdx m).length = eToC.length :=
       markEdgesFold_length eToC es cellIdx m
-    have hlt_m : es.getD m 0 < eToC.length := he m (by omega)
+    have hlt_m : es.getD m 0 < eToC.length := he m (by wr_omega)
     simp only [markEdgesFold]
     by_cases hxm : es.getD m 0 = x
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hml]; exact hx),
@@ -72,14 +72,14 @@ private lemma markEdgesFold_getD_eq {eToC es : List ℕ} {cellIdx k : ℕ}
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hml]; exact hx),
           List.getElem_set_ne hxm (by rw [List.length_set, hml]; exact hx),
           ← List.getD_eq_getElem _ _ (by rw [hml]; exact hx),
-          ih (by omega) (fun t ht => he t (by omega)) x hx]
+          ih (by wr_omega) (fun t ht => he t (by wr_omega)) x hx]
       by_cases hex : ∃ t < m, es.getD t 0 = x
-      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by omega, h⟩)]
+      · rw [ite_eq_left hex, ite_eq_left (by rcases hex with ⟨t, ht, h⟩; exact ⟨t, by wr_omega, h⟩)]
       · rw [ite_eq_right hex, ite_eq_right]
         rintro ⟨t, ht, h⟩
         by_cases htm : t = m
         · subst htm; exact hxm h
-        · exact hex ⟨t, by omega, h⟩
+        · exact hex ⟨t, by wr_omega, h⟩
 
 /-- For pairwise edge-disjoint cells with all edges `< mC`, `edgeToCellPrefix` maps every edge
 `e ∈ cells[i].edges` to its exact owning cell index `i`. -/
@@ -90,10 +90,10 @@ lemma edgeToCellPrefix_getD_eq {cells : List Cell} {mC : ℕ}
       (edgeToCellPrefix cells mC k).getD e 0 = i := by
   intro k
   induction k with
-  | zero => intro _ i hi; omega
+  | zero => intro _ i hi; wr_omega
   | succ m ih =>
     intro hm i hi hi' e he
-    have hm' : m < cells.length := by omega
+    have hm' : m < cells.length := by wr_omega
     have hlt_m : ∀ t < (cells[m]'hm').edges.length, (cells[m]'hm').edges.getD t 0 < mC := by
       intro t ht
       rw [List.getD_eq_getElem _ _ ht]
@@ -107,7 +107,7 @@ lemma edgeToCellPrefix_getD_eq {cells : List Cell} {mC : ℕ}
       rcases List.mem_iff_getElem.mp he with ⟨t, ht, hte⟩
       rw [ite_eq_left ⟨t, ht, by rw [List.getD_eq_getElem _ _ ht]; exact hte⟩]
     · rw [ite_eq_right]
-      · exact ih (by omega) i (by omega) hi' e he
+      · exact ih (by wr_omega) i (by wr_omega) hi' e he
       · rintro ⟨t, ht, hte⟩
         rw [List.getD_eq_getElem _ _ ht] at hte
         have hem : e ∈ (cells[m]'hm').edges := hte ▸ List.getElem_mem ht
@@ -115,7 +115,7 @@ lemma edgeToCellPrefix_getD_eq {cells : List Cell} {mC : ℕ}
 
 private lemma getD_drop_take (L : List ℕ) (a k t : ℕ) (hak : a + k ≤ L.length) (htk : t < k) :
     ((L.drop a).take k).getD t 0 = L.getD (a + t) 0 := by
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getD_eq_getElem _ _ (by omega),
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getD_eq_getElem _ _ (by wr_omega),
       List.getElem_take, List.getElem_drop]
 
 private lemma drop_take_append_mid (a b c : List ℕ) :
@@ -125,9 +125,9 @@ private lemma drop_take_append_mid (a b c : List ℕ) :
 
 private lemma getD_append_mid (a b c : List ℕ) (k : ℕ) (hk : k < b.length) :
     (a ++ b ++ c).getD (a.length + k) 0 = b[k]'hk := by
-  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; omega),
-      List.getElem_append_right (by omega)]
-  simp [show a.length + k - a.length = k by omega, List.getElem_append_left hk]
+  rw [List.append_assoc, List.getD_eq_getElem _ _ (by simp; wr_omega),
+      List.getElem_append_right (by wr_omega)]
+  simp [show a.length + k - a.length = k by wr_omega, List.getElem_append_left hk]
 
 private lemma rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.cells.length) :
     let c := R.cells[i]'hi
@@ -151,7 +151,7 @@ private lemma rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.
       ((R.cells.take i).flatMap Cell.encode).length + c.encode.length := by
     rw [htake_succ, List.flatMap_append, List.length_append, List.flatMap_singleton]
   have hpos3_eq : pos3 + 1 = cellEncOffset R (i + 1) := by
-    simp only [pos3, pos2, pos1, pos0, cellEncOffset, hfm_succ, cell_encode_length]; omega
+    simp only [pos3, pos2, pos1, pos0, cellEncOffset, hfm_succ, cell_encode_length]; wr_omega
   have hfm_split : R.cells.flatMap Cell.encode =
       (R.cells.take i).flatMap Cell.encode ++ c.encode ++ (R.cells.drop (i + 1)).flatMap Cell.encode := by
     have h1 : R.cells = R.cells.take i ++ c :: R.cells.drop (i + 1) := by
@@ -163,14 +163,14 @@ private lemma rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.
   let pref := R.map.encode ++ [R.outer, R.cells.length] ++ (R.cells.take i).flatMap Cell.encode
   let suff := (R.cells.drop (i + 1)).flatMap Cell.encode ++ [R.center]
   have hpref_len : pref.length = pos0 := by
-    simp [pref, nodeMap_encode_length, pos0, cellEncOffset]; omega
+    simp [pref, nodeMap_encode_length, pos0, cellEncOffset]; wr_omega
   have hsplit : R.encode = pref ++ c.encode ++ suff := by
     simp [pref, suff, Rendition.encode, hfm_split, List.append_assoc]
   have hpos3_lt : pos3 + 1 < R.encode.length := by
     rw [hsplit]
     simp only [List.length_append, hpref_len, cell_encode_length, suff, List.length_cons, List.length_nil]
     simp only [pos3, pos2, pos1]
-    omega
+    wr_omega
   have hc_eq : c.encode =
       [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
       [c.edges.length] ++ c.edges ++ [c.face] := by
@@ -190,29 +190,29 @@ private lemma rendition_encode_cell_slice (R : Rendition) (i : ℕ) (hi : i < R.
     rw [hl] at h; rw [hsplit_eq]; simpa only [List.append_assoc] using h
   · have h := getD_append_mid (pref ++ [c.ports.length] ++ c.ports) [c.verts.length]
       (c.verts ++ [c.edges.length] ++ c.edges ++ [c.face] ++ suff) 0 (by simp)
-    have hl : (pref ++ [c.ports.length] ++ c.ports).length = pos1 := by simp [hpref_len, pos1]; omega
+    have hl : (pref ++ [c.ports.length] ++ c.ports).length = pos1 := by simp [hpref_len, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have h := drop_take_append_mid (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length]) c.verts
       ([c.edges.length] ++ c.edges ++ [c.face] ++ suff)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length]).length = pos1 + 1 := by
-      simp [hpref_len, pos1]; omega
+      simp [hpref_len, pos1]; wr_omega
     rw [hl] at h; rw [hsplit_eq]; simpa only [List.append_assoc] using h
   · have h := getD_append_mid (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts)
       [c.edges.length] (c.edges ++ [c.face] ++ suff) 0 (by simp)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts).length = pos2 := by
-      simp [hpref_len, pos2, pos1]; omega
+      simp [hpref_len, pos2, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
   · have h := drop_take_append_mid
       (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length]) c.edges
       ([c.face] ++ suff)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length]).length =
-        pos2 + 1 := by simp [hpref_len, pos2, pos1]; omega
+        pos2 + 1 := by simp [hpref_len, pos2, pos1]; wr_omega
     rw [hl] at h; rw [hsplit_eq]; simpa only [List.append_assoc] using h
   · have h := getD_append_mid
       (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++ [c.edges.length] ++ c.edges)
       [c.face] suff 0 (by simp)
     have hl : (pref ++ [c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
-        [c.edges.length] ++ c.edges).length = pos3 := by simp [hpref_len, pos3, pos2, pos1]; omega
+        [c.edges.length] ++ c.edges).length = pos3 := by simp [hpref_len, pos3, pos2, pos1]; wr_omega
     rw [hl, Nat.add_zero] at h; rw [hsplit_eq]; simpa only [List.append_assoc, List.getElem_cons_zero] using h
 
 private lemma cell_enc_rem_step (R : Rendition) (i : ℕ) (hi : i < R.cells.length) :
@@ -316,17 +316,17 @@ theorem unpackCellRelField_meets {w : ℕ} {p : Program} {f copyRelP : ℕ} (hw 
   dsimp only [unpackCellRelFieldCost]
   have hst_succ : start fFn (i + 1) = start fFn i + rawSlice.length := by rw [start_succ, hfi]; simp
   have hcurO_l : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1)).length = nC + 1 := by
-    simp [csrOffPref_length]; omega
+    simp [csrOffPref_length]; wr_omega
   have hcurA_l : (csrFlatPref fFn i ++ (List.replicate cap 0).drop (start fFn i)).length = cap := by
-    simp [csrFlatPref_length]; omega
-  have hgetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1))[i]'(by rw [hcurO_l]; omega) =
+    simp [csrFlatPref_length]; wr_omega
+  have hgetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1))[i]'(by rw [hcurO_l]; wr_omega) =
       start fFn i := by
     rw [List.getElem_append_left (by simp [csrOffPref_length])]; exact csrOffPref_last fFn i
-  have hk_e : S[pos0]'(by omega) = rawSlice.length := by
-    rw [← List.getD_eq_getElem _ _ (by omega)]; exact hk_g
+  have hk_e : S[pos0]'(by wr_omega) = rawSlice.length := by
+    rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact hk_g
   have hraw_elt : ∀ t < rawSlice.length, S.getD (pos0 + 1 + t) 0 < origV.length := by
     intro t ht
-    rw [← getD_drop_take S (pos0 + 1) rawSlice.length t (by omega) ht, hraw_sl, List.getD_eq_getElem _ _ ht]
+    rw [← getD_drop_take S (pos0 + 1) rawSlice.length t (by wr_omega) ht, hraw_sl, List.getD_eq_getElem _ _ ht]
     exact hrawLt _ (List.getElem_mem ht)
   sep_step; subst dstPos; rw [hgetO]
   sep_step; rw [hk_e]
@@ -339,18 +339,18 @@ theorem unpackCellRelField_meets {w : ℕ} {p : Program} {f copyRelP : ℕ} (hw 
       csrFlatPref fFn (i + 1) ++ (List.replicate cap 0).drop (start fFn (i + 1)) := by
     rw [hraw_sl, List.take_append_of_le_length (by rw [csrFlatPref_length]),
         List.take_of_length_le (by rw [csrFlatPref_length]),
-        List.drop_append, List.drop_of_length_le (by rw [csrFlatPref_length]; omega), List.nil_append,
+        List.drop_append, List.drop_of_length_le (by rw [csrFlatPref_length]; wr_omega), List.nil_append,
         csrFlatPref_length, List.drop_drop, csrFlatPref_succ]
     congr 1
     · congr 1; exact hfi.symm
-    · congr 1; omega
+    · congr 1; wr_omega
   rw [hA_after]
   sep_step; try subst dstPos; rw [← hst_succ]
   sep_step; subst hpos
   have hsetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1)).set (i + 1) (start fFn (i + 1)) =
       csrOffPref fFn (i + 1) ++ (List.replicate (nC + 1) 0).drop (i + 1 + 1) := by
     have h1 := list_set_pref_at (D := List.replicate (nC + 1) 0) (pref := csrOffPref fFn i) (i := i + 1)
-      (v := start fFn (i + 1)) (csrOffPref_length fFn i) (by simp; omega)
+      (v := start fFn (i + 1)) (csrOffPref_length fFn i) (by simp; wr_omega)
     rw [h1, csrOffPref_succ]
   sep_step; rw [hsetO]
   sep_step -- return pos
@@ -406,17 +406,17 @@ theorem unpackCellEdgeField_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ} (h
   dsimp only [unpackCellEdgeFieldCost]
   have hst_succ : start fFn (i + 1) = start fFn i + rawSlice.length := by rw [start_succ, hfi]
   have hcurO_l : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1)).length = nC + 1 := by
-    simp [csrOffPref_length]; omega
+    simp [csrOffPref_length]; wr_omega
   have hcurA_l : (csrFlatPref fFn i ++ (List.replicate cap 0).drop (start fFn i)).length = cap := by
-    simp [csrFlatPref_length]; omega
-  have hgetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1))[i]'(by rw [hcurO_l]; omega) =
+    simp [csrFlatPref_length]; wr_omega
+  have hgetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1))[i]'(by rw [hcurO_l]; wr_omega) =
       start fFn i := by
     rw [List.getElem_append_left (by simp [csrOffPref_length])]; exact csrOffPref_last fFn i
-  have hk_e : S[pos0]'(by omega) = rawSlice.length := by
-    rw [← List.getD_eq_getElem _ _ (by omega)]; exact hk_g
+  have hk_e : S[pos0]'(by wr_omega) = rawSlice.length := by
+    rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact hk_g
   have hraw_elt : ∀ t < rawSlice.length, S.getD (pos0 + 1 + t) 0 < eToC.length := by
     intro t ht
-    rw [← getD_drop_take S (pos0 + 1) rawSlice.length t (by omega) ht, hraw_sl, List.getD_eq_getElem _ _ ht]
+    rw [← getD_drop_take S (pos0 + 1) rawSlice.length t (by wr_omega) ht, hraw_sl, List.getD_eq_getElem _ _ ht]
     exact hrawLt _ (List.getElem_mem ht)
   sep_step; subst dstPos; rw [hgetO]
   sep_step; rw [hk_e]
@@ -429,18 +429,18 @@ theorem unpackCellEdgeField_meets {w : ℕ} {p : Program} {f copyEdgeP : ℕ} (h
       csrFlatPref fFn (i + 1) ++ (List.replicate cap 0).drop (start fFn (i + 1)) := by
     rw [hraw_sl, List.take_append_of_le_length (by rw [csrFlatPref_length]),
         List.take_of_length_le (by rw [csrFlatPref_length]),
-        List.drop_append, List.drop_of_length_le (by rw [csrFlatPref_length]; omega), List.nil_append,
+        List.drop_append, List.drop_of_length_le (by rw [csrFlatPref_length]; wr_omega), List.nil_append,
         csrFlatPref_length, List.drop_drop, csrFlatPref_succ]
     congr 1
     · congr 1; exact hfi.symm
-    · congr 1; omega
+    · congr 1; wr_omega
   rw [hA_after, hraw_sl]
   sep_step; try subst dstPos; rw [← hst_succ]
   sep_step; subst hpos
   have hsetO : (csrOffPref fFn i ++ (List.replicate (nC + 1) 0).drop (i + 1)).set (i + 1) (start fFn (i + 1)) =
       csrOffPref fFn (i + 1) ++ (List.replicate (nC + 1) 0).drop (i + 1 + 1) := by
     have h1 := list_set_pref_at (D := List.replicate (nC + 1) 0) (pref := csrOffPref fFn i) (i := i + 1)
-      (v := start fFn (i + 1)) (csrOffPref_length fFn i) (by simp; omega)
+      (v := start fFn (i + 1)) (csrOffPref_length fFn i) (by simp; wr_omega)
     rw [h1, csrOffPref_succ]
   sep_step; rw [hsetO]
   sep_step -- return pos
@@ -556,12 +556,12 @@ theorem unpackOneCell_meets {w : ℕ} {p : Program} {f relFieldP edgFieldP : ℕ
       R_ind.encode.length := hpos_lt
   have hcurF_l : (((relabelRendToCompass origV R_ind).cells.map Cell.face).take i ++
       (List.replicate R_ind.cells.length 0).drop i).length = R_ind.cells.length := by
-    simp [relabelRendToCompass]; omega
+    simp [relabelRendToCompass]; wr_omega
   have hcurEC_l : (edgeToCellPrefix R0.cells mC i).length = mC :=
     edgeToCellPrefix_length _ _ _
   have hfc_e : R_ind.encode[cellEncOffset R_ind i + 1 + ci.ports.length + 1 + ci.verts.length + 1 +
-      ci.edges.length]'(by omega) = ci.face := by
-    rw [← List.getD_eq_getElem _ _ (by omega)]; exact hfc_g
+      ci.edges.length]'(by wr_omega) = ci.face := by
+    rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact hfc_g
   sep_step from (R_ind.encode, cellEncOffset R_ind i, i, origV, fP, nC, capP, ci.ports)
   try subst pos
   sep_step from (R_ind.encode, cellEncOffset R_ind i + 1 + ci.ports.length, i, origV, fV, nC, capV, ci.verts)
@@ -587,7 +587,7 @@ theorem unpackOneCell_meets {w : ℕ} {p : Program} {f relFieldP edgFieldP : ℕ
       (List.replicate R_ind.cells.length 0).drop (i + 1) := by
     have h1 := list_set_pref_at (D := List.replicate R_ind.cells.length 0)
       (pref := ((relabelRendToCompass origV R_ind).cells.map Cell.face).take i) (i := i)
-      (v := ci.face) (by simp [relabelRendToCompass]; omega) (by simp; omega)
+      (v := ci.face) (by simp [relabelRendToCompass]; wr_omega) (by simp; wr_omega)
     rw [h1]; congr 1
     rw [List.take_succ_eq_append_getElem (by simp [relabelRendToCompass]; exact hi)]
     simp [relabelRendToCompass, ci]
@@ -673,7 +673,7 @@ theorem unpackCells_meets {w : ℕ} {p : Program} {f unpackOneP : ℕ} (hw : 1 <
   have hR0_len : R0.cells.length = nC := List.length_map _
   obtain ⟨hRlen, hF0_get, _, _, hnC_get, hctr_get⟩ := rendition_encode_map_getElem R_ind
   let totEnc := (R_ind.cells.flatMap Cell.encode).length
-  have htot_le : totEnc ≤ R_ind.encode.length := by omega
+  have htot_le : totEnc ≤ R_ind.encode.length := by wr_omega
   let DPO := List.replicate (nC + 1) 0
   let DP := List.replicate capP 0
   let DVO := List.replicate (nC + 1) 0
@@ -726,10 +726,10 @@ theorem unpackCells_meets {w : ℕ} {p : Program} {f unpackOneP : ℕ} (hw : 1 <
       Assn.list pE (csrFlatPref fE i ++ DE.drop (start fE i)),
       Assn.list pF ((R0.cells.map Cell.face).take i ++ DF.drop i),
       Assn.list pEC (edgeToCellPrefix R0.cells mC i)]⟩)
-  · have hi : i < nC := by omega
-    have hstP_le : start fP (i + 1) ≤ capP := le_trans (start_mono fP (by omega : i + 1 ≤ nC)) hcapP
-    have hstV_le : start fV (i + 1) ≤ capV := le_trans (start_mono fV (by omega : i + 1 ≤ nC)) hcapV
-    have hstE_le : start fE (i + 1) ≤ capE := le_trans (start_mono fE (by omega : i + 1 ≤ nC)) hcapE
+  · have hi : i < nC := by wr_omega
+    have hstP_le : start fP (i + 1) ≤ capP := le_trans (start_mono fP (by wr_omega : i + 1 ≤ nC)) hcapP
+    have hstV_le : start fV (i + 1) ≤ capV := le_trans (start_mono fV (by wr_omega : i + 1 ≤ nC)) hcapV
+    have hstE_le : start fE (i + 1) ≤ capE := le_trans (start_mono fE (by wr_omega : i + 1 ≤ nC)) hcapE
     have hrem_step := cell_enc_rem_step R_ind i hi
     have hrem_le : ((R_ind.cells.take (i + 1)).flatMap Cell.encode).length ≤ totEnc := by
       have hsp : R_ind.cells = R_ind.cells.take (i + 1) ++ R_ind.cells.drop (i + 1) :=
@@ -737,13 +737,13 @@ theorem unpackCells_meets {w : ℕ} {p : Program} {f unpackOneP : ℕ} (hw : 1 <
       have : totEnc = ((R_ind.cells.take (i + 1)).flatMap Cell.encode).length +
           ((R_ind.cells.drop (i + 1)).flatMap Cell.encode).length := by
         dsimp only [totEnc]; conv_lhs => rw [hsp]; simp only [List.flatMap_append, List.length_append]
-      omega
+      wr_omega
     have hci_g : R_ind.cells.getD i emptyCell = R_ind.cells[i]'hi := List.getD_eq_getElem _ _ hi
     sep_step from (⟨R_ind, origV, capP, capV, capE, mC, i⟩ : UnpackCellState)
     sep_step -- tmp := 0
     · dsimp only [unpackOneCellCost, unpackCellRelFieldCost, unpackCellEdgeFieldCost,
         copyRelabelSliceCost, copyMarkCellEdgesCost]
-      rw [hci_g]; clear * - hrem_step hrem_le; dsimp only at hrem_step; omega
+      rw [hci_g]; clear * - hrem_step hrem_le; dsimp only at hrem_step; wr_omega
   · have hpos_fin : cellEncOffset R_ind nC = 1 + 4 * F0 + 2 + totEnc := by
       simp [cellEncOffset, F0, nC, totEnc]
     have htakeAll : ((R_ind.cells.take R_ind.cells.length).flatMap Cell.encode).length = totEnc := by
@@ -774,6 +774,6 @@ theorem unpackCells_meets {w : ℕ} {p : Program} {f unpackOneP : ℕ} (hw : 1 <
     sep_step -- return ctr
   · have htake0 : ((R_ind.cells.take 0).flatMap Cell.encode).length = 0 := rfl
     have hnC_le : 4 * R_ind.cells.length ≤ totEnc := flatMap_cell_encode_ge_four_mul R_ind.cells
-    rw [htake0]; dsimp only [totEnc] at htot_le hnC_le; clear * - htot_le hnC_le; omega
+    rw [htake0]; dsimp only [totEnc] at htot_le hnC_le; clear * - htot_le hnC_le; wr_omega
 
 end MinorDecomp.Wall

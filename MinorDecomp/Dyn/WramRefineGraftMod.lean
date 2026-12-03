@@ -180,49 +180,49 @@ lemma refGraftModCost_lin (K c e B : ℕ) (hc : c ≤ K) (h30 : 30 ≤ K) :
     e * (K * B + c) + 30 ≤ K * (e * (B + 1) + 1) := by
   have h := Nat.mul_le_mul_left e hc
   ring_nf at h ⊢
-  omega
+  wr_omega
 
 /-- The cost of the placement of the edges. -/
 lemma refGraftModCost_place (Kx e B : ℕ) :
     e * (Kx * (B + 1) + 55) + 30 ≤ (Kx + 85) * (e * (B + 1) + 1) := by
   ring_nf
-  omega
+  wr_omega
 
 /-- The cost of the auxiliary arrays. -/
 lemma refGraftModCost_aux (Kx a b : ℕ) :
     (Kx + 420) * (a + 1) + (Kx + 85) * (b + 1) + 250 ≤ (2 * Kx + 755) * (a + b + 1) := by
   ring_nf
-  omega
+  wr_omega
 
 /-- A cost with `B² + 1` per item. -/
 lemma refGraftModCost_sq (e B : ℕ) :
     e * (B * (75 * B + 95) + 90) + 60 ≤ 260 * (e * (B * B + 1) + 1) := by
-  have h := Nat.mul_le_mul_left e (show B ≤ B * B + 1 by nlinarith)
+  have h := Nat.mul_le_mul_left e (show B ≤ B * B + 1 by wr_nlinarith)
   ring_nf at h ⊢
-  omega
+  wr_omega
 
 /-- The cost of the interfaces. -/
 lemma refGraftModCost_ifaces (nc nE nBlk B : ℕ) :
     24 * (nc + 1) + nE * (110 * B + 250) + nBlk * (110 * (B * B) + 200 * B + 110) + 120 ≤
       310 * (nc + nE * (B + 1) + nBlk * (B * B + 1) + 1) := by
-  have h := Nat.mul_le_mul_left nBlk (show B ≤ B * B + 1 by nlinarith)
+  have h := Nat.mul_le_mul_left nBlk (show B ≤ B * B + 1 by wr_nlinarith)
   ring_nf at h ⊢
-  omega
+  wr_omega
 
 /-- The cost of the trees of the components. -/
 lemma refGraftModCost_trees (t nc B : ℕ) :
     t * (595 * (B * B) + 1220 * B + 965) + 320 * nc + 30 ≤
       2200 * (t * (B * B + 1) + nc + 1) := by
-  have h := Nat.mul_le_mul_left t (show B ≤ B * B + 1 by nlinarith)
+  have h := Nat.mul_le_mul_left t (show B ≤ B * B + 1 by wr_nlinarith)
   ring_nf at h ⊢
-  omega
+  wr_omega
 
 /-- The cost of the search for the target leaves. -/
 lemma refGraftModCost_leaves (nc B : ℕ) :
     nc * (B * (65 * (B + 1) + 155) + 200) + 30 ≤ 450 * (nc * (B * B + 1) + 1) := by
-  have h := Nat.mul_le_mul_left nc (show B ≤ B * B + 1 by nlinarith)
+  have h := Nat.mul_le_mul_left nc (show B ≤ B * B + 1 by wr_nlinarith)
   ring_nf at h ⊢
-  omega
+  wr_omega
 
 /-! ## The cost of the graft -/
 
@@ -247,7 +247,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
   have hfill : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ =>
       24 * (x.1.length + 1)) :=
     (WordRAM.Std.fill_meets (w := ws) (ha "fill" (fun _ => WordRAM.Std.fill)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by omega
+      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hatt := refAttachChild_meets (ws := ws)
     (hr "refAttachChild" (fun _ => refAttachChild) (by simp [refineMod]))
   have hlt := ltBuildBalanced_meets (ws := ws)
@@ -256,7 +256,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       fun (xs, _) _ => 65 * (xs.length + 1)) :=
     (refListMem_meets (ws := ws) (hx "refListMem" (fun _ => refListMem)
       (by simp [refineExpandMod]))).withCost_mono fun x _ => by
-        rcases x with ⟨xs, _⟩; dsimp only; omega
+        rcases x with ⟨xs, _⟩; dsimp only; wr_omega
   have hfsl := refFindSubsetLeaf_meets (Kmem := 65)
     (hx "refFindSubsetLeaf" (fun i => refFindSubsetLeaf (i "refListMem"))
       (by simp [refineExpandMod])) hmem
@@ -264,7 +264,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     (he "tdComputeDepths" (fun _ => tdComputeDepths) (by simp [prefixEngineMod]))
   have kDepths : Meets ws prog (idx "tdComputeDepths") ((tdComputeDepthsSpec ws).withCost
       fun (_, order, _, _) _ => 80 * order.length + 30) :=
-    hdep0.withCost_mono fun x _ => by rcases x with ⟨_, order, _, _⟩; dsimp only; omega
+    hdep0.withCost_mono fun x _ => by rcases x with ⟨_, order, _, _⟩; dsimp only; wr_omega
   have hreatt := tdReattachApps_meets (ws := ws)
     (he "tdReattachApps" (fun _ => tdReattachApps) (by simp [prefixEngineMod]))
   -- the procedures of the module, from the leaves up
@@ -303,7 +303,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     ((refGraftEmitHxFromEdgesSpec ws).withCost fun d _ =>
       115 * (d.nEdges + 1)) :=
     h_refGraftEmitHxFromEdges.withCost_mono
-      fun d _ => by omega
+      fun d _ => by wr_omega
   have h_refGraftSortedInter := refGraftSortedInter_meets (ws := ws)
     (hdm "refGraftSortedInter" (fun _ => refGraftSortedInter) (by simp [refineGraftMod]))
   have h_refGraftEmitBlkAdh := refGraftEmitBlkAdh_meets (ws := ws)
@@ -330,7 +330,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
   have kCsr : Meets ws prog (idx "refGraftBuildCSR") ((refGraftBuildCSRSpec ws).withCost fun d _ =>
       224 * (d.N_H + d.M_H + 1)) :=
     h_refGraftBuildCSR.withCost_mono
-      fun d _ => by omega
+      fun d _ => by wr_omega
   have h_refGraftRelaxAdj := refGraftRelaxAdj_meets (ws := ws)
     (hdm "refGraftRelaxAdj" (fun _ => refGraftRelaxAdj) (by simp [refineGraftMod]))
   have h_refGraftBfsOneComp := refGraftBfsOneComp_meets (ws := ws)
@@ -351,7 +351,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     ((refGraftBfsCompsSpec ws).withCost fun d _ =>
       264 * (d.numV + d.nBlk + d.headL.getD (d.numV + d.nBlk) 0 + 1)) :=
     h_refGraftBfsComps.withCost_mono
-      fun d _ => by dsimp only; omega
+      fun d _ => by dsimp only; wr_omega
   have h_refGraftPhase1 := refGraftPhase1_meets (ws := ws)
     (hdm "refGraftPhase1" (fun i => refGraftPhase1 (i "refGraftBfsPrefix") (i "refGraftAssignIds")
       (i "refGraftCollectGEdges") (i "refGraftEmitHxFromEdges") (i "refGraftAddBlkEdges")
@@ -573,14 +573,14 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
     ((refGraftInstallGeomSpec ws).withCost fun d _ =>
       850 * (d.kNew * (d.B * d.B + 1) + d.nBlk + d.nTot + 1)) :=
     h_refGraftInstallGeom.withCost_mono
-      fun d _ => by omega
+      fun d _ => by wr_omega
   have h_refGraftBfsOrder := refGraftBfsOrder_meets (ws := ws)
     (hdm "refGraftBfsOrder" (fun _ => refGraftBfsOrder) (by simp [refineGraftMod]))
   have kBfsOrder : Meets ws prog (idx "refGraftBfsOrder")
     ((refGraftBfsOrderSpec ws).withCost fun d _ =>
       135 * d.kNew + 40) :=
     h_refGraftBfsOrder.withCost_mono
-      fun d _ => by omega
+      fun d _ => by wr_omega
   have h_refGraftReverseArr := refGraftReverseArr_meets (ws := ws)
     (hdm "refGraftReverseArr" (fun _ => refGraftReverseArr) (by simp [refineGraftMod]))
   have h_refGraftUpdateHeights := refGraftUpdateHeights_meets (ws := ws)
@@ -627,7 +627,7 @@ theorem refineGraftMod_meetsO (Kx : ℕ) :
       (i "refGraftStage2") (i "refGraftStage3") (i "refGraftStage4a") (i "refGraftStage4b"))
         (by simp [refineGraftMod]))
     h_refGraftStage1 h_refGraftStage2 h_refGraftStage3 h_refGraftStage4a h_refGraftStage4b
-  exact h_refGraftComponents.withCost_mono fun d _ => Nat.mul_le_mul_right _ (by omega)
+  exact h_refGraftComponents.withCost_mono fun d _ => Nat.mul_le_mul_right _ (by wr_omega)
 
 end RefineGraftMod
 

@@ -59,7 +59,7 @@ theorem rEdges_length_le_sq {a d' : ℕ} (spec : RowSpec a d') :
     rw [List.mem_toFinset] at he
     have hlt := spec.rEdges_lt e he
     rw [Finset.mem_product, Finset.mem_range, Finset.mem_range]
-    omega
+    wr_omega
   have hcard : spec.rEdges.length = spec.rEdges.toFinset.card :=
     (List.toFinset_card_of_nodup spec.rEdges_nd).symm
   have hle1 : spec.rEdges.toFinset.card ≤ spec.rN * spec.rN := by
@@ -67,14 +67,14 @@ theorem rEdges_length_le_sq {a d' : ℕ} (spec : RowSpec a d') :
     simpa [Finset.card_product] using this
   have hle2 : spec.rN * spec.rN ≤ (a + d') * (a + d') :=
     Nat.mul_le_mul spec.rN_le spec.rN_le
-  omega
+  wr_omega
 
 theorem rocRowWitnessCap_le {a d' n' : ℕ} (spec : RowSpec a d') :
     rocRowWitnessCap n' spec ≤ 3 + 2 * (a + d') + (a + d') * (a + d') + 2 * n' := by
   unfold rocRowWitnessCap
   have h1 := spec.rN_le
   have h2 := rEdges_length_le_sq spec
-  omega
+  wr_omega
 
 theorem roc_rowWitness_encode_length_le {a d' n' : ℕ} {spec : RowSpec a d'}
     {Qs Ts eLists : List (List ℕ)} {origV origE : List ℕ}
@@ -96,7 +96,7 @@ theorem roc_rowWitness_encode_length_le {a d' n' : ℕ} {spec : RowSpec a d'}
   rw [List.length_append, List.length_append, length_encLists_eq, length_encLists_eq,
     List.length_map, List.length_map, hflat, hflat]
   simp only [encList, List.length_cons, List.length_map]
-  omega
+  wr_omega
 
 /-- Encoded body words emitted for a list of positive canonical rows (excluding the leading count). -/
 def rocHitBytes (mode : ℕ) (hits : List (ConcreteRow × RowWitness)) : List ℕ :=
@@ -145,15 +145,15 @@ lemma sum_crEncode_le_queryTable (a d' : ℕ) :
   suffices h : ∀ (ls : List (RowSpec a d')),
       (ls.map fun spec => spec.rocToConcreteRow.encode.length).sum ≤
       (ls.map fun spec => (rocQueryEntry a d' spec).length).sum by
-    have := h (dedupCanonSpecs a d'); omega
+    have := h (dedupCanonSpecs a d'); wr_omega
   intro ls
   induction ls with
   | nil => simp
   | cons s rest ih =>
     simp only [List.map_cons, List.sum_cons]
     have hle : s.rocToConcreteRow.encode.length ≤ (rocQueryEntry a d' s).length := by
-      unfold rocQueryEntry; simp only [List.length_append, List.length_cons, List.length_nil]; omega
-    omega
+      unfold rocQueryEntry; simp only [List.length_append, List.length_cons, List.length_nil]; wr_omega
+    wr_omega
 
 lemma sum_outCap_le_formula (a d' n' : ℕ) :
     let specs := dedupCanonSpecs a d'
@@ -171,7 +171,7 @@ lemma sum_outCap_le_formula (a d' n' : ℕ) :
     | nil => simp
     | cons s rest ih =>
       simp only [List.map_cons, List.sum_cons, rocQueryRowOutCap] at ih ⊢
-      omega
+      wr_omega
   have hcap : ∀ (ls : List (RowSpec a d')),
       (ls.map fun s => rocRowWitnessCap n' s).sum ≤ ls.length * perRowW := by
     intro ls
@@ -182,12 +182,12 @@ lemma sum_outCap_le_formula (a d' n' : ℕ) :
       have h1 : rocRowWitnessCap n' s ≤ perRowW := rocRowWitnessCap_le s
       have h2 : (rest.length + 1) * perRowW = rest.length * perRowW + perRowW :=
         Nat.succ_mul rest.length perRowW
-      omega
+      wr_omega
   have hcr := sum_crEncode_le_queryTable a d'
   rw [hsplit specs]
   have hc := hcap specs
   dsimp only [specs] at *
-  omega
+  wr_omega
 
 lemma computable_rocQueryFolioConst {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ × ℕ → ℕ}
     (hCbq : Computable C_bq) (hTqt : Computable T_qt) :
@@ -275,19 +275,19 @@ lemma sum_rowSpace_le {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m' dSz S_in : 
       have hm1 : s.rN * n' ≤ ad * S_in := Nat.mul_le_mul h1 hn'
       have hm2 : s.rEdges.length * m' ≤ (ad * ad) * S_in := Nat.mul_le_mul h2 hm'
       have hm3 : (s.rN + s.rEdges.length + 2) * 1 ≤ (ad * ad + ad + 2) * S_in :=
-        Nat.mul_le_mul (by omega) hS
+        Nat.mul_le_mul (by wr_omega) hS
       have hmul : (ad * ad + ad + 2) * S_in = (ad * ad) * S_in + ad * S_in + 2 * S_in := by ring
-      have : s.rN + 1 + s.rEdges.length + 1 ≤ 2 * S_in + (ad + ad * ad) * S_in := by nlinarith
-      nlinarith
+      have : s.rN + 1 + s.rEdges.length + 1 ≤ 2 * S_in + (ad + ad * ad) * S_in := by wr_nlinarith
+      wr_nlinarith
     have hbq : 1 + C_bq (b, (rowModelFormula a d' s).encode) * (n' + m' + dSz + 1) ≤
         (C_bq (b, (rowModelFormula a d' s).encode) + 1) * S_in := by
       have hm1 := Nat.mul_le_mul_left (C_bq (b, (rowModelFormula a d' s).encode)) hd
-      nlinarith
-    have hbfs : 4 * n' + 3 * s.rN + 2 ≤ (3 * ad + 6) * S_in := by nlinarith
+      wr_nlinarith
+    have hbfs : 4 * n' + 3 * s.rN + 2 ≤ (3 * ad + 6) * S_in := by wr_nlinarith
     have hrow : rocQueryRowSpace C_bq b a d' n' m' dSz s ≤
         (C_bq (b, (rowModelFormula a d' s).encode) + (ad * ad + 4 * ad + 10)) * S_in := by
-      unfold rocQueryRowSpace; nlinarith
-    nlinarith
+      unfold rocQueryRowSpace; wr_nlinarith
+    wr_nlinarith
 
 lemma sum_rowTime_le {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m' dSz S_in : ℕ}
     (_hn' : n' ≤ S_in) (_hm' : m' ≤ S_in) (hd : n' + m' + dSz + 1 ≤ S_in) (_hS : 1 ≤ S_in) :
@@ -304,7 +304,7 @@ lemma sum_rowTime_le {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m' dSz S_in : �
       ((ls.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
         ls.length * (300 * ad * ad + 450 * ad + 1600)) * S_in +
       17 * (ls.map fun s => s.rocToConcreteRow.encode.length).sum by
-    have := h specs; dsimp only [specs, sumBq] at *; omega
+    have := h specs; dsimp only [specs, sumBq] at *; wr_omega
   intro ls
   induction ls with
   | nil => simp
@@ -314,17 +314,17 @@ lemma sum_rowTime_le {C_bq : ℕ × List ℕ → ℕ} {b a d' n' m' dSz S_in : �
     have h2 : s.rEdges.length ≤ ad * ad := rEdges_length_le_sq s
     have hw : Mso.witnessBound s.rN s.rEdges.length n' m' ≤ (2 * ad * ad + 2 * ad + 2) * S_in := by
       unfold Mso.witnessBound
-      nlinarith
+      wr_nlinarith
     have hbq : 1 + C_bq (b, (rowModelFormula a d' s).encode) * (n' + m' + dSz + 1) ≤
         (C_bq (b, (rowModelFormula a d' s).encode) + 1) * S_in := by
       have hm1 := Nat.mul_le_mul_left (C_bq (b, (rowModelFormula a d' s).encode)) hd
-      nlinarith
+      wr_nlinarith
     have hrow : rocQueryRowTime C_bq b a d' n' m' dSz s ≤
         (C_bq (b, (rowModelFormula a d' s).encode) + (300 * ad * ad + 450 * ad + 1600)) * S_in +
         17 * s.rocToConcreteRow.encode.length := by
       unfold rocQueryRowTime
-      nlinarith
-    nlinarith
+      wr_nlinarith
+    wr_nlinarith
 
 /-- Bundled read-only context for `rocQueryOneRow` and `rocQueryLoop`. -/
 structure RocQueryCtx where
@@ -581,9 +581,9 @@ lemma roc_subGraphAssn_le_block (h n m : ℕ) (G' : Graph) (origV origE : List �
           le_rfl
       _ = Assn.block h (2 + (m + m)) := by
         rw [roc_block_merge2 (show 1 + 1 = 2 from rfl),
-          block_chain (show h + 1 + 1 = h + 2 by omega) rfl,
-          block_chain (show h + 1 + 1 + (G'.m + G'.m) = h + (2 + (G'.m + G'.m)) by omega)
-            (show 2 + (G'.m + G'.m) + (m + m - (G'.m + G'.m)) = 2 + (m + m) by omega)]
+          block_chain (show h + 1 + 1 = h + 2 by wr_omega) rfl,
+          block_chain (show h + 1 + 1 + (G'.m + G'.m) = h + (2 + (G'.m + G'.m)) by wr_omega)
+            (show 2 + (G'.m + G'.m) + (m + m - (G'.m + G'.m)) = 2 + (m + m) by wr_omega)]
   have h2 : Assn.list (h + 1 + 1 + (m + m)) origV *
       Assn.block (h + 1 + 1 + (m + m) + origV.length) (n - origV.length) ≤
       Assn.block (h + 2 + (m + m)) n := by
@@ -591,7 +591,7 @@ lemma roc_subGraphAssn_le_block (h n m : ℕ) (G' : Graph) (origV origE : List �
           Assn.block (h + 1 + 1 + (m + m) + origV.length) (n - origV.length) :=
         Assn.mul_le_mul_of_le (list_le_block_of_len rfl) le_rfl
       _ = Assn.block (h + 2 + (m + m)) n := by
-        rw [← Assn.block_add]; congr 1; omega
+        rw [← Assn.block_add]; congr 1; wr_omega
   have h3 : Assn.list (h + 1 + 1 + (m + m) + n) origE *
       Assn.block (h + 1 + 1 + (m + m) + n + origE.length) (m - origE.length) ≤
       Assn.block (h + 2 + (m + m) + n) m := by
@@ -599,7 +599,7 @@ lemma roc_subGraphAssn_le_block (h n m : ℕ) (G' : Graph) (origV origE : List �
           Assn.block (h + 1 + 1 + (m + m) + n + origE.length) (m - origE.length) :=
         Assn.mul_le_mul_of_le (list_le_block_of_len rfl) le_rfl
       _ = Assn.block (h + 2 + (m + m) + n) m := by
-        rw [← Assn.block_add]; congr 1; omega
+        rw [← Assn.block_add]; congr 1; wr_omega
   have h4 : Assn.block (h + 1 + 1 + (m + m) + n + m) n =
       Assn.block (h + 2 + (m + m) + n + m) n := rfl
   calc _ = ((h ↦ G'.n) * (h + 1 ↦ G'.m) * Assn.list (h + 1 + 1) (WordRAM.Std.edgeCells G'.edges) *
@@ -617,7 +617,7 @@ lemma roc_subGraphAssn_le_block (h n m : ℕ) (G' : Graph) (origV origE : List �
       exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) h3) le_rfl
     _ = Assn.block h (2 + 2 * n + 3 * m) := by
       simp only [← Assn.block_add, Nat.add_assoc]
-      congr 1; omega
+      congr 1; wr_omega
 
 lemma roc_incAssn_le_block (o : ℕ) (G : Graph) (hG : G.IsValid) :
     Wram.incAssn o (o + G.n + 1) (o + G.n + 1 + (G.m + G.m)) G ≤
@@ -636,7 +636,7 @@ lemma roc_incAssn_le_block (o : ℕ) (G : Graph) (hG : G.IsValid) :
         (list_le_block_of_len h3)
     _ = Assn.block o (G.n + 1 + 4 * G.m) := by
       simp only [Nat.add_assoc, ← Assn.block_add]
-      congr 1; omega
+      congr 1; wr_omega
 
 /-- Collapse the completed `rocQueryCtxAssn` and its complementary `rocQueryScratchAssn` back
 into a single contiguous `Assn.block cur (rocPreSp ...)`. -/
@@ -647,11 +647,11 @@ lemma rocQueryCtx_mul_scratch_le_block (J : Graph) (U : Finset ℕ) (S : List �
     rocQueryCtxAssn c (cur + rocPreSp J G' D.encode.length - 15) * rocQueryScratchAssn c cur ≤
       Assn.block cur (rocPreSp J G' D.encode.length) := by
   intro G' c
-  set D' := renumberInducedTD U D
-  set L := labelledInduced J U S
-  set origV := inducedOrigV J U
-  set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U ∧ e.2 ∈ U))
-  set dLen := D.encode.length
+  wr_set D' := renumberInducedTD U D
+  wr_set L := labelledInduced J U S
+  wr_set origV := inducedOrigV J U
+  wr_set origE := Wram.subOrigE J (fun e => decide (e.1 ∈ U ∧ e.2 ∈ U))
+  wr_set dLen := D.encode.length
   have hG'val : G'.IsValid := inducedSubgraph_isValid hJ U
   have hG'n_le : origV.length ≤ J.n := Wram.subOrigV_length_le J.n _
   have hG'm_le : G'.m ≤ J.m := by
@@ -670,7 +670,7 @@ lemma rocQueryCtx_mul_scratch_le_block (J : Graph) (U : Finset ℕ) (S : List �
       Assn.list (cur + J.n + 1 + 1 + (J.m + J.m) + J.n) origE ≤
       Assn.block (cur + J.n) (2 + 2 * J.n + 3 * J.m) := by
     have hre := roc_subGraphAssn_le_block (cur + J.n) J.n J.m G' origV origE hG'n_le hOE_le hG'm_le
-    have h2eq : cur + J.n + 2 = cur + J.n + 1 + 1 := by omega
+    have h2eq : cur + J.n + 2 = cur + J.n + 1 + 1 := by wr_omega
     rw [h2eq]
     unfold rocSubGraphPadAssn
     calc _ = (cur + J.n ↦ G'.n) * (cur + J.n + 1 ↦ G'.m) *
@@ -687,22 +687,22 @@ lemma rocQueryCtx_mul_scratch_le_block (J : Graph) (U : Finset ℕ) (S : List �
       Assn.block c.boAddr (dLen + 1) := by
     calc _ ≤ Assn.block c.boAddr (D'.k + 1) * Assn.block (c.boAddr + (D'.k + 1)) (dLen + 1 - (D'.k + 1)) :=
         Assn.mul_le_mul_of_le (list_le_block_of_len (Mso.length_bagOffsets D')) (Assn.free_le_block _ _)
-      _ = Assn.block c.boAddr (dLen + 1) := roc_block_merge2 (by omega)
+      _ = Assn.block c.boAddr (dLen + 1) := roc_block_merge2 (by wr_omega)
   have hbe : Assn.list c.beAddr D'.bags.flatten *
       Assn.free (c.beAddr + Mso.bagTotalSize D') (dLen - Mso.bagTotalSize D') ≤
       Assn.block c.beAddr dLen := by
     calc _ ≤ Assn.block c.beAddr (Mso.bagTotalSize D') *
           Assn.block (c.beAddr + Mso.bagTotalSize D') (dLen - Mso.bagTotalSize D') :=
         Assn.mul_le_mul_of_le (list_le_block_of_len (Mso.length_flatten_bags D')) (Assn.free_le_block _ _)
-      _ = Assn.block c.beAddr dLen := roc_block_merge2 (by omega)
+      _ = Assn.block c.beAddr dLen := roc_block_merge2 (by wr_omega)
   have hte : Assn.list c.teAddr (WordRAM.Std.edgeCells D'.treeEdges) *
       Assn.free (c.teAddr + 2 * D'.treeEdges.length) (dLen - 2 * D'.treeEdges.length) ≤
       Assn.block c.teAddr dLen := by
     calc _ ≤ Assn.block c.teAddr (2 * D'.treeEdges.length) *
           Assn.block (c.teAddr + 2 * D'.treeEdges.length) (dLen - 2 * D'.treeEdges.length) :=
-        Assn.mul_le_mul_of_le (list_le_block_of_len (by rw [WordRAM.Std.length_edgeCells]; omega))
+        Assn.mul_le_mul_of_le (list_le_block_of_len (by rw [WordRAM.Std.length_edgeCells]; wr_omega))
           (Assn.free_le_block _ _)
-      _ = Assn.block c.teAddr dLen := roc_block_merge2 (by omega)
+      _ = Assn.block c.teAddr dLen := roc_block_merge2 (by wr_omega)
   have hvl : Assn.list c.vlAddr L.vLabel ≤ Assn.block c.vlAddr G'.n :=
     list_le_block_of_len (by simp [L, labelledInduced, inducedSubgraph_n, G'])
   have hel : Assn.list c.elAddr L.eLabel ≤ Assn.block c.elAddr G'.m :=
@@ -768,15 +768,15 @@ lemma rocQueryCtx_mul_scratch_le_block (J : Graph) (U : Finset ℕ) (S : List �
     _ = Assn.block cur (rocPreSp J G' dLen) := by
       dsimp only [c, rocQueryCtxOf, G', dLen]
       rw [block_chain rfl rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by omega) rfl]
-      rw [block_chain (by unfold rocPreSp; omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by wr_omega) rfl]
+      rw [block_chain (by unfold rocPreSp; wr_omega) rfl]
       rfl
 
 lemma free_split_step (b : ℕ) {a n m : ℕ} {P : Assn} (hb : a + n = b) (h : Assn.free b m = P) :

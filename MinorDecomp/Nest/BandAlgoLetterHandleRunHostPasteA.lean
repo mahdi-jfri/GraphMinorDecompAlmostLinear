@@ -73,7 +73,7 @@ private lemma initTrack_free_split (p fA fRA fRB fN : ℕ) :
     Assn.free (p + 4 + fA) fRA *
     Assn.free (p + 4 + fA + fRA) fRB *
     Assn.free (p + 4 + fA + fRA + fRB) fN := by
-  have h1 : 4 + fA + fRA + fRB + fN = 4 + (fA + (fRA + (fRB + fN))) := by omega
+  have h1 : 4 + fA + fRA + fRB + fN = 4 + (fA + (fRA + (fRB + fN))) := by wr_omega
   rw [h1, lhRunSph_free_peel p 4, lhRunSph_free_peel (p + 4) fA,
     lhRunSph_free_peel (p + 4 + fA) fRA, lhRunSph_free_peel (p + 4 + fA + fRA) fRB]
   change (Assn.list p [0, 0, 0, 0]) * _ = _
@@ -98,7 +98,7 @@ private lemma initTrack_bounds {p fA fRA fRB fN w : ℕ}
     1 < 2 ^ w ∧
     p + 4 < 2 ^ w ∧ p + 4 + fA < 2 ^ w ∧ p + 4 + fA + fRA < 2 ^ w ∧
     p + 4 + fA + fRA + fRB < 2 ^ w ∧ p + 4 + fA + fRA + fRB + fN < 2 ^ w := by
-  omega
+  wr_omega
 
 public section
 

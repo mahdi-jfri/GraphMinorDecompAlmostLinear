@@ -40,16 +40,16 @@ lemma sm_out_split (ob : ℕ) (P : List ℕ) (a b l R : ℕ) (hR : l + 2 ≤ R) 
     Assn.list ob (((P ++ List.replicate R 0).set P.length a).set (P.length + 1) b) =
       Assn.list ob (P ++ [a, b]) * Assn.list (ob + P.length + 2) (List.replicate l 0) *
         Assn.list (ob + P.length + 2 + l) (List.replicate (R - 2 - l) 0) := by
-  have e1 := lf_set_append_zeros' P a R P.length rfl (by omega)
-  have e2 := lf_set_append_zeros' (P ++ [a]) b (R - 1) (P.length + 1) (by simp) (by omega)
+  have e1 := lf_set_append_zeros' P a R P.length rfl (by wr_omega)
+  have e2 := lf_set_append_zeros' (P ++ [a]) b (R - 1) (P.length + 1) (by simp) (by wr_omega)
   have e : ((P ++ List.replicate R 0).set P.length a).set (P.length + 1) b =
       (P ++ [a, b]) ++ List.replicate l 0 ++ List.replicate (R - 2 - l) 0 := by
     rw [e1, e2, List.append_assoc (P ++ [a, b]), ← List.replicate_add,
-      show l + (R - 2 - l) = R - 1 - 1 by omega]
+      show l + (R - 2 - l) = R - 1 - 1 by wr_omega]
     simp
-  have h1 : ob + (P ++ [a, b]).length = ob + P.length + 2 := by simp; omega
+  have h1 : ob + (P ++ [a, b]).length = ob + P.length + 2 := by simp; wr_omega
   have h3 : ob + ((P ++ [a, b]) ++ List.replicate l 0).length = ob + P.length + 2 + l := by
-    simp; omega
+    simp; wr_omega
   rw [e, Assn.list_append, h3, Assn.list_append, h1]
 
 lemma sm_out_join (ob : ℕ) (P : List ℕ) (a b : ℕ) (N : List ℕ) (r : ℕ) :
@@ -59,8 +59,8 @@ lemma sm_out_join (ob : ℕ) (P : List ℕ) (a b : ℕ) (N : List ℕ) (r : ℕ)
   rw [Assn.list_append ob (P ++ a :: b :: N), show P ++ a :: b :: N = (P ++ [a, b]) ++ N by simp,
     Assn.list_append ob (P ++ [a, b])]
   simp only [List.length_append, List.length_cons, List.length_nil]
-  rw [show ob + (P.length + (0 + 1 + 1)) = ob + P.length + 2 by omega,
-    show ob + (P.length + (0 + 1 + 1) + N.length) = ob + P.length + 2 + N.length by omega]
+  rw [show ob + (P.length + (0 + 1 + 1)) = ob + P.length + 2 by wr_omega,
+    show ob + (P.length + (0 + 1 + 1) + N.length) = ob + P.length + 2 + N.length by wr_omega]
 
 /-- Write the leaf bags `u :: F u` for the `KI` vertices `u` at `pI`, where `F` is given by the
 adjacency arrays at `off` and `nb`. -/
@@ -122,14 +122,14 @@ theorem smLeaves_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
     [Assn.list off (offsets x.n x.F), Assn.list nb (targets x.n x.F), Assn.list pI x.Il,
       Assn.list ob (smCells x.F (x.Il.take i) ++
         List.replicate (x.L - (smCells x.F (x.Il.take i)).length) 0)]⟩
-  · have hi : i < x.Il.length := by omega
+  · have hi : i < x.Il.length := by wr_omega
     have hu : x.Il[i] < x.n := hIl _ (List.getElem_mem hi)
-    have hO0 : (offsets x.n x.F)[x.Il[i]]'(by omega) = start x.F x.Il[i] := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by omega)]
-    have hO1 : (offsets x.n x.F)[x.Il[i] + 1]'(by omega) =
+    have hO0 : (offsets x.n x.F)[x.Il[i]]'(by wr_omega) = start x.F x.Il[i] := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by wr_omega)]
+    have hO1 : (offsets x.n x.F)[x.Il[i] + 1]'(by wr_omega) =
         start x.F x.Il[i] + (x.F x.Il[i]).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by omega), start_succ]
-    have hsw := start_mono x.F (show x.Il[i] + 1 ≤ x.n by omega)
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.F (by wr_omega), start_succ]
+    have hsw := start_mono x.F (show x.Il[i] + 1 ≤ x.n by wr_omega)
     rw [start_succ] at hsw
     have hsc := smCells_take_succ x.F hi
     have hsc1 := hS (i + 1)
@@ -146,19 +146,19 @@ theorem smLeaves_meets {w : ℕ} {p : Program} {f cp : ℕ} (hp : p.procs[f]? = 
     sep_step
     simp only [Nat.add_sub_cancel_left]
     sep_apply sm_out_split ob (smCells x.F (x.Il.take i)) ((x.F x.Il[i]).length + 1) x.Il[i]
-      (x.F x.Il[i]).length (x.L - (smCells x.F (x.Il.take i)).length) (by omega)
+      (x.F x.Il[i]).length (x.L - (smCells x.F (x.Il.take i)).length) (by wr_omega)
     sep_apply lf_split_targets nb x.F hu
     sep_step from ((x.F x.Il[i], List.replicate (x.F x.Il[i]).length 0) : List ℕ × List ℕ)
     sep_apply (lf_split_targets nb x.F hu).symm
     sep_apply sm_out_join ob (smCells x.F (x.Il.take i)) ((x.F x.Il[i]).length + 1) x.Il[i]
       (x.F x.Il[i]) (x.L - (smCells x.F (x.Il.take i)).length - 2 - (x.F x.Il[i]).length)
     rw [← hsc, show x.L - (smCells x.F (x.Il.take i)).length - 2 - (x.F x.Il[i]).length =
-      x.L - (smCells x.F (x.Il.take (i + 1))).length by rw [hsc]; simp; omega]
+      x.L - (smCells x.F (x.Il.take (i + 1))).length by rw [hsc]; simp; wr_omega]
     sep_step
     sep_step
     sep_step
     sep_step
-    all_goals try (rw [hsc]; simp only [List.length_append, List.length_cons]; omega)
+    all_goals try (rw [hsc]; simp only [List.length_append, List.length_cons]; wr_omega)
   · rw [List.take_length]
     sep_apply adj_eq off nb x.n x.F
     sep_run
@@ -176,7 +176,7 @@ lemma length_smEdgeCells (T : List ℕ) (K KI : ℕ) : (smEdgeCells T K KI).leng
     simp only [smEdgeCells, List.range_succ, List.flatMap_append, List.length_append] at ih ⊢
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_cons,
       List.length_nil]
-    omega
+    wr_omega
 
 lemma smEdgeCells_succ (T : List ℕ) (K j : ℕ) :
     smEdgeCells T K (j + 1) = smEdgeCells T K j ++ [T.getD j 0, K + j] := by
@@ -211,18 +211,18 @@ theorem smEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_for fun i => ⟨[tw, T.length, K, ob, i], i ≤ T.length, 25 * (T.length - i) + 5,
     [Assn.list tw T,
       Assn.list ob (smEdgeCells T K i ++ List.replicate (T.length + T.length - (i + i)) 0)]⟩
-  · have hi : i < T.length := by omega
+  · have hi : i < T.length := by wr_omega
     have hl := length_smEdgeCells T K i
     have hT : T[i] = T.getD i 0 := (List.getD_eq_getElem _ _ hi).symm
     sep_step
-    rw [lf_set_append_zeros' _ _ _ _ hl (by omega)]
+    rw [lf_set_append_zeros' _ _ _ _ hl (by wr_omega)]
     sep_step
-    rw [lf_set_append_zeros' _ _ _ _ (by simp [hl]) (by omega), hT,
+    rw [lf_set_append_zeros' _ _ _ _ (by simp [hl]) (by wr_omega), hT,
       show smEdgeCells T K i ++ [T.getD i 0] ++ [K + i] = smEdgeCells T K (i + 1) by
         rw [smEdgeCells_succ]; simp,
       show T.length + T.length - (i + i) - 1 - 1 = T.length + T.length - ((i + 1) + (i + 1)) by
-        omega]
-  · rw [show T.length + T.length - (T.length + T.length) = 0 by omega, List.replicate_zero,
+        wr_omega]
+  · rw [show T.length + T.length - (T.length + T.length) = 0 by wr_omega, List.replicate_zero,
       List.append_nil]
     sep_run
 

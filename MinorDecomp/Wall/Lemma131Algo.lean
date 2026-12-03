@@ -52,11 +52,11 @@ private lemma c1m_budget_pre (C_disk p σ : ℕ) (G : Graph) :
     23 + 20 + 10 + 2 + l131SliceSpace (wallStateHeight p σ) G.n G.m + 19 +
       claim13ABudget C_disk p G ≤ lemma131Budget C_disk p σ G := by
   have h := lemma131_totalSpace_le C_disk p σ G.n G.m 0 0 0 0 0 0 0 0 0
-    (by have := wallStateHeight_ge_three p σ; omega) (Nat.zero_le _) (Nat.zero_le _) le_rfl
+    (by have := wallStateHeight_ge_three p σ; wr_omega) (Nat.zero_le _) (Nat.zero_le _) le_rfl
     (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) (Nat.zero_le _) le_rfl le_rfl
   dsimp only at h
   unfold lemma131Budget lemma131BudgetNM claim13ABudget
-  omega
+  wr_omega
 
 private lemma c1m_hide_post {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
     {c : ℤ} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
@@ -70,7 +70,7 @@ private lemma c1m_free_split6 (a sz r n : ℕ) (h : n = 55 + sz + r) :
       Assn.free (a + 23 + 20 + 10) 2 * Assn.free (a + 23 + 20 + 10 + 2) sz *
       Assn.free (a + 23 + 20 + 10 + 2 + sz) r := by
   subst h
-  rw [show 55 + sz + r = 23 + (20 + (10 + (2 + (sz + r)))) by omega, c1m_free_split a 23,
+  rw [show 55 + sz + r = 23 + (20 + (10 + (2 + (sz + r)))) by wr_omega, c1m_free_split a 23,
     c1m_free_split (a + 23) 20, c1m_free_split (a + 23 + 20) 10,
     c1m_free_split (a + 23 + 20 + 10) 2, c1m_free_split (a + 23 + 20 + 10 + 2) sz]
   simp only [mul_assoc]
@@ -104,12 +104,12 @@ private lemma c1m_time_pre (C_disk p σ : ℕ) (G : Graph) :
     l131SliceCost (wallStateHeight p σ) G.n G.m + (claim13ABudget C_disk p G + 700) ≤
       lemma131TimeNM C_disk p σ G.n G.m := by
   have h := lemma131_totalTime_le C_disk p σ G.n G.m 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    (by omega) (by omega) (by omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    (by wr_omega) (by wr_omega) (by wr_omega)
   dsimp only at h
   unfold claim13ABudget
-  omega
+  wr_omega
 
 /-- The bounds of the words of `G` and of the wall in the pre of `l131TopSpec`, kept in one fact so
 that `omega` does not see them at every step. -/
@@ -141,16 +141,16 @@ public theorem l131TopMain_meets {w C_disk : ℕ} {p : Program} {f sliceP runCAP
   dsimp only at hNK hg hQ ht hl hHH h1 h2 h3 h4 h5 h6 h7 h8 h9 hB hw4 ⊢
   apply c1m_hide_post; intro Q' hQ'
   have hpre := c1m_budget_pre C_disk pp σ G
-  set B := lemma131Budget C_disk pp σ G with hBdef
-  set sz := l131SliceSpace (wallStateHeight pp σ) G.n G.m with hsz
-  set BCA := claim13ABudget C_disk pp G with hBCA
+  wr_set B := lemma131Budget C_disk pp σ G with hBdef
+  wr_set sz := l131SliceSpace (wallStateHeight pp σ) G.n G.m with hsz
+  wr_set BCA := claim13ABudget C_disk pp G with hBCA
   clear_value B sz BCA
   have hK : C1mWallFits w W g oh vh ov vv ohe hE ove vE bt :=
     ⟨hg, hHH, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   clear hg hHH h1 h2 h3 h4 h5 h6 h7 h8 h9
   obtain ⟨remAfter, hremAfter⟩ : ∃ r, B + rem = 74 + sz + BCA + r :=
-    ⟨B + rem - (74 + sz + BCA), by omega⟩
-  sep_apply (c1m_free_split6 hp0 sz (19 + BCA + remAfter) (B + rem) (by omega))
+    ⟨B + rem - (74 + sz + BCA), by wr_omega⟩
+  sep_apply (c1m_free_split6 hp0 sz (19 + BCA + remAfter) (B + rem) (by wr_omega))
   sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -165,19 +165,19 @@ public theorem l131TopMain_meets {w C_disk : ℕ} {p : Program} {f sliceP runCAP
   have hK : C1mWallFits w W g oh vh ov vv ohe hE ove vE bt :=
     ⟨hg, hHH, h1, h2, h3, h4, h5, h6, h7, h8, h9⟩
   clear hHH h1 h2 h3 h4 h5 h6 h7 h8 h9
-  set nH := wallStateHeight pp σ * (2 * wallStateHeight pp σ - 1) with hnH
-  set nV := (wallStateHeight pp σ - 1) * (2 * wallStateHeight pp σ) with hnV
-  set nB := wallStateHeight pp σ * (2 * wallStateHeight pp σ) with hnB
-  set dOH := hp0 + 23 + 20 + 10 + 2 + 18 with hdOH
-  set dVH := dOH + (nH + 1) with hdVH
-  set dOHE := dVH + (G.n + G.m + 2) with hdOHE
-  set dHE := dOHE + (nH + 1) with hdHE
-  set dBT := dHE + G.m with hdBT
-  set dOV := dBT + nB with hdOV
-  set dVV := dOV + (nV + 1) with hdVV
-  set dOVE := dVV + (G.n + G.m + 2) with hdOVE
-  set dVE := dOVE + (nV + 1) with hdVE
-  set pBufCA := hp0 + 23 + 20 + 10 + 2 + l131SliceSpace (wallStateHeight pp σ) G.n G.m
+  wr_set nH := wallStateHeight pp σ * (2 * wallStateHeight pp σ - 1) with hnH
+  wr_set nV := (wallStateHeight pp σ - 1) * (2 * wallStateHeight pp σ) with hnV
+  wr_set nB := wallStateHeight pp σ * (2 * wallStateHeight pp σ) with hnB
+  wr_set dOH := hp0 + 23 + 20 + 10 + 2 + 18 with hdOH
+  wr_set dVH := dOH + (nH + 1) with hdVH
+  wr_set dOHE := dVH + (G.n + G.m + 2) with hdOHE
+  wr_set dHE := dOHE + (nH + 1) with hdHE
+  wr_set dBT := dHE + G.m with hdBT
+  wr_set dOV := dBT + nB with hdOV
+  wr_set dVV := dOV + (nV + 1) with hdVV
+  wr_set dOVE := dVV + (G.n + G.m + 2) with hdOVE
+  wr_set dVE := dOVE + (nV + 1) with hdVE
+  wr_set pBufCA := hp0 + 23 + 20 + 10 + 2 + l131SliceSpace (wallStateHeight pp σ) G.n G.m
     with hpBufCA
   clear_value nH nV nB dOH dVH dOHE dHE dBT dOV dVV dOVE dVE pBufCA
   sep_step from (⟨G, hG, pp, σ, H, hσ, W.properSubwallAt (wallStateHeight_odd pp σ)
@@ -193,10 +193,10 @@ public theorem l131TopMain_meets {w C_disk : ℕ} {p : Program} {f sliceP runCAP
       vCA zCnt pZList pMz flatCnt pOutTbl Z zList mz outTbl slots := by
     unfold L131FinFacts
     dsimp only
-    exact ⟨hNK, hw4, hQ, by omega, hpBufCA, by omega, hg, by subst hnH; exact h_3,
+    exact ⟨hNK, hw4, hQ, by wr_omega, hpBufCA, by wr_omega, hg, by subst hnH; exact h_3,
       by subst hnH; exact h_4, by subst hnH; exact h_5, by subst hnH; exact h_6,
       by subst hnV; exact h_7, by subst hnV; exact h_8, by subst hnV; exact h_9,
-      by subst hnV; exact h_10, by subst hnB; omega, h, h_12, h_13, h_14, h_15, h_16, h_17, h_18,
+      by subst hnV; exact h_10, by subst hnB; wr_omega, h, h_12, h_13, h_14, h_15, h_16, h_17, h_18,
       h_19, h_20, h_21, h_22, h_25, h_26⟩
   sep_step from (⟨G, hG, pp, hp5, σ, hσ, H, hH, W, rem, g, oh, vh, ov, vv, ohe, hE, ove, vE, bt,
     hp0, dOH, dVH, dOHE, dHE, dOV, dVV, dOVE, dVE, dBT, pBufCA, remAfter⟩ : L131FinIn)

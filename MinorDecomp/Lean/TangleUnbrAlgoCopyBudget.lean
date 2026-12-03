@@ -65,7 +65,7 @@ theorem connChipChild_initial_inc_bound {G : HGraph ℕ ℕ} {K : HGState}
     (Finset.le_sup (f := fun f => (G.inc f).card) (hC (List.mem_toFinset.mpr he))).trans hr)
   change (C.map fun e => (G.inc e).card).sum ≤ r*C.length at hSum
   rw [hCounter,Nat.mul_succ]
-  omega
+  wr_omega
 
 /-- The incidence budget is preserved by the exact counter update returned
 by a rank-bounded local contraction. -/
@@ -73,7 +73,7 @@ theorem connChipLocal_inc_step {r allocated done used next boundary : ℕ}
     (hUsed : used ≤ 1+r*allocated+r*done) (hNext : next = used+boundary)
     (hBoundary : boundary ≤ r) : next ≤ 1+r*allocated+r*(done+1) := by
   rw [hNext,Nat.mul_succ]
-  omega
+  wr_omega
 
 /-- Contracting the chip replaces exactly its active edges by one fresh
 edge. The active-edge counter therefore pays for another local contraction. -/
@@ -87,25 +87,25 @@ theorem connChipContract_numEdges {S T : HGState} {C : List ℕ} {eNew : ℕ}
   have hFresh : eNew ∉ S.toHGraph.edges \ C.toFinset :=
     fun h => hNew (Finset.mem_sdiff.mp h).1
   rw [hT.numEdges_eq,hS.numEdges_eq,hEdges,Finset.card_insert_of_notMem hFresh]
-  omega
+  wr_omega
 
 /-- A chip has at least two edges, so its contraction pays for the next
 unit of the local contraction counter. -/
 theorem connChipLocal_edge_count_step {numEdges nextEdges chipLen done allocated : ℕ}
     (hBudget : numEdges+done ≤ allocated) (hNext : nextEdges+chipLen = numEdges+1)
     (hChip : 2 ≤ chipLen) : nextEdges+(done+1) ≤ allocated := by
-  omega
+  wr_omega
 
 /-- A local graph with at least four edges can still be split only while
 its contraction count is below its initial allocated edge count. -/
 theorem connChipLocal_done_lt_allocated {numEdges done allocated : ℕ}
     (hBudget : numEdges+done ≤ allocated) (hSplit : 4 ≤ numEdges) : done < allocated := by
-  omega
+  wr_omega
 
 /-- An initial or child local store has room for another edge while fewer
 than its initially allocated edge slots have been consumed by contractions. -/
 theorem connChipLocal_edge_room {allocated done : ℕ} (hd : done < allocated) :
-    allocated+done < 2*allocated := by omega
+    allocated+done < 2*allocated := by wr_omega
 
 /-- Rank-bounded boundary insertions fit the actual local-store reservation
 `1 + 2*r*allocated`, including the next contraction's boundary. -/
@@ -114,6 +114,6 @@ theorem connChipLocal_inc_room {r allocated done used : ℕ}
     used+r ≤ 1+2*r*allocated := by
   have h := Nat.mul_le_mul_left r (Nat.succ_le_iff.mpr hd)
   rw [Nat.mul_succ] at h
-  nlinarith only [hUsed,h]
+  wr_nlinarith only [hUsed,h]
 
 end MinorDecomp

@@ -125,7 +125,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
   classical
   -- First pick a neighbor `u0` of `t` in `T`, its leaf `ℓ0 = φ.symm u0`, and an internal anchor `x0`.
   have hnbr_nonempty : (T.neighborFinset t).Nonempty := by
-    rw [← Finset.card_pos, SimpleGraph.card_neighborFinset_eq_degree]; have := h.deg_t; omega
+    rw [← Finset.card_pos, SimpleGraph.card_neighborFinset_eq_degree]; have := h.deg_t; wr_omega
   obtain ⟨u0, hu0_mem⟩ := hnbr_nonempty
   have hu0 : T.Adj t u0 := (SimpleGraph.mem_neighborFinset ..).mp hu0_mem
   let ℓ0 := φ.symm ⟨u0, hu0⟩
@@ -182,12 +182,12 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
     have hV_ext : Fintype.card {u : V // u ≠ t} + 1 = Fintype.card V := by
       rw [Fintype.card_subtype_compl, Fintype.card_subtype_eq]
       have : 1 ≤ Fintype.card V := Fintype.card_pos_iff.mpr ⟨t⟩
-      omega
+      wr_omega
     have hVt_split : Fintype.card {ℓ : Vt // Tt.degree ℓ ≤ 1} +
         Fintype.card {x : Vt // 2 ≤ Tt.degree x} = Fintype.card Vt := by
       have hcomp : Fintype.card {x : Vt // 2 ≤ Tt.degree x} =
           Fintype.card {ℓ : Vt // ¬ (Tt.degree ℓ ≤ 1)} :=
-        Fintype.card_congr (Equiv.subtypeEquivRight fun _ => by omega)
+        Fintype.card_congr (Equiv.subtypeEquivRight fun _ => by wr_omega)
       rw [hcomp, Nat.add_comm, Fintype.card_subtype_compl]
       exact Nat.sub_add_cancel (Fintype.card_subtype_le _)
     have hL_eq_deg : Fintype.card {ℓ : Vt // Tt.degree ℓ ≤ 1} = T.degree t := by
@@ -207,13 +207,13 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
           · exact hab
           · rw [Finset.mem_singleton.mp hz']; exact hav
         have hle := Finset.card_le_card hsub
-        rw [Finset.card_pair hne, SimpleGraph.card_neighborFinset_eq_degree] at hle; omega
+        rw [Finset.card_pair hne, SimpleGraph.card_neighborFinset_eq_degree] at hle; wr_omega
       exact hba ▸ hv
     let mapT : Sym2 V → Sym2 V' := fun e =>
       e.map fun u => if hu : u ≠ t then inl ⟨u, hu⟩ else inr x0
     let mapTt : Sym2 Vt → Sym2 V' := fun e =>
       e.map fun x => if hx : 2 ≤ Tt.degree x then inr ⟨x, hx⟩
-        else inl ⟨(φ ⟨x, by omega⟩).1, (φ ⟨x, by omega⟩).2.ne.symm⟩
+        else inl ⟨(φ ⟨x, by wr_omega⟩).1, (φ ⟨x, by wr_omega⟩).2.ne.symm⟩
     have hE_bij :
         Fintype.card {e : Sym2 V // e ∈ T.edgeFinset ∧ t ∉ e} +
         Fintype.card {e : Sym2 Vt // e ∈ Tt.edgeFinset} =
@@ -235,24 +235,24 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
             induction e using Sym2.ind with
             | _ a b =>
               have hab : Tt.Adj a b := SimpleGraph.mem_edgeFinset.mp he
-              change s(if hx : 2 ≤ Tt.degree a then inr ⟨a, hx⟩ else inl ⟨(φ ⟨a, by omega⟩).1, (φ ⟨a, by omega⟩).2.ne.symm⟩,
-                       if hx : 2 ≤ Tt.degree b then inr ⟨b, hx⟩ else inl ⟨(φ ⟨b, by omega⟩).1, (φ ⟨b, by omega⟩).2.ne.symm⟩) ∈ T'.edgeFinset
+              change s(if hx : 2 ≤ Tt.degree a then inr ⟨a, hx⟩ else inl ⟨(φ ⟨a, by wr_omega⟩).1, (φ ⟨a, by wr_omega⟩).2.ne.symm⟩,
+                       if hx : 2 ≤ Tt.degree b then inr ⟨b, hx⟩ else inl ⟨(φ ⟨b, by wr_omega⟩).1, (φ ⟨b, by wr_omega⟩).2.ne.symm⟩) ∈ T'.edgeFinset
               rw [SimpleGraph.mem_edgeFinset]
               by_cases ha : 2 ≤ Tt.degree a <;> by_cases hb : 2 ≤ Tt.degree b
               · rw [dite_eq_left ha, dite_eq_left hb]; exact (h.adj_int ⟨a, ha⟩ ⟨b, hb⟩).mpr hab
-              · have hbl : Tt.degree b ≤ 1 := by omega
+              · have hbl : Tt.degree b ≤ 1 := by wr_omega
                 rw [dite_eq_left ha, dite_eq_right hb]
                 refine ((h.adj_cross ⟨(φ ⟨b, hbl⟩).1, (φ ⟨b, hbl⟩).2.ne.symm⟩ ⟨a, ha⟩).mpr
                   ⟨(φ ⟨b, hbl⟩).2, ?_⟩).symm
                 have heq : φ.symm ⟨(φ ⟨b, hbl⟩).1, (φ ⟨b, hbl⟩).2⟩ = ⟨b, hbl⟩ := φ.symm_apply_apply _
                 rw [heq]; exact hab.symm
-              · have hal : Tt.degree a ≤ 1 := by omega
+              · have hal : Tt.degree a ≤ 1 := by wr_omega
                 rw [dite_eq_right ha, dite_eq_left hb]
                 refine (h.adj_cross ⟨(φ ⟨a, hal⟩).1, (φ ⟨a, hal⟩).2.ne.symm⟩ ⟨b, hb⟩).mpr
                   ⟨(φ ⟨a, hal⟩).2, ?_⟩
                 have heq : φ.symm ⟨(φ ⟨a, hal⟩).1, (φ ⟨a, hal⟩).2⟩ = ⟨a, hal⟩ := φ.symm_apply_apply _
                 rw [heq]; exact hab
-              · exact (hb (hleaf_no_adj a b hab (by omega))).elim⟩)
+              · exact (hb (hleaf_no_adj a b hab (by wr_omega))).elim⟩)
       have hf_bij : Function.Bijective f := by
         constructor
         · rintro (⟨e₁, he₁, hnt₁⟩ | ⟨e₁, he₁⟩) (⟨e₂, he₂, hnt₂⟩ | ⟨e₂, he₂⟩) heq
@@ -291,8 +291,8 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
                 have hab₂ : Tt.Adj a₂ b₂ := SimpleGraph.mem_edgeFinset.mp he₂
                 change s(if hu : a₁ ≠ t then inl ⟨a₁, hu⟩ else inr x0,
                          if hu : b₁ ≠ t then inl ⟨b₁, hu⟩ else inr x0) =
-                       s(if hx : 2 ≤ Tt.degree a₂ then inr ⟨a₂, hx⟩ else inl ⟨(φ ⟨a₂, by omega⟩).1, (φ ⟨a₂, by omega⟩).2.ne.symm⟩,
-                         if hx : 2 ≤ Tt.degree b₂ then inr ⟨b₂, hx⟩ else inl ⟨(φ ⟨b₂, by omega⟩).1, (φ ⟨b₂, by omega⟩).2.ne.symm⟩) at hval
+                       s(if hx : 2 ≤ Tt.degree a₂ then inr ⟨a₂, hx⟩ else inl ⟨(φ ⟨a₂, by wr_omega⟩).1, (φ ⟨a₂, by wr_omega⟩).2.ne.symm⟩,
+                         if hx : 2 ≤ Tt.degree b₂ then inr ⟨b₂, hx⟩ else inl ⟨(φ ⟨b₂, by wr_omega⟩).1, (φ ⟨b₂, by wr_omega⟩).2.ne.symm⟩) at hval
                 rw [dite_eq_left ha₁, dite_eq_left hb₁] at hval
                 by_cases ha₂ : 2 ≤ Tt.degree a₂
                 · rw [dite_eq_left ha₂] at hval
@@ -301,7 +301,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
                   rcases Sym2.mem_iff.mp hm with h1 | h1
                   · exact h.disj _ _ h1.symm
                   · exact h.disj _ _ h1.symm
-                · have hb₂ : 2 ≤ Tt.degree b₂ := hleaf_no_adj a₂ b₂ hab₂ (by omega)
+                · have hb₂ : 2 ≤ Tt.degree b₂ := hleaf_no_adj a₂ b₂ hab₂ (by wr_omega)
                   rw [dite_eq_right ha₂, dite_eq_left hb₂] at hval
                   have hm : inr ⟨b₂, hb₂⟩ ∈ s(inl ⟨a₁, ha₁⟩, inl ⟨b₁, hb₁⟩) := by
                     rw [hval]; exact Sym2.mem_mk_right _ _
@@ -319,8 +319,8 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
                 have hab₂ : Tt.Adj a₂ b₂ := SimpleGraph.mem_edgeFinset.mp he₁
                 change s(if hu : a₁ ≠ t then inl ⟨a₁, hu⟩ else inr x0,
                          if hu : b₁ ≠ t then inl ⟨b₁, hu⟩ else inr x0) =
-                       s(if hx : 2 ≤ Tt.degree a₂ then inr ⟨a₂, hx⟩ else inl ⟨(φ ⟨a₂, by omega⟩).1, (φ ⟨a₂, by omega⟩).2.ne.symm⟩,
-                         if hx : 2 ≤ Tt.degree b₂ then inr ⟨b₂, hx⟩ else inl ⟨(φ ⟨b₂, by omega⟩).1, (φ ⟨b₂, by omega⟩).2.ne.symm⟩) at hval
+                       s(if hx : 2 ≤ Tt.degree a₂ then inr ⟨a₂, hx⟩ else inl ⟨(φ ⟨a₂, by wr_omega⟩).1, (φ ⟨a₂, by wr_omega⟩).2.ne.symm⟩,
+                         if hx : 2 ≤ Tt.degree b₂ then inr ⟨b₂, hx⟩ else inl ⟨(φ ⟨b₂, by wr_omega⟩).1, (φ ⟨b₂, by wr_omega⟩).2.ne.symm⟩) at hval
                 rw [dite_eq_left ha₁, dite_eq_left hb₁] at hval
                 by_cases ha₂ : 2 ≤ Tt.degree a₂
                 · rw [dite_eq_left ha₂] at hval
@@ -329,7 +329,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
                   rcases Sym2.mem_iff.mp hm with h1 | h1
                   · exact h.disj _ _ h1.symm
                   · exact h.disj _ _ h1.symm
-                · have hb₂ : 2 ≤ Tt.degree b₂ := hleaf_no_adj a₂ b₂ hab₂ (by omega)
+                · have hb₂ : 2 ≤ Tt.degree b₂ := hleaf_no_adj a₂ b₂ hab₂ (by wr_omega)
                   rw [dite_eq_right ha₂, dite_eq_left hb₂] at hval
                   have hm : inr ⟨b₂, hb₂⟩ ∈ s(inl ⟨a₁, ha₁⟩, inl ⟨b₁, hb₁⟩) := by
                     rw [hval]; exact Sym2.mem_mk_right _ _
@@ -340,7 +340,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
             have hval : mapTt e₁ = mapTt e₂ := congrArg Subtype.val heq
             have hmap_inj : Function.Injective (fun x : Vt =>
                 if hx : 2 ≤ Tt.degree x then inr ⟨x, hx⟩
-                else inl ⟨(φ ⟨x, by omega⟩).1, (φ ⟨x, by omega⟩).2.ne.symm⟩) := by
+                else inl ⟨(φ ⟨x, by wr_omega⟩).1, (φ ⟨x, by wr_omega⟩).2.ne.symm⟩) := by
               intro x₁ x₂ hx
               dsimp only at hx
               by_cases h1 : 2 ≤ Tt.degree x₁ <;> by_cases h2 : 2 ≤ Tt.degree x₂
@@ -349,7 +349,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
               · rw [dite_eq_right h1, dite_eq_left h2] at hx; exact (h.disj _ _ hx).elim
               · rw [dite_eq_right h1, dite_eq_right h2] at hx
                 have hu := congrArg Subtype.val (h.inl_inj hx)
-                have hφ : φ ⟨x₁, by omega⟩ = φ ⟨x₂, by omega⟩ := Subtype.ext hu
+                have hφ : φ ⟨x₁, by wr_omega⟩ = φ ⟨x₂, by wr_omega⟩ := Subtype.ext hu
                 exact congrArg Subtype.val (φ.injective hφ)
             exact Sym2.map.injective hmap_inj hval
         · rintro ⟨e', he'⟩
@@ -369,31 +369,31 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
                 rw [dite_eq_left u₁.2, dite_eq_left u₂.2]
             · obtain ⟨hu₁, hadj⟩ := (h.adj_cross u₁ x₂).mp hz12
               let ℓ₁ := φ.symm ⟨u₁.1, hu₁⟩
-              have hnot1 : ¬ 2 ≤ Tt.degree ℓ₁.1 := by have := ℓ₁.2; omega
+              have hnot1 : ¬ 2 ≤ Tt.degree ℓ₁.1 := by have := ℓ₁.2; wr_omega
               refine ⟨Sum.inr ⟨s(ℓ₁.1, x₂.1), SimpleGraph.mem_edgeFinset.mpr hadj⟩, ?_⟩
               apply Subtype.ext
-              change s(if hx : 2 ≤ Tt.degree ℓ₁.1 then inr ⟨ℓ₁.1, hx⟩ else inl ⟨(φ ⟨ℓ₁.1, by omega⟩).1, (φ ⟨ℓ₁.1, by omega⟩).2.ne.symm⟩,
-                       if hx : 2 ≤ Tt.degree x₂.1 then inr ⟨x₂.1, hx⟩ else inl ⟨(φ ⟨x₂.1, by omega⟩).1, (φ ⟨x₂.1, by omega⟩).2.ne.symm⟩) = _
+              change s(if hx : 2 ≤ Tt.degree ℓ₁.1 then inr ⟨ℓ₁.1, hx⟩ else inl ⟨(φ ⟨ℓ₁.1, by wr_omega⟩).1, (φ ⟨ℓ₁.1, by wr_omega⟩).2.ne.symm⟩,
+                       if hx : 2 ≤ Tt.degree x₂.1 then inr ⟨x₂.1, hx⟩ else inl ⟨(φ ⟨x₂.1, by wr_omega⟩).1, (φ ⟨x₂.1, by wr_omega⟩).2.ne.symm⟩) = _
               rw [dite_eq_right hnot1, dite_eq_left x₂.2]
-              have hφ1 : (φ ⟨ℓ₁.1, by omega⟩).1 = u₁.1 :=
+              have hφ1 : (φ ⟨ℓ₁.1, by wr_omega⟩).1 = u₁.1 :=
                 congrArg Subtype.val (φ.apply_symm_apply ⟨u₁.1, hu₁⟩)
               congr 1; exact congrArg inl (Subtype.ext hφ1)
             · obtain ⟨hu₂, hadj⟩ := (h.adj_cross u₂ x₁).mp hz12.symm
               let ℓ₂ := φ.symm ⟨u₂.1, hu₂⟩
-              have hnot2 : ¬ 2 ≤ Tt.degree ℓ₂.1 := by have := ℓ₂.2; omega
+              have hnot2 : ¬ 2 ≤ Tt.degree ℓ₂.1 := by have := ℓ₂.2; wr_omega
               refine ⟨Sum.inr ⟨s(x₁.1, ℓ₂.1), SimpleGraph.mem_edgeFinset.mpr hadj.symm⟩, ?_⟩
               apply Subtype.ext
-              change s(if hx : 2 ≤ Tt.degree x₁.1 then inr ⟨x₁.1, hx⟩ else inl ⟨(φ ⟨x₁.1, by omega⟩).1, (φ ⟨x₁.1, by omega⟩).2.ne.symm⟩,
-                       if hx : 2 ≤ Tt.degree ℓ₂.1 then inr ⟨ℓ₂.1, hx⟩ else inl ⟨(φ ⟨ℓ₂.1, by omega⟩).1, (φ ⟨ℓ₂.1, by omega⟩).2.ne.symm⟩) = _
+              change s(if hx : 2 ≤ Tt.degree x₁.1 then inr ⟨x₁.1, hx⟩ else inl ⟨(φ ⟨x₁.1, by wr_omega⟩).1, (φ ⟨x₁.1, by wr_omega⟩).2.ne.symm⟩,
+                       if hx : 2 ≤ Tt.degree ℓ₂.1 then inr ⟨ℓ₂.1, hx⟩ else inl ⟨(φ ⟨ℓ₂.1, by wr_omega⟩).1, (φ ⟨ℓ₂.1, by wr_omega⟩).2.ne.symm⟩) = _
               rw [dite_eq_left x₁.2, dite_eq_right hnot2]
-              have hφ2 : (φ ⟨ℓ₂.1, by omega⟩).1 = u₂.1 :=
+              have hφ2 : (φ ⟨ℓ₂.1, by wr_omega⟩).1 = u₂.1 :=
                 congrArg Subtype.val (φ.apply_symm_apply ⟨u₂.1, hu₂⟩)
               congr 1; exact congrArg inl (Subtype.ext hφ2)
             · have hx12 : Tt.Adj x₁.1 x₂.1 := (h.adj_int x₁ x₂).mp hz12
               refine ⟨Sum.inr ⟨s(x₁.1, x₂.1), SimpleGraph.mem_edgeFinset.mpr hx12⟩, ?_⟩
               apply Subtype.ext
-              change s(if hx : 2 ≤ Tt.degree x₁.1 then inr ⟨x₁.1, hx⟩ else inl ⟨(φ ⟨x₁.1, by omega⟩).1, (φ ⟨x₁.1, by omega⟩).2.ne.symm⟩,
-                       if hx : 2 ≤ Tt.degree x₂.1 then inr ⟨x₂.1, hx⟩ else inl ⟨(φ ⟨x₂.1, by omega⟩).1, (φ ⟨x₂.1, by omega⟩).2.ne.symm⟩) = _
+              change s(if hx : 2 ≤ Tt.degree x₁.1 then inr ⟨x₁.1, hx⟩ else inl ⟨(φ ⟨x₁.1, by wr_omega⟩).1, (φ ⟨x₁.1, by wr_omega⟩).2.ne.symm⟩,
+                       if hx : 2 ≤ Tt.degree x₂.1 then inr ⟨x₂.1, hx⟩ else inl ⟨(φ ⟨x₂.1, by wr_omega⟩).1, (φ ⟨x₂.1, by wr_omega⟩).2.ne.symm⟩) = _
               rw [dite_eq_left x₁.2, dite_eq_left x₂.2]
       rw [← Fintype.card_of_bijective hf_bij, Fintype.card_sum]
     have hE_T_split : Fintype.card {e : Sym2 V // e ∈ T.edgeFinset ∧ t ∉ e} + T.degree t =
@@ -408,7 +408,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
         rw [heq, SimpleGraph.card_incidenceFinset_eq_degree]
       rw [h1, ← h2]
       have hpart := Finset.card_filter_add_card_filter_not (s := T.edgeFinset) (p := fun e => t ∈ e)
-      omega
+      wr_omega
     have hcard_T := (SimpleGraph.isTree_iff_connected_and_card.mp hT).2
     have hcard_Tt := (SimpleGraph.isTree_iff_connected_and_card.mp hTt).2
     have hCT : T.edgeFinset.card + 1 = Fintype.card V := by
@@ -424,7 +424,7 @@ theorem isTree_of_replace (hT : T.IsTree) (hTt : Tt.IsTree)
     rw [hE_Tt, hE_T'] at hE_bij
     rw [Nat.card_eq_fintype_card, Nat.card_eq_fintype_card, ← Set.toFinset_card]
     change T'.edgeFinset.card + 1 = Fintype.card V'
-    omega
+    wr_omega
 
 /-- Lifting a walk in `T'` avoiding an edge to a walk in `T` (projecting all `inr x` to `t`). -/
 noncomputable def projT (_h : IsReplacedGraph T Tt T' t inl inr φ) : V' → V :=
@@ -546,7 +546,7 @@ theorem mem_treeBranch_rewire (hT : T.IsTree) (hT' : T'.IsTree)
               · exact hadj_x
               · rw [Finset.mem_singleton.mp hy']; exact huv
             have hle := Finset.card_le_card hsub
-            rw [Finset.card_pair hne, SimpleGraph.card_neighborFinset_eq_degree] at hle; omega
+            rw [Finset.card_pair hne, SimpleGraph.card_neighborFinset_eq_degree] at hle; wr_omega
           rcases Sym2.eq_iff.mp hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · obtain ⟨x, rfl⟩ := hlift_t z₁ h1
             have hz2 := hlift_u z₂ h2; subst hz2
@@ -645,8 +645,8 @@ theorem mem_treeBranch_int (hT : T.IsTree) (hTt : Tt.IsTree) (hT' : T'.IsTree)
     intro hEq
     have hℓ_deg := ℓ.2
     rcases Sym2.eq_iff.mp hEq with ⟨h1, _⟩ | ⟨h1, _⟩
-    · have := x.2; rw [← h1] at this; omega
-    · have := y.2; rw [← h1] at this; omega
+    · have := x.2; rw [← h1] at this; wr_omega
+    · have := y.2; rw [← h1] at this; wr_omega
   have hu_iff_v' : inl u ∈ treeBranch T' (inr x) (inr y) ↔ inr v ∈ treeBranch T' (inr x) (inr y) := by
     constructor
     · intro h1
@@ -843,28 +843,28 @@ theorem sbdCopyVertsOffset_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun q => vCount - q.1)
     from (0, vgDst, 0, 0)
     with ⟨i, cur, oldLv_r, g_r⟩
-  · have hi_src : i < vgSrc.length := by omega
+  · have hi_src : i < vgSrc.length := by wr_omega
     have hlv_g : vgSrc[i]'hi_src = vgSrc.getD i 0 := (List.getD_eq_getElem vgSrc 0 hi_src).symm
     have hold_lt : vgSrc.getD i 0 < vOff := hlt i hcond
-    have hold_cur : vgSrc.getD i 0 < cur.length := by rw [hinv.len]; omega
+    have hold_cur : vgSrc.getD i 0 < cur.length := by rw [hinv.len]; wr_omega
     have hg_g : cur[vgSrc.getD i 0]'hold_cur = vgDst.getD (vgSrc.getD i 0) 0 := by
       rw [← hinv.pres _ hold_lt]; exact (List.getD_eq_getElem cur 0 hold_cur).symm
-    have hdst_lt : vOff + i < cur.length := by rw [hinv.len]; omega
+    have hdst_lt : vOff + i < cur.length := by rw [hinv.len]; wr_omega
     sep_step; rw [hlv_g]
     sep_step; rw [hg_g] at *; subst g
     have hinv' : CopyVertsInv vgDst vgSrc vOff vCount (i + 1)
         (cur.set (vOff + i) (vgDst.getD (vgSrc.getD i 0) 0)) := by
-      refine ⟨by omega, by simp [hinv.len], ?_, ?_⟩
+      refine ⟨by wr_omega, by simp [hinv.len], ?_, ?_⟩
       · intro lv hlv
-        rw [hg_getD_set_ne (by omega : vOff + i ≠ lv)]
+        rw [hg_getD_set_ne (by wr_omega : vOff + i ≠ lv)]
         exact hinv.pres lv hlv
       · intro j hj
         by_cases hje : j = i
         · subst hje; exact hg_getD_set_self hdst_lt
-        · rw [hg_getD_set_ne (by omega : vOff + i ≠ vOff + j)]
-          exact hinv.copied j (by omega)
+        · rw [hg_getD_set_ne (by wr_omega : vOff + i ≠ vOff + j)]
+          exact hinv.copied j (by wr_omega)
     sep_step; sep_step
-  · have hieq : i = vCount := by have := hinv.hi; omega
+  · have hieq : i = vCount := by have := hinv.hi; wr_omega
     subst hieq
     sep_run
     · exact hinv.len
@@ -963,12 +963,12 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
   have hlen_ehS := hVs.len_eIncHead
   have hlen_ivS := hVs.len_incV
   have hlen_enS := hVs.len_eiNext
-  have hhe_ehS : heSrc < Ssrc.eIncHead.length := by omega
+  have hhe_ehS : heSrc < Ssrc.eIncHead.length := by wr_omega
   have heh_g : Ssrc.eIncHead[heSrc]'hhe_ehS = (Ssrc.eSlots heSrc).headD 0 := by
     rw [← hsll0.head_eq]; exact (List.getD_eq_getElem Ssrc.eIncHead 0 hhe_ehS).symm
   -- Step 1: `heDst := addEdgeP(hgDstDescP)`
   sep_step from (Ldst, Sdst)
-  set S1 := Sdst.addEdge
+  wr_set S1 := Sdst.addEdge
   have hV1 : S1.Valid := by assumption
   have hE1 : S1.toHGraph.edges = insert Sdst.edgeNext Sdst.toHGraph.edges := by assumption
   have hI1 : S1.toHGraph.inc Sdst.edgeNext = ∅ := by assumption
@@ -995,8 +995,8 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
       have hsl_in : sl ∈ Ssrc.eSlots heSrc := by rw [hinv.split]; simp
       have hsl_b := hsll0.bounds sl hsl_in
       have hsl_cap : sl < Ssrc.capI := lt_of_lt_of_le hsl_b.2 hVs.incNext_le
-      have hsl_iv : sl < Ssrc.incV.length := by omega
-      have hsl_en : sl < Ssrc.eiNext.length := by omega
+      have hsl_iv : sl < Ssrc.incV.length := by wr_omega
+      have hsl_en : sl < Ssrc.eiNext.length := by wr_omega
       have hlv_g : Ssrc.incV[sl]'hsl_iv = Ssrc.incV.getD sl 0 := (List.getD_eq_getElem Ssrc.incV 0 hsl_iv).symm
       have hen_g : Ssrc.eiNext[sl]'hsl_en = rest.headD 0 := by
         rw [(List.getD_eq_getElem Ssrc.eiNext 0 hsl_en).symm]
@@ -1010,7 +1010,7 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
       have hv_not_done : vOff + Ssrc.incV.getD sl 0 ∉ done.map (fun s => vOff + Ssrc.incV.getD s 0) := by
         intro hm
         obtain ⟨sl', hsl', heq⟩ := List.mem_map.mp hm
-        have hlv_eq : Ssrc.incV.getD sl' 0 = Ssrc.incV.getD sl 0 := by omega
+        have hlv_eq : Ssrc.incV.getD sl' 0 = Ssrc.incV.getD sl 0 := by wr_omega
         have hnd1 := hnd0
         rw [hinv.split, List.map_append, List.nodup_append] at hnd1
         exact hnd1.2.2 _ (List.mem_map.mpr ⟨sl', hsl', rfl⟩) _
@@ -1020,16 +1020,16 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
       have hhe_in : Sdst.edgeNext ∈ curS.toHGraph.edges := by rw [hinv.edges]; exact Finset.mem_insert_self ..
       have hlen_sum : done.length + (rest.length + 1) = (Ssrc.toHGraph.inc heSrc).card := by
         rw [hcard_eq, hinv.split, List.length_append, List.length_cons]
-      have hinc_lt : curS.incNext < curS.capI := by rw [hinv.incNext, hinv.caps.2.2]; omega
-      have htot_lt : curS.totalInc + 1 < 2 ^ w := by rw [hinv.totalInc]; omega
+      have hinc_lt : curS.incNext < curS.capI := by rw [hinv.incNext, hinv.caps.2.2]; wr_omega
+      have htot_lt : curS.totalInc + 1 < 2 ^ w := by rw [hinv.totalInc]; wr_omega
       have hvd_lt : curS.vDeg.getD (vOff + Ssrc.incV.getD sl 0) 0 + 1 < 2 ^ w := by
         have h1 := hinv.vDeg_le (vOff + Ssrc.incV.getD sl 0) (hvLt _ hlv_mem)
         rw [ite_eq_right hv_not_done, Nat.add_zero] at h1
-        have h2 := hvDegW _ hlv_mem; omega
+        have h2 := hvDegW _ hlv_mem; wr_omega
       have hesz_lt : curS.eSize.getD Sdst.edgeNext 0 + 1 < 2 ^ w := by
         rw [hinv.valid.eSize_eq_card_inc hhe_in, hinv.inc_new]
         have hle := List.toFinset_card_le (done.map fun s => vOff + Ssrc.incV.getD s 0)
-        rw [List.length_map] at hle; omega
+        rw [List.length_map] at hle; wr_omega
       have hVcur := hinv.valid
       have hA_vD : Ldst.vDegP + curS.capV < 2 ^ w := by rw [hinv.caps.1]; exact hvDP
       have hA_vH : Ldst.vIncHeadP + curS.capV < 2 ^ w := by rw [hinv.caps.1]; exact hvHP
@@ -1058,9 +1058,9 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
           have h1 := hinv.sll.tail; rw [h1.head_eq] at h1; exact h1
         refine ⟨by rw [List.append_assoc, List.singleton_append]; exact hinv.split,
           hsll_tail, hVnext, hinv.caps, hinv.edgeNext,
-          by change curS.incNext + 1 = _; rw [hinv.incNext]; simp; omega,
+          by change curS.incNext + 1 = _; rw [hinv.incNext]; simp; wr_omega,
           hinv.numEdges,
-          by change curS.totalInc + 1 = _; rw [hinv.totalInc]; simp; omega,
+          by change curS.totalInc + 1 = _; rw [hinv.totalInc]; simp; wr_omega,
           ?_, hEnext.trans hinv.edges, ?_, fun e' hne => (hOnext e' hne).trans (hinv.inc_other e' hne)⟩
         · intro v hv
           have hv1 := hinv.vDeg_le v hv
@@ -1071,7 +1071,7 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
             rw [ite_eq_right hv_not_done, Nat.add_zero] at hv1
             rw [hg_getD_set_self (by rw [hVcur.len_vDeg]; exact hv_lt),
               ite_eq_left (by rw [List.map_append]; simp)]
-            omega
+            wr_omega
           · rw [hg_getD_set_ne (Ne.symm hveq)]
             by_cases hmd : v ∈ done.map (fun s => vOff + Ssrc.incV.getD s 0)
             · rw [ite_eq_left hmd] at hv1
@@ -1091,7 +1091,7 @@ theorem sbdCopyEdgeShifted_meets {w : ℕ} {p : Program} {f addEdgeP addIncP : �
     cases rem with
     | cons sl rest =>
       have hpos := (hinv.sll.bounds sl (List.mem_cons_self ..)).1
-      simp only [List.headD_cons] at hcond; omega
+      simp only [List.headD_cons] at hcond; wr_omega
     | nil =>
       have hdone_eq : done = Ssrc.eSlots heSrc := by have := hinv.split; simp at this; exact this.symm
       have hmap_eq : (done.map fun s => vOff + Ssrc.incV.getD s 0).toFinset =
@@ -1223,7 +1223,7 @@ theorem sbdCopyAdhMapped_meets {w : ℕ} {p : Program} {f : ℕ}
     | cons sl rest =>
       have hsl_in : sl ∈ srcSlots := by rw [hinv.split]; simp
       have hsl_b := hsll0.bounds sl hsl_in
-      have hsl_av : sl < aVS.length := by omega
+      have hsl_av : sl < aVS.length := by wr_omega
       have hsl_an : sl < aNS.length := hsl_b.2
       have hlv_lt : aVS.getD sl 0 < vgD.length := hlvLt sl hsl_in
       have hlv_g : aVS[sl]'hsl_av = aVS.getD sl 0 := (List.getD_eq_getElem aVS 0 hsl_av).symm
@@ -1236,29 +1236,29 @@ theorem sbdCopyAdhMapped_meets {w : ℕ} {p : Program} {f : ℕ}
         | cons sl2 rest2 => exact hinv.sllSrc.step 0 (by simp)
       have hlen_tot : done.length + (rest.length + 1) = srcSlots.length := by
         rw [hinv.split, List.length_append, List.length_cons]
-      have hcur_v : adhNext + done.length < aV.length := by rw [hinv.lenV]; omega
-      have hcur_n : adhNext + done.length < aN.length := by rw [hinv.lenN]; omega
+      have hcur_v : adhNext + done.length < aV.length := by rw [hinv.lenV]; wr_omega
+      have hcur_n : adhNext + done.length < aN.length := by rw [hinv.lenN]; wr_omega
       sep_step; simp only [List.headD_cons] at hlv; rw [hlv_g] at hlv; subst hlv
       sep_step; rw [hg_g] at hg; subst hg
       sep_step; sep_step; sep_step; sep_step; sep_step
       sep_step; simp only [List.headD_cons] at *; rw [han_g] at *
-      set sNew := adhNext + done.length
-      set aV' := aV.set sNew (vgD.getD (aVS.getD sl 0) 0)
-      set aN' := aN.set sNew (dstSlots.headD 0)
+      wr_set sNew := adhNext + done.length
+      wr_set aV' := aV.set sNew (vgD.getD (aVS.getD sl 0) 0)
+      wr_set aN' := aN.set sNew (dstSlots.headD 0)
       have hinv' : CopyAdhInv aVD aND vgD aVS aNS srcSlots adhNext aV' aN' (done ++ [sl]) rest (sNew :: dstSlots) := by
-        have hs_not : sNew ∉ dstSlots := fun hm => by have := (hinv.drange sNew hm).2; omega
+        have hs_not : sNew ∉ dstSlots := fun hm => by have := (hinv.drange sNew hm).2; wr_omega
         have hsll_tail : ValidSLL (rest.headD 0) aNS aNS.length rest := by
           have h1 := hinv.sllSrc.tail; rw [h1.head_eq] at h1; exact h1
         refine ⟨by rw [List.append_assoc, List.singleton_append]; exact hinv.split,
           hsll_tail, by simp [aV', hinv.lenV], by simp [aN', hinv.lenN], ?_,
           by simp [hinv.dlen], ?_, ?_, ?_⟩
-        · have hbound_eq : adhNext + (done ++ [sl]).length = sNew + 1 := by simp [sNew]; omega
+        · have hbound_eq : adhNext + (done ++ [sl]).length = sNew + 1 := by simp [sNew]; wr_omega
           rw [hbound_eq]
           refine ⟨List.nodup_cons.mpr ⟨hs_not, hinv.sllDst.nodup⟩, ?_, rfl, ?_, ?_⟩
           · intro x hx
             rcases List.mem_cons.mp hx with rfl | hx
-            · omega
-            · have := hinv.sllDst.bounds x hx; omega
+            · wr_omega
+            · have := hinv.sllDst.bounds x hx; wr_omega
           · intro j hj
             cases j with
             | zero =>
@@ -1268,8 +1268,8 @@ theorem sbdCopyAdhMapped_meets {w : ℕ} {p : Program} {f : ℕ}
               | nil => simp at hj
               | cons _ _ => rfl
             | succ j =>
-              have hj' : j + 1 < dstSlots.length := by simp at hj; omega
-              have hne : sNew ≠ dstSlots[j] := fun heq => hs_not (heq ▸ List.getElem_mem (by omega))
+              have hj' : j + 1 < dstSlots.length := by simp at hj; wr_omega
+              have hne : sNew ≠ dstSlots[j] := fun heq => hs_not (heq ▸ List.getElem_mem (by wr_omega))
               simp only [List.getElem_cons_succ, aN']
               rw [hg_getD_set_ne hne]; exact hinv.sllDst.step j hj'
           · intro _
@@ -1287,13 +1287,13 @@ theorem sbdCopyAdhMapped_meets {w : ℕ} {p : Program} {f : ℕ}
         · intro x hx
           rcases List.mem_cons.mp hx with rfl | hx
           · simp [sNew]
-          · have := hinv.drange x hx; simp; omega
+          · have := hinv.drange x hx; simp; wr_omega
         · have hmap_old : dstSlots.map (fun s => aV'.getD s 0) = dstSlots.map (fun s => aV.getD s 0) :=
-            List.map_congr_left fun s hs => hg_getD_set_ne (by have := (hinv.drange s hs).2; omega)
+            List.map_congr_left fun s hs => hg_getD_set_ne (by have := (hinv.drange s hs).2; wr_omega)
           rw [List.map_cons, hg_getD_set_self hcur_v, hmap_old, hinv.dmap,
             List.map_append, List.reverse_append]; rfl
         · intro x hx
-          have hne : sNew ≠ x := by omega
+          have hne : sNew ≠ x := by wr_omega
           exact ⟨by rw [hg_getD_set_ne hne]; exact (hinv.pres x hx).1,
                  by rw [hg_getD_set_ne hne]; exact (hinv.pres x hx).2⟩
       sep_exists (aV', aN', done ++ [sl], rest, sNew :: dstSlots,
@@ -1301,7 +1301,7 @@ theorem sbdCopyAdhMapped_meets {w : ℕ} {p : Program} {f : ℕ}
   · cases rem with
     | cons sl rest =>
       have hpos := (hinv.sllSrc.bounds sl (List.mem_cons_self ..)).1
-      simp only [List.headD_cons] at hcond; omega
+      simp only [List.headD_cons] at hcond; wr_omega
     | nil =>
       have hdone_eq : done = srcSlots := by have := hinv.split; simp at this; exact this.symm
       subst hdone_eq
@@ -1325,21 +1325,21 @@ def countIntNodes (St : SBDState) : ℕ → ℕ
 
 lemma countIntNodes_le (St : SBDState) : ∀ k, countIntNodes St k ≤ k
   | 0 => le_rfl
-  | k + 1 => by simp only [countIntNodes]; split_ifs <;> have := countIntNodes_le St k <;> omega
+  | k + 1 => by simp only [countIntNodes]; split_ifs <;> have := countIntNodes_le St k <;> wr_omega
 
 lemma countIntNodes_mono (St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     countIntNodes St a ≤ countIntNodes St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [countIntNodes]; split_ifs <;> omega
+  | step _ ih => simp only [countIntNodes]; split_ifs <;> wr_omega
 
 lemma countIntNodes_lt_of_int (St : SBDState) {a b : ℕ} (hab : a < b)
     (ha : St.nActive.getD a 0 = 1 ∧ St.nIsLeaf.getD a 0 = 0) :
     countIntNodes St a < countIntNodes St b := by
   have h1 : countIntNodes St (a + 1) = countIntNodes St a + 1 := by
     rw [countIntNodes, ite_eq_left ha]
-  have h2 := countIntNodes_mono St (show a + 1 ≤ b by omega)
-  omega
+  have h2 := countIntNodes_mono St (show a + 1 ≤ b by wr_omega)
+  wr_omega
 
 /-- Scan `x = 0 .. stNodeNext - 1`, copying every active internal node of `St` into fresh nodes
 `nodeNext .. nodeNext' - 1` of `S`, recording `nodeMap[x] := x'`, and returning `nodeNext'`. -/
@@ -1467,15 +1467,15 @@ private lemma copyIntRel_step_int {S St : SBDState} {nodeMap0 : List ℕ} {x : �
     by simp [hRel.lens.2.2.2.1], by simp [hRel.lens.2.2.2.2.1], by simp [hRel.lens.2.2.2.2.2.1],
     by simp [hRel.lens.2.2.2.2.2.2]⟩, ?_, ?_, ?_⟩
   · intro y hy
-    have hne : cur ≠ y := by omega
+    have hne : cur ≠ y := by wr_omega
     have ho := hRel.pres_old y hy
     exact ⟨by rw [hg_getD_set_ne hne]; exact ho.1, by rw [hg_getD_set_ne hne]; exact ho.2.1,
       by rw [hg_getD_set_ne hne]; exact ho.2.2.1, by rw [hg_getD_set_ne hne]; exact ho.2.2.2.1,
       by rw [hg_getD_set_ne hne]; exact ho.2.2.2.2.1, by rw [hg_getD_set_ne hne]; exact ho.2.2.2.2.2⟩
   · intro y hy1 hy2
     rw [hcnt] at hy1
-    rw [hg_getD_set_ne (by omega : cur ≠ y)]
-    exact hRel.pres_hi y (by omega) hy2
+    rw [hg_getD_set_ne (by wr_omega : cur ≠ y)]
+    exact hRel.pres_hi y (by wr_omega) hy2
   · intro z hz hzA hzL
     by_cases hzx : z = x
     · subst hzx
@@ -1486,11 +1486,11 @@ private lemma copyIntRel_step_int {S St : SBDState} {nodeMap0 : List ℕ} {x : �
         hg_getD_set_self (by rw [hRel.lens.2.2.2.1]; exact hcur_lt),
         hg_getD_set_self (by rw [hRel.lens.2.2.2.2.1]; exact hcur_lt),
         hg_getD_set_self (by rw [hRel.lens.2.2.2.2.2.1]; exact hcur_lt)⟩
-    · have hz_lt : z < x := by omega
+    · have hz_lt : z < x := by wr_omega
       have hcnt_lt : countIntNodes St z < countIntNodes St x :=
         countIntNodes_lt_of_int St hz_lt ⟨hzA, hzL⟩
-      have hne_c : cur ≠ S.nodeNext + countIntNodes St z := by omega
-      have hne_x : x ≠ z := by omega
+      have hne_c : cur ≠ S.nodeNext + countIntNodes St z := by wr_omega
+      have hne_x : x ≠ z := by wr_omega
       have hc := hRel.copied z hz_lt hzA hzL
       exact ⟨by rw [hg_getD_set_ne hne_x]; exact hc.1,
         by rw [hg_getD_set_ne hne_c]; exact hc.2.1,
@@ -1509,7 +1509,7 @@ private lemma copyIntRel_step_skip {S St : SBDState} {nodeMap0 : List ℕ} {x : 
   refine ⟨hRel.lens, hRel.pres_old, fun y hy1 hy2 => hRel.pres_hi y (hcnt ▸ hy1) hy2, ?_⟩
   intro z hz hzA hzL
   have hne : z ≠ x := fun h => hskip (h ▸ ⟨hzA, hzL⟩)
-  exact hRel.copied z (by omega) hzA hzL
+  exact hRel.copied z (by wr_omega) hzA hzL
 
 theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some sbdCopyIntNodes) :
@@ -1558,8 +1558,8 @@ theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
         have hcnt_step : countIntNodes St (x + 1) = countIntNodes St x + 1 := by
           rw [countIntNodes, ite_eq_left ⟨hact1, hlf0⟩]
         have hcur_lt : S.nodeNext + countIntNodes St x < S.capN := by
-          have hm := countIntNodes_mono St (show x + 1 ≤ St.nodeNext by omega); omega
-        have hx_nm : x < U.nodeMap.length := by rw [hRel.lens.2.2.2.2.2.2]; omega
+          have hm := countIntNodes_mono St (show x + 1 ≤ St.nodeNext by wr_omega); wr_omega
+        have hx_nm : x < U.nodeMap.length := by rw [hRel.lens.2.2.2.2.2.2]; wr_omega
         have hcur_a : S.nodeNext + countIntNodes St x < U.nAct.length := by rw [hRel.lens.1]; exact hcur_lt
         have hcur_l : S.nodeNext + countIntNodes St x < U.nLeaf.length := by rw [hRel.lens.2.1]; exact hcur_lt
         have hcur_d : S.nodeNext + countIntNodes St x < U.nDeg.length := by rw [hRel.lens.2.2.1]; exact hcur_lt
@@ -1584,7 +1584,7 @@ theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_step; sep_step -- assoc + mem[nHeadDP + cur] := 0
         sep_step -- cur := cur + 1
         sep_step -- x := x + 1
-        set U' : CopyIntOut :=
+        wr_set U' : CopyIntOut :=
           ⟨U.nAct.set (S.nodeNext + countIntNodes St x) 1,
            U.nLeaf.set (S.nodeNext + countIntNodes St x) 0,
            U.nDeg.set (S.nodeNext + countIntNodes St x) (St.nDeg.getD x 0),
@@ -1593,13 +1593,13 @@ theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
            U.nHead.set (S.nodeNext + countIntNodes St x) 0,
            U.nodeMap.set x (S.nodeNext + countIntNodes St x)⟩
         have hRel' : CopyIntRel S St nodeMap0 (x + 1) U' :=
-          copyIntRel_step_int hRel hact1 hlf0 (by omega) hcur_lt
+          copyIntRel_step_int hRel hact1 hlf0 (by wr_omega) hcur_lt
         sep_apply (copyIntDstAssn_unfold nActDP nLeafDP nDegDP nSizeDP nParDP nHeadDP nmP
           U'.nAct U'.nLeaf U'.nDeg U'.nSize U'.nPar U'.nHead U'.nodeMap).symm
         sep_apply (copyIntSrcAssn_unfold nActSP nLeafSP nDegSP nSizeSP St).symm
         sep_exists (x + 1, U', 1, 0, St.nDeg.getD x 0, St.nSize.getD x 0)
       · -- `lf ≠ 0`
-        have hskip : ¬ (St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0) := fun h => by omega
+        have hskip : ¬ (St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0) := fun h => by wr_omega
         have hcnt_step : countIntNodes St (x + 1) = countIntNodes St x := by
           rw [countIntNodes, ite_eq_right hskip, Nat.add_zero]
         have hRel' : CopyIntRel S St nodeMap0 (x + 1) U := copyIntRel_step_skip hRel hskip
@@ -1609,7 +1609,7 @@ theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
         sep_apply (copyIntSrcAssn_unfold nActSP nLeafSP nDegSP nSizeSP St).symm
         sep_exists (x + 1, U, 1, St.nIsLeaf.getD x 0, d_r, sz_r)
     · -- `act ≠ 1`
-      have hskip : ¬ (St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0) := fun h => by omega
+      have hskip : ¬ (St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0) := fun h => by wr_omega
       have hcnt_step : countIntNodes St (x + 1) = countIntNodes St x := by
         rw [countIntNodes, ite_eq_right hskip, Nat.add_zero]
       have hRel' : CopyIntRel S St nodeMap0 (x + 1) U := copyIntRel_step_skip hRel hskip
@@ -1618,7 +1618,7 @@ theorem sbdCopyIntNodes_meets {w : ℕ} {p : Program} {f : ℕ}
         U.nAct U.nLeaf U.nDeg U.nSize U.nPar U.nHead U.nodeMap).symm
       sep_apply (copyIntSrcAssn_unfold nActSP nLeafSP nDegSP nSizeSP St).symm
       sep_exists (x + 1, U, St.nActive.getD x 0, lf_r, d_r, sz_r)
-  · have hxeq : x = St.nodeNext := by omega
+  · have hxeq : x = St.nodeNext := by wr_omega
     subst hxeq
     sep_run
   · exact ⟨⟨hS.len_nActive, hS.len_nIsLeaf, hS.len_nDeg, hS.len_nSize,

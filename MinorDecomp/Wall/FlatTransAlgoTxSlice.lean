@@ -132,7 +132,7 @@ private lemma paths_length_le_flatMap_encode (ps : List Path) :
   | nil => simp
   | cons Q qs ih =>
     have hQ : 1 ≤ Q.encode.length := by simp [Path.encode, encList]
-    simp only [List.length_cons, List.flatMap_cons, List.length_append]; omega
+    simp only [List.length_cons, List.flatMap_cons, List.length_append]; wr_omega
 
 /-! ## 1. `flatSkipPaths` -/
 
@@ -178,7 +178,7 @@ theorem flatSkipPaths_meets {w : ℕ} {p : Program} {f hdrP : ℕ}
     have hdrop : ps.drop i = Q :: ps.drop (i + 1) := List.drop_eq_getElem_cons hhi
     have htake : ps.take (i + 1) = ps.take i ++ [Q] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi]; rfl
-    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; omega
+    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; wr_omega
     have htotal : ((ps.take i).flatMap Path.encode).length + ((ps.drop i).flatMap Path.encode).length =
         (ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -205,7 +205,7 @@ theorem flatSkipPaths_meets {w : ℕ} {p : Program} {f hdrP : ℕ}
     sep_run
   · simp only [List.take_length, List.drop_length, List.flatMap_nil]
     sep_run
-  · simp only [List.drop_zero]; omega
+  · simp only [List.drop_zero]; wr_omega
 
 /-! ## 2. `flatExtractTxSlice` -/
 
@@ -250,18 +250,18 @@ theorem flatExtractTxSlice_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
       have hsub : P.paths.take lo ++ (P.paths.drop lo).take (hi - lo) = P.paths.take (lo + (hi - lo)) := by
         rw [← List.take_append_drop lo (P.paths.take (lo + (hi - lo)))]
         congr 1
-        · rw [List.take_take, Nat.min_eq_left (by omega)]
-        · rw [List.drop_take]; congr 1; omega
-      rw [show lo + (hi - lo) = hi by omega] at hsub
+        · rw [List.take_take, Nat.min_eq_left (by wr_omega)]
+        · rw [List.drop_take]; congr 1; wr_omega
+      rw [show lo + (hi - lo) = hi by wr_omega] at hsub
       exact hsub.symm
     rw [h1, h2]
-  have hps1_len : ps1.length = lo := by simp [ps1]; omega
-  have hps2_len : ps2.length = hi - lo := by simp [ps2]; omega
+  have hps1_len : ps1.length = lo := by simp [ps1]; wr_omega
+  have hps2_len : ps2.length = hi - lo := by simp [ps2]; wr_omega
   have hPenc : P.encode = P.paths.length :: (ps1.flatMap Path.encode ++ ps2.flatMap Path.encode ++ ps3.flatMap Path.encode) := by
     simp only [Transaction.encode]; congr 1; rw [hdecomp]; simp only [List.flatMap_append]
   have hPenc_len : P.encode.length = 1 + (ps1.flatMap Path.encode).length +
       (ps2.flatMap Path.encode).length + (ps3.flatMap Path.encode).length := by
-    rw [hPenc]; simp only [List.length_cons, List.length_append]; omega
+    rw [hPenc]; simp only [List.length_cons, List.length_append]; wr_omega
   have htx_split : Assn.list tx P.encode =
       (tx ↦ P.paths.length) *
       Assn.list (tx + 1) (ps1.flatMap Path.encode) *
@@ -274,9 +274,9 @@ theorem flatExtractTxSlice_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
   sep_step from ps1 -- startPos := skipP(tx + 1, lo, hdr)
   sep_step from ps2 -- endPos := skipP(startPos, hi - lo, hdr)
   sep_step -- len := endPos - startPos
-  set Q : Transaction := ⟨ps2⟩
+  wr_set Q : Transaction := ⟨ps2⟩
   have hQenc_len : Q.encode.length = 1 + (ps2.flatMap Path.encode).length := by
-    simp [Q, Transaction.encode]; omega
+    simp [Q, Transaction.encode]; wr_omega
   have hqout_split : Assn.list qOut oldOut =
       (qOut ↦ oldOut.headD 0) *
       Assn.list (qOut + 1) ((oldOut.drop 1).take (ps2.flatMap Path.encode).length) *
@@ -288,9 +288,9 @@ theorem flatExtractTxSlice_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
       have hrest : rest = rest.take (ps2.flatMap Path.encode).length ++ rest.drop (ps2.flatMap Path.encode).length :=
         (List.take_append_drop _ _).symm
       have htake_len : (rest.take (ps2.flatMap Path.encode).length).length = (ps2.flatMap Path.encode).length := by
-        simp only [List.length_take]; simp only [List.length_cons] at hold; omega
+        simp only [List.length_take]; simp only [List.length_cons] at hold; wr_omega
       have hdrop_eq : (a :: rest).drop Q.encode.length = rest.drop (ps2.flatMap Path.encode).length := by
-        rw [hQenc_len, show 1 + (ps2.flatMap Path.encode).length = (ps2.flatMap Path.encode).length + 1 by omega,
+        rw [hQenc_len, show 1 + (ps2.flatMap Path.encode).length = (ps2.flatMap Path.encode).length + 1 by wr_omega,
           List.drop_succ_cons]
       conv_lhs => rw [hrest]
       rw [Assn.list_append, htake_len, hdrop_eq]; ac_rfl
@@ -303,8 +303,8 @@ theorem flatExtractTxSlice_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
       Assn.list_cons]
   sep_apply hQjoin
   sep_apply htx_split.symm
-  have hqlen_eq : qOut + 1 + (ps2.flatMap Path.encode).length = qOut + Q.encode.length := by omega
-  have hret_eq : 1 + (endPos - startPos) = Q.encode.length := by omega
+  have hqlen_eq : qOut + 1 + (ps2.flatMap Path.encode).length = qOut + Q.encode.length := by wr_omega
+  have hret_eq : 1 + (endPos - startPos) = Q.encode.length := by wr_omega
   rw [hqlen_eq]
   sep_run
 
@@ -343,7 +343,7 @@ theorem flatMarkPathStep_meets {w : ℕ} {p : Program} {f hdrP markP : ℕ}
     Meets w p f ((flatMarkPathStepSpec w).withCost fun x _ => 60 * x.1.encode.length + 220) := by
   sep_enter ⟨Q, mV, mE⟩ with hvB heB hpos hmv hme hhdrfit hw
   have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   sep_step from Q
   sep_step; sep_step; sep_step; sep_step
   have hsplit : Assn.list pos Q.encode =
@@ -389,7 +389,7 @@ theorem flatMarkPathVertsOnly_meets {w : ℕ} {p : Program} {f hdrP markP : ℕ}
     Meets w p f ((flatMarkPathVertsOnlySpec w).withCost fun x _ => 70 * x.1.encode.length + 220) := by
   sep_enter ⟨Q, mV⟩ with hvB hpos hmv hhdrfit hw
   have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   sep_step from Q
   sep_step; sep_step
   have hsplit : Assn.list pos Q.encode =
@@ -432,7 +432,7 @@ theorem flatMarkAllPathsVerts_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
   sep_enter ⟨P, mV⟩ with hvB htx hmvfit hhdrfit hw
   let Ps := P.paths
   have henc : P.encode.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp [Transaction.encode, Ps]; omega
+    simp [Transaction.encode, Ps]; wr_omega
   have hcnt_le := paths_length_le_flatMap_encode Ps
   have hmem : Assn.list tx P.encode = (tx ↦ Ps.length) * Assn.list (tx + 1) (Ps.flatMap Path.encode) := by
     simp [Transaction.encode, Ps, Assn.list_cons]
@@ -455,7 +455,7 @@ theorem flatMarkAllPathsVerts_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
     have hdrop : Ps.drop i = Q :: Ps.drop (i + 1) := List.drop_eq_getElem_cons hhi
     have htake : Ps.take (i + 1) = Ps.take i ++ [Q] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi]; rfl
-    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; omega
+    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; wr_omega
     have htotal : ((Ps.take i).flatMap Path.encode).length + ((Ps.drop i).flatMap Path.encode).length =
         (Ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -488,7 +488,7 @@ theorem flatMarkAllPathsVerts_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
   · simp only [List.take_length, List.drop_length, List.flatMap_nil]
     sep_apply hmem.symm
     sep_run
-  · simp only [List.drop_zero]; omega
+  · simp only [List.drop_zero]; wr_omega
 
 /-! ## 4. `flatMarkTxSlice` -/
 
@@ -534,11 +534,11 @@ theorem flatMarkBoundaryPath_meets {w : ℕ} {p : Program} {f hdrP markP : ℕ}
     Meets w p f ((flatMarkBoundaryPathSpec w).withCost fun x _ => 110 * x.1.encode.length + 280) := by
   sep_enter ⟨Q, mV, mE, mBd⟩ with hQne hBdLen hvB heB hpos hmv hme hmb he2 hhdrfit hw
   have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   have hvpos : 0 < Q.verts.length := List.length_pos_of_ne_nil hQne
   have hfirst_eq : Q.verts[0]'hvpos = Q.first := by
     unfold Path.first; rw [List.headD_eq_head?, List.head?_eq_some_head hQne, List.head_eq_getElem_zero]; rfl
-  have hlast_eq : Q.verts[Q.verts.length - 1]'(by omega) = Q.last := by
+  have hlast_eq : Q.verts[Q.verts.length - 1]'(by wr_omega) = Q.last := by
     unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_getLast_of_ne_nil hQne, List.getLast_eq_getElem]; rfl
   sep_step from Q
   sep_step; sep_step; sep_step; sep_step
@@ -623,39 +623,39 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
       460 * x.1.encode.length + 1000) := by
   sep_enter ⟨P, lo, hi, mV, mE, mBd⟩ with hlohi hhi hBdLen hpaths htx hmv hme hmb he4 hhdrfit hw
   let psPre := P.paths.take lo
-  let Plo := P.paths[lo]'(by omega)
+  let Plo := P.paths[lo]'(by wr_omega)
   let psMid := (P.paths.drop (lo + 1)).take (hi - lo - 2)
-  let Phi := P.paths[hi - 1]'(by omega)
+  let Phi := P.paths[hi - 1]'(by wr_omega)
   let psPost := P.paths.drop hi
-  have hPlo_eq : P.paths.getD lo ⟨[], []⟩ = Plo := List.getD_eq_getElem _ _ (by omega)
-  have hPhi_eq : P.paths.getD (hi - 1) ⟨[], []⟩ = Phi := List.getD_eq_getElem _ _ (by omega)
+  have hPlo_eq : P.paths.getD lo ⟨[], []⟩ = Plo := List.getD_eq_getElem _ _ (by wr_omega)
+  have hPhi_eq : P.paths.getD (hi - 1) ⟨[], []⟩ = Phi := List.getD_eq_getElem _ _ (by wr_omega)
   have hslice_eq : (P.paths.drop lo).take (hi - lo) = [Plo] ++ psMid ++ [Phi] := by
-    refine List.ext_getElem (by simp [psMid]; omega) fun i hi1 hi2 => ?_
+    refine List.ext_getElem (by simp [psMid]; wr_omega) fun i hi1 hi2 => ?_
     have hi_lt : i < hi - lo := (by simpa using hi1 : i < hi - lo ∧ _).1
     rw [List.getElem_take, List.getElem_drop]
     by_cases h0 : i = 0
     · subst h0; simp [Plo]
     · by_cases hlast : i = hi - lo - 1
       · subst hlast
-        have hlen1 : ([Plo] ++ psMid).length = hi - lo - 1 := by simp [psMid]; omega
-        rw [List.getElem_append_right (by omega)]
+        have hlen1 : ([Plo] ++ psMid).length = hi - lo - 1 := by simp [psMid]; wr_omega
+        rw [List.getElem_append_right (by wr_omega)]
         simp only [hlen1, Nat.sub_self, List.getElem_singleton, Phi]
-        congr 1; omega
-      · have hlen1 : ([Plo] ++ psMid).length = hi - lo - 1 := by simp [psMid]; omega
-        rw [List.getElem_append_left (by omega)]
+        congr 1; wr_omega
+      · have hlen1 : ([Plo] ++ psMid).length = hi - lo - 1 := by simp [psMid]; wr_omega
+        rw [List.getElem_append_left (by wr_omega)]
         cases i with
         | zero => exact (h0 rfl).elim
         | succ k =>
           simp only [List.singleton_append, List.getElem_cons_succ, psMid, List.getElem_take, List.getElem_drop]
-          congr 1; omega
+          congr 1; wr_omega
   have htake_hi : P.paths.take hi = psPre ++ ([Plo] ++ psMid ++ [Phi]) := by
     rw [← hslice_eq]
     have hsub : P.paths.take lo ++ (P.paths.drop lo).take (hi - lo) = P.paths.take (lo + (hi - lo)) := by
       rw [← List.take_append_drop lo (P.paths.take (lo + (hi - lo)))]
       congr 1
-      · rw [List.take_take, Nat.min_eq_left (by omega)]
-      · rw [List.drop_take]; congr 1; omega
-    rw [show lo + (hi - lo) = hi by omega] at hsub
+      · rw [List.take_take, Nat.min_eq_left (by wr_omega)]
+      · rw [List.drop_take]; congr 1; wr_omega
+    rw [show lo + (hi - lo) = hi by wr_omega] at hsub
     exact hsub.symm
   have hdecomp : P.paths = psPre ++ [Plo] ++ psMid ++ [Phi] ++ psPost := by
     have := (List.take_append_drop hi P.paths).symm
@@ -679,9 +679,9 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
     have he : P.encode = P.paths.length :: (psPre.flatMap Path.encode ++ Plo.encode ++ psMid.flatMap Path.encode ++ Phi.encode ++ psPost.flatMap Path.encode) := by
       simp only [Transaction.encode]; congr 1; rw [hdecomp]
       simp only [List.flatMap_append, List.flatMap_singleton]
-    rw [he]; simp only [List.length_cons, List.length_append]; omega
-  have hpreLen : psPre.length = lo := by simp [psPre]; omega
-  have hmidLen : psMid.length = hi - lo - 2 := by simp [psMid]; omega
+    rw [he]; simp only [List.length_cons, List.length_append]; wr_omega
+  have hpreLen : psPre.length = lo := by simp [psPre]; wr_omega
+  have hmidLen : psMid.length = hi - lo - 2 := by simp [psMid]; wr_omega
   have hmidCnt := paths_length_le_flatMap_encode psMid
   have hPlo_ok := hpaths Plo (List.getElem_mem _)
   have hPhi_ok := hpaths Phi (List.getElem_mem _)
@@ -694,15 +694,15 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
   sep_apply he4_split
   sep_step from psPre -- pos := skipP(tx + 1, lo, hdr)
   sep_step from (Plo, mV, mE, mBd) -- pos := markBdP(...)
-  set mV1 := markSlicePrefix Plo.verts mV 0 Plo.verts.length
-  set mE1 := markSlicePrefix Plo.edges mE 0 Plo.edges.length
-  set mBd1 := markSlicePrefix Plo.verts mBd 0 Plo.verts.length
+  wr_set mV1 := markSlicePrefix Plo.verts mV 0 Plo.verts.length
+  wr_set mE1 := markSlicePrefix Plo.edges mE 0 Plo.edges.length
+  wr_set mBd1 := markSlicePrefix Plo.verts mBd 0 Plo.verts.length
   have hmV1_len : mV1.length = mV.length := length_markSlicePrefix ..
   have hmE1_len : mE1.length = mE.length := length_markSlicePrefix ..
   have hmBd1_len : mBd1.length = mV.length := (length_markSlicePrefix ..).trans hBdLen
   sep_step -- mid := hi - lo - 2
-  set pMid0 := tx + 1 + (psPre.flatMap Path.encode).length + Plo.encode.length
-  have hpos1_eq : pos_1 = pMid0 := by dsimp only [pMid0]; omega
+  wr_set pMid0 := tx + 1 + (psPre.flatMap Path.encode).length + Plo.encode.length
+  have hpos1_eq : pos_1 = pMid0 := by dsimp only [pMid0]; wr_omega
   subst hpos1_eq hmid
   have hmid0 : Assn.list pMid0 (psMid.flatMap Path.encode) =
       Assn.list pMid0 ((psMid.take 0).flatMap Path.encode) *
@@ -725,12 +725,12 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
        Assn.list mbp mBd1,
        e4 ↦ Plo.first, e4 + 1 ↦ Plo.last, Assn.block (e4 + 2) 2,
        Assn.block hdr 4]⟩
-  · have hi_mid : i < psMid.length := by omega
+  · have hi_mid : i < psMid.length := by wr_omega
     let Q := psMid[i]'hi_mid
     have hdrop : psMid.drop i = Q :: psMid.drop (i + 1) := List.drop_eq_getElem_cons hi_mid
     have htake : psMid.take (i + 1) = psMid.take i ++ [Q] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hi_mid]; rfl
-    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; omega
+    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; wr_omega
     have htotal : ((psMid.take i).flatMap Path.encode).length + ((psMid.drop i).flatMap Path.encode).length =
         (psMid.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -783,7 +783,7 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
     have hret_eq : pMid0 + (psMid.flatMap Path.encode).length + Phi.encode.length =
         tx + 1 + ((P.paths.take hi).flatMap Path.encode).length := by
       rw [htake_hi]
-      simp only [pMid0, List.flatMap_append, List.flatMap_singleton, List.length_append]; omega
+      simp only [pMid0, List.flatMap_append, List.flatMap_singleton, List.length_append]; wr_omega
     rw [hret_eq] at hpos_1_1; subst hpos_1_1
     sep_apply hPenc_split.symm
     rw [hVfinal, hEfinal, hBdfinal, ← hPlo_eq, ← hPhi_eq]
@@ -794,7 +794,7 @@ theorem flatMarkTxSlice_meets {w : ℕ} {p : Program} {f skipP markBdP markStepP
           ((psMid.flatMap Path.encode).length : ℤ) + (Phi.encode.length : ℤ) +
           ((psPost.flatMap Path.encode).length : ℤ) := by exact_mod_cast hPenc_len
     have h2 : (psMid.length : ℤ) ≤ ((psMid.flatMap Path.encode).length : ℤ) := Int.ofNat_le.mpr hmidCnt
-    omega
+    wr_omega
 
 /-! ## 5. `flatCheckPathMissesMask` and `flatSelectSurvivingTx` -/
 
@@ -820,19 +820,19 @@ private lemma pathMissesPrefix_eq_one_iff (vs mZ : List ℕ) (k : ℕ) (hk : k �
     · constructor
       · intro h0; cases h0
       · intro hall; exact (h (hall k (Nat.lt_succ_self k))).elim
-    · rw [ih (by omega)]
+    · rw [ih (by wr_omega)]
       constructor
       · intro hall i hi
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
         · exact hall i hlt
         · by_contra hnz; exact h hnz
-      · intro hall i hi; exact hall i (by omega)
+      · intro hall i hi; exact hall i (by wr_omega)
 
 private lemma pathMissesPrefix_le_one (vs mZ : List ℕ) (k : ℕ) :
     pathMissesPrefix vs mZ k ≤ 1 := by
   induction k with
   | zero => simp [pathMissesPrefix]
-  | succ k ih => simp only [pathMissesPrefix]; split_ifs <;> omega
+  | succ k ih => simp only [pathMissesPrefix]; split_ifs <;> wr_omega
 
 /-- Check whether one encoded path avoids `mZ`, writing `1` (misses) or `0` (hits) to `mem[res]`
 and returning `nextPos`. -/
@@ -867,7 +867,7 @@ theorem flatCheckPathMissesMask_meets {w : ℕ} {p : Program} {f hdrP : ℕ}
     Meets w p f ((flatCheckPathMissesMaskSpec w).withCost fun x _ => 80 * x.1.encode.length + 220) := by
   sep_enter ⟨Q, mZ⟩ with hvB hpos hzp hres hhdrfit hw
   have hQlen : Q.encode.length = Q.verts.length + Q.edges.length + 2 := by
-    simp [Path.encode, encList]; omega
+    simp [Path.encode, encList]; wr_omega
   sep_step from Q
   sep_step; sep_step; sep_step; sep_step
   have hsplit : Assn.list pos Q.encode =
@@ -910,7 +910,7 @@ theorem flatCheckPathMissesMask_meets {w : ℕ} {p : Program} {f hdrP : ℕ}
       cases hm : pathMissesMask Q mZ
       · simp only [Bool.false_eq_true, ↓reduceIte]
         by_contra hne
-        have hall := hiff.mp (by omega)
+        have hall := hiff.mp (by wr_omega)
         have ht : pathMissesMask Q mZ = true := (pathMissesMask_eq_true_iff Q mZ).mpr fun v hv => by
           rcases List.mem_iff_getElem.mp hv with ⟨i, hi, rfl⟩
           rw [← List.getD_eq_getElem _ 0 hi]; exact hall i hi
@@ -938,17 +938,17 @@ lemma survivingPaths_append_singleton (ps : List Path) (Q : Path) (mZ : List ℕ
   · simp only [List.length_take]
     by_cases hlt : (ps.filter fun Q => pathMissesMask Q mZ).length < targetN
     · have hmin : min targetN (ps.filter fun Q => pathMissesMask Q mZ).length < targetN := by
-        rw [Nat.min_eq_right (by omega)]; exact hlt
+        rw [Nat.min_eq_right (by wr_omega)]; exact hlt
       simp only [hmin, true_and, ↓reduceIte]
-      rw [List.take_append, List.take_of_length_le (by omega)]
-      have hge : 1 ≤ targetN - (ps.filter fun Q => pathMissesMask Q mZ).length := by omega
+      rw [List.take_append, List.take_of_length_le (by wr_omega)]
+      have hge : 1 ≤ targetN - (ps.filter fun Q => pathMissesMask Q mZ).length := by wr_omega
       cases h : targetN - (ps.filter fun Q => pathMissesMask Q mZ).length with
-      | zero => omega
+      | zero => wr_omega
       | succ k => simp
     · have hmin : ¬ (min targetN (ps.filter fun Q => pathMissesMask Q mZ).length < targetN) := by
-        rw [Nat.min_eq_left (by omega)]; omega
+        rw [Nat.min_eq_left (by wr_omega)]; wr_omega
       simp only [hmin, and_false, ↓reduceIte]
-      rw [List.take_append_of_le_length (by omega)]
+      rw [List.take_append_of_le_length (by wr_omega)]
 
 /-- Extract the first `targetN` paths of `tx` avoiding `mZ` into `qOut`, writing `mem[qOut] := kept`
 and returning total encoded length `1 + outLen`. -/
@@ -999,8 +999,8 @@ private lemma flatMap_encode_length_le_of_sublist {ps₁ ps₂ : List Path} (h :
     (ps₁.flatMap Path.encode).length ≤ (ps₂.flatMap Path.encode).length := by
   induction h with
   | slnil => simp
-  | cons a _ ih => simp only [List.flatMap_cons, List.length_append]; omega
-  | cons_cons a _ ih => simp only [List.flatMap_cons, List.length_append]; omega
+  | cons a _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
+  | cons_cons a _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
 
 theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : ℕ}
     (hp : p.procs[f]? = some (flatSelectSurvivingTx checkP copyP))
@@ -1010,7 +1010,7 @@ theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : �
   sep_enter ⟨P, mZ, targetN, oldOut⟩ with hvB hold htx hzp hqout hres hhdrfit hw
   let Ps := P.paths
   have henc : P.encode.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp [Transaction.encode, Ps]; omega
+    simp [Transaction.encode, Ps]; wr_omega
   have hcnt_le := paths_length_le_flatMap_encode Ps
   have hmem : Assn.list tx P.encode = (tx ↦ Ps.length) * Assn.list (tx + 1) (Ps.flatMap Path.encode) := by
     simp [Transaction.encode, Ps, Assn.list_cons]
@@ -1052,7 +1052,7 @@ theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : �
     have hdrop : Ps.drop i = Q :: Ps.drop (i + 1) := List.drop_eq_getElem_cons hhi
     have htake : Ps.take (i + 1) = Ps.take i ++ [Q] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi]; rfl
-    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; omega
+    have hQpos : 2 ≤ Q.encode.length := by simp [Path.encode, encList]; wr_omega
     have htotal : ((Ps.take i).flatMap Path.encode).length + ((Ps.drop i).flatMap Path.encode).length =
         (Ps.flatMap Path.encode).length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
@@ -1090,16 +1090,16 @@ theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : �
         · rfl
       sep_apply hres_blk
       sep_step -- if kept < targetN
-      · set outL := ((survivingPaths (Ps.take i) mZ targetN).flatMap Path.encode).length
+      · wr_set outL := ((survivingPaths (Ps.take i) mZ targetN).flatMap Path.encode).length
         have hdrop_split : Assn.list (qOut + 1 + outL) (oldOut.drop (1 + outL)) =
             Assn.list (qOut + 1 + outL) ((oldOut.drop (1 + outL)).take Q.encode.length) *
             Assn.list (qOut + 1 + (outL + Q.encode.length)) (oldOut.drop (1 + (outL + Q.encode.length))) := by
           have htlen : ((oldOut.drop (1 + outL)).take Q.encode.length).length = Q.encode.length := by
-            simp only [List.length_take, List.length_drop]; omega
+            simp only [List.length_take, List.length_drop]; wr_omega
           conv_lhs => rw [← List.take_append_drop Q.encode.length (oldOut.drop (1 + outL))]
           rw [Assn.list_append, htlen, List.drop_drop]
-          have h1 : qOut + 1 + outL + Q.encode.length = qOut + 1 + (outL + Q.encode.length) := by omega
-          have h2 : 1 + outL + Q.encode.length = 1 + (outL + Q.encode.length) := by omega
+          have h1 : qOut + 1 + outL + Q.encode.length = qOut + 1 + (outL + Q.encode.length) := by wr_omega
+          have h2 : 1 + outL + Q.encode.length = 1 + (outL + Q.encode.length) := by wr_omega
           rw [h1, h2]
         sep_apply hdrop_split
         sep_step from (Q.encode, (oldOut.drop (1 + outL)).take Q.encode.length)
@@ -1126,7 +1126,7 @@ theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : �
         have hsurv_step : survivingPaths (Ps.take (i + 1)) mZ targetN =
             survivingPaths (Ps.take i) mZ targetN := by
           rw [htake, survivingPaths_append_singleton]
-          simp only [hpm, show ¬ ((survivingPaths (Ps.take i) mZ targetN).length < targetN) by omega,
+          simp only [hpm, show ¬ ((survivingPaths (Ps.take i) mZ targetN).length < targetN) by wr_omega,
             and_false, ↓reduceIte]
         rw [hsurv_step, hpreNext]
         sep_run
@@ -1145,18 +1145,18 @@ theorem flatSelectSurvivingTx_meets {w : ℕ} {p : Program} {f checkP copyP : �
   · simp only [List.take_length, List.drop_length, List.flatMap_nil]
     sep_step -- mem[qOut] := kept
     sep_apply hmem.symm
-    set Q : Transaction := ⟨survivingPaths Ps mZ targetN⟩
+    wr_set Q : Transaction := ⟨survivingPaths Ps mZ targetN⟩
     have hQjoin : (qOut ↦ (survivingPaths Ps mZ targetN).length) *
         Assn.list (qOut + 1) ((survivingPaths Ps mZ targetN).flatMap Path.encode) =
         Assn.list qOut Q.encode := by
       simp [Q, Transaction.encode, Assn.list_cons]
     have hQlen : Q.encode.length = 1 + ((survivingPaths Ps mZ targetN).flatMap Path.encode).length := by
-      simp [Q, Transaction.encode]; omega
+      simp [Q, Transaction.encode]; wr_omega
     sep_apply hQjoin
-    have ha : qOut + 1 + ((survivingPaths Ps mZ targetN).flatMap Path.encode).length = qOut + Q.encode.length := by omega
+    have ha : qOut + 1 + ((survivingPaths Ps mZ targetN).flatMap Path.encode).length = qOut + Q.encode.length := by wr_omega
     rw [ha, ← hQlen]
     sep_run
-  · simp only [List.drop_zero]; omega
+  · simp only [List.drop_zero]; wr_omega
 
 /-! ## 6. Bundled deterministic module `flatTxSliceMod` -/
 

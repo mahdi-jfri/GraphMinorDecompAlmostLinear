@@ -105,12 +105,12 @@ lemma refGraftMod_trees_xlens {cap mX S_base localCap B numV maxNodes numComps :
   | zero => intro _; exact ⟨hx0, hb0⟩
   | succ k ih =>
     intro hk
-    obtain ⟨hx_k, hb_k⟩ := ih (by omega)
-    have hvk := hvalid k (by omega)
+    obtain ⟨hx_k, hb_k⟩ := ih (by wr_omega)
+    have hvk := hvalid k (by wr_omega)
     rw [RefGraftOneCompValid_def] at hvk
     dsimp only [refGraftBuildCompTreesModel, refGraftBuildOneCompModel]
     split_ifs with hu
-    · set os := refGraftBuildCompTreesModel cap mX S_base localCap B numV
+    · wr_set os := refGraftBuildCompTreesModel cap mX S_base localCap B numV
           cnNode cnNext leftL rightL bagLen bagFlat height inX inBlk mapV compId ifaceLen ifaceFlat
           isUnb blkOfCid blk compHead compCount k os0
       have hunb : RefGraftUnbCompValid cap mX S_base localCap B numV maxNodes numComps k
@@ -135,7 +135,7 @@ lemma refGraftMod_trees_xlens {cap mX S_base localCap B numV maxNodes numComps :
         | zero => intro _; exact ⟨hx_k, hb_k⟩
         | succ s _ =>
           intro hs
-          have hns := hunb.2.2.2.2.2.2.1 s (by omega)
+          have hns := hunb.2.2.2.2.2.2.1 s (by wr_omega)
           dsimp only [refGraftBuildOneTreeModel]
           exact refGraftMod_oneNode_xlens hns hbfL
       exact htree (compCount.getD k 0) le_rfl
@@ -169,7 +169,7 @@ lemma refGraftMod_oneLeaf_blens {ell head k B localCap : ℕ}
     rw [hbkt]; dsimp only [refGraftBucketOneLeafModel]
     have hbcZL : (List.replicate (LTree.ceilLog2 k + 1) 0 ++
         st.bCount.drop (LTree.ceilLog2 k + 1)).length = st.bCount.length := by
-      simp only [List.length_append, List.length_replicate, List.length_drop]; omega
+      simp only [List.length_append, List.length_replicate, List.length_drop]; wr_omega
     have hprefL := refGraftBucketPrefixModel_lengths
       (refGraftBucketCountModel k
         ((refGraftWalkLeaf leafNext head k).map fun cid => unitWeight.getD cid 0).sum
@@ -229,13 +229,13 @@ lemma refGraftMod_weighted_blens {B localCap mX : ℕ}
   | zero => intro _; exact ⟨rfl, rfl, rfl, rfl, rfl⟩
   | succ ell ih =>
     intro hell
-    obtain ⟨h1, h2, h3, h4, h5⟩ := ih (by omega)
+    obtain ⟨h1, h2, h3, h4, h5⟩ := ih (by wr_omega)
     dsimp only [refGraftBuildWeightedTreesModelU]
     split_ifs with hk
     · obtain ⟨g1, g2, g3, g4, g5⟩ := refGraftMod_oneLeaf_blens (ell := ell)
         (head := leafHead.getD ell 0) (B := B) (localCap := localCap) (leafNext := leafNext)
         (unitWeight := unitWeight) (unitRoot := unitRoot)
-        (by rw [h1]; exact hbc ell (by omega) hk)
+        (by rw [h1]; exact hbc ell (by wr_omega) hk)
       exact ⟨g1.trans h1, g2.trans h2, g3.trans h3, g4.trans h4, g5.trans h5⟩
     · exact ⟨h1, h2, h3, h4, h5⟩
 
@@ -275,7 +275,7 @@ lemma blens : R.d3.stF.bCount.length = R.d.bufLen ∧ R.d3.stF.bOff.length = R.d
     have hl := refGraftMod_ceilLog2_le (R.d3.grp.2.2.getD ell 0)
     change _ ≤ (R.s 41).length
     rw [R.sL 41]
-    omega
+    wr_omega
   obtain ⟨g1, g2, g3, g4, g5⟩ := refGraftMod_weighted_blens hbc R.d3.mX le_rfl
   refine ⟨g1.trans (R.sL 41), g2.trans (R.sL 42), g3.trans (R.sL 43),
     g4.trans List.length_replicate, g5.trans (R.sL 45)⟩
@@ -286,8 +286,8 @@ lemma bfs_lens : R.d3.bfs.2.1.length = R.d.ms ∧ R.d3.bfs.2.2.1.length = R.d.ms
   obtain ⟨g1, g2, -⟩ := refGraftBfsSModel_lengths R.d3.ms R.d3.B R.d3.localCap R.d3.dxMeta.2.1
     R.d3.locRight1 R.d3.dxMeta.2.2.2 R.d3.locBag1 R.d3.ms
     (1, R.d3.queue0.set 0 R.d3.rootX, R.d3.depS0.set R.d3.rootX 0, R.d3.mapV0)
-  have hq : R.d3.queue0.length = R.d.ms := R.take_len 33 _ (by omega)
-  have hd : R.d3.depS0.length = R.d.ms := R.take_len 34 _ (by omega)
+  have hq : R.d3.queue0.length = R.d.ms := R.take_len 33 _ (by wr_omega)
+  have hd : R.d3.depS0.length = R.d.ms := R.take_len 34 _ (by wr_omega)
   refine ⟨?_, ?_⟩
   · change (refGraftBfsSModel _ _ _ _ _ _ _ _ _).2.1.length = _
     rw [g1, List.length_set, hq]
@@ -301,7 +301,7 @@ lemma grp_lens : R.d3.grp.1.length = expandSubBase R.d.sBL R.d.ms R.d.ms ∧
   have h3 := R.sizes3
   obtain ⟨g1, g2, g3⟩ := refGraftGroupByLeafModel_lengths R.d3.tl R.d3.numComps R.d3.leafHead0
     R.d3.leafNext0 (List.replicate R.d3.mX 0)
-  refine ⟨g1.trans (R.take_len 36 _ (by omega)), g2.trans (R.take_len 37 _ (by omega)),
+  refine ⟨g1.trans (R.take_len 36 _ (by wr_omega)), g2.trans (R.take_len 37 _ (by wr_omega)),
     g3.trans List.length_replicate⟩
 
 /-- The target leaves have one entry per unit. -/
@@ -309,7 +309,7 @@ lemma tl_len : R.d3.tl.length = R.p1.numComps := by
   rw [show R.d3.tl = refGraftFindLeavesLoopModel R.d3.rootX R.d3.B R.d3.localCap R.d3.locRight1
       R.d3.dxMeta.2.2.2 R.d3.locBag1 R.d3.ifaceLen R.d3.ifaceFlat R.d3.bfs.2.2.2 R.d3.bfs.2.2.1
       R.d3.numComps R.d3.targetLeaf0 from rfl, refGraftFindLeavesLoopModel_length]
-  exact R.take_len 35 _ (by have := R.sizes3; omega)
+  exact R.take_len 35 _ (by have := R.sizes3; wr_omega)
 
 end RefGraftRun
 

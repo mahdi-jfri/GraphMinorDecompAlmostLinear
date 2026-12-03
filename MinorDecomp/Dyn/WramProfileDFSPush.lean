@@ -100,15 +100,15 @@ theorem cqDfsPushChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((cqDfsPushChildrenSpec ws).withCost fun _ _ => 80) := by
   sep_enter d with hl_len hr_len hs_len hu_cap htop_cap hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpL_end : 0 < d.cap → pLeft + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpR_end : 0 < d.cap → pRight + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpS_end : 0 < d.cap → pStack + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hl_get : d.leftList[d.u]'(by omega) = d.leftList.getD d.u d.cap := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hr_get : d.rightList[d.u]'(by omega) = d.rightList.getD d.u d.cap := (List.getD_eq_getElem _ _ (by omega)).symm
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hl_get : d.leftList[d.u]'(by wr_omega) = d.leftList.getD d.u d.cap := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hr_get : d.rightList[d.u]'(by wr_omega) = d.rightList.getD d.u d.cap := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step -- top2 := top1
   sep_step -- l := mem[pLeft + u]
   sep_step -- if l < cap
@@ -125,12 +125,12 @@ theorem cqDfsPushChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
           ((d.stack.set d.top1 l).set top2 r, top2 + 1) := by
         simp only [cqPushChildrenModel, ← hl_get, ← hr_get, ← hl, ← hr, hl_lt, hr_lt, ↓reduceIte, htop2]
       rw [hres]; sep_step -- return top2
-    · have hr_ge : ¬ r < d.cap := by omega
+    · have hr_ge : ¬ r < d.cap := by wr_omega
       have hres : cqPushChildrenModel d.cap d.leftList d.rightList d.stack d.top1 d.u =
           (d.stack.set d.top1 l, top2) := by
         simp only [cqPushChildrenModel, ← hl_get, ← hr_get, ← hl, ← hr, hl_lt, hr_ge, ↓reduceIte, htop2]
       rw [hres]; sep_step -- return top2
-  · have hl_ge : ¬ l < d.cap := by omega
+  · have hl_ge : ¬ l < d.cap := by wr_omega
     sep_step -- skip
     sep_step -- r := mem[pRight + u]
     sep_step -- if r < cap
@@ -141,7 +141,7 @@ theorem cqDfsPushChildren_meets {ws : ℕ} {prog : Program} {f : ℕ}
           (d.stack.set d.top1 r, d.top1 + 1) := by
         simp only [cqPushChildrenModel, ← hl_get, ← hr_get, ← hl, ← hr, hl_ge, hr_lt, ↓reduceIte]
       rw [hres]; sep_step -- return top2
-    · have hr_ge : ¬ r < d.cap := by omega
+    · have hr_ge : ¬ r < d.cap := by wr_omega
       have hres : cqPushChildrenModel d.cap d.leftList d.rightList d.stack d.top1 d.u = (d.stack, d.top1) := by
         simp only [cqPushChildrenModel, ← hl_get, ← hr_get, ← hl, ← hr, hl_ge, hr_ge, ↓reduceIte]
       rw [hres]; sep_step -- return top2
@@ -257,7 +257,7 @@ private lemma list_split_flatRow_dfs (p u stride k : ℕ) (xs : List ℕ)
       Assn.list (p + u * stride + k) ((flatRow xs stride u).drop k) *
       Assn.list (p + u * stride + stride) (xs.drop (u * stride + stride)) := by
   have hrow_len : (flatRow xs stride u).length = stride := by
-    unfold flatRow; rw [List.length_take, List.length_drop]; omega
+    unfold flatRow; rw [List.length_take, List.length_drop]; wr_omega
   have h1 : xs = xs.take (u * stride) ++ flatRow xs stride u ++ xs.drop (u * stride + stride) := by
     unfold flatRow
     have : xs.drop (u * stride) = (xs.drop (u * stride)).take stride ++ xs.drop (u * stride + stride) := by
@@ -265,11 +265,11 @@ private lemma list_split_flatRow_dfs (p u stride k : ℕ) (xs : List ℕ)
       rw [List.drop_drop]
     rw [List.append_assoc, ← this, List.take_append_drop]
   conv_lhs => rw [h1, Assn.list_append, Assn.list_append]
-  rw [List.length_append, List.length_take, Nat.min_eq_left (by omega), hrow_len]
+  rw [List.length_append, List.length_take, Nat.min_eq_left (by wr_omega), hrow_len]
   conv_lhs =>
     arg 1; arg 2
     rw [← List.take_append_drop k (flatRow xs stride u), Assn.list_append, List.length_take,
-      Nat.min_eq_left (by omega)]
+      Nat.min_eq_left (by wr_omega)]
   ac_rfl
 
 set_option maxHeartbeats 500000 in
@@ -284,44 +284,44 @@ theorem cqProfileDfsStep_meets {ws : ℕ} {prog : Program} {f chkBlkP pushChP : 
     hbag_len, hprof_len, hu_cap, hkB_le, hnExp_lt, hnBlk_lt, htop1_lt, hbs_n, hinX01, hprof01, hws⟩
   sep_apply (block_three_split_dfs pRes)
   sep_words
-  set top1 := d.st.top - 1
-  set u := d.st.stack.getD top1 0
-  set kB := d.blList.getD u 0
-  set bs := (flatRow d.bagFlat d.B u).take kB
-  set prof := (flatRow d.profFlat (d.B * d.B) u).take (kB * kB)
-  have hu_get : d.st.stack[top1]'(by omega) = u := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hkB_get : d.blList[u]'(by omega) = kB := (List.getD_eq_getElem _ _ (by omega)).symm
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hpRes_1 : pRes + 1 < 2 ^ ws := by omega
-  have hpRes_2 : pRes + 2 < 2 ^ ws := by omega
+  wr_set top1 := d.st.top - 1
+  wr_set u := d.st.stack.getD top1 0
+  wr_set kB := d.blList.getD u 0
+  wr_set bs := (flatRow d.bagFlat d.B u).take kB
+  wr_set prof := (flatRow d.profFlat (d.B * d.B) u).take (kB * kB)
+  have hu_get : d.st.stack[top1]'(by wr_omega) = u := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hkB_get : d.blList[u]'(by wr_omega) = kB := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hpRes_1 : pRes + 1 < 2 ^ ws := by wr_omega
+  have hpRes_2 : pRes + 2 < 2 ^ ws := by wr_omega
   have hpS_end : 0 < d.cap → pStack + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_7 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpE_end : 0 < d.cap → pExp + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpB_end : 0 < d.cap → pBlk + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBL_end : 0 < d.cap → pBagLen + d.cap ≤ 2 ^ ws := fun _ => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have huB_fit : u * d.B + d.B ≤ d.bagFlat.length := by
-    rw [hbag_len]; have := Nat.mul_le_mul_right d.B (show u + 1 ≤ d.cap by omega); rw [Nat.add_mul, Nat.one_mul] at this; exact this
+    rw [hbag_len]; have := Nat.mul_le_mul_right d.B (show u + 1 ≤ d.cap by wr_omega); rw [Nat.add_mul, Nat.one_mul] at this; exact this
   have huBB_fit : u * (d.B * d.B) + d.B * d.B ≤ d.profFlat.length := by
-    rw [hprof_len]; have := Nat.mul_le_mul_right (d.B * d.B) (show u + 1 ≤ d.cap by omega); rw [Nat.add_mul, Nat.one_mul] at this; exact this
+    rw [hprof_len]; have := Nat.mul_le_mul_right (d.B * d.B) (show u + 1 ≤ d.cap by wr_omega); rw [Nat.add_mul, Nat.one_mul] at this; exact this
   have hB_le_BB : d.B ≤ d.B * d.B := by
     cases h : d.B with | zero => simp | succ n => exact Nat.le_mul_of_pos_right _ (Nat.succ_pos n)
   have huB_ws : u * d.B < 2 ^ ws := by
-    have : u * d.B ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul (by omega) hB_le_BB; omega
+    have : u * d.B ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul (by wr_omega) hB_le_BB; wr_omega
   have huBB_ws : u * (d.B * d.B) < 2 ^ ws := by
-    have : u * (d.B * d.B) ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_right _ (by omega); omega
+    have : u * (d.B * d.B) ≤ d.cap * (d.B * d.B) := Nat.mul_le_mul_right _ (by wr_omega); wr_omega
   have hpBag_u : pBag + u * d.B < 2 ^ ws := by
     by_cases hB0 : d.B = 0
     · simp [hB0]; assumption
-    · have hpos : 0 < d.bagFlat.length := by rw [hbag_len]; exact Nat.mul_pos (by omega) (by omega)
-      have := hwords_4 (List.ne_nil_of_length_pos hpos); omega
+    · have hpos : 0 < d.bagFlat.length := by rw [hbag_len]; exact Nat.mul_pos (by wr_omega) (by wr_omega)
+      have := hwords_4 (List.ne_nil_of_length_pos hpos); wr_omega
   have hpProf_u : pProfFlat + u * (d.B * d.B) < 2 ^ ws := by
     by_cases hB0 : d.B = 0
     · simp [hB0]; assumption
-    · have hpos : 0 < d.profFlat.length := by rw [hprof_len]; exact Nat.mul_pos (by omega) (Nat.mul_pos (by omega) (by omega))
-      have := hwords_6 (List.ne_nil_of_length_pos hpos); omega
+    · have hpos : 0 < d.profFlat.length := by rw [hprof_len]; exact Nat.mul_pos (by wr_omega) (Nat.mul_pos (by wr_omega) (by wr_omega))
+      have := hwords_6 (List.ne_nil_of_length_pos hpos); wr_omega
   sep_step -- top1 := top - 1
   have htop1_eq : top1_1 = top1 := htop1_1
   subst htop1_eq
@@ -336,13 +336,13 @@ theorem cqProfileDfsStep_meets {ws : ℕ} {prog : Program} {f chkBlkP pushChP : 
   sep_step -- pBu := pBag + u * B
   sep_step -- pPu := pProfFlat + u * (B * B)
   have hbs_len : bs.length = kB := by
-    dsimp only [bs, flatRow]; rw [List.length_take, List.length_take, List.length_drop]; omega
+    dsimp only [bs, flatRow]; rw [List.length_take, List.length_take, List.length_drop]; wr_omega
   have hprof_len' : prof.length = bs.length * bs.length := by
     rw [hbs_len]; dsimp only [prof, flatRow]
     have hk2 : kB * kB ≤ d.B * d.B := Nat.mul_le_mul hkB_le hkB_le
-    rw [List.length_take, List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_take, List.length_drop]; wr_omega
   have hbs_ws : bs.length * bs.length + d.inX.length + 32 < 2 ^ ws := by
-    rw [hbs_len]; have := Nat.mul_le_mul hkB_le hkB_le; omega
+    rw [hbs_len]; have := Nat.mul_le_mul hkB_le hkB_le; wr_omega
   have hTchk_le : (Tchk bs.length : ℤ) ≤ Tchk d.B := Nat.cast_le.mpr (hchk_mono _ _ (by rw [hbs_len]; exact hkB_le))
   have hbag_split := list_split_flatRow_dfs pBag u d.B kB d.bagFlat huB_fit hkB_le
   have hprof_split := list_split_flatRow_dfs pProfFlat u (d.B * d.B) (kB * kB) d.profFlat huBB_fit (Nat.mul_le_mul hkB_le hkB_le)
@@ -355,7 +355,7 @@ theorem cqProfileDfsStep_meets {ws : ℕ} {prog : Program} {f chkBlkP pushChP : 
   sep_apply hprof_unsplit
   sep_step -- if isB == 1
   · have hblk_true : isBlockageMat bs d.inX prof = true := by
-      cases h : isBlockageMat bs d.inX prof <;> simp [h] at hisB hcond ⊢; omega
+      cases h : isBlockageMat bs d.inX prof <;> simp [h] at hisB hcond ⊢; wr_omega
     sep_step -- mem[pBlk + nBlk] := u
     sep_step -- mem[pRes] := top1
     sep_step -- mem[pRes + 1] := nExp1
@@ -371,12 +371,12 @@ theorem cqProfileDfsStep_meets {ws : ℕ} {prog : Program} {f chkBlkP pushChP : 
     rw [hst_eq]; sep_step -- return 0
   · have hblk_false : isBlockageMat bs d.inX prof = false := by
       cases h : isBlockageMat bs d.inX prof <;> simp [h] at hisB hcond ⊢; exact hcond hisB
-    have htop1_cap : top1 + 2 ≤ d.cap := by omega
+    have htop1_cap : top1 + 2 ≤ d.cap := by wr_omega
     sep_step from (CqPushIn.mk d.cap top1 u d.leftList d.rightList d.st.stack)
     sep_step -- mem[pRes] := top2
     sep_step -- mem[pRes + 1] := nExp1
     sep_step -- mem[pRes + 2] := nBlk
-    set pushed := cqPushChildrenModel d.cap d.leftList d.rightList d.st.stack top1 u
+    wr_set pushed := cqPushChildrenModel d.cap d.leftList d.rightList d.st.stack top1 u
     have hst_eq : cqDfsStepModel d.cap d.B d.leftList d.rightList d.blList d.bagFlat d.inX d.profFlat d.st =
         ⟨pushed.1, pushed.2, d.st.explored.set d.st.nExp u, d.st.nExp + 1, d.st.blocks, d.st.nBlk⟩ := by
       simp only [cqDfsStepModel, top1, u, kB, bs, prof, hblk_false, Bool.false_eq_true, ↓reduceIte, pushed]

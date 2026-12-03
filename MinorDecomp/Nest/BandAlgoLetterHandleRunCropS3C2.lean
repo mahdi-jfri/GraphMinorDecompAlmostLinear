@@ -81,7 +81,7 @@ private lemma lhRun_s3c2_join_desc (idx : Lemma107Idx) (pt : LhRunCropPtrs) :
       Assn.list (pt.pDesc + 23) (lhRunCropDescPtrs pt) =
     Assn.list pt.pDesc (pt.desc idx) := by
   have hlen : (lhRunCropDescScalars idx).length = 23 := by simp [lhRunCropDescScalars]
-  rw [show pt.pDesc + 23 = pt.pDesc + (lhRunCropDescScalars idx).length by omega,
+  rw [show pt.pDesc + 23 = pt.pDesc + (lhRunCropDescScalars idx).length by wr_omega,
     ← Assn.list_append]
   rfl
 
@@ -106,14 +106,14 @@ public theorem lhRunCropStage3C2_meets {w : ℕ} {p : Program}
   dsimp only [lhRunCropStage3C2ASpec, Spec.withCost] at hA'
   rw [hcylLen] at hA'
   clear hA
-  have hpDesc23 : pDesc + 23 < 2 ^ w := by omega
+  have hpDesc23 : pDesc + 23 < 2 ^ w := by wr_omega
   sep_step from ()
   clear hA'
   -- Call stage3C2B
   have hB' := lhRun_meets_fix hB ⟨idx, s2, s3a, s3b, s3c⟩
   dsimp only [lhRunCropStage3C2BSpec, Spec.withCost] at hB'
   clear hB
-  have hw52 : 52 < 2 ^ w := by omega
+  have hw52 : 52 < 2 ^ w := by wr_omega
   sep_step from ()
   clear hB'
   -- Join pDesc[0..22] and pDesc[23..51]
@@ -121,8 +121,8 @@ public theorem lhRunCropStage3C2_meets {w : ℕ} {p : Program}
   dsimp only [lhRunCropPtrsOf] at hJoin
   sep_apply hJoin
   have hCost : lhRunCropS3C2ACost + lhRunCropS3C2BCost + 50 ≤ 1100 := by
-    dsimp only [lhRunCropS3C2ACost, lhRunCropS3C2BCost]; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    dsimp only [lhRunCropS3C2ACost, lhRunCropS3C2BCost]; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD,
     Expr.size]
   sep_exists pDesc, pHdr, pS2, pS3A, pS3B, pS3C

@@ -71,8 +71,8 @@ lemma wc_inc_le_block (o : ℕ) {G : Graph} (hG : G.IsValid) :
         Assn.block (o + G.n + 1) (G.m + G.m) *
         Assn.block (o + G.n + 1 + (G.m + G.m)) (G.m + G.m) := by gcongr
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [show o + G.n + 1 = o + (G.n + 1) by omega, ← Assn.block_add,
-          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by omega,
+        rw [show o + G.n + 1 = o + (G.n + 1) by wr_omega, ← Assn.block_add,
+          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by wr_omega,
           ← Assn.block_add]
 
 /-- All the pieces of the work area of `wcCut` form one block. -/
@@ -104,11 +104,11 @@ lemma wc_merge {h hE hi p1 hf cnt M N n : ℕ} {G : Graph} (hG : G.IsValid)
         (Assn.list_le_block rfl)) (Assn.list_le_block rfl)) (Assn.list_le_block rfl))
         (Assn.list_le_block rfl)) le_rfl) (Assn.list_le_block rfl)
     _ = _ := by
-      rw [wc_join _ _ (by omega), wc_join _ _ (by omega), wc_join _ _ (by omega),
-        wc_join _ _ (by omega), wc_join _ _ (by omega), wc_join _ _ (by omega),
-        wc_join _ _ (by omega), wc_join _ _ (by omega), wc_join _ _ (by omega),
-        wc_join _ _ (by omega)]
-      congr 1; omega
+      rw [wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega),
+        wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega),
+        wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega), wc_join _ _ (by wr_omega),
+        wc_join _ _ (by wr_omega)]
+      congr 1; wr_omega
 
 /-- The marks written by `wcPick` for the counts of the copies in `S` are the marks of
 `wcProj w n S` (`wcPick_eq`). -/
@@ -203,44 +203,44 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
     (hpick : Meets w p pick ((wcPickSpec w).withCost fun x _ => 40 * x.1 + 20)) :
     Meets w p f ((wcCutSpec w).withCost wcCutCost) := by
   sep_enter ⟨G, wl, X₁, X₂, T⟩ with hG hwl hX₁ hX₂ hT hhT hw15
-  have hw : 1 < 2 ^ w := by omega
-  set N := wcOff (wcW wl) G.n with hN
-  set M := G.m * (N * N) + N * N with hM
+  have hw : 1 < 2 ^ w := by wr_omega
+  wr_set N := wcOff (wcW wl) G.n with hN
+  wr_set M := G.m * (N * N) + N * N with hM
   have henc := wc_encode_eq G
   have hlenc : G.encode.length = 2 + (G.m + G.m) := by
-    rw [henc]; simp [length_edgeCells, Graph.m]; omega
-  have he0 : G.encode[0]'(by omega) = G.n := by simp [henc]
-  have he1 : G.encode[1]'(by omega) = G.m := by simp [henc]
+    rw [henc]; simp [length_edgeCells, Graph.m]; wr_omega
+  have he0 : G.encode[0]'(by wr_omega) = G.n := by simp [henc]
+  have he1 : G.encode[1]'(by wr_omega) = G.m := by simp [henc]
   have hMs : M = wcM G wl := rfl
   have hSp : wcSpace G wl = G.n + 1 + (2 * M + 2) + (N + 1 + 4 * M) + 4 * N + flowSpace N + G.n :=
     rfl
   have hEM : (wcEdges G (wcW wl)).length ≤ M := by
     have := length_wcEdges_le hG wl
     rw [← hN] at this
-    omega
+    wr_omega
   clear_value N M
   sep_step
   rw [he0] at hn
   subst hn
-  sep_apply (show Assn.tank h T = Assn.tank h ((G.n + 1) + (T - (G.n + 1))) by congr 1; omega)
+  sep_apply (show Assn.tank h T = Assn.tank h ((G.n + 1) + (T - (G.n + 1))) by congr 1; wr_omega)
   sep_apply (Assn.tank_take h (G.n + 1) (T - (G.n + 1)))
-  have hNT : N + M + M ≤ T := by omega
+  have hNT : N + M + M ≤ T := by wr_omega
   sep_step from (G.n, wl)
   obtain rfl : N = N_1 := by rw [hN_1, hN]
-  have hNN : N * N ≤ M := by omega
-  have hmNN : G.m * (N * N) ≤ M := by omega
-  have hM1 : G.encode[1]'(by omega) * (N * N) < 2 ^ w := by rw [he1]; omega
-  have hM2 : G.encode[1]'(by omega) * (N * N) + N * N < 2 ^ w := by rw [he1]; omega
+  have hNN : N * N ≤ M := by wr_omega
+  have hmNN : G.m * (N * N) ≤ M := by wr_omega
+  have hM1 : G.encode[1]'(by wr_omega) * (N * N) < 2 ^ w := by rw [he1]; wr_omega
+  have hM2 : G.encode[1]'(by wr_omega) * (N * N) + N * N < 2 ^ w := by rw [he1]; wr_omega
   sep_step
   rw [he1] at hM_1
   obtain rfl : M = M_1 := by rw [hM_1, hM]
   sep_step
-  set R1 := T - (G.n + 1) - 2 - 2 * M with hR1
+  wr_set R1 := T - (G.n + 1) - 2 - 2 * M with hR1
   sep_apply (show Assn.tank (h + (G.n + 1)) (T - (G.n + 1)) =
-      Assn.tank hE (2 + (2 * M + R1)) by congr 1 <;> omega)
+      Assn.tank hE (2 + (2 * M + R1)) by congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take hE 2 (2 * M + R1))
   sep_apply (Assn.tank_take (hE + 2) (2 * M) R1)
-  have hNw : wcOff (wcW wl) G.n < 2 ^ w := by rw [← hN]; omega
+  have hNw : wcOff (wcW wl) G.n < 2 ^ w := by rw [← hN]; wr_omega
   sep_step from (G, wl, M)
   sep_step
   sep_step
@@ -250,21 +250,21 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
   have hG'm : G'.m = m := by rw [hm, hG']; rfl
   have hG'e : G'.edges = wcEdges G (wcW wl) := by rw [hG']; rfl
   have hG'v : G'.IsValid := hG' ▸ wcGraph_isValid hG _
-  have hEl : (edgeCells (wcEdges G (wcW wl))).length = m + m := by rw [length_edgeCells]; omega
+  have hEl : (edgeCells (wcEdges G (wcW wl))).length = m + m := by rw [length_edgeCells]; wr_omega
   sep_apply (Assn.list_append (hE + 2) (edgeCells (wcEdges G (wcW wl)))
     (List.replicate (2 * (M - (wcEdges G (wcW wl)).length)) 0))
   sep_apply (show Assn.list hE [N, m] * Assn.list (hE + 2) (edgeCells (wcEdges G (wcW wl))) =
       Assn.list hE G'.encode by
     rw [wc_encode_eq G', Assn.list_append, hG'n, hG'm, hG'e]; rfl)
   sep_step
-  set R2 := R1 - (N + 1 + (m + m) + (m + m)) with hR2
+  wr_set R2 := R1 - (N + 1 + (m + m) + (m + m)) with hR2
   sep_apply (show Assn.tank (hE + 2 + 2 * M) R1 =
       Assn.tank hi (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + R2) by
-    rw [hG'n, hG'm]; congr 1 <;> omega)
+    rw [hG'n, hG'm]; congr 1 <;> wr_omega)
   sep_step from (G', R2)
-  set R3 := R2 - (N + N + N + N) with hR3
+  wr_set R3 := R2 - (N + N + N + N) with hR3
   sep_apply (show Assn.tank (hi + (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) R2 =
-      Assn.tank p1 (N + (N + (N + (N + R3)))) by rw [hp1]; congr 1 <;> omega)
+      Assn.tank p1 (N + (N + (N + (N + R3)))) by rw [hp1]; congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take p1 N (N + (N + (N + R3))))
   sep_apply (Assn.tank_take (p1 + N) N (N + (N + R3)))
   sep_apply (Assn.tank_take (p1 + N + N) N (N + R3))
@@ -281,9 +281,9 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
   have hmB : (wsMarks G.n X₂).length = G.n := by simp [wsMarks]
   sep_step from (G.n, wl, wsMarks G.n X₁, wsMarks G.n X₂)
   sep_step
-  set R4 := R3 - flowSpace N with hR4
+  wr_set R4 := R3 - flowSpace N with hR4
   sep_apply (show Assn.tank (p1 + N + N + N + N) R3 = Assn.tank hf (flowSpace G'.n + R4) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_apply (show Wram.incAssn hi (hi + G'.n + 1) (hi + G'.n + 1 + (G'.m + G'.m)) G' =
       Wram.incAssn hi (hi + N + 1) (hi + N + 1 + (m + m)) G' by rw [hG'n, hG'm])
   have hlA : ((List.range (wcOff (wcW wl) G.n)).map (wcMarkF (wsMarks G.n X₁) wl G.n)).length =
@@ -292,7 +292,7 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
       G'.n := by simp [hG'n, hN]
   have hlV : ((List.range (wcOff (wcW wl) G.n)).map fun _ => 1).length = G'.n := by
     simp [hG'n, hN]
-  have hfw : hf + flowSpace G'.n < 2 ^ w := by rw [hG'n]; unfold flowSpace at *; omega
+  have hfw : hf + flowSpace G'.n < 2 ^ w := by rw [hG'n]; unfold flowSpace at *; wr_omega
   sep_step from (FlowInput.mk G'
     ((List.range (wcOff (wcW wl) G.n)).map (wcMarkF (wsMarks G.n X₁) wl G.n))
     ((List.range (wcOff (wcW wl) G.n)).map (wcMarkF (wsMarks G.n X₂) wl G.n))
@@ -307,13 +307,15 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
     calc S.toFinset.card ≤ (Finset.range (wcOff (wcW wl) G.n)).card :=
           Finset.card_le_card fun i hi => Finset.mem_range.mpr (hSN i (List.mem_toFinset.mp hi))
       _ = _ := Finset.card_range _
-  have h14 : 14 < 2 ^ w := by omega
-  have h14N : 14 * N < 2 ^ w := by unfold flowSpace at hSp; omega
-  have h14f : hf + 14 * N < 2 ^ w := by rw [hG'n] at hfw; unfold flowSpace at hfw; omega
+  have h14 : 14 < 2 ^ w := by wr_omega
+  have h14N : 14 * N < 2 ^ w := by unfold flowSpace at hSp; wr_omega
+  have h14f : hf + 14 * N < 2 ^ w := by rw [hG'n] at hfw; unfold flowSpace at hfw; wr_omega
+  -- flow output upper bound fits in a word
+  have h14f5 : hf + 14 * N + 5 < 2 ^ w := by rw [hG'n] at hfw; unfold flowSpace at hfw; wr_omega
   sep_step
-  set R5 := R4 - G.n with hR5
+  wr_set R5 := R4 - G.n with hR5
   sep_apply (show Assn.tank (hf + flowSpace G'.n) R4 = Assn.tank cnt (G.n + R5) by
-    rw [hG'n]; unfold flowSpace; congr 1 <;> omega)
+    rw [hG'n]; unfold flowSpace; congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take cnt G.n R5)
   sep_apply (show Assn.list hf (1 :: encList S ++ encList As) =
     Assn.list hf (1 :: S.length :: S ++ encList As) from rfl)
@@ -322,13 +324,13 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
   sep_step from (G.n, wl, (List.range G.n).map (wcCnt (wcW wl) G.n S))
   rw [wcPickF_eq hSn hSN]
   have hOl : (1 :: encList S ++ encList As).length ≤ flowSpace N := by
-    rw [← hG'n]; unfold flowSpace; omega
+    rw [← hG'n]; unfold flowSpace; wr_omega
   have hGel : G'.encode.length = 2 + 2 * G'.m := by
-    rw [wc_encode_eq G']; simp [length_edgeCells, Graph.m]; omega
+    rw [wc_encode_eq G']; simp [length_edgeCells, Graph.m]; wr_omega
   sep_apply (show Assn.list (hE + 2 + (edgeCells (wcEdges G (wcW wl))).length)
         (List.replicate (2 * (M - (wcEdges G (wcW wl)).length)) 0) =
       Assn.list (hE + G'.encode.length) (List.replicate (2 * (M - G'.m)) 0) by
-    rw [hGel, hEl, hG'm, ← hm, show hE + 2 + (m + m) = hE + (2 + 2 * m) by omega])
+    rw [hGel, hEl, hG'm, ← hm, show hE + 2 + (m + m) = hE + (2 + 2 * m) by wr_omega])
   sep_apply (show Wram.incAssn hi (hi + N + 1) (hi + N + 1 + (m + m)) G' =
       Wram.incAssn hi (hi + G'.n + 1) (hi + G'.n + 1 + (G'.m + G'.m)) G' by rw [hG'n, hG'm])
   sep_apply (show Assn.list hf (1 :: S.length :: S ++ encList As) =
@@ -345,15 +347,15 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
     (V := (List.range (wcOff (wcW wl) G.n)).map fun _ => 1)
     (Ow := (List.range (wcOff (wcW wl) G.n)).map (wcOwner (wcW wl) G.n))
     (O := 1 :: encList S ++ encList As) (C := List.replicate G.n 0)
-    (length_wcOffs wl G.n) hhE hGel (by simp) (by omega) hhi hp1 hG'n (by simp [hN])
+    (length_wcOffs wl G.n) hhE hGel (by simp) (by wr_omega) hhi hp1 hG'n (by simp [hN])
     (by simp [hN]) (by simp [hN]) (by simp [hN]) hhf hOl
-    (by rw [hcnt]; unfold flowSpace; omega) (by simp))
-  set u := G.n + 1 + (2 * M + 2) + (N + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + 4 * N +
+    (by rw [hcnt]; unfold flowSpace; wr_omega) (by simp))
+  wr_set u := G.n + 1 + (2 * M + 2) + (N + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + 4 * N +
     flowSpace N + G.n with hu
-  have hmM : G'.m ≤ M := by omega
-  have hu' : u ≤ wcSpace G wl := by rw [hSp, hu]; omega
+  have hmM : G'.m ≤ M := by wr_omega
+  have hu' : u ≤ wcSpace G wl := by rw [hSp, hu]; wr_omega
   sep_apply (show Assn.tank (cnt + G.n) R5 = Assn.tank (h + u) (T - u) by
-    rw [hcnt]; unfold flowSpace at *; congr 1 <;> omega)
+    rw [hcnt]; unfold flowSpace at *; congr 1 <;> wr_omega)
   have hc : 30 * G.n + 20 + wcEmitCost G wl + Wram.incBuildCost G'.n G'.m +
       (45 * wcOff (wcW wl) G.n + 70 * G.n + 20) + disjointPathsCost G'.n G'.m (N + 1) +
       (40 * S.length + 20) + (40 * G.n + 20) + 200 ≤
@@ -362,7 +364,7 @@ theorem wcCut_meets {w : ℕ} {p : Program} {f pre emit inc marks flow count pic
     simp only
     rw [hG'n, hG'm, hm, hN]
     rw [hN] at hSl
-    omega
+    wr_omega
   have hsep := wcProj_isSeparator hG hX₁ hmin.1
   have hwt : ∀ C', G.IsSeparator X₁ X₂ C' →
       ∑ v ∈ wcProj (wcW wl) G.n S.toFinset, wcW wl v ≤ ∑ v ∈ C', wcW wl v :=

@@ -121,7 +121,7 @@ lemma inSubtree_of_kid (hT : D.tree.IsTree) (hR : RootedOrder D ord par) {x y c 
     have h2 := hR.idxOf_par_lt hx0
     rw [hyx] at h1
     rw [← hcp] at h2
-    omega
+    wr_omega
 
 /-- The parent of a node strictly inside the subtree of `x` is in the subtree of `x`. -/
 lemma inSubtree_parFin (hT : D.tree.IsTree) (hR : RootedOrder D ord par) {x z : Fin D.k}
@@ -155,14 +155,14 @@ private lemma inSubtree_trans (hT : D.tree.IsTree) (hR : RootedOrder D ord par) 
         by_cases hzc : z = c
         · rw [hzc]
         · exact (hR.idxOf_lt_of_inSubtree hT hcz hzc).le
-      exact ih _ (by omega) c z rfl (hR.inSubtree_of_kid hT hc hxy) hcz
+      exact ih _ (by wr_omega) c z rfl (hR.inSubtree_of_kid hT hc hxy) hcz
 
 lemma inSubtree_antisymm (hT : D.tree.IsTree) (hR : RootedOrder D ord par) {x y : Fin D.k}
     (h₁ : hR.InSubtree x y) (h₂ : hR.InSubtree y x) : x = y := by
   by_contra hne
   have a := hR.idxOf_lt_of_inSubtree hT h₁ (Ne.symm hne)
   have b := hR.idxOf_lt_of_inSubtree hT h₂ hne
-  omega
+  wr_omega
 
 /-- The nodes above a node form a chain. -/
 private lemma inSubtree_total (hT : D.tree.IsTree) (hR : RootedOrder D ord par) {x y z : Fin D.k}
@@ -338,7 +338,7 @@ private lemma card_leafSet_kid_lt {b c : Fin X.D.k} (hkey : X.IsKey b) (hc : X.h
     (X.leafSet c).card < X.N := by
   by_contra hge
   have hcN : X.leafSet c = range X.N :=
-    X.leafSet_eq_range (le_antisymm (X.card_leafSet_le c) (by omega))
+    X.leafSet_eq_range (le_antisymm (X.card_leafSet_le c) (by wr_omega))
   have hat : X.attSet b = ∅ := by
     apply Finset.eq_empty_of_forall_notMem
     intro e he
@@ -359,10 +359,10 @@ private lemma card_leafSet_kid_lt {b c : Fin X.D.k} (hkey : X.IsKey b) (hc : X.h
     have h1 := card_le_card hpk
     rw [card_singleton] at h1
     simp only [dirs, hat, card_empty, hbN, lt_irrefl, ite_false]
-    omega
+    wr_omega
   rcases hkey with h | h
-  · exact absurd h (by unfold IsBr; omega)
-  · exact absurd h.2 (by omega)
+  · exact absurd h (by unfold IsBr; wr_omega)
+  · exact absurd h.2 (by wr_omega)
 
 /-- Strictly below a key node, a subtree misses some leaf. -/
 private lemma card_leafSet_lt_of_below {b u : Fin X.D.k} (hkey : X.IsKey b)
@@ -385,9 +385,9 @@ private lemma leafSet_nonempty_of_isBr {b : Fin X.D.k} (hb : X.IsBr b) : (X.leaf
     exact Finset.notMem_empty e this
   have : X.dirs b ≤ 1 := by
     simp only [dirs, hat, hpk, card_empty]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   unfold IsBr at hb
-  omega
+  wr_omega
 
 lemma isZ_of_isBr_of_card {b : Fin X.D.k} (hb : X.IsBr b) (hN : (X.leafSet b).card = X.N) :
     X.IsZ b :=
@@ -412,7 +412,7 @@ lemma isZ_unique {u v : Fin X.D.k} (hu : X.IsZ u) (hv : X.IsZ v) : u = v := by
       exact Finset.notMem_empty e this
     have := hu.2
     simp only [dirs, h2, h3, card_empty] at this
-    split_ifs at this <;> omega
+    split_ifs at this <;> wr_omega
   have hu0 : 0 ∈ X.leafSet u := by rw [X.leafSet_eq_range hu.1]; exact mem_range.mpr hN
   have hv0 : 0 ∈ X.leafSet v := by rw [X.leafSet_eq_range hv.1]; exact mem_range.mpr hN
   have key : ∀ {x y : Fin X.D.k}, X.IsZ x → X.IsZ y → X.hR.InSubtree x y → x = y := by
@@ -436,25 +436,25 @@ lemma exists_isZ (hN : 2 ≤ X.N) : ∃ z, X.IsZ z := by
   refine ⟨z, hzN, ?_⟩
   by_contra hlt
   have hd : (X.posKids z).card + (X.attSet z).card ≤ 1 := by
-    have : X.dirs z < 2 := by omega
+    have : X.dirs z < 2 := by wr_omega
     simp only [dirs, hzN, lt_irrefl, ite_false] at this
-    omega
+    wr_omega
   rcases Nat.lt_or_ge 0 (X.posKids z).card with hpk | hpk
   · obtain ⟨c, hc⟩ := Finset.card_pos.mp hpk
-    have hat : X.attSet z = ∅ := Finset.card_eq_zero.mp (by omega)
+    have hat : X.attSet z = ∅ := Finset.card_eq_zero.mp (by wr_omega)
     have hpk1 : X.posKids z = {c} :=
       Finset.eq_singleton_iff_unique_mem.mpr ⟨hc, fun c' hc' => by
-        have h1 : (X.posKids z).card = 1 := by omega
+        have h1 : (X.posKids z).card = 1 := by wr_omega
         exact Finset.card_le_one.mp h1.le c' hc' c hc⟩
     have hcN : (X.leafSet c).card = X.N := by rw [← X.leafSet_eq_kid hpk1 hat, hzN]
     have hcS : c ∈ S := by simp only [S, mem_filter, mem_univ, true_and, hcN]
     have := hzmax c hcS
     have := (mem_posKids.mp hc).1.idxOf_lt
-    omega
-  · have hpk0 : X.posKids z = ∅ := Finset.card_eq_zero.mp (by omega)
+    wr_omega
+  · have hpk0 : X.posKids z = ∅ := Finset.card_eq_zero.mp (by wr_omega)
     have heq := X.leafSet_eq_attSet hpk0
     have : (X.attSet z).card = X.N := by rw [← heq, hzN]
-    omega
+    wr_omega
 
 /-! ## The deepest key node above a node -/
 
@@ -513,7 +513,7 @@ private lemma isParI_inr_ne {b o : Fin X.D.k} (h : X.IsParI (.inr b) o) : b ≠ 
     · rw [hp]
     · exact (X.hR.idxOf_lt_of_inSubtree X.hT h.2.2.2.2.1 hp).le
   have h4 : X.ord.idxOf b.1 = X.ord.idxOf o.1 := by rw [hbo]
-  omega
+  wr_omega
 
 /-- The leaves of an item lie below its node. -/
 lemma mem_leafSetI {i : ℕ ⊕ Fin X.D.k} {o : Fin X.D.k} {e : ℕ} (h : X.IsParI i o) (he : e ∈ X.leafSetI i) :
@@ -561,7 +561,7 @@ private theorem unique_item {b : Fin X.D.k} (u : Fin X.D.k) (hu0 : u.1 ≠ 0)
       · rw [hp]
       · exact (X.hR.idxOf_lt_of_inSubtree X.hT hnb.2.1 hp).le
     have h4 : X.ord.idxOf u.1 = X.ord.idxOf b.1 := by rw [hub]
-    omega
+    wr_omega
   have hlt : (X.leafSet u).card < X.N := X.card_leafSet_lt_of_below hkey hbu hub
   -- An item with parent `b` whose node is a key node `y` below `u` forces `y = u`.
   have hno_key_below : ∀ y, X.IsKey y → X.hR.InSubtree u y → ∀ j, X.IsParI j b →
@@ -595,7 +595,7 @@ private theorem unique_item {b : Fin X.D.k} (u : Fin X.D.k) (hu0 : u.1 ≠ 0)
     have hd : (X.posKids u).card + (X.attSet u).card ≤ 1 := by
       have h1 : ¬ 3 ≤ X.dirs u := fun h => hku (Or.inl h)
       simp only [dirs, hlt, ite_true] at h1
-      omega
+      wr_omega
     -- No branching node lies strictly below `u` outside a child that holds leaves.
     have hbr_below : ∀ b', X.IsBr b' → X.hR.InSubtree u b' →
         ∃ c ∈ X.posKids u, X.hR.InSubtree c b' := by
@@ -608,9 +608,9 @@ private theorem unique_item {b : Fin X.D.k} (u : Fin X.D.k) (hu0 : u.1 ≠ 0)
     · obtain ⟨e, he⟩ := hat
       have hpk : X.posKids u = ∅ := by
         have : 0 < (X.attSet u).card := Finset.card_pos.mpr ⟨e, he⟩
-        exact Finset.card_eq_zero.mp (by omega)
+        exact Finset.card_eq_zero.mp (by wr_omega)
       have hat1 : X.attSet u = {e} := by
-        have h1 : (X.attSet u).card ≤ 1 := by omega
+        have h1 : (X.attSet u).card ≤ 1 := by wr_omega
         exact Finset.eq_singleton_iff_unique_mem.mpr
           ⟨he, fun e' he' => Finset.card_le_one.mp h1 e' he' e he⟩
       have hls : X.leafSet u = {e} := by rw [X.leafSet_eq_attSet hpk, hat1]
@@ -640,7 +640,7 @@ private theorem unique_item {b : Fin X.D.k} (u : Fin X.D.k) (hu0 : u.1 ≠ 0)
       obtain ⟨c, hc⟩ := Finset.card_pos.mp hpkpos
       have hpk1 : X.posKids u = {c} :=
         Finset.eq_singleton_iff_unique_mem.mpr ⟨hc, fun c' hc' => by
-          have h1 : (X.posKids u).card ≤ 1 := by omega
+          have h1 : (X.posKids u).card ≤ 1 := by wr_omega
           exact Finset.card_le_one.mp h1 c' hc' c hc⟩
       have hls := X.leafSet_eq_kid hpk1 hat
       obtain ⟨hck, hcne⟩ := mem_posKids.mp hc
@@ -648,7 +648,7 @@ private theorem unique_item {b : Fin X.D.k} (u : Fin X.D.k) (hu0 : u.1 ≠ 0)
       have hidx := hck.idxOf_lt
       have hck_lt : X.ord.idxOf c.1 < X.D.k := X.hR.idxOf_lt c
       obtain ⟨i, hi, hci, hli, huniq⟩ :=
-        ih (X.D.k - X.ord.idxOf c.1) (by omega) c rfl hck.1 hnbc hcne
+        ih (X.D.k - X.ord.idxOf c.1) (by wr_omega) c rfl hck.1 hnbc hcne
       refine ⟨i, hi, hck.inSubtree (hT := X.hT) hci, hli.trans hls.symm, fun j hj huj => ?_⟩
       apply huniq j hj
       rcases (X.hR.inSubtree_iff_kid X.hT u (X.nodeI j)).mp huj with h | ⟨c', hc', hcj⟩
@@ -807,7 +807,7 @@ private lemma exists_isNb {u : Fin X.D.k} (h : ∃ y, X.IsKey y ∧ X.hR.InSubtr
       exact X.hR.inSubtree_self X.hT x
     · have h1 := X.hR.idxOf_lt_of_inSubtree X.hT h hxy
       have h2 := hmax y (by simp only [S, mem_filter, mem_univ, true_and]; exact ⟨hy, hyu⟩)
-      omega
+      wr_omega
 
 /-- Every leaf lies below the top. -/
 private lemma inSubtree_of_isZ {z : Fin X.D.k} (hz : X.IsZ z) {e : ℕ} (he : e < X.N) :
@@ -910,14 +910,14 @@ lemma two_le_card_kidsI {b : Fin X.D.k} (hb : X.IsBr b) (hbz : ¬ X.IsZ b) :
   have := hb
   unfold IsBr dirs at this
   simp only [hlt, ite_true] at this
-  omega
+  wr_omega
 
 /-- The top has one child item for each of its directions. -/
 private lemma card_kidsI_isZ {z : Fin X.D.k} (hz : X.IsZ z) : (X.kidsI z).card = X.dirs z := by
   rw [X.card_kidsI (Or.inr hz)]
   unfold dirs
   simp only [hz.1, lt_irrefl, ite_false]
-  omega
+  wr_omega
 
 /-! ## The boundary of the leaves below a node -/
 
@@ -966,14 +966,14 @@ branching node, which we take as `c`, and the other one becomes a child of `c`. 
 /-- With at least three leaves there is a center. -/
 lemma exists_isCenter (hN : 3 ≤ X.N) : ∃ z c, X.IsCenter z c := by
   classical
-  obtain ⟨z, hz⟩ := X.exists_isZ (by omega)
+  obtain ⟨z, hz⟩ := X.exists_isZ (by wr_omega)
   by_cases hzb : X.IsBr z
   · exact ⟨z, z, hz, hzb, fun _ => rfl, fun h => absurd hzb h⟩
   · have hcard : (X.kidsI z).card = 2 := by
       rw [X.card_kidsI_isZ hz]
       unfold IsBr at hzb
       have := hz.2
-      omega
+      wr_omega
     obtain ⟨i₁, i₂, hne, hk⟩ := Finset.card_eq_two.mp hcard
     have h₁ : X.IsParI i₁ z := X.mem_kidsI.mp (by rw [hk]; exact mem_insert_self _ _)
     have h₂ : X.IsParI i₂ z := X.mem_kidsI.mp (by rw [hk]; simp)
@@ -999,7 +999,7 @@ lemma exists_isCenter (hN : 3 ≤ X.N) : ∃ z c, X.IsCenter z c := by
         | inr b => exact absurd rfl (hno.2 b)
       have := (card_le_card hcov).trans (card_union_le _ _)
       rw [hz.1] at this
-      omega
+      wr_omega
     rcases hb with ⟨b, rfl⟩ | ⟨b, rfl⟩
     · exact ⟨z, b, hz, h₁.1, fun h => absurd h hzb, fun _ => h₁⟩
     · exact ⟨z, b, hz, h₂.1, fun h => absurd h hzb, fun _ => h₂⟩
@@ -1082,7 +1082,7 @@ private lemma eq_of_isParI_top (hC : X.IsCenter z c) (hzb : ¬ X.IsBr z) {i j : 
     rw [X.card_kidsI_isZ hC.1]
     unfold IsBr at hzb
     have := hC.1.2
-    omega
+    wr_omega
   have hsub : ({.inr c, i, j} : Finset (ℕ ⊕ Fin X.D.k)) ⊆ X.kidsI z := by
     intro x hx
     simp only [mem_insert, mem_singleton] at hx
@@ -1093,7 +1093,7 @@ private lemma eq_of_isParI_top (hC : X.IsCenter z c) (hzb : ¬ X.IsBr z) {i j : 
   have h3 := card_le_card hsub
   rw [hcard, card_insert_of_notMem (by simp [Ne.symm hic, Ne.symm hjc]),
     card_insert_of_notMem (by simp [hij]), card_singleton] at h3
-  omega
+  wr_omega
 
 /-- A walk from a leaf of a final child of the center to a leaf outside that child passes through
 the center. -/
@@ -1176,7 +1176,7 @@ lemma three_le_card_kidsF (hC : X.IsCenter z c) : 3 ≤ (X.kidsF z c c).card := 
     have hcz' : ¬ X.IsZ c := hcz.2.1
     obtain ⟨ρ, hρ, hρc⟩ : ∃ ρ, X.IsParI ρ z ∧ ρ ≠ .inr c := by
       have hcard : (X.kidsI z).card = 2 := by
-        rw [X.card_kidsI_isZ hC.1]; unfold IsBr at hzb; have := hC.1.2; omega
+        rw [X.card_kidsI_isZ hC.1]; unfold IsBr at hzb; have := hC.1.2; wr_omega
       obtain ⟨i₁, i₂, hne, hk⟩ := Finset.card_eq_two.mp hcard
       have h₁ : X.IsParI i₁ z := X.mem_kidsI.mp (by rw [hk]; exact mem_insert_self _ _)
       have h₂ : X.IsParI i₂ z := X.mem_kidsI.mp (by rw [hk]; simp)
@@ -1199,7 +1199,7 @@ lemma three_le_card_kidsF (hC : X.IsCenter z c) : 3 ≤ (X.kidsF z c c).card := 
     have h2 := X.two_le_card_kidsI hC.2.1 hcz'
     have := card_le_card hsub
     rw [card_insert_of_notMem hρn] at this
-    omega
+    wr_omega
 
 /-- A branching node other than the center is not the top. -/
 lemma not_isZ_of_ne_center (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (hbc : b ≠ c) :
@@ -1233,7 +1233,7 @@ lemma isTop_init {j : ℕ} (hj : X.D.k ≤ j) {i : ℕ ⊕ Fin X.D.k} :
   have hnd : ∀ b, ¬ X.IsDone c j b := fun b hb => by
     have := X.hR.idxOf_lt b
     have := hb.2.2
-    omega
+    wr_omega
   constructor
   · rintro ⟨hi, -, hb, -⟩
     cases i with
@@ -1277,11 +1277,11 @@ lemma isTop_of_isParI (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (hbc
   · subst hb'
     refine ⟨hi.1, fun h => hF.1 (h ▸ rfl), ?_⟩
     have := X.idxOf_lt_of_isParI_inr hi
-    omega
+    wr_omega
   · have := X.isParF_unique hC ho hF
     subst this
     have := hdone.2.2
-    omega
+    wr_omega
 
 /-- Splitting `b` replaces its children at the center by `b`. -/
 lemma isTop_split (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (hbc : b ≠ c)
@@ -1295,9 +1295,9 @@ lemma isTop_split (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (hbc : b
       · exact Or.inr hob
       · refine Or.inl ⟨h1, h2, ?_⟩
         have : X.ord.idxOf o.1 ≠ j := fun h => hob (X.eq_of_idxOf_eq (h.trans hj.symm))
-        omega
+        wr_omega
     · rintro (⟨h1, h2, h3⟩ | rfl)
-      · exact ⟨h1, h2, by omega⟩
+      · exact ⟨h1, h2, by wr_omega⟩
       · exact ⟨hb, hbc, hj.ge⟩
   constructor
   · rintro ⟨hi, hic, hib, hpar⟩
@@ -1318,7 +1318,7 @@ lemma isTop_split (hC : X.IsCenter z c) {b : Fin X.D.k} (hb : X.IsBr b) (hbc : b
       rcases ho.2 with ⟨h1, -⟩ | ⟨-, -, rfl⟩
       · have := X.idxOf_lt_of_isParI_inr h1
         have := h.2.2
-        omega
+        wr_omega
       · exact h.2.1 rfl
 
 /-- Places of `ord` that hold no node to split change nothing. -/
@@ -1333,9 +1333,9 @@ lemma isTop_skip {b : Fin X.D.k} (hb : ¬ (X.IsBr b ∧ b ≠ c)) {j : ℕ}
         have hob := X.eq_of_idxOf_eq (h.trans hj.symm)
         subst hob
         exact hb ⟨h1, h2⟩
-      omega
+      wr_omega
     · rintro ⟨h1, h2, h3⟩
-      exact ⟨h1, h2, by omega⟩
+      exact ⟨h1, h2, by wr_omega⟩
   simp only [IsTop, hdone]
 
 /-! ## Items are determined by their leaves -/
@@ -1395,14 +1395,14 @@ lemma leafSetI_injective {i j : ℕ ⊕ Fin X.D.k} (hi : X.IsItem i) (hj : X.IsI
       have := X.two_le_card_leafSet hj.1 hj.2
       simp only [leafSetI] at h
       rw [← h, card_singleton] at this
-      omega
+      wr_omega
   | inr b =>
     cases j with
     | inl e' =>
       have := X.two_le_card_leafSet hi.1 hi.2
       simp only [leafSetI] at h
       rw [h, card_singleton] at this
-      omega
+      wr_omega
     | inr b' =>
       simp only [leafSetI] at h
       obtain ⟨e, he⟩ := X.leafSet_nonempty_of_isBr hi.1
@@ -1423,16 +1423,16 @@ lemma enc_injective {i j : ℕ ⊕ Fin X.D.k} (hi : X.IsItem i) (hj : X.IsItem j
   | inl e =>
     cases j with
     | inl e' => simp only [enc] at h; rw [h]
-    | inr b' => simp only [enc] at h; have : e < X.N := hi; omega
+    | inr b' => simp only [enc] at h; have : e < X.N := hi; wr_omega
   | inr b =>
     cases j with
-    | inl e' => simp only [enc] at h; have : e' < X.N := hj; omega
-    | inr b' => simp only [enc] at h; rw [Fin.ext (by omega : b.1 = b'.1)]
+    | inl e' => simp only [enc] at h; have : e' < X.N := hj; wr_omega
+    | inr b' => simp only [enc] at h; rw [Fin.ext (by wr_omega : b.1 = b'.1)]
 
 lemma enc_lt {i : ℕ ⊕ Fin X.D.k} (hi : X.IsItem i) : X.enc i < X.N + X.D.k := by
   cases i with
-  | inl e => simp only [enc]; have : e < X.N := hi; omega
-  | inr b => simp only [enc]; have := b.2; omega
+  | inl e => simp only [enc]; have : e < X.N := hi; wr_omega
+  | inr b => simp only [enc]; have := b.2; wr_omega
 
 end LeafCtx
 

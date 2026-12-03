@@ -102,9 +102,9 @@ theorem l108_min_split (h : ℕ) (S W : List ℕ) :
   rw [show 1 :: encList S ++ encList W = [1, S.length] ++ S ++ [W.length] ++ W by simp [encList],
     Assn.list_append, Assn.list_append, Assn.list_append]
   have a1 : h + [1, S.length].length = h + 2 := rfl
-  have a2 : h + ([1, S.length] ++ S).length = h + 2 + S.length := by simp; omega
+  have a2 : h + ([1, S.length] ++ S).length = h + 2 + S.length := by simp; wr_omega
   have a3 : h + ([1, S.length] ++ S ++ [W.length]).length = h + 2 + S.length + 1 := by
-    simp; omega
+    simp; wr_omega
   rw [a1, a2, a3]
 
 /-- The answer of the flow and the rest of its area make one block again. -/
@@ -123,7 +123,7 @@ theorem l108_min_merge (h : ℕ) (S W : List ℕ) (n : ℕ)
     _ = Assn.block h (Flow.flowSpace n) := by
         rw [← Assn.block_add]
         congr 1
-        omega
+        wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `l108MinStep` meets `l108MinStepSpec` in time `l108MinStepCost`. -/
@@ -146,7 +146,7 @@ theorem l108MinStep_meets {w : ℕ} {p : Program} {f flowP copyP segP extP : ℕ
     l108_min_step hpre hinv ‹Flow.L108AnswerX G _ _ _ _ _›
   subst hout
   have hol : (1 :: encList S ++ encList W).length = 3 + S.length + W.length := by
-    simp [encList]; omega
+    simp [encList]; wr_omega
   sep_apply l108_min_split h S W
   sep_step
   obtain rfl : s = S.length := hs
@@ -154,8 +154,8 @@ theorem l108MinStep_meets {w : ℕ} {p : Program} {f flowP copyP segP extP : ℕ
   sep_step
   obtain rfl : wl = W.length := hwl
   have hSn' : S.length ≤ G.n := l108_nodup_length_le hSnd hSn
-  have hh3 : h + 3 + S.length + W.length < 2 ^ w := by unfold Flow.flowSpace at hh; omega
-  have hw3 : 3 < 2 ^ w := by omega
+  have hh3 : h + 3 + S.length + W.length < 2 ^ w := by unfold Flow.flowSpace at hh; wr_omega
+  have hw3 : 3 < 2 ^ w := by wr_omega
   have hWV : ∀ i < W.length, W.getD (0 + i) 0 < MV.length := fun i hi => by
     rw [Nat.zero_add, List.getD_eq_getElem _ _ hi, hVl]; exact hWn _ (List.getElem_mem hi)
   have hSV : ∀ i < S.length, S.getD (0 + i) 0 < (l108Put MV W 0).length := fun i hi => by
@@ -169,14 +169,14 @@ theorem l108MinStep_meets {w : ℕ} {p : Program} {f flowP copyP segP extP : ℕ
     Assn.list dst (l108Put (l108Put MV W 0) S 1) by simp)
   have hFl : (l108Put (l108Put MV W 0) S 1).length = G.n := by
     rw [l108Put_length, l108Put_length, hVl]
-  have hmerge := l108_min_merge h S W G.n (by rw [hol]; unfold Flow.flowSpace; omega)
+  have hmerge := l108_min_merge h S W G.n (by rw [hol]; unfold Flow.flowSpace; wr_omega)
   sep_step
   · sep_step
     sep_step from (S, SL)
     sep_apply hmerge
     sep_step
     · exact Or.inl ⟨rfl, hFl, hSnd, hcond, hdone hcond⟩
-  · have hlt : S.length < k := by omega
+  · have hlt : S.length < k := by wr_omega
     sep_step
     sep_step from (G, l108Put (l108Put MV W 0) S 1, MV)
     obtain ⟨hr0, hrn, hinv'⟩ := hnext hlt r_1 h_1

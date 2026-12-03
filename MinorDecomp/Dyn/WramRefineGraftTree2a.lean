@@ -60,24 +60,24 @@ lemma refGraftZeroRangeModel_eq (arr0 : List ℕ) (k : ℕ) (hk : k ≤ arr0.len
   induction k with
   | zero => simp [refGraftZeroRangeModel]
   | succ k ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     dsimp only [refGraftZeroRangeModel]; rw [hprev]
     apply List.ext_getElem
-    · simp only [List.length_set, List.length_append, List.length_replicate, List.length_drop]; omega
+    · simp only [List.length_set, List.length_append, List.length_replicate, List.length_drop]; wr_omega
     · intro j hj1 hj2
       rw [List.getElem_set]
       by_cases hjk : j = k
       · subst hjk; simp only [↓reduceIte]
-        rw [List.getElem_append_left (by rw [List.length_replicate]; omega), List.getElem_replicate]
+        rw [List.getElem_append_left (by rw [List.length_replicate]; wr_omega), List.getElem_replicate]
       · simp only [Ne.symm hjk, ↓reduceIte]
         by_cases hlt : j < k
-        · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+        · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
             List.getElem_replicate, List.getElem_replicate]
-        · have hgt : k + 1 ≤ j := by omega
-          rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega),
+        · have hgt : k + 1 ≤ j := by wr_omega
+          rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega),
             List.getElem_drop, List.getElem_drop]
           simp only [List.length_replicate]
-          congr 1; omega
+          congr 1; wr_omega
 
 def refGraftZeroRangeSpec (ws : ℕ) : Spec (ℕ × List ℕ) where
   pre := fun (len, arr) args =>
@@ -111,17 +111,17 @@ theorem refGraftZeroRange_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, arrCur⟩
   · rw [RefGraftZeroRangeInv_def] at hinv
     rcases hinv with ⟨hi_le, harr_eq⟩
-    have hi_lt : i < len := by omega
+    have hi_lt : i < len := by wr_omega
     have harr_len : arrCur.length = arr.length := by rw [harr_eq, refGraftZeroRangeModel_length]
-    have hp_i : pArr + i < 2 ^ ws := by have := hp_end (by omega); omega
+    have hp_i : pArr + i < 2 ^ ws := by have := hp_end (by wr_omega); wr_omega
     sep_step -- mem[pArr + i] := 0
     have hinv' : RefGraftZeroRangeInv len arr (i + 1) (arrCur.set i 0) := by
       rw [RefGraftZeroRangeInv_def]; dsimp only [refGraftZeroRangeModel]
-      rw [← harr_eq]; exact ⟨by omega, rfl⟩
+      rw [← harr_eq]; exact ⟨by wr_omega, rfl⟩
     sep_step -- i := i + 1
   · rw [RefGraftZeroRangeInv_def] at hinv
     rcases hinv with ⟨hi_le, harr_eq⟩
-    have hi_eq : i = len := by omega
+    have hi_eq : i = len := by wr_omega
     subst i
     rw [refGraftZeroRangeModel_eq arr len hlen] at harr_eq
     subst harr_eq
@@ -175,9 +175,9 @@ theorem refGraftBuildLogTbl_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refGraftBuildLogTblSpec ws).withCost fun (n, _) _ => 45 * n + 35) := by
   sep_enter ⟨n, tbl0⟩ with hn2 hlen hws
   sep_words
-  have hp_end : pLogTbl + tbl0.length ≤ 2 ^ ws := hwords (List.ne_nil_of_length_pos (by omega))
-  have hp0 : pLogTbl + 0 < 2 ^ ws := by omega
-  have hp1 : pLogTbl + 1 < 2 ^ ws := by omega
+  have hp_end : pLogTbl + tbl0.length ≤ 2 ^ ws := hwords (List.ne_nil_of_length_pos (by wr_omega))
+  have hp0 : pLogTbl + 0 < 2 ^ ws := by wr_omega
+  have hp1 : pLogTbl + 1 < 2 ^ ws := by wr_omega
   sep_step -- mem[pLogTbl + 0] := 0
   sep_step -- mem[pLogTbl + 1] := 0
   sep_step -- x := 2
@@ -191,56 +191,56 @@ theorem refGraftBuildLogTbl_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨x, tbl, h0, v0⟩
   · rw [RefGraftLogTblInv_def] at hinv
     rcases hinv with ⟨hx2, hx_le, htbl_len, hlog_ok⟩
-    have hx_lt : x < n := by omega
+    have hx_lt : x < n := by wr_omega
     have hhalf_eq : x >>> 1 = x / 2 := Nat.shiftRight_eq_div_pow x 1
-    have hhalf_lt : x / 2 < x := by omega
-    have hhalf_n : x / 2 < n := by omega
-    have hp_h : pLogTbl + (x >>> 1) < 2 ^ ws := by rw [hhalf_eq]; omega
-    have hp_x : pLogTbl + x < 2 ^ ws := by omega
-    have hv_val : tbl[x / 2]'(by omega) = Nat.log 2 (x / 2) := by
+    have hhalf_lt : x / 2 < x := by wr_omega
+    have hhalf_n : x / 2 < n := by wr_omega
+    have hp_h : pLogTbl + (x >>> 1) < 2 ^ ws := by rw [hhalf_eq]; wr_omega
+    have hp_x : pLogTbl + x < 2 ^ ws := by wr_omega
+    have hv_val : tbl[x / 2]'(by wr_omega) = Nat.log 2 (x / 2) := by
       have h1 := hlog_ok (x / 2) hhalf_lt
-      rwa [List.getD_eq_getElem _ _ (by omega)] at h1
+      rwa [List.getD_eq_getElem _ _ (by wr_omega)] at h1
     have hlog_step : Nat.log 2 (x / 2) + 1 = Nat.log 2 x := by
       rw [Nat.log_of_one_lt_of_le (by decide) hx2]
     have hlog_lt : Nat.log 2 x < n := by
-      have h1 : Nat.log 2 x < x := Nat.log_lt_self 2 (by omega)
-      omega
+      have h1 : Nat.log 2 x < x := Nat.log_lt_self 2 (by wr_omega)
+      wr_omega
     sep_step -- half := x >>> 1
     sep_step -- v := mem[pLogTbl + half]
     have hv1 : v = Nat.log 2 (x / 2) := by
       rw [hv, ← hv_val]
-      rw [← List.getD_eq_getElem tbl 0 (by omega), ← List.getD_eq_getElem tbl 0 (by omega), hhalf_eq]
+      rw [← List.getD_eq_getElem tbl 0 (by wr_omega), ← List.getD_eq_getElem tbl 0 (by wr_omega), hhalf_eq]
     subst hv1
     sep_step -- mem[pLogTbl + x] := v + 1
     have hinv' : RefGraftLogTblInv n (x + 1) (tbl.set x (Nat.log 2 (x / 2) + 1)) := by
       rw [RefGraftLogTblInv_def]
-      refine ⟨by omega, by omega, by simp [htbl_len], fun j hj => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [htbl_len]; omega), List.getElem_set]
+      refine ⟨by wr_omega, by wr_omega, by simp [htbl_len], fun j hj => ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [htbl_len]; wr_omega), List.getElem_set]
       by_cases hjx : j = x
       · subst hjx; simp only [↓reduceIte, hlog_step]
       · simp only [Ne.symm hjx, ↓reduceIte]
-        have hprev := hlog_ok j (by omega)
-        rwa [List.getD_eq_getElem _ _ (by omega)] at hprev
+        have hprev := hlog_ok j (by wr_omega)
+        rwa [List.getD_eq_getElem _ _ (by wr_omega)] at hprev
     sep_step -- x := x + 1
   · rw [RefGraftLogTblInv_def] at hinv
     rcases hinv with ⟨hx2, hx_le, htbl_len, hlog_ok⟩
-    have hx_eq : x = n := by omega
+    have hx_eq : x = n := by wr_omega
     subst x
     have htbl_eq : tbl = refGraftLogTblList n := by
       apply List.ext_getElem
       · rw [htbl_len, refGraftLogTblList_length]
       · intro j hj1 hj2
-        have h1 := hlog_ok j (by omega)
+        have h1 := hlog_ok j (by wr_omega)
         rw [List.getD_eq_getElem _ _ hj1] at h1
         rw [h1]; simp [refGraftLogTblList]
     subst htbl_eq
     sep_step -- return 0
   · rw [RefGraftLogTblInv_def]
     refine ⟨le_rfl, hn2, by simp [hlen], fun j hj => ?_⟩
-    have hj01 : j = 0 ∨ j = 1 := by omega
+    have hj01 : j = 0 ∨ j = 1 := by wr_omega
     rcases hj01 with rfl | rfl
-    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega)]; simp
-    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega)]; simp
+    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega)]; simp
+    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega)]; simp
 
 /-! ### 3. `refGraftGroupByLeaf` -/
 
@@ -269,7 +269,7 @@ lemma refGraftWalkLeaf_set_of_not_mem (leafNext : List ℕ) (idx val cur k : ℕ
       by_cases hc : cur < leafNext.length
       · rw [List.getD_eq_getElem _ _ (by simp [hc]), List.getD_eq_getElem _ _ hc,
           List.getElem_set_ne (Ne.symm hne)]
-      · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+      · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
     rw [hget, ih _ hnot']
 
 /-- Pure list of component indices assigned to leaf `ell` (in descending order, matching push-front). -/
@@ -349,13 +349,13 @@ lemma refGraftGroupByLeafModel_spec {numComps mX : ℕ} {targetLeaf head0 next0 
     intro ell hell
     rw [hcnt0 ell hell]; simp [refGraftLeafComps, refGraftWalkLeaf]
   | succ k ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     dsimp only [refGraftGroupByLeafModel] at hprev ⊢
-    set st := refGraftGroupByLeafModel targetLeaf k (head0, next0, cnt0)
+    wr_set st := refGraftGroupByLeafModel targetLeaf k (head0, next0, cnt0)
     have hstL : st.1.length = head0.length ∧ st.2.1.length = next0.length ∧ st.2.2.length = cnt0.length :=
       refGraftGroupByLeafModel_lengths targetLeaf k head0 next0 cnt0
-    set ellK := targetLeaf.getD k 0
-    have hellK : ellK < mX := htgt k (by omega)
+    wr_set ellK := targetLeaf.getD k 0
+    have hellK : ellK < mX := htgt k (by wr_omega)
     intro ell hell
     rw [refGraftLeafComps_succ]
     by_cases heq : ellK = ell
@@ -367,7 +367,7 @@ lemma refGraftGroupByLeafModel_spec {numComps mX : ℕ} {targetLeaf head0 next0 
       have hhead_get : (st.1.set ellK k).getD ellK 0 = k := by
         rw [List.getD_eq_getElem _ _ (by simp [hstL.1, hheadL, hellK]), List.getElem_set_self]
       have hnext_k : (st.2.1.set k (st.1.getD ellK 0)).getD k 0 = st.1.getD ellK 0 := by
-        rw [List.getD_eq_getElem _ _ (by simp [hstL.2.1, hnextL]; omega), List.getElem_set_self]
+        rw [List.getD_eq_getElem _ _ (by simp [hstL.2.1, hnextL]; wr_omega), List.getElem_set_self]
       have ⟨hC, hW⟩ := hprev ellK hellK
       have hnot : k ∉ refGraftWalkLeaf st.2.1 (st.1.getD ellK 0) (st.2.2.getD ellK 0) := by
         rw [hW]; intro hm; exact absurd (refGraftLeafComps_lt hm) (lt_irrefl _)
@@ -471,26 +471,26 @@ theorem refGraftGroupByLeaf_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨cid, headCur, nextCur, cntCur, e0, oh0, c0⟩
   · rw [RefGraftGroupLeafInv_def] at hinv
     rcases hinv with ⟨hcid_le, hh_eq, hn_eq, hc_eq⟩
-    have hcid_lt : cid < d.numComps := by omega
+    have hcid_lt : cid < d.numComps := by wr_omega
     have hlens := refGraftGroupByLeafModel_lengths d.targetLeaf cid d.leafHead0 d.leafNext0 d.leafCount0
     have hh_len : headCur.length = d.mX := by rw [hh_eq, hlens.1, hhL]
     have hn_len : nextCur.length = d.numComps := by rw [hn_eq, hlens.2.1, hnL]
     have hc_len : cntCur.length = d.mX := by rw [hc_eq, hlens.2.2, hcL]
-    set ellVal := d.targetLeaf[cid]'(by omega)
-    have hell_get : d.targetLeaf.getD cid 0 = ellVal := List.getD_eq_getElem _ _ (by omega)
+    wr_set ellVal := d.targetLeaf[cid]'(by wr_omega)
+    have hell_get : d.targetLeaf.getD cid 0 = ellVal := List.getD_eq_getElem _ _ (by wr_omega)
     have hell_lt : ellVal < d.mX := by rw [← hell_get]; exact htgt cid hcid_lt
     have hcnt_spec := (refGraftGroupByLeafModel_spec hhL hnL hcL hcnt0 htgt cid hcid_le ellVal hell_lt).1
-    have hcnt_le : cntCur[ellVal]'(by omega) ≤ cid := by
+    have hcnt_le : cntCur[ellVal]'(by wr_omega) ≤ cid := by
       have h1 : (refGraftLeafComps d.targetLeaf cid ellVal).length ≤ cid := by
         unfold refGraftLeafComps
         rw [List.length_reverse]
         exact le_trans (List.length_filter_le ..) (by simp)
-      rw [← hc_eq, List.getD_eq_getElem _ _ (by omega)] at hcnt_spec
-      omega
-    have hpT_c : pTargetLeaf + cid < 2 ^ ws := by have := hpT_end (by omega); omega
-    have hpH_e : pLeafHead + ellVal < 2 ^ ws := by have := hpH_end (by omega); omega
-    have hpN_c : pLeafNext + cid < 2 ^ ws := by have := hpN_end (by omega); omega
-    have hpC_e : pLeafCount + ellVal < 2 ^ ws := by have := hpC_end (by omega); omega
+      rw [← hc_eq, List.getD_eq_getElem _ _ (by wr_omega)] at hcnt_spec
+      wr_omega
+    have hpT_c : pTargetLeaf + cid < 2 ^ ws := by have := hpT_end (by wr_omega); wr_omega
+    have hpH_e : pLeafHead + ellVal < 2 ^ ws := by have := hpH_end (by wr_omega); wr_omega
+    have hpN_c : pLeafNext + cid < 2 ^ ws := by have := hpN_end (by wr_omega); wr_omega
+    have hpC_e : pLeafCount + ellVal < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
     sep_step -- ell := mem[pTargetLeaf + cid]
     have hell_eq : ell = ellVal := hell; subst hell_eq
     sep_step -- oldH := mem[pLeafHead + ell]
@@ -500,17 +500,17 @@ theorem refGraftGroupByLeaf_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- mem[pLeafCount + ell] := cnt + 1
     have hinv' : RefGraftGroupLeafInv d (cid + 1)
         (headCur.set ellVal cid)
-        (nextCur.set cid (headCur[ellVal]'(by omega)))
-        (cntCur.set ellVal (cntCur[ellVal]'(by omega) + 1)) := by
+        (nextCur.set cid (headCur[ellVal]'(by wr_omega)))
+        (cntCur.set ellVal (cntCur[ellVal]'(by wr_omega) + 1)) := by
       rw [RefGraftGroupLeafInv_def]; dsimp only [refGraftGroupByLeafModel]
       rw [← hh_eq, ← hn_eq, ← hc_eq, hell_get,
-        List.getD_eq_getElem headCur 0 (by omega),
-        List.getD_eq_getElem cntCur 0 (by omega)]
-      exact ⟨by omega, rfl, rfl, rfl⟩
+        List.getD_eq_getElem headCur 0 (by wr_omega),
+        List.getD_eq_getElem cntCur 0 (by wr_omega)]
+      exact ⟨by wr_omega, rfl, rfl, rfl⟩
     sep_step -- cid := cid + 1
   · rw [RefGraftGroupLeafInv_def] at hinv
     rcases hinv with ⟨hcid_le, hh_eq, hn_eq, hc_eq⟩
-    have hcid_eq : cid = d.numComps := by omega
+    have hcid_eq : cid = d.numComps := by wr_omega
     subst hcid_eq; subst hh_eq; subst hn_eq; subst hc_eq
     sep_step -- return 0
   · rw [RefGraftGroupLeafInv_def]; exact ⟨Nat.zero_le _, rfl, rfl, rfl⟩
@@ -536,14 +536,14 @@ lemma refGraftFillBagsModel_lengths (bl base nInt B : ℕ) (srcRow locBL0 dstBag
   induction k with
   | zero => exact ⟨rfl, hdstL⟩
   | succ k ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     dsimp only [refGraftFillBagsModel]
     refine ⟨by simp [hprev.1], ?_⟩
-    have hfr := flatRow_length hprev.2 (show k < nInt by omega)
+    have hfr := flatRow_length hprev.2 (show k < nInt by wr_omega)
     have h1 : (k + 1) * B ≤ nInt * B := Nat.mul_le_mul_right B hk
     have h2 : k * B + B = (k + 1) * B := by ring
     simp only [List.length_append, List.length_take, List.length_drop, hsrcL, hfr, hprev.2]
-    omega
+    wr_omega
 
 lemma refGraftFillBagsModel_bl_length (bl base B : ℕ) (srcRow locBL0 dstBag0 : List ℕ) (k : ℕ) :
     (refGraftFillBagsModel bl base B srcRow k (locBL0, dstBag0)).1.length = locBL0.length := by
@@ -560,21 +560,21 @@ lemma refGraftFillBagsModel_get_bl {bl base nInt B : ℕ} {srcRow locBL0 dstBag0
   induction k with
   | zero => intro u _; simp [refGraftFillBagsModel]
   | succ k ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     intro u hu
     dsimp only [refGraftFillBagsModel]
     have hlen := refGraftFillBagsModel_bl_length bl base B srcRow locBL0 dstBag0 k
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen]; exact hu), List.getElem_set]
     by_cases heq : base + k = u
     · subst heq; simp only [↓reduceIte]
-      rw [ite_eq_left_iff.mpr fun h => absurd (by omega) h]
+      rw [ite_eq_left_iff.mpr fun h => absurd (by wr_omega) h]
     · simp only [heq, ↓reduceIte]
       rw [← List.getD_eq_getElem _ _ (by rw [hlen]; exact hu), hprev u hu]
       by_cases h1 : base ≤ u ∧ u < base + k
       · rw [ite_eq_left_iff.mpr fun h => absurd h1 h,
-          ite_eq_left_iff.mpr fun h => absurd (by omega) h]
+          ite_eq_left_iff.mpr fun h => absurd (by wr_omega) h]
       · rw [ite_eq_right_iff.mpr fun h => absurd h h1,
-          ite_eq_right_iff.mpr fun h => absurd (by omega) h1]
+          ite_eq_right_iff.mpr fun h => absurd (by wr_omega) h1]
 
 lemma refGraftFillBagsModel_flatRow_take {bl base nInt B : ℕ} {srcRow locBL0 dstBag0 : List ℕ}
     (hbl : bl ≤ B) (hsrcL : srcRow.length = B) (hdstL : dstBag0.length = nInt * B) :
@@ -583,30 +583,30 @@ lemma refGraftFillBagsModel_flatRow_take {bl base nInt B : ℕ} {srcRow locBL0 d
         srcRow.take bl := by
   intro k hk
   induction k with
-  | zero => intro i hi; omega
+  | zero => intro i hi; wr_omega
   | succ k ih =>
-    have hprev := ih (by omega)
-    have hlen := (refGraftFillBagsModel_lengths bl base nInt B srcRow locBL0 dstBag0 hbl hsrcL hdstL k (by omega)).2
+    have hprev := ih (by wr_omega)
+    have hlen := (refGraftFillBagsModel_lengths bl base nInt B srcRow locBL0 dstBag0 hbl hsrcL hdstL k (by wr_omega)).2
     intro i hi
     dsimp only [refGraftFillBagsModel]
-    set bag := (refGraftFillBagsModel bl base B srcRow k (locBL0, dstBag0)).2
-    set rowNew := srcRow.take bl ++ (flatRow bag B k).drop bl
-    have hfrk : (flatRow bag B k).length = B := flatRow_length hlen (by omega)
+    wr_set bag := (refGraftFillBagsModel bl base B srcRow k (locBL0, dstBag0)).2
+    wr_set rowNew := srcRow.take bl ++ (flatRow bag B k).drop bl
+    have hfrk : (flatRow bag B k).length = B := flatRow_length hlen (by wr_omega)
     have hrowNewL : rowNew.length = B := by
-      simp only [rowNew, List.length_append, List.length_take, List.length_drop, hsrcL, hfrk]; omega
+      simp only [rowNew, List.length_append, List.length_take, List.length_drop, hsrcL, hfrk]; wr_omega
     have htkL : (bag.take (k * B)).length = k * B := by
-      rw [List.length_take, hlen]; exact Nat.min_eq_left (Nat.mul_le_mul_right B (by omega))
+      rw [List.length_take, hlen]; exact Nat.min_eq_left (Nat.mul_le_mul_right B (by wr_omega))
     by_cases hik : i = k
     · subst i
       have hflat_k : flatRow (bag.take (k * B) ++ rowNew ++ bag.drop ((k + 1) * B)) B k = rowNew := by
         unfold flatRow
-        rw [List.append_assoc, List.drop_append, htkL, List.drop_of_length_le (by omega),
+        rw [List.append_assoc, List.drop_append, htkL, List.drop_of_length_le (by wr_omega),
           List.nil_append, Nat.sub_self, List.drop_zero,
-          List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+          List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
       rw [hflat_k]
       simp only [rowNew, List.take_append_of_le_length (show bl ≤ (srcRow.take bl).length by
-        rw [List.length_take, hsrcL]; omega), List.take_take, Nat.min_self]
-    · have hi_lt : i < k := by omega
+        rw [List.length_take, hsrcL]; wr_omega), List.take_take, Nat.min_self]
+    · have hi_lt : i < k := by wr_omega
       have hflat_i : flatRow (bag.take (k * B) ++ rowNew ++ bag.drop ((k + 1) * B)) B i =
           flatRow bag B i := by
         unfold flatRow
@@ -615,12 +615,12 @@ lemma refGraftFillBagsModel_flatRow_take {bl base nInt B : ℕ} {srcRow locBL0 d
         rw [List.append_assoc, List.drop_append]
         have h1 : (bag.take (k * B)).drop (i * B) = (bag.drop (i * B)).take ((k - i) * B) := by
           rw [List.drop_take]; congr 1; rw [Nat.sub_mul]
-        rw [htkL, show i * B - k * B = 0 by omega, List.drop_zero]
+        rw [htkL, show i * B - k * B = 0 by wr_omega, List.drop_zero]
         rw [List.take_append_of_le_length (by
-          rw [List.length_drop, htkL]; omega)]
+          rw [List.length_drop, htkL]; wr_omega)]
         rw [h1, List.take_take, Nat.min_eq_left (by
-          have : 1 ≤ k - i := by omega
-          have := Nat.mul_le_mul_right B this; omega)]
+          have : 1 ≤ k - i := by wr_omega
+          have := Nat.mul_le_mul_right B this; wr_omega)]
       rw [hflat_i]; exact hprev i hi_lt
 
 /-- Copies `bl` and `srcRow[0..bl)` into `nInt` fresh internal nodes `base .. base + nInt - 1`
@@ -694,21 +694,21 @@ theorem refGraftFillBags_meets {ws : ℕ} {prog : Program} {f copyRowP : ℕ}
     with ⟨i, blCur, dstCur, off0, u0⟩
   · rw [RefGraftFillBagsInv_def] at hinv
     rcases hinv with ⟨hi_le, hbl_eq, hdst_eq⟩
-    have hi_lt : i < d.nInt := by omega
+    have hi_lt : i < d.nInt := by wr_omega
     have hlens := refGraftFillBagsModel_lengths d.bl d.base d.nInt d.B d.srcRow d.locBL d.dstBag
       hbl hsrcL hdstL i hi_le
     have hbl_len : blCur.length = d.locBL.length := by rw [hbl_eq, hlens.1]
     have hdst_len : dstCur.length = d.nInt * d.B := by rw [hdst_eq, hlens.2]
-    have hpBL_i : pLocBL + (d.base + i) < 2 ^ ws := by have := hpBL_end (by omega); omega
+    have hpBL_i : pLocBL + (d.base + i) < 2 ^ ws := by have := hpBL_end (by wr_omega); wr_omega
     have hoff_le : i * d.B ≤ d.nInt * d.B := Nat.mul_le_mul_right d.B (le_of_lt hi_lt)
-    have hoff_ws : i * d.B < 2 ^ ws := by omega
+    have hoff_ws : i * d.B < 2 ^ ws := by wr_omega
     have hpDst_i : pLocBagDst + i * d.B < 2 ^ ws := by
       by_cases hB0 : d.B = 0
       · rw [hB0]; simp; assumption
-      · have := hpDst_end (by rw [hdstL]; exact Nat.mul_pos (by omega) (by omega))
+      · have := hpDst_end (by rw [hdstL]; exact Nat.mul_pos (by wr_omega) (by wr_omega))
         have h1 : (i + 1) * d.B ≤ d.nInt * d.B := Nat.mul_le_mul_right d.B hi_lt
         have h2 : i * d.B + d.B = (i + 1) * d.B := by ring
-        omega
+        wr_omega
     have hrow_len : (flatRow dstCur d.B i).length = d.B := flatRow_length hdst_len hi_lt
     sep_step -- mem[pLocBL + (base + i)] := bl
     sep_step -- off := i * B
@@ -716,18 +716,18 @@ theorem refGraftFillBags_meets {ws : ℕ} {prog : Program} {f copyRowP : ℕ}
     sep_apply (assn_flat_split_row pLocBagDst hdst_len hi_lt)
     sep_step from ((d.bl, d.srcRow, flatRow dstCur d.B i))
     have hrowNew_len : (d.srcRow.take d.bl ++ (flatRow dstCur d.B i).drop d.bl).length = d.B := by
-      simp only [List.length_append, List.length_take, List.length_drop, hsrcL, hrow_len]; omega
+      simp only [List.length_append, List.length_take, List.length_drop, hsrcL, hrow_len]; wr_omega
     sep_apply (assn_flat_set_row pLocBagDst hdst_len hrowNew_len hi_lt).symm
     have hinv' : RefGraftFillBagsInv d (i + 1) (blCur.set (d.base + i) d.bl)
         (dstCur.take (i * d.B) ++ (d.srcRow.take d.bl ++ (flatRow dstCur d.B i).drop d.bl) ++
           dstCur.drop ((i + 1) * d.B)) := by
       rw [RefGraftFillBagsInv_def]; dsimp only [refGraftFillBagsModel]
       rw [← hbl_eq, ← hdst_eq]
-      exact ⟨by omega, rfl, rfl⟩
+      exact ⟨by wr_omega, rfl, rfl⟩
     sep_step -- i := i + 1
   · rw [RefGraftFillBagsInv_def] at hinv
     rcases hinv with ⟨hi_le, hbl_eq, hdst_eq⟩
-    have hi_eq : i = d.nInt := by omega
+    have hi_eq : i = d.nInt := by wr_omega
     subst hi_eq; subst hbl_eq; subst hdst_eq
     sep_step -- return 0
   · rw [RefGraftFillBagsInv_def]; exact ⟨Nat.zero_le _, rfl, rfl⟩
@@ -778,12 +778,12 @@ lemma refGraftWalkLeaf_prefix (leafNext : List ℕ) (head : ℕ) :
   intro m k hm
   induction k generalizing m with
   | zero =>
-    have hm0 : m = 0 := by omega
+    have hm0 : m = 0 := by wr_omega
     subst m; exact ⟨[], by simp⟩
   | succ k' ih =>
     by_cases hmk : m = k' + 1
     · subst hmk; exact ⟨[], by simp⟩
-    · obtain ⟨suf, hsuf⟩ := ih (m := m) (by omega)
+    · obtain ⟨suf, hsuf⟩ := ih (m := m) (by wr_omega)
       refine ⟨suf ++ [(refGraftSumWalkModel leafNext [] head k').2], ?_⟩
       rw [refGraftWalkLeaf_succ_right leafNext [] head k', hsuf, List.append_assoc]
 
@@ -794,15 +794,15 @@ lemma refGraftSumWalkModel_cur_eq (leafNext unitWeight : List ℕ) (head k : ℕ
   induction i generalizing head k with
   | zero =>
     cases k with
-    | zero => omega
+    | zero => wr_omega
     | succ k => simp [refGraftSumWalkModel, refGraftWalkLeaf]
   | succ i ih =>
     cases k with
-    | zero => omega
+    | zero => wr_omega
     | succ k =>
       rw [refGraftSumWalkModel_snd_shift]
       dsimp only [refGraftWalkLeaf]
-      exact ih (leafNext.getD head 0) k (by omega)
+      exact ih (leafNext.getD head 0) k (by wr_omega)
 
 /-! ### 6. Capped buckets (`refGraftBucketCountModel`, `refGraftBucketPrefix`) -/
 
@@ -845,17 +845,17 @@ lemma refGraftBucketCountModel_spec (k Q : ℕ) (leafNext unitWeight bCount0 : L
     rw [hbc0 b hb]; rfl
   | succ i ih =>
     intro b hb
-    have hprev := ih (by omega) b hb
+    have hprev := ih (by wr_omega) b hb
     dsimp only [refGraftBucketCountModel]
     rw [refGraftBucketCountModel_cur]
-    set cur := (refGraftSumWalkModel leafNext unitWeight head i).2
-    set bc := (refGraftBucketCountModel k Q leafNext unitWeight head bCount0 i).2
-    set bCur := refGraftCappedBucket k Q (unitWeight.getD cur 0)
+    wr_set cur := (refGraftSumWalkModel leafNext unitWeight head i).2
+    wr_set bc := (refGraftBucketCountModel k Q leafNext unitWeight head bCount0 i).2
+    wr_set bCur := refGraftCappedBucket k Q (unitWeight.getD cur 0)
     have hbc_len : bc.length = bCount0.length :=
       refGraftBucketCountModel_length k Q leafNext unitWeight head bCount0 i
     have hbCur_le : bCur ≤ LTree.ceilLog2 k := refGraftCappedBucket_le k Q _
     rw [refGraftWalkLeaf_succ_right leafNext unitWeight head i, List.filter_append, List.length_append]
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hbc_len]; omega), List.getElem_set]
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hbc_len]; wr_omega), List.getElem_set]
     by_cases hbeq : bCur = b
     · subst b
       have hfilt1 : [cur].filter (fun cid => decide (refGraftCappedBucket k Q (unitWeight.getD cid 0) = bCur)) =
@@ -869,7 +869,7 @@ lemma refGraftBucketCountModel_spec (k Q : ℕ) (leafNext unitWeight bCount0 : L
         rw [List.filter_cons, decide_eq_false hbeq, List.filter_nil]; rfl
       rw [hfilt0, ite_eq_right_iff.mpr fun h => absurd h hbeq]
       simp only [List.length_nil, Nat.add_zero]
-      rw [← List.getD_eq_getElem bc 0 (by rw [hbc_len]; omega), hprev]
+      rw [← List.getD_eq_getElem bc 0 (by rw [hbc_len]; wr_omega), hprev]
 
 /-- Pure prefix-sum model for `refGraftBucketPrefix`. -/
 def refGraftBucketPrefixModel (bCount : List ℕ) :
@@ -905,21 +905,21 @@ lemma refGraftBucketPrefixModel_get {bCount bOff0 bCur0 : List ℕ} {nB : ℕ}
         ((List.range j).map fun t => bCount.getD t 0).sum := by
   intro i hi
   induction i with
-  | zero => intro j hj; omega
+  | zero => intro j hj; wr_omega
   | succ i ih =>
     intro j hj
     dsimp only [refGraftBucketPrefixModel]
     have hL := refGraftBucketPrefixModel_lengths bCount bOff0 bCur0 i
     have hacc := refGraftBucketPrefixModel_acc bCount bOff0 bCur0 i
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; omega),
-      List.getD_eq_getElem _ _ (by rw [List.length_set, hL.2]; omega),
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; wr_omega),
+      List.getD_eq_getElem _ _ (by rw [List.length_set, hL.2]; wr_omega),
       List.getElem_set, List.getElem_set]
     by_cases hji : i = j
     · subst hji; simp only [↓reduceIte, hacc, and_self]
     · simp only [hji, ↓reduceIte]
-      rw [← List.getD_eq_getElem _ _ (by rw [hL.1]; omega),
-        ← List.getD_eq_getElem _ _ (by rw [hL.2]; omega)]
-      exact ih (by omega) j (by omega)
+      rw [← List.getD_eq_getElem _ _ (by rw [hL.1]; wr_omega),
+        ← List.getD_eq_getElem _ _ (by rw [hL.2]; wr_omega)]
+      exact ih (by wr_omega) j (by wr_omega)
 
 /-- Computes bucket offsets `bOff[0..nB)` and initial write cursors `bCur[0..nB)` from `bCount[0..nB)`
 in `O(nB + 1)` time. Returns total sum `∑_{b < nB} bCount[b]`. -/
@@ -966,12 +966,12 @@ lemma refGraftBucketPrefixModel_acc_mono (bCount bOff0 bCur0 : List ℕ) :
   intro i j hij
   induction j with
   | zero =>
-    have hi0 : i = 0 := by omega
+    have hi0 : i = 0 := by wr_omega
     subst i; exact le_rfl
   | succ j ih =>
     by_cases heq : i = j + 1
     · subst heq; exact le_rfl
-    · have h1 := ih (by omega); dsimp only [refGraftBucketPrefixModel]; omega
+    · have h1 := ih (by wr_omega); dsimp only [refGraftBucketPrefixModel]; wr_omega
 
 set_option maxHeartbeats 500000 in
 theorem refGraftBucketPrefix_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -998,7 +998,7 @@ theorem refGraftBucketPrefix_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨acc, i, bOff, bCur, c0⟩
   · rw [RefGraftBucketPrefixInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_lt : i < d.nB := by omega
+    have hi_lt : i < d.nB := by wr_omega
     have hL := refGraftBucketPrefixModel_lengths d.bCount d.bOff0 d.bCur0 i
     have ho_len : bOff.length = d.bOff0.length := by
       have h1 : bOff = (refGraftBucketPrefixModel d.bCount i (0, d.bOff0, d.bCur0)).2.1 :=
@@ -1011,26 +1011,26 @@ theorem refGraftBucketPrefix_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hnext_le : acc + d.bCount.getD i 0 ≤
         ((List.range d.nB).map fun j => d.bCount.getD j 0).sum := by
       rw [← htot_eq]
-      have h1 := refGraftBucketPrefixModel_acc_mono d.bCount d.bOff0 d.bCur0 (show i + 1 ≤ d.nB by omega)
+      have h1 := refGraftBucketPrefixModel_acc_mono d.bCount d.bOff0 d.bCur0 (show i + 1 ≤ d.nB by wr_omega)
       dsimp only [refGraftBucketPrefixModel] at h1
       rw [← hst_eq] at h1; exact h1
-    have hc_get : d.bCount.getD i 0 = d.bCount[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-    have hpO_i : pBOff + i < 2 ^ ws := by have := hpO_end (by omega); omega
-    have hpU_i : pBCur + i < 2 ^ ws := by have := hpU_end (by omega); omega
-    have hpC_i : pBCount + i < 2 ^ ws := by have := hpC_end (by omega); omega
+    have hc_get : d.bCount.getD i 0 = d.bCount[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+    have hpO_i : pBOff + i < 2 ^ ws := by have := hpO_end (by wr_omega); wr_omega
+    have hpU_i : pBCur + i < 2 ^ ws := by have := hpU_end (by wr_omega); wr_omega
+    have hpC_i : pBCount + i < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
     sep_step -- mem[pBOff + i] := acc
     sep_step -- mem[pBCur + i] := acc
     sep_step -- c := mem[pBCount + i]
     sep_step -- acc := acc + c
-    have hinv' : RefGraftBucketPrefixInv d (i + 1) (acc + d.bCount[i]'(by omega))
+    have hinv' : RefGraftBucketPrefixInv d (i + 1) (acc + d.bCount[i]'(by wr_omega))
         (bOff.set i acc) (bCur.set i acc) := by
       rw [RefGraftBucketPrefixInv_def]; dsimp only [refGraftBucketPrefixModel]
       rw [← hst_eq, hc_get]
-      exact ⟨by omega, rfl⟩
+      exact ⟨by wr_omega, rfl⟩
     sep_step -- i := i + 1
   · rw [RefGraftBucketPrefixInv_def] at hinv
     rcases hinv with ⟨hi_le, hst_eq⟩
-    have hi_eq : i = d.nB := by omega
+    have hi_eq : i = d.nB := by wr_omega
     subst hi_eq
     have h1 : acc = (refGraftBucketPrefixModel d.bCount d.nB (0, d.bOff0, d.bCur0)).1 :=
       congrArg Prod.fst hst_eq
@@ -1097,14 +1097,14 @@ lemma refGraftBucketScatterModel_spec (k Q : ℕ)
     intro b hb
     rw [hbOff_eq b hb]; simp
   | succ i ih =>
-    have hprev := ih (by omega)
+    have hprev := ih (by wr_omega)
     dsimp only at hprev ⊢
     dsimp only [refGraftBucketScatterModel]
     rw [refGraftBucketScatterModel_cur]
-    set cur := (refGraftSumWalkModel leafNext unitWeight head i).2
-    set bCur := (refGraftBucketScatterModel k Q leafNext unitWeight unitRoot head bCur0 bItems0 i).2.1
-    set bItems := (refGraftBucketScatterModel k Q leafNext unitWeight unitRoot head bCur0 bItems0 i).2.2
-    set bCurI := refGraftCappedBucket k Q (unitWeight.getD cur 0)
+    wr_set cur := (refGraftSumWalkModel leafNext unitWeight head i).2
+    wr_set bCur := (refGraftBucketScatterModel k Q leafNext unitWeight unitRoot head bCur0 bItems0 i).2.1
+    wr_set bItems := (refGraftBucketScatterModel k Q leafNext unitWeight unitRoot head bCur0 bItems0 i).2.2
+    wr_set bCurI := refGraftCappedBucket k Q (unitWeight.getD cur 0)
     have hbCurI_le : bCurI ≤ LTree.ceilLog2 k := refGraftCappedBucket_le k Q _
     have hL : bCur.length = bCur0.length ∧ bItems.length = bItems0.length :=
       refGraftBucketScatterModel_lengths k Q leafNext unitWeight unitRoot head bCur0 bItems0 i
@@ -1123,17 +1123,17 @@ lemma refGraftBucketScatterModel_spec (k Q : ℕ)
       rw [hsuf, refGraftWalkLeaf_succ_right leafNext unitWeight head i,
         List.filter_append, List.filter_append, List.length_append, List.length_append]
       change _ < _ + ([cur].filter _).length + _
-      rw [hfilt1, List.length_singleton]; omega
+      rw [hfilt1, List.length_singleton]; wr_omega
     have hpos_lt_k : bCur.getD bCurI 0 < k := by
-      have := (hbOff_disj bCurI hbCurI_le).1; omega
+      have := (hbOff_disj bCurI hbCurI_le).1; wr_omega
     intro b hb
-    set Gi := (refGraftWalkLeaf leafNext head i).filter
+    wr_set Gi := (refGraftWalkLeaf leafNext head i).filter
       fun cid => decide (refGraftCappedBucket k Q (unitWeight.getD cid 0) = b)
     have hGi_len_le : Gi.length ≤ ((refGraftWalkLeaf leafNext head k).filter
         fun cid => decide (refGraftCappedBucket k Q (unitWeight.getD cid 0) = b)).length := by
-      obtain ⟨suf, hsuf⟩ := refGraftWalkLeaf_prefix leafNext head (show i ≤ k by omega)
+      obtain ⟨suf, hsuf⟩ := refGraftWalkLeaf_prefix leafNext head (show i ≤ k by wr_omega)
       rw [hsuf, List.filter_append, List.length_append]
-      dsimp only [Gi]; omega
+      dsimp only [Gi]; wr_omega
     rw [refGraftWalkLeaf_succ_right leafNext unitWeight head i, List.filter_append]
     by_cases hbeq : bCurI = b
     · subst b
@@ -1153,31 +1153,31 @@ lemma refGraftBucketScatterModel_spec (k Q : ℕ)
         List.map_append, List.map_cons, List.map_nil]
       have hcur_get : (bCur.set bCurI (bCur.getD bCurI 0 + 1)).getD bCurI 0 =
           bOff.getD bCurI 0 + (Gi.length + 1) := by
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; omega),
-          List.getElem_set_self, hpos_eq']; omega
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; wr_omega),
+          List.getElem_set_self, hpos_eq']; wr_omega
       refine ⟨hcur_get, ?_⟩
       apply List.ext_getElem
       · simp only [List.length_take, List.length_drop, List.length_set, hL.2,
           List.length_append, List.length_map, List.length_cons, List.length_nil]
-        have := (hbOff_disj bCurI hbCurI_le).1; omega
+        have := (hbOff_disj bCurI hbCurI_le).1; wr_omega
       · intro j hj1 hj2
         rw [List.getElem_take, List.getElem_drop, List.getElem_set]
         by_cases hj_last : j = Gi.length
         · subst j
-          rw [ite_eq_left_iff.mpr fun h => absurd (by omega) h]
+          rw [ite_eq_left_iff.mpr fun h => absurd (by wr_omega) h]
           rw [List.getElem_append_right (by rw [List.length_map])]
           simp only [List.length_map, Nat.sub_self]; rfl
         · have hj_lt : j < Gi.length := by
             simp only [List.length_append, List.length_map, List.length_cons, List.length_nil] at hj2
-            omega
-          rw [ite_eq_right_iff.mpr fun h => absurd h (by omega)]
+            wr_omega
+          rw [ite_eq_right_iff.mpr fun h => absurd h (by wr_omega)]
           rw [List.getElem_append_left (by rw [List.length_map]; exact hj_lt)]
           have hprev_slice : (bItems.drop (bOff.getD bCurI 0)).take Gi.length =
               Gi.map (fun cid => unitRoot.getD cid 0) := (hprev bCurI hbCurI_le).2
           have hget := congrArg (fun l => l[j]?) hprev_slice
           rw [List.getElem?_eq_getElem (by
               simp only [List.length_take, List.length_drop, hL.2]
-              have := (hbOff_disj bCurI hbCurI_le).1; omega),
+              have := (hbOff_disj bCurI hbCurI_le).1; wr_omega),
             List.getElem?_eq_getElem (by rw [List.length_map]; exact hj_lt)] at hget
           have h1 := Option.some.inj hget
           simpa [List.getElem_take, List.getElem_drop] using h1
@@ -1192,16 +1192,16 @@ lemma refGraftBucketScatterModel_spec (k Q : ℕ)
       rw [hfilt0, List.append_nil]
       have hcur_get : (bCur.set bCurI (bCur.getD bCurI 0 + 1)).getD b 0 =
           bOff.getD b 0 + Gi.length := by
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; omega),
-          List.getElem_set_ne hbeq, ← List.getD_eq_getElem bCur 0 (by rw [hL.1]; omega)]
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hL.1]; wr_omega),
+          List.getElem_set_ne hbeq, ← List.getD_eq_getElem bCur 0 (by rw [hL.1]; wr_omega)]
         exact (hprev b hb).1
       refine ⟨hcur_get, ?_⟩
       have hdisj_pos : ∀ j < Gi.length, bCur.getD bCurI 0 ≠ bOff.getD b 0 + j := by
         intro j hj
         by_cases hlt : bCurI < b
-        · have := (hbOff_disj bCurI hbCurI_le).2 b hb hlt; omega
-        · have hgt : b < bCurI := by omega
-          have := (hbOff_disj b hb).2 bCurI hbCurI_le hgt; omega
+        · have := (hbOff_disj bCurI hbCurI_le).2 b hb hlt; wr_omega
+        · have hgt : b < bCurI := by wr_omega
+          have := (hbOff_disj b hb).2 bCurI hbCurI_le hgt; wr_omega
       have hprev_slice : (bItems.drop (bOff.getD b 0)).take Gi.length =
           Gi.map (fun cid => unitRoot.getD cid 0) := (hprev b hb).2
       rw [← hprev_slice]
@@ -1210,7 +1210,7 @@ lemma refGraftBucketScatterModel_spec (k Q : ℕ)
       · intro j hj1 hj2
         simp only [List.getElem_take, List.getElem_drop, List.getElem_set]
         have hj_lt : j < Gi.length := by
-          simp only [List.length_take, List.length_drop, List.length_set, hL.2] at hj1; omega
+          simp only [List.length_take, List.length_drop, List.length_set, hL.2] at hj1; wr_omega
         rw [ite_eq_right_iff.mpr fun h => absurd h (hdisj_pos j hj_lt)]
 
 end

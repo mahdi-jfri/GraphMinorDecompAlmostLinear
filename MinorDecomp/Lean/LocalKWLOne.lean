@@ -41,14 +41,14 @@ lemma kwSum_lt {G : HGraph ℕ ℕ} {s k : ℕ} {A B : Finset ℕ} (h : KwCand G
   rw [lam_compl] at h1 h2
   rw [lam_compl_sdiff] at h2
   unfold kwSum
-  omega
+  wr_omega
 
 private lemma kwOne_upd {G : HGraph ℕ ℕ} {s k : ℕ} {A B best : List ℕ} {bv c : ℕ}
     (hc : KwCheckOut G s k A B c) (hpos : 0 < c) (hlt : c < bv) (hB : B.Nodup) :
     KwBest G s k A c B.length (B ++ best.drop B.length) ∧ c ≤ bv ∧
       (KwCand G s k A.toFinset B.toFinset → c ≤ kwSum G A.toFinset B.toFinset + 1) := by
   rcases hc with ⟨h0, -⟩ | ⟨hc, hcand⟩
-  · omega
+  · wr_omega
   refine ⟨fun _ => ?_, hlt.le, fun _ => hc.le⟩
   rw [List.take_left' rfl]
   exact ⟨by simp, hB, hcand, hc⟩
@@ -59,7 +59,7 @@ private lemma kwOne_keep {G : HGraph ℕ ℕ} {s k : ℕ} {A B : List ℕ} {bv c
   intro hcand
   rcases hc with ⟨-, hn⟩ | ⟨hc, -⟩
   · exact absurd hcand hn
-  · omega
+  · wr_omega
 
 lemma kw_join3 (a : ℕ) (A B R : List ℕ) :
     Assn.list a A * Assn.list (a + A.length) B * Assn.list (a + A.length + B.length) R =
@@ -174,7 +174,7 @@ theorem kwOne_meets {w : ℕ} {p : Program} {f copyP checkP : ℕ}
       Assn.list (aP + A.length + B.length) (arest.drop B.length) by
     rw [hsplit, Assn.list_append, Assn.list_append, List.length_take, Nat.min_eq_left hBa,
       mul_assoc])
-  have hlt : (arest.take B.length).length = B.length := by simp; omega
+  have hlt : (arest.take B.length).length = B.length := by simp; wr_omega
   sep_step from (B, arest.take B.length)
   sep_apply (Assn.list_append aP A B).symm
   sep_step from (L, S, A, B, vOut, bdOut, s, k)
@@ -183,7 +183,7 @@ theorem kwOne_meets {w : ℕ} {p : Program} {f copyP checkP : ℕ}
   have hbO1 : bdOut'.length = bdOut.length := by assumption
   sep_apply (kw_join2 aP A B (arest.drop B.length))
   sep_apply (Assn.list_cons src B.length B).symm
-  have hlen' : (B ++ arest.drop B.length).length = arest.length := by simp; omega
+  have hlen' : (B ++ arest.drop B.length).length = arest.length := by simp; wr_omega
   sep_step
   · have hpos : 0 < c := by assumption
     sep_step
@@ -197,7 +197,7 @@ theorem kwOne_meets {w : ℕ} {p : Program} {f copyP checkP : ℕ}
       sep_step
       sep_step
       sep_apply (kw_join3 aP A B (arest.drop B.length)).symm
-      have hbt : (best.take B.length).length = B.length := by simp; omega
+      have hbt : (best.take B.length).length = B.length := by simp; wr_omega
       sep_apply (show Assn.list bestP best = Assn.list bestP (best.take B.length) *
           Assn.list (bestP + B.length) (best.drop B.length) by
         rw [show bestP + B.length = bestP + (best.take B.length).length by rw [hbt],
@@ -207,16 +207,16 @@ theorem kwOne_meets {w : ℕ} {p : Program} {f copyP checkP : ℕ}
           Assn.list bestP (B ++ best.drop B.length) by rw [Assn.list_append])
       sep_apply (kw_join3 aP A B (arest.drop B.length))
       sep_run
-      all_goals first | (unfold kwOneCost; omega) | exact hupd.1
-    · have hge : bv ≤ c := by omega
-      have hkeep := kwOne_keep (bv := bv) hco (fun h => absurd h.2 (by omega))
+      all_goals first | (unfold kwOneCost; wr_omega) | exact hupd.1
+    · have hge : bv ≤ c := by wr_omega
+      have hkeep := kwOne_keep (bv := bv) hco (fun h => absurd h.2 (by wr_omega))
       sep_step
       sep_step
-      all_goals unfold kwOneCost; omega
-  · have hc0 : c = 0 := by omega
-    have hkeep := kwOne_keep (bv := bv) hco (fun h => absurd h.1 (by omega))
+      all_goals unfold kwOneCost; wr_omega
+  · have hc0 : c = 0 := by wr_omega
+    have hkeep := kwOne_keep (bv := bv) hco (fun h => absurd h.1 (by wr_omega))
     sep_step
     sep_run
-    all_goals unfold kwOneCost; omega
+    all_goals unfold kwOneCost; wr_omega
 
 end MinorDecomp

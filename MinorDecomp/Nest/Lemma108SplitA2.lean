@@ -96,7 +96,7 @@ theorem l108_head_block {h oP x y : ℕ} (h1 : h + 2 ≤ oP) :
     (h ↦ x) * (h + 1 ↦ y) * Assn.block (h + 2) (oP - (h + 2)) ≤ Assn.block h (oP - h) := by
   have e : (h ↦ x) * (h + 1 ↦ y) = Assn.list h [x, y] := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one]
-  rw [e, show oP - h = 2 + (oP - (h + 2)) by omega, Assn.block_add]
+  rw [e, show oP - h = 2 + (oP - (h + 2)) by wr_omega, Assn.block_add]
   exact Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
 
 set_option maxHeartbeats 2000000 in
@@ -118,24 +118,25 @@ theorem l108SplitA2_meets {w : ℕ} {prog : Program} {f in107P picP : ℕ} {D : 
   simp only [L108SplitA2Arg.J]
   sep_step
   have hrm : pc.in107Idx.t + pc.in107Idx.t ≤ pc.in107Idx.room := by
-    unfold L108In107Idx.room; omega
+    unfold L108In107Idx.room; wr_omega
   sep_apply (show Assn.free sc R = Assn.free sc (pc.in107Idx.Ps.length + 1 + pc.in107Idx.t) *
       Assn.free (sc + I.u + 1 + I.t) (R - (I.u + 1 + I.t)) by
-    rw [show sc + I.u + 1 + I.t = sc + (pc.in107Idx.Ps.length + 1 + pc.in107Idx.t) by omega,
+    rw [show sc + I.u + 1 + I.t = sc + (pc.in107Idx.Ps.length + 1 + pc.in107Idx.t) by wr_omega,
       ← Assn.free_add']
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.free (sc + I.u + 1 + I.t) (R - (I.u + 1 + I.t)) =
       Assn.free (sc + I.u + 1 + I.t) pc.in107Idx.room *
       Assn.free (sc + I.u + 1 + I.t + pc.in107Idx.room) (R - (I.u + 1 + I.t) - pc.in107Idx.room) by
-    rw [← Assn.free_add']; congr 1; omega)
+    rw [← Assn.free_add']; congr 1; wr_omega)
   sep_apply (show Assn.list txP I.Q.encode = Assn.list txP (Transaction.mk pc.in107Idx.Ps).encode
     from rfl)
+  have htx' : txP + (Transaction.mk pc.in107Idx.Ps).encode.length < 2 ^ w := htx
   sep_step from pc.in107Idx
   sep_step
   rw [hwe] at he hwl
   subst he
   have hcm : c (p, x) * (pc.in107.enc.length + 1) ≤ c (p, x) * (pc.in107Idx.room + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hpc : planarPictureCost c pc.in107 = c (p, x) * (pc.in107.enc.length + 1) := rfl
   sep_apply (show Assn.list iw pc.in107Idx.words = Assn.list iw pc.in107.enc by rw [hwe])
   sep_apply (show Assn.free (iw + pc.in107Idx.words.length)
@@ -143,9 +144,9 @@ theorem l108SplitA2_meets {w : ℕ} {prog : Program} {f in107P picP : ℕ} {D : 
       Assn.free (sc + I.u + 1 + I.t + pc.in107Idx.room) (R - (I.u + 1 + I.t) - pc.in107Idx.room) =
       Assn.free (iw + pc.in107.enc.length) (planarPictureCost c pc.in107 +
         (R - (I.u + 1 + I.t) - pc.in107.enc.length - planarPictureCost c pc.in107)) by
-    rw [hwe, l108_free_join (by omega)]; congr 1; omega)
+    rw [hwe, l108_free_join (by wr_omega)]; congr 1; wr_omega)
   have h6u : 6 * I.u + 13 < 2 ^ w := by
-    have := I.t_eq; have := I.u_ge; have := I.x_ge; omega
+    have := I.t_eq; have := I.u_ge; have := I.x_ge; wr_omega
   sep_step from (pc.in107, R - (I.u + 1 + I.t) - pc.in107.enc.length - planarPictureCost c pc.in107)
   rotate_left
   · exact pc.in107_pre rfl rfl
@@ -160,20 +161,20 @@ theorem l108SplitA2_meets {w : ℕ} {prog : Program} {f in107P picP : ℕ} {D : 
   sep_apply (show Assn.list rec (((((List.replicate 4 0).set 0 iw).set 1 pc.in107.enc.length).set 2
       outPtr).set 3 d.words.length) =
       Assn.list rec [iw, pc.in107.enc.length, outPtr, d.words.length] from rfl)
-  sep_apply (l108_head_block (h := iw + pc.in107.enc.length) (oP := outPtr) (by omega))
+  sep_apply (l108_head_block (h := iw + pc.in107.enc.length) (oP := outPtr) (by wr_omega))
   sep_apply (show Assn.free v (R - (I.u + 1 + I.t) - pc.in107.enc.length -
       planarPictureCost c pc.in107) = Assn.free v (R - (I.u + 1 + I.t + (pc.in107Idx.room +
         c (p, x) * (pc.in107Idx.room + 1)))) *
       Assn.free (v + (R - (I.u + 1 + I.t + (pc.in107Idx.room + c (p, x) * (pc.in107Idx.room + 1)))))
         (R - (I.u + 1 + I.t) - pc.in107.enc.length - planarPictureCost c pc.in107 -
           (R - (I.u + 1 + I.t + (pc.in107Idx.room + c (p, x) * (pc.in107Idx.room + 1))))) by
-    rw [← Assn.free_add']; congr 1; omega)
+    rw [← Assn.free_add']; congr 1; wr_omega)
   sep_apply (show Assn.block sc (pc.in107Idx.Ps.length + 1 + pc.in107Idx.t) =
       Assn.block sc (I.u + 1 + I.t) by rw [hQ, hJt])
   subst hiw
   sep_step
-  · simp only [L108SplitA2Arg.cost, L108SplitA2Arg.J]; omega
-  · simp only [L108SplitA2Arg.need, L108SplitA2Arg.J]; omega
+  · simp only [L108SplitA2Arg.cost, L108SplitA2Arg.J]; wr_omega
+  · simp only [L108SplitA2Arg.need, L108SplitA2Arg.J]; wr_omega
 
 end
 

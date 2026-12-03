@@ -74,10 +74,10 @@ private theorem copyUp_getElem {pref xs : List ℕ} {i : ℕ} (hi : i < xs.lengt
     (hlt : pref.length + i < (xs.take i ++ (pref ++ xs).drop i).length) :
     (xs.take i ++ (pref ++ xs).drop i)[pref.length + i]'hlt = xs[i] := by
   have ht : (xs.take i).length = i := by rw [List.length_take, Nat.min_eq_left hi.le]
-  rw [List.getElem_append_right (by omega), List.getElem_drop]
-  have hidx : i + (pref.length + i - (xs.take i).length) = pref.length + i := by omega
+  rw [List.getElem_append_right (by wr_omega), List.getElem_drop]
+  have hidx : i + (pref.length + i - (xs.take i).length) = pref.length + i := by wr_omega
   simp only [hidx]
-  rw [List.getElem_append_right (by omega)]
+  rw [List.getElem_append_right (by wr_omega)]
   simp
 
 theorem copyUp_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some copyUp) :
@@ -87,7 +87,7 @@ theorem copyUp_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     [Assn.list d (xs.take i ++ (pref ++ xs).drop i)]⟩
   · have hlen : (xs.take i ++ (pref ++ xs).drop i).length = pref.length + xs.length := by
       simp only [List.length_append, List.length_take, List.length_drop, Nat.min_eq_left hhi.le]
-      omega
+      wr_omega
     sep_run
     rw [copyUp_getElem hhi]
     exact set_take_append_drop hhi (by simp) rfl
@@ -173,8 +173,8 @@ theorem runsTo_of_meets_societyEntry {w : ℕ} {p : Program} {Fit : ℕ → Soci
   have hlist : ListAt (initMem (q :: S.encode)) 0
       ((q :: S.encode) ++ List.replicate (2 ^ w - (q :: S.encode).length) 0) :=
     listAt_append.mpr ⟨listAt_initMem (q :: S.encode),
-      (zeroFrom_initMem (q :: S.encode)).listAt_replicate (by omega)⟩
-  obtain ⟨h, hl, hin, hok⟩ := Assn.exists_list_of_listAt (w := w) hlist (by simp; omega)
+      (zeroFrom_initMem (q :: S.encode)).listAt_replicate (by wr_omega)⟩
+  obtain ⟨h, hl, hin, hok⟩ := Assn.exists_list_of_listAt (w := w) hlist (by simp; wr_omega)
   rw [Assn.list_append, zero_add] at hl
   have hmem : ∀ a, initMem (q :: S.encode) a < 2 ^ w := by
     intro a
@@ -203,9 +203,9 @@ theorem runsTo_of_meets_societyEntry {w : ℕ} {p : Program} {Fit : ℕ → Soci
     simp only [Function.update_self]
     refine List.ext_getElem (by simp [hv]) fun i hi _ => ?_
     simp only [List.getElem_map, List.getElem_range]
-    simpa using hat i (by simp at hi; omega)
+    simpa using hat i (by simp at hi; wr_omega)
   · simp only [argsSize, Expr.size]
-    omega
+    wr_omega
 
 /-! ## The driver procedure `Society(G, Ω, q)` -/
 
@@ -301,12 +301,12 @@ private theorem fits_to_block {len h1 h2 ok1 ok2 : ℕ}
         exact Assn.mul_le_mul_of_le ha le_rfl
     _ = Assn.block len (1 + (h1 - (len + 1))) *
         Assn.block h1 1 * Assn.block (h1 + 1) (h2 - (h1 + 1)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block len (1 + (h1 - (len + 1)) + 1) *
         Assn.block (h1 + 1) (h2 - (h1 + 1)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block len (h2 - len) := by
-        rw [block_merge (by omega)]; congr 1; omega
+        rw [block_merge (by wr_omega)]; congr 1; wr_omega
 
 /-- Helper: merge `[1, len)`, `[len, h2)`, `(h2 ↦ outPtr)`, `(h2 + 1 ↦ outLen)`, and
 `[h2 + 2, outPtr)` into `Assn.block 1 (outPtr - 1)`. -/
@@ -330,15 +330,15 @@ private theorem hit_prefix_to_block {xs : List ℕ} {len h2 outPtr outLen : ℕ}
         exact Assn.mul_le_mul_of_le h1 le_rfl
     _ = Assn.block 1 (xs.length + (h2 - len)) *
         Assn.block h2 1 * Assn.block (h2 + 1) 1 * Assn.block (h2 + 2) (outPtr - (h2 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (xs.length + (h2 - len) + 1) *
         Assn.block (h2 + 1) 1 * Assn.block (h2 + 2) (outPtr - (h2 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (xs.length + (h2 - len) + 1 + 1) *
         Assn.block (h2 + 2) (outPtr - (h2 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (outPtr - 1) := by
-        rw [block_merge (by omega)]; congr 1; omega
+        rw [block_merge (by wr_omega)]; congr 1; wr_omega
 
 /-- Helper: merge `[1, h2)`, `[h2, h3)`, `(h3 ↦ outPtr)`, `(h3 + 1 ↦ outLen)`, and
 `[h3 + 2, outPtr)` into `Assn.block 1 (outPtr - 1)`. -/
@@ -373,15 +373,15 @@ private theorem miss_prefix_to_block {xs : List ℕ} {len h2 cpPtr h3 outPtr out
         exact Assn.mul_le_mul_of_le hA le_rfl
     _ = Assn.block 1 (cpPtr - 1 + (h3 - cpPtr)) * Assn.block h3 1 * Assn.block (h3 + 1) 1 *
         Assn.block (h3 + 2) (outPtr - (h3 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (cpPtr - 1 + (h3 - cpPtr) + 1) * Assn.block (h3 + 1) 1 *
         Assn.block (h3 + 2) (outPtr - (h3 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (cpPtr - 1 + (h3 - cpPtr) + 1 + 1) *
         Assn.block (h3 + 2) (outPtr - (h3 + 2)) := by
-        rw [block_merge (by omega)]
+        rw [block_merge (by wr_omega)]
     _ = Assn.block 1 (outPtr - 1) := by
-        rw [block_merge (by omega)]; congr 1; omega
+        rw [block_merge (by wr_omega)]; congr 1; wr_omega
 
 /-- Helper for the small-society branch: merge `(0 ↦ q)`, `[1, len)`, `[len, h2)`, `(h2 ↦ outPtr)`,
 `(h2 + 1 ↦ outLen)`, and `[h2 + 2, outPtr)` into `Assn.block 0 outPtr`. -/
@@ -398,7 +398,7 @@ private theorem small_prefix_to_block {xs : List ℕ} {q len h2 outPtr outLen : 
         (h2 ↦ outPtr) * (h2 + 1 ↦ outLen) * Assn.block (h2 + 2) (outPtr - (h2 + 2)))
       ≤ Assn.block 0 1 * Assn.block 1 (outPtr - 1) := Assn.mul_le_mul_of_le h0 h1
     _ = Assn.block 0 outPtr := by
-        rw [block_merge (by omega)]; congr 1; omega
+        rw [block_merge (by wr_omega)]; congr 1; wr_omega
 
 /-- Verification of `societyMain` as procedure `0` meeting `societyEntrySpec` for all `q ≥ 4` and
 all valid societies `S` at every word size `w` large enough for the active branch. -/
@@ -421,17 +421,17 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
           societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size + 200)) := by
   sep_enter ⟨q, S⟩ with hq hvalid hfit
   have hlen_def : (q :: S.encode).length = S.encode.length + 1 := rfl
-  have h1w : 1 < 2 ^ w := by omega
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hfs1_ge : q + S.size + 2 ≤ fitsSpace dF₁ q S.size := by
     unfold fitsSpace
-    exact le_trans (by simp) (Nat.pow_le_pow_right (by omega) (Nat.succ_pos dF₁))
+    exact le_trans (by simp) (Nat.pow_le_pow_right (by wr_omega) (Nat.succ_pos dF₁))
   have hfs2_ge : (2 * q - 2) + S.size + 2 ≤ fitsSpace dF₂ (2 * q - 2) S.size := by
     unfold fitsSpace
-    exact le_trans (by simp) (Nat.pow_le_pow_right (by omega) (Nat.succ_pos dF₂))
-  have hqq_fit : q + q < 2 ^ w := by omega
+    exact le_trans (by simp) (Nat.pow_le_pow_right (by wr_omega) (Nat.succ_pos dF₂))
+  have hqq_fit : q + q < 2 ^ w := by wr_omega
   have hsz_fit : S.graph.n + S.graph.m < 2 ^ w := by
     have : S.size = S.graph.n + S.graph.m := rfl
-    omega
+    wr_omega
   -- Read `q := mem[0]`, `n := mem[1]`, `m := mem[2]`
   obtain ⟨tail, htail⟩ := society_encode_cons2 S
   sep_apply (Assn.list_cons 0 q S.encode)
@@ -451,13 +451,13 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
   subst hn hm hsLen hu
   have hsz_eq : S.graph.n + S.graph.m = S.size := rfl
   have hsLen_eq : (q :: S.encode).length - 1 = S.encode.length := by simp
-  have hu_eq : q + q - 2 = 2 * q - 2 := by omega
+  have hu_eq : q + q - 2 = 2 * q - 2 := by wr_omega
   -- Split free memory into `fitsSpace₁ + (fitsSpace₂ + branchSpace)` and remainder
-  set bSp := societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size
+  wr_set bSp := societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size
   have hsplit : 2 ^ w - (S.encode.length + 1) =
       (fitsSpace dF₁ q S.size + (fitsSpace dF₂ (2 * q - 2) S.size + bSp)) +
         (2 ^ w - (S.encode.length + 1) -
-          (fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size + bSp)) := by omega
+          (fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size + bSp)) := by wr_omega
   rw [hsplit, Assn.free_add']
   -- Call `cpFitsP(q, sz, len)`
   sep_step from (q, S.size, fitsSpace dF₂ (2 * q - 2) S.size + bSp) with _ hh1_lo hh1_hi
@@ -469,7 +469,7 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
   subst hok2
   -- Bound `ok1 * ok2 < 2 ^ w`
   have hok_lt : (if θ₁ q ≤ S.size then 1 else 0) * (if θ₂ (2 * q - 2) ≤ S.size then 1 else 0) < 2 ^ w := by
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   sep_step -- ok := ok1 * ok2
   -- Merge `[len, h2)` into `Assn.block len (h2 - len)`
   have hfits_blk := fits_to_block (len := S.encode.length + 1) (h1 := h1) (h2 := h2)
@@ -487,7 +487,7 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         · simp
         · simp
         · simp
-      omega
+      wr_omega
     have hbSp_eq : bSp = T₁ q S.size + T₂ (2 * q - 2) S.size := by
       simp [bSp, societyBranchSpace, hthr]
     have hbTm_eq : societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size =
@@ -508,25 +508,25 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         sep_step -- outPtr := mem[h2]
         sep_step -- mem[0] := 0
         have hmerge := hit_prefix_to_block (xs := S.encode) (len := S.encode.length + 1)
-          (h2 := h2) (outPtr := outPtr) (outLen := T.encode.length) rfl (by omega) hlo_cp
+          (h2 := h2) (outPtr := outPtr) (outLen := T.encode.length) rfl (by wr_omega) hlo_cp
         sep_apply hmerge
-        have hout_eq : outPtr = 1 + (outPtr - 1) := by omega
+        have hout_eq : outPtr = 1 + (outPtr - 1) := by wr_omega
         rw [hout_eq]
         sep_step from (T.encode, outPtr - 1)
         sep_run
         sep_exists (0 :: T.encode)
         rw [Assn.list_cons]
         sep_entail
-        · exact (Assn.noDebt_credits (by omega)).mul
+        · exact (Assn.noDebt_credits (by wr_omega)).mul
             ((Assn.noDebt_free _ _).mul ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))
         · exact Or.inl ⟨T, hres_cp.1, hres_cp.2.1, hres_cp.2.2, rfl⟩
     · -- Miss branch (`outLen = 0`)
       cases res with
       | some T =>
         have hpos := crookedPathsWords_length_pos_of_some T
-        omega
+        wr_omega
       | none =>
-        simp only [crookedPathsWords, List.length_nil, Assn.list_nil, add_zero] at *
+        simp only [crookedPathsWords, CrookedPathsResult, List.length_nil, Assn.list_nil, add_zero] at *
         have hfree_cyl : Assn.free h3 (T₂ (2 * q - 2) S.size) =
             Assn.free h3 (T₂ (2 * q - 2) S.size + 0) := by simp
         sep_apply hfree_cyl
@@ -537,24 +537,24 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
         sep_step -- mem[0] := 1
         have hmerge := miss_prefix_to_block (xs := S.encode) (len := S.encode.length + 1)
           (h2 := h2) (cpPtr := outPtr) (h3 := h3) (outPtr := outPtr_1) (outLen := R.encode.length)
-          rfl (by omega) hlo_cp hhi_cp hlo_cyl
+          rfl (by wr_omega) hlo_cp hhi_cp hlo_cyl
         sep_apply hmerge
-        have hout_eq : outPtr_1 = 1 + (outPtr_1 - 1) := by omega
+        have hout_eq : outPtr_1 = 1 + (outPtr_1 - 1) := by wr_omega
         rw [hout_eq]
         sep_step from (R.encode, outPtr_1 - 1)
         sep_run
         sep_exists (1 :: R.encode)
         rw [Assn.list_cons]
         sep_entail
-        · exact (Assn.noDebt_credits (by omega)).mul
+        · exact (Assn.noDebt_credits (by wr_omega)).mul
             ((Assn.noDebt_free _ _).mul ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))
         · refine Or.inr ⟨R, hR1, hR2, ?_, rfl⟩
-          rwa [show 18 * (2 * q - 2) + 4 = 36 * q - 32 by omega] at hR3
+          rwa [show 18 * (2 * q - 2) + 4 = 36 * q - 32 by wr_omega] at hR3
   · -- Small-input branch (`ok = 0`): at least one threshold fails
     have hnot_thr : ¬ (θ₁ q ≤ S.size ∧ θ₂ (2 * q - 2) ≤ S.size) := by
       intro ⟨h1t, h2t⟩
       simp only [h1t, h2t, ↓reduceIte, mul_one] at hok
-      omega
+      wr_omega
     have hbSp_eq : bSp = smallSocietySpace d_sm q S.size + 0 := by
       simp [bSp, societyBranchSpace, hnot_thr]
     have hbTm_eq : societyBranchTime θ₁ θ₂ T₁ T₂ T_sm d_sm q S.size =
@@ -566,13 +566,13 @@ theorem societyMain_meets {w dF₁ dF₂ d_sm : ℕ} {θ₁ θ₂ : ℕ → ℕ}
     sep_step -- outPtr := mem[h2]
     sep_step -- outLen := mem[h2 + 1]
     have hmerge := small_prefix_to_block (xs := S.encode) (q := q) (len := S.encode.length + 1)
-      (h2 := h2) (outPtr := outPtr) (outLen := out.length) rfl (by omega) hlo_sm
+      (h2 := h2) (outPtr := outPtr) (outLen := out.length) rfl (by wr_omega) hlo_sm
     sep_apply hmerge
     have hout_eq : outPtr = 0 + outPtr := (Nat.zero_add outPtr).symm
     rw [hout_eq]
     sep_step from (out, outPtr)
     sep_run
-    exact (Assn.noDebt_credits (by omega)).mul
+    exact (Assn.noDebt_credits (by wr_omega)).mul
       ((Assn.noDebt_free _ _).mul ((Assn.noDebt_block _ _).mul (Assn.noDebt_free _ _)))
 
 /-! ## Linking `Society` with the three contract modules -/
@@ -798,39 +798,39 @@ theorem theorem_2_2_of_contracts
   refine ⟨K, ε, hε_tendsto, fun S hS ω => ?_⟩
   let inp : List ℕ := q :: S.encode
   let w : ℕ := wordSize c inp
-  have hc_pos : 1 ≤ c := by omega
-  have hD_ge : 2 ≤ D := by omega
+  have hc_pos : 1 ≤ c := by wr_omega
+  have hD_ge : 2 ≤ D := by wr_omega
   -- Bound the active-branch space below `2 ^ w`.
   let M : ℕ := inp.length + inp.foldr max 0 + 2
   have hM_ge6 : 6 ≤ M := by
     have hlenS := society_encode_length S
     have hlen_inp : inp.length = S.encode.length + 1 := rfl
-    omega
+    wr_omega
   have hM_pow_lt : M ^ c < 2 ^ w := pow_lt_two_pow_wordSize hc_pos inp
   have hq_le : q ≤ inp.foldr max 0 := le_foldr_max_cons_head q S.encode
   have hS_le : S.size + 2 ≤ M := by
     have h1 := society_size_add_two_le S
     have h2 : S.encode.foldr max 0 ≤ inp.foldr max 0 := foldr_max_le_cons q S.encode
     have h3 : S.encode.length ≤ inp.length := by simp [inp]
-    omega
+    wr_omega
   have hqS_le : q + S.size + 2 ≤ M ^ 2 := by
-    have : q + S.size + 2 ≤ 2 * M := by omega
-    have : 2 * M ≤ M * M := Nat.mul_le_mul_right M (by omega)
+    have : q + S.size + 2 ≤ 2 * M := by wr_omega
+    have : 2 * M ≤ M * M := Nat.mul_le_mul_right M (by wr_omega)
     simpa [sq] using le_trans ‹q + S.size + 2 ≤ 2 * M› this
   have huS_le : (2 * q - 2) + S.size + 2 ≤ M ^ 2 := by
-    have : (2 * q - 2) + S.size + 2 ≤ 3 * M := by omega
-    have : 3 * M ≤ M * M := Nat.mul_le_mul_right M (by omega)
+    have : (2 * q - 2) + S.size + 2 ≤ 3 * M := by wr_omega
+    have : 3 * M ≤ M * M := Nat.mul_le_mul_right M (by wr_omega)
     simpa [sq] using le_trans ‹(2 * q - 2) + S.size + 2 ≤ 3 * M› this
   have hfs1_le : fitsSpace dF₁ q S.size ≤ M ^ D := by
     have h1 : fitsSpace dF₁ q S.size ≤ (M ^ 2) ^ (dF₁ + 1) :=
       Nat.pow_le_pow_left hqS_le (dF₁ + 1)
     rw [← pow_mul] at h1
-    exact le_trans h1 (Nat.pow_le_pow_right (by omega) (le_max_left _ _))
+    exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega) (le_max_left _ _))
   have hfs2_le : fitsSpace dF₂ (2 * q - 2) S.size ≤ M ^ D := by
     have h1 : fitsSpace dF₂ (2 * q - 2) S.size ≤ (M ^ 2) ^ (dF₂ + 1) :=
       Nat.pow_le_pow_left huS_le (dF₂ + 1)
     rw [← pow_mul] at h1
-    exact le_trans h1 (Nat.pow_le_pow_right (by omega)
+    exact le_trans h1 (Nat.pow_le_pow_right (by wr_omega)
       (le_trans (le_max_left _ _) (le_max_right _ _)))
   have hbranch_le : societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size ≤ 2 * M ^ D := by
     unfold societyBranchSpace
@@ -838,41 +838,41 @@ theorem theorem_2_2_of_contracts
     · have h1 : T₁ q S.size ≤ M ^ D :=
         le_trans (hT₁_poly q S.size hq hthr.1)
           (le_trans (Nat.pow_le_pow_left hS_le d₁)
-            (Nat.pow_le_pow_right (by omega)
+            (Nat.pow_le_pow_right (by wr_omega)
               (le_trans (le_max_left _ _)
                 (le_trans (le_max_right _ _)
                   (le_trans (le_max_right _ _) (le_max_right _ _))))))
       have h2 : T₂ (2 * q - 2) S.size ≤ M ^ D :=
-        le_trans (hT₂_poly (2 * q - 2) S.size (by omega) hthr.2)
+        le_trans (hT₂_poly (2 * q - 2) S.size (by wr_omega) hthr.2)
           (le_trans (Nat.pow_le_pow_left hS_le d₂)
-            (Nat.pow_le_pow_right (by omega)
+            (Nat.pow_le_pow_right (by wr_omega)
               (le_trans (le_max_right _ _)
                 (le_trans (le_max_right _ _)
                   (le_trans (le_max_right _ _) (le_max_right _ _))))))
-      omega
+      wr_omega
     · have h1 : smallSocietySpace d_sm q S.size ≤ (M ^ 2) ^ (d_sm + 1) :=
         Nat.pow_le_pow_left hqS_le (d_sm + 1)
       rw [← pow_mul] at h1
       have h2 : smallSocietySpace d_sm q S.size ≤ M ^ D :=
-        le_trans h1 (Nat.pow_le_pow_right (by omega)
+        le_trans h1 (Nat.pow_le_pow_right (by wr_omega)
           (le_trans (le_max_left _ _) (le_trans (le_max_right _ _) (le_max_right _ _))))
-      omega
+      wr_omega
   have hlen_le_MD : inp.length ≤ M ^ D :=
-    le_trans (by omega) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by omega) (by omega)))
+    le_trans (by wr_omega) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
   have h2_le_MD : 2 ≤ M ^ D :=
-    le_trans (by omega : 2 ≤ M) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by omega) (by omega)))
+    le_trans (by wr_omega : 2 ≤ M) (le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)))
   have hFit : inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
       societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 < 2 ^ w := by
     have hsum : inp.length + fitsSpace dF₁ q S.size + fitsSpace dF₂ (2 * q - 2) S.size +
-        societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 ≤ 6 * M ^ D := by omega
+        societyBranchSpace θ₁ θ₂ T₁ T₂ d_sm q S.size + 2 ≤ 6 * M ^ D := by wr_omega
     have h6 : 6 * M ^ D ≤ M ^ c := by
       calc 6 * M ^ D ≤ M * M ^ D := Nat.mul_le_mul_right _ hM_ge6
         _ = M ^ (D + 1) := by rw [pow_succ']
     exact lt_of_le_of_lt (le_trans hsum h6) hM_pow_lt
-  have hlen_lt : inp.length < 2 ^ w := by omega
+  have hlen_lt : inp.length < 2 ^ w := by wr_omega
   have hwords : ∀ x ∈ inp, x < 2 ^ w := fun x hx => by
-    have hxm : x ≤ M := le_trans (le_foldr_max_of_mem' hx) (by omega)
-    have hMc : M ≤ M ^ c := le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by omega) hc_pos)
+    have hxm : x ≤ M := le_trans (le_foldr_max_of_mem' hx) (by wr_omega)
+    have hMc : M ≤ M ^ c := le_trans (by simp : M ≤ M ^ 1) (Nat.pow_le_pow_right (by wr_omega) hc_pos)
     exact lt_of_le_of_lt (le_trans hxm hMc) hM_pow_lt
   -- Instantiate `societyMain_meets` at `w` and extract the run.
   have hcp_w := hCP_meets w P (linkIndex mods ∘ ("cp:" ++ ·)) hpl_cp
@@ -888,15 +888,15 @@ theorem theorem_2_2_of_contracts
         18 * T₁ q S.size + 18 * T₂ (uOfQ q) S.size + smallCap q := by
       unfold societyBranchTime
       split_ifs with hthr
-      · simp only [uOfQ]; omega
+      · simp only [uOfQ]; wr_omega
       · have hlt : S.size < limOfQ q := by
           simp only [limOfQ, uOfQ]
-          omega
+          wr_omega
         have hle := le_maxPrefix (f := fSm) (q := q) hlt
         dsimp only [smallCap, fSm] at hle ⊢
-        omega
+        wr_omega
     dsimp only [T_tot, uOfQ] at hbt ⊢
-    omega
+    wr_omega
   refine ⟨out, cost, hrun, hans, ?_, fun k => ?_⟩
   · exact le_trans (Nat.cast_le.mpr hcost_le) (hK_bound S.size)
   · exact le_trans (Nat.cast_le.mpr hcost_le) (hC_bound q S.size k)

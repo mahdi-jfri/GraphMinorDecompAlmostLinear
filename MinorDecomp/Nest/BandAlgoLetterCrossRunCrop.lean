@@ -93,23 +93,23 @@ public theorem lcRunCrop_meets {w : ℕ} {p : Program}
   have hsp1 : lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + rem =
       46 + (initSp + (traceSp + (tailSp + rem))) := by
     dsimp only [initSp, traceSp, tailSp, lcRunCropTailSpace, lcRunCropSpace,
-      lcRunCropInitSpace, lcRunCropTraceSpace]; omega
+      lcRunCropInitSpace, lcRunCropTraceSpace]; wr_omega
   rw [hsp1]
   sep_apply (lcRun_free_split_add hp 46 (initSp + (traceSp + (tailSp + rem))))
   -- Call 1: `lcRunCropInit`
-  have hhpInit : (hp + 46) + initSp + (traceSp + (tailSp + rem)) < 2 ^ w := by omega
+  have hhpInit : (hp + 46) + initSp + (traceSp + (tailSp + rem)) < 2 ^ w := by wr_omega
   sep_step from (idx, traceSp + (tailSp + rem))
   have hwp_eq : wp.pWork = hp + 46 := by assumption
   have hwpFits : wp.Fits idx w := by assumption
   have hhp1_le : hp1 ≤ hp + 46 + initSp := by assumption
   -- Call 2: `lcRunCropTrace`
-  have hhpTrace : hp1 + traceSp + (tailSp + rem) < 2 ^ w := by omega
+  have hhpTrace : hp1 + traceSp + (tailSp + rem) < 2 ^ w := by wr_omega
   sep_step from (idx, wp, tailSp + rem)
   have htp_eq : tp.pTrace = hp1 := by assumption
   have htpFits : tp.Fits idx w := by assumption
   have hhp2_le : hp2 ≤ hp1 + traceSp := by assumption
   -- Call 3: `lcRunCropTail`
-  have hhp2_tot : hp2 ≤ hp + 46 + initSp + traceSp := by omega
+  have hhp2_tot : hp2 ≤ hp + 46 + initSp + traceSp := by wr_omega
   sep_step from (idx, inPt, wp, tp, rem)
   have hcrDesc : crPt.pDesc = hp := by assumption
   have hcrFits : crPt.Fits idx w := by assumption

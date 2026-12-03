@@ -141,12 +141,12 @@ lemma cliqTop_getD {k n : ℕ} {ord : List ℕ} {bags : ℕ → List ℕ} {i : �
     simp [hv]
   | succ i ih =>
     have hlen : v < (cliqTop k n ord bags i).length := by rw [length_cliqTop]; exact hv
-    rw [cliqTop_succ, cliqTopRow_getD (by omega) _ _ hlen]
-    rcases ih (by omega) with ⟨hx, hno⟩ | ⟨hx, hmem, hfirst⟩
+    rw [cliqTop_succ, cliqTopRow_getD (by wr_omega) _ _ hlen]
+    rcases ih (by wr_omega) with ⟨hx, hno⟩ | ⟨hx, hmem, hfirst⟩
     · by_cases hb : v ∈ bags (ord.getD i 0)
       · right
         rw [ite_eq_left ⟨hx, hb⟩]
-        exact ⟨by omega, hb, hno⟩
+        exact ⟨by wr_omega, hb, hno⟩
       · left
         rw [ite_eq_right (fun h => hb h.2)]
         refine ⟨hx, fun j hj => ?_⟩
@@ -154,8 +154,8 @@ lemma cliqTop_getD {k n : ℕ} {ord : List ℕ} {bags : ℕ → List ℕ} {i : �
         · exact hno j h
         · exact hb
     · right
-      rw [ite_eq_right (fun h => by omega)]
-      exact ⟨by omega, hmem, hfirst⟩
+      rw [ite_eq_right (fun h => by wr_omega)]
+      exact ⟨by wr_omega, hmem, hfirst⟩
 
 /-! ## The largest recorded place among the vertices of a query -/
 
@@ -198,7 +198,7 @@ lemma cliqMaxIdx_mem {top W : List ℕ} (hW : W ≠ []) :
     have := le_cliqMaxIdx top W hv
     change W.foldl _ 0 = _ at h
     unfold cliqMaxIdx at this ⊢
-    omega
+    wr_omega
   · exact h
 
 lemma cliqMaxIdx_lt {top W : List ℕ} {k : ℕ} (hk : 0 < k) (hW : ∀ v ∈ W, top.getD v 0 < k) :
@@ -255,7 +255,7 @@ lemma RootedOrder.idxOf_lt_of_inSubtree (hT : D.tree.IsTree) (hR : RootedOrder D
         have hyz : y = ⟨0, RootedOrder.k_pos hT⟩ := Fin.ext hy0
         rw [hyz] at hbr
         exact notMem_treeBranch_symm h0 hbr
-    · set p := hR.parFin y
+    · wr_set p := hR.parFin y
       have hp_lt : ord.idxOf p.1 < ord.idxOf y.1 := hR.idxOf_par_lt hy0
       by_cases hpx : p = x
       · rw [← hpx]; exact hp_lt
@@ -268,8 +268,8 @@ lemma RootedOrder.idxOf_lt_of_inSubtree (hT : D.tree.IsTree) (hR : RootedOrder D
             have hx0 : x.1 ≠ 0 := hR.ne_zero_of_mem_branch hbr
             obtain ⟨hyx, -⟩ := treeBranch_adj_eq hT (hR.adj_parFin hx0).symm hbr hpn hadj
             exact hne hyx
-        have := ih (ord.idxOf p.1) (by omega) p rfl hxp hpx
-        omega
+        have := ih (ord.idxOf p.1) (by wr_omega) p rfl hxp hpx
+        wr_omega
 
 /-- A walk from inside the subtree of `x` to outside of it passes through `x`. -/
 lemma RootedOrder.mem_support_of_exit (hT : D.tree.IsTree) (hR : RootedOrder D ord par)
@@ -320,14 +320,14 @@ lemma RootedOrder.inSubtree_of_isFirstIdx (hD : D.IsTreeDecomposition G)
     {y : Fin D.k} (hy : v ∈ D.bag y) :
     hR.InSubtree ⟨ord.getD i 0, hR.getD_lt hi.1⟩ y := by
   have hT := hD.2.2.1
-  set s : Fin D.k := ⟨ord.getD i 0, hR.getD_lt hi.1⟩
+  wr_set s : Fin D.k := ⟨ord.getD i 0, hR.getD_lt hi.1⟩
   by_contra hz
   obtain ⟨w, hw⟩ := exists_walk_mem_bag hD hv (x := s) hi.2.1 hy
   have hp := (hR.mem_support_of_exit hT (hR.inSubtree_self hT s) hz w).2
   have hs0 : s.1 ≠ 0 := fun h => hz (Or.inl h)
   have hlt : ord.idxOf (hR.parFin s).1 < ord.idxOf s.1 := hR.idxOf_par_lt hs0
   have hsi : ord.idxOf s.1 = i := hR.idxOf_getD hi.1
-  have hno := hi.2.2 (ord.idxOf (hR.parFin s).1) (by omega)
+  have hno := hi.2.2 (ord.idxOf (hR.parFin s).1) (by wr_omega)
   rw [hR.getD_idxOf] at hno
   exact hno (hw _ hp)
 
@@ -348,15 +348,15 @@ theorem cliq_query_correct (hD : D.IsTreeDecomposition G) (hR : RootedOrder D or
   by_cases heq : top.getD v 0 = top.getD u 0
   · rw [← heq]; exact hfv.2.1
   · have hle : top.getD v 0 ≤ top.getD u 0 := hm ▸ le_cliqMaxIdx top W hv
-    set sv : Fin D.k := ⟨ord.getD (top.getD v 0) 0, hR.getD_lt hfv.1⟩
-    set su : Fin D.k := ⟨ord.getD (top.getD u 0) 0, hR.getD_lt hfu.1⟩
+    wr_set sv : Fin D.k := ⟨ord.getD (top.getD v 0) 0, hR.getD_lt hfv.1⟩
+    wr_set su : Fin D.k := ⟨ord.getD (top.getD u 0) 0, hR.getD_lt hfu.1⟩
     have hsv_idx : ord.idxOf sv.1 = top.getD v 0 := hR.idxOf_getD hfv.1
     have hsu_idx : ord.idxOf su.1 = top.getD u 0 := hR.idxOf_getD hfu.1
     have hnot : ¬ hR.InSubtree su sv := by
       intro hin
       have hne : sv ≠ su := fun h => heq (by rw [← hsv_idx, ← hsu_idx, h])
       have := hR.idxOf_lt_of_inSubtree hT hin hne
-      omega
+      wr_omega
     have htu : hR.InSubtree su t := hR.inSubtree_of_isFirstIdx hD (hbd u hu) hfu (hWt u hu)
     obtain ⟨w, hw⟩ := exists_walk_mem_bag hD (hbd v hv) (x := t) (y := sv) (hWt v hv) hfv.2.1
     exact hw _ (hR.mem_support_of_exit hT htu hnot w).1

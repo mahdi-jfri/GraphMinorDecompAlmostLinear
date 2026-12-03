@@ -248,7 +248,7 @@ private lemma edges03_len_le (x : LhRunHostEdges03In) :
   have h6 := lcHostSide_length_le x.XbB (x.corners.getD 3 0) x.w2Nds x.YbA (x.corners.getD 4 0)
   have h7 := lcBankSeg_length_le x.XbB (x.corners.getD 3 0) (x.w2Nds.getLastD 0)
   have h8 := lcBankSeg_length_le x.YbA (x.w2Nds.getD 0 0) (x.corners.getD 4 0)
-  omega
+  wr_omega
 
 private lemma edges47_len_le (x : LhRunHostEdges47In) :
     (lhRunHostEdges47Out x).flatten.length - x.prefEdges.flatten.length ≤
@@ -266,10 +266,10 @@ private lemma edges47_len_le (x : LhRunHostEdges47In) :
   have h6 := lcHostSide_length_le x.YbB (x.corners.getD 7 0) x.w4Nds x.XbA (x.corners.getD 0 0)
   have h7 := lcBankSeg_length_le x.YbB (x.corners.getD 7 0) (x.w4Nds.getLastD 0)
   have h8 := lcBankSeg_length_le x.XbA (x.w4Nds.getD 0 0) (x.corners.getD 0 0)
-  omega
+  wr_omega
 
 private lemma sub_sub_eq_sub {cap a b c : ℕ} (ha : a ≤ b) (hb : b ≤ c) :
-    cap - a - (b - a) - (c - b) = cap - c := by omega
+    cap - a - (b - a) - (c - b) = cap - c := by wr_omega
 
 private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h : l.getD i 0 = v) :
     l[i]'hi = v := by
@@ -319,7 +319,7 @@ theorem lhRunHostSkelEdges_flatten_le_cap (x : LhRunHostSkelEdgesIn) (hOk : x.Ok
       (x.idxs.getD 5 0 - x.idxs.getD 4 0 - 1)).length ≤ x.inYA.length := by simp
   have hjB : ((x.inYB.drop (x.idxs.getD 6 0 + 1)).take
       (x.idxs.getD 7 0 - x.idxs.getD 6 0 - 1)).length ≤ x.inYB.length := by simp
-  omega
+  wr_omega
 
 attribute [local irreducible] lcHostSide
 
@@ -381,58 +381,58 @@ theorem lhRunHostSkelEdges_meets {w : ℕ} {p : Program} {fn edges03 edges47 edg
     simp [e47, lhRunHostEdges47Out, in47]
   have he47_le_all : e47.flatten.length ≤ x.edges.flatten.length := by
     rw [← h811Eq]; simp [lhRunHostEdges811Out, in811]
-  have hw13 : 13 < 2 ^ w := by omega
+  have hw13 : 13 < 2 ^ w := by wr_omega
   have h03Ok : in03.Ok :=
     ⟨hIdL, hCoL, hw1, hw2, hi0, hi1, hi2, hi3, hc1, hw1L, hw10, hc2, hc3, hw2L, hw20, hc4,
       show x.inXA.length + x.inXB.length + x.XbA.length + 2 * x.XbB.length + x.YbA.length +
-        x.w1Nds.length + x.w2Nds.length ≤ x.capFlat by omega⟩
+        x.w1Nds.length + x.w2Nds.length ≤ x.capFlat by wr_omega⟩
   have h47Ok : in47.Ok :=
     ⟨rfl, hIdL, hCoL, hw3, hw4, hi4, hi5, hi6, hi7, hc5, hw3L, hw30, hc6, hc7, hw4L, hw40, hc0,
       show x.inYA.length + x.inYB.length + x.XbA.length + x.YbA.length + 2 * x.YbB.length +
-        x.w3Nds.length + x.w4Nds.length ≤ x.capFlat - e03.flatten.length by omega⟩
+        x.w3Nds.length + x.w4Nds.length ≤ x.capFlat - e03.flatten.length by wr_omega⟩
   have h47Fl : in47.pFlat + in47.prefEdges.flatten.length + in47.mF < 2 ^ w :=
-    show x.pFlat + e03.flatten.length + (x.capFlat - e03.flatten.length) < 2 ^ w by omega
+    show x.pFlat + e03.flatten.length + (x.capFlat - e03.flatten.length) < 2 ^ w by wr_omega
   have h811Ok : in811.Ok :=
     ⟨rfl, hCoL, hsa2, hsa1, hsb2, hsb1, hc1, hsa2L, hsa20, hc4, hc5, hsa1L, hsa10, hc0,
       hc3, hsb2L, hsb20, hc6, hc7, hsb1L, hsb10, hc2,
       show 2 * x.XbA.length + 2 * x.XbB.length + 2 * x.YbA.length + 2 * x.YbB.length +
         x.sa2Nds.length + x.sa1Nds.length + x.sb2Nds.length + x.sb1Nds.length ≤
-        x.capFlat - e03.flatten.length - (e47.flatten.length - e03.flatten.length) by omega⟩
+        x.capFlat - e03.flatten.length - (e47.flatten.length - e03.flatten.length) by wr_omega⟩
   have h811Fl : in811.pFlat + in811.prefEdges.flatten.length + in811.mF < 2 ^ w :=
     show x.pFlat + e47.flatten.length +
-      (x.capFlat - e03.flatten.length - (e47.flatten.length - e03.flatten.length)) < 2 ^ w by omega
+      (x.capFlat - e03.flatten.length - (e47.flatten.length - e03.flatten.length)) < 2 ^ w by wr_omega
   have hmF_eq : in811.mF - (x.edges.flatten.length - e47.flatten.length) =
       x.capFlat - x.edges.flatten.length :=
     sub_sub_eq_sub he03_le_e47 he47_le_all
-  have hSp0' := getElem_of_getD (by omega) hSp0
-  have hSp1' := getElem_of_getD (by omega) hSp1
-  have hSp3' := getElem_of_getD (by omega) hSp3
-  have hSp4' := getElem_of_getD (by omega) hSp4
-  have hSp23' := getElem_of_getD (by omega) hSp23
-  have hSp24' := getElem_of_getD (by omega) hSp24
-  have hSp25' := getElem_of_getD (by omega) hSp25
-  have hSp27' := getElem_of_getD (by omega) hSp27
-  have hSp28' := getElem_of_getD (by omega) hSp28
-  have hRcA34' := getElem_of_getD (by omega) hRcA34
-  have hRcA36' := getElem_of_getD (by omega) hRcA36
-  have hRcB34' := getElem_of_getD (by omega) hRcB34
-  have hRcB36' := getElem_of_getD (by omega) hRcB36
-  have hCh3' := getElem_of_getD (by omega) hCh3
-  have hCh5' := getElem_of_getD (by omega) hCh5
-  have hCh9' := getElem_of_getD (by omega) hCh9
-  have hCh11' := getElem_of_getD (by omega) hCh11
-  have hCh15' := getElem_of_getD (by omega) hCh15
-  have hCh17' := getElem_of_getD (by omega) hCh17
-  have hCh21' := getElem_of_getD (by omega) hCh21
-  have hCh23' := getElem_of_getD (by omega) hCh23
-  have hCh27' := getElem_of_getD (by omega) hCh27
-  have hCh29' := getElem_of_getD (by omega) hCh29
-  have hCh33' := getElem_of_getD (by omega) hCh33
-  have hCh35' := getElem_of_getD (by omega) hCh35
-  have hCh39' := getElem_of_getD (by omega) hCh39
-  have hCh41' := getElem_of_getD (by omega) hCh41
-  have hCh45' := getElem_of_getD (by omega) hCh45
-  have hCh47' := getElem_of_getD (by omega) hCh47
+  have hSp0' := getElem_of_getD (by wr_omega) hSp0
+  have hSp1' := getElem_of_getD (by wr_omega) hSp1
+  have hSp3' := getElem_of_getD (by wr_omega) hSp3
+  have hSp4' := getElem_of_getD (by wr_omega) hSp4
+  have hSp23' := getElem_of_getD (by wr_omega) hSp23
+  have hSp24' := getElem_of_getD (by wr_omega) hSp24
+  have hSp25' := getElem_of_getD (by wr_omega) hSp25
+  have hSp27' := getElem_of_getD (by wr_omega) hSp27
+  have hSp28' := getElem_of_getD (by wr_omega) hSp28
+  have hRcA34' := getElem_of_getD (by wr_omega) hRcA34
+  have hRcA36' := getElem_of_getD (by wr_omega) hRcA36
+  have hRcB34' := getElem_of_getD (by wr_omega) hRcB34
+  have hRcB36' := getElem_of_getD (by wr_omega) hRcB36
+  have hCh3' := getElem_of_getD (by wr_omega) hCh3
+  have hCh5' := getElem_of_getD (by wr_omega) hCh5
+  have hCh9' := getElem_of_getD (by wr_omega) hCh9
+  have hCh11' := getElem_of_getD (by wr_omega) hCh11
+  have hCh15' := getElem_of_getD (by wr_omega) hCh15
+  have hCh17' := getElem_of_getD (by wr_omega) hCh17
+  have hCh21' := getElem_of_getD (by wr_omega) hCh21
+  have hCh23' := getElem_of_getD (by wr_omega) hCh23
+  have hCh27' := getElem_of_getD (by wr_omega) hCh27
+  have hCh29' := getElem_of_getD (by wr_omega) hCh29
+  have hCh33' := getElem_of_getD (by wr_omega) hCh33
+  have hCh35' := getElem_of_getD (by wr_omega) hCh35
+  have hCh39' := getElem_of_getD (by wr_omega) hCh39
+  have hCh41' := getElem_of_getD (by wr_omega) hCh41
+  have hCh45' := getElem_of_getD (by wr_omega) hCh45
+  have hCh47' := getElem_of_getD (by wr_omega) hCh47
   sep_step; sep_step; sep_step; sep_step; sep_step
   rw [hSp0'] at hlXbA; rw [hSp1'] at hlYbA; rw [hSp3'] at hlXbB; rw [hSp4'] at hlYbB
   rw [hSp23'] at hpChD; subst pChD

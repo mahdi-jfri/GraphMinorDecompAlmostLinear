@@ -245,7 +245,7 @@ private lemma weProcAll_one_call {w : ℕ} {p : Program} {oneP Kinc : ℕ}
           Expr.reg 7, Expr.reg 8, Expr.reg 9, Expr.reg 10, Expr.reg 11, Expr.reg 12, Expr.reg 13,
           Expr.reg 14, Expr.reg 15, Expr.reg 16, Expr.reg 17] ;; rest) Q := by
   intro B T
-  set cost : ℤ := ↑((2 * Kinc + 1500) * (B.length + 1) + 1350)
+  wr_set cost : ℤ := ↑((2 * Kinc + 1500) * (B.length + 1) + 1350)
   refine SE.call_seq hone oneIn
     (vs := [oneIn.u, jPtr, bPtr, tPtr, incCntP, incEP, incSdP, incCP, medP,
             a1OffP, a1LenP, a2OffP, a2LenP, poolP, locIdP, gLocP, bfsBase, curP])
@@ -352,7 +352,7 @@ private lemma weProcAll_exit {w : ℕ} {p : Program} {Kinc : ℕ} {s : WeProcess
           [nWall, jPtr, bPtrs, tPtrs, incCntP, incEP, incSdP, incCP, medP,
            a1OffP, a1LenP, a2OffP, a2LenP, poolP, locIdP, gLocP, bfsBase, curP] o.value) := by
   intro nWall incCap
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   dsimp only [weProcAllNames]
   have hcur_blk : (curP ↦ pPos1) * (curP + 1 ↦ s.incTank0 + incU1) ≤ Assn.block curP 2 := by
     have h1 : (curP ↦ pPos1) ≤ Assn.block curP 1 := by
@@ -366,7 +366,7 @@ private lemma weProcAll_exit {w : ℕ} {p : Program} {Kinc : ℕ} {s : WeProcess
     rw [Assn.tank]; exact Assn.mul_le_mul_of_le (we_free_le_block _ _) le_rfl
   sep_apply htank_blk
   sep_apply we_merge2 (a := s.incTank0) (b := s.incTank0 + incU1) (k1 := incU1)
-    (k2 := incCap - incU1) (k3 := incCap) rfl (by omega)
+    (k2 := incCap - incU1) (k3 := incCap) rfl (by wr_omega)
   sep_step -- ret 0
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (Assn.le_iSup_of jPtr (Assn.le_iSup_of bPtrs
@@ -482,28 +482,28 @@ private lemma weProcAll_step_fin {w : ℕ} {p : Program} {Kinc : ℕ} {s : WePro
             18 u).assn ρ)
         Rret) := by
   intro nWall incCap B T
-  have hw1 : 1 < 2 ^ w := by nlinarith only [hQ, h8Q]
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith only [hQ, h8Q]
   dsimp only [weProcAllNames]
   sep_apply (we_encLists_focus bStart s.W_row.branches hu_B).symm
   sep_apply (we_encLists_focus tStart s.W_row.branchTrees hu_T).symm
   sep_apply we_merge2 (a := incTank0) (b := incTank0 + incU1) (k1 := incU1) (k2 := used)
     (k3 := incU1 + used) rfl rfl
-  have hadd_inc : incTank0 + incU1 + used = incTank0 + (incU1 + used) := by omega
-  have hsub_inc : incCap - incU1 - used = incCap - (incU1 + used) := by omega
+  have hadd_inc : incTank0 + incU1 + used = incTank0 + (incU1 + used) := by wr_omega
+  have hsub_inc : incCap - incU1 - used = incCap - (incU1 + used) := by wr_omega
   rw [hadd_inc, hsub_inc]
   sep_run
-  · linarith
+  · wr_linarith
   · intro x hx
     by_cases hxu : x = u
     · subst hxu
       rw [we_getD_lt (by simp [hmedL1]; exact hu), List.getElem_set_self]
       exact hslot
-    · have hxl : x < u := by omega
-      rw [we_getD_lt (by simp [hmedL1]; omega), List.getElem_set_ne (Ne.symm hxu),
-          ← we_getD_lt (by omega : x < meds1.length)]
+    · have hxl : x < u := by wr_omega
+      rw [we_getD_lt (by simp [hmedL1]; wr_omega), List.getElem_set_ne (Ne.symm hxu),
+          ← we_getD_lt (by wr_omega : x < meds1.length)]
       exact branchSlotOk_mono (hprev_ok x hxl) hpGe hpTake'
-        (fun eIdx heIdx h1 => hna1 eIdx heIdx (by omega))
-        (fun eIdx heIdx _ h2 => hna2 eIdx heIdx (by omega))
+        (fun eIdx heIdx h1 => hna1 eIdx heIdx (by wr_omega))
+        (fun eIdx heIdx _ h2 => hna2 eIdx heIdx (by wr_omega))
 
 private lemma weProcAll_entry_cred {Kinc Q Jn rem0 : ℕ} (hQ : 2 ≤ Q) (hrem0 : rem0 ≤ Jn) :
     ((2 * ↑Kinc + 1500) * ↑rem0 + (2 * ↑Kinc + 2950) * (↑(2 * Q * Q) - (↑(0 : ℕ) : ℤ)) + 30) +
@@ -511,16 +511,16 @@ private lemma weProcAll_entry_cred {Kinc Q Jn rem0 : ℕ} (hQ : 2 ≤ Q) (hrem0 
       (↑((2 * Kinc + 1500) * Jn + (4 * Kinc + 6000) * (Q * Q) + 120) : ℤ) := by
   have h1 : (2 * Kinc + 1500) * rem0 ≤ (2 * Kinc + 1500) * Jn := Nat.mul_le_mul_left _ hrem0
   have h2 : (2 * Kinc + 2950) * (2 * Q * Q) = (4 * Kinc + 5900) * (Q * Q) := by ring
-  have h3 : 400 ≤ 100 * (Q * Q) := by nlinarith only [hQ]
+  have h3 : 400 ≤ 100 * (Q * Q) := by wr_nlinarith only [hQ]
   have h4 : (4 * Kinc + 6000) * (Q * Q) = (4 * Kinc + 5900) * (Q * Q) + 100 * (Q * Q) := by ring
   have h5 : 2 * Q * Q = 2 * (Q * Q) := by ring
   have hnat : ((2 * Kinc + 1500) * rem0 + (2 * Kinc + 2950) * (2 * Q * Q) + 30) +
       ((2 * Q * Q) * 9 + 8) + 20 ≤
-      (2 * Kinc + 1500) * Jn + (4 * Kinc + 6000) * (Q * Q) + 120 := by omega
+      (2 * Kinc + 1500) * Jn + (4 * Kinc + 6000) * (Q * Q) + 120 := by wr_omega
   have hZ := Int.ofNat_le.mpr hnat
   simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero] at hZ ⊢
   push_cast at hZ ⊢
-  linarith
+  wr_linarith
 
 private lemma weProcAll_step_cred {Kinc nWall u bLen remU remNext : ℕ}
     (hu : u < nWall) (hrem : remU = bLen + remNext) :
@@ -532,15 +532,15 @@ private lemma weProcAll_step_cred {Kinc nWall u bLen remU remNext : ℕ}
   have h2 : (2 * Kinc + 1500) * (bLen + 1) = (2 * Kinc + 1500) * bLen + (2 * Kinc + 1500) := by
     rw [Nat.mul_add, Nat.mul_one]
   have h3 : (2 * Kinc + 2950) * (nWall - u) = (2 * Kinc + 2950) * (nWall - (u + 1)) + (2 * Kinc + 2950) := by
-    rw [show nWall - u = (nWall - (u + 1)) + 1 by omega, Nat.mul_add, Nat.mul_one]
+    rw [show nWall - u = (nWall - (u + 1)) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
   have hnat : ((2 * Kinc + 1500) * remNext + (2 * Kinc + 2950) * (nWall - (u + 1)) + 30) +
       ((2 * Kinc + 1500) * (bLen + 1) + 1350) + 100 ≤
-      (2 * Kinc + 1500) * remU + (2 * Kinc + 2950) * (nWall - u) + 30 := by omega
+      (2 * Kinc + 1500) * remU + (2 * Kinc + 2950) * (nWall - u) + 30 := by wr_omega
   have hZ := Int.ofNat_le.mpr hnat
-  have hsub1 : ((nWall - (u + 1) : ℕ) : ℤ) = (nWall : ℤ) - ((u : ℤ) + 1) := by omega
-  have hsub0 : ((nWall - u : ℕ) : ℤ) = (nWall : ℤ) - (u : ℤ) := by omega
+  have hsub1 : ((nWall - (u + 1) : ℕ) : ℤ) = (nWall : ℤ) - ((u : ℤ) + 1) := by wr_omega
+  have hsub0 : ((nWall - u : ℕ) : ℤ) = (nWall : ℤ) - (u : ℤ) := by wr_omega
   push_cast [hsub1, hsub0] at hZ ⊢
-  linarith
+  wr_linarith
 
 theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
     (hp : p.procs[f]? = some (weProcessAllBranches oneP))
@@ -550,14 +550,14 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
       (2 * Kinc + 1500) * s.J.n + (4 * Kinc + 6000) * (s.Q * s.Q) + 120) := by
   sep_enter s with hJ hQ hRg hW hrecInv hmedL ha1O ha1L ha2O ha2L hpoolL
     hjFit hgFit hbfsFit hincFit h6nF h8Q hnFit
-  set bStart := s.bStart
-  set tStart := s.tStart
-  set incTank0 := s.incTank0
-  have hw1 : 1 < 2 ^ w := by nlinarith
-  set nWall := 2 * s.Q * s.Q
-  set incCap := 5 * s.J.n + 2 * s.Q * s.Q
+  wr_set bStart := s.bStart
+  wr_set tStart := s.tStart
+  wr_set incTank0 := s.incTank0
+  have hw1 : 1 < 2 ^ w := by wr_nlinarith
+  wr_set nWall := 2 * s.Q * s.Q
+  wr_set incCap := 5 * s.J.n + 2 * s.Q * s.Q
   have hRn : s.R.graph.n = (2 * s.Q) * (2 * s.Q) := by rw [hRg]; rfl
-  have hnWall_le : nWall ≤ s.R.graph.n := by rw [hRn]; dsimp [nWall]; nlinarith
+  have hnWall_le : nWall ≤ s.R.graph.n := by rw [hRn]; dsimp [nWall]; wr_nlinarith
   have hbLen : s.W_row.branches.length = s.R.graph.n := hW.1
   have htLen : s.W_row.branchTrees.length = s.R.graph.n := hW.2.1
   have hsumB_tot : ∑ x ∈ Finset.range nWall, (s.W_row.branches.getD x []).length ≤ s.J.n :=
@@ -570,7 +570,7 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
   have hpref_rem : ∀ u ≤ nWall, prefB u + remB u = prefB nWall := by
     intro u hu
     dsimp only [prefB, remB]
-    have hsplit : nWall = u + (nWall - u) := by omega
+    have hsplit : nWall = u + (nWall - u) := by wr_omega
     conv_rhs => rw [hsplit, Finset.sum_range_add]
   have hremB_step : ∀ u < nWall,
       remB u = (s.W_row.branches.getD u []).length + remB (u + 1) := by
@@ -579,7 +579,7 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
     have h2 := hpref_rem (u + 1) hu
     have h3 : prefB (u + 1) = prefB u + (s.W_row.branches.getD u []).length := by
       dsimp only [prefB]; rw [Finset.sum_range_succ]
-    omega
+    wr_omega
   have h0_blk : (1 : Assn) = Assn.block incTank0 0 := (Assn.block_zero incTank0).symm
   have h0_cur : (curP + 1 ↦ incTank0) = (curP + 1 ↦ incTank0 + 0) := rfl
   have h0_tk : Assn.tank incTank0 incCap = Assn.tank (incTank0 + 0) (incCap - 0) := rfl
@@ -622,20 +622,20 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
   · have hmedL1 := hinv_1; have ha1O1 := hinv_2; have ha1L1 := hinv_3
     have ha2O1 := hinv_4; have ha2L1 := hinv_5; have hpL1 := hinv_6
     have hpPos_bd := hinv_7; have hincU_bd := hinv_8; have hprev_ok := hinv_9
-    set arms1 : WeArmTables := ⟨a1O1, a1L1, a2O1, a2L1, pool1⟩
-    have hu_B : u < s.W_row.branches.length := by omega
-    have hu_T : u < s.W_row.branchTrees.length := by omega
+    wr_set arms1 : WeArmTables := ⟨a1O1, a1L1, a2O1, a2L1, pool1⟩
+    have hu_B : u < s.W_row.branches.length := by wr_omega
+    have hu_T : u < s.W_row.branchTrees.length := by wr_omega
     have hprefB_succ : prefB (u + 1) = prefB u + (s.W_row.branches.getD u []).length := by
       dsimp only [prefB]; rw [Finset.sum_range_succ]
     have hprefT_succ : prefT (u + 1) = prefT u + (s.W_row.branchTrees.getD u []).length := by
       dsimp only [prefT]; rw [Finset.sum_range_succ]
-    have hprefB_le : prefB (u + 1) ≤ s.J.n := rowWitness_sum_branches_le hW (by omega)
-    have hprefT_le : prefT (u + 1) ≤ s.J.n := rowWitness_sum_trees_le hJ hW (by omega)
-    have hincU_le_cap : incU1 ≤ incCap := by dsimp [incCap, nWall] at *; omega
+    have hprefB_le : prefB (u + 1) ≤ s.J.n := rowWitness_sum_branches_le hW (by wr_omega)
+    have hprefT_le : prefT (u + 1) ≤ s.J.n := rowWitness_sum_trees_le hJ hW (by wr_omega)
+    have hincU_le_cap : incU1 ≤ incCap := by dsimp [incCap, nWall] at *; wr_omega
     have hneed_le : (s.W_row.branches.getD u []).length + 1 +
         ((s.W_row.branchTrees.getD u []).length + (s.W_row.branchTrees.getD u []).length) +
         ((s.W_row.branchTrees.getD u []).length + (s.W_row.branchTrees.getD u []).length) ≤
-        incCap - incU1 := by dsimp [incCap, nWall] at *; omega
+        incCap - incU1 := by dsimp [incCap, nWall] at *; wr_omega
     sep_step with hbP_s; simp only [List.getElem_map, List.getElem_range] at hbP_s; subst hbP_s
     sep_step with htP_s; simp only [List.getElem_map, List.getElem_range] at htP_s; subst htP_s
     sep_apply we_encLists_focus bStart s.W_row.branches hu_B
@@ -643,13 +643,13 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
     have hBu_eq : s.W_row.branches[u]'hu_B = s.W_row.branches.getD u [] := (we_getD_lt hu_B).symm
     have hTu_eq : s.W_row.branchTrees[u]'hu_T = s.W_row.branchTrees.getD u [] := (we_getD_lt hu_T).symm
     rw [hBu_eq, hTu_eq]
-    set oneIn : WeProcessBranchInput :=
+    wr_set oneIn : WeProcessBranchInput :=
       ⟨s.J, s.Z, s.R, s.W_row, s.Q, u, s.st, s.joinIds, s.c1Of, s.c2Of,
        meds1, arms1, pPos1, incTank0 + incU1, incCap - incU1⟩
-    have hone_incF : oneIn.incH + oneIn.incRem < 2 ^ w := by dsimp [oneIn]; omega
-    have hone_poolF : oneIn.arms.pool.length < 2 ^ w := by dsimp [oneIn, arms1]; omega
+    have hone_incF : oneIn.incH + oneIn.incRem < 2 ^ w := by dsimp [oneIn]; wr_omega
+    have hone_poolF : oneIn.arms.pool.length < 2 ^ w := by dsimp [oneIn, arms1]; wr_omega
     have hone_poolB : oneIn.poolPos + 6 * (oneIn.W_row.branches.getD oneIn.u []).length ≤ oneIn.arms.pool.length := by
-      dsimp [oneIn, arms1]; omega
+      dsimp [oneIn, arms1]; wr_omega
     refine pa_se_of_prod_eq
       (pa_chunk_call
         (A1 := [Assn.list jPtr s.J.encode])
@@ -684,13 +684,13 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
     have hZ := weProcAll_step_cred (Kinc := Kinc) hhi (hremB_step u hhi)
     refine weProcAll_step_fin hQ h8Q hhi hu_B hu_T hmedL1 hpPos_bd hincU_bd hprefB_succ hprefT_succ
       hprev_ok hused hpGe hpLe ha1O' ha1L' ha2O' ha2L' (hpL'.trans hpL1) hpTake' hna1 hna2 hslot ?_
-    rw [hBu_eq]; dsimp only [nWall] at hZ ⊢; push_cast at hZ ⊢; linarith
+    rw [hBu_eq]; dsimp only [nWall] at hZ ⊢; push_cast at hZ ⊢; wr_linarith
   · exact weProcAll_exit hQ hinv_1 hinv_2 hinv_3 hinv_4 hinv_5 hinv_6
-      (by dsimp only [prefB] at hinv_7; omega)
-      (by dsimp only [incCap, prefB, prefT] at hinv_8 ⊢; omega)
+      (by dsimp only [prefB] at hinv_7; wr_omega)
+      (by dsimp only [incCap, prefB, prefT] at hinv_8 ⊢; wr_omega)
       hinv_9 h8Q (by
         have hnn : (0 : ℤ) ≤ (2 * ↑Kinc + 1500) * ↑(remB nWall) := by positivity
-        rw [sub_self, mul_zero]; linarith)
+        rw [sub_self, mul_zero]; wr_linarith)
   · rw [Assn.block_zero, one_mul]
     refine Assn.credits_le_gc ?_
     have hrem0 : remB 0 ≤ s.J.n := by
@@ -700,6 +700,6 @@ theorem weProcessAllBranches_meets {w : ℕ} {p : Program} {f oneP Kinc : ℕ}
     dsimp only [nWall] at hZ ⊢
     simp only [Nat.sub_zero, Int.ofNat_zero, sub_zero] at hZ ⊢
     push_cast at hZ ⊢
-    linarith only [hZ]
+    wr_linarith only [hZ]
 
 end MinorDecomp

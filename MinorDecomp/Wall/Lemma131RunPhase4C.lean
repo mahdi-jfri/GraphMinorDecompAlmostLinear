@@ -314,20 +314,20 @@ public theorem l131RunPhase4RingsRad_meets {w : ℕ} {p : Program} {f fillRad ri
   sep_enter u with hmL hp2L hoaL hvoL hppL hvo4L hepL hMatch hFits hpWD hrmFits hsh hsigW hrIntW
     hAllC hAllR hcapC hcapP hpM hpP2 hpTr hpVO hp4Post hp4V hp4E hpTrB hpCR hpCC hpDV hpDE hpBuf
   apply r4c_hide_post; intro Q' hQ'
-  set capC := 8 * u.d.h; set capV := u.n + 1
-  set pCR := u.pTrBuf + 4; set pCC := pCR + capC; set pDV := pCC + capC; set pDE := pDV + capV
-  set pRadA := u.pBuf; set pOutC := u.pBuf + 10; set pOutRR := u.pBuf + 12
-  set pCwork := u.pBuf + 16; set pRadBuf := pCwork + u.capCwork
-  have hp2_4 : u.p2W[4]'(by omega) = u.sigma := by rw [← List.getD_eq_getElem]; exact hMatch.1
-  have hv4_2 : u.vOut4[2]'(by omega) = u.rm.pVTW := by rw [← List.getD_eq_getElem]; exact hMatch.2.1
-  have he_2 : u.ePtrs[2]'(by omega) = u.rm.pETW := by rw [← List.getD_eq_getElem]; exact hMatch.2.2.1
-  have hoa_0 : u.outA[0]'(by omega) = u.pTrBuf := by rw [← List.getD_eq_getElem]; exact hMatch.2.2.2.1
+  wr_set capC := 8 * u.d.h; wr_set capV := u.n + 1
+  wr_set pCR := u.pTrBuf + 4; wr_set pCC := pCR + capC; wr_set pDV := pCC + capC; wr_set pDE := pDV + capV
+  wr_set pRadA := u.pBuf; wr_set pOutC := u.pBuf + 10; wr_set pOutRR := u.pBuf + 12
+  wr_set pCwork := u.pBuf + 16; wr_set pRadBuf := pCwork + u.capCwork
+  have hp2_4 : u.p2W[4]'(by wr_omega) = u.sigma := by rw [← List.getD_eq_getElem]; exact hMatch.1
+  have hv4_2 : u.vOut4[2]'(by wr_omega) = u.rm.pVTW := by rw [← List.getD_eq_getElem]; exact hMatch.2.1
+  have he_2 : u.ePtrs[2]'(by wr_omega) = u.rm.pETW := by rw [← List.getD_eq_getElem]; exact hMatch.2.2.1
+  have hoa_0 : u.outA[0]'(by wr_omega) = u.pTrBuf := by rw [← List.getD_eq_getElem]; exact hMatch.2.2.2.1
   have hpCwork_lt : pCwork + u.capCwork < 2 ^ w := by
-    dsimp only [pCwork, l131RunPhase4RingsRadSpace] at hpBuf ⊢; omega
+    dsimp only [pCwork, l131RunPhase4RingsRadSpace] at hpBuf ⊢; wr_omega
   have hpRadBuf_lt : pRadBuf + l131Phase4RadRowsSpace u.mG u.sigma u.capP < 2 ^ w := by
-    dsimp only [pRadBuf, pCwork, l131RunPhase4RingsRadSpace] at hpBuf ⊢; omega
-  have hpRadA_lt : pRadA + 10 < 2 ^ w := by dsimp only [pRadA, l131RunPhase4RingsRadSpace] at hpBuf ⊢; omega
-  have hpOutRR_lt : pOutRR + 4 < 2 ^ w := by dsimp only [pOutRR, l131RunPhase4RingsRadSpace] at hpBuf ⊢; omega
+    dsimp only [pRadBuf, pCwork, l131RunPhase4RingsRadSpace] at hpBuf ⊢; wr_omega
+  have hpRadA_lt : pRadA + 10 < 2 ^ w := by dsimp only [pRadA, l131RunPhase4RingsRadSpace] at hpBuf ⊢; wr_omega
+  have hpOutRR_lt : pOutRR + 4 < 2 ^ w := by dsimp only [pOutRR, l131RunPhase4RingsRadSpace] at hpBuf ⊢; wr_omega
   have hrmV : u.rm.pVTW + u.rm.vToWork.length < 2 ^ w := hrmFits.2.2.1
   have hrmE : u.rm.pETW + u.rm.eToWork.length < 2 ^ w := hrmFits.2.2.2
   have hcapC' : (encodeCycles (L131RingsInput.mk u.pWD u.d u.sigma u.rm.vToWork u.rm.eToWork
@@ -347,10 +347,10 @@ public theorem l131RunPhase4RingsRad_meets {w : ℕ} {p : Program} {f fillRad ri
       Assn.free pCwork u.capCwork * Assn.free pRadBuf (l131Phase4RadRowsSpace u.mG u.sigma u.capP) by
     rw [show l131RunPhase4RingsRadSpace u.mG u.sigma u.capCwork u.capP =
         10 + (2 + (4 + (u.capCwork + l131Phase4RadRowsSpace u.mG u.sigma u.capP))) by
-      dsimp only [l131RunPhase4RingsRadSpace]; omega]
+      dsimp only [l131RunPhase4RingsRadSpace]; wr_omega]
     simp only [free_split_r4c, mul_assoc]
-    have h1 : u.pBuf + 10 + 2 = pOutRR := by omega
-    have h2 : pOutRR + 4 = pCwork := by omega
+    have h1 : u.pBuf + 10 + 2 = pOutRR := by wr_omega
+    have h2 : pOutRR + 4 = pCwork := by wr_omega
     simp only [h1, h2]; rfl)
   sep_apply (show l131RingsRadDescAssn u.pMeta u.pP2 u.pP3Tr u.pVOut u.p4Post u.p4V u.p4E
         u.metaW u.p2W u.outA u.vOut u.postPtrs u.vOut4 u.ePtrs =
@@ -387,12 +387,12 @@ public theorem l131RunPhase4RingsRad_meets {w : ℕ} {p : Program} {f fillRad ri
   (try subst pNext)
   have hEnd : pRadBuf + l131Phase4RadRowsSpace u.mG u.sigma u.capP =
       u.pBuf + l131RunPhase4RingsRadSpace u.mG u.sigma u.capCwork u.capP := by
-    dsimp only [pRadBuf, pCwork, l131RunPhase4RingsRadSpace]; omega
+    dsimp only [pRadBuf, pCwork, l131RunPhase4RingsRadSpace]; wr_omega
   rw [hEnd]
   have hcost : l131RunPhase4RingsRadCost u.mG u.sigma u.d.h u.n ≥
       (liftAllRingsCost u.sigma u.d.h capV + 140) + 240 +
       l131Phase4RadialsRowsCost u.mG u.sigma capV + 180 := by
-    dsimp only [l131RunPhase4RingsRadCost, capV]; omega
+    dsimp only [l131RunPhase4RingsRadCost, capV]; wr_omega
   subst hQ'
   sep_step
 
@@ -458,8 +458,8 @@ public theorem l131WriteHeaderB_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list (hp0 + 12) (List.replicate 4 0) * Assn.list (hp0 + 16) (List.replicate 4 0) *
       Assn.list (hp0 + 20) (List.replicate 3 0) by
     have h1 := free_split_r4c (hp0 + 12) 4 7; have h2 := free_split_r4c (hp0 + 16) 4 3
-    rw [show (11 : ℕ) = 4 + 7 by rfl, h1, show hp0 + 12 + 4 = hp0 + 16 by omega,
-      show (7 : ℕ) = 4 + 3 by rfl, h2, show hp0 + 16 + 4 = hp0 + 20 by omega]
+    rw [show (11 : ℕ) = 4 + 7 by rfl, h1, show hp0 + 12 + 4 = hp0 + 16 by wr_omega,
+      show (7 : ℕ) = 4 + 3 by rfl, h2, show hp0 + 16 + 4 = hp0 + 20 by wr_omega]
     simp only [Assn.free, mul_assoc])
   sep_step; sep_step
   sep_step; sep_step

@@ -144,29 +144,29 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
       t0_old := fun _ => rfl, t2_old := fun _ => rfl, lab_old := fun _ => rfl
       lab_pred := fun _ hP => hP
       sameEdge_old := fun _ _ => Iff.rfl
-      refs := fun _ hik => by omega
-      ref_faceA_val := fun _ hik => by omega
-      ref_chord_val := fun _ hik => by omega
-      chord_not_sameEdge_old := fun _ hik => by omega
-      chords_disjoint := fun _ _ hik => by omega
-      faces_disjoint := fun _ _ hik => by omega
+      refs := fun _ hik => by wr_omega
+      ref_faceA_val := fun _ hik => by wr_omega
+      ref_chord_val := fun _ hik => by wr_omega
+      chord_not_sameEdge_old := fun _ hik => by wr_omega
+      chords_disjoint := fun _ _ hik => by wr_omega
+      faces_disjoint := fun _ _ hik => by wr_omega
       untouched_sameFace := fun _ _ _ => Iff.rfl
       untouched_mem := fun _ _ z hz => ⟨z, rfl, hz⟩
       untouched_appears := fun _ _ _ h => h
       untouched_faceLength := fun _ _ => rfl
-      refs_ne_untouched := fun _ hik => by omega }⟩
+      refs_ne_untouched := fun _ hik => by wr_omega }⟩
   | succ k ih =>
-    obtain ⟨inv⟩ := ih (by omega)
-    have hk : k < cells.length := by omega
+    obtain ⟨inv⟩ := ih (by wr_omega)
+    have hk : k < cells.length := by wr_omega
     by_cases hkc : k = center
     · have hfold_eq : diskRefineFold M₀ cells center (k + 1) = diskRefineFold M₀ cells center k := by
         change (if hk' : k < cells.length then if k = center then diskRefineFold M₀ cells center k else _ else _) = _
         rw [dif_pos hk, if_pos hkc]
-      have hlt_lt : ∀ {i : Fin cells.length}, i.1 < k + 1 → i.1 ≠ center → i.1 < k := fun hik hic => by omega
+      have hlt_lt : ∀ {i : Fin cells.length}, i.1 < k + 1 → i.1 ≠ center → i.1 < k := fun hik hic => by wr_omega
       have hunt_lt : ∀ {u : Fin M₀.F},
           (∀ i : Fin cells.length, i.1 < k + 1 → i.1 ≠ center → ∀ hcf : cells[i].face < M₀.F, ¬ M₀.SameFace ⟨cells[i].face, hcf⟩ u) →
           (∀ i : Fin cells.length, i.1 < k → i.1 ≠ center → ∀ hcf : cells[i].face < M₀.F, ¬ M₀.SameFace ⟨cells[i].face, hcf⟩ u) :=
-        fun h i hi hic => h i (by omega) hic
+        fun h i hi hic => h i (by wr_omega) hic
       rw [hfold_eq]
       exact ⟨{
         hF := inv.hF, valid := inv.valid, euler := inv.euler, isNode_iff := inv.isNode_iff
@@ -186,8 +186,8 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
         untouched_faceLength := fun u hu => inv.untouched_faceLength u (hunt_lt hu)
         refs_ne_untouched := fun i hik hic u hu => inv.refs_ne_untouched i (hlt_lt hik hic) hic u (hunt_lt hu) }⟩
     · -- Refine non-vortex cell `k ≠ center`:
-      set Mk := diskRefineFold M₀ cells center k
-      set ck := cells[k]'hk
+      wr_set Mk := diskRefineFold M₀ cells center k
+      wr_set ck := cells[k]'hk
       have hfold_eq : diskRefineFold M₀ cells center (k + 1) = diskRefineCell Mk ck := by
         show (if hk' : k < cells.length then if k = center then _ else diskRefineCell Mk (cells[k]'hk') else _) = _
         simp only [hk, hkc, ↓reduceDIte, ↓reduceIte]
@@ -203,7 +203,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
       have hk_unt : ∀ i : Fin cells.length, i.1 < k → i.1 ≠ center →
           ∀ hcf : cells[i].face < M₀.F, ¬ M₀.SameFace ⟨cells[i].face, hcf⟩ ⟨ck.face, hfk0⟩ := by
         intro i hik _ hcf
-        exact hdist i ⟨k, hk⟩ (fun h => by have := congrArg Fin.val h; dsimp only at this; omega) hcf hfk0
+        exact hdist i ⟨k, hk⟩ (fun h => by have := congrArg Fin.val h; dsimp only at this; wr_omega) hcf hfk0
       have hfk : ck.face < Mk.F := Nat.lt_of_lt_of_le hfk0 inv.hF
       have happ_k : Mk.AppearsAround ⟨ck.face, hfk⟩ ck.ports :=
         inv.untouched_appears ⟨ck.face, hfk0⟩ hk_unt ck.ports happ_k0
@@ -232,7 +232,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
       let mkRef (i : Fin cells.length) (hik : i.1 < k + 1) (hic : i.1 ≠ center) :
           CellRefinement Mk1.toNodeMap cells[i] :=
         if hlt : i.1 < k then liftRef i hlt hic
-        else (show ck = cells[i] from by simp only [ck, Fin.getElem_fin]; congr 1; omega) ▸ st.ref
+        else (show ck = cells[i] from by simp only [ck, Fin.getElem_fin]; congr 1; wr_omega) ▸ st.ref
       have hcast_faceA : ∀ {c₁ c₂ : Cell} (h : c₁ = c₂) (cr : CellRefinement Mk1.toNodeMap c₁),
           (h ▸ cr).faceA = cr.faceA := fun h _ => by cases h; rfl
       have hcast_faceB : ∀ {c₁ c₂ : Cell} (h : c₁ = c₂) (cr : CellRefinement Mk1.toNodeMap c₁),
@@ -246,7 +246,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
         intro u hu
         have h1 : ∀ i : Fin cells.length, i.1 < k → i.1 ≠ center →
             ∀ hcf : cells[i].face < M₀.F, ¬ M₀.SameFace ⟨cells[i].face, hcf⟩ u :=
-          fun i hik hic => hu i (by omega) hic
+          fun i hik hic => hu i (by wr_omega) hic
         refine ⟨h1, ?_⟩
         rw [inv.untouched_sameFace ⟨ck.face, hfk0⟩ hk_unt u]
         exact hu ⟨k, hk⟩ (Nat.lt_succ_self k) hkc hfk0
@@ -255,7 +255,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
           diskRefineChord Mk.toNodeMap cells (diskRefineBase M₀ cells center) i.1 a b := by
         intro i hik hic a b
         have hF_i : (diskRefineFold M₀ cells center (i.1 + 1)).F ≤ Mk.F :=
-          diskRefineFold_F_mono M₀ cells center (by omega)
+          diskRefineFold_F_mono M₀ cells center (by wr_omega)
         unfold diskRefineChord
         simp only [i.2, ↓reduceDIte]
         by_cases h2 : (cells[i.1]'i.2).ports.length = 2
@@ -269,7 +269,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
             have hfi : (cells[i.1]'i.2).face < (diskRefineFold M₀ cells center i.1).F :=
               Nat.lt_of_lt_of_le (hcells i hic).2.2.choose (diskRefineFold_F_le M₀ cells center i.1).1
             rw [dif_pos ⟨h2, hfi⟩]
-          rw [nodeMapLabTable_getD_lift st.hF st.lab_old (by omega)]
+          rw [nodeMapLabTable_getD_lift st.hF st.lab_old (by wr_omega)]
         · by_cases h3 : (cells[i.1]'i.2).ports.length = 3
           · simp only [h2, h3, ↓reduceIte]
             have hstep_F : diskRefineBase M₀ cells center i.1 + 12 = (diskRefineFold M₀ cells center (i.1 + 1)).F := by
@@ -283,13 +283,13 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
               rw [dif_neg (fun h => h2 h.1), dif_pos ⟨h3, hfi⟩]
             have hl2 : (nodeMapLabTable (diskRefineCell Mk ck).toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 2) 0 =
                 (nodeMapLabTable Mk.toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 2) 0 :=
-              nodeMapLabTable_getD_lift st.hF st.lab_old (by omega)
+              nodeMapLabTable_getD_lift st.hF st.lab_old (by wr_omega)
             have hl6 : (nodeMapLabTable (diskRefineCell Mk ck).toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 6) 0 =
                 (nodeMapLabTable Mk.toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 6) 0 :=
-              nodeMapLabTable_getD_lift st.hF st.lab_old (by omega)
+              nodeMapLabTable_getD_lift st.hF st.lab_old (by wr_omega)
             have hl10 : (nodeMapLabTable (diskRefineCell Mk ck).toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 10) 0 =
                 (nodeMapLabTable Mk.toNodeMap).getD (diskRefineBase M₀ cells center i.1 + 10) 0 :=
-              nodeMapLabTable_getD_lift st.hF st.lab_old (by omega)
+              nodeMapLabTable_getD_lift st.hF st.lab_old (by wr_omega)
             dsimp only [Mk1]
             rw [hl2, hl6, hl10]
             simp only [Nat.reduceEqDiff, ↓reduceIte]
@@ -308,7 +308,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
           dsimp only [mkRef]; split_ifs with hlt
           · exact inv.ref_faceA_val i hlt hic
           · rw [hcast_faceA, st.faceA_val]
-            have hik_fin : i = ⟨k, hk⟩ := Fin.ext (show i.1 = k by omega)
+            have hik_fin : i = ⟨k, hk⟩ := Fin.ext (show i.1 = k by wr_omega)
             subst hik_fin
             unfold diskRefineShrunk diskRefineBase
             simp only [hk, ↓reduceDIte, hkc, ↓reduceIte, ck, Mk]
@@ -316,7 +316,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
           dsimp only [mkRef]; split_ifs with hlt
           · exact (inv.ref_chord_val i hlt hic a ha b hb hab).trans (htab_preserve i hlt hic a b).symm
           · rw [hcast_chord]
-            have hik_fin : i = ⟨k, hk⟩ := Fin.ext (show i.1 = k by omega)
+            have hik_fin : i = ⟨k, hk⟩ := Fin.ext (show i.1 = k by wr_omega)
             subst hik_fin
             have hcv := st.chord_val a ha b hb hab
             rw [hcv]
@@ -325,23 +325,23 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
         chord_not_sameEdge_old := fun i hik hic a ha b hb hab u => by
           dsimp only [mkRef]; split_ifs with hlt
           · rw [← hcast u]; exact (st.sameEdge_old _ _).not.mpr (inv.chord_not_sameEdge_old i hlt hic a ha b hb hab u)
-          · have hik_eq : i.1 = k := by omega
+          · have hik_eq : i.1 = k := by wr_omega
             have hck_eq : cells[i] = ck := by simp only [ck, Fin.getElem_fin, hik_eq]
             rw [hcast_chord, ← hcast u]
             exact st.chord_not_sameEdge_old a (hck_eq ▸ ha) b (hck_eq ▸ hb) hab ⟨u.1, Nat.lt_of_lt_of_le u.2 inv.hF⟩
         chords_disjoint := fun i j hik hic hjk hjc hij a ha b hb hab a' ha' b' hb' hab' => by
           dsimp only [mkRef]; split_ifs with hi hj hj
           · exact (st.sameEdge_old _ _).not.mpr (inv.chords_disjoint i j hi hic hj hjc hij a ha b hb hab a' ha' b' hb' hab')
-          · have hjk_eq : j.1 = k := by omega
+          · have hjk_eq : j.1 = k := by wr_omega
             have hck_eq : cells[j] = ck := by simp only [ck, Fin.getElem_fin, hjk_eq]
             rw [hcast_chord]
             exact fun hse => st.chord_not_sameEdge_old a' (hck_eq ▸ ha') b' (hck_eq ▸ hb') hab'
               ((inv.refs i hi hic).chord a b) hse.symm
-          · have hik_eq : i.1 = k := by omega
+          · have hik_eq : i.1 = k := by wr_omega
             have hck_eq : cells[i] = ck := by simp only [ck, Fin.getElem_fin, hik_eq]
             rw [hcast_chord]
             exact st.chord_not_sameEdge_old a (hck_eq ▸ ha) b (hck_eq ▸ hb) hab ((inv.refs j hj hjc).chord a' b')
-          · exact (hij (Fin.ext (by omega))).elim
+          · exact (hij (Fin.ext (by wr_omega))).elim
         faces_disjoint := fun i j hik hic hjk hjc hij => by
           dsimp only [mkRef]; split_ifs with hi hj hj
           · exact ⟨(st.untouched_sameFace _ hfk (hprev_ne_ck i hi hic).1 _).not.mpr (inv.faces_disjoint i j hi hic hj hjc hij).1,
@@ -356,7 +356,7 @@ private lemma diskRefineFold_spec {M₀ : BaseMap} (hM₀ : M₀.IsValid) (cells
             have hA := st.ref_ne_untouched (inv.refs j hj hjc).faceA hfk (hprev_ne_ck j hj hjc).1
             have hB := st.ref_ne_untouched (inv.refs j hj hjc).faceB hfk (hprev_ne_ck j hj hjc).2
             exact ⟨hA.1, hB.1, hA.2, hB.2⟩
-          · exact (hij (Fin.ext (by omega))).elim
+          · exact (hij (Fin.ext (by wr_omega))).elim
         untouched_sameFace := fun u hu v => by
           obtain ⟨h1, h2'⟩ := hu_prev u hu
           rw [← hcast u, ← hcast v, st.untouched_sameFace _ hfk h2', inv.untouched_sameFace u h1 v]

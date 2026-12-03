@@ -122,8 +122,8 @@ public theorem lcRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
       1 + lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + lcRunStripSpace C_strip idx := rfl
   have hCostDef : lcRunMainStageABCost C_strip idx =
       lcRunCropCost idx.cylEnc.length idx.linkEnc.length + lcRunStripCost C_strip idx + 100 := rfl
-  have hg_w : idx.c + idx.p + 20 < 2 ^ w := by omega
-  have hr0_w : idx.c + 1 < 2 ^ w := by omega
+  have hg_w : idx.c + idx.p + 20 < 2 ^ w := by wr_omega
+  have hr0_w : idx.c + 1 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step
@@ -131,18 +131,18 @@ public theorem lcRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
   have hFree0 : Assn.free hp (lcRunMainStageABSpace C_strip idx + rem) =
       (hp ↦ 0) * Assn.free (hp + 1) (lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + rem1) := by
     have hsum : lcRunMainStageABSpace C_strip idx + rem =
-        1 + (lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + rem1) := by omega
+        1 + (lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + rem1) := by wr_omega
     rw [hsum, Assn.free_add']
     have h1 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list_cons, Assn.list_nil]
     rw [h1]
   sep_apply hFree0
   have hCropFit : hp + 1 + lcRunCropSpace idx.cylEnc.length idx.linkEnc.length + rem1 < 2 ^ w := by
-    omega
-  have hrem1_pos : 0 < rem1 := by omega
+    wr_omega
+  have hrem1_pos : 0 < rem1 := by wr_omega
   sep_step from (idx, inPt, rem1)
   have hhp1_ge : hp + 1 ≤ hp1 := (by assumption : 0 < rem1 → hp + 1 ≤ hp1) hrem1_pos
   have hhp1_le : hp1 ≤ hp + 1 + lcRunCropSpace idx.cylEnc.length idx.linkEnc.length := by assumption
-  have hStripFit : hp1 + lcRunStripSpace C_strip idx + rem < 2 ^ w := by omega
+  have hStripFit : hp1 + lcRunStripSpace C_strip idx + rem < 2 ^ w := by wr_omega
   sep_step from (idx, inPt, crPt, rem)
   have hhp2_ge : hp1 ≤ newHp := (by assumption : 0 < rem → hp1 ≤ newHp) hremPos
   have hhp2_le : newHp ≤ hp1 + lcRunStripSpace C_strip idx := by assumption
@@ -151,7 +151,7 @@ public theorem lcRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
   have hob_eq : outBuf = qOut + (letterCrossCropDet idx).P_crop.encode.length := by assumption
   have hobFull : outBuf + flatBlockOutSpace (letterCrossCropDet idx).S_g.graph.n
       (letterCrossCropDet idx).S_g.graph.m (letterCrossCropDet idx).S_g.sites.length < 2 ^ w := by
-    unfold lcRunStripSpace at hStripFit; dsimp only at hStripFit; omega
+    unfold lcRunStripSpace at hStripFit; dsimp only at hStripFit; wr_omega
   sep_step
   refine SE.ret (v := newHp) (n := 2) ((EvalsTo.reg 13).congr_val rfl) rfl rfl ?_
   dsimp only [lcRunMainStageABSpec]

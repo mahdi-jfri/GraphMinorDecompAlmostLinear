@@ -147,12 +147,12 @@ private lemma flatten_set_nil_add (ls : List (List ℕ)) (k : ℕ) (hk : k < ls.
   | nil => simp at hk
   | cons a rest ih =>
     cases k with
-    | zero => simp [List.getD]; omega
+    | zero => simp [List.getD]; wr_omega
     | succ k' =>
       simp only [List.length_cons] at hk
       simp only [List.set_cons_succ, List.flatten_cons, List.length_append, List.getD_cons_succ]
-      have h := ih k' (by omega)
-      omega
+      have h := ih k' (by wr_omega)
+      wr_omega
 
 private lemma list_sum_distinct_le_flatten (ls : List (List ℕ)) (idxs : List ℕ)
     (hnd : idxs.Nodup) (hlt : ∀ k ∈ idxs, k < ls.length) :
@@ -176,7 +176,7 @@ private lemma list_sum_distinct_le_flatten (ls : List (List ℕ)) (idxs : List �
     rw [hmap] at hrec
     have hset := flatten_set_nil_add ls k hk
     simp only [List.map_cons, List.sum_cons]
-    omega
+    wr_omega
 
 private lemma cylRay_eq_cpw (idx : Lemma107Idx) (k : ℕ) (hk : k < idx.K) :
     (Path.mk ((lhRunSphMain_cylPs idx).getD (9 + 2 * idx.s + k) [])
@@ -199,7 +199,7 @@ private lemma lcCycleArcAvoiding_lens (C : Cycle) (u v : ℕ) (av : List ℕ) :
   dsimp only
   have hu : C.verts.idxOf u ≤ C.verts.length := List.idxOf_le_length
   have hv : C.verts.idxOf v ≤ C.verts.length := List.idxOf_le_length
-  split_ifs <;> simp [List.length_map, List.length_range] <;> omega
+  split_ifs <;> simp [List.length_map, List.length_range] <;> wr_omega
 
 private lemma lcChordPathDet_lens (r1 r2 arc : Path) (a1 f1 a2 f2 : ℕ)
     (h1 : a1 ≤ f1 ∧ f1 < r1.verts.length ∧ f1 ≤ r1.edges.length)
@@ -211,7 +211,7 @@ private lemma lcChordPathDet_lens (r1 r2 arc : Path) (a1 f1 a2 f2 : ℕ)
   unfold lcChordPathDet Path.append Path.reverse Path.subpath
   simp only [List.length_append, List.length_reverse, List.length_tail, List.length_map,
     List.length_range]
-  omega
+  wr_omega
 
 private lemma cpw_w4_edges_le (jIn : LhRunSphChordJoin4WInput)
     (hLegs : ∀ j < 8, jIn.ax.getD j 0 ≤ jIn.fs.getD j 0 ∧
@@ -235,15 +235,15 @@ private lemma cpw_w4_edges_le (jIn : LhRunSphChordJoin4WInput)
       (jIn.rads.getD 4 ⟨[], []⟩).edges.length + (jIn.rads.getD 5 ⟨[], []⟩).edges.length +
       (jIn.rads.getD 6 ⟨[], []⟩).edges.length + (jIn.rads.getD 7 ⟨[], []⟩).edges.length := by
     rcases hR : jIn.rads with _ | ⟨r0, _ | ⟨r1, _ | ⟨r2, _ | ⟨r3, _ | ⟨r4, _ | ⟨r5, _ | ⟨r6, _ | ⟨r7, _ | _⟩⟩⟩⟩⟩⟩⟩⟩ <;>
-      simp_all; omega
-  have hw1 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 2 (by omega)) (hLegs 1 (by omega)) hA1.1
-  have hw2 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 5 (by omega)) (hLegs 3 (by omega)) hA2.1
-  have hw3 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 7 (by omega)) (hLegs 4 (by omega)) hA3.1
-  have hw4 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 0 (by omega)) (hLegs 6 (by omega)) hA4.1
+      simp_all; wr_omega
+  have hw1 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 2 (by wr_omega)) (hLegs 1 (by wr_omega)) hA1.1
+  have hw2 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 5 (by wr_omega)) (hLegs 3 (by wr_omega)) hA2.1
+  have hw3 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 7 (by wr_omega)) (hLegs 4 (by wr_omega)) hA3.1
+  have hw4 := lcChordPathDet_lens _ _ _ _ _ _ _ (hLegs 0 (by wr_omega)) (hLegs 6 (by wr_omega)) hA4.1
   refine ⟨hw1.1, hw2.1, hw3.1, hw4.1, ?_⟩
   dsimp only [lhRunSphChordPathsW4]
   have := hw1.2; have := hw2.2; have := hw3.2; have := hw4.2
-  omega
+  wr_omega
 
 private lemma prepRayOff8_eq_flat (x : LhRunSphPrepRaysInput) :
     lhRunSphPrepRayOff x 8 =
@@ -254,7 +254,7 @@ private lemma prepRayOff8_eq_flat (x : LhRunSphPrepRaysInput) :
   simp only [List.map_cons, List.map_nil, List.take_succ_cons, List.take_zero,
     List.sum_cons, List.sum_nil, List.flatten_cons, List.flatten_nil, List.length_append,
     List.length_nil]
-  omega
+  wr_omega
 
 private lemma idxs18_nodup_lt (g n s r K s0a s0b s1a s1b : ℕ)
     (hg : g + 3 * n + 3 < s) (h4rK : 4 * r ≤ K)
@@ -271,34 +271,34 @@ private lemma idxs18_nodup_lt (g n s r K s0a s0b s1a s1b : ℕ)
     simp only [List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil, or_false, not_or,
       not_false_eq_true, and_true]
     refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_, ?_, ?_⟩,
-      ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> omega
+      ⟨?_, ?_, ?_, ?_⟩, ⟨?_, ?_, ?_⟩, ⟨?_, ?_⟩, ?_⟩ <;> wr_omega
   have hqs_lt : ∀ q ∈ [s0a, s0b, r + s1a, r + s1b, 3 * r - 1 - s0a, 3 * r - 1 - s0b,
       4 * r - 1 - s1a, 4 * r - 1 - s1b], q < K := by
     intro q hq
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
-  set qs := [s0a, s0b, r + s1a, r + s1b, 3 * r - 1 - s0a, 3 * r - 1 - s0b,
+    rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
+  wr_set qs := [s0a, s0b, r + s1a, r + s1b, 3 * r - 1 - s0a, 3 * r - 1 - s0b,
     4 * r - 1 - s1a, 4 * r - 1 - s1b]
   have h1 : (qs.map (fun q => 9 + 2 * s + q)).Nodup :=
-    hqs_nd.map fun a b h => by omega
+    hqs_nd.map fun a b h => by wr_omega
   have h2 : (qs.map (fun q => 9 + 2 * s + K + q)).Nodup :=
-    hqs_nd.map fun a b h => by omega
+    hqs_nd.map fun a b h => by wr_omega
   have h12 : List.Disjoint (qs.map (fun q => 9 + 2 * s + q))
       (qs.map (fun q => 9 + 2 * s + K + q)) := by
     intro x hx1 hx2
     rcases List.mem_map.mp hx1 with ⟨a, ha, rfl⟩
     rcases List.mem_map.mp hx2 with ⟨b, hb, hEq⟩
-    have := hqs_lt a ha; omega
+    have := hqs_lt a ha; wr_omega
   have h01 : ([9 + g + 1 + (3 * n + 2), 9 + s + g + 1 + (3 * n + 2)] : List ℕ).Nodup := by
     simp only [List.nodup_cons, List.nodup_nil, List.mem_cons, List.not_mem_nil, or_false,
       not_false_eq_true, and_true]
-    omega
+    wr_omega
   have h0_12 : List.Disjoint [9 + g + 1 + (3 * n + 2), 9 + s + g + 1 + (3 * n + 2)]
       (qs.map (fun q => 9 + 2 * s + q) ++ qs.map (fun q => 9 + 2 * s + K + q)) := by
     intro x hx1 hx2
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hx1
     simp only [List.mem_append, List.mem_map] at hx2
-    rcases hx1 with rfl | rfl <;> rcases hx2 with ⟨a, _, hEq⟩ | ⟨a, _, hEq⟩ <;> omega
+    rcases hx1 with rfl | rfl <;> rcases hx2 with ⟨a, _, hEq⟩ | ⟨a, _, hEq⟩ <;> wr_omega
   have hnd : ([9 + g + 1 + (3 * n + 2), 9 + s + g + 1 + (3 * n + 2)] ++
       qs.map (fun q => 9 + 2 * s + q) ++ qs.map (fun q => 9 + 2 * s + K + q)).Nodup := by
     rw [List.append_assoc]
@@ -306,10 +306,10 @@ private lemma idxs18_nodup_lt (g n s r K s0a s0b s1a s1b : ℕ)
   refine ⟨hnd, fun k hk => ?_⟩
   simp only [List.mem_append, List.mem_cons, List.not_mem_nil, or_false, List.mem_map] at hk
   rcases hk with ((rfl | rfl) | ⟨a, ha, rfl⟩) | ⟨a, ha, rfl⟩
-  · omega
-  · omega
-  · have := hqs_lt a ha; omega
-  · have := hqs_lt a ha; omega
+  · wr_omega
+  · wr_omega
+  · have := hqs_lt a ha; wr_omega
+  · have := hqs_lt a ha; wr_omega
 
 /-! ## 3. Main Pure Facts Constructor -/
 
@@ -323,12 +323,12 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
   have f := lhRunSphereFacts_of idx hℓ hpre hst
   obtain ⟨H, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set pIn := lhRunSphCPW_prepIn idx st
-  set Ci := lhRunSphPrepRing pIn
-  set rads := lhRunSphPrepRads pIn
+  wr_set su := lhSetup hrun
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set pIn := lhRunSphCPW_prepIn idx st
+  wr_set Ci := lhRunSphPrepRing pIn
+  wr_set rads := lhRunSphPrepRads pIn
   have hn10 : 10 ≤ idx.n := f.hn10
   have h4rK : 4 * idx.r ≤ idx.K := f.h4r_le_K
   have hg_room : cr.ring.g + 3 * idx.n + 3 < idx.s := f.hg_room
@@ -350,15 +350,15 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     rw [lhCr_omMask hrun]; exact markListMask_length _ _
   have hSel0Len : (rc 0).selAll.length = 8 * idx.n := f.hSelAll_len 0
   have hSel1Len : (rc 1).selAll.length = 8 * idx.n := f.hSelAll_len 1
-  have ha_lt : 2 + (3 * idx.n + 2) < 8 * idx.n := by omega
-  have hb_lt : 8 * idx.n - 3 - (3 * idx.n + 2) < 8 * idx.n := by omega
+  have ha_lt : 2 + (3 * idx.n + 2) < 8 * idx.n := by wr_omega
+  have hb_lt : 8 * idx.n - 3 - (3 * idx.n + 2) < 8 * idx.n := by wr_omega
   have hs0a : (rc 0).selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.r := f.hSel_lt 0 _ ha_lt
   have hs0b : (rc 0).selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.r := f.hSel_lt 0 _ hb_lt
   have hs1a : (rc 1).selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.r := f.hSel_lt 1 _ ha_lt
   have hs1b : (rc 1).selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.r := f.hSel_lt 1 _ hb_lt
   -- Cycle agreement
   have hCi_eq : Ci = lhRingAtDet idx cr (3 * idx.n + 2) := by
-    have hlt : cr.ring.g + 1 + (3 * idx.n + 2) < idx.s := by omega
+    have hlt : cr.ring.g + 1 + (3 * idx.n + 2) < idx.s := by wr_omega
     have h1 := cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P
       ⟨cr.ring.g + 1 + (3 * idx.n + 2), hlt⟩
     have h2 := cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -372,7 +372,7 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       simp only [Nat.add_assoc] at h1 h2 ⊢
       rw [h1, h2]
   have hCi_isCyc : Cycle.IsCycleIn idx.S.graph Ci := by
-    have hlt : cr.ring.g + 1 + (3 * idx.n + 2) < idx.s := by omega
+    have hlt : cr.ring.g + 1 + (3 * idx.n + 2) < idx.s := by wr_omega
     rw [hCi_eq]
     have hr_eq : lhRingAtDet idx cr (3 * idx.n + 2) = idx.C ⟨cr.ring.g + 1 + (3 * idx.n + 2), hlt⟩ := by
       unfold lhRingAtDet lhRing; simp [hlt]
@@ -383,8 +383,8 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
   have hCiPos : 0 < Ci.verts.length := hCi_isCyc.1
   have hCiLt : ∀ v ∈ Ci.verts, v < idx.S.graph.n := hCi_isCyc.2.2.2.2.1
   -- 8 radial paths agreement
-  set aS := 2 + (3 * idx.n + 2)
-  set bS := 8 * idx.n - 3 - (3 * idx.n + 2)
+  wr_set aS := 2 + (3 * idx.n + 2)
+  wr_set bS := 8 * idx.n - 3 - (3 * idx.n + 2)
   have hRads_eq : rads =
       [lhRadXDet idx rc 0 aS, lhRadXDet idx rc 0 bS,
        lhRadXDet idx rc 1 aS, lhRadXDet idx rc 1 bS,
@@ -396,10 +396,10 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     have hs1b' : (lhRcD idx st 1).selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.r := hs1b
     dsimp only [rads, pIn, lhRunSphCPW_prepIn, lhRunSphCPW_prepBase]
     simp only [lhRunSphPrepRads, lhRunSphPrepRayIdxs, List.map_cons, List.map_nil]
-    rw [cylRay_eq_cpw idx _ (by omega), cylRay_eq_cpw idx _ (by omega),
-        cylRay_eq_cpw idx _ (by omega), cylRay_eq_cpw idx _ (by omega),
-        cylRay_eq_cpw idx _ (by omega), cylRay_eq_cpw idx _ (by omega),
-        cylRay_eq_cpw idx _ (by omega), cylRay_eq_cpw idx _ (by omega)]
+    rw [cylRay_eq_cpw idx _ (by wr_omega), cylRay_eq_cpw idx _ (by wr_omega),
+        cylRay_eq_cpw idx _ (by wr_omega), cylRay_eq_cpw idx _ (by wr_omega),
+        cylRay_eq_cpw idx _ (by wr_omega), cylRay_eq_cpw idx _ (by wr_omega),
+        cylRay_eq_cpw idx _ (by wr_omega), cylRay_eq_cpw idx _ (by wr_omega)]
     simp only [lhRadXDet, lhRadYDet, lhRayX, lhRayY, lhSelDet, aS, bS, rc,
       Fin.val_zero, Fin.val_one, zero_mul, zero_add, one_mul]
   -- Per-radial contact, cut, and path properties
@@ -425,13 +425,13 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       su.fX_lt φ k
     have hC := su.cyc.hax_C (letterEx idx.n) φ k
     have hp := (H.hP.1 ⟨lhRayX idx.r φ (run.sel φ k),
-      by have := (run.sel φ k).2; have := H.hK; unfold lhRayX; fin_cases φ <;> simp <;> omega⟩).1.1
+      by have := (run.sel φ k).2; have := H.hK; unfold lhRayX; fin_cases φ <;> simp <;> wr_omega⟩).1.1
     have hlen : (lhRadX idx H.hK φ (run.sel φ k)).edges.length + 1 =
         (lhRadX idx H.hK φ (run.sel φ k)).verts.length := hp.2.2.1
     have hvl : ∀ v ∈ (lhRadX idx H.hK φ (run.sel φ k)).verts, v < idx.S.graph.n := hp.2.2.2.1
     rw [hax_eq, hfx_eq, hrad_eq, hring_eq]
-    refine ⟨by omega, hvl, ?_, by omega, by omega, by omega⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    refine ⟨by wr_omega, hvl, ?_, by wr_omega, by wr_omega, by wr_omega⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hC
   have hOneY : ∀ (φ : Fin 2) (k : Fin (8 * idx.n)),
       let rad := lhRadYDet idx rc φ k.1
@@ -455,13 +455,13 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
       su.fY_lt φ k
     have hC := su.cyc.hay_C (letterEx idx.n) φ k
     have hp := (H.hP.1 ⟨lhRayY idx.r φ (run.sel φ k),
-      by have := (run.sel φ k).2; have := H.hK; unfold lhRayY; fin_cases φ <;> simp <;> omega⟩).1.1
+      by have := (run.sel φ k).2; have := H.hK; unfold lhRayY; fin_cases φ <;> simp <;> wr_omega⟩).1.1
     have hlen : (lhRadY idx H.hK φ (run.sel φ k)).edges.length + 1 =
         (lhRadY idx H.hK φ (run.sel φ k)).verts.length := hp.2.2.1
     have hvl : ∀ v ∈ (lhRadY idx H.hK φ (run.sel φ k)).verts, v < idx.S.graph.n := hp.2.2.2.1
     rw [hay_eq, hfy_eq, hrad_eq, hring_eq]
-    refine ⟨by omega, hvl, ?_, by omega, by omega, by omega⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    refine ⟨by wr_omega, hvl, ?_, by wr_omega, by wr_omega, by wr_omega⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hC
   have hX0a := hOneX 0 ⟨aS, ha_lt⟩; have hX0b := hOneX 0 ⟨bS, hb_lt⟩
   have hX1a := hOneX 1 ⟨aS, ha_lt⟩; have hX1b := hOneX 1 ⟨bS, hb_lt⟩
@@ -528,9 +528,9 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
   have hr80 : 80 ≤ idx.r := by
     have h1 := bandStepD_ge_8a Wall.lemma106A Wall.lemma106L idx.p
     have h2 := wall_lemma106A_pos idx.p
-    have hD8 : 8 ≤ wallBandStepD idx.p := by unfold wallBandStepD; omega
+    have hD8 : 8 ≤ wallBandStepD idx.p := by unfold wallBandStepD; wr_omega
     have hmul : 8 * 10 ≤ wallBandStepD idx.p * idx.n := Nat.mul_le_mul hD8 hn10
-    have hhr := H.hr; omega
+    have hhr := H.hr; wr_omega
   have hs0_ne : (rc 0).selAll.getD aS 0 ≠ (rc 0).selAll.getD bS 0 := by
     have h1 : (rc 0).selAll.getD aS 0 = (run.sel 0 ⟨aS, ha_lt⟩).1 := lhSelDet_eq hrun 0 ⟨aS, ha_lt⟩
     have h2 : (rc 0).selAll.getD bS 0 = (run.sel 0 ⟨bS, hb_lt⟩).1 := lhSelDet_eq hrun 0 ⟨bS, hb_lt⟩
@@ -538,7 +538,7 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     intro heq
     have hfin := (su.ext.hsel_mono 0).injective (Fin.ext heq)
     have hval := congrArg Fin.val hfin
-    dsimp only at hval; omega
+    dsimp only at hval; wr_omega
   have hs1_ne : (rc 1).selAll.getD aS 0 ≠ (rc 1).selAll.getD bS 0 := by
     have h1 : (rc 1).selAll.getD aS 0 = (run.sel 1 ⟨aS, ha_lt⟩).1 := lhSelDet_eq hrun 1 ⟨aS, ha_lt⟩
     have h2 : (rc 1).selAll.getD bS 0 = (run.sel 1 ⟨bS, hb_lt⟩).1 := lhSelDet_eq hrun 1 ⟨bS, hb_lt⟩
@@ -546,12 +546,12 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     intro heq
     have hfin := (su.ext.hsel_mono 1).injective (Fin.ext heq)
     have hval := congrArg Fin.val hfin
-    dsimp only at hval; omega
+    dsimp only at hval; wr_omega
   have hRayOff_le_C : 130 + lhRunSphPrepRayOff pIn 8 ≤ idx.cylEnc.length := by
-    set s0a := (rc 0).selAll.getD aS 0
-    set s0b := (rc 0).selAll.getD bS 0
-    set s1a := (rc 1).selAll.getD aS 0
-    set s1b := (rc 1).selAll.getD bS 0
+    wr_set s0a := (rc 0).selAll.getD aS 0
+    wr_set s0b := (rc 0).selAll.getD bS 0
+    wr_set s1a := (rc 1).selAll.getD aS 0
+    wr_set s1b := (rc 1).selAll.getD bS 0
     let qs : List ℕ :=
       [s0a, s0b, idx.r + s1a, idx.r + s1b,
        3 * idx.r - 1 - s0a, 3 * idx.r - 1 - s0b,
@@ -563,7 +563,7 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     obtain ⟨hnd, hlt18'⟩ := idxs18_nodup_lt cr.ring.g idx.n idx.s idx.r idx.K
       s0a s0b s1a s1b hg_room h4rK hs0a hs0b hs1a hs1b hs0_ne hs1_ne
     have hlt18 : ∀ k ∈ idxs18, k < (lhRunSphMain_cylPs idx).length := fun k hk => by
-      have := hlt18' k hk; rw [hCylLen]; omega
+      have := hlt18' k hk; rw [hCylLen]; wr_omega
     have hsum18 := list_sum_distinct_le_flatten (lhRunSphMain_cylPs idx) idxs18 hnd hlt18
     have hsumEq : (idxs18.map fun k => ((lhRunSphMain_cylPs idx).getD k []).length).sum =
         lhRunSphPrepRayOff pIn 8 := by
@@ -572,11 +572,11 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
         s0a, s0b, s1a, s1b, aS, bS, cr, rc]
       simp only [List.map_cons, List.map_nil, List.cons_append, List.nil_append,
         List.take_succ_cons, List.take_zero, List.sum_cons, List.sum_nil]
-      omega
+      wr_omega
     have hencLen : idx.cylEnc.length =
         2 + (lhRunSphMain_cylPs idx).length + (lhRunSphMain_cylPs idx).flatten.length := by
-      rw [← hcylEnc, encParts_length, List.length_flatten]; omega
-    omega
+      rw [← hcylEnc, encParts_length, List.length_flatten]; wr_omega
+    wr_omega
   -- Space and cost bounds
   clear hX0a hX0b hX1a hX1b hY0a hY0b hY1a hY1b hOneX hOneY hRads_eq hCi_eq hCi_isCyc
   have hFlatEq : lhRunSphPrepRayOff pIn 8 =
@@ -616,7 +616,7 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     rcases hW : lhRunSphChordPathsW4 (lhRunSphCPW_joinIn idx st pRayBuf) with ⟨w1, w2, w3, w4⟩
     rw [hW] at hv1 hv2 hv3 hv4 heSum
     dsimp only at hv1 hv2 hv3 hv4 heSum ⊢
-    omega
+    wr_omega
   have hCost_le : ∀ pRayBuf,
       lhRunSphPrepRaysCost pIn +
         lhRunSphContactsCost Ci.verts.length (rads.map Path.verts).flatten.length +
@@ -631,7 +631,7 @@ theorem lhRunSphChordPathsWFacts_of (idx : Lemma107Idx) (hℓ : idx.ℓ = .handl
     rcases hW : lhRunSphChordPathsW4 (lhRunSphCPW_joinIn idx st pRayBuf) with ⟨w1, w2, w3, w4⟩
     rw [hW] at heSum
     dsimp only at heSum ⊢
-    omega
+    wr_omega
   exact ⟨hpCrop0, hRails0, hcylEnc, hCylLen, hn10, hg_room, h4rK, hb0Len, homLen,
     hSel0Len, hSel1Len, ⟨hs0a, hs0b, hs1a, hs1b⟩, hCiNodup, hCiEL, hCiPos, hCiLt,
     hRadPos, hRadLt, hContMem, hLegs, hPathsEq, hRayOff_le_C, hSpace_le, hCost_le⟩

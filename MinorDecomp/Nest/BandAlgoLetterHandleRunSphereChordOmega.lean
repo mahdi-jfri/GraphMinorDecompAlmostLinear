@@ -221,7 +221,7 @@ private lemma free_split_om_co (b nOm l1 l2 l3 l4 : ℕ)
     ← Assn.free_add' (b + nOm) l1 (nOm - l1), Nat.add_sub_of_le hl1,
     ← Assn.free_add' (b + nOm) nOm (nOm + (nOm + (nOm + 4))),
     ← Assn.free_add' b nOm (nOm + (nOm + (nOm + (nOm + 4))))]
-  congr 1; omega
+  congr 1; wr_omega
 
 private lemma free6_split_co (p : ℕ) :
     Assn.free p 6 =
@@ -267,11 +267,11 @@ private lemma block_pack_co (hpOm nOm : ℕ) (Ωc g1 g2 g3 g4 lens : List ℕ)
      Assn.free (pG4 + g4.length) (nOm - g4.length) *
      Assn.list pLens lens) ≤ Assn.block hpOm (5 * nOm + 4) := by
   dsimp only
-  set pG1 := hpOm + nOm
-  set pG2 := pG1 + nOm
-  set pG3 := pG2 + nOm
-  set pG4 := pG3 + nOm
-  set pLens := pG4 + nOm
+  wr_set pG1 := hpOm + nOm
+  wr_set pG2 := pG1 + nOm
+  wr_set pG3 := pG2 + nOm
+  wr_set pG4 := pG3 + nOm
+  wr_set pLens := pG4 + nOm
   have h1 : Assn.list hpOm Ωc ≤ Assn.block hpOm nOm := Assn.list_le_block hOm
   have h2 := list_free_le_block_co pG1 nOm g1 hg1
   have h3 := list_free_le_block_co pG2 nOm g2 hg2
@@ -282,13 +282,13 @@ private lemma block_pack_co (hpOm nOm : ℕ) (Ωc g1 g2 g3 g4 lens : List ℕ)
       Assn.block pG3 nOm * Assn.block pG4 nOm * Assn.block pLens 4 =
       Assn.block hpOm (5 * nOm + 4) := by
     have ha : pG1 = hpOm + nOm := rfl
-    have hb : pG2 = hpOm + (nOm + nOm) := by dsimp only [pG2, pG1]; omega
-    have hc : pG3 = hpOm + (nOm + nOm + nOm) := by dsimp only [pG3, pG2, pG1]; omega
-    have hd : pG4 = hpOm + (nOm + nOm + nOm + nOm) := by dsimp only [pG4, pG3, pG2, pG1]; omega
-    have he : pLens = hpOm + (nOm + nOm + nOm + nOm + nOm) := by dsimp only [pLens, pG4, pG3, pG2, pG1]; omega
+    have hb : pG2 = hpOm + (nOm + nOm) := by dsimp only [pG2, pG1]; wr_omega
+    have hc : pG3 = hpOm + (nOm + nOm + nOm) := by dsimp only [pG3, pG2, pG1]; wr_omega
+    have hd : pG4 = hpOm + (nOm + nOm + nOm + nOm) := by dsimp only [pG4, pG3, pG2, pG1]; wr_omega
+    have he : pLens = hpOm + (nOm + nOm + nOm + nOm + nOm) := by dsimp only [pLens, pG4, pG3, pG2, pG1]; wr_omega
     rw [ha, ← Assn.block_add, hb, ← Assn.block_add, hc, ← Assn.block_add,
       hd, ← Assn.block_add, he, ← Assn.block_add]
-    congr 1; omega
+    congr 1; wr_omega
   calc _ = Assn.list hpOm Ωc *
           (Assn.list pG1 g1 * Assn.free (pG1 + g1.length) (nOm - g1.length)) *
           (Assn.list pG2 g2 * Assn.free (pG2 + g2.length) (nOm - g2.length)) *
@@ -319,15 +319,15 @@ theorem lhRunSphChordOmega_meets {w : ℕ} {p : Program} {fn omegaGapsP : ℕ}
     hpt1, hpt2, hpt3, hpt4, hx1A, hyRA, hx1B, hyRB,
     hpCr, hpR0, hpR1, hpRfA, hpOmG, hpT0A, hpT1A, hhpOm, hpM0, hpM14, hw4⟩
   dsimp only [lhRunSphChordOmegaSpace, lhRunSphChordOmegaCost] at *
-  set shift := Ω_g.idxOf x1A
-  set Ωc := Ω_g.rotate shift
-  set pXB := Ωc.idxOf x1B
-  set pYA := Ωc.idxOf yRA
-  set pYB := Ωc.idxOf yRB
-  set inG1 := lcSlice Ωc nXb0 pXB
-  set inG2 := lcSlice Ωc (pXB + nXb1) pYA
-  set inG3 := lcSlice Ωc (pYA + nYb0) pYB
-  set inG4 := Ωc.drop (pYB + nYb1)
+  wr_set shift := Ω_g.idxOf x1A
+  wr_set Ωc := Ω_g.rotate shift
+  wr_set pXB := Ωc.idxOf x1B
+  wr_set pYA := Ωc.idxOf yRA
+  wr_set pYB := Ωc.idxOf yRB
+  wr_set inG1 := lcSlice Ωc nXb0 pXB
+  wr_set inG2 := lcSlice Ωc (pXB + nXb1) pYA
+  wr_set inG3 := lcSlice Ωc (pYA + nYb0) pYB
+  wr_set inG4 := Ωc.drop (pYB + nYb1)
   have hOmCL : Ωc.length = Ω_g.length := List.length_rotate Ω_g shift
   have hg1Le : inG1.length ≤ Ω_g.length := by simp [inG1, lcSlice, hOmCL]
   have hg2Le : inG2.length ≤ Ω_g.length := by simp [inG2, lcSlice, hOmCL]
@@ -335,15 +335,15 @@ theorem lhRunSphChordOmega_meets {w : ℕ} {p : Program} {fn omegaGapsP : ℕ}
   have hg4Le : inG4.length ≤ Ω_g.length := by simp [inG4, hOmCL]
   have hget : ∀ (L : List ℕ) (i : ℕ) (hi : i < L.length), L[i]'hi = L.getD i 0 :=
     fun L i hi => (List.getD_eq_getElem L 0 hi).symm
-  have hdCr8 : dCr[8]'(by omega) = holeOut.1 := by rw [hget _ _ (by omega), hc8]
-  have hdCr12 : dCr[12]'(by omega) = Ω_g.length := by rw [hget _ _ (by omega), hc12]
-  have hdCr47 : dCr[47]'(by omega) = pOmG := by rw [hget _ _ (by omega), hc47]
-  have hdRf2 : dRfA[2]'(by omega) = pT0A := by rw [hget _ _ (by omega), hrf2]
-  have hdRf3 : dRfA[3]'(by omega) = pT1A := by rw [hget _ _ (by omega), hrf3]
-  have hdR0_5 : dRc0[5]'(by omega) = x1A := by rw [hget _ _ (by omega), hr0_5]
-  have hdR0_7 : dRc0[7]'(by omega) = yRA := by rw [hget _ _ (by omega), hr0_7]
-  have hdR1_5 : dRc1[5]'(by omega) = x1B := by rw [hget _ _ (by omega), hr1_5]
-  have hdR1_7 : dRc1[7]'(by omega) = yRB := by rw [hget _ _ (by omega), hr1_7]
+  have hdCr8 : dCr[8]'(by wr_omega) = holeOut.1 := by rw [hget _ _ (by wr_omega), hc8]
+  have hdCr12 : dCr[12]'(by wr_omega) = Ω_g.length := by rw [hget _ _ (by wr_omega), hc12]
+  have hdCr47 : dCr[47]'(by wr_omega) = pOmG := by rw [hget _ _ (by wr_omega), hc47]
+  have hdRf2 : dRfA[2]'(by wr_omega) = pT0A := by rw [hget _ _ (by wr_omega), hrf2]
+  have hdRf3 : dRfA[3]'(by wr_omega) = pT1A := by rw [hget _ _ (by wr_omega), hrf3]
+  have hdR0_5 : dRc0[5]'(by wr_omega) = x1A := by rw [hget _ _ (by wr_omega), hr0_5]
+  have hdR0_7 : dRc0[7]'(by wr_omega) = yRA := by rw [hget _ _ (by wr_omega), hr0_7]
+  have hdR1_5 : dRc1[5]'(by wr_omega) = x1B := by rw [hget _ _ (by wr_omega), hr1_5]
+  have hdR1_7 : dRc1[7]'(by wr_omega) = yRB := by rw [hget _ _ (by wr_omega), hr1_7]
   -- 13 loads + 5 pointer additions
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
@@ -353,22 +353,22 @@ theorem lhRunSphChordOmega_meets {w : ℕ} {p : Program} {fn omegaGapsP : ℕ}
   sep_apply free_split_om_co hpOm Ω_g.length inG1.length inG2.length inG3.length inG4.length
     hg1Le hg2Le hg3Le hg4Le
   rw [← tab_eq_mapT0_co M_A, ← tab_eq_mapT1_co M_A]
-  have hpG1Eq : pG1 = hpOm + Ω_g.length := by omega
-  have hpG2Eq : pG2 = hpOm + Ω_g.length + Ω_g.length := by omega
-  have hpG3Eq : pG3 = hpOm + Ω_g.length + Ω_g.length + Ω_g.length := by omega
-  have hpG4Eq : pG4 = hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length := by omega
-  have hpLensEq : pLens = hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length := by omega
+  have hpG1Eq : pG1 = hpOm + Ω_g.length := by wr_omega
+  have hpG2Eq : pG2 = hpOm + Ω_g.length + Ω_g.length := by wr_omega
+  have hpG3Eq : pG3 = hpOm + Ω_g.length + Ω_g.length + Ω_g.length := by wr_omega
+  have hpG4Eq : pG4 = hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length := by wr_omega
+  have hpLensEq : pLens = hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length := by wr_omega
   have hnXbA' : nXbA = nXb0 := hnXbA
   have hnYbA' : nYbA = nYb0 := hnYbA
   have hnXbB' : nXbB = nXb1 := hnXbB
   have hnYbB' : nYbB = nYb1 := hnYbB
-  have hpG1W : hpOm + Ω_g.length + inG1.length < 2 ^ w := by omega
-  have hpG2W : hpOm + Ω_g.length + Ω_g.length + inG2.length < 2 ^ w := by omega
-  have hpG3W : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + inG3.length < 2 ^ w := by omega
-  have hpG4W : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + inG4.length < 2 ^ w := by omega
-  have hpLensW : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + 4 < 2 ^ w := by omega
-  have h2OmW : 2 * Ω_g.length < 2 ^ w := by omega
-  have hOmCW : hpOm + Ω_g.length < 2 ^ w := by omega
+  have hpG1W : hpOm + Ω_g.length + inG1.length < 2 ^ w := by wr_omega
+  have hpG2W : hpOm + Ω_g.length + Ω_g.length + inG2.length < 2 ^ w := by wr_omega
+  have hpG3W : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + inG3.length < 2 ^ w := by wr_omega
+  have hpG4W : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + inG4.length < 2 ^ w := by wr_omega
+  have hpLensW : hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + 4 < 2 ^ w := by wr_omega
+  have h2OmW : 2 * Ω_g.length < 2 ^ w := by wr_omega
+  have hOmCW : hpOm + Ω_g.length < 2 ^ w := by wr_omega
   rw [hpG1Eq, hpG2Eq, hpG3Eq, hpG4Eq, hpLensEq, hnXbA', hnYbA', hnXbB', hnYbB']
   sep_step from (⟨Ω_g, x1A, x1B, yRA, yRB, nXb0, nXb1, nYb0, nYb1,
     M_A, M_A.F, holeOut⟩ : HandleOmegaGapsInput)
@@ -403,10 +403,11 @@ theorem lhRunSphChordOmega_meets {w : ℕ} {p : Program} {fn omegaGapsP : ℕ}
     Assn.list (hpOm + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length + Ω_g.length)
       [inG1.length, inG2.length, inG3.length, inG4.length]
   refine SE.ret (v := hpOm + (5 * Ω_g.length + 4)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pCrop, pRect0, pRect1, pRefA, hpOm, pMeta0, pMeta14, junk
   dsimp only [junk]
   sep_entail
+  exact hBlk
 
 end
 

@@ -196,7 +196,7 @@ private noncomputable def doPeelNAuxSpec (w : ℕ) : Spec DoPeelNAuxIn where
 
 private theorem free_split_le_pn (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_pn (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -248,23 +248,23 @@ private theorem peelN_pack_block (p S gL F nF encL : ℕ) (l0 l1 l2 l3 l4 l5 l6 
         (Assn.block (p + 1750 * S) encL * Assn.block (p + 1750 * S + encL) (1001 * S - encL)) *
         Assn.block (p + 2751 * S) (1760 * S) := interleave7_1_pn ..
     _ = Assn.block p (4511 * S) := by
-        rw [block_merge_pn p gL (250 * S - gL) rfl, show gL + (250 * S - gL) = 250 * S by omega,
-          block_merge_pn (p + 250 * S) F (500 * S - F) rfl, show F + (500 * S - F) = 500 * S by omega,
-          block_merge_pn (p + 750 * S) F (250 * S - F) rfl, show F + (250 * S - F) = 250 * S by omega,
-          block_merge_pn (p + 1000 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by omega,
-          block_merge_pn (p + 1250 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by omega,
-          block_merge_pn (p + 1500 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by omega,
+        rw [block_merge_pn p gL (250 * S - gL) rfl, show gL + (250 * S - gL) = 250 * S by wr_omega,
+          block_merge_pn (p + 250 * S) F (500 * S - F) rfl, show F + (500 * S - F) = 500 * S by wr_omega,
+          block_merge_pn (p + 750 * S) F (250 * S - F) rfl, show F + (250 * S - F) = 250 * S by wr_omega,
+          block_merge_pn (p + 1000 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by wr_omega,
+          block_merge_pn (p + 1250 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by wr_omega,
+          block_merge_pn (p + 1500 * S) nF (250 * S - nF) rfl, show nF + (250 * S - nF) = 250 * S by wr_omega,
           block_merge_pn (p + 1750 * S) encL (1001 * S - encL) rfl,
-          show encL + (1001 * S - encL) = 1001 * S by omega,
+          show encL + (1001 * S - encL) = 1001 * S by wr_omega,
           block_merge_pn p (250 * S) (500 * S) rfl,
-          block_merge_pn p (250 * S + 500 * S) (250 * S) (by omega),
-          block_merge_pn p (250 * S + 500 * S + 250 * S) (250 * S) (by omega),
-          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S) (250 * S) (by omega),
-          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S + 250 * S) (250 * S) (by omega),
-          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S + 250 * S + 250 * S) (1001 * S) (by omega),
+          block_merge_pn p (250 * S + 500 * S) (250 * S) (by wr_omega),
+          block_merge_pn p (250 * S + 500 * S + 250 * S) (250 * S) (by wr_omega),
+          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S) (250 * S) (by wr_omega),
+          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S + 250 * S) (250 * S) (by wr_omega),
+          block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S + 250 * S + 250 * S) (1001 * S) (by wr_omega),
           block_merge_pn p (250 * S + 500 * S + 250 * S + 250 * S + 250 * S + 250 * S + 1001 * S)
-            (1760 * S) (by omega)]
-        congr 1; omega
+            (1760 * S) (by wr_omega)]
+        congr 1; wr_omega
 
 private theorem free_split_peelN_pn (p S : ℕ) :
     Assn.free p (4511 * S) =
@@ -273,28 +273,28 @@ private theorem free_split_peelN_pn (p S : ℕ) :
       Assn.free (p + 1250 * S) (250 * S) * Assn.free (p + 1500 * S) (250 * S) *
       Assn.free (p + 1750 * S) (1001 * S) * Assn.free (p + 2751 * S) (1760 * S) := by
   have h1 : 4511 * S = 250 * S + (500 * S + (250 * S + (250 * S +
-      (250 * S + (250 * S + (1001 * S + 1760 * S)))))) := by omega
+      (250 * S + (250 * S + (1001 * S + 1760 * S)))))) := by wr_omega
   conv_lhs => rw [h1]
   repeat rw [Assn.free_add]
-  have e1 : p + 250 * S + 500 * S = p + 750 * S := by omega
-  have e2 : p + 750 * S + 250 * S = p + 1000 * S := by omega
-  have e3 : p + 1000 * S + 250 * S = p + 1250 * S := by omega
-  have e4 : p + 1250 * S + 250 * S = p + 1500 * S := by omega
-  have e5 : p + 1500 * S + 250 * S = p + 1750 * S := by omega
-  have e6 : p + 1750 * S + 1001 * S = p + 2751 * S := by omega
+  have e1 : p + 250 * S + 500 * S = p + 750 * S := by wr_omega
+  have e2 : p + 750 * S + 250 * S = p + 1000 * S := by wr_omega
+  have e3 : p + 1000 * S + 250 * S = p + 1250 * S := by wr_omega
+  have e4 : p + 1250 * S + 250 * S = p + 1500 * S := by wr_omega
+  have e5 : p + 1500 * S + 250 * S = p + 1750 * S := by wr_omega
+  have e6 : p + 1750 * S + 1001 * S = p + 2751 * S := by wr_omega
   rw [e1, e2, e3, e4, e5, e6]; simp only [Assn.free]; ac_rfl
 
 private theorem pn_scr_le_pn (x : LcRunHostPeelNearIn) (S : ℕ)
     (hF : x.A_sph.F ≤ 250 * S) (hCap : x.capGam = 250 * S) :
     lcRunHostPeelNearScrSize x ≤ 1760 * S := by
-  dsimp only [lcRunHostPeelNearScrSize]; omega
+  dsimp only [lcRunHostPeelNearScrSize]; wr_omega
 
 private theorem pn_cost_le_pn (x : LcRunHostPeelNearIn) (S : ℕ)
     (hS : 1 ≤ S) (hF : x.A_sph.F ≤ 250 * S) (hG : x.Γ_top.length ≤ 250 * S) :
     lcRunHostPeelNearCost x + 300 ≤ 350000 * S := by
   dsimp only [lcRunHostPeelNearCost, lcPeelNearMapCost, peelMapSideCost, peelMapScanCost,
     peelMapBuildCost, markCycleFlagsCost, traceSideScanCost, alignCycleBySideCost,
-    collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost]; omega
+    collectKeptFlagsCost, copyPeeledTablesCost, rewirePeelT1Cost]; wr_omega
 
 private theorem doPeelNAux_meets {w : ℕ} {p : Program} {fn peelNearP : ℕ}
     (hproc : p.procs[fn]? = some (lcRunHostDoPeelN peelNearP))
@@ -306,14 +306,14 @@ private theorem doPeelNAux_meets {w : ℕ} {p : Program} {fn peelNearP : ℕ}
     hNearFLe, hNearSideL, hNearOtnL, hDSpL,
     hSp14, hSp15, hSp16, hSp17, hSp35, hSp36, hSp44, hSp67,
     hSpD, hT0W, hT1W, hT2W, hLbW, hGFlW, hGOfW, hhpW, hnW, hw4⟩ := hOk
-  have hSp14' : x.DSp[14]'(by omega) = x.pSphT0 := getElem_eq_getD_pn (by omega) hSp14
-  have hSp15' : x.DSp[15]'(by omega) = x.pSphT1 := getElem_eq_getD_pn (by omega) hSp15
-  have hSp16' : x.DSp[16]'(by omega) = x.pSphT2 := getElem_eq_getD_pn (by omega) hSp16
-  have hSp17' : x.DSp[17]'(by omega) = x.pSphLb := getElem_eq_getD_pn (by omega) hSp17
-  have hSp35' : x.DSp[35]'(by omega) = x.pGamFlat := getElem_eq_getD_pn (by omega) hSp35
-  have hSp36' : x.DSp[36]'(by omega) = x.pGamOffs := getElem_eq_getD_pn (by omega) hSp36
-  have hSp44' : x.DSp[44]'(by omega) = x.pn.fOut := getElem_eq_getD_pn (by omega) hSp44
-  have hSp67' : x.DSp[67]'(by omega) = x.pn.A_sph.F := getElem_eq_getD_pn (by omega) hSp67
+  have hSp14' : x.DSp[14]'(by wr_omega) = x.pSphT0 := getElem_eq_getD_pn (by wr_omega) hSp14
+  have hSp15' : x.DSp[15]'(by wr_omega) = x.pSphT1 := getElem_eq_getD_pn (by wr_omega) hSp15
+  have hSp16' : x.DSp[16]'(by wr_omega) = x.pSphT2 := getElem_eq_getD_pn (by wr_omega) hSp16
+  have hSp17' : x.DSp[17]'(by wr_omega) = x.pSphLb := getElem_eq_getD_pn (by wr_omega) hSp17
+  have hSp35' : x.DSp[35]'(by wr_omega) = x.pGamFlat := getElem_eq_getD_pn (by wr_omega) hSp35
+  have hSp36' : x.DSp[36]'(by wr_omega) = x.pGamOffs := getElem_eq_getD_pn (by wr_omega) hSp36
+  have hSp44' : x.DSp[44]'(by wr_omega) = x.pn.fOut := getElem_eq_getD_pn (by wr_omega) hSp44
+  have hSp67' : x.DSp[67]'(by wr_omega) = x.pn.A_sph.F := getElem_eq_getD_pn (by wr_omega) hSp67
   clear hSp14 hSp15 hSp16 hSp17 hSp35 hSp36 hSp44 hSp67
   sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -324,39 +324,39 @@ private theorem doPeelNAux_meets {w : ℕ} {p : Program} {fn peelNearP : ℕ}
   have hpn_scrLe : lcRunHostPeelNearScrSize x.pn ≤ 1760 * x.S :=
     pn_scr_le_pn x.pn x.S hSphFLe hCapEq
   sep_apply (free_split_peelN_pn (x.hp + 38 + 1757 * x.S) x.S)
-  have eN1 : x.hp + 38 + 1757 * x.S + 250 * x.S = x.hp + 38 + 2007 * x.S := by omega
-  have eN2 : x.hp + 38 + 1757 * x.S + 750 * x.S = x.hp + 38 + 2507 * x.S := by omega
-  have eN3 : x.hp + 38 + 1757 * x.S + 1000 * x.S = x.hp + 38 + 2757 * x.S := by omega
-  have eN4 : x.hp + 38 + 1757 * x.S + 1250 * x.S = x.hp + 38 + 3007 * x.S := by omega
-  have eN5 : x.hp + 38 + 1757 * x.S + 1500 * x.S = x.hp + 38 + 3257 * x.S := by omega
-  have eN6 : x.hp + 38 + 1757 * x.S + 1750 * x.S = x.hp + 38 + 3507 * x.S := by omega
-  have eN7 : x.hp + 38 + 1757 * x.S + 2751 * x.S = x.hp + 38 + 4508 * x.S := by omega
+  have eN1 : x.hp + 38 + 1757 * x.S + 250 * x.S = x.hp + 38 + 2007 * x.S := by wr_omega
+  have eN2 : x.hp + 38 + 1757 * x.S + 750 * x.S = x.hp + 38 + 2507 * x.S := by wr_omega
+  have eN3 : x.hp + 38 + 1757 * x.S + 1000 * x.S = x.hp + 38 + 2757 * x.S := by wr_omega
+  have eN4 : x.hp + 38 + 1757 * x.S + 1250 * x.S = x.hp + 38 + 3007 * x.S := by wr_omega
+  have eN5 : x.hp + 38 + 1757 * x.S + 1500 * x.S = x.hp + 38 + 3257 * x.S := by wr_omega
+  have eN6 : x.hp + 38 + 1757 * x.S + 1750 * x.S = x.hp + 38 + 3507 * x.S := by wr_omega
+  have eN7 : x.hp + 38 + 1757 * x.S + 2751 * x.S = x.hp + 38 + 4508 * x.S := by wr_omega
   rw [eN1, eN2, eN3, eN4, eN5, eN6, eN7]
   sep_apply (free_split_le_pn (x.hp + 38 + 2007 * x.S)
-    (x.pn.A_sph.F + x.pn.A_sph.F) (500 * x.S) (by omega))
+    (x.pn.A_sph.F + x.pn.A_sph.F) (500 * x.S) (by wr_omega))
   sep_apply (free_split_le_pn (x.hp + 38 + 2507 * x.S) x.pn.A_sph.F (250 * x.S) hSphFLe)
   sep_apply (free_split_le_pn (x.hp + 38 + 2757 * x.S) x.pn.A_sph.F (250 * x.S) hSphFLe)
   sep_apply (free_split_le_pn (x.hp + 38 + 3007 * x.S) x.pn.A_sph.F (250 * x.S) hSphFLe)
   sep_apply (free_split_le_pn (x.hp + 38 + 3257 * x.S) x.pn.A_sph.F (250 * x.S) hSphFLe)
-  sep_apply (free_split_le_pn (x.hp + 38 + 3507 * x.S) (1 + 4 * x.pn.A_sph.F) (1001 * x.S) (by omega))
+  sep_apply (free_split_le_pn (x.hp + 38 + 3507 * x.S) (1 + 4 * x.pn.A_sph.F) (1001 * x.S) (by wr_omega))
   sep_apply (free_split_le_pn (x.hp + 38 + 4508 * x.S)
     (lcRunHostPeelNearScrSize x.pn) (1760 * x.S) hpn_scrLe)
   sep_apply (show Assn.free (x.hp + 38 + 1757 * x.S) (250 * x.S) =
       Assn.free (x.hp + 38 + 1757 * x.S) x.pn.capGam by rw [hCapEq])
-  have hTopLt : x.pn.topIdx < x.pn.Γ.length := by omega
-  have hGtCap : x.pn.Γ_top.length ≤ x.pn.capGam := by omega
-  have hGOfW' : x.pGamOffs + (x.pn.Γ.length + 1) < 2 ^ w := by omega
-  have hpF4 : x.pn.A_sph.F + 4 < 2 ^ w := by omega
-  have hpGamW : x.hp + 38 + 1757 * x.S + x.pn.capGam < 2 ^ w := by omega
-  have hpSideW : x.hp + 38 + 2007 * x.S + x.pn.A_sph.F + x.pn.A_sph.F < 2 ^ w := by omega
-  have hpOtnW : x.hp + 38 + 2507 * x.S + x.pn.A_sph.F < 2 ^ w := by omega
-  have hpNT0W : x.hp + 38 + 2757 * x.S + x.pn.A_sph.F < 2 ^ w := by omega
-  have hpNT1W : x.hp + 38 + 3007 * x.S + x.pn.A_sph.F < 2 ^ w := by omega
-  have hpNLbW : x.hp + 38 + 3257 * x.S + x.pn.A_sph.F < 2 ^ w := by omega
-  have hpMetaW : x.hp + 26 + 2 < 2 ^ w := by omega
-  have hpEncW : x.hp + 38 + 3507 * x.S + (1 + 4 * x.pn.A_sph.F) < 2 ^ w := by omega
-  have hpScrW : x.hp + 38 + 4508 * x.S + lcRunHostPeelNearScrSize x.pn < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hTopLt : x.pn.topIdx < x.pn.Γ.length := by wr_omega
+  have hGtCap : x.pn.Γ_top.length ≤ x.pn.capGam := by wr_omega
+  have hGOfW' : x.pGamOffs + (x.pn.Γ.length + 1) < 2 ^ w := by wr_omega
+  have hpF4 : x.pn.A_sph.F + 4 < 2 ^ w := by wr_omega
+  have hpGamW : x.hp + 38 + 1757 * x.S + x.pn.capGam < 2 ^ w := by wr_omega
+  have hpSideW : x.hp + 38 + 2007 * x.S + x.pn.A_sph.F + x.pn.A_sph.F < 2 ^ w := by wr_omega
+  have hpOtnW : x.hp + 38 + 2507 * x.S + x.pn.A_sph.F < 2 ^ w := by wr_omega
+  have hpNT0W : x.hp + 38 + 2757 * x.S + x.pn.A_sph.F < 2 ^ w := by wr_omega
+  have hpNT1W : x.hp + 38 + 3007 * x.S + x.pn.A_sph.F < 2 ^ w := by wr_omega
+  have hpNLbW : x.hp + 38 + 3257 * x.S + x.pn.A_sph.F < 2 ^ w := by wr_omega
+  have hpMetaW : x.hp + 26 + 2 < 2 ^ w := by wr_omega
+  have hpEncW : x.hp + 38 + 3507 * x.S + (1 + 4 * x.pn.A_sph.F) < 2 ^ w := by wr_omega
+  have hpScrW : x.hp + 38 + 4508 * x.S + lcRunHostPeelNearScrSize x.pn < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have h3n : 3 * x.n + 1 = x.pn.topIdx := hTopEq.symm
   have h250 : 250 * x.S = x.pn.capGam := hCapEq.symm
   rw [h3n, h250]
@@ -376,39 +376,39 @@ private theorem doPeelNAux_meets {w : ℕ} {p : Program} {fn peelNearP : ℕ}
   sep_apply (free_le_block_pn (x.hp + 38 + 4508 * x.S + lcRunHostPeelNearScrSize x.pn)
     (1760 * x.S - lcRunHostPeelNearScrSize x.pn))
   have hEL : x.pn.peel.1.encode.length ≤ 1 + 4 * x.pn.A_sph.F := by
-    rw [glueNodeMap_encode_length]; omega
+    rw [glueNodeMap_encode_length]; wr_omega
   sep_apply (show Assn.block (x.hp + 38 + 2007 * x.S + x.pn.A_sph.F) x.pn.A_sph.F *
       Assn.block (x.hp + 38 + 2007 * x.S + (x.pn.A_sph.F + x.pn.A_sph.F))
         (500 * x.S - (x.pn.A_sph.F + x.pn.A_sph.F)) =
       Assn.block (x.hp + 38 + 2007 * x.S + x.pn.A_sph.F) (500 * x.S - x.pn.A_sph.F) by
-    rw [block_merge_pn _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pn _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (x.hp + 38 + 2757 * x.S + x.pn.peel.1.F)
         (x.pn.A_sph.F - x.pn.peel.1.F) *
       Assn.block (x.hp + 38 + 2757 * x.S + x.pn.A_sph.F) (250 * x.S - x.pn.A_sph.F) =
       Assn.block (x.hp + 38 + 2757 * x.S + x.pn.peel.1.F) (250 * x.S - x.pn.peel.1.F) by
-    rw [block_merge_pn _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pn _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (x.hp + 38 + 3007 * x.S + x.pn.peel.1.F)
         (x.pn.A_sph.F - x.pn.peel.1.F) *
       Assn.block (x.hp + 38 + 3007 * x.S + x.pn.A_sph.F) (250 * x.S - x.pn.A_sph.F) =
       Assn.block (x.hp + 38 + 3007 * x.S + x.pn.peel.1.F) (250 * x.S - x.pn.peel.1.F) by
-    rw [block_merge_pn _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pn _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (x.hp + 38 + 3257 * x.S + x.pn.peel.1.F)
         (x.pn.A_sph.F - x.pn.peel.1.F) *
       Assn.block (x.hp + 38 + 3257 * x.S + x.pn.A_sph.F) (250 * x.S - x.pn.A_sph.F) =
       Assn.block (x.hp + 38 + 3257 * x.S + x.pn.peel.1.F) (250 * x.S - x.pn.peel.1.F) by
-    rw [block_merge_pn _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pn _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (x.hp + 38 + 3507 * x.S + x.pn.peel.1.encode.length)
         (1 + 4 * x.pn.A_sph.F - x.pn.peel.1.encode.length) *
       Assn.block (x.hp + 38 + 3507 * x.S + (1 + 4 * x.pn.A_sph.F))
         (1001 * x.S - (1 + 4 * x.pn.A_sph.F)) =
       Assn.block (x.hp + 38 + 3507 * x.S + x.pn.peel.1.encode.length)
         (1001 * x.S - x.pn.peel.1.encode.length) by
-    rw [block_merge_pn _ _ _ (by omega)]; congr 1; omega)
+    rw [block_merge_pn _ _ _ (by wr_omega)]; congr 1; wr_omega)
   sep_apply (show Assn.block (x.hp + 38 + 4508 * x.S) (lcRunHostPeelNearScrSize x.pn) *
       Assn.block (x.hp + 38 + 4508 * x.S + lcRunHostPeelNearScrSize x.pn)
         (1760 * x.S - lcRunHostPeelNearScrSize x.pn) =
       Assn.block (x.hp + 38 + 4508 * x.S) (1760 * x.S) by
-    rw [block_merge_pn _ _ _ rfl]; congr 1; omega)
+    rw [block_merge_pn _ _ _ rfl]; congr 1; wr_omega)
   obtain ⟨junkN, hjEq, hjLe⟩ : ∃ J : Assn,
       (Assn.block (x.hp + 38 + 1757 * x.S + x.pn.Γ_top.length) (250 * x.S - x.pn.Γ_top.length) *
        Assn.block (x.hp + 38 + 2007 * x.S + x.pn.A_sph.F) (500 * x.S - x.pn.A_sph.F) *
@@ -433,7 +433,7 @@ private theorem doPeelNAux_meets {w : ℕ} {p : Program} {fn peelNearP : ℕ}
       (tab x.pn.peel.1.F x.pn.peel.1.t0N) (tab x.pn.peel.1.F x.pn.peel.1.t1N)
       (tab x.pn.peel.1.F x.pn.peel.1.labN) x.pn.peel.1.encode
       rfl hNearSideL hNearOtnL (by simp) (by simp) (by simp) rfl
-      hGtLen hSphFLe hNearFLe (by omega)
+      hGtLen hSphFLe hNearFLe (by wr_omega)
     rw [eN1, eN2, eN3, eN4, eN5, eN6, eN7] at hPack
     exact hPack
   sep_apply hjEq
@@ -476,7 +476,7 @@ private theorem list75_pn_getD
 
 private theorem lcRunHostSize_pos_pn (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem pn_peel_eq_aux (sp : LetterCrossSphereDet) (n capGam : ℕ)
     (hft : sp.fOut < sp.A_sph.F) (hGamL : sp.Γ.length = 3 * n + 2) :
@@ -485,7 +485,7 @@ private theorem pn_peel_eq_aux (sp : LetterCrossSphereDet) (n capGam : ℕ)
       if h : sp.fOut < sp.A_sph.F then
         lcPeelDet sp.A_sph (lcFlagsFin sp.A_sph (sp.Γ.getD (sp.Γ.length - 1) [])) ⟨sp.fOut, h⟩
       else (sp.A_sph, [], [], 0) := by
-  have hsub : sp.Γ.length - 1 = 3 * n + 1 := by omega
+  have hsub : sp.Γ.length - 1 = 3 * n + 1 := by wr_omega
   simp only [LcRunHostPeelNearIn.peel, LcRunHostPeelNearIn.Γ_top, hft, ↓reduceDIte, hsub]
 
 /-- Correctness and linear cost of `lcRunHostDoPeelN`. -/
@@ -501,11 +501,11 @@ public theorem lcRunHostDoPeelN_meets {w : ℕ} {p : Program} {fn peelNearP : �
   obtain ⟨hp, hpre'⟩ := hsp
   simp only [mul_assoc] at hpre'
   obtain ⟨⟨hargs, hFacts, hSpF, hhpW, hnW, hw4⟩, hmem⟩ := Assn.pure_mul_apply.mp hpre'
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
   have hN := hFacts.hNear
   have hfOutLt : sp.fOut < sp.A_sph.F := hN.1
   have hGamLen : sp.Γ.length = 3 * idx.n + 2 := hN.2.2.2.2.1

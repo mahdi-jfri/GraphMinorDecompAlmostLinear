@@ -32,29 +32,29 @@ lemma l107_sph_slice_lab {G : Graph} {n : ℕ} (B : BandSphere G n) :
     ((B.words.drop (partStart B.parts 0 + 1 + 3 * B.M.F)).take B.M.F) =
       nodeMapLabEnc B.M := by
   have hplen := B.sphParts_length
-  have h0 : 0 < B.parts.length := by omega
+  have h0 : 0 < B.parts.length := by wr_omega
   have hF_le : 4 * B.M.F + 1 ≤ B.words.length := B.sph_F_le_words
   have hadd : partStart B.parts 0 + B.M.encode.length ≤ B.words.length := by
     have h := partStart_add_le B.parts h0
     rwa [B.sphParts_getD_map] at h
   have hmlen : B.M.encode.length = 4 * B.M.F + 1 := by
     rw [nodeMap_encode_eq_tables]
-    simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; omega
-  apply List.ext_getElem (by simp [nodeMapLabEnc_length]; omega)
+    simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; wr_omega
+  apply List.ext_getElem (by simp [nodeMapLabEnc_length]; wr_omega)
   intro i h1 _
-  have hi : i < B.M.F := by simp at h1; omega
-  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by omega)]
+  have hi : i < B.M.F := by simp at h1; wr_omega
+  rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ _ (by wr_omega)]
   have h := encParts_getD_part B.parts h0 (j := 1 + 3 * B.M.F + i)
-    (by rw [B.sphParts_getD_map, hmlen]; omega)
-  rw [show partStart B.parts 0 + (1 + 3 * B.M.F + i) = partStart B.parts 0 + 1 + 3 * B.M.F + i by omega] at h
+    (by rw [B.sphParts_getD_map, hmlen]; wr_omega)
+  rw [show partStart B.parts 0 + (1 + 3 * B.M.F + i) = partStart B.parts 0 + 1 + 3 * B.M.F + i by wr_omega] at h
   change (encParts B.parts).getD _ 0 = _
   rw [h, B.sphParts_getD_map, nodeMap_encode_eq_tables,
-    show 1 + 3 * B.M.F + i = (3 * B.M.F + i) + 1 by omega, List.getD_cons_succ]
+    show 1 + 3 * B.M.F + i = (3 * B.M.F + i) + 1 by wr_omega, List.getD_cons_succ]
   have h3 : (mapT0Table B.M.toMap ++ mapT1Table B.M.toMap ++ mapT2Table B.M.toMap).length = 3 * B.M.F := by
-    simp [mapT0Table_length, mapT1Table_length, mapT2Table_length]; omega
+    simp [mapT0Table_length, mapT1Table_length, mapT2Table_length]; wr_omega
   rw [List.append_assoc, List.append_assoc, ← List.append_assoc (mapT0Table B.M.toMap),
     ← List.append_assoc (mapT0Table B.M.toMap ++ mapT1Table B.M.toMap),
-    List.getD_append_right _ _ _ _ (by rw [h3]; omega)]
+    List.getD_append_right _ _ _ _ (by rw [h3]; wr_omega)]
   rw [h3, Nat.add_sub_cancel_left]
   exact List.getD_eq_getElem _ _ (by rw [nodeMapLabEnc_length]; exact hi)
 
@@ -76,14 +76,14 @@ lemma l107_cyl_focus_gEdges {S : Society} {R : Rendition} (T : TracedMap S R)
       Assn.list (cylP + p1 + 2) gFlat *
       Assn.list (cylP + p1 + (2 + 2 * S.graph.m)) ((encParts ps).drop (p1 + (2 + 2 * S.graph.m))) := by
   intro ps gFlat p1
-  have h1 : 1 < ps.length := by rw [cylParts_length]; omega
+  have h1 : 1 < ps.length := by rw [cylParts_length]; wr_omega
   have hge : ps.getD 1 [] = S.graph.encode := cylParts_getD_graph T hR arcChoice hN P
   have hfm : gFlat.length = 2 * S.graph.m := by
     dsimp only [gFlat, Graph.m]
-    induction S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
+    induction S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
   have hglen : S.graph.encode.length = 2 + 2 * S.graph.m := by
     dsimp only [gFlat] at hfm
-    simp only [Graph.encode, encPairs, List.length_cons, hfm]; omega
+    simp only [Graph.encode, encPairs, List.length_cons, hfm]; wr_omega
   have hfoc := assn_list_encParts_focus cylP ps h1
   change Assn.list cylP (encParts ps) = _
   rw [hfoc, hge, hglen]
@@ -106,27 +106,27 @@ lemma l107_cyl_meta_get {S : Society} {R : Rendition} (T : TracedMap S R)
     partStart ps 0 + 2 < cylW.length ∧
     partStart ps 1 + 2 + 2 * S.graph.m ≤ cylW.length := by
   intro ps cylW
-  have h0 : 0 < ps.length := by rw [cylParts_length]; omega
-  have h1 : 1 < ps.length := by rw [cylParts_length]; omega
+  have h0 : 0 < ps.length := by rw [cylParts_length]; wr_omega
+  have h1 : 1 < ps.length := by rw [cylParts_length]; wr_omega
   have hp0 : ps.getD 0 [] = [s, K, R.cells.length] := by simp [ps, cylParts]
   have hp1 : ps.getD 1 [] = S.graph.encode := cylParts_getD_graph T hR arcChoice hN P
   have hfm : (S.graph.edges.flatMap fun p => [p.1, p.2]).length = 2 * S.graph.m := by
-    unfold Graph.m; induction S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
+    unfold Graph.m; induction S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
   have hglen : S.graph.encode.length = 2 + 2 * S.graph.m := by
-    simp only [Graph.encode, encPairs, List.length_cons, hfm]; omega
+    simp only [Graph.encode, encPairs, List.length_cons, hfm]; wr_omega
   have hcw : cylW = encParts ps := rfl
   have hs0 := partStart_add_le ps h0; rw [hp0] at hs0
   have hs1 := partStart_add_le ps h1; rw [hp1, hglen] at hs1
   refine ⟨encParts_getD_start ps (Nat.le_of_lt h0),
     encParts_getD_start ps (Nat.le_of_lt h1), ?_, ?_, ?_, ?_,
-    by rw [hcw]; simp at hs0; omega, by rw [hcw]; omega⟩
+    by rw [hcw]; simp at hs0; wr_omega, by rw [hcw]; wr_omega⟩
   · have h := encParts_getD_part ps h0 (j := 0) (by rw [hp0]; simp)
     rw [hcw, ← Nat.add_zero (partStart ps 0), h, hp0]; rfl
   · have h := encParts_getD_part ps h0 (j := 1) (by rw [hp0]; simp)
     rw [hcw, h, hp0]; rfl
-  · have h := encParts_getD_part ps h1 (j := 0) (by rw [hp1, hglen]; omega)
+  · have h := encParts_getD_part ps h1 (j := 0) (by rw [hp1, hglen]; wr_omega)
     rw [hcw, ← Nat.add_zero (partStart ps 1), h, hp1]; rfl
-  · have h := encParts_getD_part ps h1 (j := 1) (by rw [hp1, hglen]; omega)
+  · have h := encParts_getD_part ps h1 (j := 1) (by rw [hp1, hglen]; wr_omega)
     rw [hcw, h, hp1]; rfl
 
 /-- Parts-only child-cylinder output size bound (no mention of `d.words`). -/
@@ -141,19 +141,19 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
     (hgap : ∀ o, StrictMono (gap o))
     {m q : ℕ} (hmq : m + q = 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (_hA : d.IsAssign m Z₂ side) (o : Fin κ.openings)
-    (chData : (d.sph o).L107SphereChildData m q (by omega)
+    (chData : (d.sph o).L107SphereChildData m q (by wr_omega)
       (setList S.graph.n (d.ctrV m Z₂ side o)) (setList S.graph.m (d.ctrE m Z₂ side o))
       (d.rev o) (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
       (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
       (l107ChildTracedMap (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
         (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
-        ((d.sph o).l107PeelMap m (by omega)) ((d.sph o).l107PeelOuterF m (by omega)).1
-        ⟨(d.sph o).l107PeelCtrPorts m (by omega),
+        ((d.sph o).l107PeelMap m (by wr_omega)) ((d.sph o).l107PeelOuterF m (by wr_omega)).1
+        ⟨(d.sph o).l107PeelCtrPorts m (by wr_omega),
           setList S.graph.n (d.ctrV m Z₂ side o),
           setList S.graph.m (d.ctrE m Z₂ side o),
-          ((d.sph o).l107PeelCenterF m (by omega)).1⟩
-        ((d.sph o).l107PeelOrdCells m (by omega)) ((d.sph o).l107PeelIsInt m (by omega))
-        ((d.sph o).l107PeelOrdCells_face_lt m (by omega)))) :
+          ((d.sph o).l107PeelCenterF m (by wr_omega)).1⟩
+        ((d.sph o).l107PeelOrdCells m (by wr_omega)) ((d.sph o).l107PeelIsInt m (by wr_omega))
+        ((d.sph o).l107PeelOrdCells_face_lt m (by wr_omega)))) :
     let cylLen := (encodeCylinder T hR arcChoice hN P).length
     let sphLen := (d.sph o).words.length
     (encodeCylinder chData.ch.T_c chData.ch.hR_c (fun _ => false) chData.ch.hN_c
@@ -161,13 +161,13 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
       40 * (n + 1) * (cylLen + sphLen + nG o + 1) := by
   intro cylLen sphLen
   let B := d.sph o
-  let hm : m ≤ 3 * n := by omega
+  let hm : m ≤ 3 * n := by wr_omega
   let ps := cylParts chData.ch.T_c chData.ch.hR_c (fun _ => false) chData.ch.hN_c
     (d.childRay hP hmq chData.ch)
   have henc : (encodeCylinder chData.ch.T_c chData.ch.hR_c (fun _ => false) chData.ch.hN_c
       (d.childRay hP hmq chData.ch)).length = ps.length + 2 + (ps.map List.length).sum := by
     unfold encodeCylinder encParts
-    simp [List.length_append, partStarts_length, List.length_flatten, ps]; omega
+    simp [List.length_append, partStarts_length, List.length_flatten, ps]; wr_omega
   rw [henc]
   have hsurv_le : (B.l107PeelSurvKs m).length ≤ B.cells.length := by
     unfold BandSphere.l107PeelSurvKs
@@ -213,19 +213,19 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
             | nil => simp
             | cons c cs ih =>
               simp only [List.flatMap_cons, List.length_append]
-              have hc : c.verts.length ≤ c.encode.length := by simp [Cell.encode, encList]; omega
-              omega
+              have hc : c.verts.length ≤ c.encode.length := by simp [Cell.encode, encList]; wr_omega
+              wr_omega
     have hrend_le : R.encode.length ≤ cylLen := by
       have h := part_length_le_encParts (cylParts T hR arcChoice hN P) (i := 3)
-        (by rw [cylParts_length]; omega)
+        (by rw [cylParts_length]; wr_omega)
       have hp3 : (cylParts T hR arcChoice hN P).getD 3 [] = R.encode := by
         simp [cylParts]
       rwa [hp3] at h
     have hrend_eq : R.encode.length = 4 + 4 * R.map.F + (R.cells.flatMap Cell.encode).length := by
       unfold Rendition.encode
       rw [nodeMap_encode_eq_tables]
-      simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; omega
-    omega
+      simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; wr_omega
+    wr_omega
   have hMcF_le : (B.l107PeelMap m hm).F ≤ B.M.F := B.l107PeelMap_F_le m hm
   have hT_F_le : chData.ch.T_c.map.F ≤ B.M.F + 4 * B.cells.length := by
     rw [chData.hT_map]; unfold l107ChildTracedMap
@@ -236,7 +236,7 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
     dsimp only
     rw [l107ChildRefineList_F, List.length_map]
     change (B.l107PeelMap m hm).F + 4 * (l107ChildBdryKs (B.l107PeelOrdCells m hm).length (B.l107PeelIsInt m hm)).length ≤ _
-    omega
+    wr_omega
   -- Bound each part family of `ps`
   have hps_len : ps.length = 9 + 3 * q + 2 * nG o + (1 + (B.l107PeelSurvKs m).length) := by
     dsimp only [ps]; rw [cylParts_length, chData.hRc_len]
@@ -253,17 +253,17 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
     have h1 : chData.ch.S_c.graph.encode.length ≤ 2 + 2 * S.graph.m := by
       rw [chData.hS_eq]
       have hfm : ∀ ls : List (ℕ × ℕ), (ls.flatMap fun p => [p.1, p.2]).length = 2 * ls.length := by
-        intro ls; induction ls with | nil => simp | cons _ tl ih => simp [ih]; omega
+        intro ls; induction ls with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
       simp only [l107ChildSociety, l107ChildGraph, Graph.encode, encPairs, List.length_cons, hfm,
         List.length_map]
-      have := l107ChildSetList_length_le S.graph.m (d.holeE m Z₂ side o); omega
+      have := l107ChildSetList_length_le S.graph.m (d.holeE m Z₂ side o); wr_omega
     -- Part 2: S_c.sites
     have h2 : chData.ch.S_c.sites.length ≤ sphLen := by
       rw [chData.hS_eq]; simp only [l107ChildSociety, List.length_map]
       have htop_le : B.topList.length ≤ sphLen := by
         have h := part_length_le_encParts B.parts
           (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (BandSphere.top n).1)
-          (by rw [B.sphParts_length]; have := (BandSphere.top n).2; omega)
+          (by rw [B.sphParts_length]; have := (BandSphere.top n).2; wr_omega)
         rw [B.sphParts_getD_Γ] at h
         change B.topList.length ≤ (encParts B.parts).length
         simpa [BandSphere.topList] using h
@@ -283,16 +283,16 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
         · exact B.sph_ports_le_words
         · have h := part_length_le_encParts B.parts
             (i := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1))
-            (by rw [B.sphParts_length]; omega)
-          rw [B.sphParts_getD_Γ ⟨m - 1, by omega⟩] at h
-          change ((B.Γ ⟨m - 1, by omega⟩).map fun c => (B.M.lab c).getD 0).length ≤ (encParts B.parts).length
+            (by rw [B.sphParts_length]; wr_omega)
+          rw [B.sphParts_getD_Γ ⟨m - 1, by wr_omega⟩] at h
+          change ((B.Γ ⟨m - 1, by wr_omega⟩).map fun c => (B.M.lab c).getD 0).length ≤ (encParts B.parts).length
           simpa using h
       let fV := l107ChildVInv (l107ChildSetList S.graph.n (d.holeV m Z₂ side o))
       let fE := l107ChildEInv (l107ChildSetList S.graph.m (d.holeE m Z₂ side o))
       have hctr_c : (Cell.mk ((B.l107PeelCtrPorts m hm).map fV) ((setList S.graph.n (d.ctrV m Z₂ side o)).map fV)
           ((setList S.graph.m (d.ctrE m Z₂ side o)).map fE) (B.l107PeelCenterF m hm).1).encode.length ≤
           4 + sphLen + S.graph.n + S.graph.m := by
-        simp [Cell.encode, encList]; omega
+        simp [Cell.encode, encList]; wr_omega
       have hord_c : (((B.l107PeelOrdCells m hm).map (fun c => (Cell.mk (c.ports.map fV)
           (c.verts.map fV) (c.edges.map fE) c.face))).flatMap Cell.encode).length ≤ sphLen := by
         have hlen_eq : ∀ cs : List Cell, ∀ gV gE,
@@ -320,21 +320,21 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
             (B.cells.flatMap Cell.encode).length := by
           rw [List.length_flatMap]; congr 1
           apply List.ext_getElem (by simp); intro i hi _; simp
-        omega
+        wr_omega
       have hMcF_le' : ((d.sph o).l107PeelMap m hm).F ≤ B.M.F := hMcF_le
       dsimp only [fV, fE, B] at hctr_c hord_c hMcF_le' ⊢
-      omega
+      wr_omega
     -- Part 4: T_c.map.encode
     have h4 : chData.ch.T_c.map.encode.length ≤ 4 * (B.M.F + 4 * B.cells.length) + 1 := by
       rw [nodeMap_encode_eq_tables]
-      simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; omega
+      simp [mapT0Table_length, mapT1Table_length, mapT2Table_length, nodeMapLabEnc_length]; wr_omega
     -- Cycles V and E
     have hringsV : ((List.ofFn fun i : Fin q => (chData.ch.C_c i).verts).map List.length).sum ≤ sphLen := by
       have hsub := sum_ofFn_inj_le (fun i : Fin (3 * n + 2) => (B.D i).verts.length)
-        (fun i : Fin q => (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)))
-        (fun a b hab => Fin.ext (by have := congrArg Fin.val hab; dsimp at this; omega))
+        (fun i : Fin q => (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)))
+        (fun a b hab => Fin.ext (by have := congrArg Fin.val hab; dsimp at this; wr_omega))
       have heq : ((List.ofFn fun i : Fin q => (chData.ch.C_c i).verts).map List.length).sum =
-          (List.ofFn fun i : Fin q => (B.D ⟨m + i.1, by omega⟩).verts.length).sum := by
+          (List.ofFn fun i : Fin q => (B.D ⟨m + i.1, by wr_omega⟩).verts.length).sum := by
         simp only [List.map_ofFn, Function.comp_def]
         congr 1; apply List.ext_getElem (by simp)
         intro i hi _; simp only [List.getElem_ofFn]; rw [chData.ch.hCc_eq ⟨i, by simpa using hi⟩]; simp [pullCycle, B]
@@ -344,10 +344,10 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
       exact hsub.trans hB
     have hringsE : ((List.ofFn fun i : Fin q => (chData.ch.C_c i).edges).map List.length).sum ≤ sphLen := by
       have hsub := sum_ofFn_inj_le (fun i : Fin (3 * n + 2) => (B.D i).edges.length)
-        (fun i : Fin q => (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)))
-        (fun a b hab => Fin.ext (by have := congrArg Fin.val hab; dsimp at this; omega))
+        (fun i : Fin q => (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)))
+        (fun a b hab => Fin.ext (by have := congrArg Fin.val hab; dsimp at this; wr_omega))
       have heq : ((List.ofFn fun i : Fin q => (chData.ch.C_c i).edges).map List.length).sum =
-          (List.ofFn fun i : Fin q => (B.D ⟨m + i.1, by omega⟩).edges.length).sum := by
+          (List.ofFn fun i : Fin q => (B.D ⟨m + i.1, by wr_omega⟩).edges.length).sum := by
         simp only [List.map_ofFn, Function.comp_def]
         congr 1; apply List.ext_getElem (by simp)
         intro i hi _; simp only [List.getElem_ofFn]; rw [chData.ch.hCc_eq ⟨i, by simpa using hi⟩]; simp [pullCycle, B]
@@ -371,14 +371,14 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
               simp only [List.sum_cons]
               have hxy : x ≤ y := hle 0 (by simp) (by simp)
               have htl := ih ys (by simpa using hl) (fun i h1 h2 => hle (i + 1) (by simpa using h1) (by simpa using h2))
-              omega
+              wr_omega
         apply hstep _ _ (by simp)
         intro i h1 _
         have hi : i < nG o := by simpa using h1
         simp only [List.getElem_ofFn]
         rw [d.childRay_verts_eq hP hmq chData ⟨i, hi⟩]
         simp only [List.length_map]
-        have := d.seg_bounds hP hm o ⟨i, hi⟩; simp; omega
+        have := d.seg_bounds hP hm o ⟨i, hi⟩; simp; wr_omega
       exact hle.trans (BandSphereData.cylEnc_sum_rayVerts_le (T := T) (hR := hR)
         (arcChoice := arcChoice) (hN := hN) (P := P) (gap := gap) o (hgap o))
     have hraysE : ((List.ofFn fun k : Fin (nG o) => (d.childRay hP hmq chData.ch k).edges).map List.length).sum ≤ cylLen := by
@@ -396,7 +396,7 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
               simp only [List.sum_cons]
               have hxy : x ≤ y := hle 0 (by simp) (by simp)
               have htl := ih ys (by simpa using hl) (fun i h1 h2 => hle (i + 1) (by simpa using h1) (by simpa using h2))
-              omega
+              wr_omega
         apply hstep _ _ (by simp)
         intro i h1 _
         have hi : i < nG o := by simpa using h1
@@ -429,23 +429,23 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
       simp only [Function.comp_def]
       have hsum_eq : (∑ i : Fin chData.ch.R_c.cells.length, (chData.ch.T_c.chordWords i).length) =
           ∑ j : Fin (B.l107PeelOrdCells m hm).length,
-            (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; omega⟩).length := by
+            (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; wr_omega⟩).length := by
         have hlen : chData.ch.R_c.cells.length = 1 + (B.l107PeelSurvKs m).length := chData.hRc_len
         have hordL : (B.l107PeelOrdCells m hm).length = (B.l107PeelSurvKs m).length :=
           B.l107PeelOrdCells_length m hm
-        have h0 : 0 < chData.ch.R_c.cells.length := by omega
+        have h0 : 0 < chData.ch.R_c.cells.length := by wr_omega
         have hsplit : ∀ (N : ℕ) (f : Fin (N + 1) → ℕ),
-            (∑ i : Fin (N + 1), f i) = f ⟨0, by omega⟩ + ∑ j : Fin N, f ⟨j.1 + 1, by omega⟩ := by
+            (∑ i : Fin (N + 1), f i) = f ⟨0, by wr_omega⟩ + ∑ j : Fin N, f ⟨j.1 + 1, by wr_omega⟩ := by
           intro N f; rw [Fin.sum_univ_succ]; rfl
         have hrew : ∀ (N1 N2 : ℕ) (hN12 : N1 = N2) (f : Fin N1 → ℕ),
             (∑ i : Fin N1, f i) = ∑ i : Fin N2, f ⟨i.1, hN12 ▸ i.2⟩ := by
           rintro _ _ rfl _; rfl
-        rw [hrew _ ((B.l107PeelOrdCells m hm).length + 1) (by omega), hsplit]
+        rw [hrew _ ((B.l107PeelOrdCells m hm).length + 1) (by wr_omega), hsplit]
         have hz := chData.hchord_zero h0
         simp [hz]
       rw [hsum_eq]
       have hbound : ∀ j : Fin (B.l107PeelOrdCells m hm).length,
-          (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; omega⟩).length ≤
+          (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; wr_omega⟩).length ≤
           (B.refWords ((B.l107PeelSurvKs m)[j.1]'(by simpa [BandSphere.l107PeelOrdCells_length] using j.2))).length + 4 := by
         intro j
         cases hbi : B.l107PeelIsInt m hm j with
@@ -453,12 +453,12 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
           rw [chData.hchord_int j hbi]
           simp only [l107ChildIntChordWords, BandSphere.refWords, List.length_append, List.length_cons,
             List.length_nil, List.length_flatMap, List.length_map]
-          dsimp only [B]; omega
+          dsimp only [B]; wr_omega
         | false =>
           rw [chData.hchord_bdry j hbi]
           simp [l107ChildBdryChordWords]
       have h1 : (∑ j : Fin (B.l107PeelOrdCells m hm).length,
-          (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; omega⟩).length) ≤
+          (chData.ch.T_c.chordWords ⟨j.1 + 1, by rw [chData.hRc_len, ← B.l107PeelOrdCells_length m hm]; wr_omega⟩).length) ≤
           (∑ j : Fin (B.l107PeelOrdCells m hm).length,
             (B.refWords ((B.l107PeelSurvKs m)[j.1]'(by simpa [BandSphere.l107PeelOrdCells_length] using j.2))).length) +
           4 * B.cells.length := by
@@ -472,7 +472,7 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
           _ ≤ _ := by
             have hordL : (B.l107PeelOrdCells m hm).length = (B.l107PeelSurvKs m).length :=
               B.l107PeelOrdCells_length m hm
-            omega
+            wr_omega
       have h2 : (∑ j : Fin (B.l107PeelOrdCells m hm).length,
             (B.refWords ((B.l107PeelSurvKs m)[j.1]'(by simpa [BandSphere.l107PeelOrdCells_length] using j.2))).length) ≤
           sphLen := by
@@ -485,17 +485,17 @@ theorem l107ChildCyl_length_le_parts {D : ℕ → ℕ} {p n : ℕ} {S : Society}
         have hB := B.sph_refs_sum_le_words
         simp only [List.map_ofFn, Function.comp_def] at hB
         exact hsub.trans hB
-      omega
+      wr_omega
     have hRcL : chData.ch.R_c.cells.length = 1 + (B.l107PeelSurvKs m).length := chData.hRc_len
-    omega
+    wr_omega
   have hqS : q * S.graph.m ≤ 3 * (n * cylLen) := by
-    have h1 : q * S.graph.m ≤ (3 * n) * cylLen := Nat.mul_le_mul (by omega) (by omega)
+    have h1 : q * S.graph.m ≤ (3 * n) * cylLen := Nat.mul_le_mul (by wr_omega) (by wr_omega)
     have h2 : (3 * n) * cylLen = 3 * (n * cylLen) := by ring
-    omega
+    wr_omega
   have hmul : 40 * (n + 1) * (cylLen + sphLen + nG o + 1) =
       40 * (n * cylLen) + 40 * cylLen + 40 * (n * sphLen) + 40 * sphLen +
       40 * (n * nG o) + 40 * nG o + 40 * n + 40 := by ring
-  omega
+  wr_omega
 
 end
 

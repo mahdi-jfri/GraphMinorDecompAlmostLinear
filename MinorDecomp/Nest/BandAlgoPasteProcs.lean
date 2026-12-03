@@ -49,12 +49,12 @@ theorem band_tab_subOne_t0 (M : Map) (x : Fin M.F) (cap : ℕ) :
   simp only [Function.update_apply]
   by_cases h : z < M.F
   · rw [ite_eq_left h]
-    simp only [show z ≠ M.F + 3 by omega, show z ≠ M.F + 2 by omega, show z ≠ M.F + 1 by omega,
-      show z ≠ M.F by omega, ite_false]
+    simp only [show z ≠ M.F + 3 by wr_omega, show z ≠ M.F + 2 by wr_omega, show z ≠ M.F + 1 by wr_omega,
+      show z ≠ M.F by wr_omega, ite_false]
   · rw [ite_eq_right h]
-    simp only [show z ≠ x.1 by omega, show z ≠ (M.t0 x).1 by omega,
-      show z ≠ (M.t2 x).1 by omega, show z ≠ (M.t0 (M.t2 x)).1 by omega, ite_false]
-    split_ifs <;> first | rfl | omega | (rw [surf_t0N_of_le _ (by omega)])
+    simp only [show z ≠ x.1 by wr_omega, show z ≠ (M.t0 x).1 by wr_omega,
+      show z ≠ (M.t2 x).1 by wr_omega, show z ≠ (M.t0 (M.t2 x)).1 by wr_omega, ite_false]
+    split_ifs <;> first | rfl | wr_omega | (rw [surf_t0N_of_le _ (by wr_omega)])
 
 theorem band_tab_subOne_t1 (M : Map) (x : Fin M.F) (cap : ℕ) :
     ((((tab cap M.t1N).set M.F (M.F + 1)).set (M.F + 1) M.F).set (M.F + 2) (M.F + 3)).set
@@ -64,7 +64,7 @@ theorem band_tab_subOne_t1 (M : Map) (x : Fin M.F) (cap : ℕ) :
   intro z _
   rw [subdivideEdge_t1N]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_t1N_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_t1N_of_le _ (by wr_omega)])
 
 theorem band_tab_subOne_t2 (M : Map) (x : Fin M.F) (cap : ℕ) :
     ((((tab cap M.t2N).set M.F (M.F + 2)).set (M.F + 1) (M.F + 3)).set (M.F + 2) M.F).set
@@ -74,7 +74,7 @@ theorem band_tab_subOne_t2 (M : Map) (x : Fin M.F) (cap : ℕ) :
   intro z _
   rw [subdivideEdge_t2N]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_t2N_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_t2N_of_le _ (by wr_omega)])
 
 theorem band_tab_subOne_lab (M : NodeMap) (x : Fin M.F) (v cap : ℕ) :
     ((((tab cap M.labN).set M.F (v + 1)).set (M.F + 1) (v + 1)).set (M.F + 2) (v + 1)).set
@@ -84,17 +84,17 @@ theorem band_tab_subOne_lab (M : NodeMap) (x : Fin M.F) (v cap : ℕ) :
   intro z _
   rw [subdivideEdge_labN]
   simp only [Function.update_apply]
-  split_ifs <;> first | rfl | omega | (rw [surf_labN_of_le _ (by omega)])
+  split_ifs <;> first | rfl | wr_omega | (rw [surf_labN_of_le _ (by wr_omega)])
 
 theorem subdivideEdgeSeq_append_singleton (M : NodeMap) (x : Fin M.F) (vs : List ℕ) (v : ℕ) :
     M.subdivideEdgeSeq x (vs ++ [v]) =
       (M.subdivideEdgeSeq x vs).subdivideEdge
-        ⟨x.1, by rw [subdivideEdgeSeq_F]; omega⟩ (some v) := by
+        ⟨x.1, by rw [subdivideEdgeSeq_F]; wr_omega⟩ (some v) := by
   induction vs generalizing M with
   | nil => rfl
   | cons u rest ih =>
     simp only [List.cons_append, NodeMap.subdivideEdgeSeq]
-    exact ih (M.subdivideEdge x (some u)) ⟨x.1, by change x.1 < M.F + 4; omega⟩
+    exact ih (M.subdivideEdge x (some u)) ⟨x.1, by change x.1 < M.F + 4; wr_omega⟩
 
 end
 
@@ -201,40 +201,40 @@ public theorem bandSubdivideEdge_meets {w : ℕ} {p : Program} {f subOne : ℕ}
     (hsub : Meets w p subOne ((bandSubdivideOneSpec w).withCost fun _ _ => 220)) :
     Meets w p f ((bandSubdivideEdgeSpec w).withCost fun x _ => 280 * x.2.2.2.2.2 + 30) := by
   sep_enter ⟨M, cap, x, flatL, off, len⟩ with hoff hcap hw hflat hvals
-  set vs := (flatL.drop off).take len with hvs
-  have hvslen : vs.length = len := by simp [hvs]; omega
+  wr_set vs := (flatL.drop off).take len with hvs
+  have hvslen : vs.length = len := by simp [hvs]; wr_omega
   let subAt (j : ℕ) : NodeMap := M.subdivideEdgeSeq x (vs.reverse.take j)
   have hsubAt0 : subAt 0 = M := rfl
   have hsubAtF : ∀ j ≤ len, (subAt j).F = M.F + 4 * j := fun j hj => by
-    simp [subAt, subdivideEdgeSeq_F, hvslen]; omega
+    simp [subAt, subdivideEdgeSeq_F, hvslen]; wr_omega
   sep_for (fun j (st : ℕ × ℕ) =>
     ⟨[t0, t1, t2, lb, x.1, flat, off, len, (subAt j).F, j, st.1, st.2],
      j ≤ len, 260 * (len - j) + 5,
      [Assn.list t0 (tab cap (subAt j).t0N), Assn.list t1 (tab cap (subAt j).t1N),
       Assn.list t2 (tab cap (subAt j).t2N), Assn.list lb (tab cap (subAt j).labN),
       Assn.list flat flatL]⟩) with ⟨idx0, v0⟩
-  · have hjlt : j < len := by omega
-    have hidx_lt : off + len - 1 - j < flatL.length := by omega
-    have hFj := hsubAtF j (by omega)
-    have hFj1 := hsubAtF (j + 1) (by omega)
-    have hrev_idx : j < vs.reverse.length := by simp [hvslen]; omega
+  · have hjlt : j < len := by wr_omega
+    have hidx_lt : off + len - 1 - j < flatL.length := by wr_omega
+    have hFj := hsubAtF j (by wr_omega)
+    have hFj1 := hsubAtF (j + 1) (by wr_omega)
+    have hrev_idx : j < vs.reverse.length := by simp [hvslen]; wr_omega
     have hrev_get : vs.reverse[j]'hrev_idx = flatL[off + len - 1 - j]'hidx_lt := by
       rw [List.getElem_reverse]
       have hlen_td : ((flatL.drop off).take len).length = len := hvslen
       simp only [hvs, List.getElem_take, List.getElem_drop]
-      congr 1; omega
+      congr 1; wr_omega
     have hv_mem : flatL[off + len - 1 - j]'hidx_lt ∈ vs := by
       rw [← hrev_get]; exact List.mem_reverse.mp (List.getElem_mem hrev_idx)
     have hv_lt : flatL[off + len - 1 - j]'hidx_lt + 1 < 2 ^ w := hvals _ hv_mem
     have hstep : subAt (j + 1) =
-        (subAt j).subdivideEdge ⟨x.1, by rw [hFj]; omega⟩
+        (subAt j).subdivideEdge ⟨x.1, by rw [hFj]; wr_omega⟩
           (some (flatL[off + len - 1 - j]'hidx_lt)) := by
       change M.subdivideEdgeSeq x (vs.reverse.take (j + 1)) = _
       rw [List.take_succ_eq_append_getElem hrev_idx, hrev_get]
       exact subdivideEdgeSeq_append_singleton M x (vs.reverse.take j) _
     sep_step
     sep_step
-    sep_step from ⟨subAt j, cap, ⟨x.1, by rw [hFj]; omega⟩, flatL[off + len - 1 - j]'hidx_lt⟩
+    sep_step from ⟨subAt j, cap, ⟨x.1, by rw [hFj]; wr_omega⟩, flatL[off + len - 1 - j]'hidx_lt⟩
   · have hfin : subAt len = M.subdivideEdgeList x vs := by
       change M.subdivideEdgeSeq x (vs.reverse.take len) = M.subdivideEdgeSeq x vs.reverse
       rw [List.take_of_length_le (by simp [hvslen])]
@@ -368,7 +368,7 @@ public theorem bandInitBase_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list t2 (tab cap fun u => if u < 4 * e then M0.t2N u else 0),
       Assn.list lb (tab cap fun u => if u < 0 then M0.labN u else 0)]⟩)
     with ⟨z0, F00, u0, v10, cls0, cv0⟩
-  · have hel : e < E0 := by omega
+  · have hel : e < E0 := by wr_omega
     obtain ⟨h00, h01, h02, h03⟩ := ht0c e hel
     obtain ⟨h20, h21, h22, h23⟩ := ht2c e hel
     have hset0 : ((((tab cap fun u => if u < 4 * e then M0.t0N u else 0).set (4 * e) (4 * e + 1)).set
@@ -377,25 +377,25 @@ public theorem bandInitBase_meets {w : ℕ} {p : Program} {f : ℕ}
       simp only [surf_tab_set]
       refine surf_tab_congr fun u _ => ?_
       simp only [Function.update_apply]
-      split_ifs <;> first | rfl | omega | (subst_vars; change _ = M.t0N _; omega)
+      split_ifs <;> first | rfl | wr_omega | (subst_vars; change _ = M.t0N _; wr_omega)
     have hset2 : ((((tab cap fun u => if u < 4 * e then M0.t2N u else 0).set (4 * e) (4 * e + 2)).set
         (4 * e + 1) (4 * e + 3)).set (4 * e + 2) (4 * e)).set (4 * e + 3) (4 * e + 1) =
         tab cap fun u => if u < 4 * (e + 1) then M0.t2N u else 0 := by
       simp only [surf_tab_set]
       refine surf_tab_congr fun u _ => ?_
       simp only [Function.update_apply]
-      split_ifs <;> first | rfl | omega | (subst_vars; change _ = M.t2N _; omega)
+      split_ifs <;> first | rfl | wr_omega | (subst_vars; change _ = M.t2N _; wr_omega)
     sep_run
   · have ht0_fin : (tab cap fun u => if u < 4 * E0 then M0.t0N u else 0) = tab cap M0.t0N :=
       surf_tab_congr fun u _ => by
         split_ifs with hu
         · rfl
-        · exact (surf_t0N_of_le M0.toMap (by omega)).symm
+        · exact (surf_t0N_of_le M0.toMap (by wr_omega)).symm
     have ht2_fin : (tab cap fun u => if u < 4 * E0 then M0.t2N u else 0) = tab cap M0.t2N :=
       surf_tab_congr fun u _ => by
         split_ifs with hu
         · rfl
-        · exact (surf_t2N_of_le M0.toMap (by omega)).symm
+        · exact (surf_t2N_of_le M0.toMap (by wr_omega)).symm
     rw [ht0_fin, ht2_fin]
     sep_step
     sep_for (fun u (st : ℕ × ℕ × ℕ) =>
@@ -406,39 +406,39 @@ public theorem bandInitBase_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list t1 (tab cap fun k => if k < u then M0.t1N k else 0),
         Assn.list t2 (tab cap M0.t2N),
         Assn.list lb (tab cap fun k => if k < u then M0.labN k else 0)]⟩) with ⟨v10, cls0, cv0⟩
-    · have hu : u < 4 * E0 := by omega
-      have ht1u : t1L[u]'(by omega) = M0.t1N u := by
+    · have hu : u < 4 * E0 := by wr_omega
+      have ht1u : t1L[u]'(by wr_omega) = M0.t1N u := by
         have := ht1eq u hu
-        rw [List.getD_eq_getElem _ _ (by omega)] at this
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at this
         exact this
-      have hclsu : vClsL[u]'(by omega) < cornersL.length := by
+      have hclsu : vClsL[u]'(by wr_omega) < cornersL.length := by
         have := hvlt u hu
-        rwa [List.getD_eq_getElem _ _ (by omega)] at this
-      have hcv_lt : cornersL[vClsL[u]'(by omega)]'hclsu + 1 < 2 ^ w :=
+        rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
+      have hcv_lt : cornersL[vClsL[u]'(by wr_omega)]'hclsu + 1 < 2 ^ w :=
         hclt _ (List.getElem_mem hclsu)
-      have hlabu : cornersL[vClsL[u]'(by omega)]'hclsu + 1 = M0.labN u := by
-        have huM : u < M0.F := by omega
+      have hlabu : cornersL[vClsL[u]'(by wr_omega)]'hclsu + 1 = M0.labN u := by
+        have huM : u < M0.F := by wr_omega
         simp only [NodeMap.labN, huM, dite_true, M0, mkBaseNodeMapDet, labCode]
-        rw [List.getD_eq_getElem vClsL 0 (by omega), List.getD_eq_getElem cornersL 0 hclsu]
+        rw [List.getD_eq_getElem vClsL 0 (by wr_omega), List.getD_eq_getElem cornersL 0 hclsu]
       have hset1 : (tab cap fun k => if k < u then M0.t1N k else 0).set u (M0.t1N u) =
           tab cap fun k => if k < u + 1 then M0.t1N k else 0 := by
         rw [surf_tab_set]; refine surf_tab_congr fun k _ => ?_
-        rw [Function.update_apply]; split_ifs with h1 <;> first | rfl | omega | (rw [h1])
+        rw [Function.update_apply]; split_ifs with h1 <;> first | rfl | wr_omega | (rw [h1])
       have hsetL : (tab cap fun k => if k < u then M0.labN k else 0).set u (M0.labN u) =
           tab cap fun k => if k < u + 1 then M0.labN k else 0 := by
         rw [surf_tab_set]; refine surf_tab_congr fun k _ => ?_
-        rw [Function.update_apply]; split_ifs with h1 <;> first | rfl | omega | (rw [h1])
+        rw [Function.update_apply]; split_ifs with h1 <;> first | rfl | wr_omega | (rw [h1])
       sep_run
     · have ht1_fin : (tab cap fun u => if u < 4 * E0 then M0.t1N u else 0) = tab cap M0.t1N :=
         surf_tab_congr fun u _ => by
           split_ifs with hu
           · rfl
-          · exact (surf_t1N_of_le M0.toMap (by omega)).symm
+          · exact (surf_t1N_of_le M0.toMap (by wr_omega)).symm
       have hlb_fin : (tab cap fun u => if u < 4 * E0 then M0.labN u else 0) = tab cap M0.labN :=
         surf_tab_congr fun u _ => by
           split_ifs with hu
           · rfl
-          · exact (surf_labN_of_le M0 (by omega)).symm
+          · exact (surf_labN_of_le M0 (by wr_omega)).symm
       rw [ht1_fin, hlb_fin]
       sep_run
 
@@ -547,16 +547,16 @@ private lemma csr_offs_le_flat {E0 : ℕ} {offsL flatL : List ℕ}
     (hend : offsL.getD E0 0 = flatL.length) :
     ∀ e ≤ E0, offsL.getD e 0 ≤ flatL.length := by
   suffices ∀ d e, e + d = E0 → offsL.getD e 0 ≤ offsL.getD E0 0 by
-    intro e he; exact (this (E0 - e) e (by omega)).trans (le_of_eq hend)
+    intro e he; exact (this (E0 - e) e (by wr_omega)).trans (le_of_eq hend)
   intro d
   induction d with
   | zero =>
     intro e h
-    have he : e = E0 := by omega
+    have he : e = E0 := by wr_omega
     rw [he]
   | succ d ih =>
     intro e h
-    exact (hmono e (by omega)).trans (ih (e + 1) (by omega))
+    exact (hmono e (by wr_omega)).trans (ih (e + 1) (by wr_omega))
 
 private lemma csr_prefix_len {E0 : ℕ} {offsL flatL : List ℕ}
     (h0 : offsL.getD 0 0 = 0)
@@ -567,14 +567,14 @@ private lemma csr_prefix_len {E0 : ℕ} {offsL flatL : List ℕ}
   induction e with
   | zero => exact h0.symm
   | succ e ih =>
-    have hel : e < E0 := by omega
+    have hel : e < E0 := by wr_omega
     have hlen_csr : (csrEdgeLists E0 offsL flatL).length = E0 := by simp [csrEdgeLists]
-    rw [List.take_succ_eq_append_getElem (by omega), List.flatMap_append, List.length_append,
-      ih (by omega), List.flatMap_cons, List.flatMap_nil, List.append_nil, id_eq]
+    rw [List.take_succ_eq_append_getElem (by wr_omega), List.flatMap_append, List.length_append,
+      ih (by wr_omega), List.flatMap_cons, List.flatMap_nil, List.append_nil, id_eq]
     have hle1 := hmono e hel
     have hle2 := csr_offs_le_flat hmono hend (e + 1) he
     simp only [csrEdgeLists, List.getElem_ofFn, List.length_take, List.length_drop]
-    omega
+    wr_omega
 
 set_option maxHeartbeats 600000 in
 public theorem bandBuildSkelTables_meets {w : ℕ} {p : Program} {f initBase subEdge : ℕ}
@@ -616,28 +616,28 @@ public theorem bandBuildSkelTables_meets {w : ℕ} {p : Program} {f initBase sub
       Assn.list t0 (tab cap (stepAt e).1.t0N), Assn.list t1 (tab cap (stepAt e).1.t1N),
       Assn.list t2 (tab cap (stepAt e).1.t2N), Assn.list lb (tab cap (stepAt e).1.labN)]⟩)
     with ⟨st0, en0, len0⟩
-  · have hel : e < E0 := by omega
-    have hFe := hstepAtF e (by omega)
-    have hFe1 := hstepAtF (e + 1) (by omega)
+  · have hel : e < E0 := by wr_omega
+    have hFe := hstepAtF e (by wr_omega)
+    have hFe1 := hstepAtF (e + 1) (by wr_omega)
     have hst_le : offsL.getD e 0 ≤ offsL.getD (e + 1) 0 := hmono e hel
-    have hen_le : offsL.getD (e + 1) 0 ≤ flatL.length := csr_offs_le_flat hmono hoffE (e + 1) (by omega)
-    have hst_get : offsL[e]'(by omega) = offsL.getD e 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hen_get : offsL[e + 1]'(by omega) = offsL.getD (e + 1) 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hen_le : offsL.getD (e + 1) 0 ≤ flatL.length := csr_offs_le_flat hmono hoffE (e + 1) (by wr_omega)
+    have hst_get : offsL[e]'(by wr_omega) = offsL.getD e 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hen_get : offsL[e + 1]'(by wr_omega) = offsL.getD (e + 1) 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hstep_eq : (stepAt (e + 1)).1 =
-        (stepAt e).1.subdivideEdgeList ⟨4 * e, by rw [hFe]; omega⟩
+        (stepAt e).1.subdivideEdgeList ⟨4 * e, by rw [hFe]; wr_omega⟩
           ((flatL.drop (offsL.getD e 0)).take (offsL.getD (e + 1) 0 - offsL.getD e 0)) := by
-      have htke : edges.take (e + 1) = edges.take e ++ [edges[e]'(by omega)] :=
-        List.take_succ_eq_append_getElem (by omega)
+      have htke : edges.take (e + 1) = edges.take e ++ [edges[e]'(by wr_omega)] :=
+        List.take_succ_eq_append_getElem (by wr_omega)
       change (subEdgesDet M0 (edges.take (e + 1))).1 = _
       rw [htke]
       unfold subEdgesDet
       rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
       dsimp only
-      have hemb_eq : (stepAt e).2 (edges[e]'(by omega)).1 = ⟨4 * e, by rw [hFe]; omega⟩ := by
+      have hemb_eq : (stepAt e).2 (edges[e]'(by wr_omega)).1 = ⟨4 * e, by rw [hFe]; wr_omega⟩ := by
         apply Fin.ext
         rw [subEdgesDet_emb_val]
         simp [edges, mkEdgeSubList]
-      change (stepAt e).1.subdivideEdgeList ((stepAt e).2 (edges[e]'(by omega)).1) _ = _
+      change (stepAt e).1.subdivideEdgeList ((stepAt e).2 (edges[e]'(by wr_omega)).1) _ = _
       rw [hemb_eq]
       congr 1
       simp only [edges, mkEdgeSubList, edgeLs, csrEdgeLists, Fin.getElem_fin, List.getElem_ofFn]; rfl
@@ -646,7 +646,7 @@ public theorem bandBuildSkelTables_meets {w : ℕ} {p : Program} {f initBase sub
     sep_step
     sep_step
     sep_step
-    sep_step from ⟨(stepAt e).1, cap, ⟨4 * e, by rw [hFe]; omega⟩, flatL, offsL.getD e 0,
+    sep_step from ⟨(stepAt e).1, cap, ⟨4 * e, by rw [hFe]; wr_omega⟩, flatL, offsL.getD e 0,
       offsL.getD (e + 1) 0 - offsL.getD e 0⟩
     all_goals try rw [hstep_eq]
     all_goals try assumption
@@ -673,7 +673,7 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨M, cap⟩ with hcap hw hout
   let F := M.F
   have hEncLen : M.encode.length = 1 + 4 * F := by
-    simp [NodeMap.encode, Map.encode, F]; omega
+    simp [NodeMap.encode, Map.encode, F]; wr_omega
   have hEncGet : ∀ (i : ℕ) (hi : i < 1 + 4 * F),
       M.encode[i]'(hEncLen ▸ hi) =
         if i = 0 then F
@@ -690,31 +690,31 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
       have hlen1 : (List.ofFn fun z : Fin M.F => (M.t1 z).1).length = F := by simp [F]
       have hlen2 : (List.ofFn fun z : Fin M.F => (M.t2 z).1).length = F := by simp [F]
       by_cases h0 : j < F
-      · rw [ite_eq_left (by omega)]
-        rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; omega),
-            List.getElem_append_left (by simp [hlen0, hlen1]; omega),
+      · rw [ite_eq_left (by wr_omega)]
+        rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; wr_omega),
+            List.getElem_append_left (by simp [hlen0, hlen1]; wr_omega),
             List.getElem_append_left (by rw [hlen0]; exact h0)]
         simp [Map.t0N, h0, F]
-      · rw [ite_eq_right (by omega)]
+      · rw [ite_eq_right (by wr_omega)]
         by_cases h1 : j < 2 * F
-        · rw [ite_eq_left (by omega)]
-          rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; omega),
-              List.getElem_append_left (by simp [hlen0, hlen1]; omega),
-              List.getElem_append_right (by rw [hlen0]; omega)]
-          simp [Map.t1N, hlen0, show j - F < M.F by omega, F]
-        · rw [ite_eq_right (by omega)]
+        · rw [ite_eq_left (by wr_omega)]
+          rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; wr_omega),
+              List.getElem_append_left (by simp [hlen0, hlen1]; wr_omega),
+              List.getElem_append_right (by rw [hlen0]; wr_omega)]
+          simp [Map.t1N, hlen0, show j - F < M.F by wr_omega, F]
+        · rw [ite_eq_right (by wr_omega)]
           by_cases h2 : j < 3 * F
-          · rw [ite_eq_left (by omega)]
-            rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; omega),
-                List.getElem_append_right (by simp [hlen0, hlen1]; omega)]
+          · rw [ite_eq_left (by wr_omega)]
+            rw [List.getElem_append_left (by simp [hlen0, hlen1, hlen2]; wr_omega),
+                List.getElem_append_right (by simp [hlen0, hlen1]; wr_omega)]
             simp only [List.length_append, hlen0, hlen1, List.getElem_ofFn, Map.t2N,
-              show j - 2 * F < M.F by omega, dite_true]
-            congr 2; ext; dsimp [F]; omega
-          · rw [ite_eq_right (by omega)]
-            rw [List.getElem_append_right (by simp [hlen0, hlen1, hlen2]; omega)]
+              show j - 2 * F < M.F by wr_omega, dite_true]
+            congr 2; ext; dsimp [F]; wr_omega
+          · rw [ite_eq_right (by wr_omega)]
+            rw [List.getElem_append_right (by simp [hlen0, hlen1, hlen2]; wr_omega)]
             simp only [List.length_append, hlen0, hlen1, hlen2, List.getElem_ofFn, NodeMap.labN,
-              show j - 3 * F < M.F by omega, dite_true]
-            congr 2; ext; dsimp [F]; omega
+              show j - 3 * F < M.F by wr_omega, dite_true]
+            congr 2; ext; dsimp [F]; wr_omega
   let bufAt (z : ℕ) : List ℕ := tab (1 + 4 * F) fun i =>
     if i = 0 then F
     else if 1 ≤ i ∧ i < 1 + z then M.t0N (i - 1)
@@ -728,7 +728,7 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step
   have hset_hdr : (tab (1 + 4 * F) fun _ => 0).set 0 F = bufAt 0 := by
     rw [surf_tab_set]; refine surf_tab_congr fun i _ => ?_
-    simp only [Function.update_apply]; split_ifs <;> first | rfl | omega
+    simp only [Function.update_apply]; split_ifs <;> first | rfl | wr_omega
   rw [hset_hdr]
   sep_step; sep_step; sep_step
   sep_for (fun z (st : ℕ × ℕ × ℕ × ℕ) =>
@@ -737,7 +737,7 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
      [Assn.list t0 (tab cap M.t0N), Assn.list t1 (tab cap M.t1N),
       Assn.list t2 (tab cap M.t2N), Assn.list lb (tab cap M.labN),
       Assn.list out (bufAt z)]⟩) with ⟨v00, v10, v20, vl0⟩
-  · have hz : z < F := by omega
+  · have hz : z < F := by wr_omega
     have hbufLen : (bufAt z).length = 1 + 4 * F := surf_length_tab _ _
     have hset_step : ((((bufAt z).set (z + 1) (M.t0N z)).set (F + z + 1) (M.t1N z)).set
         (F + F + z + 1) (M.t2N z)).set (F + F + F + z + 1) (M.labN z) = bufAt (z + 1) := by
@@ -745,25 +745,25 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
       refine surf_tab_congr fun i _ => ?_
       simp only [Function.update_apply]
       by_cases h3 : i = F + F + F + z + 1
-      · subst h3; rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega),
-          ite_eq_right (by omega), ite_eq_right (by omega), ite_eq_left (by omega)]
-        congr 1; omega
+      · subst h3; rw [ite_eq_left rfl, ite_eq_right (by wr_omega), ite_eq_right (by wr_omega),
+          ite_eq_right (by wr_omega), ite_eq_right (by wr_omega), ite_eq_left (by wr_omega)]
+        congr 1; wr_omega
       · rw [ite_eq_right h3]
         by_cases h2 : i = F + F + z + 1
-        · subst h2; rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega),
-            ite_eq_right (by omega), ite_eq_left (by omega)]
-          congr 1; omega
+        · subst h2; rw [ite_eq_left rfl, ite_eq_right (by wr_omega), ite_eq_right (by wr_omega),
+            ite_eq_right (by wr_omega), ite_eq_left (by wr_omega)]
+          congr 1; wr_omega
         · rw [ite_eq_right h2]
           by_cases h1 : i = F + z + 1
-          · subst h1; rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_right (by omega),
-              ite_eq_left (by omega)]
-            congr 1; omega
+          · subst h1; rw [ite_eq_left rfl, ite_eq_right (by wr_omega), ite_eq_right (by wr_omega),
+              ite_eq_left (by wr_omega)]
+            congr 1; wr_omega
           · rw [ite_eq_right h1]
             by_cases h0 : i = z + 1
-            · subst h0; rw [ite_eq_left rfl, ite_eq_right (by omega), ite_eq_left (by omega)]
+            · subst h0; rw [ite_eq_left rfl, ite_eq_right (by wr_omega), ite_eq_left (by wr_omega)]
               rfl
             · rw [ite_eq_right h0]
-              split_ifs <;> first | rfl | omega
+              split_ifs <;> first | rfl | wr_omega
     sep_step; obtain rfl : v0 = M.t0N z := hv0.trans (surf_getElem_tab _ _ _ _)
     sep_step
     sep_step; obtain rfl : v1 = M.t1N z := hv1.trans (surf_getElem_tab _ _ _ _)
@@ -779,7 +779,7 @@ public theorem bandEmitEncodedMap_meets {w : ℕ} {p : Program} {f : ℕ}
         have hi : i < 1 + 4 * F := by simpa [bufAt] using h1
         rw [hEncGet i hi]
         simp only [bufAt, surf_getElem_tab]
-        split_ifs <;> first | rfl | omega
+        split_ifs <;> first | rfl | wr_omega
     rw [hbuf_eq]
     sep_run
 

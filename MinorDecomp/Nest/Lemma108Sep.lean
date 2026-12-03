@@ -51,7 +51,7 @@ theorem blueLeg_injective (o : ℕ) : Function.Injective (I.blueLeg o) := by
   intro j j' h
   have := congrArg Fin.val h
   unfold blueLeg at this
-  split_ifs at this <;> simp only at this <;> exact Fin.ext (by omega)
+  split_ifs at this <;> simp only at this <;> exact Fin.ext (by wr_omega)
 
 /-- The blue leg `j` of gap `o`, up to its first opening node. -/
 noncomputable def blueLegPath (o : Fin BandKind.planar.openings) (j : Fin x) : Path :=
@@ -87,17 +87,17 @@ theorem blueLegPath_netE {o : Fin BandKind.planar.openings} {j : Fin x} {e : ℕ
   have hlt := dr.cut_lt o (dr.blueK o j)
   have hEL := (dr.ray_path (dr.pc.gap o (dr.blueK o j))).2.2.1
   obtain ⟨q, _, hq, hqlt, rfl⟩ :=
-    (Path.mem_subpath_edges_iff (Nat.zero_le _) (by omega) e).mp he
+    (Path.mem_subpath_edges_iff (Nat.zero_le _) (by wr_omega) e).mp he
   exact Or.inr ⟨o, _, q, hq, List.getD_eq_getElem _ _ hqlt⟩
 
 theorem blueLegPath_first (o : Fin BandKind.planar.openings) (j : Fin x) :
     (I.cyl.blue (I.blueLeg o.1 j)).first ∈ (dr.blueLegPath o j).verts := by
   have hlt := dr.cut_lt o (dr.blueK o j)
   refine (Path.mem_subpath_verts_iff (Nat.zero_le _) hlt _).mpr ⟨0, le_refl _, Nat.zero_le _,
-    by omega, ?_⟩
+    by wr_omega, ?_⟩
   rw [← dr.blueK_ray]
   unfold Path.first
-  rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)]
+  rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]
   rfl
 
 /-! ## The middle paths -/
@@ -128,11 +128,11 @@ theorem rail_off_net (i : Fin x) {v : ℕ} (hv : v ∈ (I.qPath (dr.railPos i)).
   rintro (hreg | ⟨o, k, j, hj, rfl⟩)
   · rcases (dr.mem_regionV_x).mp hreg with h | ⟨o, h⟩
     · exact hV h
-    · exact (hrest o).1 (dr.pic.inside_le (show I.lvx.1 ≤ 3 * x + 1 by simp [lvx]; omega) h)
+    · exact (hrest o).1 (dr.pic.inside_le (show I.lvx.1 ≤ 3 * x + 1 by simp [lvx]; wr_omega) h)
   · have hlt := dr.cut_lt o k
     refine (hrest o).2 k ((Path.mem_subpath_verts_iff (Nat.zero_le _) hlt _).mpr
-      ⟨j, Nat.zero_le _, hj, by omega, ?_⟩)
-    rw [List.getD_eq_getElem _ _ (by omega)]
+      ⟨j, Nat.zero_le _, hj, by wr_omega, ?_⟩)
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 /-! ## No flow between the blue gaps -/
 
@@ -168,7 +168,7 @@ theorem gapRays_natAdd (k : Fin (dr.pc.nG opR)) :
 
 /-- The last cycle. -/
 def ringLast (I : SplitInput p B x M) : Fin I.t :=
-  ⟨M * x - 1, by have := I.t_ge; have := I.x_ge; have := I.t_def; omega⟩
+  ⟨M * x - 1, by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega⟩
 
 /-- **A path of the network between a blue end of each gap agrees with its two radial paths outside
 the last cycle** (Lemma 10.3, part 3), since the network agrees with the gap radial paths outside
@@ -182,7 +182,7 @@ theorem flow_agrees {F : Path} (hF : F.IsPathIn I.S.graph dr.netV dr.netE) (jL j
   have hrays := I.rotRay_isRays dr.pc.shift
   have hA : dr.ringA < ringLast I := by
     show dr.pic.g + x + 2 < M * x - 1
-    have := dr.pic.g_lt; have := I.t_def; have := I.x_ge; omega
+    have := dr.pic.g_lt; have := I.t_def; have := I.x_ge; wr_omega
   have ha := dr.gapRays_castAdd (dr.blueK opL jL)
   have hb := dr.gapRays_natAdd (dr.blueK opR jR)
   rw [dr.blueK_ray] at ha hb
@@ -195,7 +195,7 @@ theorem flow_agrees {F : Path} (hF : F.IsPathIn I.S.graph dr.netV dr.netE) (jL j
       have := congrArg Fin.val e
       simp only [Fin.val_castAdd, Fin.val_natAdd] at this
       have := (dr.blueK opL jL).2
-      omega)
+      wr_omega)
     (Q := F) hF (by rw [ha]; exact hfirst) (by rw [hb]; exact hlast)
   rw [ha, hb] at h
   exact h
@@ -217,7 +217,7 @@ theorem flow_proper {F : Path} (hF : F.IsPathIn I.S.graph dr.netV dr.netE) (jL j
     rw [e]
     exact hag
   have hvF : v ∈ F.verts := ((Path.mem_inner_iff hF.2.1 hF.1 v).mp hv).1
-  have hs2 : 2 ≤ M * x := by have := I.t_ge; have := I.x_ge; have := I.t_def; omega
+  have hs2 : 2 ≤ M * x := by have := I.t_ge; have := I.x_ge; have := I.t_def; wr_omega
   obtain ⟨c, hc, hvc⟩ := TracedMap.IsRays.site_of_coterminal I.cyl.hCyl I.allRadials_isRays hs2
     hcot (fun ρ hρ => by
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hρ
@@ -248,8 +248,8 @@ theorem no_flow (hBx : B ≤ x) :
     fun i => walk_to_pathE (Fl i).walk (Fl i).isPath
       (fun w hw => dr.mem_VallF.mp (hFV i w hw))
   choose QP hQP hQPv hQPf hQPl using hpath
-  have hBk : B ≤ 2 * B - 1 := by omega
-  let ι : Fin B → Fin (2 * B - 1) := fun i => ⟨i.1, by omega⟩
+  have hBk : B ≤ 2 * B - 1 := by wr_omega
+  let ι : Fin B → Fin (2 * B - 1) := fun i => ⟨i.1, by wr_omega⟩
   have hι : Function.Injective ι := fun a b h => Fin.ext (by simpa [ι] using congrArg Fin.val h)
   have hdisj : ∀ i i', i ≠ i' → ∀ v ∈ (QP i).verts, v ∉ (QP i').verts := by
     intro i i' hii' v hv hv'
@@ -269,7 +269,7 @@ theorem no_flow (hBx : B ≤ x) :
     have h2 : (Fl i).finish ∈ (Fl i').walk.support := by
       rw [e]; exact (Fl i').walk.end_mem_support
     exact hFdisj i i' hne _ (Fl i).walk.end_mem_support h2
-  let g : Fin B → Fin I.u := fun i => dr.railPos ⟨i.1, by omega⟩
+  let g : Fin B → Fin I.u := fun i => dr.railPos ⟨i.1, by wr_omega⟩
   have hg : Function.Injective g := fun a b h => by
     have := dr.railPos_injective h
     exact Fin.ext (by simpa using congrArg Fin.val this)
@@ -291,7 +291,7 @@ theorem no_flow (hBx : B ≤ x) :
 theorem joins_both {e : ℕ × ℕ} {y z a b : ℕ} (h1 : Joins e y z) (h2 : Joins e a b) :
     (y = a ∧ z = b) ∨ (y = b ∧ z = a) := by
   unfold Joins at h1 h2
-  omega
+  wr_omega
 
 theorem blue_disj {a b : Fin (I.t / 2)} (hab : a ≠ b) {v : ℕ} (ha : v ∈ (I.cyl.blue a).verts) :
     v ∉ (I.cyl.blue b).verts := by
@@ -300,7 +300,7 @@ theorem blue_disj {a b : Fin (I.t / 2)} (hab : a ≠ b) {v : ℕ} (ha : v ∈ (I
   refine Set.disjoint_left.mp (I.allRadials_isRays.2.1 _ _ fun e => hab ?_) ha hb
   have := congrArg Fin.val e
   simp only [blueRay] at this
-  exact Fin.ext (by omega)
+  exact Fin.ext (by wr_omega)
 
 /-- A vertex of a gap radial path up to its first opening node lies on its leg. -/
 theorem mem_blueLegPath_of {o : Fin BandKind.planar.openings} {j : Fin x} {a : ℕ}
@@ -309,13 +309,13 @@ theorem mem_blueLegPath_of {o : Fin BandKind.planar.openings} {j : Fin x} {a : �
       (dr.blueLegPath o j).verts := by
   have hlt := dr.cut_lt o (dr.blueK o j)
   refine (Path.mem_subpath_verts_iff (Nat.zero_le _) hlt _).mpr
-    ⟨a, Nat.zero_le _, ha, by omega, ?_⟩
-  rw [List.getD_eq_getElem _ _ (by omega)]
+    ⟨a, Nat.zero_le _, ha, by wr_omega, ?_⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 theorem lvx_succ : I.lvx.1 + 1 = x := by
   have := I.x_pos
   simp only [lvx]
-  omega
+  wr_omega
 
 /-- **An edge of the network from the boundary cycle `D_x` of an opening into the inner region at
 level `x` ends in the closed inside of that opening.** A region edge lies in the outstanding graph,
@@ -349,7 +349,7 @@ theorem net_adj_rim {o : Fin BandKind.planar.openings} {y z : ℕ} (hadj : dr.ne
   · have hlt := dr.cut_lt o' k
     have hpath := dr.ray_path (dr.pc.gap o' k)
     have hEL := hpath.2.2.1
-    have hqlen : q < (I.rotRay dr.pc.shift (dr.pc.gap o' k)).edges.length := by omega
+    have hqlen : q < (I.rotRay dr.pc.shift (dr.pc.gap o' k)).edges.length := by wr_omega
     obtain ⟨hlt', _, hJ'⟩ := hpath.2.2.2.2 ⟨q, hqlen⟩
     have hjq : j = ⟨_, hlt'⟩ := Fin.ext (by rw [← hqe, List.getD_eq_getElem _ _ hqlen]; rfl)
     rw [hjq] at hJ
@@ -363,8 +363,8 @@ theorem net_adj_rim {o : Fin BandKind.planar.openings} {y z : ℕ} (hadj : dr.ne
       (dr.mem_regionV_x).mpr (Or.inr ⟨o, hyI⟩)
     have hyz : y ∈ (dr.pic.inside o' I.lvx).verts ∧ z ∈ (dr.pic.inside o' I.lvx).verts := by
       rcases joins_both hJ hJ' with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-      · exact ⟨hreg q (by omega) hyR, hreg (q + 1) (by omega) hz⟩
-      · exact ⟨hreg (q + 1) (by omega) hyR, hreg q (by omega) hz⟩
+      · exact ⟨hreg q (by wr_omega) hyR, hreg (q + 1) (by wr_omega) hz⟩
+      · exact ⟨hreg (q + 1) (by wr_omega) hyR, hreg q (by wr_omega) hz⟩
     by_cases hoo : o = o'
     · subst hoo; exact hyz.2
     · exact (dr.pic.inside_disj hoo hyI hyz.1).elim
@@ -393,12 +393,12 @@ theorem mem_rimF {o : Fin BandKind.planar.openings} {v : ℕ} :
 
 /-- The level of the inner layer `i + 3` (the cycle `D_{i+3}`), for `i < k`. -/
 def lay (hBx : 2 * B + 2 ≤ x) (i : Fin (2 * B - 1)) : Fin (3 * x + 2) :=
-  ⟨i.1 + 2, by have := i.2; omega⟩
+  ⟨i.1 + 2, by have := i.2; wr_omega⟩
 
 theorem lay_lt (hBx : 2 * B + 2 ≤ x) (i : Fin (2 * B - 1)) : lay hBx i < I.lvx := by
   show i.1 + 2 < x - 1
   have := i.2
-  omega
+  wr_omega
 
 /-- **A path of the inner region from the boundary cycle `D_x` of `o` to a vertex outside the closed
 inside of `o` meets every inner layer `D_{i+3}` of `o`, away from its ends**. -/
@@ -432,7 +432,7 @@ theorem exists_sep (hBx : 2 * B + 2 ≤ x) :
   classical
   have hlay : ∀ i, lay hBx i < I.lvx := lay_lt hBx
   -- the legs, as legs of `Fin x`
-  let jx : Fin (2 * B - 1) → Fin x := fun j => ⟨j.1, by have := j.2; omega⟩
+  let jx : Fin (2 * B - 1) → Fin x := fun j => ⟨j.1, by have := j.2; wr_omega⟩
   have hjx : Function.Injective jx := fun a b h => Fin.ext (by simpa [jx] using congrArg Fin.val h)
   have hInsideJ : ∀ o (i : Fin (3 * x + 2)), i ≤ I.lvx → ∀ v,
       v ∈ (dr.pic.Dcyc o i).verts → v ∈ dr.VJF := fun o i hi v hv =>
@@ -447,9 +447,9 @@ theorem exists_sep (hBx : 2 * B + 2 ≤ x) :
     rw [List.mem_toFinset] at hvi hvj
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hij) with h | h
     · exact dr.pic.not_Dcyc_of_lt (show lay hBx i < lay hBx j from
-        show i.1 + 2 < j.1 + 2 by omega) (dr.pic.Dcyc_sub_inside hvi) hvj
+        show i.1 + 2 < j.1 + 2 by wr_omega) (dr.pic.Dcyc_sub_inside hvi) hvj
     · exact dr.pic.not_Dcyc_of_lt (show lay hBx j < lay hBx i from
-        show j.1 + 2 < i.1 + 2 by omega) (dr.pic.Dcyc_sub_inside hvj) hvi
+        show j.1 + 2 < i.1 + 2 by wr_omega) (dr.pic.Dcyc_sub_inside hvj) hvi
   have hLconn : ∀ o (i : Fin (2 * B - 1)),
       (dr.net.adj.induce ((dr.pic.Dcyc o (lay hBx i)).verts.toFinset : Set ℕ)).Connected := by
     intro o i
@@ -493,7 +493,7 @@ theorem exists_sep (hBx : 2 * B + 2 ≤ x) :
       List.mem_toFinset.mpr (dr.blueLegPath_first opL (jx j))⟩)
     (fun j => ⟨_, mem_blueEnds.mpr ⟨jx j, rfl⟩,
       List.mem_toFinset.mpr (dr.blueLegPath_first opR (jx j))⟩)
-    (hleghit opL) (hleghit opR) ?_ (dr.no_flow (by omega))
+    (hleghit opL) (hleghit opR) ?_ (dr.no_flow (by wr_omega))
   · rw [Finset.disjoint_left]
     intro v hL hR
     exact dr.pic.inside_disj opL_ne_opR (dr.pic.Dcyc_sub_inside (dr.mem_rimF.mp hL))

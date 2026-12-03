@@ -62,13 +62,13 @@ private lemma seenOnes_set_zero_to_one {seen : List ℕ} {v : ℕ} (hv : v < see
         bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, bne_iff_ne, ne_eq,
         one_ne_zero, not_false_eq_true]
       unfold seenOnes at hle
-      exact ⟨trivial, by omega⟩
+      exact ⟨trivial, by wr_omega⟩
     | succ v =>
       simp only [List.length_cons] at hv
       simp only [List.getD_cons_succ] at h0
-      obtain ⟨h1, h2⟩ := ih (v := v) (by omega) h0
+      obtain ⟨h1, h2⟩ := ih (v := v) (by wr_omega) h0
       simp only [seenOnes, List.set_cons_succ, List.countP_cons, List.length_cons] at h1 h2 ⊢
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
 
 lemma dedupVertsStep_seenOnes {seen vs : List ℕ} (hvs : ∀ v ∈ vs, v < seen.length) :
     seenOnes (dedupVertsStep seen vs).1 = seenOnes seen + (dedupVertsStep seen vs).2.length := by
@@ -81,7 +81,7 @@ lemma dedupVertsStep_seenOnes {seen vs : List ℕ} (hvs : ∀ v ∈ vs, v < seen
     split_ifs with h0
     · obtain ⟨hset, _⟩ := seenOnes_set_zero_to_one hv h0
       have hih := ih (seen := seen.set v 1) (fun u hu => by rw [List.length_set]; exact hvs' u hu)
-      simp only [List.length_cons]; rw [hih, hset]; omega
+      simp only [List.length_cons]; rw [hih, hset]; wr_omega
     · exact ih hvs'
 
 lemma dedupVertsStep_eq_of_eq_on {seen₁ seen₂ vs : List ℕ}
@@ -103,13 +103,13 @@ lemma dedupVertsStep_eq_of_eq_on {seen₁ seen₂ vs : List ℕ}
         by_cases hlt : u < seen₁.length
         · rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getD_eq_getElem _ _ (by simp [← hlen, hlt]),
             List.getElem_set_self, List.getElem_set_self]
-        · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by simp [← hlen]; omega)]
+        · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by simp [← hlen]; wr_omega)]
       · by_cases hlt : u < seen₁.length
         · rw [List.getD_eq_getElem _ _ (by simp [hlt]), List.getD_eq_getElem _ _ (by simp [← hlen, hlt]),
             List.getElem_set_ne (Ne.symm huv), List.getElem_set_ne (Ne.symm huv),
-            ← List.getD_eq_getElem _ 1 hlt, ← List.getD_eq_getElem _ 1 (by omega)]
+            ← List.getD_eq_getElem _ 1 hlt, ← List.getD_eq_getElem _ 1 (by wr_omega)]
           exact heq u (List.mem_cons_of_mem v hu)
-        · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by simp [← hlen]; omega)]
+        · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by simp [← hlen]; wr_omega)]
     · exact ih hlen (fun u hu => heq u (List.mem_cons_of_mem v hu))
 
 /-! ## Section 2: `dedupOneListProg` -/
@@ -162,8 +162,8 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some dedupOneListProg) :
     Meets w prog f ((dedupOneListSpec w).withCost fun x _ => dedupOneListCost x.1.length) := by
   sep_enter ⟨vs, seen, pref⟩ with hvs hones hbW hbvW hsW hlenW hnW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList vs).length = 1 + vs.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList vs).length = 1 + vs.length := by simp [encList]; wr_omega
   sep_step -- len := mem[bPtr]
   have hlen_eq : len = vs.length := by rw [‹len = _›]; rfl
   subst hlen_eq
@@ -171,6 +171,9 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
   refine se_unpack_block
     (pre := [Assn.list bPtr (encList vs), Assn.list brVertsOut pref])
     (post := [Assn.list seenBuf seen]) fun rem0 hrem0 => ?_
+  -- initial remaining buffer length at `t = 0`
+  have hrem0_init : rem0.length = seen.length - (pref.length + (dedupVertsStep seen (List.take 0 vs)).2.length) := by
+    simpa [dedupVertsStep] using hrem0
   sep_while
     (fun (st : ℕ × ℕ × ℕ × List ℕ) =>
       let t := st.1; let v_ := st.2.1; let s_ := st.2.2.1; let rem := st.2.2.2
@@ -185,13 +188,13 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => vs.length - st.1)
     from (0, 0, 0, rem0)
     with ⟨t, v_, s_, rem⟩
-  · have ht : t < vs.length := by omega
-    set r := dedupVertsStep seen (vs.take t)
+  · have ht : t < vs.length := by wr_omega
+    wr_set r := dedupVertsStep seen (vs.take t)
     have htake_lt : ∀ x ∈ vs.take t, x < seen.length := fun x hx => hvs x (List.mem_of_mem_take hx)
     have hr1_len : r.1.length = seen.length := dedupVertsStep_length seen (vs.take t)
     have hr_ones : seenOnes r.1 = pref.length + r.2.length := by
       rw [dedupVertsStep_seenOnes htake_lt, hones]
-    have hv_val : (encList vs)[t + 1]'(by omega) = vs[t]'ht := by
+    have hv_val : (encList vs)[t + 1]'(by wr_omega) = vs[t]'ht := by
       simp [encList]
     have hv_lt : vs[t]'ht < seen.length := hvs _ (List.getElem_mem ht)
     have hstep_eq : dedupVertsStep seen (vs.take (t + 1)) =
@@ -203,14 +206,14 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
     subst hv_eq
     sep_step -- s := mem[seenBuf + v]
     have hs_eq : s = r.1.getD (vs[t]'ht) 1 := by
-      rw [‹s = _›, List.getD_eq_getElem _ _ (by omega)]
+      rw [‹s = _›, List.getD_eq_getElem _ _ (by wr_omega)]
     sep_step -- if s == 0
-    · have h0 : r.1.getD (vs[t]'ht) 1 = 0 := by omega
-      obtain ⟨hset_ones, hones_lt⟩ := seenOnes_set_zero_to_one (by omega : vs[t]'ht < r.1.length) h0
+    · have h0 : r.1.getD (vs[t]'ht) 1 = 0 := by wr_omega
+      obtain ⟨hset_ones, hones_lt⟩ := seenOnes_set_zero_to_one (by wr_omega : vs[t]'ht < r.1.length) h0
       rcases rem with _ | ⟨x0, rem'⟩
-      · simp at hinv_1; omega
+      · simp at hinv_1; wr_omega
       have hrem'_len : rem'.length = seen.length - (pref.length + r.2.length + 1) := by
-        simp only [List.length_cons] at hinv_1; omega
+        simp only [List.length_cons] at hinv_1; wr_omega
       sep_step -- seq_assoc
       sep_step -- mem[seenBuf + v] := 1
       sep_step -- seq_assoc
@@ -231,10 +234,10 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_apply (show Assn.list seenBuf (r.1.set (vs[t]'ht) 1) =
           Assn.list seenBuf (dedupVertsStep seen (vs.take (t + 1))).1 by rw [hnext])
       have hlen_next : pref.length + r.2.length + 1 = pref.length + (dedupVertsStep seen (vs.take (t + 1))).2.length := by
-        rw [hnext]; simp; omega
+        rw [hnext]; simp; wr_omega
       sep_step -- t := t + 1
-      all_goals try omega
-    · have hne0 : r.1.getD (vs[t]'ht) 1 ≠ 0 := by omega
+      all_goals try wr_omega
+    · have hne0 : r.1.getD (vs[t]'ht) 1 ≠ 0 := by wr_omega
       have h1 : dedupVertsStep r.1 [vs[t]'ht] = (r.1, []) := by
         unfold dedupVertsStep; simp only [hne0, ↓reduceIte]; rfl
       have hnext : dedupVertsStep seen (vs.take (t + 1)) = r := by
@@ -249,8 +252,8 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hlen_next : pref.length + r.2.length = pref.length + (dedupVertsStep seen (vs.take (t + 1))).2.length := by
         rw [hnext]
       sep_step -- t := t + 1
-      all_goals try omega
-  · have hteq : t = vs.length := by omega
+      all_goals try wr_omega
+  · have hteq : t = vs.length := by wr_omega
     subst hteq
     simp only [List.take_length]
     sep_apply (show Assn.list (brVertsOut + (pref.length + (dedupVertsStep seen vs).2.length)) rem ≤
@@ -261,7 +264,7 @@ theorem dedupOneList_meets {w : ℕ} {prog : Program} {f : ℕ}
   · simp [dedupVertsStep]
   · simp only [List.take_zero, dedupVertsStep, List.length_nil, Nat.add_zero]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by clear hlen; unfold dedupOneListCost; push_cast; omega))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by clear hlen; unfold dedupOneListCost; push_cast; wr_omega))
 
 /-! ## Section 3: `groupCliqueOneGroupProg` and `groupCliqueBranchesProg` -/
 
@@ -316,7 +319,7 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
     (hdedup : Meets w prog dedupP ((dedupOneListSpec w).withCost fun x _ => dedupOneListCost x.1.length)) :
     Meets w prog f ((groupCliqueOneGroupSpec w).withCost fun x _ => groupCliqueOneGroupCost x.1) := by
   sep_enter ⟨ls, basePos, seen, pref⟩ with hvs hones hpcW hbpW hbvW hsW hlsW hfmW hnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- pos := mem[posCell]
   sep_step -- r := 0
   sep_while
@@ -335,13 +338,13 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
     (fun st => ls.length - st.1)
     from (0, 0)
     with ⟨r, len_⟩
-  · have hr : r < ls.length := by omega
-    set cur := ls[r]'hr
-    set res := dedupVertsStep seen (ls.take r).flatten
+  · have hr : r < ls.length := by wr_omega
+    wr_set cur := ls[r]'hr
+    wr_set res := dedupVertsStep seen (ls.take r).flatten
     have hsplit_ls : ls = ls.take r ++ [cur] ++ ls.drop (r + 1) := by
       rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hr, List.take_append_drop]
-    set fmPre := (ls.take r).flatMap encList
-    set fmSuf := (ls.drop (r + 1)).flatMap encList
+    wr_set fmPre := (ls.take r).flatMap encList
+    wr_set fmSuf := (ls.drop (r + 1)).flatMap encList
     have hfm_eq : ls.flatMap encList = fmPre ++ encList cur ++ fmSuf := by
       conv_lhs => rw [hsplit_ls, List.flatMap_append, List.flatMap_append, List.flatMap_singleton]
     have hfm_split : Assn.list basePos (ls.flatMap encList) =
@@ -359,7 +362,7 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
       rw [dedupVertsStep_seenOnes htake_lt, hones, List.length_append]
     have hcur_lt : ∀ v ∈ cur, v < res.1.length := fun v hv => by
       rw [hres_len]; exact hvs cur (List.getElem_mem hr) v hv
-    have hcur_enc_len : (encList cur).length = 1 + cur.length := by simp [encList]; omega
+    have hcur_enc_len : (encList cur).length = 1 + cur.length := by simp [encList]; wr_omega
     sep_apply hfm_split
     sep_step from (cur, res.1, pref ++ res.2) -- outPos := dedupP(...)
     sep_step -- len := mem[pos]
@@ -384,7 +387,7 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
         Assn.list seenBuf (dedupVertsStep seen (ls.take (r + 1)).flatten).1 by rw [hnext_res])
     have hout_eq_next : pref.length + res.2.length + (dedupVertsStep res.1 cur).2.length =
         pref.length + (dedupVertsStep seen (ls.take (r + 1)).flatten).2.length := by
-      rw [hnext_res]; simp; omega
+      rw [hnext_res]; simp; wr_omega
     sep_step -- r := r + 1
     · have hd : ((ls.drop r).map fun l => dedupOneListCost l.length + 50).sum =
           dedupOneListCost cur.length + 50 + ((ls.drop (r + 1)).map fun l => dedupOneListCost l.length + 50).sum := by
@@ -392,8 +395,8 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
       have hdZ : (((ls.drop r).map fun l => dedupOneListCost l.length + 50).sum : ℤ) =
           (dedupOneListCost cur.length : ℤ) + 50 +
           (((ls.drop (r + 1)).map fun l => dedupOneListCost l.length + 50).sum : ℤ) := by exact_mod_cast hd
-      push_cast at hdZ ⊢; linarith
-  · have hreq : r = ls.length := by omega
+      push_cast at hdZ ⊢; wr_linarith
+  · have hreq : r = ls.length := by wr_omega
     subst hreq
     simp only [List.take_length]
     sep_step -- mem[posCell] := pos
@@ -402,7 +405,7 @@ theorem groupCliqueOneGroup_meets {w : ℕ} {prog : Program} {f dedupP : ℕ}
   · simp only [List.drop_zero, groupCliqueOneGroupCost, List.take_zero, List.flatten_nil,
       dedupVertsStep, List.append_nil]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; linarith))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; wr_linarith))
 
 /-- Groups `g` blocks of `a` branches of `M.branch` (`encLists M.branch` at `mPtr`) into
 `brOffOut[0..g]` and `brVertsOut` for `dedupGroupModel jN h a g M`, returning
@@ -467,13 +470,13 @@ private lemma branch_slice_eq {M : MinorModel} {h a g q : ℕ}
     (hga : g * a ≤ h) (hMlen : M.branch.length = h) (hq : q < g) :
     (M.branch.drop (q * a)).take a = (List.range a).map fun r => M.branch.getD (q * a + r) [] := by
   have hqa : (q + 1) * a ≤ h := by
-    have := Nat.mul_le_mul_right a (show q + 1 ≤ g by omega); omega
-  have hqa' : q * a + a ≤ M.branch.length := by rw [hMlen]; rw [Nat.add_mul, Nat.one_mul] at hqa; omega
-  apply List.ext_getElem (by simp; omega)
+    have := Nat.mul_le_mul_right a (show q + 1 ≤ g by wr_omega); wr_omega
+  have hqa' : q * a + a ≤ M.branch.length := by rw [hMlen]; rw [Nat.add_mul, Nat.one_mul] at hqa; wr_omega
+  apply List.ext_getElem (by simp; wr_omega)
   intro r hr _
-  have hr' : r < a := by simp at hr; omega
+  have hr' : r < a := by simp at hr; wr_omega
   simp only [List.getElem_take, List.getElem_drop, List.getElem_map, List.getElem_range]
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 private lemma encLists_take_flatMap_eq (ls : List (List ℕ)) (k : ℕ) :
     1 + ((ls.take k).flatMap encList).length = encListsPrefixLen ls k := by
@@ -487,8 +490,8 @@ private lemma sum_dedupOneListCost_le (ls : List (List ℕ)) :
   | cons l t ih =>
     simp only [List.map_cons, List.sum_cons, List.flatMap_cons, List.length_append, encList,
       List.length_cons, Nat.mul_add]
-    have h1 : dedupOneListCost l.length + 50 ≤ 100 * (l.length + 1) := by unfold dedupOneListCost; omega
-    omega
+    have h1 : dedupOneListCost l.length + 50 ≤ 100 * (l.length + 1) := by unfold dedupOneListCost; wr_omega
+    wr_omega
 
 theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP : ℕ}
     (hp : prog.procs[f]? = some (groupCliqueBranchesProg fillP oneGroupP))
@@ -497,16 +500,16 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
     Meets w prog f ((groupCliqueBranchesSpec w).withCost fun x _ =>
       groupCliqueBranchesCost x.1.n x.2.1 (encLists x.2.2.2.2.branch).length) := by
   sep_enter ⟨J, h, a, g, M⟩ with ha1 hga hM hmW hboW hbvW hsW hpcW hmLenW hhW hjNW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hmPtr1W : mPtr + 1 < 2 ^ w := by
     have : 1 ≤ (encLists M.branch).length := by simp [encLists]
-    omega
+    wr_omega
   have hMlen : M.branch.length = h := hM.1
-  have hga_le_w : g * a < 2 ^ w := by omega
+  have hga_le_w : g * a < 2 ^ w := by wr_omega
   have hg_le_h : g ≤ h := by
-    have := Nat.mul_le_mul_left g ha1; omega
-  set M' := dedupGroupModel J.n h a g M
-  set brFn : ℕ → List ℕ := fun i => M'.branch.getD i []
+    have := Nat.mul_le_mul_left g ha1; wr_omega
+  wr_set M' := dedupGroupModel J.n h a g M
+  wr_set brFn : ℕ → List ℕ := fun i => M'.branch.getD i []
   have hbr_lt : ∀ i < h, ∀ v ∈ M.branch.getD i [], v < J.n := fun i hi v hv => hM.2.2.1 i hi v hv
   have hbr_disj : ∀ i < h, ∀ j < h, i ≠ j → ∀ v ∈ M.branch.getD i [], v ∉ M.branch.getD j [] := by
     intro i hi j hj hij v hvi hvj
@@ -551,31 +554,31 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
     (fun st => g - st.1)
     from (0, off0)
     with ⟨q, offL⟩
-  · have hq : q < g := by omega
+  · have hq : q < g := by wr_omega
     have hqa_le : (q + 1) * a ≤ h := by
-      have := Nat.mul_le_mul_right a (show q + 1 ≤ g by omega); omega
+      have := Nat.mul_le_mul_right a (show q + 1 ≤ g by wr_omega); wr_omega
     have hqa_add : (q + 1) * a = q * a + a := by ring
-    set grp := (M.branch.drop (q * a)).take a
-    set seenQ := (dedupVertsStep (List.replicate J.n 0) (M.branch.take (q * a)).flatten).1
-    have hgrp_len : grp.length = a := by simp [grp, hMlen]; omega
+    wr_set grp := (M.branch.drop (q * a)).take a
+    wr_set seenQ := (dedupVertsStep (List.replicate J.n 0) (M.branch.take (q * a)).flatten).1
+    have hgrp_len : grp.length = a := by simp [grp, hMlen]; wr_omega
     have hgrp_eq := branch_slice_eq hga hMlen hq
     have hgrp_lt : ∀ l ∈ grp, ∀ v ∈ l, v < seenQ.length := fun l hl v hv => by
       rw [dedupVertsStep_length, List.length_replicate]
       dsimp only [grp] at hl; rw [hgrp_eq, List.mem_map] at hl
       obtain ⟨r, hr, rfl⟩ := hl
-      exact hbr_lt (q * a + r) (by have := List.mem_range.mp hr; omega) v hv
+      exact hbr_lt (q * a + r) (by have := List.mem_range.mp hr; wr_omega) v hv
     have hseenQ_len : seenQ.length = J.n := by rw [dedupVertsStep_length, List.length_replicate]
     have htake_lt : ∀ v ∈ (M.branch.take (q * a)).flatten, v < J.n := fun v hv => by
       obtain ⟨l, hl, hvl⟩ := List.mem_flatten.mp hv
       obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hl
-      have hi' : i < q * a := by rw [List.length_take_of_le (by omega)] at hi; exact hi
+      have hi' : i < q * a := by rw [List.length_take_of_le (by wr_omega)] at hi; exact hi
       have hge : (M.branch.take (q * a))[i]'hi = M.branch.getD i [] := by
-        rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
-      rw [hge] at hvl; exact hbr_lt i (by omega) v hvl
+        rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
+      rw [hge] at hvl; exact hbr_lt i (by wr_omega) v hvl
     have hseenQ_zero : ∀ v ∈ grp.flatten, seenQ.getD v 1 = (List.replicate J.n 0).getD v 1 := fun v hv => by
       have hv_lt : v < J.n := by
         obtain ⟨l, hl, hvl⟩ := List.mem_flatten.mp hv
-        have := hgrp_lt l hl v hvl; omega
+        have := hgrp_lt l hl v hvl; wr_omega
       have hrep0 : (List.replicate J.n 0).getD v 1 = 0 := by
         rw [List.getD_eq_getElem _ _ (by simp [hv_lt]), List.getElem_replicate]
       rw [hrep0]
@@ -586,11 +589,11 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       obtain ⟨r, hr, rfl⟩ := hl1
       obtain ⟨l2, hl2, hvl2⟩ := List.mem_flatten.mp hmem
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hl2
-      have hj' : j < q * a := by rw [List.length_take_of_le (by omega)] at hj; exact hj
+      have hj' : j < q * a := by rw [List.length_take_of_le (by wr_omega)] at hj; exact hj
       have hge : (M.branch.take (q * a))[j]'hj = M.branch.getD j [] := by
-        rw [List.getElem_take, List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getElem_take, List.getD_eq_getElem _ _ (by wr_omega)]
       rw [hge] at hvl2
-      exact hbr_disj (q * a + r) (by have := List.mem_range.mp hr; omega) j (by omega) (by omega) v hvl1 hvl2
+      exact hbr_disj (q * a + r) (by have := List.mem_range.mp hr; wr_omega) j (by wr_omega) (by wr_omega) v hvl1 hvl2
     have hstep_grp : (dedupVertsStep seenQ grp.flatten).2 = brFn q := by
       rw [dedupVertsStep_eq_of_eq_on (by rw [hseenQ_len, List.length_replicate]) hseenQ_zero]
       dsimp only [grp]; rw [hgrp_eq]
@@ -611,10 +614,10 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       rw [List.cons_append, List.cons_append]
       congr 1
       conv_lhs => rw [h3, List.flatMap_append, List.flatMap_append]
-    set mPre := M.branch.length :: (M.branch.take (q * a)).flatMap encList
-    set mSuf := (M.branch.drop ((q + 1) * a)).flatMap encList
+    wr_set mPre := M.branch.length :: (M.branch.take (q * a)).flatMap encList
+    wr_set mSuf := (M.branch.drop ((q + 1) * a)).flatMap encList
     have hmPre_len : mPre.length = encListsPrefixLen M.branch (q * a) := by
-      simp [mPre, encListsPrefixLen, encList]; omega
+      simp [mPre, encListsPrefixLen, encList]; wr_omega
     have hm_split : Assn.list mPtr (encLists M.branch) =
         Assn.list mPtr mPre *
         Assn.list (mPtr + encListsPrefixLen M.branch (q * a)) (grp.flatMap encList) *
@@ -644,7 +647,7 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
     have hpref_next : encListsPrefixLen M.branch (q * a) + (grp.flatMap encList).length =
         encListsPrefixLen M.branch ((q + 1) * a) := by
       rw [← encLists_take_flatMap_eq, ← encLists_take_flatMap_eq, htake_next, List.flatMap_append,
-        List.length_append]; omega
+        List.length_append]; wr_omega
     sep_apply (show Assn.list brVertsOut (targets q brFn ++ (dedupVertsStep seenQ grp.flatten).2) =
         Assn.list brVertsOut (targets (q + 1) brFn) by rw [htgt_next])
     sep_apply (show Assn.block (brVertsOut + (targets q brFn ++ (dedupVertsStep seenQ grp.flatten).2).length)
@@ -656,7 +659,7 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       rw [hseen_next])
     sep_apply (show (posCell ↦ (mPtr + encListsPrefixLen M.branch (q * a) + (grp.flatMap encList).length)) =
         (posCell ↦ (mPtr + encListsPrefixLen M.branch ((q + 1) * a))) by
-      rw [← hpref_next]; congr 1; omega)
+      rw [← hpref_next]; congr 1; wr_omega)
     have hseen_next_ones : seenOnes (dedupVertsStep (List.replicate J.n 0) (M.branch.take ((q + 1) * a)).flatten).1 =
         start brFn (q + 1) := by
       rw [← hseen_next, dedupVertsStep_seenOnes (fun v hv => by
@@ -667,14 +670,14 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       rwa [dedupVertsStep_length, List.length_replicate] at h1
     have hout_eq_st : out = start brFn (q + 1) := by rw [‹out = _›, length_targets]; exact hst_next
     have hoff_take : (offL.set q (start brFn q)).take (q + 1) = (offsets g brFn).take (q + 1) := by
-      rw [List.take_succ_eq_append_getElem (by simp [hinv_1]; omega),
-        List.take_succ_eq_append_getElem (by rw [length_offsets]; omega),
+      rw [List.take_succ_eq_append_getElem (by simp [hinv_1]; wr_omega),
+        List.take_succ_eq_append_getElem (by rw [length_offsets]; wr_omega),
         List.take_set_of_le (le_refl q), hinv_2, List.getElem_set_self]
-      congr 1; congr 1; rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD brFn (by omega)]
+      congr 1; congr 1; rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD brFn (by wr_omega)]
     sep_step -- q := q + 1
     · have hcost := sum_dedupOneListCost_le grp
       have hstep : groupCliqueOneGroupCost grp + 40 ≤ 100 * (grp.flatMap encList).length + 95 * a + 95 := by
-        unfold groupCliqueOneGroupCost; omega
+        unfold groupCliqueOneGroupCost; wr_omega
       have hstepZ : (groupCliqueOneGroupCost grp : ℤ) + 40 ≤ 100 * (grp.flatMap encList).length + 95 * a + 95 := by
         exact_mod_cast hstep
       have h100Z : 100 * (((M.branch.drop (q * a)).flatMap encList).length : ℤ) =
@@ -686,8 +689,8 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       have h95a : 95 * ((h : ℤ) - (q : ℤ) * (a : ℤ)) = 95 * ((h : ℤ) - ((q + 1 : ℕ) : ℤ) * (a : ℤ)) + 95 * (a : ℤ) := by
         rw [hqaZ]; ring
       have h95g : 95 * ((g : ℤ) - (q : ℤ)) = 95 * ((g : ℤ) - ((q + 1 : ℕ) : ℤ)) + 95 := by push_cast; ring
-      linarith
-  · have hqeq : q = g := by omega
+      wr_linarith
+  · have hqeq : q = g := by wr_omega
     subst q
     sep_step -- mem[brOffOut + g] := out
     have hoff_eq : offL.set g (start brFn g) = offsets g brFn := by
@@ -695,13 +698,13 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       intro i hi _
       by_cases hig : i = g
       · subst hig
-        rw [List.getElem_set_self, ← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega),
+        rw [List.getElem_set_self, ← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega),
           offsets_getD brFn le_rfl]
-      · have hilt : i < g := by rw [List.length_set] at hi; omega
+      · have hilt : i < g := by rw [List.length_set] at hi; wr_omega
         rw [List.getElem_set_ne (Ne.symm hig)]
         have h1 := congrArg (fun l => l[i]?) hinv_2
-        have hi_off : i < offL.length := by omega
-        have hi_ofs : i < (offsets g brFn).length := by rw [length_offsets]; omega
+        have hi_off : i < offL.length := by wr_omega
+        have hi_ofs : i < (offsets g brFn).length := by rw [length_offsets]; wr_omega
         rw [List.getElem?_take_of_lt hilt, List.getElem?_take_of_lt hilt,
           List.getElem?_eq_getElem hi_off, List.getElem?_eq_getElem hi_ofs] at h1
         exact Option.some.inj h1
@@ -724,18 +727,18 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
       (fun st => h - st.1)
       from (g * a, 0)
       with ⟨idx, len_⟩
-    · have hidx : idx < M.branch.length := by omega
+    · have hidx : idx < M.branch.length := by wr_omega
       have hget := encLists_getElem_len M.branch hidx
       have hsucc := encListsPrefixLen_succ M.branch hidx
       have hle : encListsPrefixLen M.branch (idx + 1) ≤ (encLists M.branch).length := by
         rw [← encListsPrefixLen_full M.branch, ← encLists_take_flatMap_eq, ← encLists_take_flatMap_eq]
         have ht := (List.take_append_drop (idx + 1) M.branch).symm
         conv_rhs => rw [List.take_length, ht, List.flatMap_append, List.length_append]
-        omega
+        wr_omega
       sep_step -- len := mem[pos]
       sep_step -- pos := pos + 1 + len
       sep_step -- idx := idx + 1
-    · have hidxeq : idx = h := by omega
+    · have hidxeq : idx = h := by wr_omega
       subst idx
       have hfull : encListsPrefixLen M.branch h = (encLists M.branch).length := by
         rw [← hMlen, encListsPrefixLen_full]
@@ -756,7 +759,7 @@ theorem groupCliqueBranches_meets {w : ℕ} {prog : Program} {f fillP oneGroupP 
         exact_mod_cast (hfm_eq ▸ hfm_le)
       simpa using this
     have hghZ : (g : ℤ) ≤ (h : ℤ) := by exact_mod_cast hg_le_h
-    push_cast; omega
+    push_cast; wr_omega
   · simp [seenOnes_replicate_zero, dedupVertsStep, start]
   · simp [start]
 
@@ -815,7 +818,7 @@ theorem groupClique_meets {w : ℕ} {prog : Program} {f brP edgesP : ℕ}
     Meets w prog f ((groupCliqueSpec w).withCost fun x _ =>
       groupCliqueCost x.1.n x.2.1 x.2.2.2.1 x.2.2.2.2.encode.length) := by
   sep_enter ⟨J, h, a, g, M⟩ with ha1 hga hM hmW hboW hbvW hceW hsW hpcW hmLenW hh2W hjNW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hM_enc : M.encode = encLists M.branch ++ encList M.edge := rfl
   have hM_len : M.encode.length = (encLists M.branch).length + (encList M.edge).length := by
     rw [hM_enc, List.length_append]

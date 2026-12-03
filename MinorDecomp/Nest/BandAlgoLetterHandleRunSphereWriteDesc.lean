@@ -43,18 +43,18 @@ private lemma lhRunSphWD_free (q : ℕ) :
     lhRunSph_free_peel (q + 12 + 3 + 4) 4, lhRunSph_free_peel (q + 12 + 3 + 4 + 4) 12,
     lhRunSph_free_peel (q + 12 + 3 + 4 + 4 + 12) 6,
     lhRunSph_free_peel (q + 12 + 3 + 4 + 4 + 12 + 6) 12,
-    show q + 12 + 3 = q + 15 by omega, show q + 15 + 4 = q + 19 by omega,
-    show q + 19 + 4 = q + 23 by omega, show q + 23 + 12 = q + 35 by omega,
-    show q + 35 + 6 = q + 41 by omega, show q + 41 + 12 = q + 53 by omega]
+    show q + 12 + 3 = q + 15 by wr_omega, show q + 15 + 4 = q + 19 by wr_omega,
+    show q + 19 + 4 = q + 23 by wr_omega, show q + 23 + 12 = q + 35 by wr_omega,
+    show q + 35 + 6 = q + 41 by wr_omega, show q + 41 + 12 = q + 53 by wr_omega]
   rfl
 
 /-- One turn of a copy loop: writing word `i` of `src` after the first `i` words. -/
 private lemma lhRunSphWD_copy_set (src : List ℕ) (n i : ℕ) (hi : i < n) (hs : i < src.length) :
     (src.take i ++ List.replicate (n - i) 0).set i src[i] =
       src.take (i + 1) ++ List.replicate (n - (i + 1)) 0 := by
-  have hti : (src.take i).length = i := by simp; omega
-  rw [List.set_append_right _ _ (by omega), hti, Nat.sub_self,
-    show n - i = (n - (i + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+  have hti : (src.take i).length = i := by simp; wr_omega
+  rw [List.set_append_right _ _ (by wr_omega), hti, Nat.sub_self,
+    show n - i = (n - (i + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
     List.take_add_one, List.getElem?_eq_getElem hs]
   simp only [Option.toList_some, List.append_assoc, List.singleton_append]
 
@@ -63,10 +63,10 @@ private lemma lhRunSphWD_copy_set_drop (src : List ℕ) (k n i : ℕ) (hi : i < 
     (hs : i + k < src.length) :
     ((src.drop k).take i ++ List.replicate (n - i) 0).set i src[i + k] =
       (src.drop k).take (i + 1) ++ List.replicate (n - (i + 1)) 0 := by
-  have e : src[i + k] = (src.drop k)[i]'(by simp; omega) := by
-    rw [List.getElem_drop]; congr 1; omega
+  have e : src[i + k] = (src.drop k)[i]'(by simp; wr_omega) := by
+    rw [List.getElem_drop]; congr 1; wr_omega
   rw [e]
-  exact lhRunSphWD_copy_set (src.drop k) n i hi (by simp; omega)
+  exact lhRunSphWD_copy_set (src.drop k) n i hi (by simp; wr_omega)
 
 /-- Word `0` of a map with labels is its number of flags. -/
 private lemma lhRunSphWD_nodeMap (M : NodeMap) :
@@ -146,10 +146,10 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list (x.pDesc + 53) (List.replicate 13 0)]⟩) with t0
   · sep_step
     sep_step
-    exact lhRunSphWD_copy_set MW 12 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set MW 12 i (by wr_omega) (by wr_omega)
   pick_goal 2
   · dsimp only [lhRunSphWriteDescCost]
-    omega
+    wr_omega
   -- Words `12` to `14`: the size of the sphere map and its two faces.
   sep_step
   have e1 : pSphEnc = x.pSphEnc := hpSphEnc
@@ -179,7 +179,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list (x.pDesc + 53) (List.replicate 13 0)]⟩) with t0
   · sep_step
     sep_step
-    exact lhRunSphWD_copy_set C4 4 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set C4 4 i (by wr_omega) (by wr_omega)
   -- Words `19` to `22`: the four counts of the level cycles.
   sep_for (fun i (t0 : ℕ) =>
     ⟨[pMeta, pSkelOut, pUnpackOut, pCellsOut, pSrcsBuf, x.hpCells, pLvlOut, x.pDesc, i, t0,
@@ -199,7 +199,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list (x.pDesc + 53) (List.replicate 13 0)]⟩) with t0
   · sep_step
     sep_step
-    exact lhRunSphWD_copy_set LV 4 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set LV 4 i (by wr_omega) (by wr_omega)
   -- Words `23` to `34`: the pointers to the chord tables.
   sep_for (fun i (t0 : ℕ) =>
     ⟨[pMeta, pSkelOut, pUnpackOut, pCellsOut, pSrcsBuf, x.hpCells, pLvlOut, x.pDesc, i, t0,
@@ -220,7 +220,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
   · sep_step
     sep_step
     subst ht
-    exact lhRunSphWD_copy_set_drop MW 13 12 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set_drop MW 13 12 i (by wr_omega) (by wr_omega)
   -- Words `35` to `40`: the tables of the sphere map.
   sep_for (fun i (t0 : ℕ) =>
     ⟨[pMeta, pSkelOut, pUnpackOut, pCellsOut, pSrcsBuf, x.hpCells, pLvlOut, x.pDesc, i, t0,
@@ -240,7 +240,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list (x.pDesc + 53) (List.replicate 13 0)]⟩) with t0
   · sep_step
     sep_step
-    exact lhRunSphWD_copy_set U6 6 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set U6 6 i (by wr_omega) (by wr_omega)
   -- Words `41` to `52`: the pointers into the cell tables of the sphere.
   iterate 4 sep_step
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hcapN hcapP hcapV hcapE
@@ -249,17 +249,17 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
   obtain ⟨q, hqd⟩ : ∃ q, lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE = q :=
     ⟨_, rfl⟩
   have fFace : qFace = q.qFace := by subst hqd; exact hqFace
-  have fNp : qNp = q.qNp := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fFA : qFA = q.qFA := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fFB : qFB = q.qFB := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fCh : qCh = q.qCh := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fPF : qPF = q.qPF := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fPO : qPO = q.qPO := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fVF : qVF = q.qVF := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fVO : qVO = q.qVO := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fEF : qEF = q.qEF := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fEO : qEO = q.qEO := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
-  have fEC : qEdgeCell = q.qEO + x.capN + 1 := by subst hqd; simp only [lhRunSphCellsQPtrs]; omega
+  have fNp : qNp = q.qNp := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fFA : qFA = q.qFA := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fFB : qFB = q.qFB := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fCh : qCh = q.qCh := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fPF : qPF = q.qPF := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fPO : qPO = q.qPO := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fVF : qVF = q.qVF := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fVO : qVO = q.qVO := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fEF : qEF = q.qEF := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fEO : qEO = q.qEO := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
+  have fEC : qEdgeCell = q.qEO + x.capN + 1 := by subst hqd; simp only [lhRunSphCellsQPtrs]; wr_omega
   clear hqFace hqNp hqFA hqFB hqCh hqPF hqPO hqVF hqVO hqEF hqEO hqEdgeCell
   subst fFace fNp fFA fFB fCh fPF fPO fVF fVO fEF fEO fEC
   sep_step; simp only [List.set_cons_zero]
@@ -287,7 +287,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
   · sep_step
     sep_step
     subst ht
-    exact lhRunSphWD_copy_set_drop LV 4 13 i (by omega) (by omega)
+    exact lhRunSphWD_copy_set_drop LV 4 13 i (by wr_omega) (by wr_omega)
   -- The eight parts form the descriptor of the post.
   obtain ⟨hMW, hA, hS, hC4, hU6, hLV, hlv⟩ := hG ()
   sep_apply lhRunSphWD_join x.pDesc (MW.take 12 ++ List.replicate (12 - 12) 0)
@@ -297,7 +297,7 @@ public theorem lhRunSphereWriteDesc_meets {w : ℕ} {p : Program} {fn : ℕ}
     [q.qFace, q.qNp, q.qPF, q.qPO, q.qVF, q.qVO, q.qEF, q.qEO, q.qFA, q.qFB, q.qCh,
       q.qEO + x.capN + 1]
     ((LV.drop 4).take 13 ++ List.replicate (13 - 13) 0)
-    (by simp; omega) rfl (by simp; omega) (by simp; omega) (by simp; omega) (by simp; omega) rfl
+    (by simp; wr_omega) rfl (by simp; wr_omega) (by simp; wr_omega) (by simp; wr_omega) (by simp; wr_omega) rfl
   have hD : (x.toSpherePtrs lv).desc x.idx S =
       (MW.take 12 ++ List.replicate (12 - 12) 0) ++ ([S.A_sph.F, S.fOpen, S.fOut] ++
       ((C4.take 4 ++ List.replicate (4 - 4) 0) ++ ((LV.take 4 ++ List.replicate (4 - 4) 0) ++

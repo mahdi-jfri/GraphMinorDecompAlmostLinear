@@ -44,7 +44,7 @@ theorem level_rails (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) :
   have ha := su.aS_val
   have hb := su.bS_val
   simp only [letterRailA, letterRailB, Fin.lt_def] at ha hb ⊢
-  omega
+  wr_omega
 
 /-- **A level cycle meets `Ω_g` only on the radial paths of its paths, up to their restriction
 points.** A vertex of a path middle on `Ω_g` is on a radial path after the cycle of the level, or on
@@ -86,7 +86,7 @@ theorem XA_idx (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (φ : Fin 2) {v : �
       (su.Xb φ).idxOf v < su.pcA φ := by
   obtain ⟨hA1, hAa, -, -⟩ := su.level_rails i hi
   have hA2 := su.aS_inner.2
-  have hin := su.mem_inX hA1 (by rw [Fin.lt_def] at hAa; omega) hv hΩ
+  have hin := su.mem_inX hA1 (by rw [Fin.lt_def] at hAa; wr_omega) hv hΩ
   exact ⟨su.mem_Xb_of_inX hin, (su.Xb_pos hin).1,
     su.X_order hA1 hAa hA2 hv hΩ (su.wX_mem_pre _ _) (su.wX_Ω _ _),
     su.X_order hA1 hAa hA2 hv hΩ (su.cX_mem_pre _ _) (su.cX_Ω _ _)⟩
@@ -100,7 +100,7 @@ theorem XB_idx (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (φ : Fin 2) {v : �
       (su.Xb φ).idxOf v + 2 ≤ (su.Xb φ).length := by
   obtain ⟨-, -, hBb, hB2⟩ := su.level_rails i hi
   have hb1 := su.bS_inner.1
-  have hin := su.mem_inX (by rw [Fin.lt_def] at hBb; omega) hB2 hv hΩ
+  have hin := su.mem_inX (by rw [Fin.lt_def] at hBb; wr_omega) hB2 hv hΩ
   exact ⟨su.mem_Xb_of_inX hin,
     su.X_order hb1 hBb hB2 (su.wX_mem_pre _ _) (su.wX_Ω _ _) hv hΩ,
     su.X_order hb1 hBb hB2 (su.cX_mem_pre _ _) (su.cX_Ω _ _) hv hΩ, (su.Xb_pos hin).2⟩
@@ -115,7 +115,7 @@ theorem YA_idx (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (φ : Fin 2) {v : �
       (su.Yb φ).idxOf v + 2 ≤ (su.Yb φ).length := by
   obtain ⟨hA1, hAa, -, -⟩ := su.level_rails i hi
   have hA2 := su.aS_inner.2
-  have hin := su.mem_inY hA1 (by rw [Fin.lt_def] at hAa; omega) hv hΩ
+  have hin := su.mem_inY hA1 (by rw [Fin.lt_def] at hAa; wr_omega) hv hΩ
   exact ⟨su.mem_Yb_of_inY hin,
     su.Y_order hA1 hAa hA2 hv hΩ (su.wY_mem_pre _ _) (su.wY_Ω _ _),
     su.Y_order hA1 hAa hA2 hv hΩ (su.cY_mem_pre _ _) (su.cY_Ω _ _), (su.Yb_pos hin).2⟩
@@ -129,7 +129,7 @@ theorem YB_idx (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (φ : Fin 2) {v : �
       (su.Yb φ).idxOf v < su.qcB φ := by
   obtain ⟨-, -, hBb, hB2⟩ := su.level_rails i hi
   have hb1 := su.bS_inner.1
-  have hin := su.mem_inY (by rw [Fin.lt_def] at hBb; omega) hB2 hv hΩ
+  have hin := su.mem_inY (by rw [Fin.lt_def] at hBb; wr_omega) hB2 hv hΩ
   exact ⟨su.mem_Yb_of_inY hin, (su.Yb_pos hin).1,
     su.Y_order hb1 hBb hB2 (su.wY_mem_pre _ _) (su.wY_Ω _ _) hv hΩ,
     su.Y_order hb1 hBb hB2 (su.cY_mem_pre _ _) (su.cY_Ω _ _) hv hΩ⟩
@@ -152,28 +152,28 @@ theorem D_Ω_inR (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) {v : ℕ}
   fin_cases φ <;> rcases hk with rfl | rfl <;> rcases su.mid_pre i _ _ hvk hΩ with h | h
   · -- Family `A`, path `A`, boundary `X`: seam `3`.
     obtain ⟨h1, h2, h3, h4⟩ := su.XA_idx i hi 0 h hΩ
-    exact ⟨3, letterSlice_mem h1 h2 (by simp only [b3p]; omega)⟩
+    exact ⟨3, letterSlice_mem h1 h2 (by simp only [b3p]; wr_omega)⟩
   · -- Family `A`, path `A`, boundary `Y`: seam `4`.
     obtain ⟨h1, h2, h3, h4⟩ := su.YA_idx i hi 0 h hΩ
-    exact ⟨4, hmem h1 (by simp only [b4p]; omega) (by omega)⟩
+    exact ⟨4, hmem h1 (by simp only [b4p]; wr_omega) (by wr_omega)⟩
   · -- Family `A`, path `B`, boundary `X`: seam `0`.
     obtain ⟨h1, h2, h3, h4⟩ := su.XB_idx i hi 0 h hΩ
-    exact ⟨0, hmem h1 (by simp only [b0p]; omega) (by omega)⟩
+    exact ⟨0, hmem h1 (by simp only [b0p]; wr_omega) (by wr_omega)⟩
   · -- Family `A`, path `B`, boundary `Y`: seam `7`.
     obtain ⟨h1, h2, h3, h4⟩ := su.YB_idx i hi 0 h hΩ
-    exact ⟨7, letterSlice_mem h1 h2 (by simp only [b7p]; omega)⟩
+    exact ⟨7, letterSlice_mem h1 h2 (by simp only [b7p]; wr_omega)⟩
   · -- Family `B`, path `A`, boundary `X`: seam `1`.
     obtain ⟨h1, h2, h3, h4⟩ := su.XA_idx i hi 1 h hΩ
-    exact ⟨1, letterSlice_mem h1 h2 (by simp only [b1p]; omega)⟩
+    exact ⟨1, letterSlice_mem h1 h2 (by simp only [b1p]; wr_omega)⟩
   · -- Family `B`, path `A`, boundary `Y`: seam `2`.
     obtain ⟨h1, h2, h3, h4⟩ := su.YA_idx i hi 1 h hΩ
-    exact ⟨2, hmem h1 (by simp only [b2p]; omega) (by omega)⟩
+    exact ⟨2, hmem h1 (by simp only [b2p]; wr_omega) (by wr_omega)⟩
   · -- Family `B`, path `B`, boundary `X`: seam `6`.
     obtain ⟨h1, h2, h3, h4⟩ := su.XB_idx i hi 1 h hΩ
-    exact ⟨6, hmem h1 (by simp only [b6p]; omega) (by omega)⟩
+    exact ⟨6, hmem h1 (by simp only [b6p]; wr_omega) (by wr_omega)⟩
   · -- Family `B`, path `B`, boundary `Y`: seam `5`.
     obtain ⟨h1, h2, h3, h4⟩ := su.YB_idx i hi 1 h hΩ
-    exact ⟨5, letterSlice_mem h1 h2 (by simp only [b5p]; omega)⟩
+    exact ⟨5, letterSlice_mem h1 h2 (by simp only [b5p]; wr_omega)⟩
 
 end Chords
 

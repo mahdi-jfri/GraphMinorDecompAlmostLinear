@@ -257,21 +257,21 @@ lemma refGraftPhase3_cost_le {mX ms nC nLog B S Kf Kl : ℕ} (hS : S ≤ nC) :
       Kl * (nC * (B * B + 1) + 1) + ms * (35 * B + 65) + Kf * (mX + 1) + 70 * nC + 45 * nLog +
       (S * (35 * B + 1850) + 60 * mX) + 500 ≤
     (3000 + Kf + Kl) * ((mX + ms) * (B + 1) + nC * (B * B + 1) + nLog + 1) := by
-  have hB : B ≤ B * B + 1 := by nlinarith
+  have hB : B ≤ B * B + 1 := by wr_nlinarith
   have hS1 : S * (35 * B + 1850) ≤ 1885 * (nC * (B * B + 1)) :=
     calc S * (35 * B + 1850) ≤ nC * (35 * B + 1850) := Nat.mul_le_mul_right _ hS
-      _ ≤ nC * (1885 * (B * B + 1)) := Nat.mul_le_mul_left _ (by omega)
+      _ ≤ nC * (1885 * (B * B + 1)) := Nat.mul_le_mul_left _ (by wr_omega)
       _ = 1885 * (nC * (B * B + 1)) := by ring
-  have hnC : nC ≤ nC * (B * B + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  have hnC : nC ≤ nC * (B * B + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
   rw [show mX * (35 * B + 60) = 35 * (mX * B) + 60 * mX by ring,
     show ms * (55 * B + 145) = 55 * (ms * B) + 145 * ms by ring,
     show ms * (35 * B + 65) = 35 * (ms * B) + 65 * ms by ring,
     show (mX + ms) * (B + 1) = mX * B + mX + (ms * B + ms) by ring]
   generalize hc : mX * B + mX + (ms * B + ms) + nC * (B * B + 1) + nLog + 1 = c
-  have h1 : Kl * (nC * (B * B + 1) + 1) ≤ Kl * c := Nat.mul_le_mul_left _ (by omega)
-  have h2 : Kf * (mX + 1) ≤ Kf * c := Nat.mul_le_mul_left _ (by omega)
+  have h1 : Kl * (nC * (B * B + 1) + 1) ≤ Kl * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Kf * (mX + 1) ≤ Kf * c := Nat.mul_le_mul_left _ (by wr_omega)
   have hR : (3000 + Kf + Kl) * c = 3000 * c + Kf * c + Kl * c := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- **Phase 3 meets its spec**, for callees with the costs of their `_meets` theorems. -/
@@ -307,7 +307,7 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
     hws⟩
   sep_words
   -- Step 1: the copy of `D_X`.
-  have hwM : d.mX + d.capX + d.localCap + 32 < 2 ^ ws := by omega
+  have hwM : d.mX + d.capX + d.localCap + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.mX, d.capX, d.localCap, d.xPar, d.xLeft, d.xRight, d.xBL, d.locPar0,
     d.locLeft0, d.locRight0, d.locBL0⟩ : RefGraftCopyDXMetaIn))
   rw [show refGraftCopyDXMetaModel d.capX d.localCap d.xPar d.xLeft d.xRight d.xBL d.mX
@@ -318,18 +318,18 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   change d.dxMeta.2.1.length = d.locLeft0.length at hm2
   change d.dxMeta.2.2.1.length = d.locRight0.length at hm3
   change d.dxMeta.2.2.2.length = d.locBL0.length at hm4
-  have hwD : d.mX + d.localCap + 32 < 2 ^ ws := by omega
+  have hwD : d.mX + d.localCap + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.mX, d.localCap, d.dxMeta.2.1, d.dxMeta.2.2.1⟩ : RefGraftDedupRightIn))
   rw [show refGraftDedupRightModel d.localCap d.dxMeta.2.1 d.mX d.dxMeta.2.2.1 = d.locRight1
     from rfl]
-  have hwB : d.capX * d.BX + d.localCap * d.B + d.mX + d.B + 32 < 2 ^ ws := by omega
+  have hwB : d.capX * d.BX + d.localCap * d.B + d.mX + d.B + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.mX, d.BX, d.B, d.capX, d.localCap, d.xBL, d.xBag, d.locBag0⟩ :
     RefGraftCopyDXBagsIn))
   rw [show refGraftCopyDXBagsModel d.BX d.B d.xBL d.xBag d.mX d.locBag0 = d.locBag1 from rfl]
   have hb1 : d.locBag1.length = d.localCap * d.B :=
     (refGraftCopyDXBagsModel_spec hxbL hlbag hBX d.mX hml hmc hblOk).1
   -- Step 2: the search of `Ds`.
-  have hwS : d.localCap * d.B + d.localCap + 2 * d.ms + d.B + 64 < 2 ^ ws := by omega
+  have hwS : d.localCap * d.B + d.localCap + 2 * d.ms + d.B + 64 < 2 ^ ws := by wr_omega
   change RefGraftBfsSValid ⟨d.ms, d.rootX, d.B, d.localCap, d.dxMeta.2.1, d.locRight1,
     d.dxMeta.2.2.2, d.locBag1, d.queue0, d.depS0, d.mapV0⟩ at hbfsV
   sep_step from ((⟨d.ms, d.rootX, d.B, d.localCap, d.dxMeta.2.1, d.locRight1, d.dxMeta.2.2.2,
@@ -338,7 +338,7 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
     d.locBag1 d.ms (1, d.queue0.set 0 d.rootX, d.depS0.set d.rootX 0, d.mapV0) = d.bfs from rfl]
   -- Step 3: the target leaves.
   have hwL : d.localCap * d.B + d.numComps * d.B + d.localCap + d.numComps + d.B + 64 < 2 ^ ws :=
-    by omega
+    by wr_omega
   sep_apply (show Assn.list pLocRight d.locRight1 * Assn.list pLocBL d.dxMeta.2.2.2 *
       Assn.list pLocBag d.locBag1 * Assn.list pIfaceLen d.ifaceLen * Assn.list pIface d.ifaceFlat *
       Assn.list pMapV d.bfs.2.2.2 * Assn.list pDepS d.bfs.2.2.1 =
@@ -357,7 +357,7 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
     d.locBag1 d.ifaceLen d.ifaceFlat d.bfs.2.2.2 d.bfs.2.2.1 d.numComps d.targetLeaf0 = d.tl
     from rfl]
   -- Step 4: clear `mapV`.
-  have hwC : d.localCap * d.B + d.ms + d.B + 32 < 2 ^ ws := by omega
+  have hwC : d.localCap * d.B + d.ms + d.B + 32 < 2 ^ ws := by wr_omega
   have hm4' : d.dxMeta.2.2.2.length = d.localCap := by rw [hm4, hlbl]
   sep_step from ((⟨d.ms, d.B, d.localCap, d.dxMeta.2.2.2, d.locBag1, d.bfs.2.2.2⟩ :
     RefGraftClearMapVSIn))
@@ -373,13 +373,13 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   have hz : ∀ ell < d.mX, (List.replicate d.mX 0).getD ell 0 = 0 := fun ell hell => by
     rw [List.getD_eq_getElem _ _ (by rw [List.length_replicate]; exact hell),
       List.getElem_replicate]
-  have hwG : d.numComps + d.mX + 32 < 2 ^ ws := by omega
+  have hwG : d.numComps + d.mX + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.numComps, d.mX, d.tl, d.leafHead0, d.leafNext0, List.replicate d.mX 0⟩ :
     RefGraftGroupLeafIn))
   rw [show refGraftGroupByLeafModel d.tl d.numComps (d.leafHead0, d.leafNext0,
     List.replicate d.mX 0) = d.grp from rfl]
   -- Step 6: the table of `log₂` and the weighted trees.
-  have hwT : d.nLog + 16 < 2 ^ ws := by omega
+  have hwT : d.nLog + 16 < 2 ^ ws := by wr_omega
   sep_step from ((d.nLog, d.logTbl0))
   sep_apply (show Assn.list pLeafNext d.grp.2.1 * Assn.list pUnitWeight d.unitWeight *
       Assn.list pUnitRoot d.unitRoot * Assn.list pLogTbl (refGraftLogTblList d.nLog) =
@@ -409,7 +409,7 @@ theorem refGraftPhase3_meets {ws : ℕ} {prog : Program}
   have hcost := refGraftPhase3_cost_le (mX := d.mX) (ms := d.ms) (nLog := d.nLog) (B := d.B)
     (Kf := Kf) (Kl := Kl) hsum
   unfold refGraftPhase3Cost
-  omega
+  wr_omega
 
 end RefGraftPhase3
 

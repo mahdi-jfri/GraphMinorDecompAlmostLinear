@@ -84,34 +84,34 @@ theorem connChipRunCandidate_meets {w : ℕ} {prog : Program} {f copyP testP : �
   have hs : 1 ≤ x.s := hk.trans hks
   have hwidth := hW
   unfold connChipWorkWidth at hwidth
-  have hmin : 10 ≤ x.W := by omega
-  have hfit' : 2 * x.W + 2 < 2 ^ w := by omega
+  have hmin : 10 ≤ x.W := by wr_omega
+  have hfit' : 2 * x.W + 2 < 2 ^ w := by wr_omega
   have hOk := connChipWorkIn_ok hV hnd hAE hrk hs hk hun ha hT hB hW hfit' haddrs
   obtain ⟨hsi, hsq⟩ := connChipWork_sums hAE hrk ha
   simp only [Nat.mul_assoc] at hwidth hsq
-  have hsiW : lsSumInc x.S.toHGraph x.A ≤ x.W := by omega
-  have hsqW : 2 * lsSumSq x.S.toHGraph x.A ≤ x.W - 2 := by omega
-  have hsiW2 : 2 * lsSumInc x.S.toHGraph x.A ≤ x.W - 2 := by omega
-  have hiW : 3 * x.T + 1 ≤ x.W := by omega
-  have hqW : 3 * x.s ^ x.r + 1 ≤ x.W := by omega
-  have haW : x.A.length ≤ x.W := by omega
+  have hsiW : lsSumInc x.S.toHGraph x.A ≤ x.W := by wr_omega
+  have hsqW : 2 * lsSumSq x.S.toHGraph x.A ≤ x.W - 2 := by wr_omega
+  have hsiW2 : 2 * lsSumInc x.S.toHGraph x.A ≤ x.W - 2 := by wr_omega
+  have hiW : 3 * x.T + 1 ≤ x.W := by wr_omega
+  have hqW : 3 * x.s ^ x.r + 1 ≤ x.W := by wr_omega
+  have haW : x.A.length ≤ x.W := by wr_omega
   have hLS : lsSumInc x.S.toHGraph x.A + 1 + 4 * lsSumSq x.S.toHGraph x.A +
-      (20 * lsSumInc x.S.toHGraph x.A + 5) ≤ x.W := by omega
+      (20 * lsSumInc x.S.toHGraph x.A + 5) ≤ x.W := by wr_omega
   have hGeo : 3 * (x.A.length + lsSumInc x.S.toHGraph x.A) + 1 +
-      4 * lsSumInc x.S.toHGraph x.A ≤ x.W := by omega
+      4 * lsSumInc x.S.toHGraph x.A ≤ x.W := by wr_omega
   unfold connChipRunCandidateCost
   sep_apply connChipWorkSpace_alloc h x.W
   simp only [connChipWorkSpace, connChipZeroRows, Nat.reduceAdd, Nat.zero_mul, Nat.add_zero, mul_one]
   sep_step from (x.A, List.replicate x.W 0, 0, 0, x.A.length)
   simp only [List.take_zero, List.drop_zero, List.nil_append, List.take_length, List.drop_replicate]
   sep_apply connChipZeroPrefix (h + 5 * x.W) x.W (3 * x.T + 1) hiW
-  sep_apply connChipZeroPrefix (h + 10 * x.W) x.W 4 (by omega)
+  sep_apply connChipZeroPrefix (h + 10 * x.W) x.W 4 (by wr_omega)
   sep_apply connChipZeroPrefix (h + 11 * x.W) x.W (3 * x.s ^ x.r + 1) hqW
   sep_apply connChipZeroPrefix (h + 18 * x.W) x.W x.A.length haW
-  sep_apply connChipZeroPrefix (h + 8 * x.W) x.W 2 (by omega)
-  sep_apply connChipZeroPrefix (h + 13 * x.W) x.W 1 (by omega)
-  sep_apply connChipZeroPrefix (h + 15 * x.W) x.W 2 (by omega)
-  sep_apply connChipZeroPrefix (h + 21 * x.W) x.W 3 (by omega)
+  sep_apply connChipZeroPrefix (h + 8 * x.W) x.W 2 (by wr_omega)
+  sep_apply connChipZeroPrefix (h + 13 * x.W) x.W 1 (by wr_omega)
+  sep_apply connChipZeroPrefix (h + 15 * x.W) x.W 2 (by wr_omega)
+  sep_apply connChipZeroPrefix (h + 21 * x.W) x.W 3 (by wr_omega)
   sep_apply (show Assn.list (h + 8 * x.W) (List.replicate 2 0) =
       (h + 8 * x.W ↦ 0) * (h + 8 * x.W + 1 ↦ 0) by simp [Assn.list])
   sep_apply (show Assn.list (h + 13 * x.W) (List.replicate 1 0) = (h + 13 * x.W ↦ 0) by simp [Assn.list])
@@ -123,12 +123,12 @@ theorem connChipRunCandidate_meets {w : ℕ} {prog : Program} {f copyP testP : �
   sep_apply (show Assn.list (h + 16 * x.W) (List.replicate x.W 0) =
       (h + 16 * x.W ↦ 0) * (h + 16 * x.W + 1 ↦ 0) *
         Assn.list (h + 16 * x.W + 2) (List.replicate (x.W - 2) 0) by
-    rw [show x.W = 2 + (x.W - 2) by omega, hg_list_replicate_split]
+    rw [show x.W = 2 + (x.W - 2) by wr_omega, hg_list_replicate_split]
     simp [Assn.list, Nat.add_assoc, mul_assoc])
   sep_apply (show Assn.list (h + 22 * x.W) (List.replicate x.W 0) =
       (h + 22 * x.W ↦ 0) * (h + 22 * x.W + 1 ↦ 0) *
         Assn.list (h + 22 * x.W + 2) (List.replicate (x.W - 2) 0) by
-    rw [show x.W = 2 + (x.W - 2) by omega, hg_list_replicate_split]
+    rw [show x.W = 2 + (x.W - 2) by wr_omega, hg_list_replicate_split]
     simp [Assn.list, Nat.add_assoc, mul_assoc])
   sep_apply (show Assn.tank (h + 17 * x.W) x.W =
       Assn.tank (h + 17 * x.W) (lsSumInc x.S.toHGraph x.A + 1 +
@@ -173,6 +173,6 @@ theorem connChipRunCandidate_meets {w : ℕ} {prog : Program} {f copyP testP : �
     } : ConnChipTestIn)
   sep_run
   simp only [connChipWorkIn]
-  omega
+  wr_omega
 
 end MinorDecomp

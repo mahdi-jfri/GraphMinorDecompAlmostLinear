@@ -86,6 +86,6 @@ public theorem lhHeapCardGe_sphereTabs_full (idx : Lemma107Idx) (st : LetterHand
   unfold lhRunSphTabsSize
   dsimp only
   simp only [mapT0Table_length, List.length_map]
-  omega
+  wr_omega
 
 end MinorDecomp

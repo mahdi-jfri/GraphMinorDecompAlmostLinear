@@ -302,9 +302,9 @@ end UpWd
 /-- Cut `n ≤ a` words from the front of a tank of `R ≥ a` words, and drop the next `a - n`. -/
 lemma tank_cut {h n a R : ℕ} (hn : n ≤ a) (ha : a ≤ R) :
     Assn.tank h R ≤ Assn.tank h n * Assn.tank (h + a) (R - a) * Assn.gc := by
-  have e1 : R = n + ((a - n) + (R - a)) := by omega
-  rw [e1, DownWL.tank_add, DownWL.tank_add, show h + n + (a - n) = h + a by omega,
-    show n + (a - n + (R - a)) - a = R - a by omega]
+  have e1 : R = n + ((a - n) + (R - a)) := by wr_omega
+  rw [e1, DownWL.tank_add, DownWL.tank_add, show h + n + (a - n) = h + a by wr_omega,
+    show n + (a - n + (R - a)) - a = R - a by wr_omega]
   calc Assn.tank h n * (Assn.tank (h + n) (a - n) * Assn.tank (h + a) (R - a))
       = Assn.tank h n * Assn.tank (h + a) (R - a) * Assn.tank (h + n) (a - n) := by
         simp only [mul_assoc, mul_comm (Assn.tank (h + n) (a - n))]

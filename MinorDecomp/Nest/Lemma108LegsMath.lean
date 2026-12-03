@@ -36,12 +36,12 @@ theorem l108_encParts_drop_take (ls : List (List ℕ)) {i j len : ℕ} (hi : i <
   have hle := partStart_add_le ls hi
   apply List.ext_getElem
   · simp only [List.length_take, List.length_drop]
-    omega
+    wr_omega
   · intro q h1 h2
     simp only [List.length_take, List.length_drop] at h1 h2
     rw [List.getElem_take, List.getElem_drop, List.getElem_take, List.getElem_drop,
       ← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0, Nat.add_assoc,
-      encParts_getD_part ls hi (by omega)]
+      encParts_getD_part ls hi (by wr_omega)]
 
 namespace Lemma107PlanarInput
 
@@ -65,10 +65,10 @@ theorem d_parts_getD_cut (o : Fin BandKind.planar.openings) :
   simp only [BandKind.openings] at ho
   unfold BandSphereData.parts
   simp only [List.append_assoc, List.cons_append, List.nil_append]
-  rw [show 4 + o.1 = o.1 + 1 + 1 + 1 + 1 by omega]
+  rw [show 4 + o.1 = o.1 + 1 + 1 + 1 + 1 by wr_omega]
   simp only [List.getD_cons_succ]
-  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings]; omega),
-    List.getD_eq_getElem _ _ (by simp [BandKind.openings]; omega)]
+  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings]; wr_omega),
+    List.getD_eq_getElem _ _ (by simp [BandKind.openings]; wr_omega)]
   simp
 
 /-- Word `k` of part `5 + o` of the input is the gap radial path `gap o k`. -/
@@ -77,7 +77,7 @@ theorem enc_getD_gap (o : Fin BandKind.planar.openings) (k : Fin (J.nG o)) :
   have ho := o.2
   simp only [BandKind.openings] at ho
   unfold enc
-  rw [encParts_getD_part _ (by rw [parts_length']; omega) (by rw [parts_getD_gap]; simp),
+  rw [encParts_getD_part _ (by rw [parts_length']; wr_omega) (by rw [parts_getD_gap]; simp),
     parts_getD_gap, List.getD_eq_getElem _ _ (by simp)]
   simp
 
@@ -87,7 +87,7 @@ theorem words_getD_cut (o : Fin BandKind.planar.openings) (k : Fin (J.nG o)) :
   have ho := o.2
   simp only [BandKind.openings] at ho
   unfold BandSphereData.words
-  rw [encParts_getD_part _ (by rw [parts_length]; omega) (by rw [d_parts_getD_cut]; simp),
+  rw [encParts_getD_part _ (by rw [parts_length]; wr_omega) (by rw [d_parts_getD_cut]; simp),
     d_parts_getD_cut, List.getD_eq_getElem _ _ (by simp)]
   simp
 
@@ -96,7 +96,7 @@ theorem enc_getD_cyl {j : ℕ} (hj : j < (encodeCylinder J.T J.hR J.arcChoice J.
     J.enc.getD (partStart J.parts 0 + j) 0 =
       (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).getD j 0 := by
   unfold enc
-  rw [encParts_getD_part _ (by rw [parts_length']; omega) (by rw [parts_getD_cyl]; exact hj),
+  rw [encParts_getD_part _ (by rw [parts_length']; wr_omega) (by rw [parts_getD_cyl]; exact hj),
     parts_getD_cyl]
 
 theorem cyl_length_ge :
@@ -104,11 +104,11 @@ theorem cyl_length_ge :
       (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).length := by
   unfold encodeCylinder
   rw [encParts_length, cylParts_length]
-  omega
+  wr_omega
 
 theorem cyl_le_enc :
     partStart J.parts 0 + (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).length ≤ J.enc.length :=
-  parts_getD_cyl (J := J) ▸ partStart_add_le J.parts (by rw [parts_length']; omega)
+  parts_getD_cyl (J := J) ▸ partStart_add_le J.parts (by rw [parts_length']; wr_omega)
 
 /-- Word `10 + 2s + a` of the cylinder in the input is the start of the vertices of radial path `a`.
 -/
@@ -118,8 +118,8 @@ theorem enc_getD_vstart (a : Fin J.K) :
   have := cyl_length_ge (J := J)
   have ha := a.2
   rw [show partStart J.parts 0 + 10 + 2 * J.s + a.1 =
-    partStart J.parts 0 + (9 + 2 * J.s + a.1 + 1) by omega, enc_getD_cyl (by omega),
-    encodeCylinder_start _ _ _ _ _ (by omega)]
+    partStart J.parts 0 + (9 + 2 * J.s + a.1 + 1) by wr_omega, enc_getD_cyl (by wr_omega),
+    encodeCylinder_start _ _ _ _ _ (by wr_omega)]
 
 /-- Word `10 + 2s + K + a` of the cylinder in the input is the start of the edges of radial path
 `a`. -/
@@ -129,8 +129,8 @@ theorem enc_getD_estart (a : Fin J.K) :
   have := cyl_length_ge (J := J)
   have ha := a.2
   rw [show partStart J.parts 0 + 10 + 2 * J.s + J.K + a.1 =
-    partStart J.parts 0 + (9 + 2 * J.s + J.K + a.1 + 1) by omega, enc_getD_cyl (by omega),
-    encodeCylinder_start _ _ _ _ _ (by omega)]
+    partStart J.parts 0 + (9 + 2 * J.s + J.K + a.1 + 1) by wr_omega, enc_getD_cyl (by wr_omega),
+    encodeCylinder_start _ _ _ _ _ (by wr_omega)]
 
 /-- The words of part `q` of the cylinder, in the input. -/
 theorem enc_slice_cyl {q j len : ℕ} (hq : q < 9 + 3 * J.s + 2 * J.K + J.R.cells.length)
@@ -142,8 +142,8 @@ theorem enc_slice_cyl {q j len : ℕ} (hq : q < 9 + 3 * J.s + 2 * J.K + J.R.cell
   have hc : (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).length =
       (encParts (cylParts J.T J.hR J.arcChoice J.hN J.P)).length := rfl
   unfold enc
-  rw [Nat.add_assoc, l108_encParts_drop_take _ (by rw [parts_length']; omega)
-      (by rw [parts_getD_cyl, hc]; omega), parts_getD_cyl]
+  rw [Nat.add_assoc, l108_encParts_drop_take _ (by rw [parts_length']; wr_omega)
+      (by rw [parts_getD_cyl, hc]; wr_omega), parts_getD_cyl]
   exact l108_encParts_drop_take (cylParts J.T J.hR J.arcChoice J.hN J.P)
     (by rw [cylParts_length]; exact hq) hj
 
@@ -156,7 +156,7 @@ theorem enc_getD_cyl_part {q i : ℕ} (hq : q < 9 + 3 * J.s + 2 * J.K + J.R.cell
     (by rw [cylParts_length]; exact hq)
   have hc : (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).length =
       (encParts (cylParts J.T J.hR J.arcChoice J.hN J.P)).length := rfl
-  rw [Nat.add_assoc, enc_getD_cyl (by omega)]
+  rw [Nat.add_assoc, enc_getD_cyl (by wr_omega)]
   exact encodeCylinder_word _ _ _ _ _ hq hi
 
 /-- The cut of a leg is below the number of vertices of its radial path. -/
@@ -176,7 +176,7 @@ theorem legV_words {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
   have ha := (J.gap o k).2
   unfold l108LegV
   rw [enc_getD_gap, words_getD_cut, enc_getD_vstart, ← Nat.add_zero (_ + partStart _ _),
-    enc_slice_cyl (by omega) (by rw [cylParts_getD_rayVerts _ _ _ _ _ (J.gap o k)]; omega),
+    enc_slice_cyl (by wr_omega) (by rw [cylParts_getD_rayVerts _ _ _ _ _ (J.gap o k)]; wr_omega),
     cylParts_getD_rayVerts _ _ _ _ _ (J.gap o k), List.drop_zero]
 
 /-- **The edges of leg `k` of opening `o`**, read by `l108Legs`, are the first `cut o k` edges of
@@ -191,7 +191,7 @@ theorem legE_words {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
   have ha := (J.gap o k).2
   unfold l108LegE
   rw [enc_getD_gap, words_getD_cut, enc_getD_estart, ← Nat.add_zero (_ + partStart _ _),
-    enc_slice_cyl (by omega) (by rw [cylParts_getD_rayEdges _ _ _ _ _ (J.gap o k)]; omega),
+    enc_slice_cyl (by wr_omega) (by rw [cylParts_getD_rayEdges _ _ _ _ _ (J.gap o k)]; wr_omega),
     cylParts_getD_rayEdges _ _ _ _ _ (J.gap o k), List.drop_zero]
 
 /-- The facts that `l108Legs` needs hold for every leg of opening `o`, when the masks have one word
@@ -217,29 +217,29 @@ theorem legOk {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
   have hcyl : 9 + 3 * J.s + 2 * J.K + J.R.cells.length =
       (cylParts J.T J.hR J.arcChoice J.hN J.P).length := (cylParts_length _ _ _ _ _).symm
   have hv := partStart_add_le (cylParts J.T J.hR J.arcChoice J.hN J.P)
-    (i := 9 + 2 * J.s + (J.gap o ⟨k, hk⟩).1) (by omega)
+    (i := 9 + 2 * J.s + (J.gap o ⟨k, hk⟩).1) (by wr_omega)
   have he := partStart_add_le (cylParts J.T J.hR J.arcChoice J.hN J.P)
-    (i := 9 + 2 * J.s + J.K + (J.gap o ⟨k, hk⟩).1) (by omega)
+    (i := 9 + 2 * J.s + J.K + (J.gap o ⟨k, hk⟩).1) (by wr_omega)
   rw [cylParts_getD_rayVerts] at hv
   rw [cylParts_getD_rayEdges] at he
   have hc' : (encodeCylinder J.T J.hR J.arcChoice J.hN J.P).length =
       (encParts (cylParts J.T J.hR J.arcChoice J.hN J.P)).length := rfl
-  have hg5 := partStart_add_le J.parts (i := 5 + o.1) (by rw [parts_length']; omega)
-  have hc4 := partStart_add_le d.parts (i := 4 + o.1) (by rw [parts_length]; omega)
+  have hg5 := partStart_add_le J.parts (i := 5 + o.1) (by rw [parts_length']; wr_omega)
+  have hc4 := partStart_add_le d.parts (i := 4 + o.1) (by rw [parts_length]; wr_omega)
   rw [parts_getD_gap, List.length_ofFn] at hg5
   rw [d_parts_getD_cut, List.length_ofFn] at hc4
   unfold L108LegOk
   rw [hg, hc, enc_getD_vstart, enc_getD_estart]
   have hwJ : J.enc = encParts J.parts := rfl
   have hwd : d.words = encParts d.parts := rfl
-  refine ⟨by rw [hwJ]; omega, by rw [hwd]; omega, by omega, by omega, by omega, by omega,
+  refine ⟨by rw [hwJ]; wr_omega, by rw [hwd]; wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
     fun i hi => ?_, fun i hi => ?_⟩
-  · rw [enc_getD_cyl_part (by omega) (by rw [cylParts_getD_rayVerts]; omega),
-      cylParts_getD_rayVerts, List.getD_eq_getElem _ _ (by omega), hMV]
+  · rw [enc_getD_cyl_part (by wr_omega) (by rw [cylParts_getD_rayVerts]; wr_omega),
+      cylParts_getD_rayVerts, List.getD_eq_getElem _ _ (by wr_omega), hMV]
     exact hpath.2.2.2.1 _ (List.getElem_mem _)
-  · rw [enc_getD_cyl_part (by omega) (by rw [cylParts_getD_rayEdges]; omega),
-      cylParts_getD_rayEdges, List.getD_eq_getElem _ _ (by omega), hME]
-    exact (hpath.2.2.2.2 ⟨i, by omega⟩).1
+  · rw [enc_getD_cyl_part (by wr_omega) (by rw [cylParts_getD_rayEdges]; wr_omega),
+      cylParts_getD_rayEdges, List.getD_eq_getElem _ _ (by wr_omega), hME]
+    exact (hpath.2.2.2.2 ⟨i, by wr_omega⟩).1
 
 /-- The words of the legs of opening `o`, as `l108Legs` reads them. -/
 noncomputable def legVW (o : Fin BandKind.planar.openings) : List ℕ :=
@@ -262,13 +262,13 @@ theorem mem_legVW {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
     rw [show k = (⟨k, hk⟩ : Fin (J.nG o)).1 from rfl, legV_words d hP, List.mem_iff_getElem] at hv
     obtain ⟨i, hi, rfl⟩ := hv
     rw [List.length_take] at hi
-    refine ⟨⟨k, hk⟩, i, by omega, ?_⟩
+    refine ⟨⟨k, hk⟩, i, by wr_omega, ?_⟩
     rw [List.getElem_take, List.getD_eq_getElem]
   · rintro ⟨k, i, hi, rfl⟩
     have hlt := cut_lt' d hP o k
     refine ⟨k.1, List.mem_range.mpr k.2, ?_⟩
-    rw [legV_words d hP, List.getD_eq_getElem _ _ (by omega)]
-    exact List.mem_iff_getElem.mpr ⟨i, by rw [List.length_take]; omega, List.getElem_take⟩
+    rw [legV_words d hP, List.getD_eq_getElem _ _ (by wr_omega)]
+    exact List.mem_iff_getElem.mpr ⟨i, by rw [List.length_take]; wr_omega, List.getElem_take⟩
 
 theorem mem_legEW {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
     (o : Fin BandKind.planar.openings) {e : ℕ} :
@@ -281,14 +281,14 @@ theorem mem_legEW {hs : 0 < J.s} (hP : J.T.IsRays J.hR J.arcChoice J.hN hs J.P)
     rw [show k = (⟨k, hk⟩ : Fin (J.nG o)).1 from rfl, legE_words d hP, List.mem_iff_getElem] at he
     obtain ⟨i, hi, rfl⟩ := he
     rw [List.length_take] at hi
-    refine ⟨⟨k, hk⟩, i, by omega, ?_⟩
+    refine ⟨⟨k, hk⟩, i, by wr_omega, ?_⟩
     rw [List.getElem_take, List.getD_eq_getElem]
   · rintro ⟨k, i, hi, rfl⟩
     have hlt := cut_lt' d hP o k
     have hlen := ((hP.1 (J.gap o k)).1.1).2.2.1
     refine ⟨k.1, List.mem_range.mpr k.2, ?_⟩
-    rw [legE_words d hP, List.getD_eq_getElem _ _ (by omega)]
-    exact List.mem_iff_getElem.mpr ⟨i, by rw [List.length_take]; omega, List.getElem_take⟩
+    rw [legE_words d hP, List.getD_eq_getElem _ _ (by wr_omega)]
+    exact List.mem_iff_getElem.mpr ⟨i, by rw [List.length_take]; wr_omega, List.getElem_take⟩
 
 end Lemma107PlanarInput
 

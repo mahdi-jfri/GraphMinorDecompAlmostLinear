@@ -44,7 +44,7 @@ private lemma pts2_le_block (a x y : ℕ) : (a ↦ x) * (a + 1 ↦ y) ≤ Assn.b
 
 private lemma genericToTableCost_mono_out {a d gn out₁ out₂ : ℕ} (h : out₁ ≤ out₂) :
     genericToTableCost a d gn out₁ ≤ genericToTableCost a d gn out₂ := by
-  unfold genericToTableCost; dsimp only; omega
+  unfold genericToTableCost; dsimp only; wr_omega
 
 private lemma completeGraph_m_le_sq (g : ℕ) : (completeGraph g).m ≤ g * g := by
   unfold completeGraph Graph.m
@@ -57,9 +57,9 @@ private lemma completeGraph_m_le_sq (g : ℕ) : (completeGraph g).m ≤ g * g :=
       rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
       have hle : ((List.range g).filterMap fun j => if k < j then some (k, j) else none).length ≤ g :=
         le_trans (List.length_filterMap_le _ _) List.length_range.le
-      have := ih (by omega)
+      have := ih (by wr_omega)
       have hmul : (k + 1) * g = k * g + g := Nat.add_mul k 1 g ▸ by simp
-      omega
+      wr_omega
   exact hgo g le_rfl
 
 private lemma minorModelAssn_le_blocks {brOff brVerts clEdges g jN : ℕ} {M' : MinorModel}
@@ -80,7 +80,7 @@ private lemma minorModelAssn_le_blocks {brOff brVerts clEdges g jN : ℕ} {M' : 
               (jN - start (fun i => M'.branch.getD i []) g) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_targets g _)) le_rfl
       _ = Assn.block brVerts jN := by
-          rw [block_merge_eq rfl]; congr 1; omega
+          rw [block_merge_eq rfl]; congr 1; wr_omega
   have h3 : Assn.list clEdges M'.edge ≤ Assn.block clEdges (completeGraph g).m :=
     Assn.list_le_block heLen
   calc Assn.list brOff (offsets g fun i => M'.branch.getD i []) *
@@ -176,13 +176,13 @@ private lemma free_split_clique_prefix (hp g gn gfBud rem : ℕ) :
   have hm := completeGraph_m_le_sq g
   rw [show 2 + (g + 1) + (gn + 1) + g * g + gn + 1 + gfBud + rem =
       2 + ((g + 1) + (gn + (1 + ((completeGraph g).m + ((g * g - (completeGraph g).m) +
-        (gn + (1 + (gfBud + rem)))))))) by omega]
+        (gn + (1 + (gfBud + rem)))))))) by wr_omega]
   repeat rw [free_split]
   have h0 : Assn.free hp 2 = (hp ↦ 0) * (hp + 1 ↦ 0) := by
     simp [Assn.free, Assn.list, List.replicate_succ]
-  have h1 : hp + 2 + (g + 1) = hp + 2 + g + 1 := by omega
+  have h1 : hp + 2 + (g + 1) = hp + 2 + g + 1 := by wr_omega
   have h2 : hp + 2 + g + 1 + gn + 1 + (completeGraph g).m + (g * g - (completeGraph g).m) =
-      hp + 2 + g + 1 + gn + 1 + g * g := by omega
+      hp + 2 + g + 1 + gn + 1 + g * g := by wr_omega
   rw [h0]; simp only [h1, h2, mul_assoc]
 
 theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
@@ -195,7 +195,7 @@ theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
       cliqueRunGfCost C_gf x.2.1.length x.2.2.1 x.2.2.2.1 x.2.2.2.2.2.1
         x.1.n x.1.size x.2.2.2.2.2.2.1.encode.length) := by
   sep_enter ⟨J, X, d, h, groupSize, g, M, r⟩ with hpre
-  set gfBud := C_gf (X.length, d) * (J.size + 1)
+  wr_set gfBud := C_gf (X.length, d) * (J.size + 1)
   have hhpW : hp + (2 + (g + 1) + (J.n + 1) + g * g + J.n + 1 + gfBud) + r < 2 ^ w := hpre.2.2.2.2.2.2.2.2.2.2.2.1
   have hgW : gPtr + J.encode.length < 2 ^ w := hpre.2.2.2.2.2.2.2.2.1
   have hJ_enc_pos : 0 < J.encode.length := by simp [Graph.encode]
@@ -222,15 +222,15 @@ theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
   sep_step -- clEdges
   sep_step -- seenBuf
   sep_step -- posCell
-  have hbrV : brVerts = hp + 2 + g + 1 := by omega
-  have hclE : clEdges = hp + 2 + g + 1 + J.n + 1 := by omega
-  have hsnB : seenBuf = hp + 2 + g + 1 + J.n + 1 + g * g := by omega
-  have hpsC : posCell = hp + 2 + g + 1 + J.n + 1 + g * g + J.n := by omega
+  have hbrV : brVerts = hp + 2 + g + 1 := by wr_omega
+  have hclE : clEdges = hp + 2 + g + 1 + J.n + 1 := by wr_omega
+  have hsnB : seenBuf = hp + 2 + g + 1 + J.n + 1 + g * g := by wr_omega
+  have hpsC : posCell = hp + 2 + g + 1 + J.n + 1 + g * g + J.n := by wr_omega
   subst hpsC; subst hsnB; subst hclE; subst hbrV
   rcases hgrp_aux with ⟨hJ, hgs1, hga, hM, hmW, hmLenW, hh2W, hg2W⟩
   sep_step from (J, h, groupSize, g, M) -- mG := groupP(...)
   clear hmW hmLenW hh2W
-  set M' := dedupGroupModel J.n h groupSize g M
+  wr_set M' := dedupGroupModel J.n h groupSize g M
   have hM'_nd : ∀ q < g, (M'.branch.getD q []).Nodup := dedupGroupModel_nodup hga hM
   have hM'_wl : IsWellLinkedClique J X.toFinset g M' :=
     isWellLinkedClique_of_branchSet_eq
@@ -251,15 +251,15 @@ theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
   sep_step -- mem[hp + 1] := genLen
   -- Merge prefix scratch + minorModelAssn + gfHp header into `Assn.block (hp + 2) (outPtr - (hp + 2))`
   sep_apply (minorModelAssn_le_blocks ‹start _ g ≤ J.n› hM'_edge_len)
-  set gfHp0 := hp + 2 + g + 1 + J.n + 1 + g * g + J.n + 1
+  wr_set gfHp0 := hp + 2 + g + 1 + J.n + 1 + g * g + J.n + 1
   have hpre1 : Assn.block (hp + 2) (g + 1) * Assn.block (hp + 2 + g + 1) J.n *
       Assn.block (hp + 2 + g + 1 + J.n) 1 *
       Assn.block (hp + 2 + g + 1 + J.n + 1) (completeGraph g).m *
       Assn.block (hp + 2 + g + 1 + J.n + 1 + (completeGraph g).m) (g * g - (completeGraph g).m) =
       Assn.block (hp + 2) ((g + 1) + J.n + 1 + g * g) := by
-    rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-      block_merge_eq (by omega)]
-    congr 1; omega
+    rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+      block_merge_eq (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hpre1
   have hpre2 : Assn.block (hp + 2) ((g + 1) + J.n + 1 + g * g) *
       Assn.block (hp + 2 + g + 1 + J.n + 1 + g * g) J.n *
@@ -281,14 +281,14 @@ theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
             Assn.block (gfHp0 + 2) (outPtr - (gfHp0 + 2)) :=
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hgfh) le_rfl
       _ = Assn.block (hp + 2) (outPtr - (hp + 2)) := by
-          rw [block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by dsimp only [gfHp0]; omega),
-            block_merge_eq (by dsimp only [gfHp0]; omega)]
-          congr 1; dsimp only [gfHp0]; omega
+          rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by dsimp only [gfHp0]; wr_omega),
+            block_merge_eq (by dsimp only [gfHp0]; wr_omega)]
+          congr 1; dsimp only [gfHp0]; wr_omega
   sep_apply hpre2
   have hcr : (groupCliqueCost J.n h g M.encode.length : ℤ) + (gfBud : ℤ) + 120 ≤
       (cliqueRunGfCost C_gf X.length d h g J.n J.size M.encode.length : ℤ) := by
-    unfold cliqueRunGfCost; dsimp only [gfBud]; push_cast; omega
+    unfold cliqueRunGfCost; dsimp only [gfBud]; push_cast; wr_omega
   refine SE.ret (EvalsTo.reg 17) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
@@ -298,18 +298,18 @@ theorem cliqueRunGf_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ outPtr) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ out) le_rfl)
   have hv1_le : v1 ≤ hp + cliqueRunGfSpace C_gf X.length d g J.n J.size := by
-    unfold cliqueRunGfSpace; dsimp only [gfHp0, gfBud] at *; omega
+    unfold cliqueRunGfSpace; dsimp only [gfHp0, gfBud] at *; wr_omega
   have hout_le : out.length ≤ C_gf (X.length, d) * (J.size + 1) := by
-    dsimp only [gfHp0, gfBud] at *; omega
+    dsimp only [gfHp0, gfBud] at *; wr_omega
   have hret_pure : [gPtr, X.length, xPtr, d, h, groupSize, g, mPtr, hp] =
       [gPtr, X.length, xPtr, d, h, groupSize, g, mPtr, hp] ∧
       hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ v1 ∧
       v1 ≤ hp + cliqueRunGfSpace C_gf X.length d g J.n J.size ∧
       out.length ≤ C_gf (X.length, d) * (J.size + 1) ∧
       IsGenericFolioOutput J X.toFinset d out :=
-    ⟨rfl, by dsimp only [gfHp0] at *; omega, by omega, hv1_le, hout_le, ‹IsGenericFolioOutput J X.toFinset d out›⟩
+    ⟨rfl, by dsimp only [gfHp0] at *; wr_omega, by wr_omega, hv1_le, hout_le, ‹IsGenericFolioOutput J X.toFinset d out›⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -362,19 +362,19 @@ theorem cliqueGenTbl_meets {w : ℕ} {prog : Program} {f genTblP : ℕ}
     (hgt : Meets w prog genTblP ((gfGenRowTableSpec w).withCost fun x _ => gfGenRowTableCost x.1 x.2)) :
     Meets w prog f ((cliqueGenTblSpec w).withCost fun x _ => cliqueGenTblCost x.1 x.2) := by
   sep_enter ⟨a, d⟩ with hhp2W hv1W hK2W hnrW hrtW
-  set K := a + d
-  set genScrSz := gfRowGenScratch a d
-  set rowTblLen := (rowTable a d).length
+  wr_set K := a + d
+  wr_set genScrSz := gfRowGenScratch a d
+  wr_set rowTblLen := (rowTable a d).length
   have hsp : cliqueGenTblSpace a d = genScrSz + rowTblLen := rfl
   have hK2_lt : K * K < 2 ^ w := by
-    have h1 : K * K ≤ 2 * K * K := by rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by omega)
-    dsimp only [K] at h1 hK2W ⊢; omega
+    have h1 : K * K ≤ 2 * K * K := by rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
+    dsimp only [K] at h1 hK2W ⊢; wr_omega
   have hK2W' : (a + d) * (a + d) * 2 + 4 * (a + d) + 10 < 2 ^ w := by
     have : (a + d) * (a + d) * 2 = 2 * (a + d) * (a + d) := by ring
-    dsimp only [K] at hK2W; omega
+    dsimp only [K] at hK2W; wr_omega
   have hgsz_eq0 : 3 * (K * K) + 2 * K + a + 4 = genScrSz := by
     unfold genScrSz gfRowGenScratch; dsimp only [K]; ring
-  have h3K2W : 3 * (K * K) + 2 * K + a + 4 < 2 ^ w := by rw [hgsz_eq0]; dsimp only [cliqueGenTblSpace] at hv1W; omega
+  have h3K2W : 3 * (K * K) + 2 * K + a + 4 < 2 ^ w := by rw [hgsz_eq0]; dsimp only [cliqueGenTblSpace] at hv1W; wr_omega
   rw [hsp]
   sep_apply (free_split v1 genScrSz rowTblLen)
   sep_step -- K
@@ -395,16 +395,16 @@ theorem cliqueGenTbl_meets {w : ℕ} {prog : Program} {f genTblP : ℕ}
           Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block rfl)
       _ = Assn.block v1 (cliqueGenTblSpace a d) := block_merge_eq rfl)
   have hcr : (gfGenRowTableCost a d : ℤ) + 60 ≤ (cliqueGenTblCost a d : ℤ) := by
-    unfold cliqueGenTblCost; push_cast; omega
+    unfold cliqueGenTblCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.add (EvalsTo.reg 7) (EvalsTo.reg 9)
-    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; omega)) rfl rfl ?_
+    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; wr_omega)) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hp) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ v1) le_rfl)
   have hret_pure : [a, d, hp, v1] = [a, d, hp, v1] ∧ v1 + genScrSz + rowTblLen = v1 + cliqueGenTblSpace a d :=
     ⟨rfl, by rw [hsp, Nat.add_assoc]⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -456,8 +456,8 @@ theorem packOutCap_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((packOutCapSpec w).withCost fun _ _ => 60) := by
   sep_enter ⟨a, d, genLen⟩ with hW hK2W
   have hK2_lt : (a + d) * (a + d) < 2 ^ w := by
-    have h1 : (a + d) * (a + d) ≤ 2 * (a + d) * (a + d) := by rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by omega)
-    omega
+    have h1 : (a + d) * (a + d) ≤ 2 * (a + d) * (a + d) := by rw [Nat.mul_assoc]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   have hoc : 1 + (allCanonicalRowSpecs a d).length * (2 * ((a + d) * (a + d)) + 2 * (a + d) + a + 3) + genLen =
       genericToTableOutCap a d genLen := by
     unfold genericToTableOutCap; dsimp only; congr 2; congr 1; ring
@@ -465,7 +465,7 @@ theorem packOutCap_meets {w : ℕ} {prog : Program} {f : ℕ}
     rw [hoc]; exact hW
   have hrbW : 2 * ((a + d) * (a + d)) + 2 * (a + d) + a + 3 < 2 ^ w := by
     have : 2 * ((a + d) * (a + d)) = 2 * (a + d) * (a + d) := by ring
-    omega
+    wr_omega
   sep_step -- K
   sep_step -- K2
   have hK2_eq : K2 = (a + d) * (a + d) := ‹K2 = _›
@@ -542,7 +542,7 @@ private lemma free_split_pack2 (v1 gtSp toTblScrSz outCap rem : ℕ) :
       Assn.free (v1 + gtSp) toTblScrSz *
       Assn.free (v1 + gtSp + toTblScrSz) outCap *
       Assn.free (v1 + gtSp + toTblScrSz + outCap) rem := by
-  rw [show gtSp + toTblScrSz + outCap + rem = gtSp + (toTblScrSz + (outCap + rem)) by omega]
+  rw [show gtSp + toTblScrSz + outCap + rem = gtSp + (toTblScrSz + (outCap + rem)) by wr_omega]
   repeat rw [free_split]
   simp only [mul_assoc]
 
@@ -556,26 +556,26 @@ theorem cliquePackTbl_meets {w : ℕ} {prog : Program} {f genTblSubP scrSzP outC
     Meets w prog f ((cliquePackTblSpec w).withCost fun x _ =>
       cliquePackTblCost x.2.1.length x.2.2.1 x.1.n x.2.2.2.2.1) := by
   sep_enter ⟨J, X, d, out, outBud, r⟩ with hpre
-  set gtSp := cliqueGenTblSpace X.length d
-  set numChunks := (allCanonicalRowSpecs X.length d).length
-  set toTblScrSz := genericToTableScratch X.length d J.n
-  set outCapMax := genericToTableOutCap X.length d outBud
-  set outCap := genericToTableOutCap X.length d out.length
-  set leftover := (outCapMax - outCap) + r
+  wr_set gtSp := cliqueGenTblSpace X.length d
+  wr_set numChunks := (allCanonicalRowSpecs X.length d).length
+  wr_set toTblScrSz := genericToTableScratch X.length d J.n
+  wr_set outCapMax := genericToTableOutCap X.length d outBud
+  wr_set outCap := genericToTableOutCap X.length d out.length
+  wr_set leftover := (outCapMax - outCap) + r
   have hout_le_bud : out.length ≤ outBud := hpre.2.2.2.1
-  have hcap_le : outCap ≤ outCapMax := by unfold outCap outCapMax genericToTableOutCap; dsimp only; omega
+  have hcap_le : outCap ≤ outCapMax := by unfold outCap outCapMax genericToTableOutCap; dsimp only; wr_omega
   have hsp_eq : cliquePackTblSpace X.length d J.n outBud + r =
       gtSp + toTblScrSz + outCap + leftover := by
-    unfold cliquePackTblSpace; dsimp only [gtSp, toTblScrSz, outCapMax, leftover]; omega
+    unfold cliquePackTblSpace; dsimp only [gtSp, toTblScrSz, outCapMax, leftover]; wr_omega
   have hv1W : v1 + gtSp + toTblScrSz + outCap + leftover < 2 ^ w := by
-    have := hpre.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; omega
+    have := hpre.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; wr_omega
   have hgW : gPtr + J.encode.length < 2 ^ w := hpre.2.2.2.2.2.1
   have hJ_enc_pos : 0 < J.encode.length := by simp [Graph.encode]
   have hK2W : 2 * (X.length + d) * (X.length + d) + 4 * (X.length + d) + 10 < 2 ^ w :=
     hpre.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hgt_aux : hp + 2 < 2 ^ w ∧ v1 + gtSp < 2 ^ w ∧
       numChunks + 2 ^ ((X.length + d) * (X.length + d)) + 2 < 2 ^ w ∧ (rowTable X.length d).length + 2 < 2 ^ w :=
-    ⟨hpre.2.2.2.2.2.2.2.2.1, by omega,
+    ⟨hpre.2.2.2.2.2.2.2.2.1, by wr_omega,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
   have htt_aux : J.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < J.n) ∧ IsGenericFolioOutput J X.toFinset d out ∧
       xPtr + X.length < 2 ^ w ∧ genPtr + out.length < 2 ^ w ∧
@@ -614,7 +614,7 @@ theorem cliquePackTbl_meets {w : ℕ} {prog : Program} {f genTblSubP scrSzP outC
   clear hgfOut hxW hgenW h2mW hgnW hnrW hbudW hK2W
   sep_step -- mem[hp] := tblOut
   sep_step -- mem[hp + 1] := tblEnd - tblOut
-  set tblOutA := v1 + gtSp + toTblScrSz
+  wr_set tblOutA := v1 + gtSp + toTblScrSz
   have hhdr : Assn.list hp (([(rowTable X.length d).length, numChunks].set 0 tblOutA).set 1
       (tblOutA + (encodeFolioTable entries).length - tblOutA)) =
       (hp ↦ tblOutA) * (hp + 1 ↦ (encodeFolioTable entries).length) := by
@@ -626,13 +626,13 @@ theorem cliquePackTbl_meets {w : ℕ} {prog : Program} {f genTblSubP scrSzP outC
   sep_apply (free_le_gc (tblOutA + outCap + r) (outCapMax - outCap))
   sep_apply (show Assn.block v1 gtSp * Assn.block (v1 + gtSp) toTblScrSz =
       Assn.block v1 (tblOutA - v1) by
-    rw [block_merge_eq rfl]; congr 1; dsimp only [tblOutA]; omega)
+    rw [block_merge_eq rfl]; congr 1; dsimp only [tblOutA]; wr_omega)
   have hcost_mono := genericToTableCost_mono_out (a := X.length) (d := d) (gn := J.n) hout_le_bud
   have hcr : (cliqueGenTblCost X.length d : ℤ) + 40 + 60 + (genericToTableCost X.length d J.n out.length : ℤ) + 120 ≤
       (cliquePackTblCost X.length d J.n outBud : ℤ) := by
-    unfold cliquePackTblCost; push_cast; omega
+    unfold cliquePackTblCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.add (EvalsTo.reg 12) (EvalsTo.reg 13)
-    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; omega)) rfl rfl ?_
+    (by simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero]; wr_omega)) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ xPtr) le_rfl)
@@ -642,21 +642,21 @@ theorem cliquePackTbl_meets {w : ℕ} {prog : Program} {f genTblSubP scrSzP outC
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ tblOutA) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ entries) le_rfl)
   have hv2_le : tblOutA + outCap ≤ v1 + cliquePackTblSpace X.length d J.n outBud := by
-    unfold cliquePackTblSpace; dsimp only [tblOutA, gtSp, toTblScrSz, outCapMax] at *; omega
+    unfold cliquePackTblSpace; dsimp only [tblOutA, gtSp, toTblScrSz, outCapMax] at *; wr_omega
   have hret_pure : [gPtr, X.length, xPtr, d, genPtr, out.length, hp, v1] =
       [gPtr, X.length, xPtr, d, genPtr, out.length, hp, v1] ∧
       v1 ≤ tblOutA ∧ tblOutA + (encodeFolioTable entries).length ≤ tblOutA + outCap ∧
       tblOutA + outCap ≤ v1 + cliquePackTblSpace X.length d J.n outBud ∧
       ∃ hnd : X.Nodup, IsFolioTable J X hnd d entries :=
-    ⟨rfl, by dsimp only [tblOutA]; omega, by omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
+    ⟨rfl, by dsimp only [tblOutA]; wr_omega, by wr_omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
   rw [show tblOutA + outCap - (tblOutA + (encodeFolioTable entries).length) =
       genericToTableOutCap X.length d out.length - (encodeFolioTable entries).length by
-    dsimp only [outCap]; omega]
+    dsimp only [outCap]; wr_omega]
   generalize Assn.list gPtr J.encode = _B0
   generalize Assn.list xPtr X = _B1
   generalize Assn.list genPtr out = _B2
@@ -746,16 +746,16 @@ theorem runGenericCliqueToTable_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
       cliqueToTableCost C_gf x.2.1.length x.2.2.1 x.2.2.2.1 x.2.2.2.2.2.1
         x.1.n x.1.size x.2.2.2.2.2.2.1.encode.length) := by
   sep_enter ⟨J, X, d, h, groupSize, g, M, r⟩ with hpre
-  set rgfSp := cliqueRunGfSpace C_gf X.length d g J.n J.size
-  set pkSp := cliquePackTblSpace X.length d J.n (C_gf (X.length, d) * (J.size + 1))
+  wr_set rgfSp := cliqueRunGfSpace C_gf X.length d g J.n J.size
+  wr_set pkSp := cliquePackTblSpace X.length d J.n (C_gf (X.length, d) * (J.size + 1))
   have hsp_eq : cliqueToTableSpace C_gf X.length d g J.n J.size + r = rgfSp + (pkSp + r) := by
-    unfold cliqueToTableSpace; dsimp only [rgfSp, pkSp]; omega
+    unfold cliqueToTableSpace; dsimp only [rgfSp, pkSp]; wr_omega
   have hhpW : hp + rgfSp + pkSp + r < 2 ^ w := by
-    have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; omega
+    have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; wr_omega
   have hrgf_pre : CliqueRunGfPre w C_gf J X d h groupSize g M (pkSp + r) gPtr xPtr mPtr hp :=
     ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1, hpre.2.2.2.2.1, hpre.2.2.2.2.2.1,
      hpre.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.1,
-     hpre.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.1, by change hp + rgfSp + (pkSp + r) < 2 ^ w; omega,
+     hpre.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.1, by change hp + rgfSp + (pkSp + r) < 2 ^ w; wr_omega,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1⟩
   rw [hsp_eq]
@@ -766,8 +766,8 @@ theorem runGenericCliqueToTable_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
   sep_apply (pts2_le_block hp outPtr out.length)
   have hpack_pre : CliquePackTblPre w J X d out (C_gf (X.length, d) * (J.size + 1)) r gPtr xPtr outPtr hp v1 :=
     ⟨hpre.1, hpre.2.1, hpre.2.2.1, ‹out.length ≤ _›, ‹IsGenericFolioOutput J X.toFinset d out›,
-     hpre.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.1, by omega, by omega,
-     by change v1 + pkSp + r < 2 ^ w; omega,
+     hpre.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.1, by wr_omega, by wr_omega,
+     by change v1 + pkSp + r < 2 ^ w; wr_omega,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
      hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2⟩
@@ -785,13 +785,13 @@ theorem runGenericCliqueToTable_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
               Assn.block v1 (tblOut - v1) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block rfl)) le_rfl) le_rfl
       _ = Assn.block (hp + 2) (tblOut - (hp + 2)) := by
-            rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega)]
-            congr 1; omega
+            rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+            congr 1; wr_omega
   sep_apply hmerge
   have hcr : (cliqueRunGfCost C_gf X.length d h g J.n J.size M.encode.length : ℤ) +
       (cliquePackTblCost X.length d J.n (C_gf (X.length, d) * (J.size + 1)) : ℤ) + 60 ≤
       (cliqueToTableCost C_gf X.length d h g J.n J.size M.encode.length : ℤ) := by
-    unfold cliqueToTableCost; push_cast; omega
+    unfold cliqueToTableCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.reg 12) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
@@ -801,15 +801,15 @@ theorem runGenericCliqueToTable_meets {w : ℕ} {C_gf : ℕ × ℕ → ℕ}
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ tblOut) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ entries) le_rfl)
   have hv2_le : v2 ≤ hp + cliqueToTableSpace C_gf X.length d g J.n J.size := by
-    unfold cliqueToTableSpace; dsimp only [rgfSp, pkSp] at *; omega
+    unfold cliqueToTableSpace; dsimp only [rgfSp, pkSp] at *; wr_omega
   have hret_pure : [gPtr, X.length, xPtr, d, h, groupSize, g, mPtr, hp] =
       [gPtr, X.length, xPtr, d, h, groupSize, g, mPtr, hp] ∧
       hp + 2 ≤ tblOut ∧ tblOut + (encodeFolioTable entries).length ≤ v2 ∧
       v2 ≤ hp + cliqueToTableSpace C_gf X.length d g J.n J.size ∧
       ∃ hnd : X.Nodup, IsFolioTable J X hnd d entries :=
-    ⟨rfl, by omega, by omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
+    ⟨rfl, by wr_omega, by wr_omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
   rw [pure_eq_one' hret_pure, one_mul]
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -839,7 +839,7 @@ def rmSolveRowsOrCliqueCost (T_roc : ℕ × ℕ × ℕ → ℕ → ℕ) (C_gf : 
 private lemma cliqueToTableCost_mono_mEnc {C_gf : ℕ × ℕ → ℕ} {a d h g gn jSize m₁ m₂ : ℕ}
     (hm : m₁ ≤ m₂) :
     cliqueToTableCost C_gf a d h g gn jSize m₁ ≤ cliqueToTableCost C_gf a d h g gn jSize m₂ := by
-  unfold cliqueToTableCost cliqueRunGfCost groupCliqueCost groupCliqueBranchesCost; omega
+  unfold cliqueToTableCost cliqueRunGfCost groupCliqueCost groupCliqueBranchesCost; wr_omega
 
 wram_def rmSolveRowsOrCliqueProg (rocModelP cliqueToTblP : ℕ)
     (gPtr, a, xPtr, d, h, groupSize, g, hp) {
@@ -916,13 +916,13 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
       rmSolveRowsOrCliqueCost T_roc C_gf x.2.1.length x.2.2.1 x.2.2.2.1
         x.2.2.2.2.2.1 x.1.n x.1.size) := by
   sep_enter ⟨J, X, d, h, groupSize, g, r⟩ with hpre
-  set tR := T_roc (h, X.length, d) J.size
-  set ctSp := cliqueToTableSpace C_gf X.length d g J.n J.size
+  wr_set tR := T_roc (h, X.length, d) J.size
+  wr_set ctSp := cliqueToTableSpace C_gf X.length d g J.n J.size
   have hsp_eq : rmSolveRowsOrCliqueSpace T_roc C_gf X.length d h g J.n J.size + r =
       2 + (tR + (ctSp + r)) := by
-    unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp]; omega
+    unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp]; wr_omega
   have hhpW : hp + 2 + tR + ctSp + r < 2 ^ w := by
-    have := hpre.2.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; omega
+    have := hpre.2.2.2.2.2.2.2.2.2.2.1; rw [Nat.add_assoc, hsp_eq] at this; wr_omega
   have hroc_aux : 2 ≤ h ∧ J.IsValid ∧ X.Nodup ∧ (∀ v ∈ X, v < J.n) ∧
       gPtr + J.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w :=
     ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1,
@@ -939,6 +939,9 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
   rcases ‹IsRowsOrCliqueAnswer J X d h out› with
     ⟨entries, hnd', hout_eq, hft⟩ | ⟨M, hout_eq, hM⟩
   · subst hout_eq
+    have hout1W : outPtr + 1 < 2 ^ w := by
+      have : 1 ≤ (0 :: encodeFolioTable entries).length := Nat.succ_le_succ (Nat.zero_le _)
+      dsimp only [tR] at hhpW; wr_omega
     clear hpre
     sep_step -- tag := mem[rocOut]
     have htag_eq : tag = 0 := by rw [‹tag = _›]; rfl
@@ -958,13 +961,13 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
               Assn.block outPtr 1 :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h12 le_rfl) (pt_le_block outPtr 0)
         _ = Assn.block (hp + 2) (outPtr + 1 - (hp + 2)) := by
-            rw [block_merge_eq rfl, block_merge_eq (by omega)]; congr 1; omega)
+            rw [block_merge_eq rfl, block_merge_eq (by wr_omega)]; congr 1; wr_omega)
     sep_apply (show Assn.free v1 (ctSp + r) = Assn.free v1 r * Assn.free (v1 + r) ctSp by
       rw [Nat.add_comm ctSp r, free_split])
     sep_apply (free_le_gc (v1 + r) ctSp)
     have hlen_sub : (0 :: encodeFolioTable entries).length - 1 = (encodeFolioTable entries).length := by simp
     have hadd_eq : outPtr + (0 :: encodeFolioTable entries).length =
-        outPtr + 1 + (encodeFolioTable entries).length := by simp; omega
+        outPtr + 1 + (encodeFolioTable entries).length := by simp; wr_omega
     sep_apply (show (hp + 1 ↦ (0 :: encodeFolioTable entries).length - 1) =
         (hp + 1 ↦ (encodeFolioTable entries).length) by rw [hlen_sub])
     sep_apply (show Assn.block (outPtr + (0 :: encodeFolioTable entries).length)
@@ -972,7 +975,7 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
         Assn.block (outPtr + 1 + (encodeFolioTable entries).length)
           (v1 - (outPtr + 1 + (encodeFolioTable entries).length)) by rw [hadd_eq])
     have hcr : (tR : ℤ) + 90 ≤ (rmSolveRowsOrCliqueCost T_roc C_gf X.length d h g J.n J.size : ℤ) := by
-      unfold rmSolveRowsOrCliqueCost; dsimp only [tR]; push_cast; omega
+      unfold rmSolveRowsOrCliqueCost; dsimp only [tR]; push_cast; wr_omega
     refine SE.ret (EvalsTo.reg 9) rfl rfl ?_
     simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
@@ -981,15 +984,15 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ (outPtr + 1)) le_rfl)
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ entries) le_rfl)
     have hv1_le : v1 ≤ hp + rmSolveRowsOrCliqueSpace T_roc C_gf X.length d h g J.n J.size := by
-      unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp] at *; omega
+      unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp] at *; wr_omega
     have hret_pure : [gPtr, X.length, xPtr, d, h, groupSize, g, hp] =
         [gPtr, X.length, xPtr, d, h, groupSize, g, hp] ∧
         hp + 2 ≤ outPtr + 1 ∧ outPtr + 1 + (encodeFolioTable entries).length ≤ v1 ∧
         v1 ≤ hp + rmSolveRowsOrCliqueSpace T_roc C_gf X.length d h g J.n J.size ∧
         ∃ hnd : X.Nodup, IsFolioTable J X hnd d entries :=
-      ⟨rfl, by omega, by omega, hv1_le, ⟨hnd', hft⟩⟩
+      ⟨rfl, by wr_omega, by wr_omega, hv1_le, ⟨hnd', hft⟩⟩
     rw [pure_eq_one' hret_pure, one_mul]
-    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
     rw [mul_comm Assn.gc]
     apply Assn.mul_le_mul_of_le _ le_rfl
     simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1004,6 +1007,9 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
     generalize Assn.free v1 r = _A7
     exact le_of_eq (by ac_rfl)
   · subst hout_eq
+    have hout1W : outPtr + 1 < 2 ^ w := by
+      have : 1 ≤ (1 :: M.encode).length := Nat.succ_le_succ (Nat.zero_le _)
+      dsimp only [tR] at hhpW; wr_omega
     sep_step -- tag := mem[rocOut]
     have htag_eq : tag = 1 := by rw [‹tag = _›]; rfl
     subst htag_eq
@@ -1012,12 +1018,12 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
     sep_apply (show Assn.list outPtr (1 :: M.encode) =
         (outPtr ↦ 1) * Assn.list (outPtr + 1) M.encode from rfl)
     have h1M_len : (1 :: M.encode).length = M.encode.length + 1 := rfl
-    have hM_len_le : M.encode.length ≤ tR := by dsimp only [tR]; omega
-    have hv1_le_roc : v1 ≤ hp + 2 + tR := by dsimp only [tR]; omega
+    have hM_len_le : M.encode.length ≤ tR := by dsimp only [tR]; wr_omega
+    have hv1_le_roc : v1 ≤ hp + 2 + tR := by dsimp only [tR]; wr_omega
     have hct_pre : CliqueToTablePre w C_gf J X d h groupSize g M r gPtr xPtr (outPtr + 1) v1 :=
       ⟨hJ, hX_nd, hX_lt, hpre.2.2.2.2.1, hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, hM,
-       hpre.2.2.2.2.2.2.2.1 M hM, hgW, hxW, by omega, by change v1 + ctSp + r < 2 ^ w; omega,
-       by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [tR] at hM_len_le; omega,
+       hpre.2.2.2.2.2.2.2.1 M hM, hgW, hxW, by wr_omega, by change v1 + ctSp + r < 2 ^ w; wr_omega,
+       by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [tR] at hM_len_le; wr_omega,
        hpre.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
        hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
        hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -1035,7 +1041,7 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
     sep_apply (show (outPtr ↦ 1) * Assn.list (outPtr + 1) M.encode =
         Assn.list outPtr (1 :: M.encode) from rfl)
     sep_apply (headerOut_le_block (a := hp + 2) (outPtr := outPtr) (v := v1)
-      (xs := 1 :: M.encode) (by omega) (by omega))
+      (xs := 1 :: M.encode) (by wr_omega) (by wr_omega))
     sep_apply (show Assn.block (hp + 2) (v1 - (hp + 2)) *
         (v1 ↦ tblOut) * (v1 + 1 ↦ (encodeFolioTable entries).length) *
         Assn.block (v1 + 2) (tblOut - (v1 + 2)) ≤
@@ -1049,12 +1055,12 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
               Assn.block (v1 + 2) (tblOut - (v1 + 2)) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hv12) le_rfl
         _ = Assn.block (hp + 2) (tblOut - (hp + 2)) := by
-            rw [block_merge_eq (by omega), block_merge_eq (by omega)]; congr 1; omega)
+            rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]; congr 1; wr_omega)
     have hct_mono := cliqueToTableCost_mono_mEnc (C_gf := C_gf) (a := X.length) (d := d) (h := h)
       (g := g) (gn := J.n) (jSize := J.size) hM_len_le
     have hcr : (tR : ℤ) + (cliqueToTableCost C_gf X.length d h g J.n J.size M.encode.length : ℤ) + 100 ≤
         (rmSolveRowsOrCliqueCost T_roc C_gf X.length d h g J.n J.size : ℤ) := by
-      unfold rmSolveRowsOrCliqueCost; dsimp only [tR] at hct_mono ⊢; push_cast; omega
+      unfold rmSolveRowsOrCliqueCost; dsimp only [tR] at hct_mono ⊢; push_cast; wr_omega
     refine SE.ret (EvalsTo.reg 14) rfl rfl ?_
     simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ gPtr) le_rfl)
@@ -1063,15 +1069,15 @@ theorem rmSolveRowsOrClique_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ �
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ tblOut) le_rfl)
     refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ entries) le_rfl)
     have hv2_le : v2 ≤ hp + rmSolveRowsOrCliqueSpace T_roc C_gf X.length d h g J.n J.size := by
-      unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp] at *; omega
+      unfold rmSolveRowsOrCliqueSpace; dsimp only [tR, ctSp] at *; wr_omega
     have hret_pure : [gPtr, X.length, xPtr, d, h, groupSize, g, hp] =
         [gPtr, X.length, xPtr, d, h, groupSize, g, hp] ∧
         hp + 2 ≤ tblOut ∧ tblOut + (encodeFolioTable entries).length ≤ v2 ∧
         v2 ≤ hp + rmSolveRowsOrCliqueSpace T_roc C_gf X.length d h g J.n J.size ∧
         ∃ hnd : X.Nodup, IsFolioTable J X hnd d entries :=
-      ⟨rfl, by omega, by omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
+      ⟨rfl, by wr_omega, by wr_omega, hv2_le, ‹∃ hnd : X.Nodup, IsFolioTable J X hnd d entries›⟩
     rw [pure_eq_one' hret_pure, one_mul]
-    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; omega)) le_rfl) ?_
+    refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by simp only [Expr.size]; wr_omega)) le_rfl) ?_
     rw [mul_comm Assn.gc]
     apply Assn.mul_le_mul_of_le _ le_rfl
     simp only [List.prod_cons, List.prod_nil, mul_one]

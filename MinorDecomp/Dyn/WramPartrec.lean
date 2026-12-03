@@ -50,9 +50,9 @@ theorem prSqrt_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_words
   have hbound : ∀ s ≤ Nat.sqrt n, s + 1 < 2 ^ ws ∧ (s + 1) * (s + 1) < 2 ^ ws := fun s hs => by
     have h1 : s + 1 ≤ n + 1 := le_trans (Nat.add_le_add_right hs 1) (Nat.add_le_add_right (Nat.sqrt_le_self n) 1)
-    have h2 : (s + 1) * (s + 1) ≤ (n + 2) * (n + 2) := Nat.mul_le_mul (by omega) (by omega)
+    have h2 : (s + 1) * (s + 1) ≤ (n + 2) * (n + 2) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
     have h3 : s + 1 ≤ (s + 1) * (s + 1) := Nat.le_mul_self _
-    omega
+    wr_omega
   have hinit_bd := hbound 0 (Nat.zero_le _)
   sep_step -- s := 0
   sep_while (fun s : ℕ =>
@@ -60,20 +60,20 @@ theorem prSqrt_meets {ws : ℕ} {prog : Program} {f : ℕ}
       25 * (Nat.sqrt n + 1 - s) + 12, []⟩ : SInv))
     (fun s => Nat.sqrt n + 1 - s)
     from 0 with s
-  · have hle : (s + 1) * (s + 1) ≤ n := by omega
+  · have hle : (s + 1) * (s + 1) ≤ n := by wr_omega
     have hs1 : s + 1 ≤ Nat.sqrt n := Nat.le_sqrt.mpr hle
     have hnext_bd := hbound (s + 1) hs1
     sep_step -- s := s + 1
-  · have hgt : n < (s + 1) * (s + 1) := by omega
+  · have hgt : n < (s + 1) * (s + 1) := by wr_omega
     have hsq : s * s ≤ n := Nat.le_sqrt.mp hinv
     have hreq : s = Nat.sqrt n := by
       have h1 : s ≤ Nat.sqrt n := hinv
       have h2 : Nat.sqrt n < s + 1 := Nat.sqrt_lt.mpr hgt
-      omega
+      wr_omega
     subst hreq
     sep_step -- return s
   · have : Nat.sqrt n ≤ n := Nat.sqrt_le_self n
-    push_cast; linarith
+    push_cast; wr_linarith
 
 /-- Computes Cantor/Szudzik pair `Nat.pair a b = if a < b then b*b + a else a*a + a + b`. -/
 wram_def prPair (a, b) {
@@ -97,10 +97,10 @@ theorem prPair_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hb_le : b ≤ max a b := le_max_right a b
   have hbb : b * b + a < 2 ^ ws := by
     have : b * b ≤ (max a b) * (max a b) := Nat.mul_le_mul hb_le hb_le
-    nlinarith
+    wr_nlinarith
   have haa : a * a + a + b < 2 ^ ws := by
     have : a * a ≤ (max a b) * (max a b) := Nat.mul_le_mul ha_le ha_le
-    nlinarith
+    wr_nlinarith
   sep_step -- if a < b
   · have heq : b * b + a = Nat.pair a b := by simp [Nat.pair, hcond]
     sep_step -- return b * b + a
@@ -152,7 +152,7 @@ theorem prLeft_meets {ws : ℕ} {prog : Program} {f sqrtP : ℕ}
       simp [Nat.unpair, hcond]
     sep_step -- return d
   · have heq : Nat.sqrt n = (Nat.unpair n).1 := by
-      have hnot : ¬ n - Nat.sqrt n * Nat.sqrt n < Nat.sqrt n := by omega
+      have hnot : ¬ n - Nat.sqrt n * Nat.sqrt n < Nat.sqrt n := by wr_omega
       simp [Nat.unpair, hnot]
     sep_step -- return s
 
@@ -171,7 +171,7 @@ theorem prRight_meets {ws : ℕ} {prog : Program} {f sqrtP : ℕ}
       simp [Nat.unpair, hcond]
     sep_step -- return s
   · have heq : n - Nat.sqrt n * Nat.sqrt n - Nat.sqrt n = (Nat.unpair n).2 := by
-      have hnot : ¬ n - Nat.sqrt n * Nat.sqrt n < Nat.sqrt n := by omega
+      have hnot : ¬ n - Nat.sqrt n * Nat.sqrt n < Nat.sqrt n := by wr_omega
       simp [Nat.unpair, hnot]
     sep_step -- return d - s
 
@@ -294,11 +294,11 @@ private lemma compileCodeEntries_names_nodup (pfx : String) (c : Code) :
       · obtain ⟨s, hs⟩ := compileCodeEntries_names_prefix _ _ pfx h
         have := congrArg String.length hs
         have hL : ("_L" : String).length = 2 := by decide
-        simp [String.length_append, hL] at this; omega
+        simp [String.length_append, hL] at this; wr_omega
       · obtain ⟨s, hs⟩ := compileCodeEntries_names_prefix _ _ pfx h
         have := congrArg String.length hs
         have hR : ("_R" : String).length = 2 := by decide
-        simp [String.length_append, hR] at this; omega
+        simp [String.length_append, hR] at this; wr_omega
   | rfind' cf ihf =>
     simp only [compileCodeEntries, List.map_append, List.map_cons, List.map_nil]
     refine List.nodup_append.mpr ⟨ihf _, List.nodup_singleton _, ?_⟩
@@ -309,7 +309,7 @@ private lemma compileCodeEntries_names_nodup (pfx : String) (c : Code) :
     obtain ⟨s, hs⟩ := compileCodeEntries_names_prefix _ _ pfx hx
     have := congrArg String.length hs
     have hL : ("_L" : String).length = 2 := by decide
-    simp [String.length_append, hL] at this; omega
+    simp [String.length_append, hL] at this; wr_omega
 
 private lemma compileCodeEntries_noRand (pfx : String) (c : Code) :
     ∀ e ∈ compileCodeEntries pfx c, ∀ idx, (e.2 idx).NoRand := by
@@ -415,12 +415,12 @@ private lemma codeEvalBound_mono : ∀ {k₁ k₂ : ℕ} (c : Code), k₁ ≤ k�
     codeEvalBound k₁ c ≤ codeEvalBound k₂ c
   | 0, 0, _, _ => le_rfl
   | 0, k₂ + 1, c, _ => by
-    cases c <;> unfold codeEvalBound <;> first | omega | (dsimp only; nlinarith)
-  | k₁ + 1, 0, _, h => by omega
-  | k₁ + 1, k₂ + 1, .zero, h => by unfold codeEvalBound; omega
-  | k₁ + 1, k₂ + 1, .succ, h => by unfold codeEvalBound; omega
-  | k₁ + 1, k₂ + 1, .left, h => by unfold codeEvalBound; nlinarith
-  | k₁ + 1, k₂ + 1, .right, h => by unfold codeEvalBound; nlinarith
+    cases c <;> unfold codeEvalBound <;> first | wr_omega | (dsimp only; wr_nlinarith)
+  | k₁ + 1, 0, _, h => by wr_omega
+  | k₁ + 1, k₂ + 1, .zero, h => by unfold codeEvalBound; wr_omega
+  | k₁ + 1, k₂ + 1, .succ, h => by unfold codeEvalBound; wr_omega
+  | k₁ + 1, k₂ + 1, .left, h => by unfold codeEvalBound; wr_nlinarith
+  | k₁ + 1, k₂ + 1, .right, h => by unfold codeEvalBound; wr_nlinarith
   | k₁ + 1, k₂ + 1, .pair cf cg, h => by
     unfold codeEvalBound; dsimp only
     have h1 := codeEvalBound_mono cf h
@@ -428,27 +428,27 @@ private lemma codeEvalBound_mono : ∀ {k₁ k₂ : ℕ} (c : Code), k₁ ≤ k�
     have hm : max (codeEvalBound (k₁ + 1) cf) (codeEvalBound (k₁ + 1) cg) ≤
         max (codeEvalBound (k₂ + 1) cf) (codeEvalBound (k₂ + 1) cg) := max_le_max h1 h2
     have := Nat.mul_le_mul (Nat.add_le_add_right hm 3) (Nat.add_le_add_right hm 3)
-    omega
+    wr_omega
   | k₁ + 1, k₂ + 1, .comp cf cg, h => by
     unfold codeEvalBound
     have h1 := codeEvalBound_mono cf h
     have h2 := codeEvalBound_mono cg h
-    have hm := max_le_max h1 h2; omega
+    have hm := max_le_max h1 h2; wr_omega
   | k₁ + 1, k₂ + 1, .prec cf cg, h => by
     unfold codeEvalBound; dsimp only
     have h1 := codeEvalBound_mono cf h
     have h2 := codeEvalBound_mono cg h
     have hm : max (max (k₁ + 3) (codeEvalBound (k₁ + 1) cf)) (codeEvalBound (k₁ + 1) cg) ≤
         max (max (k₂ + 3) (codeEvalBound (k₂ + 1) cf)) (codeEvalBound (k₂ + 1) cg) :=
-      max_le_max (max_le_max (by omega) h1) h2
+      max_le_max (max_le_max (by wr_omega) h1) h2
     have := Nat.mul_le_mul (Nat.add_le_add_right hm 3) (Nat.add_le_add_right hm 3)
-    omega
+    wr_omega
   | k₁ + 1, k₂ + 1, .rfind' cf, h => by
     unfold codeEvalBound; dsimp only
     have h1 := codeEvalBound_mono cf h
-    have hm := max_le_max (show k₁ + 3 ≤ k₂ + 3 by omega) h1
+    have hm := max_le_max (show k₁ + 3 ≤ k₂ + 3 by wr_omega) h1
     have := Nat.mul_le_mul (Nat.add_le_add_right hm 3) (Nat.add_le_add_right hm 3)
-    omega
+    wr_omega
 
 private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
     v ∈ Code.evaln k c x → v < codeEvalBound k c
@@ -456,23 +456,23 @@ private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
   | k + 1, .zero, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       pure, Option.some.injEq] at h
-    rcases h with ⟨_, _, rfl⟩; unfold codeEvalBound; omega
+    rcases h with ⟨_, _, rfl⟩; unfold codeEvalBound; wr_omega
   | k + 1, .succ, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       pure, Option.some.injEq] at h
-    rcases h with ⟨hx, _, rfl⟩; unfold codeEvalBound; omega
+    rcases h with ⟨hx, _, rfl⟩; unfold codeEvalBound; wr_omega
   | k + 1, .left, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       pure, Option.some.injEq] at h
     rcases h with ⟨hx, _, rfl⟩
     have : (Nat.unpair x).1 ≤ x := Nat.unpair_left_le x
-    unfold codeEvalBound; nlinarith
+    unfold codeEvalBound; wr_nlinarith
   | k + 1, .right, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       pure, Option.some.injEq] at h
     rcases h with ⟨hx, _, rfl⟩
     have : (Nat.unpair x).2 ≤ x := Nat.unpair_right_le x
-    unfold codeEvalBound; nlinarith
+    unfold codeEvalBound; wr_nlinarith
   | k + 1, .pair cf cg, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       Seq.seq] at h
@@ -489,17 +489,17 @@ private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
         subst hf1; subst hf2
         have h1 := evaln_val_lt_bound ha
         have h2 := evaln_val_lt_bound hb
-        set B := max (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg)
+        wr_set B := max (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg)
         have h1' : a < B := lt_of_lt_of_le h1 (le_max_left _ _)
         have h2' : b < B := lt_of_lt_of_le h2 (le_max_right _ _)
         unfold codeEvalBound; dsimp only [Nat.pair]
         dsimp only [B] at h1' h2'
-        split_ifs <;> nlinarith
+        split_ifs <;> wr_nlinarith
   | k + 1, .comp cf cg, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some'] at h
     rcases h with ⟨_, _, y, hy, hv⟩
     have h1 := evaln_val_lt_bound hv
-    unfold codeEvalBound; omega
+    unfold codeEvalBound; wr_omega
   | k + 1, .prec cf cg, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       Nat.unpaired] at h
@@ -511,7 +511,7 @@ private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
       unfold codeEvalBound; dsimp only
       have : codeEvalBound (k + 1) cf ≤ max (max (k + 3) (codeEvalBound (k + 1) cf)) (codeEvalBound (k + 1) cg) :=
         le_trans (le_max_right _ _) (le_max_left _ _)
-      nlinarith
+      wr_nlinarith
     | succ y =>
       rw [hn] at hrec; simp only [Option.bind_eq_some_iff] at hrec
       rcases hrec with ⟨_, _, hv⟩
@@ -519,7 +519,7 @@ private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
       unfold codeEvalBound; dsimp only
       have : codeEvalBound (k + 1) cg ≤ max (max (k + 3) (codeEvalBound (k + 1) cf)) (codeEvalBound (k + 1) cg) :=
         le_max_right _ _
-      nlinarith
+      wr_nlinarith
   | k + 1, .rfind' cf, x, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       Nat.unpaired] at h
@@ -529,12 +529,12 @@ private lemma evaln_val_lt_bound : ∀ {k : ℕ} {c : Code} {x v : ℕ},
       have : (Nat.unpair x).2 ≤ x := Nat.unpair_right_le x
       unfold codeEvalBound; dsimp only
       have : k + 3 ≤ max (k + 3) (codeEvalBound (k + 1) cf) := le_max_left _ _
-      nlinarith
+      wr_nlinarith
     · exact lt_of_lt_of_le (evaln_val_lt_bound hite) (codeEvalBound_mono (.rfind' cf) (Nat.le_succ k))
 
 private lemma primrec_max_comp {f g : ℕ → ℕ} (hf : Primrec f) (hg : Primrec g) :
     Primrec (fun k => max (f k) (g k)) :=
-  (Primrec.nat_add.comp hf (Primrec.nat_sub.comp hg hf)).of_eq fun k => by omega
+  (Primrec.nat_add.comp hf (Primrec.nat_sub.comp hg hf)).of_eq fun k => by wr_omega
 
 private lemma primrec_codeEvalBound (c : Code) : Primrec (fun k => codeEvalBound k c) := by
   have haux : Primrec (fun k => codeEvalBound (k + 1) c) := by
@@ -616,7 +616,7 @@ private lemma prec_evaln_chain {cf cg : Code} :
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       Nat.unpaired, Nat.unpair_pair] at h
     rcases h with ⟨_, _, hf⟩
-    exact ⟨fun _ => v, hf, rfl, fun _ hi => by omega⟩
+    exact ⟨fun _ => v, hf, rfl, fun _ hi => by wr_omega⟩
   | 0, a, n + 1, v, h => by
     simp only [Code.evaln, Option.mem_def, bind, Option.bind_eq_some_iff, Option.guard_eq_some',
       Nat.unpaired, Nat.unpair_pair] at h
@@ -630,12 +630,12 @@ private lemma prec_evaln_chain {cf cg : Code} :
     refine ⟨fun j => if j ≤ n then seq j else v, by simp; exact Code.evaln_mono (Nat.le_succ _) h0,
       by simp, fun i hi => ?_⟩
     by_cases hin : i < n
-    · have hi1 : i + 1 ≤ n := by omega
-      simp only [show i ≤ n by omega, hi1, ↓reduceIte]
+    · have hi1 : i + 1 ≤ n := by wr_omega
+      simp only [show i ≤ n by wr_omega, hi1, ↓reduceIte]
       exact Code.evaln_mono (Nat.le_succ _) (hstep i hin)
-    · have hieq : i = n := by omega
+    · have hieq : i = n := by wr_omega
       subst i
-      simp only [le_refl, ↓reduceIte, show ¬ (n + 1 ≤ n) by omega, hn]
+      simp only [le_refl, ↓reduceIte, show ¬ (n + 1 ≤ n) by wr_omega, hn]
       exact hcg
 
 private lemma rfind_evaln_chain {cf : Code} :
@@ -651,12 +651,12 @@ private lemma rfind_evaln_chain {cf : Code} :
     rcases h with ⟨_, _, w, hw, hite⟩
     split_ifs at hite with hw0
     · simp only [pure, Option.some.injEq] at hite; subst hite; subst hw0
-      exact ⟨le_rfl, by omega, hw, fun j hj1 hj2 => by omega⟩
+      exact ⟨le_rfl, by wr_omega, hw, fun j hj1 hj2 => by wr_omega⟩
     · obtain ⟨h1, h2, h3, h4⟩ := rfind_evaln_chain hite
-      refine ⟨by omega, by omega, Code.evaln_mono (Nat.le_succ k) h3, fun j hj1 hj2 => ?_⟩
+      refine ⟨by wr_omega, by wr_omega, Code.evaln_mono (Nat.le_succ k) h3, fun j hj1 hj2 => ?_⟩
       by_cases hjm : j = m
-      · subst hjm; exact ⟨w, by omega, hw⟩
-      · obtain ⟨w', hw', hmem⟩ := h4 j (by omega) hj2
+      · subst hjm; exact ⟨w, by wr_omega, hw⟩
+      · obtain ⟨w', hw', hmem⟩ := h4 j (by wr_omega) hj2
         exact ⟨w', hw', Code.evaln_mono (Nat.le_succ k) hmem⟩
 
 private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String → ℕ}
@@ -697,7 +697,7 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
       have hxk : x ≤ k ∧ v = x + 1 := by
         simp only [Code.evaln, bind, Option.bind_eq_some_iff, Option.guard_eq_some', pure, Option.some.injEq] at hv
         rcases hv with ⟨_, hle, rfl⟩; exact ⟨hle, rfl⟩
-      have hx1_ws : x + 1 < 2 ^ ws := by unfold codeEvalBound at hws; omega
+      have hx1_ws : x + 1 < 2 ^ ws := by unfold codeEvalBound at hws; wr_omega
       have hce : codeEvalCost (k + 1) Code.succ = 20 := rfl
       sep_words
       sep_step
@@ -716,8 +716,8 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
         exact ⟨hle, rfl⟩
       have hx_ws : (x + 2) * (x + 2) + 16 < 2 ^ ws := by
         unfold codeEvalBound at hws
-        have : (x + 2) * (x + 2) ≤ (k + 3) * (k + 3) := Nat.mul_le_mul (by omega) (by omega)
-        omega
+        have : (x + 2) * (x + 2) ≤ (k + 3) * (k + 3) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+        wr_omega
       have hce : codeEvalCost (k + 1) Code.left = 25 * (k + 1) + 70 := rfl
       sep_words
       sep_step from x -- s := sqrtP(x)
@@ -726,12 +726,12 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
       subst d
       sep_step -- if d < s
       · have heq : x - Nat.sqrt x * Nat.sqrt x = (Nat.unpair x).1 := by simp [Nat.unpair, hcond]
-        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by omega
+        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by wr_omega
         sep_step
       · have heq : Nat.sqrt x = (Nat.unpair x).1 := by
-          have hnot : ¬ x - Nat.sqrt x * Nat.sqrt x < Nat.sqrt x := by omega
+          have hnot : ¬ x - Nat.sqrt x * Nat.sqrt x < Nat.sqrt x := by wr_omega
           simp [Nat.unpair, hnot]
-        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by omega
+        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by wr_omega
         sep_step
   | right =>
     intro pfx hpl
@@ -748,8 +748,8 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
         exact ⟨hle, rfl⟩
       have hx_ws : (x + 2) * (x + 2) + 16 < 2 ^ ws := by
         unfold codeEvalBound at hws
-        have : (x + 2) * (x + 2) ≤ (k + 3) * (k + 3) := Nat.mul_le_mul (by omega) (by omega)
-        omega
+        have : (x + 2) * (x + 2) ≤ (k + 3) * (k + 3) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+        wr_omega
       have hce : codeEvalCost (k + 1) Code.right = 25 * (k + 1) + 70 := rfl
       sep_words
       sep_step from x
@@ -758,12 +758,12 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
       subst d
       sep_step -- if d < s
       · have heq : Nat.sqrt x = (Nat.unpair x).2 := by simp [Nat.unpair, hcond]
-        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by omega
+        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by wr_omega
         sep_step
       · have heq : x - Nat.sqrt x * Nat.sqrt x - Nat.sqrt x = (Nat.unpair x).2 := by
-          have hnot : ¬ x - Nat.sqrt x * Nat.sqrt x < Nat.sqrt x := by omega
+          have hnot : ¬ x - Nat.sqrt x * Nat.sqrt x < Nat.sqrt x := by wr_omega
           simp [Nat.unpair, hnot]
-        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by omega
+        have hcost : 25 * (x + 1) + 25 ≤ 25 * (k + 1) + 25 := by wr_omega
         sep_step
   | pair cf cg ihf ihg =>
     intro pfx hpl
@@ -795,10 +795,10 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
           subst hf1; subst hf2
           have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by
             unfold codeEvalBound at hws; dsimp only at hws
-            have := le_max_left (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg); nlinarith
+            have := le_max_left (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg); wr_nlinarith
           have hwsG : codeEvalBound (k + 1) cg < 2 ^ ws := by
             unfold codeEvalBound at hws; dsimp only at hws
-            have := le_max_right (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg); nlinarith
+            have := le_max_right (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg); wr_nlinarith
           sep_words
           have hsomeF : (Code.evaln (k + 1) cf x).isSome := Option.isSome_iff_exists.mpr ⟨a, ha⟩
           have hsomeG : (Code.evaln (k + 1) cg x).isSome := Option.isSome_iff_exists.mpr ⟨b, hb⟩
@@ -812,8 +812,8 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
             have h2 := evaln_val_lt_bound hb
             unfold codeEvalBound at hws; dsimp only at hws
             have hm : max a b + 2 ≤ max (codeEvalBound (k + 1) cf) (codeEvalBound (k + 1) cg) + 3 := by
-              have := max_le_max (show a ≤ codeEvalBound (k + 1) cf by omega) (show b ≤ codeEvalBound (k + 1) cg by omega); omega
-            have := Nat.mul_le_mul hm hm; omega
+              have := max_le_max (show a ≤ codeEvalBound (k + 1) cf by wr_omega) (show b ≤ codeEvalBound (k + 1) cg by wr_omega); wr_omega
+            have := Nat.mul_le_mul hm hm; wr_omega
           sep_step from (a, b) -- r := pairP(a, b)
           have hce : codeEvalCost (k + 1) (cf.pair cg) =
               codeEvalCost (k + 1) cf + codeEvalCost (k + 1) cg + 80 := rfl
@@ -832,8 +832,8 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
       have hv' := hv
       simp only [Code.evaln, bind, Option.bind_eq_some_iff, Option.guard_eq_some'] at hv'
       rcases hv' with ⟨hxk, _, y, hy, hfv⟩
-      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by unfold codeEvalBound at hws; omega
-      have hwsG : codeEvalBound (k + 1) cg < 2 ^ ws := by unfold codeEvalBound at hws; omega
+      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by unfold codeEvalBound at hws; wr_omega
+      have hwsG : codeEvalBound (k + 1) cg < 2 ^ ws := by unfold codeEvalBound at hws; wr_omega
       sep_words
       have hsomeG : (Code.evaln (k + 1) cg x).isSome := Option.isSome_iff_exists.mpr ⟨y, hy⟩
       sep_step from (k + 1, x) -- y := gP(x)
@@ -860,22 +860,22 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
     | succ k =>
       obtain ⟨v, hv⟩ := Option.isSome_iff_exists.mp hsome
       have hxk : x < k + 1 := Code.evaln_bound hv
-      set a := (Nat.unpair x).1
-      set n := (Nat.unpair x).2
+      wr_set a := (Nat.unpair x).1
+      wr_set n := (Nat.unpair x).2
       have hpair_x : Nat.pair a n = x := Nat.pair_unpair x
       have ha_le : a ≤ x := Nat.unpair_left_le x
       have hn_le : n ≤ x := Nat.unpair_right_le x
       obtain ⟨seq, hseq0, hseqn, hseqstep⟩ := prec_evaln_chain (hpair_x.symm ▸ hv)
-      set Bmax := max (max (k + 3) (codeEvalBound (k + 1) cf)) (codeEvalBound (k + 1) cg)
+      wr_set Bmax := max (max (k + 3) (codeEvalBound (k + 1) cf)) (codeEvalBound (k + 1) cg)
       have hB_k3 : k + 3 ≤ Bmax := le_trans (le_max_left _ _) (le_max_left _ _)
       have hB_cf : codeEvalBound (k + 1) cf ≤ Bmax := le_trans (le_max_right _ _) (le_max_left _ _)
       have hB_cg : codeEvalBound (k + 1) cg ≤ Bmax := le_max_right _ _
       have hws_B : (Bmax + 3) * (Bmax + 3) + 32 < 2 ^ ws := hws
       have hwsX : (x + 2) * (x + 2) + 16 < 2 ^ ws := by
-        have : x + 2 ≤ Bmax + 3 := by omega
-        nlinarith
-      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by nlinarith
-      have hwsG : codeEvalBound (k + 1) cg < 2 ^ ws := by nlinarith
+        have : x + 2 ≤ Bmax + 3 := by wr_omega
+        wr_nlinarith
+      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by wr_nlinarith
+      have hwsG : codeEvalBound (k + 1) cg < 2 ^ ws := by wr_nlinarith
       sep_words
       sep_step from x -- a := leftP(x)
       sep_step from x -- n := rightP(x)
@@ -884,7 +884,7 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
       have hacc0 : acc = seq 0 := Option.some.inj (‹acc ∈ Code.evaln (k + 1) cf a›.symm.trans hseq0)
       subst hacc0
       sep_step -- i := 0
-      set stepC := codeEvalCost (k + 1) cg + 100
+      wr_set stepC := codeEvalCost (k + 1) cg + 100
       sep_while (fun st : ℕ × ℕ × ℕ =>
         let i := st.1
         (⟨[x, a, n, seq i, i, st.2.1, st.2.2],
@@ -893,23 +893,23 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
           []⟩ : SInv))
         (fun st => n - st.1)
         from (0, 0, 0) with ⟨i, p10, p20⟩
-      · have hi_lt : i < n := by omega
+      · have hi_lt : i < n := by wr_omega
         have hstep_i := hseqstep i hi_lt
         have harg_lt : Nat.pair a (Nat.pair i (seq i)) < k + 1 := Code.evaln_bound hstep_i
         have hseqi_lt : seq i < k + 1 := by
           have h1 := Nat.unpair_right_le (Nat.pair a (Nat.pair i (seq i)))
           rw [Nat.unpair_pair] at h1
           have h2 := Nat.unpair_right_le (Nat.pair i (seq i))
-          rw [Nat.unpair_pair] at h2; omega
+          rw [Nat.unpair_pair] at h2; wr_omega
         have hwsP1 : (max i (seq i) + 2) * (max i (seq i) + 2) + 16 < 2 ^ ws := by
-          have : max i (seq i) + 2 ≤ Bmax + 3 := by omega
-          have := Nat.mul_le_mul this this; omega
+          have : max i (seq i) + 2 ≤ Bmax + 3 := by wr_omega
+          have := Nat.mul_le_mul this this; wr_omega
         have hp1_lt : Nat.pair i (seq i) < k + 1 := by
           have h1 := Nat.unpair_right_le (Nat.pair a (Nat.pair i (seq i)))
-          rw [Nat.unpair_pair] at h1; omega
+          rw [Nat.unpair_pair] at h1; wr_omega
         have hwsP2 : (max a (Nat.pair i (seq i)) + 2) * (max a (Nat.pair i (seq i)) + 2) + 16 < 2 ^ ws := by
-          have : max a (Nat.pair i (seq i)) + 2 ≤ Bmax + 3 := by omega
-          have := Nat.mul_le_mul this this; omega
+          have : max a (Nat.pair i (seq i)) + 2 ≤ Bmax + 3 := by wr_omega
+          have := Nat.mul_le_mul this this; wr_omega
         have hstep_split : ((n : ℤ) - (i : ℤ)) * (stepC : ℤ) =
             ((n : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
         sep_step from (i, seq i) -- p1 := pairP(i, acc)
@@ -920,15 +920,15 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
         have hacc' : acc = seq (i + 1) := Option.some.inj (‹acc ∈ Code.evaln (k + 1) cg _›.symm.trans hstep_i)
         subst hacc'
         sep_step -- i := i + 1
-      · have hieq : i = n := by omega
+      · have hieq : i = n := by wr_omega
         subst hieq
         rw [hseqn]
         sep_step -- return acc
-      · have h1 : n * stepC ≤ (k + 1) * stepC := Nat.mul_le_mul_right stepC (by omega)
-        have h2 : 25 * (x + 1) + 70 ≤ 25 * (k + 1) + 70 := by omega
+      · have h1 : n * stepC ≤ (k + 1) * stepC := Nat.mul_le_mul_right stepC (by wr_omega)
+        have h2 : 25 * (x + 1) + 70 ≤ 25 * (k + 1) + 70 := by wr_omega
         have hce : codeEvalCost (k + 1) (cf.prec cg) =
             50 * (k + 1) + 200 + codeEvalCost (k + 1) cf + (k + 1) * stepC := rfl
-        rw [hce]; simp only [Nat.cast_zero, sub_zero]; omega
+        rw [hce]; simp only [Nat.cast_zero, sub_zero]; wr_omega
   | rfind' cf ihf =>
     intro pfx hpl
     have hmf := ihf (pfx ++ "_L") (fun e he => hpl e (by simp [compileCodeEntries, he]))
@@ -942,40 +942,40 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
     | succ k =>
       obtain ⟨r, hr⟩ := Option.isSome_iff_exists.mp hsome
       have hxk : x < k + 1 := Code.evaln_bound hr
-      set a := (Nat.unpair x).1
-      set m0 := (Nat.unpair x).2
+      wr_set a := (Nat.unpair x).1
+      wr_set m0 := (Nat.unpair x).2
       have hpair_x : Nat.pair a m0 = x := Nat.pair_unpair x
       have ha_le : a ≤ x := Nat.unpair_left_le x
       have hm0_le : m0 ≤ x := Nat.unpair_right_le x
       obtain ⟨hm0_r, hdiff_lt, h0_r, hpos_lt⟩ := rfind_evaln_chain (hpair_x.symm ▸ hr)
-      set Bmax := max (k + 3) (codeEvalBound (k + 1) cf)
+      wr_set Bmax := max (k + 3) (codeEvalBound (k + 1) cf)
       have hB_k3 : k + 3 ≤ Bmax := le_max_left _ _
       have hB_cf : codeEvalBound (k + 1) cf ≤ Bmax := le_max_right _ _
       have hws_B : (Bmax + 3) * (Bmax + 3) + 32 < 2 ^ ws := hws
       have hwsX : (x + 2) * (x + 2) + 16 < 2 ^ ws := by
-        have : x + 2 ≤ Bmax + 3 := by omega
-        nlinarith
-      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by nlinarith
+        have : x + 2 ≤ Bmax + 3 := by wr_omega
+        wr_nlinarith
+      have hwsF : codeEvalBound (k + 1) cf < 2 ^ ws := by wr_nlinarith
       have hpair_step : ∀ m, m0 ≤ m → m ≤ r →
           ∃ w, w ∈ Code.evaln (k + 1) cf (Nat.pair a m) ∧ (w = 0 ↔ m = r) := by
         intro m hm1 hm2
         by_cases hmr : m = r
         · subst hmr; exact ⟨0, h0_r, by simp⟩
-        · obtain ⟨w, hw_pos, hw_mem⟩ := hpos_lt m hm1 (by omega)
-          exact ⟨w, hw_mem, by omega⟩
+        · obtain ⟨w, hw_pos, hw_mem⟩ := hpos_lt m hm1 (by wr_omega)
+          exact ⟨w, hw_mem, by wr_omega⟩
       sep_words
       sep_step from x -- a := leftP(x)
       sep_step from x -- m := rightP(x)
       have hwsP0 : (max a m0 + 2) * (max a m0 + 2) + 16 < 2 ^ ws := by
-        have : max a m0 + 2 ≤ Bmax + 3 := by omega
-        have := Nat.mul_le_mul this this; omega
+        have : max a m0 + 2 ≤ Bmax + 3 := by wr_omega
+        have := Nat.mul_le_mul this this; wr_omega
       sep_step from (a, m0) -- arg := pairP(a, m0)
       obtain ⟨v0, hv0_mem, hv0_iff⟩ := hpair_step m0 le_rfl hm0_r
       have hsome0 : (Code.evaln (k + 1) cf (Nat.pair a m0)).isSome := Option.isSome_iff_exists.mpr ⟨v0, hv0_mem⟩
       sep_step from (k + 1, Nat.pair a m0) -- v := fP(arg)
       have hv0_eq : v = v0 := Option.some.inj (‹v ∈ Code.evaln (k + 1) cf _›.symm.trans hv0_mem)
       rw [← hv0_eq] at hv0_iff
-      set stepC := codeEvalCost (k + 1) cf + 100
+      wr_set stepC := codeEvalCost (k + 1) cf + 100
       sep_while (fun st : ℕ × ℕ =>
         let m := st.1
         let vCur := st.2
@@ -986,19 +986,19 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
         (fun st => r - st.1)
         from (m0, v) with ⟨m, vCur⟩
       · have hmr : m < r := by
-          have : vCur ≠ 0 := by omega
+          have : vCur ≠ 0 := by wr_omega
           have : m ≠ r := fun h => this (hinv_2.mpr h)
-          omega
-        have hm1_le : m + 1 ≤ r := by omega
-        obtain ⟨v1, hv1_mem, hv1_iff⟩ := hpair_step (m + 1) (by omega) hm1_le
+          wr_omega
+        have hm1_le : m + 1 ≤ r := by wr_omega
+        obtain ⟨v1, hv1_mem, hv1_iff⟩ := hpair_step (m + 1) (by wr_omega) hm1_le
         have hm1_lt_k : m + 1 < k + 1 := by
           have := Code.evaln_bound hv1_mem
           have h2 := Nat.unpair_right_le (Nat.pair a (m + 1))
-          rw [Nat.unpair_pair] at h2; omega
+          rw [Nat.unpair_pair] at h2; wr_omega
         have hwsP1 : (max a (m + 1) + 2) * (max a (m + 1) + 2) + 16 < 2 ^ ws := by
-          have : max a (m + 1) + 2 ≤ Bmax + 3 := by omega
-          have := Nat.mul_le_mul this this; omega
-        have hm1_ws : m + 1 < 2 ^ ws := by nlinarith
+          have : max a (m + 1) + 2 ≤ Bmax + 3 := by wr_omega
+          have := Nat.mul_le_mul this this; wr_omega
+        have hm1_ws : m + 1 < 2 ^ ws := by wr_nlinarith
         have hstep_split : ((r : ℤ) - (m : ℤ)) * (stepC : ℤ) =
             ((r : ℤ) - ((m + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
         sep_step -- m := m + 1
@@ -1008,20 +1008,20 @@ private lemma compileCodeEntries_meets {ws : ℕ} {prog : Program} {idx : String
         have hv1_eq : v_1 = v1 := Option.some.inj (‹v_1 ∈ Code.evaln (k + 1) cf _›.symm.trans hv1_mem)
         rw [← hv1_eq] at hv1_iff
         exact hv1_iff
-      · have hmr : m = r := hinv_2.mp (by omega)
+      · have hmr : m = r := hinv_2.mp (by wr_omega)
         subst hmr
         sep_step -- return m
       · have h1 : (r - m0) * stepC + codeEvalCost (k + 1) cf ≤ (k + 1) * stepC := by
-          have hle := Nat.mul_le_mul_right stepC (show (r - m0) + 1 ≤ k + 1 by omega)
+          have hle := Nat.mul_le_mul_right stepC (show (r - m0) + 1 ≤ k + 1 by wr_omega)
           rw [Nat.add_mul, Nat.one_mul] at hle
-          have hle2 : codeEvalCost (k + 1) cf ≤ stepC := by dsimp only [stepC]; omega
-          omega
-        have h2 : 25 * (x + 1) + 70 ≤ 25 * (k + 1) + 70 := by omega
+          have hle2 : codeEvalCost (k + 1) cf ≤ stepC := by dsimp only [stepC]; wr_omega
+          wr_omega
+        have h2 : 25 * (x + 1) + 70 ≤ 25 * (k + 1) + 70 := by wr_omega
         have hs : ((r : ℤ) - (m0 : ℤ)) * (stepC : ℤ) = (((r - m0) * stepC : ℕ) : ℤ) := by
           rw [Nat.cast_mul, Nat.cast_sub hm0_r]
         have hce : codeEvalCost (k + 1) cf.rfind' =
             50 * (k + 1) + 200 + (k + 1) * stepC := rfl
-        rw [hce]; omega
+        rw [hce]; wr_omega
 
 /-- **Main theorem (`wram_of_computable`):** Every total `Computable` function `f : ℕ → ℕ` is
 implemented by a heap-free deterministic `WordRAM.Module String` with computable word-size bound

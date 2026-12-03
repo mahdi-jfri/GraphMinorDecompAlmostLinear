@@ -38,7 +38,7 @@ lemma liftOnePieceCostBound_split (gl : GlueLayout) (trLen jnLen i : ℕ) :
       (110 + 50 * (gl.maxRepN * gl.maxRepN)) * jnLen := by ring
   have hmul2 : (295 + 50 * (gl.maxRepN * gl.maxRepN)) * jnLen =
       185 * jnLen + (110 + 50 * (gl.maxRepN * gl.maxRepN)) * jnLen := by ring
-  omega
+  wr_omega
 
 private lemma sum_map_le_sum_range {c : ℕ} (f : ℕ → ℕ) {xs : List ℕ}
     (hnd : xs.Nodup) (hlt : ∀ i ∈ xs, i < c) :
@@ -64,7 +64,7 @@ theorem liftUsedPiecesLoopCost_le {gl : GlueLayout} {trFn jnFn : ℕ → List �
       135 * start trFn gl.c +
       (295 + 50 * (gl.maxRepN * gl.maxRepN)) * start jnFn gl.c + 60 := by
   unfold liftUsedPiecesLoopCost
-  set Kjn := 295 + 50 * (gl.maxRepN * gl.maxRepN)
+  wr_set Kjn := 295 + 50 * (gl.maxRepN * gl.maxRepN)
   have hdecomp : ∀ xs : List ℕ,
       (xs.map fun i => liftOnePieceCostBound gl (trFn i).length (jnFn i).length i + 60).sum =
       (xs.map fun i => liftOnePieceCostBound gl 0 0 i + 60).sum +
@@ -81,7 +81,7 @@ theorem liftUsedPiecesLoopCost_le {gl : GlueLayout} {trFn jnFn : ℕ → List �
           (295 + 50 * (gl.maxRepN * gl.maxRepN)) * (jnFn x).length +
           (295 + 50 * (gl.maxRepN * gl.maxRepN)) * (t.map fun i => (jnFn i).length).sum := Nat.mul_add ..
       dsimp only [Kjn] at ih ⊢
-      omega
+      wr_omega
   rw [hdecomp]
   have h1 := sum_map_le_sum_range (fun i => liftOnePieceCostBound gl 0 0 i + 60) hnd hlt
   have h2 := sum_map_le_sum_range (fun i => (trFn i).length) hnd hlt
@@ -89,7 +89,7 @@ theorem liftUsedPiecesLoopCost_le {gl : GlueLayout} {trFn jnFn : ℕ → List �
   rw [sum_range_length_eq_start] at h2 h3
   have hm2 := Nat.mul_le_mul_left 135 h2
   have hm3 := Nat.mul_le_mul_left Kjn h3
-  omega
+  wr_omega
 
 /-- Chunk A of Phase 1 scratch: `gBrOf`, `seenV`, `usedMark`, `usedList`, `cntCell`. -/
 def liftWorkA (jN gN c : ℕ) : ℕ := jN + gN + c + c + 1
@@ -117,7 +117,7 @@ lemma liftOneWitnessWorkSize_mono {jN gN c rN₁ rN₂ rM₁ rM₂ trCap jnCap e
     (hrN : rN₁ ≤ rN₂) (hrM : rM₁ ≤ rM₂) :
     liftOneWitnessWorkSize jN gN c rN₁ rM₁ trCap jnCap eCap maxA maxRepN wLocCap ≤
     liftOneWitnessWorkSize jN gN c rN₂ rM₂ trCap jnCap eCap maxA maxRepN wLocCap := by
-  unfold liftOneWitnessWorkSize liftWorkP1Size liftWorkA liftWorkB liftWorkC liftWorkP2Size; omega
+  unfold liftOneWitnessWorkSize liftWorkP1Size liftWorkA liftWorkB liftWorkC liftWorkP2Size; wr_omega
 
 private lemma split_chunkA {a p1 p2 p3 p4 jN gN c : ℕ}
     (h1 : p1 = a + jN) (h2 : p2 = p1 + gN) (h3 : p3 = p2 + c) (h4 : p4 = p3 + c) :
@@ -137,7 +137,7 @@ private lemma split_chunkC {p p1 p2 c rM_J trCap : ℕ}
     (h1 : p1 = p + rM_J) (h2 : p2 = p1 + (c + 1 + trCap)) :
     Assn.block p (liftWorkC c rM_J trCap) =
       Assn.block p rM_J * Assn.block p1 (c + 1 + trCap) * Assn.block p2 (c + 1 + rM_J) := by
-  subst h2 h1; unfold liftWorkC; set s1 := c + 1 + trCap; set s2 := c + 1 + rM_J
+  subst h2 h1; unfold liftWorkC; wr_set s1 := c + 1 + trCap; wr_set s2 := c + 1 + rM_J
   simp only [Assn.block_add, ← Nat.add_assoc]
 
 private lemma split_chunkP2 {p p1 p2 p3 p4 p5 gN rN_J trCap jnCap eCap maxA maxRepN wLocCap : ℕ}
@@ -149,12 +149,12 @@ private lemma split_chunkP2 {p p1 p2 p3 p4 p5 gN rN_J trCap jnCap eCap maxA maxR
       Assn.block p3 (pieceP1BufSize maxA maxRepN trCap jnCap) *
       Assn.block p4 (pieceP2BufSize maxA maxRepN wLocCap) *
       Assn.block p5 (trimBranchTreeScratch gN eCap) := by
-  have h1' : p1 = p + (rN_J + 1 + gN) := by omega
-  have h2' : p2 = p1 + (rN_J + 1 + eCap) := by omega
+  have h1' : p1 = p + (rN_J + 1 + gN) := by wr_omega
+  have h2' : p2 = p1 + (rN_J + 1 + eCap) := by wr_omega
   subst h5 h4 h3 h2' h1'; unfold liftWorkP2Size
-  set s0 := rN_J + 1 + gN; set s1 := rN_J + 1 + eCap
-  set s3 := pieceP1BufSize maxA maxRepN trCap jnCap; set s4 := pieceP2BufSize maxA maxRepN wLocCap
-  set s5 := trimBranchTreeScratch gN eCap
+  wr_set s0 := rN_J + 1 + gN; wr_set s1 := rN_J + 1 + eCap
+  wr_set s3 := pieceP1BufSize maxA maxRepN trCap jnCap; wr_set s4 := pieceP2BufSize maxA maxRepN wLocCap
+  wr_set s5 := trimBranchTreeScratch gN eCap
   simp only [Assn.block_add, ← Nat.add_assoc]
 
 private lemma adj_repack_blk {offPtr n cap : ℕ} {f : ℕ → List ℕ} (hle : start f n ≤ cap) :
@@ -167,12 +167,12 @@ private lemma adj_repack_blk {offPtr n cap : ℕ} {f : ℕ → List ℕ} (hle : 
       _ ≤ Assn.block offPtr (n + 1) * Assn.block (offPtr + n + 1) (start f n) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets n f)) (Assn.list_le_block (length_targets n f))
       _ = Assn.block offPtr (n + 1 + start f n) := by
-          rw [show offPtr + n + 1 = offPtr + (n + 1) by omega, ← Assn.block_add]
+          rw [show offPtr + n + 1 = offPtr + (n + 1) by wr_omega, ← Assn.block_add]
   calc _ ≤ Assn.block offPtr (n + 1 + start f n) * Assn.block (offPtr + n + 1 + start f n) (cap - start f n) :=
         Assn.mul_le_mul_of_le h1 le_rfl
     _ = Assn.block offPtr (n + 1 + cap) := by
-        rw [show offPtr + n + 1 + start f n = offPtr + (n + 1 + start f n) by omega,
-            ← Assn.block_add, show n + 1 + start f n + (cap - start f n) = n + 1 + cap by omega]
+        rw [show offPtr + n + 1 + start f n = offPtr + (n + 1 + start f n) by wr_omega,
+            ← Assn.block_add, show n + 1 + start f n + (cap - start f n) = n + 1 + cap by wr_omega]
 
 /-- Three small bundled chunk assertions handed from Phase 1 to Phase 2 (6–7 atoms each). -/
 def p1OutA (a jN gN c : ℕ) (gBrOf seenV usedList : List ℕ) : Assn :=
@@ -292,12 +292,12 @@ theorem liftOneWitnessP1Wrap_meets {w : ℕ} {prog : Program} {f phase1P : ℕ}
   have ha2 : usedMarkPtr = seenVPtr + gl.G.n := ‹usedMarkPtr = _›
   have ha3 : usedListPtr = usedMarkPtr + gl.c := ‹usedListPtr = _›
   have ha4 : cntCell = usedListPtr + gl.c := ‹cntCell = _›
-  have hb1 : bLenCell = bufB + 2 * gl.G.n := by omega
-  have hb3 : eLenCell = (bLenCell + 1) + 2 * eCap := by omega
-  have hb5 : trLenCell = (eLenCell + 1) + 2 * trCap := by omega
-  have hb7 : jnLenCell = (trLenCell + 1) + 2 * R_J.graph.m := by omega
+  have hb1 : bLenCell = bufB + 2 * gl.G.n := by wr_omega
+  have hb3 : eLenCell = (bLenCell + 1) + 2 * eCap := by wr_omega
+  have hb5 : trLenCell = (eLenCell + 1) + 2 * trCap := by wr_omega
+  have hb7 : jnLenCell = (trLenCell + 1) + 2 * R_J.graph.m := by wr_omega
   have hc1 : trOffPtr = bufC + R_J.graph.m := ‹trOffPtr = _›
-  have hc2 : jnOffPtr = trOffPtr + (gl.c + 1 + trCap) := by omega
+  have hc2 : jnOffPtr = trOffPtr + (gl.c + 1 + trCap) := by wr_omega
   sep_apply (split_chunkA ha1 ha2 ha3 ha4)
   sep_apply (split_chunkB hb1 rfl hb3 rfl hb5 rfl hb7)
   sep_apply (split_chunkC hc1 hc2)
@@ -306,10 +306,10 @@ theorem liftOneWitnessP1Wrap_meets {w : ℕ} {prog : Program} {f phase1P : ℕ}
       bufB bLenCell (bLenCell + 1) eLenCell (eLenCell + 1) trLenCell (trLenCell + 1) jnLenCell
       bufC trOffPtr jnOffPtr :=
     ⟨⟨hRJ, hWJ, heCap, htrCap, hwJW, huW, hvoW, hesW, heoW,
-      by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega,
-      h2gW, h2eW, h2tW, h2mW, by omega, hjN2W, hjM2W, hwJ2W, hrN2W⟩,
-     by omega, hctW, by omega, hcmW⟩
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      h2gW, h2eW, h2tW, h2mW, by wr_omega, hjN2W, hjM2W, hwJ2W, hrN2W⟩,
+     by wr_omega, hctW, by wr_omega, hcmW⟩
   sep_step from (gl, X_J, R_J, W_J, eCap, trCap) -- phase1P
   have hpackA : Assn.list bufA gBrOf * Assn.list seenVPtr seenV * Assn.block usedMarkPtr gl.c *
       Assn.list usedListPtr usedList * Assn.block (usedListPtr + usedList.length) (gl.c - usedList.length) *
@@ -508,12 +508,12 @@ private lemma mk_p2_pre {w : ℕ} {gl : GlueLayout} {X_J : List ℕ} {R_J : Conc
     have hc := Finset.card_le_card hsub; rwa [List.toFinset_card_of_nodup huNd, Finset.card_range] at hc
   exact ⟨⟨huNd, huLt, hXJ_lt, hRJ, hRJ_det, hWJ, hSc,
     fun i _ => ⟨le_trans (hFnLe i).1 htrCap, le_trans (hFnLe i).2 hjnCap⟩,
-    hseen0, by omega, hlj0_len, hEntW, by omega, by omega, by omega, hjPW, heluW, helvW,
-    by omega, by omega, by omega, by omega, hpoW, hpdW, hrnW, hrpoW, hovoW, hovdW, hoeoW, hoedW,
-    htbloW, htbldW, by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    h2nnW, hjN2W, by omega, h2gW, by omega, h2trW, h2jnW, hwCapW⟩,
-   hP1, houtCap, hgW, by omega, by omega, by omega, by omega, houtW, by omega,
-   hgmW, hrnbW, hrneW, by omega, h2eW⟩
+    hseen0, by wr_omega, hlj0_len, hEntW, by wr_omega, by wr_omega, by wr_omega, hjPW, heluW, helvW,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, hpoW, hpdW, hrnW, hrpoW, hovoW, hovdW, hoeoW, hoedW,
+    htbloW, htbldW, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    h2nnW, hjN2W, by wr_omega, h2gW, by wr_omega, h2trW, h2jnW, hwCapW⟩,
+   hP1, houtCap, hgW, by wr_omega, by wr_omega, by wr_omega, by wr_omega, houtW, by wr_omega,
+   hgmW, hrnbW, hrneW, by wr_omega, h2eW⟩
 
 theorem liftOneWitnessP2Wrap_meets {w : ℕ} {prog : Program} {f phase2P : ℕ}
     (hp : prog.procs[f]? = some (liftOneWitnessP2WrapProg phase2P))
@@ -528,9 +528,9 @@ theorem liftOneWitnessP2Wrap_meets {w : ℕ} {prog : Program} {f phase2P : ℕ}
     hWA, hWB, hWC, hW2, _⟩
   unfold liftWorkA at hWA; unfold liftWorkB at hWB; unfold liftWorkC at hWC; unfold liftWorkP2Size at hW2
   sep_step; sep_step; sep_step; sep_step; sep_step -- bLen, eLen, jnOff, eOff, p1Buf
-  have hb1 : bLenCell = bufB + 2 * gl.G.n := by omega
-  have hb3 : eLenCell = (bLenCell + 1) + 2 * eCap := by omega
-  have hc2 : jnOffPtr = (bufC + R_J.graph.m) + (gl.c + 1 + trCap) := by omega
+  have hb1 : bLenCell = bufB + 2 * gl.G.n := by wr_omega
+  have hb3 : eLenCell = (bLenCell + 1) + 2 * eCap := by wr_omega
+  have hc2 : jnOffPtr = (bufC + R_J.graph.m) + (gl.c + 1 + trCap) := by wr_omega
   have hp1_eq : eOffPtr = p2WorkBuf + R_J.graph.n + 1 + gl.G.n := ‹eOffPtr = _›
   have hp3_eq : p1Buf = eOffPtr + R_J.graph.n + 1 + eCap + gl.G.n := ‹p1Buf = _›
   have hunA : p1OutA bufA gl.CG.J.n gl.G.n gl.c gBrOf seenV usedList =
@@ -567,7 +567,7 @@ theorem liftOneWitnessP2Wrap_meets {w : ℕ} {prog : Program} {f phase2P : ℕ}
               Assn.block (bufA + gl.CG.J.n + gl.G.n + gl.c + usedList.length) (gl.c - usedList.length) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
       _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' hused_len_le])
-  sep_apply (adj_repack_blk (offPtr := bufC + R_J.graph.m) (n := gl.c) (cap := trCap) (f := trFn) (by omega))
+  sep_apply (adj_repack_blk (offPtr := bufC + R_J.graph.m) (n := gl.c) (cap := trCap) (f := trFn) (by wr_omega))
   sep_apply (adj_repack_blk (offPtr := jnOffPtr) (n := gl.c) (cap := R_J.graph.m) (f := jnFn) hstJn)
   sep_apply (split_chunkA (a := bufA) (jN := gl.CG.J.n) (gN := gl.G.n) (c := gl.c) rfl rfl rfl rfl).symm
   have hmergeB : Assn.block bufB (2 * gl.G.n) * Assn.block bLenCell 1 *
@@ -575,8 +575,8 @@ theorem liftOneWitnessP2Wrap_meets {w : ℕ} {prog : Program} {f phase2P : ℕ}
       Assn.block (eLenCell + 1) (2 * trCap + 1 + 2 * R_J.graph.m + 1) =
       Assn.block bufB (liftWorkB gl.G.n R_J.graph.m trCap eCap) := by
     rw [show liftWorkB gl.G.n R_J.graph.m trCap eCap =
-        2 * gl.G.n + 1 + 2 * eCap + 1 + (2 * trCap + 1 + 2 * R_J.graph.m + 1) by unfold liftWorkB; omega]
-    subst hb3 hb1; set sT := 2 * trCap + 1 + 2 * R_J.graph.m + 1
+        2 * gl.G.n + 1 + 2 * eCap + 1 + (2 * trCap + 1 + 2 * R_J.graph.m + 1) by unfold liftWorkB; wr_omega]
+    subst hb3 hb1; wr_set sT := 2 * trCap + 1 + 2 * R_J.graph.m + 1
     simp only [Assn.block_add, ← Nat.add_assoc]
   sep_apply hmergeB
   sep_apply (split_chunkC (p := bufC) (c := gl.c) (rM_J := R_J.graph.m) (trCap := trCap) rfl hc2).symm
@@ -589,7 +589,7 @@ theorem liftOneWitnessP2Wrap_meets {w : ℕ} {prog : Program} {f phase2P : ℕ}
       135 * (encLists W_J.branchTrees).length +
       (295 + 50 * (gl.maxRepN * gl.maxRepN)) * R_J.graph.m + 60 +
       liftWitnessPhase2EmitCost gl.G.n R_J.graph.n R_J.graph.m gl.G.n eCap + 100 := by
-    unfold liftWitnessPhase2Cost; omega
+    unfold liftWitnessPhase2Cost; wr_omega
   unfold liftOneWitnessP2WrapCost
   sep_step -- return endP
 
@@ -744,12 +744,12 @@ theorem liftOneWitness_meets {w : ℕ} {prog : Program} {f p1WrapP p2WrapP : ℕ
     simp only [Assn.block_add, ← Nat.add_assoc]
   sep_apply hsplit4
   have hp1Pre : LiftP1WrapPre w gl X_J R_J W_J trCap eCap wJPtr uPtr vOwnerPtr eSupPtr eOrigPtr workBuf bufB bufC :=
-    ⟨hRJ, hWJ, htrCap, by omega, hwJW, huW, hvoW, hesW, heoW, by omega, by omega, by omega,
-     h2gW, by omega, by omega, by omega, hctW, hcmW, hjN2W, hjM2W, hwJ2W, by omega⟩
+    ⟨hRJ, hWJ, htrCap, by wr_omega, hwJW, huW, hvoW, hesW, heoW, by wr_omega, by wr_omega, by wr_omega,
+     h2gW, by wr_omega, by wr_omega, by wr_omega, hctW, hcmW, hjN2W, hjM2W, hwJ2W, by wr_omega⟩
   sep_step from (gl, X_J, R_J, W_J, trCap, eCap) -- p1WrapP
   have hwJ_enc_len : W_J.encode.length =
       (encLists W_J.branches).length + (encLists W_J.branchTrees).length + (encList W_J.joinEdges).length := by
-    simp [RowWitness.encode]; omega
+    simp [RowWitness.encode]; wr_omega
   have hwJ_pref_split : Assn.list wJPtr W_J.encode =
       Assn.list wJPtr (encLists W_J.branches ++ encLists W_J.branchTrees) *
       Assn.list (wJPtr + (encLists W_J.branches).length + (encLists W_J.branchTrees).length) (encList W_J.joinEdges) := by
@@ -761,10 +761,10 @@ theorem liftOneWitness_meets {w : ℕ} {prog : Program} {f p1WrapP p2WrapP : ℕ
       eLocUPtr eLocVPtr portsOffPtr portsDataPtr repNPtr repPrivOffPtr
       origVOffPtr origVDataPtr origEOffPtr origEDataPtr tblOffPtr tblDataPtr
       outPtr workBuf bufB bufC p2WorkBuf :=
-    ⟨hXJ_lt, hRJ, hRJ_det, hWJ, hP1, htrCap, hjnCap, heCapTot, houtCap, hEntW, hgW, by omega,
+    ⟨hXJ_lt, hRJ, hRJ_det, hWJ, hP1, htrCap, hjnCap, heCapTot, houtCap, hEntW, hgW, by wr_omega,
      heluW, helvW, hpoW, hpdW, hrnW, hrpoW, hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW,
-     houtW, by omega, by omega, by omega, by omega, h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW,
-     hrnbW, hrneW, hjN2W, by omega, hwCapW⟩
+     houtW, by wr_omega, by wr_omega, by wr_omega, by wr_omega, h2nnW, hgmW, h2gW, h2eW, h2trW, h2jnW,
+     hrnbW, hrneW, hjN2W, by wr_omega, hwCapW⟩
   sep_step from (gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, usedList, seenV, bPairs, ePairs, lJoin,
                  trCap, jnCap, eCap, outCap) -- p2WrapP
   sep_apply hwJ_pref_split.symm

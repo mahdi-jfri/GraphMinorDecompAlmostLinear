@@ -34,7 +34,7 @@ public section
 
 theorem lp_free_split {h k n : ℕ} (hk : k ≤ n) :
     Assn.free h n = Assn.free h k * Assn.free (h + k) (n - k) := by
-  have hEq : n = k + (n - k) := by omega
+  have hEq : n = k + (n - k) := by wr_omega
   conv_lhs => rw [hEq]
   exact Assn.free_add' h k (n - k)
 
@@ -59,7 +59,7 @@ theorem lp_encParts_focus (p : ℕ) (ls : List (List ℕ)) {i : ℕ} (hi : i < l
     rw [hmid, List.drop_drop] at h2
     conv_lhs => rw [h1, h2]
     simp only [List.append_assoc]
-  have htakeL : (E.take st).length = st := by rw [List.length_take]; omega
+  have htakeL : (E.take st).length = st := by rw [List.length_take]; wr_omega
   conv_lhs => rw [hsplit]
   rw [Assn.list_append, Assn.list_append, htakeL, List.length_append, htakeL, Nat.add_assoc]
 
@@ -91,7 +91,7 @@ theorem lp_encParts_focus2 (p : ℕ) (ls : List (List ℕ)) {i j : ℕ}
         exact List.take_prefix a _
       obtain ⟨t, ht⟩ := hsub
       rw [← ht, List.sum_append]
-      omega
+      wr_omega
     exact hmono (i + 1) j hij (Nat.le_of_lt hj)
   have hmid1 : (E.drop s1).take l1 = ls.getD i [] := encParts_drop_take ls hi
   have hmid2 : (E.drop s2).take l2 = ls.getD j [] := encParts_drop_take ls hj
@@ -103,21 +103,21 @@ theorem lp_encParts_focus2 (p : ℕ) (ls : List (List ℕ)) {i j : ℕ}
     have hC : E.drop (s1 + l1) =
         (E.drop (s1 + l1)).take (s2 - (s1 + l1)) ++ E.drop s2 := by
       have h := (List.take_append_drop (s2 - (s1 + l1)) (E.drop (s1 + l1))).symm
-      rw [List.drop_drop, show s1 + l1 + (s2 - (s1 + l1)) = s2 by omega] at h
+      rw [List.drop_drop, show s1 + l1 + (s2 - (s1 + l1)) = s2 by wr_omega] at h
       exact h
     have hD : E.drop s2 = ls.getD j [] ++ E.drop (s2 + l2) := by
       rw [← hmid2, ← List.drop_drop, List.take_append_drop]
     conv_lhs => rw [hA, hB, hC, hD]
     simp only [List.append_assoc]
-  have hL1 : (E.take s1).length = s1 := by rw [List.length_take]; omega
+  have hL1 : (E.take s1).length = s1 := by rw [List.length_take]; wr_omega
   have hL3 : ((E.drop (s1 + l1)).take (s2 - (s1 + l1))).length = s2 - (s1 + l1) := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
   conv_lhs => rw [hsplit]
   rw [Assn.list_append, Assn.list_append, Assn.list_append, Assn.list_append]
   simp only [List.length_append, hL1, hL3]
-  have ha1 : p + (s1 + l1 + (s2 - (s1 + l1))) = p + s2 := by omega
-  have ha2 : p + (s1 + l1 + (s2 - (s1 + l1)) + l2) = p + s2 + l2 := by omega
-  have ha3 : p + (s1 + l1) = p + s1 + l1 := by omega
+  have ha1 : p + (s1 + l1 + (s2 - (s1 + l1))) = p + s2 := by wr_omega
+  have ha2 : p + (s1 + l1 + (s2 - (s1 + l1)) + l2) = p + s2 + l2 := by wr_omega
+  have ha3 : p + (s1 + l1) = p + s1 + l1 := by wr_omega
   rw [ha1, ha2, ha3]
 
 /-! ## 2. Uniform Linear Size Bounds for `Lemma107PlanarInput` -/
@@ -125,11 +125,11 @@ theorem lp_encParts_focus2 (p : ℕ) (ls : List (List ℕ)) {i j : ℕ}
 private lemma part_len_le_encParts (ls : List (List ℕ)) {i : ℕ} (hi : i < ls.length) :
     (ls.getD i []).length ≤ (encParts ls).length := by
   have h := partStart_add_le ls hi
-  omega
+  wr_omega
 
 private lemma sum_take_le_encParts (ls : List (List ℕ)) :
     (ls.map List.length).sum ≤ (encParts ls).length := by
-  rw [encParts_length]; omega
+  rw [encParts_length]; wr_omega
 
 private lemma rend_encode_bounds (R : Rendition) :
     R.map.F ≤ R.encode.length ∧
@@ -139,7 +139,7 @@ private lemma rend_encode_bounds (R : Rendition) :
     (R.cells.flatMap Cell.encode).length ≤ R.encode.length ∧
     R.map.F + (R.cells.map Cell.verts).flatten.length ≤ R.encode.length := by
   have hmapL : R.map.F ≤ R.map.encode.length := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   have hcell_sum : ∀ cs : List Cell,
       (cs.map Cell.ports).flatten.length ≤ (cs.flatMap Cell.encode).length ∧
       (cs.map Cell.verts).flatten.length ≤ (cs.flatMap Cell.encode).length ∧
@@ -150,11 +150,11 @@ private lemma rend_encode_bounds (R : Rendition) :
     | cons c rest ih =>
       simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, List.length_append,
         Cell.encode, encList, List.length_cons]
-      omega
+      wr_omega
   obtain ⟨hp, hv, he⟩ := hcell_sum R.cells
   have hR : R.encode.length = R.map.encode.length + 3 + (R.cells.flatMap Cell.encode).length := by
-    simp [Rendition.encode, List.length_append]; omega
-  omega
+    simp [Rendition.encode, List.length_append]; wr_omega
+  wr_omega
 
 /-- Every vertex of `S` covered by a rendition `R` is bounded by `R.map.F + |cells.verts.flatten|`. -/
 private lemma society_n_le_rend_encode {S : Society} {R : Rendition} (hR : R.IsRendition S) :
@@ -185,7 +185,7 @@ private lemma society_n_le_rend_encode {S : Society} {R : Rendition} (hR : R.IsR
       _ ≤ (sMap ∪ sCells).card := Finset.card_le_card hsub
       _ ≤ sMap.card + sCells.card := Finset.card_union_le _ _
   have hrend := (rend_encode_bounds R).2.2.2.2.2
-  omega
+  wr_omega
 
 /-- Bundled linear size bounds for `I : Lemma107PlanarInput`: every structural parameter and
 flat list length is bounded by `E := I.enc.length`. -/
@@ -225,47 +225,47 @@ theorem planarInputBounds (I : Lemma107PlanarInput) : PlanarInputBounds I := by
   have hparts_len : I.parts.length = 7 := by
     simp [Lemma107PlanarInput.parts, BandKind.openings]
   have hcyl_len : cylEnc.length ≤ I.enc.length := by
-    have h := part_len_le_encParts I.parts (i := 0) (by omega)
+    have h := part_len_le_encParts I.parts (i := 0) (by wr_omega)
     simpa [Lemma107PlanarInput.enc, Lemma107PlanarInput.parts, cylEnc] using h
   have hL_enc : (Transaction.mk I.L).encode.length ≤ I.enc.length := by
-    have h := part_len_le_encParts I.parts (i := 1) (by omega)
+    have h := part_len_le_encParts I.parts (i := 1) (by wr_omega)
     simpa [Lemma107PlanarInput.enc, Lemma107PlanarInput.parts] using h
   have hGd_enc : (Transaction.mk I.Gd).encode.length ≤ I.enc.length := by
-    have h := part_len_le_encParts I.parts (i := 2) (by omega)
+    have h := part_len_le_encParts I.parts (i := 2) (by wr_omega)
     simpa [Lemma107PlanarInput.enc, Lemma107PlanarInput.parts] using h
   have hgpairs : 2 * I.gpairs.length ≤ I.enc.length := by
-    have h := part_len_le_encParts I.parts (i := 3) (by omega)
+    have h := part_len_le_encParts I.parts (i := 3) (by wr_omega)
     have hlen : (I.gpairs.flatMap fun x => [x.1, x.2]).length = 2 * I.gpairs.length := by
       induction I.gpairs with
       | nil => simp
-      | cons a tl ih => simp [ih]; omega
+      | cons a tl ih => simp [ih]; wr_omega
     simpa [Lemma107PlanarInput.enc, Lemma107PlanarInput.parts, hlen] using h
   have hr : 2 * I.r ≤ I.enc.length := by
-    have h := part_len_le_encParts I.parts (i := 4) (by omega)
+    have h := part_len_le_encParts I.parts (i := 4) (by wr_omega)
     simpa [Lemma107PlanarInput.enc, Lemma107PlanarInput.parts, BandKind.blocks] using h
   have hnG : ∀ o : Fin BandKind.planar.openings, I.nG o ≤ I.enc.length := fun o => by
-    have ho : o.1 = 0 ∨ o.1 = 1 := by have := o.2; simp [BandKind.openings] at this; omega
+    have ho : o.1 = 0 ∨ o.1 = 1 := by have := o.2; simp [BandKind.openings] at this; wr_omega
     rcases ho with h0 | h1
     · have ho0 : o = ⟨0, by decide⟩ := Fin.ext h0
       subst ho0
-      have h := part_len_le_encParts I.parts (i := 5) (by omega)
+      have h := part_len_le_encParts I.parts (i := 5) (by wr_omega)
       have hget : I.parts.getD 5 [] = List.ofFn fun k => (I.gap ⟨0, by decide⟩ k).1 := by
         simp [Lemma107PlanarInput.parts, BandKind.openings]
       rw [hget, List.length_ofFn] at h; exact h
     · have ho1 : o = ⟨1, by decide⟩ := Fin.ext h1
       subst ho1
-      have h := part_len_le_encParts I.parts (i := 6) (by omega)
+      have h := part_len_le_encParts I.parts (i := 6) (by wr_omega)
       have hget : I.parts.getD 6 [] = List.ofFn fun k => (I.gap ⟨1, by decide⟩ k).1 := by
         simp [Lemma107PlanarInput.parts, BandKind.openings]
       rw [hget, List.length_ofFn] at h; exact h
   have hcyl_parts_len : cylPs.length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := by
-    simp [cylPs, cylParts]; omega
+    simp [cylPs, cylParts]; wr_omega
   have hcyl_ge : cylPs.length + 2 ≤ cylEnc.length := by
     have h := encParts_length cylPs
     change cylEnc.length = cylPs.length + 2 + (cylPs.map List.length).sum at h
-    omega
+    wr_omega
   have hG_enc : I.S.graph.encode.length ≤ I.enc.length := by
-    have h := part_len_le_encParts cylPs (i := 1) (by omega)
+    have h := part_len_le_encParts cylPs (i := 1) (by wr_omega)
     have hget : cylPs.getD 1 [] = I.S.graph.encode := by simp [cylPs, cylParts]
     rw [hget] at h; exact le_trans h hcyl_len
   have hm : I.S.graph.m ≤ I.enc.length := by
@@ -278,41 +278,41 @@ theorem planarInputBounds (I : Lemma107PlanarInput) : PlanarInputBounds I := by
         | cons _ _ ih =>
           simp only [List.flatMap_cons, List.length_append, List.length_cons,
             List.length_nil] at ih ⊢
-          omega
-      omega
-    omega
+          wr_omega
+      wr_omega
+    wr_omega
   have hR_enc : I.R.encode.length ≤ I.enc.length := by
-    have h := part_len_le_encParts cylPs (i := 3) (by omega)
+    have h := part_len_le_encParts cylPs (i := 3) (by wr_omega)
     have hget : cylPs.getD 3 [] = I.R.encode := by simp [cylPs, cylParts]
     rw [hget] at h; exact le_trans h hcyl_len
   have hM_enc : I.T.map.encode.length ≤ I.enc.length := by
-    have h := part_len_le_encParts cylPs (i := 4) (by omega)
+    have h := part_len_le_encParts cylPs (i := 4) (by wr_omega)
     have hget : cylPs.getD 4 [] = I.T.map.encode := by simp [cylPs, cylParts]
     rw [hget] at h; exact le_trans h hcyl_len
   have hF : I.T.map.F ≤ I.enc.length := by
     have h1 : I.T.map.F ≤ I.T.map.encode.length := by
-      simp [NodeMap.encode, Map.encode]; omega
-    omega
+      simp [NodeMap.encode, Map.encode]; wr_omega
+    wr_omega
   have hn : I.S.graph.n ≤ I.enc.length :=
     le_trans (society_n_le_rend_encode I.hR) hR_enc
   have hrend := rend_encode_bounds I.R
   have hring_v : ∀ i : Fin I.s, (I.C i).verts.length ≤ I.enc.length := fun i => by
-    have h := part_len_le_encParts cylPs (i := 9 + i.1) (by omega)
+    have h := part_len_le_encParts cylPs (i := 9 + i.1) (by wr_omega)
     have hget := cylParts_getD_ringVerts I.T I.hR I.arcChoice I.hN I.P i
     change (cylPs.getD (9 + i.1) []).length ≤ cylEnc.length at h
     rw [hget] at h; exact le_trans h hcyl_len
   have hring_e : ∀ i : Fin I.s, (I.C i).edges.length ≤ I.enc.length := fun i => by
-    have h := part_len_le_encParts cylPs (i := 9 + I.s + i.1) (by omega)
+    have h := part_len_le_encParts cylPs (i := 9 + I.s + i.1) (by wr_omega)
     have hget := cylParts_getD_ringEdges I.T I.hR I.arcChoice I.hN I.P i
     change (cylPs.getD (9 + I.s + i.1) []).length ≤ cylEnc.length at h
     rw [hget] at h; exact le_trans h hcyl_len
   have hray_v : ∀ k : Fin I.K, (I.P k).verts.length ≤ I.enc.length := fun k => by
-    have h := part_len_le_encParts cylPs (i := 9 + 2 * I.s + k.1) (by omega)
+    have h := part_len_le_encParts cylPs (i := 9 + 2 * I.s + k.1) (by wr_omega)
     have hget := cylParts_getD_rayVerts I.T I.hR I.arcChoice I.hN I.P k
     change (cylPs.getD (9 + 2 * I.s + k.1) []).length ≤ cylEnc.length at h
     rw [hget] at h; exact le_trans h hcyl_len
   have hray_e : ∀ k : Fin I.K, (I.P k).edges.length ≤ I.enc.length := fun k => by
-    have h := part_len_le_encParts cylPs (i := 9 + 2 * I.s + I.K + k.1) (by omega)
+    have h := part_len_le_encParts cylPs (i := 9 + 2 * I.s + I.K + k.1) (by wr_omega)
     have hget := cylParts_getD_rayEdges I.T I.hR I.arcChoice I.hN I.P k
     change (cylPs.getD (9 + 2 * I.s + I.K + k.1) []).length ≤ cylEnc.length at h
     rw [hget] at h; exact le_trans h hcyl_len
@@ -322,7 +322,7 @@ theorem planarInputBounds (I : Lemma107PlanarInput) : PlanarInputBounds I := by
         (cylPs.map List.length).sum := by
       dsimp only [cylPs, cylParts]
       simp only [List.map_append, List.sum_append]
-      omega
+      wr_omega
     exact le_trans (le_trans hle_sum hsum) hcyl_len
   exact {
     hparts_len := hparts_len
@@ -332,9 +332,9 @@ theorem planarInputBounds (I : Lemma107PlanarInput) : PlanarInputBounds I := by
     hgpairs := hgpairs
     hr := hr
     hnG := hnG
-    hs := by omega
-    hK := by omega
-    hnc := by omega
+    hs := by wr_omega
+    hK := by wr_omega
+    hnc := by wr_omega
     hn := hn
     hm := hm
     hG_enc := hG_enc
@@ -350,7 +350,7 @@ theorem planarInputBounds (I : Lemma107PlanarInput) : PlanarInputBounds I := by
     hray_v := hray_v
     hray_e := hray_e
     hrays_v_sum := hrays_v_sum
-    hE_pos := by omega }
+    hE_pos := by wr_omega }
 
 end
 

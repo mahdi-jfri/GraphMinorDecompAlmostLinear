@@ -323,7 +323,7 @@ theorem execCloseTask_meets {w : ℕ} {p : Program} {f emitP : ℕ}
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at *
   subst outPos_1; subst m; subst vSp; subst eSp; subst vsSp; subst esSp
-  rcases (show taskTag = 1 ∨ taskTag = 2 ∨ taskTag = 3 ∨ taskTag = 4 ∨ taskTag = 5 ∨ taskTag = 6 by omega) with
+  rcases (show taskTag = 1 ∨ taskTag = 2 ∨ taskTag = 3 ∨ taskTag = 4 ∨ taskTag = 5 ∨ taskTag = 6 by wr_omega) with
     rfl | rfl | rfl | rfl | rfl | rfl
   · simp only [unpushEnv, closeInstrs, ↓reduceIte, List.length_singleton] at hrem ⊢
     sep_step
@@ -331,13 +331,13 @@ theorem execCloseTask_meets {w : ℕ} {p : Program} {f emitP : ℕ}
     sep_apply append_rpn_one rpnAddr outPos pref RpnInstr.neg hout
     sep_run
   · simp only [unpushEnv, closeInstrs, ↓reduceIte, List.length_singleton, OfNat.ofNat_ne_one,
-      show ¬ (2 = 3) by omega, show ¬ (2 = 4) by omega, show ¬ (2 = 5) by omega, show ¬ (2 = 6) by omega] at hrem ⊢
+      show ¬ (2 = 3) by wr_omega, show ¬ (2 = 4) by wr_omega, show ¬ (2 = 5) by wr_omega, show ¬ (2 = 6) by wr_omega] at hrem ⊢
     sep_step; sep_step
     sep_step from ((6, 0, 0, 0), outPos, maxRpn - outPos)
     sep_apply append_rpn_one rpnAddr outPos pref RpnInstr.and hout
     sep_run
   · simp only [unpushEnv, closeInstrs, BirthEnv.pushV, ↓reduceIte, true_or, List.length_cons,
-      List.length_nil, List.length_append, show ¬ (3 = 1) by omega, show ¬ (3 = 2) by omega] at hrem ⊢
+      List.length_nil, List.length_append, show ¬ (3 = 1) by wr_omega, show ¬ (3 = 2) by wr_omega] at hrem ⊢
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step from ((6, 0, 0, 0), outPos, maxRpn - outPos)
     sep_step
@@ -346,7 +346,7 @@ theorem execCloseTask_meets {w : ℕ} {p : Program} {f emitP : ℕ}
     sep_apply append_rpn_three rpnAddr outPos pref RpnInstr.and RpnInstr.and RpnInstr.project hout
     sep_run
   · simp only [unpushEnv, closeInstrs, BirthEnv.pushE, ↓reduceIte, or_true, List.length_cons,
-      List.length_nil, List.length_append, show ¬ (4 = 1) by omega, show ¬ (4 = 2) by omega, show ¬ (4 = 3) by omega] at hrem ⊢
+      List.length_nil, List.length_append, show ¬ (4 = 1) by wr_omega, show ¬ (4 = 2) by wr_omega, show ¬ (4 = 3) by wr_omega] at hrem ⊢
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step from ((6, 0, 0, 0), outPos, maxRpn - outPos)
     sep_step
@@ -355,16 +355,16 @@ theorem execCloseTask_meets {w : ℕ} {p : Program} {f emitP : ℕ}
     sep_apply append_rpn_three rpnAddr outPos pref RpnInstr.and RpnInstr.and RpnInstr.project hout
     sep_run
   · simp only [unpushEnv, closeInstrs, BirthEnv.pushVS, ↓reduceIte, or_self, List.length_cons,
-      List.length_nil, List.length_append, show ¬ (5 = 1) by omega, show ¬ (5 = 2) by omega,
-      show ¬ (5 = 3) by omega, show ¬ (5 = 4) by omega] at hrem ⊢
+      List.length_nil, List.length_append, show ¬ (5 = 1) by wr_omega, show ¬ (5 = 2) by wr_omega,
+      show ¬ (5 = 3) by wr_omega, show ¬ (5 = 4) by wr_omega] at hrem ⊢
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step from ((6, 0, 0, 0), outPos, maxRpn - outPos)
     sep_step from ((7, 0, 0, 0), outPos + 4, maxRpn - (outPos + 4))
     sep_apply append_rpn_two rpnAddr outPos pref RpnInstr.and RpnInstr.project hout
     sep_run
   · simp only [unpushEnv, closeInstrs, BirthEnv.pushES, ↓reduceIte, or_self, List.length_cons,
-      List.length_nil, List.length_append, show ¬ (6 = 1) by omega, show ¬ (6 = 2) by omega,
-      show ¬ (6 = 3) by omega, show ¬ (6 = 4) by omega, show ¬ (6 = 5) by omega] at hrem ⊢
+      List.length_nil, List.length_append, show ¬ (6 = 1) by wr_omega, show ¬ (6 = 2) by wr_omega,
+      show ¬ (6 = 3) by wr_omega, show ¬ (6 = 4) by wr_omega, show ¬ (6 = 5) by wr_omega] at hrem ⊢
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step from ((6, 0, 0, 0), outPos, maxRpn - outPos)
     sep_step from ((7, 0, 0, 0), outPos + 4, maxRpn - (outPos + 4))

@@ -91,40 +91,40 @@ theorem bkCheckCand_meets {ws : ℕ} {prog : Program}
   sep_apply (show Assn.block pscrYZ (bkCheckYZScrWords tw W) =
     ⨆ initS : List ℕ, ⌜initS.length = bkCheckYZScrWords tw W⌝ * Assn.list pscrYZ initS from rfl)
   sep_words
-  have hscr_pos : 0 < bkCheckYZScrWords tw W := by unfold bkCheckYZScrWords bkStateWords; omega
+  have hscr_pos : 0 < bkCheckYZScrWords tw W := by unfold bkCheckYZScrWords bkStateWords; wr_omega
   have hscr_end : pscrYZ + bkCheckYZScrWords tw W ≤ 2 ^ ws := by
-    have := hwords_7 (List.ne_nil_of_length_pos (by rw [h]; exact hscr_pos)); omega
+    have := hwords_7 (List.ne_nil_of_length_pos (by rw [h]; exact hscr_pos)); wr_omega
   sep_apply (Assn.list_le_block (a := pscrYZ) h)
   let M0 := bkMaxNodes W
   have hM0_def : bkMaxNodes W = M0 := rfl
   generalize hstW_def : bkStateWords tw W = stW0
   have hM_eq : 2 * (W + 1) * (W + 1) + 7 * (W + 1) = M0 := by rw [← hM0_def]; unfold bkMaxNodes; ring
   have hstW_eq : 1 + M0 * (W + 2 * tw + 6) = stW0 := by
-    rw [← hM0_def, ← hstW_def]; unfold bkStateWords bkNodeWords; omega
+    rw [← hM0_def, ← hstW_def]; unfold bkStateWords bkNodeWords; wr_omega
   have hM_le_stW : M0 ≤ stW0 := by rw [← hM0_def, ← hstW_def]; exact bkMaxNodes_le_stateWords tw W
-  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by omega
-  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by omega
-  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by omega
-  have hnw_lt : W + 2 * tw + 6 < 2 ^ ws := bkNodeWords_lt_of_stateWords (by omega)
-  have hMstride_lt : M0 * (W + 2 * tw + 6) < 2 ^ ws := by omega
-  have hstW_lt : stW0 < 2 ^ ws := by omega
+  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by wr_omega
+  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by wr_omega
+  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by wr_omega
+  have hnw_lt : W + 2 * tw + 6 < 2 ^ ws := bkNodeWords_lt_of_stateWords (by wr_omega)
+  have hMstride_lt : M0 * (W + 2 * tw + 6) < 2 ^ ws := by wr_omega
+  have hstW_lt : stW0 < 2 ^ ws := by wr_omega
   have hyz_ge : stW0 + bkWorkScrWords tw W ≤ bkCheckYZScrWords tw W := by
-    unfold bkCheckYZScrWords bkCheckZScrWords; rw [hstW_def]; omega
-  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkValidScrWords; omega
-  have hpscr_stW_lt : pscrYZ + stW0 < 2 ^ ws := by omega
+    unfold bkCheckYZScrWords bkCheckZScrWords; rw [hstW_def]; wr_omega
+  have hwk_pos : 0 < bkWorkScrWords tw W := by unfold bkWorkScrWords bkValidScrWords; wr_omega
+  have hpscr_stW_lt : pscrYZ + stW0 < 2 ^ ws := by wr_omega
   have hwk_v : bkStateWords tw W + bkWorkScrWords tw W + 64 < 2 ^ ws := by
-    unfold bkCheckYZScrWords bkCheckZScrWords at hws; omega
-  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
-  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; omega
-  have hws_pr : bkStateWords tw W + bkProjScratchWords tw W + 64 < 2 ^ ws := by omega
-  have hws_le : bkStateWords tw W + bkCharScrWords tw W + 32 < 2 ^ ws := by omega
+    unfold bkCheckYZScrWords bkCheckZScrWords at hws; wr_omega
+  have hpr_le_wk : bkProjScratchWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
+  have hch_le_wk : bkCharScrWords tw W ≤ bkWorkScrWords tw W := by unfold bkWorkScrWords; wr_omega
+  have hws_pr : bkStateWords tw W + bkProjScratchWords tw W + 64 < 2 ^ ws := by wr_omega
+  have hws_le : bkStateWords tw W + bkCharScrWords tw W + 32 < 2 ^ ws := by wr_omega
   have hbb_le : B.card * B.card ≤ bkWorkScrWords tw W := by
     have h1 : B.card * B.card ≤ (W + 1) * (W + 1) := Nat.mul_le_mul hbW hbW
     have h2 : (W + 1) * (W + 1) ≤ bkMaxNodes W * bkMaxNodes W := by
-      have : W + 1 ≤ bkMaxNodes W := by unfold bkMaxNodes; nlinarith
+      have : W + 1 ≤ bkMaxNodes W := by unfold bkMaxNodes; wr_nlinarith
       exact Nat.mul_le_mul this this
-    unfold bkWorkScrWords bkValidScrWords; omega
-  have hws_e : bkStateWords tw W + B.card * B.card + 16 < 2 ^ ws := by omega
+    unfold bkWorkScrWords bkValidScrWords; wr_omega
+  have hws_e : bkStateWords tw W + B.card * B.card + 16 < 2 ^ ws := by wr_omega
   have hadj_len : (encodeBndAdj B J).length = B.card * B.card := by simp [encodeBndAdj]
   sep_step; rw [hM_eq] at hM; subst M
   sep_step; rw [hstW_eq] at hstW; subst stW
@@ -139,7 +139,7 @@ theorem bkCheckCand_meets {ws : ℕ} {prog : Program}
   sep_step -- ok := validWrapP
   sep_step -- if ok == 0
   · have hnot_v : ¬ BufValid buf tw W B.card := by
-      intro hyes; rw [ite_eq_left hyes] at hok; omega
+      intro hyes; rw [ite_eq_left hyes] at hok; wr_omega
     have hno : ¬ ∃ (qB : BKState tw W) (hqB : qB.IsValid B.card),
         buf = encodeBKState tw W qB ∧ BKCandPred arity B Y Z J S1 S2 hY hZ qB hqB := by
       rintro ⟨qB, hqB, heq, _⟩
@@ -151,7 +151,7 @@ theorem bkCheckCand_meets {ws : ℕ} {prog : Program}
       fun _ _ => (ite_eq_right hno).symm
     sep_step -- return 0
   · have hval_ok : BufValid buf tw W B.card := by
-      by_contra hno; rw [ite_eq_right hno] at hok; omega
+      by_contra hno; rw [ite_eq_right hno] at hok; wr_omega
     obtain ⟨qB, hqB_eq, hqB_val⟩ := (bufValid_iff_exists_encodeBKState hzt).mp hval_ok
     have hbuf_m_le : buf.getD 0 0 ≤ bkMaxNodes W := by
       rw [hqB_eq, encodeBKState_getD_zero]; exact Nat.lt_succ_iff.mp qB.1.2
@@ -163,7 +163,7 @@ theorem bkCheckCand_meets {ws : ℕ} {prog : Program}
         intro hec
         have hec_buf : BufEdgesCov buf tw W B.card (encodeBndAdj B J) := by
           rw [hqB_eq]; exact (bufEdgesCov_encodeBKState_iff qB hbW).mpr hec
-        rw [ite_eq_left hec_buf] at hok_1; omega
+        rw [ite_eq_left hec_buf] at hok_1; wr_omega
       have hno : ¬ ∃ (qB' : BKState tw W) (hqB' : qB'.IsValid B.card),
           buf = encodeBKState tw W qB' ∧ BKCandPred arity B Y Z J S1 S2 hY hZ qB' hqB' := by
         rintro ⟨qB', _, heq', hcand'⟩
@@ -176,7 +176,7 @@ theorem bkCheckCand_meets {ws : ℕ} {prog : Program}
         fun _ _ => (ite_eq_right hno).symm
       sep_step -- return 0
     · have hec_buf : BufEdgesCov buf tw W B.card (encodeBndAdj B J) := by
-        by_contra hno; rw [ite_eq_right hno] at hok_1; omega
+        by_contra hno; rw [ite_eq_right hno] at hok_1; wr_omega
       have hec : BKEdgesCovered B J qB := by
         rw [hqB_eq] at hec_buf; exact (bufEdgesCov_encodeBKState_iff qB hbW).mp hec_buf
       sep_step -- skip

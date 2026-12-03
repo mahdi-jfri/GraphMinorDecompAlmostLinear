@@ -50,7 +50,7 @@ lemma length_mmVerts (M : List (ℕ × ℕ)) : (mmVerts M).length = M.length + M
   | cons e M ih =>
     rw [show e :: M = [e] ++ M from rfl, mmVerts_append, List.length_append, ih, mmVerts_single]
     simp only [List.length_cons, List.length_nil, List.length_append]
-    omega
+    wr_omega
 
 /-- **The greedy matching.** Started from `M` with no repeated vertex, the fold over `E` adds
 only edges of `E`, keeps the vertices without repeats, and leaves every edge of `E` with a matched
@@ -361,9 +361,9 @@ theorem gs_highflow {G : Graph} (hG : G.IsValid) {vl : List ℕ} {k : ℕ} (hk :
   refine ⟨hvl a ha, hvl b hb, hab, fun S ⟨haS, hbS, hsep⟩ => ?_⟩
   by_contra hlt
   push Not at hlt
-  set Sx := S.filter (gsLow G vl k) with hSx
-  set SV := (S ∪ Sx.biUnion fun w => G.nbrFinset w \ {a, b}).filter (· ∈ vl) with hSV
-  set Ss := SV.image vl.idxOf with hSs
+  wr_set Sx := S.filter (gsLow G vl k) with hSx
+  wr_set SV := (S ∪ Sx.biUnion fun w => G.nbrFinset w \ {a, b}).filter (· ∈ vl) with hSV
+  wr_set Ss := SV.image vl.idxOf with hSs
   -- The size of `S★`.
   have hcard : Ss.card < 4 * k ^ 2 := by
     have h1 : SV.card ≤ (S.filter (· ∈ vl)).card + (Sx.biUnion fun w => G.nbrFinset w \ {a, b}).card := by
@@ -381,15 +381,15 @@ theorem gs_highflow {G : Graph} (hG : G.IsValid) {vl : List ℕ} {k : ℕ} (hk :
     have h4 := Finset.card_filter_add_card_filter_not (s := S) (gsLow G vl k)
     have h5 : Ss.card ≤ SV.card := Finset.card_image_le
     have h6 : S.card * (4 * k) < 4 * k ^ 2 := by
-      have : S.card * (4 * k) < k * (4 * k) := Nat.mul_lt_mul_of_pos_right hlt (by omega)
+      have : S.card * (4 * k) < k * (4 * k) := Nat.mul_lt_mul_of_pos_right hlt (by wr_omega)
       calc S.card * (4 * k) < k * (4 * k) := this
         _ = 4 * k ^ 2 := by ring
     have h7 : (S.filter fun w => ¬ gsLow G vl k w).card ≤
-        (S.filter fun w => ¬ gsLow G vl k w).card * (4 * k) := Nat.le_mul_of_pos_right _ (by omega)
+        (S.filter fun w => ¬ gsLow G vl k w).card * (4 * k) := Nat.le_mul_of_pos_right _ (by wr_omega)
     have h8 : S.card * (4 * k) = (Sx.card + (S.filter fun w => ¬ gsLow G vl k w).card) * (4 * k) := by
       rw [h4]
     rw [Nat.add_mul] at h8
-    omega
+    wr_omega
   -- A number whose vertex lies in `S` or is a neighbour of `S ∩ X'` other than `a, b` is in `S★`.
   have hmem : ∀ y < vl.length, vl.getD y 0 ∈ S ∪ Sx.biUnion (fun w => G.nbrFinset w \ {a, b}) →
       y ∈ Ss := by
@@ -487,6 +487,6 @@ theorem gs_highflow {G : Graph} (hG : G.IsValid) {vl : List ℕ} {k : ℕ} (hk :
       exact hp0 z hz hzS
   have hflow := hss.properConnGe_of_adj_not_adj hGsV hst hnss
   have := hflow.2.2.2 Ss hsep_ss
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -106,33 +106,33 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   rcases x with ⟨idx, st, pIn, pCr, pRc0, pRc1⟩
   dsimp only at hℓ hpre hst hInF hCrF hRc0F hRc1F hHpF hOutF hw128 ⊢
   have pf := lhRunSphChordPathsWFacts_of idx hℓ hpre hst
-  set prepIn := lhRunSphCPW_prepIn idx st
-  set Ci := lhRunSphPrepRing prepIn
-  set rads := lhRunSphPrepRads prepIn
-  set rayOff8 := lhRunSphPrepRayOff prepIn 8
-  set space := lhRunSphChordPathsWSpace idx
-  set NV := idx.S.graph.n
-  set lenCV := Ci.verts.length
-  set aMask := hp + 79
-  set aAx := aMask + NV
-  set aCont := aAx + 8
-  set aF := aCont + 8
-  set aPos := aF + 8
-  set aAv := aPos + 8
-  set aArcLens := aAv + 6
-  set aRayBuf := aArcLens + 4
-  set aArcBuf := aRayBuf + rayOff8
-  set aWBuf := aArcBuf + 4 * (2 * lenCV + 1)
-  set joinCap := space - (121 + NV + rayOff8 + 4 * (2 * lenCV + 1))
-  set maskCi := markListMask NV Ci.verts
-  set axList := (rads.map Path.verts).map (lastIdxInMask maskCi)
-  set contList := (rads.map Path.verts).map fun vs => vs.getD (lastIdxInMask maskCi vs) 0
-  set fsList := rads.map fun P => bandCutDet P (letterHandleCropDet idx).ring.omMask
-  set posList := contList.map fun u => Ci.verts.idxOf u
-  set ar4 := lhRunSphFourArcsOut Ci contList
-  set radVP := lhRunSphPrepRadVPtrs prepIn aRayBuf
-  set radEP := lhRunSphPrepRadEPtrs prepIn aRayBuf
-  set joinIn := lhRunSphCPW_joinIn idx st aRayBuf
+  wr_set prepIn := lhRunSphCPW_prepIn idx st
+  wr_set Ci := lhRunSphPrepRing prepIn
+  wr_set rads := lhRunSphPrepRads prepIn
+  wr_set rayOff8 := lhRunSphPrepRayOff prepIn 8
+  wr_set space := lhRunSphChordPathsWSpace idx
+  wr_set NV := idx.S.graph.n
+  wr_set lenCV := Ci.verts.length
+  wr_set aMask := hp + 79
+  wr_set aAx := aMask + NV
+  wr_set aCont := aAx + 8
+  wr_set aF := aCont + 8
+  wr_set aPos := aF + 8
+  wr_set aAv := aPos + 8
+  wr_set aArcLens := aAv + 6
+  wr_set aRayBuf := aArcLens + 4
+  wr_set aArcBuf := aRayBuf + rayOff8
+  wr_set aWBuf := aArcBuf + 4 * (2 * lenCV + 1)
+  wr_set joinCap := space - (121 + NV + rayOff8 + 4 * (2 * lenCV + 1))
+  wr_set maskCi := markListMask NV Ci.verts
+  wr_set axList := (rads.map Path.verts).map (lastIdxInMask maskCi)
+  wr_set contList := (rads.map Path.verts).map fun vs => vs.getD (lastIdxInMask maskCi vs) 0
+  wr_set fsList := rads.map fun P => bandCutDet P (letterHandleCropDet idx).ring.omMask
+  wr_set posList := contList.map fun u => Ci.verts.idxOf u
+  wr_set ar4 := lhRunSphFourArcsOut Ci contList
+  wr_set radVP := lhRunSphPrepRadVPtrs prepIn aRayBuf
+  wr_set radEP := lhRunSphPrepRadEPtrs prepIn aRayBuf
+  wr_set joinIn := lhRunSphCPW_joinIn idx st aRayBuf
   have hPrepLit : (⟨lhRunSphMain_cylPs idx, idx.s, idx.K, idx.r, idx.n,
       (letterHandleCropDet idx).ring.g, 3 * idx.n + 2, (lhRcD idx st 0).selAll,
       (lhRcD idx st 1).selAll, (letterHandleCropDet idx).ring.b0, rayOff8⟩ :
@@ -150,8 +150,8 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
       LhRunSphChordJoin4WInput) = joinIn := rfl
   have hSp : 121 + NV + rayOff8 + 4 * (2 * lenCV + 1) + lhRunSphChordPathsWUsed joinIn ≤ space :=
     pf.hSpace_le aRayBuf
-  have hPreUsedLe : 121 + NV + rayOff8 + 4 * (2 * lenCV + 1) ≤ space := by omega
-  have hUsedWLe : lhRunSphChordPathsWUsed joinIn ≤ joinCap := by omega
+  have hPreUsedLe : 121 + NV + rayOff8 + 4 * (2 * lenCV + 1) ≤ space := by wr_omega
+  have hUsedWLe : lhRunSphChordPathsWUsed joinIn ≤ joinCap := by wr_omega
   -- Split the four read-only table bundles and the workspace buffer
   sep_apply cpwInputTabs_split idx pIn
   sep_apply cpwCropTabs_split idx pCr
@@ -179,28 +179,28 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   have hRc1F_sel : pRc1.pSelAll + (lhRcD idx st 1).selAll.length < 2 ^ w := hRc1F.2.2.2.1
   have hCylFit : pIn.cylPtr + (encParts (lhRunSphMain_cylPs idx)).length < 2 ^ w := by
     have h1 := hInF.1; rwa [← pf.hcylEnc] at h1
-  have h8nLt : 8 * idx.n < 2 ^ w := by have := pf.hSel0Len; omega
-  have h4rLt : 4 * idx.r < 2 ^ w := by omega
+  have h8nLt : 8 * idx.n < 2 ^ w := by have := pf.hSel0Len; wr_omega
+  have h4rLt : 4 * idx.r < 2 ^ w := by wr_omega
   have hCylPsLt : 9 + 2 * idx.s + 2 * idx.K < 2 ^ w := by
     have hlen := encParts_length (lhRunSphMain_cylPs idx)
     have hcl := pf.hCylLen
-    omega
+    wr_omega
   have hpcLen : 0 < ((letterHandleCropDet idx).P_crop 0).encode.length := pf.hpCrop0.1
   have hrsLen : 0 < (Transaction.mk (lhRcD idx st 0).rails_S).encode.length := pf.hRails0.1
   have hpc0 : ((letterHandleCropDet idx).P_crop 0).encode[0]'hpcLen = idx.r :=
     (List.getD_eq_getElem _ 0 hpcLen).symm.trans pf.hpCrop0.2
   have hr0 : (Transaction.mk (lhRcD idx st 0).rails_S).encode[0]'hrsLen = 8 * idx.n :=
     (List.getD_eq_getElem _ 0 hrsLen).symm.trans pf.hRails0.2
-  have hDc0 : (pCr.desc idx)[0]'(by omega) = (letterHandleCropDet idx).ring.g := rfl
-  have hDc1 : (pCr.desc idx)[1]'(by omega) = idx.s := rfl
-  have hDc2 : (pCr.desc idx)[2]'(by omega) = idx.K := rfl
-  have hDc4 : (pCr.desc idx)[4]'(by omega) = NV := rfl
-  have hDc41 : (pCr.desc idx)[41]'(by omega) = pCr.pPcropA := rfl
-  have hDc48 : (pCr.desc idx)[48]'(by omega) = pCr.pOmMask := rfl
-  have hDc49 : (pCr.desc idx)[49]'(by omega) = pCr.pB0 := rfl
-  have hD0_18 : (pRc0.desc (lhRcD idx st 0))[18]'(by omega) = pRc0.pSelAll := rfl
-  have hD0_19 : (pRc0.desc (lhRcD idx st 0))[19]'(by omega) = pRc0.pRailsS := rfl
-  have hD1_18 : (pRc1.desc (lhRcD idx st 1))[18]'(by omega) = pRc1.pSelAll := rfl
+  have hDc0 : (pCr.desc idx)[0]'(by wr_omega) = (letterHandleCropDet idx).ring.g := rfl
+  have hDc1 : (pCr.desc idx)[1]'(by wr_omega) = idx.s := rfl
+  have hDc2 : (pCr.desc idx)[2]'(by wr_omega) = idx.K := rfl
+  have hDc4 : (pCr.desc idx)[4]'(by wr_omega) = NV := rfl
+  have hDc41 : (pCr.desc idx)[41]'(by wr_omega) = pCr.pPcropA := rfl
+  have hDc48 : (pCr.desc idx)[48]'(by wr_omega) = pCr.pOmMask := rfl
+  have hDc49 : (pCr.desc idx)[49]'(by wr_omega) = pCr.pB0 := rfl
+  have hD0_18 : (pRc0.desc (lhRcD idx st 0))[18]'(by wr_omega) = pRc0.pSelAll := rfl
+  have hD0_19 : (pRc0.desc (lhRcD idx st 0))[19]'(by wr_omega) = pRc0.pRailsS := rfl
+  have hD1_18 : (pRc1.desc (lhRcD idx st 1))[18]'(by wr_omega) = pRc1.pSelAll := rfl
   clear hInF hCrF hRc0F hRc1F hℓ hpre hst
   -- Step through the 22 straight-line setup instructions
   sep_step; rw [hDc0] at hg
@@ -215,7 +215,7 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   sep_step; rw [hD0_19] at hpRailsS0; subst hpRailsS0
   sep_step; rw [hr0] at hn8; subst hn8
   sep_step
-  rw [show 8 * idx.n / 8 = idx.n by omega] at hn
+  rw [show 8 * idx.n / 8 = idx.n by wr_omega] at hn
   sep_step; rw [hD1_18] at hpSel1
   subst hg hs hK hN hr hpOmMask hpB0 hpSel0 hpSel1 hn
   iterate 9 sep_step
@@ -229,13 +229,13 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
     refine ⟨?_, ?_, ?_, ?_, pf.hSelLt, pf.h4rK, by dsimp only; rw [pf.hb0Len], ?_,
       by dsimp only; rw [hPrepLit], hCylFit, hRc0F_sel, hRc1F_sel,
       by dsimp only; rw [pf.hb0Len]; exact hCrF_b0,
-      by omega, by dsimp only; omega,
-      ⟨h8nLt, hCylPsLt, h4rLt, by omega⟩⟩
-    · dsimp only; rw [pf.hCylLen]; have := pf.hg_room; omega
-    · dsimp only; rw [pf.hCylLen]; have := pf.hg_room; omega
-    · dsimp only; have := pf.hSel0Len; have := pf.hn10; omega
-    · dsimp only; have := pf.hSel1Len; have := pf.hn10; omega
-    · dsimp only; rw [pf.hCylLen]; omega
+      by wr_omega, by dsimp only; wr_omega,
+      ⟨h8nLt, hCylPsLt, h4rLt, by wr_omega⟩⟩
+    · dsimp only; rw [pf.hCylLen]; have := pf.hg_room; wr_omega
+    · dsimp only; rw [pf.hCylLen]; have := pf.hg_room; wr_omega
+    · dsimp only; have := pf.hSel0Len; have := pf.hn10; wr_omega
+    · dsimp only; have := pf.hSel1Len; have := pf.hn10; wr_omega
+    · dsimp only; rw [pf.hCylLen]; wr_omega
   sep_step from (⟨lhRunSphMain_cylPs idx, idx.s, idx.K, idx.r, idx.n,
       (letterHandleCropDet idx).ring.g, 3 * idx.n + 2, (lhRcD idx st 0).selAll,
       (lhRcD idx st 1).selAll, (letterHandleCropDet idx).ring.b0, rayOff8⟩ :
@@ -245,8 +245,8 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   iterate 3 sep_step
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hpCV hpCE hlenC
   subst hpArcBuf hpCV hpCE hlenC
-  have hRadVFit := cpw_radVFit prepIn aRayBuf w (by omega)
-  have hRadEFit := cpw_radEFit prepIn aRayBuf w (by omega)
+  have hRadVFit := cpw_radVFit prepIn aRayBuf w (by wr_omega)
+  have hRadEFit := cpw_radEFit prepIn aRayBuf w (by wr_omega)
   have hR8 : rads.length = 8 := by unfold rads lhRunSphPrepRads lhRunSphPrepRayIdxs; rfl
   have hRVP8 : radVP.length = 8 := by unfold radVP lhRunSphPrepRadVPtrs; simp
   have hREP8 : radEP.length = 8 := by unfold radEP lhRunSphPrepRadEPtrs; simp
@@ -254,19 +254,19 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   have hContVal : LhRunSphContactsValid w ⟨Ci.verts, NV, rads.map Path.verts, radVP⟩
       aRayBuf aMask (hp + 3) (hp + 11) aAx aCont := by
     refine ⟨by dsimp only; simp [hR8], hRVP8, fun j hj => ?_, pf.hCiLt, fun j hj => ?_,
-      by dsimp only; omega, by dsimp only; omega, by omega, by omega,
-      fun j hj => ?_, by omega, by omega, by omega⟩
+      by dsimp only; wr_omega, by dsimp only; wr_omega, by wr_omega, by wr_omega,
+      fun j hj => ?_, by wr_omega, by wr_omega, by wr_omega⟩
     · dsimp only
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_map, hR8]; omega), List.getElem_map,
-        ← List.getD_eq_getElem _ ⟨[], []⟩ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_map, hR8]; wr_omega), List.getElem_map,
+        ← List.getD_eq_getElem _ ⟨[], []⟩ (by wr_omega)]
       exact pf.hRadPos j hj
     · dsimp only
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_map, hR8]; omega), List.getElem_map,
-        ← List.getD_eq_getElem _ ⟨[], []⟩ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_map, hR8]; wr_omega), List.getElem_map,
+        ← List.getD_eq_getElem _ ⟨[], []⟩ (by wr_omega)]
       exact pf.hRadLt j hj
     · dsimp only
-      rw [List.getD_eq_getElem (rads.map Path.verts) [] (by rw [List.length_map, hR8]; omega),
-        List.getElem_map, ← List.getD_eq_getElem rads ⟨[], []⟩ (by omega)]
+      rw [List.getD_eq_getElem (rads.map Path.verts) [] (by rw [List.length_map, hR8]; wr_omega),
+        List.getElem_map, ← List.getD_eq_getElem rads ⟨[], []⟩ (by wr_omega)]
       exact hRadVFit j hj
   sep_step from (⟨Ci.verts, NV, rads.map Path.verts, radVP⟩ : LhRunSphContactsInput)
   -- Call 3: lhRunSphChordPathsWCutsPos
@@ -275,9 +275,9 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
       aRayBuf aMask pCr.pOmMask (hp + 3) (hp + 11) aCont aF aPos := by
     refine ⟨pf.hCiNodup, pf.hCiLt, hR8, hRVP8, by dsimp only; simp [contList, hR8],
       pf.hContMem, fun j hj v hv => by dsimp only; rw [pf.homLen]; exact pf.hRadLt j hj v hv,
-      by dsimp only; omega, by dsimp only; omega, by dsimp only; rw [pf.homLen]; exact hCrF_om,
-      by omega, by omega, hRadVFit,
-      by omega, by omega, by omega, by omega⟩
+      by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; rw [pf.homLen]; exact hCrF_om,
+      by wr_omega, by wr_omega, hRadVFit,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   sep_step from (⟨Ci.verts, NV, (letterHandleCropDet idx).ring.omMask, rads, radVP, contList⟩ :
       LhRunSphChordPathsWCutsPosInput)
   -- Call 4: lhRunSphChordPathsWArcs4
@@ -286,25 +286,25 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
     have hC8 : contList.length = 8 := by simp [contList, hR8]
     refine ⟨pf.hCiNodup, pf.hCiEL, pf.hCiPos, hC8, by dsimp only; simp [posList, hC8],
       fun j hj => ?_, fun j hj => ?_,
-      by dsimp only; omega, by dsimp only; omega, by omega, by omega,
-      by dsimp only; omega, by omega, by dsimp only; omega, by omega⟩
+      by dsimp only; wr_omega, by dsimp only; wr_omega, by wr_omega, by wr_omega,
+      by dsimp only; wr_omega, by wr_omega, by dsimp only; wr_omega, by wr_omega⟩
     · dsimp only
       have hmem : contList.getD j 0 ∈ Ci.verts := pf.hContMem j hj
       rw [show posList.getD j 0 = Ci.verts.idxOf (contList.getD j 0) by
-        rw [List.getD_eq_getElem _ _ (by simp [posList, hC8]; omega), List.getElem_map,
-          List.getD_eq_getElem _ _ (by omega)]]
+        rw [List.getD_eq_getElem _ _ (by simp [posList, hC8]; wr_omega), List.getElem_map,
+          List.getD_eq_getElem _ _ (by wr_omega)]]
       exact List.idxOf_lt_length_of_mem hmem
     · dsimp only
       have hmem : contList.getD j 0 ∈ Ci.verts := pf.hContMem j hj
       rw [show posList.getD j 0 = Ci.verts.idxOf (contList.getD j 0) by
-        rw [List.getD_eq_getElem _ _ (by simp [posList, hC8]; omega), List.getElem_map,
-          List.getD_eq_getElem _ _ (by omega)],
+        rw [List.getD_eq_getElem _ _ (by simp [posList, hC8]; wr_omega), List.getElem_map,
+          List.getD_eq_getElem _ _ (by wr_omega)],
         List.getD_eq_getElem _ _ (List.idxOf_lt_length_of_mem hmem), List.getElem_idxOf]
   sep_step from (⟨Ci, contList, posList⟩ : LhRunSphChordPathsWArcs4Input)
   -- Step `pWBuf := pArcBuf + 4 * (2 * lenC + 1)`
   have hWBufLt : hp + 79 + NV + 8 + 8 + 8 + 8 + 6 + 4 + lhRunSphPrepRayOff prepIn 8 +
       4 * (2 * (lhRunSphPrepRing prepIn).verts.length + 1) < 2 ^ w := by
-    change aRayBuf + rayOff8 + 4 * (2 * lenCV + 1) < 2 ^ w; omega
+    change aRayBuf + rayOff8 + 4 * (2 * lenCV + 1) < 2 ^ w; wr_omega
   sep_step
   subst hpWBuf
   -- Call 5: lhRunSphChordJoin4W
@@ -313,14 +313,14 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
       (hp + 3) (hp + 19) aAx aF aArcBuf aArcLens pOut12 aWBuf := by
     refine ⟨hR8, hRVP8, hREP8, by dsimp only; simp [axList, hR8], by dsimp only; simp [fsList, hR8],
       pf.hLegs,
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩,
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩,
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩,
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩,
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩,
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩,
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩,
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩,
       by dsimp only; rw [hJoinLit]; exact hUsedWLe,
-      by omega, by omega, by omega, by omega,
-      hRadVFit, hRadEFit, by dsimp only; omega, by omega, hOutF,
-      by dsimp only; omega, by omega⟩
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      hRadVFit, hRadEFit, by dsimp only; wr_omega, by wr_omega, hOutF,
+      by dsimp only; wr_omega, by wr_omega⟩
   sep_step from (⟨rads, radVP, radEP, axList, fsList, ar4, lenCV, joinCap⟩ :
       LhRunSphChordJoin4WInput)
   rw [hJoinLit] at *
@@ -331,9 +331,9 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
   sep_apply (cpwCropTabs_split idx pCr).symm
   sep_apply (cpwRect0Tabs_split idx.S.graph (lhRcD idx st 0) pRc0).symm
   sep_apply (cpwRect1Tabs_split idx.S.graph (lhRcD idx st 1) pRc1).symm
-  set usedW := lhRunSphChordPathsWUsed joinIn
-  set q := lhRunSphChordPathsWPtrs joinIn aWBuf
-  set P := lhRunChordPathWDet idx st
+  wr_set usedW := lhRunSphChordPathsWUsed joinIn
+  wr_set q := lhRunSphChordPathsWPtrs joinIn aWBuf
+  wr_set P := lhRunChordPathWDet idx st
   have hP4 := pf.hPathsEq aRayBuf
   have hAssnEq : lhRunSphChordPathsWAssn joinIn aWBuf =
       lhRunPaths4Assn (P 0) (P 1) (P 2) (P 3) q := by
@@ -348,10 +348,10 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
     rw [hP4]
     dsimp only [P]
     simp only [List.getD_cons_zero, List.getD_cons_succ]
-    omega
+    wr_omega
   have hFreeTail : Assn.free (aWBuf + usedW) (joinCap - usedW) =
       Assn.free (aWBuf + usedW) (hp + space - (aWBuf + usedW)) := by
-    congr 1; omega
+    congr 1; wr_omega
   have hFree0 : Assn.free (aRayBuf + rayOff8) (rayOff8 - rayOff8) = (1 : Assn) := by
     rw [Nat.sub_self]; rfl
   sep_apply hFree0
@@ -383,10 +383,10 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
     have hJ := cpw_junk_le_block prepIn hCapEq hp NV axList contList fsList posList ar4
       (by simp [axList, hR8]) (by simp [contList, hR8]) (by simp [fsList, hR8])
       (by simp [posList, contList, hR8])
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩
-      ⟨by dsimp only [ar4]; omega, by dsimp only [ar4]; omega⟩
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩
+      ⟨by dsimp only [ar4]; wr_omega, by dsimp only [ar4]; wr_omega⟩
     have hW := cpw_paths4_le_block joinIn aWBuf
     rw [hAssnEq] at hW
     calc lhRunPaths4Assn (P 0) (P 1) (P 2) (P 3) q * junk
@@ -394,8 +394,8 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
       _ ≤ Assn.block hp (121 + NV + rayOff8 + 4 * (2 * lenCV + 1)) *
             Assn.block aWBuf usedW := Assn.mul_le_mul_of_le hJ hW
       _ = Assn.block hp (aWBuf + usedW - hp) := by
-          rw [lhRunSph_block_add_eq (by omega)]
-          congr 1; omega
+          rw [lhRunSph_block_add_eq (by wr_omega)]
+          congr 1; wr_omega
   have hCostTot :
       lhRunSphPrepRaysCost prepIn +
       lhRunSphContactsCost Ci.verts.length (rads.map Path.verts).flatten.length +
@@ -404,7 +404,7 @@ theorem lhRunSphChordPathsW_meets {w : ℕ} {p : Program}
       lhRunSphChordJoin4WCost joinIn + 1000 ≤
       lhRunSphChordPathsWCost idx := pf.hCost_le aRayBuf
   refine SE.ret (v := aWBuf + usedW) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists hp, pOut12, q, junk
   dsimp only [junk]
   sep_entail

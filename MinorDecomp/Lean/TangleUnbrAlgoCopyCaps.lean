@@ -113,9 +113,9 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     (hclr : Meets w p clearMarksP ((hgClearMarksSpec w).withCost fun x _ => 40 * x.2.2.2.2 + 40)) :
     Meets w p f ((connChipContractComplSpec w).withCost fun x _ => 1100 * edgeSetWork x.2.1.toHGraph x.2.2.1 + 900) := by
   sep_enter ⟨L, S, C, vOut, bdOut, dstCapI⟩ with hV hndC hCsub hcapVOut hcapBOut hdstCapI hlenW hsumW hw17 hdesc hvD hvM heH hiV heiN hcP hvOutP hbdOutP hhdrP hdstTank
-  set capV' := (S.toHGraph.edgeVerts C.toFinset).card
-  set sumInc := (C.map fun e => (S.toHGraph.inc e).card).sum
-  set L' := mkHGLayout dstH capV' (2 * (C.length + 1)) dstCapI
+  wr_set capV' := (S.toHGraph.edgeVerts C.toFinset).card
+  wr_set sumInc := (C.map fun e => (S.toHGraph.inc e).card).sum
+  wr_set L' := mkHGLayout dstH capV' (2 * (C.length + 1)) dstCapI
   have hsum_split : ∀ i ≤ C.length,
       ((C.take i).map fun e => (S.toHGraph.inc e).card).sum +
       ((C.drop i).map fun e => (S.toHGraph.inc e).card).sum = sumInc := fun i _ => by
@@ -144,16 +144,16 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
       ∃ j < vLen, vOut'.getD j 0 = v ∧ vMark.getD v 0 = j + 1 := fun v hv => by
     rw [← hvOut'_set, List.mem_toFinset] at hv
     obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hv
-    have hj_lt : j < vLen := by rw [List.length_take] at hj; omega
+    have hj_lt : j < vLen := by rw [List.length_take] at hj; wr_omega
     rw [List.getElem_take] at hjeq
     have hgj : vOut'.getD j 0 = v := by
-      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; exact hjeq
+      rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; exact hjeq
     exact ⟨j, hj_lt, hgj, hgj ▸ hvM_at j hj_lt⟩
   have hvM_inj : ∀ u ∈ S.toHGraph.edgeVerts C.toFinset, ∀ v ∈ S.toHGraph.edgeVerts C.toFinset,
       vMark.getD u 0 = vMark.getD v 0 → u = v := fun u hu v hv heq => by
     obtain ⟨ju, hju, hgu, hmu⟩ := hvM_mem u hu
     obtain ⟨jv, hjv, hgv, hmv⟩ := hvM_mem v hv
-    have hje : ju = jv := by omega
+    have hje : ju = jv := by wr_omega
     subst hje; exact hgu.symm.trans hgv
   have hL'_bounds : L'.descP + 13 < 2 ^ w ∧ L'.hdrP + 4 < 2 ^ w ∧
       L'.vDegP + capV' < 2 ^ w ∧ L'.vIncHeadP + capV' < 2 ^ w ∧ L'.vMarkP + capV' < 2 ^ w ∧
@@ -163,14 +163,14 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
       L'.viPrevP + dstCapI < 2 ^ w ∧ L'.viNextP + dstCapI < 2 ^ w ∧
       L'.eiNextP + dstCapI < 2 ^ w := by
     dsimp only [L', mkHGLayout, hgSpace] at hdstTank ⊢
-    refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   rw [← hvLen_eq] at hdstTank
   sep_apply (show Assn.tank dstH (hgSpace capV' (2 * (C.length + 1)) dstCapI + remTank) =
     Assn.tank dstH (hgSpace vLen (2 * (C.length + 1)) dstCapI + remTank) by rw [hvLen_eq])
   sep_step from (vLen, 2 * (C.length + 1), dstCapI, remTank)
   sep_step
-  set L'' := mkHGLayout dstH vLen (2 * (C.length + 1)) dstCapI
+  wr_set L'' := mkHGLayout dstH vLen (2 * (C.length + 1)) dstCapI
   have hL''_eq : L'' = L' := by simp [L'', L', hvLen_eq]
   sep_while (fun (q : ℕ × HGState × ℕ × ℕ × ℕ) =>
     (⟨[L.descP, cPtr, C.length, vOutP, bdOutP, outHdr, dstH, dstCapI,
@@ -185,7 +185,7 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     (fun q => C.length - q.1)
     from (0, emptyHGState vLen (2 * (C.length + 1)) dstCapI, 0, 0, dstH + hgSpace vLen (2 * (C.length + 1)) dstCapI)
     with ⟨i, S₁, e_r, eNew_r, x_r⟩
-  · set e₀ := C[i]'hcond
+  · wr_set e₀ := C[i]'hcond
     have he₀_memC : e₀ ∈ C.toFinset := List.mem_toFinset.mpr (List.getElem_mem hcond)
     have he₀ : e₀ ∈ S.toHGraph.edges := hCsub e₀ (List.getElem_mem hcond)
     have hdrop_eq : C.drop i = e₀ :: C.drop (i + 1) := List.drop_eq_getElem_cons hcond
@@ -216,7 +216,7 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     obtain ⟨hLb1, hLb2, hLb3, hLb4, hLb5, hLb6, hLb7, hLb8, hLb9, hLb10, hLb11, hLb12⟩ := hL''_b
     sep_step
     sep_step from (L'', S₁)
-    set S₂ := S₁.addEdge
+    wr_set S₂ := S₁.addEdge
     have hS2_capV : S₂.capV = vLen := hcapV1
     have hS2_capE : S₂.capE = 2 * (C.length + 1) := hcapE1
     have hS2_capI : S₂.capI = dstCapI := hcapI1
@@ -231,41 +231,41 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     have hvB_e₀ : ∀ v ∈ S.toHGraph.inc e₀, 1 ≤ vMark.getD v 0 ∧ vMark.getD v 0 - 1 < S₂.capV := by
       intro v hv
       obtain ⟨j, hj, _, hmj⟩ := hvM_mem v (HGraph.mem_edgeVerts.mpr ⟨e₀, he₀_memC, hv⟩)
-      omega
+      wr_omega
     have hvInj_e₀ : ∀ u ∈ S.toHGraph.inc e₀, ∀ v ∈ S.toHGraph.inc e₀,
         vMark.getD u 0 = vMark.getD v 0 → u = v := fun u hu v hv =>
       hvM_inj u (HGraph.mem_edgeVerts.mpr ⟨e₀, he₀_memC, hu⟩) v
         (HGraph.mem_edgeVerts.mpr ⟨e₀, he₀_memC, hv⟩)
     have hdeg2 : ∀ u < S₂.capV, S₂.vDeg.getD u 0 + 1 < 2 ^ w := fun u hu => by
       have : S₂.vDeg.getD u 0 = S₁.vDeg.getD u 0 := rfl
-      have := hinv.vDeg_le u (by omega); omega
+      have := hinv.vDeg_le u (by wr_omega); wr_omega
     sep_step from (L, S, vMark, e₀, L'', S₂, i)
     sep_step
-    · rw [hdrop_eq, List.map_cons, List.sum_cons]; omega
-    · refine ⟨by omega, by assumption, by rw [‹S''.capV = S₂.capV›]; exact hcapV1,
+    · rw [hdrop_eq, List.map_cons, List.sum_cons]; wr_omega
+    · refine ⟨by wr_omega, by assumption, by rw [‹S''.capV = S₂.capV›]; exact hcapV1,
         by rw [‹S''.capE = S₂.capE›]; exact hcapE1, by rw [‹S''.capI = S₂.capI›]; exact hcapI1,
-        by rw [‹S''.edgeNext = S₂.edgeNext›]; dsimp only [S₂, HGState.addEdge]; omega,
+        by rw [‹S''.edgeNext = S₂.edgeNext›]; dsimp only [S₂, HGState.addEdge]; wr_omega,
         ?_, ?_, fun u hu => ?_, ?_, fun j hj => ?_⟩
       · rw [‹S''.incNext = S₂.incNext + (S.toHGraph.inc e₀).card›, htake_eq, List.map_append,
           List.sum_append, List.map_singleton, List.sum_singleton]
-        change S₁.incNext + (S.toHGraph.inc e₀).card = _; omega
+        change S₁.incNext + (S.toHGraph.inc e₀).card = _; wr_omega
       · rw [‹S''.totalInc = S₂.totalInc + (S.toHGraph.inc e₀).card›, htake_eq, List.map_append,
           List.sum_append, List.map_singleton, List.sum_singleton]
-        change S₁.totalInc + (S.toHGraph.inc e₀).card = _; omega
+        change S₁.totalInc + (S.toHGraph.inc e₀).card = _; wr_omega
       · have h1 := ‹∀ u < S₂.capV, S''.vDeg.getD u 0 ≤ S₂.vDeg.getD u 0 + 1› u (by rw [← hcapV1] at hu; exact hu)
         have h2 := hinv.vDeg_le u hu
         change S''.vDeg.getD u 0 ≤ i + 1
-        have : S₂.vDeg.getD u 0 = S₁.vDeg.getD u 0 := rfl; omega
+        have : S₂.vDeg.getD u 0 = S₁.vDeg.getD u 0 := rfl; wr_omega
       · rw [‹S''.toHGraph.edges = S₂.toHGraph.edges›, ‹S₂.toHGraph.edges = insert S₁.edgeNext S₁.toHGraph.edges›,
           hedgeN1, hinv.edges, Finset.range_add_one]
       · by_cases hji : j = i
         · subst j; assumption
-        · have hjlt : j < i := by omega
+        · have hjlt : j < i := by wr_omega
           rw [‹∀ e' ≠ i, S''.toHGraph.inc e' = S₂.toHGraph.inc e'› j hji,
-            ‹∀ e' ≠ S₁.edgeNext, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› j (by omega),
+            ‹∀ e' ≠ S₁.edgeNext, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› j (by wr_omega),
             hinv.inc_mapped j hjlt]
   · -- Loop exit: all `C.length` edges copied; now add `eCompl = C.length` and clear marks
-    have hieq : i = C.length := by have := hinv.hi; omega
+    have hieq : i = C.length := by have := hinv.hi; wr_omega
     subst i
     have htake_all : C.take C.length = C := List.take_length
     have hcapV1 := hinv.capV
@@ -290,7 +290,7 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     have hV1 := hinv.valid
     obtain ⟨hLb1, hLb2, hLb3, hLb4, hLb5, hLb6, hLb7, hLb8, hLb9, hLb10, hLb11, hLb12⟩ := hL''_b
     sep_step from (L'', S₁)
-    set S₂ := S₁.addEdge
+    wr_set S₂ := S₁.addEdge
     have hS2_capV : S₂.capV = vLen := hcapV1
     have hS2_capE : S₂.capE = 2 * (C.length + 1) := hcapE1
     have hS2_capI : S₂.capI = dstCapI := hcapI1
@@ -311,7 +311,7 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
       obtain ⟨j, hj, hgv, hmj⟩ := hvM_mem v hv_V
       have hv_in : v ∈ vOut'.take vLen := by rw [← List.mem_toFinset, hvOut'_set]; exact hv_V
       have : S₂.capV = vLen := hcapV1
-      exact ⟨hvOut'_ltV v hv_in, by omega, by omega⟩
+      exact ⟨hvOut'_ltV v hv_in, by wr_omega, by wr_omega⟩
     have hbd_inj : ∀ u ∈ bdOut'.take bdLen, ∀ v ∈ bdOut'.take bdLen,
         vMark.getD u 0 = vMark.getD v 0 → u = v := fun u hu v hv =>
       hvM_inj u (hbd_subV (by rw [← hbdOut'_set, List.mem_toFinset]; exact hu))
@@ -319,7 +319,7 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     have hdeg2 : ∀ u < S₂.capV, S₂.vDeg.getD u 0 + 1 < 2 ^ w := fun u hu => by
       have : S₂.capV = vLen := hcapV1
       have : S₂.vDeg.getD u 0 = S₁.vDeg.getD u 0 := rfl
-      have := hinv.vDeg_le u (by omega); omega
+      have := hinv.vDeg_le u (by wr_omega); wr_omega
     sep_step from (L, S, vMark, L'', S₂, C.length, bdOut', bdLen)
     sep_step from (L, S, vMark, vOut', vLen)
     have hfinalV : S''.capV = capV' := by
@@ -339,9 +339,9 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
     · rw [‹S''.toHGraph.edges = S₂.toHGraph.edges›, ‹S₂.toHGraph.edges = insert S₁.edgeNext S₁.toHGraph.edges›,
         hedgeN1, hinv.edges, Finset.range_add_one]
     · intro k hk
-      have hne : k ≠ C.length := by omega
+      have hne : k ≠ C.length := by wr_omega
       rw [‹∀ e' ≠ C.length, S''.toHGraph.inc e' = S₂.toHGraph.inc e'› k hne,
-        ‹∀ e' ≠ S₁.edgeNext, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› k (by omega),
+        ‹∀ e' ≠ S₁.edgeNext, S₂.toHGraph.inc e' = S₁.toHGraph.inc e'› k (by wr_omega),
         hinv.inc_mapped k hk, Finset.image_image]
       ext v; simp only [Finset.mem_image, Function.comp_apply]
       constructor
@@ -367,12 +367,12 @@ theorem connChipContractCompl_meets {w : ℕ} {p : Program}
       obtain ⟨s, hs, rfl⟩ := hj
       have hlt := (((hV''.eSLL e' (lt_of_lt_of_le he'_lt hV''.edgeNext_le)).1 ha').2.2.2 s hs).2
       have : S''.capV = vLen := by rw [‹S''.capV = S₂.capV›]; exact hcapV1
-      omega
+      wr_omega
   · have hsum_le := hgOps_sum_inc_le_edgeSetWork S.toHGraph C
     simp only [edgeSetWork, List.drop_zero] at hsum_le ⊢
-    omega
-  · refine ⟨Nat.zero_le _, emptyHGState_valid (by omega), rfl, rfl, rfl, rfl, rfl, rfl,
+    wr_omega
+  · refine ⟨Nat.zero_le _, emptyHGState_valid (by wr_omega), rfl, rfl, rfl, rfl, rfl, rfl,
       fun u hu => by simp [emptyHGState], by simp [emptyHGState, HGState.toHGraph],
-      fun _ h => by omega⟩
+      fun _ h => by wr_omega⟩
 
 end MinorDecomp

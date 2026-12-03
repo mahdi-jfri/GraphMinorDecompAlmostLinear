@@ -141,11 +141,11 @@ theorem lhSphNest_spec :
       HEq (lhSphNest pc).fOut pc.X.toChordRing.toRing.ft ∧
       (lhSphNest pc).cells = pc.X.toChordRing.cells ∧
       HEq (lhSphNest pc).refs pc.X.toChordRing.cellRefs ∧
-      (∀ i : Fin (3 * idx.n + 2), (lhSphNest pc).D i = (lhSetup hrun).cyc.D ⟨i.1, by omega⟩) ∧
+      (∀ i : Fin (3 * idx.n + 2), (lhSphNest pc).D i = (lhSetup hrun).cyc.D ⟨i.1, by wr_omega⟩) ∧
       (lhSphNest pc).ports = (lhSetup hrun).openPorts ∧
       ∀ w : Fin idx.n → ℕ,
         (∀ k, w k ∈ ((lhRadG idx k).subpath 0 ((lhSetup hrun).cyc.fg k)).verts ∧
-          w k ∈ ((lhSetup hrun).cyc.D ⟨3 * idx.n + 1, by omega⟩).verts ∧
+          w k ∈ ((lhSetup hrun).cyc.D ⟨3 * idx.n + 1, by wr_omega⟩).verts ∧
           (lhSphNest pc).M.IsNode (w k)) →
         (List.ofFn w).Sublist (lhSphNest pc).topList :=
   (letterHandleSphere idx.T idx.hR idx.arcChoice H.hn H.hs idx.hN H.hc_room (lhPaths idx)
@@ -235,7 +235,7 @@ theorem lhSph_refs :
     (lhSphNest_spec pc).2.2.2.1 (lhSphNest_spec pc).2.2.2.2.1
 
 theorem lhSph_D (i : Fin (3 * idx.n + 2)) :
-    (lhSph pc).D i = (lhSetup hrun).cyc.D ⟨i.1, by omega⟩ :=
+    (lhSph pc).D i = (lhSetup hrun).cyc.D ⟨i.1, by wr_omega⟩ :=
   (lhSphNest_spec pc).2.2.2.2.2.1 i
 
 theorem lhSph_ports : (lhSph pc).ports = (lhSetup hrun).openPorts :=
@@ -247,11 +247,11 @@ program in gap order: they lie on the top level cycle in this order
 (`withDetTraces_topList`). -/
 theorem lhSph_top (w : Fin idx.n → ℕ)
     (hw : ∀ k, w k ∈ ((idx.P (idx.gap k)).subpath 0 ((lhSetup hrun).cyc.fg k)).verts ∧
-      w k ∈ ((lhSetup hrun).cyc.D ⟨3 * idx.n + 1, by omega⟩).verts ∧ (lhSph pc).M.IsNode (w k)) :
+      w k ∈ ((lhSetup hrun).cyc.D ⟨3 * idx.n + 1, by wr_omega⟩).verts ∧ (lhSph pc).M.IsNode (w k)) :
     (List.ofFn w).Sublist (lhSph pc).topList := by
   refine BandSphere.withDetTraces_topList _ _ _ _ _ _ _ ?_ ?_
   · rw [show (lhSphMoved pc).D (BandSphere.top idx.n) = _ from lhSph_D pc (BandSphere.top idx.n)]
-    exact (lhSetup hrun).gap_sublist ⟨3 * idx.n + 1, by omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
+    exact (lhSetup hrun).gap_sublist ⟨3 * idx.n + 1, by wr_omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
   · intro v hv
     obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hv
     exact (hw k).2.2

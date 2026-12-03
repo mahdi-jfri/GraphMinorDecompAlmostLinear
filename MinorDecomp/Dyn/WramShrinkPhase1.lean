@@ -147,21 +147,21 @@ private lemma phase1_word_bounds {ws M k numColors n pScr : ℕ} {φ : MSO2Formu
   have hsub := dynShrinkLeanNeed_subbounds M k n
   have hwb_ge : dynShrinkScrWords M k n + dynCap M k n * (dynBagCap k * dynBagCap k) +
       4 * dynCap M k n + 4 * n + 512 ≤ dynShrinkWordBound M k numColors φ n := by
-    unfold dynShrinkWordBound; dsimp only; omega
+    unfold dynShrinkWordBound; dsimp only; wr_omega
   have h2cp_scr : 2 * (k * n + 1) ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords; dsimp only; omega
+    unfold dynShrinkScrWords; dsimp only; wr_omega
   have hlnB_scr : dynShrinkLeanNeed M k n + dynBagCap k ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords; dsimp only; omega
-  have h9k : 9 * k + 9 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; omega
+    unfold dynShrinkScrWords; dsimp only; wr_omega
+  have h9k : 9 * k + 9 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
   have h9k_ws : 9 * k + 9 < 2 ^ ws := by
-    have : 9 * k + 9 ≤ dynShrinkLeanNeed M k n := by unfold dynShrinkLeanNeed; dsimp only; omega
-    omega
+    have : 9 * k + 9 ≤ dynShrinkLeanNeed M k n := by unfold dynShrinkLeanNeed; dsimp only; wr_omega
+    wr_omega
   have h14_7b0 : 14 + 7 * (3 * k + 3) ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords dynBagCap dynEllAut leanDynWidth; dsimp only; omega
+    unfold dynShrinkScrWords dynBagCap dynEllAut leanDynWidth; dsimp only; wr_omega
   have h3k_scr : dynShrinkLeanNeed M k n + 3 * k ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords dynBagCap dynEllAut leanDynWidth; dsimp only; omega
+    unfold dynShrinkScrWords dynBagCap dynEllAut leanDynWidth; dsimp only; wr_omega
   dsimp only at hsub ⊢
-  omega
+  wr_omega
 
 private lemma phase1_shrink_bounds {M k n K_orig ms capOut : ℕ}
     {D_out : RootedTD (Fin ms)}
@@ -180,29 +180,29 @@ private lemma phase1_shrink_bounds {M k n K_orig ms capOut : ℕ}
     unfold leanShrinkThreshLin
     have h4 : 4 * K_orig ≤ 4 * (M * (n + 1)) := Nat.mul_le_mul_left 4 hK_le_M
     have h36 : 4 * (M * (n + 1)) ≤ 36 * gFun (leanDynWidth k) (leanDynWidth k + 1) * (M * (n + 1)) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have hr : 36 * gFun (leanDynWidth k) (leanDynWidth k + 1) * (M * (n + 1)) =
         36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1) * (n + 1) := by ring
-    omega
+    wr_omega
   have hms_lt : ms < leanShrinkThreshLin M k n := lt_of_le_of_lt hms_le_4K h4K_lt
   have hms_cap : ms ≤ dynCap M k n :=
     le_trans (le_of_lt hms_lt) (dynShrinkThreshLin_le_dynCap M k n)
   have hco_cap : capOut ≤ dynCap M k n :=
     le_trans hco_le_4K (le_trans (le_of_lt h4K_lt) (dynShrinkThreshLin_le_dynCap M k n))
   have h9_le : 9 * k + 9 ≤ dynBagCap k * dynBagCap k := by
-    have h1 : 9 * k + 9 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; omega
+    have h1 : 9 * k + 9 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
     exact le_trans h1 (Nat.le_mul_self _)
   have hpot : 2 * tdPotential (leanDynWidth k) D_out ≤ leanShrinkThreshLin M k n := by
     have h1 := hD_pot (leanDynWidth k)
     have hg_mono : gFun (leanDynWidth k) (9 * k + 9) ≤ gFun (leanDynWidth k) (leanDynWidth k + 1) :=
-      gFun_mono (by unfold leanDynWidth; omega)
+      gFun_mono (by unfold leanDynWidth; wr_omega)
     have h2 : tdPotential (leanDynWidth k) D_out ≤
         gFun (leanDynWidth k) (leanDynWidth k + 1) * (18 * (M * (n + 1))) :=
       le_trans h1 (Nat.mul_le_mul hg_mono (Nat.mul_le_mul_left 18 hK_le_M))
     unfold leanShrinkThreshLin
     have hmul : 2 * (gFun (leanDynWidth k) (leanDynWidth k + 1) * (18 * (M * (n + 1)))) =
         36 * M * gFun (leanDynWidth k) (leanDynWidth k + 1) * (n + 1) := by ring
-    omega
+    wr_omega
   exact ⟨hms_lt, hms_cap, hco_cap, Nat.mul_le_mul hco_cap h9_le,
     lt_of_le_of_lt hD_ht (shallow_height_lt_limit hM1 hK_le_M), hpot⟩
 
@@ -215,8 +215,8 @@ private lemma phase1_credit_bound {M k numColors n cap llen bud Kex Kfill Klean 
       Klean * ((bud + 1) * (3 * k + 4)) +
       Kinst * (cap * (dynBagCap k * dynBagCap k) + 1) + 350 ≤
     (Kex + Kfill + Klean + Kinst + 400) * ((n + 1) * dynShrinkCostConst M k numColors φ) := by
-  set CC := dynShrinkCostConst M k numColors φ
-  set X := (n + 1) * CC
+  wr_set CC := dynShrinkCostConst M k numColors φ
+  wr_set X := (n + 1) * CC
   have hcap_lin : cap ≤ dynCapFactor M k * (n + 1) := hcap ▸ dynCap_le_factor_mul M k n
   have hcost_ex : cap * (dynBagCap k * dynBagCap k + 1) + 1 ≤ X := by
     unfold X CC dynShrinkCostConst; dsimp only
@@ -229,13 +229,13 @@ private lemma phase1_credit_bound {M k numColors n cap llen bud Kex Kfill Klean 
         M * (26 * dynBagCap k + 64) + 128 := by
       have : dynBagCap k * dynBagCap k + 1 ≤
           dynBagCap k * dynBagCap k + clEvalCost (leanSmallClosureC k) (dynEllAut k) +
-          witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by omega
+          witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by wr_omega
       have := Nat.mul_le_mul_left (dynCapFactor M k) this
-      omega
+      wr_omega
     have h4 := Nat.mul_le_mul_left (n + 1) h3
     have h5 : (n + 1) * (dynCapFactor M k * (dynBagCap k * dynBagCap k + 1) + 1) =
         (n + 1) * (dynCapFactor M k * (dynBagCap k * dynBagCap k + 1)) + (n + 1) := by ring
-    omega
+    wr_omega
   have hcost_fill : llen + 1 ≤ X := by
     rw [hllen]
     have hln := dynShrinkLeanNeed_le_cost hM1 k n
@@ -245,50 +245,50 @@ private lemma phase1_credit_bound {M k numColors n cap llen bud Kex Kfill Klean 
           witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16) +
         M * (26 * dynBagCap k + 64) + 128 := by
       have : 1 ≤ dynCapFactor M k := by
-        unfold dynCapFactor; dsimp only; exact Nat.mul_pos (by omega) (by omega)
-      nlinarith
+        unfold dynCapFactor; dsimp only; exact Nat.mul_pos (by wr_omega) (by wr_omega)
+      wr_nlinarith
     have h3 := Nat.mul_le_mul_left (n + 1) h2
     have h4 : (n + 1) * (M * (26 * dynBagCap k + 64) + 128 + 1) =
         (n + 1) * (M * (26 * dynBagCap k + 64) + 128) + (n + 1) := by ring
-    omega
+    wr_omega
   have hcost_lean : (bud + 1) * (3 * k + 4) ≤ X := by
     have h1 : (bud + 1) * (3 * k + 4) ≤ (M * (n + 1) + 1) * (3 * k + 4) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (M * (n + 1) + 1) * (3 * k + 4) ≤ (n + 1) * (M * (3 * k + 4) + (3 * k + 4)) := by
       have : (n + 1) * (M * (3 * k + 4) + (3 * k + 4)) =
           M * (n + 1) * (3 * k + 4) + (n + 1) * (3 * k + 4) := by ring
-      have : 1 * (3 * k + 4) ≤ (n + 1) * (3 * k + 4) := Nat.mul_le_mul_right _ (by omega)
+      have : 1 * (3 * k + 4) ≤ (n + 1) * (3 * k + 4) := Nat.mul_le_mul_right _ (by wr_omega)
       have : (M * (n + 1) + 1) * (3 * k + 4) =
           M * (n + 1) * (3 * k + 4) + 1 * (3 * k + 4) := by ring
-      omega
+      wr_omega
     have h3 : M * (3 * k + 4) + (3 * k + 4) ≤ M * (26 * dynBagCap k + 64) + 128 := by
-      have hB : 3 * k + 4 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; omega
+      have hB : 3 * k + 4 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
       have hM_mul : M * (3 * k + 4) + 1 * (3 * k + 4) ≤ M * (2 * dynBagCap k) := by
         have h1' : M * (3 * k + 4) ≤ M * dynBagCap k := Nat.mul_le_mul_left M hB
         have h2' : 1 * (3 * k + 4) ≤ M * dynBagCap k := Nat.mul_le_mul hM1 hB
         have : M * (2 * dynBagCap k) = M * dynBagCap k + M * dynBagCap k := by ring
-        omega
+        wr_omega
       have : M * (2 * dynBagCap k) ≤ M * (26 * dynBagCap k + 64) :=
-        Nat.mul_le_mul_left M (by omega)
-      omega
-    have h4 : M * (26 * dynBagCap k + 64) + 128 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; omega
+        Nat.mul_le_mul_left M (by wr_omega)
+      wr_omega
+    have h4 : M * (26 * dynBagCap k + 64) + 128 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; wr_omega
     exact le_trans h1 (le_trans h2 (Nat.mul_le_mul_left (n + 1) (le_trans h3 h4)))
   have hcost_inst : cap * (dynBagCap k * dynBagCap k) + 1 ≤ X := by
     have : cap * (dynBagCap k * dynBagCap k) + 1 ≤ cap * (dynBagCap k * dynBagCap k + 1) + 1 := by
       have : cap * (dynBagCap k * dynBagCap k + 1) = cap * (dynBagCap k * dynBagCap k) + cap := by ring
-      omega
+      wr_omega
     exact le_trans this hcost_ex
   have hX1 : 1 ≤ X := by
-    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; omega
+    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; wr_omega
     exact Nat.mul_pos (Nat.succ_pos n) hCC1
   have h1 := Nat.mul_le_mul_left Kex hcost_ex
   have h2 := Nat.mul_le_mul_left Kfill hcost_fill
   have h3 := Nat.mul_le_mul_left Klean hcost_lean
   have h4 := Nat.mul_le_mul_left Kinst hcost_inst
-  have h5 : 350 ≤ 400 * X := by omega
+  have h5 : 350 ≤ 400 * X := by wr_omega
   have hr : (Kex + Kfill + Klean + Kinst + 400) * X =
       Kex * X + Kfill * X + Klean * X + Kinst * X + 400 * X := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP leanP installP : ℕ}
@@ -312,7 +312,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   have hcap_eq : d.h.cap = dynCap d.M d.k d.s.n := hp.2.2.2.2.2.2.1
   have hM_eq : d.h.M = d.M := hp.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hB_ge19 : 19 ≤ d.h.B := hB_eq ▸ dynBagCap_ge_19 d.k
-  have hB3_lt_B : 9 * d.k + 9 < dynBagCap d.k := by unfold dynBagCap dynEllAut leanDynWidth; omega
+  have hB3_lt_B : 9 * d.k + 9 < dynBagCap d.k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
   obtain ⟨h1_ws, hkn_ws, hcp_ws, h2cp_ws, hpScr2_ws, hpOut_ws, hhp_ws, hhp_end_ws,
       hBbud_ws, hb0_ws, h3b_ws, h3b4_ws, h2b_ws, h2b7_ws, h14b0_ws, hln_ws, hcapBB_ws, hinst_ln_ws,
       h9k9_ws, hln_3k_ws⟩ :=
@@ -327,7 +327,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   have hG0_b_le : leanBudget (C (d.k + 2)) C' ⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ ≤ d.M * (d.s.n + 1) := hG0_bud.2.2.2.2
   have hG0_len : (⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ : Graph).encode.length =
       2 + 2 * (⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ : Graph).m := by
-    rw [graph_encode_eq_cons_flatPairs]; simp [flatPairs_length, Graph.m]; omega
+    rw [graph_encode_eq_cons_flatPairs]; simp [flatPairs_length, Graph.m]; wr_omega
   have hsp_le : leanShallowSpace (C (d.k + 2)) C' d.k ⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ ≤
       dynShrinkLeanNeed d.M d.k d.s.n :=
     leanShallowSpace_le_dynShrinkLeanNeed hG0_b_le
@@ -346,9 +346,9 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
       have hblv := hv.clRep.bagLen_eq v
       dsimp only [DynTDArrays.toClFlatTD] at hblv
       rw [hblv]
-      have := hv.width_le v; unfold dynBagCap dynEllAut; omega
+      have := hv.width_le v; unfold dynBagCap dynEllAut; wr_omega
     · push Not at hlive
-      rw [(hv.retired_zero x hx hlive).1]; omega
+      rw [(hv.retired_zero x hx hlive).1]; wr_omega
   -- Drop heavy hypotheses (any mentioning `dynShrinkScrWords`/`dynCap`/`witnessDTA`) BEFORE `sep_step`:
   clear hv hp htw hCM hws hpScr_ws hG0_bud
   -- Read `DynHdr` fields (keeping `d.h.toList` folded):
@@ -386,8 +386,8 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   sep_apply (show Assn.block pScr ((2 + 2 * (d.k * d.s.n + 1)) + 9 + dynShrinkLeanNeed d.M d.k d.s.n) =
       Assn.block pScr (2 + 2 * (d.k * d.s.n + 1)) *
       Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) (9 + dynShrinkLeanNeed d.M d.k d.s.n) by
-    rw [show pScr + 2 + 2 * (d.k * d.s.n + 1) = pScr + (2 + 2 * (d.k * d.s.n + 1)) by omega,
-      ← Assn.block_add]; exact congrArg (Assn.block pScr) (by omega))
+    rw [show pScr + 2 + 2 * (d.k * d.s.n + 1) = pScr + (2 + 2 * (d.k * d.s.n + 1)) by wr_omega,
+      ← Assn.block_add]; exact congrArg (Assn.block pScr) (by wr_omega))
   sep_apply (show Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) (9 + dynShrinkLeanNeed d.M d.k d.s.n) =
       Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1)) 9 *
       Assn.block (pScr + 2 + 2 * (d.k * d.s.n + 1) + 9) (dynShrinkLeanNeed d.M d.k d.s.n) by
@@ -400,7 +400,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
       d.k * d.s.n + 1 := by
     have : (⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ : Graph).m =
         (extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap).length := rfl
-    rw [← hB_eq]; omega
+    rw [← hB_eq]; wr_omega
   sep_step from (ExtractGraphIn.mk d.h.cap d.s.n (dynBagCap d.k) (d.k * d.s.n + 1) d.a.bagLen d.a.bag d.a.edges)
   -- Call `fillP(hp, leanNeed, 0)`:
   have hl_eq_raw : 8 + (8 + (d.M * (d.s.n + 1) + 3 * (d.M * (d.s.n + 1)) * (3 * d.k + 3 + 4) + 8) +
@@ -408,20 +408,20 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
       (2 * (d.M * (d.s.n + 1)) * (14 + 7 * (3 * d.k + 3)) + 6 * (3 * d.k + 3) + 32) = l.length :=
     (by assumption : l.length = dynShrinkLeanNeed d.M d.k d.s.n).symm
   sep_step from (l, 0)
-  set G0 : Graph := ⟨d.s.n, extractGraphEdges (dynBagCap d.k) d.a.bagLen d.a.bag d.a.edges d.h.cap⟩
+  wr_set G0 : Graph := ⟨d.s.n, extractGraphEdges (dynBagCap d.k) d.a.bagLen d.a.bag d.a.edges d.h.cap⟩
   have hG0_eq : G0 = ⟨d.s.n, extractGraphEdges d.h.B d.a.bagLen d.a.bag d.a.edges d.h.cap⟩ := by
     dsimp only [G0]; rw [hB_eq]
   rw [← hG0_eq] at hG0_simp hG0_adj hG0_not_tw hG0_m_le hG0_b_le hG0_len hsp_le
   sep_apply (show Assn.list (pScr + 2 + 2 * (d.k * d.s.n + 1) + 9) (List.replicate l.length 0) =
       Assn.free (pScr + 2 + 2 * (d.k * d.s.n + 1) + 9) (leanShallowSpace (C (d.k + 2)) C' d.k G0 +
         (dynShrinkLeanNeed d.M d.k d.s.n - leanShallowSpace (C (d.k + 2)) C' d.k G0)) by
-    unfold Assn.free; congr 1; exact congrArg (fun m => List.replicate m 0) (by omega))
+    unfold Assn.free; congr 1; exact congrArg (fun m => List.replicate m 0) (by wr_omega))
   -- Call `leanP(k, pScr, 2 + 2 * mG, hp, pOutHdr)`:
   have h2mG_eq : 2 + 2 * G0.m = G0.encode.length := hG0_len.symm
   sep_step from (LeanBinStageIn.mk d.k G0 (dynShrinkLeanNeed d.M d.k d.s.n - leanShallowSpace (C (d.k + 2)) C' d.k G0))
   clear hBbud_ws hb0_ws h3b_ws h3b4_ws h2b_ws h2b7_ws h14b0_ws hln_ws hln_3k_ws hhp_end_ws
   -- Read `pOutHdr[0..8)`:
-  have h9_ws : pScr + 2 + 2 * (d.k * d.s.n + 1) + 7 < 2 ^ ws := by omega
+  have h9_ws : pScr + 2 + 2 * (d.k * d.s.n + 1) + 7 < 2 ^ ws := by wr_omega
   sep_step -- rootOut := mem[pOutHdr]
   sep_step -- ms := mem[pOutHdr + 1]
   sep_step -- capOut := mem[pOutHdr + 2]
@@ -443,16 +443,16 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   have hcapOut_ws : capOut * (9 * d.k + 9) ≤ d.h.cap * (dynBagCap d.k * dynBagCap d.k) := hcap_eq ▸ hcapOut_ws0
   -- Unpack `rcOutArraysAssn` and call `installP`:
   have hinst_ws : d.h.cap * (dynBagCap d.k * dynBagCap d.k) + capOut * (9 * d.k + 9) +
-      capOut + d.h.cap + dynBagCap d.k + 64 < 2 ^ ws := by omega
-  have hB1 : 1 ≤ dynBagCap d.k := by omega
+      capOut + d.h.cap + dynBagCap d.k + 64 < 2 ^ ws := by wr_omega
+  have hB1 : 1 ≤ dynBagCap d.k := by wr_omega
   sep_apply (rcOutArraysAssn_def pOutPar capOut out)
   have hroot_par' : out.outPar.getD D_out.tree.root.1 capOut = capOut := by rw [hD_root]; assumption
   sep_step from (ShrinkInstallIn.mk ms capOut d.h.cap (9 * d.k + 9) (dynBagCap d.k)
     D_out out d.a.par d.a.left d.a.right d.a.bagLen d.a.bag d.a.edges d.a.freeStack)
   -- Reclaim the 5 output arrays + `pOutHdr` + `hp[0..leanNeed)` in 1- and 2-atom steps:
-  set S := leanShallowSpace (C (d.k + 2)) C' d.k G0
-  set r := dynShrinkLeanNeed d.M d.k d.s.n - S
-  set hp := pScr + 2 + 2 * (d.k * d.s.n + 1) + 9
+  wr_set S := leanShallowSpace (C (d.k + 2)) C' d.k G0
+  wr_set r := dynShrinkLeanNeed d.M d.k d.s.n - S
+  wr_set hp := pScr + 2 + 2 * (d.k * d.s.n + 1) + 9
   sep_apply (show Assn.list pOutPar out.outPar ≤ Assn.block pOutPar capOut by
     rw [← hD_flat.2.1]; exact list_le_block_lb _ _)
   sep_apply (show Assn.list (pOutPar + capOut) out.outLeft ≤ Assn.block (pOutPar + capOut) capOut by
@@ -464,26 +464,26 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
     rw [← hD_flat.2.2.2.1]; exact list_le_block_lb _ _)
   sep_apply (show Assn.block pOutPar (capOut + capOut) * Assn.block (pOutPar + capOut + capOut) capOut =
       Assn.block pOutPar (capOut + capOut + capOut) by
-    rw [show pOutPar + capOut + capOut = pOutPar + (capOut + capOut) by omega, ← Assn.block_add])
+    rw [show pOutPar + capOut + capOut = pOutPar + (capOut + capOut) by wr_omega, ← Assn.block_add])
   sep_apply (show Assn.list (pOutPar + capOut + capOut + capOut) out.outBL ≤
       Assn.block (pOutPar + capOut + capOut + capOut) capOut by
     rw [← hD_flat.2.2.2.2.1]; exact list_le_block_lb _ _)
   sep_apply (show Assn.block pOutPar (capOut + capOut + capOut) *
       Assn.block (pOutPar + capOut + capOut + capOut) capOut =
       Assn.block pOutPar (4 * capOut) by
-    rw [show pOutPar + capOut + capOut + capOut = pOutPar + (capOut + capOut + capOut) by omega,
-      ← Assn.block_add]; exact congrArg (Assn.block pOutPar) (by omega))
+    rw [show pOutPar + capOut + capOut + capOut = pOutPar + (capOut + capOut + capOut) by wr_omega,
+      ← Assn.block_add]; exact congrArg (Assn.block pOutPar) (by wr_omega))
   sep_apply (show Assn.list (pOutPar + capOut + capOut + capOut + capOut) out.outBag ≤
       Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * (9 * d.k + 9)) by
     rw [← hD_flat.2.2.2.2.2.1]; exact list_le_block_lb _ _)
   sep_apply (show Assn.block pOutPar (4 * capOut) *
       Assn.block (pOutPar + capOut + capOut + capOut + capOut) (capOut * (9 * d.k + 9)) =
       Assn.block pOutPar (4 * capOut + capOut * (9 * d.k + 9)) by
-    rw [show pOutPar + capOut + capOut + capOut + capOut = pOutPar + 4 * capOut by omega,
+    rw [show pOutPar + capOut + capOut + capOut + capOut = pOutPar + 4 * capOut by wr_omega,
       ← Assn.block_add])
   sep_apply (show Assn.block hp (pOutPar - hp) * Assn.block pOutPar (4 * capOut + capOut * (9 * d.k + 9)) =
       Assn.block hp (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) by
-    have heq : pOutPar = hp + (pOutPar - hp) := by omega
+    have heq : pOutPar = hp + (pOutPar - hp) := by wr_omega
     conv_lhs => arg 2; rw [heq]
     rw [← Assn.block_add])
   sep_apply (show Assn.block hp (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) *
@@ -491,19 +491,19 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
         (hpEnd - (pOutPar + 4 * capOut + capOut * (9 * d.k + 9))) =
       Assn.block hp (hpEnd - hp) by
     have heq : pOutPar + 4 * capOut + capOut * (9 * d.k + 9) =
-        hp + (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) := by omega
+        hp + (pOutPar - hp + (4 * capOut + capOut * (9 * d.k + 9))) := by wr_omega
     conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by omega))
+    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by wr_omega))
   sep_apply (free_le_block_lb hpEnd r)
   sep_apply (show Assn.block hp (hpEnd - hp) * Assn.block hpEnd r = Assn.block hp (hpEnd - hp + r) by
-    have heq : hpEnd = hp + (hpEnd - hp) := by omega
+    have heq : hpEnd = hp + (hpEnd - hp) := by wr_omega
     conv_lhs => arg 2; rw [heq]
     rw [← Assn.block_add])
   sep_apply (show Assn.block hp (hpEnd - hp + r) * Assn.block (hpEnd + r) (hp + S - hpEnd) =
       Assn.block hp (dynShrinkLeanNeed d.M d.k d.s.n) by
-    have heq : hpEnd + r = hp + (hpEnd - hp + r) := by omega
+    have heq : hpEnd + r = hp + (hpEnd - hp + r) := by wr_omega
     conv_lhs => arg 2; rw [heq]
-    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by omega))
+    rw [← Assn.block_add]; exact congrArg (Assn.block hp) (by wr_omega))
   sep_apply (show Assn.list (pScr + 2 + 2 * (d.k * d.s.n + 1))
       [rootOut, ms, capOut, pOutPar, pOutPar + capOut,
         pOutPar + capOut + capOut, pOutPar + capOut + capOut + capOut,
@@ -526,7 +526,7 @@ theorem dynShrinkPhase1_meets {ws : ℕ} {prog : Program} {f extractP fillP lean
   -- Assemble pure postconditions and credit bound before `return mG`:
   have hD_td_s : D_out.IsRootedTD d.s.adj (Finset.range d.s.n) := by rwa [hG0_adj] at hD_td
   have hD_w_dyn : D_out.WidthAtMost (leanDynWidth d.k) := fun v =>
-    le_trans (hD_w9 v) (by unfold leanDynWidth; omega)
+    le_trans (hD_w9 v) (by unfold leanDynWidth; wr_omega)
   have hG0_n : G0.n = d.s.n := rfl
   have hbag'_len : bag'.length = d.h.cap * d.h.B := by rw [hB_eq]; assumption
   have hexD : ∃ D_out : RootedTD (Fin ms),

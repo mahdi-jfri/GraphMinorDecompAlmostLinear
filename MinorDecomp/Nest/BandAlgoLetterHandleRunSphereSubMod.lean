@@ -275,7 +275,7 @@ private theorem lhRunSphereSubMod_simplePaste_meets {w : ℕ} {p : Program} {idx
     (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
   exact lbSimplePaste_meets (w := w)
     (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
-    (hMark.withCost_mono fun _ _ => by omega) hRank hEM
+    (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- For `2 ^ w ≤ 2`, the precondition of `lhRunSphereLevelsSpec` (`pLvlIn + 33 < 2 ^ w`) never
 holds. -/
@@ -291,7 +291,7 @@ private theorem lhRunSphereLevels_meets_of_small {w : ℕ} {p : Program} {fn : �
   rw [mul_left_comm (⌜ρ = argRegs args⌝ : Assn), Assn.pure_mul_le]
   rintro ⟨-, hPre⟩
   have hpLvlIn := hPre.hpLvlIn
-  omega
+  wr_omega
 
 attribute [local simp] lhRunSphChordSkelMod
 
@@ -315,7 +315,7 @@ private theorem lhRunBuildChordPieces_meets_of_small {w : ℕ} {p : Program} {fn
   rw [mul_left_comm (⌜ρ = argRegs args⌝ : Assn), Assn.pure_mul_le]
   rintro ⟨-, hPre⟩
   have hw := hPre.2.2.2.2.2.2.2.2.2.2
-  omega
+  wr_omega
 
 /-! ## 3. Main Verification Theorems (`lhRunSphereSubMod_meets_ext`) -/
 
@@ -440,7 +440,7 @@ public theorem lhRunSphereSubMod_meets_ext {w : ℕ} {p : Program} {idx idxBase 
       Meets w p (idx "lhRunSphereLevels")
         ((lhRunSphereLevelsSpec w).withCost fun x _ => lhRunSphLevelsCost x) := by
     by_cases hw2 : 2 < 2 ^ w
-    · have hw1 : 1 < 2 ^ w := by omega
+    · have hw1 : 1 < 2 ^ w := by wr_omega
       -- Callees of both items that need `1 < 2 ^ w`.
       have hFi := meets_of_eq (hA "bc.findIdx" (by decide))
         (cropFindIdx_meets hw1 (hBC.get (n := "bc.findIdx") (by simp [bandCropMod]; rfl)))

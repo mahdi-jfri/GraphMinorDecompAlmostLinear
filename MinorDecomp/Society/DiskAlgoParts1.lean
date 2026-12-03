@@ -77,8 +77,8 @@ theorem tri_recover_block {w : ℕ} {p : Program} {P : Regs → Assn} {a n : ℕ
     (Heap.in_union hd_qbf).mpr ⟨(Heap.in_union hd_qb).mpr ⟨hin_q, hin_blk⟩, hin_f⟩,
     Heap.addrOk_union.mpr ⟨(Heap.addrOk_union.mp hok').1, Heap.addrOk_restrict.mpr hok_Ico⟩, hk⟩
   refine ⟨hq.union hblk, Heap.empty, cq + 0, cgc, Heap.disjoint_empty_right _,
-    (Heap.union_empty _).symm, by omega,
-    ⟨hq, hblk, cq, 0, hd_qb, rfl, by omega, hQ, hblk_ok⟩, hGC⟩
+    (Heap.union_empty _).symm, by wr_omega,
+    ⟨hq, hblk, cq, 0, hd_qb, rfl, by wr_omega, hQ, hblk_ok⟩, hGC⟩
 
 /-- Helper to check heap disjointness from `Set.Ico a (a + n)` on standard assertions. -/
 theorem heap_disj_ico_list {b a n : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ}
@@ -89,7 +89,7 @@ theorem heap_disj_ico_list {b a n : ℕ} {xs : List ℕ} {h : Heap} {c : ℤ}
   intro x hx
   rw [Heap.restrict_eq_none]
   simp only [Set.mem_Ico] at hx ⊢
-  omega
+  wr_omega
 
 theorem heap_disj_ico_block {b k a n : ℕ} {h : Heap} {c : ℤ}
     (hh : Assn.block b k h c) (hdisj : b + k ≤ a ∨ a + n ≤ b) :
@@ -98,7 +98,7 @@ theorem heap_disj_ico_block {b k a n : ℕ} {h : Heap} {c : ℤ}
   obtain ⟨xs, hxs⟩ := hh
   obtain ⟨h1, h2, _, _, _, rfl, _, ⟨hlen, rfl, _⟩, hlist⟩ := hxs
   rw [Heap.empty_union]
-  exact heap_disj_ico_list hlist (by omega)
+  exact heap_disj_ico_list hlist (by wr_omega)
 
 theorem heap_disj_ico_star {P Q : Assn} {a n : ℕ} {h : Heap} {c : ℤ}
     (hh : (P * Q) h c)
@@ -127,13 +127,13 @@ private lemma rangePrefix_full (k : ℕ) : rangePrefix k k = List.range k := by
   simp [rangePrefix]
 
 private lemma rangePrefix_length {k t : ℕ} (ht : t ≤ k) : (rangePrefix k t).length = k := by
-  simp [rangePrefix]; omega
+  simp [rangePrefix]; wr_omega
 
 private lemma rangePrefix_set {k t : ℕ} (ht : t < k) :
     (rangePrefix k t).set t t = rangePrefix k (t + 1) := by
-  refine List.ext_getElem (by simp [rangePrefix_length (by omega : t ≤ k),
-    rangePrefix_length (by omega : t + 1 ≤ k)]) fun i hi _ => ?_
-  rw [List.length_set, rangePrefix_length (by omega : t ≤ k)] at hi
+  refine List.ext_getElem (by simp [rangePrefix_length (by wr_omega : t ≤ k),
+    rangePrefix_length (by wr_omega : t + 1 ≤ k)]) fun i hi _ => ?_
+  rw [List.length_set, rangePrefix_length (by wr_omega : t ≤ k)] at hi
   by_cases hit : i = t
   · subst hit
     rw [List.getElem_set_self]
@@ -143,10 +143,10 @@ private lemma rangePrefix_set {k t : ℕ} (ht : t < k) :
   · rw [List.getElem_set_ne (Ne.symm hit)]
     by_cases hlt : i < t
     · simp only [rangePrefix]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       simp
     · simp only [rangePrefix]
-      rw [List.getElem_append_right (by simp; omega), List.getElem_append_right (by simp; omega)]
+      rw [List.getElem_append_right (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp
 
 /-- Write `encList (List.range k) = [k, 0, 1, …, k - 1]` at `dst .. dst + k` and return `dst + k + 1`. -/
@@ -171,7 +171,7 @@ theorem emitRange_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((emitRangeSpec w).withCost fun k _ => 30 * k + 35) := by
   sep_enter k with hdst hw1
   have hsplit : Assn.free dst (k + 1) = (dst ↦ 0) * Assn.list (dst + 1) (rangePrefix k 0) := by
-    rw [rangePrefix_zero, show k + 1 = 1 + k by omega]
+    rw [rangePrefix_zero, show k + 1 = 1 + k by wr_omega]
     change Assn.list dst (List.replicate (1 + k) 0) = _
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
     simp [Assn.list]
@@ -180,7 +180,7 @@ theorem emitRange_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun i =>
     ⟨[dst, k, i], i ≤ k, 20 * (k - i) + 15,
       [dst ↦ k, Assn.list (dst + 1) (rangePrefix k i)]⟩
-  · have hlen := rangePrefix_length (show i ≤ k by omega)
+  · have hlen := rangePrefix_length (show i ≤ k by wr_omega)
     sep_run
     exact rangePrefix_set hhi
   · sep_apply (show (dst ↦ k) * Assn.list (dst + 1) (rangePrefix k k) =
@@ -213,7 +213,7 @@ theorem markSitesStep_set_eq {Ω : List ℕ} {n : ℕ}
       rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
     | succ k ih =>
       intro v hv
-      have hk : k < Ω.length := by omega
+      have hk : k < Ω.length := by wr_omega
       have hvk : Ω.getD k 0 < n := by
         rw [List.getD_eq_getElem _ _ hk]; exact hΩ _ (List.getElem_mem hk)
       have hlen := length_markSitesStep Ω n k
@@ -222,13 +222,13 @@ theorem markSitesStep_set_eq {Ω : List ℕ} {n : ℕ}
       split_ifs with hEq
       · constructor
         · intro _; exact ⟨k, Nat.lt_succ_self k, hEq⟩
-        · intro _; omega
-      · rw [← List.getD_eq_getElem _ _ (by rw [hlen]; exact hv), ih (by omega) v hv]
+        · intro _; wr_omega
+      · rw [← List.getD_eq_getElem _ _ (by rw [hlen]; exact hv), ih (by wr_omega) v hv]
         constructor
-        · rintro ⟨i, hi, hiv⟩; exact ⟨i, by omega, hiv⟩
+        · rintro ⟨i, hi, hiv⟩; exact ⟨i, by wr_omega, hiv⟩
         · rintro ⟨i, hi, hiv⟩
           have hne : i ≠ k := fun h => hEq (h ▸ hiv)
-          exact ⟨i, by omega, hiv⟩
+          exact ⟨i, by wr_omega, hiv⟩
   ext v
   simp only [Wram.markSet, length_markSitesStep, Set.mem_ofPred_eq, Finset.mem_coe, List.mem_toFinset]
   constructor
@@ -547,9 +547,9 @@ theorem emitSmallDiskTail_meets {w : ℕ} {p : Program} {f copyP rangeP : ℕ}
         encList (List.range S.graph.m) ++ [faceId, 0]) := by
     simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one,
       List.length_append, List.length_cons, encList, List.length_range]
-    have ha2 : cur + (S.sites.length + 1 + (S.graph.n + 1)) = cur + (S.sites.length + 1) + (S.graph.n + 1) := by omega
+    have ha2 : cur + (S.sites.length + 1 + (S.graph.n + 1)) = cur + (S.sites.length + 1) + (S.graph.n + 1) := by wr_omega
     have ha3 : cur + (S.sites.length + 1 + (S.graph.n + 1) + (S.graph.m + 1)) =
-        cur + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) := by omega
+        cur + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) := by wr_omega
     rw [ha2, ha3]; ac_rfl
   sep_apply hmerge
   sep_run
@@ -617,8 +617,8 @@ private lemma society_encode_split (a : ℕ) (S : Society) :
       Assn.list (a + 2 + S.graph.m + S.graph.m) (encList S.sites) := by
   have h1 : S.encode = S.graph.encode ++ encList S.sites := rfl
   rw [h1, Assn.list_append, Wram.list_encode_eq a S.graph, graph_encode_length]
-  have haddr : a + (2 + 2 * S.graph.m) = a + 2 + S.graph.m + S.graph.m := by omega
-  rw [haddr, show a + 1 + 1 = a + 2 by omega]
+  have haddr : a + (2 + 2 * S.graph.m) = a + 2 + S.graph.m + S.graph.m := by wr_omega
+  rw [haddr, show a + 1 + 1 = a + 2 by wr_omega]
 
 set_option maxHeartbeats 400000 in
 theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP : ℕ}
@@ -632,13 +632,13 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
   sep_enter ⟨S, r⟩ with hS hΩ3 ha hhp
   have hsz : S.size = S.graph.n + S.graph.m := rfl
   have hbud : smallDiskBudget = 1200 := rfl
-  have hw12 : 12 < 2 ^ w := by rw [hbud] at hhp; omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw12 : 12 < 2 ^ w := by rw [hbud] at hhp; wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have ha_len := society_encode_length S
   have hsplit_s := society_encode_split a S
   sep_apply hsplit_s
   have henc_sites : encList S.sites = S.sites.length :: S.sites := rfl
-  have hhp4 : hp + 4 < 2 ^ w := by rw [hbud] at hhp; omega
+  have hhp4 : hp + 4 < 2 ^ w := by rw [hbud] at hhp; wr_omega
   sep_step -- n
   subst hn
   sep_step -- m
@@ -656,7 +656,7 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
   let tailLen := (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2
   let outLen := hdrLen + tailLen
   have hout_le : 4 + S.graph.n + outLen ≤ smallDiskBudget * (S.size + 1) := by
-    dsimp only [outLen, hdrLen, tailLen]; rw [hbud, hsz]; split_ifs <;> omega
+    dsimp only [outLen, hdrLen, tailLen]; rw [hbud, hsz]; split_ifs <;> wr_omega
   have hcarve : Assn.free hp (smallDiskBudget * (S.size + 1) + r) =
       Assn.free hp 4 * Assn.free (hp + 4) S.graph.n *
       Assn.free (hp + 4 + S.graph.n) hdrLen *
@@ -665,9 +665,9 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
       Assn.free (hp + 4 + S.graph.n + outLen + r) (smallDiskBudget * (S.size + 1) - (4 + S.graph.n + outLen)) := by
     have hsum : smallDiskBudget * (S.size + 1) + r =
         4 + (S.graph.n + (hdrLen + (tailLen + (r + (smallDiskBudget * (S.size + 1) - (4 + S.graph.n + outLen)))))) := by
-      dsimp only [outLen]; omega
+      dsimp only [outLen]; wr_omega
     rw [hsum]; repeat rw [free_split_add]
-    have h1 : hp + 4 + S.graph.n + hdrLen + tailLen = hp + 4 + S.graph.n + outLen := by dsimp only [outLen]; omega
+    have h1 : hp + 4 + S.graph.n + hdrLen + tailLen = hp + 4 + S.graph.n + outLen := by dsimp only [outLen]; wr_omega
     rw [h1]; ac_rfl
   sep_apply hcarve
   have hSv : ∀ v ∈ S.sites, v < S.graph.n := hS.2.2
@@ -688,8 +688,8 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
       sep_step; sep_step; sep_step -- cur := outPtr, faceId := 4
       sep_step -- if omLen < 3
       · -- `omLen = 2`
-        have hlt2 : S.sites.length ≤ 2 := by omega
-        have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; omega
+        have hlt2 : S.sites.length ≤ 2 := by wr_omega
+        have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
         rw [hhdr]
         sep_step from (S.sites[0] + 1, S.sites[1] + 1) -- map2P
         sep_apply (show (a + 2 + S.graph.m + S.graph.m ↦ S.sites.length) *
@@ -705,10 +705,10 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
           have h1' : labCode S.sites[1]? = S.sites[1] + 1 := by rw [List.getElem?_eq_getElem hcond_1]; rfl
           rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
         have hRlen : (smallDiskRendition S).encode.length = outLen := by
-          rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; omega
+          rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
         have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
             (smallDiskRendition S).encode.length := by
-          dsimp only [outLen, tailLen] at hRlen; omega
+          dsimp only [outLen, tailLen] at hRlen; wr_omega
         sep_apply hsplit_s.symm
         sep_apply (show Assn.list outPtr (smallMapPrefixLe2 (S.sites[0] + 1) (S.sites[1] + 1)) *
             Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
@@ -719,16 +719,16 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
         rw [hdiff]
         sep_run
         simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by omega
-        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by omega
+        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
+        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
         rw [h1, h2]; simp only [Assn.block_zero, mul_one]
         sep_entail
-        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; omega
+        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
       · -- `omLen = 3`
-        have h3 : S.sites.length = 3 := by omega
-        have h2lt : 2 < S.sites.length := by omega
+        have h3 : S.sites.length = 3 := by wr_omega
+        have h2lt : 2 < S.sites.length := by wr_omega
         have h2v : S.sites[2]'h2lt < S.graph.n := hlt_n 2 h2lt
-        have hhdr : hdrLen = 51 := by dsimp only [hdrLen]; rw [ite_eq_right_iff]; omega
+        have hhdr : hdrLen = 51 := by dsimp only [hdrLen]; rw [ite_eq_right_iff]; wr_omega
         rw [hhdr]
         sep_step; sep_step; sep_step -- re-assoc + l2 + re-assoc
         sep_step from (S.sites[0] + 1, S.sites[1] + 1, S.sites[2] + 1) -- map3P
@@ -747,10 +747,10 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
           have h2' : labCode S.sites[2]? = S.sites[2] + 1 := by rw [List.getElem?_eq_getElem h2lt]; rfl
           rw [h0', h1', h2']; simp [smallMapPrefixEq3, List.append_assoc]
         have hRlen : (smallDiskRendition S).encode.length = outLen := by
-          rw [hRenc]; simp [smallMapPrefixEq3, encList, outLen, tailLen, hhdr]; omega
+          rw [hRenc]; simp [smallMapPrefixEq3, encList, outLen, tailLen, hhdr]; wr_omega
         have hdiff : outPtr + 51 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
             (smallDiskRendition S).encode.length := by
-          dsimp only [outLen, tailLen] at hRlen; omega
+          dsimp only [outLen, tailLen] at hRlen; wr_omega
         sep_apply hsplit_s.symm
         sep_apply (show Assn.list outPtr (smallMapPrefixEq3 (S.sites[0] + 1) (S.sites[1] + 1) (S.sites[2] + 1)) *
             Assn.list (outPtr + 51) (encList S.sites ++ encList (List.range S.graph.n) ++
@@ -761,14 +761,14 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
         rw [hdiff]
         sep_run
         simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by omega
-        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by omega
+        have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
+        have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
         rw [h1, h2]; simp only [Assn.block_zero, mul_one]
         sep_entail
-        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; omega
+        simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
     · -- `omLen = 1`
-      have hlt2 : S.sites.length ≤ 2 := by omega
-      have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; omega
+      have hlt2 : S.sites.length ≤ 2 := by wr_omega
+      have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
       rw [hhdr]
       sep_step; sep_step; sep_step -- skip, cur := outPtr, faceId := 4
       sep_step -- if omLen < 3 (prunes else)
@@ -783,13 +783,13 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
             encList (List.range S.graph.m) ++ [4, 0]) := by
         rw [smallDiskRendition_encode_le2 hlt2]
         have h0' : labCode S.sites[0]? = S.sites[0] + 1 := by rw [List.getElem?_eq_getElem hcond]; rfl
-        have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by omega)]; rfl
+        have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
         rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
       have hRlen : (smallDiskRendition S).encode.length = outLen := by
-        rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; omega
+        rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
       have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
           (smallDiskRendition S).encode.length := by
-        dsimp only [outLen, tailLen] at hRlen; omega
+        dsimp only [outLen, tailLen] at hRlen; wr_omega
       sep_apply hsplit_s.symm
       sep_apply (show Assn.list outPtr (smallMapPrefixLe2 (S.sites[0] + 1) 0) *
           Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
@@ -800,14 +800,14 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
       rw [hdiff]
       sep_run
       simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-      have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by omega
-      have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by omega
+      have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
+      have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
       rw [h1, h2]; simp only [Assn.block_zero, mul_one]
       sep_entail
-      simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; omega
+      simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
   · -- `omLen = 0`
-    have hlt2 : S.sites.length ≤ 2 := by omega
-    have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; omega
+    have hlt2 : S.sites.length ≤ 2 := by wr_omega
+    have hhdr : hdrLen = 35 := by dsimp only [hdrLen]; rw [ite_eq_left_iff]; wr_omega
     rw [hhdr]
     sep_step; sep_step -- skip, l1 := 0
     sep_step -- if 1 < omLen (prunes then)
@@ -823,14 +823,14 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
         (encList S.sites ++ encList (List.range S.graph.n) ++
           encList (List.range S.graph.m) ++ [4, 0]) := by
       rw [smallDiskRendition_encode_le2 hlt2]
-      have h0' : labCode S.sites[0]? = 0 := by rw [List.getElem?_eq_none (by omega)]; rfl
-      have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by omega)]; rfl
+      have h0' : labCode S.sites[0]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
+      have h1' : labCode S.sites[1]? = 0 := by rw [List.getElem?_eq_none (by wr_omega)]; rfl
       rw [h0', h1']; simp [smallMapPrefixLe2, List.append_assoc]
     have hRlen : (smallDiskRendition S).encode.length = outLen := by
-      rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; omega
+      rw [hRenc]; simp [smallMapPrefixLe2, encList, outLen, tailLen, hhdr]; wr_omega
     have hdiff : outPtr + 35 + (S.sites.length + 1) + (S.graph.n + 1) + (S.graph.m + 1) + 2 - outPtr =
         (smallDiskRendition S).encode.length := by
-      dsimp only [outLen, tailLen] at hRlen; omega
+      dsimp only [outLen, tailLen] at hRlen; wr_omega
     sep_apply hsplit_s.symm
     sep_apply (show Assn.list outPtr (smallMapPrefixLe2 0 0) *
         Assn.list (outPtr + 35) (encList S.sites ++ encList (List.range S.graph.n) ++
@@ -841,11 +841,11 @@ theorem emitSmallDisk_meets {w : ℕ} {p : Program} {f markP map2P map3P tailP :
     rw [hdiff]
     sep_run
     simp only [Nat.sub_self, Assn.block_zero, hml, one_mul]
-    have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by omega
-    have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by omega
+    have h1 : outPtr - (hp + 4 + S.graph.n) = 0 := by wr_omega
+    have h2 : hpEnd - (outPtr + (smallDiskRendition S).encode.length) = 0 := by wr_omega
     rw [h1, h2]; simp only [Assn.block_zero, mul_one]
     sep_entail
-    simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; omega
+    simp only [smallDiskBudget, Society.size, Graph.size] at *; push_cast; wr_omega
 
 /-! ## Section 3: Auxiliary raw test-graph emitter (`H_raw` → `simpleShadow` → `H_test`) -/
 
@@ -877,7 +877,7 @@ theorem compPortEdgesPrefix_length_le (N : ℕ → List ℕ) (embR : List ℕ) (
     simp only [compPortEdgesPrefix, List.range_succ, List.flatMap_append, List.flatMap_singleton,
       List.length_append] at ih ⊢
     have := compPortEdgesOne_length_le N embR k
-    omega
+    wr_omega
 
 /-- Boundary cycle edges `(embR[Ω[i]], embR[Ω[(i + 1) % |Ω|]])` and hub spokes `(nB, embR[Ω[i]])`.
 -/
@@ -894,7 +894,7 @@ theorem length_rimAndSpokeEdgesPrefix (Ω : List ℕ) (embR : List ℕ) (nB r : 
   | succ k ih =>
     simp only [rimAndSpokeEdgesPrefix, List.range_succ, List.flatMap_append, List.flatMap_singleton,
       List.length_append, List.length_cons, List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 /-- Full raw multigraph `H_raw` on `nB + 1` vertices (`0..nB-1` for `B`, `nB` for the outer hub). -/
 def diskTestRawGraph (C_B : Graph) (numC : ℕ) (N : ℕ → List ℕ) (embR : List ℕ)
@@ -969,7 +969,7 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
         (hComp.2.2.2.2.1 w hw_lt hwB u hu_lt huB).mp (hLw.trans hLu.symm), hadj⟩
     have hcard := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1] at hcard
-    have := hB.2.2.1 w hw_lt hwB; omega
+    have := hB.2.2.1 w hw_lt hwB; wr_omega
   have hcomp_in_B : ∀ c < numC, ∀ p ∈ N c, p ∈ B := fun c hc p hp =>
     (((hComp.2.2.2.2.2.2.2 c hc).2 p).mp hp).2.1
   have hH_raw_valid : H_raw.IsValid := by
@@ -987,12 +987,12 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
       unfold compPortEdgesOne at hce; dsimp only at hce
       split_ifs at hce with h2 h3
       · simp only [List.mem_singleton] at hce; subst hce
-        exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 1 (by omega))⟩
+        exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 1 (by wr_omega))⟩
       · simp only [List.mem_cons, List.not_mem_nil, or_false] at hce
         rcases hce with rfl | rfl | rfl
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 1 (by omega))⟩
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by omega)), Nat.lt_succ_of_lt (hgetB 2 (by omega))⟩
-        · exact ⟨Nat.lt_succ_of_lt (hgetB 1 (by omega)), Nat.lt_succ_of_lt (hgetB 2 (by omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 1 (by wr_omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 0 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 2 (by wr_omega))⟩
+        · exact ⟨Nat.lt_succ_of_lt (hgetB 1 (by wr_omega)), Nat.lt_succ_of_lt (hgetB 2 (by wr_omega))⟩
       · simp at hce
     · simp only [rimAndSpokeEdgesPrefix, List.mem_flatMap, List.mem_range, List.mem_cons,
         List.not_mem_nil, or_false] at he
@@ -1001,7 +1001,7 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
           hB.1 (List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi))
         have hv : S.sites.getD ((i + 1) % S.sites.length) 0 ∈ B :=
           hB.1 (List.mem_toFinset.mpr (by
-            rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]; exact List.getElem_mem _))
+            rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]; exact List.getElem_mem _))
         exact ⟨Nat.lt_succ_of_lt (hvOld_vNew _ hu).1, Nat.lt_succ_of_lt (hvOld_vNew _ hv).1⟩
       · have hu : S.sites.getD i 0 ∈ B :=
           hB.1 (List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi))
@@ -1034,17 +1034,17 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
           · simp only [List.mem_singleton] at hce
             rw [hce] at hjoins
             rcases hjoins with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact ⟨hmemN 0 (by omega), hmemN 1 (by omega)⟩
-            · exact ⟨hmemN 1 (by omega), hmemN 0 (by omega)⟩
+            · exact ⟨hmemN 0 (by wr_omega), hmemN 1 (by wr_omega)⟩
+            · exact ⟨hmemN 1 (by wr_omega), hmemN 0 (by wr_omega)⟩
           · simp only [List.mem_cons, List.not_mem_nil, or_false] at hce
             rcases hce with hce | hce | hce <;> rw [hce] at hjoins <;>
               (rcases hjoins with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
-            · exact ⟨hmemN 0 (by omega), hmemN 1 (by omega)⟩
-            · exact ⟨hmemN 1 (by omega), hmemN 0 (by omega)⟩
-            · exact ⟨hmemN 0 (by omega), hmemN 2 (by omega)⟩
-            · exact ⟨hmemN 2 (by omega), hmemN 0 (by omega)⟩
-            · exact ⟨hmemN 1 (by omega), hmemN 2 (by omega)⟩
-            · exact ⟨hmemN 2 (by omega), hmemN 1 (by omega)⟩
+            · exact ⟨hmemN 0 (by wr_omega), hmemN 1 (by wr_omega)⟩
+            · exact ⟨hmemN 1 (by wr_omega), hmemN 0 (by wr_omega)⟩
+            · exact ⟨hmemN 0 (by wr_omega), hmemN 2 (by wr_omega)⟩
+            · exact ⟨hmemN 2 (by wr_omega), hmemN 0 (by wr_omega)⟩
+            · exact ⟨hmemN 1 (by wr_omega), hmemN 2 (by wr_omega)⟩
+            · exact ⟨hmemN 2 (by wr_omega), hmemN 1 (by wr_omega)⟩
           · simp at hce
         obtain ⟨_, _, x, hx_lt, hxB, hLx, hadj_x⟩ := ((hComp.2.2.2.2.2.2.2 c hc).2 (vOld u)).mp hboth.1
         obtain ⟨_, _, y, hy_lt, hyB, hLy, hadj_y⟩ := ((hComp.2.2.2.2.2.2.2 c hc).2 (vOld v)).mp hboth.2
@@ -1060,24 +1060,24 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
         · rw [hEq] at hjoins
           have hsi : S.sites.getD i 0 = S.sites[i]'hi := List.getD_eq_getElem _ _ hi
           have hsn : S.sites.getD ((i + 1) % S.sites.length) 0 =
-              S.sites[(i + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) :=
-            List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))
+              S.sites[(i + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) :=
+            List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))
           have hbi : S.sites[i]'hi ∈ B := hB.1 (List.mem_toFinset.mpr (List.getElem_mem hi))
-          have hbn : S.sites[(i + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) ∈ B :=
+          have hbn : S.sites[(i + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) ∈ B :=
             hB.1 (List.mem_toFinset.mpr (List.getElem_mem _))
           refine ⟨⟨i, hi⟩, ?_⟩
           rcases hjoins with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
           · left; exact ⟨by rw [hsi]; exact (hvOld_vNew _ hbi).2, by rw [hsn]; exact (hvOld_vNew _ hbn).2⟩
           · right; exact ⟨by rw [hsn]; exact (hvOld_vNew _ hbn).2, by rw [hsi]; exact (hvOld_vNew _ hbi).2⟩
         · rw [hEq] at hjoins
-          rcases hjoins with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+          rcases hjoins with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
     · rintro (htor | hcon)
       · have hne : u ≠ v := fun hEq => htor.1 (congrArg vOld hEq)
         rcases htor.2.2.2 with hadj | ⟨x, ⟨hx_lt, hxB⟩, y, ⟨hy_lt, hyB⟩, hreach, hadj_x, hadj_y⟩
         · have hCB := (Wram.inducedGraph_adj_iff (hG := hS.1) (MU := M_B) (i := u) (j := v) hu hv).mpr hadj
           obtain ⟨_, e, he_mem, hjoins⟩ := hCB
           exact ⟨hne, e, by simp only [diskTestRawGraph, List.mem_append]; left; left; exact he_mem, hjoins⟩
-        · set c := L.getD x 0
+        · wr_set c := L.getD x 0
           have hc : c < numC := hComp.2.2.2.1 x hx_lt hxB
           have hLy : L.getD y 0 = c := ((hComp.2.2.2.2.1 x hx_lt hxB y hy_lt hyB).mpr hreach).symm
           have huN : vOld u ∈ N c := ((hComp.2.2.2.2.2.2.2 c hc).2 (vOld u)).mpr
@@ -1098,17 +1098,17 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
             have hgu' : (N c).getD iu 0 = vOld u := by rw [List.getD_eq_getElem _ _ hiu]; exact hgu
             have hgv' : (N c).getD iv 0 = vOld v := by rw [List.getD_eq_getElem _ _ hiv]; exact hgv
             unfold compPortEdgesOne
-            have hlen_ge : 2 ≤ (N c).length := by omega
-            have hcase : (N c).length = 2 ∨ (N c).length = 3 := by omega
+            have hlen_ge : 2 ≤ (N c).length := by wr_omega
+            have hcase : (N c).length = 2 ∨ (N c).length = 3 := by wr_omega
             rcases hcase with h2 | h3
             · simp only [h2, ↓reduceIte, List.mem_singleton]
-              have h01 : (iu = 0 ∧ iv = 1) ∨ (iu = 1 ∧ iv = 0) := by omega
+              have h01 : (iu = 0 ∧ iv = 1) ∨ (iu = 1 ∧ iv = 0) := by wr_omega
               rcases h01 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · left; rw [hconv 0 hiu hgu', hconv' 1 hiv hgv']
               · right; rw [hconv' 0 hiv hgv', hconv 1 hiu hgu']
             · simp only [h3, show (3 : ℕ) ≠ 2 by decide, ↓reduceIte, List.mem_cons, List.not_mem_nil, or_false]
-              have hiu3 : iu < 3 := by omega
-              have hiv3 : iv < 3 := by omega
+              have hiu3 : iu < 3 := by wr_omega
+              have hiv3 : iv < 3 := by wr_omega
               interval_cases iu <;> interval_cases iv
               · exact absurd rfl hiuv
               · left; left; rw [hconv 0 hiu hgu', hconv' 1 hiv hgv']
@@ -1124,34 +1124,34 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
           · exact ⟨hne, (v, u), (by simp only [diskTestRawGraph, List.mem_append]; left; right; exact List.mem_flatMap.mpr ⟨c, List.mem_range.mpr hc, h1⟩), Or.inr ⟨rfl, rfl⟩⟩
       · obtain ⟨i, h1 | h2⟩ := hcon
         · have hne : u ≠ v := fun hEq => by
-            have hsite_eq : S.sites[i] = S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) := by
+            have hsite_eq : S.sites[i] = S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) := by
               rw [← h1.1, ← h1.2, hEq]
             have hidx := (List.Nodup.getElem_inj_iff hS.2.1).mp hsite_eq
             by_cases hlt : i.1 + 1 < S.sites.length
-            · rw [Nat.mod_eq_of_lt hlt] at hidx; omega
-            · rw [show i.1 + 1 = S.sites.length by omega, Nat.mod_self] at hidx; omega
+            · rw [Nat.mod_eq_of_lt hlt] at hidx; wr_omega
+            · rw [show i.1 + 1 = S.sites.length by wr_omega, Nat.mod_self] at hidx; wr_omega
           have he_mem : (u, v) ∈ H_raw.edges := by
             simp only [H_raw, diskTestRawGraph, List.mem_append]; right
             refine List.mem_flatMap.mpr ⟨i.1, List.mem_range.mpr i.2, ?_⟩
-            rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]
+            rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]
             have h1a : S.sites[i.1]'i.2 = vOld u := h1.1.symm
-            have h1b : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) = vOld v := h1.2.symm
+            have h1b : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) = vOld v := h1.2.symm
             rw [h1a, h1b]
             change (u, v) ∈ [(vNew (vOld u), vNew (vOld v)), (C_B.n, vNew (vOld u))]
             rw [hvNew_vOld u hu, hvNew_vOld v hv]; simp
           exact ⟨hne, (u, v), he_mem, Or.inl ⟨rfl, rfl⟩⟩
         · have hne : u ≠ v := fun hEq => by
-            have hsite_eq : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) = S.sites[i] := by
+            have hsite_eq : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) = S.sites[i] := by
               rw [← h2.1, ← h2.2, hEq]
             have hidx := (List.Nodup.getElem_inj_iff hS.2.1).mp hsite_eq
             by_cases hlt : i.1 + 1 < S.sites.length
-            · rw [Nat.mod_eq_of_lt hlt] at hidx; omega
-            · rw [show i.1 + 1 = S.sites.length by omega, Nat.mod_self] at hidx; omega
+            · rw [Nat.mod_eq_of_lt hlt] at hidx; wr_omega
+            · rw [show i.1 + 1 = S.sites.length by wr_omega, Nat.mod_self] at hidx; wr_omega
           have he_mem : (v, u) ∈ H_raw.edges := by
             simp only [H_raw, diskTestRawGraph, List.mem_append]; right
             refine List.mem_flatMap.mpr ⟨i.1, List.mem_range.mpr i.2, ?_⟩
-            rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]
-            have h2a : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by omega)) = vOld u := h2.1.symm
+            rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]
+            have h2a : S.sites[(i.1 + 1) % S.sites.length]'(Nat.mod_lt _ (by wr_omega)) = vOld u := h2.1.symm
             have h2b : S.sites[i.1]'i.2 = vOld v := h2.2.symm
             rw [h2a, h2b]
             change (v, u) ∈ [(vNew (vOld v), vNew (vOld u)), (C_B.n, vNew (vOld v))]
@@ -1165,7 +1165,7 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
       simp only [diskTestRawGraph, List.mem_append] at hmem
       rcases hmem with (hmem | hmem) | hmem
       · have hlt := Wram.inducedGraph_isValid hS.1 M_B _ hmem
-        rcases hjoins with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+        rcases hjoins with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
       · simp only [compPortEdgesPrefix, List.mem_flatMap, List.mem_range] at hmem
         obtain ⟨c, hc, hce⟩ := hmem
         have hgetB : ∀ k < (N c).length, embR.getD ((N c).getD k 0) 0 < C_B.n := fun k hk => by
@@ -1174,17 +1174,17 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
         unfold compPortEdgesOne at hce; dsimp only at hce
         split_ifs at hce with h2 h3
         · simp only [List.mem_singleton] at hce; rw [hce] at hjoins
-          have h0 : embR.getD ((N c).getD 0 0) 0 < C_B.n := hgetB 0 (by omega)
-          have h1 : embR.getD ((N c).getD 1 0) 0 < C_B.n := hgetB 1 (by omega)
+          have h0 : embR.getD ((N c).getD 0 0) 0 < C_B.n := hgetB 0 (by wr_omega)
+          have h1 : embR.getD ((N c).getD 1 0) 0 < C_B.n := hgetB 1 (by wr_omega)
           dsimp only [embR, C_B] at h0 h1 hjoins
-          rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> omega
+          rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> wr_omega
         · simp only [List.mem_cons, List.not_mem_nil, or_false] at hce
-          have h0 : embR.getD ((N c).getD 0 0) 0 < C_B.n := hgetB 0 (by omega)
-          have h1 : embR.getD ((N c).getD 1 0) 0 < C_B.n := hgetB 1 (by omega)
-          have h2' : embR.getD ((N c).getD 2 0) 0 < C_B.n := hgetB 2 (by omega)
+          have h0 : embR.getD ((N c).getD 0 0) 0 < C_B.n := hgetB 0 (by wr_omega)
+          have h1 : embR.getD ((N c).getD 1 0) 0 < C_B.n := hgetB 1 (by wr_omega)
+          have h2' : embR.getD ((N c).getD 2 0) 0 < C_B.n := hgetB 2 (by wr_omega)
           dsimp only [embR, C_B] at h0 h1 h2' hce hjoins
           rcases hce with hce | hce | hce <;> rw [hce] at hjoins <;>
-            (rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> omega)
+            (rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> wr_omega)
         · simp at hce
       · simp only [rimAndSpokeEdgesPrefix, List.mem_flatMap, List.mem_range, List.mem_cons,
           List.not_mem_nil, or_false] at hmem
@@ -1194,18 +1194,18 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
             hB.1 (List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi))
           have hbn : S.sites.getD ((i + 1) % S.sites.length) 0 ∈ B :=
             hB.1 (List.mem_toFinset.mpr (by
-              rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by omega))]; exact List.getElem_mem _))
+              rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ (by wr_omega))]; exact List.getElem_mem _))
           have h0 : embR.getD (S.sites.getD i 0) 0 < C_B.n := (hvOld_vNew _ hbi).1
           have h1 : embR.getD (S.sites.getD ((i + 1) % S.sites.length) 0) 0 < C_B.n := (hvOld_vNew _ hbn).1
           dsimp only [embR, C_B] at h0 h1 hjoins
-          rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> omega
+          rcases hjoins with ⟨ha, _⟩ | ⟨_, hb⟩ <;> wr_omega
         · rw [hEq] at hjoins
           have hsi : S.sites.getD i 0 ∈ S.sites := by
             rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi
           have hbi : S.sites.getD i 0 ∈ B := hB.1 (List.mem_toFinset.mpr hsi)
           rcases hjoins with ⟨_, rfl⟩ | ⟨h1, _⟩
           · rw [(hvOld_vNew _ hbi).2]; exact hsi
-          · omega
+          · wr_omega
     · intro hmem
       obtain ⟨i, hi, hget⟩ := List.mem_iff_getElem.mp hmem
       have he_mem : (C_B.n, u) ∈ H_raw.edges := by
@@ -1214,7 +1214,7 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
         rw [List.getD_eq_getElem _ _ hi, hget]
         change (C_B.n, u) ∈ [_, (C_B.n, vNew (vOld u))]
         rw [hvNew_vOld u hu]; simp
-      exact ⟨by omega, (C_B.n, u), he_mem, Or.inl ⟨rfl, rfl⟩⟩
+      exact ⟨by wr_omega, (C_B.n, u), he_mem, Or.inl ⟨rfl, rfl⟩⟩
   refine ⟨hSh.2.1, hSh.1, hvOld_mem, hvNew_vOld, hvOld_vNew, fun i j => ?_⟩
   have hlt_of_adj : ∀ a b, H_test.adj.Adj a b → a < C_B.n + 1 ∧ b < C_B.n + 1 := by
     intro a b hab
@@ -1230,13 +1230,13 @@ theorem diskTestRaw_shadow_isDiskTestGraph {S : Society} (hS : S.IsValid)
     by_cases hi' : i < C_B.n
     · by_cases hj' : j < C_B.n
       · exact Or.inl ⟨hi', hj', (hadj_in i hi' j hj').mp hij⟩
-      · have hjEq : j = C_B.n := by omega
+      · have hjEq : j = C_B.n := by wr_omega
         subst hjEq
         exact Or.inr (Or.inr ⟨rfl, hi', (hadj_hub i hi').mp hij.symm⟩)
-    · have hiEq : i = C_B.n := by omega
+    · have hiEq : i = C_B.n := by wr_omega
       subst hiEq
       have hj' : j < C_B.n := by
-        have hne := hij.ne; omega
+        have hne := hij.ne; wr_omega
       exact Or.inr (Or.inl ⟨rfl, hj', (hadj_hub j hj').mp hij⟩)
   · rintro (⟨hi, hj, h⟩ | ⟨rfl, hj, h⟩ | ⟨rfl, hi, h⟩)
     · exact (hadj_in i hi j hj).mpr h
@@ -1303,17 +1303,17 @@ private lemma padList_set_six {cap : ℕ} {es : List (ℕ × ℕ)} (h : es.lengt
       (es.length + es.length + 3) c).set (es.length + es.length + 4) b).set
       (es.length + es.length + 5) c =
     Wram.padList (cap + cap) (edgeCells (es ++ [(a, b), (a, c), (b, c)])) := by
-  have h1 := padList_set_two'' (cap := cap) (es := es) (by omega) a b
-  have h2 := padList_set_two'' (cap := cap) (es := es ++ [(a, b)]) (by simp; omega) a c
-  have h3 := padList_set_two'' (cap := cap) (es := es ++ [(a, b), (a, c)]) (by simp; omega) b c
+  have h1 := padList_set_two'' (cap := cap) (es := es) (by wr_omega) a b
+  have h2 := padList_set_two'' (cap := cap) (es := es ++ [(a, b)]) (by simp; wr_omega) a c
+  have h3 := padList_set_two'' (cap := cap) (es := es ++ [(a, b), (a, c)]) (by simp; wr_omega) b c
   simp only [List.length_append, List.length_cons, List.length_nil] at h2 h3
   rw [h1,
-    show es.length + es.length + 2 = (es.length + 1) + (es.length + 1) by omega,
-    show es.length + es.length + 3 = (es.length + 1) + (es.length + 1) + 1 by omega, h2]
+    show es.length + es.length + 2 = (es.length + 1) + (es.length + 1) by wr_omega,
+    show es.length + es.length + 3 = (es.length + 1) + (es.length + 1) + 1 by wr_omega, h2]
   have hcat : es ++ [(a, b)] ++ [(a, c)] = es ++ [(a, b), (a, c)] := by simp
   rw [hcat,
-    show es.length + es.length + 4 = (es.length + 2) + (es.length + 2) by omega,
-    show es.length + es.length + 5 = (es.length + 2) + (es.length + 2) + 1 by omega, h3]
+    show es.length + es.length + 4 = (es.length + 2) + (es.length + 2) by wr_omega,
+    show es.length + es.length + 5 = (es.length + 2) + (es.length + 2) + 1 by wr_omega, h3]
   simp [List.append_assoc]
 
 theorem emitCompPortPairs_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -1334,12 +1334,12 @@ theorem emitCompPortPairs_meets {w : ℕ} {p : Program} {f : ℕ}
        Assn.list dst (Wram.padList (cap + cap) (edgeCells (compPortEdgesPrefix N embR c)))]⟩
   · have hle_c := compPortEdgesPrefix_length_le N embR c
     have hpad_len : (Wram.padList (cap + cap) (edgeCells (compPortEdgesPrefix N embR c))).length = cap + cap :=
-      Wram.length_padList (by rw [length_edgeCells]; omega)
-    have hO0 : (offsets numC N)[c]'(by omega) = start N c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets numC N)[c + 1]'(by omega) = start N c + (N c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hmono := start_mono N (show c + 1 ≤ numC by omega)
+      Wram.length_padList (by rw [length_edgeCells]; wr_omega)
+    have hO0 : (offsets numC N)[c]'(by wr_omega) = start N c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets numC N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hmono := start_mono N (show c + 1 ≤ numC by wr_omega)
     have hsucc := start_succ N c
     have hstep_eq : compPortEdgesPrefix N embR (c + 1) =
         compPortEdgesPrefix N embR c ++ compPortEdgesOne N embR c := by
@@ -1351,39 +1351,39 @@ theorem emitCompPortPairs_meets {w : ℕ} {p : Program} {f : ℕ}
     have hdeg_eq : start N c + (N c).length - start N c = (N c).length := Nat.add_sub_cancel_left _ _
     rw [hdeg_eq] at hdeg; subst hdeg
     sep_step -- if deg == 2
-    · have hget0 : (targets numC N)[start N c]'(by omega) = (N c).getD 0 0 := by
-        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by omega,
-          targets_getD hhi (by omega)]
-      have hget1 : (targets numC N)[start N c + 1]'(by omega) = (N c).getD 1 0 := by
-        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
+    · have hget0 : (targets numC N)[start N c]'(by wr_omega) = (N c).getD 0 0 := by
+        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by wr_omega,
+          targets_getD hhi (by wr_omega)]
+      have hget1 : (targets numC N)[start N c + 1]'(by wr_omega) = (N c).getD 1 0 := by
+        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
       have hm0 : (N c).getD 0 0 < embR.length :=
-        hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       have hm1 : (N c).getD 1 0 < embR.length :=
-        hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       sep_step; sep_step -- u0, u1
       sep_run
       · rw [hu0, hu1, ← List.getD_eq_getElem embR 0, ← List.getD_eq_getElem embR 0,
-          hget0, hget1, padList_set_two'' (by omega), hstep_eq]; simp [compPortEdgesOne, hcond]
+          hget0, hget1, padList_set_two'' (by wr_omega), hstep_eq]; simp [compPortEdgesOne, hcond]
       · rw [hcnt, hstep_eq, List.length_append]; simp [compPortEdgesOne, hcond]
     · sep_step -- if deg == 3
-      · have hget0 : (targets numC N)[start N c]'(by omega) = (N c).getD 0 0 := by
-          rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by omega,
-            targets_getD hhi (by omega)]
-        have hget1 : (targets numC N)[start N c + 1]'(by omega) = (N c).getD 1 0 := by
-          rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
-        have hget2 : (targets numC N)[start N c + 2]'(by omega) = (N c).getD 2 0 := by
-          rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
+      · have hget0 : (targets numC N)[start N c]'(by wr_omega) = (N c).getD 0 0 := by
+          rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by wr_omega,
+            targets_getD hhi (by wr_omega)]
+        have hget1 : (targets numC N)[start N c + 1]'(by wr_omega) = (N c).getD 1 0 := by
+          rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
+        have hget2 : (targets numC N)[start N c + 2]'(by wr_omega) = (N c).getD 2 0 := by
+          rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
         have hm0 : (N c).getD 0 0 < embR.length :=
-          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
         have hm1 : (N c).getD 1 0 < embR.length :=
-          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
         have hm2 : (N c).getD 2 0 < embR.length :=
-          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+          hN_c.2 _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
         sep_step; sep_step; sep_step -- u0, u1, u2
         sep_run
         · rw [hu0, hu1, hu2, ← List.getD_eq_getElem embR 0, ← List.getD_eq_getElem embR 0,
             ← List.getD_eq_getElem embR 0, hget0, hget1, hget2,
-            padList_set_six (by omega), hstep_eq]
+            padList_set_six (by wr_omega), hstep_eq]
           simp [compPortEdgesOne, hcond_1]
         · rw [hcnt, hstep_eq, List.length_append]; simp [compPortEdgesOne, hcond_1]
       · sep_run
@@ -1427,12 +1427,12 @@ private lemma padList_set_four {cap : ℕ} {es : List (ℕ × ℕ)} (h : es.leng
       (es.length + es.length + 1) b).set (es.length + es.length + 2) c).set
       (es.length + es.length + 3) d =
     Wram.padList (cap + cap) (edgeCells (es ++ [(a, b), (c, d)])) := by
-  have h1 := padList_set_two'' (cap := cap) (es := es) (by omega) a b
-  have h2 := padList_set_two'' (cap := cap) (es := es ++ [(a, b)]) (by simp; omega) c d
+  have h1 := padList_set_two'' (cap := cap) (es := es) (by wr_omega) a b
+  have h2 := padList_set_two'' (cap := cap) (es := es ++ [(a, b)]) (by simp; wr_omega) c d
   simp only [List.length_append, List.length_cons, List.length_nil] at h2
   rw [h1,
-    show es.length + es.length + 2 = (es.length + 1) + (es.length + 1) by omega,
-    show es.length + es.length + 3 = (es.length + 1) + (es.length + 1) + 1 by omega, h2]
+    show es.length + es.length + 2 = (es.length + 1) + (es.length + 1) by wr_omega,
+    show es.length + es.length + 3 = (es.length + 1) + (es.length + 1) + 1 by wr_omega, h2]
   simp [List.append_assoc]
 
 theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -1442,7 +1442,7 @@ theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_apply (show Assn.free dst (4 * Ω.length) =
       Assn.list dst (Wram.padList (2 * Ω.length + 2 * Ω.length)
         (edgeCells (rimAndSpokeEdgesPrefix Ω embR nB 0))) by
-    rw [show 4 * Ω.length = 2 * Ω.length + 2 * Ω.length by omega]
+    rw [show 4 * Ω.length = 2 * Ω.length + 2 * Ω.length by wr_omega]
     simp [Assn.free, Wram.padList, edgeCells, rimAndSpokeEdgesPrefix])
   sep_for fun i =>
     ⟨[omPtr, Ω.length, er, nB, dst, i, 0, 0, 0, 0], i ≤ Ω.length, 75 * (Ω.length - i) + 15,
@@ -1452,7 +1452,7 @@ theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hlen := length_rimAndSpokeEdgesPrefix Ω embR nB i
     have hpad : (Wram.padList (2 * Ω.length + 2 * Ω.length)
         (edgeCells (rimAndSpokeEdgesPrefix Ω embR nB i))).length = 2 * Ω.length + 2 * Ω.length :=
-      Wram.length_padList (by rw [length_edgeCells, hlen]; omega)
+      Wram.length_padList (by rw [length_edgeCells, hlen]; wr_omega)
     have hstep : rimAndSpokeEdgesPrefix Ω embR nB (i + 1) =
         rimAndSpokeEdgesPrefix Ω embR nB i ++
           [(embR.getD (Ω.getD i 0) 0, embR.getD (Ω.getD ((i + 1) % Ω.length) 0) 0),
@@ -1464,7 +1464,7 @@ theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- nxt
     sep_step -- if nxt == omLen
     · have hmod : (i + 1) % Ω.length = 0 := by rw [hcond, Nat.mod_self]
-      have h0lt : 0 < Ω.length := by omega
+      have h0lt : 0 < Ω.length := by wr_omega
       have hv0 : Ω[0]'h0lt < embR.length := hΩ _ (List.getElem_mem h0lt)
       have hget0 : Ω.getD 0 0 = Ω.getD ((i + 1) % Ω.length) 0 := by rw [hmod]
       sep_step; sep_step -- nxt := 0; v
@@ -1472,15 +1472,15 @@ theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- p
       sep_run
       have hset := padList_set_four (cap := 2 * Ω.length) (es := rimAndSpokeEdgesPrefix Ω embR nB i)
-        (by rw [hlen]; omega) (embR.getD (Ω.getD i 0) 0)
+        (by rw [hlen]; wr_omega) (embR.getD (Ω.getD i 0) 0)
         (embR.getD (Ω.getD ((i + 1) % Ω.length) 0) 0) nB (embR.getD (Ω.getD i 0) 0)
       rw [hlen] at hset
-      rw [show p_1 - dst = 2 * i + 2 * i by omega,
-        show p_1 + 1 - dst = 2 * i + 2 * i + 1 by omega,
-        show p_1 + 2 - dst = 2 * i + 2 * i + 2 by omega,
-        show p_1 + 3 - dst = 2 * i + 2 * i + 3 by omega]
+      rw [show p_1 - dst = 2 * i + 2 * i by wr_omega,
+        show p_1 + 1 - dst = 2 * i + 2 * i + 1 by wr_omega,
+        show p_1 + 2 - dst = 2 * i + 2 * i + 2 by wr_omega,
+        show p_1 + 3 - dst = 2 * i + 2 * i + 3 by wr_omega]
       rw [← hstep] at hset; exact hset
-    · have hlt : i + 1 < Ω.length := by omega
+    · have hlt : i + 1 < Ω.length := by wr_omega
       have hmod : (i + 1) % Ω.length = i + 1 := Nat.mod_eq_of_lt hlt
       have hv1 : Ω[i + 1]'hlt < embR.length := hΩ _ (List.getElem_mem hlt)
       have hget1 : Ω.getD (i + 1) 0 = Ω.getD ((i + 1) % Ω.length) 0 := by rw [hmod]
@@ -1489,13 +1489,13 @@ theorem emitRimAndSpokes_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- p
       sep_run
       have hset := padList_set_four (cap := 2 * Ω.length) (es := rimAndSpokeEdgesPrefix Ω embR nB i)
-        (by rw [hlen]; omega) (embR.getD (Ω.getD i 0) 0)
+        (by rw [hlen]; wr_omega) (embR.getD (Ω.getD i 0) 0)
         (embR.getD (Ω.getD ((i + 1) % Ω.length) 0) 0) nB (embR.getD (Ω.getD i 0) 0)
       rw [hlen] at hset
-      rw [show p_1 - dst = 2 * i + 2 * i by omega,
-        show p_1 + 1 - dst = 2 * i + 2 * i + 1 by omega,
-        show p_1 + 2 - dst = 2 * i + 2 * i + 2 by omega,
-        show p_1 + 3 - dst = 2 * i + 2 * i + 3 by omega]
+      rw [show p_1 - dst = 2 * i + 2 * i by wr_omega,
+        show p_1 + 1 - dst = 2 * i + 2 * i + 1 by wr_omega,
+        show p_1 + 2 - dst = 2 * i + 2 * i + 2 by wr_omega,
+        show p_1 + 3 - dst = 2 * i + 2 * i + 3 by wr_omega]
       rw [← hstep] at hset; exact hset
   · have hfull : Wram.padList (2 * Ω.length + 2 * Ω.length)
         (edgeCells (rimAndSpokeEdgesPrefix Ω embR nB Ω.length)) =

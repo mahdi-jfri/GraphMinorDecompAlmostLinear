@@ -171,8 +171,8 @@ private lemma lhGraph_encode_length (G : Graph) :
     induction G.edges with
     | nil => simp
     | cons _ _ ih => simp only [List.flatMap_cons, List.length_append, List.length_cons,
-        List.length_nil] at ih ⊢; omega
-  omega
+        List.length_nil] at ih ⊢; wr_omega
+  wr_omega
 
 private theorem lhRunRect_sz0_ge {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (hBF0 : BandStripFacts (lhRunRectInput idx st 0))
@@ -186,7 +186,7 @@ private theorem lhRunRect_sz0_ge {idx : Lemma107Idx} {st : LetterHandleStripOut}
   have hpart : st.part 0 = st.st₁ := rfl
   dsimp only [bandStripRectSize, lhRunRectSz0, lhRunRectInput]
   rw [hpart]
-  omega
+  wr_omega
 
 private noncomputable def lhRunRectCropTabsRest (idx : Lemma107Idx) (pt : LhRunCropPtrs) : Assn :=
   let cr := letterHandleCropDet idx
@@ -286,11 +286,11 @@ private theorem lhRunRect_list52_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48, a49, a50, a51]
     ∃ (_ : L.length = 52),
-      L[4]'(by omega) = a4 ∧ L[5]'(by omega) = a5 ∧
-      L[10]'(by omega) = a10 ∧ L[11]'(by omega) = a11 ∧ L[12]'(by omega) = a12 ∧
-      L[15]'(by omega) = a15 ∧ L[35]'(by omega) = a35 ∧
-      L[41]'(by omega) = a41 ∧ L[42]'(by omega) = a42 ∧
-      L[45]'(by omega) = a45 ∧ L[46]'(by omega) = a46 :=
+      L[4]'(by wr_omega) = a4 ∧ L[5]'(by wr_omega) = a5 ∧
+      L[10]'(by wr_omega) = a10 ∧ L[11]'(by wr_omega) = a11 ∧ L[12]'(by wr_omega) = a12 ∧
+      L[15]'(by wr_omega) = a15 ∧ L[35]'(by wr_omega) = a35 ∧
+      L[41]'(by wr_omega) = a41 ∧ L[42]'(by wr_omega) = a42 ∧
+      L[45]'(by wr_omega) = a45 ∧ L[46]'(by wr_omega) = a46 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 private theorem lhRunRect_cropDesc_slots (idx : Lemma107Idx) (pt : LhRunCropPtrs) :
@@ -298,13 +298,13 @@ private theorem lhRunRect_cropDesc_slots (idx : Lemma107Idx) (pt : LhRunCropPtrs
     let rc := cr.ring
     ∃ (D : List ℕ) (_ : D.length = 52),
       D = pt.desc idx ∧
-      D[4]'(by omega) = idx.S.graph.n ∧ D[5]'(by omega) = idx.S.graph.m ∧
-      D[10]'(by omega) = rc.S_g.graph.n ∧ D[11]'(by omega) = rc.S_g.graph.m ∧
-      D[12]'(by omega) = rc.S_g.sites.length ∧
-      D[15]'(by omega) = (cr.P_crop 0).encode.length ∧
-      D[35]'(by omega) = pt.pSgG ∧
-      D[41]'(by omega) = pt.pPcropA ∧ D[42]'(by omega) = pt.pPcropB ∧
-      D[45]'(by omega) = pt.pKeptV ∧ D[46]'(by omega) = pt.pKeptE := by
+      D[4]'(by wr_omega) = idx.S.graph.n ∧ D[5]'(by wr_omega) = idx.S.graph.m ∧
+      D[10]'(by wr_omega) = rc.S_g.graph.n ∧ D[11]'(by wr_omega) = rc.S_g.graph.m ∧
+      D[12]'(by wr_omega) = rc.S_g.sites.length ∧
+      D[15]'(by wr_omega) = (cr.P_crop 0).encode.length ∧
+      D[35]'(by wr_omega) = pt.pSgG ∧
+      D[41]'(by wr_omega) = pt.pPcropA ∧ D[42]'(by wr_omega) = pt.pPcropB ∧
+      D[45]'(by wr_omega) = pt.pKeptV ∧ D[46]'(by wr_omega) = pt.pKeptE := by
   have hlens := lhRunStrip_ring_lens idx
   obtain ⟨hL, h4, h5, h10, h11, h12, h15, h35, h41, h42, h45, h46⟩ :=
     lhRunRect_list52_slots
@@ -332,9 +332,9 @@ private theorem lhRunRect_cropDesc_slots (idx : Lemma107Idx) (pt : LhRunCropPtrs
 private theorem lhRunRect_free_split (hp sp0 sz0 sp1 : ℕ) (hle : sp0 ≤ 2000 * sz0) :
     Assn.free hp (2000 * sz0 + sp1) ≤
       Assn.free hp sp0 * Assn.free (hp + 2000 * sz0) sp1 * Assn.gc := by
-  have h1 : 2000 * sz0 + sp1 = sp0 + ((2000 * sz0 - sp0) + sp1) := by omega
+  have h1 : 2000 * sz0 + sp1 = sp0 + ((2000 * sz0 - sp0) + sp1) := by wr_omega
   rw [h1, Assn.free_add', Assn.free_add']
-  have ha : hp + sp0 + (2000 * sz0 - sp0) = hp + 2000 * sz0 := by omega
+  have ha : hp + sp0 + (2000 * sz0 - sp0) = hp + 2000 * sz0 := by wr_omega
   rw [ha]
   have hgc : Assn.free (hp + sp0) (2000 * sz0 - sp0) ≤ Assn.gc := Assn.noDebt_free _ _
   have hstep :
@@ -415,13 +415,13 @@ private theorem lhRunRect_body {w : ℕ} {p : Program} {stripRectP : ℕ}
     (sgGP keptVP keptEP pcropAP pcropBP : ℕ)
     (mzP q1P out1P q2P out2P newHpP rPtr1 rPtr2 : ℕ)
     (D : List ℕ) (hDL : D.length = 52)
-    (hd4 : D[4]'(by omega) = x0.G.n) (hd5 : D[5]'(by omega) = x0.G.m)
-    (hd10 : D[10]'(by omega) = x0.Sg.graph.n) (hd11 : D[11]'(by omega) = x0.Sg.graph.m)
-    (hd12 : D[12]'(by omega) = x0.Sg.sites.length)
-    (hd15 : D[15]'(by omega) = x0.P_crop.encode.length)
-    (hd35 : D[35]'(by omega) = sgGP)
-    (hd41 : D[41]'(by omega) = pcropAP) (hd42 : D[42]'(by omega) = pcropBP)
-    (hd45 : D[45]'(by omega) = keptVP) (hd46 : D[46]'(by omega) = keptEP)
+    (hd4 : D[4]'(by wr_omega) = x0.G.n) (hd5 : D[5]'(by wr_omega) = x0.G.m)
+    (hd10 : D[10]'(by wr_omega) = x0.Sg.graph.n) (hd11 : D[11]'(by wr_omega) = x0.Sg.graph.m)
+    (hd12 : D[12]'(by wr_omega) = x0.Sg.sites.length)
+    (hd15 : D[15]'(by wr_omega) = x0.P_crop.encode.length)
+    (hd35 : D[35]'(by wr_omega) = sgGP)
+    (hd41 : D[41]'(by wr_omega) = pcropAP) (hd42 : D[42]'(by wr_omega) = pcropBP)
+    (hd45 : D[45]'(by wr_omega) = keptVP) (hd46 : D[46]'(by wr_omega) = keptEP)
     (hSharedN : x1.n = x0.n) (hSharedG : x1.G = x0.G) (hSharedSg : x1.Sg = x0.Sg)
     (hSharedKV : x1.keptV = x0.keptV) (hSharedKE : x1.keptE = x0.keptE) (hSharedMZ : x1.M_Z = x0.M_Z)
     (hYQ0 : x0.YQd = x0.sp.YQ) (hYQ1 : x1.YQd = x1.sp.YQ)
@@ -506,10 +506,10 @@ private theorem lhRunRect_body {w : ℕ} {p : Program} {stripRectP : ℕ}
   sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
   have hpYQ' : pYQ = out1P + 8 + x0.Sg.sites.length := hpYQ
-  have hpMV' : pMV = out1P + 8 + 2 * x0.Sg.sites.length := by omega
-  have hpME' : pME = out1P + 8 + 2 * x0.Sg.sites.length + x0.Sg.graph.n := by omega
+  have hpMV' : pMV = out1P + 8 + 2 * x0.Sg.sites.length := by wr_omega
+  have hpME' : pME = out1P + 8 + 2 * x0.Sg.sites.length + x0.Sg.graph.n := by wr_omega
   rw [hxqLen, hyqLen, hpYQ', hpMV', hpME', ← hYQ0]
-  have hHp0Fit : hp + bandStripRectSpace x0 < 2 ^ w := by dsimp only at hHpFit; omega
+  have hHp0Fit : hp + bandStripRectSpace x0 < 2 ^ w := by dsimp only at hHpFit; wr_omega
   sep_step from x0 with hpr0Desc hpr0Fit
   rw [hYQ0]
   sep_apply (lhRunRectStripFam_unfold out1P x0.Sg x0.sp rPtr1).symm
@@ -522,27 +522,27 @@ private theorem lhRunRect_body {w : ℕ} {p : Program} {stripRectP : ℕ}
   have hhpB' : hpB = hp + 2000 * (3 + 4 * x0.Sg.graph.m + 3 * x0.Sg.graph.n +
       2 * x0.P_crop.encode.length + x0.sp.XQ.length + x0.sp.YQ.length +
       x0.sp.R_st.encode.length + x0.G.n + x0.G.m + x0.n) := by
-    omega
+    wr_omega
   -- Load family 1 pointers from `pCropDesc` and `pStripDesc`
   sep_step; sep_step; sep_step
   simp only [hd42]
-  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hqOut_1 houtBuf_1
-  rw [hqOut_1, houtBuf_1]
+  simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hqOut houtBuf
+  rw [hqOut, houtBuf]
   -- Unfold family 1 strip buffer, read 3 header words, compute 4 addresses, call `stripRectP`
   sep_apply (lhRunRectStripFam_unfold out2P x0.Sg x1.sp rPtr2)
   sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
   have hpYQ2' : pYQ_1 = out2P + 8 + x1.Sg.sites.length := by rw [hSharedSg]; exact hpYQ_1
-  have hpMV2' : pMV_1 = out2P + 8 + 2 * x1.Sg.sites.length := by rw [hSharedSg]; omega
+  have hpMV2' : pMV_1 = out2P + 8 + 2 * x1.Sg.sites.length := by rw [hSharedSg]; wr_omega
   have hpME2' : pME_1 = out2P + 8 + 2 * x1.Sg.sites.length + x1.Sg.graph.n := by
-    rw [hSharedSg]; omega
+    rw [hSharedSg]; wr_omega
   rw [hxqLen, hyqLen, hpYQ2', hpMV2', hpME2', hhpB', ← hYQ1,
     ← hSharedSg, ← hSharedKV, ← hSharedKE, ← hSharedMZ]
   have hHp1Fit :
       hp + 2000 * (3 + 4 * x1.Sg.graph.m + 3 * x1.Sg.graph.n + 2 * x0.P_crop.encode.length +
         x0.sp.XQ.length + x0.sp.YQ.length + x0.sp.R_st.encode.length + x0.G.n + x0.G.m + x0.n) +
         bandStripRectSpace x1 < 2 ^ w := by
-    rw [hSharedSg]; omega
+    rw [hSharedSg]; wr_omega
   have hCall1Args :
       [sgGP, keptVP, keptEP, pcropBP, mzP, q2P,
         out2P + 8, x1.sp.XQ.length,
@@ -592,7 +592,7 @@ theorem lhRunRect_meets {w : ℕ} {p : Program} {fn stripRectP : ℕ}
   have hSz0Le : bandStripRectSpace (lhRunRectInput idx st 0) ≤ 2000 * lhRunRectSz0 idx st := by
     have h1 := lhRunRect_sz0_ge hBF0 (hBnds.1 0)
     dsimp only [bandStripRectSpace]
-    omega
+    wr_omega
   -- Extract word-size bounds from `ptCrop.Fits idx w`.
   have hDescFit : ptCrop.pDesc + 52 < 2 ^ w := hCropFit.1
   have hSgGFit : ptCrop.pSgG + (letterHandleCropDet idx).ring.S_g.graph.encode.length < 2 ^ w :=
@@ -616,7 +616,7 @@ theorem lhRunRect_meets {w : ℕ} {p : Program} {fn stripRectP : ℕ}
     have hMVl := hBF0.hMV_len
     have hMEl := hBF0.hME_len
     refine ⟨hSgGFit, hKeptVFit, hKeptEFit, hPcropAFit, hMZFit, hQ1Fit, ?_, ?_, ?_, ?_, hR1Fit⟩ <;>
-      dsimp only [lhRunRectInput, LetterHandleStripOut.part] at hBanks hMVl hMEl ⊢ <;> omega
+      dsimp only [lhRunRectInput, LetterHandleStripOut.part] at hBanks hMVl hMEl ⊢ <;> wr_omega
   have hPartFit1 :
       BandStripPartPtrs.Fits
         ⟨ptCrop.pSgG, ptCrop.pKeptV, ptCrop.pKeptE, ptCrop.pPcropB, mzOut, q2Out,
@@ -628,7 +628,7 @@ theorem lhRunRect_meets {w : ℕ} {p : Program} {fn stripRectP : ℕ}
     have hMVl := hBF1.hMV_len
     have hMEl := hBF1.hME_len
     refine ⟨hSgGFit, hKeptVFit, hKeptEFit, hPcropBFit, hMZFit, hQ2Fit, ?_, ?_, ?_, ?_, hR2Fit⟩ <;>
-      dsimp only [lhRunRectInput, LetterHandleStripOut.part] at hBanks hMVl hMEl ⊢ <;> omega
+      dsimp only [lhRunRectInput, LetterHandleStripOut.part] at hBanks hMVl hMEl ⊢ <;> wr_omega
   obtain ⟨D, hDL, hD, hd4, hd5, hd10, hd11, hd12, hd15, hd35, hd41, hd42, hd45, hd46⟩ :=
     lhRunRect_cropDesc_slots idx ptCrop
   sep_apply (lhRunRect_cropTabs_split idx ptCrop)

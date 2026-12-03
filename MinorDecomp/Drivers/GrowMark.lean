@@ -79,7 +79,7 @@ theorem markGrowCentre_meets {w : ℕ} {p : Program} {f markP : ℕ}
   have hk' : ∀ v ∈ K, v < (List.replicate n (0 : ℕ)).length := by simpa using hK
   have henc : encList K = K.length :: K := rfl
   rw [henc]
-  have hkfit : k + 1 < 2 ^ w := by simp only [henc, List.length_cons] at hfit; omega
+  have hkfit : k + 1 < 2 ^ w := by simp only [henc, List.length_cons] at hfit; wr_omega
   sep_apply Assn.list_cons k K.length K
   sep_step
   sep_step from (K, List.replicate n 0)

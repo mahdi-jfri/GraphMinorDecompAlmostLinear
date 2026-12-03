@@ -308,8 +308,8 @@ private lemma refBandA1_free_split (hp sA sR : ℕ) :
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
   have h1 : ((hp + 46) ↦ 0) = Assn.free (hp + 46) 1 := by simp [Assn.free, Assn.list]
-  rw [h1, show hp + 47 + sA = hp + 46 + (1 + sA) by omega,
-    show hp + 47 = hp + 46 + 1 by omega, hjoin, hjoin]
+  rw [h1, show hp + 47 + sA = hp + 46 + (1 + sA) by wr_omega,
+    show hp + 47 = hp + 46 + 1 by wr_omega, hjoin, hjoin]
 
 /-- Verification of `lpRunRefBandA1`. -/
 public theorem lpRunRefBandA1_meets {w : ℕ} {p : Program} {fn refAnnP refRectP : ℕ}
@@ -326,18 +326,18 @@ public theorem lpRunRefBandA1_meets {w : ℕ} {p : Program} {fn refAnnP refRectP
   dsimp only at *
   have hRefAnnF := hF.hRefAnn
   have hRefRectF := hF.hRefRect
-  set nA := cr.outerCells.length
-  set nR := rc2.rectCells.length
-  set xA : BandRefineMapInput := ⟨G, cr.M_out, cr.outerCells⟩
-  set xR : BandRefineMapInput := ⟨G, rc2.M_rect, rc2.rectCells⟩
-  set sA := bandRefineMapSpace xA
-  set sR := bandRefineMapSpace xR
+  wr_set nA := cr.outerCells.length
+  wr_set nR := rc2.rectCells.length
+  wr_set xA : BandRefineMapInput := ⟨G, cr.M_out, cr.outerCells⟩
+  wr_set xR : BandRefineMapInput := ⟨G, rc2.M_rect, rc2.rectCells⟩
+  wr_set sA := bandRefineMapSpace xA
+  wr_set sR := bandRefineMapSpace xR
   have hSpAt : lpRunRefBandSpaceAt G cr rc2 rb xP =
       28 + (19 + sA + sR + lpRunRefBandSkelSpace (lpRunRefBandSkelInputAt cr rc2 rb) +
         lpRunRefBandPasteSpace xP) + lpRunRefBandSpaceB cr rc2 := rfl
   have hsA_val : sA = 4 * cr.M_out.F + 66 * nA + G.n + G.m + 11 := rfl
   have hsR_val : sR = 4 * rc2.M_rect.F + 66 * nR + G.n + G.m + 11 := rfl
-  have hSp1 : hp_1 + 47 + sA + sR < 2 ^ w := by rw [hSpAt] at hSpaceW; omega
+  have hSp1 : hp_1 + 47 + sA + sR < 2 ^ w := by rw [hSpAt] at hSpaceW; wr_omega
   clear hSpaceW hSpAt hF
   dsimp only [lpRunRefBandA1Cost]
   sep_apply (refBandA1_free_split hp_1 sA sR)
@@ -439,6 +439,6 @@ public theorem lpRunRefBandA1_meets {w : ℕ} {p : Program} {fn refAnnP refRectP
   dsimp only [List.foldr, sA, sR, xA, xR, lpRunRefBandCropRef, lpRunRefBandRectRef,
     lpRunRefBandAnnDesc, lpRunRefBandRectRefDesc, lpRunRefBandA1Maps, lpRunRefBandA1Cells]
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

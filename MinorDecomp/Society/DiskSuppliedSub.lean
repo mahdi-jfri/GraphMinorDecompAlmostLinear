@@ -66,35 +66,35 @@ theorem diskPrepSub_meets {w : ℕ} {p : Program} {f incP indP embP : ℕ}
     Meets w p f ((diskPrepSubSpec w).withCost fun x _ => 600 * (x.1.size + 1)) := by
   sep_enter ⟨G, M_B⟩ with hG hMlen hgPtr hbuf hw4
   have _ := hw1
-  set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
+  wr_set u_inc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set u_ind := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
   obtain ⟨h2V, hh2V⟩ : ∃ x, x = buf + u_inc := ⟨_, rfl⟩
   obtain ⟨h3V, hh3V⟩ : ∃ x, x = h2V + u_ind := ⟨_, rfl⟩
   have hbuf' : buf + (13 * G.n + 12 * G.m + 9) + 4 < 2 ^ w := hbuf
   have hsp : Assn.free buf (u_inc + u_ind + G.n) =
       Assn.free buf u_inc * Assn.free h2V u_ind * Assn.free h3V G.n := by
-    rw [free_split, free_split, ← hh2V, show buf + (u_inc + u_ind) = h3V by linarith only [hh2V, hh3V]]
+    rw [free_split, free_split, ← hh2V, show buf + (u_inc + u_ind) = h3V by wr_linarith only [hh2V, hh3V]]
   sep_apply hsp; clear hsp
   apply SE.pull_free_to_tank (a := buf) (n := u_inc)
   sep_apply (show Assn.tank buf u_inc = Assn.tank buf (G.n + 1 + (G.m + G.m) + (G.m + G.m) + 0) by
     simp only [u_inc, Nat.add_zero])
-  have hinc_w : buf + G.n + 1 + (G.m + G.m) + (G.m + G.m) < 2 ^ w := by linarith only [hbuf']
+  have hinc_w : buf + G.n + 1 + (G.m + G.m) + (G.m + G.m) < 2 ^ w := by wr_linarith only [hbuf']
   sep_step from (G, 0)
-  have hh2_eq : h2 = h2V := by dsimp only [u_inc] at hh2V; linarith only [hh2, hh2V]
+  have hh2_eq : h2 = h2V := by dsimp only [u_inc] at hh2V; wr_linarith only [hh2, hh2V]
   subst hh2_eq; clear hh2 hinc_w
   sep_apply (show Assn.tank (buf + u_inc) 0 = 1 by simp [Assn.tank, Assn.free])
   apply SE.pull_free_to_tank (a := h2) (n := u_ind)
   sep_apply (show Assn.tank h2 u_ind = Assn.tank h2 (1 + 1 + (G.m + G.m) + G.n + G.m + G.n + 0) by
     simp only [u_ind, Nat.add_zero])
   have hind_w : h2 + 1 + 1 + (G.m + G.m) + G.n + G.m + G.n < 2 ^ w := by
-    dsimp only [u_inc] at hh2V; linarith only [hbuf', hh2V]
+    dsimp only [u_inc] at hh2V; wr_linarith only [hbuf', hh2V]
   sep_step from (G, M_B, 0)
-  have hh3_eq : h3 = h3V := by dsimp only [u_ind] at hh3V; linarith only [hh3, hh3V]
+  have hh3_eq : h3 = h3V := by dsimp only [u_ind] at hh3V; wr_linarith only [hh3, hh3V]
   subst hh3_eq; clear hh3 hind_w
   sep_apply (show Assn.tank (h2 + u_ind) 0 = 1 by simp [Assn.tank, Assn.free])
-  set C_B := Wram.inducedGraph G M_B
-  set origV := Wram.inducedOrigV G M_B
-  set origE := Wram.inducedOrigE G M_B
+  wr_set C_B := Wram.inducedGraph G M_B
+  wr_set origV := Wram.inducedOrigV G M_B
+  wr_set origE := Wram.inducedOrigE G M_B
   have hCBn : C_B.n = origV.length := rfl
   have hov_le : origV.length ≤ G.n := Wram.subOrigV_length_le G.n _
   have hov_lt : ∀ i < origV.length, origV.getD i 0 < G.n := fun i hi => by
@@ -109,14 +109,14 @@ theorem diskPrepSub_meets {w : ℕ} {p : Program} {f incP indP embP : ℕ}
   sep_apply (Wram.list_encode_eq h2 C_B)
   sep_step
   sep_apply (Wram.list_encode_eq h2 C_B).symm
-  have hov_w : h2 + 2 + G.m + G.m < 2 ^ w := by dsimp only [u_inc] at hh2V; linarith only [hbuf', hh2V]
+  have hov_w : h2 + 2 + G.m + G.m < 2 ^ w := by dsimp only [u_inc] at hh2V; wr_linarith only [hbuf', hh2V]
   sep_step
-  have hovP_eq : ovPtr = h2 + 1 + 1 + (G.m + G.m) := by linarith only [hovPtr]
+  have hovP_eq : ovPtr = h2 + 1 + 1 + (G.m + G.m) := by wr_linarith only [hovPtr]
   rw [hovP_eq]; clear hov_w hovP_eq
   sep_apply (show Assn.free h3 G.n = Assn.list h3 (List.replicate G.n 0) from rfl)
   sep_step from (origV, G.n)
   clear hov_lt
-  have hh4_w : h3 + G.n < 2 ^ w := by dsimp only [u_inc, u_ind] at hh2V hh3V; linarith only [hbuf', hh2V, hh3V]
+  have hh4_w : h3 + G.n < 2 ^ w := by dsimp only [u_inc, u_ind] at hh2V hh3V; wr_linarith only [hbuf', hh2V, hh3V]
   sep_step
   have hsz : G.size = G.n + G.m := rfl
   have hcost_inc : Wram.incBuildCost G.n G.m = 181 * G.m + 30 * G.n + 140 := rfl

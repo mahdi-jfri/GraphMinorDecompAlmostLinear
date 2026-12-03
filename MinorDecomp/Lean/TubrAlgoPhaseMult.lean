@@ -314,7 +314,7 @@ private lemma phaseMult_sbdSpace_le {d nV sumI sz : ℕ}
     (hd3 : 3 ≤ d) (hnV : nV ≤ sumI) (hsz : d + sumI = sz) :
     sbdSpace (2 * d + 1) (2 * d + 1) (1 + 2 * sumI) (nV + 2 * sumI) (4 * d) (1 + 4 * sumI) nV ≤
       150 * sz := by
-  unfold sbdSpace hgSpace; omega
+  unfold sbdSpace hgSpace; wr_omega
 
 /-- Arithmetic cost bound for one refined torso in `tubrPhaseMult`. -/
 private lemma phaseMult_step_cost_arith {d nV sumI sz k r stVN stAN repW : ℕ}
@@ -326,22 +326,22 @@ private lemma phaseMult_step_cost_arith {d nV sumI sz k r stVN stAN repW : ℕ}
       (60 * stVN + 60 * stAN + 160) + 30 + repW + 300 ≤
     tubrPhaseMultUnit k r * sz := by
   unfold tubrPhaseMultUnit
-  have h1 : 60 * k * k * d ≤ 60 * k * k * sz := Nat.mul_le_mul_left _ (by omega)
+  have h1 : 60 * k * k * d ≤ 60 * k * k * sz := Nat.mul_le_mul_left _ (by wr_omega)
   have h2 : 340 * k * d + 90 * k * nV + 330 * k ≤ 500 * k * sz := by
     have ha : 340 * k * d + 90 * k * nV ≤ 340 * k * d + 90 * k * sumI := by
-      have := Nat.mul_le_mul_left (90 * k) hnV; omega
+      have := Nat.mul_le_mul_left (90 * k) hnV; wr_omega
     have hb : 330 * k ≤ 110 * k * d := by
       calc 330 * k = 110 * k * 3 := by ring
         _ ≤ 110 * k * d := Nat.mul_le_mul_left _ hd3
     have hc : (340 * k + 110 * k) * d + 90 * k * sumI ≤ 500 * k * sz := by
       have : 500 * k * sz = 500 * k * d + 500 * k * sumI := by rw [← hsz, Nat.mul_add]
-      have hd' : (340 * k + 110 * k) * d ≤ 500 * k * d := Nat.mul_le_mul_right d (by omega)
-      have hs' : 90 * k * sumI ≤ 500 * k * sumI := Nat.mul_le_mul_right sumI (by omega)
-      omega
+      have hd' : (340 * k + 110 * k) * d ≤ 500 * k * d := Nat.mul_le_mul_right d (by wr_omega)
+      have hs' : 90 * k * sumI ≤ 500 * k * sumI := Nat.mul_le_mul_right sumI (by wr_omega)
+      wr_omega
     have hmul : (340 * k + 110 * k) * d = 340 * k * d + 110 * k * d := Nat.add_mul _ _ _
-    omega
+    wr_omega
   have h3 : 600 * (2 * d + 1) * max r k ≤ 1800 * (max r k + 1) * sz := by
-    have ha : 2 * d + 1 ≤ 3 * sz := by omega
+    have ha : 2 * d + 1 ≤ 3 * sz := by wr_omega
     calc 600 * (2 * d + 1) * max r k
         ≤ 600 * (3 * sz) * (max r k + 1) := by
           apply Nat.mul_le_mul (Nat.mul_le_mul_left 600 ha) (Nat.le_succ _)
@@ -350,7 +350,7 @@ private lemma phaseMult_step_cost_arith {d nV sumI sz k r stVN stAN repW : ℕ}
       60 * k * k * sz + 500 * k * sz + 1800 * (max r k + 1) * sz + 22000 * sz := by ring
   have h5 : (60 * k * k + 340 * k + 6300) * d = 60 * k * k * d + 340 * k * d + 6300 * d := by ring
   have h6 : (90 * k + 90) * nV = 90 * k * nV + 90 * nV := by ring
-  omega
+  wr_omega
 
 /-- Pure step lemma advancing `PhaseMultInv` when node `t = q[idx]` is skipped (either leaf or
 `nV ≤ 6 * chipH k`). -/
@@ -361,35 +361,35 @@ private lemma phaseMult_step_skip {w : ℕ} {I : TubrPhaseMultIn} {q : List ℕ}
     PhaseMultInv w I q n (idx + 1) SC hPtrC := by
   have hD_step := tubrSweepRemDeg_step I.S0 q hidx_lt
   have hS_step := tubrSweepRemSize_step I.S0 q hidx_lt
-  have hD_le : tubrSweepRemDeg I.S0 q (idx + 1) n ≤ tubrSweepRemDeg I.S0 q idx n := by omega
-  have hS_le : tubrSweepRemSize I.S0 q (idx + 1) n ≤ tubrSweepRemSize I.S0 q idx n := by omega
-  refine ⟨by omega, hinv.hn_le, hinv.hq_len, hinv.hTop, hinv.hVA, hinv.hAd, hinv.hCapsEq,
-    hinv.hseps, fun j hj1 hj2 => hinv.hunvis j (by omega) hj2, ?_,
-    by have := hinv.h_nN; omega, by have := hinv.h_teN; omega,
-    by have := hinv.h_adhN; have := Nat.mul_le_mul_left (3 * I.k) hD_le; omega,
-    by have := hinv.h_vN; omega, by have := hinv.h_eN; omega,
-    by have := hinv.h_iN; have := Nat.mul_le_mul_left (6 * I.k) hD_le; omega,
-    by have := hinv.h_num; omega,
-    by have := hinv.h_tot; have := Nat.mul_le_mul_left (6 * I.k) hD_le; omega,
-    fun lv hlv => by have := hinv.h_vDeg lv hlv; omega,
-    hinv.h_hPtr_ge, by have := hinv.h_hPtr; omega⟩
+  have hD_le : tubrSweepRemDeg I.S0 q (idx + 1) n ≤ tubrSweepRemDeg I.S0 q idx n := by wr_omega
+  have hS_le : tubrSweepRemSize I.S0 q (idx + 1) n ≤ tubrSweepRemSize I.S0 q idx n := by wr_omega
+  refine ⟨by wr_omega, hinv.hn_le, hinv.hq_len, hinv.hTop, hinv.hVA, hinv.hAd, hinv.hCapsEq,
+    hinv.hseps, fun j hj1 hj2 => hinv.hunvis j (by wr_omega) hj2, ?_,
+    by have := hinv.h_nN; wr_omega, by have := hinv.h_teN; wr_omega,
+    by have := hinv.h_adhN; have := Nat.mul_le_mul_left (3 * I.k) hD_le; wr_omega,
+    by have := hinv.h_vN; wr_omega, by have := hinv.h_eN; wr_omega,
+    by have := hinv.h_iN; have := Nat.mul_le_mul_left (6 * I.k) hD_le; wr_omega,
+    by have := hinv.h_num; wr_omega,
+    by have := hinv.h_tot; have := Nat.mul_le_mul_left (6 * I.k) hD_le; wr_omega,
+    fun lv hlv => by have := hinv.h_vDeg lv hlv; wr_omega,
+    hinv.h_hPtr_ge, by have := hinv.h_hPtr; wr_omega⟩
   intro z hz
   rcases hinv.htorsos z hz with ⟨⟨j, hj1, hj2, hjeq⟩, hsmall | ⟨htunb, hno⟩⟩ | hok
   · by_cases hji : j = idx
     · subst hji; exact Or.inr (Or.inl hsmall)
-    · exact Or.inl ⟨⟨j, by omega, hj2, hjeq⟩, Or.inl hsmall⟩
+    · exact Or.inl ⟨⟨j, by wr_omega, hj2, hjeq⟩, Or.inl hsmall⟩
   · by_cases hji : j = idx
     · subst hji
       rcases hskip with hleaf | hcard
       · have h0 : SC.nIsLeaf.getD z.1 0 = 0 := by
           rcases (hinv.hVA.valid.leaf_flag z).2 with h0 | h1
           · exact h0
-          · have := (hinv.hVA.valid.leaf_flag z).1.mp h1; omega
+          · have := (hinv.hVA.valid.leaf_flag z).1.mp h1; wr_omega
         exact (hleaf (hjeq.symm ▸ h0)).elim
       · right
         let φ := SBDState.torsoHGraph_iso_toSBD_torso hinv.hVA hz
         exact Or.inl (by rw [φ.card_verts_eq, ← hjeq]; exact hcard)
-    · exact Or.inl ⟨⟨j, by omega, hj2, hjeq⟩, Or.inr ⟨htunb, hno⟩⟩
+    · exact Or.inl ⟨⟨j, by wr_omega, hj2, hjeq⟩, Or.inr ⟨htunb, hno⟩⟩
   · exact Or.inr hok
 
 /-- Pure step lemma advancing `PhaseMultInv` after refining internal node `t = q[idx]` with
@@ -429,7 +429,7 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
     (hPtr_ge : hPtrC ≤ hPtr')
     (hPtr_step : hPtr' ≤ hPtrC + 150 * SC.nSize.getD (q.getD idx 0) 0) :
     PhaseMultInv w I q n (idx + 1) S' hPtr' := by
-  set t := q.getD idx 0
+  wr_set t := q.getD idx 0
   have hunv_t := hinv.hunvis idx (le_refl _) hidx_lt
   have ht_cap : t < SC.capN := lt_of_lt_of_le hunv_t.1 (hinv.hCapsEq.1 ▸ hOk.hStage.choose.valid.nodeNext_le)
   have ht_act : SC.nActive.getD t 0 = 1 := hunv_t.2.1
@@ -439,9 +439,9 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
   have ht_leaf_sc : SC.nIsLeaf.getD t 0 = 0 := by
     rcases (hinv.hVA.valid.leaf_flag tN).2 with h0 | h1
     · exact h0
-    · have := (hinv.hVA.valid.leaf_flag tN).1.mp h1; omega
+    · have := (hinv.hVA.valid.leaf_flag tN).1.mp h1; wr_omega
   have ht_leaf0 : I.S0.nIsLeaf.getD t 0 = 0 := by
-    dsimp only [t] at ht_leaf_sc ⊢; have := hunv_t.2.2.1; omega
+    dsimp only [t] at ht_leaf_sc ⊢; have := hunv_t.2.2.1; wr_omega
   have ht_deg0 : I.S0.nDeg.getD t 0 = mIn.d := by rw [hd_eq, hunv_t.2.2.2.1]
   have ht_sz0 : I.S0.nSize.getD t 0 = SC.nSize.getD t 0 := hunv_t.2.2.2.2.symm
   have hsaF_t : SBDState.saF I.S0 t = SC.nSize.getD t 0 := by
@@ -455,7 +455,7 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
     rw [hd_eq]
     exact deg_ge3_of_verts_gt_six_chipH hOk.hk hinv.hVA hOk.hrk hOk.hr3
       (fun x y hxy hx hy => (hinv.hseps x y hxy hx hy).1) ht_deg (by rw [hcomp.card_verts]; exact hVbig)
-  have hnV1 : 1 ≤ mIn.nV := by have := (chipH_bounds hOk.hk).1; omega
+  have hnV1 : 1 ≤ mIn.nV := by have := (chipH_bounds hOk.hk).1; wr_omega
   have hGc_iso_torso : HGraphIso mIn.Gc (hinv.hVA.valid.toSBD.torso tN)
       ((fun lv => SC.vGlob.getD lv 0) ∘ (fun lv => l2a.getD lv 0))
       (arenaEdgeNbr hinv.hVA.valid tN ht_deg ∘ id) := by
@@ -468,9 +468,9 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
       let φ := SBDState.torsoHGraph_iso_toSBD_torso hinv.hVA ht_deg
       rw [φ.card_verts_eq, hcomp.card_verts]; exact hVbig
     rcases hinv.htorsos tN ht_deg with ⟨_, hle | ⟨htunb, hno⟩⟩ | (hle | ⟨htunb, _, hno⟩)
-    · omega
-    · exact ⟨htunb, fun p hp1 hpi => hno p hp1 (by omega)⟩
-    · omega
+    · wr_omega
+    · exact ⟨htunb, fun p hp1 hpi => hno p hp1 (by wr_omega)⟩
+    · wr_omega
     · exact ⟨htunb, hno⟩
   have hGc_tubr : mIn.Gc.IsTangleUnbreakable I.k :=
     hGc_iso_torso.isTangleUnbreakable_iff.mp htN_props.1
@@ -503,7 +503,7 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
       rintro _ rfl _ rfl hHt hHnc z hz
       have h1 := hMultP.torsos z hz; rw [hk_eq] at h1
       rcases h1 with hlt | ⟨hm, hsm, hbg, htubr⟩
-      · left; have := (chipH_bounds hOk.hk).2; omega
+      · left; have := (chipH_bounds hOk.hk).2; wr_omega
       · right
         refine ⟨htubr hHt, hm, fun p hp1 hpi D hD => ?_⟩
         rcases hD with hDsm | hDbg
@@ -515,9 +515,9 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
     (P_new := fun H => MultTorsoOK I.k I.i H) (fun φ h => multTorsoOK_iso φ h)
     hinv.hVA ht_cap ht_act ht_deg hnV1 hcomp hVA_c hcapVG' hinv.hseps hsepsSt htorsosSt hR hVA'
   -- Pool-growth arithmetic for this one replacement!
-  set StL := liftedSBDStateSafe St' l2a mIn.nV SC.hg.capV
-  have hSt'_nN : St'.nodeNext ≤ 2 * mIn.d + 1 := by have := hMultP.nodeNext_le; rw [hSt0_eq, hSt0_nN] at this; omega
-  have hSt'_teN : St'.teNext ≤ 2 * mIn.d + 1 := by have := hMultP.teNext_le; rw [hSt0_eq, hSt0_teN] at this; omega
+  wr_set StL := liftedSBDStateSafe St' l2a mIn.nV SC.hg.capV
+  have hSt'_nN : St'.nodeNext ≤ 2 * mIn.d + 1 := by have := hMultP.nodeNext_le; rw [hSt0_eq, hSt0_nN] at this; wr_omega
+  have hSt'_teN : St'.teNext ≤ 2 * mIn.d + 1 := by have := hMultP.teNext_le; rw [hSt0_eq, hSt0_teN] at this; wr_omega
   have hSt'_vN : St'.vNext ≤ 3 * SC.nSize.getD t 0 := by
     have h1 := hMultP.vNext_le
     rw [hSt0_eq, hSt0_vN, hSt0_tot] at h1
@@ -527,13 +527,13 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
       rw [← hcomp.card_verts]; exact hnV_le_sum
     have hd_t : mIn.d = SC.nDeg.getD t 0 := hd_eq
     change St'.vNext ≤ mIn.nV + 2 * (SC.nSize.getD t 0 - mIn.d) at h1
-    omega
+    wr_omega
   have hnI_le : countIntNodes StL St'.nodeNext ≤ 3 * mIn.d :=
-    (countIntNodes_le StL St'.nodeNext).trans (by omega)
+    (countIntNodes_le StL St'.nodeNext).trans (by wr_omega)
   have hnE_le : countIntEdges StL St'.teNext ≤ 3 * mIn.d :=
-    (countIntEdges_le StL St'.teNext).trans (by omega)
+    (countIntEdges_le StL St'.teNext).trans (by wr_omega)
   have hnL_le : countLeaves StL St'.nodeNext ≤ 3 * mIn.d :=
-    (countLeaves_le StL St'.nodeNext).trans (by omega)
+    (countLeaves_le StL St'.nodeNext).trans (by wr_omega)
   have hH_lt : ∀ av ∈ (SC.torsoHGraph t).verts, av < SC.hg.capV := fun av hav => by
     obtain ⟨e, he, hve⟩ := HGraph.mem_verts.mp hav
     rw [SC.torsoHGraph_inc_of_mem he] at hve
@@ -548,7 +548,7 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
       | zero => simp [sumIntEdgeAdh]
       | succ m ih =>
         unfold sumIntEdgeAdh
-        have hih := ih (by omega)
+        have hih := ih (by wr_omega)
         split_ifs with h
         · have hact : StL.isActiveTE m := ⟨h.1, h.2.1, h.2.2.1⟩
           have hv' := hVAl.valid.te_valid m hact
@@ -556,24 +556,24 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
           have hlen_lt : StL.teAdhLen.getD m 0 < I.k := by
             rw [← hsll.2.1, ← List.length_map (f := fun s => StL.aVert.getD s 0),
               ← List.toFinset_card_of_nodup hsll.2.2.1, hVAl.adh_eq m hact]
-            set u : StL.ActiveNode := ⟨StL.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAl.valid.nodeNext_le, hv'.2.1⟩
-            set v : StL.ActiveNode := ⟨StL.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAl.valid.nodeNext_le, hv'.2.2.2.1⟩
+            wr_set u : StL.ActiveNode := ⟨StL.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAl.valid.nodeNext_le, hv'.2.1⟩
+            wr_set v : StL.ActiveNode := ⟨StL.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAl.valid.nodeNext_le, hv'.2.2.2.1⟩
             have hadj : StL.activeTree.Adj u v := ⟨fun heq => hv'.2.2.2.2.1 (congrArg Subtype.val heq), m, hact, Or.inl ⟨rfl, rfl⟩⟩
             have hu2 : 2 ≤ StL.activeTree.degree u := hVAl.valid.deg_ge2_of_isLeaf_zero u h.2.2.2.1
             have hv2 : 2 ≤ StL.activeTree.degree v := hVAl.valid.deg_ge2_of_isLeaf_zero v h.2.2.2.2
             have hcard := ((hl_props hVAl).2.1 u v hadj).2.1
             rw [hcard]; exact (hsepsSt u v hadj hu2 hv2).1
-          calc sumIntEdgeAdh StL m + StL.teAdhLen.getD m 0 ≤ m * I.k + I.k := by omega
+          calc sumIntEdgeAdh StL m + StL.teAdhLen.getD m 0 ≤ m * I.k + I.k := by wr_omega
             _ = (m + 1) * I.k := by ring
-        · exact hih.trans (Nat.mul_le_mul_right I.k (by omega))
+        · exact hih.trans (Nat.mul_le_mul_right I.k (by wr_omega))
     have h2 := h1 St'.teNext le_rfl
     calc sumIntEdgeAdh StL St'.teNext ≤ St'.teNext * I.k := h2
-      _ ≤ (3 * mIn.d) * I.k := Nat.mul_le_mul_right I.k (by omega)
+      _ ≤ (3 * mIn.d) * I.k := Nat.mul_le_mul_right I.k (by wr_omega)
       _ = 3 * I.k * mIn.d := by ring
   have hsDst_le : sumLeafDstInc StL St'.nodeNext ≤ SC.nSize.getD t 0 :=
     (sumLeafDstInc_le_sum_inc hinv.hVA.valid ht_cap ht_act ht_deg hVAl).trans (by
       have h1 : (∑ e ∈ (SC.torsoHGraph t).edges, ((SC.torsoHGraph t).inc e).card) + SC.nDeg.getD t 0 = SC.nSize.getD t 0 := hsum_d
-      omega)
+      wr_omega)
   have hmul3k : 3 * I.k * (tubrSweepRemDeg I.S0 q (idx + 1) n + mIn.d) =
       3 * I.k * tubrSweepRemDeg I.S0 q (idx + 1) n + 3 * I.k * mIn.d := Nat.mul_add _ _ _
   have hmul6k : 6 * I.k * (tubrSweepRemDeg I.S0 q (idx + 1) n + mIn.d) =
@@ -584,31 +584,31 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
   have hStL_vN : StL.vNext = St'.vNext := rfl
   change S'.hg.incNext = SC.hg.incNext + 2 * sumIntEdgeAdh StL St'.teNext + sumLeafDstInc StL St'.nodeNext at hS'_iN
   change S'.hg.totalInc ≤ SC.hg.totalInc + 2 * sumIntEdgeAdh StL St'.teNext + sumLeafDstInc StL St'.nodeNext at hS'_tot
-  refine ⟨by omega, hinv.hn_le, hinv.hq_len, hinv.hTop, hVA', hAd',
+  refine ⟨by wr_omega, hinv.hn_le, hinv.hq_len, hinv.hTop, hVA', hAd',
     ⟨hR.caps.1.trans hinv.hCapsEq.1, hR.caps.2.1.trans hinv.hCapsEq.2.1,
      hR.caps.2.2.1.trans hinv.hCapsEq.2.2.1, hR.caps.2.2.2.1.trans hinv.hCapsEq.2.2.2.1,
      hR.caps.2.2.2.2.1.trans hinv.hCapsEq.2.2.2.2.1, hR.caps.2.2.2.2.2.1.trans hinv.hCapsEq.2.2.2.2.2.1,
      hR.caps.2.2.2.2.2.2.trans hinv.hCapsEq.2.2.2.2.2.2⟩,
     hseps', ?_, ?_,
-    by have := hinv.h_nN; have := hR.nodeNext_eq; rw [hStL_nN] at this; omega,
-    by have := hinv.h_teN; have := hR.teNext_eq; rw [hStL_teN] at this; omega,
-    by have := hinv.h_adhN; have := hR.adhNext_eq; rw [hStL_teN] at this; rw [hD_step, hmul3k] at ‹SC.adhNext + _ ≤ _›; omega,
-    by have := hinv.h_vN; have := hR.vNext_eq; rw [hStL_vN] at this; omega,
-    by have := hinv.h_eN; omega,
-    by have := hinv.h_iN; rw [hD_step, hmul6k, hS_step] at this; omega,
-    by have := hinv.h_num; omega,
-    by have := hinv.h_tot; rw [hD_step, hmul6k, hS_step] at this; omega,
+    by have := hinv.h_nN; have := hR.nodeNext_eq; rw [hStL_nN] at this; wr_omega,
+    by have := hinv.h_teN; have := hR.teNext_eq; rw [hStL_teN] at this; wr_omega,
+    by have := hinv.h_adhN; have := hR.adhNext_eq; rw [hStL_teN] at this; rw [hD_step, hmul3k] at ‹SC.adhNext + _ ≤ _›; wr_omega,
+    by have := hinv.h_vN; have := hR.vNext_eq; rw [hStL_vN] at this; wr_omega,
+    by have := hinv.h_eN; wr_omega,
+    by have := hinv.h_iN; rw [hD_step, hmul6k, hS_step] at this; wr_omega,
+    by have := hinv.h_num; wr_omega,
+    by have := hinv.h_tot; rw [hD_step, hmul6k, hS_step] at this; wr_omega,
     fun lv hlv => by
       have h1 := hS'_vDeg lv (hinv.hCapsEq.2.2.2.2.1.symm ▸ hlv)
-      have h2 := hinv.h_vDeg lv hlv; omega,
+      have h2 := hinv.h_vDeg lv hlv; wr_omega,
     hinv.h_hPtr_ge.trans hPtr_ge,
-    by have := hinv.h_hPtr; omega⟩
+    by have := hinv.h_hPtr; wr_omega⟩
   · -- Unvisited nodes `q[idx + 1 .. n - 1]` are untouched by `IsReplacedState`!
     intro j hj1 hj2
-    have hu_old := hinv.hunvis j (by omega) hj2
+    have hu_old := hinv.hunvis j (by wr_omega) hj2
     have hne : q.getD j 0 ≠ t := fun heq => by
-      have hlen_q : n ≤ q.length := by have := hinv.hn_le; have := hinv.hq_len; omega
-      have := SBDState.eq_of_getD_eq hinv.hTop.nodup hj2 hidx_lt hlen_q heq; omega
+      have hlen_q : n ≤ q.length := by have := hinv.hn_le; have := hinv.hq_len; wr_omega
+      have := SBDState.eq_of_getD_eq hinv.hTop.nodup hj2 hidx_lt hlen_q heq; wr_omega
     have hu_lt_SC : q.getD j 0 < SC.nodeNext := by
       have h1 := hinv.hVA.valid.active_lt (q.getD j 0)
         (lt_of_lt_of_le hu_old.1 (hinv.hCapsEq.1 ▸ hOk.hStage.choose.valid.nodeNext_le)) hu_old.2.1
@@ -621,9 +621,9 @@ private lemma phaseMult_step_refine {w : ℕ} {I : TubrPhaseMultIn} {q : List �
     rcases htorsos' z hz with ⟨u, huz, hune, hudeg, fV, fE, hIso⟩ | hok
     · rcases hinv.htorsos u hudeg with ⟨⟨j, hj1, hj2, hjeq⟩, hsmall | ⟨htunb, hno⟩⟩ | hok_u
       · have hne_j : j ≠ idx := fun h => hune (hjeq.symm.trans (by rw [h]))
-        exact Or.inl ⟨⟨j, by omega, hj2, hjeq.trans huz⟩, Or.inl (hIso.card_verts_eq.symm ▸ hsmall)⟩
+        exact Or.inl ⟨⟨j, by wr_omega, hj2, hjeq.trans huz⟩, Or.inl (hIso.card_verts_eq.symm ▸ hsmall)⟩
       · have hne_j : j ≠ idx := fun h => hune (hjeq.symm.trans (by rw [h]))
-        exact Or.inl ⟨⟨j, by omega, hj2, hjeq.trans huz⟩,
+        exact Or.inl ⟨⟨j, by wr_omega, hj2, hjeq.trans huz⟩,
           Or.inr ⟨hIso.isTangleUnbreakable_iff.mpr htunb,
             fun p hp1 hpi => hIso.no_chip_iff.mpr (hno p hp1 hpi)⟩⟩
       · exact Or.inr (multTorsoOK_iso hIso hok_u)
@@ -695,53 +695,53 @@ private lemma phaseMult_exit {w : ℕ} {I : TubrPhaseMultIn} {q : List ℕ} {n h
     {SC : SBDState} (hOk : I.Ok w) (hinv : PhaseMultInv w I q n n SC hPtrC) :
     TubrAfterMultInv I.G I.k I.i SC ∧ TubrSweepPoolPost I.G I.k I.r I.S0 SC I.hPtr hPtrC := by
   have hVA0 := hOk.hStage.choose
-  have hD0 := tubrSweepRemDeg_le hVA0 hinv.hTop (by have := hinv.hn_le; have := hinv.hq_len; omega)
+  have hD0 := tubrSweepRemDeg_le hVA0 hinv.hTop (by have := hinv.hn_le; have := hinv.hq_len; wr_omega)
   have hS0 := tubrSweepRemSize_le hVA0 hOk.hrk
     (fun x y hxy hx hy => (hOk.hStage.choose_spec.1 x y hxy hx hy).1) hinv.hTop
-    (by have := hinv.hn_le; have := hinv.hq_len; omega)
+    (by have := hinv.hn_le; have := hinv.hq_len; wr_omega)
   have hDn := tubrSweepRemDeg_end I.S0 q n
   have hSn := tubrSweepRemSize_end I.S0 q n
   refine ⟨⟨hinv.hVA, hinv.hseps, fun z hz => ?_⟩,
     ⟨hinv.hCapsEq, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hinv.h_hPtr_ge, ?_⟩⟩
   · rcases hinv.htorsos z hz with ⟨⟨j, hj1, hj2, _⟩, _⟩ | hok
-    · omega
+    · wr_omega
     · exact hok
-  · have := hinv.h_nN; rw [hDn] at this; omega
-  · have := hinv.h_teN; rw [hDn] at this; omega
+  · have := hinv.h_nN; rw [hDn] at this; wr_omega
+  · have := hinv.h_teN; rw [hDn] at this; wr_omega
   · have := hinv.h_adhN; rw [hDn] at this
     have : 3 * I.k * tubrSweepRemDeg I.S0 q 0 n ≤ 9 * I.k * I.G.edges.card := by
       calc 3 * I.k * tubrSweepRemDeg I.S0 q 0 n
           ≤ 3 * I.k * (3 * I.G.edges.card) := Nat.mul_le_mul_left _ hD0
         _ = 9 * I.k * I.G.edges.card := by ring
-    omega
+    wr_omega
   · have := hinv.h_vN; rw [hSn] at this
     have : 3 * tubrSweepRemSize I.S0 q 0 n ≤ 9 * (max I.r I.k + 1) * I.G.edges.card := by
       calc 3 * tubrSweepRemSize I.S0 q 0 n
           ≤ 3 * (3 * (max I.r I.k + 1) * I.G.edges.card) := Nat.mul_le_mul_left 3 hS0
         _ = 9 * (max I.r I.k + 1) * I.G.edges.card := by ring
-    omega
-  · have := hinv.h_eN; rw [hDn] at this; omega
+    wr_omega
+  · have := hinv.h_eN; rw [hDn] at this; wr_omega
   · have := hinv.h_iN; rw [hDn, hSn] at this
     have : 6 * I.k * tubrSweepRemDeg I.S0 q 0 n ≤ 18 * I.k * I.G.edges.card := by
       calc 6 * I.k * tubrSweepRemDeg I.S0 q 0 n
           ≤ 6 * I.k * (3 * I.G.edges.card) := Nat.mul_le_mul_left _ hD0
         _ = 18 * I.k * I.G.edges.card := by ring
-    omega
-  · have := hinv.h_num; rw [hDn] at this; omega
+    wr_omega
+  · have := hinv.h_num; rw [hDn] at this; wr_omega
   · have := hinv.h_tot; rw [hDn, hSn] at this
     have : 6 * I.k * tubrSweepRemDeg I.S0 q 0 n ≤ 18 * I.k * I.G.edges.card := by
       calc 6 * I.k * tubrSweepRemDeg I.S0 q 0 n
           ≤ 6 * I.k * (3 * I.G.edges.card) := Nat.mul_le_mul_left _ hD0
         _ = 18 * I.k * I.G.edges.card := by ring
-    omega
+    wr_omega
   · intro lv hlv
-    have := hinv.h_vDeg lv hlv; rw [hDn] at this; omega
+    have := hinv.h_vDeg lv hlv; rw [hDn] at this; wr_omega
   · have := hinv.h_hPtr; rw [hSn] at this
     have : 150 * tubrSweepRemSize I.S0 q 0 n ≤ 450 * (max I.r I.k + 1) * I.G.edges.card := by
       calc 150 * tubrSweepRemSize I.S0 q 0 n
           ≤ 150 * (3 * (max I.r I.k + 1) * I.G.edges.card) := Nat.mul_le_mul_left 150 hS0
         _ = 450 * (max I.r I.k + 1) * I.G.edges.card := by ring
-    omega
+    wr_omega
 
 private structure PhaseMultWrap (P : Prop) : Prop where
   val : P
@@ -760,7 +760,7 @@ private lemma pm_st0_bounds {d nV sz w nodeNext teNext adhNext vNext edgeNext nu
     vNext + 2 * totalInc + 1 < 2 ^ w ∧ 2 * totalInc + 1 < 2 ^ w ∧
     numEdges + 2 * d + 4 < 2 ^ w ∧ totalInc + 3 * totalInc < 2 ^ w ∧
     nSz0 + totalInc + 2 < 2 ^ w ∧ d + 2 * totalInc + 2 < 2 ^ w ∧ nV + 2 < 2 ^ w := by
-  omega
+  wr_omega
 
 private lemma pm_rep_bounds {w : ℕ} {I : TubrPhaseMultIn} {qBfs : List ℕ} {n idx d sz : ℕ}
     {SC StL : SBDState} {hPtrC : ℕ}
@@ -812,29 +812,29 @@ private lemma pm_rep_bounds {w : ℕ} {I : TubrPhaseMultIn} {qBfs : List ℕ} {n
   have h23k : 2 * (3 * I.k * d) = 6 * I.k * d := by ring
   have hteCap : SC.teNext + countIntEdges StL StL.teNext ≤ SC.capTE := by
     rw [hinv.hCapsEq.2.1]; have h1 := hinv.h_teN; have h2 := hOk.hCaps.capTE
-    rw [hD_t, Nat.mul_add] at h1; omega
+    rw [hD_t, Nat.mul_add] at h1; wr_omega
   have haCap : SC.adhNext + sumIntEdgeAdh StL StL.teNext ≤ SC.capA := by
     rw [hinv.hCapsEq.2.2.1]; have h1 := hinv.h_adhN; have h2 := hOk.hCaps.capA
-    rw [hD_t, hmul3k] at h1; omega
-  refine ⟨by have := hOk.hnmL; omega, by have := hOk.hqbL; omega,
+    rw [hD_t, hmul3k] at h1; wr_omega
+  refine ⟨by have := hOk.hnmL; wr_omega, by have := hOk.hqbL; wr_omega,
     by rw [hinv.hCapsEq.2.2.2.2.1]; have h1 := hinv.h_vN; have h2 := hOk.hCaps.capV
-       rw [hS_step, Nat.mul_add] at h1; omega,
+       rw [hS_step, Nat.mul_add] at h1; wr_omega,
     by rw [hinv.hCapsEq.1]; have h1 := hinv.h_nN; have h2 := hOk.hCaps.capN
-       rw [hD_t, Nat.mul_add] at h1; omega,
+       rw [hD_t, Nat.mul_add] at h1; wr_omega,
     hteCap, haCap,
     by rw [hinv.hCapsEq.2.2.2.2.2.1]; have h1 := hinv.h_eN; have h2 := hOk.hCaps.capE
-       rw [hD_t, Nat.mul_add] at h1; omega,
+       rw [hD_t, Nat.mul_add] at h1; wr_omega,
     by rw [hinv.hCapsEq.2.2.2.2.2.2]; have h1 := hinv.h_iN; have h2 := hOk.hCaps.capI
-       rw [hD_t, hmul6k, hS_step] at h1; omega,
-    by have h1 := hinv.h_num; have h2 := hOk.hCaps.wNum; rw [hD_t, Nat.mul_add] at h1; omega,
-    by have h1 := hinv.h_tot; have h2 := hOk.hCaps.wTot; rw [hD_t, hmul6k, hS_step] at h1; omega,
+       rw [hD_t, hmul6k, hS_step] at h1; wr_omega,
+    by have h1 := hinv.h_num; have h2 := hOk.hCaps.wNum; rw [hD_t, Nat.mul_add] at h1; wr_omega,
+    by have h1 := hinv.h_tot; have h2 := hOk.hCaps.wTot; rw [hD_t, hmul6k, hS_step] at h1; wr_omega,
     fun lv hlv => by
       have h1 := hinv.h_vDeg lv (hinv.hCapsEq.2.2.2.2.1 ▸ hlv)
       have h2 := hOk.hCaps.wDeg lv (hinv.hCapsEq.2.2.2.2.1 ▸ hlv)
-      rw [hD_t, Nat.mul_add] at h1; omega,
-    by have := hOk.hCaps.wTE; rw [← hinv.hCapsEq.2.1] at this; omega,
-    by have := hOk.hCaps.wA; rw [← hinv.hCapsEq.2.2.1] at this; omega,
-    by omega⟩
+      rw [hD_t, Nat.mul_add] at h1; wr_omega,
+    by have := hOk.hCaps.wTE; rw [← hinv.hCapsEq.2.1] at this; wr_omega,
+    by have := hOk.hCaps.wA; rw [← hinv.hCapsEq.2.2.1] at this; wr_omega,
+    by wr_omega⟩
 
 set_option maxHeartbeats 4800000 in
 /-- **Main Lemma 4.7, Phase A (`tubrPhaseMult`)**: runs `tubrMult` (Korhonen, Lemma 13.10) on every
@@ -867,7 +867,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
   have hVA0 := hOk.hStage.choose
   have hseps0 := hOk.hStage.choose_spec.1
   have htorsos0 := hOk.hStage.choose_spec.2
-  have h1W : 1 < 2 ^ w := by have := hOk.hw28; omega
+  have h1W : 1 < 2 ^ w := by have := hOk.hw28; wr_omega
   have hD0 : I.L.descP + 23 < 2 ^ w := hOk.hAd.descP
   have hqP_cap : qP + I.S0.capN < 2 ^ w := by rw [← hOk.hqL]; exact hqP
   -- Unpack `qP` from `tubrPhaseMultScrAssn` and run `tubrRunBfs`
@@ -881,7 +881,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
   have hqL0 := hOk.hqL
   have hAd0 := hOk.hAd
   sep_step from (I.G, I.L, I.S0, I.q)
-  set qBfs := q
+  wr_set qBfs := q
   have hqBfs_len : qBfs.length = I.S0.capN := by assumption
   have hn_le : n ≤ I.S0.capN := by assumption
   have hTop0 : I.S0.IsTopOrder (qBfs.take n) := by assumption
@@ -891,13 +891,13 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
   sep_step; sep_step; sep_step
   sep_apply (tubr_sbd_desc_eq I.L).symm
   sep_apply (pm_sbd_split_desc I.L I.S0).symm
-  have hh6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hCaps.wH6; omega
+  have hh6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hCaps.wH6; wr_omega
   sep_step -- h6 := 6 * hK
   sep_step -- idx := 0
   -- Establish initial `PhaseMultInv` at `idx = 0`!
-  have hD0_le := tubrSweepRemDeg_le hVA0 hTop0 (by omega)
+  have hD0_le := tubrSweepRemDeg_le hVA0 hTop0 (by wr_omega)
   have hS0_le := tubrSweepRemSize_le hVA0 hOk.hrk
-    (fun x y hxy hx hy => (hseps0 x y hxy hx hy).1) hTop0 (by omega)
+    (fun x y hxy hx hy => (hseps0 x y hxy hx hy).1) hTop0 (by wr_omega)
   have hInitInv : PhaseMultInv w I qBfs n 0 I.S0 I.hPtr := by
     refine ⟨Nat.zero_le _, hn_le, hqBfs_len, hTop0, hVA0, hOk.hAd,
       ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hseps0, ?_, ?_,
@@ -905,8 +905,8 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
       fun _ _ => le_rfl, le_rfl, le_rfl⟩
     · intro j _ hj
       have hmem : qBfs.getD j 0 ∈ qBfs.take n := by
-        rw [List.getD_eq_getElem _ _ (by omega)]
-        have : qBfs[j]'(by omega) = (qBfs.take n)[j]'(by rw [List.length_take]; omega) := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
+        have : qBfs[j]'(by wr_omega) = (qBfs.take n)[j]'(by rw [List.length_take]; wr_omega) := by
           rw [List.getElem_take]
         rw [this]; exact List.getElem_mem _
       have hact := (hTop0.mem_iff _).mp hmem
@@ -914,10 +914,10 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
     · intro z hz
       have hmem : z.1 ∈ qBfs.take n := (hTop0.mem_iff _).mpr ⟨z.2.1, z.2.2⟩
       obtain ⟨j, hj, hjeq⟩ := List.getElem_of_mem hmem
-      rw [List.length_take, Nat.min_eq_left (by omega)] at hj
+      rw [List.length_take, Nat.min_eq_left (by wr_omega)] at hj
       rw [List.getElem_take] at hjeq
       have hget : qBfs.getD j 0 = z.1 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hjeq
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hjeq
       exact Or.inl ⟨⟨j, Nat.zero_le _, hj, hget⟩, htorsos0 z hz⟩
   have hbfs_le : I.S0.bfsWork [] ≤ 6 * I.G.edges.card := hVA0.valid.bfsWork_le
   have hn_le_mE : n ≤ 6 * I.G.edges.card := by
@@ -930,9 +930,9 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         congr 1; ext x; simp [SBDState.mem_activeSet]
       rw [hbw]
       calc I.S0.activeSet.card = ∑ _t ∈ I.S0.activeSet, 1 := by simp
-        _ ≤ ∑ t ∈ I.S0.activeSet, (I.S0.nDeg.getD t 0 + 1) := Finset.sum_le_sum fun _ _ => by omega
-    rw [List.length_take, Nat.min_eq_left (by omega)] at h1
-    omega
+        _ ≤ ∑ t ∈ I.S0.activeSet, (I.S0.nDeg.getD t 0 + 1) := Finset.sum_le_sum fun _ _ => by wr_omega
+    rw [List.length_take, Nat.min_eq_left (by wr_omega)] at h1
+    wr_omega
   -- Main `while idx < n` loop (balanced `Prod` tree of depth ≤ 6 for instant `mkVal`/`whnf`!)
   sep_while (fun (q :
       ((ℕ × SBDState) × ℕ) ×
@@ -984,10 +984,10 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
     obtain ⟨hinv, hL_l2a, hL_ei, hL_lv, hL_nm, hL_qb, hL_keys, hL_elig, hL_ord, hL_ordT,
       hL_cnt, hL_off, hL_ed, hL_no, hL_vO, hL_bdO, hL_gbd, hL_tc, hL_mo⟩ := hinv.val
     have hidx_lt : idx < n := hcond
-    have hidx_q : idx < qBfs.length := by rw [hqBfs_len]; omega
+    have hidx_q : idx < qBfs.length := by rw [hqBfs_len]; wr_omega
     have hqP' : qP + qBfs.length < 2 ^ w := by rw [hqBfs_len]; exact hqP_cap
     have ht_g : qBfs[idx]'hidx_q = qBfs.getD idx 0 := (List.getD_eq_getElem _ _ hidx_q).symm
-    set t := qBfs.getD idx 0
+    wr_set t := qBfs.getD idx 0
     have hunv := hinv.hunvis idx le_rfl hidx_lt
     have ht_cap : t < SC.capN := lt_of_lt_of_le hunv.1 (hinv.hCapsEq.1 ▸ hVA0.valid.nodeNext_le)
     have ht_isL_lt : t < SC.nIsLeaf.length := by rw [hinv.hVA.valid.len_nIsLeaf]; exact ht_cap
@@ -1002,7 +1002,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
     have hisL_g : SC.nIsLeaf[t]'ht_isL_lt = SC.nIsLeaf.getD t 0 := (List.getD_eq_getElem _ _ ht_isL_lt).symm
     have hd_g : SC.nDeg[t]'ht_deg_lt = SC.nDeg.getD t 0 := (List.getD_eq_getElem _ _ ht_deg_lt).symm
     have hsz_g : SC.nSize[t]'ht_sz_lt = SC.nSize.getD t 0 := (List.getD_eq_getElem _ _ ht_sz_lt).symm
-    have hidx1W : idx + 1 < 2 ^ w := by have := hOk.hCaps.wN; omega
+    have hidx1W : idx + 1 < 2 ^ w := by have := hOk.hCaps.wN; wr_omega
     sep_step -- t := mem[qP + idx]
     rw [ht_g]
     sep_apply (pm_sbd_split_nodeMeta I.L SC)
@@ -1012,7 +1012,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
     · -- Internal node (`SC.nIsLeaf.getD t 0 = 0`)
       have ht_int : SC.nIsLeaf.getD t 0 = 0 := hcond_1
       have ht_int0 : I.S0.nIsLeaf.getD t 0 = 0 := by
-        have := hunv.2.2.1; dsimp only [t] at ht_int ⊢; omega
+        have := hunv.2.2.1; dsimp only [t] at ht_int ⊢; wr_omega
       have ht_deg : 2 ≤ SC.activeTree.degree ⟨t, ht_cap, hunv.2.1⟩ :=
         hinv.hVA.valid.deg_ge2_of_isLeaf_zero ⟨t, ht_cap, hunv.2.1⟩ ht_int
       sep_step -- d := mem[nDegP + t]
@@ -1020,8 +1020,8 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
       sep_step -- sz := mem[nSizeP + t]
       rw [hsz_g] at hsz; subst hsz
       sep_apply (pm_sbd_split_nodeMeta I.L SC).symm
-      set d := SC.nDeg.getD t 0
-      set sz := SC.nSize.getD t 0
+      wr_set d := SC.nDeg.getD t 0
+      wr_set sz := SC.nSize.getD t 0
       have ⟨hd_card, hsum_d, hnV_le_sum⟩ := torso_d_and_sumInc hinv.hVA ht_deg
       dsimp only at hd_card hsum_d hnV_le_sum
       have hd_len_he : (SC.nodeHalfEdges t).length = d := (hinv.hVA.valid.node_dll t ht_cap hunv.2.1).2.1
@@ -1039,16 +1039,16 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have h2 : I.S0.nDeg.getD (qBfs.getD idx 0) 0 = d := hunv.2.2.2.1.symm
         simp only [h1, ↓reduceIte, h2]
       have hd_le_3m : d ≤ 3 * I.G.edges.card := by
-        have := tubrSweepRemDeg_mono_left I.S0 qBfs 0 idx n (Nat.zero_le _); omega
+        have := tubrSweepRemDeg_mono_left I.S0 qBfs 0 idx n (Nat.zero_le _); wr_omega
       have hsz_le_3m : sz ≤ 3 * (max I.r I.k + 1) * I.G.edges.card := by
-        have := tubrSweepRemSize_mono_left I.S0 qBfs 0 idx n (Nat.zero_le _); omega
-      have hsz_ge_d : d ≤ sz := by omega
+        have := tubrSweepRemSize_mono_left I.S0 qBfs 0 idx n (Nat.zero_le _); wr_omega
+      have hsz_ge_d : d ≤ sz := by wr_omega
       have hsz4_w : 4 * sz + 10 < 2 ^ w := by
         have h1 : 4 * sz ≤ 12 * (max I.r I.k + 1) * I.G.edges.card := by
           calc 4 * sz ≤ 4 * (3 * (max I.r I.k + 1) * I.G.edges.card) := Nat.mul_le_mul_left 4 hsz_le_3m
             _ = 12 * (max I.r I.k + 1) * I.G.edges.card := by ring
-        have := hOk.hwSZ; omega
-      have hsumI_eq : sz - d = ∑ e ∈ (SC.torsoHGraph t).edges, ((SC.torsoHGraph t).inc e).card := by omega
+        have := hOk.hwSZ; wr_omega
+      have hsumI_eq : sz - d = ∑ e ∈ (SC.torsoHGraph t).edges, ((SC.torsoHGraph t).inc e).card := by wr_omega
       have htorRem : torsoRemInc SC t 0 = sz - d := by
         rw [torsoRemInc_zero_eq hinv.hVA ht_deg, hsumI_eq]
       sep_step -- sumI := sz - d
@@ -1058,14 +1058,14 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
       have hScan_act : scanIn.S.nActive.getD scanIn.t 0 = 1 := hunv.2.1
       have hScan_Ad : scanIn.L.AddrsOk scanIn.S w := hinv.hAd
       have hScan_vm0 : SC.hg.vMark = List.replicate SC.hg.capV 0 := hinv.hVA.valid.hg_valid.vMark_zero
-      have hScan_eiL : (SC.nodeHalfEdges t).length ≤ eiC.length := by rw [hd_len_he, hL_ei]; have := hOk.heiL; omega
-      have hScan_l2aL : (SC.torsoHGraph t).verts.card ≤ l2aC.length := by rw [hL_l2a]; have := hOk.hl2aL; omega
+      have hScan_eiL : (SC.nodeHalfEdges t).length ≤ eiC.length := by rw [hd_len_he, hL_ei]; have := hOk.heiL; wr_omega
+      have hScan_l2aL : (SC.torsoHGraph t).verts.card ≤ l2aC.length := by rw [hL_l2a]; have := hOk.hl2aL; wr_omega
       have hl2aP' : l2aP + l2aC.length < 2 ^ w := by rw [hL_l2a]; exact hl2aP
       have heiP' : edgeIdsP + eiC.length < 2 ^ w := by rw [hL_ei]; exact heiP
-      have hScan_nVW : (SC.torsoHGraph t).verts.card + 1 < 2 ^ w := by omega
-      have hScan_dW : (SC.nodeHalfEdges t).length + 1 < 2 ^ w := by rw [hd_len_he]; omega
+      have hScan_nVW : (SC.torsoHGraph t).verts.card + 1 < 2 ^ w := by wr_omega
+      have hScan_dW : (SC.nodeHalfEdges t).length + 1 < 2 ^ w := by rw [hd_len_he]; wr_omega
       sep_step from scanIn
-      set l2a1 := l2a'; set vm1 := vm'; set ei1 := edgeIds'
+      wr_set l2a1 := l2a'; wr_set vm1 := vm'; wr_set ei1 := edgeIds'
       have hnV_eq : nV = (SC.torsoHGraph t).verts.card := by assumption
       have hL_l2a1 : l2a1.length = I.l2a.length := (by assumption : l2a1.length = l2aC.length).trans hL_l2a
       have hvm1_len : vm1.length = SC.hg.capV := by assumption
@@ -1079,18 +1079,18 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have hVbig : 6 * chipH I.k < nV := hcond_2
         have hd3 : 3 ≤ d := deg_ge3_of_verts_gt_six_chipH hOk.hk hinv.hVA hOk.hrk hOk.hr3
           (fun x y hxy hx hy => (hinv.hseps x y hxy hx hy).1) ht_deg (hnV_eq ▸ hVbig)
-        have hnV_le_sumI : nV ≤ sz - d := by rw [hnV_eq]; omega
-        have hnV1 : 1 ≤ nV := by have := (chipH_bounds hOk.hk).1; omega
-        have hcN_w : 2 * d + 1 < 2 ^ w := by omega
-        have hcA_w : 1 + 2 * (sz - d) < 2 ^ w := by omega
-        have hcV_w : nV + 2 * (sz - d) < 2 ^ w := by omega
-        have hcE_w : 4 * d < 2 ^ w := by omega
-        have hcI_w : 1 + 4 * (sz - d) < 2 ^ w := by omega
+        have hnV_le_sumI : nV ≤ sz - d := by rw [hnV_eq]; wr_omega
+        have hnV1 : 1 ≤ nV := by have := (chipH_bounds hOk.hk).1; wr_omega
+        have hcN_w : 2 * d + 1 < 2 ^ w := by wr_omega
+        have hcA_w : 1 + 2 * (sz - d) < 2 ^ w := by wr_omega
+        have hcV_w : nV + 2 * (sz - d) < 2 ^ w := by wr_omega
+        have hcE_w : 4 * d < 2 ^ w := by wr_omega
+        have hcI_w : 1 + 4 * (sz - d) < 2 ^ w := by wr_omega
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
         -- Call `sbdInitP(cN, cTE, cA, cV, cE, cI, nV, stDescP)`
-        set sp := sbdSpace (2 * d + 1) (2 * d + 1) (1 + 2 * (sz - d)) (nV + 2 * (sz - d)) (4 * d) (1 + 4 * (sz - d)) nV
-        have hsp_le : sp ≤ 150 * sz := phaseMult_sbdSpace_le hd3 hnV_le_sumI (by omega)
-        have hsp_pos : 0 < sp := by unfold sp sbdSpace hgSpace; omega
+        wr_set sp := sbdSpace (2 * d + 1) (2 * d + 1) (1 + 2 * (sz - d)) (nV + 2 * (sz - d)) (4 * d) (1 + 4 * (sz - d)) nV
+        have hsp_le : sp ≤ 150 * sz := phaseMult_sbdSpace_le hd3 hnV_le_sumI (by wr_omega)
+        have hsp_pos : 0 < sp := by unfold sp sbdSpace hgSpace; wr_omega
         have hPtrC_le : hPtrC + sp ≤ I.hPtr + I.tankRem := by
           have h1 := hinv.h_hPtr; have h2 := hOk.hCaps.tank; have h3 := hinv.h_hPtr_ge
           have h4 : 150 * tubrSweepRemSize I.S0 qBfs 0 n ≤ 450 * (max I.r I.k + 1) * I.G.edges.card := by
@@ -1099,19 +1099,19 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
               _ = 450 * (max I.r I.k + 1) * I.G.edges.card := by ring
           have h5 : 150 * (tubrSweepRemSize I.S0 qBfs (idx + 1) n + sz) =
               150 * tubrSweepRemSize I.S0 qBfs (idx + 1) n + 150 * sz := Nat.mul_add _ _ _
-          rw [hS_step, h5] at h1; omega
-        have hsp_rem : sp ≤ I.tankRem - (hPtrC - I.hPtr) := by have := hinv.h_hPtr_ge; omega
+          rw [hS_step, h5] at h1; wr_omega
+        have hsp_rem : sp ≤ I.tankRem - (hPtrC - I.hPtr) := by have := hinv.h_hPtr_ge; wr_omega
         have htank_eq : I.tankRem - (hPtrC - I.hPtr) = sp + (I.tankRem - (hPtrC + sp - I.hPtr)) := by
-          have := hinv.h_hPtr_ge; omega
+          have := hinv.h_hPtr_ge; wr_omega
         have hsp_w : hPtrC + sp < 2 ^ w := by
-          have := hOk.hCaps.wTank; omega
+          have := hOk.hCaps.wTank; wr_omega
         have hw28 := hOk.hw28
         rw [htank_eq]
         sep_step from (2 * d + 1, 2 * d + 1, 1 + 2 * (sz - d), nV + 2 * (sz - d), 4 * d, 1 + 4 * (sz - d), nV,
           I.tankRem - (hPtrC + sp - I.hPtr))
         have hhPtr_eq : hPtr = hPtrC + sp := by assumption
         subst hhPtr_eq
-        set stL := mkSBDLayout hPtrC (2 * d + 1) (2 * d + 1) (1 + 2 * (sz - d)) (nV + 2 * (sz - d)) (4 * d) (1 + 4 * (sz - d)) nV
+        wr_set stL := mkSBDLayout hPtrC (2 * d + 1) (2 * d + 1) (1 + 2 * (sz - d)) (nV + 2 * (sz - d)) (4 * d) (1 + 4 * (sz - d)) nV
         have hstAd0 : stL.AddrsOk (emptySBDState (2 * d + 1) (2 * d + 1) (1 + 2 * (sz - d)) (nV + 2 * (sz - d)) (4 * d) (1 + 4 * (sz - d)) nV) w :=
           mkSBDLayout_addrsOk hsp_w
         -- Unpack `pmWorkAssn` around `popTrivP`, `multP`, `liftVertsP`, `swapGMarkP`, `replaceNodeP`!
@@ -1131,7 +1131,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         clear hUnpackW
         -- Call `popTrivP`
         have heiRem : edgeIdsRemInc (SC.torsoHGraph t) ei1 0 d = sz - d := by
-          rw [edgeIdsRemInc_zero_eq (by rw [hL_ei1]; have := hOk.heiL; omega) hei1_nd hei1_set, hsumI_eq]
+          rw [edgeIdsRemInc_zero_eq (by rw [hL_ei1]; have := hOk.heiL; wr_omega) hei1_nd hei1_set, hsumI_eq]
         have hH_norm : (SC.torsoHGraph t).IsNormal :=
           ((SBDState.torsoHGraph_iso_toSBD_torso hinv.hVA ht_deg).isNormal_iff).mp
             (hinv.hVA.valid.toSBD.torso_isNormal ht_deg)
@@ -1144,25 +1144,25 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have heiP1 : edgeIdsP + ei1.length < 2 ^ w := by rw [hL_ei1]; exact heiP
         have hlvP' : lvBufP + lvC.length < 2 ^ w := by rw [hL_lv]; exact hlvP
         have hPop_eiL : popIn.d ≤ popIn.edgeIds.length := by dsimp [popIn]; rw [hL_ei1]; exact hd_le_3m.trans hOk.heiL
-        have hPop_cN : popIn.d + 1 ≤ popIn.capN := by dsimp [popIn]; omega
-        have hPop_cTE : popIn.d + 1 ≤ popIn.capTE := by dsimp [popIn]; omega
+        have hPop_cN : popIn.d + 1 ≤ popIn.capN := by dsimp [popIn]; wr_omega
+        have hPop_cTE : popIn.d + 1 ≤ popIn.capTE := by dsimp [popIn]; wr_omega
         have hPop_cA : 1 + edgeIdsRemInc (popIn.S.torsoHGraph popIn.t) popIn.edgeIds 0 popIn.d ≤ popIn.capA := by
-          dsimp [popIn]; rw [heiRem]; omega
-        have hPop_cV : popIn.nV ≤ popIn.capV := by dsimp [popIn]; omega
-        have hPop_cVG : popIn.nV ≤ popIn.capVG := by dsimp [popIn]; omega
-        have hPop_cE : popIn.d ≤ popIn.capE := by dsimp [popIn]; omega
+          dsimp [popIn]; rw [heiRem]; wr_omega
+        have hPop_cV : popIn.nV ≤ popIn.capV := by dsimp [popIn]; wr_omega
+        have hPop_cVG : popIn.nV ≤ popIn.capVG := by dsimp [popIn]; wr_omega
+        have hPop_cE : popIn.d ≤ popIn.capE := by dsimp [popIn]; wr_omega
         have hPop_cI : 1 + edgeIdsRemInc (popIn.S.torsoHGraph popIn.t) popIn.edgeIds 0 popIn.d ≤ popIn.capI := by
-          dsimp [popIn]; rw [heiRem]; omega
+          dsimp [popIn]; rw [heiRem]; wr_omega
         have hPop_lvL : edgeIdsRemInc (popIn.S.torsoHGraph popIn.t) popIn.edgeIds 0 popIn.d ≤ popIn.lvBuf.length := by
           dsimp [popIn]; rw [heiRem, hL_lv]; exact (Nat.sub_le sz d).trans (hsz_le_3m.trans hOk.hlvL)
         have hPop_szW : popIn.d + edgeIdsRemInc (popIn.S.torsoHGraph popIn.t) popIn.edgeIds 0 popIn.d + 2 < 2 ^ w := by
-          dsimp [popIn]; rw [heiRem]; omega
-        have hPop_2dW : 2 * (popIn.d + 1) + 1 < 2 ^ w := by dsimp [popIn]; omega
-        have hPop_nVW : popIn.nV + 1 < 2 ^ w := by dsimp [popIn]; omega
+          dsimp [popIn]; rw [heiRem]; wr_omega
+        have hPop_2dW : 2 * (popIn.d + 1) + 1 < 2 ^ w := by dsimp [popIn]; wr_omega
+        have hPop_nVW : popIn.nV + 1 < 2 ^ w := by dsimp [popIn]; wr_omega
         have hPop_sumW : 1 + edgeIdsRemInc (popIn.S.torsoHGraph popIn.t) popIn.edgeIds 0 popIn.d < 2 ^ w := by
-          dsimp [popIn]; rw [heiRem]; omega
+          dsimp [popIn]; rw [heiRem]; wr_omega
         sep_step from popIn
-        set St0 := St; set lv1 := lvBuf'
+        wr_set St0 := St; wr_set lv1 := lvBuf'
         have hTriv0 : TrivSBDInv (compactHGraph (SC.torsoHGraph t) (fun av => vm1.getD av 0 - 1)) nV (ei1.take d) St0 := by assumption
         have hSt0_capN : St0.capN = 2 * d + 1 := by assumption
         have hSt0_capTE : St0.capTE = 2 * d + 1 := by assumption
@@ -1219,9 +1219,9 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
               exact Finset.sum_congr rfl fun j hj => by
                 rw [hTriv0.hg_inc j (by rw [hm_eiL]; exact Finset.mem_range.mp hj)]
             dsimp only [Gc] at h2 ⊢
-            omega
+            wr_omega
           dsimp only [Gc] at hsumGc
-          omega
+          wr_omega
         have hm_keysL : d * I.k ≤ keysC.length := by
           rw [hL_keys]; exact (Nat.mul_le_mul_right I.k hd_le_3m).trans hOk.hkeysL
         have hm_eligL : d ≤ eligC.length := by rw [hL_elig]; exact hd_le_3m.trans hOk.heligL
@@ -1246,9 +1246,9 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
           exact h1.trans hOk.htcL
         have hm_moL : d ≤ moC.length := by rw [hL_mo]; exact hd_le_3m.trans hOk.hmoL
         have hm_dkW : d * I.k + 1 < 2 ^ w := by
-          have := Nat.mul_le_mul_right I.k hd_le_3m; have := hOk.hwDK; omega
+          have := Nat.mul_le_mul_right I.k hd_le_3m; have := hOk.hwDK; wr_omega
         have hm_kW : I.k + 1 < 2 ^ w := by
-          have := hOk.hwDK; have := hOk.hk; have : I.k ≤ d * I.k := Nat.le_mul_of_pos_left I.k (by omega); omega
+          have := hOk.hwDK; have := hOk.hk; have : I.k ≤ d * I.k := Nat.le_mul_of_pos_left I.k (by wr_omega); wr_omega
         have hkeysP' : keysP + keysC.length < 2 ^ w := by rw [hL_keys]; exact hkeysP
         have heligP' : eligP + eligC.length < 2 ^ w := by rw [hL_elig]; exact heligP
         have hordP' : ordP + ordC.length < 2 ^ w := by rw [hL_ord]; exact hordP
@@ -1263,7 +1263,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have htcP' : tcP + tcC.length < 2 ^ w := by rw [hL_tc]; exact htcP
         have hmoP' : moP + moC.length < 2 ^ w := by rw [hL_mo]; exact hmoP
         have hm_degW : ∀ lv < St0.hg.capV, St0.hg.vDeg.getD lv 0 + 3 * d + 3 < 2 ^ w := fun lv hlv => by
-          have := hSt0_deg lv (hSt0_capV ▸ hlv); exact lt_of_le_of_lt (by linarith) hsz4_w
+          have := hSt0_deg lv (hSt0_capV ▸ hlv); exact lt_of_le_of_lt (by wr_linarith) hsz4_w
         have hm_4W : 4 < 2 ^ w := lt_of_lt_of_le (by norm_num) (le_of_lt hOk.hw28)
         have hm_hk : 1 ≤ I.k := hOk.hk
         obtain ⟨hm_cN, hm_cTE, hm_cA, hm_cV, hm_cE, hm_cI, hm_wN, hm_w2TE, hm_wA, hm_wV, hm_w2s,
@@ -1276,11 +1276,11 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have hm_gbdL' : St0.hg.totalInc ≤ gbdOC.length := hSt0_tot.symm ▸ hm_gbdL
         have hm_tcL' : 2 * St0.hg.totalInc ≤ tcC.length := hSt0_tot.symm ▸ hm_tcL
         sep_step from mIn
-        set St1 := St'; set keys1 := keys'; set elig1 := elig'; set ord1 := ord'
-        set ordTmp1 := ordTmp'; set cnt1 := cnt'; set off1 := off'; set edges1 := edges'
-        set no1 := nodeOut'; set vO1 := vOut'; set bdO1 := bdOut'; set gbdO1 := gBdOut'
-        set tc1 := touched'; set mo1 := mapOut'
-        set a01 := a0'; set a11 := a1'; set b01 := b0'; set b11 := b1'; set c01 := c0'; set c11 := c1'
+        wr_set St1 := St'; wr_set keys1 := keys'; wr_set elig1 := elig'; wr_set ord1 := ord'
+        wr_set ordTmp1 := ordTmp'; wr_set cnt1 := cnt'; wr_set off1 := off'; wr_set edges1 := edges'
+        wr_set no1 := nodeOut'; wr_set vO1 := vOut'; wr_set bdO1 := bdOut'; wr_set gbdO1 := gBdOut'
+        wr_set tc1 := touched'; wr_set mo1 := mapOut'
+        wr_set a01 := a0'; wr_set a11 := a1'; wr_set b01 := b0'; wr_set b11 := b1'; wr_set c01 := c0'; wr_set c11 := c1'
         have hMultP : TubrMultPost mIn St1 := by assumption
         have hSt1_Ad : stL.AddrsOk St1 w := by assumption
         have hL_keys1 : keys1.length = I.keys.length := (by assumption : keys1.length = keysC.length).trans hL_keys
@@ -1329,8 +1329,8 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have hLift_Ad : liftIn.L.AddrsOk liftIn.St w := hSt1_Ad
         have hLift_sv : St1.StructValid := hMultP.validAdh.valid.toStructValid
         have hLift_l2a : nV ≤ l2a1.length := hcomp.len_l2a
-        have hLift_vNW : St1.vNext + 1 < 2 ^ w := by exact lt_of_le_of_lt (by linarith) hsz4_w
-        have hLift_aNW : St1.adhNext + 1 < 2 ^ w := by exact lt_of_le_of_lt (by linarith) hsz4_w
+        have hLift_vNW : St1.vNext + 1 < 2 ^ w := by exact lt_of_le_of_lt (by wr_linarith) hsz4_w
+        have hLift_aNW : St1.adhNext + 1 < 2 ^ w := by exact lt_of_le_of_lt (by wr_linarith) hsz4_w
         sep_step from liftIn
         -- Call `swapGMarkP(stDescP, gMarkBufP)`
         have hstD_w : stL.descP + 23 < 2 ^ w := hSt1_Ad.descP
@@ -1338,8 +1338,8 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         sep_apply (congrArg (fun c => Assn.list gMarkBufP (List.replicate c 0)) hinv.hCapsEq.2.2.2.2.1.symm)
         sep_step from (stL, St1, l2a1, nV, SC.hg.capV)
         -- Call `replaceNodeP(sbdDescP, t, stDescP, nodeMapP, qBufP)`
-        set StL := liftedSBDStateSafe St1 l2a1 nV SC.hg.capV
-        set stL' : SBDLayout := { stL with gMarkP := gMarkBufP }
+        wr_set StL := liftedSBDStateSafe St1 l2a1 nV SC.hg.capV
+        wr_set stL' : SBDLayout := { stL with gMarkP := gMarkBufP }
         have hH_lt_vN : ∀ av ∈ (SC.torsoHGraph t).verts, av < SC.vNext := fun av hav => by
           obtain ⟨e, he, hve⟩ := HGraph.mem_verts.mp hav
           rw [SC.torsoHGraph_inc_of_mem he] at hve
@@ -1357,18 +1357,18 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have hStL_teN : StL.teNext = St1.teNext := rfl
         have hnI_le2 : countIntNodes StL StL.nodeNext ≤ 2 * d + 1 :=
           (countIntNodes_le StL StL.nodeNext).trans (hStL_nN ▸ hSt1_nN_le)
-        have hnI_le : countIntNodes StL StL.nodeNext ≤ 3 * d := by omega
+        have hnI_le : countIntNodes StL StL.nodeNext ≤ 3 * d := by wr_omega
         have hnE_le : countIntEdges StL StL.teNext ≤ 3 * d :=
-          (countIntEdges_le StL StL.teNext).trans (by rw [hStL_teN]; omega)
+          (countIntEdges_le StL StL.teNext).trans (by rw [hStL_teN]; wr_omega)
         have hnL_le : countLeaves StL StL.nodeNext ≤ 3 * d :=
-          (countLeaves_le StL StL.nodeNext).trans (by rw [hStL_nN]; omega)
+          (countLeaves_le StL StL.nodeNext).trans (by rw [hStL_nN]; wr_omega)
         have hsA_le : sumIntEdgeAdh StL StL.teNext ≤ 3 * I.k * d := by
           have h1 : ∀ m ≤ StL.teNext, sumIntEdgeAdh StL m ≤ m * I.k := by
             intro m hm
             induction m with
             | zero => simp [sumIntEdgeAdh]
             | succ m ih =>
-              have hih := ih (by omega)
+              have hih := ih (by wr_omega)
               unfold sumIntEdgeAdh
               split_ifs with h
               · have hact : StL.isActiveTE m := ⟨h.1, h.2.1, h.2.2.1⟩
@@ -1381,23 +1381,23 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
                   rw [← h1.2.1, ← List.length_map (fun a => StL.aVert.getD a 0), ← List.toFinset_card_of_nodup h1.2.2.1, h2]
                 have hcard_lt : StL.teAdhLen.getD m 0 < I.k := by
                   rw [hlen_eq]
-                  set u : StL.ActiveNode := ⟨StL.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAl.valid.nodeNext_le, hv'.2.1⟩
-                  set v : StL.ActiveNode := ⟨StL.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAl.valid.nodeNext_le, hv'.2.2.2.1⟩
+                  wr_set u : StL.ActiveNode := ⟨StL.hNode.getD (2 * m) 0, lt_of_lt_of_le hv'.1 hVAl.valid.nodeNext_le, hv'.2.1⟩
+                  wr_set v : StL.ActiveNode := ⟨StL.hNode.getD (2 * m + 1) 0, lt_of_lt_of_le hv'.2.2.1 hVAl.valid.nodeNext_le, hv'.2.2.2.1⟩
                   have hadj : StL.activeTree.Adj u v := ⟨fun heq => hv'.2.2.2.2.1 (congrArg Subtype.val heq), m, hact, Or.inl ⟨rfl, rfl⟩⟩
                   have hu2 : 2 ≤ StL.activeTree.degree u := hVAl.valid.deg_ge2_of_isLeaf_zero u h.2.2.2.1
                   have hv2 : 2 ≤ StL.activeTree.degree v := hVAl.valid.deg_ge2_of_isLeaf_zero v h.2.2.2.2
                   rw [((hl_props hVAl).2.1 u v hadj).2.1]; exact (hMultP.seps u v hadj hu2 hv2).1
-                calc sumIntEdgeAdh StL m + StL.teAdhLen.getD m 0 ≤ m * I.k + I.k := by omega
+                calc sumIntEdgeAdh StL m + StL.teAdhLen.getD m 0 ≤ m * I.k + I.k := by wr_omega
                   _ = (m + 1) * I.k := by ring
-              · exact hih.trans (Nat.mul_le_mul_right I.k (by omega))
+              · exact hih.trans (Nat.mul_le_mul_right I.k (by wr_omega))
           have h2 := h1 StL.teNext le_rfl
           have hte_eq : StL.teNext = St1.teNext := rfl
           calc sumIntEdgeAdh StL StL.teNext ≤ StL.teNext * I.k := h2
-            _ ≤ (3 * d) * I.k := Nat.mul_le_mul_right I.k (by rw [hte_eq]; omega)
+            _ ≤ (3 * d) * I.k := Nat.mul_le_mul_right I.k (by rw [hte_eq]; wr_omega)
             _ = 3 * I.k * d := by ring
         have hsDst_le : sumLeafDstInc StL StL.nodeNext ≤ sz :=
-          (sumLeafDstInc_le_sum_inc hinv.hVA.valid ht_cap hunv.2.1 ht_deg hVAl).trans (by omega)
-        have hStL_vN_le : StL.vNext ≤ 3 * sz := by change St1.vNext ≤ 3 * sz; omega
+          (sumLeafDstInc_le_sum_inc hinv.hVA.valid ht_cap hunv.2.1 ht_deg hVAl).trans (by wr_omega)
+        have hStL_vN_le : StL.vNext ≤ 3 * sz := by change St1.vNext ≤ 3 * sz; wr_omega
         let repIn : ReplaceNodeIn := ⟨I.L, stL', I.G, SC, StL, t, nmC, qbC⟩
         have hRep_VA : repIn.S.ValidAdh repIn.G := hinv.hVA
         have hRep_Ad : repIn.L.AddrsOk repIn.S w := hinv.hAd
@@ -1413,7 +1413,7 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
         have ht_ex : ∃ (ht_cap : t < SC.capN) (ht_act : SC.nActive.getD t 0 = 1),
             2 ≤ SC.activeTree.degree ⟨t, ht_cap, ht_act⟩ := ⟨ht_cap, hunv.2.1, ht_deg⟩
         sep_step from repIn
-        set nm1 := nodeMap'; set qb1 := qBuf'
+        wr_set nm1 := nodeMap'; wr_set qb1 := qBuf'
         have hL_nm1 : nm1.length = I.nodeMap.length := (by assumption : nm1.length = nmC.length).trans hL_nm
         have hL_qb1 : qb1.length = I.qBuf.length := (by assumption : qb1.length = qbC.length).trans hL_qb
         have hR : IsReplacedState SC StL S' t nm1 := by assumption
@@ -1456,30 +1456,30 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
               (fun x y hxy hx hy => (hinv.hseps x y hxy hx hy).1) ht_deg).1
           exact (adhSize_le_of_internal_lt hMultP.validAdh.valid.toSBD hGc_rk
             (fun x y hxy hx hy => (hMultP.seps x y hxy hx hy).1)).trans
-            (max_le (by dsimp only [mIn]; omega) (le_refl _))
+            (max_le (by dsimp only [mIn]; wr_omega) (le_refl _))
         have hRepW_le : replaceNodeWork SC StL ≤
             50 * (nV + 2 * (sz - d)) + 600 * (2 * d + 1) * max I.r I.k + 500 * sz + 4200 * d + 3000 := by
           have h1 := tubrReplaceNode_cost_bound hinv.hVA ht_cap hunv.2.1 ht_deg hVAl hStL_adh_le
             (by rw [hd_card]; exact hSt1_nN_le) (by rw [hd_card]; exact hSt1_teN_le) hSt1_vN_le
           have hsz_tor : (SC.torsoHGraph t).size = sz := by
-            unfold HGraph.size; rw [hd_card]; omega
+            unfold HGraph.size; rw [hd_card]; wr_omega
           rw [hd_card, hsz_tor] at h1; exact h1
         have hInv' := phaseMult_step_refine hOk hinv hidx_lt ht_int ht_deg hcomp rfl rfl rfl rfl
           hSt0_nN hSt0_teN hSt0_vN hSt0_capVG hSt0_tot hVbig hMultP hR hVA' hAd'
           hS'_eN hS'_iN hS'_num hS'_tot hS'_vDeg (Nat.le_add_right _ _) (Nat.add_le_add_left hsp_le hPtrC)
         sep_step -- idx := idx + 1
         · unfold pmPot
-          have hcr := phaseMult_step_cost_arith hd3 hnV_le_sumI (by omega) hSt1_vN_le hSt1_aN_le hRepW_le
+          have hcr := phaseMult_step_cost_arith hd3 hnV_le_sumI (by wr_omega) hSt1_vN_le hSt1_aN_le hRepW_le
           dsimp only [scanIn, popIn, mIn, liftIn, repIn]
           rw [hd_len_he, htorRem, heiRem, hSt0_tot, hS_step, Nat.mul_add]
-          omega
+          wr_omega
         · exact ⟨⟨hInv', hL_l2a1, hL_ei1, hL_lv1, hL_nm1, hL_qb1, hL_keys1, hL_elig1, hL_ord1, hL_ordT1,
             hL_cnt1, hL_off1, hL_ed1, hL_no1, hL_vO1, hL_bdO1, hL_gbd1, hL_tc1, hL_mo1⟩⟩
       · -- Skip small torso (`nV ≤ 6 * chipH k`): reset `vMark` and advance!
         have hRst_VA : SC.ValidAdh I.G := hinv.hVA
         have hRst_act : SC.nActive.getD t 0 = 1 := hunv.2.1
         have hRst_Ad : I.L.AddrsOk SC w := hinv.hAd
-        have hRst_nVW : nV + 1 < 2 ^ w := by have := hOk.hwSZ; omega
+        have hRst_nVW : nV + 1 < 2 ^ w := by have := hOk.hwSZ; wr_omega
         sep_step from (I.G, I.L, SC, t, nV, l2a1, vm1)
         have hInv' := phaseMult_step_skip hinv hidx_lt (Or.inr (hnV_eq ▸ hcond_2))
         sep_step -- idx := idx + 1
@@ -1488,11 +1488,11 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
           rw [hd_len_he, htorRem, hS_step, Nat.mul_add]
           have hsz_pos : 1 ≤ sz := by
             have h1 := ht_deg; have h2 := hinv.hVA.valid.nDeg_eq_degree ⟨t, ht_cap, hunv.2.1⟩
-            dsimp only at h2; omega
-          have hunit_ge : 1000 ≤ tubrPhaseMultUnit I.k I.r := by unfold tubrPhaseMultUnit; omega
+            dsimp only at h2; wr_omega
+          have hunit_ge : 1000 ≤ tubrPhaseMultUnit I.k I.r := by unfold tubrPhaseMultUnit; wr_omega
           have hmul_ge : 1000 * sz ≤ tubrPhaseMultUnit I.k I.r * sz := Nat.mul_le_mul_right sz hunit_ge
-          have hnV_le : nV ≤ sz := by rw [hnV_eq]; omega
-          omega
+          have hnV_le : nV ≤ sz := by rw [hnV_eq]; wr_omega
+          wr_omega
         · exact ⟨⟨hInv', hL_l2a1, hL_ei1, hL_lv, hL_nm, hL_qb, hL_keys, hL_elig, hL_ord, hL_ordT,
             hL_cnt, hL_off, hL_ed, hL_no, hL_vO, hL_bdO, hL_gbd, hL_tc, hL_mo⟩⟩
     · -- Skip leaf (`SC.nIsLeaf.getD t 0 ≠ 0`)!
@@ -1502,14 +1502,14 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
       · unfold pmPot
         have hS_step := tubrSweepRemSize_step I.S0 qBfs hidx_lt
         have hle := Nat.mul_le_mul_left (tubrPhaseMultUnit I.k I.r)
-          (show tubrSweepRemSize I.S0 qBfs (idx + 1) n ≤ tubrSweepRemSize I.S0 qBfs idx n by omega)
-        omega
+          (show tubrSweepRemSize I.S0 qBfs (idx + 1) n ≤ tubrSweepRemSize I.S0 qBfs idx n by wr_omega)
+        wr_omega
       · exact ⟨⟨hInv', hL_l2a, hL_ei, hL_lv, hL_nm, hL_qb, hL_keys, hL_elig, hL_ord, hL_ordT,
           hL_cnt, hL_off, hL_ed, hL_no, hL_vO, hL_bdO, hL_gbd, hL_tc, hL_mo⟩⟩
   · -- Loop exit (`idx = n`)
     obtain ⟨hinv, hL_l2a, hL_ei, hL_lv, hL_nm, hL_qb, hL_keys, hL_elig, hL_ord, hL_ordT,
       hL_cnt, hL_off, hL_ed, hL_no, hL_vO, hL_bdO, hL_gbd, hL_tc, hL_mo⟩ := hinv.val
-    have hidx_eq : idx = n := by have := hinv.hidx; omega
+    have hidx_eq : idx = n := by have := hinv.hidx; wr_omega
     subst hidx_eq
     obtain ⟨hAfter, hPool⟩ := phaseMult_exit hOk hinv
     have hAd' := hinv.hAd
@@ -1519,14 +1519,14 @@ theorem tubrPhaseMult_meets {w : ℕ} {p : Program}
       nodeOutP vOutP bdOutP gBdOutP tcP moP ohP o2P om2P I.S0.hg.capV
       qBfs l2aC eiC lvC nmC qbC keysC eligC ordC ordTmpC cntC offC edgesC
       noC vOC bdOC gbdOC tcC moC a0C a1C b0C b1C c0C c1C).symm
-    have hpot_ge : 40 ≤ pmPot I qBfs idx idx := by unfold pmPot; omega
+    have hpot_ge : 40 ≤ pmPot I qBfs idx idx := by unfold pmPot; wr_omega
     sep_run
   · -- Initial loop credit
     unfold pmPot tubrPhaseMultCost
     have h1 : tubrPhaseMultUnit I.k I.r * tubrSweepRemSize I.S0 qBfs 0 n ≤
         tubrPhaseMultUnit I.k I.r * (3 * (max I.r I.k + 1) * I.G.edges.card) :=
       Nat.mul_le_mul_left _ hS0_le
-    omega
+    wr_omega
   · exact ⟨⟨hInitInv, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩⟩
 
 end MinorDecomp

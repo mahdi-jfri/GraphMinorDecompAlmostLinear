@@ -67,9 +67,9 @@ theorem region_step {e : ℕ} {h : e < S.graph.m} {a b : ℕ} (hJ : Joins (S.gra
 inner graph of cycle `g + m + 1`, and a society vertex lies in the outer graph of every cycle. -/
 theorem site_not_regionV (hCyl : R.IsCylindrical) {m : ℕ} (hm : 0 < m) (hm' : m ≤ 3 * n)
     {v : ℕ} (hv : v ∈ pic.regionV m) (hsite : v ∈ S.sites) : False := by
-  have hj : pic.g + 3 * n + 2 < s := by have := pic.g_lt; omega
-  have hoff := (pic.region_off hCyl hm (by omega) ⟨pic.g + 3 * n + 2, hj⟩
-    (show pic.g + m + 1 < pic.g + 3 * n + 2 by omega)).1 v hv
+  have hj : pic.g + 3 * n + 2 < s := by have := pic.g_lt; wr_omega
+  have hoff := (pic.region_off hCyl hm (by wr_omega) ⟨pic.g + 3 * n + 2, hj⟩
+    (show pic.g + m + 1 < pic.g + 3 * n + 2 by wr_omega)).1 v hv
   have hΓ := T.fullTrace_isCycle hR (hN.grounded ⟨pic.g + 3 * n + 2, hj⟩)
     (hN.avoids_center ⟨pic.g + 3 * n + 2, hj⟩)
   obtain ⟨-, -, -, -, -, -, hsitesO, -, -⟩ :=
@@ -111,17 +111,17 @@ theorem Path.truncate {G : Graph} {V E : Set ℕ} {Q : Path} (hQ : Q.IsPathIn G 
       (∀ v ∈ Q'.verts, v ∈ Q.verts) ∧ ∀ v ∈ Q'.verts, v ∈ X → v = Q'.last := by
   classical
   have hpos : 0 < Q.verts.length := List.length_pos_iff.mpr hQ.1
-  have hlast : Q.last = Q.verts[Q.verts.length - 1]'(by omega) := by
+  have hlast : Q.last = Q.verts[Q.verts.length - 1]'(by wr_omega) := by
     unfold Path.last
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega)]
+      List.getElem?_eq_getElem (by wr_omega)]
     rfl
   have hfirst : Q.first = Q.verts[0]'hpos := by
     unfold Path.first
     rw [List.headD_eq_head?, List.head?_eq_getElem?, List.getElem?_eq_getElem hpos]
     rfl
   have hex : ∃ i : ℕ, ∃ hi : i < Q.verts.length, Q.verts[i]'hi ∈ X :=
-    ⟨Q.verts.length - 1, by omega, hlast ▸ hl⟩
+    ⟨Q.verts.length - 1, by wr_omega, hlast ▸ hl⟩
   let m : ℕ := Nat.find hex
   have hm_spec := Nat.find_spec hex
   have hm_lt : m < Q.verts.length := hm_spec.1
@@ -166,7 +166,7 @@ theorem annulus_of_Dcyc {o : Fin BandKind.planar.openings} {ℓ : Fin (3 * x + 2
 theorem rray_getD_mem (o : Fin BandKind.planar.openings) (i : Fin x) {j : ℕ}
     (hj : j ≤ dr.pic.cut o (dr.redK o i)) : (dr.rray o i).verts.getD j 0 ∈ (dr.rray o i).verts := by
   have := cut_lt_rray (dr := dr) o i
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact List.getElem_mem _
 
 theorem e2_le_cut (o : Fin BandKind.planar.openings) (i : Fin x) :
@@ -317,27 +317,27 @@ theorem ringSet_walk {o : Fin BandKind.planar.openings} {ℓ : Fin (3 * x + 2)} 
   have he2 := e2_le_entry (dr := dr) (o := o) h2 i
   have hpath := rray_path (dr := dr) o i
   have hEL := hpath.2.2.1
-  set a := dr.pic.entry o (dr.redK o i) ℓ with ha
+  wr_set a := dr.pic.entry o (dr.redK o i) ℓ with ha
   -- along the leg between its entries into `D_{2x}` and into the cycle
   have hleg : ∀ j, dr.e2 o i ≤ j → j ≤ a →
       WalkIn (dr.GH o).adj (dr.ringSet o ℓ i) ((dr.rray o i).verts.getD j 0) (dr.tgt o i) := by
     intro j hj1 hj2
-    have hsub := Path.subpath_isPathIn hpath he2 (by omega)
+    have hsub := Path.subpath_isPathIn hpath he2 (by wr_omega)
     have hsubE : ∀ e ∈ ((dr.rray o i).subpath (dr.e2 o i) a).edges, e ∈ dr.EH o := by
       intro e he
-      obtain ⟨q, _, hq, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff he2 (by omega) e).mp he
-      exact Or.inr ⟨i, q, by omega, List.getD_eq_getElem _ _ hqlt⟩
+      obtain ⟨q, _, hq, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff he2 (by wr_omega) e).mp he
+      exact Or.inr ⟨i, q, by wr_omega, List.getD_eq_getElem _ _ hqlt⟩
     have hlen := Path.subpath_verts_length (dr.rray o i) (dr.e2 o i) a
-    have h3 := Path.walkIn_keepEdges hsub hsubE (j - dr.e2 o i) 0 (by omega) (by omega)
-    rw [Path.subpath_verts_getElem (by omega) (by omega),
-      Path.subpath_verts_getElem (by omega) (by omega)] at h3
-    have e1 : dr.e2 o i + (j - dr.e2 o i) = j := by omega
-    have e2 : dr.e2 o i + 0 = dr.e2 o i := by omega
+    have h3 := Path.walkIn_keepEdges hsub hsubE (j - dr.e2 o i) 0 (by wr_omega) (by wr_omega)
+    rw [Path.subpath_verts_getElem (by wr_omega) (by wr_omega),
+      Path.subpath_verts_getElem (by wr_omega) (by wr_omega)] at h3
+    have e1 : dr.e2 o i + (j - dr.e2 o i) = j := by wr_omega
+    have e2 : dr.e2 o i + 0 = dr.e2 o i := by wr_omega
     simp only [e1, e2] at h3
     unfold tgt
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     refine h3.mono le_rfl fun y hy => ?_
-    obtain ⟨q, hq1, hq, hqlt, rfl⟩ := (Path.mem_subpath_verts_iff he2 (by omega) y).mp hy
+    obtain ⟨q, hq1, hq, hqlt, rfl⟩ := (Path.mem_subpath_verts_iff he2 (by wr_omega) y).mp hy
     exact Or.inr ⟨q, hq1, hq, List.getD_eq_getElem _ _ hqlt⟩
   rcases hv with hv | ⟨j, hj1, hj2, rfl⟩
   · have hD : (dr.rray o i).verts.getD a 0 ∈ (dr.pic.Dcyc o ℓ).verts :=
@@ -356,9 +356,9 @@ theorem exists_level_free (o : Fin BandKind.planar.openings) (S : Finset ℕ)
   classical
   by_contra hno
   push Not at hno
-  have hall : ∀ j : Fin (x - 1), ∃ v ∈ (dr.pic.Dcyc o ⟨x + j.1, by omega⟩).verts, v ∈ S :=
-    fun j => hno ⟨x + j.1, by omega⟩ (by show x - 1 < x + j.1; omega)
-      (by show x + j.1 < 2 * x - 1; have := j.2; omega)
+  have hall : ∀ j : Fin (x - 1), ∃ v ∈ (dr.pic.Dcyc o ⟨x + j.1, by wr_omega⟩).verts, v ∈ S :=
+    fun j => hno ⟨x + j.1, by wr_omega⟩ (by show x - 1 < x + j.1; wr_omega)
+      (by show x + j.1 < 2 * x - 1; have := j.2; wr_omega)
   choose f hfD hfS using hall
   have hcard : (Finset.univ : Finset (Fin (x - 1))).card ≤ S.card := by
     refine Finset.card_le_card_of_injOn f (fun j _ => hfS j) ?_
@@ -369,12 +369,12 @@ theorem exists_level_free (o : Fin BandKind.planar.openings) (S : Finset ℕ)
     have hD' := hfD j'
     rw [h] at hD
     rcases Nat.lt_or_gt_of_ne hne' with hlt | hlt
-    · exact dr.pic.not_Dcyc_of_lt (i := ⟨x + j.1, by omega⟩) (j := ⟨x + j'.1, by omega⟩)
-        (by show x + j.1 < x + j'.1; omega) (dr.pic.Dcyc_sub_inside hD) hD'
-    · exact dr.pic.not_Dcyc_of_lt (i := ⟨x + j'.1, by omega⟩) (j := ⟨x + j.1, by omega⟩)
-        (by show x + j'.1 < x + j.1; omega) (dr.pic.Dcyc_sub_inside hD') hD
+    · exact dr.pic.not_Dcyc_of_lt (i := ⟨x + j.1, by wr_omega⟩) (j := ⟨x + j'.1, by wr_omega⟩)
+        (by show x + j.1 < x + j'.1; wr_omega) (dr.pic.Dcyc_sub_inside hD) hD'
+    · exact dr.pic.not_Dcyc_of_lt (i := ⟨x + j'.1, by wr_omega⟩) (j := ⟨x + j.1, by wr_omega⟩)
+        (by show x + j'.1 < x + j.1; wr_omega) (dr.pic.Dcyc_sub_inside hD') hD
   rw [Finset.card_univ, Fintype.card_fin] at hcard
-  omega
+  wr_omega
 
 /-- Fewer than `x` vertices miss some red leg of gap `o`: the legs are disjoint. -/
 theorem exists_leg_free (o : Fin BandKind.planar.openings) (S : Finset ℕ) (hS : S.card < x) :
@@ -391,7 +391,7 @@ theorem exists_leg_free (o : Fin BandKind.planar.openings) (S : Finset ℕ) (hS 
     rw [h] at hR
     exact rray_disj hne hR (hfR j')
   rw [Finset.card_univ, Fintype.card_fin] at hcard
-  omega
+  wr_omega
 
 /-- A walk inside a set that misses `S` and lies in `V` stays in `A` once it starts there, when no
 edge joins `A \ S` to `V \ A`. -/
@@ -484,8 +484,8 @@ theorem fanCut_of {o : Fin BandKind.planar.openings} {z : ℕ} (hz : ReachX sp o
   obtain ⟨hzA, hSA, hAV, hS_card, hA_conn, hTS, hno, hflow⟩ := hout
   have hA_HV : ∀ a ∈ A, a ∈ HV sp o := fun a ha => VH_sub_HV sp (hAV ha)
   -- the cycle argument
-  obtain ⟨ℓ, h1, h2, hℓS⟩ := exists_level_free (dr := dr) o S (by omega)
-  obtain ⟨i, hiS⟩ := exists_leg_free (dr := dr) o S (by omega)
+  obtain ⟨ℓ, h1, h2, hℓS⟩ := exists_level_free (dr := dr) o S (by wr_omega)
+  obtain ⟨i, hiS⟩ := exists_leg_free (dr := dr) o S (by wr_omega)
   have h2' : ℓ ≤ I.lv2 := le_of_lt h2
   have htA : dr.tgt o i ∉ A := fun h => hiS _ (tgt_mem o i) (hTS _ ((mem_Tg (dr := dr)).mpr
     ⟨i, rfl⟩) h)
@@ -580,7 +580,7 @@ theorem exists_fanCut {o : Fin BandKind.planar.openings} {z : ℕ} (hz : ReachX 
   have hzHV : z ∈ HV sp o := HV_of_reachX sp hz
   obtain ⟨A, S, hout⟩ :=
     largestMinSourceSide (G := dr.GH o) (k := 2 * B - 1) (z_mem_VH sp hzHV) (Tg_sub_VH sp hz)
-      (by omega) (by rw [card_Tg]; omega) (VH_conn sp hzHV)
+      (by wr_omega) (by rw [card_Tg]; wr_omega) (VH_conn sp hzHV)
   obtain ⟨fc, -, -⟩ := fanCut_of sp hz hx hout
   exact ⟨fc⟩
 

@@ -148,8 +148,8 @@ private lemma lhRunMainC_budgets (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
     66 ≤ lhRunMainStageCCap C_strip idx := by
   obtain ⟨hf, hn_le, hm_le, -, -, -, -, -, -, -, -, hMF, hOcL, hOcE, -, -, -, -⟩ :=
     lhRunMain_crop_bounds C_strip idx hℓ hpre
-  set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
-  have hinPos : 1 ≤ inSz := by omega
+  wr_set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
+  have hinPos : 1 ≤ inSz := by wr_omega
   have hBCap : lhRunMainStageBCap C_strip idx = (8000 * C_strip idx.p + 100000) * inSz := rfl
   rw [hBCap] at hrcBound
   refine ⟨hf, rfl, rfl, rfl, ?_, ?_, ?_⟩
@@ -158,14 +158,14 @@ private lemma lhRunMainC_budgets (C_strip : ℕ → ℕ) (idx : Lemma107Idx)
     have h1 : (530000 * C_strip idx.p + 6601000) * inSz =
         66 * ((8000 * C_strip idx.p + 100000) * inSz) +
         2000 * (C_strip idx.p * inSz) + 1000 * inSz := by ring
-    omega
+    wr_omega
   · dsimp only [lhRunRefineCost, bandRefineMapCost, lhRunRefAnn, lhRunRefRect, lhRunMainStageCCostCap]
     change _ ≤ (32000000 * C_strip idx.p + 400015000) * inSz
     have h1 : (32000000 * C_strip idx.p + 400015000) * inSz =
         4000 * ((8000 * C_strip idx.p + 100000) * inSz) + 15000 * inSz := by ring
-    omega
+    wr_omega
   · dsimp only [lhRunMainStageCCap]
-    exact Nat.le_trans (by omega : 66 ≤ 6601000 * inSz)
+    exact Nat.le_trans (by wr_omega : 66 ≤ 6601000 * inSz)
       (Nat.mul_le_mul_right inSz (Nat.le_add_left _ _))
 
 attribute [local irreducible] lhRunRefineSpace lhRunRefineCost lhRunMainStageBCap
@@ -193,14 +193,14 @@ public theorem lhRunMainStageC_meets {w : ℕ} {p : Program} {fn refineP : ℕ} 
       Assn.free (hp3 + lhRunRefineSpace idx st) rem *
       Assn.free (hp3 + lhRunRefineSpace idx st + rem) slackC := by
     have hsum : lhRunMainStageCCap C_strip idx + rem =
-        lhRunRefineSpace idx st + (rem + slackC) := by dsimp only [slackC]; omega
+        lhRunRefineSpace idx st + (rem + slackC) := by dsimp only [slackC]; wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', ← mul_assoc]
   sep_apply hFree3
-  have hRefFit : hp3 + lhRunRefineSpace idx st < 2 ^ w := by omega
+  have hRefFit : hp3 + lhRunRefineSpace idx st < 2 ^ w := by wr_omega
   sep_step from (idx, st)
   have hRefCard : lhRefineTabsCard idx st ≤ lhRunMainStageCCap C_strip idx := by
     have h0 : lhRefineTabsCard idx st ≤ lhRunRefineSpace idx st := by assumption
-    omega
+    wr_omega
   clear hFree3 hRefFit hRefineB hf hstPost hptCropF hpr0F hpr1F
   -- 2. Read (gn, gm, fA, ncA, fR0, ncR0, fR1, ncR1) and compute pRefR0, pRefR1, hp4
   have hpc1_eq : ptc.pDesc = ptCrop.pDesc := (by assumption : ptCrop.pDesc = ptc.pDesc).symm
@@ -228,31 +228,31 @@ public theorem lhRunMainStageC_meets {w : ℕ} {p : Program} {fn refineP : ℕ} 
   sep_apply (show Assn.list pr0_1.pDesc RD0 = Assn.list pr0.pDesc RD0 by rw [hpr0_eq])
   sep_apply (show Assn.list pr1_1.pDesc RD1 = Assn.list pr1.pDesc RD1 by rw [hpr1_eq])
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have hCD4' : CD[4]'(by omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem CD 0 (by omega), hCD4]
-  have hCD5' : CD[5]'(by omega) = idx.S.graph.m := by rw [← List.getD_eq_getElem CD 0 (by omega), hCD5]
-  have hCD6' : CD[6]'(by omega) = (letterHandleCropDet idx).ring.M_out.F := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD6]
-  have hCD9' : CD[9]'(by omega) = (letterHandleCropDet idx).ring.outerCells.length := by
-    rw [← List.getD_eq_getElem CD 0 (by omega), hCD9]
-  have hRD0_2' : RD0[2]'(by omega) = (lhRcD idx st 0).M_rect.F := by
-    rw [← List.getD_eq_getElem RD0 0 (by omega), hRD0_2]
-  have hRD0_4' : RD0[4]'(by omega) = (lhRcD idx st 0).rectCells.length := by
-    rw [← List.getD_eq_getElem RD0 0 (by omega), hRD0_4]
-  have hRD1_2' : RD1[2]'(by omega) = (lhRcD idx st 1).M_rect.F := by
-    rw [← List.getD_eq_getElem RD1 0 (by omega), hRD1_2]
-  have hRD1_4' : RD1[4]'(by omega) = (lhRcD idx st 1).rectCells.length := by
-    rw [← List.getD_eq_getElem RD1 0 (by omega), hRD1_4]
+  have hCD4' : CD[4]'(by wr_omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD4]
+  have hCD5' : CD[5]'(by wr_omega) = idx.S.graph.m := by rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD5]
+  have hCD6' : CD[6]'(by wr_omega) = (letterHandleCropDet idx).ring.M_out.F := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD6]
+  have hCD9' : CD[9]'(by wr_omega) = (letterHandleCropDet idx).ring.outerCells.length := by
+    rw [← List.getD_eq_getElem CD 0 (by wr_omega), hCD9]
+  have hRD0_2' : RD0[2]'(by wr_omega) = (lhRcD idx st 0).M_rect.F := by
+    rw [← List.getD_eq_getElem RD0 0 (by wr_omega), hRD0_2]
+  have hRD0_4' : RD0[4]'(by wr_omega) = (lhRcD idx st 0).rectCells.length := by
+    rw [← List.getD_eq_getElem RD0 0 (by wr_omega), hRD0_4]
+  have hRD1_2' : RD1[2]'(by wr_omega) = (lhRcD idx st 1).M_rect.F := by
+    rw [← List.getD_eq_getElem RD1 0 (by wr_omega), hRD1_2]
+  have hRD1_4' : RD1[4]'(by wr_omega) = (lhRcD idx st 1).rectCells.length := by
+    rw [← List.getD_eq_getElem RD1 0 (by wr_omega), hRD1_4]
   have hRefSpSum : lhRunRefineSpace idx st =
       bandRefineMapSpace (lhRunRefAnn idx) + bandRefineMapSpace (lhRunRefRect idx st 0) +
       bandRefineMapSpace (lhRunRefRect idx st 1) := by unfold lhRunRefineSpace; rfl
   have hRefA_eq' : bandRefineMapSpace (lhRunRefAnn idx) =
-      4 * CD[6]'(by omega) + 66 * CD[9]'(by omega) + CD[4]'(by omega) + CD[5]'(by omega) + 11 := by
+      4 * CD[6]'(by wr_omega) + 66 * CD[9]'(by wr_omega) + CD[4]'(by wr_omega) + CD[5]'(by wr_omega) + 11 := by
     rw [hCD6', hCD9', hCD4', hCD5', hRefA_eq]
   have hRefR0_eq' : bandRefineMapSpace (lhRunRefRect idx st 0) =
-      4 * RD0[2]'(by omega) + 66 * RD0[4]'(by omega) + CD[4]'(by omega) + CD[5]'(by omega) + 11 := by
+      4 * RD0[2]'(by wr_omega) + 66 * RD0[4]'(by wr_omega) + CD[4]'(by wr_omega) + CD[5]'(by wr_omega) + 11 := by
     rw [hRD0_2', hRD0_4', hCD4', hCD5', hRefR0_eq]
   have hRefR1_eq' : bandRefineMapSpace (lhRunRefRect idx st 1) =
-      4 * RD1[2]'(by omega) + 66 * RD1[4]'(by omega) + CD[4]'(by omega) + CD[5]'(by omega) + 11 := by
+      4 * RD1[2]'(by wr_omega) + 66 * RD1[4]'(by wr_omega) + CD[4]'(by wr_omega) + CD[5]'(by wr_omega) + 11 := by
     rw [hRD1_2', hRD1_4', hCD4', hCD5', hRefR1_eq]
   clear hCD4 hCD5 hCD6 hCD9 hRD0_2 hRD0_4 hRD1_2 hRD1_4
     hCD4' hCD5' hCD6' hCD9' hRD0_2' hRD0_4' hRD1_2' hRD1_4'
@@ -270,12 +270,12 @@ public theorem lhRunMainStageC_meets {w : ℕ} {p : Program} {fn refineP : ℕ} 
   sep_step; sep_step
   have hpR0_eq : pRefR0 = po.recA.pDesc := by
     have h0 : po.recA.pDesc = hp3 + bandRefineMapSpace (lhRunRefAnn idx) := by assumption
-    omega
+    wr_omega
   have hpR1_eq : pRefR1 = po.recB.pDesc := by
     have h0 : po.recB.pDesc = hp3 + bandRefineMapSpace (lhRunRefAnn idx) +
         bandRefineMapSpace (lhRunRefRect idx st 0) := by assumption
-    omega
-  have hhp4_eq : hp4 = hp3 + lhRunRefineSpace idx st := by omega
+    wr_omega
+  have hhp4_eq : hp4 = hp3 + lhRunRefineSpace idx st := by wr_omega
   sep_apply (show (pOut ↦ pRefR0) * (pOut + 1 ↦ pRefR1) =
       (pOut ↦ po.recA.pDesc) * (pOut + 1 ↦ po.recB.pDesc) by rw [hpR0_eq, hpR1_eq])
   refine SE.ret (v := hp3 + lhRunRefineSpace idx st) (n := 2)

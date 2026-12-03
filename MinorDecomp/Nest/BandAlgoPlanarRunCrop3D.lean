@@ -51,8 +51,8 @@ private lemma lpC3D_free_split (hp nc E : ℕ) :
       Assn.free (hp + 13 + 3 * nc + E) E * Assn.free (hp + 13 + 3 * nc + 2 * E) (nc + 1) *
       Assn.free (hp + 14 + 4 * nc + 2 * E) E * Assn.free (hp + 14 + 4 * nc + 3 * E) (nc + 1) := by
   have h12 : Assn.list hp (List.replicate 12 0) = Assn.free hp 12 := rfl
-  rw [h12]; symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; omega
+  rw [h12]; symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma lpC3D_rearr
     (d f0 f1 n0 n1 pf0 pf1 po0 po1 vf0 vf1 vo0 vo1 ef0 ef1 eo0 eo1 : Assn) :
@@ -65,7 +65,7 @@ private lemma lpC3D_pad_blk {p cap : ℕ} {xs : List ℕ} (h : xs.length ≤ cap
     Assn.list p xs * Assn.list (p + xs.length) (List.replicate (cap - xs.length) 0) ≤
       Assn.block p cap := by
   rw [← Assn.list_append]
-  exact Assn.list_le_block (by simp; omega)
+  exact Assn.list_le_block (by simp; wr_omega)
 
 /-! ## 2. Sub-Procedure `lpCropOuterCells` (1 Call: `lcFilterOuterCells`) -/
 
@@ -226,12 +226,12 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   dsimp only [lpCropOuterCellsCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length; set F := I.T.map.F; set nc := I.R.cells.length
-  set cr := planarCropDet I with hcr_def
-  set shrunk : List ℕ := List.ofFn fun i : Fin nc => (I.T.shrunkFace I.arcChoice i).1
-  set pss := I.R.cells.map Cell.ports
-  set vss := I.R.cells.map Cell.verts
-  set ess := I.R.cells.map Cell.edges
+  wr_set E := I.enc.length; wr_set F := I.T.map.F; wr_set nc := I.R.cells.length
+  wr_set cr := planarCropDet I with hcr_def
+  wr_set shrunk : List ℕ := List.ofFn fun i : Fin nc => (I.T.shrunkFace I.arcChoice i).1
+  wr_set pss := I.R.cells.map Cell.ports
+  wr_set vss := I.R.cells.map Cell.verts
+  wr_set ess := I.R.cells.map Cell.edges
   have hnc_le : nc ≤ E := hb.hnc
   have hpfl_le : (I.R.cells.map Cell.ports).flatten.length ≤ E := hb.hports_flat
   have hvfl_le : (I.R.cells.map Cell.verts).flatten.length ≤ E := hb.hverts_flat
@@ -244,9 +244,9 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   obtain ⟨hOlen_le, hops_le, hovs_le, hoes_le⟩ := lpC3D_outer_bounds I.R.cells shrunk I.T.map.toMap side
   rw [hOC_eq] at hOlen_le hops_le hovs_le hoes_le
   have hsp : lpCropOuterCellsSpace E nc = 15 + 5 * nc + 3 * E := rfl
-  have hhpW : hp_1 + 15 + 5 * nc + 3 * E < 2 ^ w := by rw [hsp] at hhpFit; omega
-  have hd3' : d27[3]'(by omega) = pSide0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd3
-  have hd4' : d27[4]'(by omega) = pOTN0 := by rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hd4
+  have hhpW : hp_1 + 15 + 5 * nc + 3 * E < 2 ^ w := by rw [hsp] at hhpFit; wr_omega
+  have hd3' : d27[3]'(by wr_omega) = pSide0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd3
+  have hd4' : d27[4]'(by wr_omega) = pOTN0 := by rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hd4
   -- Freeze `cr`
   dsimp only [lpCropSetupDesc]
   clear_value cr
@@ -262,21 +262,21 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   sep_step; rw [hd3']
   sep_step; rw [hd4']
   sep_step
-  sep_step; have hqNp' : qNp = hp_1 + 12 + nc := by omega
+  sep_step; have hqNp' : qNp = hp_1 + 12 + nc := by wr_omega
   subst hqNp'; clear hqNp
-  sep_step; have hqPF' : qPF = hp_1 + 12 + 2 * nc := by omega
+  sep_step; have hqPF' : qPF = hp_1 + 12 + 2 * nc := by wr_omega
   subst hqPF'; clear hqPF
-  sep_step; have hqPO' : qPO = hp_1 + 12 + 2 * nc + E := by omega
+  sep_step; have hqPO' : qPO = hp_1 + 12 + 2 * nc + E := by wr_omega
   subst hqPO'; clear hqPO
-  sep_step; have hqVF' : qVF = hp_1 + 13 + 3 * nc + E := by omega
+  sep_step; have hqVF' : qVF = hp_1 + 13 + 3 * nc + E := by wr_omega
   subst hqVF'; clear hqVF
-  sep_step; have hqVO' : qVO = hp_1 + 13 + 3 * nc + 2 * E := by omega
+  sep_step; have hqVO' : qVO = hp_1 + 13 + 3 * nc + 2 * E := by wr_omega
   subst hqVO'; clear hqVO
-  sep_step; have hqEF' : qEF = hp_1 + 14 + 4 * nc + 2 * E := by omega
+  sep_step; have hqEF' : qEF = hp_1 + 14 + 4 * nc + 2 * E := by wr_omega
   subst hqEF'; clear hqEF
-  sep_step; have hqEO' : qEO = hp_1 + 14 + 4 * nc + 3 * E := by omega
+  sep_step; have hqEO' : qEO = hp_1 + 14 + 4 * nc + 3 * E := by wr_omega
   subst hqEO'; clear hqEO
-  sep_step; have hret' : retCur = hp_1 + 15 + 5 * nc + 3 * E := by omega
+  sep_step; have hret' : retCur = hp_1 + 15 + 5 * nc + 3 * E := by wr_omega
   subst hret'; clear hretCur
   -- Split `Assn.free hp_1` right before `lcFilterOuterCells`
   sep_apply (show Assn.free hp_1 (lpCropOuterCellsSpace E nc) =
@@ -292,18 +292,18 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   sep_step from (⟨I.R.cells, shrunk, I.T.map.toMap, side, E⟩ : FilterOuterInput)
   rw [hOC_eq, hOTN_eq]
   -- Split trailing zeros off the 8 output arrays
-  set O := cr.outerCells
-  set ops := O.map Cell.ports
-  set ovs := O.map Cell.verts
-  set oes := O.map Cell.edges
-  set qFace := hp_1 + 12
-  set qNp := hp_1 + 12 + nc
-  set qPF := hp_1 + 12 + 2 * nc
-  set qPO := hp_1 + 12 + 2 * nc + E
-  set qVF := hp_1 + 13 + 3 * nc + E
-  set qVO := hp_1 + 13 + 3 * nc + 2 * E
-  set qEF := hp_1 + 14 + 4 * nc + 2 * E
-  set qEO := hp_1 + 14 + 4 * nc + 3 * E
+  wr_set O := cr.outerCells
+  wr_set ops := O.map Cell.ports
+  wr_set ovs := O.map Cell.verts
+  wr_set oes := O.map Cell.edges
+  wr_set qFace := hp_1 + 12
+  wr_set qNp := hp_1 + 12 + nc
+  wr_set qPF := hp_1 + 12 + 2 * nc
+  wr_set qPO := hp_1 + 12 + 2 * nc + E
+  wr_set qVF := hp_1 + 13 + 3 * nc + E
+  wr_set qVO := hp_1 + 13 + 3 * nc + 2 * E
+  wr_set qEF := hp_1 + 14 + 4 * nc + 2 * E
+  wr_set qEO := hp_1 + 14 + 4 * nc + 3 * E
   sep_apply (Assn.list_append qFace (O.map Cell.face) (List.replicate (nc - O.length) 0))
   sep_apply (Assn.list_append qNp (O.map fun c => c.ports.length) (List.replicate (nc - O.length) 0))
   sep_apply (Assn.list_append qPF ops.flatten (List.replicate (E - ops.flatten.length) 0))
@@ -348,7 +348,7 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Build `Q` and block witness
-  set Q : Assn :=
+  wr_set Q : Assn :=
     Assn.list (qFace + (O.map Cell.face).length) (List.replicate (nc - O.length) 0) *
     Assn.list (qNp + (O.map fun c => c.ports.length).length) (List.replicate (nc - O.length) 0) *
     Assn.list (qPF + ops.flatten.length) (List.replicate (E - ops.flatten.length) 0) *
@@ -357,7 +357,7 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
     Assn.list (qVO + (csrListOffs ovs).length) (List.replicate (nc - O.length) 0) *
     Assn.list (qEF + oes.flatten.length) (List.replicate (E - oes.flatten.length) 0) *
     Assn.list (qEO + (csrListOffs oes).length) (List.replicate (nc - O.length) 0)
-  set desc := [qFace, qNp, qPF, qPO, qVF, qVO, qEF, qEO, O.length,
+  wr_set desc := [qFace, qNp, qPF, qPO, qVF, qVO, qEF, qEO, O.length,
     ops.flatten.length, ovs.flatten.length, oes.flatten.length]
   have hQ_blk : Assn.list hp_1 desc *
       Assn.list qFace (O.map Cell.face) * Assn.list qNp (O.map fun c => c.ports.length) *
@@ -369,40 +369,40 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
     have b1 : Assn.list qFace (O.map Cell.face) *
         Assn.list (qFace + (O.map Cell.face).length) (List.replicate (nc - O.length) 0) ≤
         Assn.block qFace nc := by
-      simpa only [List.length_map] using lpC3D_pad_blk (p := qFace) (cap := nc) (xs := O.map Cell.face) (by simp; omega)
+      simpa only [List.length_map] using lpC3D_pad_blk (p := qFace) (cap := nc) (xs := O.map Cell.face) (by simp; wr_omega)
     have b2 : Assn.list qNp (O.map fun c => c.ports.length) *
         Assn.list (qNp + (O.map fun c => c.ports.length).length) (List.replicate (nc - O.length) 0) ≤
         Assn.block qNp nc := by
-      simpa only [List.length_map] using lpC3D_pad_blk (p := qNp) (cap := nc) (xs := O.map fun c => c.ports.length) (by simp; omega)
+      simpa only [List.length_map] using lpC3D_pad_blk (p := qNp) (cap := nc) (xs := O.map fun c => c.ports.length) (by simp; wr_omega)
     have b3 : Assn.list qPF ops.flatten *
         Assn.list (qPF + ops.flatten.length) (List.replicate (E - ops.flatten.length) 0) ≤
-        Assn.block qPF E := lpC3D_pad_blk (by omega)
+        Assn.block qPF E := lpC3D_pad_blk (by wr_omega)
     have b4 : Assn.list qPO (csrListOffs ops) *
         Assn.list (qPO + (csrListOffs ops).length) (List.replicate (nc - O.length) 0) ≤
         Assn.block qPO (nc + 1) := by
-      have hsub : nc + 1 - (csrListOffs ops).length = nc - O.length := by omega
-      rw [← hsub]; exact lpC3D_pad_blk (by omega)
+      have hsub : nc + 1 - (csrListOffs ops).length = nc - O.length := by wr_omega
+      rw [← hsub]; exact lpC3D_pad_blk (by wr_omega)
     have b5 : Assn.list qVF ovs.flatten *
         Assn.list (qVF + ovs.flatten.length) (List.replicate (E - ovs.flatten.length) 0) ≤
-        Assn.block qVF E := lpC3D_pad_blk (by omega)
+        Assn.block qVF E := lpC3D_pad_blk (by wr_omega)
     have b6 : Assn.list qVO (csrListOffs ovs) *
         Assn.list (qVO + (csrListOffs ovs).length) (List.replicate (nc - O.length) 0) ≤
         Assn.block qVO (nc + 1) := by
-      have hsub : nc + 1 - (csrListOffs ovs).length = nc - O.length := by omega
-      rw [← hsub]; exact lpC3D_pad_blk (by omega)
+      have hsub : nc + 1 - (csrListOffs ovs).length = nc - O.length := by wr_omega
+      rw [← hsub]; exact lpC3D_pad_blk (by wr_omega)
     have b7 : Assn.list qEF oes.flatten *
         Assn.list (qEF + oes.flatten.length) (List.replicate (E - oes.flatten.length) 0) ≤
-        Assn.block qEF E := lpC3D_pad_blk (by omega)
+        Assn.block qEF E := lpC3D_pad_blk (by wr_omega)
     have b8 : Assn.list qEO (csrListOffs oes) *
         Assn.list (qEO + (csrListOffs oes).length) (List.replicate (nc - O.length) 0) ≤
         Assn.block qEO (nc + 1) := by
-      have hsub : nc + 1 - (csrListOffs oes).length = nc - O.length := by omega
-      rw [← hsub]; exact lpC3D_pad_blk (by omega)
+      have hsub : nc + 1 - (csrListOffs oes).length = nc - O.length := by wr_omega
+      rw [← hsub]; exact lpC3D_pad_blk (by wr_omega)
     dsimp only [Q]; rw [lpC3D_rearr]
-    rw [hsp, show 15 + 5 * nc + 3 * E = 12 + nc + nc + E + (nc + 1) + E + (nc + 1) + E + (nc + 1) by omega]
+    rw [hsp, show 15 + 5 * nc + 3 * E = 12 + nc + nc + E + (nc + 1) + E + (nc + 1) + E + (nc + 1) by wr_omega]
     exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
-      (lpCS_bstep' (lpCS_bstep' b0 b1 (by omega)) b2 (by omega)) b3 (by omega)) b4 (by omega))
-      b5 (by omega)) b6 (by omega)) b7 (by omega)) b8 (by omega)
+      (lpCS_bstep' (lpCS_bstep' b0 b1 (by wr_omega)) b2 (by wr_omega)) b3 (by wr_omega)) b4 (by wr_omega))
+      b5 (by wr_omega)) b6 (by wr_omega)) b7 (by wr_omega)) b8 (by wr_omega)
   refine SE.ret (v := hp_1 + 15 + 5 * nc + 3 * E) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropOuterCellsSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -412,6 +412,6 @@ public theorem lpCropOuterCells_meets {w : ℕ} {prog : Program} {fn filterOuter
   sep_entail
   all_goals
     try dsimp only [lcFilterOuterCellsCost, lpCropOuterCellsSpace]
-    try omega
+    try wr_omega
 
 end MinorDecomp

@@ -44,7 +44,7 @@ theorem lemma107Words_eq (Zl : List ℕ) (B : Rendition) (vE eE cyl : List ℕ) 
 /-- The words of a map with labels have length `4F + 1`. -/
 theorem nodeMap_encode_length' (M : NodeMap) : M.encode.length = 4 * M.F + 1 := by
   simp only [NodeMap.encode, Map.encode, List.length_append, List.length_cons, List.length_ofFn]
-  omega
+  wr_omega
 
 /-- The first word of a surface rendition is the number of faces of its map. -/
 theorem SurfaceRendition.words_getD_zero (R : SurfaceRendition) : R.words.getD 0 0 = R.map.F := by
@@ -61,7 +61,7 @@ theorem SurfaceRendition.words_getD_cells (R : SurfaceRendition) :
 theorem SurfaceRendition.words_length (R : SurfaceRendition) :
     4 * R.map.F + 2 ≤ R.words.length := by
   simp only [SurfaceRendition.words, List.length_append, List.length_cons, nodeMap_encode_length']
-  omega
+  wr_omega
 
 /-- A surface rendition has at most as many cells as words. -/
 theorem SurfaceRendition.cells_length_le (R : SurfaceRendition) :
@@ -72,11 +72,11 @@ theorem SurfaceRendition.cells_length_le (R : SurfaceRendition) :
     | nil => simp
     | cons c l ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
-      have : 1 ≤ (Cell.encode c).length := by simp [Cell.encode]; omega
-      omega
+      have : 1 ≤ (Cell.encode c).length := by simp [Cell.encode]; wr_omega
+      wr_omega
   simp only [SurfaceRendition.words, List.length_append, List.length_cons]
   have := h R.cells
-  omega
+  wr_omega
 
 /-- The last word of a rendition is its center cell. -/
 theorem Rendition.encode_getD_last (B : Rendition) :
@@ -87,7 +87,7 @@ theorem Rendition.encode_getD_last (B : Rendition) :
 
 /-- The words of a rendition are not empty. -/
 theorem Rendition.encode_length_pos (B : Rendition) : 1 ≤ B.encode.length := by
-  simp [Rendition.encode]; omega
+  simp [Rendition.encode]; wr_omega
 
 /-- The words of Lemma 10.7 in memory, part by part. -/
 theorem list_lemma107Words (o : ℕ) (Zl : List ℕ) (B : Rendition) (vE eE cy : List ℕ) :
@@ -210,7 +210,7 @@ theorem stageAssemble_meets {w : ℕ} {prog : Program} {f mapP copyP : ℕ}
       Assn.list (y + A.length + Z.length + O.length + VI.length + EI.length)
         (List.replicate C.length 0))))) := by
     rw [show A.length + Z.length + O.length + VI.length + EI.length + C.length =
-      A.length + (Z.length + (O.length + (VI.length + (EI.length + (C.length + 0))))) by omega,
+      A.length + (Z.length + (O.length + (VI.length + (EI.length + (C.length + 0))))) by wr_omega,
       free_cut0 _ A.length _ _ rfl, free_cut0 _ Z.length _ _ rfl, free_cut0 _ O.length _ _ rfl,
       free_cut0 _ VI.length _ _ rfl, free_cut0 _ EI.length _ _ rfl,
       free_cut0 _ C.length _ _ rfl, Assn.free_zero, mul_one]
@@ -418,8 +418,8 @@ theorem hitTail_meets {w : ℕ} {prog : Program} {f restrP asmP : ℕ}
   obtain ⟨R1, hR1⟩ : ∃ R1, R1 = 2 * cd.enc.length + A.length + Z.length + O.length +
       VI.length + EI.length + rem := ⟨_, rfl⟩
   sep_apply (show Assn.free vq (4 * cd.enc.length + A.length + Z.length + O.length + VI.length +
-      EI.length + rem) = Assn.free vq (2 * cd.enc.length + R1) by congr 1; omega)
-  have hrw1 : vq + 2 * cd.enc.length + R1 < 2 ^ w := by omega
+      EI.length + rem) = Assn.free vq (2 * cd.enc.length + R1) by congr 1; wr_omega)
+  have hrw1 : vq + 2 * cd.enc.length + R1 < 2 ^ w := by wr_omega
   sep_step from (cd, n, n, R1)
   obtain ⟨ls', hls'⟩ : ∃ ls', cd.restrictWords n n = encParts ls' := ⟨_, rfl⟩
   have hrw0 : (cd.restrictWords n n).getD 0 0 = ls'.length := by rw [hls', encParts_getD_zero]
@@ -427,21 +427,21 @@ theorem hitTail_meets {w : ℕ} {prog : Program} {f restrP asmP : ℕ}
       (cd.restrictWords n n).length := by
     rw [hls', encParts_getD_start ls' le_rfl, partStart_length]
   have hrwlen : ls'.length + 2 ≤ (cd.restrictWords n n).length := by
-    rw [hls', encParts_length]; omega
+    rw [hls', encParts_length]; wr_omega
   sep_step
-  have e := hk2.trans (getElem_of_getD hrw0 (by omega)); subst e
+  have e := hk2.trans (getElem_of_getD hrw0 (by wr_omega)); subst e
   sep_step
-  have e := hcl.trans (getElem_of_getD hrwL (by omega)); subst e
+  have e := hcl.trans (getElem_of_getD hrwL (by wr_omega)); subst e
   sep_step
   try subst hy
-  have hcl2 : (cd.restrictWords n n).length ≤ 2 * cd.enc.length := by omega
+  have hcl2 : (cd.restrictWords n n).length ≤ 2 * cd.enc.length := by wr_omega
   sep_apply (show Assn.free (vq + 2 * cd.enc.length) R1 =
       Assn.free (vq + 2 * cd.enc.length) (A.length + Z.length + O.length + VI.length +
         EI.length + (cd.restrictWords n n).length) *
       Assn.free (vq + 2 * cd.enc.length + (A.length + Z.length + O.length + VI.length +
         EI.length + (cd.restrictWords n n).length)) (R1 - (A.length + Z.length + O.length +
         VI.length + EI.length + (cd.restrictWords n n).length)) by
-    rw [← free_cut _ _ _ _ rfl]; congr 1; omega)
+    rw [← free_cut _ _ _ _ rfl]; congr 1; wr_omega)
   sep_apply (show Assn.free (vq + 2 * cd.enc.length + (A.length + Z.length + O.length +
       VI.length + EI.length + (cd.restrictWords n n).length)) (R1 - (A.length + Z.length +
       O.length + VI.length + EI.length + (cd.restrictWords n n).length)) =
@@ -450,16 +450,16 @@ theorem hitTail_meets {w : ℕ} {prog : Program} {f restrP asmP : ℕ}
       Assn.free (vq + 2 * cd.enc.length + A.length + Z.length + O.length + VI.length +
         EI.length + (cd.restrictWords n n).length + rem) (R1 - (A.length + Z.length +
         O.length + VI.length + EI.length + (cd.restrictWords n n).length) - rem) by
-    rw [← free_cut _ _ _ _ rfl]; congr 1 <;> omega)
+    rw [← free_cut _ _ _ _ rfl]; congr 1 <;> wr_omega)
   have hyw : vq + 2 * cd.enc.length + A.length + Z.length + O.length + VI.length + EI.length +
-      (cd.restrictWords n n).length < 2 ^ w := by omega
-  have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by omega
+      (cd.restrictWords n n).length < 2 ^ w := by wr_omega
+  have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by wr_omega
   sep_step from (A, Z, O, VS, VI, ES, EI, cd.restrictWords n n)
   sep_step
   all_goals first
-    | omega
-    | (simp only [stageWords, List.length_append, List.length_map]; omega)
-    | (simp only [TailIdx.mem]; omega)
+    | wr_omega
+    | (simp only [stageWords, List.length_append, List.length_map]; wr_omega)
+    | (simp only [TailIdx.mem]; wr_omega)
 
 set_option maxHeartbeats 2000000 in
 /-- **The hit step** (Lemma 10.1, step 4): `surfHit` meets `hitSpec`. -/
@@ -482,23 +482,23 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   rw [hbud] at hhp ⊢
   have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; omega
+        St.cylWords.length := by simp [stageWords]; wr_omega
   rw [hswl] at hsz
   obtain ⟨K107, hK107⟩ : ∃ K, c107 (p, n) * (St.cylWords.length +
       (Transaction.mk L).encode.length + n + 1) = K := ⟨_, rfl⟩
   have hK107X : K107 ≤ X := by
     rw [← hK107, ← hX, hitX]
-    exact Nat.mul_le_mul_left _ (by omega)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
   obtain ⟨R1, hR1⟩ : ∃ R1, R1 = bud + rem - (7 + n + K107) := ⟨_, rfl⟩
   have hfree : Assn.free hp (bud + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) * ((hp + 2 ↦ 0) *
       ((hp + 3 ↦ 0) * ((hp + 4 ↦ 0) * ((hp + 5 ↦ 0) * ((hp + 6 ↦ 0) *
       (Assn.free (hp + 7) n * Assn.free (hp + 7 + n) (K107 + R1)))))))) := by
     conv_lhs => rw [show bud + rem = 1 + (1 + (1 + (1 + (1 + (1 + (1 + (n + (K107 + R1)))))))) by
-      omega]
-    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega),
-      free_cut (hp + 2) 1 _ (hp + 3) (by omega), free_cut (hp + 3) 1 _ (hp + 4) (by omega),
-      free_cut (hp + 4) 1 _ (hp + 5) (by omega), free_cut (hp + 5) 1 _ (hp + 6) (by omega),
-      free_cut (hp + 6) 1 _ (hp + 7) (by omega), free_cut (hp + 7) n _ (hp + 7 + n) rfl,
+      wr_omega]
+    rw [free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega),
+      free_cut (hp + 2) 1 _ (hp + 3) (by wr_omega), free_cut (hp + 3) 1 _ (hp + 4) (by wr_omega),
+      free_cut (hp + 4) 1 _ (hp + 5) (by wr_omega), free_cut (hp + 5) 1 _ (hp + 6) (by wr_omega),
+      free_cut (hp + 6) 1 _ (hp + 7) (by wr_omega), free_cut (hp + 7) n _ (hp + 7 + n) rfl,
       free_one, free_one, free_one, free_one, free_one, free_one, free_one]
   sep_apply hfree
   sep_step
@@ -516,9 +516,14 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
         (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem) by rw [hcost107]; rfl)
   have hcylw : cyP + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).cylEnc.length < 2 ^ w :=
     hcyP
+  -- bounds for the link and gap arrays passed to Lemma 10.7
+  have hlinkw : lk + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).linkEnc.length < 2 ^ w :=
+    hlkw
+  have hgapw : hp + 7 + (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).n < 2 ^ w := by
+    show hp + 7 + n < 2 ^ w; wr_omega
   have hfit107 : hp + 7 + n + lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) +
       (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem < 2 ^ w := by
-    rw [hcost107]; show hp + 7 + n + K107 + R1 < 2 ^ w; omega
+    rw [hcost107]; show hp + 7 + n + K107 + R1 < 2 ^ w; wr_omega
   sep_step from (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1)
   rw [hcost107] at h_9
   clear hpre107 hfit107 hcylw hgap hfree
@@ -542,10 +547,10 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   have hbcB : bc = B.center := hbc.trans (by
     rw [← List.getD_eq_getElem _ 0]; exact Rendition.encode_getD_last B)
   subst hbcB
-  have e : zL = Zl.length := by omega
+  have e : zL = Zl.length := by wr_omega
   subst e
   -- the deletions of Lemma 10.7, moved into `G`
-  have hout107 : (lemma107Words Zl B vE eE cd.enc).length ≤ K107 := by omega
+  have hout107 : (lemma107Words Zl B vE eE cd.enc).length ≤ K107 := by wr_omega
   obtain ⟨KP, hKP⟩ : ∃ k, (St.pasteIdx Zl B 0).cost cPaste = k := ⟨_, rfl⟩
   have hKPeq : ∀ r, (St.pasteIdx Zl B r).cost cPaste = KP := fun r => hKP
   have hKPle : KP ≤ Pb := by
@@ -553,12 +558,12 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
     rw [← hKP, ← hPb, CellPasteIdx.cost]
     apply Nat.mul_le_mul_left
     simp only [Stage.pasteIdx, List.length_map] at hlb ⊢
-    omega
+    wr_omega
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = R1 - (Zl.length + KP) := ⟨_, rfl⟩
   have hfree2 : Assn.free v8 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).rem =
       Assn.list v8 (List.replicate Zl.length 0) * Assn.free (v8 + Zl.length) (KP + R2) := by
     show Assn.free v8 R1 = _
-    rw [show R1 = Zl.length + (KP + R2) by omega, free_cut v8 Zl.length _ (v8 + Zl.length) rfl]
+    rw [show R1 = Zl.length + (KP + R2) by wr_omega, free_cut v8 Zl.length _ (v8 + Zl.length) rfl]
     rfl
   sep_apply hfree2
   have hZlt : ∀ x ∈ Zl, x < St.emb.vList.length := fun x hx => by
@@ -569,15 +574,15 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   sep_apply (show Assn.free (v8 + Zl.length) (KP + R2) = Assn.free (v8 + Zl.length)
       ((St.pasteIdx Zl B R2).cost cPaste + (St.pasteIdx Zl B R2).rem) by rw [hKPeq]; rfl)
   have hzw : v8 + (St.pasteIdx Zl B R2).Z.length < 2 ^ w := by
-    simp only [Stage.pasteIdx, List.length_map]; omega
+    simp only [Stage.pasteIdx, List.length_map]; wr_omega
   have hbw : outPtr + (7 + Zl.length) + (St.pasteIdx Zl B R2).B.encode.length < 2 ^ w := by
-    show outPtr + (7 + Zl.length) + B.encode.length < 2 ^ w; omega
+    show outPtr + (7 + Zl.length) + B.encode.length < 2 ^ w; wr_omega
   have hpw : v8 + Zl.length + (St.pasteIdx Zl B R2).cost cPaste + (St.pasteIdx Zl B R2).rem <
       2 ^ w := by
-    rw [hKPeq]; show v8 + Zl.length + KP + R2 < 2 ^ w; omega
+    rw [hKPeq]; show v8 + Zl.length + KP + R2 < 2 ^ w; wr_omega
   have hZlen : Zl.length = (St.pasteIdx Zl B R2).Z.length := by simp [Stage.pasteIdx]
   have hBlen : 7 + Zl.length + B.encode.length - (7 + Zl.length) =
-      (St.pasteIdx Zl B R2).B.encode.length := by show _ = B.encode.length; omega
+      (St.pasteIdx Zl B R2).B.encode.length := by show _ = B.encode.length; wr_omega
   have hpreP := hpre R2
   have hrPw : rP + (St.pasteIdx Zl B R2).R.words.length < 2 ^ w := hrP
   have hvPw : vP + (St.pasteIdx Zl B R2).vEmb.length < 2 ^ w := hvP
@@ -588,9 +593,9 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   clear hpreP hrPw hvPw hePw hzw hbw hBlen hZlt
   sep_step
   sep_step
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hcylw : outPtr + (7 + Zl.length + B.encode.length + vE.length + eE.length) +
-      cd.enc.length < 2 ^ w := by omega
+      cd.enc.length < 2 ^ w := by wr_omega
   sep_apply (show Assn.list rP (St.pasteIdx Zl B R2).R.words = Assn.list rP St.R.words from rfl)
   sep_apply (show Assn.list vP (St.pasteIdx Zl B R2).vEmb = Assn.list vP St.emb.vList from rfl)
   sep_apply (show Assn.list eP (St.pasteIdx Zl B R2).eEmb = Assn.list eP St.emb.eList from rfl)
@@ -598,14 +603,14 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
     Assn.list cyP St.cylWords from rfl)
   sep_apply (show Assn.list lk (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1).linkEnc =
     Assn.list lk (Transaction.mk L).encode from rfl)
-  have houtKP : out.length ≤ KP := by omega
+  have houtKP : out.length ≤ KP := by wr_omega
   have hZm : (St.pasteIdx Zl B R2).Z.length = Zl.length := by simp [Stage.pasteIdx]
   have hs32 : 7 + Zl.length + B.encode.length + vE.length - (7 + Zl.length + B.encode.length) =
-      vE.length := by omega
+      vE.length := by wr_omega
   have hs43 : 7 + Zl.length + B.encode.length + vE.length + eE.length -
-      (7 + Zl.length + B.encode.length + vE.length) = eE.length := by omega
+      (7 + Zl.length + B.encode.length + vE.length) = eE.length := by wr_omega
   have hs54 : 7 + Zl.length + B.encode.length + vE.length + eE.length + cd.enc.length -
-      (7 + Zl.length + B.encode.length + vE.length + eE.length) = cd.enc.length := by omega
+      (7 + Zl.length + B.encode.length + vE.length + eE.length) = cd.enc.length := by wr_omega
   have hvEb : ∀ x ∈ vE, x < St.emb.vList.length := fun x hx => by
     rw [SocietyEmbed.vList_length]; exact hvE x hx
   have heEb : ∀ x ∈ eE, x < St.emb.eList.length := fun x hx => by
@@ -613,16 +618,16 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   -- the header of the next stage
   have hRl := SurfaceRendition.words_length St.R
   sep_step
-  have e := hfc.trans (getElem_of_getD (SurfaceRendition.words_getD_zero St.R) (by omega))
+  have e := hfc.trans (getElem_of_getD (SurfaceRendition.words_getD_zero St.R) (by wr_omega))
   subst e
   sep_step
-  have e := hnc.trans (getElem_of_getD (SurfaceRendition.words_getD_cells St.R) (by omega))
+  have e := hnc.trans (getElem_of_getD (SurfaceRendition.words_getD_cells St.R) (by wr_omega))
   subst e
   have hi1 : St.R.cells.length - 1 + B.center < 2 ^ w := by
     have h1 := St'.i₀.isLt
     have h2 := SurfaceRendition.cells_length_le St'.R
     rw [hRw'] at h2
-    omega
+    wr_omega
   -- the cut of the cylinder and the words of the next stage
   obtain ⟨Tm, hTm⟩ : ∃ t, TailIdx.mem ⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList,
       vE, St.emb.eList, eE, rem⟩ = t := ⟨_, rfl⟩
@@ -637,7 +642,7 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
         vE, St.emb.eList, eE, rem⟩ + rem) *
       Assn.free (vq + (Tm + rem)) (R2 - (Tm + rem)) by
     show Assn.free vq R2 = _
-    rw [hTm, ← free_cut _ _ _ _ rfl]; congr 1; omega)
+    rw [hTm, ← free_cut _ _ _ _ rfl]; congr 1; wr_omega)
   clear hpre hans h_10 h_18 hfree2 h h_1 h_2 h_3 h_4 h_6 h_8 h_13 h_15 h_17 h_19 h_21
   have hc107i : ((lemma107Cost c107 (St.idx107 p n T₀ c hT₀n ℓ (surfaceD D p * n) L R1) : ℕ) : ℤ) =
       K107 := by rw [hcost107]
@@ -645,7 +650,7 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
   sep_step from (⟨cd, n, Al, (St.pasteIdx Zl B R2).Z, out, St.emb.vList, vE, St.emb.eList, eE,
     rem⟩ : TailIdx)
   rw [hTc]
-  have hvle : v ≤ vq + Tm := by omega
+  have hvle : v ≤ vq + Tm := by wr_omega
   clear hcylw hs32 hs43 hs54 hvEb heEb hi1
   have hvlen : St'.emb.vList.length = vE.length := by rw [hvl', List.length_map]
   have helen : St'.emb.eList.length = eE.length := by rw [hel', List.length_map]
@@ -654,10 +659,10 @@ theorem surfHit_meets {w : ℕ} {prog : Program} {f rangeP l107P mapP pasteP tai
     rw [hA', ← hAeq, List.toFinset_append]; rfl
   rw [← hRw', ← hvl', ← hel', ← hcw'] at hv
   rw [← hRw', ← hvl', ← hel', ← hcw', ← hi0', ← hvlen, ← helen]
-  have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by omega
-  have hvb : v ≤ hp + hitBud c107 cPaste p n N := by rw [hbud]; omega
-  have hob : outPtr + (7 + Zl.length + B.encode.length) < 2 ^ w := by omega
-  have hcr : 16 * n + 12 + K107 + (25 * Zl.length + 12) + KP + Tc + 300 ≤ bud := by omega
+  have hy7 : hp + 7 ≤ vq + 2 * cd.enc.length := by wr_omega
+  have hvb : v ≤ hp + hitBud c107 cPaste p n N := by rw [hbud]; wr_omega
+  have hob : outPtr + (7 + Zl.length + B.encode.length) < 2 ^ w := by wr_omega
+  have hcr : 16 * n + 12 + K107 + (25 * Zl.length + 12) + KP + Tc + 300 ≤ bud := by wr_omega
   clear * - hLst' hnd hfin hv hy7 hvb hob hcr hc107i hcPi hbud
   sep_step
 

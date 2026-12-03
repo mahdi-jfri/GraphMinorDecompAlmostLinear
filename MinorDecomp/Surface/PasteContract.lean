@@ -189,13 +189,13 @@ theorem SurfaceRendition.card_le_words {G : Graph} {V : Finset ℕ} {R : Surface
     apply List.sum_le_sum
     intro c _
     simp [Cell.encode, encList]
-    omega
+    wr_omega
   have hw : R.words.length = 1 + 4 * R.map.F + 1 + (R.cells.flatMap Cell.encode).length := by
     simp [SurfaceRendition.words, NodeMap.encode, Map.encode]
-    omega
+    wr_omega
   calc V.card ≤ L.toFinset.card := Finset.card_le_card hsub
     _ ≤ L.length := List.toFinset_card_le L
-    _ ≤ R.words.length := by simp only [L, List.length_append]; omega
+    _ ≤ R.words.length := by simp only [L, List.length_append]; wr_omega
 
 /-- When `R` is a rendition of `G - A` and the entries of `vEmb` are vertices of `G`, `labBound`
 is at most `|A|` plus the length of the words of `R`. -/
@@ -208,7 +208,7 @@ theorem CellPasteIdx.labBound_le_of_renditionOff {idx : CellPasteIdx} {A : Finse
     have h2 : (Finset.range idx.G.n).card ≤ (Finset.range idx.G.n \ A).card + A.card :=
       Finset.card_le_card_sdiff_add_card
     rw [Finset.card_range] at h2
-    omega
+    wr_omega
   refine le_trans (CellPasteIdx.labBound_le (n := idx.G.n) (fun x v hx => ?_) hv) hn
   exact Finset.mem_range.mp (Finset.mem_sdiff.mp (hR.2.1 v ⟨x, hx⟩)).1
 

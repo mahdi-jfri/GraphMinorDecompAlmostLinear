@@ -132,7 +132,7 @@ lemma dpAdd_mono_left {a₁ a₂ b : DPVal} (h : a₁ ≤ a₂) : dpAdd a₁ b �
           dpVal ((ofLex p₂).1 + (ofLex q).1) ((ofLex p₂).2 + (ofLex q).2)
         have hp : (ofLex p₁).1 < (ofLex p₂).1 ∨ ((ofLex p₁).1 = (ofLex p₂).1 ∧ (ofLex p₁).2 ≤ (ofLex p₂).2) :=
           dpVal_le_dpVal_iff.mp h
-        rw [dpVal_le_dpVal_iff]; omega
+        rw [dpVal_le_dpVal_iff]; wr_omega
 
 lemma dpAdd_mono_right {a b₁ b₂ : DPVal} (h : b₁ ≤ b₂) : dpAdd a b₁ ≤ dpAdd a b₂ := by
   cases b₁ using WithTop.recTopCoe with
@@ -151,7 +151,7 @@ lemma dpAdd_mono_right {a b₁ b₂ : DPVal} (h : b₁ ≤ b₂) : dpAdd a b₁ 
           dpVal ((ofLex p).1 + (ofLex q₂).1) ((ofLex p).2 + (ofLex q₂).2)
         have hq : (ofLex q₁).1 < (ofLex q₂).1 ∨ ((ofLex q₁).1 = (ofLex q₂).1 ∧ (ofLex q₁).2 ≤ (ofLex q₂).2) :=
           dpVal_le_dpVal_iff.mp h
-        rw [dpVal_le_dpVal_iff]; omega
+        rw [dpVal_le_dpVal_iff]; wr_omega
 
 lemma dpVal_eq_inf_witness {α : Type*} [DecidableEq α] {S : Finset α} {f : α → DPVal}
     {v : DPVal} (h : S.inf f = v) (hne : v ≠ ⊤) :
@@ -395,12 +395,12 @@ theorem zetaEntries_pairwise_length_le {tw W ell : ℕ} {adh : Finset ℕ}
       rw [Finset.sum_congr rfl hstep, Finset.sum_add_distrib]
       have h1 : ∑ W_e ∈ (pairFinset adh).powerset, (if a.2.2.1 = W_e then 1 else 0) = 1 := by
         simp [ha_mem]
-      omega
+      wr_omega
   rw [hpart es hsub]
   have hfiber : ∀ W_e ∈ (pairFinset adh).powerset,
       (es.filter fun e => decide (e.2.2.1 = W_e)).length ≤ bkMaxStates tw W := by
     intro W_e _
-    set lW := es.filter fun e => decide (e.2.2.1 = W_e)
+    wr_set lW := es.filter fun e => decide (e.2.2.1 = W_e)
     have hpwW : lW.Pairwise (fun a b => ¬ ZetaKeyEq a b) := hpw.filter _
     have hmap_pw : (lW.map fun e => e.2.2.2).Pairwise (fun q₁ q₂ => ¬ BKCharIso q₁ q₂) := by
       rw [List.pairwise_map]
@@ -413,7 +413,7 @@ theorem zetaEntries_pairwise_length_le {tw W ell : ℕ} {adh : Finset ℕ}
     exact pairwise_not_iso_length_le hmap_pw
   have hpow : (pairFinset adh).powerset.card ≤ 2 ^ ((ell + 1) * (ell + 1)) := by
     rw [Finset.card_powerset]
-    exact Nat.pow_le_pow_right (by omega)
+    exact Nat.pow_le_pow_right (by wr_omega)
       (le_trans (pairFinset_card_le adh) (Nat.mul_le_mul hadh hadh))
   calc ∑ W_e ∈ (pairFinset adh).powerset, (es.filter fun e => decide (e.2.2.1 = W_e)).length
       ≤ ∑ _W_e ∈ (pairFinset adh).powerset, bkMaxStates tw W := Finset.sum_le_sum hfiber
@@ -868,7 +868,7 @@ def zetaInsBatCostCap (tw W ell capTab : ℕ) : ℕ :=
     (zetaIsoCost tw W + (ell + 1) * (ell + 1) + bkStateWords tw W + 1)) + 1
 
 lemma zetaInsBatCostCap_pos (tw W ell capTab : ℕ) : 1 ≤ zetaInsBatCostCap tw W ell capTab := by
-  unfold zetaInsBatCostCap; omega
+  unfold zetaInsBatCostCap; wr_omega
 
 end ZetaDPTableMath
 

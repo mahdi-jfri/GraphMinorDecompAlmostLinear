@@ -74,7 +74,7 @@ private theorem hf_out_lab (ctx : Phase23Ctx) (i : Fin ctx.D.Ω.length) :
 
 private theorem hf_out_t0_lab (ctx : Phase23Ctx) (i : Fin ctx.D.Ω.length) :
     ctx.A.lab (ctx.A.t0 (ctx.A.faceStep^[i.1] ctx.f_out)) =
-      some (ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega))) := by
+      some (ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega))) := by
   have h1 := (ctx.hAv.2.1 (ctx.A.t0 (ctx.A.faceStep^[i.1] ctx.f_out))).1
   have h2 : ctx.A.faceStep (ctx.A.faceStep^[i.1] ctx.f_out) =
       ctx.A.faceStep^[(i.1 + 1) % ctx.D.Ω.length] ctx.f_out := by
@@ -82,7 +82,7 @@ private theorem hf_out_t0_lab (ctx : Phase23Ctx) (i : Fin ctx.D.Ω.length) :
     rw [ctx.hf_out_len] at hmod
     rw [← Function.iterate_succ_apply' ctx.A.faceStep]
     exact hmod.symm
-  have h3 := ctx.hf_out_lab ⟨(i.1 + 1) % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; omega)⟩
+  have h3 := ctx.hf_out_lab ⟨(i.1 + 1) % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)⟩
   exact h1.symm.trans (by change ctx.A.lab (ctx.A.faceStep _) = _; rw [h2]; exact h3)
 
 private theorem hC_sub (ctx : Phase23Ctx) : ∀ v ∈ ctx.D.C, v ∈ ctx.B_cap :=
@@ -95,8 +95,8 @@ private theorem hmem_C'_iff (ctx : Phase23Ctx) (v : ℕ) :
     v ∈ ctx.D.C' ↔ ctx.D.J.n ≤ v ∧ v < ctx.D.baseG := by
   simp only [LiftInputData.C', LiftInputData.baseG, List.mem_map, List.mem_range]
   constructor
-  · rintro ⟨r, hr, rfl⟩; omega
-  · rintro ⟨h1, h2⟩; exact ⟨v - ctx.D.J.n, by omega, by omega⟩
+  · rintro ⟨r, hr, rfl⟩; wr_omega
+  · rintro ⟨h1, h2⟩; exact ⟨v - ctx.D.J.n, by wr_omega, by wr_omega⟩
 
 private theorem hf_out_lab_mem_Ω (ctx : Phase23Ctx) {w : Fin ctx.A.F}
     (hw : ctx.A.SameFace ctx.f_out w) :
@@ -104,7 +104,7 @@ private theorem hf_out_lab_mem_Ω (ctx : Phase23Ctx) {w : Fin ctx.A.F}
   rcases ctx.hAv.1.sameFace_iff_orbits.mp hw with ⟨k, hk⟩ | ⟨k, hk⟩
   · have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k
     rw [ctx.hf_out_len] at hmod
-    have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+    have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
     have hlab := ctx.hf_out_lab ⟨k % ctx.D.Ω.length, hr⟩
     dsimp only at hlab
     rw [hmod, hk] at hlab
@@ -114,11 +114,11 @@ private theorem hf_out_lab_mem_Ω (ctx : Phase23Ctx) {w : Fin ctx.A.F}
   · obtain ⟨k', hk'⟩ := ctx.hAv.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
     have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k'
     rw [ctx.hf_out_len] at hmod
-    have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+    have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
     have hlab := ctx.hf_out_t0_lab ⟨k' % ctx.D.Ω.length, hr⟩
     dsimp only at hlab
     rw [hmod, hk', ctx.hAv.1.t0_t0] at hlab
-    have heq : LiftInputData.flagLab ctx.R_cap w = ctx.D.Ω[(k' % ctx.D.Ω.length + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega)) :=
+    have heq : LiftInputData.flagLab ctx.R_cap w = ctx.D.Ω[(k' % ctx.D.Ω.length + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)) :=
       Option.some.inj ((ctx.hlab_eq w).symm.trans hlab)
     rw [heq]; exact List.getElem_mem _
 
@@ -140,23 +140,23 @@ private theorem houter_rim_loopless (ctx : Phase23Ctx) {z : Fin ctx.A.F}
       intro i heq
       have hlab1 : ctx.A.lab (ctx.A.faceStep^[i.1] ctx.f_out) = some ctx.D.Ω[i] := ctx.hf_out_lab i
       have hlab2 := ctx.hf_out_t0_lab i
-      have hEq : ctx.D.Ω[i] = ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega)) :=
+      have hEq : ctx.D.Ω[i] = ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)) :=
         Option.some.inj (hlab1.symm.trans ((ctx.hlab_eq _).trans ((congrArg some heq).trans ((ctx.hlab_eq _).symm.trans hlab2))))
       have hidx := (List.Nodup.getElem_inj_iff ctx.hΩnd).mp hEq
       have hΩ4 := ctx.hΩ4
       by_cases hlt : i.1 + 1 < ctx.D.Ω.length
-      · rw [Nat.mod_eq_of_lt hlt] at hidx; omega
-      · rw [show i.1 + 1 = ctx.D.Ω.length by omega, Nat.mod_self] at hidx; omega
+      · rw [Nat.mod_eq_of_lt hlt] at hidx; wr_omega
+      · rw [show i.1 + 1 = ctx.D.Ω.length by wr_omega, Nat.mod_self] at hidx; wr_omega
     rcases ctx.hAv.1.sameFace_iff_orbits.mp hsf' with ⟨k, hk⟩ | ⟨k, hk⟩
     · have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k
       rw [ctx.hf_out_len] at hmod
-      have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+      have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
       have hw_eq : w = ctx.A.faceStep^[k % ctx.D.Ω.length] ctx.f_out := hk.symm.trans hmod.symm
       rw [hw_eq]; exact h1 ⟨k % ctx.D.Ω.length, hr⟩
     · obtain ⟨k', hk'⟩ := ctx.hAv.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
       have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k'
       rw [ctx.hf_out_len] at hmod
-      have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+      have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
       have hw_eq : ctx.A.t0 w = ctx.A.faceStep^[k' % ctx.D.Ω.length] ctx.f_out := hk'.symm.trans hmod.symm
       intro heq; apply h1 ⟨k' % ctx.D.Ω.length, hr⟩
       rw [← hw_eq, ctx.hAv.1.t0_t0]; exact heq.symm
@@ -373,7 +373,7 @@ private theorem hC'_not_comp (ctx : Phase23Ctx) {z : Fin ctx.A.F}
         rw [hfl]; exact ctx.hf_out_lab_mem_Ω (hsf.trans (ctx.A.sameFace_t0 w))
     have hlt : LiftInputData.flagLab ctx.R_cap z < ctx.D.J.n := ctx.hD.2.1.2.2 _ hw_eq
     have hge := ((ctx.hmem_C'_iff _).mp hz).1
-    omega
+    wr_omega
   · exact hnotC' ((ctx.hmem_C'_iff _).mp hz)
 
 private theorem hf_in_not_comp (ctx : Phase23Ctx) : ¬ ctx.D.isCompEdge ctx.R_cap ctx.f_in := by
@@ -382,7 +382,7 @@ private theorem hf_in_not_comp (ctx : Phase23Ctx) : ¬ ctx.D.isCompEdge ctx.R_ca
     Option.some.inj ((ctx.hlab_eq ctx.f_in).symm.trans ctx.hf_in)
   rw [hfl, ctx.hmem_C'_iff]
   have hC4 := ctx.hC4
-  unfold LiftInputData.baseG LiftInputData.mC; omega
+  unfold LiftInputData.baseG LiftInputData.mC; wr_omega
 
 /-! ## Section 2: `ReachIn` covers `C'` and all non-`f_out` flags at marks -/
 
@@ -437,13 +437,13 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
         rcases ctx.hAv.1.sameFace_iff_orbits.mp hsf with ⟨k, hk⟩ | ⟨k, hk⟩
         · have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k
           rw [ctx.hf_out_len] at hmod
-          have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+          have hr : k % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
           have hk' : ctx.A.faceStep^[k] ctx.f_out = w := hk
           exact ⟨⟨k % ctx.D.Ω.length, hr⟩, by dsimp only; rw [hmod, hk']; exact hse⟩
         · obtain ⟨k', hk'⟩ := ctx.hAv.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
           have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k'
           rw [ctx.hf_out_len] at hmod
-          have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+          have hr : k' % ctx.D.Ω.length < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
           have hk'' : ctx.A.faceStep^[k'] ctx.f_out = ctx.A.t0 w := hk'
           exact ⟨⟨k' % ctx.D.Ω.length, hr⟩, by dsimp only; rw [hmod, hk'']; exact (ctx.A.sameEdge_t0 w).symm.trans hse⟩
       obtain ⟨i, hi⟩ := hsf_z_edge
@@ -462,7 +462,7 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
       · have hEq : ctx.D.Ω[i] = ctx.D.Ω[i₀] := Option.some.inj ((ctx.hf_out_lab i).symm.trans (hlz.trans (congrArg some hm_eq.symm)))
         have hi_eq := (List.Nodup.getElem_inj_iff ctx.hΩnd).mp hEq
         exact Or.inl (by dsimp only [x₀]; rw [hi_eq])
-      · have hEq : ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega)) = ctx.D.Ω[i₀] :=
+      · have hEq : ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)) = ctx.D.Ω[i₀] :=
           Option.some.inj ((ctx.hf_out_t0_lab i).symm.trans (hlz.trans (congrArg some hm_eq.symm)))
         exact Or.inr (Or.inl (hprev_eq i ((List.Nodup.getElem_inj_iff ctx.hΩnd).mp hEq)))
       · have hl' : ctx.A.lab (ctx.A.faceStep^[i.1] ctx.f_out) = some m := (ctx.hAv.2.1 _).2.symm.trans hlz
@@ -471,7 +471,7 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
         exact Or.inr (Or.inr (Or.inl (by dsimp only [x₀]; rw [hi_eq])))
       · have hl' : ctx.A.lab (ctx.A.t0 (ctx.A.faceStep^[i.1] ctx.f_out)) = some m := by
           rw [ctx.hAv.1.t0_t2] at hlz; exact (ctx.hAv.2.1 _).2.symm.trans hlz
-        have hEq : ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega)) = ctx.D.Ω[i₀] :=
+        have hEq : ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)) = ctx.D.Ω[i₀] :=
           Option.some.inj ((ctx.hf_out_t0_lab i).symm.trans (hl'.trans (congrArg some hm_eq.symm)))
         rw [ctx.hAv.1.t0_t2]
         exact Or.inr (Or.inr (Or.inr (congrArg ctx.A.t2 (hprev_eq i ((List.Nodup.getElem_inj_iff ctx.hΩnd).mp hEq)))))
@@ -488,7 +488,7 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
           rw [← Equiv.Perm.coe_pow, pow_orderOf_eq_one]; rfl⟩
       have hL_ge2 : 2 ≤ L := by
         by_contra hlt
-        have hL1 : L = 1 := by omega
+        have hL1 : L = 1 := by wr_omega
         have hfix : rot x₀ = x₀ := by
           have := Function.iterate_minimalPeriod (f := rot) (x := x₀)
           simpa [L, hL1] using this
@@ -498,32 +498,32 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
           rwa [ctx.hAv.1.t1_t1] at this
         have hΩ4 := ctx.hΩ4
         have hlab_t2 : ctx.A.lab (ctx.A.t0 (ctx.A.t2 x₀)) =
-            some (ctx.D.Ω[(i₀ + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by omega))) := by
+            some (ctx.D.Ω[(i₀ + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by wr_omega))) := by
           rw [ctx.hAv.1.t0_t2, (ctx.hAv.2.1 _).2]; exact ctx.hf_out_t0_lab ⟨i₀, hi₀⟩
         have hlab_t1 : ctx.A.lab (ctx.A.t0 (ctx.A.t1 x₀)) =
-            some (ctx.D.Ω[(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by omega))) := by
+            some (ctx.D.Ω[(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by wr_omega))) := by
           have hprev : ctx.A.faceStep (ctx.A.faceStep^[(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length] ctx.f_out) = x₀ := by
             rw [← Function.iterate_succ_apply' ctx.A.faceStep, ← ctx.hf_out_len,
               ← ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out, ctx.hf_out_len]
             have hm : ((i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length + 1) % ctx.D.Ω.length = i₀ := by
-              rw [Nat.mod_add_mod, show i₀ + ctx.D.Ω.length - 1 + 1 = i₀ + ctx.D.Ω.length by omega,
+              rw [Nat.mod_add_mod, show i₀ + ctx.D.Ω.length - 1 + 1 = i₀ + ctx.D.Ω.length by wr_omega,
                 Nat.add_mod_right, Nat.mod_eq_of_lt hi₀]
             rw [hm]
           have ht0_eq : ctx.A.t0 (ctx.A.t1 x₀) = ctx.A.faceStep^[(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length] ctx.f_out := by
             rw [← hprev]; change ctx.A.t0 (ctx.A.t1 (ctx.A.t1 (ctx.A.t0 _))) = _; rw [ctx.hAv.1.t1_t1, ctx.hAv.1.t0_t0]
-          rw [ht0_eq]; exact ctx.hf_out_lab ⟨(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by omega)⟩
+          rw [ht0_eq]; exact ctx.hf_out_lab ⟨(i₀ + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by wr_omega)⟩
         have hEq := Option.some.inj (hlab_t2.symm.trans ((congrArg (fun u => ctx.A.lab (ctx.A.t0 u)) ht1_eq).trans hlab_t1))
         have hidx := (List.Nodup.getElem_inj_iff ctx.hΩnd).mp hEq
         by_cases h1 : i₀ = 0
         · subst h1
-          rw [Nat.mod_eq_of_lt (by omega : 1 < ctx.D.Ω.length),
-            Nat.mod_eq_of_lt (by omega : 0 + ctx.D.Ω.length - 1 < ctx.D.Ω.length)] at hidx; omega
+          rw [Nat.mod_eq_of_lt (by wr_omega : 1 < ctx.D.Ω.length),
+            Nat.mod_eq_of_lt (by wr_omega : 0 + ctx.D.Ω.length - 1 < ctx.D.Ω.length)] at hidx; wr_omega
         · by_cases h2 : i₀ + 1 < ctx.D.Ω.length
-          · rw [Nat.mod_eq_of_lt h2, show i₀ + ctx.D.Ω.length - 1 = (i₀ - 1) + ctx.D.Ω.length by omega,
-              Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : i₀ - 1 < ctx.D.Ω.length)] at hidx; omega
-          · rw [show i₀ + 1 = ctx.D.Ω.length by omega, Nat.mod_self,
-              show i₀ + ctx.D.Ω.length - 1 = (i₀ - 1) + ctx.D.Ω.length by omega,
-              Nat.add_mod_right, Nat.mod_eq_of_lt (by omega : i₀ - 1 < ctx.D.Ω.length)] at hidx; omega
+          · rw [Nat.mod_eq_of_lt h2, show i₀ + ctx.D.Ω.length - 1 = (i₀ - 1) + ctx.D.Ω.length by wr_omega,
+              Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega : i₀ - 1 < ctx.D.Ω.length)] at hidx; wr_omega
+          · rw [show i₀ + 1 = ctx.D.Ω.length by wr_omega, Nat.mod_self,
+              show i₀ + ctx.D.Ω.length - 1 = (i₀ - 1) + ctx.D.Ω.length by wr_omega,
+              Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega : i₀ - 1 < ctx.D.Ω.length)] at hidx; wr_omega
       have hparity : ∀ j : ℕ, ∀ y : Fin ctx.A.F, rot^[j] y ≠ ctx.A.t1 y ∧ rot^[j] y ≠ ctx.A.t2 y := by
         intro j
         induction j with
@@ -548,11 +548,11 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
           Relation.EqvGen (ctx.A.toMap.faceStepOff (ctx.D.isCompEdge ctx.R_cap)) (ctx.A.t2 x₀) (rot^[k] x₀) := by
         intro k hk1 hkL
         induction k with
-        | zero => omega
+        | zero => wr_omega
         | succ k ih =>
           by_cases hk0 : k = 0
           · subst hk0; exact .rel _ _ (Or.inl (Or.inr rfl))
-          · have hprev := ih (by omega) (by omega)
+          · have hprev := ih (by wr_omega) (by wr_omega)
             have hlab_k : ctx.A.lab (rot^[k] x₀) = some m := by
               have hsv_k : ctx.A.SameVertex x₀ (rot^[k] x₀) := by
                 clear ih hprev hk0 hk1 hkL
@@ -566,8 +566,8 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
               intro hk_true
               rcases hcomp_at_m _ hlab_k hk_true with h1 | h2 | h3 | h4
               · have := Function.isPeriodicPt_iff_minimalPeriod_dvd.mp h1
-                have hle := Nat.le_of_dvd (by omega : 0 < k) this
-                omega
+                have hle := Nat.le_of_dvd (by wr_omega : 0 < k) this
+                wr_omega
               · exact (hparity k x₀).1 h2
               · exact (hparity k x₀).2 h3
               · have hper : rot^[k + 1] x₀ = x₀ := by
@@ -575,8 +575,8 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
                   change ctx.A.t1 (ctx.A.t2 (ctx.A.t2 (ctx.A.t1 x₀))) = x₀
                   rw [ctx.hAv.1.t2_t2, ctx.hAv.1.t1_t1]
                 have hdvd := Function.isPeriodicPt_iff_minimalPeriod_dvd.mp hper
-                have hle := Nat.le_of_dvd (by omega : 0 < k + 1) hdvd
-                omega
+                have hle := Nat.le_of_dvd (by wr_omega : 0 < k + 1) hdvd
+                wr_omega
             rw [Function.iterate_succ_apply']
             exact .trans _ _ _ hprev
               (.trans _ _ _ (.rel _ _ (Or.inr ⟨rfl, hnk⟩)) (.rel _ _ (Or.inl (Or.inr rfl))))
@@ -620,7 +620,7 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
               have hstep : rot (rot^[(r + L - 1) % L] x₀) = rot^[r] x₀ := by
                 rw [← Function.iterate_succ_apply' rot, hrot_mod]
                 have hm : ((r + L - 1) % L + 1) % L = r := by
-                  rw [Nat.mod_add_mod, show r + L - 1 + 1 = r + L by omega,
+                  rw [Nat.mod_add_mod, show r + L - 1 + 1 = r + L by wr_omega,
                     Nat.add_mod_right, Nat.mod_eq_of_lt hr]
                 rw [hm]
               rw [hp1, ← hstep]; change ctx.A.t1 (ctx.A.t1 (ctx.A.t2 _)) = _
@@ -633,17 +633,17 @@ private theorem reachIn_sameVertex_mark_non_outer (ctx : Phase23Ctx) {m : ℕ}
       obtain ⟨r, hr, rfl | rfl⟩ := horb_z
       · by_cases hr0 : r = 0
         · subst hr0; exfalso; exact hoz (ctx.A.sameFace_faceStep_iterate ctx.f_out i₀)
-        · exact hind r (by omega) hr
+        · exact hind r (by wr_omega) hr
       · by_cases hr0 : r = 0
         · subst hr0; exact .refl _
-        · have hprev := hind r (by omega) hr
+        · have hprev := hind r (by wr_omega) hr
           have hlab_r : ctx.A.lab (rot^[r] x₀) = some m := by
             rw [← (ctx.hAv.2.1 (rot^[r] x₀)).2]; exact hlz
           by_cases hkr : ctx.D.isCompEdge ctx.R_cap (rot^[r] x₀)
           · rcases hcomp_at_m _ hlab_r hkr with h1 | h2 | h3 | h4
             · exfalso
               have := Function.isPeriodicPt_iff_minimalPeriod_dvd.mp h1
-              have := Nat.le_of_dvd (by omega : 0 < r) this; omega
+              have := Nat.le_of_dvd (by wr_omega : 0 < r) this; wr_omega
             · exact (hparity r x₀).1 h2 |>.elim
             · exact (hparity r x₀).2 h3 |>.elim
             · exfalso
@@ -687,11 +687,11 @@ private theorem hC'_in_reachIn (ctx : Phase23Ctx) {z : Fin ctx.A.F}
       intro _; exact ⟨ctx.f_in, by simpa using ctx.hf_in, .refl _⟩
     | succ r ih =>
       intro hr
-      obtain ⟨w, hlw, hrw⟩ := ih (by omega)
-      have hr_mem : ctx.D.J.n + r ∈ ctx.D.C' := (ctx.hmem_C'_iff _).mpr ⟨by omega, by unfold LiftInputData.baseG; omega⟩
-      have hr1_mem : ctx.D.J.n + (r + 1) ∈ ctx.D.C' := (ctx.hmem_C'_iff _).mpr ⟨by omega, by unfold LiftInputData.baseG; omega⟩
+      obtain ⟨w, hlw, hrw⟩ := ih (by wr_omega)
+      have hr_mem : ctx.D.J.n + r ∈ ctx.D.C' := (ctx.hmem_C'_iff _).mpr ⟨by wr_omega, by unfold LiftInputData.baseG; wr_omega⟩
+      have hr1_mem : ctx.D.J.n + (r + 1) ∈ ctx.D.C' := (ctx.hmem_C'_iff _).mpr ⟨by wr_omega, by unfold LiftInputData.baseG; wr_omega⟩
       have hadjG : ctx.D.G_cap_algo.adj.Adj (ctx.D.J.n + r) (ctx.D.J.n + (r + 1)) := by
-        refine ⟨by omega, (ctx.D.J.n + r, ctx.D.J.n + (r + 1)), ?_, Or.inl ⟨rfl, rfl⟩⟩
+        refine ⟨by wr_omega, (ctx.D.J.n + r, ctx.D.J.n + (r + 1)), ?_, Or.inl ⟨rfl, rfl⟩⟩
         change (ctx.D.J.n + r, ctx.D.J.n + (r + 1)) ∈ ctx.D.capEdgesTagged.map Prod.fst
         refine List.mem_map.mpr ⟨((ctx.D.J.n + r, ctx.D.J.n + (r + 1)), 3, 0), ?_, rfl⟩
         unfold LiftInputData.capEdgesTagged
@@ -699,10 +699,10 @@ private theorem hC'_in_reachIn (ctx : Phase23Ctx) {z : Fin ctx.A.F}
         refine List.mem_map.mpr ⟨(ctx.D.J.n + r, ctx.D.J.n + (r + 1)), ?_, rfl⟩
         unfold LiftInputData.capAuxEdges
         apply List.mem_append_left; apply List.mem_append_left; apply List.mem_append_right
-        refine List.mem_map.mpr ⟨r, List.mem_range.mpr (by omega), ?_⟩
+        refine List.mem_map.mpr ⟨r, List.mem_range.mpr (by wr_omega), ?_⟩
         rw [Nat.mod_eq_of_lt hr]
       have hadjT : (setTorso ctx.D.G_cap_algo ctx.B_cap).Adj (ctx.D.J.n + r) (ctx.D.J.n + (r + 1)) :=
-        ⟨by omega, ctx.hC'_sub _ hr_mem, ctx.hC'_sub _ hr1_mem, Or.inl hadjG⟩
+        ⟨by wr_omega, ctx.hC'_sub _ hr_mem, ctx.hC'_sub _ hr1_mem, Or.inl hadjG⟩
       obtain ⟨e, he1, he2⟩ := ctx.D.edge_of_torso_in_Rcap ctx.hD ctx.hBG ctx.hR_rend ctx.hDCS ctx.hDM hadjT
       have hwe : Relation.EqvGen (ctx.A.toMap.faceStepOff (ctx.D.isCompEdge ctx.R_cap)) w e := by
         apply ctx.reachIn_sameVertex_of_no_comp (ctx.hAv.2.2 w e _ hlw he1)
@@ -715,7 +715,7 @@ private theorem hC'_in_reachIn (ctx : Phase23Ctx) {z : Fin ctx.A.F}
       exact ⟨ctx.A.t0 e, he2, .trans _ w _ hrw (.trans _ e _ hwe (.rel _ _ (Or.inl (Or.inl rfl))))⟩
   obtain ⟨h1, h2⟩ := (ctx.hmem_C'_iff _).mp hz
   have hr : LiftInputData.flagLab ctx.R_cap z - ctx.D.J.n < ctx.D.mC := by
-    unfold LiftInputData.baseG at h2; omega
+    unfold LiftInputData.baseG at h2; wr_omega
   obtain ⟨w, hlw, hrw⟩ := hstep_C' (LiftInputData.flagLab ctx.R_cap z - ctx.D.J.n) hr
   have hlw' : ctx.A.lab w = some (LiftInputData.flagLab ctx.R_cap z) := by
     rwa [Nat.add_sub_of_le h1] at hlw
@@ -739,10 +739,10 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
     obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp hc₀
     have hr_mC : r < ctx.D.mC := hr
     have hr_C' : ctx.D.J.n + r ∈ ctx.D.C' :=
-      (ctx.hmem_C'_iff _).mpr ⟨by omega, by unfold LiftInputData.baseG; omega⟩
+      (ctx.hmem_C'_iff _).mpr ⟨by wr_omega, by unfold LiftInputData.baseG; wr_omega⟩
     have hc_lt : ctx.D.C[r]'hr < ctx.D.J.n := (ctx.D.toLiftInput ctx.hD).C_lt (ctx.D.C_eq ctx.hD ▸ List.getElem_mem hr)
     have hadjG : ctx.D.G_cap_algo.adj.Adj (ctx.D.J.n + r) (ctx.D.C[r]'hr) := by
-      refine ⟨by omega, (ctx.D.J.n + r, ctx.D.C[r]'hr), ?_, Or.inl ⟨rfl, rfl⟩⟩
+      refine ⟨by wr_omega, (ctx.D.J.n + r, ctx.D.C[r]'hr), ?_, Or.inl ⟨rfl, rfl⟩⟩
       change (ctx.D.J.n + r, ctx.D.C[r]'hr) ∈ ctx.D.capEdgesTagged.map Prod.fst
       refine List.mem_map.mpr ⟨((ctx.D.J.n + r, ctx.D.C[r]'hr), 3, 0), ?_, rfl⟩
       unfold LiftInputData.capEdgesTagged
@@ -753,7 +753,7 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
       refine List.mem_map.mpr ⟨r, List.mem_range.mpr hr_mC, ?_⟩
       rw [List.getD_eq_getElem _ _ hr]
     have hadjT : (setTorso ctx.D.G_cap_algo ctx.B_cap).Adj (ctx.D.J.n + r) (ctx.D.C[r]'hr) :=
-      ⟨by omega, ctx.hC'_sub _ hr_C', ctx.hC_sub _ (List.getElem_mem hr), Or.inl hadjG⟩
+      ⟨by wr_omega, ctx.hC'_sub _ hr_C', ctx.hC_sub _ (List.getElem_mem hr), Or.inl hadjG⟩
     obtain ⟨e, he1, he2⟩ := ctx.D.edge_of_torso_in_Rcap ctx.hD ctx.hBG ctx.hR_rend ctx.hDCS ctx.hDM hadjT
     have he_in : ctx.D.ReachIn ctx.R_cap ctx.f_in e := by
       apply ctx.hC'_in_reachIn
@@ -764,7 +764,7 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
       have he_Ω := ctx.hf_out_lab_mem_Ω (hsf.trans (ctx.A.sameFace_t0 e).symm)
       have hfl := Option.some.inj ((ctx.hlab_eq e).symm.trans he1)
       rw [hfl] at he_Ω
-      have := ctx.hD.2.1.2.2 _ he_Ω; dsimp only at this; omega
+      have := ctx.hD.2.1.2.2 _ he_Ω; dsimp only at this; wr_omega
     exact ⟨ctx.A.t0 e, he2, hnot_out, .trans _ e _ he_in (.rel _ _ (Or.inl (Or.inl rfl)))⟩
   -- Now walk along `marks_connected_in_Rcap` from `m` to `c₀ ∈ D.C`!
   obtain ⟨c₀, hc₀, q, hq⟩ := ctx.D.marks_connected_in_Rcap ctx.hD ctx.hBG ctx.hR_rend ctx.hDCS hmB hm_notC' hm_mark
@@ -802,12 +802,12 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
                   rcases ctx.hAv.1.sameFace_iff_orbits.mp hw with ⟨k, hk⟩ | ⟨k, hk⟩
                   · have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k
                     rw [ctx.hf_out_len] at hmod
-                    exact ⟨⟨k % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; omega)⟩, Or.inl (hk.symm.trans hmod.symm)⟩
+                    exact ⟨⟨k % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)⟩, Or.inl (hk.symm.trans hmod.symm)⟩
                   · obtain ⟨k', hk'⟩ := ctx.hAv.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
                     have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k'
                     rw [ctx.hf_out_len] at hmod
                     let r := (k' % ctx.D.Ω.length + 1) % ctx.D.Ω.length
-                    have hr : r < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; omega)
+                    have hr : r < ctx.D.Ω.length := Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)
                     refine ⟨⟨r, hr⟩, Or.inr ?_⟩
                     have hstep : ctx.A.faceStep (ctx.A.faceStep^[k' % ctx.D.Ω.length] ctx.f_out) = ctx.A.faceStep^[r] ctx.f_out := by
                       rw [← Function.iterate_succ_apply' ctx.A.faceStep, ← ctx.hf_out_len,
@@ -847,12 +847,12 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
                   rcases ctx.hAv.1.sameFace_iff_orbits.mp hx with ⟨k, hk⟩ | ⟨k, hk⟩
                   · have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k
                     rw [ctx.hf_out_len] at hmod
-                    exact ⟨⟨k % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; omega)⟩, Or.inl (hk.symm.trans hmod.symm)⟩
+                    exact ⟨⟨k % ctx.D.Ω.length, Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)⟩, Or.inl (hk.symm.trans hmod.symm)⟩
                   · obtain ⟨k', hk'⟩ := ctx.hAv.1.sameFaceOrbit_t0_iff.mp ⟨k, hk⟩
                     have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out k'
                     rw [ctx.hf_out_len] at hmod
                     let r := (k' % ctx.D.Ω.length + 1) % ctx.D.Ω.length
-                    refine ⟨⟨r, Nat.mod_lt _ (by have := ctx.hΩ4; omega)⟩, Or.inr ?_⟩
+                    refine ⟨⟨r, Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)⟩, Or.inr ?_⟩
                     have hstep : ctx.A.faceStep (ctx.A.faceStep^[k' % ctx.D.Ω.length] ctx.f_out) = ctx.A.faceStep^[r] ctx.f_out := by
                       rw [← Function.iterate_succ_apply' ctx.A.faceStep, ← ctx.hf_out_len,
                         ← ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out, ctx.hf_out_len]
@@ -871,33 +871,33 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
                       have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out ((i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length + 1)
                       rw [ctx.hf_out_len] at hmod
                       have hm : ((i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length + 1) % ctx.D.Ω.length = i.1 := by
-                        rw [Nat.mod_add_mod, show i.1 + ctx.D.Ω.length - 1 + 1 = i.1 + ctx.D.Ω.length by omega,
+                        rw [Nat.mod_add_mod, show i.1 + ctx.D.Ω.length - 1 + 1 = i.1 + ctx.D.Ω.length by wr_omega,
                           Nat.add_mod_right, Nat.mod_eq_of_lt hi2]
                       rw [hm] at hmod
                       rw [← Function.iterate_succ_apply' ctx.A.faceStep]
                       exact hmod.symm
                     rw [← hs]; change ctx.A.t0 (ctx.A.t1 (ctx.A.t1 (ctx.A.t0 _))) = _
                     rw [ctx.hAv.1.t1_t1, ctx.hAv.1.t0_t0]
-                  rw [hprev, ctx.hf_out_t0_lab i, ctx.hf_out_lab ⟨(i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by omega)⟩] at h1'
+                  rw [hprev, ctx.hf_out_t0_lab i, ctx.hf_out_lab ⟨(i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by wr_omega)⟩] at h1'
                   have hidx := (List.Nodup.getElem_inj_iff ctx.hΩnd).mp (Option.some.inj h1')
                   dsimp only at hidx
                   by_cases h0 : i.1 = 0
                   · rw [h0] at hidx
-                    have h1m : (0 + 1) % ctx.D.Ω.length = 1 := Nat.mod_eq_of_lt (by omega)
+                    have h1m : (0 + 1) % ctx.D.Ω.length = 1 := Nat.mod_eq_of_lt (by wr_omega)
                     have h2m : (0 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = ctx.D.Ω.length - 1 := by
-                      simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by omega)
-                    omega
+                      simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by wr_omega)
+                    wr_omega
                   · by_cases hlt : i.1 + 1 < ctx.D.Ω.length
                     · have h1m : (i.1 + 1) % ctx.D.Ω.length = i.1 + 1 := Nat.mod_eq_of_lt hlt
                       have h2m : (i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = i.1 - 1 := by
-                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by omega,
-                          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-                      omega
-                    · have h1m : (i.1 + 1) % ctx.D.Ω.length = 0 := by rw [show i.1 + 1 = ctx.D.Ω.length by omega, Nat.mod_self]
+                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by wr_omega,
+                          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+                      wr_omega
+                    · have h1m : (i.1 + 1) % ctx.D.Ω.length = 0 := by rw [show i.1 + 1 = ctx.D.Ω.length by wr_omega, Nat.mod_self]
                       have h2m : (i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = i.1 - 1 := by
-                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by omega,
-                          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-                      omega
+                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by wr_omega,
+                          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+                      wr_omega
                 · rw [ctx.hAv.1.t1_t1] at h1'
                   have hΩ4 := ctx.hΩ4
                   have hi2 := i.2
@@ -908,33 +908,33 @@ private theorem hmark_non_outer_in_reachIn (ctx : Phase23Ctx) {m : ℕ}
                       have hmod := ctx.A.toMap.faceStep_iterate_mod_faceLength ctx.f_out ((i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length + 1)
                       rw [ctx.hf_out_len] at hmod
                       have hm : ((i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length + 1) % ctx.D.Ω.length = i.1 := by
-                        rw [Nat.mod_add_mod, show i.1 + ctx.D.Ω.length - 1 + 1 = i.1 + ctx.D.Ω.length by omega,
+                        rw [Nat.mod_add_mod, show i.1 + ctx.D.Ω.length - 1 + 1 = i.1 + ctx.D.Ω.length by wr_omega,
                           Nat.add_mod_right, Nat.mod_eq_of_lt hi2]
                       rw [hm] at hmod
                       rw [← Function.iterate_succ_apply' ctx.A.faceStep]
                       exact hmod.symm
                     rw [← hs]; change ctx.A.t0 (ctx.A.t1 (ctx.A.t1 (ctx.A.t0 _))) = _
                     rw [ctx.hAv.1.t1_t1, ctx.hAv.1.t0_t0]
-                  rw [hprev, ctx.hf_out_t0_lab i, ctx.hf_out_lab ⟨(i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by omega)⟩] at h1'
+                  rw [hprev, ctx.hf_out_t0_lab i, ctx.hf_out_lab ⟨(i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length, Nat.mod_lt _ (by wr_omega)⟩] at h1'
                   have hidx := (List.Nodup.getElem_inj_iff ctx.hΩnd).mp (Option.some.inj h1'.symm)
                   dsimp only at hidx
                   by_cases h0 : i.1 = 0
                   · rw [h0] at hidx
-                    have h1m : (0 + 1) % ctx.D.Ω.length = 1 := Nat.mod_eq_of_lt (by omega)
+                    have h1m : (0 + 1) % ctx.D.Ω.length = 1 := Nat.mod_eq_of_lt (by wr_omega)
                     have h2m : (0 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = ctx.D.Ω.length - 1 := by
-                      simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by omega)
-                    omega
+                      simp only [Nat.zero_add]; exact Nat.mod_eq_of_lt (by wr_omega)
+                    wr_omega
                   · by_cases hlt : i.1 + 1 < ctx.D.Ω.length
                     · have h1m : (i.1 + 1) % ctx.D.Ω.length = i.1 + 1 := Nat.mod_eq_of_lt hlt
                       have h2m : (i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = i.1 - 1 := by
-                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by omega,
-                          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-                      omega
-                    · have h1m : (i.1 + 1) % ctx.D.Ω.length = 0 := by rw [show i.1 + 1 = ctx.D.Ω.length by omega, Nat.mod_self]
+                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by wr_omega,
+                          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+                      wr_omega
+                    · have h1m : (i.1 + 1) % ctx.D.Ω.length = 0 := by rw [show i.1 + 1 = ctx.D.Ω.length by wr_omega, Nat.mod_self]
                       have h2m : (i.1 + ctx.D.Ω.length - 1) % ctx.D.Ω.length = i.1 - 1 := by
-                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by omega,
-                          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-                      omega
+                        rw [show i.1 + ctx.D.Ω.length - 1 = (i.1 - 1) + ctx.D.Ω.length by wr_omega,
+                          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+                      wr_omega
             exact hne_orbs e hsf hsf2
         · exact ⟨e, he1, he2, hsf⟩
       obtain ⟨e', he'1, he'2, he'no⟩ := hpick
@@ -966,12 +966,12 @@ private theorem reachAvoiding_trans {G : SimpleGraph ℕ} {v a b c : ℕ}
 
 private theorem cycle_reachAvoiding {G : SimpleGraph ℕ} {L : List ℕ}
     (hL4 : 4 ≤ L.length) (hLnd : L.Nodup)
-    (hstep : ∀ i : Fin L.length, G.Adj L[i] (L[(i.1 + 1) % L.length]'(Nat.mod_lt _ (by omega))))
+    (hstep : ∀ i : Fin L.length, G.Adj L[i] (L[(i.1 + 1) % L.length]'(Nat.mod_lt _ (by wr_omega))))
     {v a b : ℕ} (ha : a ∈ L) (hb : b ∈ L) (hav : a ≠ v) (hbv : b ≠ v) :
     ∃ p : G.Walk a b, (∀ x ∈ p.support, x ∈ L) ∧ (∀ x ∈ p.support, x ≠ v) := by
-  have hfwd : ∀ (s k : ℕ), ∃ p : G.Walk (L[s % L.length]'(Nat.mod_lt _ (by omega)))
-      (L[(s + k) % L.length]'(Nat.mod_lt _ (by omega))),
-      ∀ x ∈ p.support, ∃ t ≤ k, x = L[(s + t) % L.length]'(Nat.mod_lt _ (by omega)) := by
+  have hfwd : ∀ (s k : ℕ), ∃ p : G.Walk (L[s % L.length]'(Nat.mod_lt _ (by wr_omega)))
+      (L[(s + k) % L.length]'(Nat.mod_lt _ (by wr_omega))),
+      ∀ x ∈ p.support, ∃ t ≤ k, x = L[(s + t) % L.length]'(Nat.mod_lt _ (by wr_omega)) := by
     intro s k
     induction k with
     | zero =>
@@ -980,20 +980,20 @@ private theorem cycle_reachAvoiding {G : SimpleGraph ℕ} {L : List ℕ}
       exact ⟨0, le_rfl, hx⟩
     | succ k ih =>
       obtain ⟨p, hp⟩ := ih
-      let idx : Fin L.length := ⟨(s + k) % L.length, Nat.mod_lt _ (by omega)⟩
-      have hadj : G.Adj (L[(s + k) % L.length]'(Nat.mod_lt _ (by omega)))
-          (L[(s + (k + 1)) % L.length]'(Nat.mod_lt _ (by omega))) := by
+      let idx : Fin L.length := ⟨(s + k) % L.length, Nat.mod_lt _ (by wr_omega)⟩
+      have hadj : G.Adj (L[(s + k) % L.length]'(Nat.mod_lt _ (by wr_omega)))
+          (L[(s + (k + 1)) % L.length]'(Nat.mod_lt _ (by wr_omega))) := by
         have h1 := hstep idx
         have hmod : ((s + k) % L.length + 1) % L.length = (s + (k + 1)) % L.length := by
           rw [Nat.mod_add_mod, Nat.add_assoc]
         simpa [idx, hmod] using h1
       refine ⟨p.append (.cons hadj .nil), fun x hx => ?_⟩
       rcases (SimpleGraph.Walk.mem_support_append_iff p (.cons hadj .nil)).mp hx with h1 | h2
-      · obtain ⟨t, ht, rfl⟩ := hp x h1; exact ⟨t, by omega, rfl⟩
+      · obtain ⟨t, ht, rfl⟩ := hp x h1; exact ⟨t, by wr_omega, rfl⟩
       · simp only [SimpleGraph.Walk.support_cons, SimpleGraph.Walk.support_nil,
           List.mem_cons, List.not_mem_nil, or_false] at h2
         rcases h2 with rfl | rfl
-        · exact ⟨k, by omega, rfl⟩
+        · exact ⟨k, by wr_omega, rfl⟩
         · exact ⟨k + 1, le_rfl, rfl⟩
   obtain ⟨ia, hia, rfl⟩ := List.mem_iff_getElem.mp ha
   obtain ⟨ib, hib, rfl⟩ := List.mem_iff_getElem.mp hb
@@ -1001,10 +1001,10 @@ private theorem cycle_reachAvoiding {G : SimpleGraph ℕ} {L : List ℕ}
   let d1 := (ib + n - ia) % n
   let d2 := (ia + n - ib) % n
   have hd1_eq : (ia + d1) % n = ib := by
-    dsimp only [d1]; rw [Nat.add_mod_mod, show ia + (ib + n - ia) = ib + n by omega,
+    dsimp only [d1]; rw [Nat.add_mod_mod, show ia + (ib + n - ia) = ib + n by wr_omega,
       Nat.add_mod_right, Nat.mod_eq_of_lt hib]
   have hd2_eq : (ib + d2) % n = ia := by
-    dsimp only [d2]; rw [Nat.add_mod_mod, show ib + (ia + n - ib) = ia + n by omega,
+    dsimp only [d2]; rw [Nat.add_mod_mod, show ib + (ia + n - ib) = ia + n by wr_omega,
       Nat.add_mod_right, Nat.mod_eq_of_lt hia]
   obtain ⟨p1, hp1⟩ := hfwd ia d1
   obtain ⟨p2, hp2⟩ := hfwd ib d2
@@ -1030,56 +1030,56 @@ private theorem cycle_reachAvoiding {G : SimpleGraph ℕ} {L : List ℕ}
         (List.Nodup.getElem_inj_iff hLnd).mp (hx0_eq.symm.trans hx2_eq)
       have ht1_pos : 0 < t1 := by
         by_contra h0
-        have ht1_0 : t1 = 0 := by omega
+        have ht1_0 : t1 = 0 := by wr_omega
         rw [ht1_0, Nat.add_zero] at hx0_eq
         simp only [Nat.mod_eq_of_lt hia] at hx0_eq
         exact hav hx0_eq.symm
       have ht1_lt : t1 < d1 := by
         by_contra hge
-        have ht1_d : t1 = d1 := by omega
+        have ht1_d : t1 = d1 := by wr_omega
         rw [ht1_d] at hx0_eq
-        have h1 : L[(ia + d1) % L.length]'(Nat.mod_lt _ (by omega)) = L[ib]'hib := by
+        have h1 : L[(ia + d1) % L.length]'(Nat.mod_lt _ (by wr_omega)) = L[ib]'hib := by
           simp only [show (ia + d1) % L.length = ib from hd1_eq]
         exact hbv (hx0_eq.trans h1).symm
       have ht2_pos : 0 < t2 := by
         by_contra h0
-        have ht2_0 : t2 = 0 := by omega
+        have ht2_0 : t2 = 0 := by wr_omega
         rw [ht2_0, Nat.add_zero] at hx2_eq
         simp only [Nat.mod_eq_of_lt hib] at hx2_eq
         exact hbv hx2_eq.symm
       have ht2_lt : t2 < d2 := by
         by_contra hge
-        have ht2_d : t2 = d2 := by omega
+        have ht2_d : t2 = d2 := by wr_omega
         rw [ht2_d] at hx2_eq
-        have h2 : L[(ib + d2) % L.length]'(Nat.mod_lt _ (by omega)) = L[ia]'hia := by
+        have h2 : L[(ib + d2) % L.length]'(Nat.mod_lt _ (by wr_omega)) = L[ia]'hia := by
           simp only [show (ib + d2) % L.length = ia from hd2_eq]
         exact hav (hx2_eq.trans h2).symm
       have hne_ab : ia ≠ ib := by intro h; subst h; simp [d1, n] at ht1_lt
       have hsum : d1 + d2 = n := by
         dsimp only [d1, d2]
         by_cases hlt : ia < ib
-        · rw [show ib + n - ia = (ib - ia) + n by omega, Nat.add_mod_right,
-            Nat.mod_eq_of_lt (by omega : ib - ia < n),
-            Nat.mod_eq_of_lt (by omega : ia + n - ib < n)]; omega
-        · rw [Nat.mod_eq_of_lt (by omega : ib + n - ia < n),
-            show ia + n - ib = (ia - ib) + n by omega, Nat.add_mod_right,
-            Nat.mod_eq_of_lt (by omega : ia - ib < n)]; omega
+        · rw [show ib + n - ia = (ib - ia) + n by wr_omega, Nat.add_mod_right,
+            Nat.mod_eq_of_lt (by wr_omega : ib - ia < n),
+            Nat.mod_eq_of_lt (by wr_omega : ia + n - ib < n)]; wr_omega
+        · rw [Nat.mod_eq_of_lt (by wr_omega : ib + n - ia < n),
+            show ia + n - ib = (ia - ib) + n by wr_omega, Nat.add_mod_right,
+            Nat.mod_eq_of_lt (by wr_omega : ia - ib < n)]; wr_omega
       have hmod_d : ((ia + t1) + n - ia) % n = t1 := by
-        rw [show ia + t1 + n - ia = t1 + n by omega, Nat.add_mod_right,
-          Nat.mod_eq_of_lt (by omega : t1 < n)]
+        rw [show ia + t1 + n - ia = t1 + n by wr_omega, Nat.add_mod_right,
+          Nat.mod_eq_of_lt (by wr_omega : t1 < n)]
       have hmod2 : ((ib + t2) + n - ia) % n = (d1 + t2) % n := by
-        have h1 : (ib + t2 + n - ia) % n = ((ib + n - ia) + t2) % n := by congr 1; omega
+        have h1 : (ib + t2 + n - ia) % n = ((ib + n - ia) + t2) % n := by congr 1; wr_omega
         dsimp only [d1]
         rw [h1, Nat.mod_add_mod]
       have hcong : ((ia + t1) + n - ia) % n = ((ib + t2) + n - ia) % n := by
         have h1 : (ia + t1 + n - ia) % n = ((ia + t1) % n + (n - ia)) % n := by
-          rw [show ia + t1 + n - ia = (ia + t1) + (n - ia) by omega, Nat.mod_add_mod]
+          rw [show ia + t1 + n - ia = (ia + t1) + (n - ia) by wr_omega, Nat.mod_add_mod]
         have h2 : (ib + t2 + n - ia) % n = ((ib + t2) % n + (n - ia)) % n := by
-          rw [show ib + t2 + n - ia = (ib + t2) + (n - ia) by omega, Nat.mod_add_mod]
+          rw [show ib + t2 + n - ia = (ib + t2) + (n - ia) by wr_omega, Nat.mod_add_mod]
         rw [h1, h2, hidx_eq]
       rw [hmod_d, hmod2] at hcong
-      have hd12 : d1 + t2 < n := by omega
-      rw [Nat.mod_eq_of_lt hd12] at hcong; omega
+      have hd12 : d1 + t2 < n := by wr_omega
+      rw [Nat.mod_eq_of_lt hd12] at hcong; wr_omega
 
 /-- Simple graph on `ℕ` of `isCompEdge` edges in `R_cap.map`. -/
 private def compGraph (ctx : Phase23Ctx) : SimpleGraph ℕ where
@@ -1109,12 +1109,12 @@ private theorem hΩ_sub_Vblk (ctx : Phase23Ctx) : ∀ ω ∈ ctx.D.Ω, ω ∈ ct
 
 private theorem hcomp_Ω_step (ctx : Phase23Ctx) (i : Fin ctx.D.Ω.length) :
     ctx.compGraph.Adj ctx.D.Ω[i]
-      (ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega))) := by
+      (ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega))) := by
   let xi := ctx.A.faceStep^[i.1] ctx.f_out
   have hce : ctx.D.isCompEdge ctx.R_cap xi := ctx.hcomp_outer xi (ctx.A.sameFace_faceStep_iterate ctx.f_out i.1)
   have hlab1 : ctx.A.lab xi = some ctx.D.Ω[i] := ctx.hf_out_lab i
   have hlab2 := ctx.hf_out_t0_lab i
-  have hne : ctx.D.Ω[i] ≠ ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; omega)) := by
+  have hne : ctx.D.Ω[i] ≠ ctx.D.Ω[(i.1 + 1) % ctx.D.Ω.length]'(Nat.mod_lt _ (by have := ctx.hΩ4; wr_omega)) := by
     intro h
     exact ctx.hcomp_loopless hce (ctx.hAv.2.2 xi (ctx.A.t0 xi) _ hlab1 (h ▸ hlab2))
   exact ⟨hne, xi, hce, hlab1, hlab2⟩
@@ -1315,10 +1315,10 @@ private theorem build_CD_math (ctx : Phase23Ctx) :
     -- Pick a dummy vertex `v_dummy ∉ B_cap` (e.g. `D.nCap + 1`) to reuse `hVblk_two_conn`!
     have hna : LiftInputData.flagLab ctx.R_cap a ≠ ctx.D.nCap + 1 := by
       have h1 : LiftInputData.flagLab ctx.R_cap a < ctx.D.nCap := ctx.hR_rend.2.2.1 _ ⟨a, ctx.hlab_eq a⟩
-      omega
+      wr_omega
     have hnb : LiftInputData.flagLab ctx.R_cap b ≠ ctx.D.nCap + 1 := by
       have h1 : LiftInputData.flagLab ctx.R_cap b < ctx.D.nCap := ctx.hR_rend.2.2.1 _ ⟨b, ctx.hlab_eq b⟩
-      omega
+      wr_omega
     obtain ⟨q, hq_blk, _⟩ := ctx.hVblk_two_conn ha.2.1 hb.2.1 hna hnb
     obtain ⟨w, _, hw_e⟩ := ctx.lift_blk_walk q hq_blk (ctx.hlab_eq a) (ctx.hlab_eq b)
     exact ⟨w, hw_e⟩
@@ -1327,34 +1327,34 @@ private theorem build_CD_math (ctx : Phase23Ctx) :
     intro a b _ _
     have hΩ4 := ctx.hΩ4
     have hfin : ({0, 1, 2} : Finset ℕ).card = 3 := by decide
-    have hex : ∃ (i : ℕ) (hi : i < 3), ctx.D.Ω[i]'(by omega) ≠ LiftInputData.flagLab ctx.R_cap a ∧
-        ctx.D.Ω[i]'(by omega) ≠ LiftInputData.flagLab ctx.R_cap b := by
+    have hex : ∃ (i : ℕ) (hi : i < 3), ctx.D.Ω[i]'(by wr_omega) ≠ LiftInputData.flagLab ctx.R_cap a ∧
+        ctx.D.Ω[i]'(by wr_omega) ≠ LiftInputData.flagLab ctx.R_cap b := by
       by_contra hall; push Not at hall
       have hsub : (({0, 1, 2} : Finset ℕ).image fun i => ctx.D.Ω.getD i 0) ⊆
           {LiftInputData.flagLab ctx.R_cap a, LiftInputData.flagLab ctx.R_cap b} := by
         intro x hx
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp hx
-        have hi3 : i < 3 := by simp at hi; omega
-        rw [List.getD_eq_getElem _ _ (by omega)]
-        by_cases h1 : ctx.D.Ω[i]'(by omega) = LiftInputData.flagLab ctx.R_cap a
+        have hi3 : i < 3 := by simp at hi; wr_omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
+        by_cases h1 : ctx.D.Ω[i]'(by wr_omega) = LiftInputData.flagLab ctx.R_cap a
         · simp [h1]
         · simp [hall i hi3 h1]
       have hinj : ((({0, 1, 2} : Finset ℕ).image fun i => ctx.D.Ω.getD i 0)).card = 3 := by
         rw [Finset.card_image_of_injOn, hfin]
         intro i hi j hj hij
-        have hi3 : i < 3 := by simp at hi; omega
-        have hj3 : j < 3 := by simp at hj; omega
+        have hi3 : i < 3 := by simp at hi; wr_omega
+        have hj3 : j < 3 := by simp at hj; wr_omega
         dsimp only at hij
-        rw [List.getD_eq_getElem _ _ (by omega : i < ctx.D.Ω.length),
-          List.getD_eq_getElem _ _ (by omega : j < ctx.D.Ω.length)] at hij
+        rw [List.getD_eq_getElem _ _ (by wr_omega : i < ctx.D.Ω.length),
+          List.getD_eq_getElem _ _ (by wr_omega : j < ctx.D.Ω.length)] at hij
         exact (List.Nodup.getElem_inj_iff ctx.hΩnd).mp hij
       have hle := Finset.card_le_card hsub
       have hle2 : ({LiftInputData.flagLab ctx.R_cap a, LiftInputData.flagLab ctx.R_cap b} : Finset ℕ).card ≤ 2 :=
         Finset.card_le_two
-      omega
+      wr_omega
     obtain ⟨i, hi3, hia, hib⟩ := hex
     let c := ctx.A.faceStep^[i] ctx.f_out
-    have hc_lab : ctx.A.lab c = some (ctx.D.Ω[i]'(by omega)) := ctx.hf_out_lab ⟨i, by omega⟩
+    have hc_lab : ctx.A.lab c = some (ctx.D.Ω[i]'(by wr_omega)) := ctx.hf_out_lab ⟨i, by wr_omega⟩
     refine ⟨c, hfout_blk c (ctx.A.sameFace_faceStep_iterate ctx.f_out i), ?_, ?_⟩
     · intro h; exact hia (Option.some.inj (hc_lab.symm.trans ((ctx.hAv.lab_eq_of_sameVertex h).trans (ctx.hlab_eq a))))
     · intro h; exact hib (Option.some.inj (hc_lab.symm.trans ((ctx.hAv.lab_eq_of_sameVertex h).trans (ctx.hlab_eq b))))
@@ -1374,7 +1374,7 @@ private theorem isCycle_reverse_t0 (ctx : Phase23Ctx) {C : List (Fin ctx.A.F)}
     (∀ a b, ctx.A.toMap.SameFaceSide C' a b ↔ ctx.A.toMap.SameFaceSide C a b) := by
   intro C'
   have hlen : C'.length = C.length := by simp [C']
-  have hget : ∀ i : Fin C'.length, C'[i] = ctx.A.t0 (C[C.length - 1 - i.1]'(by omega)) := by
+  have hget : ∀ i : Fin C'.length, C'[i] = ctx.A.t0 (C[C.length - 1 - i.1]'(by wr_omega)) := by
     intro i; simp [C', List.getElem_reverse]
   have hon : ∀ z, ctx.A.toMap.OnCycle C' z ↔ ctx.A.toMap.OnCycle C z := by
     intro z; constructor
@@ -1394,49 +1394,49 @@ private theorem isCycle_reverse_t0 (ctx : Phase23Ctx) {C : List (Fin ctx.A.F)}
       fun h => h.mono fun _ _ hs => (hstep _ _).mpr hs⟩
   have hCpos : 0 < C.length := hC.1
   have hcyc : ctx.A.toMap.IsCycle C' := by
-    refine ⟨by omega, ?_, ?_, ?_⟩
+    refine ⟨by wr_omega, ?_, ?_, ?_⟩
     · intro i j hij hsv
       rw [hget i, hget j] at hsv
-      let i' : Fin C.length := ⟨C.length - 1 - i.1, by omega⟩
-      let j' : Fin C.length := ⟨C.length - 1 - j.1, by omega⟩
+      let i' : Fin C.length := ⟨C.length - 1 - i.1, by wr_omega⟩
+      let j' : Fin C.length := ⟨C.length - 1 - j.1, by wr_omega⟩
       have hnext_i : ctx.A.SameVertex (ctx.A.t0 C[i']) (C[(i'.1 + 1) % C.length]'(Nat.mod_lt _ hCpos)) := hC.2.2.2 i'
       have hnext_j : ctx.A.SameVertex (ctx.A.t0 C[j']) (C[(j'.1 + 1) % C.length]'(Nat.mod_lt _ hCpos)) := hC.2.2.2 j'
       have hne' : (⟨(i'.1 + 1) % C.length, Nat.mod_lt _ hCpos⟩ : Fin C.length) ≠
           ⟨(j'.1 + 1) % C.length, Nat.mod_lt _ hCpos⟩ := by
         intro hEq
         have hm : (i'.1 + 1) % C.length = (j'.1 + 1) % C.length := congrArg Fin.val hEq
-        have hij_ne : i'.1 ≠ j'.1 := fun h => hij (Fin.ext (by dsimp only [i', j'] at h; omega))
+        have hij_ne : i'.1 ≠ j'.1 := fun h => hij (Fin.ext (by dsimp only [i', j'] at h; wr_omega))
         by_cases h1 : i'.1 + 1 < C.length <;> by_cases h2 : j'.1 + 1 < C.length
-        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hm; exact hij_ne (by omega)
-        · rw [Nat.mod_eq_of_lt h1, show j'.1 + 1 = C.length by omega, Nat.mod_self] at hm; omega
-        · rw [show i'.1 + 1 = C.length by omega, Nat.mod_self, Nat.mod_eq_of_lt h2] at hm; omega
-        · omega
+        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hm; exact hij_ne (by wr_omega)
+        · rw [Nat.mod_eq_of_lt h1, show j'.1 + 1 = C.length by wr_omega, Nat.mod_self] at hm; wr_omega
+        · rw [show i'.1 + 1 = C.length by wr_omega, Nat.mod_self, Nat.mod_eq_of_lt h2] at hm; wr_omega
+        · wr_omega
       exact hC.2.1 _ _ hne' (hnext_i.symm.trans (hsv.trans hnext_j))
     · intro i j hij hse
       rw [hget i, hget j] at hse
-      have hne' : (⟨C.length - 1 - i.1, by omega⟩ : Fin C.length) ≠ ⟨C.length - 1 - j.1, by omega⟩ :=
-        fun h => hij (Fin.ext (by have := Fin.mk.inj h; omega))
+      have hne' : (⟨C.length - 1 - i.1, by wr_omega⟩ : Fin C.length) ≠ ⟨C.length - 1 - j.1, by wr_omega⟩ :=
+        fun h => hij (Fin.ext (by have := Fin.mk.inj h; wr_omega))
       exact hC.2.2.1 _ _ hne' ((ctx.A.sameEdge_t0 _).trans (hse.trans (ctx.A.sameEdge_t0 _).symm))
     · intro i
       rw [hget i, ctx.hAv.1.t0_t0]
-      let nxt : Fin C'.length := ⟨(i.1 + 1) % C'.length, Nat.mod_lt _ (by omega)⟩
-      change ctx.A.SameVertex (C[C.length - 1 - i.1]'(by omega)) C'[nxt]
+      let nxt : Fin C'.length := ⟨(i.1 + 1) % C'.length, Nat.mod_lt _ (by wr_omega)⟩
+      change ctx.A.SameVertex (C[C.length - 1 - i.1]'(by wr_omega)) C'[nxt]
       rw [hget nxt]
-      let p : Fin C.length := ⟨C.length - 1 - nxt.1, by omega⟩
+      let p : Fin C.length := ⟨C.length - 1 - nxt.1, by wr_omega⟩
       have hp_next : (p.1 + 1) % C.length = C.length - 1 - i.1 := by
         have hp1 : p.1 = C.length - 1 - (i.1 + 1) % C.length := by
           change C.length - 1 - (i.1 + 1) % C'.length = _
           exact congrArg (fun m => C.length - 1 - (i.1 + 1) % m) hlen
         rw [hp1]
         by_cases h1 : i.1 + 1 < C.length
-        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt (by omega : C.length - 1 - (i.1 + 1) + 1 < C.length)]; omega
-        · rw [show i.1 + 1 = C.length by omega, Nat.mod_self, show C.length - 1 - 0 + 1 = C.length by omega,
-            Nat.mod_self]; omega
+        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt (by wr_omega : C.length - 1 - (i.1 + 1) + 1 < C.length)]; wr_omega
+        · rw [show i.1 + 1 = C.length by wr_omega, Nat.mod_self, show C.length - 1 - 0 + 1 = C.length by wr_omega,
+            Nat.mod_self]; wr_omega
       have hstep := hC.2.2.2 p
-      have hidx : (⟨(p.1 + 1) % C.length, Nat.mod_lt _ hCpos⟩ : Fin C.length) = ⟨C.length - 1 - i.1, by omega⟩ :=
+      have hidx : (⟨(p.1 + 1) % C.length, Nat.mod_lt _ hCpos⟩ : Fin C.length) = ⟨C.length - 1 - i.1, by wr_omega⟩ :=
         Fin.ext hp_next
       rw [Fin.getElem_fin] at hstep
-      have hstep' : ctx.A.SameVertex (ctx.A.t0 (C[p.1]'p.2)) (C[C.length - 1 - i.1]'(by omega)) := by
+      have hstep' : ctx.A.SameVertex (ctx.A.t0 (C[p.1]'p.2)) (C[C.length - 1 - i.1]'(by wr_omega)) := by
         simpa [hp_next] using hstep
       exact hstep'.symm
   exact ⟨hcyc, hlen, hon, hside⟩
@@ -1472,13 +1472,13 @@ private theorem isCycle_rotate (ctx : Phase23Ctx) {C : List (Fin ctx.A.F)}
     have hdiv := Nat.div_add_mod k C.length
     have hmod_lt := Nat.mod_lt k hCpos
     have h1 : ((i.1 + k) % C.length + (C.length - k % C.length)) % C.length = i.1 := by
-      rw [Nat.mod_add_mod, show i.1 + k + (C.length - k % C.length) = i.1 + C.length * (k / C.length) + C.length by omega]
-      rw [Nat.add_mod_right, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega : i.1 < C.length)]
+      rw [Nat.mod_add_mod, show i.1 + k + (C.length - k % C.length) = i.1 + C.length * (k / C.length) + C.length by wr_omega]
+      rw [Nat.add_mod_right, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by wr_omega : i.1 < C.length)]
     have h2 : ((j.1 + k) % C.length + (C.length - k % C.length)) % C.length = j.1 := by
-      rw [Nat.mod_add_mod, show j.1 + k + (C.length - k % C.length) = j.1 + C.length * (k / C.length) + C.length by omega]
-      rw [Nat.add_mod_right, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by omega : j.1 < C.length)]
+      rw [Nat.mod_add_mod, show j.1 + k + (C.length - k % C.length) = j.1 + C.length * (k / C.length) + C.length by wr_omega]
+      rw [Nat.add_mod_right, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt (by wr_omega : j.1 < C.length)]
     exact hij (Fin.ext (by rw [← h1, ← h2, hm]))
-  refine ⟨⟨by omega, ?_, ?_, ?_⟩, hlen, hon, hside⟩
+  refine ⟨⟨by wr_omega, ?_, ?_, ?_⟩, hlen, hon, hside⟩
   · intro i j hij hsv
     rw [hget i, hget j] at hsv
     exact hC.2.1 _ _ (hidx_ne i j hij) hsv
@@ -1487,13 +1487,13 @@ private theorem isCycle_rotate (ctx : Phase23Ctx) {C : List (Fin ctx.A.F)}
     exact hC.2.2.1 _ _ (hidx_ne i j hij) hse
   · intro i
     rw [hget i]
-    let nxt : Fin C'.length := ⟨(i.1 + 1) % C'.length, Nat.mod_lt _ (by omega)⟩
+    let nxt : Fin C'.length := ⟨(i.1 + 1) % C'.length, Nat.mod_lt _ (by wr_omega)⟩
     change ctx.A.SameVertex (ctx.A.t0 _) C'[nxt]
     rw [hget nxt]
     have hnxt_val : nxt.1 = (i.1 + 1) % C.length :=
       congrArg (fun m => (i.1 + 1) % m) hlen
     have hm : ((i.1 + k) % C.length + 1) % C.length = (nxt.1 + k) % C.length := by
-      rw [hnxt_val, Nat.mod_add_mod, Nat.mod_add_mod, show i.1 + k + 1 = i.1 + 1 + k by omega]
+      rw [hnxt_val, Nat.mod_add_mod, Nat.mod_add_mod, show i.1 + k + 1 = i.1 + 1 + k by wr_omega]
     have hstep := hC.2.2.2 ⟨(i.1 + k) % C.length, Nat.mod_lt _ hCpos⟩
     simpa [hm] using hstep
 
@@ -1542,7 +1542,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         change ctx.A.t1 (ctx.A.t2 (ctx.A.t2 z.1)) = ctx.A.t1 z.1; rw [ctx.hAv.1.t2_t2]
       have heq : (ctx.A.t1 ∘ ctx.A.t2)^[orderOf perm - 1] (ctx.A.t1 z.1) = ctx.A.t2 z.1 := by
         change perm^[orderOf perm - 1] (ctx.A.t1 z.1) = ctx.A.t2 z.1
-        rw [← hstep1, ← Function.iterate_succ_apply, show (orderOf perm - 1).succ = orderOf perm by omega]
+        rw [← hstep1, ← Function.iterate_succ_apply, show (orderOf perm - 1).succ = orderOf perm by wr_omega]
         exact hiter
       rw [heq]; exact (ctx.hcomp_se (ctx.A.sameEdge_t2 z.1)).mp z.2
     let k := Nat.find hex_k
@@ -1561,15 +1561,15 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           intro a b hab
           wlog hlt : a.1 < b.1 generalizing a b
           · by_cases heq : a = b; · exact heq
-            exact (this hab.symm (by omega)).symm
+            exact (this hab.symm (by wr_omega)).symm
           exfalso
           have hiter_eq : perm^[b.1 - a.1] (ctx.A.t1 z.1) = ctx.A.t1 z.1 := by
             apply perm.injective.iterate a.1
-            rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by omega)]
+            rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by wr_omega)]
             exact hab.symm
           have hdvd := Function.isPeriodicPt_iff_minimalPeriod_dvd.mp hiter_eq
-          have hle := Nat.le_of_dvd (by omega : 0 < b.1 - a.1) hdvd
-          have := b.2; omega
+          have hle := Nat.le_of_dvd (by wr_omega : 0 < b.1 - a.1) hdvd
+          have := b.2; wr_omega
         have hcard := Fintype.card_le_of_injective _ hinj
         simpa using hcard
       have hk_lt_L : k < L := by
@@ -1585,9 +1585,9 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
             | succ q ihq => rw [Nat.mul_succ, add_comm, Function.iterate_add_apply, ihq]; exact Function.iterate_minimalPeriod
           conv_lhs => rw [← Nat.div_add_mod k L, add_comm]
           rw [Function.iterate_add_apply, hmul]
-        have hlt_k : k % L < k := lt_of_lt_of_le (Nat.mod_lt k hLpos) (by omega)
+        have hlt_k : k % L < k := lt_of_lt_of_le (Nat.mod_lt k hLpos) (by wr_omega)
         exact hk_min (k % L) hlt_k (by change ctx.D.isCompEdge ctx.R_cap (perm^[k % L] (ctx.A.t1 z.1)); rw [← hmod]; exact hk_ce)
-      omega
+      wr_omega
     exact ⟨k, hk_lt, hk_min, hk_ce, hrot_c z k hk_min hk_ce⟩
   have ht1C_eq : ∀ z : {w : Fin ctx.A.F // ctx.D.isCompEdge ctx.R_cap w},
       t1C z.1 = (e_c.symm (M_comp.t1 (e_c z))).1 := by
@@ -1620,8 +1620,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       | succ m ih =>
         intro hm
         rw [Function.iterate_succ_apply']
-        exact .trans _ _ _ (ih (by omega))
-          (.trans _ _ _ (.rel _ _ (Or.inr ⟨rfl, hk_min m (by omega)⟩)) (.rel _ _ (Or.inl (Or.inr rfl))))
+        exact .trans _ _ _ (ih (by wr_omega))
+          (.trans _ _ _ (.rel _ _ (Or.inr ⟨rfl, hk_min m (by wr_omega)⟩)) (.rel _ _ (Or.inl (Or.inr rfl))))
     exact hind k le_rfl
   have hfaceStep_faceStepOff : ∀ z : {w : Fin ctx.A.F // ctx.D.isCompEdge ctx.R_cap w},
       Relation.EqvGen (ctx.A.toMap.faceStepOff (ctx.D.isCompEdge ctx.R_cap))
@@ -1647,7 +1647,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       (∀ z : Fin ctx.A.F, ctx.keep_blk z → ¬ ctx.A.toMap.OnCycle C_S z →
         ctx.A.toMap.SameFaceSide C_S ctx.f_out z) →
       ∀ (i : Fin C_S.length),
-        let j : Fin C_S.length := ⟨(i.1 + 1) % C_S.length, Nat.mod_lt _ (by omega)⟩
+        let j : Fin C_S.length := ⟨(i.1 + 1) % C_S.length, Nat.mod_lt _ (by wr_omega)⟩
         let ci : Fin M_comp.F := e_c ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩
         ∃ d : ℕ, 1 ≤ d ∧ d ≤ M_comp.faceLength ci ∧
           M_comp.faceStep^[d] ci = e_c ⟨C_S[j], (hCS_blk _ (List.getElem_mem j.2)).1⟩ ∧
@@ -1657,7 +1657,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
             (LiftInputData.flagLab ctx.R_cap w = LiftInputData.flagLab ctx.R_cap C_S[j] ∨
              LiftInputData.flagLab ctx.R_cap w ∉ ctx.V_blk)) := by
     intro C_S hCS_cyc hCS_len hCS_blk hCS_in hCS_out hCS_sep hCS_blk_out i
-    let j : Fin C_S.length := ⟨(i.1 + 1) % C_S.length, Nat.mod_lt _ (by omega)⟩
+    let j : Fin C_S.length := ⟨(i.1 + 1) % C_S.length, Nat.mod_lt _ (by wr_omega)⟩
     let ci : Fin M_comp.F := e_c ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩
     let cj : Fin M_comp.F := e_c ⟨C_S[j], (hCS_blk _ (List.getElem_mem j.2)).1⟩
     let v : ℕ := LiftInputData.flagLab ctx.R_cap C_S[j]
@@ -1691,17 +1691,17 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       · have hrj : (⟨r, hr⟩ : Fin C_S.length) = j := by
           by_contra hne; exact hCS_cyc.2.1 ⟨r, hr⟩ j hne hsv_yv
         left; rw [← hrj]; rfl
-      · let r1 : Fin C_S.length := ⟨(r + 1) % C_S.length, Nat.mod_lt _ (by omega)⟩
+      · let r1 : Fin C_S.length := ⟨(r + 1) % C_S.length, Nat.mod_lt _ (by wr_omega)⟩
         have hr1j : r1 = j := by
           by_contra hne; exact hCS_cyc.2.1 r1 j hne ((hCS_cyc.2.2.2 ⟨r, hr⟩).symm.trans hsv_yv)
         have hri : (⟨r, hr⟩ : Fin C_S.length) = i := by
           have hm : (r + 1) % C_S.length = (i.1 + 1) % C_S.length := congrArg Fin.val hr1j
           apply Fin.ext; dsimp only
           by_cases h1 : r + 1 < C_S.length <;> by_cases h2 : i.1 + 1 < C_S.length
-          · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hm; omega
-          · rw [Nat.mod_eq_of_lt h1, show i.1 + 1 = C_S.length by omega, Nat.mod_self] at hm; omega
-          · rw [show r + 1 = C_S.length by omega, Nat.mod_self, Nat.mod_eq_of_lt h2] at hm; omega
-          · omega
+          · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hm; wr_omega
+          · rw [Nat.mod_eq_of_lt h1, show i.1 + 1 = C_S.length by wr_omega, Nat.mod_self] at hm; wr_omega
+          · rw [show r + 1 = C_S.length by wr_omega, Nat.mod_self, Nat.mod_eq_of_lt h2] at hm; wr_omega
+          · wr_omega
         right; rw [← hri]; rfl
       · exfalso; exact hCS_sep (.trans _ _ _ hy_in (hCS_out _ (List.getElem_mem hr)).symm)
       · exfalso
@@ -1712,7 +1712,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     have hex_d : ∃ k : ℕ, ctx.keep_blk (e_c.symm (M_comp.faceStep^[k + 1] ci)).1 := by
       have hpos : 0 < M_comp.faceLength ci := hMcv.1.faceLength_pos ci
       refine ⟨M_comp.faceLength ci - 1, ?_⟩
-      rw [show M_comp.faceLength ci - 1 + 1 = M_comp.faceLength ci by omega,
+      rw [show M_comp.faceLength ci - 1 + 1 = M_comp.faceLength ci by wr_omega,
         M_comp.faceStep_iterate_faceLength ci]
       simpa [ci] using hCS_blk _ (List.getElem_mem i.2)
     let k0 := Nat.find hex_d
@@ -1720,15 +1720,15 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     have hd_blk : ctx.keep_blk (e_c.symm (M_comp.faceStep^[d] ci)).1 := Nat.find_spec hex_d
     have hd_min : ∀ m, 1 ≤ m → m < d → ¬ ctx.keep_blk (e_c.symm (M_comp.faceStep^[m] ci)).1 := by
       intro m hm1 hmd
-      have := Nat.find_min hex_d (show m - 1 < k0 by omega)
-      rwa [show m - 1 + 1 = m by omega] at this
+      have := Nat.find_min hex_d (show m - 1 < k0 by wr_omega)
+      rwa [show m - 1 + 1 = m by wr_omega] at this
     have hd_le : d ≤ M_comp.faceLength ci := by
       have hpos : 0 < M_comp.faceLength ci := hMcv.1.faceLength_pos ci
       have hle : k0 ≤ M_comp.faceLength ci - 1 := Nat.find_min' hex_d (by
-        rw [show M_comp.faceLength ci - 1 + 1 = M_comp.faceLength ci by omega,
+        rw [show M_comp.faceLength ci - 1 + 1 = M_comp.faceLength ci by wr_omega,
           M_comp.faceStep_iterate_faceLength ci]
         simpa [ci] using hCS_blk _ (List.getElem_mem i.2))
-      omega
+      wr_omega
     -- Step 1 flag `w₁ = faceStep ci` has tail label `v`!
     have hw1_tail : LiftInputData.flagLab ctx.R_cap (e_c.symm (M_comp.faceStep ci)).1 = v := by
       have h1 : M_comp.lab (M_comp.faceStep ci) = M_comp.lab (M_comp.t0 ci) := (hMcv.2.1 (M_comp.t0 ci)).1
@@ -1757,11 +1757,11 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         InLobeAt (LiftInputData.flagLab ctx.R_cap (ctx.A.t0 w)) := by
       intro m hm1 hmd
       induction m with
-      | zero => omega
+      | zero => wr_omega
       | succ m ih =>
         by_cases hm0 : m = 0
         · subst hm0
-          set w1 := (e_c.symm (M_comp.faceStep ci)).1
+          wr_set w1 := (e_c.symm (M_comp.faceStep ci)).1
           have hw1_nk : ¬ ctx.keep_blk w1 := hd_min 1 le_rfl hmd
           have hw1_ce : ctx.D.isCompEdge ctx.R_cap w1 := (e_c.symm _).2
           have hhead_not : LiftInputData.flagLab ctx.R_cap (ctx.A.t0 w1) ∉ ctx.V_blk :=
@@ -1771,14 +1771,14 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           have hadj1 : ctx.compGraph.Adj v (LiftInputData.flagLab ctx.R_cap (ctx.A.t0 w1)) :=
             ⟨hhead_ne_v.symm, w1, hw1_ce, hw1_tail ▸ ctx.hlab_eq w1, ctx.hlab_eq (ctx.A.t0 w1)⟩
           exact ⟨Or.inl hw1_tail, Or.inr ⟨hhead_not, _, hhead_not, hadj1, reachAvoiding_refl hhead_ne_v⟩⟩
-        · have hprev := ih (by omega) (by omega)
-          set w := (e_c.symm (M_comp.faceStep^[m + 1] ci)).1
+        · have hprev := ih (by wr_omega) (by wr_omega)
+          wr_set w := (e_c.symm (M_comp.faceStep^[m + 1] ci)).1
           have htail_eq : LiftInputData.flagLab ctx.R_cap w =
               LiftInputData.flagLab ctx.R_cap (ctx.A.t0 (e_c.symm (M_comp.faceStep^[m] ci)).1) := hstep_tail m
           have htail_lobe : InLobeAt (LiftInputData.flagLab ctx.R_cap w) := htail_eq ▸ hprev.2
           refine ⟨htail_lobe, ?_⟩
           have hw_ce : ctx.D.isCompEdge ctx.R_cap w := (e_c.symm _).2
-          have hw_nk : ¬ ctx.keep_blk w := hd_min (m + 1) (by omega) hmd
+          have hw_nk : ¬ ctx.keep_blk w := hd_min (m + 1) (by wr_omega) hmd
           by_cases hhv : LiftInputData.flagLab ctx.R_cap (ctx.A.t0 w) = v
           · exact Or.inl hhv
           · have hth_ne : LiftInputData.flagLab ctx.R_cap w ≠ LiftInputData.flagLab ctx.R_cap (ctx.A.t0 w) := by
@@ -1804,16 +1804,16 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                 ctx.comp_off_blk_unique_cut hv_blk hu'_not hvu' hra'
               exact Or.inr ⟨hhead_not, u', hu'_not, hvu', hra'⟩
     -- At step `d`, `y = (e_c.symm (M_comp.faceStep^[d] ci)).1` is `keep_blk`, so `flagLab y = v`.
-    set y := (e_c.symm (M_comp.faceStep^[d] ci)).1
+    wr_set y := (e_c.symm (M_comp.faceStep^[d] ci)).1
     have hy_v : LiftInputData.flagLab ctx.R_cap y = v := by
       by_cases hd1 : d = 1
       · dsimp only [y]; rw [hd1, Function.iterate_one]; exact hw1_tail
-      · have hprev := (hexcursion (d - 1) (by omega) (by omega)).2
+      · have hprev := (hexcursion (d - 1) (by wr_omega) (by wr_omega)).2
         have hyeq : LiftInputData.flagLab ctx.R_cap y =
             LiftInputData.flagLab ctx.R_cap (ctx.A.t0 (e_c.symm (M_comp.faceStep^[d - 1] ci)).1) := by
           dsimp only [y]
           have := hstep_tail (d - 1)
-          rwa [show d - 1 + 1 = d by omega] at this
+          rwa [show d - 1 + 1 = d by wr_omega] at this
         rcases hyeq ▸ hprev with h | ⟨hnot, _⟩
         · exact h
         · exact (hnot hd_blk.2.1).elim
@@ -1828,7 +1828,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           exact h2.trans (congrArg (fun x : {w // ctx.D.isCompEdge ctx.R_cap w} => ctx.A.t0 x.1)
             (Equiv.symm_apply_apply e_c ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩).symm)
         exact hMcv.1.not_sameFaceOrbit_t0 ci ⟨d, ht0_eq⟩
-    refine ⟨d, by omega, hd_le, hy_cj, fun m hm1 hmd => ?_⟩
+    refine ⟨d, by wr_omega, hd_le, hy_cj, fun m hm1 hmd => ?_⟩
     refine ⟨hd_min m hm1 hmd, ?_⟩
     rcases (hexcursion m hm1 hmd).1 with h | ⟨hnot, _⟩
     · exact Or.inl h
@@ -1847,18 +1847,18 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       intro a b hab
       wlog hlt : a.1 < b.1 generalizing a b
       · by_cases heq : a = b; · exact heq
-        exact (this hab.symm (by omega)).symm
+        exact (this hab.symm (by wr_omega)).symm
       exfalso
       have hbij : Function.Bijective M_comp.faceStep :=
         hMcv.1.t1_involutive.bijective.comp hMcv.1.t0_involutive.bijective
       have hiter_eq : M_comp.faceStep^[b.1 - a.1] x = x := by
         apply hbij.1.iterate a.1
-        rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by omega)]
+        rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by wr_omega)]
         exact hab.symm
       have hdvd := Function.isPeriodicPt_iff_minimalPeriod_dvd.mp hiter_eq
-      have hle := Nat.le_of_dvd (by omega : 0 < b.1 - a.1) hdvd
+      have hle := Nat.le_of_dvd (by wr_omega : 0 < b.1 - a.1) hdvd
       have : b.1 < L := b.2
-      exact absurd hle (by change ¬ (L ≤ b.1 - a.1); omega)
+      exact absurd hle (by change ¬ (L ≤ b.1 - a.1); wr_omega)
     simpa [L] using Fintype.card_le_of_injective _ hinj
   have hiter_nextC : ∀ (z : {w : Fin ctx.A.F // ctx.D.isCompEdge ctx.R_cap w}) (m : ℕ),
       (fun w => t1C (ctx.A.t0 w))^[m] z.1 = (e_c.symm (M_comp.faceStep^[m] (e_c z))).1 := by
@@ -1878,8 +1878,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       (∀ z : Fin ctx.A.F, ctx.keep_blk z → ¬ ctx.A.toMap.OnCycle C_S z →
         ctx.A.toMap.SameFaceSide C_S ctx.f_out z) →
       LiftInputData.stackLoopEraseAux ctx.A.F (fun z => t1C (ctx.A.t0 z))
-        (LiftInputData.flagLab ctx.R_cap) (LiftInputData.flagLab ctx.R_cap (C_S[0]'(by omega)))
-        ctx.A.F (C_S[0]'(by omega)) [] =
+        (LiftInputData.flagLab ctx.R_cap) (LiftInputData.flagLab ctx.R_cap (C_S[0]'(by wr_omega)))
+        ctx.A.F (C_S[0]'(by wr_omega)) [] =
         C_S.map (fun c => (c, LiftInputData.flagLab ctx.R_cap c)) := by
     intro C_S hCS_cyc hCS_len hCS_blk hCS_in hCS_out hCS_sep hCS_blk_out
     have hex_step := horbit_excursions C_S hCS_cyc hCS_len hCS_blk hCS_in hCS_out hCS_sep hCS_blk_out
@@ -1887,20 +1887,20 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     have hstepD_pos : ∀ i : Fin C_S.length, 1 ≤ stepD i := fun i => (hex_step i).choose_spec.1
     have hstepD_eq : ∀ i : Fin C_S.length,
         M_comp.faceStep^[stepD i] (e_c ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩) =
-          e_c ⟨C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by omega)),
+          e_c ⟨C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by wr_omega)),
             (hCS_blk _ (List.getElem_mem _)).1⟩ := fun i => (hex_step i).choose_spec.2.2.1
     have hstepD_mid : ∀ i : Fin C_S.length, ∀ m, 1 ≤ m → m < stepD i →
         let w := (e_c.symm (M_comp.faceStep^[m] (e_c ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩))).1
         ¬ ctx.keep_blk w ∧
         (LiftInputData.flagLab ctx.R_cap w =
-            LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by omega))) ∨
+            LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by wr_omega))) ∨
          LiftInputData.flagLab ctx.R_cap w ∉ ctx.V_blk) :=
       fun i m hm1 hmd => (hex_step i).choose_spec.2.2.2 m hm1 hmd
     let posNat : ℕ → ℕ := fun k =>
       Nat.rec 0 (fun r acc => if h : r < C_S.length then acc + stepD ⟨r, h⟩ else acc) k
     let pos : Fin C_S.length → ℕ := fun i => posNat i.1
     let c0 : {w : Fin ctx.A.F // ctx.D.isCompEdge ctx.R_cap w} :=
-      ⟨C_S[0]'(by omega), (hCS_blk _ (List.getElem_mem _)).1⟩
+      ⟨C_S[0]'(by wr_omega), (hCS_blk _ (List.getElem_mem _)).1⟩
     have hpos_succ : ∀ (r : ℕ) (hr : r < C_S.length), posNat (r + 1) = posNat r + stepD ⟨r, hr⟩ := by
       intro r hr; simp [posNat, hr]
     have hpos_at : ∀ i : Fin C_S.length,
@@ -1909,58 +1909,58 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       induction k with
       | zero => simp [pos, posNat, c0]
       | succ k ih =>
-        have hk' : k < C_S.length := by omega
+        have hk' : k < C_S.length := by wr_omega
         have h1 : pos ⟨k + 1, hk⟩ = pos ⟨k, hk'⟩ + stepD ⟨k, hk'⟩ := hpos_succ k hk'
         rw [h1, add_comm, Function.iterate_add_apply, ih hk']
         simpa [Nat.mod_eq_of_lt hk] using hstepD_eq ⟨k, hk'⟩
-    have hpos_lt_fLen : pos ⟨C_S.length - 1, by omega⟩ < M_comp.faceLength (e_c c0) := by
-      suffices ¬ M_comp.faceLength (e_c c0) ≤ pos ⟨C_S.length - 1, by omega⟩ by omega
+    have hpos_lt_fLen : pos ⟨C_S.length - 1, by wr_omega⟩ < M_comp.faceLength (e_c c0) := by
+      suffices ¬ M_comp.faceLength (e_c c0) ≤ pos ⟨C_S.length - 1, by wr_omega⟩ by wr_omega
       intro hfL_le
       have hLpos : 0 < M_comp.faceLength (e_c c0) := hMcv.1.faceLength_pos (e_c c0)
       let fL := M_comp.faceLength (e_c c0)
       have hper : M_comp.faceStep^[fL] (e_c c0) = e_c c0 := M_comp.faceStep_iterate_faceLength (e_c c0)
       -- Locate `fL` between `pos i` and `pos (i + 1)` for some `i < C_S.length - 1` (or `fL = pos i` for `i ≥ 1`).
       have hex_i : ∃ i : Fin C_S.length, 0 < i.1 ∧
-          (fL = pos i ∨ (pos ⟨i.1 - 1, by omega⟩ < fL ∧ fL < pos i)) := by
+          (fL = pos i ∨ (pos ⟨i.1 - 1, by wr_omega⟩ < fL ∧ fL < pos i)) := by
         suffices h : ∀ (r : ℕ) (hr : r < C_S.length), 0 < fL → fL ≤ pos ⟨r, hr⟩ →
             ∃ i : Fin C_S.length, 0 < i.1 ∧
-              (fL = pos i ∨ (pos ⟨i.1 - 1, by omega⟩ < fL ∧ fL < pos i)) from
-          h (C_S.length - 1) (by omega) hLpos hfL_le
+              (fL = pos i ∨ (pos ⟨i.1 - 1, by wr_omega⟩ < fL ∧ fL < pos i)) from
+          h (C_S.length - 1) (by wr_omega) hLpos hfL_le
         intro r
         induction r with
-        | zero => intro hr hf0 hle; simp [pos, posNat] at hle; omega
+        | zero => intro hr hf0 hle; simp [pos, posNat] at hle; wr_omega
         | succ r ihr =>
           intro hr hf0 hle
-          rcases le_or_gt fL (pos ⟨r, by omega⟩) with hprev | hgt_r
-          · exact ihr (by omega) hf0 hprev
+          rcases le_or_gt fL (pos ⟨r, by wr_omega⟩) with hprev | hgt_r
+          · exact ihr (by wr_omega) hf0 hprev
           · rcases eq_or_lt_of_le hle with heq | hlt_r
             · exact ⟨⟨r + 1, hr⟩, Nat.succ_pos r, Or.inl heq⟩
             · exact ⟨⟨r + 1, hr⟩, Nat.succ_pos r, Or.inr ⟨hgt_r, hlt_r⟩⟩
       obtain ⟨i, hi0, hcase | ⟨hgt, hlt⟩⟩ := hex_i
       · have hEq := (hpos_at i).symm.trans (hcase ▸ hper)
-        have hC_eq : C_S[i] = C_S[0]'(by omega) := by
+        have hC_eq : C_S[i] = C_S[0]'(by wr_omega) := by
           have := congrArg (fun x => (e_c.symm x).1) hEq
           simpa [c0] using this
-        have hne : i ≠ ⟨0, by omega⟩ := fun h => by have := congrArg Fin.val h; dsimp only at this; omega
-        exact hCS_cyc.2.1 i ⟨0, by omega⟩ hne (by rw [hC_eq]; rfl)
-      · let ip : Fin C_S.length := ⟨i.1 - 1, by omega⟩
+        have hne : i ≠ ⟨0, by wr_omega⟩ := fun h => by have := congrArg Fin.val h; dsimp only at this; wr_omega
+        exact hCS_cyc.2.1 i ⟨0, by wr_omega⟩ hne (by rw [hC_eq]; rfl)
+      · let ip : Fin C_S.length := ⟨i.1 - 1, by wr_omega⟩
         let m := fL - pos ip
-        have hm1 : 1 ≤ m := by dsimp only [m, ip]; omega
+        have hm1 : 1 ≤ m := by dsimp only [m, ip]; wr_omega
         have hmd : m < stepD ip := by
-          have := hpos_succ (i.1 - 1) (by omega)
+          have := hpos_succ (i.1 - 1) (by wr_omega)
           have hpi : pos i = pos ip + stepD ip := by
-            simpa [pos, ip, show i.1 - 1 + 1 = i.1 by omega] using this
-          dsimp only [m]; omega
+            simpa [pos, ip, show i.1 - 1 + 1 = i.1 by wr_omega] using this
+          dsimp only [m]; wr_omega
         have hnk := (hstepD_mid ip m hm1 hmd).1
         have hiter_eq : M_comp.faceStep^[m] (e_c ⟨C_S[ip], (hCS_blk _ (List.getElem_mem ip.2)).1⟩) = e_c c0 := by
           rw [← hpos_at ip, ← Function.iterate_add_apply,
-            show m + pos ip = fL by dsimp only [m, ip]; omega]
+            show m + pos ip = fL by dsimp only [m, ip]; wr_omega]
           exact hper
         rw [hiter_eq] at hnk
-        exact hnk (by simpa [c0] using hCS_blk _ (List.getElem_mem (show 0 < C_S.length by omega)))
+        exact hnk (by simpa [c0] using hCS_blk _ (List.getElem_mem (show 0 < C_S.length by wr_omega)))
     have hlab_next : ∀ (i : Fin C_S.length),
         LiftInputData.flagLab ctx.R_cap (t1C (ctx.A.t0 C_S[i])) =
-          LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by omega))) := by
+          LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by wr_omega))) := by
       intro i
       let ci : {w : Fin ctx.A.F // ctx.D.isCompEdge ctx.R_cap w} := ⟨C_S[i], (hCS_blk _ (List.getElem_mem i.2)).1⟩
       rw [hnextC_eq ci]
@@ -1968,19 +1968,19 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       rw [← Equiv.apply_symm_apply e_c (M_comp.faceStep _), hlab_c,
         ← Equiv.apply_symm_apply e_c (M_comp.t0 _), hlab_c, ht0_symm, Equiv.symm_apply_apply] at h1
       have h2 : ctx.A.lab (ctx.A.t0 C_S[i]) =
-          some (LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by omega)))) :=
+          some (LiftInputData.flagLab ctx.R_cap (C_S[(i.1 + 1) % C_S.length]'(Nat.mod_lt _ (by wr_omega)))) :=
         (ctx.hAv.lab_eq_of_sameVertex (hCS_cyc.2.2.2 i)).trans (ctx.hlab_eq _)
       exact Option.some.inj ((ctx.hlab_eq _).symm.trans (h1.trans h2))
     apply stackLoopEraseAux_spine (fun z => t1C (ctx.A.t0 z)) (LiftInputData.flagLab ctx.R_cap)
-      (C_S[0]'(by omega)) C_S hCS_len pos rfl
+      (C_S[0]'(by wr_omega)) C_S hCS_len pos rfl
     · intro i hi
       have h1 : pos ⟨i.1 + 1, hi⟩ = pos i + stepD i := hpos_succ i.1 i.2
-      have h2 := hstepD_pos i; omega
+      have h2 := hstepD_pos i; wr_omega
     · intro i
       rw [hiter_nextC c0 (pos i), hpos_at i, Equiv.symm_apply_apply]
     · intro i hi
-      have h1 := hlab_next ⟨i.1 - 1, by omega⟩
-      simpa [show (i.1 - 1 + 1) % C_S.length = i.1 by rw [show i.1 - 1 + 1 = i.1 by omega, Nat.mod_eq_of_lt i.2]] using h1
+      have h1 := hlab_next ⟨i.1 - 1, by wr_omega⟩
+      simpa [show (i.1 - 1 + 1) % C_S.length = i.1 by rw [show i.1 - 1 + 1 = i.1 by wr_omega, Nat.mod_eq_of_lt i.2]] using h1
     · intro i m hi hm1 hm2 j hji
       rw [hiter_nextC c0 m]
       rcases Nat.eq_or_lt_of_le hm2 with rfl | hmlt
@@ -1988,34 +1988,34 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         intro heq
         have hsv : ctx.A.SameVertex C_S[i] C_S[j] :=
           ctx.hAv.2.2 _ _ _ (ctx.hlab_eq _) (heq ▸ ctx.hlab_eq _)
-        exact hCS_cyc.2.1 i j (fun h => by have := congrArg Fin.val h; omega) hsv
-      · let ip : Fin C_S.length := ⟨i.1 - 1, by omega⟩
+        exact hCS_cyc.2.1 i j (fun h => by have := congrArg Fin.val h; wr_omega) hsv
+      · let ip : Fin C_S.length := ⟨i.1 - 1, by wr_omega⟩
         let r := m - pos ip
-        have hr1 : 1 ≤ r := by dsimp only [r, ip]; omega
+        have hr1 : 1 ≤ r := by dsimp only [r, ip]; wr_omega
         have hpi : pos i = pos ip + stepD ip := by
-          have := hpos_succ (i.1 - 1) (by omega)
-          simpa [pos, ip, show i.1 - 1 + 1 = i.1 by omega] using this
-        have hrd : r < stepD ip := by dsimp only [r]; omega
+          have := hpos_succ (i.1 - 1) (by wr_omega)
+          simpa [pos, ip, show i.1 - 1 + 1 = i.1 by wr_omega] using this
+        have hrd : r < stepD ip := by dsimp only [r]; wr_omega
         have hm_eq : M_comp.faceStep^[m] (e_c c0) =
             M_comp.faceStep^[r] (e_c ⟨C_S[ip], (hCS_blk _ (List.getElem_mem ip.2)).1⟩) := by
           rw [← hpos_at ip, ← Function.iterate_add_apply,
-            show r + pos ip = m by dsimp only [r, ip]; omega]
+            show r + pos ip = m by dsimp only [r, ip]; wr_omega]
         rw [hm_eq]
         have hmid := (hstepD_mid ip r hr1 hrd).2
         have hmod : (ip.1 + 1) % C_S.length = i.1 := by
-          dsimp only [ip]; rw [show i.1 - 1 + 1 = i.1 by omega, Nat.mod_eq_of_lt i.2]
+          dsimp only [ip]; rw [show i.1 - 1 + 1 = i.1 by wr_omega, Nat.mod_eq_of_lt i.2]
         rcases hmid with heq_i | hnot_blk
         · rw [heq_i]
           intro heq
-          have hsv : ctx.A.SameVertex (C_S[(ip.1 + 1) % C_S.length]'(Nat.mod_lt _ (by omega))) C_S[j] :=
+          have hsv : ctx.A.SameVertex (C_S[(ip.1 + 1) % C_S.length]'(Nat.mod_lt _ (by wr_omega))) C_S[j] :=
             ctx.hAv.2.2 _ _ _ (ctx.hlab_eq _) (heq ▸ ctx.hlab_eq _)
           have hsv' : ctx.A.SameVertex C_S[i] C_S[j] := by simpa [hmod] using hsv
-          exact hCS_cyc.2.1 i j (fun h => by have := congrArg Fin.val h; omega) hsv'
+          exact hCS_cyc.2.1 i j (fun h => by have := congrArg Fin.val h; wr_omega) hsv'
         · intro heq
           exact hnot_blk (heq ▸ (hCS_blk _ (List.getElem_mem j.2)).2.1)
-    · have h1 := hlab_next ⟨C_S.length - 1, by omega⟩
+    · have h1 := hlab_next ⟨C_S.length - 1, by wr_omega⟩
       have hmod : (C_S.length - 1 + 1) % C_S.length = 0 := by
-        rw [show C_S.length - 1 + 1 = C_S.length by omega, Nat.mod_self]
+        rw [show C_S.length - 1 + 1 = C_S.length by wr_omega, Nat.mod_self]
       simpa [hmod] using h1
     · exact lt_of_lt_of_le hpos_lt_fLen (le_trans (hfaceLen_le (e_c c0)) hMcomp_F_le)
   -- Helper: symmetry and `ReflTransGen` of `faceStepOff`.
@@ -2114,12 +2114,12 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     classical
     intro hblk
     have hJn_C' : ctx.D.J.n ∈ ctx.D.C' :=
-      (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; omega⟩
+      (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; wr_omega⟩
     obtain ⟨ω, hωΩ, _, p, _⟩ := (Finset.mem_filter.mp hblk).2 (ctx.D.nCap + 1) (by
-      have := ctx.hR_rend.2.2.1 _ ⟨ctx.f_in, ctx.hf_in⟩; dsimp only [LiftInputData.S_cap_algo, LiftInputData.G_cap_algo] at this; omega)
+      have := ctx.hR_rend.2.2.1 _ ⟨ctx.f_in, ctx.hf_in⟩; dsimp only [LiftInputData.S_cap_algo, LiftInputData.G_cap_algo] at this; wr_omega)
     cases p with
     | nil =>
-      have := ctx.hD.2.1.2.2 _ hωΩ; dsimp only at this; omega
+      have := ctx.hD.2.1.2.2 _ hωΩ; dsimp only at this; wr_omega
     | cons hadj _ =>
       obtain ⟨_, z, hz_ce, hzl, _⟩ := hadj
       have hfl := Option.some.inj ((ctx.hlab_eq z).symm.trans hzl)
@@ -2135,7 +2135,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         M_comp.SameFace (e_c ⟨C_D_math[i], (hCDm_blk _ (List.getElem_mem i.2)).1⟩)
           (e_c ⟨C_D_math[j], (hCDm_blk _ (List.getElem_mem j.2)).1⟩) := by
       have hstep_sf : ∀ i : Fin C_D_math.length,
-          let j : Fin C_D_math.length := ⟨(i.1 + 1) % C_D_math.length, Nat.mod_lt _ (by omega)⟩
+          let j : Fin C_D_math.length := ⟨(i.1 + 1) % C_D_math.length, Nat.mod_lt _ (by wr_omega)⟩
           M_comp.SameFace (e_c ⟨C_D_math[i], (hCDm_blk _ (List.getElem_mem i.2)).1⟩)
             (e_c ⟨C_D_math[j], (hCDm_blk _ (List.getElem_mem j.2)).1⟩) := by
         intro i j
@@ -2143,16 +2143,16 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           horbit_excursions C_D_math hCDm_cyc hCDm_len hCDm_blk hCDm_in hCDm_out hCDm_sep hCDm_blk_out i
         rw [← hd_eq]; exact M_comp.sameFace_faceStep_iterate _ d
       have hfrom0 : ∀ k (hk : k < C_D_math.length),
-          M_comp.SameFace (e_c ⟨C_D_math[0]'(by omega), (hCDm_blk _ (List.getElem_mem _)).1⟩)
+          M_comp.SameFace (e_c ⟨C_D_math[0]'(by wr_omega), (hCDm_blk _ (List.getElem_mem _)).1⟩)
             (e_c ⟨C_D_math[k]'hk, (hCDm_blk _ (List.getElem_mem hk)).1⟩) := by
         intro k
         induction k with
         | zero => intro _; rfl
         | succ k ih =>
           intro hk
-          have hst := hstep_sf ⟨k, by omega⟩
+          have hst := hstep_sf ⟨k, by wr_omega⟩
           simp only [Fin.getElem_fin, Nat.mod_eq_of_lt hk] at hst
-          exact (ih (by omega)).trans hst
+          exact (ih (by wr_omega)).trans hst
       intro i j
       exact (hfrom0 i.1 i.2).symm.trans (hfrom0 j.1 j.2)
     have hCDm_none_reachIn : ∀ c ∈ C_D_math, ¬ ctx.D.ReachIn ctx.R_cap ctx.f_in c := by
@@ -2177,7 +2177,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       -- No flag in `F_in` is `keep_blk`.
       have hFin_no_blk : ∀ w : Fin M_comp.F, M_comp.SameFace f_mc w → ¬ ctx.keep_blk (e_c.symm w).1 := by
         intro w hsf hblk
-        set z := (e_c.symm w).1
+        wr_set z := (e_c.symm w).1
         have hrz : ctx.D.ReachIn ctx.R_cap ctx.f_in z :=
           .trans _ z₀ _ hz₀_r (by simpa [f_mc] using hMcomp_sf_to_fso hsf)
         have hside : ctx.A.toMap.SameFaceSide C_D_math ctx.f_in z := hreachIn_to_side hrz
@@ -2208,11 +2208,11 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           rw [ht0_eq]; exact M_comp.sameFace_t0 f_mc
         · exact ⟨z₀, hz₀_ce, M_comp.sameFace_refl f_mc, h1⟩
       obtain ⟨z0', hz0'_ce, hz0'_sf, hu0_not_blk⟩ := hex_u0
-      set u₀ := LiftInputData.flagLab ctx.R_cap z0'
+      wr_set u₀ := LiftInputData.flagLab ctx.R_cap z0'
       -- Connect `u₀ ∉ V_blk` to `Ω[0] ∈ V_blk` in `compGraph`, and take the first vertex `v ∈ V_blk`.
-      have hΩ0_mem : ctx.D.Ω[0]'(by have := ctx.hΩ4; omega) ∈ ctx.D.Ω := List.getElem_mem _
-      have hΩ0_blk : ctx.D.Ω[0]'(by have := ctx.hΩ4; omega) ∈ ctx.V_blk := ctx.hΩ_sub_Vblk _ hΩ0_mem
-      have hcomp_walk : ∃ p : ctx.compGraph.Walk u₀ (ctx.D.Ω[0]'(by have := ctx.hΩ4; omega)), True := by
+      have hΩ0_mem : ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega) ∈ ctx.D.Ω := List.getElem_mem _
+      have hΩ0_blk : ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega) ∈ ctx.V_blk := ctx.hΩ_sub_Vblk _ hΩ0_mem
+      have hcomp_walk : ∃ p : ctx.compGraph.Walk u₀ (ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega)), True := by
         obtain ⟨w, hw_e⟩ := ctx.hcomp_conn z0' ctx.f_out hz0'_ce (ctx.hcomp_outer ctx.f_out (ctx.A.sameFace_refl _))
         have hlift : ∀ {a b : Quot ctx.A.vStep} (q : ctx.A.toMap.graph.Walk a b),
             (∀ u₁ u₂, s(u₁, u₂) ∈ q.edges → ∃ z : Fin ctx.A.F, ctx.D.isCompEdge ctx.R_cap z ∧
@@ -2250,8 +2250,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
               obtain ⟨qrest⟩ := ih (fun u₁ u₂ hu => he u₁ u₂ (List.mem_cons_of_mem _ hu)) z fb hz1 hfb
               exact ⟨.cons hadj qrest⟩
         obtain ⟨q⟩ := hlift w hw_e z0' ctx.f_out rfl rfl
-        have hfl_out : LiftInputData.flagLab ctx.R_cap ctx.f_out = ctx.D.Ω[0]'(by have := ctx.hΩ4; omega) :=
-          Option.some.inj ((ctx.hlab_eq ctx.f_out).symm.trans (by simpa using ctx.hf_out_lab ⟨0, by have := ctx.hΩ4; omega⟩))
+        have hfl_out : LiftInputData.flagLab ctx.R_cap ctx.f_out = ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega) :=
+          Option.some.inj ((ctx.hlab_eq ctx.f_out).symm.trans (by simpa using ctx.hf_out_lab ⟨0, by have := ctx.hΩ4; wr_omega⟩))
         exact ⟨hfl_out ▸ q, trivial⟩
       obtain ⟨p_u0_Ω, _⟩ := hcomp_walk
       have hex_cut : ∃ v u₁ : ℕ, v ∈ ctx.V_blk ∧ u₁ ∉ ctx.V_blk ∧ ctx.compGraph.Adj v u₁ ∧
@@ -2294,7 +2294,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
           intro a b hfa hab ha_in
           rcases hab with rfl | rfl
           · -- `b = M_comp.t0 a`
-            set za := (e_c.symm a).1
+            wr_set za := (e_c.symm a).1
             have hza_ce : ctx.D.isCompEdge ctx.R_cap za := (e_c.symm a).2
             have hza_nk : ¬ ctx.keep_blk za := hFin_no_blk a hfa
             rw [ht0_symm]
@@ -2499,7 +2499,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       dsimp only [LiftInputData.S_cap_algo] at hcard4
       have hcard1 : (torsoNbrs ctx.D.G_cap_algo ctx.B_cap U).card ≤ 1 :=
         le_trans (Finset.card_le_card hnbrs_sub) (by simp)
-      omega
+      wr_omega
     · -- Case A: NO `isCompEdge` flag lies in `ReachIn`. Then `torsoNbrs U_reach = ∅`, contradicting `hBG.2`!
       push Not at hex_comp
       have hUr_ne : U_reach.Nonempty := ⟨ctx.D.J.n, hJn_Ureach⟩
@@ -2529,7 +2529,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         exact hex_comp w' hw'_ce hw'_r
       have hcard4 := ctx.hBG.2 U_reach hUr_ne hUr_sub hUr_disj
       dsimp only [LiftInputData.S_cap_algo] at hcard4
-      rw [hUr_nbrs, Finset.card_empty] at hcard4; omega
+      rw [hUr_nbrs, Finset.card_empty] at hcard4; wr_omega
   -- Step 6: Every face along `c ∈ C_D_math` meets a marked vertex (`hinside_mark`).
   have hCDm_inside_mark : ∀ c ∈ C_D_math, ∃ w : Fin ctx.A.F, ∃ m,
       ctx.A.SameFace c w ∧ ctx.A.lab w = some m ∧ ctx.D.isMarkAlgo ctx.R_cap m = true := by
@@ -2587,8 +2587,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                 Option.some.inj ((ctx.hlab_eq _).symm.trans ((ctx.hAv.2.1 x).1.trans (ctx.hlab_eq x)))
               exact hyC' (hl ▸ hxC')
       obtain ⟨e, hce_sf, heC', ht0_notC'⟩ := hex_edge
-      set u := LiftInputData.flagLab ctx.R_cap e
-      set v := LiftInputData.flagLab ctx.R_cap (ctx.A.t0 e)
+      wr_set u := LiftInputData.flagLab ctx.R_cap e
+      wr_set v := LiftInputData.flagLab ctx.R_cap (ctx.A.t0 e)
       have huv_ne : u ≠ v := fun h => ht0_notC' (h ▸ heC')
       -- By `hDM.2.2.1`, `(setTorso D.G_cap_algo B_cap).Adj u v` (as `u ∈ C'` is disjoint from `Ω`).
       have hadjT : (setTorso ctx.D.G_cap_algo ctx.B_cap).Adj u v := by
@@ -2601,7 +2601,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
             · rw [h1]; exact List.getElem_mem _
             · rw [h1]; exact List.getElem_mem _
           have h1 := (ctx.hmem_C'_iff u).mp heC'
-          have h2 := ctx.hD.2.1.2.2 u huΩ; dsimp only at h2; omega
+          have h2 := ctx.hD.2.1.2.2 u huΩ; dsimp only at h2; wr_omega
       -- Every `G_cap_algo`-neighbor of `u ∈ C'` lies in `C ∪ C' ⊆ B_cap`, so `v ∈ D.C`!
       have hGcap_nbr_C' : ∀ x ∈ ctx.D.C', ∀ y, ctx.D.G_cap_algo.adj.Adj x y → y ∈ ctx.D.C ∨ y ∈ ctx.D.C' := by
         intro x hxC' y hxy
@@ -2629,7 +2629,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
               have he'J := ctx.hD.2.1.1 _ (List.getElem_mem heJ_mem)
               dsimp only at he'J
               rw [← hfst] at he0_end
-              rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+              rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
             · have hdec : decide (eJ ∉ ctx.D.cH.edges ∧ (ctx.D.ownerEJ.getD eJ 0 = 0 ∨ ctx.D.extFlag (ctx.D.ownerEJ.getD eJ 0 - 1) = false)) = false :=
                 decide_eq_false hcond
               simp only [hdec, Bool.false_eq_true, ↓reduceIte, reduceCtorEq] at heJ_eq
@@ -2653,8 +2653,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                 split_ifs with h0
                 · have hwR : w ∈ ctx.D.R := ((ctx.hD.2.2.2.2.2.2.2.2.2.2.2.2.2.1 w hw).1).mp h0
                   have hwJ : w < ctx.D.J.n := ctx.D.A_J.R_lt w hwR
-                  omega
-                · omega
+                  wr_omega
+                · wr_omega
               rw [← hfst] at he0_end
               rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · exact hfrom_not _ he'G.1 ⟨hx1, hx2⟩
@@ -2678,9 +2678,9 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                   have hlt1 : ctx.D.Ω.getD r 0 < ctx.D.J.n := by
                     rw [List.getD_eq_getElem _ _ hr]; exact ctx.hD.2.1.2.2 _ (List.getElem_mem hr)
                   have hlt2 : ctx.D.Ω.getD ((r + 1) % ctx.D.Ω.length) 0 < ctx.D.J.n := by
-                    have hmr := Nat.mod_lt (r + 1) (by omega : 0 < ctx.D.Ω.length)
+                    have hmr := Nat.mod_lt (r + 1) (by wr_omega : 0 < ctx.D.Ω.length)
                     rw [List.getD_eq_getElem _ _ hmr]; exact ctx.hD.2.1.2.2 _ (List.getElem_mem hmr)
-                  rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+                  rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
                 · exfalso
                   obtain ⟨r, hr, hre⟩ := List.mem_map.mp hCe
                   rw [List.mem_range] at hr; rw [← hre] at he0_end
@@ -2688,15 +2688,15 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                     rw [List.getD_eq_getElem _ _ hr]
                     exact (ctx.D.toLiftInput ctx.hD).C_lt (ctx.D.C_eq ctx.hD ▸ List.getElem_mem hr)
                   have hlt2 : ctx.D.C.getD ((r + 1) % ctx.D.mC) 0 < ctx.D.J.n := by
-                    have hmr : (r + 1) % ctx.D.mC < ctx.D.C.length := Nat.mod_lt _ (by omega)
+                    have hmr : (r + 1) % ctx.D.mC < ctx.D.C.length := Nat.mod_lt _ (by wr_omega)
                     rw [List.getD_eq_getElem _ _ hmr]
                     exact (ctx.D.toLiftInput ctx.hD).C_lt (ctx.D.C_eq ctx.hD ▸ List.getElem_mem hmr)
-                  rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+                  rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
               · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hrim
                 rw [List.mem_range] at hr; rw [← hre] at he0_end
                 rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-                · right; exact (ctx.hmem_C'_iff _).mpr ⟨by omega, by unfold LiftInputData.baseG; have := Nat.mod_lt (r + 1) (by omega : 0 < ctx.D.mC); omega⟩
-                · right; exact (ctx.hmem_C'_iff _).mpr ⟨by omega, by unfold LiftInputData.baseG; omega⟩
+                · right; exact (ctx.hmem_C'_iff _).mpr ⟨by wr_omega, by unfold LiftInputData.baseG; have := Nat.mod_lt (r + 1) (by wr_omega : 0 < ctx.D.mC); wr_omega⟩
+                · right; exact (ctx.hmem_C'_iff _).mpr ⟨by wr_omega, by unfold LiftInputData.baseG; wr_omega⟩
             · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hsp1
               rw [List.mem_range] at hr; rw [← hre] at he0_end
               have hltC : ctx.D.C.getD r 0 < ctx.D.J.n := by
@@ -2704,16 +2704,16 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
                 exact (ctx.D.toLiftInput ctx.hD).C_lt (ctx.D.C_eq ctx.hD ▸ List.getElem_mem hr)
               rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
               · left; rw [List.getD_eq_getElem _ _ hr]; exact List.getElem_mem hr
-              · omega
+              · wr_omega
           · obtain ⟨r, hr, hre⟩ := List.mem_map.mp hsp2
             rw [List.mem_range] at hr; rw [← hre] at he0_end
-            have hmr : (r + 1) % ctx.D.mC < ctx.D.C.length := Nat.mod_lt _ (by omega)
+            have hmr : (r + 1) % ctx.D.mC < ctx.D.C.length := Nat.mod_lt _ (by wr_omega)
             have hltC : ctx.D.C.getD ((r + 1) % ctx.D.mC) 0 < ctx.D.J.n := by
               rw [List.getD_eq_getElem _ _ hmr]
               exact (ctx.D.toLiftInput ctx.hD).C_lt (ctx.D.C_eq ctx.hD ▸ List.getElem_mem hmr)
             rcases he0_end with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
             · left; rw [List.getD_eq_getElem _ _ hmr]; exact List.getElem_mem hmr
-            · omega
+            · wr_omega
       have hv_in_C : v ∈ ctx.D.C := by
         rcases hadjT.2.2.2 with hadjG | ⟨w₁, hw₁, _, _, _, h1, _⟩
         · rcases hGcap_nbr_C' u heC' v hadjG with hvC | hvC'
@@ -2783,7 +2783,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     have hfin_not_Fc : ¬ ctx.A.SameFace c ctx.f_in := fun hsf => by
       have hJn_C' : LiftInputData.flagLab ctx.R_cap ctx.f_in ∈ ctx.D.C' := by
         have hfl := Option.some.inj ((ctx.hlab_eq ctx.f_in).symm.trans ctx.hf_in)
-        rw [hfl]; exact (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; omega⟩
+        rw [hfl]; exact (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; wr_omega⟩
       exact hno_C' ctx.f_in hsf hJn_C'
     have hrt_finc : Relation.ReflTransGen (ctx.A.toMap.faceStepOff (ctx.D.isCompEdge ctx.R_cap)) ctx.f_in c :=
       hfaceStepOff_rt _ (fun _ _ h => ctx.hcomp_se h) ctx.f_in c (hCDm_reachIn c hc)
@@ -2813,12 +2813,12 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     -- `y` is a loop (`flagLab y = flagLab (t0 y) =: v_y`), so `[y]` is a 1-edge simple cycle!
     have hy_loop : LiftInputData.flagLab ctx.R_cap y = LiftInputData.flagLab ctx.R_cap (ctx.A.t0 y) := by
       by_contra hne; exact hny_ce (hnonloop_ce y hcy hne)
-    set v_y := LiftInputData.flagLab ctx.R_cap y
+    wr_set v_y := LiftInputData.flagLab ctx.R_cap y
     have hy_cyc : ctx.A.toMap.IsCycle [y] := by
       refine ⟨by simp, fun i j hij => ?_, fun i j hij => ?_, fun i => ?_⟩
-      · exfalso; exact hij (Fin.ext (by have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2; omega))
-      · exfalso; exact hij (Fin.ext (by have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2; omega))
-      · have hi0 : i.1 = 0 := by have hi : i.1 < 1 := i.2; omega
+      · exfalso; exact hij (Fin.ext (by have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2; wr_omega))
+      · exfalso; exact hij (Fin.ext (by have hi : i.1 < 1 := i.2; have hj : j.1 < 1 := j.2; wr_omega))
+      · have hi0 : i.1 = 0 := by have hi : i.1 < 1 := i.2; wr_omega
         simpa [hi0] using ctx.hAv.2.2 (ctx.A.t0 y) y v_y (hy_loop ▸ ctx.hlab_eq (ctx.A.t0 y)) (ctx.hlab_eq y)
     have hy_sep : ¬ ctx.A.toMap.SameFaceSide [y] y (ctx.A.t2 y) :=
       (ctx.A.toMap.cycle_two_sides ctx.hAv.1 ctx.hAχ hy_cyc).2.1 y (List.mem_cons_self ..)
@@ -2900,7 +2900,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       u ≠ v_y ∧ ∃ w : Fin ctx.A.F, ctx.A.lab w = some u ∧ ctx.A.toMap.SameFaceSide [y] ctx.f_in w
     have hJn_ne_vy : ctx.D.J.n ≠ v_y := fun h => by
       have hJn_C' : ctx.D.J.n ∈ ctx.D.C' :=
-        (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; omega⟩
+        (ctx.hmem_C'_iff _).mpr ⟨le_rfl, by unfold LiftInputData.baseG LiftInputData.mC; have := ctx.hC4; wr_omega⟩
       exact hno_C' y hcy (by change v_y ∈ ctx.D.C'; rw [← h]; exact hJn_C')
     have hU_ne : U.Nonempty := ⟨ctx.D.J.n, Finset.mem_filter.mpr
       ⟨(ctx.hDCS.1 _).mp ⟨ctx.f_in, ctx.hf_in⟩, hJn_ne_vy, ctx.f_in, ctx.hf_in, .refl _⟩⟩
@@ -2932,7 +2932,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     dsimp only [LiftInputData.S_cap_algo] at hcard4
     have hcard1 : (torsoNbrs ctx.D.G_cap_algo ctx.B_cap U).card ≤ 1 :=
       le_trans (Finset.card_le_card hnbrs_sub) (by simp)
-    omega
+    wr_omega
   -- Step 7: Existence of a valid BFS 3 start `(v₀, z_in)`.
   have hexists_start : ∃ v₀ z_in, ctx.D.IsBfsStart ctx.R_cap ctx.f_in v₀ z_in := by
     by_cases hΩ_onW : ∃ ω ∈ ctx.D.Ω, ctx.D.onW ctx.R_cap ctx.f_in ω
@@ -2943,16 +2943,16 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       exact ⟨ctx.D.Ω[i]'hi, z_in, ctx.hcomp_outer z_in hz_sf, ctx.hf_out_lab ⟨i, hi⟩, hωW,
         Or.inl ⟨List.getElem_mem hi, ctx.f_out.2, hz_sf⟩⟩
     · push Not at hΩ_onW
-      let c₀ := C_D_math[0]'(by omega)
+      let c₀ := C_D_math[0]'(by wr_omega)
       have hc₀_mem : c₀ ∈ C_D_math := List.getElem_mem _
       have hc₀_onW : ctx.D.onW ctx.R_cap ctx.f_in (LiftInputData.flagLab ctx.R_cap c₀) :=
         ⟨c₀, (hCDm_blk c₀ hc₀_mem).1, hCDm_reachIn c₀ hc₀_mem, ctx.hlab_eq c₀⟩
-      have hΩ0_mem : ctx.D.Ω[0]'(by have := ctx.hΩ4; omega) ∈ ctx.D.Ω := List.getElem_mem _
+      have hΩ0_mem : ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega) ∈ ctx.D.Ω := List.getElem_mem _
       obtain ⟨q, _, _⟩ := ctx.hVblk_two_conn (ctx.hΩ_sub_Vblk _ hΩ0_mem) (hCDm_blk c₀ hc₀_mem).2.1
-        (show ctx.D.Ω[0]'(by have := ctx.hΩ4; omega) ≠ ctx.D.nCap + 1 by
-          have := ctx.hD.2.1.2.2 _ hΩ0_mem; dsimp only at this; unfold LiftInputData.nCap; omega)
+        (show ctx.D.Ω[0]'(by have := ctx.hΩ4; wr_omega) ≠ ctx.D.nCap + 1 by
+          have := ctx.hD.2.1.2.2 _ hΩ0_mem; dsimp only at this; unfold LiftInputData.nCap; wr_omega)
         (show LiftInputData.flagLab ctx.R_cap c₀ ≠ ctx.D.nCap + 1 by
-          have := ctx.hR_rend.2.2.1 _ ⟨c₀, ctx.hlab_eq c₀⟩; dsimp only [LiftInputData.S_cap_algo, LiftInputData.G_cap_algo] at this; omega)
+          have := ctx.hR_rend.2.2.1 _ ⟨c₀, ctx.hlab_eq c₀⟩; dsimp only [LiftInputData.S_cap_algo, LiftInputData.G_cap_algo] at this; wr_omega)
       -- Take the first vertex `v₀` on `q` satisfying `onW v₀`.
       suffices h : ∀ {a b : ℕ} (p : ctx.compGraph.Walk a b),
           ¬ ctx.D.onW ctx.R_cap ctx.f_in a → ctx.D.onW ctx.R_cap ctx.f_in b →
@@ -3025,19 +3025,19 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     exact hCDm_sep (.trans _ z_w _ (hreachIn_to_side hz_w_r) (.trans _ z_in _ hside_zw hz_in_out.symm))
   obtain ⟨i₀, hi₀_lab⟩ := hv₀_on_CDm
   let L := C_D_math.length
-  let iprev : Fin L := ⟨(i₀.1 + L - 1) % L, Nat.mod_lt _ (by omega)⟩
+  let iprev : Fin L := ⟨(i₀.1 + L - 1) % L, Nat.mod_lt _ (by wr_omega)⟩
   let c_fwd : Fin ctx.A.F := C_D_math[i₀]
   let c_bwd : Fin ctx.A.F := ctx.A.t0 C_D_math[iprev]
   have hiprev_next : (iprev.1 + 1) % L = i₀.1 := by
     dsimp only [iprev]
-    rw [Nat.mod_add_mod, show i₀.1 + L - 1 + 1 = i₀.1 + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt i₀.2]
+    rw [Nat.mod_add_mod, show i₀.1 + L - 1 + 1 = i₀.1 + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt i₀.2]
   have hc_fwd_r : ctx.D.ReachIn ctx.R_cap ctx.f_in c_fwd := hCDm_reachIn c_fwd (List.getElem_mem i₀.2)
   have hc_bwd_r : ctx.D.ReachIn ctx.R_cap ctx.f_in c_bwd :=
     .trans _ C_D_math[iprev] _ (hCDm_reachIn _ (List.getElem_mem iprev.2)) (.rel _ _ (Or.inl (Or.inl rfl)))
   have hc_fwd_lab : ctx.A.lab c_fwd = some v₀ := hi₀_lab ▸ ctx.hlab_eq c_fwd
   have hc_bwd_lab : ctx.A.lab c_bwd = some v₀ := by
     have h1 := ctx.hAv.lab_eq_of_sameVertex (hCDm_cyc.2.2.2 iprev)
-    have h2 : C_D_math[(iprev.1 + 1) % L]'(Nat.mod_lt _ (by omega)) = c_fwd := by
+    have h2 : C_D_math[(iprev.1 + 1) % L]'(Nat.mod_lt _ (by wr_omega)) = c_fwd := by
       dsimp only [c_fwd]; simp only [Fin.getElem_fin, hiprev_next]
     exact h1.trans (h2 ▸ hc_fwd_lab)
   -- Classify all flags at `v₀` on `C_D_math`: the ONLY ones on the `f_out`-side are `t2 c_fwd` and `t2 c_bwd`.
@@ -3058,7 +3058,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       left; dsimp only [c_fwd]; simp only [Fin.getElem_fin, hr_val]
     · have hl_t0 : ctx.A.lab (ctx.A.t0 (C_D_math[r]'hr)) = some v₀ := by
         rw [ctx.hAv.1.t0_t2] at hwl; exact (ctx.hAv.2.1 _).2.symm.trans hwl
-      let r1 : Fin L := ⟨(r + 1) % L, Nat.mod_lt _ (by omega)⟩
+      let r1 : Fin L := ⟨(r + 1) % L, Nat.mod_lt _ (by wr_omega)⟩
       have hr1_i0 : r1 = i₀ := by
         by_contra hne
         exact hCDm_cyc.2.1 r1 i₀ hne ((hCDm_cyc.2.2.2 ⟨r, hr⟩).symm.trans (ctx.hAv.2.2 _ _ v₀ hl_t0 hc_fwd_lab))
@@ -3067,9 +3067,9 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         apply Fin.ext; dsimp only [iprev]
         by_cases h1 : r + 1 < L
         · rw [Nat.mod_eq_of_lt h1] at hm
-          rw [show i₀.1 + L - 1 = r + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hr]
-        · rw [show r + 1 = L by omega, Nat.mod_self] at hm
-          rw [← hm, Nat.zero_add, Nat.mod_eq_of_lt (by omega : L - 1 < L)]; omega
+          rw [show i₀.1 + L - 1 = r + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt hr]
+        · rw [show r + 1 = L by wr_omega, Nat.mod_self] at hm
+          rw [← hm, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega : L - 1 < L)]; wr_omega
       have hr_val : r = iprev.1 := congrArg Fin.val hrip
       right; dsimp only [c_bwd]; rw [ctx.hAv.1.t0_t2]; simp only [Fin.getElem_fin, hr_val]
   -- 8c: Trace `σ := M_comp.t1 ∘ M_comp.t2` from `y₀ := e_c ⟨z_in, hz_ce⟩`.
@@ -3107,7 +3107,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       ctx.A.toMap.SameFaceSide C_D_math ctx.f_out (ctx.A.t2 (e_c.symm (σ^[k] y₀)).1) ∧
       ctx.A.toMap.SameFaceSide C_D_math ctx.f_out (e_c.symm (σ^[k + 1] y₀)).1 := by
     intro k hk_out hnr
-    set wk := (e_c.symm (σ^[k] y₀)).1
+    wr_set wk := (e_c.symm (σ^[k] y₀)).1
     have hnot_on : ¬ ctx.A.toMap.OnCycle C_D_math wk := by
       intro hon
       rcases hon_at_v0 wk (hy_lab k) hon hk_out with h1 | h2
@@ -3172,7 +3172,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
               rw [Function.iterate_add_apply, hσ_per]
             have h3 : σ (σ^[k + orderOf permσ - 1] y₀) = σ (M_comp.t2 (M_comp.t1 (σ^[k] y₀))) := by
               rw [← Function.iterate_succ_apply' σ, Nat.succ_eq_add_one,
-                show k + orderOf permσ - 1 + 1 = k + orderOf permσ by omega, h2, h1]
+                show k + orderOf permσ - 1 + 1 = k + orderOf permσ by wr_omega, h2, h1]
             have h4 := hbij_σ.1 h3
             rw [h4, hMcv.1.t2_t2]
           · exact ⟨k, Or.inr rfl⟩
@@ -3205,13 +3205,13 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         intro a b hab
         wlog hlt : a.1 < b.1 generalizing a b
         · by_cases heq : a = b; · exact heq
-          exact (this hab.symm (by omega)).symm
+          exact (this hab.symm (by wr_omega)).symm
         exfalso
         have hiter_eq : permσ^[b.1 - a.1] y₀ = y₀ := by
           apply permσ.injective.iterate a.1
-          rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by omega)]; exact hab.symm
-        have hle := Nat.le_of_dvd (by omega : 0 < b.1 - a.1) (Function.isPeriodicPt_iff_minimalPeriod_dvd.mp hiter_eq)
-        have := b.2; omega
+          rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (by wr_omega)]; exact hab.symm
+        have hle := Nat.le_of_dvd (by wr_omega : 0 < b.1 - a.1) (Function.isPeriodicPt_iff_minimalPeriod_dvd.mp hiter_eq)
+        have := b.2; wr_omega
       simpa using Fintype.card_le_of_injective _ hinj
     have hk_lt_P : k_min < P := by
       by_contra hge
@@ -3223,8 +3223,8 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
         change permσ^[k_min] y₀ = permσ^[k_min % P] y₀
         conv_lhs => rw [← Nat.div_add_mod k_min P, add_comm]
         rw [Function.iterate_add_apply, hmul]
-      exact hk_min (k_min % P) (lt_of_lt_of_le (Nat.mod_lt k_min hPpos) (by omega)) (hmod ▸ hk_hit)
-    omega
+      exact hk_min (k_min % P) (lt_of_lt_of_le (Nat.mod_lt k_min hPpos) (by wr_omega)) (hmod ▸ hk_hit)
+    wr_omega
   have ha_eq : LiftInputData.rotToReachInLoop ctx.A.toMap t1C inR ctx.A.F z_in =
       ctx.A.t2 (e_c.symm (σ^[k_min] y₀)).1 := by
     rw [rotToReachInLoop_eq ctx.A.toMap t1C inR k_min ctx.A.F z_in hk_lt
@@ -3235,10 +3235,10 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     suffices h : ∀ m ≤ k_min, ctx.A.toMap.SameFaceSide C_D_math ctx.f_out (e_c.symm (σ^[m] y₀)).1 from h k_min le_rfl
     intro m; induction m with
     | zero => intro _; simpa [y₀] using hz_in_out
-    | succ m ih => intro hm; exact (hstep_out m (ih (by omega)) (hk_min m (by omega))).2
+    | succ m ih => intro hm; exact (hstep_out m (ih (by wr_omega)) (hk_min m (by wr_omega))).2
   have ha_cases : ctx.A.t2 (e_c.symm (σ^[k_min] y₀)).1 = c_fwd ∨
       ctx.A.t2 (e_c.symm (σ^[k_min] y₀)).1 = c_bwd := by
-    set wk := (e_c.symm (σ^[k_min] y₀)).1
+    wr_set wk := (e_c.symm (σ^[k_min] y₀)).1
     have hon : ctx.A.toMap.OnCycle C_D_math wk := by
       by_contra hnot
       have ht2_out : ctx.A.toMap.SameFaceSide C_D_math ctx.f_out (ctx.A.t2 wk) :=
@@ -3305,12 +3305,12 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     let C_S := C_D_math.rotate i₀.1
     obtain ⟨hCS_cyc, hCS_len, hCS_on, hCS_side⟩ := ctx.isCycle_rotate hCDm_cyc i₀.1
     have hCS_mem : ∀ c, c ∈ C_S ↔ c ∈ C_D_math := fun c => List.mem_rotate
-    have hCS_pos : 0 < C_S.length := by rw [hCS_len]; omega
+    have hCS_pos : 0 < C_S.length := by rw [hCS_len]; wr_omega
     have hCS0 : C_S[0]'hCS_pos = c_fwd := by
       simp only [C_S, List.getElem_rotate, Nat.zero_add, Nat.mod_eq_of_lt i₀.2, c_fwd, Fin.getElem_fin]
     have hCS0_lab : LiftInputData.flagLab ctx.R_cap (C_S[0]'hCS_pos) = v₀ := by
       rw [hCS0]; exact hi₀_lab
-    have hres := hspine_of_CS C_S hCS_cyc (by rw [hCS_len]; omega)
+    have hres := hspine_of_CS C_S hCS_cyc (by rw [hCS_len]; wr_omega)
       (fun c hc => hCDm_blk c ((hCS_mem c).mp hc))
       (fun c hc => (hCS_side _ _).mpr (hCDm_in c ((hCS_mem c).mp hc)))
       (fun c hc => (hCS_side _ _).mpr (hCDm_out c ((hCS_mem c).mp hc)))
@@ -3318,7 +3318,7 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       (fun z hzk hno => (hCS_side _ _).mpr (hCDm_blk_out z hzk (fun h => hno ((hCS_on z).mpr h))))
     rw [hCS0, hi₀_lab] at hres
     rw [hres, List.map_map, List.map_map]
-    simpa [Function.comp_def] using hbuild_valid C_S hCS_cyc (by rw [hCS_len]; omega)
+    simpa [Function.comp_def] using hbuild_valid C_S hCS_cyc (by rw [hCS_len]; wr_omega)
       (fun c hc => hCDm_blk c ((hCS_mem c).mp hc))
       (fun c hc => (hCS_side _ _).mpr (hCDm_in c ((hCS_mem c).mp hc)))
       (fun c hc => (hCS_side _ _).mpr (hCDm_out c ((hCS_mem c).mp hc)))
@@ -3338,12 +3338,12 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
     have hCS_mem : ∀ c, c ∈ C_S → ∃ c' ∈ C_D_math, c = ctx.A.t0 c' := fun c hc => by
       obtain ⟨c', hc', rfl⟩ := List.mem_map.mp (List.mem_rotate.mp hc)
       exact ⟨c', List.mem_reverse.mp hc', rfl⟩
-    have hCS_pos : 0 < C_S.length := by rw [hCS_len, hrev_len]; omega
+    have hCS_pos : 0 < C_S.length := by rw [hCS_len, hrev_len]; wr_omega
     have hCS0 : C_S[0]'hCS_pos = c_bwd := by
-      have hj₀_lt : j₀ < C_rev.length := by rw [hrev_len]; omega
+      have hj₀_lt : j₀ < C_rev.length := by rw [hrev_len]; wr_omega
       simp only [C_S, List.getElem_rotate, Nat.zero_add, Nat.mod_eq_of_lt hj₀_lt]
       simp only [C_rev, List.getElem_map, List.getElem_reverse]
-      have hidx : C_D_math.length - 1 - j₀ = iprev.1 := by dsimp only [j₀, L]; omega
+      have hidx : C_D_math.length - 1 - j₀ = iprev.1 := by dsimp only [j₀, L]; wr_omega
       simp only [hidx, c_bwd, Fin.getElem_fin]
     have hCS0_lab : LiftInputData.flagLab ctx.R_cap c_bwd = v₀ :=
       Option.some.inj ((ctx.hlab_eq c_bwd).symm.trans hc_bwd_lab)
@@ -3362,12 +3362,12 @@ private theorem extract_cycle_spec (ctx : Phase23Ctx)
       obtain ⟨c', hc', rfl⟩ := hCS_mem c hc
       obtain ⟨w, m, hsf, hwl, hm⟩ := hCDm_inside_mark c' hc'
       exact ⟨w, m, (ctx.A.sameFace_t0 c').symm.trans hsf, hwl, hm⟩
-    have hres := hspine_of_CS C_S hCS_cyc (by rw [hCS_len, hrev_len]; omega) hCS_blk hCS_in hCS_out
+    have hres := hspine_of_CS C_S hCS_cyc (by rw [hCS_len, hrev_len]; wr_omega) hCS_blk hCS_in hCS_out
       (fun h => hCDm_sep ((hCS_side _ _).mp h))
       (fun z hzk hno => (hCS_side _ _).mpr (hCDm_blk_out z hzk (fun h => hno ((hCS_on_CD z).mpr h))))
     rw [hCS0, hCS0_lab] at hres
     rw [hres, List.map_map, List.map_map]
-    simpa [Function.comp_def] using hbuild_valid C_S hCS_cyc (by rw [hCS_len, hrev_len]; omega) hCS_blk hCS_in hCS_out
+    simpa [Function.comp_def] using hbuild_valid C_S hCS_cyc (by rw [hCS_len, hrev_len]; wr_omega) hCS_blk hCS_in hCS_out
       (fun h => hCDm_sep ((hCS_side _ _).mp h)) hCS_side hCS_mark
 
 end Phase23Ctx
@@ -3384,7 +3384,7 @@ theorem LiftInputData.exists_f_in_cap (D : LiftInputData) (hD : D.IsValid)
     ∃ f_in : Fin R_cap.map.F, R_cap.map.lab f_in = some D.J.n := by
   have hmC : 4 ≤ D.mC := (D.four_le_Ω_and_C hD).2
   have hJn_B : D.J.n ∈ B_cap := (D.disk_bag_transport hD hBG).2.2.2.2.2.1 D.J.n
-    (by simp only [LiftInputData.C', List.mem_map, List.mem_range]; exact ⟨0, by omega, by omega⟩)
+    (by simp only [LiftInputData.C', List.mem_map, List.mem_range]; exact ⟨0, by wr_omega, by wr_omega⟩)
   exact (hDCS.1 D.J.n).mpr hJn_B
 
 /-- **Phase 2 & 3 cycle-extraction correctness (Lemma 8.7, Steps 4–6):**

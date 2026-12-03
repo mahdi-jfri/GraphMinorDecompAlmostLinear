@@ -67,7 +67,7 @@ private lemma list_to_walk {G : Graph} :
           obtain ⟨hm, hj⟩ := hedges ⟨i + 1, by simp [hi]⟩
           exact ⟨hm, by simpa using hj⟩
         obtain ⟨w', hw'_path, hw'_supp⟩ :=
-          ih es' (List.cons_ne_nil _ _) hnd_rest (by simp at hlen ⊢; omega) hedges'
+          ih es' (List.cons_ne_nil _ _) hnd_rest (by simp at hlen ⊢; wr_omega) hedges'
         have hlast_eq : (a :: b :: tail).getLastD 0 = (b :: tail).getLastD 0 :=
           getLastD_cons_of_ne_nil (List.cons_ne_nil _ _)
         have ha_not : a ∉ w'.support := by rw [hw'_supp]; exact hnd_a
@@ -248,8 +248,8 @@ theorem isDisjointPathsAnswer_minCut_ordered {H : Graph} (hH : H.IsValid)
     have hmin_le : H.minCut X Z ≤ S.toFinset.card := H.minCut_le_of_separatesComponents hSepComp
     have hcard_eq : S.toFinset.card = H.minCut X Z := le_antisymm hcard_le hmin_le
     rcases hReach with ⟨hSA, hAV, hVA, hVB, hNoEdge⟩
-    set A := A_side.toFinset
-    set B := (Finset.range H.n \ A) ∪ S.toFinset
+    wr_set A := A_side.toFinset
+    wr_set B := (Finset.range H.n \ A) ∪ S.toFinset
     have hSA_fin : S.toFinset ⊆ A := fun v hv => hSA hv
     have hAV_fin : A ⊆ Finset.range H.n := fun v hv => hAV hv
     have hAB_union : A ∪ B = Finset.range H.n := by
@@ -306,7 +306,7 @@ theorem markSet_replicate_one (n : ℕ) :
   · intro hv
     refine ⟨hv, ?_⟩
     rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_replicate]
-    omega
+    wr_omega
 
 end
 

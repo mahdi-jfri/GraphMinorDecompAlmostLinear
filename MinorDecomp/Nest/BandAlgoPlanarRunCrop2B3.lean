@@ -131,8 +131,8 @@ private lemma lpC2B3_free_split (cur l : ℕ) :
     Assn.free cur (4 * l) =
       Assn.free cur l * Assn.free (cur + l) l *
       Assn.free (cur + 2 * l) l * Assn.free (cur + 3 * l) l := by
-  symm; repeat rw [lpCS_fstep (by omega)]
-  congr 1; omega
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma lpC2B3_rearr (a0 a1 a2 a3 : Assn) :
     a2 * a3 * (a0 * a1) = a0 * a1 * a2 * a3 := by ac_rfl
@@ -153,16 +153,16 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
   dsimp only [lpCropAlignBCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set F := I.T.map.F
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set F := I.T.map.F
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩) with hFg_def
-  set lG := Fg.length
-  set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1 with hΩ_def
-  set cr := planarCropDet I with hcr_def
+  wr_set lG := Fg.length
+  wr_set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1 with hΩ_def
+  wr_set cr := planarCropDet I with hcr_def
   have hlG_le : lG ≤ I.enc.length := le_trans rf.hrawG_len hb.hF
   have hsp : lpCropAlignBSpace ⟨I, hg, hr0, ptS, pOnCg0, pSideG0, pOnCr00, pSideR00, pOmR00,
       pBRay0, pBX00, pBY00, pBGdA0, pBGdB0, pOmRaw0⟩ = 4 * lG := rfl
-  have hcurW : cur + 4 * lG < 2 ^ w := by rw [hsp] at hcurFit; omega
+  have hcurW : cur + 4 * lG < 2 ^ w := by rw [hsp] at hcurFit; wr_omega
   have hsideL : cr.sideIn_g.length = F := by
     rw [(lpCO_rawG_eq I hpre hg).2.1]; simp [lcSideMaskDet, F]
   have hΩL : Ωraw.length = lG := by simp [Ωraw, lG]
@@ -193,16 +193,16 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
   have hpOR_eq : pOmRaw0 = pOmRaw := hpOmRaw.symm; subst hpOR_eq; clear hpOmRaw
   -- Allocate `pRot, pD, pGamG, pOmG`
   sep_step; sep_step
-  have hc1 : cur_1 = cur + lG := by omega
+  have hc1 : cur_1 = cur + lG := by wr_omega
   subst hc1; clear hcur_1
   sep_step; sep_step
-  have hc2 : cur_1 = cur + 2 * lG := by omega
+  have hc2 : cur_1 = cur + 2 * lG := by wr_omega
   subst hc2; clear hcur_1
   sep_step; sep_step
-  have hc3 : cur_1 = cur + 3 * lG := by omega
+  have hc3 : cur_1 = cur + 3 * lG := by wr_omega
   subst hc3; clear hcur_1
   sep_step; sep_step
-  have hc4 : cur_1 = cur + 4 * lG := by omega
+  have hc4 : cur_1 = cur + 4 * lG := by wr_omega
   subst hc4; clear hcur_1
   subst hpGamG hpOmG
   -- Call `lcOrientAlign`
@@ -211,8 +211,8 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
   -- Write `pGamG, pOmG` at `pOD + 5..6`
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step; dsimp only [List.set_cons_succ, List.set_cons_zero]
-  set pGamG := cur + 2 * lG
-  set pOmG := cur + 3 * lG
+  wr_set pGamG := cur + 2 * lG
+  wr_set pOmG := cur + 3 * lG
   let pt : LpCropOrientPtrs :=
     ⟨pOD, pOnCg0, pSideG0, pOnCr00, pSideR00, pOmR00, pGamG, pOmG,
      pBRay0, pBX00, pBY00, pBGdA0, pBGdB0⟩
@@ -223,13 +223,13 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
     (b := [pBRay0, pBX00, pBY00, pBGdA0, pBGdB0, cr.x0, cr.xLast, cr.yFirst, cr.yLast, I.Gd.length])
     (by simp))
   -- Block witness for `QA`
-  set Cd := lcOrientDir I.T.map Fg Ωraw cr.x0 cr.xLast cr.yFirst
+  wr_set Cd := lcOrientDir I.T.map Fg Ωraw cr.x0 cr.xLast cr.yFirst
   have hCdL : Cd.length = lG := by unfold Cd lcOrientDir; split_ifs <;> simp [Map.reverseCycle, lG]
   have hΓL : cr.Γ_gFlags.length = lG := by
     rw [hΓ_eq]; simp [alignCycleBySideDet, hCdL]
   have hΩgL : cr.Ω_g.length = lG := by
     rw [hΩg_eq]; simp [alignCycleBySideDet, hCdL]
-  set QA : Assn := Assn.list cur (Ωraw.rotate (Ωraw.idxOf cr.x0)) * Assn.list (cur + lG) (Cd.map Fin.val)
+  wr_set QA : Assn := Assn.list cur (Ωraw.rotate (Ωraw.idxOf cr.x0)) * Assn.list (cur + lG) (Cd.map Fin.val)
   have hQA_blk : Assn.list pGamG cr.Γ_gFlags * Assn.list pOmG cr.Ω_g * QA ≤
       Assn.block cur (lpCropAlignBSpace ⟨I, hg, hr0, ptS, pOnCg0, pSideG0, pOnCr00, pSideR00, pOmR00,
         pBRay0, pBX00, pBY00, pBGdA0, pBGdB0, pOmRaw0⟩) := by
@@ -242,8 +242,8 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
     dsimp only [QA]; rw [lpC2B3_rearr]
     rw [show lpCropAlignBSpace ⟨I, hg, hr0, ptS, pOnCg0, pSideG0, pOnCr00, pSideR00, pOmR00,
         pBRay0, pBX00, pBY00, pBGdA0, pBGdB0, pOmRaw0⟩ = lG + lG + lG + lG by
-      rw [hsp]; omega]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)) h3 (by omega)
+      rw [hsp]; wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)) h3 (by wr_omega)
   refine SE.ret (v := cur + 4 * lG) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropAlignBSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -251,6 +251,6 @@ public theorem lpCropAlignB_meets {w : ℕ} {prog : Program} {fn orientAlignP : 
   dsimp only [lpCropSetupDesc, lpCropOrientDesc, QA, pt]
   rw [← hFg_def, ← hΩ_def, ← hcr_def]
   sep_entail
-  unfold lcOrientAlignCost; omega
+  unfold lcOrientAlignCost; wr_omega
 
 end MinorDecomp

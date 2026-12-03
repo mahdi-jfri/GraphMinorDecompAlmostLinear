@@ -51,11 +51,11 @@ theorem treeDecomp_k_le_encode_length (D : TreeDecomp) : D.k ≤ D.encode.length
     | nil => simp
     | cons b bs ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons, encList]
-      omega
+      wr_omega
   unfold TreeDecomp.encode TreeDecomp.k encLists
   simp only [List.length_append, List.length_cons]
   have := hlen D.bags
-  omega
+  wr_omega
 
 /-- From any `(w + 2)`-lean `TreeDecomp` `D` of a valid graph `G` with `¬ G.TreewidthGt w`,
 `lemma_5_3_dichotomy` yields width `≤ 3 * w + 2`, and `[BH98, Lemma 2.2]` (`bh98_lemma_2_2`)
@@ -72,7 +72,7 @@ theorem leanTD_to_shallow_binary {G : Graph} {w : ℕ} {D : TreeDecomp}
       m' ≤ 14 * D.k := by
   have hbag : ∀ t : Fin D.k, (D.bag t.1).card ≤ 3 * w + 3 := by
     rcases lemma_5_3_dichotomy hlean with h | h
-    · intro t; have := h t; unfold widthTestBound at this; omega
+    · intro t; have := h t; unfold widthTestBound at this; wr_omega
     · exact absurd h htw
   refine ⟨hbag, ?_⟩
   have hD : D.IsTreeDecomposition G := hlean.1
@@ -80,11 +80,11 @@ theorem leanTD_to_shallow_binary {G : Graph} {w : ℕ} {D : TreeDecomp}
   let R := treeDecompToRootedTD hD
   have hR : R.IsRootedTD G.adj (Finset.range G.n) := treeDecompToRootedTD_isRootedTD hD
   have hRW : R.WidthAtMost (3 * w + 2) := treeDecompToRootedTD_widthAtMost hD (fun t => by
-    have := hbag t; omega)
+    have := hbag t; wr_omega)
   obtain ⟨m', D', hD', hbin', hW', hh', hm'⟩ := bh98_lemma_2_2 R hR hRW
   rw [Fintype.card_fin] at hh' hm'
   refine ⟨m', D', hD', hbin', ?_, hh', hm'⟩
-  have h9 : 3 * (3 * w + 2) + 2 = 9 * w + 8 := by omega
+  have h9 : 3 * (3 * w + 2) + 2 = 9 * w + 8 := by wr_omega
   rwa [h9] at hW'
 
 /-- Every valid simple graph with a width-`w` tree decomposition has at most `w * G.n` edges
@@ -118,7 +118,7 @@ theorem simple_graph_edges_le_tw_mul_n {G : Graph} {w : ℕ}
             exact R.topNode_mem_bag hR (Finset.mem_range.mpr hx_lt)
           have hcard_er : ((R.bag (topN x)).erase x).card ≤ w := by
             rw [Finset.card_erase_of_mem hx_mem]
-            have := hRW (topN x); omega
+            have := hRW (topN x); wr_omega
           exact le_trans Finset.card_image_le hcard_er
       _ = G.n * w := by simp
       _ = w * G.n := Nat.mul_comm _ _
@@ -177,11 +177,11 @@ theorem leanBudget_linear_of_simple_tw {G : Graph} {w : ℕ} (C : ℕ → ℕ) (
     leanBudget (C (w + 2)) C' G ≤ (C (w + 2) + C' * (w + 1)) * (G.n + 1) := by
   have hm := simple_graph_edges_le_tw_mul_n hsimp htw
   unfold leanBudget
-  have h1 : G.m + 1 ≤ (w + 1) * (G.n + 1) := by nlinarith
+  have h1 : G.m + 1 ≤ (w + 1) * (G.n + 1) := by wr_nlinarith
   have h2 : C' * (G.m + 1) ≤ C' * ((w + 1) * (G.n + 1)) := Nat.mul_le_mul_left C' h1
   have h3 : (C (w + 2) + C' * (w + 1)) * (G.n + 1) =
       C (w + 2) * (G.n + 1) + C' * ((w + 1) * (G.n + 1)) := by ring
-  omega
+  wr_omega
 
 end LeanCompat
 

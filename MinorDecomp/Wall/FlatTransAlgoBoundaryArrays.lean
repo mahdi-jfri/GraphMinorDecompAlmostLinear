@@ -19,12 +19,12 @@ public section
 private theorem targets_row_exists (rows : ℕ → List ℕ) {n j : ℕ} (hj : j < n) :
     ∃ tail, targets n rows = targets j rows ++ rows j ++ tail := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ n ih =>
     by_cases heq : j = n
     · subst j
       exact ⟨[], by simp only [targets_succ, List.append_nil]⟩
-    · obtain ⟨tail, htail⟩ := ih (by omega)
+    · obtain ⟨tail, htail⟩ := ih (by wr_omega)
       exact ⟨tail ++ rows n, by rw [targets_succ, htail, List.append_assoc]⟩
 
 /-- The target array splits into earlier rows, the selected row, and later rows. -/

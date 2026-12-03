@@ -285,7 +285,7 @@ def LpRunSphAtFits (z : LpRunSphStIn) (o w : ℕ) (RD FD YD : List ℕ) : Prop :
 
 end
 
-private theorem lpRunSt_one_ne : ((1 : ℕ) = 0) = False := propext ⟨by omega, False.elim⟩
+private theorem lpRunSt_one_ne : ((1 : ℕ) = 0) = False := propext ⟨by wr_omega, False.elim⟩
 
 set_option maxHeartbeats 1000000 in
 /-- The tables of stages (b), (c), (d) as the three descriptors, the input tables of the sphere of
@@ -301,7 +301,7 @@ public theorem lpRunSphSt_split (z : LpRunSphStIn) (o : ℕ) (ho : o < 2) (ptRec
       lpRunSphStRest z o ptRect ptRef ptCyc := by
   unfold lpRunSphStTabs
   rw [lpRunRect_split_S]
-  obtain rfl | rfl : o = 0 ∨ o = 1 := by omega
+  obtain rfl | rfl : o = 0 ∨ o = 1 := by wr_omega
   all_goals
     unfold lpRunSphStRest lpRunSphAtTabs lpRunSphInTabs lpRunSphRefTabs lpRunSphDTabs
       lpRunRefBandTabs lpRunCyclesTabs LpRunSphStIn.sph
@@ -326,7 +326,7 @@ public theorem lpRunSphAt_vals (z : LpRunSphStIn) (o : ℕ) (ho : o < 2) (ptRect
       (lpRunRefBandDesc z.I z.st ptRef).getD 21 0 = (z.sph o).pl.rb.surfCells.length ∧
       (lpRunRefBandDesc z.I z.st ptRef).getD (25 + o) 0 = (z.sph o).inGap.length ∧
       (lpRunCyclesDesc z.I z.st ptCyc).getD (16 + o) 0 = (z.sph o).pl.Γs.flatten.length := by
-  obtain rfl | rfl : o = 0 ∨ o = 1 := by omega
+  obtain rfl | rfl : o = 0 ∨ o = 1 := by wr_omega
   all_goals
     unfold LpRunSphStIn.sph
     simp only [lpRunRectDesc, lpRunRefBandDesc, lpRunCyclesDesc, List.getD_cons_succ,
@@ -348,13 +348,13 @@ public theorem lpRunSphAt_fits (z : LpRunSphStIn) (o : ℕ) (ho : o < 2) (w : �
     (planarRectDet z.I (planarCropDet z.I) z.st)
     (planarRefBandDet (planarCropDet z.I) (planarRectDet z.I (planarCropDet z.I) z.st))
   revert hcs hce
-  obtain rfl | rfl : o = 0 ∨ o = 1 := by omega
+  obtain rfl | rfl : o = 0 ∨ o = 1 := by wr_omega
   all_goals
     unfold LpRunSphAtFits LpRunSphInFits LpRunSphRefFits LpRunSphStIn.sph
     simp only [lpRunRectDesc, lpRunRefBandDesc, lpRunCyclesDesc, List.getD_cons_succ,
       List.getD_cons_zero, ↓reduceIte, LpRunSphStIn.rc2, LpRunSphStIn.rb, LpRunSphStIn.cyc,
       lpRunRB, Nat.reduceMul, Nat.reduceAdd, Nat.reduceSub, lpRunSt_one_ne] at hfr hff hfy hch ⊢
     intro hcs hce
-    omega
+    wr_omega
 
 end MinorDecomp

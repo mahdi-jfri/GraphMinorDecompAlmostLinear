@@ -92,9 +92,9 @@ theorem lpRunRefBand_surfCh_ok {c : LpRunRefBandCoreIn} {w : ℕ}
   have hPF := lpRunRefBand_paste_fields hV.hrb hV.hxP
   have hsch := hPF.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hmapA_get : ∀ z < c.rb.M_A.F, (tab c.rb.M_A.F c.xP.mapAFn).getD z 0 = c.xP.mapAFn z :=
-    fun z hz => by rw [List.getD_eq_getElem _ _ (by simp; omega), surf_getElem_tab]
+    fun z hz => by rw [List.getD_eq_getElem _ _ (by simp; wr_omega), surf_getElem_tab]
   have hmapR_get : ∀ z < c.rb.M_R.F, (tab c.rb.M_R.F c.xP.mapRFn).getD z 0 = c.xP.mapRFn z :=
-    fun z hz => by rw [List.getD_eq_getElem _ _ (by simp; omega), surf_getElem_tab]
+    fun z hz => by rw [List.getD_eq_getElem _ _ (by simp; wr_omega), surf_getElem_tab]
   have hsfa := hPF.2.2.2.2.2.2.2.2.2.2.2.1
   -- The two renumberings come from pastes, so they keep the order of the flags.
   have hmonoA : Monotone c.xP.mapAFn := fun a b h => by
@@ -118,20 +118,20 @@ private lemma refBandB2_map_tab_eq (L : List ℕ) (n : ℕ) (f : ℕ → ℕ) (h
   apply List.map_congr_left
   intro z hz
   have hz' := h z hz
-  rw [List.getD_eq_getElem _ _ (by simp; omega), surf_getElem_tab]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), surf_getElem_tab]
 
 private lemma refBandB2_ch_slice_bd (ch : List ℕ) (n F : ℕ) (hL : 10 * n ≤ ch.length)
     (h : ∀ k < n, ∀ s, 4 ≤ s → s < 10 → ch.getD (10 * k + s) 0 < F) :
     ∀ k < n, ∀ z ∈ (ch.drop (10 * k + 4)).take 6, z < F := by
   intro k hk z hz
   obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hz
-  have hj6 : j < 6 := by simp at hj; omega
-  have hidx : 10 * k + (4 + j) < ch.length := by omega
+  have hj6 : j < 6 := by simp at hj; wr_omega
+  have hidx : 10 * k + (4 + j) < ch.length := by wr_omega
   simp only [List.getElem_take, List.getElem_drop]
   have hgd := List.getD_eq_getElem ch 0 hidx
-  have heq : ch[10 * k + 4 + j]'(by omega) = ch[10 * k + (4 + j)]'hidx := by congr 1; omega
+  have heq : ch[10 * k + 4 + j]'(by wr_omega) = ch[10 * k + (4 + j)]'hidx := by congr 1; wr_omega
   rw [heq, ← hgd]
-  exact h k hk (4 + j) (by omega) (by omega)
+  exact h k hk (4 + j) (by wr_omega) (by wr_omega)
 
 private lemma refBandB2_meta_facts {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid} {w : ℕ}
     (hV : LpRunRefBandCoreValid c w) :
@@ -194,12 +194,12 @@ private lemma refBandB2_meta_facts {c : LpRunRefBandCoreIn} {m : LpRunRefBandMid
     fun z hz => by rw [hmapAL]; exact hFB_A_lt z hz,
     fun z hz => by rw [hmapRL]; exact hFA_R_lt z hz,
     fun z hz => by rw [hmapRL]; exact hFB_R_lt z hz,
-    by rw [hmapAL]; exact refBandB2_ch_slice_bd _ _ _ (by omega) hChA_lt,
-    by rw [hmapRL]; exact refBandB2_ch_slice_bd _ _ _ (by omega) hChR_lt,
+    by rw [hmapAL]; exact refBandB2_ch_slice_bd _ _ _ (by wr_omega) hChA_lt,
+    by rw [hmapRL]; exact refBandB2_ch_slice_bd _ _ _ (by wr_omega) hChR_lt,
     by rw [refBandB2_map_tab_eq _ _ _ hFA_A_lt, refBandB2_map_tab_eq _ _ _ hFA_R_lt, hsfa_xP],
     by rw [refBandB2_map_tab_eq _ _ _ hFB_A_lt, refBandB2_map_tab_eq _ _ _ hFB_R_lt, hsfb_xP],
-    hSFA, hSNp, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    hSFA, hSNp, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Verification of `lpRunRefBandB2`. -/
 public theorem lpRunRefBandB2_meets {w : ℕ} {p : Program} {fn finishMetaP : ℕ}
@@ -267,8 +267,8 @@ public theorem lpRunRefBandB2_meets {w : ℕ} {p : Program} {fn finishMetaP : �
     at hchRL hbdChR ⊢
   generalize hmapA_d : tab c.rb.M_A.F c.xP.mapAFn = mapA at hmapAL hbdAA hbdBA hbdChA hsFA_eq hsFB_eq ⊢
   generalize hmapR_d : tab c.rb.M_R.F c.xP.mapRFn = mapR at hmapRL hbdAR hbdBR hbdChR hsFA_eq hsFB_eq ⊢
-  have hchAL_le : 10 * c.rb.faceAs_A.length ≤ chA.length := by rw [hfaAL]; omega
-  have hchRL_le : 10 * c.rb.faceAs_R.length ≤ chR.length := by rw [hfaRL]; omega
+  have hchAL_le : 10 * c.rb.faceAs_A.length ≤ chA.length := by rw [hfaAL]; wr_omega
+  have hchRL_le : 10 * c.rb.faceAs_R.length ≤ chR.length := by rw [hfaRL]; wr_omega
   have hnpAL : (c.cr.outerCells.map (fun x => x.ports.length)).length = c.rb.faceAs_A.length := by
     rw [List.length_map, hfaAL]
   have hnpRL : (c.rc2.rectCells.map (fun x => x.ports.length)).length = c.rb.faceAs_R.length := by
@@ -299,10 +299,10 @@ public theorem lpRunRefBandB2_meets {w : ℕ} {p : Program} {fn finishMetaP : �
     hfaAL, hfaRL, hsFA_eq, hsFB_eq, hSFA, hSNp, hc8, hr9, ho4, ho5, ho12, ho13, ho14⟩ := hKeep
   simp only [hc8, hr9, ho4, ho5, ho12, ho13, ho14]
   rw [hfaAL, hfaRL, hsFA_eq, hsFB_eq, ← hSFA, ← hSNp, ← hchA_d, ← hchR_d, ← hmapA_d, ← hmapR_d]
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [Spec.withCost, lpRunRefBandB2Spec, List.foldr, lpRunRefBandOutMeta, lpRunRefBandSurfCh]
   rw [← hpt, ← houtD]
   sep_entail
-  dsimp [Expr.size]; omega
+  dsimp [Expr.size]; wr_omega
 
 end MinorDecomp

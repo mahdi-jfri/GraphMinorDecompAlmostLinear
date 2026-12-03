@@ -39,7 +39,7 @@ private theorem getD_set_ne' (xs : List ℕ) {i j : ℕ} (hne : i ≠ j) (v d : 
   by_cases hj : j < xs.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj,
       List.getElem_set_ne hne]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 private theorem getD_replicate' {n i : ℕ} (hi : i < n) (a d : ℕ) :
     (List.replicate n a).getD i d = a := by
@@ -92,11 +92,11 @@ theorem attachEdgesFold_lengths (kPlus1 le baseEdge : ℕ) (edges : List (ℕ ×
     res.edgeNode.length = st.edgeNode.length ∧
     res.nxt = st.nxt + i := by
   induction i with
-  | zero => dsimp only [attachEdgesFold]; exact ⟨rfl, rfl, rfl, by omega⟩
+  | zero => dsimp only [attachEdgesFold]; exact ⟨rfl, rfl, rfl, by wr_omega⟩
   | succ i ih =>
     obtain ⟨h1, h2, h3, h4⟩ := ih
     dsimp only [attachEdgesFold, attachEdgesStep]
-    refine ⟨by simp [h1], by simp [h2], by simp [h3], by omega⟩
+    refine ⟨by simp [h1], by simp [h2], by simp [h3], by wr_omega⟩
 
 /-- Owner bag index computed for edge `e` by `attachEdges`. -/
 def edgeOwnerNat (birth depth : List ℕ) (e : ℕ × ℕ) : ℕ :=
@@ -152,28 +152,28 @@ theorem attachEdgesFold_inv {L : LabelledGraph} {D : TreeDecomp} {lv le k maxNod
         nxt_eq := by simp [attachEdgesFold]
         tLabel_old := fun _ _ => rfl
         tLeft_vert := fun _ _ _ => rfl
-        edgeNode_eq := fun _ h => by omega
-        edgeLabel := fun _ h => by omega
+        edgeNode_eq := fun _ h => by wr_omega
+        edgeLabel := fun _ h => by wr_omega
         attachChains := fun t => ⟨[], List.nodup_nil, fun e => by simp, fun vs _ hch => hch⟩ }
   | succ i ih =>
-    have hinv := ih (by omega)
-    set prev := attachEdgesFold (k + 1) le (3 ^ (k + 1) + 1 + (k + 1) * lv)
+    have hinv := ih (by wr_omega)
+    wr_set prev := attachEdgesFold (k + 1) le (3 ^ (k + 1) + 1 + (k + 1) * lv)
       L.graph.edges L.eLabel birth depth col st0 i
-    let ef : Fin L.graph.m := ⟨i, by omega⟩
-    have hi_e : i < L.graph.edges.length := by change i < L.graph.m; omega
+    let ef : Fin L.graph.m := ⟨i, by wr_omega⟩
+    have hi_e : i < L.graph.edges.length := by change i < L.graph.m; wr_omega
     have he_get : L.graph.edges.getD i (0, 0) = L.graph.edge ef := by
       rw [List.getD_eq_getElem _ _ hi_e]; rfl
     have hends := hL.1 _ (List.getElem_mem hi_e)
     have hbu_lt : birth.getD (L.graph.edge ef).1 0 < D.k := hbirth_lt _ hends.1
     have hbv_lt : birth.getD (L.graph.edge ef).2 0 < D.k := hbirth_lt _ hends.2
-    set own := edgeOwnerNat birth depth (L.graph.edge ef)
+    wr_set own := edgeOwnerNat birth depth (L.graph.edge ef)
     have hown_lt : own < D.k := by
       simp only [own, edgeOwnerNat]
       split_ifs <;> assumption
     have hnxt_eq : prev.nxt = st0.nxt + i := hinv.nxt_eq
-    have hnxt_lt : prev.nxt < maxNodes := by omega
-    have hown_lt_max : own < maxNodes := by omega
-    have hown_ne_nxt : own ≠ prev.nxt := by omega
+    have hnxt_lt : prev.nxt < maxNodes := by wr_omega
+    have hown_lt_max : own < maxNodes := by wr_omega
+    have hown_ne_nxt : own ≠ prev.nxt := by wr_omega
     dsimp only [attachEdgesFold]
     rw [he_get]
     change EdgeAttachInv L D lv le k maxNodes birth depth col st0 (i + 1)
@@ -189,18 +189,18 @@ theorem attachEdgesFold_inv {L : LabelledGraph} {D : TreeDecomp} {lv le k maxNod
       { len_tLabel := by simp [hinv.len_tLabel]
         len_tLeft := by simp [hinv.len_tLeft]
         len_edgeNode := by simp [hinv.len_edgeNode]
-        nxt_eq := by dsimp only; omega
+        nxt_eq := by dsimp only; wr_omega
         tLabel_old := fun u hu => by
-          rw [getD_set_ne' prev.tLabel (by omega)]
+          rw [getD_set_ne' prev.tLabel (by wr_omega)]
           exact hinv.tLabel_old u hu
         tLeft_vert := fun u hu1 hu2 => by
-          rw [getD_set_ne' _ (by omega), getD_set_ne' _ (by omega)]
+          rw [getD_set_ne' _ (by wr_omega), getD_set_ne' _ (by wr_omega)]
           exact hinv.tLeft_vert u hu1 hu2
         edgeNode_eq := fun e he => by
           by_cases hei : e.1 = i
-          · rw [hei, getD_set_self' prev.edgeNode (by rw [hinv.len_edgeNode]; omega), hnxt_eq]
+          · rw [hei, getD_set_self' prev.edgeNode (by rw [hinv.len_edgeNode]; wr_omega), hnxt_eq]
           · rw [getD_set_ne' prev.edgeNode (Ne.symm hei)]
-            exact hinv.edgeNode_eq e (by omega)
+            exact hinv.edgeNode_eq e (by wr_omega)
         edgeLabel := fun e hei heL hle hcu hcv => by
           simp only [codeEdge]
           by_cases heq : e.1 = i
@@ -209,8 +209,8 @@ theorem attachEdgesFold_inv {L : LabelledGraph} {D : TreeDecomp} {lv le k maxNod
             simp only [ef]
             rw [← hnxt_eq, getD_set_self' prev.tLabel (by rw [hinv.len_tLabel]; exact hnxt_lt),
               List.getD_eq_getElem _ _ heL]
-          · rw [getD_set_ne' prev.tLabel (by omega)]
-            exact hinv.edgeLabel e (by omega) heL hle hcu hcv
+          · rw [getD_set_ne' prev.tLabel (by wr_omega)]
+            exact hinv.edgeLabel e (by wr_omega) heL hle hcu hcv
         attachChains := fun t => by
           obtain ⟨es, hnd, hmem, hch⟩ := hinv.attachChains t
           by_cases hto : own = t.1
@@ -220,43 +220,43 @@ theorem attachEdgesFold_inv {L : LabelledGraph} {D : TreeDecomp} {lv le k maxNod
               constructor
               · rintro (rfl | he)
                 · exact ⟨by simp [ef], hto⟩
-                · have := (hmem e).mp he; exact ⟨by omega, this.2⟩
+                · have := (hmem e).mp he; exact ⟨by wr_omega, this.2⟩
               · rintro ⟨hlt, ho⟩
                 by_cases heq : e = ef
                 · exact Or.inl heq
-                · right; exact (hmem e).mpr ⟨by have : e.1 ≠ i := fun h => heq (Fin.ext h); omega, ho⟩
+                · right; exact (hmem e).mpr ⟨by have : e.1 ≠ i := fun h => heq (Fin.ext h); wr_omega, ho⟩
             · simp only [List.map_cons, List.cons_append, ef]
               rw [← hnxt_eq, hto]
               have hnot1 : prev.nxt ∉ (es.map fun e : Fin L.graph.m => st0.nxt + e.1) ++ vs := by
                 simp only [List.mem_append, List.mem_map, not_or, not_exists, not_and]
-                refine ⟨fun e he heq => ?_, fun h => by have := (hvs prev.nxt h).2; omega⟩
-                have := ((hmem e).mp he).1; omega
+                refine ⟨fun e he heq => ?_, fun h => by have := (hvs prev.nxt h).2; wr_omega⟩
+                have := ((hmem e).mp he).1; wr_omega
               have hnot2 : t.1 ∉ (es.map fun e : Fin L.graph.m => st0.nxt + e.1) ++ vs := by
                 simp only [List.mem_append, List.mem_map, not_or, not_exists, not_and]
-                refine ⟨fun e _ heq => by omega, fun h => by have := (hvs t.1 h).1; omega⟩
+                refine ⟨fun e _ heq => by wr_omega, fun h => by have := (hvs t.1 h).1; wr_omega⟩
               exact isLeftChain_prepend (hch vs hvs hch0)
                 (by rw [hinv.len_tLeft]; exact hnxt_lt) hnot1
-                (by rw [hinv.len_tLeft]; omega) (by omega) hnot2
+                (by rw [hinv.len_tLeft]; wr_omega) (by wr_omega) hnot2
           · refine ⟨es, hnd, fun e => ?_, fun vs hvs hch0 => ?_⟩
             · rw [hmem e]
               constructor
-              · rintro ⟨h1, h2⟩; exact ⟨by omega, h2⟩
+              · rintro ⟨h1, h2⟩; exact ⟨by wr_omega, h2⟩
               · rintro ⟨h1, h2⟩
                 refine ⟨?_, h2⟩
                 by_contra hge
-                have heq : e = ef := Fin.ext (by simp [ef]; omega)
+                have heq : e = ef := Fin.ext (by simp [ef]; wr_omega)
                 subst heq; exact hto h2
             · have hhead : ((prev.tLeft.set prev.nxt (prev.tLeft.getD own 0)).set own prev.nxt).getD t.1 0 =
                   prev.tLeft.getD t.1 0 := by
-                rw [getD_set_ne' _ hto, getD_set_ne' _ (by omega)]
+                rw [getD_set_ne' _ hto, getD_set_ne' _ (by wr_omega)]
               rw [hhead]
               refine isLeftChain_congr (hch vs hvs hch0) (by simp) fun u hu => ?_
               have hu_range : D.k ≤ u ∧ u < prev.nxt := by
                 rcases List.mem_append.mp hu with h1 | h2
                 · obtain ⟨e, he, rfl⟩ := List.mem_map.mp h1
-                  have := ((hmem e).mp he).1; omega
-                · have := hvs u h2; omega
-              rw [getD_set_ne' _ (by omega), getD_set_ne' _ (by omega)] }
+                  have := ((hmem e).mp he).1; wr_omega
+                · have := hvs u h2; wr_omega
+              rw [getD_set_ne' _ (by wr_omega), getD_set_ne' _ (by wr_omega)] }
 
 /-! ## Pure children-comb construction (`buildCombsFold`) -/
 
@@ -298,8 +298,8 @@ theorem buildCombsFold_lengths (glueCode maxNodes : ℕ) (par : List ℕ) (st : 
     obtain ⟨h1, h2, h3, h4, h5⟩ := ih
     dsimp only [buildCombsFold, buildCombsStep]
     split_ifs
-    · refine ⟨h1, h2, by simp [h3], h4, by dsimp only; omega⟩
-    · refine ⟨by simp [h1], by simp [h2], by simp [h3], by dsimp only; omega, by dsimp only; omega⟩
+    · refine ⟨h1, h2, by simp [h3], h4, by dsimp only; wr_omega⟩
+    · refine ⟨by simp [h1], by simp [h2], by simp [h3], by dsimp only; wr_omega, by dsimp only; wr_omega⟩
 
 /-- Deterministic child lists and glue-node lists produced by `buildCombs` after `i` steps. -/
 def combLists (D : TreeDecomp) (R : TreeRooting D) (st0_nxt : ℕ) :
@@ -347,7 +347,7 @@ theorem isCombChain_congr {kBags : ℕ} {tLabel tLabel' tLeft tLeft' tRight tRig
     | nil => exact hch
     | cons c₂ rest' =>
       obtain ⟨g, gs', rfl, hhead, h1, h2, h3, hlab, hlf, hrest⟩ := hch
-      refine ⟨g, gs', rfl, hhead, by omega, by omega, by omega,
+      refine ⟨g, gs', rfl, hhead, by wr_omega, by wr_omega, by wr_omega,
         by rw [hg1 g (List.mem_cons_self ..)]; exact hlab,
         by rw [hg2 g (List.mem_cons_self ..)]; exact hlf, ?_⟩
       rw [hg3 g (List.mem_cons_self ..)]
@@ -368,7 +368,7 @@ theorem isCombChain_length {kBags : ℕ} {tLabel tLeft tRight : List ℕ}
     | cons c₂ rest' =>
       obtain ⟨g, gs', rfl, _, _, _, _, _, _, hrest⟩ := hch
       have := ih hrest
-      simp at this ⊢; omega
+      simp at this ⊢; wr_omega
 
 /-- Index-level characterization of `IsCombChain`: glue node `gs[j]` has label `glueCode`,
 left child `cs[j]`, and right child either `gs[j + 1]` (if `j + 1 < gs.length`) or
@@ -377,13 +377,13 @@ theorem isCombChain_getElem {kBags : ℕ} {tLabel tLeft tRight : List ℕ}
     {glueCode maxNodes head : ℕ} {cs : List (Fin kBags)} {gs : List ℕ}
     (hch : IsCombChain tLabel tLeft tRight glueCode maxNodes head cs gs)
     {j : ℕ} (hj : j < gs.length) :
-    have hjc : j < cs.length := by have := isCombChain_length hch; omega
+    have hjc : j < cs.length := by have := isCombChain_length hch; wr_omega
     let g := gs[j]'hj
     g < tLabel.length ∧ g < tLeft.length ∧ g < tRight.length ∧
     tLabel.getD g 0 = glueCode ∧
     tLeft.getD g 0 = (cs[j]'hjc).1 ∧
     (∀ hj1 : j + 1 < gs.length, tRight.getD g 0 = gs[j + 1]'hj1) ∧
-    (j + 1 = gs.length → tRight.getD g 0 = (cs[cs.length - 1]'(by omega)).1) := by
+    (j + 1 = gs.length → tRight.getD g 0 = (cs[cs.length - 1]'(by wr_omega)).1) := by
   induction cs generalizing head gs j with
   | nil => obtain ⟨_, rfl⟩ := hch; simp at hj
   | cons c rest ih =>
@@ -406,15 +406,15 @@ theorem isCombChain_getElem {kBags : ℕ} {tLabel tLeft tRight : List ℕ}
           | cons c₃ rest'' =>
             have hlen := isCombChain_length hrest
             simp only [List.length_cons] at hlast hlen
-            omega
+            wr_omega
       | succ j' =>
-        have hj' : j' < gs'.length := by simp at hj; omega
+        have hj' : j' < gs'.length := by simp at hj; wr_omega
         have hrec := ih hrest hj'
         refine ⟨hrec.1, hrec.2.1, hrec.2.2.1, hrec.2.2.2.1, hrec.2.2.2.2.1, ?_, ?_⟩
         · intro hj1
-          exact hrec.2.2.2.2.2.1 (by simp at hj1; omega)
+          exact hrec.2.2.2.2.2.1 (by simp at hj1; wr_omega)
         · intro hlast
-          have hlast' : j' + 1 = gs'.length := by simp at hlast; omega
+          have hlast' : j' + 1 = gs'.length := by simp at hlast; wr_omega
           have heq := hrec.2.2.2.2.2.2 hlast'
           simpa using heq
 
@@ -463,25 +463,25 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
         nxt_le := le_rfl
         tLabel_old := fun _ _ => rfl
         tLeft_old := fun _ _ => rfl
-        tRight_attach := fun u _ hu => hr_init u (by omega)
+        tRight_attach := fun u _ hu => hr_init u (by wr_omega)
         cs_nodup := fun _ => List.nodup_nil
         gs_nodup := fun _ => List.nodup_nil
-        cs_mem := fun _ _ => by simp [combLists]; omega
+        cs_mem := fun _ _ => by simp [combLists]; wr_omega
         gs_range := fun _ _ h => by cases h
         gs_disjoint := fun _ _ _ h => by cases h
-        glues_cover := fun _ h1 h2 => by dsimp only [buildCombsFold] at h2; omega
-        comb_chain := fun p => ⟨hr_init p.1 (by omega), rfl⟩ }
+        glues_cover := fun _ h1 h2 => by dsimp only [buildCombsFold] at h2; wr_omega
+        comb_chain := fun p => ⟨hr_init p.1 (by wr_omega), rfl⟩ }
   | succ i ih =>
-    have hinv := ih (by omega)
+    have hinv := ih (by wr_omega)
     generalize hprev_eq : buildCombsFold glueCode maxNodes par st0 i = prev at hinv ⊢
     let cs := (combLists D R st0.nxt i).1
     let gs := (combLists D R st0.nxt i).2.1
-    have hlt_k : i + 1 < D.k := by omega
+    have hlt_k : i + 1 < D.k := by wr_omega
     let tf : Fin D.k := ⟨i + 1, hlt_k⟩
     let pf : Fin D.k := R.parent tf
     have hpar_t : par.getD (i + 1) 0 = pf.1 := hpar tf (by simp [tf])
-    have hp_lt_max : pf.1 < maxNodes := by omega
-    have hnxt_lt : prev.nxt < maxNodes := by have := hinv.nxt_le; omega
+    have hp_lt_max : pf.1 < maxNodes := by wr_omega
+    have hnxt_lt : prev.nxt < maxNodes := by have := hinv.nxt_le; wr_omega
     have htf_not : tf ∉ cs pf := fun h => by have := (hinv.cs_mem pf tf).mp h; simp [tf] at this
     have hcl_step : combLists D R st0.nxt (i + 1) =
         if (cs pf).isEmpty then
@@ -504,12 +504,12 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
         rw [hcs] at hch
         simp only [List.isEmpty_cons, Bool.false_eq_true, iff_false]
         cases rest with
-        | nil => have hc1 : prev.tRight.getD pf.1 0 = c.1 := hch.1; have := c.2; omega
+        | nil => have hc1 : prev.tRight.getD pf.1 0 = c.1 := hch.1; have := c.2; wr_omega
         | cons c₂ rest' =>
           obtain ⟨g, gs', hge, hg, _, _, _, _, _, _⟩ := hch
           have hg_mem : g ∈ gs pf := by rw [hge]; exact List.mem_cons_self ..
           have := (hinv.gs_range pf g hg_mem).2
-          omega
+          wr_omega
     dsimp only [buildCombsFold, buildCombsStep]
     rw [hprev_eq, hpar_t]
     split_ifs with hcur
@@ -530,12 +530,12 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
           len_tRight := by dsimp only; simp [hinv.len_tRight]
           nxt_eq := by rw [hcl_step]
           nxt_ge := hinv.nxt_ge
-          nxt_le := by dsimp only; have := hinv.nxt_le; omega
+          nxt_le := by dsimp only; have := hinv.nxt_le; wr_omega
           tLabel_old := hinv.tLabel_old
           tLeft_old := hinv.tLeft_old
           tRight_attach := fun u hu1 hu2 => by
             dsimp only
-            rw [getD_set_ne' prev.tRight (by omega)]
+            rw [getD_set_ne' prev.tRight (by wr_omega)]
             exact hinv.tRight_attach u hu1 hu2
           cs_nodup := fun q => by
             rw [hcl_step]; dsimp only
@@ -552,16 +552,16 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
               · rintro rfl; exact ⟨by simp [tf], by simp [tf], rfl⟩
               · rintro ⟨h1, h2, h3⟩
                 by_contra hne
-                have hle : s.1 ≤ i := by have : s.1 ≠ i + 1 := fun h => hne (Fin.ext h); omega
+                have hle : s.1 ≤ i := by have : s.1 ≠ i + 1 := fun h => hne (Fin.ext h); wr_omega
                 have hmem : s ∈ cs pf := (hinv.cs_mem pf s).mpr ⟨h1, hle, h3⟩
                 rw [hcs_nil] at hmem; cases hmem
             · rw [hinv.cs_mem q s]
               constructor
-              · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by omega, h3⟩
+              · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by wr_omega, h3⟩
               · rintro ⟨h1, h2, h3⟩
                 refine ⟨h1, ?_, h3⟩
                 by_contra hgt
-                have hst : s = tf := Fin.ext (by simp [tf]; omega)
+                have hst : s = tf := Fin.ext (by simp [tf]; wr_omega)
                 subst hst; exact hqp h3.symm
           gs_range := fun q g hg => by rw [hcl_step] at hg; exact hinv.gs_range q g hg
           gs_disjoint := fun q₁ q₂ g h1 h2 => by
@@ -579,31 +579,31 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
               refine isCombChain_congr (hinv.comb_chain q) rfl rfl (by simp)
                 (fun _ _ => rfl) (fun _ _ => rfl) fun g hg => ?_
               have := (hinv.gs_range q g hg).1
-              exact getD_set_ne' prev.tRight (by omega) _ _ }
+              exact getD_set_ne' prev.tRight (by wr_omega) _ _ }
     · -- Second or later child of `pf`: create new glue node `prev.nxt`!
       have hne_emp : ¬ (cs pf).isEmpty = true := fun h => hcur (hcur_iff.mpr h)
       rw [if_neg hne_emp] at hcl_step
       have hcs_ne : cs pf ≠ [] := fun h => hne_emp (by simp [h])
       obtain ⟨c₂, rest, hcs_cons⟩ := List.exists_cons_of_ne_nil hcs_ne
-      have hpf_ne_nxt : pf.1 ≠ prev.nxt := by have := hinv.nxt_ge; omega
+      have hpf_ne_nxt : pf.1 ≠ prev.nxt := by have := hinv.nxt_ge; wr_omega
       refine
         { len_tLabel := by dsimp only; simp [hinv.len_tLabel]
           len_tLeft := by dsimp only; simp [hinv.len_tLeft]
           len_tRight := by dsimp only; simp [hinv.len_tRight]
           nxt_eq := by rw [hcl_step]
-          nxt_ge := by dsimp only; have := hinv.nxt_ge; omega
-          nxt_le := by dsimp only; have := hinv.nxt_le; omega
+          nxt_ge := by dsimp only; have := hinv.nxt_ge; wr_omega
+          nxt_le := by dsimp only; have := hinv.nxt_le; wr_omega
           tLabel_old := fun u hu => by
             dsimp only
-            rw [getD_set_ne' prev.tLabel (by have := hinv.nxt_ge; omega)]
+            rw [getD_set_ne' prev.tLabel (by have := hinv.nxt_ge; wr_omega)]
             exact hinv.tLabel_old u hu
           tLeft_old := fun u hu => by
             dsimp only
-            rw [getD_set_ne' prev.tLeft (by have := hinv.nxt_ge; omega)]
+            rw [getD_set_ne' prev.tLeft (by have := hinv.nxt_ge; wr_omega)]
             exact hinv.tLeft_old u hu
           tRight_attach := fun u hu1 hu2 => by
             dsimp only
-            rw [getD_set_ne' _ (by omega), getD_set_ne' _ (by have := hinv.nxt_ge; omega)]
+            rw [getD_set_ne' _ (by wr_omega), getD_set_ne' _ (by have := hinv.nxt_ge; wr_omega)]
             exact hinv.tRight_attach u hu1 hu2
           cs_nodup := fun q => by
             rw [hcl_step]; dsimp only
@@ -615,7 +615,7 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
             split_ifs with hqp
             · subst hqp
               refine List.nodup_cons.mpr ⟨fun h => ?_, hinv.gs_nodup pf⟩
-              have := (hinv.gs_range pf prev.nxt h).2; omega
+              have := (hinv.gs_range pf prev.nxt h).2; wr_omega
             · exact hinv.gs_nodup q
           cs_mem := fun q s => by
             rw [hcl_step]; dsimp only
@@ -626,42 +626,42 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
               constructor
               · rintro (rfl | ⟨h1, h2, h3⟩)
                 · exact ⟨by simp [tf], by simp [tf], rfl⟩
-                · exact ⟨h1, by omega, h3⟩
+                · exact ⟨h1, by wr_omega, h3⟩
               · rintro ⟨h1, h2, h3⟩
                 by_cases hst : s = tf
                 · exact Or.inl hst
-                · right; exact ⟨h1, by have : s.1 ≠ i + 1 := fun h => hst (Fin.ext h); omega, h3⟩
+                · right; exact ⟨h1, by have : s.1 ≠ i + 1 := fun h => hst (Fin.ext h); wr_omega, h3⟩
             · rw [hinv.cs_mem q s]
               constructor
-              · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by omega, h3⟩
+              · rintro ⟨h1, h2, h3⟩; exact ⟨h1, by wr_omega, h3⟩
               · rintro ⟨h1, h2, h3⟩
                 refine ⟨h1, ?_, h3⟩
                 by_contra hgt
-                have hst : s = tf := Fin.ext (by simp [tf]; omega)
+                have hst : s = tf := Fin.ext (by simp [tf]; wr_omega)
                 subst hst; exact hqp h3.symm
           gs_range := fun q g hg => by
             rw [hcl_step] at hg; dsimp only at hg ⊢
             split_ifs at hg with hqp
             · rcases List.mem_cons.mp hg with rfl | hg'
               · exact ⟨hinv.nxt_ge, Nat.lt_succ_self _⟩
-              · have := hinv.gs_range q g hg'; omega
-            · have := hinv.gs_range q g hg; omega
+              · have := hinv.gs_range q g hg'; wr_omega
+            · have := hinv.gs_range q g hg; wr_omega
           gs_disjoint := fun q₁ q₂ g h1 h2 => by
             rw [hcl_step] at h1 h2; dsimp only at h1 h2
             split_ifs at h1 h2 with hq1 hq2
             · exact hq1.trans hq2.symm
             · rcases List.mem_cons.mp h1 with rfl | h1'
-              · have := (hinv.gs_range q₂ prev.nxt h2).2; omega
+              · have := (hinv.gs_range q₂ prev.nxt h2).2; wr_omega
               · exact hinv.gs_disjoint q₁ q₂ g h1' h2
             · rcases List.mem_cons.mp h2 with rfl | h2'
-              · have := (hinv.gs_range q₁ prev.nxt h1).2; omega
+              · have := (hinv.gs_range q₁ prev.nxt h1).2; wr_omega
               · exact hinv.gs_disjoint q₁ q₂ g h1 h2'
             · exact hinv.gs_disjoint q₁ q₂ g h1 h2
           glues_cover := fun g h1 h2 => by
             rw [hcl_step]; dsimp only at h2 ⊢
             by_cases hge : g = prev.nxt
             · subst hge; exact ⟨pf, by simp⟩
-            · obtain ⟨q, hq⟩ := hinv.glues_cover g h1 (by omega)
+            · obtain ⟨q, hq⟩ := hinv.glues_cover g h1 (by wr_omega)
               refine ⟨q, ?_⟩
               split_ifs
               · exact List.mem_cons_of_mem _ hq
@@ -685,20 +685,20 @@ theorem buildCombsFold_inv {D : TreeDecomp} {glueCode maxNodes : ℕ}
                   (prev.tRight.getD pf.1 0) (cs pf) (gs pf) := hinv.comb_chain pf
               rw [hcs_cons] at hch_pf
               refine isCombChain_congr hch_pf (by simp) (by simp) (by simp)
-                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range pf g hg).2; omega) _ _)
-                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range pf g hg).2; omega) _ _)
+                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range pf g hg).2; wr_omega) _ _)
+                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range pf g hg).2; wr_omega) _ _)
                 (fun g hg => by
                   have hr := hinv.gs_range pf g hg
-                  rw [getD_set_ne' _ (by omega), getD_set_ne' _ (by omega)])
+                  rw [getD_set_ne' _ (by wr_omega), getD_set_ne' _ (by wr_omega)])
             · have hne : pf.1 ≠ q.1 := fun h => hqp (Fin.ext h.symm)
-              have hqn : prev.nxt ≠ q.1 := by have := hinv.nxt_ge; omega
+              have hqn : prev.nxt ≠ q.1 := by have := hinv.nxt_ge; wr_omega
               rw [getD_set_ne' _ hne, getD_set_ne' _ hqn]
               refine isCombChain_congr (hinv.comb_chain q) (by simp) (by simp) (by simp)
-                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range q g hg).2; omega) _ _)
-                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range q g hg).2; omega) _ _)
+                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range q g hg).2; wr_omega) _ _)
+                (fun g hg => getD_set_ne' _ (by have := (hinv.gs_range q g hg).2; wr_omega) _ _)
                 (fun g hg => by
                   have hr := hinv.gs_range q g hg
-                  rw [getD_set_ne' _ (by omega), getD_set_ne' _ (by omega)]) }
+                  rw [getD_set_ne' _ (by wr_omega), getD_set_ne' _ (by wr_omega)]) }
 
 /-! ## Sentinel normalization and the `BagEncoding` / `IsArrayTreeOf` bridge -/
 
@@ -715,7 +715,7 @@ theorem getElem_fixSentinelList (xs : List ℕ) {nT oldVal newVal u : ℕ}
     (fixSentinelList xs nT oldVal newVal)[u]'(by rw [length_fixSentinelList xs h]; exact hu) =
       if xs.getD u 0 = oldVal then newVal else xs.getD u 0 := by
   simp only [fixSentinelList, List.getElem_map, List.getElem_take,
-    List.getD_eq_getElem _ _ (by omega : u < xs.length)]
+    List.getD_eq_getElem _ _ (by wr_omega : u < xs.length)]
 
 /-- Helper: every `.glue` valid position of `B.buildBagTree (D.k - depth t) t` lies in the comb of
 some descendant bag `q` of `t` at `B.bagPos q ++ true :: replicate j true` with `j < (B.children q).length - 1`. -/
@@ -746,9 +746,9 @@ private theorem glue_validPos_structure {L : LabelledGraph} {D : TreeDecomp} {lv
           · right
             refine ⟨0, by simp, q', by simp [BagEncoding.combStep], h⟩
           · rcases ih q' h with ⟨j, hj, rfl⟩ | ⟨idx, hi, r, rfl, hr⟩
-            · left; exact ⟨j + 1, by simp at hj ⊢; omega, by simp [List.replicate_succ]⟩
+            · left; exact ⟨j + 1, by simp at hj ⊢; wr_omega, by simp [List.replicate_succ]⟩
             · right
-              refine ⟨idx + 1, by simp at hi ⊢; omega, r, ?_, hr⟩
+              refine ⟨idx + 1, by simp at hi ⊢; wr_omega, r, ?_, hr⟩
               conv_rhs => unfold BagEncoding.combStep
               simp [show ¬ ((c :: c₂ :: rest').length ≤ 1) by simp]
   suffices ∀ fuel (t : Fin D.k) (hf : D.k - B.rooting.depth t = fuel) (p : Pos),
@@ -760,7 +760,7 @@ private theorem glue_validPos_structure {L : LabelledGraph} {D : TreeDecomp} {lv
     simpa [B.bagPos_root] using h
   intro fuel
   induction fuel with
-  | zero => intro t hf; have := B.depth_lt_k t; omega
+  | zero => intro t hf; have := B.depth_lt_k t; wr_omega
   | succ fuel ih =>
     intro t hf p hp
     have hunf := B.buildBagTree_unfold t
@@ -786,11 +786,11 @@ private theorem glue_validPos_structure {L : LabelledGraph} {D : TreeDecomp} {lv
         · simp only [List.length_map] at hj
           exact ⟨t, j, hj, rfl⟩
         · have hi' : idx < (B.children t).length := by simpa using hi
-          set s := (B.children t)[idx]'hi'
+          wr_set s := (B.children t)[idx]'hi'
           have ⟨hsr, hps⟩ := (B.children_mem_iff t s).mp (List.getElem_mem hi')
           have hds := B.rooting.depth_parent s hsr
           rw [hps] at hds
-          have hf_s : D.k - B.rooting.depth s = fuel := by omega
+          have hf_s : D.k - B.rooting.depth s = fuel := by wr_omega
           simp only [List.getElem_map] at hr
           rw [hf_s] at hr
           obtain ⟨q, j, hj, heq⟩ := ih s hf_s r hr
@@ -818,9 +818,9 @@ private theorem isLeftChain_getElem {tLeft : List ℕ} {maxNodes head : ℕ} {us
       | cons u₂ rest' =>
         exact ⟨fun _ => hrest.1, fun h => by simp at h⟩
     | succ i' =>
-      have hi' : i' < rest.length := by simp at hi; omega
+      have hi' : i' < rest.length := by simp at hi; wr_omega
       have hrec := ih hrest hi'
-      exact ⟨fun h => hrec.1 (by simp at h; omega), fun h => hrec.2 (by simp at h; omega)⟩
+      exact ⟨fun h => hrec.1 (by simp at h; wr_omega), fun h => hrec.2 (by simp at h; wr_omega)⟩
 
 /-- **Main pure correctness theorem for `BuildTree`**:
 Combining `rootTree`, `colorAllBagsFold`, `attachEdgesFold`, `buildCombsFold`, and `fixSentinelList`
@@ -870,7 +870,7 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
     · have h := hord_mono_d i j hi hj hlt
       simpa [R, treeRootingOfBfs] using h
   have hinvC : ColorInv L D lv le k maxNodes R ordList D.k stC := by
-    have h := colorAllBagsFold_take_inv hL hD hW (by omega : D.k + L.graph.n ≤ maxNodes)
+    have h := colorAllBagsFold_take_inv hL hD hW (by wr_omega : D.k + L.graph.n ≤ maxNodes)
       hmax_w htw hord_len hord_nd hord_lt hord_mem hord_mono D.k le_rfl
     have htake : ordList.take D.k = ordList := by rw [← hord_len, List.take_length]
     rw [htake] at h; exact h
@@ -881,7 +881,7 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
     { tLabel := stC.tLabel, tLeft := stC.tLeft,
       edgeNode := List.replicate L.graph.m 0, nxt := stC.nxt }
   have hinvE : EdgeAttachInv L D lv le k maxNodes stC.birth depthList stC.col stE0 L.graph.m stE :=
-    attachEdgesFold_inv hL (by simp [stE0, hnxtC, maxNodes]; omega)
+    attachEdgesFold_inv hL (by simp [stE0, hnxtC, maxNodes]; wr_omega)
       (by simp [stE0, hnxtC]) hinvC.len_tLabel hinvC.len_tLeft List.length_replicate hbirth_lt
       L.graph.m le_rfl
   have hnxtE : stE.nxt = D.k + L.graph.n + L.graph.m := by
@@ -893,14 +893,14 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
     { tLabel := stE.tLabel, tLeft := stE.tLeft,
       tRight := List.replicate maxNodes maxNodes, nxt := stE.nxt }
   have hinvF : CombInv D (3 ^ (k + 1)) maxNodes R stF0 (D.k - 1) stF :=
-    buildCombsFold_inv (by simp [stF0, hnxtE, maxNodes]; omega) (by simp [stF0, hnxtE]; omega)
+    buildCombsFold_inv (by simp [stF0, hnxtE, maxNodes]; wr_omega) (by simp [stF0, hnxtE]; wr_omega)
       hinvE.len_tLabel hinvE.len_tLeft List.length_replicate
       (fun u hu => getD_replicate' hu maxNodes 0) hpar_R (D.k - 1) le_rfl
   have hnT_ge : D.k + L.graph.n + L.graph.m ≤ nT := by
     have := hinvF.nxt_ge; simp [stF0, hnxtE] at this; exact this
   have hnT_lt : nT < maxNodes := by
-    have := hinvF.nxt_le; simp [stF0, hnxtE] at this; omega
-  have hnT_pos : 0 < nT := by omega
+    have := hinvF.nxt_le; simp [stF0, hnxtE] at this; wr_omega
+  have hnT_pos : 0 < nT := by wr_omega
   refine ⟨hnT_pos, hnT_ge, hnT_lt, ?_⟩
   -- Build `B : BagEncoding L D lv le k`!
   let birthF : Fin L.graph.n → Fin D.k := fun v => ⟨stC.birth.getD v.1 0, hinvC.birth_lt v (hall_vis v)⟩
@@ -940,8 +940,8 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
       have hmap_eq : ((es_of t).map fun e => stE0.nxt + e.1) = ((es_of t).map fun e => D.k + L.graph.n + e.1) := by
         congr 1; funext e; rw [hnxt0]
       rwa [← hmap_eq]
-  set csF : Fin D.k → List (Fin D.k) := (combLists D R stF0.nxt (D.k - 1)).1
-  set gsF : Fin D.k → List ℕ := (combLists D R stF0.nxt (D.k - 1)).2.1
+  wr_set csF : Fin D.k → List (Fin D.k) := (combLists D R stF0.nxt (D.k - 1)).1
+  wr_set gsF : Fin D.k → List ℕ := (combLists D R stF0.nxt (D.k - 1)).2.1
   let B : BagEncoding L D lv le k :=
     { validL := hL
       validD := hD
@@ -955,7 +955,7 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         obtain ⟨j, hjl, hje⟩ := List.getElem_of_mem (hord_mem t.1 t.2)
         have hu' : u.1 ∈ D.bag (ordList[j]'hjl) := by rwa [hje]
         have hv' : v.1 ∈ D.bag (ordList[j]'hjl) := by rwa [hje]
-        exact hinvC.col_inj_seen j (by omega) hjl u v hu' hv' (congrArg Fin.val hce)
+        exact hinvC.col_inj_seen j (by wr_omega) hjl u v hu' hv' (congrArg Fin.val hce)
       owner_mem := fun e => by
         have hends := hL.1 _ (List.getElem_mem e.2)
         have hshared : ∃ t : Fin D.k, (L.graph.edge e).1 ∈ D.bag t.1 ∧ (L.graph.edge e).2 ∈ D.bag t.1 := by
@@ -967,10 +967,10 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         dsimp only [ownerF]
         dsimp only at h1
         split_ifs at h1 ⊢ with hle hlt
-        · omega
+        · wr_omega
         · exact h1
         · exact h1
-        · omega
+        · wr_omega
       attach := fun t => (es_of t).map AttachItem.edge ++ (vs_of t).map AttachItem.vert
       attach_nodup := fun t => by
         refine List.nodup_append.mpr ⟨(hes_spec t).1.map (fun _ _ h => AttachItem.edge.inj h),
@@ -993,10 +993,10 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         rw [hinvF.cs_mem t s]
         constructor
         · rintro ⟨h1, _, h3⟩
-          exact ⟨fun h => by have := congrArg Fin.val h; simp [TreeRooting.root] at this; omega, h3⟩
+          exact ⟨fun h => by have := congrArg Fin.val h; simp [TreeRooting.root] at this; wr_omega, h3⟩
         · rintro ⟨h1, h2⟩
           have hne0 : s.1 ≠ 0 := fun h => h1 (Fin.ext h)
-          exact ⟨by omega, by have := s.2; omega, h2⟩ }
+          exact ⟨by wr_omega, by have := s.2; wr_omega, h2⟩ }
   -- Node index of each attachment item in `B.attach t`
   let itemNode : AttachItem L.graph → ℕ
     | .vert v => stC.vertNode.getD v.1 0
@@ -1007,82 +1007,82 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
     have hmap : (B.attach t).map itemNode =
         ((es_of t).map fun e => D.k + L.graph.n + e.1) ++ ((vs_of t).map fun v => stC.vertNode.getD v.1 0) := by
       simp [B, itemNode, List.map_append, List.map_map, Function.comp_def]
-    rw [hmap, hinvF.tLeft_old t.1 (by simp [stF0, hnxtE]; exact lt_of_lt_of_le t.2 (by omega))]
+    rw [hmap, hinvF.tLeft_old t.1 (by simp [stF0, hnxtE]; exact lt_of_lt_of_le t.2 (by wr_omega))]
     refine isLeftChain_congr (hes_spec t).2.2 (by rw [hinvF.len_tLeft, hinvE.len_tLeft]) fun u hu => ?_
     have hu_lt : u < stF0.nxt := by
       simp only [stF0, hnxtE]
       rcases List.mem_append.mp hu with h1 | h2
-      · obtain ⟨e, _, rfl⟩ := List.mem_map.mp h1; have := e.2; omega
-      · obtain ⟨v, _, rfl⟩ := List.mem_map.mp h2; have := (hinvC.vertNode_range v (hall_vis v)).2; omega
+      · obtain ⟨e, _, rfl⟩ := List.mem_map.mp h1; have := e.2; wr_omega
+      · obtain ⟨v, _, rfl⟩ := List.mem_map.mp h2; have := (hinvC.vertNode_range v (hall_vis v)).2; wr_omega
     exact hinvF.tLeft_old u hu_lt
   -- Bijection between `[D.k, D.k + n)` and `Fin n` via `stC.vertNode`
   have hvn_surj : ∀ u : ℕ, D.k ≤ u → u < D.k + L.graph.n →
       ∃ v : Fin L.graph.n, stC.vertNode.getD v.1 0 = u := by
     let f : Fin L.graph.n → Fin L.graph.n := fun v =>
       ⟨stC.vertNode.getD v.1 0 - D.k, by
-        have := hinvC.vertNode_range v (hall_vis v); omega⟩
+        have := hinvC.vertNode_range v (hall_vis v); wr_omega⟩
     have hf_inj : Function.Injective f := fun v₁ v₂ heq => by
       have h1 := hinvC.vertNode_range v₁ (hall_vis v₁)
       have h2 := hinvC.vertNode_range v₂ (hall_vis v₂)
       have hv : stC.vertNode.getD v₁.1 0 = stC.vertNode.getD v₂.1 0 := by
-        have := congrArg Fin.val heq; simp only [f] at this; omega
+        have := congrArg Fin.val heq; simp only [f] at this; wr_omega
       exact hinvC.vertNode_inj v₁ v₂ (hall_vis v₁) (hall_vis v₂) hv
     have hf_surj : Function.Surjective f := (Finite.injective_iff_surjective.mp hf_inj)
     intro u hu1 hu2
-    obtain ⟨v, hv⟩ := hf_surj ⟨u - D.k, by omega⟩
+    obtain ⟨v, hv⟩ := hf_surj ⟨u - D.k, by wr_omega⟩
     have h1 := hinvC.vertNode_range v (hall_vis v)
     have hval := congrArg Fin.val hv
     simp only [f] at hval
-    exact ⟨v, by omega⟩
+    exact ⟨v, by wr_omega⟩
   -- Define `pos : Fin nT → Pos` across the 4 disjoint node classes!
   let pos : Fin nT → Pos := fun u =>
     if h1 : u.1 < D.k then B.bagPos ⟨u.1, h1⟩
     else if h2 : u.1 < D.k + L.graph.n then
-      B.vertPos (hvn_surj u.1 (by omega) h2).choose
+      B.vertPos (hvn_surj u.1 (by wr_omega) h2).choose
     else if h3 : u.1 < D.k + L.graph.n + L.graph.m then
-      B.edgePos ⟨u.1 - (D.k + L.graph.n), by omega⟩
+      B.edgePos ⟨u.1 - (D.k + L.graph.n), by wr_omega⟩
     else
-      let hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; omega) u.2
+      let hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; wr_omega) u.2
       let p := hp.choose
       B.bagPos p ++ true :: List.replicate (BagEncoding.idxOf u.1 (gsF p)) true
   -- Evaluate `pos` on each class cleanly
-  have hpos_bag : ∀ t : Fin D.k, pos ⟨t.1, by omega⟩ = B.bagPos t := fun t => by
+  have hpos_bag : ∀ t : Fin D.k, pos ⟨t.1, by wr_omega⟩ = B.bagPos t := fun t => by
     simp only [pos, t.2, ↓reduceDIte]
   have hpos_vert : ∀ v : Fin L.graph.n,
       have hv : stC.vertNode.getD v.1 0 < nT := by
-        have := hinvC.vertNode_range v (hall_vis v); omega
+        have := hinvC.vertNode_range v (hall_vis v); wr_omega
       pos ⟨stC.vertNode.getD v.1 0, hv⟩ = B.vertPos v := by
     intro v hv
     have hr := hinvC.vertNode_range v (hall_vis v)
-    simp only [pos, show ¬ stC.vertNode.getD v.1 0 < D.k by omega, ↓reduceDIte,
-      show stC.vertNode.getD v.1 0 < D.k + L.graph.n by omega]
+    simp only [pos, show ¬ stC.vertNode.getD v.1 0 < D.k by wr_omega, ↓reduceDIte,
+      show stC.vertNode.getD v.1 0 < D.k + L.graph.n by wr_omega]
     congr 1
     exact hinvC.vertNode_inj _ v (hall_vis _) (hall_vis v)
-      (hvn_surj (stC.vertNode.getD v.1 0) hr.1 (by omega)).choose_spec
+      (hvn_surj (stC.vertNode.getD v.1 0) hr.1 (by wr_omega)).choose_spec
   have hpos_edge : ∀ e : Fin L.graph.m,
-      have he : D.k + L.graph.n + e.1 < nT := by have := e.2; omega
+      have he : D.k + L.graph.n + e.1 < nT := by have := e.2; wr_omega
       pos ⟨D.k + L.graph.n + e.1, he⟩ = B.edgePos e := by
     intro e he
-    simp only [pos, show ¬ D.k + L.graph.n + e.1 < D.k by omega, ↓reduceDIte,
-      show ¬ D.k + L.graph.n + e.1 < D.k + L.graph.n by omega,
-      show D.k + L.graph.n + e.1 < D.k + L.graph.n + L.graph.m by have := e.2; omega]
-    congr 1; apply Fin.ext; dsimp only; omega
+    simp only [pos, show ¬ D.k + L.graph.n + e.1 < D.k by wr_omega, ↓reduceDIte,
+      show ¬ D.k + L.graph.n + e.1 < D.k + L.graph.n by wr_omega,
+      show D.k + L.graph.n + e.1 < D.k + L.graph.n + L.graph.m by have := e.2; wr_omega]
+    congr 1; apply Fin.ext; dsimp only; wr_omega
   have hpos_glue : ∀ (p : Fin D.k) (j : ℕ) (hj : j < (gsF p).length),
       have hg_lt : (gsF p)[j]'hj < nT := (hinvF.gs_range p _ (List.getElem_mem hj)).2
       pos ⟨(gsF p)[j]'hj, hg_lt⟩ = B.bagPos p ++ true :: List.replicate j true := by
     intro p j hj hg_lt
     have hrng := hinvF.gs_range p ((gsF p)[j]'hj) (List.getElem_mem hj)
     simp only [stF0, hnxtE] at hrng
-    simp only [pos, show ¬ (gsF p)[j]'hj < D.k by omega, ↓reduceDIte,
-      show ¬ (gsF p)[j]'hj < D.k + L.graph.n by omega,
-      show ¬ (gsF p)[j]'hj < D.k + L.graph.n + L.graph.m by omega]
-    have hp_eq : (hinvF.glues_cover ((gsF p)[j]'hj) (by simp [stF0, hnxtE]; omega) hg_lt).choose = p :=
+    simp only [pos, show ¬ (gsF p)[j]'hj < D.k by wr_omega, ↓reduceDIte,
+      show ¬ (gsF p)[j]'hj < D.k + L.graph.n by wr_omega,
+      show ¬ (gsF p)[j]'hj < D.k + L.graph.n + L.graph.m by wr_omega]
+    have hp_eq : (hinvF.glues_cover ((gsF p)[j]'hj) (by simp [stF0, hnxtE]; wr_omega) hg_lt).choose = p :=
       hinvF.gs_disjoint _ p _
-        (hinvF.glues_cover ((gsF p)[j]'hj) (by simp [stF0, hnxtE]; omega) hg_lt).choose_spec
+        (hinvF.glues_cover ((gsF p)[j]'hj) (by simp [stF0, hnxtE]; wr_omega) hg_lt).choose_spec
         (List.getElem_mem hj)
     rw [hp_eq, BagEncoding.idxOf_getElem (hinvF.gs_nodup p) hj]
   have hpos_bag' : ∀ {u : Fin nT} (t : Fin D.k), u.1 = t.1 → pos u = B.bagPos t := fun {u} t h => by
-    have : u = ⟨t.1, by omega⟩ := Fin.ext h; rw [this]; exact hpos_bag t
+    have : u = ⟨t.1, by wr_omega⟩ := Fin.ext h; rw [this]; exact hpos_bag t
   have hpos_vert' : ∀ {u : Fin nT} (v : Fin L.graph.n), u.1 = stC.vertNode.getD v.1 0 → pos u = B.vertPos v :=
     fun {u} v h => by
       have hv : stC.vertNode.getD v.1 0 < nT := by rw [← h]; exact u.2
@@ -1097,22 +1097,22 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
       have hg : (gsF p)[j]'hj < nT := by rw [← h]; exact u.2
       have : u = ⟨(gsF p)[j]'hj, hg⟩ := Fin.ext h; rw [this]; exact hpos_glue p j hj
   -- Prove `label_eq` for all `u : Fin nT`
-  have hlabel_eq : ∀ u : Fin nT, ∃ h : tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) < treeAlphabetSize k lv le,
-      B.tree.labelAt? (pos u) = some ⟨tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega), h⟩ := by
+  have hlabel_eq : ∀ u : Fin nT, ∃ h : tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) < treeAlphabetSize k lv le,
+      B.tree.labelAt? (pos u) = some ⟨tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega), h⟩ := by
     intro u
-    have hget_tl : tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = stF.tLabel.getD u.1 0 := by
+    have hget_tl : tLabelF[u.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = stF.tLabel.getD u.1 0 := by
       simp only [tLabelF, List.getElem_take]
-      exact (List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)).symm
+      exact (List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)).symm
     by_cases h1 : u.1 < D.k
     · let t : Fin D.k := ⟨u.1, h1⟩
       have hpu : pos u = B.bagPos t := hpos_bag' t rfl
       rw [hpu, B.labelAt?_bagPos t]
       obtain ⟨j, hjl, hje⟩ := List.getElem_of_mem (hord_mem t.1 t.2)
       have hlab_val : stF.tLabel.getD u.1 0 = (codeBag (k := k) (lv := lv) (le := le) (B.bagState t)).1 := by
-        rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; omega),
-          hinvE.tLabel_old u.1 (by simp [stE0, hnxtC]; omega)]
+        rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; wr_omega),
+          hinvE.tLabel_old u.1 (by simp [stE0, hnxtC]; wr_omega)]
         change stC.tLabel.getD t.1 0 = _
-        rw [← hje, hinvC.bagLabel_seen j (by omega) hjl]
+        rw [← hje, hinvC.bagLabel_seen j (by wr_omega) hjl]
         unfold BagEncoding.bagState
         simp only [codeBag, B, hje, colF, birthF]
         congr 1; funext c
@@ -1127,21 +1127,21 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
       refine ⟨by rw [hget_tl, hlab_val]; exact (codeBag _).2, ?_⟩
       congr 1; apply Fin.ext; exact (hget_tl.trans hlab_val).symm
     · by_cases h2 : u.1 < D.k + L.graph.n
-      · let v : Fin L.graph.n := (hvn_surj u.1 (by omega) h2).choose
-        have hvu : stC.vertNode.getD v.1 0 = u.1 := (hvn_surj u.1 (by omega) h2).choose_spec
+      · let v : Fin L.graph.n := (hvn_surj u.1 (by wr_omega) h2).choose
+        have hvu : stC.vertNode.getD v.1 0 = u.1 := (hvn_surj u.1 (by wr_omega) h2).choose_spec
         have hpu : pos u = B.vertPos v := hpos_vert' v hvu.symm
         rw [hpu, B.labelAt?_vertPos v]
         have hvl : v.1 < L.vLabel.length := by rw [hL.2.1]; exact v.2
         have hlv : L.vLabel[v.1]'hvl < lv := hL.2.2.2.1 _ (List.getElem_mem hvl)
         have hlab_val : stF.tLabel.getD u.1 0 = (B.itemCode (.vert v)).1 := by
-          rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; omega),
-            hinvE.tLabel_old u.1 (by simp [stE0, hnxtC]; omega), ← hvu]
+          rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; wr_omega),
+            hinvE.tLabel_old u.1 (by simp [stE0, hnxtC]; wr_omega), ← hvu]
           exact hinvC.vertLabel v (hall_vis v) hvl hlv
         refine ⟨by rw [hget_tl, hlab_val]; exact (B.itemCode (.vert v)).2, ?_⟩
         congr 1; apply Fin.ext; exact (hget_tl.trans hlab_val).symm
       · by_cases h3 : u.1 < D.k + L.graph.n + L.graph.m
-        · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by omega⟩
-          have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; omega
+        · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by wr_omega⟩
+          have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; wr_omega
           have hpu : pos u = B.edgePos e := hpos_edge' e heu.symm
           rw [hpu, B.labelAt?_edgePos e]
           have heL : e.1 < L.eLabel.length := by rw [hL.2.2.1]; exact e.2
@@ -1150,14 +1150,14 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
           have hcu := hinvC.col_lt ⟨(L.graph.edge e).1, hends.1⟩ (hall_vis _)
           have hcv := hinvC.col_lt ⟨(L.graph.edge e).2, hends.2⟩ (hall_vis _)
           have hlab_val : stF.tLabel.getD u.1 0 = (B.itemCode (.edge e)).1 := by
-            rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; omega), ← heu]
+            rw [hinvF.tLabel_old u.1 (by simp [stF0, hnxtE]; wr_omega), ← heu]
             have h := hinvE.edgeLabel e e.2 heL hle_e hcu hcv
             simpa [stE0, hnxtC, BagEncoding.itemCode, B, colF] using h
           refine ⟨by rw [hget_tl, hlab_val]; exact (B.itemCode (.edge e)).2, ?_⟩
           congr 1; apply Fin.ext; exact (hget_tl.trans hlab_val).symm
         · -- Glue node!
-          have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; omega) u.2
-          set p := hp.choose
+          have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; wr_omega) u.2
+          wr_set p := hp.choose
           have hmem : u.1 ∈ gsF p := hp.choose_spec
           have hidx_lt : BagEncoding.idxOf u.1 (gsF p) < (gsF p).length := BagEncoding.idxOf_lt hmem
           have hget_g : (gsF p)[BagEncoding.idxOf u.1 (gsF p)]'hidx_lt = u.1 := BagEncoding.getElem_idxOf hmem
@@ -1173,7 +1173,7 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
             have hml : ((B.children p).map fun s => B.buildBagTree (D.k - B.rooting.depth s) s).length =
                 (csF p).length := List.length_map _
             have hcs_eq := BagEncoding.combStep_eq_lt (len := (csF p).length)
-              (idx := BagEncoding.idxOf u.1 (gsF p)) (by omega)
+              (idx := BagEncoding.idxOf u.1 (gsF p)) (by wr_omega)
             have hpre : List.replicate (BagEncoding.idxOf u.1 (gsF p)) true <+:
                 BagEncoding.combStep ((B.children p).map fun s => B.buildBagTree (D.k - B.rooting.depth s) s).length
                   (BagEncoding.idxOf u.1 (gsF p)) := by
@@ -1182,21 +1182,21 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
                 (BagEncoding.combStep ((B.children p).map fun s => B.buildBagTree (D.k - B.rooting.depth s) s).length
                   (BagEncoding.idxOf u.1 (gsF p))).length := by
               rw [hml, hcs_eq]; simp
-            exact BagEncoding.buildComb_path_glue k lv le _ (by rw [hml]; omega) _ hlt_len hpre
+            exact BagEncoding.buildComb_path_glue k lv le _ (by rw [hml]; wr_omega) _ hlt_len hpre
           rw [hlab_tree]
           have hlab_val : stF.tLabel.getD u.1 0 = (codeGlue k lv le).1 := hg_spec.2.2.2.1
           refine ⟨by rw [hget_tl, hlab_val]; exact (codeGlue k lv le).2, ?_⟩
           congr 1; apply Fin.ext; exact (hget_tl.trans hlab_val).symm
   -- Prove `left_le`, `left_iff`, `left_pos` and `right_le`, `right_iff`, `right_pos`
   have hleft_all : ∀ u : Fin nT,
-      let l := tLeftF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; omega)]; exact u.2)
+      let l := tLeftF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; wr_omega)]; exact u.2)
       l ≤ nT ∧
       (l < nT ↔ B.tree.ValidPos (pos u ++ [false])) ∧
       (∀ hl : l < nT, pos ⟨l, hl⟩ = pos u ++ [false]) := by
     intro u
-    have hget_l : tLeftF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; omega)]; exact u.2) =
+    have hget_l : tLeftF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; wr_omega)]; exact u.2) =
         if stF.tLeft.getD u.1 0 = maxNodes then nT else stF.tLeft.getD u.1 0 :=
-      getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; omega) u.2
+      getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; wr_omega) u.2
     dsimp only; rw [hget_l]
     by_cases h1 : u.1 < D.k
     · let t : Fin D.k := ⟨u.1, h1⟩
@@ -1218,14 +1218,14 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         obtain ⟨hhead, _, _⟩ := hch
         have hnode_lt : itemNode item < nT := by
           cases item with
-          | vert v => have := hinvC.vertNode_range v (hall_vis v); dsimp only [itemNode]; omega
-          | edge e => have := e.2; dsimp only [itemNode]; omega
+          | vert v => have := hinvC.vertNode_range v (hall_vis v); dsimp only [itemNode]; wr_omega
+          | edge e => have := e.2; dsimp only [itemNode]; wr_omega
         have hne_max : stF.tLeft.getD u.1 0 ≠ maxNodes := by
-          change stF.tLeft.getD t.1 0 ≠ maxNodes; rw [hhead]; omega
+          change stF.tLeft.getD t.1 0 ≠ maxNodes; rw [hhead]; wr_omega
         rw [if_neg hne_max]
         have hhead' : stF.tLeft.getD u.1 0 = itemNode item := hhead
         rw [hhead']
-        refine ⟨by omega, ⟨fun _ => ?_, fun _ => hnode_lt⟩, fun _ => ?_⟩
+        refine ⟨by wr_omega, ⟨fun _ => ?_, fun _ => hnode_lt⟩, fun _ => ?_⟩
         · rw [← validPos_subtreeAt, B.subtreeAt_bagPos t, B.buildBagTree_unfold t, hat]
           simp [BagEncoding.attachChain]
         · cases item with
@@ -1247,14 +1247,14 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
             item ∈ B.attach t ∧ itemNode item = u.1 ∧
             pos u = B.bagPos t ++ false :: List.replicate (BagEncoding.idxOf item (B.attach t)) false := by
           by_cases hv : u.1 < D.k + L.graph.n
-          · let v := (hvn_surj u.1 (by omega) hv).choose
-            have hvu : stC.vertNode.getD v.1 0 = u.1 := (hvn_surj u.1 (by omega) hv).choose_spec
+          · let v := (hvn_surj u.1 (by wr_omega) hv).choose
+            have hvu : stC.vertNode.getD v.1 0 = u.1 := (hvn_surj u.1 (by wr_omega) hv).choose_spec
             exact ⟨B.birth v, .vert v, (B.attach_vert_iff _ _).mpr rfl, hvu, hpos_vert' v hvu.symm⟩
-          · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by omega⟩
-            have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; omega
+          · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by wr_omega⟩
+            have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; wr_omega
             exact ⟨B.owner e, .edge e, (B.attach_edge_iff _ _).mpr rfl, heu, hpos_edge' e heu.symm⟩
         obtain ⟨t, item, hmem, hnode_eq, hpu⟩ := hex_item
-        set idx := BagEncoding.idxOf item (B.attach t)
+        wr_set idx := BagEncoding.idxOf item (B.attach t)
         have hidx_lt : idx < (B.attach t).length := BagEncoding.idxOf_lt hmem
         have hget_item : (B.attach t)[idx]'hidx_lt = item := BagEncoding.getElem_idxOf hmem
         have hch := hattach_chain t
@@ -1262,13 +1262,13 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         simp only [List.getElem_map, hget_item, hnode_eq] at hch_i
         by_cases hnext : idx + 1 < (B.attach t).length
         · have hnext_eq := hch_i.1 (by simp [hnext])
-          set item' := (B.attach t)[idx + 1]'hnext
+          wr_set item' := (B.attach t)[idx + 1]'hnext
           have hnode'_lt : itemNode item' < nT := by
             cases item' with
-            | vert v => have := hinvC.vertNode_range v (hall_vis v); dsimp only [itemNode]; omega
-            | edge e => have := e.2; dsimp only [itemNode]; omega
-          rw [hnext_eq, if_neg (by omega)]
-          refine ⟨by omega, ⟨fun _ => ?_, fun _ => hnode'_lt⟩, fun _ => ?_⟩
+            | vert v => have := hinvC.vertNode_range v (hall_vis v); dsimp only [itemNode]; wr_omega
+            | edge e => have := e.2; dsimp only [itemNode]; wr_omega
+          rw [hnext_eq, if_neg (by wr_omega)]
+          refine ⟨by wr_omega, ⟨fun _ => ?_, fun _ => hnode'_lt⟩, fun _ => ?_⟩
           · rw [hpu, List.append_assoc, ← validPos_subtreeAt, B.subtreeAt_bagPos t, B.buildBagTree_unfold t]
             simp only [List.cons_append, BTree.validPos_node_false, B.attachChain_validPos_iff]
             exact ⟨idx + 1, hnext, by simp [List.replicate_succ']⟩
@@ -1288,48 +1288,48 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
               have hot := (B.attach_edge_iff t e).mp hmem''
               rw [hpu, List.append_assoc]
               simpa [item', hitem', itemNode, BagEncoding.edgePos, hot, hidx'', List.replicate_succ'] using hpos_edge e
-        · have hlast_eq := hch_i.2 (by simp; omega)
+        · have hlast_eq := hch_i.2 (by simp; wr_omega)
           rw [hlast_eq, if_pos rfl]
-          refine ⟨le_rfl, ⟨fun h => by omega, fun hv => ?_⟩, fun h => by omega⟩
+          refine ⟨le_rfl, ⟨fun h => by wr_omega, fun hv => ?_⟩, fun h => by wr_omega⟩
           rw [hpu, List.append_assoc, ← validPos_subtreeAt, B.subtreeAt_bagPos t, B.buildBagTree_unfold t] at hv
           simp only [List.cons_append, BTree.validPos_node_false, B.attachChain_validPos_iff] at hv
           obtain ⟨j, hj, heq⟩ := hv
-          have := congrArg List.length heq; simp at this; omega
+          have := congrArg List.length heq; simp at this; wr_omega
       · -- Glue node!
-        have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; omega) u.2
-        set p := hp.choose
+        have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; wr_omega) u.2
+        wr_set p := hp.choose
         have hmem : u.1 ∈ gsF p := hp.choose_spec
-        set j := BagEncoding.idxOf u.1 (gsF p)
+        wr_set j := BagEncoding.idxOf u.1 (gsF p)
         have hj : j < (gsF p).length := BagEncoding.idxOf_lt hmem
         have hget_g : (gsF p)[j]'hj = u.1 := BagEncoding.getElem_idxOf hmem
         have hch := hinvF.comb_chain p
         have hg_spec := isCombChain_getElem hch hj
         have hcl_len : (gsF p).length = (csF p).length - 1 := isCombChain_length hch
         rw [hget_g] at hg_spec
-        have hjc : j < (csF p).length := by omega
-        set c := (csF p)[j]'hjc
+        have hjc : j < (csF p).length := by wr_omega
+        wr_set c := (csF p)[j]'hjc
         have hl_eq : stF.tLeft.getD u.1 0 = c.1 := hg_spec.2.2.2.2.1
-        rw [hl_eq, if_neg (by have := c.2; omega)]
+        rw [hl_eq, if_neg (by have := c.2; wr_omega)]
         have hpu : pos u = B.bagPos p ++ true :: List.replicate j true := hpos_glue' p j hj hget_g.symm
         have hc_mem : c ∈ B.children p := List.getElem_mem hjc
         have ⟨hcr, hcp⟩ := (B.children_mem_iff p c).mp hc_mem
         have hstep_c : B.bagPos c = pos u ++ [false] := by
           rw [B.bagPos_step hcr, hcp, BagEncoding.idxOf_getElem (B.children_nodup p) hjc,
-            BagEncoding.combStep_eq_lt (by omega : j + 1 < (csF p).length), hpu]
+            BagEncoding.combStep_eq_lt (by wr_omega : j + 1 < (csF p).length), hpu]
           simp [List.append_assoc]
-        refine ⟨by have := c.2; omega, ⟨fun _ => ?_, fun _ => by have := c.2; omega⟩, fun _ => ?_⟩
+        refine ⟨by have := c.2; wr_omega, ⟨fun _ => ?_, fun _ => by have := c.2; wr_omega⟩, fun _ => ?_⟩
         · rw [← hstep_c]
           exact BTree.validPos_of_labelAt?_eq_some (B.labelAt?_bagPos c)
         · rw [← hstep_c]; exact hpos_bag c
   have hright_all : ∀ u : Fin nT,
-      let r := tRightF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tRight]; omega)]; exact u.2)
+      let r := tRightF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tRight]; wr_omega)]; exact u.2)
       r ≤ nT ∧
       (r < nT ↔ B.tree.ValidPos (pos u ++ [true])) ∧
       (∀ hr : r < nT, pos ⟨r, hr⟩ = pos u ++ [true]) := by
     intro u
-    have hget_r : tRightF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tRight]; omega)]; exact u.2) =
+    have hget_r : tRightF[u.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tRight]; wr_omega)]; exact u.2) =
         if stF.tRight.getD u.1 0 = maxNodes then nT else stF.tRight.getD u.1 0 :=
-      getElem_fixSentinelList stF.tRight (by rw [hinvF.len_tRight]; omega) u.2
+      getElem_fixSentinelList stF.tRight (by rw [hinvF.len_tRight]; wr_omega) u.2
     dsimp only; rw [hget_r]
     by_cases h1 : u.1 < D.k
     · let t : Fin D.k := ⟨u.1, h1⟩
@@ -1342,7 +1342,7 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         rw [hcs] at hch
         change stF.tRight.getD u.1 0 = maxNodes ∧ gsF t = [] at hch
         rw [hch.1, if_pos rfl]
-        refine ⟨le_rfl, ⟨fun h => by omega, fun hv => ?_⟩, fun h => by omega⟩
+        refine ⟨le_rfl, ⟨fun h => by wr_omega, fun hv => ?_⟩, fun h => by wr_omega⟩
         rw [← validPos_subtreeAt, B.subtreeAt_bagPos t, B.buildBagTree_unfold t] at hv
         change (BagEncoding.buildComb k lv le ((csF t).map _)).ValidPos [] at hv
         rw [hcs] at hv
@@ -1353,14 +1353,14 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         | nil =>
           rw [hcs] at hch
           have hr_eq : stF.tRight.getD u.1 0 = c.1 := hch.1
-          rw [hr_eq, if_neg (by have := c.2; omega)]
+          rw [hr_eq, if_neg (by have := c.2; wr_omega)]
           have hc_mem : c ∈ B.children t := by change c ∈ csF t; rw [hcs]; exact List.mem_cons_self ..
           have ⟨hcr, hct⟩ := (B.children_mem_iff t c).mp hc_mem
           have hstep_c : B.bagPos c = B.bagPos t ++ [true] := by
             rw [B.bagPos_step hcr, hct]
             change B.bagPos t ++ [true] ++ BagEncoding.combStep (csF t).length (BagEncoding.idxOf c (csF t)) = _
             rw [hcs]; simp [BagEncoding.combStep]
-          refine ⟨by have := c.2; omega, ⟨fun _ => ?_, fun _ => by have := c.2; omega⟩, fun _ => ?_⟩
+          refine ⟨by have := c.2; wr_omega, ⟨fun _ => ?_, fun _ => by have := c.2; wr_omega⟩, fun _ => ?_⟩
           · rw [← hstep_c]; exact BTree.validPos_of_labelAt?_eq_some (B.labelAt?_bagPos c)
           · rw [← hstep_c]; exact hpos_bag c
         | cons c₂ rest' =>
@@ -1368,24 +1368,24 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
           obtain ⟨g, gs', hge, hhead, _, _, _, _, _, _⟩ := hch
           have hg_lt : g < nT := (hinvF.gs_range t g (by change g ∈ gsF t; rw [hge]; exact List.mem_cons_self ..)).2
           have hr_eq : stF.tRight.getD u.1 0 = g := hhead
-          rw [hr_eq, if_neg (by omega)]
+          rw [hr_eq, if_neg (by wr_omega)]
           have hpos_g : pos ⟨g, hg_lt⟩ = B.bagPos t ++ [true] := by
             have h0 : 0 < (gsF t).length := by rw [hge]; simp
             have hge0 : (gsF t)[0]'h0 = g := by simp [hge]
             exact hpos_glue' t 0 h0 hge0.symm
-          refine ⟨by omega, ⟨fun _ => ?_, fun _ => hg_lt⟩, fun _ => hpos_g⟩
+          refine ⟨by wr_omega, ⟨fun _ => ?_, fun _ => hg_lt⟩, fun _ => hpos_g⟩
           rw [← hpos_g]
           obtain ⟨_, hlab⟩ := hlabel_eq ⟨g, hg_lt⟩
           exact BTree.validPos_of_labelAt?_eq_some hlab
     · by_cases h2 : u.1 < D.k + L.graph.n + L.graph.m
       · -- Attachment node: right child is always empty!
         have hr_max : stF.tRight.getD u.1 0 = maxNodes :=
-          hinvF.tRight_attach u.1 (by omega) (by simp [stF0, hnxtE]; omega)
+          hinvF.tRight_attach u.1 (by wr_omega) (by simp [stF0, hnxtE]; wr_omega)
         rw [hr_max, if_pos rfl]
-        refine ⟨le_rfl, ⟨fun h => by omega, fun hv => ?_⟩, fun h => by omega⟩
+        refine ⟨le_rfl, ⟨fun h => by wr_omega, fun hv => ?_⟩, fun h => by wr_omega⟩
         by_cases h2' : u.1 < D.k + L.graph.n
-        · let v := (hvn_surj u.1 (by omega) h2').choose
-          have hvu := (hvn_surj u.1 (by omega) h2').choose_spec
+        · let v := (hvn_surj u.1 (by wr_omega) h2').choose
+          have hvu := (hvn_surj u.1 (by wr_omega) h2').choose_spec
           have hpu : pos u = B.vertPos v := hpos_vert' v hvu.symm
           rw [hpu, BagEncoding.vertPos, List.append_assoc, ← validPos_subtreeAt,
             B.subtreeAt_bagPos, B.buildBagTree_unfold] at hv
@@ -1393,8 +1393,8 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
           obtain ⟨i, _, heq⟩ := hv
           have hmem_t : true ∈ List.replicate i false := by rw [← heq]; simp
           simp at hmem_t
-        · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by omega⟩
-          have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; omega
+        · let e : Fin L.graph.m := ⟨u.1 - (D.k + L.graph.n), by wr_omega⟩
+          have heu : D.k + L.graph.n + e.1 = u.1 := by simp [e]; wr_omega
           have hpu : pos u = B.edgePos e := hpos_edge' e heu.symm
           rw [hpu, BagEncoding.edgePos, List.append_assoc, ← validPos_subtreeAt,
             B.subtreeAt_bagPos, B.buildBagTree_unfold] at hv
@@ -1403,10 +1403,10 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
           have hmem_t : true ∈ List.replicate i false := by rw [← heq]; simp
           simp at hmem_t
       · -- Glue node!
-        have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; omega) u.2
-        set p := hp.choose
+        have hp := hinvF.glues_cover u.1 (by simp [stF0, hnxtE]; wr_omega) u.2
+        wr_set p := hp.choose
         have hmem : u.1 ∈ gsF p := hp.choose_spec
-        set j := BagEncoding.idxOf u.1 (gsF p)
+        wr_set j := BagEncoding.idxOf u.1 (gsF p)
         have hj : j < (gsF p).length := BagEncoding.idxOf_lt hmem
         have hget_g : (gsF p)[j]'hj = u.1 := BagEncoding.getElem_idxOf hmem
         have hch := hinvF.comb_chain p
@@ -1417,28 +1417,28 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         by_cases hj1 : j + 1 < (gsF p).length
         · have hr_eq : stF.tRight.getD u.1 0 = (gsF p)[j + 1]'hj1 := hg_spec.2.2.2.2.2.1 hj1
           have hg1_lt : (gsF p)[j + 1]'hj1 < nT := (hinvF.gs_range p _ (List.getElem_mem hj1)).2
-          rw [hr_eq, if_neg (by omega)]
+          rw [hr_eq, if_neg (by wr_omega)]
           have hpos_g1 : pos ⟨(gsF p)[j + 1]'hj1, hg1_lt⟩ = pos u ++ [true] := by
             rw [hpos_glue p (j + 1) hj1, hpu, List.append_assoc, List.cons_append, List.replicate_succ']
-          refine ⟨by omega, ⟨fun _ => ?_, fun _ => hg1_lt⟩, fun _ => hpos_g1⟩
+          refine ⟨by wr_omega, ⟨fun _ => ?_, fun _ => hg1_lt⟩, fun _ => hpos_g1⟩
           rw [← hpos_g1]
           obtain ⟨_, hlab⟩ := hlabel_eq ⟨(gsF p)[j + 1]'hj1, hg1_lt⟩
           exact BTree.validPos_of_labelAt?_eq_some hlab
-        · have hlast : j + 1 = (gsF p).length := by omega
-          have hcl_pos : 0 < (csF p).length := by omega
-          have hlast_idx : (csF p).length - 1 < (csF p).length := by omega
-          set c := (csF p)[(csF p).length - 1]'hlast_idx
+        · have hlast : j + 1 = (gsF p).length := by wr_omega
+          have hcl_pos : 0 < (csF p).length := by wr_omega
+          have hlast_idx : (csF p).length - 1 < (csF p).length := by wr_omega
+          wr_set c := (csF p)[(csF p).length - 1]'hlast_idx
           have hr_eq : stF.tRight.getD u.1 0 = c.1 := hg_spec.2.2.2.2.2.2 hlast
-          rw [hr_eq, if_neg (by have := c.2; omega)]
+          rw [hr_eq, if_neg (by have := c.2; wr_omega)]
           have hc_mem : c ∈ B.children p := List.getElem_mem hlast_idx
           have ⟨hcr, hcp⟩ := (B.children_mem_iff p c).mp hc_mem
           have hstep_c : B.bagPos c = pos u ++ [true] := by
             rw [B.bagPos_step hcr, hcp, BagEncoding.idxOf_getElem (B.children_nodup p) hlast_idx,
               BagEncoding.combStep_eq_last hcl_pos, hpu, List.append_assoc]
             have hrep : List.replicate ((csF p).length - 1) true = List.replicate j true ++ [true] := by
-              rw [← List.replicate_succ']; congr 1; omega
+              rw [← List.replicate_succ']; congr 1; wr_omega
             rw [hrep]; simp [List.append_assoc]
-          refine ⟨by have := c.2; omega, ⟨fun _ => ?_, fun _ => by have := c.2; omega⟩, fun _ => ?_⟩
+          refine ⟨by have := c.2; wr_omega, ⟨fun _ => ?_, fun _ => by have := c.2; wr_omega⟩, fun _ => ?_⟩
           · rw [← hstep_c]; exact BTree.validPos_of_labelAt?_eq_some (B.labelAt?_bagPos c)
           · rw [← hstep_c]; exact hpos_bag c
   -- Prove `pos_inj` using label class disjointness + `bagPos_inj`/`vertPos_inj`/`edgePos_inj` + left child of glue!
@@ -1456,174 +1456,174 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
       have hp1 : pos u₁ = B.bagPos ⟨u₁.1, ha1⟩ := hpos_bag' ⟨u₁.1, ha1⟩ rfl
       rw [hp1, B.labelAt?_bagPos] at hlab_eq
       by_cases hb2 : u₂.1 < D.k + L.graph.n
-      · let v := (hvn_surj u₂.1 (by omega) hb2).choose
-        have hvu := (hvn_surj u₂.1 (by omega) hb2).choose_spec
+      · let v := (hvn_surj u₂.1 (by wr_omega) hb2).choose
+        have hvu := (hvn_surj u₂.1 (by wr_omega) hb2).choose_spec
         have hp2 : pos u₂ = B.vertPos v := hpos_vert' v hvu.symm
         rw [hp2, B.labelAt?_vertPos] at hlab_eq
         have := Option.some.inj hlab_eq
         have h := congrArg (isBagCode k lv le) this; simp [BagEncoding.itemCode] at h
       · by_cases hc2 : u₂.1 < D.k + L.graph.n + L.graph.m
-        · let e : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by omega⟩
-          have hp2 : pos u₂ = B.edgePos e := hpos_edge' e (by simp [e]; omega)
+        · let e : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp2 : pos u₂ = B.edgePos e := hpos_edge' e (by simp [e]; wr_omega)
           rw [hp2, B.labelAt?_edgePos] at hlab_eq
           have := Option.some.inj hlab_eq
           have h := congrArg (isBagCode k lv le) this; simp [BagEncoding.itemCode] at h
-        · have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; omega) u₂.2
+        · have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; wr_omega) u₂.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab2] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
           simp only [codeBag] at hval
-          have := packTernary_lt (B.bagState ⟨u₁.1, ha1⟩); omega
+          have := packTernary_lt (B.bagState ⟨u₁.1, ha1⟩); wr_omega
     · exfalso
       have hp2 : pos u₂ = B.bagPos ⟨u₂.1, ha2⟩ := hpos_bag' ⟨u₂.1, ha2⟩ rfl
       rw [hp2, B.labelAt?_bagPos] at hlab_eq
       by_cases hb1 : u₁.1 < D.k + L.graph.n
-      · let v := (hvn_surj u₁.1 (by omega) hb1).choose
-        have hvu := (hvn_surj u₁.1 (by omega) hb1).choose_spec
+      · let v := (hvn_surj u₁.1 (by wr_omega) hb1).choose
+        have hvu := (hvn_surj u₁.1 (by wr_omega) hb1).choose_spec
         have hp1 : pos u₁ = B.vertPos v := hpos_vert' v hvu.symm
         rw [hp1, B.labelAt?_vertPos] at hlab_eq
         have := Option.some.inj hlab_eq
         have h := congrArg (isBagCode k lv le) this; simp [BagEncoding.itemCode] at h
       · by_cases hc1 : u₁.1 < D.k + L.graph.n + L.graph.m
-        · let e : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by omega⟩
-          have hp1 : pos u₁ = B.edgePos e := hpos_edge' e (by simp [e]; omega)
+        · let e : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp1 : pos u₁ = B.edgePos e := hpos_edge' e (by simp [e]; wr_omega)
           rw [hp1, B.labelAt?_edgePos] at hlab_eq
           have := Option.some.inj hlab_eq
           have h := congrArg (isBagCode k lv le) this; simp [BagEncoding.itemCode] at h
-        · have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; omega) u₁.2
+        · have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; wr_omega) u₁.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab1] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
           simp only [codeBag] at hval
-          have := packTernary_lt (B.bagState ⟨u₂.1, ha2⟩); omega
+          have := packTernary_lt (B.bagState ⟨u₂.1, ha2⟩); wr_omega
     · by_cases hb1 : u₁.1 < D.k + L.graph.n <;> by_cases hb2 : u₂.1 < D.k + L.graph.n
-      · let v₁ := (hvn_surj u₁.1 (by omega) hb1).choose
-        let v₂ := (hvn_surj u₂.1 (by omega) hb2).choose
-        have hv1 : stC.vertNode.getD v₁.1 0 = u₁.1 := (hvn_surj u₁.1 (by omega) hb1).choose_spec
-        have hv2 : stC.vertNode.getD v₂.1 0 = u₂.1 := (hvn_surj u₂.1 (by omega) hb2).choose_spec
+      · let v₁ := (hvn_surj u₁.1 (by wr_omega) hb1).choose
+        let v₂ := (hvn_surj u₂.1 (by wr_omega) hb2).choose
+        have hv1 : stC.vertNode.getD v₁.1 0 = u₁.1 := (hvn_surj u₁.1 (by wr_omega) hb1).choose_spec
+        have hv2 : stC.vertNode.getD v₂.1 0 = u₂.1 := (hvn_surj u₂.1 (by wr_omega) hb2).choose_spec
         have hp1 : pos u₁ = B.vertPos v₁ := hpos_vert' v₁ hv1.symm
         have hp2 : pos u₂ = B.vertPos v₂ := hpos_vert' v₂ hv2.symm
         have hveq : v₁ = v₂ := B.vertPos_inj (hp1.symm.trans (heq.trans hp2))
         exact Fin.ext (hv1.symm.trans (by rw [hveq]; exact hv2))
       · exfalso
-        let v₁ := (hvn_surj u₁.1 (by omega) hb1).choose
-        have hv1 := (hvn_surj u₁.1 (by omega) hb1).choose_spec
+        let v₁ := (hvn_surj u₁.1 (by wr_omega) hb1).choose
+        have hv1 := (hvn_surj u₁.1 (by wr_omega) hb1).choose_spec
         have hp1 : pos u₁ = B.vertPos v₁ := hpos_vert' v₁ hv1.symm
         rw [hp1, B.labelAt?_vertPos] at hlab_eq
         by_cases hc2 : u₂.1 < D.k + L.graph.n + L.graph.m
-        · let e : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by omega⟩
-          have hp2 : pos u₂ = B.edgePos e := hpos_edge' e (by simp [e]; omega)
+        · let e : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp2 : pos u₂ = B.edgePos e := hpos_edge' e (by simp [e]; wr_omega)
           rw [hp2, B.labelAt?_edgePos] at hlab_eq
           have := Option.some.inj hlab_eq
           have h := congrArg (isVertCode k lv le) this; simp [BagEncoding.itemCode] at h
-        · have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; omega) u₂.2
+        · have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; wr_omega) u₂.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab2] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
-          simp [BagEncoding.itemCode, codeVert] at hval; omega
+          simp [BagEncoding.itemCode, codeVert] at hval; wr_omega
       · exfalso
-        let v₂ := (hvn_surj u₂.1 (by omega) hb2).choose
-        have hv2 := (hvn_surj u₂.1 (by omega) hb2).choose_spec
+        let v₂ := (hvn_surj u₂.1 (by wr_omega) hb2).choose
+        have hv2 := (hvn_surj u₂.1 (by wr_omega) hb2).choose_spec
         have hp2 : pos u₂ = B.vertPos v₂ := hpos_vert' v₂ hv2.symm
         rw [hp2, B.labelAt?_vertPos] at hlab_eq
         by_cases hc1 : u₁.1 < D.k + L.graph.n + L.graph.m
-        · let e : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by omega⟩
-          have hp1 : pos u₁ = B.edgePos e := hpos_edge' e (by simp [e]; omega)
+        · let e : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp1 : pos u₁ = B.edgePos e := hpos_edge' e (by simp [e]; wr_omega)
           rw [hp1, B.labelAt?_edgePos] at hlab_eq
           have := Option.some.inj hlab_eq
           have h := congrArg (isVertCode k lv le) this; simp [BagEncoding.itemCode] at h
-        · have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; omega) u₁.2
+        · have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; wr_omega) u₁.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab1] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
-          simp [BagEncoding.itemCode, codeVert] at hval; omega
+          simp [BagEncoding.itemCode, codeVert] at hval; wr_omega
       · by_cases hc1 : u₁.1 < D.k + L.graph.n + L.graph.m <;> by_cases hc2 : u₂.1 < D.k + L.graph.n + L.graph.m
-        · let e₁ : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by omega⟩
-          let e₂ : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by omega⟩
-          have hp1 : pos u₁ = B.edgePos e₁ := hpos_edge' e₁ (by simp [e₁]; omega)
-          have hp2 : pos u₂ = B.edgePos e₂ := hpos_edge' e₂ (by simp [e₂]; omega)
+        · let e₁ : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by wr_omega⟩
+          let e₂ : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp1 : pos u₁ = B.edgePos e₁ := hpos_edge' e₁ (by simp [e₁]; wr_omega)
+          have hp2 : pos u₂ = B.edgePos e₂ := hpos_edge' e₂ (by simp [e₂]; wr_omega)
           have he_eq := B.edgePos_inj (hp1.symm.trans (heq.trans hp2))
-          have := congrArg Fin.val he_eq; simp [e₁, e₂] at this; exact Fin.ext (by omega)
+          have := congrArg Fin.val he_eq; simp [e₁, e₂] at this; exact Fin.ext (by wr_omega)
         · exfalso
-          let e₁ : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by omega⟩
-          have hp1 : pos u₁ = B.edgePos e₁ := hpos_edge' e₁ (by simp [e₁]; omega)
+          let e₁ : Fin L.graph.m := ⟨u₁.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp1 : pos u₁ = B.edgePos e₁ := hpos_edge' e₁ (by simp [e₁]; wr_omega)
           rw [hp1, B.labelAt?_edgePos] at hlab_eq
-          have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; omega) u₂.2
+          have hp_g := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; wr_omega) u₂.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv2 : tLabelF[u₂.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab2] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
-          simp [BagEncoding.itemCode, codeEdge] at hval; omega
+          simp [BagEncoding.itemCode, codeEdge] at hval; wr_omega
         · exfalso
-          let e₂ : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by omega⟩
-          have hp2 : pos u₂ = B.edgePos e₂ := hpos_edge' e₂ (by simp [e₂]; omega)
+          let e₂ : Fin L.graph.m := ⟨u₂.1 - (D.k + L.graph.n), by wr_omega⟩
+          have hp2 : pos u₂ = B.edgePos e₂ := hpos_edge' e₂ (by simp [e₂]; wr_omega)
           rw [hp2, B.labelAt?_edgePos] at hlab_eq
-          have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; omega) u₁.2
+          have hp_g := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; wr_omega) u₁.2
           have hgl := isCombChain_getElem (hinvF.comb_chain hp_g.choose) (BagEncoding.idxOf_lt hp_g.choose_spec)
           rw [BagEncoding.getElem_idxOf hp_g.choose_spec] at hgl
-          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; omega) = 3 ^ (k + 1) := by
+          have hv1 : tLabelF[u₁.1]'(by simp [tLabelF, hinvF.len_tLabel]; wr_omega) = 3 ^ (k + 1) := by
             simp only [tLabelF, List.getElem_take]
-            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; omega)]
+            rw [← List.getD_eq_getElem stF.tLabel 0 (by rw [hinvF.len_tLabel]; wr_omega)]
             exact hgl.2.2.2.1
           rw [hlab1] at hlab_eq
           have hval := congrArg Fin.val (Option.some.inj hlab_eq)
-          simp [BagEncoding.itemCode, codeEdge] at hval; omega
+          simp [BagEncoding.itemCode, codeEdge] at hval; wr_omega
         · -- Both glue nodes! Compare their left children (which are distinct bag positions!).
-          have hp1 := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; omega) u₁.2
-          have hp2 := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; omega) u₂.2
-          set p₁ := hp1.choose; set p₂ := hp2.choose
+          have hp1 := hinvF.glues_cover u₁.1 (by simp [stF0, hnxtE]; wr_omega) u₁.2
+          have hp2 := hinvF.glues_cover u₂.1 (by simp [stF0, hnxtE]; wr_omega) u₂.2
+          wr_set p₁ := hp1.choose; wr_set p₂ := hp2.choose
           have hmem1 : u₁.1 ∈ gsF p₁ := hp1.choose_spec
           have hmem2 : u₂.1 ∈ gsF p₂ := hp2.choose_spec
-          set j₁ := BagEncoding.idxOf u₁.1 (gsF p₁); set j₂ := BagEncoding.idxOf u₂.1 (gsF p₂)
+          wr_set j₁ := BagEncoding.idxOf u₁.1 (gsF p₁); wr_set j₂ := BagEncoding.idxOf u₂.1 (gsF p₂)
           have hj1 : j₁ < (gsF p₁).length := BagEncoding.idxOf_lt hmem1
           have hj2 : j₂ < (gsF p₂).length := BagEncoding.idxOf_lt hmem2
           have hlen1 : (gsF p₁).length = (csF p₁).length - 1 := isCombChain_length (hinvF.comb_chain p₁)
           have hlen2 : (gsF p₂).length = (csF p₂).length - 1 := isCombChain_length (hinvF.comb_chain p₂)
-          have hj1c : j₁ < (csF p₁).length := by omega
-          have hj2c : j₂ < (csF p₂).length := by omega
-          set c₁ := (csF p₁)[j₁]'hj1c; set c₂ := (csF p₂)[j₂]'hj2c
+          have hj1c : j₁ < (csF p₁).length := by wr_omega
+          have hj2c : j₂ < (csF p₂).length := by wr_omega
+          wr_set c₁ := (csF p₁)[j₁]'hj1c; wr_set c₂ := (csF p₂)[j₂]'hj2c
           have hleft_g1 : pos u₁ ++ [false] = B.bagPos c₁ := by
             have hgl := isCombChain_getElem (hinvF.comb_chain p₁) hj1
             rw [BagEncoding.getElem_idxOf hmem1] at hgl
             have hl1 := (hleft_all u₁).2.2
-            have hget_l1 : tLeftF[u₁.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; omega)]; exact u₁.2) = c₁.1 := by
-              rw [getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; omega) u₁.2, hgl.2.2.2.2.1,
-                if_neg (by have := c₁.2; omega)]
-            have hpos_l1 := hl1 (by rw [hget_l1]; have := c₁.2; omega)
+            have hget_l1 : tLeftF[u₁.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; wr_omega)]; exact u₁.2) = c₁.1 := by
+              rw [getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; wr_omega) u₁.2, hgl.2.2.2.2.1,
+                if_neg (by have := c₁.2; wr_omega)]
+            have hpos_l1 := hl1 (by rw [hget_l1]; have := c₁.2; wr_omega)
             rw [← hpos_l1]
             exact hpos_bag' c₁ hget_l1
           have hleft_g2 : pos u₂ ++ [false] = B.bagPos c₂ := by
             have hgl := isCombChain_getElem (hinvF.comb_chain p₂) hj2
             rw [BagEncoding.getElem_idxOf hmem2] at hgl
             have hl2 := (hleft_all u₂).2.2
-            have hget_l2 : tLeftF[u₂.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; omega)]; exact u₂.2) = c₂.1 := by
-              rw [getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; omega) u₂.2, hgl.2.2.2.2.1,
-                if_neg (by have := c₂.2; omega)]
-            have hpos_l2 := hl2 (by rw [hget_l2]; have := c₂.2; omega)
+            have hget_l2 : tLeftF[u₂.1]'(by rw [length_fixSentinelList _ (by rw [hinvF.len_tLeft]; wr_omega)]; exact u₂.2) = c₂.1 := by
+              rw [getElem_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; wr_omega) u₂.2, hgl.2.2.2.2.1,
+                if_neg (by have := c₂.2; wr_omega)]
+            have hpos_l2 := hl2 (by rw [hget_l2]; have := c₂.2; wr_omega)
             rw [← hpos_l2]
             exact hpos_bag' c₂ hget_l2
           have hc_eq : c₁ = c₂ := B.bagPos_inj (hleft_g1.symm.trans (by rw [heq, hleft_g2]))
@@ -1648,10 +1648,10 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
   have hpos_surj : ∀ p, B.tree.ValidPos p → ∃ u : Fin nT, pos u = p := by
     intro p hp
     rcases B.tree_validPos_classify hp with ⟨t, rfl⟩ | hglue | ⟨t, i, hi, rfl⟩
-    · exact ⟨⟨t.1, by omega⟩, hpos_bag t⟩
+    · exact ⟨⟨t.1, by wr_omega⟩, hpos_bag t⟩
     · obtain ⟨q, j, hj, rfl⟩ := glue_validPos_structure B hglue
       have hlen : (gsF q).length = (csF q).length - 1 := isCombChain_length (hinvF.comb_chain q)
-      have hjg : j < (gsF q).length := by change j + 1 < (csF q).length at hj; omega
+      have hjg : j < (gsF q).length := by change j + 1 < (csF q).length at hj; wr_omega
       have hg_lt : (gsF q)[j]'hjg < nT := (hinvF.gs_range q _ (List.getElem_mem hjg)).2
       exact ⟨⟨(gsF q)[j]'hjg, hg_lt⟩, hpos_glue q j hjg⟩
     · have hidx := BagEncoding.idxOf_getElem (B.attach_nodup t) hi
@@ -1660,21 +1660,21 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
         have hmem : AttachItem.vert v ∈ B.attach t := hitem ▸ List.getElem_mem hi
         have hbt : B.birth v = t := (B.attach_vert_iff t v).mp hmem
         have hv_lt : stC.vertNode.getD v.1 0 < nT := by
-          have := hinvC.vertNode_range v (hall_vis v); omega
+          have := hinvC.vertNode_range v (hall_vis v); wr_omega
         refine ⟨⟨stC.vertNode.getD v.1 0, hv_lt⟩, ?_⟩
         rw [hpos_vert v, BagEncoding.vertPos, hbt, ← hitem, hidx]
       | edge e =>
         have hmem : AttachItem.edge e ∈ B.attach t := hitem ▸ List.getElem_mem hi
         have hot : B.owner e = t := (B.attach_edge_iff t e).mp hmem
-        have he_lt : D.k + L.graph.n + e.1 < nT := by have := e.2; omega
+        have he_lt : D.k + L.graph.n + e.1 < nT := by have := e.2; wr_omega
         refine ⟨⟨D.k + L.graph.n + e.1, he_lt⟩, ?_⟩
         rw [hpos_edge e, BagEncoding.edgePos, hot, ← hitem, hidx]
   -- Assemble `AT : IsArrayTreeOf`!
   let AT : IsArrayTreeOf (treeAlphabetSize k lv le) nT tLabelF tLeftF tRightF B.tree :=
     { pos_N := hnT_pos
-      len_label := by simp [tLabelF, hinvF.len_tLabel]; omega
-      len_left := length_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; omega) maxNodes nT
-      len_right := length_fixSentinelList stF.tRight (by rw [hinvF.len_tRight]; omega) maxNodes nT
+      len_label := by simp [tLabelF, hinvF.len_tLabel]; wr_omega
+      len_left := length_fixSentinelList stF.tLeft (by rw [hinvF.len_tLeft]; wr_omega) maxNodes nT
+      len_right := length_fixSentinelList stF.tRight (by rw [hinvF.len_tRight]; wr_omega) maxNodes nT
       pos := pos
       pos_root := by
         have := hpos_bag B.rooting.root
@@ -1691,12 +1691,12 @@ theorem buildTreePure_spec {w lv le k : ℕ} {L : LabelledGraph} {D : TreeDecomp
       right_pos := fun u hr => (hright_all u).2.2 hr }
   refine ⟨B, AT, ?_, ?_⟩
   · intro v
-    have hv : stC.vertNode.getD v.1 0 < nT := by have := hinvC.vertNode_range v (hall_vis v); omega
+    have hv : stC.vertNode.getD v.1 0 < nT := by have := hinvC.vertNode_range v (hall_vis v); wr_omega
     exact ⟨hv, hpos_vert v⟩
   · intro e
     have he_eq : stE.edgeNode.getD e.1 0 = D.k + L.graph.n + e.1 := by
       have := hinvE.edgeNode_eq e e.2; simpa [stE0, hnxtC] using this
-    have he : stE.edgeNode.getD e.1 0 < nT := by rw [he_eq]; have := e.2; omega
+    have he : stE.edgeNode.getD e.1 0 < nT := by rw [he_eq]; have := e.2; wr_omega
     exact ⟨he, hpos_edge' e he_eq⟩
 
 /-! ## Pure binary-tree edge emission and topological ordering (`IsTopOrder`) -/
@@ -1731,10 +1731,10 @@ theorem mem_emitTreeEdgesList {nT : ℕ} {tLeft tRight : List ℕ} {e : ℕ × �
       · cases h2
   · rintro ⟨h1, h2, hl | hr⟩
     · refine ⟨e.1, h1, Or.inl ?_⟩
-      simp only [show tLeft.getD e.1 nT < nT by omega, ↓reduceIte, List.mem_singleton]
+      simp only [show tLeft.getD e.1 nT < nT by wr_omega, ↓reduceIte, List.mem_singleton]
       exact Prod.ext rfl hl.symm
     · refine ⟨e.1, h1, Or.inr ?_⟩
-      simp only [show tRight.getD e.1 nT < nT by omega, ↓reduceIte, List.mem_singleton]
+      simp only [show tRight.getD e.1 nT < nT by wr_omega, ↓reduceIte, List.mem_singleton]
       exact Prod.ext rfl hr.symm
 
 private theorem mem_adjOf_iff (E : List (ℕ × ℕ)) (u v : ℕ) : v ∈ adjOf E u ↔ (u, v) ∈ E := by
@@ -1789,7 +1789,7 @@ theorem emitTreeEdges_and_bfs_spec {σ nT : ℕ} {tLabel tLeft tRight : List ℕ
       have hx : x < nT := ((hadj_iff x y).mp hxy).1
       have hstep := hedge_pos ⟨x, hx⟩ ⟨y, hy⟩ hxy
       have hih := ih hx
-      rcases hstep with h | h <;> (have := congrArg List.length h; simp at this; omega)
+      rcases hstep with h | h <;> (have := congrArg List.length h; simp at this; wr_omega)
   -- Every node `u : Fin nT` has a `Std.Path (adjOf E) 0 u.1 (AT.pos u).length`!
   have hex_path : ∀ (u : Fin nT), WordRAM.Std.Path (adjOf E) 0 u.1 (AT.pos u).length := by
     suffices ∀ (q : Pos) (u : Fin nT), AT.pos u = q →
@@ -1866,13 +1866,13 @@ theorem emitTreeEdges_and_bfs_spec {σ nT : ℕ} {tLabel tLeft tRight : List ℕ
       intro k₁ k₂ heq
       have hl1 : (AT.pos (prefPos k₁)).length = k₁.1 := by
         have hs : AT.pos (prefPos k₁) = (AT.pos u).take k₁.1 := (AT.pos_surj _ (hpref_valid k₁)).choose_spec
-        rw [hs, List.length_take]; omega
+        rw [hs, List.length_take]; wr_omega
       have hl2 : (AT.pos (prefPos k₂)).length = k₂.1 := by
         have hs : AT.pos (prefPos k₂) = (AT.pos u).take k₂.1 := (AT.pos_surj _ (hpref_valid k₂)).choose_spec
-        rw [hs, List.length_take]; omega
+        rw [hs, List.length_take]; wr_omega
       exact Fin.ext (by rw [← hl1, ← hl2, heq])
     have hcard := Fintype.card_le_of_injective prefPos hinj
-    simp only [Fintype.card_fin] at hcard; omega
+    simp only [Fintype.card_fin] at hcard; wr_omega
   -- `E.length = nT - 1`: `E.map Prod.snd` is a permutation of `(List.range nT).tail` (every non-root node has a unique parent)!
   have hE_len : E.length = nT - 1 := by
     have hnodup_snd : (E.map Prod.snd).Nodup := by
@@ -1932,12 +1932,12 @@ theorem emitTreeEdges_and_bfs_spec {σ nT : ℕ} {tLabel tLeft tRight : List ℕ
           intro hv0
           have hnil : AT.pos ⟨v, h.2.1⟩ = [] := by convert AT.pos_root
           rcases hp with h' | h' <;> (rw [hnil] at h'; simp at h')
-        exact ⟨by omega, h.2.1⟩
+        exact ⟨by wr_omega, h.2.1⟩
       · rintro ⟨h1, h2⟩
         have hne_nil : AT.pos ⟨v, h2⟩ ≠ [] := by
           intro hnil
           have := AT.pos_inj (hnil.trans AT.pos_root.symm)
-          have := congrArg Fin.val this; simp at this; omega
+          have := congrArg Fin.val this; simp at this; wr_omega
         let q' := (AT.pos ⟨v, h2⟩).dropLast
         let b := (AT.pos ⟨v, h2⟩).getLast hne_nil
         have hqb : AT.pos ⟨v, h2⟩ = q' ++ [b] := (List.dropLast_append_getLast hne_nil).symm
@@ -1977,12 +1977,12 @@ theorem emitTreeEdges_and_bfs_spec {σ nT : ℕ} {tLabel tLeft tRight : List ℕ
           exact congrArg Fin.val heq
     have hperm : (E.map Prod.snd).Perm ((List.range (nT - 1)).map (· + 1)) := by
       refine (List.perm_ext_iff_of_nodup hnodup_snd
-        (List.nodup_range.map (fun _ _ h => by omega))).mpr fun v => ?_
+        (List.nodup_range.map (fun _ _ h => by wr_omega))).mpr fun v => ?_
       rw [hsnd_mem]
       simp only [List.mem_map, List.mem_range]
       constructor
-      · rintro ⟨h1, h2⟩; exact ⟨v - 1, by omega, by omega⟩
-      · rintro ⟨i, hi, rfl⟩; omega
+      · rintro ⟨h1, h2⟩; exact ⟨v - 1, by wr_omega, by wr_omega⟩
+      · rintro ⟨i, hi, rfl⟩; wr_omega
     have hlen := hperm.length_eq
     simp only [List.length_map, List.length_range] at hlen
     exact hlen
@@ -1995,26 +1995,26 @@ theorem emitTreeEdges_and_bfs_spec {σ nT : ℕ} {tLabel tLeft tRight : List ℕ
   refine ⟨hdepth_eq, ?_⟩
   -- Prove `IsTopOrder nT tLeft tRight (targets nT (adjOf (depthPairs nT tDepth)))` using `order_of_depthPairs_spec`!
   have hdt_lt : ∀ i < nT, tDepth.getD i 0 < nT := fun i hi => by
-    have := hdepth_eq ⟨i, hi⟩; dsimp only at this; omega
+    have := hdepth_eq ⟨i, hi⟩; dsimp only at this; wr_omega
   obtain ⟨hlen_ord, hnodup_ord, hlt_ord, hmem_ord, hmono⟩ := order_of_depthPairs_spec hdt_lt
   refine ⟨hlen_ord, hnodup_ord, hlt_ord, hmem_ord, ?_⟩
   intro i j hi hj hchild
-  set u := (targets nT (adjOf (depthPairs nT tDepth)))[i]'hi
-  set c := (targets nT (adjOf (depthPairs nT tDepth)))[j]'hj
+  wr_set u := (targets nT (adjOf (depthPairs nT tDepth)))[i]'hi
+  wr_set c := (targets nT (adjOf (depthPairs nT tDepth)))[j]'hj
   have hu_lt : u < nT := hlt_ord u (List.getElem_mem hi)
   have hc_lt : c < nT := hlt_ord c (List.getElem_mem hj)
   have hadj_uc : c ∈ adjOf E u := (hadj_iff u c).mpr ⟨hu_lt, hc_lt, hchild⟩
   have hpos_uc := hedge_pos ⟨u, hu_lt⟩ ⟨c, hc_lt⟩ hadj_uc
   have hlen_lt : (AT.pos ⟨u, hu_lt⟩).length < (AT.pos ⟨c, hc_lt⟩).length := by
-    rcases hpos_uc with h | h <;> (have := congrArg List.length h; simp at this; omega)
+    rcases hpos_uc with h | h <;> (have := congrArg List.length h; simp at this; wr_omega)
   have hdu : tDepth.getD u 0 = (AT.pos ⟨u, hu_lt⟩).length := (hdepth_eq ⟨u, hu_lt⟩).1
   have hdc : tDepth.getD c 0 = (AT.pos ⟨c, hc_lt⟩).length := (hdepth_eq ⟨c, hc_lt⟩).1
   by_contra hge
-  rcases Nat.eq_or_lt_of_le (show j ≤ i by omega) with rfl | hji
+  rcases Nat.eq_or_lt_of_le (show j ≤ i by wr_omega) with rfl | hji
   · have : (⟨u, hu_lt⟩ : Fin nT) = ⟨c, hc_lt⟩ := Fin.ext rfl
-    rw [this] at hlen_lt; omega
+    rw [this] at hlen_lt; wr_omega
   · have hle := hmono j i hj hi hji
     change tDepth.getD c 0 ≤ tDepth.getD u 0 at hle
-    omega
+    wr_omega
 
 end MinorDecomp.Mso

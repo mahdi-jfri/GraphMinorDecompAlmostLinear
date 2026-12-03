@@ -115,12 +115,12 @@ private theorem rocCalcOutCap_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter ⟨a, d', n', qtLen, numRows⟩ with hnum hcapW
   have hper_le : rocFolioPerRowW a d' n' ≤ 1 + qtLen + numRows * rocFolioPerRowW a d' n' := by
     have := Nat.le_mul_of_pos_left (rocFolioPerRowW a d' n') hnum
-    omega
+    wr_omega
   have hperW : 3 + (a + d') + (a + d') + (a + d') * (a + d') + n' + n' < 2 ^ w := by
-    rw [← rocFolioPerRowW_eq]; omega
-  have hmulW : (a + d') * (a + d') < 2 ^ w := by omega
+    rw [← rocFolioPerRowW_eq]; wr_omega
+  have hmulW : (a + d') * (a + d') < 2 ^ w := by wr_omega
   have hprodW : numRows * (3 + (a + d') + (a + d') + (a + d') * (a + d') + n' + n') < 2 ^ w := by
-    rw [← rocFolioPerRowW_eq]; omega
+    rw [← rocFolioPerRowW_eq]; wr_omega
   sep_step -- ad := a + d'
   sep_step -- perRowW := ...
   have hper_eq : perRowW = rocFolioPerRowW a d' n' := by rw [hperRowW, rocFolioPerRowW_eq]
@@ -147,31 +147,31 @@ private theorem rocFolio_ad_lt_outCap (a d' n' : ℕ) :
   rw [rocFolioOutCap_eq]
   have hmul : rocFolioPerRowW a d' n' ≤ (rocFolioSpecs a d').length * rocFolioPerRowW a d' n' :=
     Nat.le_mul_of_pos_left _ (rocFolio_specs_pos a d')
-  have h1 : (a + d') + 1 ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; omega
-  omega
+  have h1 : (a + d') + 1 ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; wr_omega
+  wr_omega
 
 private theorem rocFolio_specs_le_outCap (a d' n' : ℕ) :
     (rocFolioSpecs a d').length ≤ rocFolioOutCap a d' n' := by
   rw [rocFolioOutCap_eq]
-  have hper : 1 ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; omega
+  have hper : 1 ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; wr_omega
   have hmul := Nat.le_mul_of_pos_right (rocFolioSpecs a d').length hper
-  omega
+  wr_omega
 
 private theorem rocFolio_gn_le_outCap (a d' n' : ℕ) :
     n' ≤ rocFolioOutCap a d' n' := by
   rw [rocFolioOutCap_eq]
   have hmul : rocFolioPerRowW a d' n' ≤ (rocFolioSpecs a d').length * rocFolioPerRowW a d' n' :=
     Nat.le_mul_of_pos_left _ (rocFolio_specs_pos a d')
-  have h1 : n' ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; omega
-  omega
+  have h1 : n' ≤ rocFolioPerRowW a d' n' := by rw [rocFolioPerRowW_eq]; wr_omega
+  wr_omega
 
 private theorem rocFolio_bud_lo (C_bq : ℕ × List ℕ → ℕ) (T_qt : ℕ × ℕ → ℕ)
     {b a d' S_in : ℕ} (hS : 1 ≤ S_in) :
     2000 ≤ rocFolioBud C_bq T_qt b a d' S_in := by
   rw [rocFolioBud_unfold]
   have hC : 2000 ≤ rocQueryFolioConst C_bq T_qt b a d' := by
-    dsimp only [rocQueryFolioConst]; omega
-  have := Nat.mul_le_mul hC hS; omega
+    dsimp only [rocQueryFolioConst]; wr_omega
+  have := Nat.mul_le_mul hC hS; wr_omega
 
 private theorem rocFolio_space_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ × ℕ → ℕ}
     {b a d' n' m' dSz preSp S_in : ℕ}
@@ -180,13 +180,13 @@ private theorem rocFolio_space_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ �
     2 + T_qt (a, d') + preSp + rocFolioOutCap a d' n' + rocFolioTotSp C_bq b a d' n' m' dSz ≤
       rocFolioBud C_bq T_qt b a d' S_in := by
   rw [rocFolioOutCap_eq, rocFolioPerRowW_eq, rocFolioQt_eq, rocFolioSpecs_eq, rocFolioTotSp_eq, rocFolioBud_unfold]
-  set specs := dedupCanonSpecs a d'
-  set qt := rocQueryTable a d'
-  set ad := a + d'
-  set perRowW := 3 + ad + ad + ad * ad + n' + n'
-  set outCap := 1 + qt.length + specs.length * perRowW
-  set totSp := (specs.map (rocQueryRowSpace C_bq b a d' n' m' dSz)).sum
-  set C_rq := rocQueryFolioConst C_bq T_qt b a d'
+  wr_set specs := dedupCanonSpecs a d'
+  wr_set qt := rocQueryTable a d'
+  wr_set ad := a + d'
+  wr_set perRowW := 3 + ad + ad + ad * ad + n' + n'
+  wr_set outCap := 1 + qt.length + specs.length * perRowW
+  wr_set totSp := (specs.map (rocQueryRowSpace C_bq b a d' n' m' dSz)).sum
+  wr_set C_rq := rocQueryFolioConst C_bq T_qt b a d'
   have htotSp_le : totSp ≤
       ((specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
         specs.length * (ad * ad + 4 * ad + 10)) * S_in :=
@@ -194,34 +194,34 @@ private theorem rocFolio_space_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ �
   have houtCap_le : outCap ≤ (qt.length + specs.length * (ad * ad + 2 * ad + 5) + 1) * S_in := by
     have hper : perRowW ≤ (ad * ad + 2 * ad + 5) * S_in := by
       have hconst : 3 + ad + ad + ad * ad ≤ (ad * ad + 2 * ad + 3) * S_in := by
-        calc 3 + ad + ad + ad * ad = ad * ad + 2 * ad + 3 := by omega
+        calc 3 + ad + ad + ad * ad = ad * ad + 2 * ad + 3 := by wr_omega
           _ ≤ (ad * ad + 2 * ad + 3) * S_in := Nat.le_mul_of_pos_right _ hS
-      have hgn : n' + n' ≤ 2 * S_in := by omega
+      have hgn : n' + n' ≤ 2 * S_in := by wr_omega
       have hdist : (ad * ad + 2 * ad + 3) * S_in + 2 * S_in = (ad * ad + 2 * ad + 5) * S_in := by ring
-      dsimp only [perRowW]; omega
+      dsimp only [perRowW]; wr_omega
     have hmul : specs.length * perRowW ≤ specs.length * (ad * ad + 2 * ad + 5) * S_in := by
       rw [Nat.mul_assoc]; exact Nat.mul_le_mul_left _ hper
     have hq1 : 1 + qt.length ≤ (qt.length + 1) * S_in := by
-      calc 1 + qt.length = qt.length + 1 := by omega
+      calc 1 + qt.length = qt.length + 1 := by wr_omega
         _ ≤ (qt.length + 1) * S_in := Nat.le_mul_of_pos_right _ hS
     have hdist2 : (qt.length + 1) * S_in + specs.length * (ad * ad + 2 * ad + 5) * S_in =
         (qt.length + specs.length * (ad * ad + 2 * ad + 5) + 1) * S_in := by ring
-    dsimp only [outCap]; omega
+    dsimp only [outCap]; wr_omega
   have hTqt_le : T_qt (a, d') ≤ T_qt (a, d') * S_in := Nat.le_mul_of_pos_right _ hS
-  have h2S : 2 ≤ 2 * S_in := by omega
+  have h2S : 2 ≤ 2 * S_in := by wr_omega
   have hspCoeff : specs.length * (ad * ad + 2 * ad + 5) + specs.length * (ad * ad + 4 * ad + 10) ≤
       600 * specs.length * (ad * ad + ad + 5) := by
-    have h1 : ad * ad + 2 * ad + 5 + (ad * ad + 4 * ad + 10) ≤ 600 * (ad * ad + ad + 5) := by omega
+    have h1 : ad * ad + 2 * ad + 5 + (ad * ad + 4 * ad + 10) ≤ 600 * (ad * ad + ad + 5) := by wr_omega
     have h2 := Nat.mul_le_mul_left specs.length h1
     have hlhs : specs.length * (ad * ad + 2 * ad + 5 + (ad * ad + 4 * ad + 10)) =
         specs.length * (ad * ad + 2 * ad + 5) + specs.length * (ad * ad + 4 * ad + 10) := by ring
     have hrhs : specs.length * (600 * (ad * ad + ad + 5)) =
         600 * specs.length * (ad * ad + ad + 5) := by ring
-    omega
+    wr_omega
   have hC_ge : (T_qt (a, d') + 33 + qt.length +
       (specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
       specs.length * (ad * ad + 2 * ad + 5) + specs.length * (ad * ad + 4 * ad + 10)) ≤ C_rq := by
-    dsimp only [C_rq, rocQueryFolioConst, specs, qt, ad] at hspCoeff ⊢; omega
+    dsimp only [C_rq, rocQueryFolioConst, specs, qt, ad] at hspCoeff ⊢; wr_omega
   have hmul := Nat.mul_le_mul_right S_in hC_ge
   have hexp : (T_qt (a, d') + 33 + qt.length +
       (specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
@@ -234,7 +234,7 @@ private theorem rocFolio_space_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ �
       ≤ T_qt (a, d') * S_in + 2 * S_in + 30 * S_in +
           (qt.length + specs.length * (ad * ad + 2 * ad + 5) + 1) * S_in +
           ((specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
-            specs.length * (ad * ad + 4 * ad + 10)) * S_in := by omega
+            specs.length * (ad * ad + 4 * ad + 10)) * S_in := by wr_omega
     _ = (T_qt (a, d') + 33 + qt.length +
           (specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
           specs.length * (ad * ad + 2 * ad + 5) + specs.length * (ad * ad + 4 * ad + 10)) * S_in := hexp.symm
@@ -247,11 +247,11 @@ private theorem rocFolio_time_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ ×
     T_qt (a, d') + rocFolioTotTm C_bq b a d' n' m' dSz + 500 * S_in + 30 * a + 1000 ≤
       rocFolioBud C_bq T_qt b a d' S_in := by
   rw [rocFolioTotTm_eq, rocFolioBud_unfold]
-  set specs := dedupCanonSpecs a d'
-  set qt := rocQueryTable a d'
-  set ad := a + d'
-  set totTm := (specs.map fun s => rocQueryRowTime C_bq b a d' n' m' dSz s + 75).sum + 80
-  set C_rq := rocQueryFolioConst C_bq T_qt b a d'
+  wr_set specs := dedupCanonSpecs a d'
+  wr_set qt := rocQueryTable a d'
+  wr_set ad := a + d'
+  wr_set totTm := (specs.map fun s => rocQueryRowTime C_bq b a d' n' m' dSz s + 75).sum + 80
+  wr_set C_rq := rocQueryFolioConst C_bq T_qt b a d'
   have htotTm_le : totTm ≤
       ((specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
         specs.length * (300 * ad * ad + 450 * ad + 1675)) * S_in + 17 * qt.length + 80 := by
@@ -263,7 +263,7 @@ private theorem rocFolio_time_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ ×
         (ls.map (rocQueryRowTime C_bq b a d' n' m' dSz)).sum + 75 * ls.length := by
       intro ls; induction ls with
       | nil => simp
-      | cons s rest ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+      | cons s rest ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
     have h75 : 75 * specs.length ≤ (75 * specs.length) * S_in := Nat.le_mul_of_pos_right _ hS
     have hmul_eq :
         ((specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
@@ -272,21 +272,21 @@ private theorem rocFolio_time_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ ×
           specs.length * (300 * ad * ad + 450 * ad + 1675)) * S_in := by ring
     dsimp only [totTm, specs, ad, qt] at *
     rw [hsplit (dedupCanonSpecs a d')]
-    omega
+    wr_omega
   have hTqt_le : T_qt (a, d') ≤ T_qt (a, d') * S_in := Nat.le_mul_of_pos_right _ hS
   have hqt_le : qt.length ≤ qt.length * S_in := Nat.le_mul_of_pos_right _ hS
   have htmCoeff : specs.length * (300 * ad * ad + 450 * ad + 1675) ≤
       600 * specs.length * (ad * ad + ad + 5) := by
     have hassoc : 300 * ad * ad = 300 * (ad * ad) := by ring
-    have h1 : 300 * ad * ad + 450 * ad + 1675 ≤ 600 * (ad * ad + ad + 5) := by rw [hassoc]; omega
+    have h1 : 300 * ad * ad + 450 * ad + 1675 ≤ 600 * (ad * ad + ad + 5) := by rw [hassoc]; wr_omega
     have h2 := Nat.mul_le_mul_left specs.length h1
     have hrhs : specs.length * (600 * (ad * ad + ad + 5)) =
         600 * specs.length * (ad * ad + ad + 5) := by ring
-    omega
+    wr_omega
   have hC_ge : (T_qt (a, d') +
       (specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
       specs.length * (300 * ad * ad + 450 * ad + 1675) + 17 * qt.length + 1610) ≤ C_rq := by
-    dsimp only [C_rq, rocQueryFolioConst, specs, qt, ad] at htmCoeff ⊢; omega
+    dsimp only [C_rq, rocQueryFolioConst, specs, qt, ad] at htmCoeff ⊢; wr_omega
   have hmul := Nat.mul_le_mul_right S_in hC_ge
   have hexp : (T_qt (a, d') +
       (specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
@@ -303,7 +303,7 @@ private theorem rocFolio_time_le {C_bq : ℕ × List ℕ → ℕ} {T_qt : ℕ ×
     have h1 : 30 * a ≤ 30 * S_in := Nat.mul_le_mul_left 30 ha
     have h2 : 17 * qt.length ≤ 17 * (qt.length * S_in) := Nat.mul_le_mul_left 17 hqt_le
     have h3 : 1080 ≤ 1080 * S_in := Nat.le_mul_of_pos_right 1080 hS
-    omega
+    wr_omega
   calc T_qt (a, d') + totTm + 500 * S_in + 30 * a + 1000
       ≤ T_qt (a, d') * S_in +
           ((specs.map fun spec => C_bq (b, (rowModelFormula a d' spec).encode)).sum +
@@ -332,7 +332,7 @@ private theorem rocFolio_qt_hdr_block {hp outPtr : ℕ} (qtLen : ℕ)
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (roc_pt_le_block _ _) (roc_pt_le_block _ _)) le_rfl
     _ = Assn.block (hp + 2) (outPtr - (hp + 2)) := by
       rw [roc_block_merge2 (show 1 + 1 = 2 from rfl),
-        roc_block_merge2 (show 2 + (outPtr - (hp + 2 + 2)) = outPtr - (hp + 2) by omega)]
+        roc_block_merge2 (show 2 + (outPtr - (hp + 2 + 2)) = outPtr - (hp + 2) by wr_omega)]
 
 private theorem rocFolio_qt_retire {hp outPtr cur : ℕ} {qt : List ℕ}
     (h1 : hp + 2 ≤ outPtr) (h2 : outPtr + qt.length ≤ cur) :
@@ -345,10 +345,10 @@ private theorem rocFolio_qt_retire {hp outPtr cur : ℕ} {qt : List ℕ}
         Assn.block (outPtr + qt.length) (cur - (outPtr + qt.length)) :=
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (list_le_block_of_len rfl)) le_rfl
     _ = Assn.block (hp + 2) (cur - (hp + 2)) := by
-      rw [block_chain (show outPtr = (hp + 2) + (outPtr - (hp + 2)) by omega)
-          (show (outPtr - (hp + 2)) + qt.length = outPtr + qt.length - (hp + 2) by omega),
-        block_chain (show outPtr + qt.length = (hp + 2) + (outPtr + qt.length - (hp + 2)) by omega)
-          (show (outPtr + qt.length - (hp + 2)) + (cur - (outPtr + qt.length)) = cur - (hp + 2) by omega)]
+      rw [block_chain (show outPtr = (hp + 2) + (outPtr - (hp + 2)) by wr_omega)
+          (show (outPtr - (hp + 2)) + qt.length = outPtr + qt.length - (hp + 2) by wr_omega),
+        block_chain (show outPtr + qt.length = (hp + 2) + (outPtr + qt.length - (hp + 2)) by wr_omega)
+          (show (outPtr + qt.length - (hp + 2)) + (cur - (outPtr + qt.length)) = cur - (hp + 2) by wr_omega)]
 
 private theorem rocEmitQt_meets_opaque {w : ℕ} {p : Program} {emitQtP : ℕ} {T_qt : ℕ × ℕ → ℕ}
     (h : Meets w p emitQtP (partrecEmitList2Spec w (fun q => rocQueryTable q.1 q.2) T_qt)) :
@@ -518,19 +518,19 @@ private theorem rocQueryFolioSetup_meets {w : ℕ} {p : Program}
     Meets w p f (rocQueryFolioSetupSpec w T_qt) := by
   sep_enter ⟨b, d', J, S, U, D, jPtr, sPtr, udPtr, hp, rem⟩
     with hJ hSnd hUnd hUlt hSU hD hDw hjW hsW hudW hbW hdW houtCapW hhpW hw1
-  set a := S.length
-  set ud := encList U ++ D.encode
-  set G' := inducedSubgraph J U.toFinset
-  set qt := rocFolioQt a d'
-  set nRows := (rocFolioSpecs a d').length
-  set outCap := rocFolioOutCap a d' G'.n
-  set preSp0 := rocPreSp J G' D.encode.length
-  have hpreSp_ge : 15 ≤ preSp0 := by dsimp only [preSp0, rocPreSp]; omega
+  wr_set a := S.length
+  wr_set ud := encList U ++ D.encode
+  wr_set G' := inducedSubgraph J U.toFinset
+  wr_set qt := rocFolioQt a d'
+  wr_set nRows := (rocFolioSpecs a d').length
+  wr_set outCap := rocFolioOutCap a d' G'.n
+  wr_set preSp0 := rocPreSp J G' D.encode.length
+  have hpreSp_ge : 15 ≤ preSp0 := by dsimp only [preSp0, rocPreSp]; wr_omega
   have hnRows_pos : 1 ≤ nRows := rocFolio_specs_pos a d'
   -- Step 1: Call `emitQtP`
   have hfree_emit : Assn.free (hp + 2) (T_qt (a, d') + preSp0 + 4 + rem) =
       Assn.free (hp + 2) (T_qt (a, d') + (preSp0 + 4 + rem)) := by
-    rw [show T_qt (a, d') + preSp0 + 4 + rem = T_qt (a, d') + (preSp0 + 4 + rem) by omega]
+    rw [show T_qt (a, d') + preSp0 + 4 + rem = T_qt (a, d') + (preSp0 + 4 + rem) by wr_omega]
   sep_apply hfree_emit
   sep_step -- qtHdr := hp + 2
   sep_step from (a, d', preSp0 + 4 + rem) with hqtLo hqtHi hcurHi -- cur := emitQtP(...)
@@ -546,19 +546,19 @@ private theorem rocQueryFolioSetup_meets {w : ℕ} {p : Program}
       ((cur + preSp0) ↦ 0) * ((cur + preSp0 + 1) ↦ 0) *
       Assn.list (cur + preSp0 + 2) [0, 0] *
       Assn.free (cur + preSp0 + 4) rem := by
-    rw [show preSp0 + 4 + rem = preSp0 + (4 + rem) by omega,
+    rw [show preSp0 + 4 + rem = preSp0 + (4 + rem) by wr_omega,
       Assn.free_add', Assn.free_add',
       show (4 : ℕ) = 0 + 1 + 1 + 1 + 1 from rfl,
       Assn.free_succ, Assn.free_succ, Assn.free_succ, Assn.free_succ, Assn.free_zero,
-      show cur + preSp0 + (0 + 1 + 1 + 1 + 1) = cur + preSp0 + 4 by omega,
-      show cur + preSp0 + 1 + 1 = cur + preSp0 + 2 by omega]
+      show cur + preSp0 + (0 + 1 + 1 + 1 + 1) = cur + preSp0 + 4 by wr_omega,
+      show cur + preSp0 + 1 + 1 = cur + preSp0 + 2 by wr_omega]
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc]
   sep_apply hfree_split
   -- Step 2: Call `buildCtxP`
   sep_step from (⟨b, d', J, S, U, D⟩ : RocQueryBuildCtxInput) with hctxV hctx_eq -- ctx := buildCtxP(...)
   have hctx_eq' : ctx = cur + preSp0 - 15 := hctx_eq
   rw [hctx_eq'] at *
-  set c := rocQueryCtxOf J U.toFinset S D b a d' cur
+  wr_set c := rocQueryCtxOf J U.toFinset S D b a d' cur
   have hctx_len : (rocCtxWords c).length = 15 := rfl
   sep_apply (rocQueryCtxAssn_eq_list_mul_body c (cur + preSp0 - 15))
   sep_step -- n' := mem[ctx + 1]
@@ -574,7 +574,7 @@ private theorem rocQueryFolioSetup_meets {w : ℕ} {p : Program}
   rw [houtCap_eq] at *
   clear houtCap_w houtCap_1 houtCap_eq
   sep_step -- resPtr := ctx + 15
-  have hresPtr_eq : resPtr = cur + preSp0 := by rw [hresPtr]; omega
+  have hresPtr_eq : resPtr = cur + preSp0 := by rw [hresPtr]; wr_omega
   rw [hresPtr_eq] at *
   sep_step -- mem[resPtr] := qtPtr
   sep_step -- mem[resPtr + 1] := outCap
@@ -582,12 +582,12 @@ private theorem rocQueryFolioSetup_meets {w : ℕ} {p : Program}
       Assn.list (cur + preSp0 + 2) [0, 0] =
       Assn.list (cur + preSp0) [outPtr, outCap, 0, 0] := by
     simp only [Assn.list_cons, Assn.list_nil, mul_one, mul_assoc,
-      show cur + preSp0 + 1 + 1 = cur + preSp0 + 2 by omega]
+      show cur + preSp0 + 1 + 1 = cur + preSp0 + 2 by wr_omega]
   sep_apply hres_fold
-  have hqtLo' : hp + 2 ≤ outPtr := by omega
+  have hqtLo' : hp + 2 ≤ outPtr := by wr_omega
   sep_step -- return ctx
   dsimp only [ud] at *
-  push_cast; omega
+  push_cast; wr_omega
 
 /-- Full runtime MSO₂ folio query procedure:
 given `[mode, b, d', jPtr, sPtr, a, udPtr, udLen, hp]`, runs `setupP` and `loopP`, writes
@@ -672,62 +672,62 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
     Meets w p f (rocQueryFolioSpec w (rocFolioConstOp C_bq T_qt)) := by
   sep_enter ⟨mode, b, d', J, S, U, D, r⟩
     with hJ hSnd hUnd hUlt hSU hD hDw hfol hjW hsW hudW hmodeW hbW hdW hhpW
-  set a := S.length
-  set ud := encList U ++ D.encode
-  set S_in := J.size + ud.length + 1
+  wr_set a := S.length
+  wr_set ud := encList U ++ D.encode
+  wr_set S_in := J.size + ud.length + 1
   rw [← rocFolioBud_eq C_bq T_qt b a d' S_in] at hhpW ⊢
-  set bud := rocFolioBud C_bq T_qt b a d' S_in
-  set G' := inducedSubgraph J U.toFinset
-  set D' := renumberInducedTD U.toFinset D
-  have hS_pos : 1 ≤ S_in := by dsimp only [S_in]; omega
+  wr_set bud := rocFolioBud C_bq T_qt b a d' S_in
+  wr_set G' := inducedSubgraph J U.toFinset
+  wr_set D' := renumberInducedTD U.toFinset D
+  have hS_pos : 1 ≤ S_in := by dsimp only [S_in]; wr_omega
   have hbud_lo : 2000 ≤ bud := rocFolio_bud_lo C_bq T_qt hS_pos
   have hG'n_le : G'.n ≤ J.n := Wram.subOrigV_length_le J.n _
   have hG'm_le : G'.m ≤ J.m := by
     rw [show G'.m = (Wram.subOrigE J (fun e => decide (e.1 ∈ U.toFinset ∧ e.2 ∈ U.toFinset))).length from Wram.subGraph_m J _ _]
     exact Wram.subOrigE_length_le J _
   have hud_len : ud.length = 1 + U.length + D.encode.length := by
-    unfold ud encList; simp [List.length_append]; omega
+    unfold ud encList; simp [List.length_append]; wr_omega
   have hD_enc_len := td_encode_length_eq D
   have hD'sz : Mso.decompSize D' = Mso.decompSize D := renumberInducedTD_decompSize U.toFinset D
   have hbqSize_le : G'.n + G'.m + Mso.decompSize D' + 1 ≤ S_in := by
-    dsimp only [S_in, Graph.size] at *; omega
+    dsimp only [S_in, Graph.size] at *; wr_omega
   have ha_le_S : a ≤ S_in := by
     have h1 : S.length = S.toFinset.card := (List.toFinset_card_of_nodup hSnd).symm
     have h2 : S.toFinset.card ≤ U.toFinset.card := Finset.card_le_card hSU
     have h3 : U.toFinset.card = U.length := List.toFinset_card_of_nodup hUnd
-    dsimp only [a, S_in]; omega
-  set outCap := rocFolioOutCap a d' G'.n
-  set totSp := rocFolioTotSp C_bq b a d' G'.n G'.m (Mso.decompSize D')
-  set totTm := rocFolioTotTm C_bq b a d' G'.n G'.m (Mso.decompSize D')
-  set preSp0 := rocPreSp J G' D.encode.length
-  set preSp := preSp0 + 4
+    dsimp only [a, S_in]; wr_omega
+  wr_set outCap := rocFolioOutCap a d' G'.n
+  wr_set totSp := rocFolioTotSp C_bq b a d' G'.n G'.m (Mso.decompSize D')
+  wr_set totTm := rocFolioTotTm C_bq b a d' G'.n G'.m (Mso.decompSize D')
+  wr_set preSp0 := rocPreSp J G' D.encode.length
+  wr_set preSp := preSp0 + 4
   have hpreSp_le : preSp ≤ 30 * S_in := by
-    dsimp only [preSp, preSp0, rocPreSp, S_in, Graph.size]; omega
+    dsimp only [preSp, preSp0, rocPreSp, S_in, Graph.size]; wr_omega
   have hSpace_tot : 2 + T_qt (a, d') + preSp + outCap + totSp ≤ bud :=
-    rocFolio_space_le (by omega) (by omega) hbqSize_le hpreSp_le hS_pos
+    rocFolio_space_le (by wr_omega) (by wr_omega) hbqSize_le hpreSp_le hS_pos
   have hTime_tot : T_qt (a, d') + totTm + 500 * S_in + 30 * a + 1000 ≤ bud :=
-    rocFolio_time_le (by omega) (by omega) hbqSize_le ha_le_S hS_pos
-  have hpreSp_ge : 15 ≤ preSp0 := by dsimp only [preSp0, rocPreSp]; omega
+    rocFolio_time_le (by wr_omega) (by wr_omega) hbqSize_le ha_le_S hS_pos
+  have hpreSp_ge : 15 ≤ preSp0 := by dsimp only [preSp0, rocPreSp]; wr_omega
   have had_le : (a + d') + 1 ≤ outCap := rocFolio_ad_lt_outCap a d' G'.n
   have hsp_le : (rocFolioSpecs a d').length ≤ outCap := rocFolio_specs_le_outCap a d' G'.n
   have hgn_le : G'.n ≤ outCap := rocFolio_gn_le_outCap a d' G'.n
   clear hS_pos hG'n_le hG'm_le hud_len hD_enc_len hD'sz hbqSize_le ha_le_S hpreSp_le
   -- Step 1: Split `hp, hp + 1` header and call `setupP`
-  set remAfter := bud - (2 + T_qt (a, d') + preSp + outCap + totSp)
-  set remSetup := outCap + totSp + remAfter + r
+  wr_set remAfter := bud - (2 + T_qt (a, d') + preSp + outCap + totSp)
+  wr_set remSetup := outCap + totSp + remAfter + r
   have hhp_hdr : Assn.free hp (bud + r) =
       (hp ↦ 0) * ((hp + 1) ↦ 0) *
       Assn.free (hp + 2) (T_qt (a, d') + preSp0 + 4 + remSetup) := by
     have hsum : bud + r = ((T_qt (a, d') + preSp0 + 4 + remSetup) + 1) + 1 := by
-      dsimp only [remSetup, remAfter, preSp]; omega
+      dsimp only [remSetup, remAfter, preSp]; wr_omega
     rw [hsum, Assn.free_succ, Assn.free_succ, mul_assoc]
   sep_apply hhp_hdr
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have houtCapW : rocFolioOutCap S.length d' (inducedSubgraph J U.toFinset).n < 2 ^ w := by
-    change outCap < 2 ^ w; omega
+    change outCap < 2 ^ w; wr_omega
   have hsetupW : hp + 2 + (T_qt (S.length, d') + rocPreSp J (inducedSubgraph J U.toFinset) D.encode.length + 4) + remSetup < 2 ^ w := by
     change hp + 2 + (T_qt (a, d') + preSp0 + 4) + remSetup < 2 ^ w
-    dsimp only [remSetup, remAfter, preSp]; omega
+    dsimp only [remSetup, remAfter, preSp]; wr_omega
   sep_step from (⟨b, d', J, S, U, D, jPtr, sPtr, udPtr, hp, remSetup⟩ : RocQueryFolioSetupInput)
     with hqtLo hqtHi hcurHi hctxV hctx_eq -- ctx := setupP(...)
   clear houtCapW hsetupW
@@ -735,9 +735,9 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
   have hcurHi' : cur ≤ hp + 2 + T_qt (a, d') := hcurHi
   have hqtHi' : qtPtr + (rocFolioQt a d').length ≤ cur := hqtHi
   rw [hctx_eq'] at *
-  set c := rocQueryCtxOf J U.toFinset S D b a d' cur
+  wr_set c := rocQueryCtxOf J U.toFinset S D b a d' cur
   sep_step -- resPtr := ctx + 15
-  have hresPtr_eq : resPtr = cur + preSp0 := by rw [hresPtr]; omega
+  have hresPtr_eq : resPtr = cur + preSp0 := by rw [hresPtr]; wr_omega
   rw [hresPtr_eq] at *
   sep_step -- qtPtr := mem[resPtr]
   sep_step -- outCap := mem[resPtr + 1]
@@ -745,7 +745,7 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
   have houtCap_eq : outCap_1 = outCap := by rw [houtCap_1]; rfl
   rw [hqtPtr_eq, houtCap_eq] at *
   sep_step -- outBuf := resPtr + 4
-  have houtBuf_eq : outBuf = cur + preSp := by dsimp only [preSp]; omega
+  have houtBuf_eq : outBuf = cur + preSp := by dsimp only [preSp]; wr_omega
   rw [houtBuf_eq] at *
   sep_step -- loopHp := outBuf + outCap
   have hloopHp_eq : loopHp = cur + preSp + outCap := by rw [hloopHp]
@@ -756,8 +756,8 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
       Assn.free (cur + preSp + outCap)
         (rocFolioTotSp C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n (inducedSubgraph c.J c.U).m
           (Mso.decompSize (renumberInducedTD c.U c.D)) + (remAfter + r)) := by
-    have hsum : remSetup = outCap + (totSp + (remAfter + r)) := by dsimp only [remSetup]; omega
-    rw [hsum, Assn.free_add', show cur + preSp0 + 4 = cur + preSp by dsimp only [preSp]; omega]
+    have hsum : remSetup = outCap + (totSp + (remAfter + r)) := by dsimp only [remSetup]; wr_omega
+    rw [hsum, Assn.free_add', show cur + preSp0 + 4 = cur + preSp by dsimp only [preSp]; wr_omega]
     rfl
   sep_apply hfree_loop
   sep_apply (show Assn.list qtPtr (rocFolioQt a d') = Assn.list qtPtr (rocFolioQt c.a c.d') from rfl)
@@ -765,18 +765,18 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
   have hloopResLen : [qtPtr, outCap, 0, 0].length = 4 := rfl
   have hloopCap : outCap = rocFolioOutCap c.a c.d' (inducedSubgraph c.J c.U).n := rfl
   have hloopQtW : qtPtr + (rocFolioQt c.a c.d').length < 2 ^ w := by
-    change qtPtr + (rocFolioQt a d').length < 2 ^ w; omega
-  have hloopOutW : cur + preSp + outCap < 2 ^ w := by omega
+    change qtPtr + (rocFolioQt a d').length < 2 ^ w; wr_omega
+  have hloopOutW : cur + preSp + outCap < 2 ^ w := by wr_omega
   have hloopHpW : cur + preSp + outCap +
       rocFolioTotSp C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n (inducedSubgraph c.J c.U).m
         (Mso.decompSize (renumberInducedTD c.U c.D)) + (remAfter + r) < 2 ^ w := by
     change cur + preSp + outCap + totSp + (remAfter + r) < 2 ^ w
-    dsimp only [remAfter]; omega
-  have hloopResW : cur + preSp0 + 4 < 2 ^ w := by omega
-  have hloopGnW : (inducedSubgraph c.J c.U).n < 2 ^ w := by change G'.n < 2 ^ w; omega
-  have hloopAdW : (c.a + c.d') + 1 < 2 ^ w := by change (a + d') + 1 < 2 ^ w; omega
+    dsimp only [remAfter]; wr_omega
+  have hloopResW : cur + preSp0 + 4 < 2 ^ w := by wr_omega
+  have hloopGnW : (inducedSubgraph c.J c.U).n < 2 ^ w := by change G'.n < 2 ^ w; wr_omega
+  have hloopAdW : (c.a + c.d') + 1 < 2 ^ w := by change (a + d') + 1 < 2 ^ w; wr_omega
   have hloopSpW : (rocFolioSpecs c.a c.d').length < 2 ^ w := by
-    change (rocFolioSpecs a d').length < 2 ^ w; omega
+    change (rocFolioSpecs a d').length < 2 ^ w; wr_omega
   sep_step from (mode, c, outCap, remAfter + r) with hloopLo hloopHi houtLe hout_ok -- endHp := loopP(...)
   clear hloopFol hloopResLen hloopCap hloopQtW hloopOutW hloopHpW hloopResW hloopGnW hloopAdW hloopSpW
   sep_apply (show Assn.list qtPtr (rocFolioQt c.a c.d') = Assn.list qtPtr (rocFolioQt a d') from rfl)
@@ -796,31 +796,31 @@ private theorem rocQueryFolio_meets {w : ℕ} {p : Program}
           Assn.block (cur + preSp + outCap) (endHp - (cur + preSp + outCap)) :=
         Assn.mul_le_mul_of_le (Assn.free_le_block _ _) le_rfl
       _ = Assn.block (cur + preSp + out.length) (endHp - (cur + preSp + out.length)) := by
-        rw [show cur + preSp + outCap = (cur + preSp + out.length) + (outCap - out.length) by omega]
-        exact roc_block_merge2 (by omega)
+        rw [show cur + preSp + outCap = (cur + preSp + out.length) + (outCap - out.length) by wr_omega]
+        exact roc_block_merge2 (by wr_omega)
   have hfree_fin : Assn.free endHp (remAfter + r) ≤ Assn.free endHp r * Assn.gc := by
-    rw [show remAfter + r = r + remAfter by omega, Assn.free_add']
+    rw [show remAfter + r = r + remAfter by wr_omega, Assn.free_add']
     exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _).le_gc
   have hblk_left : Assn.block (hp + 2) (cur - (hp + 2)) *
       Assn.block cur preSp0 *
       Assn.block (cur + preSp0) 4 =
       Assn.block (hp + 2) (cur + preSp - (hp + 2)) := by
-    rw [block_chain (show cur = (hp + 2) + (cur - (hp + 2)) by omega)
-        (show cur - (hp + 2) + preSp0 = cur + preSp0 - (hp + 2) by omega),
-      block_chain (show cur + preSp0 = (hp + 2) + (cur + preSp0 - (hp + 2)) by omega)
-        (show cur + preSp0 - (hp + 2) + 4 = cur + preSp - (hp + 2) by dsimp only [preSp]; omega)]
+    rw [block_chain (show cur = (hp + 2) + (cur - (hp + 2)) by wr_omega)
+        (show cur - (hp + 2) + preSp0 = cur + preSp0 - (hp + 2) by wr_omega),
+      block_chain (show cur + preSp0 = (hp + 2) + (cur + preSp0 - (hp + 2)) by wr_omega)
+        (show cur + preSp0 - (hp + 2) + 4 = cur + preSp - (hp + 2) by dsimp only [preSp]; wr_omega)]
   sep_apply hblk_out_tail
   sep_apply hfree_fin
   sep_apply hblk_left
-  have hpost1 : hp + 2 ≤ cur + preSp := by omega
-  have hpost2 : cur + preSp + out.length ≤ endHp := by omega
+  have hpost1 : hp + 2 ≤ cur + preSp := by wr_omega
+  have hpost2 : cur + preSp + out.length ≤ endHp := by wr_omega
   have hpost3 : endHp ≤ hp + rocFolioConstOp C_bq T_qt (b, a, d') * S_in := by
     rw [← rocFolioBud_eq]
     have hend_le : endHp ≤ cur + preSp + outCap + totSp := hloopHi
-    omega
+    wr_omega
   sep_step -- return endHp
   dsimp only [c, rocQueryCtxOf, a, ud, G', D', S_in, totTm] at hTime_tot ⊢
-  push_cast; omega
+  push_cast; wr_omega
 
 /-! ## Section 3: Existential module theorem `rocQueryFolio_of_bagQuery` -/
 

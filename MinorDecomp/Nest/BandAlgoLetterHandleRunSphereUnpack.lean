@@ -133,20 +133,20 @@ public theorem lhRunSphereUnpack_meets {w : ℕ} {p : Program} {fn unpackP labTa
   rcases x with ⟨M, nV, rem⟩
   obtain ⟨hpEnc, hhpFit, hpOut, hw3⟩ := hVal
   dsimp only [lhRunSphUnpackCost, lhRunSphUnpackSpace] at *
-  set F := M.F
-  set space := 5 * F + nV
+  wr_set F := M.F
+  wr_set space := 5 * F + nV
   sep_apply (show Assn.free hp (space + rem) =
       Assn.free hp F * Assn.free (hp + F) F * Assn.free (hp + 2 * F) F *
       Assn.free (hp + 3 * F) F * Assn.free (hp + 4 * F) F *
       Assn.free (hp + 5 * F) nV * Assn.free (hp + space) rem by
-    have hsp : space + rem = F + (F + (F + (F + (F + (nV + rem))))) := by dsimp only [space]; omega
+    have hsp : space + rem = F + (F + (F + (F + (F + (nV + rem))))) := by dsimp only [space]; wr_omega
     rw [hsp, lhRunSph_free_peel, lhRunSph_free_peel, lhRunSph_free_peel,
       lhRunSph_free_peel, lhRunSph_free_peel, lhRunSph_free_peel]
-    have e1 : hp + F + F = hp + 2 * F := by omega
-    have e2 : hp + F + F + F = hp + 3 * F := by omega
-    have e3 : hp + F + F + F + F = hp + 4 * F := by omega
-    have e4 : hp + F + F + F + F + F = hp + 5 * F := by omega
-    have e5 : hp + F + F + F + F + F + nV = hp + space := by dsimp only [space]; omega
+    have e1 : hp + F + F = hp + 2 * F := by wr_omega
+    have e2 : hp + F + F + F = hp + 3 * F := by wr_omega
+    have e3 : hp + F + F + F + F = hp + 4 * F := by wr_omega
+    have e4 : hp + F + F + F + F + F = hp + 5 * F := by wr_omega
+    have e5 : hp + F + F + F + F + F + nV = hp + space := by dsimp only [space]; wr_omega
     rw [e5, e4, e3, e2, e1]; ac_rfl)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step from (M, F)
@@ -166,7 +166,8 @@ public theorem lhRunSphereUnpack_meets {w : ℕ} {p : Program} {fn unpackP labTa
       Assn.list (hp + 3 * F) (nodeMapLabEnc M) by rfl)
   sep_apply (show Assn.free pOut 6 = Assn.list pOut [0, 0, 0, 0, 0, 0] by rfl)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have hp1Eq : hp1 = hp + space := by dsimp only [space]; omega
+  have hp1Eq : hp1 = hp + space := by dsimp only [space]; wr_omega
+  have hp1Eq' : hp1 = hp + lhRunSphUnpackSpace M.F nV := hp1Eq
   have hblk : Assn.list hp (mapT0Table M.toMap) *
       Assn.list (hp + F) (mapT1Table M.toMap) *
       Assn.list (hp + 2 * F) (mapT2Table M.toMap) *
@@ -188,25 +189,25 @@ public theorem lhRunSphereUnpack_meets {w : ℕ} {p : Program} {fn unpackP labTa
     have hall : Assn.block hp F * Assn.block (hp + F) F * Assn.block (hp + 2 * F) F *
         Assn.block (hp + 3 * F) F * Assn.block (hp + 4 * F) F * Assn.block (hp + 5 * F) nV =
         Assn.block hp (hp1 - hp) := by
-      rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega)]
-      congr 1; dsimp only [space] at hp1Eq; omega
+      rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega)]
+      congr 1; dsimp only [space] at hp1Eq; wr_omega
     rw [← hall]; gcongr
   sep_apply (show Assn.free (hp + space) rem = Assn.free hp1 rem by rw [hp1Eq])
   have hOutEq : (((((([0, 0, 0, 0, 0, 0].set 0 hp).set 1 (hp + F)).set 2 (hp + 2 * F)).set 3
       (hp + 3 * F)).set 4 (hp + 4 * F)).set 5 (hp + 5 * F)) =
       [hp, hp + F, hp + 2 * F, hp + 3 * F, hp + 4 * F, hp + 5 * F] := rfl
-  have hpT2Eq : pT2 = hp + 2 * F := by omega
-  have hpLbEq : pT2 + F = hp + 3 * F := by omega
-  have hpLabEq : pLabTab = hp + 4 * F := by omega
-  have hpNodeEq : pLabTab + F = hp + 5 * F := by omega
+  have hpT2Eq : pT2 = hp + 2 * F := by wr_omega
+  have hpLbEq : pT2 + F = hp + 3 * F := by wr_omega
+  have hpLabEq : pLabTab = hp + 4 * F := by wr_omega
+  have hpNodeEq : pLabTab + F = hp + 5 * F := by wr_omega
   sep_apply (show Assn.list pOut
         (((((([0, 0, 0, 0, 0, 0].set 0 hp).set 1 (hp + F)).set 2 pT2).set 3 (pT2 + F)).set 4
           pLabTab).set 5 (pLabTab + F)) =
       Assn.list pOut [hp, hp + F, hp + 2 * F, hp + 3 * F, hp + 4 * F, hp + 5 * F] by
     rw [hpLbEq, hpNodeEq, hpT2Eq, hpLabEq, hOutEq])
   sep_step
-  dsimp only [lcUnpackMapCost, lhRunLabEncToTabCost, lcNodeMaskCost, F]; omega
+  dsimp only [lcUnpackMapCost, lhRunLabEncToTabCost, lcNodeMaskCost, F]; wr_omega
 
 end MinorDecomp

@@ -198,20 +198,20 @@ theorem t1CompLoop_eq (M : Map) (keep : Fin M.F → Bool) :
   | zero =>
     intro fuel y hfuel _ hk
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       simp only [LiftInputData.t1CompLoop, Function.iterate_zero_apply] at hk ⊢
       rw [hk]; rfl
   | succ k ih =>
     intro fuel y hfuel hlt hk
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       have h0 : keep y = false := hlt 0 (Nat.zero_lt_succ k)
       simp only [LiftInputData.t1CompLoop, h0, Bool.false_eq_true, ↓reduceIte]
-      have hrec := ih fuel' (M.t1 (M.t2 y)) (by omega)
+      have hrec := ih fuel' (M.t1 (M.t2 y)) (by wr_omega)
         (fun i hi => by
-          have := hlt (i + 1) (by omega)
+          have := hlt (i + 1) (by wr_omega)
           rwa [Function.iterate_succ_apply] at this)
         (by
           change keep ((M.t1 ∘ M.t2)^[k] ((M.t1 ∘ M.t2) y)) = true
@@ -230,20 +230,20 @@ theorem rotToReachInLoop_eq (M : Map) (t1C : Fin M.F → Fin M.F) (inR : Fin M.F
   | zero =>
     intro fuel z hfuel _ hk
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       simp only [LiftInputData.rotToReachInLoop, Function.iterate_zero_apply] at hk ⊢
       rw [hk]; rfl
   | succ k ih =>
     intro fuel z hfuel hlt hk
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       have h0 : inR (M.t2 z) = false := hlt 0 (Nat.zero_lt_succ k)
       simp only [LiftInputData.rotToReachInLoop, h0, Bool.false_eq_true, ↓reduceIte]
-      have hrec := ih fuel' (t1C (M.t2 z)) (by omega)
+      have hrec := ih fuel' (t1C (M.t2 z)) (by wr_omega)
         (fun i hi => by
-          have := hlt (i + 1) (by omega)
+          have := hlt (i + 1) (by wr_omega)
           rwa [Function.iterate_succ_apply] at this)
         (by
           change inR (M.t2 ((t1C ∘ M.t2)^[k] ((t1C ∘ M.t2) z))) = true
@@ -261,7 +261,7 @@ private theorem findIdx?_append_of_none {α : Type*} (p : α → Bool) (P E : Li
     have hl : ∀ x ∈ l, p x = false := fun x hx => hP x (List.mem_cons_of_mem _ hx)
     simp only [List.cons_append, List.findIdx?_cons, ha, Bool.false_eq_true, ↓reduceIte,
       ih hl, Option.map_map, List.length_cons]
-    congr 1; funext x; change (l.length + x) + 1 = l.length + 1 + x; omega
+    congr 1; funext x; change (l.length + x) + 1 = l.length + 1 + x; wr_omega
 
 private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin F) (labV : Fin F → ℕ)
     (v₀ : ℕ) (P : List (Fin F × ℕ)) (v : ℕ) :
@@ -283,7 +283,7 @@ private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin 
   | zero =>
     intro fuel cur E hfuel hlab _ hPdisj hEshape
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       simp only [Function.iterate_zero_apply] at hlab hPdisj ⊢
       have huP : ∀ p ∈ P, (p.2 == v) = false := fun p hp => by
@@ -297,7 +297,7 @@ private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin 
         · simp
         · simp only [List.findIdx?_cons, he0, beq_self_eq_true, ↓reduceIte, Option.map_some,
             Nat.add_zero, List.take_left']
-      have hsub : fuel' + 1 - (0 + 1) = fuel' := by omega
+      have hsub : fuel' + 1 - (0 + 1) = fuel' := by wr_omega
       split_ifs with hstop
       · simp only [LiftInputData.stackLoopEraseAux, hstk, hstop, ↓reduceIte]
       · have hstop' : (labV (nextFlag cur) == v₀) = false := Bool.eq_false_iff.mpr hstop
@@ -305,7 +305,7 @@ private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin 
   | succ t ih =>
     intro fuel cur E hfuel hlab hne_nxt hPdisj hEshape
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       have hne_step : (labV (nextFlag cur) == v₀) = false := by
         simp only [beq_eq_false_iff_ne]
@@ -341,13 +341,13 @@ private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin 
             | some j => exact ⟨e0, rest.take j ++ [(cur, labV cur)], rfl, he0⟩
       have hiter_shift : ∀ k, nextFlag^[k] (nextFlag cur) = nextFlag^[k + 1] cur := fun k => by
         rw [Function.iterate_succ_apply]
-      have hrec := ih fuel' (nextFlag cur) E' (by omega)
+      have hrec := ih fuel' (nextFlag cur) E' (by wr_omega)
         (by rw [hiter_shift]; exact hlab)
-        (fun k hk => by rw [hiter_shift]; exact hne_nxt (k + 1) (by omega))
-        (fun k hk p hp => by rw [hiter_shift]; exact hPdisj (k + 1) (by omega) p hp)
+        (fun k hk => by rw [hiter_shift]; exact hne_nxt (k + 1) (by wr_omega))
+        (fun k hk p hp => by rw [hiter_shift]; exact hPdisj (k + 1) (by wr_omega) p hp)
         (Or.inr hE'shape)
       rw [hiter_shift] at hrec
-      have hsub : fuel' + 1 - (t + 1 + 1) = fuel' - (t + 1) := by omega
+      have hsub : fuel' + 1 - (t + 1 + 1) = fuel' - (t + 1) := by wr_omega
       have hunf : LiftInputData.stackLoopEraseAux F nextFlag labV v₀ (fuel' + 1) cur (P ++ E) =
           LiftInputData.stackLoopEraseAux F nextFlag labV v₀ fuel' (nextFlag cur) (P ++ E') := by
         simp only [LiftInputData.stackLoopEraseAux, hstk_eq, hne_step, Bool.false_eq_true, ↓reduceIte]
@@ -357,37 +357,37 @@ private theorem stackLoopEraseAux_excursion {F : ℕ} (nextFlag : Fin F → Fin 
 
 theorem stackLoopEraseAux_spine {F : ℕ} (nextFlag : Fin F → Fin F) (labV : Fin F → ℕ)
     (a : Fin F) (S : List (Fin F)) (hS2 : 2 ≤ S.length)
-    (pos : Fin S.length → ℕ) (hpos0 : pos ⟨0, by omega⟩ = 0)
+    (pos : Fin S.length → ℕ) (hpos0 : pos ⟨0, by wr_omega⟩ = 0)
     (hpos_mono : ∀ i : Fin S.length, (hi : i.1 + 1 < S.length) → pos i < pos ⟨i.1 + 1, hi⟩)
     (hS_at : ∀ i : Fin S.length, nextFlag^[pos i] a = S[i])
     (hstep_lab : ∀ i : Fin S.length, (hi : 0 < i.1) →
-      labV (nextFlag (S[i.1 - 1]'(by omega))) = labV S[i])
+      labV (nextFlag (S[i.1 - 1]'(by wr_omega))) = labV S[i])
     (havoid : ∀ i : Fin S.length, ∀ m, (hi : 0 < i.1) →
-      pos ⟨i.1 - 1, by omega⟩ < m → m ≤ pos i →
+      pos ⟨i.1 - 1, by wr_omega⟩ < m → m ≤ pos i →
       ∀ j : Fin S.length, j.1 < i.1 → labV (nextFlag^[m] a) ≠ labV S[j])
-    (hclose : labV (nextFlag (S[S.length - 1]'(by omega))) = labV (S[0]'(by omega)))
-    (fuel : ℕ) (hfuel : pos ⟨S.length - 1, by omega⟩ < fuel) :
-    LiftInputData.stackLoopEraseAux F nextFlag labV (labV (S[0]'(by omega))) fuel a [] =
+    (hclose : labV (nextFlag (S[S.length - 1]'(by wr_omega))) = labV (S[0]'(by wr_omega)))
+    (fuel : ℕ) (hfuel : pos ⟨S.length - 1, by wr_omega⟩ < fuel) :
+    LiftInputData.stackLoopEraseAux F nextFlag labV (labV (S[0]'(by wr_omega))) fuel a [] =
       S.map fun c => (c, labV c) := by
-  let v₀ := labV (S[0]'(by omega))
-  have hpos_le_last : ∀ i : Fin S.length, pos i ≤ pos ⟨S.length - 1, by omega⟩ := by
+  let v₀ := labV (S[0]'(by wr_omega))
+  have hpos_le_last : ∀ i : Fin S.length, pos i ≤ pos ⟨S.length - 1, by wr_omega⟩ := by
     intro i
     suffices h : ∀ d (j : Fin S.length), j.1 + d = S.length - 1 →
-        pos j ≤ pos ⟨S.length - 1, by omega⟩ from h (S.length - 1 - i.1) i (by omega)
+        pos j ≤ pos ⟨S.length - 1, by wr_omega⟩ from h (S.length - 1 - i.1) i (by wr_omega)
     intro d
     induction d with
     | zero =>
       intro j hj
-      have : j = ⟨S.length - 1, by omega⟩ := Fin.ext (by omega)
+      have : j = ⟨S.length - 1, by wr_omega⟩ := Fin.ext (by wr_omega)
       rw [this]
     | succ d ihd =>
       intro j hj
-      have hj1 : j.1 + 1 < S.length := by omega
+      have hj1 : j.1 + 1 < S.length := by wr_omega
       have h1 := hpos_mono j hj1
-      have h2 := ihd ⟨j.1 + 1, hj1⟩ (by dsimp only; omega)
-      omega
+      have h2 := ihd ⟨j.1 + 1, hj1⟩ (by dsimp only; wr_omega)
+      wr_omega
   have hprefix : ∀ (k : ℕ) (hk1 : 1 ≤ k) (hkL : k ≤ S.length),
-      let idxLast : Fin S.length := ⟨k - 1, by omega⟩
+      let idxLast : Fin S.length := ⟨k - 1, by wr_omega⟩
       (if k = S.length then
         LiftInputData.stackLoopEraseAux F nextFlag labV v₀ fuel a [] =
           (S.take k).map fun c => (c, labV c)
@@ -398,31 +398,31 @@ theorem stackLoopEraseAux_spine {F : ℕ} (nextFlag : Fin F → Fin F) (labV : F
             ((S.take k).map fun c => (c, labV c))) := by
     intro k
     induction k with
-    | zero => intro hk1; omega
+    | zero => intro hk1; wr_omega
     | succ k ih =>
       intro _ hkL
       by_cases hk0 : k = 0
       · subst hk0
-        have hS0 : S[0]'(by omega) = a := by
-          have := hS_at ⟨0, by omega⟩
+        have hS0 : S[0]'(by wr_omega) = a := by
+          have := hS_at ⟨0, by wr_omega⟩
           rw [hpos0, Function.iterate_zero_apply] at this
           exact this.symm
         have hfuel0 : 0 < fuel := by
-          have := hpos_le_last ⟨0, by omega⟩; omega
+          have := hpos_le_last ⟨0, by wr_omega⟩; wr_omega
         have hstep1 := stackLoopEraseAux_excursion nextFlag labV v₀ [] v₀ 0 fuel a []
-          hfuel0 (by simp [v₀, hS0]) (fun _ h => by omega) (fun _ _ _ hp => by simp at hp)
+          hfuel0 (by simp [v₀, hS0]) (fun _ h => by wr_omega) (fun _ _ _ hp => by simp at hp)
           (Or.inl ⟨rfl, by simp [v₀, hS0]⟩)
         have hne1 : labV (nextFlag a) ≠ v₀ := by
-          have h01 : pos ⟨0, by omega⟩ < pos ⟨1, by omega⟩ := hpos_mono ⟨0, by omega⟩ (by dsimp only; omega)
-          have h1 := havoid ⟨1, by omega⟩ 1 (by dsimp only; omega)
-            (by change pos ⟨0, by omega⟩ < 1; rw [hpos0]; omega)
-            (by rw [hpos0] at h01; omega) ⟨0, by omega⟩ (by dsimp only; omega)
+          have h01 : pos ⟨0, by wr_omega⟩ < pos ⟨1, by wr_omega⟩ := hpos_mono ⟨0, by wr_omega⟩ (by dsimp only; wr_omega)
+          have h1 := havoid ⟨1, by wr_omega⟩ 1 (by dsimp only; wr_omega)
+            (by change pos ⟨0, by wr_omega⟩ < 1; rw [hpos0]; wr_omega)
+            (by rw [hpos0] at h01; wr_omega) ⟨0, by wr_omega⟩ (by dsimp only; wr_omega)
           simpa [v₀] using h1
         have hne_b : (labV (nextFlag a) == v₀) = false := by
           simp only [beq_eq_false_iff_ne]; exact hne1
         simp only [Function.iterate_zero_apply, hne_b, Bool.false_eq_true, ↓reduceIte,
           List.nil_append] at hstep1
-        have hneL : ¬ (1 = S.length) := by omega
+        have hneL : ¬ (1 = S.length) := by wr_omega
         simp only [hneL, ↓reduceIte, hpos0, Nat.zero_add]
         rw [hstep1]
         have htake1 : (S.take 1).map (fun c => (c, labV c)) = [(a, v₀)] := by
@@ -433,32 +433,32 @@ theorem stackLoopEraseAux_spine {F : ℕ} (nextFlag : Fin F → Fin F) (labV : F
             subst hS0; simp [v₀]
         rw [htake1]
         change LiftInputData.stackLoopEraseAux F nextFlag labV v₀ (fuel - 1) (nextFlag a) [(a, v₀)] =
-          LiftInputData.stackLoopEraseAux F nextFlag labV v₀ (fuel - 1) (nextFlag (S[0]'(by omega))) [(a, v₀)]
+          LiftInputData.stackLoopEraseAux F nextFlag labV v₀ (fuel - 1) (nextFlag (S[0]'(by wr_omega))) [(a, v₀)]
         rw [hS0]
-      · have hk1 : 1 ≤ k := by omega
-        have hk_lt : k < S.length := by omega
-        have hprev := ih hk1 (by omega)
-        have hne_kL : ¬ (k = S.length) := by omega
+      · have hk1 : 1 ≤ k := by wr_omega
+        have hk_lt : k < S.length := by wr_omega
+        have hprev := ih hk1 (by wr_omega)
+        have hne_kL : ¬ (k = S.length) := by wr_omega
         simp only [hne_kL, ↓reduceIte] at hprev
         rw [hprev]
         let P := (S.take k).map fun c => (c, labV c)
-        let pPrev := pos ⟨k - 1, by omega⟩
+        let pPrev := pos ⟨k - 1, by wr_omega⟩
         let pCurr := pos ⟨k, hk_lt⟩
         have hlt_p : pPrev < pCurr := by
-          have := hpos_mono ⟨k - 1, by omega⟩ (by omega : (k - 1) + 1 < S.length)
-          simpa [pPrev, pCurr, show k - 1 + 1 = k by omega] using this
+          have := hpos_mono ⟨k - 1, by wr_omega⟩ (by wr_omega : (k - 1) + 1 < S.length)
+          simpa [pPrev, pCurr, show k - 1 + 1 = k by wr_omega] using this
         let t := pCurr - (pPrev + 1)
-        let cur := nextFlag (S[k - 1]'(by omega))
+        let cur := nextFlag (S[k - 1]'(by wr_omega))
         have hcur_eq : cur = nextFlag^[pPrev + 1] a := by
           dsimp only [cur]
-          have := hS_at ⟨k - 1, by omega⟩
+          have := hS_at ⟨k - 1, by wr_omega⟩
           rw [Fin.getElem_fin] at this
           rw [← this, Function.iterate_succ_apply']
         have hiter_cur : ∀ m, nextFlag^[m] cur = nextFlag^[pPrev + 1 + m] a := fun m => by
           rw [hcur_eq, ← Function.iterate_add_apply, Nat.add_comm]
         have hpCurr_lt : pCurr < fuel := lt_of_le_of_lt (hpos_le_last ⟨k, hk_lt⟩) hfuel
         have ht_end : nextFlag^[t] cur = S[k]'hk_lt := by
-          rw [hiter_cur, show pPrev + 1 + t = pCurr by omega]
+          rw [hiter_cur, show pPrev + 1 + t = pCurr by wr_omega]
           simpa [Fin.getElem_fin] using hS_at ⟨k, hk_lt⟩
         have hPdisj : ∀ m ≤ t, ∀ p ∈ P, p.2 ≠ labV (nextFlag^[m] cur) := by
           intro m hm p hp
@@ -467,22 +467,22 @@ theorem stackLoopEraseAux_spine {F : ℕ} (nextFlag : Fin F → Fin F) (labV : F
           obtain ⟨j, hj, hcj⟩ := List.mem_iff_getElem.mp hc
           rw [List.length_take] at hj
           have hj_k : j < k := lt_of_lt_of_le hj (Nat.min_le_left _ _)
-          have hj_L : j < S.length := by omega
+          have hj_L : j < S.length := by wr_omega
           rw [List.getElem_take] at hcj
           subst hcj
           rw [hiter_cur]
-          exact (havoid ⟨k, hk_lt⟩ (pPrev + 1 + m) (by dsimp only; omega)
-            (by dsimp only [pPrev]; omega) (by dsimp only [pPrev, pCurr, t] at hm ⊢; omega)
-            ⟨j, hj_L⟩ (by dsimp only; omega)).symm
+          exact (havoid ⟨k, hk_lt⟩ (pPrev + 1 + m) (by dsimp only; wr_omega)
+            (by dsimp only [pPrev]; wr_omega) (by dsimp only [pPrev, pCurr, t] at hm ⊢; wr_omega)
+            ⟨j, hj_L⟩ (by dsimp only; wr_omega)).symm
         have hne_nxt : ∀ m < t, labV (nextFlag^[m + 1] cur) ≠ v₀ := by
           intro m hm
           rw [hiter_cur]
-          exact havoid ⟨k, hk_lt⟩ (pPrev + 1 + (m + 1)) (by dsimp only; omega)
-            (by dsimp only [pPrev]; omega) (by dsimp only [pPrev, pCurr, t] at hm ⊢; omega)
-            ⟨0, by omega⟩ (by dsimp only; omega)
-        have hcur_lab : labV cur = labV (S[k]'hk_lt) := hstep_lab ⟨k, hk_lt⟩ (by dsimp only; omega)
+          exact havoid ⟨k, hk_lt⟩ (pPrev + 1 + (m + 1)) (by dsimp only; wr_omega)
+            (by dsimp only [pPrev]; wr_omega) (by dsimp only [pPrev, pCurr, t] at hm ⊢; wr_omega)
+            ⟨0, by wr_omega⟩ (by dsimp only; wr_omega)
+        have hcur_lab : labV cur = labV (S[k]'hk_lt) := hstep_lab ⟨k, hk_lt⟩ (by dsimp only; wr_omega)
         have hex := stackLoopEraseAux_excursion nextFlag labV v₀ P (labV (S[k]'hk_lt))
-          t (fuel - (pPrev + 1)) cur [] (by omega) (by rw [ht_end]) hne_nxt hPdisj
+          t (fuel - (pPrev + 1)) cur [] (by wr_omega) (by rw [ht_end]) hne_nxt hPdisj
           (Or.inl ⟨rfl, hcur_lab⟩)
         rw [List.append_nil, ht_end] at hex
         have htake_succ : (S.take (k + 1)).map (fun c => (c, labV c)) =
@@ -492,32 +492,32 @@ theorem stackLoopEraseAux_spine {F : ℕ} (nextFlag : Fin F → Fin F) (labV : F
         by_cases hlast : k + 1 = S.length
         · have hcl : (labV (nextFlag (S[k]'hk_lt)) == v₀) = true := by
             simp only [beq_iff_eq]
-            have hidx : S[k]'hk_lt = S[S.length - 1]'(by omega) := by congr 1; omega
+            have hidx : S[k]'hk_lt = S[S.length - 1]'(by wr_omega) := by congr 1; wr_omega
             rw [hidx]; exact hclose
           simp only [hlast, ↓reduceIte]
           rw [hcl] at hex; simp only [↓reduceIte] at hex
           have htake_eq : List.map (fun c => (c, labV c)) (S.take S.length) =
               P ++ [(S[k]'hk_lt, labV (S[k]'hk_lt))] := by rw [← hlast, htake_succ]
           rw [htake_eq]; exact hex
-        · have hk1_lt : k + 1 < S.length := by omega
+        · have hk1_lt : k + 1 < S.length := by wr_omega
           have hne_end : labV (nextFlag (S[k]'hk_lt)) ≠ v₀ := by
             have h1 : pCurr < pos ⟨k + 1, hk1_lt⟩ := hpos_mono ⟨k, hk_lt⟩ hk1_lt
             have hnext_eq : nextFlag (S[k]'hk_lt) = nextFlag^[pCurr + 1] a := by
               have := hS_at ⟨k, hk_lt⟩; rw [Fin.getElem_fin] at this
               rw [← this, Function.iterate_succ_apply']
             rw [hnext_eq]
-            exact havoid ⟨k + 1, hk1_lt⟩ (pCurr + 1) (by dsimp only; omega)
-              (by change pos ⟨k, hk_lt⟩ < pCurr + 1; dsimp only [pCurr]; omega)
-              (by omega) ⟨0, by omega⟩ (by dsimp only; omega)
+            exact havoid ⟨k + 1, hk1_lt⟩ (pCurr + 1) (by dsimp only; wr_omega)
+              (by change pos ⟨k, hk_lt⟩ < pCurr + 1; dsimp only [pCurr]; wr_omega)
+              (by wr_omega) ⟨0, by wr_omega⟩ (by dsimp only; wr_omega)
           have hcl : (labV (nextFlag (S[k]'hk_lt)) == v₀) = false := by
             simp only [beq_eq_false_iff_ne]; exact hne_end
           simp only [hlast, ↓reduceIte]
           rw [hcl] at hex; simp only [Bool.false_eq_true, ↓reduceIte] at hex
-          have hsub : fuel - (pPrev + 1) - (t + 1) = fuel - (pCurr + 1) := by omega
+          have hsub : fuel - (pPrev + 1) - (t + 1) = fuel - (pCurr + 1) := by wr_omega
           rw [hsub] at hex
           change LiftInputData.stackLoopEraseAux F nextFlag labV v₀ (fuel - (pPrev + 1)) cur P = _
           rw [hex, ← htake_succ]; rfl
-  have hdone := hprefix S.length (by omega) le_rfl
+  have hdone := hprefix S.length (by wr_omega) le_rfl
   simp only [↓reduceIte, List.take_length] at hdone
   exact hdone
 
@@ -536,7 +536,7 @@ theorem isRemVAlgo_eq_true_iff (D : LiftInputData) (hD : D.IsValid) (v : ℕ) :
   constructor
   · rintro ⟨hvJ, ⟨how_pos, hext_f⟩ | ⟨i, hi, hext_f, hvp⟩⟩
     · have how_spec := hVJ v hvJ
-      have hv_notR : v ∉ D.R := fun hR => by have := how_spec.1.mpr hR; omega
+      have hv_notR : v ∉ D.R := fun hR => by have := how_spec.1.mpr hR; wr_omega
       rcases I.A_J.vert_cover v hvJ with hR | ⟨i, x, hx, hxv⟩
       · exact (hv_notR hR).elim
       · have hi_eq : D.ownerVJ.getD v 0 = i.1 + 1 := (how_spec.2 i).mpr ⟨hv_notR, x, hx, hxv⟩
@@ -589,9 +589,9 @@ theorem capKind_eq_one_spec (D : LiftInputData) (hD : D.IsValid) :
   have hlen_o : D.capOrig.length = D.capEdgesTagged.length := by simp [capOrig]
   constructor
   · intro e hk1
-    have he_t : e.1 < D.capEdgesTagged.length := by omega
-    rw [List.getD_eq_getElem _ _ (by omega : e.1 < D.capKind.length)] at hk1
-    set tag := D.capEdgesTagged[e.1]'he_t
+    have he_t : e.1 < D.capEdgesTagged.length := by wr_omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega : e.1 < D.capKind.length)] at hk1
+    wr_set tag := D.capEdgesTagged[e.1]'he_t
     have htag_k : tag.2.1 = 1 := by
       simpa [capKind, tag] using hk1
     have hmem_t : tag ∈ D.capEdgesTagged := List.getElem_mem he_t
@@ -624,7 +624,7 @@ theorem capKind_eq_one_spec (D : LiftInputData) (hD : D.IsValid) :
       have htag_k' : (if D.ownerEJ.getD eJ 0 = 0 then 0 else 1) = 1 := by
         rw [← hpair_eq] at htag_k; exact htag_k
       have how_ne0 : D.ownerEJ.getD eJ 0 ≠ 0 := by
-        intro h0; simp only [h0, ↓reduceIte] at htag_k'; omega
+        intro h0; simp only [h0, ↓reduceIte] at htag_k'; wr_omega
       have how_spec := hEJ ⟨eJ, heJ_lt⟩
       have hnot_base : ¬ ∃ b, D.A_J.baseEdge b = ⟨eJ, heJ_lt⟩ := fun hb => how_ne0 (how_spec.1.mpr hb)
       rcases I.A_J.edge_cover ⟨eJ, heJ_lt⟩ with hb | ⟨i, f, hf⟩
@@ -635,7 +635,7 @@ theorem capKind_eq_one_spec (D : LiftInputData) (hD : D.IsValid) :
           · exact (how_ne0 h0).elim
           · rwa [hi_eq, Nat.add_sub_cancel] at hf'
         refine ⟨⟨eJ, heJ_lt⟩, i, f, (D.extFlag_eq_false_iff hD i).mp hext_f, hcond.1, hf, ?_, ?_⟩
-        · rw [List.getD_eq_getElem _ _ (by omega : e.1 < D.capOrig.length)]
+        · rw [List.getD_eq_getElem _ _ (by wr_omega : e.1 < D.capOrig.length)]
           simp only [capOrig, List.getElem_map]
           change tag.2.2 = eJ
           rw [← hpair_eq]; simp only [how_ne0, ↓reduceIte]
@@ -660,10 +660,10 @@ theorem capKind_eq_one_spec (D : LiftInputData) (hD : D.IsValid) :
     have hmem_t : (D.J.edge eJ, 1, eJ.1) ∈ D.capEdgesTagged := by
       unfold capEdgesTagged; rw [List.append_assoc]; exact List.mem_append_left _ hmem_keep
     obtain ⟨idx, hidx, hget⟩ := List.mem_iff_getElem.mp hmem_t
-    refine ⟨⟨idx, by omega⟩, ?_, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by omega : idx < D.capKind.length)]
+    refine ⟨⟨idx, by wr_omega⟩, ?_, ?_, ?_⟩
+    · rw [List.getD_eq_getElem _ _ (by wr_omega : idx < D.capKind.length)]
       simp [capKind, hget]
-    · rw [List.getD_eq_getElem _ _ (by omega : idx < D.capOrig.length)]
+    · rw [List.getD_eq_getElem _ _ (by wr_omega : idx < D.capOrig.length)]
       simp [capOrig, hget]; rfl
     · change (D.capEdgesTagged.map Prod.fst)[idx]'(by rw [List.length_map]; exact hidx) = D.J.edge eJ
       rw [List.getElem_map, hget]
@@ -690,8 +690,8 @@ theorem edge_of_torso_in_Rcap (D : LiftInputData) (_hD : D.IsValid) {B_cap : Fin
     obtain ⟨iu, hiu, rfl⟩ := List.mem_iff_getElem.mp hu
     obtain ⟨iv, hiv, rfl⟩ := List.mem_iff_getElem.mp hv
     have hne_i : iu ≠ iv := fun h => huv (by subst h; rfl)
-    have hlen_ge2 : 2 ≤ c.ports.length := by omega
-    have hlen_cases : c.ports.length = 2 ∨ c.ports.length = 3 := by omega
+    have hlen_ge2 : 2 ≤ c.ports.length := by wr_omega
+    have hlen_cases : c.ports.length = 2 ∨ c.ports.length = 3 := by wr_omega
     have hstep_edge : ∀ (a : Fin R_cap.map.F) (x y : ℕ),
         R_cap.map.lab a = some x → R_cap.map.lab (R_cap.map.faceStep a) = some y →
         R_cap.map.lab (R_cap.map.t0 a) = some y := fun a x y _ hy => by
@@ -699,36 +699,36 @@ theorem edge_of_torso_in_Rcap (D : LiftInputData) (_hD : D.IsValid) {B_cap : Fin
       exact this.symm.trans hy
     rcases hlen_cases with h2 | h3
     · have hfl2 : R_cap.map.faceLength r = 2 := hfl_r.trans ((hDM.2.2.2 c hc hface_lt).2 h2)
-      have hp0 := hsm (show (⟨0, by omega⟩ : Fin c.ports.length) < ⟨1, by omega⟩ by simp)
-      have hp1 := hpos_lt ⟨1, by omega⟩
+      have hp0 := hsm (show (⟨0, by wr_omega⟩ : Fin c.ports.length) < ⟨1, by wr_omega⟩ by simp)
+      have hp1 := hpos_lt ⟨1, by wr_omega⟩
       rw [hfl2] at hp1
-      have hpos0 : pos ⟨0, by omega⟩ = 0 := by omega
-      have hpos1 : pos ⟨1, by omega⟩ = 1 := by omega
-      have hlab0 : R_cap.map.lab r = some (c.ports[0]'(by omega)) := by
-        simpa [hpos0] using hlab_p ⟨0, by omega⟩
-      have hlab1 : R_cap.map.lab (R_cap.map.faceStep r) = some (c.ports[1]'(by omega)) := by
-        simpa [hpos1] using hlab_p ⟨1, by omega⟩
+      have hpos0 : pos ⟨0, by wr_omega⟩ = 0 := by wr_omega
+      have hpos1 : pos ⟨1, by wr_omega⟩ = 1 := by wr_omega
+      have hlab0 : R_cap.map.lab r = some (c.ports[0]'(by wr_omega)) := by
+        simpa [hpos0] using hlab_p ⟨0, by wr_omega⟩
+      have hlab1 : R_cap.map.lab (R_cap.map.faceStep r) = some (c.ports[1]'(by wr_omega)) := by
+        simpa [hpos1] using hlab_p ⟨1, by wr_omega⟩
       have hper : R_cap.map.faceStep (R_cap.map.faceStep r) = r := by
         have := R_cap.map.faceStep_iterate_faceLength r
         rwa [hfl2] at this
-      have h01 : (iu = 0 ∧ iv = 1) ∨ (iu = 1 ∧ iv = 0) := by omega
+      have h01 : (iu = 0 ∧ iv = 1) ∨ (iu = 1 ∧ iv = 0) := by wr_omega
       rcases h01 with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨r, hlab0, hstep_edge r _ _ hlab0 hlab1⟩
       · exact ⟨R_cap.map.faceStep r, hlab1, hstep_edge _ _ _ hlab1 (by rw [hper]; exact hlab0)⟩
     · have hfl3 : R_cap.map.faceLength r = 3 := hfl_r.trans ((hDM.2.2.2 c hc hface_lt).1 h3)
-      have hp01 := hsm (show (⟨0, by omega⟩ : Fin c.ports.length) < ⟨1, by omega⟩ by simp)
-      have hp12 := hsm (show (⟨1, by omega⟩ : Fin c.ports.length) < ⟨2, by omega⟩ by simp)
-      have hp2 := hpos_lt ⟨2, by omega⟩
+      have hp01 := hsm (show (⟨0, by wr_omega⟩ : Fin c.ports.length) < ⟨1, by wr_omega⟩ by simp)
+      have hp12 := hsm (show (⟨1, by wr_omega⟩ : Fin c.ports.length) < ⟨2, by wr_omega⟩ by simp)
+      have hp2 := hpos_lt ⟨2, by wr_omega⟩
       rw [hfl3] at hp2
-      have hpos0 : pos ⟨0, by omega⟩ = 0 := by omega
-      have hpos1 : pos ⟨1, by omega⟩ = 1 := by omega
-      have hpos2 : pos ⟨2, by omega⟩ = 2 := by omega
-      have hlab0 : R_cap.map.lab r = some (c.ports[0]'(by omega)) := by
-        simpa [hpos0] using hlab_p ⟨0, by omega⟩
-      have hlab1 : R_cap.map.lab (R_cap.map.faceStep r) = some (c.ports[1]'(by omega)) := by
-        simpa [hpos1] using hlab_p ⟨1, by omega⟩
-      have hlab2 : R_cap.map.lab (R_cap.map.faceStep (R_cap.map.faceStep r)) = some (c.ports[2]'(by omega)) := by
-        simpa [hpos2] using hlab_p ⟨2, by omega⟩
+      have hpos0 : pos ⟨0, by wr_omega⟩ = 0 := by wr_omega
+      have hpos1 : pos ⟨1, by wr_omega⟩ = 1 := by wr_omega
+      have hpos2 : pos ⟨2, by wr_omega⟩ = 2 := by wr_omega
+      have hlab0 : R_cap.map.lab r = some (c.ports[0]'(by wr_omega)) := by
+        simpa [hpos0] using hlab_p ⟨0, by wr_omega⟩
+      have hlab1 : R_cap.map.lab (R_cap.map.faceStep r) = some (c.ports[1]'(by wr_omega)) := by
+        simpa [hpos1] using hlab_p ⟨1, by wr_omega⟩
+      have hlab2 : R_cap.map.lab (R_cap.map.faceStep (R_cap.map.faceStep r)) = some (c.ports[2]'(by wr_omega)) := by
+        simpa [hpos2] using hlab_p ⟨2, by wr_omega⟩
       have hper : R_cap.map.faceStep (R_cap.map.faceStep (R_cap.map.faceStep r)) = r := by
         have := R_cap.map.faceStep_iterate_faceLength r
         rwa [hfl3] at this
@@ -736,14 +736,14 @@ theorem edge_of_torso_in_Rcap (D : LiftInputData) (_hD : D.IsValid) {B_cap : Fin
           R_cap.map.lab z = some x → R_cap.map.lab (R_cap.map.t0 z) = some y →
           R_cap.map.lab (R_cap.map.t0 z) = some y ∧ R_cap.map.lab (R_cap.map.t0 (R_cap.map.t0 z)) = some x :=
         fun z x y hx hy => ⟨hy, by rw [hMv.1.t0_t0]; exact hx⟩
-      have he01 : R_cap.map.lab (R_cap.map.t0 r) = some (c.ports[1]'(by omega)) :=
+      have he01 : R_cap.map.lab (R_cap.map.t0 r) = some (c.ports[1]'(by wr_omega)) :=
         hstep_edge r _ _ hlab0 hlab1
-      have he12 : R_cap.map.lab (R_cap.map.t0 (R_cap.map.faceStep r)) = some (c.ports[2]'(by omega)) :=
+      have he12 : R_cap.map.lab (R_cap.map.t0 (R_cap.map.faceStep r)) = some (c.ports[2]'(by wr_omega)) :=
         hstep_edge _ _ _ hlab1 hlab2
-      have he20 : R_cap.map.lab (R_cap.map.t0 (R_cap.map.faceStep (R_cap.map.faceStep r))) = some (c.ports[0]'(by omega)) :=
+      have he20 : R_cap.map.lab (R_cap.map.t0 (R_cap.map.faceStep (R_cap.map.faceStep r))) = some (c.ports[0]'(by wr_omega)) :=
         hstep_edge _ _ _ hlab2 (by rw [hper]; exact hlab0)
       have hcases : (iu = 0 ∧ iv = 1) ∨ (iu = 1 ∧ iv = 0) ∨ (iu = 1 ∧ iv = 2) ∨
-          (iu = 2 ∧ iv = 1) ∨ (iu = 2 ∧ iv = 0) ∨ (iu = 0 ∧ iv = 2) := by omega
+          (iu = 2 ∧ iv = 1) ∨ (iu = 2 ∧ iv = 0) ∨ (iu = 0 ∧ iv = 2) := by wr_omega
       rcases hcases with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
       · exact ⟨r, hlab0, he01⟩
       · exact ⟨R_cap.map.t0 r, hrev r _ _ hlab0 he01⟩
@@ -774,7 +774,7 @@ theorem edge_of_torso_in_Rcap (D : LiftInputData) (_hD : D.IsValid) {B_cap : Fin
       have htf : R_cap.cells[idx].ports.toFinset = {u, v} := by
         ext w; simp only [List.mem_toFinset, Finset.mem_insert, Finset.mem_singleton]
         exact (hta.1 w).trans Sym2.mem_iff
-      rw [← Fin.getElem_fin, htf]; exact le_trans (Finset.card_le_two) (by omega)
+      rw [← Fin.getElem_fin, htf]; exact le_trans (Finset.card_le_two) (by wr_omega)
     exact hfrom_cell _ hc hlen (hta.1 u |>.mpr (Sym2.mem_mk_left _ _))
       (hta.1 v |>.mpr (Sym2.mem_mk_right _ _)) hne
   · let N := omittedCompNbrs D.G_cap_algo B_cap x
@@ -805,7 +805,7 @@ theorem omittedCompNbrs_transport (D : LiftInputData) (hD : D.IsValid) {B_cap : 
     have : D.G_cap_algo.n = D.nCap := rfl
     rw [this]
     rcases hw_act with h1 | ⟨_, h2, _⟩
-    · unfold nCap baseG at *; omega
+    · unfold nCap baseG at *; wr_omega
     · exact h2
   have hw_lt_I : D.psiFromAlgo hD w < I.G_cap.n := D.psiFromAlgo_lt_G_cap hD hw_act
   have hw_notBI : D.psiFromAlgo hD w ∉ B_I := fun hm => by
@@ -936,9 +936,9 @@ theorem isMarkAlgo_iff (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset ℕ}
         _ = D.psiFromAlgo hD v := D.psiToAlgo_of_lt_baseG hD hlt
     rw [heq, D.C'_eq hD]; exact List.mem_toFinset.mp hC'
   have hlt_J_id : ∀ x, x < D.J.n → D.psiFromAlgo hD x = x := fun x hx =>
-    D.psiFromAlgo_of_lt_baseG hD (by unfold baseG; omega)
+    D.psiFromAlgo_of_lt_baseG hD (by unfold baseG; wr_omega)
   have hlt_J_to : ∀ x, x < D.J.n → D.psiToAlgo hD x = x := fun x hx =>
-    D.psiToAlgo_of_lt_baseG hD (by unfold baseG; omega)
+    D.psiToAlgo_of_lt_baseG hD (by unfold baseG; wr_omega)
   have hrem_lt_J : ∀ i : Fin I.k, ∀ x ∈ remVerts I i, x < D.J.n := by
     rintro i x ⟨y, hy, rfl⟩; exact I.A_J.emb_lt i y hy
   -- Helper: if `w < D.J.n`, `w ∉ B_cap`, `w ∈ remVerts I i`, `¬ ext i`, and `v ∈ omittedCompNbrs D.G_cap_algo B_cap w`,
@@ -948,7 +948,7 @@ theorem isMarkAlgo_iff (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset ℕ}
       IsMark I M (D.psiFromAlgo hD v) := by
     intro w i hrem hw_rem hw_notB hvN
     have hwJ : w < D.J.n := hrem_lt_J i w hw_rem
-    have hw_act : D.IsActiveAlgoVert hD w := Or.inl (by unfold baseG; omega)
+    have hw_act : D.IsActiveAlgoVert hD w := Or.inl (by unfold baseG; wr_omega)
     have hw_id : D.psiFromAlgo hD w = w := hlt_J_id w hwJ
     have hvI_N : D.psiFromAlgo hD v ∈ omittedCompNbrs I.G_cap B_I w := by
       rw [← hw_id, ← D.omittedCompNbrs_transport hD hBG hw_act hw_notB]
@@ -989,7 +989,7 @@ theorem isMarkAlgo_iff (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset ℕ}
         rintro (hC' | ⟨_, j, x, hx, hxw, hwR⟩)
         · have h1 := (I.mem_C'_iff.mp hC').1
           have h2 : I.J.n = D.J.n := rfl
-          omega
+          wr_omega
         · obtain ⟨y, hy, hyw⟩ := hw_rem
           have hne_i : I.extList[j] ≠ i := fun h =>
             hrem (h ▸ (I.mem_extList_iff _).mp (List.getElem_mem j.2))
@@ -1065,15 +1065,15 @@ theorem isMarkAlgo_iff (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset ℕ}
             ∃ c ∈ R_cap.cells, D.cellMeetsRemAlgo c = true ∧ v ∈ c.ports := by
         intro w hw_rem hw_notV hNw
         have hwJ : w < D.J.n := hrem_lt_J i w hw_rem
-        have hw_act : D.IsActiveAlgoVert hD w := Or.inl (by unfold baseG; omega)
+        have hw_act : D.IsActiveAlgoVert hD w := Or.inl (by unfold baseG; wr_omega)
         have hw_id : D.psiFromAlgo hD w = w := hlt_J_id w hwJ
         have hw_notB : w ∉ B_cap := fun hwB => hw_notV (Finset.mem_sdiff.mpr
           ⟨hM_bag ▸ (hw_id ▸ Finset.mem_image_of_mem _ hwB), fun hC' => by
             have h1 := (I.mem_C'_iff.mp (List.mem_toFinset.mp hC')).1
             have h2 : I.J.n = D.J.n := rfl
-            omega⟩)
+            wr_omega⟩)
         have hw_lt_algo : w < D.G_cap_algo.n := by
-          change w < D.J.n + D.mC + D.G.n; omega
+          change w < D.J.n + D.mC + D.G.n; wr_omega
         let N_algo := omittedCompNbrs D.G_cap_algo B_cap w
         obtain ⟨cIdx, hcg, _⟩ := hDCS.2.2.1 N_algo ⟨w, hw_lt_algo, hw_notB, rfl⟩
         have hv_in_N : v ∈ N_algo := by
@@ -1129,7 +1129,7 @@ theorem isMarkAlgo_iff (D : LiftInputData) (hD : D.IsValid) {B_cap : Finset ℕ}
           rintro (hC' | ⟨_, j, x, hx, hxw, hwR⟩)
           · have h1 := (I.mem_C'_iff.mp hC').1
             have h2 : w < I.J.n := hrem_lt_J i w hw_rem
-            omega
+            wr_omega
           · obtain ⟨y, hy, hyw⟩ := hw_rem
             have hne_i : I.extList[j] ≠ i := fun h =>
               hrem (h ▸ (I.mem_extList_iff _).mp (List.getElem_mem j.2))
@@ -1209,7 +1209,7 @@ theorem marks_connected_in_Rcap (D : LiftInputData) (hD : D.IsValid) {B_cap : Fi
   obtain ⟨q, hq⟩ := hlift qI hmV hqI
   have hc₀_lt : c₀ < D.baseG := by
     have h1 : c₀ < D.J.n := I.C_lt hc₀C
-    unfold baseG; omega
+    unfold baseG; wr_omega
   have hq' := q.copy (hinv_B m hmB) (D.psiToAlgo_of_lt_baseG hD hc₀_lt)
   refine ⟨c₀, D.C_eq hD ▸ hc₀C, q.copy (hinv_B m hmB) (D.psiToAlgo_of_lt_baseG hD hc₀_lt),
     fun x hx => ?_⟩

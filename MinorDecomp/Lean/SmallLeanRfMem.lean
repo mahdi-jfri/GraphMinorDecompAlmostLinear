@@ -92,17 +92,17 @@ lemma mem_bag'_iff (i v : ℕ) : v ∈ x.bag' i ↔
   by_cases h1 : i < x.D.k
   · rw [x.bag'_lo h1]
     refine (mem_halfBag_iff x.hD).trans ?_
-    simp only [h1, true_and, show ¬ x.D.k ≤ i by omega, false_and, or_false,
-      show ¬ x.D.k + x.D.k ≤ i by omega]
+    simp only [h1, true_and, show ¬ x.D.k ≤ i by wr_omega, false_and, or_false,
+      show ¬ x.D.k + x.D.k ≤ i by wr_omega]
   · by_cases h2 : i < x.D.k + x.D.k
-    · rw [x.bag'_hi (by omega) h2]
+    · rw [x.bag'_hi (by wr_omega) h2]
       refine (mem_halfBag_iff x.hD).trans ?_
-      simp only [h1, false_and, false_or, show x.D.k ≤ i by omega, h2, true_and,
-        show ¬ x.D.k + x.D.k ≤ i by omega, or_false]
+      simp only [h1, false_and, false_or, show x.D.k ≤ i by wr_omega, h2, true_and,
+        show ¬ x.D.k + x.D.k ≤ i by wr_omega, or_false]
     · have e : x.bag' i = x.S := by
         unfold bag'; simp only [h1, h2, ↓reduceDIte]
       rw [e, Finset.mem_inter]
-      simp only [h1, false_and, h2, and_false, false_or, show x.D.k + x.D.k ≤ i by omega,
+      simp only [h1, false_and, h2, and_false, false_or, show x.D.k + x.D.k ≤ i by wr_omega,
         true_and]
 
 end RfData
@@ -150,21 +150,21 @@ def RfPullUpTo (D : TreeDecomp) (t ρ v j : ℕ) : Prop :=
 theorem rfPull_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some rfPull) :
     Meets w p f ((rfPullSpec w).withCost fun x _ => 60 * x.1.k + 20) := by
   sep_enter ⟨D, n, t, ρ, v⟩ with ht hρ hv hT hfit
-  have hK : 0 < D.k := by omega
+  have hK : 0 < D.k := by wr_omega
   have hfit' : D.k * n + D.k < 2 ^ w := hfit.mul_n
-  have hKK : D.k + D.k < 2 ^ w := by unfold SlFits at hfit; nlinarith
+  have hKK : D.k + D.k < 2 ^ w := by unfold SlFits at hfit; wr_nlinarith
   sep_for fun j => ⟨[bm, dm, n, D.k, t, ρ, v, j], j ≤ D.k ∧ RfPullUpTo D t ρ v j,
     50 * (D.k - j) + 5, [Assn.list bm (D.slBM n), Assn.list dm D.slDM]⟩
-  · have hl1 : y * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : y * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n hhi hv hl1
     sep_step
     · rw [e1, ite_one_eq_one] at hcond
       sep_step
       · sep_run
         exact zero_eq_ite_of_not fun h => (h y hhi hcond).1 (by assumption)
-      · have hl2 : y * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
-        have hl3 : y * D.k + t < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
-        have hl4 : t * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; nlinarith
+      · have hl2 : y * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
+        have hl3 : y * D.k + t < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
+        have hl4 : t * D.k + ρ < D.slDM.length := by rw [TreeDecomp.length_slDM]; wr_nlinarith
         have e2 := D.getElem_slDM hhi hρ hl2
         have e3 := D.getElem_slDM hhi ht hl3
         have e4 := D.getElem_slDM ht hρ hl4
@@ -224,7 +224,7 @@ theorem rfHalf_meets {w : ℕ} {p : Program} {f pl : ℕ} (hp : p.procs[f]? = so
     Meets w p f ((rfHalfSpec w).withCost fun x _ => 60 * x.1.k + 80) := by
   sep_enter ⟨D, n, A, B, t, ρ, v⟩ with ht hρ hv hT hfit
   have hfit' : D.k * n + D.k < 2 ^ w := hfit.mul_n
-  have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
   have e1 := D.getElem_slBM n ht hv hl1
   have hlA : v < (wsMarks n A).length := by rw [length_wsMarks]; exact hv
   have hlB : v < (wsMarks n B).length := by rw [length_wsMarks]; exact hv
@@ -299,7 +299,7 @@ theorem rfMem_meets {w : ℕ} {p : Program} {f hf : ℕ} (hp : p.procs[f]? = som
   sep_enter ⟨x, i, v⟩ with hv hwd
   have hT : x.D.tree.IsTree := x.hD.2.2.1
   have hfit := hwd.1
-  have hKK : x.D.k + x.D.k < 2 ^ w := by have := hwd.2; omega
+  have hKK : x.D.k + x.D.k < 2 ^ w := by have := hwd.2; wr_omega
   have h1 := x.t₁.2
   have h2 := x.t₂.2
   sep_step
@@ -310,7 +310,7 @@ theorem rfMem_meets {w : ℕ} {p : Program} {f hf : ℕ} (hp : p.procs[f]? = som
     have hm := x.mem_bag'_iff i v
     have hm' : v ∈ x.bag' i ↔ RfHalfP x.D x.C₁ x.C₂ i x.t₂ v := by
       rw [hm]; constructor
-      · rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> first | exact h | omega
+      · rintro (⟨-, h⟩ | ⟨h, -⟩ | ⟨h, -⟩) <;> first | exact h | wr_omega
       · intro h; exact Or.inl ⟨hcond, h⟩
     by_cases h : v ∈ x.bag' i
     · simp [hr, h, hm'.mp h]
@@ -326,8 +326,8 @@ theorem rfMem_meets {w : ℕ} {p : Program} {f hf : ℕ} (hp : p.procs[f]? = som
       have hm := x.mem_bag'_iff i v
       have hm' : v ∈ x.bag' i ↔ RfHalfP x.D x.C₂ x.C₁ (i - x.D.k) x.t₁ v := by
         rw [hm]; constructor
-        · rintro (⟨h, -⟩ | ⟨-, -, h⟩ | ⟨h, -⟩) <;> first | exact h | omega
-        · intro h; exact Or.inr (Or.inl ⟨by omega, hcond_1, h⟩)
+        · rintro (⟨h, -⟩ | ⟨-, -, h⟩ | ⟨h, -⟩) <;> first | exact h | wr_omega
+        · intro h; exact Or.inr (Or.inl ⟨by wr_omega, hcond_1, h⟩)
       by_cases h : v ∈ x.bag' i
       · simp [hr, h, hm'.mp h]
       · simp [hr, h, mt hm'.mpr h]
@@ -392,7 +392,7 @@ theorem rfRow_meets {w : ℕ} {p : Program} {f mm : ℕ} (hp : p.procs[f]? = som
       rw [length_wsMarks]; exact hhi
     have h1 : (60 * x.D.k + 180) * (x.G.n - v) = (60 * x.D.k + 180) * (x.G.n - (v + 1)) +
         (60 * x.D.k + 180) := by
-      rw [show x.G.n - v = x.G.n - (v + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.G.n - v = x.G.n - (v + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_step from ((x, i, v) : RfData × ℕ × ℕ)
     rw [inter_range_succ]
     sep_step
@@ -459,7 +459,7 @@ theorem rfKeep_meets {w : ℕ} {p : Program} {f mm : ℕ} (hp : p.procs[f]? = so
     Meets w p f ((rfKeepSpec w).withCost fun x _ => x.1.G.n * (60 * x.1.D.k + 200) + 40) := by
   classical
   sep_enter ⟨x, i⟩ with hwd hsep
-  have hKK : x.D.k + x.D.k < 2 ^ w := by have := hwd.2; omega
+  have hKK : x.D.k + x.D.k < 2 ^ w := by have := hwd.2; wr_omega
   have hk := x.kept_iff hsep i
   sep_step
   · sep_run
@@ -472,7 +472,7 @@ theorem rfKeep_meets {w : ℕ} {p : Program} {f mm : ℕ} (hp : p.procs[f]? = so
         Assn.list m2 (wsMarks x.G.n x.C₂)]⟩
     · have h1 : (60 * x.D.k + 180) * (x.G.n - v) = (60 * x.D.k + 180) * (x.G.n - (v + 1)) +
           (60 * x.D.k + 180) := by
-        rw [show x.G.n - v = x.G.n - (v + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+        rw [show x.G.n - v = x.G.n - (v + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
       have hl1 : v < (wsMarks x.G.n x.C₁).length := by rw [length_wsMarks]; exact hhi
       have hl2 : v < (wsMarks x.G.n x.C₂).length := by rw [length_wsMarks]; exact hhi
       have e1 := getElem_wsMarks (M := x.C₁) hl1
@@ -492,12 +492,12 @@ theorem rfKeep_meets {w : ℕ} {p : Program} {f mm : ℕ} (hp : p.procs[f]? = so
             · subst h; exact ⟨hcond_2, hcond_3⟩
           · rw [e2, Ne, ite_one_eq_one] at hcond_3
             have hK : (1 : ℕ) = if x.Kept i then 1 else 0 := one_eq_ite_of (hk.mpr (Or.inr ⟨v, hhi, hcond_1, fun h => hcond_3 h.2⟩))
-            have g1 : (1 : ℤ) ≤ ↑x.G.n - ↑v := by omega
+            have g1 : (1 : ℤ) ≤ ↑x.G.n - ↑v := by wr_omega
             have g2 := mul_le_mul_of_nonneg_left g1 (by positivity : (0 : ℤ) ≤ 60 * ↑x.D.k + 180)
             sep_run
         · rw [e1, Ne, ite_one_eq_one] at hcond_2
           have hK : (1 : ℕ) = if x.Kept i then 1 else 0 := one_eq_ite_of (hk.mpr (Or.inr ⟨v, hhi, hcond_1, fun h => hcond_2 h.1⟩))
-          have g1 : (1 : ℤ) ≤ ↑x.G.n - ↑v := by omega
+          have g1 : (1 : ℤ) ≤ ↑x.G.n - ↑v := by wr_omega
           have g2 := mul_le_mul_of_nonneg_left g1 (by positivity : (0 : ℤ) ≤ 60 * ↑x.D.k + 180)
           sep_run
       · rw [hr, Ne, ite_one_eq_one] at hcond_1

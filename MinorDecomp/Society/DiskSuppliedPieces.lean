@@ -64,7 +64,7 @@ private lemma diskPieces_free_split {buf n m h4 h5 : ℕ}
   have h1 : diskPiecesSpace n m =
       ((n + 1 + (m + m) + (m + m)) + (1 + 1 + (m + m) + n + m + n) + n) +
       ((n + (n + 1) + (m + m) + n + n + 1) + (5 * n + 3 * m + 4)) := by
-    unfold diskPiecesSpace; omega
+    unfold diskPiecesSpace; wr_omega
   conv_lhs => rw [h1, free_split buf _, free_split (buf + _) _]
   rw [← hh4, ← hh5, mul_assoc]
 
@@ -73,12 +73,12 @@ private lemma diskPieces_bkt_free_split {h5 n m numC : ℕ} (hnumC : numC ≤ n)
       Assn.free h5 (bucketSpace n m numC) *
       Assn.free (h5 + bucketSpace n m numC) (2 * (n - numC)) := by
   conv_lhs => rw [show 5 * n + 3 * m + 4 = bucketSpace n m numC + 2 * (n - numC) by
-    unfold bucketSpace; omega]
+    unfold bucketSpace; wr_omega]
   exact free_split ..
 
 private lemma diskPieces_bucketCost_le {n m numC : ℕ} (hnumC : numC ≤ n) :
     bucketCost n m numC ≤ 1200 * n + 1200 * m + 500 := by
-  unfold bucketCost adjBuildCost; omega
+  unfold bucketCost adjBuildCost; wr_omega
 
 private lemma diskPieces_pack_idle {buf h2 h3 h4 h5 : ℕ} {G C_B : Graph} {numC : ℕ}
     {L : List ℕ} {N : ℕ → List ℕ} {origV origE : List ℕ}
@@ -116,19 +116,19 @@ theorem diskPrepPieces_meets {w : ℕ} {p : Program} {f prepSubP offP bktP : ℕ
   obtain ⟨h5V, hh5V⟩ : ∃ x, x = h4V + (G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1) := ⟨_, rfl⟩
   have hbuf' : buf + (13 * G.n + 12 * G.m + 9) + 4 < 2 ^ w := hbuf
   sep_apply (diskPieces_free_split (buf := buf) (n := G.n) (m := G.m)
-    (by linarith only [hh2V, hh3V, hh4V]) hh5V)
+    (by wr_linarith only [hh2V, hh3V, hh4V]) hh5V)
   -- 1. `h4 := prepSubP(gPtr, mbPtr, n, m, buf)`
   sep_step from (G, M_B)
-  have hh4_eq : h4 = h4V := by linarith only [hh4, hh4V, hh3V, hh2V]
+  have hh4_eq : h4 = h4V := by wr_linarith only [hh4, hh4V, hh3V, hh2V]
   subst hh4_eq; clear hh4 hsub
-  set C_B := Wram.inducedGraph G M_B
-  set origV := Wram.inducedOrigV G M_B
-  set origE := Wram.inducedOrigE G M_B
+  wr_set C_B := Wram.inducedGraph G M_B
+  wr_set origV := Wram.inducedOrigV G M_B
+  wr_set origE := Wram.inducedOrigE G M_B
   -- 2. `numC := offP(buf, buf + n + 1, n, mbPtr, h4)`
   sep_apply (Wram.incAssn_eq buf (buf + G.n + 1) (buf + G.n + 1 + (G.m + G.m)) G)
   apply SE.pull_free_to_tank (a := h4) (n := G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1)
   have hoff_w : h4 + G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1 < 2 ^ w := by
-    linarith only [hbuf', hh2V, hh3V, hh4V]
+    wr_linarith only [hbuf', hh2V, hh3V, hh4V]
   unfold Wram.compOffSpec Wram.compOffAssn at hoff
   sep_step from (G, M_B, 0) with hComp hstartN
   clear hoff_w hoff
@@ -140,14 +140,14 @@ theorem diskPrepPieces_meets {w : ℕ} {p : Program} {f prepSubP offP bktP : ℕ
   have hL_len : L.length = G.n := hComp.1
   -- 3. `compactBucket(gPtr + 2, n, m, h4, numC, h5)`
   have hh5_w : h4 + G.n + G.n + 1 + G.m + G.m + G.n + G.n + 1 < 2 ^ w := by
-    linarith only [hbuf', hh2V, hh3V, hh4V]
+    wr_linarith only [hbuf', hh2V, hh3V, hh4V]
   sep_step
-  have hh5_eq : h5 = h5V := by linarith only [hh5, hh5V]
+  have hh5_eq : h5 = h5V := by wr_linarith only [hh5, hh5V]
   subst hh5_eq; clear hh5 hh5_w
   sep_apply (diskPieces_bkt_free_split (h5 := h5) (m := G.m) hnumC_le)
   sep_apply (Wram.list_encode_eq gPtr G)
   have hbkt_w : h5 + bucketSpace G.n G.m numC < 2 ^ w := by
-    unfold bucketSpace; linarith only [hbuf', hh2V, hh3V, hh4V, hh5V, hnumC_le]
+    unfold bucketSpace; wr_linarith only [hbuf', hh2V, hh3V, hh4V, hh5V, hnumC_le]
   sep_step from (G, L, numC, h5)
   clear hbkt_w hbkt
   sep_apply (Wram.list_encode_eq gPtr G).symm
@@ -159,9 +159,9 @@ theorem diskPrepPieces_meets {w : ℕ} {p : Program} {f prepSubP offP bktP : ℕ
       Assn.block (h4 + G.n + G.n + 1 + (G.m + G.m)) (G.n + G.n + 1) =
       diskCompTailAssn h4 G numC L N := rfl
   sep_apply hct_pack; clear hct_pack
-  set h6 := h5 + (G.n + G.n)
-  set h7 := h6 + (numC + 1 + 1 + G.n)
-  set h8 := h7 + (G.m + G.m)
+  wr_set h6 := h5 + (G.n + G.n)
+  wr_set h7 := h6 + (numC + 1 + 1 + G.n)
+  wr_set h8 := h7 + (G.m + G.m)
   sep_apply (adj_succ_split h6 (h6 + numC + 2) numC (pieceVerts L G.n numC))
   sep_apply (adj_succ_split h8 (h8 + numC + 2) numC (pieceEdgeIds G L numC))
   have hh9_eq : h5 + bucketSpace G.n G.m numC = h8 + (numC + 1 + 1 + G.m) := by

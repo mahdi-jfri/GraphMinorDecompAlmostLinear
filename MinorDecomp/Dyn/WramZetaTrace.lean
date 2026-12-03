@@ -418,13 +418,13 @@ private lemma zetaTrace_one_choice_of_post {V : Type*} [Fintype V] [DecidableEq 
   have hne_id : tc.ctx.nid v ≠ tc.ctx.nid y := fun h => hne_vy (hnid_inj h)
   have hsel'_len : (selIdx.set (tc.ctx.nid y) iy).length = tc.ctx.cfg.cap := by rw [List.length_set]; exact hsellen
   have hget_y : (selIdx.set (tc.ctx.nid y) iy).getD (tc.ctx.nid y) 0 = iy := by
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getElem_set_self]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getElem_set_self]
   have hget_ne : ∀ w : V, w ≠ y → (selIdx.set (tc.ctx.nid y) iy).getD (tc.ctx.nid w) 0 = selIdx.getD (tc.ctx.nid w) 0 := by
     intro w hw
     by_cases hlt : tc.ctx.nid w < tc.ctx.cfg.cap
-    · rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega),
+    · rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega),
           List.getElem_set_ne (fun h => hw (hnid_inj h.symm))]
-    · rw [List.getD_eq_default _ 0 (by omega), List.getD_eq_default _ 0 (by omega)]
+    · rw [List.getD_eq_default _ 0 (by wr_omega), List.getD_eq_default _ 0 (by wr_omega)]
   refine ⟨hsel'_len, fun w hw => hget_ne w (by rw [hc1, Finset.mem_singleton] at hw; exact hw),
     fun ch hch => by rw [hc1, Finset.mem_singleton] at hch; subst hch; unfold SelValidAt; rwa [hget_y],
     fun lamIdx => ?_⟩
@@ -447,7 +447,7 @@ private lemma zetaTrace_one_choice_of_post {V : Type*} [Fintype V] [DecidableEq 
         (tc.esOf v)[selIdx.getD (tc.ctx.nid v) 0]'hsel_v := by congr 1
     rw [h1, h2]; exact hmatch hsel_v
   · have hc := congrArg Finset.card (hc1.symm.trans hyz')
-    rw [Finset.card_singleton, Finset.card_pair hne'] at hc; omega
+    rw [Finset.card_singleton, Finset.card_pair hne'] at hc; wr_omega
 
 private lemma zetaTrace_two_choice_of_post {V : Type*} [Fintype V] [DecidableEq V]
     {tc : ZetaTraceCtx V} {v y z : V} {selIdx : List ℕ} {iy iz : ℕ}
@@ -480,9 +480,9 @@ private lemma zetaTrace_two_choice_of_post {V : Type*} [Fintype V] [DecidableEq 
   have hsel'_len : ((selIdx.set (tc.ctx.nid y) iy).set (tc.ctx.nid z) iz).length = tc.ctx.cfg.cap := by
     rw [List.length_set, List.length_set]; exact hsellen
   have hget_z : ((selIdx.set (tc.ctx.nid y) iy).set (tc.ctx.nid z) iz).getD (tc.ctx.nid z) 0 = iz := by
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getElem_set_self]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getElem_set_self]
   have hget_y : ((selIdx.set (tc.ctx.nid y) iy).set (tc.ctx.nid z) iz).getD (tc.ctx.nid y) 0 = iy := by
-    rw [List.getD_eq_getElem _ 0 (by omega),
+    rw [List.getD_eq_getElem _ 0 (by wr_omega),
         List.getElem_set_ne (fun h => hyz_ne (hnid_inj h.symm)),
         List.getElem_set_self]
   have hget_ne : ∀ w : V, w ≠ y → w ≠ z →
@@ -490,10 +490,10 @@ private lemma zetaTrace_two_choice_of_post {V : Type*} [Fintype V] [DecidableEq 
         selIdx.getD (tc.ctx.nid w) 0 := by
     intro w hwy hwz
     by_cases hlt : tc.ctx.nid w < tc.ctx.cfg.cap
-    · rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega),
+    · rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega),
           List.getElem_set_ne (fun h => hwz (hnid_inj h.symm)),
           List.getElem_set_ne (fun h => hwy (hnid_inj h.symm))]
-    · rw [List.getD_eq_default _ 0 (by omega), List.getD_eq_default _ 0 (by omega)]
+    · rw [List.getD_eq_default _ 0 (by wr_omega), List.getD_eq_default _ 0 (by wr_omega)]
   refine ⟨hsel'_len, fun w hw => hget_ne w (by rw [hc2] at hw; simp at hw; exact hw.1)
       (by rw [hc2] at hw; simp at hw; exact hw.2),
     fun ch hch => by
@@ -507,7 +507,7 @@ private lemma zetaTrace_two_choice_of_post {V : Type*} [Fintype V] [DecidableEq 
   simp only [hv_napp, hne0, ↓reduceIte]
   refine ⟨fun y' hy' => ?_, fun y' z' hne' hyz' => ?_⟩
   · have hc := congrArg Finset.card (hc2.symm.trans hy')
-    rw [Finset.card_pair hyz_ne, Finset.card_singleton] at hc; omega
+    rw [Finset.card_pair hyz_ne, Finset.card_singleton] at hc; wr_omega
   · have hpair : ({y', z'} : Finset V) = {y, z} := hyz'.symm.trans hc2
     have hv_sel' : ((selIdx.set (tc.ctx.nid y) iy).set (tc.ctx.nid z) iz).getD (tc.ctx.nid v) 0 =
         selIdx.getD (tc.ctx.nid v) 0 := hget_ne v hne_vy hne_vz
@@ -556,10 +556,10 @@ private lemma zetaTrace_two_sum_ws {V : Type*} [Fintype V] [DecidableEq V]
   have hby := hval_bd y hy_dp ey.2.2.2 ey.2.2.1 ey.1 ey.2.1 (hrepY.2.1 ey hey).2
   have hbz := hval_bd z hz_dp ez.2.2.2 ez.2.2.1 ez.1 ez.2.1 (hrepZ.2.1 ez hez).2
   have hdiv : (ey.2.1 + ez.2.1) / (tc.ctx.cfg.cap + 1) ≤
-      2 * tc.ctx.maxD / (tc.ctx.cfg.cap + 1) := Nat.div_le_div_right (by omega)
-  have hmy := Nat.mod_lt ey.2.1 (by omega : 0 < tc.ctx.cfg.cap + 1)
-  have hmz := Nat.mod_lt ez.2.1 (by omega : 0 < tc.ctx.cfg.cap + 1)
-  exact ⟨by omega, by omega, by omega⟩
+      2 * tc.ctx.maxD / (tc.ctx.cfg.cap + 1) := Nat.div_le_div_right (by wr_omega)
+  have hmy := Nat.mod_lt ey.2.1 (by wr_omega : 0 < tc.ctx.cfg.cap + 1)
+  have hmz := Nat.mod_lt ez.2.1 (by wr_omega : 0 < tc.ctx.cfg.cap + 1)
+  exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma zetaTrace_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     {ws : ℕ} {ctx : ZetaTDCtx V} (hV : ctx.Valid ws) (v : V) :
@@ -574,9 +574,9 @@ private lemma zetaTrace_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     (if ctx.parList.getD u ctx.cfg.cap = ctx.cfg.cap then (∅ : Finset ℕ) else ctx.AT.bag v ∩ bp) =
       ctx.AT.adhesion v := by
   rcases hV with ⟨_, _, _, _, _, hnid_inj, hnid_lt, _, _, _, _, _, _, _, _, _, hpar_eq, _, hbag_eq, _⟩
-  set u := ctx.nid v
-  set B := ctx.ell + 1
-  set bp : Finset ℕ := match ctx.AT.tree.parent v with | none => ∅ | some p => ctx.AT.bag p
+  wr_set u := ctx.nid v
+  wr_set B := ctx.ell + 1
+  wr_set bp : Finset ℕ := match ctx.AT.tree.parent v with | none => ∅ | some p => ctx.AT.bag p
   refine ⟨?_, ?_, ?_⟩
   · rw [hpar_eq v]; cases ctx.AT.tree.parent v with
     | none => exact le_refl _
@@ -585,11 +585,11 @@ private lemma zetaTrace_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     cases hp : ctx.AT.tree.parent v with
     | none =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.cfg.cap := by simpa [hp, u] using hpar_eq v
-      omega
+      wr_omega
     | some p =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.nid p := by simpa [hp, u] using hpar_eq v
       have hne_pv : p ≠ v := fun heq => by
-        have hd := ctx.AT.tree.depth_eq_succ_of_parent hp; rw [heq] at hd; omega
+        have hd := ctx.AT.tree.depth_eq_succ_of_parent hp; rw [heq] at hd; wr_omega
       have hbp_eq : bp = ctx.AT.bag p := by simp [bp, hp]
       rw [hpu, hbp_eq]
       exact ⟨fun h => hne_pv (hnid_inj h), (hbag_eq p).1, ctx.hW p, (hbag_eq p).2.1⟩
@@ -601,7 +601,7 @@ private lemma zetaTrace_par_helpers {V : Type*} [Fintype V] [DecidableEq V]
     | some p =>
       have hpu : ctx.parList.getD u ctx.cfg.cap = ctx.nid p := by simpa [hp, u] using hpar_eq v
       have hlt := hnid_lt p
-      have hne : ctx.parList.getD u ctx.cfg.cap ≠ ctx.cfg.cap := by omega
+      have hne : ctx.parList.getD u ctx.cfg.cap ≠ ctx.cfg.cap := by wr_omega
       rw [ite_eq_right_iff.mpr fun h => absurd h hne]
       simp [bp, hp]
 
@@ -754,16 +754,16 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.tc.ctx.nid d.v
-  set B := d.tc.ctx.ell + 1
-  set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
+  wr_set u := d.tc.ctx.nid d.v
+  wr_set B := d.tc.ctx.ell + 1
+  wr_set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
   have hu : u < d.tc.ctx.cfg.cap := hnid_lt d.v
   have hbu_card : (d.tc.ctx.AT.bag d.v).card ≤ B := d.tc.ctx.hW d.v
-  have hBW : d.tc.ctx.cfg.ell + 1 ≤ d.tc.ctx.cfg.W + 1 := by rw [hell, hW]; omega
+  have hBW : d.tc.ctx.cfg.ell + 1 ≤ d.tc.ctx.cfg.W + 1 := by rw [hell, hW]; wr_omega
   have hws_nonapp : d.tc.ctx.cfg.cap * (d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z) +
       d.tc.ctx.cfg.cap * ((d.tc.ctx.cfg.ell + 1) * (d.tc.ctx.cfg.ell + 1)) +
       zetaCfgScrWords d.tc.ctx.cfg + 512 < 2 ^ ws := by
-    rw [hell]; dsimp only [B] at hws; omega
+    rw [hell]; dsimp only [B] at hws; wr_omega
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.tc.ctx.cfg) *
       Assn.list d.tc.ctx.cfg.pPar d.tc.ctx.parList *
       Assn.list d.tc.ctx.cfg.pLeft d.tc.ctx.leftList *
@@ -787,14 +787,14 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       · right; left; exact Finset.card_eq_one.mp h1
     · right; right; exact Finset.card_eq_two.mp h2
   rcases hch_cases with hc0 | ⟨y, hc1⟩ | ⟨y, z, hyz_ne, hc2⟩
-  · obtain ⟨hl_cap, _⟩ := hch0 hc0; dsimp only [u] at *; omega
+  · obtain ⟨hl_cap, _⟩ := hch0 hc0; dsimp only [u] at *; wr_omega
   · rcases hch1 y hc1 with ⟨hl_y, hr_cap⟩ | ⟨hl_cap, _⟩
-    · have hr_nc : ¬ d.tc.ctx.rightList.getD u d.tc.ctx.cfg.cap < d.tc.ctx.cfg.cap := by rw [hr_cap]; omega
+    · have hr_nc : ¬ d.tc.ctx.rightList.getD u d.tc.ctx.cfg.cap < d.tc.ctx.cfg.cap := by rw [hr_cap]; wr_omega
       have hy_ch : y ∈ d.tc.ctx.AT.tree.children d.v := by rw [hc1]; exact Finset.mem_singleton_self y
       have hy_dp := zetaTrace_node_children_dp d.tc.ctx.hpref hv_dp hv_napp hy_ch
       have hpar_y_tree : d.tc.ctx.AT.tree.parent y = some d.v := (d.tc.ctx.AT.tree.mem_children_iff).mp hy_ch
       have hne_vy : d.v ≠ y := fun heq => by
-        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
       have huy : u ≠ d.tc.ctx.nid y := fun h => hne_vy (hnid_inj h)
       have hpar_y_flat : d.tc.ctx.parList.getD (d.tc.ctx.nid y) d.tc.ctx.cfg.cap = u := by
         simpa [hpar_y_tree] using hpar_eq y
@@ -815,7 +815,7 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
           d.tc.ctx.parList d.tc.ctx.blList d.tc.ctx.bagFlat d.tc.ctx.edgesFlat d.tc.tabs d.tc.lens d.selIdx
           ⟨d.tc.ctx.AT.bag d.v, d.tc.ctx.AT.edges d.v⟩ bp (d.tc.ctx.AT.bag y) (d.tc.esOf d.v) (d.tc.esOf y)
           hdims hu (hnid_lt y) huy hplen hbllen hbaglen hedgelen htabs_len hlens_len
-          hsellen (hbag_eq d.v).2.2.2 hbu_card (by omega) (hbag_eq d.v).1 (hbag_eq d.v).2.1
+          hsellen (hbag_eq d.v).2.2.2 hbu_card (by wr_omega) (hbag_eq d.v).1 (hbag_eq d.v).2.1
           (hbag_eq d.v).2.2.1 hpar_le_u hpar_data_u hpar_y_flat (hbag_eq y).1
           (d.tc.ctx.hW y) (hbag_eq y).2.1 hesU_cap (by rw [hX_eq]; exact htabU) hlenY hesY_cap
           (fun ey hey => by rw [hY_eq]; exact (hrepY.2.1 ey hey).1) (by rw [hY_eq]; exact htabY)
@@ -828,7 +828,7 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
       clear * - hheap_pack hp1 hp2 hp3 hp4
       sep_apply hheap_pack
       sep_step -- return 0
-    · dsimp only [u] at *; omega
+    · dsimp only [u] at *; wr_omega
   · have hy_ch : y ∈ d.tc.ctx.AT.tree.children d.v := by rw [hc2]; simp
     have hz_ch : z ∈ d.tc.ctx.AT.tree.children d.v := by rw [hc2]; simp
     have hy_dp := zetaTrace_node_children_dp d.tc.ctx.hpref hv_dp hv_napp hy_ch
@@ -836,9 +836,9 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
     have hpar_y_tree : d.tc.ctx.AT.tree.parent y = some d.v := (d.tc.ctx.AT.tree.mem_children_iff).mp hy_ch
     have hpar_z_tree : d.tc.ctx.AT.tree.parent z = some d.v := (d.tc.ctx.AT.tree.mem_children_iff).mp hz_ch
     have hne_vy : d.v ≠ y := fun heq => by
-      have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+      have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
     have hne_vz : d.v ≠ z := fun heq => by
-      have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_z_tree; rw [heq] at hd; omega
+      have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_z_tree; rw [heq] at hd; wr_omega
     have huy : u ≠ d.tc.ctx.nid y := fun h => hne_vy (hnid_inj h)
     have huz : u ≠ d.tc.ctx.nid z := fun h => hne_vz (hnid_inj h)
     have hyz_id : d.tc.ctx.nid y ≠ d.tc.ctx.nid z := fun h => hyz_ne (hnid_inj h)
@@ -872,7 +872,7 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
           ⟨d.tc.ctx.AT.bag d.v, d.tc.ctx.AT.edges d.v⟩ bp (d.tc.ctx.AT.bag y) (d.tc.ctx.AT.bag z)
           (d.tc.esOf d.v) (d.tc.esOf y) (d.tc.esOf z)
           hdims hu (hnid_lt y) (hnid_lt z) huy huz hyz_id hplen hbllen hbaglen hedgelen
-          htabs_len hlens_len hsellen (hbag_eq d.v).2.2.2 hbu_card (by omega) (hbag_eq d.v).1
+          htabs_len hlens_len hsellen (hbag_eq d.v).2.2.2 hbu_card (by wr_omega) (hbag_eq d.v).1
           (hbag_eq d.v).2.1 (hbag_eq d.v).2.2.1 hpar_le_u hpar_data_u
           hpar_y_flat (hbag_eq y).1 (d.tc.ctx.hW y) (hbag_eq y).2.1
           hpar_z_flat (hbag_eq z).1 (d.tc.ctx.hW z) (hbag_eq z).2.1
@@ -896,7 +896,7 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
           ez.2.1 % (d.tc.ctx.cfg.cap + 1) + ey.2.1 % (d.tc.ctx.cfg.cap + 1) < 2 ^ ws :=
         fun ez hez ey hey => by
           obtain ⟨h1, h2, h3⟩ := hsum_yz ey hey ez hez
-          exact ⟨by omega, by rwa [Nat.add_comm ez.2.1], by omega⟩
+          exact ⟨by wr_omega, by rwa [Nat.add_comm ez.2.1], by wr_omega⟩
       obtain ⟨heU_W, hey_ex⟩ := zetaTrace_two_cast_entries hV_tc hv_dp hv_napp (Ne.symm hyz_ne) hc2_swap hsel_v
       sep_step -- if r < cap (true)
       let esU' : List (ZetaEntry d.tc.ctx.cfg.tw d.tc.ctx.cfg.W) := htw.symm ▸ hW.symm ▸ d.tc.esOf d.v
@@ -913,7 +913,7 @@ theorem zetaTraceStepL_meets {V : Type*} [Fintype V] [DecidableEq V]
           ⟨d.tc.ctx.AT.bag d.v, d.tc.ctx.AT.edges d.v⟩ bp (d.tc.ctx.AT.bag z) (d.tc.ctx.AT.bag y)
           (d.tc.esOf d.v) (d.tc.esOf z) (d.tc.esOf y)
           hdims hu (hnid_lt z) (hnid_lt y) huz huy (Ne.symm hyz_id) hplen hbllen hbaglen hedgelen
-          htabs_len hlens_len hsellen (hbag_eq d.v).2.2.2 hbu_card (by omega) (hbag_eq d.v).1
+          htabs_len hlens_len hsellen (hbag_eq d.v).2.2.2 hbu_card (by wr_omega) (hbag_eq d.v).1
           (hbag_eq d.v).2.1 (hbag_eq d.v).2.2.1 hpar_le_u hpar_data_u
           hpar_z_flat (hbag_eq z).1 (d.tc.ctx.hW z) (hbag_eq z).2.1
           hpar_y_flat (hbag_eq y).1 (d.tc.ctx.hW y) (hbag_eq y).2.1
@@ -946,16 +946,16 @@ theorem zetaTraceStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.tc.ctx.nid d.v
-  set B := d.tc.ctx.ell + 1
-  set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
+  wr_set u := d.tc.ctx.nid d.v
+  wr_set B := d.tc.ctx.ell + 1
+  wr_set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
   have hu : u < d.tc.ctx.cfg.cap := hnid_lt d.v
   have hbu_card : (d.tc.ctx.AT.bag d.v).card ≤ B := d.tc.ctx.hW d.v
-  have hBW : d.tc.ctx.cfg.ell + 1 ≤ d.tc.ctx.cfg.W + 1 := by rw [hell, hW]; omega
+  have hBW : d.tc.ctx.cfg.ell + 1 ≤ d.tc.ctx.cfg.W + 1 := by rw [hell, hW]; wr_omega
   have hws_nonapp : d.tc.ctx.cfg.cap * (d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z) +
       d.tc.ctx.cfg.cap * ((d.tc.ctx.cfg.ell + 1) * (d.tc.ctx.cfg.ell + 1)) +
       zetaCfgScrWords d.tc.ctx.cfg + 512 < 2 ^ ws := by
-    rw [hell]; dsimp only [B] at hws; omega
+    rw [hell]; dsimp only [B] at hws; wr_omega
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.tc.ctx.cfg) *
       Assn.list d.tc.ctx.cfg.pPar d.tc.ctx.parList *
       Assn.list d.tc.ctx.cfg.pLeft d.tc.ctx.leftList *
@@ -980,7 +980,7 @@ theorem zetaTraceStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
     · right; right; exact Finset.card_eq_two.mp h2
   rcases hch_cases with hc0 | ⟨y, hc1⟩ | ⟨y, z, hyz_ne, hc2⟩
   · obtain ⟨_, hr_cap⟩ := hch0 hc0
-    have hr_nc : ¬ d.tc.ctx.rightList.getD u d.tc.ctx.cfg.cap < d.tc.ctx.cfg.cap := by rw [hr_cap]; omega
+    have hr_nc : ¬ d.tc.ctx.rightList.getD u d.tc.ctx.cfg.cap < d.tc.ctx.cfg.cap := by rw [hr_cap]; wr_omega
     sep_step -- if r < cap (false)
     have hleaf_tr : ∀ lamIdx, TraceChoiceAt d.tc.ctx.AT d.tc.ctx.Tpref d.tc.ctx.repMap
         (decodeSelEntry d.tc d.selIdx) (decodeLamEntry d.tc lamIdx) d.v := fun lamIdx =>
@@ -996,7 +996,7 @@ theorem zetaTraceStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
       have hy_dp := zetaTrace_node_children_dp d.tc.ctx.hpref hv_dp hv_napp hy_ch
       have hpar_y_tree : d.tc.ctx.AT.tree.parent y = some d.v := (d.tc.ctx.AT.tree.mem_children_iff).mp hy_ch
       have hne_vy : d.v ≠ y := fun heq => by
-        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; omega
+        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hpar_y_tree; rw [heq] at hd; wr_omega
       have huy : u ≠ d.tc.ctx.nid y := fun h => hne_vy (hnid_inj h)
       have hpar_y_flat : d.tc.ctx.parList.getD (d.tc.ctx.nid y) d.tc.ctx.cfg.cap = u := by
         simpa [hpar_y_tree] using hpar_eq y
@@ -1017,7 +1017,7 @@ theorem zetaTraceStepNoL_meets {V : Type*} [Fintype V] [DecidableEq V]
           d.tc.ctx.parList d.tc.ctx.blList d.tc.ctx.bagFlat d.tc.ctx.edgesFlat d.tc.tabs d.tc.lens d.selIdx
           ⟨d.tc.ctx.AT.bag d.v, d.tc.ctx.AT.edges d.v⟩ bp (d.tc.ctx.AT.bag y) (d.tc.esOf d.v) (d.tc.esOf y)
           hdims hu (hnid_lt y) huy hplen hbllen hbaglen hedgelen htabs_len hlens_len
-          hsellen (hbag_eq d.v).2.2.2 hbu_card (by omega) (hbag_eq d.v).1 (hbag_eq d.v).2.1
+          hsellen (hbag_eq d.v).2.2.2 hbu_card (by wr_omega) (hbag_eq d.v).1 (hbag_eq d.v).2.1
           (hbag_eq d.v).2.2.1 hpar_le_u hpar_data_u hpar_y_flat (hbag_eq y).1
           (d.tc.ctx.hW y) (hbag_eq y).2.1 hesU_cap (by rw [hX_eq]; exact htabU) hlenY hesY_cap
           (fun ey hey => by rw [hY_eq]; exact (hrepY.2.1 ey hey).1) (by rw [hY_eq]; exact htabY)
@@ -1099,7 +1099,7 @@ private lemma encodeClEntry_inj_tr {c ell : ℕ} {q₁ q₂ : ℕ × FinGraph}
     (hcan₁ : q₁.2.IsCanonical) (hc₁ : q₁.2.verts.card ≤ clMaxVerts c ell)
     (hcan₂ : q₂.2.IsCanonical) (hc₂ : q₂.2.verts.card ≤ clMaxVerts c ell)
     (heq : encodeClEntry c ell q₁ = encodeClEntry c ell q₂) : q₁ = q₂ := by
-  set M := clMaxVerts c ell
+  wr_set M := clMaxVerts c ell
   unfold encodeClEntry encodeClVerts at heq
   have hs : q₁.1 = q₂.1 := by
     have := congrArg (fun l => l.getD 0 0) heq; simpa using this
@@ -1109,9 +1109,9 @@ private lemma encodeClEntry_inj_tr {c ell : ℕ} {q₁ q₂ : ℕ × FinGraph}
       (q₂.2.verts.sort (· ≤ ·) ++ List.replicate (M - q₂.2.verts.card) 0) ++ encodeClAdj M q₂.2 := by
     have := congrArg (List.drop 2) heq; simpa [M, List.append_assoc] using this
   have hlen1 : (q₁.2.verts.sort (· ≤ ·) ++ List.replicate (M - q₁.2.verts.card) 0).length = M := by
-    simp [Finset.length_sort]; omega
+    simp [Finset.length_sort]; wr_omega
   have hlen2 : (q₂.2.verts.sort (· ≤ ·) ++ List.replicate (M - q₂.2.verts.card) 0).length = M := by
-    simp [Finset.length_sort]; omega
+    simp [Finset.length_sort]; wr_omega
   have hv_pad : q₁.2.verts.sort (· ≤ ·) ++ List.replicate (M - q₁.2.verts.card) 0 =
       q₂.2.verts.sort (· ≤ ·) ++ List.replicate (M - q₂.2.verts.card) 0 := by
     have := congrArg (List.take M) htail
@@ -1140,8 +1140,8 @@ private lemma encodeClEntry_inj_tr {c ell : ℕ} {q₁ q₂ : ℕ × FinGraph}
         obtain ⟨s, hs_, hsv⟩ := List.getElem_of_mem ((Finset.mem_sort (· ≤ ·)).mpr hv1)
         have hrc : r < q₁.2.verts.card := by rwa [Finset.length_sort] at hr
         have hsc : s < q₁.2.verts.card := by rwa [Finset.length_sort] at hs_
-        have hrc2 : r < q₂.2.verts.card := by omega
-        have hsc2 : s < q₂.2.verts.card := by omega
+        have hrc2 : r < q₂.2.verts.card := by wr_omega
+        have hsc2 : s < q₂.2.verts.card := by wr_omega
         have hr2 : r < (q₂.2.verts.sort (· ≤ ·)).length := by rw [← hv_sort]; exact hr
         have hs2 : s < (q₂.2.verts.sort (· ≤ ·)).length := by rw [← hv_sort]; exact hs_
         have hget : (encodeClAdj M q₁.2).getD (r * M + s) 0 = (encodeClAdj M q₂.2).getD (r * M + s) 0 := by
@@ -1166,8 +1166,8 @@ private lemma encodeClEntry_inj_tr {c ell : ℕ} {q₁ q₂ : ℕ × FinGraph}
         obtain ⟨s, hs2, hsv2⟩ := List.getElem_of_mem ((Finset.mem_sort (· ≤ ·)).mpr hv2)
         have hrc2 : r < q₂.2.verts.card := by rwa [Finset.length_sort] at hr2
         have hsc2 : s < q₂.2.verts.card := by rwa [Finset.length_sort] at hs2
-        have hrc : r < q₁.2.verts.card := by omega
-        have hsc : s < q₁.2.verts.card := by omega
+        have hrc : r < q₁.2.verts.card := by wr_omega
+        have hsc : s < q₁.2.verts.card := by wr_omega
         have hr1 : r < (q₁.2.verts.sort (· ≤ ·)).length := by rw [hv_sort]; exact hr2
         have hs1 : s < (q₁.2.verts.sort (· ≤ ·)).length := by rw [hv_sort]; exact hs2
         have hget : (encodeClAdj M q₁.2).getD (r * M + s) 0 = (encodeClAdj M q₂.2).getD (r * M + s) 0 := by
@@ -1213,7 +1213,7 @@ private lemma encodeClState_inj_tr {c ell : ℕ} :
     congr 1
     · exact encodeClEntry_inj_tr (h1 _ (List.mem_cons_self ..)).1 (h1 _ (List.mem_cons_self ..)).2
         (h2 _ (List.mem_cons_self ..)).1 (h2 _ (List.mem_cons_self ..)).2 hq_enc
-    · exact encodeClState_inj_tr (by simp at hlen; omega)
+    · exact encodeClState_inj_tr (by simp at hlen; wr_omega)
         (fun q hq => h1 q (List.mem_cons_of_mem _ hq))
         (fun q hq => h2 q (List.mem_cons_of_mem _ hq)) htl_enc
 
@@ -1261,12 +1261,12 @@ private lemma zetaTrace_app_done_of_post {V : Type*} [Fintype V] [DecidableEq V]
   have hu := hV_tc.1.2.2.2.2.2.2.1 v
   have hlam'_len : (lamIdx.set (tc.ctx.nid v) best).length = tc.ctx.cfg.cap := by rw [List.length_set]; exact hlamlen
   have hget_v : (lamIdx.set (tc.ctx.nid v) best).getD (tc.ctx.nid v) 0 = best := by
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getElem_set_self]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getElem_set_self]
   have hget_ne : ∀ w : V, w ≠ v →
       (lamIdx.set (tc.ctx.nid v) best).getD (tc.ctx.nid w) 0 = lamIdx.getD (tc.ctx.nid w) 0 := by
     intro w hw
     have hw_lt := hV_tc.1.2.2.2.2.2.2.1 w
-    rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega),
+    rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega),
         List.getElem_set_ne (fun h => hw (hnid_inj h.symm))]
   have hlam_v_eq : decodeLamEntry tc (lamIdx.set (tc.ctx.nid v) best) v = (tc.qsOf v)[best]'hbest_lt := by
     have hlt' : (lamIdx.set (tc.ctx.nid v) best).getD (tc.ctx.nid v) 0 < (tc.qsOf v).length := by
@@ -1302,39 +1302,39 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   rcases hV with ⟨hdims, htw, hW, hc, hell, hnid_inj, hnid_lt, hplen, hllen, hrlen, hbllen,
     hbaglen, hedgelen, hdeplen, hcllen, hisapplen, hpar_eq, hch_eq, hbag_eq, hdep_eq,
     hcl_app, hisapp_eq, hval_bd, hmaxS_ws, hmaxD_ws, hws⟩
-  set u := d.tc.ctx.nid d.v
-  set B := d.tc.ctx.ell + 1
-  set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
+  wr_set u := d.tc.ctx.nid d.v
+  wr_set B := d.tc.ctx.ell + 1
+  wr_set bp : Finset ℕ := match d.tc.ctx.AT.tree.parent d.v with | none => ∅ | some p => d.tc.ctx.AT.bag p
   have hu : u < d.tc.ctx.cfg.cap := hnid_lt d.v
-  have hcap_pos : 1 ≤ d.tc.ctx.cfg.cap := by omega
+  have hcap_pos : 1 ≤ d.tc.ctx.cfg.cap := by wr_omega
   have hbu_card : (d.tc.ctx.AT.bag d.v).card ≤ B := d.tc.ctx.hW d.v
   have hcfg_len : (encodeZetaCfg d.tc.ctx.cfg).length = 22 := encodeZetaCfg_length d.tc.ctx.cfg
   have hcfg_end : pCfg + 22 ≤ 2 ^ ws := by
     have := ‹encodeZetaCfg d.tc.ctx.cfg ≠ [] → pCfg + (encodeZetaCfg d.tc.ctx.cfg).length ≤ 2 ^ ws›
       (by simp [encodeZetaCfg])
     simpa [hcfg_len] using this
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpLeft_u : d.tc.ctx.cfg.pLeft + u < 2 ^ ws := by
     have := ‹d.tc.ctx.leftList ≠ [] → d.tc.ctx.cfg.pLeft + d.tc.ctx.leftList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpRight_u : d.tc.ctx.cfg.pRight + u < 2 ^ ws := by
     have := ‹d.tc.ctx.rightList ≠ [] → d.tc.ctx.cfg.pRight + d.tc.ctx.rightList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBL_u : d.tc.ctx.cfg.pBagLen + u < 2 ^ ws := by
     have := ‹d.tc.ctx.blList ≠ [] → d.tc.ctx.cfg.pBagLen + d.tc.ctx.blList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpIsApp_u : d.tc.ctx.cfg.pIsApp + u < 2 ^ ws := by
     have := ‹d.tc.ctx.isAppList ≠ [] → d.tc.ctx.cfg.pIsApp + d.tc.ctx.isAppList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpBag_u : d.tc.ctx.cfg.pBag + u * B < 2 ^ ws := by
-    have hmul : u * B < d.tc.ctx.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by omega)
+    have hmul : u * B < d.tc.ctx.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by wr_omega)
     have := ‹d.tc.ctx.bagFlat ≠ [] → d.tc.ctx.cfg.pBag + d.tc.ctx.bagFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by omega)))
-    omega
+      (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos (by wr_omega)))
+    wr_omega
   have huB_ws : u * B < 2 ^ ws := by
-    have h1 : u * B < d.tc.ctx.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by omega)
+    have h1 : u * B < d.tc.ctx.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu (by wr_omega)
     have h2 : d.tc.ctx.cfg.cap * B ≤ d.tc.ctx.cfg.cap * (B * B) := Nat.mul_le_mul_left _ (Nat.le_mul_self B)
-    omega
+    wr_omega
   have hheap_pack : Assn.list pCfg (encodeZetaCfg d.tc.ctx.cfg) *
       Assn.list d.tc.ctx.cfg.pPar d.tc.ctx.parList *
       Assn.list d.tc.ctx.cfg.pLeft d.tc.ctx.leftList *
@@ -1356,10 +1356,10 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
   subst ell; subst cap; subst pLeft; subst pRight; subst pBagLen; subst pBag; subst pIsApp
   sep_step -- ia := mem[pIsApp + u]
   have hia_eq : ia = if d.v ∈ d.tc.ctx.AT.tree.appendices d.tc.ctx.Tpref then 1 else 0 := by
-    rw [hia, ← List.getD_eq_getElem _ 0 (by omega)]; exact hisapp_eq d.v hv_dp
+    rw [hia, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hisapp_eq d.v hv_dp
   sep_step -- if ia == 1
   · have hv_app : d.v ∈ d.tc.ctx.AT.tree.appendices d.tc.ctx.Tpref := by
-      by_contra hnot; simp [hnot] at hia_eq; omega
+      by_contra hnot; simp [hnot] at hia_eq; wr_omega
     obtain ⟨hcl_rep_v, hdep_ws_v⟩ := hcl_app d.v hv_app
     obtain ⟨_, hesU_cap, htabU, hrepU⟩ := hV_tc.2.2.2.1 d.v hv_dp
     obtain ⟨hqs_rep_v, _, _, hvn_R⟩ := hV_tc.2.2.2.2.1 d.v hv_app
@@ -1383,7 +1383,7 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
         (d.tc.esOf d.v) hdims hu hplen hbllen hbaglen hdeplen hcllen hV_tc.2.1 hsellen hlamlen
         hpar_le_u
         (fun hlt => by obtain ⟨h1, h2, h3, h4⟩ := hpar_data_u hlt; exact ⟨h1, (hbag_eq d.v).1, hbu_card, (hbag_eq d.v).2.1, h2, h3, h4⟩)
-        (by unfold clMaxVerts; omega) (by rw [hX_eq]; exact hcl_rep_v)
+        (by unfold clMaxVerts; wr_omega) (by rw [hX_eq]; exact hcl_rep_v)
         (by rw [hX_eq, hdep_eq d.v hv_dp]; exact hdep_ws_v) hesU_cap (by rw [hX_eq]; exact htabU)
         ⟨hsel_v, by rw [hX_eq]; exact heU_W, by rw [hX_eq, hdep_eq d.v hv_dp]; exact hq_ex⟩
         hmark_rep hvn_R hV_tc.2.2.2.2.2.2
@@ -1395,15 +1395,15 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_apply hheap_pack
     sep_step -- return nX1
   · have hv_napp : d.v ∉ d.tc.ctx.AT.tree.appendices d.tc.ctx.Tpref := by
-      intro h; simp [h] at hia_eq; omega
+      intro h; simp [h] at hia_eq; wr_omega
     have hv_pref : d.v ∈ d.tc.ctx.Tpref := (Finset.mem_union.mp hv_dp).resolve_right hv_napp
-    have hB_ws : d.tc.ctx.cfg.ell + 1 < 2 ^ ws := by rw [hell]; unfold zetaCfgScrWords at hws; omega
+    have hB_ws : d.tc.ctx.cfg.ell + 1 < 2 ^ ws := by rw [hell]; unfold zetaCfgScrWords at hws; wr_omega
     sep_step -- B := ell + 1
     rw [hell] at hB_1
     subst B_1
     sep_step -- kB := mem[pBagLen + u]
     have hkB_eq : kB = (d.tc.ctx.AT.bag d.v).card := by
-      rw [hkB, ← List.getD_eq_getElem _ 0 (by omega)]; exact (hbag_eq d.v).1
+      rw [hkB, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact (hbag_eq d.v).1
     subst hkB_eq
     sep_step -- pBagU := pBag + u * B
     subst pBagU
@@ -1424,7 +1424,7 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
       have h3 : (d.tc.ctx.ell + 1) * (d.tc.ctx.ell + 1) ≤
           d.tc.ctx.cfg.cap * ((d.tc.ctx.ell + 1) * (d.tc.ctx.ell + 1)) :=
         Nat.le_mul_of_pos_left _ hcap_pos
-      rw [hvs_len]; dsimp only [B] at hbu_card; omega
+      rw [hvs_len]; dsimp only [B] at hbu_card; wr_omega
     have hTmark_le : (Tmark ((d.tc.ctx.AT.bag d.v).sort (· ≤ ·)).length : ℤ) ≤
         Tmark (d.tc.ctx.ell + 1) := by
       rw [hvs_len]; exact Nat.cast_le.mpr (hmark_mono _ _ hbu_card)
@@ -1439,16 +1439,16 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_step -- l := mem[pLeft + u]
     sep_step -- r := mem[pRight + u]
     have hl_eq : l = d.tc.ctx.leftList.getD u d.tc.ctx.cfg.cap := by
-      rw [hl, ← List.getD_eq_getElem _ d.tc.ctx.cfg.cap (by omega)]
+      rw [hl, ← List.getD_eq_getElem _ d.tc.ctx.cfg.cap (by wr_omega)]
     have hr_eq : r = d.tc.ctx.rightList.getD u d.tc.ctx.cfg.cap := by
-      rw [hr, ← List.getD_eq_getElem _ d.tc.ctx.cfg.cap (by omega)]
+      rw [hr, ← List.getD_eq_getElem _ d.tc.ctx.cfg.cap (by wr_omega)]
     subst hl_eq; subst hr_eq
     sep_apply hheap_pack
     sep_step -- if l < cap
     · sep_step from (⟨d.tc, d.v, d.selIdx⟩ : ZetaTraceStepChildIn V)
       have hv_not_ch : d.v ∉ d.tc.ctx.AT.tree.children d.v := fun h => by
         have hp := (d.tc.ctx.AT.tree.mem_children_iff).mp h
-        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hp; omega
+        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hp; wr_omega
       have hsel_pres : ∀ w ∉ d.tc.ctx.AT.tree.children d.v,
           selIdx'.getD (d.tc.ctx.nid w) 0 = d.selIdx.getD (d.tc.ctx.nid w) 0 := by assumption
       have hsel_v' : SelValidAt d.tc selIdx' d.v := by
@@ -1466,11 +1466,11 @@ theorem zetaTraceStep_meets {V : Type*} [Fintype V] [DecidableEq V]
       clear * - hsel'_len hlamlen hsel_pres_or hdone_v hmark_post hTmark_le'
       sep_step -- return nX1
     · have hl_nc : ¬ d.tc.ctx.leftList.getD (d.tc.ctx.nid d.v) d.tc.ctx.cfg.cap < d.tc.ctx.cfg.cap := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; dsimp only [u] at *; omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; dsimp only [u] at *; wr_omega
       sep_step from (⟨d.tc, d.v, d.selIdx⟩ : ZetaTraceStepChildIn V)
       have hv_not_ch : d.v ∉ d.tc.ctx.AT.tree.children d.v := fun h => by
         have hp := (d.tc.ctx.AT.tree.mem_children_iff).mp h
-        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hp; omega
+        have hd := d.tc.ctx.AT.tree.depth_eq_succ_of_parent hp; wr_omega
       have hsel_pres : ∀ w ∉ d.tc.ctx.AT.tree.children d.v,
           selIdx'.getD (d.tc.ctx.nid w) 0 = d.selIdx.getD (d.tc.ctx.nid w) 0 := by assumption
       have hsel_v' : SelValidAt d.tc selIdx' d.v := by
@@ -1661,14 +1661,14 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
       d.ordV.length * (Tstep d.tc.ctx.cfg.tw d.tc.ctx.cfg.W d.tc.ctx.cfg.c d.tc.ctx.cfg.ell d.tc.ctx.cfg.tabCap + 70) + 100) := by
   sep_enter d with hpScr_ws hV_tc hord hidx_lt hsel0 hlam0 hmark0 hord_ws
   sep_words
-  set root := d.tc.ctx.nid d.tc.ctx.AT.tree.root
+  wr_set root := d.tc.ctx.nid d.tc.ctx.AT.tree.root
   generalize hsc : Tstep d.tc.ctx.cfg.tw d.tc.ctx.cfg.W d.tc.ctx.cfg.c d.tc.ctx.cfg.ell d.tc.ctx.cfg.tabCap + 70 = stepC
   have hroot_lt : root < d.tc.ctx.cfg.cap := hV_tc.1.2.2.2.2.2.2.1 d.tc.ctx.AT.tree.root
   have hws_big := hV_tc.2.2.2.2.2.2
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpSel_r : pSelIdx + root < 2 ^ ws := by
     have := ‹d.selIdx0 ≠ [] → pSelIdx + d.selIdx0.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpO_end : 0 < d.ordV.length → pOrder + d.ordV.length ≤ 2 ^ ws := fun h => by
     have := ‹d.ordV.map d.tc.ctx.nid ≠ [] → pOrder + (d.ordV.map d.tc.ctx.nid).length ≤ 2 ^ ws›
       (List.ne_nil_of_length_pos (by simp; exact h))
@@ -1677,13 +1677,13 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
     have hroot_dp : d.tc.ctx.AT.tree.root ∈ dpNodes d.tc.ctx.AT.tree d.tc.ctx.Tpref :=
       Finset.mem_union_left _ (d.tc.ctx.AT.tree.root_mem_of_isPrefix_nonempty d.tc.ctx.hpref d.tc.ctx.hne)
     have hcap := (hV_tc.2.2.2.1 d.tc.ctx.AT.tree.root hroot_dp).2.1
-    have hZ_pos : 1 ≤ d.tc.ctx.cfg.Z := by rw [hV_tc.1.1.1]; unfold zetaEntryWords; omega
+    have hZ_pos : 1 ≤ d.tc.ctx.cfg.Z := by rw [hV_tc.1.1.1]; unfold zetaEntryWords; wr_omega
     have h1 : d.tc.ctx.cfg.tabCap ≤ d.tc.ctx.cfg.cap * (d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z) := by
       have ha : d.tc.ctx.cfg.tabCap ≤ d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z := Nat.le_mul_of_pos_right _ hZ_pos
       have hb : d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z ≤ d.tc.ctx.cfg.cap * (d.tc.ctx.cfg.tabCap * d.tc.ctx.cfg.Z) :=
-        Nat.le_mul_of_pos_left _ (by omega)
-      omega
-    omega
+        Nat.le_mul_of_pos_left _ (by wr_omega)
+      wr_omega
+    wr_omega
   sep_step -- mem[pSelIdx + root] := idxOut
   sep_step -- nX := 0
   sep_step -- i := ordLen
@@ -1695,9 +1695,9 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
     rw [ZetaTracebackInv_def]
     refine ⟨le_rfl, by rw [List.length_set]; exact hsel0, hlam0, ?_, ?_, ?_, ?_⟩
     · unfold SelValidAt
-      rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+      rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
       exact hidx_lt
-    · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set]; wr_omega), List.getElem_set_self]
     · intro w hw; simp at hw
     · simp only [List.drop_length, traceVertsOfList]; exact hmark0
   sep_while (fun st : ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ =>
@@ -1717,10 +1717,10 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
     with ⟨i, selIdx, lamIdx, inX, xToV, vToX, u0⟩
   · rw [ZetaTracebackInv_def] at hinv
     rcases hinv with ⟨hi_le, hsellen, hlamlen, hroot_sel, hroot_eq, hdone_drop, hmark_i⟩
-    have hi_pos : 0 < i := by omega
-    have hi1_lt : i - 1 < d.ordV.length := by omega
+    have hi_pos : 0 < i := by wr_omega
+    have hi1_lt : i - 1 < d.ordV.length := by wr_omega
     have hi1_map : i - 1 < (d.ordV.map d.tc.ctx.nid).length := by simp [hi1_lt]
-    set vi := d.ordV[i - 1]'hi1_lt
+    wr_set vi := d.ordV[i - 1]'hi1_lt
     have hvi_dp : vi ∈ dpNodes d.tc.ctx.AT.tree d.tc.ctx.Tpref :=
       (hord.2.1 vi).mp (List.getElem_mem hi1_lt)
     have hvi_sel : SelValidAt d.tc selIdx vi := by
@@ -1743,21 +1743,21 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
           hord.2.2 j hj_lt (hp_eq ▸ hp_napp) vi (hp_eq ▸ hvi_ch)
         obtain ⟨r, hr_lt, hr_eq⟩ := List.getElem_of_mem hvi_in_take
         rw [List.length_take] at hr_lt
-        have hr_lt_ord : r < d.ordV.length := by omega
+        have hr_lt_ord : r < d.ordV.length := by wr_omega
         rw [List.getElem_take] at hr_eq
         have hr_eq_i1 : r = i - 1 := (List.nodup_iff_injective_getElem.mp hord.1)
           (a₁ := ⟨r, hr_lt_ord⟩) (a₂ := ⟨i - 1, hi1_lt⟩) hr_eq |> congrArg Fin.val
-        have hi_le_j : i ≤ j := by omega
+        have hi_le_j : i ≤ j := by wr_omega
         have hp_in_drop : p ∈ d.ordV.drop i := by
           rw [← hp_eq]
-          have hsub : j - i < (d.ordV.drop i).length := by rw [List.length_drop]; omega
+          have hsub : j - i < (d.ordV.drop i).length := by rw [List.length_drop]; wr_omega
           have hget : (d.ordV.drop i)[j - i]'hsub = d.ordV[j]'hj_lt := by
-            rw [List.getElem_drop]; congr 1; omega
+            rw [List.getElem_drop]; congr 1; wr_omega
           rw [← hget]; exact List.getElem_mem hsub
         exact (hdone_drop p hp_in_drop).2.2.1 hp_napp vi hvi_ch
-    have hpO_i1 : pOrder + (i - 1) < 2 ^ ws := by have := hpO_end (by omega); omega
+    have hpO_i1 : pOrder + (i - 1) < 2 ^ ws := by have := hpO_end (by wr_omega); wr_omega
     have hstep_split : (i : ℤ) * (stepC : ℤ) = ((i - 1 : ℕ) : ℤ) * (stepC : ℤ) + (stepC : ℤ) := by
-      have : i = (i - 1) + 1 := by omega
+      have : i = (i - 1) + 1 := by wr_omega
       conv_lhs => rw [this]
       push_cast; ring
     sep_step -- i := i - 1
@@ -1767,7 +1767,7 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
     sep_step from (⟨d.tc, vi, selIdx, lamIdx, inX, xToV, vToX,
       traceVertsOfList d.tc lamIdx (d.ordV.drop i)⟩ : ZetaTraceStepIn V)
     have hdrop_eq : d.ordV.drop (i - 1) = vi :: d.ordV.drop i := by
-      have : i = (i - 1) + 1 := by omega
+      have : i = (i - 1) + 1 := by wr_omega
       conv_rhs => rw [this]
       exact List.drop_eq_getElem_cons hi1_lt
     have hvi_not_drop : vi ∉ d.ordV.drop i := by
@@ -1782,8 +1782,8 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
       rw [List.length_take] at hr1; rw [List.length_drop] at hr2
       have hr1_lt : r1 < i - 1 := (Nat.lt_min.mp hr1).1
       rw [List.getElem_take] at heq1; rw [List.getElem_drop] at heq2
-      have hne_idx : (⟨r1, by omega⟩ : Fin d.ordV.length) ≠ ⟨i + r2, by omega⟩ := by
-        intro h; have hv : r1 = i + r2 := congrArg Fin.val h; omega
+      have hne_idx : (⟨r1, by wr_omega⟩ : Fin d.ordV.length) ≠ ⟨i + r2, by wr_omega⟩ := by
+        intro h; have hv : r1 = i + r2 := congrArg Fin.val h; wr_omega
       exact hne_idx (List.nodup_iff_injective_getElem.mp hord.1 (heq1.trans heq2.symm))
     have hsel_pres_v : ∀ w : V, w ∉ d.tc.ctx.AT.tree.children vi ∨ vi ∈ d.tc.ctx.AT.tree.appendices d.tc.ctx.Tpref →
         selIdx'.getD (d.tc.ctx.nid w) 0 = selIdx.getD (d.tc.ctx.nid w) 0 := by assumption
@@ -1822,14 +1822,14 @@ theorem zetaTraceback_meets {V : Type*} [Fintype V] [DecidableEq V]
         (hlam_pres_v w fun h => hvi_not_drop (h ▸ hw)).symm
     have hinv' : ZetaTracebackInv d (i - 1) selIdx' lamIdx' inX' xToV' vToX' := by
       rw [ZetaTracebackInv_def]
-      refine ⟨by omega, ‹selIdx'.length = _›, ‹lamIdx'.length = _›,
+      refine ⟨by wr_omega, ‹selIdx'.length = _›, ‹lamIdx'.length = _›,
         by unfold SelValidAt; rw [hroot_sel_eq]; exact hroot_sel,
         by rw [hroot_sel_eq]; exact hroot_eq, hdone_next,
         by rwa [hverts_eq] at ‹MarkSetRep d.tc.n inX' xToV' vToX' _›⟩
     exact hinv'
   · rw [ZetaTracebackInv_def] at hinv
     rcases hinv with ⟨hi_le, hsellen, hlamlen, hroot_sel, hroot_eq, hdone_all, hmark_all⟩
-    have hi_eq : i = 0 := by omega
+    have hi_eq : i = 0 := by wr_omega
     subst hi_eq
     rw [List.drop_zero] at hdone_all hmark_all
     have htr_all : ∀ w ∈ dpNodes d.tc.ctx.AT.tree d.tc.ctx.Tpref,
@@ -1881,7 +1881,7 @@ def zetaTraceStepCost (tw W c ell capTab : ℕ) : ℕ :=
   (clMaxStates c ell + capTab * capTab + 1) * (cChk + 1) + clMaxVerts c ell + (ell + 1) + 1
 
 lemma zetaTraceStepCost_pos (tw W c ell capTab : ℕ) : 1 ≤ zetaTraceStepCost tw W c ell capTab := by
-  unfold zetaTraceStepCost; dsimp only; omega
+  unfold zetaTraceStepCost; dsimp only; wr_omega
 
 universe u
 
@@ -1933,25 +1933,25 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
       else Kchk * zetaCheckWQCost d.tw d.W d.ell +
         d.qsOut.length * (Kchk * zetaCheckWQCost d.tw d.W d.ell)) :=
     hchkWQ0.withCost_mono fun d _ => by
-      set C := zetaCheckWQCost d.tw d.W d.ell
-      have hC : 1 ≤ C := by unfold C zetaCheckWQCost; omega
-      have h1 : (d.ell + 1) * (d.ell + 1) + 1 ≤ C := by unfold C zetaCheckWQCost; omega
+      wr_set C := zetaCheckWQCost d.tw d.W d.ell
+      have hC : 1 ≤ C := by unfold C zetaCheckWQCost; wr_omega
+      have h1 : (d.ell + 1) * (d.ell + 1) + 1 ≤ C := by unfold C zetaCheckWQCost; wr_omega
       have h2 : bkMaxStates d.tw d.W * (zetaIsoCost d.tw d.W + 1) + 1 ≤ C := by
-        unfold C zetaCheckWQCost; omega
+        unfold C zetaCheckWQCost; wr_omega
       have hm1 := Nat.mul_le_mul_left Kse h1
       split_ifs with hle
       · have h3 : d.qsOut.length * (zetaIsoCost d.tw d.W + 1) + 1 ≤ C :=
           le_trans (Nat.add_le_add_right (Nat.mul_le_mul_right _ hle) 1) h2
         have hm2 := Nat.mul_le_mul_left Kfb h3
-        dsimp only [Kchk]; nlinarith
+        dsimp only [Kchk]; wr_nlinarith
       · have hbi : zetaIsoCost d.tw d.W + 1 ≤ C := by
           have hb1 : 1 ≤ bkMaxStates d.tw d.W := bkMaxStates_pos d.tw d.W
           have := Nat.mul_le_mul_right (zetaIsoCost d.tw d.W + 1) hb1
-          omega
+          wr_omega
         have h3 : d.qsOut.length * (zetaIsoCost d.tw d.W + 1) ≤ d.qsOut.length * C :=
           Nat.mul_le_mul_left _ hbi
         have hm2 := Nat.mul_le_mul_left Kfb h3
-        have hKfb_le : Kfb ≤ Kchk := by omega
+        have hKfb_le : Kfb ≤ Kchk := by wr_omega
         have h4 : Kfb * (d.qsOut.length * C) ≤ d.qsOut.length * (Kchk * C) := by
           have : Kfb * (d.qsOut.length * C) = d.qsOut.length * (Kfb * C) := by ring
           rw [this]; exact Nat.mul_le_mul_left _ (Nat.mul_le_mul_right C hKfb_le)
@@ -1959,7 +1959,7 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
             Kfb * (d.qsOut.length * (zetaIsoCost d.tw d.W + 1)) + Kfb := by ring
         have hKfbC : Kfb ≤ Kfb * C := Nat.le_mul_of_pos_right Kfb hC
         have h80C : 80 ≤ 80 * C := Nat.le_mul_of_pos_right 80 hC
-        dsimp only [Kchk] at h4 ⊢; nlinarith
+        dsimp only [Kchk] at h4 ⊢; wr_nlinarith
   have hchkApp0 := zetaTraceAppCheck_meets (ws := ws)
     (Teval := fun tw W ell => Kea * zetaEvalCost tw W ell)
     (Tchk := fun tw W ell => Kchk * zetaCheckWQCost tw W ell)
@@ -2003,7 +2003,7 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
     (Tmark := fun k => 80 * k + 60)
     (hzt "zetaMarkClEntry" (fun i => zetaMarkClEntry (i "zetaMarkUnique"))
       (by simp [zetaTraceMod]))
-    (hmark0.withCost_mono fun d _ => by omega) (fun _ _ h => by omega)
+    (hmark0.withCost_mono fun d _ => by wr_omega) (fun _ _ h => by wr_omega)
   have hnaCore0 := zetaTraceNodeAppCore_meets (ws := ws)
     (TtrApp := fun tw W c ell => clMaxStates c ell *
       (Kea * zetaEvalCost tw W ell + Kchk * zetaCheckWQCost tw W ell + 120 + 80) + 100)
@@ -2019,30 +2019,30 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
           (i "zetaTraceNodeAppCore") (i "zetaMarkClEntry"))
         (by simp [zetaTraceMod]))
       hKa hnaCore0 hmarkCl0).withCost_mono fun d _ => by
-      set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
+      wr_set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
+      wr_set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
         zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell
       have hS_pos : 1 ≤ S := zetaTraceStepCost_pos _ _ _ _ _
-      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; omega
+      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; wr_omega
       have hM_le : clMaxVerts d.cfg.c d.cfg.ell ≤ S := by
-        unfold S zetaTraceStepCost; dsimp only; omega
+        unfold S zetaTraceStepCost; dsimp only; wr_omega
       have hcl_le : clMaxStates d.cfg.c d.cfg.ell * (cChk + 1) ≤ S := by
         unfold S zetaTraceStepCost; dsimp only
         have := Nat.mul_le_mul_right (cChk + 1) (show clMaxStates d.cfg.c d.cfg.ell ≤
-          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by omega)
-        dsimp only [cChk] at this ⊢; omega
+          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by wr_omega)
+        dsimp only [cChk] at this ⊢; wr_omega
       have hKea_le : Kea ≤ Kemax := le_max_left _ _
       have h1 : Kea * zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
           Kchk * zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell + 120 + 80 ≤
           (Kemax + Kchk + 200) * (cChk + 1) := by
         have ha := Nat.mul_le_mul_right (zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell) hKea_le
-        dsimp only [cChk]; nlinarith
+        dsimp only [cChk]; wr_nlinarith
       have h2 := Nat.mul_le_mul_left (clMaxStates d.cfg.c d.cfg.ell) h1
       have h3 : clMaxStates d.cfg.c d.cfg.ell * ((Kemax + Kchk + 200) * (cChk + 1)) =
           (Kemax + Kchk + 200) * (clMaxStates d.cfg.c d.cfg.ell * (cChk + 1)) := by ring
       have h4 := Nat.mul_le_mul_left (Kemax + Kchk + 200) hcl_le
       have h5 := Nat.mul_le_mul_left Ka hB_le
-      dsimp only [Kstep]; nlinarith
+      dsimp only [Kstep]; wr_nlinarith
   have hnoCore0 := zetaTraceNodeOneCore_meets (ws := ws)
     (TtrOne := fun tw W ell capTab =>
       capTab * (Ke1 * zetaEvalCost tw W ell + Kchk * zetaCheckWQCost tw W ell + 120 + 80) + 100)
@@ -2057,29 +2057,29 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
           (fun i => zetaTraceNodeOneCfg (i "tdAdhesion") (i "zetaTraceNodeOneCore"))
         (by simp [zetaTraceMod]))
       hKa hnoCore0).withCost_mono fun d _ => by
-      set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
+      wr_set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
+      wr_set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
         zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell
       have hS_pos : 1 ≤ S := zetaTraceStepCost_pos _ _ _ _ _
-      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; omega
+      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; wr_omega
       have hcap_le : d.cfg.tabCap ≤ d.cfg.tabCap * d.cfg.tabCap := Nat.le_mul_self _
       have htab_le : d.cfg.tabCap * (cChk + 1) ≤ S := by
         unfold S zetaTraceStepCost; dsimp only
         have := Nat.mul_le_mul_right (cChk + 1) (show d.cfg.tabCap ≤
-          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by omega)
-        dsimp only [cChk] at this ⊢; omega
+          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by wr_omega)
+        dsimp only [cChk] at this ⊢; wr_omega
       have hKe1_le : Ke1 ≤ Kemax := le_trans (le_max_left _ _) (le_max_right _ _)
       have h1 : Ke1 * zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
           Kchk * zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell + 120 + 80 ≤
           (Kemax + Kchk + 200) * (cChk + 1) := by
         have ha := Nat.mul_le_mul_right (zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell) hKe1_le
-        dsimp only [cChk]; nlinarith
+        dsimp only [cChk]; wr_nlinarith
       have h2 := Nat.mul_le_mul_left d.cfg.tabCap h1
       have h3 : d.cfg.tabCap * ((Kemax + Kchk + 200) * (cChk + 1)) =
           (Kemax + Kchk + 200) * (d.cfg.tabCap * (cChk + 1)) := by ring
       have h4 := Nat.mul_le_mul_left (Kemax + Kchk + 200) htab_le
       have h5 := Nat.mul_le_mul_left Ka hB_le
-      dsimp only [Kstep]; nlinarith
+      dsimp only [Kstep]; wr_nlinarith
   have hntCore0 := zetaTraceNodeTwoCore_meets (ws := ws)
     (TtrTwo := fun tw W ell capTab => capTab * (capTab * (Ke2 * zetaEvalCost tw W ell +
       Kchk * zetaCheckWQCost tw W ell + 120 + 80) + 120 + 100) + 120)
@@ -2094,33 +2094,33 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
           (fun i => zetaTraceNodeTwoCfg (i "tdAdhesion") (i "zetaTraceNodeTwoCore"))
         (by simp [zetaTraceMod]))
       hKa hntCore0).withCost_mono fun d _ => by
-      set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
-      set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
+      wr_set S := zetaTraceStepCost d.cfg.tw d.cfg.W d.cfg.c d.cfg.ell d.cfg.tabCap
+      wr_set cChk := zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
         zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell
       have hS_pos : 1 ≤ S := zetaTraceStepCost_pos _ _ _ _ _
-      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; omega
+      have hB_le : d.cfg.ell + 1 + 1 ≤ 2 * S := by unfold S zetaTraceStepCost; dsimp only; wr_omega
       have hcap_le : d.cfg.tabCap ≤ d.cfg.tabCap * d.cfg.tabCap := Nat.le_mul_self _
       have htab2_le : (d.cfg.tabCap * d.cfg.tabCap) * (cChk + 1) ≤ S := by
         unfold S zetaTraceStepCost; dsimp only
         have := Nat.mul_le_mul_right (cChk + 1) (show d.cfg.tabCap * d.cfg.tabCap ≤
-          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by omega)
-        dsimp only [cChk] at this ⊢; omega
+          clMaxStates d.cfg.c d.cfg.ell + d.cfg.tabCap * d.cfg.tabCap + 1 by wr_omega)
+        dsimp only [cChk] at this ⊢; wr_omega
       have hKe2_le : Ke2 ≤ Kemax := le_trans (le_max_right _ _) (le_max_right _ _)
       have h1 : Ke2 * zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
           Kchk * zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell + 120 + 80 ≤
           (Kemax + Kchk + 200) * (cChk + 1) := by
         have ha := Nat.mul_le_mul_right (zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell) hKe2_le
-        dsimp only [cChk]; nlinarith
+        dsimp only [cChk]; wr_nlinarith
       have h2 := Nat.mul_le_mul_left d.cfg.tabCap h1
       have h3 : d.cfg.tabCap * (d.cfg.tabCap * ((Kemax + Kchk + 200) * (cChk + 1)) + 220) ≤
           (Kemax + Kchk + 420) * ((d.cfg.tabCap * d.cfg.tabCap) * (cChk + 1)) := by
         have h220 : d.cfg.tabCap * 220 ≤ 220 * ((d.cfg.tabCap * d.cfg.tabCap) * (cChk + 1)) := by
           have : d.cfg.tabCap ≤ (d.cfg.tabCap * d.cfg.tabCap) * (cChk + 1) :=
-            le_trans hcap_le (Nat.le_mul_of_pos_right _ (by omega))
-          omega
+            le_trans hcap_le (Nat.le_mul_of_pos_right _ (by wr_omega))
+          wr_omega
         have heq : d.cfg.tabCap * (d.cfg.tabCap * ((Kemax + Kchk + 200) * (cChk + 1))) =
             (Kemax + Kchk + 200) * ((d.cfg.tabCap * d.cfg.tabCap) * (cChk + 1)) := by ring
-        nlinarith
+        wr_nlinarith
       have h4 := Nat.mul_le_mul_left (Kemax + Kchk + 420) htab2_le
       have h5 := Nat.mul_le_mul_left Ka hB_le
       have h2' := Nat.mul_le_mul_left d.cfg.tabCap
@@ -2131,9 +2131,9 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
       have h4' : d.cfg.tabCap * (d.cfg.tabCap * (Ke2 * zetaEvalCost d.cfg.tw d.cfg.W d.cfg.ell +
           Kchk * zetaCheckWQCost d.cfg.tw d.cfg.W d.cfg.ell + 120 + 80) + 120 + 100) ≤
           (Kemax + Kchk + 420) * S := le_trans (le_trans h2' h3') h4
-      dsimp only [Kstep]; nlinarith
+      dsimp only [Kstep]; wr_nlinarith
   -- The constant is now fixed. The rest holds for every `V`.
-  refine ⟨hmark0.withCost_mono fun d _ => by omega, fun V _ _ => ?_⟩
+  refine ⟨hmark0.withCost_mono fun d _ => by wr_omega, fun V _ _ => ?_⟩
   have htsL := zetaTraceStepL_meets (V := V)
     (Tstep := fun tw W c ell capTab => Kstep * zetaTraceStepCost tw W c ell capTab)
     (hzt "zetaTraceStepL"
@@ -2151,23 +2151,23 @@ theorem zetaTraceMod_meetsO (Ka : ℕ) :
     (hzt "zetaTraceStep" (fun i => zetaTraceStep (i "zetaTraceNodeAppCfg") (i "zetaMarkUnique")
       (i "zetaTraceStepL") (i "zetaTraceStepNoL"))
       (by simp [zetaTraceMod]))
-    hna (hmark0.withCost_mono fun d _ => by omega) (fun _ _ h => by omega) htsL htsNoL
+    hna (hmark0.withCost_mono fun d _ => by wr_omega) (fun _ _ h => by wr_omega) htsL htsNoL
   have htb := zetaTraceback_meets (V := V)
     (Tstep := fun tw W c ell capTab =>
       Kstep * zetaTraceStepCost tw W c ell capTab + (80 * (ell + 1) + 60) + 160)
     (hzt "zetaTraceback" (fun i => zetaTraceback (i "zetaTraceStep"))
       (by simp [zetaTraceMod]))
-    (hts.withCost_mono fun d _ => by omega)
+    (hts.withCost_mono fun d _ => by wr_omega)
   refine htb.withCost_mono fun d _ => ?_
-  set S := zetaTraceStepCost d.tc.ctx.cfg.tw d.tc.ctx.cfg.W d.tc.ctx.cfg.c d.tc.ctx.cfg.ell
+  wr_set S := zetaTraceStepCost d.tc.ctx.cfg.tw d.tc.ctx.cfg.W d.tc.ctx.cfg.c d.tc.ctx.cfg.ell
     d.tc.ctx.cfg.tabCap
   have hS : 1 ≤ S := zetaTraceStepCost_pos _ _ _ _ _
-  have hB_le : d.tc.ctx.cfg.ell + 1 ≤ S := by unfold S zetaTraceStepCost; dsimp only; omega
+  have hB_le : d.tc.ctx.cfg.ell + 1 ≤ S := by unfold S zetaTraceStepCost; dsimp only; wr_omega
   have h1 : Kstep * S + (80 * (d.tc.ctx.cfg.ell + 1) + 60) + 160 + 70 ≤ (Kstep + 370) * S := by
-    nlinarith
+    wr_nlinarith
   have h2 := Nat.mul_le_mul_left d.ordV.length h1
   have h3 : d.ordV.length * ((Kstep + 370) * S) = (Kstep + 370) * (d.ordV.length * S) := by ring
-  nlinarith
+  wr_nlinarith
 
 end ZetaTraceDriver
 

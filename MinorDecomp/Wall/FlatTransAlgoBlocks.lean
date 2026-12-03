@@ -48,11 +48,11 @@ theorem flatBlockClean_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_for fun i => ⟨[a, start, width, i],
     i ≤ width ∧ ∀ d < i, marks.getD (start + d) 0 = 0,
     20 * (width - i) + 10, [Assn.list a marks]⟩
-  · have hidx : start + i < marks.length := by omega
+  · have hidx : start + i < marks.length := by wr_omega
     have hget := List.getD_eq_getElem marks 0 hidx
     sep_run
     · constructor
-      · intro h; omega
+      · intro h; wr_omega
       · intro hall
         have hz := hall i hhi
         rw [hget] at hz
@@ -62,7 +62,7 @@ theorem flatBlockClean_meets {w : ℕ} {p : Program} {f : ℕ}
     · intro d hd
       rcases Nat.lt_or_ge d i with hdi | hdi
       · exact hinv_1 d hdi
-      · have heq : d = i := by omega
+      · have heq : d = i := by wr_omega
         rw [heq, hget]
         exact hcond
   · sep_run
@@ -89,8 +89,8 @@ theorem flatBlockFlag_eq_of_result {marks : List ℕ} {start width v : ℕ}
     have hnflag : flatBlockFlag marks start width ≠ 1 :=
       fun he => hall ((flatBlockFlag_eq_one_iff _ _ _).mp he)
     have hb : flatBlockFlag marks start width ≤ 1 := by
-      unfold flatBlockFlag; split <;> omega
-    omega
+      unfold flatBlockFlag; split <;> wr_omega
+    wr_omega
 
 /-- Marks for the fixed partition used in the deletion branch of `jump_elim`. -/
 def flatBlockFlags (marks : List ℕ) (width blocks : ℕ) : List ℕ :=
@@ -134,20 +134,20 @@ theorem flatMarkBlocks_meets {w : ℕ} {p : Program} {f cleanP : ℕ}
     (blocks - i) * (30 * width + 60) + 10,
     [Assn.list a marks, Assn.list out (flags.take i ++ old.drop i)]⟩
   · have hiwidth : i * width + width ≤ marks.length := by
-      have hm := Nat.mul_le_mul_right width (show i + 1 ≤ blocks by omega)
+      have hm := Nat.mul_le_mul_right width (show i + 1 ≤ blocks by wr_omega)
       rw [Nat.add_mul, Nat.one_mul] at hm
       exact le_trans hm hbound
     sep_step from (marks, i * width, width) with hflag hiff hmiss
-    have hval : flag = flags[i]'(by omega) := by
+    have hval : flag = flags[i]'(by wr_omega) := by
       rw [flatBlockFlag_eq_of_result hflag hiff]
       simp [flags, flatBlockFlags]
     sep_step
-    rw [WordRAM.Std.set_take_append_drop (by omega : i < flags.length)
-      (by omega : flags.length ≤ old.length) hval.symm]
+    rw [WordRAM.Std.set_take_append_drop (by wr_omega : i < flags.length)
+      (by wr_omega : flags.length ≤ old.length) hval.symm]
     sep_run
   · sep_run
-    rw [WordRAM.Std.take_append_drop_eq (by omega : flags.length ≤ blocks)
-      (by omega : old.length ≤ blocks)]
+    rw [WordRAM.Std.take_append_drop_eq (by wr_omega : flags.length ≤ blocks)
+      (by wr_omega : old.length ≤ blocks)]
 
 end
 

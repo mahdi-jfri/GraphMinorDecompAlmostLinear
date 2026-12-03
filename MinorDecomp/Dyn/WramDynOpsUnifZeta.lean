@@ -76,22 +76,22 @@ private theorem zetaInsert_unif (K1 K2 K3 K4 : ℕ) :
         intro m
         have hpow : m ^ m ≤ bkMaxNodes W ^ bkMaxNodes W := by
           have h1 : m ^ m ≤ bkMaxNodes W ^ m := Nat.pow_le_pow_left hm_le m
-          have hMpos : 1 ≤ bkMaxNodes W := by unfold bkMaxNodes; omega
+          have hMpos : 1 ≤ bkMaxNodes W := by unfold bkMaxNodes; wr_omega
           exact le_trans h1 (Nat.pow_le_pow_right hMpos hm_le)
         have hfac : m * (W + (tw + 1) * (tw + 1) + 1) + 1 ≤
             bkMaxNodes W * (W + (tw + 1) * (tw + 1) + 1) + 1 :=
           Nat.add_le_add_right (Nat.mul_le_mul_right _ hm_le) 1
         have hmul := Nat.mul_le_mul hpow hfac
-        dsimp only [zetaIsoCost]; omega
-      set c1 := K2 * (let m := buf1.getD 0 0; m ^ m * (m * (W + (tw + 1) * (tw + 1) + 1) + 1) + m + 1)
-      set c2 := K2 * zetaIsoCost tw W
+        dsimp only [zetaIsoCost]; wr_omega
+      wr_set c1 := K2 * (let m := buf1.getD 0 0; m ^ m * (m * (W + (tw + 1) * (tw + 1) + 1) + 1) + m + 1)
+      wr_set c2 := K2 * zetaIsoCost tw W
       have hcred : $(↑c2 : ℤ) ≤ $(↑c1 : ℤ) * Assn.gc := by
         have hle : c1 ≤ c2 := Nat.mul_le_mul_left K2 hcost
         have hsplit : $(↑c2 : ℤ) = $(↑c1 : ℤ) * $(↑(c2 - c1) : ℤ) := by
-          rw [← Assn.credits_add]; congr 1; omega
+          rw [← Assn.credits_add]; congr 1; wr_omega
         rw [hsplit]
         exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (Int.natCast_nonneg _))
-      set P := Assn.list pq1 buf1 * Assn.list pq2 buf2 *
+      wr_set P := Assn.list pq1 buf1 * Assn.list pq2 buf2 *
         Assn.block pperm (buf1.getD 0 0) * Assn.block pbounds (buf1.getD 0 0) * Assn.block pseen (buf1.getD 0 0) *
         Assn.block pseq1 (2 * tw + 3) * Assn.block pseq2 (2 * tw + 3) *
         Assn.block pdp ((2 * tw + 3) * (2 * tw + 3))
@@ -113,19 +113,19 @@ private theorem zetaInsert_unif (K1 K2 K3 K4 : ℕ) :
     hp hchk (fun _ => le_rfl) hK4
   refine hm.withCost_mono fun d _ => ?_
   dsimp only
-  set C := zetaIsoCost d.tw d.W + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W
-  have hC_pos : 1 ≤ C := by dsimp only [C, zetaIsoCost]; omega
+  wr_set C := zetaIsoCost d.tw d.W + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W
+  have hC_pos : 1 ≤ C := by dsimp only [C, zetaIsoCost]; wr_omega
   have hZ_le : zetaEntryWords d.tw d.W d.ell + 1 ≤ 4 * C := by
-    unfold zetaEntryWords; dsimp only [C, zetaIsoCost]; omega
+    unfold zetaEntryWords; dsimp only [C, zetaIsoCost]; wr_omega
   have hstep : K1 * ((d.ell + 1) * (d.ell + 1) + 1) + K2 * zetaIsoCost d.tw d.W + K3 * 1 + 80 + 50 ≤
       (K1 + K2 + K3 + 130) * C := by
     have h1 : K1 * ((d.ell + 1) * (d.ell + 1) + 1) ≤ K1 * C :=
-      Nat.mul_le_mul_left K1 (by dsimp only [C, zetaIsoCost]; omega)
-    have h2 : K2 * zetaIsoCost d.tw d.W ≤ K2 * C := Nat.mul_le_mul_left K2 (by dsimp only [C]; omega)
+      Nat.mul_le_mul_left K1 (by dsimp only [C, zetaIsoCost]; wr_omega)
+    have h2 : K2 * zetaIsoCost d.tw d.W ≤ K2 * C := Nat.mul_le_mul_left K2 (by dsimp only [C]; wr_omega)
     have h3 : K3 * 1 ≤ K3 * C := Nat.mul_le_mul_left K3 hC_pos
     have h4 : 130 ≤ 130 * C := Nat.le_mul_of_pos_right 130 hC_pos
     have hsum : (K1 + K2 + K3 + 130) * C = K1 * C + K2 * C + K3 * C + 130 * C := by ring
-    omega
+    wr_omega
   have h1 : d.es.length * (K1 * ((d.ell + 1) * (d.ell + 1) + 1) + K2 * zetaIsoCost d.tw d.W + K3 * 1 + 80 + 50) ≤
       d.es.length * ((K1 + K2 + K3 + 130) * C) := Nat.mul_le_mul_left _ hstep
   have h2 : K4 * (zetaEntryWords d.tw d.W d.ell + 1) ≤ 4 * K4 * C := by
@@ -136,7 +136,7 @@ private theorem zetaInsert_unif (K1 K2 K3 K4 : ℕ) :
       d.es.length * ((K1 + K2 + K3 + 130) * C) +
       d.es.length * ((4 * K4 + 220) * C) +
       (K1 + K2 + K3 + 130) * C + 4 * K4 * C + 220 * C := by ring
-  omega
+  wr_omega
 
 /-- Uniform-constant verification of `zetaDPMod`. -/
 theorem zetaDPMod_meets_unif :
@@ -158,11 +158,11 @@ theorem zetaDPMod_meets_unif :
   have ⟨_, hiso, _, _, _⟩ := hbkk (ws := ws) ha ht hc hk
   have hlex : Meets ws prog (idx "zetaLexLt") ((zetaLexLtSpec ws).withCost fun _ _ => 40 * 1) :=
     (zetaLexLt_meets (hz "zetaLexLt" (fun _ => zetaLexLt) (by simp [zetaDPMod]))).withCost_mono
-      fun _ _ => by omega
+      fun _ _ => by wr_omega
   have hroot : Meets ws prog (idx "zetaFindRoot")
       ((zetaFindRootSpec ws).withCost fun ⟨_, _, _, _, _, es⟩ _ => 50 * (es.length + 1)) :=
     (zetaFindRoot_meets (hz "zetaFindRoot" (fun _ => zetaFindRoot) (by simp [zetaDPMod]))).withCost_mono
-      fun ⟨_, _, _, _, _, es⟩ _ => by dsimp only; omega
+      fun ⟨_, _, _, _, _, es⟩ _ => by dsimp only; wr_omega
   have hpChk := hz "zetaCheckOne"
     (fun i => zetaCheckOne (i "sliceEqual") (i "bkCharIso") (i "zetaLexLt")) (by simp [zetaDPMod])
   have hins := hKins (hz "zetaInsert" (fun i => zetaInsert (i "zetaCheckOne") (i "copy"))
@@ -220,27 +220,27 @@ theorem zetaHelpersMod_meets_unif :
           hbat.withCost_mono fun d _ => ?_,
           hfnd.withCost_mono fun ⟨tw, W, qs, _⟩ _ => ?_⟩
   · dsimp only
-    have h1 : kUnifFill * (W + 2) ≤ (2 * kUnifFill) * (W + 1) := by nlinarith
+    have h1 : kUnifFill * (W + 2) ≤ (2 * kUnifFill) * (W + 1) := by wr_nlinarith
     have h2 : B.card * (kClIdxOf * (S.card + 1) + 70) =
         kClIdxOf * (B.card * (S.card + 1)) + 70 * B.card := by ring
     have h3 : B.card ≤ B.card * (S.card + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    nlinarith
+    wr_nlinarith
   · have h1 : (d.Vsrc.card + 1) * (kClIdxOf * (d.Vdst.card + 1) + 170) + 170 ≤
-        (kClIdxOf + 350) * ((d.Vsrc.card + 1) * (d.Vdst.card + 1)) := by nlinarith
+        (kClIdxOf + 350) * ((d.Vsrc.card + 1) * (d.Vdst.card + 1)) := by wr_nlinarith
     have h2 := Nat.mul_le_mul_left d.Vsrc.card h1
-    nlinarith
-  · set U := (d.cap + 1) * (zetaIsoCost d.tw d.W + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W + 1)
+    wr_nlinarith
+  · wr_set U := (d.cap + 1) * (zetaIsoCost d.tw d.W + (d.ell + 1) * (d.ell + 1) + bkStateWords d.tw d.W + 1)
     have h1 : d.qs.length * ((kUnifCopy + Kins + 100) * U) =
         (kUnifCopy + Kins + 100) * (d.qs.length * U) := by ring
-    rw [h1]; nlinarith
+    rw [h1]; wr_nlinarith
   · dsimp only
     have h1 : qs.length * (Kiso * zetaIsoCost tw W + 80) ≤
         (Kiso + 200) * (qs.length * (zetaIsoCost tw W + 1)) := by
-      have h2 : Kiso * zetaIsoCost tw W + 80 ≤ (Kiso + 200) * (zetaIsoCost tw W + 1) := by nlinarith
+      have h2 : Kiso * zetaIsoCost tw W + 80 ≤ (Kiso + 200) * (zetaIsoCost tw W + 1) := by wr_nlinarith
       calc qs.length * (Kiso * zetaIsoCost tw W + 80)
           ≤ qs.length * ((Kiso + 200) * (zetaIsoCost tw W + 1)) := Nat.mul_le_mul_left _ h2
         _ = (Kiso + 200) * (qs.length * (zetaIsoCost tw W + 1)) := by ring
-    nlinarith
+    wr_nlinarith
 
 /-! ## Section 3: `zetaEvalMod` -/
 
@@ -252,33 +252,33 @@ private lemma zetaEval_cost_bound_unif (Kfill Ksub Kadd Kbk tw W ell : ℕ) :
     Kbk * bkEvalCost tw W (W + 1) 1 1 + 480 ≤
     (4 * Kfill + 6 * Ksub + 5 * Kadd + Kbk + 740) * zetaEvalCost tw W ell := by
   unfold zetaEvalCost
-  set E2 := (ell + 1) * (ell + 1)
-  set W3 := (W + 1) * (W + 2) * (W + 2)
-  set BC := bkEvalCost tw W (W + 1) 1 1
+  wr_set E2 := (ell + 1) * (ell + 1)
+  wr_set W3 := (W + 1) * (W + 2) * (W + 2)
+  wr_set BC := bkEvalCost tw W (W + 1) 1 1
   have hW1_le : (W + 1) * (W + 1) ≤ W3 :=
-    le_trans (Nat.mul_le_mul_left _ (by omega)) (Nat.le_mul_of_pos_right _ (by omega))
+    le_trans (Nat.mul_le_mul_left _ (by wr_omega)) (Nat.le_mul_of_pos_right _ (by wr_omega))
   have hW1_1 : W + 1 ≤ W3 := le_trans (Nat.le_mul_self (W + 1)) hW1_le
-  have hW12 : (W + 1) * (W + 2) ≤ W3 := Nat.le_mul_of_pos_right _ (by omega)
-  have hf : E2 + (W + 1) * (W + 1) + 2 * (W + 1) + 4 ≤ 4 * (E2 + W3 + BC + 1) := by omega
+  have hW12 : (W + 1) * (W + 2) ≤ W3 := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have hf : E2 + (W + 1) * (W + 1) + 2 * (W + 1) + 4 ≤ 4 * (E2 + W3 + BC + 1) := by wr_omega
   have hs : 3 * W + 3 * (W + 1) * (W + 2) + 3 ≤ 6 * (E2 + W3 + BC + 1) := by
     have : 3 * (W + 1) * (W + 2) = 3 * ((W + 1) * (W + 2)) := by ring
-    omega
+    wr_omega
   have ha : 4 * (W + 1) * (W + 2) * (W + 2) + 4 ≤ 5 * (E2 + W3 + BC + 1) := by
     have : 4 * (W + 1) * (W + 2) * (W + 2) = 4 * W3 := by dsimp only [W3]; ring
-    omega
+    wr_omega
   have hcp : (W + 1) * ((W + 1) * 120 + 130) ≤ 250 * W3 := by
     have : (W + 1) * ((W + 1) * 120 + 130) = 120 * ((W + 1) * (W + 1)) + 130 * (W + 1) := by ring
-    omega
+    wr_omega
   have h1 := Nat.mul_le_mul_left Kfill hf
   have h2 := Nat.mul_le_mul_left Ksub hs
   have h3 := Nat.mul_le_mul_left Kadd ha
-  have h4 : Kbk * BC ≤ Kbk * (E2 + W3 + BC + 1) := Nat.mul_le_mul_left Kbk (by omega)
-  have h5 : 250 * W3 + 480 ≤ 740 * (E2 + W3 + BC + 1) := by omega
+  have h4 : Kbk * BC ≤ Kbk * (E2 + W3 + BC + 1) := Nat.mul_le_mul_left Kbk (by wr_omega)
+  have h5 : 250 * W3 + 480 ≤ 740 * (E2 + W3 + BC + 1) := by wr_omega
   have hring : (4 * Kfill + 6 * Ksub + 5 * Kadd + Kbk + 740) * (E2 + W3 + BC + 1) =
       Kfill * (4 * (E2 + W3 + BC + 1)) + Ksub * (6 * (E2 + W3 + BC + 1)) +
       Kadd * (5 * (E2 + W3 + BC + 1)) + Kbk * (E2 + W3 + BC + 1) + 740 * (E2 + W3 + BC + 1) := by
     ring
-  omega
+  wr_omega
 
 /-- Uniform-constant verification of `zetaEvalMod`. -/
 theorem zetaEvalMod_meets_unif :
@@ -367,44 +367,44 @@ theorem zetaEvalMod_meets_unif :
     have hs : Ksub * (d.W + (d.W + 1) * (d.W + 2) + 1) ≤ Ksub * (3 * d.W + 3 * (d.W + 1) * (d.W + 2) + 3) :=
       Nat.mul_le_mul_left Ksub (by
         have : 3 * (d.W + 1) * (d.W + 2) = 3 * ((d.W + 1) * (d.W + 2)) := by ring
-        omega)
+        wr_omega)
     have ha' : Kadd * ((d.W + 1) * (d.W + 2) * (d.W + 2) + 1) ≤
         Kadd * (4 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 4) :=
       Nat.mul_le_mul_left Kadd (by
         have : 4 * (d.W + 1) * (d.W + 2) * (d.W + 2) = 4 * ((d.W + 1) * (d.W + 2) * (d.W + 2)) := by ring
-        omega)
-    dsimp only [C]; omega
+        wr_omega)
+    dsimp only [C]; wr_omega
   · have hb := zetaEval_cost_bound_unif kUnifFill Ksub Kadd Kbk d.tw d.W d.ell
     have hs : Ksub * (d.W + (d.W + 1) * (d.W + 2) + 1) ≤ Ksub * (3 * d.W + 3 * (d.W + 1) * (d.W + 2) + 3) :=
       Nat.mul_le_mul_left Ksub (by
         have : 3 * (d.W + 1) * (d.W + 2) = 3 * ((d.W + 1) * (d.W + 2)) := by ring
-        omega)
-    dsimp only [C]; omega
+        wr_omega)
+    dsimp only [C]; wr_omega
   · have hb := zetaEval_cost_bound_unif kUnifFill Ksub Kadd Kbk d.tw d.W d.ell
     have hf' : kUnifFill * ((d.ell + 1) * (d.ell + 1) + (d.W + 1) * (d.W + 1) + (d.W + 1) + 3) ≤
         kUnifFill * ((d.ell + 1) * (d.ell + 1) + (d.W + 1) * (d.W + 1) + 2 * (d.W + 1) + 4) :=
-      Nat.mul_le_mul_left kUnifFill (by omega)
+      Nat.mul_le_mul_left kUnifFill (by wr_omega)
     have hs : Ksub * (2 * d.W + 2 * (d.W + 1) * (d.W + 2) + 2) ≤
         Ksub * (3 * d.W + 3 * (d.W + 1) * (d.W + 2) + 3) :=
       Nat.mul_le_mul_left Ksub (by
         have h1 : 2 * (d.W + 1) * (d.W + 2) = 2 * ((d.W + 1) * (d.W + 2)) := by ring
         have h2 : 3 * (d.W + 1) * (d.W + 2) = 3 * ((d.W + 1) * (d.W + 2)) := by ring
-        omega)
+        wr_omega)
     have ha' : Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) ≤
         Kadd * (4 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 4) :=
       Nat.mul_le_mul_left Kadd (by
         have h1 : 2 * (d.W + 1) * (d.W + 2) * (d.W + 2) = 2 * ((d.W + 1) * (d.W + 2) * (d.W + 2)) := by ring
         have h2 : 4 * (d.W + 1) * (d.W + 2) * (d.W + 2) = 4 * ((d.W + 1) * (d.W + 2) * (d.W + 2)) := by ring
-        omega)
-    dsimp only [C]; omega
+        wr_omega)
+    dsimp only [C]; wr_omega
   · have hb := zetaEval_cost_bound_unif kUnifFill Ksub Kadd Kbk d.tw d.W d.ell
     have hf' : kUnifFill * ((d.ell + 1) * (d.ell + 1) + (d.W + 1) * (d.W + 1) + 2) ≤
         kUnifFill * ((d.ell + 1) * (d.ell + 1) + (d.W + 1) * (d.W + 1) + 2 * (d.W + 1) + 4) :=
-      Nat.mul_le_mul_left kUnifFill (by omega)
+      Nat.mul_le_mul_left kUnifFill (by wr_omega)
     have ha' : Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) +
         Kadd * (2 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 2) =
         Kadd * (4 * (d.W + 1) * (d.W + 2) * (d.W + 2) + 4) := by ring
-    dsimp only [C]; omega
+    dsimp only [C]; wr_omega
 
 /-! ## Section 4: `zetaStepMod` -/
 
@@ -413,12 +413,12 @@ private lemma step_cost_linear_unif (Ke Ki n A B : ℕ) (hB : 1 ≤ B) :
   have h1 : Ke * A + Ki * B + 90 + 60 ≤ (Ke + Ki + 150) * (A + B) := by
     have : (Ke + Ki + 150) * (A + B) = Ke * A + Ke * B + Ki * A + Ki * B + 150 * A + 150 * B := by ring
     have : 150 ≤ 150 * B := Nat.le_mul_of_pos_right 150 hB
-    omega
+    wr_omega
   have h2 := Nat.mul_le_mul_left n h1
   have h3 : n * ((Ke + Ki + 150) * (A + B)) = (Ke + Ki + 150) * (n * (A + B)) := by ring
   have h4 : (Ke + Ki + 220) * (n * (A + B) + 1) =
       (Ke + Ki + 150) * (n * (A + B)) + 70 * (n * (A + B)) + (Ke + Ki + 220) := by ring
-  omega
+  wr_omega
 
 private lemma step_cost_quad_unif (Ke Ki ny nz A B : ℕ) (hB : 1 ≤ B) :
     ny * (nz * (Ke * A + Ki * B + 100 + 60) + 80 + 60) + 60 ≤
@@ -426,13 +426,13 @@ private lemma step_cost_quad_unif (Ke Ki ny nz A B : ℕ) (hB : 1 ≤ B) :
   have h1 : Ke * A + Ki * B + 100 + 60 ≤ (Ke + Ki + 160) * (A + B) := by
     have : (Ke + Ki + 160) * (A + B) = Ke * A + Ke * B + Ki * A + Ki * B + 160 * A + 160 * B := by ring
     have : 160 ≤ 160 * B := Nat.le_mul_of_pos_right 160 hB
-    omega
+    wr_omega
   have h2 : nz * (Ke * A + Ki * B + 100 + 60) + 80 + 60 ≤ (Ke + Ki + 300) * (nz * (A + B) + 1) := by
     have hm := Nat.mul_le_mul_left nz h1
     have h3 : nz * ((Ke + Ki + 160) * (A + B)) = (Ke + Ki + 160) * (nz * (A + B)) := by ring
     have h4 : (Ke + Ki + 300) * (nz * (A + B) + 1) =
         (Ke + Ki + 160) * (nz * (A + B)) + 140 * (nz * (A + B)) + (Ke + Ki + 300) := by ring
-    omega
+    wr_omega
   have h5 := Nat.mul_le_mul_left ny h2
   have h6 : ny * ((Ke + Ki + 300) * (nz * (A + B) + 1)) = (Ke + Ki + 300) * (ny * (nz * (A + B) + 1)) := by
     ring
@@ -444,7 +444,7 @@ private lemma step_cost_quad_unif (Ke Ki ny nz A B : ℕ) (hB : 1 ≤ B) :
         rw [← h6]; exact Nat.add_le_add_right h5 60
     _ ≤ (Ke + Ki + 300) * (ny * (nz * (A + B) + 1)) + 60 * (ny * (nz * (A + B) + 1)) + (Ke + Ki + 360) := by
         have : 0 ≤ 60 * (ny * (nz * (A + B) + 1)) := Nat.zero_le _
-        omega
+        wr_omega
     _ = (Ke + Ki + 360) * (ny * (nz * (A + B) + 1) + 1) := h7.symm
 
 /-- Uniform-constant verification of `zetaStepMod`. -/
@@ -524,7 +524,7 @@ theorem zetaStepMod_meets_unif :
               (zetaEvalCost d.tw d.W d.ell) (zetaInsBatCostCap d.tw d.W d.ell d.capTab)
               (zetaInsBatCostCap_pos d.tw d.W d.ell d.capTab)
             simp only [Nat.one_mul] at this
-            exact le_trans (by omega : KeLeaf * zetaEvalCost d.tw d.W d.ell +
+            exact le_trans (by wr_omega : KeLeaf * zetaEvalCost d.tw d.W d.ell +
                 Kins * zetaInsBatCostCap d.tw d.W d.ell d.capTab + 80 ≤
                 KeLeaf * zetaEvalCost d.tw d.W d.ell +
                 Kins * zetaInsBatCostCap d.tw d.W d.ell d.capTab + 90 + 60 + 60) this,

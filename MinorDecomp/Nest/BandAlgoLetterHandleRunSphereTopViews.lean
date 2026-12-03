@@ -271,7 +271,7 @@ public theorem lhRunSphTop_levels_view (idx : Lemma107Idx) (st : LetterHandleStr
       (lhRunSphCellsQPtrs hp4 (lhRunSphMain_capN idx st) (lhRunSphMain_capP idx st)
         (lhRunSphMain_capV idx st) (lhRunSphMain_capE idx st)).qEO +
       lhRunSphMain_capN idx st + 1 := by
-    dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; omega
+    dsimp only [lhRunSphCellsEdgePtr, lhRunSphCellsQPtrs]; wr_omega
   have hChEq : ((lhRunSphPieceRecs (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx)
       (lhRfR idx st) (lhSpD idx st)).map (·.2.2.2)).flatten =
       lhRunSphChordTab (letterHandleCropDet idx) (lhRcD idx st) (lhRfA idx) (lhRfR idx st)

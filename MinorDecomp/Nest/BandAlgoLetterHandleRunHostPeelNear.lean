@@ -147,7 +147,7 @@ private lemma peelNear_scr_split (p F gl : ℕ) :
     Assn.free p gl * Assn.free (p + gl) F *
     Assn.free (p + gl + F) F * Assn.free (p + gl + F + F) F := by
   have h1 : lhRunHostPeelNearScrSize F gl = gl + (F + (F + F)) := by
-    unfold lhRunHostPeelNearScrSize; omega
+    unfold lhRunHostPeelNearScrSize; wr_omega
   rw [h1, lhRunSph_free_peel p gl, lhRunSph_free_peel (p + gl) F,
     lhRunSph_free_peel (p + gl + F) F]
   ac_rfl
@@ -156,9 +156,9 @@ private lemma peelNear_scr_merge (p F gl : ℕ) :
     Assn.block p gl * Assn.block (p + gl) F *
     Assn.block (p + gl + F) F * Assn.block (p + gl + F + F) F =
     Assn.block p (lhRunHostPeelNearScrSize F gl) := by
-  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by omega),
-    lhRunSph_block_add_eq (by omega)]
-  congr 1; unfold lhRunHostPeelNearScrSize; omega
+  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega),
+    lhRunSph_block_add_eq (by wr_omega)]
+  congr 1; unfold lhRunHostPeelNearScrSize; wr_omega
 
 private lemma peelNear_scr_bounds {p F gl pEnc plF w : ℕ}
     (hplF : plF ≤ F) (hpScr : p + lhRunHostPeelNearScrSize F gl < 2 ^ w)
@@ -166,11 +166,11 @@ private lemma peelNear_scr_bounds {p F gl pEnc plF w : ℕ}
     p + gl < 2 ^ w ∧ p + gl + F < 2 ^ w ∧ p + gl + F + F < 2 ^ w ∧
     p + gl + F + F + F < 2 ^ w ∧ p + gl + F + F + plF < 2 ^ w ∧
     pEnc + 1 + 4 * plF < 2 ^ w ∧ plF + 4 < 2 ^ w := by
-  unfold lhRunHostPeelNearScrSize at hpScr; omega
+  unfold lhRunHostPeelNearScrSize at hpScr; wr_omega
 
 private lemma peelNear_pair_block {a n F : ℕ} (hle : n ≤ F) :
     Assn.block a n * Assn.block (a + n) (F - n) = Assn.block a F := by
-  rw [← Assn.block_add]; congr 1; omega
+  rw [← Assn.block_add]; congr 1; wr_omega
 
 attribute [local irreducible] lcPeelDet lcFlagsFin
 
@@ -187,24 +187,24 @@ theorem lhRunHostPeelNear_meets {w : ℕ} {p : Program}
   sep_enter x with hOk
   rcases hOk with ⟨hVal, hχ, hCyc, hGt, hFw,
     hpT0, hpT1, hpT2, hpLb, hpGam, hpSi, hpOT, hpN0, hpN1, hpNL, hpBd, hpEn, hpScr, hw2⟩
-  set F := x.A_sph.F
-  set C := lcFlagsFin x.A_sph x.Γ_top
-  set pl := lcPeelDet x.A_sph C ⟨x.fOut, x.hfOut⟩
+  wr_set F := x.A_sph.F
+  wr_set C := lcFlagsFin x.A_sph x.Γ_top
+  wr_set pl := lcPeelDet x.A_sph C ⟨x.fOut, x.hfOut⟩
   have hplF : pl.1.F ≤ F := peelNear_F_le x.A_sph C ⟨x.fOut, x.hfOut⟩
   have hCL : C.length = x.Γ_top.length := peelNear_flags_len x.A_sph x.Γ_top hGt
   have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   obtain ⟨hpOnC, hpKept, hpNT2, hpEnd, hpNT2p, hpEnp, hplFw⟩ :=
     peelNear_scr_bounds hplF hpScr hpEn hFw
-  have hpN0p : x.pNT0 + pl.1.F < 2 ^ w := by omega
-  have hpN1p : x.pNT1 + pl.1.F < 2 ^ w := by omega
-  have hpNLp : x.pNLab + pl.1.F < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hpN0p : x.pNT0 + pl.1.F < 2 ^ w := by wr_omega
+  have hpN1p : x.pNT1 + pl.1.F < 2 ^ w := by wr_omega
+  have hpNLp : x.pNLab + pl.1.F < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   dsimp only [lhRunHostPeelNearCost]
   sep_apply peelNear_scr_split x.pScr F x.Γ_top.length
   sep_apply (show Assn.free x.pSide (F + F) = Assn.tank x.pSide (F + F + 0) * $ (-((F + F : ℕ) : ℤ)) by
     rw [Nat.add_zero, Assn.tank, mul_assoc, Assn.credits_mul_credits_neg, mul_one])
-  sep_apply lhRunSph_free_peel_le x.pEnc (1 + 4 * pl.1.F) (1 + 4 * F) (by omega)
+  sep_apply lhRunSph_free_peel_le x.pEnc (1 + 4 * pl.1.F) (1 + 4 * F) (by wr_omega)
   sep_step; sep_step; sep_step; sep_step
   subst pOnC pNT2
   sep_step from (⟨x.A_sph, x.Γ_top, x.fOut, x.hfOut, 0⟩ : PeelNearInput)

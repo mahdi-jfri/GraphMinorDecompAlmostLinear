@@ -129,14 +129,14 @@ theorem l107ChildFree_meets {w : ℕ} {p : Program} {f masksP copyP holeVP holeE
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hIl : x.idx.I.parts.length + 2 ≤ x.idx.I.enc.length := by
     have := encParts_length x.idx.I.parts
     rw [show x.idx.I.enc = encParts x.idx.I.parts from rfl, this]
-    omega
+    wr_omega
   have hal : x.idx.asgEnc.length = 4 + x.idx.Z₂l.length + xnV := by
     simp [PlanarChildrenIdx.asgEnc, encParts_length, sideWords]
-    omega
+    wr_omega
   have hsidefit : partStart [x.idx.Z₂l, sideWords xnV x.idx.side] 1 + xnV ≤
       x.idx.asgEnc.length := by
     have h := partStart_add_le [x.idx.Z₂l, sideWords xnV x.idx.side] (i := 1) (by simp)
@@ -145,13 +145,13 @@ theorem l107ChildFree_meets {w : ℕ} {p : Program} {f masksP copyP holeVP holeE
     rw [hl] at h
     exact h
   have hcylfit : partStart x.idx.I.parts 0 + (xCyl).length ≤ x.idx.I.enc.length :=
-    partStart_add_le x.idx.I.parts (i := 0) (by omega)
+    partStart_add_le x.idx.I.parts (i := 0) (by wr_omega)
   obtain ⟨hm1, hm2, -, -, -, -, hm7, hm8⟩ :=
     l107_cyl_meta_get x.idx.I.T x.idx.I.hR x.idx.I.arcChoice x.idx.I.hN x.idx.I.P
   have hfm : (x.idx.I.S.graph.edges.flatMap fun p => [p.1, p.2]).length = 2 * xnE := by
     unfold Graph.m
-    induction x.idx.I.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; omega
-  have hw4 : 4 < 2 ^ w := by omega
+    induction x.idx.I.S.graph.edges with | nil => simp | cons _ tl ih => simp [ih]; wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   -- The facts that the two list procedures need.
   have hb1 := l107cm_setMask_bit xnV (x.idx.d.regV x.idx.m)
   have hb2 := l107cm_setMask_bit xnE (x.idx.d.regE x.idx.m)
@@ -180,7 +180,7 @@ theorem l107ChildFree_meets {w : ℕ} {p : Program} {f masksP copyP holeVP holeE
   subst hsideP
   sep_step
   obtain rfl : aS = partStart [x.idx.Z₂l, sideWords xnV x.idx.side] 1 := by
-    rw [haS]; exact x.asg_get (by omega) rfl _
+    rw [haS]; exact x.asg_get (by wr_omega) rfl _
   sep_apply (show Assn.free (sc + 2 + xnV + xnE + xnV + xnE + xnV) xnV =
     Assn.list (sc + 2 + xnV + xnE + xnV + xnE + xnV) (List.replicate xnV 0) from rfl)
   sep_step from (x.idx.asgEnc, List.replicate xnV 0,
@@ -201,19 +201,19 @@ theorem l107ChildFree_meets {w : ℕ} {p : Program} {f masksP copyP holeVP holeE
   sep_step
   -- The ends of the edges of the graph.
   sep_step
-  obtain rfl : cS = partStart x.idx.I.parts 0 := by rw [hcS]; exact x.in_get (by omega) rfl _
+  obtain rfl : cS = partStart x.idx.I.parts 0 := by rw [hcS]; exact x.in_get (by wr_omega) rfl _
   subst hlV
   sep_step
   have hg2 : x.idx.I.enc.getD (partStart x.idx.I.parts 0 + 2) 0 = (xCyl).getD 2 0 := by
-    have h := encParts_getD_part x.idx.I.parts (i := 0) (j := 2) (by omega)
-      (by rw [x.in_getD_cyl]; omega)
+    have h := encParts_getD_part x.idx.I.parts (i := 0) (j := 2) (by wr_omega)
+      (by rw [x.in_getD_cyl]; wr_omega)
     rw [x.in_getD_cyl] at h
     exact h
   obtain rfl : gW = (xCyl).getD 2 0 := by
     rw [hgW, ← List.getD_eq_getElem _ 0]
     convert hg2 using 2
   have hgfit : partStart x.idx.I.parts 0 + ((xCyl).getD 2 0 + 2) + (xnE + xnE) ≤
-      x.idx.I.enc.length := by omega
+      x.idx.I.enc.length := by wr_omega
   sep_step
   subst hgP
   sep_apply (show Assn.free (sc + 2 + xnV + xnE + xnV + xnE + xnV + xnV + xnV + xnV) (xnE + xnE) =
@@ -249,21 +249,21 @@ theorem l107ChildFree_meets {w : ℕ} {p : Program} {f masksP copyP holeVP holeE
   sep_apply (Assn.list_le_block (a := sc + 2 + xnV + xnE)
     (l := setMask xnV (x.idx.d.regV x.idx.m)) rfl)
   sep_apply (l107cm_block_list (setMask xnE (x.idx.d.regE x.idx.m)))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (setMask xnV (x.idx.Z₂l.toFinset : Set ℕ)))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (sideWords xnV x.idx.side))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (List.replicate xnV 0))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (l107ChildInvTable xnV xVF))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (x.idx.I.S.graph.edges.flatMap fun p => [p.1, p.2]))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (List.replicate xnE 0))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_apply (l107cm_block_list (l107ChildInvTable xnE xEF))
-  on_goal 2 => omega
+  on_goal 2 => wr_omega
   sep_run
 
 end

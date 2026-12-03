@@ -93,7 +93,7 @@ theorem lsEdgeInside_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 :=
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 :=
     (List.getD_eq_getElem _ _ _).symm
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
@@ -103,7 +103,7 @@ theorem lsEdgeInside_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP).symm
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark }).symm
-  set g := lsSlotIdx S.incV vMark
+  wr_set g := lsSlotIdx S.incV vMark
   -- Registers: [descP, e, cP, mVP, vMarkP, eIncHeadP, incVP, eiNextP, flag, c, u, iu, x, y]
   sep_while (fun (q : List ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ) =>
     (⟨[L.descP, e, cP, mVP, L.vMarkP, L.eIncHeadP, L.incVP, L.eiNextP,
@@ -122,9 +122,9 @@ theorem lsEdgeInside_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       have hs_b := hsll0.bounds s hs_in0
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := (hprops0 s hs_in0).2
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vM : S.incV.getD s 0 < vMark.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vM : S.incV.getD s 0 < vMark.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have hvM_g : vMark[S.incV.getD s 0]'hlt_vM = vMark.getD (S.incV.getD s 0) 0 :=
         (List.getD_eq_getElem _ _ _).symm
@@ -145,9 +145,9 @@ theorem lsEdgeInside_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
           (if (if cM.getD (g s) 0 = 0 then 1 else 0) + (if mV.getD (g s) 0 = 1 then 1 else 0) = 2
             then 1 else 0) = lsInsideFlag cM mV g (done ++ [s]) := by
         rw [hcat]
-        have h01 : lsInsideFlag cM mV g done ≤ 1 := by unfold lsInsideFlag; split_ifs <;> omega
+        have h01 : lsInsideFlag cM mV g done ≤ 1 := by unfold lsInsideFlag; split_ifs <;> wr_omega
         unfold lsInside
-        split_ifs <;> omega
+        split_ifs <;> wr_omega
       sep_step; rw [hcM_g] at hx; subst hx
       sep_step; rw [hmV_g] at hy; subst hy
       sep_step
@@ -158,13 +158,13 @@ theorem lsEdgeInside_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
       all_goals first
         | (rw [htail.head_eq]; cases rest <;> rfl)
         | exact ⟨hsplit', htail.head_eq ▸ htail⟩
-        | (split_ifs <;> omega)
+        | (split_ifs <;> wr_omega)
   · have hnil : rem = [] := by
       cases rem with
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots e := by simpa using hinv.split.symm
     subst hdone
@@ -246,25 +246,25 @@ theorem lsFlags_meets {w : ℕ} {p : Program} {f edgeP : ℕ}
       rw [hdrop, lsFlagsWork_cons]
     have hAi := hA _ hmem
     have hsi := hslot _ hmem
-    have hP : (lsFlagList S vMark A cM mV)[i]'(by omega) =
+    have hP : (lsFlagList S vMark A cM mV)[i]'(by wr_omega) =
         lsInsideFlag cM mV (lsSlotIdx S.incV vMark) (S.eSlots A[i]) := by
       simp [lsFlagList]
     have hset := WordRAM.Std.set_take_append_drop (P := lsFlagList S vMark A cM mV) (Y := F)
-      (i := i) (by omega) (by omega) hP
+      (i := i) (by wr_omega) (by wr_omega) hP
     have hlenT : ((lsFlagList S vMark A cM mV).take i ++ F.drop i).length = A.length := by
-      simp; omega
+      simp; wr_omega
     sep_step
     sep_step from (L, S, vMark, A[i], cM, mV)
     sep_step
   · have h1 : (lsFlagList S vMark A cM mV).take A.length ++ F.drop A.length =
         lsFlagList S vMark A cM mV := by
-      rw [List.take_of_length_le (by omega), List.drop_of_length_le (by omega), List.append_nil]
+      rw [List.take_of_length_le (by wr_omega), List.drop_of_length_le (by wr_omega), List.append_nil]
     rw [h1]
     sep_run
   all_goals first
     | (simp; done)
     | (have h2 := lsFlagsWork_add S.toHGraph A 80 20
        simp only [lsFlagsCost, List.drop_zero, show (100 : ℕ) = 80 + 20 from rfl, h2]
-       omega)
+       wr_omega)
 
 end MinorDecomp

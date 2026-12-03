@@ -59,7 +59,7 @@ theorem rimFold_t0N (M : NodeMap) (cs : List ℕ) {z : ℕ} (hz : z < M.F) :
       unfold NodeMap.addEdgeN
       split_ifs
       · show M.F ≤ M.F + 4
-        omega
+        wr_omega
       · exact le_rfl
     rw [ih (M.addEdgeN xy) (lt_of_lt_of_le hz hF)]
     unfold NodeMap.addEdgeN
@@ -162,7 +162,7 @@ private theorem l108_rim_faceStep {M : NodeMap} (hM : M.IsValid) {f₀ : Fin M.F
     (M.rimFold cs).faceStep (emb z) = emb (M.faceStep z) := by
   obtain ⟨f₂, idx, hsf2, hidx0, hmono, hlt, hlab, hcs⟩ := hcs
   obtain ⟨_, emb', _, hemb', _, _, _, _, _, _, _, hunt', _⟩ :=
-    NodeMap.rimFold_spec hM h4 hnd hsf2 (hidx0 (by omega)) hmono hlt hlab hcs
+    NodeMap.rimFold_spec hM h4 hnd hsf2 (hidx0 (by wr_omega)) hmono hlt hlab hcs
   have e1 : emb z = emb' z := Fin.ext ((hemb z).trans (hemb' z).symm)
   have e2 : emb (M.faceStep z) = emb' (M.faceStep z) :=
     Fin.ext ((hemb _).trans (hemb' _).symm)

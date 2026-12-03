@@ -229,7 +229,7 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
         rw [decide_eq_true_eq]
         exact ⟨fun h => ⟨rfl, h.2⟩, fun ⟨_, h⟩ => ⟨hout _, h⟩⟩)
   have hring : ∀ i : Fin q,
-      let Γ_i := B.Γ ⟨0 + i.1, by omega⟩
+      let Γ_i := B.Γ ⟨0 + i.1, by wr_omega⟩
       let Γ_c := B.l107PeelRingTrace 0 q hq i
       (B.l107PeelMap 0 hm0).IsCycle Γ_c ∧
       (Γ_c.map (B.l107PeelMap 0 hm0).lab = Γ_i.map B.M.lab) ∧
@@ -242,7 +242,7 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
       (∀ z : Fin (B.l107PeelMap 0 hm0).F,
         (B.l107PeelMap 0 hm0).SameFaceSide Γ_c z (B.l107PeelCenterF 0 hm0) →
         ∃ z₀ : Fin B.M.F, B.inTop z₀ ∧ z = B.l107PeelOtn 0 hm0 z₀ ∧ B.M.SameFaceSide Γ_i z₀ B.fOpen) := fun i => by
-    have htop : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
+    have htop : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
     exact l107_lift_ring_one B.valid B.sphere (B.Γ_cyc (top n)) iso (B.l107PeelOtn 0 hm0)
       hiso_in hiso_bdry hiso_ctr (B.Γ_cyc _) (fun c hc => B.trace_in htop hc)
       (fun c hc => B.not_in_t2 htop hc)
@@ -268,15 +268,15 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
         B.M.lab z :=
       congrArg B.M.lab (Map.splitOut_splitIn ..)
     exact (congrArg (B.l107PeelMap 0 hm0).lab h2.symm).trans (h1.trans h3)
-  have hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨0 + i.1, by omega⟩).verts,
+  have hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨0 + i.1, by wr_omega⟩).verts,
       (B.l107PeelMap 0 hm0).IsNode v ↔ B.M.IsNode v := by
     intro i v hv; constructor
     · intro hn
       obtain ⟨w, hlw⟩ := (iso.isNode_iff v).mp hn
       exact ⟨B.M.toMap.splitOut B.valid.1 B.sphere (B.Γ (top n)) (B.Γ_cyc (top n)) B.fOpen w, hlw⟩
     · intro hvn
-      obtain ⟨c, hcΓ, hlc⟩ := (B.Γ_nodes ⟨0 + i.1, by omega⟩ v).mpr ⟨hv, hvn⟩
-      have htop : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
+      obtain ⟨c, hcΓ, hlc⟩ := (B.Γ_nodes ⟨0 + i.1, by wr_omega⟩ v).mpr ⟨hv, hvn⟩
+      have htop : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
       exact ⟨B.l107PeelOtn 0 hm0 c, (hlab_otn c (B.trace_in htop hcΓ).1).trans hlc⟩
   refine ⟨{
     H_c := host.H_c
@@ -300,14 +300,14 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
     hH_verts := hH_verts'
     hH_edges := hH_edges'
     hD_cyc := fun i => by
-      have htop : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
-      have hDc := B.D_cyc ⟨0 + i.1, by omega⟩
-      have hDe : ∀ e ∈ (B.D ⟨0 + i.1, by omega⟩).edges, e ∈ host.H_c.edges := fun e he => by
+      have htop : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
+      have hDc := B.D_cyc ⟨0 + i.1, by wr_omega⟩
+      have hDe : ∀ e ∈ (B.D ⟨0 + i.1, by wr_omega⟩).edges, e ∈ host.H_c.edges := fun e he => by
         obtain ⟨k, hk⟩ := B.D_cov _ e he
         exact (hH_edges' e).mpr (Or.inr ⟨k, hout _, B.cells_in_face htop he hk, hk⟩)
       refine ⟨hDc, fun v hv => ?_, hDe⟩
       obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hv
-      have heD : (B.D ⟨0 + i.1, by omega⟩).edges[idx]'(hDc.2.1.symm ▸ hidx) ∈ (B.D ⟨0 + i.1, by omega⟩).edges :=
+      have heD : (B.D ⟨0 + i.1, by wr_omega⟩).edges[idx]'(hDc.2.1.symm ▸ hidx) ∈ (B.D ⟨0 + i.1, by wr_omega⟩).edges :=
         List.getElem_mem _
       have hJ := hDc.edge_joins ⟨idx, hDc.2.1.symm ▸ hidx⟩
       obtain ⟨hlt, h1, h2⟩ := host.hH_sub.2 _ (hDe _ heD)
@@ -315,10 +315,10 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
       rw [heq] at hJ
       rcases hJ with ⟨h, _⟩ | ⟨_, h⟩ <;> [exact h ▸ h1; exact h ▸ h2]
     hD_avoids_ctr := fun i e he hec => by
-      obtain ⟨k, hk⟩ := B.D_cov ⟨0 + i.1, by omega⟩ e he
+      obtain ⟨k, hk⟩ := B.D_cov ⟨0 + i.1, by wr_omega⟩ e he
       exact c4 e hec k (hout _) hk
     hD_two_cells := fun i => by
-      have htop : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
+      have htop : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
       obtain ⟨k₁, k₂, hne, hk₁, hk₂, he₁, he₂⟩ :=
         (B.cells_on_side (ne_of_lt htop) (side := B.fOpen) (fun _ hc => (B.trace_in htop hc).1)).2.1
       obtain ⟨j₁, hj₁, hget₁⟩ := List.mem_iff_getElem.mp ((hsurv_mem k₁).mpr hk₁)
@@ -326,14 +326,14 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
       have hlen : (B.l107PeelOrdCells 0 hm0).length = (B.l107PeelSurvKs 0).length := List.length_map _
       refine ⟨⟨j₁, hlen.symm ▸ hj₁⟩, ⟨j₂, hlen.symm ▸ hj₂⟩,
         fun h => hne (by have hv := Fin.mk.inj h; subst hv; rw [← hget₁, ← hget₂]), ?_, ?_⟩
-      · rw [congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by omega) ⟨j₁, hlen.symm ▸ hj₁⟩)]
+      · rw [congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by wr_omega) ⟨j₁, hlen.symm ▸ hj₁⟩)]
         simpa [hget₁] using he₁
-      · rw [congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by omega) ⟨j₂, hlen.symm ▸ hj₂⟩)]
+      · rw [congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by wr_omega) ⟨j₂, hlen.symm ▸ hj₂⟩)]
         simpa [hget₂] using he₂
     hD_int_cells := fun i j ⟨e, heD, hej⟩ => by
-      have htop : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
+      have htop : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
       let k := (B.l107PeelSurvKs 0)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
-      have hek : e ∈ B.cells[k].edges := (congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by omega) j)) ▸ hej
+      have hek : e ∈ B.cells[k].edges := (congrArg Cell.edges (B.l107PeelOrdCells_get 0 (by wr_omega) j)) ▸ hej
       have hA : B.inTop (B.refs k).faceA := B.cells_in_face htop heD hek
       have hB : B.inTop (B.refs k).faceB := by
         by_contra hnotB
@@ -342,12 +342,12 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
         obtain ⟨k₁, k₂, hne, _, _, he₁, he₂⟩ :=
           (B.cells_on_side (ne_of_lt htop) (side := B.fOpen) (fun _ hc => (B.trace_in htop hc).1)).2.1
         obtain ⟨v, hvD, hvp⟩ := cycle_hits_port_of_two_cells B.cell_edges B.cell_edisj B.cell_np B.cell_sh
-          (B.D_cyc ⟨0 + i.1, by omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
+          (B.D_cyc ⟨0 + i.1, by wr_omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
         obtain ⟨z, hzΓ, hlz⟩ := twoPort_split_ports_on_cycle B.valid (B.Γ_cyc (top n))
           (B.cell_nd _ (List.getElem_mem k.2)).1 h2 (B.refs k) hA hnotB v hvp
         exact B.D_miss (ne_of_lt htop) v hvD z hzΓ hlz
       simp [l107PeelIsInt, k, hout, hB]
-    hD_disj := fun i j hij => B.D_disj _ _ (fun h => hij (Fin.ext (by have := Fin.mk.inj h; omega)))
+    hD_disj := fun i j hij => B.D_disj _ _ (fun h => hij (Fin.ext (by have := Fin.mk.inj h; wr_omega)))
     hΓ_cyc := fun i => (hring i).1
     hΓ_lab_some := fun i c hc => by
       have hmem : (B.l107PeelMap 0 hm0).lab c ∈ (B.l107PeelRingTrace 0 q hq i).map (B.l107PeelMap 0 hm0).lab :=
@@ -374,14 +374,14 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
     hΓ_sep := fun i => (hring i).2.2.2.2.1
     hΓ_nested := fun i j hij c hc => by
       obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-      have htop_i : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; omega
-      have hlt_ij : (⟨0 + i.1, by omega⟩ : Fin (3 * n + 2)) < ⟨0 + j.1, by omega⟩ := by
-        show 0 + i.1 < 0 + j.1; have : i.1 < j.1 := hij; omega
+      have htop_i : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show 0 + i.1 < 3 * n + 1; have := i.2; wr_omega
+      have hlt_ij : (⟨0 + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < ⟨0 + j.1, by wr_omega⟩ := by
+        show 0 + i.1 < 0 + j.1; have : i.1 < j.1 := hij; wr_omega
       have hctr_eq : B.l107PeelCenterF 0 hm0 = B.l107PeelOtn 0 hm0 B.fOpen := rfl
       rw [hctr_eq, (hring j).2.2.2.1 c₀ B.fOpen (B.trace_in htop_i hc₀).1 (Relation.EqvGen.refl _)]
       exact (B.trace_in hlt_ij hc₀).1
     hΓ_match := fun i a b hab ha hb hmid j hj hed => by
-      let idxD : Fin (3 * n + 2) := ⟨0 + i.1, by omega⟩
+      let idxD : Fin (3 * n + 2) := ⟨0 + i.1, by wr_omega⟩
       let k := (B.l107PeelSurvKs 0)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
       have haM := (hNode_D i _ (List.getElem_mem a.2)).mp ha
       have hbM := (hNode_D i _ (List.getElem_mem b.2)).mp hb
@@ -401,17 +401,17 @@ private theorem l107PeelHost_zero {q : ℕ} (hq : 0 + q ≤ 3 * n) (V_ctr E_ctr 
         (Map.onChosenSide_of_sameFace ((B.refs k).chord_sameFace_faceA _ haP _ hbP hneP)).mpr
           ((hsurv_mem k).mp (List.getElem_mem _))
       have hch_eq' : (intRef0 j hj).chord
-          (B.D ⟨0 + i.1, by omega⟩).verts[a] (B.D ⟨0 + i.1, by omega⟩).verts[b] =
-          B.l107PeelOtn 0 hm0 ((B.refs k).chord (B.D ⟨0 + i.1, by omega⟩).verts[a] (B.D ⟨0 + i.1, by omega⟩).verts[b]) :=
+          (B.D ⟨0 + i.1, by wr_omega⟩).verts[a] (B.D ⟨0 + i.1, by wr_omega⟩).verts[b] =
+          B.l107PeelOtn 0 hm0 ((B.refs k).chord (B.D ⟨0 + i.1, by wr_omega⟩).verts[a] (B.D ⟨0 + i.1, by wr_omega⟩).verts[b]) :=
         hch_eq
       rw [hch_eq', (hring i).2.2.1 _ (Or.inl hch_in)]
       exact B.match_of idxD a b hab haM hbM hmidM k rfl hek
     hNode_D := hNode_D
     hCell_sfs := fun i j hfk => by
       let k := (B.l107PeelSurvKs 0)[j.1]'(by simpa [l107PeelOrdCells] using j.2)
-      have hfe : (⟨(B.l107PeelOrdCells 0 (by omega))[j].face, hfk⟩ : Fin (B.l107PeelMap 0 (by omega)).F) =
-          B.l107PeelOtn 0 (by omega) (B.refs k).faceA :=
-        Fin.ext (congrArg Cell.face (B.l107PeelOrdCells_get 0 (by omega) j))
+      have hfe : (⟨(B.l107PeelOrdCells 0 (by wr_omega))[j].face, hfk⟩ : Fin (B.l107PeelMap 0 (by wr_omega)).F) =
+          B.l107PeelOtn 0 (by wr_omega) (B.refs k).faceA :=
+        Fin.ext (congrArg Cell.face (B.l107PeelOrdCells_get 0 (by wr_omega) j))
       have hctr_eq : B.l107PeelCenterF 0 hm0 = B.l107PeelOtn 0 hm0 B.fOpen := rfl
       rw [hfe, hctr_eq]
       exact (hring i).2.2.2.1 _ B.fOpen ((hsurv_mem k).mp (List.getElem_mem _)) (Relation.EqvGen.refl _)
@@ -471,7 +471,7 @@ private lemma l107Peel2_lift_rings {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3
     (i : Fin q) :
     let otn₁ : Fin B.M.F → Fin (B.l107Peel1Map m hm1).F :=
       fun z => l107IdxFin (B.l107Peel1Kept m hm1) z (B.l107Peel1Kept_pos m hm1)
-    let Γ_i := B.Γ ⟨m + i.1, by omega⟩
+    let Γ_i := B.Γ ⟨m + i.1, by wr_omega⟩
     let Γ₁ := Γ_i.map otn₁
     let Γ_c := B.l107PeelRingTrace m q hmq i
     (B.l107PeelMap m hm_le).IsCycle Γ_c ∧
@@ -493,12 +493,12 @@ private lemma l107Peel2_lift_rings {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3
   intro otn₁ Γ_i Γ₁ Γ_c
   have hpos : 0 < m := Nat.pos_of_ne_zero hm
   let iM : Fin (3 * n + 2) := ⟨m - 1, hm1⟩
-  have hMtop : iM < top n := by show m - 1 < 3 * n + 1; omega
-  have hMi : iM < ⟨m + i.1, by omega⟩ := by show m - 1 < m + i.1; omega
-  have hDtop : (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show m + i.1 < 3 * n + 1; have := i.2; omega
+  have hMtop : iM < top n := by show m - 1 < 3 * n + 1; wr_omega
+  have hMi : iM < ⟨m + i.1, by wr_omega⟩ := by show m - 1 < m + i.1; wr_omega
+  have hDtop : (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show m + i.1 < 3 * n + 1; have := i.2; wr_omega
   have hout : ∀ z, B.outM m z ↔ onChosenSide B.M.toMap (B.Γ iM) B.fOut z :=
     fun z => ⟨fun h => h hm1 hpos, fun h => B.outM_of hpos hm1 h⟩
-  obtain ⟨hΓ₁_cyc0, hΓ₁_lab, hΓ₁_on, hΓ₁_sfs, hΓ₁_bdry0⟩ := p1.lift1 ⟨m + i.1, by omega⟩ hMi
+  obtain ⟨hΓ₁_cyc0, hΓ₁_lab, hΓ₁_on, hΓ₁_sfs, hΓ₁_bdry0⟩ := p1.lift1 ⟨m + i.1, by wr_omega⟩ hMi
   have hΓ₁_cyc : (B.l107Peel1Map m hm1).IsCycle Γ₁ := hΓ₁_cyc0
   have hΓ₁_bdry : ∀ z : Fin B.M.F, B.outM m z →
       ((B.l107Peel1Map m hm1).SameFaceSide Γ₁ (B.l107Peel1Bdry m hm1) (otn₁ z) ↔
@@ -559,14 +559,14 @@ private lemma l107Peel2_lift_rings {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3
 
 private lemma l107Peel2_int_cells {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 * n) (hm_le : m ≤ 3 * n)
     (i : Fin q) (j : Fin (B.l107PeelOrdCells m hm_le).length)
-    (hex : ∃ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∈ (B.l107PeelOrdCells m hm_le)[j].edges) :
+    (hex : ∃ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∈ (B.l107PeelOrdCells m hm_le)[j].edges) :
     B.l107PeelIsInt m hm_le j = true := by
   obtain ⟨e, heD, hej⟩ := hex
-  have hm1 : m - 1 < 3 * n + 2 := by omega
+  have hm1 : m - 1 < 3 * n + 2 := by wr_omega
   have hpos : 0 < m := Nat.pos_of_ne_zero hm
   let iM : Fin (3 * n + 2) := ⟨m - 1, hm1⟩
-  have hMi : iM < ⟨m + i.1, by omega⟩ := by show m - 1 < m + i.1; omega
-  have hDtop : (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := by show m + i.1 < 3 * n + 1; have := i.2; omega
+  have hMi : iM < ⟨m + i.1, by wr_omega⟩ := by show m - 1 < m + i.1; wr_omega
+  have hDtop : (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := by show m + i.1 < 3 * n + 1; have := i.2; wr_omega
   have hout : ∀ z, B.outM m z ↔ onChosenSide B.M.toMap (B.Γ iM) B.fOut z :=
     fun z => ⟨fun h => h hm1 hpos, fun h => B.outM_of hpos hm1 h⟩
   let k := (B.l107PeelSurvKs m)[j.1]'(B.l107PeelOrdCells_length m hm_le ▸ j.2)
@@ -580,7 +580,7 @@ private lemma l107Peel2_int_cells {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 
     have h2 : B.cells[k].ports.length = 2 := by
       by_contra hne2; exact hnotB ((B.refs k).faceB_eq_of_ne_two hne2 ▸ hA_out)
     obtain ⟨v, hvD, hvp⟩ := cycle_hits_port_of_two_cells B.cell_edges B.cell_edisj B.cell_np B.cell_sh
-      (B.D_cyc ⟨m + i.1, by omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
+      (B.D_cyc ⟨m + i.1, by wr_omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
     obtain ⟨z, hzΓ, hlz⟩ := twoPort_split_ports_on_cycle B.valid (B.Γ_cyc iM)
       (B.cell_nd _ (List.getElem_mem k.2)).1 h2 (B.refs k) hA_out hnotB v hvp
     exact B.D_miss (ne_of_gt hMi) v hvD z hzΓ hlz
@@ -589,7 +589,7 @@ private lemma l107Peel2_int_cells {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 
     have h2 : B.cells[k].ports.length = 2 := by
       by_contra hne2; exact hnotB ((B.refs k).faceB_eq_of_ne_two hne2 ▸ hA_top)
     obtain ⟨v, hvD, hvp⟩ := cycle_hits_port_of_two_cells B.cell_edges B.cell_edisj B.cell_np B.cell_sh
-      (B.D_cyc ⟨m + i.1, by omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
+      (B.D_cyc ⟨m + i.1, by wr_omega⟩) (fun e' he' => B.D_cov _ e' he') ⟨k₁, k₂, hne, he₁, he₂⟩ ⟨e, heD, hek⟩
     obtain ⟨z, hzΓ, hlz⟩ := twoPort_split_ports_on_cycle B.valid (B.Γ_cyc (top n))
       (B.cell_nd _ (List.getElem_mem k.2)).1 h2 (B.refs k) hA_top hnotB v hvp
     exact B.D_miss (ne_of_lt hDtop) v hvD z hzΓ hlz
@@ -673,14 +673,14 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
     (c6 : ∀ k : Fin B.cells.length, B.outM m (B.refs k).faceA →
       ∀ v ∈ V_ctr, v ∈ B.cells[k].verts → v ∈ B.rimN m) :
     Nonempty (B.L107PeelHost m q hmq V_ctr E_ctr rev) := by
-  have hm_le : m ≤ 3 * n := by omega
-  have hm1 : m - 1 < 3 * n + 2 := by omega
+  have hm_le : m ≤ 3 * n := by wr_omega
+  have hm1 : m - 1 < 3 * n + 2 := by wr_omega
   have hpos : 0 < m := Nat.pos_of_ne_zero hm
   let iM : Fin (3 * n + 2) := ⟨m - 1, hm1⟩
-  have hMtop : iM < top n := by show m - 1 < 3 * n + 1; omega
-  have hMi : ∀ i : Fin q, iM < ⟨m + i.1, by omega⟩ := fun i => by show m - 1 < m + i.1; omega
-  have hDtop : ∀ i : Fin q, (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)) < top n := fun i => by
-    show m + i.1 < 3 * n + 1; have := i.2; omega
+  have hMtop : iM < top n := by show m - 1 < 3 * n + 1; wr_omega
+  have hMi : ∀ i : Fin q, iM < ⟨m + i.1, by wr_omega⟩ := fun i => by show m - 1 < m + i.1; wr_omega
+  have hDtop : ∀ i : Fin q, (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < top n := fun i => by
+    show m + i.1 < 3 * n + 1; have := i.2; wr_omega
   have hrim : ∀ v, v ∈ B.rimN m ↔ v ∈ (B.D iM).verts ∧ B.M.IsNode v := fun v => by
     unfold rimN; rw [ite_eq_right hm]; exact ⟨fun ⟨_, h⟩ => h, fun h => ⟨hm1, h⟩⟩
   have hout : ∀ z, B.outM m z ↔ onChosenSide B.M.toMap (B.Γ iM) B.fOut z :=
@@ -842,7 +842,7 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
       (B.l107PeelMap m hm_le).lab (B.l107PeelOtn m hm_le z) = B.M.lab z := fun z houtz htopz => by
     rw [hotn_comp z]
     exact (hlab_otn₂ (otn₁ z) ((hΓtop1_in z houtz).mpr htopz)).trans (p1.hlab₁_otn z (Or.inl houtz))
-  have hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨m + i.1, by omega⟩).verts,
+  have hNode_D : ∀ i : Fin q, ∀ v ∈ (B.D ⟨m + i.1, by wr_omega⟩).verts,
       (B.l107PeelMap m hm_le).IsNode v ↔ B.M.IsNode v := by
     intro i v hv; constructor
     · intro hn
@@ -853,7 +853,7 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
       obtain ⟨w₁, hlw₁⟩ := (p1.iso₁.isNode_iff v).mp hn₁
       exact ⟨B.M.toMap.splitOut B.valid.1 B.sphere (B.Γ iM) (B.Γ_cyc iM) B.fOut w₁, hlw₁⟩
     · intro hvn
-      obtain ⟨c, hcΓ, hlc⟩ := (B.Γ_nodes ⟨m + i.1, by omega⟩ v).mpr ⟨hv, hvn⟩
+      obtain ⟨c, hcΓ, hlc⟩ := (B.Γ_nodes ⟨m + i.1, by wr_omega⟩ v).mpr ⟨hv, hvn⟩
       exact ⟨B.l107PeelOtn m hm_le c,
         (hlab_otn c ((hout _).mpr (B.out_t2 (hMi i) hcΓ).1) (B.trace_in (hDtop i) hcΓ).1).trans hlc⟩
   have hint_chord' : ∀ (j : Fin (B.l107PeelOrdCells m hm_le).length) (hj : B.l107PeelIsInt m hm_le j = true),
@@ -900,13 +900,13 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
     hH_verts := hH_verts'
     hH_edges := hH_edges'
     hD_cyc := fun i => by
-      have hDc := B.D_cyc ⟨m + i.1, by omega⟩
-      have hDe : ∀ e ∈ (B.D ⟨m + i.1, by omega⟩).edges, e ∈ host₂.H_c.edges := fun e he => by
+      have hDc := B.D_cyc ⟨m + i.1, by wr_omega⟩
+      have hDe : ∀ e ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges, e ∈ host₂.H_c.edges := fun e he => by
         obtain ⟨k, hk⟩ := B.D_cov _ e he
         exact (hH_edges' e).mpr (Or.inr ⟨k, (hout _).mpr (B.cells_out_face (hMi i) he hk), B.cells_in_face (hDtop i) he hk, hk⟩)
       refine ⟨hDc, fun v hv => ?_, hDe⟩
       obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hv
-      have heD : (B.D ⟨m + i.1, by omega⟩).edges[idx]'(hDc.2.1.symm ▸ hidx) ∈ (B.D ⟨m + i.1, by omega⟩).edges :=
+      have heD : (B.D ⟨m + i.1, by wr_omega⟩).edges[idx]'(hDc.2.1.symm ▸ hidx) ∈ (B.D ⟨m + i.1, by wr_omega⟩).edges :=
         List.getElem_mem _
       have hJ := hDc.edge_joins ⟨idx, hDc.2.1.symm ▸ hidx⟩
       obtain ⟨hlt, h1, h2⟩ := host₂.hH_sub.2 _ (hDe _ heD)
@@ -914,7 +914,7 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
       rw [heq] at hJ
       rcases hJ with ⟨h, _⟩ | ⟨_, h⟩ <;> [exact h ▸ h1; exact h ▸ h2]
     hD_avoids_ctr := fun i e he hec => by
-      obtain ⟨k, hk⟩ := B.D_cov ⟨m + i.1, by omega⟩ e he
+      obtain ⟨k, hk⟩ := B.D_cov ⟨m + i.1, by wr_omega⟩ e he
       exact c4 e hec k ((hout _).mpr (B.cells_out_face (hMi i) he hk)) hk
     hD_two_cells := fun i => by
       obtain ⟨k₁, k₂, hne, hk₁, hk₂, ⟨e₁, he₁, hke₁⟩, ⟨e₂, he₂, hke₂⟩⟩ :=
@@ -933,7 +933,7 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
       · rw [congrArg Cell.edges (B.l107PeelOrdCells_get m hm_le ⟨j₂, hlen.symm ▸ hj₂⟩)]
         exact ⟨e₂, he₂, by simpa [hget₂] using hke₂⟩
     hD_int_cells := fun i j hex => B.l107Peel2_int_cells hm hmq hm_le i j hex
-    hD_disj := fun i j hij => B.D_disj _ _ (fun h => hij (Fin.ext (by have := Fin.mk.inj h; omega)))
+    hD_disj := fun i j hij => B.D_disj _ _ (fun h => hij (Fin.ext (by have := Fin.mk.inj h; wr_omega)))
     hΓ_cyc := fun i => (hring i).1
     hΓ_lab_some := fun i c hc => by
       have hmem : (B.l107PeelMap m hm_le).lab c ∈ (B.l107PeelRingTrace m q hmq i).map (B.l107PeelMap m hm_le).lab :=
@@ -960,12 +960,12 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
     hΓ_sep := fun i => (hring i).2.2.2.2.2.1
     hΓ_nested := fun i j hij c hc => by
       obtain ⟨c₀, hc₀, rfl⟩ := List.mem_map.mp hc
-      have hlt_ij : (⟨m + i.1, by omega⟩ : Fin (3 * n + 2)) < ⟨m + j.1, by omega⟩ := by
-        show m + i.1 < m + j.1; have : i.1 < j.1 := hij; omega
+      have hlt_ij : (⟨m + i.1, by wr_omega⟩ : Fin (3 * n + 2)) < ⟨m + j.1, by wr_omega⟩ := by
+        show m + i.1 < m + j.1; have : i.1 < j.1 := hij; wr_omega
       rw [(hring j).2.2.2.2.1 c₀ ((hout _).mpr (B.out_t2 (hMi i) hc₀).1) (B.trace_in (hDtop i) hc₀).1]
       exact (B.trace_in hlt_ij hc₀).1
     hΓ_match := fun i a b hab ha hb hmid j hj hed => by
-      let idxD : Fin (3 * n + 2) := ⟨m + i.1, by omega⟩
+      let idxD : Fin (3 * n + 2) := ⟨m + i.1, by wr_omega⟩
       let k := (B.l107PeelSurvKs m)[j.1]'(B.l107PeelOrdCells_length m hm_le ▸ j.2)
       have haM := (hNode_D i _ (List.getElem_mem a.2)).mp ha
       have hbM := (hNode_D i _ (List.getElem_mem b.2)).mp hb
@@ -1016,7 +1016,7 @@ private theorem l107PeelHost_pos {m q : ℕ} (hm : m ≠ 0) (hmq : m + q ≤ 3 *
           rw [hz₁_eq] at hz₁_top hsfs₁
           have hout₀ : B.outM m z₀ := (hout z₀).mpr hzo
           have htop₀ : B.inTop z₀ := (hΓtop1_in z₀ hout₀).mp hz₁_top
-          have hΓ₁_bdry := (p1.lift1 ⟨m + i.1, by omega⟩ (hMi i)).2.2.2.2 z₀ hout₀
+          have hΓ₁_bdry := (p1.lift1 ⟨m + i.1, by wr_omega⟩ (hMi i)).2.2.2.2 z₀ hout₀
           exact Or.inl ⟨z₀, hout₀, htop₀, hlab_x, (hΓ₁_bdry.mp hsfs₁.symm).symm⟩
         · exact Or.inr ⟨v, by
             change v ∈ ports_m; rw [hports_m_eq]

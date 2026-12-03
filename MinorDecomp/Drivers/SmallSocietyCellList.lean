@@ -66,7 +66,7 @@ theorem checkedCellsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ} (hs : sta
         · simp [hprefix, hr, List.append_assoc]
         · simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
             List.append_nil, List.length_append]
-          omega
+          wr_omega
     · rintro ⟨cs, suffix, hlen, hprefix, hend⟩
       rcases List.eq_nil_or_concat' cs with hnil | ⟨pref, c, rfl⟩
       · simp [hnil] at hlen
@@ -74,15 +74,15 @@ theorem checkedCellsEndOffset_eq_iff {xs : List ℕ} {start k e : ℕ} (hs : sta
         have hp : xs.drop start = pref.flatMap Cell.encode ++ (c.encode ++ suffix) := by
           simpa [List.append_assoc] using hprefix
         have hcur : cursor = start + (pref.flatMap Cell.encode).length :=
-          (ih (by omega)).mpr ⟨pref, c.encode ++ suffix, hpLen, hp, rfl⟩
+          (ih (by wr_omega)).mpr ⟨pref, c.encode ++ suffix, hpLen, hp, rfl⟩
         have hr : xs.drop cursor = c.encode ++ suffix := by
           rw [hcur, ← List.drop_drop, hp]
           simp
-        rw [ite_eq_right (show cursor ≠ 0 by omega)]
+        rw [ite_eq_right (show cursor ≠ 0 by wr_omega)]
         apply (checkedCellEndOffset_eq_iff he).mpr
         refine ⟨c, suffix, hr, ?_⟩
         simp only [List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
           List.append_nil, List.length_append] at hend
-        omega
+        wr_omega
 
 end MinorDecomp

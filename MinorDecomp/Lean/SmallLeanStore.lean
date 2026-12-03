@@ -35,7 +35,7 @@ lemma getElem_flatMap_range_const (f : ℕ → List ℕ) (K n : ℕ) (hf : ∀ t
     {t i : ℕ} (ht : t < K) (hi : i < n) (h : t * n + i < ((List.range K).flatMap f).length) :
     ((List.range K).flatMap f)[t * n + i] = (f t)[i]'(by rw [hf]; exact hi) := by
   induction K with
-  | zero => omega
+  | zero => wr_omega
   | succ K ih =>
     have hlen := length_flatMap_range_const f K n hf
     simp only [List.range_succ, List.flatMap_append, List.flatMap_cons, List.flatMap_nil,
@@ -43,15 +43,15 @@ lemma getElem_flatMap_range_const (f : ℕ → List ℕ) (K n : ℕ) (hf : ∀ t
     rcases Nat.lt_succ_iff_lt_or_eq.mp ht with ht' | rfl
     · have hlt : t * n + i < ((List.range K).flatMap f).length := by
         rw [hlen]
-        calc t * n + i < t * n + n := by omega
+        calc t * n + i < t * n + n := by wr_omega
           _ = (t + 1) * n := by ring
           _ ≤ K * n := Nat.mul_le_mul_right _ ht'
       rw [List.getElem_append_left hlt]
       exact ih ht' hlt
-    · have hge : ((List.range t).flatMap f).length ≤ t * n + i := by rw [hlen]; omega
+    · have hge : ((List.range t).flatMap f).length ≤ t * n + i := by rw [hlen]; wr_omega
       rw [List.getElem_append_right hge]
       congr 1
-      rw [hlen]; omega
+      rw [hlen]; wr_omega
 
 namespace TreeDecomp
 
@@ -114,9 +114,9 @@ address into the two arrays, and every weight, fits in a word. -/
 def SlFits (w K n : ℕ) : Prop := K * (n + K + 2) < 2 ^ w
 
 lemma SlFits.mul_n {w K n : ℕ} (h : SlFits w K n) : K * n + K < 2 ^ w := by
-  unfold SlFits at h; nlinarith
+  unfold SlFits at h; wr_nlinarith
 
 lemma SlFits.mul_K {w K n : ℕ} (h : SlFits w K n) : K * K + K < 2 ^ w := by
-  unfold SlFits at h; nlinarith
+  unfold SlFits at h; wr_nlinarith
 
 end MinorDecomp

@@ -256,7 +256,7 @@ private lemma free_peel (q a b : ℕ) :
 
 private lemma free_shrink {q n cap : ℕ} (h : n ≤ cap) :
     Assn.free q cap ≤ Assn.free q n * Assn.gc := by
-  rw [show cap = n + (cap - n) by omega, free_peel]
+  rw [show cap = n + (cap - n) by wr_omega, free_peel]
   exact Assn.mul_le_mul_gc (Assn.noDebt_free _ _)
 
 private lemma list_pad_drop (q : ℕ) (xs : List ℕ) (cap : ℕ) :
@@ -272,9 +272,9 @@ private lemma tab_eq_lab (p : ℕ) (M : NodeMap) :
 private lemma lcOffsPref_set_sentinel (xss : List (List ℕ)) (cap : ℕ) (hcap : xss.length ≤ cap) :
     (lcOffsPref xss ++ List.replicate (cap + 1 - xss.length) 0).set xss.length xss.flatten.length =
       csrListOffs xss ++ List.replicate (cap - xss.length) 0 := by
-  rw [glue_set_after (lcOffsPref xss) xss.flatten.length (by omega) (lcOffsPref_length xss).symm,
+  rw [glue_set_after (lcOffsPref xss) xss.flatten.length (by wr_omega) (lcOffsPref_length xss).symm,
     ← csrListOffs_eq_lcOffsPref]
-  congr 2; omega
+  congr 2; wr_omega
 
 private lemma lcPieceRecPref_bounds (O0 : List (Cell × ℕ × ℕ × List ℕ))
     (cells : List Cell) (fAs fBs side mp srcCh : List ℕ) (k : ℕ) (hk : k ≤ cells.length)
@@ -295,10 +295,10 @@ private lemma lcPieceRecPref_bounds (O0 : List (Cell × ℕ × ℕ × List ℕ))
     intro r hr; simp only [lcPieceRecPref, List.range_zero, List.filterMap_nil, List.append_nil] at hr
     exact hO0 r hr
   | succ k ih =>
-    obtain ⟨h10, hL, hP, hV, hE⟩ := ih (by omega)
-    have htk : cells.take (k + 1) = cells.take k ++ [cells[k]'(by omega)] :=
-      List.take_succ_eq_append_getElem (by omega)
-    have hgd : cells.getD k emptyCell = cells[k]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    obtain ⟨h10, hL, hP, hV, hE⟩ := ih (by wr_omega)
+    have htk : cells.take (k + 1) = cells.take k ++ [cells[k]'(by wr_omega)] :=
+      List.take_succ_eq_append_getElem (by wr_omega)
+    have hgd : cells.getD k emptyCell = cells[k]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hstep : lcPieceRecPref O0 cells fAs fBs side mp srcCh (k + 1) =
         lcPieceRecPref O0 cells fAs fBs side mp srcCh k ++
           (match lcPieceCellRec cells fAs fBs side mp srcCh k with | none => [] | some r => [r]) := by
@@ -314,21 +314,21 @@ private lemma lcPieceRecPref_bounds (O0 : List (Cell × ℕ × ℕ × List ℕ))
         rcases hr with hr | rfl
         · exact h10 r hr
         · simp [lcMapChordRowDet]
-      · simp only [List.length_append, List.length_singleton]; omega
+      · simp only [List.length_append, List.length_singleton]; wr_omega
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append, hgd]; omega
+          List.flatten_singleton, List.length_append, hgd]; wr_omega
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append, hgd]; omega
+          List.flatten_singleton, List.length_append, hgd]; wr_omega
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append, hgd]; omega
+          List.flatten_singleton, List.length_append, hgd]; wr_omega
     · simp only [List.append_nil]
-      refine ⟨h10, by omega, ?_, ?_, ?_⟩
+      refine ⟨h10, by wr_omega, ?_, ?_, ?_⟩
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append]; omega
+          List.flatten_singleton, List.length_append]; wr_omega
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append]; omega
+          List.flatten_singleton, List.length_append]; wr_omega
       · rw [htk]; simp only [List.map_append, List.map_singleton, List.flatten_append,
-          List.flatten_singleton, List.length_append]; omega
+          List.flatten_singleton, List.length_append]; wr_omega
 
 private lemma peel_cells_buf_acc (pCellsBuf S : ℕ) :
     Assn.free pCellsBuf (lcRunSphereCellsSpace S) =
@@ -336,33 +336,33 @@ private lemma peel_cells_buf_acc (pCellsBuf S : ℕ) :
       Assn.free (pCellsBuf + 4) S * Assn.free (pCellsBuf + S + 4) S := by
   have h1 : lcRunSphereCellsSpace S = 4 + (S + (S + (4 * S + (4 * S + (4 * S + ((4 * S + 1) +
       (4 * S + ((4 * S + 1) + (4 * S + ((4 * S + 1) + (4 * S + (4 * S + 40 * S)))))))))))) := by
-    unfold lcRunSphereCellsSpace; omega
+    unfold lcRunSphereCellsSpace; wr_omega
   rw [h1,
     free_peel pCellsBuf 4,
     free_peel (pCellsBuf + 4) S,
-    show pCellsBuf + 4 + S = pCellsBuf + S + 4 by omega,
+    show pCellsBuf + 4 + S = pCellsBuf + S + 4 by wr_omega,
     free_peel (pCellsBuf + S + 4) S,
-    show pCellsBuf + S + 4 + S = pCellsBuf + 2 * S + 4 by omega,
+    show pCellsBuf + S + 4 + S = pCellsBuf + 2 * S + 4 by wr_omega,
     free_peel (pCellsBuf + 2 * S + 4) (4 * S),
-    show pCellsBuf + 2 * S + 4 + 4 * S = pCellsBuf + 6 * S + 4 by omega,
+    show pCellsBuf + 2 * S + 4 + 4 * S = pCellsBuf + 6 * S + 4 by wr_omega,
     free_peel (pCellsBuf + 6 * S + 4) (4 * S),
-    show pCellsBuf + 6 * S + 4 + 4 * S = pCellsBuf + 10 * S + 4 by omega,
+    show pCellsBuf + 6 * S + 4 + 4 * S = pCellsBuf + 10 * S + 4 by wr_omega,
     free_peel (pCellsBuf + 10 * S + 4) (4 * S),
-    show pCellsBuf + 10 * S + 4 + 4 * S = pCellsBuf + 14 * S + 4 by omega,
+    show pCellsBuf + 10 * S + 4 + 4 * S = pCellsBuf + 14 * S + 4 by wr_omega,
     free_peel (pCellsBuf + 14 * S + 4) (4 * S + 1),
-    show pCellsBuf + 14 * S + 4 + (4 * S + 1) = pCellsBuf + 18 * S + 5 by omega,
+    show pCellsBuf + 14 * S + 4 + (4 * S + 1) = pCellsBuf + 18 * S + 5 by wr_omega,
     free_peel (pCellsBuf + 18 * S + 5) (4 * S),
-    show pCellsBuf + 18 * S + 5 + 4 * S = pCellsBuf + 22 * S + 5 by omega,
+    show pCellsBuf + 18 * S + 5 + 4 * S = pCellsBuf + 22 * S + 5 by wr_omega,
     free_peel (pCellsBuf + 22 * S + 5) (4 * S + 1),
-    show pCellsBuf + 22 * S + 5 + (4 * S + 1) = pCellsBuf + 26 * S + 6 by omega,
+    show pCellsBuf + 22 * S + 5 + (4 * S + 1) = pCellsBuf + 26 * S + 6 by wr_omega,
     free_peel (pCellsBuf + 26 * S + 6) (4 * S),
-    show pCellsBuf + 26 * S + 6 + 4 * S = pCellsBuf + 30 * S + 6 by omega,
+    show pCellsBuf + 26 * S + 6 + 4 * S = pCellsBuf + 30 * S + 6 by wr_omega,
     free_peel (pCellsBuf + 30 * S + 6) (4 * S + 1),
-    show pCellsBuf + 30 * S + 6 + (4 * S + 1) = pCellsBuf + 34 * S + 7 by omega,
+    show pCellsBuf + 30 * S + 6 + (4 * S + 1) = pCellsBuf + 34 * S + 7 by wr_omega,
     free_peel (pCellsBuf + 34 * S + 7) (4 * S),
-    show pCellsBuf + 34 * S + 7 + 4 * S = pCellsBuf + 38 * S + 7 by omega,
+    show pCellsBuf + 34 * S + 7 + 4 * S = pCellsBuf + 38 * S + 7 by wr_omega,
     free_peel (pCellsBuf + 38 * S + 7) (4 * S),
-    show pCellsBuf + 38 * S + 7 + 4 * S = pCellsBuf + 42 * S + 7 by omega]
+    show pCellsBuf + 38 * S + 7 + 4 * S = pCellsBuf + 42 * S + 7 by wr_omega]
   unfold lcRunCellsAccOwn
   have hnil : lcOffsPref ([] : List (List ℕ)) = [] := by
     have h := lcOffsPref_length ([] : List (List ℕ))
@@ -408,7 +408,7 @@ private lemma cells_ro_step_split (u : LcRunSphereCellsInput)
   rw [lcSepBox_eq, lcSepBox_eq]
   unfold lcRunSphereCellsRO lcRunPasteMpOff lcRunPasteMetaOff
   dsimp only [lcRunChordPieceBlockSpace, lcRunChordPieceBufPtrs]
-  rw [show pPasteBuf + 18 + 2 * u.FA + u.FR = pPasteBuf + 18 + u.FA + u.FR + u.FA by omega]
+  rw [show pPasteBuf + 18 + 2 * u.FA + u.FR = pPasteBuf + 18 + u.FA + u.FR + u.FA by wr_omega]
   ac_rfl
 
 private lemma pack_stepA_ro (u : LcRunSphereCellsInput) (O : List (Cell × ℕ × ℕ × List ℕ))
@@ -497,8 +497,8 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
     lt_of_le_of_lt (Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_left _ _)) hpPa
   have : 42 < 2 ^ w := lt_trans (by decide) hw1566
   have : 256 < 2 ^ w := lt_trans (by decide) hw1566
-  have hRf14' : u.dRef[14]'(by omega) = u.FA := by rw [← getElem!_pos u.dRef 14 (by omega)]; exact hRf14
-  have hRf15' : u.dRef[15]'(by omega) = u.FR := by rw [← getElem!_pos u.dRef 15 (by omega)]; exact hRf15
+  have hRf14' : u.dRef[14]'(by wr_omega) = u.FA := by rw [← getElem!_pos u.dRef 14 (by wr_omega)]; exact hRf14
+  have hRf15' : u.dRef[15]'(by wr_omega) = u.FR := by rw [← getElem!_pos u.dRef 15 (by wr_omega)]; exact hRf15
   sep_apply cells_ro_step_split u pCropDesc pRectDesc pRefDesc pWork pPasteBuf
   sep_apply peel_cells_buf_acc pCellsBuf u.S
   -- Read FA, FR and compute piece pointers
@@ -511,10 +511,10 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
   sep_step; subst pMp2
   sep_step; subst pMp3
   -- Prefix bounds for O1, O2, O3, O4
-  set O1 := lcPieceRecPref [] u.outerCells u.fAsA u.fBsA u.side0 u.mp0 u.chA u.outerCells.length with hO1_def
-  set O2 := lcPieceRecPref O1 u.rectCells u.fAsR u.fBsR u.side1 u.mp1 u.chR u.rectCells.length with hO2_def
-  set O3 := lcPieceRecPref O2 u.outerCells u.fAsA u.fBsA u.side2 u.mp2 u.chA u.outerCells.length with hO3_def
-  set O4 := lcPieceRecPref O3 u.rectCells u.fAsR u.fBsR u.side3 u.mp3 u.chR u.rectCells.length with hO4_def
+  wr_set O1 := lcPieceRecPref [] u.outerCells u.fAsA u.fBsA u.side0 u.mp0 u.chA u.outerCells.length with hO1_def
+  wr_set O2 := lcPieceRecPref O1 u.rectCells u.fAsR u.fBsR u.side1 u.mp1 u.chR u.rectCells.length with hO2_def
+  wr_set O3 := lcPieceRecPref O2 u.outerCells u.fAsA u.fBsA u.side2 u.mp2 u.chA u.outerCells.length with hO3_def
+  wr_set O4 := lcPieceRecPref O3 u.rectCells u.fAsR u.fBsR u.side3 u.mp3 u.chR u.rectCells.length with hO4_def
   obtain ⟨hO1_10, hO1_L, hO1_P, hO1_V, hO1_E⟩ :=
     lcPieceRecPref_bounds [] u.outerCells u.fAsA u.fBsA u.side0 u.mp0 u.chA u.outerCells.length le_rfl (by simp)
   rw [List.take_length] at hO1_P hO1_V hO1_E
@@ -540,12 +540,12 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
         u.pFaceA, u.pPFA, u.pPOA, u.pVFA, u.pVOA, u.pEFA, u.pEOA, u.pFAA, u.pFBA, u.pChA⟩
       pRefDesc (pWork + 33 * u.S + 15 + 21 * u.S + 8) (pPasteBuf + 18) pCellsBuf :=
     ⟨by simp,
-     by dsimp only; simp only [List.length_nil, Nat.zero_add]; omega,
-     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; omega,
-     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; omega,
-     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; omega,
+     by dsimp only; simp only [List.length_nil, Nat.zero_add]; wr_omega,
+     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; wr_omega,
+     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; wr_omega,
+     by dsimp only; simp only [List.map_nil, List.flatten_nil, List.length_nil, Nat.zero_add]; wr_omega,
      hAL, hPA, hVA, hEA, hFA, hfAL, hfBL, hchAL, hs0L, hm0L, hfABd, hchABd,
-     hRfL, hpRf, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+     hRfL, hpRf, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hpFA1, hpFAA1, hpFBA1, hpChA1, hpPFA1, hpPOA1, hpVFA1, hpVOA1, hpEFA1, hpEOA1, hw42⟩
   sep_apply pack_stepA_ro u [] u.side0 u.mp0 pCropDesc pRefDesc
     (pWork + 33 * u.S + 15 + 21 * u.S + 8) (pPasteBuf + 18)
@@ -558,9 +558,9 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
       ⟨O1, u.rectCells, u.fAsR, u.fBsR, u.side1, u.mp1, u.chR, u.dRect, u.dRef, u.FR, u.S,
         u.pFaceR, u.pPFR, u.pPOR, u.pVFR, u.pVOR, u.pEFR, u.pEOR, u.pFAR, u.pFBR, u.pChR⟩
       pRefDesc (pWork + 33 * u.S + 15 + (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA) pCellsBuf :=
-    ⟨hO1_10, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+    ⟨hO1_10, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hRL, hPR, hVR, hER, hFR, hfARL, hfBRL, hchRL, hs1L, hm1L, hfRBd, hchRBd,
-     hRfL, hpRf, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+     hRfL, hpRf, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hpFR1, hpFAR1, hpFBR1, hpChR1, hpPFR1, hpPOR1, hpVFR1, hpVOR1, hpEFR1, hpEOR1, hw42⟩
   sep_apply pack_stepR_ro u O1 u.side1 u.mp1 pRectDesc pRefDesc
     (pWork + 33 * u.S + 15 + (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA)
@@ -573,9 +573,9 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
       ⟨O2, u.outerCells, u.fAsA, u.fBsA, u.side2, u.mp2, u.chA, u.dCrop, u.dRef, u.FA, u.S,
         u.pFaceA, u.pPFA, u.pPOA, u.pVFA, u.pVOA, u.pEFA, u.pEOA, u.pFAA, u.pFBA, u.pChA⟩
       pRefDesc (pWork + 33 * u.S + 15 + 2 * (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA + u.FR) pCellsBuf :=
-    ⟨hO2_10, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+    ⟨hO2_10, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hAL, hPA, hVA, hEA, hFA, hfAL, hfBL, hchAL, hs2L, hm2L, hfABd, hchABd,
-     hRfL, hpRf, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+     hRfL, hpRf, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hpFA1, hpFAA1, hpFBA1, hpChA1, hpPFA1, hpPOA1, hpVFA1, hpVOA1, hpEFA1, hpEOA1, hw42⟩
   sep_apply pack_stepA_ro u O2 u.side2 u.mp2 pCropDesc pRefDesc
     (pWork + 33 * u.S + 15 + 2 * (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA + u.FR)
@@ -588,9 +588,9 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
       ⟨O3, u.rectCells, u.fAsR, u.fBsR, u.side3, u.mp3, u.chR, u.dRect, u.dRef, u.FR, u.S,
         u.pFaceR, u.pPFR, u.pPOR, u.pVFR, u.pVOR, u.pEFR, u.pEOR, u.pFAR, u.pFBR, u.pChR⟩
       pRefDesc (pWork + 33 * u.S + 15 + 3 * (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA + u.FR + u.FA) pCellsBuf :=
-    ⟨hO3_10, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+    ⟨hO3_10, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hRL, hPR, hVR, hER, hFR, hfARL, hfBRL, hchRL, hs3L, hm3L, hfRBd, hchRBd,
-     hRfL, hpRf, by dsimp only; omega, by dsimp only; omega, by dsimp only; omega,
+     hRfL, hpRf, by dsimp only; wr_omega, by dsimp only; wr_omega, by dsimp only; wr_omega,
      hpFR1, hpFAR1, hpFBR1, hpChR1, hpPFR1, hpPOR1, hpVFR1, hpVOR1, hpEFR1, hpEOR1, hw42⟩
   sep_apply pack_stepR_ro u O3 u.side3 u.mp3 pRectDesc pRefDesc
     (pWork + 33 * u.S + 15 + 3 * (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA + u.FR + u.FA)
@@ -600,10 +600,10 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
     (pWork + 33 * u.S + 15 + 3 * (37 * u.S + 18) + 21 * u.S + 8) (pPasteBuf + 18 + u.FA + u.FR + u.FA)).symm
   clear hCore1 hCore2 hCore3 hCore4
   -- Open accumulator, read `[kc, tp, tv, te]`, write 3 CSR sentinels
-  have hO4L : O4.length ≤ 4 * u.S := by omega
-  have hO4P : (O4.map fun r => r.1.ports).flatten.length ≤ 4 * u.S := by omega
-  have hO4V : (O4.map fun r => r.1.verts).flatten.length ≤ 4 * u.S := by omega
-  have hO4E : (O4.map fun r => r.1.edges).flatten.length ≤ 4 * u.S := by omega
+  have hO4L : O4.length ≤ 4 * u.S := by wr_omega
+  have hO4P : (O4.map fun r => r.1.ports).flatten.length ≤ 4 * u.S := by wr_omega
+  have hO4V : (O4.map fun r => r.1.verts).flatten.length ≤ 4 * u.S := by wr_omega
+  have hO4E : (O4.map fun r => r.1.edges).flatten.length ≤ 4 * u.S := by wr_omega
   clear hO1_10 hO1_L hO1_P hO1_V hO1_E hO2_10 hO2_L hO2_P hO2_V hO2_E
     hO3_10 hO3_L hO3_P hO3_V hO3_E hO0_nil hO4_10 hO4_L hO4_P hO4_V hO4_E
     hCr7 hCr9 hCr10 hCr11 hCr12 hCr13 hCr14 hCr35 hRc8 hRc10 hRc11 hRc12 hRc13 hRc14 hRc15 hRc26
@@ -611,7 +611,7 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
     hfABd hchABd hfRBd hchRBd hs0L hs1L hs2L hs3L hm0L hm1L hm2L hm3L
   sep_apply acc_open_for_sentinels O4 u.S pCellsBuf
   have hO4_eq : O4 = u.outRecs := rfl
-  set cells := O4.map (fun r => r.1)
+  wr_set cells := O4.map (fun r => r.1)
   have hCellsL : cells.length = O4.length := by simp [cells]
   have hOpsEq : O4.map (fun r => r.1.ports) = cells.map Cell.ports := by simp [cells]
   have hOvsEq : O4.map (fun r => r.1.verts) = cells.map Cell.verts := by simp [cells]
@@ -622,15 +622,15 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at htp; subst tp
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at htv; subst tv
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hte; subst te
-  have hSetP := lcOffsPref_set_sentinel (O4.map fun r => r.1.ports) (4 * u.S) (by simp; omega)
-  have hSetV := lcOffsPref_set_sentinel (O4.map fun r => r.1.verts) (4 * u.S) (by simp; omega)
-  have hSetE := lcOffsPref_set_sentinel (O4.map fun r => r.1.edges) (4 * u.S) (by simp; omega)
+  have hSetP := lcOffsPref_set_sentinel (O4.map fun r => r.1.ports) (4 * u.S) (by simp; wr_omega)
+  have hSetV := lcOffsPref_set_sentinel (O4.map fun r => r.1.verts) (4 * u.S) (by simp; wr_omega)
+  have hSetE := lcOffsPref_set_sentinel (O4.map fun r => r.1.edges) (4 * u.S) (by simp; wr_omega)
   have hLenP : (lcOffsPref (List.map (fun r : Cell × ℕ × ℕ × List ℕ => r.1.ports) O4) ++ List.replicate (4 * u.S + 1 - O4.length) 0).length = 4 * u.S + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   have hLenV : (lcOffsPref (List.map (fun r : Cell × ℕ × ℕ × List ℕ => r.1.verts) O4) ++ List.replicate (4 * u.S + 1 - O4.length) 0).length = 4 * u.S + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   have hLenE : (lcOffsPref (List.map (fun r : Cell × ℕ × ℕ × List ℕ => r.1.edges) O4) ++ List.replicate (4 * u.S + 1 - O4.length) 0).length = 4 * u.S + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   simp only [List.length_map] at hSetP hSetV hSetE
   sep_step
   sep_step
@@ -666,7 +666,7 @@ public theorem lcRunSphereCells_meets {w : ℕ} {p : Program}
   sep_apply free_shrink (q := pCellsBuf + 4) (n := u.nG) (cap := u.S) hnG
   sep_apply free_shrink (q := pCellsBuf + u.S + 4) (n := u.mG) (cap := u.S) hmG
   have hLbOff : pPasteBuf + lcRunPasteSphTabOff u.S 3 = pPasteBuf + 256 * u.S + 162 := by
-    unfold lcRunPasteSphTabOff; omega
+    unfold lcRunPasteSphTabOff; wr_omega
   have hLbToTab : Assn.list (pPasteBuf + lcRunPasteSphTabOff u.S 3) (nodeMapLabEnc u.A_sph) =
       Assn.list (pPasteBuf + 256 * u.S + 162) (tab u.A_sph.F u.A_sph.labN) := by
     rw [hLbOff, tab_eq_lab]

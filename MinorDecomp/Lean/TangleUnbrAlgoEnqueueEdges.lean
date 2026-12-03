@@ -51,7 +51,7 @@ theorem connChipEnqueueEdges_meets {w : ℕ} {prog : Program} {f pushP : ℕ}
   · have hget : E[i]'hhi = E.getD i 0 := (List.getD_eq_getElem E 0 hhi).symm
     have hroom : hd + (Q ++ (E.take i).map (fun e => (t,e))).length < cap := by
       simp only [List.length_append, List.length_map, List.length_take]
-      omega
+      wr_omega
     have hnext : Q ++ (E.take (i + 1)).map (fun e => (t,e)) =
         (Q ++ (E.take i).map (fun e => (t,e))) ++ [(t, E.getD i 0)] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some,

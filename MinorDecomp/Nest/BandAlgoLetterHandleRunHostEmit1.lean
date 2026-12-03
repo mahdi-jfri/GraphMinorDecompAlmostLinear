@@ -255,7 +255,7 @@ private lemma emitOne_load_bounds {pC pR oNc oPF cL rL w : ℕ}
     oPF + 1 < 2 ^ w ∧ oPF + 2 < 2 ^ w ∧ oPF + 3 < 2 ^ w ∧
     oPF + 4 < 2 ^ w ∧ oPF + 5 < 2 ^ w ∧
     pR + 6 < 2 ^ w ∧ pR + 7 < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] lhFarCells
 
@@ -277,14 +277,14 @@ theorem lhRunHostEmitOne_meets {w : ℕ} {p : Program} {fn emitFarCellsP : ℕ}
     ho1, ho2, ho3, ho4, ho5, hpR6, hpR7⟩ :=
     emitOne_load_bounds hoNc hoPF hr8 hpC hpR hw8
   have hNc' := getElem_of_getD hoNc hNc
-  have hPF' := getElem_of_getD (by omega) hPF
-  have hPO' := getElem_of_getD (by omega) hPO
-  have hVF' := getElem_of_getD (by omega) hVF
-  have hVO' := getElem_of_getD (by omega) hVO
-  have hEFd' := getElem_of_getD (by omega) hEFd
-  have hEO' := getElem_of_getD (by omega) hEO
-  have hFA' := getElem_of_getD (by omega) hFA
-  have hFB' := getElem_of_getD (by omega) hFB
+  have hPF' := getElem_of_getD (by wr_omega) hPF
+  have hPO' := getElem_of_getD (by wr_omega) hPO
+  have hVF' := getElem_of_getD (by wr_omega) hVF
+  have hVO' := getElem_of_getD (by wr_omega) hVO
+  have hEFd' := getElem_of_getD (by wr_omega) hEFd
+  have hEO' := getElem_of_getD (by wr_omega) hEO
+  have hFA' := getElem_of_getD (by wr_omega) hFA
+  have hFB' := getElem_of_getD (by wr_omega) hFB
   dsimp only [lhRunHostEmitOneCost, LhRunHostEmitOneIn.roTabs]
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   rw [hNc'] at hnc; rw [hPF'] at hpPF_1; rw [hPO'] at hpPO_1

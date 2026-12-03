@@ -246,8 +246,8 @@ private theorem bagQueryPipeline_placed_meets {w lv le nV nE : ℕ}
     (∀ k : ℕ, Meets w p (idx "bagQueryExecAuto")
       ((bagQueryExecAutoSpec w φ k).withCost fun x _ =>
         bagQueryExecAutoCost φ k x.nT x.L.graph.n x.L.graph.m)) := by
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hStd : bagQueryStdMod.Placed p idx :=
     placed_sub hP fun q hq => by simp [bagQueryRuntimeMod, hq]
   have hRoot : bagQueryRootMod.Placed p idx :=
@@ -419,6 +419,6 @@ theorem bagQueryContract_holds : BagQueryContract := by
     have hS := bagQueryInputSize_pos L D
     have hmul : bagQueryTheta (k, φ.encode) ≤ bagQueryTheta (k, φ.encode) * bagQueryInputSize L D :=
       Nat.le_mul_of_pos_right _ hS
-    exfalso; omega
+    exfalso; wr_omega
 
 end MinorDecomp.Mso

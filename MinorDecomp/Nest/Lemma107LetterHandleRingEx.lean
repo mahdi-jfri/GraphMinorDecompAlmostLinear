@@ -62,7 +62,7 @@ theorem LetterRingLabels.skeleton8 (L : LetterRingLabels 8) (hL : L.all.Nodup)
       B.faceLabs (fs 1) = ([L.b 0] ++ L.inO 0 ++ [L.b 1] ++ L.inO 1 ++ [L.b 2] ++ L.inO 2 ++
         [L.b 3] ++ L.inO 3 ++ [L.b 4] ++ L.inO 4 ++ [L.b 5] ++ L.inO 5 ++ [L.b 6] ++ L.inO 6 ++
         [L.b 7] ++ L.inO 7).map some ∧
-      ∀ i : Fin 8, B.faceLabs (fs ⟨i.1 + 2, by omega⟩) = (L.quad i).map some := by
+      ∀ i : Fin 8, B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) = (L.quad i).map some := by
   have h8 : List.finRange 8 = [0, 1, 2, 3, 4, 5, 6, 7] := by decide
   have hall : L.all = [L.a 0, L.a 1, L.a 2, L.a 3, L.a 4, L.a 5, L.a 6, L.a 7, L.b 0, L.b 1,
       L.b 2, L.b 3, L.b 4, L.b 5, L.b 6, L.b 7] ++ L.inI 0 ++ L.inI 1 ++ L.inI 2 ++ L.inI 3 ++
@@ -199,63 +199,63 @@ theorem letter_disj_of_count {l₁ l₂ q₁ q₂ all : List ℕ} (h₁ : ∀ x,
   have := List.count_pos_iff.mpr h2
   rw [h₁] at *
   rw [h₂] at *
-  omega
+  wr_omega
 
 theorem quad_count_02 (x : ℕ) :
     (ch.labels.quad 0).count x + (ch.labels.quad 2).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_04 (x : ℕ) :
     (ch.labels.quad 0).count x + (ch.labels.quad 4).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_06 (x : ℕ) :
     (ch.labels.quad 0).count x + (ch.labels.quad 6).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_24 (x : ℕ) :
     (ch.labels.quad 2).count x + (ch.labels.quad 4).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_26 (x : ℕ) :
     (ch.labels.quad 2).count x + (ch.labels.quad 6).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_46 (x : ℕ) :
     (ch.labels.quad 4).count x + (ch.labels.quad 6).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_15 (x : ℕ) :
     (ch.labels.quad 1).count x + (ch.labels.quad 5).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem quad_count_37 (x : ℕ) :
     (ch.labels.quad 3).count x + (ch.labels.quad 7).count x ≤ ch.labels.all.count x := by
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 /-- The eight octagon sides hold every label of the prism. -/
 theorem quad_cover (x : ℕ) : ch.labels.all.count x ≤ (ch.labels.quad 0).count x +
@@ -265,7 +265,7 @@ theorem quad_cover (x : ℕ) : ch.labels.all.count x ≤ (ch.labels.quad 0).coun
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext8, letterFin8, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem count_0 (x : ℕ) : ch.W1.ν.count x = (ch.labels.quad 0).count x := by
   obtain ⟨r, h⟩ := ch.quad0_eq
@@ -389,7 +389,7 @@ theorem mem_cut {v : ℕ} (hv : v ∈ ch.labels.all) :
       mem_quad7,
     ← List.count_pos_iff, ← List.count_pos_iff, ← List.count_pos_iff, ← List.count_pos_iff,
     ← List.count_pos_iff, ← List.count_pos_iff, ← List.count_pos_iff, ← List.count_pos_iff]
-  omega
+  wr_omega
 
 /-! ## Nodes shared by two pieces -/
 

@@ -565,7 +565,7 @@ noncomputable def l107ChildPeelIsoSplit {M : NodeMap} (hM : M.IsValid) (hχ : M.
         let ip : Fin C.length := ⟨(i + C.length - 1) % C.length, Nat.mod_lt _ hC.1⟩
         have hip_nxt : (ip.1 + 1) % C.length = i := by
           dsimp only [ip]
-          rw [Nat.mod_add_mod, show i + C.length - 1 + 1 = i + C.length by omega,
+          rw [Nat.mod_add_mod, show i + C.length - 1 + 1 = i + C.length by wr_omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt hiL]
         have hx_step_s : M_split.toMap.faceStep (M_split.toMap.faceStep^[ip.1] bdry) = x := by
           rw [(Function.iterate_succ_apply' M_split.toMap.faceStep ip.1 bdry).symm,

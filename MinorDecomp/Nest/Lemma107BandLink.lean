@@ -69,7 +69,7 @@ theorem mem_zip_idx {α β : Type*} {l₁ : List α} {l₂ : List β} {z : α ×
     ∃ i, ∃ h₁ : i < l₁.length, ∃ h₂ : i < l₂.length, l₁[i] = z.1 ∧ l₂[i] = z.2 := by
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hz
   rw [List.length_zip] at hi
-  exact ⟨i, by omega, by omega, by simp, by simp⟩
+  exact ⟨i, by wr_omega, by wr_omega, by simp, by simp⟩
 
 theorem pairs_pairwise {l : List (ℕ × ℕ)} (h : (l.flatMap fun p => [p.1, p.2]).Nodup) :
     l.Pairwise fun a b => List.Disjoint [a.1, a.2] [b.1, b.2] :=
@@ -151,8 +151,8 @@ theorem zip_member (hq : 0 < q) {o : Fin κ.openings} (ch : d.ChildOf hmq Z₂ s
         (List.ofFn fun k => (d.childRay (hP := hP) (hmq := hmq) ch k).first) pairs' F ∧
       (∀ j < pairs'.length, ∀ v ∈ (F.getD j ⟨[], []⟩).inner, v ∉ ch.S_c.sites) ∧
       IsSupportedAt F (selectedRays (d.childRay (hP := hP) (hmq := hmq) ch) pairs')
-        (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by omega⟩)
-        (ch.C_c ⟨q - 1, by omega⟩))
+        (ch.T_c.ringClosedInner ch.hR_c ch.arcChoice_c ch.hN_c ⟨q - 1, by wr_omega⟩)
+        (ch.C_c ⟨q - 1, by wr_omega⟩))
     {f : Path} {x : ℕ × ℕ} (hz : (f, x) ∈ F.zip pairs') :
     ∃ hx1 : x.1 < nG o, ∃ hx2 : x.2 < nG o, x.1 ≠ x.2 ∧
       f.IsPathIn ch.S_c.graph {u | u < ch.S_c.graph.n} {e | e < ch.S_c.graph.m} ∧
@@ -199,7 +199,7 @@ theorem ext_paths (hCyl : R.IsCylindrical) (hgap : ∀ o, StrictMono (gap o)) (h
       (∀ j < (pairs' o).length, ∀ v ∈ ((F o).getD j ⟨[], []⟩).inner, v ∉ (ch o).S_c.sites) ∧
       IsSupportedAt (F o) (selectedRays (d.childRay (hP := hP) (hmq := hmq) (ch o)) (pairs' o))
         ((ch o).T_c.ringClosedInner (ch o).hR_c (ch o).arcChoice_c (ch o).hN_c
-          ⟨q - 1, by omega⟩) ((ch o).C_c ⟨q - 1, by omega⟩)) :
+          ⟨q - 1, by wr_omega⟩) ((ch o).C_c ⟨q - 1, by wr_omega⟩)) :
     IsRayLinkage S P
         (List.ofFn fun o => (pairs' o).map fun x =>
           (gapIndex (gap o) x.1, gapIndex (gap o) x.2)).flatten
@@ -211,7 +211,7 @@ theorem ext_paths (hCyl : R.IsCylindrical) (hgap : ∀ o, StrictMono (gap o)) (h
           (legExtend (legAt (d.legOf o)) (ch o).emb.vEmb (ch o).emb.eEmb) (F o)
             (pairs' o)).flatten,
         ∀ φ t, Disjoint {v | v ∈ f.verts} {v | v ∈ (letterPath L r φ.1 (d.sel φ t).1).verts} := by
-  have hm : m ≤ 3 * n := by omega
+  have hm : m ≤ 3 * n := by wr_omega
   let Z : Fin κ.openings → List (Path × (ℕ × ℕ)) := fun o => (F o).zip (pairs' o)
   have hsnd : ∀ o, (Z o).map Prod.snd = pairs' o := fun o =>
     List.map_snd_zip (by rw [(hF o).2.1.1])

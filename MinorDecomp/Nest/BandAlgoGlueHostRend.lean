@@ -131,8 +131,8 @@ def lcEmitCellCost (c : Cell) : ℕ :=
 end
 
 private theorem csr_slice_info (xss : List (List ℕ)) (pad : List ℕ) {k : ℕ} (hk : k < xss.length) :
-    (csrListOffs xss)[k]'(by simp [csrListOffs]; omega) = (xss.take k).flatten.length ∧
-    (csrListOffs xss)[k + 1]'(by simp [csrListOffs]; omega) =
+    (csrListOffs xss)[k]'(by simp [csrListOffs]; wr_omega) = (xss.take k).flatten.length ∧
+    (csrListOffs xss)[k + 1]'(by simp [csrListOffs]; wr_omega) =
       (xss.take k).flatten.length + xss[k].length ∧
     ((xss.flatten ++ pad).drop (xss.take k).flatten.length).take xss[k].length = xss[k] ∧
     (xss.take k).flatten.length + xss[k].length ≤ (xss.flatten ++ pad).length := by
@@ -144,7 +144,7 @@ private theorem csr_slice_info (xss : List (List ℕ)) (pad : List ℕ) {k : ℕ
     rw [hsucc, List.length_append]
   · simp only [List.length_append]
     rw [hsucc, List.length_append] at hle
-    omega
+    wr_omega
 
 set_option maxHeartbeats 1000000 in
 public theorem lcEmitCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
@@ -155,20 +155,20 @@ public theorem lcEmitCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
   sep_enter x with hk hroom hpPF hpPO hpVF hpVO hpEF hpEO hpOut hfaceW hw1
   rcases x with ⟨cells, padP, padV, padE, k, face, pref, mOut⟩
   dsimp only [lcEmitCellCost] at *
-  set c := cells.getD k emptyCell with hc_def
+  wr_set c := cells.getD k emptyCell with hc_def
   have hck : c = cells[k] := List.getD_eq_getElem cells emptyCell hk
-  set ps := cells.map Cell.ports
-  set vs := cells.map Cell.verts
-  set es := cells.map Cell.edges
+  wr_set ps := cells.map Cell.ports
+  wr_set vs := cells.map Cell.verts
+  wr_set es := cells.map Cell.edges
   have hpsL : ps.length = cells.length := by simp [ps]
   have hvsL : vs.length = cells.length := by simp [vs]
   have hesL : es.length = cells.length := by simp [es]
-  have hpInfo := csr_slice_info ps padP (by omega : k < ps.length)
-  have hvInfo := csr_slice_info vs padV (by omega : k < vs.length)
-  have heInfo := csr_slice_info es padE (by omega : k < es.length)
-  have hpk : ps[k]'(by omega) = c.ports := by simp [ps, hck]
-  have hvk : vs[k]'(by omega) = c.verts := by simp [vs, hck]
-  have hek : es[k]'(by omega) = c.edges := by simp [es, hck]
+  have hpInfo := csr_slice_info ps padP (by wr_omega : k < ps.length)
+  have hvInfo := csr_slice_info vs padV (by wr_omega : k < vs.length)
+  have heInfo := csr_slice_info es padE (by wr_omega : k < es.length)
+  have hpk : ps[k]'(by wr_omega) = c.ports := by simp [ps, hck]
+  have hvk : vs[k]'(by wr_omega) = c.verts := by simp [vs, hck]
+  have hek : es[k]'(by wr_omega) = c.edges := by simp [es, hck]
   rw [hpk] at hpInfo; rw [hvk] at hvInfo; rw [hek] at heInfo
   obtain ⟨hp0, hp1, hpS, hpLe⟩ := hpInfo
   obtain ⟨hv0, hv1, hvS, hvLe⟩ := hvInfo
@@ -176,7 +176,7 @@ public theorem lcEmitCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
   have hpoL : (csrListOffs ps).length = cells.length + 1 := by simp [csrListOffs, hpsL]
   have hvoL : (csrListOffs vs).length = cells.length + 1 := by simp [csrListOffs, hvsL]
   have heoL : (csrListOffs es).length = cells.length + 1 := by simp [csrListOffs, hesL]
-  set P := c.ports; set V := c.verts; set E := c.edges
+  wr_set P := c.ports; wr_set V := c.verts; wr_set E := c.edges
   have henc : (Cell.mk P V E face).encode =
       ((((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) ++ [E.length]) ++ E ++ [face]).drop
         pref.length := by
@@ -185,12 +185,12 @@ public theorem lcEmitCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
       ([P.length] ++ P) ++ ([V.length] ++ V) ++ ([E.length] ++ E) ++ [face] :=
     cell_encode_eq_parts P V E face
   have hEncL : (Cell.mk P V E face).encode.length = P.length + V.length + E.length + 4 := by
-    rw [hEncEq]; simp; omega
+    rw [hEncEq]; simp; wr_omega
   sep_step; rw [hp0] at hpLo; subst hpLo
   sep_step; rw [hp1] at hpHi; subst hpHi
   sep_step; rw [Nat.add_sub_cancel_left] at hnp; subst hnp
   sep_step
-  rw [glue_set_after pref P.length (by omega) rfl]
+  rw [glue_set_after pref P.length (by wr_omega) rfl]
   sep_step from (ps.flatten ++ padP, (ps.take k).flatten.length, P.length,
     (pref ++ [P.length]) ++ List.replicate (mOut - 1) 0, pref.length + 1)
   rw [hpS, glue_copy_after_of (pref ++ [P.length]) P (by simp) rfl, Nat.sub_sub]
@@ -199,39 +199,39 @@ public theorem lcEmitCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
   sep_step; rw [hv1] at hvHi; subst hvHi
   sep_step; rw [Nat.add_sub_cancel_left] at hnv; subst hnv
   sep_step
-  rw [glue_set_after ((pref ++ [P.length]) ++ P) V.length (by omega) (by simp; omega), Nat.sub_sub]
+  rw [glue_set_after ((pref ++ [P.length]) ++ P) V.length (by wr_omega) (by simp; wr_omega), Nat.sub_sub]
   sep_step from (vs.flatten ++ padV, (vs.take k).flatten.length, V.length,
     (((pref ++ [P.length]) ++ P) ++ [V.length]) ++ List.replicate (mOut - (1 + P.length + 1)) 0,
     pref.length + 1 + P.length + 1)
-  rw [hvS, glue_copy_after_of (((pref ++ [P.length]) ++ P) ++ [V.length]) V (by simp; omega) rfl,
+  rw [hvS, glue_copy_after_of (((pref ++ [P.length]) ++ P) ++ [V.length]) V (by simp; wr_omega) rfl,
     Nat.sub_sub]
   sep_step; subst hpos
   sep_step; rw [he0] at heLo; subst heLo
   sep_step; rw [he1] at heHi; subst heHi
   sep_step; rw [Nat.add_sub_cancel_left] at hne; subst hne
   sep_step
-  rw [glue_set_after ((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) E.length (by omega)
-    (by simp; omega), Nat.sub_sub]
+  rw [glue_set_after ((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) E.length (by wr_omega)
+    (by simp; wr_omega), Nat.sub_sub]
   sep_step from (es.flatten ++ padE, (es.take k).flatten.length, E.length,
     (((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) ++ [E.length]) ++
       List.replicate (mOut - (1 + P.length + 1 + V.length + 1)) 0,
     pref.length + 1 + P.length + 1 + V.length + 1)
   rw [heS, glue_copy_after_of (((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) ++ [E.length]) E
-    (by simp; omega) rfl, Nat.sub_sub]
+    (by simp; wr_omega) rfl, Nat.sub_sub]
   sep_step; subst hpos
   sep_step
   rw [glue_set_after ((((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) ++ [E.length]) ++ E)
-    face (by omega) (by simp; omega), Nat.sub_sub]
+    face (by wr_omega) (by simp; wr_omega), Nat.sub_sub]
   have hfinL : (((((((pref ++ [P.length]) ++ P) ++ [V.length]) ++ V) ++ [E.length]) ++ E) ++
       [face]) = pref ++ (Cell.mk P V E face).encode := by
     rw [hEncEq]; simp [List.append_assoc]
   have hsubE : mOut - (1 + P.length + 1 + V.length + 1 + E.length + 1) =
-      mOut - (Cell.mk P V E face).encode.length := by rw [hEncL]; omega
+      mOut - (Cell.mk P V E face).encode.length := by rw [hEncL]; wr_omega
   rw [hfinL, hsubE]
   sep_run
   rw [← hc_def, show { ports := c.ports, verts := c.verts, edges := c.edges, face := face } =
     Cell.mk P V E face from rfl, hEncL]
-  omega
+  wr_omega
 
 /-! ## 2. `lcEmitHoleCell`: encode a vortex hole cell into an output buffer -/
 
@@ -291,35 +291,35 @@ public theorem lcEmitHoleCell_meets {w : ℕ} {p : Program} {fn copyOffP : ℕ}
   dsimp only [lcEmitHoleCellCost] at *
   have hEncEq := holeCell_encode_eq top holeFace
   have hEncL : (Cell.mk top top [] holeFace).encode.length = 2 * top.length + 4 := by
-    rw [hEncEq]; simp; omega
+    rw [hEncEq]; simp; wr_omega
   sep_step
-  rw [glue_set_after pref top.length (by omega) rfl]
+  rw [glue_set_after pref top.length (by wr_omega) rfl]
   sep_step from (top, 0, top.length, (pref ++ [top.length]) ++ List.replicate (mOut - 1) 0,
     pref.length + 1)
   rw [List.drop_zero, List.take_length, glue_copy_after_of (pref ++ [top.length]) top (by simp) rfl,
     Nat.sub_sub]
   sep_step; subst hpos
   sep_step
-  rw [glue_set_after ((pref ++ [top.length]) ++ top) top.length (by omega) (by simp; omega),
+  rw [glue_set_after ((pref ++ [top.length]) ++ top) top.length (by wr_omega) (by simp; wr_omega),
     Nat.sub_sub]
   sep_step from (top, 0, top.length,
     (((pref ++ [top.length]) ++ top) ++ [top.length]) ++ List.replicate (mOut - (1 + top.length + 1)) 0,
     pref.length + 1 + top.length + 1)
   rw [List.drop_zero, List.take_length,
-    glue_copy_after_of (((pref ++ [top.length]) ++ top) ++ [top.length]) top (by simp; omega) rfl,
+    glue_copy_after_of (((pref ++ [top.length]) ++ top) ++ [top.length]) top (by simp; wr_omega) rfl,
     Nat.sub_sub]
   sep_step; subst hpos
   sep_step
-  rw [glue_set_after ((((pref ++ [top.length]) ++ top) ++ [top.length]) ++ top) 0 (by omega)
-    (by simp; omega), Nat.sub_sub]
+  rw [glue_set_after ((((pref ++ [top.length]) ++ top) ++ [top.length]) ++ top) 0 (by wr_omega)
+    (by simp; wr_omega), Nat.sub_sub]
   sep_step
   rw [glue_set_after (((((pref ++ [top.length]) ++ top) ++ [top.length]) ++ top) ++ [0]) holeFace
-    (by omega) (by simp; omega), Nat.sub_sub]
+    (by wr_omega) (by simp; wr_omega), Nat.sub_sub]
   have hfinL : ((((((pref ++ [top.length]) ++ top) ++ [top.length]) ++ top) ++ [0]) ++ [holeFace]) =
       pref ++ (Cell.mk top top [] holeFace).encode := by
     rw [hEncEq]; simp [List.append_assoc]
   have hsubE : mOut - (1 + top.length + 1 + top.length + 1 + 1) =
-      mOut - (Cell.mk top top [] holeFace).encode.length := by rw [hEncL]; omega
+      mOut - (Cell.mk top top [] holeFace).encode.length := by rw [hEncL]; wr_omega
   rw [hfinL, hsubE]
   sep_run
 
@@ -368,10 +368,10 @@ private theorem farCellsPref_flatMap_le (cs : List Cell) (fAs fBs side otn : Lis
     unfold lhFarCells farCellsPref
     rw [← List.map_append, ← List.filter_append,
       show List.range k = (List.range cs.length).take k by
-        apply List.ext_getElem (by simp; omega); intro i h1 h2; simp,
+        apply List.ext_getElem (by simp; wr_omega); intro i h1 h2; simp,
       List.take_append_drop]
   rw [hsplit, List.flatMap_append, List.length_append]
-  omega
+  wr_omega
 
 private theorem farCellsPref_length_le (cs : List Cell) (fAs fBs side otn : List ℕ) (mp : ℕ → ℕ)
     (k : ℕ) : (farCellsPref cs fAs fBs side otn mp k).length ≤ k := by
@@ -392,7 +392,7 @@ private theorem cells_items_take_succ (cs : List Cell) {k : ℕ} (hk : k < cs.le
   have he := glueFlat_take_succ (cs.map Cell.edges) (by simpa using hk)
   simp only [List.getElem_map] at hp hv he
   rw [hp, hv, he, List.length_append, List.length_append, List.length_append]
-  omega
+  wr_omega
 
 @[expose] public section
 
@@ -506,12 +506,12 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
     hpS hpOt hpMp hpOut hpCur hw2
   rcases x with ⟨cells, padP, padV, padE, fAs, fBs, side, otn, mpTab, cnt0, pref, mOut⟩
   dsimp only [lcEmitFarCellsCost] at *
-  set nc := cells.length
-  set ps := cells.map Cell.ports
-  set vs := cells.map Cell.verts
-  set es := cells.map Cell.edges
-  set mp : ℕ → ℕ := fun z => mpTab.getD z 0
-  set totItems := ps.flatten.length + vs.flatten.length + es.flatten.length
+  wr_set nc := cells.length
+  wr_set ps := cells.map Cell.ports
+  wr_set vs := cells.map Cell.verts
+  wr_set es := cells.map Cell.edges
+  wr_set mp : ℕ → ℕ := fun z => mpTab.getD z 0
+  wr_set totItems := ps.flatten.length + vs.flatten.length + es.flatten.length
   sep_step; dsimp only [List.getElem_cons_zero] at hcnt; subst cnt
   sep_step; dsimp only [List.getElem_cons_succ, List.getElem_cons_zero] at hpos; subst pos
   sep_apply (show Assn.list pOut (pref ++ List.replicate mOut 0) =
@@ -535,7 +535,7 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
       Assn.list pOut ((pref ++ enc) ++ List.replicate (mOut - enc.length) 0),
       Assn.list pCur [cnt0, pref.length]]⟩)
     with ⟨fA0, sA0, fB0, sB0, kA0, kB0, keep0, f0, o0, face0⟩
-  · have hk : k < cells.length := by omega
+  · have hk : k < cells.length := by wr_omega
     have hdoneSucc : (ps.take (k + 1)).flatten.length + (vs.take (k + 1)).flatten.length +
         (es.take (k + 1)).flatten.length =
         (ps.take k).flatten.length + (vs.take k).flatten.length + (es.take k).flatten.length +
@@ -546,19 +546,19 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
       have h1 := glueFlat_take_length_le ps (k + 1)
       have h2 := glueFlat_take_length_le vs (k + 1)
       have h3 := glueFlat_take_length_le es (k + 1)
-      omega
+      wr_omega
     have hFlenLe := farCellsPref_length_le cells fAs fBs side otn mp k
     have hFencLe := farCellsPref_flatMap_le cells fAs fBs side otn mp (le_of_lt hk)
-    have hFsuccEncLe := farCellsPref_flatMap_le cells fAs fBs side otn mp (by omega : k + 1 ≤ cells.length)
-    have hfAg : fAs[k]'(by omega) = fAs.getD k 0 := (List.getD_eq_getElem fAs 0 (by omega)).symm
-    have hfBg : fBs[k]'(by omega) = fBs.getD k 0 := (List.getD_eq_getElem fBs 0 (by omega)).symm
-    have hfAbnd := hfAB (fAs[k]'(by omega)) (List.getElem_mem (by omega))
-    have hfBbnd := hfBB (fBs[k]'(by omega)) (List.getElem_mem (by omega))
+    have hFsuccEncLe := farCellsPref_flatMap_le cells fAs fBs side otn mp (by wr_omega : k + 1 ≤ cells.length)
+    have hfAg : fAs[k]'(by wr_omega) = fAs.getD k 0 := (List.getD_eq_getElem fAs 0 (by wr_omega)).symm
+    have hfBg : fBs[k]'(by wr_omega) = fBs.getD k 0 := (List.getD_eq_getElem fBs 0 (by wr_omega)).symm
+    have hfAbnd := hfAB (fAs[k]'(by wr_omega)) (List.getElem_mem (by wr_omega))
+    have hfBbnd := hfBB (fBs[k]'(by wr_omega)) (List.getElem_mem (by wr_omega))
     rw [hfAg] at hfAbnd; rw [hfBg] at hfBbnd
-    have hsAg : side[fAs.getD k 0]'(by omega) = side.getD (fAs.getD k 0) 0 :=
-      (List.getD_eq_getElem side 0 (by omega)).symm
-    have hsBg : side[fBs.getD k 0]'(by omega) = side.getD (fBs.getD k 0) 0 :=
-      (List.getD_eq_getElem side 0 (by omega)).symm
+    have hsAg : side[fAs.getD k 0]'(by wr_omega) = side.getD (fAs.getD k 0) 0 :=
+      (List.getD_eq_getElem side 0 (by wr_omega)).symm
+    have hsBg : side[fBs.getD k 0]'(by wr_omega) = side.getD (fBs.getD k 0) 0 :=
+      (List.getD_eq_getElem side 0 (by wr_omega)).symm
     sep_step; rw [hfAg]
     sep_step; rw [hsAg] at hsA; subst hsA
     sep_step; rw [hfBg]
@@ -567,28 +567,28 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
     sep_step; subst hkB
     have hkAB : (if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) +
         (if side.getD (fBs.getD k 0) 0 = 1 then 1 else 0) < 2 ^ w := by
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     sep_step; subst hkeep
     sep_step
     · have hOr : side.getD (fAs.getD k 0) 0 = 1 ∨ side.getD (fBs.getD k 0) 0 = 1 := by
-        split_ifs at hcond <;> omega
+        split_ifs at hcond <;> wr_omega
       have hsel : (if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fAs.getD k 0 +
           (1 - if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fBs.getD k 0 =
           if side.getD (fAs.getD k 0) 0 = 1 then fAs.getD k 0 else fBs.getD k 0 := by
         split_ifs <;> simp
-      set fSel := if side.getD (fAs.getD k 0) 0 = 1 then fAs.getD k 0 else fBs.getD k 0 with hfSel
+      wr_set fSel := if side.getD (fAs.getD k 0) 0 = 1 then fAs.getD k 0 else fBs.getD k 0 with hfSel
       have hfSelLt : fSel < otn.length := by
-        rw [hfSel]; split_ifs <;> omega
-      have hfSelW : fSel < 2 ^ w := by omega
+        rw [hfSel]; split_ifs <;> wr_omega
+      have hfSelW : fSel < 2 ^ w := by wr_omega
       have hotBnd := hotB (otn[fSel]'hfSelLt) (List.getElem_mem hfSelLt)
       have hotg : otn[fSel]'hfSelLt = otn.getD fSel 0 := (List.getD_eq_getElem otn 0 hfSelLt).symm
       rw [hotg] at hotBnd
       have hmpg : mpTab[otn.getD fSel 0]'hotBnd = mp (otn.getD fSel 0) :=
         (List.getD_eq_getElem mpTab 0 hotBnd).symm
       have hmulW1 : (if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fAs.getD k 0 < 2 ^ w := by
-        split_ifs <;> simp only [Nat.one_mul, Nat.zero_mul] <;> omega
+        split_ifs <;> simp only [Nat.one_mul, Nat.zero_mul] <;> wr_omega
       have hmulW2 : (1 - if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fBs.getD k 0 < 2 ^ w := by
-        split_ifs <;> simp only [Nat.sub_self, Nat.sub_zero, Nat.one_mul, Nat.zero_mul] <;> omega
+        split_ifs <;> simp only [Nat.sub_self, Nat.sub_zero, Nat.one_mul, Nat.zero_mul] <;> wr_omega
       have hsumW : (if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fAs.getD k 0 +
           (1 - if side.getD (fAs.getD k 0) 0 = 1 then 1 else 0) * fBs.getD k 0 < 2 ^ w := by
         rw [hsel]; exact hfSelW
@@ -609,12 +609,12 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
           (cells.getD k emptyCell).edges (mp (otn.getD fSel 0))).encode.length =
           (cells.getD k emptyCell).ports.length + (cells.getD k emptyCell).verts.length +
             (cells.getD k emptyCell).edges.length + 4 := by
-        rw [cell_encode_eq_parts]; simp; omega
+        rw [cell_encode_eq_parts]; simp; wr_omega
       have hroomK : (cells.getD k emptyCell).ports.length + (cells.getD k emptyCell).verts.length +
           (cells.getD k emptyCell).edges.length + 4 ≤
           mOut - ((farCellsPref cells fAs fBs side otn mp k).flatMap Cell.encode).length := by
         rw [hEncSucc, List.length_append, hCellEncL] at hFsuccEncLe
-        omega
+        wr_omega
       have hck : cells.getD k emptyCell = cells[k] := List.getD_eq_getElem cells emptyCell hk
       sep_step from ⟨cells, padP, padV, padE, k, mp (otn.getD fSel 0),
         pref ++ (farCellsPref cells fAs fBs side otn mp k).flatMap Cell.encode,
@@ -630,15 +630,15 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
         rw [List.append_assoc pref, ← hEncSucc, Nat.sub_sub, ← List.length_append, ← hEncSucc]
       have hcntEq : cnt0 + (farCellsPref cells fAs fBs side otn mp k).length + 1 =
           cnt0 + (farCellsPref cells fAs fBs side otn mp (k + 1)).length := by
-        rw [hFsucc, List.length_append, List.length_singleton]; omega
+        rw [hFsucc, List.length_append, List.length_singleton]; wr_omega
       have hposEq : pos = pref.length +
           ((farCellsPref cells fAs fBs side otn mp (k + 1)).flatMap Cell.encode).length := by
-        rw [hpos, hEncSucc, List.length_append, List.length_append]; omega
+        rw [hpos, hEncSucc, List.length_append, List.length_append]; wr_omega
       rw [houtEq]
       sep_step
-      dsimp only [lcEmitCellCost, totItems]; rw [hck]; omega
+      dsimp only [lcEmitCellCost, totItems]; rw [hck]; wr_omega
     · have hNotOr : ¬ (side.getD (fAs.getD k 0) 0 = 1 ∨ side.getD (fBs.getD k 0) 0 = 1) := by
-        split_ifs at hcond <;> omega
+        split_ifs at hcond <;> wr_omega
       have hFsucc : farCellsPref cells fAs fBs side otn mp (k + 1) =
           farCellsPref cells fAs fBs side otn mp k := by
         rw [farCellsPref_succ, ite_eq_right hNotOr, List.append_nil]
@@ -651,7 +651,7 @@ public theorem lcEmitFarCells_meets {w : ℕ} {p : Program} {fn emitCellP : ℕ}
     sep_run
     rw [show ps.take nc = ps by simp [ps, nc], show vs.take nc = vs by simp [vs, nc],
       show es.take nc = es by simp [es, nc]]
-    dsimp only [totItems]; omega
+    dsimp only [totItems]; wr_omega
 
 /-! ## 4. `lcBuildHostRend`: assemble `Rendition.encode` of the host -/
 
@@ -724,16 +724,16 @@ public theorem lcBuildHostRend_meets {w : ℕ} {p : Program} {fn copyOffP emitHo
   sep_enter x with hcap hpM hpT hpC hpO houtW hholW hnrW hw2
   rcases x with ⟨H_map, outerF, topNodes, holeF, rest, capOut⟩
   dsimp only [lcBuildHostRendCost] at *
-  set hole : Cell := ⟨topNodes, topNodes, [], holeF⟩
-  set restEnc := rest.flatMap Cell.encode
+  wr_set hole : Cell := ⟨topNodes, topNodes, [], holeF⟩
+  wr_set restEnc := rest.flatMap Cell.encode
   have hHEnc := hostRend_encode_eq H_map outerF hole rest
   have hHoleL : hole.encode.length = 2 * topNodes.length + 4 := by
-    rw [holeCell_encode_eq]; simp; omega
+    rw [holeCell_encode_eq]; simp; wr_omega
   have hHoleL' : ({ ports := topNodes, verts := topNodes, edges := [], face := holeF } : Cell).encode.length =
       2 * topNodes.length + 4 := hHoleL
   have hHL : (lhHostRend H_map outerF hole rest).H.encode.length =
       H_map.encode.length + 2 + hole.encode.length + restEnc.length + 1 := by
-    rw [hHEnc]; simp [restEnc]; omega
+    rw [hHEnc]; simp [restEnc]; wr_omega
   sep_apply (show Assn.free pOut capOut = Assn.list pOut (List.replicate capOut 0) from rfl)
   sep_step from (H_map.encode, 0, H_map.encode.length, List.replicate capOut 0, 0)
   rw [show (List.replicate capOut 0).take 0 ++ (H_map.encode.drop 0).take H_map.encode.length ++
@@ -741,9 +741,9 @@ public theorem lcBuildHostRend_meets {w : ℕ} {p : Program} {fn copyOffP emitHo
       H_map.encode ++ List.replicate (capOut - H_map.encode.length) 0 by
     simp [List.drop_replicate]]
   sep_step
-  rw [glue_set_after H_map.encode outerF (by omega) rfl]
+  rw [glue_set_after H_map.encode outerF (by wr_omega) rfl]
   sep_step
-  rw [glue_set_after (H_map.encode ++ [outerF]) (rest.length + 1) (by omega) (by simp), Nat.sub_sub]
+  rw [glue_set_after (H_map.encode ++ [outerF]) (rest.length + 1) (by wr_omega) (by simp), Nat.sub_sub]
   sep_step from ⟨topNodes, holeF, (H_map.encode ++ [outerF]) ++ [rest.length + 1],
     capOut - (H_map.encode.length + 2)⟩
   subst hpos
@@ -751,28 +751,28 @@ public theorem lcBuildHostRend_meets {w : ℕ} {p : Program} {fn copyOffP emitHo
       restEnc.length ≤
       ((((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) ++
         List.replicate (capOut - (H_map.encode.length + 2) - hole.encode.length) 0).length := by
-    simp; omega
+    simp; wr_omega
   sep_step from (restEnc, 0, restEnc.length,
     (((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) ++
       List.replicate (capOut - (H_map.encode.length + 2) - hole.encode.length) 0,
     ((H_map.encode ++ [outerF]) ++ [rest.length + 1]).length + hole.encode.length)
   rw [List.drop_zero, List.take_length,
     glue_copy_after_of (((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) restEnc
-      (by simp; omega) rfl, Nat.sub_sub]
+      (by simp; wr_omega) rfl, Nat.sub_sub]
   have hlastLt : ((H_map.encode ++ [outerF]) ++ [rest.length + 1]).length +
       hole.encode.length + restEnc.length <
       (((((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) ++ restEnc) ++
         List.replicate (capOut - (H_map.encode.length + 2) - (hole.encode.length + restEnc.length)) 0).length := by
-    simp; omega
+    simp; wr_omega
   sep_step
   rw [glue_set_after ((((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) ++ restEnc)
-    0 (by omega) (by simp; omega), Nat.sub_sub]
+    0 (by wr_omega) (by simp; wr_omega), Nat.sub_sub]
   have hfinEq : (((((H_map.encode ++ [outerF]) ++ [rest.length + 1]) ++ hole.encode) ++ restEnc) ++
       [0]) = (lhHostRend H_map outerF hole rest).H.encode := by
     rw [hHEnc]; simp [restEnc, List.append_assoc]
   have hsubEq : capOut - (H_map.encode.length + 2) - (hole.encode.length + restEnc.length + 1) =
       capOut - (lhHostRend H_map outerF hole rest).H.encode.length := by
-    rw [hHL]; omega
+    rw [hHL]; wr_omega
   rw [hfinEq, hsubEq]
   have hretEq : (H_map.encode ++ [outerF] ++ [rest.length + 1]).length +
       hole.encode.length + restEnc.length + 1 =

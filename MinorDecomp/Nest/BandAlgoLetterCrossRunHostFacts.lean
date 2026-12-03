@@ -53,13 +53,13 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
   obtain ⟨chc⟩ := letterCrossChords_cert idx hn hs hc_room hK cc st sc rc rfc cycC
   obtain ⟨smap⟩ := letterCrossSphereMap_cert idx hn hs hc_room hK cc st sc rc rfc cycC chc
   obtain ⟨shd⟩ := letterCrossSphereHost_cert idx hn hs hc_room hK cc st sc rc rfc cycC chc smap
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
   have hPasteUnp := letterCrossSphereDet_paste_unpack idx cr rc2 rf
-  set S := lcRunHostSize idx st
-  have hS_pos : 1 ≤ S := by dsimp only [S, lcRunHostSize]; omega
+  wr_set S := lcRunHostSize idx st
+  have hS_pos : 1 ≤ S := by dsimp only [S, lcRunHostSize]; wr_omega
   -- Construct `I : LetterCrossHostInput` and `hm : LetterCrossHostMatch I cr rc2 rf sp`
   have hEnc := letterCrossEnclose_of_rail letterCrossRail idx.T idx.hR idx.arcChoice hn hs idx.hN
     hc_room _ _ _ _ _ rfc.toSetup chc.ch shd.X (shd.sph.transportIso shd.e) rfl
@@ -92,112 +92,112 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       exact hg
   }
   -- Basic size bounds in terms of `S = lcRunHostSize idx st`
-  have hS_pos : 1 ≤ S := by dsimp only [S, lcRunHostSize]; omega
-  have hMA_le : rf.M_A.F ≤ S := by dsimp only [S, lcRunHostSize, rf, rc2, cr]; omega
-  have hMR_le : rf.M_R.F ≤ S := by dsimp only [S, lcRunHostSize, rf, rc2, cr]; omega
-  have hInX_le : rc2.inX.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; omega
-  have hInY_le : rc2.inY.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; omega
-  have hInR_le : rc2.inR.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; omega
-  have hInL_le : rc2.inL.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; omega
-  have hOmG_le : cr.Ω_g.length ≤ S := by dsimp only [S, lcRunHostSize, cr]; omega
-  have hOutC_le : cr.outerCells.length ≤ S := by dsimp only [S, lcRunHostSize, cr]; omega
-  have hRectC_le : rc2.rectCells.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; omega
+  have hS_pos : 1 ≤ S := by dsimp only [S, lcRunHostSize]; wr_omega
+  have hMA_le : rf.M_A.F ≤ S := by dsimp only [S, lcRunHostSize, rf, rc2, cr]; wr_omega
+  have hMR_le : rf.M_R.F ≤ S := by dsimp only [S, lcRunHostSize, rf, rc2, cr]; wr_omega
+  have hInX_le : rc2.inX.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
+  have hInY_le : rc2.inY.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
+  have hInR_le : rc2.inR.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
+  have hInL_le : rc2.inL.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
+  have hOmG_le : cr.Ω_g.length ≤ S := by dsimp only [S, lcRunHostSize, cr]; wr_omega
+  have hOutC_le : cr.outerCells.length ≤ S := by dsimp only [S, lcRunHostSize, cr]; wr_omega
+  have hRectC_le : rc2.rectCells.length ≤ S := by dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
   have hOutFlat_le : (cr.outerCells.map Cell.ports).flatten.length +
       (cr.outerCells.map Cell.verts).flatten.length +
       (cr.outerCells.map Cell.edges).flatten.length ≤ S := by
-    dsimp only [S, lcRunHostSize, cr]; omega
+    dsimp only [S, lcRunHostSize, cr]; wr_omega
   have hRectFlat_le : (rc2.rectCells.map Cell.ports).flatten.length +
       (rc2.rectCells.map Cell.verts).flatten.length +
       (rc2.rectCells.map Cell.edges).flatten.length ≤ S := by
-    dsimp only [S, lcRunHostSize, rc2, cr]; omega
+    dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
   have hMaF : I.Ma.M.F = rf.M_A.F := congrArg (fun M : NodeMap => M.F) hm.hMa.symm
   have hMrF : I.Mr.M.F = rf.M_R.F := congrArg (fun M : NodeMap => M.F) hm.hMr.symm
   have hsMF : shd.sph.M.F = sp.A_sph.F := congrArg (fun M : NodeMap => M.F) hm.hsM.symm
   have hXb_eq : sp.Xb = [I.x1] ++ I.inX ++ [I.xR] := hm.hXb
   have hYb_cap_eq : [rc2.yR] ++ rc2.inY ++ [rc2.y1] = I.Yb := by
     rw [hm.hyR, hm.hinY, hm.hy1]; rfl
-  have hXb_le : sp.Xb.length ≤ 3 * S := by rw [hXb_eq, ← hm.hinX]; simp; omega
-  have hYb_cap_le : ([rc2.yR] ++ rc2.inY ++ [rc2.y1]).length ≤ 3 * S := by simp; omega
+  have hXb_le : sp.Xb.length ≤ 3 * S := by rw [hXb_eq, ← hm.hinX]; simp; wr_omega
+  have hYb_cap_le : ([rc2.yR] ++ rc2.inY ++ [rc2.y1]).length ≤ 3 * S := by simp; wr_omega
   have hOmC_le : sp.Ωc.length ≤ S := by
     have hfl : I.Ωa.length = I.Ma.M.faceLength I.fa := by
       have := congrArg List.length I.fa_labs
       simpa [NodeMap.faceLabs, Map.faceFlags] using this.symm
     have hle := surf_faceLength_le I.Ma.M.toMap I.fa
     have hOm : sp.Ωc.length = I.Ωa.length := hm.hΩc
-    omega
+    wr_omega
   have hLam_le : sp.Λ.length ≤ 8 * S := by
     rw [hm.hΛ, I.Ωr_eq]
     have hR : I.inR = rc2.inR := rc.hinR.symm
     have hL : I.inL = rc2.inL := rc.hinL.symm
     simp only [List.length_append, List.length_singleton, ← hm.hinX, ← hm.hinY, hR, hL]
-    omega
+    wr_omega
   have hW1_phi_le : sp.W1.Φ.length ≤ S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.W1
     have h2 : sp.W1.Φ.length = I.W1.Φ.length := by rw [hm.hW1.1, List.length_map]
-    omega
+    wr_omega
   have hW2_phi_le : sp.W2.Φ.length ≤ S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.W2
     have h2 : sp.W2.Φ.length = I.W2.Φ.length := by rw [hm.hW2.1, List.length_map]
-    omega
+    wr_omega
   have hS1_phi_le : sp.S1.Φ.length ≤ S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.S1
     have h2 : sp.S1.Φ.length = I.S1.Φ.length := by rw [hm.hS1.1, List.length_map]
-    omega
+    wr_omega
   have hS2_phi_le : sp.S2.Φ.length ≤ S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.S2
     have h2 : sp.S2.Φ.length = I.S2.Φ.length := by rw [hm.hS2.1, List.length_map]
-    omega
+    wr_omega
   have hW1_nds_le : sp.W1.nds.length ≤ 2 * S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.W1
-    rw [hm.hW1.2.1, I.W1.hlen]; omega
+    rw [hm.hW1.2.1, I.W1.hlen]; wr_omega
   have hW2_nds_le : sp.W2.nds.length ≤ 2 * S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.W2
-    rw [hm.hW2.2.1, I.W2.hlen]; omega
+    rw [hm.hW2.2.1, I.W2.hlen]; wr_omega
   have hS1_nds_le : sp.S1.nds.length ≤ 2 * S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.S1
-    rw [hm.hS1.2.1, I.S1.hlen]; omega
+    rw [hm.hS1.2.1, I.S1.hlen]; wr_omega
   have hS2_nds_le : sp.S2.nds.length ≤ 2 * S := by
     have h1 := lcRunHost_letterChord_phi_len_le I.S2
-    rw [hm.hS2.2.1, I.S2.hlen]; omega
+    rw [hm.hS2.2.1, I.S2.hlen]; wr_omega
   have hYb_le : sp.Yb.length ≤ 3 * S := by
     have hinYL : rfc.toSetup.prep.rect.inY.length = rc2.inY.length := by
       have h1 : rc2.inY = rfc.toSetup.inY' := rc.hinY
       rw [h1]; simp [LetterCrossSetup.inY']
-    rw [cycC.hYb]; simp [LetterCrossSetup.Yb, hinYL]; omega
+    rw [cycC.hYb]; simp [LetterCrossSetup.Yb, hinYL]; wr_omega
   have hinG1_le : sp.inG1.length ≤ S := by
     have h1 : sp.inG1 = I.G1 := cycC.hinG1
     have h2 := congrArg List.length I.Ωa_eq
     simp only [List.length_rotate, List.length_append, List.length_singleton, List.length_reverse] at h2
-    rw [h1, ← hm.hΩc] at *; omega
+    rw [h1, ← hm.hΩc] at *; wr_omega
   have hinG2_le : sp.inG2.length ≤ S := by
     have h1 : sp.inG2 = I.G2 := cycC.hinG2
     have h2 := congrArg List.length I.Ωa_eq
     simp only [List.length_rotate, List.length_append, List.length_singleton, List.length_reverse] at h2
-    rw [h1, ← hm.hΩc] at *; omega
+    rw [h1, ← hm.hΩc] at *; wr_omega
   have hW1_pF : sp.W1.piece.F ≤ S := by
     have hc : sp.W1.piece.F = chc.ch.W1.piece.F := by
       simpa using Fintype.card_congr chc.ψ0.toMapIso.equiv.symm
     have hle : chc.ch.W1.piece.F ≤ I.Ma.M.F :=
       lcRunHost_splitSide_F_le chc.ch.W1.hM chc.ch.W1.hχ chc.ch.W1.isCycle chc.ch.W1.side
-    omega
+    wr_omega
   have hS1_pF : sp.S1.piece.F ≤ S := by
     have hc : sp.S1.piece.F = chc.ch.S1.piece.F := by
       simpa using Fintype.card_congr chc.ψ1.toMapIso.equiv.symm
     have hle : chc.ch.S1.piece.F ≤ I.Mr.M.F :=
       lcRunHost_splitSide_F_le chc.ch.S1.hM chc.ch.S1.hχ chc.ch.S1.isCycle chc.ch.S1.side
-    omega
+    wr_omega
   have hW2_pF : sp.W2.piece.F ≤ S := by
     have hc : sp.W2.piece.F = chc.ch.W2.piece.F := by
       simpa using Fintype.card_congr chc.ψ2.toMapIso.equiv.symm
     have hle : chc.ch.W2.piece.F ≤ I.Ma.M.F :=
       lcRunHost_splitSide_F_le chc.ch.W2.hM chc.ch.W2.hχ chc.ch.W2.isCycle chc.ch.W2.side
-    omega
+    wr_omega
   have hS2_pF : sp.S2.piece.F ≤ S := by
     have hc : sp.S2.piece.F = chc.ch.S2.piece.F := by
       simpa using Fintype.card_congr chc.ψ3.toMapIso.equiv.symm
     have hle : chc.ch.S2.piece.F ≤ I.Mr.M.F :=
       lcRunHost_splitSide_F_le chc.ch.S2.hM chc.ch.S2.hχ chc.ch.S2.isCycle chc.ch.S2.side
-    omega
+    wr_omega
   rcases hPasteUnp with ⟨P1, l1, r1, P2, l2, r2, P3, l3, r3, A_sph, l4, r4,
     hP1, hP2, hP3, hP4, hAs, _, _, hSphC, _, _, _⟩
   have hSphF_le : sp.A_sph.F ≤ 250 * S := by
@@ -239,8 +239,8 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       dsimp only [sp] at ht1 ht2 ht3 ht4 hXb_le hYb_le hinG1_le hinG2_le
       dsimp only [sp] at hW1_nds_le hW2_nds_le hS1_nds_le hS2_nds_le
       change 48 + 4 * _ ≤ 240 * S
-      omega
-    omega
+      wr_omega
+    wr_omega
   have hSphCells_le : sp.sphCells.length ≤ 2 * S ∧
       (sp.sphCells.map Cell.ports).flatten.length +
       (sp.sphCells.map Cell.verts).flatten.length +
@@ -264,7 +264,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
     have h3 := lcRunHost_lhKeepFrom_size_le rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side
       (fun z => r4 (sp.S2.otn.getD z 0)) rf.chordR
     have hBothC : cr.outerCells.length + rc2.rectCells.length ≤ S := by
-      dsimp only [S, lcRunHostSize, rc2, cr]; omega
+      dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
     have hBothFlat :
         (cr.outerCells.map Cell.ports).flatten.length +
         (cr.outerCells.map Cell.verts).flatten.length +
@@ -272,42 +272,42 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
         (rc2.rectCells.map Cell.ports).flatten.length +
         (rc2.rectCells.map Cell.verts).flatten.length +
         (rc2.rectCells.map Cell.edges).flatten.length ≤ S := by
-      dsimp only [S, lcRunHostSize, rc2, cr]; omega
+      dsimp only [S, lcRunHostSize, rc2, cr]; wr_omega
     simp only [List.map_append, List.flatten_append, List.length_append, List.length_map]
-    constructor <;> omega
+    constructor <;> wr_omega
   -- Helper lemmas for `nds` endpoints
   have hW1S : sp.W1.nds.getD 0 0 = I.W1.startLab := by
     rw [hm.hW1.2.1]; unfold LetterChord.startLab
-    rw [List.getD_eq_getElem _ _ (by have := I.W1.hlen; omega), I.W1.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := I.W1.hlen; wr_omega), I.W1.hfirst]
   have hW1E : sp.W1.nds.getLastD 0 = I.W1.endLab := by
     rw [hm.hW1.2.1]; unfold LetterChord.endLab
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, I.W1.hlen,
-      show I.W1.Φ.length + 1 - 1 = I.W1.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [I.W1.hlen]; omega), Option.getD_some, I.W1.hlast]
+      show I.W1.Φ.length + 1 - 1 = I.W1.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [I.W1.hlen]; wr_omega), Option.getD_some, I.W1.hlast]
   have hW2S : sp.W2.nds.getD 0 0 = I.W2.startLab := by
     rw [hm.hW2.2.1]; unfold LetterChord.startLab
-    rw [List.getD_eq_getElem _ _ (by have := I.W2.hlen; omega), I.W2.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := I.W2.hlen; wr_omega), I.W2.hfirst]
   have hW2E : sp.W2.nds.getLastD 0 = I.W2.endLab := by
     rw [hm.hW2.2.1]; unfold LetterChord.endLab
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, I.W2.hlen,
-      show I.W2.Φ.length + 1 - 1 = I.W2.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [I.W2.hlen]; omega), Option.getD_some, I.W2.hlast]
+      show I.W2.Φ.length + 1 - 1 = I.W2.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [I.W2.hlen]; wr_omega), Option.getD_some, I.W2.hlast]
   have hS1S : sp.S1.nds.getD 0 0 = I.S1.startLab := by
     rw [hm.hS1.2.1]; unfold LetterChord.startLab
-    rw [List.getD_eq_getElem _ _ (by have := I.S1.hlen; omega), I.S1.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := I.S1.hlen; wr_omega), I.S1.hfirst]
   have hS1E : sp.S1.nds.getLastD 0 = I.S1.endLab := by
     rw [hm.hS1.2.1]; unfold LetterChord.endLab
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, I.S1.hlen,
-      show I.S1.Φ.length + 1 - 1 = I.S1.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [I.S1.hlen]; omega), Option.getD_some, I.S1.hlast]
+      show I.S1.Φ.length + 1 - 1 = I.S1.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [I.S1.hlen]; wr_omega), Option.getD_some, I.S1.hlast]
   have hS2S : sp.S2.nds.getD 0 0 = I.S2.startLab := by
     rw [hm.hS2.2.1]; unfold LetterChord.startLab
-    rw [List.getD_eq_getElem _ _ (by have := I.S2.hlen; omega), I.S2.hfirst]
+    rw [List.getD_eq_getElem _ _ (by have := I.S2.hlen; wr_omega), I.S2.hfirst]
   have hS2E : sp.S2.nds.getLastD 0 = I.S2.endLab := by
     rw [hm.hS2.2.1]; unfold LetterChord.endLab
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, I.S2.hlen,
-      show I.S2.Φ.length + 1 - 1 = I.S2.Φ.length by omega,
-      List.getElem?_eq_getElem (by rw [I.S2.hlen]; omega), Option.getD_some, I.S2.hlast]
+      show I.S2.Φ.length + 1 - 1 = I.S2.Φ.length by wr_omega,
+      List.getElem?_eq_getElem (by rw [I.S2.hlen]; wr_omega), Option.getD_some, I.S2.hlast]
   -- Host lists match `I`'s corners and sides
   have hcs_eq : ∀ cap, lcCrossHostCorners (lcRunHostListsIn idx st cap) = [I.c0, I.c1, I.c2, I.c3] := by
     intro cap
@@ -340,36 +340,36 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
     have hS1L : I.S1.nds.length ≤ 2 * S := by rw [← hm.hS1.2.1]; exact hS1_nds_le
     have hS2L : I.S2.nds.length ≤ 2 * S := by rw [← hm.hS2.2.1]; exact hS2_nds_le
     have hXlen : I.sX.length ≤ I.Xb.length := by
-      unfold LetterCrossHostInput.sX LetterCrossHostInput.Xb; simp; omega
+      unfold LetterCrossHostInput.sX LetterCrossHostInput.Xb; simp; wr_omega
     have hYlen : I.sY.length ≤ I.Yb.length := by
-      unfold LetterCrossHostInput.sY LetterCrossHostInput.Yb; simp; omega
+      unfold LetterCrossHostInput.sY LetterCrossHostInput.Yb; simp; wr_omega
     have hseg : ∀ b u v, (letterSeg b u v).length ≤ b.length := lcRunHost_bankSeg_length_le
     have hG1 : I.sG1.length ≤ I.Xb.length + I.W1.nds.length + I.Yb.length := by
       unfold LetterCrossHostInput.sG1
       have a := hseg I.Xb I.c1 I.W1.endLab
       have b := hseg I.Yb I.W1.startLab I.c2
       simp only [List.length_tail, List.length_append, List.length_dropLast, List.length_reverse]
-      omega
+      wr_omega
     have hG2 : I.sG2.length ≤ I.Yb.length + I.W2.nds.length + I.Xb.length := by
       unfold LetterCrossHostInput.sG2
       have a := hseg I.Yb I.c3 I.W2.endLab
       have b := hseg I.Xb I.W2.startLab I.c0
       simp only [List.length_tail, List.length_append, List.length_dropLast, List.length_reverse]
-      omega
+      wr_omega
     have hR : I.sR.length ≤ I.Xb.length + I.S2.nds.length + I.Yb.length := by
       unfold LetterCrossHostInput.sR
       have a := hseg I.Xb I.c1 I.S2.endLab
       have b := hseg I.Yb I.S2.startLab I.c3
       simp only [List.length_tail, List.length_append, List.length_dropLast, List.length_reverse]
-      omega
+      wr_omega
     have hL : I.sL.length ≤ I.Yb.length + I.S1.nds.length + I.Xb.length := by
       unfold LetterCrossHostInput.sL
       have a := hseg I.Yb I.c2 I.S1.endLab
       have b := hseg I.Xb I.S1.startLab I.c0
       simp only [List.length_tail, List.length_append, List.length_dropLast, List.length_reverse]
-      omega
+      wr_omega
     simp only [List.flatten_cons, List.flatten_nil, List.append_nil, List.length_append]
-    omega
+    wr_omega
   have hB_F_le : (lcRunHostB idx st).F ≤ 184 * S := by
     unfold lcRunHostB
     rw [lcRun_mkBandSkelDet_F]
@@ -378,7 +378,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       rw [hes_eq 0, hes_eq (40 * S)]
     rw [hflat_eq]
     change 24 + 4 * _ ≤ 184 * S
-    omega
+    wr_omega
   -- Vertex `< G.n` for host corners & edges
   have hNode_lt : ∀ v, (I.Ma.M.IsNode v ∨ I.Mr.M.IsNode v) → v < idx.S.graph.n := by
     rintro v (h | h)
@@ -461,7 +461,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hΓtop_le : (sp.Γ.getD (3 * idx.n + 1) []).length ≤ 250 * S := by
     rw [hΓtop_eq, List.length_map]
     have h1 := lcRunHost_isCycle_length_le (shd.sph.Γ_cyc (BandSphere.top idx.n))
-    omega
+    wr_omega
   -- `restCells` encode length and `H.encode` length
   have hRestEnc_le : ((lcRunHostRestCells idx st).flatMap Cell.encode).length ≤ 20 * S := by
     unfold lcRunHostRestCells
@@ -477,7 +477,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       (lcRunHostFarR idx st).2.1 (lcRunHostFarR idx st).2.2.1
       ((letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).2.2.getD 1 id)
     dsimp only [sp, rf, rc2, cr] at h1 h2 h3 hSphCells_le hOutC_le hRectC_le hOutFlat_le hRectFlat_le ⊢
-    omega
+    wr_omega
   have hH_eq_lh : (letterCrossHostDet cr rc2 rf sp).H =
       (lhHostRend (letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).1
         (((letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).2.2.getD 0 id)
@@ -564,7 +564,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       exact le_trans h3 (Nat.add_le_add_right (le_trans h2 (Nat.add_le_add_right h1 _)) _)
     have hmapL : (letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).1.encode.length =
         1 + 4 * (letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).1.F := by
-      simp [NodeMap.encode, Map.encode]; omega
+      simp [NodeMap.encode, Map.encode]; wr_omega
     have htopL : (lcRunHostTopNodes idx st).length = (sp.Γ.getD (3 * idx.n + 1) []).length := by
       unfold lcRunHostTopNodes lcRunHostTopNodesOf
       rw [List.length_map, hm.hsM, hΓtop_eq, lcFlagsFin_map_val, List.length_map]
@@ -574,7 +574,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       unfold lcRunHostFarR; dsimp only; rw [dite_eq_left hfr_lt]; exact lcRunHost_peelDet_F_le
     have hN_F : (lcRunHostNear idx st).1.F ≤ sp.A_sph.F := by
       unfold lcRunHostNear; dsimp only; rw [dite_eq_left hft_lt]; exact lcRunHost_peelDet_F_le
-    omega
+    wr_omega
   -- Assemble `LcRunHostFacts`
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · dsimp only [lcRunHostListsIn]
@@ -590,8 +590,8 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
     have hc3_eq : rc2.inY.getD (max (rc2.inY.idxOf (sp.W2.nds.getLastD 0))
         (rc2.inY.idxOf (sp.S2.nds.getD 0 0))) 0 = I.c3 := by
       rw [hW2E, hS2S, hm.hinY, List.getD_eq_getElem _ _ I.iY0_lt]; rfl
-    refine ⟨by rw [hm.hW1.2.1, I.W1.hlen]; omega, by rw [hm.hW2.2.1, I.W2.hlen]; omega,
-      by rw [hm.hS1.2.1, I.S1.hlen]; omega, by rw [hm.hS2.2.1, I.S2.hlen]; omega,
+    refine ⟨by rw [hm.hW1.2.1, I.W1.hlen]; wr_omega, by rw [hm.hW2.2.1, I.W2.hlen]; wr_omega,
+      by rw [hm.hS1.2.1, I.S1.hlen]; wr_omega, by rw [hm.hS2.2.1, I.S2.hlen]; wr_omega,
       by rw [hW2S, hS1S, hm.hinX]; exact I.iX0_lt,
       by rw [hW1E, hS2E, hm.hinX]; exact I.iX1_lt,
       by rw [hW2E, hS2S, hm.hinY]; exact I.iY0_lt,
@@ -669,7 +669,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       have h3 : (lcFlagsFin rf.M_A sp.W1.Φ).length ≤ sp.W1.Φ.length := List.length_filterMap_le _ _
       have h4 : (lcFlagsFin rf.M_A sp.W2.Φ).length ≤ sp.W2.Φ.length := List.length_filterMap_le _ _
       dsimp only [S, sp, rf, rc2, cr] at h1 h2 h3 h4 hOmC_le hW1_phi_le hW2_phi_le ⊢
-      omega
+      wr_omega
     · unfold lcRunHostFarA; dsimp only; rw [dite_eq_left hfa_lt]; exact lcRunHost_peelDet_F_le
     · rw [hfarA_eq]; exact hBdryA_lt
     · unfold lcRunHostFarA; dsimp only; rw [dite_eq_left hfa_lt]; exact lcRunHost_peelDet_side_len _ _ _
@@ -716,7 +716,7 @@ theorem lcRunHostFacts_of_pre (idx : Lemma107Idx) (st : LetterCrossStripOut)
       have h3 : (lcFlagsFin rf.M_R sp.S2.Φ).length ≤ sp.S2.Φ.length := List.length_filterMap_le _ _
       have h4 : (lcFlagsFin rf.M_R sp.S1.Φ).length ≤ sp.S1.Φ.length := List.length_filterMap_le _ _
       dsimp only [S, sp, rf, rc2, cr] at h1 h2 h3 h4 hLam_le hS1_phi_le hS2_phi_le ⊢
-      omega
+      wr_omega
     · unfold lcRunHostFarR; dsimp only; rw [dite_eq_left hfr_lt]; exact lcRunHost_peelDet_F_le
     · rw [hfarR_eq]; exact hBdryR_lt
     · unfold lcRunHostFarR; dsimp only; rw [dite_eq_left hfr_lt]; exact lcRunHost_peelDet_side_len _ _ _

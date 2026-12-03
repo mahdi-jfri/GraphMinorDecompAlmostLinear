@@ -62,7 +62,7 @@ private lemma meets_withCost_mono {w : ℕ} {p : Program} {f : ℕ} {α : Type} 
       rw [← Assn.credits_add]; congr 1; ring
     rw [hcr]; exact le_of_eq (by ac_rfl)
   · exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
-      have := hle x args; omega))
+      have := hle x args; wr_omega))
 
 private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     {T₁ T₂ : ℕ × ℕ → ℕ → ℕ}
@@ -71,7 +71,7 @@ private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (rootedFolioSpec w T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨d, G, X, r⟩ args => ?_⟩
-  set δ := T₂ (X.length, d) G.size - T₁ (X.length, d) G.size
+  wr_set δ := T₂ (X.length, d) G.size - T₁ (X.length, d) G.size
   have hT := hle X.length d G.size
   refine WordRAM.Tri.mono_pre
     (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ hp,
@@ -165,7 +165,7 @@ private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
       have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
         have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
         have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; omega
+        change 0 ≤ cF2 + c2; wr_omega
       have hmain : (⌜args = [d, g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ tblPtr ∧
           tblPtr + (encodeFolioTable entries).length ≤ o.value ∧
           o.value ≤ hp' + T₂ (X.length, d) G.size ∧
@@ -211,11 +211,11 @@ private lemma rootedFolioSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     refine le_trans ?_ (le_iSup _ xPtr)
     refine le_trans ?_ (le_iSup _ hp)
     have hsp : T₂ (X.length, d) G.size + r = T₁ (X.length, d) G.size + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hhp_eq : hp + T₂ (X.length, d) G.size + r = hp + T₁ (X.length, d) G.size + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hcr : $ (T₂ (X.length, d) G.size : ℤ) = $ (T₁ (X.length, d) G.size : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; omega
+      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
     rw [hsp, hhp_eq, hcr]
     exact le_of_eq (by ac_rfl)
 
@@ -226,8 +226,8 @@ private lemma rootedQuerySpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (rootedQuerySpec w T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨d, G, X, allowed, r⟩ args => ?_⟩
-  set Ntot := G.size + (encodeConcreteRows allowed).length
-  set δ := T₂ (X.length, d) Ntot - T₁ (X.length, d) Ntot
+  wr_set Ntot := G.size + (encodeConcreteRows allowed).length
+  wr_set δ := T₂ (X.length, d) Ntot - T₁ (X.length, d) Ntot
   have hT := hle X.length d Ntot
   refine WordRAM.Tri.mono_pre
     (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ alPtr, ⨆ hp,
@@ -329,7 +329,7 @@ private lemma rootedQuerySpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
       have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
         have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
         have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; omega
+        change 0 ≤ cF2 + c2; wr_omega
       have hmain : (⌜args = [d, g', xPtr', X.length, alPtr', hp'] ∧ hp' + 2 ≤ outPtr ∧
           outPtr + (rootedQueryWords res).length ≤ o.value ∧
           o.value ≤ hp' + T₂ (X.length, d) Ntot ∧
@@ -376,11 +376,11 @@ private lemma rootedQuerySpec_mono_budget {w : ℕ} {p : Program} {f : ℕ}
     refine le_trans ?_ (le_iSup _ alPtr)
     refine le_trans ?_ (le_iSup _ hp)
     have hsp : T₂ (X.length, d) Ntot + r = T₁ (X.length, d) Ntot + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hhp_eq : hp + T₂ (X.length, d) Ntot + r = hp + T₁ (X.length, d) Ntot + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hcr : $ (T₂ (X.length, d) Ntot : ℤ) = $ (T₁ (X.length, d) Ntot : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; omega
+      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
     rw [hsp, hhp_eq, hcr]
     exact le_of_eq (by ac_rfl)
 
@@ -391,7 +391,7 @@ private lemma rootedGraphSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ} {m :
     Meets w p f (rootedGraphSpec w m T₂) := by
   obtain ⟨body, hbody, htri⟩ := hm
   refine ⟨body, hbody, fun ⟨G, X, r⟩ args => ?_⟩
-  set δ := T₂ (X.length, 0) G.size - T₁ (X.length, 0) G.size
+  wr_set δ := T₂ (X.length, 0) G.size - T₁ (X.length, 0) G.size
   have hT := hle X.length G.size
   refine WordRAM.Tri.mono_pre
     (P := fun ρ => ⨆ g, ⨆ xPtr, ⨆ hp,
@@ -483,7 +483,7 @@ private lemma rootedGraphSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ} {m :
       have hgc : Assn.gc (hF2.union h2) (cF2 + c2) := by
         have h1 : 0 ≤ cF2 := (Assn.noDebt_list _ _) hF2 cF2 hFd
         have h2 : 0 ≤ c2 := by rcases hR with ⟨_, rfl⟩; exact Nat.cast_nonneg _
-        change 0 ≤ cF2 + c2; omega
+        change 0 ≤ cF2 + c2; wr_omega
       have hmain : (⌜args = [g', xPtr', X.length, hp'] ∧ hp' + 2 ≤ outPtr ∧
           outPtr + H.encode.length ≤ o.value ∧
           o.value ≤ hp' + T₂ (X.length, 0) G.size ∧
@@ -526,11 +526,11 @@ private lemma rootedGraphSpec_mono_budget {w : ℕ} {p : Program} {f : ℕ} {m :
     refine le_trans ?_ (le_iSup _ xPtr)
     refine le_trans ?_ (le_iSup _ hp)
     have hsp : T₂ (X.length, 0) G.size + r = T₁ (X.length, 0) G.size + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hhp_eq : hp + T₂ (X.length, 0) G.size + r = hp + T₁ (X.length, 0) G.size + (δ + r) := by
-      dsimp only [δ]; omega
+      dsimp only [δ]; wr_omega
     have hcr : $ (T₂ (X.length, 0) G.size : ℤ) = $ (T₁ (X.length, 0) G.size : ℤ) * $ (δ : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; omega
+      rw [← Assn.credits_add]; congr 1; dsimp only [δ]; wr_omega
     rw [hsp, hhp_eq, hcr]
     exact le_of_eq (by ac_rfl)
 
@@ -543,7 +543,7 @@ private lemma rmFullRecBudget_mono_N (f C_gf : ℕ × ℕ → ℕ) (T_eb T_tc tL
     (Nat.mul_le_mul_left (rmScale p.1) (Nat.add_le_add_right hN 1))
   have h2 := Nat.mul_le_mul_left (4 * (p.1 + 1)) h1
   have h3 := Nat.mul_le_mul_left (8 * rmScale p.1) (Nat.add_le_add_right hN 1)
-  omega
+  wr_omega
 
 private lemma almostLinear_le_cube {T : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLinear T) :
     ∃ C : ℕ × ℕ → ℕ, Computable C ∧ ∀ p N, C p ≤ N → ∀ n ≤ N, T p n ≤ (N + 2) ^ 3 := by
@@ -553,9 +553,9 @@ private lemma almostLinear_le_cube {T : ℕ × ℕ → ℕ → ℕ} (hT : Almost
   simp only [Nat.cast_one] at h1
   have hn_le_N : ((n : ℝ) + 2) ≤ (N : ℝ) + 2 := by
     have : (n : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hn
-    linarith
-  have hbase_n : (0 : ℝ) ≤ (n : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) n]
-  have hbase : (1 : ℝ) ≤ (N : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) N]
+    wr_linarith
+  have hbase_n : (0 : ℝ) ≤ (n : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) n]
+  have hbase : (1 : ℝ) ≤ (N : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) N]
   have hexp : (1 : ℝ) + 1 / ((1 : ℝ) + 1) ≤ 2 := by norm_num
   have hrpow1 : ((n : ℝ) + 2) ^ (1 + 1 / ((1 : ℝ) + 1)) ≤ ((N : ℝ) + 2) ^ (1 + 1 / ((1 : ℝ) + 1)) :=
     Real.rpow_le_rpow hbase_n hn_le_N (by norm_num)
@@ -564,7 +564,7 @@ private lemma almostLinear_le_cube {T : ℕ × ℕ → ℕ → ℕ} (hT : Almost
   have hrpow := le_trans hrpow1 hrpow2
   have hCNr : (C2 p 1 : ℝ) ≤ (N : ℝ) + 2 := by
     have : (C2 p 1 : ℝ) ≤ (N : ℝ) := Nat.cast_le.mpr hCN
-    linarith
+    wr_linarith
   have hreal : (T p n : ℝ) ≤ ((N : ℝ) + 2) ^ (3 : ℕ) := by
     have hsq : ((N : ℝ) + 2) ^ (2 : ℝ) = ((N : ℝ) + 2) * ((N : ℝ) + 2) := by
       rw [Real.rpow_two, sq]
@@ -591,7 +591,7 @@ private lemma meets_rootedFolio_of_w0 {w : ℕ} {p : Program} {f : ℕ} {body : 
   obtain ⟨_, _, _, _, _, _, _, hPure, _⟩ := hS
   have hgW : g + G.encode.length < 2 ^ w := hPure.1.2.2.2.2.1
   have hlen : G.encode.length = 2 + 2 * G.m := graph_encode_length G
-  omega
+  wr_omega
 
 private lemma meets_rootedQuery_of_w0 {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
     {T : ℕ × ℕ → ℕ → ℕ} (hw : ¬ 1 < 2 ^ w) (hbody : p.procs[f]? = some body) :
@@ -610,7 +610,7 @@ private lemma meets_rootedQuery_of_w0 {w : ℕ} {p : Program} {f : ℕ} {body : 
   obtain ⟨_, _, _, _, _, _, _, hPure, _⟩ := hS
   have hgW : g + G.encode.length < 2 ^ w := hPure.1.2.2.2.2.2.1
   have hlen : G.encode.length = 2 + 2 * G.m := graph_encode_length G
-  omega
+  wr_omega
 
 private lemma meets_rootedGraph_of_w0 {w : ℕ} {p : Program} {f : ℕ} {body : Stmt}
     {m : ℕ → ℕ} {T : ℕ × ℕ → ℕ → ℕ} (hw : ¬ 1 < 2 ^ w) (hbody : p.procs[f]? = some body) :
@@ -627,7 +627,7 @@ private lemma meets_rootedGraph_of_w0 {w : ℕ} {p : Program} {f : ℕ} {body : 
   obtain ⟨_, _, _, _, _, _, _, hPure, _⟩ := hS
   have hgW : g + G.encode.length < 2 ^ w := hPure.1.2.2.2.2.1
   have hlen : G.encode.length = 2 + 2 * G.m := graph_encode_length G
-  omega
+  wr_omega
 
 /-! ## Section 2: Unified internal module `rmInternalMod` -/
 
@@ -886,10 +886,10 @@ private lemma placed_base {w : ℕ} {prog : Program} {idx : String → ℕ}
     placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
   have hfill := fill_meets (w := w) (arrayMod_get hP_arr (n := "fill") (by simp [arrayMod]))
   have hfill17 : Meets w prog (idx "fill") ((fillSpec w).withCost fun x _ => 17 * x.1.length + 10) :=
-    meets_withCost_mono (fun x _ => by omega) hfill
+    meets_withCost_mono (fun x _ => by wr_omega) hfill
   have hcopy := copy_meets (w := w) (arrayMod_get hP_arr (n := "copy") (by simp [arrayMod]))
   have hcopy18 : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 18 * x.1.length + 12) :=
-    meets_withCost_mono (fun x _ => by omega) hcopy
+    meets_withCost_mono (fun x _ => by wr_omega) hcopy
   have hcopySlice := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (by simp [arrayMod]))
   have hpre := prefixSums_meets (w := w) (arrayMod_get hP_arr (n := "prefixSums") (by simp [arrayMod]))
   have hadj := adjBuild_meets
@@ -933,7 +933,7 @@ private lemma placed_base {w : ℕ} {prog : Program} {idx : String → ℕ}
   have hodom := gfOdomNext_meets (w := w) (hP_tbl.get (n := "gfOdomNext") (b := fun _ => gfOdomNext) (by simp [gfTablesMod]))
   have hfillPairs := gfFillPairs_meets (w := w) (hP_tbl.get (n := "gfFillPairs") (b := fun _ => gfFillPairs) (by simp [gfTablesMod]))
   have hcopySlice25 : Meets w prog (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 25 * x.2.2.2.2 + 20) :=
-    meets_withCost_mono (fun x _ => by omega) hcopySlice
+    meets_withCost_mono (fun x _ => by wr_omega) hcopySlice
   have hbuildC := gfBuildConstBuf_meets (w := w)
     (hP_tbl.get (n := "gfBuildConstBuf") (b := fun _ => gfBuildConstBuf) (by simp [gfTablesMod]))
   have hemitE := gfEmitEdgeSubsets_meets (w := w)
@@ -1479,8 +1479,8 @@ private lemma placed_full_and_query {w : ℕ} {prog : Program} {idx : String →
   have hP_q : (rmQueryMod "rm_recFull").Placed prog idx := placed_of_mem_rmInternalMods hP (by simp [rmInternalMods])
   have hmax20 := rmMax2_meets (w := w)
     (hP_rv.get (n := "rm_max2") (b := fun _ => rmMax2Prog) (by simp [rmRecValMod]))
-  have hmax25 := meets_withCost_mono (fun _ _ => by omega : ∀ _ _, 20 ≤ 25) hmax20
-  have hmax30 := meets_withCost_mono (fun _ _ => by omega : ∀ _ _, 20 ≤ 30) hmax20
+  have hmax25 := meets_withCost_mono (fun _ _ => by wr_omega : ∀ _ _, 20 ≤ 25) hmax20
+  have hmax30 := meets_withCost_mono (fun _ _ => by wr_omega : ∀ _ _, 20 ≤ 30) hmax20
   have hbuildPc := rmValBuildPiece_meets
     (hP_cv.get (n := "rm_valBuildPiece")
       (b := fun idx => rmValBuildPieceProg (idx "writeLocalIds") (idx "emitPieceGraph") (idx "rm_fillRange")) (by simp [rmCompValMod]))
@@ -1593,12 +1593,12 @@ private lemma take4_ext (tag : String) (s : String) (h : tag.toList.take 4 = ['e
     by_contra hlt
     have := congrArg List.length h
     simp [List.length_take] at this
-    omega
+    wr_omega
   rw [String.toList_append, List.take_append_of_le_length hlen, h]
 
 private lemma take8_pfx (tag : String) (s : String) (hlen : tag.toList.length = 8) :
     (tag ++ s).toList.take 8 = tag.toList := by
-  rw [String.toList_append, List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+  rw [String.toList_append, List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
 
 /-- **Lemma 14.1 (`RootedMinor`), full Word-RAM module contract:**
 assuming `RowsOrCliqueContract` (the rows-or-clique step of Lemma 14.1), `LeanContract` (`[Lean]`),
@@ -1642,7 +1642,7 @@ theorem rootedMinorContract_of_contracts
     AlmostLinear.add hT_query_al
       (AlmostLinear.comp_param (Computable.pair Computable.fst (Computable.const 0)) hT_val_al)
   have hT_full_le : ∀ a d N, T_full (a, d) N ≤ T (a, d) N := fun a d N => by
-    dsimp only [T, T_query, rmQueryBudget]; omega
+    dsimp only [T, T_query, rmQueryBudget]; wr_omega
   have hT_query_le : ∀ a d N, T_query (a, d) N ≤ T (a, d) N := fun a d N => Nat.le_add_right _ _
   have hT_val_le : ∀ a N, T_val (a, 0) N ≤ T (a, 0) N := fun a N => Nat.le_add_left _ _
   -- 4. Compile small-input threshold tester `fitsEntry` with `dSpace = 3`, `dFits = 5`
@@ -1652,7 +1652,7 @@ theorem rootedMinorContract_of_contracts
     have hmax : ∀ {g₁ g₂ : ℕ × ℕ → ℕ}, Computable g₁ → Computable g₂ →
         Computable (fun x => max (g₁ x) (g₂ x)) := by
       intro g₁ g₂ hg₁ hg₂
-      have : (fun x => max (g₁ x) (g₂ x)) = fun x => g₁ x + (g₂ x - g₁ x) := by funext x; omega
+      have : (fun x => max (g₁ x) (g₂ x)) = fun x => g₁ x + (g₂ x - g₁ x) := by funext x; wr_omega
       rw [this]; exact Primrec.nat_add.to_comp.comp hg₁ (Primrec.nat_sub.to_comp.comp hg₂ hg₁)
     exact hmax hCT_comp (hmax (hm_comp.comp Computable.fst) (hTm_comp.comp Computable.fst))
   obtain ⟨θ, T_f, hθ_comp, hTf_al, hθ_ge, modFt, fitsEntry, hFtNoRand, hFtNodup, hFtMem, hFtMeets⟩ :=
@@ -1666,7 +1666,7 @@ theorem rootedMinorContract_of_contracts
     have h3 : T_m a ≤ N := le_trans (le_max_right _ _) (le_trans (le_max_right _ _) hraw)
     have hN3 : N ≤ (N + 2) ^ 3 := by
       have : N + 2 ≤ (N + 2) ^ 3 := Nat.le_self_pow (by decide : 3 ≠ 0) (N + 2)
-      omega
+      wr_omega
     exact ⟨hCT_cube (a, d) N h1, le_trans h2 hN3, le_trans h3 hN3⟩
   -- 5. Link `rmInternalMod` + 6 collision-free prefixed external modules
   let mInt := rmInternalMod

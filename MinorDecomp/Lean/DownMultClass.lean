@@ -47,8 +47,8 @@ lemma mem_adjOf_numPairs_iff (S : HGState) (vm A : List ℕ) (n u i : ℕ) :
     simp only [List.mem_map, List.mem_filter, decide_eq_true_eq]
     constructor
     · rintro (⟨hi, s, hs, hsu⟩ | ⟨s, ⟨hs, hsu⟩, rfl⟩)
-      · exact ⟨by omega, s, hs, hsu⟩
-      · exact ⟨by omega, s, hs, hsu⟩
+      · exact ⟨by wr_omega, s, hs, hsu⟩
+      · exact ⟨by wr_omega, s, hs, hsu⟩
     · rintro ⟨hi, s, hs, hsu⟩
       rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hi | rfl
       · exact Or.inl ⟨hi, s, hs, hsu⟩
@@ -74,13 +74,13 @@ lemma NumOk.sub_one_eq_iff {S : HGState} {vm vo : List ℕ} {m : ℕ} (h : NumOk
   have hat := h.at_idx u hu
   have hmem : vo.getD u 0 ∈ vo.take m := by
     have hlen := h.le
-    rw [List.getD_eq_getElem _ _ (by omega)]
-    exact List.mem_iff_getElem.mpr ⟨u, by simp; omega, by simp⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
+    exact List.mem_iff_getElem.mpr ⟨u, by simp; wr_omega, by simp⟩
   constructor
   · intro hvu
-    exact h.inj hv hmem (by omega)
+    exact h.inj hv hmem (by wr_omega)
   · rintro rfl
-    omega
+    wr_omega
 
 /-- **The bucket of `u`.** For `u < m`, the index `i < n` lies in the bucket of `u` exactly when
 the vertex `vo[u]` is in `A[i]`. -/
@@ -112,9 +112,9 @@ lemma nodup_adjOf_numPairs {S : HGState} (hV : S.Valid) {A vm vo : List ℕ} {m 
   induction n with
   | zero => simp [numPairs, adjOf]
   | succ n ih =>
-    have hnA : n < A.length := by omega
+    have hnA : n < A.length := by wr_omega
     rw [numPairs_succ, adjOf_append, adjOf_numBlk, List.range_succ]
-    refine (ih (by omega)).append ?_
+    refine (ih (by wr_omega)).append ?_
     have he := hA _ (List.getElem_mem hnA)
     have hfacts := lsEdge_facts hV he
     rw [List.getD_eq_getElem _ _ hnA]
@@ -125,7 +125,7 @@ lemma nodup_adjOf_numPairs {S : HGState} (hV : S.Valid) {A vm vo : List ℕ} {m 
       have hv' := h.mem_take (List.getElem_mem hnA) ((hfacts.2.2.2 _).mpr ⟨s', hs', rfl⟩)
       have h1 := (h.ok.of_mem hv).2.2
       have h2 := (h.ok.of_mem hv').2.2
-      have hvv := h.ok.inj hv hv' (by omega)
+      have hvv := h.ok.inj hv hv' (by wr_omega)
       have hnd2 := ((hV.eSLL A[n] (lt_of_lt_of_le (hV.mem_edges_iff.mp he).1
         hV.edgeNext_le)).1 (hV.mem_edges_iff.mp he).2).2.2.1
       exact (List.inj_on_of_nodup_map hnd2) hs hs' hvv
@@ -269,14 +269,14 @@ theorem muCls_meets {w : ℕ} {p : Program} {f numP adjP refP fillP clrP : ℕ}
   rw [hrep]
   sep_step from ((x.L, x.S, x.A, x.vb, x.K) : HGLayout × HGState × List ℕ × List ℕ × ℕ) with
     hok hvo' hmle hverts
-  set E := numPairs x.S vm x.A x.A.length with hEdef
+  wr_set E := numPairs x.S vm x.A x.A.length with hEdef
   have hNA : NumAll x.S x.A vm vo' m := ⟨hok, hverts⟩
   have hElen : E.length = lsSumInc x.S.toHGraph x.A := by
     rw [hEdef, length_numPairs hV hA le_rfl, List.take_length]
   have hfst := numPairs_fst_lt hV hA hNA
   have hG : ∀ u < m, (adjOf E u).Nodup ∧ ∀ i ∈ adjOf E u, i < x.cb.length := fun u _ =>
     ⟨nodup_adjOf_numPairs hV hA hNA u le_rfl, fun i hi => by
-      have := ((mem_adjOf_numPairs_iff _ _ _ _ _ _).mp hi).1; omega⟩
+      have := ((mem_adjOf_numPairs_iff _ _ _ _ _ _).mp hi).1; wr_omega⟩
   have hstart : start (adjOf E) m = E.length := start_adjOf_eq hfst
   have hc : (cntP ↦ lsSumInc x.S.toHGraph x.A) = (cntP ↦ E.length) := by rw [hElen]
   sep_apply hc
@@ -287,7 +287,7 @@ theorem muCls_meets {w : ℕ} {p : Program} {f numP adjP refP fillP clrP : ℕ}
     (List.replicate (2 * (x.K - lsSumInc x.S.toHGraph x.A)) 0))
   have ht : Assn.tank h (2 * x.K + 1 + x.r) =
       Assn.tank h ((m + 1 + E.length) + (2 * x.K + 1 + x.r - (m + 1 + E.length))) := by
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply ht
   sep_step from ((m, E, 2 * x.K + 1 + x.r - (m + 1 + E.length)) : ℕ × List (ℕ × ℕ) × ℕ)
   sep_step
@@ -303,9 +303,9 @@ theorem muCls_meets {w : ℕ} {p : Program} {f numP adjP refP fillP clrP : ℕ}
     (List.replicate (2 * (x.K - lsSumInc x.S.toHGraph x.A)) 0)).symm
   sep_run
   all_goals first
-    | (intro i hi; exact hcl i (by omega))
-    | (intro i hi j hj; rw [hiff i (by omega) j (by omega)]; exact same_buckets_iff hV hA hNA hi hj)
-    | (simp only [List.length_append, length_edgeCells, List.length_replicate]; omega)
-    | (rw [hstart, adjBuildCost]; push_cast; omega)
+    | (intro i hi; exact hcl i (by wr_omega))
+    | (intro i hi j hj; rw [hiff i (by wr_omega) j (by wr_omega)]; exact same_buckets_iff hV hA hNA hi hj)
+    | (simp only [List.length_append, length_edgeCells, List.length_replicate]; wr_omega)
+    | (rw [hstart, adjBuildCost]; push_cast; wr_omega)
 
 end MinorDecomp

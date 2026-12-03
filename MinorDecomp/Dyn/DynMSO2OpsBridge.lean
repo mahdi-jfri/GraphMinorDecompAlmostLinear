@@ -73,7 +73,7 @@ theorem one_le_leanHeightLimitLin (M k n : ℕ) : 1 ≤ leanHeightLimitLin M k n
   dsimp only
   have hc : 2 ≤ max 2 (20 * leanRefinePotConst M k (leanSmallClosureC k) *
       (Nat.log 2 (leanShrinkThreshLin M k n) + 1)) := le_max_left 2 _
-  exact le_trans (by omega) (le_max_right _ _)
+  exact le_trans (by wr_omega) (le_max_right _ _)
 
 /-- Pays `K * dynDelEdgeCost M k numColors φ n` out of `dynAmortizedCost c₀ n` via
 `dynHeightLimit_le` once `4 * K * dynDelEdgeWorkFactor k numColors φ * leanDynTDConst M k ≤ c₀`. -/
@@ -85,7 +85,7 @@ theorem dynDelEdgeCost_le_dynAmortizedCost {M k numColors K c₀ : ℕ} (hM : 1 
   have hstep : K * dynDelEdgeCost M k numColors φ n ≤
       (2 * K * dynDelEdgeWorkFactor k numColors φ) * leanHeightLimitLin M k n := by
     unfold dynDelEdgeCost
-    have hhl : leanHeightLimitLin M k n + 1 ≤ 2 * leanHeightLimitLin M k n := by omega
+    have hhl : leanHeightLimitLin M k n + 1 ≤ 2 * leanHeightLimitLin M k n := by wr_omega
     calc K * (dynDelEdgeWorkFactor k numColors φ * (leanHeightLimitLin M k n + 1))
         ≤ K * (dynDelEdgeWorkFactor k numColors φ * (2 * leanHeightLimitLin M k n)) :=
           Nat.mul_le_mul_left K (Nat.mul_le_mul_left _ hhl)
@@ -105,7 +105,7 @@ theorem dynFlipColorCost_le_dynAmortizedCost {M k numColors K c₀ : ℕ} (hM : 
   have hstep : K * dynFlipColorCost M k numColors φ n ≤
       (2 * K * dynFlipColorWorkFactor k numColors φ) * leanHeightLimitLin M k n := by
     unfold dynFlipColorCost
-    have hhl : leanHeightLimitLin M k n + 1 ≤ 2 * leanHeightLimitLin M k n := by omega
+    have hhl : leanHeightLimitLin M k n + 1 ≤ 2 * leanHeightLimitLin M k n := by wr_omega
     calc K * (dynFlipColorWorkFactor k numColors φ * (leanHeightLimitLin M k n + 1))
         ≤ K * (dynFlipColorWorkFactor k numColors φ * (2 * leanHeightLimitLin M k n)) :=
           Nat.mul_le_mul_left K (Nat.mul_le_mul_left _ hhl)
@@ -124,8 +124,8 @@ private theorem dynMSO2Mid_pow_le_dynMSO2C (g : ℕ → ℕ) (Ktot : ℕ) (q : �
   have hle : e ≤ dynMSO2Mid g Ktot q := le_trans he (le_trans hb (dynMSO2Base_le_mid g Ktot q))
   calc dynMSO2Mid g Ktot q ^ e
       ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g Ktot q) :=
-        pow_le_tower2_add_two (by omega) hle
-    _ ≤ dynMSO2C g Ktot q := tower2_mono_left (by unfold dynMSO2Height; omega)
+        pow_le_tower2_add_two (by wr_omega) hle
+    _ ≤ dynMSO2C g Ktot q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
 
 private theorem witEvalCost_le_mid_pow_five {g : ℕ → ℕ} {Ktot M k numColors : ℕ}
     (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numColors) :
@@ -159,13 +159,13 @@ private theorem witEvalCost_le_mid_pow_five {g : ℕ → ℕ} {Ktot M k numColor
     have hB3 : 80 * B * (B + B * B) ≤ 80 * T * (T + T * T) := Nat.mul_le_mul hB1 hB2
     have hB4 : 700 * B * B ≤ 700 * T * T := by
       rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 700 hBB
-    omega
+    wr_omega
   have hone : 80 * T * (T + T * T) + 700 * T * T + 1800 * T + 500 * T + 2200 ≤
       100 * (T * (T * T)) := by
     have hexp : 80 * T * (T + T * T) = 80 * (T * T) + 80 * (T * (T * T)) := by ring
     have hexp2 : 700 * T * T = 700 * (T * T) := by ring
     rw [hexp, hexp2]
-    omega
+    wr_omega
   have hmain : P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) ≤
       100 * (T * (T * (T * T))) := by
     calc P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200)
@@ -174,14 +174,14 @@ private theorem witEvalCost_le_mid_pow_five {g : ℕ → ℕ} {Ktot M k numColor
   have hPQ : P * Q ≤ T * T := Nat.mul_le_mul hPT hQ
   have hrest : 100 * (P * Q) + 100 * P + 80 * B + 500 ≤ T * (T * (T * T)) := by
     have : 100 * (P * Q) ≤ 100 * (T * T) := Nat.mul_le_mul_left 100 hPQ
-    omega
+    wr_omega
   have hT5eq : T ^ 5 = T * (T * (T * (T * T))) := by ring
   calc P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) +
         100 * (P * Q) + 100 * P + 80 * B + 500
       = P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) +
-        (100 * (P * Q) + 100 * P + 80 * B + 500) := by omega
+        (100 * (P * Q) + 100 * P + 80 * B + 500) := by wr_omega
     _ ≤ 100 * (T * (T * (T * T))) + T * (T * (T * T)) := Nat.add_le_add hmain hrest
-    _ ≤ 2 * (64 * (T * (T * (T * T)))) := by omega
+    _ ≤ 2 * (64 * (T * (T * (T * T)))) := by wr_omega
     _ ≤ 2 * (T * (T * (T * (T * T)))) := Nat.mul_le_mul_left 2 hT5
     _ = 2 * T ^ 5 := by rw [hT5eq]
 
@@ -192,10 +192,10 @@ private theorem clEvalCost_le_mid_pow_eight {g : ℕ → ℕ} {Ktot M k numColor
   intro T
   obtain ⟨-, -, -, -, -, -, -, -, -, -, hScl, -, -, -, -, -, -⟩ := dynMSO2KBound_facts M k
   obtain ⟨hT64, -, hG, -, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
-  set c := leanSmallClosureC k
-  set ell := dynEllAut k
-  set Mv := clMaxVerts c ell
-  set S := clMaxStates c ell
+  wr_set c := leanSmallClosureC k
+  wr_set ell := dynEllAut k
+  wr_set Mv := clMaxVerts c ell
+  wr_set S := clMaxStates c ell
   have hSclT : dynScl k ≤ T := le_trans hScl hG
   have hST : S ≤ T := by
     have h1 : S ≤ dynScl k := by
@@ -203,16 +203,16 @@ private theorem clEvalCost_le_mid_pow_eight {g : ℕ → ℕ} {Ktot M k numColor
       have he : 1 ≤ clEntryWords c ell := clEntryWords_pos c ell
       have := Nat.le_mul_of_pos_right S he
       change S ≤ 1 + S * clEntryWords c ell
-      omega
+      wr_omega
     exact le_trans h1 hSclT
   have hMvT : Mv ≤ T := by
-    have h1 : Mv ≤ clEntryWords c ell := by unfold clEntryWords; dsimp only; omega
+    have h1 : Mv ≤ clEntryWords c ell := by unfold clEntryWords; dsimp only; wr_omega
     have h2 : clEntryWords c ell ≤ dynScl k := by
       unfold dynScl clStateRowWords
       have hs : 1 ≤ clMaxStates c ell := clMaxStates_pos c ell
       have := Nat.le_mul_of_pos_left (clEntryWords c ell) hs
       change clEntryWords c ell ≤ 1 + clMaxStates c ell * clEntryWords c ell
-      omega
+      wr_omega
     exact le_trans h1 (le_trans h2 hSclT)
   have h2pow_le_S : 2 ^ (Mv ^ 2) ≤ S := by
     unfold S clMaxStates
@@ -225,7 +225,7 @@ private theorem clEvalCost_le_mid_pow_eight {g : ℕ → ℕ} {Ktot M k numColor
     have h2 : (c + 1) ^ c ≤ (2 ^ (c + 1)) ^ c := Nat.pow_le_pow_left h1 c
     rw [← Nat.pow_mul] at h2
     have h3 : (c + 1) * c ≤ Mv ^ 2 := by
-      rw [sq]; unfold Mv clMaxVerts; exact Nat.mul_le_mul (by omega) (by omega)
+      rw [sq]; unfold Mv clMaxVerts; exact Nat.mul_le_mul (by wr_omega) (by wr_omega)
     exact le_trans h2 (le_trans (Nat.pow_le_pow_right (by decide) h3) (le_trans h2pow_le_S hST))
   have hT2 : 64 * T ≤ T * T := Nat.mul_le_mul_right T hT64
   have hT3 : 64 * (T * T) ≤ T * (T * T) := Nat.mul_le_mul_right _ hT64
@@ -244,62 +244,62 @@ private theorem clEvalCost_le_mid_pow_eight {g : ℕ → ℕ} {Ktot M k numColor
     unfold clFixBndIsoCost
     change (c + 1) ^ c * (Mv * Mv + 1) + Mv * (Mv + Mv + 1) + 1 ≤ 2 * (T * (T * T))
     have ha : (c + 1) ^ c * (Mv * Mv + 1) ≤ T * (T * T + 1) :=
-      Nat.mul_le_mul hcpowT (by omega)
-    have hb : Mv * (Mv + Mv + 1) ≤ T * (T + T + 1) := Nat.mul_le_mul hMvT (by omega)
+      Nat.mul_le_mul hcpowT (by wr_omega)
+    have hb : Mv * (Mv + Mv + 1) ≤ T * (T + T + 1) := Nat.mul_le_mul hMvT (by wr_omega)
     have he1 : T * (T * T + 1) = T * (T * T) + T := by ring
     have he2 : T * (T + T + 1) = 2 * (T * T) + T := by ring
-    omega
+    wr_omega
   have henum : clEnumSubsetsCost c ell ≤ 4 * (T * (T * (T * (T * T)))) := by
     unfold clEnumSubsetsCost
     change 2 ^ Mv * ((S + 1) * clFixBndIsoCost c ell Mv + Mv * Mv * Mv + 1) + 1 ≤ _
     have ha : (S + 1) * clFixBndIsoCost c ell Mv ≤ (T + 1) * (2 * (T * (T * T))) :=
-      Nat.mul_le_mul (by omega) hiso
+      Nat.mul_le_mul (by wr_omega) hiso
     have hb : (T + 1) * (2 * (T * (T * T))) = 2 * (T * (T * (T * T))) + 2 * (T * (T * T)) := by ring
     have hc : (S + 1) * clFixBndIsoCost c ell Mv + Mv * Mv * Mv + 1 ≤
-        3 * (T * (T * (T * T))) := by omega
+        3 * (T * (T * (T * T))) := by wr_omega
     have hd : 2 ^ Mv * ((S + 1) * clFixBndIsoCost c ell Mv + Mv * Mv * Mv + 1) ≤
         T * (3 * (T * (T * (T * T)))) := Nat.mul_le_mul h2MvT hc
     have he : T * (3 * (T * (T * (T * T)))) = 3 * (T * (T * (T * (T * T)))) := by ring
-    omega
+    wr_omega
   have hzloop : clTransZLoopCost c ell S ≤ 5 * (T * (T * (T * (T * (T * T))))) := by
     unfold clTransZLoopCost
     change S * (clEnumSubsetsCost c ell + Mv * Mv * Mv + 1) + 1 ≤ _
     have ha' : clEnumSubsetsCost c ell + Mv * Mv * Mv + 1 ≤
-        4 * (T * (T * (T * (T * T)))) + T * (T * T) + 1 := by omega
+        4 * (T * (T * (T * (T * T)))) + T * (T * T) + 1 := by wr_omega
     have hb : S * (clEnumSubsetsCost c ell + Mv * Mv * Mv + 1) ≤
         T * (4 * (T * (T * (T * (T * T)))) + T * (T * T) + 1) := Nat.mul_le_mul hST ha'
     have hc : T * (4 * (T * (T * (T * (T * T)))) + T * (T * T) + 1) =
         4 * (T * (T * (T * (T * (T * T))))) + T * (T * (T * T)) + T := by ring
-    omega
+    wr_omega
   unfold clEvalCost
   change (S + 1) * (clTransZLoopCost c ell S + Mv * (Mv + 1) + 1) ≤ T ^ 8
-  have ha : Mv * (Mv + 1) ≤ T * (T + 1) := Nat.mul_le_mul hMvT (by omega)
+  have ha : Mv * (Mv + 1) ≤ T * (T + 1) := Nat.mul_le_mul hMvT (by wr_omega)
   have ha' : T * (T + 1) = T * T + T := by ring
   have hb : clTransZLoopCost c ell S + Mv * (Mv + 1) + 1 ≤
-      6 * (T * (T * (T * (T * (T * T))))) := by omega
+      6 * (T * (T * (T * (T * (T * T))))) := by wr_omega
   have hc : (S + 1) * (clTransZLoopCost c ell S + Mv * (Mv + 1) + 1) ≤
-      (T + 1) * (6 * (T * (T * (T * (T * (T * T)))))) := Nat.mul_le_mul (by omega) hb
+      (T + 1) * (6 * (T * (T * (T * (T * (T * T)))))) := Nat.mul_le_mul (by wr_omega) hb
   have hd : (T + 1) * (6 * (T * (T * (T * (T * (T * T)))))) =
       6 * (T * (T * (T * (T * (T * (T * T)))))) + 6 * (T * (T * (T * (T * (T * T))))) := by ring
   have he : T ^ 8 = T * (T * (T * (T * (T * (T * (T * T)))))) := by ring
-  omega
+  wr_omega
 
 /-- Discharges the `c₀` hypothesis of `dynQuery_contract` directly from `dynMSO2C g Ktot`. -/
 theorem dynQueryCost_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ}
     (hg : dynMSO2KBound M k ≤ g k) (hK : K ≤ Ktot) (φ : MSO2Formula numColors) :
     K * dynQueryCost M k numColors φ 0 ≤ dynMSO2C g Ktot (k, numColors, φ.encode) := by
   obtain ⟨hT64, hKtot, -, hQ, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
-  set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
+  wr_set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
   unfold dynQueryCost
   have h1 : K * ((witnessDTA (dynEllAut k) numColors φ).numStates + 1) ≤ T * (T + 1) :=
-    Nat.mul_le_mul (le_trans hK hKtot) (by omega)
+    Nat.mul_le_mul (le_trans hK hKtot) (by wr_omega)
   have h2 : T * (T + 1) ≤ T ^ 3 := by
     have : T * (T + 1) = T * T + T := by ring
     have : T ^ 3 = T * (T * T) := by ring
     have : 64 * T ≤ T * T := Nat.mul_le_mul_right T hT64
     have : 64 * (T * T) ≤ T * (T * T) := Nat.mul_le_mul_right _ hT64
-    omega
-  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by omega)))
+    wr_omega
+  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by wr_omega)))
 
 /-- Discharges the `c₀` hypothesis of `dynFlipColor_contract` directly from `dynMSO2C g Ktot`. -/
 theorem dynFlipColorWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ}
@@ -308,7 +308,7 @@ theorem dynFlipColorWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : �
       dynMSO2C g Ktot (k, numColors, φ.encode) := by
   obtain ⟨-, -, -, -, -, -, -, -, hD, -, -, -, -, -, hℓ, -, -⟩ := dynMSO2KBound_facts M k
   obtain ⟨hT64, hKtot, hG, -, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
-  set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
+  wr_set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
   have hwit : witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates ≤
       2 * T ^ 5 := witEvalCost_le_mid_pow_five hg φ
   have hℓ5 : dynEllAut k + 6 ≤ T ^ 5 := by
@@ -317,10 +317,10 @@ theorem dynFlipColorWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : �
       rw [show T ^ 5 = T * T ^ 4 by ring]; exact Nat.mul_le_mul_right _ hT64
     have : T ≤ T ^ 4 := by
       calc T = T ^ 1 := (pow_one T).symm
-        _ ≤ T ^ 4 := Nat.pow_le_pow_right (by omega) (by omega)
-    omega
+        _ ≤ T ^ 4 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    wr_omega
   have hwf : dynFlipColorWorkFactor k numColors φ ≤ 3 * T ^ 5 := by
-    unfold dynFlipColorWorkFactor; dsimp only; omega
+    unfold dynFlipColorWorkFactor; dsimp only; wr_omega
   have h1 : 4 * K * dynFlipColorWorkFactor k numColors φ * leanDynTDConst M k ≤
       4 * T * (3 * T ^ 5) * T :=
     Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 4 (le_trans hK hKtot)) hwf)
@@ -329,8 +329,8 @@ theorem dynFlipColorWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : �
     have he1 : 4 * T * (3 * T ^ 5) * T = 12 * T ^ 7 := by ring
     have he2 : T ^ 8 = T * T ^ 7 := by ring
     rw [he1, he2]
-    exact Nat.mul_le_mul_right _ (by omega)
-  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by omega)))
+    exact Nat.mul_le_mul_right _ (by wr_omega)
+  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by wr_omega)))
 
 /-- Discharges the `c₀` hypothesis of `dynDelEdge_contract` directly from `dynMSO2C g Ktot`. -/
 theorem dynDelEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ}
@@ -339,19 +339,19 @@ theorem dynDelEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ
       dynMSO2C g Ktot (k, numColors, φ.encode) := by
   obtain ⟨-, -, -, -, -, -, -, -, hD, hB, -, -, -, -, hℓ, -, -⟩ := dynMSO2KBound_facts M k
   obtain ⟨hT64, hKtot, hG, -, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
-  set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
+  wr_set T := dynMSO2Mid g Ktot (k, numColors, φ.encode)
   have hcl : clEvalCost (leanSmallClosureC k) (dynEllAut k) ≤ T ^ 8 :=
     clEvalCost_le_mid_pow_eight hg φ
   have hwit : witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates ≤
       2 * T ^ 5 := witEvalCost_le_mid_pow_five hg φ
-  have hT58 : T ^ 5 ≤ T ^ 8 := Nat.pow_le_pow_right (by omega) (by omega)
+  have hT58 : T ^ 5 ≤ T ^ 8 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hT18 : T ≤ T ^ 8 := by
     calc T = T ^ 1 := (pow_one T).symm
-      _ ≤ T ^ 8 := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ T ^ 8 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hB8 : dynBagCap k ≤ T ^ 8 := le_trans (le_trans hB hG) hT18
   have hℓ8 : dynEllAut k ≤ T ^ 8 := le_trans (le_trans hℓ hG) hT18
   have hwf : dynDelEdgeWorkFactor k numColors φ ≤ 7 * T ^ 8 := by
-    unfold dynDelEdgeWorkFactor; dsimp only; omega
+    unfold dynDelEdgeWorkFactor; dsimp only; wr_omega
   have h1 : 4 * K * dynDelEdgeWorkFactor k numColors φ * leanDynTDConst M k ≤
       4 * T * (7 * T ^ 8) * T :=
     Nat.mul_le_mul (Nat.mul_le_mul (Nat.mul_le_mul_left 4 (le_trans hK hKtot)) hwf)
@@ -360,8 +360,8 @@ theorem dynDelEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ
     have he1 : 4 * T * (7 * T ^ 8) * T = 28 * T ^ 10 := by ring
     have he2 : T ^ 11 = T * T ^ 10 := by ring
     rw [he1, he2]
-    exact Nat.mul_le_mul_right _ (by omega)
-  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by omega)))
+    exact Nat.mul_le_mul_right _ (by wr_omega)
+  exact le_trans h1 (le_trans h2 (dynMSO2Mid_pow_le_dynMSO2C g Ktot _ (by wr_omega)))
 
 /-- Algebraic helper for pulling the five `⨆` witnesses and combined pure fact out of a `dynRep`
 precondition, matching the exact left-associated `*` shape of `dynRep` without unfolding atoms. -/
@@ -391,7 +391,7 @@ private lemma assn_credits_le_mul_gc {a b : ℕ} (h : a ≤ b) :
   rw [Assn.credits_sub (b : ℤ) (a : ℤ)]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
     have hZ := Nat.cast_le (α := ℤ).mpr h
-    linarith))
+    wr_linarith))
 
 private lemma assn_pre_query {Q : Prop} (hQ : Q) (R C₁ C₂ H S₁ S₂ G P : Assn)
     (hC : C₁ ≤ C₂ * Assn.gc) :

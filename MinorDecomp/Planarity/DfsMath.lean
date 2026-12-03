@@ -90,8 +90,8 @@ theorem edge_lt (D : DfsForest G) (hG : G.IsSimple) {e : ℕ} (he : e < G.m) :
   have hv := hG.1 _ hmem
   have hne := hG.2.1 _ hmem
   rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · exact ⟨h1 ▸ hv.1, h2 ▸ hv.2, by omega⟩
-  · exact ⟨h2 ▸ hv.2, h1 ▸ hv.1, by omega⟩
+  · exact ⟨h1 ▸ hv.1, h2 ▸ hv.2, by wr_omega⟩
+  · exact ⟨h2 ▸ hv.2, h1 ▸ hv.1, by wr_omega⟩
 
 theorem parent_height (D : DfsForest G) (hG : G.IsSimple) {u v : ℕ} (hv : v < G.n)
     (hp : IsParent D.parentEdge D.edgeSrc u v) :
@@ -108,7 +108,7 @@ theorem anc_lt_and_height (D : DfsForest G) (hG : G.IsSimple) {u v : ℕ} (hv : 
   | @tail b c _ hbc ih =>
     have ⟨hb_lt, hbh⟩ := D.parent_height hG hv hbc
     obtain ⟨hu_lt, huh, _⟩ := ih hb_lt
-    exact ⟨hu_lt, by omega, by omega⟩
+    exact ⟨hu_lt, by wr_omega, by wr_omega⟩
 
 theorem anc_height_le (D : DfsForest G) (hG : G.IsSimple) {u v : ℕ} (hv : v < G.n)
     (h : D.Anc u v) : D.height u ≤ D.height v :=
@@ -118,12 +118,12 @@ theorem anc_antisymm (D : DfsForest G) (hG : G.IsSimple) {u v : ℕ} (hu : u < G
     (h1 : D.Anc u v) (h2 : D.Anc v u) : u = v := by
   have hle1 := D.anc_height_le hG hv h1
   have hle2 := D.anc_height_le hG hu h2
-  exact (D.anc_lt_and_height hG hv h1).2.2 (by omega)
+  exact (D.anc_lt_and_height hG hv h1).2.2 (by wr_omega)
 
 theorem anc_height_lt (D : DfsForest G) (hG : G.IsSimple) {u v : ℕ} (hv : v < G.n)
     (h : D.Anc u v) (hne : u ≠ v) : D.height u < D.height v := by
   have ⟨_, hle, heq⟩ := D.anc_lt_and_height hG hv h
-  omega
+  wr_omega
 
 /-- Tree-order property: any two ancestors of `w` are comparable. -/
 theorem anc_total_of_common_desc (D : DfsForest G) (hG : G.IsSimple) {u v w : ℕ} (hw : w < G.n)
@@ -180,27 +180,27 @@ theorem height_lt_n (D : DfsForest G) (hG : G.IsSimple) {v : ℕ} (hv : v < G.n)
     have hsub : S ⊆ Finset.range G.n := fun x hx => Finset.mem_range.mpr (hS x hx).1
     have := Finset.card_le_card hsub
     rw [hcard, Finset.card_range] at this
-    omega
+    wr_omega
   intro k
   induction k with
   | zero =>
     intro u hu h0
-    exact ⟨{u}, by simp, fun x hx => by simp at hx; subst hx; exact ⟨hu, by omega⟩⟩
+    exact ⟨{u}, by simp, fun x hx => by simp at hx; subst hx; exact ⟨hu, by wr_omega⟩⟩
   | succ k ih =>
     intro u hu hk
     have hspec := D.parentEdge_spec u hu
     cases hpe : D.parentEdge u with
-    | none => rw [hpe] at hspec; omega
+    | none => rw [hpe] at hspec; wr_omega
     | some e =>
       rw [hpe] at hspec
       have hp_lt := (D.edge_lt hG hspec.1).1
-      have hp_h : D.height (D.edgeSrc e) = k := by omega
+      have hp_h : D.height (D.edgeSrc e) = k := by wr_omega
       obtain ⟨S, hcard, hS⟩ := ih (D.edgeSrc e) hp_lt hp_h
-      have hu_not : u ∉ S := fun hm => by have := (hS u hm).2; omega
+      have hu_not : u ∉ S := fun hm => by have := (hS u hm).2; wr_omega
       refine ⟨insert u S, by rw [Finset.card_insert_of_notMem hu_not, hcard], fun x hx => ?_⟩
       rcases Finset.mem_insert.mp hx with rfl | hx
       · exact ⟨hu, le_of_eq hk⟩
-      · exact ⟨(hS x hx).1, by have := (hS x hx).2; omega⟩
+      · exact ⟨(hS x hx).1, by have := (hS x hx).2; wr_omega⟩
 
 /-- The root of `v`'s DFS tree, computed by walking `height v` parent steps. -/
 def rootAux (D : DfsForest G) : ℕ → ℕ → ℕ
@@ -221,7 +221,7 @@ theorem rootAux_spec (D : DfsForest G) (hG : G.IsSimple) :
     have hspec := D.parentEdge_spec v hv
     cases hpe : D.parentEdge v with
     | none => exact ⟨hv, hpe, Relation.ReflTransGen.refl⟩
-    | some e => rw [hpe] at hspec; omega
+    | some e => rw [hpe] at hspec; wr_omega
   | k + 1, v, hv, hk => by
     simp only [rootAux]
     have hspec := D.parentEdge_spec v hv
@@ -230,7 +230,7 @@ theorem rootAux_spec (D : DfsForest G) (hG : G.IsSimple) :
     | some e =>
       rw [hpe] at hspec
       have hs_lt := (D.edge_lt hG hspec.1).1
-      obtain ⟨hr_lt, hr_none, hr_anc⟩ := D.rootAux_spec hG k (D.edgeSrc e) hs_lt (by omega)
+      obtain ⟨hr_lt, hr_none, hr_anc⟩ := D.rootAux_spec hG k (D.edgeSrc e) hs_lt (by wr_omega)
       exact ⟨hr_lt, hr_none, Relation.ReflTransGen.tail hr_anc ⟨e, hpe, rfl⟩⟩
 
 theorem root_spec (D : DfsForest G) (hG : G.IsSimple) {v : ℕ} (hv : v < G.n) :
@@ -339,7 +339,7 @@ theorem min1_eq_iff {H : ℕ} {S : Finset ℕ} {m : ℕ} :
       · rw [heq]; exact min1_le_H H S
       · exact min1_le_mem hm
     · rcases min1_mem_or_eq H S with h | h
-      · omega
+      · wr_omega
       · exact hmall _ h
 
 theorem min2_eq_iff {H : ℕ} {S : Finset ℕ} {m : ℕ} :
@@ -354,7 +354,7 @@ theorem min2_eq_iff {H : ℕ} {S : Finset ℕ} {m : ℕ} :
       · rw [heq]; exact min2_le_H H S
       · exact min2_le_of_mem_ne hm hne
     · rcases min2_mem_or_eq H S with h | ⟨h, hne⟩
-      · omega
+      · wr_omega
       · exact hmall _ h hne
 
 @[simp] theorem min1_empty (H : ℕ) : min1 H ∅ = H := by
@@ -372,7 +372,7 @@ theorem min1_filter_lt (H : ℕ) (S : Finset ℕ) :
   · exact Or.inl h
   · by_cases hlt : min1 H S < H
     · exact Or.inr (Finset.mem_filter.mpr ⟨h, hlt⟩)
-    · have := min1_le_H H S; exact Or.inl (by omega)
+    · have := min1_le_H H S; exact Or.inl (by wr_omega)
 
 theorem min2_filter_lt (H : ℕ) (S : Finset ℕ) :
     min2 H (S.filter (· < H)) = min2 H S := by
@@ -382,7 +382,7 @@ theorem min2_filter_lt (H : ℕ) (S : Finset ℕ) :
   · exact Or.inl h
   · by_cases hlt : min2 H S < H
     · exact Or.inr ⟨Finset.mem_filter.mpr ⟨h, hlt⟩, hne⟩
-    · have := min2_le_H H S; exact Or.inl (by omega)
+    · have := min2_le_H H S; exact Or.inl (by wr_omega)
 
 /-- Lowering the cap from `H'` to `H ≤ H'` clamps `min1` and `min2` with `min H`. -/
 theorem min_H_min1 {H H' : ℕ} (hHH' : H ≤ H') (S : Finset ℕ) :
@@ -393,7 +393,7 @@ theorem min_H_min1 {H H' : ℕ} (hHH' : H ≤ H') (S : Finset ℕ) :
   · rw [Nat.min_eq_left h]; exact Or.inl rfl
   · rw [Nat.min_eq_right h]
     rcases min1_mem_or_eq H' S with heq | hmem
-    · exact Or.inl (by omega)
+    · exact Or.inl (by wr_omega)
     · exact Or.inr hmem
 
 theorem min_H_min2 {H H' : ℕ} (hHH' : H ≤ H') (S : Finset ℕ) :
@@ -405,16 +405,16 @@ theorem min_H_min2 {H H' : ℕ} (hHH' : H ≤ H') (S : Finset ℕ) :
     · rw [Nat.min_eq_left h]; exact Or.inl rfl
     · rw [Nat.min_eq_right h]
       rcases min2_mem_or_eq H' S with heq | ⟨hmem, hne'⟩
-      · exact Or.inl (by omega)
+      · exact Or.inl (by wr_omega)
       · have hm1_lt : min1 H' S < H := by
-          have := min1_le_min2 H' S; omega
-        have hm1_eq : min1 H S = min1 H' S := by rw [← hm1]; omega
+          have := min1_le_min2 H' S; wr_omega
+        have hm1_eq : min1 H S = min1 H' S := by rw [← hm1]; wr_omega
         exact Or.inr ⟨hmem, by rw [hm1_eq]; exact hne'⟩
   · by_cases hxH : H ≤ x
     · exact le_trans (Nat.min_le_left _ _) hxH
-    · have hlt : x < H := by omega
+    · have hlt : x < H := by wr_omega
       have hne' : x ≠ min1 H' S := by
-        intro heq; apply hne; rw [← hm1, ← heq]; omega
+        intro heq; apply hne; rw [← hm1, ← heq]; wr_omega
       exact le_trans (Nat.min_le_right _ _) (min2_le_of_mem_ne hx hne')
 
 /-- Core algebraic identity: `mergeLowpt` computes `(min1 H, min2 H)` of a union of return sets,
@@ -440,9 +440,9 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
   · dsimp only
     symm; apply min1_eq_iff.mpr
     split_ifs with hlt hgt
-    · refine ⟨?_, by omega, fun x hx => ?_⟩
+    · refine ⟨?_, by wr_omega, fun x hx => ?_⟩
       · rcases min1_mem_or_eq H' S₂ with heq | hmem
-        · exact Or.inl (by omega)
+        · exact Or.inl (by wr_omega)
         · exact Or.inr (Finset.mem_union_right _ hmem)
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact le_trans (le_of_lt hlt) (min1_le_mem h1)
@@ -454,7 +454,7 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact min1_le_mem h1
         · exact le_trans (le_of_lt hgt) (min1_le_mem h2)
-    · have heq : min1 H S₁ = min1 H' S₂ := by omega
+    · have heq : min1 H S₁ = min1 H' S₂ := by wr_omega
       refine ⟨?_, h1_le, fun x hx => ?_⟩
       · rcases min1_mem_or_eq H S₁ with h | hmem
         · exact Or.inl h
@@ -474,7 +474,7 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
           · exact Or.inr (Finset.mem_union_left _ hmem)
         · rw [Nat.min_eq_right h]
           rcases min1_mem_or_eq H' S₂ with heq | hmem
-          · exact Or.inl (by omega)
+          · exact Or.inl (by wr_omega)
           · exact Or.inr (Finset.mem_union_right _ hmem)
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact le_trans (Nat.min_le_left _ _) (min1_le_mem h1)
@@ -488,10 +488,10 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
         · rw [Nat.min_eq_left h]
           rcases min1_mem_or_eq H S₁ with heq | hmem
           · exact Or.inl heq
-          · exact Or.inr ⟨Finset.mem_union_left _ hmem, by omega⟩
+          · exact Or.inr ⟨Finset.mem_union_left _ hmem, by wr_omega⟩
         · rw [Nat.min_eq_right h]
           rcases min2_mem_or_eq H' S₂ with heq | ⟨hmem, hne'⟩
-          · exact Or.inl (by omega)
+          · exact Or.inl (by wr_omega)
           · exact Or.inr ⟨Finset.mem_union_right _ hmem, hne'⟩
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact le_trans (Nat.min_le_left _ _) (min1_le_mem h1)
@@ -505,13 +505,13 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
           · exact Or.inr ⟨Finset.mem_union_left _ hmem, hne'⟩
         · rw [Nat.min_eq_right h]
           rcases min1_mem_or_eq H' S₂ with heq | hmem
-          · exact Or.inl (by omega)
-          · exact Or.inr ⟨Finset.mem_union_right _ hmem, by omega⟩
+          · exact Or.inl (by wr_omega)
+          · exact Or.inr ⟨Finset.mem_union_right _ hmem, by wr_omega⟩
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact le_trans (Nat.min_le_left _ _) (min2_le_of_mem_ne h1 hne)
         · exact le_trans (Nat.min_le_right _ _) (min1_le_mem h2)
-    · have heq : min1 H S₁ = min1 H' S₂ := by omega
-      rw [Nat.min_eq_left (by omega : min1 H S₁ ≤ min1 H' S₂)]
+    · have heq : min1 H S₁ = min1 H' S₂ := by wr_omega
+      rw [Nat.min_eq_left (by wr_omega : min1 H S₁ ≤ min1 H' S₂)]
       refine ⟨?_, le_trans (Nat.min_le_left _ _) h2_le, fun x hx hne => ?_⟩
       · rcases le_total (min2 H S₁) (min2 H' S₂) with h | h
         · rw [Nat.min_eq_left h]
@@ -520,7 +520,7 @@ theorem mergeLowpt_min1_min2 {H H' : ℕ} (hHH' : H ≤ H') (S₁ S₂ : Finset 
           · exact Or.inr ⟨Finset.mem_union_left _ hmem, hne'⟩
         · rw [Nat.min_eq_right h]
           rcases min2_mem_or_eq H' S₂ with h' | ⟨hmem, hne'⟩
-          · exact Or.inl (by omega)
+          · exact Or.inl (by wr_omega)
           · exact Or.inr ⟨Finset.mem_union_right _ hmem, by rw [heq]; exact hne'⟩
       · rcases Finset.mem_union.mp hx with h1 | h2
         · exact le_trans (Nat.min_le_left _ _) (min2_le_of_mem_ne h1 hne)
@@ -539,7 +539,7 @@ theorem lowpt_back (D : DfsForest G) (hG : G.IsSimple) {e : ℕ} (he : e < G.m)
     simp only [lowpt, hret]
     apply min1_eq_iff.mpr
     exact ⟨Or.inr (Finset.mem_singleton_self _), le_of_lt hlt, fun x hx => by
-      simp only [Finset.mem_singleton] at hx; omega⟩
+      simp only [Finset.mem_singleton] at hx; wr_omega⟩
   have h2 : D.lowpt2 e = D.height (D.edgeSrc e) := by
     apply min2_eq_iff.mpr
     refine ⟨Or.inl rfl, le_rfl, fun x hx hne => ?_⟩
@@ -559,7 +559,7 @@ theorem nestingDepth_lt (D : DfsForest G) (hG : G.IsSimple) {e : ℕ} (he : e < 
   have hh_lt := D.height_lt_n hG hs_lt
   have hlp := D.lowpt_le_height e
   unfold nestingDepth
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 /-- Return heights of a tree edge `e = (u, v)` equal the union of the `< height u`-filtered
 return heights of all outgoing edges from `v`. -/
@@ -604,7 +604,7 @@ theorem returnHeights_tree_eq (D : DfsForest G) (hG : G.IsSimple) {e : ℕ} (he 
       simp only [returnHeights, Finset.mem_image, returnEdges, he'_lt, he'_tree, ↓reduceIte,
         Finset.mem_filter, Finset.mem_range]
       refine ⟨b, ⟨hb_lt, hb_back, he'_anc, ?_⟩, rfl⟩
-      rw [he'_src, hhv]; omega
+      rw [he'_src, hhv]; wr_omega
   · rintro ⟨e', he'_mem, hr, hlt⟩
     obtain ⟨he'_lt, he'_src⟩ := (hes e').mp he'_mem
     simp only [returnHeights, Finset.mem_image] at hr
@@ -647,7 +647,7 @@ theorem lowpt_tree_foldl (D : DfsForest G) (hG : G.IsSimple) {e : ℕ} (he : e <
     | cons a as ih =>
       intro S hsrc
       have ha_src : D.edgeSrc a = D.edgeDst e := hsrc a (List.mem_cons_self ..)
-      have hHH' : D.height (D.edgeSrc e) ≤ D.height (D.edgeSrc a) := by rw [ha_src, hhv]; omega
+      have hHH' : D.height (D.edgeSrc e) ≤ D.height (D.edgeSrc a) := by rw [ha_src, hhv]; wr_omega
       simp only [List.foldl_cons, lowpt, lowpt2]
       rw [mergeLowpt_min1_min2 hHH' S (D.returnHeights a)]
       exact ih _ (fun e' he' => hsrc e' (List.mem_cons_of_mem _ he'))

@@ -88,14 +88,14 @@ lemma binary_tree_degree_identity {V : Type*} [Fintype V] [DecidableEq V]
   -- Partition `Finset.univ` into `leaves`, `deg1`, `deg2`.
   have hpart_disj12 : Disjoint leaves deg1 := by
     rw [Finset.disjoint_left]; intro u hu1 hu2
-    simp only [leaves, deg1, Finset.mem_filter] at hu1 hu2; omega
+    simp only [leaves, deg1, Finset.mem_filter] at hu1 hu2; wr_omega
   have hpart_disj12_3 : Disjoint (leaves ∪ deg1) deg2 := by
     rw [Finset.disjoint_left]; intro u hu1 hu2
-    simp only [leaves, deg1, deg2, Finset.mem_union, Finset.mem_filter] at hu1 hu2; omega
+    simp only [leaves, deg1, deg2, Finset.mem_union, Finset.mem_filter] at hu1 hu2; wr_omega
   have hpart_un : (leaves ∪ deg1) ∪ deg2 = Finset.univ := by
     ext u; simp only [leaves, deg1, deg2, Finset.mem_union, Finset.mem_filter, Finset.mem_univ,
       true_and, iff_true]
-    have := hbin u; omega
+    have := hbin u; wr_omega
   have hcard_sum : leaves.card + deg1.card + deg2.card = Fintype.card V := by
     rw [← Finset.card_union_of_disjoint hpart_disj12,
       ← Finset.card_union_of_disjoint hpart_disj12_3, hpart_un, Finset.card_univ]
@@ -111,8 +111,8 @@ lemma binary_tree_degree_identity {V : Type*} [Fintype V] [DecidableEq V]
       calc ∑ u ∈ deg2, (T.children u).card = ∑ _u ∈ deg2, 2 :=
             Finset.sum_congr rfl fun u hu => (Finset.mem_filter.mp hu).2
         _ = 2 * deg2.card := by simp [Nat.mul_comm]
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 /-- Constant-fraction elimination lemma for one rake-and-compress round on a finite binary rooted
 tree `T` with `m ≥ 2` nodes:
@@ -132,8 +132,8 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
       ∃ e ∈ compPairs, e.1 = u ∨ e.2 = u ∨ e.1 = v ∨ e.2 = v) :
     6 * (rakeParents.card + compPairs.card) ≥ Fintype.card V + 1 := by
   have hdeg := binary_tree_degree_identity T hbin hm
-  set leaves := Finset.univ.filter fun u : V => (T.children u).card = 0
-  set deg1 := Finset.univ.filter fun u : V => (T.children u).card = 1
+  wr_set leaves := Finset.univ.filter fun u : V => (T.children u).card = 0
+  wr_set deg1 := Finset.univ.filter fun u : V => (T.children u).card = 1
   -- Step 1: `2 * rakeParents.card ≥ leaves.card`.
   have hrake_ge : leaves.card ≤ 2 * rakeParents.card := by
     have hsub : leaves ⊆ rakeParents.biUnion (fun p => T.children p) := by
@@ -147,7 +147,7 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
             by_contra hall; push Not at hall
             have : Fintype.card V ≤ 1 := Fintype.card_le_one_iff.mpr fun a b => by
               rw [hall a, hall b]
-            omega
+            wr_omega
           obtain ⟨x, hx⟩ := hne_other
           -- Climb from `x` to root; the last step before root is a child of root!
           obtain ⟨d, hd⟩ := T.reaches_root x
@@ -182,9 +182,9 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
                 change (parentStep T.parent)^[k + 1] (T.parent z) = some T.root at hz
                 rw [hp] at hz; exact ih p hz
           cases d with
-          | zero => omega
+          | zero => wr_omega
           | succ k => exact hno k x hd
-        omega
+        wr_omega
       cases hp : T.parent c with
       | none => exact absurd (T.parent_eq_none_iff.mp hp) hne
       | some p =>
@@ -197,10 +197,10 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
   -- Step 2: Count free `deg1` nodes `freeDeg1 := deg1.filter (fun u => u ∉ rakeParents ∧ child(u) ∉ rakeParents)`.
   -- Each `u ∈ deg1 \ freeDeg1` either is in `rakeParents` or has its unique child in `rakeParents`
   -- (injective because each node has at most one parent!).
-  set freeDeg1 := deg1.filter fun u => u ∉ rakeParents ∧ ∀ v ∈ T.children u, v ∉ rakeParents
+  wr_set freeDeg1 := deg1.filter fun u => u ∉ rakeParents ∧ ∀ v ∈ T.children u, v ∉ rakeParents
   have hfree_ge : deg1.card ≤ freeDeg1.card + 2 * rakeParents.card := by
-    set bad1 := deg1.filter fun u => u ∈ rakeParents
-    set bad2 := deg1.filter fun u => ∃ v ∈ T.children u, v ∈ rakeParents
+    wr_set bad1 := deg1.filter fun u => u ∈ rakeParents
+    wr_set bad2 := deg1.filter fun u => ∃ v ∈ T.children u, v ∈ rakeParents
     have hcov : deg1 ⊆ freeDeg1 ∪ (bad1 ∪ bad2) := by
       intro u hu
       by_cases h1 : u ∈ rakeParents
@@ -232,7 +232,7 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
     have h1 := Finset.card_le_card hcov
     have h2 := Finset.card_union_le freeDeg1 (bad1 ∪ bad2)
     have h3 := Finset.card_union_le bad1 bad2
-    omega
+    wr_omega
   have hcomp_cov : freeDeg1.card ≤ 3 * compPairs.card := by
     let coverOf (e : V × V) : Finset V :=
       ({e.1, e.2} : Finset V) ∪ match T.parent e.1 with | none => ∅ | some p => {p}
@@ -240,7 +240,7 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
       dsimp only [coverOf]
       refine le_trans (Finset.card_union_le _ _) ?_
       have h12 : ({e.1, e.2} : Finset V).card ≤ 2 := Finset.card_le_two
-      cases T.parent e.1 <;> simp <;> omega
+      cases T.parent e.1 <;> simp <;> wr_omega
     have hsub : freeDeg1 ⊆ compPairs.biUnion coverOf := by
       intro u hu
       obtain ⟨hu1, hunr, hcnr⟩ := Finset.mem_filter.mp hu
@@ -267,7 +267,7 @@ theorem rc_six_mul_elim_ge {V : Type*} [Fintype V] [DecidableEq V]
       _ ≤ ∑ e ∈ compPairs, (coverOf e).card := Finset.card_biUnion_le
       _ ≤ ∑ _e ∈ compPairs, 3 := Finset.sum_le_sum fun e _ => hcard_cov e
       _ = 3 * compPairs.card := by simp [Nat.mul_comm]
-  omega
+  wr_omega
 
 /-- Pure sorted deduplicated union of two strictly increasing `List ℕ`s. -/
 def sortedUnion : List ℕ → List ℕ → List ℕ
@@ -293,7 +293,7 @@ lemma mem_sortedUnion_iff : ∀ (as bs : List ℕ) (x : ℕ),
       split_ifs with h1 h2
       · rw [List.mem_cons, mem_sortedUnion_iff as (b :: bs) x ha' hb]; simp [List.mem_cons]; tauto
       · rw [List.mem_cons, mem_sortedUnion_iff (a :: as) bs x ha hb']; simp [List.mem_cons]; tauto
-      · have hab : a = b := by omega
+      · have hab : a = b := by wr_omega
         subst hab
         rw [List.mem_cons, mem_sortedUnion_iff as bs x ha' hb']; simp [List.mem_cons]; tauto
 
@@ -320,7 +320,7 @@ lemma sortedUnion_pairwise_lt : ∀ (as bs : List ℕ),
           · exact h2
           · exact lt_trans h2 (ha1 y hya')
         · exact hb1 y hyb
-      · have hab : a = b := by omega
+      · have hab : a = b := by wr_omega
         subst hab
         rw [List.pairwise_cons]
         refine ⟨fun y hy => ?_, sortedUnion_pairwise_lt as bs ha2 hb2⟩
@@ -334,9 +334,9 @@ lemma sortedUnion_length_le : ∀ (as bs : List ℕ), (sortedUnion as bs).length
   | a :: as, b :: bs => by
       simp only [sortedUnion]
       split_ifs
-      · have := sortedUnion_length_le as (b :: bs); simp at this ⊢; omega
-      · have := sortedUnion_length_le (a :: as) bs; simp at this ⊢; omega
-      · have := sortedUnion_length_le as bs; simp at this ⊢; omega
+      · have := sortedUnion_length_le as (b :: bs); simp at this ⊢; wr_omega
+      · have := sortedUnion_length_le (a :: as) bs; simp at this ⊢; wr_omega
+      · have := sortedUnion_length_le as bs; simp at this ⊢; wr_omega
 
 lemma sortedUnion_eq_finset_union (A B : Finset ℕ) :
     sortedUnion (A.sort (· ≤ ·)) (B.sort (· ≤ ·)) = (A ∪ B).sort (· ≤ ·) := by
@@ -462,7 +462,7 @@ private lemma sortedUnion_step_lt {as bs : List ℕ} {i j : ℕ}
 private lemma sortedUnion_step_gt {as bs : List ℕ} {i j : ℕ}
     (hi : i < as.length) (hj : j < bs.length) (hgt : bs[j]'hj < as[i]'hi) :
     sortedUnion (as.drop i) (bs.drop j) = bs[j]'hj :: sortedUnion (as.drop i) (bs.drop (j + 1)) := by
-  have hnlt : ¬ as[i]'hi < bs[j]'hj := by omega
+  have hnlt : ¬ as[i]'hi < bs[j]'hj := by wr_omega
   conv_lhs => rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons hj]
   simp only [sortedUnion, hnlt, hgt, ↓reduceIte]
   rw [← List.drop_eq_getElem_cons hi]
@@ -470,8 +470,8 @@ private lemma sortedUnion_step_gt {as bs : List ℕ} {i j : ℕ}
 private lemma sortedUnion_step_eq {as bs : List ℕ} {i j : ℕ}
     (hi : i < as.length) (hj : j < bs.length) (heq : as[i]'hi = bs[j]'hj) :
     sortedUnion (as.drop i) (bs.drop j) = as[i]'hi :: sortedUnion (as.drop (i + 1)) (bs.drop (j + 1)) := by
-  have h1 : ¬ as[i]'hi < bs[j]'hj := by omega
-  have h2 : ¬ bs[j]'hj < as[i]'hi := by omega
+  have h1 : ¬ as[i]'hi < bs[j]'hj := by wr_omega
+  have h2 : ¬ bs[j]'hj < as[i]'hi := by wr_omega
   conv_lhs => rw [List.drop_eq_getElem_cons hi, List.drop_eq_getElem_cons hj]
   simp only [sortedUnion, h1, h2, ↓reduceIte]
 
@@ -487,8 +487,8 @@ private irreducible_def TdSortedUnionTailBInv (as bs : List ℕ) (j : ℕ) (acc 
 
 private lemma block_pop_one_cell {p k cap : ℕ} (hlt : k < cap) :
     Assn.block (p + k) (cap - k) = Assn.block (p + k) 1 * Assn.block (p + (k + 1)) (cap - (k + 1)) := by
-  have h1 : cap - k = 1 + (cap - (k + 1)) := by omega
-  have h2 : p + k + 1 = p + (k + 1) := by omega
+  have h1 : cap - k = 1 + (cap - (k + 1)) := by wr_omega
+  have h2 : p + k + 1 = p + (k + 1) := by wr_omega
   rw [h1, Assn.block_add, h2]
 
 private lemma block_one_eq_iSup_ptsto (p : ℕ) :
@@ -514,7 +514,7 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_apply (show Assn.block pOut cap = ⨆ initOut : List ℕ, ⌜initOut.length = cap⌝ * Assn.list pOut initOut from rfl)
   sep_words
   have hpOut_end : 0 < cap → pOut + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pOut) h)
   sep_apply (show Assn.block pOut cap = Assn.list pOut [] * Assn.block (pOut + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
   sep_step -- i := 0
@@ -543,10 +543,10 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
         simp only [sortedUnion]; split_ifs <;> simp
       have hsum : acc.length + (sortedUnion (as.drop i) (bs.drop j)).length = (sortedUnion as bs).length := by
         rw [← List.length_append, hacc_eq]
-      omega
-    have hpai_ws : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpbj_ws : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpoutk_ws : pOut + acc.length < 2 ^ ws := by have := hpOut_end (by omega); omega
+      wr_omega
+    have hpai_ws : pa + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpbj_ws : pb + j < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpoutk_ws : pOut + acc.length < 2 ^ ws := by have := hpOut_end (by wr_omega); wr_omega
     sep_step -- va := mem[pa + i]
     sep_step -- vb := mem[pb + j]
     sep_apply (block_pop_one_cell hacc_lt_cap)
@@ -560,7 +560,7 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
         Assn.block (pOut + (acc ++ [as[i]'hi_lt]).length) (cap - (acc ++ [as[i]'hi_lt]).length) from by simp)
       have hinv' : TdSortedUnionInv as bs (i + 1) j (acc ++ [as[i]'hi_lt]) := by
         rw [TdSortedUnionInv_def]
-        refine ⟨by omega, hj_le, by simp; omega, ?_⟩
+        refine ⟨by wr_omega, hj_le, by simp; wr_omega, ?_⟩
         rw [List.append_assoc, List.singleton_append, ← sortedUnion_step_lt hi_lt hj_lt hcond_1, hacc_eq]
       sep_step -- k := k + 1 (back-edge)
     · sep_step -- if vb < va
@@ -572,10 +572,10 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.block (pOut + (acc ++ [bs[j]'hj_lt]).length) (cap - (acc ++ [bs[j]'hj_lt]).length) from by simp)
         have hinv' : TdSortedUnionInv as bs i (j + 1) (acc ++ [bs[j]'hj_lt]) := by
           rw [TdSortedUnionInv_def]
-          refine ⟨hi_le, by omega, by simp; omega, ?_⟩
+          refine ⟨hi_le, by wr_omega, by simp; wr_omega, ?_⟩
           rw [List.append_assoc, List.singleton_append, ← sortedUnion_step_gt hi_lt hj_lt hcond_2, hacc_eq]
         sep_step -- k := k + 1 (back-edge)
-      · have heq : as[i]'hi_lt = bs[j]'hj_lt := by omega
+      · have heq : as[i]'hi_lt = bs[j]'hj_lt := by wr_omega
         sep_step -- mem[pOut + k] := va
         sep_step -- i := i + 1
         sep_step -- j := j + 1
@@ -585,7 +585,7 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.block (pOut + (acc ++ [as[i]'hi_lt]).length) (cap - (acc ++ [as[i]'hi_lt]).length) from by simp)
         have hinv' : TdSortedUnionInv as bs (i + 1) (j + 1) (acc ++ [as[i]'hi_lt]) := by
           rw [TdSortedUnionInv_def]
-          refine ⟨by omega, by omega, by simp; omega, ?_⟩
+          refine ⟨by wr_omega, by wr_omega, by simp; wr_omega, ?_⟩
           rw [List.append_assoc, List.singleton_append, ← sortedUnion_step_eq hi_lt hj_lt heq, hacc_eq]
         sep_step -- k := k + 1 (back-edge)
   · -- After Loop 1: `i = as.length ∨ j = bs.length`
@@ -595,8 +595,8 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
       by_cases hi : i < as.length
       · by_cases hj : j < bs.length
         · simp [hi, hj] at hcond
-        · right; omega
-      · left; omega
+        · right; wr_omega
+      · left; wr_omega
     -- Loop 2: drain remaining `as`
     sep_while (fun st : ℕ × List ℕ × ℕ =>
       (⟨[pa, as.length, pb, bs.length, pOut, st.1, j, st.2.1.length, st.2.2, vb0],
@@ -609,14 +609,14 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
       with ⟨i2, acc2, va2⟩
     · rw [TdSortedUnionInv_def] at hinv
       rcases hinv with ⟨hi2_le, hj_le2, hacc2_le, heq2⟩
-      have hi2_lt : i2 < as.length := by omega
+      have hi2_lt : i2 < as.length := by wr_omega
       have hj_eq : j = bs.length := by
         rcases hinv_1 with h1 | h2
-        · omega
+        · wr_omega
         · exact h2
-      have hacc2_lt : acc2.length < cap := by omega
-      have hpai_ws : pa + i2 < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-      have hpoutk_ws : pOut + acc2.length < 2 ^ ws := by have := hpOut_end (by omega); omega
+      have hacc2_lt : acc2.length < cap := by wr_omega
+      have hpai_ws : pa + i2 < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hpoutk_ws : pOut + acc2.length < 2 ^ ws := by have := hpOut_end (by wr_omega); wr_omega
       sep_step -- va := mem[pa + i]
       sep_apply (block_pop_one_cell hacc2_lt)
       sep_apply (block_one_eq_iSup_ptsto (pOut + acc2.length))
@@ -628,13 +628,13 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
         Assn.block (pOut + (acc2 ++ [as[i2]'hi2_lt]).length) (cap - (acc2 ++ [as[i2]'hi2_lt]).length) from by simp)
       have hinv2' : TdSortedUnionInv as bs (i2 + 1) j (acc2 ++ [as[i2]'hi2_lt]) := by
         rw [TdSortedUnionInv_def]
-        refine ⟨by omega, hj_le2, by simp; omega, ?_⟩
+        refine ⟨by wr_omega, hj_le2, by simp; wr_omega, ?_⟩
         rw [hj_eq, List.drop_length, sortedUnion_nil_right] at heq2 ⊢
         rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hi2_lt, heq2]
       sep_step -- k := k + 1 (back-edge)
     · rw [TdSortedUnionInv_def] at hinv
       rcases hinv with ⟨hi2_le, hj_le2, hacc2_le, heq2⟩
-      have hi2_eq : i2 = as.length := by omega
+      have hi2_eq : i2 = as.length := by wr_omega
       -- Loop 3: drain remaining `bs`
       sep_while (fun st : ℕ × List ℕ × ℕ =>
         (⟨[pa, as.length, pb, bs.length, pOut, i2, st.1, st.2.1.length, va2, st.2.2],
@@ -647,10 +647,10 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
         with ⟨j3, acc3, vb3⟩
       · rw [TdSortedUnionTailBInv_def] at hinv
         rcases hinv with ⟨hj3_le, hlen3, heq3⟩
-        have hj3_lt : j3 < bs.length := by omega
-        have hacc3_lt : acc3.length < cap := by omega
-        have hpbj_ws : pb + j3 < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-        have hpoutk_ws : pOut + acc3.length < 2 ^ ws := by have := hpOut_end (by omega); omega
+        have hj3_lt : j3 < bs.length := by wr_omega
+        have hacc3_lt : acc3.length < cap := by wr_omega
+        have hpbj_ws : pb + j3 < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+        have hpoutk_ws : pOut + acc3.length < 2 ^ ws := by have := hpOut_end (by wr_omega); wr_omega
         sep_step -- vb := mem[pb + j]
         sep_apply (block_pop_one_cell hacc3_lt)
         sep_apply (block_one_eq_iSup_ptsto (pOut + acc3.length))
@@ -662,19 +662,19 @@ theorem tdSortedUnion2_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.block (pOut + (acc3 ++ [bs[j3]'hj3_lt]).length) (cap - (acc3 ++ [bs[j3]'hj3_lt]).length) from by simp)
         have hinv3' : TdSortedUnionTailBInv as bs (j3 + 1) (acc3 ++ [bs[j3]'hj3_lt]) := by
           rw [TdSortedUnionTailBInv_def]
-          refine ⟨by omega, by simp; omega, ?_⟩
+          refine ⟨by wr_omega, by simp; wr_omega, ?_⟩
           rw [List.append_assoc, List.singleton_append, ← List.drop_eq_getElem_cons hj3_lt, heq3]
         sep_step -- k := k + 1 (back-edge)
       · rw [TdSortedUnionTailBInv_def] at hinv
         rcases hinv with ⟨hj3_le, _, heq3⟩
-        have hj3_eq : j3 = bs.length := by omega
+        have hj3_eq : j3 = bs.length := by wr_omega
         rw [hj3_eq, List.drop_length, List.append_nil] at heq3
         subst heq3
         sep_step -- return k
       · rw [TdSortedUnionTailBInv_def]
-        refine ⟨hj_le2, by omega, ?_⟩
+        refine ⟨hj_le2, by wr_omega, ?_⟩
         rwa [hi2_eq, List.drop_length, sortedUnion_nil_left] at heq2
-  · split_ifs <;> omega
+  · split_ifs <;> wr_omega
 
 /-- Merges three strictly increasing sorted arrays `pa[0..la)`, `pb[0..lb)`, `pc[0..lc)` into
 `pOut` using scratch buffer `pTmp` of size `la + lb` (`O(la + lb + lc + 1)`). -/
@@ -844,10 +844,10 @@ theorem rcUniqueChild_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · sep_step -- if ru == m
     · have hv : lu = rcUniqueChildVal lu ru m := by simp [rcUniqueChildVal, hcond, hcond_1]
       sep_step -- return lu
-    · have hv : m = rcUniqueChildVal lu ru m := by simp [rcUniqueChildVal, hcond, hcond_1]; omega
+    · have hv : m = rcUniqueChildVal lu ru m := by simp [rcUniqueChildVal, hcond, hcond_1]; wr_omega
       sep_step -- skip
       sep_step -- return m
-  · have hlu_eq : lu = m := by omega
+  · have hlu_eq : lu = m := by wr_omega
     sep_step -- if ru < m
     · have hv : ru = rcUniqueChildVal lu ru m := by simp [rcUniqueChildVal, hlu_eq, hcond_1]
       sep_step -- return ru
@@ -915,8 +915,8 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((rcPassRakeSpec ws).withCost fun d _ => 85 * d.alive + 30) := by
   sep_enter d with halive hplen hllen hrlen hact hpar hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     (⟨[pPar, pLeft, pRight, pAct, d.alive, d.m, pRole, pPartner,
@@ -930,27 +930,27 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (fun st => d.alive - st.1)
     from (0, 0, 0, 0, 0, 0)
     with ⟨i, u0, lu0, ru0, pu0, rp0⟩
-  · have hi_lt : i < d.alive := by omega
-    have hi_act : i < d.active.length := by omega
-    set u := d.active.getD i d.m
+  · have hi_lt : i < d.alive := by wr_omega
+    have hi_act : i < d.active.length := by wr_omega
+    wr_set u := d.active.getD i d.m
     have hu_get : d.active[i]'hi_act = u := by simp [u, hi_act]
     have hu_lt : u < d.m := hact i hi_lt
-    have hm_pos : 0 < d.m := by omega
+    have hm_pos : 0 < d.m := by wr_omega
     have hrep0_len : (List.replicate d.m 0).length = d.m := List.length_replicate
     have hrepm_len : (List.replicate d.m d.m).length = d.m := List.length_replicate
     have hrole_len := (rcRakeStep_length d.m d.cPar d.cLeft d.cRight d.active i).1
     have hpart_len := (rcRakeStep_length d.m d.cPar d.cLeft d.cRight d.active i).2
-    have hact_ws : pAct + i < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-    have hl_ws : pLeft + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hr_ws : pRight + u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-    have hp_ws : pPar + u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hru_ws : pRole + u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-    set lu := d.cLeft.getD u d.m
-    set ru := d.cRight.getD u d.m
-    set pu := d.cPar.getD u d.m
-    have hlu_get : d.cLeft[u]'(by omega) = lu := by simp [lu, show u < d.cLeft.length by omega]
-    have hru_get : d.cRight[u]'(by omega) = ru := by simp [ru, show u < d.cRight.length by omega]
-    have hpu_get : d.cPar[u]'(by omega) = pu := by simp [pu, show u < d.cPar.length by omega]
+    have hact_ws : pAct + i < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hl_ws : pLeft + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hr_ws : pRight + u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hp_ws : pPar + u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hru_ws : pRole + u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    wr_set lu := d.cLeft.getD u d.m
+    wr_set ru := d.cRight.getD u d.m
+    wr_set pu := d.cPar.getD u d.m
+    have hlu_get : d.cLeft[u]'(by wr_omega) = lu := by simp [lu, show u < d.cLeft.length by wr_omega]
+    have hru_get : d.cRight[u]'(by wr_omega) = ru := by simp [ru, show u < d.cRight.length by wr_omega]
+    have hpu_get : d.cPar[u]'(by wr_omega) = pu := by simp [pu, show u < d.cPar.length by wr_omega]
     sep_step -- u := mem[pAct + i]
     try subst u_1
     sep_step -- lu := mem[pLeft + u]
@@ -965,13 +965,13 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rw [← hlu_get, ← hru_get, ← hpu_get]
         refine ⟨?_, ?_, ?_⟩ <;> (by_contra h; simp [h] at hcond_1)
       have hpu_lt : pu < d.m := hc_all.2.2
-      have hpu_eq' : d.cPar[d.active[i]'hi_act]'(by omega) = pu := by simpa [hu_get] using hpu_get
-      have hrp_ws : pRole + pu < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-      have hpp_ws : pPartner + pu < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
-      set rcur := (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active i).1
-      set pcur := (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active i).2
-      have hpu_rcur : d.cPar[d.active[i]'hi_act]'(by omega) < rcur.length := by rw [hpu_eq', hrole_len]; exact hpu_lt
-      have hrp_get : rcur[pu]'(by omega) = rcur.getD pu 0 := by simp [List.getD, show pu < rcur.length by omega]
+      have hpu_eq' : d.cPar[d.active[i]'hi_act]'(by wr_omega) = pu := by simpa [hu_get] using hpu_get
+      have hrp_ws : pRole + pu < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      have hpp_ws : pPartner + pu < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+      wr_set rcur := (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active i).1
+      wr_set pcur := (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active i).2
+      have hpu_rcur : d.cPar[d.active[i]'hi_act]'(by wr_omega) < rcur.length := by rw [hpu_eq', hrole_len]; exact hpu_lt
+      have hrp_get : rcur[pu]'(by wr_omega) = rcur.getD pu 0 := by simp [List.getD, show pu < rcur.length by wr_omega]
       sep_step -- seq_assoc
       sep_step -- rp := mem[pRole + pu]
       try subst rp
@@ -986,10 +986,10 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
         have hstep_eq : rcRakeStep d.m d.cPar d.cLeft d.cRight d.active (i + 1) =
             ((rcur.set pu 2).set u 1, pcur.set pu u) := by
           dsimp only [rcRakeStep]; simp only [u, lu, ru, pu, rcur, pcur, hc_all, and_self, hrp0, ↓reduceIte]
-        sep_apply (show Assn.list pRole ((rcur.set (d.cPar[d.active[i]'hi_act]'(by omega)) 2).set (d.active[i]'hi_act) 1) =
+        sep_apply (show Assn.list pRole ((rcur.set (d.cPar[d.active[i]'hi_act]'(by wr_omega)) 2).set (d.active[i]'hi_act) 1) =
           Assn.list pRole (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active (i + 1)).1 from by
           simp only [hstep_eq, hu_get, hpu_get])
-        sep_apply (show Assn.list pPartner (pcur.set (d.cPar[d.active[i]'hi_act]'(by omega)) (d.active[i]'hi_act)) =
+        sep_apply (show Assn.list pPartner (pcur.set (d.cPar[d.active[i]'hi_act]'(by wr_omega)) (d.active[i]'hi_act)) =
           Assn.list pPartner (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active (i + 1)).2 from by
           simp only [hstep_eq, hu_get, hpu_get])
         sep_step -- i := i + 1
@@ -1006,9 +1006,9 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
     · simp only [hu_get] at hcond_1
       have hnc : ¬ (lu = d.m ∧ ru = d.m ∧ pu < d.m) := by
         intro hc
-        have h1 : d.cLeft[u]'(by omega) = d.m := hlu_get.trans hc.1
-        have h2 : d.cRight[u]'(by omega) = d.m := hru_get.trans hc.2.1
-        have h3 : d.cPar[u]'(by omega) < d.m := hpu_get.symm ▸ hc.2.2
+        have h1 : d.cLeft[u]'(by wr_omega) = d.m := hlu_get.trans hc.1
+        have h2 : d.cRight[u]'(by wr_omega) = d.m := hru_get.trans hc.2.1
+        have h3 : d.cPar[u]'(by wr_omega) < d.m := hpu_get.symm ▸ hc.2.2
         simp [h1, h2, h3] at hcond_1
       sep_step -- skip
       have hstep_eq : rcRakeStep d.m d.cPar d.cLeft d.cRight d.active (i + 1) =
@@ -1019,9 +1019,9 @@ theorem rcPassRake_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_apply (show Assn.list pPartner (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active i).2 =
         Assn.list pPartner (rcRakeStep d.m d.cPar d.cLeft d.cRight d.active (i + 1)).2 from by rw [hstep_eq])
       sep_step -- i := i + 1
-    · split_ifs <;> omega
-    · split_ifs <;> omega
-  · have hi_eq : i = d.alive := by omega
+    · split_ifs <;> wr_omega
+    · split_ifs <;> wr_omega
+  · have hi_eq : i = d.alive := by wr_omega
     subst hi_eq
     sep_step -- return 0
 
@@ -1060,8 +1060,8 @@ theorem rcPassCompress_meets {ws : ℕ} {prog : Program} {f ucP : ℕ} {Tuc : �
     Meets ws prog f ((rcPassCompressSpec ws).withCost fun d _ => d.alive * (Tuc + 90) + 30) := by
   sep_enter d with halive hllen hrlen hrl0 hpl0 hact hch hws
   sep_words
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have h4_ws : 4 < 2 ^ ws := by omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have h4_ws : 4 < 2 ^ ws := by wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ =>
     (⟨[pLeft, pRight, pAct, d.alive, d.m, pRole, pPartner,
@@ -1074,33 +1074,33 @@ theorem rcPassCompress_meets {ws : ℕ} {prog : Program} {f ucP : ℕ} {Tuc : �
     (fun st => d.alive - st.1)
     from (0, 0, 0, 0, 0, 0, 0)
     with ⟨i, u0, ru00, lu0, ru0, v0, rv0⟩
-  · have hi_lt : i < d.alive := by omega
-    have hi_act : i < d.active.length := by omega
-    set u := d.active.getD i d.m
+  · have hi_lt : i < d.alive := by wr_omega
+    have hi_act : i < d.active.length := by wr_omega
+    wr_set u := d.active.getD i d.m
     have hu_get : d.active[i]'hi_act = u := by simp [u, hi_act]
     have hu_lt : u < d.m := hact i hi_lt
-    have hm_pos : 0 < d.m := by omega
-    set rcur := (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 i).1
-    set pcur := (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 i).2
+    have hm_pos : 0 < d.m := by wr_omega
+    wr_set rcur := (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 i).1
+    wr_set pcur := (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 i).2
     have hrole_len : rcur.length = d.m := (rcCompressStep_length d.m d.cLeft d.cRight d.active d.role0 d.partner0 hrl0 hpl0 i).1
     have hpart_len : pcur.length = d.m := (rcCompressStep_length d.m d.cLeft d.cRight d.active d.role0 d.partner0 hrl0 hpl0 i).2
-    have hact_ws : pAct + i < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-    have hl_ws : pLeft + u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hr_ws : pRight + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hru_ws : pRole + u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpu_ws : pPartner + u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-    have hru0_get : rcur[u]'(by omega) = rcur.getD u 0 := by simp [List.getD, show u < rcur.length by omega]
-    have h1_ws : 1 < 2 ^ ws := by omega
+    have hact_ws : pAct + i < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hl_ws : pLeft + u < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hr_ws : pRight + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hru_ws : pRole + u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpu_ws : pPartner + u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hru0_get : rcur[u]'(by wr_omega) = rcur.getD u 0 := by simp [List.getD, show u < rcur.length by wr_omega]
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
     sep_step -- u := mem[pAct + i]
     try subst u_1
     sep_step -- ru0 := mem[pRole + u]
     try subst ru0_1
     sep_step -- if ru0 == 0
     · have hru0_eq : rcur.getD u 0 = 0 := by rw [← hru0_get]; simpa [hu_get] using hcond_1
-      set lu := d.cLeft.getD u d.m
-      set ru := d.cRight.getD u d.m
-      have hlu_get : d.cLeft[u]'(by omega) = lu := by simp [lu, show u < d.cLeft.length by omega]
-      have hru_get : d.cRight[u]'(by omega) = ru := by simp [ru, show u < d.cRight.length by omega]
+      wr_set lu := d.cLeft.getD u d.m
+      wr_set ru := d.cRight.getD u d.m
+      have hlu_get : d.cLeft[u]'(by wr_omega) = lu := by simp [lu, show u < d.cLeft.length by wr_omega]
+      have hru_get : d.cRight[u]'(by wr_omega) = ru := by simp [ru, show u < d.cRight.length by wr_omega]
       have hlu_le : lu ≤ d.m := (hch u hu_lt).1
       have hru_le : ru ≤ d.m := (hch u hu_lt).2
       sep_step -- seq_assoc
@@ -1111,12 +1111,12 @@ theorem rcPassCompress_meets {ws : ℕ} {prog : Program} {f ucP : ℕ} {Tuc : �
       try subst ru_1
       sep_step -- seq_assoc
       sep_step from (lu, ru, d.m)
-      set v := rcUniqueChildVal lu ru d.m
+      wr_set v := rcUniqueChildVal lu ru d.m
       subst hv
       sep_step -- if v < m
       · have hv_lt : v < d.m := hcond_2
-        have hrv_ws : pRole + v < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-        have hrv_get : rcur[v]'(by omega) = rcur.getD v 0 := by simp [List.getD, show v < rcur.length by omega]
+        have hrv_ws : pRole + v < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+        have hrv_get : rcur[v]'(by wr_omega) = rcur.getD v 0 := by simp [List.getD, show v < rcur.length by wr_omega]
         sep_step -- seq_assoc
         sep_step -- rv := mem[pRole + v]
         sep_step -- if rv == 0
@@ -1151,7 +1151,7 @@ theorem rcPassCompress_meets {ws : ℕ} {prog : Program} {f ucP : ℕ} {Tuc : �
           sep_apply (show Assn.list pPartner pcur =
             Assn.list pPartner (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 (i + 1)).2 from by rw [hstep_eq])
           sep_step -- i := i + 1
-      · have hv_nlt : ¬ v < d.m := by omega
+      · have hv_nlt : ¬ v < d.m := by wr_omega
         sep_step -- skip
         have hstep_eq : rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 (i + 1) = (rcur, pcur) := by
           change (if rcur.getD u 0 = 0 then
@@ -1173,7 +1173,7 @@ theorem rcPassCompress_meets {ws : ℕ} {prog : Program} {f ucP : ℕ} {Tuc : �
       sep_apply (show Assn.list pPartner pcur =
         Assn.list pPartner (rcCompressStep d.m d.cLeft d.cRight d.active d.role0 d.partner0 (i + 1)).2 from by rw [hstep_eq])
       sep_step -- i := i + 1
-  · have hi_eq : i = d.alive := by omega
+  · have hi_eq : i = d.alive := by wr_omega
     subst hi_eq
     sep_step -- return 0
 

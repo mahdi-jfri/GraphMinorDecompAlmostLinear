@@ -176,7 +176,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     intro x hx hA hL
     have hc := hP2.rel.copied x hx hA hL; rw [hS1_nn] at hc
     have hlt := countIntNodes_lt_of_int I.St hx ⟨hA, hL⟩
-    exact ⟨by rw [hc.1, hS2_capN]; omega, by rw [hc.1]; exact hc.2.2.2.2.2.2⟩
+    exact ⟨by rw [hc.1, hS2_capN]; wr_omega, by rw [hc.1]; exact hc.2.2.2.2.2.2⟩
   have hnm_inj : ∀ x₁ < I.St.nodeNext, ∀ x₂ < I.St.nodeNext,
       I.St.nActive.getD x₁ 0 = 1 → I.St.nIsLeaf.getD x₁ 0 = 0 →
       I.St.nActive.getD x₂ 0 = 1 → I.St.nIsLeaf.getD x₂ 0 = 0 →
@@ -185,7 +185,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     have hc1 := (hP2.rel.copied x₁ hx₁ hA₁ hL₁).1
     have hc2 := (hP2.rel.copied x₂ hx₂ hA₂ hL₂).1
     dsimp only at hc1 hc2
-    exact countIntNodes_inj hA₁ hL₁ hA₂ hL₂ (by omega)
+    exact countIntNodes_inj hA₁ hL₁ hA₂ hL₂ (by wr_omega)
   -- Phase 3: `x := copyIntEdgesP(sbdDescP, stDescP, nodeMapP, vOff)`
   have p3a : I.St.nodeNext ≤ nodeMap'.length := by rw [hnm'_len]; exact hnmL
   have p3b : ∀ te < I.St.teNext, isIntTE I.St te →
@@ -220,22 +220,22 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
       rw [hS2_hg]
       exact lt_of_lt_of_le (hV.arena_verts_lt _
         (hV.arena_edge_of_half ⟨I.t, ht_cap, ht_act⟩ ht_deg h1 hh1).1 _ hve).1 hV.vNext_le
-    · rw [hS2_hg]; have := (hVt.arena_verts_lt _ ha0 lv hlv).1; omega
-    · rw [hS2_hg]; have := (hVt.arena_verts_lt _ ha1 lv hlv).1; omega
+    · rw [hS2_hg]; have := (hVt.arena_verts_lt _ ha0 lv hlv).1; wr_omega
+    · rw [hS2_hg]; have := (hVt.arena_verts_lt _ ha1 lv hlv).1; wr_omega
   have p3c : S2.teNext + countIntEdges I.St I.St.teNext ≤ S2.capTE := by
     rw [hS2_te, hS2_capTE]; exact hteCap
   have p3d : S2.adhNext + sumIntEdgeAdh I.St I.St.teNext ≤ S2.capA := by
     rw [hS2_adh, hS2_capA]; exact hadhCap
   have p3e : S2.hg.edgeNext + 2 * countIntEdges I.St I.St.teNext ≤ S2.hg.capE := by
-    rw [hS2_hg]; omega
+    rw [hS2_hg]; wr_omega
   have p3f : S2.hg.incNext + 2 * sumIntEdgeAdh I.St I.St.teNext ≤ S2.hg.capI := by
-    rw [hS2_hg]; omega
+    rw [hS2_hg]; wr_omega
   have p3g : S2.hg.numEdges + 2 * countIntEdges I.St I.St.teNext < 2 ^ w := by
-    rw [hS2_hg]; omega
+    rw [hS2_hg]; wr_omega
   have p3h : S2.hg.totalInc + 2 * sumIntEdgeAdh I.St I.St.teNext < 2 ^ w := by
-    rw [hS2_hg]; omega
+    rw [hS2_hg]; wr_omega
   have p3i : ∀ lv < S2.hg.capV, S2.hg.vDeg.getD lv 0 + 2 * countIntEdges I.St I.St.teNext < 2 ^ w := by
-    intro lv hlv; rw [hS2_hg] at hlv ⊢; have := hvDegW lv hlv; omega
+    intro lv hlv; rw [hS2_hg] at hlv ⊢; have := hvDegW lv hlv; wr_omega
   have p3j : 2 * (S2.teNext + countIntEdges I.St I.St.teNext) < 2 ^ w := by
     rw [hS2_te]; exact h2teW
   have p3k : nmP + nodeMap'.length < 2 ^ w := by rw [hnm'_len]; exact hnmP
@@ -245,7 +245,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
   clear p3a p3b p3c p3d p3e p3f p3g p3h p3i p3j p3k p3l
   have hP3 : CopyIntEdgesRel I3 I.St.teNext S' := by assumption
   have hAdS3 : I.L.AddrsOk S' w := by assumption
-  set S3 := S'
+  wr_set S3 := S'
   classical
   let initSlots : ℕ → List ℕ := fun x =>
     if h : x < I.St.nodeNext ∧ I.St.nActive.getD x 0 = 1 ∧ I.St.nIsLeaf.getD x 0 = 0 then
@@ -294,17 +294,17 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     obtain ⟨te₁, _, hi₁, hd₁⟩ := (hinit_iff x₁ hx₁ hA₁ hL₁ h).mp hm1
     obtain ⟨te₂, _, hi₂, hd₂⟩ := (hinit_iff x₂ hx₂ hA₂ hL₂ h).mp hm2
     have hce : countIntEdges I.St te₁ = countIntEdges I.St te₂ := by
-      rcases hd₁ with ⟨_, h1⟩ | ⟨_, h1⟩ <;> rcases hd₂ with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+      rcases hd₁ with ⟨_, h1⟩ | ⟨_, h1⟩ <;> rcases hd₂ with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
     have hte_eq : te₁ = te₂ := by
       rcases lt_trichotomy te₁ te₂ with hlt | hEq | hgt
-      · have := countIntEdges_lt I.St hlt hi₁; omega
+      · have := countIntEdges_lt I.St hlt hi₁; wr_omega
       · exact hEq
-      · have := countIntEdges_lt I.St hgt hi₂; omega
+      · have := countIntEdges_lt I.St hgt hi₂; wr_omega
     subst hte_eq
     rcases hd₁ with ⟨a1, b1⟩ | ⟨a1, b1⟩ <;> rcases hd₂ with ⟨a2, b2⟩ | ⟨a2, b2⟩
     · exact hne (a1.symm.trans a2)
-    · omega
-    · omega
+    · wr_omega
+    · wr_omega
     · exact hne (a1.symm.trans a2)
   have p4d : ∀ l < I.St.nodeNext, isLeafNode I.St l →
       let eU := I.St.nLeafEdge.getD l 0
@@ -323,11 +323,11 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     have hbd := hdll_t.1.bounds _ hu.2.1
     have hlopp := leaf_opp_internal hVt hintEx hlf
     dsimp only; rw [hhU_eq]
-    refine ⟨hp3.1.mpr (hS2_hg.symm ▸ hu.2.2.2), hbd.1, by rw [hP3.hdr.2.1, hS2_te]; omega, fun x hx hA hL hm => ?_, fun lv hlv => ?_⟩
+    refine ⟨hp3.1.mpr (hS2_hg.symm ▸ hu.2.2.2), hbd.1, by rw [hP3.hdr.2.1, hS2_te]; wr_omega, fun x hx hA hL hm => ?_, fun lv hlv => ?_⟩
     · obtain ⟨te, _, _, hor⟩ := (hinit_iff x hx hA hL _).mp hm
-      rcases hor with ⟨_, hEq⟩ | ⟨_, hEq⟩ <;> omega
+      rcases hor with ⟨_, hEq⟩ | ⟨_, hEq⟩ <;> wr_omega
     · rw [hP3.caps.2.2.2.2.1, hS2_hg]
-      have := (hVt.arena_verts_lt _ hlopp.2.2.2.2.2.2.2.2.2.2.2.1 lv hlv).1; omega
+      have := (hVt.arena_verts_lt _ hlopp.2.2.2.2.2.2.2.2.2.2.2.1 lv hlv).1; wr_omega
   have p4e : ∀ l₁ < I.St.nodeNext, ∀ l₂ < I.St.nodeNext,
       isLeafNode I.St l₁ → isLeafNode I.St l₂ → l₁ ≠ l₂ →
       I.St.nLeafEdge.getD l₁ 0 ≠ I.St.nLeafEdge.getD l₂ 0 ∧
@@ -343,17 +343,17 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     refine ⟨hne_e, fun heq => hne_e ?_⟩
     rw [h1, h2] at heq; rw [← hu1.2.2.1, heq, hu2.2.2.1]
   have p4f : S3.hg.edgeNext + countLeaves I.St I.St.nodeNext ≤ S3.hg.capE := by
-    rw [hP3.hg_cnt.1, hP3.caps.2.2.2.2.2.1, hS2_hg]; omega
+    rw [hP3.hg_cnt.1, hP3.caps.2.2.2.2.2.1, hS2_hg]; wr_omega
   have p4g : S3.hg.incNext + sumLeafDstInc I.St I.St.nodeNext ≤ S3.hg.capI := by
-    rw [hP3.hg_cnt.2.1, hP3.caps.2.2.2.2.2.2, hS2_hg]; omega
-  have p4h : S3.hg.numEdges + 1 < 2 ^ w := by rw [hP3.hg_cnt.2.2.1, hS2_hg]; omega
+    rw [hP3.hg_cnt.2.1, hP3.caps.2.2.2.2.2.2, hS2_hg]; wr_omega
+  have p4h : S3.hg.numEdges + 1 < 2 ^ w := by rw [hP3.hg_cnt.2.2.1, hS2_hg]; wr_omega
   have p4i : S3.hg.totalInc + sumLeafDstInc I.St I.St.nodeNext < 2 ^ w := by
-    rw [hP3.hg_cnt.2.2.2.1, hS2_hg]; omega
+    rw [hP3.hg_cnt.2.2.2.1, hS2_hg]; wr_omega
   have p4j : ∀ lv < S3.hg.capV,
       S3.hg.vDeg.getD lv 0 + countLeaves I.St I.St.nodeNext + 1 < 2 ^ w := by
     intro lv hlv; rw [hP3.caps.2.2.2.2.1, hS2_hg] at hlv
     have h3v := hP3.hg_cnt.2.2.2.2 lv (by rw [hS2_hg]; exact hlv)
-    rw [hS2_hg] at h3v; dsimp only [I3] at h3v; have := hvDegW lv hlv; omega
+    rw [hS2_hg] at h3v; dsimp only [I3] at h3v; have := hvDegW lv hlv; wr_omega
   have p4k : nmP + nodeMap'.length < 2 ^ w := by rw [hnm'_len]; exact hnmP
   have p4l : S3.StructValid := hP3.structV
   -- Phase 4: `x := rewireLeavesP(sbdDescP, stDescP, nodeMapP, vOff)`
@@ -362,7 +362,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
   clear p4a p4b p4c p4d p4e p4f p4g p4h p4i p4j p4k p4l
   have hP4 : RewireLeavesRel I4 I.St.nodeNext S'_1 := by assumption
   have hAdS4 : I.L.AddrsOk S'_1 w := by assumption
-  set S4 := S'_1
+  wr_set S4 := S'_1
   have hS4_nn : S4.nodeNext = I.S.nodeNext + countIntNodes I.St I.St.nodeNext :=
     hP4.hdr.1.trans (hP3.hdr.1.trans hS2_nn)
   have hS4_te : S4.teNext = I.S.teNext + countIntEdges I.St I.St.teNext :=
@@ -373,7 +373,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     exact (hP2.rel.pres_old y (hS1_nn.symm ▸ hy)).2.2.2.2.1.trans (by rw [hS1_eq])
   let nodeSlots : ℕ → List ℕ := fun z =>
     if h : I.S.nodeNext ≤ z ∧ z < S4.nodeNext then
-      let ex := exists_int_of_countIntNodes I.St I.St.nodeNext (z - I.S.nodeNext) (by omega)
+      let ex := exists_int_of_countIntNodes I.St I.St.nodeNext (z - I.S.nodeNext) (by wr_omega)
       (hP4.dll_new ex.choose ex.choose_spec.1 ex.choose_spec.2.1 ex.choose_spec.2.2.1).choose
     else []
   have hnslots_ok : ∀ x < I.St.nodeNext, I.St.nActive.getD x 0 = 1 → I.St.nIsLeaf.getD x 0 = 0 →
@@ -389,11 +389,11 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     intro x hx hA hL
     have hc := (hP2.rel.copied x hx hA hL).1; dsimp only at hc; rw [hS1_nn] at hc
     have hlt := countIntNodes_lt_of_int I.St hx ⟨hA, hL⟩
-    have hrng : I.S.nodeNext ≤ nodeMap'.getD x 0 ∧ nodeMap'.getD x 0 < S4.nodeNext := by omega
+    have hrng : I.S.nodeNext ≤ nodeMap'.getD x 0 ∧ nodeMap'.getD x 0 < S4.nodeNext := by wr_omega
     dsimp only [nodeSlots]; rw [dite_eq_left hrng]
-    set ex := exists_int_of_countIntNodes I.St I.St.nodeNext (nodeMap'.getD x 0 - I.S.nodeNext) (by omega)
+    wr_set ex := exists_int_of_countIntNodes I.St I.St.nodeNext (nodeMap'.getD x 0 - I.S.nodeNext) (by wr_omega)
     have hx_eq : ex.choose = x := countIntNodes_inj ex.choose_spec.2.1 ex.choose_spec.2.2.1 hA hL (by
-      have := ex.choose_spec.2.2.2; omega)
+      have := ex.choose_spec.2.2.2; wr_omega)
     have hspec := (hP4.dll_new ex.choose ex.choose_spec.1 ex.choose_spec.2.1 ex.choose_spec.2.2.1).choose_spec
     refine ⟨?_, fun h => ?_⟩
     · have e : S4.nEdgeHead.getD (I4.nodeMap.getD ex.choose 0) 0 =
@@ -405,8 +405,8 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     · exact ((hP3.old_hg_pres _ (by rw [hS2_hg]; exact (hV.hg_valid.mem_edges_iff.mp (hleaf_to_hU l hl hlf).2.2.2).1)).2.2.trans (by rw [hS2_e2H])).symm
   have p5a : I.S.nodeNext < S4.nodeNext := by
     obtain ⟨x0, hx0, ha0, hl0⟩ := hintEx
-    have := countIntNodes_lt_of_int I.St hx0 ⟨ha0, hl0⟩; omega
-  have p5b : S4.nodeNext - I.S.nodeNext ≤ I.qBuf0.length := by omega
+    have := countIntNodes_lt_of_int I.St hx0 ⟨ha0, hl0⟩; wr_omega
+  have p5b : S4.nodeNext - I.S.nodeNext ≤ I.qBuf0.length := by wr_omega
   have p5c : S4.root ≠ I.t →
       let pTe := S4.nParEdge.getD I.t 0
       1 ≤ pTe ∧ pTe < S4.teNext ∧
@@ -419,7 +419,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
     rw [hS4_nPar_old I.t ht_lt]
     have hparT := hV.par_nonroot ⟨I.t, ht_cap, ht_act⟩ (Ne.symm hrt_ne)
     obtain ⟨hpte, pT, _, hep_tp, _⟩ := hparT
-    set pTe := I.S.nParEdge.getD I.t 0
+    wr_set pTe := I.S.nParEdge.getD I.t 0
     have hvS := hV.te_valid pTe hpte
     have hrew_end : ∀ h, h ∈ I.S.nodeHalfEdges I.t →
         I.S.nodeNext ≤ S4.hNode.getD h 0 ∧ S4.hNode.getD h 0 < S4.nodeNext := by
@@ -439,7 +439,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
       have hc := (hP2.rel.copied _ hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1).1
       have hlt := countIntNodes_lt_of_int I.St hlopp.2.2.2.2.2.2.2.2.1
         ⟨hlopp.2.2.2.2.2.2.2.2.2.1, hlopp.2.2.2.2.2.2.2.2.2.2.1⟩
-      rw [hhn, hc, hS1_nn]; omega
+      rw [hhn, hc, hS1_nn]; wr_omega
     have hpres_end : ∀ h < 2 * I.S.teNext, h ∉ I.S.nodeHalfEdges I.t →
         S4.hNode.getD h 0 = I.S.hNode.getD h 0 := by
       intro h hh hnot
@@ -449,12 +449,12 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
         have h3e := (hP3.old_hg_pres _ (by rw [hS2_hg]; exact (hV.hg_valid.mem_edges_iff.mp hu.2.2.2).1)).2.2.trans (by rw [hS2_e2H])
         rw [h3e] at heq; exact hnot (heq ▸ hu.2.1)
       have hp4 := (hP4.other_half_pres h hno3).2
-      have hp3 := hP3.old_te_pres (h / 2) (by rw [hS2_te]; omega)
-      have hpar : h = 2 * (h / 2) ∨ h = 2 * (h / 2) + 1 := by omega
+      have hp3 := hP3.old_te_pres (h / 2) (by rw [hS2_te]; wr_omega)
+      have hpar : h = 2 * (h / 2) ∨ h = 2 * (h / 2) + 1 := by wr_omega
       rw [hp4]; rcases hpar with c | c <;> rw [c]
       · exact hp3.2.2.2.1.trans (by dsimp only [I3]; rw [hS2_hN])
       · exact hp3.2.2.2.2.1.trans (by dsimp only [I3]; rw [hS2_hN])
-    refine ⟨hpte.1, by have := hpte.2.1; omega, ?_, ?_⟩
+    refine ⟨hpte.1, by have := hpte.2.1; wr_omega, ?_, ?_⟩
     · intro hge
       rcases hep_tp with ⟨h0, _⟩ | ⟨h0, h1⟩
       · have hm0 : 2 * pTe ∈ I.S.nodeHalfEdges I.t := (hdll_t.2.2.1 _).mpr
@@ -462,8 +462,8 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
         exact (hrew_end _ hm0).2
       · have hnt0 : 2 * pTe ∉ I.S.nodeHalfEdges I.t := fun hm =>
           hvS.2.2.2.2.1 (((hdll_t.2.2.1 _).mp hm).2.trans h1.symm)
-        rw [hpres_end (2 * pTe) (by have := hpte.2.1; omega) hnt0] at hge
-        have := hvS.1; omega
+        rw [hpres_end (2 * pTe) (by have := hpte.2.1; wr_omega) hnt0] at hge
+        have := hvS.1; wr_omega
     · intro hnotge
       rcases hep_tp with ⟨h0, _⟩ | ⟨_, h1⟩
       · have hm0 : 2 * pTe ∈ I.S.nodeHalfEdges I.t := (hdll_t.2.2.1 _).mpr
@@ -481,9 +481,9 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
         S4.hOpp.getD h 0 < 2 * S4.teNext ∧
         S4.hNode.getD (S4.hOpp.getD h 0) 0 < S4.nodeNext := by
     intro z hz1 hz2
-    obtain ⟨x, hx, ha, hl, hcx⟩ := exists_int_of_countIntNodes I.St I.St.nodeNext (z - I.S.nodeNext) (by omega)
+    obtain ⟨x, hx, ha, hl, hcx⟩ := exists_int_of_countIntNodes I.St I.St.nodeNext (z - I.S.nodeNext) (by wr_omega)
     have hc := hP2.rel.copied x hx ha hl; dsimp only at hc; rw [hS1_nn] at hc
-    have hzeq : z = nodeMap'.getD x 0 := by omega
+    have hzeq : z = nodeMap'.getD x 0 := by wr_omega
     rw [hzeq]
     have hns := hnslots_ok x hx ha hl
     have hdeg_z : S4.nDeg.getD (nodeMap'.getD x 0) 0 = I.St.nDeg.getD x 0 := by
@@ -502,28 +502,28 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
         have hu := hleaf_to_hU l hl0 hlf
         have h3e := (hP3.old_hg_pres _ (by rw [hS2_hg]; exact (hV.hg_valid.mem_edges_iff.mp hu.2.2.2).1)).2.2.trans (by rw [hS2_e2H])
         have hbd := (hdll_t.1.bounds _ hu.2.1).2
-        rw [h3e] at heq; omega
+        rw [h3e] at heq; wr_omega
       rcases hdir with ⟨_, rfl⟩ | ⟨_, rfl⟩
       · have hp1 := (hP4.other_half_pres _
-          (hno_h (2 * (I.S.teNext + countIntEdges I.St te) + 1) (by omega))).2
+          (hno_h (2 * (I.S.teNext + countIntEdges I.St te) + 1) (by wr_omega))).2
         have hhc := (hP2.rel.copied _ hv.2.2.1 hv.2.2.2.1 hint.2.2.2.2).1
         have hlt1 := countIntNodes_lt_of_int I.St hv.2.2.1 ⟨hv.2.2.2.1, hint.2.2.2.2⟩
         rw [hP4.unchanged.2.2.2.2.2.2.2.2.2.2.1, hP4.unchanged.2.2.2.2.2.2.2.2.2.1,
           hct.2.2.2.2.2.1, hct.2.2.2.1, hp1, hct.2.2.1, hhc, hS1_nn]
-        have := hV.teNext_pos; dsimp only [I3, I4] at *; omega
+        have := hV.teNext_pos; dsimp only [I3, I4] at *; wr_omega
       · have hp0 := (hP4.other_half_pres _
-          (hno_h (2 * (I.S.teNext + countIntEdges I.St te)) (by omega))).2
+          (hno_h (2 * (I.S.teNext + countIntEdges I.St te)) (by wr_omega))).2
         have hhc := (hP2.rel.copied _ hv.1 hv.2.1 hint.2.2.2.1).1
         have hlt0 := countIntNodes_lt_of_int I.St hv.1 ⟨hv.2.1, hint.2.2.2.1⟩
         rw [hP4.unchanged.2.2.2.2.2.2.2.2.2.2.1, hP4.unchanged.2.2.2.2.2.2.2.2.2.1,
           hct.2.2.2.2.2.2.1, hct.2.2.2.2.1, hp0, hct.2.1, hhc, hS1_nn]
-        have := hV.teNext_pos; dsimp only [I3, I4] at *; omega
+        have := hV.teNext_pos; dsimp only [I3, I4] at *; wr_omega
     · have hu := hleaf_to_hU l hl0 hlf
       have hactU := (hdll_t.2.2.1 _).mp hu.2.1
       have hvS := hV.te_valid _ hactU.1.1
       have hte_lt := hactU.1.1.2.1
       have ho3 := hP3.old_te_pres _ (by rw [hS2_te]; exact hte_lt)
-      set hU := I.S.eToH.getD (I.St.nLeafEdge.getD l 0) 0
+      wr_set hU := I.S.eToH.getD (I.St.nLeafEdge.getD l 0) 0
       have hopp_not_t : I.S.hOpp.getD hU 0 ∉ I.S.nodeHalfEdges I.t := fun hm => by
         have h1 := ((hdll_t.2.2.1 _).mp hm).2
         rcases hactU.1.2 with c | c
@@ -546,14 +546,14 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
           rw [← c, hp4_opp, c, hvS.2.2.2.2.2.1]
           exact ho3.2.2.2.2.1.trans (by dsimp only [I3]; rw [hS2_hN])
         rw [h21, hvS.2.2.2.2.2.1]
-        have := hactU.1.1.1; have := hvS.2.2.1; dsimp only [I3, I4] at *; omega
+        have := hactU.1.1.1; have := hvS.2.2.1; dsimp only [I3, I4] at *; wr_omega
       · rw [c, ho3.2.2.2.2.2.2.2.2.1, ho3.2.2.2.2.2.2.1]; dsimp only [I3]; rw [hS2_hE, hS2_hO]
         have h20 : S4.hNode.getD (I.S.hOpp.getD (2 * I.S.hEdge.getD hU 0 + 1) 0) 0 =
             I.S.hNode.getD (2 * I.S.hEdge.getD hU 0) 0 := by
           rw [← c, hp4_opp, c, hvS.2.2.2.2.2.2.1]
           exact ho3.2.2.2.1.trans (by dsimp only [I3]; rw [hS2_hN, hvS.2.2.2.2.2.2.2.2])
         rw [h20, hvS.2.2.2.2.2.2.1]
-        have := hactU.1.1.1; have := hvS.1; dsimp only [I3, I4] at *; omega
+        have := hactU.1.1.1; have := hvS.1; dsimp only [I3, I4] at *; wr_omega
   have p5e : S4.StructValid := hP4.structV
   -- Phase 5: `rNew := recompParW(sbdDescP, t, nodeNext0, qBufP)`
   let I5 : RecompParIn := ⟨I.L, S4, I.t, I.S.nodeNext, I.qBuf0, nodeSlots⟩
@@ -570,9 +570,9 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
       intro k hk; induction k with
       | zero => rfl
       | succ k ih =>
-        unfold sumLeafInc; rw [ih (by omega)]
+        unfold sumLeafInc; rw [ih (by wr_omega)]
         split_ifs with h
-        · have hu := hleaf_to_hU k (by omega) ⟨by omega, h.1, h.2⟩
+        · have hu := hleaf_to_hU k (by wr_omega) ⟨by wr_omega, h.1, h.2⟩
           have hp3 := (hP3.old_hg_pres _ (by rw [hS2_hg]; exact (hV.hg_valid.mem_edges_iff.mp hu.2.2.2).1)).2.1
           dsimp only; rw [hp3]; dsimp only [I3]; rw [hS2_hg]
         · rfl
@@ -587,7 +587,7 @@ theorem sbdReplaceNode_meets {w : ℕ} {p : Program}
   dsimp only [I3, I4, I5]
   unfold replaceNodeWork
   rw [hsumLeaf_eq, hsumDeg_eq]
-  omega
+  wr_omega
 
 
 end MinorDecomp

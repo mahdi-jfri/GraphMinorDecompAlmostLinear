@@ -43,11 +43,11 @@ lemma ls_wlOut_of_hit {G : HGraph ℕ ℕ} {A F : List ℕ} {k β s b₁ : ℕ}
   have h1 := hok.1
   have h2 := hok.2
   have hw : G.IsNonKWLWitness k A.toFinset (lsFlagged A F) (A.toFinset \ lsFlagged A F) :=
-    ⟨Finset.union_sdiff_of_subset hsub, Finset.disjoint_sdiff, by omega, by omega⟩
+    ⟨Finset.union_sdiff_of_subset hsub, Finset.disjoint_sdiff, by wr_omega, by wr_omega⟩
   refine ⟨hw, HGraph.nonKWLWitness_minSum_linked hA hw ?_⟩
   intro b₁' hb₁' b₂' hb₂' hex
   by_contra hlt
-  exact hbel b₁' hb₁' b₂' hb₂' (by omega) hex
+  exact hbel b₁' hb₁' b₂' hb₂' (by wr_omega) hex
 
 /-- When no pair with `b₁ < min(λ(A), k)` and `b₂ < λ(A)` has a bipartition, `A` is
 `k`-well-linked. -/
@@ -56,7 +56,7 @@ lemma ls_kwl_of_below {G : HGraph ℕ ℕ} {A : List ℕ} {k β : ℕ} (hβ : β
   rw [HGraph.isKWellLinked_iff_no_nonKWLWitness]
   rintro ⟨B₁, B₂, hu, hd, h1, h2⟩
   subst hβ
-  exact hbel _ h1 _ h2 (by omega) ⟨B₁, B₂, hu, hd, le_rfl, le_rfl⟩
+  exact hbel _ h1 _ h2 (by wr_omega) ⟨B₁, B₂, hu, hd, le_rfl, le_rfl⟩
 
 /-! ## The loop over the sums -/
 
@@ -149,12 +149,12 @@ theorem lsWlLoop_meets {w : ℕ} {p : Program} {f rowP : ℕ}
   sep_step
   sep_step
   sep_step
-  have hk1' : k1 = min x.I.length k := by omega
+  have hk1' : k1 = min x.I.length k := by wr_omega
   subst hk1' hsmax
-  set k₁ := min x.I.length k
+  wr_set k₁ := min x.I.length k
   have hk₁ : k₁ ≤ x.I.length := min_le_left _ _
-  have hI1 : x.I.length + 1 < 2 ^ w := by omega
-  set C := lsLoopStep x.S x.A x.H x.I.length k
+  have hI1 : x.I.length + 1 < 2 ^ w := by wr_omega
+  wr_set C := lsLoopStep x.S x.A x.H x.I.length k
   -- Registers: [idxP, digP, beta, mA, mB, mV, o, b, e, n, kk, h, descP, aPtr, aLen, cP, fP,
   --   k1, smax, found, s]
   sep_while (fun (q : ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -178,7 +178,7 @@ theorem lsWlLoop_meets {w : ℕ} {p : Program} {f rowP : ℕ}
         ((k₁ : ℤ) + (x.I.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * C + C := by
       push_cast; ring
     have hnn : 0 ≤ ((k₁ : ℤ) + (x.I.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * C :=
-      mul_nonneg (by push_cast; omega) (by positivity)
+      mul_nonneg (by push_cast; wr_omega) (by positivity)
     have hCdef : C = lsRowCost x.S x.A x.H x.I.length k₁ + 40 := rfl
     have hlenD := hinv.lenD
     have hlenA := hinv.lenA
@@ -206,13 +206,13 @@ theorem lsWlLoop_meets {w : ℕ} {p : Program} {f rowP : ℕ}
         · exact Or.inl (hv0 h1).1
       sep_step
       all_goals first
-        | omega
-        | exact ⟨by omega, hl1, hl2, hl3, hl4, hl5, hl6, hflag,
+        | wr_omega
+        | exact ⟨by wr_omega, hl1, hl2, hl3, hl4, hl5, hl6, hflag,
             fun h1 => by
               obtain ⟨b₁, hb, hbs, hs, hok⟩ := hv1 h1
               exact ⟨j, b₁, hb, hbs, hs, hok, hinv.miss hf⟩,
             fun h0 b₁ hb₁ b₂ hb₂ hsum => by
-              have hn1 : found_1 ≠ 1 := by omega
+              have hn1 : found_1 ≠ 1 := by wr_omega
               rcases Nat.lt_succ_iff_lt_or_eq.mp hsum with hlt | heq
               · exact hinv.miss hf b₁ hb₁ b₂ hb₂ hlt
               · exact (hv0 hn1).2 b₁ hb₁ b₂ hb₂ heq⟩
@@ -220,10 +220,10 @@ theorem lsWlLoop_meets {w : ℕ} {p : Program} {f rowP : ℕ}
       sep_step
       sep_step
       all_goals first
-        | omega
-        | exact ⟨by omega, hlenD, hlenA, hlenB, hlenV, hlenM, hlenF, hinv.flag, hinv.hit,
+        | wr_omega
+        | exact ⟨by wr_omega, hlenD, hlenA, hlenB, hlenV, hlenM, hlenF, hinv.flag, hinv.hit,
             fun h => absurd h hf⟩
-  · have hj : j = k₁ + x.I.length := by have := hinv.le; omega
+  · have hj : j = k₁ + x.I.length := by have := hinv.le; wr_omega
     subst hj
     have hflag := hinv.flag
     have hhit := hinv.hit
@@ -244,7 +244,7 @@ theorem lsWlLoop_meets {w : ℕ} {p : Program} {f rowP : ℕ}
   · rw [show lsLoopCost x.S x.A x.H x.I.length k = (k₁ + x.I.length) * C + 40 from rfl]
     push_cast
     simp only [sub_zero]
-    omega
+    wr_omega
   · exact ⟨Nat.zero_le _, hD₀, hlA, hlB, hlV, hlM, hlF, Or.inl rfl,
       fun h => absurd h (by norm_num),
       fun _ b₁ _ b₂ _ hs => absurd hs (Nat.not_lt_zero _)⟩

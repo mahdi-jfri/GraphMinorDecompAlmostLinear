@@ -127,34 +127,34 @@ theorem clEnumStep_meets {ws : ℕ} {prog : Program}
   sep_enter ⟨c, ell, HB, X, Y_adh, Z_adh, qy, qz, Xset, Ccur, qsCur, capOut⟩
     with hXsub hXsetSub hBcard hYcard hZcard hcard_c hdepth_ws hCcur_sub hrepCur huniq hcapOut hws
   sep_words
-  set M := clMaxVerts c ell
-  set E := clEntryWords c ell
-  set Y := qy.2.verts \ Y_adh
-  set Z := qz.2.verts \ Z_adh
-  set depth0 := qy.1 + qz.1 + Y.card + Z.card
-  set vList := (Y ∪ Z ∪ HB.verts).sort (· ≤ ·)
-  set Gxyz := combinedSimpleGraph qy.2 qz.2 HB.verts HB.edges
-  set cand := clMakeCand HB X Y_adh Z_adh qy qz Xset
-  set A := Xset ∪ Y ∪ Z ∪ X
-  have hM_pos : 0 < M := by unfold M clMaxVerts; omega
+  wr_set M := clMaxVerts c ell
+  wr_set E := clEntryWords c ell
+  wr_set Y := qy.2.verts \ Y_adh
+  wr_set Z := qz.2.verts \ Z_adh
+  wr_set depth0 := qy.1 + qz.1 + Y.card + Z.card
+  wr_set vList := (Y ∪ Z ∪ HB.verts).sort (· ≤ ·)
+  wr_set Gxyz := combinedSimpleGraph qy.2 qz.2 HB.verts HB.edges
+  wr_set cand := clMakeCand HB X Y_adh Z_adh qy qz Xset
+  wr_set A := Xset ∪ Y ∪ Z ∪ X
+  have hM_pos : 0 < M := by unfold M clMaxVerts; wr_omega
   have hXcard : X.card ≤ ell + 1 := le_trans (Finset.card_le_card hXsub) hBcard
-  have hXleM : X.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hXYZ_le_M : (Xset ∪ Y ∪ Z).card ≤ M := by dsimp only [M, clMaxVerts]; omega
+  have hXleM : X.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hXYZ_le_M : (Xset ∪ Y ∪ Z).card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
   have hA_card : A.card ≤ M := by
     have := Finset.card_union_le (Xset ∪ Y ∪ Z) X
-    dsimp only [A, M, clMaxVerts]; omega
+    dsimp only [A, M, clMaxVerts]; wr_omega
   have hN_le : vList.length ≤ 3 * M := by
     rw [show vList.length = (Y ∪ Z ∪ HB.verts).card from Finset.length_sort _]
     have h1 := Finset.card_union_le Y Z
     have h2 := Finset.card_union_le (Y ∪ Z) HB.verts
-    dsimp only [M, clMaxVerts]; omega
+    dsimp only [M, clMaxVerts]; wr_omega
   have hNN_le : vList.length * vList.length ≤ 9 * M * M := by
-    have := Nat.mul_le_mul hN_le hN_le; linarith
+    have := Nat.mul_le_mul hN_le hN_le; wr_linarith
   have h9MM_eq : 9 * M * M = 9 * (M * M) := by ring
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hM2_le_E : M * M < E := by
     have : E = 2 + M + M * M := rfl
-    omega
+    wr_omega
   have hlen_qs_le : qsCur.length ≤ clMaxStates c ell := clStateRep_length_le hXcard hrepCur
   have hA_sub : A ⊆ vList.toFinset := by
     intro u hu
@@ -168,11 +168,11 @@ theorem clEnumStep_meets {ws : ℕ} {prog : Program}
     · exact Or.inr (hXsub h)
   have hvList_nd : vList.Nodup := Finset.sort_nodup _ _
   have hlen_u2 : ((Xset ∪ Y ∪ Z).sort (· ≤ ·)).length + (X.sort (· ≤ ·)).length ≤ 2 * M := by
-    rw [Finset.length_sort, Finset.length_sort]; omega
-  have hws_u2 : 2 * M + 16 < 2 ^ ws := by omega
-  have hws_fw : vList.length * vList.length + M + 32 < 2 ^ ws := by rw [h9MM_eq] at hNN_le hws; omega
-  have hws_ext : M * M + vList.length * vList.length + 32 < 2 ^ ws := by rw [h9MM_eq] at hNN_le hws; omega
-  have hws_ins : capOut * E + 6 * M + X.card + 32 < 2 ^ ws := by omega
+    rw [Finset.length_sort, Finset.length_sort]; wr_omega
+  have hws_u2 : 2 * M + 16 < 2 ^ ws := by wr_omega
+  have hws_fw : vList.length * vList.length + M + 32 < 2 ^ ws := by rw [h9MM_eq] at hNN_le hws; wr_omega
+  have hws_ext : M * M + vList.length * vList.length + 32 < 2 ^ ws := by rw [h9MM_eq] at hNN_le hws; wr_omega
+  have hws_ins : capOut * E + 6 * M + X.card + 32 < 2 ^ ws := by wr_omega
   -- 1. `kA := unionP(pXYZ, kXYZ, pX, kX, pA)`
   sep_step from ((Xset ∪ Y ∪ Z).sort (· ≤ ·), X.sort (· ≤ ·), 2 * M)
   subst kA
@@ -206,7 +206,7 @@ theorem clEnumStep_meets {ws : ℕ} {prog : Program}
   -- 4. `_r := extractP(pV, N, pA, kA, pR, depth0, M, pcand)`
   sep_step from (c, ell, Gxyz, vList, A, depth0)
   -- Re-merge `pA` and `pR` back into blocks
-  sep_apply (list_block_le_block_ca (p := pA) (l := A.sort (· ≤ ·)) (Finset.length_sort _) (by omega))
+  sep_apply (list_block_le_block_ca (p := pA) (l := A.sort (· ≤ ·)) (Finset.length_sort _) (by wr_omega))
   sep_apply (Assn.list_le_block (a := pR) (encodeBoolMat_length vList.length (fwRel Gxyz vList A vList.length)))
   -- 5. `lenOut := insertP(pOut, lenOut, pcand, M, E, pX, kX, pscrIns)`
   have hvList_fin : vList.toFinset = Y ∪ Z ∪ HB.verts := by ext u; simp [vList]

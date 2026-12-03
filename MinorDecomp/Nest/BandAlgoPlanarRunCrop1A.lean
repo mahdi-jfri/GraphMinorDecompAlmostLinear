@@ -120,7 +120,7 @@ public section
 
 lemma lpCS_cyl_len (I : Lemma107PlanarInput) :
     (cylParts I.T I.hR I.arcChoice I.hN I.P).length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := by
-  simp [cylParts]; omega
+  simp [cylParts]; wr_omega
 
 lemma lpCS_I_parts_len (I : Lemma107PlanarInput) : I.parts.length = 7 := by
   simp [Lemma107PlanarInput.parts, BandKind.openings]
@@ -155,14 +155,14 @@ lemma lpCS_rend_cells_prefix (R : Rendition) :
       (R.cells.flatMap Cell.encode ++ [R.center]) := by
     simp [Rendition.encode, List.append_assoc]
   have h2 : (R.map.encode ++ [R.outer, R.cells.length]).length = 3 + 4 * R.map.F := by
-    simp [hml]; omega
+    simp [hml]; wr_omega
   rw [h1, ← h2, List.drop_left]
   exact List.prefix_append _ _
 
 lemma lpCS_rend_F_get (R : Rendition) (h : 0 < R.encode.length) :
     R.encode[0]'h = R.map.F := by
   have h0 := glueNodeMap_encode_getD_zero R.map
-  have hml : 0 < R.map.encode.length := by rw [glueNodeMap_encode_length]; omega
+  have hml : 0 < R.map.encode.length := by rw [glueNodeMap_encode_length]; wr_omega
   have heq : R.encode[0]'h = R.map.encode[0]'hml := by
     simp [Rendition.encode, List.getElem_append_left hml]
   rw [heq, ← List.getD_eq_getElem _ 0 hml]
@@ -189,7 +189,7 @@ lemma lpCS_rd_cyl (ps : List (List ℕ)) {idx : ℕ} (hi : idx < ps.length)
 lemma lpCS_rd_cyl0 (ps : List (List ℕ)) {idx : ℕ} (hi : idx < ps.length)
     (ho : 0 < (ps.getD idx []).length) (h : partStart ps idx < (encParts ps).length) :
     (encParts ps)[partStart ps idx]'h = (ps.getD idx [])[0]'ho := by
-  simpa using lpCS_rd_cyl ps hi ho (by omega)
+  simpa using lpCS_rd_cyl ps hi ho (by wr_omega)
 
 end
 
@@ -307,9 +307,9 @@ public theorem lpCropSetupA_meets {w : ℕ} {prog : Program}
       lpCropSetupACost I.T.map.F I.S.graph.n) := by
   sep_enter I with hpre hpCylFit hhpFit hw10
   dsimp only [lpCropSetupACost, lcUnpackMapCost, rectUnpackPeelTablesCost, lcNodeMaskCost]
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set s := I.s; set K := I.K; set nc := I.R.cells.length
-  set nG := I.S.graph.n; set mG := I.S.graph.m; set F := I.T.map.F
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set s := I.s; wr_set K := I.K; wr_set nc := I.R.cells.length
+  wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m; wr_set F := I.T.map.F
   have hCpL : cylPs.length = 9 + 3 * s + 2 * K + nc := lpCS_cyl_len I
   have hCpEncL := encParts_length cylPs
   have hC0 : cylPs.getD 0 [] = [s, K, nc] := by simp [cylPs, cylParts, s, K, nc]
@@ -318,17 +318,17 @@ public theorem lpCropSetupA_meets {w : ℕ} {prog : Program}
   have hC5 : cylPs.getD 5 [] = [I.T.outerFlag.1, I.T.centerFlag.1] := by simp [cylPs, cylParts]
   have hC0L : (cylPs.getD 0 []).length = 3 := by rw [hC0]; rfl
   have hC1L : 2 ≤ (cylPs.getD 1 []).length := by rw [hC1]; simp [Graph.encode, encPairs]
-  have hC4L : 1 ≤ (cylPs.getD 4 []).length := by rw [hC4, glueNodeMap_encode_length]; omega
+  have hC4L : 1 ≤ (cylPs.getD 4 []).length := by rw [hC4, glueNodeMap_encode_length]; wr_omega
   have hC5L : (cylPs.getD 5 []).length = 2 := by rw [hC5]; rfl
   have hle0 : partStart cylPs 0 + 3 ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 0) (by omega); omega
+    have := partStart_add_le cylPs (i := 0) (by wr_omega); wr_omega
   have hle1 : partStart cylPs 1 + 2 ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 1) (by omega); omega
+    have := partStart_add_le cylPs (i := 1) (by wr_omega); wr_omega
   have hle4 : partStart cylPs 4 + I.T.map.encode.length ≤ (encParts cylPs).length := by
-    rw [← hC4]; exact partStart_add_le cylPs (i := 4) (by omega)
+    rw [← hC4]; exact partStart_add_le cylPs (i := 4) (by wr_omega)
   have hle5 : partStart cylPs 5 + 2 ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 5) (by omega); omega
-  have hF_encL : 1 ≤ I.T.map.encode.length := by rw [glueNodeMap_encode_length]; omega
+    have := partStart_add_le cylPs (i := 5) (by wr_omega); wr_omega
+  have hF_encL : 1 ≤ I.T.map.encode.length := by rw [glueNodeMap_encode_length]; wr_omega
   have hMF0 : ∀ h : 0 < I.T.map.encode.length, I.T.map.encode[0]'h = F := fun h => by
     rw [← List.getD_eq_getElem _ 0 h]; exact glueNodeMap_encode_getD_zero I.T.map
   have hnmL : (lcNodeMaskDet I.T.map nG).length = nG := by
@@ -348,66 +348,66 @@ public theorem lpCropSetupA_meets {w : ℕ} {prog : Program}
       Assn.free (hp_1 + 27 + 3 * F) F * Assn.free (hp_1 + 27 + 4 * F) F *
       Assn.free (hp_1 + 27 + 5 * F) F * Assn.free (hp_1 + 27 + 6 * F) F *
       Assn.free (hp_1 + 27 + 7 * F) F * Assn.free (hp_1 + 27 + 8 * F) nG by
-    symm; repeat rw [lpCS_fstep (by omega)]
-    congr 1; omega)
+    symm; repeat rw [lpCS_fstep (by wr_omega)]
+    congr 1; wr_omega)
   -- Header reads
-  sep_step; have ha' : a = partStart cylPs 0 := ha.trans (lpCS_ps_get cylPs (by omega) _); subst ha'; clear ha
-  sep_step; have hs' : s_1 = s := hs_1.trans ((lpCS_rd_cyl0 cylPs (by omega) (by omega) _).trans (by simp only [hC0, List.getElem_cons_zero])); subst hs'; clear hs_1
-  sep_step; have hK' : K_1 = K := hK_1.trans ((lpCS_rd_cyl cylPs (by omega) (by omega) _).trans (by simp only [hC0, List.getElem_cons_succ, List.getElem_cons_zero])); subst hK'; clear hK_1
-  sep_step; have hnc' : nc_1 = nc := hnc_1.trans ((lpCS_rd_cyl cylPs (by omega) (by omega) _).trans (by simp only [hC0, List.getElem_cons_succ, List.getElem_cons_zero])); subst hnc'; clear hnc_1
+  sep_step; have ha' : a = partStart cylPs 0 := ha.trans (lpCS_ps_get cylPs (by wr_omega) _); subst ha'; clear ha
+  sep_step; have hs' : s_1 = s := hs_1.trans ((lpCS_rd_cyl0 cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC0, List.getElem_cons_zero])); subst hs'; clear hs_1
+  sep_step; have hK' : K_1 = K := hK_1.trans ((lpCS_rd_cyl cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC0, List.getElem_cons_succ, List.getElem_cons_zero])); subst hK'; clear hK_1
+  sep_step; have hnc' : nc_1 = nc := hnc_1.trans ((lpCS_rd_cyl cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC0, List.getElem_cons_succ, List.getElem_cons_zero])); subst hnc'; clear hnc_1
   sep_step; sep_step; sep_step
-  sep_step; have ha' : a = partStart cylPs 1 := ha.trans (lpCS_ps_get cylPs (by omega) _); subst ha'; clear ha
-  sep_step; have hn' : nG_1 = nG := hnG_1.trans ((lpCS_rd_cyl0 cylPs (by omega) (by omega) _).trans (by simp only [hC1, (lpCS_graph_header I.S.graph).1]; rfl)); subst hn'; clear hnG_1
-  sep_step; have hm' : mG_1 = mG := hmG_1.trans ((lpCS_rd_cyl cylPs (by omega) (by omega) _).trans (by simp only [hC1, (lpCS_graph_header I.S.graph).2]; rfl)); subst hm'; clear hmG_1
+  sep_step; have ha' : a = partStart cylPs 1 := ha.trans (lpCS_ps_get cylPs (by wr_omega) _); subst ha'; clear ha
+  sep_step; have hn' : nG_1 = nG := hnG_1.trans ((lpCS_rd_cyl0 cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC1, (lpCS_graph_header I.S.graph).1]; rfl)); subst hn'; clear hnG_1
+  sep_step; have hm' : mG_1 = mG := hmG_1.trans ((lpCS_rd_cyl cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC1, (lpCS_graph_header I.S.graph).2]; rfl)); subst hm'; clear hmG_1
   sep_step; sep_step
-  sep_step; have ha' : a = partStart cylPs 5 := ha.trans (lpCS_ps_get cylPs (by omega) _); subst ha'; clear ha
-  sep_step; have hb' : b = I.T.outerFlag.1 := hb.trans ((lpCS_rd_cyl0 cylPs (by omega) (by omega) _).trans (by simp only [hC5, List.getElem_cons_zero])); subst hb'; clear hb
+  sep_step; have ha' : a = partStart cylPs 5 := ha.trans (lpCS_ps_get cylPs (by wr_omega) _); subst ha'; clear ha
+  sep_step; have hb' : b = I.T.outerFlag.1 := hb.trans ((lpCS_rd_cyl0 cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC5, List.getElem_cons_zero])); subst hb'; clear hb
   sep_step
-  sep_step; have hb' : b = I.T.centerFlag.1 := hb.trans ((lpCS_rd_cyl cylPs (by omega) (by omega) _).trans (by simp only [hC5, List.getElem_cons_succ, List.getElem_cons_zero])); subst hb'; clear hb
+  sep_step; have hb' : b = I.T.centerFlag.1 := hb.trans ((lpCS_rd_cyl cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC5, List.getElem_cons_succ, List.getElem_cons_zero])); subst hb'; clear hb
   sep_step
-  sep_step; have ha' : a = partStart cylPs 4 := ha.trans (lpCS_ps_get cylPs (by omega) _); subst ha'; clear ha
+  sep_step; have ha' : a = partStart cylPs 4 := ha.trans (lpCS_ps_get cylPs (by wr_omega) _); subst ha'; clear ha
   sep_step; subst hpM
-  sep_step; have hF' : F_1 = F := hF_1.trans ((lpCS_rd_cyl0 cylPs (by omega) (by omega) _).trans (by simp only [hC4, hMF0])); subst hF'; clear hF_1
+  sep_step; have hF' : F_1 = F := hF_1.trans ((lpCS_rd_cyl0 cylPs (by wr_omega) (by wr_omega) _).trans (by simp only [hC4, hMF0])); subst hF'; clear hF_1
   sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Call 1: `lcUnpackMap`
   sep_step; sep_step; sep_step
-  have : cur = hp_1 + 27 + F := by omega
+  have : cur = hp_1 + 27 + F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 2 * F := by omega
+  have : cur = hp_1 + 27 + 2 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 3 * F := by omega
+  have : cur = hp_1 + 27 + 3 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 4 * F := by omega
+  have : cur = hp_1 + 27 + 4 * F := by wr_omega
   subst this; clear hcur
   sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
-  sep_apply (lp_encParts_focus pCyl cylPs (i := 4) (by omega))
+  sep_apply (lp_encParts_focus pCyl cylPs (i := 4) (by wr_omega))
   rw [hC4]
   sep_step from (I.T.map, F)
-  rw [← hC4]; sep_apply (lp_encParts_focus pCyl cylPs (i := 4) (by omega)).symm
+  rw [← hC4]; sep_apply (lp_encParts_focus pCyl cylPs (i := 4) (by wr_omega)).symm
   -- Call 2: `rectUnpackPeelTables`
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 5 * F := by omega
+  have : cur = hp_1 + 27 + 5 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 6 * F := by omega
+  have : cur = hp_1 + 27 + 6 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 7 * F := by omega
+  have : cur = hp_1 + 27 + 7 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 8 * F := by omega
+  have : cur = hp_1 + 27 + 8 * F := by wr_omega
   subst this; clear hcur
   sep_step; sep_step; sep_step; sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
   sep_step from (I.T.map, F)
   -- Call 3: `lcNodeMask`
   sep_step; sep_step
-  have : cur = hp_1 + 27 + 8 * F + nG := by omega
+  have : cur = hp_1 + 27 + 8 * F + nG := by wr_omega
   subst this; clear hcur
   sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
@@ -436,10 +436,10 @@ public theorem lpCropSetupA_meets {w : ℕ} {prog : Program}
     have h6 : Assn.list (hp_1 + 27 + 6 * F) (mapT2Table I.T.map.toMap) ≤ Assn.block (hp_1 + 27 + 6 * F) F := Assn.list_le_block (by simp [mapT2Table, F])
     have h7 : Assn.list (hp_1 + 27 + 7 * F) (nodeMapLabTable I.T.map) ≤ Assn.block (hp_1 + 27 + 7 * F) F := Assn.list_le_block (by simp [nodeMapLabTable, F])
     have h8 : Assn.list (hp_1 + 27 + 8 * F) (lcNodeMaskDet I.T.map nG) ≤ Assn.block (hp_1 + 27 + 8 * F) nG := Assn.list_le_block hnmL
-    rw [lpCS_rearrA, show 8 * F + nG = F + F + F + F + F + F + F + F + nG by omega]
+    rw [lpCS_rearrA, show 8 * F + nG = F + F + F + F + F + F + F + F + nG by wr_omega]
     exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep' (lpCS_bstep'
-      (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)) h3 (by omega)) h4 (by omega))
-      h5 (by omega)) h6 (by omega)) h7 (by omega)) h8 (by omega)
+      (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)) h3 (by wr_omega)) h4 (by wr_omega))
+      h5 (by wr_omega)) h6 (by wr_omega)) h7 (by wr_omega)) h8 (by wr_omega)
   sep_exists pCyl, hp_1, QA
   dsimp only [QA, lcUnpackMapCost, rectUnpackPeelTablesCost, lcNodeMaskCost]
   sep_entail

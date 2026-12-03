@@ -158,21 +158,21 @@ theorem refineDriverMod_meetsO (Kx : ℕ) :
   have hfill : Meets ws prog (idx "fill") ((fillSpec ws).withCost fun x _ =>
       24 * (x.1.length + 1)) :=
     (WordRAM.Std.fill_meets (w := ws) (ha "fill" (fun _ => WordRAM.Std.fill)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by omega
+      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hcopy : Meets ws prog (idx "copy") ((copySpec ws).withCost fun x _ =>
       27 * (x.1.length + 1)) :=
     (WordRAM.Std.copy_meets (w := ws) (ha "copy" (fun _ => WordRAM.Std.copy)
-      (by simp [arrayMod]))).withCost_mono fun x _ => by omega
+      (by simp [arrayMod]))).withCost_mono fun x _ => by wr_omega
   have hmarks := tdSetMarks_meets (ws := ws)
     (he "tdSetMarks" (fun _ => tdSetMarks) (by simp [prefixEngineMod]))
   have hmarks' : Meets ws prog (idx "tdSetMarks") ((tdSetMarksSpec ws).withCost
       fun (nodes, _, _) _ => 40 * (nodes.length + 1)) :=
-    hmarks.withCost_mono fun x _ => by rcases x with ⟨nodes, _, _⟩; dsimp only; omega
+    hmarks.withCost_mono fun x _ => by rcases x with ⟨nodes, _, _⟩; dsimp only; wr_omega
   have hdep : Meets ws prog (idx "tdComputeDepths") ((tdComputeDepthsSpec ws).withCost
       fun (_, order, _, _) _ => 100 * (order.length + 1)) :=
     (tdComputeDepths_meets (ws := ws) (he "tdComputeDepths" (fun _ => tdComputeDepths)
       (by simp [prefixEngineMod]))).withCost_mono fun x _ => by
-        rcases x with ⟨_, order, _, _⟩; dsimp only; omega
+        rcases x with ⟨_, order, _, _⟩; dsimp only; wr_omega
   have hhdr := hls "tdWriteHdr9" (fun _ => tdWriteHdr9) (by simp [leanShallowMod])
   -- the closure phase, from the bodies of `refineDriverMod`
   have hprep := hKpre (hdm "refPrepStage" (fun i => refPrepStage (i "tdCollectApps")

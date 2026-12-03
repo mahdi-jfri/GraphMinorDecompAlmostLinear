@@ -66,7 +66,7 @@ theorem flatPathDegree_initial_counts {G : SimpleGraph ℕ} {a b : ℕ}
     · rw [F.deg_eq_zero_of_not_mem hvF]
       exact Nat.zero_le _
   dsimp only [flatForestDegree] at h
-  omega
+  wr_omega
 
 end
 

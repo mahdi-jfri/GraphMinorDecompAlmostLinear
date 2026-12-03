@@ -56,9 +56,9 @@ private theorem encLists_length_lower (xs : List (List ℕ)) :
     | nil => simp
     | cons x xs ih =>
       simp only [List.length_cons, List.flatMap_cons, List.length_append, encList]
-      omega
+      wr_omega
   simp only [encLists, List.length_cons]
-  omega
+  wr_omega
 
 /-- Copying the unrooted answer takes time linear in the witness size. -/
 theorem writeUnrootedAnswer_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
@@ -96,7 +96,7 @@ theorem writeUnrootedAnswer_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
   sep_step from W.branches
   have htb : trees = b := by
     change trees = a + B.length
-    omega
+    wr_omega
   have hbAddr : a + ((W.branches.flatMap encList).length + 1) = b := rfl
   rw [htb, hbAddr, hT]
   sep_apply Assn.list_cons b W.branchTrees.length _
@@ -104,12 +104,12 @@ theorem writeUnrootedAnswer_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
     have hb : b = a + (encLists W.branches).length := rfl
     have htlen : (encLists W.branchTrees).length = (W.branchTrees.flatMap encList).length + 1 :=
       hTlen
-    omega
+    wr_omega
   sep_step
   sep_step from W.branchTrees
   have hee : edges = e := by
     change edges = b + T.length
-    omega
+    wr_omega
   rw [hee]
   have hE : E = W.joinEdges.length :: W.joinEdges := rfl
   rw [hE]
@@ -135,9 +135,9 @@ theorem writeUnrootedAnswer_meets {w : ℕ} {p : Program} {f skipP copyP : ℕ}
   have hvEq : (0 :: (MinorModel.mk W.branches W.joinEdges).encode).length =
       1 + B.length + E.length := by
     rw [← hwEq, List.length_cons, List.length_append]
-    omega
+    wr_omega
   sep_run
   simp only [MinorModel.encode, List.length_append]
-  omega
+  wr_omega
 
 end MinorDecomp

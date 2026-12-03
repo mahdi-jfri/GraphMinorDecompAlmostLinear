@@ -106,12 +106,12 @@ private theorem sphPrep_split_list (p k : ℕ) (xs : List ℕ) (hk : k ≤ xs.le
 
 private theorem sphPrep_join18 (p : ℕ) (a b c : List ℕ) (ha : a.length = 6) (hb : b.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c = Assn.list p (a ++ b ++ c) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 private theorem sphPrep_join7 (p : ℕ) (a b : List ℕ) (ha : a.length = 6) :
     Assn.list (p + 18) a * Assn.list (p + 24) b = Assn.list (p + 18) (a ++ b) := by
-  rw [show p + 24 = (p + 18) + a.length by omega, ← Assn.list_append]
+  rw [show p + 24 = (p + 18) + a.length by wr_omega, ← Assn.list_append]
 
 private theorem sphPrep_free25 (p : ℕ) :
     Assn.free p 25 = Assn.list p [0, 0, 0, 0, 0, 0] * Assn.list (p + 6) [0, 0, 0, 0, 0, 0] *
@@ -125,7 +125,7 @@ private theorem sphPrep_free25 (p : ℕ) :
 
 private theorem drop_getElem_eq_getD (xs : List ℕ) (k j : ℕ) (hj : j < (xs.drop k).length) :
     (xs.drop k)[j]'hj = xs.getD (k + j) 0 := by
-  rw [List.getElem_drop, List.getD_eq_getElem _ _ (by simp at hj; omega)]
+  rw [List.getElem_drop, List.getD_eq_getElem _ _ (by simp at hj; wr_omega)]
 
 set_option maxHeartbeats 2000000 in
 /-- `lpRunPackSphPrep` meets `lpRunPackSphPrepSpec w` in constant time `lpRunPackSphPrepCost`. -/
@@ -134,19 +134,19 @@ public theorem lpRunPackSphPrep_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lpRunPackSphPrepSpec w).withCost fun _ _ => lpRunPackSphPrepCost) := by
   sep_enter ⟨nI, op, yd, sd⟩ with hyd hsd hpYD hpSD hpDst hnLev hw25
   dsimp only [lpRunPackSphPrepCost]
-  sep_apply (sphPrep_split_list pSD (25 * op) sd (by omega))
-  sep_apply (sphPrep_split_list pYD (4 * op) yd (by omega))
+  sep_apply (sphPrep_split_list pSD (25 * op) sd (by wr_omega))
+  sep_apply (sphPrep_split_list pYD (4 * op) yd (by wr_omega))
   sep_apply (sphPrep_free25 pDst)
-  have hsdDrop : 25 ≤ (sd.drop (25 * op)).length := by simp; omega
-  have hydDrop : 4 ≤ (yd.drop (4 * op)).length := by simp; omega
+  have hsdDrop : 25 ≤ (sd.drop (25 * op)).length := by simp; wr_omega
+  have hydDrop : 4 ≤ (yd.drop (4 * op)).length := by simp; wr_omega
   sep_step; subst sb
   sep_step; subst yb
   sep_step; subst nLev
   iterate 25 sep_step
   sep_apply (sphPrep_join18 pDst _ _ _ (by simp) (by simp))
   sep_apply (sphPrep_join7 pDst _ _ (by simp))
-  sep_apply (sphPrep_split_list pSD (25 * op) sd (by omega)).symm
-  sep_apply (sphPrep_split_list pYD (4 * op) yd (by omega)).symm
+  sep_apply (sphPrep_split_list pSD (25 * op) sd (by wr_omega)).symm
+  sep_apply (sphPrep_split_list pYD (4 * op) yd (by wr_omega)).symm
   sep_run
   · simp only [lpRunPackSphPtrsList, List.set, List.cons_append, List.nil_append,
       drop_getElem_eq_getD, Nat.add_zero]

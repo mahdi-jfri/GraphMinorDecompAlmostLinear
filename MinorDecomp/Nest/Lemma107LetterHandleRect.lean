@@ -134,14 +134,14 @@ theorem letter_eight_split {Ω : List ℕ} (hΩ : Ω.Nodup) {sA sB : ℕ}
 
 /-- The points of the boundary `X` of a rectangle lie on the boundary `X` of its strip. -/
 theorem letter_rect_X_mem {S' : Society} {Z : Finset ℕ} {m : ℕ} {hm : 4 ≤ m}
-    {st : DrawnIsolatedStrip S' Z m (by omega)} (rect : RetainedRectData S' Z m hm st) {u : ℕ}
+    {st : DrawnIsolatedStrip S' Z m (by wr_omega)} (rect : RetainedRectData S' Z m hm st) {u : ℕ}
     (hu : u ∈ [rect.x1] ++ rect.inX ++ [rect.xR]) : u ∈ st.X' := by
   rw [← rect.hX_slice] at hu
   exact (Wall.subSlice_sublist _ _ _).subset hu
 
 /-- The points of the boundary `Y` of a rectangle lie on the boundary `Y` of its strip. -/
 theorem letter_rect_Y_mem {S' : Society} {Z : Finset ℕ} {m : ℕ} {hm : 4 ≤ m}
-    {st : DrawnIsolatedStrip S' Z m (by omega)} (rect : RetainedRectData S' Z m hm st) {u : ℕ}
+    {st : DrawnIsolatedStrip S' Z m (by wr_omega)} (rect : RetainedRectData S' Z m hm st) {u : ℕ}
     (hu : u ∈ [rect.yR] ++ rect.inY ++ [rect.y1]) : u ∈ st.Y' := by
   rw [← rect.hY_slice] at hu
   exact (Wall.subSlice_sublist _ _ _).subset hu
@@ -238,7 +238,7 @@ def letterHandleStrip
         bandStep_g_lt hn hc_room⟩) (hN.avoids_center ⟨c + Wall.lemma106L p + 1,
           bandStep_g_lt hn hc_room⟩)
       ∀ (t : Fin (mP + g1 + mP + g2)) (v : ℕ),
-        (v ∈ (all[t.1]'(by simp [all]; omega)).verts ∧
+        (v ∈ (all[t.1]'(by simp [all]; wr_omega)).verts ∧
           v ∈ (C ⟨c + Wall.lemma106L p + 1, bandStep_g_lt hn hc_room⟩).verts) ↔
         ∃ q, lo t ≤ q ∧ q ≤ hi t ∧ ∃ hq : q < (Cori_g.rotate rot).length,
           (Cori_g.rotate rot)[q]'hq = v)
@@ -356,19 +356,19 @@ private theorem letterHandle_prep_of (hCyl : R.IsCylindrical)
   -- So the ends of the boundaries of `B` lie in the gaps of `A`.
   have hx1 : run.rc.emb.vEmb pB.rect.x1 ∈ pA.inG1 := by
     rw [pB.rect.hx1]
-    exact pA.hG1_mem_inG1 (run.sel 1 ⟨1, by omega⟩) _ (hB_x _).1 (hB_x _).2
+    exact pA.hG1_mem_inG1 (run.sel 1 ⟨1, by wr_omega⟩) _ (hB_x _).1 (hB_x _).2
   have hxR : run.rc.emb.vEmb pB.rect.xR ∈ pA.inG1 := by
     rw [pB.rect.hxR]
-    exact pA.hG1_mem_inG1 (run.sel 1 ⟨8 * n - 2, by omega⟩) _ (hB_x _).1 (hB_x _).2
+    exact pA.hG1_mem_inG1 (run.sel 1 ⟨8 * n - 2, by wr_omega⟩) _ (hB_x _).1 (hB_x _).2
   have hyR : run.rc.emb.vEmb pB.rect.yR ∈ pA.inG2 := by
     rw [pB.rect.hyR]
-    refine pA.hG2_mem_inG2 (Fin.castAdd g (Fin.rev (run.sel 1 ⟨8 * n - 2, by omega⟩))) _ ?_
+    refine pA.hG2_mem_inG2 (Fin.castAdd g (Fin.rev (run.sel 1 ⟨8 * n - 2, by wr_omega⟩))) _ ?_
       (hB_y _).2
     simp only [letterHG2A, Fin.append_left, Fin.rev_rev]
     exact (hB_y _).1
   have hy1 : run.rc.emb.vEmb pB.rect.y1 ∈ pA.inG2 := by
     rw [pB.rect.hy1]
-    refine pA.hG2_mem_inG2 (Fin.castAdd g (Fin.rev (run.sel 1 ⟨1, by omega⟩))) _ ?_ (hB_y _).2
+    refine pA.hG2_mem_inG2 (Fin.castAdd g (Fin.rev (run.sel 1 ⟨1, by wr_omega⟩))) _ ?_ (hB_y _).2
     simp only [letterHG2A, Fin.append_left, Fin.rev_rev]
     exact (hB_y _).1
   -- The first point of `A` is in no boundary of `B`, since the boundaries are disjoint.
@@ -429,11 +429,11 @@ private theorem letterHandle_prep_of (hCyl : R.IsCylindrical)
     hbx_E := Fin.forall_fin_two.mpr ⟨pA.hbx_E, pB.hbx_E⟩
     hby_E := Fin.forall_fin_two.mpr ⟨pA.hby_E, pB.hby_E⟩
     hrad_noZ_X := fun φ k => rad_prefix_miss_Z1 T hR hCyl arcChoice hs hN
-      (Fin.mk_lt_mk.mpr (by simp [Wall.lemma106L]; omega)) (fun z hz => (pA.hZ1_miss_rpen z hz).2)
+      (Fin.mk_lt_mk.mpr (by simp [Wall.lemma106L]; wr_omega)) (fun z hz => (pA.hZ1_miss_rpen z hz).2)
       (hX_orth φ (run.sel φ k)) (Nat.lt_of_succ_lt (run.hbX0 φ (run.sel φ k)))
       (run.hbX0_Cg φ (run.sel φ k))
     hrad_noZ_Y := fun φ k => rad_prefix_miss_Z1 T hR hCyl arcChoice hs hN
-      (Fin.mk_lt_mk.mpr (by simp [Wall.lemma106L]; omega)) (fun z hz => (pA.hZ1_miss_rpen z hz).2)
+      (Fin.mk_lt_mk.mpr (by simp [Wall.lemma106L]; wr_omega)) (fun z hz => (pA.hZ1_miss_rpen z hz).2)
       (hY_orth φ (run.sel φ k)) (Nat.lt_of_succ_lt (run.hbY0 φ (run.sel φ k)))
       (run.hbY0_Cg φ (run.sel φ k))
     hfull_miss_Z1 := Fin.forall_fin_two.mpr ⟨pA.hfull_miss_Z1, pB.hfull_miss_Z1⟩
@@ -483,7 +483,7 @@ theorem letterHandle_prep (hCyl : R.IsCylindrical)
     intro h
     have := congrArg Fin.val h
     simp only [Fin.val_castAdd, Fin.val_natAdd] at this
-    omega
+    wr_omega
   have hAll_disjA := letter_disj_of_eq (letterHandle_allA_eq radX₀ radY₀ radG) hAll_disj
   have hAll_disjB := letter_disj_of_eq (letterHandle_allB_eq radX₀ radY₀ radG)
     (letter_disj_rotate hAll_disj mP)

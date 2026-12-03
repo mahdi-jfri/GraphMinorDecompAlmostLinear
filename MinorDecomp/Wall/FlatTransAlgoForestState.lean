@@ -91,7 +91,7 @@ theorem flatForestDegree_fit_of_agrees {G : SimpleGraph ℕ} (F : FinSubgraph G)
   by_cases hvF : v ∈ F.verts
   · exact lt_of_le_of_lt (hdegree v hvF) hw
   · rw [F.deg_eq_zero_of_not_mem hvF]
-    omega
+    wr_omega
 
 /-- Adding a bounded path to a bounded forest preserves its native vertex bound. -/
 theorem flatGrowForestPath_bounded {G : SimpleGraph ℕ} {a b n : ℕ}

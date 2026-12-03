@@ -94,7 +94,7 @@ structure BandSphere (G : Graph) (n : ℕ) where
   D_disj : ∀ i j, i ≠ j → Disjoint {v | v ∈ (D i).verts} {v | v ∈ (D j).verts}
   D_cov : ∀ i, ∀ e ∈ (D i).edges, ∃ k : Fin cells.length, e ∈ cells[k].edges
   /-- The opening nodes are off the first level cycle. -/
-  ports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by omega⟩).verts
+  ports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by wr_omega⟩).verts
   Γ_cyc : ∀ i, M.IsCycle (Γ i)
   Γ_len : ∀ i, 4 ≤ (Γ i).length
   Γ_lab : ∀ i, ∀ c ∈ Γ i,
@@ -111,7 +111,7 @@ namespace BandSphere
 variable {G : Graph} {n : ℕ} (B : BandSphere G n)
 
 /-- The top level `3n + 1`, the paper's `D_{3n+2}`. -/
-def top (n : ℕ) : Fin (3 * n + 2) := ⟨3 * n + 1, by omega⟩
+def top (n : ℕ) : Fin (3 * n + 2) := ⟨3 * n + 1, by wr_omega⟩
 
 /-- The vertices of the closed inside of level `i`: the labels on the opening
 side of `Γ i`, the vertices of the cells whose face `faceA` is on that side, and the cycle
@@ -225,19 +225,19 @@ structure BandSphereData (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendit
   top_disj : ∀ o o', o ≠ o' →
     Disjoint ((sph o).insideV (BandSphere.top n)) ((sph o').insideV (BandSphere.top n))
   /-- The sphere of `o` does not draw the closed level-`3n` inside of another opening. -/
-  foreign : ∀ o o', o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by omega⟩,
+  foreign : ∀ o o', o ≠ o' → ∀ v ∈ (sph o').insideV ⟨3 * n, by wr_omega⟩,
     ¬ (sph o).M.IsNode v ∧ ∀ c ∈ (sph o).cells, v ∉ c.verts
   Dcyc_parts : ∀ o (i : Fin (3 * n + 2)), ∀ v ∈ ((sph o).D i).verts,
-    v ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
+    v ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts ∨ ∃ Q ∈ L, v ∈ Q.verts
   /-- The closed inside of level `i + 1` lies in the inner graph `I(C_{g+i+2})` for
   `i + 1 ≤ 3n`. -/
   enclose : ∀ o (i : Fin (3 * n + 2)) (hi : i.1 < 3 * n),
     (∀ v ∈ (sph o).insideV i,
-      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).verts) ∧
-    ∀ e ∈ (sph o).insideE i, e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by omega⟩).edges
+      v ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).verts) ∧
+    ∀ e ∈ (sph o).insideE i, e ∈ (T.ringInner hR arcChoice hN ⟨g + i.1 + 2, by wr_omega⟩).edges
   /-- The outstanding graph lies in the inner graph `I(C_{g+2})`. -/
-  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).verts) ∧
-    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by omega⟩).edges
+  enclose_out : (∀ v ∈ Vout, v ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).verts) ∧
+    ∀ e ∈ Eout, e ∈ (T.ringInner hR arcChoice hN ⟨g + 2, by wr_omega⟩).edges
   /-- The index on the radial path of gap radial path `k` of its first opening node. -/
   cut : (o : Fin κ.openings) → Fin (nG o) → ℕ
   /-- The index on the radial path of gap radial path `k` of its last node on `D_{3n+2}`. -/
@@ -247,15 +247,15 @@ structure BandSphereData (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendit
   enter_le : ∀ o k, enter o k ≤ join o k
   join_lt_cut : ∀ o k, join o k < cut o k ∧ cut o k < (P (gap o k)).verts.length
   cut_opening : ∀ o k, (P (gap o k)).verts.getD (cut o k) 0 ∈ (sph o).ports ∧
-    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by omega⟩).verts ∧
+    (P (gap o k)).verts.getD (cut o k) 0 ∈ (C ⟨g, by wr_omega⟩).verts ∧
     ∀ j < cut o k, ∀ o', (P (gap o k)).verts.getD j 0 ∉ (sph o').ports
   /-- Up to `cut`, a gap radial path meets each cycle of its opening in its contact with the cycle,
   and its whole contact with that cycle comes before `cut`. -/
   contacts : ∀ o k (i : Fin (3 * n + 2)),
     (∀ j ≤ cut o k, ((P (gap o k)).verts.getD j 0 ∈ ((sph o).D i).verts ↔
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts)) ∧
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts)) ∧
     ∀ j < (P (gap o k)).verts.length,
-      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; omega⟩).verts →
+      (P (gap o k)).verts.getD j 0 ∈ (C ⟨g + i.1 + 1, by have := i.2; wr_omega⟩).verts →
       j < cut o k
   /-- Up to `cut`, a gap radial path misses `Z` and the top closed insides of the other openings. -/
   ray_off : ∀ o k, ∀ j ≤ cut o k, (P (gap o k)).verts.getD j 0 ∉ Z ∧
@@ -293,7 +293,7 @@ structure BandSphereData (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendit
       ((sph o).D i).verts.reverse
   /-- The leg of a gap radial path misses the closed inner graph of the cycle `C (g + 3n + 1)`. -/
   leg_outside : ∀ o k, ∀ v ∈ ((P (gap o k)).subpath 0 (join o k)).verts,
-    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by omega⟩).verts
+    v ∉ (T.ringClosedInner hR arcChoice hN ⟨g + 3 * n + 1, by wr_omega⟩).verts
   /-- The middle paths: `n` paths of each family of `L`. -/
   sel : Fin κ.families → Fin n → Fin r
   sel_mono : ∀ φ, StrictMono (sel φ)
@@ -308,7 +308,7 @@ structure BandSphereData (D : ℕ → ℕ) (p n : ℕ) {S : Society} {R : Rendit
     v ∈ Vout ∨ ∃ a ∈ [(gpairs[j]'hj).1, (gpairs[j]'hj).2], ∃ ha : a < K,
       κ.InGap r blk o.1 a ∧ ∃ q < (P ⟨a, ha⟩).verts.length, (P ⟨a, ha⟩).verts.getD q 0 = v ∧
         ((∀ q' < q, (P ⟨a, ha⟩).verts.getD q' 0 ∉ (sph o).ports) ∨
-          v ∈ (sph o).insideV ⟨0, by omega⟩)
+          v ∈ (sph o).insideV ⟨0, by wr_omega⟩)
   /-- The host rendition. -/
   host : Rendition
   /-- The vortex cell of each opening in the host. -/

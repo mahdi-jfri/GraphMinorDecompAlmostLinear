@@ -112,7 +112,7 @@ structure SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List �
   hv_right : ∀ v ∈ H_c.verts, emb.vEmb (vInv v) = v ∧ vInv v < S_c.graph.n
   he_left : ∀ i < S_c.graph.m, eInv (emb.eEmb i) = i
   he_right : ∀ e ∈ H_c.edges, emb.eEmb (eInv e) = e ∧ eInv e < S_c.graph.m
-  hCc_eq : ∀ i : Fin q, C_c i = pullCycle vInv eInv (B.D ⟨m + i.1, by omega⟩)
+  hCc_eq : ∀ i : Fin q, C_c i = pullCycle vInv eInv (B.D ⟨m + i.1, by wr_omega⟩)
   hH_verts : ∀ v, v ∈ H_c.verts ↔
     (∃ z : Fin B.M.F, B.outM m z ∧ (B.inTop z ∨ B.M.OnCycle (B.Γ (top n)) z) ∧
       B.M.lab z = some v) ∨
@@ -126,19 +126,19 @@ structure SphereChild (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List �
   hIV_M : ∀ (i : Fin q) (u : ℕ), u < S_c.graph.n →
     (u ∈ (T_c.innerSubgraph arcChoice_c
         (T_c.fullTrace hR_c (hN_c.grounded i) (hN_c.avoids_center i))).verts ↔
-      (emb.vEmb u ∈ (B.D ⟨m + i.1, by omega⟩).verts ∧ B.M.IsNode (emb.vEmb u)) ∨
+      (emb.vEmb u ∈ (B.D ⟨m + i.1, by wr_omega⟩).verts ∧ B.M.IsNode (emb.vEmb u)) ∨
       emb.vEmb u ∈ V_ctr ∨
       (∃ k : Fin B.cells.length, B.outM m (B.refs k).faceA ∧ B.inTop (B.refs k).faceA ∧
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen ∧
         emb.vEmb u ∈ B.cells[k].verts) ∨
       (∃ z : Fin B.M.F, B.outM m z ∧ B.inTop z ∧ B.M.lab z = some (emb.vEmb u) ∧
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) z B.fOpen))
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) z B.fOpen))
   hIE_M : ∀ (i : Fin q) (e : ℕ), e < S_c.graph.m →
     (e ∈ (T_c.innerSubgraph arcChoice_c
         (T_c.fullTrace hR_c (hN_c.grounded i) (hN_c.avoids_center i))).edges ↔
       emb.eEmb e ∈ E_ctr ∨
       ∃ k : Fin B.cells.length, B.outM m (B.refs k).faceA ∧ B.inTop (B.refs k).faceA ∧
-        B.M.SameFaceSide (B.Γ ⟨m + i.1, by omega⟩) (B.refs k).faceA B.fOpen ∧
+        B.M.SameFaceSide (B.Γ ⟨m + i.1, by wr_omega⟩) (B.refs k).faceA B.fOpen ∧
         emb.eEmb e ∈ B.cells[k].edges)
 
 /-- **The child cylinder of a sphere**: cut the sphere along the top trace,
@@ -155,21 +155,21 @@ theorem child (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List ℕ) (rev 
       ∀ v ∈ V_ctr, v ∈ B.cells[k].verts → v ∈ B.rimN m) :
     Nonempty (B.SphereChild m q hmq V_ctr E_ctr rev) := by
   classical
-  have hlt : ∀ i : Fin q, m + i.1 < 3 * n + 2 := fun i => by have := i.2; omega
+  have hlt : ∀ i : Fin q, m + i.1 < 3 * n + 2 := fun i => by have := i.2; wr_omega
   let Dc : Fin q → Cycle := fun i => B.D ⟨m + i.1, hlt i⟩
   let Γc : Fin q → List (Fin B.M.F) := fun i => B.Γ ⟨m + i.1, hlt i⟩
   have hDtop : ∀ i : Fin q, (⟨m + i.1, hlt i⟩ : Fin (3 * n + 2)) < top n := fun i => by
     show m + i.1 < 3 * n + 1
     have := i.2
-    omega
+    wr_omega
   have hDne : ∀ i j : Fin q, i ≠ j →
       (⟨m + i.1, hlt i⟩ : Fin (3 * n + 2)) ≠ ⟨m + j.1, hlt j⟩ := fun i j hne h =>
-    hne (Fin.ext (by have := congrArg Fin.val h; simp only at this; omega))
+    hne (Fin.ext (by have := congrArg Fin.val h; simp only at this; wr_omega))
   have hDlt : ∀ i j : Fin q, i < j →
       (⟨m + i.1, hlt i⟩ : Fin (3 * n + 2)) < ⟨m + j.1, hlt j⟩ := fun i j hij => by
     show m + i.1 < m + j.1
     have : i.1 < j.1 := hij
-    omega
+    wr_omega
   have hlab : ∀ (i : Fin (3 * n + 2)), ∀ c ∈ B.Γ i, ∃ v, B.M.lab c = some v :=
     fun i c hc => let ⟨v, _, hl⟩ := B.lab_of_trace hc; ⟨v, hl⟩
   have hfaces : ∀ k₁ k₂ : Fin B.cells.length, k₁ ≠ k₂ →
@@ -262,7 +262,7 @@ theorem child (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List ℕ) (rev 
         · exact Or.inl h
         · exact Or.inr ⟨k, hk, hs, he⟩
   · -- the center replaces the inside of the trace of `D_m`
-    have hm1 : m - 1 < 3 * n + 2 := by omega
+    have hm1 : m - 1 < 3 * n + 2 := by wr_omega
     let iM : Fin (3 * n + 2) := ⟨m - 1, hm1⟩
     have hpos : 0 < m := Nat.pos_of_ne_zero hm
     have hrim : ∀ v, v ∈ B.rimN m ↔ v ∈ (B.D iM).verts ∧ B.M.IsNode v := by
@@ -274,10 +274,10 @@ theorem child (m q : ℕ) (hmq : m + q ≤ 3 * n) (V_ctr E_ctr : List ℕ) (rev 
       fun z => ⟨fun h => h hm1 hpos, fun h => B.outM_of hpos hm1 h⟩
     have hMi : ∀ i : Fin q, iM < ⟨m + i.1, hlt i⟩ := fun i => by
       show m - 1 < m + i.1
-      omega
+      wr_omega
     have hMtop : iM < top n := by
       show m - 1 < 3 * n + 1
-      omega
+      wr_omega
     have hrimΓ : ∀ v, v ∈ B.rimN m → ∃ c ∈ B.Γ iM, B.M.lab c = some v := fun v hv =>
       (B.Γ_nodes iM v).mpr ((hrim v).mp hv)
     obtain ⟨ch⟩ := cutInnerMergeDisk B.valid B.sphere B.fOpen B.fOut B.nodes_lt

@@ -134,31 +134,31 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
   have hwlen_ge := l107p_words_len_ge B
   have hsk_le : (B.l107SurvKsPref m k).length ≤ k := B.l107SurvKsPref_length_le m k
   have hbdry_le : B.l107BdryCountPref m k ≤ (B.l107SurvKsPref m k).length := List.length_filter_le _ _
-  have hrlt : 3 + nc + k < B.parts.length := by omega
-  have hrStart_g : B.words[4 + nc + k]'(by omega) = partStart B.parts (3 + nc + k) := by
-    have := l107p_words_get_start B (i := 3 + nc + k) (by omega)
-    simpa [show 3 + nc + k + 1 = 4 + nc + k by omega] using this
+  have hrlt : 3 + nc + k < B.parts.length := by wr_omega
+  have hrStart_g : B.words[4 + nc + k]'(by wr_omega) = partStart B.parts (3 + nc + k) := by
+    have := l107p_words_get_start B (i := 3 + nc + k) (by wr_omega)
+    simpa [show 3 + nc + k + 1 = 4 + nc + k by wr_omega] using this
   have hrAdd : partStart B.parts (3 + nc + k) + 2 ≤ B.words.length := by
     have h := partStart_add_le B.parts hrlt
     rw [B.l107p_parts_getD_ref ck] at h
     simp only [BandSphere.refWords, List.length_append, List.length_cons, List.length_nil] at h
     change partStart B.parts (3 + nc + k) + 2 ≤ (encParts B.parts).length
-    omega
-  have hfA_g : B.words[partStart B.parts (3 + nc + k)]'(by omega) = (B.refs ck).faceA.1 := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact B.l107p_words_getD_faceA ck
-  have hfB_g : B.words[partStart B.parts (3 + nc + k) + 1]'(by omega) = (B.refs ck).faceB.1 := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact B.l107p_words_getD_faceB ck
+    wr_omega
+  have hfA_g : B.words[partStart B.parts (3 + nc + k)]'(by wr_omega) = (B.refs ck).faceA.1 := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact B.l107p_words_getD_faceA ck
+  have hfB_g : B.words[partStart B.parts (3 + nc + k) + 1]'(by wr_omega) = (B.refs ck).faceB.1 := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact B.l107p_words_getD_faceB ck
   have hfA_lt : (B.refs ck).faceA.1 < F := (B.refs ck).faceA.2
   have hfB_lt : (B.refs ck).faceB.1 < F := (B.refs ck).faceB.2
   have homA_b := houtB (B.refs ck).faceA.1 hfA_lt
-  have homA_eq : outM[(B.refs ck).faceA.1]'(by omega) = outM.getD (B.refs ck).faceA.1 0 :=
-    (List.getD_eq_getElem _ 0 (by omega)).symm
+  have homA_eq : outM[(B.refs ck).faceA.1]'(by wr_omega) = outM.getD (B.refs ck).faceA.1 0 :=
+    (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   sep_step; (try subst rIdx)
   sep_step; (try subst rStart); rw [hrStart_g]
   sep_step; (try subst fA); rw [hfA_g]
   sep_step; (try subst omA); rw [homA_eq]
   sep_step
-  · have homA1 : outM.getD (B.refs ck).faceA.1 0 = 1 := by omega
+  · have homA1 : outM.getD (B.refs ck).faceA.1 0 = 1 := by wr_omega
     have hOutA : B.outM m (B.refs ck).faceA := (houtIff (B.refs ck).faceA).mp homA1
     have hOutVL : (B.l107OutCellVPref m k).length = G.n := by simp [BandSphere.l107OutCellVPref]
     have hOutEL : (B.l107OutCellEPref m k).length = G.m := by simp [BandSphere.l107OutCellEPref]
@@ -167,11 +167,11 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
     simp only [Fin.getElem_fin]
     rw [B.l107OutCellVPref_succ_pos hk hOutA, B.l107OutCellEPref_succ_pos hk hOutA]
     have hitA_b := hinB (B.refs ck).faceA.1 hfA_lt
-    have hitA_eq : inTop[(B.refs ck).faceA.1]'(by omega) = inTop.getD (B.refs ck).faceA.1 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hitA_eq : inTop[(B.refs ck).faceA.1]'(by wr_omega) = inTop.getD (B.refs ck).faceA.1 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step; sep_step; (try subst itA); rw [hitA_eq]
     sep_step
-    · have hitA1 : inTop.getD (B.refs ck).faceA.1 0 = 1 := by omega
+    · have hitA1 : inTop.getD (B.refs ck).faceA.1 0 = 1 := by wr_omega
       have hInA : B.inTop (B.refs ck).faceA := (hinIff (B.refs ck).faceA).mp hitA1
       have hSurvA : B.outM m (B.refs ck).faceA ∧ B.inTop (B.refs ck).faceA := ⟨hOutA, hInA⟩
       have hsk_next : B.l107SurvKsPref m (k + 1) = B.l107SurvKsPref m k ++ [ck] := by
@@ -183,7 +183,7 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
       have hbd_len : (B.l107BdryIdxPref m k).length = (B.l107SurvKsPref m k).length :=
         B.l107BdryIdxPref_length m k
       have hSsplit := l107p_list_append_singleton_free pSurv ((B.l107SurvKsPref m k).map Fin.val) k
-        (nc - (B.l107SurvKsPref m k).length) (by omega)
+        (nc - (B.l107SurvKsPref m k).length) (by wr_omega)
       rw [hsk_map_len] at hSsplit
       sep_step; sep_step; (try subst nSurv); simp only [List.getElem_cons_zero]
       sep_step; sep_step; (try subst nBdry); simp only [List.getElem_cons_succ, List.getElem_cons_zero]
@@ -192,24 +192,24 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
       sep_apply (l107p_list_snoc_eq pSurv ((B.l107SurvKsPref m k).map Fin.val) k)
       have homB_b := houtB (B.refs ck).faceB.1 hfB_lt
       have hitB_b := hinB (B.refs ck).faceB.1 hfB_lt
-      have homB_eq : outM[(B.refs ck).faceB.1]'(by omega) = outM.getD (B.refs ck).faceB.1 0 :=
-        (List.getD_eq_getElem _ 0 (by omega)).symm
-      have hitB_eq : inTop[(B.refs ck).faceB.1]'(by omega) = inTop.getD (B.refs ck).faceB.1 0 :=
-        (List.getD_eq_getElem _ 0 (by omega)).symm
+      have homB_eq : outM[(B.refs ck).faceB.1]'(by wr_omega) = outM.getD (B.refs ck).faceB.1 0 :=
+        (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+      have hitB_eq : inTop[(B.refs ck).faceB.1]'(by wr_omega) = inTop.getD (B.refs ck).faceB.1 0 :=
+        (List.getD_eq_getElem _ 0 (by wr_omega)).symm
       have hboth_lt : outM.getD (B.refs ck).faceB.1 0 * inTop.getD (B.refs ck).faceB.1 0 < 2 ^ w := by
-        rcases homB_b with h1 | h1 <;> rcases hitB_b with h2 | h2 <;> rw [h1, h2] <;> omega
+        rcases homB_b with h1 | h1 <;> rcases hitB_b with h2 | h2 <;> rw [h1, h2] <;> wr_omega
       sep_step; sep_step; (try subst fB); rw [hfB_g]
       sep_step; sep_step; (try subst omB); rw [homB_eq]
       sep_step; sep_step; (try subst itB); rw [hitB_eq]
       sep_step; sep_step; (try subst both)
       have hIsplit := l107p_list_append_singleton_free pIsInt (B.l107IsIntPref m k) 0
-        (nc - (B.l107SurvKsPref m k).length) (by omega)
+        (nc - (B.l107SurvKsPref m k).length) (by wr_omega)
       rw [hisI_len] at hIsplit
       have hBsplit := l107p_list_append_singleton_free pBdry (B.l107BdryIdxPref m k) 0
-        (nc - (B.l107SurvKsPref m k).length) (by omega)
+        (nc - (B.l107SurvKsPref m k).length) (by wr_omega)
       rw [hbd_len] at hBsplit
       have hns_lt : (B.l107SurvKsPref m ck.1).length + 1 < 2 ^ w := by
-        dsimp only [k] at hsk_le; omega
+        dsimp only [k] at hsk_le; wr_omega
       sep_apply hIsplit; sep_apply hBsplit
       sep_step; sep_step
       · have homB1 : outM.getD (B.refs ck).faceB.1 0 = 1 := by
@@ -245,14 +245,14 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
         dsimp only [k]
         simp only [List.length_append, List.length_singleton, hsk_map_len, hisI_len, hbd_len]
         rw [show (B.cells.length - (B.l107SurvKsPref m ck.1).length - 1) =
-            B.cells.length - (B.l107SurvKsPref m (ck.1 + 1)).length by omega]
+            B.cells.length - (B.l107SurvKsPref m (ck.1 + 1)).length by wr_omega]
         rw [hS_eq, hlen_eq, ← his_next, ← hbd_next, ← hbc_next]
         sep_step
       · have hNotIntB : ¬ (B.outM m (B.refs ck).faceB ∧ B.inTop (B.refs ck).faceB) := by
           intro ⟨h1, h2⟩
           have h1' := (houtIff (B.refs ck).faceB).mpr h1
           have h2' := (hinIff (B.refs ck).faceB).mpr h2
-          rw [h1', h2'] at hcond_2; omega
+          rw [h1', h2'] at hcond_2; wr_omega
         have his_next : B.l107IsIntPref m (k + 1) = B.l107IsIntPref m k ++ [0] := by
           simp [BandSphere.l107IsIntPref, hsk_next, hNotIntB]
         have hbd_next : B.l107BdryIdxPref m (k + 1) =
@@ -262,7 +262,7 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
         have hbc_next : B.l107BdryCountPref m (k + 1) = B.l107BdryCountPref m k + 1 := by
           rw [B.l107BdryCountPref_succ m hk, ite_eq_left hSurvA, ite_eq_right hNotIntB]
         have hbdry_lt : B.l107BdryCountPref m ck.1 + 1 < 2 ^ w := by
-          dsimp only [k] at hbdry_le hsk_le; omega
+          dsimp only [k] at hbdry_le hsk_le; wr_omega
         sep_step; sep_step; sep_step; sep_step; sep_step
         sep_apply (l107p_list_snoc_eq pIsInt (B.l107IsIntPref m k) 0)
         sep_apply (l107p_list_snoc_eq pBdry (B.l107BdryIdxPref m k) (B.l107BdryCountPref m k))
@@ -279,11 +279,11 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
         dsimp only [k]
         simp only [List.length_append, List.length_singleton, hsk_map_len, hisI_len, hbd_len]
         rw [show (B.cells.length - (B.l107SurvKsPref m ck.1).length - 1) =
-            B.cells.length - (B.l107SurvKsPref m (ck.1 + 1)).length by omega]
+            B.cells.length - (B.l107SurvKsPref m (ck.1 + 1)).length by wr_omega]
         rw [hS_eq, hlen_eq, ← his_next, ← hbd_next, ← hbc_next]
         sep_step
     · have hNotInA : ¬ (B.outM m (B.refs ck).faceA ∧ B.inTop (B.refs ck).faceA) := by
-        intro ⟨_, h2⟩; have h2' := (hinIff (B.refs ck).faceA).mpr h2; omega
+        intro ⟨_, h2⟩; have h2' := (hinIff (B.refs ck).faceA).mpr h2; wr_omega
       have hsk_next : B.l107SurvKsPref m (k + 1) = B.l107SurvKsPref m k := by
         rw [B.l107SurvKsPref_succ m hk, ite_eq_right hNotInA]
       have his_next : B.l107IsIntPref m (k + 1) = B.l107IsIntPref m k := by
@@ -297,7 +297,7 @@ public theorem l107ScanOneSurv_meets {w : ℕ} {p : Program} {f markCellP : ℕ}
       rw [← hsk_next, ← his_next, ← hbd_next, ← hbc_next]
       sep_step
   · have hNotOutA : ¬ B.outM m (B.refs ck).faceA := by
-      intro h1; have h1' := (houtIff (B.refs ck).faceA).mpr h1; omega
+      intro h1; have h1' := (houtIff (B.refs ck).faceA).mpr h1; wr_omega
     have hNotSurv : ¬ (B.outM m (B.refs ck).faceA ∧ B.inTop (B.refs ck).faceA) := fun h => hNotOutA h.1
     have hsk_next : B.l107SurvKsPref m (k + 1) = B.l107SurvKsPref m k := by
       rw [B.l107SurvKsPref_succ m hk, ite_eq_right hNotSurv]
@@ -400,7 +400,7 @@ public theorem l107ScanSurvCells_meets {w : ℕ} {p : Program} {f scanOneP : ℕ
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
   have h1add := (l107p_words_meta_bounds B).2
-  have hp1_g := l107p_words_get_start B (i := 1) (by omega)
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
   have hnc_g := l107p_words_get_nc B
   have hnc_le := B.l107p_cells_length_le_encode
   have hres_free : Assn.free pRes 2 = Assn.list pRes [0, 0] := rfl
@@ -444,7 +444,7 @@ public theorem l107ScanSurvCells_meets {w : ℕ} {p : Program} {f scanOneP : ℕ
       Assn.list pBdry (B.l107BdryIdxPref m k),
       Assn.free (pBdry + (B.l107SurvKsPref m k).length) (nc - (B.l107SurvKsPref m k).length),
       Assn.list pRes [(B.l107SurvKsPref m k).length, B.l107BdryCountPref m k]]⟩) with st
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     let ck : Fin nc := ⟨k, hk⟩
     have hrem_step : remEnc k = B.cells[ck].encode.length + remEnc (k + 1) := by
       dsimp only [remEnc]

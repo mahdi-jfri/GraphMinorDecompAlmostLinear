@@ -63,26 +63,26 @@ theorem expandTorso_parts_oneBig (𝒯 : SuperbranchDecomp G) {t : 𝒯.ι}
       exact ⟨fun ⟨j, hj⟩ => ⟨_, hj⟩, fun ⟨i, hi⟩ => ⟨Equiv.swap i₀ (Fin.last n) i, by
         rw [hσσ]; exact hi⟩⟩
     have h := 𝒯.expandTorso_kWellLinked_and_compl_wellLinked ht hbl hx hxwl (h := n + 1)
-      (by omega) (C ∘ Equiv.swap i₀ (Fin.last n))
+      (by wr_omega) (C ∘ Equiv.swap i₀ (Fin.last n))
       (fun i j hij => hC_disj _ _ fun h => hij ((Equiv.swap i₀ (Fin.last n)).injective h))
       hcov (fun i => hC_kwl _) (fun i => hC_link _) (fun j hj => by
-        have hjl : j ≠ Fin.last n := fun h => by rw [h, Fin.val_last] at hj; omega
+        have hjl : j ≠ Fin.last n := fun h => by rw [h, Fin.val_last] at hj; wr_omega
         show (𝒯.torso t).lam (C (Equiv.swap i₀ (Fin.last n) j)) < k
         by_cases hji : j = i₀
         · rw [hji, Equiv.swap_apply_left]
           rcases hC_one i₀ (Fin.last n) (hji ▸ hjl) with h | h
-          · omega
+          · wr_omega
           · exact h
         · rw [Equiv.swap_apply_of_ne_of_ne hji hjl]
           rcases hC_one i₀ j (Ne.symm hji) with h | h
-          · omega
+          · wr_omega
           · exact h)
     intro i
     have := h (Equiv.swap i₀ (Fin.last n) i)
     simp only [Function.comp_apply, hσσ] at this
     exact this
   · push Not at hb
-    exact 𝒯.expandTorso_kWellLinked_and_compl_wellLinked ht hbl hx hxwl (by omega) C hC_disj
+    exact 𝒯.expandTorso_kWellLinked_and_compl_wellLinked ht hbl hx hxwl (by wr_omega) C hC_disj
       hC_cover hC_kwl hC_link fun i _ => hb i
 
 end SuperbranchDecomp
@@ -109,7 +109,7 @@ theorem arena_isLinkedInto_torso (hVA : S.ValidAdh G) {tN : S.ActiveNode}
       ((hVA.1.toSBD.torso tN).compl (C.image (arenaEdgeNbr hVA.1 tN ht)))
       {arenaEdgeNbr hVA.1 tN ht e₀} := by
   classical
-  set f := arenaEdgeNbr hVA.1 tN ht with hf
+  wr_set f := arenaEdgeNbr hVA.1 tN ht with hf
   have hinj := arenaEdgeNbr_injOn hVA.1 ht
   have hlamT : ∀ B ⊆ S.torsoEdgeSet tN.1,
       S.hg.toHGraph.lam B = (hVA.1.toSBD.torso tN).lam (B.image f) :=
@@ -251,7 +251,7 @@ theorem kpParts_of_kpInv (hV : S.Valid G) (pN : S.ActiveNode) (ht : 2 ≤ S.acti
     have hfilt : ∀ C ∈ Es, k ≤ S.hg.toHGraph.lam C.toFinset →
         C ∈ Es.filter fun C => k ≤ S.hg.toHGraph.lam C.toFinset := fun C hC h =>
       List.mem_filter.mpr ⟨hC, decide_eq_true h⟩
-    have hlen : DownWL.pwBig S.hg.toHGraph k Es ≤ 1 := by omega
+    have hlen : DownWL.pwBig S.hg.toHGraph k Es ≤ 1 := by wr_omega
     intro C₁ h₁ C₂ h₂ hb₁ hb₂
     rcases List.mem_append.mp h₁ with h₁ | h₁ <;> rcases List.mem_append.mp h₂ with h₂ | h₂
     · exact List.eq_of_length_le_one hlen (hfilt C₁ h₁ hb₁) (hfilt C₂ h₂ hb₂)
@@ -260,13 +260,13 @@ theorem kpParts_of_kpInv (hV : S.Valid G) (pN : S.ActiveNode) (ht : 2 ≤ S.acti
       have : 1 ≤ DownWL.pwBig S.hg.toHGraph k Es :=
         List.length_pos_of_mem (hfilt C₁ h₁ hb₁)
       rw [if_pos hb₂] at hone
-      omega
+      wr_omega
     · exfalso
       rw [List.mem_singleton.mp h₁, hLst] at hb₁
       have : 1 ≤ DownWL.pwBig S.hg.toHGraph k Es :=
         List.length_pos_of_mem (hfilt C₂ h₂ hb₂)
       rw [if_pos hb₁] at hone
-      omega
+      wr_omega
     · rw [List.mem_singleton.mp h₁, List.mem_singleton.mp h₂]
 
 /-- The hyperedges of a part lie in `torso(p)` and are not `e_t`. -/
@@ -319,8 +319,8 @@ theorem UpInvAt.partOk_of_kp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
     obtain ⟨n, hn⟩ : ∃ n, Q.length = n + 1 :=
       Nat.exists_eq_succ_of_ne_zero (List.length_pos_of_mem hC).ne'
     let Cf : Fin (n + 1) → Finset hVA.1.toSBD.ι := fun i =>
-      (Q[i.1]'(by have := i.2; omega)).toFinset.image (arenaEdgeNbr hVA.1 pN ht)
-    have hmemQ : ∀ i : Fin (n + 1), Q[i.1]'(by have := i.2; omega) ∈ Q := fun i =>
+      (Q[i.1]'(by have := i.2; wr_omega)).toFinset.image (arenaEdgeNbr hVA.1 pN ht)
+    have hmemQ : ∀ i : Fin (n + 1), Q[i.1]'(by have := i.2; wr_omega) ∈ Q := fun i =>
       List.getElem_mem _
     have h := hVA.1.toSBD.expandTorso_parts_oneBig ht hbl
       ((S.activeTree.mem_neighborFinset _ _).mpr hadjt) htwl Cf
@@ -352,7 +352,7 @@ theorem UpInvAt.partOk_of_kp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
             rw [hQ.cover]; exact Finset.mem_sdiff.mpr ⟨he, by simpa using het⟩
           obtain ⟨l, hl, hel⟩ := List.mem_flatten.mp (List.mem_toFinset.mp this)
           obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hl
-          exact ⟨⟨i, by omega⟩, Finset.mem_image.mpr ⟨e, List.mem_toFinset.mpr hel, rfl⟩⟩)
+          exact ⟨⟨i, by wr_omega⟩, Finset.mem_image.mpr ⟨e, List.mem_toFinset.mpr hel, rfl⟩⟩)
       (fun i => arena_isKWellLinked_torso hVA ht (hsubQ _ (hmemQ i))
         (hQ.kwl _ (hmemQ i)))
       (fun i => by
@@ -367,12 +367,12 @@ theorem UpInvAt.partOk_of_kp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
           (hb.1.trans_eq (arena_bd_image_eq_torso_bd hVA ht (hsubQ _ (hmemQ i))).2.2.2.1.symm)
           (hb.2.trans_eq (arena_bd_image_eq_torso_bd hVA ht (hsubQ _ (hmemQ j))).2.2.2.1.symm)
         have hd := disjoint_getElem_of_nodup hQ.nodup (i := i.1) (j := j.1)
-          (by have := i.2; omega) (by have := j.2; omega) fun h => hij (Fin.ext h)
+          (by have := i.2; wr_omega) (by have := j.2; wr_omega) fun h => hij (Fin.ext h)
         rw [← heq, Finset.disjoint_self_iff_empty, List.toFinset_eq_empty_iff] at hd
         exact hQ.ne _ (hmemQ i) hd)
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hC
-    have h' := h ⟨i, by omega⟩
-    rw [show hVA.1.toSBD.expandTorso pN (Cf ⟨i, by omega⟩) = partSide G S pN.1 Q[i] from
+    have h' := h ⟨i, by wr_omega⟩
+    rw [show hVA.1.toSBD.expandTorso pN (Cf ⟨i, by wr_omega⟩) = partSide G S pN.1 Q[i] from
       expandTorso_image_eq hVA.1 pN ht (hsubQ _ (List.getElem_mem _))] at h'
     exact h'
   by_cases hb : ∃ C₀ ∈ Q, k ≤ S.hg.toHGraph.lam C₀.toFinset
@@ -382,7 +382,7 @@ theorem UpInvAt.partOk_of_kp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
     · by_cases hk : k ≤ S.hg.toHGraph.lam C.toFinset
       · exact Or.inr (by rw [hQ.one C hC C₀ hC₀ hk hb₀])
       · refine Or.inl ((hmain C hC).1.isWellLinked_of_lam_le ?_)
-        rw [lam_partSide hVA pN ht (hsubQ C hC)]; omega
+        rw [lam_partSide hVA pN ht (hsubQ C hC)]; wr_omega
   · push Not at hb
     refine ⟨∅, fun C hC => ⟨(hmain C hC).1, (hmain C hC).2, ?_, ?_⟩⟩
     · rw [lam_partSide hVA pN ht (hsubQ C hC)]; exact hlam C hC
@@ -421,7 +421,7 @@ theorem UpInvAt.center_of_kp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
     · have hCe : C.toFinset = {e} := by
         ext a
         rw [List.mem_toFinset, Finset.mem_singleton]
-        exact ⟨fun ha => List.eq_of_length_le_one (by omega) ha heC, fun h => h ▸ heC⟩
+        exact ⟨fun ha => List.eq_of_length_le_one (by wr_omega) ha heC, fun h => h ▸ heC⟩
       have hside : hVA.1.toSBD.edgeSide (arenaEdgeNbr hVA.1 pN' ht e) pN' =
           partSide G S pN'.1 C := by
         rw [side_arenaEdgeNbr hVA.1 ht he, partSide, hCe, Finset.singleton_biUnion]

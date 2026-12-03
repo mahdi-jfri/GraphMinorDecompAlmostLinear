@@ -37,7 +37,7 @@ lemma ls_list_block_le (a : ℕ) (out : List ℕ) (n : ℕ) (hle : out.length �
   intro hl
   rw [← Assn.list_append]
   exact Assn.le_iSup_of (out ++ l)
-    (Assn.le_pure_mul ⟨by simp only [List.length_append]; omega, List.prefix_append _ _⟩ le_rfl)
+    (Assn.le_pure_mul ⟨by simp only [List.length_append]; wr_omega, List.prefix_append _ _⟩ le_rfl)
 
 /-- Two tanks side by side form one tank. -/
 lemma ls_tank_merge (a m n : ℕ) : Assn.tank a m * Assn.tank (a + m) n = Assn.tank a (m + n) := by
@@ -70,7 +70,7 @@ theorem SE.ls_pull_tank {w : ℕ} {p : Program} {names : List String} {l : List 
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -83,7 +83,7 @@ def lsK (I D : List ℕ) (b₁ b₂ : ℕ) : ℕ :=
 
 lemma lsK_le (I D : List ℕ) (b₁ b₂ : ℕ) : lsK I D b₁ b₂ ≤ I.length + 1 := by
   unfold lsK lsFlowK
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 /-- The answers of the flow on the split `D`: from `Y₁` to `Y₂` in `G* - Y₀`. -/
 def LsAnswer (H : Graph) (I D : List ℕ) (b₁ b₂ : ℕ) (out : List ℕ) : Prop :=
@@ -100,7 +100,7 @@ lemma disjointPathsCost_le_beta {n m k β : ℕ} (hk : k ≤ β + 1) :
     Flow.disjointPathsCost n m k ≤ (β + 1) * (900 * n + 250 * m + 250) + 280 * n + 260 := by
   unfold Flow.disjointPathsCost
   split_ifs
-  · omega
+  · wr_omega
   · exact Nat.add_le_add_right (Nat.add_le_add_right (Nat.mul_le_mul_right _ hk) _) _
 
 /-! ## The program -/
@@ -194,9 +194,9 @@ theorem lsTrySplit_meets {w : ℕ} {p : Program} {f setMarksP flowP fillP : ℕ}
       rcases hout_ans with ⟨_, _, _, rfl⟩ | ⟨_, _, _, _, _, _, _, _, rfl⟩ <;>
         exact List.cons_ne_nil _ _
     clear hout_ans
-    sep_apply (ls_list_block_le h out (Flow.flowSpace H.n) (by omega))
+    sep_apply (ls_list_block_le h out (Flow.flowSpace H.n) (by wr_omega))
     have hLpos : 0 < L.length := by
-      have := h_2.length_le; have := List.length_pos_of_ne_nil hout_ne; omega
+      have := h_2.length_le; have := List.length_pos_of_ne_nil hout_ne; wr_omega
     have hL0 : L[0]'hLpos = out.headD 0 := by
       obtain ⟨u, rfl⟩ := h_2
       cases out with
@@ -208,15 +208,15 @@ theorem lsTrySplit_meets {w : ℕ} {p : Program} {f setMarksP flowP fillP : ℕ}
     · have hhd : out.headD 0 = 1 := by rw [← hL0]; assumption
       sep_step
       sep_run
-      · unfold lsTryCost; omega
+      · unfold lsTryCost; wr_omega
       · exact fun _ => ⟨out, h_2, hans, hhd⟩
     · have hhd : out.headD 0 ≠ 1 := by rw [← hL0]; assumption
       sep_step from (L, 0)
       sep_run
-      · unfold lsTryCost; omega
+      · unfold lsTryCost; wr_omega
       · exact fun _ => ⟨rfl, by rw [h_1], fun hg => hhd (hg.2 out hans)⟩
     all_goals simp [length_lsMarkArr]
-  · have hk0 : ¬ 0 < lsK I D b₁ b₂ := by omega
+  · have hk0 : ¬ 0 < lsK I D b₁ b₂ := by wr_omega
     sep_run
-    · unfold lsTryCost; omega
+    · unfold lsTryCost; wr_omega
     · exact fun _ => ⟨rfl, rfl, fun hg => hk0 hg.1⟩

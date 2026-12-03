@@ -106,12 +106,15 @@ theorem checkedRenditionOwners_meets {w : ℕ} {p : Program} {f owner : ℕ}
   · sep_step from (M, cs, i, field) with hBit hGood
     sep_step
     · sep_run
-      exact ⟨fun h => by omega, fun h => by have := hGood.mpr (h i hhi); omega⟩
+      · -- enough credit remains for the early return
+        have : (1 : ℤ) ≤ (cap : ℤ) - (i : ℤ) := by wr_omega
+        wr_nlinarith
+      · exact ⟨fun h => by wr_omega, fun h => by have := hGood.mpr (h i hhi); wr_omega⟩
     · sep_run
       intro j hj
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with h | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with h | rfl
       · exact hinv_1 j h
-      · exact hGood.mp (by omega)
+      · exact hGood.mp (by wr_omega)
   · sep_run
     exact ⟨fun _ => hinv_1, fun _ => rfl⟩
 

@@ -71,7 +71,7 @@ private theorem ft_pull_free_to_tank {w : ℕ} {p : Program} {names : List Strin
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -89,7 +89,7 @@ private theorem ft_adj_le_block {o b n : ℕ} {G : ℕ → List ℕ} {tot : ℕ}
   have h1 : Assn.list o (offsets n G) ≤ Assn.block o (n + 1) :=
     Assn.list_le_block (length_offsets n G)
   have h2 : Assn.list (o + n + 1) (targets n G) ≤ Assn.block (o + (n + 1)) tot := by
-    rw [show o + (n + 1) = o + n + 1 by omega]
+    rw [show o + (n + 1) = o + n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, htot])
   exact le_trans (Assn.mul_le_mul_of_le h1 h2) (le_of_eq (Assn.block_add o (n + 1) tot).symm)
 
@@ -102,7 +102,7 @@ private theorem ft_incAssn_le_block {h : ℕ} {G : Graph} (hG : G.IsValid) :
     ft_adj_le_block rfl (Wram.start_incNbrList_eq hG)
   have h2 : Assn.list (h + G.n + 1 + (G.m + G.m)) (targets G.n (Wram.incEidList G)) ≤
       Assn.block (h + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by omega]
+    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   exact le_trans (Assn.mul_le_mul_of_le h1 h2)
     (le_of_eq (Assn.block_add h (G.n + 1 + (G.m + G.m)) (G.m + G.m)).symm)
@@ -141,8 +141,8 @@ theorem markCompHit_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[n, lab, mIn, hit, k_t, i], i ≤ n, 40 * (n - i) + 10,
       [Assn.list lab L, Assn.list mIn M_in, Assn.list hit (compHitPrefix n L M_in i)]⟩) with k_t
   · have hplen : (compHitPrefix n L M_in i).length = n := length_compHitPrefix n L M_in i
-    have hm_get : M_in[i]'(by omega) = M_in.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have hl_get : L[i]'(by omega) = L.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hm_get : M_in[i]'(by wr_omega) = M_in.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hl_get : L[i]'(by wr_omega) = L.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mIn + i]
     · sep_step -- k := mem[lab + i]
       rw [hl_get]
@@ -157,11 +157,11 @@ theorem markCompHit_meets {w : ℕ} {p : Program} {f : ℕ}
       · have hstep : compHitPrefix n L M_in i = compHitPrefix n L M_in (i + 1) := by
           simp only [compHitPrefix, hm_get] at hcond ⊢
           rw [ite_eq_left_iff.mpr (fun h => (h hcond).elim),
-              ite_eq_right_iff.mpr (fun h => by omega)]
+              ite_eq_right_iff.mpr (fun h => by wr_omega)]
         rw [hstep]; sep_run
     · have hstep : compHitPrefix n L M_in i = compHitPrefix n L M_in (i + 1) := by
         simp only [compHitPrefix, hm_get] at hcond ⊢
-        rw [ite_eq_right_iff.mpr (fun h => by omega)]
+        rw [ite_eq_right_iff.mpr (fun h => by wr_omega)]
       rw [hstep]; sep_run
   · sep_run
 
@@ -209,8 +209,8 @@ theorem markCompVerts_meets {w : ℕ} {p : Program} {f : ℕ}
        Assn.list mComp (compassMarkPrefix n L M_per hitL i)]⟩) with k_t
   · have hplen : (compassMarkPrefix n L M_per hitL i).length = n :=
       length_compassMarkPrefix n L M_per hitL i
-    have hm_get : M_per[i]'(by omega) = M_per.getD i 0 := (List.getD_eq_getElem _ _ _).symm
-    have hl_get : L[i]'(by omega) = L.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hm_get : M_per[i]'(by wr_omega) = M_per.getD i 0 := (List.getD_eq_getElem _ _ _).symm
+    have hl_get : L[i]'(by wr_omega) = L.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mPer + i]
     · sep_step -- mem[mComp + i] := 1
       have hstep : (compassMarkPrefix n L M_per hitL i).set i 1 =
@@ -221,27 +221,27 @@ theorem markCompVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_step -- k := mem[lab + i]
       rw [hl_get]
       sep_step -- if k < n
-      · have hh_get : hitL[L.getD i 0]'(by omega) = hitL.getD (L.getD i 0) 0 :=
+      · have hh_get : hitL[L.getD i 0]'(by wr_omega) = hitL.getD (L.getD i 0) 0 :=
           (List.getD_eq_getElem _ _ _).symm
         sep_step -- if mem[hit + k]
         · sep_step -- mem[mComp + i] := 1
           have hstep : (compassMarkPrefix n L M_per hitL i).set i 1 =
               compassMarkPrefix n L M_per hitL (i + 1) := by
             simp only [compassMarkPrefix, hm_get, hh_get] at hcond hcond_2 ⊢
-            rw [ite_eq_right_iff.mpr (fun h => by omega),
+            rw [ite_eq_right_iff.mpr (fun h => by wr_omega),
                 ite_eq_left_iff.mpr (fun h => (h ⟨hcond_1, hcond_2⟩).elim)]
           rw [hstep]
         · have hstep : compassMarkPrefix n L M_per hitL i =
               compassMarkPrefix n L M_per hitL (i + 1) := by
             simp only [compassMarkPrefix, hm_get, hh_get] at hcond hcond_2 ⊢
-            rw [ite_eq_right_iff.mpr (fun h => by omega),
-                ite_eq_right_iff.mpr (fun h => by omega)]
+            rw [ite_eq_right_iff.mpr (fun h => by wr_omega),
+                ite_eq_right_iff.mpr (fun h => by wr_omega)]
           rw [hstep]; sep_run
       · have hstep : compassMarkPrefix n L M_per hitL i =
             compassMarkPrefix n L M_per hitL (i + 1) := by
           simp only [compassMarkPrefix, hm_get] at hcond ⊢
-          rw [ite_eq_right_iff.mpr (fun h => by omega),
-              ite_eq_right_iff.mpr (fun h => by omega)]
+          rw [ite_eq_right_iff.mpr (fun h => by wr_omega),
+              ite_eq_right_iff.mpr (fun h => by wr_omega)]
         rw [hstep]; sep_run
   · sep_run
 
@@ -341,18 +341,18 @@ theorem emitCompassSoc_meets {w : ℕ} {p : Program} {f copyP scanP : ℕ}
     Meets w p f ((emitCompassSocSpec w).withCost fun x _ =>
       160 * x.1.n + 40 * x.1.m + 250) := by
   sep_enter ⟨G, h, r, W, M_comp⟩ with hG hh hr hMlen hM hw5
-  set Gc := inducedGraph G M_comp
-  set origV := inducedOrigV G M_comp
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set Gc := inducedGraph G M_comp
+  wr_set origV := inducedOrigV G M_comp
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hGc_len : Gc.encode.length = 2 + Gc.m + Gc.m := by
-    have := graph_encode_length Gc; omega
+    have := graph_encode_length Gc; wr_omega
   have hGc_n : Gc.n = origV.length := rfl
   have hGc_n_le : origV.length ≤ G.n := subOrigV_length_le G.n (markPred M_comp)
   have hGc_m_le : Gc.m ≤ G.m := by
     rw [show Gc = inducedGraph G M_comp from rfl, inducedGraph, subGraph_m]
     exact subOrigE_length_le G (inducedEdgePred M_comp)
-  have hGc_0 : Gc.encode[0]'(by omega) = Gc.n := by simp [Graph.encode]
-  have hGc_1 : Gc.encode[1]'(by omega) = Gc.m := by simp [Graph.encode, encPairs, Graph.m]
+  have hGc_0 : Gc.encode[0]'(by wr_omega) = Gc.n := by simp [Graph.encode]
+  have hGc_1 : Gc.encode[1]'(by wr_omega) = Gc.m := by simp [Graph.encode, encPairs, Graph.m]
   have hsplit_free : Assn.free out (7 + 2 * Gc.m) =
       Assn.list out (List.replicate (2 + Gc.m + Gc.m) 0) *
       (out + (2 + Gc.m + Gc.m) ↦ 0) *
@@ -360,15 +360,15 @@ theorem emitCompassSoc_meets {w : ℕ} {p : Program} {f copyP scanP : ℕ}
       (out + (2 + Gc.m + Gc.m) + 2 ↦ 0) *
       (out + (2 + Gc.m + Gc.m) + 3 ↦ 0) *
       (out + (2 + Gc.m + Gc.m) + 4 ↦ 0) := by
-    set L := 2 + Gc.m + Gc.m
-    have h7 : 7 + 2 * Gc.m = L + (1 + (1 + (1 + (1 + 1)))) := by omega
+    wr_set L := 2 + Gc.m + Gc.m
+    have h7 : 7 + 2 * Gc.m = L + (1 + (1 + (1 + (1 + 1)))) := by wr_omega
     rw [h7, ft_free_split out L, ft_free_split (out + L) 1,
       ft_free_split (out + L + 1) 1, ft_free_split (out + L + 1 + 1) 1,
       ft_free_split (out + L + 1 + 1 + 1) 1]
     simp only [Assn.free, List.replicate_one, Assn.list_cons, Assn.list_nil, mul_one]
-    have ha1 : out + L + 1 + 1 = out + L + 2 := by omega
-    have ha2 : out + L + 1 + 1 + 1 = out + L + 3 := by omega
-    have ha3 : out + L + 1 + 1 + 1 + 1 = out + L + 4 := by omega
+    have ha1 : out + L + 1 + 1 = out + L + 2 := by wr_omega
+    have ha2 : out + L + 1 + 1 + 1 = out + L + 3 := by wr_omega
+    have ha3 : out + L + 1 + 1 + 1 + 1 = out + L + 4 := by wr_omega
     rw [ha1, ha2, ha3]
     ac_rfl
   sep_apply hsplit_free
@@ -396,10 +396,10 @@ theorem emitCompassSoc_meets {w : ℕ} {p : Program} {f copyP scanP : ℕ}
     simp only [Society.encode, compassInducedSociety, encList, List.length_cons, List.length_nil,
       Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one, hGc_len']
     change Assn.list out (inducedGraph G M_comp).encode * _ * _ * _ * _ * _ = _
-    have ha1 : out + (2 + Gc.m + Gc.m) + 1 = out + (2 + Gc.m + Gc.m + 1) := by omega
-    have ha2 : out + (2 + Gc.m + Gc.m) + 2 = out + (2 + Gc.m + Gc.m + 1 + 1) := by omega
-    have ha3 : out + (2 + Gc.m + Gc.m) + 3 = out + (2 + Gc.m + Gc.m + 1 + 1 + 1) := by omega
-    have ha4 : out + (2 + Gc.m + Gc.m) + 4 = out + (2 + Gc.m + Gc.m + 1 + 1 + 1 + 1) := by omega
+    have ha1 : out + (2 + Gc.m + Gc.m) + 1 = out + (2 + Gc.m + Gc.m + 1) := by wr_omega
+    have ha2 : out + (2 + Gc.m + Gc.m) + 2 = out + (2 + Gc.m + Gc.m + 1 + 1) := by wr_omega
+    have ha3 : out + (2 + Gc.m + Gc.m) + 3 = out + (2 + Gc.m + Gc.m + 1 + 1 + 1) := by wr_omega
+    have ha4 : out + (2 + Gc.m + Gc.m) + 4 = out + (2 + Gc.m + Gc.m + 1 + 1 + 1 + 1) := by wr_omega
     rw [ha1, ha2, ha3, ha4]
     ac_rfl
   sep_apply hsoc_list
@@ -407,7 +407,7 @@ theorem emitCompassSoc_meets {w : ℕ} {p : Program} {f copyP scanP : ℕ}
     simp only [Society.encode, compassInducedSociety, encList, List.length_append, List.length_cons,
       List.length_nil]
     have h1 : (inducedGraph G M_comp).encode.length = 2 + Gc.m + Gc.m := hGc_len
-    omega
+    wr_omega
   sep_step -- return len + 5
 
 /-! ## Budgets and specifications for `flatTestCore` and `flatTestMain` -/
@@ -674,8 +674,8 @@ private theorem collapse_co_to_p3 {p1 n m c : ℕ} {L hitL M_comp : List ℕ}
       Assn.list (p2 + n) M_comp ≤
       Assn.block p1 (p3 - p1) := by
   dsimp only
-  set p2 := p1 + n + n + 1 + (m + m) + n + n + 1
-  set p3 := p2 + n + n
+  wr_set p2 := p1 + n + n + 1 + (m + m) + n + n + 1
+  wr_set p3 := p2 + n + n
   have h1 : Assn.list p1 L ≤ Assn.block p1 n := Assn.list_le_block hL
   have h2 : Assn.adj (p1 + n) (p1 + n + n + 1) c N ≤
       Assn.block (p1 + n) (c + 1) * Assn.block (p1 + n + n + 1) (start N c) := by
@@ -703,14 +703,14 @@ private theorem collapse_co_to_p3 {p1 n m c : ℕ} {L hitL M_comp : List ℕ}
     _ = Assn.block p1 (p3 - p1) := by
       have hm1 : Assn.block (p1 + n) (c + 1) * Assn.block (p1 + n + (c + 1)) (n - c) =
           Assn.block (p1 + n) (n + 1) := by
-        rw [ft_block_merge rfl]; congr 1; omega
+        rw [ft_block_merge rfl]; congr 1; wr_omega
       have hm2 : Assn.block (p1 + n + n + 1) (start N c) *
           Assn.block (p1 + n + n + 1 + start N c) (m + m - start N c) =
           Assn.block (p1 + n + n + 1) (m + m) := by
-        rw [ft_block_merge rfl]; congr 1; omega
-      rw [hm1, hm2, ft_block_merge rfl, ft_block_merge (by omega), ft_block_merge (by omega),
-        ft_block_merge (by omega), ft_block_merge (by omega)]
-      exact congrArg (Assn.block p1) (by omega)
+        rw [ft_block_merge rfl]; congr 1; wr_omega
+      rw [hm1, hm2, ft_block_merge rfl, ft_block_merge (by wr_omega), ft_block_merge (by wr_omega),
+        ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
+      exact congrArg (Assn.block p1) (by wr_omega)
 
 private theorem collapse_p3_to_ov {p1 p3 m : ℕ} {Gc : Graph}
     (hp3_ge : p1 ≤ p3) (hGcm : Gc.m ≤ m) :
@@ -719,7 +719,7 @@ private theorem collapse_p3_to_ov {p1 p3 m : ℕ} {Gc : Graph}
       Assn.block (p3 + 1 + 1 + (Gc.m + Gc.m)) (m + m - (Gc.m + Gc.m)) ≤
       Assn.block p1 (p3 + 2 + (m + m) - p1) := by
   have hgc_len : Gc.encode.length = 2 + (Gc.m + Gc.m) := by
-    have := graph_encode_length Gc; omega
+    have := graph_encode_length Gc; wr_omega
   have hgc_b : Assn.list p3 Gc.encode ≤ Assn.block p3 (2 + (Gc.m + Gc.m)) :=
     Assn.list_le_block hgc_len
   calc _ ≤ Assn.block p1 (p3 - p1) *
@@ -727,8 +727,8 @@ private theorem collapse_p3_to_ov {p1 p3 m : ℕ} {Gc : Graph}
         Assn.block (p3 + 1 + 1 + (Gc.m + Gc.m)) (m + m - (Gc.m + Gc.m)) :=
       Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl hgc_b) le_rfl
     _ = Assn.block p1 (p3 + 2 + (m + m) - p1) := by
-      rw [ft_block_merge (by omega), ft_block_merge (by omega)]
-      exact congrArg (Assn.block p1) (by omega)
+      rw [ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
+      exact congrArg (Assn.block p1) (by wr_omega)
 
 private theorem collapse_oe_to_p4 {p3 n m : ℕ} {origE : List ℕ} (hoe : origE.length ≤ m) :
     let oe := p3 + 2 + (m + m) + n
@@ -737,8 +737,8 @@ private theorem collapse_oe_to_p4 {p3 n m : ℕ} {origE : List ℕ} (hoe : origE
       Assn.block (p3 + 1 + 1 + (m + m) + n + m) n =
       Assn.block (oe + origE.length) (p4 - (oe + origE.length)) := by
   dsimp only
-  rw [ft_block_merge (by omega)]
-  exact congrArg (Assn.block _) (by omega)
+  rw [ft_block_merge (by wr_omega)]
+  exact congrArg (Assn.block _) (by wr_omega)
 
 private theorem collapse_p4_to_out {oe p4 m bPtr outPtr : ℕ}
     {origE socWords M_B : List ℕ} {f0 f1 f2 f3 : ℕ}
@@ -755,7 +755,7 @@ private theorem collapse_p4_to_out {oe p4 m bPtr outPtr : ℕ}
       Assn.block (bPtr + M_B.length) (outPtr - (bPtr + M_B.length)) ≤
       Assn.block (oe + origE.length) (outPtr - (oe + origE.length)) := by
   dsimp only
-  set p5 := p4 + 7 + (m + m)
+  wr_set p5 := p4 + 7 + (m + m)
   have hsoc_b : Assn.list p4 socWords ≤ Assn.block p4 socWords.length := Assn.list_le_block rfl
   have hfree_b : Assn.free (p4 + socWords.length) (7 + (m + m) - socWords.length) ≤
       Assn.block (p4 + socWords.length) (7 + (m + m) - socWords.length) :=
@@ -768,7 +768,7 @@ private theorem collapse_p4_to_out {oe p4 m bPtr outPtr : ℕ}
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (ft_pt_le_block _ _) (ft_pt_le_block _ _)) (ft_pt_le_block _ _)) (ft_pt_le_block _ _)
       _ = Assn.block p5 4 := by
-        rw [ft_block_merge rfl, ft_block_merge (by omega), ft_block_merge (by omega)]
+        rw [ft_block_merge rfl, ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
   have hstep : Assn.block (oe + origE.length) (p4 - (oe + origE.length)) *
       Assn.list p4 socWords *
       Assn.free (p4 + socWords.length) (7 + (m + m) - socWords.length) *
@@ -795,16 +795,16 @@ private theorem collapse_p4_to_out {oe p4 m bPtr outPtr : ℕ}
         Assn.block (bPtr + M_B.length) (outPtr - (bPtr + M_B.length)) := by ac_rfl
     _ ≤ _ := hstep
     _ = Assn.block (oe + origE.length) (outPtr - (oe + origE.length)) := by
-      rw [ft_block_merge (by omega), ft_block_merge (by omega), ft_block_merge (by omega),
-        ft_block_merge (by omega), ft_block_merge (by omega), ft_block_merge (by omega)]
-      exact congrArg (Assn.block _) (by omega)
+      rw [ft_block_merge (by wr_omega), ft_block_merge (by wr_omega), ft_block_merge (by wr_omega),
+        ft_block_merge (by wr_omega), ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
+      exact congrArg (Assn.block _) (by wr_omega)
 
 private lemma buildSoc_credit_le (n m : ℕ) :
     (n + (n + 1) + (m + m) + n + n + 1) + (1 + 1 + (m + m) + n + m + n) +
       compOffCost n m + (55 * n + 30) + (70 * n + 30) +
       inducedSubgraphCost n m + (160 * n + 40 * m + 250) + 120 ≤
       buildSocCost n m := by
-  simp only [buildSocCost, compOffCost, inducedSubgraphCost]; omega
+  simp only [buildSocCost, compOffCost, inducedSubgraphCost]; wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
@@ -819,16 +819,16 @@ theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
       160 * x.1.n + 40 * x.1.m + 250)) :
     Meets w p f ((flatTestBuildSocSpec w).withCost fun x _ => buildSocCost x.1.n x.1.m) := by
   sep_enter ⟨G, h, r, W, M_per, M_in⟩ with hG hh hr hPerLen hInLen hPer hIn hgfit hp1fit hw5
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hGenc_len : G.encode.length = 2 + G.m + G.m := by
-    have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = G.n := by simp [Graph.encode]
-  have hG1 : G.encode[1]'(by omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
-  set sCO := G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1
-  set sInd := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
-  set sSoc := 7 + (G.m + G.m)
+    have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := by simp [Graph.encode]
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
+  wr_set sCO := G.n + (G.n + 1) + (G.m + G.m) + G.n + G.n + 1
+  wr_set sInd := 1 + 1 + (G.m + G.m) + G.n + G.m + G.n
+  wr_set sSoc := 7 + (G.m + G.m)
   have hsp_eq : buildSocSpace G.n G.m = sCO + (G.n + (G.n + (sInd + sSoc))) := by
-    simp only [buildSocSpace, sCO, sInd, sSoc]; omega
+    simp only [buildSocSpace, sCO, sInd, sSoc]; wr_omega
   sep_apply (congrArg (Assn.free p1) hsp_eq)
   sep_apply ft_free_split p1 sCO (G.n + (G.n + (sInd + sSoc)))
   sep_apply ft_free_split (p1 + sCO) G.n (G.n + (sInd + sSoc))
@@ -844,7 +844,7 @@ theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
   have hLlen : L.length = G.n := hCO.1
   have hc_le : c ≤ G.n := hCO.2.1
   sep_step -- p2 := ...
-  have hp2_eq : p2 = p1 + sCO := by omega
+  have hp2_eq : p2 = p1 + sCO := by wr_omega
   sep_step -- hit := p2
   sep_step -- mComp := p2 + n
   have hhit_free : Assn.free (p1 + sCO) G.n = Assn.list p2 (List.replicate G.n 0) := by
@@ -855,15 +855,15 @@ theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
   sep_apply hhit_free
   sep_apply hmcomp_free
   sep_step from (G.n, L, M_in) -- markHitP
-  set hitL := compHitList G.n L M_in
+  wr_set hitL := compHitList G.n L M_in
   have hhitLen : hitL.length = G.n := length_compHitList G.n L M_in
   sep_step from (G.n, L, M_per, hitL) -- markVertsP
-  set M_comp := compassMarkList G.n L M_per hitL
+  wr_set M_comp := compassMarkList G.n L M_per hitL
   have hMcompLen : M_comp.length = G.n := length_compassMarkList G.n L M_per hitL
   have hMcompSet : markSet M_comp = W.compassVerts :=
     markSet_compassMarkList hh hr W hPerLen hInLen hPer hIn hCO
   sep_step -- p3 := mComp + n
-  have hp3_eq : p3 = p1 + sCO + G.n + G.n := by omega
+  have hp3_eq : p3 = p1 + sCO + G.n + G.n := by wr_omega
   have hind_tank : Assn.tank (p1 + sCO + G.n + G.n) sInd = Assn.tank p3 (sInd + 0) := by
     rw [hp3_eq]; simp
   sep_apply hind_tank
@@ -877,9 +877,9 @@ theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
       Assn.block (p1 + G.n + G.n + 1 + (G.m + G.m)) (G.n + G.n + 1) *
       Assn.list p2 hitL *
       Assn.list mComp M_comp ≤ Assn.block p1 (p3 - p1) := by
-    have he1 : p2 = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 := by omega
-    have he2 : mComp = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 + G.n := by omega
-    have he3 : p3 = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 + G.n + G.n := by omega
+    have he1 : p2 = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 := by wr_omega
+    have he2 : mComp = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 + G.n := by wr_omega
+    have he3 : p3 = p1 + G.n + G.n + 1 + (G.m + G.m) + G.n + G.n + 1 + G.n + G.n := by wr_omega
     rw [he1, he2, he3]; exact hco_blk
   sep_apply hco_blk'
   have htank0_1 : Assn.tank (p1 + sCO) 0 = 1 := by simp [Assn.tank, Assn.free]
@@ -887,54 +887,54 @@ theorem flatTestBuildSoc_meets {w : ℕ} {p : Program}
   sep_apply htank0_1
   sep_apply htank0_2
   unfold subGraphAssn
-  set Gc := inducedGraph G M_comp
-  set origV := inducedOrigV G M_comp
-  set origE := inducedOrigE G M_comp
-  set S_comp := compassInducedSociety W M_comp
+  wr_set Gc := inducedGraph G M_comp
+  wr_set origV := inducedOrigV G M_comp
+  wr_set origE := inducedOrigE G M_comp
+  wr_set S_comp := compassInducedSociety W M_comp
   have hGc_m_le : Gc.m ≤ G.m := by
     rw [show Gc = inducedGraph G M_comp from rfl, inducedGraph, subGraph_m]
     exact subOrigE_length_le G (inducedEdgePred M_comp)
   have hov_le : origV.length ≤ G.n := subOrigV_length_le G.n (markPred M_comp)
   have hoe_le : origE.length ≤ G.m := subOrigE_length_le G (inducedEdgePred M_comp)
   have hGc_len : Gc.encode.length = 2 + Gc.m + Gc.m := by
-    have := graph_encode_length Gc; omega
+    have := graph_encode_length Gc; wr_omega
   have hGc_len' : (inducedGraph G M_comp).encode.length = 2 + Gc.m + Gc.m := hGc_len
   sep_step -- ov := p3 + 2 + m2
-  have hp4_eq : p4 = p1 + sCO + G.n + G.n + sInd := by omega
+  have hp4_eq : p4 = p1 + sCO + G.n + G.n + sInd := by wr_omega
   have hsoc_len : S_comp.encode.length = 7 + 2 * Gc.m := by
     simp only [S_comp, Society.encode, compassInducedSociety, encList, List.length_append,
       List.length_cons, List.length_nil]
-    omega
+    wr_omega
   have hsoc_split : Assn.free (p1 + sCO + G.n + G.n + sInd) sSoc =
       Assn.free p4 (7 + 2 * Gc.m) * Assn.free (p4 + (7 + 2 * Gc.m)) (sSoc - (7 + 2 * Gc.m)) := by
-    rw [← hp4_eq, ← ft_free_split]; congr 1; omega
+    rw [← hp4_eq, ← ft_free_split]; congr 1; wr_omega
   sep_apply hsoc_split
   have hp4_fit : p4 + 7 + 2 * (inducedGraph G M_comp).m < 2 ^ w := by
     have hgm : (inducedGraph G M_comp).m ≤ G.m := hGc_m_le
     simp only [buildSocSpace] at hp1fit
-    omega
+    wr_omega
   sep_step from ⟨G, h, r, W, M_comp⟩ -- socLen := emitSocP(...)
-  have hp3_blk := collapse_p3_to_ov (p1 := p1) (p3 := p3) (m := G.m) (Gc := Gc) (by omega) hGc_m_le
+  have hp3_blk := collapse_p3_to_ov (p1 := p1) (p3 := p3) (m := G.m) (Gc := Gc) (by wr_omega) hGc_m_le
   have hoe_blk := collapse_oe_to_p4 (p3 := p3) (n := G.n) (m := G.m) (origE := origE) hoe_le
   have hfree_soc_eq :
       Assn.free (p4 + (7 + 2 * Gc.m)) (sSoc - (7 + 2 * Gc.m)) =
       Assn.free (p4 + S_comp.encode.length) (7 + (G.m + G.m) - S_comp.encode.length) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   have hov_blk_eq :
       Assn.block (p3 + 1 + 1 + (G.m + G.m) + origV.length) (G.n - origV.length) =
       Assn.block (ov + origV.length) (ov + G.n - (ov + origV.length)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   have hoe_list_eq :
       Assn.list (p3 + 1 + 1 + (G.m + G.m) + G.n) origE = Assn.list (ov + G.n) origE := by
-    congr 1; omega
+    congr 1; wr_omega
   have hoe_blk_eq :
       Assn.block (p3 + 2 + (G.m + G.m) + G.n + origE.length)
         (p3 + 1 + 1 + (G.m + G.m) + G.n + G.m + G.n - (p3 + 2 + (G.m + G.m) + G.n + origE.length)) =
       Assn.block (ov + G.n + origE.length) (p4 - (ov + G.n + origE.length)) := by
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   have hp3_blk_eq :
       Assn.block p1 (p3 + 2 + (G.m + G.m) - p1) = Assn.block p1 (ov - p1) := by
-    congr 1; omega
+    congr 1; wr_omega
   have hcred := buildSoc_credit_le G.n G.m
   sep_apply hp3_blk
   sep_apply hp3_blk_eq
@@ -950,7 +950,7 @@ private lemma compassSoc_encode_len {G : Graph} {h r : ℕ} (W : Wall G h r) (M_
   have hlen := graph_encode_length (inducedGraph G M_comp)
   simp only [Society.encode, compassInducedSociety, encList, List.length_append,
     List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 private lemma compassSoc_encode_get0 {G : Graph} {h r : ℕ} (W : Wall G h r) (M_comp : List ℕ)
     (h0 : 0 < (compassInducedSociety W M_comp).encode.length) :
@@ -970,7 +970,7 @@ private lemma flatTestCore_credit_le (C_disk n m sSize : ℕ) (hs : sSize ≤ n 
   have h2 : (C_disk + 900) * (n + m + 1) = C_disk * (n + m + 1) + 900 * (n + m + 1) :=
     Nat.add_mul C_disk 900 (n + m + 1)
   simp only [buildSocCost] at *
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem flatTestCore_meets {w C_disk : ℕ} {p : Program}
@@ -981,34 +981,34 @@ theorem flatTestCore_meets {w C_disk : ℕ} {p : Program}
     (hdisk : Meets w p diskP (diskSpec w C_disk)) :
     Meets w p f (flatTestCoreSpec w C_disk) := by
   sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with hG hh hr hPerLen hInLen hPer hIn hgfit hhpfit
-  set B := flatTestCoreBudget C_disk G
+  wr_set B := flatTestCoreBudget C_disk G
   have hw5 : 5 < 2 ^ w := by
-    have : 900 ≤ B := by simp only [B, flatTestCoreBudget, Nat.add_mul]; omega
-    omega
+    have : 900 ≤ B := by simp only [B, flatTestCoreBudget, Nat.add_mul]; wr_omega
+    wr_omega
   have hGenc_len : G.encode.length = 2 + G.m + G.m := by
-    have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = G.n := by simp [Graph.encode]
-  have hG1 : G.encode[1]'(by omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
-  set sBuild := buildSocSpace G.n G.m
+    have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := by simp [Graph.encode]
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
+  wr_set sBuild := buildSocSpace G.n G.m
   have hpre_le : 7 + sBuild + C_disk * (G.size + 1) ≤ B := by
     have hB_eq : B = C_disk * (G.size + 1) + 900 * (G.size + 1) :=
       Nat.add_mul C_disk 900 (G.size + 1)
-    simp only [sBuild, buildSocSpace, Graph.size] at *; omega
-  have hB_split : B + rem = 7 + (sBuild + (B - 7 - sBuild + rem)) := by omega
+    simp only [sBuild, buildSocSpace, Graph.size] at *; wr_omega
+  have hB_split : B + rem = 7 + (sBuild + (B - 7 - sBuild + rem)) := by wr_omega
   sep_apply (congrArg (Assn.free hp) hB_split)
   sep_apply ft_free_split hp 7 (sBuild + (B - 7 - sBuild + rem))
   sep_apply ft_free_split (hp + 7) sBuild (B - 7 - sBuild + rem)
   have hhdr7 : Assn.free hp 7 =
       (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) *
       (hp + 4 ↦ 0) * (hp + 5 ↦ 0) * (hp + 6 ↦ 0) := by
-    rw [show (7 : ℕ) = 1 + (1 + (1 + (1 + (1 + (1 + 1))))) by omega,
+    rw [show (7 : ℕ) = 1 + (1 + (1 + (1 + (1 + (1 + 1))))) by wr_omega,
       ft_free_split, ft_free_split, ft_free_split, ft_free_split, ft_free_split, ft_free_split]
     simp only [Assn.free, List.replicate_one, Assn.list_cons, Assn.list_nil, mul_one]
-    have e2 : hp + 1 + 1 = hp + 2 := by omega
-    have e3 : hp + 1 + 1 + 1 = hp + 3 := by omega
-    have e4 : hp + 1 + 1 + 1 + 1 = hp + 4 := by omega
-    have e5 : hp + 1 + 1 + 1 + 1 + 1 = hp + 5 := by omega
-    have e6 : hp + 1 + 1 + 1 + 1 + 1 + 1 = hp + 6 := by omega
+    have e2 : hp + 1 + 1 = hp + 2 := by wr_omega
+    have e3 : hp + 1 + 1 + 1 = hp + 3 := by wr_omega
+    have e4 : hp + 1 + 1 + 1 + 1 = hp + 4 := by wr_omega
+    have e5 : hp + 1 + 1 + 1 + 1 + 1 = hp + 5 := by wr_omega
+    have e6 : hp + 1 + 1 + 1 + 1 + 1 + 1 = hp + 6 := by wr_omega
     rw [e2, e3, e4, e5, e6]; ac_rfl
   sep_apply hhdr7
   sep_step; rw [hG0] at hn; subst hn
@@ -1044,31 +1044,31 @@ theorem flatTestCore_meets {w C_disk : ℕ} {p : Program}
   sep_step -- oe := ...
   sep_step -- p4 := ...
   have hp4_p5_fit : p4 + 7 + m2 < 2 ^ w := by
-    simp only [sBuild, buildSocSpace] at hpre_le; omega
+    simp only [sBuild, buildSocSpace] at hpre_le; wr_omega
   sep_step -- p5 := ...
-  have hov_align : ov = ovPtr := by omega
-  have hoe_align : oe = oePtr := by omega
-  have hp4_align : p4 = socPtr := by omega
+  have hov_align : ov = ovPtr := by wr_omega
+  have hoe_align : oe = oePtr := by wr_omega
+  have hp4_align : p4 = socPtr := by wr_omega
   have hDisk_le : C_disk * (S_comp.size + 1) ≤ B - 7 - sBuild := by
     have : C_disk * (S_comp.size + 1) ≤ C_disk * (G.size + 1) :=
       Nat.mul_le_mul_left C_disk (Nat.add_le_add_right hS_size 1)
-    omega
-  set remDisk := (B - 7 - sBuild - C_disk * (S_comp.size + 1)) + rem
+    wr_omega
+  wr_set remDisk := (B - 7 - sBuild - C_disk * (S_comp.size + 1)) + rem
   have hdisk_free : Assn.free (hp + 7 + sBuild) (B - 7 - sBuild + rem) =
       Assn.free p5 (C_disk * (S_comp.size + 1) + remDisk) := by
-    have ha : hp + 7 + sBuild = p5 := by simp only [sBuild, buildSocSpace]; omega
-    have hb : B - 7 - sBuild + rem = C_disk * (S_comp.size + 1) + remDisk := by omega
+    have ha : hp + 7 + sBuild = p5 := by simp only [sBuild, buildSocSpace]; wr_omega
+    have hb : B - 7 - sBuild + rem = C_disk * (S_comp.size + 1) + remDisk := by wr_omega
     rw [ha, hb]
   sep_apply hdisk_free
   have hsoc_at_p4 : Assn.list socPtr S_comp.encode = Assn.list p4 S_comp.encode := by
     rw [hp4_align]
   sep_apply hsoc_at_p4
-  have hp5_eq_sBuild : p5 = hp + 7 + sBuild := by simp only [sBuild, buildSocSpace]; omega
-  have hp5_disk_fit : p5 + C_disk * (S_comp.size + 1) + remDisk < 2 ^ w := by omega
+  have hp5_eq_sBuild : p5 = hp + 7 + sBuild := by simp only [sBuild, buildSocSpace]; wr_omega
+  have hp5_disk_fit : p5 + C_disk * (S_comp.size + 1) + remDisk < 2 ^ w := by wr_omega
   sep_step from (S_comp, remDisk)
     with hdiskArgs hbp1 hbp2 houtv hvle hMBl hMBs hBG hDRes -- vDisk := diskP(...)
-  sep_step; rw [hS0 (by omega)] at hnc; subst hnc
-  sep_step; rw [hS1 (by omega)] at hmc; subst hmc
+  sep_step; rw [hS0 (by wr_omega)] at hnc; subst hnc
+  sep_step; rw [hS1 (by wr_omega)] at hmc; subst hmc
   sep_step -- mem[hp] := mem[p5]
   sep_step -- mem[hp + 1] := mem[p5 + 2]
   sep_step -- mem[hp + 2] := mem[p5 + 3]
@@ -1079,14 +1079,14 @@ theorem flatTestCore_meets {w C_disk : ℕ} {p : Program}
   have hrem_split : Assn.free vDisk remDisk =
       Assn.free vDisk rem *
       Assn.free (vDisk + rem) (B - 7 - sBuild - C_disk * (S_comp.size + 1)) := by
-    rw [show remDisk = rem + (B - 7 - sBuild - C_disk * (S_comp.size + 1)) by omega]
+    rw [show remDisk = rem + (B - 7 - sBuild - C_disk * (S_comp.size + 1)) by wr_omega]
     exact ft_free_split vDisk rem _
   sep_apply hrem_split
   have hmid_blk := collapse_p4_to_out (oe := oePtr) (p4 := socPtr) (m := G.m)
     (bPtr := bPtr) (outPtr := outPtr) (origE := inducedOrigE G M_comp)
     (socWords := S_comp.encode) (M_B := M_B)
     (f0 := diskFlag res) (f1 := bPtr) (f2 := outPtr) (f3 := (diskWords res).length)
-    (by omega) (by omega) (by omega) hbp2
+    (by wr_omega) (by wr_omega) (by wr_omega) hbp2
   have hmid_blk' :
       Assn.block (oePtr + (inducedOrigE G M_comp).length)
         (socPtr - (oePtr + (inducedOrigE G M_comp).length)) *
@@ -1099,14 +1099,14 @@ theorem flatTestCore_meets {w C_disk : ℕ} {p : Program}
       Assn.block (bPtr + M_B.length) (outPtr - (bPtr + M_B.length)) ≤
       Assn.block (oePtr + (inducedOrigE G M_comp).length)
         (outPtr - (oePtr + (inducedOrigE G M_comp).length)) := by
-    have hp5_eq' : p5 = socPtr + 7 + (G.m + G.m) := by omega
+    have hp5_eq' : p5 = socPtr + 7 + (G.m + G.m) := by wr_omega
     rw [hp4_align, hp5_eq']; exact hmid_blk
   have hcred_core : buildSocCost G.n G.m + C_disk * (S_comp.size + 1) + 200 ≤ B :=
     flatTestCore_credit_le C_disk G.n G.m S_comp.size hS_size
   have hcred_int : (buildSocCost G.n G.m : ℤ) + (C_disk : ℤ) * ((S_comp.size : ℤ) + 1) + 200 ≤
       (B : ℤ) := by exact_mod_cast hcred_core
   have hvDisk_le_budget : vDisk ≤ hp + flatTestCoreBudget C_disk G := by
-    change vDisk ≤ hp + B; omega
+    change vDisk ≤ hp + B; wr_omega
   have hFT : FlatTestResult W M_comp B_1 res := hFT_of B_1 res hBG hDRes
   have hov_pt : (hp + 3 ↦ ov) = (hp + 3 ↦ ovPtr) := by rw [hov_align]
   have hoe_pt : (hp + 5 ↦ oe) = (hp + 5 ↦ oePtr) := by rw [hoe_align]
@@ -1123,35 +1123,35 @@ theorem flatTestMain_meets {w C_disk : ℕ} {p : Program} {f incP coreP : ℕ}
     (hcore : Meets w p coreP (flatTestCoreSpec w C_disk)) :
     Meets w p f (flatTestSpec w C_disk) := by
   sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with hG hh hr hPerLen hInLen hPer hIn hgfit hhpfit
-  set B := flatTestBudget C_disk G
-  set Bcore := flatTestCoreBudget C_disk G
-  set sInc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set B := flatTestBudget C_disk G
+  wr_set Bcore := flatTestCoreBudget C_disk G
+  wr_set sInc := G.n + 1 + (G.m + G.m) + (G.m + G.m)
   have hGenc_len : G.encode.length = 2 + G.m + G.m := by
-    have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = G.n := by simp [Graph.encode]
+    have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := by simp [Graph.encode]
   have hB_ge : 7 + sInc + Bcore ≤ B := by
     have h1 : B = C_disk * (G.size + 1) + 1400 * (G.size + 1) := Nat.add_mul C_disk 1400 (G.size + 1)
     have h2 : Bcore = C_disk * (G.size + 1) + 900 * (G.size + 1) := Nat.add_mul C_disk 900 (G.size + 1)
-    simp only [sInc, Graph.size] at *; omega
+    simp only [sInc, Graph.size] at *; wr_omega
   have hcred_main : sInc + incBuildCost G.n G.m + Bcore + 200 ≤ B := by
     have h1 : B = C_disk * (G.size + 1) + 1400 * (G.size + 1) := Nat.add_mul C_disk 1400 (G.size + 1)
     have h2 : Bcore = C_disk * (G.size + 1) + 900 * (G.size + 1) := Nat.add_mul C_disk 900 (G.size + 1)
-    simp only [sInc, incBuildCost, Graph.size] at *; omega
-  have hB_split : B + rem = 7 + (sInc + (Bcore + ((B - 7 - sInc - Bcore) + rem))) := by omega
+    simp only [sInc, incBuildCost, Graph.size] at *; wr_omega
+  have hB_split : B + rem = 7 + (sInc + (Bcore + ((B - 7 - sInc - Bcore) + rem))) := by wr_omega
   sep_apply (congrArg (Assn.free hp) hB_split)
   sep_apply ft_free_split hp 7 (sInc + (Bcore + ((B - 7 - sInc - Bcore) + rem)))
   sep_apply ft_free_split (hp + 7) sInc (Bcore + ((B - 7 - sInc - Bcore) + rem))
   have hhdr7 : Assn.free hp 7 =
       (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) *
       (hp + 4 ↦ 0) * (hp + 5 ↦ 0) * (hp + 6 ↦ 0) := by
-    rw [show (7 : ℕ) = 1 + (1 + (1 + (1 + (1 + (1 + 1))))) by omega,
+    rw [show (7 : ℕ) = 1 + (1 + (1 + (1 + (1 + (1 + 1))))) by wr_omega,
       ft_free_split, ft_free_split, ft_free_split, ft_free_split, ft_free_split, ft_free_split]
     simp only [Assn.free, List.replicate_one, Assn.list_cons, Assn.list_nil, mul_one]
-    have e2 : hp + 1 + 1 = hp + 2 := by omega
-    have e3 : hp + 1 + 1 + 1 = hp + 3 := by omega
-    have e4 : hp + 1 + 1 + 1 + 1 = hp + 4 := by omega
-    have e5 : hp + 1 + 1 + 1 + 1 + 1 = hp + 5 := by omega
-    have e6 : hp + 1 + 1 + 1 + 1 + 1 + 1 = hp + 6 := by omega
+    have e2 : hp + 1 + 1 = hp + 2 := by wr_omega
+    have e3 : hp + 1 + 1 + 1 = hp + 3 := by wr_omega
+    have e4 : hp + 1 + 1 + 1 + 1 = hp + 4 := by wr_omega
+    have e5 : hp + 1 + 1 + 1 + 1 + 1 = hp + 5 := by wr_omega
+    have e6 : hp + 1 + 1 + 1 + 1 + 1 + 1 = hp + 6 := by wr_omega
     rw [e2, e3, e4, e5, e6]; ac_rfl
   sep_apply hhdr7
   apply ft_pull_free_to_tank (a := hp + 7) (n := sInc)
@@ -1159,8 +1159,8 @@ theorem flatTestMain_meets {w C_disk : ℕ} {p : Program} {f incP coreP : ℕ}
   sep_step -- pInc := hp + 7
   sep_step from (G, 0) -- pCore := incBuildP(g, pInc)
   sep_apply Wram.incAssn_eq (hp + 7) (hp + 7 + G.n + 1) (hp + 7 + G.n + 1 + (G.m + G.m)) G
-  set remCore := (B - 7 - sInc - Bcore) + rem
-  have hpCore_eq : pCore = hp + 7 + sInc := by omega
+  wr_set remCore := (B - 7 - sInc - Bcore) + rem
+  have hpCore_eq : pCore = hp + 7 + sInc := by wr_omega
   have hfree_core : Assn.free (hp + 7 + sInc) (Bcore + remCore) =
       Assn.free pCore (Bcore + remCore) := by rw [hpCore_eq]
   sep_apply hfree_core
@@ -1191,19 +1191,19 @@ theorem flatTestMain_meets {w C_disk : ℕ} {p : Program} {f incP coreP : ℕ}
             (ft_pt_le_block _ _)) (ft_pt_le_block _ _)) (ft_pt_le_block _ _))
           (ft_pt_le_block _ _)
       _ = Assn.block pCore 7 := by
-        rw [ft_block_merge rfl, ft_block_merge (by omega), ft_block_merge (by omega),
-          ft_block_merge (by omega), ft_block_merge (by omega), ft_block_merge (by omega)]
+        rw [ft_block_merge rfl, ft_block_merge (by wr_omega), ft_block_merge (by wr_omega),
+          ft_block_merge (by wr_omega), ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
   have hmerge_pre :
       Assn.block (hp + 7) sInc * Assn.block pCore 7 *
         Assn.block (pCore + 7) (ovPtr - (pCore + 7)) =
       Assn.block (hp + 7) (ovPtr - (hp + 7)) := by
-    rw [ft_block_merge (by omega), ft_block_merge (by omega)]
-    exact congrArg (Assn.block (hp + 7)) (by omega)
+    rw [ft_block_merge (by wr_omega), ft_block_merge (by wr_omega)]
+    exact congrArg (Assn.block (hp + 7)) (by wr_omega)
   sep_apply hhdr_blk
   sep_apply hmerge_pre
   have hrem_split : Assn.free vEnd remCore =
       Assn.free vEnd rem * Assn.free (vEnd + rem) (B - 7 - sInc - Bcore) := by
-    rw [show remCore = rem + (B - 7 - sInc - Bcore) by omega]
+    rw [show remCore = rem + (B - 7 - sInc - Bcore) by wr_omega]
     exact ft_free_split vEnd rem (B - 7 - sInc - Bcore)
   sep_apply hrem_split
   have htank0 : Assn.tank (hp + 7 + sInc) 0 = 1 := by simp [Assn.tank, Assn.free]
@@ -1342,8 +1342,8 @@ theorem flatTest_algo (hDisk : DiskContract) :
         (by simp [mFT, flatTestMod])
       sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with _ _ _ _ _ _ _ _ hfit
       have : 900 ≤ flatTestCoreBudget C_disk G := by
-        simp only [flatTestCoreBudget, Nat.add_mul]; omega
-      omega
+        simp only [flatTestCoreBudget, Nat.add_mul]; wr_omega
+      wr_omega
   have hMain : Meets w p (idx "ft_main") (flatTestSpec w C_disk) := by
     by_cases hw : 1 < 2 ^ w
     · have hInc := incBuild_meets hw
@@ -1363,8 +1363,8 @@ theorem flatTest_algo (hDisk : DiskContract) :
         (by simp [mFT, flatTestMod])
       sep_enter ⟨G, h, r, W, M_per, M_in, rem⟩ with _ _ _ _ _ _ _ _ hfit
       have : 1400 ≤ flatTestBudget C_disk G := by
-        simp only [flatTestBudget, Nat.add_mul]; omega
-      omega
+        simp only [flatTestBudget, Nat.add_mul]; wr_omega
+      wr_omega
   exact ⟨hCore, hMain⟩
 
 end MinorDecomp

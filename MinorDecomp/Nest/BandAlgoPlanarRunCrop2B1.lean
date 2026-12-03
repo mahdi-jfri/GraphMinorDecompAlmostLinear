@@ -79,9 +79,9 @@ public theorem lpCropOmMask_meets {w : ℕ} {prog : Program} {fn setSliceP : ℕ
   dsimp only [lpCropOmMaskCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
-  set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1
+  wr_set Ωraw := Fg.map fun z => I.T.map.labN z.1 - 1
   have hlG_le : Fg.length ≤ I.enc.length := le_trans rf.hrawG_len hb.hF
   have hlG_def : Fg.length = (I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
       (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)).length := rfl
@@ -101,14 +101,14 @@ public theorem lpCropOmMask_meets {w : ℕ} {prog : Program} {fn setSliceP : ℕ
     rw [htake, lcSetFold_markListMask, ← hraw]
   rw [hom_eq]
   sep_step
-  have hcur1 : cur_1 = cur + I.S.graph.n := by omega
+  have hcur1 : cur_1 = cur + I.S.graph.n := by wr_omega
   subst hcur1; clear hcur_1
   refine SE.ret (v := cur + I.S.graph.n) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropOmMaskSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of pOD (Assn.le_iSup_of cur le_rfl)) le_rfl)
   dsimp only [lpCropSetupDesc]
   sep_entail
-  · simp only [Ωraw, List.length_map]; omega
+  · simp only [Ωraw, List.length_map]; wr_omega
   · simpa [Ωraw] using hpORFit
 
 end MinorDecomp

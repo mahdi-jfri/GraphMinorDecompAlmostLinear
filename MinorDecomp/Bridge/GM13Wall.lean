@@ -66,18 +66,18 @@ theorem claim13AHeight_computable :
 theorem claim13AHeight_odd (p h : ℕ) : Odd (claim13AHeight p h) := by
   unfold claim13AHeight GraphMinor.GM13.theorem_9_6_boundH GraphMinor.GM13.theorem_9_6_boundHOf
   dsimp only
-  set m := (p ^ 2 + GraphMinor.GM13.theorem_9_3_boundK p + GraphMinor.GM13.theorem_9_1_boundK p +
+  wr_set m := (p ^ 2 + GraphMinor.GM13.theorem_9_3_boundK p + GraphMinor.GM13.theorem_9_1_boundK p +
       p.choose 2 + 1) *
     (2 * (h + 1) +
       max (GraphMinor.GM13.theorem_9_3_boundROf GraphMinor.GM07.vModelExplicit p)
         (max (GraphMinor.GM13.theorem_9_1_boundROf GraphMinor.GM07.vModelExplicit p) 1) + 4) +
     p ^ 2 + 2
-  exact ⟨m, by omega⟩
+  exact ⟨m, by wr_omega⟩
 
 theorem claim13AHeight_ge_three (p h : ℕ) : 3 ≤ claim13AHeight p h := by
   unfold claim13AHeight GraphMinor.GM13.theorem_9_6_boundH GraphMinor.GM13.theorem_9_6_boundHOf
   dsimp only
-  omega
+  wr_omega
 
 end
 
@@ -114,7 +114,7 @@ public theorem hasMinor_completeGraph_of_gm13 {G : Graph} (hG : G.IsValid) {p : 
       eMap ⟨s(⟨e.1, Nat.lt_trans h.1 h.2⟩, ⟨e.2, h.2⟩),
         ⟨⟨e.1, Nat.lt_trans h.1 h.2⟩, ⟨e.2, h.2⟩, fun heq => by
           have hv : e.1 = e.2 := congrArg Fin.val heq
-          have := h.1; omega, rfl⟩⟩
+          have := h.1; wr_omega, rfl⟩⟩
     else 0
   let M : MinorModel := ⟨br, ed⟩
   have hbr_set : ∀ (x : ℕ) (hx : x < p), M.branchSet x = V(vMap ⟨x, hx⟩) := by
@@ -147,9 +147,9 @@ public theorem hasMinor_completeGraph_of_gm13 {G : Graph} (hG : G.IsValid) {p : 
     have hj_ord : ((Wall.completeGraph p).edge j).1 < ((Wall.completeGraph p).edge j).2 ∧
         ((Wall.completeGraph p).edge j).2 < p :=
       Wall.mem_completeGraph_edges_iff.mp hj_mem
-    let u : Fin p := ⟨((Wall.completeGraph p).edge j).1, by omega⟩
+    let u : Fin p := ⟨((Wall.completeGraph p).edge j).1, by wr_omega⟩
     let v : Fin p := ⟨((Wall.completeGraph p).edge j).2, hj_ord.2⟩
-    have huv_ne : u ≠ v := fun heq => by have := congrArg Fin.val heq; dsimp [u, v] at this; omega
+    have huv_ne : u ≠ v := fun heq => by have := congrArg Fin.val heq; dsimp [u, v] at this; wr_omega
     have hlink_K : (GraphMinor.GM16.completeGraph p).IsLink s(u, v) u v := ⟨huv_ne, rfl⟩
     have hed_eq : M.edge.getD j.1 0 = eMap ⟨s(u, v), hlink_K.edge_mem⟩ := by
       have hjlt : j.1 < M.edge.length := by simpa [M, ed, Graph.m] using j.2
@@ -182,20 +182,20 @@ elementary wall of even height `Q - 1` to `MinorDecomp`'s elementary `Q × Q`-wa
 public lemma elemToGM_gmToElem {Q : ℕ} (hQ : 3 ≤ Q) {p : ℕ × ℕ}
     (hp : p ∈ GM13.elementaryWallVerts (Q - 1)) :
     elemToGM Q (gmToElem Q p) = p := by
-  have hp1 : p.1 ≤ 2 * Q - 1 := by have := hp.1; omega
-  have hj : 2 * Q - 1 - p.1 < 2 * Q := by omega
-  have hpos : 0 < 2 * Q := by omega
+  have hp1 : p.1 ≤ 2 * Q - 1 := by have := hp.1; wr_omega
+  have hj : 2 * Q - 1 - p.1 < 2 * Q := by wr_omega
+  have hpos : 0 < 2 * Q := by wr_omega
   dsimp [elemToGM, gmToElem, gridVertex]
   rw [show p.2 * (2 * Q) + (2 * Q - 1 - p.1) = (2 * Q - 1 - p.1) + (2 * Q) * p.2 by
         rw [Nat.add_comm]; congr 1; exact Nat.mul_comm _ _,
       Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj,
       Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hj, Nat.zero_add]
-  exact Prod.ext (by dsimp only; omega) rfl
+  exact Prod.ext (by dsimp only; wr_omega) rfl
 
 public lemma gmToElem_elemToGM {Q : ℕ} (hQ : 3 ≤ Q) {u : ℕ} (hu : u ∈ elemWallVerts Q Q) :
     gmToElem Q (elemToGM Q u) = u := by
   obtain ⟨i, j, rfl, hi, hj, _⟩ := mem_elemWallVerts_iff.mp hu
-  have hpos : 0 < 2 * Q := by omega
+  have hpos : 0 < 2 * Q := by wr_omega
   have hmod : gridVertex (2 * Q) i j % (2 * Q) = j := by
     dsimp [gridVertex]
     rw [show i * (2 * Q) + j = j + (2 * Q) * i by rw [Nat.add_comm]; congr 1; exact Nat.mul_comm _ _,
@@ -206,38 +206,38 @@ public lemma gmToElem_elemToGM {Q : ℕ} (hQ : 3 ≤ Q) {u : ℕ} (hu : u ∈ el
         Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hj, Nat.zero_add]
   dsimp [gmToElem, elemToGM]
   rw [hmod, hdiv]
-  congr 1; omega
+  congr 1; wr_omega
 
 public lemma gmToElem_mem {Q : ℕ} (hQ : 3 ≤ Q) (hodd : Odd Q) {p : ℕ × ℕ}
     (hp : p ∈ GM13.elementaryWallVerts (Q - 1)) :
     gmToElem Q p ∈ elemWallVerts Q Q := by
   rcases hp with ⟨hp1, hp2, hne0, hnel⟩
-  have hQpar : Q % 2 ≠ 0 := by rcases hodd with ⟨k, rfl⟩; omega
-  apply gridVertex_mem_elemWallVerts (by omega) (by omega)
+  have hQpar : Q % 2 ≠ 0 := by rcases hodd with ⟨k, rfl⟩; wr_omega
+  apply gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega)
   rw [isElemWallCorner_eq_false_iff]
   simp only [hQpar, ↓reduceIte]
-  refine ⟨fun ⟨h1, h2⟩ => hne0 (Prod.ext (by omega) h1),
-          fun ⟨h1, h2⟩ => hnel (Prod.ext (by omega) (by omega))⟩
+  refine ⟨fun ⟨h1, h2⟩ => hne0 (Prod.ext (by wr_omega) h1),
+          fun ⟨h1, h2⟩ => hnel (Prod.ext (by wr_omega) (by wr_omega))⟩
 
 public lemma elemToGM_mem {Q : ℕ} (hQ : 3 ≤ Q) (hodd : Odd Q) {u : ℕ}
     (hu : u ∈ elemWallVerts Q Q) :
     elemToGM Q u ∈ GM13.elementaryWallVerts (Q - 1) := by
   obtain ⟨i, j, rfl, hi, hj, hnc⟩ := mem_elemWallVerts_iff.mp hu
-  have hQpar : Q % 2 ≠ 0 := by rcases hodd with ⟨k, rfl⟩; omega
+  have hQpar : Q % 2 ≠ 0 := by rcases hodd with ⟨k, rfl⟩; wr_omega
   rw [isElemWallCorner_eq_false_iff] at hnc
   simp only [hQpar, ↓reduceIte] at hnc
-  have hpos : 0 < 2 * Q := by omega
+  have hpos : 0 < 2 * Q := by wr_omega
   have heq : elemToGM Q (gridVertex (2 * Q) i j) = (2 * Q - 1 - j, i) := by
     dsimp [elemToGM, gridVertex]
     rw [show i * (2 * Q) + j = j + (2 * Q) * i by rw [Nat.add_comm]; congr 1; exact Nat.mul_comm _ _,
         Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hj,
         Nat.add_mul_div_left _ _ hpos, Nat.div_eq_of_lt hj, Nat.zero_add]
   rw [heq]
-  refine ⟨by omega, by omega, ?_, ?_⟩
+  refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
   · intro h; have h1 := congrArg Prod.fst h; have h2 := congrArg Prod.snd h; dsimp at h1 h2
-    exact hnc.1 ⟨h2, by omega⟩
+    exact hnc.1 ⟨h2, by wr_omega⟩
   · intro h; have h1 := congrArg Prod.fst h; have h2 := congrArg Prod.snd h; dsimp at h1 h2
-    exact hnc.2 ⟨by omega, by omega⟩
+    exact hnc.2 ⟨by wr_omega, by wr_omega⟩
 
 public lemma gmToElem_adj_iff {Q : ℕ} (hQ : 3 ≤ Q) (hodd : Odd Q) {p q : ℕ × ℕ} :
     GM13.elementaryWallAdj (Q - 1) p q ↔
@@ -250,47 +250,47 @@ public lemma gmToElem_adj_iff {Q : ℕ} (hQ : 3 ≤ Q) (hodd : Odd Q) {p q : ℕ
     have hqm := gmToElem_mem hQ hodd hq
     obtain ⟨ip, jp, hp_eq, hip, hjp, hncp⟩ := mem_elemWallVerts_iff.mp hpm
     obtain ⟨iq, jq, hq_eq, hiq, hjq, hncq⟩ := mem_elemWallVerts_iff.mp hqm
-    have hp_inj := gridVertex_inj (by have := hp.1; omega) hjp hp_eq
-    have hq_inj := gridVertex_inj (by have := hq.1; omega) hjq hq_eq
+    have hp_inj := gridVertex_inj (by have := hp.1; wr_omega) hjp hp_eq
+    have hq_inj := gridVertex_inj (by have := hq.1; wr_omega) hjq hq_eq
     refine ⟨p.2, 2 * Q - 1 - p.1, q.2, 2 * Q - 1 - q.1, rfl, rfl,
-      by omega, by omega, by omega, by omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega,
       by rw [hp_inj.1, hp_inj.2]; exact hncp,
       by rw [hq_inj.1, hq_inj.2]; exact hncq, ?_⟩
     have hp1 := hp.1; have hq1 := hq.1
     rcases hdir with ⟨hy, hx⟩ | ⟨hx, hy⟩
-    · exact Or.inl ⟨hy, by omega⟩
-    · refine Or.inr ⟨by omega, ?_⟩
+    · exact Or.inl ⟨hy, by wr_omega⟩
+    · refine Or.inr ⟨by wr_omega, ?_⟩
       rcases hy with ⟨hs, ⟨k, hk⟩⟩ | ⟨hs, ⟨k, hk⟩⟩
-      · exact Or.inl ⟨hs, by omega⟩
-      · exact Or.inr ⟨hs, by omega⟩
+      · exact Or.inl ⟨hs, by wr_omega⟩
+      · exact Or.inr ⟨hs, by wr_omega⟩
   · rintro ⟨hp, hq, ⟨i₁, j₁, i₂, j₂, h1, h2, hi₁, hj₁, hi₂, hj₂, _, _, hdir⟩⟩
     have hp1 := hp.1; have hq1 := hq.1
-    have h1' := gridVertex_inj (by omega) hj₁ h1
-    have h2' := gridVertex_inj (by omega) hj₂ h2
+    have h1' := gridVertex_inj (by wr_omega) hj₁ h1
+    have h2' := gridVertex_inj (by wr_omega) hj₂ h2
     refine ⟨hp, hq, ?_⟩
     rcases hdir with ⟨hi, hj⟩ | ⟨hj, hi⟩
-    · exact Or.inl ⟨by omega, by omega⟩
-    · refine Or.inr ⟨by omega, ?_⟩
+    · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+    · refine Or.inr ⟨by wr_omega, ?_⟩
       rcases hi with ⟨hs, hpar⟩ | ⟨hs, hpar⟩
-      · exact Or.inl ⟨by omega, ⟨(p.1 + p.2) / 2, by omega⟩⟩
-      · exact Or.inr ⟨by omega, ⟨(q.1 + q.2) / 2, by omega⟩⟩
+      · exact Or.inl ⟨by wr_omega, ⟨(p.1 + p.2) / 2, by wr_omega⟩⟩
+      · exact Or.inr ⟨by wr_omega, ⟨(q.1 + q.2) / 2, by wr_omega⟩⟩
 
 public lemma gmToElem_perimeter_iff {Q : ℕ} (hQ : 3 ≤ Q) (hodd : Odd Q) {p : ℕ × ℕ}
     (hp : p ∈ GM13.elementaryWallVerts (Q - 1)) :
     p ∈ GM13.elementaryWallPerimeterVerts (Q - 1) ↔ gmToElem Q p ∈ elemWallOuterBoundary Q Q := by
   have hpm := gmToElem_mem hQ hodd hp
   obtain ⟨i, j, hij, hi, hj, hnc⟩ := mem_elemWallVerts_iff.mp hpm
-  have h1 := gridVertex_inj (by have := hp.1; omega) hj hij
-  rw [mem_elemWallOuterBoundary_iff (by omega) (by omega)]
+  have h1 := gridVertex_inj (by have := hp.1; wr_omega) hj hij
+  rw [mem_elemWallOuterBoundary_iff (by wr_omega) (by wr_omega)]
   constructor
   · rintro ⟨_, hper⟩
-    refine ⟨p.2, 2 * Q - 1 - p.1, rfl, by omega, by omega,
+    refine ⟨p.2, 2 * Q - 1 - p.1, rfl, by wr_omega, by wr_omega,
       by rw [h1.1, h1.2]; exact hnc, ?_⟩
-    have := hp.1; omega
+    have := hp.1; wr_omega
   · rintro ⟨i', j', heq, hi', hj', _, hper⟩
-    have h2 := gridVertex_inj (by have := hp.1; omega) hj' heq
+    have h2 := gridVertex_inj (by have := hp.1; wr_omega) hj' heq
     refine ⟨hp, ?_⟩
-    have := hp.1; omega
+    have := hp.1; wr_omega
 
 /-! ## Converting `W : Wall G Q Q` (`Odd Q`, `3 ≤ Q`) to `GraphMinor.GM13.Wall ℕ ℕ` -/
 
@@ -298,7 +298,7 @@ private lemma path_edges_nonempty_of_ne {G : Graph} {P : Path}
     (hP : P.IsPathIn G {v | v < G.n} {e | e < G.m}) (hne : P.first ≠ P.last) :
     P.edges ≠ [] := by
   intro henil
-  have hlen1 : P.verts.length = 1 := by have := hP.2.2.1; rw [henil] at this; simp at this; omega
+  have hlen1 : P.verts.length = 1 := by have := hP.2.2.1; rw [henil] at this; simp at this; wr_omega
   cases hv : P.verts with
   | nil => exact hP.1 hv
   | cons a rest =>
@@ -314,8 +314,8 @@ private lemma subdiv_edgePath_edges_disj {G : Graph} {h r : ℕ} (W : Wall G h r
     (hne : s(u₁, v₁) ≠ s(u₂, v₂)) :
     ∀ e ∈ (W.subdiv.edgePath s(u₁, v₁)).edges, e ∉ (W.subdiv.edgePath s(u₂, v₂)).edges := by
   intro e he₁ he₂
-  set P₁ := W.subdiv.edgePath s(u₁, v₁)
-  set P₂ := W.subdiv.edgePath s(u₂, v₂)
+  wr_set P₁ := W.subdiv.edgePath s(u₁, v₁)
+  wr_set P₂ := W.subdiv.edgePath s(u₂, v₂)
   have hV₁ := W.subdiv.edgePath_valid u₁ hu₁ v₁ hv₁ h1
   have hV₂ := W.subdiv.edgePath_valid u₂ hu₂ v₂ hv₂ h2
   rcases List.mem_iff_getElem.mp he₁ with ⟨a, ha, rfl⟩
@@ -328,14 +328,14 @@ private lemma subdiv_edgePath_edges_disj {G : Graph} {h r : ℕ} (W : Wall G h r
   have hEL₂ : P₂.edges.length + 1 = P₂.verts.length := hV₂.1.2.2.1
   simp only [Fin.getElem_fin] at hja hjb
   rw [hed] at hja
-  rw [List.getD_eq_getElem _ _ (by omega : a < P₁.verts.length),
-      List.getD_eq_getElem _ _ (by omega : a + 1 < P₁.verts.length)] at hja
-  rw [List.getD_eq_getElem _ _ (by omega : b < P₂.verts.length),
-      List.getD_eq_getElem _ _ (by omega : b + 1 < P₂.verts.length)] at hjb
-  set x₁ := P₁.verts[a]'(by omega)
-  set x₂ := P₁.verts[a + 1]'(by omega)
+  rw [List.getD_eq_getElem _ _ (by wr_omega : a < P₁.verts.length),
+      List.getD_eq_getElem _ _ (by wr_omega : a + 1 < P₁.verts.length)] at hja
+  rw [List.getD_eq_getElem _ _ (by wr_omega : b < P₂.verts.length),
+      List.getD_eq_getElem _ _ (by wr_omega : b + 1 < P₂.verts.length)] at hjb
+  wr_set x₁ := P₁.verts[a]'(by wr_omega)
+  wr_set x₂ := P₁.verts[a + 1]'(by wr_omega)
   have hx12_ne : x₁ ≠ x₂ := fun heq => by
-    have := (List.Nodup.getElem_inj_iff hV₁.1.2.1).mp heq; omega
+    have := (List.Nodup.getElem_inj_iff hV₁.1.2.1).mp heq; wr_omega
   have hboth₂ : x₁ ∈ P₂.verts ∧ x₂ ∈ P₂.verts := by
     rcases hja with ⟨ha1, ha2⟩ | ⟨ha1, ha2⟩ <;> rcases hjb with ⟨hb1, hb2⟩ | ⟨hb1, hb2⟩
     · exact ⟨by rw [← ha1, hb1]; exact List.getElem_mem _, by rw [← ha2, hb2]; exact List.getElem_mem _⟩
@@ -357,12 +357,12 @@ private lemma subdiv_edgePath_edges_disj {G : Graph} {h r : ℕ} (W : Wall G h r
     have hk0 : 0 < k := Nat.pos_of_ne_zero fun h0 =>
       hf (((show P.verts[0]'(List.length_pos_of_ne_nil hP) = P.verts[k]'hk by congr 1; exact h0.symm).trans hgk).symm.trans (hfirst_eq hP))
     have hkl : k + 1 < P.verts.length := by
-      by_contra hge; have hkeq : k = P.verts.length - 1 := by omega
-      exact hl ((by simpa [hkeq] using hgk : P.verts[P.verts.length - 1]'(by omega) = x).symm.trans (hlast_eq hP))
+      by_contra hge; have hkeq : k = P.verts.length - 1 := by wr_omega
+      exact hl ((by simpa [hkeq] using hgk : P.verts[P.verts.length - 1]'(by wr_omega) = x).symm.trans (hlast_eq hP))
     unfold Path.inner; rw [List.mem_iff_getElem]
-    refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; omega, ?_⟩
+    refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; wr_omega, ?_⟩
     rw [List.getElem_dropLast, List.getElem_tail]
-    have : k - 1 + 1 = k := by omega
+    have : k - 1 + 1 = k := by wr_omega
     simpa only [this] using hgk
   have hend₁ : ∀ {x : ℕ}, x ∈ P₁.verts → x ∈ P₂.verts → x = W.subdiv.vertMap u₁ ∨ x = W.subdiv.vertMap v₁ := by
     intro x hx1 hx2
@@ -441,8 +441,8 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
           {j | j ∈ (W.subdiv.edgePath s(gmToElem Q p, gmToElem Q q)).edges}) } := by
   classical
   let h_gm : ℕ := Q - 1
-  have h2 : 2 ≤ h_gm := by omega
-  have heven : Even h_gm := by rcases hodd with ⟨k, rfl⟩; exact ⟨k, by omega⟩
+  have h2 : 2 ≤ h_gm := by wr_omega
+  have heven : Even h_gm := by rcases hodd with ⟨k, rfl⟩; exact ⟨k, by wr_omega⟩
   -- Representative edge index for each elementary wall edge `s(u, v)`
   let eRep : Sym2 ℕ → ℕ := fun e => (W.subdiv.edgePath e).edges.headD 0
   have heRep_mem : ∀ {u v : ℕ}, u ∈ elemWallVerts Q Q → v ∈ elemWallVerts Q Q →
@@ -477,11 +477,11 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
     obtain ⟨hm, _, hjoin⟩ := hV.1.2.2.2.2 ⟨k, hk⟩
     have hEL := hV.1.2.2.1
     simp only [Fin.getElem_fin] at hjoin
-    rw [List.getD_eq_getElem _ _ (by omega : k < (W.subdiv.edgePath s(u, v)).verts.length),
-        List.getD_eq_getElem _ _ (by omega : k + 1 < (W.subdiv.edgePath s(u, v)).verts.length)] at hjoin
-    have ha : (W.subdiv.edgePath s(u, v)).verts[k]'(by omega) ∈ W.verts :=
+    rw [List.getD_eq_getElem _ _ (by wr_omega : k < (W.subdiv.edgePath s(u, v)).verts.length),
+        List.getD_eq_getElem _ _ (by wr_omega : k + 1 < (W.subdiv.edgePath s(u, v)).verts.length)] at hjoin
+    have ha : (W.subdiv.edgePath s(u, v)).verts[k]'(by wr_omega) ∈ W.verts :=
       Or.inr ⟨u, hu, v, hv, hadj, List.getElem_mem _⟩
-    have hb : (W.subdiv.edgePath s(u, v)).verts[k + 1]'(by omega) ∈ W.verts :=
+    have hb : (W.subdiv.edgePath s(u, v)).verts[k + 1]'(by wr_omega) ∈ W.verts :=
       Or.inr ⟨u, hu, v, hv, hadj, List.getElem_mem _⟩
     exact ⟨_, _, ⟨hm, hjoin⟩, ha, hb⟩
   let W_G : _root_.Graph ℕ ℕ := ((G.toGMGraph hG).induce W.verts).restrict W.edges
@@ -615,9 +615,9 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
     have he : eRep s(u, v) ∈ E(baseG) := ⟨u, hu, v, hv, hadj, rfl⟩
     dsimp only [subP]
     simp only [he, ↓reduceDIte]
-    set u' := he.choose
+    wr_set u' := he.choose
     have hu' := he.choose_spec.1
-    set v' := he.choose_spec.2.choose
+    wr_set v' := he.choose_spec.2.choose
     have hv' := he.choose_spec.2.choose_spec.1
     have huv' := he.choose_spec.2.choose_spec.2.1
     have heq := he.choose_spec.2.choose_spec.2.2
@@ -632,7 +632,7 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
       (W.subdiv.edgePath s(u, v)).toGMSubgraph G hG (W.subdiv.edgePath_valid u hu v hv hadj).1 ≤ W_G := by
     intro u v hu hv hadj
     have hV := W.subdiv.edgePath_valid u hu v hv hadj
-    set P_gm := (W.subdiv.edgePath s(u, v)).toGMSubgraph G hG hV.1
+    wr_set P_gm := (W.subdiv.edgePath s(u, v)).toGMSubgraph G hG hV.1
     have hP_le_G : P_gm ≤ G.toGMGraph hG := (Path.toGMSubgraph_isGraphPathWithEnds hG hV.1).1
     have hPV : V(P_gm) ⊆ W.verts := by
       intro x hx
@@ -703,17 +703,17 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
                         (W.subdiv.edgePath s(u, v)).verts[k]'hk := by congr 1; exact h0.symm
                     exact (hget0.trans hgk).symm.trans hfirst_e
                   have hkl : k + 1 < (W.subdiv.edgePath s(u, v)).verts.length := by
-                    by_contra hge; have hkeq : k = (W.subdiv.edgePath s(u, v)).verts.length - 1 := by omega
+                    by_contra hge; have hkeq : k = (W.subdiv.edgePath s(u, v)).verts.length - 1 := by wr_omega
                     apply hl
-                    have hlast_e : (W.subdiv.edgePath s(u, v)).verts[(W.subdiv.edgePath s(u, v)).verts.length - 1]'(by omega) =
+                    have hlast_e : (W.subdiv.edgePath s(u, v)).verts[(W.subdiv.edgePath s(u, v)).verts.length - 1]'(by wr_omega) =
                         (W.subdiv.edgePath s(u, v)).last := by
                       unfold Path.last
-                      rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+                      rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
                     rw [← hlast_e, ← hgk]; congr 1
                   unfold Path.inner; rw [List.mem_iff_getElem]
-                  refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; omega, ?_⟩
+                  refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; wr_omega, ?_⟩
                   rw [List.getElem_dropLast, List.getElem_tail]
-                  have : k - 1 + 1 = k := by omega
+                  have : k - 1 + 1 = k := by wr_omega
                   simpa only [this] using hgk
                 exact W.subdiv.inner_disjoint_verts u hu v hv hadj w hw hin
           · rintro (rfl | rfl)
@@ -773,17 +773,17 @@ public noncomputable def Wall.toGM13Wall {G : Graph} (hG : G.IsValid) {Q : ℕ}
                     (W.subdiv.edgePath s(u₁, v₁)).verts[k]'hk := by congr 1; exact h0.symm
                 exact (hget0.trans hgk).symm.trans hfirst_e
               have hkl : k + 1 < (W.subdiv.edgePath s(u₁, v₁)).verts.length := by
-                by_contra hge; have hkeq : k = (W.subdiv.edgePath s(u₁, v₁)).verts.length - 1 := by omega
+                by_contra hge; have hkeq : k = (W.subdiv.edgePath s(u₁, v₁)).verts.length - 1 := by wr_omega
                 apply hl
-                have hlast_e : (W.subdiv.edgePath s(u₁, v₁)).verts[(W.subdiv.edgePath s(u₁, v₁)).verts.length - 1]'(by omega) =
+                have hlast_e : (W.subdiv.edgePath s(u₁, v₁)).verts[(W.subdiv.edgePath s(u₁, v₁)).verts.length - 1]'(by wr_omega) =
                     (W.subdiv.edgePath s(u₁, v₁)).last := by
                   unfold Path.last
-                  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)]; rfl
+                  rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)]; rfl
                 rw [← hlast_e, ← hgk]; congr 1
               unfold Path.inner; rw [List.mem_iff_getElem]
-              refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; omega, ?_⟩
+              refine ⟨k - 1, by rw [List.length_dropLast, List.length_tail]; wr_omega, ?_⟩
               rw [List.getElem_dropLast, List.getElem_tail]
-              have : k - 1 + 1 = k := by omega
+              have : k - 1 + 1 = k := by wr_omega
               simpa only [this] using hgk
             exact W.subdiv.edgePath_disjoint u₁ hu₁ v₁ hv₁ ha₁ u₂ hu₂ v₂ hv₂ ha₂ hsym_ne x hin hx2
       vertexSet_eq := by
@@ -840,28 +840,28 @@ public lemma gm13_subwall_branch_eq {W_gm H' : GM13.Wall ℕ ℕ}
     have hshift_p : GM13.wallShift i j p ∈ GM13.elementaryWallVerts W_gm.height := by
       rcases hadj.1 with ⟨hp1, hp2, hne0, hnel⟩
       dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-      refine ⟨by omega, by omega, ?_, ?_⟩
-      · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-          (by have := congrArg Prod.snd h; dsimp at this; omega))
-      · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-          (by have := congrArg Prod.snd h; dsimp at this; omega))
+      refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+      · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+          (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+      · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+          (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
     have hshift_q : GM13.wallShift i j q ∈ GM13.elementaryWallVerts W_gm.height := by
       rcases hadj.2.1 with ⟨hq1, hq2, hne0, hnel⟩
       dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-      refine ⟨by omega, by omega, ?_, ?_⟩
-      · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-          (by have := congrArg Prod.snd h; dsimp at this; omega))
-      · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-          (by have := congrArg Prod.snd h; dsimp at this; omega))
+      refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+      · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+          (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+      · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+          (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
     have hshift_adj : GM13.elementaryWallAdj W_gm.height (GM13.wallShift i j p) (GM13.wallShift i j q) := by
       refine ⟨hshift_p, hshift_q, ?_⟩
       rcases hi with ⟨ki, rfl⟩; rcases hj with ⟨kj, rfl⟩
       rcases hadj.2.2 with ⟨hy, hx⟩ | ⟨hx, hy⟩
-      · exact Or.inl ⟨by dsimp [GM13.wallShift]; omega, by dsimp [GM13.wallShift]; omega⟩
-      · refine Or.inr ⟨by dsimp [GM13.wallShift]; omega, ?_⟩
+      · exact Or.inl ⟨by dsimp [GM13.wallShift]; wr_omega, by dsimp [GM13.wallShift]; wr_omega⟩
+      · refine Or.inr ⟨by dsimp [GM13.wallShift]; wr_omega, ?_⟩
         rcases hy with ⟨hs, ⟨m, hm⟩⟩ | ⟨hs, ⟨m, hm⟩⟩
-        · exact Or.inl ⟨by dsimp [GM13.wallShift]; omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; omega⟩⟩
-        · exact Or.inr ⟨by dsimp [GM13.wallShift]; omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; omega⟩⟩
+        · exact Or.inl ⟨by dsimp [GM13.wallShift]; wr_omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; wr_omega⟩⟩
+        · exact Or.inr ⟨by dsimp [GM13.wallShift]; wr_omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; wr_omega⟩⟩
     have he' : s(p, q) ∈ E(GM13.elementaryWall H'.height) := ⟨p, q, hadj, rfl⟩
     have heW : s(GM13.wallShift i j p, GM13.wallShift i j q) ∈ E(GM13.elementaryWall W_gm.height) :=
       ⟨GM13.wallShift i j p, GM13.wallShift i j q, hshift_adj, rfl⟩
@@ -928,19 +928,19 @@ theorem claim_13_A
   have hQodd : Odd Q := claim13AHeight_odd p h
   obtain ⟨W_gm, hWgm_h, hWgm_le, hWgm_V, hWgm_E, hWgm_branch, hWgm_subP⟩ :=
     W.toGM13Wall hG hQ3 hQodd
-  have hh'_ge2 : 2 ≤ 2 * (h + 1) := by omega
-  have hh'_even : Even (2 * (h + 1)) := ⟨h + 1, by omega⟩
+  have hh'_ge2 : 2 ≤ 2 * (h + 1) := by wr_omega
+  have hh'_even : Even (2 * (h + 1)) := ⟨h + 1, by wr_omega⟩
   have h96 := GraphMinor.GM13.theorem_9_6_explicit p (p ^ 2) (2 * (h + 1)) hh'_ge2 hh'_even
   have hWgm_heq : W_gm.height = GraphMinor.GM13.theorem_9_6_boundH p (p ^ 2) (2 * (h + 1)) := by
     have hQ_def : Q = 1 + GraphMinor.GM13.theorem_9_6_boundH p (p ^ 2) (2 * (h + 1)) := rfl
-    omega
+    wr_omega
   rcases h96.2.2 hWgm_le hWgm_heq with hModel | ⟨X, H_flat, hX_sub, hX_fin, hX_card, hH_disj, hH_spec⟩
   · exact (hnoKp (hasMinor_completeGraph_of_gm13 hG hModel)).elim
   · let Z : Finset ℕ := hX_fin.toFinset
     have hZ_lt : ∀ v ∈ Z, v < G.n := fun v hv => hX_sub (hX_fin.mem_toFinset.mp hv)
     have hZ_card : Z.card ≤ p.choose 2 := by
       change hX_fin.toFinset.card ≤ p.choose 2
-      have := Set.ncard_eq_toFinset_card X hX_fin; omega
+      have := Set.ncard_eq_toFinset_card X hX_fin; wr_omega
     let G' : _root_.Graph ℕ ℕ :=
       GM09.subgraphUnion (G.toGMGraph hG) ((G.toGMGraph hG).induce (V(G.toGMGraph hG) \ X)) W_gm.graph
     have hle_ind : (G.toGMGraph hG).induce (V(G.toGMGraph hG) \ X) ≤ G.toGMGraph hG :=
@@ -961,19 +961,19 @@ theorem claim_13_A
       intro a
       obtain ⟨hsub_a, hh_a, _, _, _⟩ := hH_spec a
       obtain ⟨i_gm, j_gm, hi_ev, hj_ev, hi_le, hj_le, hbranch_a, hsubP_a, hbaseG_a⟩ := hsub_a.exists_shift
-      have hQ'_eq : Q' - 1 = (H_flat a).height := by rw [hh_a]; dsimp [Q']; omega
-      have hQ'_odd : Odd Q' := ⟨h + 1, by dsimp [Q']; omega⟩
-      have hQ'3 : 3 ≤ Q' := by dsimp [Q']; omega
+      have hQ'_eq : Q' - 1 = (H_flat a).height := by rw [hh_a]; dsimp [Q']; wr_omega
+      have hQ'_odd : Odd Q' := ⟨h + 1, by dsimp [Q']; wr_omega⟩
+      have hQ'3 : 3 ≤ Q' := by dsimp [Q']; wr_omega
       have hi_le' : i_gm ≤ 2 * (Q - 1) - 2 * (Q' - 1) := by rw [← hWgm_h, hQ'_eq]; exact hi_le
       have hj_le' : j_gm ≤ (Q - 1) - (Q' - 1) := by rw [← hWgm_h, hQ'_eq]; exact hj_le
-      have hQ'_le_Q : Q' ≤ Q := by have := hsub_a.height_le; omega
+      have hQ'_le_Q : Q' ≤ Q := by have := hsub_a.height_le; wr_omega
       let r₀ : ℕ := j_gm
       let j₀ : ℕ := 2 * Q - 2 * Q' - i_gm
       have hpar : r₀ % 2 = j₀ % 2 := by
         rcases hi_ev with ⟨ki, rfl⟩; rcases hj_ev with ⟨kj, rfl⟩
-        dsimp [r₀, j₀]; omega
-      have hrh : r₀ + Q' ≤ Q := by dsimp [r₀]; omega
-      have hjr : j₀ + 2 * Q' ≤ 2 * Q := by dsimp [j₀]; omega
+        dsimp [r₀, j₀]; wr_omega
+      have hrh : r₀ + Q' ≤ Q := by dsimp [r₀]; wr_omega
+      have hjr : j₀ + 2 * Q' ≤ 2 * Q := by dsimp [j₀]; wr_omega
       have hnc_shift : ∀ i j, i < Q' → j < 2 * Q' → isElemWallCorner Q' Q' i j = false →
           isElemWallCorner Q Q (r₀ + i) (j₀ + j) = false := by
         intro i j hi hj hnc
@@ -981,7 +981,7 @@ theorem claim_13_A
           gridVertex_mem_elemWallVerts hi hj hnc
         have hp' : elemToGM Q' (gridVertex (2 * Q') i j) ∈ GM13.elementaryWallVerts (H_flat a).height := by
           rw [← hQ'_eq]; exact elemToGM_mem hQ'3 hQ'_odd hu'
-        have hpos' : 0 < 2 * Q' := by omega
+        have hpos' : 0 < 2 * Q' := by wr_omega
         have heq_p' : elemToGM Q' (gridVertex (2 * Q') i j) = (2 * Q' - 1 - j, i) := by
           dsimp [elemToGM, gridVertex]
           rw [show i * (2 * Q') + j = j + (2 * Q') * i by rw [Nat.add_comm]; congr 1; exact Nat.mul_comm _ _,
@@ -991,31 +991,31 @@ theorem claim_13_A
         have hshift_mem : GM13.wallShift i_gm j_gm (2 * Q' - 1 - j, i) ∈ GM13.elementaryWallVerts (Q - 1) := by
           rcases hp' with ⟨h1, h2, hne0, hnel⟩
           dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-          refine ⟨by omega, by omega, ?_, ?_⟩
-          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
-          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
+          refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
         have hmem_W := gmToElem_mem hQ3 hQodd hshift_mem
         have hcoord : gmToElem Q (GM13.wallShift i_gm j_gm (2 * Q' - 1 - j, i)) =
             gridVertex (2 * Q) (r₀ + i) (j₀ + j) := by
           dsimp [gmToElem, GM13.wallShift, r₀, j₀]
-          congr 1 <;> omega
+          congr 1 <;> wr_omega
         rw [hcoord] at hmem_W
         obtain ⟨i1, j1, heq1, _, hj1, hnc1⟩ := mem_elemWallVerts_iff.mp hmem_W
-        have hinj := gridVertex_inj (by omega) hj1 heq1
+        have hinj := gridVertex_inj (by wr_omega) hj1 heq1
         rw [hinj.1, hinj.2]; exact hnc1
-      let W_mid : Wall G Q' Q' := W.properSubwall Q' Q' r₀ j₀ (by omega) (by omega)
+      let W_mid : Wall G Q' Q' := W.properSubwall Q' Q' r₀ j₀ (by wr_omega) (by wr_omega)
         hpar hrh hjr hnc_shift
       have hprop_mid : W_mid.IsProperSubwall W :=
-        W.properSubwall_isProperSubwall Q' Q' r₀ j₀ (by omega) (by omega)
+        W.properSubwall_isProperSubwall Q' Q' r₀ j₀ (by wr_omega) (by wr_omega)
           hpar hrh hjr hnc_shift
       -- Coordinate shift identity: `gmToElem Q (wallShift i_gm j_gm p) = gridVertex (2 * Q) (r₀ + p.2) (j₀ + (2 * Q' - 1 - p.1))`
       have hshift_coord : ∀ p : ℕ × ℕ, p.1 < 2 * Q' → p.2 < Q' →
           gmToElem Q (GM13.wallShift i_gm j_gm p) = gridVertex (2 * Q) (r₀ + p.2) (j₀ + (2 * Q' - 1 - p.1)) := by
         intro p hp1 hp2
         dsimp [gmToElem, GM13.wallShift, r₀, j₀]
-        congr 1 <;> omega
+        congr 1 <;> wr_omega
       have hWmid_vert : ∀ (p : ℕ × ℕ) (hp' : p ∈ GM13.elementaryWallVerts (H_flat a).height),
           W_mid.subdiv.vertMap (gmToElem Q' p) = (H_flat a).branchVertex p hp' := by
         intro p hp'
@@ -1023,15 +1023,15 @@ theorem claim_13_A
           rw [hWgm_h]
           rcases hp' with ⟨h1, h2, hne0, hnel⟩
           dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-          refine ⟨by omega, by omega, ?_, ?_⟩
-          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
-          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
+          refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
         rw [hbranch_a p hp' hp_shift, hWgm_branch _ hp_shift,
-            hshift_coord p (by have := hp'.1; omega) (by have := hp'.2.1; omega)]
-        exact W.properSubwall_vertMap Q' Q' r₀ j₀ (by omega) (by omega) hpar hrh hjr hnc_shift
-          (by have := hp'.1; omega)
+            hshift_coord p (by have := hp'.1; wr_omega) (by have := hp'.2.1; wr_omega)]
+        exact W.properSubwall_vertMap Q' Q' r₀ j₀ (by wr_omega) (by wr_omega) hpar hrh hjr hnc_shift
+          (by have := hp'.1; wr_omega)
       have hWmid_edgePath : ∀ (p q : ℕ × ℕ) (hadj : GM13.elementaryWallAdj (H_flat a).height p q),
           have he' : s(p, q) ∈ E(GM13.elementaryWall (H_flat a).height) := ⟨p, q, hadj, rfl⟩
           V((H_flat a).subdivisionPaths ((H_flat a).baseIso.edgeEquiv ⟨s(p, q), he'⟩).1) =
@@ -1043,37 +1043,37 @@ theorem claim_13_A
           rw [hWgm_h]
           rcases hadj.1 with ⟨h1, h2, hne0, hnel⟩
           dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-          refine ⟨by omega, by omega, ?_, ?_⟩
-          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
-          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
+          refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
         have hshift_q : GM13.wallShift i_gm j_gm q ∈ GM13.elementaryWallVerts W_gm.height := by
           rw [hWgm_h]
           rcases hadj.2.1 with ⟨h1, h2, hne0, hnel⟩
           dsimp only [GM13.elementaryWallVerts, GM13.wallShift, Set.mem_ofPred_eq]
-          refine ⟨by omega, by omega, ?_, ?_⟩
-          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
-          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; omega)
-              (by have := congrArg Prod.snd h; dsimp at this; omega))
+          refine ⟨by wr_omega, by wr_omega, ?_, ?_⟩
+          · intro h; exact hne0 (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
+          · intro h; exact hnel (Prod.ext (by have := congrArg Prod.fst h; dsimp at this; wr_omega)
+              (by have := congrArg Prod.snd h; dsimp at this; wr_omega))
         have hshift_adj : GM13.elementaryWallAdj W_gm.height (GM13.wallShift i_gm j_gm p) (GM13.wallShift i_gm j_gm q) := by
           refine ⟨hshift_p, hshift_q, ?_⟩
           rcases hi_ev with ⟨ki, rfl⟩; rcases hj_ev with ⟨kj, rfl⟩
           rcases hadj.2.2 with ⟨hy, hx⟩ | ⟨hx, hy⟩
-          · exact Or.inl ⟨by dsimp [GM13.wallShift]; omega, by dsimp [GM13.wallShift]; omega⟩
-          · refine Or.inr ⟨by dsimp [GM13.wallShift]; omega, ?_⟩
+          · exact Or.inl ⟨by dsimp [GM13.wallShift]; wr_omega, by dsimp [GM13.wallShift]; wr_omega⟩
+          · refine Or.inr ⟨by dsimp [GM13.wallShift]; wr_omega, ?_⟩
             rcases hy with ⟨hs, ⟨m, hm⟩⟩ | ⟨hs, ⟨m, hm⟩⟩
-            · exact Or.inl ⟨by dsimp [GM13.wallShift]; omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; omega⟩⟩
-            · exact Or.inr ⟨by dsimp [GM13.wallShift]; omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; omega⟩⟩
+            · exact Or.inl ⟨by dsimp [GM13.wallShift]; wr_omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; wr_omega⟩⟩
+            · exact Or.inr ⟨by dsimp [GM13.wallShift]; wr_omega, ⟨m + ki + kj, by dsimp [GM13.wallShift]; wr_omega⟩⟩
         have hsp := (hWgm_subP _ ⟨_, _, hshift_adj, rfl⟩ _ _ rfl hshift_adj).1
-        rw [hsp, hshift_coord p (by have := hadj.1.1; omega) (by have := hadj.1.2.1; omega),
-            hshift_coord q (by have := hadj.2.1.1; omega) (by have := hadj.2.1.2.1; omega),
+        rw [hsp, hshift_coord p (by have := hadj.1.1; wr_omega) (by have := hadj.1.2.1; wr_omega),
+            hshift_coord q (by have := hadj.2.1.1; wr_omega) (by have := hadj.2.1.2.1; wr_omega),
             show W_mid.subdiv.edgePath s(gmToElem Q' p, gmToElem Q' q) =
               W.subdiv.edgePath s(gridVertex (2 * Q) (r₀ + p.2) (j₀ + (2 * Q' - 1 - p.1)),
                 gridVertex (2 * Q) (r₀ + q.2) (j₀ + (2 * Q' - 1 - q.1))) from
-              W.properSubwall_edgePath Q' Q' r₀ j₀ (by omega) (by omega) hpar hrh hjr hnc_shift
-                (by have := hadj.1.1; omega) (by have := hadj.2.1.1; omega)]
+              W.properSubwall_edgePath Q' Q' r₀ j₀ (by wr_omega) (by wr_omega) hpar hrh hjr hnc_shift
+                (by have := hadj.1.1; wr_omega) (by have := hadj.2.1.1; wr_omega)]
       have hverts_eq : W_mid.verts = V((H_flat a).graph) := by
         rw [(H_flat a).vertexSet_eq]
         ext v
@@ -1081,32 +1081,32 @@ theorem claim_13_A
         constructor
         · rintro (⟨u, hu, rfl⟩ | ⟨u, hu, w, hw, hadj, hv⟩)
           · left
-            have hp := elemToGM_mem (by dsimp [Q']; omega) hQ'_odd hu
+            have hp := elemToGM_mem (by dsimp [Q']; wr_omega) hQ'_odd hu
             rw [hQ'_eq] at hp
             have hbv := hWmid_vert (elemToGM Q' u) hp
-            rw [gmToElem_elemToGM (by dsimp [Q']; omega) hu] at hbv
+            rw [gmToElem_elemToGM (by dsimp [Q']; wr_omega) hu] at hbv
             rw [hbv]
             exact ((H_flat a).baseIso.vertexEquiv ⟨elemToGM Q' u, hp⟩).2
           · right
-            have hp := elemToGM_mem (by dsimp [Q']; omega) hQ'_odd hu
-            have hq := elemToGM_mem (by dsimp [Q']; omega) hQ'_odd hw
+            have hp := elemToGM_mem (by dsimp [Q']; wr_omega) hQ'_odd hu
+            have hq := elemToGM_mem (by dsimp [Q']; wr_omega) hQ'_odd hw
             have hadj' : GM13.elementaryWallAdj (H_flat a).height (elemToGM Q' u) (elemToGM Q' w) := by
               rw [← hQ'_eq]
-              exact (gmToElem_adj_iff (by dsimp [Q']; omega) hQ'_odd).mpr
-                ⟨hp, hq, by rw [gmToElem_elemToGM (by dsimp [Q']; omega) hu, gmToElem_elemToGM (by dsimp [Q']; omega) hw]; exact hadj⟩
+              exact (gmToElem_adj_iff (by dsimp [Q']; wr_omega) hQ'_odd).mpr
+                ⟨hp, hq, by rw [gmToElem_elemToGM (by dsimp [Q']; wr_omega) hu, gmToElem_elemToGM (by dsimp [Q']; wr_omega) hw]; exact hadj⟩
             have he' : s(elemToGM Q' u, elemToGM Q' w) ∈ E(GM13.elementaryWall (H_flat a).height) :=
               ⟨_, _, hadj', rfl⟩
             refine ⟨((H_flat a).baseIso.edgeEquiv ⟨s(elemToGM Q' u, elemToGM Q' w), he'⟩).1,
               ((H_flat a).baseIso.edgeEquiv ⟨s(elemToGM Q' u, elemToGM Q' w), he'⟩).2, ?_⟩
-            rw [hWmid_edgePath _ _ hadj', gmToElem_elemToGM (by dsimp [Q']; omega) hu,
-                gmToElem_elemToGM (by dsimp [Q']; omega) hw]
+            rw [hWmid_edgePath _ _ hadj', gmToElem_elemToGM (by dsimp [Q']; wr_omega) hu,
+                gmToElem_elemToGM (by dsimp [Q']; wr_omega) hw]
             exact hv
         · rintro (hvB | ⟨e, heB, hvP⟩)
           · left
             let p := (H_flat a).baseIso.vertexEquiv.symm ⟨v, hvB⟩
             have hv_eq : (H_flat a).branchVertex p.1 p.2 = v := by
               simp [GM13.Wall.branchVertex, p]
-            refine ⟨gmToElem Q' p.1, gmToElem_mem (by dsimp [Q']; omega) hQ'_odd (hQ'_eq.symm ▸ p.2), ?_⟩
+            refine ⟨gmToElem Q' p.1, gmToElem_mem (by dsimp [Q']; wr_omega) hQ'_odd (hQ'_eq.symm ▸ p.2), ?_⟩
             rw [hWmid_vert p.1 p.2, hv_eq]
           · right
             let e₀ := (H_flat a).baseIso.edgeEquiv.symm ⟨e, heB⟩
@@ -1116,9 +1116,9 @@ theorem claim_13_A
                 Subtype.ext he₀_eq.symm
               simpa [e₀] using (congrArg (fun x => ((H_flat a).baseIso.edgeEquiv x).1) hsub).symm
             rw [he_eq, hWmid_edgePath p q hadj'] at hvP
-            have hadj_W := ((gmToElem_adj_iff (by dsimp [Q']; omega) hQ'_odd).mp (hQ'_eq ▸ hadj')).2.2
-            exact ⟨gmToElem Q' p, gmToElem_mem (by dsimp [Q']; omega) hQ'_odd (hQ'_eq ▸ hadj'.1),
-              gmToElem Q' q, gmToElem_mem (by dsimp [Q']; omega) hQ'_odd (hQ'_eq ▸ hadj'.2.1),
+            have hadj_W := ((gmToElem_adj_iff (by dsimp [Q']; wr_omega) hQ'_odd).mp (hQ'_eq ▸ hadj')).2.2
+            exact ⟨gmToElem Q' p, gmToElem_mem (by dsimp [Q']; wr_omega) hQ'_odd (hQ'_eq ▸ hadj'.1),
+              gmToElem Q' q, gmToElem_mem (by dsimp [Q']; wr_omega) hQ'_odd (hQ'_eq ▸ hadj'.2.1),
               hadj_W, hvP⟩
       have hperim_eq : W_mid.perimeterVerts = V((H_flat a).perimeter) := by
         unfold GM13.Wall.perimeter
@@ -1128,40 +1128,40 @@ theorem claim_13_A
         constructor
         · rintro (⟨u, hu, rfl⟩ | ⟨u, hu, w, hw, hadj, hv⟩)
           · -- Every boundary vertex `u` is incident to at least one boundary edge of `elemWallAdj Q' Q'`!
-            have huV := elemWallOuterBoundary_subset_verts (by omega) (by omega) hu
-            obtain ⟨i, j, hu_eq, hi, hj, hnc, hbd⟩ := (mem_elemWallOuterBoundary_iff (by omega) (by omega)).mp hu
+            have huV := elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hu
+            obtain ⟨i, j, hu_eq, hi, hj, hnc, hbd⟩ := (mem_elemWallOuterBoundary_iff (by wr_omega) (by wr_omega)).mp hu
             subst hu_eq
             have hnbr : ∃ w ∈ elemWallOuterBoundary Q' Q', (elemWallAdj Q' Q').Adj (gridVertex (2 * Q') i j) w := by
-              have hQ'par : Q' % 2 ≠ 0 := by dsimp [Q']; omega
+              have hQ'par : Q' % 2 ≠ 0 := by dsimp [Q']; wr_omega
               by_cases hj1 : j + 1 < 2 * Q' ∧ isElemWallCorner Q' Q' i (j + 1) = false ∧
                   (i = 0 ∨ i = Q' - 1 ∨ j + 1 ≤ 1 ∨ 2 * Q' - 2 ≤ j + 1)
               · refine ⟨gridVertex (2 * Q') i (j + 1),
-                  (mem_elemWallOuterBoundary_iff (by omega) (by omega)).mpr
+                  (mem_elemWallOuterBoundary_iff (by wr_omega) (by wr_omega)).mpr
                     ⟨i, j + 1, rfl, hi, hj1.1, hj1.2.1, hj1.2.2⟩,
                   ⟨i, j, i, j + 1, rfl, rfl, hi, hj, hi, hj1.1, hnc, hj1.2.1, Or.inl ⟨rfl, Or.inl rfl⟩⟩⟩
               · by_cases hj0 : 0 < j ∧ isElemWallCorner Q' Q' i (j - 1) = false ∧
                     (i = 0 ∨ i = Q' - 1 ∨ j - 1 ≤ 1 ∨ 2 * Q' - 2 ≤ j - 1)
                 · refine ⟨gridVertex (2 * Q') i (j - 1),
-                    (mem_elemWallOuterBoundary_iff (by omega) (by omega)).mpr
-                      ⟨i, j - 1, rfl, hi, by omega, hj0.2.1, hj0.2.2⟩,
-                    ⟨i, j, i, j - 1, rfl, rfl, hi, hj, hi, by omega, hnc, hj0.2.1, Or.inl ⟨rfl, Or.inr (by omega)⟩⟩⟩
+                    (mem_elemWallOuterBoundary_iff (by wr_omega) (by wr_omega)).mpr
+                      ⟨i, j - 1, rfl, hi, by wr_omega, hj0.2.1, hj0.2.2⟩,
+                    ⟨i, j, i, j - 1, rfl, rfl, hi, hj, hi, by wr_omega, hnc, hj0.2.1, Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩⟩
                 · exfalso
                   rw [isElemWallCorner_eq_false_iff] at hnc; simp only [hQ'par, ↓reduceIte] at hnc
                   by_cases h0 : j = 0 ∨ (i = Q' - 1 ∧ j = 1) ∨ (j = 2 * Q' - 2 ∧ 0 < i ∧ i < Q' - 1)
                   · rcases h0 with rfl | ⟨rfl, rfl⟩ | ⟨rfl, hi0, hi1⟩
-                    · apply hj1; refine ⟨by omega, ?_, by omega⟩
+                    · apply hj1; refine ⟨by wr_omega, ?_, by wr_omega⟩
                       rw [isElemWallCorner_eq_false_iff]; simp only [hQ'par, ↓reduceIte]
-                      refine ⟨fun ⟨_, h⟩ => by omega, fun ⟨_, h⟩ => by omega⟩
-                    · apply hj1; refine ⟨by omega, ?_, by omega⟩
+                      refine ⟨fun ⟨_, h⟩ => by wr_omega, fun ⟨_, h⟩ => by wr_omega⟩
+                    · apply hj1; refine ⟨by wr_omega, ?_, by wr_omega⟩
                       rw [isElemWallCorner_eq_false_iff]; simp only [hQ'par, ↓reduceIte]
-                      refine ⟨fun ⟨_, h⟩ => by omega, fun ⟨_, h⟩ => by omega⟩
-                    · apply hj1; refine ⟨by omega, ?_, by omega⟩
+                      refine ⟨fun ⟨_, h⟩ => by wr_omega, fun ⟨_, h⟩ => by wr_omega⟩
+                    · apply hj1; refine ⟨by wr_omega, ?_, by wr_omega⟩
                       rw [isElemWallCorner_eq_false_iff]; simp only [hQ'par, ↓reduceIte]
-                      refine ⟨fun ⟨h, _⟩ => by omega, fun ⟨h, _⟩ => by omega⟩
+                      refine ⟨fun ⟨h, _⟩ => by wr_omega, fun ⟨h, _⟩ => by wr_omega⟩
                   · push Not at h0
-                    apply hj0; refine ⟨by omega, ?_, ?_⟩
+                    apply hj0; refine ⟨by wr_omega, ?_, ?_⟩
                     · rw [isElemWallCorner_eq_false_iff]; simp only [hQ'par, ↓reduceIte]
-                      refine ⟨fun ⟨_, h⟩ => by omega, fun ⟨h1, h2⟩ => h0.2.1 h1 (by omega)⟩
+                      refine ⟨fun ⟨_, h⟩ => by wr_omega, fun ⟨h1, h2⟩ => h0.2.1 h1 (by wr_omega)⟩
                     · by_cases hi0 : i = 0
                       · exact Or.inl hi0
                       · by_cases hi1 : i = Q' - 1
@@ -1169,12 +1169,12 @@ theorem claim_13_A
                         · rcases hbd with rfl | rfl | hjle | hjge
                           · exact (hi0 rfl).elim
                           · exact (hi1 rfl).elim
-                          · omega
+                          · wr_omega
                           · by_cases hje : j = 2 * Q' - 2
-                            · exfalso; exact absurd (h0.2.2 hje (by omega)) (by omega)
-                            · omega
+                            · exfalso; exact absurd (h0.2.2 hje (by wr_omega)) (by wr_omega)
+                            · wr_omega
             obtain ⟨w, hw, hadj⟩ := hnbr
-            have hwV := elemWallOuterBoundary_subset_verts (by omega) (by omega) hw
+            have hwV := elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hw
             have hp := elemToGM_mem hQ'3 hQ'_odd huV
             have hq := elemToGM_mem hQ'3 hQ'_odd hwV
             have hper_p := (gmToElem_perimeter_iff hQ'3 hQ'_odd hp).mpr
@@ -1198,8 +1198,8 @@ theorem claim_13_A
                   (W_mid.subdiv.edgePath s(gridVertex (2 * Q') i j, w)).last := by
                 unfold Path.last; rw [List.getLastD_eq_getLast?, List.getLast?_eq_getLast_of_ne_nil hne]; rfl
               exact hle ▸ List.getLast_mem hne
-          · have huV := elemWallOuterBoundary_subset_verts (by omega) (by omega) hu
-            have hwV := elemWallOuterBoundary_subset_verts (by omega) (by omega) hw
+          · have huV := elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hu
+            have hwV := elemWallOuterBoundary_subset_verts (by wr_omega) (by wr_omega) hw
             have hp := elemToGM_mem hQ'3 hQ'_odd huV
             have hq := elemToGM_mem hQ'3 hQ'_odd hwV
             have hper_p := (gmToElem_perimeter_iff hQ'3 hQ'_odd hp).mpr
@@ -1231,34 +1231,34 @@ theorem claim_13_A
       have hinside_eq : W_mid.insideVerts = (H_flat a).insideVerts := by
         unfold Wall.insideVerts GM13.Wall.insideVerts
         rw [hverts_eq, hperim_eq]
-      have hQ'par : Q' % 2 ≠ 0 := by dsimp [Q']; omega
+      have hQ'par : Q' % 2 ≠ 0 := by dsimp [Q']; wr_omega
       have hH_ht : (H_flat a).height = Q' - 1 := hQ'_eq.symm
       have hcor0 : W_mid.corner 0 = (H_flat a).corner 3 := by
         have hp : GM13.elementaryWallCorner (H_flat a).height 3 ∈ GM13.elementaryWallVerts (H_flat a).height := by
-          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; omega
+          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; wr_omega
         rw [GM13.Wall.corner, ← hWmid_vert _ hp]
         dsimp [Wall.corner, elemWallCorner, gmToElem, GM13.elementaryWallCorner]
-        congr 1; congr 1; omega
+        congr 1; congr 1; wr_omega
       have hcor1 : W_mid.corner 1 = (H_flat a).corner 0 := by
         have hp : GM13.elementaryWallCorner (H_flat a).height 0 ∈ GM13.elementaryWallVerts (H_flat a).height := by
-          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; omega
+          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; wr_omega
         rw [GM13.Wall.corner, ← hWmid_vert _ hp]
         dsimp [Wall.corner, elemWallCorner, gmToElem, GM13.elementaryWallCorner]
         congr 1
       have hcor2 : W_mid.corner 2 = (H_flat a).corner 1 := by
         have hp : GM13.elementaryWallCorner (H_flat a).height 1 ∈ GM13.elementaryWallVerts (H_flat a).height := by
-          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; omega
+          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; wr_omega
         rw [GM13.Wall.corner, ← hWmid_vert _ hp]
         dsimp [Wall.corner, elemWallCorner, gmToElem, GM13.elementaryWallCorner]
         simp only [hQ'par, ↓reduceIte]
         congr 1; congr 1
       have hcor3 : W_mid.corner 3 = (H_flat a).corner 2 := by
         have hp : GM13.elementaryWallCorner (H_flat a).height 2 ∈ GM13.elementaryWallVerts (H_flat a).height := by
-          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; omega
+          have := (H_flat a).two_le_height; simp [GM13.elementaryWallCorner, GM13.elementaryWallVerts]; wr_omega
         rw [GM13.Wall.corner, ← hWmid_vert _ hp]
         dsimp [Wall.corner, elemWallCorner, gmToElem, GM13.elementaryWallCorner]
         simp only [hQ'par, ↓reduceIte]
-        congr 1; congr 1; omega
+        congr 1; congr 1; wr_omega
       exact ⟨W_mid, hprop_mid, hverts_eq, hperim_eq, hinside_eq, hcor0, hcor1, hcor2, hcor3⟩
     let W_mid : Fin (p ^ 2) → Wall G Q' Q' := fun a => (hmid_ex a).choose
     have hmid_spec := fun a => (hmid_ex a).choose_spec
@@ -1275,12 +1275,12 @@ theorem claim_13_A
         (W_mid_del a).compassVerts ⊆ GM13.wallCompassVerts G' (H_flat a) := by
       intro a v hv
       have hper_eq : (W_mid_del a).perimeterVerts = V((H_flat a).perimeter) :=
-        ((W_mid a).toDeleteVerts_perimeterVerts (hmid_disjZ a) (by dsimp [Q']; omega) (by dsimp [Q']; omega)).trans
+        ((W_mid a).toDeleteVerts_perimeterVerts (hmid_disjZ a) (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega)).trans
           (hmid_spec a).2.2.1
       have hin_eq : (W_mid_del a).insideVerts = (H_flat a).insideVerts := by
         unfold Wall.insideVerts
         rw [(W_mid a).toDeleteVerts_verts (hmid_disjZ a),
-            (W_mid a).toDeleteVerts_perimeterVerts (hmid_disjZ a) (by dsimp [Q']; omega) (by dsimp [Q']; omega)]
+            (W_mid a).toDeleteVerts_perimeterVerts (hmid_disjZ a) (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega)]
         exact (hmid_spec a).2.2.2.1
       rcases hv with hvP | ⟨_, _, u, hu_in, hreach⟩
       · exact Or.inl (hper_eq ▸ hvP)
@@ -1332,7 +1332,7 @@ theorem claim_13_A
       exact hG e he.1
     have hmid_flat : ∀ a : Fin (p ^ 2), (W_mid_del a).IsFlat := by
       intro a
-      rw [(W_mid_del a).isFlat_iff_no_cross hGdel_valid (by dsimp [Q']; omega) (by dsimp [Q']; omega)]
+      rw [(W_mid_del a).isFlat_iff_no_cross hGdel_valid (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega)]
       rintro ⟨P₁, P₂, hP₁, hP₂, hdisj, hend₁, hend₂⟩
       have hcor_eq : ∀ k : Fin 4, (W_mid_del a).corner k = (W_mid a).corner k :=
         fun k => (W_mid a).toDeleteVerts_corner (hmid_disjZ a) k
@@ -1343,7 +1343,7 @@ theorem claim_13_A
             V(P_gm) = {v | v ∈ P.verts} := by
         intro P hP hfl
         have hP_full : P.IsPathIn (deleteVertsGraph G Z) {v | v < (deleteVertsGraph G Z).n} {e | e < (deleteVertsGraph G Z).m} :=
-          ⟨hP.1, hP.2.1, hP.2.2.1, fun v hv => (W_mid_del a).compassVerts_lt (by dsimp [Q']; omega) (by dsimp [Q']; omega) (hP.2.2.2.1 v hv), hP.2.2.2.2⟩
+          ⟨hP.1, hP.2.1, hP.2.2.1, fun v hv => (W_mid_del a).compassVerts_lt (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) (hP.2.2.2.1 v hv), hP.2.2.2.2⟩
         have h_ex : ∀ i : Fin P.edges.length,
             ∃ j : Fin G.m, G.edge j = (deleteVertsGraph G Z).edge ⟨P.edges[i.1]'i.2, (hP.2.2.2.2 i).1⟩ ∧
               (G.edge j).1 ∉ Z ∧ (G.edge j).2 ∉ Z := by
@@ -1403,7 +1403,7 @@ theorem claim_13_A
           exact ⟨hlink_G', hmid_comp_sub a (hP.2.2.2.1 x (by have hx := hlink.left_mem; rw [hPgm_V] at hx; exact hx)),
             hmid_comp_sub a (hP.2.2.2.1 y (by have hy := hlink.right_mem; rw [hPgm_V] at hy; exact hy))⟩
         exact ⟨P_gm, isGraphPathWithEnds_of_le hPgm_le_K hPgm_G, hPgm_V⟩
-      have hcor_inj := (W_mid_del a).corner_injective (by dsimp [Q']; omega) (by dsimp [Q']; omega)
+      have hcor_inj := (W_mid_del a).corner_injective (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega)
       have hfl₁ : P₁.first ≠ P₁.last := by
         rcases hend₁ with ⟨h1, h2⟩ | ⟨h1, h2⟩
         · rw [h1, h2]; exact hcor_inj.ne (by decide)
@@ -1438,11 +1438,11 @@ theorem claim_13_A
         isElemWallCorner Q' Q' (2 + i) (2 + j) = false := by
       intro i j hi hj _
       rw [isElemWallCorner_eq_false_iff]
-      split_ifs <;> refine ⟨fun ⟨h1, _⟩ => by omega, fun ⟨h1, _⟩ => by dsimp [Q'] at h1; omega⟩
+      split_ifs <;> refine ⟨fun ⟨h1, _⟩ => by wr_omega, fun ⟨h1, _⟩ => by dsimp [Q'] at h1; wr_omega⟩
     let W_sub : Fin (p ^ 2) → Wall G h h :=
-      fun a => (W_mid a).properSubwall h h 2 2 (by omega) (by omega) rfl (by dsimp [Q']; omega) (by dsimp [Q']; omega) hnc_int
+      fun a => (W_mid a).properSubwall h h 2 2 (by wr_omega) (by wr_omega) rfl (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) hnc_int
     have hsub_mid : ∀ a : Fin (p ^ 2), (W_sub a).IsProperSubwall (W_mid a) :=
-      fun a => (W_mid a).properSubwall_isProperSubwall h h 2 2 (by omega) (by omega) rfl (by dsimp [Q']; omega) (by dsimp [Q']; omega) hnc_int
+      fun a => (W_mid a).properSubwall_isProperSubwall h h 2 2 (by wr_omega) (by wr_omega) rfl (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) hnc_int
     have hsub_W : ∀ a : Fin (p ^ 2), (W_sub a).IsProperSubwall W :=
       fun a => (hsub_mid a).trans (hmid_spec a).1
     have hdisjZ : ∀ a : Fin (p ^ 2), Disjoint (W_sub a).verts (Z : Set ℕ) :=
@@ -1451,22 +1451,22 @@ theorem claim_13_A
     have hstrict_del : ∀ a : Fin (p ^ 2),
         ((W_sub a).toDeleteVerts (hdisjZ a)).IsStrictlyInteriorProperSubwall (W_mid_del a) := by
       intro a
-      refine ⟨2, 2, rfl, by omega, by omega, by dsimp [Q']; omega, by dsimp [Q']; omega, ?_, ?_⟩
+      refine ⟨2, 2, rfl, by wr_omega, by wr_omega, by dsimp [Q']; wr_omega, by dsimp [Q']; wr_omega, ?_, ?_⟩
       · intro i j hi hj hc
         refine ⟨hnc_int i j hi hj hc, ?_⟩
         rw [Wall.toDeleteVerts_vertMap, Wall.toDeleteVerts_vertMap]
-        exact (W_mid a).properSubwall_vertMap h h 2 2 (by omega) (by omega) rfl (by dsimp [Q']; omega) (by dsimp [Q']; omega) hnc_int hj
+        exact (W_mid a).properSubwall_vertMap h h 2 2 (by wr_omega) (by wr_omega) rfl (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) hnc_int hj
       · intro i₁ j₁ i₂ j₂ he
         have he_mid : isElemWallEdge Q' Q' (2 + i₁) (2 + j₁) (2 + i₂) (2 + j₂) := by
           rcases he with ⟨hi₁, hj₁, hi₂, hj₂, hc₁, hc₂, hdir⟩
-          refine ⟨by dsimp [Q']; omega, by dsimp [Q']; omega, by dsimp [Q']; omega, by dsimp [Q']; omega,
+          refine ⟨by dsimp [Q']; wr_omega, by dsimp [Q']; wr_omega, by dsimp [Q']; wr_omega, by dsimp [Q']; wr_omega,
             hnc_int i₁ j₁ hi₁ hj₁ hc₁, hnc_int i₂ j₂ hi₂ hj₂ hc₂, ?_⟩
           rcases hdir with ⟨rfl, hs⟩ | ⟨rfl, hs⟩
-          · exact Or.inl ⟨rfl, by omega⟩
+          · exact Or.inl ⟨rfl, by wr_omega⟩
           · refine Or.inr ⟨rfl, ?_⟩
             rcases hs with ⟨rfl, hp⟩ | ⟨rfl, hp⟩
-            · exact Or.inl ⟨by omega, by omega⟩
-            · exact Or.inr ⟨by omega, by omega⟩
+            · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+            · exact Or.inr ⟨by wr_omega, by wr_omega⟩
         exact Wall.toDeleteVerts_edgePath_eq_of_eq (W_sub a) (W_mid a) (hdisjZ a) (hmid_disjZ a)
           (gridVertex_mem_elemWallVerts he.1 he.2.1 he.2.2.2.2.1)
           (gridVertex_mem_elemWallVerts he.2.2.1 he.2.2.2.1 he.2.2.2.2.2.1)
@@ -1474,17 +1474,17 @@ theorem claim_13_A
           (gridVertex_mem_elemWallVerts he_mid.1 he_mid.2.1 he_mid.2.2.2.2.1)
           (gridVertex_mem_elemWallVerts he_mid.2.2.1 he_mid.2.2.2.1 he_mid.2.2.2.2.2.1)
           ⟨2 + i₁, 2 + j₁, 2 + i₂, 2 + j₂, rfl, rfl, he_mid⟩
-          ((W_mid a).properSubwall_edgePath h h 2 2 (by omega) (by omega) rfl (by dsimp [Q']; omega) (by dsimp [Q']; omega) hnc_int
+          ((W_mid a).properSubwall_edgePath h h 2 2 (by wr_omega) (by wr_omega) rfl (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) hnc_int
             he.2.1 he.2.2.2.1)
     have hflat_div : ∀ a : Fin (p ^ 2),
         ((W_sub a).toDeleteVerts (hdisjZ a)).IsFlat ∧
         ((W_sub a).toDeleteVerts (hdisjZ a)).IsDividing (W_mid_del a) :=
       fun a => (hmid_flat a).strictlyInteriorProperSubwall_flat_and_dividing hGdel_valid
-        (by omega) (by omega) (by dsimp [Q']; omega) (by dsimp [Q']; omega) (hstrict_del a)
+        (by wr_omega) (by wr_omega) (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) (hstrict_del a)
     have hcomp_sub_mid : ∀ a : Fin (p ^ 2),
         ((W_sub a).toDeleteVerts (hdisjZ a)).compassVerts ⊆ (W_mid_del a).compassVerts :=
       fun a => Wall.compassVerts_subset_of_dividing
-        (by omega) (by omega) (by dsimp [Q']; omega) (by dsimp [Q']; omega) (hflat_div a).2
+        (by wr_omega) (by wr_omega) (by dsimp [Q']; wr_omega) (by dsimp [Q']; wr_omega) (hflat_div a).2
     refine ⟨Z, W_sub, hdisjZ, hZ_lt, hZ_card, ?_, hsub_W, fun a => (hflat_div a).1, ?_, ?_⟩
     · intro a b hab
       have hd_mid : Disjoint (W_mid a).verts (W_mid b).verts := by

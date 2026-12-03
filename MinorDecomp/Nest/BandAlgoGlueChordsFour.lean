@@ -275,16 +275,16 @@ public theorem lcRunTwoPiecesA_meets {w : ℕ} {p : Program} {fn runOnePiece : �
   sep_enter ⟨x, bp, pp, mA, bW1, bW2⟩ with hab hbl hValW1 hValW2 hpBk hpPa hpMA hpOC hpW1V hpW1E hpW2V hpW2E hpPL
     hpIN hpEC hpCh hpT0 hpT1 hpT2 hpLb hw27
   dsimp only [lcRunTwoPiecesACost, banksDescList, pathsDescList] at *
-  set d := twoPiecesADerived x
-  set Ωc := d.1
-  set pathW1 := d.2.2.1
-  set pathW2 := d.2.2.2.1
-  set inW1 := d.2.2.2.2.1
-  set inW2 := d.2.2.2.2.2
+  wr_set d := twoPiecesADerived x
+  wr_set Ωc := d.1
+  wr_set pathW1 := d.2.2.1
+  wr_set pathW2 := d.2.2.2.1
+  wr_set inW1 := d.2.2.2.2.1
+  wr_set inW2 := d.2.2.2.2.2
   have hOmCL : Ωc.length = x.banks.Ω_g.length := by
     simp only [Ωc, d, twoPiecesADerived, List.length_append, List.length_take, List.length_drop,
       List.length_rotate, List.length_reverse, List.length_singleton] at *
-    omega
+    wr_omega
   have hW1OmL : inW1.Ω.length = Ωc.length := rfl
   have hW2OmL : inW2.Ω.length = Ωc.length := rfl
   have hW1VL : inW1.P.verts.length = pathW1.verts.length := rfl
@@ -315,12 +315,26 @@ public theorem lcRunTwoPiecesA_meets {w : ℕ} {p : Program} {fn runOnePiece : �
   sep_apply (show Assn.list pp.pW1V pathW1.verts = Assn.list pp.pW1V inW1.P.verts by rfl)
   sep_apply (show Assn.list pp.pW1E pathW1.edges = Assn.list pp.pW1E inW1.P.edges by rfl)
   sep_apply (show Assn.list bp.pOmC Ωc = Assn.list bp.pOmC inW1.Ω by rfl)
+  have : mA.pIN + inW1.isNodeTab.length < 2 ^ w := hpIN
+  have : mA.pEC + inW1.edgeCellTab.length < 2 ^ w := hpEC
+  have : mA.pCh + inW1.chordTab.length < 2 ^ w := hpCh
+  have : mA.pT0 + inW1.M.F < 2 ^ w := hpT0
+  have : mA.pT1 + inW1.M.F < 2 ^ w := hpT1
+  have : mA.pT2 + inW1.M.F < 2 ^ w := hpT2
+  have : mA.pLb + inW1.M.F < 2 ^ w := hpLb
   sep_step from (inW1, mA, bW1)
   sep_apply (show Assn.list pMapA [mA.pIN, mA.pEC, mA.pCh, mA.pT0, mA.pT1, mA.pT2, mA.pLb, inW1.M.F] =
     Assn.list pMapA [mA.pIN, mA.pEC, mA.pCh, mA.pT0, mA.pT1, mA.pT2, mA.pLb, inW2.M.F] by rfl)
   sep_apply (show Assn.list pp.pW2V pathW2.verts = Assn.list pp.pW2V inW2.P.verts by rfl)
   sep_apply (show Assn.list pp.pW2E pathW2.edges = Assn.list pp.pW2E inW2.P.edges by rfl)
   sep_apply (show Assn.list bp.pOmC inW1.Ω = Assn.list bp.pOmC inW2.Ω by rfl)
+  have : mA.pIN + inW2.isNodeTab.length < 2 ^ w := hpIN
+  have : mA.pEC + inW2.edgeCellTab.length < 2 ^ w := hpEC
+  have : mA.pCh + inW2.chordTab.length < 2 ^ w := hpCh
+  have : mA.pT0 + inW2.M.F < 2 ^ w := hpT0
+  have : mA.pT1 + inW2.M.F < 2 ^ w := hpT1
+  have : mA.pT2 + inW2.M.F < 2 ^ w := hpT2
+  have : mA.pLb + inW2.M.F < 2 ^ w := hpLb
   sep_step from (inW2, mA, bW2)
   sep_run
 
@@ -332,15 +346,15 @@ public theorem lcRunTwoPiecesR_meets {w : ℕ} {p : Program} {fn runOnePiece : �
   sep_enter ⟨x, bp, rp, mR, bS1, bS2⟩ with hRaE hRbE hValS1 hValS2 hpBk hpRl hpMR hpLm hpRaV hpRaE hpRbRV hpRbRE
     hpIN hpEC hpCh hpT0 hpT1 hpT2 hpLb hw24
   dsimp only [lcRunTwoPiecesRCost, banksDescList, railsDescList] at *
-  set d := twoPiecesRDerived x
-  set Λ := d.1
-  set inS1 := d.2.1
-  set inS2 := d.2.2
+  wr_set d := twoPiecesRDerived x
+  wr_set Λ := d.1
+  wr_set inS1 := d.2.1
+  wr_set inS2 := d.2.2
   have hLamL : Λ.length = (x.banks.inX.length + 2) + x.banks.inR.length +
       (x.banks.inY.length + 2) + x.banks.inL.length := by
-    simp [Λ, d, twoPiecesRDerived, List.length_append]; omega
+    simp [Λ, d, twoPiecesRDerived, List.length_append]; wr_omega
   have hRbRevE : inS2.P.edges.length + 1 = inS2.P.verts.length := by
-    simp [inS2, d, twoPiecesRDerived, Path.reverse]; omega
+    simp [inS2, d, twoPiecesRDerived, Path.reverse]; wr_omega
   have hRbRevVL : inS2.P.verts.length = x.railB.verts.length := by
     simp [inS2, d, twoPiecesRDerived, Path.reverse]
   have hRbRevEL : inS2.P.edges.length = x.railB.edges.length := by
@@ -372,12 +386,30 @@ public theorem lcRunTwoPiecesR_meets {w : ℕ} {p : Program} {fn runOnePiece : �
   sep_apply (show Assn.list rp.pRaV x.railA.verts = Assn.list rp.pRaV inS1.P.verts by rfl)
   sep_apply (show Assn.list rp.pRaE x.railA.edges = Assn.list rp.pRaE inS1.P.edges by rfl)
   sep_apply (show Assn.list bp.pLam Λ = Assn.list bp.pLam inS1.Ω by rfl)
+  have : inS1.P.edges.length + 1 = inS1.P.verts.length := hRaE
+  have : rp.pRaV + inS1.P.verts.length < 2 ^ w := hpRaV
+  have : rp.pRaE + inS1.P.edges.length < 2 ^ w := hpRaE
+  have : bp.pLam + inS1.Ω.length < 2 ^ w := hpLm
+  have : mR.pIN + inS1.isNodeTab.length < 2 ^ w := hpIN
+  have : mR.pEC + inS1.edgeCellTab.length < 2 ^ w := hpEC
+  have : mR.pCh + inS1.chordTab.length < 2 ^ w := hpCh
+  have : mR.pT0 + inS1.M.F < 2 ^ w := hpT0
+  have : mR.pT1 + inS1.M.F < 2 ^ w := hpT1
+  have : mR.pT2 + inS1.M.F < 2 ^ w := hpT2
+  have : mR.pLb + inS1.M.F < 2 ^ w := hpLb
   sep_step from (inS1, mR, bS1)
   sep_apply (show Assn.list pMapR [mR.pIN, mR.pEC, mR.pCh, mR.pT0, mR.pT1, mR.pT2, mR.pLb, inS1.M.F] =
     Assn.list pMapR [mR.pIN, mR.pEC, mR.pCh, mR.pT0, mR.pT1, mR.pT2, mR.pLb, inS2.M.F] by rfl)
   sep_apply (show Assn.list rp.pRbRV x.railB.reverse.verts = Assn.list rp.pRbRV inS2.P.verts by rfl)
   sep_apply (show Assn.list rp.pRbRE x.railB.reverse.edges = Assn.list rp.pRbRE inS2.P.edges by rfl)
   sep_apply (show Assn.list bp.pLam inS1.Ω = Assn.list bp.pLam inS2.Ω by rfl)
+  have : mR.pIN + inS2.isNodeTab.length < 2 ^ w := hpIN
+  have : mR.pEC + inS2.edgeCellTab.length < 2 ^ w := hpEC
+  have : mR.pCh + inS2.chordTab.length < 2 ^ w := hpCh
+  have : mR.pT0 + inS2.M.F < 2 ^ w := hpT0
+  have : mR.pT1 + inS2.M.F < 2 ^ w := hpT1
+  have : mR.pT2 + inS2.M.F < 2 ^ w := hpT2
+  have : mR.pLb + inS2.M.F < 2 ^ w := hpLb
   sep_step from (inS2, mR, bS2)
   sep_run
 

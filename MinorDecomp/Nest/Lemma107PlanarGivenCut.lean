@@ -59,7 +59,7 @@ theorem cutPlanarOpeningSphere_explicit {G : Graph} {n : ℕ} {M : NodeMap}
     (hD_cyc : ∀ i, (D i).IsCycleIn G)
     (hD_disj : ∀ i j, i ≠ j → Disjoint {v | v ∈ (D i).verts} {v | v ∈ (D j).verts})
     (hD_cov : ∀ i, ∀ e ∈ (D i).edges, ∃ k : Fin surfCells.length, e ∈ surfCells[k].edges)
-    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by omega⟩).verts)
+    (hports_off : ∀ v ∈ ports, v ∉ (D ⟨0, by wr_omega⟩).verts)
     (hΓ_cyc : ∀ i, M.IsCycle (Γ i)) (hΓ_len : ∀ i, 4 ≤ (Γ i).length)
     (hΓ_lab : ∀ i, ∀ c ∈ Γ i,
       (∃ v ∈ (D i).verts, M.lab c = some v) ∧ ∃ v ∈ (D i).verts, M.lab (M.t0 c) = some v)
@@ -758,7 +758,7 @@ theorem planarHost_of_cuts_explicit {S : Society} {R : Rendition} (T : TracedMap
     rw [← hV, ← hE]; exact hhost_rend2
   have hfin2 : ∀ o : Fin BandKind.planar.openings, o = ⟨0, by decide⟩ ∨ o = ⟨1, by decide⟩ := by
     rintro ⟨v, hv⟩; simp [BandKind.openings] at hv
-    rcases (show v = 0 ∨ v = 1 by omega) with rfl | rfl <;> simp
+    rcases (show v = 0 ∨ v = 1 by wr_omega) with rfl | rfl <;> simp
   let H : PlanarHost S out.Z1 Vout Eout sph := {
     host := host, hole := hole, rev := fun o => o.1 != 0
     host_rend := hhost_rend, host_euler := hb.hχ₂
@@ -778,7 +778,7 @@ theorem planarHost_of_cuts_explicit {S : Society} {R : Rendition} (T : TracedMap
         by_contra hge
         by_cases h0 : i.1 = hb.outCells.length
         · exact hi ⟨0, by decide⟩ (Fin.ext (by simp [hole, h0]))
-        · exact hi ⟨1, by decide⟩ (Fin.ext (by simp [hole]; omega))
+        · exact hi ⟨1, by decide⟩ (Fin.ext (by simp [hole]; wr_omega))
       have hci : host.cells[i] = hb.outCells[i.1]'hilt := by
         simp only [Fin.getElem_fin, host]; exact List.getElem_append_left hilt
       dsimp only [Cell.IsOrdinary]

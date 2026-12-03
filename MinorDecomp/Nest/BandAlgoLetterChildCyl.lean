@@ -35,13 +35,13 @@ private theorem cons_map_finRange_eq_ofFn {α : Type*} {N M : ℕ} (a : α) (f :
     (g : Fin M → α) (hNM : N + 1 = M) (h0 : ∀ h : 0 < M, g ⟨0, h⟩ = a)
     (hs : ∀ j (hj : j < N) (h : j + 1 < M), g ⟨j + 1, h⟩ = f ⟨j, hj⟩) :
     a :: (List.finRange N).map f = List.ofFn g := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 h2
   rw [List.getElem_ofFn]
   cases i with
   | zero => exact (h0 _).symm
   | succ j =>
-    have hj : j < N := by simp at h1; omega
+    have hj : j < N := by simp at h1; wr_omega
     simp only [List.getElem_cons_succ, List.getElem_map, List.getElem_finRange]
     exact (hs j hj _).symm
 
@@ -113,17 +113,17 @@ level `0`, when its inputs are the closed forms of the fields of `X`. The child 
 theorem letterChildCylDet_eq_of_data {hs : 0 < s} (hP : T.IsRays hR arcChoice hN hs P)
     (hmq : 0 + 3 * n = 3 * n) {Z₂ : Finset ℕ} {side : ℕ → Option (Fin κ.openings)}
     (o : Fin κ.openings)
-    (X : (d.sph o).L107SphereChildData 0 (3 * n) (by omega)
+    (X : (d.sph o).L107SphereChildData 0 (3 * n) (by wr_omega)
       (setList S.graph.n (d.ctrV 0 Z₂ side o)) (setList S.graph.m (d.ctrE 0 Z₂ side o)) (d.rev o)
       (l107ChildSetList S.graph.n (d.holeV 0 Z₂ side o))
       (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o))
       (l107ChildTracedMap (l107ChildSetList S.graph.n (d.holeV 0 Z₂ side o))
-        (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o)) ((d.sph o).l107PeelMap 0 (by omega))
-        ((d.sph o).l107PeelOuterF 0 (by omega)).1
-        ⟨(d.sph o).l107PeelCtrPorts 0 (by omega), setList S.graph.n (d.ctrV 0 Z₂ side o),
-          setList S.graph.m (d.ctrE 0 Z₂ side o), ((d.sph o).l107PeelCenterF 0 (by omega)).1⟩
-        ((d.sph o).l107PeelOrdCells 0 (by omega)) ((d.sph o).l107PeelIsInt 0 (by omega))
-        ((d.sph o).l107PeelOrdCells_face_lt 0 (by omega))))
+        (l107ChildSetList S.graph.m (d.holeE 0 Z₂ side o)) ((d.sph o).l107PeelMap 0 (by wr_omega))
+        ((d.sph o).l107PeelOuterF 0 (by wr_omega)).1
+        ⟨(d.sph o).l107PeelCtrPorts 0 (by wr_omega), setList S.graph.n (d.ctrV 0 Z₂ side o),
+          setList S.graph.m (d.ctrE 0 Z₂ side o), ((d.sph o).l107PeelCenterF 0 (by wr_omega)).1⟩
+        ((d.sph o).l107PeelOrdCells 0 (by wr_omega)) ((d.sph o).l107PeelIsInt 0 (by wr_omega))
+        ((d.sph o).l107PeelOrdCells_face_lt 0 (by wr_omega))))
     {Ds : List Cycle} {coreE : List (List ℕ)} {vList eList Ω_c opening ctrV ctrE : List ℕ}
     {M_c : NodeMap} {outerF centerF : ℕ} {ordCells : List Cell} {ordFaceAs ordFaceBs : List ℕ}
     {ordChord : ℕ → ℕ → ℕ → ℕ} {isInt : Fin ordCells.length → Bool}
@@ -157,10 +157,10 @@ theorem letterChildCylDet_eq_of_data {hs : 0 < s} (hP : T.IsRays hR arcChoice hN
       ∀ b ∈ (d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports, a ≠ b →
       ordChord j a b = ((d.sph o).l107PeelOtn 0 (Nat.zero_le _)
         (((d.sph o).refs ((d.sph o).l107PeelSurvKs 0)[j]).chord a b)).1)
-    (hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by omega⟩)
+    (hDs : ∀ i : Fin (3 * n), Ds.getD i.1 ⟨[], []⟩ = (d.sph o).D ⟨i.1, by wr_omega⟩)
     (hcoreE : ∀ i : Fin (3 * n), ∀ e < S.graph.m, (coreE.getD i.1 []).getD e 0 = 1 ↔
       ∃ k : Fin (d.sph o).cells.length, onChosenSide (d.sph o).M.toMap
-        ((d.sph o).Γ ⟨i.1, by omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
+        ((d.sph o).Γ ⟨i.1, by wr_omega⟩) (d.sph o).fOpen ((d.sph o).refs k).faceA ∧
         e ∈ (d.sph o).cells[k].edges)
     (hP_c : P_c = List.ofFn fun k : Fin (nG o) =>
       pullPath (l107ChildVInv vList) (l107ChildEInv eList) (d.seg hP (m := 0) (Nat.zero_le _) o k)) :
@@ -175,7 +175,7 @@ theorem letterChildCylDet_eq_of_data {hs : 0 < s} (hP : T.IsRays hR arcChoice hN
   have hlenO : ((d.sph o).l107PeelOrdCells 0 hm0).length = ((d.sph o).l107PeelSurvKs 0).length :=
     (d.sph o).l107PeelOrdCells_length 0 hm0
   have hRlen : X.ch.R_c.cells.length = ((d.sph o).l107PeelOrdCells 0 hm0).length + 1 := by
-    rw [X.hRc_len, hlenO]; omega
+    rw [X.hRc_len, hlenO]; wr_omega
   -- the nodes of the kept cells are in the child, and `vList` reads them back
   have hback : ∀ j (hj : j < ((d.sph o).l107PeelSurvKs 0).length),
       ∀ a ∈ (d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports,
@@ -265,19 +265,19 @@ theorem letterChildCylDet_eq_of_data {hs : 0 < s} (hP : T.IsRays hR arcChoice hN
       rw [List.getD_eq_getElem _ _ (by simp [hem]), List.getElem_map, List.getElem_range]
       split_ifs <;> simp
     have hcore := hcoreE ⟨i, hi⟩ e hem
-    have hΓ : (d.sph o).Γ ⟨0 + i, by omega⟩ = (d.sph o).Γ ⟨i, by omega⟩ := congrArg (d.sph o).Γ (Fin.ext (Nat.zero_add i))
+    have hΓ : (d.sph o).Γ ⟨0 + i, by wr_omega⟩ = (d.sph o).Γ ⟨i, by wr_omega⟩ := congrArg (d.sph o).Γ (Fin.ext (Nat.zero_add i))
     have hiff : ((coreE.getD i []).getD e 0 = 1 ∨
         (markListMask S.graph.m (setList S.graph.m (d.ctrE 0 Z₂ side o))).getD e 0 = 1) ↔
         (e ∈ setList S.graph.m (d.ctrE 0 Z₂ side o) ∨
-          ∃ k ∈ (d.sph o).l107PeelSurvKs 0, (d.sph o).M.SameFaceSide ((d.sph o).Γ ⟨0 + i, by omega⟩) ((d.sph o).refs k).faceA
+          ∃ k ∈ (d.sph o).l107PeelSurvKs 0, (d.sph o).M.SameFaceSide ((d.sph o).Γ ⟨0 + i, by wr_omega⟩) ((d.sph o).refs k).faceA
             (d.sph o).fOpen ∧ e ∈ (d.sph o).cells[k].edges) := by
       rw [hmark, hcore, hΓ, or_comm]
       refine or_congr_right ⟨fun ⟨k, hk, hek⟩ => ⟨k, ((d.sph o).l107PeelSurvKs_mem 0 k).mpr
-        ⟨(d.sph o).outM_zero _, (d.sph o).Γ_nested ⟨i, by omega⟩ (BandSphere.top n)
-          (by simp only [BandSphere.top, Fin.mk_lt_mk]; omega) _ hk⟩, hk, hek⟩,
+        ⟨(d.sph o).outM_zero _, (d.sph o).Γ_nested ⟨i, by wr_omega⟩ (BandSphere.top n)
+          (by simp only [BandSphere.top, Fin.mk_lt_mk]; wr_omega) _ hk⟩, hk, hek⟩,
         fun ⟨k, _, hk, hek⟩ => ⟨k, hk, hek⟩⟩
     by_cases h : e ∈ setList S.graph.m (d.ctrE 0 Z₂ side o) ∨
-        ∃ k ∈ (d.sph o).l107PeelSurvKs 0, (d.sph o).M.SameFaceSide ((d.sph o).Γ ⟨0 + i, by omega⟩) ((d.sph o).refs k).faceA
+        ∃ k ∈ (d.sph o).l107PeelSurvKs 0, (d.sph o).M.SameFaceSide ((d.sph o).Γ ⟨0 + i, by wr_omega⟩) ((d.sph o).refs k).faceA
           (d.sph o).fOpen ∧ e ∈ (d.sph o).cells[k].edges
     · rw [ite_eq_left (hiff.mpr h), ite_eq_left h]
     · rw [ite_eq_right (fun h' => h (hiff.mp h')), ite_eq_right h]
@@ -315,8 +315,8 @@ theorem letterChildCylDet_eq_of_data {hs : 0 < s} (hP : T.IsRays hR arcChoice hN
         at hlen
       have h2 : (d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports.length = 2 := by
         rcases Nat.lt_or_ge ((d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports.length) 3 with h3 | h3
-        · interval_cases ((d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports.length) <;> omega
-        · nlinarith
+        · interval_cases ((d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports.length) <;> wr_omega
+        · wr_nlinarith
       obtain ⟨a, b, hab⟩ : ∃ a b, (d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports = [a, b] := by
         match hps : (d.sph o).cells[((d.sph o).l107PeelSurvKs 0)[j]].ports, h2 with
         | [a, b], _ => exact ⟨a, b, rfl⟩

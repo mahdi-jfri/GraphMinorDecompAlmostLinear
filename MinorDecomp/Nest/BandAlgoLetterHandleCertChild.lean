@@ -222,10 +222,10 @@ theorem letterHandleDet_cyl
     (letterHandleDet idx st).cyl' =
       encodeCylinder (lhChild G hA).T_c (lhChild G hA).hR_c (lhChild G hA).arcChoice_c
         (lhChild G hA).hN_c ((lhData G).childRay (hP := H.hP)
-          (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) (lhChild G hA)) := by
+          (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) (lhChild G hA)) := by
   have hsph := lhData_sph G pc hG ⟨0, Nat.one_pos⟩
   change (lhOutD idx st).cyl' = _
-  refine (lhData G).letterChildCylDet_tab_eq H.hP (by omega) hA ⟨0, Nat.one_pos⟩ rfl ?_ ?_ ?_ ?_
+  refine (lhData G).letterChildCylDet_tab_eq H.hP (by wr_omega) hA ⟨0, Nat.one_pos⟩ rfl ?_ ?_ ?_ ?_
     ?_ ?_ ?_ ?_ ?_ (holeVMask := (lhOutD idx st).holeVMask)
     (holeEMask := (lhOutD idx st).holeEMask) (lhOutD_holeV_iff G pc hG)
     (lhOutD_holeE_iff G pc hG) (opening := (lhOutD idx st).opening) ?_ (lhOutD_ctrV G)
@@ -242,14 +242,14 @@ theorem letterHandleDet_cyl
       rintro B rfl
       exact lhSphW_chord pc
     exact key _ hsph
-  · rw [hsph]; exact fun i => lhSphW_D pc ⟨i.1, by omega⟩
+  · rw [hsph]; exact fun i => lhSphW_D pc ⟨i.1, by wr_omega⟩
   · have key : ∀ B : BandSphere idx.S.graph idx.n, B = lhSphW pc →
         ∀ i : Fin (3 * idx.n), ∀ e < idx.S.graph.m,
           (((lhSpD idx st).lv.coreE.getD i.1 []).getD e 0 = 1 ↔
-            ∃ k : Fin B.cells.length, onChosenSide B.M.toMap (B.Γ ⟨i.1, by omega⟩) B.fOpen
+            ∃ k : Fin B.cells.length, onChosenSide B.M.toMap (B.Γ ⟨i.1, by wr_omega⟩) B.fOpen
               (B.refs k).faceA ∧ e ∈ B.cells[k].edges) := by
       rintro B rfl i
-      exact lhSphW_coreE pc ⟨i.1, by omega⟩
+      exact lhSphW_coreE pc ⟨i.1, by wr_omega⟩
     exact key _ hsph
   · rw [hsph, lhSphW_ports pc]; exact lhOutD_opening hrun
   · refine range_map_eq_ofFn _ _ _ fun k => ?_
@@ -329,9 +329,9 @@ theorem letterHandleDet_vEmb (hA : (lhData G).IsAssign 0 ∅ (fun _ => some ⟨0
       List.ofFn fun u : Fin (lhChild G hA).S_c.graph.n => (lhChild G hA).emb.vEmb u := by
   obtain ⟨hGr, hV, -⟩ := letterHandleDet_split (idx := idx) (st := st)
   rw [hGr, hV, ascCompactList_eq_l107ChildSetList (lhOutD_holeV_iff G pc hG),
-    ((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.hvEmb]
+    ((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.hvEmb]
   exact (ofFn_getD_eq _ (by
-    rw [((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.hS_eq]
+    rw [((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.hS_eq]
     rfl)).symm
 
 include hG in
@@ -342,9 +342,9 @@ theorem letterHandleDet_eEmb (hA : (lhData G).IsAssign 0 ∅ (fun _ => some ⟨0
       List.ofFn fun i : Fin (lhChild G hA).S_c.graph.m => (lhChild G hA).emb.eEmb i := by
   obtain ⟨hGr, -, hE⟩ := letterHandleDet_split (idx := idx) (st := st)
   rw [hGr, hE, ascCompactList_eq_l107ChildSetList (lhOutD_holeE_iff G pc hG),
-    ((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.heEmb]
+    ((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.heEmb]
   exact (ofFn_getD_eq _ (by
-    rw [((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by omega) hA ⟨0, Nat.one_pos⟩).some.hS_eq]
+    rw [((lhData G).l107ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) hA ⟨0, Nat.one_pos⟩).some.hS_eq]
     simp [l107ChildSociety, l107ChildGraph, Graph.m])).symm
 
 end Handle

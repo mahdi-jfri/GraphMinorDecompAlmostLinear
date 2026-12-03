@@ -58,10 +58,10 @@ theorem isDedupTaggedMinor_length_le {H G : Graph} {ws : List ℕ}
     | cons b bs ih =>
       simp only [List.flatMap_cons, encList, List.length_append, List.length_cons,
         List.map_cons, List.sum_cons, ih]
-      omega
+      wr_omega
   simp only [List.length_cons, MinorModel.encode, List.length_append, encLists, encList, hlen_enc,
     hblen, helen, minorWordBound, Graph.size]
-  omega
+  wr_omega
 
 /-! ## Candidate adapter for `scanFirstAnswer` -/
 
@@ -111,10 +111,10 @@ private theorem checkTaggedMinorCost_mono {hn₁ hm₁ gn₁ gm₁ len₁ hn₂ 
     checkTaggedMinorCost hn₁ hm₁ gn₁ gm₁ len₁ ≤ checkTaggedMinorCost hn₂ hm₂ gn₂ gm₂ len₂ := by
   unfold checkTaggedMinorCost parseMinorBranchesCost checkMinorConnectivityCost
   have ha : (hn₁ + 1) * (14 * gn₁ + 180) ≤ (hn₂ + 1) * (14 * gn₂ + 180) :=
-    Nat.mul_le_mul (by omega) (by omega)
+    Nat.mul_le_mul (by wr_omega) (by wr_omega)
   have hb : (110 * gm₁ + 220) * gn₁ ≤ (110 * gm₂ + 220) * gn₂ :=
-    Nat.mul_le_mul (by omega) h3
-  omega
+    Nat.mul_le_mul (by wr_omega) h3
+  wr_omega
 
 theorem checkMinorCand_meets {w : ℕ} {p : Program} {f checkMinor : ℕ}
     (hp : p.procs[f]? = some (checkMinorCand checkMinor))
@@ -145,7 +145,7 @@ theorem checkMinorCand_meets {w : ℕ} {p : Program} {f checkMinor : ℕ}
   sep_step
   · -- `minorWordBound d.H.size d.G.size < ws.length`: cannot be a dedup minor model.
     have hno : ¬ IsDedupTaggedMinor d.H d.G ws := fun h => by
-      have := isDedupTaggedMinor_length_le h; omega
+      have := isDedupTaggedMinor_length_le h; wr_omega
     sep_apply (show Assn.list info [d.hPtr, d.gPtr, d.scratch, minorWordBound d.H.size d.G.size] *
         Assn.list d.hPtr d.H.encode * Assn.list d.gPtr d.G.encode * Assn.block d.scratch (2 * d.G.n) ≤
         minorCandFrame d info by unfold minorCandFrame; sep_entail)
@@ -154,10 +154,10 @@ theorem checkMinorCand_meets {w : ℕ} {p : Program} {f checkMinor : ℕ}
     have hcost_le : checkTaggedMinorCost d.H.n d.H.m d.G.n d.G.m ws.length ≤
         checkTaggedMinorCost d.H.size d.H.size d.G.size d.G.size (minorWordBound d.H.size d.G.size) :=
       checkTaggedMinorCost_mono (by simp [Graph.size]) (by simp [Graph.size])
-        (by simp [Graph.size]) (by simp [Graph.size]) (by omega)
+        (by simp [Graph.size]) (by simp [Graph.size]) (by wr_omega)
     sep_step from (d.H, d.G, ws)
     have hres_bit : res = 0 ∨ res = 1 := by assumption
-    have hres_le : res ≤ 1 := by rcases hres_bit with rfl | rfl <;> omega
+    have hres_le : res ≤ 1 := by rcases hres_bit with rfl | rfl <;> wr_omega
     sep_apply (show Assn.list info [d.hPtr, d.gPtr, d.scratch, minorWordBound d.H.size d.G.size] *
         Assn.list d.hPtr d.H.encode * Assn.list d.gPtr d.G.encode * Assn.block d.scratch (2 * d.G.n) ≤
         minorCandFrame d info by unfold minorCandFrame; sep_entail)
@@ -222,21 +222,21 @@ theorem hasMinorSearch_meets {w : ℕ} {p : Program} {f scanFirst : ℕ}
     Meets w p f (hasMinorSearchSpec w) := by
   sep_enter ⟨H, G⟩ with hH hG hw3 hhPtr hgPtr hwork
   unfold hasMinorSearchTime
-  have hHenc : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-  have hGenc : 2 ≤ G.encode.length := by rw [graph_encode_length]; omega
-  have hH0 : H.encode[0]'(by omega) = H.n := rfl
-  have hH1 : H.encode[1]'(by omega) = H.m := rfl
-  have hG0 : G.encode[0]'(by omega) = G.n := rfl
-  have hG1 : G.encode[1]'(by omega) = G.m := rfl
-  have hHn_lt : H.n < 2 ^ w := by unfold hasMinorSearchSpace Graph.size at hwork; omega
+  have hHenc : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+  have hGenc : 2 ≤ G.encode.length := by rw [graph_encode_length]; wr_omega
+  have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
+  have hH1 : H.encode[1]'(by wr_omega) = H.m := rfl
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := rfl
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := rfl
+  have hHn_lt : H.n < 2 ^ w := by unfold hasMinorSearchSpace Graph.size at hwork; wr_omega
   have hlim_eq : H.n + H.m + (H.n + H.m) + (G.n + G.m) + (G.n + G.m) + 3 =
-      minorWordBound H.size G.size := by unfold minorWordBound Graph.size; omega
+      minorWordBound H.size G.size := by unfold minorWordBound Graph.size; wr_omega
   have hbase_eq : H.n + H.m + (G.n + G.m) + 2 = minorDigitBase H.size G.size := by
-    unfold minorDigitBase Graph.size; omega
+    unfold minorDigitBase Graph.size; wr_omega
   have hsp_split : hasMinorSearchSpace H.size G.size =
       4 + (2 * G.n + (minorWordBound H.size G.size +
         (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + minorWordBound H.size G.size)))) := by
-    unfold hasMinorSearchSpace minorWordBound Graph.size; omega
+    unfold hasMinorSearchSpace minorWordBound Graph.size; wr_omega
   sep_apply (congrArg (Assn.block work) hsp_split)
   sep_apply Assn.block_add work 4 _
   sep_apply Assn.block_add (work + 4) (2 * G.n) _
@@ -255,16 +255,16 @@ theorem hasMinorSearch_meets {w : ℕ} {p : Program} {f scanFirst : ℕ}
   iterate 10 sep_step
   let d : MinorCandData w := {
     H := H, G := G, hPtr := hPtr, gPtr := gPtr, scratch := work + 4
-    hH := hH, hG := hG, hw2 := by omega, hHn := hHn_lt
+    hH := hH, hG := hG, hw2 := by wr_omega, hHn := hHn_lt
     hhPtr := hhPtr, hgPtr := hgPtr
-    hscr := by unfold hasMinorSearchSpace Graph.size at hwork; omega
+    hscr := by unfold hasMinorSearchSpace Graph.size at hwork; wr_omega
   }
-  have hinfo_fit : work + 4 < 2 ^ w := by unfold hasMinorSearchSpace at hwork; omega
+  have hinfo_fit : work + 4 < 2 ^ w := by unfold hasMinorSearchSpace at hwork; wr_omega
   have hlim' : lim = minorWordBound H.size G.size := by
-    unfold minorWordBound Graph.size; omega
+    unfold minorWordBound Graph.size; wr_omega
   have hbase' : base = minorDigitBase H.size G.size := by
-    unfold minorDigitBase Graph.size; omega
-  have hbuf' : buf = work + 4 + 2 * G.n := by omega
+    unfold minorDigitBase Graph.size; wr_omega
+  have hbuf' : buf = work + 4 + 2 * G.n := by wr_omega
   sep_apply (show (work ↦ hPtr) * (work + 1 ↦ gPtr) * (work + 2 ↦ work + 4) *
       (work + 3 ↦ lim) =
       Assn.list work [d.hPtr, d.gPtr, d.scratch, minorWordBound d.H.size d.G.size] by
@@ -278,8 +278,8 @@ theorem hasMinorSearch_meets {w : ℕ} {p : Program} {f scanFirst : ℕ}
   rw [hlim', hbase', hbuf']
   have hbuf_fit : work + 4 + 2 * G.n + minorWordBound H.size G.size + 1 < 2 ^ w := by
     unfold hasMinorSearchSpace Graph.size at hwork
-    unfold minorWordBound Graph.size; omega
-  have hbase_pos : 0 < minorDigitBase H.size G.size := by unfold minorDigitBase; omega
+    unfold minorWordBound Graph.size; wr_omega
+  have hbase_pos : 0 < minorDigitBase H.size G.size := by unfold minorDigitBase; wr_omega
   sep_step from (d, work, minorWordBound H.size G.size, minorDigitBase H.size G.size)
   sep_apply (show minorCandFrame d work =
       ⌜work + 4 < 2 ^ w⌝ *
@@ -310,16 +310,16 @@ theorem hasMinorSearch_meets {w : ℕ} {p : Program} {f scanFirst : ℕ}
       Assn.block (work + 4 + 2 * G.n + ws.length)
         (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + ws.length)) := by
     have haddr : work + 4 + 2 * G.n + ws.length + (minorWordBound H.size G.size - ws.length) =
-        work + 4 + 2 * G.n + minorWordBound H.size G.size := by omega
+        work + 4 + 2 * G.n + minorWordBound H.size G.size := by wr_omega
     have hsum : (minorWordBound H.size G.size - ws.length) +
         (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + minorWordBound H.size G.size)) =
         hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + ws.length) := by
-      unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+      unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
     rw [← haddr, ← Assn.block_add, hsum]
   sep_apply hpre_blk
   sep_apply htail_blk
   sep_run
-  dsimp only [d]; omega
+  dsimp only [d]; wr_omega
 
 /-! ## Procedure 2: `writeK5`, `writeK33`, and `smallPlanarTest` -/
 
@@ -398,7 +398,7 @@ theorem writeK5_meets {w : ℕ} {p : Program} {f : ℕ}
     simp [Assn.list_cons, mul_assoc])
   simp only [List.prod_cons, List.prod_nil, Assn.block_zero, mul_one]
   rw [mul_comm]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 /-- Write `(completeBipartite 3 3).encode` (20 words) into `dst[0..19]`. -/
 wram_def writeK33 (dst) {
@@ -439,7 +439,7 @@ theorem writeK33_meets {w : ℕ} {p : Program} {f : ℕ}
     simp [Assn.list_cons, mul_assoc])
   simp only [List.prod_cons, List.prod_nil, Assn.block_zero, mul_one]
   rw [mul_comm]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 /-- Workspace size (in words) required by `smallPlanarTest`. -/
 def smallPlanarTestSpace (hs : ℕ) : ℕ :=
@@ -484,9 +484,9 @@ private theorem block_rejoin_search (work n sp : ℕ) (ws : List ℕ) (h : n + w
   have h1 : Assn.list (work + n) ws ≤ Assn.block (work + n) ws.length := Assn.list_le_block rfl
   have h2 : Assn.block (work + n) ws.length * Assn.block (work + n + ws.length) (sp - (n + ws.length)) =
       Assn.block (work + n) (sp - n) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have h3 : Assn.block work n * Assn.block (work + n) (sp - n) = Assn.block work sp := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   calc Assn.block work n * Assn.list (work + n) ws * Assn.block (work + n + ws.length) (sp - (n + ws.length))
       ≤ Assn.block work n * Assn.block (work + n) ws.length *
           Assn.block (work + n + ws.length) (sp - (n + ws.length)) :=
@@ -512,7 +512,7 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
   have hk5_sz : (completeGraph 5).size = 15 := completeGraph5_size
   have hk5_s : (completeGraph 5).IsSimple := completeGraph5_isSimple
   have hk5_fit : work + 22 + hasMinorSearchSpace (completeGraph 5).size H.size + 1 < 2 ^ w := by
-    rw [hk5_sz]; omega
+    rw [hk5_sz]; wr_omega
   sep_apply (show Assn.block (work + 22) (hasMinorSearchSpace 15 H.size) =
       Assn.block (work + 22) (hasMinorSearchSpace (completeGraph 5).size H.size) by rw [hk5_sz])
   sep_step from (completeGraph 5, H)
@@ -523,7 +523,7 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
     rw [hk5_sz]
     have hle : 4 + 2 * H.n + ws.length ≤ hasMinorSearchSpace 15 H.size := by
       rw [hk5_sz] at *
-      unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+      unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
     simpa only [Nat.add_assoc] using block_rejoin_search (work + 22) (4 + 2 * H.n)
       (hasMinorSearchSpace 15 H.size) ws hle
   sep_apply hre5
@@ -539,7 +539,7 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
     have hk33_sz : (completeBipartite 3 3).size = 15 := completeBipartite33_size
     have hk33_s : (completeBipartite 3 3).IsSimple := completeBipartite33_isSimple
     have hk33_fit : work + 22 + hasMinorSearchSpace (completeBipartite 3 3).size H.size + 1 < 2 ^ w := by
-      rw [hk33_sz]; omega
+      rw [hk33_sz]; wr_omega
     sep_apply (show Assn.block (work + 22) (hasMinorSearchSpace 15 H.size) =
         Assn.block (work + 22) (hasMinorSearchSpace (completeBipartite 3 3).size H.size) by rw [hk33_sz])
     sep_step from (completeBipartite 3 3, H)
@@ -551,7 +551,7 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
       rw [hk33_sz]
       have hle : 4 + 2 * H.n + ws_1.length ≤ hasMinorSearchSpace 15 H.size := by
         rw [hk33_sz] at *
-        unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+        unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
       simpa only [Nat.add_assoc] using block_rejoin_search (work + 22) (4 + 2 * H.n)
         (hasMinorSearchSpace 15 H.size) ws_1 hle
     sep_apply hre33
@@ -566,13 +566,13 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
       have hno33 : ¬ (completeBipartite 3 3).HasMinor H := hr33_iff.mp hcond_1
       have hplan : H.EmbedsIn 2 True := (planar_iff_no_k5_k33 hH).mpr ⟨hno5, hno33⟩
       sep_run
-      rw [hk5_sz, hk33_sz]; omega
+      rw [hk5_sz, hk33_sz]; wr_omega
     · -- `r33 ≠ 0`: has `K_{3,3}`-minor → non-planar!
       have hhas33 : (completeBipartite 3 3).HasMinor H := by
         by_contra hno33; exact hcond_1 (hr33_iff.mpr hno33)
       have hnonplan : ¬ H.EmbedsIn 2 True := fun hp => ((planar_iff_no_k5_k33 hH).mp hp).2 hhas33
       sep_run
-      rw [hk5_sz, hk33_sz]; omega
+      rw [hk5_sz, hk33_sz]; wr_omega
   · -- `r5 ≠ 0`: has `K_5`-minor → non-planar!
     have hhas5 : (completeGraph 5).HasMinor H := by
       by_contra hno5; exact hcond (hr5_iff.mpr hno5)
@@ -581,7 +581,7 @@ theorem smallPlanarTest_meets {w : ℕ} {p : Program} {f wK5 wK33 hMinor : ℕ}
         Assn.block work (smallPlanarTestSpace H.size) by
       rw [← Assn.block_add]; rfl)
     sep_run
-    rw [hk5_sz]; omega
+    rw [hk5_sz]; wr_omega
 
 /-! ## Procedure 3: `writeTrivialDecomp` and `smallMinorFallback` -/
 
@@ -613,12 +613,12 @@ theorem writeTrivialDecomp_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some writeTrivialDecomp) :
     Meets w p f (writeTrivialDecompSpec w) := by
   sep_enter G with hw6 hgPtr hdst
-  have hGenc : 1 ≤ G.encode.length := by rw [graph_encode_length]; omega
-  have hG0 : G.encode[0]'(by omega) = G.n := rfl
+  have hGenc : 1 ≤ G.encode.length := by rw [graph_encode_length]; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := rfl
   sep_step; rw [hG0] at hgn; subst hgn
   have hblk : Assn.block dst (G.n + 6) =
       Assn.block dst 3 * Assn.block (dst + 3) G.n * Assn.block (dst + 3 + G.n) 3 := by
-    rw [show G.n + 6 = 3 + G.n + 3 by omega, Assn.block_add, Assn.block_add, ← Nat.add_assoc]
+    rw [show G.n + 6 = 3 + G.n + 3 by wr_omega, Assn.block_add, Assn.block_add, ← Nat.add_assoc]
   sep_apply hblk
   sep_apply (show Assn.block dst 3 = ⨆ a : List ℕ, ⌜a.length = 3⌝ * Assn.list dst a from rfl)
   obtain ⟨a0, a1, a2, rfl⟩ : ∃ a0 a1 a2, a = [a0, a1, a2] := by
@@ -642,8 +642,8 @@ theorem writeTrivialDecomp_meets {w : ℕ} {p : Program} {f : ℕ}
        (dst + 3 + G.n ↦ b0), (dst + 3 + G.n + 1 ↦ b1), (dst + 3 + G.n + 2 ↦ b2)]⟩)
   · sep_run
     rw [List.range_succ]
-    have hdrop : mid.drop i = mid[i]'(by omega) :: mid.drop (i + 1) :=
-      List.drop_eq_getElem_cons (by omega)
+    have hdrop : mid.drop i = mid[i]'(by wr_omega) :: mid.drop (i + 1) :=
+      List.drop_eq_getElem_cons (by wr_omega)
     rw [hdrop, List.set_append_right _ _ (by simp), List.length_range, Nat.sub_self,
       List.set_cons_zero, List.append_assoc, List.singleton_append]
   · iterate 3 sep_step
@@ -651,7 +651,7 @@ theorem writeTrivialDecomp_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list (dst + 3) (List.range G.n ++ mid.drop G.n) *
         (dst + 3 + G.n ↦ 0) * (dst + 3 + G.n + 1 ↦ 1) * (dst + 3 + G.n + 2 ↦ 0) =
         Assn.list dst (1 :: (trivialDecomp G).encode) := by
-      rw [trivialDecomp_tagged_encode, List.drop_eq_nil_of_le (by omega), List.append_nil]
+      rw [trivialDecomp_tagged_encode, List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
       simp [Assn.list_append, Assn.list_cons, mul_assoc]
     sep_apply hcomb
     sep_run
@@ -732,7 +732,7 @@ theorem smallMinorFallback_meets {w : ℕ} {p : Program} {f hMinor wTriv : ℕ}
           (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + ws.length)) ≤
         Assn.block (h + 2) (hasMinorSearchSpace H.size G.size) := by
       have hle : 4 + 2 * G.n + ws.length ≤ hasMinorSearchSpace H.size G.size := by
-        unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+        unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
       simpa only [Nat.add_assoc] using block_rejoin_search (h + 2) (4 + 2 * G.n)
         (hasMinorSearchSpace H.size G.size) ws hle
     sep_apply hre
@@ -740,9 +740,9 @@ theorem smallMinorFallback_meets {w : ℕ} {p : Program} {f hMinor wTriv : ℕ}
         Assn.block (h + 2 + hasMinorSearchSpace H.size G.size) (G.size + 6) =
         Assn.block (h + 2) (G.n + 6) * Assn.block (h + 2 + (G.n + 6)) (sp - (2 + (G.n + 6))) by
       rw [← Assn.block_add, ← Assn.block_add]
-      congr 1; unfold sp smallMinorFallbackSpace hasMinorSearchSpace Graph.size; omega)
+      congr 1; unfold sp smallMinorFallbackSpace hasMinorSearchSpace Graph.size; wr_omega)
     have htriv_le : h + 2 + (G.n + 6) ≤ h + smallMinorFallbackSpace H.size G.size := by
-      unfold smallMinorFallbackSpace hasMinorSearchSpace Graph.size; omega
+      unfold smallMinorFallbackSpace hasMinorSearchSpace Graph.size; wr_omega
     have hgn_le_gsz : G.n ≤ G.size := Nat.le_add_right _ _
     sep_step from G
     iterate 2 sep_step
@@ -750,9 +750,9 @@ theorem smallMinorFallback_meets {w : ℕ} {p : Program} {f hMinor wTriv : ℕ}
       trivialDecomp_valid hG hno hβ
     have hlen_triv : (1 :: (trivialDecomp G).encode).length = G.n + 6 :=
       trivialDecomp_tagged_encode_length G
-    have hrem_eq : h + 2 + (G.n + 6) = h + 2 + (1 :: (trivialDecomp G).encode).length := by omega
+    have hrem_eq : h + 2 + (G.n + 6) = h + 2 + (1 :: (trivialDecomp G).encode).length := by wr_omega
     have hrem_len : sp - (2 + (G.n + 6)) = h + sp - (h + 2 + (1 :: (trivialDecomp G).encode).length) := by
-      unfold sp smallMinorFallbackSpace hasMinorSearchSpace Graph.size; omega
+      unfold sp smallMinorFallbackSpace hasMinorSearchSpace Graph.size; wr_omega
     rw [hrem_eq, hrem_len, houtLen, ← hlen_triv]
     sep_run
     simp only [Nat.sub_self, Assn.block_zero, one_mul]
@@ -760,26 +760,26 @@ theorem smallMinorFallback_meets {w : ℕ} {p : Program} {f hMinor wTriv : ℕ}
   · -- `r ≠ 0`: found `ws = 0 :: M.encode` at `h + 6 + 2 * G.n`!
     obtain ⟨hr_len, M, hM, hws_eq⟩ := hr_hit hcond
     have hans : IsDecompositionAnswer H G β ws := Or.inl ⟨M, hM.1, hws_eq⟩
-    have hGenc : 1 ≤ G.encode.length := by rw [graph_encode_length]; omega
-    have hG0 : G.encode[0]'(by omega) = G.n := rfl
+    have hGenc : 1 ≤ G.encode.length := by rw [graph_encode_length]; wr_omega
+    have hG0 : G.encode[0]'(by wr_omega) = G.n := rfl
     have hbound_sp : h + 6 + G.n + G.n + ws.length ≤ h + smallMinorFallbackSpace H.size G.size := by
-      unfold smallMinorFallbackSpace hasMinorSearchSpace minorWordBound Graph.size at *; omega
+      unfold smallMinorFallbackSpace hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
     sep_step; rw [hG0] at hgn; subst hgn
     iterate 4 sep_step
-    have hout_addr : h + 6 + G.n + G.n = h + 2 + (4 + 2 * G.n) := by omega
-    have hout_len : r - 1 = ws.length := by omega
+    have hout_addr : h + 6 + G.n + G.n = h + 2 + (4 + 2 * G.n) := by wr_omega
+    have hout_len : r - 1 = ws.length := by wr_omega
     have htail_merge : Assn.block (h + 2 + 4 + 2 * G.n + ws.length)
           (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + ws.length)) *
         Assn.block (h + 2 + hasMinorSearchSpace H.size G.size) (G.size + 6) =
         Assn.block (h + 2 + 4 + 2 * G.n + ws.length)
           (h + sp - (h + 2 + 4 + 2 * G.n + ws.length)) := by
       have hle : 4 + 2 * G.n + ws.length ≤ hasMinorSearchSpace H.size G.size := by
-        unfold hasMinorSearchSpace minorWordBound Graph.size at *; omega
+        unfold hasMinorSearchSpace minorWordBound Graph.size at *; wr_omega
       have ha : h + 2 + 4 + 2 * G.n + ws.length +
           (hasMinorSearchSpace H.size G.size - (4 + 2 * G.n + ws.length)) =
-          h + 2 + hasMinorSearchSpace H.size G.size := by omega
+          h + 2 + hasMinorSearchSpace H.size G.size := by wr_omega
       rw [← ha, ← Assn.block_add]
-      congr 1; unfold sp smallMinorFallbackSpace; omega
+      congr 1; unfold sp smallMinorFallbackSpace; wr_omega
     sep_apply htail_merge
     rw [hout_len]
     sep_run

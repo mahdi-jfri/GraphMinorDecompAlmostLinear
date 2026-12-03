@@ -24,11 +24,11 @@ namespace MinorDecomp
 lemma length_encPairs (ps : List (ℕ × ℕ)) : (encPairs ps).length = ps.length + ps.length + 1 := by
   induction ps with
   | nil => simp [encPairs]
-  | cons p ps ih => simp [encPairs] at ih ⊢; omega
+  | cons p ps ih => simp [encPairs] at ih ⊢; wr_omega
 
 lemma length_encLists (ls : List (List ℕ)) :
     (encLists ls).length = 1 + (ls.flatMap encList).length := by
-  simp [encLists]; omega
+  simp [encLists]; wr_omega
 
 /-- The bags of a tree decomposition of `G'` hold vertices of `G'`. -/
 lemma TreeDecomp.bags_lt {G' : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G') :
@@ -45,7 +45,7 @@ lemma length_encode_uncTD_le (pl : List ℕ) (n : ℕ) (D : TreeDecomp) :
   have h := length_encLists_map_uncBag_le pl n D.bags
   have h2 := length_le_flatMap_encList D.bags
   simp only [TreeDecomp.encode, uncTD, List.length_append, length_encLists, length_encPairs]
-  omega
+  wr_omega
 
 private lemma uc_split4 (W n' : ℕ) :
     Assn.list W (List.replicate (n' + n' + n' + 1) 0) =
@@ -172,18 +172,18 @@ theorem ucTD_meets {w : ℕ} {p : Program} {f inv bgs cp fl : ℕ}
   subst he
   subst hq
   rw [hpl]
-  set B' := encLists (x.D.bags.map (uncBag x.pl x.G.n)) with hB'
+  wr_set B' := encLists (x.D.bags.map (uncBag x.pl x.G.n)) with hB'
   have hB'l : B'.length + (encPairs x.D.treeEdges).length ≤ x.L := by
     have := length_encode_uncTD_le x.pl x.G.n x.D
     simp only [TreeDecomp.encode, uncTD, List.length_append] at this
-    rw [hB']; omega
+    rw [hB']; wr_omega
   sep_apply (show Assn.list ob (B' ++ List.replicate (x.L - B'.length) 0) =
       Assn.list ob B' * Assn.list (ob + B'.length)
         (List.replicate (encPairs x.D.treeEdges).length 0) *
         Assn.list (ob + B'.length + (encPairs x.D.treeEdges).length)
           (List.replicate (x.L - B'.length - (encPairs x.D.treeEdges).length) 0) by
     rw [show x.L - B'.length = (encPairs x.D.treeEdges).length +
-        (x.L - B'.length - (encPairs x.D.treeEdges).length) by omega, List.replicate_add,
+        (x.L - B'.length - (encPairs x.D.treeEdges).length) by wr_omega, List.replicate_add,
       Assn.list_append, Assn.list_append, List.length_replicate, mul_assoc,
       Nat.add_sub_cancel_left])
   sep_apply Assn.list_append dd (encLists x.D.bags) (encPairs x.D.treeEdges)
@@ -196,7 +196,7 @@ theorem ucTD_meets {w : ℕ} {p : Program} {f inv bgs cp fl : ℕ}
   sep_apply hj4
   have hWl : (ucCnt x.pl x.G'.n x.G.n ++ ucF1 x.pl x.G'.n x.G.n ++ ucF2 x.pl x.G'.n x.G.n ++
       [(encLists x.D.bags).length]).length = x.G'.n + x.G'.n + x.G'.n + 1 := by
-    simp [length_ucCnt, length_ucF1, length_ucF2]; omega
+    simp [length_ucCnt, length_ucF1, length_ucF2]; wr_omega
   sep_step from ((ucCnt x.pl x.G'.n x.G.n ++ ucF1 x.pl x.G'.n x.G.n ++ ucF2 x.pl x.G'.n x.G.n ++
     [(encLists x.D.bags).length], 0) : List ℕ × ℕ)
   rw [hWl]
@@ -219,7 +219,7 @@ theorem ucTD_meets {w : ℕ} {p : Program} {f inv bgs cp fl : ℕ}
     | exact hlift.1
     | exact hlift.2.1
     | exact hlift.2.2
-    | (unfold ucTDCost; push_cast; omega)
+    | (unfold ucTDCost; push_cast; wr_omega)
 
 /-- The procedures of Lemma 5.7. -/
 def ucMod : WordRAM.Module String :=

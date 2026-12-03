@@ -101,7 +101,7 @@ theorem SuperbranchDecomp.expandTorso_isTriWellLinked_of_mem {V E : Type*}
           · exact Or.inl hsp
           · exact Or.inr (Or.inl hsp)
           · exact Or.inr (Or.inr hsp)
-        omega
+        wr_omega
       have hX_eq : ∀ X : Finset E, X ∈ ({X₁, X₂, X₃} : Finset (Finset E)) →
           X ⊆ 𝒯.expandTorso t C →
           ∃ D ⊆ C, X = 𝒯.expandTorso t D := by
@@ -168,12 +168,12 @@ theorem SuperbranchDecomp.expandTorso_isTriWellLinked_of_mem {V E : Type*}
       have htri := ((𝒯.torso t).isTriWellLinked_iff_union C).mp hCtwl D₁' D₂ D₃ hDU
       rw [𝒯.lam_torso ht hC, 𝒯.lam_torso ht (hD₁'.trans hC), 𝒯.lam_torso ht (hD₂.trans hC),
         𝒯.lam_torso ht (hD₃.trans hC), ← hX₁', ← hX₂, ← hX₃] at htri
-      omega
+      wr_omega
     · -- Pick a split `u ∈ C`, set `A = 𝒯.edgeSide u t`, and uncross `(X₁, X₂, X₃)` against `A`.
-      have hpos : 0 < splitCnt X₁ X₂ X₃ := by omega
+      have hpos : 0 < splitCnt X₁ X₂ X₃ := by wr_omega
       obtain ⟨u, huF⟩ := card_pos.mp hpos
       have huC : u ∈ C := (mem_filter.mp huF).1
-      set A := 𝒯.edgeSide u t
+      wr_set A := 𝒯.edgeSide u t
       have hAG : A ⊆ G.edges := 𝒯.edgeSide_subset u t
       have hAC : A ⊆ 𝒯.expandTorso t C := fun e he => by
         rw [hexp_eq]; exact mem_biUnion.mpr ⟨u, huC, he⟩
@@ -210,10 +210,10 @@ theorem SuperbranchDecomp.expandTorso_isTriWellLinked_of_mem {V E : Type*}
               exact ⟨by by_contra h; exact hnot (Or.inr ⟨heG, h⟩), ⟨heG, fun h => hnot (Or.inl h)⟩⟩
             · rintro ⟨heA, ⟨heG, heX⟩⟩
               exact ⟨heG, fun h => h.elim heX (fun ⟨_, hn⟩ => hn heA)⟩
-          omega
+          wr_omega
         · have hsub := G.lam_submodular A X
           rw [Finset.union_comm] at hsub
-          omega
+          wr_omega
       have hupd_sub : ∀ X, X ⊆ 𝒯.expandTorso t C → upd X ⊆ 𝒯.expandTorso t C := by
         intro X hXC
         dsimp only [upd]
@@ -568,7 +568,7 @@ theorem isSplitState_preserves_dtwl_lt {G : HGraph ℕ ℕ} {S S' : SBDState} {t
   have hC_nbrs_lt : (hVA.valid.toSBD.torso tN).lam C_nbrs < k := by
     have hlam := hφ.lam_eq hCsub
     change (hVA.valid.toSBD.torso tN).lam C_nbrs = (S.torsoHGraph t).lam C.toFinset at hlam
-    omega
+    wr_omega
   have hC_nbrs_dtwl : (hVA.valid.toSBD.torso tN).IsDoublyTriWellLinked C_nbrs :=
     (hφ.isDoublyTriWellLinked_iff hCsub).mpr hC_dtwl
   -- Every neighbor `u` of `tN` has `G.IsTriWellLinked (edgeSide u tN)`:
@@ -581,7 +581,7 @@ theorem isSplitState_preserves_dtwl_lt {G : HGraph ℕ ℕ} {S S' : SBDState} {t
     · exact (hseps u tN hadj.symm hdeg ht_deg).2.1
     · -- `u` is a leaf, so `edgeSide u tN` is a singleton `{e}` (trivially tri-well-linked!).
       have hlf : hVA.valid.toSBD.tree.degree u ≤ 1 := by
-        change S.activeTree.degree u ≤ 1; omega
+        change S.activeTree.degree u ≤ 1; wr_omega
       rw [hVA.valid.toSBD.edgeSide_leaf hlf hadj.symm]
       intro B₁ B₂ B₃ hU _ _ _
       have he_in : hVA.valid.toSBD.leafVal u hlf ∈ B₁ ∪ B₂ ∪ B₃ := hU.symm ▸ mem_singleton_self _
@@ -700,12 +700,12 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
     have hlt : x.1.1 < St.nodeNext := hVt.active_lt x.1.1 x.1.2.1 x.1.2.2
     have hl0 : St.nIsLeaf.getD x.1.1 0 = 0 := by
       have h01 := (hVt.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h => by
-        have := (hVt.leaf_flag x.1).1.mp h; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag x.1).1.mp h; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hnm := hR.node_new x.1.1 hlt x.1.2.2 hl0
     have hclt := countIntNodes_lt_of_int St hlt ⟨x.1.2.2, hl0⟩
     ⟨nodeMap.getD x.1.1 0,
-     lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; omega) hR.structV.nodeNext_le,
+     lt_of_lt_of_le (by rw [hnm.1, hR.nodeNext_eq]; wr_omega) hR.structV.nodeNext_le,
      by rw [hnm.1]; exact hnm.2.1⟩
   have hphi_fwd := replacedValid_phi_fwd hVA ht_cap ht_act ht_deg hVAt hR
   let φ_to : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1} → {u : S.ActiveNode // S.activeTree.Adj tNode u} :=
@@ -771,7 +771,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
     intro z hz
     rcases hRepG.cover z with ⟨w, rfl⟩ | ⟨x, rfl⟩
     · exact ⟨w, rfl⟩
-    · rw [hdeg_inr x] at hz; have := x.2; omega
+    · rw [hdeg_inr x] at hz; have := x.2; wr_omega
   have hphi_nbr : ∀ ℓ : {ℓ : St.ActiveNode // St.activeTree.degree ℓ ≤ 1},
       (φ ℓ).1 = arenaEdgeNbr hV tNode ht_deg (St.nLeafEdge.getD ℓ.1.1 0) := by
     intro ℓ
@@ -799,7 +799,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             rw [h] at hwlf
             have hlt : S.activeTree.degree tNode ≤ 1 := by convert hwlf
             have hge : 2 ≤ S.activeTree.degree tNode := ht_deg
-            omega
+            wr_omega
           exact ⟨inl ⟨w, hwne⟩,
             ⟨(hRepG.mem_treeBranch_ext hV.isTree hisTree' hadjS.symm ⟨w, hwne⟩).mpr hwb,
              (hleaf_inl ⟨w, hwne⟩).mpr hwlf⟩, (hleaf_edge_inl ⟨w, hwne⟩).trans hwe⟩
@@ -821,7 +821,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             rw [h] at hwlf
             have hlt : S.activeTree.degree tNode ≤ 1 := by convert hwlf
             have hge : 2 ≤ S.activeTree.degree tNode := ht_deg
-            omega
+            wr_omega
           exact ⟨inl ⟨w, hwne⟩,
             ⟨(hRepG.mem_treeBranch_rewire hV.isTree hisTree' hu1t hx2l ⟨w, hwne⟩).mpr hwb,
              (hleaf_inl ⟨w, hwne⟩).mpr hwlf⟩, (hleaf_edge_inl ⟨w, hwne⟩).trans hwe⟩
@@ -843,7 +843,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             rw [h] at hwlf
             have hlt : S.activeTree.degree tNode ≤ 1 := by convert hwlf
             have hge : 2 ≤ S.activeTree.degree tNode := ht_deg
-            omega
+            wr_omega
           exact ⟨inl ⟨w, hwne⟩,
             ⟨(hRepG.mem_treeBranch_rewire hV.isTree hisTree' hu2t hx1l ⟨w, hwne⟩).mpr hwb,
              (hleaf_inl ⟨w, hwne⟩).mpr hwlf⟩, (hleaf_edge_inl ⟨w, hwne⟩).trans hwe⟩
@@ -905,7 +905,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             rw [h] at hwlf
             have hlt : S.activeTree.degree tNode ≤ 1 := by convert hwlf
             have hge : 2 ≤ S.activeTree.degree tNode := ht_deg
-            omega
+            wr_omega
           refine ⟨inl ⟨w, hwne⟩, ⟨?_, (hleaf_inl ⟨w, hwne⟩).mpr hwlf⟩, (hleaf_edge_inl ⟨w, hwne⟩).trans hwe⟩
           exact (hRepG.mem_treeBranch_int hV.isTree hVt.isTree hisTree' hadjSt.symm (u := ⟨u, hu_ne⟩) htu hwb).mpr
             (hφ_symm ▸ hℓb)
@@ -916,7 +916,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
         have hlam' : (S.torsoHGraph t).lam D_arena = (hV.toSBD.torso tNode).lam D_nbrs := by
           convert hlam using 2
         have hSt_lt' : (S.torsoHGraph t).lam D_arena < k := hSt_lt
-        omega
+        wr_omega
       have hD_nbrs_dwl : (hV.toSBD.torso tNode).IsDoublyWellLinked D_nbrs := by
         have hwl1 : (hV.toSBD.torso tNode).IsWellLinked D_nbrs := by
           have h := (hφt.isWellLinked_iff hD_sub).mpr hSt_dwl.1
@@ -942,9 +942,9 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
         · have hdegS : 2 ≤ S.activeTree.degree u := by
             have heq : S.activeTree.degree u = hV.toSBD.tree.degree u := by
               unfold SimpleGraph.degree; congr 1
-            omega
+            wr_omega
           exact (hsepsS u tNode hadj.symm hdegS ht_deg).2.1
-        · have hlf : hV.toSBD.tree.degree u ≤ 1 := by omega
+        · have hlf : hV.toSBD.tree.degree u ≤ 1 := by wr_omega
           rw [hV.toSBD.edgeSide_leaf hlf hadj.symm]
           intro B₁ B₂ hU _
           have hm : hV.toSBD.leafVal u hlf ∈ B₁ ∪ B₂ := hU.symm ▸ mem_singleton_self _
@@ -1058,11 +1058,11 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
       have hltX := hVt.active_lt _ x.1.2.1 x.1.2.2
       have hlX : St.nIsLeaf.getD x.1.1 0 = 0 := by
         have h01 := (hVt.leaf_flag x.1).2; have hne1 : St.nIsLeaf.getD x.1.1 0 ≠ 1 := fun h' => by
-          have := (hVt.leaf_flag x.1).1.mp h'; omega
-        rcases h01 with h' | h' <;> omega
+          have := (hVt.leaf_flag x.1).1.mp h'; wr_omega
+        rcases h01 with h' | h' <;> wr_omega
       obtain ⟨slots, hdllX, hiffX⟩ := hR.new_dll x.1.1 hltX x.1.2.2 hlX
       have hhe_eq : S'.nodeHalfEdges (inr x).1 = slots :=
-        (validSLL_eq_slotWalk' (hdllX.toValidSLL.mono_cap (by have := hR.structV.teNext_le; omega)) (le_refl _)).symm
+        (validSLL_eq_slotWalk' (hdllX.toValidSLL.mono_cap (by have := hR.structV.teNext_le; wr_omega)) (le_refl _)).symm
       have hdllSt := hVt.node_dll x.1.1 x.1.2.1 x.1.2.2
       -- Map each half-edge `hSt ∈ St.nodeHalfEdges x.1.1` to the corresponding half-edge in `S'.nodeHalfEdges (inr x).1`.
       have hhalf_fwd : ∀ hSt ∈ St.nodeHalfEdges x.1.1,
@@ -1085,7 +1085,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             refine ⟨2 * (S.teNext + countIntEdges St (St.hEdge.getD hSt 0)) + 1,
               by rw [hhe_eq, hiffX]; exact Or.inl ⟨_, hact.1.1.2.1, hint, Or.inr ⟨hx1, rfl⟩⟩, ?_⟩
             rw [htn.2.2.2.2.2.2.2.2.2.2.2.2.1, htn.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2, ← c]
-        · set l := St.hNode.getD (St.hOpp.getD hSt 0) 0
+        · wr_set l := St.hNode.getD (St.hOpp.getD hSt 0) 0
           have hl_info : isLeafNode St l := by
             rcases hact.1.2 with c | c
             · have hx0 : St.hNode.getD (2 * St.hEdge.getD hSt 0) 0 = x.1.1 :=
@@ -1096,7 +1096,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
               dsimp only at h01
               have hne0 : St.nIsLeaf.getD l 0 ≠ 0 := fun h0 =>
                 hint ⟨hact.1.1.1, hact.1.1.2.1, hact.1.1.2.2, hx0 ▸ hlX, hl1 ▸ h0⟩
-              exact ⟨hl1 ▸ hv.2.2.1, hl1 ▸ hv.2.2.2.1, by rcases h01 with h | h <;> omega⟩
+              exact ⟨hl1 ▸ hv.2.2.1, hl1 ▸ hv.2.2.2.1, by rcases h01 with h | h <;> wr_omega⟩
             · have hx1 : St.hNode.getD (2 * St.hEdge.getD hSt 0 + 1) 0 = x.1.1 :=
                 (congrArg (fun k => St.hNode.getD k 0) c).symm.trans hact.2
               have hl0 : l = St.hNode.getD (2 * St.hEdge.getD hSt 0) 0 := by
@@ -1105,7 +1105,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
               dsimp only at h01
               have hne0 : St.nIsLeaf.getD l 0 ≠ 0 := fun h0 =>
                 hint ⟨hact.1.1.1, hact.1.1.2.1, hact.1.1.2.2, hl0 ▸ h0, hx1 ▸ hlX⟩
-              exact ⟨hl0 ▸ hv.1, hl0 ▸ hv.2.1, by rcases h01 with h | h <;> omega⟩
+              exact ⟨hl0 ▸ hv.1, hl0 ▸ hv.2.1, by rcases h01 with h | h <;> wr_omega⟩
           have hlopp := leaf_opp_internal hVt hintEx hl_info
           have hopp_eq : St.nEdgeHead.getD l 0 = St.hOpp.getD hSt 0 := by
             have hl_cap : l < St.capN := lt_of_lt_of_le hl_info.1 hVt.nodeNext_le
@@ -1113,7 +1113,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             have hhead_mem : St.nEdgeHead.getD l 0 ∈ St.nodeHalfEdges l := by
               have h1 := hdllL.1.head_eq
               cases hs : St.nodeHalfEdges l with
-              | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; omega
+              | nil => rw [hs] at h1; simp only [List.headD_nil] at h1; have := hlopp.1; wr_omega
               | cons a as => rw [hs] at h1; simp only [List.headD_cons] at h1; rw [h1]; exact List.mem_cons_self ..
             have hopp_mem : St.hOpp.getD hSt 0 ∈ St.nodeHalfEdges l := by
               refine (hdllL.2.2.1 _).mpr ⟨⟨?_, ?_⟩, rfl⟩
@@ -1129,7 +1129,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
               have hpos : 1 ≤ St.activeTree.degree ⟨l, hl_cap, hl_info.2.1⟩ := by
                 rw [← hVt.nDeg_eq_degree ⟨l, hl_cap, hl_info.2.1⟩, ← hdllL.2.1]
                 exact List.length_pos_of_mem hhead_mem
-              omega
+              wr_omega
             cases hs : St.nodeHalfEdges l with
             | nil => rw [hs] at hdegL1; simp at hdegL1
             | cons a as =>
@@ -1148,7 +1148,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
       -- `y` internal => `inr y`, `y` leaf => `inl (φ y)`!
       let mapNbr : St.ActiveNode → S'.ActiveNode := fun y =>
         if hy : 2 ≤ St.activeTree.degree y then inr ⟨y, hy⟩
-        else inl ⟨(φ ⟨y, by omega⟩).1, (φ ⟨y, by omega⟩).2.ne.symm⟩
+        else inl ⟨(φ ⟨y, by wr_omega⟩).1, (φ ⟨y, by wr_omega⟩).2.ne.symm⟩
       have hmapNbr_inj : Set.InjOn mapNbr ((hVt.toSBD.torso x.1).edges : Set hVt.toSBD.ι) := by
         intro y₁ _ y₂ _ heq
         dsimp only [mapNbr] at heq
@@ -1156,9 +1156,9 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
         · have := hRepG.inr_inj heq; exact congrArg Subtype.val this
         · exact (hRepG.disj _ _ heq.symm).elim
         · exact (hRepG.disj _ _ heq).elim
-        · have h1' : (φ ⟨y₁, by omega⟩).1 = (φ ⟨y₂, by omega⟩).1 :=
+        · have h1' : (φ ⟨y₁, by wr_omega⟩).1 = (φ ⟨y₂, by wr_omega⟩).1 :=
             congrArg (fun a : {u : S.ActiveNode // u ≠ tNode} => a.1) (hRepG.inl_inj heq)
-          have h2' : φ ⟨y₁, by omega⟩ = φ ⟨y₂, by omega⟩ := Subtype.ext h1'
+          have h2' : φ ⟨y₁, by wr_omega⟩ = φ ⟨y₂, by wr_omega⟩ := Subtype.ext h1'
           exact congrArg Subtype.val (φ.injective h2')
       have hmapNbr_eq : (hV'.toSBD.torso (inr x)).edges =
           ((hVt.toSBD.torso x.1).edges).image mapNbr := by
@@ -1173,7 +1173,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
             refine ⟨(φ.symm ⟨u.1, hut⟩).1, hlx.symm, ?_⟩
             dsimp only [mapNbr]
             have hnot2 : ¬ 2 ≤ St.activeTree.degree (φ.symm ⟨u.1, hut⟩).1 := by
-              have := (φ.symm ⟨u.1, hut⟩).2; omega
+              have := (φ.symm ⟨u.1, hut⟩).2; wr_omega
             rw [dite_eq_right hnot2]
             congr 1; apply Subtype.ext
             change (φ (φ.symm ⟨u.1, hut⟩)).1 = u.1
@@ -1184,10 +1184,10 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
           dsimp only [mapNbr]
           split_ifs with hy
           · exact (hRepG.adj_int x ⟨y, hy⟩).mpr hxy
-          · refine ((hRepG.adj_cross ⟨(φ ⟨y, by omega⟩).1, (φ ⟨y, by omega⟩).2.ne.symm⟩ x).mpr
-              ⟨(φ ⟨y, by omega⟩).2, ?_⟩).symm
-            have hsym : φ.symm ⟨(φ ⟨y, by omega⟩).1, (φ ⟨y, by omega⟩).2⟩ = ⟨y, by omega⟩ :=
-              φ.symm_apply_apply ⟨y, by omega⟩
+          · refine ((hRepG.adj_cross ⟨(φ ⟨y, by wr_omega⟩).1, (φ ⟨y, by wr_omega⟩).2.ne.symm⟩ x).mpr
+              ⟨(φ ⟨y, by wr_omega⟩).2, ?_⟩).symm
+            have hsym : φ.symm ⟨(φ ⟨y, by wr_omega⟩).1, (φ ⟨y, by wr_omega⟩).2⟩ = ⟨y, by wr_omega⟩ :=
+              φ.symm_apply_apply ⟨y, by wr_omega⟩
             rw [hsym]; exact hxy.symm
       -- Vertex map `fun lv => S.vGlob.getD lv 0` is injective on `(hVt.toSBD.torso x.1).verts`
       -- because `(hVt.toSBD.torso x.1).verts ⊆ (S.torsoHGraph t).verts = S.torsoVertSet t`!
@@ -1216,14 +1216,14 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
         have hv := hVt.te_valid te hte
         have hlY : St.nIsLeaf.getD y.1 0 = 0 := by
           have h01 := (hVt.leaf_flag y).2; have hne1 : St.nIsLeaf.getD y.1 0 ≠ 1 := fun h' => by
-            have := (hVt.leaf_flag y).1.mp h'; omega
-          rcases h01 with h' | h' <;> omega
+            have := (hVt.leaf_flag y).1.mp h'; wr_omega
+          rcases h01 with h' | h' <;> wr_omega
         have hint : isIntTE St te := by
           rcases hor with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · exact ⟨hte.1, hte.2.1, hte.2.2, h1.symm ▸ hlX, h2.symm ▸ hlY⟩
           · exact ⟨hte.1, hte.2.1, hte.2.2, h1.symm ▸ hlY, h2.symm ▸ hlX⟩
         have htn := hR.te_new te hte.2.1 hint
-        set te' := S.teNext + countIntEdges St te
+        wr_set te' := S.teNext + countIntEdges St te
         have hte'_act : S'.isActiveTE te' :=
           ⟨by have := hV.teNext_pos; exact Nat.le_add_right_of_le this,
            by rw [hR.teNext_eq]; exact Nat.add_lt_add_left (countIntEdges_lt St hte.2.1 hint) S.teNext, htn.1⟩
@@ -1289,7 +1289,7 @@ theorem isReplacedState_torsos_and_seps {G : HGraph ℕ ℕ} {S St S' : SBDState
               rw [h] at hwlf
               have hlt : S.activeTree.degree tNode ≤ 1 := by convert hwlf
               have hge : 2 ≤ S.activeTree.degree tNode := ht_deg
-              omega
+              wr_omega
             exact ⟨inl ⟨w, hwne⟩,
               ⟨(hRepG.mem_treeBranch_rewire hV.isTree hisTree' htu (hsym.symm ▸ hxy.symm) ⟨w, hwne⟩).mpr hwb,
                (hleaf_inl ⟨w, hwne⟩).mpr hwlf⟩, (hleaf_edge_inl ⟨w, hwne⟩).trans hwe⟩

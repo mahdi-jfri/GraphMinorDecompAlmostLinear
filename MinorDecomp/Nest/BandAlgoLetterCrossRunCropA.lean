@@ -309,21 +309,21 @@ theorem lcRun_graph_encode_len (G : Graph) : G.encode.length = 2 + 2 * G.m := by
   have h : (G.edges.flatMap fun e => [e.1, e.2]).length = 2 * G.edges.length := by
     induction G.edges with
     | nil => simp
-    | cons a tl ih => simp [ih]; omega
-  rw [h]; omega
+    | cons a tl ih => simp [ih]; wr_omega
+  rw [h]; wr_omega
 
 theorem lcRun_cylParts_len (idx : Lemma107Idx) :
     (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).length =
       9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := by
   unfold cylParts
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn]
-  omega
+  wr_omega
 
 theorem lcRun_cylParts_getD_rayV (idx : Lemma107Idx) {k : ℕ} (hk : k < idx.K) :
     (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD (9 + 2 * idx.s + k) [] =
       (idx.P ⟨k, hk⟩).verts := by
   unfold cylParts
-  set hdr : List (List ℕ) :=
+  wr_set hdr : List (List ℕ) :=
     [[idx.s, idx.K, idx.R.cells.length], idx.S.graph.encode, idx.S.sites, idx.R.encode,
      idx.T.map.encode, [idx.T.outerFlag.1, idx.T.centerFlag.1],
      List.ofFn (fun i => (idx.T.shrunkFace (fun _ => false) i).1),
@@ -336,15 +336,15 @@ theorem lcRun_cylParts_getD_rayV (idx : Lemma107Idx) {k : ℕ} (hk : k < idx.K) 
         List.ofFn (fun i => idx.T.innerMask idx.arcChoice
           (idx.T.fullTrace idx.hR (idx.hN.grounded i) (idx.hN.avoids_center i))) ++
         List.ofFn idx.T.chordWords).length := by
-    simp [hhdr]; omega
+    simp [hhdr]; wr_omega
   rw [List.getD_eq_getElem _ _ hlen]
   simp only [List.append_assoc]
-  rw [List.getElem_append_right (by omega),
-    List.getElem_append_right (by simp [hhdr]; omega),
-    List.getElem_append_right (by simp [hhdr]; omega),
-    List.getElem_append_left (by simp [hhdr]; omega)]
+  rw [List.getElem_append_right (by wr_omega),
+    List.getElem_append_right (by simp [hhdr]; wr_omega),
+    List.getElem_append_right (by simp [hhdr]; wr_omega),
+    List.getElem_append_left (by simp [hhdr]; wr_omega)]
   simp only [List.getElem_ofFn]
-  congr 2; exact Fin.ext (by simp [hhdr]; omega)
+  congr 2; exact Fin.ext (by simp [hhdr]; wr_omega)
 
 theorem lcRun_cylParts_size_bounds (idx : Lemma107Idx) (hf : LcRunCropFacts idx) :
     idx.T.map.F ≤ idx.cylEnc.length ∧
@@ -361,19 +361,19 @@ theorem lcRun_cylParts_size_bounds (idx : Lemma107Idx) (hf : LcRunCropFacts idx)
   have henc : idx.cylEnc = encParts ls := rfl
   rw [henc]
   have hlen_ls : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lcRun_cylParts_len idx
-  have hE_ge_ls : ls.length < (encParts ls).length := by rw [encParts_length]; omega
+  have hE_ge_ls : ls.length < (encParts ls).length := by rw [encParts_length]; wr_omega
   have h1 : idx.S.graph.encode.length ≤ (encParts ls).length :=
-    lcRun_part_len_le_encParts ls (i := 1) (by omega)
+    lcRun_part_len_le_encParts ls (i := 1) (by wr_omega)
   have h3 : idx.R.encode.length ≤ (encParts ls).length :=
-    lcRun_part_len_le_encParts ls (i := 3) (by omega)
+    lcRun_part_len_le_encParts ls (i := 3) (by wr_omega)
   have h4 : idx.T.map.encode.length ≤ (encParts ls).length :=
-    lcRun_part_len_le_encParts ls (i := 4) (by omega)
+    lcRun_part_len_le_encParts ls (i := 4) (by wr_omega)
   have hMenc := glueNodeMap_encode_length idx.T.map
   have hGenc := lcRun_graph_encode_len idx.S.graph
   have hnR := lcRun_n_le_rend idx.hR
   obtain ⟨hpF, hvF, heF, hfm, hnc, _⟩ := lcRun_cells_flat_le_rend idx.R
   have h2r := hf.h2r_le_K
-  omega
+  wr_omega
 
 end
 
@@ -384,7 +384,7 @@ private theorem rend_cells_prefix_encParts (idx : Lemma107Idx) :
   intro ls
   have hlen_ls : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lcRun_cylParts_len idx
   have hdt : ((encParts ls).drop (partStart ls 3)).take idx.R.encode.length = idx.R.encode :=
-    encParts_drop_take ls (i := 3) (by omega)
+    encParts_drop_take ls (i := 3) (by wr_omega)
   have hR_split : idx.R.encode =
       (idx.R.map.encode ++ [idx.R.outer, idx.R.cells.length]) ++
         (idx.R.cells.flatMap Cell.encode ++ [idx.R.center]) := by
@@ -392,13 +392,13 @@ private theorem rend_cells_prefix_encParts (idx : Lemma107Idx) :
     simp only [List.append_assoc, List.cons_append, List.nil_append]
   have hhdr_len : (idx.R.map.encode ++ [idx.R.outer, idx.R.cells.length]).length =
       4 * idx.R.map.F + 3 := by
-    rw [List.length_append, glueNodeMap_encode_length]; simp; omega
+    rw [List.length_append, glueNodeMap_encode_length]; simp; wr_omega
   have hpref_R : idx.R.encode <+: (encParts ls).drop (partStart ls 3) := by
     rw [← hdt]; exact List.take_prefix _ _
   obtain ⟨t, ht⟩ := hpref_R
   refine ⟨[idx.R.center] ++ t, ?_⟩
   rw [← List.drop_drop, ← ht, hR_split, List.append_assoc,
-    List.drop_append_of_le_length (by omega), ← hhdr_len, List.drop_length,
+    List.drop_append_of_le_length (by wr_omega), ← hhdr_len, List.drop_length,
     List.nil_append, List.append_assoc]
 
 /-! ## 4. Verification of `lcRunCropInitMap`, `lcRunCropInitCells`, `lcRunCropInit` -/
@@ -419,10 +419,10 @@ public theorem lcRunCropInitMap_meets {w : ℕ} {p : Program}
     rw [← hls]; exact lcRun_cylParts_len idx
   have hls4 : ls.getD 4 [] = idx.T.map.encode := by rw [← hls]; rfl
   have hle4 : partStart ls 4 + idx.T.map.encode.length ≤ (encParts ls).length := by
-    rw [← hls4]; exact partStart_add_le ls (i := 4) (by omega)
+    rw [← hls4]; exact partStart_add_le ls (i := 4) (by wr_omega)
   have hencL : (encParts ls).length = idx.cylEnc.length := congrArg List.length henc_eq.symm
-  have hpCyl4 : pCyl + partStart ls 4 + idx.T.map.encode.length < 2 ^ w := by omega
-  have hsplit := lcRun_encParts_split1 pCyl ls (i := 4) (by omega)
+  have hpCyl4 : pCyl + partStart ls 4 + idx.T.map.encode.length < 2 ^ w := by wr_omega
+  have hsplit := lcRun_encParts_split1 pCyl ls (i := 4) (by wr_omega)
   rw [hls4, ← henc_eq] at hsplit
   sep_apply hsplit
   sep_step from (idx.T.map, idx.T.map.F)
@@ -431,7 +431,7 @@ public theorem lcRunCropInitMap_meets {w : ℕ} {p : Program}
   sep_step from (idx.T.map, idx.T.map.F, idx.S.graph.n)
   sep_run
   dsimp only [lcUnpackMapCost, rectUnpackPeelTablesCost, lcNodeMaskCost, lcRunCropInitMapCost]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 /-- Verification of `lcRunCropInitCells`. -/
@@ -447,33 +447,33 @@ public theorem lcRunCropInitCells_meets {w : ℕ} {p : Program}
     (hSS : Meets w p selectShrunk ((lcSelectShrunkSpec w).withCost fun x _ => lcSelectShrunkCost x.2)) :
     Meets w p fn ((lcRunCropInitCellsSpec w).withCost fun idx _ => lcRunCropInitCellsCost idx.cylEnc.length) := by
   sep_enter idx with hf hpCyl h2cyl hpFace hpNp hpPF hpPO hpVF hpVO hpEF hpEO hpC0 hpC1 hpC2 hpCh hpEC hpShr hw10
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
-  set R := idx.R; set G := idx.S.graph; set nc := R.cells.length; set rCap := R.encode.length
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+  wr_set R := idx.R; wr_set G := idx.S.graph; wr_set nc := R.cells.length; wr_set rCap := R.encode.length
   have hlen_ls : ls.length = 9 + 3 * idx.s + 2 * idx.K + nc := lcRun_cylParts_len idx
   have hencL : (encParts ls).length = idx.cylEnc.length := rfl
-  have hE_ge_ls : ls.length < (encParts ls).length := by rw [encParts_length]; omega
+  have hE_ge_ls : ls.length < (encParts ls).length := by rw [encParts_length]; wr_omega
   obtain ⟨_, hR_le, hn_le, _, hnc_le, _, _, _, hfm_le, hpF_le, hvF_le, heF_le⟩ :=
     lcRun_cylParts_size_bounds idx hf
-  have hle3 : partStart ls 3 + rCap ≤ (encParts ls).length := partStart_add_le ls (i := 3) (by omega)
-  have hR_mapF : 4 * R.map.F + 3 ≤ rCap := by have := (lcRun_cells_flat_le_rend R).2.2.2.2.2; omega
+  have hle3 : partStart ls 3 + rCap ≤ (encParts ls).length := partStart_add_le ls (i := 3) (by wr_omega)
+  have hR_mapF : 4 * R.map.F + 3 ≤ rCap := by have := (lcRun_cells_flat_le_rend R).2.2.2.2.2; wr_omega
   have hpref : R.cells.flatMap Cell.encode <+:
       (encParts ls).drop (partStart ls 3 + 4 * R.map.F + 3) := by
     simpa [Nat.add_assoc] using rend_cells_prefix_encParts idx
   have hports_w : ∀ a ∈ (R.cells.map Cell.ports).flatten, a + 1 < 2 ^ w := fun a ha => by
-    have := hf.hPorts_lt a ha; omega
+    have := hf.hPorts_lt a ha; wr_omega
   have hls6 : (ls.getD 6 []).length = nc := by unfold ls cylParts; simp [nc, R]
   have hls7 : (ls.getD 7 []).length = nc := by unfold ls cylParts; simp [nc, R]
   have hls8 : (ls.getD 8 []).length = nc := by unfold ls cylParts; simp [nc, R]
-  have hpCyl' : pCyl + (encParts ls).length < 2 ^ w := by omega
-  have hstart_w : partStart ls 3 + 4 * R.map.F + 3 + (encParts ls).length < 2 ^ w := by omega
-  have hbase_w : 9 + 3 * idx.s + 2 * idx.K + (encParts ls).length < 2 ^ w := by omega
+  have hpCyl' : pCyl + (encParts ls).length < 2 ^ w := by wr_omega
+  have hstart_w : partStart ls 3 + 4 * R.map.F + 3 + (encParts ls).length < 2 ^ w := by wr_omega
+  have hbase_w : 9 + 3 * idx.s + 2 * idx.K + (encParts ls).length < 2 ^ w := by wr_omega
   sep_apply (show Assn.list pCyl idx.cylEnc = Assn.list pCyl (encParts ls) from rfl)
   sep_step from ({ enc := encParts ls, start := partStart ls 3 + 4 * R.map.F + 3, cells := R.cells, cap := rCap } : ReadCellsInput)
   sep_step from (R.cells, rCap)
   sep_step from ({ ls := ls, base := 9 + 3 * idx.s + 2 * idx.K, cells := R.cells } : CylChordTabInput)
   sep_apply (lcRun_list_pad_split pEF (R.cells.map Cell.edges).flatten (rCap - (R.cells.map Cell.edges).flatten.length))
   have hpEF_flat : pEF + (R.cells.map Cell.edges).flatten.length < 2 ^ w := by
-    dsimp only [R, rCap] at *; omega
+    dsimp only [R, rCap] at *; wr_omega
   sep_step from (R.cells, G.m)
   sep_apply (lcRun_list_pad_split pEF (R.cells.map Cell.edges).flatten (rCap - (R.cells.map Cell.edges).flatten.length)).symm
   sep_step from (ls, nc)
@@ -485,7 +485,7 @@ public theorem lcRunCropInitCells_meets {w : ℕ} {p : Program}
   sep_run
   dsimp only [lcReadCellsCost, lcPortCodesCost, lcCylChordTabCost, lcEdgeCellTabCost,
     lcSelectShrunkCost, lcRunCropInitCellsCost, R, nc] at hfm_le heF_le hnc_le ⊢
-  omega
+  wr_omega
 
 private theorem lcRun_cylEnc_hdrs (idx : Lemma107Idx) :
     ∃ (s0 sG sR sM sFl : ℕ),
@@ -508,33 +508,33 @@ private theorem lcRun_cylEnc_hdrs (idx : Lemma107Idx) :
   let ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hlen_ls : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lcRun_cylParts_len idx
   have hE : idx.cylEnc = encParts ls := rfl
-  have hls_lt : ls.length < idx.cylEnc.length := by rw [hE, encParts_length]; omega
+  have hls_lt : ls.length < idx.cylEnc.length := by rw [hE, encParts_length]; wr_omega
   have hGenc_len : idx.S.graph.encode.length = 2 + 2 * idx.S.graph.m := lcRun_graph_encode_len idx.S.graph
   have hMenc_len : idx.T.map.encode.length = 1 + 4 * idx.T.map.F := glueNodeMap_encode_length idx.T.map
   have hR_mapF : 4 * idx.R.map.F + 3 ≤ idx.R.encode.length := by
-    have := (lcRun_cells_flat_le_rend idx.R).2.2.2.2.2; omega
+    have := (lcRun_cells_flat_le_rend idx.R).2.2.2.2.2; wr_omega
   have hpart0 : ∀ j < 3, idx.cylEnc.getD (partStart ls 0 + j) 0 = [idx.s, idx.K, idx.R.cells.length].getD j 0 :=
-    fun j hj => encParts_getD_part ls (i := 0) (by omega) (j := j) hj
+    fun j hj => encParts_getD_part ls (i := 0) (by wr_omega) (j := j) hj
   have hpart1 : ∀ j < 2, idx.cylEnc.getD (partStart ls 1 + j) 0 = idx.S.graph.encode.getD j 0 :=
-    fun j hj => encParts_getD_part ls (i := 1) (by omega) (j := j) (by change j < idx.S.graph.encode.length; omega)
+    fun j hj => encParts_getD_part ls (i := 1) (by wr_omega) (j := j) (by change j < idx.S.graph.encode.length; wr_omega)
   have hpart5 : ∀ j < 2, idx.cylEnc.getD (partStart ls 5 + j) 0 = [idx.T.outerFlag.1, idx.T.centerFlag.1].getD j 0 :=
-    fun j hj => encParts_getD_part ls (i := 5) (by omega) (j := j) hj
+    fun j hj => encParts_getD_part ls (i := 5) (by wr_omega) (j := j) hj
   refine ⟨partStart ls 0, partStart ls 1, partStart ls 3, partStart ls 4, partStart ls 5,
-    rfl, rfl, rfl, by omega,
-    partStart_add_le ls (i := 0) (by omega), partStart_add_le ls (i := 1) (by omega),
-    partStart_add_le ls (i := 3) (by omega), partStart_add_le ls (i := 4) (by omega),
-    partStart_add_le ls (i := 5) (by omega), partStart_succ ls (i := 3) (by omega),
-    encParts_getD_start ls (i := 0) (by omega), encParts_getD_start ls (i := 1) (by omega),
-    encParts_getD_start ls (i := 3) (by omega), encParts_getD_start ls (i := 4) (by omega),
-    encParts_getD_start ls (i := 5) (by omega),
-    by simpa using hpart0 0 (by omega), by simpa using hpart0 1 (by omega),
-    by simpa using hpart0 2 (by omega),
-    by simpa [Graph.encode] using hpart1 0 (by omega),
-    by simpa [Graph.encode, encPairs, Graph.m] using hpart1 1 (by omega),
-    ?_, ?_, by simpa using hpart5 0 (by omega), by simpa using hpart5 1 (by omega)⟩
-  · have h := encParts_getD_part ls (i := 3) (by omega) (j := 0) (by change 0 < idx.R.encode.length; omega)
+    rfl, rfl, rfl, by wr_omega,
+    partStart_add_le ls (i := 0) (by wr_omega), partStart_add_le ls (i := 1) (by wr_omega),
+    partStart_add_le ls (i := 3) (by wr_omega), partStart_add_le ls (i := 4) (by wr_omega),
+    partStart_add_le ls (i := 5) (by wr_omega), partStart_succ ls (i := 3) (by wr_omega),
+    encParts_getD_start ls (i := 0) (by wr_omega), encParts_getD_start ls (i := 1) (by wr_omega),
+    encParts_getD_start ls (i := 3) (by wr_omega), encParts_getD_start ls (i := 4) (by wr_omega),
+    encParts_getD_start ls (i := 5) (by wr_omega),
+    by simpa using hpart0 0 (by wr_omega), by simpa using hpart0 1 (by wr_omega),
+    by simpa using hpart0 2 (by wr_omega),
+    by simpa [Graph.encode] using hpart1 0 (by wr_omega),
+    by simpa [Graph.encode, encPairs, Graph.m] using hpart1 1 (by wr_omega),
+    ?_, ?_, by simpa using hpart5 0 (by wr_omega), by simpa using hpart5 1 (by wr_omega)⟩
+  · have h := encParts_getD_part ls (i := 3) (by wr_omega) (j := 0) (by change 0 < idx.R.encode.length; wr_omega)
     rw [Nat.add_zero] at h; rw [hE, h]; rfl
-  · have h := encParts_getD_part ls (i := 4) (by omega) (j := 0) (by change 0 < idx.T.map.encode.length; omega)
+  · have h := encParts_getD_part ls (i := 4) (by wr_omega) (j := 0) (by change 0 < idx.T.map.encode.length; wr_omega)
     rw [Nat.add_zero] at h; rw [hE, h]; rfl
 
 private theorem lcRunCropInit_fits_helper {idx : Lemma107Idx} {w hp Elen rem pFace pPF pVF pEF pC0 pEC cur : ℕ}
@@ -557,9 +557,9 @@ private theorem lcRunCropInit_fits_helper {idx : Lemma107Idx} {w hp Elen rem pFa
         pPO := pPF + rCapv, pVF := pVF, pVO := pVF + rCapv, pEF := pEF, pEO := pEF + rCapv,
         pChTab := pC0 + 3 * ncv, pEdgeCell := pEC, pShr := pEC + mv } w := by
   dsimp only [LcRunCropWorkPtrs.Fits]
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 800000 in
 /-- Verification of `lcRunCropInit` (calls 1–3) with explicit linear space and cost. -/
@@ -574,7 +574,7 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
   obtain ⟨hF_le, hR_le, hn_le, hm_le, hnc_le, hs_le, hK_le, hr_le, hfm_le, hpF_le, hvF_le, heF_le⟩ :=
     lcRun_cylParts_size_bounds idx hf
   have hR_mapF : 4 * idx.R.map.F + 3 ≤ idx.R.encode.length := by
-    have := (lcRun_cells_flat_le_rend idx.R).2.2.2.2.2; omega
+    have := (lcRun_cells_flat_le_rend idx.R).2.2.2.2.2; wr_omega
   have hGenc_len : idx.S.graph.encode.length = 2 + 2 * idx.S.graph.m := lcRun_graph_encode_len idx.S.graph
   have hMenc_len : idx.T.map.encode.length = 1 + 4 * idx.T.map.F := glueNodeMap_encode_length idx.T.map
   obtain ⟨s0v, sGv, sRv, sMv, sFlv, hsG_eq, hsR_eq, hsM_eq, hE_gt6,
@@ -590,19 +590,19 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
     ⟨hE_eq, hsG_eq, hsR_eq, hsM_eq⟩
   clear hE_eq hsG_eq hsR_eq hsM_eq
   sep_apply (lcRun_free_split hp 30 (lcRunCropInitSpace E.length + rem) (by
-    dsimp only [lcRunCropInitSpace]; omega))
+    dsimp only [lcRunCropInitSpace]; wr_omega))
   -- Convert small `E[k]` lookups for instant rewriting (no `idx.cylEnc` unfolding!)
-  have hE1 : E[1]'(by omega) = s0v := by rw [← List.getD_eq_getElem _ 0]; exact hst0
-  have hE2 : E[2]'(by omega) = sGv := by rw [← List.getD_eq_getElem _ 0]; exact hst1
-  have hE4 : E[4]'(by omega) = sRv := by rw [← List.getD_eq_getElem _ 0]; exact hst3
-  have hE5 : E[5]'(by omega) = sMv := by rw [← List.getD_eq_getElem _ 0]; exact hst4
-  have hE6 : E[6]'(by omega) = sFlv := by rw [← List.getD_eq_getElem _ 0]; exact hst5
-  have hEs0 : E[s0v]'(by omega) = idx.s := by rw [← List.getD_eq_getElem _ 0]; exact he_s
-  have hEsG : E[sGv]'(by omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem _ 0]; exact he_n
-  have hEsR : E[sRv]'(by omega) = idx.R.map.F := by rw [← List.getD_eq_getElem _ 0]; exact he_fR
-  have hEsM : E[sMv]'(by omega) = idx.T.map.F := by rw [← List.getD_eq_getElem _ 0]; exact he_F
-  have hEsFl : E[sFlv]'(by omega) = idx.T.outerFlag.1 := by rw [← List.getD_eq_getElem _ 0]; exact he_out
-  have hsubR : sMv - sRv = idx.R.encode.length := by omega
+  have hE1 : E[1]'(by wr_omega) = s0v := by rw [← List.getD_eq_getElem _ 0]; exact hst0
+  have hE2 : E[2]'(by wr_omega) = sGv := by rw [← List.getD_eq_getElem _ 0]; exact hst1
+  have hE4 : E[4]'(by wr_omega) = sRv := by rw [← List.getD_eq_getElem _ 0]; exact hst3
+  have hE5 : E[5]'(by wr_omega) = sMv := by rw [← List.getD_eq_getElem _ 0]; exact hst4
+  have hE6 : E[6]'(by wr_omega) = sFlv := by rw [← List.getD_eq_getElem _ 0]; exact hst5
+  have hEs0 : E[s0v]'(by wr_omega) = idx.s := by rw [← List.getD_eq_getElem _ 0]; exact he_s
+  have hEsG : E[sGv]'(by wr_omega) = idx.S.graph.n := by rw [← List.getD_eq_getElem _ 0]; exact he_n
+  have hEsR : E[sRv]'(by wr_omega) = idx.R.map.F := by rw [← List.getD_eq_getElem _ 0]; exact he_fR
+  have hEsM : E[sMv]'(by wr_omega) = idx.T.map.F := by rw [← List.getD_eq_getElem _ 0]; exact he_F
+  have hEsFl : E[sFlv]'(by wr_omega) = idx.T.outerFlag.1 := by rw [← List.getD_eq_getElem _ 0]; exact he_out
+  have hsubR : sMv - sRv = idx.R.encode.length := by wr_omega
   -- Read header fields directly from opaque `E` (zero `cylParts` unfolding!)
   sep_step; rw [hE1]
   sep_step; rw [hEs0]
@@ -636,7 +636,7 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
   have houter_lt : idx.T.outerFlag.1 < Fv := idx.T.outerFlag.2
   have hcenter_lt : idx.T.centerFlag.1 < Fv := idx.T.centerFlag.2
   have hcur_le : cur ≤ hp + lcRunCropInitSpace E.length := by
-    dsimp only [lcRunCropInitSpace]; omega
+    dsimp only [lcRunCropInitSpace]; wr_omega
   sep_apply (show Assn.free hp 30 = Assn.list hp ([] ++ List.replicate 30 0) from rfl)
   sep_step from (⟨[], 30, pT0, pT0 + Fv, pT0 + 2 * Fv, pT0 + 3 * Fv, pT0 + 4 * Fv,
     pT0 + 5 * Fv, pT0 + 6 * Fv, pT0 + 7 * Fv, pT0 + 8 * Fv, pFace⟩ : Write10Input)
@@ -666,23 +666,23 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
       List.replicate (10 - 10) 0) = lcRunCropWorkDesc idx wp := by
     rw [hLinks.2.1]; rfl
   sep_apply (congrArg (Assn.list hp) hdesc_eq)
-  set mapSz : ℕ := 8 * Fv + nv
-  set cellsSz : ℕ := 2 * ncv + 3 * (rCapv + (ncv + 1)) + 13 * ncv + mv + ncv
+  wr_set mapSz : ℕ := 8 * Fv + nv
+  wr_set cellsSz : ℕ := 2 * ncv + 3 * (rCapv + (ncv + 1)) + 13 * ncv + mv + ncv
   have htot_le : 30 + mapSz + cellsSz ≤ lcRunCropInitSpace E.length := by
-    dsimp only [mapSz, cellsSz, Fv, nv, ncv, rCapv, mv, lcRunCropInitSpace]; omega
-  sep_apply (lcRun_free_split (hp + 30) mapSz (lcRunCropInitSpace E.length + rem - 30) (by omega))
-  sep_apply (lcRun_free_split (hp + 30 + mapSz) cellsSz (lcRunCropInitSpace E.length + rem - 30 - mapSz) (by omega))
+    dsimp only [mapSz, cellsSz, Fv, nv, ncv, rCapv, mv, lcRunCropInitSpace]; wr_omega
+  sep_apply (lcRun_free_split (hp + 30) mapSz (lcRunCropInitSpace E.length + rem - 30) (by wr_omega))
+  sep_apply (lcRun_free_split (hp + 30 + mapSz) cellsSz (lcRunCropInitSpace E.length + rem - 30 - mapSz) (by wr_omega))
   sep_apply (lcRun_free_split (hp + 30 + mapSz + cellsSz) rem
-    (lcRunCropInitSpace E.length + rem - 30 - mapSz - cellsSz) (by omega))
+    (lcRunCropInitSpace E.length + rem - 30 - mapSz - cellsSz) (by wr_omega))
   -- Split `mapSz` into 9 buffers and call `initMap`
   have hsplitMap : Assn.free (hp + 30) mapSz =
       Assn.free pT0 Fv * Assn.free (pT0 + Fv) Fv * Assn.free (pT0 + 2 * Fv) Fv *
       Assn.free (pT0 + 3 * Fv) Fv * Assn.free (pT0 + 4 * Fv) Fv * Assn.free (pT0 + 5 * Fv) Fv *
       Assn.free (pT0 + 6 * Fv) Fv * Assn.free (pT0 + 7 * Fv) Fv * Assn.free (pT0 + 8 * Fv) nv := by
-    have hms : mapSz = Fv + Fv + Fv + Fv + Fv + Fv + Fv + Fv + nv := by dsimp only [mapSz]; omega
+    have hms : mapSz = Fv + Fv + Fv + Fv + Fv + Fv + Fv + Fv + nv := by dsimp only [mapSz]; wr_omega
     rw [hms]; simp only [Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (congr 1; dsimp only [pT0]; omega)
+    all_goals first | rfl | (congr 1; dsimp only [pT0]; wr_omega)
   sep_apply hsplitMap
   sep_apply (congrArg (Assn.list pCyl) hLinks.1.symm)
   have hpCyl0 : pCyl + idx.cylEnc.length < 2 ^ w := hLinks.1.symm ▸ hpCyl
@@ -709,14 +709,14 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
       Assn.free pC0 ncv * Assn.free (pC0 + ncv) ncv *
       Assn.free (pC0 + 2 * ncv) ncv * Assn.free (pC0 + 3 * ncv) (10 * ncv) *
       Assn.free pEC mv * Assn.free (pEC + mv) ncv := by
-    have h0 : hp + 30 + mapSz = pFace := by dsimp only [mapSz, Fv, nv]; omega
+    have h0 : hp + 30 + mapSz = pFace := by dsimp only [mapSz, Fv, nv]; wr_omega
     generalize hncv1 : ncv + 1 = ncv1
     have hcs : cellsSz = ncv + ncv + rCapv + ncv1 + rCapv + ncv1 +
         rCapv + ncv1 + ncv + ncv + ncv + 10 * ncv + mv + ncv := by
-      dsimp only [cellsSz]; omega
+      dsimp only [cellsSz]; wr_omega
     rw [h0, hcs]; simp only [Assn.free_add']
     repeat apply congrArg₂ (· * ·)
-    all_goals first | rfl | (congr 1; dsimp only [Fv, nv, ncv, rCapv, mv] at hncv1 ⊢; omega)
+    all_goals first | rfl | (congr 1; dsimp only [Fv, nv, ncv, rCapv, mv] at hncv1 ⊢; wr_omega)
   sep_apply hsplitCells
   have hsRv_eq : sRv = partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 3 := hLinks.2.2.1
   sep_step from idx
@@ -737,7 +737,7 @@ public theorem lcRunCropInit_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.list hp (lcRunCropWorkDesc idx wp) * lcRunCropMapAssn idx wp *
       lcRunCropCellsAssn idx wp = lcRunCropWorkAssn idx wp from rfl)
   sep_apply (show Assn.free (hp + 30 + mapSz + cellsSz) rem = Assn.free cur rem by
-    congr 1; dsimp only [mapSz, cellsSz, Fv, nv, ncv, rCapv, mv]; omega)
+    congr 1; dsimp only [mapSz, cellsSz, Fv, nv, ncv, rCapv, mv]; wr_omega)
   have hwp_fits : wp.Fits idx w :=
     lcRunCropInit_fits_helper hhp hF_le hR_le hn_le hm_le hnc_le hpFace hpPF hpVF hpEF hpC0 hpEC hcur
   have hcur_le0 : cur ≤ hp + lcRunCropInitSpace idx.cylEnc.length := hLinks.1.symm ▸ hcur_le

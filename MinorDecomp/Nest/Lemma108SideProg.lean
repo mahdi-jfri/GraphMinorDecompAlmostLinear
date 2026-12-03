@@ -67,19 +67,19 @@ theorem l108SideOne_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
   sep_enter ⟨n, W, a0, a1, V, Zm, Lab, SL, v⟩ with hw hv ha0 ha1 hV hZm hLab hSL hwP hmV hmZ
     hlab hsl
   have hlv := hSL v hv
-  have hlg : Lab.getD v 0 = Lab[v]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hlg : Lab.getD v 0 = Lab[v]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
   rw [hlg] at hlv
-  have hd0 : (W.drop a0).getD v 0 = W[a0 + v]'(by omega) := by
-    rw [l108_getD_drop, List.getD_eq_getElem _ _ (by omega)]
-  have hd1 : (W.drop a1).getD v 0 = W[a1 + v]'(by omega) := by
-    rw [l108_getD_drop, List.getD_eq_getElem _ _ (by omega)]
-  have hVg : V.getD v 0 = V[v]'(by omega) := List.getD_eq_getElem _ _ (by omega)
-  have hZg : Zm.getD v 0 = Zm[v]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  have hd0 : (W.drop a0).getD v 0 = W[a0 + v]'(by wr_omega) := by
+    rw [l108_getD_drop, List.getD_eq_getElem _ _ (by wr_omega)]
+  have hd1 : (W.drop a1).getD v 0 = W[a1 + v]'(by wr_omega) := by
+    rw [l108_getD_drop, List.getD_eq_getElem _ _ (by wr_omega)]
+  have hVg : V.getD v 0 = V[v]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
+  have hZg : Zm.getD v 0 = Zm[v]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
   have hSg : SL.getD Lab[v] 0 = SL[Lab[v]]'hlv := List.getD_eq_getElem _ _ hlv
   sep_run
   all_goals first
-    | omega
-    | (simp only [l108SideWord, hVg, hZg, hlg, hSg, hd0, hd1]; split_ifs <;> omega)
+    | wr_omega
+    | (simp only [l108SideWord, hVg, hZg, hlg, hSg, hd0, hd1]; split_ifs <;> wr_omega)
 
 /-- Write the side word of each vertex `v < n`. -/
 wram_def l108SideWP (oneP : ℕ) (n, wP, a0, a1, mV, mZ, lab, sl, dst) {
@@ -130,7 +130,7 @@ theorem l108SideWP_meets {w : ℕ} {p : Program} {f oneP : ℕ}
         (List.replicate n 0).drop v)]⟩) with r0
   · sep_step from (n, W, a0, a1, V, Zm, Lab, SL, v)
     sep_step
-    · exact set_take_append_drop (by rw [l108SideWs_length]; omega)
+    · exact set_take_append_drop (by rw [l108SideWs_length]; wr_omega)
         (by rw [l108SideWs_length]; simp) (by rw [l108SideWs_getElem, hr])
   · have h1 : (l108SideWs n (W.drop a0) (W.drop a1) V Zm Lab SL).take n =
         l108SideWs n (W.drop a0) (W.drop a1) V Zm Lab SL :=

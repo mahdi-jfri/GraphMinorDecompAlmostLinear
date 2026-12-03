@@ -72,10 +72,10 @@ theorem rotStepsSuffix_step (t1 t2 isCompE : List ℕ) (F z : ℕ) (hz : z < F) 
     rotStepsSuffix t1 t2 isCompE F z =
       rotSteps t1 t2 isCompE F z + rotStepsSuffix t1 t2 isCompE F (z + 1) := by
   unfold rotStepsSuffix
-  have hsub : F - z = (F - (z + 1)) + 1 := by omega
+  have hsub : F - z = (F - (z + 1)) + 1 := by wr_omega
   rw [hsub, List.range_succ_eq_map, List.map_cons, List.map_map, List.sum_cons]
   simp only [Nat.add_zero, Function.comp_def]
-  congr 1; congr 1; apply List.map_congr_left; intro d _; congr 1; omega
+  congr 1; congr 1; apply List.map_congr_left; intro d _; congr 1; wr_omega
 
 theorem rotStepsAux_lt_of_hit (t1 t2 isCompE : List ℕ) :
     ∀ (k fuel y : ℕ), k < fuel →
@@ -85,22 +85,22 @@ theorem rotStepsAux_lt_of_hit (t1 t2 isCompE : List ℕ) :
   | zero =>
     intro fuel y hfuel hhit
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       simp only [Function.iterate_zero_apply] at hhit
       unfold rotStepsAux; rw [ite_eq_left hhit]
   | succ k ih =>
     intro fuel y hfuel hhit
     cases fuel with
-    | zero => omega
+    | zero => wr_omega
     | succ fuel' =>
       unfold rotStepsAux
       split_ifs with h0
-      · omega
+      · wr_omega
       · have hhit' : isCompE.getD ((fun x => t1.getD (t2.getD x 0) 0)^[k] (t1.getD (t2.getD y 0) 0)) 0 ≠ 0 := by
           rwa [← Function.iterate_succ_apply]
-        have := ih fuel' (t1.getD (t2.getD y 0) 0) (by omega) hhit'
-        omega
+        have := ih fuel' (t1.getD (t2.getD y 0) 0) (by wr_omega) hhit'
+        wr_omega
 
 theorem rotStepsAux_spec (t1 t2 isCompE : List ℕ) :
     ∀ (fuel y : ℕ),
@@ -117,8 +117,8 @@ theorem rotStepsAux_spec (t1 t2 isCompE : List ℕ) :
     intro y
     by_cases h0 : isCompE.getD y 0 ≠ 0
     · unfold rotStepsAux t1CompLoopList; rw [ite_eq_left h0, ite_eq_left h0]
-      exact ⟨fun _ hi => by omega, fun _ => h0, rfl⟩
-    · have h0' : isCompE.getD y 0 = 0 := by omega
+      exact ⟨fun _ hi => by wr_omega, fun _ => h0, rfl⟩
+    · have h0' : isCompE.getD y 0 = 0 := by wr_omega
       obtain ⟨ih1, ih2, ih3⟩ := ih (t1.getD (t2.getD y 0) 0)
       have hr : rotStepsAux t1 t2 isCompE (fuel' + 1) y =
           1 + rotStepsAux t1 t2 isCompE fuel' (t1.getD (t2.getD y 0) 0) := by
@@ -135,9 +135,9 @@ theorem rotStepsAux_spec (t1 t2 isCompE : List ℕ) :
         | zero => exact h0'
         | succ i' =>
           rw [Function.iterate_succ_apply]
-          exact ih1 i' (by omega)
+          exact ih1 i' (by wr_omega)
       · rw [hr, Nat.add_comm 1, Function.iterate_succ_apply]
-        exact ih2 (by omega)
+        exact ih2 (by wr_omega)
       · rw [hl, hr, Nat.add_comm 1, Function.iterate_succ_apply]
         exact ih3
 
@@ -185,17 +185,17 @@ theorem rotSteps_bounds {t1 t2 isCompE : List ℕ} {F : ℕ}
       · exact Or.inr h
     have hex_per : ∃ p, 0 < p ∧ p ≤ F ∧ σ^[p] y0 = y0 := by
       rcases hlt_ab with hlt | hlt
-      · refine ⟨b.1 - a.1, by omega, by omega, hσ_iter_inj a.1 ?_⟩
+      · refine ⟨b.1 - a.1, by wr_omega, by wr_omega, hσ_iter_inj a.1 ?_⟩
         rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]
         exact hab.symm
-      · refine ⟨a.1 - b.1, by omega, by omega, hσ_iter_inj b.1 ?_⟩
+      · refine ⟨a.1 - b.1, by wr_omega, by wr_omega, hσ_iter_inj b.1 ?_⟩
         rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]
         exact hab
     obtain ⟨p, hp0, hpF, hper⟩ := hex_per
     have hprev : (σ^[p - 1] y0).1 = t2.getD z 0 := by
       have h1 : σ (σ^[p - 1] y0) = y0 := by
-        rw [← Function.iterate_succ_apply' σ, show (p - 1).succ = p by omega]; exact hper
-      set w := σ^[p - 1] y0
+        rw [← Function.iterate_succ_apply' σ, show (p - 1).succ = p by wr_omega]; exact hper
+      wr_set w := σ^[p - 1] y0
       have hw_lt : w.1 < F := w.2
       have ht2w_lt : t2.getD w.1 0 < F := (ht2 w.1 hw_lt).1
       have h2 := congrArg (fun x : Fin F => t1.getD x.1 0) h1
@@ -206,8 +206,8 @@ theorem rotSteps_bounds {t1 t2 isCompE : List ℕ} {F : ℕ}
     have hhit : isCompE.getD ((fun y => t1.getD (t2.getD y 0) 0)^[p - 1] (t1.getD z 0)) 0 ≠ 0 := by
       rw [← hσ_val (p - 1) y0, hprev]; exact (hce_t2 z hz).mpr hkz
     unfold rotSteps; rw [ite_eq_left hkz]
-    have hle := rotStepsAux_lt_of_hit t1 t2 isCompE (p - 1) F (t1.getD z 0) (by omega) hhit
-    omega
+    have hle := rotStepsAux_lt_of_hit t1 t2 isCompE (p - 1) F (t1.getD z 0) (by wr_omega) hhit
+    wr_omega
   refine ⟨hhit_lt, ?_⟩
   -- Injectivity of `(z, i) ↦ σ^[i] (t1 z)` on `S = {(z, i) | z < F ∧ isCompE[z] ≠ 0 ∧ i < rotSteps z}` into `Fin F`:
   let S : Finset (ℕ × ℕ) :=
@@ -237,9 +237,9 @@ theorem rotSteps_bounds {t1 t2 isCompE : List ℕ} {F : ℕ}
       obtain ⟨z1, hz1, i1, hi1, rfl⟩ := hp1
       obtain ⟨z2, hz2, i2, hi2, rfl⟩ := hp2
       have hk1 : isCompE.getD z1 0 ≠ 0 := by
-        by_contra h0; unfold rotSteps at hi1; rw [ite_eq_right (fun h : isCompE.getD z1 0 ≠ 0 => h h0)] at hi1; omega
+        by_contra h0; unfold rotSteps at hi1; rw [ite_eq_right (fun h : isCompE.getD z1 0 ≠ 0 => h h0)] at hi1; wr_omega
       have hk2 : isCompE.getD z2 0 ≠ 0 := by
-        by_contra h0; unfold rotSteps at hi2; rw [ite_eq_right (fun h : isCompE.getD z2 0 ≠ 0 => h h0)] at hi2; omega
+        by_contra h0; unfold rotSteps at hi2; rw [ite_eq_right (fun h : isCompE.getD z2 0 ≠ 0 => h h0)] at hi2; wr_omega
       simp only [g, hz1, hz2, ↓reduceDIte] at hEq
       have hcontra : ∀ (za zb ia ib : ℕ) (hza : za < F) (hzb : zb < F),
           isCompE.getD za 0 ≠ 0 → isCompE.getD zb 0 ≠ 0 →
@@ -252,10 +252,10 @@ theorem rotSteps_bounds {t1 t2 isCompE : List ℕ} {F : ℕ}
           rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]
           exact heq
         let j := ib - ia - 1
-        have hj_lt : j < rotSteps t1 t2 isCompE F zb := by omega
+        have hj_lt : j < rotSteps t1 t2 isCompE F zb := by wr_omega
         have hstep : σ (σ^[j] ⟨t1.getD zb 0, (ht1 zb hzb).1⟩) = ⟨t1.getD za 0, (ht1 za hza).1⟩ := by
-          rw [← Function.iterate_succ_apply' σ, show j.succ = ib - ia by omega]; exact h1.symm
-        set w := σ^[j] ⟨t1.getD zb 0, (ht1 zb hzb).1⟩
+          rw [← Function.iterate_succ_apply' σ, show j.succ = ib - ia by wr_omega]; exact h1.symm
+        wr_set w := σ^[j] ⟨t1.getD zb 0, (ht1 zb hzb).1⟩
         have hw_lt : w.1 < F := w.2
         have ht2w_lt : t2.getD w.1 0 < F := (ht2 w.1 hw_lt).1
         have hval := congrArg (fun x : Fin F => t1.getD x.1 0) hstep
@@ -337,10 +337,10 @@ theorem lift_computeT1Comp_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hsucc : (List.range (z + 1)).map (t1CompEntry t1 t2 isCompE t1C0 F) ++ t1C0.drop (z + 1) =
         (((List.range z).map (t1CompEntry t1 t2 isCompE t1C0 F) ++ t1C0.drop z).set z
           (t1CompEntry t1 t2 isCompE t1C0 F z)) := by
-      rw [list_set_one_at (by omega) hpref_len, List.range_succ, List.map_append, List.map_singleton]
+      rw [list_set_one_at (by wr_omega) hpref_len, List.range_succ, List.map_append, List.map_singleton]
     have hsuf := rotStepsSuffix_step t1 t2 isCompE F z hhi
     sep_step with hcez -- if mem[isCompE + z]
-    · have hcez' : isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcez
+    · have hcez' : isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcez
       have hK_lt : rotSteps t1 t2 isCompE F z < F := hrot_lt z hhi hcez'
       let K := rotStepsAux t1 t2 isCompE F (t1.getD z 0)
       have hK_eq : rotSteps t1 t2 isCompE F z = K := by unfold rotSteps; rw [ite_eq_left hcez']
@@ -371,48 +371,48 @@ theorem lift_computeT1Comp_meets {w : ℕ} {prog : Program} {f : ℕ}
         simp only [hr_ne0, ↓reduceIte] at hcond ⊢
         let step := K + 1 - r
         have hy_lt : (fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0) < F := hσ_lt step
-        have hy_lt_ce : (fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0) < isCompE.length := by omega
-        have hy_lt_t2 : (fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0) < t2.length := by omega
+        have hy_lt_ce : (fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0) < isCompE.length := by wr_omega
+        have hy_lt_t2 : (fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0) < t2.length := by wr_omega
         sep_step with hcey
         · -- `isCompE[y] ≠ 0` → must have `step = K`, i.e., `r = 1`!
           have hr1 : r = 1 := by
             by_contra hne1
-            have hltK : step < K := by omega
+            have hltK : step < K := by wr_omega
             have h0 := hspec.1 step hltK
-            rw [List.getD_eq_getElem isCompE 0 (by omega)] at h0
+            rw [List.getD_eq_getElem isCompE 0 (by wr_omega)] at h0
             exact hcey h0
           subst hr1
-          have hstepK : K + 1 - 1 = K := by omega
+          have hstepK : K + 1 - 1 = K := by wr_omega
           simp only [hstepK]
           sep_run
           sep_exists 0
         · -- `isCompE[y] = 0` → must have `step < K`, i.e., `r ≥ 2`!
           have hr2 : 2 ≤ r := by
             by_contra hlt2
-            have hr1 : r = 1 := by omega
-            have hstepK : step = K := by omega
+            have hr1 : r = 1 := by wr_omega
+            have hstepK : step = K := by wr_omega
             have hne := hspec.2.1 hK_lt'
             change isCompE.getD ((fun x => t1.getD (t2.getD x 0) 0)^[K] (t1.getD z 0)) 0 ≠ 0 at hne
-            rw [← hstepK, List.getD_eq_getElem isCompE 0 (by omega)] at hne
+            rw [← hstepK, List.getD_eq_getElem isCompE 0 (by wr_omega)] at hne
             exact hne hcey
-          have hstep1 : K + 1 - (r - 1) = step + 1 := by omega
-          have hrm1_ne : r - 1 ≠ 0 := by omega
-          have ht2y_lt : t2[(fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0)]'(by omega) < F := by
-            rw [← List.getD_eq_getElem t2 0 (by omega)]; exact (ht2 _ hy_lt).1
-          have hy_next : t1[t2[(fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0)]'(by omega)]'(by omega) =
+          have hstep1 : K + 1 - (r - 1) = step + 1 := by wr_omega
+          have hrm1_ne : r - 1 ≠ 0 := by wr_omega
+          have ht2y_lt : t2[(fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0)]'(by wr_omega) < F := by
+            rw [← List.getD_eq_getElem t2 0 (by wr_omega)]; exact (ht2 _ hy_lt).1
+          have hy_next : t1[t2[(fun x => t1.getD (t2.getD x 0) 0)^[step] (t1.getD z 0)]'(by wr_omega)]'(by wr_omega) =
               (fun x => t1.getD (t2.getD x 0) 0)^[step + 1] (t1.getD z 0) := by
             rw [Function.iterate_succ_apply',
-              ← List.getD_eq_getElem t1 0 (by omega), ← List.getD_eq_getElem t2 0 (by omega)]
+              ← List.getD_eq_getElem t1 0 (by wr_omega), ← List.getD_eq_getElem t2 0 (by wr_omega)]
           sep_run
           sep_exists (r - 1)
           · simp only [hrm1_ne, ↓reduceIte, hstep1]
             rw [hy, hy_next]
           · simp only [hrm1_ne, ↓reduceIte, hstep1]
-            omega
+            wr_omega
       · have hr_eq0 : r = 0 := by
           by_contra hne0
           simp only [hne0, ↓reduceIte] at hcond
-          omega
+          wr_omega
         subst hr_eq0
         simp only [↓reduceIte]
         have hentry : t1CompEntry t1 t2 isCompE t1C0 F z =
@@ -422,9 +422,9 @@ theorem lift_computeT1Comp_meets {w : ℕ} {prog : Program} {f : ℕ}
         sep_run
     · -- `isCompE[z] = 0`: `t1Comp[z]` unchanged!
       have hcez' : ¬ isCompE.getD z 0 ≠ 0 := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; omega
-      have hentry : t1CompEntry t1 t2 isCompE t1C0 F z = t1C0[z]'(by omega) := by
-        unfold t1CompEntry; rw [ite_eq_right hcez', List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+      have hentry : t1CompEntry t1 t2 isCompE t1C0 F z = t1C0[z]'(by wr_omega) := by
+        unfold t1CompEntry; rw [ite_eq_right hcez', List.getD_eq_getElem _ _ (by wr_omega)]
       have hkeep : (List.range (z + 1)).map (t1CompEntry t1 t2 isCompE t1C0 F) ++ t1C0.drop (z + 1) =
           (List.range z).map (t1CompEntry t1 t2 isCompE t1C0 F) ++ t1C0.drop z := by
         rw [List.range_succ, List.map_append, List.map_singleton, List.append_assoc,
@@ -456,7 +456,7 @@ theorem findLabFlagPrefix_spec (lab : List ℕ) (targetLab : ℕ) :
       findLabFlagPrefix lab targetLab n < n ∧
         lab.getD (findLabFlagPrefix lab targetLab n) 0 = targetLab := by
   intro n; induction n with
-  | zero => intro _ ⟨z, hz, _⟩; omega
+  | zero => intro _ ⟨z, hz, _⟩; wr_omega
   | succ n ih =>
     intro hn ⟨z, hz, hlab⟩
     unfold findLabFlagPrefix
@@ -465,10 +465,10 @@ theorem findLabFlagPrefix_spec (lab : List ℕ) (targetLab : ℕ) :
     · rw [ite_eq_right hcur]
       have hz_lt : z < n := by
         by_contra hge
-        have hzn : z = n := by omega
+        have hzn : z = n := by wr_omega
         subst hzn; exact hcur hlab
-      obtain ⟨h1, h2⟩ := ih (by omega) ⟨z, hz_lt, hlab⟩
-      exact ⟨by omega, h2⟩
+      obtain ⟨h1, h2⟩ := ih (by wr_omega) ⟨z, hz_lt, hlab⟩
+      exact ⟨by wr_omega, h2⟩
 
 def lift_findLabFlagSpec (w : ℕ) : Spec (ℕ × List ℕ × ℕ) where
   pre := fun (F, lab, targetLab) args =>
@@ -491,9 +491,9 @@ theorem lift_findLabFlag_meets {w : ℕ} {prog : Program} {f : ℕ}
   · rw [show findLabFlagPrefix lab targetLab (z + 1) =
         if lab.getD z 0 = targetLab then z else findLabFlagPrefix lab targetLab z from rfl]
     sep_step with heq
-    · rw [← List.getD_eq_getElem lab 0 (by omega)] at heq
+    · rw [← List.getD_eq_getElem lab 0 (by wr_omega)] at heq
       rw [ite_eq_left heq]; sep_run
-    · rw [← List.getD_eq_getElem lab 0 (by omega)] at heq
+    · rw [← List.getD_eq_getElem lab 0 (by wr_omega)] at heq
       rw [ite_eq_right heq]; sep_run
   · sep_run
 
@@ -530,7 +530,7 @@ theorem markOnWPrefix_getD_ne_zero (lab isCompE inR onW0 : List ℕ) (n : ℕ)
   induction n with
   | zero => simp [markOnWPrefix]
   | succ n ih =>
-    have ih' := ih (fun z hz => hB z (by omega))
+    have ih' := ih (fun z hz => hB z (by wr_omega))
     unfold markOnWPrefix; dsimp only
     have hlen := markOnWPrefix_length lab isCompE inR onW0 n
     by_cases hc : isCompE.getD n 0 ≠ 0 ∧ inR.getD n 0 ≠ 0
@@ -538,24 +538,24 @@ theorem markOnWPrefix_getD_ne_zero (lab isCompE inR onW0 : List ℕ) (n : ℕ)
       by_cases heq : lab.getD n 0 - 1 = u
       · rw [ite_eq_left heq]; simp only [ne_eq, one_ne_zero, not_false_eq_true, true_iff]
         exact Or.inr ⟨n, Nat.lt_succ_self n, hc.1, hc.2, heq⟩
-      · rw [ite_eq_right heq, ← List.getD_eq_getElem _ _ (by omega), ih']
+      · rw [ite_eq_right heq, ← List.getD_eq_getElem _ _ (by wr_omega), ih']
         constructor
-        · rintro (h0 | ⟨z, hz, h1, h2, h3⟩); exact Or.inl h0; exact Or.inr ⟨z, by omega, h1, h2, h3⟩
+        · rintro (h0 | ⟨z, hz, h1, h2, h3⟩); exact Or.inl h0; exact Or.inr ⟨z, by wr_omega, h1, h2, h3⟩
         · rintro (h0 | ⟨z, hz, h1, h2, h3⟩)
           · exact Or.inl h0
           · have hzn : z < n := by
               by_contra hge
-              have hzeq : z = n := by omega
+              have hzeq : z = n := by wr_omega
               subst hzeq; exact heq h3
             exact Or.inr ⟨z, hzn, h1, h2, h3⟩
     · rw [ite_eq_right hc, ih']
       constructor
-      · rintro (h0 | ⟨z, hz, h1, h2, h3⟩); exact Or.inl h0; exact Or.inr ⟨z, by omega, h1, h2, h3⟩
+      · rintro (h0 | ⟨z, hz, h1, h2, h3⟩); exact Or.inl h0; exact Or.inr ⟨z, by wr_omega, h1, h2, h3⟩
       · rintro (h0 | ⟨z, hz, h1, h2, h3⟩)
         · exact Or.inl h0
         · have hzn : z < n := by
             by_contra hge
-            have hzeq : z = n := by omega
+            have hzeq : z = n := by wr_omega
             subst hzeq; exact hc ⟨h1, h2⟩
           exact Or.inr ⟨z, hzn, h1, h2, h3⟩
 
@@ -570,7 +570,7 @@ theorem markRepPrefix_spec (lab isCompE rep0 : List ℕ) (n : ℕ)
   induction n with
   | zero => simp [markRepPrefix]
   | succ n ih =>
-    obtain ⟨ih1, ih2⟩ := ih (fun z hz => hB z (by omega))
+    obtain ⟨ih1, ih2⟩ := ih (fun z hz => hB z (by wr_omega))
     unfold markRepPrefix; dsimp only
     have hlen := markRepPrefix_length lab isCompE rep0 n
     by_cases hc : isCompE.getD n 0 ≠ 0
@@ -578,24 +578,24 @@ theorem markRepPrefix_spec (lab isCompE rep0 : List ℕ) (n : ℕ)
       by_cases heq : lab.getD n 0 - 1 = u
       · rw [ite_eq_left heq]
         exact ⟨fun _ => Or.inr ⟨n, Nat.lt_succ_self n, rfl, hc, heq⟩, fun _ => Nat.succ_ne_zero n⟩
-      · rw [ite_eq_right heq, ← List.getD_eq_getElem _ _ (by omega)]
+      · rw [ite_eq_right heq, ← List.getD_eq_getElem _ _ (by wr_omega)]
         refine ⟨fun hne => ?_, fun ⟨z, hz, h1, h2⟩ => ?_⟩
         · rcases ih1 hne with h0 | ⟨z, hz, h1, h2, h3⟩
           · exact Or.inl h0
-          · exact Or.inr ⟨z, by omega, h1, h2, h3⟩
+          · exact Or.inr ⟨z, by wr_omega, h1, h2, h3⟩
         · have hzn : z < n := by
             by_contra hge
-            have hzeq : z = n := by omega
+            have hzeq : z = n := by wr_omega
             subst hzeq; exact heq h2
           exact ih2 ⟨z, hzn, h1, h2⟩
     · rw [ite_eq_right hc]
       refine ⟨fun hne => ?_, fun ⟨z, hz, h1, h2⟩ => ?_⟩
       · rcases ih1 hne with h0 | ⟨z, hz, h1, h2, h3⟩
         · exact Or.inl h0
-        · exact Or.inr ⟨z, by omega, h1, h2, h3⟩
+        · exact Or.inr ⟨z, by wr_omega, h1, h2, h3⟩
       · have hzn : z < n := by
           by_contra hge
-          have hzeq : z = n := by omega
+          have hzeq : z = n := by wr_omega
           subst hzeq; exact hc h1
         exact ih2 ⟨z, hzn, h1, h2⟩
 
@@ -642,8 +642,8 @@ theorem lift_markOnWAndRep_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list pRep (markRepPrefix lab isCompE rep0 z)]⟩
   · have hWlen := markOnWPrefix_length lab isCompE inR onW0 z
     have hRlen := markRepPrefix_length lab isCompE rep0 z
-    have hlabz : 0 < lab[z]'(by omega) ∧ lab[z]'(by omega) - 1 < onW0.length := by
-      rw [← List.getD_eq_getElem lab 0 (by omega)]; exact hB z hhi
+    have hlabz : 0 < lab[z]'(by wr_omega) ∧ lab[z]'(by wr_omega) - 1 < onW0.length := by
+      rw [← List.getD_eq_getElem lab 0 (by wr_omega)]; exact hB z hhi
     rw [show markOnWPrefix lab isCompE inR onW0 (z + 1) =
           if isCompE.getD z 0 ≠ 0 ∧ inR.getD z 0 ≠ 0 then
             (markOnWPrefix lab isCompE inR onW0 z).set (lab.getD z 0 - 1) 1
@@ -653,20 +653,20 @@ theorem lift_markOnWAndRep_meets {w : ℕ} {prog : Program} {f : ℕ}
             (markRepPrefix lab isCompE rep0 z).set (lab.getD z 0 - 1) (z + 1)
           else markRepPrefix lab isCompE rep0 z from rfl]
     sep_step with hcez
-    · have hcez' : isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact hcez
-      rw [ite_eq_left hcez', List.getD_eq_getElem lab 0 (by omega)]
+    · have hcez' : isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcez
+      rw [ite_eq_left hcez', List.getD_eq_getElem lab 0 (by wr_omega)]
       sep_step -- seq_assoc
       sep_step -- u := mem[pLab + z] - 1
       subst hu
       sep_step -- seq_assoc
       sep_step -- mem[repFlag + u] := z + 1
       sep_step with hinrz
-      · have hinrz' : inR.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; exact hinrz
+      · have hinrz' : inR.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hinrz
         rw [ite_eq_left ⟨hcez', hinrz'⟩]; sep_run
       · have hinrz' : ¬ (isCompE.getD z 0 ≠ 0 ∧ inR.getD z 0 ≠ 0) := by
-          rw [List.getD_eq_getElem inR 0 (by omega)]; omega
+          rw [List.getD_eq_getElem inR 0 (by wr_omega)]; wr_omega
         rw [ite_eq_right hinrz']; sep_run
-    · have hcez' : ¬ isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by omega)]; omega
+    · have hcez' : ¬ isCompE.getD z 0 ≠ 0 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       rw [ite_eq_right hcez', ite_eq_right (fun h => hcez' h.1)]; sep_run
   · sep_run
 
@@ -719,7 +719,7 @@ theorem findOnWOmegaPrefix_spec (Ω onW : List ℕ) :
       ((findOnWOmegaPrefix Ω onW n).1 = 0 ∧
         ∀ i < n, onW.getD (Ω.getD i 0) 0 = 0) := by
   intro n; induction n with
-  | zero => intro _; exact Or.inr ⟨rfl, fun _ h => by omega⟩
+  | zero => intro _; exact Or.inr ⟨rfl, fun _ h => by wr_omega⟩
   | succ n ih =>
     intro hn
     unfold findOnWOmegaPrefix
@@ -727,13 +727,13 @@ theorem findOnWOmegaPrefix_spec (Ω onW : List ℕ) :
     · rw [ite_eq_left hcur]
       exact Or.inl ⟨rfl, n, Nat.lt_succ_self n, rfl, hcur⟩
     · rw [ite_eq_right hcur]
-      rcases ih (by omega) with ⟨h1, i, hi, heq, hon⟩ | ⟨h0, hall⟩
-      · exact Or.inl ⟨h1, i, by omega, heq, hon⟩
+      rcases ih (by wr_omega) with ⟨h1, i, hi, heq, hon⟩ | ⟨h0, hall⟩
+      · exact Or.inl ⟨h1, i, by wr_omega, heq, hon⟩
       · refine Or.inr ⟨h0, fun i hi => ?_⟩
         by_cases hin : i < n
         · exact hall i hin
-        · have hieq : i = n := by omega
-          subst hieq; omega
+        · have hieq : i = n := by wr_omega
+          subst hieq; wr_omega
 
 theorem findOuterFlagPrefix_spec (t0 t1 lab : List ℕ) (outer target : ℕ) :
     ∀ n,
@@ -744,7 +744,7 @@ theorem findOuterFlagPrefix_spec (t0 t1 lab : List ℕ) (outer target : ℕ) :
             (fun y => t1.getD (t0.getD y 0) 0)^[k] outer ∧
           lab.getD (findOuterFlagPrefix t0 t1 lab outer target n).2 0 = target) := by
   intro n; induction n with
-  | zero => exact ⟨rfl, fun ⟨_, hk, _⟩ => by omega⟩
+  | zero => exact ⟨rfl, fun ⟨_, hk, _⟩ => by wr_omega⟩
   | succ n ih =>
     obtain ⟨ih1, ih2⟩ := ih
     unfold findOuterFlagPrefix; dsimp only
@@ -755,10 +755,10 @@ theorem findOuterFlagPrefix_spec (t0 t1 lab : List ℕ) (outer target : ℕ) :
     · rw [ite_eq_right hcur]
       have hkn : k < n := by
         by_contra hge
-        have hkeq : k = n := by omega
+        have hkeq : k = n := by wr_omega
         subst hkeq; exact hcur hlab
       obtain ⟨j, hj, hjeq, hjlab⟩ := ih2 ⟨k, hkn, hlab⟩
-      exact ⟨j, by omega, hjeq, hjlab⟩
+      exact ⟨j, by wr_omega, hjeq, hjlab⟩
 
 def lift_findStartOnOmegaSpec (w : ℕ) :
     Spec (ℕ × List ℕ × List ℕ × List ℕ × ℕ × List ℕ × List ℕ × List ℕ) where
@@ -797,17 +797,17 @@ theorem lift_findStartOnOmega_meets {w : ℕ} {prog : Program} {f : ℕ}
        i ≤ Ω.length, 50 * (Ω.length - i) + 60 * F + 35,
        [Assn.list pT0 t0, Assn.list pT1 t1, Assn.list pLab lab,
         Assn.list pΩ Ω, Assn.list pOnW onW, Assn.list pOut out0]⟩
-  · have hΩi_lt : Ω[i]'(by omega) < onW.length := by
-      rw [← List.getD_eq_getElem Ω 0 (by omega)]; exact hΩB i hhi
+  · have hΩi_lt : Ω[i]'(by wr_omega) < onW.length := by
+      rw [← List.getD_eq_getElem Ω 0 (by wr_omega)]; exact hΩB i hhi
     rw [show findOnWOmegaPrefix Ω onW (i + 1) =
         if onW.getD (Ω.getD i 0) 0 ≠ 0 then (1, Ω.getD i 0) else findOnWOmegaPrefix Ω onW i from rfl]
     sep_step -- w := mem[pΩ + i]
     sep_step with hnw
-    · rw [← List.getD_eq_getElem onW 0 (by omega), ← List.getD_eq_getElem Ω 0 (by omega)] at hnw
-      rw [ite_eq_left hnw, List.getD_eq_getElem Ω 0 (by omega)]
+    · rw [← List.getD_eq_getElem onW 0 (by wr_omega), ← List.getD_eq_getElem Ω 0 (by wr_omega)] at hnw
+      rw [ite_eq_left hnw, List.getD_eq_getElem Ω 0 (by wr_omega)]
       sep_run
-    · rw [← List.getD_eq_getElem onW 0 (by omega), ← List.getD_eq_getElem Ω 0 (by omega)] at hnw
-      rw [ite_eq_right (by omega)]
+    · rw [← List.getD_eq_getElem onW 0 (by wr_omega), ← List.getD_eq_getElem Ω 0 (by wr_omega)] at hnw
+      rw [ite_eq_right (by wr_omega)]
       sep_run
   · sep_step -- zin := 0
     sep_step with hfound
@@ -832,19 +832,19 @@ theorem lift_findStartOnOmega_meets {w : ℕ} {prog : Program} {f : ℕ}
           clear hlo hhi hinv_1; induction k with
           | zero => exact houtLt
           | succ k ihk => rw [Function.iterate_succ_apply']; exact (hft _ (hft _ ihk).1).2
-        have ht0y_lt : t0[(findOuterFlagPrefix t0 t1 lab outer ((findOnWOmegaPrefix Ω onW Ω.length).2 + 1) k).1]'(by omega) < F := by
-          rw [← List.getD_eq_getElem t0 0 (by omega)]; exact (hft _ hy_lt).1
+        have ht0y_lt : t0[(findOuterFlagPrefix t0 t1 lab outer ((findOnWOmegaPrefix Ω onW Ω.length).2 + 1) k).1]'(by wr_omega) < F := by
+          rw [← List.getD_eq_getElem t0 0 (by wr_omega)]; exact (hft _ hy_lt).1
         rw [show findOuterFlagPrefix t0 t1 lab outer ((findOnWOmegaPrefix Ω onW Ω.length).2 + 1) (k + 1) =
             let (y, zin) := findOuterFlagPrefix t0 t1 lab outer ((findOnWOmegaPrefix Ω onW Ω.length).2 + 1) k
             let zin' := if lab.getD y 0 = (findOnWOmegaPrefix Ω onW Ω.length).2 + 1 then y else zin
             (t1.getD (t0.getD y 0) 0, zin') from rfl]
         dsimp only
         sep_step with hlabEq
-        · rw [← List.getD_eq_getElem lab 0 (by omega)] at hlabEq
-          rw [ite_eq_left hlabEq, List.getD_eq_getElem t0 0 (by omega), List.getD_eq_getElem t1 0 (by omega)]
+        · rw [← List.getD_eq_getElem lab 0 (by wr_omega)] at hlabEq
+          rw [ite_eq_left hlabEq, List.getD_eq_getElem t0 0 (by wr_omega), List.getD_eq_getElem t1 0 (by wr_omega)]
           sep_run
-        · rw [← List.getD_eq_getElem lab 0 (by omega)] at hlabEq
-          rw [ite_eq_right hlabEq, List.getD_eq_getElem t0 0 (by omega), List.getD_eq_getElem t1 0 (by omega)]
+        · rw [← List.getD_eq_getElem lab 0 (by wr_omega)] at hlabEq
+          rw [ite_eq_right hlabEq, List.getD_eq_getElem t0 0 (by wr_omega), List.getD_eq_getElem t1 0 (by wr_omega)]
           sep_run
       · have hout_eq : (out0.set 0 (findOnWOmegaPrefix Ω onW Ω.length).2).set 1
             (findOuterFlagPrefix t0 t1 lab outer ((findOnWOmegaPrefix Ω onW Ω.length).2 + 1) F).2 =
@@ -1030,19 +1030,19 @@ theorem orbit_period_le_compDegV {t2 lab isCompE t1Comp : List ℕ} {F u z0 : �
       exact hσ_inj x y hx hy hcx hcy (ihk _ _ h1.1 h2.1 h1.2.1 h2.2.1 h1.2.2 h2.2.2 hEq)
   have hex : ∃ p, 0 < p ∧ p ≤ S.card ∧ σC^[p] z0 = z0 := by
     rcases Nat.lt_trichotomy a b with hlt | hEq | hlt
-    · refine ⟨b - a, by omega, by omega, ?_⟩
+    · refine ⟨b - a, by wr_omega, by wr_omega, ?_⟩
       have hsub := hmem (b - a)
       refine hiter_inj a (σC^[b - a] z0) z0 hsub.1 hz0 hsub.2.1 hce0 hsub.2.2 hlab0 ?_
       rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]; exact hab.symm
     · exact (hne hEq).elim
-    · refine ⟨a - b, by omega, by omega, ?_⟩
+    · refine ⟨a - b, by wr_omega, by wr_omega, ?_⟩
       have hsub := hmem (a - b)
       refine hiter_inj b (σC^[a - b] z0) z0 hsub.1 hz0 hsub.2.1 hce0 hsub.2.2 hlab0 ?_
       rw [← Function.iterate_add_apply, Nat.add_sub_cancel' (le_of_lt hlt)]; exact hab
   let p := Nat.find hex
   obtain ⟨hp0, hpS, hper⟩ := Nat.find_spec hex
   refine ⟨p, hp0, hScard ▸ hpS, hper, fun i hip hi0 heq => ?_, fun i _ => hmem i⟩
-  exact Nat.find_min hex hip ⟨hi0, by omega, heq⟩
+  exact Nat.find_min hex hip ⟨hi0, by wr_omega, heq⟩
 
 def lift_bfs3ScanVertSpec (w : ℕ) :
     Spec (ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ ×
@@ -1134,55 +1134,55 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hr_ne0 : r ≠ 0 := by intro h0; subst h0; simp at hcond
     simp only [hr_ne0, ↓reduceIte] at hcond ⊢
     let step := p - r
-    have hstep_lt : step < p := by omega
+    have hstep_lt : step < p := by wr_omega
     let cur := σC^[step] z0
     have hcur_m := hmem step hstep_lt
     have hcur_lt : cur < F := hcur_m.1
-    have ht0c_lt : t0[cur]'(by omega) < F := by rw [← List.getD_eq_getElem t0 0 (by omega)]; exact (hmapB cur hcur_lt).1
-    have ht0c_lt_lab : t0[cur]'(by omega) < lab.length := by omega
-    have hlab_tz : 0 < lab[t0[cur]'(by omega)]'(by omega) ∧ lab[t0[cur]'(by omega)]'(by omega) - 1 < nCap := by
-      rw [← List.getD_eq_getElem lab 0 (by omega)]; exact (hmapB _ ht0c_lt).2.2.2
-    have ht2c_lt : t2[cur]'(by omega) < F := by rw [← List.getD_eq_getElem t2 0 (by omega)]; exact (hmapB cur hcur_lt).2.2.1
-    have hcur_lt_t2 : cur < t2.length := by omega
-    have ht2c_lt_t1c : t2[cur]'(by omega) < t1Comp.length := by omega
-    have hv_lt_vis : lab[t0[cur]'(by omega)]'(by omega) - 1 < visV.length := by rw [hI.1]; exact hlab_tz.2
-    have hnxt_eq : t1Comp[t2[cur]'(by omega)]'(by omega) = σC^[step + 1] z0 := by
-      rw [Function.iterate_succ_apply', ← List.getD_eq_getElem t1Comp 0 (by omega),
-        ← List.getD_eq_getElem t2 0 (by omega)]
-    have hstep1 : p - (r - 1) = step + 1 := by omega
+    have ht0c_lt : t0[cur]'(by wr_omega) < F := by rw [← List.getD_eq_getElem t0 0 (by wr_omega)]; exact (hmapB cur hcur_lt).1
+    have ht0c_lt_lab : t0[cur]'(by wr_omega) < lab.length := by wr_omega
+    have hlab_tz : 0 < lab[t0[cur]'(by wr_omega)]'(by wr_omega) ∧ lab[t0[cur]'(by wr_omega)]'(by wr_omega) - 1 < nCap := by
+      rw [← List.getD_eq_getElem lab 0 (by wr_omega)]; exact (hmapB _ ht0c_lt).2.2.2
+    have ht2c_lt : t2[cur]'(by wr_omega) < F := by rw [← List.getD_eq_getElem t2 0 (by wr_omega)]; exact (hmapB cur hcur_lt).2.2.1
+    have hcur_lt_t2 : cur < t2.length := by wr_omega
+    have ht2c_lt_t1c : t2[cur]'(by wr_omega) < t1Comp.length := by wr_omega
+    have hv_lt_vis : lab[t0[cur]'(by wr_omega)]'(by wr_omega) - 1 < visV.length := by rw [hI.1]; exact hlab_tz.2
+    have hnxt_eq : t1Comp[t2[cur]'(by wr_omega)]'(by wr_omega) = σC^[step + 1] z0 := by
+      rw [Function.iterate_succ_apply', ← List.getD_eq_getElem t1Comp 0 (by wr_omega),
+        ← List.getD_eq_getElem t2 0 (by wr_omega)]
+    have hstep1 : p - (r - 1) = step + 1 := by wr_omega
     have hu_in_q : u ∈ qV.take tail := by
       have htake_u : qV.getD head 0 = u := by
-        have h1 : qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; omega) =
-            qV0[head]'(by have := hInv.2.1; have := hInv.2.2.2.1; omega) := by
+        have h1 : qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; wr_omega) =
+            qV0[head]'(by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega) := by
           have := congrArg (fun l => l[head]?) hq_eq
-          simp only [List.getElem?_take, show head < head + 1 by omega, ↓reduceIte,
-            List.getElem?_eq_getElem (by have := hI.2.1; have := hI.2.2.2.1; omega : head < qV.length),
-            List.getElem?_eq_getElem (by have := hInv.2.1; have := hInv.2.2.2.1; omega : head < qV0.length)] at this
+          simp only [List.getElem?_take, show head < head + 1 by wr_omega, ↓reduceIte,
+            List.getElem?_eq_getElem (by have := hI.2.1; have := hI.2.2.2.1; wr_omega : head < qV.length),
+            List.getElem?_eq_getElem (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega : head < qV0.length)] at this
           exact Option.some.inj this
-        rw [List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; omega),
-          h1, ← List.getD_eq_getElem qV0 0 (by have := hInv.2.1; have := hInv.2.2.2.1; omega), hqhead]
-      rw [← htake_u, List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; omega)]
+        rw [List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; wr_omega),
+          h1, ← List.getD_eq_getElem qV0 0 (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega), hqhead]
+      rw [← htake_u, List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; wr_omega)]
       have hht : head < (qV.take tail).length := by
-        rw [List.length_take]; have := hI.2.1; have := hI.2.2.2.1; omega
-      have hget : (qV.take tail)[head]'hht = qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; omega) :=
+        rw [List.length_take]; have := hI.2.1; have := hI.2.2.2.1; wr_omega
+      have hget : (qV.take tail)[head]'hht = qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; wr_omega) :=
         List.getElem_take
       rw [← hget]; exact List.getElem_mem hht
     have hcur_step_branch : (r = 1 → σC^[step + 1] z0 = z0) ∧ (r ≠ 1 → σC^[step + 1] z0 ≠ z0) := by
       refine ⟨fun hr1 => ?_, fun hr1 => ?_⟩
-      · rw [show step + 1 = p by omega]; exact hper
-      · exact hmin (step + 1) (by omega) (by omega)
+      · rw [show step + 1 = p by wr_omega]; exact hper
+      · exact hmin (step + 1) (by wr_omega) (by wr_omega)
     sep_step -- tz := mem[pT0 + cur]
     subst htz
     sep_step -- v := mem[pLab + tz] - 1
     subst hv
-    let v := lab[t0[cur]'(by omega)]'(by omega) - 1
-    let tz := t0[cur]'(by omega)
-    have htz_d : t0.getD cur 0 = tz := List.getD_eq_getElem _ _ (by omega)
-    have hv_d : lab.getD tz 0 - 1 = v := by rw [List.getD_eq_getElem lab 0 (by omega)]
-    have hv_lt_onW : lab[t0[cur]'(by omega)]'(by omega) - 1 < onW.length := by omega
+    let v := lab[t0[cur]'(by wr_omega)]'(by wr_omega) - 1
+    let tz := t0[cur]'(by wr_omega)
+    have htz_d : t0.getD cur 0 = tz := List.getD_eq_getElem _ _ (by wr_omega)
+    have hv_d : lab.getD tz 0 - 1 = v := by rw [List.getD_eq_getElem lab 0 (by wr_omega)]
+    have hv_lt_onW : lab[t0[cur]'(by wr_omega)]'(by wr_omega) - 1 < onW.length := by wr_omega
     sep_step with hwon -- if mem[onW + v]
     · -- `onW[v] ≠ 0`: record `(v, tz, 1)` if `out[2] == 0`!
-      have hwon' : onW.getD v 0 ≠ 0 := by rw [List.getD_eq_getElem onW 0 (by omega)]; exact hwon
+      have hwon' : onW.getD v 0 ≠ 0 := by rw [List.getD_eq_getElem onW 0 (by wr_omega)]; exact hwon
       sep_step with hout2
       · -- `out[2] = 0`: write `out' := ((out.set 0 v).set 1 tz).set 2 1`!
         let out' := ((out.set 0 v).set 1 tz).set 2 1
@@ -1209,7 +1209,7 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           rw [hout'_2]
           by_cases hjs : j < step
           · exact ⟨fun _ => Nat.one_ne_zero, (hdone j hjs).2⟩
-          · have hje : j = step := by omega
+          · have hje : j = step := by wr_omega
             subst hje
             refine ⟨fun _ => Nat.one_ne_zero, fun h0 => ?_⟩
             rw [htz_d, hv_d] at h0; exact (hwon' h0).elim
@@ -1220,26 +1220,26 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             by_contra hne1; exact hcur_step_branch.2 hne1 (hnxt_eq ▸ hcur_z0)
           subst hr1
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 0 visV qV tail out' :=
-            ⟨Nat.zero_le _, hout'_l, hq_eq, hmono, hI', by rw [show p - 0 = step + 1 by omega]; exact hdone', htail_ge⟩
+            ⟨Nat.zero_le _, hout'_l, hq_eq, hmono, hI', by rw [show p - 0 = step + 1 by wr_omega]; exact hdone', htail_ge⟩
           rw [hcur_z0]
           sep_run
           sep_exists (0, visV, qV, tail, out')
         · have hr1 : r ≠ 1 := fun h1 => hcur_z0 (hnxt_eq.trans (hcur_step_branch.1 h1))
-          have hrm1 : r - 1 ≠ 0 := by omega
+          have hrm1 : r - 1 ≠ 0 := by wr_omega
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 (r - 1) visV qV tail out' :=
-            ⟨by omega, hout'_l, hq_eq, hmono, hI', by rw [hstep1]; exact hdone', htail_ge⟩
+            ⟨by wr_omega, hout'_l, hq_eq, hmono, hI', by rw [hstep1]; exact hdone', htail_ge⟩
           sep_run
           sep_exists (r - 1, visV, qV, tail, out')
           simp only [hrm1, ↓reduceIte, hstep1]; exact hnxt_eq
       · -- `out[2] ≠ 0` already: unchanged!
-        have hout2' : out.getD 2 0 ≠ 0 := by rw [List.getD_eq_getElem out 0 (by omega)]; exact hout2
+        have hout2' : out.getD 2 0 ≠ 0 := by rw [List.getD_eq_getElem out 0 (by wr_omega)]; exact hout2
         have hdone' : ∀ j < step + 1,
             let z := σC^[j] z0; let vj := lab.getD (t0.getD z 0) 0 - 1
             (onW.getD vj 0 ≠ 0 → out.getD 2 0 ≠ 0) ∧ (onW.getD vj 0 = 0 → visV.getD vj 0 ≠ 0) := by
           intro j hj
           by_cases hjs : j < step
           · exact hdone j hjs
-          · have hje : j = step := by omega
+          · have hje : j = step := by wr_omega
             subst hje
             refine ⟨fun _ => hout2', fun h0 => ?_⟩
             rw [htz_d, hv_d] at h0; exact (hwon' h0).elim
@@ -1251,50 +1251,50 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             by_contra hne1; exact hcur_step_branch.2 hne1 (hnxt_eq ▸ hcur_z0)
           subst hr1
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 0 visV qV tail out :=
-            ⟨Nat.zero_le _, hout_l, hq_eq, hmono, hI, by rw [show p - 0 = step + 1 by omega]; exact hdone', htail_ge⟩
+            ⟨Nat.zero_le _, hout_l, hq_eq, hmono, hI, by rw [show p - 0 = step + 1 by wr_omega]; exact hdone', htail_ge⟩
           rw [hcur_z0]
           sep_run
           sep_exists (0, visV, qV, tail, out)
         · have hr1 : r ≠ 1 := fun h1 => hcur_z0 (hnxt_eq.trans (hcur_step_branch.1 h1))
-          have hrm1 : r - 1 ≠ 0 := by omega
+          have hrm1 : r - 1 ≠ 0 := by wr_omega
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 (r - 1) visV qV tail out :=
-            ⟨by omega, hout_l, hq_eq, hmono, hI, by rw [hstep1]; exact hdone', htail_ge⟩
+            ⟨by wr_omega, hout_l, hq_eq, hmono, hI, by rw [hstep1]; exact hdone', htail_ge⟩
           sep_run
           sep_exists (r - 1, visV, qV, tail, out)
           simp only [hrm1, ↓reduceIte, hstep1]; exact hnxt_eq
     · -- `onW[v] = 0`: push `v` if `visV[v] == 0`!
-      have hwon' : onW.getD v 0 = 0 := by rw [List.getD_eq_getElem onW 0 (by omega)]; exact hwon
+      have hwon' : onW.getD v 0 = 0 := by rw [List.getD_eq_getElem onW 0 (by wr_omega)]; exact hwon
       sep_step with hvis0
       · -- `visV[v] = 0`: push `v`!
-        have hvis0' : visV.getD v 0 = 0 := by rw [List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact hvis0
+        have hvis0' : visV.getD v 0 = 0 := by rw [List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact hvis0
         have hv_not_q : v ∉ qV.take tail := fun hm =>
-          (by omega : visV.getD v 0 ≠ 0 → False) ((hI.2.2.2.2.2.1 v hlab_tz.2).mpr hm)
+          (by wr_omega : visV.getD v 0 ≠ 0 → False) ((hI.2.2.2.2.2.1 v hlab_tz.2).mpr hm)
         have htail_lt : tail < nCap := by
           have hcard : (qV.take tail).toFinset.card = tail := by
             rw [List.toFinset_card_of_nodup hI.2.2.2.2.1, List.length_take]
-            have := hI.2.1; have := hI.2.2.2.1; omega
+            have := hI.2.1; have := hI.2.2.2.1; wr_omega
           have hsub : insert v (qV.take tail).toFinset ⊆ Finset.range nCap := by
             intro x hx; simp only [Finset.mem_insert, List.mem_toFinset] at hx
             rw [Finset.mem_range]
             rcases hx with rfl | hx'; exact hlab_tz.2; exact (hI.2.2.2.2.2.2.1 x hx').1
           have hle := Finset.card_le_card hsub
           rw [Finset.card_insert_of_notMem (by simpa using hv_not_q), hcard, Finset.card_range] at hle
-          omega
+          wr_omega
         let visV' := visV.set v 1
         let qV' := qV.set tail v
         have htake_eq : qV'.take (tail + 1) = qV.take tail ++ [v] := by
-          have htl_lt : tail < qV.length := by have := hI.2.1; omega
+          have htl_lt : tail < qV.length := by have := hI.2.1; wr_omega
           rw [List.take_succ_eq_append_getElem (by simp [qV', htl_lt])]
           simp only [qV', List.getElem_set_self, List.take_set_of_le (le_refl tail)]
         have hq_eq' : qV'.take (head + 1) = qV0.take (head + 1) := by
           have hle : head + 1 ≤ tail := by
             have h1 := congrArg List.length hq_eq
             have := hI.2.1; have := hInv.2.1; have := hI.2.2.1; have := hI.2.2.2.1
-            have := hInv.2.2.2.1; omega
+            have := hInv.2.2.2.1; wr_omega
           rw [List.take_set_of_le hle]; exact hq_eq
         have hI' : Bfs3VInv F nCap t0 lab isCompE onW Ω visV' qV' head (tail + 1)
             (out.getD 2 0) (out.getD 0 0) (out.getD 1 0) := by
-          refine ⟨by simp [visV', hI.1], by simp [qV', hI.2.1], by have := hI.2.2.1; omega, by omega,
+          refine ⟨by simp [visV', hI.1], by simp [qV', hI.2.1], by have := hI.2.2.1; wr_omega, by wr_omega,
             by rw [htake_eq, List.nodup_append]; exact ⟨hI.2.2.2.2.1, List.nodup_singleton v, fun a ha b hb hEq => by
               rw [List.mem_singleton] at hb; subst hb; subst hEq; exact hv_not_q ha⟩,
             fun x hx => ?_, fun x hx => ?_, fun hf => ?_, fun i hi z hz hce hlz => ?_⟩
@@ -1302,7 +1302,7 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
               List.getD_eq_getElem visV' 0 (by simp [visV', hI.1, hx]), List.getElem_set]
             by_cases hxv : v = x
             · subst hxv; simp
-            · rw [ite_eq_right hxv, ← List.getD_eq_getElem visV 0 (by have := hI.1; omega),
+            · rw [ite_eq_right hxv, ← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega),
                 hI.2.2.2.2.2.1 x hx]
               constructor; exact Or.inl; rintro (h | h); exact h; exact (hxv h.symm).elim
           · rw [htake_eq, List.mem_append, List.mem_singleton] at hx
@@ -1314,9 +1314,9 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           · obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hI.2.2.2.2.2.2.2.1 hf
             exact ⟨h1, h2, h3, h4, h5, by rw [htake_eq]; exact List.mem_append_left _ h6⟩
           · have hqi : qV'.getD i 0 = qV.getD i 0 := by
-              rw [List.getD_eq_getElem qV' 0 (by rw [List.length_set, hI.2.1]; have := hI.2.2.1; omega),
-                List.getElem_set_ne (by have := hI.2.2.1; omega),
-                ← List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.1; omega)]
+              rw [List.getD_eq_getElem qV' 0 (by rw [List.length_set, hI.2.1]; have := hI.2.2.1; wr_omega),
+                List.getElem_set_ne (by have := hI.2.2.1; wr_omega),
+                ← List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.1; wr_omega)]
             rw [hqi] at hlz
             obtain ⟨h1, h2⟩ := hI.2.2.2.2.2.2.2.2 i hi z hz hce hlz
             refine ⟨h1, fun h0 => ?_⟩
@@ -1324,7 +1324,7 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             rw [List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hlt_w), List.getElem_set]
             split_ifs
             · exact Nat.one_ne_zero
-            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact h2 h0
+            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact h2 h0
         have hdone' : ∀ j < step + 1,
             let z := σC^[j] z0; let vj := lab.getD (t0.getD z 0) 0 - 1
             (onW.getD vj 0 ≠ 0 → out.getD 2 0 ≠ 0) ∧ (onW.getD vj 0 = 0 → visV'.getD vj 0 ≠ 0) := by
@@ -1333,12 +1333,12 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           · obtain ⟨h1, h2⟩ := hdone j hjs
             refine ⟨h1, fun h0 => ?_⟩
             have hlt_w : lab.getD (t0.getD (σC^[j] z0) 0) 0 - 1 < nCap :=
-              (hmapB _ (hmapB _ (hmem j (by omega)).1).1).2.2.2.2
+              (hmapB _ (hmapB _ (hmem j (by wr_omega)).1).1).2.2.2.2
             rw [List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hlt_w), List.getElem_set]
             split_ifs
             · exact Nat.one_ne_zero
-            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact h2 h0
-          · have hje : j = step := by omega
+            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact h2 h0
+          · have hje : j = step := by wr_omega
             subst hje
             refine ⟨fun hne => (hne (by rw [htz_d, hv_d]; exact hwon')).elim, fun _ => ?_⟩
             rw [htz_d, hv_d, List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hlab_tz.2),
@@ -1349,7 +1349,7 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
           rw [List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hx), List.getElem_set]
           split_ifs
           · exact Nat.one_ne_zero
-          · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact hmono x hx h0
+          · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact hmono x hx h0
         have htail_lt_q : tail < qV.length := by rw [hI.2.1]; exact htail_lt
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- 2 stores + tail+1 + cur
         subst cur_1
@@ -1358,26 +1358,26 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             by_contra hne1; exact hcur_step_branch.2 hne1 (hnxt_eq ▸ hcur_z0)
           subst hr1
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 0 visV' qV' (tail + 1) out :=
-            ⟨Nat.zero_le _, hout_l, hq_eq', hmono', hI', by rw [show p - 0 = step + 1 by omega]; exact hdone', by omega⟩
+            ⟨Nat.zero_le _, hout_l, hq_eq', hmono', hI', by rw [show p - 0 = step + 1 by wr_omega]; exact hdone', by wr_omega⟩
           rw [hcur_z0]
           sep_run
           sep_exists (0, visV', qV', tail + 1, out)
         · have hr1 : r ≠ 1 := fun h1 => hcur_z0 (hnxt_eq.trans (hcur_step_branch.1 h1))
-          have hrm1 : r - 1 ≠ 0 := by omega
+          have hrm1 : r - 1 ≠ 0 := by wr_omega
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 (r - 1) visV' qV' (tail + 1) out :=
-            ⟨by omega, hout_l, hq_eq', hmono', hI', by rw [hstep1]; exact hdone', by omega⟩
+            ⟨by wr_omega, hout_l, hq_eq', hmono', hI', by rw [hstep1]; exact hdone', by wr_omega⟩
           sep_run
           sep_exists (r - 1, visV', qV', tail + 1, out)
           simp only [hrm1, ↓reduceIte, hstep1]; exact hnxt_eq
       · -- `visV[v] ≠ 0`: already visited!
-        have hvis_ne : visV.getD v 0 ≠ 0 := by rw [List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact hvis0
+        have hvis_ne : visV.getD v 0 ≠ 0 := by rw [List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact hvis0
         have hdone' : ∀ j < step + 1,
             let z := σC^[j] z0; let vj := lab.getD (t0.getD z 0) 0 - 1
             (onW.getD vj 0 ≠ 0 → out.getD 2 0 ≠ 0) ∧ (onW.getD vj 0 = 0 → visV.getD vj 0 ≠ 0) := by
           intro j hj
           by_cases hjs : j < step
           · exact hdone j hjs
-          · have hje : j = step := by omega
+          · have hje : j = step := by wr_omega
             subst hje
             refine ⟨fun hne => (hne (by rw [htz_d, hv_d]; exact hwon')).elim, fun _ => ?_⟩
             rw [htz_d, hv_d]; exact hvis_ne
@@ -1389,14 +1389,14 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
             by_contra hne1; exact hcur_step_branch.2 hne1 (hnxt_eq ▸ hcur_z0)
           subst hr1
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 0 visV qV tail out :=
-            ⟨Nat.zero_le _, hout_l, hq_eq, hmono, hI, by rw [show p - 0 = step + 1 by omega]; exact hdone', htail_ge⟩
+            ⟨Nat.zero_le _, hout_l, hq_eq, hmono, hI, by rw [show p - 0 = step + 1 by wr_omega]; exact hdone', htail_ge⟩
           rw [hcur_z0]
           sep_run
           sep_exists (0, visV, qV, tail, out)
         · have hr1 : r ≠ 1 := fun h1 => hcur_z0 (hnxt_eq.trans (hcur_step_branch.1 h1))
-          have hrm1 : r - 1 ≠ 0 := by omega
+          have hrm1 : r - 1 ≠ 0 := by wr_omega
           have hinv' : ScanVertInv F nCap p head tail0 z0 t0 t2 lab isCompE t1Comp onW Ω visV0 qV0 (r - 1) visV qV tail out :=
-            ⟨by omega, hout_l, hq_eq, hmono, hI, by rw [hstep1]; exact hdone', htail_ge⟩
+            ⟨by wr_omega, hout_l, hq_eq, hmono, hI, by rw [hstep1]; exact hdone', htail_ge⟩
           sep_run
           sep_exists (r - 1, visV, qV, tail, out)
           simp only [hrm1, ↓reduceIte, hstep1]; exact hnxt_eq
@@ -1405,28 +1405,28 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
     subst hr0
     simp only [Nat.sub_zero, ↓reduceIte] at hdone ⊢
     -- Upgrade `Bfs3VInv` from `head` to `head + 1` using `hσ_cov`, `ht2_t0`, and `hdone`!
-    have hhead_le_tail : head + 1 ≤ tail := by omega
+    have hhead_le_tail : head + 1 ≤ tail := by wr_omega
     have hI_next : Bfs3VInv F nCap t0 lab isCompE onW Ω visV qV (head + 1) tail
         (out.getD 2 0) (out.getD 0 0) (out.getD 1 0) := by
       refine ⟨hI.1, hI.2.1, hhead_le_tail, hI.2.2.2.1, hI.2.2.2.2.1, hI.2.2.2.2.2.1,
         hI.2.2.2.2.2.2.1, hI.2.2.2.2.2.2.2.1, fun i hi z hz hce hlz => ?_⟩
       by_cases hih : i < head
       · exact hI.2.2.2.2.2.2.2.2 i hih z hz hce hlz
-      · have hie : i = head := by omega
+      · have hie : i = head := by wr_omega
         subst i
         have hqhi : qV.getD head 0 = u := by
-          have h1 : qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; omega) =
-              qV0[head]'(by have := hInv.2.1; have := hInv.2.2.2.1; omega) := by
+          have h1 : qV[head]'(by have := hI.2.1; have := hI.2.2.2.1; wr_omega) =
+              qV0[head]'(by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega) := by
             have := congrArg (fun l => l[head]?) hq_eq
-            simp only [List.getElem?_take, show head < head + 1 by omega, ↓reduceIte,
-              List.getElem?_eq_getElem (by have := hI.2.1; have := hI.2.2.2.1; omega : head < qV.length),
-              List.getElem?_eq_getElem (by have := hInv.2.1; have := hInv.2.2.2.1; omega : head < qV0.length)] at this
+            simp only [List.getElem?_take, show head < head + 1 by wr_omega, ↓reduceIte,
+              List.getElem?_eq_getElem (by have := hI.2.1; have := hI.2.2.2.1; wr_omega : head < qV.length),
+              List.getElem?_eq_getElem (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega : head < qV0.length)] at this
             exact Option.some.inj this
-          rw [List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; omega),
-            h1, ← List.getD_eq_getElem qV0 0 (by have := hInv.2.1; have := hInv.2.2.2.1; omega), hqhead]
+          rw [List.getD_eq_getElem qV 0 (by have := hI.2.1; have := hI.2.2.2.1; wr_omega),
+            h1, ← List.getD_eq_getElem qV0 0 (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega), hqhead]
         have hlab_eq : lab.getD z 0 = lab.getD z0 0 := by
           have h1 := (hmapB z hz).2.2.2.1; have h2 := (hmapB z0 hz0).2.2.2.1
-          rw [hqhi] at hlz; dsimp only [u] at hlz; omega
+          rw [hqhi] at hlz; dsimp only [u] at hlz; wr_omega
         obtain ⟨k, hk⟩ := hσ_cov z hz hce hlab_eq
         have hmod : σC^[k % p] z0 = σC^[k] z0 := by
           have hper_mul : ∀ m, σC^[m * p] z0 = z0 := fun m => by
@@ -1443,10 +1443,10 @@ theorem lift_bfs3ScanVert_meets {w : ℕ} {prog : Program} {f : ℕ}
         · rw [hk2, ht2_t0 z hz] at hkm; exact hkm
     sep_run
   · dsimp only [u] at hp_le
-    omega
-  · have hp_ne : p ≠ 0 := by omega
+    wr_omega
+  · have hp_ne : p ≠ 0 := by wr_omega
     simp [hp_ne]
-  · exact ⟨le_refl p, houtl, rfl, fun _ _ h => h, hInv, fun _ hj => by omega, le_refl tail0⟩
+  · exact ⟨le_refl p, houtl, rfl, fun _ _ h => h, hInv, fun _ hj => by wr_omega, le_refl tail0⟩
 
 /-- BFS 3 on `M_comp` avoiding `onW`: seeds `Ω`, pops vertices from `qV`, scans each popped
 vertex via `scanVert` (`lift_bfs3ScanVert`), and writes `[outV, outZ, found]` at `outTriple`. -/
@@ -1560,67 +1560,67 @@ theorem lift_bfs3Start_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
       Bfs3VInv F nCap t0 lab isCompE onW Ω st.1 st.2.1 0 st.2.2 0 0 0 := by
     intro i; induction i with
     | zero =>
-      intro _; refine ⟨fun _ h => by omega, by simp [seedOmegaStep, hvis0], hql, le_refl 0, Nat.zero_le _,
+      intro _; refine ⟨fun _ h => by wr_omega, by simp [seedOmegaStep, hvis0], hql, le_refl 0, Nat.zero_le _,
         List.nodup_nil, fun v hv => by simp [seedOmegaStep, hvis0, hv], fun _ h => by simp [seedOmegaStep] at h,
-        fun h => (h rfl).elim, fun _ h => by omega⟩
+        fun h => (h rfl).elim, fun _ h => by wr_omega⟩
     | succ i ih =>
       intro hi
-      obtain ⟨hseed, hI⟩ := ih (by omega)
-      set visV := (seedOmegaStep Ω i (visV0, qV0, 0)).1
-      set qV := (seedOmegaStep Ω i (visV0, qV0, 0)).2.1
-      set tail := (seedOmegaStep Ω i (visV0, qV0, 0)).2.2
+      obtain ⟨hseed, hI⟩ := ih (by wr_omega)
+      wr_set visV := (seedOmegaStep Ω i (visV0, qV0, 0)).1
+      wr_set qV := (seedOmegaStep Ω i (visV0, qV0, 0)).2.1
+      wr_set tail := (seedOmegaStep Ω i (visV0, qV0, 0)).2.2
       unfold seedOmegaStep; dsimp only
-      have hΩi_lt : Ω.getD i 0 < nCap := (hΩB i (by omega)).1
-      have hΩi_onW : onW.getD (Ω.getD i 0) 0 = 0 := (hΩB i (by omega)).2
+      have hΩi_lt : Ω.getD i 0 < nCap := (hΩB i (by wr_omega)).1
+      have hΩi_onW : onW.getD (Ω.getD i 0) 0 = 0 := (hΩB i (by wr_omega)).2
       by_cases hvisw : visV.getD (Ω.getD i 0) 0 = 0
       · rw [ite_eq_left hvisw]
         have hv_not_q : Ω.getD i 0 ∉ qV.take tail := fun hm =>
-          (by omega : visV.getD (Ω.getD i 0) 0 ≠ 0 → False) ((hI.2.2.2.2.2.1 _ hΩi_lt).mpr hm)
+          (by wr_omega : visV.getD (Ω.getD i 0) 0 ≠ 0 → False) ((hI.2.2.2.2.2.1 _ hΩi_lt).mpr hm)
         have htail_lt : tail < nCap := by
           have hcard : (qV.take tail).toFinset.card = tail := by
             rw [List.toFinset_card_of_nodup hI.2.2.2.2.1, List.length_take]
-            have := hI.2.1; have := hI.2.2.2.1; omega
+            have := hI.2.1; have := hI.2.2.2.1; wr_omega
           have hsub : insert (Ω.getD i 0) (qV.take tail).toFinset ⊆ Finset.range nCap := by
             intro x hx; simp only [Finset.mem_insert, List.mem_toFinset] at hx
             rw [Finset.mem_range]
             rcases hx with rfl | hx'; exact hΩi_lt; exact (hI.2.2.2.2.2.2.1 x hx').1
           have hle := Finset.card_le_card hsub
           rw [Finset.card_insert_of_notMem (by simpa using hv_not_q), hcard, Finset.card_range] at hle
-          omega
+          wr_omega
         let visV' := visV.set (Ω.getD i 0) 1
         let qV' := qV.set tail (Ω.getD i 0)
         have htake_eq : qV'.take (tail + 1) = qV.take tail ++ [Ω.getD i 0] := by
-          have htl_lt : tail < qV.length := by have := hI.2.1; omega
+          have htl_lt : tail < qV.length := by have := hI.2.1; wr_omega
           rw [List.take_succ_eq_append_getElem (by simp [qV', htl_lt])]
           simp only [qV', List.getElem_set_self, List.take_set_of_le (le_refl tail)]
         refine ⟨fun j hj => ?_, by rw [List.length_set, hI.1], by rw [List.length_set, hI.2.1], Nat.zero_le _, Nat.succ_le_of_lt htail_lt,
           by rw [htake_eq, List.nodup_append]; exact ⟨hI.2.2.2.2.1, List.nodup_singleton _, fun a ha b hb hEq => by
             rw [List.mem_singleton] at hb; subst hb; subst hEq; exact hv_not_q ha⟩,
-          fun x hx => ?_, fun x hx => ?_, fun h0 => (h0 rfl).elim, fun _ h => by omega⟩
-        · have hltj : Ω.getD j 0 < nCap := (hΩB j (by omega)).1
+          fun x hx => ?_, fun x hx => ?_, fun h0 => (h0 rfl).elim, fun _ h => by wr_omega⟩
+        · have hltj : Ω.getD j 0 < nCap := (hΩB j (by wr_omega)).1
           rw [List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hltj), List.getElem_set]
           by_cases hji : j < i
           · split_ifs
             · exact Nat.one_ne_zero
-            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; omega)]; exact hseed j hji
-          · have hje : j = i := by omega
+            · rw [← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega)]; exact hseed j hji
+          · have hje : j = i := by wr_omega
             subst hje; rw [ite_eq_left rfl]; exact Nat.one_ne_zero
         · rw [htake_eq, List.mem_append, List.mem_singleton,
             List.getD_eq_getElem visV' 0 (by rw [List.length_set, hI.1]; exact hx), List.getElem_set]
           by_cases hxw : Ω.getD i 0 = x
           · subst hxw; simp
-          · rw [ite_eq_right hxw, ← List.getD_eq_getElem visV 0 (by have := hI.1; omega),
+          · rw [ite_eq_right hxw, ← List.getD_eq_getElem visV 0 (by have := hI.1; wr_omega),
               hI.2.2.2.2.2.1 x hx]
             constructor; exact Or.inl; rintro (h | h); exact h; exact (hxw h.symm).elim
         · rw [htake_eq, List.mem_append, List.mem_singleton] at hx
           rcases hx with hx' | rfl
           · exact hI.2.2.2.2.2.2.1 x hx'
-          · exact ⟨hΩi_lt, hΩi_onW, Ω.getD i 0, by rw [List.getD_eq_getElem Ω 0 (by omega)]; exact List.getElem_mem _, .refl⟩
+          · exact ⟨hΩi_lt, hΩi_onW, Ω.getD i 0, by rw [List.getD_eq_getElem Ω 0 (by wr_omega)]; exact List.getElem_mem _, .refl⟩
       · rw [ite_eq_right hvisw]
         refine ⟨fun j hj => ?_, hI⟩
         by_cases hji : j < i
         · exact hseed j hji
-        · have hje : j = i := by omega
+        · have hje : j = i := by wr_omega
           subst hje; exact hvisw
   sep_step; sep_step; sep_step -- write [0, 0, 0]
   rw [hout_zero]
@@ -1632,20 +1632,20 @@ theorem lift_bfs3Start_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
        [Assn.list pT0 t0, Assn.list pT2 t2, Assn.list pLab lab, Assn.list pΩ Ω,
         Assn.list pT1C t1Comp, Assn.list pOnW onW, Assn.list pRep repFlag,
         Assn.list pVis st.1, Assn.list pQ st.2.1, Assn.list pOut [0, 0, 0]]⟩
-  · obtain ⟨_, hI⟩ := hseed_inv i (by omega)
-    obtain ⟨_, hI1⟩ := hseed_inv (i + 1) (by omega)
-    have hΩi_lt : Ω[i]'(by omega) < nCap := by rw [← List.getD_eq_getElem Ω 0 (by omega)]; exact (hΩB i hhi).1
+  · obtain ⟨_, hI⟩ := hseed_inv i (by wr_omega)
+    obtain ⟨_, hI1⟩ := hseed_inv (i + 1) (by wr_omega)
+    have hΩi_lt : Ω[i]'(by wr_omega) < nCap := by rw [← List.getD_eq_getElem Ω 0 (by wr_omega)]; exact (hΩB i hhi).1
     rw [show seedOmegaStep Ω (i + 1) (visV0, qV0, 0) =
         let st := seedOmegaStep Ω i (visV0, qV0, 0)
         let v := Ω.getD i 0
         if st.1.getD v 0 = 0 then (st.1.set v 1, st.2.1.set st.2.2 v, st.2.2 + 1) else st from rfl]
     dsimp only
-    rw [List.getD_eq_getElem Ω 0 (by omega)]
+    rw [List.getD_eq_getElem Ω 0 (by wr_omega)]
     sep_step -- w := mem[pΩ + i]
-    have hΩi_vis : Ω[i]'(by omega) < (seedOmegaStep Ω i (visV0, qV0, 0)).1.length := by
+    have hΩi_vis : Ω[i]'(by wr_omega) < (seedOmegaStep Ω i (visV0, qV0, 0)).1.length := by
       rw [hI.1]; exact hΩi_lt
     sep_step with hvisw
-    · rw [← List.getD_eq_getElem _ 0 (by have := hI.1; omega)] at hvisw
+    · rw [← List.getD_eq_getElem _ 0 (by have := hI.1; wr_omega)] at hvisw
       rw [ite_eq_left hvisw]
       have htl_lt : (seedOmegaStep Ω i (visV0, qV0, 0)).2.2 < nCap := by
         have h1 := hI1.2.2.2.1
@@ -1662,14 +1662,14 @@ theorem lift_bfs3Start_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
       have htl_lt_q : (seedOmegaStep Ω i (visV0, qV0, 0)).2.2 < (seedOmegaStep Ω i (visV0, qV0, 0)).2.1.length := by
         rw [hI.2.1]; exact htl_lt
       sep_run
-    · rw [← List.getD_eq_getElem _ 0 (by have := hI.1; omega)] at hvisw
+    · rw [← List.getD_eq_getElem _ 0 (by have := hI.1; wr_omega)] at hvisw
       rw [ite_eq_right hvisw]
       sep_run
   · -- After seeding `Ω`: run `while head < tail`!
     obtain ⟨hseed_s, hI_s⟩ := hseed_inv Ω.length (le_refl _)
-    set visV_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).1
-    set qV_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).2.1
-    set tail_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).2.2
+    wr_set visV_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).1
+    wr_set qV_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).2.1
+    wr_set tail_s := (seedOmegaStep Ω Ω.length (visV0, qV0, 0)).2.2
     sep_step -- head := 0
     sep_while (fun (st : ℕ × List ℕ × List ℕ × ℕ × List ℕ) =>
         let h := st.1; let visV := st.2.1; let qV := st.2.2.1; let tail := st.2.2.2.1; let out := st.2.2.2.2
@@ -1683,29 +1683,29 @@ theorem lift_bfs3Start_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
       (fun st => nCap - st.1) from (0, visV_s, qV_s, tail_s, [0, 0, 0]) with ⟨h, visV, qV, tail, out⟩
     · obtain ⟨hout_l, hΩ_vis, hI⟩ := hinv_1
       have hq_len : qV.length = nCap := hI.2.1
-      have hht : h < nCap := by have := hI.2.2.2.1; omega
-      have hu_mem : qV[h]'(by omega) ∈ qV.take tail := by
-        have h1 : h < (qV.take tail).length := by rw [List.length_take]; have := hI.2.2.2.1; omega
-        have h2 : (qV.take tail)[h]'h1 = qV[h]'(by omega) := List.getElem_take
+      have hht : h < nCap := by have := hI.2.2.2.1; wr_omega
+      have hu_mem : qV[h]'(by wr_omega) ∈ qV.take tail := by
+        have h1 : h < (qV.take tail).length := by rw [List.length_take]; have := hI.2.2.2.1; wr_omega
+        have h2 : (qV.take tail)[h]'h1 = qV[h]'(by wr_omega) := List.getElem_take
         rw [← h2]; exact List.getElem_mem h1
-      have hu_lt : qV[h]'(by omega) < nCap := (hI.2.2.2.2.2.2.1 _ hu_mem).1
+      have hu_lt : qV[h]'(by wr_omega) < nCap := (hI.2.2.2.2.2.2.1 _ hu_mem).1
       have hnd_h1 : (qV.take (h + 1)).Nodup := by
         have hsub : qV.take (h + 1) = (qV.take tail).take (h + 1) := by
-          rw [List.take_take, Nat.min_eq_left (by omega)]
+          rw [List.take_take, Nat.min_eq_left (by wr_omega)]
         rw [hsub]; exact hI.2.2.2.2.1.take
-      have hdeg_step := unpoppedDegSum_step lab isCompE F nCap qV h (by omega) hu_lt hnd_h1
+      have hdeg_step := unpoppedDegSum_step lab isCompE F nCap qV h (by wr_omega) hu_lt hnd_h1
       sep_step -- u := mem[qV + head]
       sep_step -- rp := mem[repFlag + u]
       subst hrp
       sep_step with hrp_ne
       · -- `repFlag[u] ≠ 0`: call `lift_bfs3ScanVert`!
-        have hrp_ne' : repFlag.getD (qV[h]'(by omega)) 0 ≠ 0 := by
-          rw [List.getD_eq_getElem repFlag 0 (by omega)]; exact hrp_ne
+        have hrp_ne' : repFlag.getD (qV[h]'(by wr_omega)) 0 ≠ 0 := by
+          rw [List.getD_eq_getElem repFlag 0 (by wr_omega)]; exact hrp_ne
         obtain ⟨hz0_lt, hce0, hlab0⟩ := hrep_ok _ hu_lt hrp_ne'
-        have hz0_eq : repFlag[qV[h]'(by omega)]'(by omega) - 1 = repFlag.getD (qV[h]'(by omega)) 0 - 1 := by
-          rw [List.getD_eq_getElem repFlag 0 (by omega)]
+        have hz0_eq : repFlag[qV[h]'(by wr_omega)]'(by wr_omega) - 1 = repFlag.getD (qV[h]'(by wr_omega)) 0 - 1 := by
+          rw [List.getD_eq_getElem repFlag 0 (by wr_omega)]
         sep_step from (F, nCap, t0, t2, lab, isCompE, t1Comp, onW, Ω, visV, qV, h, tail,
-          repFlag[qV[h]'(by omega)]'(by omega) - 1, out)
+          repFlag[qV[h]'(by wr_omega)]'(by wr_omega) - 1, out)
         · have hΩ_vis' : ∀ w0 ∈ Ω, visV'.getD w0 0 ≠ 0 := by
             intro w0 hw0
             have hw0_lt : w0 < nCap := by
@@ -1716,38 +1716,38 @@ theorem lift_bfs3Start_meets {w : ℕ} {prog : Program} {f fScan : ℕ}
               unpoppedDegSum lab isCompE F nCap qV (h + 1) := by
             unfold unpoppedDegSum; rw [h_2]
           sep_run
-          · rw [hdeg_eq, hz0_eq, hlab0, hdeg_step]; omega
+          · rw [hdeg_eq, hz0_eq, hlab0, hdeg_step]; wr_omega
           · exact ⟨h_1, hΩ_vis', h_4⟩
         · rw [hz0_eq]
           exact fun z hz hce hlab => hσ_cov _ z hz0_lt hz hce0 hce hlab.symm
         · rw [hz0_eq]; exact hce0
-        · rw [hz0_eq, List.getD_eq_getElem qV 0 (by omega), hlab0]
+        · rw [hz0_eq, List.getD_eq_getElem qV 0 (by wr_omega), hlab0]
       · -- `repFlag[u] = 0`:
-        have hrp0' : repFlag.getD (qV[h]'(by omega)) 0 = 0 := by
-          rw [List.getD_eq_getElem repFlag 0 (by omega)]; exact hrp_ne
+        have hrp0' : repFlag.getD (qV[h]'(by wr_omega)) 0 = 0 := by
+          rw [List.getD_eq_getElem repFlag 0 (by wr_omega)]; exact hrp_ne
         have hI' : Bfs3VInv F nCap t0 lab isCompE onW Ω visV qV (h + 1) tail
             (out.getD 2 0) (out.getD 0 0) (out.getD 1 0) := by
-          refine ⟨hI.1, hI.2.1, by omega, hI.2.2.2.1, hI.2.2.2.2.1, hI.2.2.2.2.2.1,
+          refine ⟨hI.1, hI.2.1, by wr_omega, hI.2.2.2.1, hI.2.2.2.2.1, hI.2.2.2.2.2.1,
             hI.2.2.2.2.2.2.1, hI.2.2.2.2.2.2.2.1, fun i hi z hz hce hlz => ?_⟩
           by_cases hih : i < h
           · exact hI.2.2.2.2.2.2.2.2 i hih z hz hce hlz
-          · have hie : i = h := by omega
+          · have hie : i = h := by wr_omega
             subst hie
-            rw [List.getD_eq_getElem qV 0 (by omega)] at hlz
+            rw [List.getD_eq_getElem qV 0 (by wr_omega)] at hlz
             have hne := hrep_cov z hz hce
             rw [hlz] at hne
             exact (hne hrp0').elim
         sep_run
         exact ⟨hout_l, hΩ_vis, hI'⟩
     · obtain ⟨hout_l, hΩ_vis, hI⟩ := hinv_1
-      have hheq : h = tail := by have := hI.2.2.1; omega
+      have hheq : h = tail := by have := hI.2.2.1; wr_omega
       subst hheq
-      have hout2_eq : out[2]'(by omega) = out.getD 2 0 := (List.getD_eq_getElem out 0 (by omega)).symm
+      have hout2_eq : out[2]'(by wr_omega) = out.getD 2 0 := (List.getD_eq_getElem out 0 (by wr_omega)).symm
       have hh_le : h ≤ nCap := hI.2.2.2.1
       sep_run
       sep_exists pT0, pT2, pLab, pΩ, pT1C, pOnW, pRep, pVis, pQ, pOut, visV, qV, h, out
     · have hdeg0 := unpoppedDegSum_zero lab isCompE F nCap qV_s
-      omega
+      wr_omega
     · refine ⟨rfl, fun w0 hw0 => ?_, hI_s⟩
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hw0
       have h := hseed_s j hj
@@ -1811,33 +1811,33 @@ theorem lift_rotToReachIn_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => st.1) from (F, zIn) with ⟨rem, z⟩
   · obtain ⟨hrem_le, hz_lt, heq⟩ := hinv
     cases rem with
-    | zero => omega
+    | zero => wr_omega
     | succ rem' =>
-      have ht2z_lt : t2[z]'(by omega) < F := by rw [← List.getD_eq_getElem t2 0 (by omega)]; exact (hB z hz_lt).1
-      have ht1c_lt : t1Comp[t2[z]'(by omega)]'(by omega) < F := by
-        rw [← List.getD_eq_getElem t1Comp 0 (by omega)]; exact (hB _ ht2z_lt).2
+      have ht2z_lt : t2[z]'(by wr_omega) < F := by rw [← List.getD_eq_getElem t2 0 (by wr_omega)]; exact (hB z hz_lt).1
+      have ht1c_lt : t1Comp[t2[z]'(by wr_omega)]'(by wr_omega) < F := by
+        rw [← List.getD_eq_getElem t1Comp 0 (by wr_omega)]; exact (hB _ ht2z_lt).2
       sep_step -- tz := mem[pT2 + z]
       sep_step with htz_in
       · have htz_in' : inR.getD (t2.getD z 0) 0 ≠ 0 := by
-          rw [List.getD_eq_getElem t2 0 (by omega), List.getD_eq_getElem inR 0 (by omega)]; exact htz_in
+          rw [List.getD_eq_getElem t2 0 (by wr_omega), List.getD_eq_getElem inR 0 (by wr_omega)]; exact htz_in
         have heq0 : rotToReachInList t2 t1Comp inR 0 z = rotToReachInList t2 t1Comp inR F zIn := by
           rw [← heq]; unfold rotToReachInList; rw [ite_eq_left htz_in']
         sep_run
         exact ⟨Nat.zero_le F, hz_lt, heq0⟩
       · have htz_in' : ¬ inR.getD (t2.getD z 0) 0 ≠ 0 := by
-          rw [List.getD_eq_getElem t2 0 (by omega), List.getD_eq_getElem inR 0 (by omega)]; omega
-        have heq' : rotToReachInList t2 t1Comp inR rem' (t1Comp[t2[z]'(by omega)]'(by omega)) =
+          rw [List.getD_eq_getElem t2 0 (by wr_omega), List.getD_eq_getElem inR 0 (by wr_omega)]; wr_omega
+        have heq' : rotToReachInList t2 t1Comp inR rem' (t1Comp[t2[z]'(by wr_omega)]'(by wr_omega)) =
             rotToReachInList t2 t1Comp inR F zIn := by
           rw [← heq, show rotToReachInList t2 t1Comp inR (rem' + 1) z =
             if inR.getD (t2.getD z 0) 0 ≠ 0 then t2.getD z 0
             else rotToReachInList t2 t1Comp inR rem' (t1Comp.getD (t2.getD z 0) 0) from rfl,
-            ite_eq_right htz_in', List.getD_eq_getElem t2 0 (by omega), List.getD_eq_getElem t1Comp 0 (by omega)]
+            ite_eq_right htz_in', List.getD_eq_getElem t2 0 (by wr_omega), List.getD_eq_getElem t1Comp 0 (by wr_omega)]
         sep_run
         subst_vars
-        exact ⟨by omega, ht1c_lt, heq'⟩
+        exact ⟨by wr_omega, ht1c_lt, heq'⟩
   · obtain ⟨_, hz_lt, heq⟩ := hinv
     sep_run
-    rw [← heq, rotToReachInList, List.getD_eq_getElem t2 0 (by omega)]
+    rw [← heq, rotToReachInList, List.getD_eq_getElem t2 0 (by wr_omega)]
   · exact ⟨le_refl F, hzIn, rfl⟩
 
 /-- Pure list-level `stackLoopEraseAux` matching `LiftInputData.stackLoopEraseAux`. -/
@@ -1962,13 +1962,13 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => st.1) from (F, a, [], posV0, stkF0, stkV0) with ⟨rem, cur, stk, posV, stkF, stkV⟩
   · obtain ⟨hrem_le, hcur_lt, hstk_rem, hInv, heq⟩ := hinv
     cases rem with
-    | zero => omega
+    | zero => wr_omega
     | succ rem' =>
       have hlab_cur := (hB cur hcur_lt).2.2
-      have hlab_c : 0 < lab[cur]'(by omega) ∧ lab[cur]'(by omega) - 1 < nCap := by
-        rw [← List.getD_eq_getElem lab 0 (by omega)]; exact hlab_cur
-      let u := lab[cur]'(by omega) - 1
-      have hu_d : lab.getD cur 0 - 1 = u := by rw [List.getD_eq_getElem lab 0 (by omega)]
+      have hlab_c : 0 < lab[cur]'(by wr_omega) ∧ lab[cur]'(by wr_omega) - 1 < nCap := by
+        rw [← List.getD_eq_getElem lab 0 (by wr_omega)]; exact hlab_cur
+      let u := lab[cur]'(by wr_omega) - 1
+      have hu_d : lab.getD cur 0 - 1 = u := by rw [List.getD_eq_getElem lab 0 (by wr_omega)]
       have hpos_len : posV.length = nCap := hInv.2.2.1
       sep_step -- u := mem[pLab + cur] - 1
       subst hu_1
@@ -1977,7 +1977,7 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hpos_spec := hInv.2.2.2.2.2.2 u hlab_c.2
       sep_step with hpu
       · -- `posV[u] ≠ 0`: `u` is at `target := posV[u] - 1 < stk.length`!
-        have hpu' : posV.getD u 0 ≠ 0 := by rw [List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; omega)]; exact hpu
+        have hpu' : posV.getD u 0 ≠ 0 := by rw [List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; wr_omega)]; exact hpu
         obtain ⟨idx, hidx_lt, hpos_idx, hstk_idx⟩ := hpos_spec.resolve_left (fun h => hpu' h.1)
         have hfind_eq : stk.findIdx? (fun q => q.2 == u) = some idx := by
           rw [List.findIdx?_eq_some_iff_getElem]
@@ -1985,14 +1985,14 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
           simp only [beq_iff_eq]
           intro hju
           have hnd := hInv.2.2.2.2.1
-          have h1 : (stk.map Prod.snd)[j]'(by simp; omega) = (stk.map Prod.snd)[idx]'(by simp; exact hidx_lt) := by
+          have h1 : (stk.map Prod.snd)[j]'(by simp; wr_omega) = (stk.map Prod.snd)[idx]'(by simp; exact hidx_lt) := by
             simp [hju, hstk_idx]
           have := (List.Nodup.getElem_inj_iff hnd).mp h1
-          omega
-        have htarget_eq : posV[u]'(by have := hInv.2.2.1; omega) - 1 = idx := by
-          rw [← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; omega), hpos_idx]; omega
-        have hpos_val : posV[u]'(by have := hInv.2.2.1; omega) = idx + 1 := by
-          rw [← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; omega)]; exact hpos_idx
+          wr_omega
+        have htarget_eq : posV[u]'(by have := hInv.2.2.1; wr_omega) - 1 = idx := by
+          rw [← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; wr_omega), hpos_idx]; wr_omega
+        have hpos_val : posV[u]'(by have := hInv.2.2.1; wr_omega) = idx + 1 := by
+          rw [← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; wr_omega)]; exact hpos_idx
         sep_step -- seq_assoc
         sep_step -- target := p - 1
         subst htarget
@@ -2006,21 +2006,21 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
               Assn.list pPos st.2, Assn.list pStkF stkF, Assn.list pStkV stkV]⟩ : SInv))
           (fun st => st.1 - idx) from (stk.length, posV) with ⟨t, posV_i⟩
         · obtain ⟨hidx_le, ht_le, hIi⟩ := hinv
-          have htm1_lt : t - 1 < stk.length := by omega
-          have hget_w : stkV[t - 1]'(by have := hIi.2.1; have := hInv.2.2.2.1; omega) = stk[t - 1].2 := by
-            have h1 := (hIi.2.2.2.2.2.1 (t - 1) (by rw [List.length_take]; omega)).2.2.2
-            rw [List.getD_eq_getElem stkV 0 (by have := hIi.2.1; have := hInv.2.2.2.1; omega),
+          have htm1_lt : t - 1 < stk.length := by wr_omega
+          have hget_w : stkV[t - 1]'(by have := hIi.2.1; have := hInv.2.2.2.1; wr_omega) = stk[t - 1].2 := by
+            have h1 := (hIi.2.2.2.2.2.1 (t - 1) (by rw [List.length_take]; wr_omega)).2.2.2
+            rw [List.getD_eq_getElem stkV 0 (by have := hIi.2.1; have := hInv.2.2.2.1; wr_omega),
               List.getElem_take] at h1
             exact h1
           have hw_lt : stk[t - 1].2 < nCap := (hInv.2.2.2.2.2.1 (t - 1) htm1_lt).2.1
           let posV_i' := posV_i.set (stk[t - 1].2) 0
           have hIi' : StackPosInv F nCap (stk.take (t - 1)) stkF stkV posV_i' := by
-            have htl : (stk.take (t - 1)).length = t - 1 := by rw [List.length_take]; omega
-            refine ⟨hIi.1, hIi.2.1, by simp [posV_i', hIi.2.2.1], by omega,
+            have htl : (stk.take (t - 1)).length = t - 1 := by rw [List.length_take]; wr_omega
+            refine ⟨hIi.1, hIi.2.1, by simp [posV_i', hIi.2.2.1], by wr_omega,
               by rw [List.map_take]; exact hInv.2.2.2.2.1.take,
               fun j hj => ?_, fun x hx => ?_⟩
-            · have hjt : j < t - 1 := by omega
-              have h1 := hIi.2.2.2.2.2.1 j (by rw [List.length_take]; omega)
+            · have hjt : j < t - 1 := by wr_omega
+              have h1 := hIi.2.2.2.2.2.1 j (by rw [List.length_take]; wr_omega)
               simpa [List.getElem_take] using h1
             · rw [List.getD_eq_getElem posV_i' 0 (by simp [posV_i', hIi.2.2.1, hx]), List.getElem_set]
               by_cases hxw : stk[t - 1].2 = x
@@ -2029,46 +2029,46 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
                 obtain ⟨j, hj, hgetj⟩ := List.mem_iff_getElem.mp hq
                 rw [List.getElem_take] at hgetj
                 have hnd := hInv.2.2.2.2.1
-                have h1 : (stk.map Prod.snd)[j]'(by simp; omega) =
+                have h1 : (stk.map Prod.snd)[j]'(by simp; wr_omega) =
                     (stk.map Prod.snd)[t - 1]'(by simp; exact htm1_lt) := by
                   simp [hgetj, hqx, hxw]
                 have := (List.Nodup.getElem_inj_iff hnd).mp h1
-                omega
-              · rw [ite_eq_right hxw, ← List.getD_eq_getElem posV_i 0 (by have := hIi.2.2.1; omega)]
+                wr_omega
+              · rw [ite_eq_right hxw, ← List.getD_eq_getElem posV_i 0 (by have := hIi.2.2.1; wr_omega)]
                 rcases hIi.2.2.2.2.2.2 x hx with ⟨h0, hnot⟩ | ⟨j, hj, hpj, hsj⟩
-                · exact Or.inl ⟨h0, fun q hq => hnot q (List.take_subset_take_left stk (by omega) hq)⟩
+                · exact Or.inl ⟨h0, fun q hq => hnot q (List.take_subset_take_left stk (by wr_omega) hq)⟩
                 · have hjt : j < t - 1 := by
-                    have hjt' : j < t := by rw [List.length_take] at hj; omega
-                    by_contra hge; have hje : j = t - 1 := by omega
+                    have hjt' : j < t := by rw [List.length_take] at hj; wr_omega
+                    by_contra hge; have hje : j = t - 1 := by wr_omega
                     subst hje; rw [List.getElem_take] at hsj; exact hxw hsj
-                  exact Or.inr ⟨j, by omega, hpj, by simpa [List.getElem_take] using hsj⟩
-          have htm1_sv : t - 1 < stkV.length := by have := hIi.2.1; have := hInv.2.2.2.1; omega
+                  exact Or.inr ⟨j, by wr_omega, hpj, by simpa [List.getElem_take] using hsj⟩
+          have htm1_sv : t - 1 < stkV.length := by have := hIi.2.1; have := hInv.2.2.2.1; wr_omega
           have hw_pos : stk[t - 1].2 < posV_i.length := by rw [hIi.2.2.1]; exact hw_lt
           sep_step -- top := top - 1
           sep_step -- w := mem[stkV + top]
           subst w_1
           rw [hget_w]
           sep_run
-          exact ⟨by omega, by omega, hIi'⟩
+          exact ⟨by wr_omega, by wr_omega, hIi'⟩
         · obtain ⟨hidx_le, ht_le, hI1⟩ := hinv
-          have ht_eq : t = idx := by omega
+          have ht_eq : t = idx := by wr_omega
           subst ht_eq
-          have htake_len : (stk.take t).length = t := by rw [List.length_take]; omega
+          have htake_len : (stk.take t).length = t := by rw [List.length_take]; wr_omega
           have hu_not_take : ∀ q ∈ stk.take t, q.2 ≠ u := fun q hq hqu => by
             obtain ⟨j, hj, hgetj⟩ := List.mem_iff_getElem.mp hq
             rw [List.getElem_take] at hgetj
-            have h1 : (stk.map Prod.snd)[j]'(by simp; omega) =
+            have h1 : (stk.map Prod.snd)[j]'(by simp; wr_omega) =
                 (stk.map Prod.snd)[t]'(by simp; exact hidx_lt) := by
               simp [hgetj, hqu, hstk_idx]
             have := (List.Nodup.getElem_inj_iff hInv.2.2.2.2.1).mp h1
-            omega
+            wr_omega
           let stk' := stk.take t ++ [(cur, u)]
           let stkF' := stkF.set t cur
           let stkV' := stkV.set t u
           let posV' := posV_i.set u (t + 1)
           have hInv' : StackPosInv F nCap stk' stkF' stkV' posV' := by
             refine ⟨by simp [stkF', hI1.1], by simp [stkV', hI1.2.1], by simp [posV', hI1.2.2.1],
-              by simp [stk', htake_len]; omega,
+              by simp [stk', htake_len]; wr_omega,
               by simp only [stk', List.map_append, List.map_singleton, List.nodup_append, List.nodup_singleton, true_and]
                  exact ⟨hI1.2.2.2.2.1, fun a ha b hb hEq => by
                    rw [List.mem_singleton] at hb; subst hb; subst hEq
@@ -2076,42 +2076,42 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
               fun j hj => ?_, fun x hx => ?_⟩
             · simp only [stk', List.length_append, htake_len, List.length_singleton] at hj
               by_cases hjt : j < t
-              · have hget : stk'[j]'(by simp [stk', htake_len]; omega) = (stk.take t)[j]'(by omega) :=
-                  List.getElem_append_left (by omega)
+              · have hget : stk'[j]'(by simp [stk', htake_len]; wr_omega) = (stk.take t)[j]'(by wr_omega) :=
+                  List.getElem_append_left (by wr_omega)
                 rw [hget]
-                have h1 := hI1.2.2.2.2.2.1 j (by omega)
+                have h1 := hI1.2.2.2.2.2.1 j (by wr_omega)
                 refine ⟨h1.1, h1.2.1, ?_, ?_⟩
-                · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hI1.1]; omega),
-                    List.getElem_set_ne (by omega), ← List.getD_eq_getElem stkF 0 (by have := hI1.1; omega)]
+                · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hI1.1]; wr_omega),
+                    List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem stkF 0 (by have := hI1.1; wr_omega)]
                   exact h1.2.2.1
-                · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hI1.2.1]; omega),
-                    List.getElem_set_ne (by omega), ← List.getD_eq_getElem stkV 0 (by have := hI1.2.1; omega)]
+                · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hI1.2.1]; wr_omega),
+                    List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem stkV 0 (by have := hI1.2.1; wr_omega)]
                   exact h1.2.2.2
-              · have hje : j = t := by omega
+              · have hje : j = t := by wr_omega
                 subst j
                 have hget : stk'[t]'(by simp [stk', htake_len]) = (cur, u) := by
-                  rw [List.getElem_append_right (by omega)]; simp [htake_len]
+                  rw [List.getElem_append_right (by wr_omega)]; simp [htake_len]
                 rw [hget]
                 refine ⟨hcur_lt, hlab_c.2, ?_, ?_⟩
-                · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hI1.1]; omega), List.getElem_set_self]
-                · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hI1.2.1]; omega), List.getElem_set_self]
+                · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hI1.1]; wr_omega), List.getElem_set_self]
+                · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hI1.2.1]; wr_omega), List.getElem_set_self]
             · rw [List.getD_eq_getElem posV' 0 (by simp [posV', hI1.2.2.1, hx]), List.getElem_set]
               by_cases hxu : u = x
               · subst hxu; rw [ite_eq_left rfl]; right
                 refine ⟨t, by simp [stk', htake_len], rfl, ?_⟩
-                rw [List.getElem_append_right (by omega)]; simp [htake_len]
-              · rw [ite_eq_right hxu, ← List.getD_eq_getElem posV_i 0 (by have := hI1.2.2.1; omega)]
+                rw [List.getElem_append_right (by wr_omega)]; simp [htake_len]
+              · rw [ite_eq_right hxu, ← List.getD_eq_getElem posV_i 0 (by have := hI1.2.2.1; wr_omega)]
                 rcases hI1.2.2.2.2.2.2 x hx with ⟨h0, hnot⟩ | ⟨j, hj, hpj, hsj⟩
                 · left; refine ⟨h0, fun q hq => ?_⟩
                   simp only [stk', List.mem_append, List.mem_singleton] at hq
                   rcases hq with h1 | rfl; exact hnot q h1; exact hxu
-                · right; refine ⟨j, by simp [stk', htake_len]; omega, hpj, ?_⟩
+                · right; refine ⟨j, by simp [stk', htake_len]; wr_omega, hpj, ?_⟩
                   rw [List.getElem_append_left hj]; exact hsj
-          have ht0_lt : t0[cur]'(by omega) < F := by rw [← List.getD_eq_getElem t0 0 (by omega)]; exact (hB cur hcur_lt).1
-          have hnxt_lt : t1Comp[t0[cur]'(by omega)]'(by omega) < F := by
-            rw [← List.getD_eq_getElem t1Comp 0 (by omega)]; exact (hB _ ht0_lt).2.1
-          have hlab_nxt : 0 < lab[t1Comp[t0[cur]'(by omega)]'(by omega)]'(by omega) := by
-            rw [← List.getD_eq_getElem lab 0 (by omega)]; exact (hB _ hnxt_lt).2.2.1
+          have ht0_lt : t0[cur]'(by wr_omega) < F := by rw [← List.getD_eq_getElem t0 0 (by wr_omega)]; exact (hB cur hcur_lt).1
+          have hnxt_lt : t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega) < F := by
+            rw [← List.getD_eq_getElem t1Comp 0 (by wr_omega)]; exact (hB _ ht0_lt).2.1
+          have hlab_nxt : 0 < lab[t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega)]'(by wr_omega) := by
+            rw [← List.getD_eq_getElem lab 0 (by wr_omega)]; exact (hB _ hnxt_lt).2.2.1
           have hstep_eq : stackLoopEraseList t0 lab t1Comp v0 (rem' + 1) cur stk =
               if lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 then stk'
               else stackLoopEraseList t0 lab t1Comp v0 rem' (t1Comp.getD (t0.getD cur 0) 0) stk' := by
@@ -2123,36 +2123,36 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
               let nxt := t1Comp.getD (t0.getD cur 0) 0
               if lab.getD nxt 0 - 1 = v0 then stk0 else stackLoopEraseList t0 lab t1Comp v0 rem' nxt stk0 from rfl]
             dsimp only; rw [hu_d, hfind_eq]
-          have ht_sf : t < stkF.length := by have := hI1.1; have := hInv.2.2.2.1; omega
-          have ht_sv : t < stkV.length := by have := hI1.2.1; have := hInv.2.2.2.1; omega
+          have ht_sf : t < stkF.length := by have := hI1.1; have := hInv.2.2.2.1; wr_omega
+          have ht_sv : t < stkV.length := by have := hI1.2.1; have := hInv.2.2.2.1; wr_omega
           have hu_pos : u < posV_i.length := by rw [hI1.2.2.1]; exact hlab_c.2
           sep_step -- target := 0
           sep_step; sep_step; sep_step; sep_step; sep_step -- 3 stores + top+1 + nxt
           subst hnxt
-          have hnxt_d : t1Comp.getD (t0.getD cur 0) 0 = t1Comp[t0[cur]'(by omega)]'(by omega) := by
-            rw [List.getD_eq_getElem t0 0 (by omega), List.getD_eq_getElem t1Comp 0 (by omega)]
+          have hnxt_d : t1Comp.getD (t0.getD cur 0) 0 = t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega) := by
+            rw [List.getD_eq_getElem t0 0 (by wr_omega), List.getD_eq_getElem t1Comp 0 (by wr_omega)]
           sep_step with hhit
           · have hhit' : lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 := by
-              rw [hnxt_d, List.getD_eq_getElem lab 0 (by omega)]; exact hhit
+              rw [hnxt_d, List.getD_eq_getElem lab 0 (by wr_omega)]; exact hhit
             have hstk'_len : stk'.length = t + 1 := by simp [stk', htake_len]
             have hinv_end : StackEraseInv F nCap t0 lab t1Comp v0 a 0 cur stk' posV' stkF' stkV' :=
-              ⟨Nat.zero_le F, hcur_lt, by omega, hInv', by rw [← heq, hstep_eq, ite_eq_left hhit']; rfl⟩
+              ⟨Nat.zero_le F, hcur_lt, by wr_omega, hInv', by rw [← heq, hstep_eq, ite_eq_left hhit']; rfl⟩
             sep_run
             sep_exists (0, cur, stk', posV', stkF', stkV')
           · have hhit' : ¬ lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 := by
-              rw [hnxt_d, List.getD_eq_getElem lab 0 (by omega)]; exact hhit
+              rw [hnxt_d, List.getD_eq_getElem lab 0 (by wr_omega)]; exact hhit
             have hstk'_len : stk'.length = t + 1 := by simp [stk', htake_len]
-            have hinv_nxt : StackEraseInv F nCap t0 lab t1Comp v0 a rem' (t1Comp[t0[cur]'(by omega)]'(by omega)) stk' posV' stkF' stkV' :=
-              ⟨by omega, hnxt_lt, by omega, hInv', by rw [← heq, hstep_eq, ite_eq_right hhit', hnxt_d]⟩
+            have hinv_nxt : StackEraseInv F nCap t0 lab t1Comp v0 a rem' (t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega)) stk' posV' stkF' stkV' :=
+              ⟨by wr_omega, hnxt_lt, by wr_omega, hInv', by rw [← heq, hstep_eq, ite_eq_right hhit', hnxt_d]⟩
             sep_run
-            sep_exists (rem', t1Comp[t0[cur]'(by omega)]'(by omega), stk', posV', stkF', stkV')
+            sep_exists (rem', t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega), stk', posV', stkF', stkV')
         · exact ⟨le_of_lt hidx_lt, le_refl _, by simpa using hInv⟩
       · -- `posV[u] = 0`: `u` is NOT on `stk`; push `(cur, u)` directly!
-        have hpu' : posV.getD u 0 = 0 := by rw [List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; omega)]; exact hpu
+        have hpu' : posV.getD u 0 = 0 := by rw [List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; wr_omega)]; exact hpu
         have hu_not_stk : ∀ q ∈ stk, q.2 ≠ u := by
           rcases hpos_spec with ⟨_, hnot⟩ | ⟨_, _, hpos_eq, _⟩
           · exact hnot
-          · omega
+          · wr_omega
         have hfind_none : stk.findIdx? (fun q => q.2 == u) = none := by
           rw [List.findIdx?_eq_none_iff]
           intro q hq; simp [hu_not_stk q hq]
@@ -2162,7 +2162,7 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
         let posV' := posV.set u (stk.length + 1)
         have hInv' : StackPosInv F nCap stk' stkF' stkV' posV' := by
           refine ⟨by simp [stkF', hInv.1], by simp [stkV', hInv.2.1], by simp [posV', hInv.2.2.1],
-            by simp [stk']; omega,
+            by simp [stk']; wr_omega,
             by simp only [stk', List.map_append, List.map_singleton, List.nodup_append, List.nodup_singleton, true_and]
                exact ⟨hInv.2.2.2.2.1, fun a ha b hb hEq => by
                  rw [List.mem_singleton] at hb; subst hb; subst hEq
@@ -2170,41 +2170,41 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
             fun j hj => ?_, fun x hx => ?_⟩
           · simp only [stk', List.length_append, List.length_singleton] at hj
             by_cases hjs : j < stk.length
-            · have hget : stk'[j]'(by simp [stk']; omega) = stk[j]'hjs := List.getElem_append_left hjs
+            · have hget : stk'[j]'(by simp [stk']; wr_omega) = stk[j]'hjs := List.getElem_append_left hjs
               rw [hget]
               have h1 := hInv.2.2.2.2.2.1 j hjs
               refine ⟨h1.1, h1.2.1, ?_, ?_⟩
-              · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hInv.1]; omega),
-                  List.getElem_set_ne (by omega), ← List.getD_eq_getElem stkF 0 (by have := hInv.1; omega)]
+              · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hInv.1]; wr_omega),
+                  List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem stkF 0 (by have := hInv.1; wr_omega)]
                 exact h1.2.2.1
-              · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hInv.2.1]; omega),
-                  List.getElem_set_ne (by omega), ← List.getD_eq_getElem stkV 0 (by have := hInv.2.1; omega)]
+              · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hInv.2.1]; wr_omega),
+                  List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem stkV 0 (by have := hInv.2.1; wr_omega)]
                 exact h1.2.2.2
-            · have hje : j = stk.length := by omega
+            · have hje : j = stk.length := by wr_omega
               subst hje
               have hget : stk'[stk.length]'(by simp [stk']) = (cur, u) := by
                 rw [List.getElem_append_right (le_refl _)]; simp
               rw [hget]
               refine ⟨hcur_lt, hlab_c.2, ?_, ?_⟩
-              · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hInv.1]; omega), List.getElem_set_self]
-              · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hInv.2.1]; omega), List.getElem_set_self]
+              · rw [List.getD_eq_getElem stkF' 0 (by simp [stkF', hInv.1]; wr_omega), List.getElem_set_self]
+              · rw [List.getD_eq_getElem stkV' 0 (by simp [stkV', hInv.2.1]; wr_omega), List.getElem_set_self]
           · rw [List.getD_eq_getElem posV' 0 (by simp [posV', hInv.2.2.1, hx]), List.getElem_set]
             by_cases hxu : u = x
             · subst hxu; rw [ite_eq_left rfl]; right
               refine ⟨stk.length, by simp [stk'], rfl, ?_⟩
               rw [List.getElem_append_right (le_refl _)]; simp
-            · rw [ite_eq_right hxu, ← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; omega)]
+            · rw [ite_eq_right hxu, ← List.getD_eq_getElem posV 0 (by have := hInv.2.2.1; wr_omega)]
               rcases hInv.2.2.2.2.2.2 x hx with ⟨h0, hnot⟩ | ⟨j, hj, hpj, hsj⟩
               · left; refine ⟨h0, fun q hq => ?_⟩
                 simp only [stk', List.mem_append, List.mem_singleton] at hq
                 rcases hq with h1 | rfl; exact hnot q h1; exact hxu
-              · right; refine ⟨j, by simp [stk']; omega, hpj, ?_⟩
+              · right; refine ⟨j, by simp [stk']; wr_omega, hpj, ?_⟩
                 rw [List.getElem_append_left hj]; exact hsj
-        have ht0_lt : t0[cur]'(by omega) < F := by rw [← List.getD_eq_getElem t0 0 (by omega)]; exact (hB cur hcur_lt).1
-        have hnxt_lt : t1Comp[t0[cur]'(by omega)]'(by omega) < F := by
-          rw [← List.getD_eq_getElem t1Comp 0 (by omega)]; exact (hB _ ht0_lt).2.1
-        have hlab_nxt : 0 < lab[t1Comp[t0[cur]'(by omega)]'(by omega)]'(by omega) := by
-          rw [← List.getD_eq_getElem lab 0 (by omega)]; exact (hB _ hnxt_lt).2.2.1
+        have ht0_lt : t0[cur]'(by wr_omega) < F := by rw [← List.getD_eq_getElem t0 0 (by wr_omega)]; exact (hB cur hcur_lt).1
+        have hnxt_lt : t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega) < F := by
+          rw [← List.getD_eq_getElem t1Comp 0 (by wr_omega)]; exact (hB _ ht0_lt).2.1
+        have hlab_nxt : 0 < lab[t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega)]'(by wr_omega) := by
+          rw [← List.getD_eq_getElem lab 0 (by wr_omega)]; exact (hB _ hnxt_lt).2.2.1
         have hstep_eq : stackLoopEraseList t0 lab t1Comp v0 (rem' + 1) cur stk =
             if lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 then stk'
             else stackLoopEraseList t0 lab t1Comp v0 rem' (t1Comp.getD (t0.getD cur 0) 0) stk' := by
@@ -2216,28 +2216,28 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
             let nxt := t1Comp.getD (t0.getD cur 0) 0
             if lab.getD nxt 0 - 1 = v0 then stk0 else stackLoopEraseList t0 lab t1Comp v0 rem' nxt stk0 from rfl]
           dsimp only; rw [hu_d, hfind_none]
-        have hstk_lt_sf : stk.length < stkF.length := by have := hInv.1; omega
-        have hstk_lt_sv : stk.length < stkV.length := by have := hInv.2.1; omega
+        have hstk_lt_sf : stk.length < stkF.length := by have := hInv.1; wr_omega
+        have hstk_lt_sv : stk.length < stkV.length := by have := hInv.2.1; wr_omega
         sep_step -- nop (`if p` false)
         sep_step; sep_step; sep_step; sep_step; sep_step -- 3 stores + top+1 + nxt
         subst htop; subst hnxt
-        have hnxt_d : t1Comp.getD (t0.getD cur 0) 0 = t1Comp[t0[cur]'(by omega)]'(by omega) := by
-          rw [List.getD_eq_getElem t0 0 (by omega), List.getD_eq_getElem t1Comp 0 (by omega)]
+        have hnxt_d : t1Comp.getD (t0.getD cur 0) 0 = t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega) := by
+          rw [List.getD_eq_getElem t0 0 (by wr_omega), List.getD_eq_getElem t1Comp 0 (by wr_omega)]
         sep_step with hhit
         · have hhit' : lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 := by
-            rw [hnxt_d, List.getD_eq_getElem lab 0 (by omega)]; exact hhit
+            rw [hnxt_d, List.getD_eq_getElem lab 0 (by wr_omega)]; exact hhit
           have hstk'_len : stk'.length = stk.length + 1 := by simp [stk']
           have hinv_end : StackEraseInv F nCap t0 lab t1Comp v0 a 0 cur stk' posV' stkF' stkV' :=
-            ⟨Nat.zero_le F, hcur_lt, by omega, hInv', by rw [← heq, hstep_eq, ite_eq_left hhit']; rfl⟩
+            ⟨Nat.zero_le F, hcur_lt, by wr_omega, hInv', by rw [← heq, hstep_eq, ite_eq_left hhit']; rfl⟩
           sep_run
           sep_exists (0, cur, stk', posV', stkF', stkV')
         · have hhit' : ¬ lab.getD (t1Comp.getD (t0.getD cur 0) 0) 0 - 1 = v0 := by
-            rw [hnxt_d, List.getD_eq_getElem lab 0 (by omega)]; exact hhit
+            rw [hnxt_d, List.getD_eq_getElem lab 0 (by wr_omega)]; exact hhit
           have hstk'_len : stk'.length = stk.length + 1 := by simp [stk']
-          have hinv_nxt : StackEraseInv F nCap t0 lab t1Comp v0 a rem' (t1Comp[t0[cur]'(by omega)]'(by omega)) stk' posV' stkF' stkV' :=
-            ⟨by omega, hnxt_lt, by omega, hInv', by rw [← heq, hstep_eq, ite_eq_right hhit', hnxt_d]⟩
+          have hinv_nxt : StackEraseInv F nCap t0 lab t1Comp v0 a rem' (t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega)) stk' posV' stkF' stkV' :=
+            ⟨by wr_omega, hnxt_lt, by wr_omega, hInv', by rw [← heq, hstep_eq, ite_eq_right hhit', hnxt_d]⟩
           sep_run
-          sep_exists (rem', t1Comp[t0[cur]'(by omega)]'(by omega), stk', posV', stkF', stkV')
+          sep_exists (rem', t1Comp[t0[cur]'(by wr_omega)]'(by wr_omega), stk', posV', stkF', stkV')
   · obtain ⟨_, _, _, hInv, heq⟩ := hinv
     have hstk_eq : stk = stackLoopEraseList t0 lab t1Comp v0 F a [] := heq
     have htakeF : stkF.take stk.length = stk.map Prod.fst := by
@@ -2246,14 +2246,14 @@ theorem lift_stackLoopErase_meets {w : ℕ} {prog : Program} {f : ℕ}
       rw [List.getElem_take, List.getElem_map]
       have hi_stk : i < stk.length := by simpa using h2
       have h := (hInv.2.2.2.2.2.1 i hi_stk).2.2.1
-      rwa [List.getD_eq_getElem stkF 0 (by have := hInv.1; have := hInv.2.2.2.1; omega)] at h
+      rwa [List.getD_eq_getElem stkF 0 (by have := hInv.1; have := hInv.2.2.2.1; wr_omega)] at h
     have htakeV : stkV.take stk.length = stk.map Prod.snd := by
       refine List.ext_getElem (by rw [List.length_take, List.length_map, hInv.2.1]; exact Nat.min_eq_left hInv.2.2.2.1) ?_
       intro i h1 h2
       rw [List.getElem_take, List.getElem_map]
       have hi_stk : i < stk.length := by simpa using h2
       have h := (hInv.2.2.2.2.2.1 i hi_stk).2.2.2
-      rwa [List.getD_eq_getElem stkV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; omega)] at h
+      rwa [List.getD_eq_getElem stkV 0 (by have := hInv.2.1; have := hInv.2.2.2.1; wr_omega)] at h
     have hSF := hInv.1
     have hSV := hInv.2.1
     have hPV := hInv.2.2.1

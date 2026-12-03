@@ -51,11 +51,11 @@ theorem l108Out_bc_split6 (bcP : ℕ) (ls : List (List ℕ)) (hlen : ls.length =
     conv_lhs => rw [← List.take_append_drop (ls.getD i []).length ((encParts ls).drop (partStart ls i))]
     rw [hpart, List.drop_drop, ← hsucc, Assn.list_append, Nat.add_assoc, ← hsucc]
   have hle0 : partStart ls 0 ≤ (encParts ls).length :=
-    le_trans (partStart_mono ls (by omega)) (partStart_length ls).le
+    le_trans (partStart_mono ls (by wr_omega)) (partStart_length ls).le
   conv_lhs => rw [← List.take_append_drop (partStart ls 0) (encParts ls)]
   rw [Assn.list_append, List.length_take, Nat.min_eq_left hle0,
-    step 0 (by omega), step 1 (by omega), step 2 (by omega),
-    step 3 (by omega), step 4 (by omega), step 5 (by omega)]
+    step 0 (by wr_omega), step 1 (by wr_omega), step 2 (by wr_omega),
+    step 3 (by wr_omega), step 4 (by wr_omega), step 5 (by wr_omega)]
   ac_rfl
 
 /-! ## Building `l108OutZl` from `d.words` and `asgEnc` -/
@@ -117,35 +117,35 @@ theorem l108OutBuildZl_meets {w : ℕ} {p : Program} {f copyP markP collP : ℕ}
   have haLen : (encParts I.asgParts).length = I.asgParts.length + 2 + I.asgParts.flatten.length := by
     rw [encParts_length, List.length_flatten]
   have hmaskLen : (setMask I.n (I.Z₁ : Set ℕ)).length = I.n := by simp [setMask]
-  have h_mS : (encParts I.drParts)[1]'(by omega) = partStart I.drParts 0 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.drParts (by omega)
-  have h_mE : (encParts I.drParts)[2]'(by omega) = partStart I.drParts 1 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.drParts (by omega)
+  have h_mS : (encParts I.drParts)[1]'(by wr_omega) = partStart I.drParts 0 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.drParts (by wr_omega)
+  have h_mE : (encParts I.drParts)[2]'(by wr_omega) = partStart I.drParts 1 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.drParts (by wr_omega)
   have hdSucc : partStart I.drParts 1 = partStart I.drParts 0 + I.n := by
-    rw [partStart_succ I.drParts (by omega), hdr0, hmaskLen]
+    rw [partStart_succ I.drParts (by wr_omega), hdr0, hmaskLen]
   have hdEndLe : partStart I.drParts 0 + I.n ≤ (encParts I.drParts).length := by
     rw [← hdSucc]
-    exact le_trans (partStart_mono I.drParts (by omega)) (partStart_length I.drParts).le
+    exact le_trans (partStart_mono I.drParts (by wr_omega)) (partStart_length I.drParts).le
   have hdSlice : ((encParts I.drParts).drop (partStart I.drParts 0)).take I.n =
       setMask I.n (I.Z₁ : Set ℕ) := by
-    have h := encParts_part I.drParts (i := 0) (by omega)
+    have h := encParts_part I.drParts (i := 0) (by wr_omega)
     rw [hdSucc, Nat.add_sub_cancel_left, hdr0] at h
     exact h
-  have h_zS : (encParts I.asgParts)[1]'(by omega) = partStart I.asgParts 0 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.asgParts (by omega)
-  have h_zE : (encParts I.asgParts)[2]'(by omega) = partStart I.asgParts 1 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.asgParts (by omega)
+  have h_zS : (encParts I.asgParts)[1]'(by wr_omega) = partStart I.asgParts 0 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.asgParts (by wr_omega)
+  have h_zE : (encParts I.asgParts)[2]'(by wr_omega) = partStart I.asgParts 1 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.asgParts (by wr_omega)
   have haSucc : partStart I.asgParts 1 = partStart I.asgParts 0 + I.Z₂l.length := by
-    rw [partStart_succ I.asgParts (by omega), hasg0]
+    rw [partStart_succ I.asgParts (by wr_omega), hasg0]
   have haEndLe : partStart I.asgParts 0 + I.Z₂l.length ≤ (encParts I.asgParts).length := by
     rw [← haSucc]
-    exact le_trans (partStart_mono I.asgParts (by omega)) (partStart_length I.asgParts).le
+    exact le_trans (partStart_mono I.asgParts (by wr_omega)) (partStart_length I.asgParts).le
   sep_step
   obtain rfl : mS = partStart I.drParts 0 := by rw [hmS, h_mS]
   sep_step
   obtain rfl : mE = partStart I.drParts 1 := by rw [hmE, h_mE]
   sep_step
-  obtain rfl : n = I.n := by rw [hn, hdSucc]; omega
+  obtain rfl : n = I.n := by rw [hn, hdSucc]; wr_omega
   sep_apply (show Assn.free mskP I.n = Assn.list mskP (List.replicate I.n 0) from rfl)
   sep_step from (encParts I.drParts, List.replicate I.n 0, partStart I.drParts 0, 0, I.n)
   rw [List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
@@ -155,14 +155,14 @@ theorem l108OutBuildZl_meets {w : ℕ} {p : Program} {f copyP markP collP : ℕ}
   sep_step
   obtain rfl : zE = partStart I.asgParts 1 := by rw [hzE, h_zE]
   sep_step
-  obtain rfl : zL = I.Z₂l.length := by rw [hzL, haSucc]; omega
-  sep_apply (l108Out_assn_split_part asgP I.asgParts (i := 0) (by omega))
+  obtain rfl : zL = I.Z₂l.length := by rw [hzL, haSucc]; wr_omega
+  sep_apply (l108Out_assn_split_part asgP I.asgParts (i := 0) (by wr_omega))
   sep_apply (show Assn.list (asgP + partStart I.asgParts 0) (I.asgParts.getD 0 []) =
       Assn.list (asgP + partStart I.asgParts 0) I.Z₂l by rw [hasg0])
   sep_step from (I.n, I.Z₁, I.Z₂l)
   sep_apply (show Assn.list (asgP + partStart I.asgParts 0) I.Z₂l =
       Assn.list (asgP + partStart I.asgParts 0) (I.asgParts.getD 0 []) by rw [hasg0])
-  sep_apply (l108Out_assn_split_part asgP I.asgParts (i := 0) (by omega)).symm
+  sep_apply (l108Out_assn_split_part asgP I.asgParts (i := 0) (by wr_omega)).symm
   sep_step from (I.n, I.Z₁, I.Z₂l)
   sep_step
 
@@ -285,8 +285,8 @@ private theorem l108Out_four_mul_cells_le (R : Rendition) :
     | cons c tl ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
       have := l108Out_cell_encode_length c
-      omega
-  omega
+      wr_omega
+  wr_omega
 
 /-- The flattened non-vortex cells are no longer than `R.encode`. -/
 private theorem l108Out_ordFlat_le_rend (R : Rendition) (h0 h1 : ℕ) :
@@ -304,8 +304,8 @@ private theorem l108Out_ordFlat_le_rend (R : Rendition) (h0 h1 : ℕ) :
       | cons a tl ih =>
         simp only [List.filter_cons, List.map_cons, List.flatMap_cons, List.length_append]
         split_ifs
-        · simp only [List.map_cons, List.flatMap_cons, List.length_append]; omega
-        · omega
+        · simp only [List.map_cons, List.flatMap_cons, List.length_append]; wr_omega
+        · wr_omega
     have hfull : (List.range R.cells.length).map (fun k => R.cells.getD k ⟨[], [], [], 0⟩) =
         R.cells := by
       apply List.ext_getElem
@@ -314,7 +314,7 @@ private theorem l108Out_ordFlat_le_rend (R : Rendition) (h0 h1 : ℕ) :
     have h1 := hmap (List.range R.cells.length)
     rw [hfull] at h1
     exact h1
-  omega
+  wr_omega
 
 /-- Each cell's terminal list has length at most `R.encode.length`. -/
 private theorem l108Out_cell_ports_le_rend (R : Rendition) {h : ℕ} (hh : h < R.cells.length) :
@@ -322,7 +322,7 @@ private theorem l108Out_cell_ports_le_rend (R : Rendition) {h : ℕ} (hh : h < R
   have hf := l108Out_rend_cell_fields R hh
   have hc := l108Out_cell_encode_length (R.cells[h]'hh)
   dsimp only [] at hf
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `l108OutGlueRend` meets `l108OutGlueRendSpec` in time `l108OutGlueRendCost I`. -/
@@ -367,36 +367,36 @@ theorem l108OutGlueRend_meets {w : ℕ} {p : Program}
   have hidx1R : idxH1.R.encode.length = I.R.encode.length := rfl
   have hidx0R : idxH0.R.encode.length = I.R.encode.length := rfl
   -- Read header starts of `encParts I.bcParts`
-  have hs0 : (encParts I.bcParts)[1]'(by omega) = partStart I.bcParts 0 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs1 : (encParts I.bcParts)[2]'(by omega) = partStart I.bcParts 1 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs2 : (encParts I.bcParts)[3]'(by omega) = partStart I.bcParts 2 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs3 : (encParts I.bcParts)[4]'(by omega) = partStart I.bcParts 3 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs4 : (encParts I.bcParts)[5]'(by omega) = partStart I.bcParts 4 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs5 : (encParts I.bcParts)[6]'(by omega) = partStart I.bcParts 5 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
-  have hs6 : (encParts I.bcParts)[7]'(by omega) = partStart I.bcParts 6 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by omega)
+  have hs0 : (encParts I.bcParts)[1]'(by wr_omega) = partStart I.bcParts 0 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs1 : (encParts I.bcParts)[2]'(by wr_omega) = partStart I.bcParts 1 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs2 : (encParts I.bcParts)[3]'(by wr_omega) = partStart I.bcParts 2 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs3 : (encParts I.bcParts)[4]'(by wr_omega) = partStart I.bcParts 3 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs4 : (encParts I.bcParts)[5]'(by wr_omega) = partStart I.bcParts 4 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs5 : (encParts I.bcParts)[6]'(by wr_omega) = partStart I.bcParts 5 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
+  have hs6 : (encParts I.bcParts)[7]'(by wr_omega) = partStart I.bcParts 6 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.bcParts (by wr_omega)
   have hsucc0 : partStart I.bcParts 1 = partStart I.bcParts 0 + I.R.encode.length := by
-    rw [partStart_succ I.bcParts (by omega), hp0]
+    rw [partStart_succ I.bcParts (by wr_omega), hp0]
   have hsucc1 : partStart I.bcParts 2 = partStart I.bcParts 1 + 2 := by
-    rw [partStart_succ I.bcParts (by omega), hp1]; rfl
+    rw [partStart_succ I.bcParts (by wr_omega), hp1]; rfl
   have hsucc2 : partStart I.bcParts 3 = partStart I.bcParts 2 + I.vl₁.length := by
-    rw [partStart_succ I.bcParts (by omega), hp2]
+    rw [partStart_succ I.bcParts (by wr_omega), hp2]
   have hsucc3 : partStart I.bcParts 4 = partStart I.bcParts 3 + I.vl₂.length := by
-    rw [partStart_succ I.bcParts (by omega), hp3]
+    rw [partStart_succ I.bcParts (by wr_omega), hp3]
   have hsucc4 : partStart I.bcParts 5 = partStart I.bcParts 4 + I.el₁.length := by
-    rw [partStart_succ I.bcParts (by omega), hp4]
+    rw [partStart_succ I.bcParts (by wr_omega), hp4]
   have hsucc5 : partStart I.bcParts 6 = partStart I.bcParts 5 + I.el₂.length := by
-    rw [partStart_succ I.bcParts (by omega), hp5]
+    rw [partStart_succ I.bcParts (by wr_omega), hp5]
   have hle6 : partStart I.bcParts 6 ≤ (encParts I.bcParts).length :=
-    le_trans (partStart_mono I.bcParts (by omega)) (partStart_length I.bcParts).le
+    le_trans (partStart_mono I.bcParts (by wr_omega)) (partStart_length I.bcParts).le
   have hhdr := l108Out_rend_header I.R
-  have hFread : I.R.encode[0]'(by rw [l108Out_rend_encode_length]; omega) = I.R.map.F :=
+  have hFread : I.R.encode[0]'(by rw [l108Out_rend_encode_length]; wr_omega) = I.R.map.F :=
     l108Out_rend_encode_getElem_F I.R
   have hRlen := l108Out_rend_encode_length I.R
   have h4nc := l108Out_four_mul_cells_le I.R
@@ -430,9 +430,9 @@ theorem l108OutGlueRend_meets {w : ℕ} {p : Program}
   obtain rfl : nF = I.R.map.F := by rw [hnF]; exact hFread
   sep_step
   sep_step
-  obtain rfl : outerF = I.R.outer := by rw [houterF]; convert hhdr.2.1 using 2; omega
+  obtain rfl : outerF = I.R.outer := by rw [houterF]; convert hhdr.2.1 using 2; wr_omega
   sep_step
-  obtain rfl : nc = I.R.cells.length := by rw [hnc]; convert hhdr.2.2 using 2; omega
+  obtain rfl : nc = I.R.cells.length := by rw [hnc]; convert hhdr.2.2 using 2; wr_omega
   sep_step
   -- Split output free buffer into the 6 chunks
   sep_apply (show Assn.free dst I.outWords.length =
@@ -448,17 +448,17 @@ theorem l108OutGlueRend_meets {w : ℕ} {p : Program}
   -- Outer cell
   sep_step from (I.sites, I.R.outer)
   sep_step
-  obtain rfl : cur = mL + 1 + c0.length := by rw [hcur]; omega
+  obtain rfl : cur = mL + 1 + c0.length := by rw [hcur]; wr_omega
   -- Hole 2 (h1, vl₂, el₂)
   sep_step from (I.R, I.h1)
   sep_step from idxH1
   sep_step
-  obtain rfl : cur = mL + 1 + c0.length + c1.length := by rw [hcur_1]; omega
+  obtain rfl : cur = mL + 1 + c0.length + c1.length := by rw [hcur_1]; wr_omega
   -- Hole 1 (h0, vl₁, el₁)
   sep_step from (I.R, I.h0)
   sep_step from idxH0
   sep_step
-  obtain rfl : cur = mL + 1 + c0.length + c1.length + c2.length := by rw [hcur_2]; omega
+  obtain rfl : cur = mL + 1 + c0.length + c1.length + c2.length := by rw [hcur_2]; wr_omega
   -- Non-vortex cells
   sep_step from (I.R, I.h0, I.h1)
   sep_step
@@ -490,7 +490,7 @@ theorem l108OutGlueRend_meets {w : ℕ} {p : Program}
   -- Cost bound
   dsimp only [l108OutGlueRendCost]
   clear * - hRlen h4nc hordLe hpL1 hpL0 hc1Len hc2Len hc1Def hc2Def hh0lt hh1lt hmL_def
-  omega
+  wr_omega
 
 /-! ## Building the 6-part glue packet `encParts [Zl, rendW, vl₁, el₁, vl₂, el₂]` -/
 
@@ -596,22 +596,22 @@ private theorem l108Out_glue_free_split (dst l0 l1 l2 l3 l4 l5 : ℕ) :
       Assn.list (dst + (8 + l0 + l1 + l2 + l3 + l4)) (List.replicate l5 0) := by
   have e1 : ∀ a, Assn.free a 1 = (a ↦ 0) := fun a => by simp [Assn.free]
   rw [show 8 + l0 + l1 + l2 + l3 + l4 + l5 =
-      1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2 + l3 + l4 + l5 by omega]
+      1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2 + l3 + l4 + l5 by wr_omega]
   simp only [Assn.free_add', e1]
-  simp only [show dst + (1 + 1) = dst + 2 by omega,
-    show dst + (1 + 1 + 1) = dst + 3 by omega,
-    show dst + (1 + 1 + 1 + 1) = dst + 4 by omega,
-    show dst + (1 + 1 + 1 + 1 + 1) = dst + 5 by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1) = dst + 6 by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 7 by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 8 by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0) = dst + (8 + l0) by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1) = dst + (8 + l0 + l1) by omega,
-    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2) = dst + (8 + l0 + l1 + l2) by omega,
+  simp only [show dst + (1 + 1) = dst + 2 by wr_omega,
+    show dst + (1 + 1 + 1) = dst + 3 by wr_omega,
+    show dst + (1 + 1 + 1 + 1) = dst + 4 by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1) = dst + 5 by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1) = dst + 6 by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 7 by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 8 by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0) = dst + (8 + l0) by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1) = dst + (8 + l0 + l1) by wr_omega,
+    show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2) = dst + (8 + l0 + l1 + l2) by wr_omega,
     show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2 + l3) =
-      dst + (8 + l0 + l1 + l2 + l3) by omega,
+      dst + (8 + l0 + l1 + l2 + l3) by wr_omega,
     show dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1 + l0 + l1 + l2 + l3 + l4) =
-      dst + (8 + l0 + l1 + l2 + l3 + l4) by omega]
+      dst + (8 + l0 + l1 + l2 + l3 + l4) by wr_omega]
   rfl
 
 /-- Rejoin the 8 header cells and 6 parts into `Assn.list dst (encParts [a, b, c, d, e, f])`. -/
@@ -632,13 +632,13 @@ private theorem l108Out_glue_list_join (dst : ℕ) (a b c d e f : List ℕ) :
   rw [l108_encParts6]
   simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, List.length_cons, List.length_nil,
     mul_one, Nat.zero_add]
-  have e2 : dst + 1 + 1 = dst + 2 := by omega
-  have e3 : dst + 1 + 1 + 1 = dst + 3 := by omega
-  have e4 : dst + 1 + 1 + 1 + 1 = dst + 4 := by omega
-  have e5 : dst + 1 + 1 + 1 + 1 + 1 = dst + 5 := by omega
-  have e6 : dst + 1 + 1 + 1 + 1 + 1 + 1 = dst + 6 := by omega
-  have e7 : dst + 1 + 1 + 1 + 1 + 1 + 1 + 1 = dst + 7 := by omega
-  have e8 : dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 8 := by omega
+  have e2 : dst + 1 + 1 = dst + 2 := by wr_omega
+  have e3 : dst + 1 + 1 + 1 = dst + 3 := by wr_omega
+  have e4 : dst + 1 + 1 + 1 + 1 = dst + 4 := by wr_omega
+  have e5 : dst + 1 + 1 + 1 + 1 + 1 = dst + 5 := by wr_omega
+  have e6 : dst + 1 + 1 + 1 + 1 + 1 + 1 = dst + 6 := by wr_omega
+  have e7 : dst + 1 + 1 + 1 + 1 + 1 + 1 + 1 = dst + 7 := by wr_omega
+  have e8 : dst + (1 + 1 + 1 + 1 + 1 + 1 + 1 + 1) = dst + 8 := by wr_omega
   rw [e2, e3, e4, e5, e6, e7, e8]
   simp only [Nat.add_assoc]
   ac_rfl
@@ -668,51 +668,51 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
     rw [encParts_length]
     simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.sum_cons,
       List.sum_nil]
-    omega
+    wr_omega
   have hZlLen : (l108OutZl I.zl.n I.zl.Z₁ I.zl.Z₂l).length = Zl.length := rfl
   have hRWLen : I.gr.outWords.length = RW.length := rfl
   -- Read `S.sites` bounds in `encParts I.stParts`
-  have h_sS : (encParts I.stParts)[3]'(by omega) = partStart I.stParts 2 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.stParts (by omega)
-  have h_sE : (encParts I.stParts)[4]'(by omega) = partStart I.stParts 3 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.stParts (by omega)
+  have h_sS : (encParts I.stParts)[3]'(by wr_omega) = partStart I.stParts 2 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.stParts (by wr_omega)
+  have h_sE : (encParts I.stParts)[4]'(by wr_omega) = partStart I.stParts 3 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.stParts (by wr_omega)
   have hstSucc : partStart I.stParts 3 = partStart I.stParts 2 + I.gr.sites.length := by
-    rw [partStart_succ I.stParts (by omega), hst2]
+    rw [partStart_succ I.stParts (by wr_omega), hst2]
   have hstEndLe : partStart I.stParts 2 + I.gr.sites.length ≤ (encParts I.stParts).length := by
     rw [← hstSucc]
-    exact le_trans (partStart_mono I.stParts (by omega)) (partStart_length I.stParts).le
+    exact le_trans (partStart_mono I.stParts (by wr_omega)) (partStart_length I.stParts).le
   -- Read `vl₁, vl₂, el₁, el₂` starts in `encParts I.gr.bcParts`
-  have h_v1S : (encParts I.gr.bcParts)[3]'(by omega) = partStart I.gr.bcParts 2 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by omega)
-  have h_v2S : (encParts I.gr.bcParts)[4]'(by omega) = partStart I.gr.bcParts 3 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by omega)
-  have h_e1S : (encParts I.gr.bcParts)[5]'(by omega) = partStart I.gr.bcParts 4 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by omega)
-  have h_e2S : (encParts I.gr.bcParts)[6]'(by omega) = partStart I.gr.bcParts 5 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by omega)
-  have h_e2E : (encParts I.gr.bcParts)[7]'(by omega) = partStart I.gr.bcParts 6 := by
-    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by omega)
+  have h_v1S : (encParts I.gr.bcParts)[3]'(by wr_omega) = partStart I.gr.bcParts 2 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by wr_omega)
+  have h_v2S : (encParts I.gr.bcParts)[4]'(by wr_omega) = partStart I.gr.bcParts 3 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by wr_omega)
+  have h_e1S : (encParts I.gr.bcParts)[5]'(by wr_omega) = partStart I.gr.bcParts 4 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by wr_omega)
+  have h_e2S : (encParts I.gr.bcParts)[6]'(by wr_omega) = partStart I.gr.bcParts 5 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by wr_omega)
+  have h_e2E : (encParts I.gr.bcParts)[7]'(by wr_omega) = partStart I.gr.bcParts 6 := by
+    rw [← List.getD_eq_getElem _ 0]; exact encParts_getD_start I.gr.bcParts (by wr_omega)
   have hbcS2 : partStart I.gr.bcParts 3 = partStart I.gr.bcParts 2 + I.gr.vl₁.length := by
-    rw [partStart_succ I.gr.bcParts (by omega), hp2]
+    rw [partStart_succ I.gr.bcParts (by wr_omega), hp2]
   have hbcS3 : partStart I.gr.bcParts 4 = partStart I.gr.bcParts 3 + I.gr.vl₂.length := by
-    rw [partStart_succ I.gr.bcParts (by omega), hp3]
+    rw [partStart_succ I.gr.bcParts (by wr_omega), hp3]
   have hbcS4 : partStart I.gr.bcParts 5 = partStart I.gr.bcParts 4 + I.gr.el₁.length := by
-    rw [partStart_succ I.gr.bcParts (by omega), hp4]
+    rw [partStart_succ I.gr.bcParts (by wr_omega), hp4]
   have hbcS5 : partStart I.gr.bcParts 6 = partStart I.gr.bcParts 5 + I.gr.el₂.length := by
-    rw [partStart_succ I.gr.bcParts (by omega), hp5]
+    rw [partStart_succ I.gr.bcParts (by wr_omega), hp5]
   have hbcEnd6 : partStart I.gr.bcParts 6 ≤ (encParts I.gr.bcParts).length :=
-    le_trans (partStart_mono I.gr.bcParts (by omega)) (partStart_length I.gr.bcParts).le
+    le_trans (partStart_mono I.gr.bcParts (by wr_omega)) (partStart_length I.gr.bcParts).le
   have hSl2 : ((encParts I.gr.bcParts).drop (partStart I.gr.bcParts 2)).take I.gr.vl₁.length = I.gr.vl₁ := by
-    have h := encParts_part I.gr.bcParts (i := 2) (by omega)
+    have h := encParts_part I.gr.bcParts (i := 2) (by wr_omega)
     rw [hbcS2, Nat.add_sub_cancel_left, hp2] at h; exact h
   have hSl3 : ((encParts I.gr.bcParts).drop (partStart I.gr.bcParts 3)).take I.gr.vl₂.length = I.gr.vl₂ := by
-    have h := encParts_part I.gr.bcParts (i := 3) (by omega)
+    have h := encParts_part I.gr.bcParts (i := 3) (by wr_omega)
     rw [hbcS3, Nat.add_sub_cancel_left, hp3] at h; exact h
   have hSl4 : ((encParts I.gr.bcParts).drop (partStart I.gr.bcParts 4)).take I.gr.el₁.length = I.gr.el₁ := by
-    have h := encParts_part I.gr.bcParts (i := 4) (by omega)
+    have h := encParts_part I.gr.bcParts (i := 4) (by wr_omega)
     rw [hbcS4, Nat.add_sub_cancel_left, hp4] at h; exact h
   have hSl5 : ((encParts I.gr.bcParts).drop (partStart I.gr.bcParts 5)).take I.gr.el₂.length = I.gr.el₂ := by
-    have h := encParts_part I.gr.bcParts (i := 5) (by omega)
+    have h := encParts_part I.gr.bcParts (i := 5) (by wr_omega)
     rw [hbcS5, Nat.add_sub_cancel_left, hp5] at h; exact h
   -- Split output buffer
   sep_apply (show Assn.free dst I.glueWords.length =
@@ -732,14 +732,14 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   -- Part 1 (glueRend)
   sep_step; obtain rfl : sS = partStart I.stParts 2 := by rw [hsS, h_sS]
   sep_step; obtain rfl : sE = partStart I.stParts 3 := by rw [hsE, h_sE]
-  sep_apply (l108Out_assn_split_part stP I.stParts (i := 2) (by omega))
+  sep_apply (l108Out_assn_split_part stP I.stParts (i := 2) (by wr_omega))
   sep_apply (show Assn.list (stP + partStart I.stParts 2) (I.stParts.getD 2 []) =
       Assn.list (stP + partStart I.stParts 2) I.gr.sites by rw [hst2])
   sep_step from I.gr
   subst hrL
   sep_apply (show Assn.list (stP + partStart I.stParts 2) I.gr.sites =
       Assn.list (stP + partStart I.stParts 2) (I.stParts.getD 2 []) by rw [hst2])
-  sep_apply (l108Out_assn_split_part stP I.stParts (i := 2) (by omega)).symm
+  sep_apply (l108Out_assn_split_part stP I.stParts (i := 2) (by wr_omega)).symm
   sep_step
   obtain rfl : cur = 8 + Zl.length + RW.length := by rw [hcur_1]
   sep_step
@@ -751,7 +751,7 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   sep_step; obtain rfl : e2E = partStart I.gr.bcParts 6 := by rw [he2E, h_e2E]
   -- Part 2 (`vl₁`)
   sep_step
-  obtain rfl : v1L = I.gr.vl₁.length := by rw [hv1L, hbcS2]; omega
+  obtain rfl : v1L = I.gr.vl₁.length := by rw [hv1L, hbcS2]; wr_omega
   sep_step from (encParts I.gr.bcParts, List.replicate I.gr.vl₁.length 0,
     partStart I.gr.bcParts 2, 0, I.gr.vl₁.length)
   rw [List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
@@ -761,7 +761,7 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   sep_step
   -- Part 3 (`el₁`)
   sep_step
-  obtain rfl : e1L = I.gr.el₁.length := by rw [he1L, hbcS4]; omega
+  obtain rfl : e1L = I.gr.el₁.length := by rw [he1L, hbcS4]; wr_omega
   sep_step from (encParts I.gr.bcParts, List.replicate I.gr.el₁.length 0,
     partStart I.gr.bcParts 4, 0, I.gr.el₁.length)
   rw [List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
@@ -772,7 +772,7 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   sep_step
   -- Part 4 (`vl₂`)
   sep_step
-  obtain rfl : v2L = I.gr.vl₂.length := by rw [hv2L, hbcS3]; omega
+  obtain rfl : v2L = I.gr.vl₂.length := by rw [hv2L, hbcS3]; wr_omega
   sep_step from (encParts I.gr.bcParts, List.replicate I.gr.vl₂.length 0,
     partStart I.gr.bcParts 3, 0, I.gr.vl₂.length)
   rw [List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
@@ -783,7 +783,7 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   sep_step
   -- Part 5 (`el₂`)
   sep_step
-  obtain rfl : e2L = I.gr.el₂.length := by rw [he2L, hbcS5]; omega
+  obtain rfl : e2L = I.gr.el₂.length := by rw [he2L, hbcS5]; wr_omega
   sep_step from (encParts I.gr.bcParts, List.replicate I.gr.el₂.length 0,
     partStart I.gr.bcParts 5, 0, I.gr.el₂.length)
   rw [List.take_zero, List.nil_append, Nat.zero_add, List.drop_replicate, Nat.sub_self,
@@ -796,7 +796,7 @@ theorem l108OutGlue_meets {w : ℕ} {p : Program} {f copyP buildZlP glueRendP : 
   sep_apply (l108Out_glue_list_join dst Zl RW I.gr.vl₁ I.gr.el₁ I.gr.vl₂ I.gr.el₂)
   sep_step
   dsimp only [l108OutGlueCost]
-  omega
+  wr_omega
 
 end
 

@@ -91,8 +91,8 @@ theorem sbdMapGlobList_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun q => len - q.1)
     from (0, outBuf, 0, 0)
     with ⟨i, ob, lv_r, gx_r⟩
-  · have hiI : i < inBuf.length := by omega
-    have hiO : i < ob.length := by rw [hinv.lenO]; omega
+  · have hiI : i < inBuf.length := by wr_omega
+    have hiO : i < ob.length := by rw [hinv.lenO]; wr_omega
     have hlv_lt : inBuf.getD i 0 < vGlob.length := hinB i hcond
     have hlv_g : inBuf[i]'hiI = inBuf.getD i 0 := (List.getD_eq_getElem inBuf 0 hiI).symm
     have hgx_g : vGlob[inBuf.getD i 0]'hlv_lt = vGlob.getD (inBuf.getD i 0) 0 :=
@@ -100,15 +100,15 @@ theorem sbdMapGlobList_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; rw [hlv_g]
     sep_step; rw [hgx_g] at hgx; subst hgx
     sep_step; sep_step
-    · refine ⟨by omega, by simp [hinv.lenO], ?_⟩
+    · refine ⟨by wr_omega, by simp [hinv.lenO], ?_⟩
       have htake_ob : (ob.set i (vGlob.getD (inBuf.getD i 0) 0)).take (i + 1) =
           ob.take i ++ [vGlob.getD (inBuf.getD i 0) 0] := by
-        rw [List.take_add_one, List.getElem?_set_self (by omega), Option.toList_some,
+        rw [List.take_add_one, List.getElem?_set_self (by wr_omega), Option.toList_some,
           List.take_set_of_le (le_refl i)]
       have htake_in : inBuf.take (i + 1) = inBuf.take i ++ [inBuf.getD i 0] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hiI, Option.toList_some, hlv_g]
       rw [htake_ob, hinv.pref, htake_in, List.map_append, List.map_singleton]
-  · have hieq : i = len := by have := hinv.hi; omega
+  · have hieq : i = len := by have := hinv.hi; wr_omega
     subst i
     sep_run
     · exact hinv.lenO
@@ -178,8 +178,8 @@ lemma arenaEdgeNbr_adj {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G)
     rw [(hV.arena_edge_of_half tN ht h' hh').2.1]; exact hh'
   have hact := ((hV.node_dll tN.1 tN.2.1 tN.2.2).2.2.1 _).mp hh
   have hv := hV.te_valid _ hact.1.1
-  set h := S.eToH.getD e 0
-  set te := S.hEdge.getD h 0
+  wr_set h := S.eToH.getD e 0
+  wr_set te := S.hEdge.getD h 0
   have hval : (arenaEdgeNbr hV tN ht e).1 = S.hNode.getD (S.hOpp.getD h 0) 0 := arenaEdgeNbr_val hV ht he
   rcases hact.1.2 with heq | heq
   · have hu : S.hNode.getD (2 * te) 0 = tN.1 := by rw [← heq]; exact hact.2
@@ -242,9 +242,9 @@ lemma arena_inc_image_eq_adh {G : HGraph ℕ ℕ} {S : SBDState} (hVA : S.ValidA
     simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at he
     obtain ⟨h', hh', rfl⟩ := he
     rw [(hV.arena_edge_of_half tN ht h' hh').2.1]; exact ⟨hh', rfl⟩
-  set h := S.eToH.getD e 0
+  wr_set h := S.eToH.getD e 0
   have hact := ((hV.node_dll tN.1 tN.2.1 tN.2.2).2.2.1 h).mp hh.1
-  set te := S.hEdge.getD h 0
+  wr_set te := S.hEdge.getD h 0
   have hteV := hV.te_valid te hact.1.1
   have himg := (hV.arena_edge_of_half tN ht h hh.1).2.2
   rw [hh.2] at himg

@@ -88,14 +88,14 @@ public theorem lpRunCyl_slice (I : Lemma107PlanarInput) {j : ℕ}
     rw [lpRunCyl_start, lpRunCyl_parts_zero] at h
     change 9 + _ ≤ (encParts I.parts).length at h
     change _ ≤ (encParts I.parts).length
-    omega
+    wr_omega
   apply List.ext_getElem
   · simp only [List.length_take, List.length_drop]
-    omega
+    wr_omega
   · intro i h1 h2
     rw [List.getElem_take, List.getElem_drop, ← List.getD_eq_getElem _ 0,
       ← List.getD_eq_getElem _ 0 h2, ← encParts_getD_part _ hj h2, Nat.add_assoc,
-      lpRunCyl_getD I (by omega)]
+      lpRunCyl_getD I (by wr_omega)]
 
 /-- The copy of part `j` of the cylinder into free words. -/
 private theorem lpRunCyl_copy (I : Lemma107PlanarInput) {j : ℕ}
@@ -118,14 +118,14 @@ public theorem lpRunSpheresCylPart_meets {w : ℕ} {p : Program} {fn copyP : ℕ
   have hlen := encParts_length (lpRunCylParts I)
   have hle := partStart_add_le (lpRunCylParts I) hj
   have hsucc := partStart_succ (lpRunCylParts I) hj
-  have hstart := encParts_getD_start (lpRunCylParts I) (i := j) (by omega)
-  have hend := encParts_getD_start (lpRunCylParts I) (i := j + 1) (by omega)
+  have hstart := encParts_getD_start (lpRunCylParts I) (i := j) (by wr_omega)
+  have hend := encParts_getD_start (lpRunCylParts I) (i := j + 1) (by wr_omega)
   have hEL : (encParts (lpRunCylParts I)).length + 9 ≤ I.enc.length := by
     have h := partStart_add_le I.parts (i := 0) (by simp [lpRunCyl_parts_length])
     rw [lpRunCyl_start, lpRunCyl_parts_zero] at h
     change 9 + _ ≤ (encParts I.parts).length at h
     change _ ≤ (encParts I.parts).length
-    omega
+    wr_omega
   have h1 : I.enc.getD 1 0 = 9 := by
     have h := encParts_getD_start I.parts (i := 0) (by simp [lpRunCyl_parts_length])
     rw [lpRunCyl_start] at h
@@ -135,14 +135,14 @@ public theorem lpRunSpheresCylPart_meets {w : ℕ} {p : Program} {fn copyP : ℕ
   subst hpc'
   sep_step
   have hst' : st = partStart (lpRunCylParts I) j := by
-    rw [hst, ← List.getD_eq_getElem _ 0, show j + 10 = 9 + (j + 1) by omega,
-      lpRunCyl_getD I (by omega)]
+    rw [hst, ← List.getD_eq_getElem _ 0, show j + 10 = 9 + (j + 1) by wr_omega,
+      lpRunCyl_getD I (by wr_omega)]
     exact hstart
   subst hst'
   sep_step
   have hen' : en = partStart (lpRunCylParts I) (j + 1) := by
-    rw [hen, ← List.getD_eq_getElem _ 0, show j + 11 = 9 + (j + 1 + 1) by omega,
-      lpRunCyl_getD I (by omega)]
+    rw [hen, ← List.getD_eq_getElem _ 0, show j + 11 = 9 + (j + 1 + 1) by wr_omega,
+      lpRunCyl_getD I (by wr_omega)]
     exact hend
   subst hen'
   sep_apply (show Assn.free pDst ((lpRunCylParts I).getD j []).length = Assn.list pDst

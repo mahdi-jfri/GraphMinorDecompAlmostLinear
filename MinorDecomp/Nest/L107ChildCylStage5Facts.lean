@@ -215,10 +215,10 @@ theorem s5Plain_meets {w : ℕ} {p : Program} {f emitP03P : ℕ}
   sep_step; subst res2P
   sep_step; subst ctrPortsLen
   sep_step; subst q
-  have hqEq : 3 * n - m = p03.q := by omega
+  have hqEq : 3 * n - m = p03.q := by wr_omega
   rw [hqEq]
   sep_step; subst nParts
-  have hnPEq : 9 + 3 * p03.q + 2 * p03.nG + 1 + p03.survKs.length = p03.nParts := by omega
+  have hnPEq : 9 + 3 * p03.q + 2 * p03.nG + 1 + p03.survKs.length = p03.nParts := by wr_omega
   rw [hnPEq]
   sep_step; subst outP
   sep_step from p03
@@ -285,7 +285,7 @@ noncomputable def s5SetsRest (s : L107CylCoreInput) (bSets : ℕ) : Assn :=
   let nV := s.S.graph.n
   let nE := s.S.graph.m
   let nC := B.cells.length
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
   let eList := l107ChildSetList nE (s.d.holeE s.m s.Z₂ s.side s.o)
   let V_ctr := setList nV (s.d.ctrV s.m s.Z₂ s.side s.o)
@@ -332,7 +332,7 @@ noncomputable def s5MapsRest (s : L107CylCoreInput) (bMaps : ℕ) : Assn :=
   let B := s.d.sph s.o
   let sphLen := B.words.length
   let cap := l107CylCap sphLen
-  let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+  let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
   let M_c := B.l107PeelMap s.m hm
   let ctrPorts := B.l107PeelCtrPorts s.m hm
   let T_map := s.chData.ch.T_c.map
@@ -355,7 +355,7 @@ lemma s5_split_maps (s : L107CylCoreInput) (bMaps : ℕ) :
     let B := s.d.sph s.o
     let sphLen := B.words.length
     let cap := l107CylCap sphLen
-    let hm : s.m ≤ 3 * s.n := by have := s.hmq; omega
+    let hm : s.m ≤ 3 * s.n := by have := s.hmq; wr_omega
     let nV := s.S.graph.n
     let vList := l107ChildSetList nV (s.d.holeV s.m s.Z₂ s.side s.o)
     let M_c := B.l107PeelMap s.m hm
@@ -376,15 +376,15 @@ lemma s5_free_out_split (outP hdrTail outRem : ℕ)
       Assn.free outP 6 * Assn.free (outP + 6) 5 *
       Assn.free (outP + 11) hdrTail *
       Assn.free (outP + (11 + hdrTail)) (outRem - (11 + hdrTail)) := by
-  have h1 : 6 ≤ outRem := by omega
-  have h2 : 5 ≤ outRem - 6 := by omega
-  have h3 : hdrTail ≤ outRem - 6 - 5 := by omega
+  have h1 : 6 ≤ outRem := by wr_omega
+  have h2 : 5 ≤ outRem - 6 := by wr_omega
+  have h3 : hdrTail ≤ outRem - 6 - 5 := by wr_omega
   rw [l107_free_split_sub outP 6 outRem h1,
       l107_free_split_sub (outP + 6) 5 (outRem - 6) h2,
       l107_free_split_sub (outP + 6 + 5) hdrTail (outRem - 6 - 5) h3]
-  have ha1 : outP + 6 + 5 = outP + 11 := by omega
-  have ha2 : outP + 11 + hdrTail = outP + (11 + hdrTail) := by omega
-  have hs : outRem - 6 - 5 - hdrTail = outRem - (11 + hdrTail) := by omega
+  have ha1 : outP + 6 + 5 = outP + 11 := by wr_omega
+  have ha2 : outP + 11 + hdrTail = outP + (11 + hdrTail) := by wr_omega
+  have hs : outRem - 6 - 5 - hdrTail = outRem - (11 + hdrTail) := by wr_omega
   rw [ha1, ha2, hs]; simp only [mul_assoc]
 
 lemma s5_pre_rhs_reassoc
@@ -444,7 +444,7 @@ lemma s5_survOut_le_p03 (p03 : L107EmitP0To3Input) :
       p03.otn p03.vInv p03.eInv).length ≤ (l107CylP0To3Parts p03).flatten.length := by
   simp only [l107CylP0To3Parts, List.flatten_cons, List.flatten_nil, List.append_nil,
     List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 end
 

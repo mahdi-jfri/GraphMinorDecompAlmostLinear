@@ -50,12 +50,12 @@ private theorem range_find?_eq_some (n : ℕ) (p : ℕ → Bool) {r : ℕ}
     (hr : r < n) (hpr : p r = true) (hprev : ∀ k < r, p k = false) :
     (List.range n).find? p = some r := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     rw [List.range_succ, List.find?_append]
     by_cases hrm : r < m
     · rw [ih hrm]; rfl
-    · have hrm_eq : r = m := by omega
+    · have hrm_eq : r = m := by wr_omega
       subst hrm_eq
       have hnone : (List.range r).find? p = none := by
         rw [List.find?_eq_none]
@@ -87,7 +87,7 @@ theorem lcFindFaceRot_spec {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} {L : Lis
     simp only [beq_eq_false_iff_ne, ne_eq, Option.some.injEq]
     intro heq
     have := (List.Nodup.getElem_inj_iff hLnd).mp heq
-    omega
+    wr_omega
 
 /-- One cycle-pasting step: given isomorphisms `e₁ : M₁ ≃ M₁'` and `e₂ : M₂ ≃ M₂'` matching the
 pasted faces `x₁ ↦ x₁'` and `x₂ ↦ x₂'`, `M₁.pasteSimpleFace M₂ x₁ x₂` is isomorphic to the
@@ -126,13 +126,13 @@ theorem letterRing_pasteStep_iso {M₁ M₂ M₁' M₂' : NodeMap}
     rw [letterLiftR_f h1 h2 hL hS₂ hP hz, pasteSimpleFace_iso_congr_inR, pasteN_iso_inR]
 
 private theorem rotate_head_eq {α : Type*} (l : List α) (r : ℕ) (hr : r < l.length) :
-    (l.rotate r)[0]'(by rw [List.length_rotate]; omega) = l[r]'hr := by
+    (l.rotate r)[0]'(by rw [List.length_rotate]; wr_omega) = l[r]'hr := by
   simp [List.getElem_rotate, Nat.mod_eq_of_lt hr]
 
 private theorem rev_rot1_head_eq {α : Type*} (l : List α) (r : ℕ) (hr : r < l.length) :
-    (((l.rotate r).rotate 1).reverse)[0]'(by simp; omega) = l[r]'hr := by
+    (((l.rotate r).rotate 1).reverse)[0]'(by simp; wr_omega) = l[r]'hr := by
   have h1 : (l.length - 1 + 1) % l.length = 0 := by
-    rw [Nat.sub_add_cancel (by omega), Nat.mod_self]
+    rw [Nat.sub_add_cancel (by wr_omega), Nat.mod_self]
   have h2 : ((l.length - 1 + 1) % l.length + r) % l.length = r := by
     rw [h1, Nat.zero_add, Nat.mod_eq_of_lt hr]
   simp only [List.getElem_reverse, List.length_rotate, Nat.sub_zero, List.getElem_rotate]
@@ -211,7 +211,7 @@ theorem pieceRing_of_skelDet
     · exact L.inI_not_out hnd h hout
     · rw [h] at hout; exact L.a_not_out hnd 3 hout
     · exact L.inI_not_out hnd h hout
-  have hq : ∀ i : Fin 4, B4.faceLabs (fs ⟨i.1 + 2, by omega⟩) = (L.quad i).map some := fun i => by
+  have hq : ∀ i : Fin 4, B4.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) = (L.quad i).map some := fun i => by
     fin_cases i
     · rw [LetterRingLabels.quad]; exact h2
     · rw [LetterRingLabels.quad]; exact h3
@@ -222,13 +222,13 @@ theorem pieceRing_of_skelDet
   obtain ⟨r2', hq2'⟩ := ch.quad2_eq
   obtain ⟨r3', hq3'⟩ := ch.quad3_eq
   have hpos0 : 0 < ch.W1.ν.length := by
-    have := congrArg List.length hq0'; simp [LetterRingLabels.quad] at this; omega
+    have := congrArg List.length hq0'; simp [LetterRingLabels.quad] at this; wr_omega
   have hpos1 : 0 < ch.S1.ν.length := by
-    have := congrArg List.length hq1'; simp [LetterRingLabels.quad] at this; omega
+    have := congrArg List.length hq1'; simp [LetterRingLabels.quad] at this; wr_omega
   have hpos2 : 0 < ch.W2.ν.length := by
-    have := congrArg List.length hq2'; simp [LetterRingLabels.quad] at this; omega
+    have := congrArg List.length hq2'; simp [LetterRingLabels.quad] at this; wr_omega
   have hpos3 : 0 < ch.S2.ν.length := by
-    have := congrArg List.length hq3'; simp [LetterRingLabels.quad] at this; omega
+    have := congrArg List.length hq3'; simp [LetterRingLabels.quad] at this; wr_omega
   let r0 := r0' % ch.W1.ν.length
   let r1 := r1' % ch.S1.ν.length
   let r2 := r2' % ch.W2.ν.length
@@ -245,22 +245,22 @@ theorem pieceRing_of_skelDet
     rw [List.rotate_mod]; exact hq3'
   have hv0 : ch.W1.ν[r0]'hr0 = su.xR' := by
     have h := congrArg (fun l => l.getD 0 0) hq0.symm
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_rotate]; omega),
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_rotate]; wr_omega),
       rotate_head_eq ch.W1.ν r0 hr0] at h
     exact h
   have hv1 : ch.S1.ν[r1]'hr1 = su.y1' := by
     have h := congrArg (fun l => l.getD 0 0) hq1.symm
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_rotate]; omega),
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_rotate]; wr_omega),
       rotate_head_eq ch.S1.ν r1 hr1] at h
     exact h
   have hv2 : ch.W2.ν[r2]'hr2 = su.x1' := by
     have h := congrArg (fun l => l.getD 0 0) hq2.symm
-    rw [List.getD_eq_getElem _ _ (by simp; omega),
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega),
       rev_rot1_head_eq ch.W2.ν r2 hr2] at h
     exact h
   have hv3 : ch.S2.ν[r3]'hr3 = su.yR' := by
     have h := congrArg (fun l => l.getD 0 0) hq3.symm
-    rw [List.getD_eq_getElem _ _ (by simp; omega),
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega),
       rev_rot1_head_eq ch.S2.ν r3 hr3] at h
     exact h
   have e0 := ch.W1.piece_face r0

@@ -163,15 +163,15 @@ end
 /-! ## 2. Proof of `lcRunSphereLvlCut_meets` -/
 
 private lemma encParts_getElem_start (ls : List (List ℕ)) {q : ℕ} (hq : q < ls.length) :
-    (encParts ls)[1 + q]'(by have := encParts_length ls; omega) = partStart ls q := by
-  rw [← List.getD_eq_getElem _ 0, show 1 + q = q + 1 by omega]
-  exact encParts_getD_start ls (by omega)
+    (encParts ls)[1 + q]'(by have := encParts_length ls; wr_omega) = partStart ls q := by
+  rw [← List.getD_eq_getElem _ 0, show 1 + q = q + 1 by wr_omega]
+  exact encParts_getD_start ls (by wr_omega)
 
 private lemma encParts_getElem_end (ls : List (List ℕ)) {q : ℕ} (hq : q < ls.length) :
-    (encParts ls)[2 + q]'(by have := encParts_length ls; omega) =
+    (encParts ls)[2 + q]'(by have := encParts_length ls; wr_omega) =
       partStart ls q + (ls.getD q []).length := by
-  rw [← List.getD_eq_getElem _ 0, show 2 + q = (q + 1) + 1 by omega,
-    encParts_getD_start ls (by omega)]
+  rw [← List.getD_eq_getElem _ 0, show 2 + q = (q + 1) + 1 by wr_omega,
+    encParts_getD_start ls (by wr_omega)]
   exact partStart_succ ls hq
 
 private lemma list_set8_eq (L : List ℕ) (hL : L.length = 8) (a0 a1 a2 a3 a4 a5 a6 a7 : ℕ) :
@@ -194,43 +194,43 @@ public theorem lcRunSphereLvlCut_meets {w : ℕ} {p : Program}
     hxaN hyaN hxbN hybN haxA hayA haxB hayB
     hCrL hCr26 hRcL hRc2 hOldL hpCyl hpCr hpRc hpSel hpRM hpCut h8n hw2
   dsimp only [lcRunSphereLvlCutCost, cropLastInMaskCost]
-  set E := encParts u.ls
+  wr_set E := encParts u.ls
   have hEL : E.length = 2 + u.ls.length + u.ls.flatten.length := by
-    rw [show E = encParts u.ls from rfl, encParts_length, List.length_flatten]; omega
+    rw [show E = encParts u.ls from rfl, encParts_length, List.length_flatten]; wr_omega
   have hEL' : (encParts u.ls).length = 2 + u.ls.length + u.ls.flatten.length := hEL
-  set jA := u.selAll.getD (2 + u.i) 0
-  set jB := u.selAll.getD (8 * u.n - 3 - u.i) 0
-  set ciV := u.ls.getD (9 + u.g + 1 + u.i) []
-  set rMask := markListMask u.nG ciV
-  set rXa := u.ls.getD (9 + 2 * u.s + jA) []
-  set rYa := u.ls.getD (9 + 2 * u.s + u.r + jA) []
-  set rXb := u.ls.getD (9 + 2 * u.s + jB) []
-  set rYb := u.ls.getD (9 + 2 * u.s + u.r + jB) []
+  wr_set jA := u.selAll.getD (2 + u.i) 0
+  wr_set jB := u.selAll.getD (8 * u.n - 3 - u.i) 0
+  wr_set ciV := u.ls.getD (9 + u.g + 1 + u.i) []
+  wr_set rMask := markListMask u.nG ciV
+  wr_set rXa := u.ls.getD (9 + 2 * u.s + jA) []
+  wr_set rYa := u.ls.getD (9 + 2 * u.s + u.r + jA) []
+  wr_set rXb := u.ls.getD (9 + 2 * u.s + jB) []
+  wr_set rYb := u.ls.getD (9 + 2 * u.s + u.r + jB) []
   have hrMaskL : rMask.length = u.nG := markListMask_length u.nG ciV
   rw [← hrMaskL] at hxaN hyaN hxbN hybN
-  have hCr26' : u.dCrop[26]'(by omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by omega)]; exact hCr26
-  have hRc2' : u.dRect[2]'(by omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by omega)]; exact hRc2
-  have hjA' : u.selAll[u.i + 2]'(by omega) = jA := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]
-    exact congrArg (fun k => u.selAll.getD k 0) (by omega)
-  have hjB' : u.selAll[8 * u.n - 3 - u.i]'(by omega) = jB := (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hCr26' : u.dCrop[26]'(by wr_omega) = u.g := by rw [← getElem!_pos u.dCrop 26 (by wr_omega)]; exact hCr26
+  have hRc2' : u.dRect[2]'(by wr_omega) = u.pSelAll := by rw [← getElem!_pos u.dRect 2 (by wr_omega)]; exact hRc2
+  have hjA' : u.selAll[u.i + 2]'(by wr_omega) = jA := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
+    exact congrArg (fun k => u.selAll.getD k 0) (by wr_omega)
+  have hjB' : u.selAll[8 * u.n - 3 - u.i]'(by wr_omega) = jB := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   -- Read g, pSelAll, jA, jB, stC, enC, lenC
   sep_step; rw [hCr26'] at hg; subst g
   sep_step; rw [hRc2'] at hpSelAll; subst pSelAll
   sep_step; rw [hjA'] at hjA_1; subst jA_1
   sep_step; rw [hjB'] at hjB_1; subst jB_1
   sep_step; subst cIdx
-  have hstC_g : E[1 + (9 + u.g + 1 + u.i)]'(by omega) = partStart u.ls (9 + u.g + 1 + u.i) :=
+  have hstC_g : E[1 + (9 + u.g + 1 + u.i)]'(by wr_omega) = partStart u.ls (9 + u.g + 1 + u.i) :=
     encParts_getElem_start u.ls hcLt
-  have henC_g : E[2 + (9 + u.g + 1 + u.i)]'(by omega) =
+  have henC_g : E[2 + (9 + u.g + 1 + u.i)]'(by wr_omega) =
       partStart u.ls (9 + u.g + 1 + u.i) + ciV.length := encParts_getElem_end u.ls hcLt
   have hC_le : partStart u.ls (9 + u.g + 1 + u.i) + ciV.length ≤ E.length :=
     partStart_add_le u.ls hcLt
   sep_step; have hstC' : stC = partStart u.ls (9 + u.g + 1 + u.i) := by
-    rw [hstC]; convert hstC_g using 2; omega
+    rw [hstC]; convert hstC_g using 2; wr_omega
   subst hstC'
   sep_step; have henC' : enC = partStart u.ls (9 + u.g + 1 + u.i) + ciV.length := by
-    rw [henC]; convert henC_g using 2; omega
+    rw [henC]; convert henC_g using 2; wr_omega
   subst henC'
   sep_step; subst lenC
   -- Call 1: lcSetSlice
@@ -246,10 +246,10 @@ public theorem lcRunSphereLvlCut_meets {w : ℕ} {p : Program}
   have hXA_le : partStart u.ls (9 + 2 * u.s + jA) + rXa.length ≤ E.length := partStart_add_le u.ls hxaLt
   sep_step; subst qXA
   sep_step; have hstXA' : stXA = partStart u.ls (9 + 2 * u.s + jA) := by
-    rw [hstXA]; convert encParts_getElem_start u.ls hxaLt using 2; omega
+    rw [hstXA]; convert encParts_getElem_start u.ls hxaLt using 2; wr_omega
   subst hstXA'
   sep_step; have henXA' : enXA = partStart u.ls (9 + 2 * u.s + jA) + rXa.length := by
-    rw [henXA]; convert encParts_getElem_end u.ls hxaLt using 2; omega
+    rw [henXA]; convert encParts_getElem_end u.ls hxaLt using 2; wr_omega
   subst henXA'
   sep_step; subst lenXA
   sep_apply hSpXA
@@ -263,10 +263,10 @@ public theorem lcRunSphereLvlCut_meets {w : ℕ} {p : Program}
   have hYA_le : partStart u.ls (9 + 2 * u.s + u.r + jA) + rYa.length ≤ E.length := partStart_add_le u.ls hyaLt
   sep_step; subst qYA
   sep_step; have hstYA' : stYA = partStart u.ls (9 + 2 * u.s + u.r + jA) := by
-    rw [hstYA]; convert encParts_getElem_start u.ls hyaLt using 2; omega
+    rw [hstYA]; convert encParts_getElem_start u.ls hyaLt using 2; wr_omega
   subst hstYA'
   sep_step; have henYA' : enYA = partStart u.ls (9 + 2 * u.s + u.r + jA) + rYa.length := by
-    rw [henYA]; convert encParts_getElem_end u.ls hyaLt using 2; omega
+    rw [henYA]; convert encParts_getElem_end u.ls hyaLt using 2; wr_omega
   subst henYA'
   sep_step; subst lenYA
   sep_apply hSpYA
@@ -280,10 +280,10 @@ public theorem lcRunSphereLvlCut_meets {w : ℕ} {p : Program}
   have hXB_le : partStart u.ls (9 + 2 * u.s + jB) + rXb.length ≤ E.length := partStart_add_le u.ls hxbLt
   sep_step; subst qXB
   sep_step; have hstXB' : stXB = partStart u.ls (9 + 2 * u.s + jB) := by
-    rw [hstXB]; convert encParts_getElem_start u.ls hxbLt using 2; omega
+    rw [hstXB]; convert encParts_getElem_start u.ls hxbLt using 2; wr_omega
   subst hstXB'
   sep_step; have henXB' : enXB = partStart u.ls (9 + 2 * u.s + jB) + rXb.length := by
-    rw [henXB]; convert encParts_getElem_end u.ls hxbLt using 2; omega
+    rw [henXB]; convert encParts_getElem_end u.ls hxbLt using 2; wr_omega
   subst henXB'
   sep_step; subst lenXB
   sep_apply hSpXB
@@ -297,10 +297,10 @@ public theorem lcRunSphereLvlCut_meets {w : ℕ} {p : Program}
   have hYB_le : partStart u.ls (9 + 2 * u.s + u.r + jB) + rYb.length ≤ E.length := partStart_add_le u.ls hybLt
   sep_step; subst qYB
   sep_step; have hstYB' : stYB = partStart u.ls (9 + 2 * u.s + u.r + jB) := by
-    rw [hstYB]; convert encParts_getElem_start u.ls hybLt using 2; omega
+    rw [hstYB]; convert encParts_getElem_start u.ls hybLt using 2; wr_omega
   subst hstYB'
   sep_step; have henYB' : enYB = partStart u.ls (9 + 2 * u.s + u.r + jB) + rYb.length := by
-    rw [henYB]; convert encParts_getElem_end u.ls hybLt using 2; omega
+    rw [henYB]; convert encParts_getElem_end u.ls hybLt using 2; wr_omega
   subst henYB'
   sep_step; subst lenYB
   sep_apply hSpYB

@@ -43,20 +43,20 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   have hV := hVA.1
   let tN : S.ActiveNode := ⟨t, ht_lt, ht_act⟩
   have ht_lt_next : t < S.nodeNext := hV.active_lt t ht_lt ht_act
-  have ht_ne_tC : t ≠ S.nodeNext := by omega
+  have ht_ne_tC : t ≠ S.nodeNext := by wr_omega
   have ht_deg : 2 ≤ S.activeTree.degree tN := by
-    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by omega); dsimp only [tN] at this; omega
+    by_contra hlt; have := (hV.leaf_flag tN).1.mpr (by wr_omega); dsimp only [tN] at this; wr_omega
   have hC_in_hg : ∀ e ∈ C, e ∈ S.hg.toHGraph.edges := fun e he => by
     have heT := hCsub e he; simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
     obtain ⟨h, hh, rfl⟩ := heT; exact (hV.arena_edge_of_half tN ht_deg h hh).1
-  set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
-  set bdLen := S.hg.toHGraph.lam C.toFinset
+  wr_set sumC := (C.map fun e => (S.hg.toHGraph.inc e).card).sum
+  wr_set bdLen := S.hg.toHGraph.lam C.toFinset
   have hlam_le : bdLen ≤ sumC := lam_le_sumC S.hg.toHGraph hC_in_hg
   have hsum_le_W : sumC ≤ edgeSetWork S.hg.toHGraph C := by
     unfold edgeSetWork; dsimp only [sumC]
     have : (C.map fun e => (S.hg.toHGraph.inc e).card).sum ≤ (C.map fun e => (S.hg.toHGraph.inc e).card + 1).sum := by
-      induction C with | nil => simp | cons _ _ ih => simp [List.map_cons, List.sum_cons]; omega
-    omega
+      induction C with | nil => simp | cons _ _ ih => simp [List.map_cons, List.sum_cons]; wr_omega
+    wr_omega
   -- Read 5 descriptor words and `[tC, teNew]` from header.
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbdNodeAssn_unfold L S)
@@ -69,7 +69,7 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   sep_step; sep_step
   sep_apply (sbd_list_five_eq L.hdrP S.nodeNext S.teNext S.adhNext S.vNext S.root).symm
   -- Step 1: `bdLen := setupP(...)`
-  set I0 : SplitSetupIn := ⟨G, L, S, t, C, vOut, bdOut, gBdOut, touched⟩
+  wr_set I0 : SplitSetupIn := ⟨G, L, S, t, C, vOut, bdOut, gBdOut, touched⟩
   sep_step from I0
   have hU : SplitSetupPost I0 U := by assumption
   sep_apply (sbdSetupNodeAssn_unfold I0 U)
@@ -77,8 +77,8 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   sep_apply (sbdSetupBufAssn_unfold I0 cP vOutP bdOutP gBdOutP tcP ohP o2P U)
   -- Step 2: read `adhNext := mem[outHdrP + 1]`, `parT := mem[nParEdgeP + t]`, call `moveLoopP`!
   have hlen_nPE := hV.len_nParEdge; have hA_nPE := hAddrs.nParEdgeP
-  have hparT_g : S.nParEdge[t]'(by omega) = S.nParEdge.getD t 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have hparT_g : S.nParEdge[t]'(by wr_omega) = S.nParEdge.getD t 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   sep_step
   sep_step; rw [hparT_g] at hparT; subst hparT; clear hparT_g
   have hPre_loop := sbdSplit_pre_loop hVA ht_lt ht_act ht_int hCnd hCsub hnCap hteCap hvCap heCap hiCap
@@ -160,26 +160,26 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
         _ = ∑ h ∈ C.toFinset.image (fun e => S.eToH.getD e 0), S.teAdhLen.getD (S.hEdge.getD h 0) 0 :=
             (Finset.sum_image (f := fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0) hinj).symm
         _ ≤ _ := Finset.sum_le_sum_of_subset hC_sub_t
-    omega
+    wr_omega
   have hUd_eN : U.hg_d.edgeNext = S.hg.edgeNext + 2 := hU.hg_d_eN
   have hUd_iN : U.hg_d.incNext = S.hg.incNext + 2 * bdLen := hU.hg_d_iN
   have hUd_vN : U.vNext' ≤ S.vNext + bdLen := hU.vNd_hi
   have hUd_deg : ∀ v < S.hg.capV, U.hg_d.vDeg.getD v 0 ≤ S.hg.vDeg.getD v 0 + 2 := hU.hg_d_vDeg
-  have hfin_eN : O.hg.edgeNext = S.hg.edgeNext + C.length + 2 := by rw [hO_eN, hUd_eN]; omega
+  have hfin_eN : O.hg.edgeNext = S.hg.edgeNext + C.length + 2 := by rw [hO_eN, hUd_eN]; wr_omega
   have hfin_iN : O.hg.incNext ≤ S.hg.incNext + 3 * sumC := by
-    rw [hO_iN, List.take_length, hUd_iN]; omega
+    rw [hO_iN, List.take_length, hUd_iN]; wr_omega
   have hfin_vN : O.vNext ≤ S.vNext + 2 * sumC := by
-    rw [List.take_length] at hO_vN; omega
+    rw [List.take_length] at hO_vN; wr_omega
   have hfin_num : O.hg.numEdges = S.hg.numEdges + 2 := by rw [hO_num, hU.hg_d_num]
   have hfin_tot : O.hg.totalInc = S.hg.totalInc + 2 * bdLen := by rw [hO_tot, hU.hg_d_tot]
   have hfin_deg : ∀ lv < S.hg.capV, O.hg.vDeg.getD lv 0 ≤ S.hg.vDeg.getD lv 0 + C.length + 2 := fun lv hlv => by
     have h1' := hO_deg lv (hU.hg_d_capV.symm ▸ hlv)
-    have h2' := hUd_deg lv hlv; omega
+    have h2' := hUd_deg lv hlv; wr_omega
   have hparT_W : S.nParEdge.getD t 0 < 2 ^ w := by
     by_cases hr : t = S.root
-    · rw [hr, hV.par_root]; omega
-    · obtain ⟨hte, _, _, _, _⟩ := hV.par_nonroot tN hr; dsimp only [tN] at hte; have := hte.2.1; omega
-  have hpm_W : O.parMoved < 2 ^ w := by rw [hO_pm]; split_ifs <;> omega
+    · rw [hr, hV.par_root]; wr_omega
+    · obtain ⟨hte, _, _, _, _⟩ := hV.par_nonroot tN hr; dsimp only [tN] at hte; have := hte.2.1; wr_omega
+  have hpm_W : O.parMoved < 2 ^ w := by rw [hO_pm]; split_ifs <;> wr_omega
   have hdt_W : S.nDeg.getD t 0 + 2 < 2 ^ w := by
     have hns := hV.node_size_eq tN ht_deg; dsimp only [tN] at hns
     have hle : S.nDeg.getD t 0 ≤ S.nSize.getD t 0 := by rw [hns]; exact Nat.le_add_right _ _
@@ -196,7 +196,7 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   have hC2_W : C.length + 2 < 2 ^ w := lt_of_le_of_lt (Nat.add_le_add_left (Nat.le_add_left 2 _) _) hCsumW
   have hsB_W : S.nSize.getD t 0 + bdLen + 2 < 2 ^ w :=
     lt_of_le_of_lt (Nat.add_le_add_right (Nat.add_le_add_left hlam_le _) 2) hszW
-  have hcmB_W : C.length + O.movedSum + bdLen + 2 < 2 ^ w := by rw [hms_eq]; omega
+  have hcmB_W : C.length + O.movedSum + bdLen + 2 < 2 ^ w := by rw [hms_eq]; wr_omega
   have haB_W : S.adhNext + bdLen < 2 ^ w := lt_of_le_of_lt (Nat.add_le_add_left hlam_le _) haW
   have hvN_W : O.vNext < 2 ^ w := lt_of_le_of_lt hfin_vN (lt_of_lt_of_le (Nat.lt_succ_self _) (Nat.le_of_lt hvW))
   have hte1_W : S.teNext + 1 < 2 ^ w := lt_of_le_of_lt (Nat.le_mul_of_pos_left _ (by decide : 0 < 2)) hteW
@@ -211,7 +211,7 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
     have heT := hCsub e heC; simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
     obtain ⟨h', hh', rfl⟩ := heT
     have hlt := ((hV.node_dll t ht_lt ht_act).1.bounds h' hh').2
-    rw [(hV.arena_edge_of_half tN ht_deg h' hh').2.1, hg_getD_set_ne (by omega), hg_getD_set_ne (by omega)]
+    rw [(hV.arena_edge_of_half tN ht_deg h' hh').2.1, hg_getD_set_ne (by wr_omega), hg_getD_set_ne (by wr_omega)]
   have hpm_eq_iff : (O.parMoved = 1) ↔
       (0 < S.nParEdge.getD t 0 ∧ ∃ e ∈ C, S.hEdge.getD (S.eToH.getD e 0) 0 = S.nParEdge.getD t 0) := by
     rw [hO_pm]; split_ifs with hc
@@ -227,15 +227,15 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
     nPar'
     (by dsimp only [nPar']; split_ifs <;> simp [hlen_nPE])
     (by dsimp only [nPar']; split_ifs with h1 h2 h2
-        · exact hg_getD_set_self (by simp [hlen_nPE]; omega)
+        · exact hg_getD_set_self (by simp [hlen_nPE]; wr_omega)
         · exact (h2 (hpm_eq_iff.mp h1)).elim
         · exact (h1 (hpm_eq_iff.mpr h2)).elim
         · exact hg_getD_set_ne ht_ne_tC.symm)
     (by dsimp only [nPar']; split_ifs with h1 h2 h2
-        · rw [hg_getD_set_ne ht_ne_tC, hg_getD_set_self (by omega)]
+        · rw [hg_getD_set_ne ht_ne_tC, hg_getD_set_self (by wr_omega)]
         · exact (h2 (hpm_eq_iff.mp h1)).elim
         · exact (h1 (hpm_eq_iff.mpr h2)).elim
-        · exact hg_getD_set_self (by omega))
+        · exact hg_getD_set_self (by wr_omega))
     (fun x hx1 hx2 => by
       dsimp only [nPar']; split_ifs
       · rw [hg_getD_set_ne (Ne.symm hx1), hg_getD_set_ne (Ne.symm hx2)]
@@ -248,7 +248,7 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   have hvOutLen' : U.vOut'.length = vOut.length := hU.vOut_len
   have hbdOutLen' : U.bdOut'.length = bdOut.length := hU.bd_len
   have hgbdOutLen' : U.gBdOut'.length = gBdOut.length := hU.gbd_len
-  set Sfin : SBDState :=
+  wr_set Sfin : SBDState :=
     { capN := S.capN, capTE := S.capTE, capA := S.capA, capVG := S.capVG,
       nodeNext := S.nodeNext + 1, teNext := S.teNext + 1, adhNext := S.adhNext + bdLen,
       vNext := O.vNext, root := S.root,
@@ -288,6 +288,6 @@ theorem sbdSplit_meets {w : ℕ} {p : Program}
   clear hmk hVA hV hU hOinv hpm_iff hpm_eq_iff hst_ge hms_eq hC_in_hg
     hcapV' hcapE' hcapI' hfin_eN hfin_iN hfin_vN hfin_num hfin_tot hfin_deg
   sep_step -- return res
-  dsimp only [I0]; omega
+  dsimp only [I0]; wr_omega
 
 end MinorDecomp

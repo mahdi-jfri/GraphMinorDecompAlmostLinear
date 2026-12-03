@@ -135,7 +135,7 @@ theorem l107cm_encParts10_length (B H a b c d e f g h : List ℕ) (hH : H.length
       c.length + d.length + e.length + f.length + g.length + h.length := by
   simp only [encParts, partStarts, List.length_cons, List.length_nil, List.length_append,
     List.flatten_cons, List.flatten_nil, List.append_nil, hH]
-  omega
+  wr_omega
 
 variable {D : ℕ → ℕ}
 
@@ -187,14 +187,14 @@ theorem l107ChildPack_meets {w : ℕ} {p : Program} {f hostP packAP packBP hdrP 
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hhl := x.host_len
   have hgS : ∀ h, x.idx.d.words[4 * (3 * x.idx.I.n + 2) + 18]'h =
       partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2)) :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have hgE : ∀ h, x.idx.d.words[4 * (3 * x.idx.I.n + 2) + 19]'h =
       partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have hsz : l107ChildHostSize xhL = 10 + xhL + 16 * (xhL + 3) := rfl
   have hcap : l107ChildHostCap xhL xnV xnE = xhL + 3 * (xnV + xnE) + 20 := rfl
   have hk : BandKind.planar.openings = 2 := rfl
@@ -211,7 +211,7 @@ theorem l107ChildPack_meets {w : ℕ} {p : Program} {f hostP packAP packBP hdrP 
       (x.idx.d.freeE x.idx.m x.idx.Z₂l.toFinset x.idx.side) (G := x.idx.I.S.graph)
     have h2 : BandKind.planar.openings * (xnV + xnE) = 2 * (xnV + xnE) := by rw [hk]
     rw [hcap]
-    exact le_trans h (by omega)
+    exact le_trans h (by wr_omega)
   have hans := l107cm_encParts10_length x.hostEnc (xHo) (xvL l107Op0) (xvL l107Op1) (xeL l107Op0)
     (xeL l107Op1) (xcy0) (xcy1) (xre l107Op0) (xre l107Op1) hho
   have hansP : encParts (x.ansParts ch0 ch1) = encParts [x.hostEnc, xHo, xvL l107Op0,

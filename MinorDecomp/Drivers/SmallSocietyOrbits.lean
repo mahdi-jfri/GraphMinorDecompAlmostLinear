@@ -114,17 +114,17 @@ theorem checkedFlagOrbit_meets {w : ℕ} {p : Program} {f : ℕ}
         · rw [getB (A (next^[k] (A s)))]
           simp only [Function.iterate_succ_apply', next, Function.comp_apply]
         · intro j hj
-          rcases Nat.lt_or_eq_of_le (show j ≤ k by omega) with hlt | rfl
+          rcases Nat.lt_or_eq_of_le (show j ≤ k by wr_omega) with hlt | rfl
           · exact hinv_1 j hlt
           · exact ⟨fun h => hcond (congrArg Fin.val h),
               fun h => hcond_1 (congrArg Fin.val h)⟩
   · sep_run
-    refine ⟨fun he => by omega, fun he => False.elim ?_⟩
+    refine ⟨fun he => by wr_omega, fun he => False.elim ?_⟩
     rw [DihedralPair.eqvGen_iff_orbits hA hB, exists_iterate_lt_iff hA hB,
       exists_iterate_lt_iff hA hB] at he
     rcases he with ⟨k, hk, he⟩ | ⟨k, hk, he⟩
-    · exact (hinv_1 k (by omega)).1 he
-    · exact (hinv_1 k (by omega)).2 he
+    · exact (hinv_1 k (by wr_omega)).1 he
+    · exact (hinv_1 k (by wr_omega)).2 he
 
 /-- The canonical representative of a flag orbit is its least flag. -/
 def IsLeastOrbitFlag {n : ℕ} (A B : Fin n → Fin n) (s t : Fin n) : Prop :=
@@ -165,19 +165,19 @@ theorem checkedLeastOrbitFlag_meets {w : ℕ} {p : Program} {f orbit : ℕ}
     ⟨[a, b, n, s.val, j, oldHit], j ≤ s.val ∧
       (∀ t : Fin n, t.val < j → ¬ Relation.EqvGen (fun x y => y = A x ∨ y = B x) s t),
       (95 * n + 110) * (s.val - j) + 5, [Assn.list a as, Assn.list b bs]⟩) with oldHit
-  · let t : Fin n := ⟨j, by omega⟩
+  · let t : Fin n := ⟨j, by wr_omega⟩
     sep_step from (⟨n, A, B, s, t⟩ : Σ m : ℕ,
       (Fin m → Fin m) × (Fin m → Fin m) × Fin m × Fin m) with hbit hsame
     sep_step
     · sep_run
-      · have hd : (1 : ℤ) ≤ (s.val : ℤ) - j := by omega
+      · have hd : (1 : ℤ) ≤ (s.val : ℤ) - j := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd (show (0 : ℤ) ≤ 95 * n + 110 by positivity)
         push_cast
-        linarith only [hm]
+        wr_linarith only [hm]
       exact ⟨t, rfl, hsame.mp hcond, fun u hu => hinv_1 u hu⟩
     · sep_run
       intro u hu huEq
-      rcases Nat.lt_or_eq_of_le (show u.val ≤ j by omega) with hlt | hEq
+      rcases Nat.lt_or_eq_of_le (show u.val ≤ j by wr_omega) with hlt | hEq
       · exact hinv_1 u hlt huEq
       · have he : u = t := Fin.ext hEq
         exact hcond (hsame.mpr (he ▸ huEq))
@@ -212,23 +212,23 @@ private theorem orbitRepsBefore_card_succ {n : ℕ} (A B : Fin n → Fin n) (i :
         Finset.mem_insert]
       constructor
       · intro hj
-        rcases Nat.lt_or_eq_of_le (show j.val ≤ i.val by omega) with hlt | he
+        rcases Nat.lt_or_eq_of_le (show j.val ≤ i.val by wr_omega) with hlt | he
         · exact Or.inr ⟨hlt, hj.2⟩
         · exact Or.inl (Fin.ext he)
       · rintro (rfl | ⟨hj, h⟩)
         · exact ⟨Nat.lt_succ_self _, hi⟩
-        · exact ⟨by omega, h⟩
+        · exact ⟨by wr_omega, h⟩
     simp [hi, h, Finset.card_insert_of_notMem hnot]
   · have h : orbitRepsBefore A B (i.val + 1) = orbitRepsBefore A B i.val := by
       ext j
       simp only [orbitRepsBefore, Finset.mem_filter, Finset.mem_univ, true_and]
       constructor
       · intro hj
-        rcases Nat.lt_or_eq_of_le (show j.val ≤ i.val by omega) with hlt | he
+        rcases Nat.lt_or_eq_of_le (show j.val ≤ i.val by wr_omega) with hlt | he
         · exact ⟨hlt, hj.2⟩
         · have he' : j = i := Fin.ext he
           exact False.elim (hi (he' ▸ hj.2))
-      · exact fun ⟨hj, h⟩ => ⟨by omega, h⟩
+      · exact fun ⟨hj, h⟩ => ⟨by wr_omega, h⟩
     simp [hi, h]
 
 private theorem card_orbitRepsBefore_eq_quot {n : ℕ} (A B : Fin n → Fin n) :
@@ -300,7 +300,7 @@ theorem checkedFlagOrbitCount_meets {w : ℕ} {p : Program} {f least : ℕ}
       [Assn.list a as, Assn.list b bs]⟩) with ⟨total, oldRep⟩
   · let s : Fin n := ⟨i, hhi⟩
     have hCost : (95 * (n : ℤ) + 130) * i ≤ (95 * (n : ℤ) + 130) * n :=
-      mul_le_mul_of_nonneg_left (by omega) (by positivity)
+      mul_le_mul_of_nonneg_left (by wr_omega) (by positivity)
     sep_step from (⟨n, A, B, s⟩ : Σ m : ℕ,
       (Fin m → Fin m) × (Fin m → Fin m) × Fin m) with hRep
     · obtain ⟨t, ht, hmin⟩ := hRep
@@ -311,17 +311,17 @@ theorem checkedFlagOrbitCount_meets {w : ℕ} {p : Program} {f least : ℕ}
         simp only [hSelf, ↓reduceIte] at hcard
         change (orbitRepsBefore A B (i + 1)).card = (orbitRepsBefore A B i).card + 1 at hcard
         sep_run
-        all_goals first | omega | (push_cast; dsimp only [s]; nlinarith only [hCost])
+        all_goals first | wr_omega | (push_cast; dsimp only [s]; wr_nlinarith only [hCost])
       · have he : t ≠ s := fun he => hcond (ht.trans (congrArg Fin.val he))
         have hSelf : ¬ IsLeastOrbitFlag A B s s :=
           fun h => he ((leastOrbitFlag_eq_self_iff hmin).mpr h)
         simp only [hSelf, ↓reduceIte, Nat.add_zero] at hcard
         change (orbitRepsBefore A B (i + 1)).card = (orbitRepsBefore A B i).card at hcard
         sep_run
-        all_goals first | omega | (push_cast; dsimp only [s]; nlinarith only [hCost])
+        all_goals first | wr_omega | (push_cast; dsimp only [s]; wr_nlinarith only [hCost])
   · sep_run
     rw [← card_orbitRepsBefore_eq_quot]
-    omega
+    wr_omega
   · simp [orbitRepsBefore]
 
 /-- Count vertices, edges and faces and test whether the Euler characteristic is two. -/
@@ -370,7 +370,7 @@ theorem checkedSphereEuler_meets {w : ℕ} {p : Program} {f count : ℕ}
   have hfaces := card_flagQuot_le M.fStep
   have heuler : M.eulerChar = 2 ↔ verts + faces = edges + 2 := by
     unfold Map.eulerChar
-    omega
+    wr_omega
   sep_run
 
 end MinorDecomp

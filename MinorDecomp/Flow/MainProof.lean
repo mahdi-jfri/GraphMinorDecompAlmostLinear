@@ -55,17 +55,17 @@ private theorem split_flow_mem (h n usedA nextVA nextEA prevVA visA parA parEA :
       List.replicate (3 * n + 3) 0 ++ List.replicate n 0 ++ List.replicate n 0 ++
       List.replicate n 0 ++ List.replicate n 0 ++ List.replicate (n + n) 0 ++
       List.replicate (n + n) 0 ++ List.replicate n 0 := by
-    simp only [← List.replicate_add]; congr 1; omega
+    simp only [← List.replicate_add]; congr 1; wr_omega
   rw [hrep]
   simp only [Assn.list_append, List.length_append, List.length_replicate,
-    show h + (3 * n + 3 + n) = h + (3 * n + 3) + n by omega,
-    show h + (3 * n + 3 + n + n) = h + (3 * n + 3) + n + n by omega,
-    show h + (3 * n + 3 + n + n + n) = h + (3 * n + 3) + n + n + n by omega,
-    show h + (3 * n + 3 + n + n + n + n) = h + (3 * n + 3) + n + n + n + n by omega,
+    show h + (3 * n + 3 + n) = h + (3 * n + 3) + n by wr_omega,
+    show h + (3 * n + 3 + n + n) = h + (3 * n + 3) + n + n by wr_omega,
+    show h + (3 * n + 3 + n + n + n) = h + (3 * n + 3) + n + n + n by wr_omega,
+    show h + (3 * n + 3 + n + n + n + n) = h + (3 * n + 3) + n + n + n + n by wr_omega,
     show h + (3 * n + 3 + n + n + n + n + (n + n)) =
-      h + (3 * n + 3) + n + n + n + n + (n + n) by omega,
+      h + (3 * n + 3) + n + n + n + n + (n + n) by wr_omega,
     show h + (3 * n + 3 + n + n + n + n + (n + n) + (n + n)) =
-      h + (3 * n + 3) + n + n + n + n + (n + n) + (n + n) by omega]
+      h + (3 * n + 3) + n + n + n + n + (n + n) + (n + n) by wr_omega]
   have hb : Assn.list h (List.replicate (3 * n + 3) 0) ≤ Assn.block h (3 * n + 3) :=
     Assn.list_le_block (List.length_replicate)
   gcongr
@@ -116,34 +116,34 @@ private theorem collapse_flow_mem (h n outLen usedA nextVA nextEA prevVA visA pa
         Assn.block (h + (3 * n + 3) + n + n + n + n + (n + n) + (n + n) + n) (n + n + 2) := by
         gcongr
     _ = Assn.block (h + outLen) (flowSpace n - outLen) := by
-        have hstep1 : h + outLen + (3 * n + 3 - outLen) = h + (3 * n + 3) := by omega
+        have hstep1 : h + outLen + (3 * n + 3 - outLen) = h + (3 * n + 3) := by wr_omega
         rw [← hstep1, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen) + n =
-            h + outLen + (3 * n + 3 - outLen + n) by omega, ← Assn.block_add]
+            h + outLen + (3 * n + 3 - outLen + n) by wr_omega, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n) by omega, ← Assn.block_add]
+            h + outLen + (3 * n + 3 - outLen + n + n) by wr_omega, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n) by omega, ← Assn.block_add]
+            h + outLen + (3 * n + 3 - outLen + n + n + n) by wr_omega, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n) by omega, ← Assn.block_add]
+            h + outLen + (3 * n + 3 - outLen + n + n + n + n) by wr_omega, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n) + (n + n) =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n)) by omega, ← Assn.block_add]
+            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n)) by wr_omega, ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n)) + (n + n) =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n)) by omega,
+            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n)) by wr_omega,
           ← Assn.block_add]
         simp only [show h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n)) + n =
-            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n) + n) by omega,
+            h + outLen + (3 * n + 3 - outLen + n + n + n + n + (n + n) + (n + n) + n) by wr_omega,
           ← Assn.block_add]
         congr 1
         simp only [flowSpace]
-        omega
+        wr_omega
 
 private theorem replicate_flowSpace_split_two (h n : ℕ) :
     Assn.list h (List.replicate (flowSpace n) 0) ≤
       Assn.list h [0, 0] * Assn.block (h + 2) (flowSpace n - 2) := by
   have hrep : List.replicate (flowSpace n) 0 = [0, 0] ++ List.replicate (flowSpace n - 2) 0 := by
     have hge : 2 ≤ flowSpace n := by simp [flowSpace]
-    conv_lhs => rw [show flowSpace n = 2 + (flowSpace n - 2) by omega, List.replicate_add]
+    conv_lhs => rw [show flowSpace n = 2 + (flowSpace n - 2) by wr_omega, List.replicate_add]
     rfl
   rw [hrep, Assn.list_append]
   have hb : Assn.list (h + [0, 0].length) (List.replicate (flowSpace n - 2) 0) ≤
@@ -163,16 +163,16 @@ theorem disjointPathsCost_le (n m k : ℕ) :
     disjointPathsCost n m k ≤ 1500 * (k * (n + m) + 1) := by
   unfold disjointPathsCost
   split_ifs with h
-  · omega
+  · wr_omega
   · push Not at h
     rcases h with ⟨hk, hn⟩
     have h1 : 1 ≤ k := Nat.pos_of_ne_zero hk
     have h2 : 1 ≤ n := Nat.pos_of_ne_zero hn
-    have hkn : k ≤ k * (n + m) := by nlinarith
-    have hnk : n ≤ k * (n + m) := by nlinarith
-    have hkm : k * m ≤ k * (n + m) := by nlinarith
-    have hkn' : k * n ≤ k * (n + m) := by nlinarith
-    nlinarith
+    have hkn : k ≤ k * (n + m) := by wr_nlinarith
+    have hnk : n ≤ k * (n + m) := by wr_nlinarith
+    have hkm : k * m ≤ k * (n + m) := by wr_nlinarith
+    have hkn' : k * n ≤ k * (n + m) := by wr_nlinarith
+    wr_nlinarith
 
 set_option maxHeartbeats 2000000 in
 /-- **Correctness and explicit cost of `disjointPaths`**: finds either `k` vertex-disjoint `A–B`
@@ -226,13 +226,13 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
         rw [hfs0]
         change Assn.list h [0, 0, 0, 0, 0] = _
         rw [Assn.list_cons, Assn.list_cons, Assn.list_cons,
-          show h + 1 + 1 = h + 2 by omega, show h + 2 + 1 = h + 3 by omega,
+          show h + 1 + 1 = h + 2 by wr_omega, show h + 2 + 1 = h + 3 by wr_omega,
           mul_assoc, mul_assoc]
       sep_apply hrep5
       sep_step; sep_step
       have hcomb100 : (h ↦ 1) * (h + 1 ↦ 0) * (h + 2 ↦ 0) = Assn.list h [1, 0, 0] := by
         rw [Assn.list_cons, Assn.list_cons, Assn.list_cons, Assn.list_nil, mul_one,
-          show h + 1 + 1 = h + 2 by omega, mul_assoc]
+          show h + 1 + 1 = h + 2 by wr_omega, mul_assoc]
       have hblk2 : Assn.list (h + 3) [0, 0] ≤
           Assn.block (h + ([1, 0, 0] : List ℕ).length)
             (flowSpace G.n - ([1, 0, 0] : List ℕ).length) := by
@@ -241,14 +241,14 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
       sep_apply hblk2
       sep_step
       right
-      refine ⟨[], [], List.nodup_nil, List.nodup_nil, by simp; omega,
+      refine ⟨[], [], List.nodup_nil, List.nodup_nil, by simp; wr_omega,
         ⟨fun _ hv => by simp at hv, fun P hP => ?_⟩,
         ⟨[], ⟨fun _ h => by simp at h, fun i => Fin.elim0 i⟩, rfl⟩,
-        ⟨fun _ hv => hv, fun _ hv => by simp at hv, fun v hv => by have := hV v hv.1; omega,
-          fun v hv _ _ => by have := hV v hv; omega, fun u hu => by simp at hu⟩, rfl⟩
+        ⟨fun _ hv => hv, fun _ hv => by simp at hv, fun v hv => by have := hV v hv.1; wr_omega,
+          fun v hv _ _ => by have := hV v hv; wr_omega, fun u hu => by simp at hu⟩, rfl⟩
       have hpos : 0 < P.verts.length := List.length_pos_of_ne_nil hP.1.1
       have hvV := hP.1.2.2.2.1 (P.verts[0]'hpos) (List.getElem_mem hpos)
-      have := hV _ hvV; omega
+      have := hV _ hvV; wr_omega
     · -- Main case: `k ≠ 0` and `G.n ≠ 0`
       sep_step
       have hcost_main : disjointPathsCost G.n G.m k =
@@ -259,13 +259,13 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
       -- Split tank into `12 * n + 3` cells + remaining tank `(2 * n + 2) + r` at `qA`
       have htank_rw : Assn.tank h (flowSpace G.n + r) =
           Assn.tank h ((12 * G.n + 3) + (G.n + G.n + 2 + r)) := by
-        congr 1; simp only [flowSpace]; omega
+        congr 1; simp only [flowSpace]; wr_omega
       sep_apply htank_rw
       sep_apply Assn.tank_take h (12 * G.n + 3) (G.n + G.n + 2 + r)
-      have hqA_addr : h + (12 * G.n + 3) = qA := by omega
+      have hqA_addr : h + (12 * G.n + 3) = qA := by wr_omega
       sep_apply (congrArg (fun a => Assn.tank a (G.n + G.n + 2 + r)) hqA_addr)
       sep_apply split_flow_mem h G.n outEnd nextVA nextEA prevVA visA (visA + nn) parEA
-        (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+        (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       -- Call `fillP(nextVA, n, n)` and `fillP(prevVA, n, n)`
       sep_step from (List.replicate G.n 0, G.n)
       sep_apply (congrArg (Assn.list nextVA) (nextVList_empty G.n)).symm
@@ -274,7 +274,7 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
       -- Call `qnewP(qA, nn)` and collapse empty queue to block `Assn.block qA (nn + 2)`
       sep_step from (G.n + G.n, r)
       sep_apply queue_le_block qA (G.n + G.n) 0 []
-      have htank_end : qA + (G.n + G.n + 2) = h + flowSpace G.n := by omega
+      have htank_end : qA + (G.n + G.n + 2) = h + flowSpace G.n := by wr_omega
       sep_apply (congrArg (fun a => Assn.tank a r) htank_end)
       -- `j := 0; done := 0`
       sep_step
@@ -317,10 +317,10 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
         -- Branch `if found_1 < nn`
         sep_step
         · -- Found augmenting path!
-          have hf_lt : found_1 < G.n + G.n := by omega
+          have hf_lt : found_1 < G.n + G.n := by wr_omega
           have hf_mem : found_1 ∈ Qs_1 := by
             rcases hbfs_post.found_ok with ⟨heq, _⟩ | ⟨hmem, _⟩
-            · omega
+            · wr_omega
             · exact hmem
           obtain ⟨P, hP_arcs⟩ := hbfs_post.toAugPath hV hf_lt
           -- Pass 1: `augRemP`
@@ -350,29 +350,29 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
             sep_run
             sep_exists (1, j + 1, fl', Qs_1, vis_1, par_1, parE_1, found_1, 0)
             simp only [Nat.one_ne_zero, ↓reduceIte, Nat.cast_zero, zero_mul,
-              show k - j = 1 by omega, Nat.cast_one, one_mul, bfsRoundCost]
-            omega
+              show k - j = 1 by wr_omega, Nat.cast_one, one_mul, bfsRoundCost]
+            wr_omega
           · -- `j + 1 < k`: keep `done = 0`
             sep_run
             sep_exists (0, j + 1, fl', Qs_1, vis_1, par_1, parE_1, found_1, 0)
-            simp only [↓reduceIte, show k - j = (k - (j + 1)) + 1 by omega,
+            simp only [↓reduceIte, show k - j = (k - (j + 1)) + 1 by wr_omega,
               Nat.cast_add, Nat.cast_one, add_mul, one_mul, bfsRoundCost]
-            omega
+            wr_omega
         · -- `found_1 = nn`: no augmenting path, set `done := 1`!
-          have hf_eq : found_1 = G.n + G.n := by omega
+          have hf_eq : found_1 = G.n + G.n := by wr_omega
           subst hf_eq
           sep_run
           sep_exists (1, j, fl, Qs_1, vis_1, par_1, parE_1, G.n + G.n, rwv)
-          · have hge1 : (1 : ℤ) ≤ ↑(k - j) := by omega
+          · have hge1 : (1 : ℤ) ≤ ↑(k - j) := by wr_omega
             have hmul : (900 * (G.n : ℤ) + 250 * G.m + 250) ≤
                 ↑(k - j) * (900 * (G.n : ℤ) + 250 * G.m + 250) := by
               simpa only [one_mul] using
-                Int.mul_le_mul_of_nonneg_right hge1 (by omega : (0 : ℤ) ≤ 900 * (G.n : ℤ) + 250 * G.m + 250)
+                Int.mul_le_mul_of_nonneg_right hge1 (by wr_omega : (0 : ℤ) ≤ 900 * (G.n : ℤ) + 250 * G.m + 250)
             simp only [Nat.one_ne_zero, ↓reduceIte, Nat.cast_zero, zero_mul, bfsRoundCost]
-            omega
+            wr_omega
           · exact fun _ => Or.inr hbfs_post
       · -- Exit `while`: `done ≠ 0`, so `done = 1`
-        have hdone1 : done = 1 := by omega
+        have hdone1 : done = 1 := by wr_omega
         subst hdone1
         have hdone_disj := hinv_8 rfl
         sep_apply (wram_incAssn_eq o b e G).symm
@@ -383,12 +383,12 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
           sep_step from ⟨G, markA, markB, markV, fl, 3 * G.n + 3⟩ with _ hout_le
           have hout_le3 : (0 :: (extractPaths G.n (markSet markA) fl).length ::
               (extractPaths G.n (markSet markA) fl).flatMap Path.encode).length ≤ 3 * G.n + 3 := by
-            simp only [List.length_cons] at hout_le ⊢; omega
+            simp only [List.length_cons] at hout_le ⊢; wr_omega
           sep_apply collapse_flow_mem h G.n
             (0 :: (extractPaths G.n (markSet markA) fl).length ::
               (extractPaths G.n (markSet markA) fl).flatMap Path.encode).length
             outEnd nextVA nextEA prevVA visA (visA + nn) parEA qA hout_le3
-            (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
             (usedList G.n fl) (nextVList G.n fl) (nextEList G.n fl) (prevVList G.n fl)
             vis par parE
             (length_usedList G.n fl) (length_nextVList G.n fl) (length_nextEList G.n fl)
@@ -408,10 +408,10 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
           sep_step from ⟨G.n, markV, vis, 3 * G.n + 3⟩ with _ hout_le
           generalize hS_eq : cutList G.n (markSet markV) (visPred G.n vis) = S at h_4 hout_le ⊢
           generalize hA_eq : reachList G.n (markSet markV) (visPred G.n vis) = A_side at h_4 hout_le ⊢
-          have hout_le3 : (1 :: encList S ++ encList A_side).length ≤ 3 * G.n + 3 := by omega
+          have hout_le3 : (1 :: encList S ++ encList A_side).length ≤ 3 * G.n + 3 := by wr_omega
           sep_apply collapse_flow_mem h G.n (1 :: encList S ++ encList A_side).length
             outEnd nextVA nextEA prevVA visA (visA + nn) parEA qA hout_le3
-            (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+            (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
             (usedList G.n fl) (nextVList G.n fl) (nextEList G.n fl) (prevVList G.n fl)
             vis par parE
             (length_usedList G.n fl) (length_nextVList G.n fl) (length_nextEList G.n fl)
@@ -425,15 +425,14 @@ theorem disjointPaths_meets {w : ℕ} {p : Program}
           have hA_set : {v | v ∈ A_side} = reachOfClosed (markSet markV) (visPred G.n vis) := by
             rw [← hA_eq]; ext v; exact mem_reachList hV
           refine ⟨S, A_side, hS_eq ▸ cutList_nodup G.n _ _, hA_eq ▸ reachList_nodup G.n _ _,
-            by omega, ?_, ?_, ?_, rfl⟩
+            by wr_omega, ?_, ?_, ?_, rfl⟩
           · rw [hS_set]; exact cutOfClosed_isABSeparator hclosed
           · exact ⟨extractPaths G.n (markSet markA) fl,
               extractPaths_isDisjointABPaths hinv_3 hV,
               by rw [length_extractPaths, hinv_4, hS_len]⟩
           · rw [hS_set, hA_set]; exact isReachableSide_reachOfClosed hclosed
       · -- Entry to `while`: remaining initial invariant goals
-        intro _; exact Nat.pos_of_ne_zero hcond
-      · exact isUnitFlow_empty G _ _ _
+        exact isUnitFlow_empty G _ _ _
       · exact flowVal_empty G.n _
 
 end MinorDecomp.Flow

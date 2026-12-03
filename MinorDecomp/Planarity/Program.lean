@@ -50,7 +50,7 @@ private theorem dfsState_edgeKind_ne_zero {G : Graph} (hG : G.IsSimple) {st : Df
   have hjoins : Joins (G.edge ⟨e, he⟩) (G.edge ⟨e, he⟩).1 (G.edge ⟨e, he⟩).2 := Or.inl ⟨rfl, rfl⟩
   obtain ⟨hu_lt, j, hj_lo, hj_hi, hje⟩ := DfsState.exists_inc_of_joins hG he hjoins
   have hfin := hinv.done_finished _ (hall_done _ hu_lt)
-  have hori := hinv.scanned_oriented _ hu_lt j hj_lo (by omega)
+  have hori := hinv.scanned_oriented _ hu_lt j hj_lo (by wr_omega)
   rwa [hje] at hori
 
 private theorem heightList_toDfsForest {G : Graph} (hG : G.IsSimple) {st : DfsState}
@@ -73,7 +73,7 @@ private theorem parentEdgeList_toDfsForest {G : Graph} (hG : G.IsSimple) {st : D
     st.parentEdge[v]'(by rw [hinv.len_pe]; exact hv)
   have hps := hinv.parent_spec v hv
   have hvis := hall v hv
-  rw [ite_eq_right (by omega)] at hps
+  rw [ite_eq_right (by wr_omega)] at hps
   have hpe_get : st.parentEdge.getD v G.m = st.parentEdge.getD v 0 := by
     rw [List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hv),
       List.getD_eq_getElem _ _ (by rw [hinv.len_pe]; exact hv)]
@@ -119,7 +119,7 @@ private theorem edgeKindList_toDfsForest {G : Graph} (hG : G.IsSimple) {st : Dfs
   rw [hget] at hne0 hle2 ⊢
   by_cases h1 : st.edgeKind[e]'(by rw [hinv.len_kind]; exact he) = 1
   · simp [h1]
-  · simp [h1]; omega
+  · simp [h1]; wr_omega
 
 private theorem free_split (p a b : ℕ) :
     Assn.free p (a + b) = Assn.free p a * Assn.free (p + a) b := by
@@ -210,17 +210,17 @@ private theorem carve_lowpt_scratch {wLp lp2 outOff outE nd perm0 cnt1 pos1 byDe
        Assn.list pos2 (List.replicate (n + 1) 0))))))))) := by
   have hsz : 6 * n + 6 * m + 4 =
       m + (m + ((n + 1) + (m + (m + (m + ((2 * n + 1) + ((2 * n + 1) + (m + (n + 1))))))))) := by
-    omega
+    wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
+  exact free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
     (free_leaf_list rfl)))))))))
 
 theorem planarityLowpt_meets {w : ℕ} {p : Program} {f initLpP propLpP compNdP sortOutP : ℕ}
@@ -243,21 +243,21 @@ theorem planarityLowpt_meets {w : ℕ} {p : Program} {f initLpP propLpP compNdP 
   sep_step -- pos2
   sep_apply carve_lowpt_scratch (wLp := wLp) (lp2 := lp2) (outOff := outOff) (outE := outE)
     (nd := nd) (perm0 := perm0) (cnt1 := cnt1) (pos1 := pos1) (byDepth := byDepth) (pos2 := pos2)
-    (n := G.n) (m := G.m) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    (by omega) (by omega) (by omega)
+    (n := G.n) (m := G.m) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    (by wr_omega) (by wr_omega) (by wr_omega)
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate G.m 0⟩ -- initLpP
   sep_step from ⟨G, D⟩ -- propLpP
   sep_step from ⟨G, D, List.replicate G.m 0⟩ -- compNdP
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate (2 * G.n + 1) 0,
       List.replicate G.m 0, List.replicate (G.n + 1) 0, List.replicate G.m 0⟩ -- sortOutP
-  have hlp2_eq : lp2 = wLp + G.m := by omega
-  have houtOff_eq : outOff = wLp + G.m + G.m := by omega
-  have houtE_eq : outE = wLp + G.m + G.m + G.n + 1 := by omega
+  have hlp2_eq : lp2 = wLp + G.m := by wr_omega
+  have houtOff_eq : outOff = wLp + G.m + G.m := by wr_omega
+  have houtE_eq : outE = wLp + G.m + G.m + G.n + 1 := by wr_omega
   sep_apply congrArg (fun p => Assn.list p (lowpt2List D)) hlp2_eq
   sep_apply congrArg (fun p => Assn.list p (outSortedOffsets D)) houtOff_eq
   sep_apply congrArg (fun p => Assn.list p (outSortedEdges D)) houtE_eq
   sep_run
-  simp only [propLowptsCost, sortOutEdgesCost]; omega
+  simp only [propLowptsCost, sortOutEdgesCost]; wr_omega
 
 /-- Wrapper for Pass 2 (constraint solver): carves `wSol` (`6m + 2` words) into the solver stack
 and sign-forest arrays, runs `solveAll`, drops `wSol` on return, and yields `side` (when `res = 1`)
@@ -318,14 +318,14 @@ private theorem carve_solver_scratch {wSol flip sLLo sLHi sRLo sRHi buf m : ℕ}
       (Assn.list sRLo (List.replicate m 0) *
       (Assn.list sRHi (List.replicate m 0) *
        Assn.list buf (List.replicate 2 0)))))) := by
-  have hsz : 6 * m + 2 = m + (m + (m + (m + (m + (m + 2))))) := by omega
+  have hsz : 6 * m + 2 = m + (m + (m + (m + (m + (m + 2))))) := by wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
+  exact free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
     (free_leaf_list rfl))))))
 
 theorem planaritySolveWrap_meets {w : ℕ} {p : Program} {f solveAllP : ℕ}
@@ -343,7 +343,7 @@ theorem planaritySolveWrap_meets {w : ℕ} {p : Program} {f solveAllP : ℕ}
   sep_step -- buf
   sep_apply carve_solver_scratch (wSol := wSol) (flip := flip) (sLLo := sLLo) (sLHi := sLHi)
     (sRLo := sRLo) (sRHi := sRHi) (buf := buf) (m := G.m)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate G.m 0,
       List.replicate G.m 0, List.replicate G.m 0, List.replicate G.m 0, List.replicate G.m 0,
       List.replicate 2 0, List.replicate G.m 0⟩ -- solveAllP
@@ -357,14 +357,14 @@ theorem planaritySolveWrap_meets {w : ℕ} {p : Program} {f solveAllP : ℕ}
     sep_run
     simp only [↓reduceIte]
     sep_entail
-    simp only [solveAllCost]; omega
+    simp only [solveAllCost]; wr_omega
   | some F =>
     obtain ⟨_, hlr, hunif⟩ := solveAll_sound hG hout hsa_res
     sep_step -- if ok == 0 (false)
     sep_run
     simp only [Nat.one_ne_zero, ↓reduceIte]
     sep_entail
-    simp only [solveAllCost]; omega
+    simp only [solveAllCost]; wr_omega
 
 /-- Wrapper for Pass 3 (embedding phase): carves `wEmb` (`12n + 13m + 3` words) into the 15
 embedding scratch arrays and invokes `embedProc` to write `rotSystem h (buildRotSystem ...)`. -/
@@ -444,22 +444,22 @@ private theorem carve_embed_scratch
        Assn.list inE (List.replicate m 0)))))))))))))) := by
   have hsz : 12 * n + 13 * m + 3 =
       m + (m + (n + (n + ((n + m) + ((n + m) + ((n + m) + ((n + 1) + ((n + m) +
-        (n + (m + (m + ((2 * (n + m) + 1) + ((2 * (n + m) + 1) + m))))))))))))) := by omega
+        (n + (m + (m + ((2 * (n + m) + 1) + ((2 * (n + m) + 1) + m))))))))))))) := by wr_omega
   rw [hsz]
-  exact free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
+  exact free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
     (free_leaf_list rfl))))))))))))))
 
 set_option maxHeartbeats 600000 in
@@ -488,11 +488,11 @@ theorem planarityEmbedWrap_meets {w : ℕ} {p : Program} {f embedP : ℕ}
     (extSrc := extSrc) (extDst := extSrc + nm) (extKind := extKind) (outExtOff := extKind + nm)
     (outExtE := outExtE) (actChild := outExtE + nm) (backSeq := backSeq) (backSlot := backSlot)
     (inOff := inOff) (inPos := inPos) (inE := inE) (n := G.n) (m := G.m)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
-    (by omega) (by omega) (by omega) (by omega) (by omega) (by omega) (by omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
   sep_step from ⟨G, D, side⟩ -- embedP
   sep_run
-  simp only [embedProcCost]; omega
+  simp only [embedProcCost]; wr_omega
 
 /-! ## 3. Top-level entry procedure `planarityEntry` -/
 
@@ -566,21 +566,21 @@ private theorem carve_planarity_space
   have hsz : 64 * (n + m + 2) =
       7 * (n + m + 2) + (n + (n + (n + (m + (m + (m + (n + (n +
         ((6 * n + 6 * m + 4) + ((6 * m + 2) + (m +
-        ((12 * n + 13 * m + 3) + (34 * n + 28 * m + 105))))))))))))) := by omega
+        ((12 * n + 13 * m + 3) + (34 * n + 28 * m + 105))))))))))))) := by wr_omega
   rw [hsz]
-  exact free_cons rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons rfl (by omega)
-    (free_cons rfl (by omega)
-    (free_cons_list rfl (by omega)
-    (free_cons rfl (by omega)
+  exact free_cons rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons rfl (by wr_omega)
+    (free_cons rfl (by wr_omega)
+    (free_cons_list rfl (by wr_omega)
+    (free_cons rfl (by wr_omega)
     (free_leaf rfl)))))))))))))
 
 set_option maxHeartbeats 800000 in
@@ -599,17 +599,17 @@ theorem planarityEntry_meets {w : ℕ} {p : Program} {f trivP dfsP lowptP solveP
     have h14 : Assn.free h (planaritySpace G.n G.m) =
         Assn.free h 14 * Assn.free (h + 14) (planaritySpace G.n G.m - 14) := by
       conv_lhs => rw [show planaritySpace G.n G.m = 14 + (planaritySpace G.n G.m - 14) by
-        rw [hpspace]; omega]
+        rw [hpspace]; wr_omega]
       exact free_split h 14 _
     sep_apply h14
     sep_step from () -- trivP(h)
     sep_run
     simp only [Nat.one_ne_zero, ↓reduceIte]
-    obtain ⟨hC, hS, hbn, hbm⟩ := trivialRotSystem_spec hG (by omega)
+    obtain ⟨hC, hS, hbn, hbm⟩ := trivialRotSystem_spec hG (by wr_omega)
     sep_entail
-    simp only [planarityCost]; omega
+    simp only [planarityCost]; wr_omega
   · -- General case `2 ≤ G.n`
-    have hn2 : 2 ≤ G.n := by omega
+    have hn2 : 2 ≤ G.n := by wr_omega
     sep_step -- nm
     sep_step -- nm2
     sep_step -- s2
@@ -631,37 +631,37 @@ theorem planarityEntry_meets {w : ℕ} {p : Program} {f trivP dfsP lowptP solveP
     sep_step -- nm6
     sep_step -- wSol
     sep_step -- m6
-    have hs7_eq : s7 = 7 * (G.n + G.m + 2) := by linarith only [hnm, hs2, hs7]
-    have hnm6_eq : nm6 = 6 * G.n + 6 * G.m := by linarith only [hnm, hnm6]
-    have hm6_eq : m6 = 6 * G.m := by linarith only [hm6]
+    have hs7_eq : s7 = 7 * (G.n + G.m + 2) := by wr_linarith only [hnm, hs2, hs7]
+    have hnm6_eq : nm6 = 6 * G.n + 6 * G.m := by wr_linarith only [hnm, hnm6]
+    have hm6_eq : m6 = 6 * G.m := by wr_linarith only [hm6]
     have hwSol_m6 : wSol + m6 < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
         hnm6_eq, hwSol, hm6_eq]
     have hwSol_m62 : wSol + m6 + 2 < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
         hnm6_eq, hwSol, hm6_eq]
     sep_step -- side
     have hside_m : side + G.m < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
         hnm6_eq, hwSol, hm6_eq, hside]
     sep_step -- wEmb
-    have hw2 : 2 < 2 ^ w := by linarith only [hfit, hpspace]
-    have hn1_fit : G.n + 1 < 2 ^ w := by linarith only [hfit, hpspace]
-    have hdfs_fit : G.n + 2 * G.m + 2 < 2 ^ w := by linarith only [hfit, hpspace]
-    have hh_fit : h + 7 * (G.n + G.m + 2) < 2 ^ w := by linarith only [hfit, hpspace]
+    have hw2 : 2 < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hn1_fit : G.n + 1 < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hdfs_fit : G.n + 2 * G.m + 2 < 2 ^ w := by wr_linarith only [hfit, hpspace]
+    have hh_fit : h + 7 * (G.n + G.m + 2) < 2 ^ w := by wr_linarith only [hfit, hpspace]
     have hwLp_fit : wLp + (6 * G.n + 6 * G.m + 4) < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp]
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp]
     have hwSol_fit : wSol + (6 * G.m + 2) < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
         hnm6_eq, hwSol]
     have hwEmb_fit : wEmb + (12 * G.n + 13 * G.m + 3) < 2 ^ w := by
-      linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
+      wr_linarith only [hfit, hpspace, hs7_eq, hht, hpe, hesrc, hedst, hekind, hstk, hpost, hwLp,
         hnm6_eq, hwSol, hm6_eq, hside, hwEmb]
     sep_apply carve_planarity_space (h := h) (cur := h + s7) (ht := ht) (pe := pe)
       (esrc := esrc) (edst := edst) (ekind := ekind) (stk := stk) (post := post)
       (wLp := wLp) (wSol := wSol) (side := side) (wEmb := wEmb) (n := G.n) (m := G.m)
-      (by linarith only [hs7_eq]) hht hpe hesrc hedst hekind hstk hpost hwLp
-      (by linarith only [hnm6_eq, hwSol]) (by linarith only [hm6_eq, hside]) hwEmb
+      (by wr_linarith only [hs7_eq]) hht hpe hesrc hedst hekind hstk hpost hwLp
+      (by wr_linarith only [hnm6_eq, hwSol]) (by wr_linarith only [hm6_eq, hside]) hwEmb
     sep_step from G -- dfsP
     obtain ⟨D, hD_eq⟩ : ∃ D : DfsForest G,
         D = ‹DfsState.Inv G st›.toDfsForest hG ‹st.sp = 0›
@@ -694,7 +694,7 @@ theorem planarityEntry_meets {w : ℕ} {p : Program} {f trivP dfsP lowptP solveP
       simp only [↓reduceIte]
       sep_entail
       simp only [dfsOrientCost, planarityCost]; push_cast
-      linarith only [Int.natCast_nonneg G.n, Int.natCast_nonneg G.m]
+      wr_linarith only [Int.natCast_nonneg G.n, Int.natCast_nonneg G.m]
     · -- Planar (`ok = 1`)
       have hok1 : ok = 1 := by
         rcases ‹ok = 0 ∨ ok = 1› with h0 | h1
@@ -709,7 +709,7 @@ theorem planarityEntry_meets {w : ℕ} {p : Program} {f trivP dfsP lowptP solveP
       obtain ⟨hC, hS, hbn, hbm⟩ := buildRotSystem_spec hG hout ‹D.IsLRPartition sd› ‹LowptUniform D sd›
       sep_entail
       simp only [dfsOrientCost, planarityCost]; push_cast
-      linarith only [Int.natCast_nonneg G.n, Int.natCast_nonneg G.m]
+      wr_linarith only [Int.natCast_nonneg G.n, Int.natCast_nonneg G.m]
 
 /-! ## 4. Module linking and the main theorem (`planarity_meets_placed`) -/
 

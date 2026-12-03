@@ -94,8 +94,9 @@ theorem connChipPrepareNext_meets {w : ℕ} {prog : Program} {f prepareP endP : 
     rwa [← hcapV,← hcapE,← hcapI]
   refine SE.ret (EvalsTo.reg 15) rfl rfl ?_
   sep_exists cPtr, vOutP, bdOutP, outHdr, dstH, remTank_1, S', vOut', bdOut', vLen, bdLen
-  simp only [Expr.size]
-  omega
+  · simp only [Expr.size]
+    wr_omega
+  · exact hnext
 
 /-- The exact copied-store space, computed from the source torso and the
 reserved capacities used by its copying program. -/

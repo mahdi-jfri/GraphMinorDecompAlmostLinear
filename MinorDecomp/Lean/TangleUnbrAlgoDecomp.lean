@@ -58,8 +58,8 @@ private lemma choose_le_succ_of_two_mul_le {n i : ℕ} (h : 2 * (i + 1) ≤ n + 
     rw [Nat.choose_succ_right_eq, Nat.mul_comm]
   have hle : Nat.choose n i * (i + 1) ≤ Nat.choose n (i + 1) * (i + 1) := by
     rw [hstep]
-    exact Nat.mul_le_mul_left _ (by omega)
-  exact Nat.le_of_mul_le_mul_right hle (by omega)
+    exact Nat.mul_le_mul_left _ (by wr_omega)
+  exact Nat.le_of_mul_le_mul_right hle (by wr_omega)
 
 private lemma choose_mono_le_half {n a b : ℕ} (hab : a ≤ b) (hb : 2 * b ≤ n + 1) :
     Nat.choose n a ≤ Nat.choose n b := by
@@ -68,7 +68,7 @@ private lemma choose_mono_le_half {n a b : ℕ} (hab : a ≤ b) (hb : 2 * b ≤ 
   | succ b ih =>
     rcases Nat.eq_or_lt_of_le hab with rfl | hlt
     · exact le_rfl
-    · exact (ih (by omega) (by omega)).trans (choose_le_succ_of_two_mul_le hb)
+    · exact (ih (by wr_omega) (by wr_omega)).trans (choose_le_succ_of_two_mul_le hb)
 
 theorem connChipChoose_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some connChipChoose) :
@@ -80,23 +80,23 @@ theorem connChipChoose_meets {w : ℕ} {prog : Program} {f : ℕ}
   · have hstep : Nat.choose n (i + 1) * (i + 1) = Nat.choose n i * (n - i) := by
       rw [Nat.choose_succ_right_eq, Nat.mul_comm]
     have hci_le : Nat.choose n i ≤ Nat.choose n k :=
-      choose_mono_le_half (by omega) hhalf
+      choose_mono_le_half (by wr_omega) hhalf
     have hmul_lt : c * (n - i) < 2 ^ w := by
       rw [hinv_1]
       have h1 : Nat.choose n i * (n - i) ≤ (n + 1) * Nat.choose n k := by
         rw [Nat.mul_comm (n + 1)]
-        exact Nat.mul_le_mul hci_le (by omega)
-      omega
+        exact Nat.mul_le_mul hci_le (by wr_omega)
+      wr_omega
     have hdiv : (c * (n - i)) / (i + 1) = Nat.choose n (i + 1) := by
-      rw [hinv_1, ← hstep, Nat.mul_div_cancel _ (by omega)]
+      rw [hinv_1, ← hstep, Nat.mul_div_cancel _ (by wr_omega)]
     have hk_le : k < 2 ^ w := by
-      have hpos : 1 ≤ Nat.choose n k := Nat.choose_pos (by omega)
+      have hpos : 1 ≤ Nat.choose n k := Nat.choose_pos (by wr_omega)
       have h1 : n + 1 ≤ (n + 1) * Nat.choose n k := Nat.le_mul_of_pos_right _ hpos
-      omega
+      wr_omega
     have hni_le : n - i < 2 ^ w := by
-      have hpos : 1 ≤ Nat.choose n k := Nat.choose_pos (by omega)
+      have hpos : 1 ≤ Nat.choose n k := Nat.choose_pos (by wr_omega)
       have h1 : n + 1 ≤ (n + 1) * Nat.choose n k := Nat.le_mul_of_pos_right _ hpos
-      omega
+      wr_omega
     sep_step
   · sep_run
 
@@ -152,111 +152,111 @@ theorem connChipCalcGeom_meets {w : ℕ} {prog : Program} {f powP chooseP : ℕ}
   sep_enter ⟨s, kB, r⟩ with hks hfit houtP hw24
   have hpos1 : 1 ≤ chipTreeMaxNodes (s + 1) (kB + 1) := by
     unfold chipTreeMaxNodes
-    have hchp := Nat.choose_pos (show kB + 1 + 1 ≤ s + 1 + (kB + 1) + 1 by omega)
-    omega
+    have hchp := Nat.choose_pos (show kB + 1 + 1 ≤ s + 1 + (kB + 1) + 1 by wr_omega)
+    wr_omega
   have hposW : 10 ≤ connChipSeedWorkW s kB r := by
-    unfold connChipSeedWorkW connChipWorkWidth; omega
+    unfold connChipSeedWorkW connChipWorkWidth; wr_omega
   have hStr_lt : connChipSeedStride s kB r < 2 ^ w := by
     have : connChipSeedStride s kB r ≤ (s + kB + 4) * connChipSeedStride s kB r :=
-      Nat.le_mul_of_pos_left _ (by omega)
-    omega
+      Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   have hT_le : 3 * (s + 1) ^ r ≤ connChipSeedStride s kB r := by
     unfold connChipSeedStride connChipSeedSlotWidth
     have h1 : 3 * (s + 1) ^ r ≤ (r + 1) * (2 * (3 * (s + 1) ^ r) + 1) := by
-      calc 3 * (s + 1) ^ r ≤ 1 * (2 * (3 * (s + 1) ^ r) + 1) := by omega
-        _ ≤ (r + 1) * (2 * (3 * (s + 1) ^ r) + 1) := Nat.mul_le_mul_right _ (by omega)
-    omega
+      calc 3 * (s + 1) ^ r ≤ 1 * (2 * (3 * (s + 1) ^ r) + 1) := by wr_omega
+        _ ≤ (r + 1) * (2 * (3 * (s + 1) ^ r) + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have hOut_le : connChipSeedOutLen s kB r ≤ connChipSeedStride s kB r := by
-    unfold connChipSeedStride; omega
+    unfold connChipSeedStride; wr_omega
   have hW_le : connChipSeedWorkW s kB r ≤ connChipSeedStride s kB r := by
     unfold connChipSeedStride connChipSeedWorkLen
     have : connChipSeedWorkW s kB r ≤ 24 * connChipSeedWorkW s kB r * chipTreeMaxNodes (s + 1) (kB + 1) := by
-      nlinarith only [hpos1]
-    omega
+      wr_nlinarith only [hpos1]
+    wr_omega
   have hB1_le : chipTreeMaxNodes (s + 1) (kB + 1) ≤ connChipSeedStride s kB r := by
     unfold connChipSeedStride connChipSeedWorkLen
     have : chipTreeMaxNodes (s + 1) (kB + 1) ≤
         24 * connChipSeedWorkW s kB r * chipTreeMaxNodes (s + 1) (kB + 1) := by
-      nlinarith only [hposW]
-    omega
+      wr_nlinarith only [hposW]
+    wr_omega
   have hc2_le : Nat.choose (s + kB + 3) (kB + 2) ≤ chipTreeMaxNodes (s + 1) (kB + 1) := by
     unfold chipTreeMaxNodes
-    have h1 : s + 1 + (kB + 1) + 1 = s + kB + 3 := by omega
-    have h2 : kB + 1 + 1 = kB + 2 := by omega
+    have h1 : s + 1 + (kB + 1) + 1 = s + kB + 3 := by wr_omega
+    have h2 : kB + 1 + 1 = kB + 2 := by wr_omega
     rw [h1, h2]
-    have hp := Nat.choose_pos (show kB + 2 ≤ s + kB + 3 by omega)
-    omega
+    have hp := Nat.choose_pos (show kB + 2 ≤ s + kB + 3 by wr_omega)
+    wr_omega
   have hc1_le : Nat.choose (s + kB + 2) (kB + 2) ≤ Nat.choose (s + kB + 3) (kB + 2) := by
     have hpas : Nat.choose ((s + kB + 2) + 1) ((kB + 1) + 1) =
         Nat.choose (s + kB + 2) (kB + 1) + Nat.choose (s + kB + 2) (kB + 2) :=
       Nat.choose_succ_succ (s + kB + 2) (kB + 1)
-    have h1 : (s + kB + 2) + 1 = s + kB + 3 := by omega
-    have h2 : (kB + 1) + 1 = kB + 2 := by omega
+    have h1 : (s + kB + 2) + 1 = s + kB + 3 := by wr_omega
+    have h2 : (kB + 1) + 1 = kB + 2 := by wr_omega
     rw [h1, h2] at hpas
-    omega
+    wr_omega
   have hch1_fit : (s + kB + 2 + 1) * Nat.choose (s + kB + 2) (kB + 2) < 2 ^ w := by
     have h1 : (s + kB + 2 + 1) * Nat.choose (s + kB + 2) (kB + 2) ≤
         (s + kB + 4) * connChipSeedStride s kB r :=
-      Nat.mul_le_mul (by omega) (hc1_le.trans (hc2_le.trans hB1_le))
-    omega
+      Nat.mul_le_mul (by wr_omega) (hc1_le.trans (hc2_le.trans hB1_le))
+    wr_omega
   have hch2_fit : (s + kB + 3 + 1) * Nat.choose (s + kB + 3) (kB + 2) < 2 ^ w := by
     have h1 : (s + kB + 3 + 1) * Nat.choose (s + kB + 3) (kB + 2) ≤
         (s + kB + 4) * connChipSeedStride s kB r :=
-      Nat.mul_le_mul (by omega) (hc2_le.trans hB1_le)
-    omega
+      Nat.mul_le_mul (by wr_omega) (hc2_le.trans hB1_le)
+    wr_omega
   have hpOut_le : 2 * (s + 2) ^ (kB + 2) ≤ connChipSeedOutLen s kB r := by
     unfold connChipSeedOutLen
-    exact Nat.le_mul_of_pos_right _ (by omega)
+    exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hslotW_le : connChipSeedSlotWidth s kB r ≤ connChipSeedStride s kB r := by
-    unfold connChipSeedStride; omega
+    unfold connChipSeedStride; wr_omega
   have hB_eq : 2 * Nat.choose (s + kB + 2) (kB + 2) - 1 = chipTreeMaxNodes s (kB + 1) := by
     unfold chipTreeMaxNodes
-    have h1 : s + (kB + 1) + 1 = s + kB + 2 := by omega
-    have h2 : kB + 1 + 1 = kB + 2 := by omega
+    have h1 : s + (kB + 1) + 1 = s + kB + 2 := by wr_omega
+    have h2 : kB + 1 + 1 = kB + 2 := by wr_omega
     rw [h1, h2]
   have hB1_eq : 2 * Nat.choose (s + kB + 3) (kB + 2) - 1 = chipTreeMaxNodes (s + 1) (kB + 1) := by
     unfold chipTreeMaxNodes
-    have h1 : s + 1 + (kB + 1) + 1 = s + kB + 3 := by omega
-    have h2 : kB + 1 + 1 = kB + 2 := by omega
+    have h1 : s + 1 + (kB + 1) + 1 = s + kB + 3 := by wr_omega
+    have h2 : kB + 1 + 1 = kB + 2 := by wr_omega
     rw [h1, h2]
   have hTrr_le : 3 * (s + 1) ^ r * r * r ≤ connChipSeedWorkW s kB r := by
     unfold connChipSeedWorkW connChipWorkWidth
     have : 3 * (s + 1) ^ r * r * r ≤ 2 * (3 * (s + 1) ^ r) * r * r := by
-      rw [show 2 * (3 * (s + 1) ^ r) * r * r = 2 * (3 * (s + 1) ^ r * r * r) by ring]; omega
-    omega
+      rw [show 2 * (3 * (s + 1) ^ r) * r * r = 2 * (3 * (s + 1) ^ r * r * r) by ring]; wr_omega
+    wr_omega
   have hTr_le : 3 * (s + 1) ^ r * r ≤ connChipSeedWorkW s kB r := by
-    unfold connChipSeedWorkW connChipWorkWidth; omega
-  have hposStr : 1 ≤ connChipSeedStride s kB r := by omega
+    unfold connChipSeedWorkW connChipWorkWidth; wr_omega
+  have hposStr : 1 ≤ connChipSeedStride s kB r := by wr_omega
   have hsk_lt : s + kB + 4 < 2 ^ w := by
     have h1 : s + kB + 4 ≤ (s + kB + 4) * connChipSeedStride s kB r :=
       Nat.le_mul_of_pos_right _ hposStr
-    omega
-  have hs1_lt : s + 1 < 2 ^ w := by omega
-  have hs2_lt : s + 2 < 2 ^ w := by omega
-  have hk2_lt : kB + 2 < 2 ^ w := by omega
-  have hsk2_lt : s + kB + 2 < 2 ^ w := by omega
-  have hsk3_lt : s + kB + 3 < 2 ^ w := by omega
+    wr_omega
+  have hs1_lt : s + 1 < 2 ^ w := by wr_omega
+  have hs2_lt : s + 2 < 2 ^ w := by wr_omega
+  have hk2_lt : kB + 2 < 2 ^ w := by wr_omega
+  have hsk2_lt : s + kB + 2 < 2 ^ w := by wr_omega
+  have hsk3_lt : s + kB + 3 < 2 ^ w := by wr_omega
   have hr1_lt : r + 1 < 2 ^ w := by
     have h1 : r + 1 ≤ connChipSeedSlotWidth s kB r := by
       unfold connChipSeedSlotWidth
-      have : r + 1 ≤ (r + 1) * (2 * (3 * (s + 1) ^ r) + 1) := Nat.le_mul_of_pos_right _ (by omega)
-      omega
-    omega
+      have : r + 1 ≤ (r + 1) * (2 * (3 * (s + 1) ^ r) + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+      wr_omega
+    wr_omega
   have h2c1_lt : 2 * Nat.choose (s + kB + 2) (kB + 2) < 2 ^ w := by
     have h1 : 2 * Nat.choose (s + kB + 2) (kB + 2) ≤ (s + kB + 2 + 1) * Nat.choose (s + kB + 2) (kB + 2) :=
-      Nat.mul_le_mul_right _ (by omega)
-    omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have h2c2_lt : 2 * Nat.choose (s + kB + 3) (kB + 2) < 2 ^ w := by
     have h1 : 2 * Nat.choose (s + kB + 3) (kB + 2) ≤ (s + kB + 3 + 1) * Nat.choose (s + kB + 3) (kB + 2) :=
-      Nat.mul_le_mul_right _ (by omega)
-    omega
+      Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have h24W_lt : 24 * connChipSeedWorkW s kB r < 2 ^ w := by
     have h1 : 24 * connChipSeedWorkW s kB r ≤ connChipSeedWorkLen s kB r := by
       unfold connChipSeedWorkLen
       exact Nat.le_mul_of_pos_right _ hpos1
-    unfold connChipSeedStride at hStr_lt; omega
+    unfold connChipSeedStride at hStr_lt; wr_omega
   sep_step from (3, s + 1, r) with hT_eq
-  set T0 := 3 * (s + 1) ^ r
+  wr_set T0 := 3 * (s + 1) ^ r
   have hT_v : T = T0 := hT_eq
   subst hT_v
   have hslotW_def : (r + 1) * (2 * T0 + 1) + kB + 4 = connChipSeedSlotWidth s kB r := rfl
@@ -290,10 +290,10 @@ theorem connChipCalcGeom_meets {w : ℕ} {prog : Program} {f powP chooseP : ℕ}
       connChipSeedWorkW s kB r := by
     unfold connChipSeedWorkW connChipWorkWidth; dsimp only [T0]; ring
   have hW1_lt : 2 * T0 + (T0 * r + (kB + 1) + 4) + (3 * T0 + 3) + r * (3 * T0 + 1) +
-      chipTreeMaxNodes s (kB + 1) * (T0 + 1) < 2 ^ w := by omega
+      chipTreeMaxNodes s (kB + 1) * (T0 + 1) < 2 ^ w := by wr_omega
   have hW2_lt : (s + 4) + (2 * (T0 * r * r) + 2) + (2 * (T0 * r) + 2) +
-      (21 * (T0 * r) + 4 * (T0 * r * r) + 6) < 2 ^ w := by omega
-  have hW3_lt : 3 * (T0 + T0 * r) + 1 + 4 * (T0 * r) + 10 < 2 ^ w := by omega
+      (21 * (T0 * r) + 4 * (T0 * r * r) + 6) < 2 ^ w := by wr_omega
+  have hW3_lt : 3 * (T0 + T0 * r) + 1 + 4 * (T0 * r) + 10 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step
@@ -301,7 +301,7 @@ theorem connChipCalcGeom_meets {w : ℕ} {prog : Program} {f powP chooseP : ℕ}
   have hW_val : W = connChipSeedWorkW s kB r := by rw [hW, hW1, hW2, hW3, hTrr, hW_sum]
   subst hW_val
   have hwork_lt : 24 * connChipSeedWorkW s kB r * chipTreeMaxNodes (s + 1) (kB + 1) < 2 ^ w := by
-    change connChipSeedWorkLen s kB r < 2 ^ w; unfold connChipSeedStride at hStr_lt; omega
+    change connChipSeedWorkLen s kB r < 2 ^ w; unfold connChipSeedStride at hStr_lt; wr_omega
   sep_step
   have hwl_val : workLen = connChipSeedWorkLen s kB r := hworkLen
   subst hwl_val
@@ -351,7 +351,7 @@ theorem connChipLoop_meets {w : ℕ} {prog : Program} {f stepP : ℕ}
       connChipLoopStepCost x.1)) :
     Meets w prog f ((connChipLoopSpec w).withCost fun x _ => connChipLoopCost x.1 x.2) := by
   sep_enter ⟨C, st⟩ with hS hI
-  have hw1 : 1 < 2 ^ w := by have := hS.h17; omega
+  have hw1 : 1 < 2 ^ w := by have := hS.h17; wr_omega
   sep_step
   sep_while (fun (g : ℕ × ConnChipLoopState) =>
     (⟨[C.cfgP, C.stateP, g.1],
@@ -362,7 +362,7 @@ theorem connChipLoop_meets {w : ℕ} {prog : Program} {f stepP : ℕ}
     from (1, st)
     with ⟨go, stCur⟩
   · -- Loop body: `go = 1`.
-    have hgo1 : go = 1 := by omega
+    have hgo1 : go = 1 := by wr_omega
     subst hgo1
     sep_step from (C, stCur)
     · have hcred :
@@ -372,30 +372,30 @@ theorem connChipLoop_meets {w : ℕ} {prog : Program} {f stepP : ℕ}
         rcases h with rfl | rfl
         · simp only [Nat.cast_zero, zero_mul, zero_add, one_mul]
           have : (0 : ℤ) ≤ ↑(C.budget stCur) := Int.natCast_nonneg _
-          nlinarith only [this]
+          wr_nlinarith only [this]
         · have hlt : (C.budget st' : ℤ) + 1 ≤ (C.budget stCur : ℤ) := by
-            have := h_3 rfl; omega
+            have := h_3 rfl; wr_omega
           have hcs : (0 : ℤ) ≤ ↑(connChipLoopStepCost C) := Int.natCast_nonneg _
           simp only [Nat.cast_one, one_mul]
-          nlinarith only [hlt, hcs]
-      push_cast; linarith only [hcred]
+          wr_nlinarith only [hlt, hcs]
+      push_cast; wr_linarith only [hcred]
     · rcases h with rfl | rfl
       · simp
-      · have := h_3 rfl; simp only [Nat.one_mul]; omega
+      · have := h_3 rfl; simp only [Nat.one_mul]; wr_omega
     · exact fun hz => (h_2 hz).1
   · -- Loop exit: `go ≠ 1`, so `go = 0` and `stCur.Q = []`.
-    have hgo0 : go = 0 := by omega
+    have hgo0 : go = 0 := by wr_omega
     subst hgo0
     have hQempty : stCur.Q = [] := hinv_2 rfl
-    refine SE.ret (EvalsTo.const (show 0 < 2 ^ w by omega)) rfl rfl ?_
+    refine SE.ret (EvalsTo.const (show 0 < 2 ^ w by wr_omega)) rfl rfl ?_
     dsimp only [Spec.withCost, connChipLoopSpec, Expr.size, Outcome.value]
     refine le_trans ?_ (Assn.mul_le_mul_of_le (Assn.le_iSup_of stCur le_rfl) le_rfl)
     rw [loop_pure_eq_one ⟨rfl, rfl, hinv_1, hQempty⟩, one_mul]
     simp only [List.prod_cons, List.prod_nil, mul_one, Nat.cast_zero, zero_mul, zero_add]
     rw [mul_comm]
-    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+    exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
   · -- Initial invariant credits/pure check.
-    unfold connChipLoopCost; push_cast; omega
+    unfold connChipLoopCost; push_cast; wr_omega
 
 /-! ## Structural postconditions of Korhonen, Lemma 11.4 -/
 
@@ -416,8 +416,8 @@ theorem connChipLoop_post_lemma_11_4 {C : ConnChipCfg} {w : ℕ} {st' : ConnChip
     have hx_lt : x.1 < st'.S.nodeNext := hV.active_lt x.1 x.2.1 x.2.2
     have hx_int : st'.S.nIsLeaf.getD x.1 0 = 0 := by
       have hne1 : st'.S.nIsLeaf.getD x.1 0 ≠ 1 := fun h => by
-        have := (hV.leaf_flag x).1.mp h; omega
-      rcases (hV.leaf_flag x).2 with h | h <;> omega
+        have := (hV.leaf_flag x).1.mp h; wr_omega
+      rcases (hV.leaf_flag x).2 with h | h <;> wr_omega
     have hOk := hI.hLocals x.1 hx_lt x.2.2 hx_int
     have hBridge := connChipLocal_torsoHGraph_bridge (s := C.s) (k := C.kB + 1) hV x.2.1 x.2.2
       hx_int hOk.hEdges hOk.hEdgeInj hOk.hVM hOk.hInc
@@ -474,7 +474,7 @@ theorem connChipLoop_post_lemma_11_4 {C : ConnChipCfg} {w : ℕ} {st' : ConnChip
       · by_cases hy : 2 ≤ st'.S.activeTree.degree y
         · exact (hI.hDWL x y hadj' hx hy).1
         · have hy1 : hV.toSBD.tree.degree y ≤ 1 := by
-            convert (show st'.S.activeTree.degree y ≤ 1 by omega) using 1
+            convert (show st'.S.activeTree.degree y ≤ 1 by wr_omega) using 1
             exact congrArg (@SimpleGraph.degree st'.S.ActiveNode st'.S.activeTree y) (Subsingleton.elim _ _)
           have hadh_sym : hV.toSBD.adh x y = hV.toSBD.adh y x := hV.toSBD.adh_symm hadj'.symm
           rw [hadh_sym, SuperbranchDecomp.adh, hV.toSBD.edgeSide_leaf hy1 hadj'.symm]
@@ -486,7 +486,7 @@ theorem connChipLoop_post_lemma_11_4 {C : ConnChipCfg} {w : ℕ} {st' : ConnChip
             _ ≤ C.r := hrank
             _ ≤ max C.kB C.r := le_max_right _ _
       · have hx1 : hV.toSBD.tree.degree x ≤ 1 := by
-          convert (show st'.S.activeTree.degree x ≤ 1 by omega) using 1
+          convert (show st'.S.activeTree.degree x ≤ 1 by wr_omega) using 1
           exact congrArg (@SimpleGraph.degree st'.S.ActiveNode st'.S.activeTree x) (Subsingleton.elim _ _)
         rw [SuperbranchDecomp.adh, hV.toSBD.edgeSide_leaf hx1 hadj']
         have he : hV.toSBD.leafVal x hx1 ∈ C.G0.edges := hV.toSBD.leafVal_mem x hx1
@@ -522,8 +522,8 @@ lemma hgState_vDeg_le_numEdges {S : HGState} (hV : S.Valid) {v : ℕ} (hv : v < 
     have hsj_e := (hV.duality sj hsj_b.1 hsj_b.2).mp (hsj_v.1.symm ▸ hsj_mem)
     have he_lt : S.incE.getD si 0 < S.capE := by
       by_contra hge
-      have := hV.eActive_ge (S.incE.getD si 0) (by have := hV.edgeNext_le; omega)
-      omega
+      have := hV.eActive_ge (S.incE.getD si 0) (by have := hV.edgeNext_le; wr_omega)
+      wr_omega
     have hnd_e := ((hV.eSLL _ he_lt).1 hsi_e.2).2.2.1
     have hsj_e' : sj ∈ S.eSlots (S.incE.getD si 0) := hij ▸ hsj_e.1
     obtain ⟨pi, hpi, hsi_eq⟩ := List.getElem_of_mem hsi_e.1
@@ -542,8 +542,8 @@ lemma hgState_vDeg_le_numEdges {S : HGState} (hV : S.Valid) {v : ℕ} (hv : v < 
     have hsv := (hV.vDLL v hv).2.2 s hs
     have hlt : S.incE.getD s 0 < S.edgeNext := by
       by_contra hge
-      have h0 := hV.eActive_ge (S.incE.getD s 0) (by omega)
-      omega
+      have h0 := hV.eActive_ge (S.incE.getD s 0) (by wr_omega)
+      wr_omega
     exact Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hlt, hsv.2⟩
   rw [← hvD, ← List.length_map (f := fun s => S.incE.getD s 0),
     ← List.toFinset_card_of_nodup hnodup, hV.numEdges_eq]
@@ -576,11 +576,11 @@ lemma connChipCopy_bd_singleton_eq_inc {G : HGraph ℕ ℕ} {S_src : SBDState}
       ext a; simp only [Finset.mem_image, Finset.mem_range, List.mem_toFinset]
       constructor
       · rintro ⟨i, hi, rfl⟩
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         exact List.getElem_mem _
       · intro ha
         obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem ha
-        exact ⟨i, by omega, List.getD_eq_getElem _ _ hi⟩
+        exact ⟨i, by wr_omega, List.getD_eq_getElem _ _ hi⟩
     change copy.toHGraph.edges.image (f ∘ fun i => edgeLabels.getD i 0) = _
     rw [← Finset.image_image, h1]
     exact arenaEdgeNbr_image_all hV_src ht_deg
@@ -588,13 +588,13 @@ lemma connChipCopy_bd_singleton_eq_inc {G : HGraph ℕ ℕ} {S_src : SBDState}
     intro a ha b hb hab
     rw [Finset.mem_coe, hCopyEdges, Finset.mem_range] at ha hb
     have ha' : edgeLabels.getD a 0 ∈ (S_src.torsoHGraph tN.1).edges := by
-      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     have hb' : edgeLabels.getD b 0 ∈ (S_src.torsoHGraph tN.1).edges := by
-      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     have hlab := arenaEdgeNbr_injOn hV_src ht_deg ha' hb' hab
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hlab
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hlab
     exact (List.Nodup.getElem_inj_iff hLabelsNd).mp hlab
   have hV_sub_torso : ∀ v ∈ copy.toHGraph.verts, vertexLabels.getD v 0 ∈ (S_src.torsoHGraph tN.1).verts := by
     intro v hv
@@ -603,14 +603,14 @@ lemma connChipCopy_bd_singleton_eq_inc {G : HGraph ℕ ℕ} {S_src : SBDState}
     have hmem : vertexLabels.getD v 0 ∈ (S_src.torsoHGraph tN.1).inc (edgeLabels.getD i 0) :=
       hInc i hi ▸ Finset.mem_image_of_mem _ hvi
     have hiT : edgeLabels.getD i 0 ∈ (S_src.torsoHGraph tN.1).edges := by
-      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     exact Finset.mem_biUnion.mpr ⟨edgeLabels.getD i 0, hiT, hmem⟩
   have hInjVm : Set.InjOn vm copy.toHGraph.verts := by
     have ht_int : S_src.nIsLeaf.getD tN.1 0 = 0 := by
       have hne1 : S_src.nIsLeaf.getD tN.1 0 ≠ 1 := fun h => by
-        have := (hV_src.leaf_flag tN).1.mp h; omega
-      rcases (hV_src.leaf_flag tN).2 with h | h <;> omega
+        have := (hV_src.leaf_flag tN).1.mp h; wr_omega
+      rcases (hV_src.leaf_flag tN).2 with h | h <;> wr_omega
     have hvGlobInj := hV_src.vGlob_injOn_torsoHGraph tN.2.1 tN.2.2 ht_int
     intro a ha b hb hab
     exact hVInj ha hb (hvGlobInj (hV_sub_torso a ha) (hV_sub_torso b hb) hab)
@@ -620,7 +620,7 @@ lemma connChipCopy_bd_singleton_eq_inc {G : HGraph ℕ ℕ} {S_src : SBDState}
     have hi : i < m := Finset.mem_range.mp (hCopyEdges ▸ hiE)
     have hiT : edgeLabels.getD i 0 ∈ S_src.torsoEdgeSet tN.1 := by
       change edgeLabels.getD i 0 ∈ (S_src.torsoHGraph tN.1).edges
-      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by omega)]
+      rw [← hLabelsSet, List.mem_toFinset, List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_mem _
     calc (copy.toHGraph.inc i).image vm
         = ((copy.toHGraph.inc i).image (fun v => vertexLabels.getD v 0)).image
@@ -759,7 +759,7 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
         ∑ i ∈ Finset.range C.m, (copy.toHGraph.inc i).card := by
       apply Finset.sum_le_sum; intro i _
       exact Finset.card_le_card (copy.toHGraph.bd_singleton_subset i)
-    omega
+    wr_omega
   have hadhNext_eq : st0.S.adhNext = 1 + connChipStarAdhSum copy.toHGraph C.m := by
     have h := hArena.cursor
     rw [← hS_eq, hm_y] at h; exact h
@@ -784,40 +784,40 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
       st0.S.nIsLeaf.getD u 0 = 0 → u = 0 := by
     intro u hu _ hnl
     by_contra hne
-    have hu1 : u < C.m + 1 := by omega
+    have hu1 : u < C.m + 1 := by wr_omega
     have hleaf1 : st0.S.nIsLeaf.getD u 0 = 1 := by
       rw [hS_eq, hRes]
       change (affList y.loop.S.nIsLeaf 1 1 0 1 y.edgeLabels.length).getD u 0 = 1
       rw [hElLen_m]
       have hlen : y.loop.S.nIsLeaf.length = x.capN := hStarStruct.len_nIsLeaf
       have := getD_affList_hit (xs := y.loop.S.nIsLeaf) (s := 1) (o := 1) (c := 0) (d := 1)
-        (n := C.m) (i := u - 1) (p := u) (by omega) (by omega) (by omega) (by omega)
+        (n := C.m) (i := u - 1) (p := u) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
       simpa only [Nat.zero_mul, Nat.zero_add] using this
-    omega
+    wr_omega
   have hZeroAct : st0.S.nActive.getD 0 0 = 1 := by
     rw [hS_eq, hRes]
     change (affList y.loop.S.nActive 1 0 0 1 (y.edgeLabels.length + 1)).getD 0 0 = 1
     rw [hElLen_m]
     have hlen : y.loop.S.nActive.length = x.capN := hStarStruct.len_nActive
     have := getD_affList_hit (xs := y.loop.S.nActive) (s := 1) (o := 0) (c := 0) (d := 1)
-      (n := C.m + 1) (i := 0) (p := 0) (by omega) (by omega) (by omega) (by omega)
+      (n := C.m + 1) (i := 0) (p := 0) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
     simpa only [Nat.zero_mul, Nat.zero_add] using this
   have hZeroLeaf : st0.S.nIsLeaf.getD 0 0 = 0 := by
     rw [hS_eq, hRes]
     change (affList y.loop.S.nIsLeaf 1 1 0 1 y.edgeLabels.length).getD 0 0 = 0
     have hmiss := getD_affList_miss (xs := y.loop.S.nIsLeaf) (s := 1) (o := 1) (c := 0) (d := 1)
-      (n := y.edgeLabels.length) (p := 0) (fun j _ => by omega)
+      (n := y.edgeLabels.length) (p := 0) (fun j _ => by wr_omega)
     rw [hmiss]; exact hSD_isLeaf0
   have hIntCard : hV0.toSBD.internals.card = 1 := by
-    have h0cap : 0 < st0.S.capN := by omega
+    have h0cap : 0 < st0.S.capN := by wr_omega
     let zN : hV0.toSBD.ι := ⟨0, h0cap, hZeroAct⟩
     have hz_deg : 2 ≤ hV0.toSBD.tree.degree zN := by
       by_contra hlt
       have hlt' : st0.S.activeTree.degree zN ≤ 1 := by
-        convert (show hV0.toSBD.tree.degree zN ≤ 1 by omega) using 1
+        convert (show hV0.toSBD.tree.degree zN ≤ 1 by wr_omega) using 1
         exact congrArg (@SimpleGraph.degree st0.S.ActiveNode st0.S.activeTree zN) (Subsingleton.elim _ _)
       have := (hV0.leaf_flag zN).1.mpr hlt'
-      change st0.S.nIsLeaf.getD 0 0 = 1 at this; omega
+      change st0.S.nIsLeaf.getD 0 0 = 1 at this; wr_omega
     have hEq : hV0.toSBD.internals = {zN} := by
       ext u
       simp only [SuperbranchDecomp.internals, Finset.mem_filter, Finset.mem_univ, true_and]
@@ -829,8 +829,8 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
             have hle' : hV0.toSBD.tree.degree u ≤ 1 := by
               convert hle using 1
               exact congrArg (@SimpleGraph.degree st0.S.ActiveNode st0.S.activeTree u) (Subsingleton.elim _ _)
-            omega
-          rcases (hV0.leaf_flag u).2 with h | h <;> omega
+            wr_omega
+          rcases (hV0.leaf_flag u).2 with h | h <;> wr_omega
         exact Finset.mem_singleton.mpr (Subtype.ext (hOnlyZero u.1 (hV0.active_lt u.1 u.2.1 u.2.2) u.2.2 hu_nl))
       · intro hu
         rw [Finset.mem_singleton.mp hu]
@@ -840,27 +840,27 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
     intro a b hab ha hb
     have ha_nl : st0.S.nIsLeaf.getD a.1 0 = 0 := by
       have hne1 : st0.S.nIsLeaf.getD a.1 0 ≠ 1 := fun h => by
-        have := (hV0.leaf_flag a).1.mp h; omega
-      rcases (hV0.leaf_flag a).2 with h | h <;> omega
+        have := (hV0.leaf_flag a).1.mp h; wr_omega
+      rcases (hV0.leaf_flag a).2 with h | h <;> wr_omega
     have hb_nl : st0.S.nIsLeaf.getD b.1 0 = 0 := by
       have hne1 : st0.S.nIsLeaf.getD b.1 0 ≠ 1 := fun h => by
-        have := (hV0.leaf_flag b).1.mp h; omega
-      rcases (hV0.leaf_flag b).2 with h | h <;> omega
+        have := (hV0.leaf_flag b).1.mp h; wr_omega
+      rcases (hV0.leaf_flag b).2 with h | h <;> wr_omega
     have ha0 := hOnlyZero a.1 (hV0.active_lt a.1 a.2.1 a.2.2) a.2.2 ha_nl
     have hb0 := hOnlyZero b.1 (hV0.active_lt b.1 b.2.1 b.2.2) b.2.2 hb_nl
     exact (hab.ne (Subtype.ext (ha0.trans hb0.symm))).elim
   have hTorso0_edges : st0.S.torsoEdgeSet 0 = Finset.range C.m := by
     apply Finset.Subset.antisymm
     · intro e he
-      have h0cap : 0 < st0.S.capN := by omega
+      have h0cap : 0 < st0.S.capN := by wr_omega
       have hsub := SBDState.Valid.mem_torsoEdgeSet_iff_active_owner hV0 h0cap hZeroAct hZeroLeaf (e := e)
       exact hArenaEdges ▸ (hsub.mp he).1
     · intro e he
       obtain ⟨u, hu_deg, hmem, heq⟩ := hV0.arena_edges_cover e (hArenaEdges ▸ he)
       have hu_nl : st0.S.nIsLeaf.getD u.1 0 = 0 := by
         have hne1 : st0.S.nIsLeaf.getD u.1 0 ≠ 1 := fun h => by
-          have := (hV0.leaf_flag u).1.mp h; omega
-        rcases (hV0.leaf_flag u).2 with h | h <;> omega
+          have := (hV0.leaf_flag u).1.mp h; wr_omega
+        rcases (hV0.leaf_flag u).2 with h | h <;> wr_omega
       have hu0 : u.1 = 0 := hOnlyZero u.1 (hV0.active_lt u.1 u.2.1 u.2.2) u.2.2 hu_nl
       rw [hu0] at hmem
       exact List.mem_toFinset.mpr (List.mem_map.mpr ⟨_, hmem, heq⟩)
@@ -868,7 +868,7 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
     intro u hu ha hi D hD
     have hu0 : u = 0 := hOnlyZero u hu ha hi
     subst hu0
-    have hDne : D.Nonempty := Finset.card_pos.mp (by have := hD.2.2.1; omega)
+    have hDne : D.Nonempty := Finset.card_pos.mp (by have := hD.2.2.1; wr_omega)
     obtain ⟨e, heD⟩ := hDne
     have heR : e ∈ Finset.range C.m := hTorso0_edges ▸ hD.1 heD
     refine ⟨e, heD, ?_⟩
@@ -881,7 +881,7 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
         (Nat.le_trans (Nat.le_add_right (C.m + 1) _) hCaps.2.2.2.2.1)
     have hF_getD : ∀ e < C.m, (st0.locals 0).F.getD e 0 = e := fun e he => by
       rw [hLoc0_F]
-      exact connChipInitLabels_getD (by rw [List.length_replicate]; omega) he
+      exact connChipInitLabels_getD (by rw [List.length_replicate]; wr_omega) he
     have hR_getD : ∀ e < C.m, st0.reverse.getD e 0 = e := fun e he => by
       rw [hRev0]
       exact connChipInitLabels_getD (by rw [List.length_replicate]; exact hCm_le_capE) he
@@ -931,7 +931,7 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
         hIncNext := by rw [hLoc0_S, hLoc0_alloc, hLoc0_done, Nat.mul_zero, Nat.add_zero]; exact hCopyIncNext
         hBudget := by
           rw [hLoc0_S, hLoc0_alloc, hLoc0_done, Nat.add_zero, hCopyV.numEdges_eq, hCopyEdges, Finset.card_range]
-          omega
+          wr_omega
         hF_len := by
           rw [hLoc0_S, hCopyCapE, hLoc0_F, length_affList, List.length_replicate]
         hEdges := by
@@ -965,18 +965,18 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
         hFwdAddr := by rw [hLoc0_F, length_affList, List.length_replicate]; exact hLoc0_fwdAddr
         hFitNum := by
           rw [hLoc0_S, hCopyV.numEdges_eq, hCopyEdges, Finset.card_range]
-          linarith only [hFits.2.2.2.2.1]
+          wr_linarith only [hFits.2.2.2.2.1]
         hFitInc := by
           rw [hLoc0_S, hCopyV.totalInc_eq]
           have hle : ∑ e ∈ copy.toHGraph.edges, (copy.toHGraph.inc e).card ≤ copy.toHGraph.size := by
             unfold HGraph.size; exact Nat.le_add_left _ _
-          linarith only [hle, hFits.2.2.2.2.2.2.2]
+          wr_linarith only [hle, hFits.2.2.2.2.2.2.2]
         hFitDeg := by
           intro v hv
           rw [hLoc0_S] at hv ⊢
           have hdeg_le := hgState_vDeg_le_numEdges hCopyV hv
           rw [hCopyV.numEdges_eq, hCopyEdges, Finset.card_range] at hdeg_le
-          linarith only [hdeg_le, hFits.2.2.2.2.1] }
+          wr_linarith only [hdeg_le, hFits.2.2.2.2.1] }
   clear hLoopInv hRes hArena hStarStruct hSD_elLen hSD_elSet hSD_elNd hSD_copyE
     hSD_capN hSD_capTE hSD_capE hSD_m3 hSD_isLeaf0 hSD_vInj hSD_vBnd hSD_inc
     hCopyEdges hArenaEdges hElLen_m hZeroAct hZeroLeaf hTorso0_edges
@@ -987,23 +987,23 @@ theorem connChipInitState_inv {G : HGraph ℕ ℕ} {S_src : SBDState} {w : ℕ}
       hSplits_eq := by rw [hN_eq, hSp0, Nat.add_zero]
       hTe_eq := by rw [hTE_eq, hSp0, Nat.add_zero]
       hIntCard := by rw [hIntCard, hSp0, Nat.add_zero]
-      hSplits_le := by omega
-      hQUsed := by rw [hqHd0, hQ0, List.length_map, List.length_range, hSp0]; omega
-      hRemCapN := by rw [hN_eq, hSp0, hcapN_eq]; omega
-      hRemCapTE := by rw [hTE_eq, hSp0, hcapTE_eq]; omega
-      hRemCapA := by rw [hadhNext_eq, hSp0, hcapA_eq, Nat.sub_zero]; omega
-      hRemCapV := by rw [hSp0, hcapV_eq, Nat.sub_zero]; omega
-      hRemCapE := by rw [hedgeNext_eq, hSp0, hcapE_eq, Nat.sub_zero]; omega
-      hRemCapI := by rw [hincNext_eq, hSp0, hcapI_eq, Nat.sub_zero]; omega
+      hSplits_le := by wr_omega
+      hQUsed := by rw [hqHd0, hQ0, List.length_map, List.length_range, hSp0]; wr_omega
+      hRemCapN := by rw [hN_eq, hSp0, hcapN_eq]; wr_omega
+      hRemCapTE := by rw [hTE_eq, hSp0, hcapTE_eq]; wr_omega
+      hRemCapA := by rw [hadhNext_eq, hSp0, hcapA_eq, Nat.sub_zero]; wr_omega
+      hRemCapV := by rw [hSp0, hcapV_eq, Nat.sub_zero]; wr_omega
+      hRemCapE := by rw [hedgeNext_eq, hSp0, hcapE_eq, Nat.sub_zero]; wr_omega
+      hRemCapI := by rw [hincNext_eq, hSp0, hcapI_eq, Nat.sub_zero]; wr_omega
       hCapFit := by rw [hcapN_eq, hcapTE_eq, hcapA_eq, hcapV_eq]; exact ⟨hFits.1, hFits.2.1, hFits.2.2.1, hFits.2.2.2.1⟩
       hRemNumE := by rw [hnumEdges_eq, hSp0, Nat.sub_zero]; exact hFits.2.2.2.2.1
-      hRemTotI := by rw [htotInc_eq, hSp0, Nat.sub_zero]; omega
+      hRemTotI := by rw [htotInc_eq, hSp0, Nat.sub_zero]; wr_omega
       hRemDeg := by
         intro lv hlv
         have hdeg_le := hgState_vDeg_le_numEdges hV0.hg_valid hlv
         rw [hnumEdges_eq] at hdeg_le
         rw [hSp0, Nat.sub_zero]
-        omega
+        wr_omega
       hAddrsS := hAddrs.1
       hDescLen := by rw [hDesc0, List.length_set, List.length_replicate, hcapN_eq]
       hFwdLen := by rw [hFwdTab0, List.length_set, List.length_replicate, hcapN_eq]

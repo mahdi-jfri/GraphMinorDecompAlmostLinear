@@ -41,14 +41,14 @@ lemma length_lfFlat (phl Il : List ℕ) (ex : ℕ → List ℕ) (ls : List (List
   induction t with
   | zero => simp [lfFlat_zero, start_zero]
   | succ t ih =>
-    rw [lfFlat_succ, List.length_append, ih (by omega), List.length_cons, length_lfOut,
-      length_flatMap_encList_take_succ ls (by omega), start_succ,
-      List.getD_eq_getElem _ _ (by omega)]
-    omega
+    rw [lfFlat_succ, List.length_append, ih (by wr_omega), List.length_cons, length_lfOut,
+      length_flatMap_encList_take_succ ls (by wr_omega), start_succ,
+      List.getD_eq_getElem _ _ (by wr_omega)]
+    wr_omega
 
 private lemma lf_getElem_last (a : ℕ) (P : List ℕ) (l : ℕ)
     (h : 1 + P.length < (a :: (P ++ [l])).length) : (a :: (P ++ [l]))[1 + P.length] = l := by
-  simp [show 1 + P.length = P.length + 1 by omega]
+  simp [show 1 + P.length = P.length + 1 by wr_omega]
 
 /-- Write the bags of `G` for all bags of `G * I`. -/
 wram_def lfBags (bg : ℕ) (ph, dd, K, eo, eb, pI, ob) {
@@ -101,7 +101,7 @@ theorem lfBags_meets {w : ℕ} {p : Program} {f bg : ℕ} (hp : p.procs[f]? = so
       120 * ((encLists x.ls).length + start x.ex x.ls.length) + 40) := by
   sep_enter x with hls hK2 hex hL hob hdd hw1
   have hEl : (encLists x.ls).length = 1 + (x.ls.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hKf := length_le_flatMap_encList x.ls
   have hsm : ∀ t ≤ x.ls.length, start x.ex t ≤ start x.ex x.ls.length :=
     fun t ht => start_mono x.ex ht
@@ -121,30 +121,32 @@ theorem lfBags_meets {w : ℕ} {p : Program} {f bg : ℕ} (hp : p.procs[f]? = so
       Assn.list pI x.Il,
       Assn.list ob (lfFlat x.phl x.Il x.ex x.ls t ++
         List.replicate (x.L - (lfFlat x.phl x.Il x.ex x.ls t).length) 0)]⟩
-  · have ht : t < x.ls.length := by omega
+  · have ht : t < x.ls.length := by wr_omega
     have hsplit := encLists_split x.ls ht x.E
     have hPs := length_flatMap_encList_take_succ x.ls ht
     have hPle := length_flatMap_encList_take_le x.ls (t + 1)
     have hidx : 1 + ((x.ls.take t).flatMap encList).length <
         ((x.ls.length :: ((x.ls.take t).flatMap encList ++ [x.ls[t].length])) ++ x.ls[t] ++
           ((x.ls.drop (t + 1)).flatMap encList ++ x.E)).length := by
-      simp only [List.length_append, List.length_cons]; omega
+      simp only [List.length_append, List.length_cons]; wr_omega
     have hread : ((x.ls.length :: ((x.ls.take t).flatMap encList ++ [x.ls[t].length])) ++
           x.ls[t] ++ ((x.ls.drop (t + 1)).flatMap encList ++ x.E))[1 +
             ((x.ls.take t).flatMap encList).length] = x.ls[t].length := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       exact lf_getElem_last _ _ _ _
     have hbt : ∀ y ∈ x.ls[t], y < x.phl.length := hls _ (List.getElem_mem ht)
+    -- the extra indices for bag `t` are in bounds
+    have hext : ∀ j ∈ x.ex t, j < x.Il.length := hex t ht
     have hgt : x.ls.getD t [] = x.ls[t] := List.getD_eq_getElem _ _ ht
     have hF := length_lfFlat x.phl x.Il x.ex x.ls (le_of_lt ht)
     have hF1 := length_lfFlat x.phl x.Il x.ex x.ls (Nat.succ_le_of_lt ht)
     have hFK := length_lfFlat x.phl x.Il x.ex x.ls (le_refl x.ls.length)
     rw [List.take_length] at hFK
     have hsu := start_succ x.ex t
-    have hsm1 := hsm (t + 1) (by omega)
+    have hsm1 := hsm (t + 1) (by wr_omega)
     have hlo := length_lfOut x.phl x.Il x.ex x.ls[t] t
     have hAl : (x.ls.length :: ((x.ls.take t).flatMap encList ++ [x.ls[t].length])).length =
-        1 + ((x.ls.take t).flatMap encList).length + 1 := by simp; omega
+        1 + ((x.ls.take t).flatMap encList).length + 1 := by simp; wr_omega
     have hALL : (x.ls.length :: ((x.ls.take t).flatMap encList ++ [x.ls[t].length]) ++ x.ls[t] ++
         ((x.ls.drop (t + 1)).flatMap encList ++ x.E)).length = (encLists x.ls ++ x.E).length := by
       rw [← hsplit]
@@ -158,18 +160,18 @@ theorem lfBags_meets {w : ℕ} {p : Program} {f bg : ℕ} (hp : p.procs[f]? = so
         Assn.list (ob + (lfFlat x.phl x.Il x.ex x.ls t).length + 1)
           (List.replicate (x.L - (lfFlat x.phl x.Il x.ex x.ls t).length - 1) 0) by
       obtain ⟨k, hk⟩ : ∃ k, x.L - (lfFlat x.phl x.Il x.ex x.ls t).length = k + 1 :=
-        ⟨_, (Nat.succ_pred_eq_of_pos (by omega)).symm⟩
+        ⟨_, (Nat.succ_pred_eq_of_pos (by wr_omega)).symm⟩
       rw [hk, Nat.add_sub_cancel, List.replicate_succ,
         show ∀ (U R : List ℕ), U ++ 0 :: R = (U ++ [0]) ++ R from fun U R => by simp,
         Assn.list_append]
       congr 2
-      simp; omega)
+      simp; wr_omega)
     sep_step from (⟨x.phl, x.Il, x.ex, x.K2, t,
       x.ls.length :: ((x.ls.take t).flatMap encList ++ [x.ls[t].length]),
       x.ls[t], (x.ls.drop (t + 1)).flatMap encList ++ x.E,
       x.L - (lfFlat x.phl x.Il x.ex x.ls t).length - 1⟩ : LfBagArg)
     obtain rfl : dd_1 = dd := by
-      simp only [List.length_append, List.length_cons, List.length_nil] at h_1; omega
+      simp only [List.length_append, List.length_cons, List.length_nil] at h_1; wr_omega
     sep_step
     rw [hr, List.set_append_right _ _ (by simp), Nat.sub_self, List.set_cons_zero]
     have jb : Assn.list ob (lfFlat x.phl x.Il x.ex x.ls t ++
@@ -189,7 +191,7 @@ theorem lfBags_meets {w : ℕ} {p : Program} {f bg : ℕ} (hp : p.procs[f]? = so
         rw [lfFlat_succ, hgt]
         simp only [List.append_assoc, List.cons_append, List.nil_append, List.length_append,
           List.length_cons]
-        congr 4; omega
+        congr 4; wr_omega
       rw [hlist, Assn.list_append ob (lfFlat x.phl x.Il x.ex x.ls t ++ _)]
       simp only [List.length_append, List.length_singleton, Nat.add_assoc]
     sep_apply jb
@@ -199,7 +201,7 @@ theorem lfBags_meets {w : ℕ} {p : Program} {f bg : ℕ} (hp : p.procs[f]? = so
     sep_step
     sep_step
     all_goals try (subst_vars; rw [lfFlat_succ, hgt]; simp only [List.length_append,
-      List.length_cons]; omega)
+      List.length_cons]; wr_omega)
   · rw [List.take_length]
     sep_step
 

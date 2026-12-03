@@ -192,19 +192,19 @@ private lemma list_set_drop_step (pref dst : List ℕ) (d v : ℕ)
     (hpref : pref.length = d) (hd : d < dst.length) :
     (pref ++ dst.drop d).set d v = (pref ++ [v]) ++ dst.drop (d + 1) := by
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro i h1 h2
     by_cases hi : i < d
-    · rw [List.getElem_set_ne (by omega), List.getElem_append_left (by omega),
-        List.getElem_append_left (by simp; omega), List.getElem_append_left (by omega)]
+    · rw [List.getElem_set_ne (by wr_omega), List.getElem_append_left (by wr_omega),
+        List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by wr_omega)]
     · by_cases heq : i = d
       · subst heq
-        rw [List.getElem_set_self, List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by omega)]
+        rw [List.getElem_set_self, List.getElem_append_left (by simp; wr_omega),
+          List.getElem_append_right (by wr_omega)]
         simp [hpref]
-      · rw [List.getElem_set_ne (by omega), List.getElem_append_right (by omega),
-          List.getElem_append_right (by simp; omega), List.getElem_drop, List.getElem_drop]
-        congr 1; simp [hpref]; omega
+      · rw [List.getElem_set_ne (by wr_omega), List.getElem_append_right (by wr_omega),
+          List.getElem_append_right (by simp; wr_omega), List.getElem_drop, List.getElem_drop]
+        congr 1; simp [hpref]; wr_omega
 
 private lemma glue_list_pad_block (p : ℕ) (xs rest : List ℕ) :
     Assn.list p (xs ++ rest) ≤ Assn.list p xs * Assn.block (p + xs.length) rest.length := by
@@ -220,37 +220,37 @@ public theorem lcCopyModFwd_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcCopyModFwdSpec w).withCost fun x _ => lcCopyModFwdCost x.2.2.1) := by
   sep_enter ⟨src, st, cnt, dst⟩ with hLpos hst hcnt hcap hpS hpD h2L
   dsimp only [lcCopyModFwdCost] at *
-  set L := src.length with hL
+  wr_set L := src.length with hL
   sep_for (fun d (st0 : ℕ × ℕ × ℕ) =>
     let pref := (List.range d).map fun k => src.getD ((st + k) % L) 0
     ⟨[pSrc, L, st, cnt, pDst, d, st0.1, st0.2.1, st0.2.2],
      d ≤ cnt, 60 * (cnt - d) + 15,
      [Assn.list pSrc src, Assn.list pDst (pref ++ dst.drop d)]⟩) with ⟨pos0, idx0, v0⟩
-  · set pref := (List.range d).map fun k => src.getD ((st + k) % L) 0
-    have hdstL : (pref ++ dst.drop d).length = dst.length := by simp [pref]; omega
+  · wr_set pref := (List.range d).map fun k => src.getD ((st + k) % L) 0
+    have hdstL : (pref ++ dst.drop d).length = dst.length := by simp [pref]; wr_omega
     have hprefS : (List.range (d + 1)).map (fun k => src.getD ((st + k) % L) 0) =
         pref ++ [src.getD ((st + d) % L) 0] := by
       rw [List.range_succ, List.map_append]; rfl
     sep_step
     sep_step
-    · have hmod : (st + d) % L = st + d := Nat.mod_eq_of_lt (by omega)
-      have hgv : src[st + d]'(by omega) = src.getD ((st + d) % L) 0 := by
-        rw [hmod, List.getD_eq_getElem _ _ (by omega)]
+    · have hmod : (st + d) % L = st + d := Nat.mod_eq_of_lt (by wr_omega)
+      have hgv : src[st + d]'(by wr_omega) = src.getD ((st + d) % L) 0 := by
+        rw [hmod, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step
       sep_step
       sep_step
-      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by omega), hv, hgv, ← hprefS]
+      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by wr_omega), hv, hgv, ← hprefS]
     · have hmod : (st + d) % L = st + d - L := by
-        have h1 : st + d = (st + d - L) + L := by omega
+        have h1 : st + d = (st + d - L) + L := by wr_omega
         conv_lhs => rw [h1]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      have hgv : src[st + d - L]'(by omega) = src.getD ((st + d) % L) 0 := by
-        rw [hmod, List.getD_eq_getElem _ _ (by omega)]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      have hgv : src[st + d - L]'(by wr_omega) = src.getD ((st + d) % L) 0 := by
+        rw [hmod, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step
       subst hidx
       sep_step
       sep_step
-      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by omega), hv, hgv, ← hprefS]
+      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by wr_omega), hv, hgv, ← hprefS]
   · sep_run
 
 public theorem lcCopyModBwd_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -258,36 +258,36 @@ public theorem lcCopyModBwd_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lcCopyModBwdSpec w).withCost fun x _ => lcCopyModBwdCost x.2.2.1) := by
   sep_enter ⟨src, st, cnt, dst⟩ with hLpos hst hcnt hcap hpS hpD h2L
   dsimp only [lcCopyModBwdCost] at *
-  set L := src.length with hL
+  wr_set L := src.length with hL
   sep_for (fun d (st0 : ℕ × ℕ) =>
     let pref := (List.range d).map fun k => src.getD ((st + L - k) % L) 0
     ⟨[pSrc, L, st, cnt, pDst, d, st0.1, st0.2],
      d ≤ cnt, 60 * (cnt - d) + 15,
      [Assn.list pSrc src, Assn.list pDst (pref ++ dst.drop d)]⟩) with ⟨idx0, v0⟩
-  · set pref := (List.range d).map fun k => src.getD ((st + L - k) % L) 0
-    have hdstL : (pref ++ dst.drop d).length = dst.length := by simp [pref]; omega
+  · wr_set pref := (List.range d).map fun k => src.getD ((st + L - k) % L) 0
+    have hdstL : (pref ++ dst.drop d).length = dst.length := by simp [pref]; wr_omega
     have hprefS : (List.range (d + 1)).map (fun k => src.getD ((st + L - k) % L) 0) =
         pref ++ [src.getD ((st + L - d) % L) 0] := by
       rw [List.range_succ, List.map_append]; rfl
     sep_step
-    · have hmod : (st + L - d) % L = st + L - d := Nat.mod_eq_of_lt (by omega)
-      have hgv : src[st + L - d]'(by omega) = src.getD ((st + L - d) % L) 0 := by
-        rw [hmod, List.getD_eq_getElem _ _ (by omega)]
+    · have hmod : (st + L - d) % L = st + L - d := Nat.mod_eq_of_lt (by wr_omega)
+      have hgv : src[st + L - d]'(by wr_omega) = src.getD ((st + L - d) % L) 0 := by
+        rw [hmod, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step
       subst hidx
       sep_step
       sep_step
-      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by omega), hv, hgv, ← hprefS]
+      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by wr_omega), hv, hgv, ← hprefS]
     · have hmod : (st + L - d) % L = st - d := by
-        have h1 : st + L - d = (st - d) + L := by omega
+        have h1 : st + L - d = (st - d) + L := by wr_omega
         conv_lhs => rw [h1]
-        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      have hgv : src[st - d]'(by omega) = src.getD ((st + L - d) % L) 0 := by
-        rw [hmod, List.getD_eq_getElem _ _ (by omega)]
+        rw [Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      have hgv : src[st - d]'(by wr_omega) = src.getD ((st + L - d) % L) 0 := by
+        rw [hmod, List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step
       sep_step
       sep_step
-      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by omega), hv, hgv, ← hprefS]
+      rw [list_set_drop_step pref dst d _ (by simp [pref]) (by wr_omega), hv, hgv, ← hprefS]
   · sep_run
 
 public theorem lcHasEither_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -303,19 +303,19 @@ public theorem lcHasEither_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pArr arr]⟩) with x0
   · have htakeS : (arr.take (d + 1)).any (fun z => decide (z ∈ [a0, a1])) =
         ((arr.take d).any (fun z => decide (z ∈ [a0, a1])) ||
-          decide (arr[d]'(by omega) ∈ [a0, a1])) := by
-      rw [List.take_succ_eq_append_getElem (by omega), List.any_append]; simp
+          decide (arr[d]'(by wr_omega) ∈ [a0, a1])) := by
+      rw [List.take_succ_eq_append_getElem (by wr_omega), List.any_append]; simp
     sep_step
     sep_step
     · sep_step
-      rw [htakeS, show decide (arr[d]'(by omega) ∈ [a0, a1]) = true by simp [hcond],
+      rw [htakeS, show decide (arr[d]'(by wr_omega) ∈ [a0, a1]) = true by simp [hcond],
         Bool.or_true]; simp
     · sep_step
       · sep_step
-        rw [htakeS, show decide (arr[d]'(by omega) ∈ [a0, a1]) = true by simp [hcond_1],
+        rw [htakeS, show decide (arr[d]'(by wr_omega) ∈ [a0, a1]) = true by simp [hcond_1],
           Bool.or_true]; simp
       · sep_step
-        rw [htakeS, show decide (arr[d]'(by omega) ∈ [a0, a1]) = false by simp [hcond, hcond_1],
+        rw [htakeS, show decide (arr[d]'(by wr_omega) ∈ [a0, a1]) = false by simp [hcond, hcond_1],
           Bool.or_false]
   · rw [List.take_length]
     sep_run
@@ -334,17 +334,17 @@ private lemma bwd_verts_eq_copyModBwd {C : Cycle} {iu iv : ℕ}
     simp only [List.length_reverse, List.length_map, List.length_range] at h1 h2
     rw [List.getElem_reverse]
     simp only [List.length_map, List.length_range, List.getElem_map, List.getElem_range]
-    rw [show bwd + 1 - 1 - d = bwd - d by omega]
+    rw [show bwd + 1 - 1 - d = bwd - d by wr_omega]
     congr 1
     have hb : iv + (bwd - d) = (iu + L - d) ∨ iv + (bwd - d) = (iu + L - d) + L ∨
         iv + (bwd - d) + L = (iu + L - d) := by
       by_cases hle : iu ≤ iv
       · have hf : fwd = iv - iu := ite_eq_left hle
         have hbw : bwd = L - (iv - iu) := by simp [bwd, hf]
-        omega
+        wr_omega
       · have hf : fwd = iv + L - iu := ite_eq_right hle
         have hbw : bwd = L - (iv + L - iu) := by simp [bwd, hf]
-        omega
+        wr_omega
     rcases hb with h | h | h
     · rw [h]
     · rw [h, Nat.add_mod_right]
@@ -373,13 +373,13 @@ private lemma bwd_edges_eq_copyModBwd {C : Cycle} {iu iv : ℕ}
       · have hf : fwd = iv - iu := ite_eq_left hle
         have hbw : bwd = L - (iv - iu) := by simp [bwd, hf]
         by_cases hz : iu = 0
-        · have hs : stE = L - 1 := ite_eq_left hz; omega
-        · have hs : stE = iu - 1 := ite_eq_right hz; omega
+        · have hs : stE = L - 1 := ite_eq_left hz; wr_omega
+        · have hs : stE = iu - 1 := ite_eq_right hz; wr_omega
       · have hf : fwd = iv + L - iu := ite_eq_right hle
         have hbw : bwd = L - (iv + L - iu) := by simp [bwd, hf]
         by_cases hz : iu = 0
-        · have hs : stE = L - 1 := ite_eq_left hz; omega
-        · have hs : stE = iu - 1 := ite_eq_right hz; omega
+        · have hs : stE = L - 1 := ite_eq_left hz; wr_omega
+        · have hs : stE = iu - 1 := ite_eq_right hz; wr_omega
     rcases hb with h | h | h
     · rw [h]
     · rw [h, Nat.add_mod_right]
@@ -398,18 +398,18 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
   sep_enter x with hEL hLpos hu hv hpCV hpCE hpOV hpOE h2L huw hvw ha0w ha1w
   rcases x with ⟨C, u, v, a0, a1⟩
   dsimp only [lcCycleArcAvoidingCost] at *
-  set L := C.verts.length with hL
-  set iu := C.verts.idxOf u with hiu
-  set iv := C.verts.idxOf v with hiv
+  wr_set L := C.verts.length with hL
+  wr_set iu := C.verts.idxOf u with hiu
+  wr_set iv := C.verts.idxOf v with hiv
   have hiuL : iu < L := List.idxOf_lt_length_of_mem hu
   have hivL : iv < L := List.idxOf_lt_length_of_mem hv
-  set fwd := if iu ≤ iv then iv - iu else iv + L - iu with hfwd
-  have hfwdL : fwd < L := by simp only [fwd]; split_ifs <;> omega
-  set bwd := L - fwd with hbwd
-  set pFwdV : List ℕ := (List.range (fwd + 1)).map fun d => C.verts.getD ((iu + d) % L) 0
-  set pFwdE : List ℕ := (List.range fwd).map fun d => C.edges.getD ((iu + d) % L) 0
-  set pBwdV : List ℕ := ((List.range (bwd + 1)).map fun d => C.verts.getD ((iv + d) % L) 0).reverse
-  set pBwdE : List ℕ := ((List.range bwd).map fun d => C.edges.getD ((iv + d) % L) 0).reverse
+  wr_set fwd := if iu ≤ iv then iv - iu else iv + L - iu with hfwd
+  have hfwdL : fwd < L := by simp only [fwd]; split_ifs <;> wr_omega
+  wr_set bwd := L - fwd with hbwd
+  wr_set pFwdV : List ℕ := (List.range (fwd + 1)).map fun d => C.verts.getD ((iu + d) % L) 0
+  wr_set pFwdE : List ℕ := (List.range fwd).map fun d => C.edges.getD ((iu + d) % L) 0
+  wr_set pBwdV : List ℕ := ((List.range (bwd + 1)).map fun d => C.verts.getD ((iv + d) % L) 0).reverse
+  wr_set pBwdE : List ℕ := ((List.range bwd).map fun d => C.edges.getD ((iv + d) % L) 0).reverse
   have hpFwdVL : pFwdV.length = fwd + 1 := by simp [pFwdV]
   have hpFwdEL : pFwdE.length = fwd := by simp [pFwdE]
   have hpBwdVL : pBwdV.length = bwd + 1 := by simp [pBwdV]
@@ -428,19 +428,19 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
   sep_step from (C.verts, v)
   rw [← hiv] at hiv_1; subst hiv_1
   sep_step
-  · have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by omega : ¬ iu ≤ iv)]
+  · have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by wr_omega : ¬ iu ≤ iv)]
     sep_step
     rw [hfwd_eq] at hfwd_1; subst hfwd_1
     sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
     sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
-    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by omega
+    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
     sep_step from (pFwdV, a0, a1)
-    set isBad := pFwdV.any (fun z => decide (z ∈ [a0, a1])) with hisBad
+    wr_set isBad := pFwdV.any (fun z => decide (z ∈ [a0, a1])) with hisBad
     sep_step
     · have hbadF : isBad = false := by
         cases hb : isBad with
         | false => rfl
-        | true => rw [hb] at hbad; simp at hbad; omega
+        | true => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v [a0, a1] = Path.mk pFwdV pFwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd]
@@ -458,7 +458,7 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
     · have hbadT : isBad = true := by
         cases hb : isBad with
         | true => rfl
-        | false => rw [hb] at hbad; simp at hbad; omega
+        | false => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v [a0, a1] = Path.mk pBwdV pBwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd, ← hbwd]
@@ -468,7 +468,7 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
       sep_step
       sep_step from (C.verts, iu, bwd + 1, pFwdV ++ (List.replicate (L + 1) 0).drop (fwd + 1))
       sep_step
-      have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by omega)
+      have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by wr_omega)
       sep_step from (C.edges, iu - 1, bwd, List.replicate L 0)
       have hOutV_eq : (List.range (bwd + 1)).map
           (fun d => C.verts.getD ((iu + C.verts.length - d) % C.verts.length) 0) = pBwdV := by
@@ -481,23 +481,23 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
       sep_apply (glue_list_pad_block pOutV pBwdV restV)
       sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
       simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-        hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+        hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
       dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lcHasEitherCost]
       sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
       exact lcCycleArcAvoiding_edges_le hu hv
-  · have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by omega : iu ≤ iv)]
+  · have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by wr_omega : iu ≤ iv)]
     sep_step
     rw [hfwd_eq]
     sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
     sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
-    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by omega
+    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
     sep_step from (pFwdV, a0, a1)
-    set isBad := pFwdV.any (fun z => decide (z ∈ [a0, a1])) with hisBad
+    wr_set isBad := pFwdV.any (fun z => decide (z ∈ [a0, a1])) with hisBad
     sep_step
     · have hbadF : isBad = false := by
         cases hb : isBad with
         | false => rfl
-        | true => rw [hb] at hbad; simp at hbad; omega
+        | true => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v [a0, a1] = Path.mk pFwdV pFwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd]
@@ -515,7 +515,7 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
     · have hbadT : isBad = true := by
         cases hb : isBad with
         | true => rfl
-        | false => rw [hb] at hbad; simp at hbad; omega
+        | false => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v [a0, a1] = Path.mk pBwdV pBwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd, ← hbwd]
@@ -538,7 +538,7 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
         sep_apply (glue_list_pad_block pOutV pBwdV restV)
         sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
         simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
         dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lcHasEitherCost]
         sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
         exact lcCycleArcAvoiding_edges_le hu hv
@@ -555,7 +555,7 @@ public theorem lcCycleArcAvoiding_meets {w : ℕ} {p : Program}
         sep_apply (glue_list_pad_block pOutV pBwdV restV)
         sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
         simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
         dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lcHasEitherCost]
         sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
         exact lcCycleArcAvoiding_edges_le hu hv
@@ -641,17 +641,17 @@ public theorem lcChordPathJoin_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_enter x with ha1 hf1V hf1E harc ha2 hf2V hf2E hcapV hcapE hp1V hp1E hpAV hpAE hp2V hp2E hpOV hpOE hw
   rcases x with ⟨r1, a1, f1, arc, r2, a2, f2, capV, capE⟩
   dsimp only [lcChordPathJoinCost] at *
-  set l1 := f1 - a1
-  set la := arc.edges.length
-  set l2 := f2 - a2
-  set P := lcChordPathDet r1 a1 f1 arc r2 a2 f2 with hP
+  wr_set l1 := f1 - a1
+  wr_set la := arc.edges.length
+  wr_set l2 := f2 - a2
+  wr_set P := lcChordPathDet r1 a1 f1 arc r2 a2 f2 with hP
   have hPVL : P.verts.length = l1 + la + l2 + 1 := lcChordPathDet_verts_length harc
   have hPEL : P.edges.length = l1 + la + l2 := lcChordPathDet_edges_length r1 arc r2 a1 f1 a2 f2
   have hV1 : ((r1.verts.drop a1).take (l1 + 1)).reverse = (r1.subpath a1 f1).verts.reverse := by
     rw [lcSubpath_verts_eq_slice ha1 hf1V]
   have hV2 : ((arc.verts.drop 0).take la).reverse = arc.verts.reverse.tail := by
-    rw [List.drop_zero, lcReverse_tail_eq_take_reverse (by omega)]
-    congr 2; omega
+    rw [List.drop_zero, lcReverse_tail_eq_take_reverse (by wr_omega)]
+    congr 2; wr_omega
   have hV3 : (r2.verts.drop (a2 + 1)).take l2 = (r2.subpath a2 f2).verts.tail :=
     (lcSubpath_verts_tail_eq_slice ha2 hf2V).symm
   have hE1 : ((r1.edges.drop a1).take l1).reverse = (r1.subpath a1 f1).edges.reverse := by
@@ -673,17 +673,17 @@ public theorem lcChordPathJoin_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_step; sep_step
   -- Vertices: 3 calls
   sep_step from (⟨r1.verts, a1, l1 + 1, List.replicate capV 0, 0, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hV1]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hV1]
   have hlenV1 : (r1.subpath a1 f1).verts.reverse.length = l1 + 1 := by simp [Path.subpath, l1]
   rw [glue_list_patch_zero _ (l1 + 1) capV hlenV1]
   sep_step from (⟨arc.verts, 0, la,
     (r1.subpath a1 f1).verts.reverse ++ List.replicate (capV - (l1 + 1)) 0, l1 + 1, 1⟩ :
     CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hV2]
-  have hlenAT : arc.verts.reverse.tail.length = la := by simp; omega
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hV2]
+  have hlenAT : arc.verts.reverse.tail.length = la := by simp; wr_omega
   rw [glue_list_patch_prefix _ arc.verts.reverse.tail (l1 + 1) la (capV - (l1 + 1)) hlenV1 hlenAT]
   have hlenV2 : ((r1.subpath a1 f1).verts.reverse ++ arc.verts.reverse.tail).length = l1 + 1 + la := by
-    simp [hlenV1]; omega
+    simp [hlenV1]; wr_omega
   sep_step from (⟨r2.verts, a2 + 1, l2,
     ((r1.subpath a1 f1).verts.reverse ++ arc.verts.reverse.tail) ++
       List.replicate (capV - (l1 + 1) - la) 0,
@@ -693,13 +693,13 @@ public theorem lcChordPathJoin_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   rw [glue_list_patch_prefix _ (r2.subpath a2 f2).verts.tail (l1 + 1 + la) l2 _ hlenV2 hlenR2V, ← hPV]
   -- Edges: 3 calls
   sep_step from (⟨r1.edges, a1, l1, List.replicate capE 0, 0, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hE1]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hE1]
   have hlenE1 : (r1.subpath a1 f1).edges.reverse.length = l1 := by simp [Path.subpath, l1]
   rw [glue_list_patch_zero _ l1 capE hlenE1]
   sep_step from (⟨arc.edges, 0, la,
     (r1.subpath a1 f1).edges.reverse ++ List.replicate (capE - l1) 0, l1, 1⟩ :
     CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hE2]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hE2]
   have hlenAE : arc.edges.reverse.length = la := by simp [la]
   rw [glue_list_patch_prefix _ arc.edges.reverse l1 la (capE - l1) hlenE1 hlenAE]
   have hlenE2 : ((r1.subpath a1 f1).edges.reverse ++ arc.edges.reverse).length = l1 + la := by
@@ -714,8 +714,8 @@ public theorem lcChordPathJoin_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   -- Convert padding tails back to Assn.free
   sep_apply (glue_list_pad_free pOutV P.verts _)
   sep_apply (glue_list_pad_free pOutE P.edges _)
-  rw [show capV - (l1 + 1) - la - l2 = capV - P.verts.length by omega,
-    show capE - l1 - la - l2 = capE - P.edges.length by omega]
+  rw [show capV - (l1 + 1) - la - l2 = capV - P.verts.length by wr_omega,
+    show capE - l1 - la - l2 = capE - P.edges.length by wr_omega]
   dsimp only [lcCopyRevSliceCost]
   sep_run <;> simp only [← hP, hPEL, hPVL, l1, la, l2]
 

@@ -60,7 +60,7 @@ lemma RefLayoutEq.facts {pScr cap n bB pInX pInBlk pMapV pIsApp pLens pSelIdx pL
   unfold refFixedWords refZone1 refZone2 refZone3
   rw [Nat.mul_assoc 256]
   subst h22 h21 h20 h19 h18 h17 h16 h15 h14 h13 h12 h11 h10 h9 h8 h7 h6 h5 h4 h3 h2 h1
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wr_omega
 
 /-- The bounds on the word size that the front asks for, and the one of the stage of the
 depths. -/
@@ -81,7 +81,7 @@ lemma refCore_frontFits {M k ws pScr n m kW : ℕ} {h : DynHdr} {pInX pInBlk pMa
   unfold dynScrZeroWords refRefineWordBound at hws
   rw [hn, ← hcap] at hws
   unfold refRefineNeed at hN
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> omega
+  refine ⟨?_, ?_, ?_, ?_, ?_⟩ <;> wr_omega
 
 /-- The bounds on the word size that the middle asks for. The expansion starts at the end `hp` of
 the arrays of `D_s`, which is in the variable zone of the front. -/
@@ -118,17 +118,17 @@ lemma refCore_midFits {M k ws pScr n m kW ms capOut pOutPar xLen : ℕ} {h : Dyn
   -- The parts of the sums that are not linear.
   have hp2 : 2 ≤ 2 ^ (dynEllAut k + 1) := by
     calc 2 = 2 ^ 1 := rfl
-      _ ≤ 2 ^ (dynEllAut k + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ 2 ^ (dynEllAut k + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have hE : refExpandCap ms (dynEllAut k) * dynEllAut k + 2 ^ (dynEllAut k + 1) ≤
       refExpandSpace ms (dynEllAut k) := by
-    unfold refExpandSpace; omega
-  have hcO : capOut * dynEllAut k ≤ pTabs + refFrontVWords M k h n := by omega
+    unfold refExpandSpace; wr_omega
+  have hcO : capOut * dynEllAut k ≤ pTabs + refFrontVWords M k h n := by wr_omega
   have hMv : dynEllAut k + 1 ≤ clMaxVerts (leanSmallClosureC k) (dynEllAut k) := by
-    unfold clMaxVerts; omega
+    unfold clMaxVerts; wr_omega
   have hMv2 : 2 * (dynEllAut k + 1) ≤ clMaxVerts (leanSmallClosureC k) (dynEllAut k) *
       clMaxVerts (leanSmallClosureC k) (dynEllAut k) :=
-    le_trans (Nat.mul_le_mul_left 2 hMv) (Nat.mul_le_mul_right _ (by omega))
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> omega
+    le_trans (Nat.mul_le_mul_left 2 hMv) (Nat.mul_le_mul_right _ (by wr_omega))
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;> wr_omega
 
 /-- The bound on the word size that the graft asks for: its scratch and its addresses are part
 of `refRefineNeed`, since `|W|` and `|EV|` are at most `cap` and `D_X` has at most
@@ -152,16 +152,16 @@ lemma refCore_backFits {M k ws pScr n m kW ms : ℕ} {h : DynHdr} {pInX pInBlk p
   unfold refRefineNeed at hN
   unfold refGraftWordNeed refGraftScrWords RefGraftIn.size
   rw [hgk, hgh, hgn, hgms]
-  set Q := dynBagCap k * dynBagCap k + 1
-  set E := refExpandCap ms (dynEllAut k)
+  wr_set Q := dynBagCap k * dynBagCap k + 1
+  wr_set E := refExpandCap ms (dynEllAut k)
   have h1 : 256 * (g.W.length + g.EV.length + g.mX + 1) * Q ≤
       256 * (2 * h.cap + n + E + 1) * Q :=
-    Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
+    Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by wr_omega))
   have h2 : 64 * (h.cap + n + E + 1) * Q ≤ 64 * (2 * h.cap + n + E + 1) * Q :=
-    Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by omega))
+    Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (by wr_omega))
   have h3 : 256 * (2 * h.cap + n + E + 1) * Q + 64 * (2 * h.cap + n + E + 1) * Q =
       320 * (2 * h.cap + n + E + 1) * Q := by ring
-  omega
+  wr_omega
 
 /-- The facts of the closure that the front gives, in the names that the middle and the graft
 use: the marks of `X`, the choice `lam` on the appendices, the minimality of `X`, and the size

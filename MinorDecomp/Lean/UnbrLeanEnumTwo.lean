@@ -229,7 +229,7 @@ theorem wsTwo_meets {w : ℕ} {p : Program} {f rec M : ℕ} (hp : p.procs[f]? = 
   have hyR : y ∉ R := fun h => hyD (List.mem_toFinset.mp (hRD h))
   have hnd' : (Dl ++ [y]).Nodup := List.nodup_append.mpr ⟨hnd, List.nodup_singleton y,
     fun a ha b hb => by rw [List.mem_singleton.mp hb]; exact fun h => hyD (h ▸ ha)⟩
-  have hbuf' := prefix_set_length hbuf (by omega) y
+  have hbuf' := prefix_set_length hbuf (by wr_omega) y
   have hcR : (insert y R).card = R.card + 1 := Finset.card_insert_of_notMem hyR
   have hlD : (Dl ++ [y]).length = Dl.length + 1 := by simp
   have hinv1 : WsInv w ⟨G, N, s, k, v, X, Dl ++ [y], insert y R, P, buf.set Dl.length y, ob⟩ := by
@@ -238,7 +238,7 @@ theorem wsTwo_meets {w : ℕ} {p : Program} {f rec M : ℕ} (hp : p.procs[f]? = 
     rw [toFinset_append_singleton]; exact hS1
   have hm1 : wsMeasure ⟨G, N, s, k, v, X, Dl ++ [y], insert y R, P, buf.set Dl.length y, ob⟩
       [o, nb, s, k, xm, st, dP, nm, obP, Dl.length + 1, R.card + 1, P.length] < M := by
-    simp only [wsMeasure, hlD]; omega
+    simp only [wsMeasure, hlD]; wr_omega
   have hc1 : wsRecCostOf ⟨G, N, s, k, v, X, Dl ++ [y], insert y R, P, buf.set Dl.length y, ob⟩
       [o, nb, s, k, xm, st, dP, nm, obP, Dl.length + 1, R.card + 1, P.length] =
       wsRecCost s k (Dl.length + 1) (R.card + 1) P.length := by
@@ -258,15 +258,15 @@ theorem wsTwo_meets {w : ℕ} {p : Program} {f rec M : ℕ} (hp : p.procs[f]? = 
   sep_step
   · sep_step
     · sep_run
-      exact fun h => ⟨hn1 h, fun h' => absurd h' (by omega)⟩
-    · have hS2' := hS2 (by omega)
+      exact fun h => ⟨hn1 h, fun h' => absurd h' (by wr_omega)⟩
+    · have hS2' := hS2 (by wr_omega)
       have hinv2 : WsInv w ⟨G, N, s, k, v, X, Dl ++ [y], R, P₂, buf', ob'⟩ := by
         refine ⟨hG, hN, ?_, hnd', hb1, hbl1, hob1, hks, hw⟩
         dsimp only
         rw [toFinset_append_singleton]; exact hS2'
       have hm2 : wsMeasure ⟨G, N, s, k, v, X, Dl ++ [y], R, P₂, buf', ob'⟩
           [o, nb, s, k, xm, st, dP, nm, obP, Dl.length + 1, R.card, P₂.length] < M := by
-        simp only [wsMeasure, hlD]; omega
+        simp only [wsMeasure, hlD]; wr_omega
       have hc2 : wsRecCostOf ⟨G, N, s, k, v, X, Dl ++ [y], R, P₂, buf', ob'⟩
           [o, nb, s, k, xm, st, dP, nm, obP, Dl.length + 1, R.card, P₂.length] =
           wsRecCost s k (Dl.length + 1) R.card P₂.length := by

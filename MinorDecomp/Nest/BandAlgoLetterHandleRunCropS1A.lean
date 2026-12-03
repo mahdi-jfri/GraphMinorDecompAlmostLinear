@@ -53,32 +53,32 @@ theorem lhRunCrop_cyl_dims (idx : Lemma107Idx) (hf : LhRunCropFacts idx) :
     cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hEL := encParts_length ls
   have hR_le : idx.R.encode.length ≤ cylLen := by
-    have h := lhRun_part_len_le_encParts ls (i := 3) (by omega)
+    have h := lhRun_part_len_le_encParts ls (i := 3) (by wr_omega)
     rwa [cylParts_getD_rendition, ← hcyl_eq] at h
   have hn_le : idx.S.graph.n ≤ cylLen := le_trans (lhRun_n_le_rend idx.hR) hR_le
   have hm_le : 2 + 2 * idx.S.graph.m ≤ cylLen := by
-    have h := lhRun_part_len_le_encParts ls (i := 1) (by omega)
+    have h := lhRun_part_len_le_encParts ls (i := 1) (by wr_omega)
     rw [cylParts_getD_graph, ← hcyl_eq] at h
     have hfm : ∀ ps : List (ℕ × ℕ), (ps.flatMap fun p => [p.1, p.2]).length = 2 * ps.length := by
-      intro ps; induction ps with | nil => simp | cons _ _ ih => simp [ih]; omega
+      intro ps; induction ps with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
     have hG : idx.S.graph.encode.length = 2 + 2 * idx.S.graph.m := by
-      unfold Graph.encode encPairs Graph.m; simp only [List.length_cons, hfm]; omega
-    omega
+      unfold Graph.encode encPairs Graph.m; simp only [List.length_cons, hfm]; wr_omega
+    wr_omega
   have hFT_le : 1 + 4 * idx.T.map.F ≤ cylLen := by
-    have h := lhRun_part_len_le_encParts ls (i := 4) (by omega)
+    have h := lhRun_part_len_le_encParts ls (i := 4) (by wr_omega)
     rw [cylParts_getD_map, glueNodeMap_encode_length, ← hcyl_eq] at h; exact h
   obtain ⟨_, _, _, _, hnc_le, hRenc_eq⟩ := lhRun_cells_flat_le_rend idx.R
   have hg_lt := hf.hg_lt
   have hr0_lt := hf.hr0_lt
   have hCg_le : (idx.C ⟨g, hf.hg_lt⟩).verts.length ≤ cylLen := by
-    have h := lhRun_part_len_le_encParts ls (i := 9 + g) (by omega)
+    have h := lhRun_part_len_le_encParts ls (i := 9 + g) (by wr_omega)
     rwa [cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨g, hf.hg_lt⟩, ← hcyl_eq] at h
   have hCr0_le : (idx.C ⟨r0, hf.hr0_lt⟩).verts.length ≤ cylLen := by
-    have h := lhRun_part_len_le_encParts ls (i := 9 + r0) (by omega)
+    have h := lhRun_part_len_le_encParts ls (i := 9 + r0) (by wr_omega)
     rwa [cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P ⟨r0, hf.hr0_lt⟩, ← hcyl_eq] at h
-  have hls_le : ls.length ≤ cylLen := by dsimp only [cylLen]; rw [hcyl_eq]; omega
-  have h4r_le : 4 * idx.r ≤ cylLen := by have := hf.h4r_le_K; omega
-  exact ⟨hR_le, hn_le, hm_le, hFT_le, le_trans hnc_le hR_le, by omega, hCg_le, hCr0_le,
+  have hls_le : ls.length ≤ cylLen := by dsimp only [cylLen]; rw [hcyl_eq]; wr_omega
+  have h4r_le : 4 * idx.r ≤ cylLen := by have := hf.h4r_le_K; wr_omega
+  exact ⟨hR_le, hn_le, hm_le, hFT_le, le_trans hnc_le hR_le, by wr_omega, hCg_le, hCr0_le,
     hls_le, h4r_le, hlsLen.symm⟩
 
 end
@@ -295,17 +295,17 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
   rcases x with ⟨⟨idx, hf⟩, rem⟩
   dsimp only [lhRunCropStage1ASpec, Spec.withCost, lhRunCropS1ASpace, lhRunCropS1ACost] at *
   obtain ⟨_, hn_le, _, hFT_le, _, _, _, _, _, _, hls_eq⟩ := lhRunCrop_cyl_dims idx hf
-  set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
+  wr_set ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P with hls_def
   have hcyl_eq : idx.cylEnc = encParts ls := rfl
   have hpart4 : ls.getD 4 [] = idx.T.map.encode := cylParts_getD_map ..
   have hst4_le : partStart ls 4 + idx.T.map.encode.length ≤ idx.cylEnc.length := by
-    have := partStart_add_le ls (i := 4) (by omega); rw [hpart4, ← hcyl_eq] at this; exact this
-  have hsp4 := lhRun_encParts_split1 pCyl ls (i := 4) (by omega)
+    have := partStart_add_le ls (i := 4) (by wr_omega); rw [hpart4, ← hcyl_eq] at this; exact this
+  have hsp4 := lhRun_encParts_split1 pCyl ls (i := 4) (by wr_omega)
   dsimp only at hsp4; rw [hpart4, ← hcyl_eq] at hsp4
   have hHdrL : (lhRunCropHdrList idx hf pCyl).length = 19 := by simp [lhRunCropHdrList]
-  have hH3 : (lhRunCropHdrList idx hf pCyl)[3]'(by rw [hHdrL]; omega) = idx.S.graph.n := rfl
-  have hH9 : (lhRunCropHdrList idx hf pCyl)[9]'(by rw [hHdrL]; omega) = pCyl + partStart ls 4 := rfl
-  have hH10 : (lhRunCropHdrList idx hf pCyl)[10]'(by rw [hHdrL]; omega) = idx.T.map.F := rfl
+  have hH3 : (lhRunCropHdrList idx hf pCyl)[3]'(by rw [hHdrL]; wr_omega) = idx.S.graph.n := rfl
+  have hH9 : (lhRunCropHdrList idx hf pCyl)[9]'(by rw [hHdrL]; wr_omega) = pCyl + partStart ls 4 := rfl
+  have hH10 : (lhRunCropHdrList idx hf pCyl)[10]'(by rw [hHdrL]; wr_omega) = idx.T.map.F := rfl
   generalize hcylLen : idx.cylEnc.length = cylLen at *
   generalize hst4 : partStart ls 4 = st4 at *
   generalize hTMlen : idx.T.map.encode.length = tmLen at *
@@ -313,33 +313,33 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
   let n := idx.S.graph.n
   let p0 := hp + 86
   let usedA := 86 + (8 * FT + n)
-  have husedA_le : usedA ≤ 5 * cylLen + 90 := by dsimp only [usedA, FT, n]; omega
-  sep_apply (lhRun_free_split hp usedA (5 * cylLen + 90 + rem) (by omega))
+  have husedA_le : usedA ≤ 5 * cylLen + 90 := by dsimp only [usedA, FT, n]; wr_omega
+  sep_apply (lhRun_free_split hp usedA (5 * cylLen + 90 + rem) (by wr_omega))
   have hsp0 : Assn.free hp usedA =
       Assn.free hp 52 * Assn.free (hp + 52) 19 * Assn.free (hp + 71) 6 * Assn.free (hp + 77) 9 *
       Assn.free p0 FT * Assn.free (p0 + FT) FT * Assn.free (p0 + 2 * FT) FT *
       Assn.free (p0 + 3 * FT) FT * Assn.free (p0 + 4 * FT) FT * Assn.free (p0 + 5 * FT) FT *
       Assn.free (p0 + 6 * FT) FT * Assn.free (p0 + 7 * FT) FT * Assn.free (p0 + 8 * FT) n := by
     rw [show usedA = 52 + (19 + (6 + (9 + (FT + (FT + (FT + (FT + (FT + (FT + (FT + (FT + n))))))))))) by
-      dsimp only [usedA]; omega]
+      dsimp only [usedA]; wr_omega]
     simp only [lhRun_free_split_add]
-    have e0 : hp + 52 + 19 = hp + 71 := by omega
-    have e1 : hp + 71 + 6 = hp + 77 := by omega
+    have e0 : hp + 52 + 19 = hp + 71 := by wr_omega
+    have e1 : hp + 71 + 6 = hp + 77 := by wr_omega
     have e2 : hp + 77 + 9 = p0 := rfl
-    have e3 : p0 + FT + FT = p0 + 2 * FT := by omega
-    have e4 : p0 + 2 * FT + FT = p0 + 3 * FT := by omega
-    have e5 : p0 + 3 * FT + FT = p0 + 4 * FT := by omega
-    have e6 : p0 + 4 * FT + FT = p0 + 5 * FT := by omega
-    have e7 : p0 + 5 * FT + FT = p0 + 6 * FT := by omega
-    have e8 : p0 + 6 * FT + FT = p0 + 7 * FT := by omega
-    have e9 : p0 + 7 * FT + FT = p0 + 8 * FT := by omega
+    have e3 : p0 + FT + FT = p0 + 2 * FT := by wr_omega
+    have e4 : p0 + 2 * FT + FT = p0 + 3 * FT := by wr_omega
+    have e5 : p0 + 3 * FT + FT = p0 + 4 * FT := by wr_omega
+    have e6 : p0 + 4 * FT + FT = p0 + 5 * FT := by wr_omega
+    have e7 : p0 + 5 * FT + FT = p0 + 6 * FT := by wr_omega
+    have e8 : p0 + 6 * FT + FT = p0 + 7 * FT := by wr_omega
+    have e9 : p0 + 7 * FT + FT = p0 + 8 * FT := by wr_omega
     simp only [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, mul_assoc]
   sep_apply hsp0; clear hsp0
   -- Call 1: readHdr
   sep_step; sep_step
   have hpCyl_orig : pCyl + idx.cylEnc.length < 2 ^ w := by rw [hcylLen]; exact hpCyl
-  have hpHdr_fit : hp + 52 + 19 < 2 ^ w := by omega
-  have hw20 : 20 < 2 ^ w := by omega
+  have hpHdr_fit : hp + 52 + 19 < 2 ^ w := by wr_omega
+  have hw20 : 20 < 2 ^ w := by wr_omega
   sep_step from (⟨idx, hf⟩ : LhRunCropTraceGIn)
   clear hpCyl_orig hpHdr_fit
   -- Read n, pTM, FT
@@ -352,8 +352,8 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
   iterate 11 sep_step
   subst pT1t pT2t pLbt pT0 pT1 pT2 pLabT pIsNode p1
   sep_apply hsp4
-  have hpTM_fit : pCyl + st4 + idx.T.map.encode.length < 2 ^ w := by rw [hTMlen]; omega
-  have hw3 : 3 < 2 ^ w := by omega
+  have hpTM_fit : pCyl + st4 + idx.T.map.encode.length < 2 ^ w := by rw [hTMlen]; wr_omega
+  have hw3 : 3 < 2 ^ w := by wr_omega
   sep_step from ((idx.T.map, n) : NodeMap × ℕ)
   sep_apply hsp4.symm
   clear hsp4 hpTM_fit
@@ -377,7 +377,7 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
   iterate 6 sep_step
   dsimp only [List.set]
   -- Prove block bound
-  have hret_eq : p0 + 8 * FT + n = hp + usedA := by dsimp only [p0, usedA]; omega
+  have hret_eq : p0 + 8 * FT + n = hp + usedA := by dsimp only [p0, usedA]; wr_omega
   have hjunkA_le : Assn.list (hp + 52) hdrList *
       Assn.list (hp + 71) a.toList * Assn.block (hp + 77) 9 *
       lhRunCropS1ATabs idx a * junkA ≤ Assn.block (hp + 52) (hp + usedA - (hp + 52)) := by
@@ -387,20 +387,20 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
          (Assn.block (p0 + 3 * FT) FT * Assn.block (p0 + 4 * FT) FT * Assn.block (p0 + 5 * FT) FT *
           Assn.block (p0 + 6 * FT) FT * Assn.block (p0 + 7 * FT) FT * Assn.block (p0 + 8 * FT) n)) := by
       rw [show usedA - 52 = 19 + (6 + (9 + (FT + (FT + (FT + (FT + (FT + (FT + (FT + (FT + n)))))))))) by
-        dsimp only [usedA]; omega]
+        dsimp only [usedA]; wr_omega]
       simp only [Assn.block_add]
-      have e0 : hp + 52 + 19 = hp + 71 := by omega
-      have e1 : hp + 71 + 6 = hp + 77 := by omega
+      have e0 : hp + 52 + 19 = hp + 71 := by wr_omega
+      have e1 : hp + 71 + 6 = hp + 77 := by wr_omega
       have e2 : hp + 77 + 9 = p0 := rfl
-      have e3 : p0 + FT + FT = p0 + 2 * FT := by omega
-      have e4 : p0 + 2 * FT + FT = p0 + 3 * FT := by omega
-      have e5 : p0 + 3 * FT + FT = p0 + 4 * FT := by omega
-      have e6 : p0 + 4 * FT + FT = p0 + 5 * FT := by omega
-      have e7 : p0 + 5 * FT + FT = p0 + 6 * FT := by omega
-      have e8 : p0 + 6 * FT + FT = p0 + 7 * FT := by omega
-      have e9 : p0 + 7 * FT + FT = p0 + 8 * FT := by omega
+      have e3 : p0 + FT + FT = p0 + 2 * FT := by wr_omega
+      have e4 : p0 + 2 * FT + FT = p0 + 3 * FT := by wr_omega
+      have e5 : p0 + 3 * FT + FT = p0 + 4 * FT := by wr_omega
+      have e6 : p0 + 4 * FT + FT = p0 + 5 * FT := by wr_omega
+      have e7 : p0 + 5 * FT + FT = p0 + 6 * FT := by wr_omega
+      have e8 : p0 + 6 * FT + FT = p0 + 7 * FT := by wr_omega
+      have e9 : p0 + 7 * FT + FT = p0 + 8 * FT := by wr_omega
       simp only [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9]; ac_rfl
-    rw [show hp + usedA - (hp + 52) = usedA - 52 by omega, hblA]
+    rw [show hp + usedA - (hp + 52) = usedA - 52 by wr_omega, hblA]
     dsimp only [lhRunCropS1ATabs, junkA, a]
     have hH : Assn.list (hp + 52) hdrList *
         Assn.list (hp + 71) a.toList * Assn.block (hp + 77) 9 ≤
@@ -421,13 +421,13 @@ public theorem lhRunCropStage1A_meets {w : ℕ} {p : Program}
         (Assn.list_le_block (by simp [nodeMapLabTable, FT])))
         (Assn.list_le_block (lhRun_nodeMask_length ..))
     exact le_trans (le_of_eq (lhRun_s1a_reassoc _ _ _)) (mul_le_mul' hH (mul_le_mul' (le_refl _) hM))
-  have hCostRH : lhRunCropReadHdrCost ≤ 500 := by dsimp only [lhRunCropReadHdrCost]; omega
+  have hCostRH : lhRunCropReadHdrCost ≤ 500 := by dsimp only [lhRunCropReadHdrCost]; wr_omega
   have hCostUM : lhRunCropUnpackMapCost idx.T.map.F ≤ 500 * cylLen + 400 := by
     dsimp only [lhRunCropUnpackMapCost, lcUnpackMapCost, rectUnpackPeelTablesCost, lcNodeMaskCost]
-    omega
-  have haFits : a.Fits idx w := by dsimp only [LhRunCropS1APtrs.Fits, a, p0, FT, n]; omega
+    wr_omega
+  have haFits : a.Fits idx w := by dsimp only [LhRunCropS1APtrs.Fits, a, p0, FT, n]; wr_omega
   rw [hret_eq] at *
-  have hrem_eq : 5 * cylLen + 90 + rem - usedA = hp + (5 * cylLen + 90) + rem - (hp + usedA) := by omega
+  have hrem_eq : 5 * cylLen + 90 + rem - usedA = hp + (5 * cylLen + 90) + rem - (hp + usedA) := by wr_omega
   rw [hrem_eq]
   refine SE.ret (EvalsTo.reg _) rfl rfl ?_
   dsimp only [argRegs, List.getD, List.getElem?_cons_zero, List.getElem?_cons_succ, Option.getD]

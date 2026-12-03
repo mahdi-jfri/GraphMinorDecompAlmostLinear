@@ -94,17 +94,17 @@ theorem lcRunHostMain_gn_lt (idx : Lemma107Idx) (ptIn : LcRunInputPtrs) (w : ℕ
     (hInF : ptIn.Fits idx w) : idx.S.graph.n + 1 < 2 ^ w := by
   let ls := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hlen_ls : ls.length = 9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length := lcRun_cylParts_len idx
-  have h3_lt : 3 < ls.length := by omega
+  have h3_lt : 3 < ls.length := by wr_omega
   have hpart3 : partStart ls 3 + (ls.getD 3 []).length ≤ (encParts ls).length :=
     partStart_add_le ls h3_lt
   have hps3 : ls.length + 1 ≤ partStart ls 3 := by
-    unfold partStart; omega
+    unfold partStart; wr_omega
   have hget3 : ls.getD 3 [] = idx.R.encode := by
     simp [ls, cylParts]
   have hnR : idx.S.graph.n ≤ idx.R.encode.length := lcRun_n_le_rend idx.hR
   have hcyl : ptIn.cylPtr + (encParts ls).length < 2 ^ w := hInF.1
   rw [hget3] at hpart3
-  omega
+  wr_omega
 
 /-- Bundled pure facts derived from the precondition of `lcRunMainHostSpec`:
 `LcRunHostFacts idx st`, positive stride `1 ≤ S`, space/cost equalities against
@@ -143,18 +143,18 @@ theorem lcRunHostMain_pre_facts (idx : Lemma107Idx) (st : LetterCrossStripOut)
     lcRunHostReadSizeCost + lcRunHostCoreCost idx st +
       lcRunHostEmitAllCost idx st + 400 ≤ lcRunHostCost idx st := by
   have hFacts : LcRunHostFacts idx st := lcRunHostFacts_of_pre idx st hpre hℓ hVal
-  have hSpos : 1 ≤ lcRunHostSize idx st := by unfold lcRunHostSize; dsimp only; omega
+  have hSpos : 1 ≤ lcRunHostSize idx st := by unfold lcRunHostSize; dsimp only; wr_omega
   have hgn : idx.S.graph.n + 1 < 2 ^ w := lcRunHostMain_gn_lt idx ptIn w hInF
   have hCr46 : ptCr.pDesc + 46 < 2 ^ w := hCrF.1
   have h3n2 : 3 * idx.n + 2 < 2 ^ w := by
     have hDVO : ptSp.pDVOffs + (3 * idx.n + 2) + 1 < 2 ^ w :=
       hSpF.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
-    omega
+    wr_omega
   have hSpEq : lcRunHostSpace idx st = 3 + 18380 * lcRunHostSize idx st := rfl
   have hTotSp : lcRunHostTotalSpace idx st = lcRunHostSpace idx st := by
     unfold lcRunHostTotalSpace lcRunHostEncCap lcRunHostEmitScrSpace lcRunHostCoreSpace
       lcRunHostSpace
-    omega
+    wr_omega
   have hTotCo : lcRunHostTotalCost idx st = lcRunHostCost idx st := rfl
   have hCoreSp : lcRunHostCoreSpace idx st = 15800 * lcRunHostSize idx st := rfl
   have hEmitCost :
@@ -163,14 +163,14 @@ theorem lcRunHostMain_pre_facts (idx : Lemma107Idx) (st : LetterCrossStripOut)
       lcRunHostEmitAllCost idx st := by
     unfold lcRunHostDoEmitNearCost lcRunHostDoEmitOutCost lcRunHostDoEmitRecCost
       lcRunHostDoEmitRendCost lcRunHostEmitAllCost
-    omega
+    wr_omega
   have hTopCost :
       lcRunHostReadSizeCost + lcRunHostCoreCost idx st +
       lcRunHostEmitAllCost idx st + 400 ≤ lcRunHostCost idx st := by
     unfold lcRunHostReadSizeCost lcRunHostCoreCost lcRunHostEmitAllCost lcRunHostCost
-    omega
+    wr_omega
   refine ⟨hFacts, hSpos, hSpEq, hTotSp, hTotCo, ?_, hgn, h3n2, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
-    hEmitCost, hTopCost⟩ <;> omega
+    hEmitCost, hTopCost⟩ <;> wr_omega
 
 end
 
@@ -199,10 +199,10 @@ theorem lcRunHostMain_emitScr_split (pEmitScr S : ℕ) (hS : 1 ≤ S) :
       Assn.free (pEmitScr + 252 * S + 2) (2 * S - 2) *
       Assn.free (pEmitScr + 254 * S) (20 * S) *
       Assn.free (pEmitScr + 274 * S) (6 * S) := by
-  have hsum : 280 * S = 250 * S + (2 * S + (2 + ((2 * S - 2) + (20 * S + 6 * S)))) := by omega
-  have ha1 : pEmitScr + 250 * S + 2 * S = pEmitScr + 252 * S := by omega
-  have ha2 : pEmitScr + 252 * S + 2 + (2 * S - 2) = pEmitScr + 254 * S := by omega
-  have ha3 : pEmitScr + 254 * S + 20 * S = pEmitScr + 274 * S := by omega
+  have hsum : 280 * S = 250 * S + (2 * S + (2 + ((2 * S - 2) + (20 * S + 6 * S)))) := by wr_omega
+  have ha1 : pEmitScr + 250 * S + 2 * S = pEmitScr + 252 * S := by wr_omega
+  have ha2 : pEmitScr + 252 * S + 2 + (2 * S - 2) = pEmitScr + 254 * S := by wr_omega
+  have ha3 : pEmitScr + 254 * S + 20 * S = pEmitScr + 274 * S := by wr_omega
   rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
     ha1, ha2, ha3]
   ac_rfl
@@ -233,19 +233,19 @@ theorem lcRunHostMain_emitScr_join (pEmitScr S gtLen : ℕ) (hS : 1 ≤ S) (hgt 
         ≤ Assn.block (pEmitScr + 252 * S) 2 * Assn.block (pEmitScr + 252 * S + 2) (2 * S - 2) :=
           Assn.mul_le_mul_of_le le_rfl (hfb _ _)
       _ = Assn.block (pEmitScr + 252 * S) (2 + (2 * S - 2)) := (Assn.block_add _ _ _).symm
-      _ = Assn.block (pEmitScr + 252 * S) (2 * S) := by rw [Nat.add_sub_of_le (by omega)]
+      _ = Assn.block (pEmitScr + 252 * S) (2 * S) := by rw [Nat.add_sub_of_le (by wr_omega)]
   have h3 : Assn.block pEmitScr (250 * S) * Assn.block (pEmitScr + 250 * S) (2 * S) =
       Assn.block pEmitScr (252 * S) := by
-    rw [← Assn.block_add, show 250 * S + 2 * S = 252 * S by omega]
+    rw [← Assn.block_add, show 250 * S + 2 * S = 252 * S by wr_omega]
   have h4 : Assn.block pEmitScr (252 * S) * Assn.block (pEmitScr + 252 * S) (2 * S) =
       Assn.block pEmitScr (254 * S) := by
-    rw [← Assn.block_add, show 252 * S + 2 * S = 254 * S by omega]
+    rw [← Assn.block_add, show 252 * S + 2 * S = 254 * S by wr_omega]
   have h5 : Assn.block pEmitScr (254 * S) * Assn.block (pEmitScr + 254 * S) (20 * S) =
       Assn.block pEmitScr (274 * S) := by
-    rw [← Assn.block_add, show 254 * S + 20 * S = 274 * S by omega]
+    rw [← Assn.block_add, show 254 * S + 20 * S = 274 * S by wr_omega]
   have h6 : Assn.block pEmitScr (274 * S) * Assn.block (pEmitScr + 274 * S) (6 * S) =
       Assn.block pEmitScr (280 * S) := by
-    rw [← Assn.block_add, show 274 * S + 6 * S = 280 * S by omega]
+    rw [← Assn.block_add, show 274 * S + 6 * S = 280 * S by wr_omega]
   have hre :
       Assn.block pEmitScr gtLen * Assn.free (pEmitScr + gtLen) (250 * S - gtLen) *
       Assn.block (pEmitScr + 250 * S) (2 * S) * Assn.block (pEmitScr + 252 * S) 2 *
@@ -293,10 +293,10 @@ private theorem lcRunHostMain_rect_split_core (idx : Lemma107Idx) (st : LetterCr
         Assn.list pt.pDesc (lcRunRectDesc idx st pt) *
         Assn.list pt.pInX rc2.inX * Assn.list pt.pInY rc2.inY * R := by
   unfold lcRunRectTabs; dsimp only
-  set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
-  set rps := rc2.rectCells.map Cell.ports
-  set rvs := rc2.rectCells.map Cell.verts
-  set res := rc2.rectCells.map Cell.edges
+  wr_set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
+  wr_set rps := rc2.rectCells.map Cell.ports
+  wr_set rvs := rc2.rectCells.map Cell.verts
+  wr_set res := rc2.rectCells.map Cell.edges
   refine ⟨Assn.list pt.pZl rc2.Zl * Assn.list pt.pZMask (markListMask idx.S.graph.n rc2.Zl) *
     Assn.list pt.pSelAll rc2.selAll * Assn.list pt.pRailsS (Transaction.mk rc2.rails_S).encode *
     Assn.list pt.pRectT0 (mapT0Table rc2.M_rect.toMap) *
@@ -328,9 +328,9 @@ private theorem lcRunHostMain_ref_split_core (idx : Lemma107Idx) (st : LetterCro
         Assn.list pt.pRT2 (mapT2Table rf.M_R.toMap) *
         Assn.list pt.pRLb (nodeMapLabEnc rf.M_R) * R := by
   unfold lcRunRefineTabs; dsimp only
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
   refine ⟨Assn.list pt.pFaceAsA rf.faceAs_A * Assn.list pt.pFaceBsA rf.faceBs_A *
     Assn.list pt.pChordA (lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length) *
     Assn.list pt.pFaceAsR rf.faceAs_R * Assn.list pt.pFaceBsR rf.faceBs_R *
@@ -358,16 +358,16 @@ private theorem lcRunHostMain_sph_split_core (idx : Lemma107Idx) (st : LetterCro
         Assn.list pt.pGamFlat sp.Γ.flatten *
         Assn.list pt.pGamOffs (csrListOffs sp.Γ) * R := by
   unfold lcRunSphereTabs; dsimp only
-  set G := idx.S.graph
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set sps := sp.sphCells.map Cell.ports
-  set svs := sp.sphCells.map Cell.verts
-  set ses := sp.sphCells.map Cell.edges
-  set dvs := sp.D.map Cycle.verts
-  set des := sp.D.map Cycle.edges
+  wr_set G := idx.S.graph
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set sps := sp.sphCells.map Cell.ports
+  wr_set svs := sp.sphCells.map Cell.verts
+  wr_set ses := sp.sphCells.map Cell.edges
+  wr_set dvs := sp.D.map Cycle.verts
+  wr_set des := sp.D.map Cycle.edges
   refine ⟨Assn.list pt.pYb sp.Yb * Assn.list pt.pInG1 sp.inG1 * Assn.list pt.pInG2 sp.inG2 *
     Assn.list pt.pOmC sp.Ωc * Assn.list pt.pLam sp.Λ *
     Assn.list pt.pSphNodeMask (lcNodeMaskDet sp.A_sph G.n) *
@@ -414,9 +414,9 @@ private theorem lcRunHostMain_crop_split_emit (idx : Lemma107Idx) (pt : LcRunCro
         Assn.list pt.pOutVF ovs.flatten * Assn.list pt.pOutVO (csrListOffs ovs) *
         Assn.list pt.pOutEF oes.flatten * Assn.list pt.pOutEO (csrListOffs oes) * R := by
   unfold lcRunCropTabs; dsimp only
-  set cr := letterCrossCropDet idx
-  set r0 := idx.c + 1
-  set r0Verts := (if h : r0 < idx.s then (idx.C ⟨r0, h⟩).verts else []).map fun v => cr.vInv.getD v 0
+  wr_set cr := letterCrossCropDet idx
+  wr_set r0 := idx.c + 1
+  wr_set r0Verts := (if h : r0 < idx.s then (idx.C ⟨r0, h⟩).verts else []).map fun v => cr.vInv.getD v 0
   refine ⟨Assn.list pt.pOmG cr.Ω_g * Assn.list pt.pVMask cr.vMask_g * Assn.list pt.pEMask cr.eMask_g *
     Assn.list pt.pOutT0 (mapT0Table cr.M_out.toMap) *
     Assn.list pt.pOutT1 (mapT1Table cr.M_out.toMap) *
@@ -443,7 +443,7 @@ private theorem lcRunHostMain_rect_split_emit (idx : Lemma107Idx) (st : LetterCr
         Assn.list pt.pRectVF rvs.flatten * Assn.list pt.pRectVO (csrListOffs rvs) *
         Assn.list pt.pRectEF res.flatten * Assn.list pt.pRectEO (csrListOffs res) * R := by
   unfold lcRunRectTabs; dsimp only
-  set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
+  wr_set rc2 := letterCrossRectDet idx (letterCrossCropDet idx) st
   refine ⟨Assn.list pt.pZl rc2.Zl * Assn.list pt.pZMask (markListMask idx.S.graph.n rc2.Zl) *
     Assn.list pt.pSelAll rc2.selAll * Assn.list pt.pRailsS (Transaction.mk rc2.rails_S).encode *
     Assn.list pt.pRectT0 (mapT0Table rc2.M_rect.toMap) *
@@ -467,9 +467,9 @@ private theorem lcRunHostMain_ref_split_emit (idx : Lemma107Idx) (st : LetterCro
         Assn.list pt.pFaceAsA rf.faceAs_A * Assn.list pt.pFaceBsA rf.faceBs_A *
         Assn.list pt.pFaceAsR rf.faceAs_R * Assn.list pt.pFaceBsR rf.faceBs_R * R := by
   unfold lcRunRefineTabs; dsimp only
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
   refine ⟨Assn.list pt.pAT0 (mapT0Table rf.M_A.toMap) *
     Assn.list pt.pAT1 (mapT1Table rf.M_A.toMap) *
     Assn.list pt.pAT2 (mapT2Table rf.M_A.toMap) *
@@ -500,13 +500,13 @@ private theorem lcRunHostMain_sph_split_emit (idx : Lemma107Idx) (st : LetterCro
         Assn.list pt.pSphEF ses.flatten * Assn.list pt.pSphEO (csrListOffs ses) *
         Assn.list pt.pSphFA sp.sphFaceAs * R := by
   unfold lcRunSphereTabs; dsimp only
-  set G := idx.S.graph
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set dvs := sp.D.map Cycle.verts
-  set des := sp.D.map Cycle.edges
+  wr_set G := idx.S.graph
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set dvs := sp.D.map Cycle.verts
+  wr_set des := sp.D.map Cycle.edges
   refine ⟨Assn.list pt.pXb sp.Xb * Assn.list pt.pYb sp.Yb *
     Assn.list pt.pInG1 sp.inG1 * Assn.list pt.pInG2 sp.inG2 *
     Assn.list pt.pOmC sp.Ωc * Assn.list pt.pLam sp.Λ *

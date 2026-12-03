@@ -51,21 +51,21 @@ lemma refRefineScrWords_ge_geomTmp (M k n : ℕ) :
     dynCap M k n + dynBagCap k + (dynBagCap k) ^ 2 ≤ refRefineScrWords M k n := by
   unfold refRefineScrWords refRefineScrFactor
   dsimp only
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set tw := 2 * k + 1
-  set W := leanSmallClosureC k + ell
-  set inner := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set tw := 2 * k + 1
+  wr_set W := leanSmallClosureC k + ell
+  wr_set inner := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
     bkMaxStates tw W * bkStateWords tw W +
     zetaEvalScrWords tw W + zetaInsScrWords tw W +
     clAutWrapScrWords (leanSmallClosureC k) ell +
     witEvalScrWords ell + (W + B + 8) ^ 6
   have hB2 : 1 + B + B ^ 2 ≤ (W + B + 8) ^ 6 := by
-    have h1 : B ≤ W + B + 8 := by omega
-    have h2 : (W + B + 8) ^ 2 ≤ (W + B + 8) ^ 6 := Nat.pow_le_pow_right (by omega) (by omega)
-    have h3 : 1 + B + B ^ 2 ≤ (W + B + 8) ^ 2 := by nlinarith
-    omega
-  have hinner : 1 + B + B ^ 2 ≤ inner := by omega
+    have h1 : B ≤ W + B + 8 := by wr_omega
+    have h2 : (W + B + 8) ^ 2 ≤ (W + B + 8) ^ 6 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    have h3 : 1 + B + B ^ 2 ≤ (W + B + 8) ^ 2 := by wr_nlinarith
+    wr_omega
+  have hinner : 1 + B + B ^ 2 ≤ inner := by wr_omega
   have hfac1 : 1 ≤ (M + 1) * 2 ^ (B + 4) := Nat.mul_pos (Nat.succ_pos M) (Nat.two_pow_pos _)
   have h1 : 1 + B + B ^ 2 ≤ (M + 1) * 2 ^ (B + 4) * inner :=
     le_trans hinner (Nat.le_mul_of_pos_left inner hfac1)
@@ -74,8 +74,8 @@ lemma refRefineScrWords_ge_geomTmp (M k n : ℕ) :
     calc (dynCap M k n + 1) * (1 + B + B ^ 2)
         = (1 + B + B ^ 2) * (dynCap M k n + 1) := Nat.mul_comm _ _
       _ ≤ ((M + 1) * 2 ^ (B + 4) * inner) * (dynCap M k n + n + 1) :=
-          Nat.mul_le_mul h1 (by omega)
-  have h3 : dynCap M k n + B + B ^ 2 ≤ (dynCap M k n + 1) * (1 + B + B ^ 2) := by nlinarith
+          Nat.mul_le_mul h1 (by wr_omega)
+  have h3 : dynCap M k n + B + B ^ 2 ≤ (dynCap M k n + 1) * (1 + B + B ^ 2) := by wr_nlinarith
   exact le_trans h3 h2
 
 /-- Word-size bound required by `dynStrengthen` (`O_{M, k, numColors, Q}(n + 1)` plus
@@ -97,33 +97,33 @@ lemma refRefineScrWords_ge_autScr (M k n : ℕ) :
     refRefineScrWords M k n := by
   unfold refRefineScrWords refRefineScrFactor
   dsimp only
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set tw := 2 * k + 1
-  set W := leanSmallClosureC k + ell
-  set inner := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set tw := 2 * k + 1
+  wr_set W := leanSmallClosureC k + ell
+  wr_set inner := zetaMaxEntries tw W ell * zetaEntryWords tw W ell +
     bkMaxStates tw W * bkStateWords tw W +
     zetaEvalScrWords tw W + zetaInsScrWords tw W +
     clAutWrapScrWords (leanSmallClosureC k) ell +
     witEvalScrWords ell + (W + B + 8) ^ 6
   have hB3 : 3 * B ≤ (W + B + 8) ^ 6 := by
-    have h1 : B ≤ W + B + 8 := by omega
+    have h1 : B ≤ W + B + 8 := by wr_omega
     have h2 : (W + B + 8) ^ 1 ≤ (W + B + 8) ^ 6 :=
-      Nat.pow_le_pow_right (by omega) (by omega)
-    have h3 : 3 ≤ W + B + 8 := by omega
+      Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    have h3 : 3 ≤ W + B + 8 := by wr_omega
     have h4 : (W + B + 8) * (W + B + 8) ≤ (W + B + 8) ^ 6 := by
-      rw [← sq]; exact Nat.pow_le_pow_right (by omega) (by omega)
-    nlinarith
+      rw [← sq]; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+    wr_nlinarith
   have hmax : max (clAutWrapScrWords (leanSmallClosureC k) ell) (witEvalScrWords ell) ≤
-      clAutWrapScrWords (leanSmallClosureC k) ell + witEvalScrWords ell := by omega
+      clAutWrapScrWords (leanSmallClosureC k) ell + witEvalScrWords ell := by wr_omega
   have hinner : 3 * B + max (clAutWrapScrWords (leanSmallClosureC k) ell) (witEvalScrWords ell) ≤ inner := by
-    omega
+    wr_omega
   have hfac1 : 1 ≤ (M + 1) * 2 ^ (B + 4) := Nat.mul_pos (Nat.succ_pos M) (Nat.two_pow_pos _)
-  have hfac2 : 1 ≤ dynCap M k n + n + 1 := by omega
+  have hfac2 : 1 ≤ dynCap M k n + n + 1 := by wr_omega
   have h1 : inner ≤ (M + 1) * 2 ^ (B + 4) * inner := Nat.le_mul_of_pos_left inner hfac1
   have h2 : (M + 1) * 2 ^ (B + 4) * inner ≤ (M + 1) * 2 ^ (B + 4) * inner * (dynCap M k n + n + 1) :=
     Nat.le_mul_of_pos_right _ hfac2
-  omega
+  wr_omega
 
 /-- Tight credit + prep-work inequality for `dynStrengthen`: both the `refRefine` credit demand
 `Φ(D₁) + refRefineWork M k D₁ W` and `dynStrengthenPrepUnits M k Q n` fit simultaneously inside
@@ -140,12 +140,12 @@ theorem addVertexOnPrefix_credits_and_prep_le {m M k Q n u : ℕ}
       dynStrengthenPrepUnits M k Q n ≤
       tdPotential (leanDynWidth k) D + dynStrengthenWork M k Q n := by
   dsimp only
-  set ℓ := leanDynWidth k
-  set W := pathToRoot D.tree tu ∪ pathToRoot D.tree tv
-  set D₁ := addVertexOnPrefix D W u
-  set H := leanHeightLimitLin M k n
-  set Lg := Nat.log 2 (leanShrinkThreshLin M k n) + 1
-  set C_pot := leanRefinePotConst M k (leanSmallClosureC k)
+  wr_set ℓ := leanDynWidth k
+  wr_set W := pathToRoot D.tree tu ∪ pathToRoot D.tree tv
+  wr_set D₁ := addVertexOnPrefix D W u
+  wr_set H := leanHeightLimitLin M k n
+  wr_set Lg := Nat.log 2 (leanShrinkThreshLin M k n) + 1
+  wr_set C_pot := leanRefinePotConst M k (leanSmallClosureC k)
   have hW_pref : D.tree.IsPrefix W := by
     intro x hx p hp
     simp only [W, Finset.mem_union, pathToRoot, Finset.mem_filter, Finset.mem_univ, true_and] at hx ⊢
@@ -174,15 +174,15 @@ theorem addVertexOnPrefix_credits_and_prep_le {m M k Q n u : ℕ}
       have h1 := Finset.le_sup (f := fun y => D.tree.depth y - D.tree.depth D.tree.root + 1)
         ((D.tree.mem_subtree_iff).mpr (D.tree.root_ancestor v))
       simpa [D.tree.depth_root] using h1
-    omega
+    wr_omega
   have hW_card : W.card ≤ 2 * D.tree.height D.tree.root := by
     have h1 := hcard_p tu; have h2 := hcard_p tv
     have h3 : W.card ≤ (pathToRoot D.tree tu).card + (pathToRoot D.tree tv).card := Finset.card_union_le _ _
-    omega
+    wr_omega
   have hD₁_w : D₁.WidthAtMost (ℓ + 1) := fun t => by
     dsimp only [D₁, addVertexOnPrefix]; split_ifs
-    · have := hwidth t; have := Finset.card_insert_le u (D.bag t); omega
-    · have := hwidth t; omega
+    · have := hwidth t; have := Finset.card_insert_le u (D.bag t); wr_omega
+    · have := hwidth t; wr_omega
   have hpot_init : tdPotential ℓ D₁ ≤ tdPotential ℓ D + 2 * gFun ℓ (ℓ + 2) * H ^ 2 := by
     have hH2 : (D.tree.height D.tree.root) ^ 2 ≤ H ^ 2 := Nat.pow_le_pow_left (le_of_lt hh) 2
     have h1 : tdPotential ℓ D₁ ≤ tdPotential ℓ D + 2 * gFun ℓ (ℓ + 2) * (D.tree.height D.tree.root) ^ 2 := by
@@ -196,7 +196,7 @@ theorem addVertexOnPrefix_credits_and_prep_le {m M k Q n u : ℕ}
           have hht : D.tree.height t ≤ D.tree.height D.tree.root :=
             D.tree.height_le_of_ancestor (D.tree.root_ancestor t)
           have hle := Nat.mul_le_mul (gFun_mono (ℓ := ℓ) hcard) hht
-          omega
+          wr_omega
         · rw [ite_eq_right (fun h => absurd h htW), add_zero]
           dsimp only [D₁, addVertexOnPrefix]; rw [ite_eq_right (fun h => absurd h htW)]
       calc ∑ t : Fin m, gFun ℓ (D₁.bag t).card * D.tree.height t
@@ -225,13 +225,13 @@ theorem addVertexOnPrefix_credits_and_prep_le {m M k Q n u : ℕ}
     have hH_pos : 1 ≤ D.tree.height D.tree.root := D.tree.one_le_height D.tree.root
     have h2 : (D.tree.appendices W).card * D.tree.height D.tree.root ≤
         (2 * D.tree.height D.tree.root + 1) * D.tree.height D.tree.root :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have h3 : D.tree.height D.tree.root ≤ (D.tree.height D.tree.root) ^ 2 := by
       rw [sq]; exact Nat.le_mul_of_pos_right _ hH_pos
     have h4 : (2 * D.tree.height D.tree.root + 1) * D.tree.height D.tree.root =
         2 * (D.tree.height D.tree.root) ^ 2 + D.tree.height D.tree.root := by ring
     have hH2 : (D.tree.height D.tree.root) ^ 2 ≤ H ^ 2 := Nat.pow_le_pow_left (le_of_lt hh) 2
-    omega
+    wr_omega
   have hLg_le : Nat.log 2 m + 1 ≤ Lg :=
     Nat.add_le_add_right (Nat.log_mono_right (le_of_lt hm)) 1
   have hslack : refPotSlack M k D₁ W ≤ 5 * C_pot * H ^ 2 * Lg := by
@@ -240,12 +240,12 @@ theorem addVertexOnPrefix_credits_and_prep_le {m M k Q n u : ℕ}
         ≤ C_pot * (5 * H ^ 2) * Lg := Nat.mul_le_mul (Nat.mul_le_mul_left C_pot hA_le) hLg_le
       _ = 5 * C_pot * H ^ 2 * Lg := by ring
   unfold refRefineWork dynStrengthenPrepUnits dynStrengthenWork
-  set E := clEvalCost (leanSmallClosureC k) (dynEllAut k) +
+  wr_set E := clEvalCost (leanSmallClosureC k) (dynEllAut k) +
     witEvalCost (dynEllAut k) Q + (dynBagCap k) ^ 2 + dynEllAut k
   have hsplit : (2 * H + 1) * (E + 4) = (2 * H + 1) * (E + 3) + (2 * H + 1) := by ring
-  have hW_H : W.card + 1 ≤ 2 * H + 1 := by omega
+  have hW_H : W.card + 1 ≤ 2 * H + 1 := by wr_omega
   dsimp only [ℓ, H, Lg, C_pot, E] at hpot_init hslack hsplit hW_H ⊢
-  omega
+  wr_omega
 
 end StrengthenSizesAndCredits
 
@@ -352,12 +352,12 @@ lemma annotatedTD_card_component_rec {V : Type*} [Fintype V] [DecidableEq V]
     rw [hcmp x, hcmp y] at h
     rw [h]; simp only [cmpSizeAutomaton, hadh x, Option.getD_none]
     change (D.component y).card + 0 + (D.bag x \ D.adhesion x).card = _
-    rw [hdiff]; omega
+    rw [hdiff]; wr_omega
   · rcases hrun.2.2 x y z hyz h2 with h | h <;>
     · rw [hcmp x, hcmp y, hcmp z] at h
       rw [h]; simp only [cmpSizeAutomaton, hadh x, Option.getD_some]
       change _ + (D.bag x \ D.adhesion x).card = _
-      rw [hdiff]; try omega
+      rw [hdiff]; try wr_omega
 
 /-- Slot-indexed `FinGraph` map right after `stInsertVertOnPrefix` (bags updated on `W`, edges
 still those of `D`). -/
@@ -392,7 +392,7 @@ lemma stInsSlotFinGraph_isCanonical {numColors m : ℕ} {s : ColoredGraph numCol
   unfold stInsSlotFinGraph
   by_cases hex : ∃ x : Fin m, nid x = idx
   · rw [dite_eq_left hex]
-    set x := Classical.choose hex
+    wr_set x := Classical.choose hex
     have hcan := bagFinGraph_isCanonical (D.bag x) (D.edges x)
     rw [bagFinGraph_eq_mk_of_isAnnotatedTD hD x] at hcan
     intro e he
@@ -470,7 +470,7 @@ theorem strengthen_geom_agree {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula 
     intro idx hidx; rcases List.mem_map.mp hidx with ⟨x, _, rfl⟩
     dsimp only [H0]; rw [annSlotFinGraph_nid hcl.nid_inj x]
     change (D.bag x).card + 1 ≤ B
-    have := hv.width_le x; unfold B dynBagCap dynEllAut; omega
+    have := hv.width_le x; unfold B dynBagCap dynEllAut; wr_omega
   have hH0_init : ∀ idx ∈ W_ids,
       a.bagLen.getD idx 0 = (H0 idx).verts.card ∧
       flatRow a.bag B idx = encodeBagRow B (H0 idx).verts ∧
@@ -512,17 +512,17 @@ theorem strengthen_geom_agree {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula 
   have htop1_len : top1.length = s.n := by simp [top1, htop_l]
   have htop1_u : top1.getD u 0 = nid D.tree.root := by
     have hrt : h.root = nid D.tree.root := hcl.root_eq
-    rw [List.getD_eq_getElem _ _ (by omega), List.getElem_set_self, hrt]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set_self, hrt]
   have htop1_ne : ∀ w (hw : w < s.n), w ≠ u →
       top1.getD w 0 = nid (D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr hw)) := by
     intro w hw hwu
     have hget : top1.getD w 0 = a.top.getD w 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega), List.getElem_set]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega), List.getElem_set]
       exact ite_eq_right (fun h => absurd h.symm hwu)
     rw [hget]
     have hte : a.top.getD w h.cap = nid (D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr hw)) :=
       hcl.top_eq w hw
-    rwa [List.getD_eq_getElem _ _ (by omega), ← List.getD_eq_getElem _ 0 (by omega)] at hte
+    rwa [List.getD_eq_getElem _ _ (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)] at hte
   have htu_mem_W : tu ∈ pathToRoot D.tree tu ∪ pathToRoot D.tree tv :=
     Finset.mem_union_left _ (by simp [pathToRoot]; exact D.tree.ancestor_refl _)
   have htv_mem_W : tv ∈ pathToRoot D.tree tu ∪ pathToRoot D.tree tv :=
@@ -549,7 +549,7 @@ theorem strengthen_geom_agree {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula 
     rw [htu_verts] at hw_mem
     have hw_lt : w < s.n := Finset.mem_range.mp (hv.isAnn.1.1 tu hw_mem)
     have hwu : w ≠ u := hadj.1.symm
-    set tw_fin := D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr hw_lt)
+    wr_set tw_fin := D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr hw_lt)
     have htw_eq : top1.getD w 0 = nid tw_fin := htop1_ne w hw_lt hwu
     refine ⟨hw_lt, by rw [htw_eq]; exact hcl.nid_lt tw_fin, fun hne => ?_⟩
     rw [htw_eq]
@@ -563,7 +563,7 @@ theorem strengthen_geom_agree {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula 
       exact ite_eq_left htw_W
     have hcard : (H1 (nid tw_fin)).verts.card ≤ B := by
       rw [htw_verts]; have := hv.width_le tw_fin; have := Finset.card_insert_le u (D.bag tw_fin)
-      unfold B dynBagCap dynEllAut; omega
+      unfold B dynBagCap dynEllAut; wr_omega
     have hht_or : nid tw_fin = top1.getD u 0 ∨
         a.height.getD (nid tw_fin) 0 < a.height.getD (top1.getD u 0) 0 := by
       by_cases hrt : tw_fin = D.tree.root
@@ -684,7 +684,7 @@ theorem strengthen_geom_agree {numColors m : ℕ} {M k : ℕ} {φ : MSO2Formula 
       top1.getD w h.cap = nid (D₁.toRootedTD.topNode hD₁.1 (Finset.mem_range.mpr hw)) := by
     intro w hw
     have hget : top1.getD w h.cap = top1.getD w 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     rw [hget]
     by_cases hwu : w = u
     · subst hwu; rw [htop1_u]

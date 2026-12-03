@@ -48,7 +48,7 @@ public lemma l107MaskPref_succ {N k : ℕ} (hk : k < N) (A : Set ℕ) :
   · rw [List.getElem_set_ne (Ne.symm hik)]
     simp only [l107MaskPref, List.getElem_ofFn]
     have hiff : (i < k ∧ i ∈ A) ↔ (i < k + 1 ∧ i ∈ A) :=
-      ⟨fun ⟨h1, h2⟩ => ⟨by omega, h2⟩, fun ⟨h1, h2⟩ => ⟨by omega, h2⟩⟩
+      ⟨fun ⟨h1, h2⟩ => ⟨by wr_omega, h2⟩, fun ⟨h1, h2⟩ => ⟨by wr_omega, h2⟩⟩
     by_cases h : i < k ∧ i ∈ A
     · rw [ite_eq_left h, ite_eq_left (hiff.mp h)]
     · rw [ite_eq_right h, ite_eq_right (fun h' => h (hiff.mpr h'))]
@@ -83,14 +83,14 @@ public lemma l107p_outCellV_bit {G : Graph} {n : ℕ} (B : BandSphere G n) (m : 
 public lemma l107p_list_extend_zero (p : ℕ) (xs : List ℕ) (rem : ℕ) (hrem : 0 < rem) :
     Assn.list p xs * Assn.free (p + xs.length) rem =
       Assn.list p (xs ++ [0]) * Assn.free (p + xs.length + 1) (rem - 1) := by
-  have h1 : rem = 1 + (rem - 1) := by omega
+  have h1 : rem = 1 + (rem - 1) := by wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   rw [show Assn.free (p + xs.length) 1 = Assn.list (p + xs.length) [0] from rfl,
     ← mul_assoc, ← Assn.list_append]
 
 public lemma l107p_set_snoc_zero (xs : List ℕ) (v : ℕ) :
     (xs ++ [0]).set xs.length v = xs ++ [v] := by
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self]; rfl
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self]; rfl
 
 public lemma l107p_outCellE_bit {G : Graph} {n : ℕ} (B : BandSphere G n) (m : ℕ)
     {e : ℕ} (he : e < G.m) :
@@ -174,15 +174,15 @@ public theorem l107CheckHole_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_step; sep_step
   · sep_step
     · rw [ite_eq_left (Or.inl ⟨hcond, hcond_1⟩)]; sep_run
-    · rw [ite_eq_right (by rintro (⟨_, h2⟩ | ⟨h1, _⟩) <;> omega)]; sep_run
-  · have hr1 : r = 1 := by omega
+    · rw [ite_eq_right (by rintro (⟨_, h2⟩ | ⟨h1, _⟩) <;> wr_omega)]; sep_run
+  · have hr1 : r = 1 := by wr_omega
     sep_step
     · sep_step
       · sep_step
         · rw [ite_eq_left (Or.inr ⟨hr1, hcond_1, hcond_2, hcond_3⟩)]; sep_run
-        · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, _, _, hs⟩) <;> omega)]; sep_run
-      · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, _, hz, _⟩) <;> omega)]; sep_run
-    · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, hz, _⟩) <;> omega)]; sep_run
+        · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, _, _, hs⟩) <;> wr_omega)]; sep_run
+      · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, _, hz, _⟩) <;> wr_omega)]; sep_run
+    · rw [ite_eq_right (by rintro (⟨h0, _⟩ | ⟨_, hz, _⟩) <;> wr_omega)]; sep_run
 
 public theorem l107CheckCtr_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l107CheckCtr) :
@@ -200,7 +200,7 @@ public theorem l107CheckCtr_meets {w : ℕ} {p : Program} {f : ℕ}
             · sep_step; sep_step
           · sep_step; sep_step
             · rw [ite_eq_left ⟨hcond, hcond_1, hcond_2, hcond_3, Or.inr hcond_5⟩]; sep_run
-            · rw [ite_eq_right (by intro h; rcases h.2.2.2.2 with h1 | h2 <;> omega)]; sep_run
+            · rw [ite_eq_right (by intro h; rcases h.2.2.2.2 with h1 | h2 <;> wr_omega)]; sep_run
         · rw [ite_eq_right (by intro h; exact hcond_3 h.2.2.2.1)]; sep_run
       · rw [ite_eq_right (by intro h; exact hcond_2 h.2.2.1)]; sep_run
     · rw [ite_eq_right (by intro h; exact hcond_1 h.2.1)]; sep_run
@@ -292,17 +292,17 @@ public theorem l107BuildHoleV_meets {w : ℕ} {p : Program} {f checkHoleP fixupP
       Assn.list pList (l107FilterPref v A),
       Assn.free (pList + (l107FilterPref v A).length) (nV - (l107FilterPref v A).length),
       Assn.list pInv (l107InvPlusPref nV v A)]⟩) with st
-  · have hv : v < nV := by omega
+  · have hv : v < nV := by wr_omega
     have hflen := l107FilterPref_length_le v A
     have hinvL := l107InvPlusPref_length nV v A
     have hrb := hregB v hv; have hcb := hcoreB v hv; have hzb := hz2B v hv; have hvA_iff := hAiff v hv
-    rw [List.getD_eq_getElem regV 0 (by omega)] at hrb hvA_iff
-    rw [List.getD_eq_getElem coreV 0 (by omega)] at hcb hvA_iff
-    rw [List.getD_eq_getElem z2 0 (by omega)] at hzb hvA_iff
-    rw [List.getD_eq_getElem side 0 (by omega)] at hvA_iff
+    rw [List.getD_eq_getElem regV 0 (by wr_omega)] at hrb hvA_iff
+    rw [List.getD_eq_getElem coreV 0 (by wr_omega)] at hcb hvA_iff
+    rw [List.getD_eq_getElem z2 0 (by wr_omega)] at hzb hvA_iff
+    rw [List.getD_eq_getElem side 0 (by wr_omega)] at hvA_iff
     sep_step; sep_step; sep_step; sep_step
-    sep_step from ((regV[v]'(by omega), coreV[v]'(by omega), z2[v]'(by omega), z2[v]'(by omega),
-      side[v]'(by omega), o1) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ)
+    sep_step from ((regV[v]'(by wr_omega), coreV[v]'(by wr_omega), z2[v]'(by wr_omega), z2[v]'(by wr_omega),
+      side[v]'(by wr_omega), o1) : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ)
     (try subst keep)
     dsimp only [l107CheckHoleCost]
     sep_step
@@ -311,14 +311,14 @@ public theorem l107BuildHoleV_meets {w : ℕ} {p : Program} {f checkHoleP fixupP
         rcases h with ⟨h1, h2⟩ | ⟨h1, h2, _, h4⟩
         · exact Or.inl ⟨h1, h2⟩
         · exact Or.inr ⟨h1, h2, h4⟩)
-      have hrem : 0 < nV - (l107FilterPref v A).length := by omega
+      have hrem : 0 < nV - (l107FilterPref v A).length := by wr_omega
       sep_apply (l107p_list_extend_zero pList (l107FilterPref v A) (nV - (l107FilterPref v A).length) hrem)
       sep_step; sep_step; (try subst len)
       rw [l107p_set_snoc_zero, ← l107FilterPref_succ_pos hvA]
       have hlen_next : (l107FilterPref (v + 1) A).length = (l107FilterPref v A).length + 1 := by
         rw [l107FilterPref_succ_pos hvA]; simp
-      rw [show pList + (l107FilterPref v A).length + 1 = pList + (l107FilterPref (v + 1) A).length by omega,
-        show nV - (l107FilterPref v A).length - 1 = nV - (l107FilterPref (v + 1) A).length by omega]
+      rw [show pList + (l107FilterPref v A).length + 1 = pList + (l107FilterPref (v + 1) A).length by wr_omega,
+        show nV - (l107FilterPref v A).length - 1 = nV - (l107FilterPref (v + 1) A).length by wr_omega]
       sep_step
       exact l107InvPlusPref_succ_pos hv hvA
     · have hvNotA : v ∉ A := by
@@ -419,18 +419,18 @@ public theorem l107BuildCtrV_meets {w : ℕ} {p : Program} {f checkCtrP : ℕ}
       Assn.list pOutV outCellV, Assn.list pRimN rimN,
       Assn.list pCtr (l107FilterPref v A),
       Assn.free (pCtr + (l107FilterPref v A).length) (nV - (l107FilterPref v A).length)]⟩) with st
-  · have hv : v < nV := by omega
+  · have hv : v < nV := by wr_omega
     have hflen := l107FilterPref_length_le v A
     have hrb := hregB v hv; have hzb := hz2B v hv; have hob := houtB v hv
     have hrnb := hrimB v hv; have hvA_iff := hAiff v hv
-    rw [List.getD_eq_getElem regV 0 (by omega)] at hrb hvA_iff
-    rw [List.getD_eq_getElem z2 0 (by omega)] at hzb hvA_iff
-    rw [List.getD_eq_getElem side 0 (by omega)] at hvA_iff
-    rw [List.getD_eq_getElem outCellV 0 (by omega)] at hob hvA_iff
-    rw [List.getD_eq_getElem rimN 0 (by omega)] at hrnb hvA_iff
+    rw [List.getD_eq_getElem regV 0 (by wr_omega)] at hrb hvA_iff
+    rw [List.getD_eq_getElem z2 0 (by wr_omega)] at hzb hvA_iff
+    rw [List.getD_eq_getElem side 0 (by wr_omega)] at hvA_iff
+    rw [List.getD_eq_getElem outCellV 0 (by wr_omega)] at hob hvA_iff
+    rw [List.getD_eq_getElem rimN 0 (by wr_omega)] at hrnb hvA_iff
     sep_step; sep_step; sep_step; sep_step; sep_step
-    sep_step from ((regV[v]'(by omega), z2[v]'(by omega), z2[v]'(by omega),
-      side[v]'(by omega), outCellV[v]'(by omega), rimN[v]'(by omega), o1) :
+    sep_step from ((regV[v]'(by wr_omega), z2[v]'(by wr_omega), z2[v]'(by wr_omega),
+      side[v]'(by wr_omega), outCellV[v]'(by wr_omega), rimN[v]'(by wr_omega), o1) :
       ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ)
     (try subst keep)
     dsimp only [l107CheckCtrCost]
@@ -438,14 +438,14 @@ public theorem l107BuildCtrV_meets {w : ℕ} {p : Program} {f checkCtrP : ℕ}
     · have hvA : v ∈ A := hvA_iff.mpr (by
         split_ifs at hcond with h
         exact ⟨h.1, h.2.1, h.2.2.2.1, h.2.2.2.2⟩)
-      have hrem : 0 < nV - (l107FilterPref v A).length := by omega
+      have hrem : 0 < nV - (l107FilterPref v A).length := by wr_omega
       sep_apply (l107p_list_extend_zero pCtr (l107FilterPref v A) (nV - (l107FilterPref v A).length) hrem)
       sep_step
       rw [l107p_set_snoc_zero, ← l107FilterPref_succ_pos hvA]
       have hlen_next : (l107FilterPref (v + 1) A).length = (l107FilterPref v A).length + 1 := by
         rw [l107FilterPref_succ_pos hvA]; simp
-      rw [show pCtr + (l107FilterPref v A).length + 1 = pCtr + (l107FilterPref (v + 1) A).length by omega,
-        show nV - (l107FilterPref v A).length - 1 = nV - (l107FilterPref (v + 1) A).length by omega]
+      rw [show pCtr + (l107FilterPref v A).length + 1 = pCtr + (l107FilterPref (v + 1) A).length by wr_omega,
+        show nV - (l107FilterPref v A).length - 1 = nV - (l107FilterPref (v + 1) A).length by wr_omega]
       sep_step
     · have hvNotA : v ∉ A := by
         intro h; split_ifs at hcond with hc

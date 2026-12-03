@@ -278,14 +278,14 @@ theorem refGraftStage4aRaw_meets {ws : ℕ} {prog : Program} {f geomP Kg : ℕ}
   have hg := refGraftInstallGeom_outSpec hgeom
   sep_enter R with hws
   sep_words
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
   have hk := R.kNew_le
-  have h64 : 64 < 2 ^ ws := by omega
-  have hw : R.d.bufLen < 2 ^ ws := by omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have hw : R.d.bufLen < 2 ^ ws := by wr_omega
   have hkw : R.d.mX + R.cn.nCN + R.p1.numComps < 2 ^ ws := by
     have e := R.out3b_spec.1
     have hmX := R.hp.mX_eq
-    omega
+    wr_omega
   generalize hL0 : R.d.bufLen = L at *
   replace hL0 : R.d.bufLen = L ∧ True := ⟨hL0, trivial⟩
   obtain ⟨hm15, ha15⟩ := refGraftMod_addr_lt (i := 15) (by norm_num) hws
@@ -417,7 +417,7 @@ lemma RefGraftRun.geomAlloc_len {ws : ℕ} (R : RefGraftRun ws) :
   have h3 := R.hp.rep.free_len
   change ((R.d.a.freeStack.drop (R.d.h.nFree - R.out3b.kNew)).take R.out3b.kNew).length = _
   rw [List.length_take, List.length_drop, h3]
-  omega
+  wr_omega
 
 /-- The post of `refGraftStage4aRawSpec` gives the post of `refGraftStage4aSpec`: the outputs of
 the installation are `RefGraftRun.g2`, `RefGraftRun.free2` and `RefGraftRun.rootG`, and the

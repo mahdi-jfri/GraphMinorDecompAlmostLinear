@@ -140,27 +140,27 @@ theorem mkSetP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_enter x with hu hNs hx
   sep_apply (adj_eq o nb x.K x.Ns).symm
   have hlo := length_offsets x.K x.Ns
-  have hO0 : (offsets x.K x.Ns)[x.u]'(by omega) = start x.Ns x.u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Ns (by omega)]
-  have hO1 : (offsets x.K x.Ns)[x.u + 1]'(by omega) = start x.Ns x.u + (x.Ns x.u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Ns (by omega), start_succ]
+  have hO0 : (offsets x.K x.Ns)[x.u]'(by wr_omega) = start x.Ns x.u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Ns (by wr_omega)]
+  have hO1 : (offsets x.K x.Ns)[x.u + 1]'(by wr_omega) = start x.Ns x.u + (x.Ns x.u).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD x.Ns (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
   subst hlo_1 hhi
   have hlt := length_targets x.K x.Ns
   have hsu := start_succ x.Ns x.u
-  have hsn := start_mono x.Ns (show x.u + 1 ≤ x.K by omega)
-  set s := start x.Ns x.u
-  set l := x.Ns x.u
+  have hsn := start_mono x.Ns (show x.u + 1 ≤ x.K by wr_omega)
+  wr_set s := start x.Ns x.u
+  wr_set l := x.Ns x.u
   sep_for fun i => ⟨[o, nb, a, x.u, x.x, s, s + l.length, i, 0], s ≤ i,
     15 * (s + l.length - i) + 5,
     [Assn.list o (offsets x.K x.Ns), Assn.list nb (targets x.K x.Ns),
       Assn.list a (mkSet x.x x.A (l.take (i - s)))]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, i = s + r := ⟨i - s, by omega⟩
-    have hr : r < l.length := by omega
-    rw [Nat.add_sub_cancel_left, show s + r + 1 - s = r + 1 by omega, mkSet_take_succ _ _ _ hr]
-    have hT : (targets x.K x.Ns)[s + r]'(by omega) = l.getD r 0 := by
+  · obtain ⟨r, rfl⟩ : ∃ r, i = s + r := ⟨i - s, by wr_omega⟩
+    have hr : r < l.length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show s + r + 1 - s = r + 1 by wr_omega, mkSet_take_succ _ _ _ hr]
+    have hT : (targets x.K x.Ns)[s + r]'(by wr_omega) = l.getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu hr]
     have hvmem : l.getD r 0 ∈ l := by
       rw [List.getD_eq_getElem _ _ hr]; exact List.getElem_mem hr
@@ -171,11 +171,11 @@ theorem mkSetP_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     subst v
     sep_step
     sep_run
-  · rw [show s + l.length - s = l.length by omega, List.take_length]
+  · rw [show s + l.length - s = l.length by wr_omega, List.take_length]
     sep_run
     rw [← adj_eq]
     sep_entail
-  all_goals first | omega | (simp [mkSet])
+  all_goals first | wr_omega | (simp [mkSet])
 
 /-! ## The incidences of one row -/
 
@@ -243,11 +243,11 @@ theorem mkIncs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_apply (adj_eq o nb x.K (mkIncF x.Inc)).symm
   have hlo := length_offsets x.K (mkIncF x.Inc)
   have hlen : (mkIncF x.Inc x.u).length = (x.Inc x.u).length := by simp [mkIncF]
-  have hO0 : (offsets x.K (mkIncF x.Inc))[x.u]'(by omega) = start (mkIncF x.Inc) x.u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets x.K (mkIncF x.Inc))[x.u + 1]'(by omega) =
+  have hO0 : (offsets x.K (mkIncF x.Inc))[x.u]'(by wr_omega) = start (mkIncF x.Inc) x.u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets x.K (mkIncF x.Inc))[x.u + 1]'(by wr_omega) =
       start (mkIncF x.Inc) x.u + (x.Inc x.u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ, hlen]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ, hlen]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -257,25 +257,25 @@ theorem mkIncs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   rw [start_mkIncE] at hlt'
   have hsu := start_succ (mkIncF x.Inc) x.u
   rw [hlen] at hsu
-  have hsn := start_mono (mkIncF x.Inc) (show x.u + 1 ≤ x.K by omega)
+  have hsn := start_mono (mkIncF x.Inc) (show x.u + 1 ≤ x.K by wr_omega)
   have hsE := start_mkIncE x.Inc x.u
-  set s := start (mkIncF x.Inc) x.u
-  set L := x.Inc x.u with hL
+  wr_set s := start (mkIncF x.Inc) x.u
+  wr_set L := x.Inc x.u with hL
   sep_for fun i => ⟨[o, nb, eb, a, mk, wf, x.T, x.k, x.u, s, s + L.length, i, 0, 0, 0, 0],
     s ≤ i, 80 * (s + L.length - i) + 5,
     [Assn.list o (offsets x.K (mkIncF x.Inc)), Assn.list nb (targets x.K (mkIncF x.Inc)),
       Assn.list eb (targets x.K (mkIncE x.Inc)),
       Assn.list a ((L.take (i - s)).foldl (mkInc x.T x.k x.W) (x.A, x.M)).1,
       Assn.list mk ((L.take (i - s)).foldl (mkInc x.T x.k x.W) (x.A, x.M)).2, Assn.list wf x.W]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, i = s + r := ⟨i - s, by omega⟩
-    have hr : r < L.length := by omega
-    rw [Nat.add_sub_cancel_left, show s + r + 1 - s = r + 1 by omega,
+  · obtain ⟨r, rfl⟩ : ∃ r, i = s + r := ⟨i - s, by wr_omega⟩
+    have hr : r < L.length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show s + r + 1 - s = r + 1 by wr_omega,
       foldl_take_succ _ _ _ hr]
-    have hT1 : (targets x.K (mkIncF x.Inc))[s + r]'(by omega) = L[r].1 := by
-      rw [← List.getD_eq_getElem _ 0, targets_getD hu (by omega)]
+    have hT1 : (targets x.K (mkIncF x.Inc))[s + r]'(by wr_omega) = L[r].1 := by
+      rw [← List.getD_eq_getElem _ 0, targets_getD hu (by wr_omega)]
       simp [mkIncF, ← hL, hr]
-    have hT2 : (targets x.K (mkIncE x.Inc))[s + r]'(by omega) = L[r].2 := by
-      rw [← List.getD_eq_getElem _ 0, ← hsE, targets_getD hu (by simp [mkIncE]; omega)]
+    have hT2 : (targets x.K (mkIncE x.Inc))[s + r]'(by wr_omega) = L[r].2 := by
+      rw [← List.getD_eq_getElem _ 0, ← hsE, targets_getD hu (by simp [mkIncE]; wr_omega)]
       simp [mkIncE, ← hL, hr]
     have hm : L[r] ∈ L := List.getElem_mem hr
     obtain ⟨hl1, hl2⟩ := length_foldl_mkInc x.T x.k x.W (L.take r) (x.A, x.M)
@@ -306,7 +306,7 @@ theorem mkIncs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
           subst y
           sep_step
           · rw [mkInc_mark ⟨hcond, by rw [List.getD_eq_getElem _ _ hv0]; exact hcond_1,
-              by rw [List.getD_eq_getElem _ _ hv0]; omega,
+              by rw [List.getD_eq_getElem _ _ hv0]; wr_omega,
               by rw [List.getD_eq_getElem _ _ hjW, List.getD_eq_getElem _ _ hWn]; exact hcond_3⟩,
               List.getD_eq_getElem _ _ hv0, List.getD_eq_getElem _ _ hjW]
             sep_step
@@ -315,15 +315,15 @@ theorem mkIncs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
           · rw [mkInc_skip (fun h => hcond_3 (by
               rw [← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0 hjW]; exact h.2.2.2))]
             sep_run
-        · rw [mkInc_skip (fun h => absurd h.2.2.1 (by rw [List.getD_eq_getElem _ _ hv0]; omega))]
+        · rw [mkInc_skip (fun h => absurd h.2.2.1 (by rw [List.getD_eq_getElem _ _ hv0]; wr_omega))]
           sep_run
-    · rw [mkInc_skip (fun h => absurd h.1 (by omega))]
+    · rw [mkInc_skip (fun h => absurd h.1 (by wr_omega))]
       sep_run
-  · rw [show s + L.length - s = L.length by omega, List.take_length]
+  · rw [show s + L.length - s = L.length by wr_omega, List.take_length]
     sep_run
     rw [← adj_eq]
     sep_entail
-  all_goals first | omega | (simp)
+  all_goals first | wr_omega | (simp)
 
 /-! ## One row and the whole pass -/
 
@@ -378,16 +378,16 @@ theorem mkRowP_meets {w : ℕ} {p : Program} {f setp incs : ℕ}
   have hl1 := length_mkSet 1 x.A (x.Ns x.u)
   obtain ⟨hf1, hf2⟩ := length_foldl_mkInc x.T x.k x.W (x.Inc x.u) (mkSet 1 x.A (x.Ns x.u), x.M)
   sep_step from (⟨x.Ns, x.K, x.A, x.u, 1⟩ : MkSetArg)
-  all_goals try omega
+  all_goals try wr_omega
   sep_step from (⟨x.Inc, x.K, x.T, x.k, x.W, mkSet 1 x.A (x.Ns x.u), x.M, x.u⟩ : MkIncArg)
   all_goals try (exact fun vj hvj => hl1 ▸ hInc vj hvj)
   sep_step from (⟨x.Ns, x.K,
     ((x.Inc x.u).foldl (mkInc x.T x.k x.W) (mkSet 1 x.A (x.Ns x.u), x.M)).1, x.u, 0⟩ : MkSetArg)
   all_goals try (exact fun v hv => by rw [hf1]; simp only; rw [hl1]; exact hNs v hv)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try (simp only [mkRow, mkRowMid])
   all_goals try sep_run
-  all_goals first | (simp only [mkRowCost]; omega) | skip
+  all_goals first | (simp only [mkRowCost]; wr_omega) | skip
 
 /-- The argument of `mkPass`. -/
 structure MkPassArg where
@@ -446,11 +446,15 @@ theorem mkPass_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
       Assn.list a (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).1,
       Assn.list mk (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).2, Assn.list wf x.W]⟩
   · have hS := start_succ x.Ns u
-    have hSm := start_mono x.Ns (show u + 1 ≤ x.K by omega)
+    have hSm := start_mono x.Ns (show u + 1 ≤ x.K by wr_omega)
     have hI := start_succ (mkIncF x.Inc) u
-    have hIm := start_mono (mkIncF x.Inc) (show u + 1 ≤ x.K by omega)
+    have hIm := start_mono (mkIncF x.Inc) (show u + 1 ≤ x.K by wr_omega)
     have hlen : (mkIncF x.Inc u).length = (x.Inc u).length := by simp [mkIncF]
     obtain ⟨hA, hM⟩ := length_mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u
+    have hNs_u : ∀ v ∈ x.Ns u, v < (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).1.length := by
+      rw [hA]; exact hNs u (by wr_omega)
+    have hInc_u : ∀ vj ∈ x.Inc u, vj.1 < (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).1.length := by
+      rw [hA]; exact hInc u (by wr_omega)
     rw [show mkRun x.Ns x.Inc x.T x.k x.W x.K x.n (u + 1) = mkRow x.Ns x.Inc x.T x.k x.W
       ((mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).1, (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).2) u
       by rw [mkRun_succ]]
@@ -458,8 +462,8 @@ theorem mkPass_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
       (mkRun x.Ns x.Inc x.T x.k x.W x.K x.n u).2, u⟩ : MkRowArg)
     all_goals try (exact fun j hj => ⟨(hW j hj).1, by rw [hM]; exact (hW j hj).2⟩)
     sep_run
-    all_goals first | (simp only [mkRowCost]; omega) | skip
+    all_goals first | (simp only [mkRowCost]; wr_omega) | skip
   · sep_run
-  all_goals first | omega | (simp [mkPassCost]; omega) | skip
+  all_goals first | wr_omega | (simp [mkPassCost]; wr_omega) | skip
 
 end MinorDecomp

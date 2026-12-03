@@ -77,9 +77,9 @@ theorem ValidAdh.lt_capVG {G : HGraph ℕ ℕ} {S : SBDState} (hVA : S.ValidAdh 
     have : G.incEdges v ⊆ {e} := fun x hx => Finset.mem_singleton.mpr (hcon x hx)
     have := Finset.card_le_card this
     rw [Finset.card_singleton] at this
-    omega
+    wr_omega
   have he'G : e' ∈ G.edges := (Finset.mem_filter.mp he').1
-  set 𝒯 := hV.toSBD with h𝒯
+  wr_set 𝒯 := hV.toSBD with h𝒯
   let ℓ := 𝒯.lmap.symm ⟨e, he⟩
   let ℓ' := 𝒯.lmap.symm ⟨e', he'G⟩
   have hℓne : ℓ.1 ≠ ℓ'.1 := by
@@ -108,7 +108,7 @@ theorem ValidAdh.lt_capVG {G : HGraph ℕ ℕ} {S : SBDState} (hVA : S.ValidAdh 
     have hf : ({e} : Finset ℕ).filter (fun x => v ∈ G.inc x) = {e} := by
       simp [hve]
     rw [hf, Finset.card_singleton]
-    omega
+    wr_omega
   -- the tree edge `te` of `ℓ p` in the store
   obtain ⟨-, te, hte, hor⟩ := id hadj
   have hlist := hadh te hte
@@ -138,11 +138,11 @@ theorem ValidAdh.n_le_capVG {PG : Graph} {S : SBDState}
     (hVA : S.ValidAdh (HGraph.ofGraphNat PG)) (hPG : PG.IsValid)
     (hN : (HGraph.ofGraphNat PG).IsNormal) : PG.n ≤ S.capVG := by
   rcases Nat.eq_zero_or_pos PG.n with h0 | hpos
-  · omega
+  · wr_omega
   have hv : PG.n - 1 ∈ (HGraph.ofGraphNat PG).verts := by
-    rw [HGraph.ofGraphNat_verts hPG, Finset.mem_range]; omega
+    rw [HGraph.ofGraphNat_verts hPG, Finset.mem_range]; wr_omega
   have := ValidAdh.lt_capVG hVA hN hv
-  omega
+  wr_omega
 
 /-! ## The half-edges of the internal nodes -/
 
@@ -153,11 +153,11 @@ theorem sum_nodeHalfEdges_le {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G
     (hm : m ≤ S.capN) :
     ∑ t ∈ (Finset.range m).filter S.IsIntNode, (S.nodeHalfEdges t).length ≤ 2 * S.teNext := by
   classical
-  set F := (Finset.range m).filter S.IsIntNode with hF
+  wr_set F := (Finset.range m).filter S.IsIntNode with hF
   have hlt : ∀ t ∈ F, t < S.capN ∧ S.nActive.getD t 0 = 1 := fun t ht => by
     obtain ⟨htm, hint⟩ := Finset.mem_filter.mp ht
     rw [Finset.mem_range] at htm
-    exact ⟨by omega, hint.1⟩
+    exact ⟨by wr_omega, hint.1⟩
   have hnd : ∀ t ∈ F, (S.nodeHalfEdges t).Nodup := fun t ht =>
     (hV.node_dll t (hlt t ht).1 (hlt t ht).2).1.nodup
   have hsub : F.biUnion (fun t => (S.nodeHalfEdges t).toFinset) ⊆
@@ -168,7 +168,7 @@ theorem sum_nodeHalfEdges_le {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G
     obtain ⟨⟨⟨_, h2, _⟩, h3⟩, _⟩ :=
       ((hV.node_dll t (hlt t ht).1 (hlt t ht).2).2.2.1 h).mp hh
     rw [Finset.mem_range]
-    omega
+    wr_omega
   have hdisj : ∀ t₁ ∈ F, ∀ t₂ ∈ F, t₁ ≠ t₂ →
       Disjoint (S.nodeHalfEdges t₁).toFinset (S.nodeHalfEdges t₂).toFinset := by
     intro t₁ ht₁ t₂ ht₂ hne
@@ -192,18 +192,18 @@ lemma affine_le {f : ℕ → ℕ} (a : ℕ) (he : f a + f 0 * a = f 1 * a + f 0)
     f a ≤ f 1 * (a + 1) := by
   have h1 : f 0 * a ≤ f 1 * a := Nat.mul_le_mul_right a h01
   rw [Nat.mul_succ]
-  omega
+  wr_omega
 
 lemma thTorsoX_le (k Q a : ℕ) : thTorsoX k Q a ≤ thTorsoX k Q 1 * (a + 1) :=
   affine_le (f := thTorsoX k Q) a (by unfold thTorsoX; ring)
-    (by unfold thTorsoX; simp only [mul_zero, mul_one, add_zero]; nlinarith)
+    (by unfold thTorsoX; simp only [mul_zero, mul_one, add_zero]; wr_nlinarith)
 
 lemma thTorsoCost_le (k Q Qc a : ℕ) :
     thTorsoCost k Q Qc a ≤ thTorsoCost k Q Qc 1 * (a + 1) :=
   affine_le (f := thTorsoCost k Q Qc) a
     (by unfold thTorsoCost thTorsoX simpleShadowCost; ring)
     (by unfold thTorsoCost thTorsoX simpleShadowCost; simp only [mul_zero, mul_one, add_zero]
-        nlinarith)
+        wr_nlinarith)
 
 namespace SBDState
 
@@ -247,7 +247,7 @@ private lemma sum_int_le {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G) (f
     _ = c * (∑ t ∈ (Finset.range S.capN).filter S.IsIntNode, (S.nodeHalfEdges t).length +
           ((Finset.range S.capN).filter S.IsIntNode).card) := by
         rw [← Finset.mul_sum, Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one]
-    _ ≤ c * (2 * S.teNext + S.capN) := Nat.mul_le_mul_left _ (by omega)
+    _ ≤ c * (2 * S.teNext + S.capN) := Nat.mul_le_mul_left _ (by wr_omega)
 
 /-- **The work area of the loop over the torsos** is at most
 `thTorsoX k Q 1 · (2 teNext + capN)`. -/
@@ -275,17 +275,17 @@ def thMc (k : ℕ) : ℕ :=
 def thMr (k : ℕ) : ℕ := 2000000 * 2 ^ (16 * (k + 1))
 
 lemma dwTotal_le_thMc (k : ℕ) (G : HGraph ℕ ℕ) : dwTotal k G ≤ thMc k * G.edges.card := by
-  unfold dwTotal; exact Nat.mul_le_mul_right _ (by unfold thMc; omega)
+  unfold dwTotal; exact Nat.mul_le_mul_right _ (by unfold thMc; wr_omega)
 
 lemma muTotalU_le_thMc (k : ℕ) (G : HGraph ℕ ℕ) :
     muTotalU k (4 * k) G ≤ thMc k * G.edges.card := by
-  unfold muTotalU; exact Nat.mul_le_mul_right _ (by unfold thMc; omega)
+  unfold muTotalU; exact Nat.mul_le_mul_right _ (by unfold thMc; wr_omega)
 
 lemma muTotalT_le_thMc (k : ℕ) (G : HGraph ℕ ℕ) : muTotalT k G ≤ thMc k * G.edges.card := by
-  unfold muTotalT; exact Nat.mul_le_mul_right _ (by unfold thMc; omega)
+  unfold muTotalT; exact Nat.mul_le_mul_right _ (by unfold thMc; wr_omega)
 
 lemma saBound_le_thMc (k : ℕ) (G : HGraph ℕ ℕ) : saBound k G ≤ thMc k * G.edges.card := by
-  unfold saBound; exact Nat.mul_le_mul_right _ (by unfold thMc; omega)
+  unfold saBound; exact Nat.mul_le_mul_right _ (by unfold thMc; wr_omega)
 
 section Pow
 
@@ -293,19 +293,19 @@ variable (k : ℕ)
 
 private lemma two_k_one_le : 2 * k + 1 ≤ 2 ^ (k + 1) := by
   have := Nat.lt_two_pow_self (n := k)
-  rw [pow_succ]; omega
+  rw [pow_succ]; wr_omega
 
 private lemma four_pow_le : 2 ^ (2 * k) ≤ (2 ^ (k + 1)) ^ 2 := by
-  rw [← pow_mul]; exact Nat.pow_le_pow_right (by norm_num) (by omega)
+  rw [← pow_mul]; exact Nat.pow_le_pow_right (by norm_num) (by wr_omega)
 
 private lemma six_pow_le : 6 ^ (2 * k) ≤ (2 ^ (k + 1)) ^ 6 := by
   calc 6 ^ (2 * k) ≤ 8 ^ (2 * k) := Nat.pow_le_pow_left (by norm_num) _
     _ = 2 ^ (6 * k) := by rw [show (8 : ℕ) = 2 ^ 3 by norm_num, ← pow_mul]; ring_nf
-    _ ≤ 2 ^ ((k + 1) * 6) := Nat.pow_le_pow_right (by norm_num) (by omega)
+    _ ≤ 2 ^ ((k + 1) * 6) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
     _ = (2 ^ (k + 1)) ^ 6 := pow_mul _ _ _
 
 private lemma dwE_le {s : ℕ} (hs : s ≤ 1) : dwE k s + 1 ≤ 4 * (2 ^ (k + 1)) ^ 3 := by
-  set P := 2 ^ (k + 1) with hP
+  wr_set P := 2 ^ (k + 1) with hP
   have h1 : 1 ≤ P := Nat.one_le_two_pow
   have hk := two_k_one_le k
   have h4 := four_pow_le k
@@ -316,7 +316,7 @@ private lemma dwE_le {s : ℕ} (hs : s ≤ 1) : dwE k s + 1 ≤ 4 * (2 ^ (k + 1)
         ≤ 1 * ((2 * k + 1) * (2 ^ (2 * k) + 1) + 1) := Nat.mul_le_mul_right _ hs
       _ = _ := one_mul _
   have : (2 * k + 1) * (2 ^ (2 * k) + 1) ≤ P * (P ^ 2 + 1) := by gcongr
-  nlinarith
+  wr_nlinarith
 
 end Pow
 
@@ -328,18 +328,18 @@ lemma dwStepCost_le (k : ℕ) {s : ℕ} (hs : s ≤ 1) :
   have h4 := four_pow_le k
   have h6 := six_pow_le k
   have hE := dwE_le k hs
-  set P := 2 ^ (k + 1) with hP
+  wr_set P := 2 ^ (k + 1) with hP
   have h1 : 1 ≤ P := Nat.one_le_two_pow
-  set E := dwE k s with hEdef
+  wr_set E := dwE k s with hEdef
   have hwl : pwWlBound (2 * k) (2 * k) E ≤ 128000 * P ^ 13 := by
     unfold pwWlBound
     calc 32000 * ((2 * k + 1) * (2 * k + 1)) * 6 ^ (2 * k) * ((2 * k + 1) * (2 * k + 1) * (E + 1))
         ≤ 32000 * (P * P) * P ^ 6 * (P * P * (4 * P ^ 3)) := by gcongr
       _ = 128000 * P ^ 13 := by ring
-  have hP3 : P ^ 3 ≤ P ^ 13 := Nat.pow_le_pow_right h1 (by omega)
+  have hP3 : P ^ 3 ≤ P ^ 13 := Nat.pow_le_pow_right h1 (by wr_omega)
   have hP0 : 1 ≤ P ^ 13 := Nat.one_le_pow _ _ h1
   have htest : pwTestCost (2 * k) (2 * k) E + 30 ≤ 128630 * P ^ 13 := by
-    unfold pwTestCost; omega
+    unfold pwTestCost; wr_omega
   have hpart : pwPartCost (2 * k) (2 * k) E ≤ 257320 * P ^ 15 := by
     unfold pwPartCost
     have h2 : 2 ^ (2 * k) * (pwTestCost (2 * k) (2 * k) E + 30) ≤ P ^ 2 * (128630 * P ^ 13) :=
@@ -348,39 +348,39 @@ lemma dwStepCost_le (k : ℕ) {s : ℕ} (hs : s ≤ 1) :
     have h1' : 1 ≤ P ^ 15 := Nat.one_le_pow _ _ h1
     rw [show 2 * 2 ^ (2 * k) * (pwTestCost (2 * k) (2 * k) E + 30) =
       2 * (2 ^ (2 * k) * (pwTestCost (2 * k) (2 * k) E + 30)) by ring]
-    omega
-  have hP315 : P ^ 3 ≤ P ^ 15 := Nat.pow_le_pow_right h1 (by omega)
+    wr_omega
+  have hP315 : P ^ 3 ≤ P ^ 15 := Nat.pow_le_pow_right h1 (by wr_omega)
   have hsplit : dwSplitCost (2 * k) (2 * k) E E ≤ 289320 * P ^ 15 := by
-    unfold dwSplitCost; omega
+    unfold dwSplitCost; wr_omega
   have hblk : pwBlk (2 * k * E) (2 * k * E * (2 * k)) ≤ 126 * P ^ 5 := by
     unfold pwBlk
-    have hk' : 2 * k ≤ P := by omega
-    have hE' : E ≤ 4 * P ^ 3 := by omega
+    have hk' : 2 * k ≤ P := by wr_omega
+    have hE' : E ≤ 4 * P ^ 3 := by wr_omega
     have a1 : 2 * k * E ≤ P * (4 * P ^ 3) := Nat.mul_le_mul hk' hE'
     have a2 : 2 * k * E * (2 * k) ≤ P * (4 * P ^ 3) * P := Nat.mul_le_mul a1 hk'
     have e1 : P * (4 * P ^ 3) = 4 * P ^ 4 := by ring
     have e2 : P * (4 * P ^ 3) * P = 4 * P ^ 5 := by ring
-    have b1 : P ^ 4 ≤ P ^ 5 := Nat.pow_le_pow_right h1 (by omega)
+    have b1 : P ^ 4 ≤ P ^ 5 := Nat.pow_le_pow_right h1 (by wr_omega)
     have b2 : 1 ≤ P ^ 5 := Nat.one_le_pow _ _ h1
-    omega
+    wr_omega
   have hblk2 : 2 * 2 ^ (2 * k) * pwBlk (2 * k * E) (2 * k * E * (2 * k)) ≤ 252 * P ^ 15 := by
     have := Nat.mul_le_mul h4 hblk
     have e : P ^ 2 * (126 * P ^ 5) = 126 * P ^ 7 := by ring
-    have b : P ^ 7 ≤ P ^ 15 := Nat.pow_le_pow_right h1 (by omega)
+    have b : P ^ 7 ≤ P ^ 15 := Nat.pow_le_pow_right h1 (by wr_omega)
     rw [show 2 * 2 ^ (2 * k) * pwBlk (2 * k * E) (2 * k * E * (2 * k)) =
       2 * (2 ^ (2 * k) * pwBlk (2 * k * E) (2 * k * E * (2 * k))) by ring]
-    omega
+    wr_omega
   have h1' : 1 ≤ P ^ 15 := Nat.one_le_pow _ _ h1
   unfold dwStepCost
   rw [← hEdef]
-  omega
+  wr_omega
 
 /-- **The room bound:** `thMc k ≤ thMr k`. -/
 theorem thMc_le (k : ℕ) : thMc k ≤ thMr k := by
   have hk := two_k_one_le k
-  have d0 := dwStepCost_le k (s := 0) (by omega)
+  have d0 := dwStepCost_le k (s := 0) (by wr_omega)
   have d1 := dwStepCost_le k (s := 1) le_rfl
-  set P := 2 ^ (k + 1) with hP
+  wr_set P := 2 ^ (k + 1) with hP
   have h1 : 1 ≤ P := Nat.one_le_two_pow
   have hP16 : 2 ^ (16 * (k + 1)) = P ^ 16 := by rw [hP, ← pow_mul]; ring_nf
   unfold thMr thMc
@@ -388,18 +388,18 @@ theorem thMc_le (k : ℕ) : thMc k ≤ thMr k := by
   have a1 : 3 * (2 * k + 1) * dwStepCost k 1 ≤ 3 * P * (300000 * P ^ 15) :=
     Nat.mul_le_mul (Nat.mul_le_mul_left 3 hk) d1
   have e1 : 3 * P * (300000 * P ^ 15) = 900000 * P ^ 16 := by ring
-  have b15 : P ^ 15 ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by omega)
+  have b15 : P ^ 15 ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by wr_omega)
   have a2 : 3 * (2 * k + 1) * (3 * (4 * k) + 4) ≤ 3 * P * (6 * P) :=
-    Nat.mul_le_mul (Nat.mul_le_mul_left 3 hk) (by omega)
+    Nat.mul_le_mul (Nat.mul_le_mul_left 3 hk) (by wr_omega)
   have a3 : 3 * (2 * k + 1) * (4 * k + 10) ≤ 3 * P * (10 * P) :=
-    Nat.mul_le_mul (Nat.mul_le_mul_left 3 hk) (by omega)
+    Nat.mul_le_mul (Nat.mul_le_mul_left 3 hk) (by wr_omega)
   have e2 : 3 * P * (6 * P) = 18 * P ^ 2 := by ring
   have e3 : 3 * P * (10 * P) = 30 * P ^ 2 := by ring
-  have b2 : P ^ 2 ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by omega)
+  have b2 : P ^ 2 ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by wr_omega)
   have b1 : P ≤ P ^ 16 := by
     calc P = P ^ 1 := (pow_one P).symm
-      _ ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by omega)
-  omega
+      _ ≤ P ^ 16 := Nat.pow_le_pow_right h1 (by wr_omega)
+  wr_omega
 
 /-! ## The lift of the decomposition -/
 
@@ -409,7 +409,7 @@ lemma length_smCells_nil (Il : List ℕ) : (smCells (fun _ => []) Il).length = 2
   | cons u Il ih =>
     simp only [smCells, List.map_cons, List.flatMap_cons, List.length_append] at ih ⊢
     simp [encList] at ih ⊢
-    omega
+    wr_omega
 
 /-- The lift adds `4` words for each vertex without edges: a bag `[w]` of `2` words and a tree
 edge of `2` words. -/
@@ -430,7 +430,7 @@ theorem liftTD_encode_length (G : Graph) (D0 : TreeDecomp) :
     induction ps with
     | nil => rfl
     | cons p ps ih => simp only [List.flatMap_cons, List.length_append, List.length_cons,
-        List.length_nil, ih]; omega
+        List.length_nil, ih]; wr_omega
   have hb : ∀ (f : ℕ → ℕ) (ls : List (List ℕ)),
       ((ls.map (List.map f)).flatMap encList).length = (ls.flatMap encList).length := by
     intro f ls
@@ -443,7 +443,7 @@ theorem liftTD_encode_length (G : Graph) (D0 : TreeDecomp) :
     simp only [TreeDecomp.encode, List.length_append, length_encLists, length_encPairs]
   simp only [List.length_append, List.length_cons, List.length_nil, h1, h2, hp, hb]
   rw [h3]
-  omega
+  wr_omega
 
 /-- `smallLiftTD` reads `φ` only at the vertices of the bags. -/
 lemma smallLiftTD_append_zeros (phl : List ℕ) (r : ℕ) (N : ℕ → List ℕ) (Il T : List ℕ)
@@ -467,7 +467,7 @@ lemma stripG_eq_empty {G : Graph} (hG : G.IsValid) (hm : G.m = 0) (k : ℕ) :
       have : G.edges = [] := List.eq_nil_of_length_eq_zero hm
       simp [this] at he
     by_contra hne
-    obtain ⟨hv, hvl⟩ := stripPhi_mem (G := G) (x := 0) (by unfold stripN at hne ⊢; omega)
+    obtain ⟨hv, hvl⟩ := stripPhi_mem (G := G) (x := 0) (by unfold stripN at hne ⊢; wr_omega)
     exact hvl (hc _ hv)
   have he : (stripG G k).edges = [] := by
     have := stripG_m (k := k) hG

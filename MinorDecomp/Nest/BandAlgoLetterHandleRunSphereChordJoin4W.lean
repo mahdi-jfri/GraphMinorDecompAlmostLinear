@@ -201,16 +201,16 @@ private lemma rads_to_4pairs (radVP radEP : List ℕ) (rads : List Path)
   rw [listArr8_eq_j4 radVP _ hpV (by simp [hR]), listArr8_eq_j4 radEP _ hpE (by simp [hR])]
   have hV : ∀ j < 8, (rads.map Path.verts).getD j [] = (rads.getD j ⟨[], []⟩).verts := by
     intro j hj
-    rw [List.getD_eq_getElem _ _ (by simp [hR]; omega), List.getElem_map,
-      List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [hR]; wr_omega), List.getElem_map,
+      List.getD_eq_getElem _ _ (by wr_omega)]
   have hE : ∀ j < 8, (rads.map Path.edges).getD j [] = (rads.getD j ⟨[], []⟩).edges := by
     intro j hj
-    rw [List.getD_eq_getElem _ _ (by simp [hR]; omega), List.getElem_map,
-      List.getD_eq_getElem _ _ (by omega)]
-  rw [hV 0 (by omega), hV 1 (by omega), hV 2 (by omega), hV 3 (by omega),
-    hV 4 (by omega), hV 5 (by omega), hV 6 (by omega), hV 7 (by omega),
-    hE 0 (by omega), hE 1 (by omega), hE 2 (by omega), hE 3 (by omega),
-    hE 4 (by omega), hE 5 (by omega), hE 6 (by omega), hE 7 (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [hR]; wr_omega), List.getElem_map,
+      List.getD_eq_getElem _ _ (by wr_omega)]
+  rw [hV 0 (by wr_omega), hV 1 (by wr_omega), hV 2 (by wr_omega), hV 3 (by wr_omega),
+    hV 4 (by wr_omega), hV 5 (by wr_omega), hV 6 (by wr_omega), hV 7 (by wr_omega),
+    hE 0 (by wr_omega), hE 1 (by wr_omega), hE 2 (by wr_omega), hE 3 (by wr_omega),
+    hE 4 (by wr_omega), hE 5 (by wr_omega), hE 6 (by wr_omega), hE 7 (by wr_omega)]
   unfold radPairAssn
   ac_rfl
 
@@ -237,18 +237,18 @@ lemma lhRunSphChordPathsWAssn_le_block (x : LhRunSphChordJoin4WInput) (pBuf : �
   unfold lhRunSphChordPathsWUsed lhRunSphChordPathsW4 at hCap
   unfold lhRunSphChordPathsWAssn lhRunSphChordPathsWUsed lhRunSphChordPathsW4
   dsimp only at hCap ⊢
-  set w1 := lcChordPathDet (x.rads.getD 2 ⟨[], []⟩) (x.ax.getD 2 0) (x.fs.getD 2 0)
+  wr_set w1 := lcChordPathDet (x.rads.getD 2 ⟨[], []⟩) (x.ax.getD 2 0) (x.fs.getD 2 0)
     x.ar.1 (x.rads.getD 1 ⟨[], []⟩) (x.ax.getD 1 0) (x.fs.getD 1 0)
-  set w2 := lcChordPathDet (x.rads.getD 5 ⟨[], []⟩) (x.ax.getD 5 0) (x.fs.getD 5 0)
+  wr_set w2 := lcChordPathDet (x.rads.getD 5 ⟨[], []⟩) (x.ax.getD 5 0) (x.fs.getD 5 0)
     x.ar.2.1 (x.rads.getD 3 ⟨[], []⟩) (x.ax.getD 3 0) (x.fs.getD 3 0)
-  set w3 := lcChordPathDet (x.rads.getD 7 ⟨[], []⟩) (x.ax.getD 7 0) (x.fs.getD 7 0)
+  wr_set w3 := lcChordPathDet (x.rads.getD 7 ⟨[], []⟩) (x.ax.getD 7 0) (x.fs.getD 7 0)
     x.ar.2.2.1 (x.rads.getD 4 ⟨[], []⟩) (x.ax.getD 4 0) (x.fs.getD 4 0)
-  set w4 := lcChordPathDet (x.rads.getD 0 ⟨[], []⟩) (x.ax.getD 0 0) (x.fs.getD 0 0)
+  wr_set w4 := lcChordPathDet (x.rads.getD 0 ⟨[], []⟩) (x.ax.getD 0 0) (x.fs.getD 0 0)
     x.ar.2.2.2 (x.rads.getD 6 ⟨[], []⟩) (x.ax.getD 6 0) (x.fs.getD 6 0)
-  set u1 := w1.verts.length + w1.edges.length
-  set u2 := w2.verts.length + w2.edges.length
-  set u3 := w3.verts.length + w3.edges.length
-  set u4 := w4.verts.length + w4.edges.length
+  wr_set u1 := w1.verts.length + w1.edges.length
+  wr_set u2 := w2.verts.length + w2.edges.length
+  wr_set u3 := w3.verts.length + w3.edges.length
+  wr_set u4 := w4.verts.length + w4.edges.length
   have hb1 : Assn.list pBuf w1.verts * Assn.list (pBuf + w1.verts.length) w1.edges ≤
       Assn.block pBuf u1 :=
     (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) (Assn.list_le_block rfl)).trans
@@ -301,18 +301,18 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   rcases hV with ⟨hR8, hRP8, hEP8, hAx8, hF8, hLegs, hAr1, hAr2, hAr3, hAr4,
     hCap, hpRVP, hpREP, hpAx, hpF, hRVF, hREF, hpArcB, hpArcL, hpO, hpB, hw8⟩
   dsimp only [lhRunSphChordJoin4WCost, lhRunSphChordPathsWUsed, lhRunSphChordPathsW4] at *
-  set w1 := lcChordPathDet (rads.getD 2 ⟨[], []⟩) (ax.getD 2 0) (fs.getD 2 0) ar.1
+  wr_set w1 := lcChordPathDet (rads.getD 2 ⟨[], []⟩) (ax.getD 2 0) (fs.getD 2 0) ar.1
     (rads.getD 1 ⟨[], []⟩) (ax.getD 1 0) (fs.getD 1 0)
-  set w2 := lcChordPathDet (rads.getD 5 ⟨[], []⟩) (ax.getD 5 0) (fs.getD 5 0) ar.2.1
+  wr_set w2 := lcChordPathDet (rads.getD 5 ⟨[], []⟩) (ax.getD 5 0) (fs.getD 5 0) ar.2.1
     (rads.getD 3 ⟨[], []⟩) (ax.getD 3 0) (fs.getD 3 0)
-  set w3 := lcChordPathDet (rads.getD 7 ⟨[], []⟩) (ax.getD 7 0) (fs.getD 7 0) ar.2.2.1
+  wr_set w3 := lcChordPathDet (rads.getD 7 ⟨[], []⟩) (ax.getD 7 0) (fs.getD 7 0) ar.2.2.1
     (rads.getD 4 ⟨[], []⟩) (ax.getD 4 0) (fs.getD 4 0)
-  set w4 := lcChordPathDet (rads.getD 0 ⟨[], []⟩) (ax.getD 0 0) (fs.getD 0 0) ar.2.2.2
+  wr_set w4 := lcChordPathDet (rads.getD 0 ⟨[], []⟩) (ax.getD 0 0) (fs.getD 0 0) ar.2.2.2
     (rads.getD 6 ⟨[], []⟩) (ax.getD 6 0) (fs.getD 6 0)
-  set u1 := w1.verts.length + w1.edges.length
-  set u2 := w2.verts.length + w2.edges.length
-  set u3 := w3.verts.length + w3.edges.length
-  set u4 := w4.verts.length + w4.edges.length
+  wr_set u1 := w1.verts.length + w1.edges.length
+  wr_set u2 := w2.verts.length + w2.edges.length
+  wr_set u3 := w3.verts.length + w3.edges.length
+  wr_set u4 := w4.verts.length + w4.edges.length
   sep_apply rads_to_4pairs radVP radEP rads hRP8 hEP8 hR8
   sep_apply (show lhRunSphFourArcsAssn pArcBuf lenC ar =
       lhRunSphArcSlotAssn pArcBuf lenC ar.1 *
@@ -340,12 +340,12 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   have hOut1 : lhRunSphChordJoin1WOut in1 = w1 := rfl
   have hV1 : LhRunSphChordJoin1WValid w in1
       pRadVP pRadEP pAx pF pArcBuf (pArcBuf + lenC + 1) pOut12 pBuf := by
-    refine ⟨⟨by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega⟩,
-      ⟨by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega⟩,
-      hLegs 2 (by omega), hLegs 1 (by omega), hAr1.1, by rw [hOut1]; dsimp [in1]; omega,
-      by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega, by dsimp [in1]; omega,
-      hRVF 2 (by omega), hREF 2 (by omega), hRVF 1 (by omega), hREF 1 (by omega),
-      by dsimp [in1]; omega, by dsimp [in1]; omega, by omega, hpB, by omega⟩
+    refine ⟨⟨by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega⟩,
+      ⟨by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega⟩,
+      hLegs 2 (by wr_omega), hLegs 1 (by wr_omega), hAr1.1, by rw [hOut1]; dsimp [in1]; wr_omega,
+      by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega,
+      hRVF 2 (by wr_omega), hREF 2 (by wr_omega), hRVF 1 (by wr_omega), hREF 1 (by wr_omega),
+      by dsimp [in1]; wr_omega, by dsimp [in1]; wr_omega, by wr_omega, hpB, by wr_omega⟩
   sep_step from in1
   rw [hOut1] at *
   have hp1Eq : p1 = pBuf + u1 := hp1
@@ -380,12 +380,12 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   have hV2 : LhRunSphChordJoin1WValid w in2
       pRadVP pRadEP pAx pF (pArcBuf + (2 * lenC + 1)) (pArcBuf + (2 * lenC + 1) + lenC + 1)
       (pOut12 + 3) (pBuf + u1) := by
-    refine ⟨⟨by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega⟩,
-      ⟨by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega⟩,
-      hLegs 5 (by omega), hLegs 3 (by omega), hAr2.1, by rw [hOut2]; dsimp [in2]; omega,
-      by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega, by dsimp [in2]; omega,
-      hRVF 5 (by omega), hREF 5 (by omega), hRVF 3 (by omega), hREF 3 (by omega),
-      by dsimp [in2]; omega, by dsimp [in2]; omega, by omega, by dsimp [in2]; omega, by omega⟩
+    refine ⟨⟨by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega⟩,
+      ⟨by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega⟩,
+      hLegs 5 (by wr_omega), hLegs 3 (by wr_omega), hAr2.1, by rw [hOut2]; dsimp [in2]; wr_omega,
+      by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega,
+      hRVF 5 (by wr_omega), hREF 5 (by wr_omega), hRVF 3 (by wr_omega), hREF 3 (by wr_omega),
+      by dsimp [in2]; wr_omega, by dsimp [in2]; wr_omega, by wr_omega, by dsimp [in2]; wr_omega, by wr_omega⟩
   sep_step from in2
   rw [hOut2] at *
   have hp2Eq : p2 = pBuf + u1 + u2 := hp2
@@ -420,12 +420,12 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   have hV3 : LhRunSphChordJoin1WValid w in3
       pRadVP pRadEP pAx pF (pArcBuf + 2 * (2 * lenC + 1)) (pArcBuf + 2 * (2 * lenC + 1) + lenC + 1)
       (pOut12 + 6) (pBuf + u1 + u2) := by
-    refine ⟨⟨by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega⟩,
-      ⟨by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega⟩,
-      hLegs 7 (by omega), hLegs 4 (by omega), hAr3.1, by rw [hOut3]; dsimp [in3]; omega,
-      by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega, by dsimp [in3]; omega,
-      hRVF 7 (by omega), hREF 7 (by omega), hRVF 4 (by omega), hREF 4 (by omega),
-      by dsimp [in3]; omega, by dsimp [in3]; omega, by omega, by dsimp [in3]; omega, by omega⟩
+    refine ⟨⟨by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega⟩,
+      ⟨by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega⟩,
+      hLegs 7 (by wr_omega), hLegs 4 (by wr_omega), hAr3.1, by rw [hOut3]; dsimp [in3]; wr_omega,
+      by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega,
+      hRVF 7 (by wr_omega), hREF 7 (by wr_omega), hRVF 4 (by wr_omega), hREF 4 (by wr_omega),
+      by dsimp [in3]; wr_omega, by dsimp [in3]; wr_omega, by wr_omega, by dsimp [in3]; wr_omega, by wr_omega⟩
   sep_step from in3
   rw [hOut3] at *
   have hp3Eq : p3 = pBuf + u1 + u2 + u3 := hp3
@@ -460,12 +460,12 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   have hV4 : LhRunSphChordJoin1WValid w in4
       pRadVP pRadEP pAx pF (pArcBuf + 3 * (2 * lenC + 1)) (pArcBuf + 3 * (2 * lenC + 1) + lenC + 1)
       (pOut12 + 9) (pBuf + u1 + u2 + u3) := by
-    refine ⟨⟨by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega⟩,
-      ⟨by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega⟩,
-      hLegs 0 (by omega), hLegs 6 (by omega), hAr4.1, by rw [hOut4]; dsimp [in4]; omega,
-      by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega, by dsimp [in4]; omega,
-      hRVF 0 (by omega), hREF 0 (by omega), hRVF 6 (by omega), hREF 6 (by omega),
-      by dsimp [in4]; omega, by dsimp [in4]; omega, by omega, by dsimp [in4]; omega, by omega⟩
+    refine ⟨⟨by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega⟩,
+      ⟨by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega⟩,
+      hLegs 0 (by wr_omega), hLegs 6 (by wr_omega), hAr4.1, by rw [hOut4]; dsimp [in4]; wr_omega,
+      by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega,
+      hRVF 0 (by wr_omega), hREF 0 (by wr_omega), hRVF 6 (by wr_omega), hREF 6 (by wr_omega),
+      by dsimp [in4]; wr_omega, by dsimp [in4]; wr_omega, by wr_omega, by dsimp [in4]; wr_omega, by wr_omega⟩
   sep_step from in4
   rw [hOut4] at *
   sep_apply (show Assn.list (radVP.getD 0 0) (rads.getD 0 ⟨[], []⟩).verts *
@@ -490,7 +490,7 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
     (pBuf + u1 + u2) w3.verts.length (pBuf + u1 + u2 + w3.verts.length)
     (pBuf + u1 + u2 + u3) w4.verts.length (pBuf + u1 + u2 + u3 + w4.verts.length)
   sep_apply (show Assn.free (pBuf + u1 + u2 + u3 + u4) (cap - u1 - u2 - u3 - u4) =
-      Assn.free (pBuf + (u1 + u2 + u3 + u4)) (cap - (u1 + u2 + u3 + u4)) by congr 1 <;> omega)
+      Assn.free (pBuf + (u1 + u2 + u3 + u4)) (cap - (u1 + u2 + u3 + u4)) by congr 1 <;> wr_omega)
   have hCost1 : lhRunSphChordJoin1WCost in1 = 140 * w1.edges.length + 700 := by
     unfold lhRunSphChordJoin1WCost; rfl
   have hCost2 : lhRunSphChordJoin1WCost in2 = 140 * w2.edges.length + 700 := by
@@ -500,7 +500,7 @@ theorem lhRunSphChordJoin4W_meets {w : ℕ} {p : Program} {fn join1P : ℕ}
   have hCost4 : lhRunSphChordJoin1WCost in4 = 140 * w4.edges.length + 700 := by
     unfold lhRunSphChordJoin1WCost; rfl
   refine SE.ret (v := pBuf + (u1 + u2 + u3 + u4)) (n := 2)
-    ((EvalsTo.reg _).congr_val (by simp [argRegs]; omega)) rfl rfl ?_
+    ((EvalsTo.reg _).congr_val (by simp [argRegs]; wr_omega)) rfl rfl ?_
   sep_exists pRadVP, pRadEP, pAx, pF, pArcBuf, pArcLens, pOut12, pBuf
   dsimp only [lhRunSphChordPathsWMeta12, lhRunSphChordPathsWAssn, lhRunSphChordPathsWUsed,
     lhRunSphChordPathsW4]

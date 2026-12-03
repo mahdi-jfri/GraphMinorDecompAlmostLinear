@@ -200,15 +200,15 @@ public theorem c1b_len_le {A O F : Assn} {E : Set ℕ} {h : Heap} {c : ℤ} {a h
     (hh : ((A * O) * F) h c) (hdom : ∀ b, h b ≠ none → b ∈ E ∪ Set.Ico hp N)
     (hav : a + l.length ≤ v) (hv : v ≤ hp + B) : l.length ≤ B := by
   rcases Nat.eq_zero_or_pos l.length with hl | hl
-  · omega
-  have haX : a ∈ Set.Ico a (a + l.length) := Set.mem_Ico.mpr ⟨le_rfl, by omega⟩
+  · wr_omega
+  have haX : a ∈ Set.Ico a (a + l.length) := Set.mem_Ico.mpr ⟨le_rfl, by wr_omega⟩
   have hown : h a ≠ none := Owns.mul_left (Owns.mul_right hO A) F h c hh a haX
   obtain ⟨h12, h3, c12, c3, -, -, -, hAO, -⟩ := hh
   have hdis := disjoint_of_owns hA hO hAO
   rcases hdom a hown with hE | hI
   · exact absurd haX (Set.disjoint_left.mp hdis hE)
   · have := (Set.mem_Ico.mp hI).1
-    omega
+    wr_omega
 
 /-- **A free block after the call starts at `hp` or later.** The same argument as
 `c1b_len_le`, for a block `F` of `n > 0` cells at `a` that the heap owns apart from `A`. -/
@@ -216,7 +216,7 @@ public theorem c1b_start_ge {A O F : Assn} {E : Set ℕ} {h : Heap} {c : ℤ} {a
     (hA : Owns E A) (hF : Owns (Set.Ico a (a + n)) F)
     (hh : ((A * O) * F) h c) (hdom : ∀ b, h b ≠ none → b ∈ E ∪ Set.Ico hp N) (hn : 0 < n) :
     hp ≤ a := by
-  have haX : a ∈ Set.Ico a (a + n) := Set.mem_Ico.mpr ⟨le_rfl, by omega⟩
+  have haX : a ∈ Set.Ico a (a + n) := Set.mem_Ico.mpr ⟨le_rfl, by wr_omega⟩
   have hown : h a ≠ none := Owns.mul_right hF (A * O) h c hh a haX
   have hdis := disjoint_of_owns (Owns.mul_left hA O) hF hh
   rcases hdom a hown with hE | hI
@@ -306,8 +306,8 @@ public theorem l131TopB_of_meets {w C_disk : ℕ} {p : Program} {f : ℕ}
   obtain ⟨h1, hv, h3, h4, hR, hG, hS, hRw, hV, hE, hC, hP, h13⟩ := hφ
   refine Assn.pure_mul_apply.mpr
     ⟨⟨h1, hv, h3, h4, hR, hG, hS, hRw, hV, hE, hC, hP, h13, ?_⟩, hrest⟩
-  set B := lemma131Budget C_disk x.p x.σ x.G
-  set E := Set.Ico x.g (x.g + x.G.encode.length) ∪ c1bDom x.wallAssn
+  wr_set B := lemma131Budget C_disk x.p x.σ x.G
+  wr_set E := Set.Ico x.g (x.g + x.G.encode.length) ∪ c1bDom x.wallAssn
   have hA : Owns E (Assn.list x.g x.G.encode * x.wallAssn) :=
     c1b_owns_mul (owns_list _ _) (c1b_owns_dom (c1b_sameDom_wall x))
   have hdom' : ∀ b, h b ≠ none → b ∈ E ∪ Set.Ico x.hp (x.hp + B + x.rem) := hdom

@@ -89,7 +89,7 @@ theorem canonBackSlot_lt (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Boo
     canonBackSlot G D side b < 2 * extM G D := by
   have hsp := parentChildOfBack_spec hG D hn0 hb hbt
   unfold canonBackSlot
-  cases side b <;> simp <;> omega
+  cases side b <;> simp <;> wr_omega
 
 theorem canonBackSlot_eq_two_mul (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bool)
     (hn0 : 0 < G.n) {b c : ℕ} (hb : b < G.m) (hbt : D.isTree b = false)
@@ -102,10 +102,10 @@ theorem canonBackSlot_eq_two_mul (hG : G.IsSimple) (D : DfsForest G) (side : ℕ
   · intro heq
     have hsb : side b = true := by
       cases hs : side b
-      · rw [hs] at heq; simp at heq; omega
+      · rw [hs] at heq; simp at heq; wr_omega
       · rfl
     rw [hsb] at heq; simp at heq
-    have hpc : parentChildOfBack G D b = c := by omega
+    have hpc : parentChildOfBack G D b = c := by wr_omega
     rw [hpc] at hsp
     exact ⟨hsp.2.2.1.symm, hsp.2.2.2, hsb⟩
   · rintro ⟨hdst, hanc, hsb⟩
@@ -124,9 +124,9 @@ theorem canonBackSlot_eq_two_mul_succ (hG : G.IsSimple) (D : DfsForest G) (side 
     have hsb : side b = false := by
       cases hs : side b
       · rfl
-      · rw [hs] at heq; simp at heq; omega
+      · rw [hs] at heq; simp at heq; wr_omega
     rw [hsb] at heq; simp at heq
-    have hpc : parentChildOfBack G D b = c := by omega
+    have hpc : parentChildOfBack G D b = c := by wr_omega
     rw [hpc] at hsp
     exact ⟨hsp.2.2.1.symm, hsp.2.2.2, hsb⟩
   · rintro ⟨hdst, hanc, hsb⟩
@@ -172,7 +172,7 @@ theorem backOrder_filter_extAnc (hG : G.IsSimple) (D : DfsForest G) (side : ℕ 
   have hc_succ := extTree_depth_succ hG hn0 hc hct
   intro k
   induction k with
-  | zero => intro u hu hk _; have := extDepth_lt (D := D) hG hn0 hu; omega
+  | zero => intro u hu hk _; have := extDepth_lt (D := D) hG hn0 hu; wr_omega
   | succ k ih =>
     intro u hu hk hanc_uc
     rw [backOrder_unfold hout hG hn0 hu]
@@ -205,7 +205,7 @@ theorem backOrder_filter_extAnc (hG : G.IsSimple) (D : DfsForest G) (side : ℕ 
             simpa [Planarity.extSrc, hb_lt] using he_src
           rw [hb_src] at hanc_cb
           have hd := extAnc_depth_le (D := D) hG hn0 hc_props.1 hanc_cb
-          omega
+          wr_omega
     · obtain ⟨e₀, he₀_lt, he₀_t, he₀_src, he₀_anc⟩ :=
         extAnc_exists_child (D := D) hG hn0 hc_props.1 hanc_uc heq_u
       have he₀_mem : e₀ ∈ outExt G D (outSorted D) side u :=
@@ -215,7 +215,7 @@ theorem backOrder_filter_extAnc (hG : G.IsSimple) (D : DfsForest G) (side : ℕ 
         have hdst_lt := (extEdge_props hG hn0 he₀_lt).2.1
         have hsucc := extTree_depth_succ hG hn0 he₀_lt he₀_t
         rw [he₀_src] at hsucc
-        exact ih (extDst G D e₀) hdst_lt (by omega) he₀_anc
+        exact ih (extDst G D e₀) hdst_lt (by wr_omega) he₀_anc
       · intro e he hne
         obtain ⟨he_lt, he_src⟩ := (outExt_mem_iff hout hG hn0 hu e).mp he
         rw [List.filter_eq_nil_iff]
@@ -242,7 +242,7 @@ theorem backOrder_filter_extAnc (hG : G.IsSimple) (D : DfsForest G) (side : ℕ 
           have hsucc := extTree_depth_succ hG hn0 he₀_lt he₀_t
           rw [he₀_src] at hsucc
           have hd := extAnc_depth_le (D := D) hG hn0 hu hanc_e0_b
-          omega
+          wr_omega
 
 /-- Bucket `2 * c` of `backOrder.reverse` keyed by `canonBackSlot` gives `inR c` (after `2*b+1`). -/
 theorem bucket_backOrder_eq_inR (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bool)
@@ -325,8 +325,8 @@ private theorem subExtWorkAux_eq (hG : G.IsSimple) (D : DfsForest G) (side : ℕ
     (hn0 : 0 < G.n) :
     ∀ k₁ k₂ u, u < G.n → G.n + 1 - extDepth G D u ≤ k₁ → G.n + 1 - extDepth G D u ≤ k₂ →
       subExtWorkAux G D side k₁ u = subExtWorkAux G D side k₂ u
-  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn0 hu; omega
-  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn0 hu; omega
+  | 0, _, u, hu, h1, _ => by have := extDepth_lt (D := D) hG hn0 hu; wr_omega
+  | _, 0, u, hu, _, h2 => by have := extDepth_lt (D := D) hG hn0 hu; wr_omega
   | k₁ + 1, k₂ + 1, u, hu, h1, h2 => by
     have hout := outSorted_isOutSorted hG D
     simp only [subExtWorkAux]
@@ -338,7 +338,7 @@ private theorem subExtWorkAux_eq (hG : G.IsSimple) (D : DfsForest G) (side : ℕ
     · have hdst_lt := (extEdge_props hG hn0 he_lt).2.1
       have hsucc := extTree_depth_succ hG hn0 he_lt ht
       rw [he_src] at hsucc
-      exact subExtWorkAux_eq hG D side hn0 k₁ k₂ (extDst G D e) hdst_lt (by omega) (by omega)
+      exact subExtWorkAux_eq hG D side hn0 k₁ k₂ (extDst G D e) hdst_lt (by wr_omega) (by wr_omega)
     · rfl
 
 theorem subExtWork_unfold (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bool)
@@ -349,7 +349,7 @@ theorem subExtWork_unfold (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bo
   have hout := outSorted_isOutSorted hG D
   unfold subExtWork
   have hd := extDepth_lt (D := D) hG hn0 hu
-  rw [show G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 by omega]
+  rw [show G.n + 1 - extDepth G D u = (G.n - extDepth G D u) + 1 by wr_omega]
   simp only [subExtWorkAux]
   congr 1; congr 1
   refine List.map_congr_left fun e he => ?_
@@ -359,7 +359,7 @@ theorem subExtWork_unfold (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bo
   · have hdst_lt := (extEdge_props hG hn0 he_lt).2.1
     have hsucc := extTree_depth_succ hG hn0 he_lt ht
     rw [he_src] at hsucc
-    exact subExtWorkAux_eq hG D side hn0 _ _ _ hdst_lt (by omega) le_rfl
+    exact subExtWorkAux_eq hG D side hn0 _ _ _ hdst_lt (by wr_omega) le_rfl
   · rfl
 
 /-- `subExtWork u` equals the number of vertices plus outgoing extended edges in `u`'s subtree. -/
@@ -372,11 +372,11 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
   have hout := outSorted_isOutSorted hG D
   intro k
   induction k with
-  | zero => intro u hu hk; have := extDepth_lt (D := D) hG hn0 hu; omega
+  | zero => intro u hu hk; have := extDepth_lt (D := D) hG hn0 hu; wr_omega
   | succ k ih =>
     intro u hu hk
     rw [subExtWork_unfold hG D side hn0 hu]
-    set es := outExt G D (outSorted D) side u
+    wr_set es := outExt G D (outSorted D) side u
     have hes_nd : es.Nodup := outExt_nodup hout hu
     have hes_mem : ∀ e, e ∈ es ↔ e < extM G D ∧ extSrc G D e = u :=
       outExt_mem_iff hout hG hn0 hu
@@ -389,9 +389,9 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
       | nil => simp
       | cons a t iht =>
         simp only [List.map_cons, List.sum_cons, List.length_cons, List.filter_cons]
-        cases extIsTree G D a <;> simp [iht] <;> omega
+        cases extIsTree G D a <;> simp [iht] <;> wr_omega
     rw [hsplit_sum]
-    set ts := es.filter (extIsTree G D)
+    wr_set ts := es.filter (extIsTree G D)
     have hts_nd : ts.Nodup := hes_nd.filter _
     -- Rewrite each child's `subExtWork` via IH
     have hih_map : (ts.map fun e => subExtWork G D side (extDst G D e)).sum =
@@ -405,7 +405,7 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
       have hdst_lt := (extEdge_props hG hn0 he_lt).2.1
       have hsucc := extTree_depth_succ hG hn0 he_lt he.2
       rw [he_src] at hsucc
-      exact ih (extDst G D e) hdst_lt (by omega)
+      exact ih (extDst G D e) hdst_lt (by wr_omega)
     rw [hih_map, Finset.sum_add_distrib]
     -- Partition vertices `{v < n | ExtAnc u v} = {u} ∪ ⋃_{e ∈ ts} {v < n | ExtAnc (extDst e) v}`
     have hV_eq : (Finset.range G.n).filter (fun v => ExtAnc G D u v) =
@@ -432,7 +432,7 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
       intro e ⟨⟨he_lt, he_src⟩, he_t⟩ _ hanc
       have hsucc := extTree_depth_succ hG hn0 he_lt he_t; rw [he_src] at hsucc
       have hd := extAnc_depth_le (D := D) hG hn0 hu hanc
-      omega
+      wr_omega
     have hV_disj : Set.PairwiseDisjoint (ts.toFinset : Set ℕ) fun e =>
         (Finset.range G.n).filter (fun v => ExtAnc G D (extDst G D e) v) := by
       intro e₁ he₁ e₂ he₂ hne
@@ -445,7 +445,7 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
         he₂.1.1 he₂.2 he₂.1.2 hv₁.2 hv₂.2)
     have hV_card : ((Finset.range G.n).filter (fun v => ExtAnc G D u v)).card =
         1 + ∑ e ∈ ts.toFinset, ((Finset.range G.n).filter (fun v => ExtAnc G D (extDst G D e) v)).card := by
-      rw [hV_eq, Finset.card_insert_of_notMem hu_not_bi, Finset.card_biUnion hV_disj]; omega
+      rw [hV_eq, Finset.card_insert_of_notMem hu_not_bi, Finset.card_biUnion hV_disj]; wr_omega
     -- Partition edges `{e' < extM | ExtAnc u (extSrc e')} = es ∪ ⋃_{e ∈ ts} {e' | ExtAnc (extDst e) (extSrc e')}`
     have hE_eq : (Finset.range (extM G D)).filter (fun e' => ExtAnc G D u (extSrc G D e')) =
         es.toFinset ∪ ts.toFinset.biUnion fun e =>
@@ -476,7 +476,7 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
       rw [he'.2] at hanc
       have hsucc := extTree_depth_succ hG hn0 he_lt he_t; rw [he_src] at hsucc
       have hd := extAnc_depth_le (D := D) hG hn0 hu hanc
-      omega
+      wr_omega
     have hE_disj : Set.PairwiseDisjoint (ts.toFinset : Set ℕ) fun e =>
         (Finset.range (extM G D)).filter (fun e' => ExtAnc G D (extDst G D e) (extSrc G D e')) := by
       intro e₁ he₁ e₂ he₂ hne
@@ -493,7 +493,7 @@ theorem subExtWork_eq_card (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → B
           ((Finset.range (extM G D)).filter (fun e' => ExtAnc G D (extDst G D e) (extSrc G D e'))).card := by
       rw [hE_eq, Finset.card_union_of_disjoint hE_disj0, List.toFinset_card_of_nodup hes_nd,
         Finset.card_biUnion hE_disj]
-    rw [hV_card, hE_card]; omega
+    rw [hV_card, hE_card]; wr_omega
 
 theorem subExtWork_primaryRoot_le (hG : G.IsSimple) (D : DfsForest G) (side : ℕ → Bool)
     (hn0 : 0 < G.n) :
@@ -509,12 +509,12 @@ theorem subExtWork_primaryRoot_le (hG : G.IsSimple) (D : DfsForest G) (side : �
     _ = extM G D := Finset.card_range _
   have hex := extraRoots_length_lt (D := D) hG hn0
   have hem : extM G D = G.m + (extraRoots G D).length := rfl
-  omega
+  wr_omega
 
 theorem length_edgeCells (E : List (ℕ × ℕ)) : (edgeCells E).length = 2 * E.length := by
   induction E with
   | nil => rfl
-  | cons a t ih => simp [edgeCells, ih]; omega
+  | cons a t ih => simp [edgeCells, ih]; wr_omega
 
 theorem length_extEnds (G : Graph) (D : DfsForest G) :
     (extEnds G D).length = extM G D := by
@@ -528,14 +528,14 @@ theorem edgeCells_extEnds_take_succ (G : Graph) (D : DfsForest G) {e : ℕ} (he 
     (edgeCells (extEnds G D)).take (2 * (e + 1)) =
       (edgeCells (extEnds G D)).take (2 * e) ++ [extSrc G D e, extDst G D e] := by
   have hlen : (extEnds G D).length = extM G D := length_extEnds G D
-  have hget : (extEnds G D)[e]'(by omega) = (extSrc G D e, extDst G D e) := by
+  have hget : (extEnds G D)[e]'(by wr_omega) = (extSrc G D e, extDst G D e) := by
     unfold extEnds Planarity.extSrc Planarity.extDst
     by_cases hlt : e < G.m
     · rw [List.getElem_append_left (by simp; exact hlt)]
       simp [hlt]
-    · rw [List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_map, List.length_range, List.getElem_map, hlt, ↓reduceIte]
-      rw [List.getD_eq_getElem _ _ (by unfold extM at he; omega)]
+      rw [List.getD_eq_getElem _ _ (by unfold extM at he; wr_omega)]
   have htake : ∀ (E : List (ℕ × ℕ)) (i : ℕ) (hi : i < E.length),
       (edgeCells E).take (2 * (i + 1)) = (edgeCells E).take (2 * i) ++ [(E[i]'hi).1, (E[i]'hi).2] := by
     intro E
@@ -548,14 +548,14 @@ theorem edgeCells_extEnds_take_succ (G : Graph) (D : DfsForest G) {e : ℕ} (he 
       | succ j =>
         simp only [edgeCells, List.flatMap_cons]
         rw [List.cons_append, List.cons_append, List.nil_append,
-          show 2 * (j + 1 + 1) = (2 * (j + 1) + 1) + 1 by omega,
-          show 2 * (j + 1) = (2 * j + 1) + 1 by omega]
+          show 2 * (j + 1 + 1) = (2 * (j + 1) + 1) + 1 by wr_omega,
+          show 2 * (j + 1) = (2 * j + 1) + 1 by wr_omega]
         simp only [List.take_succ_cons]
         have hrec := ih j (by simpa using hi)
-        simp only [edgeCells, show 2 * (j + 1) = 2 * j + 2 by omega] at hrec
+        simp only [edgeCells, show 2 * (j + 1) = 2 * j + 2 by wr_omega] at hrec
         simp only [List.getElem_cons_succ]
         rw [hrec]; rfl
-  simpa [hget] using htake (extEnds G D) e (by omega)
+  simpa [hget] using htake (extEnds G D) e (by wr_omega)
 
 theorem extIsOrig_getElem (G : Graph) (D : DfsForest G) {e : ℕ} (he : e < extM G D) :
     ((extIsOrig G D).map Bool.toNat)[e]'(by simp [extIsOrig, extM]; exact he) =
@@ -563,7 +563,7 @@ theorem extIsOrig_getElem (G : Graph) (D : DfsForest G) {e : ℕ} (he : e < extM
   simp only [List.getElem_map, extIsOrig]
   by_cases hlt : e < G.m
   · rw [List.getElem_append_left (by simp; exact hlt)]; simp [hlt]
-  · rw [List.getElem_append_right (by simp; omega)]; simp [hlt]
+  · rw [List.getElem_append_right (by simp; wr_omega)]; simp [hlt]
 
 /-- When `2 ≤ G.n`, `buildRotSystem` matches `rotAt`, `extEnds`, `extIsOrig`, and has
 `2 * extM G D` total darts across all vertices. -/
@@ -575,7 +575,7 @@ theorem buildRotSystem_fields (hG : G.IsSimple) (D : DfsForest G) (side : ℕ �
     R.rot.flatten = targets G.n (rotAt G D (outSorted D) side) ∧
     start (rotAt G D (outSorted D) side) G.n = 2 * extM G D := by
   have hout := outSorted_isOutSorted hG D
-  have hnot1 : ¬ G.n ≤ 1 := by omega
+  have hnot1 : ¬ G.n ≤ 1 := by wr_omega
   have hspec := buildRotSystem_spec hG hout hlr hunif
   have hV : (buildRotSystem G D (outSorted D) side).IsValid := hspec.2.1.1
   have hR_eq : buildRotSystem G D (outSorted D) side =
@@ -719,7 +719,7 @@ private theorem getD_set_ne' {l : List ℕ} {i j v : ℕ} (hne : j ≠ i) :
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp; exact hj), List.getD_eq_getElem _ _ hj,
       List.getElem_set_ne (Ne.symm hne)]
-  · rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-- Remaining tree-child `subExtWork` sum in `collectBackProc` from outgoing-edge index `r` onward. -/
 noncomputable def remCollectSub {G : Graph} (D : DfsForest G) (side : ℕ → Bool)
@@ -739,21 +739,21 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
   have hout := outSorted_isOutSorted hG D
   have hstart_n := start_outExt_n hG D side hn0
   have hem_lt : extM G D < G.n + G.m := by
-    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; omega
+    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; wr_omega
   have hlo_le_hi : start (outExt G D (outSorted D) side) u ≤ start (outExt G D (outSorted D) side) (u + 1) := by
-    rw [start_succ]; omega
+    rw [start_succ]; wr_omega
   have hhi_le_em : start (outExt G D (outSorted D) side) (u + 1) ≤ extM G D := by
-    rw [← hstart_n]; exact start_mono _ (by omega)
+    rw [← hstart_n]; exact start_mono _ (by wr_omega)
   have hbo_unfold := backOrder_unfold hout hG hn0 hu (side := side)
   have hwork_unfold := subExtWork_unfold hG D side hn0 hu
   sep_step -- lo := mem[outExtOff + u]
   sep_step -- hi := mem[outExtOff + u + 1]
   have hlo_eq : lo = start (outExt G D (outSorted D) side) u := by
-    rw [hlo]; exact outExtOffsets_getElem D side (by omega)
+    rw [hlo]; exact outExtOffsets_getElem D side (by wr_omega)
   have hhi_eq : hi = start (outExt G D (outSorted D) side) (u + 1) := by
-    rw [hhi]; exact outExtOffsets_getElem D side (by omega)
+    rw [hhi]; exact outExtOffsets_getElem D side (by wr_omega)
   rw [hlo_eq, hhi_eq]
-  set st0 : CollectState := ⟨act0, bseq0, bslot0, 0, 0, 0, 0⟩
+  wr_set st0 : CollectState := ⟨act0, bseq0, bslot0, 0, 0, 0, 0⟩
   have hfold0 :
       Assn.list outExtOff (outExtOffsets D side) * Assn.list outExtE oee *
       Assn.list extDstA ed * Assn.list extKind ek * Assn.list sideA (sideList G.m side) *
@@ -781,9 +781,9 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list extDstA ed * Assn.list extKind ek * Assn.list sideA (sideList G.m side) *
         Assn.list actChild st.act * Assn.list backSeq st.bseq * Assn.list backSlot st.bslot := rfl
     sep_apply hunf
-    set r := k - start (outExt G D (outSorted D) side) u
-    have hr_lt : r < (outExt G D (outSorted D) side u).length := by rw [start_succ] at hhi_1; omega
-    set ev := (outExt G D (outSorted D) side u)[r]'hr_lt
+    wr_set r := k - start (outExt G D (outSorted D) side) u
+    have hr_lt : r < (outExt G D (outSorted D) side u).length := by rw [start_succ] at hhi_1; wr_omega
+    wr_set ev := (outExt G D (outSorted D) side u)[r]'hr_lt
     have hev_mem : ev ∈ outExt G D (outSorted D) side u := List.getElem_mem hr_lt
     obtain ⟨hev_lt, hev_src⟩ := (outExt_mem_iff hout hG hn0 hu ev).mp hev_mem
     have hev_props := extEdge_props hG hn0 hev_lt
@@ -796,7 +796,7 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
         backPrefix D side u r ++
           (if extIsTree G D ev then backOrder G D (outSorted D) side (extDst G D ev) else [ev]) := by
       unfold backPrefix
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega,
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega,
         List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some, List.flatMap_append]
       simp [ev]
     have hbp_le_bo : (backPrefix D side u (r + 1)).length ≤ (backOrder G D (outSorted D) side u).length := by
@@ -806,29 +806,29 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
         (if extIsTree G D ev then (backOrder G D (outSorted D) side (extDst G D ev)).length else 1) ≤
         (backOrder G D (outSorted D) side u).length := by
       have h1 := hbp_step
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega] at h1
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega] at h1
       have hlen := congrArg List.length h1
       rw [List.length_append] at hlen
-      split_ifs at hlen ⊢ <;> (try simp at hlen) <;> omega
-    have hk_lt_em : k < extM G D := by omega
-    have hoee_k : oee[k]'(by omega) = ev := by
+      split_ifs at hlen ⊢ <;> (try simp at hlen) <;> wr_omega
+    have hk_lt_em : k < extM G D := by wr_omega
+    have hoee_k : oee[k]'(by wr_omega) = ev := by
       have h1 := congrArg (fun l => l[k]?) hoee_tk
-      rw [List.getElem?_take_of_lt hk_lt_em, List.getElem?_eq_getElem (by omega : k < oee.length),
+      rw [List.getElem?_take_of_lt hk_lt_em, List.getElem?_eq_getElem (by wr_omega : k < oee.length),
         List.getElem?_eq_getElem (by rw [length_outExtEdges hG D side hn0]; exact hk_lt_em),
         Option.some.injEq] at h1
       rw [h1]
-      simpa [show start (outExt G D (outSorted D) side) u + r = k by omega] using
+      simpa [show start (outExt G D (outSorted D) side) u + r = k by wr_omega] using
         outExtEdges_getElem hG D side hn0 hu hr_lt
-    have hed_ev : ed[ev]'(by omega) = Planarity.extDst G D ev := by
+    have hed_ev : ed[ev]'(by wr_omega) = Planarity.extDst G D ev := by
       have h1 := congrArg (fun l => l[ev]?) hed_tk
       rw [List.getElem?_take_of_lt hev_lt,
-        List.getElem?_eq_getElem (by omega : ev < ed.length),
+        List.getElem?_eq_getElem (by wr_omega : ev < ed.length),
         List.getElem?_eq_getElem (by rw [length_extDstList]; exact hev_lt), Option.some.injEq] at h1
       simpa [extDstList] using h1
-    have hek_ev : ek[ev]'(by omega) = if extIsTree G D ev then 1 else 2 := by
+    have hek_ev : ek[ev]'(by wr_omega) = if extIsTree G D ev then 1 else 2 := by
       have h1 := congrArg (fun l => l[ev]?) hek_tk
       rw [List.getElem?_take_of_lt hev_lt,
-        List.getElem?_eq_getElem (by omega : ev < ek.length),
+        List.getElem?_eq_getElem (by wr_omega : ev < ek.length),
         List.getElem?_eq_getElem (by rw [length_extKindList]; exact hev_lt), Option.some.injEq] at h1
       simpa [extKindList] using h1
     have hact_l := hinv.act_len; have hbseq_l := hinv.bseq_len; have hbslot_l := hinv.bslot_len
@@ -844,7 +844,7 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       have hsucc_d : extDepth G D (extDst G D ev) = extDepth G D u + 1 := by
         have := extTree_depth_succ hG hn0 hev_lt hev_t; rwa [hev_src] at this
       have hmeas_lt : G.n + 1 - extDepth G D (extDst G D ev) < N := by
-        have := extDepth_lt (D := D) hG hn0 hu; omega
+        have := extDepth_lt (D := D) hG hn0 hu; wr_omega
       have hact_child_ok : ActChildOk D (st.act.set u ev) (extDst G D ev) := by
         intro a ha hanc_av hne_av
         rcases Relation.ReflTransGen.cases_tail hanc_av with rfl | ⟨p_a, hanc_ap, hpar_pv⟩
@@ -856,7 +856,7 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
           subst p_a
           by_cases hau : a = u
           · subst hau
-            exact ⟨ev, hev_lt, hev_t, hev_src, Relation.ReflTransGen.refl, getD_set_eq' (by omega)⟩
+            exact ⟨ev, hev_lt, hev_t, hev_src, Relation.ReflTransGen.refl, getD_set_eq' (by wr_omega)⟩
           · obtain ⟨c, hc_lt, hc_t, hc_src, hc_anc, hc_act⟩ := hact_ok a ha hanc_ap hau
             have hnot_ua : ¬ ExtAnc G D u a := fun hua =>
               hau (extAnc_antisymm (D := D) hG hn0 ha hu hanc_ap hua)
@@ -867,22 +867,22 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       have hbp_le_child :
           bpos + (backPrefix D side u r).length +
             (backOrder G D (outSorted D) side (extDst G D ev)).length ≤ G.m := by
-        simp only [hev_t, ↓reduceIte] at hbp_le_bo'; omega
+        simp only [hev_t, ↓reduceIte] at hbp_le_bo'; wr_omega
       sep_step -- mem[actChild + u] := e
       have hact_set_l : (st.act.set u ev).length = G.n := by simp [hact_l]
       sep_step from ⟨G, D, side, oee, ed, ek, st.act.set u ev, st.bseq, st.bslot,
           extDst G D ev, bpos + (backPrefix D side u r).length⟩ -- bpos := self(...)
       have hbpos_next : bpos_1 = bpos + (backPrefix D side u (k + 1 - start (outExt G D (outSorted D) side) u)).length := by
-        rw [hbp_step]; simp only [hev_t, ↓reduceIte, List.length_append]; omega
+        rw [hbp_step]; simp only [hev_t, ↓reduceIte, List.length_append]; wr_omega
       subst bpos_1
-      set st' : CollectState := ⟨act', bseq', bslot', ev, extDst G D ev, st.c, st.s⟩
+      wr_set st' : CollectState := ⟨act', bseq', bslot', ev, extDst G D ev, st.c, st.s⟩
       have hfold' :
           Assn.list outExtOff (outExtOffsets D side) * Assn.list outExtE oee *
           Assn.list extDstA ed * Assn.list extKind ek * Assn.list sideA (sideList G.m side) *
           Assn.list actChild act' * Assn.list backSeq bseq' * Assn.list backSlot bslot' =
           collectMem outExtOff outExtE extDstA extKind sideA actChild backSeq backSlot D side oee ed ek st' := rfl
       have hnext_inv : CollectInv D side act0 bseq0 bslot0 u bpos (k + 1) st' := by
-        refine ⟨by omega, by omega, by assumption, ?_, by assumption, ?_, by assumption, ?_, ?_⟩
+        refine ⟨by wr_omega, by wr_omega, by assumption, ?_, by assumption, ?_, by assumption, ?_, ?_⟩
         · intro a ha hnot_ua
           have hnot_va : ¬ ExtAnc G D (extDst G D ev) a := fun hva =>
             hnot_ua (Relation.ReflTransGen.head ⟨ev, extTree_parent hG hn0 hev_lt hev_t, hev_src⟩ hva)
@@ -918,8 +918,8 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
           exact hinv.bslot_pres b hb hnot.1
       sep_apply hfold'
       sep_step -- skip
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega]
-      rw [hrem_step]; simp only [hev_t, ↓reduceIte]; omega
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega]
+      rw [hrem_step]; simp only [hev_t, ↓reduceIte]; wr_omega
     · -- Back edge: `extIsTree G D ev = false`, so `ev < G.m`, `D.isTree ev = false`, `extDst ev = D.edgeDst ev`
       have hev_f : extIsTree G D ev = false := by
         rw [hek_ev] at hcond; cases h : extIsTree G D ev <;> simp [h] at hcond ⊢
@@ -943,9 +943,9 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       have hside_ev : (sideList G.m side)[ev]'(by simp [sideList]; exact hev_m) = (side ev).toNat := by
         simp [sideList]
       have hslot_val : cv + cv + (1 - (side ev).toNat) = canonBackSlot G D side ev := by
-        unfold canonBackSlot; rw [hcv_eq]; omega
+        unfold canonBackSlot; rw [hcv_eq]; wr_omega
       have hpos_lt_m : bpos + (backPrefix D side u r).length < G.m := by
-        simp only [hev_f, Bool.false_eq_true, ↓reduceIte] at hbp_le_bo'; omega
+        simp only [hev_f, Bool.false_eq_true, ↓reduceIte] at hbp_le_bo'; wr_omega
       sep_step -- c := mem[actChild + v]
       rw [hact_v] at *; try subst c
       sep_step -- s := mem[side + e]
@@ -954,7 +954,7 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- mem[backSeq + bpos] := e
       sep_step -- bpos := bpos + 1
       subst bpos_1
-      set st' : CollectState :=
+      wr_set st' : CollectState :=
         ⟨st.act, st.bseq.set (bpos + (backPrefix D side u r).length) ev,
           st.bslot.set ev (cv + cv + (1 - (side ev).toNat)), ev, extDst G D ev, cv, (side ev).toNat⟩
       have hfold' :
@@ -965,19 +965,19 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
           Assn.list backSlot (st.bslot.set ev (cv + cv + (1 - (side ev).toNat))) =
           collectMem outExtOff outExtE extDstA extKind sideA actChild backSeq backSlot D side oee ed ek st' := rfl
       have hnext_inv : CollectInv D side act0 bseq0 bslot0 u bpos (k + 1) st' := by
-        refine ⟨by omega, by omega, hact_l, hinv.act_pres, by simp [st', hbseq_l], ?_,
+        refine ⟨by wr_omega, by wr_omega, hact_l, hinv.act_pres, by simp [st', hbseq_l], ?_,
           by simp [st', hbslot_l], ?_, ?_⟩
         · dsimp only [st']
           rw [hbp_step]; simp only [hev_f, Bool.false_eq_true, ↓reduceIte, List.length_append,
             List.length_singleton]
           rw [← Nat.add_assoc, ← List.append_assoc]
-          exact take_set_append_singleton (by omega) hinv.bseq_ok
+          exact take_set_append_singleton (by wr_omega) hinv.bseq_ok
         · intro b hb
           dsimp only [st']
           rw [hbp_step] at hb; simp only [hev_f, Bool.false_eq_true, ↓reduceIte, List.mem_append,
             List.mem_singleton] at hb
           by_cases hbe : b = ev
-          · subst hbe; rw [getD_set_eq' (by omega), hslot_val]
+          · subst hbe; rw [getD_set_eq' (by wr_omega), hslot_val]
           · rcases hb with hb_prev | rfl
             · rw [getD_set_ne' hbe]; exact hinv.bslot_ok b hb_prev
             · exact absurd rfl hbe
@@ -990,10 +990,10 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [show bpos + (backPrefix D side u r).length + 1 =
           bpos + (backPrefix D side u (k + 1 - start (outExt G D (outSorted D) side) u)).length by
         rw [hbp_step]; simp only [hev_f, Bool.false_eq_true, ↓reduceIte, List.length_append,
-          List.length_singleton]; omega]
+          List.length_singleton]; wr_omega]
       sep_step -- skip
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega]
-      rw [hrem_step]; simp only [hev_f, Bool.false_eq_true, ↓reduceIte]; omega
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega]
+      rw [hrem_step]; simp only [hev_f, Bool.false_eq_true, ↓reduceIte]; wr_omega
   · -- Post loop (`k = start (outExt ...) (u + 1)`): `backPrefix = backOrder u`!
     have hunf : collectMem outExtOff outExtE extDstA extKind sideA actChild backSeq backSlot D side oee ed ek st =
         Assn.list outExtOff (outExtOffsets D side) * Assn.list outExtE oee *
@@ -1018,13 +1018,13 @@ theorem collectBackProc_meets {w : ℕ} {p : Program} {f : ℕ}
       have h1 : ∀ l : List ℕ,
           (l.map fun e => 1 + if extIsTree G D e then subExtWork G D side (extDst G D e) else 0).sum =
           l.length + (l.map fun e => if extIsTree G D e then subExtWork G D side (extDst G D e) else 0).sum := by
-        intro l; induction l with | nil => simp | cons a t iht => simp [iht]; omega
-      rw [h1]; omega
+        intro l; induction l with | nil => simp | cons a t iht => simp [iht]; wr_omega
+      rw [h1]; wr_omega
     have hdeg_eq : start (outExt G D (outSorted D) side) (u + 1) -
         start (outExt G D (outSorted D) side) u = (outExt G D (outSorted D) side u).length := by
       rw [start_succ, Nat.add_sub_cancel_left]
     rw [Nat.sub_self, hwork_split]
-    push_cast; omega
+    push_cast; wr_omega
   · simp [backPrefix]
 
 /-! ## 3. `emitEdgeRot`, `emitVertexRot`, and `emitRotSystem` -/
@@ -1095,8 +1095,8 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
     with hG hn0 he_lt hek hek_tk hks_len hks_ok hrot_len hrpos_le hnmfit hw
   have hout := outSorted_isOutSorted hG D
   have hpr := primaryRoot_spec (D := D) hG hn0
-  set bo := backOrder G D (outSorted D) side (primaryRoot G D)
-  set K := 2 * extM G D
+  wr_set bo := backOrder G D (outSorted D) side (primaryRoot G D)
+  wr_set K := 2 * extM G D
   have hkeys : ∀ b ∈ bo.reverse, ks.getD b 0 < K := by
     intro b hb
     have hb' : b ∈ bo := List.mem_reverse.mp hb
@@ -1106,10 +1106,10 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
     simpa using (btargets_perm hkeys).length_eq
   have hbo_len : bo.length ≤ G.m := backOrder_length_le hG D side hn0 hpr.1
   have hem_lt : extM G D < G.n + G.m := by
-    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; omega
-  have hek_e : ek[e]'(by omega) = if extIsTree G D e then 1 else 2 := by
+    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; wr_omega
+  have hek_e : ek[e]'(by wr_omega) = if extIsTree G D e then 1 else 2 := by
     have h1 := congrArg (fun l => l[e]?) hek_tk
-    rw [List.getElem?_take_of_lt he_lt, List.getElem?_eq_getElem (by omega : e < ek.length),
+    rw [List.getElem?_take_of_lt he_lt, List.getElem?_eq_getElem (by wr_omega : e < ek.length),
       List.getElem?_eq_getElem (by rw [length_extKindList]; exact he_lt), Option.some.injEq] at h1
     simpa [extKindList] using h1
   sep_step -- if mem[extKind + e] == 1
@@ -1121,34 +1121,34 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
       unfold edgeRot; simp [he_t, outDart_eq]
     have hinR_eq := bucket_backOrder_eq_inR hG D side hn0 hks_ok he_lt he_t
     have hinL_eq := bucket_backOrder_eq_inL hG D side hn0 hks_ok he_lt he_t
-    set bR := bucket bo.reverse ks (2 * e)
-    set bL := bucket bo.reverse ks (2 * e + 1)
+    wr_set bR := bucket bo.reverse ks (2 * e)
+    wr_set bL := bucket bo.reverse ks (2 * e + 1)
     have hlen_R : (inR G D (outSorted D) side e).length = bR.length := by rw [← hinR_eq]; simp
     have hlen_L : (inL G D (outSorted D) side e).length = bL.length := by rw [← hinL_eq]; simp
     have hlen_er : (edgeRot G D (outSorted D) side e).length = bR.length + 1 + bL.length := by
-      rw [her_eq]; simp [hlen_R, hlen_L]; omega
+      rw [her_eq]; simp [hlen_R, hlen_L]; wr_omega
     have hoff_len : (boffsets bo.reverse ks K).length = K + 1 := length_offsets K _
-    have hloR_val : (boffsets bo.reverse ks K)[2 * e]'(by omega) = start (bucket bo.reverse ks) (2 * e) := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-    have hhiR_val : (boffsets bo.reverse ks K)[2 * e + 1]'(by omega) = start (bucket bo.reverse ks) (2 * e + 1) := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-    have hhiL_val : (boffsets bo.reverse ks K)[2 * e + 2]'(by omega) = start (bucket bo.reverse ks) (2 * e + 2) := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
+    have hloR_val : (boffsets bo.reverse ks K)[2 * e]'(by wr_omega) = start (bucket bo.reverse ks) (2 * e) := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+    have hhiR_val : (boffsets bo.reverse ks K)[2 * e + 1]'(by wr_omega) = start (bucket bo.reverse ks) (2 * e + 1) := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+    have hhiL_val : (boffsets bo.reverse ks K)[2 * e + 2]'(by wr_omega) = start (bucket bo.reverse ks) (2 * e + 2) := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
     have hsR_succ : start (bucket bo.reverse ks) (2 * e + 1) = start (bucket bo.reverse ks) (2 * e) + bR.length :=
       start_succ _ _
     have hsL_succ : start (bucket bo.reverse ks) (2 * e + 2) = start (bucket bo.reverse ks) (2 * e + 1) + bL.length :=
       start_succ _ _
     have hsL_le_bo : start (bucket bo.reverse ks) (2 * e + 2) ≤ bo.length := by
-      have h1 := start_mono (bucket bo.reverse ks) (show 2 * e + 2 ≤ K by omega)
+      have h1 := start_mono (bucket bo.reverse ks) (show 2 * e + 2 ≤ K by wr_omega)
       have h2 : start (bucket bo.reverse ks) K = bo.length := by rw [← length_targets, ← btargets, hbt_len]
-      omega
+      wr_omega
     sep_step -- loR := mem[inOff + e + e]
     have hloR_eq : loR = start (bucket bo.reverse ks) (2 * e) := by
-      rw [hloR]; simpa [show e + e = 2 * e by omega] using hloR_val
+      rw [hloR]; simpa [show e + e = 2 * e by wr_omega] using hloR_val
     subst hloR_eq
     sep_step -- hiR := mem[inOff + e + e + 1]
     have hhiR_eq : hiR = start (bucket bo.reverse ks) (2 * e + 1) := by
-      rw [hhiR]; simpa [show e + e + 1 = 2 * e + 1 by omega] using hhiR_val
+      rw [hhiR]; simpa [show e + e + 1 = 2 * e + 1 by wr_omega] using hhiR_val
     subst hhiR_eq
     -- Loop 1: emit `inR e`
     sep_for
@@ -1164,30 +1164,30 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
           [Assn.list extKind ek, Assn.list inOff (boffsets bo.reverse ks K),
             Assn.list inE (btargets bo.reverse ks K), Assn.list pRot q.1]⟩)
       with ⟨buf1, b1⟩
-    · set r := j - start (bucket bo.reverse ks) (2 * e)
-      have hr_lt : r < bR.length := by omega
+    · wr_set r := j - start (bucket bo.reverse ks) (2 * e)
+      have hr_lt : r < bR.length := by wr_omega
       have hb_lt_m : bR[r]'hr_lt < G.m := by
         have hmem_bR : bR[r]'hr_lt ∈ bo := List.mem_reverse.mp (List.mem_filter.mp (List.getElem_mem hr_lt)).1
         exact ((backOrder_spec hout hG hn0 _ _ hpr.1 rfl).2 _ |>.mp hmem_bR).1
-      have hb_get : (btargets bo.reverse ks K)[j]'(by rw [hbt_len]; omega) = bR[r]'hr_lt := by
-        rw [← List.getD_eq_getElem _ 0 (by rw [hbt_len]; omega),
-          ← List.getD_eq_getElem _ 0 hr_lt, show j = start (bucket bo.reverse ks) (2 * e) + r by omega]
-        exact targets_getD (by omega) hr_lt
+      have hb_get : (btargets bo.reverse ks K)[j]'(by rw [hbt_len]; wr_omega) = bR[r]'hr_lt := by
+        rw [← List.getD_eq_getElem _ 0 (by rw [hbt_len]; wr_omega),
+          ← List.getD_eq_getElem _ 0 hr_lt, show j = start (bucket bo.reverse ks) (2 * e) + r by wr_omega]
+        exact targets_getD (by wr_omega) hr_lt
       have hbuf1_tk : (buf1.set (rpos + r) (bR[r]'hr_lt + bR[r]'hr_lt + 1)).take (rpos + (j + 1 - start (bucket bo.reverse ks) (2 * e))) =
           rotBuf.take rpos ++ (bR.take (j + 1 - start (bucket bo.reverse ks) (2 * e))).map (fun b => 2 * b + 1) := by
-        rw [show j + 1 - start (bucket bo.reverse ks) (2 * e) = r + 1 by omega,
-          show rpos + (r + 1) = (rpos + r) + 1 by omega,
-          show bR[r]'hr_lt + bR[r]'hr_lt + 1 = 2 * bR[r]'hr_lt + 1 by omega]
+        rw [show j + 1 - start (bucket bo.reverse ks) (2 * e) = r + 1 by wr_omega,
+          show rpos + (r + 1) = (rpos + r) + 1 by wr_omega,
+          show bR[r]'hr_lt + bR[r]'hr_lt + 1 = 2 * bR[r]'hr_lt + 1 by wr_omega]
         conv_rhs =>
           rw [List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some,
             List.map_append, List.map_singleton, ← List.append_assoc]
-        exact take_set_append_singleton (by omega) hinv_3
+        exact take_set_append_singleton (by wr_omega) hinv_3
       sep_step -- b := mem[inE + j]
       rw [hb_get] at hb; subst b
       sep_step -- mem[pRot + rpos] := b + b + 1
       sep_step -- rpos := rpos + 1
     · -- Post Loop 1: emit `outDart e = 2 * e`
-      have hsubR : start (bucket bo.reverse ks) (2 * e + 1) - start (bucket bo.reverse ks) (2 * e) = bR.length := by omega
+      have hsubR : start (bucket bo.reverse ks) (2 * e + 1) - start (bucket bo.reverse ks) (2 * e) = bR.length := by wr_omega
       rw [hsubR] at hinv_3 ⊢
       rw [List.take_length] at hinv_3
       sep_step -- mem[pRot + rpos] := e + e
@@ -1195,17 +1195,17 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
       subst rpos_1
       sep_step -- loL := mem[inOff + e + e + 1]
       have hloL_eq : loL = start (bucket bo.reverse ks) (2 * e + 1) := by
-        rw [hloL]; simpa [show e + e + 1 = 2 * e + 1 by omega] using hhiR_val
+        rw [hloL]; simpa [show e + e + 1 = 2 * e + 1 by wr_omega] using hhiR_val
       subst hloL_eq
       sep_step -- hiL := mem[inOff + e + e + 2]
       have hhiL_eq : hiL = start (bucket bo.reverse ks) (2 * e + 2) := by
-        rw [hhiL]; simpa [show e + e + 2 = 2 * e + 2 by omega] using hhiL_val
+        rw [hhiL]; simpa [show e + e + 2 = 2 * e + 2 by wr_omega] using hhiL_val
       subst hhiL_eq
-      set bufM := buf1.set (rpos + bR.length) (e + e)
+      wr_set bufM := buf1.set (rpos + bR.length) (e + e)
       have hbufM_len : bufM.length = 2 * extM G D := by simp [bufM, hinv_2]
       have hbufM_tk : bufM.take (rpos + bR.length + 1) =
           rotBuf.take rpos ++ bR.map (fun b => 2 * b + 1) ++ [2 * e] := by
-        simpa [bufM, show e + e = 2 * e by omega] using take_set_append_singleton (by omega) hinv_3
+        simpa [bufM, show e + e = 2 * e by wr_omega] using take_set_append_singleton (by wr_omega) hinv_3
       -- Loop 2: emit `inL e`
       sep_for
         (fun j (q : List ℕ × ℕ) =>
@@ -1223,35 +1223,35 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
             [Assn.list extKind ek, Assn.list inOff (boffsets bo.reverse ks K),
               Assn.list inE (btargets bo.reverse ks K), Assn.list pRot q.1]⟩)
         with ⟨buf2, b2⟩
-      · set r := j - start (bucket bo.reverse ks) (2 * e + 1)
-        have hr_lt : r < bL.length := by omega
+      · wr_set r := j - start (bucket bo.reverse ks) (2 * e + 1)
+        have hr_lt : r < bL.length := by wr_omega
         have hb_lt_m : bL[r]'hr_lt < G.m := by
           have hmem_bL : bL[r]'hr_lt ∈ bo := List.mem_reverse.mp (List.mem_filter.mp (List.getElem_mem hr_lt)).1
           exact ((backOrder_spec hout hG hn0 _ _ hpr.1 rfl).2 _ |>.mp hmem_bL).1
-        have hb_get : (btargets bo.reverse ks K)[j]'(by rw [hbt_len]; omega) = bL[r]'hr_lt := by
-          rw [← List.getD_eq_getElem _ 0 (by rw [hbt_len]; omega),
-            ← List.getD_eq_getElem _ 0 hr_lt, show j = start (bucket bo.reverse ks) (2 * e + 1) + r by omega]
-          exact targets_getD (by omega) hr_lt
+        have hb_get : (btargets bo.reverse ks K)[j]'(by rw [hbt_len]; wr_omega) = bL[r]'hr_lt := by
+          rw [← List.getD_eq_getElem _ 0 (by rw [hbt_len]; wr_omega),
+            ← List.getD_eq_getElem _ 0 hr_lt, show j = start (bucket bo.reverse ks) (2 * e + 1) + r by wr_omega]
+          exact targets_getD (by wr_omega) hr_lt
         have hbuf2_tk : (buf2.set (rpos + bR.length + 1 + r) (bL[r]'hr_lt + bL[r]'hr_lt + 1)).take
               (rpos + bR.length + 1 + (j + 1 - start (bucket bo.reverse ks) (2 * e + 1))) =
             rotBuf.take rpos ++ bR.map (fun b => 2 * b + 1) ++ [2 * e] ++
               (bL.take (j + 1 - start (bucket bo.reverse ks) (2 * e + 1))).map (fun b => 2 * b + 1) := by
-          rw [show j + 1 - start (bucket bo.reverse ks) (2 * e + 1) = r + 1 by omega,
-            show rpos + bR.length + 1 + (r + 1) = (rpos + bR.length + 1 + r) + 1 by omega,
-            show bL[r]'hr_lt + bL[r]'hr_lt + 1 = 2 * bL[r]'hr_lt + 1 by omega]
+          rw [show j + 1 - start (bucket bo.reverse ks) (2 * e + 1) = r + 1 by wr_omega,
+            show rpos + bR.length + 1 + (r + 1) = (rpos + bR.length + 1 + r) + 1 by wr_omega,
+            show bL[r]'hr_lt + bL[r]'hr_lt + 1 = 2 * bL[r]'hr_lt + 1 by wr_omega]
           conv_rhs =>
             rw [List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some,
               List.map_append, List.map_singleton, ← List.append_assoc]
-          exact take_set_append_singleton (by omega) hinv_4_3
+          exact take_set_append_singleton (by wr_omega) hinv_4_3
         sep_step -- b := mem[inE + j]
         rw [hb_get] at hb; subst b
         sep_step -- mem[pRot + rpos] := b + b + 1
         sep_step -- rpos := rpos + 1
       · -- Post Loop 2: return `rpos`
-        have hsubL : start (bucket bo.reverse ks) (2 * e + 2) - start (bucket bo.reverse ks) (2 * e + 1) = bL.length := by omega
+        have hsubL : start (bucket bo.reverse ks) (2 * e + 2) - start (bucket bo.reverse ks) (2 * e + 1) = bL.length := by wr_omega
         rw [hsubL] at hinv_4_3 ⊢
         rw [List.take_length] at hinv_4_3
-        have hrpos_eq : rpos + bR.length + 1 + bL.length = rpos + (edgeRot G D (outSorted D) side e).length := by omega
+        have hrpos_eq : rpos + bR.length + 1 + bL.length = rpos + (edgeRot G D (outSorted D) side e).length := by wr_omega
         have htk_final : buf2.take (rpos + (edgeRot G D (outSorted D) side e).length) =
             rotBuf.take rpos ++ edgeRot G D (outSorted D) side e := by
           rw [← hrpos_eq, hinv_4_3, her_eq, hinR_eq, hinL_eq]
@@ -1266,11 +1266,11 @@ theorem emitEdgeRot_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlen_er : (edgeRot G D (outSorted D) side e).length = 1 := by rw [her_eq]; rfl
     have htk_final : (rotBuf.set rpos (e + e)).take (rpos + (edgeRot G D (outSorted D) side e).length) =
         rotBuf.take rpos ++ edgeRot G D (outSorted D) side e := by
-      rw [hlen_er, her_eq, show e + e = 2 * e by omega]
-      exact take_set_append_singleton (by omega) rfl
+      rw [hlen_er, her_eq, show e + e = 2 * e by wr_omega]
+      exact take_set_append_singleton (by wr_omega) rfl
     sep_step -- mem[pRot + rpos] := e + e
     sep_step -- rpos := rpos + 1
-    rw [show rpos + 1 = rpos + (edgeRot G D (outSorted D) side e).length by omega]
+    rw [show rpos + 1 = rpos + (edgeRot G D (outSorted D) side e).length by wr_omega]
     sep_run
 
 /-- Helper: emits `(outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)`
@@ -1329,7 +1329,7 @@ noncomputable def emitVertRemLen {G : Graph} (D : DfsForest G) (side : ℕ → B
 
 private theorem edgeRot_length_pos {G : Graph} (D : DfsForest G) (side : ℕ → Bool) (e : ℕ) :
     1 ≤ (edgeRot G D (outSorted D) side e).length := by
-  unfold edgeRot; split_ifs <;> simp <;> omega
+  unfold edgeRot; split_ifs <;> simp <;> wr_omega
 
 private theorem emitVertRemLen_ge_drop {G : Graph} (D : DfsForest G) (side : ℕ → Bool)
     (u r : ℕ) :
@@ -1340,7 +1340,7 @@ private theorem emitVertRemLen_ge_drop {G : Graph} (D : DfsForest G) (side : ℕ
   | nil => simp
   | cons a t ih =>
     simp only [List.length_cons, List.flatMap_cons, List.length_append]
-    have := edgeRot_length_pos D side a; omega
+    have := edgeRot_length_pos D side a; wr_omega
 
 set_option maxHeartbeats 900000 in
 theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
@@ -1355,17 +1355,17 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
   have hout := outSorted_isOutSorted hG D
   have hstart_n := start_outExt_n hG D side hn0
   have hem_lt : extM G D < G.n + G.m := by
-    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; omega
+    have := extraRoots_length_lt (D := D) hG hn0; unfold extM; wr_omega
   have hlo_le_hi : start (outExt G D (outSorted D) side) u ≤ start (outExt G D (outSorted D) side) (u + 1) := by
-    rw [start_succ]; omega
+    rw [start_succ]; wr_omega
   have hhi_le_em : start (outExt G D (outSorted D) side) (u + 1) ≤ extM G D := by
-    rw [← hstart_n]; exact start_mono _ (by omega)
+    rw [← hstart_n]; exact start_mono _ (by wr_omega)
   sep_step -- lo := mem[outExtOff + u]
   sep_step -- hi := mem[outExtOff + u + 1]
   have hlo_eq : lo = start (outExt G D (outSorted D) side) u := by
-    rw [hlo]; exact outExtOffsets_getElem D side (by omega)
+    rw [hlo]; exact outExtOffsets_getElem D side (by wr_omega)
   have hhi_eq : hi = start (outExt G D (outSorted D) side) (u + 1) := by
-    rw [hhi]; exact outExtOffsets_getElem D side (by omega)
+    rw [hhi]; exact outExtOffsets_getElem D side (by wr_omega)
   rw [hlo_eq, hhi_eq]
   sep_for
     (fun k (q : List ℕ × ℕ) =>
@@ -1383,9 +1383,9 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
           Assn.list inE (btargets (backOrder G D (outSorted D) side (primaryRoot G D)).reverse ks (2 * extM G D)),
           Assn.list pRot q.1]⟩)
     with ⟨bufc, ec⟩
-  · set r := k - start (outExt G D (outSorted D) side) u
-    have hr_lt : r < (outExt G D (outSorted D) side u).length := by rw [start_succ] at hhi_1; omega
-    set ev := (outExt G D (outSorted D) side u)[r]'hr_lt
+  · wr_set r := k - start (outExt G D (outSorted D) side) u
+    have hr_lt : r < (outExt G D (outSorted D) side u).length := by rw [start_succ] at hhi_1; wr_omega
+    wr_set ev := (outExt G D (outSorted D) side u)[r]'hr_lt
     have hev_mem : ev ∈ outExt G D (outSorted D) side u := List.getElem_mem hr_lt
     obtain ⟨hev_lt, _⟩ := (outExt_mem_iff hout hG hn0 hu ev).mp hev_mem
     have hseg_step :
@@ -1393,7 +1393,7 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
           (edgeRot G D (outSorted D) side) =
         ((outExt G D (outSorted D) side u).take r).flatMap (edgeRot G D (outSorted D) side) ++
           edgeRot G D (outSorted D) side ev := by
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega,
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega,
         List.take_add_one, List.getElem?_eq_getElem hr_lt, Option.toList_some, List.flatMap_append]
       simp [ev]
     have hrem_step : emitVertRemLen D side u r =
@@ -1408,16 +1408,16 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
           ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length :=
         ((List.take_sublist _ _).flatMap _).length_le
       have h2 := hseg_step
-      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega] at h2
-      have h3 := congrArg List.length h2; rw [List.length_append] at h3; omega
-    have hk_lt_em : k < extM G D := by omega
-    have hoee_k : oee[k]'(by omega) = ev := by
+      rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega] at h2
+      have h3 := congrArg List.length h2; rw [List.length_append] at h3; wr_omega
+    have hk_lt_em : k < extM G D := by wr_omega
+    have hoee_k : oee[k]'(by wr_omega) = ev := by
       have h1 := congrArg (fun l => l[k]?) hoee_tk
-      rw [List.getElem?_take_of_lt hk_lt_em, List.getElem?_eq_getElem (by omega : k < oee.length),
+      rw [List.getElem?_take_of_lt hk_lt_em, List.getElem?_eq_getElem (by wr_omega : k < oee.length),
         List.getElem?_eq_getElem (by rw [length_outExtEdges hG D side hn0]; exact hk_lt_em),
         Option.some.injEq] at h1
       rw [h1]
-      simpa [show start (outExt G D (outSorted D) side) u + r = k by omega] using
+      simpa [show start (outExt G D (outSorted D) side) u + r = k by wr_omega] using
         outExtEdges_getElem hG D side hn0 hu hr_lt
     sep_step -- e := mem[outExtE + k]
     rw [hoee_k]
@@ -1426,7 +1426,7 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
     have hrpos_next : rpos_1 = rpos +
         (((outExt G D (outSorted D) side u).take (k + 1 - start (outExt G D (outSorted D) side) u)).flatMap
           (edgeRot G D (outSorted D) side)).length := by
-      rw [hseg_step, List.length_append]; omega
+      rw [hseg_step, List.length_append]; wr_omega
     subst rpos_1
     have hbuf_tk_next : rotBuf'.take (rpos +
         (((outExt G D (outSorted D) side u).take (k + 1 - start (outExt G D (outSorted D) side) u)).flatMap
@@ -1443,8 +1443,8 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
             edgeRot G D (outSorted D) side ev := by assumption
       rw [htk, hinv_3]
     sep_step -- skip
-    rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by omega, hrem_step]
-    have := edgeRot_length_pos D side ev; omega
+    rw [show k + 1 - start (outExt G D (outSorted D) side) u = r + 1 by wr_omega, hrem_step]
+    have := edgeRot_length_pos D side ev; wr_omega
   · -- Post loop
     have hsub : start (outExt G D (outSorted D) side) (u + 1) - start (outExt G D (outSorted D) side) u =
         (outExt G D (outSorted D) side u).length := by rw [start_succ, Nat.add_sub_cancel_left]
@@ -1458,7 +1458,7 @@ theorem emitVertexEdges_meets {w : ℕ} {p : Program} {f emitEdgeP : ℕ}
     have hrem0 : emitVertRemLen D side u 0 =
         ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length := by
       simp [emitVertRemLen]
-    rw [Nat.sub_self, hrem0]; push_cast; omega
+    rw [Nat.sub_self, hrem0]; push_cast; wr_omega
 
 /-- Emits `rotAt G D (outSorted D) side u` at `pRot[rpos ..]` and returns the updated `rpos`. -/
 wram_def emitVertexRot (emitEdgesP : ℕ)
@@ -1524,7 +1524,7 @@ theorem emitVertexRot_meets {w : ℕ} {p : Program} {f emitEdgesP : ℕ}
     simpa [extParentEdgeList] using hp_1
   sep_step -- if p < extM
   · cases hpe_u : extParentEdge G D u with
-    | none => rw [hpe_u] at hp_eq; simp at hp_eq; omega
+    | none => rw [hpe_u] at hp_eq; simp at hp_eq; wr_omega
     | some pe_u =>
       rw [hpe_u] at hp_eq hpar_spec; simp only [Option.getD_some] at hp_eq
       have hrot_eq : rotAt G D (outSorted D) side u =
@@ -1532,11 +1532,16 @@ theorem emitVertexRot_meets {w : ℕ} {p : Program} {f emitEdgesP : ℕ}
         unfold rotAt; simp [hpe_u, inDart_eq]
       have hrot_l : (rotAt G D (outSorted D) side u).length =
           1 + ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length := by
-        rw [hrot_eq]; simp; omega
+        rw [hrot_eq]; simp; wr_omega
+      -- incremented rotation position fits in a word
+      have hrpos1 : rpos + 1 < 2 ^ w := by
+        have hex := extraRoots_length_lt (D := D) hG hn0
+        have hem : extM G D = G.m + (extraRoots G D).length := rfl
+        wr_omega
       sep_step -- mem[pRot + rpos] := p + p + 1
       sep_step -- rpos := rpos + 1
       sep_step from ⟨G, D, side, oee, ek, ks, rotBuf.set rpos (p_1 + p_1 + 1), u, rpos + 1⟩
-      have hres_eq : rpos_1 = rpos + (rotAt G D (outSorted D) side u).length := by omega
+      have hres_eq : rpos_1 = rpos + (rotAt G D (outSorted D) side u).length := by wr_omega
       have htk_end : rotBuf'.take (rpos + (rotAt G D (outSorted D) side u).length) =
           rotBuf.take rpos ++ rotAt G D (outSorted D) side u := by
         have h1 : rotBuf'.take (rpos + 1 + ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length) =
@@ -1544,16 +1549,16 @@ theorem emitVertexRot_meets {w : ℕ} {p : Program} {f emitEdgesP : ℕ}
               (outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side) := by
           assumption
         have h2 : (rotBuf.set rpos (p_1 + p_1 + 1)).take (rpos + 1) = rotBuf.take rpos ++ [2 * pe_u + 1] := by
-          rw [show p_1 + p_1 + 1 = 2 * pe_u + 1 by omega]
-          exact take_set_append_singleton (by omega) rfl
+          rw [show p_1 + p_1 + 1 = 2 * pe_u + 1 by wr_omega]
+          exact take_set_append_singleton (by wr_omega) rfl
         rw [hrot_l, show rpos + (1 + ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length) =
-            rpos + 1 + ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length by omega,
+            rpos + 1 + ((outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side)).length by wr_omega,
           h1, h2, hrot_eq, List.append_assoc]
       rw [hres_eq]
       sep_run
   · cases hpe_u : extParentEdge G D u with
     | some pe_u =>
-      rw [hpe_u] at hp_eq hpar_spec; simp only [Option.getD_some] at hp_eq; omega
+      rw [hpe_u] at hp_eq hpar_spec; simp only [Option.getD_some] at hp_eq; wr_omega
     | none =>
       have hrot_eq : rotAt G D (outSorted D) side u =
           (outExt G D (outSorted D) side u).flatMap (edgeRot G D (outSorted D) side) := by
@@ -1657,20 +1662,20 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
     Meets w p f ((emitRotSystemSpec w).withCost fun x _ => 650 * x.1.n + 500 * x.1.m + 250) := by
   sep_enter ⟨G, D, side, oee, es, ed, ek, ks⟩
     with hG hn hlr hunif hoee hoee_tk hes hes_tk hed hed_tk hek hek_tk hks_len hks_ok hhfit hw
-  have hn0 : 0 < G.n := by omega
+  have hn0 : 0 < G.n := by wr_omega
   have hex_lt := extraRoots_length_lt (D := D) hG hn0
-  have hem_lt : extM G D < G.n + G.m := by unfold extM; omega
+  have hem_lt : extM G D < G.n + G.m := by unfold extM; wr_omega
   have hfields := buildRotSystem_fields hG D side hn hlr hunif
   obtain ⟨hRn, hRm, hRends, hRorig, hRoff, hRflat, hRstart⟩ := hfields
   -- Carve `Assn.free h (7 * (G.n + G.m + 2))` into the 5 regions + unused tail
-  set em := extM G D
-  set pEndsA := h + 6
-  set pOrigA := pEndsA + 2 * em
-  set pOffA := pOrigA + em
-  set pRotA := pOffA + (G.n + 1)
-  set remSz := 7 * (G.n + G.m + 2) - (6 + 2 * em + em + (G.n + 1) + 2 * em)
+  wr_set em := extM G D
+  wr_set pEndsA := h + 6
+  wr_set pOrigA := pEndsA + 2 * em
+  wr_set pOffA := pOrigA + em
+  wr_set pRotA := pOffA + (G.n + 1)
+  wr_set remSz := 7 * (G.n + G.m + 2) - (6 + 2 * em + em + (G.n + 1) + 2 * em)
   have hsz_eq : 7 * (G.n + G.m + 2) = 6 + (2 * em + (em + ((G.n + 1) + (2 * em + remSz)))) := by
-    omega
+    wr_omega
   have hsplit_free :
       Assn.free h (7 * (G.n + G.m + 2)) =
       Assn.list h (List.replicate 6 0) *
@@ -1687,8 +1692,8 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
   sep_step -- pOrig := pEnds + extM + extM
   sep_step -- pOff := pOrig + extM
   sep_step -- pRot := pOff + n + 1
-  have hpOrig_eq : pOrig = pOrigA := by simp only [pOrigA, pEndsA]; omega
-  have hpRot_eq : pRot = pRotA := by simp only [pRotA, pOffA]; omega
+  have hpOrig_eq : pOrig = pOrigA := by simp only [pOrigA, pEndsA]; wr_omega
+  have hpRot_eq : pRot = pRotA := by simp only [pRotA, pOffA]; wr_omega
   rw [hpOrig_eq, hpRot_eq] at *
   change _ at *
   rw [show pOrigA + em = pOffA from rfl] at *
@@ -1719,39 +1724,39 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
           Assn.list pOffA (List.replicate (G.n + 1) 0),
           Assn.list pRotA (List.replicate (2 * em) 0),
           Assn.free (pRotA + 2 * em) remSz]⟩)
-  · have hes_e : es[e]'(by omega) = Planarity.extSrc G D e := by
+  · have hes_e : es[e]'(by wr_omega) = Planarity.extSrc G D e := by
       have h1 := congrArg (fun l => l[e]?) hes_tk
-      rw [List.getElem?_take_of_lt hhi, List.getElem?_eq_getElem (by omega : e < es.length),
+      rw [List.getElem?_take_of_lt hhi, List.getElem?_eq_getElem (by wr_omega : e < es.length),
         List.getElem?_eq_getElem (by rw [length_extSrcList]; exact hhi), Option.some.injEq] at h1
       simpa [extSrcList] using h1
-    have hed_e : ed[e]'(by omega) = Planarity.extDst G D e := by
+    have hed_e : ed[e]'(by wr_omega) = Planarity.extDst G D e := by
       have h1 := congrArg (fun l => l[e]?) hed_tk
-      rw [List.getElem?_take_of_lt hhi, List.getElem?_eq_getElem (by omega : e < ed.length),
+      rw [List.getElem?_take_of_lt hhi, List.getElem?_eq_getElem (by wr_omega : e < ed.length),
         List.getElem?_eq_getElem (by rw [length_extDstList]; exact hhi), Option.some.injEq] at h1
       simpa [extDstList] using h1
     have hlen_po : (((extIsOrig G D).map Bool.toNat).take e ++ (List.replicate em 0).drop e).length = em := by
-      simp [hlen_eo]; omega
+      simp [hlen_eo]; wr_omega
     have hlen_pe : ((edgeCells (extEnds G D)).take (2 * e) ++ (List.replicate (2 * em) 0).drop (2 * e)).length = 2 * em := by
-      simp [hlen_ec]; omega
+      simp [hlen_ec]; wr_omega
     have hec_step :
         (((edgeCells (extEnds G D)).take (2 * e) ++ (List.replicate (2 * em) 0).drop (2 * e)).set
-          (e + e) (es[e]'(by omega))).set (e + e + 1) (ed[e]'(by omega)) =
+          (e + e) (es[e]'(by wr_omega))).set (e + e + 1) (ed[e]'(by wr_omega)) =
         (edgeCells (extEnds G D)).take (2 * (e + 1)) ++ (List.replicate (2 * em) 0).drop (2 * (e + 1)) := by
       rw [hes_e, hed_e]
       have h1 : (edgeCells (extEnds G D)).take (2 * e) ++ (List.replicate (2 * em) 0).drop (2 * e) =
           (edgeCells (extEnds G D)).take (2 * e) ++ [0, 0] ++ (List.replicate (2 * em) 0).drop (2 * (e + 1)) := by
         rw [List.append_assoc]; congr 1
         rw [List.drop_replicate, List.drop_replicate,
-          show 2 * em - 2 * e = 2 + (2 * em - 2 * (e + 1)) by omega, List.replicate_add]
+          show 2 * em - 2 * e = 2 + (2 * em - 2 * (e + 1)) by wr_omega, List.replicate_add]
         rfl
-      rw [h1, show e + e = 2 * e by omega]
+      rw [h1, show e + e = 2 * e by wr_omega]
       have htk_l : ((edgeCells (extEnds G D)).take (2 * e)).length = 2 * e := by
-        rw [List.length_take, hlen_ec]; omega
-      rw [List.append_assoc, List.set_append_right _ _ (by omega),
-        show 2 * e - ((edgeCells (extEnds G D)).take (2 * e)).length = 0 by omega]
+        rw [List.length_take, hlen_ec]; wr_omega
+      rw [List.append_assoc, List.set_append_right _ _ (by wr_omega),
+        show 2 * e - ((edgeCells (extEnds G D)).take (2 * e)).length = 0 by wr_omega]
       simp only [List.cons_append, List.nil_append, List.set_cons_zero]
-      rw [List.set_append_right _ _ (by omega),
-        show 2 * e + 1 - ((edgeCells (extEnds G D)).take (2 * e)).length = 1 by omega]
+      rw [List.set_append_right _ _ (by wr_omega),
+        show 2 * e + 1 - ((edgeCells (extEnds G D)).take (2 * e)).length = 1 by wr_omega]
       simp only [List.set_cons_succ, List.set_cons_zero]
       rw [edgeCells_extEnds_take_succ G D hhi, List.append_assoc]
       rfl
@@ -1763,7 +1768,7 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
       rw [extIsOrig_getElem G D hhi]; exact hv.symm
     sep_run
     · exact heo_step 1 (by simp [hcond])
-    · exact heo_step 0 (by simp [show ¬ e < G.m by omega])
+    · exact heo_step 0 (by simp [show ¬ e < G.m by wr_omega])
   · -- Post Loop 1: `pEnds = edgeCells (extEnds G D)`, `pOrig = (extIsOrig G D).map Bool.toNat`
     have hec_full : (edgeCells (extEnds G D)).take (2 * em) ++ (List.replicate (2 * em) 0).drop (2 * em) =
         edgeCells (extEnds G D) := by
@@ -1775,7 +1780,7 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
         List.append_nil]
     rw [hec_full, heo_full]
     sep_step -- rpos := 0
-    set lst0 : EmitRotLoopState := ⟨List.replicate (G.n + 1) 0, List.replicate (2 * em) 0⟩
+    wr_set lst0 : EmitRotLoopState := ⟨List.replicate (G.n + 1) 0, List.replicate (2 * em) 0⟩
     have hlst0_1 : lst0.offBuf.length = G.n + 1 := by simp [lst0]
     have hlst0_2 : lst0.rotBuf.length = 2 * em := by simp [lst0]
     have hfold_l0 :
@@ -1824,12 +1829,12 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
           start (rotAt G D (outSorted D) side) u + (rotAt G D (outSorted D) side u).length :=
         start_succ _ _
       have hsu_le : start (rotAt G D (outSorted D) side) (u + 1) ≤ 2 * em := by
-        rw [← hRstart]; exact start_mono _ (by omega)
+        rw [← hRstart]; exact start_mono _ (by wr_omega)
       sep_step -- mem[pOff + u] := rpos
       sep_step from ⟨G, D, side, oee, ek, ks, lst.rotBuf, u, start (rotAt G D (outSorted D) side) u⟩
-      have hrpos_eq : rpos = start (rotAt G D (outSorted D) side) (u + 1) := by omega
+      have hrpos_eq : rpos = start (rotAt G D (outSorted D) side) (u + 1) := by wr_omega
       subst rpos
-      set lst' : EmitRotLoopState := ⟨lst.offBuf.set u (start (rotAt G D (outSorted D) side) u), rotBuf'⟩
+      wr_set lst' : EmitRotLoopState := ⟨lst.offBuf.set u (start (rotAt G D (outSorted D) side) u), rotBuf'⟩
       have hfold' :
           Assn.list extPe (extParentEdgeList D) *
           Assn.list extSrc es * Assn.list extDst ed * Assn.list extKind ek *
@@ -1846,9 +1851,9 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
       have hoff_len' : lst'.offBuf.length = G.n + 1 := by simp [lst', hinv_1_1]
       have hoff_tk' : lst'.offBuf.take (u + 1) = (offsets G.n (rotAt G D (outSorted D) side)).take (u + 1) := by
         dsimp only [lst']
-        rw [take_set_append_singleton (by omega) hinv_1_3, List.take_add_one,
-          List.getElem?_eq_getElem (by rw [length_offsets]; omega), Option.toList_some]
-        rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD _ (by omega)]
+        rw [take_set_append_singleton (by wr_omega) hinv_1_3, List.take_add_one,
+          List.getElem?_eq_getElem (by rw [length_offsets]; wr_omega), Option.toList_some]
+        rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD _ (by wr_omega)]
       have hrot_tk' : lst'.rotBuf.take (start (rotAt G D (outSorted D) side) (u + 1)) =
           targets (u + 1) (rotAt G D (outSorted D) side) := by
         dsimp only [lst']
@@ -1876,14 +1881,14 @@ theorem emitRotSystem_meets {w : ℕ} {p : Program} {f emitVertP : ℕ}
       sep_step -- mem[pOff + n] := rpos
       have hoff_full : lst.offBuf.set G.n (2 * em) = (buildRotSystem G D (outSorted D) side).rotOffsets := by
         rw [hRoff]
-        have htk := take_set_append_singleton (by omega) hinv_1_3 (x := 2 * em)
+        have htk := take_set_append_singleton (by wr_omega) hinv_1_3 (x := 2 * em)
         have hlen_l : (lst.offBuf.set G.n (2 * em)).length = G.n + 1 := by simp [hinv_1_1]
         rw [← hlen_l, List.take_length] at htk
         rw [htk]
         conv_rhs => rw [← List.take_length (l := offsets G.n (rotAt G D (outSorted D) side))]
         rw [length_offsets, List.take_add_one,
-          List.getElem?_eq_getElem (by rw [length_offsets]; omega), Option.toList_some,
-          ← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD _ le_rfl, hRstart]
+          List.getElem?_eq_getElem (by rw [length_offsets]; wr_omega), Option.toList_some,
+          ← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD _ le_rfl, hRstart]
       have hrot_full : lst.rotBuf = (buildRotSystem G D (outSorted D) side).rot.flatten := by
         rw [hRflat, ← hinv_1_4, ← hinv_1_2, List.take_length]
       rw [hoff_full, hrot_full]
@@ -1961,15 +1966,15 @@ theorem embedPrepProc_meets {w : ℕ} {p : Program} {f compWitP buildExtP buildO
       400 * x.1.m + 630 * x.1.n + 200)) :
     Meets w p f ((embedPrepSpec w).withCost fun x _ => 960 * x.1.n + 660 * x.1.m + 600) := by
   sep_enter ⟨G, D, side⟩ with hG hn hlr hnmfit hw
-  have hn0 : 0 < G.n := by omega
+  have hn0 : 0 < G.n := by wr_omega
   have hcons := primaryRoot_cons (D := D) hG hn0
   sep_step from ⟨G, D, List.replicate G.m 0, List.replicate G.m 0⟩
   sep_step from ⟨G, D, List.replicate G.n 0, List.replicate G.n 0,
       List.replicate (G.n + G.m) 0, List.replicate (G.n + G.m) 0, List.replicate (G.n + G.m) 0⟩
-  have hr0_val : r1[0]'(by omega) = primaryRoot G D := by
+  have hr0_val : r1[0]'(by wr_omega) = primaryRoot G D := by
     have h1 := congrArg (fun l => l[0]?) ‹r1.take (dfsRoots G D).length = dfsRoots G D›
     have hpos : 0 < (dfsRoots G D).length := by rw [hcons]; simp
-    rw [List.getElem?_take_of_lt hpos, List.getElem?_eq_getElem (by omega : 0 < r1.length)] at h1
+    rw [List.getElem?_take_of_lt hpos, List.getElem?_eq_getElem (by wr_omega : 0 < r1.length)] at h1
     simp [hcons] at h1; exact h1
   sep_step -- r0 := mem[roots]
   rw [hr0_val] at *
@@ -2045,18 +2050,18 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
     Meets w p f ((embedFinishSpec w).withCost fun x _ => 1300 * x.1.n + 1100 * x.1.m + 600) := by
   sep_enter ⟨G, D, side, r1, es1, ed1, ek1, oee⟩
     with hG hn hlr hunif hr1 hr1_tk hes1 hes1_tk hed1 hed1_tk hek1 hek1_tk hoee hoee_tk hhfit hw
-  have hn0 : 0 < G.n := by omega
+  have hn0 : 0 < G.n := by wr_omega
   have hout := outSorted_isOutSorted hG D
   have hcons := primaryRoot_cons (D := D) hG hn0
   have hpr := primaryRoot_spec (D := D) hG hn0
   have hex_lt := extraRoots_length_lt (D := D) hG hn0
-  have hem_lt : extM G D < G.n + G.m := by unfold extM; omega
+  have hem_lt : extM G D < G.n + G.m := by unfold extM; wr_omega
   have hwork_le := subExtWork_primaryRoot_le hG D side hn0
   have hbo_le := backOrder_length_le hG D side hn0 hpr.1
-  have hr0_val : r1[0]'(by omega) = primaryRoot G D := by
+  have hr0_val : r1[0]'(by wr_omega) = primaryRoot G D := by
     have h1 := congrArg (fun l => l[0]?) hr1_tk
     have hpos : 0 < (dfsRoots G D).length := by rw [hcons]; simp
-    rw [List.getElem?_take_of_lt hpos, List.getElem?_eq_getElem (by omega : 0 < r1.length)] at h1
+    rw [List.getElem?_take_of_lt hpos, List.getElem?_eq_getElem (by wr_omega : 0 < r1.length)] at h1
     simp [hcons] at h1; exact h1
   sep_step -- r0 := mem[roots]
   rw [hr0_val] at *
@@ -2079,11 +2084,11 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
       simp only [hrt, ↓reduceIte]
       have hps := D.parentEdge_spec (primaryRoot G D) hpr.1
       rw [hpr.2.1] at hps; exact hps
-    exact hne (hd.2.2 (by omega))
+    exact hne (hd.2.2 (by wr_omega))
   sep_step from ⟨G, D, side, oee, ed1, ek1, List.replicate G.n 0, List.replicate G.m 0,
       List.replicate G.m 0, primaryRoot G D, 0⟩
-  set bo := backOrder G D (outSorted D) side (primaryRoot G D)
-  have hnb_eq : numBack = bo.length := by omega
+  wr_set bo := backOrder G D (outSorted D) side (primaryRoot G D)
+  have hnb_eq : numBack = bo.length := by wr_omega
   subst numBack
   have hbseq_tk : bseq'.take bo.length = bo := by
     have h1 : bseq'.take (0 + bo.length) = (List.replicate G.m 0).take 0 ++ bo := by assumption
@@ -2098,7 +2103,7 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
         (List.replicate (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) 0) := by
     conv_lhs =>
       rw [show 2 * (G.n + G.m) + 1 = (2 * Planarity.extM G D + 1) +
-        (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) by omega]
+        (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) by wr_omega]
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
   have hsplit_inPos : Assn.list inPos (List.replicate (2 * (G.n + G.m) + 1) 0) =
       Assn.list inPos (List.replicate (2 * Planarity.extM G D + 1) 0) *
@@ -2106,12 +2111,12 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
         (List.replicate (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) 0) := by
     conv_lhs =>
       rw [show 2 * (G.n + G.m) + 1 = (2 * Planarity.extM G D + 1) +
-        (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) by omega]
+        (2 * (G.n + G.m) + 1 - (2 * Planarity.extM G D + 1)) by wr_omega]
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
   have hsplit_inE : Assn.list inE (List.replicate G.m 0) =
       Assn.list inE (List.replicate bo.length 0) *
       Assn.list (inE + bo.length) (List.replicate (G.m - bo.length) 0) := by
-    conv_lhs => rw [show G.m = bo.length + (G.m - bo.length) by omega]
+    conv_lhs => rw [show G.m = bo.length + (G.m - bo.length) by wr_omega]
     rw [List.replicate_add, Assn.list_append, List.length_replicate]
   sep_apply hsplit_bseq
   sep_apply hsplit_inOff
@@ -2123,7 +2128,7 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
     intro x hx
     have hx' : x ∈ bo := List.mem_reverse.mp hx
     have hsp := ((backOrder_spec hout hG hn0 _ _ hpr.1 rfl).2 x).mp hx'
-    refine ⟨by omega, ?_⟩
+    refine ⟨by wr_omega, ?_⟩
     rw [‹∀ b ∈ bo, bslot'.getD b 0 = canonBackSlot G D side b› x hx']
     exact canonBackSlot_lt hG D side hn0 hsp.1 hsp.2.1
   sep_step from (bo.reverse, bslot', List.replicate (2 * Planarity.extM G D + 1) 0,
@@ -2132,7 +2137,7 @@ theorem embedFinishProc_meets {w : ℕ} {p : Program} {f collectP revP fillP bgP
   sep_run
   simp only [bucketGroupCost, List.length_reverse, List.length_replicate]
   unfold Planarity.extM at *
-  push_cast; omega
+  push_cast; wr_omega
 
 /-- Complete linear-time embedding procedure (for `2 ≤ G.n` with a `LowptUniform` LR partition
 `side`): builds `rotSystem h (buildRotSystem G D (outSorted D) side)` in `O(n + m + 1)` time. -/
@@ -2207,7 +2212,7 @@ theorem embedProc_meets {w : ℕ} {p : Program} {f prepP finP : ℕ}
   sep_step from ⟨G, D, side⟩
   sep_step from ⟨G, D, side, r1, es1, ed1, ek1, oee⟩
   sep_run
-  simp only [embedProcCost]; omega
+  simp only [embedProcCost]; wr_omega
 
 /-- Module containing all embedding-phase procedures (`embedTreeMod` + Part 2 procedures + `embedProc`). -/
 def embedMod : Module String :=

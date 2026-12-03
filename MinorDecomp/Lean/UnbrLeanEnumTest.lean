@@ -40,7 +40,7 @@ lemma getElem_notMem_take {Dl : List ℕ} (hnd : Dl.Nodup) {i : ℕ} (hi : i < D
   rw [List.getElem_take] at hji
   simp only [List.length_take] at hj
   have := (List.Nodup.getElem_inj_iff hnd).mp hji
-  omega
+  wr_omega
 
 lemma getElem_notMem_wsPre {Dl : List ℕ} (hnd : Dl.Nodup) {R : Finset ℕ} {i : ℕ}
     (hi : i < Dl.length) : Dl[i] ∉ wsPre Dl R i := fun h =>
@@ -90,7 +90,7 @@ theorem wsCx_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some ws
   sep_for fun i => ⟨[st, xm, dP, Dl.length, (X ∩ wsPre Dl R i).card, i], i ≤ Dl.length,
     20 * (Dl.length - i) + 3,
     [Assn.list st (wsSt n Dl.toFinset R), Assn.list xm (wsMarks n X), Assn.list dP buf]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hci : (X ∩ wsPre Dl R (i + 1)).card ≤ i + 1 :=
       (Finset.card_le_card Finset.inter_subset_right).trans (card_wsPre_le Dl R (i + 1))
@@ -102,7 +102,7 @@ theorem wsCx_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some ws
       rw [card_inter_insert_ite (getElem_notMem_wsPre hnd hhi)] at hci ⊢
       sep_step
       all_goals rw [getElem_wsMarks, hb] at *
-      all_goals (generalize (if Dl[i] ∈ X then 1 else 0) = e at *; omega)
+      all_goals (generalize (if Dl[i] ∈ X then 1 else 0) = e at *; wr_omega)
     · rw [getElem_wsSt, hb] at hcond
       have hR : Dl[i] ∈ R := by
         by_contra h
@@ -138,10 +138,10 @@ theorem wsHasC_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_enter ⟨n, N, D, R, x, ok⟩ with hx hNn
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[x]'(by omega) = start N x := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[x + 1]'(by omega) = start N x + (N x).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[x]'(by wr_omega) = start N x := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[x + 1]'(by wr_omega) = start N x + (N x).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -151,14 +151,14 @@ theorem wsHasC_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     start N x ≤ j ∧ ∀ y ∈ (N x).take (j - start N x), y ∉ D \ R,
     15 * (start N x + (N x).length - j) + 3,
     [Assn.list o (offsets n N), Assn.list nb (targets n N), Assn.list st (wsSt n D R)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N x + r := ⟨j - start N x, by omega⟩
-    have hr : r < (N x).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N x + r := ⟨j - start N x, by wr_omega⟩
+    have hr : r < (N x).length := by wr_omega
     rw [Nat.add_sub_cancel_left] at hinv_1
-    rw [show start N x + r + 1 - start N x = r + 1 by omega]
+    rw [show start N x + r + 1 - start N x = r + 1 by wr_omega]
     have hlt := length_targets n N
     have hsu := start_succ N x
-    have hsn := start_mono N (show x + 1 ≤ n by omega)
-    have hTg : (targets n N)[start N x + r]'(by omega) = (N x)[r] := by
+    have hsn := start_mono N (show x + 1 ≤ n by wr_omega)
+    have hTg : (targets n N)[start N x + r]'(by wr_omega) = (N x)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hx hr, List.getD_eq_getElem _ _ hr]
     have hy : (N x)[r] < n := hNn x hx _ (List.getElem_mem hr)
     sep_step
@@ -178,7 +178,7 @@ theorem wsHasC_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       · rw [List.mem_singleton.mp h]; exact hC
   · have hall : ¬ ∃ y ∈ N x, y ∈ D \ R := by
       rintro ⟨y, hy, hyC⟩
-      rw [show start N x + (N x).length - start N x = (N x).length by omega,
+      rw [show start N x + (N x).length - start N x = (N x).length by wr_omega,
         List.take_length] at hinv_1
       exact hinv_1 y hy hyC
     sep_apply (adj_eq o nb n N)
@@ -222,7 +222,7 @@ lemma wsRok_append_of_notMem {N : ℕ → List ℕ} {D R : Finset ℕ} {L : List
     · exact absurd hzR hx
 
 lemma wsRok_le_one (N : ℕ → List ℕ) (D R : Finset ℕ) (L : List ℕ) : wsRok N D R L ≤ 1 := by
-  unfold wsRok; split_ifs <;> omega
+  unfold wsRok; split_ifs <;> wr_omega
 
 /-- Return `1` if each vertex of state `2` among the first `a` entries at `dP` has a neighbour
 of state `1`, and `0` otherwise. -/
@@ -258,7 +258,7 @@ theorem wsRchk_meets {w : ℕ} {p : Program} {f hc : ℕ} (hp : p.procs[f]? = so
   sep_for fun i => ⟨[o, nb, st, dP, Dl.length, wsRok N Dl.toFinset R (Dl.take i), i],
     i ≤ Dl.length, (25 * s + 40) * (Dl.length - i) + 3,
     [Assn.adj o nb n N, Assn.list st (wsSt n Dl.toFinset R), Assn.list dP buf]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hus : (N Dl[i]).length < s := hDs _ (List.getElem_mem hhi)
     have hle := wsRok_le_one N Dl.toFinset R (Dl.take i)
@@ -285,7 +285,7 @@ def wsOut (L : List ℕ) (R : Finset ℕ) (ob : List ℕ) : List ℕ :=
 
 lemma length_wsOut {L : List ℕ} {R : Finset ℕ} {ob : List ℕ}
     (h : (L.filter (fun x => x ∉ R)).length ≤ ob.length) : (wsOut L R ob).length = ob.length := by
-  simp only [wsOut, List.length_append, List.length_drop]; omega
+  simp only [wsOut, List.length_append, List.length_drop]; wr_omega
 
 lemma wsOut_nil (R : Finset ℕ) (ob : List ℕ) : wsOut [] R ob = ob := by
   simp [wsOut]
@@ -300,7 +300,7 @@ lemma wsOut_append_of_notMem {L : List ℕ} {R : Finset ℕ} {ob : List ℕ} {x 
   rw [List.set_append_right _ _ (Nat.le_refl _), Nat.sub_self]
   obtain ⟨y, ys, hys⟩ : ∃ y ys, ob.drop (L.filter (fun x => x ∉ R)).length = y :: ys := by
     cases hc : ob.drop (L.filter (fun x => x ∉ R)).length with
-    | nil => rw [List.drop_eq_nil_iff] at hc; omega
+    | nil => rw [List.drop_eq_nil_iff] at hc; wr_omega
     | cons y ys => exact ⟨y, ys, rfl⟩
   rw [hys, List.set_cons_zero, ← List.drop_drop, hys, List.drop_one, List.tail_cons,
     List.append_assoc, List.singleton_append]
@@ -350,10 +350,10 @@ theorem wsWrite_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     i ≤ Dl.length, 25 * (Dl.length - i) + 3,
     [Assn.list st (wsSt n Dl.toFinset R), Assn.list dP buf,
       Assn.list obP (wsOut (Dl.take i) R ob)]⟩
-  · have hb : buf[i]'(by omega) = Dl[i] := (hpre.getElem hhi).symm
+  · have hb : buf[i]'(by wr_omega) = Dl[i] := (hpre.getElem hhi).symm
     have hu : Dl[i] < n := hDn _ (List.getElem_mem hhi)
     have hci := length_filter_take_le Dl R i
-    have hlo := length_wsOut (L := Dl.take i) (R := R) (ob := ob) (by omega)
+    have hlo := length_wsOut (L := Dl.take i) (R := R) (ob := ob) (by wr_omega)
     rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]
     sep_step
     · rw [getElem_wsSt, hb] at hcond
@@ -362,7 +362,7 @@ theorem wsWrite_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have hf : ((Dl.take i ++ [Dl[i]]).filter (fun x => x ∉ R)).length =
           ((Dl.take i).filter (fun x => x ∉ R)).length + 1 := by
         rw [List.filter_append, List.filter_singleton]; simp [hR]
-      rw [hf, ← wsOut_append_of_notMem hR (by omega)]
+      rw [hf, ← wsOut_append_of_notMem hR (by wr_omega)]
       sep_step
       rw [hb]
       sep_run

@@ -178,11 +178,11 @@ theorem flatPrepareVertexMarks_meets {w : ℕ} {p : Program} {f degreeP : ℕ}
     subst_vars
     simp only [hkids] at *
     try rfl
-    try omega
+    try wr_omega
   all_goals
-    try have hc : labels[v] - 1 < columns.length := by omega
+    try have hc : labels[v] - 1 < columns.length := by wr_omega
     try rw [List.getD_eq_getElem columns 0 hc]
-    split_ifs <;> first | rfl | omega
+    split_ifs <;> first | rfl | wr_omega
 
 /-- Preparing all three masks costs at most `220 * active.length + 50` steps. -/
 theorem flatPrepareSearchMarks_meets {w : ℕ} {p : Program} {f oneP : ℕ}

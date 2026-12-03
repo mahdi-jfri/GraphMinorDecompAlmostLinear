@@ -40,24 +40,24 @@ variable {S : Society} {R : Rendition} {T : TracedMap S R} {hR : R.IsRendition S
 private theorem Q_miss_W2_ν (k : Fin g2) {j₀ : ℕ} (hj₀ : j₀ < su.cyc.fg2 k)
     (hj₀_C : (radG2 k).verts[j₀]'(lt_trans hj₀ (su.cyc.hfg2 k)) ∈
       (C ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; omega⟩).verts)
+        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts)
     {t : ℕ} (ht_ge : j₀ ≤ t) (ht_lt : t < su.cyc.fg2 k) :
     (radG2 k).verts[t]'(lt_trans ht_lt (su.cyc.hfg2 k)) ∉ ch.W2.ν := by
   have hfg := su.cyc.hfg2 k
   have ht_vlt : t < (radG2 k).verts.length := lt_trans ht_lt hfg
   have hnotΩ : (radG2 k).verts[t]'ht_vlt ∉ su.ext.rc.Ω_g := (su.cyc.hG2_trim k).2.2.1 t ht_lt
   let r₂ : Fin s := ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-    have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; omega⟩
+    have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩
   let r₃ : Fin s := su.ring (letterEx n)
   have hr23 : r₂ < r₃ := Fin.mk_lt_mk.mpr (by
-    dsimp only [r₂, r₃, LetterCrossSetup.ring, BandSphere.top, letterEx]; omega)
+    dsimp only [r₂, r₃, LetterCrossSetup.ring, BandSphere.top, letterEx]; wr_omega)
   obtain ⟨a₀_2, _, _, a₁_3, _, hlt23, _, _, hV2, hV3, _, _⟩ :=
     T.lemma_10_3_part2_prefix hR su.hCyl arcChoice hs hN (su.hG2_orth k) hr23
   have ha02_le : a₀_2 ≤ j₀ := ((hV2 ⟨j₀, lt_trans hj₀ hfg⟩).mp hj₀_C).1
   have hnotC3 : (radG2 k).verts[t]'ht_vlt ∉ (C r₃).verts := fun hC3 => by
     have hle := ((hV3 ⟨t, ht_vlt⟩).mp hC3).2
     dsimp only at hle
-    omega
+    wr_omega
   intro hvν
   rw [ch.W2_ν] at hvν
   simp only [List.mem_append, List.mem_singleton] at hvν
@@ -69,14 +69,14 @@ private theorem Q_miss_W2_ν (k : Fin g2) {j₀ : ℕ} (hj₀ : j₀ < su.cyc.fg
     · obtain ⟨q, -, -, hq_lt, hq_eq⟩ := (Path.mem_subpath_verts_iff
         (le_of_lt (su.ax_lt_fX (letterEx n) su.aS)) (su.fX_lt su.aS) _).mp hX
       have hdisj := su.allRad_disj (su.ext.sel su.aS).1 (mP + 0 + mP + k.1)
-        (by omega) (by omega) (by omega)
+        (by wr_omega) (by wr_omega) (by wr_omega)
       rw [letterAllRad_X, letterAllRad_G2] at hdisj
       exact Set.disjoint_left.mp hdisj (hq_eq ▸ List.getElem_mem hq_lt) (List.getElem_mem ht_vlt)
     · exact hnotC3 ((su.cyc.harcW (letterEx n)).2.2.2.2.1 _ hW)
     · obtain ⟨q, -, -, hq_lt, hq_eq⟩ := (Path.mem_subpath_verts_iff
         (le_of_lt (su.ay_lt_fY (letterEx n) su.bS)) (su.fY_lt su.bS) _).mp hY
       have hdisj := su.allRad_disj (mP + 0 + (su.ext.sel su.bS).1) (mP + 0 + mP + k.1)
-        (by omega) (by omega) (by omega)
+        (by wr_omega) (by wr_omega) (by wr_omega)
       rw [letterAllRad_Y, letterAllRad_G2] at hdisj
       exact Set.disjoint_left.mp hdisj (hq_eq ▸ List.getElem_mem hq_lt) (List.getElem_mem ht_vlt)
   · exact hnotΩ (su.Yb_Ω (List.mem_of_mem_drop hY))
@@ -91,7 +91,7 @@ theorem sph_node_iff_out (X : ch.PieceRing) (sph : BandSphere S.graph n)
     (hsM : sph.M = X.toChordRing.toRing.fin.A)
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (k : Fin g2) {j : ℕ} (hj : j ≤ su.cyc.fg2 k)
     (hj_D : (radG2 k).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts) :
     sph.M.IsNode ((radG2 k).verts.getD j 0) ↔
@@ -100,7 +100,7 @@ theorem sph_node_iff_out (X : ch.PieceRing) (sph : BandSphere S.graph n)
   have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
   have hj_C : (radG2 k).verts.getD j 0 ∈
       (C ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; omega⟩).verts :=
+        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts :=
     ((contacts su sph hD k (BandSphere.top n)).1 j hj).mp hj_D
   have hj_strict : j < su.cyc.fg2 k := (contacts su sph hD k (BandSphere.top n)).2 j hj_lt hj_C
   rw [List.getD_eq_getElem _ _ hj_lt] at hj_C ⊢
@@ -132,7 +132,7 @@ theorem ray_cells (X : ch.PieceRing) (sph : BandSphere S.graph n)
     (hsM : sph.M = X.toChordRing.toRing.fin.A)
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (k : Fin g2) {j : ℕ} (hj : j ≤ su.cyc.fg2 k)
     (hj_D : (radG2 k).verts.getD j 0 ∈ (sph.D (BandSphere.top n)).verts)
     (hj_node : sph.M.IsNode ((radG2 k).verts.getD j 0)) :
@@ -142,7 +142,7 @@ theorem ray_cells (X : ch.PieceRing) (sph : BandSphere S.graph n)
   have hj_lt : j < (radG2 k).verts.length := lt_of_le_of_lt hj hfg
   have hj_C : (radG2 k).verts.getD j 0 ∈
       (C ⟨c + Wall.lemma106L p + 1 + (BandSphere.top n).1 + 1, by
-        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; omega⟩).verts :=
+        have := (BandSphere.top n).2; have := bandStep_g_room hn hc_room; wr_omega⟩).verts :=
     ((contacts su sph hD k (BandSphere.top n)).1 j hj).mp hj_D
   have hj_strict : j < su.cyc.fg2 k := (contacts su sph hD k (BandSphere.top n)).2 j hj_lt hj_C
   have hj_ann : su.msA.M'.IsNode ((radG2 k).verts[j]'(lt_trans hj_strict hfg)) := by
@@ -163,7 +163,7 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     (hsM : sph.M = X.toChordRing.toRing.fin.A)
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = [su.xR'] ++ su.prep.inG1 ++ [su.y1'] ++ su.Ls ++ [su.x1'] ++
       su.prep.inG2.reverse ++ [su.yR'] ++ su.Rs.reverse)
     (k : Fin g2) :
@@ -182,9 +182,9 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
   let Prev := Pout.reverse
   have hfg_pos : 0 < su.cyc.fg2 k := by
     by_contra h0
-    have hfg0 : su.cyc.fg2 k = 0 := by omega
+    have hfg0 : su.cyc.fg2 k = 0 := by wr_omega
     have hfirst_eq : (radG2 k).first = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
-      rw [letterPath_first_eq (by omega)]; simp [hfg0]
+      rw [letterPath_first_eq (by wr_omega)]; simp [hfg0]
     have hsite : (radG2 k).verts[su.cyc.fg2 k]'hfg ∈ S.sites :=
       hfirst_eq ▸ (su.hG2_orth k).1.2.1
     obtain ⟨ro, hro, poso, _, _, hlabo⟩ := hA.2.2.2.2.2.2.1
@@ -207,12 +207,12 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     simpa using Path.subpath_verts_length (radG2 k) 0 (su.cyc.fg2 k)
   have hPrev_vlen : Prev.verts.length = su.cyc.fg2 k + 1 := by
     simp [Prev, Path.reverse, hPout_vlen]
-  have hPrev_len : 2 ≤ Prev.verts.length := by omega
+  have hPrev_len : 2 ≤ Prev.verts.length := by wr_omega
   have hPrev_first : Prev.first = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
     rw [Path.reverse_first hPout_path.1, Path.subpath_last (Nat.zero_le _) hfg]
   have hPrev_last : Prev.last = (radG2 k).first := by
     rw [Path.reverse_last hPout_path.1, Path.subpath_first (Nat.zero_le _) hfg]
-    exact (letterPath_first_eq (by omega)).symm
+    exact (letterPath_first_eq (by wr_omega)).symm
   have hPrev_first_n : su.msA.M'.IsNode Prev.first := by
     rw [hPrev_first]
     have hm : some ((radG2 k).verts[su.cyc.fg2 k]'hfg) ∈ su.msA.M'.toNodeMap.faceLabs su.fa := by
@@ -230,15 +230,15 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
       hΨ_link, _, _⟩ :=
     traceSimplePath_in_cells hA.1 su.msA.refs hC.1 hC.2.1 hC.2.2.1 hC.2.2.2.1
       su.msA.chords_disjoint hPrev_path hPrev_len hPrev_first_n hPrev_last_n hPrev_edges
-  have hnds0 : nds[0]'(by omega) = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
-    rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at hhead
+  have hnds0 : nds[0]'(by wr_omega) = (radG2 k).verts[su.cyc.fg2 k]'hfg := by
+    rw [List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hhead
     exact (Option.some.inj hhead).trans hPrev_first
-  have hndsL : nds[Ψ.length]'(by omega) = (radG2 k).first := by
-    rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by omega)] at hlast
-    have hidx : nds[nds.length - 1]'(by omega) = nds[Ψ.length]'(by omega) := by congr 1; omega
+  have hndsL : nds[Ψ.length]'(by wr_omega) = (radG2 k).first := by
+    rw [List.getLast?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega)] at hlast
+    have hidx : nds[nds.length - 1]'(by wr_omega) = nds[Ψ.length]'(by wr_omega) := by congr 1; wr_omega
     exact (hidx.symm.trans (Option.some.inj hlast)).trans hPrev_last
   -- Some `m < Ψ.length` has `nds[m + 1] ∈ ch.W2.ν`; otherwise `letterOuter` is on `ch.W2.side`.
-  have hex_hit : ∃ (m : ℕ) (_hm : m < Ψ.length), nds[m + 1]'(by omega) ∈ ch.W2.ν := by
+  have hex_hit : ∃ (m : ℕ) (_hm : m < Ψ.length), nds[m + 1]'(by wr_omega) ∈ ch.W2.ν := by
     by_contra hnone
     push Not at hnone
     have hΨ_side : ∀ c ∈ Ψ, onChosenSide su.msA.M'.toMap ch.W2.C ch.W2.side c := by
@@ -246,34 +246,34 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
       have h0_eq : Ψ[0]'hΨ_pos = Ψ[f0] := rfl
       apply ch.W2.path_side d hd0 hd_lt hΨ_pos
       · rw [h0_eq, (hΨ_props f0).1]
-        change some (nds[0]'(by omega)) = _
+        change some (nds[0]'(by wr_omega)) = _
         rw [hnds0, hd_eq]
       · obtain ⟨i₀, -, ha₀, hb₀, hch₀⟩ := (hΨ_props f0).2.2
-        have hne₀ : nds[0]'(by omega) ≠ nds[1]'(by omega) := fun h => by
-          have := (List.Nodup.getElem_inj_iff hnds_nd).mp h; omega
+        have hne₀ : nds[0]'(by wr_omega) ≠ nds[1]'(by wr_omega) := fun h => by
+          have := (List.Nodup.getElem_inj_iff hnds_nd).mp h; wr_omega
         have hfa_hole : su.msA.M'.SameFace (letterHole su.ext.rc su.msA) su.fa :=
           su.msA.M'.toMap.sameFace_faceStep_iterate _ _
         rw [h0_eq, hch₀]
         intro hsf
         exact (letterAnnulus_chord_off su.ext.rc su.msA i₀ ha₀ hb₀ hne₀).1 (hfa_hole.trans hsf)
-      · intro m hm; exact hΨ_link ⟨m, by omega⟩ hm
-      · intro m hm; exact ⟨nds[m + 1]'(by omega), (hΨ_props ⟨m, by omega⟩).2.1, hnone m (by omega)⟩
+      · intro m hm; exact hΨ_link ⟨m, by wr_omega⟩ hm
+      · intro m hm; exact ⟨nds[m + 1]'(by wr_omega), (hΨ_props ⟨m, by wr_omega⟩).2.1, hnone m (by wr_omega)⟩
     have hlast_not_ν : (radG2 k).first ∉ ch.W2.ν := by
-      have h := hnone (Ψ.length - 1) (by omega)
-      have hidx : nds[Ψ.length - 1 + 1]'(by omega) = (radG2 k).first := by
-        convert hndsL using 2; omega
+      have h := hnone (Ψ.length - 1) (by wr_omega)
+      have hidx : nds[Ψ.length - 1 + 1]'(by wr_omega) = (radG2 k).first := by
+        convert hndsL using 2; wr_omega
       exact hidx ▸ h
     have hlast_side : onChosenSide su.msA.M'.toMap ch.W2.C ch.W2.side
-        (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by omega))) :=
+        (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by wr_omega))) :=
       Relation.EqvGen.trans _ _ _
         (LetterChord.sameFaceSide_of_sameFace (su.msA.M'.toMap.sameFace_t0 _).symm)
         (hΨ_side _ (List.getElem_mem _))
-    have hlast_lab : su.msA.M'.lab (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by omega))) =
+    have hlast_lab : su.msA.M'.lab (su.msA.M'.t0 (Ψ[Ψ.length - 1]'(by wr_omega))) =
         some (radG2 k).first := by
-      have h := (hΨ_props ⟨Ψ.length - 1, by omega⟩).2.1
+      have h := (hΨ_props ⟨Ψ.length - 1, by wr_omega⟩).2.1
       dsimp only at h
-      have hidx : nds[Ψ.length - 1 + 1]'(by omega) = (radG2 k).first := by
-        convert hndsL using 2; omega
+      have hidx : nds[Ψ.length - 1 + 1]'(by wr_omega) = (radG2 k).first := by
+        convert hndsL using 2; wr_omega
       exact h.trans (congrArg some hidx)
     have hfirst_piece : ch.W2.piece.IsNode (radG2 k).first := ch.W2.node_of hlast_side hlast_lab
     obtain ⟨ro, hro, poso, _, _, hlabo⟩ := hA.2.2.2.2.2.2.1
@@ -290,15 +290,15 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     ∃ ht : t < su.cyc.fg2 k, (radG2 k).verts[t]'(lt_trans ht hfg) ∈ ch.W2.ν
   have hhit_ne : hitSet.Nonempty := by
     obtain ⟨m, hm, hm_ν⟩ := hex_hit
-    have hv_sub : nds[m + 1]'(by omega) ∈ Pout.verts :=
+    have hv_sub : nds[m + 1]'(by wr_omega) ∈ Pout.verts :=
       List.mem_reverse.mp ((hnds_iff _).mp (List.getElem_mem _)).1
     obtain ⟨t, -, ht_le, ht_lt, hteq⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) hfg _).mp hv_sub
     have ht_ne : t ≠ su.cyc.fg2 k := by
       rintro rfl
-      have h1 : nds[m + 1]'(by omega) = nds[0]'(by omega) := hteq.symm.trans hnds0.symm
+      have h1 : nds[m + 1]'(by wr_omega) = nds[0]'(by wr_omega) := hteq.symm.trans hnds0.symm
       have := (List.Nodup.getElem_inj_iff hnds_nd).mp h1
-      omega
-    exact ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, hteq ▸ hm_ν⟩⟩
+      wr_omega
+    exact ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by wr_omega), by wr_omega, hteq ▸ hm_ν⟩⟩
   let t₀ := hitSet.max' hhit_ne
   have ht₀_mem := Finset.mem_filter.mp (Finset.max'_mem hitSet hhit_ne)
   have ht₀_lt : t₀ < su.cyc.fg2 k := Finset.mem_range.mp ht₀_mem.1
@@ -308,7 +308,7 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     intro t ht hgt hvν
     have hle := Finset.le_max' hitSet t (Finset.mem_filter.mpr
       ⟨Finset.mem_range.mpr ht, ht, hvν⟩)
-    omega
+    wr_omega
   have ht₀_mid : (radG2 k).verts[t₀]'(lt_trans ht₀_lt hfg) ∈ ch.W2.mid := by
     have hnotΩ := hpre_fg t₀ ht₀_lt
     have hν := ht₀_ν
@@ -348,11 +348,11 @@ theorem exists_sph_node_on_top (X : ch.PieceRing) (sph : BandSphere S.graph n)
     hze_f (hze_lab.trans (congrArg some hPseg_last.symm))
   have hPseg_vlen : Pseg.verts.length = su.cyc.fg2 k - t₀ + 1 :=
     Path.subpath_verts_length (radG2 k) t₀ (su.cyc.fg2 k)
-  have hget : Pseg.verts[idx] = (radG2 k).verts[t₀ + idx.1]'(by omega) :=
-    Path.subpath_verts_getElem (by omega) (by omega)
+  have hget : Pseg.verts[idx] = (radG2 k).verts[t₀ + idx.1]'(by wr_omega) :=
+    Path.subpath_verts_getElem (by wr_omega) (by wr_omega)
   rw [hget] at hlc_top
   obtain ⟨hD_top, hnode_top⟩ := (sph.Γ_nodes (BandSphere.top n) _).mp ⟨c_top, hc_top, hlc_top⟩
-  have hj_le : t₀ + idx.1 ≤ su.cyc.fg2 k := by omega
+  have hj_le : t₀ + idx.1 ≤ su.cyc.fg2 k := by wr_omega
   have hj_vlt : t₀ + idx.1 < (radG2 k).verts.length := lt_of_le_of_lt hj_le hfg
   have hj_D_getD : (radG2 k).verts.getD (t₀ + idx.1) 0 ∈ (sph.D (BandSphere.top n)).verts := by
     rw [List.getD_eq_getElem _ _ hj_vlt]; exact hD_top

@@ -91,30 +91,30 @@ theorem one_le_rowsOrCliqueW (h : ℕ) : 1 ≤ rowsOrCliqueW h :=
 theorem rowsOrCliqueR_add_half_lt_M (h a : ℕ) :
     rowsOrCliqueR h + (rowsOrCliqueM h a - 1) / 2 < rowsOrCliqueM h a := by
   unfold rowsOrCliqueM
-  omega
+  wr_omega
 
 theorem lt_rowsOrCliqueM (h a : ℕ) : a < rowsOrCliqueM h a := by
   unfold rowsOrCliqueM
-  omega
+  wr_omega
 
 theorem one_le_rowsOrCliqueM (h a : ℕ) : 1 ≤ rowsOrCliqueM h a := by
   unfold rowsOrCliqueM
-  omega
+  wr_omega
 
 theorem two_le_rowsOrCliqueT (h : ℕ) : 2 ≤ rowsOrCliqueT h :=
   le_max_left _ _
 
 theorem rowsOrCliqueR_lt_T (h : ℕ) : rowsOrCliqueR h < rowsOrCliqueT h := by
   unfold rowsOrCliqueT
-  omega
+  wr_omega
 
 theorem rowsOrCliqueA_lt_T (h : ℕ) : rowsOrCliqueA h < rowsOrCliqueT h := by
   unfold rowsOrCliqueT
-  omega
+  wr_omega
 
 theorem rowsOrCliqueB_le_T (h : ℕ) : rowsOrCliqueB h ≤ rowsOrCliqueT h := by
   unfold rowsOrCliqueT
-  omega
+  wr_omega
 
 theorem computable_rowsOrCliqueB : Computable rowsOrCliqueB := by
   unfold rowsOrCliqueB rowsOrCliqueG rowsOrCliqueV rowsOrCliqueW
@@ -133,7 +133,7 @@ theorem computable_rowsOrCliqueM :
     Primrec.nat_add.to_comp.comp Computable.snd (Computable.const 1)
   have heq : (fun x : ℕ × ℕ => max (2 * gm16Adh x.1 + 2) (x.2 + 1)) =
       fun x => (2 * gm16Adh x.1 + 2) + ((x.2 + 1) - (2 * gm16Adh x.1 + 2)) := by
-    funext x; omega
+    funext x; wr_omega
   rw [heq]
   exact Primrec.nat_add.to_comp.comp h1 (Primrec.nat_sub.to_comp.comp h2 h1)
 
@@ -141,7 +141,7 @@ theorem computable_rowsOrCliqueT : Computable rowsOrCliqueT := by
   have hmax {f g : ℕ → ℕ} (hf : Computable f) (hg : Computable g) :
       Computable (fun n => max (f n) (g n)) := by
     have heq : (fun n => max (f n) (g n)) = fun n => f n + (g n - f n) := by
-      funext n; omega
+      funext n; wr_omega
     rw [heq]
     exact Primrec.nat_add.to_comp.comp hf (Primrec.nat_sub.to_comp.comp hg hf)
   unfold rowsOrCliqueT rowsOrCliqueR rowsOrCliqueA
@@ -153,7 +153,7 @@ theorem computable_rowsOrCliqueT : Computable rowsOrCliqueT := by
 theorem computable_rowsOrCliqueD' :
     Computable (fun x : ℕ × ℕ => rowsOrCliqueD' x.1 x.2) := by
   have heq : (fun x : ℕ × ℕ => rowsOrCliqueD' x.1 x.2) = fun x => x.1 + (x.2 - x.1) := by
-    funext x; unfold rowsOrCliqueD'; omega
+    funext x; unfold rowsOrCliqueD'; wr_omega
   rw [heq]
   exact Primrec.nat_add.to_comp.comp Computable.fst
     (Primrec.nat_sub.to_comp.comp Computable.snd Computable.fst)

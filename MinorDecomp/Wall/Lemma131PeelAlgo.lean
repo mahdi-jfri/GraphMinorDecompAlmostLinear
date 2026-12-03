@@ -102,7 +102,7 @@ public theorem copyPeeledTables_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
       Assn.list pNT1 (peelTablePref M.toMap kept otn M.t1 x ++ D.drop x),
       Assn.list pNT2 (peelTablePref M.toMap kept otn M.t2 x ++ D.drop x),
       Assn.list pNLab (peelLabPref M kept x ++ D.drop x)]⟩) with st
-  · have hx : x < kept.length := by omega
+  · have hx : x < kept.length := by wr_omega
     let z := kept[x]'hx
     have hz_lt : z.1 < M.F := z.2
     have hT0_l : (mapT0Table M.toMap).length = M.F := mapT0Table_length M.toMap
@@ -110,13 +110,13 @@ public theorem copyPeeledTables_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
     have hT2_l : (mapT2Table M.toMap).length = M.F := mapT2Table_length M.toMap
     have hLab_l : (nodeMapLabTable M).length = M.F := nodeMapLabTable_length M
     have hcur0_l : (peelTablePref M.toMap kept otn M.t0 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcur1_l : (peelTablePref M.toMap kept otn M.t1 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcur2_l : (peelTablePref M.toMap kept otn M.t2 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcurL_l : (peelLabPref M kept x ++ D.drop x).length = kept.length := by
-      simp [peelLabPref, hDlen]; omega
+      simp [peelLabPref, hDlen]; wr_omega
     have hK_g : (kept.map Fin.val)[x]'(by simp [hx]) = z.1 := by simp [z]
     have hT0_z : (mapT0Table M.toMap)[z.1]'(by rw [hT0_l]; exact hz_lt) = (M.t0 z).1 := by simp [mapT0Table]
     have hT1_z : (mapT1Table M.toMap)[z.1]'(by rw [hT1_l]; exact hz_lt) = (M.t1 z).1 := by simp [mapT1Table]
@@ -126,20 +126,20 @@ public theorem copyPeeledTables_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 
     have ha0_lt : (M.t0 z).1 < M.F := (M.t0 z).2
     have ha1_lt : (M.t1 z).1 < M.F := (M.t1 z).2
     have ha2_lt : (M.t2 z).1 < M.F := (M.t2 z).2
-    have ho0 : otn[(M.t0 z).1]'(by omega) = otn.getD (M.t0 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have ho1 : otn[(M.t1 z).1]'(by omega) = otn.getD (M.t1 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have ho2 : otn[(M.t2 z).1]'(by omega) = otn.getD (M.t2 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have ho0 : otn[(M.t0 z).1]'(by wr_omega) = otn.getD (M.t0 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have ho1 : otn[(M.t1 z).1]'(by wr_omega) = otn.getD (M.t1 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have ho2 : otn[(M.t2 z).1]'(by wr_omega) = otn.getD (M.t2 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hset_fn : ∀ fn : Fin M.F → Fin M.F,
         (peelTablePref M.toMap kept otn fn x ++ D.drop x).set x (otn.getD (fn z).1 0) =
           peelTablePref M.toMap kept otn fn (x + 1) ++ D.drop (x + 1) := fun fn => by
       have h1 := list_set_pref_at_peel (D := D) (pref := peelTablePref M.toMap kept otn fn x) (i := x)
-        (v := otn.getD (fn z).1 0) (by simp [peelTablePref]; omega) (by rw [hDlen]; omega)
+        (v := otn.getD (fn z).1 0) (by simp [peelTablePref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1; simp only [peelTablePref, List.take_succ_eq_append_getElem hx, List.map_append,
         List.map_singleton, z]
     have hsetL : (peelLabPref M kept x ++ D.drop x).set x ((M.lab z).getD 0) =
         peelLabPref M kept (x + 1) ++ D.drop (x + 1) := by
       have h1 := list_set_pref_at_peel (D := D) (pref := peelLabPref M kept x) (i := x)
-        (v := (M.lab z).getD 0) (by simp [peelLabPref]; omega) (by rw [hDlen]; omega)
+        (v := (M.lab z).getD 0) (by simp [peelLabPref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1; simp only [peelLabPref, List.take_succ_eq_append_getElem hx, List.map_append,
         List.map_singleton, z]
     sep_step; (try subst z_1); rw [hK_g]
@@ -223,8 +223,8 @@ public theorem rewirePeelT1_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 
      [Assn.list pT0 (mapT0Table M), Assn.list pT2 (mapT2Table M),
       Assn.list pCycA (C'.map Fin.val), Assn.list pOTN otn,
       Assn.list pNT1 (peelRewireLoop M C' kept t1Init i)]⟩) with st
-  · have hi : i < C'.length := by omega
-    have hL : 0 < C'.length := by omega
+  · have hi : i < C'.length := by wr_omega
+    have hL : 0 < C'.length := by wr_omega
     let ci := C'[i]'hi
     let nxtIdx := (i + 1) % C'.length
     have hnxt_lt : nxtIdx < C'.length := Nat.mod_lt _ hL
@@ -244,10 +244,10 @@ public theorem rewirePeelT1_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 
     have hT0_c2 : (mapT0Table M)[(M.t2 ci).1]'(by rw [hT0_l]; exact (M.t2 ci).2) = a0.1 := by
       simp [mapT0Table, a0]
     have hT2_cn : (mapT2Table M)[cn0.1]'(by rw [hT2_l]; exact cn0.2) = b0.1 := by simp [mapT2Table, b0]
-    have hoa : otn[a0.1]'(by have := a0.2; omega) = kept.idxOf a0 := by
-      rw [← List.getD_eq_getElem _ _ (by have := a0.2; omega)]; exact hotnEq a0 ha_mem
-    have hob : otn[b0.1]'(by have := b0.2; omega) = kept.idxOf b0 := by
-      rw [← List.getD_eq_getElem _ _ (by have := b0.2; omega)]; exact hotnEq b0 hb_mem
+    have hoa : otn[a0.1]'(by have := a0.2; wr_omega) = kept.idxOf a0 := by
+      rw [← List.getD_eq_getElem _ _ (by have := a0.2; wr_omega)]; exact hotnEq a0 ha_mem
+    have hob : otn[b0.1]'(by have := b0.2; wr_omega) = kept.idxOf b0 := by
+      rw [← List.getD_eq_getElem _ _ (by have := b0.2; wr_omega)]; exact hotnEq b0 hb_mem
     have ha_ltF : a0.1 < M.F := a0.2
     have hb_ltF : b0.1 < M.F := b0.2
     have hci_ltF : ci.1 < M.F := ci.2
@@ -262,7 +262,7 @@ public theorem rewirePeelT1_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 
     sep_step; (try subst a); rw [hT0_c2]
     sep_step
     sep_step -- if nxt == len
-    · have hnxt0 : nxtIdx = 0 := by dsimp only [nxtIdx]; rw [show i + 1 = C'.length by omega, Nat.mod_self]
+    · have hnxt0 : nxtIdx = 0 := by dsimp only [nxtIdx]; rw [show i + 1 = C'.length by wr_omega, Nat.mod_self]
       have hCn_g : (C'.map Fin.val)[0]'(by simp [hL]) = cn0.1 := by simp [cn0, hnxt0]
       sep_step -- nxt := 0
       sep_step; (try subst cn); rw [hCn_g]
@@ -270,8 +270,8 @@ public theorem rewirePeelT1_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 
       sep_step; (try subst xa); rw [hoa]
       sep_step; (try subst xb); rw [hob]
       sep_step; sep_step
-    · have hnxt1 : nxtIdx = i + 1 := Nat.mod_eq_of_lt (by omega)
-      have hCn_g : (C'.map Fin.val)[i + 1]'(by simp; omega) = cn0.1 := by simp [cn0, hnxt1]
+    · have hnxt1 : nxtIdx = i + 1 := Nat.mod_eq_of_lt (by wr_omega)
+      have hCn_g : (C'.map Fin.val)[i + 1]'(by simp; wr_omega) = cn0.1 := by simp [cn0, hnxt1]
       sep_step -- nop
       sep_step; (try subst cn); rw [hCn_g]
       sep_step; (try subst b); rw [hT2_cn]
@@ -447,13 +447,13 @@ public theorem peelMapBuild_meets {w : ℕ} {p : Program} {f keptP copyP rewireP
   have hC'_len : C'.length = C.length := by simp [C', Map.alignCycleToSide]
   have hotnL : otn.length = M.F := oldToNewPrefix_length M.toMap side M.F
   have hsp0 : Assn.free pNT0 M.F = Assn.free pNT0 kept.length * Assn.free (pNT0 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hsp1 : Assn.free pNT1 M.F = Assn.free pNT1 kept.length * Assn.free (pNT1 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hsp2 : Assn.free pNT2 M.F = Assn.free pNT2 kept.length * Assn.free (pNT2 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hspL : Assn.free pNLab M.F = Assn.free pNLab kept.length * Assn.free (pNLab + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   sep_apply hsp0; sep_apply hsp1; sep_apply hsp2; sep_apply hspL
   sep_step from (⟨M, kept, otn⟩ : Σ M : NodeMap, List (Fin M.F) × List ℕ)
   have hC'_side := M.toMap.alignCycleToSide_on_side hM.1 hχ hC f_side

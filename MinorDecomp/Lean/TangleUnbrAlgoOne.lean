@@ -53,13 +53,13 @@ theorem connChipSmallSizes_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step
     · have hbad : 1 < sizes.getD (A.getD i 0) 0 := hget ▸ hcond
       sep_run
-      exact ⟨by omega, fun h => (not_le_of_gt hbad (h i hhi)).elim⟩
+      exact ⟨by wr_omega, fun h => (not_le_of_gt hbad (h i hhi)).elim⟩
     · have hgood : sizes.getD (A.getD i 0) 0 ≤ 1 := hget ▸ hcond
       sep_run
       intro j hj
       rcases Nat.lt_or_ge j i with hji | hji
       · exact hinv j hji
-      · exact (show j = i by omega) ▸ hgood
+      · exact (show j = i by wr_omega) ▸ hgood
   · sep_run
     exact iff_of_true rfl hinv
 
@@ -71,7 +71,7 @@ theorem isConnChip_one_iff {G : HGraph ℕ ℕ} {C : Finset ℕ} (hC : C ⊆ G.e
   · rintro ⟨_, h1, h2, h3, h4, h5, _⟩
     exact ⟨h1, h2, h3, h4, h5⟩
   · rintro ⟨h1, h2, h3, h4, h5⟩
-    have hz : G.lam C = 0 := by omega
+    have hz : G.lam C = 0 := by wr_omega
     have hcz : G.lam (G.compl C) = 0 := (G.lam_compl C).trans hz
     exact ⟨hC, h1, h2, h3, h4, h5,
       fun _ _ _ _ => Or.inl (hz ▸ Nat.zero_le _),

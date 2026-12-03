@@ -106,21 +106,21 @@ lemma scPart_carve (t sI n nb R : ℕ) :
       Assn.tank (t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n + nb + 1 + n) R * Assn.gc := by
   refine le_trans (Assn.tank_take t _ _) ?_
   rw [tank_add]
-  have e1 : 4 * sI + 5 + 3 * n = sI + (sI + (3 + (2 + (2 * sI + (n + 2 * n))))) := by omega
+  have e1 : 4 * sI + 5 + 3 * n = sI + (sI + (3 + (2 + (2 * sI + (n + 2 * n))))) := by wr_omega
   rw [e1]
   rw [list_replicate_split t sI, list_replicate_split (t + sI) sI,
     list_replicate_split (t + sI + sI) 3, list_replicate_split (t + sI + sI + 3) 2,
     list_replicate_split (t + sI + sI + 3 + 2) (2 * sI),
     list_replicate_split (t + sI + sI + 3 + 2 + 2 * sI) n]
   have a1 : t + (sI + (sI + (3 + (2 + (2 * sI + (n + 2 * n)))))) =
-      t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n := by omega
+      t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n := by wr_omega
   have a2 : t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n + (nb + 1 + n) =
-      t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n + nb + 1 + n := by omega
+      t + sI + sI + 3 + 2 + 2 * sI + n + 2 * n + nb + 1 + n := by wr_omega
   rw [a1, a2]
   have h3 : Assn.list (t + sI + sI) (List.replicate 3 0) =
       (t + sI + sI ↦ 0) * (t + sI + sI + 1 ↦ 0) * (t + sI + sI + 2 ↦ 0) := by
     simp only [List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil, mul_one,
-      mul_assoc, show t + sI + sI + 1 + 1 = t + sI + sI + 2 by omega]
+      mul_assoc, show t + sI + sI + 1 + 1 = t + sI + sI + 2 by wr_omega]
   have h2 : Assn.list (t + sI + sI + 3) (List.replicate 2 0) =
       (t + sI + sI + 3 ↦ 0) * (t + sI + sI + 3 + 1 ↦ 0) := by
     simp only [List.replicate_succ, List.replicate_zero, Assn.list_cons, Assn.list_nil, mul_one]
@@ -133,7 +133,7 @@ lemma edgeSetWork_eq_sumInc (H : HGraph ℕ ℕ) (C : List ℕ) :
   unfold edgeSetWork lsSumInc
   induction C with
   | nil => simp
-  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; omega
+  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at ih ⊢; wr_omega
 
 set_option maxHeartbeats 8000000 in
 /-- **Korhonen, Lemma 9.2 (`lem:algdownwlsemicon`), the parts**, the program. -/
@@ -156,14 +156,14 @@ theorem scPart_meets {w : ℕ} {p : Program} {f icP keysP pairsP adjP endsP copy
   obtain ⟨hok, hnd, hsub, hbdK, hsI, hw1, hwvD⟩ := hctx'
   have hok' := hok
   obtain ⟨hV, he, hbw, hdesc, hvM, heH, hiV, heiN⟩ := hok'
-  set b := (S.toHGraph.inc ep).card with hb_def
+  wr_set b := (S.toHGraph.inc ep).card with hb_def
   have hsumE : (A.map fun e => (S.toHGraph.inc e).card).sum = lsSumInc S.toHGraph A := rfl
   obtain ⟨R2, rfl⟩ : ∃ R2, T = 4 * sI + 5 + 3 * A.length + ((2 ^ b + 1 + A.length) +
       ((3 * (A.length + (A.map fun e => (S.toHGraph.inc e).card).sum) + 1 +
         4 * (A.map fun e => (S.toHGraph.inc e).card).sum) + R2)) := by
     refine ⟨T - (4 * sI + 5 + 3 * A.length + ((2 ^ b + 1 + A.length) +
       (3 * (A.length + lsSumInc S.toHGraph A) + 1 + 4 * lsSumInc S.toHGraph A))), ?_⟩
-    rw [hsumE]; unfold scPartWords at hT; omega
+    rw [hsumE]; unfold scPartWords at hT; wr_omega
   sep_apply (scPart_carve tankP sI A.length (2 ^ b) _)
   have he_lt : ep < S.eSize.length := by
     rw [hV.len_eSize]; exact lt_of_lt_of_le (hV.mem_edges_iff.mp he).1 hV.edgeNext_le
@@ -185,7 +185,7 @@ theorem scPart_meets {w : ℕ} {p : Program} {f icP keysP pairsP adjP endsP copy
   subst hb_1 hhdr hkP hpP hhd hic_1
   rw [hsh]
   have hsI2 : 2 * (A.map fun e => (S.toHGraph.inc e).card).sum ≤ (List.replicate (2 * sI) 0).length := by
-    rw [List.length_replicate, hsumE]; omega
+    rw [List.length_replicate, hsumE]; wr_omega
   sep_step from (L, S, A, List.replicate sI 0, List.replicate sI 0, List.replicate (2 * sI) 0)
   have hcl1 : A.length ≤ compLabels.length := by assumption
   have hcl3 : ∀ i < A.length, compLabels.getD i 0 ≤ i := by assumption
@@ -198,27 +198,30 @@ theorem scPart_meets {w : ℕ} {p : Program} {f icP keysP pairsP adjP endsP copy
   sep_step
   subst_vars
   sep_step from (L, S, A, ep, compLabels)
-  set K := keyArr S.toHGraph (slotVerts S ep) A compLabels A.length A.length with hK
+  wr_set K := keyArr S.toHGraph (slotVerts S ep) A compLabels A.length A.length with hK
   have hKl : K.length = A.length := length_keyArr _ _ _ _ _ _
   have hlt2 : ∀ i < A.length, compLabels.getD i 0 < K.length := by rw [hKl]; exact hlt'
   sep_step from (K, A, compLabels)
-  set E := pairList K A compLabels A.length with hE
+  wr_set E := pairList K A compLabels A.length with hE
   have hEl : E.length = A.length := length_pairList _ _ _ _
   have hEt : ∀ x ∈ E, x.1 < 2 ^ b := hG.pairs_fst_lt
   rw [hsh]
-  rw [show 2 ^ b + 1 + A.length = 2 ^ b + 1 + E.length + 0 by omega]
+  rw [show 2 ^ b + 1 + A.length = 2 ^ b + 1 + E.length + 0 by wr_omega]
   sep_step from (2 ^ b, E, 0)
-  set D := grpParts S A compLabels ep with hD
+  wr_set D := grpParts S A compLabels ep with hD
   have hDb : D = bucketsOf (adjOf E) (2 ^ b) := rfl
   have hDf : D.flatten = targets (2 ^ b) (adjOf E) := flatten_bucketsOf _ _
   have hperm : D.flatten.Perm A := hG.parts_perm
   have hDfl : D.flatten.length = A.length := hperm.length_eq
   have hDl : D.length ≤ o.length := by
     have := length_bucketsOf_le_flatten (adjOf E) (2 ^ b)
-    rw [← hDb] at this; omega
+    rw [← hDb] at this; wr_omega
+  -- bucket count fits in the output buffer
+  have hbl : (bucketsOf (adjOf E) (2 ^ b)).length ≤ o.length := hDl
   have htl : (targets (2 ^ b) (adjOf E)).length = A.length := by rw [← hDf, hDfl]
   unfold Assn.adj
   sep_step from (adjOf E, 2 ^ b, o)
+  have hcntD : cnt = D.length := by rw [hDb]; assumption
   sep_step
   sep_step from (targets (2 ^ b) (adjOf E), A)
   rw [← hDf, ← hDb]
@@ -227,10 +230,10 @@ theorem scPart_meets {w : ℕ} {p : Program} {f icP keysP pairsP adjP endsP copy
       S.toHGraph.bd C.toFinset ⊆ S.toHGraph.inc ep := fun C hC => hG.parts_sic hC
   have hDk : D.length ≤ 2 ^ b := GroupHyp.parts_length S A compLabels ep
   have hot : (pwEnds 0 D ++ o.drop D.length).take D.length = pwEnds 0 D := by simp
-  have hol : (pwEnds 0 D ++ o.drop D.length).length = A.length := by simp; omega
+  have hol : (pwEnds 0 D ++ o.drop D.length).length = A.length := by simp; wr_omega
   have hsw := edgeSetWork_eq_sumInc S.toHGraph A
   sep_step
   simp only [scPartCost, adjBuildCost, hsw, hEl, hDfl, ← hb_def]
-  push_cast; ring_nf; omega
+  push_cast; ring_nf; wr_omega
 
 end MinorDecomp

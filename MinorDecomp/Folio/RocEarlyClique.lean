@@ -96,7 +96,7 @@ private lemma inducedSubgraph_range_size_le (G : Graph) {k : ℕ} (hk : k ≤ G.
     unfold inducedSubgraph Wram.subGraph Wram.subEdges Wram.subOrigE Graph.m
     simp only [List.length_map]
     exact le_trans (List.length_filter_le _ _) (by simp)
-  unfold Graph.size; omega
+  unfold Graph.size; wr_omega
 
 private lemma rows_len_le_encodeConcreteRows (rows : List ConcreteRow) :
     rows.length ≤ (encodeConcreteRows rows).length := by
@@ -106,10 +106,10 @@ private lemma rows_len_le_encodeConcreteRows (rows : List ConcreteRow) :
     | cons r rs ih =>
       have hr : 1 ≤ r.encode.length := by simp [ConcreteRow.encode, Graph.encode]
       simp only [List.length_cons, List.flatMap_cons, List.length_append]
-      omega
+      wr_omega
   unfold encodeConcreteRows
   simp only [List.length_cons]
-  have := h1 rows; omega
+  have := h1 rows; wr_omega
 
 private lemma ptsto_le_block (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
   simpa using (Assn.list_le_block (a := a) (l := [v]) (n := 1) rfl)
@@ -144,32 +144,32 @@ private lemma subGraphAssn_split_enc (base n m : ℕ) (G' : Graph) (origV origE 
           have ha1 : Assn.block (base + 1 + 1 + (m + m)) origV.length *
               Assn.block (base + 1 + 1 + (m + m) + origV.length) (n - origV.length) =
               Assn.block (base + (2 + 2 * m)) n := by
-            rw [← Assn.block_add, show base + 1 + 1 + (m + m) = base + (2 + 2 * m) by omega]
-            congr 1; omega
+            rw [← Assn.block_add, show base + 1 + 1 + (m + m) = base + (2 + 2 * m) by wr_omega]
+            congr 1; wr_omega
           have ha2 : Assn.block (base + 1 + 1 + (m + m) + n) origE.length *
               Assn.block (base + 1 + 1 + (m + m) + n + origE.length) (m - origE.length) =
               Assn.block (base + (2 + 2 * m) + n) m := by
-            rw [← Assn.block_add, show base + 1 + 1 + (m + m) + n = base + (2 + 2 * m) + n by omega]
-            congr 1; omega
+            rw [← Assn.block_add, show base + 1 + 1 + (m + m) + n = base + (2 + 2 * m) + n by wr_omega]
+            congr 1; wr_omega
           have hb1 : Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m)) *
               Assn.block (base + (2 + 2 * m)) n =
               Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n) := by
             have h := (Assn.block_add (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m)) n).symm
             rwa [show base + 1 + 1 + (G'.m + G'.m) + (m + m - (G'.m + G'.m)) =
-              base + (2 + 2 * m) by omega] at h
+              base + (2 + 2 * m) by wr_omega] at h
           have hb2 : Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n) *
               Assn.block (base + (2 + 2 * m) + n) m =
               Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n + m) := by
             have h := (Assn.block_add (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n) m).symm
             rwa [show base + 1 + 1 + (G'.m + G'.m) + (m + m - (G'.m + G'.m) + n) =
-              base + (2 + 2 * m) + n by omega] at h
+              base + (2 + 2 * m) + n by wr_omega] at h
           have hb3 : Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n + m) *
               Assn.block (base + 1 + 1 + (m + m) + n + m) n =
               Assn.block (base + G'.encode.length) (2 + 2 * n + 3 * m - G'.encode.length) := by
             have h := (Assn.block_add (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m) + n + m) n).symm
             rw [show base + 1 + 1 + (G'.m + G'.m) + (m + m - (G'.m + G'.m) + n + m) =
-              base + 1 + 1 + (m + m) + n + m by omega] at h
-            rw [h]; congr 1 <;> omega
+              base + 1 + 1 + (m + m) + n + m by wr_omega] at h
+            rw [h]; congr 1 <;> wr_omega
           rw [ha1, ha2, hb1, hb2, hb3]
 
 /-- Expose both `Assn.list base G'.encode` and `Assn.list (base + 2 + m + m + n) origE` from
@@ -193,18 +193,18 @@ private lemma subGraphAssn_split_enc_oe (base n m : ℕ) (G' : Graph) (origV ori
     have ha1 : Assn.block (base + 1 + 1 + (m + m)) origV.length *
         Assn.block (base + 1 + 1 + (m + m) + origV.length) (n - origV.length) =
         Assn.block (base + 1 + 1 + (m + m)) n := by
-      rw [← Assn.block_add]; congr 1; omega
+      rw [← Assn.block_add]; congr 1; wr_omega
     rw [mul_assoc, ha1,
-      show base + 1 + 1 + (m + m) = base + 1 + 1 + (G'.m + G'.m) + (m + m - (G'.m + G'.m)) by omega,
+      show base + 1 + 1 + (m + m) = base + 1 + 1 + (G'.m + G'.m) + (m + m - (G'.m + G'.m)) by wr_omega,
       ← Assn.block_add]
-    congr 1 <;> omega
+    congr 1 <;> wr_omega
   have htail : Assn.block (base + 1 + 1 + (m + m) + n + origE.length) (m - origE.length) *
       Assn.block (base + 1 + 1 + (m + m) + n + m) n =
       Assn.block (base + 2 + m + m + n + origE.length) (m - origE.length + n) := by
     rw [show base + 1 + 1 + (m + m) + n + m =
-        base + 1 + 1 + (m + m) + n + origE.length + (m - origE.length) by omega,
+        base + 1 + 1 + (m + m) + n + origE.length + (m - origE.length) by wr_omega,
       ← Assn.block_add]
-    congr 1; omega
+    congr 1; wr_omega
   calc _ ≤ Assn.list base G'.encode *
         (Assn.block (base + 1 + 1 + (G'.m + G'.m)) (m + m - (G'.m + G'.m)) *
          Assn.block (base + 1 + 1 + (m + m)) origV.length *
@@ -215,7 +215,7 @@ private lemma subGraphAssn_split_enc_oe (base n m : ℕ) (G' : Graph) (origV ori
           simp only [mul_assoc]
           gcongr
     _ = _ := by
-          rw [hmid, htail, show base + 1 + 1 + (m + m) + n = base + 2 + m + m + n by omega]
+          rw [hmid, htail, show base + 1 + 1 + (m + m) + n = base + 2 + m + m + n by wr_omega]
           ac_rfl
 
 /-- Number of binary-search steps to shrink an interval of length `d` to length `1`. -/
@@ -225,23 +225,23 @@ def rocBinSteps (d : ℕ) : ℕ :=
 theorem rocBinSteps_step {d d' : ℕ} (hd : 2 ≤ d) (hd' : d' ≤ (d + 1) / 2) :
     rocBinSteps d' + 1 ≤ rocBinSteps d := by
   unfold rocBinSteps
-  have hnot : ¬ (d ≤ 1) := by omega
+  have hnot : ¬ (d ≤ 1) := by wr_omega
   simp only [hnot, ↓reduceIte]
   split_ifs with h1
-  · omega
-  · have hdiv : d' - 1 ≤ (d - 1) / 2 := by omega
+  · wr_omega
+  · have hdiv : d' - 1 ≤ (d - 1) / 2 := by wr_omega
     have hlog1 : Nat.log 2 (d' - 1) ≤ Nat.log 2 ((d - 1) / 2) := Nat.log_mono_right hdiv
-    have hge2 : 2 ≤ d - 1 := by omega
+    have hge2 : 2 ≤ d - 1 := by wr_omega
     have hlog2 : Nat.log 2 (d - 1) = Nat.log 2 ((d - 1) / 2) + 1 :=
       Nat.log_of_one_lt_of_le (by norm_num) hge2
-    omega
+    wr_omega
 
 theorem rocBinSteps_le_log (n : ℕ) : rocBinSteps n ≤ Nat.log 2 (n + 2) + 1 := by
   unfold rocBinSteps
   split_ifs with h
-  · omega
-  · have := Nat.log_mono_right (b := 2) (show n - 1 ≤ n + 2 by omega)
-    omega
+  · wr_omega
+  · have := Nat.log_mono_right (b := 2) (show n - 1 ≤ n + 2 by wr_omega)
+    wr_omega
 
 /-! ## Section 2: Binary-search probe (`rocDecideKhPrefix`) -/
 
@@ -312,16 +312,16 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
   sep_enter ⟨G, k, h, gPtr, resPtr, res0, cur, r⟩ with hh2 hG hk hgW hresW hcurW
   obtain ⟨bud, hbud_def⟩ : ∃ x, x = rocDecideBud T_p h G.size := ⟨_, rfl⟩
   rw [← hbud_def] at hcurW ⊢
-  set Gk := inducedSubgraph G (Finset.range k)
+  wr_set Gk := inducedSubgraph G (Finset.range k)
   have hGk_val : Gk.IsValid := inducedSubgraph_isValid hG (Finset.range k)
   have hGk_sz : Gk.size ≤ G.size := inducedSubgraph_range_size_le G hk
   have hTp_le : T_p (h, 0, h) Gk.size ≤ T_p (h, 0, h) G.size := hT_mono _ _ _ hGk_sz
   have hsp_eq : rocOffGraphSp G = 3 * G.size + 2 := by
-    unfold rocOffGraphSp Graph.size; omega
+    unfold rocOffGraphSp Graph.size; wr_omega
   have hbud_eq : bud = 125 * G.size + 60 * T_p (h, 0, h) G.size + 2 * (h * h) + 450 := by
     rw [hbud_def]; unfold rocDecideBud; ring
-  have hw1 : 1 < 2 ^ w := by omega
-  have hhhW : h * h < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hhhW : h * h < 2 ^ w := by wr_omega
   have hG_split := Wram.list_encode_eq gPtr G
   sep_apply hG_split
   sep_step -- n := mem[gPtr]
@@ -332,12 +332,12 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
       Assn.free (cur + rocOffGraphSp G + (T_p (h, 0, h) Gk.size + r))
         (bud - rocOffGraphSp G - T_p (h, 0, h) Gk.size) := by
     have hsum : bud + r = rocOffGraphSp G + ((T_p (h, 0, h) Gk.size + r) +
-        (bud - rocOffGraphSp G - T_p (h, 0, h) Gk.size)) := by omega
+        (bud - rocOffGraphSp G - T_p (h, 0, h) Gk.size)) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', mul_assoc]; rfl
   sep_apply hfree_split
   have hpref_cost : Wram.inducedSubgraphCost G.n G.m + 20 * G.n + (2 + 2 * G.n + 3 * G.m) + 100 ≤
       125 * G.size + 250 := by
-    unfold Wram.inducedSubgraphCost Graph.size; omega
+    unfold Wram.inducedSubgraphCost Graph.size; wr_omega
   sep_step from ⟨G, k, gPtr, cur⟩ with hpass -- passHp := prefixP(gPtr, k, cur)
   subst hpass
   sep_step -- gk := cur + n
@@ -354,7 +354,7 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
   have hgk_enc_len : Gk.encode.length = 2 + 2 * Gk.m := by
     simpa [Graph.m, Nat.add_assoc] using graph_encode_length Gk
   have hGk_encW : cur + G.n + Gk.encode.length < 2 ^ w := by
-    unfold Graph.size at hsp_eq; omega
+    unfold Graph.size at hsp_eq; wr_omega
   sep_apply (show Assn.list gPtr G.encode = Assn.list gPtr G.encode * Assn.list resPtr ([] : List ℕ) by
     rw [Assn.list_nil, mul_one])
   sep_step from (Gk, ([] : List ℕ), h, h, r)
@@ -368,8 +368,8 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
           Assn.block (cur + G.n + Gk.encode.length) (2 + 2 * G.n + 3 * G.m - Gk.encode.length) := by
             gcongr; exact Assn.list_le_block rfl
       _ = Assn.block cur (rocOffGraphSp G) := by
-            rw [rocBlockMerge2 rfl, rocBlockMerge2 (by omega)]
-            unfold rocOffGraphSp; congr 1; omega
+            rw [rocBlockMerge2 rfl, rocBlockMerge2 (by wr_omega)]
+            unfold rocOffGraphSp; congr 1; wr_omega
   sep_apply hpref_blk
   sep_apply (show Assn.list resPtr ([] : List ℕ) = 1 from Assn.list_nil resPtr)
   sep_step -- outPtr := mem[passHp]
@@ -384,10 +384,10 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
     sep_step -- if tag == 1 (false)
     have hrows_val : ∀ R ∈ rows, R.IsValid 0 := fun R hR => (hrows.1 R hR).1
     have hout_len : out.length = 1 + (encodeConcreteRows rows).length := by
-      rw [hout_eq]; simp; omega
+      rw [hout_eq]; simp; wr_omega
     have hrows_len : rows.length ≤ T_p (h, 0, h) Gk.size := by
-      have := rows_len_le_encodeConcreteRows rows; omega
-    have htblW : outPtr + 1 + (encodeConcreteRows rows).length < 2 ^ w := by omega
+      have := rows_len_le_encodeConcreteRows rows; wr_omega
+    have htblW : outPtr + 1 + (encodeConcreteRows rows).length < 2 ^ w := by wr_omega
     sep_step from (h, rows) with hyes_iff hyes_01 -- yes := hasKhP(h, outPtr + 1)
     sep_step -- mem[resPtr] := yes
     have h1 : (cur + rocOffGraphSp G ↦ outPtr) * (cur + rocOffGraphSp G + 1 ↦ out.length) ≤
@@ -401,11 +401,11 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
     have h3 : Assn.block cur (rocOffGraphSp G) * Assn.block (cur + rocOffGraphSp G) 2 *
         Assn.block (cur + rocOffGraphSp G + 2) (outPtr - (cur + rocOffGraphSp G + 2)) =
         Assn.block cur (outPtr - cur) := by
-      rw [rocBlockMerge2 rfl, rocBlockMerge2 (by omega)]; congr 1; omega
+      rw [rocBlockMerge2 rfl, rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
     have h4 : Assn.block cur (outPtr - cur) * Assn.block outPtr out.length *
         Assn.block (outPtr + out.length) (endCur - (outPtr + out.length)) =
         Assn.block cur (endCur - cur) := by
-      rw [rocBlockMerge2 (by omega), rocBlockMerge2 (by omega)]; congr 1; omega
+      rw [rocBlockMerge2 (by wr_omega), rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
     sep_apply h1
     sep_apply h2
     sep_apply h3
@@ -432,11 +432,11 @@ theorem rocDecideKhPrefix_meets {w : ℕ} {p : Program}
     have h3 : Assn.block cur (rocOffGraphSp G) * Assn.block (cur + rocOffGraphSp G) 2 *
         Assn.block (cur + rocOffGraphSp G + 2) (outPtr - (cur + rocOffGraphSp G + 2)) =
         Assn.block cur (outPtr - cur) := by
-      rw [rocBlockMerge2 rfl, rocBlockMerge2 (by omega)]; congr 1; omega
+      rw [rocBlockMerge2 rfl, rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
     have h4 : Assn.block cur (outPtr - cur) * Assn.block outPtr out.length *
         Assn.block (outPtr + out.length) (endCur - (outPtr + out.length)) =
         Assn.block cur (endCur - cur) := by
-      rw [rocBlockMerge2 (by omega), rocBlockMerge2 (by omega)]; congr 1; omega
+      rw [rocBlockMerge2 (by wr_omega), rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
     sep_apply h1
     sep_apply h2
     sep_apply h3
@@ -528,9 +528,9 @@ theorem rocRunFinalPass_meets {w : ℕ} {p : Program}
   have hGk_sz : Gk.size ≤ G.size := hGk_def.symm ▸ inducedSubgraph_range_size_le G hk
   have hTp_le : tpVal ≤ T_p (h + 1, 0, h) G.size := htp_def.symm ▸ hT_mono _ _ _ hGk_sz
   have hsp_eq : sp = 3 * G.size + 2 := by
-    rw [hsp_def]; unfold rocOffGraphSp Graph.size; omega
+    rw [hsp_def]; unfold rocOffGraphSp Graph.size; wr_omega
   have hbud_eq : bud = 125 * G.size + T_p (h + 1, 0, h) G.size + 2 * h + 350 := hbud_def
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hG_split := Wram.list_encode_eq gPtr G
   sep_apply hG_split
   sep_step -- n := mem[gPtr]
@@ -539,12 +539,12 @@ theorem rocRunFinalPass_meets {w : ℕ} {p : Program}
       Assn.free cur sp *
       Assn.free (cur + sp) (tpVal + r) *
       Assn.free (cur + sp + (tpVal + r)) (bud - sp - tpVal) := by
-    have hsum : bud + r = sp + ((tpVal + r) + (bud - sp - tpVal)) := by omega
+    have hsum : bud + r = sp + ((tpVal + r) + (bud - sp - tpVal)) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', mul_assoc]
   sep_apply hfree_split
   have hpref_cost : Wram.inducedSubgraphCost G.n G.m + 20 * G.n + (2 + 2 * G.n + 3 * G.m) + 100 ≤
       125 * G.size + 250 := by
-    unfold Wram.inducedSubgraphCost Graph.size; omega
+    unfold Wram.inducedSubgraphCost Graph.size; wr_omega
   rw [hsp_def]
   sep_step from ⟨G, k, gPtr, cur⟩ with hpass -- passHp := prefixP(gPtr, k, cur)
   rw [← hsp_def] at hpass ⊢
@@ -572,7 +572,7 @@ theorem rocRunFinalPass_meets {w : ℕ} {p : Program}
   have hgk_enc_len : Gk.encode.length = 2 + 2 * Gk.m := by
     simpa [Graph.m, Nat.add_assoc] using graph_encode_length Gk
   have hGk_encW : cur + G.n + Gk.encode.length < 2 ^ w := by
-    unfold Graph.size at hsp_eq; omega
+    unfold Graph.size at hsp_eq; wr_omega
   sep_apply (show Assn.list gPtr G.encode = Assn.list gPtr G.encode * Assn.list hp ([] : List ℕ) by
     rw [Assn.list_nil, mul_one])
   have hfree_tp : Assn.free (cur + sp) (tpVal + r) =
@@ -598,7 +598,7 @@ theorem rocRunFinalPass_meets {w : ℕ} {p : Program}
           Assn.block (cur + G.n + Gk.encode.length) (2 + G.m + G.m + G.n - Gk.encode.length) := by
             gcongr; exact Assn.list_le_block rfl
       _ = Assn.block cur (G.n + 2 + G.m + G.m + G.n) := by
-            rw [rocBlockMerge2 rfl, rocBlockMerge2 (by omega)]; congr 1; omega
+            rw [rocBlockMerge2 rfl, rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
   have h1 : (cur + sp ↦ outPtr) * (cur + sp + 1 ↦ out.length) ≤
       Assn.block (cur + sp) 2 := by
     calc _ ≤ Assn.block (cur + sp) 1 * Assn.block (cur + sp + 1) 1 := by
@@ -610,12 +610,12 @@ theorem rocRunFinalPass_meets {w : ℕ} {p : Program}
       Assn.block (cur + G.n + 2 + G.m + G.m + G.n + oe.length)
         (outPtr - (cur + G.n + 2 + G.m + G.m + G.n + oe.length)) := by
     have hsp_raw : sp = G.n + (2 + 2 * G.n + 3 * G.m) := hsp_def
-    rw [rocBlockMerge2 (by omega), rocBlockMerge2 (by omega)]; congr 1; omega
+    rw [rocBlockMerge2 (by wr_omega), rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
   have hout_cons : Assn.list outPtr out =
       (outPtr ↦ 0) * Assn.list (outPtr + 1) (encodeFolioTable entries) := by
     rw [hout_eq]; exact Assn.list_cons outPtr 0 _
   have hout_len : out.length = 1 + (encodeFolioTable entries).length := by
-    rw [hout_eq]; simp; omega
+    rw [hout_eq]; simp; wr_omega
   sep_apply hsg1
   sep_apply h1
   sep_apply hmid
@@ -686,12 +686,12 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
   obtain ⟨tailSp, htail_def⟩ : ∃ x, x = tpVal + 2 * (h * h) + 8 := ⟨_, rfl⟩
   have hGsz : G.size = G.n + G.m := rfl
   have hsp_eq : rocOffGraphSp G = 3 * G.size + 2 := by
-    unfold rocOffGraphSp Graph.size; omega
+    unfold rocOffGraphSp Graph.size; wr_omega
   have hbud_eq : bud = 125 * G.size + 150 * tpVal + 300 * (h * h) + 950 := by
     rw [hbud_def, htp_def]; unfold rocFinalBud; ring
   have hrp_eq : rpBud = 125 * G.size + tpVal + 2 * h + 350 := by
     rw [hrp_def, htp_def]; rfl
-  have hhhW : h * h < 2 ^ w := by omega
+  have hhhW : h * h < 2 ^ w := by wr_omega
   have hh_le_hh : h ≤ h * h := Nat.le_mul_self h
   have hG_split := Wram.list_encode_eq gPtr G
   sep_apply hG_split
@@ -702,7 +702,7 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
   have hfree_split : Assn.free cur (bud + r) =
       Assn.free cur (rpBud + (tailSp + r)) *
       Assn.free (cur + (rpBud + (tailSp + r))) (bud - rpBud - tailSp) := by
-    have hsum : bud + r = (rpBud + (tailSp + r)) + (bud - rpBud - tailSp) := by omega
+    have hsum : bud + r = (rpBud + (tailSp + r)) + (bud - rpBud - tailSp) := by wr_omega
     rw [hsum, Assn.free_add']
   sep_apply hfree_split
   rw [hrp_def]
@@ -719,17 +719,17 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
     unfold rocIndOrigE Wram.subOrigE
     exact le_trans (List.length_filter_le _ _) (by simp)
   have hoe_out_le : cur + G.n + 2 + G.m + G.m + G.n + (rocIndOrigE G (Finset.range k)).length ≤ outPtr := by
-    unfold rocOffGraphSp at hoe_out; omega
-  have henc_le : encLen ≤ tpVal := by omega
+    unfold rocOffGraphSp at hoe_out; wr_omega
+  have henc_le : encLen ≤ tpVal := by wr_omega
   have hmK_le : h * (h - 1) / 2 ≤ h * h := by
     have : h * (h - 1) ≤ h * h := Nat.mul_le_mul_left h (Nat.sub_le h 1)
-    omega
+    wr_omega
   have htail_split : Assn.free endPass (tailSp + r) =
       Assn.free endPass outCap *
       Assn.free (endPass + outCap) (h * h) *
       Assn.free (endPass + outCap + h * h) r *
       Assn.free (endPass + outCap + h * h + r) (tailSp - outCap - h * h) := by
-    have hsum : tailSp + r = outCap + (h * h + (r + (tailSp - outCap - h * h))) := by omega
+    have hsum : tailSp + r = outCap + (h * h + (r + (tailSp - outCap - h * h))) := by wr_omega
     rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', mul_assoc, mul_assoc]
   rw [← hencLen_def]
   sep_apply htail_split
@@ -748,7 +748,7 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
             (outPtr - (cur + G.n + 2 + G.m + G.m + G.n + (rocIndOrigE G (Finset.range k)).length)) := by
             gcongr; exact Assn.list_le_block rfl
       _ = Assn.block cur (outPtr - cur) := by
-            rw [rocBlockMerge2 (by omega), rocBlockMerge2 (by omega)]; congr 1; omega
+            rw [rocBlockMerge2 (by wr_omega), rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
   have hpre2 : (outPtr ↦ 0) * Assn.list (outPtr + 1) (encodeFolioTable entries) ≤
       Assn.block outPtr (1 + encLen) := by
     calc _ ≤ Assn.block outPtr 1 * Assn.block (outPtr + 1) encLen := by
@@ -757,7 +757,7 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
   have hpre3 : Assn.block cur (outPtr - cur) * Assn.block outPtr (1 + encLen) *
       Assn.block (outPtr + (1 + encLen)) (endPass - (outPtr + (1 + encLen))) =
       Assn.block cur (endPass - cur) := by
-    rw [rocBlockMerge2 (by omega), rocBlockMerge2 (by omega)]; congr 1; omega
+    rw [rocBlockMerge2 (by wr_omega), rocBlockMerge2 (by wr_omega)]; congr 1; wr_omega
   have hpost1 : Assn.free (endPass + mLen) (outCap - mLen) *
       Assn.block (endPass + outCap) (h * h) ≤
       Assn.block (endPass + (1 :: M.encode).length)
@@ -767,7 +767,7 @@ theorem rocRecoverFinal_meets {w : ℕ} {p : Program}
             gcongr; exact Assn.list_le_block List.length_replicate
       _ = Assn.block (endPass + (1 :: M.encode).length)
             (endPass + outCap + h * h - (endPass + (1 :: M.encode).length)) := by
-            rw [rocBlockMerge2 (by omega)]; simp only [List.length_cons]; congr 1 <;> omega
+            rw [rocBlockMerge2 (by wr_omega)]; simp only [List.length_cons]; congr 1 <;> wr_omega
   sep_apply hpre1
   sep_apply hpre2
   sep_apply hpre3
@@ -840,7 +840,7 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
   rw [hbud_eq] at hhpW ⊢
   have hGn_pos : 1 ≤ G.n := by
     by_contra h0
-    have hGn0 : G.n = 0 := by omega
+    have hGn0 : G.n = 0 := by wr_omega
     have hG0 : inducedSubgraph G (Finset.range 0) = G := by
       rw [← hGn0]; exact inducedSubgraph_range_self hG
     exact not_hasMinor_completeGraph_range_zero hh2 (hG0.symm ▸ hKh)
@@ -851,12 +851,12 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
       Assn.free (hp + 3) (maxSteps * decB + finB + r) *
       Assn.free (hp + 3 + (maxSteps * decB + finB + r)) (maxSteps * 60 + 117) := by
     have hsum : maxSteps * (decB + 60) + finB + 120 + r =
-        1 + (1 + (1 + ((maxSteps * decB + finB + r) + (maxSteps * 60 + 117)))) := by omega
+        1 + (1 + (1 + ((maxSteps * decB + finB + r) + (maxSteps * 60 + 117)))) := by wr_omega
     have hf1 : ∀ a : ℕ, Assn.free a 1 = (a ↦ 0) := fun a => by
       rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
     conv_lhs => rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
     rw [hf1 hp, hf1 (hp + 1), hf1 (hp + 1 + 1),
-      show hp + 1 + 1 = hp + 2 by omega, show hp + 2 + 1 = hp + 3 by omega]
+      show hp + 1 + 1 = hp + 2 by wr_omega, show hp + 2 + 1 = hp + 3 by wr_omega]
     ac_rfl
   sep_apply hfree3
   sep_step -- lo := 0
@@ -885,21 +885,21 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
     (fun st => st.2.1 - st.1) from (0, G.n, hp + 3, 0, 0, 0)
     with ⟨lo, hi, cur, mid0, yes0, resVal⟩
   · -- Loop body (`lo + 1 < hi`)
-    set rem := rocBinSteps (hi - lo)
+    wr_set rem := rocBinSteps (hi - lo)
     have hrem_pos : 1 ≤ rem := by
       dsimp only [rem, rocBinSteps]
-      have hnot : ¬ (hi - lo ≤ 1) := by omega
-      simp only [hnot, ↓reduceIte]; omega
+      have hnot : ¬ (hi - lo ≤ 1) := by wr_omega
+      simp only [hnot, ↓reduceIte]; wr_omega
     sep_step -- mid := lo + (hi - lo) / 2
-    have hmid_lo : lo < mid := by omega
-    have hmid_hi : mid < hi := by omega
-    have hmid_le : mid ≤ G.n := by omega
+    have hmid_lo : lo < mid := by wr_omega
+    have hmid_hi : mid < hi := by wr_omega
+    have hmid_le : mid ≤ G.n := by wr_omega
     have hrem_mul : rem * decB = decB + (rem - 1) * decB := by
-      have h1 : rem = (rem - 1) + 1 := by omega
+      have h1 : rem = (rem - 1) + 1 := by wr_omega
       conv_lhs => rw [h1, Nat.add_mul, Nat.one_mul, Nat.add_comm]
     have hfree_step : Assn.free cur (rem * decB + finB + r) =
         Assn.free cur (rocDecideBud T_p h G.size + ((rem - 1) * decB + finB + r)) := by
-      rw [← hdecB_eq]; congr 1; omega
+      rw [← hdecB_eq]; congr 1; wr_omega
     sep_apply hfree_step
     sep_step from ⟨G, mid, h, g, hp + 2, resVal, cur, (rem - 1) * decB + finB + r⟩
       with hcur_le hcur_ub hyes_01 hyes_iff -- cur := decideP(...)
@@ -908,8 +908,8 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
     have hblk_join : Assn.block (hp + 3) (cur - (hp + 3)) * Assn.block cur (cur_1 - cur) =
         Assn.block (hp + 3) (cur_1 - (hp + 3)) := by
       have h := (Assn.block_add (hp + 3) (cur - (hp + 3)) (cur_1 - cur)).symm
-      rw [show hp + 3 + (cur - (hp + 3)) = cur by omega,
-        show cur - (hp + 3) + (cur_1 - cur) = cur_1 - (hp + 3) by omega] at h
+      rw [show hp + 3 + (cur - (hp + 3)) = cur by wr_omega,
+        show cur - (hp + 3) + (cur_1 - cur) = cur_1 - (hp + 3) by wr_omega] at h
       exact h
     sep_apply hblk_join
     sep_step -- if yes == 1
@@ -917,17 +917,17 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
       have hKh_mid : (completeGraph h).HasMinor (inducedSubgraph G (Finset.range mid)) :=
         hyes_iff.mp hcond_1
       have hsteps_le : rocBinSteps (mid - lo) + 1 ≤ rem :=
-        rocBinSteps_step (by omega) (by omega)
+        rocBinSteps_step (by wr_omega) (by wr_omega)
       have hfree_shrink : Assn.free cur_1 ((rem - 1) * decB + finB + r) =
           Assn.free cur_1 (rocBinSteps (mid - lo) * decB + finB + r) *
           Assn.free (cur_1 + (rocBinSteps (mid - lo) * decB + finB + r))
             (((rem - 1) - rocBinSteps (mid - lo)) * decB) := by
         have hsub_mul : (rem - 1) * decB =
             rocBinSteps (mid - lo) * decB + ((rem - 1) - rocBinSteps (mid - lo)) * decB := by
-          rw [← Nat.add_mul, Nat.add_sub_cancel' (by omega)]
+          rw [← Nat.add_mul, Nat.add_sub_cancel' (by wr_omega)]
         rw [show (rem - 1) * decB + finB + r =
             (rocBinSteps (mid - lo) * decB + finB + r) +
-              (((rem - 1) - rocBinSteps (mid - lo)) * decB) by omega,
+              (((rem - 1) - rocBinSteps (mid - lo)) * decB) by wr_omega,
           Assn.free_add']
       sep_apply hfree_shrink
       sep_step -- hi := mid
@@ -935,30 +935,30 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
           Nat.mul_le_mul_right (decB + 50) hsteps_le
         have hmul_z : ((rocBinSteps (mid - lo) : ℤ) + 1) * ((decB : ℤ) + 50) ≤
             (rem : ℤ) * ((decB : ℤ) + 50) := by exact_mod_cast hmul_le
-        rw [← hdecB_eq]; linarith only [hmul_z]
+        rw [← hdecB_eq]; wr_linarith only [hmul_z]
       · have hmul_le : rocBinSteps (mid - lo) * decB + decB ≤ rem * decB := by
           have h1 : (rocBinSteps (mid - lo) + 1) * decB ≤ rem * decB :=
             Nat.mul_le_mul_right decB hsteps_le
           have h2 : (rocBinSteps (mid - lo) + 1) * decB =
               rocBinSteps (mid - lo) * decB + decB := by
             rw [Nat.add_mul, Nat.one_mul]
-          omega
-        omega
+          wr_omega
+        wr_omega
     · -- `yes = 0`: set `lo := mid`
       have hnoKh_mid : ¬ (completeGraph h).HasMinor (inducedSubgraph G (Finset.range mid)) := by
         intro hm; exact hcond_1 (hyes_iff.mpr hm)
       have hsteps_le : rocBinSteps (hi - mid) + 1 ≤ rem :=
-        rocBinSteps_step (by omega) (by omega)
+        rocBinSteps_step (by wr_omega) (by wr_omega)
       have hfree_shrink : Assn.free cur_1 ((rem - 1) * decB + finB + r) =
           Assn.free cur_1 (rocBinSteps (hi - mid) * decB + finB + r) *
           Assn.free (cur_1 + (rocBinSteps (hi - mid) * decB + finB + r))
             (((rem - 1) - rocBinSteps (hi - mid)) * decB) := by
         have hsub_mul : (rem - 1) * decB =
             rocBinSteps (hi - mid) * decB + ((rem - 1) - rocBinSteps (hi - mid)) * decB := by
-          rw [← Nat.add_mul, Nat.add_sub_cancel' (by omega)]
+          rw [← Nat.add_mul, Nat.add_sub_cancel' (by wr_omega)]
         rw [show (rem - 1) * decB + finB + r =
             (rocBinSteps (hi - mid) * decB + finB + r) +
-              (((rem - 1) - rocBinSteps (hi - mid)) * decB) by omega,
+              (((rem - 1) - rocBinSteps (hi - mid)) * decB) by wr_omega,
           Assn.free_add']
       sep_apply hfree_shrink
       sep_step -- lo := mid
@@ -966,21 +966,21 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
           Nat.mul_le_mul_right (decB + 50) hsteps_le
         have hmul_z : ((rocBinSteps (hi - mid) : ℤ) + 1) * ((decB : ℤ) + 50) ≤
             (rem : ℤ) * ((decB : ℤ) + 50) := by exact_mod_cast hmul_le
-        rw [← hdecB_eq]; linarith only [hmul_z]
+        rw [← hdecB_eq]; wr_linarith only [hmul_z]
       · have hmul_le : rocBinSteps (hi - mid) * decB + decB ≤ rem * decB := by
           have h1 : (rocBinSteps (hi - mid) + 1) * decB ≤ rem * decB :=
             Nat.mul_le_mul_right decB hsteps_le
           have h2 : (rocBinSteps (hi - mid) + 1) * decB =
               rocBinSteps (hi - mid) * decB + decB := by
             rw [Nat.add_mul, Nat.one_mul]
-          omega
-        omega
+          wr_omega
+        wr_omega
   · -- Post-while (`lo + 1 = hi`): `hi` is minimal positive prefix, so `G_{hi}` excludes `K_{h+1}`!
-    have hhi_eq : hi = lo + 1 := by omega
+    have hhi_eq : hi = lo + 1 := by wr_omega
     have hrem0 : rocBinSteps (hi - lo) = 0 := by simp [rocBinSteps, hhi_eq]
     have hleast : ∀ k' < hi, ¬ (completeGraph h).HasMinor (inducedSubgraph G (Finset.range k')) := by
       intro k' hk' hm
-      exact hinv_4 (inducedSubgraph_range_hasMinor_mono hG (by omega) (by omega) hm)
+      exact hinv_4 (inducedSubgraph_range_hasMinor_mono hG (by wr_omega) (by wr_omega) hm)
     have hnoKh1 : ¬ (completeGraph (h + 1)).HasMinor (inducedSubgraph G (Finset.range hi)) :=
       first_clique_prefix_excludes_succ hG hinv_1 hinv_5 hleast
     have hfree_fin : Assn.free cur (0 + finB + r) =
@@ -996,14 +996,14 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
       have hb1 : Assn.block (hp + 2) 1 * Assn.block (hp + 3) (cur - (hp + 3)) =
           Assn.block (hp + 2) (cur - (hp + 2)) := by
         have h := (Assn.block_add (hp + 2) 1 (cur - (hp + 3))).symm
-        rw [show hp + 2 + 1 = hp + 3 by omega,
-          show 1 + (cur - (hp + 3)) = cur - (hp + 2) by omega] at h
+        rw [show hp + 2 + 1 = hp + 3 by wr_omega,
+          show 1 + (cur - (hp + 3)) = cur - (hp + 2) by wr_omega] at h
         exact h
       have hb2 : Assn.block (hp + 2) (cur - (hp + 2)) * Assn.block cur (outPtr - cur) =
           Assn.block (hp + 2) (outPtr - (hp + 2)) := by
         have h := (Assn.block_add (hp + 2) (cur - (hp + 2)) (outPtr - cur)).symm
-        rw [show hp + 2 + (cur - (hp + 2)) = cur by omega,
-          show cur - (hp + 2) + (outPtr - cur) = outPtr - (hp + 2) by omega] at h
+        rw [show hp + 2 + (cur - (hp + 2)) = cur by wr_omega,
+          show cur - (hp + 2) + (outPtr - cur) = outPtr - (hp + 2) by wr_omega] at h
         exact h
       calc _ ≤ Assn.block (hp + 2) 1 * Assn.block (hp + 3) (cur - (hp + 3)) *
             Assn.block cur (outPtr - cur) := by gcongr; exact ptsto_le_block _ _
@@ -1015,12 +1015,12 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
       simp only [Nat.sub_zero, hmax_eq]
       have h1 := rocBinSteps_le_log G.n
       have h2 : Nat.log 2 (G.n + 2) ≤ Nat.log 2 (G.size + 2) :=
-        Nat.log_mono_right (by unfold Graph.size; omega)
-      omega
+        Nat.log_mono_right (by unfold Graph.size; wr_omega)
+      wr_omega
     have hmul_c : rocBinSteps (G.n - 0) * (decB + 50) ≤ maxSteps * (decB + 60) := by
       calc rocBinSteps (G.n - 0) * (decB + 50) ≤ maxSteps * (decB + 50) :=
             Nat.mul_le_mul_right _ hsteps0
-        _ ≤ maxSteps * (decB + 60) := Nat.mul_le_mul_left _ (by omega)
+        _ ≤ maxSteps * (decB + 60) := Nat.mul_le_mul_left _ (by wr_omega)
     have hfree_ent : Assn.free (hp + 3) (maxSteps * decB + finB + r) =
         Assn.free (hp + 3) (rocBinSteps (G.n - 0) * decB + finB + r) *
         Assn.free (hp + 3 + (rocBinSteps (G.n - 0) * decB + finB + r))
@@ -1030,7 +1030,7 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
         rw [← Nat.add_mul, Nat.add_sub_cancel' hsteps0]
       rw [show maxSteps * decB + finB + r =
           (rocBinSteps (G.n - 0) * decB + finB + r) +
-            ((maxSteps - rocBinSteps (G.n - 0)) * decB) by omega,
+            ((maxSteps - rocBinSteps (G.n - 0)) * decB) by wr_omega,
         Assn.free_add']
     have hblk0 : Assn.block (hp + 3) (hp + 3 - (hp + 3)) = 1 := by
       rw [Nat.sub_self, Assn.block_zero]
@@ -1041,7 +1041,7 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
           (maxSteps : ℤ) * ((decB : ℤ) + 60) := by exact_mod_cast hmul_c
       have hcast : (↑(maxSteps * (decB + 60) + finB + 120) : ℤ) =
           (maxSteps : ℤ) * ((decB : ℤ) + 60) + (finB : ℤ) + 120 := by push_cast; ring
-      linarith only [hmul_z, hcast]
+      wr_linarith only [hmul_z, hcast]
     have hent : ($ (↑(maxSteps * (decB + 60) + finB + 120) - 12 - 1 -
           (↑(rocBinSteps (G.n - 0)) * (↑decB + 50) + ↑finB + 50)) *
         (Assn.free (hp + 3) (maxSteps * decB + finB + r) *
@@ -1071,10 +1071,10 @@ theorem rocRecoverEarlyClique_meets {w : ℕ} {p : Program}
       simp only [Nat.sub_zero, hmax_eq]
       have h1 := rocBinSteps_le_log G.n
       have h2 : Nat.log 2 (G.n + 2) ≤ Nat.log 2 (G.size + 2) :=
-        Nat.log_mono_right (by unfold Graph.size; omega)
-      omega
+        Nat.log_mono_right (by unfold Graph.size; wr_omega)
+      wr_omega
     have := Nat.mul_le_mul_right decB hsteps0
-    omega
+    wr_omega
   · -- `¬ (completeGraph h).HasMinor (inducedSubgraph G (Finset.range 0))`
     exact not_hasMinor_completeGraph_range_zero hh2
   · -- `(completeGraph h).HasMinor (inducedSubgraph G (Finset.range G.n))`
@@ -1109,7 +1109,7 @@ theorem almostLinear_rocRecoverBud {T_p : ℕ × ℕ × ℕ → ℕ → ℕ}
     refine AlmostLinear.of_le (fun q N => ?_) (AlmostLinear.add (AlmostLinear.add h1 h2) h3)
     unfold rocDecideBud
     have : 2 * q.1 * q.1 = 2 * (q.1 * q.1) := by ring
-    omega
+    wr_omega
   have hfin_al : AlmostLinear (fun (q : ℕ × ℕ × ℕ) N => rocFinalBud T_p q.1 N + 120) := by
     have h1 : AlmostLinear (fun (_ : ℕ × ℕ × ℕ) N => 125 * N + 0) :=
       AlmostLinear.linear_nat 125 0
@@ -1123,12 +1123,12 @@ theorem almostLinear_rocRecoverBud {T_p : ℕ × ℕ × ℕ → ℕ → ℕ}
     refine AlmostLinear.of_le (fun q N => ?_) (AlmostLinear.add (AlmostLinear.add h1 h2) h3)
     unfold rocFinalBud
     have : 300 * q.1 * q.1 = 300 * (q.1 * q.1) := by ring
-    omega
+    wr_omega
   have hlog : AlmostLinear (fun (q : ℕ × ℕ × ℕ) N =>
       (Nat.log 2 (N + 2) + 1) * (rocDecideBud T_p q.1 N + 60)) :=
     AlmostLinear.mul_log hdec_al
   refine AlmostLinear.of_le (fun q N => ?_) (AlmostLinear.add hlog hfin_al)
-  unfold rocRecoverBud; omega
+  unfold rocRecoverBud; wr_omega
 
 /-- Deterministic Word-RAM module bundling early-clique recovery (`rocDecideKhPrefix`,
 `rocRunFinalPass`, `rocRecoverFinal`, `rocRecoverEarlyClique`). -/

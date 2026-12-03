@@ -46,7 +46,7 @@ lemma refGraftHeapLTreeGo_map {α β : Type*} (f : α → β) (xs : List α) :
     simp only [List.length_map]
     split_ifs with h
     · dsimp only [LTree.map]
-      rw [ih _ (by omega) _ rfl _, ih _ (by omega) _ rfl _]
+      rw [ih _ (by wr_omega) _ rfl _, ih _ (by wr_omega) _ rfl _]
     · simp only [LTree.map, List.getElem_map]
 
 lemma refGraftHeapLTree_map {α β : Type*} (f : α → β) (xs : List α) (hne : xs ≠ []) :
@@ -238,12 +238,12 @@ private lemma heapSubInts_subset_Ico (len base : ℕ) :
     split_ifs with h
     · intro u hu
       rcases Finset.mem_insert.mp hu with rfl | hu'
-      · exact Finset.mem_Ico.mpr ⟨le_rfl, by omega⟩
+      · exact Finset.mem_Ico.mpr ⟨le_rfl, by wr_omega⟩
       · rcases Finset.mem_union.mp hu' with hu1 | hu2
-        · have := Finset.mem_Ico.mp (ih _ (by omega) _ rfl hu1)
-          exact Finset.mem_Ico.mpr ⟨by omega, this.2⟩
-        · have := Finset.mem_Ico.mp (ih _ (by omega) _ rfl hu2)
-          exact Finset.mem_Ico.mpr ⟨by omega, this.2⟩
+        · have := Finset.mem_Ico.mp (ih _ (by wr_omega) _ rfl hu1)
+          exact Finset.mem_Ico.mpr ⟨by wr_omega, this.2⟩
+        · have := Finset.mem_Ico.mp (ih _ (by wr_omega) _ rfl hu2)
+          exact Finset.mem_Ico.mpr ⟨by wr_omega, this.2⟩
     · exact Finset.empty_subset _
 
 private lemma heapSubInts_mem_iff (len base : ℕ) :
@@ -255,31 +255,31 @@ private lemma heapSubInts_mem_iff (len base : ℕ) :
     intro u
     rw [heapSubInts]
     split_ifs with h
-    · rw [Finset.mem_insert, Finset.mem_union, ih _ (by omega) _ rfl, ih _ (by omega) _ rfl]
+    · rw [Finset.mem_insert, Finset.mem_union, ih _ (by wr_omega) _ rfl, ih _ (by wr_omega) _ rfl]
       constructor
       · rintro (rfl | ⟨j, hj, rfl, k, hk⟩ | ⟨j, hj, rfl, k, hk⟩)
         · exact ⟨i, h, rfl, 0, by simp⟩
         · refine ⟨j, hj, rfl, k + 1, ?_⟩
-          rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; omega
+          rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; wr_omega
         · refine ⟨j, hj, rfl, k + 1, ?_⟩
-          rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; omega
+          rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul, hk]; wr_omega
       · rintro ⟨j, hj, rfl, k, hk⟩
         cases k with
         | zero =>
           simp only [Nat.pow_zero, Nat.div_one] at hk
-          left; congr 1; omega
+          left; congr 1; wr_omega
         | succ k =>
           rw [Nat.pow_succ, ← Nat.div_div_eq_div_mul] at hk
-          set q := (j + 1) / 2 ^ k
+          wr_set q := (j + 1) / 2 ^ k
           have hq : q / 2 = i + 1 := hk
           by_cases hpar : q % 2 = 0
-          · right; left; exact ⟨j, hj, rfl, k, by omega⟩
-          · right; right; exact ⟨j, hj, rfl, k, by omega⟩
+          · right; left; exact ⟨j, hj, rfl, k, by wr_omega⟩
+          · right; right; exact ⟨j, hj, rfl, k, by wr_omega⟩
     · constructor
       · intro hu; simp at hu
       · rintro ⟨j, hj, _, k, hk⟩
         have hle : (j + 1) / 2 ^ k ≤ j + 1 := Nat.div_le_self _ _
-        omega
+        wr_omega
 
 private lemma heapSubInts_disjoint_children (len base i : ℕ) :
     Disjoint (heapSubInts len base (2 * i + 1)) (heapSubInts len base (2 * i + 2)) := by
@@ -291,44 +291,44 @@ private lemma heapSubInts_disjoint_children (len base i : ℕ) :
   subst hj
   have h1 : (j1 + 1) / 2 ^ k1 = 2 * i + 2 := hk1
   have h2 : (j1 + 1) / 2 ^ k2 = 2 * i + 3 := hk2
-  have hne : k1 ≠ k2 := fun he => by rw [he] at h1; omega
+  have hne : k1 ≠ k2 := fun he => by rw [he] at h1; wr_omega
   rcases lt_or_gt_of_ne hne with hlt | hgt
   · have hdiv : (j1 + 1) / 2 ^ k2 = ((j1 + 1) / 2 ^ k1) / 2 ^ (k2 - k1) := by
       rw [Nat.div_div_eq_div_mul, ← Nat.pow_add, Nat.add_sub_of_le (le_of_lt hlt)]
     rw [h1, h2] at hdiv
     have h2ge : 2 ≤ 2 ^ (k2 - k1) := by
-      have : 1 ≤ k2 - k1 := by omega
+      have : 1 ≤ k2 - k1 := by wr_omega
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (k2 - k1) := Nat.pow_le_pow_right (by decide) this
     have hle : (2 * i + 2) / 2 ^ (k2 - k1) ≤ (2 * i + 2) / 2 := Nat.div_le_div_left h2ge (by decide)
-    omega
+    wr_omega
   · have hdiv : (j1 + 1) / 2 ^ k1 = ((j1 + 1) / 2 ^ k2) / 2 ^ (k1 - k2) := by
       rw [Nat.div_div_eq_div_mul, ← Nat.pow_add, Nat.add_sub_of_le (le_of_lt hgt)]
     rw [h1, h2] at hdiv
     have h2ge : 2 ≤ 2 ^ (k1 - k2) := by
-      have : 1 ≤ k1 - k2 := by omega
+      have : 1 ≤ k1 - k2 := by wr_omega
       calc 2 = 2 ^ 1 := by norm_num
         _ ≤ 2 ^ (k1 - k2) := Nat.pow_le_pow_right (by decide) this
     have hle : (2 * i + 3) / 2 ^ (k1 - k2) ≤ (2 * i + 3) / 2 := Nat.div_le_div_left h2ge (by decide)
-    omega
+    wr_omega
 
 private lemma heapSubInts_zero (len base : ℕ) :
     heapSubInts len base 0 = Finset.Ico base (base + (len - 1)) := by
   ext u
   rw [heapSubInts_mem_iff, Finset.mem_Ico]
   constructor
-  · rintro ⟨j, hj, rfl, _⟩; omega
+  · rintro ⟨j, hj, rfl, _⟩; wr_omega
   · rintro ⟨h1, h2⟩
-    refine ⟨u - base, by omega, by omega, Nat.log 2 (u - base + 1), ?_⟩
+    refine ⟨u - base, by wr_omega, by wr_omega, Nat.log 2 (u - base + 1), ?_⟩
     have hpos : 0 < u - base + 1 := Nat.succ_pos _
-    have hlo : 2 ^ Nat.log 2 (u - base + 1) ≤ u - base + 1 := Nat.pow_log_le_self 2 (by omega)
+    have hlo : 2 ^ Nat.log 2 (u - base + 1) ≤ u - base + 1 := Nat.pow_log_le_self 2 (by wr_omega)
     have hhi : u - base + 1 < 2 ^ (Nat.log 2 (u - base + 1) + 1) := Nat.lt_pow_succ_log_self (by decide) _
     rw [Nat.pow_succ] at hhi
     have hge1 : 1 ≤ (u - base + 1) / 2 ^ Nat.log 2 (u - base + 1) :=
       Nat.div_pos hlo (Nat.two_pow_pos _)
     have hlt2 : (u - base + 1) / 2 ^ Nat.log 2 (u - base + 1) < 2 := by
-      rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]; omega
-    omega
+      rw [Nat.div_lt_iff_lt_mul (Nat.two_pow_pos _)]; wr_omega
+    wr_omega
 
 /-- Exact `getD` specification of `ltBalStep` after `m ≤ leaves.length - 1` steps. -/
 private lemma ltBalStep_getD {leaves : List ℕ} {base localCap : ℕ} {par0 left0 right0 : List ℕ}
@@ -354,37 +354,37 @@ private lemma ltBalStep_getD {leaves : List ℕ} {base localCap : ℕ} {par0 lef
   have hnode_lt : ∀ idx < 2 * leaves.length - 1, nodeOf idx < localCap := fun idx hidx => by
     dsimp only [nodeOf]
     split_ifs with h
-    · omega
-    · rw [List.getD_eq_getElem _ _ (by omega)]
+    · wr_omega
+    · rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact hleaves_lt _ (List.getElem_mem _)
   have hnode_inj : ∀ i1 < 2 * leaves.length - 1, ∀ i2 < 2 * leaves.length - 1,
       nodeOf i1 = nodeOf i2 → i1 = i2 := fun i1 h1 i2 h2 heq => by
     dsimp only [nodeOf] at heq
     split_ifs at heq with hi1 hi2
-    · omega
-    · rw [List.getD_eq_getElem _ _ (by omega)] at heq
-      exfalso; exact hdisj _ (List.getElem_mem (n := i2 - nInt) (by omega)) (by omega)
-    · rw [List.getD_eq_getElem _ _ (by omega)] at heq
-      exfalso; exact hdisj _ (List.getElem_mem (n := i1 - nInt) (by omega)) (by omega)
-    · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at heq
+    · wr_omega
+    · rw [List.getD_eq_getElem _ _ (by wr_omega)] at heq
+      exfalso; exact hdisj _ (List.getElem_mem (n := i2 - nInt) (by wr_omega)) (by wr_omega)
+    · rw [List.getD_eq_getElem _ _ (by wr_omega)] at heq
+      exfalso; exact hdisj _ (List.getElem_mem (n := i1 - nInt) (by wr_omega)) (by wr_omega)
+    · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at heq
       have hidx := (List.Nodup.getElem_inj_iff hnd).mp heq
-      omega
+      wr_omega
   intro m; induction m with
   | zero =>
     intro _
-    exact ⟨hpL, hlL, hrL, fun _ h => by omega, fun _ _ _ => rfl, fun _ _ _ => ⟨rfl, rfl⟩⟩
+    exact ⟨hpL, hlL, hrL, fun _ h => by wr_omega, fun _ _ _ => rfl, fun _ _ _ => ⟨rfl, rfl⟩⟩
   | succ m ih =>
     intro hm
     let st := ltBalStep leaves base leaves.length par0 left0 right0 m
-    obtain ⟨hp, hl, hr, hdone, hpar_unt, hlr_unt⟩ := ih (by omega)
+    obtain ⟨hp, hl, hr, hdone, hpar_unt, hlr_unt⟩ := ih (by wr_omega)
     dsimp only [ltBalStep]
     let u := base + m
     let lN := nodeOf (2 * m + 1)
     let rN := nodeOf (2 * m + 2)
-    have hu_lt : u < localCap := by dsimp only [u]; omega
-    have hlN_lt : lN < localCap := hnode_lt (2 * m + 1) (by omega)
-    have hrN_lt : rN < localCap := hnode_lt (2 * m + 2) (by omega)
-    have hlr_ne : lN ≠ rN := fun h => by have := hnode_inj (2 * m + 1) (by omega) (2 * m + 2) (by omega) h; omega
+    have hu_lt : u < localCap := by dsimp only [u]; wr_omega
+    have hlN_lt : lN < localCap := hnode_lt (2 * m + 1) (by wr_omega)
+    have hrN_lt : rN < localCap := hnode_lt (2 * m + 2) (by wr_omega)
+    have hlr_ne : lN ≠ rN := fun h => by have := hnode_inj (2 * m + 1) (by wr_omega) (2 * m + 2) (by wr_omega) h; wr_omega
     have hpar_len' : ((st.1.set lN u).set rN u).length = localCap := by
       rw [List.length_set, List.length_set]; exact hp
     have hleft_len' : (st.2.1.set u lN).length = localCap := by rw [List.length_set]; exact hl
@@ -399,24 +399,24 @@ private lemma ltBalStep_getD {leaves : List ℕ} {base localCap : ℕ} {par0 lef
         · rw [List.getD_eq_getElem _ _ (by rw [hpar_len']; exact hlN_lt),
             List.getElem_set_ne hlr_ne.symm, List.getElem_set_self]
         · rw [List.getD_eq_getElem _ _ (by rw [hpar_len']; exact hrN_lt), List.getElem_set_self]
-      · have hk_lt : k < m := by omega
+      · have hk_lt : k < m := by wr_omega
         obtain ⟨h1, h2, h3, h4⟩ := hdone k hk_lt
-        have hku_ne : base + k ≠ u := by dsimp only [u]; omega
+        have hku_ne : base + k ≠ u := by dsimp only [u]; wr_omega
         have hl1_ne : nodeOf (2 * k + 1) ≠ lN := fun h => by
-          have := hnode_inj (2 * k + 1) (by omega) (2 * m + 1) (by omega) h; omega
+          have := hnode_inj (2 * k + 1) (by wr_omega) (2 * m + 1) (by wr_omega) h; wr_omega
         have hl2_ne : nodeOf (2 * k + 1) ≠ rN := fun h => by
-          have := hnode_inj (2 * k + 1) (by omega) (2 * m + 2) (by omega) h; omega
+          have := hnode_inj (2 * k + 1) (by wr_omega) (2 * m + 2) (by wr_omega) h; wr_omega
         have hr1_ne : nodeOf (2 * k + 2) ≠ lN := fun h => by
-          have := hnode_inj (2 * k + 2) (by omega) (2 * m + 1) (by omega) h; omega
+          have := hnode_inj (2 * k + 2) (by wr_omega) (2 * m + 1) (by wr_omega) h; wr_omega
         have hr2_ne : nodeOf (2 * k + 2) ≠ rN := fun h => by
-          have := hnode_inj (2 * k + 2) (by omega) (2 * m + 2) (by omega) h; omega
-        have hnk1_lt : nodeOf (2 * k + 1) < localCap := hnode_lt _ (by omega)
-        have hnk2_lt : nodeOf (2 * k + 2) < localCap := hnode_lt _ (by omega)
+          have := hnode_inj (2 * k + 2) (by wr_omega) (2 * m + 2) (by wr_omega) h; wr_omega
+        have hnk1_lt : nodeOf (2 * k + 1) < localCap := hnode_lt _ (by wr_omega)
+        have hnk2_lt : nodeOf (2 * k + 2) < localCap := hnode_lt _ (by wr_omega)
         refine ⟨?_, ?_, ?_, ?_⟩
-        · rw [List.getD_eq_getElem _ _ (by rw [hleft_len']; omega), List.getElem_set_ne hku_ne.symm,
-            ← List.getD_eq_getElem _ _ (by rw [hl]; omega)]; exact h1
-        · rw [List.getD_eq_getElem _ _ (by rw [hright_len']; omega), List.getElem_set_ne hku_ne.symm,
-            ← List.getD_eq_getElem _ _ (by rw [hr]; omega)]; exact h2
+        · rw [List.getD_eq_getElem _ _ (by rw [hleft_len']; wr_omega), List.getElem_set_ne hku_ne.symm,
+            ← List.getD_eq_getElem _ _ (by rw [hl]; wr_omega)]; exact h1
+        · rw [List.getD_eq_getElem _ _ (by rw [hright_len']; wr_omega), List.getElem_set_ne hku_ne.symm,
+            ← List.getD_eq_getElem _ _ (by rw [hr]; wr_omega)]; exact h2
         · rw [List.getD_eq_getElem _ _ (by rw [hpar_len']; exact hnk1_lt),
             List.getElem_set_ne hl2_ne.symm, List.getElem_set_ne hl1_ne.symm,
             ← List.getD_eq_getElem _ _ (by rw [hp]; exact hnk1_lt)]; exact h3
@@ -428,16 +428,16 @@ private lemma ltBalStep_getD {leaves : List ℕ} {base localCap : ℕ} {par0 lef
       rw [List.getD_eq_getElem _ _ (by rw [hpar_len']; exact hx),
         List.getElem_set_ne hne_m.2.symm, List.getElem_set_ne hne_m.1.symm,
         ← List.getD_eq_getElem _ _ (by rw [hp]; exact hx)]
-      exact hpar_unt x hx fun k hk => hne k (by omega)
+      exact hpar_unt x hx fun k hk => hne k (by wr_omega)
     · intro x hx hne
       have hne_m : x ≠ u := hne m (Nat.lt_succ_self m)
       constructor
       · rw [List.getD_eq_getElem _ _ (by rw [hleft_len']; exact hx),
           List.getElem_set_ne hne_m.symm, ← List.getD_eq_getElem _ _ (by rw [hl]; exact hx)]
-        exact (hlr_unt x hx fun k hk => hne k (by omega)).1
+        exact (hlr_unt x hx fun k hk => hne k (by wr_omega)).1
       · rw [List.getD_eq_getElem _ _ (by rw [hright_len']; exact hx),
           List.getElem_set_ne hne_m.symm, ← List.getD_eq_getElem _ _ (by rw [hr]; exact hx)]
-        exact (hlr_unt x hx fun k hk => hne k (by omega)).2
+        exact (hlr_unt x hx fun k hk => hne k (by wr_omega)).2
 
 /-- Exact realization of `refGraftHeapLTree` by `refGraftLtBalRes`. -/
 lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
@@ -459,13 +459,13 @@ lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
   unfold refGraftLtBalRes
   by_cases hlt2 : leaves.length < 2
   · rw [ite_eq_left_iff.mpr fun h => absurd hlt2 h]
-    have hlen1 : leaves.length = 1 := by omega
+    have hlen1 : leaves.length = 1 := by wr_omega
     have hr_lt : leaves.getD 0 0 < localCap := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hleaves_lt _ (List.getElem_mem _)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hleaves_lt _ (List.getElem_mem _)
     have htree : refGraftHeapLTree leaves hne = LTree.leaf (leaves.getD 0 0) := by
       unfold refGraftHeapLTree; rw [refGraftHeapLTreeGo]
-      have h0 : ¬ (0 < leaves.length - 1) := by omega
-      rw [dite_eq_right h0, List.getD_eq_getElem _ _ (by omega)]
+      have h0 : ¬ (0 < leaves.length - 1) := by wr_omega
+      rw [dite_eq_right h0, List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [Nat.zero_sub]
     have hIco : Finset.Ico base (base + (leaves.length - 1)) = ∅ := by
       rw [hlen1]; simp
@@ -475,11 +475,11 @@ lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hr_lt), List.getElem_set_self]
     · intro u hu huL _
       have hne0 : u ≠ leaves.getD 0 0 := fun h =>
-        huL (by rw [h, List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        huL (by rw [h, List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hu),
         List.getElem_set_ne hne0.symm, ← List.getD_eq_getElem _ _ (by rw [hpL]; exact hu)]
   · rw [ite_eq_right_iff.mpr fun h => absurd h hlt2]
-    have hlen2 : 2 ≤ leaves.length := by omega
+    have hlen2 : 2 ≤ leaves.length := by wr_omega
     let par1 := par0.set base localCap
     have hpL1 : par1.length = localCap := by simp [par1, hpL]
     have hstep := ltBalStep_getD hlen2 hnd hleaves_lt hdisj hcap hpL1 hlL hrL (leaves.length - 1) le_rfl
@@ -491,29 +491,29 @@ lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
       have hnot_ch : ∀ k < nInt, base ≠ nodeOf (2 * k + 1) ∧ base ≠ nodeOf (2 * k + 2) := fun k hk => by
         dsimp only [nodeOf]
         constructor <;> split_ifs with h
-        · omega
-        · rw [List.getD_eq_getElem _ _ (by omega)]
-          intro heq; exact hdisj _ (List.getElem_mem (n := 2 * k + 1 - nInt) (by omega)) (by omega)
-        · omega
-        · rw [List.getD_eq_getElem _ _ (by omega)]
-          intro heq; exact hdisj _ (List.getElem_mem (n := 2 * k + 2 - nInt) (by omega)) (by omega)
-      rw [hpar_unt base (by omega) hnot_ch]
-      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; omega), List.getElem_set_self]
+        · wr_omega
+        · rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          intro heq; exact hdisj _ (List.getElem_mem (n := 2 * k + 1 - nInt) (by wr_omega)) (by wr_omega)
+        · wr_omega
+        · rw [List.getD_eq_getElem _ _ (by wr_omega)]
+          intro heq; exact hdisj _ (List.getElem_mem (n := 2 * k + 2 - nInt) (by wr_omega)) (by wr_omega)
+      rw [hpar_unt base (by wr_omega) hnot_ch]
+      rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; wr_omega), List.getElem_set_self]
     have hnode_lt : ∀ idx < 2 * leaves.length - 1, nodeOf idx < localCap := fun idx hidx => by
       dsimp only [nodeOf]; split_ifs with h
-      · omega
-      · rw [List.getD_eq_getElem _ _ (by omega)]; exact hleaves_lt _ (List.getElem_mem _)
+      · wr_omega
+      · rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hleaves_lt _ (List.getElem_mem _)
     have hnode_ne : ∀ i1 < 2 * leaves.length - 1, ∀ i2 < 2 * leaves.length - 1,
         i1 ≠ i2 → nodeOf i1 ≠ nodeOf i2 := fun i1 h1 i2 h2 hne' heq => by
       dsimp only [nodeOf] at heq
       split_ifs at heq with hi1 hi2
-      · omega
-      · rw [List.getD_eq_getElem _ _ (by omega)] at heq
-        exact hdisj _ (List.getElem_mem (n := i2 - nInt) (by omega)) (by omega)
-      · rw [List.getD_eq_getElem _ _ (by omega)] at heq
-        exact hdisj _ (List.getElem_mem (n := i1 - nInt) (by omega)) (by omega)
-      · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at heq
-        have hidx := (List.Nodup.getElem_inj_iff hnd).mp heq; omega
+      · wr_omega
+      · rw [List.getD_eq_getElem _ _ (by wr_omega)] at heq
+        exact hdisj _ (List.getElem_mem (n := i2 - nInt) (by wr_omega)) (by wr_omega)
+      · rw [List.getD_eq_getElem _ _ (by wr_omega)] at heq
+        exact hdisj _ (List.getElem_mem (n := i1 - nInt) (by wr_omega)) (by wr_omega)
+      · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at heq
+        have hidx := (List.Nodup.getElem_inj_iff hnd).mp heq; wr_omega
     -- Structural induction for refGraftHeapLTreeGo leaves i hi
     have hgo : ∀ (i : ℕ) (hi : i < 2 * leaves.length - 1),
         RefGraftLTreeFlat localCap st.1 st.2.1 st.2.2
@@ -533,49 +533,49 @@ lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
             by_cases hi0 : i = 0
             · subst hi0; simp only [Nat.add_zero, ↓reduceIte]; exact hpar_base
             · simp only [hi0, ↓reduceIte]
-              set p := (i - 1) / 2
-              have hp_lt : p < nInt := by omega
+              wr_set p := (i - 1) / 2
+              have hp_lt : p < nInt := by wr_omega
               obtain ⟨_, _, hpL, hpR⟩ := hdone p hp_lt
               by_cases hodd : i % 2 = 1
-              · have h1 : 2 * p + 1 = i := by omega
+              · have h1 : 2 * p + 1 = i := by wr_omega
                 rw [h1] at hpL; rw [← hni_eq]; exact hpL
-              · have h2 : 2 * p + 2 = i := by omega
+              · have h2 : 2 * p + 2 = i := by wr_omega
                 rw [h2] at hpR; rw [← hni_eq]; exact hpR
           have hnotL : base + i ∉ heapSubInts leaves.length base (2 * i + 1) := fun hm => by
-            have := Finset.mem_Ico.mp (heapSubInts_subset_Ico leaves.length base (2 * i + 1) hm); omega
+            have := Finset.mem_Ico.mp (heapSubInts_subset_Ico leaves.length base (2 * i + 1) hm); wr_omega
           have hnotR : base + i ∉ heapSubInts leaves.length base (2 * i + 2) := fun hm => by
-            have := Finset.mem_Ico.mp (heapSubInts_subset_Ico leaves.length base (2 * i + 2) hm); omega
-          have hsubL := ih _ (by omega) (2 * i + 1) rfl (by omega)
-          have hsubR := ih _ (by omega) (2 * i + 2) rfl (by omega)
+            have := Finset.mem_Ico.mp (heapSubInts_subset_Ico leaves.length base (2 * i + 2) hm); wr_omega
+          have hsubL := ih _ (by wr_omega) (2 * i + 1) rfl (by wr_omega)
+          have hsubR := ih _ (by wr_omega) (2 * i + 2) rfl (by wr_omega)
           have hdiv1 : (if 2 * i + 1 = 0 then localCap else base + (2 * i + 1 - 1) / 2) = base + i := by
-            simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]; congr 1; omega
+            simp only [Nat.add_eq_zero_iff, one_ne_zero, and_false, ↓reduceIte]; congr 1; wr_omega
           have hdiv2 : (if 2 * i + 2 = 0 then localCap else base + (2 * i + 2 - 1) / 2) = base + i := by
-            simp only [Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false, ↓reduceIte]; congr 1; omega
+            simp only [Nat.add_eq_zero_iff, OfNat.ofNat_ne_zero, and_false, ↓reduceIte]; congr 1; wr_omega
           rw [hdiv1] at hsubL; rw [hdiv2] at hsubR
           rw [hni_eq]
           exact ⟨nodeOf (2 * i + 1), nodeOf (2 * i + 2),
             heapSubInts leaves.length base (2 * i + 1), heapSubInts leaves.length base (2 * i + 2),
-            by omega, hpar_i, hL_i, hR_i, hnode_ne _ (by omega) _ (by omega) (by omega),
+            by wr_omega, hpar_i, hL_i, hR_i, hnode_ne _ (by wr_omega) _ (by wr_omega) (by wr_omega),
             hnotL, hnotR, heapSubInts_disjoint_children leaves.length base i, rfl, hsubL, hsubR⟩
         · simp only [hlt, ↓reduceDIte, ↓reduceIte]
-          have hi0 : i ≠ 0 := by omega
+          have hi0 : i ≠ 0 := by wr_omega
           simp only [hi0, ↓reduceIte]
-          have hni_eq : nodeOf i = leaves[i - nInt]'(by omega) := by
-            dsimp only [nodeOf, nInt]; rw [ite_eq_right_iff.mpr fun h => absurd h hlt, List.getD_eq_getElem _ _ (by omega)]
-          set p := (i - 1) / 2
-          have hp_lt : p < nInt := by omega
+          have hni_eq : nodeOf i = leaves[i - nInt]'(by wr_omega) := by
+            dsimp only [nodeOf, nInt]; rw [ite_eq_right_iff.mpr fun h => absurd h hlt, List.getD_eq_getElem _ _ (by wr_omega)]
+          wr_set p := (i - 1) / 2
+          have hp_lt : p < nInt := by wr_omega
           obtain ⟨_, _, hpL, hpR⟩ := hdone p hp_lt
-          have hpar_i : st.1.getD (leaves[i - nInt]'(by omega)) localCap = base + p := by
+          have hpar_i : st.1.getD (leaves[i - nInt]'(by wr_omega)) localCap = base + p := by
             by_cases hodd : i % 2 = 1
-            · have h1 : 2 * p + 1 = i := by omega
+            · have h1 : 2 * p + 1 = i := by wr_omega
               rw [h1] at hpL; rw [← hni_eq]; exact hpL
-            · have h2 : 2 * p + 2 = i := by omega
+            · have h2 : 2 * p + 2 = i := by wr_omega
               rw [h2] at hpR; rw [← hni_eq]; exact hpR
           exact ⟨hni_eq, hleaves_lt _ (List.getElem_mem _), rfl, hpar_i⟩
-    have htop := hgo 0 (by omega)
+    have htop := hgo 0 (by wr_omega)
     have hn0 : nodeOf 0 = base := by
       dsimp only [nodeOf]
-      have h0n : 0 < nInt := by omega
+      have h0n : 0 < nInt := by wr_omega
       simp only [h0n, ↓reduceIte, Nat.add_zero]
     rw [hn0, heapSubInts_zero] at htop
     simp only [↓reduceIte] at htop
@@ -584,16 +584,16 @@ lemma refGraftLtBalRes_realizes {leaves : List ℕ} {base localCap : ℕ}
       have hnot_ch : ∀ k < nInt, u ≠ nodeOf (2 * k + 1) ∧ u ≠ nodeOf (2 * k + 2) := fun k hk => by
         dsimp only [nodeOf]
         constructor <;> split_ifs with h
-        · intro heq; exact huB ⟨by omega, by omega⟩
-        · rw [List.getD_eq_getElem _ _ (by omega)]; intro heq; exact huL (heq ▸ List.getElem_mem _)
-        · intro heq; exact huB ⟨by omega, by omega⟩
-        · rw [List.getD_eq_getElem _ _ (by omega)]; intro heq; exact huL (heq ▸ List.getElem_mem _)
+        · intro heq; exact huB ⟨by wr_omega, by wr_omega⟩
+        · rw [List.getD_eq_getElem _ _ (by wr_omega)]; intro heq; exact huL (heq ▸ List.getElem_mem _)
+        · intro heq; exact huB ⟨by wr_omega, by wr_omega⟩
+        · rw [List.getD_eq_getElem _ _ (by wr_omega)]; intro heq; exact huL (heq ▸ List.getElem_mem _)
       rw [hpar_unt u hu hnot_ch]
-      have hne_b : u ≠ base := fun h => huB ⟨by omega, by omega⟩
+      have hne_b : u ≠ base := fun h => huB ⟨by wr_omega, by wr_omega⟩
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hpL]; exact hu),
         List.getElem_set_ne hne_b.symm, ← List.getD_eq_getElem _ _ (by rw [hpL]; exact hu)]
     · intro u hu huB
-      exact hlr_unt u hu fun k hk heq => huB ⟨by omega, by omega⟩
+      exact hlr_unt u hu fun k hk heq => huB ⟨by wr_omega, by wr_omega⟩
 
 end RefGraftHeapBridge
 

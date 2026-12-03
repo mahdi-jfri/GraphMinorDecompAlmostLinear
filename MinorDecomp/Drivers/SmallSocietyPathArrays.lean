@@ -65,7 +65,7 @@ theorem pathEnds_length (ps : List Path) : (Transaction.mk ps).ends.length = 2 *
   | cons P ps ih =>
     change ([P.first, P.last] ++ (Transaction.mk ps).ends).length = 2 * (P :: ps).length
     simp only [List.length_append, List.length_cons, List.length_nil, ih]
-    omega
+    wr_omega
 
 private theorem pathEnds_eq_edgeCells (ps : List Path) :
     (Transaction.mk ps).ends = edgeCells (ps.map fun P => (P.first, P.last)) := by
@@ -78,24 +78,24 @@ private theorem pathEnds_eq_edgeCells (ps : List Path) :
 
 /-- The even word of each pair is the first vertex of the corresponding path. -/
 theorem pathEnds_get_first (ps : List Path) {i : ℕ} (hi : i < ps.length) :
-    (Transaction.mk ps).ends[i + i]'(by rw [pathEnds_length]; omega) = ps[i].first := by
+    (Transaction.mk ps).ends[i + i]'(by rw [pathEnds_length]; wr_omega) = ps[i].first := by
   have h : i < (ps.map fun P => (P.first, P.last)).length := by simpa using hi
-  have hh := edgeCells_getElem_fst h (by rw [length_edgeCells]; simp; omega)
+  have hh := edgeCells_getElem_fst h (by rw [length_edgeCells]; simp; wr_omega)
   rw [List.getD_eq_getElem _ _ h] at hh
   simpa only [← pathEnds_eq_edgeCells, List.getElem_map] using hh
 
 /-- The odd word of each pair is the last vertex of the corresponding path. -/
 theorem pathEnds_get_last (ps : List Path) {i : ℕ} (hi : i < ps.length) :
-    (Transaction.mk ps).ends[i + i + 1]'(by rw [pathEnds_length]; omega) = ps[i].last := by
+    (Transaction.mk ps).ends[i + i + 1]'(by rw [pathEnds_length]; wr_omega) = ps[i].last := by
   have h : i < (ps.map fun P => (P.first, P.last)).length := by simpa using hi
-  have hh := edgeCells_getElem_snd h (by rw [length_edgeCells]; simp; omega)
+  have hh := edgeCells_getElem_snd h (by rw [length_edgeCells]; simp; wr_omega)
   rw [List.getD_eq_getElem _ _ h] at hh
   simpa only [← pathEnds_eq_edgeCells, List.getElem_map] using hh
 
 private theorem block_split_suffix (a total written amount : ℕ) (h : written + amount ≤ total) :
     Assn.block (a + written) (total - written) =
       Assn.block (a + written) amount * Assn.block (a + (written + amount)) (total - (written + amount)) := by
-  have hcount : total - written = amount + (total - (written + amount)) := by omega
+  have hcount : total - written = amount + (total - (written + amount)) := by wr_omega
   rw [hcount, Assn.block_add, Nat.add_assoc]
 
 /-- The collection scan preserves the candidate and builds both arrays in order. -/
@@ -142,20 +142,20 @@ theorem collectPathArrays_meets {w : ℕ} {p : Program} {f layout copyPath : ℕ
     have hshape : P.edges.length + 1 = P.verts.length := hShape P (List.getElem_mem hhi)
     have hplen : P.encode.length = P.verts.length + P.edges.length + 2 := by
       simp only [Path.encode, encList, List.length_append, List.length_cons]
-      omega
+      wr_omega
     have hwlen := congrArg List.length hwords
     have hvlen := congrArg List.length hv
     simp only [List.length_append] at hwlen hvlen
     have hdrop : words.drop (wordPref i).length = P.encode ++ suffix := by rw [hwords]; simp
     have hoff := (checkedPathEndOffset_eq_iff (xs := words) (i := (wordPref i).length)
-      (e := (wordPref (i + 1)).length) (by omega)).mpr ⟨P, suffix, hdrop, hshape, hj⟩
+      (e := (wordPref (i + 1)).length) (by wr_omega)).mpr ⟨P, suffix, hdrop, hshape, hj⟩
     have hsplit : Assn.list a words =
         Assn.list a (wordPref i) * Assn.list (a + (wordPref i).length) (encList P.verts) *
           Assn.list (a + ((wordPref i).length + (encList P.verts).length)) (encList P.edges ++ suffix) := by
       rw [hwords, Path.encode, List.append_assoc, Assn.list_append, Assn.list_append,
         Nat.add_assoc, mul_assoc]
-    have hsplitV := block_split_suffix b allVerts.length (vertPref i).length P.verts.length (by omega)
-    have hsplitE := block_split_suffix e (2 * ps.length) (2 * i) 2 (by omega)
+    have hsplitV := block_split_suffix b allVerts.length (vertPref i).length P.verts.length (by wr_omega)
+    have hsplitE := block_split_suffix e (2 * ps.length) (2 * i) 2 (by wr_omega)
     sep_step from (words, (wordPref i).length) with hNext
     change next = checkedPathEndOffset words (wordPref i).length at hNext
     rw [hoff] at hNext
@@ -187,6 +187,6 @@ theorem collectPathArrays_meets {w : ℕ} {p : Program} {f layout copyPath : ℕ
   sep_entail
   dsimp only [round, words]
   push_cast
-  nlinarith only [show (0 : ℤ) ≤ ps.length by positivity]
+  wr_nlinarith only [show (0 : ℤ) ≤ ps.length by positivity]
 
 end MinorDecomp

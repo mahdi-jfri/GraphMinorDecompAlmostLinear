@@ -43,20 +43,20 @@ theorem letterIdx_inj {φ ψ : Fin 2} {i j : Fin mP} (h : φ.1 * mP + i.1 = ψ.1
     φ = ψ ∧ i = j := by
   have hi := i.2
   have hj := j.2
-  fin_cases φ <;> fin_cases ψ <;> simp at h ⊢ <;> first | exact Fin.ext h | omega
+  fin_cases φ <;> fin_cases ψ <;> simp at h ⊢ <;> first | exact Fin.ext h | wr_omega
 
 include su in
 theorem disj_XY (φ ψ : Fin 2) (i j : Fin mP) :
     Disjoint {v | v ∈ (radX₀ φ i).verts} {v | v ∈ (radY₀ ψ j).verts} := by
   have hφ := φ.2
   have hψ := ψ.2
-  have h1 : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by omega)
-  have h2 : 2 * mP ≤ (2 + ψ.1) * mP := Nat.mul_le_mul_right mP (by omega)
-  have h3 : (2 + ψ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by omega)
+  have h1 : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+  have h2 : 2 * mP ≤ (2 + ψ.1) * mP := Nat.mul_le_mul_right mP (by wr_omega)
+  have h3 : (2 + ψ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by wr_omega)
   have hi := i.2
   have hj := j.2
-  have h := su.allRad_disj (φ.1 * mP + i.1) ((2 + ψ.1) * mP + (mP - 1 - j.1)) (by omega)
-    (by omega) (by omega)
+  have h := su.allRad_disj (φ.1 * mP + i.1) ((2 + ψ.1) * mP + (mP - 1 - j.1)) (by wr_omega)
+    (by wr_omega) (by wr_omega)
   rwa [letterHandleAll_X, letterHandleAll_Y] at h
 
 include su in
@@ -64,11 +64,11 @@ theorem disj_XX {φ ψ : Fin 2} {i j : Fin mP} (hij : φ ≠ ψ ∨ i ≠ j) :
     Disjoint {v | v ∈ (radX₀ φ i).verts} {v | v ∈ (radX₀ ψ j).verts} := by
   have hφ := φ.2
   have hψ := ψ.2
-  have h1 : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by omega)
-  have h2 : ψ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by omega)
+  have h1 : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+  have h2 : ψ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by wr_omega)
   have hi := i.2
   have hj := j.2
-  have h := su.allRad_disj (φ.1 * mP + i.1) (ψ.1 * mP + j.1) (by omega) (by omega)
+  have h := su.allRad_disj (φ.1 * mP + i.1) (ψ.1 * mP + j.1) (by wr_omega) (by wr_omega)
     (fun e => by obtain ⟨rfl, rfl⟩ := letterIdx_inj e; simp at hij)
   rwa [letterHandleAll_X, letterHandleAll_X] at h
 
@@ -77,17 +77,17 @@ theorem disj_YY {φ ψ : Fin 2} {i j : Fin mP} (hij : φ ≠ ψ ∨ i ≠ j) :
     Disjoint {v | v ∈ (radY₀ φ i).verts} {v | v ∈ (radY₀ ψ j).verts} := by
   have hφ := φ.2
   have hψ := ψ.2
-  have h1 : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by omega)
-  have h2 : (2 + ψ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by omega)
+  have h1 : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+  have h2 : (2 + ψ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by wr_omega)
   have hi := i.2
   have hj := j.2
   have h := su.allRad_disj ((2 + φ.1) * mP + (mP - 1 - i.1)) ((2 + ψ.1) * mP + (mP - 1 - j.1))
-    (by omega) (by omega) (fun e => by
+    (by wr_omega) (by wr_omega) (fun e => by
       have e' : (φ.1 * mP + (mP - 1 - i.1)) = ψ.1 * mP + (mP - 1 - j.1) := by
-        rw [Nat.add_mul, Nat.add_mul] at e; omega
-      obtain ⟨rfl, h⟩ := letterIdx_inj (i := ⟨mP - 1 - i.1, by omega⟩)
-        (j := ⟨mP - 1 - j.1, by omega⟩) e'
-      have : i = j := Fin.ext (by have := congrArg Fin.val h; simp at this; omega)
+        rw [Nat.add_mul, Nat.add_mul] at e; wr_omega
+      obtain ⟨rfl, h⟩ := letterIdx_inj (i := ⟨mP - 1 - i.1, by wr_omega⟩)
+        (j := ⟨mP - 1 - j.1, by wr_omega⟩) e'
+      have : i = j := Fin.ext (by have := congrArg Fin.val h; simp at this; wr_omega)
       subst this
       simp at hij)
   rwa [letterHandleAll_Y, letterHandleAll_Y] at h
@@ -98,7 +98,7 @@ theorem disj_YY {φ ψ : Fin 2} {i j : Fin mP} (hij : φ ≠ ψ ∨ i ≠ j) :
 def ring (_ : LetterHandleSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG)
     (i : Fin (3 * n + 3)) : Fin s :=
   ⟨c + Wall.lemma106L p + 1 + 1 + i.1, by
-    have := i.2; have := bandStep_g_room hn hc_room; omega⟩
+    have := i.2; have := bandStep_g_room hn hc_room; wr_omega⟩
 
 /-- The first path `a* = 3n + 4` of the extra level. -/
 def aS (_ : LetterHandleSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG) :
@@ -108,12 +108,12 @@ def aS (_ : LetterHandleSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ ra
 def bS (_ : LetterHandleSetup T hR arcChoice hn hs hN hc_room P_paths radX₀ radY₀ radG) :
     Fin (8 * n) := letterRailB hn (letterEx n)
 
-theorem aS_val : su.aS.1 = 3 * n + 4 := by simp [aS, letterRailA, letterEx]; omega
+theorem aS_val : su.aS.1 = 3 * n + 4 := by simp [aS, letterRailA, letterEx]; wr_omega
 
-theorem bS_val : su.bS.1 = 5 * n - 5 := by simp [bS, letterRailB, letterEx]; omega
+theorem bS_val : su.bS.1 = 5 * n - 5 := by simp [bS, letterRailB, letterEx]; wr_omega
 
 theorem gR_lt_ring (i : Fin (3 * n + 3)) : su.gR < su.ring i :=
-  Fin.mk_lt_mk.mpr (by omega)
+  Fin.mk_lt_mk.mpr (by wr_omega)
 
 /-- **The `X` radial path misses the cycle of a level after its contact.** Between its contact with
 the cycle and its restriction point, `radX φ k` is in the middle of path `k`, which meets the cycle
@@ -134,7 +134,7 @@ theorem X_off (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) {t : ℕ}
   · rw [hMf]
     intro he
     have := (List.Nodup.getElem_inj_iff (su.hX_orth φ (su.ext.sel φ k)).1.1.2.1).mp he
-    omega
+    wr_omega
   · rw [hMl]
     intro he
     exact Set.disjoint_left.mp (su.disj_XY φ φ (su.ext.sel φ k) (su.ext.sel φ k))
@@ -161,7 +161,7 @@ theorem Y_off (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) {t : ℕ}
   · rw [hMl]
     intro he
     have := (List.Nodup.getElem_inj_iff (su.hY_orth φ (su.ext.sel φ k)).1.1.2.1).mp he
-    omega
+    wr_omega
 
 /-- The contact of `radX φ k` with the cycle of a level comes before its first contact with
 `Ω_g`. -/
@@ -346,9 +346,9 @@ theorem rail_props (φ : Fin 2) (k : Fin (8 * n)) (hk1 : 2 ≤ k.1) (hk2 : k.1 �
   · by_contra hlt
     have hQne : Q.verts ≠ [] := hQ.1
     have h1 : Q.verts.length = 1 := by
-      have := List.length_pos_of_ne_nil hQne; omega
+      have := List.length_pos_of_ne_nil hQne; wr_omega
     have hl : Q.last = Q.first := by
-      rw [letterPath_first_eq (by omega), letterPath_last_eq (by omega)]
+      rw [letterPath_first_eq (by wr_omega), letterPath_last_eq (by wr_omega)]
       simp only [h1, Nat.sub_self]
     exact hne ((hfirst.symm.trans hl.symm).trans hlast)
   · intro e he
@@ -371,23 +371,23 @@ theorem rail_props (φ : Fin 2) (k : Fin (8 * n)) (hk1 : 2 ≤ k.1) (hk2 : k.1 �
     · exact hns (su.site_of_Ω hu_lt (su.Xb_Ω hX))
     · obtain ⟨u', hu', he⟩ := List.mem_map.mp hR
       have hu'in := (su.prep.rect φ).hR_sub u' hu'
-      have hu'P := su.ext.hst_paths φ ⟨8 * n - 2, by omega⟩
-      have hu'v : u' ∈ ((su.ext.st φ).rails ⟨8 * n - 2, by omega⟩).verts :=
+      have hu'P := su.ext.hst_paths φ ⟨8 * n - 2, by wr_omega⟩
+      have hu'v : u' ∈ ((su.ext.st φ).rails ⟨8 * n - 2, by wr_omega⟩).verts :=
         ((Path.mem_inner_iff hu'P.2.1 hu'P.1 u').mp hu'in).1
       have heq : u' = u := su.ext.rc.emb.hv_inj (hu'P.2.2.2.1 u' hu'v) hu_lt he
       subst heq
-      exact Set.disjoint_left.mp (su.ext.hst_disj φ k ⟨8 * n - 2, by omega⟩
-        (fun h => by have := congrArg Fin.val h; simp at this; omega)) hu hu'v
+      exact Set.disjoint_left.mp (su.ext.hst_disj φ k ⟨8 * n - 2, by wr_omega⟩
+        (fun h => by have := congrArg Fin.val h; simp at this; wr_omega)) hu hu'v
     · exact hns (su.site_of_Ω hu_lt (su.Yb_Ω hY))
     · obtain ⟨u', hu', he⟩ := List.mem_map.mp hL
       have hu'in := (su.prep.rect φ).hL_sub u' hu'
-      have hu'P := su.ext.hst_paths φ ⟨1, by omega⟩
-      have hu'v : u' ∈ ((su.ext.st φ).rails ⟨1, by omega⟩).verts :=
+      have hu'P := su.ext.hst_paths φ ⟨1, by wr_omega⟩
+      have hu'v : u' ∈ ((su.ext.st φ).rails ⟨1, by wr_omega⟩).verts :=
         ((Path.mem_inner_iff hu'P.2.1 hu'P.1 u').mp hu'in).1
       have heq : u' = u := su.ext.rc.emb.hv_inj (hu'P.2.2.2.1 u' hu'v) hu_lt he
       subst heq
-      exact Set.disjoint_left.mp (su.ext.hst_disj φ k ⟨1, by omega⟩
-        (fun h => by have := congrArg Fin.val h; simp at this; omega)) hu hu'v
+      exact Set.disjoint_left.mp (su.ext.hst_disj φ k ⟨1, by wr_omega⟩
+        (fun h => by have := congrArg Fin.val h; simp at this; wr_omega)) hu hu'v
 
 end LetterHandleSetup
 

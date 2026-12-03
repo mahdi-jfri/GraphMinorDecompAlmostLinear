@@ -42,7 +42,7 @@ private theorem blockCount_pos {w : SurfaceWord} (hw : w ≠ []) : 2 ≤ Surface
   rw [show ℓ :: rest = [ℓ] ++ rest from rfl, SurfaceWord.blockCount_append,
     SurfaceWord.blockCount_singleton]
   cases ℓ
-  · simp only [letterFamilies]; omega
+  · simp only [letterFamilies]; wr_omega
   · simp [letterFamilies]
 
 private theorem ofFn_getD_eq {L : List Path} {n : ℕ} (h : L.length = n) :
@@ -85,13 +85,13 @@ theorem not_embeds {H : Graph} (hHs : H.IsSimple) (hnp : ¬ H.EmbedsIn 2 True)
   have hlt := surfaceWordPairs_lt St.w M
   have hF := IsRayLinkage.unreindex (P := WD.P) (f := sel) hlt hF₀
   -- The mesh of `w` from Lemma 10.3, part 4.
-  set pairs := surfaceWordPairs St.w M with hpairs
-  set p' := pairs.length with hp'
+  wr_set pairs := surfaceWordPairs St.w M with hpairs
+  wr_set p' := pairs.length with hp'
   have h2p : 2 * p' = SurfaceWord.blockCount St.w * M := surfaceWordPairs_length St.w M
   have hbc := blockCount_pos hw0
   have hp'pos : 0 < p' := by
-    have : 2 * 4 ≤ SurfaceWord.blockCount St.w * M := Nat.mul_le_mul (by omega) hM4
-    omega
+    have : 2 * 4 ≤ SurfaceWord.blockCount St.w * M := Nat.mul_le_mul (by wr_omega) hM4
+    wr_omega
   have hm := isPartialMatching_surfaceWordPairs St.w M
   obtain ⟨⟨hm1, hm2⟩, ⟨hlen, hpath, hdisj⟩, -, hcot⟩ := hF
   let P'' : Fin (2 * p') → Path := fun c => WD.P (sel (Fin.cast h2p c))
@@ -115,7 +115,7 @@ theorem not_embeds {H : Graph} (hHs : H.IsSimple) (hnp : ¬ H.EmbedsIn 2 True)
     congr 1
     exact List.ofFn_congr h2p _
   obtain ⟨-, -, -, -, -, Mm, hMm, -⟩ := TracedMap.lemma_10_3_part4 WD.T WD.hR WD.hCyl WD.hS.2.1
-    WD.arcChoice WD.hσ WD.hN (t := t0) (h := M) (by omega) ht0 hp'pos P'' hrays.1 hrays.2.1
+    WD.arcChoice WD.hσ WD.hN (t := t0) (h := M) (by wr_omega) ht0 hp'pos P'' hrays.1 hrays.2.1
     hrays.2.2 L pairA pairB
     (fun m he => (hm1 _ (List.getElem_mem m.2)).2.2 (congrArg Fin.val he))
     (fun m₁ m₂ he => Fin.ext (hm.fst_injective m₁.2 m₂.2 (congrArg Fin.val he)))

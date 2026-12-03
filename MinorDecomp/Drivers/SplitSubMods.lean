@@ -55,7 +55,7 @@ theorem split_incBuild_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw 
       (idx "incFill")) (by simp [wramGraphMod, incMod]))
     hcnt hpre hfill
   refine hinc.withCost_mono fun x _ => ?_
-  unfold incBuildCost splitK_inc Graph.size; omega
+  unfold incBuildCost splitK_inc Graph.size; wr_omega
 
 theorem split_compOff_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (hg : wramGraphMod.Placed p idx) :
@@ -73,7 +73,7 @@ theorem split_compOff_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw :
     (hg.get (n := "compOff") (b := fun idx => compOff (idx "compOffLoop"))
       (by simp [wramGraphMod, compOffMod])) hlp
   refine hco.withCost_mono fun x _ => ?_
-  unfold compOffCost splitK_comp Graph.size; omega
+  unfold compOffCost splitK_comp Graph.size; wr_omega
 
 theorem split_flow_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (ha : arrayMod.Placed p idx) (hs : stackMod.Placed p idx) (hfl : flowMod.Placed p idx) :
@@ -211,7 +211,7 @@ theorem split_lemma61Chords_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       (idx "incBuild") (idx "simpleShadow") (idx "mapMarkRealList") (idx "mapPackBase"))
     (by simp [lemma61ChordsMod])) hload hloop hinc hshad hmark hpack
   refine hbuild.withCost_mono fun s _ => ?_
-  unfold splitK_inc splitK_ch; omega
+  unfold splitK_inc splitK_ch; wr_omega
 
 theorem split_lemma61_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (hl61 : lemma61Mod.Placed p idx) (hch : lemma61ChordsMod.Placed p idx)
@@ -327,7 +327,7 @@ theorem split_mapCompress_meets {w : ℕ} {p : Program} {idx : String → ℕ}
   have hp2 := mapPass2_meets (hm.get (n := "mapPass2") (b := fun idx => mapPass2 (idx "mapPass2Setup") (idx "mapPass2Finish")) (by simp [mapCompressMod])) hp2s hp2f
   have hmc := mapCompress_meets (hm.get (n := "mapCompress") (b := fun idx => mapCompress (idx "mapPass1") (idx "mapPass2")) (by simp [mapCompressMod])) hp1 hp2
   refine hmc.withCost_mono fun s _ => ?_
-  unfold splitK_mc; omega
+  unfold splitK_mc; wr_omega
 
 theorem split_lemma71_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (hl : lemma71Mod.Placed p idx) (htb : torsoBuildMod.Placed p idx)
@@ -387,7 +387,7 @@ theorem split_wallExtract_meets {w : ℕ} {p : Program} {idx : String → ℕ} (
       splitK_we * (s.J.n + s.Q * s.Q + 1)) := by
   have h1 := wallExtractMod_meets hwe ha (split_incBuild_meets hw hg ha)
   refine h1.withCost_mono fun s _ => ?_
-  unfold splitK_inc splitK_we; omega
+  unfold splitK_inc splitK_we; wr_omega
 
 theorem split_findHeavyComp_meets {w : ℕ} {p : Program} {idx : String → ℕ} (hw : 1 < 2 ^ w)
     (hsh : splitHelpersMod.Placed p idx) (hg : wramGraphMod.Placed p idx) (ha : arrayMod.Placed p idx) :

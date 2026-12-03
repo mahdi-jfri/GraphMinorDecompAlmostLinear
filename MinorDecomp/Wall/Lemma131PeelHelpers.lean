@@ -69,7 +69,7 @@ end
 public lemma list_set_pref_at_peel {D pref : List ℕ} {i v : ℕ}
     (hp : pref.length = i) (hi : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
-  rw [List.set_append, ite_eq_right (by omega), hp, Nat.sub_self, List.append_assoc]
+  rw [List.set_append, ite_eq_right (by wr_omega), hp, Nat.sub_self, List.append_assoc]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hi), List.set_cons_zero]; rfl
 
@@ -90,7 +90,7 @@ public lemma cycleMarkFold_eq_cycleMarkArray (M : Map) (C : List (Fin M.F)) :
     | zero => intro _ z; simp [cycleMarkFold]
     | succ m ih =>
       intro hm z
-      have hml : m < C.length := by omega
+      have hml : m < C.length := by wr_omega
       let c := C[m]'hml
       have hlen := cycleMarkFold_length M C m
       have hstep : cycleMarkFold M C (m + 1) =
@@ -122,7 +122,7 @@ public lemma cycleMarkFold_eq_cycleMarkArray (M : Map) (C : List (Fin M.F)) :
               have hgs := List.getElem_set_self (l := cycleMarkFold M C m)
                 (i := c.1) (a := 1) (by simp [hlen, c.2])
               exact (by simpa only [← h1] using hgs : _ = 1).trans (by simp [hz1])
-            · rw [List.getElem_set_ne (Ne.symm h1) (by simp [hlen, z.2]), ih (by omega) z]
+            · rw [List.getElem_set_ne (Ne.symm h1) (by simp [hlen, z.2]), ih (by wr_omega) z]
               have hne : ¬ (z = c ∨ z = M.t0 c ∨ z = M.t2 c ∨ z = M.t0 (M.t2 c)) := by
                 rintro (rfl | rfl | rfl | rfl) <;> contradiction
               simp [hne]
@@ -171,10 +171,10 @@ public lemma oldToNewTable_getD_eq (M : Map) (side : List ℕ) :
       (oldToNewPrefix M side k).getD z.1 0 = (keptFlagsPrefix M side k).idxOf z := by
     intro k
     induction k with
-    | zero => intro _ z hz; omega
+    | zero => intro _ z hz; wr_omega
     | succ m ih =>
       intro hm z hzk hmem
-      have hml : m < M.F := by omega
+      have hml : m < M.F := by wr_omega
       let zm : Fin M.F := ⟨m, hml⟩
       have hlen := oldToNewPrefix_length M side m
       have hks := keptFlagsPrefix_succ M side hml
@@ -192,9 +192,9 @@ public lemma oldToNewTable_getD_eq (M : Map) (side : List ℕ) :
             have hmem_tk := List.mem_of_mem_filter h
             rcases List.mem_iff_getElem.mp hmem_tk with ⟨j, hj, hjz⟩
             have hjlt : j < m := by
-              simp only [List.length_take, List.length_finRange, Nat.min_eq_left (by omega : m ≤ M.F)] at hj; exact hj
+              simp only [List.length_take, List.length_finRange, Nat.min_eq_left (by wr_omega : m ≤ M.F)] at hj; exact hj
             simp only [List.getElem_take, List.getElem_finRange, Fin.ext_iff, Fin.val_cast] at hjz
-            dsimp only [zm] at hjz; omega
+            dsimp only [zm] at hjz; wr_omega
           rw [List.idxOf_append_of_notMem hnot, List.idxOf_cons_self, Nat.add_zero]
         · rw [List.getD_eq_getElem _ _ (by simp [hlen, z.2]),
               List.getElem_set_ne (Ne.symm hzm) (by simp [hlen, z.2]),
@@ -204,7 +204,7 @@ public lemma oldToNewTable_getD_eq (M : Map) (side : List ℕ) :
             rcases List.mem_append.mp hmem with h | h
             · exact h
             · simp only [List.mem_singleton] at h; exact (hzm (congrArg Fin.val h)).elim
-          rw [List.idxOf_append_of_mem hmem', ih (by omega) z (by omega) hmem']
+          rw [List.idxOf_append_of_mem hmem', ih (by wr_omega) z (by wr_omega) hmem']
       · rw [ite_eq_right hcond] at hks ⊢
         rw [hks] at hmem ⊢
         have hzm : z.1 ≠ m := by
@@ -212,10 +212,10 @@ public lemma oldToNewTable_getD_eq (M : Map) (side : List ℕ) :
           have hmem_tk := List.mem_of_mem_filter hmem
           rcases List.mem_iff_getElem.mp hmem_tk with ⟨j, hj, hjz⟩
           have hjlt : j < m := by
-            simp only [List.length_take, List.length_finRange, Nat.min_eq_left (by omega : m ≤ M.F)] at hj; exact hj
+            simp only [List.length_take, List.length_finRange, Nat.min_eq_left (by wr_omega : m ≤ M.F)] at hj; exact hj
           simp only [List.getElem_take, List.getElem_finRange, Fin.ext_iff, Fin.val_cast] at hjz
-          omega
-        exact ih (by omega) z (by omega) hmem
+          wr_omega
+        exact ih (by wr_omega) z (by wr_omega) hmem
   intro z hz
   rw [← keptFlagsPrefix_full] at hz ⊢
   exact hinv M.F le_rfl z z.2 hz
@@ -255,10 +255,10 @@ public lemma peelRewireLoop_eq_of_agree {M : NodeMap} (hM : M.IsValid) (hχ : M.
       intro _ x hx
       rcases hx with hm | ⟨_, hi, _⟩
       · simpa [peelRewireLoop, t1Init] using hagree x hm
-      · omega
+      · wr_omega
     | succ m ih =>
       intro hm x hx
-      have hml : m < C'.length := by omega
+      have hml : m < C'.length := by wr_omega
       let a := M.t0 (M.t2 (C'[m]'hml))
       let b := M.t2 (C'[(m + 1) % C'.length]'(Nat.mod_lt _ hL))
       have ha_mem : a ∈ kept := (hkept_mem _).mpr (Or.inr (by
@@ -297,7 +297,7 @@ public lemma peelRewireLoop_eq_of_agree {M : NodeMap} (hM : M.IsValid) (hχ : M.
           exact (by simpa only [← hxa] using g2 : _ = kept.idxOf b).trans
             (by simpa only [← hxa] using g1 : _ = kept.idxOf b).symm
         · rw [List.getElem_set_ne (Ne.symm hxa), List.getElem_set_ne (Ne.symm hxa)]
-          apply ih (by omega) x
+          apply ih (by wr_omega) x
           rcases hx with h1 | ⟨i, hi, hdisj⟩
           · exact Or.inl h1
           · by_cases him : i.1 = m
@@ -315,7 +315,7 @@ public lemma peelRewireLoop_eq_of_agree {M : NodeMap} (hM : M.IsValid) (hχ : M.
                   have hb : b = kept[x.1]'x.2 := h.symm
                   rw [hb, hnd]
                 exact (hxb hx_eq).elim
-            · exact Or.inr ⟨i, by omega, hdisj⟩
+            · exact Or.inr ⟨i, by wr_omega, hdisj⟩
   apply List.ext_getElem
   · rw [peelRewireLoop_length, peelRewireLoop_length, hlen]; simp [t1Init]
   · intro x hx1 hx2
@@ -341,7 +341,7 @@ public lemma peelRewireLoop_eq_of_agree {M : NodeMap} (hM : M.IsValid) (hχ : M.
           · exact hns (.trans _ _ _ (hC'_side _ (List.getElem_mem hj)) (he ▸ .rel _ _ (Or.inl (Or.inl rfl))))
           · let jp : Fin C'.length := ⟨(j + C'.length - 1) % C'.length, Nat.mod_lt _ hL⟩
             have hj_nxt : (jp.1 + 1) % C'.length = j := by
-              dsimp only [jp]; rw [Nat.mod_add_mod, show j + C'.length - 1 + 1 = j + C'.length by omega,
+              dsimp only [jp]; rw [Nat.mod_add_mod, show j + C'.length - 1 + 1 = j + C'.length by wr_omega,
                 Nat.add_mod_right, Nat.mod_eq_of_lt hj]
             exact hbdry ⟨jp, Or.inr (by rw [he]; congr 2; exact hj_nxt.symm)⟩
           · exact hbdry ⟨⟨j, hj⟩, Or.inl he⟩
@@ -445,7 +445,7 @@ public theorem markCycleFlags_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 < 
      80 * (C.length - i) + 12,
      [Assn.list pT0 (mapT0Table M), Assn.list pT2 (mapT2Table M),
       Assn.list pCyc (C.map Fin.val), Assn.list pOnC (cycleMarkFold M C i)]⟩) with st
-  · have hi : i < C.length := by omega
+  · have hi : i < C.length := by wr_omega
     let c := C[i]'hi
     have hc_lt : c.1 < M.F := c.2
     have hc0_lt : (M.t0 c).1 < M.F := (M.t0 c).2
@@ -523,32 +523,32 @@ public theorem alignCycleBySide_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 
      50 * (C.length - i) + 12,
      [Assn.list pT2 (mapT2Table M), Assn.list pCyc (C.map Fin.val),
       Assn.list pSide side, Assn.list pCycA (aligned.take i ++ D.drop i)]⟩) with st
-  · have hi : i < C.length := by omega
+  · have hi : i < C.length := by wr_omega
     let c := C[i]'hi
     have hc_lt : c.1 < M.F := c.2
     have hT2_l : (mapT2Table M).length = M.F := mapT2Table_length M
     have hcur_l : (aligned.take i ++ D.drop i).length = C.length := by
-      simp [hAl_len, D]; omega
+      simp [hAl_len, D]; wr_omega
     have hC_g : (C.map Fin.val)[i]'(by simp [hi]) = c.1 := by simp [c]
     have hT2_c : (mapT2Table M)[c.1]'(by rw [hT2_l]; exact hc_lt) = (M.t2 c).1 := by simp [mapT2Table]
-    have hside_g : side[c.1]'(by omega) = side.getD c.1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hside_g : side[c.1]'(by wr_omega) = side.getD c.1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; (try subst c_1); rw [hC_g]
     sep_step; (try subst s); rw [hside_g]
     sep_step -- if s == 1
-    · have hal_i : aligned[i]'(by omega) = c.1 := by
+    · have hal_i : aligned[i]'(by wr_omega) = c.1 := by
         simp only [aligned, alignCycleBySide, List.getElem_map, beq_iff_eq]
         rw [ite_eq_left hcond]
       have hset : (aligned.take i ++ D.drop i).set i c.1 = aligned.take (i + 1) ++ D.drop (i + 1) := by
         have h1 := list_set_pref_at_peel (D := D) (pref := aligned.take i) (i := i) (v := c.1)
-          (by simp [hAl_len]; omega) (by simp [D]; omega)
+          (by simp [hAl_len]; wr_omega) (by simp [D]; wr_omega)
         rw [h1, ← hal_i, List.take_succ_eq_append_getElem]
       sep_step
-    · have hal_i : aligned[i]'(by omega) = (M.t2 c).1 := by
+    · have hal_i : aligned[i]'(by wr_omega) = (M.t2 c).1 := by
         simp only [aligned, alignCycleBySide, List.getElem_map, beq_iff_eq]
         rw [ite_eq_right hcond]
       have hset : (aligned.take i ++ D.drop i).set i (M.t2 c).1 = aligned.take (i + 1) ++ D.drop (i + 1) := by
         have h1 := list_set_pref_at_peel (D := D) (pref := aligned.take i) (i := i) (v := (M.t2 c).1)
-          (by simp [hAl_len]; omega) (by simp [D]; omega)
+          (by simp [hAl_len]; wr_omega) (by simp [D]; wr_omega)
         rw [h1, ← hal_i, List.take_succ_eq_append_getElem]
       sep_step; (try subst c2); rw [hT2_c]
       sep_step
@@ -620,18 +620,18 @@ public theorem collectKeptFlags_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 
      [Assn.list pT2 (mapT2Table M), Assn.list pSide side,
       Assn.list pKept ((keptFlagsPrefix M side z).map Fin.val ++ D.drop (keptFlagsPrefix M side z).length),
       Assn.list pOTN (oldToNewPrefix M side z)]⟩) with st
-  · have hz : z < M.F := by omega
+  · have hz : z < M.F := by wr_omega
     let zf : Fin M.F := ⟨z, hz⟩
     have hz2_lt : (M.t2 zf).1 < M.F := (M.t2 zf).2
     have hT2_l : (mapT2Table M).length = M.F := mapT2Table_length M
     have hkle : (keptFlagsPrefix M side z).length ≤ z := keptFlagsPrefix_length_le M side z
     have hcurK_l : ((keptFlagsPrefix M side z).map Fin.val ++ D.drop (keptFlagsPrefix M side z).length).length =
-        M.F := by simp [hDlen]; omega
+        M.F := by simp [hDlen]; wr_omega
     have hcurO_l : (oldToNewPrefix M side z).length = M.F := oldToNewPrefix_length M side z
-    have hs1_g : side[z]'(by omega) = side.getD z 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hs1_g : side[z]'(by wr_omega) = side.getD z 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hT2_z : (mapT2Table M)[z]'(by rw [hT2_l]; exact hz) = (M.t2 zf).1 := by simp [mapT2Table, zf]
-    have hs2_g : side[(M.t2 zf).1]'(by omega) = side.getD (M.t2 zf).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hs2_g : side[(M.t2 zf).1]'(by wr_omega) = side.getD (M.t2 zf).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hb1 := hbin z hz
     have hb2 := hbin (M.t2 zf).1 hz2_lt
     sep_step; rw [hs1_g]
@@ -659,7 +659,7 @@ public theorem collectKeptFlags_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 2 
           (keptFlagsPrefix M side z).length z =
           (keptFlagsPrefix M side (z + 1)).map Fin.val ++ D.drop (keptFlagsPrefix M side (z + 1)).length := by
         have h1 := list_set_pref_at_peel (D := D) (pref := (keptFlagsPrefix M side z).map Fin.val)
-          (i := (keptFlagsPrefix M side z).length) (v := z) (by simp) (by rw [hDlen]; omega)
+          (i := (keptFlagsPrefix M side z).length) (v := z) (by simp) (by rw [hDlen]; wr_omega)
         rw [h1, hk1]; simp [zf]
       have hlen1 : (keptFlagsPrefix M side (z + 1)).length = (keptFlagsPrefix M side z).length + 1 := by
         rw [hk1]; simp

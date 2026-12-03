@@ -35,7 +35,7 @@ theorem growChildInputWords_le_capacity {J : Graph} {P : Finset ℕ} {L : List �
     refine ⟨hun, fun huP => ?_⟩
     have hl := h.2.2.1 u hun huP
     have hcount := h.2.1
-    omega
+    wr_omega
   have hn : (N c ++ V).Nodup :=
     List.nodup_append.mpr ⟨hN.1, pieceVerts_nodup L J.n count hc, by
       intro u hu v hv huv
@@ -55,7 +55,7 @@ theorem growChildInputWords_le_capacity {J : Graph} {P : Finset ℕ} {L : List �
   unfold growChildInputWords growChildBufferCapacity
   change 2 + ((pieceEdgeIds J L count c).length + (pieceEdgeIds J L count c).length) +
     ((N c).length + V.length) + (N c).length + ((N c).length + V.length) ≤ _
-  omega
+  wr_omega
 
 /-- Set up the child context and advance the shared free-space cursor. -/
 wram_def openGrowFrame (h, n, m, cfg, state, parent) {

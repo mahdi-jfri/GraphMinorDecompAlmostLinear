@@ -364,7 +364,7 @@ private structure L107ChildBdryRef {G : Graph} (H_c : Subgraph) (Ω_c : List ℕ
   hRc_cell_zero : ∀ h0 : 0 < R_c.cells.length,
     R_c.cells[0]'h0 = ⟨c_ctr.ports.map vInv, c_ctr.verts.map vInv, c_ctr.edges.map eInv, c_ctr.face⟩
   hRc_cell_succ : ∀ k : Fin ordCells.length,
-    R_c.cells[k.1 + 1]'(by omega) =
+    R_c.cells[k.1 + 1]'(by wr_omega) =
       ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩
   hnode_pull : ∀ v ∈ H_c.verts, R_c.map.IsNode (vInv v) ↔ M_c.IsNode v
   hnode_Rc : ∀ u, R_c.map.IsNode u → ∃ (w : Fin M_c.F) (v : ℕ), M_c.lab w = some v ∧ vInv v = u
@@ -374,7 +374,7 @@ private structure L107ChildBdryRef {G : Graph} (H_c : Subgraph) (Ω_c : List ℕ
   bdryCells : List Cell
   hbdry_len : bdryCells.length = bdryKs.length
   hbdry_get : ∀ p : Fin bdryCells.length,
-    bdryCells[p] = R_c.cells[(bdryKs[p.1]'(hbdry_len ▸ p.2)).1 + 1]'(by omega)
+    bdryCells[p] = R_c.cells[(bdryKs[p.1]'(hbdry_len ▸ p.2)).1 + 1]'(by wr_omega)
   bdryFaces : Fin bdryCells.length → Fin R_c.map.F
   hbdry_face : ∀ p : Fin bdryCells.length,
     (bdryFaces p).1 = ordCells[bdryKs[p.1]'(hbdry_len ▸ p.2)].face
@@ -461,26 +461,26 @@ private theorem buildL107ChildBdryRef {G : Graph} {H_c : Subgraph} (hH_c : H_c.I
   have hR_c : R_c.IsRendition S_c :=
     Rendition.relabel_pullback_isRendition emb hS_c hv_left hv_right he_right hR_host
   have hRc_len : R_c.cells.length = 1 + ordCells.length := by
-    simp [R_c, l107ChildRend, Rendition.relabel]; omega
+    simp [R_c, l107ChildRend, Rendition.relabel]; wr_omega
   have hRc_cell_zero : ∀ h0 : 0 < R_c.cells.length,
       R_c.cells[0]'h0 = ⟨c_ctr.ports.map vInv, c_ctr.verts.map vInv, c_ctr.edges.map eInv, c_ctr.face⟩ :=
     fun _ => rfl
   have hRc_cell_succ : ∀ k : Fin ordCells.length,
-      R_c.cells[k.1 + 1]'(by omega) =
+      R_c.cells[k.1 + 1]'(by wr_omega) =
         ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩ :=
     fun k => by simp [R_c, l107ChildRend, Rendition.relabel, vInv, eInv]
   have hRc_ctr : R_c.center = 0 := rfl
   have hCyl_c : R_c.IsCylindrical := by
-    refine ⟨by omega, fun j hj => ?_⟩
+    refine ⟨by wr_omega, fun j hj => ?_⟩
     have hj0 : j.1 ≠ 0 := by rw [← hRc_ctr]; exact hj
-    let k : Fin ordCells.length := ⟨j.1 - 1, by omega⟩
-    have hjk : j.1 = k.1 + 1 := by dsimp only [k]; omega
-    have hget : R_c.cells[j] = R_c.cells[k.1 + 1]'(by omega) := by simp only [Fin.getElem_fin, hjk]
+    let k : Fin ordCells.length := ⟨j.1 - 1, by wr_omega⟩
+    have hjk : j.1 = k.1 + 1 := by dsimp only [k]; wr_omega
+    have hget : R_c.cells[j] = R_c.cells[k.1 + 1]'(by wr_omega) := by simp only [Fin.getElem_fin, hjk]
     rw [hget, hRc_cell_succ k]; simp only [List.length_map]
     exact hord_le3 ordCells[k] (List.getElem_mem k.2)
   let bdryKs : List (Fin ordCells.length) := l107ChildBdryKs ordCells.length isInt
   have hbdryKs_nd : bdryKs.Nodup := (List.nodup_finRange _).filter _
-  let bdryCells : List Cell := bdryKs.map fun k => R_c.cells[k.1 + 1]'(by omega)
+  let bdryCells : List Cell := bdryKs.map fun k => R_c.cells[k.1 + 1]'(by wr_omega)
   have hbdry_len : bdryCells.length = bdryKs.length := List.length_map _
   let bdryFaces : Fin bdryCells.length → Fin R_c.map.F := fun p =>
     let k := bdryKs[p.1]'(hbdry_len ▸ p.2)
@@ -494,12 +494,12 @@ private theorem buildL107ChildBdryRef {G : Graph} {H_c : Subgraph} (hH_c : H_c.I
       have hm := List.getElem_mem hp
       simp only [bdryKs, l107ChildBdryKs, List.mem_filter, List.mem_finRange, true_and, Bool.not_eq_true'] at hm
       exact hm
-    have hget_c : bdryCells[p] = R_c.cells[k.1 + 1]'(by omega) := List.getElem_map _
-    have hcp := hR_c.cell_props (List.getElem_mem (show k.1 + 1 < R_c.cells.length by omega))
+    have hget_c : bdryCells[p] = R_c.cells[k.1 + 1]'(by wr_omega) := List.getElem_map _
+    have hcp := hR_c.cell_props (List.getElem_mem (show k.1 + 1 < R_c.cells.length by wr_omega))
     rw [hget_c]
     refine ⟨?_, hcp.1, ?_⟩
     · rw [hRc_cell_succ k]; simp only [List.length_map]; exact hbdry_two k hk_false
-    · have hf_eq : bdryFaces p = ⟨(R_c.cells[k.1 + 1]'(by omega)).face, hcp.2.2.2.1⟩ := by
+    · have hf_eq : bdryFaces p = ⟨(R_c.cells[k.1 + 1]'(by wr_omega)).face, hcp.2.2.2.1⟩ := by
         apply Fin.ext; dsimp only [bdryFaces]; rw [hRc_cell_succ k]
       rw [hf_eq]; exact hcp.2.2.2.2
   have hbdry_disj : ∀ p₁ p₂ : Fin bdryCells.length, p₁ ≠ p₂ → ¬ R_c.map.SameFace (bdryFaces p₁) (bdryFaces p₂) := by
@@ -581,7 +581,7 @@ structure L107ChildTracedData {G : Graph} (H_c : Subgraph) (Ω_c : List ℕ)
   hRc_cell_zero : ∀ h0 : 0 < R_c.cells.length,
     R_c.cells[0]'h0 = ⟨c_ctr.ports.map vInv, c_ctr.verts.map vInv, c_ctr.edges.map eInv, c_ctr.face⟩
   hRc_cell_succ : ∀ k : Fin ordCells.length,
-    R_c.cells[k.1 + 1]'(by omega) =
+    R_c.cells[k.1 + 1]'(by wr_omega) =
       ⟨ordCells[k].ports.map vInv, ordCells[k].verts.map vInv, ordCells[k].edges.map eInv, ordCells[k].face⟩
   hlab_lift : ∀ z : Fin M_c.F,
     T_c.map.lab ⟨z.1, Nat.lt_of_lt_of_le z.2 hF_tr⟩ = (M_c.lab z).map vInv
@@ -598,31 +598,31 @@ structure L107ChildTracedData {G : Graph} (H_c : Subgraph) (Ω_c : List ℕ)
   hshrunk_zero : ∀ b (h0 : 0 < R_c.cells.length),
     (T_c.shrunkFace (fun _ => b) ⟨0, h0⟩).1 = centerF.1
   hshrunk_int : ∀ (k : Fin ordCells.length) (hk : isInt k = true),
-    (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by omega⟩).1 = (intRef k hk).faceA.1 ∧
-    (T_c.shrunkFace (fun _ => true) ⟨k.1 + 1, by omega⟩).1 = (intRef k hk).faceB.1
+    (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by wr_omega⟩).1 = (intRef k hk).faceA.1 ∧
+    (T_c.shrunkFace (fun _ => true) ⟨k.1 + 1, by wr_omega⟩).1 = (intRef k hk).faceB.1
   hshrunk_bdry : ∀ (k : Fin ordCells.length) (_hk : isInt k = false),
-    (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by omega⟩).1 =
+    (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by wr_omega⟩).1 =
       M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf k ∧
-    (T_c.shrunkFace (fun _ => true) ⟨k.1 + 1, by omega⟩).1 =
+    (T_c.shrunkFace (fun _ => true) ⟨k.1 + 1, by wr_omega⟩).1 =
       M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf k + 2
   hchord_int : ∀ (j : Fin R_c.cells.length) (hj : j.1 ≠ R_c.center)
-    (hk : isInt ⟨j.1 - 1, by omega⟩ = true) (a b : ℕ),
+    (hk : isInt ⟨j.1 - 1, by wr_omega⟩ = true) (a b : ℕ),
     (T_c.cellData j hj).chord a b =
       if a = b then
-        ⟨(intRef ⟨j.1 - 1, by omega⟩ hk).faceA.1,
-          Nat.lt_of_lt_of_le (intRef ⟨j.1 - 1, by omega⟩ hk).faceA.2 hF_tr⟩
+        ⟨(intRef ⟨j.1 - 1, by wr_omega⟩ hk).faceA.1,
+          Nat.lt_of_lt_of_le (intRef ⟨j.1 - 1, by wr_omega⟩ hk).faceA.2 hF_tr⟩
       else
-        ⟨((intRef ⟨j.1 - 1, by omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)).1,
-          Nat.lt_of_lt_of_le ((intRef ⟨j.1 - 1, by omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)).2 hF_tr⟩
+        ⟨((intRef ⟨j.1 - 1, by wr_omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)).1,
+          Nat.lt_of_lt_of_le ((intRef ⟨j.1 - 1, by wr_omega⟩ hk).chord (emb.vEmb a) (emb.vEmb b)).2 hF_tr⟩
   hchord_bdry : ∀ (j : Fin R_c.cells.length) (hj : j.1 ≠ R_c.center)
-    (_hk : isInt ⟨j.1 - 1, by omega⟩ = false) (a b : ℕ),
+    (_hk : isInt ⟨j.1 - 1, by wr_omega⟩ = false) (a b : ℕ),
     ((T_c.cellData j hj).chord a b).1 =
       if a = (R_c.cells[j]).ports.getD 0 0
-      then M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf ⟨j.1 - 1, by omega⟩
-      else M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf ⟨j.1 - 1, by omega⟩ + 1
+      then M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf ⟨j.1 - 1, by wr_omega⟩
+      else M_c.F + 4 * (l107ChildBdryKs ordCells.length isInt).idxOf ⟨j.1 - 1, by wr_omega⟩ + 1
   hshrunk_faceA : ∀ (Γ : List (Fin M_c.F)) (k : Fin ordCells.length) (hfk : ordCells[k].face < M_c.F),
     T_c.map.SameFaceSide (Γ.map fun z => ⟨z.1, Nat.lt_of_lt_of_le z.2 hF_tr⟩)
-      (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by omega⟩)
+      (T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by wr_omega⟩)
       ⟨ordCells[k].face, Nat.lt_of_lt_of_le hfk hF_tr⟩
 
 /-- Build the deterministic `L107ChildTracedData` on `S_c = l107ChildSociety G vList eList Ω_c`,
@@ -724,7 +724,7 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     (b.hv_right v ((hR_host.2.2.2.2.1 _ (List.mem_cons_of_mem _ (List.getElem_mem k.2))).2.2.1 v
       ((hR_host.2.2.2.2.1 _ (List.mem_cons_of_mem _ (List.getElem_mem k.2))).2.1 v hv))).1
   have hint_lifted : ∀ (k : Fin ordCells.length) (hk : isInt k = true),
-      ∃ cr' : CellRefinement b.M_tr (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; omega)),
+      ∃ cr' : CellRefinement b.M_tr (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; wr_omega)),
         cr'.faceA = liftF (intRef k hk).faceA ∧
         cr'.faceB = liftF (intRef k hk).faceB ∧
         ∀ x y, cr'.chord x y =
@@ -745,13 +745,13 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     · intro x y; exact ((l107CellRefinement_cast_eq _ _).2.2 x y).trans (hch x y)
   have hcell_idx_eq : ∀ {x y : ℕ} (hx : x < b.R_c.cells.length) (hy : y < b.R_c.cells.length),
       x = y → b.R_c.cells[x]'hx = b.R_c.cells[y]'hy := fun _ _ h => by subst h; rfl
-  let ordRef : ∀ k : Fin ordCells.length, CellRefinement b.M_tr (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; omega)) := fun k =>
+  let ordRef : ∀ k : Fin ordCells.length, CellRefinement b.M_tr (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; wr_omega)) := fun k =>
     if hk : isInt k = true then (hint_lifted k hk).choose
     else
       have hkf : isInt k = false := Bool.eq_false_iff.mpr hk
       have hkm : k ∈ b.bdryKs := (b.hbdryKs_mem k).mpr hkf
       let p : Fin b.bdryCells.length := ⟨b.bdryKs.idxOf k, by rw [b.hbdry_len]; exact List.idxOf_lt_length_iff.mpr hkm⟩
-      have hcp : b.bdryCells[p] = b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; omega) := by
+      have hcp : b.bdryCells[p] = b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; wr_omega) := by
         have h2 : b.bdryKs[p.1]'(b.hbdry_len ▸ p.2) = k := List.getElem_idxOf _
         exact (b.hbdry_get p).trans (hcell_idx_eq _ _ (congrArg (· + 1) (congrArg Fin.val h2)))
       hcp ▸ b.bdryRefs p
@@ -777,11 +777,11 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     · intro x y; dsimp only [ordRef]; rw [dite_eq_right hnot]; exact (l107CellRefinement_cast_eq _ _).2.2 x y
   let cellData_c : ∀ j : Fin b.R_c.cells.length, j.1 ≠ b.R_c.center → CellRefinement b.M_tr b.R_c.cells[j] := fun j hj =>
     have hj0 : j.1 ≠ 0 := by rw [← b.hRc_center]; exact hj
-    have hjk : b.R_c.cells[(j.1 - 1) + 1]'(by have := b.hRc_len; omega) = b.R_c.cells[j] :=
-      hcell_idx_eq _ j.2 (by omega)
-    hjk ▸ ordRef ⟨j.1 - 1, by have := b.hRc_len; omega⟩
+    have hjk : b.R_c.cells[(j.1 - 1) + 1]'(by have := b.hRc_len; wr_omega) = b.R_c.cells[j] :=
+      hcell_idx_eq _ j.2 (by wr_omega)
+    hjk ▸ ordRef ⟨j.1 - 1, by have := b.hRc_len; wr_omega⟩
   have hcd_eq : ∀ (j : Fin b.R_c.cells.length) (hj : j.1 ≠ b.R_c.center),
-      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; omega⟩
+      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; wr_omega⟩
       (cellData_c j hj).faceA = (ordRef k).faceA ∧
       (cellData_c j hj).faceB = (ordRef k).faceB ∧
       ∀ x y, (cellData_c j hj).chord x y = (ordRef k).chord x y := fun j hj => by
@@ -791,7 +791,7 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
       toR centerF = ⟨(b.R_c.cells[b.R_c.center]'h0).face,
         (b.hR_c.cell_props (List.getElem_mem h0)).2.2.2.1⟩ := fun h0 => by
     apply Fin.ext; dsimp only [toR]
-    rw [hcell_idx_eq h0 (by have := b.hRc_len; omega) b.hRc_center, b.hRc_cell_zero]
+    rw [hcell_idx_eq h0 (by have := b.hRc_len; wr_omega) b.hRc_center, b.hRc_cell_zero]
     exact hc_ctr_face.symm
   let T_c : TracedMap b.S_c b.R_c := {
     map := b.M_tr
@@ -814,7 +814,7 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     cell_ne_outer := fun j hj => by
       obtain ⟨hfA, hfB, _⟩ := hcd_eq j hj
       rw [hfA, hfB]
-      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; omega⟩
+      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; wr_omega⟩
       rcases hk : isInt k with _ | _
       · obtain ⟨p, _, _, hpA, hpB, _⟩ := hordRef_bdry k hk
         rw [hpA, hpB]; exact b.hMtr_ne_unt p (toR outerF) hbdry_not_outer
@@ -827,7 +827,7 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     cell_ne_center := fun j hj => by
       obtain ⟨hfA, hfB, _⟩ := hcd_eq j hj
       rw [hfA, hfB]
-      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; omega⟩
+      let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; wr_omega⟩
       rcases hk : isInt k with _ | _
       · obtain ⟨p, _, _, hpA, hpB, _⟩ := hordRef_bdry k hk
         rw [hpA, hpB]; exact b.hMtr_ne_unt p (toR centerF) hbdry_not_ctr
@@ -841,9 +841,9 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
       obtain ⟨hfA1, hfB1, _⟩ := hcd_eq j₁ hj₁
       obtain ⟨hfA2, hfB2, _⟩ := hcd_eq j₂ hj₂
       rw [hfA1, hfB1, hfA2, hfB2]
-      let k₁ : Fin ordCells.length := ⟨j₁.1 - 1, by have := b.hRc_len; omega⟩
-      let k₂ : Fin ordCells.length := ⟨j₂.1 - 1, by have := b.hRc_len; omega⟩
-      have hkne : k₁ ≠ k₂ := fun h => hne (Fin.ext (by have hv := congrArg Fin.val h; have hc := b.hRc_center; change j₁.1 - 1 = j₂.1 - 1 at hv; omega))
+      let k₁ : Fin ordCells.length := ⟨j₁.1 - 1, by have := b.hRc_len; wr_omega⟩
+      let k₂ : Fin ordCells.length := ⟨j₂.1 - 1, by have := b.hRc_len; wr_omega⟩
+      have hkne : k₁ ≠ k₂ := fun h => hne (Fin.ext (by have hv := congrArg Fin.val h; have hc := b.hRc_center; change j₁.1 - 1 = j₂.1 - 1 at hv; wr_omega))
       rcases hk1 : isInt k₁ with _ | _ <;> rcases hk2 : isInt k₂ with _ | _
       · obtain ⟨p₁, _, hp1, hA1, hB1, _⟩ := hordRef_bdry k₁ hk1
         obtain ⟨p₂, _, hp2, hA2, hB2, _⟩ := hordRef_bdry k₂ hk2
@@ -874,14 +874,14 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
       obtain ⟨_, _, hch1⟩ := hcd_eq j₁ hj₁
       obtain ⟨_, _, hch2⟩ := hcd_eq j₂ hj₂
       rw [hch1, hch2]
-      let k₁ : Fin ordCells.length := ⟨j₁.1 - 1, by have := b.hRc_len; omega⟩
-      let k₂ : Fin ordCells.length := ⟨j₂.1 - 1, by have := b.hRc_len; omega⟩
-      have hkne : k₁ ≠ k₂ := fun h => hne (Fin.ext (by have hv := congrArg Fin.val h; have hc := b.hRc_center; change j₁.1 - 1 = j₂.1 - 1 at hv; omega))
-      have hget1 : b.R_c.cells[j₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; omega) :=
-        hcell_idx_eq j₁.2 _ (by have := b.hRc_center; dsimp only [k₁]; omega)
-      have hget2 : b.R_c.cells[j₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; omega) :=
-        hcell_idx_eq j₂.2 _ (by have := b.hRc_center; dsimp only [k₂]; omega)
-      have hport_in : ∀ (k : Fin ordCells.length) {u : ℕ}, u ∈ (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; omega)).ports →
+      let k₁ : Fin ordCells.length := ⟨j₁.1 - 1, by have := b.hRc_len; wr_omega⟩
+      let k₂ : Fin ordCells.length := ⟨j₂.1 - 1, by have := b.hRc_len; wr_omega⟩
+      have hkne : k₁ ≠ k₂ := fun h => hne (Fin.ext (by have hv := congrArg Fin.val h; have hc := b.hRc_center; change j₁.1 - 1 = j₂.1 - 1 at hv; wr_omega))
+      have hget1 : b.R_c.cells[j₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; wr_omega) :=
+        hcell_idx_eq j₁.2 _ (by have := b.hRc_center; dsimp only [k₁]; wr_omega)
+      have hget2 : b.R_c.cells[j₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; wr_omega) :=
+        hcell_idx_eq j₂.2 _ (by have := b.hRc_center; dsimp only [k₂]; wr_omega)
+      have hport_in : ∀ (k : Fin ordCells.length) {u : ℕ}, u ∈ (b.R_c.cells[k.1 + 1]'(by have := b.hRc_len; wr_omega)).ports →
           b.emb.vEmb u ∈ ordCells[k].ports ∧ b.vInv (b.emb.vEmb u) = u := fun k u hu => by
         rw [b.hRc_cell_succ k, List.mem_map] at hu
         obtain ⟨v, hv, rfl⟩ := hu
@@ -890,9 +890,9 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
       · obtain ⟨p₁, _, hp1, _, _, hch_b1⟩ := hordRef_bdry k₁ hk1
         obtain ⟨p₂, _, hp2, _, _, hch_b2⟩ := hordRef_bdry k₂ hk2
         rw [hch_b1, hch_b2]
-        have hbc1 : b.bdryCells[p₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; omega) :=
+        have hbc1 : b.bdryCells[p₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; wr_omega) :=
           (b.hbdry_get p₁).trans (hcell_idx_eq _ _ (congrArg (· + 1) (congrArg Fin.val hp1)))
-        have hbc2 : b.bdryCells[p₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; omega) :=
+        have hbc2 : b.bdryCells[p₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; wr_omega) :=
           (b.hbdry_get p₂).trans (hcell_idx_eq _ _ (congrArg (· + 1) (congrArg Fin.val hp2)))
         exact b.hMtr_ch_tl p₁ p₂
           (fun hp => hkne (hp1.symm.trans ((congrArg (fun q : Fin b.bdryCells.length => b.bdryKs[q.1]'(b.hbdry_len ▸ q.2)) hp).trans hp2)))
@@ -901,13 +901,13 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
       · obtain ⟨p₁, _, hp1, _, _, hch_b1⟩ := hordRef_bdry k₁ hk1
         obtain ⟨_, _, hch_i2⟩ := hordRef_int k₂ hk2
         rw [hch_b1, hch_i2, ite_eq_right hxy']
-        have hbc1 : b.bdryCells[p₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; omega) :=
+        have hbc1 : b.bdryCells[p₁] = b.R_c.cells[k₁.1 + 1]'(by have := b.hRc_len; wr_omega) :=
           (b.hbdry_get p₁).trans (hcell_idx_eq _ _ (congrArg (· + 1) (congrArg Fin.val hp1)))
         exact b.hMtr_ch_old p₁ x (hbc1.symm ▸ hget1 ▸ hx) y (hbc1.symm ▸ hget1 ▸ hy) hxy (toR _)
       · obtain ⟨_, _, hch_i1⟩ := hordRef_int k₁ hk1
         obtain ⟨p₂, _, hp2, _, _, hch_b2⟩ := hordRef_bdry k₂ hk2
         rw [hch_i1, hch_b2, ite_eq_right hxy]
-        have hbc2 : b.bdryCells[p₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; omega) :=
+        have hbc2 : b.bdryCells[p₂] = b.R_c.cells[k₂.1 + 1]'(by have := b.hRc_len; wr_omega) :=
           (b.hbdry_get p₂).trans (hcell_idx_eq _ _ (congrArg (· + 1) (congrArg Fin.val hp2)))
         exact fun h => b.hMtr_ch_old p₂ x' (hbc2.symm ▸ hget2 ▸ hx') y' (hbc2.symm ▸ hget2 ▸ hy') hxy' (toR _) h.symm
       · obtain ⟨_, _, hch_i1⟩ := hordRef_int k₁ hk1
@@ -928,18 +928,18 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     unfold TracedMap.shrunkFace
     rw [dite_eq_left b.hRc_center.symm]
   · intro k hk
-    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; omega
+    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; wr_omega
     obtain ⟨hA, hB, _⟩ := hordRef_int k hk
-    obtain ⟨hcdA, hcdB, _⟩ := hcd_eq ⟨k.1 + 1, by have := b.hRc_len; omega⟩ hne0
+    obtain ⟨hcdA, hcdB, _⟩ := hcd_eq ⟨k.1 + 1, by have := b.hRc_len; wr_omega⟩ hne0
     constructor
     · unfold TracedMap.shrunkFace; rw [dite_eq_right hne0]; simp only [Bool.false_eq_true, ↓reduceIte]
       exact congrArg Fin.val (hcdA.trans hA)
     · unfold TracedMap.shrunkFace; rw [dite_eq_right hne0]; simp only [↓reduceIte]
       exact congrArg Fin.val (hcdB.trans hB)
   · intro k hk
-    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; omega
+    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; wr_omega
     obtain ⟨p, hp_idx, _, hA, hB, _⟩ := hordRef_bdry k hk
-    obtain ⟨hcdA, hcdB, _⟩ := hcd_eq ⟨k.1 + 1, by have := b.hRc_len; omega⟩ hne0
+    obtain ⟨hcdA, hcdB, _⟩ := hcd_eq ⟨k.1 + 1, by have := b.hRc_len; wr_omega⟩ hne0
     obtain ⟨hexA, hexB, _⟩ := b.hbdry_exact p
     constructor
     · unfold TracedMap.shrunkFace; rw [dite_eq_right hne0]; simp only [Bool.false_eq_true, ↓reduceIte]
@@ -947,13 +947,13 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     · unfold TracedMap.shrunkFace; rw [dite_eq_right hne0]; simp only [↓reduceIte]
       exact (congrArg Fin.val (hcdB.trans hB)).trans (hexB.trans (by rw [hp_idx, b.hbdryKs_eq]))
   · intro j hj hk a b'
-    exact ((hcd_eq j hj).2.2 a b').trans ((hordRef_int ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; omega⟩ hk).2.2 a b')
+    exact ((hcd_eq j hj).2.2 a b').trans ((hordRef_int ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; wr_omega⟩ hk).2.2 a b')
   · intro j hj hk a b'
-    let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; omega⟩
+    let k : Fin ordCells.length := ⟨j.1 - 1, by have := b.hRc_len; have := b.hRc_center; wr_omega⟩
     obtain ⟨p, hp_idx, hp, _, _, hch⟩ := hordRef_bdry k hk
     have hkv : (b.bdryKs[p.1]'(b.hbdry_len ▸ p.2)).1 = k.1 := congrArg Fin.val hp
     have hbc : b.bdryCells[p.1]'p.2 = b.R_c.cells[j.1]'j.2 :=
-      (b.hbdry_get p).trans (hcell_idx_eq _ j.2 (by rw [hkv]; dsimp only [k]; have := b.hRc_center; omega))
+      (b.hbdry_get p).trans (hcell_idx_eq _ j.2 (by rw [hkv]; dsimp only [k]; have := b.hRc_center; wr_omega))
     have h1 := ((hcd_eq j hj).2.2 a b').trans (hch a b')
     have h2 : ((b.bdryRefs p).chord a b').1 =
         if a = (b.bdryCells[p.1]'p.2).ports.getD 0 0 then M_c.F + 4 * p.1 else M_c.F + 4 * p.1 + 1 :=
@@ -961,10 +961,10 @@ theorem buildL107ChildTraced {G : Graph} {H_c : Subgraph} (hH_c : H_c.IsSubgraph
     rw [hbc] at h2
     exact (congrArg Fin.val h1).trans (h2.trans (by rw [hp_idx, b.hbdryKs_eq]; rfl))
   · intro Γ k hfk
-    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; omega
-    have hsf_def : T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by have := b.hRc_len; omega⟩ = (ordRef k).faceA := by
+    have hne0 : k.1 + 1 ≠ b.R_c.center := by rw [b.hRc_center]; wr_omega
+    have hsf_def : T_c.shrunkFace (fun _ => false) ⟨k.1 + 1, by have := b.hRc_len; wr_omega⟩ = (ordRef k).faceA := by
       unfold TracedMap.shrunkFace; rw [dite_eq_right hne0]; simp only [Bool.false_eq_true, ↓reduceIte]
-      exact (hcd_eq ⟨k.1 + 1, by have := b.hRc_len; omega⟩ hne0).1
+      exact (hcd_eq ⟨k.1 + 1, by have := b.hRc_len; wr_omega⟩ hne0).1
     rw [hsf_def]
     rcases hk : isInt k with _ | _
     · obtain ⟨p, _, hp, hA, _, _⟩ := hordRef_bdry k hk

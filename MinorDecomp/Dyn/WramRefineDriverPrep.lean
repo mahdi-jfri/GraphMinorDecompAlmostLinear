@@ -115,7 +115,7 @@ theorem refPrepStage_meets {ws : ℕ} {prog : Program} {f collectP setMarksP cop
   sep_words
   have hWlt' : ∀ i (hi : i < d.W.length), d.W[i]'hi < d.cap :=
     fun i hi => hWlt _ (List.getElem_mem hi)
-  have h2W : 2 * d.W.length ≤ 3 * d.W.length := by omega
+  have h2W : 2 * d.W.length ≤ 3 * d.W.length := by wr_omega
   sep_step from (d.cap, d.W, d.leftList, d.rightList, 3 * d.W.length)
   have hA : collectAppsModel d.cap d.W d.leftList d.rightList
       (setMarksModel d.W (List.replicate d.cap 0) 1 d.W.length) d.W.length = refPrepApps d := rfl
@@ -136,11 +136,11 @@ theorem refPrepStage_meets {ws : ℕ} {prog : Program} {f collectP setMarksP cop
     Assn.block (pOrder + (refPrepApps d).length) d.W.length *
     Assn.block (pOrder + (refPrepApps d).length + d.W.length)
       (3 * d.W.length - (refPrepApps d).length - d.W.length) from by
-      rw [← Assn.block_add]; congr 1; omega)
+      rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block (pOrder + (refPrepApps d).length) d.W.length =
     ⨆ l : List ℕ, ⌜l.length = d.W.length⌝ * Assn.list (pOrder + (refPrepApps d).length) l
     from rfl)
-  have h1w : 1 < 2 ^ ws := by omega
+  have h1w : 1 < 2 ^ ws := by wr_omega
   sep_step from (d.W, l)
   sep_apply (Assn.list_append pOrder (refPrepApps d) d.W).symm
   sep_apply (show Assn.list pIsApp (setMarksModel d.W
@@ -148,8 +148,8 @@ theorem refPrepStage_meets {ws : ℕ} {prog : Program} {f collectP setMarksP cop
     Assn.list pIsApp (refPrepIsApp d) from rfl)
   sep_step -- return nApp
   have hK : Kset * ((refPrepApps d).length + 1) ≤ Kset * (2 * d.W.length + 1) :=
-    Nat.mul_le_mul_left Kset (by omega)
-  omega
+    Nat.mul_le_mul_left Kset (by wr_omega)
+  wr_omega
 
 /-- The cost of `refPrepStage` up to a constant, `O(|W| + 1)`, for callees with the given
 constants `Kc`, `Ks` and `Kp`. The constant is the same for every word size and program. -/
@@ -164,10 +164,10 @@ theorem refPrepStage_meetsO (Kc Ks Kp : ℕ) :
       Meets ws prog f ((refPrepStageSpec ws).withCost fun d _ => K * (d.W.length + 1)) := by
   refine ⟨Kc + 3 * Ks + Kp + 40, fun hf hKc hKs hKp =>
     (refPrepStage_meets hf hKc hKs hKp).withCost_mono fun d _ => ?_⟩
-  have h1 : Ks * (2 * d.W.length + 1) ≤ 2 * (Ks * (d.W.length + 1)) := by nlinarith
+  have h1 : Ks * (2 * d.W.length + 1) ≤ 2 * (Ks * (d.W.length + 1)) := by wr_nlinarith
   have h2 : (Kc + 3 * Ks + Kp + 40) * (d.W.length + 1) = Kc * (d.W.length + 1) +
       3 * (Ks * (d.W.length + 1)) + Kp * (d.W.length + 1) + 40 * (d.W.length + 1) := by ring
-  omega
+  wr_omega
 
 /-! ## What the stage computes -/
 
@@ -191,14 +191,14 @@ lemma mem_collectAppsModel_iff {cap : ℕ} {prefNodes leftList rightList mark : 
     simp only [collectAppsModel, collectAppsNode, List.mem_append, ih]
     constructor
     · rintro (⟨j, hj, h⟩ | hx | hx)
-      · exact ⟨j, by omega, h⟩
+      · exact ⟨j, by wr_omega, h⟩
       · split_ifs at hx with h
         · simp only [List.mem_singleton] at hx; subst hx
-          exact ⟨k, by omega, Or.inl rfl, h.1, h.2⟩
+          exact ⟨k, by wr_omega, Or.inl rfl, h.1, h.2⟩
         · simp at hx
       · split_ifs at hx with h
         · simp only [List.mem_singleton] at hx; subst hx
-          exact ⟨k, by omega, Or.inr rfl, h.1, h.2⟩
+          exact ⟨k, by wr_omega, Or.inr rfl, h.1, h.2⟩
         · simp at hx
     · rintro ⟨j, hj, hlr, hcap, hm⟩
       rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hj' | rfl
@@ -252,7 +252,7 @@ lemma refPrepApps_nodup {d : RefPrepIn} {parList : List ℕ} (hWnd : d.W.Nodup)
     (hlr : ∀ t ∈ d.W, d.leftList.getD t d.cap < d.cap →
       d.leftList.getD t d.cap ≠ d.rightList.getD t d.cap) :
     (refPrepApps d).Nodup := by
-  set mark := setMarksModel d.W (List.replicate d.cap 0) 1 d.W.length
+  wr_set mark := setMarksModel d.W (List.replicate d.cap 0) 1 d.W.length
   have hmemW : ∀ j < d.W.length, d.W.getD j 0 ∈ d.W := fun j hj => by
     rw [List.getD_eq_getElem _ 0 hj]; exact List.getElem_mem hj
   have key : ∀ k ≤ d.W.length,
@@ -263,8 +263,8 @@ lemma refPrepApps_nodup {d : RefPrepIn} {parList : List ℕ} (hWnd : d.W.Nodup)
     | succ k ih =>
       intro hk
       simp only [collectAppsModel]
-      have hkW := hmemW k (by omega)
-      refine List.nodup_append.mpr ⟨ih (by omega), ?_, ?_⟩
+      have hkW := hmemW k (by wr_omega)
+      refine List.nodup_append.mpr ⟨ih (by wr_omega), ?_, ?_⟩
       · simp only [collectAppsNode]
         split_ifs with h1 h2 h2 <;> simp only [List.nil_append, List.append_nil,
           List.singleton_append, List.nodup_cons, List.mem_singleton, List.nodup_nil,
@@ -273,7 +273,7 @@ lemma refPrepApps_nodup {d : RefPrepIn} {parList : List ℕ} (hWnd : d.W.Nodup)
       · intro a ha b hb hab
         subst hab
         obtain ⟨j, hj, hlrj, hcap, -⟩ := mem_collectAppsModel_iff.mp ha
-        have hpa := hpar _ (hmemW j (by omega)) a hcap hlrj
+        have hpa := hpar _ (hmemW j (by wr_omega)) a hcap hlrj
         have hbk : d.leftList.getD (d.W.getD k 0) d.cap = a ∨
             d.rightList.getD (d.W.getD k 0) d.cap = a := by
           simp only [collectAppsNode, List.mem_append] at hb
@@ -286,9 +286,9 @@ lemma refPrepApps_nodup {d : RefPrepIn} {parList : List ℕ} (hWnd : d.W.Nodup)
             · simp at hb
         have hpb := hpar _ hkW a hcap hbk
         rw [hpa] at hpb
-        rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 (by omega)] at hpb
+        rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 (by wr_omega)] at hpb
         have := (List.Nodup.getElem_inj_iff hWnd).mp hpb
-        omega
+        wr_omega
   exact key _ le_rfl
 
 end RefPrepStage

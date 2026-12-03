@@ -42,7 +42,7 @@ theorem flatGraftSearch_complete {G : Graph} (F : FinSubgraph G.adj)
   have hc3 : F.deg c ≠ 3 := by
     intro heq
     exact havoid c hcP (Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hcF, heq⟩))
-  have hc2 : F.deg c = 2 := by omega
+  have hc2 : F.deg c = 2 := by wr_omega
   have hqBound : ∀ v ∈ q.support, v < G.n := fun v hv => hbound v (hsub v hv).1
   have hqInner : ∀ v ∈ q.support, v ≠ c → v ≠ a → v ∉ B ∧ v ∉ T ∧ v ∉ S := by
     intro v hv hvc hva

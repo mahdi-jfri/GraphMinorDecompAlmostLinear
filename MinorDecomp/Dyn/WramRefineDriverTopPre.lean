@@ -190,7 +190,7 @@ lemma refZone2_le {q pOutHdr pCfg pStack pResM pScrM cap bB kW j : ℕ}
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block hL) le_rfl) le_rfl
       _ = Assn.block q (3 * cap) := by
           rw [← Assn.block_add, Nat.add_sub_cancel' hj, ← Assn.block_add,
-            Nat.add_sub_cancel' (by omega : 3 * kW ≤ 3 * cap)]
+            Nat.add_sub_cancel' (by wr_omega : 3 * kW ≤ 3 * cap)]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
     (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le e1 (Assn.list_le_block hd)) le_rfl)
     (Assn.list_le_block hs)) (Assn.list_le_block hr)) le_rfl
@@ -253,9 +253,9 @@ lemma refVar_le {pTabs pOutPar capOut ell hp R V : ℕ} {out : RcOutTD}
             pTabs + ((pOutPar - pTabs) + (4 * capOut + capOut * ell)) from Nat.add_assoc _ _ _,
             ← Assn.block_add]
           congr 1
-          omega
-        rw [e, show pTabs + (pOutPar - pTabs) = pOutPar by omega,
-          show pOutPar + (4 * capOut + capOut * ell) = hp by omega]
+          wr_omega
+        rw [e, show pTabs + (pOutPar - pTabs) = pOutPar by wr_omega,
+          show pOutPar + (4 * capOut + capOut * ell) = hp by wr_omega]
 
 /-- The scratch of the expansion after `D_X`, and the words after the space of the expansion,
 are the free words after `D_X`. -/
@@ -310,9 +310,9 @@ lemma refLayout_fits {ws pScr cap n bB S : ℕ} (hF : refFixedWords cap n bB ≤
     RefLayoutFits ws pScr cap n bB := by
   unfold refFixedWords refZone1 refZone2 refZone3 at hF
   rw [Nat.mul_assoc 256] at hF
-  have h1 : bB * bB + 1 ≤ (cap + 1) * (bB * bB + 1) := Nat.le_mul_of_pos_left _ (by omega)
-  have h2 : cap + 1 ≤ (cap + 1) * (bB * bB + 1) := Nat.le_mul_of_pos_right _ (by omega)
-  constructor <;> omega
+  have h1 : bB * bB + 1 ≤ (cap + 1) * (bB * bB + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have h2 : cap + 1 ≤ (cap + 1) * (bB * bB + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  constructor <;> wr_omega
 
 end RefTopPre
 

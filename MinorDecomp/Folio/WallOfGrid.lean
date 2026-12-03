@@ -64,7 +64,7 @@ private lemma exists_localTree (G : SimpleGraph ℕ) {V : Finset ℕ}
       | nil => exact absurd hp.three_le_length (by simp)
       | cons h _ =>
         have : 0 < E.card := Finset.card_pos.mpr ⟨_, h.2.2.2⟩
-        omega
+        wr_omega
     | succ n ih =>
       intro E hcard hEconn
       by_cases hacyc : ((graphOf E).induce (V : Set ℕ)).IsAcyclic
@@ -78,7 +78,7 @@ private lemma exists_localTree (G : SimpleGraph ℕ) {V : Finset ℕ}
           let e0 : Sym2 ℕ := s(v.1, w.1)
           let E1 := E.erase e0
           have hcard1 : E1.card ≤ n := by
-            have := Finset.card_erase_of_mem (s := E) (a := e0) hvw.2.2.2; dsimp only [E1]; omega
+            have := Finset.card_erase_of_mem (s := E) (a := e0) hvw.2.2.2; dsimp only [E1]; wr_omega
           have hnot_rest : s(v, w) ∉ rest.edges := by
             have hnd := hp.edges_nodup; rw [SimpleGraph.Walk.edges_cons, List.nodup_cons] at hnd; exact hnd.1
           have hreach_wv : ((graphOf E1).induce (V : Set ℕ)).Reachable w v := by
@@ -269,13 +269,13 @@ private noncomputable def walkToPath {G : Graph} (hG : G.IsValid) {a b : ℕ}
       ∃ j : Fin G.m, Joins (G.edge j) (w.support.getD i.1 0) (w.support.getD (i.1 + 1) 0) := by
     intro i
     have hlen_s : w.support.length = w.length + 1 := w.length_support
-    have hi1 : i.1 < w.support.length := by omega
-    have hi2 : i.1 + 1 < w.support.length := by omega
+    have hi1 : i.1 < w.support.length := by wr_omega
+    have hi2 : i.1 + 1 < w.support.length := by wr_omega
     have hadj : G.adj.Adj (w.getVert i.1) (w.getVert (i.1 + 1)) := w.adj_getVert_succ i.2
     have h1 : w.getVert i.1 = w.support.getD i.1 0 := by
-      rw [List.getD_eq_getElem _ _ hi1, w.getVert_eq_support_getElem (by omega)]
+      rw [List.getD_eq_getElem _ _ hi1, w.getVert_eq_support_getElem (by wr_omega)]
     have h2 : w.getVert (i.1 + 1) = w.support.getD (i.1 + 1) 0 := by
-      rw [List.getD_eq_getElem _ _ hi2, w.getVert_eq_support_getElem (by omega)]
+      rw [List.getD_eq_getElem _ _ hi2, w.getVert_eq_support_getElem (by wr_omega)]
     rw [h1, h2] at hadj
     rcases hadj with ⟨_, e, he, hj⟩
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he
@@ -323,12 +323,12 @@ private lemma list_mem_tail_dropLast_iff {l : List ℕ} (hnd : l.Nodup) {i : ℕ
     rw [List.length_dropLast, List.length_tail] at hk
     rw [List.getElem_dropLast, List.getElem_tail] at hget
     have hk_eq : k + 1 = i := (List.Nodup.getElem_inj_iff hnd).mp hget
-    omega
+    wr_omega
   · rintro ⟨h0, h1⟩
     have hk : i - 1 < l.tail.dropLast.length := by
-      rw [List.length_dropLast, List.length_tail]; omega
+      rw [List.length_dropLast, List.length_tail]; wr_omega
     have hget : l.tail.dropLast[i - 1]'hk = l[i]'hi := by
-      rw [List.getElem_dropLast, List.getElem_tail]; congr 1; omega
+      rw [List.getElem_dropLast, List.getElem_tail]; congr 1; wr_omega
     rw [← hget]
     exact List.getElem_mem hk
 
@@ -348,19 +348,19 @@ private lemma elemWallAdj_deg_le_three (H u : ℕ) (hu : u ∈ elemWallVerts H H
     rw [hv']
     simp only [cands, Finset.mem_insert, Finset.mem_singleton]
     rcases hdir with ⟨rfl, hs | hs⟩ | ⟨rfl, ⟨hstep, hp⟩ | ⟨hstep, hp⟩⟩
-    · right; left; congr 1; omega
-    · left; congr 1; omega
-    · right; right; dsimp only [v3]; rw [ite_eq_left_iff.mpr fun h => absurd hp h]; congr 1; omega
+    · right; left; congr 1; wr_omega
+    · left; congr 1; wr_omega
+    · right; right; dsimp only [v3]; rw [ite_eq_left_iff.mpr fun h => absurd hp h]; congr 1; wr_omega
     · right; right; dsimp only [v3]
-      have hne : ¬ (i % 2 = j % 2) := by omega
-      rw [ite_eq_right_iff.mpr fun h => absurd h hne]; congr 1; omega
+      have hne : ¬ (i % 2 = j % 2) := by wr_omega
+      rw [ite_eq_right_iff.mpr fun h => absurd h hne]; congr 1; wr_omega
   calc ((elemWallVerts H H).filter fun v => (elemWallAdj H H).Adj (gridVertex (2 * H) i j) v).card
       ≤ cands.card := Finset.card_le_card hsub
     _ ≤ 3 := by
       have h1 := Finset.card_insert_le (gridVertex (2 * H) i (j - 1)) {gridVertex (2 * H) i (j + 1), v3}
       have h2 := Finset.card_insert_le (gridVertex (2 * H) i (j + 1)) {v3}
       simp only [Finset.card_singleton] at h2
-      dsimp only [cands]; omega
+      dsimp only [cands]; wr_omega
 
 /-- Extract a `Wall G H H` (`2 ≤ H`) from any `(grid (2 * H) (2 * H)).HasMinor G`. -/
 public theorem wall_of_grid_minor {G : Graph} (hG : G.IsValid) {H : ℕ} (hH : 2 ≤ H)
@@ -373,13 +373,13 @@ public theorem wall_of_grid_minor {G : Graph} (hG : G.IsValid) {H : ℕ} (hH : 2
     intro u hu
     obtain ⟨i, j, rfl, hi, hj, _⟩ := mem_elemWallVerts_iff.mp hu
     change i * (2 * H) + j < (2 * H) * (2 * H)
-    have h1 : (i + 1) * (2 * H) ≤ (2 * H) * (2 * H) := Nat.mul_le_mul_right _ (by omega)
-    rw [Nat.succ_mul] at h1; omega
+    have h1 : (i + 1) * (2 * H) ≤ (2 * H) * (2 * H) := Nat.mul_le_mul_right _ (by wr_omega)
+    rw [Nat.succ_mul] at h1; wr_omega
   -- Every edge of `elemWallAdj H H` is an edge of `grid (2 * H) (2 * H)`.
   have hadj_grid : ∀ u v, (elemWallAdj H H).Adj u v → (grid (2 * H) (2 * H)).adj.Adj u v := by
     intro u v ⟨i₁, j₁, i₂, j₂, hu', hv', hi₁, hj₁, hi₂, hj₂, _, _, hdir⟩
     subst hu'; subst hv'
-    rw [grid_adj_iff (by omega : i₁ < 2 * H) hj₁ (by omega : i₂ < 2 * H) hj₂]
+    rw [grid_adj_iff (by wr_omega : i₁ < 2 * H) hj₁ (by wr_omega : i₂ < 2 * H) hj₂]
     rcases hdir with ⟨heq, hs⟩ | ⟨heq, hs⟩
     · exact Or.inl ⟨heq, hs⟩
     · exact Or.inr ⟨heq, hs.imp And.left And.left⟩
@@ -427,7 +427,7 @@ public theorem wall_of_grid_minor {G : Graph} (hG : G.IsValid) {H : ℕ} (hH : 2
     intro u v hadj
     dsimp only [att]
     by_cases h1 : u < v
-    · have h2 : ¬ v < u := by omega
+    · have h2 : ¬ v < u := by wr_omega
       simp only [h1, h2, ↓reduceDIte]
       exact (hjoin_pick u v h1 hadj).choose_spec.2.2
     · have h2 : v < u := lt_of_le_of_ne (Nat.le_of_not_lt h1) hadj.ne.symm
@@ -521,7 +521,7 @@ public theorem wall_of_grid_minor {G : Graph} (hG : G.IsValid) {H : ℕ} (hH : 2
             rw [hL] at hN_len
             cases rest3 with
             | nil => rfl
-            | cons _ _ => simp at hN_len; omega
+            | cons _ _ => simp at hN_len; wr_omega
           subst hrest3
           have hv3 : (elemWallAdj H H).Adj u v₃ :=
             (Finset.mem_filter.mp ((hN_iff v₃).mp (hL ▸ by simp))).2
@@ -666,7 +666,7 @@ public theorem wall_of_grid_minor {G : Graph} (hG : G.IsValid) {H : ℕ} (hH : 2
           else (hbuild_edge u v h.1 h.2.1 h.2.2).choose :=
         dite_eq_left_of_eq_true (eq_true h')
       rw [hL, hR]
-      split_ifs <;> first | rfl | omega | exact absurd (by omega : u = v) h.2.2.ne
+      split_ifs <;> first | rfl | wr_omega | exact absurd (by wr_omega : u = v) h.2.2.ne
     · have h' : ¬ (v ∈ elemWallVerts H H ∧ u ∈ elemWallVerts H H ∧ (elemWallAdj H H).Adj v u) :=
         fun ⟨hv, hu, ha⟩ => h ⟨hu, hv, ha.symm⟩
       have hL : epFun u v = ⟨[], []⟩ := dite_eq_right_of_eq_false (eq_false h)
@@ -824,7 +824,7 @@ public theorem hasApexGridMinorOff_of_deleteVertsGraph {Q : Graph} {X Z : Finset
           exact Or.inr ⟨x, hlt, rfl⟩
         obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp hmem
         exact ⟨⟨idx, hidx⟩, Or.inl (by change ((apexGrid p).edges[idx]'hidx).1 = x; rw [heq])⟩
-      · have hxeq : x = p * p := by change x < p * p + 1 at hx; omega
+      · have hxeq : x = p * p := by change x < p * p + 1 at hx; wr_omega
         have hpos : 0 < p * p := Nat.mul_pos hp hp
         have hmem : (0, p * p) ∈ (apexGrid p).edges := by
           simp only [apexGrid, List.mem_append, List.mem_map, List.mem_range]
@@ -1006,10 +1006,10 @@ private lemma wall_verts_disjoint_delete {Q : Graph} {Z : Finset ℕ} {h r : ℕ
         P.verts[idx]'hidx = P.verts.getD k.1 0 ∨ P.verts[idx]'hidx = P.verts.getD (k.1 + 1) 0 := by
       by_cases h0 : idx < P.edges.length
       · exact ⟨⟨idx, h0⟩, Or.inl (by rw [List.getD_eq_getElem _ _ hidx])⟩
-      · have hpos : 0 < P.edges.length := by have := hP.2.2.1; omega
-        have heq : idx = P.edges.length := by have := hP.2.2.1; omega
-        exact ⟨⟨P.edges.length - 1, by omega⟩, Or.inr (by
-          rw [show P.edges.length - 1 + 1 = idx by omega, List.getD_eq_getElem _ _ hidx])⟩
+      · have hpos : 0 < P.edges.length := by have := hP.2.2.1; wr_omega
+        have heq : idx = P.edges.length := by have := hP.2.2.1; wr_omega
+        exact ⟨⟨P.edges.length - 1, by wr_omega⟩, Or.inr (by
+          rw [show P.edges.length - 1 + 1 = idx by wr_omega, List.getD_eq_getElem _ _ hidx])⟩
     obtain ⟨k, hk⟩ := hedge
     obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 k
     let ek := (deleteVertsGraph Q Z).edge ⟨P.edges[k], hm⟩
@@ -1034,12 +1034,12 @@ private lemma wall_verts_disjoint_delete {Q : Graph} {Z : Finset ℕ} {h r : ℕ
           i, j, i, j + 1, rfl, rfl, hi, hj, hi, hj0.1, hc, hj0.2, Or.inl ⟨rfl, Or.inl rfl⟩⟩
       · have hjge2 : 2 ≤ j := by
           by_contra hlt2; push Not at hlt2
-          apply hj0; refine ⟨by omega, ?_⟩
-          rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> omega
+          apply hj0; refine ⟨by wr_omega, ?_⟩
+          rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> wr_omega
         have hcprev : isElemWallCorner h r i (j - 1) = false := by
-          rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> omega
-        refine ⟨gridVertex (2 * r) i (j - 1), gridVertex_mem_elemWallVerts hi (by omega) hcprev,
-          i, j, i, j - 1, rfl, rfl, hi, hj, hi, by omega, hc, hcprev, Or.inl ⟨rfl, Or.inr (by omega)⟩⟩
+          rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> wr_omega
+        refine ⟨gridVertex (2 * r) i (j - 1), gridVertex_mem_elemWallVerts hi (by wr_omega) hcprev,
+          i, j, i, j - 1, rfl, rfl, hi, hj, hi, by wr_omega, hc, hcprev, Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩
     obtain ⟨v, hv, hadj⟩ := hex_nb
     have hval := W.subdiv.edgePath_valid _ hu v hv hadj
     have hne : (W.subdiv.edgePath s(gridVertex (2 * r) i j, v)).first ≠
@@ -1112,12 +1112,12 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       Disjoint W.compassVerts ((insert y X ∪ A_wall) : Set ℕ) ∧
       ∀ v ∈ W.compassVerts, ¬ Q.adj.Adj y v := by
   classical
-  set s := h_comp + 4
-  have hs_even : Even s := by obtain ⟨k, hk⟩ := hhc_even; exact ⟨k + 2, by omega⟩
-  set H_flat := p * s + 4
-  set H_big := claim13AHeight (p * p + 1) H_flat
+  wr_set s := h_comp + 4
+  have hs_even : Even s := by obtain ⟨k, hk⟩ := hhc_even; exact ⟨k + 2, by wr_omega⟩
+  wr_set H_flat := p * s + 4
+  wr_set H_big := claim13AHeight (p * p + 1) H_flat
   have hH_big_ge : 3 ≤ H_big := claim13AHeight_ge_three _ _
-  have hH_flat_ge : 3 ≤ H_flat := by omega
+  have hH_flat_ge : 3 ≤ H_flat := by wr_omega
   -- Step 1: Planar forcing (`grid_minor_of_treewidthGt`) → `2 H_big × 2 H_big` grid minor in `L - X`.
   have hL_valid := inducedSubgraph_isValid hQ (Finset.range Q.n \ insert y X)
   have htw' : (inducedSubgraph Q (Finset.range Q.n \ insert y X)).TreewidthGt
@@ -1128,11 +1128,11 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
     hQ (insert y X) hgrid_L
   -- Step 2: Extract `W_big : Wall (deleteVertsGraph Q (insert y X)) H_big H_big`.
   have hQ1_valid := deleteVertsGraph_isValid hQ (insert y X)
-  obtain ⟨W_big⟩ := wall_of_grid_minor hQ1_valid (by omega : 2 ≤ H_big) hgrid_del
+  obtain ⟨W_big⟩ := wall_of_grid_minor hQ1_valid (by wr_omega : 2 ≤ H_big) hgrid_del
   -- Step 3: No `K_{p^2 + 1}` minor in `deleteVertsGraph Q (insert y X)`, so apply `claim_13_A`!
   have hnoKp : ¬ (Wall.completeGraph (p * p + 1)).HasMinor (deleteVertsGraph Q (insert y X)) := by
     intro hK
-    exact hnoApex (hasApexGridMinorOff_of_deleteVertsGraph (by omega)
+    exact hnoApex (hasApexGridMinorOff_of_deleteVertsGraph (by wr_omega)
       (Finset.subset_insert y X) (apexGrid_minor_of_completeGraph hK))
   obtain ⟨A_raw, W_sub, hdisjA, hA_lt, hA_card, _, _, hW_flat, _, _⟩ :=
     claim_13_A hQ1_valid hH_flat_ge hnoKp W_big
@@ -1154,7 +1154,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
   have hcast : ∀ {G₁ G₂ : Graph} (heq : G₁ = G₂) {h' r' : ℕ} (W' : Wall G₁ h' r'),
       W'.IsFlat → ∃ W'' : Wall G₂ h' r', W''.IsFlat := by
     rintro G₁ _ rfl _ _ W' hf; exact ⟨W', hf⟩
-  set G_clean := deleteVertsGraph Q (insert y X ∪ A_wall) with hGclean_def
+  wr_set G_clean := deleteVertsGraph Q (insert y X ∪ A_wall) with hGclean_def
   have hGclean_valid : G_clean.IsValid := deleteVertsGraph_isValid hQ _
   obtain ⟨W0, hW0_flat⟩ := hcast hgraph_eq W0_raw hW0_raw_flat
   -- Step 4: Extract `p × p` strictly interior proper subwalls `W_ij` of height `h_comp` inside `W0`.
@@ -1168,45 +1168,45 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
     have h1 : (a.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s ha_le
     have h2 : (b.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s hb_le
     rw [Nat.succ_mul] at h1 h2
-    split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> omega
+    split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> wr_omega
   have hmul2 : ∀ k : ℕ, 2 * k * s = 2 * (k * s) := fun k => mul_assoc 2 k s
   have hsucc1 : ∀ k : ℕ, (k + 1) * s = k * s + s := fun k => by ring
   have hsucc2 : ∀ k : ℕ, 2 * (k + 1) * s = 2 * (k * s) + 2 * s := fun k => by ring
   have hpar_shift : ∀ (a b : Fin p), (2 + a.1 * s) % 2 = (2 + 2 * b.1 * s) % 2 := by
     intro a b; obtain ⟨k, hk⟩ := hs_even
     rw [show a.1 * s = 2 * (a.1 * k) by rw [hk]; ring,
-      show 2 * b.1 * s = 2 * (b.1 * s) by ring]; omega
+      show 2 * b.1 * s = 2 * (b.1 * s) by ring]; wr_omega
   have hrh_shift : ∀ (a : Fin p), 2 + a.1 * s + h_comp + 1 ≤ H_flat := by
     intro a
     have h1 : (a.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s a.2
-    rw [hsucc1] at h1; omega
+    rw [hsucc1] at h1; wr_omega
   have hjr_shift : ∀ (b : Fin p), 2 + 2 * b.1 * s + 2 * h_comp + 2 ≤ 2 * H_flat := by
     intro b
     have h2 : (b.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b.2
-    rw [hsucc1] at h2; rw [hmul2]; omega
+    rw [hsucc1] at h2; rw [hmul2]; wr_omega
   let Wij (a b : Fin p) : Wall G_clean h_comp h_comp :=
     W0.properSubwall h_comp h_comp (2 + a.1 * s) (2 + 2 * b.1 * s)
-      (by omega) (by omega) (hpar_shift a b) (by have := hrh_shift a; omega)
-      (by have := hjr_shift b; omega) (hnc_shift a b)
+      (by wr_omega) (by wr_omega) (hpar_shift a b) (by have := hrh_shift a; wr_omega)
+      (by have := hjr_shift b; wr_omega) (hnc_shift a b)
   have hWij_strict : ∀ a b : Fin p, (Wij a b).IsStrictlyInteriorProperSubwall W0 := by
     intro a b
     have hprop := W0.properSubwall_isProperSubwall h_comp h_comp (2 + a.1 * s) (2 + 2 * b.1 * s)
-      (by omega) (by omega) (hpar_shift a b) (by have := hrh_shift a; omega)
-      (by have := hjr_shift b; omega) (hnc_shift a b)
-    exact ⟨2 + a.1 * s, 2 + 2 * b.1 * s, hpar_shift a b, by omega, by omega, hrh_shift a, hjr_shift b,
+      (by wr_omega) (by wr_omega) (hpar_shift a b) (by have := hrh_shift a; wr_omega)
+      (by have := hjr_shift b; wr_omega) (hnc_shift a b)
+    exact ⟨2 + a.1 * s, 2 + 2 * b.1 * s, hpar_shift a b, by wr_omega, by wr_omega, hrh_shift a, hjr_shift b,
       fun i j hi hj hc => ⟨hnc_shift a b i j hi hj hc,
         W0.properSubwall_vertMap h_comp h_comp (2 + a.1 * s) (2 + 2 * b.1 * s) _ _ _ _ _ _ hj⟩,
       fun i₁ j₁ i₂ j₂ he =>
         W0.properSubwall_edgePath h_comp h_comp (2 + a.1 * s) (2 + 2 * b.1 * s) _ _ _ _ _ _ he.2.1 he.2.2.2.1⟩
   have hWij_flat_div : ∀ a b : Fin p, (Wij a b).IsFlat ∧ (Wij a b).IsDividing W0 := fun a b =>
     hW0_flat.strictlyInteriorProperSubwall_flat_and_dividing hGclean_valid
-      (by omega) (by omega) hH_flat_ge hH_flat_ge (hWij_strict a b)
+      (by wr_omega) (by wr_omega) hH_flat_ge hH_flat_ge (hWij_strict a b)
   -- Either some `(a, b)` has `Wij a b`'s compass completely avoiding `N_Q(y)`, or ALL `p × p` hit `N_Q(y)`!
   by_cases hgood : ∃ a b : Fin p, ∀ v ∈ (Wij a b).compassVerts, ¬ Q.adj.Adj y v
   · obtain ⟨a, b, havoid⟩ := hgood
     exact ⟨A_wall, Wij a b, hA_sub, hA_wall_card, (hWij_flat_div a b).1,
       by simpa only [Finset.coe_union, Finset.coe_insert] using
-        compassVerts_disjoint_delete (by omega) (by omega) (Wij a b), havoid⟩
+        compassVerts_disjoint_delete (by wr_omega) (by wr_omega) (Wij a b), havoid⟩
   · -- Contradiction: every `(Wij a b).compassVerts` meets `N_Q(y)` → build `HasApexGridMinorOff Q X p`!
     exfalso
     push Not at hgood
@@ -1228,25 +1228,25 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       rcases hx with ⟨u, hu, rfl⟩ | ⟨u, hu, v, hv, hadj, hx⟩
       · obtain ⟨i, j, rfl, hi, hj, hc⟩ := mem_elemWallVerts_iff.mp hu
         left
-        exact ⟨2 + a.1 * s + i, 2 + 2 * b.1 * s + j, by omega, by omega, by omega, by omega,
+        exact ⟨2 + a.1 * s + i, 2 + 2 * b.1 * s + j, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
           hnc_shift a b i j hi hj hc,
           W0.properSubwall_vertMap h_comp h_comp _ _ _ _ _ _ _ _ hj⟩
       · rcases hadj with ⟨i₁, j₁, i₂, j₂, rfl, rfl, hi₁, hj₁, hi₂, hj₂, hc₁, hc₂, hdir⟩
         right
         have he : isElemWallEdge H_flat H_flat (2 + a.1 * s + i₁) (2 + 2 * b.1 * s + j₁)
             (2 + a.1 * s + i₂) (2 + 2 * b.1 * s + j₂) := by
-          refine ⟨by have := hrh_shift a; omega, by have := hjr_shift b; omega,
-            by have := hrh_shift a; omega, by have := hjr_shift b; omega,
+          refine ⟨by have := hrh_shift a; wr_omega, by have := hjr_shift b; wr_omega,
+            by have := hrh_shift a; wr_omega, by have := hjr_shift b; wr_omega,
             hnc_shift a b i₁ j₁ hi₁ hj₁ hc₁, hnc_shift a b i₂ j₂ hi₂ hj₂ hc₂, ?_⟩
           rcases hdir with ⟨rfl, hs⟩ | ⟨rfl, hs⟩
-          · exact Or.inl ⟨rfl, by omega⟩
+          · exact Or.inl ⟨rfl, by wr_omega⟩
           · refine Or.inr ⟨rfl, ?_⟩
             have hpar := hpar_shift a b
             rcases hs with ⟨rfl, hp'⟩ | ⟨rfl, hp'⟩
-            · exact Or.inl ⟨by omega, by omega⟩
-            · exact Or.inr ⟨by omega, by omega⟩
+            · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+            · exact Or.inr ⟨by wr_omega, by wr_omega⟩
         refine ⟨2 + a.1 * s + i₁, 2 + 2 * b.1 * s + j₁, 2 + a.1 * s + i₂, 2 + 2 * b.1 * s + j₂,
-          by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, he, ?_⟩
+          by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, he, ?_⟩
         rw [← W0.properSubwall_edgePath h_comp h_comp (2 + a.1 * s) (2 + 2 * b.1 * s) _ _ _ _ _ _ hj₁ hj₂]
         exact hx
     -- Helper: disjointness of wall vertices belonging to disjoint coordinate sets `C₁, C₂ ⊆ elemWallVerts H_flat H_flat`.
@@ -1350,19 +1350,19 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           isElemWallCorner H_flat H_flat q.1 q.2 = false := by
         intro a b q ⟨h1, h2, h3, h4⟩
         have ha := hrh_shift a; have hb := hjr_shift b
-        refine ⟨by omega, by omega, ?_⟩
-        rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> omega
+        refine ⟨by wr_omega, by wr_omega, ?_⟩
+        rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> wr_omega
       have hC_disj : Disjoint (C a₁ b₁) (C a₂ b₂) := by
         rw [Set.disjoint_left]; intro q ⟨h1, h2, h3, h4⟩ ⟨k1, k2, k3, k4⟩
         by_cases ha : a₁.1 = a₂.1
         · have hb : b₁.1 ≠ b₂.1 := fun h => hne (Prod.ext (Fin.ext ha) (Fin.ext h))
           simp only [hmul2] at h3 h4 k3 k4
           rcases lt_or_gt_of_ne hb with hlt | hgt
-          · have : (b₁.1 + 1) * s ≤ b₂.1 * s := Nat.mul_le_mul_right s hlt; rw [hsucc1] at this; omega
-          · have : (b₂.1 + 1) * s ≤ b₁.1 * s := Nat.mul_le_mul_right s hgt; rw [hsucc1] at this; omega
+          · have : (b₁.1 + 1) * s ≤ b₂.1 * s := Nat.mul_le_mul_right s hlt; rw [hsucc1] at this; wr_omega
+          · have : (b₂.1 + 1) * s ≤ b₁.1 * s := Nat.mul_le_mul_right s hgt; rw [hsucc1] at this; wr_omega
         · rcases lt_or_gt_of_ne ha with hlt | hgt
-          · have : (a₁.1 + 1) * s ≤ a₂.1 * s := Nat.mul_le_mul_right s hlt; rw [hsucc1] at this; omega
-          · have : (a₂.1 + 1) * s ≤ a₁.1 * s := Nat.mul_le_mul_right s hgt; rw [hsucc1] at this; omega
+          · have : (a₁.1 + 1) * s ≤ a₂.1 * s := Nat.mul_le_mul_right s hlt; rw [hsucc1] at this; wr_omega
+          · have : (a₂.1 + 1) * s ≤ a₁.1 * s := Nat.mul_le_mul_right s hgt; rw [hsucc1] at this; wr_omega
       have htoC : ∀ a b, x ∈ (Wij a b).verts →
           (∃ q ∈ C a b, x = W0.subdiv.vertMap (gridVertex (2 * H_flat) q.1 q.2)) ∨
           (∃ q₁ ∈ C a b, ∃ q₂ ∈ C a b,
@@ -1378,7 +1378,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
         (htoC a₁ b₁ hx1) (htoC a₂ b₂ hx2)
     have hWij_disj_comp : ∀ a₁ b₁ a₂ b₂ : Fin p, (a₁, b₁) ≠ (a₂, b₂) →
         Disjoint (Wij a₁ b₁).compassVerts (Wij a₂ b₂).compassVerts := fun a₁ b₁ a₂ b₂ hne =>
-      Wall.pairwise_disjoint_compassVerts (by omega) (by omega) (by omega) (by omega)
+      Wall.pairwise_disjoint_compassVerts (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (hWij_flat_div a₁ b₁).2 (hWij_flat_div a₂ b₂).2 (hWij_disj_verts a₁ b₁ a₂ b₂ hne)
     -- Now define each grid branch `Branch(a, b)` for `(a, b) : Fin p × Fin p`:
     -- coordinate block `R(a, b) = [1 + a * s, (a + 1) * s] × [2 * b * s, 2 * (b + 1) * s - 1]`
@@ -1393,8 +1393,8 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       have ha : (a.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s a.2
       have hb : (b.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b.2
       rw [hmul2] at h3 h4
-      refine ⟨by omega, by omega, ?_⟩
-      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> omega
+      refine ⟨by wr_omega, by wr_omega, ?_⟩
+      rw [isElemWallCorner_eq_false_iff]; split_ifs <;> refine ⟨?_, ?_⟩ <;> intro ⟨_, _⟩ <;> wr_omega
     have hR_disj : ∀ a₁ b₁ a₂ b₂ : Fin p, (a₁, b₁) ≠ (a₂, b₂) → Disjoint (R a₁ b₁) (R a₂ b₂) := by
       intro a₁ b₁ a₂ b₂ hne
       rw [Set.disjoint_left]; intro q ⟨h1, h2, h3, h4⟩ ⟨k1, k2, k3, k4⟩
@@ -1402,11 +1402,11 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       by_cases ha : a₁.1 = a₂.1
       · have hb : b₁.1 ≠ b₂.1 := fun h => hne (Prod.ext (Fin.ext ha) (Fin.ext h))
         rcases lt_or_gt_of_ne hb with hlt | hgt
-        · have : (b₁.1 + 1) * s ≤ b₂.1 * s := Nat.mul_le_mul_right s hlt; omega
-        · have : (b₂.1 + 1) * s ≤ b₁.1 * s := Nat.mul_le_mul_right s hgt; omega
+        · have : (b₁.1 + 1) * s ≤ b₂.1 * s := Nat.mul_le_mul_right s hlt; wr_omega
+        · have : (b₂.1 + 1) * s ≤ b₁.1 * s := Nat.mul_le_mul_right s hgt; wr_omega
       · rcases lt_or_gt_of_ne ha with hlt | hgt
-        · have : (a₁.1 + 1) * s ≤ a₂.1 * s := Nat.mul_le_mul_right s hlt; omega
-        · have : (a₂.1 + 1) * s ≤ a₁.1 * s := Nat.mul_le_mul_right s hgt; omega
+        · have : (a₁.1 + 1) * s ≤ a₂.1 * s := Nat.mul_le_mul_right s hlt; wr_omega
+        · have : (a₂.1 + 1) * s ≤ a₁.1 * s := Nat.mul_le_mul_right s hgt; wr_omega
     -- Right-join edge from `(a, b)` to `(a, b + 1)`: horizontal edge at row `2 + a * s`, cols `2 * (b + 1) * s - 1` to `2 * (b + 1) * s`.
     let rightEdge (a b : Fin p) : Sym2 ℕ :=
       s(gridVertex (2 * H_flat) (2 + a.1 * s) (2 * (b.1 + 1) * s - 1),
@@ -1421,21 +1421,21 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           (gridVertex (2 * H_flat) (2 + a.1 * s) (2 * (b.1 + 1) * s - 1))
           (gridVertex (2 * H_flat) (2 + a.1 * s) (2 * (b.1 + 1) * s)) := by
       intro a b hb
-      have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by omega) (by omega)
+      have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
       have h1 : (2 + a.1 * s, 2 * (b.1 + 1) * s - 1) ∈ R a b := by
-        refine ⟨by omega, ?_, ?_, ?_⟩
-        · rw [hsucc1]; omega
-        · rw [hmul2, hsucc2]; omega
-        · omega
+        refine ⟨by wr_omega, ?_, ?_, ?_⟩
+        · rw [hsucc1]; wr_omega
+        · rw [hmul2, hsucc2]; wr_omega
+        · wr_omega
       have h2 : (2 + a.1 * s, 2 * (b.1 + 1) * s) ∈ R a ⟨b.1 + 1, hb⟩ := by
-        refine ⟨by omega, ?_, le_rfl, ?_⟩
-        · rw [hsucc1]; omega
+        refine ⟨by wr_omega, ?_, le_rfl, ?_⟩
+        · rw [hsucc1]; wr_omega
         · change 2 * (b.1 + 1) * s < 2 * ((b.1 + 1) + 1) * s
-          rw [hsucc2 (b.1 + 1), hmul2]; omega
+          rw [hsucc2 (b.1 + 1), hmul2]; wr_omega
       have hk1 := hR_ok a b _ h1
       have hk2 := hR_ok a ⟨b.1 + 1, hb⟩ _ h2
       exact ⟨2 + a.1 * s, 2 * (b.1 + 1) * s - 1, 2 + a.1 * s, 2 * (b.1 + 1) * s, rfl, rfl,
-        hk1.1, hk1.2.1, hk2.1, hk2.2.1, hk1.2.2, hk2.2.2, Or.inl ⟨rfl, Or.inl (by omega)⟩⟩
+        hk1.1, hk1.2.1, hk2.1, hk2.2.1, hk1.2.2, hk2.2.2, Or.inl ⟨rfl, Or.inl (by wr_omega)⟩⟩
     have hdown_adj : ∀ (a b : Fin p) (ha : a.1 + 1 < p),
         (elemWallAdj H_flat H_flat).Adj
           (gridVertex (2 * H_flat) ((a.1 + 1) * s) (2 * b.1 * s))
@@ -1443,21 +1443,21 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       intro a b ha
       have h1 : ((a.1 + 1) * s, 2 * b.1 * s) ∈ R a b := by
         refine ⟨?_, le_rfl, le_rfl, ?_⟩
-        · rw [hsucc1]; omega
-        · rw [hmul2, hsucc2]; omega
+        · rw [hsucc1]; wr_omega
+        · rw [hmul2, hsucc2]; wr_omega
       have h2 : ((a.1 + 1) * s + 1, 2 * b.1 * s) ∈ R ⟨a.1 + 1, ha⟩ b := by
-        refine ⟨by change 1 + (a.1 + 1) * s ≤ (a.1 + 1) * s + 1; omega, ?_, le_rfl, ?_⟩
-        · change (a.1 + 1) * s + 1 ≤ ((a.1 + 1) + 1) * s; rw [hsucc1 (a.1 + 1)]; omega
-        · rw [hmul2, hsucc2]; omega
+        refine ⟨by change 1 + (a.1 + 1) * s ≤ (a.1 + 1) * s + 1; wr_omega, ?_, le_rfl, ?_⟩
+        · change (a.1 + 1) * s + 1 ≤ ((a.1 + 1) + 1) * s; rw [hsucc1 (a.1 + 1)]; wr_omega
+        · rw [hmul2, hsucc2]; wr_omega
       have hk1 := hR_ok a b _ h1
       have hk2 := hR_ok ⟨a.1 + 1, ha⟩ b _ h2
       obtain ⟨ks, hks⟩ := hs_even
       have hev1 : ((a.1 + 1) * s) % 2 = 0 := by
-        rw [show (a.1 + 1) * s = 2 * ((a.1 + 1) * ks) by rw [hks]; ring]; omega
+        rw [show (a.1 + 1) * s = 2 * ((a.1 + 1) * ks) by rw [hks]; ring]; wr_omega
       have hev2 : (2 * b.1 * s) % 2 = 0 := by
-        rw [show 2 * b.1 * s = 2 * (b.1 * s) by ring]; omega
+        rw [show 2 * b.1 * s = 2 * (b.1 * s) by ring]; wr_omega
       exact ⟨(a.1 + 1) * s, 2 * b.1 * s, (a.1 + 1) * s + 1, 2 * b.1 * s, rfl, rfl,
-        hk1.1, hk1.2.1, hk2.1, hk2.2.1, hk1.2.2, hk2.2.2, Or.inr ⟨rfl, Or.inl ⟨rfl, by omega⟩⟩⟩
+        hk1.1, hk1.2.1, hk2.1, hk2.2.1, hk1.2.2, hk2.2.2, Or.inr ⟨rfl, Or.inl ⟨rfl, by wr_omega⟩⟩⟩
     -- Define the finite vertex sets `RVerts a b` and `BBlock a b` inside `Finset.range Q.n`:
     let RVerts (a b : Fin p) : Finset ℕ :=
       (Finset.range Q.n).filter fun x =>
@@ -1485,15 +1485,15 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       refine Finset.mem_filter.mpr ⟨Finset.mem_range.mpr ((Wij a b).verts_lt hx), ?_⟩
       rcases hWij_coords a b x hx with ⟨r, c, h1, h2, h3, h4, _, rfl⟩ |
         ⟨r₁, c₁, r₂, c₂, h1, h2, h3, h4, k1, k2, k3, k4, he, hxv⟩
-      · left; refine ⟨(r, c), ⟨by omega, ?_, by omega, ?_⟩, rfl⟩
-        · rw [hsucc1]; omega
-        · rw [hmul2] at h4; rw [hsucc2]; omega
-      · right; refine ⟨(r₁, c₁), ⟨by omega, ?_, by omega, ?_⟩, (r₂, c₂), ⟨by omega, ?_, by omega, ?_⟩,
+      · left; refine ⟨(r, c), ⟨by wr_omega, ?_, by wr_omega, ?_⟩, rfl⟩
+        · rw [hsucc1]; wr_omega
+        · rw [hmul2] at h4; rw [hsucc2]; wr_omega
+      · right; refine ⟨(r₁, c₁), ⟨by wr_omega, ?_, by wr_omega, ?_⟩, (r₂, c₂), ⟨by wr_omega, ?_, by wr_omega, ?_⟩,
           ⟨r₁, c₁, r₂, c₂, rfl, rfl, he⟩, hxv⟩
-        · rw [hsucc1]; omega
-        · rw [hmul2] at h4; rw [hsucc2]; omega
-        · rw [hsucc1]; omega
-        · rw [hmul2] at k4; rw [hsucc2]; omega
+        · rw [hsucc1]; wr_omega
+        · rw [hmul2] at h4; rw [hsucc2]; wr_omega
+        · rw [hsucc1]; wr_omega
+        · rw [hmul2] at k4; rw [hsucc2]; wr_omega
     have hconnR_sub_W0 : ∀ a b x, x ∈ connRight a b → x ∈ W0.verts ∧ x ∉ (Wij a b).verts ∧
         ∀ a' b', x ∉ RVerts a' b' := by
       intro a b x hx
@@ -1518,10 +1518,10 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
               intro heq; rw [Sym2.eq_iff] at heq
               have hq1_lt := (hR_ok a' b' q₁ hq₁).2.1
               have hq2_lt := (hR_ok a' b' q₂ hq₂).2.1
-              have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by omega) (by omega)
+              have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
               have hb_le : (b.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b.2
-              have hcol1_lt : 2 * (b.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; omega
-              have hcol2_lt : 2 * (b.1 + 1) * s < 2 * H_flat := by rw [hmul2]; omega
+              have hcol1_lt : 2 * (b.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; wr_omega
+              have hcol2_lt : 2 * (b.1 + 1) * s < 2 * H_flat := by rw [hmul2]; wr_omega
               rcases heq with ⟨he1, he2⟩ | ⟨he1, he2⟩
               · have hc1 := (gridVertex_inj hcol1_lt hq1_lt he1).2
                 have hc2 := (gridVertex_inj hcol2_lt hq2_lt he2).2
@@ -1533,14 +1533,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
                 rw [hmul2] at hq1_lo hq2_lo
                 have hlt1 : b.1 + 1 ≤ b'.1 + 1 := by
                   by_contra h; push Not at h
-                  have : (b'.1 + 1) * s ≤ b.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [hsucc1] at this; omega
+                  have : (b'.1 + 1) * s ≤ b.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [hsucc1] at this; wr_omega
                 have hlt2 : b'.1 ≤ b.1 := by
                   by_contra h; push Not at h
-                  have : (b.1 + 1) * s ≤ b'.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [hsucc1] at this; omega
-                have hb_eq : b' = b := Fin.ext (by omega)
-                subst hb_eq; omega
+                  have : (b.1 + 1) * s ≤ b'.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [hsucc1] at this; wr_omega
+                have hb_eq : b' = b := Fin.ext (by wr_omega)
+                subst hb_eq; wr_omega
               · have hc1 := (gridVertex_inj hcol1_lt hq2_lt he1).2
                 have hc2 := (gridVertex_inj hcol2_lt hq1_lt he2).2
                 have hq1_hi : q₁.2 < 2 * (b'.1 + 1) * s := hq₁.2.2.2
@@ -1551,14 +1551,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
                 rw [hmul2] at hq1_lo hq2_lo
                 have hlt1 : b.1 + 1 ≤ b'.1 + 1 := by
                   by_contra h; push Not at h
-                  have : (b'.1 + 1) * s ≤ b.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [hsucc1] at this; omega
+                  have : (b'.1 + 1) * s ≤ b.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [hsucc1] at this; wr_omega
                 have hlt2 : b'.1 ≤ b.1 := by
                   by_contra h; push Not at h
-                  have : (b.1 + 1) * s ≤ b'.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [hsucc1] at this; omega
-                have hb_eq : b' = b := Fin.ext (by omega)
-                subst hb_eq; omega
+                  have : (b.1 + 1) * s ≤ b'.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [hsucc1] at this; wr_omega
+                have hb_eq : b' = b := Fin.ext (by wr_omega)
+                subst hb_eq; wr_omega
             exact W0.subdiv.edgePath_disjoint _ hu1 _ hu2 hadj
               _ (gridVertex_mem_elemWallVerts (hR_ok a' b' q₁ hq₁).1 (hR_ok a' b' q₁ hq₁).2.1 (hR_ok a' b' q₁ hq₁).2.2)
               _ (gridVertex_mem_elemWallVerts (hR_ok a' b' q₂ hq₂).1 (hR_ok a' b' q₂ hq₂).2.1 (hR_ok a' b' q₂ hq₂).2.2)
@@ -1589,7 +1589,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
               intro heq; rw [Sym2.eq_iff] at heq
               have hq1_lt := (hR_ok a' b' q₁ hq₁).2.1
               have hq2_lt := (hR_ok a' b' q₂ hq₂).2.1
-              have hcol_lt : 2 * b.1 * s < 2 * H_flat := by have := hjr_shift b; omega
+              have hcol_lt : 2 * b.1 * s < 2 * H_flat := by have := hjr_shift b; wr_omega
               rcases heq with ⟨he1, he2⟩ | ⟨he1, he2⟩
               · have hr1 := (gridVertex_inj hcol_lt hq1_lt he1).1
                 have hr2 := (gridVertex_inj hcol_lt hq2_lt he2).1
@@ -1599,14 +1599,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
                 have : q₂.1 ≤ (a'.1 + 1) * s := hq₂.2.1
                 have hlt1 : a.1 + 1 ≤ a'.1 + 1 := by
                   by_contra h; push Not at h
-                  have : (a'.1 + 1) * s ≤ a.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [Nat.succ_mul] at *; omega
+                  have : (a'.1 + 1) * s ≤ a.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [Nat.succ_mul] at *; wr_omega
                 have hlt2 : a'.1 ≤ a.1 := by
                   by_contra h; push Not at h
-                  have : (a.1 + 1) * s ≤ a'.1 * s := Nat.mul_le_mul_right s (by omega)
-                  omega
-                have ha_eq : a' = a := Fin.ext (by omega)
-                subst ha_eq; omega
+                  have : (a.1 + 1) * s ≤ a'.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  wr_omega
+                have ha_eq : a' = a := Fin.ext (by wr_omega)
+                subst ha_eq; wr_omega
               · have hr1 := (gridVertex_inj hcol_lt hq2_lt he1).1
                 have hr2 := (gridVertex_inj hcol_lt hq1_lt he2).1
                 have : 1 + a'.1 * s ≤ q₁.1 := hq₁.1
@@ -1615,14 +1615,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
                 have : q₂.1 ≤ (a'.1 + 1) * s := hq₂.2.1
                 have hlt1 : a.1 + 1 ≤ a'.1 + 1 := by
                   by_contra h; push Not at h
-                  have : (a'.1 + 1) * s ≤ a.1 * s := Nat.mul_le_mul_right s (by omega)
-                  rw [hsucc1] at *; omega
+                  have : (a'.1 + 1) * s ≤ a.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  rw [hsucc1] at *; wr_omega
                 have hlt2 : a'.1 ≤ a.1 := by
                   by_contra h; push Not at h
-                  have : (a.1 + 1) * s ≤ a'.1 * s := Nat.mul_le_mul_right s (by omega)
-                  omega
-                have ha_eq : a' = a := Fin.ext (by omega)
-                subst ha_eq; omega
+                  have : (a.1 + 1) * s ≤ a'.1 * s := Nat.mul_le_mul_right s (by wr_omega)
+                  wr_omega
+                have ha_eq : a' = a := Fin.ext (by wr_omega)
+                subst ha_eq; wr_omega
             exact W0.subdiv.edgePath_disjoint _ hu1 _ hu2 hadj
               _ (gridVertex_mem_elemWallVerts (hR_ok a' b' q₁ hq₁).1 (hR_ok a' b' q₁ hq₁).2.1 (hR_ok a' b' q₁ hq₁).2.2)
               _ (gridVertex_mem_elemWallVerts (hR_ok a' b' q₂ hq₂).1 (hR_ok a' b' q₂ hq₂).2.1 (hR_ok a' b' q₂ hq₂).2.2)
@@ -1675,27 +1675,27 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       have ha1 := hright_adj a₁ b₁ hb1; have ha2 := hright_adj a₂ b₂ hb2
       have hne_e : rightEdge a₁ b₁ ≠ rightEdge a₂ b₂ := by
         intro heq; rw [Sym2.eq_iff] at heq
-        have hpos1 : 0 < 2 * (b₁.1 + 1) * s := Nat.mul_pos (by omega) (by omega)
-        have hpos2 : 0 < 2 * (b₂.1 + 1) * s := Nat.mul_pos (by omega) (by omega)
+        have hpos1 : 0 < 2 * (b₁.1 + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
+        have hpos2 : 0 < 2 * (b₂.1 + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
         have hb1_le : (b₁.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b₁.2
         have hb2_le : (b₂.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b₂.2
-        have hlt1a : 2 * (b₁.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; omega
-        have hlt1b : 2 * (b₁.1 + 1) * s < 2 * H_flat := by rw [hmul2]; omega
-        have hlt2a : 2 * (b₂.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; omega
-        have hlt2b : 2 * (b₂.1 + 1) * s < 2 * H_flat := by rw [hmul2]; omega
+        have hlt1a : 2 * (b₁.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; wr_omega
+        have hlt1b : 2 * (b₁.1 + 1) * s < 2 * H_flat := by rw [hmul2]; wr_omega
+        have hlt2a : 2 * (b₂.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; wr_omega
+        have hlt2b : 2 * (b₂.1 + 1) * s < 2 * H_flat := by rw [hmul2]; wr_omega
         rcases heq with ⟨e1, e2⟩ | ⟨e1, e2⟩
         · obtain ⟨hr, hc⟩ := gridVertex_inj hlt1b hlt2b e2
           have ha_eq : a₁.1 = a₂.1 := by
-            have : a₁.1 * s = a₂.1 * s := by omega
-            exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < s) this
+            have : a₁.1 * s = a₂.1 * s := by wr_omega
+            exact Nat.eq_of_mul_eq_mul_right (by wr_omega : 0 < s) this
           have hb_eq : b₁.1 = b₂.1 := by
             rw [hmul2, hmul2] at hc
-            have : (b₁.1 + 1) * s = (b₂.1 + 1) * s := by omega
-            have := Nat.eq_of_mul_eq_mul_right (by omega : 0 < s) this; omega
+            have : (b₁.1 + 1) * s = (b₂.1 + 1) * s := by wr_omega
+            have := Nat.eq_of_mul_eq_mul_right (by wr_omega : 0 < s) this; wr_omega
           exact hne (Prod.ext (Fin.ext ha_eq) (Fin.ext hb_eq))
         · obtain ⟨_, hc1⟩ := gridVertex_inj hlt1a hlt2b e1
           obtain ⟨_, hc2⟩ := gridVertex_inj hlt1b hlt2a e2
-          omega
+          wr_omega
       rcases ha1 with ⟨i1, j1, i1', j1', p1, p1', hi1, hj1, hi1', hj1', hc1, hc1', _⟩
       rcases ha2 with ⟨i2, j2, i2', j2', p2, p2', hi2, hj2, hi2', hj2', hc2, hc2', _⟩
       exact W0.subdiv.edgePath_disjoint
@@ -1716,17 +1716,17 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       have hne_e : downEdge a₁ b₁ ≠ downEdge a₂ b₂ := by
         intro heq; rw [Sym2.eq_iff] at heq
         rcases heq with ⟨e1, e2⟩ | ⟨e1, e2⟩
-        · obtain ⟨hr, hc⟩ := gridVertex_inj (by have := hjr_shift b₁; omega) (by have := hjr_shift b₂; omega) e1
+        · obtain ⟨hr, hc⟩ := gridVertex_inj (by have := hjr_shift b₁; wr_omega) (by have := hjr_shift b₂; wr_omega) e1
           have ha_eq : a₁.1 = a₂.1 := by
-            have := Nat.eq_of_mul_eq_mul_right (by omega : 0 < s) hr; omega
+            have := Nat.eq_of_mul_eq_mul_right (by wr_omega : 0 < s) hr; wr_omega
           have hb_eq : b₁.1 = b₂.1 := by
             rw [hmul2, hmul2] at hc
-            have : b₁.1 * s = b₂.1 * s := by omega
-            exact Nat.eq_of_mul_eq_mul_right (by omega : 0 < s) this
+            have : b₁.1 * s = b₂.1 * s := by wr_omega
+            exact Nat.eq_of_mul_eq_mul_right (by wr_omega : 0 < s) this
           exact hne (Prod.ext (Fin.ext ha_eq) (Fin.ext hb_eq))
-        · obtain ⟨hr1, _⟩ := gridVertex_inj (by have := hjr_shift b₁; omega) (by have := hjr_shift b₂; omega) e1
-          obtain ⟨hr2, _⟩ := gridVertex_inj (by have := hjr_shift b₁; omega) (by have := hjr_shift b₂; omega) e2
-          omega
+        · obtain ⟨hr1, _⟩ := gridVertex_inj (by have := hjr_shift b₁; wr_omega) (by have := hjr_shift b₂; wr_omega) e1
+          obtain ⟨hr2, _⟩ := gridVertex_inj (by have := hjr_shift b₁; wr_omega) (by have := hjr_shift b₂; wr_omega) e2
+          wr_omega
       rcases hd1 with ⟨i1, j1, i1', j1', p1, p1', hi1, hj1, hi1', hj1', hc1, hc1', _⟩
       rcases hd2 with ⟨i2, j2, i2', j2', p2, p2', hi2, hj2, hi2', hj2', hc2, hc2', _⟩
       exact W0.subdiv.edgePath_disjoint
@@ -1746,16 +1746,16 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       have hne_e : rightEdge a₁ b₁ ≠ downEdge a₂ b₂ := by
         intro heq; rw [Sym2.eq_iff] at heq
         have hb1_le : (b₁.1 + 1) * s ≤ p * s := Nat.mul_le_mul_right s b₁.2
-        have hlt1a : 2 * (b₁.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; omega
-        have hlt1b : 2 * (b₁.1 + 1) * s < 2 * H_flat := by rw [hmul2]; omega
-        have hlt2 : 2 * b₂.1 * s < 2 * H_flat := by have := hjr_shift b₂; omega
+        have hlt1a : 2 * (b₁.1 + 1) * s - 1 < 2 * H_flat := by rw [hmul2]; wr_omega
+        have hlt1b : 2 * (b₁.1 + 1) * s < 2 * H_flat := by rw [hmul2]; wr_omega
+        have hlt2 : 2 * b₂.1 * s < 2 * H_flat := by have := hjr_shift b₂; wr_omega
         rcases heq with ⟨e1, e2⟩ | ⟨e1, e2⟩
         · obtain ⟨r1, _⟩ := gridVertex_inj hlt1a hlt2 e1
           obtain ⟨r2, _⟩ := gridVertex_inj hlt1b hlt2 e2
-          omega
+          wr_omega
         · obtain ⟨r1, _⟩ := gridVertex_inj hlt1a hlt2 e1
           obtain ⟨r2, _⟩ := gridVertex_inj hlt1b hlt2 e2
-          omega
+          wr_omega
       rcases hr1 with ⟨i1, j1, i1', j1', p1, p1', hi1, hj1, hi1', hj1', hc1, hc1', _⟩
       rcases hd2 with ⟨i2, j2, i2', j2', p2, p2', hi2, hj2, hi2', hj2', hc2, hc2', _⟩
       exact W0.subdiv.edgePath_disjoint
@@ -1768,29 +1768,29 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
     -- Branch `a * p + b` (`a < p, b < p`) := `BBlock ⟨a, ha⟩ ⟨b, hb⟩`, Branch `p * p` := `{y}`!
     let B (k : ℕ) : Finset ℕ :=
       if h : k < p * p then
-        BBlock ⟨k / p, Nat.div_lt_of_lt_mul (by linarith)⟩ ⟨k % p, Nat.mod_lt k (by omega)⟩
+        BBlock ⟨k / p, Nat.div_lt_of_lt_mul (by wr_linarith)⟩ ⟨k % p, Nat.mod_lt k (by wr_omega)⟩
       else {y}
     have hB_grid : ∀ (a b : Fin p), B (a.1 * p + b.1) = BBlock a b := by
       intro a b
       have hlt : a.1 * p + b.1 < p * p := by
         have h1 : (a.1 + 1) * p ≤ p * p := Nat.mul_le_mul_right p a.2
-        rw [Nat.succ_mul] at h1; omega
+        rw [Nat.succ_mul] at h1; wr_omega
       simp only [B, hlt, ↓reduceDIte]
       have hd : (a.1 * p + b.1) / p = a.1 := by
-        rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ (by omega : 0 < p),
+        rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_div_left _ _ (by wr_omega : 0 < p),
           Nat.div_eq_of_lt b.2, Nat.zero_add]
       have hm : (a.1 * p + b.1) % p = b.1 := by
         rw [Nat.add_comm, Nat.mul_comm, Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt b.2]
       congr 1 <;> exact Fin.ext (by assumption)
     -- Every `BBlock a b` is disjoint from `insert y X` and contained in `Finset.range Q.n`!
-    have hW0_disj := wall_verts_disjoint_delete (by omega) (by omega) W0
+    have hW0_disj := wall_verts_disjoint_delete (by wr_omega) (by wr_omega) W0
     have hBBlock_sub_lt : ∀ a b v, v ∈ BBlock a b → v < Q.n ∧ v ∉ insert y X := by
       intro a b v hv
       rcases Finset.mem_union.mp hv with hv1 | hvD
       · rcases Finset.mem_union.mp hv1 with hv2 | hvR
         · rcases Finset.mem_union.mp hv2 with hvC | hvRV
           · have h1 := Finset.mem_filter.mp hvC
-            have hdisj := compassVerts_disjoint_delete (by omega) (by omega) (Wij a b)
+            have hdisj := compassVerts_disjoint_delete (by wr_omega) (by wr_omega) (Wij a b)
             exact ⟨Finset.mem_range.mp h1.1, fun h => Set.disjoint_left.mp hdisj h1.2 (Finset.mem_union_left _ h)⟩
           · have hW := hRVerts_sub_W0 a b v hvRV
             exact ⟨Finset.mem_range.mp (Finset.mem_filter.mp hvRV).1,
@@ -1819,15 +1819,15 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
         | zero => intro _; exact SimpleGraph.Reachable.refl _
         | succ k ih =>
           intro hk
-          have hk' : k < P.edges.length := by have := hP.2.2.1; omega
+          have hk' : k < P.edges.length := by have := hP.2.2.1; wr_omega
           obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 ⟨k, hk'⟩
           dsimp only at hj
-          have hne_kv : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun h => by
-            have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hk] at hj
-          have hadj : G_clean.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) :=
+          have hne_kv : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun h => by
+            have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hk] at hj
+          have hadj : G_clean.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) :=
             ⟨hne_kv, G_clean.edge ⟨P.edges[k]'hk', hm⟩, List.getElem_mem hm, hj⟩
-          exact (ih (by omega)).trans (show (Q.adj.induce (S : Set ℕ)).Adj _ _ from hGclean_le_Q hadj).reachable
+          exact (ih (by wr_omega)).trans (show (Q.adj.induce (S : Set ℕ)).Adj _ _ from hGclean_le_Q hadj).reachable
       intro u hu v hv
       obtain ⟨iu, hiu, rfl⟩ := List.mem_iff_getElem.mp hu
       obtain ⟨iv, hiv, rfl⟩ := List.mem_iff_getElem.mp hv
@@ -1839,7 +1839,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
       let q0 : ℕ × ℕ := (2 + a.1 * s, 2 + 2 * b.1 * s)
       have hq0_R : q0 ∈ R a b := by
         dsimp only [q0]
-        refine ⟨by omega, by rw [hsucc1]; omega, by omega, by rw [hmul2, hsucc2]; omega⟩
+        refine ⟨by wr_omega, by rw [hsucc1]; wr_omega, by wr_omega, by rw [hmul2, hsucc2]; wr_omega⟩
       let v0 : ℕ := W0.subdiv.vertMap (gridVertex (2 * H_flat) q0.1 q0.2)
       have hv0_RV : v0 ∈ RVerts a b :=
         Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (W0.subdiv.vertMap_lt _
@@ -1914,7 +1914,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           | zero => intro r c _ _; exact SimpleGraph.Reachable.refl _
           | succ d ih =>
             intro r c h1 h2
-            have hm : (r, c + d) ∈ R a b := ⟨h1.1, h1.2.1, by have := h1.2.2.1; omega, by have := h2.2.2.2; omega⟩
+            have hm : (r, c + d) ∈ R a b := ⟨h1.1, h1.2.1, by have := h1.2.2.1; wr_omega, by have := h2.2.2.2; wr_omega⟩
             have hadj : (elemWallAdj H_flat H_flat).Adj
                 (gridVertex (2 * H_flat) r (c + d)) (gridVertex (2 * H_flat) r (c + d + 1)) :=
               ⟨r, c + d, r, c + d + 1, rfl, rfl, (hR_ok a b _ hm).1, (hR_ok a b _ hm).2.1,
@@ -1923,10 +1923,10 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
             exact (ih r c h1 hm).trans (hR_step r (c + d) r (c + d + 1) hm h2 hadj)
         intro r c₁ c₂ h1 h2
         rcases le_total c₁ c₂ with hle | hle
-        · have heq : c₁ + (c₂ - c₁) = c₂ := by omega
+        · have heq : c₁ + (c₂ - c₁) = c₂ := by wr_omega
           have := hinc (c₂ - c₁) r c₁ h1 (heq.symm ▸ h2)
           simpa [heq] using this
-        · have heq : c₂ + (c₁ - c₂) = c₁ := by omega
+        · have heq : c₂ + (c₁ - c₂) = c₁ := by wr_omega
           have := (hinc (c₁ - c₂) r c₂ h2 (heq.symm ▸ h1)).symm
           simpa [heq] using this
       -- Vertical reachability between consecutive rows `r` and `r + 1` in `R a b` (using `c = 2 * b * s + (r % 2)`):
@@ -1940,7 +1940,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
             ⟨v0, hv0_BB⟩ := by
         -- First show every `(r, 2 * b * s)` in `R a b` reaches `(1 + a * s, 2 * b * s)` by induction on `r - (1 + a * s)`.
         have hbase_R : (1 + a.1 * s, 2 * b.1 * s) ∈ R a b :=
-          ⟨le_rfl, by rw [hsucc1]; omega, le_rfl, by rw [hmul2, hsucc2]; omega⟩
+          ⟨le_rfl, by rw [hsucc1]; wr_omega, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
         have hdown_col : ∀ d (hd : (1 + a.1 * s + d, 2 * b.1 * s) ∈ R a b),
             (Q.adj.induce (BBlock a b : Set ℕ)).Reachable
               ⟨W0.subdiv.vertMap (gridVertex (2 * H_flat) (1 + a.1 * s) (2 * b.1 * s)),
@@ -1961,14 +1961,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
             intro hd
             let r := 1 + a.1 * s + d
             let c := 2 * b.1 * s + r % 2
-            have hr0 : (r, 2 * b.1 * s) ∈ R a b := ⟨by omega, by have := hd.2.1; omega, le_rfl, hd.2.2.2⟩
-            have hrc : (r, c) ∈ R a b := ⟨by omega, by have := hd.2.1; omega, by omega, by dsimp only [c]; rw [hmul2, hsucc2]; omega⟩
-            have hrc1 : (r + 1, c) ∈ R a b := ⟨by omega, hd.2.1, by omega, by dsimp only [c]; rw [hmul2, hsucc2]; omega⟩
+            have hr0 : (r, 2 * b.1 * s) ∈ R a b := ⟨by wr_omega, by have := hd.2.1; wr_omega, le_rfl, hd.2.2.2⟩
+            have hrc : (r, c) ∈ R a b := ⟨by wr_omega, by have := hd.2.1; wr_omega, by wr_omega, by dsimp only [c]; rw [hmul2, hsucc2]; wr_omega⟩
+            have hrc1 : (r + 1, c) ∈ R a b := ⟨by wr_omega, hd.2.1, by wr_omega, by dsimp only [c]; rw [hmul2, hsucc2]; wr_omega⟩
             have hadj : (elemWallAdj H_flat H_flat).Adj
                 (gridVertex (2 * H_flat) r c) (gridVertex (2 * H_flat) (r + 1) c) :=
               ⟨r, c, r + 1, c, rfl, rfl, (hR_ok a b _ hrc).1, (hR_ok a b _ hrc).2.1,
                 (hR_ok a b _ hrc1).1, (hR_ok a b _ hrc1).2.1, (hR_ok a b _ hrc).2.2, (hR_ok a b _ hrc1).2.2,
-                Or.inr ⟨rfl, Or.inl ⟨rfl, by dsimp [c]; rw [hmul2]; omega⟩⟩⟩
+                Or.inr ⟨rfl, Or.inl ⟨rfl, by dsimp [c]; rw [hmul2]; wr_omega⟩⟩⟩
             exact (((ih hr0).trans (hR_horiz r (2 * b.1 * s) c hr0 hrc)).trans
               (hR_step r c (r + 1) c hrc hrc1 hadj)).trans (hR_horiz (r + 1) c (2 * b.1 * s) hrc1 hd)
         have hq0_reach : (Q.adj.induce (BBlock a b : Set ℕ)).Reachable
@@ -1978,14 +1978,14 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
                   (gridVertex_mem_elemWallVerts (hR_ok a b _ hbase_R).1
                     (hR_ok a b _ hbase_R).2.1 (hR_ok a b _ hbase_R).2.2)),
                   Or.inl ⟨_, hbase_R, rfl⟩⟩)))⟩ ⟨v0, hv0_BB⟩ := by
-          have h12 : 1 + a.1 * s + 1 = 2 + a.1 * s := by omega
-          have h1 : (2 + a.1 * s, 2 * b.1 * s) ∈ R a b := ⟨by omega, by rw [hsucc1]; omega, le_rfl, by rw [hmul2, hsucc2]; omega⟩
+          have h12 : 1 + a.1 * s + 1 = 2 + a.1 * s := by wr_omega
+          have h1 : (2 + a.1 * s, 2 * b.1 * s) ∈ R a b := ⟨by wr_omega, by rw [hsucc1]; wr_omega, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
           have hd1 := hdown_col 1 (h12.symm ▸ h1)
           exact (by simpa [h12] using hd1 : (Q.adj.induce (BBlock a b : Set ℕ)).Reachable _ _).trans
             (hR_horiz (2 + a.1 * s) (2 * b.1 * s) (2 + 2 * b.1 * s) h1 hq0_R)
         intro q hq
-        have hq_base : (q.1, 2 * b.1 * s) ∈ R a b := ⟨hq.1, hq.2.1, le_rfl, by rw [hmul2, hsucc2]; omega⟩
-        have heq : 1 + a.1 * s + (q.1 - (1 + a.1 * s)) = q.1 := by have := hq.1; omega
+        have hq_base : (q.1, 2 * b.1 * s) ∈ R a b := ⟨hq.1, hq.2.1, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
+        have heq : 1 + a.1 * s + (q.1 - (1 + a.1 * s)) = q.1 := by have := hq.1; wr_omega
         have hstep1 := hR_horiz q.1 q.2 (2 * b.1 * s) hq hq_base
         have hstep2 := hdown_col (q.1 - (1 + a.1 * s)) (heq.symm ▸ hq_base)
         exact (hstep1.trans (by simpa [heq] using hstep2.symm)).trans hq0_reach
@@ -2038,7 +2038,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
         intro x hx
         have hxC := (Finset.mem_filter.mp hx).2
         rcases hxC with hper | ⟨_, _, u, hu, hreach⟩
-        · have hxRV := hWij_sub_RVerts a b x ((Wij a b).perimeterVerts_subset_verts (by omega) (by omega) hper)
+        · have hxRV := hWij_sub_RVerts a b x ((Wij a b).perimeterVerts_subset_verts (by wr_omega) (by wr_omega) hper)
           exact hRV_reach x hxRV
         · -- Follow `hreach` back to `u ∈ (Wij a b).insideVerts ⊆ RVerts a b` (all vertices along `hreach` are in `compFin a b`)!
           have hlift : ∀ z, Relation.ReflTransGen (Wall.OffPerAdj G_clean (Wij a b)) u z →
@@ -2076,25 +2076,25 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
         have hx_in : x ∈ P.verts := List.mem_of_mem_tail (List.mem_of_mem_dropLast hx)
         obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hx_in
         obtain ⟨hidx_pos, hidx_lt⟩ := (list_mem_tail_dropLast_iff hP.2.1 hidx).mp hx
-        have hmem_inner : ∀ k (hk0 : 0 < k) (hk1 : k + 1 < P.verts.length), P.verts[k]'(by omega) ∈ P.inner :=
-          fun k hk0 hk1 => (list_mem_tail_dropLast_iff hP.2.1 (by omega)).mpr ⟨hk0, hk1⟩
+        have hmem_inner : ∀ k (hk0 : 0 < k) (hk1 : k + 1 < P.verts.length), P.verts[k]'(by wr_omega) ∈ P.inner :=
+          fun k hk0 hk1 => (list_mem_tail_dropLast_iff hP.2.1 (by wr_omega)).mpr ⟨hk0, hk1⟩
         have hstep_adj : ∀ k (hk : k + 1 < P.verts.length),
-            Q.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) := by
+            Q.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) := by
           intro k hk
-          have hk' : k < P.edges.length := by have := hP.2.2.1; omega
+          have hk' : k < P.edges.length := by have := hP.2.2.1; wr_omega
           obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 ⟨k, hk'⟩
           dsimp only at hj
-          have hne_kv : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun h => by
-            have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hk] at hj
+          have hne_kv : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun h => by
+            have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hk] at hj
           exact hGclean_le_Q ⟨hne_kv, G_clean.edge ⟨P.edges[k]'hk', hm⟩, List.getElem_mem hm, hj⟩
         rcases hend with ⟨hf, _⟩ | ⟨_, hl⟩
         · have h0_eq : P.verts[0]'(List.length_pos_of_ne_nil hP.1) = u₀ := by
             have h0 : ∀ (l : List ℕ) (hl : 0 < l.length), l[0]'hl = l.headD 0 := fun l hl => by
               cases l with | nil => simp at hl | cons _ _ => rfl
             exact (h0 P.verts _).trans hf
-          have hback : ∀ k (hk : k + 1 < P.verts.length) (hkB : P.verts[k]'(by omega) ∈ BBlock a b),
-              (Q.adj.induce (BBlock a b : Set ℕ)).Reachable ⟨P.verts[k]'(by omega), hkB⟩ ⟨v0, hv0_BB⟩ := by
+          have hback : ∀ k (hk : k + 1 < P.verts.length) (hkB : P.verts[k]'(by wr_omega) ∈ BBlock a b),
+              (Q.adj.induce (BBlock a b : Set ℕ)).Reachable ⟨P.verts[k]'(by wr_omega), hkB⟩ ⟨v0, hv0_BB⟩ := by
             intro k
             induction k with
             | zero =>
@@ -2105,49 +2105,49 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
               rw [this]; exact hRV_reach u₀ hu₀
             | succ k ih =>
               intro hk hkB
-              have hkB' : P.verts[k]'(by omega) ∈ BBlock a b := by
+              have hkB' : P.verts[k]'(by wr_omega) ∈ BBlock a b := by
                 by_cases hk0 : k = 0
                 · subst hk0; rw [h0_eq]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hu₀))
-                · exact hint _ (hmem_inner k (by omega) (by omega))
-              have hadj : (Q.adj.induce (BBlock a b : Set ℕ)).Adj ⟨P.verts[k + 1]'(by omega), hkB⟩
-                  ⟨P.verts[k]'(by omega), hkB'⟩ := (hstep_adj k (by omega)).symm
-              exact hadj.reachable.trans (ih (by omega) hkB')
+                · exact hint _ (hmem_inner k (by wr_omega) (by wr_omega))
+              have hadj : (Q.adj.induce (BBlock a b : Set ℕ)).Adj ⟨P.verts[k + 1]'(by wr_omega), hkB⟩
+                  ⟨P.verts[k]'(by wr_omega), hkB'⟩ := (hstep_adj k (by wr_omega)).symm
+              exact hadj.reachable.trans (ih (by wr_omega) hkB')
           exact hback idx hidx_lt hxB
-        · have hlast_eq : P.verts[P.verts.length - 1]'(by have := List.length_pos_of_ne_nil hP.1; omega) = u₀ := by
+        · have hlast_eq : P.verts[P.verts.length - 1]'(by have := List.length_pos_of_ne_nil hP.1; wr_omega) = u₀ := by
             have hne := hP.1
             have : ∀ l : List ℕ, (hl : l ≠ []) → l.getLast hl = l.getLastD 0 := fun l hl => by
               induction l with | nil => exact absurd rfl hl | cons c cs ih =>
                 cases cs with | nil => rfl | cons d ds => exact ih (by simp)
             rw [← List.getLast_eq_getElem hne, this _ hne]; exact hl
           have hfwd : ∀ d (hd : d < P.verts.length)
-              (hdB : P.verts[P.verts.length - 1 - d]'(by omega) ∈ BBlock a b),
+              (hdB : P.verts[P.verts.length - 1 - d]'(by wr_omega) ∈ BBlock a b),
               (Q.adj.induce (BBlock a b : Set ℕ)).Reachable
-                ⟨P.verts[P.verts.length - 1 - d]'(by omega), hdB⟩ ⟨v0, hv0_BB⟩ := by
+                ⟨P.verts[P.verts.length - 1 - d]'(by wr_omega), hdB⟩ ⟨v0, hv0_BB⟩ := by
             intro d
             induction d with
             | zero =>
               intro _ hdB
-              have : (⟨P.verts[P.verts.length - 1 - 0]'(by omega), hdB⟩ : (BBlock a b : Set ℕ)) =
+              have : (⟨P.verts[P.verts.length - 1 - 0]'(by wr_omega), hdB⟩ : (BBlock a b : Set ℕ)) =
                   ⟨u₀, Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hu₀))⟩ :=
                 Subtype.ext (by simpa using hlast_eq)
               rw [this]; exact hRV_reach u₀ hu₀
             | succ d ih =>
               intro hd hdB
-              have hnext : P.verts.length - 1 - (d + 1) + 1 = P.verts.length - 1 - d := by omega
-              have hdB' : P.verts[P.verts.length - 1 - d]'(by omega) ∈ BBlock a b := by
+              have hnext : P.verts.length - 1 - (d + 1) + 1 = P.verts.length - 1 - d := by wr_omega
+              have hdB' : P.verts[P.verts.length - 1 - d]'(by wr_omega) ∈ BBlock a b := by
                 by_cases hd0 : d = 0
                 · subst hd0
-                  have : P.verts[P.verts.length - 1 - 0]'(by omega) = u₀ := by simpa using hlast_eq
+                  have : P.verts[P.verts.length - 1 - 0]'(by wr_omega) = u₀ := by simpa using hlast_eq
                   rw [this]; exact Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _ hu₀))
-                · exact hint _ (hmem_inner (P.verts.length - 1 - d) (by omega) (by omega))
+                · exact hint _ (hmem_inner (P.verts.length - 1 - d) (by wr_omega) (by wr_omega))
               have hadj : (Q.adj.induce (BBlock a b : Set ℕ)).Adj
-                  ⟨P.verts[P.verts.length - 1 - (d + 1)]'(by omega), hdB⟩
-                  ⟨P.verts[P.verts.length - 1 - d]'(by omega), hdB'⟩ := by
-                have h := hstep_adj (P.verts.length - 1 - (d + 1)) (by omega)
+                  ⟨P.verts[P.verts.length - 1 - (d + 1)]'(by wr_omega), hdB⟩
+                  ⟨P.verts[P.verts.length - 1 - d]'(by wr_omega), hdB'⟩ := by
+                have h := hstep_adj (P.verts.length - 1 - (d + 1)) (by wr_omega)
                 simpa [hnext] using h
-              exact hadj.reachable.trans (ih (by omega) hdB')
-          have hidx_eq : P.verts.length - 1 - (P.verts.length - 1 - idx) = idx := by omega
-          have := hfwd (P.verts.length - 1 - idx) (by omega) (by simpa [hidx_eq] using hxB)
+              exact hadj.reachable.trans (ih (by wr_omega) hdB')
+          have hidx_eq : P.verts.length - 1 - (P.verts.length - 1 - idx) = idx := by wr_omega
+          have := hfwd (P.verts.length - 1 - idx) (by wr_omega) (by simpa [hidx_eq] using hxB)
           simpa [hidx_eq] using this
       -- Put all 4 pieces together!
       have hall : ∀ x : (BBlock a b : Set ℕ),
@@ -2163,8 +2163,8 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
             rw [List.mem_toFinset] at hxR
             have hadj := hright_adj a b hb
             have hq1_R : (2 + a.1 * s, 2 * (b.1 + 1) * s - 1) ∈ R a b := by
-              have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by omega) (by omega)
-              refine ⟨by omega, by rw [hsucc1]; omega, by rw [hmul2, hsucc2]; omega, by omega⟩
+              have hpos : 0 < 2 * (b.1 + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
+              refine ⟨by wr_omega, by rw [hsucc1]; wr_omega, by rw [hmul2, hsucc2]; wr_omega, by wr_omega⟩
             have hu0_RV : W0.subdiv.vertMap (gridVertex (2 * H_flat) (2 + a.1 * s) (2 * (b.1 + 1) * s - 1)) ∈ RVerts a b :=
               Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (W0.subdiv.vertMap_lt _
                 (gridVertex_mem_elemWallVerts (hR_ok a b _ hq1_R).1 (hR_ok a b _ hq1_R).2.1 (hR_ok a b _ hq1_R).2.2)),
@@ -2180,7 +2180,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           rw [List.mem_toFinset] at hxD
           have hadj := hdown_adj a b ha
           have hq1_R : ((a.1 + 1) * s, 2 * b.1 * s) ∈ R a b :=
-            ⟨by rw [hsucc1]; omega, le_rfl, le_rfl, by rw [hmul2, hsucc2]; omega⟩
+            ⟨by rw [hsucc1]; wr_omega, le_rfl, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
           have hu0_RV : W0.subdiv.vertMap (gridVertex (2 * H_flat) ((a.1 + 1) * s) (2 * b.1 * s)) ∈ RVerts a b :=
             Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (W0.subdiv.vertMap_lt _
               (gridVertex_mem_elemWallVerts (hR_ok a b _ hq1_R).1 (hR_ok a b _ hq1_R).2.1 (hR_ok a b _ hq1_R).2.2)),
@@ -2252,20 +2252,20 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
             · exact hne (h2.symm.trans (by simpa [Path.first, Path.last, hv] using h1))
           | cons _ _ => simp
       have hstep_adj : ∀ k (hk : k + 1 < P.verts.length),
-          Q.adj.Adj (P.verts[k]'(by omega)) (P.verts[k + 1]'hk) := by
+          Q.adj.Adj (P.verts[k]'(by wr_omega)) (P.verts[k + 1]'hk) := by
         intro k hk
-        have hk' : k < P.edges.length := by have := hP.2.2.1; omega
+        have hk' : k < P.edges.length := by have := hP.2.2.1; wr_omega
         obtain ⟨hm, _, hj⟩ := hP.2.2.2.2 ⟨k, hk'⟩
         dsimp only at hj
-        have hne_kv : P.verts[k]'(by omega) ≠ P.verts[k + 1]'hk := fun h => by
-          have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
-        rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hk] at hj
+        have hne_kv : P.verts[k]'(by wr_omega) ≠ P.verts[k + 1]'hk := fun h => by
+          have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
+        rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hk] at hj
         exact hGclean_le_Q ⟨hne_kv, G_clean.edge ⟨P.edges[k]'hk', hm⟩, List.getElem_mem hm, hj⟩
-      have h0_eq : P.verts[0]'(by omega) = P.first := by
+      have h0_eq : P.verts[0]'(by wr_omega) = P.first := by
         have h0 : ∀ (l : List ℕ) (hl : 0 < l.length), l[0]'hl = l.headD 0 := fun l hl => by
           cases l with | nil => simp at hl | cons _ _ => rfl
         exact h0 P.verts _
-      have hlast_eq : P.verts[P.verts.length - 1]'(by omega) = P.last := by
+      have hlast_eq : P.verts[P.verts.length - 1]'(by wr_omega) = P.last := by
         have hne' := hP.1
         have : ∀ l : List ℕ, (hl : l ≠ []) → l.getLast hl = l.getLastD 0 := fun l hl => by
           induction l with | nil => exact absurd rfl hl | cons c cs ih =>
@@ -2273,24 +2273,24 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
         rw [← List.getLast_eq_getElem hne', this _ hne']; rfl
       rcases hend with ⟨hf, hl⟩ | ⟨hf, hl⟩
       · -- Edge from `P.verts[len - 2]` to `P.verts[len - 1] = u₂`:
-        have hprev_in : P.verts[P.verts.length - 2]'(by omega) ∈ BBlock a₁ b₁ := by
+        have hprev_in : P.verts[P.verts.length - 2]'(by wr_omega) ∈ BBlock a₁ b₁ := by
           by_cases h2 : P.verts.length = 2
-          · have : P.verts[P.verts.length - 2]'(by omega) = u₁ := by
-              rw [← hf, ← h0_eq]; congr 1; omega
+          · have : P.verts[P.verts.length - 2]'(by wr_omega) = u₁ := by
+              rw [← hf, ← h0_eq]; congr 1; wr_omega
             rwa [this]
-          · exact hint _ ((list_mem_tail_dropLast_iff hP.2.1 (by omega)).mpr ⟨by omega, by omega⟩)
-        have hadj := hstep_adj (P.verts.length - 2) (by omega)
-        have h2 : P.verts[P.verts.length - 2 + 1]'(by omega) = u₂ := by
-          rw [← hl, ← hlast_eq]; congr 1; omega
+          · exact hint _ ((list_mem_tail_dropLast_iff hP.2.1 (by wr_omega)).mpr ⟨by wr_omega, by wr_omega⟩)
+        have hadj := hstep_adj (P.verts.length - 2) (by wr_omega)
+        have h2 : P.verts[P.verts.length - 2 + 1]'(by wr_omega) = u₂ := by
+          rw [← hl, ← hlast_eq]; congr 1; wr_omega
         exact ⟨_, hprev_in, u₂, hu2, h2 ▸ hadj⟩
       · -- Edge from `P.verts[0] = u₂` to `P.verts[1]`:
-        have h1_in : P.verts[1]'(by omega) ∈ BBlock a₁ b₁ := by
+        have h1_in : P.verts[1]'(by wr_omega) ∈ BBlock a₁ b₁ := by
           by_cases h2 : P.verts.length = 2
-          · have : P.verts[1]'(by omega) = u₁ := by
-              rw [← hl, ← hlast_eq]; congr 1; omega
+          · have : P.verts[1]'(by wr_omega) = u₁ := by
+              rw [← hl, ← hlast_eq]; congr 1; wr_omega
             rwa [this]
-          · exact hint _ ((list_mem_tail_dropLast_iff hP.2.1 (by omega)).mpr ⟨by omega, by omega⟩)
-        have hadj := (hstep_adj 0 (by omega)).symm
+          · exact hint _ ((list_mem_tail_dropLast_iff hP.2.1 (by wr_omega)).mpr ⟨by wr_omega, by wr_omega⟩)
+        have hadj := (hstep_adj 0 (by wr_omega)).symm
         rw [h0_eq, hf] at hadj
         exact ⟨_, h1_in, u₂, hu2, hadj⟩
     -- Build the `apexGrid p` minor model in `Q`!
@@ -2321,7 +2321,7 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           exact fun h => (hBBlock_sub_lt _ _ y h).2 (Finset.mem_insert_self y X)
         · rw [Finset.disjoint_singleton_left]
           exact fun h => (hBBlock_sub_lt _ _ y h).2 (Finset.mem_insert_self y X)
-        · change x < p * p + 1 at hx; change y' < p * p + 1 at hy'; omega)
+        · change x < p * p + 1 at hx; change y' < p * p + 1 at hy'; wr_omega)
       (fun j => by
         have hmem := List.getElem_mem j.2
         change ((apexGrid p).edge j) ∈ (apexGrid p).edges at hmem
@@ -2332,23 +2332,23 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           · -- Horizontal grid edge `(r, c) — (r, c + 1)`:
             have h1 : ((apexGrid p).edge j).1 = r * p + c := congrArg Prod.fst heq
             have h2 : ((apexGrid p).edge j).2 = r * p + (c + 1) := congrArg Prod.snd heq
-            rw [h1, h2, hB_grid ⟨r, hr⟩ ⟨c, by omega⟩, hB_grid ⟨r, hr⟩ ⟨c + 1, hc⟩]
-            have hadj := hright_adj ⟨r, hr⟩ ⟨c, by omega⟩ hc
-            have hpos : 0 < 2 * (c + 1) * s := Nat.mul_pos (by omega) (by omega)
-            have hq1_R : (2 + r * s, 2 * (c + 1) * s - 1) ∈ R ⟨r, hr⟩ ⟨c, by omega⟩ := by
-              dsimp only [R]; exact ⟨by omega, by rw [hsucc1]; omega, by rw [hmul2, hsucc2]; omega, by omega⟩
+            rw [h1, h2, hB_grid ⟨r, hr⟩ ⟨c, by wr_omega⟩, hB_grid ⟨r, hr⟩ ⟨c + 1, hc⟩]
+            have hadj := hright_adj ⟨r, hr⟩ ⟨c, by wr_omega⟩ hc
+            have hpos : 0 < 2 * (c + 1) * s := Nat.mul_pos (by wr_omega) (by wr_omega)
+            have hq1_R : (2 + r * s, 2 * (c + 1) * s - 1) ∈ R ⟨r, hr⟩ ⟨c, by wr_omega⟩ := by
+              dsimp only [R]; exact ⟨by wr_omega, by rw [hsucc1]; wr_omega, by rw [hmul2, hsucc2]; wr_omega, by wr_omega⟩
             have hq2_R : (2 + r * s, 2 * (c + 1) * s) ∈ R ⟨r, hr⟩ ⟨c + 1, hc⟩ := by
               dsimp only [R]
-              exact ⟨by omega, by rw [hsucc1]; omega, le_rfl,
-                by rw [hsucc2 (c + 1), hmul2]; omega⟩
+              exact ⟨by wr_omega, by rw [hsucc1]; wr_omega, le_rfl,
+                by rw [hsucc2 (c + 1), hmul2]; wr_omega⟩
             rcases hadj with ⟨i1, j1, i2, j2, p1, p2, hi1, hj1, hi2, hj2, hc1, hc2, _⟩
             have hu1_v := p1 ▸ gridVertex_mem_elemWallVerts hi1 hj1 hc1
             have hu2_v := p2 ▸ gridVertex_mem_elemWallVerts hi2 hj2 hc2
-            have hval := W0.subdiv.edgePath_valid _ hu1_v _ hu2_v (hright_adj ⟨r, hr⟩ ⟨c, by omega⟩ hc)
+            have hval := W0.subdiv.edgePath_valid _ hu1_v _ hu2_v (hright_adj ⟨r, hr⟩ ⟨c, by wr_omega⟩ hc)
             have hne_u : W0.subdiv.vertMap (gridVertex (2 * H_flat) (2 + r * s) (2 * (c + 1) * s - 1)) ≠
                 W0.subdiv.vertMap (gridVertex (2 * H_flat) (2 + r * s) (2 * (c + 1) * s)) :=
-              fun h => (hright_adj ⟨r, hr⟩ ⟨c, by omega⟩ hc).ne (W0.subdiv.vertMap_inj _ hu1_v _ hu2_v h)
-            exact hpath_join ⟨r, hr⟩ ⟨c, by omega⟩ ⟨r, hr⟩ ⟨c + 1, hc⟩ _ _ _ hval.1 hval.2 hne_u
+              fun h => (hright_adj ⟨r, hr⟩ ⟨c, by wr_omega⟩ hc).ne (W0.subdiv.vertMap_inj _ hu1_v _ hu2_v h)
+            exact hpath_join ⟨r, hr⟩ ⟨c, by wr_omega⟩ ⟨r, hr⟩ ⟨c + 1, hc⟩ _ _ _ hval.1 hval.2 hne_u
               (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
                 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (W0.subdiv.vertMap_lt _ hu1_v), Or.inl ⟨_, hq1_R, rfl⟩⟩))))
               (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
@@ -2358,21 +2358,21 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           · -- Vertical grid edge `(r, c) — (r + 1, c)`:
             have h1 : ((apexGrid p).edge j).1 = r * p + c := congrArg Prod.fst heq
             have h2 : ((apexGrid p).edge j).2 = (r + 1) * p + c := congrArg Prod.snd heq
-            rw [h1, h2, hB_grid ⟨r, by omega⟩ ⟨c, hc⟩, hB_grid ⟨r + 1, hr⟩ ⟨c, hc⟩]
-            have hadj := hdown_adj ⟨r, by omega⟩ ⟨c, hc⟩ hr
-            have hq1_R : ((r + 1) * s, 2 * c * s) ∈ R ⟨r, by omega⟩ ⟨c, hc⟩ := by
-              dsimp only [R]; exact ⟨by rw [hsucc1]; omega, le_rfl, le_rfl, by rw [hmul2, hsucc2]; omega⟩
+            rw [h1, h2, hB_grid ⟨r, by wr_omega⟩ ⟨c, hc⟩, hB_grid ⟨r + 1, hr⟩ ⟨c, hc⟩]
+            have hadj := hdown_adj ⟨r, by wr_omega⟩ ⟨c, hc⟩ hr
+            have hq1_R : ((r + 1) * s, 2 * c * s) ∈ R ⟨r, by wr_omega⟩ ⟨c, hc⟩ := by
+              dsimp only [R]; exact ⟨by rw [hsucc1]; wr_omega, le_rfl, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
             have hq2_R : ((r + 1) * s + 1, 2 * c * s) ∈ R ⟨r + 1, hr⟩ ⟨c, hc⟩ := by
               dsimp only [R]
-              exact ⟨by omega, by rw [hsucc1 (r + 1)]; omega, le_rfl, by rw [hmul2, hsucc2]; omega⟩
+              exact ⟨by wr_omega, by rw [hsucc1 (r + 1)]; wr_omega, le_rfl, by rw [hmul2, hsucc2]; wr_omega⟩
             rcases hadj with ⟨i1, j1, i2, j2, p1, p2, hi1, hj1, hi2, hj2, hc1, hc2, _⟩
             have hu1_v := p1 ▸ gridVertex_mem_elemWallVerts hi1 hj1 hc1
             have hu2_v := p2 ▸ gridVertex_mem_elemWallVerts hi2 hj2 hc2
-            have hval := W0.subdiv.edgePath_valid _ hu1_v _ hu2_v (hdown_adj ⟨r, by omega⟩ ⟨c, hc⟩ hr)
+            have hval := W0.subdiv.edgePath_valid _ hu1_v _ hu2_v (hdown_adj ⟨r, by wr_omega⟩ ⟨c, hc⟩ hr)
             have hne_u : W0.subdiv.vertMap (gridVertex (2 * H_flat) ((r + 1) * s) (2 * c * s)) ≠
                 W0.subdiv.vertMap (gridVertex (2 * H_flat) ((r + 1) * s + 1) (2 * c * s)) :=
-              fun h => (hdown_adj ⟨r, by omega⟩ ⟨c, hc⟩ hr).ne (W0.subdiv.vertMap_inj _ hu1_v _ hu2_v h)
-            exact hpath_join ⟨r, by omega⟩ ⟨c, hc⟩ ⟨r + 1, hr⟩ ⟨c, hc⟩ _ _ _ hval.1 hval.2 hne_u
+              fun h => (hdown_adj ⟨r, by wr_omega⟩ ⟨c, hc⟩ hr).ne (W0.subdiv.vertMap_inj _ hu1_v _ hu2_v h)
+            exact hpath_join ⟨r, by wr_omega⟩ ⟨c, hc⟩ ⟨r + 1, hr⟩ ⟨c, hc⟩ _ _ _ hval.1 hval.2 hne_u
               (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
                 (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (W0.subdiv.vertMap_lt _ hu1_v), Or.inl ⟨_, hq1_R, rfl⟩⟩))))
               (Finset.mem_union_left _ (Finset.mem_union_left _ (Finset.mem_union_right _
@@ -2383,8 +2383,8 @@ public theorem exists_flat_compass_avoiding_nbrs {Q : Graph} (hQ : Q.IsValid)
           have h1 : ((apexGrid p).edge j).1 = v := (congrArg Prod.fst heq).symm
           have h2 : ((apexGrid p).edge j).2 = p * p := (congrArg Prod.snd heq).symm
           rw [h1, h2]
-          let a : Fin p := ⟨v / p, Nat.div_lt_of_lt_mul (by linarith)⟩
-          let b : Fin p := ⟨v % p, Nat.mod_lt v (by omega)⟩
+          let a : Fin p := ⟨v / p, Nat.div_lt_of_lt_mul (by wr_linarith)⟩
+          let b : Fin p := ⟨v % p, Nat.mod_lt v (by wr_omega)⟩
           have hv_eq : B v = BBlock a b := by dsimp only [B, a, b]; simp only [hv, ↓reduceDIte]
           have hap_eq : B (p * p) = {y} := by dsimp only [B]; simp only [lt_irrefl, ↓reduceDIte]
           rw [hv_eq, hap_eq]

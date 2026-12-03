@@ -25,10 +25,10 @@ private lemma desc_set5_eq (P : List ℕ) (hP : P.length = 70) (a b c d e : ℕ)
       P ++ [a, b, c, d, e] := by
   have h5 : List.replicate 5 0 = [0, 0, 0, 0, 0] := rfl
   rw [h5]
-  simp only [List.set_append, hP, show ¬(70 < 70) by omega, show ¬(71 < 70) by omega,
-    show ¬(72 < 70) by omega, show ¬(73 < 70) by omega, show ¬(74 < 70) by omega,
-    ite_false, show 70 - 70 = 0 by omega, show 71 - 70 = 1 by omega, show 72 - 70 = 2 by omega,
-    show 73 - 70 = 3 by omega, show 74 - 70 = 4 by omega, List.set_cons_zero, List.set_cons_succ]
+  simp only [List.set_append, hP, show ¬(70 < 70) by wr_omega, show ¬(71 < 70) by wr_omega,
+    show ¬(72 < 70) by wr_omega, show ¬(73 < 70) by wr_omega, show ¬(74 < 70) by wr_omega,
+    ite_false, show 70 - 70 = 0 by wr_omega, show 71 - 70 = 1 by wr_omega, show 72 - 70 = 2 by wr_omega,
+    show 73 - 70 = 3 by wr_omega, show 74 - 70 = 4 by wr_omega, List.set_cons_zero, List.set_cons_succ]
 
 private lemma desc_ptr_bounds {w hp n nG mG S : ℕ}
     (hSp : hp + lcRunSphereTotalSpace n nG mG S < 2 ^ w) :
@@ -48,7 +48,7 @@ private lemma desc_ptr_bounds {w hp n nG mG S : ℕ}
     lcRunSphWorkPtr, lcRunSphMapPtr, lcRunSphLvlPtr, lcRunSphChordsPtr,
     lcRunMapPasteOff, lcRunMapCellsOff] at hSp ⊢
   rw [Nat.mul_assoc 24 (3 * n + 2) S, Nat.mul_assoc 2 (3 * n + 2) mG] at hSp
-  omega
+  wr_omega
 
 private lemma descB_ro_unfold (u : LcRunSphereDescBInput) (pRectDesc : ℕ) :
     lcRunSphereDescBRO u pRectDesc =
@@ -69,8 +69,8 @@ private lemma descB_ro_unfold (u : LcRunSphereDescBInput) (pRectDesc : ℕ) :
       Assn.list pCellsBuf [u.kc, u.tp, u.tv, u.te] *
       Assn.list (pLvlBuf + 8) [u.dvTot, u.deTot, u.gamTot] := by
   unfold lcRunSphereDescBRO lcRunChordPieceBlockSpace lcRunPasteMetaOff
-  simp only [show ∀ a b : ℕ, a + 2 * b = a + b + b by intros; omega,
-    show ∀ a b : ℕ, a + 3 * b = a + b + b + b by intros; omega]
+  simp only [show ∀ a b : ℕ, a + 2 * b = a + b + b by intros; wr_omega,
+    show ∀ a b : ℕ, a + 3 * b = a + b + b + b by intros; wr_omega]
 
 private lemma descA_words_eq (u : LcRunSphereDescAInput) :
     let pWork := lcRunSphWorkPtr u.hp u.n u.nG u.mG u.S
@@ -114,7 +114,7 @@ private lemma descA_words_eq (u : LcRunSphereDescAInput) :
     List.cons.injEq, and_true, true_and]
   have h8 : 8 * ((3 * u.n + 2) * u.S) = 8 * (3 * u.n + 2) * u.S := (Nat.mul_assoc _ _ _).symm
   repeat (apply And.intro)
-  all_goals omega
+  all_goals wr_omega
 
 private lemma descB_cvTop_eq (hp n nG mG S : ℕ) :
     let L := 3 * n + 2
@@ -135,7 +135,7 @@ private lemma desc_wrap_eqs (hp n nG mG S : ℕ) :
   dsimp only [lcRunSphWorkPtr, lcRunSphMapPtr, lcRunSphLvlPtr, lcRunSphChordsPtr,
     lcRunSphereChordsSpace, lcRunSphereChordsCopySpace, lcRunChordsWorkSpace,
     lcRunChordPieceBlockSpace, lcRunSphereMapSpace, lcRunMapPasteOff, lcRunMapCellsOff]
-  omega
+  wr_omega
 
 attribute [local irreducible] lcRunSphereDescBRO lcRunSphWorkPtr lcRunSphMapPtr lcRunSphLvlPtr
   lcRunMapPasteOff lcRunMapCellsOff lcRunSphereTotalSpace lcRunSphereBuildPtrs
@@ -278,10 +278,10 @@ public theorem lcRunSphereWriteDescB_meets {w : ℕ} {p : Program} {fn write10 :
   sep_step; simp only [List.getElem_cons_zero] at hfSph; subst fSph
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hfOpen; subst fOpen
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hfOut; subst fOut
-  sep_step; rw [← gRc 34 (by omega), hRc34] at hlenInX; subst lenInX
-  sep_step; rw [← gRc 35 (by omega), hRc35] at hlenInR; subst lenInR
-  sep_step; rw [← gRc 36 (by omega), hRc36] at hlenInY; subst lenInY
-  sep_step; rw [← gRc 37 (by omega), hRc37] at hlenInL; subst lenInL
+  sep_step; rw [← gRc 34 (by wr_omega), hRc34] at hlenInX; subst lenInX
+  sep_step; rw [← gRc 35 (by wr_omega), hRc35] at hlenInR; subst lenInR
+  sep_step; rw [← gRc 36 (by wr_omega), hRc36] at hlenInY; subst lenInY
+  sep_step; rw [← gRc 37 (by wr_omega), hRc37] at hlenInL; subst lenInL
   sep_step
   sep_step
   sep_step; subst lenOmC
@@ -298,30 +298,30 @@ public theorem lcRunSphereWriteDescB_meets {w : ℕ} {p : Program} {fn write10 :
   -- Step through slots 50..59
   sep_step; subst blk
   sep_step; subst m0
-  sep_step; rw [← gm0 0 (by omega)] at hw1i1; subst w1i1
-  sep_step; rw [← gm0 1 (by omega)] at hw1i2; subst w1i2
-  sep_step; rw [← gm0 5 (by omega)] at hw1n; subst w1n
+  sep_step; rw [← gm0 0 (by wr_omega)] at hw1i1; subst w1i1
+  sep_step; rw [← gm0 1 (by wr_omega)] at hw1i2; subst w1i2
+  sep_step; rw [← gm0 5 (by wr_omega)] at hw1n; subst w1n
   sep_step
   sep_step; subst m1
-  sep_step; rw [← gm1 0 (by omega)] at hs1i1; subst s1i1
-  sep_step; rw [← gm1 1 (by omega)] at hs1i2; subst s1i2
-  sep_step; rw [← gm1 5 (by omega)] at hs1n; subst s1n
+  sep_step; rw [← gm1 0 (by wr_omega)] at hs1i1; subst s1i1
+  sep_step; rw [← gm1 1 (by wr_omega)] at hs1i2; subst s1i2
+  sep_step; rw [← gm1 5 (by wr_omega)] at hs1n; subst s1n
   sep_step
   sep_step; subst m2
-  sep_step; rw [← gm2 0 (by omega)] at hw2i1; subst w2i1
+  sep_step; rw [← gm2 0 (by wr_omega)] at hw2i1; subst w2i1
   sep_step from (⟨_, 25,
     u.lenInX + 2 + u.lenInR + (u.lenInY + 2) + u.lenInL,
     u.meta0[0]!, u.meta0[1]!, u.meta0[5]! - 1, u.meta0[5]!,
     u.meta1[0]!, u.meta1[1]!, u.meta1[5]! - 1, u.meta1[5]!,
     u.meta2[0]!⟩ : Write10Input)
   -- Step through slots 60..69
-  sep_step; rw [← gm2 1 (by omega)] at hw2i2; subst w2i2
-  sep_step; rw [← gm2 5 (by omega)] at hw2n; subst w2n
+  sep_step; rw [← gm2 1 (by wr_omega)] at hw2i2; subst w2i2
+  sep_step; rw [← gm2 5 (by wr_omega)] at hw2n; subst w2n
   sep_step
   sep_step; subst m3
-  sep_step; rw [← gm3 0 (by omega)] at hs2i1; subst s2i1
-  sep_step; rw [← gm3 1 (by omega)] at hs2i2; subst s2i2
-  sep_step; rw [← gm3 5 (by omega)] at hs2n; subst s2n
+  sep_step; rw [← gm3 0 (by wr_omega)] at hs2i1; subst s2i1
+  sep_step; rw [← gm3 1 (by wr_omega)] at hs2i2; subst s2i2
+  sep_step; rw [← gm3 5 (by wr_omega)] at hs2n; subst s2n
   sep_step
   sep_step; simp only [List.getElem_cons_zero] at hkc; subst kc
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at htp; subst tp

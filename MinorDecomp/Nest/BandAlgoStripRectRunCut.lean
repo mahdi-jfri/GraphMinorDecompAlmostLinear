@@ -45,14 +45,14 @@ theorem CG_length_le (h : BandStripFacts x) (g : x.Guards) :
     ((CG g).map Fin.val).length ≤ 8 * x.unit := by
   have cf := cutFacts_of h
   have hgam := gamma_le h g
-  have hle : (x.MtrG g.hOut).F ≤ (x.MrimH g.hOut g.hftr).F := by have := g.hrim; omega
+  have hle : (x.MtrG g.hOut).F ≤ (x.MrimH g.hOut g.hftr).F := by have := g.hrim; wr_omega
   have hR := bandRect_lcFlagsFin_length (M := x.MrimH g.hOut g.hftr) (fs := (trRG g).1)
     fun z hz => lt_of_lt_of_le ((cf.trR g).2.2.1 z hz) hle
   have hL := bandRect_lcFlagsFin_length (M := x.MrimH g.hOut g.hftr) (fs := (trLG g).1)
     fun z hz => lt_of_lt_of_le ((cf.trL g).2.2.1 z hz) hle
   simp only [CG, alignCycleBySideDet, ΓG, rectBoundaryCycleDet, List.length_map,
     List.length_append, List.length_range]
-  omega
+  wr_omega
 
 end BandStripRectInput
 
@@ -153,7 +153,7 @@ public theorem bandStripRectCut_meets {w : ℕ} {p : Program} {fn cutA slice rel
   sep_enter x with g h hb
   dsimp only [bandStripRectCutCost, bandStripRectCutACost, cropMapIdxSliceCost,
     lcRelabelLabNCost, bandStripRectCutPickCost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have hU0 := unit_eq (x := x)
   have hSn := Sst_n_le (x := x)
   have hsplit : Assn.free (b + 52 * S) (29 * S) =
@@ -177,10 +177,10 @@ public theorem bandStripRectCut_meets {w : ℕ} {p : Program} {fn cutA slice rel
   have htab : (tab S (x.MrimH g.hOut g.hftr).labN).length = S := by simp [tab]
   have hkv := kept_lt_tab g hMS
   -- The labels of the kept flags, from the label table of the boundary cycle map.
-  have hs1 : 0 + (keptG g).length ≤ ((keptG g).map Fin.val).length := by omega
-  have hs2 : b + 70 * S + ((keptG g).map Fin.val).length < 2 ^ w := by omega
-  have hs3 : b + 47 * S + (tab S (x.MrimH g.hOut g.hftr).labN).length < 2 ^ w := by omega
-  have hs4 : b + 78 * S + (keptG g).length < 2 ^ w := by omega
+  have hs1 : 0 + (keptG g).length ≤ ((keptG g).map Fin.val).length := by wr_omega
+  have hs2 : b + 70 * S + ((keptG g).map Fin.val).length < 2 ^ w := by wr_omega
+  have hs3 : b + 47 * S + (tab S (x.MrimH g.hOut g.hftr).labN).length < 2 ^ w := by wr_omega
+  have hs4 : b + 78 * S + (keptG g).length < 2 ^ w := by wr_omega
   sep_apply (bandRect_free_take (b + 78 * S) S (keptG g).length hkl)
   sep_step from (⟨(keptG g).map Fin.val, 0, (keptG g).length,
     tab S (x.MrimH g.hOut g.hftr).labN⟩ : MapIdxSliceInput)
@@ -188,7 +188,7 @@ public theorem bandStripRectCut_meets {w : ℕ} {p : Program} {fn cutA slice rel
   sep_apply (bandRect_list_free_tab_labN (b + 78 * S) S (keptG g).length
     (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g)) rfl hkl)
   -- The labels of `G` on the peeled map.
-  have hGn : x.G.n + 1 < 2 ^ w := by omega
+  have hGn : x.G.n + 1 < 2 ^ w := by wr_omega
   have hpl := peel_lab h g hGn
   have hMspF : (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g)).F =
       (keptG g).length := rfl
@@ -196,11 +196,11 @@ public theorem bandStripRectCut_meets {w : ℕ} {p : Program} {fn cutA slice rel
     rw [List.length_map, origV_length]
   have hr1 : (keptG g).length = (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g)).F :=
     hMspF.symm
-  have hr2 : (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g)).F ≤ S := by omega
-  have hr3 : b + 78 * S + S < 2 ^ w := by omega
-  have hr4 : b + 14 * S + (x.origV.map (x.keptV.getD · 0)).length < 2 ^ w := by omega
-  have hr5 : b + 79 * S + S < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hr2 : (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g)).F ≤ S := by wr_omega
+  have hr3 : b + 78 * S + S < 2 ^ w := by wr_omega
+  have hr4 : b + 14 * S + (x.origV.map (x.keptV.getD · 0)).length < 2 ^ w := by wr_omega
+  have hr5 : b + 79 * S + S < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step from (concretePeelMap (x.MrimH g.hOut g.hftr) (CG g) (keptG g), S,
     x.origV.map (x.keptV.getD · 0))
   sep_apply (show Assn.list (b + 79 * S) (tab S (relabelNodeMap
@@ -210,16 +210,16 @@ public theorem bandStripRectCut_meets {w : ℕ} {p : Program} {fn cutA slice rel
   -- The outer flag of the rectangle.
   have hC0 : 0 < ((CG g).map Fin.val).length := by rw [List.length_map]; exact CG_pos h g
   have hCh := CG_head_lt h g
-  have hCt := CG_head_t2_lt (w := w) h g (by omega)
+  have hCt := CG_head_t2_lt (w := w) h g (by wr_omega)
   have hCl := CG_length_le h g
   have hT2l : (mapT2Table (x.MrimH g.hOut g.hftr).toMap).length =
       (x.MrimH g.hOut g.hftr).F := mapT2Table_length _
   have hp1 : (keptG g).length = ((keptG g).map Fin.val).length := hkml.symm
-  have hp2 : b + 69 * S + ((CG g).map Fin.val).length < 2 ^ w := by omega
-  have hp3 : b + 64 * S + (mapT2Table (x.MrimH g.hOut g.hftr).toMap).length < 2 ^ w := by omega
-  have hp4 : b + 70 * S + ((keptG g).map Fin.val).length < 2 ^ w := by omega
-  have hp5 : b + 80 * S + 1 < 2 ^ w := by omega
-  sep_apply (bandRect_free_take (b + 80 * S) S 1 (by omega))
+  have hp2 : b + 69 * S + ((CG g).map Fin.val).length < 2 ^ w := by wr_omega
+  have hp3 : b + 64 * S + (mapT2Table (x.MrimH g.hOut g.hftr).toMap).length < 2 ^ w := by wr_omega
+  have hp4 : b + 70 * S + ((keptG g).map Fin.val).length < 2 ^ w := by wr_omega
+  have hp5 : b + 80 * S + 1 < 2 ^ w := by wr_omega
+  sep_apply (bandRect_free_take (b + 80 * S) S 1 (by wr_omega))
   sep_step from ((CG g).map Fin.val, mapT2Table (x.MrimH g.hOut g.hftr).toMap,
     (keptG g).map Fin.val)
   sep_apply (show Assn.list (b + 80 * S) [((keptG g).map Fin.val).idxOf

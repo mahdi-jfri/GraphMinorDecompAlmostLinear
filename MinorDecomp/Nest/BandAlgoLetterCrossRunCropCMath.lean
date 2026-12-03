@@ -100,7 +100,7 @@ theorem lcRun_cropOuterCellsDet_congr {cells : List Cell} {shrunk : List ℕ} {M
   intro i hi
   have hi_lt : i < cells.length := List.mem_range.mp hi
   have hsf_lt : shrunk.getD i 0 < M.F := by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact hsh _ (List.getElem_mem _)
   have hsd := h ⟨shrunk.getD i 0, hsf_lt⟩
   have hcond : (s1.getD (shrunk.getD i 0) 0 == 1) = (s2.getD (shrunk.getD i 0) 0 == 1) :=
@@ -129,11 +129,11 @@ theorem lcRunCropC_tank_zero (p : ℕ) : Assn.tank p 0 = 1 := by
 theorem lcRunCropDoBand_work_getElems (idx : Lemma107Idx) (wp : LcRunCropWorkPtrs)
     {D : List ℕ} (hD : lcRunCropWorkDesc idx wp = D) :
     ∃ hL : D.length = 30,
-    D[3]'(by omega) = wp.pLb ∧ D[4]'(by omega) = wp.pPT0 ∧ D[5]'(by omega) = wp.pPT1 ∧
-    D[6]'(by omega) = wp.pPT2 ∧ D[7]'(by omega) = wp.pPLab ∧ D[23]'(by omega) = idx.S.graph.n ∧
-    D[24]'(by omega) = idx.S.graph.m ∧ D[25]'(by omega) = idx.T.map.F ∧
-    D[26]'(by omega) = idx.T.outerFlag.1 ∧
-    D[29]'(by omega) = partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1 := by
+    D[3]'(by wr_omega) = wp.pLb ∧ D[4]'(by wr_omega) = wp.pPT0 ∧ D[5]'(by wr_omega) = wp.pPT1 ∧
+    D[6]'(by wr_omega) = wp.pPT2 ∧ D[7]'(by wr_omega) = wp.pPLab ∧ D[23]'(by wr_omega) = idx.S.graph.n ∧
+    D[24]'(by wr_omega) = idx.S.graph.m ∧ D[25]'(by wr_omega) = idx.T.map.F ∧
+    D[26]'(by wr_omega) = idx.T.outerFlag.1 ∧
+    D[29]'(by wr_omega) = partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1 := by
   subst hD; exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 theorem lcRun_meta_set4 (a b c d e f g h : ℕ) :
@@ -169,8 +169,8 @@ theorem lcRunCropDoBand_splitG (idx : Lemma107Idx) (pCyl : ℕ) :
       Assn.list (pCyl + partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1 + idx.S.graph.encode.length)
         (idx.cylEnc.drop (partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1 + idx.S.graph.encode.length)) := by
   have hlen_ls := lcRun_cylParts_len idx
-  exact ⟨partStart_add_le (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 1) (by omega),
-    lcRun_encParts_split1 pCyl (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 1) (by omega)⟩
+  exact ⟨partStart_add_le (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 1) (by wr_omega),
+    lcRun_encParts_split1 pCyl (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) (i := 1) (by wr_omega)⟩
 
 /-- Packages all pure facts from `LcRunCropFacts idx` required by `bandCropMain` and
 `lcRunCropBandFinish`, producing an opaque aligned trace cycle `Γ_g_fin`. -/
@@ -249,13 +249,13 @@ theorem lcRunCropDoBand_facts (idx : Lemma107Idx) (hf : LcRunCropFacts idx)
         ((letterCrossCropDet idx).Ω_g.idxOf (letterCrossCropDet idx).x0) :=
       List.idxOf_lt_length_iff.mp hv
     exact (hOm_ok v (List.mem_rotate.mp hm)).1
-  have hyL_lt : (letterCrossCropDet idx).yLast < idx.S.graph.n := hmem_rot _ (by omega)
+  have hyL_lt : (letterCrossCropDet idx).yLast < idx.S.graph.n := hmem_rot _ (by wr_omega)
   have hx0_lt : (letterCrossCropDet idx).x0 < idx.S.graph.n := by
     rw [hx0_eq]
-    by_cases hlt : (letterCrossCropDet idx).bX0.getD 0 0 < (idx.P ⟨0, by have := hf.hr_pos; have := hf.h2r_le_K; omega⟩).verts.length
+    by_cases hlt : (letterCrossCropDet idx).bX0.getD 0 0 < (idx.P ⟨0, by have := hf.hr_pos; have := hf.h2r_le_K; wr_omega⟩).verts.length
     · rw [List.getD_eq_getElem _ _ hlt]; exact hf.hRays_lt _ _ (List.getElem_mem _)
-    · rw [List.getD_eq_default _ _ (by omega)]; omega
-  refine ⟨Γ_g_fin, by omega, hΓL, hraw.2.1, hraw.2.2.1, hraw.2.2.2.1, hraw.2.2.2.2.2.2.1,
+    · rw [List.getD_eq_default _ _ (by wr_omega)]; wr_omega
+  refine ⟨Γ_g_fin, by wr_omega, hΓL, hraw.2.1, hraw.2.2.1, hraw.2.2.2.1, hraw.2.2.2.2.2.2.1,
     ?_, ?_, ?_,
     hraw.2.2.2.2.2.2.2.2.2.2.1, hSg_eq, hKV_eq, hKE_eq, hmci_eq, hXsub_eq, hYsub_eq,
     hraw.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -270,7 +270,7 @@ theorem lcRunCropDoBand_facts (idx : Lemma107Idx) (hf : LcRunCropFacts idx)
     by rw [hXsub_eq]; simp [cropBanksDet],
     by rw [hYsub_eq]; simp [cropBanksDet],
     by rw [hmci_eq]; simp [pullVertMask],
-    hx0_lt, hmem_rot _ (by omega), hmem_rot _ (by omega), hyL_lt⟩
+    hx0_lt, hmem_rot _ (by wr_omega), hmem_rot _ (by wr_omega), hyL_lt⟩
   · rw [hraw.2.2.2.2.2.2.2.1]; exact lcRun_innerSideVertMask_length _ _ _ _ _ _
   · rw [hraw.2.2.2.2.2.2.2.2.1]; exact lcRun_innerSideEdgeMask_length _ _ _ _
   · rw [hraw.2.2.2.2.2.2.2.2.2.1]; exact lcRun_closedInnerVertMask_length _ _ _

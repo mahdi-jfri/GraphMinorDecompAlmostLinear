@@ -121,7 +121,7 @@ theorem encParts_lpBandParts_ofDet (I : Lemma107PlanarInput) (st : PlanarStripOu
 theorem lpBandParts_length (b : PlanarBandPackInput) :
     (lpBandParts b).length = 20 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length := by
   simp only [lpBandParts, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 theorem lpBandParts_encParts_length (b : PlanarBandPackInput) :
     (encParts (lpBandParts b)).length =
@@ -138,7 +138,7 @@ theorem lpBandParts_encParts_length (b : PlanarBandPackInput) :
   unfold lpBandParts
   simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.length_append,
     List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- The 15 scalar metadata words passed to `lpPackBandWords` in `pLens`. -/
 @[expose] def lpBandLens (b : PlanarBandPackInput) : List ℕ :=
@@ -163,37 +163,37 @@ private lemma lpBandParts_getD_inV0 (b : PlanarBandPackInput) {i : ℕ} (hi : i 
     (lpBandParts b).getD (13 + i) [] = b.inV0[i]'hi := by
   unfold lpBandParts; simp only [List.append_assoc]
   rw [List.getD_append_right _ _ _ _ (by simp)]
-  simp only [List.length_cons, List.length_nil, show 13 + i - 13 = i by omega]
+  simp only [List.length_cons, List.length_nil, show 13 + i - 13 = i by wr_omega]
   rw [List.getD_append _ _ _ _ hi, List.getD_eq_getElem _ _ hi]
 
 private lemma lpBandParts_getD_inV1 (b : PlanarBandPackInput) {i : ℕ} (hi : i < b.inV1.length) :
     (lpBandParts b).getD (13 + b.inV0.length + i) [] = b.inV1[i]'hi := by
   unfold lpBandParts; simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by omega),
-    show 13 + b.inV0.length + i - 13 - b.inV0.length = i by omega,
+  rw [List.getD_append_right _ _ _ _ (by wr_omega),
+    show 13 + b.inV0.length + i - 13 - b.inV0.length = i by wr_omega,
     List.getD_append _ _ _ _ hi, List.getD_eq_getElem _ _ hi]
 
 private lemma lpBandParts_getD_inE0 (b : PlanarBandPackInput) {i : ℕ} (hi : i < b.inE0.length) :
     (lpBandParts b).getD (13 + b.inV0.length + b.inV1.length + i) [] = b.inE0[i]'hi := by
   unfold lpBandParts; simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega),
-    show 13 + b.inV0.length + b.inV1.length + i - 13 - b.inV0.length - b.inV1.length = i by omega,
+  rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega),
+    show 13 + b.inV0.length + b.inV1.length + i - 13 - b.inV0.length - b.inV1.length = i by wr_omega,
     List.getD_append _ _ _ _ hi, List.getD_eq_getElem _ _ hi]
 
 private lemma lpBandParts_getD_inE1 (b : PlanarBandPackInput) {i : ℕ} (hi : i < b.inE1.length) :
     (lpBandParts b).getD (13 + b.inV0.length + b.inV1.length + b.inE0.length + i) [] =
       b.inE1[i]'hi := by
   unfold lpBandParts; simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega),
-    List.getD_append_right _ _ _ _ (by omega),
+  rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega),
+    List.getD_append_right _ _ _ _ (by wr_omega),
     show 13 + b.inV0.length + b.inV1.length + b.inE0.length + i - 13 - b.inV0.length -
-      b.inV1.length - b.inE0.length = i by omega,
+      b.inV1.length - b.inE0.length = i by wr_omega,
     List.getD_append _ _ _ _ hi, List.getD_eq_getElem _ _ hi]
 
 private lemma lpBandParts_getD_tail (b : PlanarBandPackInput) (t : ℕ) :
@@ -201,12 +201,12 @@ private lemma lpBandParts_getD_tail (b : PlanarBandPackInput) (t : ℕ) :
       ([b.coreV0, b.coreV1, b.coreE0, b.coreE1, b.hostEnc,
         [b.hole0, b.hole1], [b.rev0, b.rev1]] : List (List ℕ)).getD t [] := by
   unfold lpBandParts; simp only [List.append_assoc]
-  rw [List.getD_append_right _ _ _ _ (by simp; omega)]
+  rw [List.getD_append_right _ _ _ _ (by simp; wr_omega)]
   simp only [List.length_cons, List.length_nil]
-  rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega),
-    List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega),
+  rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega),
+    List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega),
     show 13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length + t - 13 -
-      b.inV0.length - b.inV1.length - b.inE0.length - b.inE1.length = t by omega]
+      b.inV0.length - b.inV1.length - b.inE0.length - b.inE1.length = t by wr_omega]
 
 /-! ## 1. `lpEmitEnc1` and `lpEmitEnc2`: 1-word and 2-word literal parts -/
 
@@ -278,14 +278,14 @@ public theorem lpEmitEnc1_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lpEmitEnc1Cost] at *
   have hpsj : ps[j]'hj = [v0] := by rw [← List.getD_eq_getElem _ _ hj]; exact heq
   have hlen : (ps[j]'hj).length = 1 := by rw [hpsj]; rfl
-  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
+  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
   have hps_succ : partStart ps (j + 1) = partStart ps j + 1 := by
     rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hlen]
   have hps_le : partStart ps (j + 1) ≤ (encParts ps).length := partStart_le_encParts ps (j + 1)
   have hps0_le : partStart ps j ≤ (encParts ps).length := partStart_le_encParts ps j
   sep_words
   sep_step
-  rw [l131EncHdrPref_set_step ps (by omega)]
+  rw [l131EncHdrPref_set_step ps (by wr_omega)]
   sep_apply (show Assn.free (pOut + partStart ps j) ((encParts ps).length - partStart ps j) =
       Assn.list (pOut + partStart ps j) (List.replicate 1 0) *
       Assn.free (pOut + partStart ps (j + 1)) ((encParts ps).length - partStart ps (j + 1)) by
@@ -305,14 +305,14 @@ public theorem lpEmitEnc2_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lpEmitEnc2Cost] at *
   have hpsj : ps[j]'hj = [v0, v1] := by rw [← List.getD_eq_getElem _ _ hj]; exact heq
   have hlen : (ps[j]'hj).length = 2 := by rw [hpsj]; rfl
-  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by omega)
+  have hhdrL : (l131EncHdrPref ps j).length = ps.length + 2 := l131EncHdrPref_length ps (by wr_omega)
   have hps_succ : partStart ps (j + 1) = partStart ps j + 2 := by
     rw [partStart_succ ps hj, List.getD_eq_getElem _ _ hj, hlen]
   have hps_le : partStart ps (j + 1) ≤ (encParts ps).length := partStart_le_encParts ps (j + 1)
   have hps0_le : partStart ps j ≤ (encParts ps).length := partStart_le_encParts ps j
   sep_words
   sep_step
-  rw [l131EncHdrPref_set_step ps (by omega)]
+  rw [l131EncHdrPref_set_step ps (by wr_omega)]
   sep_apply (show Assn.free (pOut + partStart ps j) ((encParts ps).length - partStart ps j) =
       Assn.list (pOut + partStart ps j) (List.replicate 2 0) *
       Assn.free (pOut + partStart ps (j + 1)) ((encParts ps).length - partStart ps (j + 1)) by
@@ -448,8 +448,8 @@ public theorem lpPackBandPartsA_meets {w : ℕ} {p : Program} {fn emitPart emitE
   sep_enter b with hVL hpPA hpL hpOut hpZ hpVo hpEo hpC0 hpC1 hpJ0 hpJ1 hpE0 hpE1 hpSl hpS0 hpS1 hg h15
   obtain ⟨hzL, hvoL, heoL, hj0L, he0L, hj1L, he1L, _, _, _, _, _, _, _, _, _, _⟩ := hVL
   dsimp only [lpPackBandPartsACost] at *
-  set ps := lpBandParts b with hpsdef
-  have hpsL : 20 ≤ ps.length := by rw [hpsdef, lpBandParts_length]; omega
+  wr_set ps := lpBandParts b with hpsdef
+  have hpsL : 20 ≤ ps.length := by rw [hpsdef, lpBandParts_length]; wr_omega
   have hg0 : (b.zMask.drop 0).take b.n = ps.getD 0 [] := by rw [← hzL]; simp [hpsdef, lpBandParts]
   have hg1 : ps.getD 1 [] = [b.g] := rfl
   have hg2 : (b.voutMask.drop 0).take b.n = ps.getD 2 [] := by rw [← hvoL]; simp [hpsdef, lpBandParts]
@@ -663,10 +663,10 @@ public theorem lpPackBandPartsB1_meets {w : ℕ} {p : Program} {fn emitFixed : �
   sep_enter b with hVL hpPB hpL hpOut hpIV0 hpIV1 hpIE0 hpIE1 h15
   obtain ⟨_, _, _, _, _, _, _, hiE0L, hiE1L, hsV0, hsV1, hsE0, hsE1, _, _, _, _⟩ := hVL
   dsimp only [lpPackBandPartsB1Cost] at *
-  set ps := lpBandParts b with hpsdef
+  wr_set ps := lpBandParts b with hpsdef
   have hpsL : ps.length = 20 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length :=
     lpBandParts_length b
-  have hpsBnd : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
+  have hpsBnd : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
   have hgV0 : ∀ i (hi : i < b.inV0.length), ps.getD (13 + i) [] = b.inV0[i]'hi :=
     fun i hi => lpBandParts_getD_inV0 b hi
   have hgV1 : ∀ i (hi : i < b.inV1.length), ps.getD (13 + b.inV0.length + i) [] = b.inV1[i]'hi :=
@@ -715,12 +715,12 @@ public theorem lpPackBandPartsB2_meets {w : ℕ} {p : Program} {fn emitPart emit
   sep_enter b with hVL hpPB hpL hpOut hpCV0 hpCV1 hpCE0 hpCE1 hpH hh0 hh1 hr0 hr1 h15
   obtain ⟨_, _, _, _, _, _, _, _, _, _, _, _, _, hcv0L, hcv1L, hce0L, hce1L⟩ := hVL
   dsimp only [lpPackBandPartsB2Cost] at *
-  set ps := lpBandParts b with hpsdef
+  wr_set ps := lpBandParts b with hpsdef
   have hpsL : ps.length = 20 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length :=
     lpBandParts_length b
-  have hpsBnd : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; omega
-  set jC := 13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length with hjCdef
-  have hfin : jC + 6 + 1 = ps.length := by omega
+  have hpsBnd : ps.length + 2 ≤ (encParts ps).length := by rw [encParts_length]; wr_omega
+  wr_set jC := 13 + b.inV0.length + b.inV1.length + b.inE0.length + b.inE1.length with hjCdef
+  have hfin : jC + 6 + 1 = ps.length := by wr_omega
   have hgT0 : (b.coreV0.drop 0).take b.n = ps.getD jC [] := by
     rw [← hcv0L]; simpa [jC, hpsdef] using (lpBandParts_getD_tail b 0).symm
   have hgT1 : (b.coreV1.drop 0).take b.n = ps.getD (jC + 1) [] := by

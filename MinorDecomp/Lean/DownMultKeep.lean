@@ -51,9 +51,9 @@ lemma MuKeep.trans {N0 t : ℕ} {S S' S'' : SBDState} (h : MuKeep N0 t S S')
 /-- A split of `t` keeps the other nodes below `N0`, when `N0 ≤ nodeNext`. -/
 lemma MuKeep.split {N0 t : ℕ} {S S' : SBDState} {C mapOut : List ℕ}
     (hSp : IsSplitState S S' t C mapOut) (hN : N0 ≤ S.nodeNext) : MuKeep N0 t S S' :=
-  ⟨hSp.capN_eq, hSp.root_eq, fun x hx => hSp.nActive_other x (by omega),
-    fun x hx => hSp.nIsLeaf_other x (by omega), fun x hx hxt => hSp.nDeg_other x hxt (by omega),
-    fun x hx hxt => hSp.nSize_other x hxt (by omega), by have := hSp.nodeNext_eq; omega⟩
+  ⟨hSp.capN_eq, hSp.root_eq, fun x hx => hSp.nActive_other x (by wr_omega),
+    fun x hx => hSp.nIsLeaf_other x (by wr_omega), fun x hx hxt => hSp.nDeg_other x hxt (by wr_omega),
+    fun x hx hxt => hSp.nSize_other x hxt (by wr_omega), by have := hSp.nodeNext_eq; wr_omega⟩
 
 /-- An internal node has degree at least `3`, since the tree is supercubic. -/
 lemma three_le_nDeg {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t < S.capN)
@@ -62,7 +62,7 @@ lemma three_le_nDeg {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t < S.capN)
   have h2 := hV.two_le_degree' tN htl
   rw [sbd_node_deg_eq hV tN]
   rcases hV.supercubic tN with h | h
-  · omega
+  · wr_omega
   · exact h
 
 /-- The hyperedges of an internal node `t` below its parent have no repeats. -/
@@ -107,7 +107,7 @@ lemma pair_card_le_nSize {S : SBDState} (hV : S.Valid G) {t : ℕ} (htc : t < S.
   have h2 := Finset.sum_le_sum_of_subset (f := fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0) hsub
   rw [Finset.card_pair hne] at h1
   rw [Finset.sum_pair hne] at h2
-  omega
+  wr_omega
 
 /-- **A pair split does not raise the size of the torso of `t`.** -/
 lemma IsSplitState.nSize_pair_le {S S' : SBDState} {t g e : ℕ} {mapOut : List ℕ}
@@ -122,7 +122,7 @@ lemma IsSplitState.nSize_pair_le {S S' : SBDState} {t g e : ℕ} {mapOut : List 
   have h2 := hSp.nSize_t
   simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, List.length_cons,
     List.length_nil] at h2 hlam
-  omega
+  wr_omega
 
 /-- A pair split lowers the degree of `t` by one. -/
 lemma IsSplitState.nDeg_pair {S S' : SBDState} {t g e : ℕ} {mapOut : List ℕ}
@@ -131,7 +131,7 @@ lemma IsSplitState.nDeg_pair {S S' : SBDState} {t g e : ℕ} {mapOut : List ℕ}
   have h1 := hSp.nDeg_t
   have h2 := hSp.C_compl_ge2
   simp only [List.length_cons, List.length_nil] at h1 h2
-  omega
+  wr_omega
 
 /-- Writing `v` at the place `c` of a list is an update of the function it gives. -/
 lemma getD_set_fun {L : List ℕ} {c v : ℕ} (hc : c < L.length) :

@@ -37,11 +37,11 @@ theorem flatForest_cut_disjoint_unblocked {G : Graph} {cols : ℕ}
     have hmarked : s.columns.getD j.1 0 ≠ 0 := (hmarks j).mpr ⟨i, hi, by
       subst heq
       intro hind
-      rcases hind with h | h <;> omega⟩
+      rcases hind with h | h <;> wr_omega⟩
     exact hmarked hzero
   · obtain ⟨hvF, hdeg⟩ := Finset.mem_filter.mp hbranch
     have hone := (hleaf v hvF).mpr (hparts j hv)
-    omega
+    wr_omega
 
 end
 

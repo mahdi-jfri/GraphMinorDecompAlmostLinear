@@ -327,7 +327,7 @@ lemma refClosureWords_bounds {ws p k n m kW : ℕ} {h : DynHdr} (hcap : 1 ≤ h.
   unfold refClosureWords at hws ⊢
   unfold refZetaTabWords at hws ⊢
   dsimp only at hws ⊢
-  refine ⟨by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 2000000 in
@@ -362,7 +362,7 @@ theorem refClosurePhase_meets {ws : ℕ} {prog : Program} {f prepP cfgP runP : �
   have hcap1 : 1 ≤ d.h.cap := by
     obtain ⟨w, -⟩ := List.exists_mem_of_ne_nil d.Wl hW.ne
     have : d.nid w < d.h.cap := hR.nid_lt w
-    omega
+    wr_omega
   obtain ⟨hcw, hbZS, hbCfg, hbZ2⟩ := refClosureWords_bounds hcap1 hws
   -- The prep stage: the appendices `A` and the order `A ++ Wl`.
   sep_apply (show Assn.block pIsApp d.h.cap =
@@ -371,6 +371,9 @@ theorem refClosurePhase_meets {ws : ℕ} {prog : Program} {f prepP cfgP runP : �
   have hWlen : (refPrepIn d.h d.a d.nid d.Wl isApp0).W.length = d.Wl.length := by
     simp [refPrepIn]
   have hcapP : (refPrepIn d.h d.a d.nid d.Wl isApp0).cap = d.h.cap := rfl
+  have hllP : (refPrepIn d.h d.a d.nid d.Wl isApp0).leftList.length = (refPrepIn d.h d.a d.nid d.Wl isApp0).cap := hll'
+  have hrlP : (refPrepIn d.h d.a d.nid d.Wl isApp0).rightList.length = (refPrepIn d.h d.a d.nid d.Wl isApp0).cap := hrl'
+  have hiLP : (refPrepIn d.h d.a d.nid d.Wl isApp0).isApp0.length = (refPrepIn d.h d.a d.nid d.Wl isApp0).cap := hiL
   sep_apply (show Assn.block pOrder (3 * d.Wl.length) =
     Assn.block pOrder (3 * (refPrepIn d.h d.a d.nid d.Wl isApp0).W.length) by simp [refPrepIn])
   sep_step from (refPrepIn d.h d.a d.nid d.Wl isApp0)
@@ -450,12 +453,12 @@ theorem refClosurePhase_meets {ws : ℕ} {prog : Program} {f prepP cfgP runP : �
   -- The precondition of the closure DP, and the place of its scratch.
   have hZP := refZetaStagePre_of_dyn (ws := ws) hv hW rfl hAnd hAmem htw (pIsApp := pIsApp)
     hiLF hisApp hdep (tabs0 := tabs0) (lens0 := lens0) (selIdx0 := sel0) (lamIdx0 := lam0)
-    (vToX0 := vToX0) htabs0 hlens0 hsel0 hlam0 hvToX0 (by rw [List.length_append]; omega) hbZ2
+    (vToX0 := vToX0) htabs0 hlens0 hsel0 hlam0 hvToX0 (by rw [List.length_append]; wr_omega) hbZ2
   have hZS : pTabs + d.h.cap * ((refZetaCtx hv hW.isPrefix hne pIsApp isAppF).cfg.tabCap *
       (refZetaCtx hv hW.isPrefix hne pIsApp isAppF).cfg.Z) +
       zetaCfgScrWords (refZetaCtx hv hW.isPrefix hne pIsApp isAppF).cfg < 2 ^ ws := by
     rw [eT, eZ, eS]; exact hbZS
-  have hlen3 : (A ++ d.Wl).length ≤ 3 * d.Wl.length := by rw [List.length_append]; omega
+  have hlen3 : (A ++ d.Wl).length ≤ 3 * d.Wl.length := by rw [List.length_append]; wr_omega
   have hbud : refZetaRunCost (⟨⟨refZetaCtx hv hW.isPrefix hne pIsApp isAppF, A ++ d.Wl, tabs0,
       lens0⟩, d.s.n, sel0, lam0, List.replicate d.s.n 0, vToX0⟩ : RefZetaStageIn (Fin d.m)) ≤
       3 * d.Wl.length *
@@ -484,7 +487,7 @@ theorem refClosurePhase_meets {ws : ℕ} {prog : Program} {f prepP cfgP runP : �
   have hcc : Kc * (bkMaxNodes ((refZetaCfgInH d.h pIsApp).c + (refZetaCfgInH d.h pIsApp).ell) +
       1) = Kc * (bkMaxNodes ((refZetaCfgIn d.k d.h 0).cfg.c + (refZetaCfgIn d.k d.h 0).cfg.ell) +
       1) := by rw [hcfgEq]; rfl
-  have hOL : A.length + d.Wl.length < 2 ^ ws := by omega
+  have hOL : A.length + d.Wl.length < 2 ^ ws := by wr_omega
   have hheapB := (refZetaCtx_heap_H hv hW.isPrefix hne pIsApp isAppF pCfgZ).symm
   have horder : Assn.list pOrder (List.map d.nid (A ++ d.Wl)) =
       Assn.list pOrder (List.map (refZetaCtx hv hW.isPrefix hne pIsApp isAppF).nid (A ++ d.Wl)) :=
@@ -574,14 +577,14 @@ lemma refClosurePhase_cost_le (Kp Kc Kz L S B T : ℕ) (hS : 1 ≤ S) :
   have hL : L ≤ L * S := Nat.le_mul_of_pos_right L hS
   have e1 : 3 * L * S = 3 * (L * S) := by ring
   rw [e1]
-  set X := L * S + B + T + 1 with hX
-  have h1 : Kp * (L + 1) ≤ Kp * X := Nat.mul_le_mul_left Kp (by omega)
-  have h2 : Kc * (B + 1) ≤ Kc * X := Nat.mul_le_mul_left Kc (by omega)
-  have h3 : Kz * (3 * (L * S) + T + 1) ≤ Kz * (3 * X) := Nat.mul_le_mul_left Kz (by omega)
-  have h4 : 150 ≤ 150 * X := by omega
+  wr_set X := L * S + B + T + 1 with hX
+  have h1 : Kp * (L + 1) ≤ Kp * X := Nat.mul_le_mul_left Kp (by wr_omega)
+  have h2 : Kc * (B + 1) ≤ Kc * X := Nat.mul_le_mul_left Kc (by wr_omega)
+  have h3 : Kz * (3 * (L * S) + T + 1) ≤ Kz * (3 * X) := Nat.mul_le_mul_left Kz (by wr_omega)
+  have h4 : 150 ≤ 150 * X := by wr_omega
   have e2 : (Kp + Kc + 3 * Kz + 150) * X = Kp * X + Kc * X + 3 * (Kz * X) + 150 * X := by ring
   have e3 : Kz * (3 * X) = 3 * (Kz * X) := by ring
-  omega
+  wr_omega
 
 /-- The cost of `refClosurePhase` up to a constant, for callees with the given constants `Kp`,
 `Kc` and `Kz`. The closure DP needs one constant for every vertex type, since the phase runs it

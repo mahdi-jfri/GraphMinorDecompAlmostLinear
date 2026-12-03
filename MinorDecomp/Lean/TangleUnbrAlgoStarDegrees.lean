@@ -27,7 +27,7 @@ theorem ConnChipStarInitIn.result_leaf_degree_le_one {x : ConnChipStarInitIn} {q
   apply Finset.card_le_one.mpr
   intro u hu v hv
   rw [SimpleGraph.mem_neighborFinset,x.result_adj_iff h hS hlabels hTE hzeroA hzeroN] at hu hv
-  exact Subtype.ext (by omega)
+  exact Subtype.ext (by wr_omega)
 
 /-- With at least three source edges, the center has at least three distinct
 leaf neighbors. -/
@@ -41,20 +41,20 @@ theorem ConnChipStarInitIn.result_center_degree_ge_three {x : ConnChipStarInitIn
   classical
   have hcap : (x.result q).capN = x.loop.S.capN := by rw [x.result_eq h]; rfl
   let leaf : Fin 3 → (x.result q).ActiveNode := fun j => ⟨j.1+1,
-    by rw [hcap]; have := j.2; omega,
-    by rw [x.result_active h hlabels hzeroA (by have := j.2; omega)]
-       exact ite_eq_left (by have := j.2; omega)⟩
+    by rw [hcap]; have := j.2; wr_omega,
+    by rw [x.result_active h hlabels hzeroA (by have := j.2; wr_omega)]
+       exact ite_eq_left (by have := j.2; wr_omega)⟩
   have hinj : Function.Injective leaf := by
     intro a b hab
     apply Fin.ext
     have hv := congrArg Subtype.val hab
     change a.1+1 = b.1+1 at hv
-    omega
+    wr_omega
   have hsub : Finset.univ.image leaf ⊆ (x.result q).activeTree.neighborFinset z := by
     intro u hu
     obtain ⟨j,_,rfl⟩ := Finset.mem_image.mp hu
     rw [SimpleGraph.mem_neighborFinset,x.result_adj_iff h hS hlabels hTE hzeroA hzeroN]
-    exact Or.inl ⟨hz,by change j.1+1 ≠ 0; omega⟩
+    exact Or.inl ⟨hz,by change j.1+1 ≠ 0; wr_omega⟩
   have hc := Finset.card_le_card hsub
   rw [Finset.card_image_of_injective _ hinj,Finset.card_univ,Fintype.card_fin,
     SimpleGraph.card_neighborFinset_eq_degree] at hc
@@ -84,7 +84,7 @@ theorem ConnChipStarInitIn.result_degree_le_one_iff {x : ConnChipStarInitIn} {q 
   constructor
   · intro hd hz
     have := x.result_center_degree_ge_three h hS hlabels hN hTE hzeroA hzeroN hm z hz
-    omega
+    wr_omega
   · exact x.result_leaf_degree_le_one h hS hlabels hTE hzeroA hzeroN z
 
 /-- The center is the initialized star's unique internal node. -/
@@ -99,9 +99,9 @@ theorem ConnChipStarInitIn.result_internal_iff {x : ConnChipStarInitIn} {q : Con
   · intro hd
     by_contra hz
     have := x.result_leaf_degree_le_one h hS hlabels hTE hzeroA hzeroN z hz
-    omega
+    wr_omega
   · intro hz
     have := x.result_center_degree_ge_three h hS hlabels hN hTE hzeroA hzeroN hm z hz
-    omega
+    wr_omega
 
 end MinorDecomp

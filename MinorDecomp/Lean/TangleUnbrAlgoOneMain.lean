@@ -73,9 +73,9 @@ theorem connChipOne_meets {w : ℕ} {prog : Program} {f smallP geometryP : ℕ}
       intro hchip
       have hpass : small = 1 := h_1.mpr (fun e he =>
         connChip_small_sizes hchip.2.2.2.2.1 e (List.mem_toFinset.mpr he))
-      omega
+      wr_omega
     sep_run
-  · have hsize := h_1.mp (show small = 1 by omega)
+  · have hsize := h_1.mp (show small = 1 by wr_omega)
     have hwork : edgeSetWork x.S.toHGraph x.A ≤ 2 * x.A.length + 1 := by
       have hwork' := edgeSetWork_le_of_rank hsize
       simpa only [Nat.mul_comm] using hwork'

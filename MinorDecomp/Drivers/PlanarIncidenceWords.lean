@@ -30,7 +30,7 @@ private theorem indexStreamWords_length (E : List (ℕ × ℕ)) :
     | cons e l ih =>
       obtain ⟨e, i⟩ := e
       simp [ih]
-      omega
+      wr_omega
   rw [h, List.length_zipIdx]
 
 private theorem indexStreamWords_take_succ {E : List (ℕ × ℕ)} {i : ℕ} (hi : i < E.length) :
@@ -97,17 +97,17 @@ theorem writePlanarEdgeIndices_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [indexStreamWords_length, List.length_take, Nat.min_eq_left hi.le]
     have hdrop : 4 ≤ (ys.drop (4 * i)).length := by
       rw [List.length_drop, hys]
-      omega
+      wr_omega
     have hread := edgeCells_getD hi
-    have hboth : 2 * i + 1 < (edgeCells G.edges).length := by omega
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hi] at hread
+    have hboth : 2 * i + 1 < (edgeCells G.edges).length := by wr_omega
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hi] at hread
     obtain ⟨h₁, h₂⟩ := hread
-    simp only [show i + i = 2 * i by omega] at h₁ h₂
+    simp only [show i + i = 2 * i by wr_omega] at h₁ h₂
     rw [List.getD_eq_getElem _ _ hboth] at h₂
     sep_words
     sep_run
     rw [indexStreamWords_take_succ hi]
-    rw [show 4 * (i + 1) = 4 * i + 4 by omega, ← List.drop_drop, ha, hb, h₁, h₂]
+    rw [show 4 * (i + 1) = 4 * i + 4 by wr_omega, ← List.drop_drop, ha, hb, h₁, h₂]
     simpa only [hprefix] using
       (set_index_record (xs := indexStreamWords (G.edges.take i)) (a := G.edges[i].1)
         (b := G.edges[i].2) (i := i) hdrop)

@@ -124,7 +124,7 @@ theorem copyGrowSavedNode_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     apply Assn.credits_le_gc
     dsimp only [B, D]
     push_cast
-    omega
+    wr_omega
   · have hi : i = 0 := hcond
     subst i
     sep_apply hbody.symm
@@ -135,6 +135,6 @@ theorem copyGrowSavedNode_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     sep_entail
     dsimp only [B, D]
     push_cast
-    omega
+    wr_omega
 
 end MinorDecomp

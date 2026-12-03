@@ -65,7 +65,7 @@ def Lemma108Statement.toDiskSplitHyp (h : Lemma108Statement) : DiskSplitHyp wher
     intro p B x hp hB hxe hxg S hS hK cyl hcross Q π u htx hcr hlen hπ hpairs hcot
     obtain ⟨out⟩ := h.split hp hB hxe hxg hS hK cyl hcross Q π htx hcr hlen hπ hpairs hcot
     have hm128 : 128 ≤ h.m p B := le_trans (le_max_left _ _) (h.hm_ge p B hp hB)
-    have hx2 : 2 ≤ x := by omega
+    have hx2 : 2 ≤ x := by wr_omega
     exact ⟨out.Z, out.Sc 0, out.Sc 1, out.V 0, out.E 0, out.V 1, out.E 1, out.Ω 0, out.Ω 1,
       out.emb 0, out.emb 1, out.disk, out.cylc 0, out.cylc 1, out.Z_card, out.Z_nonsociety,
       out.valid 0, out.valid 1, out.rMap 0, out.bMap 0, out.rMap 1, out.bMap 1,

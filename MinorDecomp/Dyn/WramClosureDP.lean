@@ -98,8 +98,8 @@ lemma assn_encodeZetaEntry_split {L tw W ell : ℕ} {adh : Finset ℕ} {e : Zeta
   unfold encodeZetaEntry
   rw [Assn.list_append, Assn.list_append]
   simp only [List.length_append, List.length_cons, List.length_nil, Nat.zero_add, encodeClAdj_length]
-  have h1 : p + (1 + 1 + 1) = p + 3 := by omega
-  have h2 : p + (1 + 1 + 1 + (ell + 1) * (ell + 1)) = p + 3 + (ell + 1) * (ell + 1) := by omega
+  have h1 : p + (1 + 1 + 1) = p + 3 := by wr_omega
+  have h2 : p + (1 + 1 + 1 + (ell + 1) * (ell + 1)) = p + 3 + (ell + 1) * (ell + 1) := by wr_omega
   rw [h1, h2]
 
 /-- Split `Assn.list p (encodeZetaTable ... es)` around entry `i < es.length`. -/
@@ -136,16 +136,16 @@ lemma zetaDigits_lt_iff {L dHi₁ dLo₁ dHi₂ dLo₂ : ℕ} (h₁ : dLo₁ < L
     · -- `dHi₁ * L + dLo₁ < (dHi₁ + 1) * L ≤ dHi₂ * L ≤ dHi₂ * L + dLo₂`.
       have : (dHi₁ + 1) * L ≤ dHi₂ * L := Nat.mul_le_mul_right L hlt
       rw [Nat.add_mul, Nat.one_mul] at this
-      omega
-    · omega
+      wr_omega
+    · wr_omega
   · intro hlt
     rcases Nat.lt_trichotomy dHi₁ dHi₂ with h | h | h
     · exact Or.inl h
-    · exact Or.inr ⟨h, by subst h; omega⟩
+    · exact Or.inr ⟨h, by subst h; wr_omega⟩
     · -- `dHi₂ < dHi₁` would put `dHi₂ * L + dLo₂` below `dHi₁ * L + dLo₁`.
       have : (dHi₂ + 1) * L ≤ dHi₁ * L := Nat.mul_le_mul_right L h
       rw [Nat.add_mul, Nat.one_mul] at this
-      omega
+      wr_omega
 
 /-- The digits `d / L` and `d % L` compare as `d` does. For `L = 0` the digits are `0` and `d`. For
 `0 < L` this is `zetaDigits_lt_iff`, since `d = d / L * L + d % L` with `d % L < L`. -/
@@ -177,9 +177,9 @@ lemma zetaDigits_add (L d₁ d₂ : ℕ) :
       have e1 := Nat.mod_add_div d₁ L
       have e2 := Nat.mod_add_div d₂ L
       rw [Nat.mul_add]
-      omega
+      wr_omega
     rw [hsum, Nat.add_mul_div_left _ _ hL]
-    omega
+    wr_omega
 
 /-- Two `ZetaEntry`s refer to the same `(W, q)` key iff their boundary edge sets agree and their
 BK states are characteristic-isomorphic. -/
@@ -236,19 +236,19 @@ lemma zetaUpdatePrefix_length {tw W : ℕ} (es : List (ZetaEntry tw W)) (cand : 
     (zetaUpdatePrefix es cand i).length = es.length := by
   unfold zetaUpdatePrefix
   rw [List.length_append, List.length_map, List.length_take, List.length_drop]
-  omega
+  wr_omega
 
 lemma zetaUpdatePrefix_getElem_ge {tw W : ℕ} {es : List (ZetaEntry tw W)} {cand : ZetaEntry tw W}
     {i j : ℕ} (hij : i ≤ j) (hj : j < es.length) :
     (zetaUpdatePrefix es cand i)[j]'(by rw [zetaUpdatePrefix_length]; exact hj) = es[j]'hj := by
   have ht : ((es.take i).map (zetaUpdateOne cand)).length = i := by
-    rw [List.length_map, List.length_take]; omega
-  have hge : ((es.take i).map (zetaUpdateOne cand)).length ≤ j := by omega
+    rw [List.length_map, List.length_take]; wr_omega
+  have hge : ((es.take i).map (zetaUpdateOne cand)).length ≤ j := by wr_omega
   have hlen : j < ((es.take i).map (zetaUpdateOne cand) ++ es.drop i).length := by
-    rw [List.length_append, ht, List.length_drop]; omega
+    rw [List.length_append, ht, List.length_drop]; wr_omega
   change ((es.take i).map (zetaUpdateOne cand) ++ es.drop i)[j]'hlen = es[j]'hj
   rw [List.getElem_append_right hge]
-  have hmin : min i es.length = i := Nat.min_eq_left (by omega)
+  have hmin : min i es.length = i := Nat.min_eq_left (by wr_omega)
   simp [List.getElem_drop, hmin, Nat.add_sub_of_le hij]
 
 lemma zetaUpdatePrefix_step {tw W : ℕ} {es : List (ZetaEntry tw W)} {cand : ZetaEntry tw W}
@@ -257,14 +257,14 @@ lemma zetaUpdatePrefix_step {tw W : ℕ} {es : List (ZetaEntry tw W)} {cand : Ze
       (zetaUpdatePrefix es cand i).drop (i + 1) = zetaUpdatePrefix es cand (i + 1) := by
   unfold zetaUpdatePrefix
   have ht : ((es.take i).map (zetaUpdateOne cand)).length = i := by
-    rw [List.length_map, List.length_take]; omega
+    rw [List.length_map, List.length_take]; wr_omega
   have htake : ((es.take i).map (zetaUpdateOne cand) ++ es.drop i).take i =
       (es.take i).map (zetaUpdateOne cand) := by
-    rw [List.take_append_of_le_length (by omega), List.take_of_length_le (by omega)]
+    rw [List.take_append_of_le_length (by wr_omega), List.take_of_length_le (by wr_omega)]
   have hdrop : ((es.take i).map (zetaUpdateOne cand) ++ es.drop i).drop (i + 1) =
       es.drop (i + 1) := by
-    rw [List.drop_append, List.drop_of_length_le (by omega), List.nil_append, ht, List.drop_drop]
-    have : i + (i + 1 - i) = i + 1 := by omega
+    rw [List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append, ht, List.drop_drop]
+    have : i + (i + 1 - i) = i + 1 := by wr_omega
     rw [this]
   rw [htake, hdrop, List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some,
     List.map_append, List.map_singleton, List.append_assoc]
@@ -437,16 +437,16 @@ lemma encodeClAdj_eq_iff_of_subset_pairFinset {ell : ℕ} {adh : Finset ℕ}
     | _ u v =>
       by_cases hp : s(u, v) ∈ pairFinset adh
       · obtain ⟨hne, hu, hv⟩ := mem_pairFinset_iff.mp hp
-        set vs := adh.sort (· ≤ ·)
+        wr_set vs := adh.sort (· ≤ ·)
         have hu_vs : u ∈ vs := (Finset.mem_sort _).mpr hu
         have hv_vs : v ∈ vs := (Finset.mem_sort _).mpr hv
-        set i := vs.idxOf u
-        set j := vs.idxOf v
+        wr_set i := vs.idxOf u
+        wr_set j := vs.idxOf v
         have hi_lt : i < vs.length := List.idxOf_lt_length_iff.mpr hu_vs
         have hj_lt : j < vs.length := List.idxOf_lt_length_iff.mpr hv_vs
         have hvs_len : vs.length = adh.card := Finset.length_sort _
-        have hi_B : i < ell + 1 := by omega
-        have hj_B : j < ell + 1 := by omega
+        have hi_B : i < ell + 1 := by wr_omega
+        have hj_B : j < ell + 1 := by wr_omega
         have h1 := encodeClAdj_getD (M := ell + 1) (H := ⟨adh, W₁⟩) hi_B hj_B
         have h2 := encodeClAdj_getD (M := ell + 1) (H := ⟨adh, W₂⟩) hi_B hj_B
         have hget : (encodeClAdj (ell + 1) ⟨adh, W₁⟩).getD (i * (ell + 1) + j) 0 =
@@ -606,13 +606,13 @@ theorem zetaFindRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
         ((zetaFindRootSpec ws).withCost fun ⟨_, _, _, _, _, es⟩ _ => 50 * es.length + 30) := by
   sep_enter ⟨tw, W, ell, L, adh, es⟩ with hws
   sep_words
-  set Z := zetaEntryWords tw W ell
-  set qOff := 3 + (ell + 1) * (ell + 1)
-  have hZ_pos : 0 < Z := by dsimp only [Z, zetaEntryWords]; omega
+  wr_set Z := zetaEntryWords tw W ell
+  wr_set qOff := 3 + (ell + 1) * (ell + 1)
+  have hZ_pos : 0 < Z := by dsimp only [Z, zetaEntryWords]; wr_omega
   have htab_len : (encodeZetaTable L tw W ell adh es).length = es.length * Z :=
       encodeZetaTable_length
   have hpTab_end : 0 < es.length → pTab + es.length * Z ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos (by rw [htab_len]; exact Nat.mul_pos hpos hZ_pos)); omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [htab_len]; exact Nat.mul_pos hpos hZ_pos)); wr_omega
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
     (⟨[pTab, es.length, Z, qOff, st.1, st.2],
@@ -624,25 +624,25 @@ theorem zetaFindRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, m0⟩
   · rw [ZetaFindRootInv_def] at hinv
     rcases hinv with ⟨hi_le, hprev⟩
-    have hi_lt : i < es.length := by omega
+    have hi_lt : i < es.length := by wr_omega
     have hiZ_lt : i * Z < es.length * Z := Nat.mul_lt_mul_of_pos_right hi_lt hZ_pos
-    have hiZ_ws : i * Z < 2 ^ ws := by omega
+    have hiZ_ws : i * Z < 2 ^ ws := by wr_omega
     have hpe_end : pTab + i * Z + Z ≤ 2 ^ ws := by
-      have h1 := hpTab_end (by omega)
-      have h2 : (i + 1) * Z ≤ es.length * Z := Nat.mul_le_mul_right Z (by omega)
+      have h1 := hpTab_end (by wr_omega)
+      have h2 : (i + 1) * Z ≤ es.length * Z := Nat.mul_le_mul_right Z (by wr_omega)
       have h3 : i * Z + Z = (i + 1) * Z := by ring
-      omega
-    have hpe_ws : pTab + i * Z < 2 ^ ws := by omega
+      wr_omega
+    have hpe_ws : pTab + i * Z < 2 ^ ws := by wr_omega
     have hq_ws : pTab + i * Z + qOff < 2 ^ ws := by
-      have : qOff < Z := by dsimp only [qOff, Z, zetaEntryWords, bkStateWords]; omega
-      omega
+      have : qOff < Z := by dsimp only [qOff, Z, zetaEntryWords, bkStateWords]; wr_omega
+      wr_omega
     have hi1_ws : i + 1 < 2 ^ ws := by
-      have : i + 1 ≤ es.length := by omega
-      have : es.length ≤ es.length * Z := Nat.le_mul_of_pos_right _ hZ_pos; omega
+      have : i + 1 ≤ es.length := by wr_omega
+      have : es.length ≤ es.length * Z := Nat.le_mul_of_pos_right _ hZ_pos; wr_omega
     sep_apply (assn_encodeZetaTable_split_at pTab hi_lt)
     sep_apply (assn_encodeZetaEntry_split (pTab + i * Z))
     have hbk_pos : 0 < (encodeBKState tw W (es[i]'hi_lt).2.2.2).length := by
-      rw [encodeBKState_length]; unfold bkStateWords; omega
+      rw [encodeBKState_length]; unfold bkStateWords; wr_omega
     have hbk0 : (encodeBKState tw W (es[i]'hi_lt).2.2.2)[0]'hbk_pos =
         (encodeBKState tw W (es[i]'hi_lt).2.2.2).getD 0 0 := by simp [List.getD, hbk_pos]
     sep_step -- m := mem[pTab + i * Z + qOff]
@@ -657,14 +657,14 @@ theorem zetaFindRoot_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- skip
       have hinv' : ZetaFindRootInv es (i + 1) := by
         rw [ZetaFindRootInv_def]
-        refine ⟨by omega, fun j hj hji => ?_⟩
+        refine ⟨by wr_omega, fun j hj hji => ?_⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hji) with hlt | rfl
         · exact hprev j hj hlt
         · exact hnot
       sep_step -- i := i + 1
   · rw [ZetaFindRootInv_def] at hinv
     rcases hinv with ⟨hi_le, hprev⟩
-    have hi_eq : i = es.length := by omega
+    have hi_eq : i = es.length := by wr_omega
     subst hi_eq
     sep_step -- return len
 
@@ -796,25 +796,25 @@ theorem zetaCheckOne_meets {ws : ℕ} {prog : Program} {f sliceEqP isoP lexLtP :
       Tseq ((d.ell + 1) * (d.ell + 1)) + Tiso d.tw d.W + Tlex + 80) := by
   sep_enter d with hadh heiW hCandW hws
   sep_words
-  set B := d.ell + 1
-  set BB := B * B
-  set qOff := 3 + BB
-  set M := bkMaxNodes d.W
-  set Z := zetaEntryWords d.tw d.W d.ell
-  set t3 := 2 * d.tw + 3
+  wr_set B := d.ell + 1
+  wr_set BB := B * B
+  wr_set qOff := 3 + BB
+  wr_set M := bkMaxNodes d.W
+  wr_set Z := zetaEntryWords d.tw d.W d.ell
+  wr_set t3 := 2 * d.tw + 3
   have hZ_def : Z = qOff + bkStateWords d.tw d.W := by dsimp only [Z, qOff, BB, B, zetaEntryWords]
-  have hst_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; omega
-  have hZ_pos : 0 < Z := by omega
+  have hst_pos : 1 ≤ bkStateWords d.tw d.W := by unfold bkStateWords; wr_omega
+  have hZ_pos : 0 < Z := by wr_omega
   have hpe_end : pe + Z ≤ 2 ^ ws := by
     have hlen : (encodeZetaEntry d.L d.tw d.W d.ell d.adh d.ei).length = Z := encodeZetaEntry_length
     have := hwords (List.ne_nil_of_length_pos (by rw [hlen]; exact hZ_pos)); rwa [hlen] at this
-  have hpe1_ws : pe + 1 < 2 ^ ws := by omega
-  have hpe2_ws : pe + 2 < 2 ^ ws := by dsimp only [qOff] at hZ_def; omega
-  have hpe3_ws : pe + 3 < 2 ^ ws := by dsimp only [qOff] at hZ_def; omega
-  have hpeq_ws : pe + qOff < 2 ^ ws := by omega
-  have hpeq_assoc : pe + 3 + B * B = pe + qOff := by dsimp only [qOff, BB]; omega
+  have hpe1_ws : pe + 1 < 2 ^ ws := by wr_omega
+  have hpe2_ws : pe + 2 < 2 ^ ws := by dsimp only [qOff] at hZ_def; wr_omega
+  have hpe3_ws : pe + 3 < 2 ^ ws := by dsimp only [qOff] at hZ_def; wr_omega
+  have hpeq_ws : pe + qOff < 2 ^ ws := by wr_omega
+  have hpeq_assoc : pe + 3 + B * B = pe + qOff := by dsimp only [qOff, BB]; wr_omega
   have hws_iso : bkStateWords d.tw d.W + (2 * d.tw + 3) * (2 * d.tw + 3) + 16 < 2 ^ ws := by
-    dsimp only [Z, zetaEntryWords, t3] at hws; omega
+    dsimp only [Z, zetaEntryWords, t3] at hws; wr_omega
   sep_apply (assn_encodeZetaEntry_split pe)
   sep_apply (show Assn.list (pe + 3 + B * B) (encodeBKState d.tw d.W d.ei.2.2.2) =
     Assn.list (pe + qOff) (encodeBKState d.tw d.W d.ei.2.2.2) from by rw [hpeq_assoc])
@@ -829,7 +829,7 @@ theorem zetaCheckOne_meets {ws : ℕ} {prog : Program} {f sliceEqP isoP lexLtP :
   sep_step -- if eqW == 1
   · have hWeq : d.ei.2.2.1 = d.cand.2.2.1 :=
       hslice_iff.mp (by rw [heqW] at hcond; simpa using hcond)
-    set m1 := (encodeBKState d.tw d.W d.ei.2.2.2).getD 0 0
+    wr_set m1 := (encodeBKState d.tw d.W d.ei.2.2.2).getD 0 0
     have hm1_eq : m1 = d.ei.2.2.2.1.1 := encodeBKState_getD_zero d.tw d.W d.ei.2.2.2
     have hm1_le : m1 ≤ M := by rw [hm1_eq]; exact Nat.lt_succ_iff.mp d.ei.2.2.2.1.2
     have hm2_le : (encodeBKState d.tw d.W d.cand.2.2.2).getD 0 0 ≤ M := by
@@ -953,10 +953,10 @@ private lemma block_split_zetaScr (pScr tw W : ℕ) :
   have htot : zetaInsScrWords tw W = M + M + M + t3 + t3 + t3 * t3 := by
     unfold zetaInsScrWords; dsimp only [M, t3]; ring
   rw [htot, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
-  have ha1 : pScr + (M + M) = pScr + M + M := by omega
-  have ha2 : pScr + (M + M + M) = pScr + M + M + M := by omega
-  have ha3 : pScr + (M + M + M + t3) = pScr + M + M + M + t3 := by omega
-  have ha4 : pScr + (M + M + M + t3 + t3) = pScr + M + M + M + t3 + t3 := by omega
+  have ha1 : pScr + (M + M) = pScr + M + M := by wr_omega
+  have ha2 : pScr + (M + M + M) = pScr + M + M + M := by wr_omega
+  have ha3 : pScr + (M + M + M + t3) = pScr + M + M + M + t3 := by wr_omega
+  have ha4 : pScr + (M + M + M + t3 + t3) = pScr + M + M + M + t3 + t3 := by wr_omega
   rw [ha1, ha2, ha3, ha4]
 
 private lemma block_pop_one_zeta {p len cap Z : ℕ} (hlt : len < cap) :
@@ -964,7 +964,7 @@ private lemma block_pop_one_zeta {p len cap Z : ℕ} (hlt : len < cap) :
       Assn.block (p + len * Z) Z *
       Assn.block (p + (len + 1) * Z) ((cap - (len + 1)) * Z) := by
   have h1 : (cap - len) * Z = Z + (cap - (len + 1)) * Z := by
-    have : cap - len = 1 + (cap - (len + 1)) := by omega
+    have : cap - len = 1 + (cap - (len + 1)) := by wr_omega
     rw [this, Nat.add_mul, Nat.one_mul]
   have h2 : p + len * Z + Z = p + (len + 1) * Z := by
     rw [Nat.add_assoc, show len * Z + Z = (len + 1) * Z by ring]
@@ -1031,21 +1031,21 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
   sep_apply (show Assn.block pScr (zetaInsScrWords d.tw d.W) =
     ⨆ initScr : List ℕ, ⌜initScr.length = zetaInsScrWords d.tw d.W⌝ * Assn.list pScr initScr from rfl)
   sep_words
-  set B := d.ell + 1
-  set BB := B * B
-  set qOff := 3 + BB
-  set M := bkMaxNodes d.W
-  set stride := bkNodeWords d.tw d.W
-  set stW := bkStateWords d.tw d.W
-  set Z := zetaEntryWords d.tw d.W d.ell
-  set t3 := 2 * d.tw + 3
+  wr_set B := d.ell + 1
+  wr_set BB := B * B
+  wr_set qOff := 3 + BB
+  wr_set M := bkMaxNodes d.W
+  wr_set stride := bkNodeWords d.tw d.W
+  wr_set stW := bkStateWords d.tw d.W
+  wr_set Z := zetaEntryWords d.tw d.W d.ell
+  wr_set t3 := 2 * d.tw + 3
   have hM_def : M = 2 * (d.W + 1) * (d.W + 1) + 7 * (d.W + 1) := by dsimp only [M, bkMaxNodes]; ring
   have hstr_def : stride = d.W + 2 * d.tw + 6 := rfl
   have hstW_def : stW = 1 + M * stride := rfl
   have hZ_def : Z = qOff + stW := by dsimp only [Z, qOff, stW, BB, B, zetaEntryWords, bkStateWords]
-  have hZ_pos : 0 < Z := by dsimp only [Z, zetaEntryWords, bkStateWords]; omega
-  have hM_pos : 0 < M := by rw [hM_def]; omega
-  have hscr_pos : 0 < zetaInsScrWords d.tw d.W := by unfold zetaInsScrWords; dsimp only [M] at hM_pos; omega
+  have hZ_pos : 0 < Z := by dsimp only [Z, zetaEntryWords, bkStateWords]; wr_omega
+  have hM_pos : 0 < M := by rw [hM_def]; wr_omega
+  have hscr_pos : 0 < zetaInsScrWords d.tw d.W := by unfold zetaInsScrWords; dsimp only [M] at hM_pos; wr_omega
   have htab_len : (encodeZetaTable d.L d.tw d.W d.ell d.adh d.es).length = d.es.length * Z :=
       encodeZetaTable_length
   have hcand_len : (encodeZetaEntry d.L d.tw d.W d.ell d.adh d.cand).length = Z :=
@@ -1058,49 +1058,49 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
       have := hwords_2 hne; rw [hinitRem_len, he0, Nat.zero_mul, Nat.add_zero, Nat.sub_zero] at this; exact this
     · by_cases hrem : d.cap - d.es.length = 0
       · have hne : encodeZetaTable d.L d.tw d.W d.ell d.adh d.es ≠ [] :=
-          List.ne_nil_of_length_pos (by rw [htab_len]; exact Nat.mul_pos (by omega) hZ_pos)
+          List.ne_nil_of_length_pos (by rw [htab_len]; exact Nat.mul_pos (by wr_omega) hZ_pos)
         have := hwords hne; rw [htab_len] at this
-        have hcap_eq : d.cap = d.es.length := by omega
+        have hcap_eq : d.cap = d.es.length := by wr_omega
         rwa [hcap_eq]
-      · have hne : initRem ≠ [] := List.ne_nil_of_length_pos (by rw [hinitRem_len]; exact Nat.mul_pos (by omega) hZ_pos)
+      · have hne : initRem ≠ [] := List.ne_nil_of_length_pos (by rw [hinitRem_len]; exact Nat.mul_pos (by wr_omega) hZ_pos)
         have := hwords_2 hne; rw [hinitRem_len] at this
         have hsum : d.es.length * Z + (d.cap - d.es.length) * Z = d.cap * Z := by
           rw [← Nat.add_mul, Nat.add_sub_of_le hlen_cap]
-        omega
+        wr_omega
   have hpCand_end : pCand + Z ≤ 2 ^ ws := by
     have := hwords_3 (List.ne_nil_of_length_pos (by rw [hcand_len]; exact hZ_pos)); rwa [hcand_len] at this
   have hpScr_end : pScr + zetaInsScrWords d.tw d.W ≤ 2 ^ ws := by
     have := hwords_4 (List.ne_nil_of_length_pos (by rw [hinitScr_len]; exact hscr_pos)); rwa [hinitScr_len] at this
   sep_apply (Assn.list_le_block (a := pTab + d.es.length * Z) hinitRem_len)
   sep_apply (Assn.list_le_block (a := pScr) hinitScr_len)
-  have hpCandQ_assoc : pCand + 3 + B * B = pCand + qOff := by dsimp only [qOff, BB]; omega
+  have hpCandQ_assoc : pCand + 3 + B * B = pCand + qOff := by dsimp only [qOff, BB]; wr_omega
   sep_apply (assn_encodeZetaEntry_split pCand)
   sep_apply (show Assn.list (pCand + 3 + B * B) (encodeBKState d.tw d.W d.cand.2.2.2) =
     Assn.list (pCand + qOff) (encodeBKState d.tw d.W d.cand.2.2.2) from by rw [hpCandQ_assoc])
   sep_apply (block_split_zetaScr pScr d.tw d.W)
   have hscr_eq : zetaInsScrWords d.tw d.W = 3 * M + 2 * t3 + t3 * t3 := rfl
   have hM_lt_Z : M < Z := by
-    have h1 : 1 ≤ stride := by rw [hstr_def]; omega
+    have h1 : 1 ≤ stride := by rw [hstr_def]; wr_omega
     have h2 : M ≤ M * stride := Nat.le_mul_of_pos_right M h1
-    omega
-  have hBB_lt_Z : BB < Z := by dsimp only [Z, zetaEntryWords, BB, B, bkStateWords]; omega
+    wr_omega
+  have hBB_lt_Z : BB < Z := by dsimp only [Z, zetaEntryWords, BB, B, bkStateWords]; wr_omega
   have hB_le_BB : B ≤ BB := by
-    have hBp : 1 ≤ B := by dsimp only [B]; omega
+    have hBp : 1 ≤ B := by dsimp only [B]; wr_omega
     exact Nat.le_mul_of_pos_right B hBp
-  have hW1_sq : (d.W + 1) * (d.W + 1) < M := by rw [hM_def]; nlinarith
-  have hW1_le : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_of_pos_right _ (by omega)
-  have h2tw_le : 2 * d.tw ≤ t3 := by dsimp only [t3]; omega
-  have ht3_le : t3 ≤ t3 * t3 := Nat.le_mul_of_pos_right _ (by dsimp only [t3]; omega)
-  have hMstr_lt_Z : M * stride < Z := by omega
-  have h2W1_le : 2 * (d.W + 1) < M := by rw [hM_def]; nlinarith
-  have h2W1sq_le : 2 * (d.W + 1) * (d.W + 1) < M := by rw [hM_def]; nlinarith
-  have h7W1_le : 7 * (d.W + 1) < M := by rw [hM_def]; nlinarith
+  have hW1_sq : (d.W + 1) * (d.W + 1) < M := by rw [hM_def]; wr_nlinarith
+  have hW1_le : d.W + 1 ≤ (d.W + 1) * (d.W + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
+  have h2tw_le : 2 * d.tw ≤ t3 := by dsimp only [t3]; wr_omega
+  have ht3_le : t3 ≤ t3 * t3 := Nat.le_mul_of_pos_right _ (by dsimp only [t3]; wr_omega)
+  have hMstr_lt_Z : M * stride < Z := by wr_omega
+  have h2W1_le : 2 * (d.W + 1) < M := by rw [hM_def]; wr_nlinarith
+  have h2W1sq_le : 2 * (d.W + 1) * (d.W + 1) < M := by rw [hM_def]; wr_nlinarith
+  have h7W1_le : 7 * (d.W + 1) < M := by rw [hM_def]; wr_nlinarith
   have hstr_lt_Z : stride < Z := by
-    have : stride ≤ M * stride := Nat.le_mul_of_pos_left _ hM_pos; omega
-  have hws_chk : Z + t3 * t3 + 64 < 2 ^ ws := by omega
-  have hBB_ws' : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by change BB < 2 ^ ws; omega
-  have hqOff_ws' : 3 + (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by change qOff < 2 ^ ws; omega
-  have hZ_ws' : 3 + (d.ell + 1) * (d.ell + 1) + stW < 2 ^ ws := by change qOff + stW < 2 ^ ws; omega
+    have : stride ≤ M * stride := Nat.le_mul_of_pos_left _ hM_pos; wr_omega
+  have hws_chk : Z + t3 * t3 + 64 < 2 ^ ws := by wr_omega
+  have hBB_ws' : (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by change BB < 2 ^ ws; wr_omega
+  have hqOff_ws' : 3 + (d.ell + 1) * (d.ell + 1) < 2 ^ ws := by change qOff < 2 ^ ws; wr_omega
+  have hZ_ws' : 3 + (d.ell + 1) * (d.ell + 1) + stW < 2 ^ ws := by change qOff + stW < 2 ^ ws; wr_omega
   sep_step -- B := ell + 1
   try subst B_1
   sep_step -- BB := B * B
@@ -1143,7 +1143,7 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
   try subst pCandQ
   sep_step -- found := 0
   sep_step -- i := 0
-  set chkMax := Tchk ⟨d.tw, d.W, d.ell, d.adh, d.cand, d.cand, d.L⟩
+  wr_set chkMax := Tchk ⟨d.tw, d.W, d.ell, d.adh, d.cand, d.cand, d.L⟩
   generalize hsc_def : chkMax + 50 = stepC
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ =>
     (⟨[pTab, d.es.length, pCand, d.tw, d.W, d.ell, pScr,
@@ -1172,24 +1172,24 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
   · -- Loop body: `i < d.es.length`
     rw [ZetaInsertInv_def] at hinv
     rcases hinv with ⟨hi_le, hfound⟩
-    have hi_lt : i < d.es.length := by omega
-    have hcap_pos : 0 < d.cap := by omega
-    have hiZ_lt : (i + 1) * Z ≤ d.cap * Z := Nat.mul_le_mul_right Z (by omega)
+    have hi_lt : i < d.es.length := by wr_omega
+    have hcap_pos : 0 < d.cap := by wr_omega
+    have hiZ_lt : (i + 1) * Z ≤ d.cap * Z := Nat.mul_le_mul_right Z (by wr_omega)
     have hiZ_add : i * Z + Z = (i + 1) * Z := by ring
     have hpTab_e : pTab + d.cap * Z ≤ 2 ^ ws := hpTab_end hcap_pos
-    have hpe_ws : pTab + i * Z < 2 ^ ws := by omega
+    have hpe_ws : pTab + i * Z < 2 ^ ws := by wr_omega
     have hi1_ws : i + 1 < 2 ^ ws := by
-      have : i + 1 ≤ d.cap := by omega
-      have : d.cap ≤ d.cap * Z := Nat.le_mul_of_pos_right _ hZ_pos; omega
-    set cur := zetaUpdatePrefix d.es d.cand i with hcur_def
+      have : i + 1 ≤ d.cap := by wr_omega
+      have : d.cap ≤ d.cap * Z := Nat.le_mul_of_pos_right _ hZ_pos; wr_omega
+    wr_set cur := zetaUpdatePrefix d.es d.cand i with hcur_def
     have hcur_len : cur.length = d.es.length := zetaUpdatePrefix_length d.es d.cand i
-    have hcur_i : cur[i]'(by omega) = d.es[i]'hi_lt := zetaUpdatePrefix_getElem_ge le_rfl hi_lt
-    set ei := d.es[i]'hi_lt with hei_def
+    have hcur_i : cur[i]'(by wr_omega) = d.es[i]'hi_lt := zetaUpdatePrefix_getElem_ge le_rfl hi_lt
+    wr_set ei := d.es[i]'hi_lt with hei_def
     have heiW : ei.2.2.1 ⊆ pairFinset d.adh := hEsW ei (List.getElem_mem hi_lt)
     have hcur_split :=
         assn_encodeZetaTable_split_at (L := d.L) (tw := d.tw) (W := d.W) (ell := d.ell)
       (adh := d.adh)
-      (es := cur) pTab (by omega : i < cur.length)
+      (es := cur) pTab (by wr_omega : i < cur.length)
     rw [hcur_i] at hcur_split
     sep_step -- pe := pTab + i * Z
     try subst pe
@@ -1236,7 +1236,7 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
       sep_step -- found := 1
       have hinv' : ZetaInsertInv d (i + 1) 1 := by
         rw [ZetaInsertInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         have hex : ∃ e ∈ d.es.take (i + 1), ZetaKeyEq e d.cand := htake_succ.mpr (Or.inr hkey)
         simp [hex]
       sep_step -- i := i + 1
@@ -1245,7 +1245,7 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
       sep_step -- skip
       have hinv' : ZetaInsertInv d (i + 1) found := by
         rw [ZetaInsertInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rw [hfound]
         have hiff : (∃ e ∈ d.es.take (i + 1), ZetaKeyEq e d.cand) ↔ (∃ e ∈ d.es.take i, ZetaKeyEq e d.cand) := by
           rw [htake_succ]; simp [hkey_ne]
@@ -1254,7 +1254,7 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
   · -- After loop: `i = d.es.length`
     rw [ZetaInsertInv_def] at hinv
     rcases hinv with ⟨hi_le, hfound⟩
-    have hi_eq : i = d.es.length := by omega
+    have hi_eq : i = d.es.length := by wr_omega
     subst hi_eq
     rw [List.take_of_length_le le_rfl] at hfound
     sep_apply (show Assn.list (pCand + qOff) (encodeBKState d.tw d.W d.cand.2.2.2) =
@@ -1265,20 +1265,20 @@ theorem zetaInsert_meets {ws : ℕ} {prog : Program} {f checkP copyP : ℕ}
     sep_step -- if found == 0
     · -- Miss: append `cand` via `copyP`
       have hmiss : ¬ ∃ e ∈ d.es, ZetaKeyEq e d.cand := by
-        intro hex; simp [hex] at hfound; omega
+        intro hex; simp [hex] at hfound; wr_omega
       have hmod_eq : zetaInsertModel d.es d.cand = d.es ++ [d.cand] := by
         simp [zetaInsertModel, hmiss]
       have hpref_eq : zetaUpdatePrefix d.es d.cand d.es.length = d.es :=
         zetaUpdatePrefix_all_of_not_exists hmiss
       have hlen_lt_cap : d.es.length < d.cap := by
-        rw [hmod_eq, List.length_append, List.length_singleton] at hins_cap; omega
+        rw [hmod_eq, List.length_append, List.length_singleton] at hins_cap; wr_omega
       have hlen1_ws : d.es.length + 1 < 2 ^ ws := by
-        have : d.cap ≤ d.cap * Z := Nat.le_mul_of_pos_right _ hZ_pos; omega
+        have : d.cap ≤ d.cap * Z := Nat.le_mul_of_pos_right _ hZ_pos; wr_omega
       have hdst_ws : pTab + d.es.length * Z < 2 ^ ws := by
-        have hp := hpTab_end (by omega)
-        have h1 : (d.es.length + 1) * Z ≤ d.cap * Z := Nat.mul_le_mul_right Z (by omega)
+        have hp := hpTab_end (by wr_omega)
+        have h1 : (d.es.length + 1) * Z ≤ d.cap * Z := Nat.mul_le_mul_right Z (by wr_omega)
         have h2 : d.es.length * Z + Z = (d.es.length + 1) * Z := by ring
-        omega
+        wr_omega
       sep_apply (show Assn.list pTab
           (encodeZetaTable d.L d.tw d.W d.ell d.adh (zetaUpdatePrefix d.es d.cand d.es.length)) =
         Assn.list pTab (encodeZetaTable d.L d.tw d.W d.ell d.adh d.es) from by rw [hpref_eq])

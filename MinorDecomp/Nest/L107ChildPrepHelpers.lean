@@ -28,7 +28,7 @@ open WordRAM WordRAM.Sep WordRAM.Std
 
 private lemma drop_take_append_one {l : List ℕ} {s t : ℕ} (h : s + t < l.length) :
     (l.drop s).take (t + 1) = (l.drop s).take t ++ [l[s + t]'h] := by
-  have ht : t < (l.drop s).length := by simp; omega
+  have ht : t < (l.drop s).length := by simp; wr_omega
   rw [List.take_succ_eq_append_getElem ht, List.getElem_drop]
 
 public lemma l107p_cell_verts_slice {G : Graph} {n : ℕ} (B : BandSphere G n) (k : Fin B.cells.length) :
@@ -38,7 +38,7 @@ public lemma l107p_cell_verts_slice {G : Graph} {n : ℕ} (B : BandSphere G n) (
     (B.words.drop (cStart + 1 + c.ports.length + 1 + c.verts.length + 1)).take c.edges.length =
       c.edges := by
   intro cStart c
-  have hlt : 3 + k.1 < B.parts.length := by rw [B.l107p_parts_length]; omega
+  have hlt : 3 + k.1 < B.parts.length := by rw [B.l107p_parts_length]; wr_omega
   have hpart := encParts_drop_take B.parts hlt
   rw [B.l107p_parts_getD_cell k] at hpart
   have hdrop : ∀ a b : ℕ, a + b ≤ c.encode.length →
@@ -46,72 +46,72 @@ public lemma l107p_cell_verts_slice {G : Graph} {n : ℕ} (B : BandSphere G n) (
     intro a b hab
     have h1 : (B.words.drop (cStart + a)).take b =
         (((B.words.drop cStart).take c.encode.length).drop a).take b := by
-      rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by omega)]
+      rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by wr_omega)]
     rw [h1, show (B.words.drop cStart).take c.encode.length = c.encode from hpart]
   have hlen := cell_encode_length c
   constructor
-  · rw [show cStart + 1 + c.ports.length + 1 = cStart + (2 + c.ports.length) by omega,
-      hdrop (2 + c.ports.length) c.verts.length (by omega)]
+  · rw [show cStart + 1 + c.ports.length + 1 = cStart + (2 + c.ports.length) by wr_omega,
+      hdrop (2 + c.ports.length) c.verts.length (by wr_omega)]
     simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
     have hd1 : (c.ports.length :: (c.ports ++ c.verts.length :: (c.verts ++ c.edges.length ::
         (c.edges ++ [c.face])))).drop (2 + c.ports.length) =
         c.verts ++ c.edges.length :: (c.edges ++ [c.face]) := by
-      rw [show 2 + c.ports.length = (c.ports.length + 1) + 1 by omega, List.drop_succ_cons,
-        List.drop_append, List.drop_of_length_le (by omega), List.nil_append,
-        show c.ports.length + 1 - c.ports.length = 1 by omega, List.drop_succ_cons, List.drop_zero]
+      rw [show 2 + c.ports.length = (c.ports.length + 1) + 1 by wr_omega, List.drop_succ_cons,
+        List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append,
+        show c.ports.length + 1 - c.ports.length = 1 by wr_omega, List.drop_succ_cons, List.drop_zero]
     rw [hd1, List.take_left]
   · rw [show cStart + 1 + c.ports.length + 1 + c.verts.length + 1 =
-        cStart + (3 + c.ports.length + c.verts.length) by omega,
-      hdrop (3 + c.ports.length + c.verts.length) c.edges.length (by omega)]
+        cStart + (3 + c.ports.length + c.verts.length) by wr_omega,
+      hdrop (3 + c.ports.length + c.verts.length) c.edges.length (by wr_omega)]
     simp only [Cell.encode, encList, List.cons_append, List.append_assoc]
     have hd2 : (c.ports.length :: (c.ports ++ c.verts.length :: (c.verts ++ c.edges.length ::
         (c.edges ++ [c.face])))).drop (3 + c.ports.length + c.verts.length) =
         c.edges ++ [c.face] := by
-      rw [show 3 + c.ports.length + c.verts.length = (c.ports.length + c.verts.length + 2) + 1 by omega,
-        List.drop_succ_cons, List.drop_append, List.drop_of_length_le (by omega), List.nil_append,
-        show c.ports.length + c.verts.length + 2 - c.ports.length = (c.verts.length + 1) + 1 by omega,
-        List.drop_succ_cons, List.drop_append, List.drop_of_length_le (by omega), List.nil_append,
-        show c.verts.length + 1 - c.verts.length = 1 by omega, List.drop_succ_cons, List.drop_zero]
+      rw [show 3 + c.ports.length + c.verts.length = (c.ports.length + c.verts.length + 2) + 1 by wr_omega,
+        List.drop_succ_cons, List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append,
+        show c.ports.length + c.verts.length + 2 - c.ports.length = (c.verts.length + 1) + 1 by wr_omega,
+        List.drop_succ_cons, List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append,
+        show c.verts.length + 1 - c.verts.length = 1 by wr_omega, List.drop_succ_cons, List.drop_zero]
     rw [hd2, List.take_left]
 
 public lemma l107p_words_len_ge {G : Graph} {n : ℕ} (B : BandSphere G n) :
     B.parts.length + 2 ≤ B.words.length := by
   change B.parts.length + 2 ≤ (encParts B.parts).length
-  rw [encParts_length]; omega
+  rw [encParts_length]; wr_omega
 
 public lemma l107p_words_meta_bounds {G : Graph} {n : ℕ} (B : BandSphere G n) :
     partStart B.parts 0 + (1 + 4 * B.M.F) ≤ B.words.length ∧
     partStart B.parts 1 + 3 ≤ B.words.length := by
   have hplen := B.l107p_parts_length
   constructor
-  · have h := partStart_add_le B.parts (i := 0) (by omega)
+  · have h := partStart_add_le B.parts (i := 0) (by wr_omega)
     rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length] at h
     exact h
-  · have h := partStart_add_le B.parts (i := 1) (by omega)
+  · have h := partStart_add_le B.parts (i := 1) (by wr_omega)
     rw [B.l107p_parts_getD_meta] at h
     simpa [BandSphere.words] using h
 
 public lemma l107p_words_get_start {G : Graph} {n : ℕ} (B : BandSphere G n) {i : ℕ}
     (hi : i ≤ B.parts.length) :
-    B.words[i + 1]'(by have := l107p_words_len_ge B; omega) = partStart B.parts i := by
-  rw [← List.getD_eq_getElem _ _ (by have := l107p_words_len_ge B; omega)]
+    B.words[i + 1]'(by have := l107p_words_len_ge B; wr_omega) = partStart B.parts i := by
+  rw [← List.getD_eq_getElem _ _ (by have := l107p_words_len_ge B; wr_omega)]
   exact encParts_getD_start B.parts hi
 
 public lemma l107p_words_get_F {G : Graph} {n : ℕ} (B : BandSphere G n) :
-    B.words[partStart B.parts 0]'(by have := (l107p_words_meta_bounds B).1; omega) = B.M.F := by
+    B.words[partStart B.parts 0]'(by have := (l107p_words_meta_bounds B).1; wr_omega) = B.M.F := by
   have hb := (l107p_words_meta_bounds B).1
-  rw [← List.getD_eq_getElem _ _ (by omega)]
+  rw [← List.getD_eq_getElem _ _ (by wr_omega)]
   have h := encParts_getD_part B.parts (i := 0) (j := 0)
-    (by rw [B.l107p_parts_length]; omega) (by rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]; omega)
+    (by rw [B.l107p_parts_length]; wr_omega) (by rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]; wr_omega)
   rw [Nat.add_zero, B.l107p_parts_getD_map, l107p_nodeMap_encode_getD_F] at h
   exact h
 
 public lemma l107p_words_get_nc {G : Graph} {n : ℕ} (B : BandSphere G n) :
-    B.words[partStart B.parts 1 + 2]'(by have := (l107p_words_meta_bounds B).2; omega) = B.cells.length := by
+    B.words[partStart B.parts 1 + 2]'(by have := (l107p_words_meta_bounds B).2; wr_omega) = B.cells.length := by
   have hb := (l107p_words_meta_bounds B).2
-  rw [← List.getD_eq_getElem _ 0 (by omega)]
+  rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
   have h := encParts_getD_part B.parts (i := 1) (j := 2)
-    (by rw [B.l107p_parts_length]; omega) (by rw [B.l107p_parts_getD_meta]; simp)
+    (by rw [B.l107p_parts_length]; wr_omega) (by rw [B.l107p_parts_getD_meta]; simp)
   rw [B.l107p_parts_getD_meta] at h
   exact h
 
@@ -135,7 +135,7 @@ private lemma l107p_markListMask_replicate_valid {N : ℕ} {xs : List ℕ} {X : 
 public lemma l107p_list_append_singleton_free (p : ℕ) (xs : List ℕ) (x rem : ℕ) (hrem : 0 < rem) :
     Assn.list p xs * Assn.free (p + xs.length) rem =
       Assn.list p xs * (p + xs.length ↦ 0) * Assn.free (p + (xs ++ [x]).length) (rem - 1) := by
-  have h1 : rem = 1 + (rem - 1) := by omega
+  have h1 : rem = 1 + (rem - 1) := by wr_omega
   conv_lhs => rw [h1, Assn.free_add']
   simp only [Assn.free, List.replicate_one, Assn.list_cons, Assn.list_nil, mul_one,
     List.length_append, List.length_singleton, Nat.add_assoc, mul_assoc]
@@ -190,8 +190,8 @@ public theorem l107MarkSlice_meets {w : ℕ} {p : Program} {f : ℕ}
      t ≤ len,
      38 * (len - t) + 12,
      [Assn.list pArr arr, Assn.list pMask (l107MarkListMask mask ((arr.drop startOff).take t))]⟩) with st
-  · have ht : t < len := by omega
-    have hst : startOff + t < arr.length := by omega
+  · have ht : t < len := by wr_omega
+    have hst : startOff + t < arr.length := by wr_omega
     have hxlt : arr[startOff + t]'hst < mask.length := by
       have h := hlt t ht
       rwa [List.getD_eq_getElem _ _ hst] at h
@@ -246,22 +246,22 @@ public theorem l107FixupInv_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ xs.length,
      42 * (xs.length - i) + 12,
      [Assn.list pInv ((xs.map fFn).take i ++ xs.drop i)]⟩) with xOld
-  · have hi : i < xs.length := by omega
-    have hget : ((xs.map fFn).take i ++ xs.drop i)[i]'(by simp; omega) = xs[i]'hi := by
-      rw [getElem_take_append_drop (by simp; omega) (by simp)]
+  · have hi : i < xs.length := by wr_omega
+    have hget : ((xs.map fFn).take i ++ xs.drop i)[i]'(by simp; wr_omega) = xs[i]'hi := by
+      rw [getElem_take_append_drop (by simp; wr_omega) (by simp)]
     sep_step; (try subst x); rw [hget]
     sep_step
     · have hf : fFn (xs[i]'hi) = len := by simp [fFn, hcond]
       have hset : ((xs.map fFn).take i ++ xs.drop i).set i len =
           (xs.map fFn).take (i + 1) ++ xs.drop (i + 1) := by
         rw [← hf]
-        exact set_take_append_drop (by simp; omega) (by simp) (by simp)
+        exact set_take_append_drop (by simp; wr_omega) (by simp) (by simp)
       sep_step
     · have hf : fFn (xs[i]'hi) = xs[i]'hi - 1 := by simp [fFn, hcond]
       have hset : ((xs.map fFn).take i ++ xs.drop i).set i (xs[i]'hi - 1) =
           (xs.map fFn).take (i + 1) ++ xs.drop (i + 1) := by
         rw [← hf]
-        exact set_take_append_drop (by simp; omega) (by simp) (by simp)
+        exact set_take_append_drop (by simp; wr_omega) (by simp) (by simp)
       sep_step
   · simp only [List.take_of_length_le (by simp : (xs.map fFn).length ≤ xs.length),
       List.drop_of_length_le le_rfl, List.append_nil]
@@ -321,8 +321,8 @@ public theorem l107MarkGammaLabs_meets {w : ℕ} {p : Program} {f : ℕ}
   let labOff := partStart B.parts 0 + 1 + 3 * B.M.F
   let gNodes := (B.Γ iM).map fun c => (B.M.lab c).getD 0
   have hplen := B.l107p_parts_length
-  have h0lt : 0 < B.parts.length := by omega
-  have hglt : gPart < B.parts.length := by omega
+  have h0lt : 0 < B.parts.length := by wr_omega
+  have hglt : gPart < B.parts.length := by wr_omega
   have hMadd := (l107p_words_meta_bounds B).1
   have hgAdd : partStart B.parts gPart + (B.Γ iM).length ≤ B.words.length := by
     have h := partStart_add_le B.parts hglt
@@ -339,10 +339,10 @@ public theorem l107MarkGammaLabs_meets {w : ℕ} {p : Program} {f : ℕ}
      62 * ((B.Γ iM).length - t) + 12,
      [Assn.list pSph B.words,
       Assn.list pRimN (l107MarkListMask (List.replicate G.n 0) (gNodes.take t))]⟩) with st
-  · have ht : t < (B.Γ iM).length := by omega
+  · have ht : t < (B.Γ iM).length := by wr_omega
     let cF : Fin B.M.F := (B.Γ iM)[t]'ht
-    have hc_g : B.words[partStart B.parts gPart + t]'(by omega) = cF.1 := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]
+    have hc_g : B.words[partStart B.parts gPart + t]'(by wr_omega) = cF.1 := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
       have h := encParts_getD_part B.parts hglt (j := t)
         (by rw [show B.parts.getD gPart [] = (B.Γ iM).map Fin.val from B.l107p_parts_getD_Gamma iM,
           List.length_map]; exact ht)
@@ -352,12 +352,12 @@ public theorem l107MarkGammaLabs_meets {w : ℕ} {p : Program} {f : ℕ}
       exact h
     obtain ⟨v0, hv0D, hv0Lab⟩ := (B.Γ_lab iM cF (List.getElem_mem ht)).1
     have hv0_lt : v0 < G.n := (B.D_cyc iM).2.2.2.2.1 v0 hv0D
-    have hlab_g : B.words[labOff + cF.1]'(by have := cF.2; dsimp only [labOff]; omega) = v0 + 1 := by
-      rw [← List.getD_eq_getElem _ 0 (by have := cF.2; dsimp only [labOff]; omega)]
+    have hlab_g : B.words[labOff + cF.1]'(by have := cF.2; dsimp only [labOff]; wr_omega) = v0 + 1 := by
+      rw [← List.getD_eq_getElem _ 0 (by have := cF.2; dsimp only [labOff]; wr_omega)]
       have h := encParts_getD_part B.parts h0lt (j := 1 + 3 * B.M.F + cF.1)
-        (by rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]; have := cF.2; omega)
+        (by rw [B.l107p_parts_getD_map, l107p_nodeMap_encode_length]; have := cF.2; wr_omega)
       change (encParts B.parts).getD _ 0 = _
-      rw [show labOff + cF.1 = partStart B.parts 0 + (1 + 3 * B.M.F + cF.1) by dsimp only [labOff]; omega,
+      rw [show labOff + cF.1 = partStart B.parts 0 + (1 + 3 * B.M.F + cF.1) by dsimp only [labOff]; wr_omega,
         h, B.l107p_parts_getD_map, l107p_nodeMap_encode_getD_lab B.M cF, hv0Lab]; rfl
     have hgn_get : gNodes[t]'(by simp [gNodes, ht]) = v0 := by simp [gNodes, cF, hv0Lab]
     have hmlen : (l107MarkListMask (List.replicate G.n 0) (gNodes.take t)).length = G.n := by
@@ -473,22 +473,22 @@ public theorem l107BuildRimMasksPos_meets {w : ℕ} {p : Program} {f markP markG
   dsimp only [l107BuildRimMasksPosCost] at *
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
-  have hm1 : m - 1 < 3 * n + 2 := by omega
+  have hm1 : m - 1 < 3 * n + 2 := by wr_omega
   let iM : Fin (3 * n + 2) := ⟨m - 1, hm1⟩
   obtain ⟨hMadd, h1add⟩ := l107p_words_meta_bounds B
-  have hp0_g := l107p_words_get_start B (i := 0) (by omega)
+  have hp0_g := l107p_words_get_start B (i := 0) (by wr_omega)
   have hF_g := l107p_words_get_F B
-  have hp1_g := l107p_words_get_start B (i := 1) (by omega)
+  have hp1_g := l107p_words_get_start B (i := 1) (by wr_omega)
   have hnc_g := l107p_words_get_nc B
-  have hnp_g : B.words[0]'(by omega) = B.parts.length := by
-    rw [← List.getD_eq_getElem _ _ (by omega)]; exact encParts_getD_zero B.parts
-  have hnl_eq : (B.parts.length - 3 - 2 * B.cells.length) / 3 = 3 * n + 2 := by omega
+  have hnp_g : B.words[0]'(by wr_omega) = B.parts.length := by
+    rw [← List.getD_eq_getElem _ _ (by wr_omega)]; exact encParts_getD_zero B.parts
+  have hnl_eq : (B.parts.length - 3 - 2 * B.cells.length) / 3 = 3 * n + 2 := by wr_omega
   let dPart := 3 + 2 * B.cells.length + (m - 1)
   let gPart := 3 + 2 * B.cells.length + 2 * (3 * n + 2) + (m - 1)
-  have hdlt : dPart < B.parts.length := by omega
-  have hglt : gPart < B.parts.length := by omega
-  have hdStart_g := l107p_words_get_start B (i := dPart) (by omega)
-  have hdEnd_g := l107p_words_get_start B (i := dPart + 1) (by omega)
+  have hdlt : dPart < B.parts.length := by wr_omega
+  have hglt : gPart < B.parts.length := by wr_omega
+  have hdStart_g := l107p_words_get_start B (i := dPart) (by wr_omega)
+  have hdEnd_g := l107p_words_get_start B (i := dPart + 1) (by wr_omega)
   have hdSucc : partStart B.parts (dPart + 1) = partStart B.parts dPart + (B.D iM).verts.length := by
     have h := partStart_succ B.parts hdlt
     rwa [show B.parts.getD dPart [] = (B.D iM).verts from B.l107p_parts_getD_Dverts iM] at h
@@ -506,19 +506,19 @@ public theorem l107BuildRimMasksPos_meets {w : ℕ} {p : Program} {f markP markG
     rw [show B.parts.getD dPart [] = (B.D iM).verts from B.l107p_parts_getD_Dverts iM,
       List.getD_eq_getElem _ _ ht] at h
     exact h ▸ (B.D_cyc iM).2.2.2.2.1 _ (List.getElem_mem ht)
-  have hgStart_g := l107p_words_get_start B (i := gPart) (by omega)
-  have hgEnd_g := l107p_words_get_start B (i := gPart + 1) (by omega)
+  have hgStart_g := l107p_words_get_start B (i := gPart) (by wr_omega)
+  have hgEnd_g := l107p_words_get_start B (i := gPart + 1) (by wr_omega)
   have hgSucc : partStart B.parts (gPart + 1) = partStart B.parts gPart + (B.Γ iM).length := by
     have h := partStart_succ B.parts hglt
     rw [show B.parts.getD gPart [] = (B.Γ iM).map Fin.val from B.l107p_parts_getD_Gamma iM,
       List.length_map] at h
     exact h
   have hgLen_le := B.l107p_Gamma_length_le iM
-  have h3F : 3 * B.M.F < 2 ^ w := by omega
-  have h2nc : 2 * B.cells.length < 2 ^ w := by omega
-  have h2nl : 2 * (3 * n + 2) < 2 ^ w := by omega
-  have hdp_fit : dPart + 2 < 2 ^ w := by omega
-  have hgp_fit : gPart + 2 < 2 ^ w := by omega
+  have h3F : 3 * B.M.F < 2 ^ w := by wr_omega
+  have h2nc : 2 * B.cells.length < 2 ^ w := by wr_omega
+  have h2nl : 2 * (3 * n + 2) < 2 ^ w := by wr_omega
+  have hdp_fit : dPart + 2 < 2 ^ w := by wr_omega
+  have hgp_fit : gPart + 2 < 2 ^ w := by wr_omega
   sep_step; (try subst p0); rw [hp0_g]
   sep_step; (try subst F); rw [hF_g]
   sep_step; (try subst labOff)
@@ -530,7 +530,7 @@ public theorem l107BuildRimMasksPos_meets {w : ℕ} {p : Program} {f markP markG
   sep_step; (try subst dStart); rw [hdStart_g]
   sep_step; (try subst dEnd); rw [hdEnd_g]
   sep_step; (try subst dLen)
-  rw [show partStart B.parts (dPart + 1) - partStart B.parts dPart = (B.D iM).verts.length by omega]
+  rw [show partStart B.parts (dPart + 1) - partStart B.parts dPart = (B.D iM).verts.length by wr_omega]
   have hfreeS : Assn.free pRimS G.n = Assn.list pRimS (List.replicate G.n 0) := rfl
   sep_apply hfreeS
   sep_step from (⟨B.words, partStart B.parts dPart, (B.D iM).verts.length, List.replicate G.n 0⟩ : L107MarkSliceInput)
@@ -540,7 +540,7 @@ public theorem l107BuildRimMasksPos_meets {w : ℕ} {p : Program} {f markP markG
   sep_step; (try subst gStart); rw [hgStart_g]
   sep_step; (try subst gEnd); rw [hgEnd_g]
   sep_step; (try subst gLen)
-  rw [show partStart B.parts (gPart + 1) - partStart B.parts gPart = (B.Γ iM).length by omega]
+  rw [show partStart B.parts (gPart + 1) - partStart B.parts gPart = (B.Γ iM).length by wr_omega]
   sep_step from (⟨G, n, B, iM⟩ : L107GammaLabsInput)
   clear hgStart_g hgEnd_g hgSucc
   let gNodes : List ℕ := (B.Γ iM).map fun c => (B.M.lab c).getD 0
@@ -580,9 +580,9 @@ public theorem l107BuildRimMasks_meets {w : ℕ} {p : Program} {f markP posP : �
   have hwlen_ge := l107p_words_len_ge B
   sep_step
   · subst hcond
-    have h2lt : 2 < B.parts.length := by omega
-    have hs2 := l107p_words_get_start B (i := 2) (by omega)
-    have hs3 := l107p_words_get_start B (i := 3) (by omega)
+    have h2lt : 2 < B.parts.length := by wr_omega
+    have hs2 := l107p_words_get_start B (i := 2) (by wr_omega)
+    have hs3 := l107p_words_get_start B (i := 3) (by wr_omega)
     have hsucc : partStart B.parts 3 = partStart B.parts 2 + B.ports.length := by
       have h := partStart_succ B.parts h2lt
       rwa [B.l107p_parts_getD_ports] at h
@@ -601,7 +601,7 @@ public theorem l107BuildRimMasks_meets {w : ℕ} {p : Program} {f markP posP : �
     sep_step; sep_step; (try subst pStart); rw [hs2]
     sep_step; sep_step; (try subst pEnd); rw [hs3]
     sep_step; sep_step; (try subst pLen)
-    rw [show partStart B.parts 3 - partStart B.parts 2 = B.ports.length by omega]
+    rw [show partStart B.parts 3 - partStart B.parts 2 = B.ports.length by wr_omega]
     have hfreeN : Assn.free pRimN G.n = Assn.list pRimN (List.replicate G.n 0) := rfl
     have hfreeS : Assn.free pRimS G.n = Assn.list pRimS (List.replicate G.n 0) := rfl
     sep_apply hfreeN; sep_apply hfreeS
@@ -674,37 +674,37 @@ public theorem l107MarkCellVE_meets {w : ℕ} {p : Program} {f markP : ℕ}
   dsimp only [l107MarkCellVECost] at *
   have hplen := B.l107p_parts_length
   have hwlen_ge := l107p_words_len_ge B
-  have hclt : 3 + ck.1 < B.parts.length := by have := ck.2; omega
+  have hclt : 3 + ck.1 < B.parts.length := by have := ck.2; wr_omega
   have hclen := cell_encode_length B.cells[ck]
-  have hcStart_g : B.words[4 + ck.1]'(by omega) = partStart B.parts (3 + ck.1) := by
-    have := l107p_words_get_start B (i := 3 + ck.1) (by omega)
-    simpa [show 3 + ck.1 + 1 = 4 + ck.1 by omega] using this
+  have hcStart_g : B.words[4 + ck.1]'(by wr_omega) = partStart B.parts (3 + ck.1) := by
+    have := l107p_words_get_start B (i := 3 + ck.1) (by wr_omega)
+    simpa [show 3 + ck.1 + 1 = 4 + ck.1 by wr_omega] using this
   have hcAdd : partStart B.parts (3 + ck.1) + B.cells[ck].encode.length ≤ B.words.length := by
     have h := partStart_add_le B.parts hclt
     rwa [B.l107p_parts_getD_cell ck] at h
-  have hpLen_g : B.words[partStart B.parts (3 + ck.1)]'(by omega) = B.cells[ck].ports.length := by
-    rw [← List.getD_eq_getElem _ _ (by omega)]
-    have h := encParts_getD_part B.parts hclt (j := 0) (by rw [B.l107p_parts_getD_cell ck]; omega)
+  have hpLen_g : B.words[partStart B.parts (3 + ck.1)]'(by wr_omega) = B.cells[ck].ports.length := by
+    rw [← List.getD_eq_getElem _ _ (by wr_omega)]
+    have h := encParts_getD_part B.parts hclt (j := 0) (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
     rw [Nat.add_zero, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_portsLen] at h; exact h
-  have hvLen_g : B.words[partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length]'(by omega) =
+  have hvLen_g : B.words[partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length]'(by wr_omega) =
       B.cells[ck].verts.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
     have h := encParts_getD_part B.parts hclt (j := 1 + B.cells[ck].ports.length)
-      (by rw [B.l107p_parts_getD_cell ck]; omega)
+      (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
     change (encParts B.parts).getD _ 0 = _
     rw [show partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length =
-        partStart B.parts (3 + ck.1) + (1 + B.cells[ck].ports.length) by omega,
+        partStart B.parts (3 + ck.1) + (1 + B.cells[ck].ports.length) by wr_omega,
       h, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_vertsLen]
   have heLen_g : B.words[partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
-      B.cells[ck].verts.length]'(by omega) = B.cells[ck].edges.length := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]
+      B.cells[ck].verts.length]'(by wr_omega) = B.cells[ck].edges.length := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]
     have h := encParts_getD_part B.parts hclt
       (j := 2 + B.cells[ck].ports.length + B.cells[ck].verts.length)
-      (by rw [B.l107p_parts_getD_cell ck]; omega)
+      (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
     change (encParts B.parts).getD _ 0 = _
     rw [show partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
           B.cells[ck].verts.length =
-        partStart B.parts (3 + ck.1) + (2 + B.cells[ck].ports.length + B.cells[ck].verts.length) by omega,
+        partStart B.parts (3 + ck.1) + (2 + B.cells[ck].ports.length + B.cells[ck].verts.length) by wr_omega,
       h, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_edgesLen]
   obtain ⟨hvSlice, heSlice⟩ := l107p_cell_verts_slice B ck
   have hv_lt : ∀ t < B.cells[ck].verts.length,
@@ -712,10 +712,10 @@ public theorem l107MarkCellVE_meets {w : ℕ} {p : Program} {f markP : ℕ}
         maskV.length := by
     intro t ht
     have h := encParts_getD_part B.parts hclt (j := 2 + B.cells[ck].ports.length + t)
-      (by rw [B.l107p_parts_getD_cell ck]; omega)
+      (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
     change (encParts B.parts).getD _ 0 < _
     rw [show partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 + t =
-        partStart B.parts (3 + ck.1) + (2 + B.cells[ck].ports.length + t) by omega,
+        partStart B.parts (3 + ck.1) + (2 + B.cells[ck].ports.length + t) by wr_omega,
       h, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_vert _ ht, hmvL]
     exact (B.cell_nd _ (List.getElem_mem ck.2)).2.2 _ (List.getElem_mem ht)
   have he_lt : ∀ t < B.cells[ck].edges.length,
@@ -724,11 +724,11 @@ public theorem l107MarkCellVE_meets {w : ℕ} {p : Program} {f markP : ℕ}
     intro t ht
     have h := encParts_getD_part B.parts hclt
       (j := 3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t)
-      (by rw [B.l107p_parts_getD_cell ck]; omega)
+      (by rw [B.l107p_parts_getD_cell ck]; wr_omega)
     change (encParts B.parts).getD _ 0 < _
     rw [show partStart B.parts (3 + ck.1) + 1 + B.cells[ck].ports.length + 1 +
           B.cells[ck].verts.length + 1 + t =
-        partStart B.parts (3 + ck.1) + (3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t) by omega,
+        partStart B.parts (3 + ck.1) + (3 + B.cells[ck].ports.length + B.cells[ck].verts.length + t) by wr_omega,
       h, B.l107p_parts_getD_cell ck, l107p_cell_encode_getD_edge _ ht, hmeL]
     exact (B.cell_edges _ (List.getElem_mem ck.2) _ (List.getElem_mem ht)).1
   sep_step; (try subst cIdx)

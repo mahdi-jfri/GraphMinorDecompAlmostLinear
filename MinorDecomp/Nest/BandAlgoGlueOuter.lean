@@ -45,7 +45,7 @@ theorem lcOffsPref_append (yss : List (List ℕ)) (x : List ℕ) :
   congr 1
   · apply List.map_congr_left
     intro k hk
-    rw [List.take_append_of_le_length (by simp at hk; omega)]
+    rw [List.take_append_of_le_length (by simp at hk; wr_omega)]
   · simp
 
 /-- The offsets with the total are `csrListOffs`. -/
@@ -57,7 +57,7 @@ theorem csrListOffs_eq_lcOffsPref (yss : List (List ℕ)) :
   by_cases hi : i < yss.length
   · rw [List.getElem_append_left (by simp [lcOffsPref]; exact hi)]
     simp [lcOffsPref]
-  · have hi' : i = yss.length := by simp [csrListOffs] at h1; omega
+  · have hi' : i = yss.length := by simp [csrListOffs] at h1; wr_omega
     subst hi'
     rw [List.getElem_append_right (by simp [lcOffsPref])]
     simp [lcOffsPref]
@@ -138,7 +138,7 @@ public theorem lcCopyCsrItem_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
   sep_enter x with hix hmF hmO hpF hpO hqF hqO hw
   rcases x with ⟨xss, R, i, yss, mF, mO⟩
   dsimp only at *
-  set X := xss.getD i [] with hX
+  wr_set X := xss.getD i [] with hX
   have hXi : X = xss[i] := List.getD_eq_getElem _ _ hix
   have hsl := glue_flatten_slice xss hix R
   rw [← hXi] at hsl
@@ -152,11 +152,11 @@ public theorem lcCopyCsrItem_meets {w : ℕ} {p : Program} {fn copyOff : ℕ}
     intro j hj; simp only [csrListOffs, List.getElem_ofFn]
   have hoL : (csrListOffs xss).length = xss.length + 1 := by simp [csrListOffs]
   sep_step
-  have hlo' : lo = (xss.take i).flatten.length := hlo.trans (hoffs i (by omega))
+  have hlo' : lo = (xss.take i).flatten.length := hlo.trans (hoffs i (by wr_omega))
   subst hlo'
   sep_step
   have hhi' : hi = (xss.take i).flatten.length + X.length :=
-    (hhi.trans (hoffs (i + 1) (by omega))).trans hsuccL
+    (hhi.trans (hoffs (i + 1) (by wr_omega))).trans hsuccL
   subst hhi'
   have hOPL := lcOffsPref_length yss
   sep_step
@@ -211,7 +211,7 @@ theorem lcOuterPref_length_le (cells : List Cell) (shrunk : List ℕ) (M : Map) 
   | zero => simp [lcOuterPref]
   | succ k ih =>
     rw [lcOuterPref_succ]
-    cases lcOuterCell cells shrunk M side k <;> simp <;> omega
+    cases lcOuterCell cells shrunk M side k <;> simp <;> wr_omega
 
 /-- The outer cells have no more items than the cells they come from. -/
 theorem lcOuterPref_flat_le (cells : List Cell) (shrunk : List ℕ) (M : Map) (side : List ℕ)
@@ -223,22 +223,22 @@ theorem lcOuterPref_flat_le (cells : List Cell) (shrunk : List ℕ) (M : Map) (s
   induction k with
   | zero => simp [lcOuterPref]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < cells.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < cells.length := by wr_omega
     have hsucc : ((cells.map f).take (k + 1)).flatten.length =
         ((cells.map f).take k).flatten.length + (f cells[k]).length := by
       rw [glueFlat_take_succ (cells.map f) (by simpa using hk'), List.length_append,
         List.getElem_map]
     rw [lcOuterPref_succ, hsucc]
     cases hc : lcOuterCell cells shrunk M side k with
-    | none => simp only [Option.toList_none, List.append_nil]; omega
+    | none => simp only [Option.toList_none, List.append_nil]; wr_omega
     | some c =>
       have hfc := hf k c hc
       rw [List.getD_eq_getElem _ _ hk'] at hfc
       simp only [Option.toList_some, List.map_append, List.map_cons, List.map_nil,
         List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
         List.length_append, hfc]
-      omega
+      wr_omega
 
 private theorem idxOf_map_val {n : ℕ} (l : List (Fin n)) (a : Fin n) :
     (l.map Fin.val).idxOf a.1 = l.idxOf a := by
@@ -385,10 +385,10 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
   rcases x with ⟨cells, shrunk, M, side, cap⟩
   dsimp only at *
   dsimp only [lcFilterOuterCellsCost]
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   have hotL : (oldToNewTable M side).length = M.F := oldToNewPrefix_length M side M.F
   have hO0 : lcOuterPref cells shrunk M side 0 = [] := rfl
   sep_apply (show Assn.free qFace nc = Assn.list qFace
@@ -455,9 +455,9 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
       Assn.list qEO (lcOffsPref (O.map Cell.edges) ++
         List.replicate (nc + 1 - (O.map Cell.edges).length) 0)]⟩)
     with ⟨sf0, sd0, f0, np0, nv0, ne0⟩
-  · have hi : i < cells.length := by omega
-    set O := lcOuterPref cells shrunk M side i with hOdef
-    have hsfF : shrunk[i]'(by omega) < M.F := hshF _ (List.getElem_mem _)
+  · have hi : i < cells.length := by wr_omega
+    wr_set O := lcOuterPref cells shrunk M side i with hOdef
+    have hsfF : shrunk[i]'(by wr_omega) < M.F := hshF _ (List.getElem_mem _)
     have hOL : O.length ≤ i := lcOuterPref_length_le cells shrunk M side i
     have hOp : (O.map Cell.ports).flatten.length ≤ (ps.take i).flatten.length :=
       lcOuterPref_flat_le cells shrunk M side Cell.ports
@@ -470,24 +470,24 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
         (fun _ _ h => (lcOuterCell_lists h).2.2) i hinv
     have hpS : ((ps.take (i + 1)).flatten).length =
         (ps.take i).flatten.length + cells[i].ports.length := by
-      rw [glueFlat_take_succ ps (by simp [ps]; omega), List.length_append]; simp [ps]
+      rw [glueFlat_take_succ ps (by simp [ps]; wr_omega), List.length_append]; simp [ps]
     have hvS : ((vs.take (i + 1)).flatten).length =
         (vs.take i).flatten.length + cells[i].verts.length := by
-      rw [glueFlat_take_succ vs (by simp [vs]; omega), List.length_append]; simp [vs]
+      rw [glueFlat_take_succ vs (by simp [vs]; wr_omega), List.length_append]; simp [vs]
     have heS : ((es.take (i + 1)).flatten).length =
         (es.take i).flatten.length + cells[i].edges.length := by
-      rw [glueFlat_take_succ es (by simp [es]; omega), List.length_append]; simp [es]
+      rw [glueFlat_take_succ es (by simp [es]; wr_omega), List.length_append]; simp [es]
     have hpL := glueFlat_take_length_le ps (i + 1)
     have hvL := glueFlat_take_length_le vs (i + 1)
     have heL := glueFlat_take_length_le es (i + 1)
-    have hgs : shrunk.getD i 0 = shrunk[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+    have hgs : shrunk.getD i 0 = shrunk[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hgc : cells.getD i emptyCell = cells[i] := List.getD_eq_getElem _ _ hi
     have hpi : ps.getD i [] = cells[i].ports := by
-      rw [List.getD_eq_getElem _ _ (by simp [ps]; omega)]; simp [ps]
+      rw [List.getD_eq_getElem _ _ (by simp [ps]; wr_omega)]; simp [ps]
     have hvi : vs.getD i [] = cells[i].verts := by
-      rw [List.getD_eq_getElem _ _ (by simp [vs]; omega)]; simp [vs]
+      rw [List.getD_eq_getElem _ _ (by simp [vs]; wr_omega)]; simp [vs]
     have hei : es.getD i [] = cells[i].edges := by
-      rw [List.getD_eq_getElem _ _ (by simp [es]; omega)]; simp [es]
+      rw [List.getD_eq_getElem _ _ (by simp [es]; wr_omega)]; simp [es]
     have hpS' : ((ps.take (i + 1)).flatten).length =
         (ps.take i).flatten.length + (ps.getD i []).length := by rw [hpi]; exact hpS
     have hvS' : ((vs.take (i + 1)).flatten).length =
@@ -498,8 +498,8 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
     sep_step
     sep_step
     · have hside1 : side.getD (shrunk.getD i 0) 0 = 1 := by
-        rw [hgs, List.getD_eq_getElem _ _ (by omega)]; omega
-      set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
+        rw [hgs, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+      wr_set c' : Cell := ⟨cells[i].ports, cells[i].verts, cells[i].edges,
         ((keptFlagsBySide M side).map Fin.val).idxOf shrunk[i]⟩ with hc'
       have hsome : lcOuterCell cells shrunk M side i = some c' := by
         unfold lcOuterCell; rw [hside1]; simp only [hgc, hgs]; rfl
@@ -520,20 +520,20 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
       have hTe : ((lcOuterPref cells shrunk M side (i + 1)).map Cell.edges).flatten.length =
           (O.map Cell.edges).flatten.length + (es.getD i []).length := by rw [hBe]; simp
       have hpk : (ps.getD i []).length ≤ cap - (O.map Cell.ports).flatten.length := by
-        rw [hpi]; omega
+        rw [hpi]; wr_omega
       have hvk : (vs.getD i []).length ≤ cap - (O.map Cell.verts).flatten.length := by
-        rw [hvi]; omega
+        rw [hvi]; wr_omega
       have hek : (es.getD i []).length ≤ cap - (O.map Cell.edges).flatten.length := by
-        rw [hei]; omega
+        rw [hei]; wr_omega
       have hpsL : ps.length = nc := by simp [ps, nc]
       have hvsL : vs.length = nc := by simp [vs, nc]
       have hesL : es.length = nc := by simp [es, nc]
       sep_step
       have hf' : f = ((keptFlagsBySide M side).map Fin.val).idxOf shrunk[i] := by
         rw [hf, ← lcOtn_eq M side hsfF (by rw [← hgs]; exact hside1),
-          List.getD_eq_getElem _ _ (by omega)]
+          List.getD_eq_getElem _ _ (by wr_omega)]
       sep_step
-      rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by omega)
+      rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map Cell.face) _ (by wr_omega)
         (by simp)]
       sep_step from (⟨ps, List.replicate (cap - ps.flatten.length) 0, i, O.map Cell.ports,
         cap - (O.map Cell.ports).flatten.length, nc + 1 - (O.map Cell.ports).length⟩ :
@@ -542,7 +542,7 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
       have hnp' : np = c'.ports.length := by rw [hnp, hpi]
       sep_step
       rw [glue_set_after (m := nc - O.length) (o := O.length) (O.map fun c => c.ports.length) _
-        (by omega) (by simp)]
+        (by wr_omega) (by simp)]
       sep_step
       sep_step from (⟨vs, List.replicate (cap - vs.flatten.length) 0, i, O.map Cell.verts,
         cap - (O.map Cell.verts).flatten.length, nc + 1 - (O.map Cell.verts).length⟩ :
@@ -559,36 +559,36 @@ public theorem lcFilterOuterCells_meets {w : ℕ} {p : Program} {fn copyCsr : �
       sep_step
       sep_step
     · have hne : (side.getD (shrunk.getD i 0) 0 == 1) = false := by
-        rw [hgs, List.getD_eq_getElem _ _ (by omega), ← hsd]; simpa using hcond
+        rw [hgs, List.getD_eq_getElem _ _ (by wr_omega), ← hsd]; simpa using hcond
       have hnone : lcOuterCell cells shrunk M side i = none := by
         unfold lcOuterCell; rw [hne]; rfl
       have hstay : lcOuterPref cells shrunk M side (i + 1) = O := by
         rw [lcOuterPref_succ, hnone, Option.toList_none, List.append_nil]
       rw [← hstay]
       sep_step
-  · set O := lcOuterPref cells shrunk M side nc with hOdef
+  · wr_set O := lcOuterPref cells shrunk M side nc with hOdef
     have hOL : O.length ≤ nc := lcOuterPref_length_le cells shrunk M side nc
     have e1 : nc + 1 - (O.map Cell.ports).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e2 : nc + 1 - (O.map Cell.verts).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have e3 : nc + 1 - (O.map Cell.edges).length - 1 = nc - O.length := by
-      simp only [List.length_map]; omega
+      simp only [List.length_map]; wr_omega
     have hl1 := lcOffsPref_length (O.map Cell.ports)
     have hl2 := lcOffsPref_length (O.map Cell.verts)
     have hl3 := lcOffsPref_length (O.map Cell.edges)
     simp only [List.length_map] at hl1 hl2 hl3
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.ports).length) (o := O.length)
-      (lcOffsPref (O.map Cell.ports)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.ports)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e1]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.verts).length) (o := O.length)
-      (lcOffsPref (O.map Cell.verts)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.verts)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e2]
     sep_step
     rw [glue_set_after (m := nc + 1 - (O.map Cell.edges).length) (o := O.length)
-      (lcOffsPref (O.map Cell.edges)) _ (by simp; omega) (by simp [lcOffsPref_length]),
+      (lcOffsPref (O.map Cell.edges)) _ (by simp; wr_omega) (by simp [lcOffsPref_length]),
       ← csrListOffs_eq_lcOffsPref, e3]
     have hfull : O = cropOuterCellsDet cells shrunk M side := lcOuterPref_full cells shrunk M side
     have ht1 := glueFlat_take_length_le ps nc

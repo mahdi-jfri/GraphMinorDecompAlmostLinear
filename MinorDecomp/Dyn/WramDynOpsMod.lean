@@ -53,15 +53,15 @@ private theorem tdInitEmptyStats_meets_cap {ws : ℕ} {prog : Program} {f : ℕ}
   rcases hL5' with ⟨hL7, hL8, cL7, cL8, hdisj6, -, -, hL7', -⟩
   rcases hL7' with ⟨hL9, hL10, cL9, cL10, hdisj7, -, -, hpure, -⟩
   have hm_le : max n 1 ≤ cap := (Assn.pure_apply.mp hpure).1.2.1
-  have hm_nat : 150 * max n 1 + 40 ≤ 190 * (cap + 1) := by omega
+  have hm_nat : 150 * max n 1 + 40 ≤ 190 * (cap + 1) := by wr_omega
   have hm_int : ((150 * max n 1 + 40 : ℕ) : ℤ) ≤ ((190 * (cap + 1) : ℕ) : ℤ) :=
     Nat.cast_le.mpr hm_nat
   have hdiff_nn : (0 : ℤ) ≤ ((190 * (cap + 1) : ℕ) : ℤ) - ((150 * max n 1 + 40 : ℕ) : ℤ) := by
-    omega
+    wr_omega
   refine ⟨h1.union Heap.empty, Heap.empty,
     c1 + ((150 * max n 1 + 40 : ℕ) : ℤ),
     ((190 * (cap + 1) : ℕ) : ℤ) - ((150 * max n 1 + 40 : ℕ) : ℤ),
-    Heap.disjoint_empty_right _, by simp, by omega, ?_, hdiff_nn⟩
+    Heap.disjoint_empty_right _, by simp, by wr_omega, ?_, hdiff_nn⟩
   exact ⟨h1, Heap.empty, c1, ((150 * max n 1 + 40 : ℕ) : ℤ), Heap.disjoint_empty_right _, rfl, rfl,
     hrest_orig, ⟨rfl, rfl⟩⟩
 
@@ -104,15 +104,15 @@ theorem dynOpsMod_init_meets :
       ((dtaPowSpec w).withCost fun (_, e) _ => 40 * (e + 1)) :=
     (dtaPow_meets (hdta "dtaPow" (fun _ => dtaPow)
       (by simp [dtaCompileCoreMod, dtaCompileMod]))).withCost_mono
-      fun (_, e) _ => by dsimp only; omega
+      fun (_, e) _ => by dsimp only; wr_omega
   have hlog : Meets w prog (idx "dynLog2")
       ((dynLog2Spec w).withCost fun x _ => 35 * (Nat.log 2 x + 1)) :=
     (dynLog2_meets (hih "dynLog2" (fun _ => dynLog2) (by simp [dynInitHelperMod]))).withCost_mono
-      fun x _ => by omega
+      fun x _ => by wr_omega
   have hseq : Meets w prog (idx "dynFindSeqLen")
       ((dynFindSeqLenSpec w).withCost fun (c, N) _ => 60 * (heightSeqLen c N + 1)) :=
     (dynFindSeqLen_meets (hih "dynFindSeqLen" (fun _ => dynFindSeqLen)
-      (by simp [dynInitHelperMod]))).withCost_mono fun (c, N) _ => by dsimp only; omega
+      (by simp [dynInitHelperMod]))).withCost_mono fun (c, N) _ => by dsimp only; wr_omega
   have hpot : Meets w prog (idx "dynComputePotConst")
       ((dynComputePotConstSpec w).withCost fun (M, k, cCl) _ =>
         80 * (leanDynWidth k + k + Nat.log 2 (M * (leanDynWidth k + 3 + 2 * cCl)) +
@@ -120,7 +120,7 @@ theorem dynOpsMod_init_meets :
     (dynComputePotConst_meets
       (hih "dynComputePotConst" (fun i => dynComputePotConst (i "dtaPow") (i "dynLog2"))
         (by simp [dynInitHelperMod])) hpow hlog).withCost_mono fun (M, k, cCl) _ => by
-      dsimp only; omega
+      dsimp only; wr_omega
   have hsh := dynComputeShrinkScr_meets (ws := w)
     (hih "dynComputeShrinkScr" (fun _ => dynComputeShrinkScr) (by simp [dynInitHelperMod]))
   have hrd := dynOpsMod_sub_placed hpl refineDriverMod (by simp [dynOpsModules])
@@ -160,7 +160,7 @@ theorem dynOpsMod_init_meets :
   have htree : Meets w prog (idx "tdInitEmptyTree")
       ((tdInitEmptyTreeSpec w).withCost fun (n, cap, B) _ => 120 * (cap * B + n + 1)) :=
     (tdInitEmptyTree_meets (htd "tdInitEmptyTree" (fun _ => tdInitEmptyTree)
-      (by simp [dynTDMod]))).withCost_mono fun (n, cap, B) _ => by dsimp only; omega
+      (by simp [dynTDMod]))).withCost_mono fun (n, cap, B) _ => by dsimp only; wr_omega
   have hstats := tdInitEmptyStats_meets_cap (ws := w)
     (htd "tdInitEmptyStats" (fun _ => tdInitEmptyStats) (by simp [dynTDMod]))
   have hfree := dynInitFreeStack_meets (ws := w)
@@ -185,7 +185,7 @@ theorem dynOpsMod_init_meets :
     (hih "dynInit" (fun i => dynInit (i evalName) (i "compileWitnessDTA")
       (i "dynInitWriteHdr") (i "dynInitFinalize")) (by simp [dynInitHelperMod]))
     hevalM hcomp hwhdr hfin
-  exact hinit.withCost_mono fun d _ => by omega
+  exact hinit.withCost_mono fun d _ => by wr_omega
 
 end InitMeets
 
@@ -264,7 +264,7 @@ theorem dynOpsMod_flipColor_meets :
   have hoe := dynOpsMod_sub_placed hpl (dynOpsEntryMod leanName) (by simp [dynOpsModules])
   have hflip : Meets w prog (idx "tdFlipVertexColor")
       ((tdFlipVertexColorSpec w).withCost fun _ _ => 30 * 1) :=
-    (tdFlipVertexColor_meets_unif (ws := w) htd).withCost_mono fun _ _ => by omega
+    (tdFlipVertexColor_meets_unif (ws := w) htd).withCost_mono fun _ _ => by wr_omega
   have hpath := tdPathToRootH_meets_unif (ws := w)
     (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by simp [dynOpsEntryMod]))
   have hwit : ∀ (s : ColoredGraph numColors),
@@ -334,19 +334,19 @@ theorem dynOpsMod_addEdgeFast_meets :
   have hidx : Meets w prog (idx "clIdxOf")
       ((clIdxOfSpec w).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
     (clIdxOf_meets (hclC "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
-      fun (xs, _) _ => by dsimp only; omega
+      fun (xs, _) _ => by dsimp only; wr_omega
   have hchk : Meets w prog (idx "dynCheckSharedBagH")
       ((dynCheckSharedBagHSpec w).withCost fun d _ => 130 * (d.B + 1)) :=
     (dynCheckSharedBagH_meets (Tidx := fun l => 30 * (l + 1))
       (hoe "dynCheckSharedBagH" (fun i => dynCheckSharedBagH (i "clIdxOf"))
         (by simp [dynOpsEntryMod]))
-      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by omega))).withCost_mono fun d _ => by omega
+      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by wr_omega
   have hplc : Meets w prog (idx "tdPlaceEdgeH")
       ((tdPlaceEdgeHSpec w).withCost fun d _ => 180 * (d.B + 1)) :=
     (tdPlaceEdgeH_meets (Tidx := fun l => 30 * (l + 1))
       (hst "tdPlaceEdgeH" (fun i => tdPlaceEdgeH (i "clIdxOf"))
         (by simp [strengthenDriverMod]))
-      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by omega))).withCost_mono fun d _ => by omega
+      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by wr_omega
   have hpath := tdPathToRootH_meets_unif (ws := w)
     (hoe "tdPathToRootH" (fun _ => tdPathToRootH) (by simp [dynOpsEntryMod]))
   have hcl := clRebuildBottomUp_meets_unif (ws := w) ha ht hclC hclT hclA hclW hpd hpr

@@ -42,28 +42,28 @@ theorem tableLookupCost_mono {a : ℕ} {R₁ R₂ : ConcreteRow} {entries : List
     tableLookupCost a R₁ entries ≤ tableLookupCost a R₂ entries := by
   unfold tableLookupCost tableLookupMaxPer
   dsimp only
-  set n1 := entries.foldl (fun acc e => max acc e.1.graph.n) R₁.graph.n
-  set n2 := entries.foldl (fun acc e => max acc e.1.graph.n) R₂.graph.n
-  set m1 := entries.foldl (fun acc e => max acc e.1.graph.m) R₁.graph.m
-  set m2 := entries.foldl (fun acc e => max acc e.1.graph.m) R₂.graph.m
+  wr_set n1 := entries.foldl (fun acc e => max acc e.1.graph.n) R₁.graph.n
+  wr_set n2 := entries.foldl (fun acc e => max acc e.1.graph.n) R₂.graph.n
+  wr_set m1 := entries.foldl (fun acc e => max acc e.1.graph.m) R₁.graph.m
+  wr_set m2 := entries.foldl (fun acc e => max acc e.1.graph.m) R₂.graph.m
   have hn12 : n1 ≤ n2 := foldl_max_mono (fun e : ConcreteRow × RowWitness => e.1.graph.n) entries hn
   have hm12 : m1 ≤ m2 := foldl_max_mono (fun e : ConcreteRow × RowWitness => e.1.graph.m) entries hm
   have hsq : n1 * n1 ≤ n2 * n2 := Nat.mul_le_mul hn12 hn12
   have hpow : R₁.graph.n ^ R₁.graph.n ≤ R₂.graph.n ^ R₂.graph.n := by
     rcases Nat.eq_zero_or_pos R₂.graph.n with h0 | hpos
-    · have : R₁.graph.n = 0 := by omega
+    · have : R₁.graph.n = 0 := by wr_omega
       rw [this, h0]
     · exact le_trans (Nat.pow_le_pow_left hn _) (Nat.pow_le_pow_right hpos hn)
   have hisop : isRowIsoPermCost a R₁.graph.n ≤ isRowIsoPermCost a R₂.graph.n := by
-    unfold isRowIsoPermCost; have := Nat.mul_le_mul hn hn; omega
-  have hod : gfOdomNextCost R₁.graph.n ≤ gfOdomNextCost R₂.graph.n := by unfold gfOdomNextCost; omega
+    unfold isRowIsoPermCost; have := Nat.mul_le_mul hn hn; wr_omega
+  have hod : gfOdomNextCost R₁.graph.n ≤ gfOdomNextCost R₂.graph.n := by unfold gfOdomNextCost; wr_omega
   have hpowM : R₁.graph.n ^ R₁.graph.n * (isRowIsoPermCost a R₁.graph.n + gfOdomNextCost R₁.graph.n + 50) ≤
       R₂.graph.n ^ R₂.graph.n * (isRowIsoPermCost a R₂.graph.n + gfOdomNextCost R₂.graph.n + 50) :=
-    Nat.mul_le_mul hpow (by omega)
-  have hsk : rmSkipEncListsCost n1 ≤ rmSkipEncListsCost n2 := by unfold rmSkipEncListsCost; omega
-  have hix : indexEncListsCost R₁.graph.n ≤ indexEncListsCost R₂.graph.n := by unfold indexEncListsCost; omega
+    Nat.mul_le_mul hpow (by wr_omega)
+  have hsk : rmSkipEncListsCost n1 ≤ rmSkipEncListsCost n2 := by unfold rmSkipEncListsCost; wr_omega
+  have hix : indexEncListsCost R₁.graph.n ≤ indexEncListsCost R₂.graph.n := by unfold indexEncListsCost; wr_omega
   have hrmM : R₁.graph.m * (80 * m1 + 90) ≤ R₂.graph.m * (80 * m2 + 90) :=
-    Nat.mul_le_mul hm (by omega)
+    Nat.mul_le_mul hm (by wr_omega)
   have hper :
       (20 * (n1 * n1) + 80 * m1 + 100) * 2 +
       (20 * a + 50 * (n1 + a + 2) + 60 * n1 + 100) * 2 +
@@ -87,7 +87,7 @@ theorem tableLookupCost_mono {a : ℕ} {R₁ R₂ : ConcreteRow} {entries : List
     generalize indexEncListsCost R₂.graph.n = ix2 at hix ⊢
     generalize R₁.graph.m * (80 * m1 + 90) = rm1 at hrmM ⊢
     generalize R₂.graph.m * (80 * m2 + 90) = rm2 at hrmM ⊢
-    omega
+    wr_omega
   exact Nat.add_le_add_right (Nat.mul_le_mul_left entries.length hper) 200
 
 /-- Per-used-piece cost bound independent of `R_i`, strictly linear in `trLen + jnLen + (gl.tblFn i).length`
@@ -110,7 +110,7 @@ private lemma localRow_m_le_sq {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a) :
     exact Finset.mem_image.mpr ⟨e, Finset.mem_product.mpr ⟨Finset.mem_range.mpr hlt.1, Finset.mem_range.mpr hlt.2⟩, rfl⟩
   have hc := le_trans (Finset.card_le_card hsub) Finset.card_image_le
   simp only [Finset.card_product, Finset.card_range] at hc
-  change R.graph.edges.length ≤ _; omega
+  change R.graph.edges.length ≤ _; wr_omega
 
 theorem liftOnePiece_cost_le {gl : GlueLayout} {i trLen jnLen : ℕ} {R_i : ConcreteRow}
     (hRN : R_i.graph.n ≤ gl.maxRepN) (hRM : R_i.graph.m ≤ gl.maxRepN * gl.maxRepN) :
@@ -123,17 +123,17 @@ theorem liftOnePiece_cost_le {gl : GlueLayout} {i trLen jnLen : ℕ} {R_i : Conc
     split_ifs with hi
     · have hmn : (maxLocalRow gl.maxRepN).graph.n = gl.maxRepN := rfl
       have hmm : (maxLocalRow gl.maxRepN).graph.m = gl.maxRepN * gl.maxRepN := by simp [maxLocalRow, Graph.m]
-      exact Nat.add_le_add_right (tableLookupCost_mono (by omega) (by omega)) 120
+      exact Nat.add_le_add_right (tableLookupCost_mono (by wr_omega) (by wr_omega)) 120
     · exact le_rfl
   have hbt : liftOnePieceP2BrTrCost R_i.graph.n (gl.tblFn i).length ≤
       liftOnePieceP2BrTrCost gl.maxRepN (gl.tblFn i).length := by
-    unfold liftOnePieceP2BrTrCost rmSkipEncListsCost; omega
+    unfold liftOnePieceP2BrTrCost rmSkipEncListsCost; wr_omega
   have hjn : liftOnePieceP2JoinsCost jnLen R_i.graph.m ≤
       liftOnePieceP2JoinsCost jnLen (gl.maxRepN * gl.maxRepN) := by
     unfold liftOnePieceP2JoinsCost applyLocalJoinsCost findEdgeIdxCost
-    have := Nat.mul_le_mul_left jnLen (show 50 * R_i.graph.m + 40 + 70 ≤ 50 * (gl.maxRepN * gl.maxRepN) + 40 + 70 by omega)
-    omega
-  omega
+    have := Nat.mul_le_mul_left jnLen (show 50 * R_i.graph.m + 40 + 70 ≤ 50 * (gl.maxRepN * gl.maxRepN) + 40 + 70 by wr_omega)
+    wr_omega
+  wr_omega
 
 private lemma p1_repack_all {maxA maxRepN trCap jnCap p1Buf : ℕ}
     {jnPairs : List (ℕ × ℕ)} {partOf partBr : List ℕ} {R_i : ConcreteRow}
@@ -158,14 +158,14 @@ private lemma p1_repack_all {maxA maxRepN trCap jnCap p1Buf : ℕ}
     Assn.block p1Buf (pieceP1BufSize maxA maxRepN trCap jnCap) := by
   dsimp only
   have hfm : (jnPairs.flatMap fun e => [e.1, e.2]).length = 2 * jnPairs.length := by
-    induction jnPairs with | nil => simp | cons _ t ih => simp; omega
+    induction jnPairs with | nil => simp | cons _ t ih => simp; wr_omega
   have h1 : Assn.list (p1Buf + maxRepN + 2 * trCap) (jnPairs.flatMap fun e => [e.1, e.2]) *
       Assn.block (p1Buf + maxRepN + 2 * trCap + 2 * jnPairs.length) (2 * jnCap - 2 * jnPairs.length) ≤
       Assn.block (p1Buf + maxRepN + 2 * trCap) (2 * jnCap) := by
     calc _ ≤ Assn.block (p1Buf + maxRepN + 2 * trCap) (2 * jnPairs.length) *
               Assn.block (p1Buf + maxRepN + 2 * trCap + 2 * jnPairs.length) (2 * jnCap - 2 * jnPairs.length) :=
           Assn.mul_le_mul_of_le (Assn.list_le_block hfm) le_rfl
-      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by omega)]
+      _ = _ := by rw [← Assn.block_add, Nat.add_sub_cancel' (by wr_omega)]
   have h2 : Assn.list (p1Buf + maxRepN + 2 * trCap + 2 * jnCap) partOf *
       Assn.block (p1Buf + maxRepN + 2 * trCap + 2 * jnCap + partOf.length) (maxRepN - partOf.length) ≤
       Assn.block (p1Buf + maxRepN + 2 * trCap + 2 * jnCap) maxRepN := by
@@ -430,9 +430,9 @@ private lemma liftOnePiece_build_post {gl : GlueLayout} {X_J : List ℕ} {R_J : 
       (applyTreesFold partBr (gl.origEFn i) W_i.branchTrees numParts ePairs0)
       lJoin1 := by
   let fi : Fin gl.c := ⟨i, hi⟩
-  set parts := partsOfPartOf (gl.CG.repPiece fi).n numParts partOf
+  wr_set parts := partsOfPartOf (gl.CG.repPiece fi).n numParts partOf
   have hparts_len : parts.length = numParts := by simp [parts, partsOfPartOf]
-  have hnp_le_Ri : numParts ≤ R_i.graph.n := by have := hLoc.row_n; omega
+  have hnp_le_Ri : numParts ≤ R_i.graph.n := by have := hLoc.row_n; wr_omega
   have horigVFn_i : gl.origVFn i = (List.range (gl.CG.origPiece fi).n).map (gl.CG.origVert fi) := by
     simp [GlueLayout.origVFn, hi, fi]
   have horigEFn_i : gl.origEFn i = (List.range (gl.CG.origPiece fi).m).map (gl.CG.origEdge fi) := by
@@ -463,31 +463,31 @@ private lemma liftOnePiece_build_post {gl : GlueLayout} {X_J : List ℕ} {R_J : 
   have he_len_le : ((W_i.branchTrees.take numParts).map List.length).sum ≤ (gl.tblFn i).length := by
     have h1 : ((W_i.branchTrees.take numParts).map List.length).sum ≤ (W_i.branchTrees.map List.length).sum := by
       conv_rhs => rw [← List.take_append_drop numParts W_i.branchTrees, List.map_append, List.sum_append]
-      omega
+      wr_omega
     have h2 : (W_i.branchTrees.map List.length).sum ≤ (encLists W_i.branchTrees).length := by
       unfold encLists; rw [List.length_cons]
       have hfm : ∀ ls : List (List ℕ), (ls.map List.length).sum ≤ (ls.flatMap encList).length := fun ls => by
-        induction ls with | nil => simp | cons l t ih => simp [encList]; omega
-      have := hfm W_i.branchTrees; omega
-    have h3 : (encLists W_i.branchTrees).length ≤ W_i.encode.length := by simp [RowWitness.encode]; omega
-    omega
-  refine ⟨hi, parts, partBr, padPorts, R_i, W_i, hLoc, hWi, hb1, hb2, ?_, ?_, by omega, ?_, by omega,
-    fun j hj hnot => hlj1_out j (by omega) hnot, ?_⟩
+        induction ls with | nil => simp | cons l t ih => simp [encList]; wr_omega
+      have := hfm W_i.branchTrees; wr_omega
+    have h3 : (encLists W_i.branchTrees).length ≤ W_i.encode.length := by simp [RowWitness.encode]; wr_omega
+    wr_omega
+  refine ⟨hi, parts, partBr, padPorts, R_i, W_i, hLoc, hWi, hb1, hb2, ?_, ?_, by wr_omega, ?_, by wr_omega,
+    fun j hj hnot => hlj1_out j (by wr_omega) hnot, ?_⟩
   · intro p hp
     rcases hb3 p hp with h0 | ⟨idx, hidx, z, hz, rfl⟩
     · exact Or.inl h0
-    · exact Or.inr ⟨idx, by omega, z, hz, by rw [hov_eq idx (by rw [hWi.1]; omega) z hz]⟩
+    · exact Or.inr ⟨idx, by wr_omega, z, hz, by rw [hov_eq idx (by rw [hWi.1]; wr_omega) z hz]⟩
   · intro idx hidx z hz
-    have h1 := hb4 idx (by omega) z hz
-    rwa [hov_eq idx (by rw [hWi.1]; omega) z hz] at h1
+    have h1 := hb4 idx (by wr_omega) z hz
+    rwa [hov_eq idx (by rw [hWi.1]; wr_omega) z hz] at h1
   · intro p; rw [he2]
     constructor
     · rintro (h0 | ⟨idx, hidx, e, he, rfl⟩)
       · exact Or.inl h0
-      · exact Or.inr ⟨idx, by omega, e, he, by rw [hoe_eq idx (by rw [hWi.2.1]; omega) e he]⟩
+      · exact Or.inr ⟨idx, by wr_omega, e, he, by rw [hoe_eq idx (by rw [hWi.2.1]; wr_omega) e he]⟩
     · rintro (h0 | ⟨idx, hidx, e, he, rfl⟩)
       · exact Or.inl h0
-      · exact Or.inr ⟨idx, by omega, e, he, by rw [hoe_eq idx (by rw [hWi.2.1]; omega) e he]⟩
+      · exact Or.inr ⟨idx, by wr_omega, e, he, by rw [hoe_eq idx (by rw [hWi.2.1]; wr_omega) e he]⟩
   · intro j hsup
     have hj_mem : j.1 ∈ jnFn i := (hSc.jn_mem fi j.1).mpr ⟨j.2, hsup⟩
     obtain ⟨k, hk, hkj⟩ := List.getElem_of_mem hj_mem
@@ -499,13 +499,13 @@ private lemma liftOnePiece_build_post {gl : GlueLayout} {X_J : List ℕ} {R_J : 
       rw [horigEFn_i, List.getD_eq_getElem _ _ (by rw [List.length_map, List.length_range]; exact hlocE_lt),
           List.getElem_map, List.getElem_range]
     rw [hoe_j] at hlj_eq
-    set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i)
-    set lu := (jnPairs.getD k (0, 0)).1
-    set lv := (jnPairs.getD k (0, 0)).2
+    wr_set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn i)
+    wr_set lu := (jnPairs.getD k (0, 0)).1
+    wr_set lv := (jnPairs.getD k (0, 0)).2
     have hjn_len : jnPairs.length = (jnFn i).length := by simp [jnPairs, localJoinEdgePairsOf]
     have hjn_get : jnPairs.getD k (0, 0) =
         (gl.eLocU.getD (W_J.joinEdges.getD j.1 0) 0, gl.eLocV.getD (W_J.joinEdges.getD j.1 0) 0) := by
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [jnPairs, localJoinEdgePairsOf, List.getElem_map, ← List.getD_eq_getElem _ 0 hk, hjk]
     have hlu_eq : lu = gl.eLocU.getD (W_J.joinEdges.getD j.1 0) 0 := by dsimp only [lu]; rw [hjn_get]
     have hlv_eq : lv = gl.eLocV.getD (W_J.joinEdges.getD j.1 0) 0 := by dsimp only [lv]; rw [hjn_get]
@@ -538,9 +538,9 @@ private lemma liftOnePiece_build_post {gl : GlueLayout} {X_J : List ℕ} {R_J : 
         right; exact ⟨h1 ▸ hSc.gBrOf_in _ he_lt_RJ.2 y (List.mem_toFinset.mp hy),
                       h2 ▸ hSc.gBrOf_in _ he_lt_RJ.1 x (List.mem_toFinset.mp hx)⟩
     have hgu_lt : (localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD i 0) (gl.CG.repPiece fi).n).getD lu R_J.graph.n < R_J.graph.n := by
-      rw [hbr_loc_eq lu hlu_lt]; rcases hgu_gv with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+      rw [hbr_loc_eq lu hlu_lt]; rcases hgu_gv with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
     have hgv_lt : (localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD i 0) (gl.CG.repPiece fi).n).getD lv R_J.graph.n < R_J.graph.n := by
-      rw [hbr_loc_eq lv hlv_lt]; rcases hgu_gv with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+      rw [hbr_loc_eq lv hlv_lt]; rcases hgu_gv with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
     have hpo_def : ∀ w < (gl.CG.repPiece fi).n, partOf.getD w (gl.CG.repPiece fi).n = partOf.getD w 0 := fun w hw => by
       have hw' : w < partOf.length := by rw [hpo_len]; exact hw
       rw [List.getD_eq_getElem _ _ hw', List.getD_eq_getElem _ _ hw']
@@ -555,8 +555,8 @@ private lemma liftOnePiece_build_post {gl : GlueLayout} {X_J : List ℕ} {R_J : 
     have hRi_e : R_i.graph.edge ⟨locJ, hlocJ_lt⟩ = R_i.graph.edges.getD locJ (0, 0) :=
       (List.getD_eq_getElem _ (0, 0) hlocJ_lt).symm
     refine ⟨⟨locJ, hlocJ_lt⟩, hlj_eq, ?_, ?_, ?_⟩
-    · rw [hRi_e]; rcases heR_match with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
-    · rw [hRi_e]; rcases heR_match with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+    · rw [hRi_e]; rcases heR_match with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
+    · rw [hRi_e]; rcases heR_match with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
     · rw [hRi_e]
       rcases heR_match with ⟨he1, he2⟩ | ⟨he1, he2⟩
       · rw [he1, he2, hpb1, hpb2]; exact hgu_gv
@@ -568,9 +568,9 @@ private lemma localRow_n_le_maxRepN_ex {gl : GlueLayout} {fi : Fin gl.c} {rN_J n
     (hEx : LocalRowExtraction (gl.CG.ports fi).length (gl.CG.repPiece fi).n rN_J
       brOfLoc trEdges jnEdges numParts partOf partBr padPorts R_i) :
     R_i.graph.n ≤ gl.maxRepN := by
-  set n_i := (gl.CG.repPiece fi).n
-  set S1 := (Finset.range n_i).filter fun w => partOf.getD w n_i < numParts
-  set S2 := (Finset.range n_i).filter fun w => partOf.getD w n_i = n_i
+  wr_set n_i := (gl.CG.repPiece fi).n
+  wr_set S1 := (Finset.range n_i).filter fun w => partOf.getD w n_i < numParts
+  wr_set S2 := (Finset.range n_i).filter fun w => partOf.getD w n_i = n_i
   have h1 : numParts ≤ S1.card := by
     have hsub : Finset.range numParts ⊆ S1.image fun w => partOf.getD w n_i := by
       intro idx hidx
@@ -589,12 +589,12 @@ private lemma localRow_n_le_maxRepN_ex {gl : GlueLayout} {fi : Fin gl.c} {rN_J n
     rw [Finset.disjoint_left]; intro w hw1 hw2
     have hlt := (Finset.mem_filter.mp hw1).2
     have heq := (Finset.mem_filter.mp hw2).2
-    have := hEx.numParts_le; omega
+    have := hEx.numParts_le; wr_omega
   have hle_ni : S1.card + S2.card ≤ n_i := by
     rw [← Finset.card_union_of_disjoint hdisj]
     have hsub : S1 ∪ S2 ⊆ Finset.range n_i := Finset.union_subset (Finset.filter_subset _ _) (Finset.filter_subset _ _)
     simpa using Finset.card_le_card hsub
-  have := hEx.row_n; have := gl.maxRepN_ge fi; omega
+  have := hEx.row_n; have := gl.maxRepN_ge fi; wr_omega
 
 private lemma pieceP1_jnK_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : ConcreteRow} {W_J : RowWitness}
     {gBrOf : List ℕ} {trFn jnFn : ℕ → List ℕ} {fi : Fin gl.c} {numParts : ℕ}
@@ -618,16 +618,16 @@ private lemma pieceP1_jnK_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : Concrete
         let eR := R_i.graph.edges.getD locJ (0, 0)
         (eR.1 = p1 ∧ eR.2 = p2) ∨ (eR.1 = p2 ∧ eR.2 = p1) := by
   intro k hk
-  set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn fi.1)
+  wr_set jnPairs := localJoinEdgePairsOf W_J.joinEdges gl.eLocU gl.eLocV (jnFn fi.1)
   have hjn_len : jnPairs.length = (jnFn fi.1).length := by simp [jnPairs, localJoinEdgePairsOf]
-  have hk' : k < jnPairs.length := by omega
+  have hk' : k < jnPairs.length := by wr_omega
   have hmem : jnPairs.getD k (0, 0) ∈ jnPairs := by rw [List.getD_eq_getElem _ _ hk']; exact List.getElem_mem hk'
   have hlt := (pieceP1_extRow_pre hWJ hSc fi).2.2 _ hmem
-  set lu := (jnPairs.getD k (0, 0)).1
-  set lv := (jnPairs.getD k (0, 0)).2
+  wr_set lu := (jnPairs.getD k (0, 0)).1
+  wr_set lv := (jnPairs.getD k (0, 0)).2
   have hj_mem : (jnFn fi.1).getD k 0 ∈ jnFn fi.1 := by rw [List.getD_eq_getElem _ _ hk]; exact List.getElem_mem hk
   obtain ⟨hj_lt, hsup⟩ := (hSc.jn_mem fi _).mp hj_mem
-  set j : Fin R_J.graph.m := ⟨(jnFn fi.1).getD k 0, hj_lt⟩
+  wr_set j : Fin R_J.graph.m := ⟨(jnFn fi.1).getD k 0, hj_lt⟩
   have hjn_get : jnPairs.getD k (0, 0) =
       (gl.eLocU.getD (W_J.joinEdges.getD j.1 0) 0, gl.eLocV.getD (W_J.joinEdges.getD j.1 0) 0) := by
     rw [List.getD_eq_getElem _ _ hk']
@@ -663,9 +663,9 @@ private lemma pieceP1_jnK_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : Concrete
       right; exact ⟨h1 ▸ hSc.gBrOf_in _ he_lt_RJ.2 y (List.mem_toFinset.mp hy),
                     h2 ▸ hSc.gBrOf_in _ he_lt_RJ.1 x (List.mem_toFinset.mp hx)⟩
   have hgu_lt : (localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD fi.1 0) (gl.CG.repPiece fi).n).getD lu R_J.graph.n < R_J.graph.n := by
-    rw [hbr_loc_eq lu hlu_lt]; rcases hgu_gv with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+    rw [hbr_loc_eq lu hlu_lt]; rcases hgu_gv with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
   have hgv_lt : (localBrOfList (gl.CG.ports fi) gBrOf (gl.repPrivOff.getD fi.1 0) (gl.CG.repPiece fi).n).getD lv R_J.graph.n < R_J.graph.n := by
-    rw [hbr_loc_eq lv hlv_lt]; rcases hgu_gv with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+    rw [hbr_loc_eq lv hlv_lt]; rcases hgu_gv with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
   have hpo_def : ∀ w < (gl.CG.repPiece fi).n, partOf.getD w (gl.CG.repPiece fi).n = partOf.getD w 0 := fun w hw => by
     have hw' : w < partOf.length := by rw [hEx.partOf_len]; exact hw
     rw [List.getD_eq_getElem _ _ hw', List.getD_eq_getElem _ _ hw']
@@ -675,7 +675,7 @@ private lemma pieceP1_jnK_pre {gl : GlueLayout} {X_J : List ℕ} {R_J : Concrete
   have hpb2 := hEx.partOf_branch lv hlv_lt hp2_lt_n
   have hne_n : partOf.getD lu (gl.CG.repPiece fi).n ≠ partOf.getD lv (gl.CG.repPiece fi).n := fun hEq => by
     rw [hEq] at hpb1; rw [hbr_loc_eq lu hlu_lt] at hpb1; rw [hbr_loc_eq lv hlv_lt] at hpb2
-    rcases hgu_gv with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+    rcases hgu_gv with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> wr_omega
   have hadj := hEx.row_edge_complete (jnPairs.getD k (0, 0)) hmem hp1_lt_n hp2_lt_n hne_n
   obtain ⟨e, he_mem, hmatch⟩ := hadj.2
   obtain ⟨locJ, hlocJ_lt, hlocJ_eq⟩ := List.getElem_of_mem he_mem
@@ -707,13 +707,13 @@ theorem liftOnePiece_meets {w : ℕ} {prog : Program} {f p1P p2P : ℕ}
   let fi : Fin gl.c := ⟨i, hi⟩
   have hnnW : gl.maxRepN * gl.maxRepN + 4 < 2 ^ w := by
     have h2 : 2 * gl.maxRepN * gl.maxRepN = 2 * (gl.maxRepN * gl.maxRepN) := by ring
-    omega
+    wr_omega
   have hmaxRepNW : gl.maxRepN + 2 < 2 ^ w := by
-    have := Nat.le_mul_self gl.maxRepN; omega
-  have hmaxAW : gl.maxA + 2 < 2 ^ w := by have := gl.maxA_le_maxRepN; omega
+    have := Nat.le_mul_self gl.maxRepN; wr_omega
+  have hmaxAW : gl.maxA + 2 < 2 ^ w := by have := gl.maxA_le_maxRepN; wr_omega
   have hp1W_exp : p1Buf + (gl.maxRepN + 2 * trCap + 2 * jnCap + gl.maxRepN + gl.maxRepN + gl.maxA +
       extractLocalRowOutCap gl.maxA gl.maxRepN + extractLocalRowScratch gl.maxRepN) < 2 ^ w := by
-    unfold pieceP1BufSize at hp1W; omega
+    unfold pieceP1BufSize at hp1W; wr_omega
   sep_step from (gl, X_J, R_J, W_J, gBrOf, trFn, jnFn, trCap, jnCap, i) -- numParts := p1P(...)
   obtain ⟨_, hnp_le, hpo_len, hpb_len, hri_cap, hEx, hLoc⟩ :=
     ‹∃ hi : i < gl.c, _›
@@ -728,10 +728,10 @@ theorem liftOnePiece_meets {w : ℕ} {prog : Program} {f p1P p2P : ℕ}
   sep_step -- partOfPtr
   sep_step -- partBrPtr
   sep_step -- rIBufPtr
-  have hjnLoc_eq : jnLocPtr = p1Buf + gl.maxRepN + 2 * trCap := by omega
-  have hpartOf_eq : partOfPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap := by omega
-  have hpartBr_eq : partBrPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap + gl.maxRepN := by omega
-  have hrIBuf_eq : rIBufPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap + gl.maxRepN + gl.maxRepN + gl.maxA := by omega
+  have hjnLoc_eq : jnLocPtr = p1Buf + gl.maxRepN + 2 * trCap := by wr_omega
+  have hpartOf_eq : partOfPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap := by wr_omega
+  have hpartBr_eq : partBrPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap + gl.maxRepN := by wr_omega
+  have hrIBuf_eq : rIBufPtr = p1Buf + gl.maxRepN + 2 * trCap + 2 * jnCap + gl.maxRepN + gl.maxRepN + gl.maxA := by wr_omega
   subst hjnLoc_eq hpartOf_eq hpartBr_eq hrIBuf_eq
   sep_apply (show Assn.adj portsOffPtr portsDataPtr gl.c gl.portsFn =
       Assn.list portsOffPtr (offsets gl.c gl.portsFn) * Assn.list portsDataPtr (targets gl.c gl.portsFn) from rfl)
@@ -783,14 +783,14 @@ theorem liftOnePiece_meets {w : ℕ} {prog : Program} {f p1P p2P : ℕ}
       p2Buf + pieceP2BufSize gl.maxA gl.maxRepN gl.wLocCap < 2 ^ w :=
     ⟨hi, hXJ_lt, hRJ, hRJ_det, hWJ, hSc.jn_mem fi, hSc.jn_nd fi, hnp_le, hpo_len, hpb_len,
      hEx.partBranch_lt, hLoc, hjnK_pre, hseen0, heCap, hljLen, hentNW, hentLenW,
-     by omega, by omega, by omega, hmaxAW, hmaxRepNW, h2gW, h2eW, by omega, hwCapW,
+     by wr_omega, by wr_omega, by wr_omega, hmaxAW, hmaxRepNW, h2gW, h2eW, by wr_omega, hwCapW,
      hjoW, hjdW, hpoW, hovoW, hovdW, hoeoW, hoedW, htbloW, htbldW,
-     by omega, by omega, by omega, by omega, hsW, hbpW, hblW, hepW, helW, hljW, hp2W⟩
+     by wr_omega, by wr_omega, by wr_omega, by wr_omega, hsW, hbpW, hblW, hepW, helW, hljW, hp2W⟩
   sep_step from (gl, X_J, R_J, W_J, jnFn, i, numParts, partOf, partBr, padPorts, R_i,
                  seenV0, bPairs0, eCap, ePairs0, lJoin0) -- x := p2P(...)
   sep_apply (show Assn.list portsOffPtr (offsets gl.c gl.portsFn) * Assn.list portsDataPtr (targets gl.c gl.portsFn) =
       Assn.adj portsOffPtr portsDataPtr gl.c gl.portsFn from rfl)
-  sep_apply (p1_repack_all (by omega) hpo_le_max hpb_le_max hri_cap)
+  sep_apply (p1_repack_all (by wr_omega) hpo_le_max hpb_le_max hri_cap)
   obtain ⟨_, hWi_valid⟩ := ‹∃ hi : i < gl.c, W_i.IsValid (gl.CG.origPiece ⟨i, hi⟩) (List.range (gl.CG.ports ⟨i, hi⟩).length) R_i›
   have hWi_le_tbl : W_i.encode.length ≤ (gl.tblFn i).length := ‹W_i.encode.length ≤ (gl.tblFn i).length›
   have hpost := liftOnePiece_build_post (ePairs0 := ePairs0) hi hRJ hWJ hSc hnp_le hpo_len hpb_len hEx hLoc hWi_valid

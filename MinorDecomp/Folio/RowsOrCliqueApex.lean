@@ -108,20 +108,20 @@ theorem simpleShadowGraph_isSimple {J : Graph} (hJ : J.IsValid) :
     simp only [simpleShadowGraph, List.mem_dedup, List.mem_map, List.mem_filter,
       decide_eq_true_eq] at he
     obtain ⟨e', ⟨_, hne⟩, rfl⟩ := he
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have hnd : (simpleShadowGraph J).edges.Nodup := List.nodup_dedup _
     have hlt : ∀ e ∈ (simpleShadowGraph J).edges, e.1 < e.2 := by
       intro e he
       simp only [simpleShadowGraph, List.mem_dedup, List.mem_map, List.mem_filter,
         decide_eq_true_eq] at he
       obtain ⟨e', ⟨_, hne⟩, rfl⟩ := he
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     refine List.Nodup.map_on (fun a ha b hb hEq => ?_) hnd
     have ha' := hlt a ha
     have hb' := hlt b hb
     rcases Sym2.eq_iff.mp hEq with ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Prod.ext h1 h2
-    · omega
+    · wr_omega
 
 theorem simpleShadowGraph_adj_eq (J : Graph) :
     (simpleShadowGraph J).adj = J.adj := by
@@ -331,7 +331,7 @@ private theorem torso_apexGrid_contra {J Js : Graph} {D : TreeDecomp} {kStar : F
       intro huM; exact hM₀_notu y.1 hy ((hBr_mem y.1 u).mp (Finset.mem_inter.mp huM).1)
     · exfalso
       have hx' := x.2; have hy' := y.2; simp only [apexGrid] at hx' hy'
-      exact hxy (Fin.ext (by omega))
+      exact hxy (Fin.ext (by wr_omega))
   have hB'_conn : ∀ x, (TGraph.induce (B' x : Set ℕ)).Connected := by
     intro x
     by_cases hx : x.1 < t * t
@@ -360,7 +360,7 @@ private theorem torso_apexGrid_contra {J Js : Graph} {D : TreeDecomp} {kStar : F
         cases p with
         | nil => exact .refl _
         | @cons _ a₂ _ hadj rest =>
-          have hlen_rest : rest.length ≤ n := by simp at hlen; omega
+          have hlen_rest : rest.length ≤ n := by simp at hlen; wr_omega
           by_cases ha₂K : a₂.1 ∈ K
           · have ha₂' : a₂.1 ∈ Br x.1 ∩ K := Finset.mem_inter.mpr ⟨a₂.2, ha₂K⟩
             have hstep : (TGraph.induce ((Br x.1 ∩ K : Finset ℕ) : Set ℕ)).Adj ⟨a'.1, ha'⟩ ⟨a₂.1, ha₂'⟩ :=
@@ -543,7 +543,7 @@ private theorem torso_apexGrid_contra {J Js : Graph} {D : TreeDecomp} {kStar : F
         simp only [apexGrid, List.mem_append, List.mem_map, List.mem_range] at he
         rcases he with hg | ⟨v, _, rfl⟩
         · exact ⟨hne, e, hg, hj⟩
-        · exfalso; rcases hj with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+        · exfalso; rcases hj with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
       obtain ⟨hne, e, he, hj⟩ := hadj_g
       obtain ⟨j, hj_lt, rfl⟩ := List.mem_iff_getElem.mp he
       obtain ⟨hm, a, ha, b, hb, hjoin⟩ := hM₀_mod.2.2.2.2.2 ⟨j, hj_lt⟩
@@ -566,7 +566,7 @@ private theorem torso_apexGrid_contra {J Js : Graph} {D : TreeDecomp} {kStar : F
       exact ⟨u, Finset.mem_singleton_self u, b, hb, hadj_ub⟩
     · exfalso
       have hx' := x.2; have hy' := y.2; simp only [apexGrid] at hx' hy'
-      exact hadj.ne (by omega)
+      exact hadj.ne (by wr_omega)
   exact apexGridExclusion_simple hEemb hEapex hEgen hEvort (one_le_rowsOrCliqueW h) hEw
     ht B' hB'_sub hB'_conn hB'_disj hB'_join
 
@@ -685,11 +685,11 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
       rw [← hfilt, Finset.card_eq_sum_ones, ← Finset.sum_filter]
     have hcent_w := hcent w hkw
     rw [hsum_tot] at hcent_w
-    have hhalf : 2 * (branchVerts w ∩ B).card ≤ B.card := by omega
+    have hhalf : 2 * (branchVerts w ∩ B).card ≤ B.card := by wr_omega
     have hcomp_card : m ≤ (B \ branchVerts w).card := by
       have hadd := Finset.card_sdiff_add_card_inter B (branchVerts w)
       rw [Finset.inter_comm] at hadd
-      omega
+      wr_omega
     obtain ⟨Z₁, hZ₁sub, hZ₁card⟩ := Finset.exists_subset_card_eq hge
     obtain ⟨Z₂, hZ₂sub, hZ₂card⟩ := Finset.exists_subset_card_eq hcomp_card
     have hZ₁B : Z₁ ⊆ B := hZ₁sub.trans Finset.inter_subset_right
@@ -700,16 +700,16 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
     let S₂ := S \ branchVerts w
     have hSsplit : S₁.card + S₂.card = S.card := by
       dsimp only [S₁, S₂]
-      have := Finset.card_sdiff_add_card_inter S (branchVerts w); omega
+      have := Finset.card_sdiff_add_card_inter S (branchVerts w); wr_omega
     let Smin := if S₁.card ≤ S₂.card then S₁ else S₂
     have hSmin_card : Smin.card ≤ (m - 1) / 2 := by
-      dsimp only [Smin]; split_ifs <;> omega
+      dsimp only [Smin]; split_ifs <;> wr_omega
     let Sep := (K ∩ D.bag w) ∪ Smin
     have hSep_card : Sep.card < m := by
       dsimp only [Sep]
       have hadh : (K ∩ D.bag w).card ≤ rowsOrCliqueR h := hD_adh kStar w hkw
       have hun := Finset.card_union_le (K ∩ D.bag w) Smin
-      omega
+      wr_omega
     -- Every `(Z₁, Z₂)`-path in `addClique J S` crosses from `branchVerts w` to its complement,
     -- hence hits `Sep`!
     have hhit : ∀ i : Fin m, ∃ v ∈ (P i).walk.support, v ∈ Sep := by
@@ -746,7 +746,7 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
       exact hPdisj i j hne (f i) (hf_supp i) (hf_eq ▸ hf_supp j)
     have hle := Fintype.card_le_of_injective _ hinj
     simp only [Fintype.card_fin, Fintype.card_coe] at hle
-    omega
+    wr_omega
   -- Corollary: any nonempty connected `C ⊆ Finset.range J.n \ K` lies in one `branchVerts w` and
   -- has `(C ∩ B).card < m`!
   have hconn_in_branch : ∀ {C : Finset ℕ}, C ⊆ Finset.range J.n → Disjoint C K → C.Nonempty →
@@ -783,7 +783,7 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
     simp only [Fintype.card_fin, Fintype.card_coe] at hle
     have hAcard' : A.card ≤ rowsOrCliqueA h := hAcard
     have hlt := rowsOrCliqueA_lt_T h
-    omega
+    wr_omega
   obtain ⟨i₀, hi₀_disjA⟩ := hex_i0
   let M₀ := M i₀
   have hM₀_mod : M₀.IsModel (grid t t) J := hM_mod i₀
@@ -812,7 +812,7 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
       exact Finset.mem_inter.mpr ⟨hsubw hvBr, hvB⟩
     have hlt := hbranch_inter_B_lt hkw
     have hge : m ≤ (B ∩ Br x).card := hM_B i₀ x hx
-    omega
+    wr_omega
   -- Prove `u ∈ K`! (Otherwise `u ∈ branchVerts w`, giving `t * t` distinct vertices of `K ∩ D.bag w`!)
   have huK : u ∈ K := by
     by_contra huNotK
@@ -858,7 +858,7 @@ public theorem grid_apices_in_torso_apexSet {J : Graph} {B S : Finset ℕ} {h m 
     have hrt : rowsOrCliqueR h < t := rowsOrCliqueR_lt_T h
     have ht2 : 2 ≤ t := two_le_rowsOrCliqueT h
     have htt : t ≤ t * t := Nat.le_mul_self t
-    omega
+    wr_omega
   exact torso_apexGrid_contra (rowsOrCliqueB_le_T h) hJs_adj branchVerts
     (fun w v hv => (Finset.mem_filter.mp hv).2.1) hbranch_exit hconn_in_branch
     hEapex hEemb hEgen hEvort hEw huK huNotA hM₀_mod (hM_notu i₀) (hM_adj i₀)
@@ -1095,11 +1095,11 @@ private lemma block_coord_lt {i r dr t L : ℕ} (hi : i < t) (hr : r < t) (hdr :
   have h1 : r * L + dr < t * L := by
     have : (r + 1) * L ≤ t * L := Nat.mul_le_mul_right L hr
     rw [Nat.add_mul, Nat.one_mul] at this
-    omega
+    wr_omega
   have h2 : (i + 1) * (t * L) ≤ t * (t * L) := Nat.mul_le_mul_right (t * L) hi
   rw [Nat.add_mul, Nat.one_mul] at h2
   rw [Nat.mul_assoc]
-  omega
+  wr_omega
 
 /-- From a top-apex grid of side `p = t * t * L` (`L = max m (e + 1)`, `1 ≤ t`) in `J` where every
 connected subset of `J - B` has size at most `e`, extract `t` pairwise vertex-disjoint `t × t`
@@ -1112,9 +1112,9 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
     IsBigGridApex J B t m u := by
   classical
   let L := max m (e + 1)
-  have hL_pos : 0 < L := by dsimp only [L]; omega
+  have hL_pos : 0 < L := by dsimp only [L]; wr_omega
   have hmL : m ≤ L := le_max_left _ _
-  have heL : e < L := by dsimp only [L]; omega
+  have heL : e < L := by dsimp only [L]; wr_omega
   let p := t * t * L
   obtain ⟨hu_lt, hM, hM_notu, hM_adj⟩ := htop
   -- Helper: adjacent cells of `grid p p` have a `J`-edge between their branches!
@@ -1182,7 +1182,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
     obtain ⟨hdr, hdc⟩ := Finset.mem_product.mp hq
     rw [Finset.mem_range] at hdr hdc
     exact gridVertex_lt (block_coord_lt i.2 (Nat.div_lt_of_lt_mul hx) hdr)
-      (block_coord_lt i.2 (Nat.mod_lt x (by omega)) hdc)
+      (block_coord_lt i.2 (Nat.mod_lt x (by wr_omega)) hdc)
   have hcells_disj : ∀ (i₁ i₂ : Fin t) (x₁ x₂ : ℕ), x₁ < t * t → x₂ < t * t →
       (i₁ ≠ i₂ ∨ x₁ ≠ x₂) → Disjoint (cells i₁ x₁) (cells i₂ x₂) := by
     intro i₁ i₂ x₁ x₂ hx₁ hx₂ hne
@@ -1194,25 +1194,25 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
     obtain ⟨hdr2, hdc2⟩ := Finset.mem_product.mp hq2
     rw [Finset.mem_range] at hdr1 hdc1 hdr2 hdc2
     have hr1 : x₁ / t < t := Nat.div_lt_of_lt_mul hx₁
-    have hc1 : x₁ % t < t := Nat.mod_lt x₁ (by omega)
+    have hc1 : x₁ % t < t := Nat.mod_lt x₁ (by wr_omega)
     have hr2 : x₂ / t < t := Nat.div_lt_of_lt_mul hx₂
-    have hc2 : x₂ % t < t := Nat.mod_lt x₂ (by omega)
+    have hc2 : x₂ % t < t := Nat.mod_lt x₂ (by wr_omega)
     have hcol1 : i₁.1 * (t * L) + (x₁ % t) * L + dc1 < p := block_coord_lt i₁.2 hc1 hdc1
     have hcol2 : i₂.1 * (t * L) + (x₂ % t) * L + dc2 < p := block_coord_lt i₂.2 hc2 hdc2
     have ⟨hrowEq, hcolEq⟩ := gridVertex_inj hcol2 hcol1 hEq
-    have htL_pos : 0 < t * L := Nat.mul_pos (by omega) hL_pos
+    have htL_pos : 0 < t * L := Nat.mul_pos (by wr_omega) hL_pos
     have hrem1 : (x₁ / t) * L + dr1 < t * L := by
       have : (x₁ / t + 1) * L ≤ t * L := Nat.mul_le_mul_right L hr1
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hrem2 : (x₂ / t) * L + dr2 < t * L := by
       have : (x₂ / t + 1) * L ≤ t * L := Nat.mul_le_mul_right L hr2
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hi_eq : i₁ = i₂ := Fin.ext (by
       have h1 : (i₁.1 * (t * L) + ((x₁ / t) * L + dr1)) / (t * L) = i₁.1 := by
         rw [Nat.mul_comm, Nat.mul_add_div htL_pos, Nat.div_eq_of_lt hrem1, Nat.add_zero]
       have h2 : (i₂.1 * (t * L) + ((x₂ / t) * L + dr2)) / (t * L) = i₂.1 := by
         rw [Nat.mul_comm, Nat.mul_add_div htL_pos, Nat.div_eq_of_lt hrem2, Nat.add_zero]
-      have h3 : i₂.1 * (t * L) + ((x₂ / t) * L + dr2) = i₁.1 * (t * L) + ((x₁ / t) * L + dr1) := by omega
+      have h3 : i₂.1 * (t * L) + ((x₂ / t) * L + dr2) = i₁.1 * (t * L) + ((x₁ / t) * L + dr1) := by wr_omega
       rw [← h1, ← h2, h3])
     subst hi_eq
     have hqr : x₁ / t = x₂ / t := by
@@ -1220,18 +1220,18 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
         rw [Nat.mul_comm, Nat.mul_add_div hL_pos, Nat.div_eq_of_lt hdr1, Nat.add_zero]
       have h2 : ((x₂ / t) * L + dr2) / L = x₂ / t := by
         rw [Nat.mul_comm, Nat.mul_add_div hL_pos, Nat.div_eq_of_lt hdr2, Nat.add_zero]
-      have h3 : (x₂ / t) * L + dr2 = (x₁ / t) * L + dr1 := by omega
+      have h3 : (x₂ / t) * L + dr2 = (x₁ / t) * L + dr1 := by wr_omega
       rw [← h1, ← h2, h3]
     have hqc : x₁ % t = x₂ % t := by
       have h1 : ((x₁ % t) * L + dc1) / L = x₁ % t := by
         rw [Nat.mul_comm, Nat.mul_add_div hL_pos, Nat.div_eq_of_lt hdc1, Nat.add_zero]
       have h2 : ((x₂ % t) * L + dc2) / L = x₂ % t := by
         rw [Nat.mul_comm, Nat.mul_add_div hL_pos, Nat.div_eq_of_lt hdc2, Nat.add_zero]
-      have h3 : (x₂ % t) * L + dc2 = (x₁ % t) * L + dc1 := by omega
+      have h3 : (x₂ % t) * L + dc2 = (x₁ % t) * L + dc1 := by wr_omega
       rw [← h1, ← h2, h3]
     have hx_eq : x₁ = x₂ := by
       have d1 := Nat.div_add_mod x₁ t; have d2 := Nat.div_add_mod x₂ t
-      rw [hqr, hqc] at d1; omega
+      rw [hqr, hqc] at d1; wr_omega
     rcases hne with h | h
     · exact h rfl
     · exact h hx_eq
@@ -1244,7 +1244,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
     have hr0_lt : ∀ dr < L, r0 + dr < p := fun dr hdr =>
       block_coord_lt i.2 (Nat.div_lt_of_lt_mul hx) hdr
     have hc0_lt : ∀ dc < L, c0 + dc < p := fun dc hdc =>
-      block_coord_lt i.2 (Nat.mod_lt x (by omega)) hdc
+      block_coord_lt i.2 (Nat.mod_lt x (by wr_omega)) hdc
     have hmem : ∀ dr < L, ∀ dc < L, gridVertex p (r0 + dr) (c0 + dc) ∈ cells i x := fun dr hdr dc hdc =>
       Finset.mem_image.mpr ⟨(dr, dc), Finset.mem_product.mpr ⟨Finset.mem_range.mpr hdr, Finset.mem_range.mpr hdc⟩, rfl⟩
     refine { nonempty := ⟨⟨gridVertex p (r0 + 0) (c0 + 0), hmem 0 hL_pos 0 hL_pos⟩⟩, preconnected := ?_ }
@@ -1263,23 +1263,23 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
           have hadj : (grid p p).adj.Adj (gridVertex p (r0 + 0) (c0 + dc))
               (gridVertex p (r0 + 0) (c0 + (dc + 1))) := by
             have h1 := grid_adj_horiz (r := p) (c := p) (i := r0 + 0) (j := c0 + dc)
-              (hr0_lt 0 hL_pos) (by have := hc0_lt (dc + 1) hdc; omega)
+              (hr0_lt 0 hL_pos) (by have := hc0_lt (dc + 1) hdc; wr_omega)
             simpa [Nat.add_assoc] using h1
           have hstep : ((grid p p).adj.induce (cells i x : Set ℕ)).Adj
               ⟨gridVertex p (r0 + 0) (c0 + (dc + 1)), hmem 0 hL_pos (dc + 1) hdc⟩
-              ⟨gridVertex p (r0 + 0) (c0 + dc), hmem 0 hL_pos dc (by omega)⟩ := hadj.symm
-          exact (SimpleGraph.Adj.reachable hstep).trans (ih (by omega))
+              ⟨gridVertex p (r0 + 0) (c0 + dc), hmem 0 hL_pos dc (by wr_omega)⟩ := hadj.symm
+          exact (SimpleGraph.Adj.reachable hstep).trans (ih (by wr_omega))
       | succ dr ih =>
         intro hdr dc hdc
         have hadj : (grid p p).adj.Adj (gridVertex p (r0 + dr) (c0 + dc))
             (gridVertex p (r0 + (dr + 1)) (c0 + dc)) := by
           have h1 := grid_adj_vert (r := p) (c := p) (i := r0 + dr) (j := c0 + dc)
-            (by have := hr0_lt (dr + 1) hdr; omega) (hc0_lt dc hdc)
+            (by have := hr0_lt (dr + 1) hdr; wr_omega) (hc0_lt dc hdc)
           simpa [Nat.add_assoc] using h1
         have hstep : ((grid p p).adj.induce (cells i x : Set ℕ)).Adj
             ⟨gridVertex p (r0 + (dr + 1)) (c0 + dc), hmem (dr + 1) hdr dc hdc⟩
-            ⟨gridVertex p (r0 + dr) (c0 + dc), hmem dr (by omega) dc hdc⟩ := hadj.symm
-        exact (SimpleGraph.Adj.reachable hstep).trans (ih (by omega) dc hdc)
+            ⟨gridVertex p (r0 + dr) (c0 + dc), hmem dr (by wr_omega) dc hdc⟩ := hadj.symm
+        exact (SimpleGraph.Adj.reachable hstep).trans (ih (by wr_omega) dc hdc)
     rintro ⟨_, hz1⟩ ⟨_, hz2⟩
     obtain ⟨⟨dr1, dc1⟩, hq1, rfl⟩ := Finset.mem_image.mp hz1
     obtain ⟨⟨dr2, dc2⟩, hq2, rfl⟩ := Finset.mem_image.mp hz2
@@ -1304,44 +1304,44 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
         have he2 : ((grid t t).edge j).2 = r * t + (c + 1) := congrArg Prod.snd hEq.symm
         have h1 : ((grid t t).edge j).1 / t = r ∧ ((grid t t).edge j).1 % t = c := by
           rw [he1, Nat.mul_comm]
-          exact ⟨by rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero],
-                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]⟩
+          exact ⟨by rw [Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero],
+                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]⟩
         have h2 : ((grid t t).edge j).2 / t = r ∧ ((grid t t).edge j).2 % t = c + 1 := by
           rw [he2, Nat.mul_comm]
-          exact ⟨by rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero],
-                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]⟩
+          exact ⟨by rw [Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero],
+                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]⟩
         refine ⟨gridVertex p (i.1 * (t * L) + r * L + 0) (i.1 * (t * L) + c * L + (L - 1)),
           Finset.mem_image.mpr ⟨(0, L - 1), Finset.mem_product.mpr ⟨Finset.mem_range.mpr hL_pos,
-            Finset.mem_range.mpr (by omega)⟩, by rw [h1.1, h1.2]⟩,
+            Finset.mem_range.mpr (by wr_omega)⟩, by rw [h1.1, h1.2]⟩,
           gridVertex p (i.1 * (t * L) + r * L + 0) (i.1 * (t * L) + (c + 1) * L + 0),
           Finset.mem_image.mpr ⟨(0, 0), Finset.mem_product.mpr ⟨Finset.mem_range.mpr hL_pos,
             Finset.mem_range.mpr hL_pos⟩, by rw [h2.1, h2.2]⟩, ?_⟩
         have hcol_eq : i.1 * (t * L) + c * L + (L - 1) + 1 = i.1 * (t * L) + (c + 1) * L + 0 := by
-          have : (c + 1) * L = c * L + L := Nat.succ_mul c L; omega
+          have : (c + 1) * L = c * L + L := Nat.succ_mul c L; wr_omega
         have hr_lt : i.1 * (t * L) + r * L + 0 < p := block_coord_lt i.2 hr hL_pos
         have hc_lt : i.1 * (t * L) + c * L + (L - 1) + 1 < p := by
-          rw [hcol_eq]; exact block_coord_lt i.2 (by omega) hL_pos
+          rw [hcol_eq]; exact block_coord_lt i.2 (by wr_omega) hL_pos
         rw [← hcol_eq]; exact grid_adj_horiz hr_lt hc_lt
       · have he1 : ((grid t t).edge j).1 = r * t + c := congrArg Prod.fst hEq.symm
         have he2 : ((grid t t).edge j).2 = (r + 1) * t + c := congrArg Prod.snd hEq.symm
         have h1 : ((grid t t).edge j).1 / t = r ∧ ((grid t t).edge j).1 % t = c := by
           rw [he1, Nat.mul_comm]
-          exact ⟨by rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero],
-                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]⟩
+          exact ⟨by rw [Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero],
+                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]⟩
         have h2 : ((grid t t).edge j).2 / t = r + 1 ∧ ((grid t t).edge j).2 % t = c := by
           rw [he2, Nat.mul_comm]
-          exact ⟨by rw [Nat.mul_add_div (by omega), Nat.div_eq_of_lt (by omega), Nat.add_zero],
-                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by omega)]⟩
+          exact ⟨by rw [Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt (by wr_omega), Nat.add_zero],
+                 by rw [Nat.mul_add_mod, Nat.mod_eq_of_lt (by wr_omega)]⟩
         refine ⟨gridVertex p (i.1 * (t * L) + r * L + (L - 1)) (i.1 * (t * L) + c * L + 0),
-          Finset.mem_image.mpr ⟨(L - 1, 0), Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega),
+          Finset.mem_image.mpr ⟨(L - 1, 0), Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by wr_omega),
             Finset.mem_range.mpr hL_pos⟩, by rw [h1.1, h1.2]⟩,
           gridVertex p (i.1 * (t * L) + (r + 1) * L + 0) (i.1 * (t * L) + c * L + 0),
           Finset.mem_image.mpr ⟨(0, 0), Finset.mem_product.mpr ⟨Finset.mem_range.mpr hL_pos,
             Finset.mem_range.mpr hL_pos⟩, by rw [h2.1, h2.2]⟩, ?_⟩
         have hrow_eq : i.1 * (t * L) + r * L + (L - 1) + 1 = i.1 * (t * L) + (r + 1) * L + 0 := by
-          have : (r + 1) * L = r * L + L := Nat.succ_mul r L; omega
+          have : (r + 1) * L = r * L + L := Nat.succ_mul r L; wr_omega
         have hr_lt : i.1 * (t * L) + r * L + (L - 1) + 1 < p := by
-          rw [hrow_eq]; exact block_coord_lt i.2 (by omega) hL_pos
+          rw [hrow_eq]; exact block_coord_lt i.2 (by wr_omega) hL_pos
         have hc_lt : i.1 * (t * L) + c * L + 0 < p := block_coord_lt i.2 hc hL_pos
         rw [← hrow_eq]; exact grid_adj_vert hr_lt hc_lt
     obtain ⟨z1, hz1, z2, hz2, hadj⟩ := hex_adj
@@ -1418,7 +1418,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
     have hr0_lt : ∀ dr < L, r0 + dr < p := fun dr hdr =>
       block_coord_lt i.2 (Nat.div_lt_of_lt_mul hx) hdr
     have hc0_lt : ∀ dc < L, c0 + dc < p := fun dc hdc =>
-      block_coord_lt i.2 (Nat.mod_lt x (by omega)) hdc
+      block_coord_lt i.2 (Nat.mod_lt x (by wr_omega)) hdc
     let rowCells (dr : Fin m) : Finset ℕ :=
       (Finset.range L).image fun dc => gridVertex p (r0 + dr.1) (c0 + dc)
     let rowVerts (dr : Fin m) : Finset ℕ :=
@@ -1445,12 +1445,12 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
             have hadj : (grid p p).adj.Adj (gridVertex p (r0 + dr.1) (c0 + dc))
                 (gridVertex p (r0 + dr.1) (c0 + (dc + 1))) := by
               have h1 := grid_adj_horiz (r := p) (c := p) (i := r0 + dr.1) (j := c0 + dc)
-                (hr0_lt dr.1 hdrL) (by have := hc0_lt (dc + 1) hdc; omega)
+                (hr0_lt dr.1 hdrL) (by have := hc0_lt (dc + 1) hdc; wr_omega)
               simpa [Nat.add_assoc] using h1
             have hstep : ((grid p p).adj.induce (rowCells dr : Set ℕ)).Adj
                 ⟨gridVertex p (r0 + dr.1) (c0 + (dc + 1)), hmem (dc + 1) hdc⟩
-                ⟨gridVertex p (r0 + dr.1) (c0 + dc), hmem dc (by omega)⟩ := hadj.symm
-            exact (SimpleGraph.Adj.reachable hstep).trans (ih (by omega))
+                ⟨gridVertex p (r0 + dr.1) (c0 + dc), hmem dc (by wr_omega)⟩ := hadj.symm
+            exact (SimpleGraph.Adj.reachable hstep).trans (ih (by wr_omega))
         rintro ⟨_, h1⟩ ⟨_, h2⟩
         obtain ⟨dc1, hdc1, rfl⟩ := Finset.mem_image.mp h1
         obtain ⟨dc2, hdc2, rfl⟩ := Finset.mem_image.mp h2
@@ -1470,7 +1470,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
           by_contra hne
           have hz_ne : gridVertex p (r0 + dr.1) (c0 + d1.1) ≠ gridVertex p (r0 + dr.1) (c0 + d2.1) := fun h => by
             have := (gridVertex_inj (hc0_lt d1.1 d1.2) (hc0_lt d2.1 d2.2) h).2
-            exact hne (Fin.ext (by omega))
+            exact hne (Fin.ext (by wr_omega))
           have hfv_eq : fv d1 = fv d2 := congrArg Subtype.val hEq
           exact Set.disjoint_left.mp
             (hM.2.2.2.2.1 _ (gridVertex_lt (hr0_lt dr.1 hdrL) (hc0_lt d1.1 d1.2))
@@ -1485,7 +1485,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
         obtain ⟨z, hz, hvz⟩ := Finset.mem_biUnion.mp hv
         exact Finset.mem_sdiff.mpr ⟨Finset.mem_range.mpr (hM.2.2.1 z (hrc_lt z hz) v (List.mem_toFinset.mp hvz)), hnoB v hv⟩
       have hle := hcomp (rowVerts dr) hsub hrv_conn
-      omega
+      wr_omega
     choose fb hfbR hfbB using hrow_hit_B
     have hfb_in : ∀ dr : Fin m, fb dr ∈ B ∩ Br i x := by
       intro dr
@@ -1504,7 +1504,7 @@ theorem isBigGridApex_of_topApexGrid {J : Graph} {B : Finset ℕ} {t m e u : ℕ
       have hz_ne : gridVertex p (r0 + dr1.1) (c0 + dc1) ≠ gridVertex p (r0 + dr2.1) (c0 + dc2) := fun h => by
         have := (gridVertex_inj (hc0_lt dc1 (Finset.mem_range.mp hdc1))
           (hc0_lt dc2 (Finset.mem_range.mp hdc2)) h).1
-        exact hne (Fin.ext (by omega))
+        exact hne (Fin.ext (by wr_omega))
       have hfb_eq : fb dr1 = fb dr2 := congrArg Subtype.val hEq
       exact Set.disjoint_left.mp
         (hM.2.2.2.2.1 _ (gridVertex_lt (hr0_lt dr1.1 (lt_of_lt_of_le dr1.2 hmL)) (hc0_lt dc1 (Finset.mem_range.mp hdc1)))
@@ -1544,10 +1544,10 @@ public theorem first_clique_prefix_excludes_succ {G : Graph} {h k : ℕ}
       exact hcard
     obtain ⟨⟨v, hv⟩⟩ := (hM.2.2.2.1 0 (by simp [completeGraph])).nonempty
     have := hM.2.2.1 0 (by simp [completeGraph]) v hv
-    omega
+    wr_omega
   | succ k' =>
     -- Identify the vertex `lastV` in `G_{k'+1}` corresponding to original vertex `k' < G.n`.
-    have hk'_lt : k' < G.n := by omega
+    have hk'_lt : k' < G.n := by wr_omega
     let lastV := inducedNewId (Finset.range (k' + 1)) k'
     -- Pick a branch index `drop : Fin (h + 1)` to omit: the unique branch containing `lastV`
     -- if one exists, otherwise `h`.
@@ -1567,15 +1567,15 @@ public theorem first_clique_prefix_excludes_succ {G : Graph} {h k : ℕ}
     have hidx_ne_drop : ∀ i, idx i ≠ drop := fun i hEq => by
       dsimp only [idx] at hEq
       split_ifs at hEq with hlt
-      · have hval := congrArg Fin.val hEq; dsimp only at hval; omega
-      · have hval := congrArg Fin.val hEq; dsimp only at hval; omega
+      · have hval := congrArg Fin.val hEq; dsimp only at hval; wr_omega
+      · have hval := congrArg Fin.val hEq; dsimp only at hval; wr_omega
     have hidx_inj : Function.Injective idx := fun i j hEq => by
       dsimp only [idx] at hEq
       split_ifs at hEq with hi hj hj
       · have hval := congrArg Fin.val hEq; dsimp only at hval; exact Fin.ext hval
-      · have hval := congrArg Fin.val hEq; dsimp only at hval; omega
-      · have hval := congrArg Fin.val hEq; dsimp only at hval; omega
-      · have hval := congrArg Fin.val hEq; dsimp only at hval; exact Fin.ext (by omega)
+      · have hval := congrArg Fin.val hEq; dsimp only at hval; wr_omega
+      · have hval := congrArg Fin.val hEq; dsimp only at hval; wr_omega
+      · have hval := congrArg Fin.val hEq; dsimp only at hval; exact Fin.ext (by wr_omega)
     -- Map every vertex `v < G_{k'+1}.n` with `v ≠ lastV` to `G_{k'}` via
     -- `ψ v := inducedNewId (Finset.range k') (inducedOrigV G (Finset.range (k'+1))).getD v 0`.
     let G1 := inducedSubgraph G (Finset.range (k' + 1))
@@ -1592,7 +1592,7 @@ public theorem first_clique_prefix_excludes_succ {G : Graph} {h k : ℕ}
         dsimp only [orig1] at h
         rw [h] at h2
         exact hne h2.symm
-      omega
+      wr_omega
     have hψ_lt : ∀ v < G1.n, v ≠ lastV → ψ v < G0.n := fun v hv hne =>
       inducedNewId_lt (horig_mem_k' v hv hne).1 (horig_mem_k' v hv hne).2
     have hψ_inj : ∀ u v, u < G1.n → v < G1.n → u ≠ lastV → v ≠ lastV → ψ u = ψ v → u = v := by
@@ -1626,15 +1626,15 @@ public theorem first_clique_prefix_excludes_succ {G : Graph} {h k : ℕ}
       have hne_u : u1 ≠ u2 := fun hEq =>
         (completeGraph_isSimple h).2.1 _ (List.getElem_mem j.2) (congrArg Fin.val (hidx_inj hEq))
       have he_mem : (min u1.1 u2.1, max u1.1 u2.1) ∈ (completeGraph (h + 1)).edges :=
-        mem_completeGraph_edges_iff.mpr ⟨by omega, by omega⟩
+        mem_completeGraph_edges_iff.mpr ⟨by wr_omega, by wr_omega⟩
       obtain ⟨j1, hj1, hEq1⟩ := List.mem_iff_getElem.mp he_mem
       obtain ⟨hm1, a, ha, b, hb, hj1'⟩ := hM.2.2.2.2.2 ⟨j1, hj1⟩
       change a ∈ M.branchSet ((completeGraph (h + 1)).edges[j1]'hj1).1 at ha
       change b ∈ M.branchSet ((completeGraph (h + 1)).edges[j1]'hj1).2 at hb
       rw [hEq1] at ha hb
       have hab : a ≠ b := fun h =>
-        Set.disjoint_left.mp (hM.2.2.2.2.1 _ (by simp [completeGraph]; omega)
-          _ (by simp [completeGraph]; omega) (by omega)) ha (h ▸ hb)
+        Set.disjoint_left.mp (hM.2.2.2.2.1 _ (by simp [completeGraph]; wr_omega)
+          _ (by simp [completeGraph]; wr_omega) (by wr_omega)) ha (h ▸ hb)
       have hG1_ab : G1.adj.Adj a b := ⟨hab, G1.edge ⟨M.edge.getD j1 0, hm1⟩, List.getElem_mem hm1, hj1'⟩
       rcases le_or_gt u1.1 u2.1 with hle | hgt
       · have hm_eq : min u1.1 u2.1 = u1.1 ∧ max u1.1 u2.1 = u2.1 := ⟨Nat.min_eq_left hle, Nat.max_eq_right hle⟩

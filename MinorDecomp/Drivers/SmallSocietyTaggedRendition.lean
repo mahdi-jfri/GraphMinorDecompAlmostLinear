@@ -60,7 +60,7 @@ private theorem renditionWordLength (x : RenditionWords) (hx : x.WellSized) :
     x.encode.length = (2 + 4 * x.flags) + (x.cells.flatMap Cell.encode).length + 3 := by
   obtain ⟨h0, h1, h2, hl⟩ := hx
   simp only [RenditionWords.encode, List.length_append, List.length_cons, List.length_nil, h0, h1, h2, hl]
-  omega
+  wr_omega
 
 private theorem renditionWordLayout (b r : ℕ) (x : RenditionWords) (hx : x.WellSized)
     (hr : r = 2 + 4 * x.flags) :
@@ -76,8 +76,8 @@ private theorem renditionWordLayout (b r : ℕ) (x : RenditionWords) (hx : x.Wel
   have hLen := renditionWordLength x ⟨h0, h1, h2, hl⟩
   simp only [RenditionWords.encode, List.append_assoc, Assn.list_append, Assn.list_cons,
     List.length_cons, List.length_nil, h0, h1, h2, hl, Assn.list_nil, mul_one]
-  have hFlags : b + (0 + 1 + 1) + x.flags + x.flags + x.flags + x.flags = b + r := by omega
-  have hPos : b + (x.encode.length - 1) = b + r + 2 + (x.cells.flatMap Cell.encode).length := by omega
+  have hFlags : b + (0 + 1 + 1) + x.flags + x.flags + x.flags + x.flags = b + r := by wr_omega
+  have hPos : b + (x.encode.length - 1) = b + r + 2 + (x.cells.flatMap Cell.encode).length := by wr_omega
   simp only [RenditionWords.encode, List.append_assoc] at hPos
   rw [hFlags, hPos]
   simp only [Nat.zero_add, show (1 + 1 : ℕ) = 2 from rfl]
@@ -114,16 +114,16 @@ theorem checkedTaggedRendition_meets {w : ℕ} {p : Program} {f layout arrays : 
     simpa only [cw, fh, sh, n, taggedRenditionSpace, mapCheckSpace, Nat.add_assoc] using hh
   have hN : n + n + 1 < 2 ^ w := by
     dsimp only [cw, fh, sh, mapCheckSpace] at hScratch
-    omega
+    wr_omega
   have hw : 4 < 2 ^ w := by
     dsimp only [cw, fh, sh, mapCheckSpace] at hScratch
-    omega
+    wr_omega
   simp only [taggedRenditionCost]
   sep_step from out
   have hGoodLayout : ∀ j, (tail = j ∧ tail ≠ 0) ↔ checkedRenditionLayoutOffset out j := by assumption
   sep_step
   · have hBad : (0 : ℕ) = 1 ↔ taggedRenditionOK S out d := by
-      refine ⟨fun he' => by omega, fun ⟨R, _, _, _, hR⟩ => ?_⟩
+      refine ⟨fun he' => by wr_omega, fun ⟨R, _, _, _, hR⟩ => ?_⟩
       let x := RenditionWords.ofRendition R
       have hLayout' : checkedRenditionLayoutOffset out (2 + 4 * x.flags) :=
         checkedRenditionLayoutOffset_iff_words.mpr ⟨x, RenditionWords.wellSized_ofRendition R,
@@ -137,8 +137,8 @@ theorem checkedTaggedRendition_meets {w : ℕ} {p : Program} {f layout arrays : 
     have hlen : n = tail + l + 3 := by
       change out.length = _
       rw [hOut, renditionWordLength x hx, ← hR]
-    have hf : x.flags ≤ n := by omega
-    have hl : l ≤ n := by omega
+    have hf : x.flags ≤ n := by wr_omega
+    have hl : l ≤ n := by wr_omega
     have hk : x.cells.length ≤ n := (cells_length_le_words x.cells).trans hl
     have hxlen : x.encode.length = n := by simp only [n, hOut]
     have hCost : (renditionArraysCost S x d : ℤ) ≤ renditionArraysBudget S n d := by
@@ -148,26 +148,26 @@ theorem checkedTaggedRendition_meets {w : ℕ} {p : Program} {f layout arrays : 
     have hMapFit : h + mapCheckSpace x.flags + 3 < 2 ^ w := by
       dsimp only [cw, fh, sh, mapCheckSpace] at hScratch
       unfold mapCheckSpace
-      omega
+      wr_omega
     have hRawMap : h + mapCheckSpace n < 2 ^ w := by
       unfold mapCheckSpace
       dsimp only [cw, fh, sh] at hScratch
-      omega
+      wr_omega
     have hFaceFit : fh + 1 + x.cells.length < 2 ^ w := by
       dsimp only [cw] at hScratch
-      omega
-    have hCellFit : cw + l + cellDepthSpace S.graph < 2 ^ w := by omega
+      wr_omega
+    have hCellFit : cw + l + cellDepthSpace S.graph < 2 ^ w := by wr_omega
     have hSiteFit : sh + S.sites.length < 2 ^ w := by
       dsimp only [cw, fh] at hScratch
-      omega
-    have hWordLen : n - (tail + 3) = l := by omega
-    have hCellLen : l + l + 1 < 2 ^ w := by omega
+      wr_omega
+    have hWordLen : n - (tail + 3) = l := by wr_omega
+    have hCellLen : l + l + 1 < 2 ^ w := by wr_omega
     have hOwn : Assn.list b out = Assn.list b x.encode := congrArg (Assn.list _) hOut
-    have hmLen : mapCheckSpace x.flags ≤ mapCheckSpace n := by unfold mapCheckSpace; omega
+    have hmLen : mapCheckSpace x.flags ≤ mapCheckSpace n := by unfold mapCheckSpace; wr_omega
     have hMapPart := split_block_prefix h (mapCheckSpace n) (mapCheckSpace x.flags) hmLen
-    have hFacePart := split_block_prefix fh (n + 1) (1 + x.cells.length) (by omega)
+    have hFacePart := split_block_prefix fh (n + 1) (1 + x.cells.length) (by wr_omega)
     have hCellPart := split_block_prefix cw (n + cellDepthSpace S.graph)
-      (l + cellDepthSpace S.graph) (by omega)
+      (l + cellDepthSpace S.graph) (by wr_omega)
     sep_step
     sep_apply hOwn
     sep_apply hAddr
@@ -216,6 +216,6 @@ theorem checkedTaggedRendition_meets {w : ℕ} {p : Program} {f layout arrays : 
     exact (by
       have hc : (renditionArraysCost S x d : ℤ) ≤ renditionArraysBudget S out.length d := hCost
       norm_num only [Nat.cast_ofNat]
-      linarith only [hc])
+      wr_linarith only [hc])
 
 end MinorDecomp

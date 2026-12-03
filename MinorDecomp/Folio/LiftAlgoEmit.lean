@@ -47,13 +47,13 @@ private lemma encLists_map_range_len (rN : ℕ) (B : ℕ → List ℕ) :
   unfold encLists
   rw [List.length_cons]
   suffices h : ∀ n, (((List.range n).map B).flatMap encList).length = n + start B n by
-    rw [h rN]; omega
+    rw [h rN]; wr_omega
   intro n; induction n with
   | zero => simp [start]
   | succ n ih =>
     rw [List.range_succ, List.map_append, List.map_singleton, List.flatMap_append, List.flatMap_singleton,
       List.length_append, ih, start_succ]
-    simp [encList]; omega
+    simp [encList]; wr_omega
 
 
 /-! ## Section 3: Trimmed-witness emission (`emitEncListsFromCSR`, `emitTrimmedTrees`, `emitTrimmedWitness`) -/
@@ -99,10 +99,10 @@ theorem emitEncListsFromCSR_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     Meets w prog f ((emitEncListsFromCSRSpec w).withCost fun x _ =>
       emitEncListsFromCSRCost x.1 (start x.2.1 x.1)) := by
   sep_enter ⟨rN, B, outCap⟩ with hcap hoffW hdataW houtW hrNW hstW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hfull_len : (encLists ((List.range rN).map B)).length = 1 + rN + start B rN :=
     encLists_map_range_len rN B
-  have hcap_pos : 1 ≤ outCap := by omega
+  have hcap_pos : 1 ≤ outCap := by wr_omega
   sep_apply (show Assn.block outPtr outCap =
       Assn.block outPtr 1 * Assn.block (outPtr + 1) (outCap - 1) by
     rw [← Assn.block_add, Nat.add_sub_of_le hcap_pos])
@@ -127,19 +127,19 @@ theorem emitEncListsFromCSR_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     (fun st => rN - st.1)
     from (0, 0, 0, 0, 0)
     with ⟨u, s_, e_, len_, x_⟩
-  · have hu : u < rN := by omega
-    set pref := rN :: ((List.range u).map B).flatMap encList
+  · have hu : u < rN := by wr_omega
+    wr_set pref := rN :: ((List.range u).map B).flatMap encList
     have hpref_len : pref.length = 1 + u + start B u := by
       have := encLists_map_range_len u B
       simp only [encLists, List.length_cons] at this
-      simp only [pref, List.length_cons]; omega
+      simp only [pref, List.length_cons]; wr_omega
     have hsu_le : start B u + (B u).length ≤ start B rN := by
-      rw [← start_succ]; exact start_mono B (by omega)
-    have hpref_next_le : pref.length + 1 + (B u).length ≤ outCap := by omega
-    have hoff_u : (offsets rN B)[u]'(by rw [length_offsets]; omega) = start B u := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega)]; exact offsets_getD B (by omega)
-    have hoff_u1 : (offsets rN B)[u + 1]'(by rw [length_offsets]; omega) = start B u + (B u).length := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD B (by omega), start_succ]
+      rw [← start_succ]; exact start_mono B (by wr_omega)
+    have hpref_next_le : pref.length + 1 + (B u).length ≤ outCap := by wr_omega
+    have hoff_u : (offsets rN B)[u]'(by rw [length_offsets]; wr_omega) = start B u := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega)]; exact offsets_getD B (by wr_omega)
+    have hoff_u1 : (offsets rN B)[u + 1]'(by rw [length_offsets]; wr_omega) = start B u + (B u).length := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD B (by wr_omega), start_succ]
     have hoff_len : (offsets rN B).length = rN + 1 := length_offsets rN B
     sep_apply (show Assn.adj offPtr dataPtr rN B =
         Assn.list offPtr (offsets rN B) * Assn.list dataPtr (targets rN B) from rfl)
@@ -150,7 +150,7 @@ theorem emitEncListsFromCSR_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     have he_eq : e = start B u + (B u).length := by rw [‹e = _›]; exact hoff_u1
     subst he_eq
     sep_step -- len := e - s
-    have hlen_eq : len = (B u).length := by omega
+    have hlen_eq : len = (B u).length := by wr_omega
     subst hlen_eq
     have hpref_def : pref.length = (((List.range u).map B).flatMap encList).length + 1 := rfl
     sep_apply (show Assn.block (outPtr + ((((List.range u).map B).flatMap encList).length + 1))
@@ -158,8 +158,8 @@ theorem emitEncListsFromCSR_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
         Assn.block (outPtr + pref.length) 1 *
         Assn.block (outPtr + pref.length + 1) (B u).length *
         Assn.block (outPtr + pref.length + 1 + (B u).length) (outCap - pref.length - 1 - (B u).length) by
-      rw [← hpref_def, show outPtr + pref.length + 1 + (B u).length = outPtr + pref.length + (1 + (B u).length) by omega,
-        ← Assn.block_add, ← Assn.block_add]; congr 1; omega)
+      rw [← hpref_def, show outPtr + pref.length + 1 + (B u).length = outPtr + pref.length + (1 + (B u).length) by wr_omega,
+        ← Assn.block_add, ← Assn.block_add]; congr 1; wr_omega)
     refine se_unpack_block
       (pre := [Assn.list offPtr (offsets rN B), Assn.list dataPtr (targets rN B), Assn.list outPtr pref])
       (post := [Assn.block (outPtr + pref.length + 1) (B u).length,
@@ -197,17 +197,17 @@ theorem emitEncListsFromCSR_meets {w : ℕ} {prog : Program} {f copyP : ℕ}
     have hlen_next : (((List.range (u + 1)).map B).flatMap encList).length + 1 = pref.length + 1 + (B u).length := by
       have h1 := encLists_map_range_len (u + 1) B
       simp only [encLists, List.length_cons, start_succ] at h1
-      omega
+      wr_omega
     sep_step -- p := p + 1 + len
     sep_step -- u := u + 1
     rw [start_succ]
-    have hsu1 : start B u ≤ start B rN := by omega
+    have hsu1 : start B u ≤ start B rN := by wr_omega
     have hsu2 : start B u + (B u).length ≤ start B rN := hsu_le
     have hcast1 : ((start B rN - start B u : ℕ) : ℤ) = (start B rN : ℤ) - start B u := Nat.cast_sub hsu1
     have hcast2 : ((start B rN - (start B u + (B u).length) : ℕ) : ℤ) =
         (start B rN : ℤ) - (start B u + (B u).length) := Nat.cast_sub hsu2
-    omega
-  · have hueq : u = rN := by omega
+    wr_omega
+  · have hueq : u = rN := by wr_omega
     subst u
     have henc_eq : (rN :: ((List.range rN).map B).flatMap encList) = encLists ((List.range rN).map B) := by
       simp [encLists]
@@ -300,8 +300,8 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
       emitTrimmedTreesCost x.2.1 (start x.2.2.1 x.2.1) (start x.2.2.2.1 x.2.1)) := by
   sep_enter ⟨G, rN, B, E, outCap⟩ with
     hG hBE hcap hgW hboW hbdW heoW hedW hvW houtW hscrW hnW hmW hrNW hbstW hestW
-  have hw1 : 1 < 2 ^ w := by omega
-  have hcap_pos : 1 ≤ outCap := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hcap_pos : 1 ≤ outCap := by wr_omega
   sep_apply (show Assn.block outPtr outCap =
       Assn.block outPtr 1 * Assn.block (outPtr + 1) (outCap - 1) by
     rw [← Assn.block_add, Nat.add_sub_of_le hcap_pos])
@@ -339,30 +339,30 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
     (fun st => rN - st.1)
     from (0, 0, 0, 0, 0, 0, 0, 0, [])
     with ⟨u, bs_, be_, bLen_, es_, ee_, eLen_, tLen_, Ts⟩
-  · have hu : u < rN := by omega
+  · have hu : u < rN := by wr_omega
     obtain ⟨hB_nd, hB_pos, hB_lt, hE_lt, hConn⟩ := hBE u hu
-    set pref := rN :: Ts.flatMap encList
+    wr_set pref := rN :: Ts.flatMap encList
     have hb_le : start B u + (B u).length ≤ start B rN := by
-      rw [← start_succ]; exact start_mono B (by omega)
+      rw [← start_succ]; exact start_mono B (by wr_omega)
     have he_le : start E u + (E u).length ≤ start E rN := by
-      rw [← start_succ]; exact start_mono E (by omega)
-    have hBu_le : (B u).length ≤ start B rN := by omega
-    have hEu_le : (E u).length ≤ start E rN := by omega
+      rw [← start_succ]; exact start_mono E (by wr_omega)
+    have hBu_le : (B u).length ≤ start B rN := by wr_omega
+    have hEu_le : (E u).length ≤ start E rN := by wr_omega
     have hscr_le : trimBranchTreeScratch (B u).length (E u).length ≤
         trimBranchTreeScratch (start B rN) (start E rN) := by
-      unfold trimBranchTreeScratch; omega
+      unfold trimBranchTreeScratch; wr_omega
     have hpref_def : pref.length = (Ts.flatMap encList).length + 1 := rfl
-    have hpref_room : pref.length + 1 + (B u).length ≤ outCap := by omega
+    have hpref_room : pref.length + 1 + (B u).length ≤ outCap := by wr_omega
     have hbo_len : (offsets rN B).length = rN + 1 := length_offsets rN B
     have heo_len : (offsets rN E).length = rN + 1 := length_offsets rN E
-    have hbo_u : (offsets rN B)[u]'(by rw [length_offsets]; omega) = start B u := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega)]; exact offsets_getD B (by omega)
-    have hbo_u1 : (offsets rN B)[u + 1]'(by rw [length_offsets]; omega) = start B u + (B u).length := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD B (by omega), start_succ]
-    have heo_u : (offsets rN E)[u]'(by rw [length_offsets]; omega) = start E u := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega)]; exact offsets_getD E (by omega)
-    have heo_u1 : (offsets rN E)[u + 1]'(by rw [length_offsets]; omega) = start E u + (E u).length := by
-      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; omega), offsets_getD E (by omega), start_succ]
+    have hbo_u : (offsets rN B)[u]'(by rw [length_offsets]; wr_omega) = start B u := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega)]; exact offsets_getD B (by wr_omega)
+    have hbo_u1 : (offsets rN B)[u + 1]'(by rw [length_offsets]; wr_omega) = start B u + (B u).length := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD B (by wr_omega), start_succ]
+    have heo_u : (offsets rN E)[u]'(by rw [length_offsets]; wr_omega) = start E u := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega)]; exact offsets_getD E (by wr_omega)
+    have heo_u1 : (offsets rN E)[u + 1]'(by rw [length_offsets]; wr_omega) = start E u + (E u).length := by
+      rw [← List.getD_eq_getElem _ 0 (by rw [length_offsets]; wr_omega), offsets_getD E (by wr_omega), start_succ]
     sep_apply (show Assn.adj bOffPtr bDataPtr rN B =
         Assn.list bOffPtr (offsets rN B) * Assn.list bDataPtr (targets rN B) from rfl)
     sep_apply (show Assn.adj eOffPtr eDataPtr rN E =
@@ -374,7 +374,7 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
     have hbe_eq : be = start B u + (B u).length := by rw [‹be = _›]; exact hbo_u1
     subst hbe_eq
     sep_step -- bLen
-    have hbLen_eq : bLen = (B u).length := by omega
+    have hbLen_eq : bLen = (B u).length := by wr_omega
     subst hbLen_eq
     sep_step -- es
     have hes_eq : es = start E u := by rw [‹es = _›]; exact heo_u
@@ -383,7 +383,7 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
     have hee_eq : ee = start E u + (E u).length := by rw [‹ee = _›]; exact heo_u1
     subst hee_eq
     sep_step -- eLen
-    have heLen_eq : eLen = (E u).length := by omega
+    have heLen_eq : eLen = (E u).length := by wr_omega
     subst heLen_eq
     -- Split `bData`, `eData`, `outPtr` block, and `scratch`
     have hb_rejoin : Assn.list bDataPtr (targets u B) *
@@ -405,8 +405,8 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
         Assn.block (outPtr + pref.length) 1 *
         Assn.block (outPtr + pref.length + 1) (B u).length *
         Assn.block (outPtr + pref.length + 1 + (B u).length) (outCap - pref.length - 1 - (B u).length) by
-      rw [← hpref_def, show outPtr + pref.length + 1 + (B u).length = outPtr + pref.length + (1 + (B u).length) by omega,
-        ← Assn.block_add, ← Assn.block_add]; congr 1; omega)
+      rw [← hpref_def, show outPtr + pref.length + 1 + (B u).length = outPtr + pref.length + (1 + (B u).length) by wr_omega,
+        ← Assn.block_add, ← Assn.block_add]; congr 1; wr_omega)
     sep_apply (show Assn.block scratch (trimBranchTreeScratch (start B rN) (start E rN)) =
         Assn.block scratch (trimBranchTreeScratch (B u).length (E u).length) *
         Assn.block (scratch + trimBranchTreeScratch (B u).length (E u).length)
@@ -446,40 +446,40 @@ theorem emitTrimmedTrees_meets {w : ℕ} {prog : Program} {f trimP : ℕ}
       rw [heq, Assn.list_append, Assn.list_append]
       simp only [List.length_append, List.length_cons, List.length_nil, Nat.add_assoc])
     have hpref_next_len : (rN :: (Ts ++ [T]).flatMap encList).length = pref.length + 1 + T.length := by
-      simp [pref, List.flatMap_append, encList]; omega
+      simp [pref, List.flatMap_append, encList]; wr_omega
     have hflat_next_len : ((Ts ++ [T]).flatMap encList).length + 1 = pref.length + 1 + T.length := hpref_next_len
     sep_apply (show Assn.block (outPtr + pref.length + 1 + T.length) ((B u).length - T.length) *
         Assn.block (outPtr + pref.length + 1 + (B u).length) (outCap - pref.length - 1 - (B u).length) =
         Assn.block (outPtr + (rN :: (Ts ++ [T]).flatMap encList).length)
           (outCap - (rN :: (Ts ++ [T]).flatMap encList).length) by
       rw [show outPtr + pref.length + 1 + (B u).length =
-          (outPtr + pref.length + 1 + T.length) + ((B u).length - T.length) by omega,
+          (outPtr + pref.length + 1 + T.length) + ((B u).length - T.length) by wr_omega,
         ← Assn.block_add, hpref_next_len]
-      congr 1 <;> omega)
+      congr 1 <;> wr_omega)
     sep_step -- p := p + 1 + tLen
     sep_step -- u := u + 1
     · unfold trimBranchTreeCost
       rw [start_succ B u, start_succ E u]
-      have hcb1 : ((start B rN - start B u : ℕ) : ℤ) = (start B rN : ℤ) - start B u := Nat.cast_sub (by omega)
+      have hcb1 : ((start B rN - start B u : ℕ) : ℤ) = (start B rN : ℤ) - start B u := Nat.cast_sub (by wr_omega)
       have hcb2 : ((start B rN - (start B u + (B u).length) : ℕ) : ℤ) =
           (start B rN : ℤ) - (start B u + (B u).length) := Nat.cast_sub hb_le
-      have hce1 : ((start E rN - start E u : ℕ) : ℤ) = (start E rN : ℤ) - start E u := Nat.cast_sub (by omega)
+      have hce1 : ((start E rN - start E u : ℕ) : ℤ) = (start E rN : ℤ) - start E u := Nat.cast_sub (by wr_omega)
       have hce2 : ((start E rN - (start E u + (E u).length) : ℕ) : ℤ) =
           (start E rN : ℤ) - (start E u + (E u).length) := Nat.cast_sub he_le
-      omega
-    · rw [hflat_next_len, start_succ]; omega
+      wr_omega
+    · rw [hflat_next_len, start_succ]; wr_omega
     · intro k hk
       by_cases hku : k = u
       · subst k
         have hget : (Ts ++ [T]).getD u [] = T := by
-          rw [List.getD_append_right _ _ _ _ (by omega), hinv_1, Nat.sub_self]; rfl
+          rw [List.getD_append_right _ _ _ _ (by wr_omega), hinv_1, Nat.sub_self]; rfl
         rw [hget]
         exact ⟨hT_len, ‹T.Nodup›, ‹∀ eid ∈ T, eid ∈ E u›, ‹∀ eid ∈ T, eid < G.m ∧ _›,
           ‹((branchTreeGraph G T).induce ((B u).toFinset : Set ℕ)).IsTree›⟩
       · have hget : (Ts ++ [T]).getD k [] = Ts.getD k [] :=
-          List.getD_append _ _ _ _ (by omega)
-        rw [hget]; exact hinv_3 k (by omega)
-  · have hueq : u = rN := by omega
+          List.getD_append _ _ _ _ (by wr_omega)
+        rw [hget]; exact hinv_3 k (by wr_omega)
+  · have hueq : u = rN := by wr_omega
     subst u
     have henc_eq : (rN :: Ts.flatMap encList) = encLists Ts := by simp [encLists, hueq]
     have hlen_eq : (Ts.flatMap encList).length + 1 = (encLists Ts).length := by rw [← henc_eq]; simp
@@ -566,33 +566,33 @@ theorem emitTrimmedWitness_meets {w : ℕ} {prog : Program} {f emitCSRP emitTree
       emitTrimmedWitnessCost x.2.1 x.2.2.2.2.1.length (start x.2.2.1 x.2.1) (start x.2.2.2.1 x.2.1)) := by
   sep_enter ⟨G, rN, B, E, lJoin, outCap⟩ with
     hG hBE hcap hgW hboW hbdW heoW hedW hljW hvW houtW hscrW hnW hmW hrNW hrmW hbstW hestW
-  have hw1 : 1 < 2 ^ w := by omega
-  set B_ls := (List.range rN).map B
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set B_ls := (List.range rN).map B
   have hB_len : (encLists B_ls).length = 1 + rN + start B rN := encLists_map_range_len rN B
   have hB_le_cap : (encLists ((List.range rN).map B)).length ≤ outCap := by
-    change (encLists B_ls).length ≤ outCap; omega
+    change (encLists B_ls).length ≤ outCap; wr_omega
   sep_step from (rN, B, outCap) -- emitCSRP
   have hp1_eq : p1 = outPtr + (encLists B_ls).length := ‹p1 = _›
   subst hp1_eq
-  set rem1 := outCap - (encLists B_ls).length
-  have hrem1_ge : 1 + rN + start B rN + (1 + lJoin.length) ≤ rem1 := by omega
+  wr_set rem1 := outCap - (encLists B_ls).length
+  have hrem1_ge : 1 + rN + start B rN + (1 + lJoin.length) ≤ rem1 := by wr_omega
   sep_apply (show Assn.block (outPtr + (encLists B_ls).length) rem1 =
       Assn.block (outPtr + (encLists B_ls).length) (rem1 - (1 + lJoin.length)) *
       Assn.block (outPtr + (encLists B_ls).length + (rem1 - (1 + lJoin.length))) (1 + lJoin.length) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_step from (G, rN, B, E, rem1 - (1 + lJoin.length)) -- emitTreesP
   have hT_le : (encLists T_list).length ≤ rem1 - (1 + lJoin.length) := ‹(encLists T_list).length ≤ _›
-  set p2Addr := outPtr + (encLists B_ls).length + (encLists T_list).length
+  wr_set p2Addr := outPtr + (encLists B_ls).length + (encLists T_list).length
   sep_apply (show Assn.block p2Addr ((rem1 - (1 + lJoin.length)) - (encLists T_list).length) *
       Assn.block (outPtr + (encLists B_ls).length + (rem1 - (1 + lJoin.length))) (1 + lJoin.length) =
       Assn.block p2Addr 1 * Assn.block (p2Addr + 1) lJoin.length *
       Assn.block (p2Addr + 1 + lJoin.length)
         (outCap - ((encLists B_ls).length + (encLists T_list).length + (1 + lJoin.length))) by
     rw [show outPtr + (encLists B_ls).length + (rem1 - (1 + lJoin.length)) =
-        p2Addr + ((rem1 - (1 + lJoin.length)) - (encLists T_list).length) by omega,
-      show p2Addr + 1 + lJoin.length = p2Addr + (1 + lJoin.length) by omega,
+        p2Addr + ((rem1 - (1 + lJoin.length)) - (encLists T_list).length) by wr_omega,
+      show p2Addr + 1 + lJoin.length = p2Addr + (1 + lJoin.length) by wr_omega,
       ← Assn.block_add, ← Assn.block_add, ← Assn.block_add]
-    congr 1; omega)
+    congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list lJoinPtr lJoin, Assn.list outPtr (encLists ((List.range rN).map B))])
     (post := [Assn.block (p2Addr + 1) lJoin.length,
@@ -632,8 +632,8 @@ theorem emitTrimmedWitness_meets {w : ℕ} {prog : Program} {f emitCSRP emitTree
   sep_apply (show Assn.block (p2Addr + 1 + lJoin.length)
         (outCap - ((encLists B_ls).length + (encLists T_list).length + (1 + lJoin.length))) =
       Assn.block (outPtr + W.encode.length) (outCap - W.encode.length) by
-    rw [hW_len]; congr 1; dsimp only [p2Addr]; omega)
+    rw [hW_len]; congr 1; dsimp only [p2Addr]; wr_omega)
   sep_step -- return p2 + 1 + rM
-  unfold emitTrimmedWitnessCost; push_cast; omega
+  unfold emitTrimmedWitnessCost; push_cast; wr_omega
 
 end MinorDecomp

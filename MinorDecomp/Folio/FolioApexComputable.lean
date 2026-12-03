@@ -144,11 +144,11 @@ private lemma primrec_list_take {α : Type*} [Primcodable α] :
     cases h : l[k]? with
     | none =>
       have hge : l.length ≤ k := List.getElem?_eq_none_iff.mp h
-      simp [List.take_of_length_le hge, List.take_of_length_le (by omega : l.length ≤ k + 1)]
+      simp [List.take_of_length_le hge, List.take_of_length_le (by wr_omega : l.length ≤ k + 1)]
     | some v =>
       have hlt : k < l.length := by
         by_contra hge
-        rw [List.getElem?_eq_none (by omega)] at h; cases h
+        rw [List.getElem?_eq_none (by wr_omega)] at h; cases h
       rw [List.take_succ_eq_append_getElem hlt]
       have hv : l[k]'hlt = v := Option.some.inj (List.getElem?_eq_getElem hlt ▸ h)
       rw [hv]
@@ -228,7 +228,7 @@ private lemma primrec_list_subsetsAtMost {α : Type} [Primcodable α] :
     induction l with
     | nil =>
       intro j hj
-      simp only [List.foldr_nil, List.getD_eq_getElem _ _ (by simp; omega : j < (List.replicate (k + 1) ([[]] : List (List α))).length),
+      simp only [List.foldr_nil, List.getD_eq_getElem _ _ (by simp; wr_omega : j < (List.replicate (k + 1) ([[]] : List (List α))).length),
         List.getElem_replicate]
       cases j <;> rfl
     | cons a tl ih =>
@@ -242,13 +242,13 @@ private lemma primrec_list_subsetsAtMost {α : Type} [Primcodable α] :
             (tl.foldr (fun a prev => stepBucket k a prev) (List.replicate (k + 1) [[]])).getD (j' + 1) [] ++
             ((tl.foldr (fun a prev => stepBucket k a prev) (List.replicate (k + 1) [[]])).getD j' []).map (a :: ·) := by
         dsimp only [stepBucket]
-        rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_map, List.getElem_range]
+        rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_map, List.getElem_range]
         cases j <;> rfl
       rw [hgetS]
       cases j with
       | zero => rfl
       | succ j' =>
-        simp only [allValidSnapPatterns.subsetsAtMost, ih (j' + 1) (by omega), ih j' (by omega)]
+        simp only [allValidSnapPatterns.subsetsAtMost, ih (j' + 1) (by wr_omega), ih j' (by wr_omega)]
   exact hinv l k le_rfl
 
 private lemma primrec_list_subsetsAtMost_hasAmbient {α : Type} [Primcodable α] :
@@ -941,7 +941,7 @@ private lemma primrec_encExRange (tag : ℕ) (f : ℕ → ℕ → List ℕ → L
     rw [hfs, ← ih (base + 1), List.range_succ_eq_map, List.map_cons, List.foldr_cons, Nat.add_zero]
     congr 3
     rw [List.map_map]
-    exact congrFun (congrArg List.map (funext fun i => by show base + (i + 1) = base + 1 + i; omega)) _
+    exact congrFun (congrArg List.map (funext fun i => by show base + (i + 1) = base + 1 + i; wr_omega)) _
 
 private lemma primrec_encExVRange :
     Primrec (fun p : ℕ × ℕ × List ℕ => encExVRange p.1 p.2.1 p.2.2) :=
@@ -2808,7 +2808,7 @@ private lemma computable_folioApexParams :
     (Primrec₂.unpaired'.1 Nat.Primrec.pow).to_comp.comp hf hg
   have hmax {f g : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) (hg : Computable g) :
       Computable (fun x => max (f x) (g x)) := by
-    have heq : (fun x => max (f x) (g x)) = fun x => f x + (g x - f x) := by funext x; omega
+    have heq : (fun x => max (f x) (g x)) = fun x => f x + (g x - f x) := by funext x; wr_omega
     rw [heq]; exact hadd hf (hsub hg hf)
   have hdiv2 : Computable (fun n : ℕ => n / 2) :=
     Primrec.nat_div.to_comp.comp Computable.id (Computable.const 2)

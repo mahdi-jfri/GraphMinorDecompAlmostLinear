@@ -70,7 +70,7 @@ theorem connChipSplitLabels_meets {w : ℕ} {prog : Program} {f copyP inverseP :
       60*x.2.2+100)) :
     Meets w prog f ((connChipSplitLabelsSpec w).withCost fun x _ => 100*x.n+250) := by
   sep_enter x with hn hChild hParent hParentArena hChildArena hIdx hnWord hpWord hcWord hrWord hmWord
-  have hw : 1 < 2^w := by omega
+  have hw : 1 < 2^w := by wr_omega
   sep_step from (x.moved,x.child,0,0,x.n)
   have hChildShape : x.child.take 0 ++ ((x.moved.drop 0).take x.n ++ x.child.drop (0+x.n)) =
       x.moved.take x.n ++ x.child.drop x.n := by simp only [List.take_zero,List.drop_zero,
@@ -79,7 +79,7 @@ theorem connChipSplitLabels_meets {w : ℕ} {prog : Program} {f copyP inverseP :
   sep_step from (x.moved,x.reverse,x.n)
   have hChildLen : (x.moved.take x.n ++ x.child.drop x.n).length = x.child.length := by
     simp only [List.length_append,List.length_take,List.length_drop,Nat.min_eq_left hn]
-    omega
+    wr_omega
   have hRLen := connChipSplitInversePrefix_length x.reverse x.moved x.n
   have hRSetLen : ((connChipSplitInversePrefix x.reverse x.moved x.n).set
       x.parentArena x.parentLocal).length = x.reverse.length := by

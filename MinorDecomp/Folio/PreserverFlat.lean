@@ -189,7 +189,7 @@ private lemma addRangeToTreeDecomp_valid {H : Graph} (hH : H.IsValid) {k w : ℕ
       rw [hbag_eq t, Finset.mem_union, Finset.mem_range] at hv
       rcases hv with hvD | hvk
       · exact hD.2.2.2.2.1 (eFin t) v hvD
-      · omega
+      · wr_omega
     · intro v hv
       obtain ⟨t, ht⟩ := hD.2.2.2.2.2.1 v hv
       exact ⟨eFin.symm t, by rw [hbag_eq (eFin.symm t)]; exact Finset.mem_union_left _ ht⟩
@@ -274,7 +274,7 @@ private lemma addRangeToTreeDecomp_valid {H : Graph} (hH : H.IsValid) {k w : ℕ
     have hw_t := hw (eFin t)
     rw [Finset.card_range] at hcard
     change (D.bag t.1).card ≤ w + 1 at hw_t
-    omega
+    wr_omega
 
 /-- Deleting edges incident to `W` cannot create a new minor. -/
 private lemma hasMinor_of_deleteVertsGraph {K G : Graph} {W : Finset ℕ}
@@ -442,13 +442,13 @@ private lemma cFlatDecomp_normalized_preserves_edges {Bstar : FinSimpleGraph}
     · have heq : F.verts ∩ D'.G0.verts = {u, v} :=
         (Finset.eq_of_subset_of_card_le hsub2 (by rw [Finset.card_pair hne, hcard2])).symm
       exact D'.flap_attach_two F hF_mem u v heq hne
-    · have hcard3 : (F.verts ∩ D'.G0.verts).card = 3 := by omega
+    · have hcard3 : (F.verts ∩ D'.G0.verts).card = 3 := by wr_omega
       have hne_sd : ((F.verts ∩ D'.G0.verts) \ {u, v}).Nonempty := by
         rw [Finset.nonempty_iff_ne_empty]
         intro hemp
         have hsub' : F.verts ∩ D'.G0.verts ⊆ {u, v} := Finset.sdiff_eq_empty_iff_subset.mp hemp
         have hle := Finset.card_le_card hsub'
-        rw [Finset.card_pair hne] at hle; omega
+        rw [Finset.card_pair hne] at hle; wr_omega
       obtain ⟨w, hw_sd⟩ := hne_sd
       obtain ⟨hw_P, hw_not⟩ := Finset.mem_sdiff.mp hw_sd
       have hwu : u ≠ w := fun h => hw_not (by simp [h])
@@ -480,8 +480,8 @@ private lemma wall_verts_has_adj {G : Graph} {h r : ℕ} (hh : 2 ≤ h) (hr : 2 
         ⟨i, j, i, j + 1, rfl, rfl, hi, hj, hi, hj1, hc, hc1, Or.inl ⟨rfl, Or.inl rfl⟩⟩⟩
     have hstep_left : 0 < j → isElemWallCorner h r i (j - 1) = false →
         ∃ v ∈ elemWallVerts h r, (elemWallAdj h r).Adj (gridVertex (2 * r) i j) v := fun hj0 hc0 =>
-      ⟨gridVertex (2 * r) i (j - 1), gridVertex_mem_elemWallVerts hi (by omega) hc0,
-        ⟨i, j, i, j - 1, rfl, rfl, hi, hj, hi, by omega, hc, hc0, Or.inl ⟨rfl, Or.inr (by omega)⟩⟩⟩
+      ⟨gridVertex (2 * r) i (j - 1), gridVertex_mem_elemWallVerts hi (by wr_omega) hc0,
+        ⟨i, j, i, j - 1, rfl, rfl, hi, hj, hi, by wr_omega, hc, hc0, Or.inl ⟨rfl, Or.inr (by wr_omega)⟩⟩⟩
     by_cases hj1 : j + 1 < 2 * r ∧ isElemWallCorner h r i (j + 1) = false
     · exact hstep_right hj1.1 hj1.2
     · have hj0 : 0 < j ∧ isElemWallCorner h r i (j - 1) = false := by
@@ -496,8 +496,8 @@ private lemma wall_verts_has_adj {G : Graph} {h r : ℕ} (hh : 2 ≤ h) (hr : 2 
             have hnotf : ¬ isElemWallCorner h r i (j + 1) = false := by rw [hcorn]; simp
             rw [isElemWallCorner_eq_false_iff] at hnotf
             simp only [hpar, ↓reduceIte] at hnotf
-            omega
-          · omega
+            wr_omega
+          · wr_omega
         · simp only [hpar, ↓reduceIte] at hc ⊢
           by_cases hj_next : j + 1 < 2 * r
           · have hcorn : isElemWallCorner h r i (j + 1) = true := by
@@ -507,8 +507,8 @@ private lemma wall_verts_has_adj {G : Graph} {h r : ℕ} (hh : 2 ≤ h) (hr : 2 
             have hnotf : ¬ isElemWallCorner h r i (j + 1) = false := by rw [hcorn]; simp
             rw [isElemWallCorner_eq_false_iff] at hnotf
             simp only [hpar, ↓reduceIte] at hnotf
-            omega
-          · omega
+            wr_omega
+          · wr_omega
       exact hstep_left hj0.1 hj0.2
   have hpath_adj : ∀ {P : Path} (hP : P.IsPathIn G {v | v < G.n} {e | e < G.m}),
       2 ≤ P.verts.length → ∀ z ∈ P.verts, ∃ y, G.adj.Adj z y := by
@@ -517,22 +517,22 @@ private lemma wall_verts_has_adj {G : Graph} {h r : ℕ} (hh : 2 ≤ h) (hr : 2 
     have hP_el : P.edges.length + 1 = P.verts.length := hP.2.2.1
     by_cases hi1 : idx < P.edges.length
     · obtain ⟨hlt, _, hj⟩ := hP.2.2.2.2 ⟨idx, hi1⟩
-      have hne : P.verts[idx]'hidx ≠ P.verts[idx + 1]'(by omega) := fun heq =>
-        by have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; omega
-      have hj' : Joins (G.edge ⟨P.edges[idx]'hi1, hlt⟩) (P.verts[idx]'hidx) (P.verts[idx + 1]'(by omega)) := by
-        rw [List.getD_eq_getElem _ 0 hidx, List.getD_eq_getElem _ 0 (show idx + 1 < P.verts.length by omega)] at hj
+      have hne : P.verts[idx]'hidx ≠ P.verts[idx + 1]'(by wr_omega) := fun heq =>
+        by have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; wr_omega
+      have hj' : Joins (G.edge ⟨P.edges[idx]'hi1, hlt⟩) (P.verts[idx]'hidx) (P.verts[idx + 1]'(by wr_omega)) := by
+        rw [List.getD_eq_getElem _ 0 hidx, List.getD_eq_getElem _ 0 (show idx + 1 < P.verts.length by wr_omega)] at hj
         exact hj
-      exact ⟨P.verts[idx + 1]'(by omega), hne, G.edge ⟨P.edges[idx]'hi1, hlt⟩, List.getElem_mem hlt, hj'⟩
-    · have hi0 : idx - 1 < P.edges.length := by omega
+      exact ⟨P.verts[idx + 1]'(by wr_omega), hne, G.edge ⟨P.edges[idx]'hi1, hlt⟩, List.getElem_mem hlt, hj'⟩
+    · have hi0 : idx - 1 < P.edges.length := by wr_omega
       obtain ⟨hlt, _, hj⟩ := hP.2.2.2.2 ⟨idx - 1, hi0⟩
-      have hne : P.verts[idx]'hidx ≠ P.verts[idx - 1]'(by omega) := fun heq =>
-        by have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; omega
-      have hj' : Joins (G.edge ⟨P.edges[idx - 1]'hi0, hlt⟩) (P.verts[idx - 1]'(by omega)) (P.verts[idx]'hidx) := by
-        have hstep : idx - 1 + 1 = idx := by omega
-        rw [List.getD_eq_getElem _ 0 (show idx - 1 < P.verts.length by omega),
-          List.getD_eq_getElem _ 0 (show idx - 1 + 1 < P.verts.length by omega)] at hj
+      have hne : P.verts[idx]'hidx ≠ P.verts[idx - 1]'(by wr_omega) := fun heq =>
+        by have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq; wr_omega
+      have hj' : Joins (G.edge ⟨P.edges[idx - 1]'hi0, hlt⟩) (P.verts[idx - 1]'(by wr_omega)) (P.verts[idx]'hidx) := by
+        have hstep : idx - 1 + 1 = idx := by wr_omega
+        rw [List.getD_eq_getElem _ 0 (show idx - 1 < P.verts.length by wr_omega),
+          List.getD_eq_getElem _ 0 (show idx - 1 + 1 < P.verts.length by wr_omega)] at hj
         simpa [hstep] using hj
-      exact ⟨P.verts[idx - 1]'(by omega), hne, G.edge ⟨P.edges[idx - 1]'hi0, hlt⟩, List.getElem_mem hlt, hj'.symm⟩
+      exact ⟨P.verts[idx - 1]'(by wr_omega), hne, G.edge ⟨P.edges[idx - 1]'hi0, hlt⟩, List.getElem_mem hlt, hj'.symm⟩
   have hedge_len2 : ∀ {u v : ℕ} (hu : u ∈ elemWallVerts h r) (hv : v ∈ elemWallVerts h r)
       (hadj : (elemWallAdj h r).Adj u v), 2 ≤ (W.subdiv.edgePath s(u, v)).verts.length := by
     intro u v hu hv hadj
@@ -579,7 +579,7 @@ private theorem build_workspace_from_rectCycle
     (GP : GridPartition Γ_mid (2 * q + 8) (2 * q + 8))
     (hGP_cov : ∀ v ∈ Γ_mid.verts, ∃ r c : Fin (2 * q + 8), v ∈ GP.cell r c)
     (C_B : List (Fin Γ_mid.map.F)) (hC_B_real : Γ_mid.IsRealCycle C_B)
-    (hv_cyc_ex : ∃ v ∈ GP.cell ⟨1, by omega⟩ ⟨2, by omega⟩, Γ_mid.OnCycleVert C_B v)
+    (hv_cyc_ex : ∃ v ∈ GP.cell ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩, Γ_mid.OnCycleVert C_B v)
     (hC_B_in : ∀ r c : Fin (2 * q + 8), 1 < r.1 → r.1 < 2 * q + 6 → 1 < c.1 → c.1 < 2 * q + 6 →
       ∀ v ∈ GP.cell r c, Γ_mid.InStrictInner C_B v)
     (hC_B_out : ∀ r c : Fin (2 * q + 8), (r.1 < 1 ∨ 2 * q + 6 < r.1 ∨ c.1 < 1 ∨ 2 * q + 6 < c.1) →
@@ -598,16 +598,16 @@ private theorem build_workspace_from_rectCycle
   let M : ℕ := 2 * q + 4
   obtain ⟨v_cyc, hv_cyc_cell, hv_cyc_onC⟩ := hv_cyc_ex
   obtain ⟨u₂, hu₂_cell, u₁, hu₁_cell, hu21_adj⟩ :=
-    GP.cell_adj (⟨2, by omega⟩, ⟨2, by omega⟩) (⟨1, by omega⟩, ⟨2, by omega⟩)
+    GP.cell_adj (⟨2, by wr_omega⟩, ⟨2, by wr_omega⟩) (⟨1, by wr_omega⟩, ⟨2, by wr_omega⟩)
       (show ((2 : ℤ) - 1).natAbs + ((2 : ℤ) - 2).natAbs = 1 by rfl)
-  obtain ⟨w12, hw12_supp⟩ := GP.cell_conn ⟨1, by omega⟩ ⟨2, by omega⟩ u₁ hu₁_cell v_cyc hv_cyc_cell
+  obtain ⟨w12, hw12_supp⟩ := GP.cell_conn ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩ u₁ hu₁_cell v_cyc hv_cyc_cell
   have hpref_ex : ∀ {s t : ℕ} (wk : Γ_mid.adj.Walk s t),
-      (∀ x ∈ wk.support, x ∈ GP.cell ⟨1, by omega⟩ ⟨2, by omega⟩) →
+      (∀ x ∈ wk.support, x ∈ GP.cell ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩) →
       Γ_mid.OnCycleVert C_B t →
       (¬ Γ_mid.OnCycleVert C_B s → Γ_mid.InStrictInner C_B s) →
       ∃ (v_hit : ℕ) (wp : Γ_mid.adj.Walk s v_hit),
         Γ_mid.OnCycleVert C_B v_hit ∧
-        (∀ x ∈ wp.support, x ∈ GP.cell ⟨1, by omega⟩ ⟨2, by omega⟩) ∧
+        (∀ x ∈ wp.support, x ∈ GP.cell ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩) ∧
         (∀ x ∈ wp.support.dropLast, Γ_mid.InStrictInner C_B x) := by
     intro s t wk
     induction wk with
@@ -635,8 +635,8 @@ private theorem build_workspace_from_rectCycle
           · exact ha_str
           · exact hwp_dl x hx'
   have hu₂_str : Γ_mid.InStrictInner C_B u₂ :=
-    hC_B_in ⟨2, by omega⟩ ⟨2, by omega⟩ (by dsimp; omega) (by dsimp; omega)
-      (by dsimp; omega) (by dsimp; omega) u₂ hu₂_cell
+    hC_B_in ⟨2, by wr_omega⟩ ⟨2, by wr_omega⟩ (by dsimp; wr_omega) (by dsimp; wr_omega)
+      (by dsimp; wr_omega) (by dsimp; wr_omega) u₂ hu₂_cell
   have hu₁_in : ¬ Γ_mid.OnCycleVert C_B u₁ → Γ_mid.InStrictInner C_B u₁ := fun h =>
     (Γ_mid.adj_closedInner_of_strictInner hC_B_real.1 hu₂_str hu21_adj).resolve_left h
   obtain ⟨v_hit, wp, hv_hit_onC, hwp_cell, hwp_dl⟩ := hpref_ex w12 hw12_supp hv_cyc_onC hu₁_in
@@ -660,7 +660,7 @@ private theorem build_workspace_from_rectCycle
   obtain ⟨wp_D, hwp_D_sp⟩ := hwp_lift wp hwp_dl
   have hu21_D : Γ_tgt.adj.Adj u₂ u₁ := hEdge_pres u₂ u₁ hu21_adj (Or.inl hu₂_str)
   let P_tail : Finset ℕ := wp.support.toFinset
-  have hP_tail_sub_12 : P_tail ⊆ GP.cell ⟨1, by omega⟩ ⟨2, by omega⟩ := fun x hx =>
+  have hP_tail_sub_12 : P_tail ⊆ GP.cell ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩ := fun x hx =>
     hwp_cell x (List.mem_toFinset.mp hx)
   have hP_tail_sub_D : P_tail ⊆ Γ_tgt.verts := by
     intro x hx
@@ -676,23 +676,23 @@ private theorem build_workspace_from_rectCycle
         exact hx_sp.resolve_right hxe
       exact Or.inr (hwp_dl x hx_dl)
   let cell₀ : Fin M → Fin M → Finset ℕ := fun i j =>
-    if i.1 = 0 ∧ j.1 = 0 then GP.cell ⟨2, by omega⟩ ⟨2, by omega⟩ ∪ P_tail
-    else GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩
-  have hinner_str : ∀ i j : Fin M, ∀ x ∈ GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩,
+    if i.1 = 0 ∧ j.1 = 0 then GP.cell ⟨2, by wr_omega⟩ ⟨2, by wr_omega⟩ ∪ P_tail
+    else GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩
+  have hinner_str : ∀ i j : Fin M, ∀ x ∈ GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩,
       Γ_mid.InStrictInner C_B x := fun i j x hx =>
-    hC_B_in ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ (by dsimp; omega) (by dsimp; omega)
-      (by dsimp; omega) (by dsimp; omega) x hx
+    hC_B_in ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ (by dsimp; wr_omega) (by dsimp; wr_omega)
+      (by dsimp; wr_omega) (by dsimp; wr_omega) x hx
   have hcell₀_sub : ∀ i j : Fin M, cell₀ i j ⊆ Γ_tgt.verts := fun i j x hx => by
     dsimp only [cell₀] at hx
     split_ifs at hx
     · rcases Finset.mem_union.mp hx with h1 | h2
-      · rw [hV_eq]; exact Or.inr (hinner_str ⟨0, by omega⟩ ⟨0, by omega⟩ x h1)
+      · rw [hV_eq]; exact Or.inr (hinner_str ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ x h1)
       · exact hP_tail_sub_D h2
     · rw [hV_eq]; exact Or.inr (hinner_str i j x hx)
   have hcell₀_ne : ∀ i j : Fin M, (cell₀ i j).Nonempty := fun i j => by
     dsimp only [cell₀]; split_ifs
-    · exact (GP.cell_nonempty ⟨2, by omega⟩ ⟨2, by omega⟩).mono Finset.subset_union_left
-    · exact GP.cell_nonempty ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩
+    · exact (GP.cell_nonempty ⟨2, by wr_omega⟩ ⟨2, by wr_omega⟩).mono Finset.subset_union_left
+    · exact GP.cell_nonempty ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩
   have hcell₀_disj : ∀ i₁ j₁ i₂ j₂ : Fin M, (i₁, j₁) ≠ (i₂, j₂) →
       Disjoint (cell₀ i₁ j₁) (cell₀ i₂ j₂) := by
     intro i₁ j₁ i₂ j₂ hne
@@ -702,37 +702,37 @@ private theorem build_workspace_from_rectCycle
         (congrArg (fun p => p.1.1) heq) (congrArg (fun p => p.2.1) heq)))
     dsimp only [cell₀]
     split_ifs with h1 h2 h2
-    · exact (hne (Prod.ext (Fin.ext (by dsimp only; omega)) (Fin.ext (by dsimp only; omega)))).elim
+    · exact (hne (Prod.ext (Fin.ext (by dsimp only; wr_omega)) (Fin.ext (by dsimp only; wr_omega)))).elim
     · exact Finset.disjoint_union_left.mpr
         ⟨hdisj_GP _ _ _ _ (by
             intro h; apply hne
             have hf : 2 = i₂.1 + 2 := congrArg Prod.fst h
             have hs : 2 = j₂.1 + 2 := congrArg Prod.snd h
-            exact Prod.ext (Fin.ext (by dsimp only; omega)) (Fin.ext (by dsimp only; omega))),
+            exact Prod.ext (Fin.ext (by dsimp only; wr_omega)) (Fin.ext (by dsimp only; wr_omega))),
          Disjoint.mono_left hP_tail_sub_12 (hdisj_GP _ _ _ _ (by
-            intro h; have hf : 1 = i₂.1 + 2 := congrArg Prod.fst h; omega))⟩
+            intro h; have hf : 1 = i₂.1 + 2 := congrArg Prod.fst h; wr_omega))⟩
     · exact Finset.disjoint_union_right.mpr
         ⟨hdisj_GP _ _ _ _ (by
             intro h; apply hne
             have hf : i₁.1 + 2 = 2 := congrArg Prod.fst h
             have hs : j₁.1 + 2 = 2 := congrArg Prod.snd h
-            exact Prod.ext (Fin.ext (by dsimp only; omega)) (Fin.ext (by dsimp only; omega))),
+            exact Prod.ext (Fin.ext (by dsimp only; wr_omega)) (Fin.ext (by dsimp only; wr_omega))),
          Disjoint.mono_right hP_tail_sub_12 (hdisj_GP _ _ _ _ (by
-            intro h; have hf : i₁.1 + 2 = 1 := congrArg Prod.fst h; omega))⟩
+            intro h; have hf : i₁.1 + 2 = 1 := congrArg Prod.fst h; wr_omega))⟩
     · exact hdisj_GP _ _ _ _ (by
         intro h; apply hne
         have hf : i₁.1 + 2 = i₂.1 + 2 := congrArg Prod.fst h
         have hs : j₁.1 + 2 = j₂.1 + 2 := congrArg Prod.snd h
-        exact Prod.ext (Fin.ext (by dsimp only; omega)) (Fin.ext (by dsimp only; omega)))
+        exact Prod.ext (Fin.ext (by dsimp only; wr_omega)) (Fin.ext (by dsimp only; wr_omega)))
   have hcell_lift : ∀ (i j : Fin M) (u v : ℕ),
-      u ∈ GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ →
-      v ∈ GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ →
+      u ∈ GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ →
+      v ∈ GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ →
       ∃ w : Γ_tgt.adj.Walk u v,
-        ∀ x ∈ w.support, x ∈ GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ := by
+        ∀ x ∈ w.support, x ∈ GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ := by
     intro i j u v hu hv
-    obtain ⟨w, hw⟩ := GP.cell_conn ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩ u hu v hv
+    obtain ⟨w, hw⟩ := GP.cell_conn ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩ u hu v hv
     have hrec : ∀ {a b : ℕ} (wk : Γ_mid.adj.Walk a b),
-        (∀ x ∈ wk.support, x ∈ GP.cell ⟨i.1 + 2, by omega⟩ ⟨j.1 + 2, by omega⟩) →
+        (∀ x ∈ wk.support, x ∈ GP.cell ⟨i.1 + 2, by wr_omega⟩ ⟨j.1 + 2, by wr_omega⟩) →
         ∃ wk' : Γ_tgt.adj.Walk a b, wk'.support = wk.support := by
       intro a b wk
       induction wk with
@@ -749,12 +749,12 @@ private theorem build_workspace_from_rectCycle
     intro i j u hu v hv
     dsimp only [cell₀] at hu hv ⊢
     split_ifs at hu hv ⊢ with h00
-    · have hto_u2 : ∀ z ∈ GP.cell ⟨2, by omega⟩ ⟨2, by omega⟩ ∪ P_tail,
+    · have hto_u2 : ∀ z ∈ GP.cell ⟨2, by wr_omega⟩ ⟨2, by wr_omega⟩ ∪ P_tail,
           ∃ w : Γ_tgt.adj.Walk z u₂, ∀ x ∈ w.support,
-            x ∈ GP.cell ⟨2, by omega⟩ ⟨2, by omega⟩ ∪ P_tail := by
+            x ∈ GP.cell ⟨2, by wr_omega⟩ ⟨2, by wr_omega⟩ ∪ P_tail := by
         intro z hz
         rcases Finset.mem_union.mp hz with h1 | h2
-        · obtain ⟨w, hw⟩ := hcell_lift ⟨0, by omega⟩ ⟨0, by omega⟩ z u₂ h1 hu₂_cell
+        · obtain ⟨w, hw⟩ := hcell_lift ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ z u₂ h1 hu₂_cell
           exact ⟨w, fun x hx => Finset.mem_union_left _ (hw x hx)⟩
         · have hz_sp : z ∈ wp_D.support := hwp_D_sp.symm ▸ List.mem_toFinset.mp h2
           let w_to_u1 : Γ_tgt.adj.Walk z u₁ := (wp_D.takeUntil z hz_sp).reverse
@@ -779,32 +779,32 @@ private theorem build_workspace_from_rectCycle
     intro p₁ p₂ hga
     have h1 := p₁.1.2; have h2 := p₁.2.2; have h3 := p₂.1.2; have h4 := p₂.2.2
     dsimp only [M] at h1 h2 h3 h4
-    let q₁ : Fin (2 * q + 8) × Fin (2 * q + 8) := (⟨p₁.1.1 + 2, by omega⟩, ⟨p₁.2.1 + 2, by omega⟩)
-    let q₂ : Fin (2 * q + 8) × Fin (2 * q + 8) := (⟨p₂.1.1 + 2, by omega⟩, ⟨p₂.2.1 + 2, by omega⟩)
+    let q₁ : Fin (2 * q + 8) × Fin (2 * q + 8) := (⟨p₁.1.1 + 2, by wr_omega⟩, ⟨p₁.2.1 + 2, by wr_omega⟩)
+    let q₂ : Fin (2 * q + 8) × Fin (2 * q + 8) := (⟨p₂.1.1 + 2, by wr_omega⟩, ⟨p₂.2.1 + 2, by wr_omega⟩)
     have hga' : CellGridAdj q₁ q₂ := by
-      unfold CellGridAdj at hga ⊢; dsimp only [q₁, q₂]; omega
+      unfold CellGridAdj at hga ⊢; dsimp only [q₁, q₂]; wr_omega
     obtain ⟨u, hu, v, hv, huv⟩ := GP.cell_adj q₁ q₂ hga'
     have hu_in : u ∈ cell₀ p₁.1 p₁.2 := by
       dsimp only [cell₀]; split_ifs with h
       · exact Finset.mem_union_left _ (by
           rcases h with ⟨h1, h2⟩
-          have hr : q₁.1 = ⟨2, by omega⟩ := Fin.ext (by dsimp [q₁]; omega)
-          have hc : q₁.2 = ⟨2, by omega⟩ := Fin.ext (by dsimp [q₁]; omega)
+          have hr : q₁.1 = ⟨2, by wr_omega⟩ := Fin.ext (by dsimp [q₁]; wr_omega)
+          have hc : q₁.2 = ⟨2, by wr_omega⟩ := Fin.ext (by dsimp [q₁]; wr_omega)
           rw [hr, hc] at hu; exact hu)
       · exact hu
     have hv_in : v ∈ cell₀ p₂.1 p₂.2 := by
       dsimp only [cell₀]; split_ifs with h
       · exact Finset.mem_union_left _ (by
           rcases h with ⟨h1, h2⟩
-          have hr : q₂.1 = ⟨2, by omega⟩ := Fin.ext (by dsimp [q₂]; omega)
-          have hc : q₂.2 = ⟨2, by omega⟩ := Fin.ext (by dsimp [q₂]; omega)
+          have hr : q₂.1 = ⟨2, by wr_omega⟩ := Fin.ext (by dsimp [q₂]; wr_omega)
+          have hc : q₂.2 = ⟨2, by wr_omega⟩ := Fin.ext (by dsimp [q₂]; wr_omega)
           rw [hr, hc] at hv; exact hv)
       · exact hv
     exact ⟨u, hu_in, v, hv_in, hEdge_pres u v huv (Or.inl (hinner_str p₁.1 p₁.2 u hu))⟩
-  have hv_hit_mem : v_hit ∈ cell₀ ⟨0, by omega⟩ ⟨0, by omega⟩ := by
+  have hv_hit_mem : v_hit ∈ cell₀ ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ := by
     dsimp only [cell₀]; simp only [and_self, ↓reduceIte]
     exact Finset.mem_union_right _ (List.mem_toFinset.mpr (SimpleGraph.Walk.end_mem_support wp))
-  have hcell₀_outer : ∃ v ∈ cell₀ ⟨0, by omega⟩ ⟨0, by omega⟩, Γ_tgt.OnOuterFace v :=
+  have hcell₀_outer : ∃ v ∈ cell₀ ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩, Γ_tgt.OnOuterFace v :=
     ⟨v_hit, hv_hit_mem, (hOut_iff v_hit).mpr hv_hit_onC⟩
   have hcell₀_reach : ∀ v ∈ Γ_tgt.verts,
       ∃ i j : Fin M, ∃ u ∈ cell₀ i j, Γ_tgt.adj.Reachable v u := by
@@ -830,7 +830,7 @@ private theorem build_workspace_from_rectCycle
         | zero => intro _ x hx x₀ hx₀; rw [Option.some.inj (hx₀.symm.trans hx)]
         | succ m ih =>
           intro hm x hx x₀ hx₀
-          have hm' : m < C_tgt.length := by omega
+          have hm' : m < C_tgt.length := by wr_omega
           have hreal := hC_tgt_bounds.1.2 _ (List.getElem_mem hm')
           obtain ⟨xm, hxm⟩ := Option.ne_none_iff_exists'.mp (Γ_tgt.map_valid.2.2.1 _ hreal).1
           have hmod : (m + 1) % C_tgt.length = m + 1 := Nat.mod_eq_of_lt hm
@@ -844,9 +844,9 @@ private theorem build_workspace_from_rectCycle
       obtain ⟨x₀, hx₀⟩ := Option.ne_none_iff_exists'.mp (Γ_tgt.map_valid.2.2.1 _ hreal0).1
       exact (hto0 ix hix x hlabx x₀ hx₀).symm.trans (hto0 iy hiy y hlaby x₀ hx₀)
     -- Pick any vertex `v_out` in `GP.cell 0 0` (guaranteed `¬ Γ_mid.InClosedInner C_B v_out`).
-    obtain ⟨v_out, hv_out_cell⟩ := GP.cell_nonempty ⟨0, by omega⟩ ⟨0, by omega⟩
+    obtain ⟨v_out, hv_out_cell⟩ := GP.cell_nonempty ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩
     have hv_out_notIn : ¬ Γ_mid.InClosedInner C_B v_out :=
-      hC_B_out ⟨0, by omega⟩ ⟨0, by omega⟩ (Or.inl (by dsimp; omega)) v_out hv_out_cell
+      hC_B_out ⟨0, by wr_omega⟩ ⟨0, by wr_omega⟩ (Or.inl (by dsimp; wr_omega)) v_out hv_out_cell
     have hGP_reach : ∀ v ∈ Γ_mid.verts, Γ_mid.adj.Reachable v v_out := by
       intro v hv
       obtain ⟨rv, cv, hv_c⟩ := hGP_cov v hv
@@ -862,11 +862,11 @@ private theorem build_workspace_from_rectCycle
         intro r c₁ c₂
         suffices h : ∀ d (a b : Fin (2 * q + 8)), (a.1 - b.1 : ℤ).natAbs ≤ d →
             ∀ x ∈ GP.cell r a, ∀ y ∈ GP.cell r b, Γ_mid.adj.Reachable x y from
-          h (2 * q + 8) c₁ c₂ (by omega)
+          h (2 * q + 8) c₁ c₂ (by wr_omega)
         intro d; induction d with
         | zero =>
           intro a b hle x hx y hy
-          have hab : a = b := Fin.ext (by omega)
+          have hab : a = b := Fin.ext (by wr_omega)
           subst hab; obtain ⟨w, _⟩ := GP.cell_conn r a x hx y hy; exact ⟨w⟩
         | succ d ih =>
           intro a b hle x hx y hy
@@ -874,23 +874,23 @@ private theorem build_workspace_from_rectCycle
           · subst hab; obtain ⟨w, _⟩ := GP.cell_conn r a x hx y hy; exact ⟨w⟩
           · have hne : a.1 ≠ b.1 := fun h => hab (Fin.ext h)
             have ha2 := a.2; have hb2 := b.2
-            let a' : Fin (2 * q + 8) := if hlt : a.1 < b.1 then ⟨a.1 + 1, by omega⟩ else ⟨a.1 - 1, by omega⟩
+            let a' : Fin (2 * q + 8) := if hlt : a.1 < b.1 then ⟨a.1 + 1, by wr_omega⟩ else ⟨a.1 - 1, by wr_omega⟩
             obtain ⟨z, hz⟩ := GP.cell_nonempty r a'
             have hga : CellGridAdj (r, a) (r, a') := by
-              unfold CellGridAdj; dsimp only [a']; split_ifs with hlt <;> dsimp only <;> omega
+              unfold CellGridAdj; dsimp only [a']; split_ifs with hlt <;> dsimp only <;> wr_omega
             have hle' : (a'.1 - b.1 : ℤ).natAbs ≤ d := by
-              dsimp only [a']; split_ifs with hlt <;> dsimp only <;> omega
+              dsimp only [a']; split_ifs with hlt <;> dsimp only <;> wr_omega
             exact (hstep_cell (r, a) (r, a') hga x hx z hz).trans (ih a' b hle' z hz y hy)
       have hcol : ∀ (c : Fin (2 * q + 8)) (r₁' r₂' : Fin (2 * q + 8)),
           ∀ x ∈ GP.cell r₁' c, ∀ y ∈ GP.cell r₂' c, Γ_mid.adj.Reachable x y := by
         intro c r₁' r₂'
         suffices h : ∀ d (a b : Fin (2 * q + 8)), (a.1 - b.1 : ℤ).natAbs ≤ d →
             ∀ x ∈ GP.cell a c, ∀ y ∈ GP.cell b c, Γ_mid.adj.Reachable x y from
-          h (2 * q + 8) r₁' r₂' (by omega)
+          h (2 * q + 8) r₁' r₂' (by wr_omega)
         intro d; induction d with
         | zero =>
           intro a b hle x hx y hy
-          have hab : a = b := Fin.ext (by omega)
+          have hab : a = b := Fin.ext (by wr_omega)
           subst hab; obtain ⟨w, _⟩ := GP.cell_conn a c x hx y hy; exact ⟨w⟩
         | succ d ih =>
           intro a b hle x hx y hy
@@ -898,20 +898,20 @@ private theorem build_workspace_from_rectCycle
           · subst hab; obtain ⟨w, _⟩ := GP.cell_conn a c x hx y hy; exact ⟨w⟩
           · have hne : a.1 ≠ b.1 := fun h => hab (Fin.ext h)
             have ha2 := a.2; have hb2 := b.2
-            let a' : Fin (2 * q + 8) := if hlt : a.1 < b.1 then ⟨a.1 + 1, by omega⟩ else ⟨a.1 - 1, by omega⟩
+            let a' : Fin (2 * q + 8) := if hlt : a.1 < b.1 then ⟨a.1 + 1, by wr_omega⟩ else ⟨a.1 - 1, by wr_omega⟩
             obtain ⟨z, hz⟩ := GP.cell_nonempty a' c
             have hga : CellGridAdj (a, c) (a', c) := by
-              unfold CellGridAdj; dsimp only [a']; split_ifs with hlt <;> dsimp only <;> omega
+              unfold CellGridAdj; dsimp only [a']; split_ifs with hlt <;> dsimp only <;> wr_omega
             have hle' : (a'.1 - b.1 : ℤ).natAbs ≤ d := by
-              dsimp only [a']; split_ifs with hlt <;> dsimp only <;> omega
+              dsimp only [a']; split_ifs with hlt <;> dsimp only <;> wr_omega
             exact (hstep_cell (a, c) (a', c) hga x hx z hz).trans (ih a' b hle' z hz y hy)
-      obtain ⟨z, hz⟩ := GP.cell_nonempty rv ⟨0, by omega⟩
-      exact (hrow rv cv ⟨0, by omega⟩ v hv_c z hz).trans
-        (hcol ⟨0, by omega⟩ rv ⟨0, by omega⟩ z hz v_out hv_out_cell)
+      obtain ⟨z, hz⟩ := GP.cell_nonempty rv ⟨0, by wr_omega⟩
+      exact (hrow rv cv ⟨0, by wr_omega⟩ v hv_c z hz).trans
+        (hcol ⟨0, by wr_omega⟩ rv ⟨0, by wr_omega⟩ z hz v_out hv_out_cell)
     intro v hv
     have hv_cl : Γ_mid.InClosedInner C_B v := (hV_eq v).mp hv
     by_cases hvC : Γ_mid.OnCycleVert C_B v
-    · exact ⟨⟨0, by omega⟩, ⟨0, by omega⟩, v_hit, hv_hit_mem,
+    · exact ⟨⟨0, by wr_omega⟩, ⟨0, by wr_omega⟩, v_hit, hv_hit_mem,
         hcyc_reach v v_hit ((hOnC_iff v).mpr hvC) ((hOnC_iff v_hit).mpr hv_hit_onC)⟩
     · have hv_str : Γ_mid.InStrictInner C_B v := hv_cl.resolve_left hvC
       have hv_midV : v ∈ Γ_mid.verts := (PlaneGraph.mem_verts_iff Γ_mid v).mpr hv_str.1
@@ -932,10 +932,10 @@ private theorem build_workspace_from_rectCycle
             obtain ⟨ch, hchC, hch_r⟩ := ih hy_str hz
             exact ⟨ch, hchC, hxy_D.reachable.trans hch_r⟩
       obtain ⟨c_hit, hc_hit_onC, hreach_c⟩ := hhitC wk hv_str hv_out_notIn
-      exact ⟨⟨0, by omega⟩, ⟨0, by omega⟩, v_hit, hv_hit_mem,
+      exact ⟨⟨0, by wr_omega⟩, ⟨0, by wr_omega⟩, v_hit, hv_hit_mem,
         hreach_c.trans (hcyc_reach c_hit v_hit ((hOnC_iff c_hit).mpr hc_hit_onC) ((hOnC_iff v_hit).mpr hv_hit_onC))⟩
   obtain ⟨GP_inner, _, _⟩ :=
-    gridPartition_absorb_remaining (by dsimp [M]; omega : 0 < M) (by dsimp [M]; omega : 0 < M)
+    gridPartition_absorb_remaining (by dsimp [M]; wr_omega : 0 < M) (by dsimp [M]; wr_omega : 0 < M)
       cell₀ hcell₀_sub hcell₀_ne hcell₀_disj hcell₀_conn hcell₀_adj hcell₀_outer hcell₀_reach
   exact ⟨{ ambient := GP_inner }⟩
 
@@ -1347,7 +1347,7 @@ private theorem build_cFlatDecomp_on_Bstar
       D.plane.map = Γ'.map ∧ D.plane.outerFace.1 = Γ'.outerFace.1 ∧
       D.outerCycle.map Fin.val = C'.map Fin.val ∧ D.G0.verts = Γ'.verts := by
   classical
-  have h2M : 2 ≤ 2 * (2 * q + 8) := by omega
+  have h2M : 2 ≤ 2 * (2 * q + 8) := by wr_omega
   have hΓ'_sub_B : Γ'.verts ⊆ B := fun v hv => hΓV ▸ hΓ'_sub hv
   let G0 : FinSimpleGraph :=
     { verts := Γ'.verts
@@ -1552,7 +1552,7 @@ private theorem build_cFlatDecomp_on_Bstar
       have ⟨hw_lt, _, hw_nB, _, _, _⟩ := (hmem_IFV w).mp hwI
       have hlt4 := hB.2.2.1 w hw_lt hw_nB
       have hle := Finset.card_le_card hports
-      omega
+      wr_omega
     flap_attach_two := by
       intro F hF u v heq hne
       obtain ⟨K, hK, rfl⟩ := List.mem_map.mp hF
@@ -1685,8 +1685,8 @@ private theorem flatWall_build_flpszInstance
         rcases hdir with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [huA.1, hvA.1]
       · simp only [A, Finset.mem_union, not_or] at huA hvA
         rcases hdir with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> simp [huA.2, hvA.2]
-  have hM : 4 ≤ 2 * q + 8 := by omega
-  have h2M : 2 ≤ 2 * (2 * q + 8) := by omega
+  have hM : 4 ≤ 2 * q + 8 := by wr_omega
+  have h2M : 2 ≤ 2 * (2 * q + 8) := by wr_omega
   have hcomp_notA : ∀ x ∈ W_mid.compassVerts, x ∉ A := by
     intro x hx hxA
     rcases hx with hxP | ⟨_, _, u, hu_in, hreach⟩
@@ -1708,7 +1708,7 @@ private theorem flatWall_build_flpszInstance
   have hS_valid : W_mid.compassSociety.IsValid := W_mid.compassSociety_isValid hGmid_v h2M h2M
   have hΩ_sub : W_mid.cornerList.toFinset ⊆ Finset.range W_mid.compassGraph.n := fun v hv =>
     Finset.mem_range.mpr (hS_valid.2.2 v (List.mem_toFinset.mp hv))
-  obtain ⟨B, hB⟩ := lemma_8_2_a hS_valid.1 hΩ_sub (by omega : 1 ≤ 4)
+  obtain ⟨B, hB⟩ := lemma_8_2_a hS_valid.1 hΩ_sub (by wr_omega : 1 ≤ 4)
   have hB_in_comp : ∀ v ∈ B, v ∈ W_mid.compassVerts := by
     intro v hv
     obtain ⟨P, _⟩ := hB.2.2.2 {v} (Finset.singleton_subset_iff.mpr hv) (by simp)
@@ -1756,23 +1756,23 @@ private theorem flatWall_build_flpszInstance
   -- Step 2: `(2q + 8) × (2q + 8)` `GridPartition` `GP` on `Γ_mid` and separating cycle `C_B`.
   obtain ⟨GP, hGP_cov, hGP_per_in, hGP_per_out⟩ :=
     gridPartition_of_wall_linkedBag hGmid_v hM W_mid hB Γ_mid hΓV hΓA hΓO
-  let r1 : Fin (2 * q + 8) := ⟨1, by omega⟩
-  let r2 : Fin (2 * q + 8) := ⟨2 * q + 6, by omega⟩
+  let r1 : Fin (2 * q + 8) := ⟨1, by wr_omega⟩
+  let r2 : Fin (2 * q + 8) := ⟨2 * q + 6, by wr_omega⟩
   obtain ⟨C_B, hC_B_real, _, _, hC_B_hit, _, hC_B_in, hC_B_out, _⟩ :=
     GP.exists_rectCycle_separates r1 r2 r1 r2
-      (show 0 < 1 by omega) (show 1 + 2 ≤ 2 * q + 6 by omega) (show 2 * q + 6 + 1 < 2 * q + 8 by omega)
-      (show 0 < 1 by omega) (show 1 + 2 ≤ 2 * q + 6 by omega) (show 2 * q + 6 + 1 < 2 * q + 8 by omega)
+      (show 0 < 1 by wr_omega) (show 1 + 2 ≤ 2 * q + 6 by wr_omega) (show 2 * q + 6 + 1 < 2 * q + 8 by wr_omega)
+      (show 0 < 1 by wr_omega) (show 1 + 2 ≤ 2 * q + 6 by wr_omega) (show 2 * q + 6 + 1 < 2 * q + 8 by wr_omega)
   have hperB_out : ∀ v ∈ W_mid.perimeterVerts, v ∈ B → ¬ Γ_mid.InClosedInner C_B v := by
     intro v hv_per hvB
     obtain ⟨r, c, hring, hv_cell⟩ := hGP_per_in v hv_per hvB
     exact hC_B_out r c (show r.1 < 1 ∨ 2 * q + 6 < r.1 ∨ c.1 < 1 ∨ 2 * q + 6 < c.1 by
-      rcases hring with h | h | h | h <;> omega) v hv_cell
+      rcases hring with h | h | h | h <;> wr_omega) v hv_cell
   have hper_out_nbr : ∀ w ∈ W_mid.perimeterVerts, w ∉ B →
       ∃ b, b ∈ omittedCompNbrs W_mid.compassGraph B w ∧ ¬ Γ_mid.InClosedInner C_B b := by
     intro w hw_per hw_nB
     obtain ⟨r, c, hring, b, hb_cell, hb_nbr⟩ := hGP_per_out w hw_per hw_nB
     exact ⟨b, hb_nbr, hC_B_out r c (show r.1 < 1 ∨ 2 * q + 6 < r.1 ∨ c.1 < 1 ∨ 2 * q + 6 < c.1 by
-      rcases hring with h | h | h | h <;> omega) b hb_cell⟩
+      rcases hring with h | h | h | h <;> wr_omega) b hb_cell⟩
   -- Step 3: Restrict `Γ_mid` to `C_B` via `restrictToCycle_triangles`.
   obtain ⟨Γ', C', hΓ'_verts, hΓ'_sub, hΓ'_edge_in, hΓ'_outer, hΓ'_bounds, hΓ'_onC, _, hΓ'_tri⟩ :=
     Γ_mid.restrictToCycle_triangles hC_B_real
@@ -1858,7 +1858,7 @@ private theorem flatWall_build_flpszInstance
       A := A
       t := max 1 (k + h.choose 2)
       δ_star := topoDetailBound k δ
-      A_card := le_trans (Finset.card_union_le _ _) (by rw [Finset.card_range]; omega)
+      A_card := le_trans (Finset.card_union_le _ _) (by rw [Finset.card_range]; wr_omega)
       A' := A'
       B' := B'
       Bstar := Bstar
@@ -1890,11 +1890,11 @@ private theorem flatWall_build_flpszInstance
       exact hnorm_pres.2 u v huv.ne (hD_G0V.symm ▸ huΓ) (hD_G0V.symm ▸ hvΓ) w₁ w₂
         (hD_G0V.symm ▸ hw₁) (hD_G0V.symm ▸ hw₂) hreach' huw₁ hw₂v
   -- Step 9: Invoke `build_workspace_from_rectCycle` on `D_norm.plane`!
-  have hv_cyc_ex : ∃ v ∈ GP.cell ⟨1, by omega⟩ ⟨2, by omega⟩, Γ_mid.OnCycleVert C_B v := by
-    have h12 : (⟨1, by omega⟩, ⟨2, by omega⟩) ∈
-        rectPerim r1 r2 r1 r2 (show 1 < 2 * q + 6 by omega) (show 1 < 2 * q + 6 by omega) :=
-      ((GridPartition.rectPerim_props r1 r2 r1 r2 (show 1 < 2 * q + 6 by omega)
-        (show 1 < 2 * q + 6 by omega)).2.2.1 _).mpr (Or.inl ⟨rfl, show 1 ≤ 2 by omega, show 2 ≤ 2 * q + 6 by omega⟩)
+  have hv_cyc_ex : ∃ v ∈ GP.cell ⟨1, by wr_omega⟩ ⟨2, by wr_omega⟩, Γ_mid.OnCycleVert C_B v := by
+    have h12 : (⟨1, by wr_omega⟩, ⟨2, by wr_omega⟩) ∈
+        rectPerim r1 r2 r1 r2 (show 1 < 2 * q + 6 by wr_omega) (show 1 < 2 * q + 6 by wr_omega) :=
+      ((GridPartition.rectPerim_props r1 r2 r1 r2 (show 1 < 2 * q + 6 by wr_omega)
+        (show 1 < 2 * q + 6 by wr_omega)).2.2.1 _).mpr (Or.inl ⟨rfl, show 1 ≤ 2 by wr_omega, show 2 ≤ 2 * q + 6 by wr_omega⟩)
     exact hC_B_hit _ h12
   obtain ⟨W_ws⟩ := build_workspace_from_rectCycle hq GP hGP_cov C_B hC_B_real hv_cyc_ex hC_B_in
     hC_B_out D_norm.outerCycle D_norm.outerCycle_bounds
@@ -1922,10 +1922,10 @@ private theorem exists_irrelevant_of_flpsz (I : FlpszInstance) {q : ℕ}
       FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t := le_max_right _ _
   have hμ_ge : 2 ≤ FlpszInstance.flpszMu I.δ_star I.t := by
     unfold FlpszInstance.flpszMu
-    have hpow_pos : 1 ≤ 2 ^ (13 * I.δ_star ^ 2) := Nat.one_le_pow _ _ (by omega)
+    have hpow_pos : 1 ≤ 2 ^ (13 * I.δ_star ^ 2) := Nat.one_le_pow _ _ (by wr_omega)
     have := Nat.mul_le_mul hpow_pos ht1
-    omega
-  have hlam_pos : 0 < FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t := by omega
+    wr_omega
+  have hlam_pos : 0 < FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t := by wr_omega
   have hs1 : 1 ≤ s := hstamp.1
   have hs_ub : s + FlpszInstance.flpszMu I.δ_star I.t - 1 ≤
       FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t /
@@ -1936,13 +1936,13 @@ private theorem exists_irrelevant_of_flpsz (I : FlpszInstance) {q : ℕ}
         FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t *
           (FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t /
             FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h2 := Nat.mul_div_le (FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t)
       (FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t)
-    nlinarith
+    wr_nlinarith
   let r' : Fin (2 * FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t) :=
     ⟨FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t - 1 -
-      FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t * s, by omega⟩
+      FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t * s, by wr_omega⟩
   obtain ⟨v_irr, hv_irr_cell⟩ := W_ws.cell_nonempty r' r'
   refine ⟨v_irr, W_ws.cell_sub_verts r' r' hv_irr_cell, fun H_top hH_top => ?_⟩
   let M := S H_top hH_top
@@ -1950,8 +1950,8 @@ private theorem exists_irrelevant_of_flpsz (I : FlpszInstance) {q : ℕ}
     intro hv_in
     have havoid := (hS H_top hH_top).1 v_irr hv_in
       (FlpszInstance.flpszLambda GraphMinor.GM22.hBound I.δ_star I.t * s)
-      (by omega) (by omega) r' r'
-      ⟨hℓ_lt, Or.inl ⟨rfl, le_rfl, by dsimp only [r']; omega⟩⟩
+      (by wr_omega) (by wr_omega) r' r'
+      ⟨hℓ_lt, Or.inl ⟨rfl, le_rfl, by dsimp only [r']; wr_omega⟩⟩
       (by unfold Workspace.frameSide; dsimp only [r']; simp)
     exact havoid hv_irr_cell
   exact ⟨rootedTopoMinor_deleteVert_of_not_mem_realization M hv_not_real⟩
@@ -1974,23 +1974,23 @@ theorem minimalPreserver_exists_treeDecomp {G₀ H : Graph} {h k δ : ℕ}
   let Q := claim13AHeight h h_mid
   let G_del := deleteVertsGraph H (Finset.range k)
   have hGdel_v : G_del.IsValid := fun e he => hH_simple.1 e (List.mem_filter.mp he).1
-  have hQ2 : 2 ≤ Q := le_trans (by omega) (claim13AHeight_ge_three h h_mid)
+  have hQ2 : 2 ≤ Q := le_trans (by wr_omega) (claim13AHeight_ge_three h h_mid)
   have hno_wall : ¬ Nonempty (Wall G_del Q Q) := by
     rintro ⟨W_big⟩
     have hnoKh_del : ¬ (Wall.completeGraph h).HasMinor G_del :=
       fun hmin_del => hnoKh (hasMinor_of_deleteVertsGraph hmin_del)
-    have hh_mid3 : 3 ≤ h_mid := by dsimp [h_mid]; omega
+    have hh_mid3 : 3 ≤ h_mid := by dsimp [h_mid]; wr_omega
     obtain ⟨Z, W_sub, hdisjZ, hZ_lt, hZ_card, _, _, hflat_sub, _, _⟩ :=
       claim_13_A hGdel_v hh_mid3 hnoKh_del W_big
-    have hh2_pos : 0 < h ^ 2 := by nlinarith
+    have hh2_pos : 0 < h ^ 2 := by wr_nlinarith
     let a₀ : Fin (h ^ 2) := ⟨0, hh2_pos⟩
     let W_mid := (W_sub a₀).toDeleteVerts (hdisjZ a₀)
     have hq_pos : 1 ≤ q := by
       dsimp only [q, FlpszInstance.flpszQ]
       have hlam_pos : 1 ≤ FlpszInstance.flpszLambda GraphMinor.GM22.hBound δ_star t_apex := by
-        unfold FlpszInstance.flpszLambda; exact le_trans (by omega) (le_max_left _ _)
-      have hmu_pos : 1 ≤ FlpszInstance.flpszMu δ_star t_apex := by unfold FlpszInstance.flpszMu; omega
-      exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+        unfold FlpszInstance.flpszLambda; exact le_trans (by wr_omega) (le_max_left _ _)
+      have hmu_pos : 1 ≤ FlpszInstance.flpszMu δ_star t_apex := by unfold FlpszInstance.flpszMu; wr_omega
+      exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by wr_omega) (by wr_omega))
     obtain ⟨I, W_ws, hIG, hIA, hIt, hIδ, hW_sub⟩ :=
       flatWall_build_flpszInstance hH_simple hk_le hq_pos hZ_lt hZ_card W_mid (hflat_sub a₀)
     have hq_eq : q = FlpszInstance.flpszQ GraphMinor.GM22.hBound I.δ_star I.t := by rw [hIδ, hIt]
@@ -2006,7 +2006,7 @@ theorem minimalPreserver_exists_treeDecomp {G₀ H : Graph} {h k δ : ℕ}
     have hv_irr_ge : k ≤ v_irr := by
       have hnotA := (Finset.mem_sdiff.mp hv_irr_sd).2
       have hnotK : v_irr ∉ Finset.range k := fun h => hnotA (Finset.mem_union_left _ h)
-      rw [Finset.mem_range] at hnotK; omega
+      rw [Finset.mem_range] at hnotK; wr_omega
     have hfolio_del : ∀ H_top : RootedGraph,
         InDeltaFolio (topoDetailBound k δ) (rootedGraphOfRange H hH_simple.1 k hk_le) H_top →
         Nonempty (RootedTopoMinor H_top ((rootedGraphOfRange H hH_simple.1 k hk_le).deleteVerts {v_irr})) := by
@@ -2022,7 +2022,7 @@ theorem minimalPreserver_exists_treeDecomp {G₀ H : Graph} {h k δ : ℕ}
         hpres_del.2.2.2.trans hmin.1.2.2.2⟩
     have hle := hmin.2 (deleteVertReindex H v_irr) hpres_G0
     rw [deleteVertReindex_n hv_irr_lt] at hle
-    omega
+    wr_omega
   obtain ⟨D_del, hD_del, hw_del⟩ := exists_treeDecomp_of_not_wall hQ2 hGdel_v hno_wall
   exact addRangeToTreeDecomp_valid hH_simple.1 hk_le hD_del hw_del
 

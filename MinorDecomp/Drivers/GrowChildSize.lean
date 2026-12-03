@@ -47,7 +47,7 @@ theorem growChildSize_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some growChildSize) :
     Meets w p f ((growChildSizeSpec w).withCost fun _ _ => 150) := by
   sep_enter ⟨N, V, E, count, c⟩ with hc hfit
-  have hc' : c < count + 1 := by omega
+  have hc' : c < count + 1 := by wr_omega
   have hnlen := length_offsets count N
   have hvlen := length_offsets (count + 1) V
   have helen := length_offsets (count + 1) E

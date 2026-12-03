@@ -77,17 +77,17 @@ theorem depthTest_context_layout (i : ℕ) (x : DepthTestData) :
       ((i + 4) ↦ x.society.sites.length) * ((i + 5) ↦ x.order) *
       ((i + 6) ↦ x.scratch) := by
   simp only [DepthTestData.fields, Assn.list_cons, Assn.list_nil, mul_one]
-  have h2 : i + 1 + 1 = i + 2 := by omega
-  have h3 : i + 2 + 1 = i + 3 := by omega
-  have h4 : i + 3 + 1 = i + 4 := by omega
-  have h5 : i + 4 + 1 = i + 5 := by omega
-  have h6 : i + 5 + 1 = i + 6 := by omega
+  have h2 : i + 1 + 1 = i + 2 := by wr_omega
+  have h3 : i + 2 + 1 = i + 3 := by wr_omega
+  have h4 : i + 3 + 1 = i + 4 := by wr_omega
+  have h5 : i + 4 + 1 = i + 5 := by wr_omega
+  have h6 : i + 5 + 1 = i + 6 := by wr_omega
   rw [h2, h3, h4, h5, h6]
   ac_rfl
 
 theorem taggedScratch_of_zeros (h n : ℕ) :
     Assn.list h (List.replicate (3 * n + 8) 0) ≤ taggedCrookedScratch h n := by
-  rw [show 3 * n + 8 = n + (n + (n + (4 + 4))) by omega,
+  rw [show 3 * n + 8 = n + (n + (n + (4 + 4))) by wr_omega,
     List.replicate_add, List.replicate_add n, List.replicate_add n, List.replicate_add 4]
   simp only [taggedCrookedScratch, Assn.list_append, List.length_replicate, mul_assoc]
   exact Assn.mul_le_mul_of_le (Assn.free_le_block _ _) (Assn.mul_le_mul_of_le (Assn.free_le_block _ _) le_rfl)
@@ -113,8 +113,8 @@ theorem checkDepthCandidate_meets {w : ℕ} {p : Program} {f fill tagged : ℕ}
     Assn.list x.portsAddr x.society.sites * Assn.block x.scratch (3 * x.limit + 8) from rfl)
   have hctx : info + 7 < 2 ^ w := by solve_by_elim
   have hScratch : x.scratch + 3 * x.limit + 8 < 2 ^ w := by solve_by_elim
-  have hw : 1 < 2 ^ w := by omega
-  have hLimit : x.limit < 2 ^ w := by omega
+  have hw : 1 < 2 ^ w := by wr_omega
+  have hLimit : x.limit < 2 ^ w := by wr_omega
   have heq : x.society.graph.n * 4 + 2 = x.limit := by simp [DepthTestData.limit, Nat.mul_comm]
   simp only [depthTestCost]
   sep_apply depthTest_context_layout info x
@@ -135,10 +135,10 @@ theorem checkDepthCandidate_meets {w : ℕ} {p : Program} {f fill tagged : ℕ}
   sep_step
   · sep_apply hFrame
     sep_run
-    simp [depthTestAccept, show ¬ ws.length ≤ x.limit by omega]
-  · have hLen : ws.length ≤ x.limit := by omega
-    have hFit : x.scratch + (3 * ws.length + 8) < 2 ^ w := by omega
-    have hs := block_split_le (a := x.scratch) (n := 3 * x.limit + 8) (k := 3 * ws.length + 8) (by omega)
+    simp [depthTestAccept, show ¬ ws.length ≤ x.limit by wr_omega]
+  · have hLen : ws.length ≤ x.limit := by wr_omega
+    have hFit : x.scratch + (3 * ws.length + 8) < 2 ^ w := by wr_omega
+    have hs := block_split_le (a := x.scratch) (n := 3 * x.limit + 8) (k := 3 * ws.length + 8) (by wr_omega)
     sep_apply hs
     sep_apply (show Assn.block x.scratch (3 * ws.length + 8) = ⨆ ys : List ℕ,
       ⌜ys.length = 3 * ws.length + 8⌝ * Assn.list x.scratch ys from rfl)
@@ -186,20 +186,20 @@ theorem vortexScan_bounds_iff {G : Graph} {c : Cell} {x : DepthTestData} {d : �
   constructor
   · rintro ⟨ws, _, _, _, T, hT, hlen, _⟩
     rw [hS, cellCheckSociety_isTransaction_iff hv he] at hT
-    exact ⟨T, hT, by omega⟩
+    exact ⟨T, hT, by wr_omega⟩
   · rintro ⟨T, hT, hlen⟩
     let U : Transaction := ⟨T.paths.take (d + 1)⟩
     have hU : U.IsTransactionIn G {v | v ∈ c.verts} {j | j ∈ c.edges} c.ports :=
       T.isTransactionIn_take hT _
     have huLen : U.paths.length = x.order := by
       change (T.paths.take (d + 1)).length = x.order
-      rw [List.length_take, Nat.min_eq_left (by omega), hOrder]
+      rw [List.length_take, Nat.min_eq_left (by wr_omega), hOrder]
     have hwLen : (0 :: U.encode).length ≤ x.limit :=
       hLim ▸ U.tagged_encode_length_le hU hv
     refine ⟨0 :: U.encode, hwLen, ?_, hwLen, U, ?_, huLen, rfl⟩
     · intro v hm
       have hword := U.tagged_encode_words_le hU hv hm
-      omega
+      wr_omega
     · rw [hS, cellCheckSociety_isTransaction_iff hv he]
       exact hU
 

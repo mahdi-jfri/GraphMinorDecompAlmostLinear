@@ -43,11 +43,11 @@ theorem sc_lemma106_order_bound {p n f : ℕ} (hn : 2 ≤ n) (hf : f ≤ 2) :
   have hz : z ≤ 2 * lemma106B p := Nat.mul_le_mul_right _ hf
   have hw : w' + 40 ≤ (2 * (2 * lemma106B p) + 42) * n := by
     dsimp only [w']
-    have h1 : (z + 1) * n ≤ (2 * lemma106B p + 1) * n := Nat.mul_le_mul_right n (by omega)
+    have h1 : (z + 1) * n ≤ (2 * lemma106B p + 1) * n := Nat.mul_le_mul_right n (by wr_omega)
     have h2 : z + 40 ≤ (2 * lemma106B p + 41) * n := by
       have : (2 * lemma106B p + 41) * 2 ≤ (2 * lemma106B p + 41) * n := Nat.mul_le_mul_left _ hn
-      omega
-    calc (z + 1) * n + z + 40 = (z + 1) * n + (z + 40) := by omega
+      wr_omega
+    calc (z + 1) * n + z + 40 = (z + 1) * n + (z + 40) := by wr_omega
       _ ≤ (2 * lemma106B p + 1) * n + (2 * lemma106B p + 41) * n := Nat.add_le_add h1 h2
       _ = (2 * (2 * lemma106B p) + 42) * n := by ring
   calc 97 * p ^ 3 * (w' + 40)
@@ -59,11 +59,11 @@ theorem sc_lemma106_order_bound {p n f : ℕ} (hn : 2 ≤ n) (hf : f ≤ 2) :
 theorem sc_lemma106_card_bound {p : ℕ} : 2 * lemma106B p ≤ lemma106A p := by
   unfold lemma106A lemma106B
   have h1 : 16 * p ^ 3 ≤ 97 * p ^ 3 * 42 := by
-    calc 16 * p ^ 3 ≤ 97 * 42 * p ^ 3 := Nat.mul_le_mul_right _ (by omega)
+    calc 16 * p ^ 3 ≤ 97 * 42 * p ^ 3 := Nat.mul_le_mul_right _ (by wr_omega)
       _ = 97 * p ^ 3 * 42 := by ring
   have h2 : 97 * p ^ 3 * 42 ≤ 97 * p ^ 3 * (2 * (2 * (8 * p ^ 3)) + 42) :=
-    Nat.mul_le_mul_left _ (by omega)
-  omega
+    Nat.mul_le_mul_left _ (by wr_omega)
+  wr_omega
 
 theorem sc_ci0_misses_penultimate_and_sites {S : Society} {R : Rendition} (T : TracedMap S R)
     {hR : R.IsRendition S} (hCyl : R.IsCylindrical) (arcChoice : Fin R.cells.length → Bool)
@@ -79,7 +79,7 @@ theorem sc_ci0_misses_penultimate_and_sites {S : Society} {R : Rendition} (T : T
       (T.fullTrace hR (hN.grounded r_pen) (hN.avoids_center r_pen))).verts := by
   intro r_pen
   have hlt : (⟨0, by simp [lemma106L]⟩ : Fin (lemma106L p)) < r_pen :=
-    Fin.mk_lt_mk.mpr (by omega)
+    Fin.mk_lt_mk.mpr (by wr_omega)
   have hpart := (T.lemma_10_3_part1 hR hCyl arcChoice hN hlt).1
   have hnotC : z ∉ (C r_pen).verts := fun h => Set.disjoint_left.mp hpart hz (Or.inr h)
   have hnotO : z ∉ (T.outerSubgraph arcChoice
@@ -121,10 +121,10 @@ private lemma sc_sublist_of_mono {l : List ℕ} (hnd : l.Nodup)
           · intro i j hi hj hij
             have hne_i : as[i]'hi ≠ a := fun h => ha_not (h ▸ List.getElem_mem hi)
             have hne_j : as[j]'hj ≠ a := fun h => ha_not (h ▸ List.getElem_mem hj)
-            have hstep := hord (i + 1) (j + 1) (by simp; omega) (by simp; omega) (by omega)
+            have hstep := hord (i + 1) (j + 1) (by simp; wr_omega) (by simp; wr_omega) (by wr_omega)
             simp only [List.getElem_cons_succ, List.idxOf_cons_ne _ hne_i.symm,
               List.idxOf_cons_ne _ hne_j.symm] at hstep
-            omega
+            wr_omega
         · refine List.Sublist.cons x (ih (a :: as) hnd_xs hndA ?_ ?_)
           · intro b hb
             have hne : b ≠ x := by
@@ -132,10 +132,10 @@ private lemma sc_sublist_of_mono {l : List ℕ} (hnd : l.Nodup)
               · exact hax
               · intro hbx; subst b
                 rcases List.mem_iff_getElem.mp hb' with ⟨j, hj, hgj⟩
-                have hstep := hord 0 (j + 1) (by simp) (by simp; omega) (by omega)
+                have hstep := hord 0 (j + 1) (by simp) (by simp; wr_omega) (by wr_omega)
                 simp only [List.getElem_cons_zero, List.getElem_cons_succ, hgj,
                   List.idxOf_cons_self, List.idxOf_cons_ne _ (Ne.symm hax)] at hstep
-                omega
+                wr_omega
             exact (List.mem_cons.mp (hmem b hb)).resolve_left hne
           · intro i j hi hj hij
             have hne_i : (a :: as)[i]'hi ≠ x := by
@@ -143,22 +143,22 @@ private lemma sc_sublist_of_mono {l : List ℕ} (hnd : l.Nodup)
               | zero => exact hax
               | succ i' =>
                 intro heq
-                have hstep := hord 0 (i' + 1) (by simp) hi (by omega)
+                have hstep := hord 0 (i' + 1) (by simp) hi (by wr_omega)
                 simp only [List.getElem_cons_zero, heq, List.idxOf_cons_self,
                   List.idxOf_cons_ne _ (Ne.symm hax)] at hstep
-                omega
+                wr_omega
             have hne_j : (a :: as)[j]'hj ≠ x := by
               cases j with
-              | zero => omega
+              | zero => wr_omega
               | succ j' =>
                 intro heq
-                have hstep := hord 0 (j' + 1) (by simp) hj (by omega)
+                have hstep := hord 0 (j' + 1) (by simp) hj (by wr_omega)
                 simp only [List.getElem_cons_zero, heq, List.idxOf_cons_self,
                   List.idxOf_cons_ne _ (Ne.symm hax)] at hstep
-                omega
+                wr_omega
             have hstep := hord i j hi hj hij
             rw [List.idxOf_cons_ne _ hne_i.symm, List.idxOf_cons_ne _ hne_j.symm] at hstep
-            omega
+            wr_omega
   refine hmap l (List.ofFn f) hnd ?_ ?_ ?_
   · rw [List.nodup_ofFn]; intro a b hab
     rcases lt_trichotomy a b with h | rfl | h
@@ -189,10 +189,10 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
     let SZ := deleteVertsSociety S Z
     let Q_orig : Transaction := ⟨List.ofFn fun i : Fin m => Qall_orig.paths[idx i]⟩
     let Q := canonicalLiftTx S.graph Z Q_orig
-    let xL := Qall_orig.paths[idx ⟨0, by omega⟩].first
-    let xR := Qall_orig.paths[idx ⟨m - 1, by omega⟩].first
-    let yL := Qall_orig.paths[idx ⟨0, by omega⟩].last
-    let yR := Qall_orig.paths[idx ⟨m - 1, by omega⟩].last
+    let xL := Qall_orig.paths[idx ⟨0, by wr_omega⟩].first
+    let xR := Qall_orig.paths[idx ⟨m - 1, by wr_omega⟩].first
+    let yL := Qall_orig.paths[idx ⟨0, by wr_omega⟩].last
+    let yR := Qall_orig.paths[idx ⟨m - 1, by wr_omega⟩].last
     let XQ := subSlice Xall (Xall.idxOf xL) (Xall.idxOf xR)
     let YQ := subSlice Yall (Yall.idxOf yR) (Yall.idxOf yL)
     XQ.Sublist Xall ∧ YQ.Sublist Yall ∧
@@ -212,9 +212,9 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
   let T := canonicalLiftTx S.graph Z Qall_orig
   have hTlen : T.paths.length = Qall_orig.paths.length := by simp [T, canonicalLiftTx]
   have hQlen : Q.paths.length = m := by simp [Q, Q_orig, canonicalLiftTx]
-  have hQ_get : ∀ i : Fin m, Q.paths[i.1]'(by omega) = T.paths[(idx i).1]'(by rw [hTlen]; exact (idx i).2) := by
+  have hQ_get : ∀ i : Fin m, Q.paths[i.1]'(by wr_omega) = T.paths[(idx i).1]'(by rw [hTlen]; exact (idx i).2) := by
     intro i; simp [Q, Q_orig, T, canonicalLiftTx]
-  have hi0m : idx ⟨0, by omega⟩ < idx ⟨m - 1, by omega⟩ := hidx (Fin.mk_lt_mk.mpr (by omega))
+  have hi0m : idx ⟨0, by wr_omega⟩ < idx ⟨m - 1, by wr_omega⟩ := hidx (Fin.mk_lt_mk.mpr (by wr_omega))
   have hxL : xL ∈ Xall := (hends _).1
   have hxR : xR ∈ Xall := (hends _).1
   have hyL : yL ∈ Yall := (hends _).2
@@ -253,7 +253,7 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
     obtain ⟨A, B, hA, hB, hAB, hendsAB⟩ := hPl.1.2.2
     refine ⟨⟨fun P hP => by
       rcases List.mem_iff_getElem.mp hP with ⟨i, hi, rfl⟩
-      rw [hQ_get ⟨i, by omega⟩]; exact hPl.1.1 _ (List.getElem_mem _),
+      rw [hQ_get ⟨i, by wr_omega⟩]; exact hPl.1.1 _ (List.getElem_mem _),
       fun i j hij v hv1 hv2 => by
         have hi : i.1 < m := hQlen ▸ i.2
         have hj : j.1 < m := hQlen ▸ j.2
@@ -269,8 +269,8 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
         exact hPl.1.2.1 _ _ hne v hv1 hv2,
       ⟨A, B, hA, hB, hAB, fun P hP => by
         rcases List.mem_iff_getElem.mp hP with ⟨i, hi, rfl⟩
-        rw [hQ_get ⟨i, by omega⟩]; exact hendsAB _ (List.getElem_mem _)⟩⟩,
-      by omega,
+        rw [hQ_get ⟨i, by wr_omega⟩]; exact hendsAB _ (List.getElem_mem _)⟩⟩,
+      by wr_omega,
       subSlice_isSegmentList hPl.2.2.1 _ _,
       subSlice_isSegmentList hPl.2.2.2.1 _ _,
       Set.disjoint_left.mpr (fun v h1 h2 =>
@@ -294,31 +294,31 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
       · rw [hXQ_iff _ (hends (idx i)).1]
         refine ⟨?_, ?_⟩
         · by_cases h0 : i.1 = 0
-          · have : idx i = idx ⟨0, by omega⟩ := congrArg idx (Fin.ext h0); rw [this]
-          · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by omega))))
+          · have : idx i = idx ⟨0, by wr_omega⟩ := congrArg idx (Fin.ext h0); rw [this]
+          · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
         · by_cases hm1 : i.1 = m - 1
-          · have : idx i = idx ⟨m - 1, by omega⟩ := congrArg idx (Fin.ext hm1); rw [this]
-          · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := i.2; omega))))
+          · have : idx i = idx ⟨m - 1, by wr_omega⟩ := congrArg idx (Fin.ext hm1); rw [this]
+          · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := i.2; wr_omega))))
       · have hltX : Xall.idxOf Qall_orig.paths[idx a].first < Xall.idxOf Qall_orig.paths[idx b].first :=
           hmonoX (hidx hab)
         have haXQ : Qall_orig.paths[idx a].first ∈ XQ := by
           rw [hXQ_iff _ (hends (idx a)).1]
           refine ⟨?_, ?_⟩
           · by_cases h : a.1 = 0
-            · exact le_of_eq (by rw [show idx a = idx ⟨0, by omega⟩ from congrArg idx (Fin.ext h)])
-            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by omega))))
+            · exact le_of_eq (by rw [show idx a = idx ⟨0, by wr_omega⟩ from congrArg idx (Fin.ext h)])
+            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
           · by_cases h : a.1 = m - 1
-            · exact le_of_eq (by rw [show idx a = idx ⟨m - 1, by omega⟩ from congrArg idx (Fin.ext h)])
-            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := a.2; omega))))
+            · exact le_of_eq (by rw [show idx a = idx ⟨m - 1, by wr_omega⟩ from congrArg idx (Fin.ext h)])
+            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := a.2; wr_omega))))
         have hbXQ : Qall_orig.paths[idx b].first ∈ XQ := by
           rw [hXQ_iff _ (hends (idx b)).1]
           refine ⟨?_, ?_⟩
           · by_cases h : b.1 = 0
-            · exact le_of_eq (by rw [show idx b = idx ⟨0, by omega⟩ from congrArg idx (Fin.ext h)])
-            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by omega))))
+            · exact le_of_eq (by rw [show idx b = idx ⟨0, by wr_omega⟩ from congrArg idx (Fin.ext h)])
+            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
           · by_cases h : b.1 = m - 1
-            · exact le_of_eq (by rw [show idx b = idx ⟨m - 1, by omega⟩ from congrArg idx (Fin.ext h)])
-            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := b.2; omega))))
+            · exact le_of_eq (by rw [show idx b = idx ⟨m - 1, by wr_omega⟩ from congrArg idx (Fin.ext h)])
+            · exact le_of_lt (hmonoX (hidx (Fin.mk_lt_mk.mpr (by have := b.2; wr_omega))))
         by_contra hge
         rcases eq_or_lt_of_le (not_lt.mp hge) with heq | hgt
         · have hsame : Qall_orig.paths[idx b].first = Qall_orig.paths[idx a].first := by
@@ -331,73 +331,73 @@ theorem sc_extract_substrip_oriented {S : Society} (hS : S.IsValid) {Z : Finset 
         · have hback := sublist_idxOf_lt hXQ_sub hndX
             (i := XQ.idxOf Qall_orig.paths[idx b].first) (j := XQ.idxOf Qall_orig.paths[idx a].first)
             (List.idxOf_lt_length_iff.mpr hbXQ) (List.idxOf_lt_length_iff.mpr haXQ) hgt
-          simp only [List.getElem_idxOf] at hback; omega
-    · have hrev_eq : ysQ.reverse = List.ofFn (fun i : Fin m => Qall_orig.paths[idx ⟨m - 1 - i.1, by omega⟩].last) := by
+          simp only [List.getElem_idxOf] at hback; wr_omega
+    · have hrev_eq : ysQ.reverse = List.ofFn (fun i : Fin m => Qall_orig.paths[idx ⟨m - 1 - i.1, by wr_omega⟩].last) := by
         refine List.ext_getElem (by simp [ysQ]) fun k hk1 hk2 => ?_
         simp only [ysQ, List.length_reverse, List.length_ofFn] at hk1 hk2
         rw [List.getElem_reverse]
         simp only [ysQ, List.length_ofFn, List.getElem_ofFn]
       rw [hrev_eq]
-      refine sc_sublist_of_mono hndYQ (fun i : Fin m => Qall_orig.paths[idx ⟨m - 1 - i.1, by omega⟩].last)
+      refine sc_sublist_of_mono hndYQ (fun i : Fin m => Qall_orig.paths[idx ⟨m - 1 - i.1, by wr_omega⟩].last)
         (fun i => ?_) (fun {a b} hab => ?_)
       · rw [hYQ_iff _ (hends _).2]
         refine ⟨?_, ?_⟩
         · by_cases h0 : i.1 = 0
-          · have : idx ⟨m - 1 - i.1, by omega⟩ = idx ⟨m - 1, by omega⟩ := congrArg idx (Fin.ext (by dsimp only; omega)); rw [this]
-          · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by omega))))
+          · have : idx ⟨m - 1 - i.1, by wr_omega⟩ = idx ⟨m - 1, by wr_omega⟩ := congrArg idx (Fin.ext (by dsimp only; wr_omega)); rw [this]
+          · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
         · by_cases hm1 : i.1 = m - 1
-          · have : idx ⟨m - 1 - i.1, by omega⟩ = idx ⟨0, by omega⟩ := congrArg idx (Fin.ext (by dsimp only; omega)); rw [this]
-          · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := i.2; omega))))
-      · have hltY : Yall.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by omega⟩].last <
-            Yall.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by omega⟩].last :=
-          hantiY (hidx (Fin.mk_lt_mk.mpr (by have := b.2; have : a.1 < b.1 := hab; omega)))
-        have haYQ : Qall_orig.paths[idx ⟨m - 1 - a.1, by omega⟩].last ∈ YQ := by
+          · have : idx ⟨m - 1 - i.1, by wr_omega⟩ = idx ⟨0, by wr_omega⟩ := congrArg idx (Fin.ext (by dsimp only; wr_omega)); rw [this]
+          · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := i.2; wr_omega))))
+      · have hltY : Yall.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by wr_omega⟩].last <
+            Yall.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by wr_omega⟩].last :=
+          hantiY (hidx (Fin.mk_lt_mk.mpr (by have := b.2; have : a.1 < b.1 := hab; wr_omega)))
+        have haYQ : Qall_orig.paths[idx ⟨m - 1 - a.1, by wr_omega⟩].last ∈ YQ := by
           rw [hYQ_iff _ (hends _).2]
           refine ⟨?_, ?_⟩
           · by_cases h : a.1 = 0
-            · exact le_of_eq (by rw [show idx ⟨m - 1 - a.1, by omega⟩ = idx ⟨m - 1, by omega⟩ from congrArg idx (Fin.ext (by dsimp only; omega))])
-            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by omega))))
+            · exact le_of_eq (by rw [show idx ⟨m - 1 - a.1, by wr_omega⟩ = idx ⟨m - 1, by wr_omega⟩ from congrArg idx (Fin.ext (by dsimp only; wr_omega))])
+            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
           · by_cases h : a.1 = m - 1
-            · exact le_of_eq (by rw [show idx ⟨m - 1 - a.1, by omega⟩ = idx ⟨0, by omega⟩ from congrArg idx (Fin.ext (by dsimp only; omega))])
-            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := a.2; omega))))
-        have hbYQ : Qall_orig.paths[idx ⟨m - 1 - b.1, by omega⟩].last ∈ YQ := by
+            · exact le_of_eq (by rw [show idx ⟨m - 1 - a.1, by wr_omega⟩ = idx ⟨0, by wr_omega⟩ from congrArg idx (Fin.ext (by dsimp only; wr_omega))])
+            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := a.2; wr_omega))))
+        have hbYQ : Qall_orig.paths[idx ⟨m - 1 - b.1, by wr_omega⟩].last ∈ YQ := by
           rw [hYQ_iff _ (hends _).2]
           refine ⟨?_, ?_⟩
           · by_cases h : b.1 = 0
-            · exact le_of_eq (by rw [show idx ⟨m - 1 - b.1, by omega⟩ = idx ⟨m - 1, by omega⟩ from congrArg idx (Fin.ext (by dsimp only; omega))])
-            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by omega))))
+            · exact le_of_eq (by rw [show idx ⟨m - 1 - b.1, by wr_omega⟩ = idx ⟨m - 1, by wr_omega⟩ from congrArg idx (Fin.ext (by dsimp only; wr_omega))])
+            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by wr_omega))))
           · by_cases h : b.1 = m - 1
-            · exact le_of_eq (by rw [show idx ⟨m - 1 - b.1, by omega⟩ = idx ⟨0, by omega⟩ from congrArg idx (Fin.ext (by dsimp only; omega))])
-            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := b.2; omega))))
+            · exact le_of_eq (by rw [show idx ⟨m - 1 - b.1, by wr_omega⟩ = idx ⟨0, by wr_omega⟩ from congrArg idx (Fin.ext (by dsimp only; wr_omega))])
+            · exact le_of_lt (hantiY (hidx (Fin.mk_lt_mk.mpr (by have := b.2; wr_omega))))
         by_contra hge
         rcases eq_or_lt_of_le (not_lt.mp hge) with heq | hgt
-        · have hsame : Qall_orig.paths[idx ⟨m - 1 - b.1, by omega⟩].last =
-              Qall_orig.paths[idx ⟨m - 1 - a.1, by omega⟩].last := by
+        · have hsame : Qall_orig.paths[idx ⟨m - 1 - b.1, by wr_omega⟩].last =
+              Qall_orig.paths[idx ⟨m - 1 - a.1, by wr_omega⟩].last := by
             have h1 := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr haYQ)
             have h2 := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hbYQ)
-            have hget : YQ[YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by omega⟩].last]'(List.idxOf_lt_length_iff.mpr hbYQ) =
-                YQ[YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by omega⟩].last]'(List.idxOf_lt_length_iff.mpr haYQ) := by congr 1
+            have hget : YQ[YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by wr_omega⟩].last]'(List.idxOf_lt_length_iff.mpr hbYQ) =
+                YQ[YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by wr_omega⟩].last]'(List.idxOf_lt_length_iff.mpr haYQ) := by congr 1
             rwa [h1, h2] at hget
           exact ne_of_lt hltY (congrArg (List.idxOf · Yall) hsame.symm)
         · have hback := sublist_idxOf_lt hYQ_sub hndY
-            (i := YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by omega⟩].last)
-            (j := YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by omega⟩].last)
+            (i := YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - b.1, by wr_omega⟩].last)
+            (j := YQ.idxOf Qall_orig.paths[idx ⟨m - 1 - a.1, by wr_omega⟩].last)
             (List.idxOf_lt_length_iff.mpr hbYQ) (List.idxOf_lt_length_iff.mpr haYQ) hgt
-          simp only [List.getElem_idxOf] at hback; omega
+          simp only [List.getElem_idxOf] at hback; wr_omega
   let idxQ : Fin Q.paths.length → Fin T.paths.length := fun i =>
-    ⟨(idx ⟨i.1, by omega⟩).1, by rw [hTlen]; exact (idx ⟨i.1, by omega⟩).2⟩
+    ⟨(idx ⟨i.1, by wr_omega⟩).1, by rw [hTlen]; exact (idx ⟨i.1, by wr_omega⟩).2⟩
   have hidxQ_mono : StrictMono idxQ := fun a b hab =>
     Fin.mk_lt_mk.mpr (hidx (Fin.mk_lt_mk.mpr hab))
   have hidxQ_eq : ∀ i : Fin Q.paths.length, Q.paths[i] = T.paths[idxQ i] := fun i => by
-    simp only [Fin.getElem_fin, idxQ]; exact hQ_get ⟨i.1, by omega⟩
-  have hPL_ends : (Q.paths[0]'(by omega)).first = xL ∧ (Q.paths[0]'(by omega)).last = yL := by
+    simp only [Fin.getElem_fin, idxQ]; exact hQ_get ⟨i.1, by wr_omega⟩
+  have hPL_ends : (Q.paths[0]'(by wr_omega)).first = xL ∧ (Q.paths[0]'(by wr_omega)).last = yL := by
     simp [Q, Q_orig, canonicalLiftTx, canonicalLiftPath, Path.first, Path.last, xL, yL]
-  have hPR_ends : (Q.paths[Q.paths.length - 1]'(by omega)).first = xR ∧
-      (Q.paths[Q.paths.length - 1]'(by omega)).last = yR := by
+  have hPR_ends : (Q.paths[Q.paths.length - 1]'(by wr_omega)).first = xR ∧
+      (Q.paths[Q.paths.length - 1]'(by wr_omega)).last = yR := by
     simp only [hQlen]
     simp [Q, Q_orig, canonicalLiftTx, canonicalLiftPath, Path.first, Path.last, xR, yR]
   obtain ⟨hQIso, hQFlat, hQsubV, _⟩ := substrip_isolated_and_flat hSZ hPl hIso hFlat hQ_planar
-    (by omega) idxQ hidxQ_mono hidxQ_eq hXQ_sub hYQ_sub xL xR yL yR
+    (by wr_omega) idxQ hidxQ_mono hidxQ_eq hXQ_sub hYQ_sub xL xR yL yR
     (Or.inl hPL_ends) (Or.inl hPR_ends) hxL hxR hyL hyR hxLR hyRL hXQ_iff hYQ_iff
   exact ⟨hXQ_sub, hYQ_sub, hXYnd, hxL, hxR, hxLR, hyR, hyL, hyRL, hXQ_iff, hYQ_iff,
     hQ_planar, hQIso, hQFlat, hQsubV⟩
@@ -443,20 +443,20 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
   intro SZ
   have hSZ : SZ.IsValid := deleteVertsSociety_isValid hS Z
   have hbn_le : ∀ b : Fin (z + 1), b.1 * n + n ≤ Qall_orig.paths.length := fun b => by
-    have h1 : (b.1 + 1) * n ≤ (z + 1) * n := Nat.mul_le_mul_right n (by have := b.2; omega)
+    have h1 : (b.1 + 1) * n ≤ (z + 1) * n := Nat.mul_le_mul_right n (by have := b.2; wr_omega)
     have h2 : b.1 * n + n = (b.1 + 1) * n := by ring
-    omega
+    wr_omega
   let idxB (b : Fin (z + 1)) : Fin n → Fin Qall_orig.paths.length := fun i =>
-    ⟨b.1 * n + i.1, by have := hbn_le b; have := i.2; omega⟩
+    ⟨b.1 * n + i.1, by have := hbn_le b; have := i.2; wr_omega⟩
   have hidxB_mono : ∀ b, StrictMono (idxB b) := fun b i j hij =>
-    Fin.mk_lt_mk.mpr (by have : i.1 < j.1 := hij; omega)
+    Fin.mk_lt_mk.mpr (by have : i.1 < j.1 := hij; wr_omega)
   let Qb_orig (b : Fin (z + 1)) : Transaction := ⟨(Qall_orig.paths.drop (b.1 * n)).take n⟩
   have hQb_eq : ∀ b : Fin (z + 1),
       Qb_orig b = ⟨List.ofFn fun i : Fin n => Qall_orig.paths[idxB b i]⟩ := by
     intro b
     dsimp only [Qb_orig]
     congr 1
-    refine List.ext_getElem (by simp; have := hbn_le b; omega) fun i hi1 hi2 => ?_
+    refine List.ext_getElem (by simp; have := hbn_le b; wr_omega) fun i hi1 hi2 => ?_
     simp only [List.getElem_take, List.getElem_drop, List.getElem_ofFn, Fin.getElem_fin, idxB]
   let Xb (b : Fin (z + 1)) : List ℕ :=
     let Plo := Qall_orig.paths.getD (b.1 * n) ⟨[], []⟩
@@ -467,12 +467,12 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
     let Phi := Qall_orig.paths.getD (b.1 * n + n - 1) ⟨[], []⟩
     subSlice Yall (Yall.idxOf Phi.last) (Yall.idxOf Plo.last)
   have hPlo_eq : ∀ b : Fin (z + 1),
-      Qall_orig.paths.getD (b.1 * n) ⟨[], []⟩ = Qall_orig.paths[idxB b ⟨0, by omega⟩] := fun b => by
-    rw [List.getD_eq_getElem _ _ (by have := hbn_le b; omega)]; simp [idxB]
+      Qall_orig.paths.getD (b.1 * n) ⟨[], []⟩ = Qall_orig.paths[idxB b ⟨0, by wr_omega⟩] := fun b => by
+    rw [List.getD_eq_getElem _ _ (by have := hbn_le b; wr_omega)]; simp [idxB]
   have hPhi_eq : ∀ b : Fin (z + 1),
-      Qall_orig.paths.getD (b.1 * n + n - 1) ⟨[], []⟩ = Qall_orig.paths[idxB b ⟨n - 1, by omega⟩] := fun b => by
-    rw [List.getD_eq_getElem _ _ (by have := hbn_le b; omega)]
-    simp only [idxB, Fin.getElem_fin]; congr 1; omega
+      Qall_orig.paths.getD (b.1 * n + n - 1) ⟨[], []⟩ = Qall_orig.paths[idxB b ⟨n - 1, by wr_omega⟩] := fun b => by
+    rw [List.getD_eq_getElem _ _ (by have := hbn_le b; wr_omega)]
+    simp only [idxB, Fin.getElem_fin]; congr 1; wr_omega
   have hblk := fun b : Fin (z + 1) =>
     sc_extract_substrip_oriented hS hPl hIso hFlat hends hmonoX hantiY hn (idxB b) (hidxB_mono b)
   have hPl_b : ∀ b : Fin (z + 1), IsPlanarWithSegments SZ (canonicalLiftTx S.graph Z (Qb_orig b)) (Xb b) (Yb b) := fun b => by
@@ -497,9 +497,9 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
         rcases List.mem_ofFn.mp hq2 with ⟨i2, rfl⟩
         have hne : (idxB b₁ i1).1 ≠ (idxB b₂ i2).1 := by
           dsimp only [idxB]
-          have : (b₁.1 + 1) * n ≤ b₂.1 * n := Nat.mul_le_mul_right n (by omega)
+          have : (b₁.1 + 1) * n ≤ b₂.1 * n := Nat.mul_le_mul_right n (by wr_omega)
           have : b₁.1 * n + n = (b₁.1 + 1) * n := by ring
-          have := i1.2; omega
+          have := i1.2; wr_omega
         have hTlen : (canonicalLiftTx S.graph Z Qall_orig).paths.length = Qall_orig.paths.length := by
           simp [canonicalLiftTx]
         have hdisj := hPl.1.2.1 ⟨(idxB b₁ i1).1, hTlen.symm ▸ (idxB b₁ i1).2⟩
@@ -509,16 +509,16 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
         intro v hv1 hv2
         exact hdisj v (by simpa [canonicalLiftTx, canonicalLiftPath] using hv1)
           (by simpa [canonicalLiftTx, canonicalLiftPath] using hv2)
-      · have hidx_lt : idxB b₁ ⟨n - 1, by omega⟩ < idxB b₂ ⟨0, by omega⟩ := by
+      · have hidx_lt : idxB b₁ ⟨n - 1, by wr_omega⟩ < idxB b₂ ⟨0, by wr_omega⟩ := by
           refine Fin.mk_lt_mk.mpr ?_
           dsimp only [idxB]
-          have : (b₁.1 + 1) * n ≤ b₂.1 * n := Nat.mul_le_mul_right n (by omega)
+          have : (b₁.1 + 1) * n ≤ b₂.1 * n := Nat.mul_le_mul_right n (by wr_omega)
           have : b₁.1 * n + n = (b₁.1 + 1) * n := by ring
-          omega
-        have hx_sep : Xall.idxOf Qall_orig.paths[idxB b₁ ⟨n - 1, by omega⟩].first <
-            Xall.idxOf Qall_orig.paths[idxB b₂ ⟨0, by omega⟩].first := hmonoX hidx_lt
-        have hy_sep : Yall.idxOf Qall_orig.paths[idxB b₂ ⟨0, by omega⟩].last <
-            Yall.idxOf Qall_orig.paths[idxB b₁ ⟨n - 1, by omega⟩].last := hantiY hidx_lt
+          wr_omega
+        have hx_sep : Xall.idxOf Qall_orig.paths[idxB b₁ ⟨n - 1, by wr_omega⟩].first <
+            Xall.idxOf Qall_orig.paths[idxB b₂ ⟨0, by wr_omega⟩].first := hmonoX hidx_lt
+        have hy_sep : Yall.idxOf Qall_orig.paths[idxB b₂ ⟨0, by wr_omega⟩].last <
+            Yall.idxOf Qall_orig.paths[idxB b₁ ⟨n - 1, by wr_omega⟩].last := hantiY hidx_lt
         have hXb1_iff := (hblk b₁).2.2.2.2.2.2.2.2.2.1
         have hXb2_iff := (hblk b₂).2.2.2.2.2.2.2.2.2.1
         have hYb1_iff := (hblk b₁).2.2.2.2.2.2.2.2.2.2.1
@@ -529,7 +529,7 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
         · dsimp only [Xb] at hvX1 hvX2; rw [hPlo_eq, hPhi_eq] at hvX1 hvX2
           have hvX : v ∈ Xall := (subSlice_sublist Xall _ _).subset hvX1
           have h1 := ((hXb1_iff v hvX).mp hvX1).2
-          have h2 := ((hXb2_iff v hvX).mp hvX2).1; omega
+          have h2 := ((hXb2_iff v hvX).mp hvX2).1; wr_omega
         · exact Set.disjoint_left.mp hPl.2.2.2.2.1
             ((subSlice_sublist Xall _ _).subset hvX1) ((subSlice_sublist Yall _ _).subset hvY2)
         · exact Set.disjoint_left.mp hPl.2.2.2.2.1
@@ -537,7 +537,7 @@ theorem sc_single_blocks_exist_guard_free {S : Society} (hS : S.IsValid) {Z : Fi
         · dsimp only [Yb] at hvY1 hvY2; rw [hPlo_eq, hPhi_eq] at hvY1 hvY2
           have hvY : v ∈ Yall := (subSlice_sublist Yall _ _).subset hvY1
           have h1 := ((hYb1_iff v hvY).mp hvY1).1
-          have h2 := ((hYb2_iff v hvY).mp hvY2).2; omega
+          have h2 := ((hYb2_iff v hvY).mp hvY2).2; wr_omega
     intro b₁ b₂ hne
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
     · exact hlt_disj b₁ b₂ hlt
@@ -613,10 +613,10 @@ theorem sc_canonical_deleteVerts_preserves_flat_and_isolated {S : Society} (hS :
       intro k
       obtain ⟨hlt, _, hjo⟩ := hqp.2.2.2.2 k
       have hv1 : q.verts.getD k.1 0 ∈ q.verts := by
-        have : k.1 < q.verts.length := by have := hqp.2.2.1; omega
+        have : k.1 < q.verts.length := by have := hqp.2.2.1; wr_omega
         rw [List.getD_eq_getElem _ _ this]; exact List.getElem_mem this
       have hv2 : q.verts.getD (k.1 + 1) 0 ∈ q.verts := by
-        have : k.1 + 1 < q.verts.length := by have := hqp.2.2.1; omega
+        have : k.1 + 1 < q.verts.length := by have := hqp.2.2.1; wr_omega
         rw [List.getD_eq_getElem _ _ this]; exact List.getElem_mem this
       have h12 : (S.graph.edge ⟨q.edges[k], hlt⟩).1 ∉ Z₂ ∧ (S.graph.edge ⟨q.edges[k], hlt⟩).2 ∉ Z₂ := by
         rcases hjo with ⟨ha, hb⟩ | ⟨ha, hb⟩
@@ -664,15 +664,15 @@ theorem sc_canonical_deleteVerts_preserves_flat_and_isolated {S : Society} (hS :
   have hQpos : 0 < Q.paths.length := hQ.2.1
   have hQ'planar : IsPlanarWithSegments S₂ Q' XQ YQ := by
     obtain ⟨A, B, hA, hB, hAB, hendsAB⟩ := hQ.1.2.2
-    have hQlen' : Q'.paths.length = Q.paths.length := by omega
+    have hQlen' : Q'.paths.length = Q.paths.length := by wr_omega
     refine ⟨⟨fun P' hP' => by
       rcases List.mem_map.mp hP' with ⟨q, hq, rfl⟩
       have h1 := (hlift_path q hq).1
       have h2 := (hQ.1.1 (canonicalLiftPath S.graph Z₁ q) (List.mem_map.mpr ⟨q, hq, rfl⟩)).2
       exact ⟨h1, h2⟩,
       fun i j hij v hv1 hv2 => by
-        have hi : i.1 < Q.paths.length := by omega
-        have hj : j.1 < Q.paths.length := by omega
+        have hi : i.1 < Q.paths.length := by wr_omega
+        have hj : j.1 < Q.paths.length := by wr_omega
         have hne : (⟨i.1, hi⟩ : Fin Q.paths.length) ≠ ⟨j.1, hj⟩ := fun h =>
           hij (Fin.ext (by simpa using congrArg Fin.val h))
         have hv1' : v ∈ (Q.paths[i.1]'hi).verts := by
@@ -687,12 +687,12 @@ theorem sc_canonical_deleteVerts_preserves_flat_and_isolated {S : Society} (hS :
       ⟨A, B, hA, hB, hAB, fun P' hP' => by
         rcases List.mem_map.mp hP' with ⟨q, hq, rfl⟩
         exact hendsAB (canonicalLiftPath S.graph Z₁ q) (List.mem_map.mpr ⟨q, hq, rfl⟩)⟩⟩,
-      by omega, hQ.2.2.1, hQ.2.2.2.1, hQ.2.2.2.2.1, hQ.2.2.2.2.2.1, ?_⟩
+      by wr_omega, hQ.2.2.1, hQ.2.2.2.1, hQ.2.2.2.2.1, hQ.2.2.2.2.2.1, ?_⟩
     obtain ⟨xs, ys, hxs, hys, hends, hsubX, hsubY⟩ := hQ.2.2.2.2.2.2
     have hxs' : xs.length = Q.paths.length := hxs
     have hys' : ys.length = Q.paths.length := hys
-    refine ⟨xs, ys, by omega, by omega, fun i => ?_, hsubX, hsubY⟩
-    have hi : i.1 < Q.paths.length := by omega
+    refine ⟨xs, ys, by wr_omega, by wr_omega, fun i => ?_, hsubX, hsubY⟩
+    have hi : i.1 < Q.paths.length := by wr_omega
     have hveq : (Q'.paths[i.1]'i.2).verts = (Q.paths[i.1]'hi).verts := by
       simp only [Q, Q', canonicalLiftTx, canonicalLiftPath, List.getElem_map]
     have hfeq : (Q'.paths[i.1]'i.2).first = (Q.paths[i.1]'hi).first := by
@@ -710,9 +710,9 @@ theorem sc_canonical_deleteVerts_preserves_flat_and_isolated {S : Society} (hS :
     simp only [Set.mem_union, Set.mem_ofPred_eq, hmem_paths_iff]
   have hbd_eq : boundaryPathsVerts Q' = boundaryPathsVerts Q := by
     ext v; unfold boundaryPathsVerts
-    have hpos : 0 < Q_orig.paths.length := by omega
-    have hne1 : Q.paths ≠ [] := List.ne_nil_of_length_pos (by omega)
-    have hne2 : Q'.paths ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hpos : 0 < Q_orig.paths.length := by wr_omega
+    have hne1 : Q.paths ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+    have hne2 : Q'.paths ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     rw [List.head?_eq_some_head hne2, List.head_eq_getElem_zero,
         List.getLast?_eq_getLast_of_ne_nil hne2, List.getLast_eq_getElem,
         List.head?_eq_some_head hne1, List.head_eq_getElem_zero,
@@ -1019,10 +1019,10 @@ theorem sc_surviving_paths_substrip {S : Society} (hS : S.IsValid)
       simpa [hit, Finset.card_univ, Fintype.card_fin, Nat.add_comm] using this
     have h2 : n ≤ (z + 1) * n := by
       calc n = 1 * n := (one_mul n).symm
-        _ ≤ (z + 1) * n := Nat.mul_le_mul_right n (by omega)
-    omega
+        _ ≤ (z + 1) * n := Nat.mul_le_mul_right n (by wr_omega)
+    wr_omega
   let emb : Fin surv.card ↪o Fin Qall_orig.paths.length := surv.orderEmbOfFin rfl
-  let idx : Fin n → Fin Qall_orig.paths.length := fun i => emb ⟨i.1, by have := i.2; omega⟩
+  let idx : Fin n → Fin Qall_orig.paths.length := fun i => emb ⟨i.1, by have := i.2; wr_omega⟩
   have hidx_mono : StrictMono idx := fun a b hab => emb.strictMono (Fin.mk_lt_mk.mpr hab)
   have hfilt_eq : Qall_orig.paths.filter (fun q => pathMissesMask q M_Z) =
       List.ofFn fun j : Fin surv.card => Qall_orig.paths[emb j] :=
@@ -1031,7 +1031,7 @@ theorem sc_surviving_paths_substrip {S : Society} (hS : S.IsValid)
     dsimp only [Q_orig, survivingPaths]
     congr 1
     rw [hfilt_eq]
-    refine List.ext_getElem (by simp; omega) fun i hi1 hi2 => ?_
+    refine List.ext_getElem (by simp; wr_omega) fun i hi1 hi2 => ?_
     simp [idx]
   have hQlen : Q_orig.paths.length = n := by rw [hQorig_eq]; simp
   have hQsub : Q_orig.paths.Sublist Qall_orig.paths :=
@@ -1042,15 +1042,15 @@ theorem sc_surviving_paths_substrip {S : Society} (hS : S.IsValid)
       intro l₁ l₂ hs
       induction hs with
       | slnil => simp
-      | cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; omega
-      | cons_cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; omega
+      | cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
+      | cons_cons _ _ ih => simp only [List.flatMap_cons, List.length_append]; wr_omega
     simp only [Transaction.encode, List.length_cons]
-    have := hfm hQsub; omega
+    have := hfm hQsub; wr_omega
   have hQnoZ : ∀ q ∈ Q_orig.paths, ∀ v ∈ q.verts, v ∉ Z := by
     intro q hq v hv
     rw [hQorig_eq] at hq
     rcases List.mem_ofFn.mp hq with ⟨i, rfl⟩
-    have hmem_s : idx i ∈ surv := Finset.orderEmbOfFin_mem surv rfl ⟨i.1, by have := i.2; omega⟩
+    have hmem_s : idx i ∈ surv := Finset.orderEmbOfFin_mem surv rfl ⟨i.1, by have := i.2; wr_omega⟩
     exact (hmiss_iff (idx i)).mp (Finset.mem_filter.mp hmem_s).2 v hv
   have hQprops : ∀ q ∈ Q_orig.paths, q.verts ≠ [] ∧ (∀ v ∈ q.verts, v < S.graph.n ∧ v ∉ Z) ∧
       (∀ e ∈ q.edges, e < S.graph.m) ∧
@@ -1062,18 +1062,18 @@ theorem sc_surviving_paths_substrip {S : Society} (hS : S.IsValid)
     exact (hp.2.2.2.2 ⟨k, hk⟩).1
   have hQorig_from_P : ∀ q ∈ Q_orig.paths, ∃ p₀ ∈ P.paths, q.verts = p₀.verts ∨ q.verts = p₀.verts.reverse :=
     fun q hq => hQall_orig q (hQsub.subset hq)
-  have hPlo_eq : Plo = Qall_orig.paths[idx ⟨0, by omega⟩] := by
-    dsimp only [Plo]; rw [hQorig_eq, List.getD_eq_getElem _ _ (by simp; omega)]; simp
-  have hPhi_eq : Phi = Qall_orig.paths[idx ⟨n - 1, by omega⟩] := by
-    dsimp only [Phi]; rw [hQorig_eq, List.getD_eq_getElem _ _ (by simp; omega)]; simp
+  have hPlo_eq : Plo = Qall_orig.paths[idx ⟨0, by wr_omega⟩] := by
+    dsimp only [Plo]; rw [hQorig_eq, List.getD_eq_getElem _ _ (by simp; wr_omega)]; simp
+  have hPhi_eq : Phi = Qall_orig.paths[idx ⟨n - 1, by wr_omega⟩] := by
+    dsimp only [Phi]; rw [hQorig_eq, List.getD_eq_getElem _ _ (by simp; wr_omega)]; simp
   obtain ⟨hXQ_sub_a, hYQ_sub_a, hXYnd_a, hxL, hxR, hxLR, hyR, hyL, hyRL, _, _,
     hQpl_k, hQiso_k, hQfl_k, _⟩ :=
     sc_extract_substrip_oriented hS hPl hIso hFlat hends hmonoX hantiY hn idx hidx_mono
-  have hXQ_eq : XQ = subSlice Xall (Xall.idxOf Qall_orig.paths[idx ⟨0, by omega⟩].first)
-      (Xall.idxOf Qall_orig.paths[idx ⟨n - 1, by omega⟩].first) := by
+  have hXQ_eq : XQ = subSlice Xall (Xall.idxOf Qall_orig.paths[idx ⟨0, by wr_omega⟩].first)
+      (Xall.idxOf Qall_orig.paths[idx ⟨n - 1, by wr_omega⟩].first) := by
     dsimp only [XQ]; rw [hPlo_eq, hPhi_eq]
-  have hYQ_eq : YQ = subSlice Yall (Yall.idxOf Qall_orig.paths[idx ⟨n - 1, by omega⟩].last)
-      (Yall.idxOf Qall_orig.paths[idx ⟨0, by omega⟩].last) := by
+  have hYQ_eq : YQ = subSlice Yall (Yall.idxOf Qall_orig.paths[idx ⟨n - 1, by wr_omega⟩].last)
+      (Yall.idxOf Qall_orig.paths[idx ⟨0, by wr_omega⟩].last) := by
     dsimp only [YQ]; rw [hPlo_eq, hPhi_eq]
   rw [← hQorig_eq, ← hXQ_eq, ← hYQ_eq] at hQpl_k hQiso_k hQfl_k
   obtain ⟨hQpl_Z, hQiso_Z, hQfl_Z⟩ :=

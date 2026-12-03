@@ -274,8 +274,8 @@ private lemma glue_list_pad_free (p : ℕ) (xs : List ℕ) (r : ℕ) :
 
 private lemma list_mem_6 (av : List ℕ) (h6 : av.length = 6) (z : ℕ) :
     (z ∈ av) ↔
-      (z = av[0]'(by omega) ∨ z = av[1]'(by omega) ∨ z = av[2]'(by omega) ∨
-       z = av[3]'(by omega) ∨ z = av[4]'(by omega) ∨ z = av[5]'(by omega)) := by
+      (z = av[0]'(by wr_omega) ∨ z = av[1]'(by wr_omega) ∨ z = av[2]'(by wr_omega) ∨
+       z = av[3]'(by wr_omega) ∨ z = av[4]'(by wr_omega) ∨ z = av[5]'(by wr_omega)) := by
   rcases av with _ | ⟨a0, _ | ⟨a1, _ | ⟨a2, _ | ⟨a3, _ | ⟨a4, _ | ⟨a5, _ | _⟩⟩⟩⟩⟩⟩ <;>
     (try simp at h6)
   simp
@@ -287,20 +287,20 @@ public theorem lhRunHasAny6_meets {w : ℕ} {p : Program} {fn : ℕ}
   dsimp only [lhRunHasAny6Cost] at *
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_for (fun d (x0 : ℕ) =>
-    ⟨[pArr, arr.length, pAv, av[0]'(by omega), av[1]'(by omega), av[2]'(by omega),
-      av[3]'(by omega), av[4]'(by omega), av[5]'(by omega),
+    ⟨[pArr, arr.length, pAv, av[0]'(by wr_omega), av[1]'(by wr_omega), av[2]'(by wr_omega),
+      av[3]'(by wr_omega), av[4]'(by wr_omega), av[5]'(by wr_omega),
       if (arr.take d).any (fun z => decide (z ∈ av)) then 1 else 0, d, x0],
      d ≤ arr.length, 140 * (arr.length - d) + 20,
      [Assn.list pArr arr, Assn.list pAv av]⟩) with x0
-  · set bPrev := (arr.take d).any (fun z => decide (z ∈ av))
-    set v := arr[d]'(by omega)
+  · wr_set bPrev := (arr.take d).any (fun z => decide (z ∈ av))
+    wr_set v := arr[d]'(by wr_omega)
     have htakeS : (arr.take (d + 1)).any (fun z => decide (z ∈ av)) =
         (bPrev || decide (v ∈ av)) := by
-      rw [List.take_succ_eq_append_getElem (by omega), List.any_append]; simp [bPrev, v]
+      rw [List.take_succ_eq_append_getElem (by wr_omega), List.any_append]; simp [bPrev, v]
     have hmem : decide (v ∈ av) =
-        (decide (v = av[0]'(by omega)) || decide (v = av[1]'(by omega)) ||
-         decide (v = av[2]'(by omega)) || decide (v = av[3]'(by omega)) ||
-         decide (v = av[4]'(by omega)) || decide (v = av[5]'(by omega))) := by
+        (decide (v = av[0]'(by wr_omega)) || decide (v = av[1]'(by wr_omega)) ||
+         decide (v = av[2]'(by wr_omega)) || decide (v = av[3]'(by wr_omega)) ||
+         decide (v = av[4]'(by wr_omega)) || decide (v = av[5]'(by wr_omega))) := by
       rw [Bool.eq_iff_iff]; simp only [decide_eq_true_eq, Bool.or_eq_true, list_mem_6 av hav6 v]
       tauto
     sep_step
@@ -340,10 +340,10 @@ private lemma lhRun_bwd_verts_eq {C : Cycle} {iu iv : ℕ}
       by_cases hle : iu ≤ iv
       · have hf : fwd = iv - iu := ite_eq_left hle
         have hbw : bwd = L - (iv - iu) := by simp [bwd, hf]
-        omega
+        wr_omega
       · have hf : fwd = iv + L - iu := ite_eq_right hle
         have hbw : bwd = L - (iv + L - iu) := by simp [bwd, hf]
-        omega
+        wr_omega
     rcases hb with h | h | h
     · rw [Nat.add_sub_cancel, h]
     · rw [Nat.add_sub_cancel, h, Nat.add_mod_right]
@@ -372,13 +372,13 @@ private lemma lhRun_bwd_edges_eq {C : Cycle} {iu iv : ℕ}
       · have hf : fwd = iv - iu := ite_eq_left hle
         have hbw : bwd = L - (iv - iu) := by simp [bwd, hf]
         by_cases hz : iu = 0
-        · have hs : stE = L - 1 := ite_eq_left hz; omega
-        · have hs : stE = iu - 1 := ite_eq_right hz; omega
+        · have hs : stE = L - 1 := ite_eq_left hz; wr_omega
+        · have hs : stE = iu - 1 := ite_eq_right hz; wr_omega
       · have hf : fwd = iv + L - iu := ite_eq_right hle
         have hbw : bwd = L - (iv + L - iu) := by simp [bwd, hf]
         by_cases hz : iu = 0
-        · have hs : stE = L - 1 := ite_eq_left hz; omega
-        · have hs : stE = iu - 1 := ite_eq_right hz; omega
+        · have hs : stE = L - 1 := ite_eq_left hz; wr_omega
+        · have hs : stE = iu - 1 := ite_eq_right hz; wr_omega
     rcases hb with h | h | h
     · rw [h]
     · rw [h, Nat.add_mod_right]
@@ -397,18 +397,18 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
   sep_enter x with hEL hLpos hu hv hav6 hpCV hpCE hpAv hpOV hpOE h2L huw hvw
   rcases x with ⟨C, u, v, av⟩
   dsimp only [lhRunCycleArc6Cost] at *
-  set L := C.verts.length with hL
-  set iu := C.verts.idxOf u with hiu
-  set iv := C.verts.idxOf v with hiv
+  wr_set L := C.verts.length with hL
+  wr_set iu := C.verts.idxOf u with hiu
+  wr_set iv := C.verts.idxOf v with hiv
   have hiuL : iu < L := List.idxOf_lt_length_of_mem hu
   have hivL : iv < L := List.idxOf_lt_length_of_mem hv
-  set fwd := if iu ≤ iv then iv - iu else iv + L - iu with hfwd
-  have hfwdL : fwd < L := by simp only [fwd]; split_ifs <;> omega
-  set bwd := L - fwd with hbwd
-  set pFwdV : List ℕ := (List.range (fwd + 1)).map fun d => C.verts.getD ((iu + d) % L) 0
-  set pFwdE : List ℕ := (List.range fwd).map fun d => C.edges.getD ((iu + d) % L) 0
-  set pBwdV : List ℕ := ((List.range (bwd + 1)).map fun d => C.verts.getD ((iv + d) % L) 0).reverse
-  set pBwdE : List ℕ := ((List.range bwd).map fun d => C.edges.getD ((iv + d) % L) 0).reverse
+  wr_set fwd := if iu ≤ iv then iv - iu else iv + L - iu with hfwd
+  have hfwdL : fwd < L := by simp only [fwd]; split_ifs <;> wr_omega
+  wr_set bwd := L - fwd with hbwd
+  wr_set pFwdV : List ℕ := (List.range (fwd + 1)).map fun d => C.verts.getD ((iu + d) % L) 0
+  wr_set pFwdE : List ℕ := (List.range fwd).map fun d => C.edges.getD ((iu + d) % L) 0
+  wr_set pBwdV : List ℕ := ((List.range (bwd + 1)).map fun d => C.verts.getD ((iv + d) % L) 0).reverse
+  wr_set pBwdE : List ℕ := ((List.range bwd).map fun d => C.edges.getD ((iv + d) % L) 0).reverse
   have hpFwdVL : pFwdV.length = fwd + 1 := by simp [pFwdV]
   have hpFwdEL : pFwdE.length = fwd := by simp [pFwdE]
   have hpBwdVL : pBwdV.length = bwd + 1 := by simp [pBwdV]
@@ -427,19 +427,19 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
   sep_step from (C.verts, v)
   rw [← hiv] at hiv_1; subst hiv_1
   sep_step
-  · have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by omega : ¬ iu ≤ iv)]
+  · have hfwd_eq : iv + L - iu = fwd := by simp only [fwd, ite_eq_right (by wr_omega : ¬ iu ≤ iv)]
     sep_step
     rw [hfwd_eq] at hfwd_1; subst hfwd_1
     sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
     sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
-    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by omega
+    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
     sep_step from (pFwdV, av)
-    set isBad := pFwdV.any (fun z => decide (z ∈ av)) with hisBad
+    wr_set isBad := pFwdV.any (fun z => decide (z ∈ av)) with hisBad
     sep_step
     · have hbadF : isBad = false := by
         cases hb : isBad with
         | false => rfl
-        | true => rw [hb] at hbad; simp at hbad; omega
+        | true => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v av = Path.mk pFwdV pFwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd]
@@ -457,7 +457,7 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
     · have hbadT : isBad = true := by
         cases hb : isBad with
         | true => rfl
-        | false => rw [hb] at hbad; simp at hbad; omega
+        | false => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v av = Path.mk pBwdV pBwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd, ← hbwd]
@@ -467,7 +467,7 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
       sep_step
       sep_step from (C.verts, iu, bwd + 1, pFwdV ++ (List.replicate (L + 1) 0).drop (fwd + 1))
       sep_step
-      have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by omega)
+      have hstE : (if iu = 0 then L - 1 else iu - 1) = iu - 1 := ite_eq_right (by wr_omega)
       sep_step from (C.edges, iu - 1, bwd, List.replicate L 0)
       have hOutV_eq : (List.range (bwd + 1)).map
           (fun d => C.verts.getD ((iu + C.verts.length - d) % C.verts.length) 0) = pBwdV := by
@@ -480,23 +480,23 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
       sep_apply (glue_list_pad_block pOutV pBwdV restV)
       sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
       simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-        hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+        hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
       dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lhRunHasAny6Cost]
       sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
       exact lcCycleArcAvoiding_edges_le hu hv
-  · have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by omega : iu ≤ iv)]
+  · have hfwd_eq : iv - iu = fwd := by simp only [fwd, ite_eq_left (by wr_omega : iu ≤ iv)]
     sep_step
     rw [hfwd_eq]
     sep_step from (C.verts, iu, fwd + 1, List.replicate (L + 1) 0)
     sep_apply (Assn.list_append pOutV pFwdV ((List.replicate (L + 1) 0).drop (fwd + 1)))
-    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by omega
+    have hpOV_fwd : pOutV + pFwdV.length < 2 ^ w := by wr_omega
     sep_step from (pFwdV, av)
-    set isBad := pFwdV.any (fun z => decide (z ∈ av)) with hisBad
+    wr_set isBad := pFwdV.any (fun z => decide (z ∈ av)) with hisBad
     sep_step
     · have hbadF : isBad = false := by
         cases hb : isBad with
         | false => rfl
-        | true => rw [hb] at hbad; simp at hbad; omega
+        | true => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v av = Path.mk pFwdV pFwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd]
@@ -514,7 +514,7 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
     · have hbadT : isBad = true := by
         cases hb : isBad with
         | true => rfl
-        | false => rw [hb] at hbad; simp at hbad; omega
+        | false => rw [hb] at hbad; simp at hbad; wr_omega
       have harc : lcCycleArcAvoiding C u v av = Path.mk pBwdV pBwdE := by
         unfold lcCycleArcAvoiding; dsimp only
         rw [← hL, ← hiu, ← hiv, ← hfwd, ← hbwd]
@@ -537,7 +537,7 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
         sep_apply (glue_list_pad_block pOutV pBwdV restV)
         sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
         simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
         dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lhRunHasAny6Cost]
         sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
         exact lcCycleArcAvoiding_edges_le hu hv
@@ -554,7 +554,7 @@ public theorem lhRunCycleArc6_meets {w : ℕ} {p : Program}
         sep_apply (glue_list_pad_block pOutV pBwdV restV)
         sep_apply (glue_list_pad_block pOutE pBwdE (List.drop bwd (List.replicate L 0)))
         simp only [restV, List.length_drop, List.length_append, List.length_replicate,
-          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by omega]
+          hpFwdVL, hpBwdVL, hpBwdEL, show fwd + 1 + (L + 1 - (fwd + 1)) = L + 1 by wr_omega]
         dsimp only [cropFindIdxCost, lcCopyModFwdCost, lcCopyModBwdCost, lhRunHasAny6Cost]
         sep_step; simp only [harc, hpBwdVL, hpBwdEL, ← hL]; sep_entail
         exact lcCycleArcAvoiding_edges_le hu hv
@@ -567,10 +567,10 @@ public theorem lhRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_enter x with hax hbxV hbxE hmid hay hbyV hbyE hcapV hcapE hpRXV hpRXE hpMV hpME hpRYV hpRYE hpOV hpOE hw
   rcases x with ⟨radX, ax, bx, mid, radY, ay, by_, capV, capE⟩
   dsimp only [lhRunMidPathCost] at *
-  set l1 := bx - ax
-  set lm := mid.edges.length
-  set l2 := by_ - ay
-  set P := lcMidPath radX ax bx mid radY ay by_ with hP
+  wr_set l1 := bx - ax
+  wr_set lm := mid.edges.length
+  wr_set l2 := by_ - ay
+  wr_set P := lcMidPath radX ax bx mid radY ay by_ with hP
   have hPV : P.verts =
       (radX.subpath ax bx).verts ++ mid.verts.tail ++ (radY.subpath ay by_).verts.reverse.tail := by
     simp [P, lcMidPath, Path.append, Path.reverse]
@@ -578,21 +578,21 @@ public theorem lhRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
       (radX.subpath ax bx).edges ++ mid.edges ++ (radY.subpath ay by_).edges.reverse := by
     simp [P, lcMidPath, Path.append, Path.reverse]
   have hPVL : P.verts.length = l1 + lm + l2 + 1 := by
-    rw [hPV]; simp [Path.subpath, l1, lm, l2]; omega
+    rw [hPV]; simp [Path.subpath, l1, lm, l2]; wr_omega
   have hPEL : P.edges.length = l1 + lm + l2 := by
-    rw [hPE]; simp [Path.subpath, l1, lm, l2]; omega
+    rw [hPE]; simp [Path.subpath, l1, lm, l2]; wr_omega
   have hV1 : (radX.verts.drop ax).take (l1 + 1) = (radX.subpath ax bx).verts :=
     (lcSubpath_verts_eq_slice hax hbxV).symm
   have hV2 : (mid.verts.drop 1).take lm = mid.verts.tail := by
     apply List.ext_getElem
-    · simp; omega
+    · simp; wr_omega
     · intro i h1 h2; simp
   have hV3 : ((radY.verts.drop ay).take l2).reverse = (radY.subpath ay by_).verts.reverse.tail := by
     rw [lcReverse_tail_eq_take_reverse (by simp [Path.subpath]),
       lcSubpath_verts_eq_slice hay hbyV]
     congr 1
     apply List.ext_getElem
-    · simp [l2]; omega
+    · simp [l2]; wr_omega
     · intro i h1 h2; simp
   have hE1 : (radX.edges.drop ax).take l1 = (radX.subpath ax bx).edges :=
     (lcSubpath_edges_eq_slice hax hbxE).symm
@@ -613,14 +613,14 @@ public theorem lhRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
     (radX.subpath ax bx).verts ++ List.replicate (capV - (l1 + 1)) 0, l1 + 1, 0⟩ :
     CopyRevSliceInput)
   simp only [↓reduceIte, hV2]
-  have hlenMT : mid.verts.tail.length = lm := by simp; omega
+  have hlenMT : mid.verts.tail.length = lm := by simp; wr_omega
   rw [glue_list_patch_prefix _ mid.verts.tail (l1 + 1) lm (capV - (l1 + 1)) hlenV1 hlenMT]
   have hlenV2 : ((radX.subpath ax bx).verts ++ mid.verts.tail).length = l1 + 1 + lm := by
-    simp [hlenV1]; omega
+    simp [hlenV1]; wr_omega
   sep_step from (⟨radY.verts, ay, l2,
     ((radX.subpath ax bx).verts ++ mid.verts.tail) ++ List.replicate (capV - (l1 + 1) - lm) 0,
     l1 + 1 + lm, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hV3]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hV3]
   have hlenR2V : (radY.subpath ay by_).verts.reverse.tail.length = l2 := by simp [Path.subpath, l2]
   rw [glue_list_patch_prefix _ (radY.subpath ay by_).verts.reverse.tail (l1 + 1 + lm) l2 _ hlenV2 hlenR2V, ← hPV]
   -- Edges: 3 calls
@@ -638,13 +638,13 @@ public theorem lhRunMidPath_meets {w : ℕ} {p : Program} {fn copyRev : ℕ}
   sep_step from (⟨radY.edges, ay, l2,
     ((radX.subpath ax bx).edges ++ mid.edges) ++ List.replicate (capE - l1 - lm) 0,
     l1 + lm, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, hE3]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, hE3]
   have hlenR2E : (radY.subpath ay by_).edges.reverse.length = l2 := by simp [Path.subpath, l2]
   rw [glue_list_patch_prefix _ (radY.subpath ay by_).edges.reverse (l1 + lm) l2 _ hlenE2 hlenR2E, ← hPE]
   sep_apply (glue_list_pad_free pOutV P.verts _)
   sep_apply (glue_list_pad_free pOutE P.edges _)
-  rw [show capV - (l1 + 1) - lm - l2 = capV - P.verts.length by omega,
-    show capE - l1 - lm - l2 = capE - P.edges.length by omega]
+  rw [show capV - (l1 + 1) - lm - l2 = capV - P.verts.length by wr_omega,
+    show capE - l1 - lm - l2 = capE - P.edges.length by wr_omega]
   dsimp only [lcCopyRevSliceCost]
   sep_run <;> simp only [← hP, hPEL, hPVL, l1, lm, l2]
 
@@ -680,12 +680,12 @@ public theorem lhRunTxOff_succ (paths : List Path) (k : ℕ) (hk : k < paths.len
   unfold lhRunTxOff
   rw [List.take_succ_eq_append_getElem hk, List.flatMap_append, List.flatMap_cons,
     List.flatMap_nil, List.append_nil, List.length_append, path_encode_def]
-  simp; omega
+  simp; wr_omega
 
 public theorem lhRunTxOff_end (paths : List Path) :
     lhRunTxOff paths paths.length = (Transaction.mk paths).encode.length := by
   unfold lhRunTxOff Transaction.encode
-  simp; omega
+  simp; wr_omega
 
 public theorem lhRunTxOff_getElem_lens (paths : List Path) (k : ℕ) (hk : k < paths.length) :
     let enc := (Transaction.mk paths).encode
@@ -693,11 +693,11 @@ public theorem lhRunTxOff_getElem_lens (paths : List Path) (k : ℕ) (hk : k < p
     pos < enc.length ∧
     enc[pos]'(by
       have h1 := tx_encode_split_at paths k hk
-      dsimp only [enc, pos]; rw [h1, path_encode_def]; simp [lhRunTxOff]; omega) = (paths[k]'hk).verts.length ∧
+      dsimp only [enc, pos]; rw [h1, path_encode_def]; simp [lhRunTxOff]; wr_omega) = (paths[k]'hk).verts.length ∧
     pos + 1 + (paths[k]'hk).verts.length < enc.length ∧
     enc[pos + 1 + (paths[k]'hk).verts.length]'(by
       have h1 := tx_encode_split_at paths k hk
-      dsimp only [enc, pos]; rw [h1, path_encode_def]; simp [lhRunTxOff]; omega) = (paths[k]'hk).edges.length := by
+      dsimp only [enc, pos]; rw [h1, path_encode_def]; simp [lhRunTxOff]; wr_omega) = (paths[k]'hk).edges.length := by
   intro enc pos
   have h1 : enc = (paths.length :: (paths.take k).flatMap Path.encode) ++
       ([((paths[k]'hk).verts.length)] ++ (paths[k]'hk).verts ++
@@ -705,20 +705,20 @@ public theorem lhRunTxOff_getElem_lens (paths : List Path) (k : ℕ) (hk : k < p
       ((paths.drop (k + 1)).flatMap Path.encode) := by
     simpa [enc, path_encode_def] using tx_encode_split_at paths k hk
   have hprefL : (paths.length :: (paths.take k).flatMap Path.encode).length = pos := by
-    simp [pos, lhRunTxOff]; omega
-  refine ⟨by rw [h1]; simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; omega,
+    simp [pos, lhRunTxOff]; wr_omega
+  refine ⟨by rw [h1]; simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; wr_omega,
     ?_,
-    by rw [h1]; simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; omega, ?_⟩
+    by rw [h1]; simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; wr_omega, ?_⟩
   · conv_lhs => simp only [h1]
-    rw [List.getElem_append_left (by simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; omega),
-      List.getElem_append_right (by omega)]
+    rw [List.getElem_append_left (by simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; wr_omega),
+      List.getElem_append_right (by wr_omega)]
     simp [hprefL]
   · conv_lhs => simp only [h1]
-    rw [List.getElem_append_left (by simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; omega),
-      List.getElem_append_right (by omega)]
+    rw [List.getElem_append_left (by simp only [List.length_append, List.length_cons, List.length_nil, hprefL]; wr_omega),
+      List.getElem_append_right (by wr_omega)]
     simp only [hprefL,
-      show pos + 1 + (paths[k]'hk).verts.length - pos = 1 + (paths[k]'hk).verts.length by omega]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp)]
+      show pos + 1 + (paths[k]'hk).verts.length - pos = 1 + (paths[k]'hk).verts.length by wr_omega]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp)]
     simp
 
 private lemma txOffs_pref_step (paths : List Path) (k : ℕ) (hk : k < paths.length) :
@@ -726,12 +726,12 @@ private lemma txOffs_pref_step (paths : List Path) (k : ℕ) (hk : k < paths.len
     (pref k).set k (lhRunTxOff paths k) = pref (k + 1) := by
   intro pref
   apply List.ext_getElem
-  · simp [pref]; omega
+  · simp [pref]; wr_omega
   · intro i h1 h2
     by_cases hi : i < k
-    · rw [List.getElem_set_ne (by omega)]
+    · rw [List.getElem_set_ne (by wr_omega)]
       simp only [pref]
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       simp
     · by_cases heq : i = k
       · subst heq
@@ -739,10 +739,10 @@ private lemma txOffs_pref_step (paths : List Path) (k : ℕ) (hk : k < paths.len
         simp only [pref]
         rw [List.getElem_append_left (by simp)]
         simp
-      · rw [List.getElem_set_ne (by omega)]
+      · rw [List.getElem_set_ne (by wr_omega)]
         simp only [pref]
-        rw [List.getElem_append_right (by simp; omega),
-          List.getElem_append_right (by simp; omega)]
+        rw [List.getElem_append_right (by simp; wr_omega),
+          List.getElem_append_right (by simp; wr_omega)]
         simp
 
 public theorem lhRunTxOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -750,7 +750,7 @@ public theorem lhRunTxOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((lhRunTxOffsSpec w).withCost fun paths _ => lhRunTxOffsCost paths.length) := by
   sep_enter paths with hpE hpO hw
   dsimp only [lhRunTxOffsCost] at *
-  set enc := (Transaction.mk paths).encode with henc
+  wr_set enc := (Transaction.mk paths).encode with henc
   sep_apply (show Assn.free pOffs paths.length = Assn.list pOffs (List.replicate paths.length 0) by
     simp [Assn.free])
   sep_step
@@ -760,8 +760,8 @@ public theorem lhRunTxOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pEnc enc,
       Assn.list pOffs ((List.range k).map (lhRunTxOff paths) ++
         List.replicate (paths.length - k) 0)]⟩) with ⟨lv0, le0⟩
-  · have hgl := lhRunTxOff_getElem_lens paths k (by omega)
-    have hsucc := lhRunTxOff_succ paths k (by omega)
+  · have hgl := lhRunTxOff_getElem_lens paths k (by wr_omega)
+    have hsucc := lhRunTxOff_succ paths k (by wr_omega)
     have hend : lhRunTxOff paths (k + 1) ≤ enc.length := by
       have h1 : lhRunTxOff paths (k + 1) ≤ lhRunTxOff paths paths.length := by
         unfold lhRunTxOff
@@ -769,17 +769,17 @@ public theorem lhRunTxOffs_meets {w : ℕ} {p : Program} {fn : ℕ}
         have hsp : paths = paths.take (k + 1) ++ paths.drop (k + 1) :=
           (List.take_append_drop (k + 1) paths).symm
         conv_rhs => rw [List.take_length, hsp, List.flatMap_append, List.length_append]
-        omega
+        wr_omega
       rw [lhRunTxOff_end] at h1; exact h1
     sep_step
-    rw [txOffs_pref_step paths k (by omega)]
+    rw [txOffs_pref_step paths k (by wr_omega)]
     sep_step
     rw [hgl.2.1] at hlv; subst hlv
     sep_step
-    have hle_eq : le = (paths[k]'(by omega)).edges.length := by
+    have hle_eq : le = (paths[k]'(by wr_omega)).edges.length := by
       rw [hle]
-      have hidx : lhRunTxOff paths k + (paths[k]'(by omega)).verts.length + 1 =
-          lhRunTxOff paths k + 1 + (paths[k]'(by omega)).verts.length := by omega
+      have hidx : lhRunTxOff paths k + (paths[k]'(by wr_omega)).verts.length + 1 =
+          lhRunTxOff paths k + 1 + (paths[k]'(by wr_omega)).verts.length := by wr_omega
       simp only [hidx]; exact hgl.2.2.2
     subst hle_eq
     sep_step

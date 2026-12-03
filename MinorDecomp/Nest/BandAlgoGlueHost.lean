@@ -88,10 +88,10 @@ public theorem lcOrMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun i (st : ℕ × ℕ) =>
     ⟨[pA, pB, N, pOut, i, st.1, st.2], i ≤ N, 45 * (N - i) + 4,
      [Assn.list pA m1, Assn.list pB m2, Assn.list pOut (glueTabPref N i f)]⟩) with ⟨a0, b0⟩
-  · have hi : i < N := by omega
+  · have hi : i < N := by wr_omega
     have hL := glueTabPref_length f (le_of_lt hi)
-    have h1 : m1[i]'(by omega) = m1.getD i 0 := (List.getD_eq_getElem m1 0 (by omega)).symm
-    have h2 : m2[i]'(by omega) = m2.getD i 0 := (List.getD_eq_getElem m2 0 (by omega)).symm
+    have h1 : m1[i]'(by wr_omega) = m1.getD i 0 := (List.getD_eq_getElem m1 0 (by wr_omega)).symm
+    have h2 : m2[i]'(by wr_omega) = m2.getD i 0 := (List.getD_eq_getElem m2 0 (by wr_omega)).symm
     sep_step
     sep_step
     sep_step
@@ -206,6 +206,6 @@ public theorem lcBuildHoleLists_meets {w : ℕ} {p : Program} {fn orMasksP ascCo
   sep_step
   dsimp only [List.set]
   sep_step
-  · dsimp only [lcOrMasksCost, cropAscCompactCost]; omega
+  · dsimp only [lcOrMasksCost, cropAscCompactCost]; wr_omega
 
 end MinorDecomp

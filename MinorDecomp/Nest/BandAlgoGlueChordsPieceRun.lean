@@ -35,7 +35,7 @@ theorem lcIsNodeTabEq (M : NodeMap) (n v : ℕ) :
   · rw [List.getD_eq_getElem _ _ (by simp [markListMask, hv])]
     simp only [markListMask, List.getElem_map, List.getElem_range]
     split_ifs <;> rfl
-  · rw [List.getD_eq_default _ _ (by simp [markListMask]; omega)]
+  · rw [List.getD_eq_default _ _ (by simp [markListMask]; wr_omega)]
     rfl
 
 /-- Reading `lcEdgeCellTabDet cs m` via `getD` is definitionally `lcEdgeCellFn cs m`. -/

@@ -99,7 +99,7 @@ public theorem lhRunChordPiecesNeeds_parts
   have H := letterHandlePre_of idx hℓ hpre
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hΩc : (letterHandleCropDet idx).ring.Ω_g.rotate
       ((letterHandleCropDet idx).ring.Ω_g.idxOf (lhRcD idx st 0).x1) = su.Ωc :=
     lhSpD_Ωc hrun
@@ -140,7 +140,7 @@ public theorem lhRunChordPiecesNeeds_parts
     simpa only [List.length_append, Nat.add_assoc] using h1
   unfold LhRunChordBanksParts
   rw [hΩc, hXb0, hXb1, hYb0, hYb1, hpXB, hpYA, hpYB, hΩlen]
-  refine ⟨by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Field `corners` of `LhRunChordPiecesNeeds`: all eight rectangle corners are valid graph
 vertices `< idx.S.graph.n`. -/
@@ -160,7 +160,7 @@ public theorem lhRunChordPiecesNeeds_corners
   have H := letterHandlePre_of idx hℓ hpre
   obtain ⟨_, cc, M_CI0, rem, hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hΩlt : ∀ v ∈ su.ext.rc.Ω_g, v < idx.S.graph.n := fun _ hv =>
     letterRing_Ω_lt idx.T idx.hR H.hCyl idx.arcChoice idx.hN _ su.ext.rc hv
   intro φ
@@ -278,7 +278,7 @@ public theorem lhRunChordPiecesNeeds_lens
     rw [lhSpD_inG1 hrun, lhSpD_inG2 hrun, lhSpD_inG3 hrun, lhSpD_inG4 hrun, ← hOm,
       lhSpD_Ωc hrun, (lhSetup hrun).Ωc_eq]
     simp only [List.length_append]
-    exact ⟨by omega, by omega, by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   exact ⟨hXb, hYb, hLam, hOm, hGaps⟩
 
 /-- Fields `rails_len` and `rails_e` of `LhRunChordPiecesNeeds`. -/
@@ -301,8 +301,8 @@ public theorem lhRunChordPiecesNeeds_rails
   have hF := lhRunSphereFacts_of idx hℓ hpre hst
   have hn := hF.hn10
   exact ⟨hF.hRails_len, fun φ =>
-    ⟨(hF.hRail_path φ (3 * idx.n + 4) (by omega)).1,
-     (hF.hRail_path φ (5 * idx.n - 5) (by omega)).1⟩⟩
+    ⟨(hF.hRail_path φ (3 * idx.n + 4) (by wr_omega)).1,
+     (hF.hRail_path φ (5 * idx.n - 5) (by wr_omega)).1⟩⟩
 
 /-- Field `edges_len` of `LhRunChordPiecesNeeds`: the prism skeleton has 24 edge lists. -/
 public theorem lhRunChordPiecesNeeds_edges_len

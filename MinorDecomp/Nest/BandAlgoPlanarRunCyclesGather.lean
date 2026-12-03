@@ -119,14 +119,16 @@ public theorem lpRunCyclesGather_meets {w : ℕ} {p : Program} {fn ringP rrP : �
   obtain ⟨⟨hjE, hrv, hre, hgn⟩, hrrR, hrrL⟩ := hok
   dsimp only [lpRunCyclesGatherCost, lpRunCyclesRingCost, lpRunCyclesRailRaysCost] at *
   have hrcap := hrrR.hcap
-  have hcylL : y.x.cylPs.length < 2 ^ w := by have := encParts_length y.x.cylPs; omega
+  have hcylL : y.x.cylPs.length < 2 ^ w := by have := encParts_length y.x.cylPs; wr_omega
   have hK : 9 + 2 * y.x.s + y.x.K < 2 ^ w := by
-    have := hrrR.hX.1.1; simp only [LpRunCycIn.rayE] at this; omega
+    have := hrrR.hX.1.1; simp only [LpRunCycIn.rayE] at this; wr_omega
   have hkL2 : 2 + y.i < y.x.selAll.length := hrrL.hk.1
   sep_apply (lpRunCyc_free17 b y.cap)
   sep_apply (lp_free_split (h := b + 2 * y.cap) (k := y.x.gn) (n := y.cap) hgn)
   sep_step; subst hkR
   sep_step; subst hkL
+  have hrv' : (y.x.cylPs.getD (9 + (y.x.g + 1 + y.i)) []).length ≤ y.cap := hrv
+  have hre' : (y.x.cylPs.getD (9 + y.x.s + (y.x.g + 1 + y.i)) []).length ≤ y.cap := hre
   sep_step from (⟨y.x.cylPs, 9 + (y.x.g + 1 + y.i), 9 + y.x.s + (y.x.g + 1 + y.i), y.x.gn,
     y.cap⟩ : LpRunCycRingIn)
   subst hL

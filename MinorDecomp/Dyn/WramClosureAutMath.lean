@@ -41,7 +41,7 @@ lemma clMaskList_take_succ {bs mask : List ℕ} {i : ℕ}
   unfold clMaskList
   rw [List.take_succ_eq_append_getElem hb, List.take_succ_eq_append_getElem hm]
   have hlen : (bs.take i).length = (mask.take i).length := by
-    simp only [List.length_take]; omega
+    simp only [List.length_take]; wr_omega
   rw [List.zip_append hlen]
   simp only [List.zip_cons_cons, List.zip_nil_right, List.filter_append, List.filter_cons,
     List.filter_nil, List.map_append]
@@ -92,7 +92,7 @@ lemma clMaskToFinset_surj {S T : Finset ℕ} (hTS : T ⊆ S) :
   refine ⟨mask, ⟨hlen, fun i hi => ?_⟩, ?_⟩
   · have hi_bs : i < bs.length := by simpa [mask] using hi
     simp only [mask, List.getElem_map, List.getElem_replicate]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · ext x
     simp only [clMaskToFinset, clMaskList, List.mem_toFinset, List.mem_map, List.mem_filter]
     constructor
@@ -107,7 +107,7 @@ lemma clMaskToFinset_surj {S T : Finset ℕ} (hTS : T ⊆ S) :
       subst hu; subst hv1
       by_contra hnot
       simp only [hnot, ↓reduceIte] at hv
-      omega
+      wr_omega
     · intro hxT
       have hxS : x ∈ S := hTS hxT
       have hx_bs : x ∈ bs := (Finset.mem_sort (· ≤ ·)).mpr hxS
@@ -164,7 +164,7 @@ lemma clPairCandsLt_succ {c : ℕ} {HB : FinGraph} {X Y_adh Z_adh : Finset ℕ}
         clPairCandsLt c HB X Y_adh Z_adh qy qz (odoVal mask bs) := by
   intro bs Xset Y Z
   have hbs_pos : ∀ b ∈ bs, 0 < b := fun b hb => by
-    have := List.eq_of_mem_replicate hb; omega
+    have := List.eq_of_mem_replicate hb; wr_omega
   have hdec : odoDecode (odoVal mask bs) bs = mask := by
     have hlt := odoVal_lt_prod hv
     have hdv := odoDecode_valid hbs_pos hlt
@@ -193,7 +193,7 @@ lemma clPairCands_eq_closureCandidates (c : ℕ) (HB : FinGraph) (X Y_adh Z_adh 
       closureCandidates c HB.verts X Y_adh Z_adh HB.edges {qy} {qz} := by
   let bs := List.replicate (HB.verts \ X).card 2
   have hbs_pos : ∀ b ∈ bs, 0 < b := fun b hb => by
-    have := List.eq_of_mem_replicate hb; omega
+    have := List.eq_of_mem_replicate hb; wr_omega
   ext q
   simp only [clPairCands, clPairCandsLt, closureCandidates, clMakeCand, Finset.mem_image,
     Finset.mem_filter, Finset.mem_range, Finset.mem_product, Finset.mem_singleton, Finset.mem_powerset]
@@ -245,10 +245,10 @@ lemma clRowCandsLt_subset {c : ℕ} {HB : FinGraph} {X Y_adh Z_adh : Finset ℕ}
   intro x hx
   rw [List.mem_toFinset] at hx ⊢
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-  have hj1 : j < i1 := by simp only [List.length_take] at hj; omega
-  have hj_len : j < qzs.length := by simp only [List.length_take] at hj; omega
+  have hj1 : j < i1 := by simp only [List.length_take] at hj; wr_omega
+  have hj_len : j < qzs.length := by simp only [List.length_take] at hj; wr_omega
   have h1 : (qzs.take i1)[j]'hj = qzs[j]'hj_len := List.getElem_take
-  have h2 : (qzs.take i2)[j]'(by simp only [List.length_take]; omega) = qzs[j]'hj_len := List.getElem_take
+  have h2 : (qzs.take i2)[j]'(by simp only [List.length_take]; wr_omega) = qzs[j]'hj_len := List.getElem_take
   rw [h1, ← h2]
   exact List.getElem_mem _
 
@@ -287,10 +287,10 @@ lemma clAllCandsLt_subset {c : ℕ} {HB : FinGraph} {X Y_adh Z_adh : Finset ℕ}
   intro x hx
   rw [List.mem_toFinset] at hx ⊢
   obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx
-  have hj1 : j < i1 := by simp only [List.length_take] at hj; omega
-  have hj_len : j < qys.length := by simp only [List.length_take] at hj; omega
+  have hj1 : j < i1 := by simp only [List.length_take] at hj; wr_omega
+  have hj_len : j < qys.length := by simp only [List.length_take] at hj; wr_omega
   have h1 : (qys.take i1)[j]'hj = qys[j]'hj_len := List.getElem_take
-  have h2 : (qys.take i2)[j]'(by simp only [List.length_take]; omega) = qys[j]'hj_len := List.getElem_take
+  have h2 : (qys.take i2)[j]'(by simp only [List.length_take]; wr_omega) = qys[j]'hj_len := List.getElem_take
   rw [h1, ← h2]
   exact List.getElem_mem _
 
@@ -451,11 +451,11 @@ end ClAutMath
 
 lemma block_prefix_split_ca (p a b : ℕ) (h : a ≤ b) :
     Assn.block p b = Assn.block p a * Assn.block (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega, Assn.block_add]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega, Assn.block_add]
 
 lemma block_pop_one_ca (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -525,7 +525,7 @@ theorem clFilterSub_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initO : List ℕ, ⌜initO.length = cap⌝ * Assn.list pXset initO from rfl)
   sep_words
   have hcap_end : cap > 0 → pXset + cap ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pXset) h)
   sep_apply (show Assn.block pXset cap =
     Assn.list pXset ([] : List ℕ) * Assn.block (pXset + ([] : List ℕ).length) (cap - ([] : List ℕ).length) from by simp)
@@ -543,24 +543,24 @@ theorem clFilterSub_meets {ws : ℕ} {prog : Program} {f : ℕ}
     with ⟨i, acc, m0, v0⟩
   · rw [ClFilterSubInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_lt : i < bSub.length := by omega
-    have hi_m : i < mask.length := by omega
+    have hi_lt : i < bSub.length := by wr_omega
+    have hi_m : i < mask.length := by wr_omega
     have hacc_len : acc.length ≤ i := by
       rw [hacc_eq]
       exact le_trans (clMaskList_length_le _ _) (by simp)
     have hpB_i : pBsub + i < 2 ^ ws := by
-      have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+      have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hpm_i : pmask + i < 2 ^ ws := by
-      have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+      have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     sep_step -- m := mem[pmask + i]
     sep_step -- if m == 1
-    · have hpX_o : pXset + acc.length < 2 ^ ws := by have := hcap_end (by omega); omega
-      have hout1_ws : acc.length + 1 < 2 ^ ws := by omega
+    · have hpX_o : pXset + acc.length < 2 ^ ws := by have := hcap_end (by wr_omega); wr_omega
+      have hout1_ws : acc.length + 1 < 2 ^ ws := by wr_omega
       sep_step -- seq_assoc
       sep_step -- v := mem[pBsub + i]
       sep_step -- seq_assoc
-      sep_apply (block_pop_one_ca (pXset + acc.length) (cap - acc.length) (by omega))
+      sep_apply (block_pop_one_ca (pXset + acc.length) (cap - acc.length) (by wr_omega))
       sep_step -- mem[pXset + out] := v
       sep_apply (show Assn.list pXset acc * Assn.list (pXset + acc.length) [bSub[i]'hi_lt] =
         Assn.list pXset (acc ++ [bSub[i]'hi_lt]) from (Assn.list_append _ _ _).symm)
@@ -570,24 +570,24 @@ theorem clFilterSub_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- out := out + 1
       have hinv' : ClFilterSubInv bSub mask (i + 1) (acc ++ [bSub[i]'hi_lt]) := by
         rw [ClFilterSubInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rw [clMaskList_take_succ hi_lt hi_m, hacc_eq]; simp only [hcond_1, ↓reduceIte]
       sep_step -- i := i + 1
     · sep_step -- skip
       have hinv' : ClFilterSubInv bSub mask (i + 1) acc := by
         rw [ClFilterSubInv_def]
-        refine ⟨by omega, ?_⟩
+        refine ⟨by wr_omega, ?_⟩
         rw [clMaskList_take_succ hi_lt hi_m, hacc_eq]; simp only [hcond_1, ↓reduceIte, List.append_nil]
       sep_step -- i := i + 1
   · rw [ClFilterSubInv_def] at hinv
     rcases hinv with ⟨hi_le, hacc_eq⟩
-    have hi_eq : i = bSub.length := by omega
+    have hi_eq : i = bSub.length := by wr_omega
     subst hi_eq
     have hacc_full : acc = clMaskList bSub mask := by
       rw [hacc_eq, List.take_length, ← hmlen, List.take_length]
     subst hacc_full
     sep_step -- return out
-  · rw [ClFilterSubInv_def]; exact ⟨by omega, by simp [clMaskList]⟩
+  · rw [ClFilterSubInv_def]; exact ⟨by wr_omega, by simp [clMaskList]⟩
 
 
 end ClFilterSub

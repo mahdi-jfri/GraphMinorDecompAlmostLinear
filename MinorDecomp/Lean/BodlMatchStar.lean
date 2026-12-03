@@ -44,8 +44,8 @@ lemma length_gsTriP_mono (G : Graph) (vl : List ℕ) (k : ℕ) {w w' : ℕ} (h :
   | succ w' ih =>
     rcases Nat.lt_or_ge w (w' + 1) with hlt | hge
     · rw [gsTriP_succ, List.length_append]
-      have := ih (by omega)
-      omega
+      have := ih (by wr_omega)
+      wr_omega
     · rw [Nat.le_antisymm h hge]
 
 /-- The cost of the triples, summed over the vertices `0, …, w - 1`. -/
@@ -121,26 +121,26 @@ theorem gsTris_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
       Assn.list wf ((gsTriP x.G x.vl x.k v).map Prod.snd ++
         List.replicate (x.L - (gsTriP x.G x.vl x.k v).length) 0)]⟩
   · have hsum := gsTrisSum_succ x.G x.vl x.k v
-    have hmono := length_gsTriP_mono x.G x.vl x.k (show v + 1 ≤ x.G.n by omega)
+    have hmono := length_gsTriP_mono x.G x.vl x.k (show v + 1 ≤ x.G.n by wr_omega)
     rw [gsTriP_n] at hmono
     have hsucc := gsTriP_succ x.G x.vl x.k v
     have hlw := length_gsTriW (G := x.G) (vl := x.vl) (k := x.k) (w := v)
     rw [hsucc, List.length_append] at hmono
-    have hmtv : (mmIdx x.G.n x.vl)[v]'(by omega) = if v ∈ x.vl then x.vl.idxOf v + 1 else 0 :=
+    have hmtv : (mmIdx x.G.n x.vl)[v]'(by wr_omega) = if v ∈ x.vl then x.vl.idxOf v + 1 else 0 :=
       mmIdx_getElem _
     rw [hsucc]
     sep_step
     · have hv : v ∉ x.vl := by
-        intro h; rw [hmtv, ite_eq_left h] at hcond; omega
+        intro h; rw [hmtv, ite_eq_left h] at hcond; wr_omega
       sep_apply (adj_eq o nb x.G.n (incNbrList x.G)).symm
-      have hO0 : (offsets x.G.n (incNbrList x.G))[v]'(by omega) = start (incNbrList x.G) v := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-      have hO1 : (offsets x.G.n (incNbrList x.G))[v + 1]'(by omega) =
+      have hO0 : (offsets x.G.n (incNbrList x.G))[v]'(by wr_omega) = start (incNbrList x.G) v := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+      have hO1 : (offsets x.G.n (incNbrList x.G))[v + 1]'(by wr_omega) =
           start (incNbrList x.G) v + (incNbrList x.G v).length := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+        rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
       sep_step
       · rw [hO0, hO1, Nat.add_sub_cancel_left] at hcond_1
-        have hlow : gsLow x.G x.vl x.k v := ⟨hv, by omega⟩
+        have hlow : gsLow x.G x.vl x.k v := ⟨hv, by wr_omega⟩
         rw [gsTriW_eq hlow]
         rw [ite_eq_left hlow] at hsum hlw
         rw [gsTriW_eq hlow] at hlw hmono
@@ -153,15 +153,15 @@ theorem gsTris_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
             ((incNbrList x.G v).length * (incNbrList x.G v).length +
               (incNbrList x.G v).length * (incNbrList x.G v).length) =
           x.R - 2 * (gsTriP x.G x.vl x.k v ++ gsRowL x.vl (incNbrList x.G v) v).length := by
-            rw [List.length_append, hlw]; omega
+            rw [List.length_append, hlw]; wr_omega
         have hB : x.L - (gsTriP x.G x.vl x.k v).length -
             (incNbrList x.G v).length * (incNbrList x.G v).length =
           x.L - (gsTriP x.G x.vl x.k v ++ gsRowL x.vl (incNbrList x.G v) v).length := by
-            rw [List.length_append, hlw]; omega
+            rw [List.length_append, hlw]; wr_omega
         all_goals try rw [hA]
-        all_goals try (show _ = _; congr 2; simp only [List.length_append, hlw]; omega)
+        all_goals try (show _ = _; congr 2; simp only [List.length_append, hlw]; wr_omega)
       · rw [hO0, hO1, Nat.add_sub_cancel_left] at hcond_1
-        have hlow : ¬ gsLow x.G x.vl x.k v := fun h => by have := h.2; omega
+        have hlow : ¬ gsLow x.G x.vl x.k v := fun h => by have := h.2; wr_omega
         rw [show gsTriW x.G x.vl x.k v = [] by simp [gsTriW, hlow], List.append_nil]
         rw [ite_eq_right hlow] at hsum
         sep_apply adj_eq o nb x.G.n (incNbrList x.G)
@@ -174,11 +174,11 @@ theorem gsTris_meets {w : ℕ} {p : Program} {f row : ℕ} (hp : p.procs[f]? = s
       sep_run
   · rw [gsTriP_n]
     sep_run
-  all_goals first | omega | (simp)
+  all_goals first | wr_omega | (simp)
   · have h0 : gsTrisSum x.G x.vl x.k 0 = 0 := by simp [gsTrisSum]
     simp only [gsTrisCost]
     push_cast
-    omega
+    wr_omega
 
 /-! ## The edges of `G` with both ends matched -/
 
@@ -268,9 +268,9 @@ theorem gsOldE_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
     have hx : (x.G.edges.getD i (0, 0)).1 < x.G.n := (hG _ hmem).1
     have hy : (x.G.edges.getD i (0, 0)).2 < x.G.n := (hG _ hmem).2
-    have hU : (edgeCells x.G.edges)[i + i]'(by omega) = (x.G.edges.getD i (0, 0)).1 :=
+    have hU : (edgeCells x.G.edges)[i + i]'(by wr_omega) = (x.G.edges.getD i (0, 0)).1 :=
       edgeCells_getElem_fst hhi _
-    have hV : (edgeCells x.G.edges)[i + i + 1]'(by omega) = (x.G.edges.getD i (0, 0)).2 :=
+    have hV : (edgeCells x.G.edges)[i + i + 1]'(by wr_omega) = (x.G.edges.getD i (0, 0)).2 :=
       edgeCells_getElem_snd hhi _
     have hsucc := gsOldP_succ x.G x.vl hhi
     have hle := length_gsOldP_le x.G x.vl i
@@ -284,8 +284,8 @@ theorem gsOldE_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     obtain ⟨a', b'⟩ := ab
     simp only at hx hy hU hV
     dsimp only
-    have hmx := mmIdx_getElem (n := x.G.n) (vl := x.vl) (v := a') (by omega)
-    have hmy := mmIdx_getElem (n := x.G.n) (vl := x.vl) (v := b') (by omega)
+    have hmx := mmIdx_getElem (n := x.G.n) (vl := x.vl) (v := a') (by wr_omega)
+    have hmy := mmIdx_getElem (n := x.G.n) (vl := x.vl) (v := b') (by wr_omega)
     sep_step
     rw [hU] at hx_1
     subst x_1
@@ -300,7 +300,7 @@ theorem gsOldE_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     subst b
     sep_step
     · have ha' : a' ∉ x.vl := by
-        by_contra h; rw [ite_eq_left h] at hcond; omega
+        by_contra h; rw [ite_eq_left h] at hcond; wr_omega
       simp only [ha', false_and, ↓reduceIte, List.append_nil]
       sep_run
     · have ha' : a' ∈ x.vl := by
@@ -308,7 +308,7 @@ theorem gsOldE_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       sep_step
       sep_step
       · have hb' : b' ∉ x.vl := by
-          by_contra h; rw [ite_eq_left h] at hcond_1; omega
+          by_contra h; rw [ite_eq_left h] at hcond_1; wr_omega
         simp only [hb', and_false, ↓reduceIte, List.append_nil]
         sep_run
       · have hb' : b' ∈ x.vl := by
@@ -316,16 +316,16 @@ theorem gsOldE_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
         simp only [ha', hb', and_self, ↓reduceIte] at hcond hcond_1 ⊢
         rw [← List.append_assoc, show x.R - 2 * (gsOldP x.G x.vl i ++
             [(x.vl.idxOf a', x.vl.idxOf b')]).length = x.R - 2 * (gsOldP x.G x.vl i).length - 2 by
-          simp only [List.length_append, List.length_singleton]; omega]
+          simp only [List.length_append, List.length_singleton]; wr_omega]
         sep_step
         sep_step
         sep_step
         sep_step
-        rw [gs_cells_write _ _ _ rfl (by omega)]
+        rw [gs_cells_write _ _ _ rfl (by wr_omega)]
         sep_run
   · rw [gsOldP_m]
     sep_run
-  all_goals first | omega | (simp [gsOldP])
+  all_goals first | wr_omega | (simp [gsOldP])
 
 /-! ## The graph `G★` -/
 
@@ -402,10 +402,10 @@ theorem gsBuild_meets {w : ℕ} {p : Program} {f tris old : ℕ}
   sep_step
   subst m
   sep_step from (⟨x.G, x.vl, x.k, x.L, x.R⟩ : GsTrisArg)
-  all_goals try omega
+  all_goals try wr_omega
   sep_step from (⟨x.G, x.vl, (gsTri x.G x.vl x.k).map Prod.fst,
     x.R - 2 * (gsTri x.G x.vl x.k).length⟩ : GsOldArg)
-  all_goals try (simp only [List.length_map]; omega)
+  all_goals try (simp only [List.length_map]; wr_omega)
   sep_step
   sep_step
   sep_step
@@ -413,6 +413,6 @@ theorem gsBuild_meets {w : ℕ} {p : Program} {f tris old : ℕ}
   simp only [gs_encode_list, list_encode_two]
   sep_run
   all_goals try sep_entail
-  all_goals first | rfl | (simp [gsBuildCost]; omega) | skip
+  all_goals first | rfl | (simp [gsBuildCost]; wr_omega) | skip
 
 end MinorDecomp

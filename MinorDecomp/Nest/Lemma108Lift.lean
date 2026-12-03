@@ -30,7 +30,7 @@ namespace Drawn
 variable {dr : I.Drawn D}
 
 /-- The levels of the children: `2x + x = 3x`. -/
-theorem two_x_add (x : ℕ) : 2 * x + x = 3 * x := by omega
+theorem two_x_add (x : ℕ) : 2 * x + x = 3 * x := by wr_omega
 
 variable (dr) in
 /-- The radial path of the gap radial path `k` of opening `o`. -/
@@ -59,8 +59,8 @@ theorem join_lt_entry (o : Fin BandKind.planar.openings) (k : Fin (dr.pc.nG o))
   have hjc := (dr.pic.join_lt_cut o k).1
   have hin := (dr.pic.entry_spec o k i).2.2.2 (dr.pic.join o k) hle (le_of_lt hjc)
   have hD := (dr.pic.join_last o k).1
-  exact dr.pic.not_Dcyc_of_lt (i := i) (j := ⟨3 * x + 1, by omega⟩)
-    (show i.1 < 3 * x + 1 by omega) hin hD
+  exact dr.pic.not_Dcyc_of_lt (i := i) (j := ⟨3 * x + 1, by wr_omega⟩)
+    (show i.1 < 3 * x + 1 by wr_omega) hin hD
 
 theorem leg_verts {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {v : ℕ} :
     v ∈ (dr.pic.leg o k).verts ↔
@@ -69,12 +69,12 @@ theorem leg_verts {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {v :
   have hlt : dr.pic.cut o k < (I.rotRay dr.pc.shift (dr.pc.gap o k)).verts.length :=
     dr.cut_lt o k
   unfold BandPicture.leg
-  rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)]
+  rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)]
   constructor
   · rintro ⟨q, -, hq, hql, rfl⟩
     exact ⟨q, hq, List.getD_eq_getElem _ _ hql⟩
   · rintro ⟨j, hj, rfl⟩
-    exact ⟨j, Nat.zero_le _, hj, by omega, (List.getD_eq_getElem _ _ _).symm⟩
+    exact ⟨j, Nat.zero_le _, hj, by wr_omega, (List.getD_eq_getElem _ _ _).symm⟩
 
 /-- A leg vertex is outside the outstanding graph and the closed level-`3x` insides. -/
 theorem leg_off {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {v : ℕ}
@@ -87,7 +87,7 @@ theorem leg_off {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {v : �
 theorem leg_not_regionV {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {v : ℕ}
     (hv : v ∈ (dr.pic.leg o k).verts) : v ∉ dr.pic.regionV (2 * x) := by
   intro h
-  have hl : I.lv2.1 ≤ 3 * x - 1 := by simp only [lv2]; omega
+  have hl : I.lv2.1 ≤ 3 * x - 1 := by simp only [lv2]; wr_omega
   rcases (mem_regionV_2x).mp h with hV | ⟨o', h'⟩
   · exact (leg_off hv hl).1 hV
   · exact (leg_off hv hl).2 o' h'
@@ -97,7 +97,7 @@ theorem leg_sub_gray {o : Fin BandKind.planar.openings} {k : Fin (dr.pc.nG o)} {
   obtain ⟨j, hj, rfl⟩ := (leg_verts (dr := dr)).mp hv
   have hjc := (dr.pic.join_lt_cut o k).1
   have hlt := cut_lt_gray (dr := dr) o k
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact List.getElem_mem _
 
 variable {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}

@@ -66,15 +66,15 @@ theorem inX_out (φ : Fin 2) (k : Fin (8 * n)) :
   have hpath' : ((su.radX φ k).subpath 0 (su.fX φ k)).IsPathIn S.graph
       (T.outerSubgraph arcChoice su.ext.rc.Γ_g).verts
       (T.outerSubgraph arcChoice su.ext.rc.Γ_g).edges := hpath
-  have h1 := su.ax_lt_fX ⟨0, by omega⟩ φ k
+  have h1 := su.ax_lt_fX ⟨0, by wr_omega⟩ φ k
   have h2 := su.fX_lt φ k
   have hl := (su.hX_orth φ (su.ext.sel φ k)).1.1.2.2.1
   change (su.radX φ k).edges.length + 1 = (su.radX φ k).verts.length at hl
   show (su.radX φ k).edges.getD (su.fX φ k - 1) 0 ∈ _
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact letterPath_edge_mem hpath' _
-    ((Path.mem_subpath_edges_iff (Nat.zero_le _) (by omega) _).mpr
-      ⟨su.fX φ k - 1, by omega, by omega, by omega, rfl⟩)
+    ((Path.mem_subpath_edges_iff (Nat.zero_le _) (by wr_omega) _).mpr
+      ⟨su.fX φ k - 1, by wr_omega, by wr_omega, by wr_omega, rfl⟩)
 
 /-- The edge of `radY φ k` into its first contact with `Ω_g` lies outside `C_g`. -/
 theorem inY_out (φ : Fin 2) (k : Fin (8 * n)) :
@@ -84,15 +84,15 @@ theorem inY_out (φ : Fin 2) (k : Fin (8 * n)) :
   have hpath' : ((su.radY φ k).subpath 0 (su.fY φ k)).IsPathIn S.graph
       (T.outerSubgraph arcChoice su.ext.rc.Γ_g).verts
       (T.outerSubgraph arcChoice su.ext.rc.Γ_g).edges := hpath
-  have h1 := su.ay_lt_fY ⟨0, by omega⟩ φ k
+  have h1 := su.ay_lt_fY ⟨0, by wr_omega⟩ φ k
   have h2 := su.fY_lt φ k
   have hl := (su.hY_orth φ (su.ext.sel φ k)).1.1.2.2.1
   change (su.radY φ k).edges.length + 1 = (su.radY φ k).verts.length at hl
   show (su.radY φ k).edges.getD (su.fY φ k - 1) 0 ∈ _
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact letterPath_edge_mem hpath' _
-    ((Path.mem_subpath_edges_iff (Nat.zero_le _) (by omega) _).mpr
-      ⟨su.fY φ k - 1, by omega, by omega, by omega, rfl⟩)
+    ((Path.mem_subpath_edges_iff (Nat.zero_le _) (by wr_omega) _).mpr
+      ⟨su.fY φ k - 1, by wr_omega, by wr_omega, by wr_omega, rfl⟩)
 
 /-- The edge of `radX φ k` into its first contact is on the part of `radX φ k` in level `i`. -/
 theorem inX_mem (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
@@ -104,9 +104,9 @@ theorem inX_mem (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
   change (su.radX φ k).edges.length + 1 = (su.radX φ k).verts.length at hl
   show (su.radX φ k).edges.getD (su.fX φ k - 1) 0 ∈
     ((su.radX φ k).subpath (su.cyc.ax i φ k) (su.ext.bX0 φ (su.ext.sel φ k))).edges
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact (Path.mem_subpath_edges_iff (su.cyc.hax i φ k).le (by omega) _).mpr
-    ⟨su.fX φ k - 1, by omega, by omega, by omega, rfl⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact (Path.mem_subpath_edges_iff (su.cyc.hax i φ k).le (by wr_omega) _).mpr
+    ⟨su.fX φ k - 1, by wr_omega, by wr_omega, by wr_omega, rfl⟩
 
 /-- The edge of `radY φ k` into its first contact is on the part of `radY φ k` in level `i`. -/
 theorem inY_mem (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
@@ -118,9 +118,9 @@ theorem inY_mem (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) :
   change (su.radY φ k).edges.length + 1 = (su.radY φ k).verts.length at hl
   show (su.radY φ k).edges.getD (su.fY φ k - 1) 0 ∈
     ((su.radY φ k).subpath (su.cyc.ay i φ k) (su.ext.bY0 φ (su.ext.sel φ k))).edges
-  rw [List.getD_eq_getElem _ _ (by omega)]
-  exact (Path.mem_subpath_edges_iff (su.cyc.hay i φ k).le (by omega) _).mpr
-    ⟨su.fY φ k - 1, by omega, by omega, by omega, rfl⟩
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
+  exact (Path.mem_subpath_edges_iff (su.cyc.hay i φ k).le (by wr_omega) _).mpr
+    ⟨su.fY φ k - 1, by wr_omega, by wr_omega, by wr_omega, rfl⟩
 
 /-- The first edge of an inner path is on its path middle and in the rectangle of its family. -/
 theorem railFirst_mem (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)} (hk1 : 2 ≤ k.1)
@@ -129,7 +129,7 @@ theorem railFirst_mem (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)} (hk1 
       su.railFirst φ k ∈ su.ext.rc.emb.eEmb '' (su.prep.rect φ).E_rect := by
   obtain ⟨hQ, h2, -, -, hE, -⟩ := su.rail_props φ k hk1 hk2
   have h : su.railFirst φ k ∈ (su.ext.rc.emb.pushPath ((su.ext.st φ).rails k)).edges :=
-    LetterCrossSetup.letter_getD_mem_edges (by have := hQ.2.2.1; omega)
+    LetterCrossSetup.letter_getD_mem_edges (by have := hQ.2.2.1; wr_omega)
   exact ⟨letterMid_edges.mpr (Or.inr (Or.inl h)), hE _ h⟩
 
 /-- The last edge of an inner path is on its path middle and in the rectangle of its family. -/
@@ -139,7 +139,7 @@ theorem railLast_mem (i : Fin (3 * n + 3)) (φ : Fin 2) {k : Fin (8 * n)} (hk1 :
       su.railLast φ k ∈ su.ext.rc.emb.eEmb '' (su.prep.rect φ).E_rect := by
   obtain ⟨hQ, h2, -, -, hE, -⟩ := su.rail_props φ k hk1 hk2
   have h : su.railLast φ k ∈ (su.ext.rc.emb.pushPath ((su.ext.st φ).rails k)).edges :=
-    LetterCrossSetup.letter_getD_mem_edges (by have := hQ.2.2.1; omega)
+    LetterCrossSetup.letter_getD_mem_edges (by have := hQ.2.2.1; wr_omega)
   exact ⟨letterMid_edges.mpr (Or.inr (Or.inl h)), hE _ h⟩
 
 /-! ## The runs and the seams -/
@@ -156,23 +156,23 @@ theorem mid_seg (i : Fin (3 * n + 3)) (φ : Fin 2) (k : Fin (8 * n)) {v : ℕ}
   · obtain ⟨q, -, hq2, hq, rfl⟩ := (Path.mem_subpath_verts_iff (su.cyc.hax i φ k).le
       (Nat.lt_of_succ_lt (su.ext.hbX0 _ _)) _).mp h
     left
-    exact (Path.mem_subpath_verts_iff (su.fX_le φ k) (by omega) _).mpr
+    exact (Path.mem_subpath_verts_iff (su.fX_le φ k) (by wr_omega) _).mpr
       ⟨q, letterFirst_le su.ext.rc hq hΩ, hq2, hq, rfl⟩
   · by_cases h1 : v = su.cX φ k
     · left
       rw [h1]
-      exact (Path.mem_subpath_verts_iff (su.fX_le φ k) (by omega) _).mpr
+      exact (Path.mem_subpath_verts_iff (su.fX_le φ k) (by wr_omega) _).mpr
         ⟨_, su.fX_le φ k, le_refl _, _, rfl⟩
     by_cases h2 : v = su.cY φ k
     · right
       rw [h2]
-      exact (Path.mem_subpath_verts_iff (su.fY_le φ k) (by omega) _).mpr
+      exact (Path.mem_subpath_verts_iff (su.fY_le φ k) (by wr_omega) _).mpr
         ⟨_, su.fY_le φ k, le_refl _, _, rfl⟩
     exact ((su.rail_inner h h1 h2).2 hΩ).elim
   · obtain ⟨q, -, hq2, hq, rfl⟩ := (Path.mem_subpath_verts_iff (su.cyc.hay i φ k).le
       (Nat.lt_of_succ_lt (su.ext.hbY0 _ _)) _).mp h
     right
-    exact (Path.mem_subpath_verts_iff (su.fY_le φ k) (by omega) _).mpr
+    exact (Path.mem_subpath_verts_iff (su.fY_le φ k) (by wr_omega) _).mpr
       ⟨q, letterFirst_le su.ext.rc hq hΩ, hq2, hq, rfl⟩
 
 /-- **A vertex of a level cycle on `Ω_g` is on one of its eight runs**: it is on a path middle
@@ -222,8 +222,8 @@ theorem D_rail_off (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (φ : Fin 2) {k 
   obtain ⟨-, hAa, hBb, -⟩ := su.level_rails i hi
   have hab := su.aS_lt_bS
   rw [Fin.lt_def] at hAa hBb hab
-  have h1 : (letterRailA hn i).1 < k.1 := by rcases hk with rfl | rfl <;> omega
-  have h2 : k.1 < (letterRailB hn i).1 := by rcases hk with rfl | rfl <;> omega
+  have h1 : (letterRailA hn i).1 < k.1 := by rcases hk with rfl | rfl <;> wr_omega
+  have h2 : k.1 < (letterRailB hn i).1 := by rcases hk with rfl | rfl <;> wr_omega
   refine Set.disjoint_left.mp (su.cyc.hfull_miss i φ k h1 h2) ?_ hv
   exact letterMid_mem_full (su.cyc.hax (letterEx n) φ k).le
     (Nat.lt_of_succ_lt (su.ext.hbX0 _ _)) (su.cyc.hay (letterEx n) φ k).le
@@ -247,21 +247,21 @@ theorem seg_inR (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2) (j : Fin 8) {v : �
     List.mem_reverse.mpr (letterSlice_mem h1 h2 h3)
   fin_cases j
   · obtain ⟨h1, h2, h3, h4⟩ := su.XB_idx i hi 0 (hpX 0 _ hv) hΩ
-    exact hmem h1 (by simp only [b0p]; omega) (by omega)
+    exact hmem h1 (by simp only [b0p]; wr_omega) (by wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.XA_idx i hi 1 (hpX 1 _ hv) hΩ
-    exact letterSlice_mem h1 h2 (by simp only [b1p]; omega)
+    exact letterSlice_mem h1 h2 (by simp only [b1p]; wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.YA_idx i hi 1 (hpY 1 _ hv) hΩ
-    exact hmem h1 (by simp only [b2p]; omega) (by omega)
+    exact hmem h1 (by simp only [b2p]; wr_omega) (by wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.XA_idx i hi 0 (hpX 0 _ hv) hΩ
-    exact letterSlice_mem h1 h2 (by simp only [b3p]; omega)
+    exact letterSlice_mem h1 h2 (by simp only [b3p]; wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.YA_idx i hi 0 (hpY 0 _ hv) hΩ
-    exact hmem h1 (by simp only [b4p]; omega) (by omega)
+    exact hmem h1 (by simp only [b4p]; wr_omega) (by wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.YB_idx i hi 1 (hpY 1 _ hv) hΩ
-    exact letterSlice_mem h1 h2 (by simp only [b5p]; omega)
+    exact letterSlice_mem h1 h2 (by simp only [b5p]; wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.XB_idx i hi 1 (hpX 1 _ hv) hΩ
-    exact hmem h1 (by simp only [b6p]; omega) (by omega)
+    exact hmem h1 (by simp only [b6p]; wr_omega) (by wr_omega)
   · obtain ⟨h1, h2, h3, h4⟩ := su.YB_idx i hi 0 (hpY 0 _ hv) hΩ
-    exact letterSlice_mem h1 h2 (by simp only [b7p]; omega)
+    exact letterSlice_mem h1 h2 (by simp only [b7p]; wr_omega)
 
 /-- The labels inside the seams are on `Ω_g`: they are on the boundaries. -/
 theorem inR_Ω (j : Fin 8) {v : ℕ} (hv : v ∈ ch.labels.inR j) : v ∈ su.ext.rc.Ω_g := by
@@ -304,14 +304,14 @@ theorem corner_Ω (j : Fin 8) :
   obtain ⟨⟨-, a0⟩, ⟨-, b0⟩, ⟨-, c0⟩, ⟨-, d0⟩, ⟨-, e0⟩, ⟨-, f0⟩, ⟨-, g0⟩, ⟨-, h0⟩⟩ := su.ends_pos 0
   obtain ⟨⟨-, a1⟩, ⟨-, b1⟩, ⟨-, c1⟩, ⟨-, d1⟩, ⟨-, e1⟩, ⟨-, f1⟩, ⟨-, g1⟩, ⟨-, h1⟩⟩ := su.ends_pos 1
   fin_cases j
-  · exact ⟨hxR 0, hX 0 _ (by simp only [b0p]; omega)⟩
-  · exact ⟨hx1 1, hX 1 _ (by simp only [b1p]; omega)⟩
-  · exact ⟨hy1 1, hY 1 _ (by simp only [b2p]; omega)⟩
-  · exact ⟨hx1 0, hX 0 _ (by simp only [b3p]; omega)⟩
-  · exact ⟨hy1 0, hY 0 _ (by simp only [b4p]; omega)⟩
-  · exact ⟨hyR 1, hY 1 _ (by simp only [b5p]; omega)⟩
-  · exact ⟨hxR 1, hX 1 _ (by simp only [b6p]; omega)⟩
-  · exact ⟨hyR 0, hY 0 _ (by simp only [b7p]; omega)⟩
+  · exact ⟨hxR 0, hX 0 _ (by simp only [b0p]; wr_omega)⟩
+  · exact ⟨hx1 1, hX 1 _ (by simp only [b1p]; wr_omega)⟩
+  · exact ⟨hy1 1, hY 1 _ (by simp only [b2p]; wr_omega)⟩
+  · exact ⟨hx1 0, hX 0 _ (by simp only [b3p]; wr_omega)⟩
+  · exact ⟨hy1 0, hY 0 _ (by simp only [b4p]; wr_omega)⟩
+  · exact ⟨hyR 1, hY 1 _ (by simp only [b5p]; wr_omega)⟩
+  · exact ⟨hxR 1, hX 1 _ (by simp only [b6p]; wr_omega)⟩
+  · exact ⟨hyR 0, hY 0 _ (by simp only [b7p]; wr_omega)⟩
 
 namespace PieceRing
 
@@ -379,7 +379,7 @@ theorem seam_harc (X : ch.PieceRing) (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2
     ∃ (b a : ℕ) (hb : b < Γ.length) (ha : a < Γ.length),
       ch.labels.sc (X.toChordRing.pieceOf 0 Γ[b]) = j ∧ X.toChordRing.pieceOf 0 Γ[a] = j ∧
       ∀ d {v : ℕ},
-        X.toChordRing.toRing.fin.A.lab (Γ[(b + d + 1) % Γ.length]'(Nat.mod_lt _ (by omega))) =
+        X.toChordRing.toRing.fin.A.lab (Γ[(b + d + 1) % Γ.length]'(Nat.mod_lt _ (by wr_omega))) =
           some v →
         (d < (a + Γ.length - b) % Γ.length → ∀ j', v ∈ ch.labels.inR j' → j' = j) ∧
         ((a + Γ.length - b) % Γ.length ≤ d → d < Γ.length → v ∉ ch.labels.inR j) := by
@@ -423,7 +423,7 @@ theorem seam_harc (X : ch.PieceRing) (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 2
     by_contra hc
     have h1 := ch.seg_inR i hi _ hv₁ hΩ₁
     rw [← hyv'] at h1
-    exact letterNext8_ne j ((hR y hy _ h1).mpr (by omega))
+    exact letterNext8_ne j ((hR y hy _ h1).mpr (by wr_omega))
   obtain ⟨b, a, hb, ha, h1, h2, h3⟩ := X.toChordRing.harc_of_run 0 hΓ hgood
     (fun p => ch.labels.inR (letterNext8 p)) (j := jb) (j' := j) (s := s) (m := m)
     hrun.one_le hrun.le hin hout hτ (by rw [hrun.edge_in]; exact heτ) hτ'
@@ -446,7 +446,7 @@ theorem level_harc (X : ch.PieceRing) (i : Fin (3 * n + 3)) (hi : i.1 < 3 * n + 
     ∃ (b a : ℕ) (hb : b < Γ.length) (ha : a < Γ.length),
       ch.labels.sc (X.toChordRing.pieceOf 0 Γ[b]) = j ∧ X.toChordRing.pieceOf 0 Γ[a] = j ∧
       ∀ d {v : ℕ},
-        X.toChordRing.toRing.fin.A.lab (Γ[(b + d + 1) % Γ.length]'(Nat.mod_lt _ (by omega))) =
+        X.toChordRing.toRing.fin.A.lab (Γ[(b + d + 1) % Γ.length]'(Nat.mod_lt _ (by wr_omega))) =
           some v →
         (d < (a + Γ.length - b) % Γ.length → ∀ j', v ∈ ch.labels.inR j' → j' = j) ∧
         ((a + Γ.length - b) % Γ.length ≤ d → d < Γ.length → v ∉ ch.labels.inR j) := by
@@ -522,12 +522,12 @@ theorem level_wit (X : ch.PieceRing) {l l' : Fin (3 * n + 3)} (hl' : l'.1 < 3 * 
     ∃ j, ∃ v ∈ ch.labels.inR j, (∃ c ∈ Γ', X.toChordRing.toRing.fin.A.lab c = some v) ∧
       ∀ c ∈ Γ, ∀ w, X.toChordRing.toRing.fin.A.lab c = some w → w ∈ ch.labels.inR j →
         (ch.labels.seam j).idxOf w ≤ (ch.labels.seam j).idxOf v := by
-  have hl : l.1 < 3 * n + 2 := by have : l.1 < l'.1 := hll; omega
+  have hl : l.1 < 3 * n + 2 := by have : l.1 < l'.1 := hll; wr_omega
   obtain ⟨hA1, -, -, -⟩ := su.level_rails l hl
   have hA2' := (level_inner (hn := hn) l' (k := letterRailA hn l') (by simp)).2
   have hAA : letterRailA hn l < letterRailA hn l' := by
     show (letterRailA hn l).1 < (letterRailA hn l').1
-    simp only [letterRailA]; have : l.1 < l'.1 := hll; omega
+    simp only [letterRailA]; have : l.1 < l'.1 := hll; wr_omega
   have hvseg : su.wX 0 (letterRailA hn l') ∈ (su.segX 0 (letterRailA hn l')).verts :=
     (Path.mem_subpath_verts_iff (su.fX_le 0 _) (Nat.lt_of_succ_lt (su.ext.hbX0 _ _)) _).mpr
       ⟨_, le_rfl, su.fX_le 0 _, su.fX_lt 0 _, rfl⟩
@@ -553,7 +553,7 @@ theorem level_wit (X : ch.PieceRing) {l l' : Fin (3 * n + 3)} (hl' : l'.1 < 3 * 
   show (letterSlice (su.Xb 0) 1 su.b3p).idxOf w + 1 ≤
     (letterSlice (su.Xb 0) 1 su.b3p).idxOf (su.wX 0 (letterRailA hn l')) + 1
   rw [letterSlice_idxOf (su.Xb_nodup 0) hwR, letterSlice_idxOf (su.Xb_nodup 0) hvR]
-  omega
+  wr_omega
 
 /-! ## The sides of the traces -/
 
@@ -567,7 +567,7 @@ label, since the level cycles are disjoint. The trace of `l'` meets seam `3` bey
 theorem handle_sides (X : ch.PieceRing)
     (Γ : Fin (3 * n + 2) → List (Fin X.toChordRing.toRing.fin.A.F))
     (hΓ : ∀ l : Fin (3 * n + 2), LetterTraceProps S.graph X.toChordRing.toRing.fin.A
-      X.toChordRing.cells X.toChordRing.cellRefs (su.cyc.D ⟨l.1, by omega⟩) (Γ l)) :
+      X.toChordRing.cells X.toChordRing.cellRefs (su.cyc.D ⟨l.1, by wr_omega⟩) (Γ l)) :
     (∀ l, ¬ X.toChordRing.toRing.fin.A.SameFaceSide (Γ l) X.toChordRing.toRing.fo
       X.toChordRing.toRing.ft) ∧
     ∀ l l', l < l' → ∀ z,
@@ -576,7 +576,7 @@ theorem handle_sides (X : ch.PieceRing)
   have hlen : ∀ (u : Fin 8 → ℕ) (I : Fin 8 → List ℕ),
       2 ≤ ([u 0] ++ I 0 ++ [u 1] ++ I 1 ++ [u 2] ++ I 2 ++ [u 3] ++ I 3 ++ [u 4] ++ I 4 ++
         [u 5] ++ I 5 ++ [u 6] ++ I 6 ++ [u 7] ++ I 7).length := by
-    intro u I; simp only [List.length_append, List.length_singleton]; omega
+    intro u I; simp only [List.length_append, List.length_singleton]; wr_omega
   refine X.toChordRing.toRing.ring_levels ch.labels ch.labels_nodup letterNext8_ne
     letterNext8_injective (fun i => X.hquad i) X.hfs0 (hlen _ _) ?_ X.hfs1 (hlen _ _) ?_ Γ
     (fun l => (hΓ l).1) ?_ ?_ (fun _ => X.toChordRing.pieceOf 0) ?_ ?_ ?_ ?_
@@ -598,11 +598,11 @@ theorem handle_sides (X : ch.PieceRing)
     obtain ⟨v, -, hv⟩ := ((hΓ l).2.2.1 c hc).1
     exact ⟨v, hv⟩
   · intro l
-    exact ch.level_corner X ⟨l.1, by omega⟩ l.2 (hΓ l)
+    exact ch.level_corner X ⟨l.1, by wr_omega⟩ l.2 (hΓ l)
   · intro l c hc
-    exact X.toChordRing.goodFlag_pieceOf 0 (X.trace_good ⟨l.1, by omega⟩ l.2 (hΓ l) c hc)
+    exact X.toChordRing.goodFlag_pieceOf 0 (X.trace_good ⟨l.1, by wr_omega⟩ l.2 (hΓ l) c hc)
   · intro l j
-    exact ch.level_harc X ⟨l.1, by omega⟩ l.2 (hΓ l) j
+    exact ch.level_harc X ⟨l.1, by wr_omega⟩ l.2 (hΓ l) j
   · intro l l' hne c₁ hc₁ c₂ hc₂ heq
     obtain ⟨v, hv, hv'⟩ := ((hΓ l).2.2.1 c₁ hc₁).1
     obtain ⟨w, hw, hw'⟩ := ((hΓ l').2.2.1 c₂ hc₂).1
@@ -611,7 +611,7 @@ theorem handle_sides (X : ch.PieceRing)
     exact Set.disjoint_left.mp
       (su.cyc.hD_disj _ _ (Fin.ne_of_val_ne (fun h => hne (Fin.ext h)))) hv hw
   · intro l l' hll
-    exact ch.level_wit X (l := ⟨l.1, by omega⟩) (l' := ⟨l'.1, by omega⟩) l'.2 hll (hΓ l) (hΓ l')
+    exact ch.level_wit X (l := ⟨l.1, by wr_omega⟩) (l' := ⟨l'.1, by wr_omega⟩) l'.2 hll (hΓ l) (hΓ l')
 
 end Chords
 

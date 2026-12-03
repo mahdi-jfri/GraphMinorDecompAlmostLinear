@@ -138,7 +138,7 @@ public theorem lcBuildChordPiecesB_meets {w : ℕ} {p : Program}
   sep_enter ⟨x, ptrs⟩ with hVal
   dsimp only [lcBuildChordPiecesBCost] at *
   rcases hVal with ⟨hBk, hPa, hRM, hValW1, hValS1, hValW2, hValS2, hR4, hw27⟩
-  have hw24 : 24 < 2 ^ w := by omega
+  have hw24 : 24 < 2 ^ w := by wr_omega
   let twoA : TwoPiecesAInput :=
     ⟨x.banks, x.paths, x.isNodeA, x.edgeCellA, x.chordTabA, x.rTankW1, x.rTankW2⟩
   let twoR : TwoPiecesRInput :=
@@ -271,10 +271,10 @@ public theorem lcBuildChordPiecesB_meets {w : ℕ} {p : Program}
   have hMS1L : (lcPieceMeta inS1).length = 6 := lcPieceMeta_len inS1
   have hMW2L : (lcPieceMeta inW2).length = 6 := lcPieceMeta_len inW2
   have hMS2L : (lcPieceMeta inS2).length = 6 := lcPieceMeta_len inS2
-  have hMW1_4 : (lcPieceMeta inW1)[4]'(by omega) = lcPieceGlue inW1 := lcPieceMeta_get4 inW1
-  have hMS1_4 : (lcPieceMeta inS1)[4]'(by omega) = lcPieceGlue inS1 := lcPieceMeta_get4 inS1
-  have hMW2_4 : (lcPieceMeta inW2)[4]'(by omega) = lcPieceGlue inW2 := lcPieceMeta_get4 inW2
-  have hMS2_4 : (lcPieceMeta inS2)[4]'(by omega) = lcPieceGlue inS2 := lcPieceMeta_get4 inS2
+  have hMW1_4 : (lcPieceMeta inW1)[4]'(by wr_omega) = lcPieceGlue inW1 := lcPieceMeta_get4 inW1
+  have hMS1_4 : (lcPieceMeta inS1)[4]'(by wr_omega) = lcPieceGlue inS1 := lcPieceMeta_get4 inS1
+  have hMW2_4 : (lcPieceMeta inW2)[4]'(by wr_omega) = lcPieceGlue inW2 := lcPieceMeta_get4 inW2
+  have hMS2_4 : (lcPieceMeta inS2)[4]'(by wr_omega) = lcPieceGlue inS2 := lcPieceMeta_get4 inS2
   have hMW1_5 : (lcPieceMeta inW1)[5]? = some (lcPieceNds inW1).length := lcPieceMeta_get5 inW1
   have hMS1_5 : (lcPieceMeta inS1)[5]? = some (lcPieceNds inS1).length := lcPieceMeta_get5 inS1
   have hMW2_5 : (lcPieceMeta inW2)[5]? = some (lcPieceNds inW2).length := lcPieceMeta_get5 inW2
@@ -339,6 +339,6 @@ public theorem lcBuildChordPiecesB_meets {w : ℕ} {p : Program}
   sep_step
   clear * -
   push_cast
-  linarith
+  wr_linarith
 
 end MinorDecomp

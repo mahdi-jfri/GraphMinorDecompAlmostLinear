@@ -112,7 +112,7 @@ theorem l108_min_first {G : Graph} {MV MT : List ℕ} {z k : ℕ} (hpre : L108Mi
     have hS := isABSeparator_to_isSeparatorIn hU
     obtain ⟨t, ht⟩ : (l108Fin MT).Nonempty := by
       rw [← Finset.card_pos]
-      have := hpre.k_le; have := hpre.k_pos; omega
+      have := hpre.k_le; have := hpre.k_pos; wr_omega
     obtain ⟨w, hw⟩ := l108_conn_walk hpre.conn (hpre.T_sub ht) hpre.z_mem
     have hsub' := w.support_bypass_subset_support
     obtain ⟨y, -, hyU⟩ := hS.2 t ht z (Finset.mem_singleton_self z) w.bypass w.bypass_isPath
@@ -161,16 +161,16 @@ theorem l108_ext_found {G : Graph} {F V : List ℕ} {r : ℕ} (hG : G.IsValid) (
   · have hjm : j < G.edges.length := hj
     have hE := hG _ (List.getElem_mem hjm)
     rw [List.getD_eq_getElem _ _ hjm] at hhit
-    set e := G.edges[j]
+    wr_set e := G.edges[j]
     have hmem : e ∈ G.edges := List.getElem_mem hjm
     rcases hhit with ⟨h1, h2, h3, rfl⟩ | ⟨h1, h2, h3, rfl⟩
-    · refine ⟨by omega, e.1, mem_l108Fin.mpr ⟨by rw [hF]; exact hE.1, h1⟩, ?_, ?_⟩
+    · refine ⟨by wr_omega, e.1, mem_l108Fin.mpr ⟨by rw [hF]; exact hE.1, h1⟩, ?_, ?_⟩
       · rw [Nat.add_sub_cancel]
         exact Finset.mem_sdiff.mpr ⟨mem_l108Fin.mpr ⟨by rw [hV]; exact hE.2, h3⟩,
           fun h => (mem_l108Fin.mp h).2 h2⟩
       · rw [Nat.add_sub_cancel]
         exact ⟨fun h => h1 (h ▸ h2), e, hmem, Or.inl ⟨rfl, rfl⟩⟩
-    · refine ⟨by omega, e.2, mem_l108Fin.mpr ⟨by rw [hF]; exact hE.2, h1⟩, ?_, ?_⟩
+    · refine ⟨by wr_omega, e.2, mem_l108Fin.mpr ⟨by rw [hF]; exact hE.2, h1⟩, ?_, ?_⟩
       · rw [Nat.add_sub_cancel]
         exact Finset.mem_sdiff.mpr ⟨mem_l108Fin.mpr ⟨by rw [hV]; exact hE.1, h3⟩,
           fun h => (mem_l108Fin.mp h).2 h2⟩
@@ -219,9 +219,9 @@ theorem l108_min_step {G : Graph} {MV MT M : List ℕ} {z k c : ℕ} (hpre : L10
       (S.length < k → ∀ r, L108ExtAns G (l108Put (l108Put MV W 0) S 1) MV r →
         r ≠ 0 ∧ r - 1 < G.n ∧
           L108MinInv G MV MT z k (c + 1) ((l108Put (l108Put MV W 0) S 1).set (r - 1) 1)) := by
-  set V_H := l108Fin MV with hVdef
-  set T := l108Fin MT with hTdef
-  set P := l108Fin M with hPdef
+  wr_set V_H := l108Fin MV with hVdef
+  wr_set T := l108Fin MT with hTdef
+  wr_set P := l108Fin M with hPdef
   have hV : markSet MV = (V_H : Set ℕ) := (coe_l108Fin MV).symm
   have hT : markSet MT = (T : Set ℕ) := (coe_l108Fin MT).symm
   have hPm : markSet M = (P : Set ℕ) := (coe_l108Fin M).symm
@@ -234,7 +234,7 @@ theorem l108_min_step {G : Graph} {MV MT M : List ℕ} {z k c : ℕ} (hpre : L10
     rw [hV, hT, hPm] at hps
     have := Graph.card_le_of_disjointPathsIn_and_separatorIn
       (isDisjointABPaths_to_hasDisjointPathsIn hps) hUs
-    omega
+    wr_omega
   have hSset : {v | v ∈ S} = ((S.toFinset : Finset ℕ) : Set ℕ) := by ext; simp
   have hWset : {v | v ∈ W} = ((W.toFinset : Finset ℕ) : Set ℕ) := by ext; simp
   have hScard : S.toFinset.card = S.length := List.toFinset_card_of_nodup hSnd
@@ -251,11 +251,11 @@ theorem l108_min_step {G : Graph} {MV MT M : List ℕ} {z k c : ℕ} (hpre : L10
   have hVn : ∀ v ∈ V_H, v < G.n := fun v hv => hpre.lenV ▸ (mem_l108Fin.mp hv).1
   have hcS : c ≤ S.length := by
     have := hinv.low S.toFinset (by rw [hV, hT, hPm]; exact hsep)
-    omega
+    wr_omega
   have hSk : S.length ≤ k := by
     have := Graph.card_le_of_disjointPathsIn_and_separatorIn
       (isDisjointABPaths_to_hasDisjointPathsIn hps) hUs
-    omega
+    wr_omega
   have hWn : ∀ v ∈ W, v < G.n := fun v hv => hVn v (hWV v hv)
   have hF := l108Fin_source (MV := MV) (W := W) hSV
   have hPV : P ⊆ V_H := hinv.sub
@@ -266,7 +266,7 @@ theorem l108_min_step {G : Graph} {MV MT M : List ℕ} {z k c : ℕ} (hpre : L10
   · have hFl : (l108Put (l108Put MV W 0) S 1).length = G.n := by
       rw [l108Put_length, l108Put_length, hpre.lenV]
     have hex := hr.exists_edge hPV hpre.T_sub hpre.conn hinv.z_mem (by
-      rw [hScard]; have : k ≤ T.card := hpre.k_le; omega)
+      rw [hScard]; have : k ≤ T.card := hpre.k_le; wr_omega)
     rw [← hF] at hex
     obtain ⟨hr0, u, hu, hw, hadj⟩ := l108_ext_found hpre.valid hFl hpre.lenV hext hex
     rw [hF] at hu hw
@@ -281,10 +281,10 @@ theorem l108_min_step {G : Graph} {MV MT M : List ℕ} {z k c : ℕ} (hpre : L10
       rw [← coe_l108Fin, hset]
     refine ⟨hr0, hwn, ⟨by rw [List.length_set, hFl], by rw [hset]; exact hz',
       by rw [hset]; exact hsub', by rw [hset]; exact hconn',
-      ⟨insert (r - 1) S.toFinset, by rw [hsetm, hV, hT]; exact hsep', by omega⟩,
+      ⟨insert (r - 1) S.toFinset, by rw [hsetm, hV, hT]; exact hsep', by wr_omega⟩,
       fun U' hU' => ?_⟩⟩
     rw [hsetm, hV, hT] at hU'
     have := hlow' U' hU'
-    omega
+    wr_omega
 
 end MinorDecomp

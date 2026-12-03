@@ -94,12 +94,12 @@ theorem legOf_verts (o : Fin κ.openings) (k : Fin (nG o)) (v : ℕ) :
     v ∈ (d.legOf o k).verts ↔ ∃ j ≤ d.join o k, (P (gap o k)).verts.getD j 0 = v := by
   have h2 := d.join_lt_cut o k
   unfold legOf
-  rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)]
+  rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)]
   constructor
   · rintro ⟨j, -, hj, hjl, rfl⟩
     exact ⟨j, hj, List.getD_eq_getElem _ _ hjl⟩
   · rintro ⟨j, hj, rfl⟩
-    exact ⟨j, Nat.zero_le _, hj, by omega, (List.getD_eq_getElem _ _ (by omega)).symm⟩
+    exact ⟨j, Nat.zero_le _, hj, by wr_omega, (List.getD_eq_getElem _ _ (by wr_omega)).symm⟩
 
 /-- A leg lies on the radial path up to its first opening node. -/
 theorem leg_sub_cut (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -108,14 +108,14 @@ theorem leg_sub_cut (o : Fin κ.openings) (k : Fin (nG o)) :
   obtain ⟨j, hj, rfl⟩ := (d.legOf_verts o k v).mp hv
   have h2 := d.join_lt_cut o k
   rw [Path.mem_subpath_verts_iff (Nat.zero_le _) h2.2]
-  exact ⟨j, Nat.zero_le _, by omega, by omega, (List.getD_eq_getElem _ _ (by omega)).symm⟩
+  exact ⟨j, Nat.zero_le _, by wr_omega, by wr_omega, (List.getD_eq_getElem _ _ (by wr_omega)).symm⟩
 
 theorem leg_sub_ray (o : Fin κ.openings) (k : Fin (nG o)) :
     ∀ v ∈ (d.legOf o k).verts, v ∈ (P (gap o k)).verts := by
   intro v hv
   obtain ⟨j, hj, rfl⟩ := (d.legOf_verts o k v).mp hv
   have h2 := d.join_lt_cut o k
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact List.getElem_mem _
 
 include d in
@@ -216,7 +216,7 @@ theorem leg_off_inside (o : Fin κ.openings) (k : Fin (nG o)) {l : Fin (3 * n + 
     by_contra hle
     push Not at hle
     exact (d.sph o).insideV_off hl (hafter _ hle (d.join_lt_cut o k).1.le) (d.join_last o k).1
-  exact (hbefore j (by omega)).2 o'
+  exact (hbefore j (by wr_omega)).2 o'
 
 /-- A leg misses the region. -/
 theorem leg_off_regV {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -251,16 +251,16 @@ theorem leg_split (hCyl : R.IsCylindrical) (o : Fin κ.openings) (k : Fin (nG o)
       (T.ringOuter hR arcChoice hN ⟨d.g + 3 * n + 3, d.g_lt⟩) := by
   have hjc := d.join_lt_cut o k
   have hmid := ((d.contacts o k (BandSphere.top n)).1 _ hjc.1.le).mp (d.join_last o k).1
-  rw [List.getD_eq_getElem _ _ (by omega)] at hmid
+  rw [List.getD_eq_getElem _ _ (by wr_omega)] at hmid
   have hg := d.g_lt
   have h := orthogonal_leg_split_props T hR hCyl arcChoice hs hN (hP.1 (gap o k))
-    (r_in := ⟨d.g + 3 * n + 1, by omega⟩) (r_out := ⟨d.g + 3 * n + 3, d.g_lt⟩)
-    (Fin.mk_lt_mk.mpr (by show d.g + 3 * n + 1 < d.g + (3 * n + 1) + 1; omega))
-    (Fin.mk_lt_mk.mpr (by show d.g + (3 * n + 1) + 1 < d.g + 3 * n + 3; omega))
-    (by omega) hmid
+    (r_in := ⟨d.g + 3 * n + 1, by wr_omega⟩) (r_out := ⟨d.g + 3 * n + 3, d.g_lt⟩)
+    (Fin.mk_lt_mk.mpr (by show d.g + 3 * n + 1 < d.g + (3 * n + 1) + 1; wr_omega))
+    (Fin.mk_lt_mk.mpr (by show d.g + (3 * n + 1) + 1 < d.g + 3 * n + 3; wr_omega))
+    (by wr_omega) hmid
   obtain ⟨h1, h2, h3, h4, -, -, h7, h8, h9⟩ := h
   refine ⟨h1, h2, ?_, h4, h7, h8, h9⟩
-  rw [List.getD_eq_getElem _ _ (by omega)]
+  rw [List.getD_eq_getElem _ _ (by wr_omega)]
   exact h3
 
 end Legs

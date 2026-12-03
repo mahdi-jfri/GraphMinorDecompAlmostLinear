@@ -98,9 +98,9 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
       (lhRunSphLevelsDAt x j).edges.length = (lhRunSphLevelsDAt x j).verts.length :=
     fun j hj => (hStepV j hj).hTr.hEL
   have hpR0 : x.pt.pRails0 + (Transaction.mk x.rails0).encode.length < 2 ^ w :=
-    (hStepV 0 (by omega)).hRails.hpRails0
+    (hStepV 0 (by wr_omega)).hRails.hpRails0
   have hpR1 : x.pt.pRails1 + (Transaction.mk x.rails1).encode.length < 2 ^ w :=
-    (hStepV 0 (by omega)).hRails.hpRails1
+    (hStepV 0 (by wr_omega)).hRails.hpRails1
   -- The addresses of the tables, one after the other.
   have a2 : (PT).pDVOffs = hp + (3 * x.n + 2) * x.capD := rfl
   have a3 : (PT).pDEFlat = (PT).pDVOffs + (3 * x.n + 2 + 1) := rfl
@@ -117,16 +117,16 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
   have hS : SCR =
       79 + x.capRayBuf + 12 + x.capRailBuf + x.N + (70 + 4 * (2 * x.capCi + 1) + x.capMid) +
         (x.capD + 3 * x.A_sph.F) := rfl
-  have hSle : SCR ≤ (3 * x.n + 2) * SCR := Nat.le_mul_of_pos_left _ (by omega)
+  have hSle : SCR ≤ (3 * x.n + 2) * SCR := Nat.le_mul_of_pos_left _ (by wr_omega)
   -- All the addresses below the end of the space are words.
   have hEndEq : LvEND = hp + lhRunSphLevelsSpace x := by
     have hspace : lhRunSphLevelsSpace x = 3 * ((3 * x.n + 2) * x.capD) +
         3 * (3 * x.n + 2 + 1) + (3 * x.n + 2) * x.N + 2 * ((3 * x.n + 2) * x.M) + x.N + x.M +
         2 * x.capD + 16 * x.n + (3 * x.n + 2) * x.N + 2 + (3 * x.n + 2) * SCR := rfl
-    omega
+    wr_omega
   have hEnd : LvEND + x.rem < 2 ^ w := by
     have := hVal.hhpFit
-    omega
+    wr_omega
   clear hEndEq
   dsimp only [LhRunSphLevelsInput.words]
   -- Cut the space into the regions of the tables.
@@ -142,7 +142,7 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
   try subst_vars
   sep_step
   try subst_vars
-  have h70 : 70 < 2 ^ w := by omega
+  have h70 : 70 < 2 ^ w := by wr_omega
   sep_step
   obtain rfl : perScr = SCR := hperScr.trans hS.symm
   sep_step
@@ -202,7 +202,7 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
   sep_apply lhRunSphLv_block_zero LvCVS (3 * x.n + 2) x.N
   sep_apply lhRunSphLv_block_zero LvAS (3 * x.n + 2) SCR
   sep_apply Assn.free_le_block LvSO 2
-  have hne0 : (0 : ℕ) ≠ 3 * x.n + 2 := by omega
+  have hne0 : (0 : ℕ) ≠ 3 * x.n + 2 := by wr_omega
   have hTxC0 : lhRunTxOffsCost x.rails0.length = lhRunTxOffsCost (8 * x.n) := by rw [hR0]
   have hTxC1 : lhRunTxOffsCost x.rails1.length = lhRunTxOffsCost (8 * x.n) := by rw [hR1]
   have hSum0 : ((List.range 0).map (lhRunSphLevelStepCost x)).sum = 0 := rfl
@@ -265,7 +265,7 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
         [pLvlIn, hp, pLvlOut] o.value) i (slot, lD, lG) hhi ⟨hinv, hinv_1⟩)
   · -- After the loop: close the offset tables, copy the top level and write the summary.
     simp only [↓reduceIte]
-    have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by omega
+    have hTop : 3 * x.n + 1 < 3 * x.n + 2 := by wr_omega
     have hGT : (lhRunSphLvGam x (3 * x.n + 1)).length ≤ x.capD := hinv_1 _ hTop
     have hDT := hDcap _ hTop
     have hSDle : lhRunSphLvSD x (3 * x.n + 2) ≤ (3 * x.n + 2) * x.capD :=
@@ -289,25 +289,25 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
       lhRunSphLv_DV_slice x (3 * x.n + 1)
     have hCEsl : ((lhRunSphLvCET x (3 * x.n + 2)).drop ((3 * x.n + 2 - 1) * x.M)).take x.M =
         (lhRunSphLevelsMasksAt x (3 * x.n + 1)).2.2.2 := by
-      rw [show 3 * x.n + 2 - 1 = 3 * x.n + 1 by omega]; exact lhRunSphLv_CE_slice x (3 * x.n + 1)
+      rw [show 3 * x.n + 2 - 1 = 3 * x.n + 1 by wr_omega]; exact lhRunSphLv_CE_slice x (3 * x.n + 1)
     have hdropM : (List.replicate x.M 0).drop x.M = [] := by simp
     have hCEtop : (lhRunSphLevelsMasksAt x (3 * x.n + 1)).2.2.2.length = x.M :=
       (lhRunSphLv_masks_len x _).2.2.2
     have hMtop : (3 * x.n + 2 - 1) * x.M + x.M ≤ (3 * x.n + 2) * x.M := by
-      have h1 : 3 * x.n + 2 - 1 = 3 * x.n + 1 := by omega
+      have h1 : 3 * x.n + 2 - 1 = 3 * x.n + 1 := by wr_omega
       have h2 : (3 * x.n + 2) * x.M = (3 * x.n + 1) * x.M + x.M := by ring
       rw [h1]
-      omega
+      wr_omega
     -- Close the three offset tables.
     sep_step
     sep_step
     sep_step
     sep_apply congrArg (Assn.list (PT).pDVOffs)
-      (lhRunSphLv_set_prefix (lhRunSphLvSD x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by omega))
+      (lhRunSphLv_set_prefix (lhRunSphLvSD x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by wr_omega))
     sep_apply congrArg (Assn.list (PT).pDEOffs)
-      (lhRunSphLv_set_prefix (lhRunSphLvSD x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by omega))
+      (lhRunSphLv_set_prefix (lhRunSphLvSD x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by wr_omega))
     sep_apply congrArg (Assn.list (PT).pGamOffs)
-      (lhRunSphLv_set_prefix (lhRunSphLvSG x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by omega))
+      (lhRunSphLv_set_prefix (lhRunSphLvSG x) (show 3 * x.n + 2 < 3 * x.n + 2 + 1 by wr_omega))
     -- Copy the top trace, the top cycle and the top core-edge mask.
     sep_apply (show Assn.free (PT).pGamTop x.capD =
       Assn.list (PT).pGamTop (List.replicate x.capD 0) from rfl)
@@ -338,7 +338,7 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
       have hspace : lhRunSphLevelsSpace x = 3 * ((3 * x.n + 2) * x.capD) +
           3 * (3 * x.n + 2 + 1) + (3 * x.n + 2) * x.N + 2 * ((3 * x.n + 2) * x.M) + x.N + x.M +
           2 * x.capD + 16 * x.n + (3 * x.n + 2) * x.N + 2 + (3 * x.n + 2) * SCR := rfl
-      omega
+      wr_omega
     have hKP : lhRunSphLevelsKeepAssn x hp * lhRunSphLvPadAssn x hp ≤
         Assn.block hp (LvEND - hp) := by
       rw [hEndEq, Nat.add_sub_cancel_left]
@@ -346,10 +346,10 @@ public theorem lhRunSphereLevels_meets_of_iter {w : ℕ} {p : Program}
     have hND := lhRunSphLvPadAssn_noDebt x hp
     have hcG : lcCopyRevSliceCost (lhRunSphLvGam x (3 * x.n + 1)).length ≤
         lcCopyRevSliceCost x.capD := by
-      unfold lcCopyRevSliceCost; omega
+      unfold lcCopyRevSliceCost; wr_omega
     have hcD : lcCopyRevSliceCost (lhRunSphLevelsDAt x (3 * x.n + 1)).verts.length ≤
         lcCopyRevSliceCost x.capD := by
-      unfold lcCopyRevSliceCost; omega
+      unfold lcCopyRevSliceCost; wr_omega
     -- Write the summary and return.
     iterate 17 sep_step
     have hOut := lhRunSphLv_set17 (lhRunSphLvGam x (3 * x.n + 1)).length

@@ -26,7 +26,7 @@ theorem flatForestState_available_source {G : Graph} {w : ℕ}
     (hparts : ∀ v < G.n, ∀ i : Fin w, v ∈ parts i ↔ labels.getD v 0 = i.1 + 1)
     (hdisj : ∀ i j, i ≠ j → Disjoint (parts i) (parts j))
     (hfamily : ∀ X ∈ 𝒜, ∃ k : Fin (w - 1),
-      X = parts ⟨k.1, by omega⟩ ∪ parts ⟨k.1 + 1, by omega⟩)
+      X = parts ⟨k.1, by wr_omega⟩ ∪ parts ⟨k.1 + 1, by wr_omega⟩)
     (hterminal : ∀ v < G.n, labels.getD v 0 ≠ 0 ↔ v ∈ unionFamily 𝒜)
     (hleaf : ∀ v ∈ s.forest.verts, s.forest.deg v = 1 ↔ v ∈ unionFamily 𝒜)
     {v : ℕ} (hv : v < G.n) (hlabel : labels.getD v 0 ≠ 0)
@@ -36,8 +36,8 @@ theorem flatForestState_available_source {G : Graph} {w : ℕ}
   classical
   rcases hrep with ⟨_, _, _, _, _, _, _, _, hhistory, _, hcover, _⟩
   have hlabelBound := hcap v hv
-  let i : Fin w := ⟨labels.getD v 0 - 1, by omega⟩
-  have hiLabel : labels.getD v 0 = i.1 + 1 := by dsimp [i]; omega
+  let i : Fin w := ⟨labels.getD v 0 - 1, by wr_omega⟩
+  have hiLabel : labels.getD v 0 = i.1 + 1 := by dsimp [i]; wr_omega
   have hvi : v ∈ parts i := (hparts v hv i).mpr hiLabel
   have hfree : ∀ j ∈ s.used, SeqIndep j i := by
     intro j hj
@@ -53,7 +53,7 @@ theorem flatForestState_available_source {G : Graph} {w : ℕ}
       exact Finset.disjoint_left.mp (hdisj j i hne) hvj hvi
     have h := hfree j hj
     rw [hji] at h
-    rcases h with h | h <;> omega
+    rcases h with h | h <;> wr_omega
   · apply flatIndependentColumns_available parts 𝒜 s.forest.leaves hdisj hfamily hvi
     intro u hu
     obtain ⟨j, hj, huj⟩ := hcover u hu
@@ -66,15 +66,15 @@ theorem flatAvailablePair_columns_fixed {w : ℕ} {labels columns : List ℕ} {a
     (hpair : FlatAvailablePair labels columns a b) :
     ∃ i j : Fin w, labels.getD a 0 = i.1 + 1 ∧ labels.getD b 0 = j.1 + 1 ∧
       SeqIndep i j ∧ columns.getD i.1 0 = 0 ∧ columns.getD j.1 0 = 0 := by
-  refine ⟨⟨labels.getD a 0 - 1, by have := hpair.1; omega⟩,
-    ⟨labels.getD b 0 - 1, by have := hpair.2.1; omega⟩, ?_, ?_,
+  refine ⟨⟨labels.getD a 0 - 1, by have := hpair.1; wr_omega⟩,
+    ⟨labels.getD b 0 - 1, by have := hpair.2.1; wr_omega⟩, ?_, ?_,
     hpair.2.2.2.2, hpair.2.2.1, hpair.2.2.2.1⟩
   · change labels.getD a 0 = (labels.getD a 0 - 1) + 1
     have := hpair.1
-    omega
+    wr_omega
   · change labels.getD b 0 = (labels.getD b 0 - 1) + 1
     have := hpair.2.1
-    omega
+    wr_omega
 
 end
 

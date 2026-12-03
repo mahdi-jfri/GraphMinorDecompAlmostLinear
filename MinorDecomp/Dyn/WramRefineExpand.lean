@@ -45,8 +45,8 @@ private lemma subsetBitmaskOf_foldl_lt (src sub : List ℕ) :
   | 0, _ => by simp
   | k + 1, hk => by
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    have hprev := subsetBitmaskOf_foldl_lt src sub k (by omega)
-    have hpow : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by decide) (by omega)
+    have hprev := subsetBitmaskOf_foldl_lt src sub k (by wr_omega)
+    have hpow : 2 ^ k < 2 ^ (k + 1) := Nat.pow_lt_pow_right (by decide) (by wr_omega)
     split_ifs
     · rw [Nat.one_shiftLeft]
       exact Nat.or_lt_two_pow (lt_trans hprev hpow) hpow
@@ -64,31 +64,31 @@ private lemma subsetBitmaskOf_foldl_testBit (src sub : List ℕ) :
   | 0, _, j => by simp
   | k + 1, hk, j => by
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
-    have hprev := subsetBitmaskOf_foldl_testBit src sub k (by omega) j
+    have hprev := subsetBitmaskOf_foldl_testBit src sub k (by wr_omega) j
     by_cases hmem : src.getD k 0 ∈ sub
     · simp only [hmem, ↓reduceIte]
       rw [Nat.testBit_or, hprev, Nat.one_shiftLeft, Nat.testBit_two_pow]
       by_cases hjk : j < k
-      · have hne : k ≠ j := by omega
-        have hjk1 : j < k + 1 := by omega
+      · have hne : k ≠ j := by wr_omega
+        have hjk1 : j < k + 1 := by wr_omega
         simp [hjk, hjk1, hne]
       · by_cases hjeq : j = k
         · subst hjeq
           have hmem' : src[j]?.getD 0 ∈ sub := hmem
           simp [hmem']
-        · have hne : k ≠ j := by omega
-          have hjk1 : ¬ j < k + 1 := by omega
+        · have hne : k ≠ j := by wr_omega
+          have hjk1 : ¬ j < k + 1 := by wr_omega
           simp [hjk, hjk1, hne]
     · simp only [hmem, ↓reduceIte]
       rw [hprev]
       by_cases hjk : j < k
-      · have hjk1 : j < k + 1 := by omega
+      · have hjk1 : j < k + 1 := by wr_omega
         simp [hjk, hjk1]
       · by_cases hjeq : j = k
         · subst hjeq
           have hmem' : src[j]?.getD 0 ∉ sub := hmem
           simp [hmem']
-        · have hjk1 : ¬ j < k + 1 := by omega
+        · have hjk1 : ¬ j < k + 1 := by wr_omega
           simp [hjk, hjk1]
 
 lemma subsetBitmaskOf_testBit (src sub : List ℕ) (j : ℕ) :
@@ -101,9 +101,9 @@ recovers `sub.sort (· ≤ ·)` identically. -/
 lemma maskSubList_subsetBitmaskOf_eq {S Sub : Finset ℕ} (hsub : Sub ⊆ S) :
     maskSubList (S.sort (· ≤ ·)) (subsetBitmaskOf (S.sort (· ≤ ·)) (Sub.sort (· ≤ ·))) =
       Sub.sort (· ≤ ·) := by
-  set src := S.sort (· ≤ ·)
-  set sub := Sub.sort (· ≤ ·)
-  set mask := subsetBitmaskOf src sub
+  wr_set src := S.sort (· ≤ ·)
+  wr_set sub := Sub.sort (· ≤ ·)
+  wr_set mask := subsetBitmaskOf src sub
   have hpw_src : src.Pairwise (· ≤ ·) := Finset.pairwise_sort S (· ≤ ·)
   have hnd_src : src.Nodup := Finset.sort_nodup S (· ≤ ·)
   have hpw_sub : sub.Pairwise (· ≤ ·) := Finset.pairwise_sort Sub (· ≤ ·)
@@ -117,8 +117,8 @@ lemma maskSubList_subsetBitmaskOf_eq {S Sub : Finset ℕ} (hsub : Sub ⊆ S) :
       induction k with
       | zero => simp
       | succ k ih =>
-        rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, ih (by omega)]
-        have hklt : k < src.length := by omega
+        rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, ih (by wr_omega)]
+        have hklt : k < src.length := by wr_omega
         rw [List.take_add_one, List.getElem?_eq_getElem hklt, Option.toList_some, List.filter_append,
             List.filter_cons, List.filter_nil]
         have hbit : (mask >>> k % 2 = 1) ↔ src.getD k 0 ∈ sub := by
@@ -185,7 +185,7 @@ theorem refListMem_meets {ws : ℕ} {prog : Program} {f : ℕ}
       [Assn.list pSub xs]⟩ : SInv))
     (fun st => xs.length - st.1)
     from (0, 0) with ⟨j, y0⟩
-  · have hj_lt : j < xs.length := by omega
+  · have hj_lt : j < xs.length := by wr_omega
     have htake : xs.take (j + 1) = xs.take j ++ [xs[j]'hj_lt] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hj_lt, Option.toList_some]
     sep_step -- y := mem[pSub + j]
@@ -201,7 +201,7 @@ theorem refListMem_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rw [hfound]; exact if_congr hiff.symm rfl rfl
       clear hfound; subst found
       sep_step -- j := j + 1
-  · have hjeq : j = xs.length := by omega
+  · have hjeq : j = xs.length := by wr_omega
     subst hjeq
     rw [List.take_length]
     sep_step -- return found
@@ -256,13 +256,13 @@ theorem refFindSubsetLeaf_meets {ws : ℕ} {prog : Program} {f memP : ℕ} {Kmem
       src.length * (Kmem * (sub.length + 1) + 90) + 60) := by
   sep_enter ⟨src, sub, base⟩ with hws
   sep_words
-  set bl := src.length
+  wr_set bl := src.length
   have hpow1_pos : 1 ≤ 2 ^ bl := Nat.two_pow_pos bl
   have hpow2_eq : 2 ^ (bl + 1) = 2 * 2 ^ bl := by rw [Nat.pow_succ]; ring
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hbl_lt_pow : bl < 2 ^ bl := Nat.lt_two_pow_self
-  set step1 := Kmem * (sub.length + 1) + 55 with hs1_def
-  set step2 := 35 with hs2_def
+  wr_set step1 := Kmem * (sub.length + 1) + 55 with hs1_def
+  wr_set step2 := 35 with hs2_def
   sep_step -- mask := 0
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ × ℕ =>
@@ -275,20 +275,20 @@ theorem refFindSubsetLeaf_meets {ws : ℕ} {prog : Program} {f memP : ℕ} {Kmem
       [Assn.list pSrcBag src, Assn.list pSub sub]⟩ : SInv))
     (fun st => bl - st.1)
     from (0, 0, 0) with ⟨i, x0, f0⟩
-  · have hi_lt : i < bl := by omega
-    set maskCur := (List.range i).foldl
+  · have hi_lt : i < bl := by wr_omega
+    wr_set maskCur := (List.range i).foldl
       (fun acc r => if src.getD r 0 ∈ sub then acc ||| (1 <<< r) else acc) 0
-    have hmask_lt : maskCur < 2 ^ i := subsetBitmaskOf_foldl_lt src sub i (by omega)
+    have hmask_lt : maskCur < 2 ^ i := subsetBitmaskOf_foldl_lt src sub i (by wr_omega)
     have hpow_i : 2 ^ i < 2 ^ bl := Nat.pow_lt_pow_right (by decide) hi_lt
     have hsh_i : 1 <<< i = 2 ^ i := Nat.one_shiftLeft i
-    have hpow_i_ws : 1 <<< i < 2 ^ ws := by rw [hsh_i]; omega
+    have hpow_i_ws : 1 <<< i < 2 ^ ws := by rw [hsh_i]; wr_omega
     have hor_ws : maskCur ||| (1 <<< i) < 2 ^ ws := by
       rw [hsh_i]
       have h1 : maskCur ||| 2 ^ i < 2 ^ (i + 1) :=
-        Nat.or_lt_two_pow (lt_trans hmask_lt (Nat.pow_lt_pow_right (by decide) (by omega)))
-          (Nat.pow_lt_pow_right (by decide) (by omega))
-      have h2 : 2 ^ (i + 1) ≤ 2 ^ bl := Nat.pow_le_pow_right (by decide) (by omega)
-      omega
+        Nat.or_lt_two_pow (lt_trans hmask_lt (Nat.pow_lt_pow_right (by decide) (by wr_omega)))
+          (Nat.pow_lt_pow_right (by decide) (by wr_omega))
+      have h2 : 2 ^ (i + 1) ≤ 2 ^ bl := Nat.pow_le_pow_right (by decide) (by wr_omega)
+      wr_omega
     have hstep1_split : ((bl : ℤ) - (i : ℤ)) * (step1 : ℤ) =
         ((bl : ℤ) - ((i + 1 : ℕ) : ℤ)) * (step1 : ℤ) + (step1 : ℤ) := by push_cast; ring
     have hrange_step : (List.range (i + 1)).foldl
@@ -319,9 +319,9 @@ theorem refFindSubsetLeaf_meets {ws : ℕ} {prog : Program} {f memP : ℕ} {Kmem
       sep_step -- mask := mask
       rw [hnext_eq]
       sep_step -- i := i + 1
-  · have hieq : i = bl := by omega
+  · have hieq : i = bl := by wr_omega
     subst hieq
-    set maskF := subsetBitmaskOf src sub
+    wr_set maskF := subsetBitmaskOf src sub
     have hmaskF_eq : (List.range bl).foldl
         (fun acc r => if src.getD r 0 ∈ sub then acc ||| (1 <<< r) else acc) 0 = maskF := rfl
     rw [hmaskF_eq]
@@ -336,14 +336,14 @@ theorem refFindSubsetLeaf_meets {ws : ℕ} {prog : Program} {f memP : ℕ} {Kmem
         [Assn.list pSrcBag src, Assn.list pSub sub]⟩ : SInv))
       (fun st => bl - st.1)
       from (0, 0) with ⟨d, b0⟩
-    · have hd_lt : d < bl := by omega
+    · have hd_lt : d < bl := by wr_omega
       have hj_bd := (subsetMaskLeafGo_bounds maskF d).2
-      have hpow_d1 : 2 ^ (d + 1) ≤ 2 ^ bl := Nat.pow_le_pow_right (by decide) (by omega)
-      have h2j_ws : 2 * subsetMaskLeafGo maskF d + 2 < 2 ^ ws := by omega
+      have hpow_d1 : 2 ^ (d + 1) ≤ 2 ^ bl := Nat.pow_le_pow_right (by decide) (by wr_omega)
+      have h2j_ws : 2 * subsetMaskLeafGo maskF d + 2 < 2 ^ ws := by wr_omega
       have hsh_lt : maskF >>> d < 2 ^ ws := by
         have h1 : maskF >>> d ≤ maskF := Nat.shiftRight_le _ _
         have h2 : maskF < 2 ^ bl := subsetBitmaskOf_lt src sub
-        omega
+        wr_omega
       have hstep2_split : ((bl : ℤ) - (d : ℤ)) * (step2 : ℤ) =
           ((bl : ℤ) - ((d + 1 : ℕ) : ℤ)) * (step2 : ℤ) + (step2 : ℤ) := by push_cast; ring
       sep_step -- b := (mask >>> d) &&& 1
@@ -366,15 +366,15 @@ theorem refFindSubsetLeaf_meets {ws : ℕ} {prog : Program} {f memP : ℕ} {Kmem
         subst j
         rw [hgo]
         sep_step -- d := d + 1
-    · have hdeq : d = bl := by omega
+    · have hdeq : d = bl := by wr_omega
       subst hdeq
       have hj_bd := (subsetMaskLeafGo_bounds maskF bl).2
-      have hret_ws : base + subsetMaskLeafGo maskF bl < 2 ^ ws := by omega
+      have hret_ws : base + subsetMaskLeafGo maskF bl < 2 ^ ws := by wr_omega
       sep_step -- return base + j
   · have hstep_eq : src.length * (Kmem * (sub.length + 1) + 90) + 60 =
         bl * step1 + bl * step2 + 60 := by
       dsimp only [bl, step1, step2]; ring
-    rw [hstep_eq]; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; omega
+    rw [hstep_eq]; simp only [Nat.cast_zero, sub_zero, Nat.cast_add, Nat.cast_mul]; wr_omega
 
 end RefFindLeaf
 
@@ -465,25 +465,25 @@ lemma expandSubBase_le (blList : List ℕ) (ms B : ℕ) (hbl : ∀ r < ms, blLis
     ∀ t ≤ ms, expandSubBase blList ms t ≤ 2 * ms + t * (2 ^ (B + 1) - 1)
   | 0, _ => by simp [expandSubBase]
   | t + 1, ht => by
-    have ih := expandSubBase_le blList ms B hbl t (by omega)
-    have hbt := hbl t (by omega)
-    have hpow : 2 ^ (blList.getD t 0 + 1) ≤ 2 ^ (B + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+    have ih := expandSubBase_le blList ms B hbl t (by wr_omega)
+    have hbt := hbl t (by wr_omega)
+    have hpow : 2 ^ (blList.getD t 0 + 1) ≤ 2 ^ (B + 1) := Nat.pow_le_pow_right (by decide) (by wr_omega)
     have hpos : 1 ≤ 2 ^ (B + 1) := Nat.two_pow_pos _
     dsimp only [expandSubBase]
     have : (t + 1) * (2 ^ (B + 1) - 1) = t * (2 ^ (B + 1) - 1) + (2 ^ (B + 1) - 1) := by ring
-    omega
+    wr_omega
 
 lemma expandSubBase_mono (blList : List ℕ) (ms : ℕ) :
     ∀ {a b : ℕ}, a ≤ b → expandSubBase blList ms a ≤ expandSubBase blList ms b := by
   intro a b hab
   induction b with
   | zero =>
-    have ha0 : a = 0 := by omega
+    have ha0 : a = 0 := by wr_omega
     subst ha0; exact le_rfl
   | succ b ih =>
     by_cases h : a = b + 1
     · subst h; exact le_rfl
-    · exact le_trans (ih (by omega)) (Nat.le_add_right _ _)
+    · exact le_trans (ih (by wr_omega)) (Nat.le_add_right _ _)
 
 lemma expandSubBase_ge (blList : List ℕ) (ms : ℕ) (t : ℕ) :
     2 * ms ≤ expandSubBase blList ms t :=
@@ -579,7 +579,7 @@ def refExpandAllSubsetsSpec (ws : ℕ) : Spec RefExpandAllIn where
 
 private lemma block_pop_one_exp (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -600,7 +600,7 @@ private lemma flatSetRow_take_drop_exp {xs row : List ℕ} {cap B u : ℕ}
     (hlen : xs.length = cap * B) (hrow : row.length = B) (hu : u < cap) :
     (flatSetRow xs B u row).take (u * B) = xs.take (u * B) ∧
     (flatSetRow xs B u row).drop ((u + 1) * B) = xs.drop ((u + 1) * B) := by
-  have h1 : u * B ≤ xs.length := by rw [hlen]; exact Nat.mul_le_mul_right B (by omega)
+  have h1 : u * B ≤ xs.length := by rw [hlen]; exact Nat.mul_le_mul_right B (by wr_omega)
   have h2 : (xs.take (u * B)).length = u * B := by rw [List.length_take, Nat.min_eq_left h1]
   have h3 : (xs.take (u * B) ++ row).length = (u + 1) * B := by
     rw [List.length_append, h2, hrow]; ring
@@ -616,7 +616,7 @@ private lemma flatRow_focus_copy {cap B u : ℕ} {xs : List ℕ} (p : ℕ)
       (∀ row : List ℕ, row.length = B →
         flatFrameAtom F * Assn.list (p + u * B) row = Assn.list p (flatSetRow xs B u row)) := by
   have hfull := assn_flat_split_row p hlen hu
-  set F := Assn.list p (xs.take (u * B)) * Assn.list (p + (u + 1) * B) (xs.drop ((u + 1) * B))
+  wr_set F := Assn.list p (xs.take (u * B)) * Assn.list (p + (u + 1) * B) (xs.drop ((u + 1) * B))
   refine ⟨F, ?_, ?_⟩
   · rw [hfull, flatFrameAtom_def]; dsimp only [F]; ac_rfl
   · intro row hrow
@@ -633,8 +633,8 @@ private lemma flatRow_focus_src_prefix {cap B u bl : ℕ} {xs : List ℕ} (p : �
   have hrlen : (flatRow xs B u).length = B := flatRow_length hlen hu
   have hrow_split : flatRow xs B u = (flatRow xs B u).take bl ++ (flatRow xs B u).drop bl :=
     (List.take_append_drop bl _).symm
-  have htlen : ((flatRow xs B u).take bl).length = bl := by rw [List.length_take, hrlen]; omega
-  set F := Assn.list p (xs.take (u * B)) *
+  have htlen : ((flatRow xs B u).take bl).length = bl := by rw [List.length_take, hrlen]; wr_omega
+  wr_set F := Assn.list p (xs.take (u * B)) *
     Assn.list (p + u * B + bl) ((flatRow xs B u).drop bl) *
     Assn.list (p + (u + 1) * B) (xs.drop ((u + 1) * B))
   refine ⟨F, ?_⟩
@@ -667,13 +667,13 @@ private lemma expandAllInv_step {ms B capIn capX t parV leftV rightV : ℕ}
       xPar' xLeft' xRight' xBL' xBag' (subBase ++ [expandSubBase inBL ms t]) (t + 1) := by
   rcases hinv with ⟨hpL, hlL, hrL, hblL, hbagL, hsbL, hprev⟩
   rcases hsub with ⟨hpL', hlL', hrL', hblL', hbagL', _, _, _, hsub_nodes, hsub_pres⟩
-  set base := expandSubBase inBL ms t
-  set bl := inBL.getD t 0
-  set sz := 2 ^ (bl + 1) - 1
+  wr_set base := expandSubBase inBL ms t
+  wr_set bl := inBL.getD t 0
+  wr_set sz := 2 ^ (bl + 1) - 1
   have hbase_ge : 2 * ms ≤ base := expandSubBase_ge inBL ms t
-  have ht_capX : t < capX := by omega
-  have hmt_capX : ms + t < capX := by omega
-  have hrow_len : (flatRow inBag B t).length = B := flatRow_length hbag_len (by omega)
+  have ht_capX : t < capX := by wr_omega
+  have hmt_capX : ms + t < capX := by wr_omega
+  have hrow_len : (flatRow inBag B t).length = B := flatRow_length hbag_len (by wr_omega)
   have hbag1_len : (flatSetRow xBag B t (flatRow inBag B t)).length = capX * B :=
     flatSetRow_length hbagL hrow_len ht_capX
   refine ⟨hpL', hlL', hrL', hblL', hbagL', by simp [hsbL], ?_⟩
@@ -681,11 +681,11 @@ private lemma expandAllInv_step {ms B capIn capX t parV leftV rightV : ℕ}
   by_cases hrt : r = t
   · subst hrt
     have hsb_r : (subBase ++ [base]).getD r 0 = base := by
-      rw [List.getD_eq_getElem _ 0 (by simp [hsbL]), List.getElem_append_right (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by simp [hsbL]), List.getElem_append_right (by wr_omega)]
       simp [hsbL]
-    obtain ⟨hp_r, hl_r, hr_r, hbl_r, hbag_r⟩ := hsub_pres r ht_capX (Or.inl (by omega))
-    obtain ⟨hp_mr, hl_mr, hr_mr, hbl_mr, hbag_mr⟩ := hsub_pres (ms + r) hmt_capX (Or.inl (by omega))
-    have hne_rmr : ms + r ≠ r := by omega
+    obtain ⟨hp_r, hl_r, hr_r, hbl_r, hbag_r⟩ := hsub_pres r ht_capX (Or.inl (by wr_omega))
+    obtain ⟨hp_mr, hl_mr, hr_mr, hbl_mr, hbag_mr⟩ := hsub_pres (ms + r) hmt_capX (Or.inl (by wr_omega))
+    have hne_rmr : ms + r ≠ r := by wr_omega
     refine ⟨hsb_r, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
     · rw [hp_r, List.getD_eq_getElem _ capX (by simp [hpL]; exact ht_capX),
           List.getElem_set_ne hne_rmr, List.getElem_set_self, hparV]
@@ -703,11 +703,11 @@ private lemma expandAllInv_step {ms B capIn capX t parV leftV rightV : ℕ}
     · rw [hbl_mr, List.getD_eq_getElem _ 0 (by simp [hblL]; exact hmt_capX), List.getElem_set_self]
     · rw [hbag_mr, flatRow_flatSetRow_self hbag1_len hrow_len hmt_capX]
     · intro j hj; exact hsub_nodes j hj
-  · have hr' : r < t := by omega
+  · have hr' : r < t := by wr_omega
     obtain ⟨hsb_p, hp_p, hl_p, hr_p, hbl_p, hbag_p, hp_mp, hl_mp, hr_mp, hbl_mp, hbag_mp, hsub_p⟩ := hprev r hr'
     have hsb_r : (subBase ++ [base]).getD r 0 = expandSubBase inBL ms r := by
-      rw [List.getD_eq_getElem _ 0 (by simp [hsbL]; omega), List.getElem_append_left (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by simp [hsbL]; wr_omega), List.getElem_append_left (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact hsb_p
     have hpres_u : ∀ u < base, u ≠ t → u ≠ ms + t →
         xPar'.getD u capX = xPar.getD u capX ∧
@@ -715,36 +715,36 @@ private lemma expandAllInv_step {ms B capIn capX t parV leftV rightV : ℕ}
         xRight'.getD u capX = xRight.getD u capX ∧
         xBL'.getD u 0 = xBL.getD u 0 ∧
         flatRow xBag' B u = flatRow xBag B u := fun u hu hne1 hne2 => by
-      have huc : u < capX := by omega
+      have huc : u < capX := by wr_omega
       obtain ⟨h1, h2, h3, h4, h5⟩ := hsub_pres u huc (Or.inl hu)
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · rw [h1, List.getD_eq_getElem _ capX (by simp [hpL]; exact huc),
             List.getElem_set_ne (Ne.symm hne2), List.getElem_set_ne (Ne.symm hne1),
-            ← List.getD_eq_getElem _ capX (by omega)]
+            ← List.getD_eq_getElem _ capX (by wr_omega)]
       · rw [h2, List.getD_eq_getElem _ capX (by simp [hlL]; exact huc),
             List.getElem_set_ne (Ne.symm hne2), List.getElem_set_ne (Ne.symm hne1),
-            ← List.getD_eq_getElem _ capX (by omega)]
+            ← List.getD_eq_getElem _ capX (by wr_omega)]
       · rw [h3, List.getD_eq_getElem _ capX (by simp [hrL]; exact huc),
             List.getElem_set_ne (Ne.symm hne2), List.getElem_set_ne (Ne.symm hne1),
-            ← List.getD_eq_getElem _ capX (by omega)]
+            ← List.getD_eq_getElem _ capX (by wr_omega)]
       · rw [h4, List.getD_eq_getElem _ 0 (by simp [hblL]; exact huc),
             List.getElem_set_ne (Ne.symm hne2), List.getElem_set_ne (Ne.symm hne1),
-            ← List.getD_eq_getElem _ 0 (by omega)]
+            ← List.getD_eq_getElem _ 0 (by wr_omega)]
       · rw [h5, flatRow_flatSetRow_ne hbag1_len hrow_len hmt_capX huc hne2,
             flatRow_flatSetRow_ne hbagL hrow_len ht_capX huc hne1]
-    obtain ⟨h1r, h2r, h3r, h4r, h5r⟩ := hpres_u r (by omega) (by omega) (by omega)
-    obtain ⟨h1mr, h2mr, h3mr, h4mr, h5mr⟩ := hpres_u (ms + r) (by omega) (by omega) (by omega)
+    obtain ⟨h1r, h2r, h3r, h4r, h5r⟩ := hpres_u r (by wr_omega) (by wr_omega) (by wr_omega)
+    obtain ⟨h1mr, h2mr, h3mr, h4mr, h5mr⟩ := hpres_u (ms + r) (by wr_omega) (by wr_omega) (by wr_omega)
     refine ⟨hsb_r, by rw [h1r, hp_p], by rw [h2r, hl_p], by rw [h3r, hr_p], by rw [h4r, hbl_p],
       by rw [h5r, hbag_p], by rw [h1mr, hp_mp], by rw [h2mr, hl_mp], by rw [h3mr, hr_mp],
       by rw [h4mr, hbl_mp], by rw [h5mr, hbag_mp], ?_⟩
     intro j hj
     have hr_base_end : expandSubBase inBL ms r + (2 ^ (inBL.getD r 0 + 1) - 1) ≤ base := by
       have : expandSubBase inBL ms (r + 1) ≤ expandSubBase inBL ms t :=
-        expandSubBase_mono inBL ms (by omega)
+        expandSubBase_mono inBL ms (by wr_omega)
       simpa [expandSubBase] using this
     have hu_ge : 2 * ms ≤ expandSubBase inBL ms r + j :=
       le_trans (expandSubBase_ge inBL ms r) (Nat.le_add_right _ _)
-    obtain ⟨h1u, h2u, h3u, h4u, h5u⟩ := hpres_u (expandSubBase inBL ms r + j) (by omega) (by omega) (by omega)
+    obtain ⟨h1u, h2u, h3u, h4u, h5u⟩ := hpres_u (expandSubBase inBL ms r + j) (by wr_omega) (by wr_omega) (by wr_omega)
     obtain ⟨q1, q2, q3, q4, q5⟩ := hsub_p j hj
     exact ⟨by rw [h1u, q1], by rw [h2u, q2], by rw [h3u, q3], by rw [h4u, q4], by rw [h5u, q5]⟩
 
@@ -838,12 +838,12 @@ theorem refExpandWritePair_meets {ws : ℕ} {prog : Program} {f mapOptP copyP : 
   sep_apply (expandInArrays_def pInPar pInLeft pInRight pInBL pInBag d.inPar d.inLeft d.inRight d.inBL d.inBag)
   sep_apply (expandOutArrays_def pXPar pXLeft pXRight pXBL pXBag d.xPar d.xLeft d.xRight d.xBL d.xBag)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hcapIn_pos : 1 ≤ d.capIn := by omega
-  have hcapX_pos : 1 ≤ d.capX := by omega
-  have ht_capX : d.t < d.capX := by omega
-  have hmt_capX : d.ms + d.t < d.capX := by omega
-  have hrow_len : (flatRow d.inBag d.B d.t).length = d.B := flatRow_length hbaglen (by omega)
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hcapIn_pos : 1 ≤ d.capIn := by wr_omega
+  have hcapX_pos : 1 ≤ d.capX := by wr_omega
+  have ht_capX : d.t < d.capX := by wr_omega
+  have hmt_capX : d.ms + d.t < d.capX := by wr_omega
+  have hrow_len : (flatRow d.inBag d.B d.t).length = d.B := flatRow_length hbaglen (by wr_omega)
   have hrow_x0_len : (flatRow d.xBag d.B d.t).length = d.B := flatRow_length hxbag ht_capX
   have hxbag1_len : (flatSetRow d.xBag d.B d.t (flatRow d.inBag d.B d.t)).length = d.capX * d.B :=
     flatSetRow_length hxbag hrow_len ht_capX
@@ -855,13 +855,13 @@ theorem refExpandWritePair_meets {ws : ℕ} {prog : Program} {f mapOptP copyP : 
   have hpXBag_end : pXBag + d.capX * d.B ≤ 2 ^ ws := by
     have := hwords_10 (List.ne_nil_of_length_pos (by rw [hxbag]; exact Nat.mul_pos hcapX_pos hB_pos))
     rwa [hxbag] at this
-  have htB_in : d.t * d.B < d.capIn * d.B := Nat.mul_lt_mul_of_pos_right (by omega) hB_pos
+  have htB_in : d.t * d.B < d.capIn * d.B := Nat.mul_lt_mul_of_pos_right (by wr_omega) hB_pos
   have htB_x : d.t * d.B < d.capX * d.B := Nat.mul_lt_mul_of_pos_right ht_capX hB_pos
   have hmtB_x : (d.ms + d.t) * d.B < d.capX * d.B := Nat.mul_lt_mul_of_pos_right hmt_capX hB_pos
-  have hbl_get : d.inBL[d.t]'(by omega) = d.inBL.getD d.t 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
-  have hp_get : d.inPar[d.t]'(by omega) = d.inPar.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by omega)).symm
-  have hl_get : d.inLeft[d.t]'(by omega) = d.inLeft.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by omega)).symm
-  have hr_get : d.inRight[d.t]'(by omega) = d.inRight.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by omega)).symm
+  have hbl_get : d.inBL[d.t]'(by wr_omega) = d.inBL.getD d.t 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+  have hp_get : d.inPar[d.t]'(by wr_omega) = d.inPar.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by wr_omega)).symm
+  have hl_get : d.inLeft[d.t]'(by wr_omega) = d.inLeft.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by wr_omega)).symm
+  have hr_get : d.inRight[d.t]'(by wr_omega) = d.inRight.getD d.t d.capIn := (List.getD_eq_getElem _ d.capIn (by wr_omega)).symm
   sep_step -- bl := mem[pInBL + t]
   rw [hbl_get] at hbl; subst bl
   sep_step -- p := mem[pInPar + t]
@@ -873,7 +873,7 @@ theorem refExpandWritePair_meets {ws : ℕ} {prog : Program} {f mapOptP copyP : 
   sep_step -- mem[pXRight + t] := nxt
   sep_step -- mem[pXBL + t] := bl
   obtain ⟨Fdst, hFdst_eq, hFdst_set⟩ := flatRow_focus_copy pXBag ht_capX hxbag
-  have hsrc_split := assn_flat_split_row pInBag hbaglen (by omega : d.t < d.capIn)
+  have hsrc_split := assn_flat_split_row pInBag hbaglen (by wr_omega : d.t < d.capIn)
   sep_apply hFdst_eq; sep_apply hsrc_split
   sep_step from (flatRow d.inBag d.B d.t, flatRow d.xBag d.B d.t)
   sep_apply (hFdst_set (flatRow d.inBag d.B d.t) hrow_len); sep_apply hsrc_split.symm
@@ -898,7 +898,7 @@ theorem refExpandWritePair_meets {ws : ℕ} {prog : Program} {f mapOptP copyP : 
   sep_step -- mem[pXRight + copyNode] := rv
   sep_step -- mem[pXBL + copyNode] := bl
   obtain ⟨Fdst2, hFdst2_eq, hFdst2_set⟩ := flatRow_focus_copy pXBag hmt_capX hxbag1_len
-  have hsrc_split2 := assn_flat_split_row pInBag hbaglen (by omega : d.t < d.capIn)
+  have hsrc_split2 := assn_flat_split_row pInBag hbaglen (by wr_omega : d.t < d.capIn)
   sep_apply hFdst2_eq; sep_apply hsrc_split2
   sep_step from (flatRow d.inBag d.B d.t, flatRow (flatSetRow d.xBag d.B d.t (flatRow d.inBag d.B d.t)) d.B (d.ms + d.t))
   sep_apply (hFdst2_set (flatRow d.inBag d.B d.t) hrow_len); sep_apply hsrc_split2.symm
@@ -910,7 +910,7 @@ theorem refExpandWritePair_meets {ws : ℕ} {prog : Program} {f mapOptP copyP : 
     ((d.xBL.set d.t (d.inBL.getD d.t 0)).set (d.ms + d.t) (d.inBL.getD d.t 0))
     (flatSetRow (flatSetRow d.xBag d.B d.t (flatRow d.inBag d.B d.t)) d.B (d.ms + d.t) (flatRow d.inBag d.B d.t))).symm
   sep_step -- return bl
-  rw [hrow_len]; push_cast; omega
+  rw [hrow_len]; push_cast; wr_omega
 
 private lemma block_eq_iSup_exp (p n : ℕ) :
     Assn.block p n = ⨆ l : List ℕ, ⌜l.length = n⌝ * Assn.list p l := rfl
@@ -1033,15 +1033,15 @@ theorem refExpandCallSub_meets {ws : ℕ} {prog : Program} {f buildSubP Kbuild :
       buildSubCost Kbuild dSub)) :
     Meets ws prog f ((refExpandCallSubSpec ws).withCost fun c _ => callSubCost Kbuild c) := by
   sep_enter c with hB_pos ht_in ht_capX hbl_B hbag_len hpL hlL hrL hblL hbagL hbase_end hws hpM_end hpD_end
-  set szT := 2 ^ (c.bl + 1) - 1
-  set szB := 2 ^ (c.B + 1) - 1
-  have hpow_le : 2 ^ (c.bl + 1) ≤ 2 ^ (c.B + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+  wr_set szT := 2 ^ (c.bl + 1) - 1
+  wr_set szB := 2 ^ (c.B + 1) - 1
+  have hpow_le : 2 ^ (c.bl + 1) ≤ 2 ^ (c.B + 1) := Nat.pow_le_pow_right (by decide) (by wr_omega)
   have hpow_t_pos : 1 ≤ 2 ^ (c.bl + 1) := Nat.two_pow_pos _
-  have hsz_le : szT ≤ szB := by omega
+  have hsz_le : szT ≤ szB := by wr_omega
   have hM_sp : Assn.block pMasks szB = Assn.block pMasks szT * Assn.block (pMasks + szT) (szB - szT) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have hD_sp : Assn.block pSubDep szB = Assn.block pSubDep szT * Assn.block (pSubDep + szT) (szB - szT) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hM_sp; sep_apply hD_sp
   sep_apply (expandOutArrays_def pXPar pXLeft pXRight pXBL pXBag c.xPar c.xLeft c.xRight c.xBL c.xBag)
   sep_words
@@ -1049,24 +1049,24 @@ theorem refExpandCallSub_meets {ws : ℕ} {prog : Program} {f buildSubP Kbuild :
   sep_apply hFsrc
   obtain ⟨src2, hsrc2⟩ : ∃ v, v = (flatRow c.inBag c.B c.t).take c.bl := ⟨_, rfl⟩
   have hsrc2_len : src2.length = c.bl := by
-    rw [hsrc2, List.length_take, flatRow_length hbag_len ht_in]; omega
+    rw [hsrc2, List.length_take, flatRow_length hbag_len ht_in]; wr_omega
   rw [← hsrc2]
   have hM_len : Assn.block pMasks szT = Assn.block pMasks (2 ^ (src2.length + 1) - 1) := by rw [hsrc2_len]
   have hD_len : Assn.block pSubDep szT = Assn.block pSubDep (2 ^ (src2.length + 1) - 1) := by rw [hsrc2_len]
   sep_apply hM_len; sep_apply hD_len
-  set Fsub : Assn :=
+  wr_set Fsub : Assn :=
     flatFrameAtom Fsrc * Assn.block (pMasks + szT) (szB - szT) * Assn.block (pSubDep + szT) (szB - szT)
   sep_apply (show flatFrameAtom Fsrc * Assn.block (pMasks + szT) (szB - szT) * Assn.block (pSubDep + szT) (szB - szT) =
     flatFrameAtom Fsub from (flatFrameAtom_def _).symm)
   have htB_in : c.t * c.B < c.capIn * c.B := Nat.mul_lt_mul_of_pos_right ht_in hB_pos
   have hpInBag_end : pInBag + c.capIn * c.B ≤ 2 ^ ws := by
     have := ‹c.inBag ≠ [] → pInBag + c.inBag.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hbag_len]; exact Nat.mul_pos (by omega) hB_pos))
+      (List.ne_nil_of_length_pos (by rw [hbag_len]; exact Nat.mul_pos (by wr_omega) hB_pos))
     rwa [hbag_len] at this
-  have hcall_ws : c.capX * c.B + 2 ^ (src2.length + 1) + 2 * c.B + 64 < 2 ^ ws := by rw [hsrc2_len]; omega
+  have hcall_ws : c.capX * c.B + 2 ^ (src2.length + 1) + 2 * c.B + 64 < 2 ^ ws := by rw [hsrc2_len]; wr_omega
   have hbase_sz2 : c.base + (2 ^ (src2.length + 1) - 1) ≤ c.capX := by rw [hsrc2_len]; exact hbase_end
-  have hpM_sz2 : pMasks + (2 ^ (src2.length + 1) - 1) ≤ 2 ^ ws := by rw [hsrc2_len]; omega
-  have hpD_sz2 : pSubDep + (2 ^ (src2.length + 1) - 1) ≤ 2 ^ ws := by rw [hsrc2_len]; omega
+  have hpM_sz2 : pMasks + (2 ^ (src2.length + 1) - 1) ≤ 2 ^ ws := by rw [hsrc2_len]; wr_omega
+  have hpD_sz2 : pSubDep + (2 ^ (src2.length + 1) - 1) ≤ 2 ^ ws := by rw [hsrc2_len]; wr_omega
   sep_step from (⟨c.t, src2, c.B, c.capX, c.base, c.xPar, c.xLeft, c.xRight, c.xBL, c.xBag⟩ : RefBuildSubsetIn)
   sep_apply (flatFrameAtom_def Fsub)
   dsimp only [Fsub]
@@ -1079,8 +1079,8 @@ theorem refExpandCallSub_meets {ws : ℕ} {prog : Program} {f buildSubP Kbuild :
       Kbuild * ((2 ^ (c.B + 1) - 1) * (c.B + 1) + 1) := by
     unfold buildSubCost; dsimp only; rw [hsrc2_len]
     apply Nat.mul_le_mul_left
-    have hmul : szT * (c.bl + 1) ≤ szB * (c.B + 1) := Nat.mul_le_mul hsz_le (by omega)
-    dsimp only [szT, szB] at hmul; omega
+    have hmul : szT * (c.bl + 1) ≤ szB * (c.B + 1) := Nat.mul_le_mul hsz_le (by wr_omega)
+    dsimp only [szT, szB] at hmul; wr_omega
   have hcost_u : callSubCost Kbuild c = Kbuild * ((2 ^ (c.B + 1) - 1) * (c.B + 1) + 1) + 40 := rfl
   have hsub_inv_post : ∃ masksF depF,
       BuildSubsetInv c.t c.bl c.B c.capX c.base ((flatRow c.inBag c.B c.t).take c.bl)
@@ -1110,24 +1110,24 @@ theorem refExpandOneStep_meets {ws : ℕ} {prog : Program} {f writePairP callSub
   have hinv_c := hinv_full
   rcases hinv_c with ⟨hpL, hlL, hrL, hblL, hbagL, hsbL, hprev_unused⟩
   clear hprev_unused
-  set d := s.d
-  set t := s.t
+  wr_set d := s.d
+  wr_set t := s.t
   have hpowB_pos : 1 ≤ 2 ^ (d.B + 1) - 1 := by
-    have : 2 ≤ 2 ^ (d.B + 1) := by have := Nat.two_pow_pos d.B; rw [Nat.pow_succ]; omega
-    omega
+    have : 2 ≤ 2 ^ (d.B + 1) := by have := Nat.two_pow_pos d.B; rw [Nat.pow_succ]; wr_omega
+    wr_omega
   have hbase_le : expandSubBase d.inBL d.ms t ≤ 2 * d.ms + t * (2 ^ (d.B + 1) - 1) :=
-    expandSubBase_le d.inBL d.ms d.B hbl_all t (by omega)
+    expandSubBase_le d.inBL d.ms d.B hbl_all t (by wr_omega)
   have hbase_lt_capX : expandSubBase d.inBL d.ms t < d.capX := by
-    have h1 : (t + 1) * (2 ^ (d.B + 1) - 1) ≤ d.ms * (2 ^ (d.B + 1) - 1) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (t + 1) * (2 ^ (d.B + 1) - 1) ≤ d.ms * (2 ^ (d.B + 1) - 1) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (t + 1) * (2 ^ (d.B + 1) - 1) = t * (2 ^ (d.B + 1) - 1) + (2 ^ (d.B + 1) - 1) := by ring
-    omega
+    wr_omega
   have hbl_t : d.inBL.getD t 0 ≤ d.B := hbl_all t ht_lt
-  have hpow_le : 2 ^ (d.inBL.getD t 0 + 1) ≤ 2 ^ (d.B + 1) := Nat.pow_le_pow_right (by decide) (by omega)
+  have hpow_le : 2 ^ (d.inBL.getD t 0 + 1) ≤ 2 ^ (d.B + 1) := Nat.pow_le_pow_right (by decide) (by wr_omega)
   have hpow_t_pos : 1 ≤ 2 ^ (d.inBL.getD t 0 + 1) := Nat.two_pow_pos _
   have hbase_end : expandSubBase d.inBL d.ms t + (2 ^ (d.inBL.getD t 0 + 1) - 1) ≤ d.capX := by
-    have h1 : (t + 1) * (2 ^ (d.B + 1) - 1) ≤ d.ms * (2 ^ (d.B + 1) - 1) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : (t + 1) * (2 ^ (d.B + 1) - 1) ≤ d.ms * (2 ^ (d.B + 1) - 1) := Nat.mul_le_mul_right _ (by wr_omega)
     have h2 : (t + 1) * (2 ^ (d.B + 1) - 1) = t * (2 ^ (d.B + 1) - 1) + (2 ^ (d.B + 1) - 1) := by ring
-    omega
+    wr_omega
   have hpar_t := hpar_lt t ht_lt
   have hleft_t := hleft_lt t ht_lt
   have hright_t := hright_lt t ht_lt
@@ -1137,27 +1137,27 @@ theorem refExpandOneStep_meets {ws : ℕ} {prog : Program} {f writePairP callSub
   sep_step from (⟨d.ms, d.B, d.capIn, d.inPar, d.inLeft, d.inRight, d.inBL, d.inBag,
     d.capX, s.xPar, s.xLeft, s.xRight, s.xBL, s.xBag, t, expandSubBase d.inBL d.ms t⟩ : RefExpandPairIn)
   subst bl
-  set blT := d.inBL.getD t 0
+  wr_set blT := d.inBL.getD t 0
   obtain ⟨par2, hpar2⟩ : ∃ v, v = (s.xPar.set t (if d.inPar.getD t d.capIn < d.capIn then d.ms + d.inPar.getD t d.capIn else d.capX)).set (d.ms + t) t := ⟨_, rfl⟩
   obtain ⟨left2, hleft2⟩ : ∃ v, v = (s.xLeft.set t (d.ms + t)).set (d.ms + t) (if d.inLeft.getD t d.capIn < d.capIn then d.inLeft.getD t d.capIn else d.capX) := ⟨_, rfl⟩
   obtain ⟨right2, hright2⟩ : ∃ v, v = (s.xRight.set t (expandSubBase d.inBL d.ms t)).set (d.ms + t) (if d.inRight.getD t d.capIn < d.capIn then d.inRight.getD t d.capIn else d.capX) := ⟨_, rfl⟩
   obtain ⟨bl2, hbl2⟩ : ∃ v, v = (s.xBL.set t blT).set (d.ms + t) blT := ⟨_, rfl⟩
   obtain ⟨bag2, hbag2⟩ : ∃ v, v = flatSetRow (flatSetRow s.xBag d.B t (flatRow d.inBag d.B t)) d.B (d.ms + t) (flatRow d.inBag d.B t) := ⟨_, rfl⟩
   rw [← hpar2, ← hleft2, ← hright2, ← hbl2, ← hbag2]
-  sep_apply (block_pop_one_exp (pSubBase + t) (d.ms - t) (by omega))
+  sep_apply (block_pop_one_exp (pSubBase + t) (d.ms - t) (by wr_omega))
   sep_step -- mem[pSubBase + t] := nxt
   have hSB_m : Assn.list pSubBase s.subBase * Assn.list (pSubBase + t) [expandSubBase d.inBL d.ms t] =
       Assn.list pSubBase (s.subBase ++ [expandSubBase d.inBL d.ms t]) := by rw [Assn.list_append, hsbL]
   sep_apply hSB_m
   sep_apply (expandInArrays_def pInPar pInLeft pInRight pInBL pInBag d.inPar d.inLeft d.inRight d.inBL d.inBag)
-  have hrow_len : (flatRow d.inBag d.B t).length = d.B := flatRow_length hbaglen (by omega)
+  have hrow_len : (flatRow d.inBag d.B t).length = d.B := flatRow_length hbaglen (by wr_omega)
   have hpar2_len : par2.length = d.capX := by rw [hpar2]; simp [hpL]
   have hleft2_len : left2.length = d.capX := by rw [hleft2]; simp [hlL]
   have hright2_len : right2.length = d.capX := by rw [hright2]; simp [hrL]
   have hbl2_len : bl2.length = d.capX := by rw [hbl2]; simp [hblL]
   have hbag2_len : bag2.length = d.capX * d.B := by
     rw [hbag2]
-    exact flatSetRow_length (flatSetRow_length hbagL hrow_len (by omega)) hrow_len (by omega)
+    exact flatSetRow_length (flatSetRow_length hbagL hrow_len (by wr_omega)) hrow_len (by wr_omega)
   sep_step from (⟨t, d.capIn, d.inBag, blT, d.B, d.capX, expandSubBase d.inBL d.ms t,
     par2, left2, right2, bl2, bag2⟩ : RefExpandCallSubIn)
   sep_apply (expandInArrays_def pInPar pInLeft pInRight pInBL pInBag d.inPar d.inLeft d.inRight d.inBL d.inBag).symm
@@ -1205,8 +1205,8 @@ theorem refExpandAllSubsets_meets {ws : ℕ} {prog : Program} {f oneStepP : ℕ}
   sep_apply (block_eq_iSup_exp pXBL d.capX)
   sep_apply (block_eq_iSup_exp pXBag (d.capX * d.B))
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
-  set stepC := 2 * (Kcopy * (d.B + 1)) + Kbuild * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) + 360 with hsc_def
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  wr_set stepC := 2 * (Kcopy * (d.B + 1)) + Kbuild * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) + 360 with hsc_def
   sep_apply (show Assn.block pSubBase d.ms =
     Assn.list pSubBase ([] : List ℕ) * Assn.block (pSubBase + 0) (d.ms - 0) from by simp)
   sep_apply (expandInArrays_def pInPar pInLeft pInRight pInBL pInBag d.inPar d.inLeft d.inRight d.inBL d.inBag).symm
@@ -1215,7 +1215,7 @@ theorem refExpandAllSubsets_meets {ws : ℕ} {prog : Program} {f oneStepP : ℕ}
     pSubBase pMasks pSubDep d.ms d.B 0 d.inPar d.inLeft d.inRight d.inBL d.inBag l l_1 l_2 l_3 l_4 []).symm
   have hinv0 : ExpandAllInv d.ms d.B d.capIn d.capX d.inPar d.inLeft d.inRight d.inBL d.inBag
       l l_1 l_2 l_3 l_4 [] 0 :=
-    ⟨by assumption, by assumption, by assumption, by assumption, by assumption, rfl, fun _ hr => by omega⟩
+    ⟨by assumption, by assumption, by assumption, by assumption, by assumption, rfl, fun _ hr => by wr_omega⟩
   sep_step -- nxt := 2 * ms
   sep_step -- t := 0
   sep_while (fun st : ExpandLoopSt =>
@@ -1231,7 +1231,7 @@ theorem refExpandAllSubsets_meets {ws : ℕ} {prog : Program} {f oneStepP : ℕ}
     (fun st => d.ms - st.t)
     from (⟨0, l, l_1, l_2, l_3, l_4, []⟩ : ExpandLoopSt)
     with ⟨t, xPar, xLeft, xRight, xBL, xBag, subBase⟩
-  · have ht_lt : t < d.ms := by omega
+  · have ht_lt : t < d.ms := by wr_omega
     have hstep_split : ((d.ms : ℤ) - (t : ℤ)) * (stepC : ℤ) =
         ((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     have hstep_c : expandOneStepCost Kcopy Kbuild ⟨d, xPar, xLeft, xRight, xBL, xBag, subBase, t⟩ + 40 = stepC := by
@@ -1246,7 +1246,7 @@ theorem refExpandAllSubsets_meets {ws : ℕ} {prog : Program} {f oneStepP : ℕ}
         (((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) := by
       have hsc_z : (stepC : ℤ) = ↑(expandOneStepCost Kcopy Kbuild ⟨d, xPar, xLeft, xRight, xBL, xBag, subBase, t⟩) + 40 := by
         rw [← hstep_c]; push_cast; ring
-      rw [hstep_split, hsc_z]; omega
+      rw [hstep_split, hsc_z]; wr_omega
     have h1 : ($ (((d.ms : ℤ) - (t : ℤ)) * (stepC : ℤ) + 14 - 4 -
           ↑(expandOneStepCost Kcopy Kbuild ⟨d, xPar, xLeft, xRight, xBL, xBag, subBase, t⟩) - 25) : Assn) ≤
         ($ (((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) : Assn) * Assn.gc := by
@@ -1258,15 +1258,15 @@ theorem refExpandAllSubsets_meets {ws : ℕ} {prog : Program} {f oneStepP : ℕ}
            (((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14)) := by ring
       rw [heq, Assn.credits_add]
       exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc hcr)
-    have hlt_m : d.ms - (t + 1) < d.ms - t := by omega
-    have hle_t : t + 1 ≤ d.ms := by omega
+    have hlt_m : d.ms - (t + 1) < d.ms - t := by wr_omega
+    have hle_t : t + 1 ≤ d.ms := by wr_omega
     have hinv'' : ExpandAllInv d.ms d.B d.capIn d.capX d.inPar d.inLeft d.inRight d.inBL d.inBag
         xPar' xLeft' xRight' xBL' xBag' (subBase ++ [expandSubBase d.inBL d.ms t]) (t + 1) := by assumption
     simp only [hlt_m, hle_t, hinv'', and_self, Assn.pure_true, one_mul]
     calc _ ≤ ($ (((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) * Assn.gc) * _ :=
             Assn.mul_le_mul_of_le h1 le_rfl
       _ = _ := by ac_rfl
-  · have hteq : t = d.ms := by omega
+  · have hteq : t = d.ms := by wr_omega
     subst hteq
     have hmX_le : expandSubBase d.inBL d.ms d.ms ≤ d.capX :=
       le_trans (expandSubBase_le d.inBL d.ms d.B hbl_all d.ms le_rfl) hcapX_ge
@@ -1312,17 +1312,17 @@ theorem refineExpandMod_meetsO :
   have hcopy : Meets ws prog (idx "copy")
       ((copySpec ws).withCost fun (xs, _) _ => Kcopy * (xs.length + 1)) :=
     (copy_meets (w := ws) (ha "copy" (fun _ => copy) (by simp [arrayMod]))).withCost_mono
-      fun (xs, _) _ => by dsimp only [Kcopy]; omega
+      fun (xs, _) _ => by dsimp only [Kcopy]; wr_omega
   have hmask : Meets ws prog (idx "refSubsetMaskBag")
       ((refSubsetMaskBagSpec ws).withCost fun (bag, _, _) _ => Kmask * (bag.length + 1)) :=
     (refSubsetMaskBag_meets
       (hr "refSubsetMaskBag" (fun _ => refSubsetMaskBag) (by simp [refineMod]))).withCost_mono
-      fun (bag, _, _) _ => by dsimp only [Kmask]; omega
+      fun (bag, _, _) _ => by dsimp only [Kmask]; wr_omega
   have hmem0 := refListMem_meets (ws := ws) (prog := prog)
     (he "refListMem" (fun _ => refListMem) (by simp [refineExpandMod]))
   have hfind0 := refFindSubsetLeaf_meets (Kmem := 40)
     (he "refFindSubsetLeaf" (fun i => refFindSubsetLeaf (i "refListMem")) (by simp [refineExpandMod]))
-    (hmem0.withCost_mono fun (xs, _) _ => by dsimp only; omega)
+    (hmem0.withCost_mono fun (xs, _) _ => by dsimp only; wr_omega)
   have hmd0 := refBuildSubsetMaskDep_meets (ws := ws)
     (hs "refBuildSubsetMaskDep" (fun _ => refBuildSubsetMaskDep) (by simp [refineSubsetMod]))
   have hwn0 := refBuildSubsetWriteNode_meets (Kmask := Kmask)
@@ -1339,8 +1339,8 @@ theorem refineExpandMod_meetsO :
     hbuild0.withCost_mono fun d _ => by
       unfold buildSubCost
       have hpos : 1 ≤ 2 ^ (d.srcBag.length + 1) - 1 := by
-        have := Nat.two_pow_pos d.srcBag.length; rw [Nat.pow_succ]; omega
-      nlinarith
+        have := Nat.two_pow_pos d.srcBag.length; rw [Nat.pow_succ]; wr_omega
+      wr_nlinarith
   have hmap0 := refMapOpt_meets (ws := ws)
     (he "refMapOpt" (fun _ => refMapOpt) (by simp [refineExpandMod]))
   have hwp0 := refExpandWritePair_meets (Kcopy := Kcopy)
@@ -1357,17 +1357,17 @@ theorem refineExpandMod_meetsO :
     (he "refExpandAllSubsets" (fun i => refExpandAllSubsets (i "refExpandOneStep"))
       (by simp [refineExpandMod]))
     hone0
-  refine ⟨hfind0.withCost_mono fun (src, sub, _) _ => by nlinarith,
+  refine ⟨hfind0.withCost_mono fun (src, sub, _) _ => by wr_nlinarith,
           hexp0.withCost_mono fun d _ => by
             have hsz_pos : 1 ≤ 2 ^ (d.B + 1) - 1 := by
-              have := Nat.two_pow_pos d.B; rw [Nat.pow_succ]; omega
-            have hB1_le : d.B + 1 ≤ (2 ^ (d.B + 1) - 1) * (d.B + 1) + 1 := by nlinarith
+              have := Nat.two_pow_pos d.B; rw [Nat.pow_succ]; wr_omega
+            have hB1_le : d.B + 1 ≤ (2 ^ (d.B + 1) - 1) * (d.B + 1) + 1 := by wr_nlinarith
             have hc1 : 2 * (Kcopy * (d.B + 1)) ≤ 2 * Kcopy * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) := by
-              have := Nat.mul_le_mul_left (2 * Kcopy) hB1_le; nlinarith
+              have := Nat.mul_le_mul_left (2 * Kcopy) hB1_le; wr_nlinarith
             have hstep : 2 * (Kcopy * (d.B + 1)) + (Kmask + 240) * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) + 360 ≤
-                (2 * Kcopy + Kmask + 600) * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) := by nlinarith
+                (2 * Kcopy + Kmask + 600) * ((2 ^ (d.B + 1) - 1) * (d.B + 1) + 1) := by wr_nlinarith
             have hmul := Nat.mul_le_mul_left d.ms hstep
-            nlinarith⟩
+            wr_nlinarith⟩
 
 end RefExpandAll
 

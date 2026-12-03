@@ -85,9 +85,9 @@ theorem kpFilter_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       [Assn.list ehP eh, Assn.list hnP hn, Assn.list bP B,
         Assn.list dP (kpSel eh hn nd (B.take j) ++ Y.drop (kpSel eh hn nd (B.take j)).length)]⟩)
     with ⟨e0, h0, t0⟩
-  · have hjB : j < B.length := by omega
+  · have hjB : j < B.length := by wr_omega
     have hmem : B[j] ∈ B.take bl := List.mem_iff_getElem.mpr
-      ⟨j, by simp; omega, by simp⟩
+      ⟨j, by simp; wr_omega, by simp⟩
     obtain ⟨he1, he2⟩ := hin _ hmem
     have hc : (kpSel eh hn nd (B.take j)).length ≤ j :=
       (kpSel_length_le _ _ _ _).trans (by simp)
@@ -102,7 +102,7 @@ theorem kpFilter_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     sep_step
     · have hk : kpIn eh hn nd B[j] := by unfold kpIn; rw [← ht']; exact hcond
       rw [hsucc, ite_eq_left hk]
-      have hcY : (kpSel eh hn nd (B.take j)).length < Y.length := by omega
+      have hcY : (kpSel eh hn nd (B.take j)).length < Y.length := by wr_omega
       sep_step
       rw [kp_set_after hcY]
       sep_step

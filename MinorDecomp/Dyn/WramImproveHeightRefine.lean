@@ -92,8 +92,8 @@ private lemma scr_split_three {pScr z0 refScr cap scrSize : ℕ}
       Assn.block (pScr + z0) refScr *
       Assn.block (pScr + z0 + refScr) (scrSize - z0 - refScr - cap) *
       Assn.block (pScr + scrSize - cap) cap := by
-  have h1 : scrSize - z0 = (refScr + (scrSize - z0 - refScr - cap)) + cap := by omega
-  have h2 : pScr + z0 + (refScr + (scrSize - z0 - refScr - cap)) = pScr + scrSize - cap := by omega
+  have h1 : scrSize - z0 = (refScr + (scrSize - z0 - refScr - cap)) + cap := by wr_omega
+  have h2 : pScr + z0 + (refScr + (scrSize - z0 - refScr - cap)) = pScr + scrSize - cap := by wr_omega
   conv_lhs => rw [h1, Assn.block_add, Assn.block_add]
   rw [h2]
 
@@ -102,8 +102,8 @@ lemma dynImproveScr_split_shrink {pScr z0 shScr scrSize : ℕ}
     Assn.block (pScr + z0) (scrSize - z0) =
       Assn.block (pScr + z0) (shScr - z0) *
       Assn.block (pScr + shScr) (scrSize - shScr) := by
-  have h1 : scrSize - z0 = (shScr - z0) + (scrSize - shScr) := by omega
-  have h2 : pScr + z0 + (shScr - z0) = pScr + shScr := by omega
+  have h1 : scrSize - z0 = (shScr - z0) + (scrSize - shScr) := by wr_omega
+  have h2 : pScr + z0 + (shScr - z0) = pScr + shScr := by wr_omega
   conv_lhs => rw [h1, Assn.block_add]
   rw [h2]
 
@@ -111,7 +111,7 @@ lemma dynImprove_credits_gc {H : Assn} {c_in c_out : ℤ} (hle : c_out ≤ c_in)
     $ c_in * H ≤ ($ c_out * H) * Assn.gc := by
   rw [Assn.credits_sub c_in c_out]
   calc ($ c_out * $ (c_in - c_out)) * H = ($ c_out * H) * $ (c_in - c_out) := by ac_rfl
-    _ ≤ ($ c_out * H) * Assn.gc := Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+    _ ≤ ($ c_out * H) * Assn.gc := Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 lemma dynImprove_ret_credits_gc {H_in H_out : Assn} {c_in c_out : ℤ}
     (hH : H_in = H_out) (hle : c_out ≤ c_in) :
@@ -121,7 +121,7 @@ lemma dynImprove_ret_credits_gc {H_in H_out : Assn} {c_in c_out : ℤ}
   calc ($ c_out * $ (c_in - c_out)) * H_in
       = (H_in * $ c_out) * $ (c_in - c_out) := by ac_rfl
     _ ≤ (H_in * $ c_out) * Assn.gc :=
-        Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+        Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
 
 lemma dynImprove_pure_mul_of_true {P : Prop} {H : Assn} (hP : P) : ⌜P⌝ * H = H := by
   rw [show (⌜P⌝ : Assn) = 1 by simp [hP], one_mul]
@@ -206,12 +206,12 @@ private lemma dynImprove_a_le_outW {ws numColors m M k c N hLim : ℕ} {φ : MSO
     have h1 : a0 ≤ 2 ^ a0 := le_of_lt Nat.lt_two_pow_self
     have h2 : 2 ^ a0 ≤ c ^ a0 := Nat.pow_le_pow_left hc2 a0
     have h3 : c ^ a0 ≤ seqH c a0 1 := by
-      unfold seqH; exact Nat.pow_le_pow_right (by omega) (by omega)
+      unfold seqH; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     exact le_trans (le_trans (le_trans h1 h2) h3) hh1_le
   have hm_pos : 1 ≤ m := by
     have : 0 < m := by simpa using Fintype.card_pos_iff.mpr ⟨D.tree.root⟩
-    omega
-  obtain ⟨m1, hm1⟩ : ∃ m1, m = m1 + 1 := ⟨m - 1, by omega⟩
+    wr_omega
+  obtain ⟨m1, hm1⟩ : ∃ m1, m = m1 + 1 := ⟨m - 1, by wr_omega⟩
   rw [hm1] at hloop ⊢
   dsimp only [hiUnbalLoopModel]
   have hpos : 0 < ([h.root] : List ℕ).length := by simp
@@ -223,10 +223,10 @@ private lemma dynImprove_a_le_outW {ws numColors m M k c N hLim : ℕ} {φ : MSO
   rcases hstep with ⟨_, _, htop_cap, _, _, _, _, _, _, _, _, hlp1, houtW_cap, _, hpush, _, _, _⟩
   simp only [List.length_singleton, Nat.sub_self, List.getD_cons_zero, List.length_nil,
     Nat.zero_add] at htop_cap hlp1 houtW_cap hpush
-  set stepIn0 : HiUnbalStepIn :=
+  wr_set stepIn0 : HiUnbalStepIn :=
     ⟨h.cap, a0, h.cap, h.cap, h.cap, aArr.left, aArr.right, aArr.height, aArr.size,
       hs, ns, ⟨[h.root], [1], []⟩⟩
-  set st1 := hiUnbalStepModel h.cap a0 aArr.left aArr.right aArr.height aArr.size hs ns
+  wr_set st1 := hiUnbalStepModel h.cap a0 aArr.left aArr.right aArr.height aArr.size hs ns
     ⟨[h.root], [1], []⟩
   have hst1_outW : st1.outW.length = aArr.height.getD h.root 0 := by
     dsimp only [st1, hiUnbalStepModel]
@@ -246,7 +246,7 @@ private lemma dynImprove_a_le_outW {ws numColors m M k c N hLim : ℕ} {φ : MSO
         (hiLongestPathModel h.cap aArr.left aArr.right aArr.height
           (aArr.height.getD h.root 0) h.root).2
       change (hiFilterPushModel _ _ _ _ _).length ≤ _ at hfp
-      omega
+      wr_omega
     · simp
   have hst1_stJ : st1.stJ.length ≤ h.cap := by
     dsimp only [st1, hiUnbalStepModel]
@@ -259,13 +259,13 @@ private lemma dynImprove_a_le_outW {ws numColors m M k c N hLim : ℕ} {φ : MSO
         (hiLongestPathModel h.cap aArr.left aArr.right aArr.height
           (aArr.height.getD h.root 0) h.root).2
       change (hiFilterPushModel _ _ _ _ _).length ≤ _ at hfp
-      omega
+      wr_omega
     · simp
-  have hst1_outW_le : st1.outW.length ≤ h.cap := by omega
+  have hst1_outW_le : st1.outW.length ≤ h.cap := by wr_omega
   have hb := hiUnbalLoopModel_bounds (d := stepIn0) m1 st1 hrem hst1_stN hst1_stJ hst1_outW_le
   have hgrow := hb.1
   dsimp only [stepIn0] at hgrow
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refineP : ℕ}
@@ -279,7 +279,7 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
     (hK : 4 * K_ref + overhead + 1900 ≤ K) :
     Meets ws prog f ((dynImproveUnbalRefineSpec ws C C' K overhead).withCost fun d _ =>
       K * (d.unit * tdPotential (leanDynWidth d.k) d.D.toRootedTD)) := by
-  have hK_ref_ok : 4 * K_ref + 2 * 650 + (overhead + 600) ≤ K := by linarith [hK]
+  have hK_ref_ok : 4 * K_ref + 2 * 650 + (overhead + 600) ≤ K := by wr_linarith [hK]
   sep_enter d with hv htw hC2 hscr_eq hws hpScr_ws hm_lt hh_ge
   have hM : 1 ≤ d.M := hv.one_le_M
   have hn_eq : d.hdr.n = d.s.n := hv.params.1
@@ -292,8 +292,8 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
   have hpScr_scr_ws : d.hdr.pScr + d.hdr.scrSize + 256 < 2 ^ ws := hwsB.2.2.2.1
   have hscal_ws : leanHeightStepCLin d.M d.k d.s.n + leanHeightLimitLin d.M d.k d.s.n +
       4 * d.hdr.cap + 64 < 2 ^ ws := hwsB.2.2.2.2.1
-  set z0 := dynScrZeroWords d.hdr
-  set refScr := refRefineScrWords d.M d.k d.s.n with hrefScr_eq
+  wr_set z0 := dynScrZeroWords d.hdr
+  wr_set refScr := refRefineScrWords d.M d.k d.s.n with hrefScr_eq
   have hz0_eq : z0 = 2 * (d.hdr.n + d.hdr.cap) := rfl
   have hz_le : z0 ≤ d.hdr.scrSize := hlay.1
   have href_cap : z0 + refScr + d.hdr.cap ≤ d.hdr.scrSize := hlay.2.2.1
@@ -337,28 +337,28 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
   rw [dynHdr_get_16] at hpLeft; rw [dynHdr_get_17] at hpRight
   rw [dynHdr_get_22] at hpHeight; rw [dynHdr_get_23] at hpSize; rw [dynHdr_get_34] at hscrSize
   subst hn hcap hroot hshrinkT hheightC hpLeft hpRight hpHeight hpSize hscrSize
-  have hz_ws : d.hdr.n + d.hdr.cap < 2 ^ ws := by omega
-  have hpSub1_ws : d.hdr.pScr + (d.hdr.n + d.hdr.cap) < 2 ^ ws := by omega
-  have hpSub_ws : d.hdr.pScr + (d.hdr.n + d.hdr.cap) + (d.hdr.n + d.hdr.cap) < 2 ^ ws := by omega
-  have hpEnd_ws : d.hdr.pScr + d.hdr.scrSize < 2 ^ ws := by omega
+  have hz_ws : d.hdr.n + d.hdr.cap < 2 ^ ws := by wr_omega
+  have hpSub1_ws : d.hdr.pScr + (d.hdr.n + d.hdr.cap) < 2 ^ ws := by wr_omega
+  have hpSub_ws : d.hdr.pScr + (d.hdr.n + d.hdr.cap) + (d.hdr.n + d.hdr.cap) < 2 ^ ws := by wr_omega
+  have hpEnd_ws : d.hdr.pScr + d.hdr.scrSize < 2 ^ ws := by wr_omega
   sep_step -- pSub := pScr + (n + cap) + (n + cap)
   sep_step -- pOutW := pScr + scrSize - cap
-  have hpSub_eq : pSub = d.hdr.pScr + z0 := by omega
-  have hpOutW_eq : pOutW = d.hdr.pScr + d.hdr.scrSize - d.hdr.cap := by omega
+  have hpSub_eq : pSub = d.hdr.pScr + z0 := by wr_omega
+  have hpOutW_eq : pOutW = d.hdr.pScr + d.hdr.scrSize - d.hdr.cap := by wr_omega
   -- Now unpack combinatorial facts and call `unbalP` and `refineP` directly via `SE.call_seq`
   obtain ⟨hv, htw, hC2, hpScr_ws, hm_lt, hh_ge, hscal_ws, hunb_le, hcap_eq, hshT_eq, hhC_eq, hrefScr_eq⟩ :=
     hInit ()
-  set c0 := leanHeightStepCLin d.M d.k d.s.n
-  set N0 := leanShrinkThreshLin d.M d.k d.s.n
-  set hLim0 := leanHeightLimitLin d.M d.k d.s.n
-  set a0 := heightSeqLen c0 N0
-  set Live : ℕ → Prop := fun x => ∃ v : Fin d.m, nid v = x
+  wr_set c0 := leanHeightStepCLin d.M d.k d.s.n
+  wr_set N0 := leanShrinkThreshLin d.M d.k d.s.n
+  wr_set hLim0 := leanHeightLimitLin d.M d.k d.s.n
+  wr_set a0 := heightSeqLen c0 N0
+  wr_set Live : ℕ → Prop := fun x => ∃ v : Fin d.m, nid v = x
   have hc2 : 2 ≤ c0 := le_max_left 2 _
   have hN2 : 2 ≤ N0 := by
-    have := leanShrinkThreshLin_pos d.M d.k d.s.n; unfold N0 leanShrinkThreshLin; omega
+    have := leanShrinkThreshLin_pos d.M d.k d.s.n; unfold N0 leanShrinkThreshLin; wr_omega
   have hcap1 : 1 ≤ d.hdr.cap := by
     have := dynShrinkThreshLin_le_dynCap d.M d.k d.s.n
-    rw [hcap_eq]; unfold N0 at hN2; omega
+    rw [hcap_eq]; unfold N0 at hN2; wr_omega
   have hcorr_canon := dynImprove_unbalLoop_correct hv hm_lt hh_ge hscal_ws
     (dynImproveCanonSeqH_len c0 a0) (dynImproveCanonSeqN_len c0 a0)
     (fun i _ hia => dynImproveCanonSeq_getD c0 a0 i hia)
@@ -368,14 +368,14 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
       (dynImproveCanonSeqH c0 a0) (dynImproveCanonSeqN c0 a0) d.m ⟨[d.hdr.root], [1], []⟩).outW.length :=
     dynImprove_a_le_outW hv hc2 (le_max_left _ _) hh_ge hloop_canon
   have hN_le_cap : N0 ≤ d.hdr.cap := hcap_eq ▸ dynShrinkThreshLin_le_dynCap d.M d.k d.s.n
-  have ha_le_cap : a0 ≤ d.hdr.cap := le_trans (heightSeqLen_le_N hc2 (by omega)) hN_le_cap
+  have ha_le_cap : a0 ≤ d.hdr.cap := le_trans (heightSeqLen_le_N hc2 (by wr_omega)) hN_le_cap
   have hscal_ws' : c0 + hLim0 + 4 * d.hdr.cap + 64 < 2 ^ ws := hscal_ws
   have hseqH2_le' : seqH c0 a0 2 ≤ hLim0 := hseqH2_le
   have hseqN2_lt' : seqN c0 a0 2 < N0 := hseqN2_lt
-  have hseq_ws : seqN c0 a0 2 + seqH c0 a0 2 + a0 + 32 < 2 ^ ws := by omega
-  have hcN_ws : c0 + N0 + 16 < 2 ^ ws := by omega
-  have hcap4_ws : d.hdr.cap + 4 < 2 ^ ws := by omega
-  set unbIn : DynImproveUnbalPrefixIn :=
+  have hseq_ws : seqN c0 a0 2 + seqH c0 a0 2 + a0 + 32 < 2 ^ ws := by wr_omega
+  have hcN_ws : c0 + N0 + 16 < 2 ^ ws := by wr_omega
+  have hcap4_ws : d.hdr.cap + 4 < 2 ^ ws := by wr_omega
+  wr_set unbIn : DynImproveUnbalPrefixIn :=
     ⟨d.hdr.cap, d.hdr.root, c0, N0, d.m, refScr, a.left, a.right, a.height, a.size⟩
   have hW_map_unb : W_fin.map nid = unbIn.canonState.outW.reverse := hW_map
   have hW_len_eq : W_fin.length = unbIn.canonState.outW.length := by
@@ -389,11 +389,11 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
           hs, ns, ⟨[d.hdr.root], [1], []⟩⟩ d.m :=
     fun hs ns hhl hnl heq =>
       (dynImprove_unbalLoop_correct hv hm_lt hh_ge hscal_ws hhl hnl heq).2.2.2.2.1
-  set pOutW0 := d.hdr.pScr + d.hdr.scrSize - d.hdr.cap
+  wr_set pOutW0 := d.hdr.pScr + d.hdr.scrSize - d.hdr.cap
   rw [hpSub_eq, hpOutW_eq, hhC_eq, hshT_eq]
   -- Call `unbalP(...)` directly via `SE.call_seq`
-  set unbCost : ℕ := 130 * a0 + 520 * unbIn.canonState.outW.length + 450
-  set cAfterUnb : ℤ := ((K * (d.unit * tdPotential (leanDynWidth d.k) d.D.toRootedTD) : ℕ) : ℤ) -
+  wr_set unbCost : ℕ := 130 * a0 + 520 * unbIn.canonState.outW.length + 450
+  wr_set cAfterUnb : ℤ := ((K * (d.unit * tdPotential (leanDynWidth d.k) d.D.toRootedTD) : ℕ) : ℤ) -
       76 - (unbCost : ℤ)
   refine SE.call_seq (hUnbal Live) unbIn
       (Hs₁ := [Assn.list b d.hdr.toList, dynImproveCoreRest d.hdr a d.s d.φ,
@@ -444,7 +444,7 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
               unbIn.leftList, unbIn.rightList, unbIn.heightList, unbIn.sizeList,
               hs, ns, ⟨[unbIn.root], [1], []⟩⟩ unbIn.fuel) :=
       ⟨rfl, hc2, hN2, ha2, hcap1, hunb_le, hcN_ws, hseq_ws,
-        by dsimp only [unbIn]; omega, by dsimp only [unbIn]; omega, hcap4_ws, hloop_unb⟩
+        by dsimp only [unbIn]; wr_omega, by dsimp only [unbIn]; wr_omega, hcap4_ws, hloop_unb⟩
     rw [dynImprove_pure_mul_of_true hPre1]
     rw [show unbIn.leftList = a.left from rfl, show unbIn.rightList = a.right from rfl,
       show unbIn.heightList = a.height from rfl, show unbIn.sizeList = a.size from rfl,
@@ -458,8 +458,8 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
     exact le_of_eq (by ac_rfl)
   · -- Call `refineP(b, pOutW, wLen, pScr)` directly via `SE.call_seq`
     simp only [List.set_cons_succ, List.set_cons_zero]
-    set refIn : RefRefineIn := ⟨d.numColors, d.φ, d.s, d.M, d.k, d.m, d.D, W_fin, d.hdr⟩
-    set cRem0 : ℤ := cAfterUnb -
+    wr_set refIn : RefRefineIn := ⟨d.numColors, d.φ, d.s, d.M, d.k, d.m, d.D, W_fin, d.hdr⟩
+    wr_set cRem0 : ℤ := cAfterUnb -
         ↑(argsSize [Expr.reg 7, Expr.reg 8, Expr.reg 9, Expr.reg 10, Expr.reg 3, Expr.reg 4,
           Expr.reg 6, Expr.reg 5, Expr.reg 13, Expr.reg 12] + 2) -
         ((K_ref * refIn.credits : ℕ) : ℤ)
@@ -541,7 +541,7 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
         have hlen_le : unbIn.canonState.outW.length ≤ d.hdr.cap := by
           have h1 := Finset.card_le_univ W_fin.toFinset
           rw [Fintype.card_fin, List.toFinset_card_of_nodup hW_ok.nodup] at h1
-          omega
+          wr_omega
         have h1 : Assn.list pOutW0 (W_fin.map nid₁) ≤ Assn.block pOutW0 unbIn.canonState.outW.length :=
           Assn.list_le_block (by rw [List.length_map, hW_len_eq])
         calc _ ≤ Assn.block pOutW0 unbIn.canonState.outW.length *
@@ -549,12 +549,12 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
               Assn.mul_le_mul_of_le h1 le_rfl
           _ = Assn.block pOutW0 d.hdr.cap := by
               rw [← Assn.block_add, show unbIn.canonState.outW.length + (d.hdr.cap - unbIn.canonState.outW.length) =
-                d.hdr.cap by omega]
+                d.hdr.cap by wr_omega]
       have hW_card_eq : W_fin.toFinset.card = unbIn.canonState.outW.length := by
         rw [List.toFinset_card_of_nodup hW_ok.nodup, hW_len_eq]
       have hW_ne : 1 ≤ W_fin.toFinset.card := by
         have : 0 < W_fin.length := List.length_pos_iff.mpr hW_ok.ne
-        rw [List.toFinset_card_of_nodup hW_ok.nodup]; omega
+        rw [List.toFinset_card_of_nodup hW_ok.nodup]; wr_omega
       have hpot := dynImprove_refine_pot_and_cost
         (Q := (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates)
         (K_ref := K_ref) (K_unb := 650) (overhead := overhead + 600) (K := K)
@@ -571,10 +571,10 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
       have hK_split : K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) =
           K_ref * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) +
           (K - K_ref) * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) := by
-        rw [← Nat.add_mul, Nat.add_sub_cancel' (by linarith [hK])]
+        rw [← Nat.add_mul, Nat.add_sub_cancel' (by wr_linarith [hK])]
       have hunb_cost_le : unbCost ≤ 650 * (W_fin.toFinset.card + 1) + 450 := by
         have haW : a0 ≤ unbIn.canonState.outW.length := ha_le_W
-        dsimp only [unbCost]; linarith [haW, hW_card_eq]
+        dsimp only [unbCost]; wr_linarith [haW, hW_card_eq]
       have hz'_eq : dynScrZeroWords h' = z0 := dynImproveScrZero_of_fixed hfix
       obtain ⟨hpScr'_eq, hscrSz'_eq⟩ := dynImproveFixed_pScr_scrSize hfix
       refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -647,7 +647,7 @@ theorem dynImproveUnbalRefine_meets {ws : ℕ} {prog : Program} {f unbalP refine
           Expr.reg 6, Expr.reg 5, Expr.reg 13, Expr.reg 12] = 10 := rfl
       rw [h4, h5]
       push_cast at h1 h2 h3 ⊢
-      linarith [h1, h2, h3]
+      wr_linarith [h1, h2, h3]
 
 end UnbalRefineStep
 

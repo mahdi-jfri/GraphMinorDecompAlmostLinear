@@ -101,25 +101,25 @@ theorem gfAssembleMatchedHdr_meets {w : ℕ} {p : Program} {f : ℕ}
     r, fOff, cvPos, ctPos, lv, tr⟩
     with hr_n hr_s hr_v hr_t htr_m hlv_pos hf_le hlv_g hlast_lt hbr_tr hwin_w hw1
   sep_words
-  have hlv_idx : fOff < winOut.length := by omega
+  have hlv_idx : fOff < winOut.length := by wr_omega
   have hlv_eq : winOut[fOff]'hlv_idx = lv := by rw [← List.getD_eq_getElem _ 0]; exact hlv_g
-  have hfirst_idx : fOff + 1 < winOut.length := by omega
-  have hlast_idx : fOff + 1 + lv - 1 < winOut.length := by omega
+  have hfirst_idx : fOff + 1 < winOut.length := by wr_omega
+  have hlast_idx : fOff + 1 + lv - 1 < winOut.length := by wr_omega
   have hwin_fit : winFlow + winOut.length ≤ 2 ^ w :=
     (by assumption : winOut ≠ [] → winFlow + winOut.length ≤ 2 ^ w) (by intro h; simp [h] at hlv_idx)
-  have hfit_f1 : fOff + 1 < 2 ^ w := by omega
-  have hfit_wf1 : winFlow + (fOff + 1) < 2 ^ w := by omega
-  have hfit_f2 : fOff + 1 + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; omega
-  have hfit_wf2 : winFlow + (fOff + 1) + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; omega
+  have hfit_f1 : fOff + 1 < 2 ^ w := by wr_omega
+  have hfit_wf1 : winFlow + (fOff + 1) < 2 ^ w := by wr_omega
+  have hfit_f2 : fOff + 1 + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; wr_omega
+  have hfit_wf2 : winFlow + (fOff + 1) + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; wr_omega
   sep_step; sep_step -- cvPos, ctPos
   sep_step; sep_step -- mem[cVOff + r] := cvPos, mem[cTOff + r] := ctPos
   sep_step; sep_step -- lv, vOffF
   sep_step -- mem[namesA + r] := mem[winFlow + vOffF]
   sep_step -- lastV := mem[winFlow + vOffF + lv - 1]
   have hlast_eq : lastV = winOut.getD (fOff + 1 + lv - 1) 0 := by
-    have h1 : lastV = winOut[fOff + winOut[fOff]'hlv_idx + 1 - 1]'(by omega) := by assumption
+    have h1 : lastV = winOut[fOff + winOut[fOff]'hlv_idx + 1 - 1]'(by wr_omega) := by assumption
     rw [h1, List.getD_eq_getElem _ 0 hlast_idx]
-    congr 1; rw [hlv_eq]; omega
+    congr 1; rw [hlv_eq]; wr_omega
   subst hlast_eq
   sep_step -- t := mem[brId + lastV]
   have ht_eq : t = tr := by
@@ -215,24 +215,24 @@ theorem gfAssembleMatchedCopy_meets {w : ℕ} {p : Program} {f copyTwoP : ℕ}
     with hlv_pos hf_le hlv_g hle_g htr_v htr_t hloV_le hhiV_le hloT_le hhiT_le hcv_le hct_le
       hwin_w hcvB_w hctB_w hvO1_w htO1_w hw1
   sep_words
-  have hlv_idx : fOff < winOut.length := by omega
+  have hlv_idx : fOff < winOut.length := by wr_omega
   have hlv_eq : winOut[fOff]'hlv_idx = lv := by rw [← List.getD_eq_getElem _ 0]; exact hlv_g
-  have hle_idx : fOff + 1 + lv < winOut.length := by omega
+  have hle_idx : fOff + 1 + lv < winOut.length := by wr_omega
   have hle_eq : winOut[fOff + 1 + lv]'hle_idx = le0 := by rw [← List.getD_eq_getElem _ 0]; exact hle_g
   have hwin_fit : winFlow + winOut.length ≤ 2 ^ w :=
     (by assumption : winOut ≠ [] → winFlow + winOut.length ≤ 2 ^ w) (by intro h; simp [h] at hlv_idx)
-  have hfit_f1 : fOff + 1 < 2 ^ w := by omega
-  have hfit_wf1 : winFlow + (fOff + 1) < 2 ^ w := by omega
-  have hfit_f2 : fOff + 1 + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; omega
-  have hfit_f3 : fOff + 1 + winOut[fOff]'hlv_idx + 1 < 2 ^ w := by rw [hlv_eq]; omega
-  have hfit_wf2 : winFlow + (fOff + 1) + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; omega
+  have hfit_f1 : fOff + 1 < 2 ^ w := by wr_omega
+  have hfit_wf1 : winFlow + (fOff + 1) < 2 ^ w := by wr_omega
+  have hfit_f2 : fOff + 1 + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; wr_omega
+  have hfit_f3 : fOff + 1 + winOut[fOff]'hlv_idx + 1 < 2 ^ w := by rw [hlv_eq]; wr_omega
+  have hfit_wf2 : winFlow + (fOff + 1) + winOut[fOff]'hlv_idx < 2 ^ w := by rw [hlv_eq]; wr_omega
   sep_step; sep_step -- cvPos, ctPos
   sep_step; sep_step -- lv, vOffF
   sep_step -- le := mem[winFlow + vOffF + lv]
   have hle_r : le = le0 := by
-    have h1 : le = winOut[fOff + winOut[fOff]'hlv_idx + 1]'(by omega) := by assumption
+    have h1 : le = winOut[fOff + winOut[fOff]'hlv_idx + 1]'(by wr_omega) := by assumption
     rw [h1]
-    have hidx : fOff + winOut[fOff]'hlv_idx + 1 = fOff + 1 + lv := by rw [hlv_eq]; omega
+    have hidx : fOff + winOut[fOff]'hlv_idx + 1 = fOff + 1 + lv := by rw [hlv_eq]; wr_omega
     simp only [hidx]; exact hle_eq
   rcases hle_r.symm with rfl
   sep_step -- eOffF := vOffF + lv + 1
@@ -242,7 +242,7 @@ theorem gfAssembleMatchedCopy_meets {w : ℕ} {p : Program} {f copyTwoP : ℕ}
   sep_step from (winOut, fOff + 1 + lv + 1, le0, teOffL, teBufL, tr, cTBufArr, ctPos)
   sep_step -- mem[outMeta] := cvPos
   sep_step -- mem[outMeta + 1] := ctPos
-  have hfit_fend : fOff + 1 + lv + 1 + le0 < 2 ^ w := by omega
+  have hfit_fend : fOff + 1 + lv + 1 + le0 < 2 ^ w := by wr_omega
   sep_step -- fOff := eOffF + le
   sep_step -- return fOff
 

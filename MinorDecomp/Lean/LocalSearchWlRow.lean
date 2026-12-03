@@ -135,7 +135,7 @@ theorem lsWlRow_meets {w : ℕ} {p : Program} {f coreP : ℕ}
   sep_enter ⟨x, s, k₁⟩ with hset hD₀ hlA hlB hlV hlM hlF hk₁ hI1 hhw hw15 hdesc hvM heH hiV heiN
   sep_step
   sep_step
-  set C := lsRowStep x.S x.A x.H x.I.length
+  wr_set C := lsRowStep x.S x.A x.H x.I.length
   -- Registers: [idxP, digP, beta, mA, mB, mV, o, b, e, n, s, k1, h, descP, aPtr, aLen, cP, fP,
   --   found, b1, b2, t]
   sep_while (fun (q : ℕ × ℕ × ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × List ℕ) =>
@@ -158,14 +158,14 @@ theorem lsWlRow_meets {w : ℕ} {p : Program} {f coreP : ℕ}
     have hkey : ((k₁ : ℤ) - (j : ℤ)) * (C : ℤ) = ((k₁ : ℤ) - ((j + 1 : ℕ) : ℤ)) * C + C := by
       push_cast; ring
     have hnn : 0 ≤ ((k₁ : ℤ) - ((j + 1 : ℕ) : ℤ)) * C :=
-      mul_nonneg (by push_cast; omega) (by positivity)
+      mul_nonneg (by push_cast; wr_omega) (by positivity)
     have hCdef : C = lsCoreCost x.S x.A x.H x.I.length + 60 := rfl
     sep_step
     · have hf : found = 0 := by assumption
       sep_step
       sep_step
       sep_step
-      · have hjs : j ≤ s := by omega
+      · have hjs : j ≤ s := by wr_omega
         have hlenD := hinv.lenD
         have hlenA := hinv.lenA
         have hlenB := hinv.lenB
@@ -191,53 +191,53 @@ theorem lsWlRow_meets {w : ℕ} {p : Program} {f coreP : ℕ}
             sep_step
             sep_step
             all_goals first
-              | omega
-              | exact ⟨by omega, hl1, hl2, hl3, hl4, hl5, hl6, Or.inr rfl,
+              | wr_omega
+              | exact ⟨by wr_omega, hl1, hl2, hl3, hl4, hl5, hl6, Or.inr rfl,
                   fun _ => ⟨j, hj, hjs, hb2, hv1 ht⟩, fun h => absurd h (by norm_num)⟩
           · have ht : t_1 ≠ 1 := by assumption
             sep_step
             sep_step
             all_goals first
-              | omega
-              | exact ⟨by omega, hl1, hl2, hl3, hl4, hl5, hl6, hinv.flag,
+              | wr_omega
+              | exact ⟨by wr_omega, hl1, hl2, hl3, hl4, hl5, hl6, hinv.flag,
                   fun h => absurd (hf.symm.trans h) (by norm_num),
                   fun _ b₁ hb₁ b₂ hb₂ hsum => by
                     rcases Nat.lt_succ_iff_lt_or_eq.mp hb₁ with hlt | rfl
                     · exact hinv.miss hf b₁ hlt b₂ hb₂ hsum
-                    · have hb : b₂ = s - b₁ := by omega
+                    · have hb : b₂ = s - b₁ := by wr_omega
                       subst hb
                       exact (hv0 ht).2⟩
-        · have hb2 : x.I.length ≤ s - j := by omega
+        · have hb2 : x.I.length ≤ s - j := by wr_omega
           sep_step
           sep_step
           all_goals first
-            | omega
-            | exact ⟨by omega, hlenD, hlenA, hlenB, hlenV, hlenM, hlenF, hinv.flag,
+            | wr_omega
+            | exact ⟨by wr_omega, hlenD, hlenA, hlenB, hlenV, hlenM, hlenF, hinv.flag,
                 fun h => absurd (hf.symm.trans h) (by norm_num),
                 fun _ b₁ hb₁ b₂ hb₂ hsum => by
                   rcases Nat.lt_succ_iff_lt_or_eq.mp hb₁ with hlt | rfl
                   · exact hinv.miss hf b₁ hlt b₂ hb₂ hsum
-                  · omega⟩
-      · have hjs : s < j := by omega
+                  · wr_omega⟩
+      · have hjs : s < j := by wr_omega
         sep_step
         sep_step
         all_goals first
-          | omega
-          | exact ⟨by omega, hinv.lenD, hinv.lenA, hinv.lenB, hinv.lenV, hinv.lenM, hinv.lenF,
+          | wr_omega
+          | exact ⟨by wr_omega, hinv.lenD, hinv.lenA, hinv.lenB, hinv.lenV, hinv.lenM, hinv.lenF,
               hinv.flag, fun h => absurd (hf.symm.trans h) (by norm_num),
               fun _ b₁ hb₁ b₂ hb₂ hsum => by
                 rcases Nat.lt_succ_iff_lt_or_eq.mp hb₁ with hlt | rfl
                 · exact hinv.miss hf b₁ hlt b₂ hb₂ hsum
-                · omega⟩
+                · wr_omega⟩
     · have hf : found ≠ 0 := by assumption
       have hf1 : found = 1 := hinv.flag.resolve_left hf
       sep_step
       sep_step
       all_goals first
-        | omega
-        | exact ⟨by omega, hinv.lenD, hinv.lenA, hinv.lenB, hinv.lenV, hinv.lenM, hinv.lenF,
+        | wr_omega
+        | exact ⟨by wr_omega, hinv.lenD, hinv.lenA, hinv.lenB, hinv.lenV, hinv.lenM, hinv.lenF,
             hinv.flag, hinv.hit, fun h => absurd h hf⟩
-  · have hj : j = k₁ := by have := hinv.le; omega
+  · have hj : j = k₁ := by have := hinv.le; wr_omega
     subst hj
     have hflag := hinv.flag
     have hhit := hinv.hit
@@ -256,7 +256,7 @@ theorem lsWlRow_meets {w : ℕ} {p : Program} {f coreP : ℕ}
     push_cast
     simp only [sub_zero]
     rw [hCC]
-    omega
+    wr_omega
   · exact ⟨Nat.zero_le _, hD₀, hlA, hlB, hlV, hlM, hlF, Or.inl rfl,
       fun h => absurd h (by norm_num), fun _ b₁ hb => absurd hb (Nat.not_lt_zero _)⟩
 

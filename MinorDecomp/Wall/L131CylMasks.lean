@@ -34,25 +34,25 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
       ((l131MaskRowSpec w).withCost fun x _ => l131MaskRowCost x.S.graph.m)) :
     Meets w p f (l131CylMasksSpec w) := by
   sep_enter x with hpTab hpT0 hpT1 hpT2 hpLab hpPO hpFace hpBase hpEC hpIsN hpC hpOut hbuf
-  set M' := l131PinMap x.R
-  set nC := x.R.cells.length
-  set m := x.S.graph.m
-  set fP := fun k => (x.R.cells.getD k emptyCell).ports
-  set Cs := List.ofFn x.C
-  set encLen := (encodeCycles Cs).length
-  set t0 := mapT0Table M'.toMap
-  set t1 := mapT1Table M'.toMap
-  set t2 := mapT2Table M'.toMap
-  set labTbl := nodeMapLabTable M'
-  set poTbl := offsets nC fP
-  set faceTbl := x.R.cells.map Cell.face
-  set baseTbl := (List.range nC).map (l131PinBase x.R)
-  set ecTbl := edgeToCellPrefix x.R.cells m nC
-  set isNTbl := l131IsNodeTable x.R.map x.S.graph.n
+  wr_set M' := l131PinMap x.R
+  wr_set nC := x.R.cells.length
+  wr_set m := x.S.graph.m
+  wr_set fP := fun k => (x.R.cells.getD k emptyCell).ports
+  wr_set Cs := List.ofFn x.C
+  wr_set encLen := (encodeCycles Cs).length
+  wr_set t0 := mapT0Table M'.toMap
+  wr_set t1 := mapT1Table M'.toMap
+  wr_set t2 := mapT2Table M'.toMap
+  wr_set labTbl := nodeMapLabTable M'
+  wr_set poTbl := offsets nC fP
+  wr_set faceTbl := x.R.cells.map Cell.face
+  wr_set baseTbl := (List.range nC).map (l131PinBase x.R)
+  wr_set ecTbl := edgeToCellPrefix x.R.cells m nC
+  wr_set isNTbl := l131IsNodeTable x.R.map x.S.graph.n
   let tabDesc : List ℕ := [x.pT0, x.pT1, x.pT2, x.pLab, x.pLabC, M'.F,
     x.pPO, x.pPD, x.pFace, x.pBase, x.pEC, x.pIsN]
-  set sFlag := (x.R.cells[x.R.center]'x.hCyl.1).face
-  set space := l131CylMasksSpace x.σ encLen M'.F
+  wr_set sFlag := (x.R.cells[x.R.center]'x.hCyl.1).face
+  wr_set space := l131CylMasksSpace x.σ encLen M'.F
   have hCs_len : Cs.length = x.σ := List.length_ofFn
   have hEnc_ge : 2 * x.σ + 1 ≤ encLen := by
     have h := encodeCycles_length_ge Cs; rwa [hCs_len] at h
@@ -84,12 +84,12 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
   have hRS_pre : x.σ = Cs.length := hCs_len.symm
   sep_step from Cs
   subst encLen_1
-  set pTD := x.buf + x.σ
-  set pPos := pTD + 6
-  set pTrOut := pPos + encLen
-  set pOnC := pTrOut + encLen
-  set pScan := pOnC + M'.F
-  set td := cmTracedDesc x
+  wr_set pTD := x.buf + x.σ
+  wr_set pPos := pTD + 6
+  wr_set pTrOut := pPos + encLen
+  wr_set pOnC := pTrOut + encLen
+  wr_set pScan := pOnC + M'.F
+  wr_set td := cmTracedDesc x
   have hfree6 : Assn.free pTD 6 =
       (pTD + 0 ↦ 0) * (pTD + 1 ↦ 0) * (pTD + 2 ↦ 0) *
       (pTD + 3 ↦ 0) * (pTD + 4 ↦ 0) * (pTD + 5 ↦ 0) := by
@@ -113,9 +113,9 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
   sep_step; subst pScan_1
   sep_step; subst nZero
   sep_step; subst nHdr
-  set starts := (List.range Cs.length).map (l131RingStart Cs)
+  wr_set starts := (List.range Cs.length).map (l131RingStart Cs)
   have hstarts_len : starts.length = x.σ := by simp [starts, hCs_len]
-  set stepC := cmStepCost x
+  wr_set stepC := cmStepCost x
   have hOut_init : Assn.free x.pOut (x.σ * m) =
       Assn.list x.pOut (List.flatten (([] : List (List ℕ)).map fun sd => l131MaskRow x.R m sd)) *
       Assn.free (x.pOut + 0 * m) ((x.σ - 0) * m) := by
@@ -157,7 +157,7 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
     sep_apply hzero_tail
     have htdw_len : td.words.length = 6 := rfl
     sep_apply cm_hdr_merge x.buf x.σ starts td.words hstarts_len
-    set hdr := starts ++ td.words
+    wr_set hdr := starts ++ td.words
     have hhdr_len : hdr.length = x.σ + 6 := by simp [hdr, hstarts_len, htdw_len]
     have hpack_end := cmPack_eq (
       Assn.list x.pTab tabDesc *
@@ -180,9 +180,9 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
        j ≤ x.σ + 6,
        6 * (x.σ + 6 - j) + 12,
        [cmPack _, Assn.list x.buf (List.replicate j 0 ++ hdr.drop j)]⟩)
-    · have hj : j < x.σ + 6 := by omega
-      have h1 := cm_zero_list_step (l := hdr) (j := j) (by omega)
-      have hl1 : (List.replicate j 0 ++ hdr.drop j).length = x.σ + 6 := by simp [hhdr_len]; omega
+    · have hj : j < x.σ + 6 := by wr_omega
+      have h1 := cm_zero_list_step (l := hdr) (j := j) (by wr_omega)
+      have hl1 : (List.replicate j 0 ++ hdr.drop j).length = x.σ + 6 := by simp [hhdr_len]; wr_omega
       sep_step
     · have hhdr_done : List.replicate (x.σ + 6) 0 ++ hdr.drop (x.σ + 6) =
           List.replicate (x.σ + 6) 0 := by simp [hhdr_len]
@@ -190,22 +190,22 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
       sep_apply hpack_end.symm
       have hm1 : Assn.list x.buf (List.replicate (x.σ + 6) 0) * Assn.free pPos encLen =
           Assn.free x.buf (x.σ + 6 + encLen) := by
-        have hp : pPos = x.buf + (x.σ + 6) := by omega
+        have hp : pPos = x.buf + (x.σ + 6) := by wr_omega
         change Assn.free x.buf (x.σ + 6) * Assn.free pPos encLen = _
         rw [hp, ← cm_free_split]
       have hm2 : Assn.free x.buf (x.σ + 6 + encLen) * Assn.free pTrOut encLen =
           Assn.free x.buf (x.σ + 6 + encLen + encLen) := by
-        have hp : pTrOut = x.buf + (x.σ + 6 + encLen) := by omega
+        have hp : pTrOut = x.buf + (x.σ + 6 + encLen) := by wr_omega
         rw [hp, ← cm_free_split]
       have hm3 : Assn.free x.buf (x.σ + 6 + encLen + encLen) * Assn.free pOnC M'.F =
           Assn.free x.buf (x.σ + 6 + encLen + encLen + M'.F) := by
-        have hp : pOnC = x.buf + (x.σ + 6 + encLen + encLen) := by omega
+        have hp : pOnC = x.buf + (x.σ + 6 + encLen + encLen) := by wr_omega
         rw [hp, ← cm_free_split]
       have hm4 : Assn.free x.buf (x.σ + 6 + encLen + encLen + M'.F) * Assn.free pScan (2 * M'.F) =
           Assn.free x.buf space := by
-        have hp : pScan = x.buf + (x.σ + 6 + encLen + encLen + M'.F) := by omega
+        have hp : pScan = x.buf + (x.σ + 6 + encLen + encLen + M'.F) := by wr_omega
         rw [hp, ← cm_free_split]
-        congr 1; omega
+        congr 1; wr_omega
       have hm5 : Assn.free x.buf space * Assn.free (x.buf + space) x.rem =
           Assn.free x.buf (space + x.rem) := (cm_free_split x.buf space x.rem).symm
       sep_apply hm1
@@ -213,7 +213,7 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
       sep_apply hm3
       sep_apply hm4
       sep_apply hm5
-      set sideFn : Fin x.σ → List ℕ := fun k => sides[k.1]'(by omega)
+      wr_set sideFn : Fin x.σ → List ℕ := fun k => sides[k.1]'(by wr_omega)
       have hofFn : (List.ofFn fun k : Fin x.σ => l131MaskRow x.R m (sideFn k)) =
           sides.map (fun sd => l131MaskRow x.R m sd) := by
         rw [← cm_ofFn_getElem sides hsides_len, List.map_ofFn]; rfl
@@ -223,7 +223,7 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
         intro k
         obtain ⟨_, Γ, hΓ, hs⟩ := hsides_ok k.1 k.2
         refine ⟨Γ, hΓ, ?_⟩
-        rwa [List.getD_eq_getElem _ _ (by omega : k.1 < sides.length)] at hs
+        rwa [List.getD_eq_getElem _ _ (by wr_omega : k.1 < sides.length)] at hs
       rw [← hofFn]
       sep_step
   · have h1 := cm_entry_budget (F' := M'.F) (m := m) hEnc_ge
@@ -233,7 +233,7 @@ public theorem l131CylMasks_meets {w : ℕ} {p : Program}
     dsimp only [l131CylMasksCost, l131RingStartsCost, stepC, cmStepCost, M', m, encLen, Cs] at h1z ⊢
     simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]
     push_cast at h1z ⊢
-    omega
+    wr_omega
   · exact ⟨Nat.zero_le _, rfl, fun k hk => (Nat.not_lt_zero k hk).elim⟩
 
 end MinorDecomp.Wall

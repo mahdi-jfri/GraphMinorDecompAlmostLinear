@@ -137,20 +137,20 @@ private lemma lcRunOut_cyl_n_m (idx : Lemma107Idx) :
     idx.cylEnc[partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1]'(by
       have h := (lcRunOut_cyl_part1_graph idx).2.2.1
       have hG := graph_encode_length idx.S.graph
-      omega) = idx.S.graph.n ∧
+      wr_omega) = idx.S.graph.n ∧
     idx.cylEnc[partStart (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) 1 + 1]'(by
       have h := (lcRunOut_cyl_part1_graph idx).2.2.1
       have hG := graph_encode_length idx.S.graph
-      omega) = idx.S.graph.m := by
+      wr_omega) = idx.S.graph.m := by
   obtain ⟨_, _, hS1Le, hSlice⟩ := lcRunOut_cyl_part1_graph idx
   have hG := graph_encode_length idx.S.graph
-  refine ⟨by omega, ?_, ?_⟩
+  refine ⟨by wr_omega, ?_, ?_⟩
   · have h := congrArg (fun l => l.getD 0 0) hSlice
-    rw [List.getD_eq_getElem _ 0 (by rw [List.length_take, List.length_drop]; omega),
+    rw [List.getD_eq_getElem _ 0 (by rw [List.length_take, List.length_drop]; wr_omega),
       List.getElem_take, List.getElem_drop] at h
     simpa [Graph.encode] using h
   · have h := congrArg (fun l => l.getD 1 0) hSlice
-    rw [List.getD_eq_getElem _ 0 (by rw [List.length_take, List.length_drop]; omega),
+    rw [List.getD_eq_getElem _ 0 (by rw [List.length_take, List.length_drop]; wr_omega),
       List.getElem_take, List.getElem_drop] at h
     have h1 : idx.S.graph.encode.getD 1 0 = idx.S.graph.m := by
       have heq : idx.S.graph.encode =
@@ -203,7 +203,7 @@ private lemma lcRunOut_reclaim_tail {hp pAns vEnd rem : ℕ} {out : List ℕ}
       Assn.list pAns out *
       Assn.block (pAns + out.length) (vEnd - (pAns + out.length)) *
       Assn.free vEnd rem * Assn.gc := by
-  have h0 : vEnd - (pAns + out.length) = 0 := by omega
+  have h0 : vEnd - (pAns + out.length) = 0 := by wr_omega
   rw [h0, Assn.block_zero, mul_one]
   have hgc : Assn.free a1 n1 * Assn.free a2 n2 ≤ Assn.gc := by
     calc Assn.free a1 n1 * Assn.free a2 n2
@@ -244,10 +244,10 @@ private lemma lcRunOut_collapse_cyl {hc pCyl vCyl : ℕ} {cyl' : List ℕ}
       Assn.block hc 2 * Assn.block (hc + 2) (pCyl - (hc + 2)) *
       Assn.block pCyl cyl'.length *
       Assn.block (pCyl + cyl'.length) (vCyl - (pCyl + cyl'.length)) := by
-    rw [show vCyl - hc = ((2 + (pCyl - (hc + 2))) + cyl'.length) + (vCyl - (pCyl + cyl'.length)) by omega]
+    rw [show vCyl - hc = ((2 + (pCyl - (hc + 2))) + cyl'.length) + (vCyl - (pCyl + cyl'.length)) by wr_omega]
     simp only [Assn.block_add]
-    have e1 : hc + (2 + (pCyl - (hc + 2))) = pCyl := by omega
-    have e2 : hc + (2 + (pCyl - (hc + 2)) + cyl'.length) = pCyl + cyl'.length := by omega
+    have e1 : hc + (2 + (pCyl - (hc + 2))) = pCyl := by wr_omega
+    have e2 : hc + (2 + (pCyl - (hc + 2)) + cyl'.length) = pCyl + cyl'.length := by wr_omega
     rw [e1, e2]
   rw [htot]
   calc _ = ((hc ↦ pCyl) * (hc + 1 ↦ cyl'.length)) *
@@ -262,7 +262,7 @@ private lemma lcRunOut_collapse_5blocks {p0 p1 p2 p3 p4 n0 n1 n2 n3 n4 : ℕ}
       Assn.block p3 n3 * Assn.block p4 n4 =
       Assn.block p0 (p4 + n4 - p0) := by
   subst h1 h2 h3 h4
-  rw [show p0 + n0 + n1 + n2 + n3 + n4 - p0 = n0 + n1 + n2 + n3 + n4 by omega]
+  rw [show p0 + n0 + n1 + n2 + n3 + n4 - p0 = n0 + n1 + n2 + n3 + n4 by wr_omega]
   simp only [Assn.block_add, ← Nat.add_assoc]
 
 private lemma lcRunOut_in_fits_proj {idx : Lemma107Idx} {ptIn : LcRunInputPtrs} {w : ℕ}
@@ -311,7 +311,7 @@ private lemma lcRunOut_cjs_base_lt (idx : Lemma107Idx) {w : ℕ}
   have hpsL := lcRunOut_cylParts_len idx
   have heL := encParts_length (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P)
   have hce := lcRunOut_cylEnc_len idx
-  omega
+  wr_omega
 
 attribute [local irreducible] letterCrossCropDet letterCrossRectDet letterCrossRefineDet
   letterCrossSphereDet letterCrossHostDet letterCrossOutDet letterCrossDet
@@ -330,11 +330,11 @@ private lemma lcRunOut_rectDesc_facts (idx : Lemma107Idx) (st : LetterCrossStrip
     let cr := letterCrossCropDet idx
     let rc2 := letterCrossRectDet idx cr st
     (lcRunRectDesc idx st ptRect).length = 38 ∧
-    (lcRunRectDesc idx st ptRect)[0]'(by rw [lcRunOut_rectDesc_len]; omega) = ptRect.pZl ∧
-    (lcRunRectDesc idx st ptRect)[2]'(by rw [lcRunOut_rectDesc_len]; omega) = ptRect.pSelAll ∧
-    (lcRunRectDesc idx st ptRect)[22]'(by rw [lcRunOut_rectDesc_len]; omega) = rc2.Zl.length ∧
-    (lcRunRectDesc idx st ptRect)[35]'(by rw [lcRunOut_rectDesc_len]; omega) = rc2.inR.length ∧
-    (lcRunRectDesc idx st ptRect)[37]'(by rw [lcRunOut_rectDesc_len]; omega) = rc2.inL.length ∧
+    (lcRunRectDesc idx st ptRect)[0]'(by rw [lcRunOut_rectDesc_len]; wr_omega) = ptRect.pZl ∧
+    (lcRunRectDesc idx st ptRect)[2]'(by rw [lcRunOut_rectDesc_len]; wr_omega) = ptRect.pSelAll ∧
+    (lcRunRectDesc idx st ptRect)[22]'(by rw [lcRunOut_rectDesc_len]; wr_omega) = rc2.Zl.length ∧
+    (lcRunRectDesc idx st ptRect)[35]'(by rw [lcRunOut_rectDesc_len]; wr_omega) = rc2.inR.length ∧
+    (lcRunRectDesc idx st ptRect)[37]'(by rw [lcRunOut_rectDesc_len]; wr_omega) = rc2.inL.length ∧
     (lcRunRectDesc idx st ptRect).getD 1 0 = ptRect.pZMask ∧
     (lcRunRectDesc idx st ptRect).getD 16 0 = ptRect.pRectVMask ∧
     (lcRunRectDesc idx st ptRect).getD 17 0 = ptRect.pRectEMask ∧
@@ -358,10 +358,10 @@ private lemma lcRunOut_spDesc_facts (idx : Lemma107Idx) (st : LetterCrossStripOu
     let rf := letterCrossRefineDet cr rc2
     let sp := letterCrossSphereDet idx cr rc2 rf
     (lcRunSphereDesc idx st ptSp).length = 75 ∧
-    (lcRunSphereDesc idx st ptSp)[40]'(by rw [lcRunOut_spDesc_len]; omega) = ptSp.pCoreVTop ∧
-    (lcRunSphereDesc idx st ptSp)[41]'(by rw [lcRunOut_spDesc_len]; omega) = ptSp.pCoreETop ∧
-    (lcRunSphereDesc idx st ptSp)[47]'(by rw [lcRunOut_spDesc_len]; omega) = sp.inG1.length ∧
-    (lcRunSphereDesc idx st ptSp)[48]'(by rw [lcRunOut_spDesc_len]; omega) = sp.inG2.length ∧
+    (lcRunSphereDesc idx st ptSp)[40]'(by rw [lcRunOut_spDesc_len]; wr_omega) = ptSp.pCoreVTop ∧
+    (lcRunSphereDesc idx st ptSp)[41]'(by rw [lcRunOut_spDesc_len]; wr_omega) = ptSp.pCoreETop ∧
+    (lcRunSphereDesc idx st ptSp)[47]'(by rw [lcRunOut_spDesc_len]; wr_omega) = sp.inG1.length ∧
+    (lcRunSphereDesc idx st ptSp)[48]'(by rw [lcRunOut_spDesc_len]; wr_omega) = sp.inG2.length ∧
     (lcRunSphereDesc idx st ptSp).getD 2 0 = ptSp.pInG1 ∧
     (lcRunSphereDesc idx st ptSp).getD 3 0 = ptSp.pInG2 ∧
     (lcRunSphereDesc idx st ptSp).getD 17 0 = ptSp.pSphLb ∧
@@ -390,7 +390,7 @@ private lemma lcRunOut_bandEoutMaskDet_len (G : Graph) (a b c : List ℕ) :
 
 private lemma lcRunOut_bandSelDet_len (selAll : List ℕ) (n : ℕ) (h : 4 * n + 4 ≤ selAll.length) :
     (bandSelDet selAll n).length = n := by
-  unfold bandSelDet; simp; omega
+  unfold bandSelDet; simp; wr_omega
 
 /-! ## 3. Main Correctness Theorem (`lcRunOut_meets`) -/
 
@@ -428,23 +428,23 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     hpre hℓ hval hchord hInF hCropF hRectF hSpF hHostF hhpW
   -- Pure facts and local abbreviations
   have hFacts := lcRunOut_facts idx st hℓ hpre hval
-  set G := idx.S.graph
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set hs := letterCrossHostDet cr rc2 rf sp
-  set out := letterCrossOutDet idx cr rc2 sp
-  set sphLen := (lpSphereWords (lcSphRec idx.n sp out.opening)).length
-  set cylSpace := lcRunChildCylSpace idx.n idx.cylEnc.length sphLen idx.n
-  set cylCost := lcRunChildCylCost idx.n idx.cylEnc.length sphLen idx.n
-  set preCyl := lcRunOutPreCylLen out.opening.length G.n G.m idx.n
-  set postCap := lcRunOutPostCylCap cylSpace hs.H.encode.length idx.cylEnc.length
+  wr_set G := idx.S.graph
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set hs := letterCrossHostDet cr rc2 rf sp
+  wr_set out := letterCrossOutDet idx cr rc2 sp
+  wr_set sphLen := (lpSphereWords (lcSphRec idx.n sp out.opening)).length
+  wr_set cylSpace := lcRunChildCylSpace idx.n idx.cylEnc.length sphLen idx.n
+  wr_set cylCost := lcRunChildCylCost idx.n idx.cylEnc.length sphLen idx.n
+  wr_set preCyl := lcRunOutPreCylLen out.opening.length G.n G.m idx.n
+  wr_set postCap := lcRunOutPostCylCap cylSpace hs.H.encode.length idx.cylEnc.length
   -- Space and cost formulas
   have hOutSpaceDef : lcRunOutSpace idx st =
       2 * cylSpace + 2 * hs.H.encode.length + 30 * idx.cylEnc.length + 10 * idx.n + 100 := by
     unfold lcRunOutSpace; rfl
-  have h100W : 100 < 2 ^ w := by omega
+  have h100W : 100 < 2 ^ w := by wr_omega
   have hOutCostDef : lcRunOutCost idx st =
       3 * cylCost + 1000 * hs.H.encode.length + 3000 * idx.cylEnc.length + 1000 * idx.n + 5000 := by
     unfold lcRunOutCost; rfl
@@ -456,7 +456,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
       4 + sp.inG1.length + rc2.inL.length + sp.inG2.length + rc2.inR.length := by
     rw [hOpenEq]
     simp only [List.length_append, List.length_cons, List.length_nil, List.length_reverse]
-    omega
+    wr_omega
   have hOutF := lcRunOut_out_fields idx st hFacts.hD_len (fun f hf => (hFacts.hGamTop_lt f hf).1)
   obtain ⟨hVoutEq, hEoutEq, hCutEq, hJoinEq, hSelEq, hHoleVEq, hHoleEEq, hCyl'Eq⟩ := hOutF
   -- Extract fit bounds from ptIn, ptCrop, ptRect, ptSp, ptHost
@@ -468,13 +468,13 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     lcRunOut_sph_fits_proj hSpF
   have ⟨hHostDescW, hHostEncW⟩ := lcRunOut_host_fits_proj hHostF
   -- Cylinder part 0 and part 1 facts
-  set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
-  set s0 := partStart ps 0
-  set s1 := partStart ps 1
+  wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+  wr_set s0 := partStart ps 0
+  wr_set s1 := partStart ps 1
   have hP0_lt : 1 < idx.cylEnc.length := (lcRunOut_cyl_part0 idx).1
   have hP0_1 : idx.cylEnc[1]'hP0_lt = s0 := (lcRunOut_cyl_part0 idx).2.1
   have hP0_le : s0 + 3 ≤ idx.cylEnc.length := (lcRunOut_cyl_part0 idx).2.2.1
-  have hP0_s0lt : s0 < idx.cylEnc.length := by omega
+  have hP0_s0lt : s0 < idx.cylEnc.length := by wr_omega
   have hP0_s : idx.cylEnc[s0]'hP0_s0lt = idx.s := (lcRunOut_cyl_part0 idx).2.2.2.1
   have hP1_lt : 2 < idx.cylEnc.length := (lcRunOut_cyl_part1_graph idx).1
   have hP1_2 : idx.cylEnc[2]'hP1_lt = s1 := (lcRunOut_cyl_part1_graph idx).2.1
@@ -482,7 +482,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   have hP1_slice : (idx.cylEnc.drop s1).take G.encode.length = G.encode :=
     (lcRunOut_cyl_part1_graph idx).2.2.2
   have hs11Lt : s1 + 1 < idx.cylEnc.length := (lcRunOut_cyl_n_m idx).1
-  have hs1Lt : s1 < idx.cylEnc.length := by omega
+  have hs1Lt : s1 < idx.cylEnc.length := by wr_omega
   have hNM_n : idx.cylEnc[s1]'hs1Lt = G.n := (lcRunOut_cyl_n_m idx).2.1
   have hNM_m : idx.cylEnc[s1 + 1]'hs11Lt = G.m := (lcRunOut_cyl_n_m idx).2.2
   -- Pre-allocation budget bound (needed for Step 1 opLen and Step 2 bump-allocation)
@@ -496,10 +496,10 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   have hPreCapLe' : 2 + out.opening.length + 4 * G.n + 3 * G.m + 3 * idx.n + 7 +
       cylSpace + postCap ≤ lcRunOutSpace idx st := by
     dsimp only [preCyl, lcRunOutPreCylLen] at hPreCapLe
-    omega
+    wr_omega
   have hPreBound : hp + 2 + out.opening.length + 4 * G.n + 3 * G.m + 3 * idx.n + 7 +
       cylSpace + postCap + rem < 2 ^ w := by
-    omega
+    wr_omega
   clear hCropF hRectF hHostF
   -- Descriptor length and entry facts (descriptors are [local irreducible])
   obtain ⟨hCropDescL, hCropD_1, hCropD_2⟩ := lcRunOut_cropDesc_facts idx ptCrop
@@ -522,28 +522,28 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   sep_step; obtain rfl : lenL = rc2.inL.length := hlenL.trans hRectD_37
   sep_step; obtain rfl : lenG1 = sp.inG1.length := hlenG1.trans hSpD_47
   sep_step; obtain rfl : lenG2 = sp.inG2.length := hlenG2.trans hSpD_48
-  sep_step; obtain rfl : opLen = out.opening.length := by omega
+  sep_step; obtain rfl : opLen = out.opening.length := by wr_omega
   clear hs1_1 hnV hmE hlenR hlenL hlenG1 hlenG2 hopLen hNM_n hNM_m hRectD_35 hRectD_37 hSpD_47 hSpD_48
   -- Step 2: bump-allocate 12 pre-cylinder buffers + hpCyl
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  set pOpening := hp + 2
-  set pPorts := pOpening + out.opening.length
-  set pEdgeU := pPorts + G.n
-  set pEdgeV := pEdgeU + G.m
-  set pVout := pEdgeV + G.m
-  set pEout := pVout + G.n
-  set pTopD := pEout + G.m
-  set pTopNode := pTopD + G.n
-  set pCut := pTopNode + G.n
-  set pJoin := pCut + idx.n
-  set pSel := pJoin + idx.n
-  set pAuxDesc := pSel + idx.n
-  set hpCyl := pAuxDesc + 7
+  wr_set pOpening := hp + 2
+  wr_set pPorts := pOpening + out.opening.length
+  wr_set pEdgeU := pPorts + G.n
+  wr_set pEdgeV := pEdgeU + G.m
+  wr_set pVout := pEdgeV + G.m
+  wr_set pEout := pVout + G.n
+  wr_set pTopD := pEout + G.m
+  wr_set pTopNode := pTopD + G.n
+  wr_set pCut := pTopNode + G.n
+  wr_set pJoin := pCut + idx.n
+  wr_set pSel := pJoin + idx.n
+  wr_set pAuxDesc := pSel + idx.n
+  wr_set hpCyl := pAuxDesc + 7
   sep_apply (lcRunOut_split_free_all hp out.opening.length G.n G.m idx.n
     cylSpace postCap rem (lcRunOutSpace idx st) hPreCapLe)
   -- Call 1: lcRunOutOpening
-  set openIn : LcRunOutOpenIn :=
+  wr_set openIn : LcRunOutOpenIn :=
     ⟨G.n, rc2.x1, rc2.xR, rc2.yR, rc2.y1, sp.inG1, rc2.inL, sp.inG2, rc2.inR,
       lcRunRectDesc idx st ptRect, lcRunSphereDesc idx st ptSp⟩
   have hOpenInList : lcRunOutOpeningList openIn = out.opening := hOpenEq.symm
@@ -567,7 +567,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     hInG1W hInG2W hInRW hInLW
   -- Call 2: lcRunOutMasks
   sep_apply (lcRunOutCropTabs_focus idx ptCrop)
-  set masksIn : LcRunOutMasksIn :=
+  wr_set masksIn : LcRunOutMasksIn :=
     ⟨G, idx.cylEnc, s1, lcRunCropDesc idx ptCrop, lcRunRectDesc idx st ptRect,
       cr.vMask_g, markListMask G.n rc2.Zl, rc2.rectVMask, markListMask G.n out.opening,
       cr.eMask_g, rc2.rectEMask⟩
@@ -599,14 +599,14 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     hP1_lt hP1_2 hP1_le hP1_slice hCropDescL hCropD_1 hCropD_2 hCropDescW hCropVW hCropEW
     hRectD_g1 hRectD_g16 hRectD_g17 hZMaskW hRectVW hRectEW
   -- Call 3: lcRunOutTopMasks
-  set topIn : LcRunOutTopIn :=
+  wr_set topIn : LcRunOutTopIn :=
     ⟨idx.n, G.n, lcRunSphereDesc idx st ptSp, sp.D.map Cycle.verts, sp.Γ, nodeMapLabEnc sp.A_sph⟩
   have hDL0 : sp.D.length = 3 * idx.n + 2 := hFacts.hD_len
   have hDL : (sp.D.map Cycle.verts).length = 3 * idx.n + 2 := by rw [List.length_map]; exact hDL0
   have hGL : sp.Γ.length = 3 * idx.n + 2 := hFacts.hGam_len
   have hDTopEq : (sp.D.map Cycle.verts).getD (3 * idx.n + 1) [] =
       (sp.D.getD (3 * idx.n + 1) ⟨[], []⟩).verts :=
-    lcRunOut_dvs_getD_top sp.D (by omega)
+    lcRunOut_dvs_getD_top sp.D (by wr_omega)
   have hDTopLt : ∀ v ∈ (sp.D.map Cycle.verts).getD (3 * idx.n + 1) [], v < G.n := by
     rw [hDTopEq]; exact hFacts.hDTop_lt
   have hSphLbL : (nodeMapLabEnc sp.A_sph).length = sp.A_sph.F := nodeMapLabEnc_length sp.A_sph
@@ -615,9 +615,9 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     intro f hf
     obtain ⟨hfF, hvLt⟩ := hFacts.hGamTop_lt f hf
     have hfF' : f < sp.A_sph.F := hfF
-    refine ⟨by omega, ?_⟩
+    refine ⟨by wr_omega, ?_⟩
     have hget : (nodeMapLabEnc sp.A_sph).getD f 0 = sp.A_sph.labN f := by
-      rw [List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)]
       simpa [NodeMap.labN, hfF'] using nodeMapLabEnc_getElem sp.A_sph ⟨f, hfF'⟩
     rw [hget]; exact hvLt
   have hTopSphLbW : ptSp.pSphLb + topIn.sphLb.length < 2 ^ w := by
@@ -634,12 +634,12 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   -- Call 4: lcRunOutCutJoinSel
   sep_step; obtain rfl : pSelAll = ptRect.pSelAll := hpSelAll.trans hRectD_2
   clear hpSelAll hRectD_2
-  set rays := List.ofFn fun k : Fin idx.n => idx.P (idx.gap k)
-  set rayStarts := List.ofFn fun k : Fin idx.n => partStart ps (9 + 2 * idx.s + (idx.gap k).1)
-  set topDMask := markListMask G.n ((sp.D.map Cycle.verts).getD (3 * idx.n + 1) [])
-  set topNodeMask := markListMask G.n
+  wr_set rays := List.ofFn fun k : Fin idx.n => idx.P (idx.gap k)
+  wr_set rayStarts := List.ofFn fun k : Fin idx.n => partStart ps (9 + 2 * idx.s + (idx.gap k).1)
+  wr_set topDMask := markListMask G.n ((sp.D.map Cycle.verts).getD (3 * idx.n + 1) [])
+  wr_set topNodeMask := markListMask G.n
     ((sp.Γ.getD (3 * idx.n + 1) []).map fun f => (nodeMapLabEnc sp.A_sph).getD f 0 - 1)
-  set cjsIn : LcRunOutCJSIn :=
+  wr_set cjsIn : LcRunOutCJSIn :=
     ⟨idx.n, idx.s, s0, idx.cylEnc, idx.gapEnc, rays, rayStarts, rc2.selAll,
       markListMask G.n out.opening, topDMask, topNodeMask,
       pOpening, out.opening.length, pVout, pEout⟩
@@ -649,7 +649,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   have hRayStartsL : rayStarts.length = idx.n := by simp [rayStarts]
   have hTopDML : topDMask.length = G.n := lcRunOut_markListMask_len _ _
   have hTopNML : topNodeMask.length = G.n := lcRunOut_markListMask_len _ _
-  have hCJSBaseW : 9 + 2 * idx.s < 2 ^ w := lcRunOut_cjs_base_lt idx (by omega)
+  have hCJSBaseW : 9 + 2 * idx.s < 2 ^ w := lcRunOut_cjs_base_lt idx (by wr_omega)
   have hCJSRaysSpec : ∀ k, k < idx.n →
       let rIdx := idx.gapEnc.getD k 0
       let pid := 9 + 2 * idx.s + rIdx
@@ -674,32 +674,32 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     rw [hrIdx, hsR, hP]
     obtain ⟨h1, h2, h3, h4, h5, h6⟩ := lcRunOut_cyl_rayVerts idx (idx.gap ⟨k, hk⟩).2
     simp only [Fin.eta] at h4 h5 h6
-    refine ⟨h1, ?_, ?_, by dsimp only [ps] at *; omega, h6, fun v hv => ?_⟩
-    · rw [List.getD_eq_getElem _ 0 (by omega)]; exact h2
-    · rw [List.getD_eq_getElem _ 0 (by omega), ← h4]; exact h3
-    · have hlt : v < G.n := hFacts.hRay_lt ⟨k, hk⟩ v hv; omega
+    refine ⟨h1, ?_, ?_, by dsimp only [ps] at *; wr_omega, h6, fun v hv => ?_⟩
+    · rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact h2
+    · rw [List.getD_eq_getElem _ 0 (by wr_omega), ← h4]; exact h3
+    · have hlt : v < G.n := hFacts.hRay_lt ⟨k, hk⟩ v hv; wr_omega
   have hCylS0GetD : idx.cylEnc.getD 1 0 = s0 := by
     rw [List.getD_eq_getElem _ 0 hP0_lt]; exact hP0_1
   have hCylScylGetD : idx.cylEnc.getD s0 0 = idx.s := by
     rw [List.getD_eq_getElem _ 0 hP0_s0lt]; exact hP0_s
-  have hCJSPortsW : pPorts + cjsIn.portsMask.length < 2 ^ w := by dsimp only [cjsIn]; omega
-  have hCJSTopDW : pTopD + cjsIn.topDMask.length < 2 ^ w := by dsimp only [cjsIn]; omega
-  have hCJSTopNodeW : pTopNode + cjsIn.topNodeMask.length < 2 ^ w := by dsimp only [cjsIn]; omega
+  have hCJSPortsW : pPorts + cjsIn.portsMask.length < 2 ^ w := by dsimp only [cjsIn]; wr_omega
+  have hCJSTopDW : pTopD + cjsIn.topDMask.length < 2 ^ w := by dsimp only [cjsIn]; wr_omega
+  have hCJSTopNodeW : pTopNode + cjsIn.topNodeMask.length < 2 ^ w := by dsimp only [cjsIn]; wr_omega
   sep_step from cjsIn
   clear hCJSPortsW hCJSTopDW hCJSTopNodeW hSelAllL hGapEncL hRaysL hRayStartsL hCJSBaseW
     hCJSRaysSpec hCylS0GetD hCylScylGetD hP0_lt hP0_1 hP0_le hP0_s0lt hP0_s hSelAllW hGapW hCylW
   -- Recombine sphere tabs and input tabs + aux tabs for Call 5 (letterChildCylCross)
-  set ptAux : LcRunOutAuxPtrs :=
+  wr_set ptAux : LcRunOutAuxPtrs :=
     ⟨pAuxDesc, pOpening, pVout, pEout, pCut, pJoin, pSel⟩
   have hAuxFits : ptAux.Fits idx st w :=
     lcRunOut_aux_fits_mk
-      (by dsimp only [ptAux]; omega)
-      (by change pOpening + out.opening.length < 2 ^ w; omega)
-      (by change pVout + G.n < 2 ^ w; omega)
-      (by change pEout + G.m < 2 ^ w; omega)
-      (by dsimp only [ptAux]; omega)
-      (by dsimp only [ptAux]; omega)
-      (by dsimp only [ptAux]; omega)
+      (by dsimp only [ptAux]; wr_omega)
+      (by change pOpening + out.opening.length < 2 ^ w; wr_omega)
+      (by change pVout + G.n < 2 ^ w; wr_omega)
+      (by change pEout + G.m < 2 ^ w; wr_omega)
+      (by dsimp only [ptAux]; wr_omega)
+      (by dsimp only [ptAux]; wr_omega)
+      (by dsimp only [ptAux]; wr_omega)
   sep_apply (lcRunOut_inputTabs_eq idx ptIn).symm
   sep_apply (lcRunOutSphTabs_focus idx st ptSp).symm
   sep_apply (show Assn.list pAuxDesc [pOpening, pVout, pEout, pCut, pJoin, pSel, out.opening.length] *
@@ -719,7 +719,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
       lcRunChildCylSpace idx.n idx.cylEnc.length
         (lpSphereWords (lcSphRec idx.n sp out.opening)).length idx.n +
       (postCap + rem) < 2 ^ w := by
-    change hpCyl + cylSpace + (postCap + rem) < 2 ^ w; omega
+    change hpCyl + cylSpace + (postCap + rem) < 2 ^ w; wr_omega
   sep_step from (idx, st, ptIn, ptSp, ptAux, postCap + rem)
   clear hChildHpW
   have hCylP1 : hpCyl + 2 ≤ pCyl := by assumption
@@ -740,14 +740,14 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   have hVoutML : out.voutMask.length = G.n := by rw [hVoutEq]; exact lcRunOut_bandVoutMaskDet_len ..
   have hEoutML : out.eoutMask.length = G.m := by rw [hEoutEq]; exact lcRunOut_bandEoutMaskDet_len ..
   have hZlLenLe : rc2.Zl.length ≤ G.n := hFacts.hZl_len
-  set emitIn : LcRunOutEmitIn :=
+  wr_set emitIn : LcRunOutEmitIn :=
     ⟨G.n, G.m, sp.coreVTop, out.voutMask, sp.coreETop, out.eoutMask, rc2.Zl,
       hs.H, hs.holeIdx, (letterCrossDet idx st).cyl', ptHost.pHostEnc, pCyl⟩
   have hEmitOutEq : lcRunOutEmitOut emitIn = (letterCrossDet idx st).answerWords := by
     have hAw := lcRunOut_answerWords_eq idx st
     dsimp only [lcRunOutEmitOut, lcRunOutEmitB, lcRunOutEmitVh, lcRunOutEmitEh, emitIn]
     rw [← hHoleVEq, ← hHoleEEq, hCyl'Eq, hAw]
-  have hCyl'LenLe : (letterCrossDet idx st).cyl'.length ≤ cylSpace := by omega
+  have hCyl'LenLe : (letterCrossDet idx st).cyl'.length ≤ cylSpace := by wr_omega
   have hEmitSpLe : lcRunOutEmitSpace emitIn ≤ postCap := by
     have hVhLe : (lcRunOutEmitVh emitIn).length ≤ G.n := lcRunOut_ascCompact_len_le G.n _
     have hEhLe : (lcRunOutEmitEh emitIn).length ≤ G.m := lcRunOut_ascCompact_len_le G.m _
@@ -761,8 +761,8 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     dsimp only [lcRunOutEmitSpace, lcRunOutEmitPreLen, lcRunOutEmitOut, emitIn] at hOutL ⊢
     rw [hOutL]
     exact hsp.1
-  have hEmitSpW : vCyl + lcRunOutEmitSpace emitIn < 2 ^ w := by omega
-  have hCylEncW : pCyl + (letterCrossDet idx st).cyl'.length < 2 ^ w := by omega
+  have hEmitSpW : vCyl + lcRunOutEmitSpace emitIn < 2 ^ w := by wr_omega
+  have hCylEncW : pCyl + (letterCrossDet idx st).cyl'.length < 2 ^ w := by wr_omega
   sep_apply (lcRunOut_hostTabs_eq idx st ptHost)
   sep_apply (lcRunOut_split_free_post vCyl (lcRunOutEmitSpace emitIn) postCap rem hEmitSpLe)
   sep_step from emitIn
@@ -791,7 +791,7 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     (p0 := pOpening) (p1 := pVout) (p2 := pCut) (p3 := hpCyl) (p4 := vCyl)
     (n0 := out.opening.length + G.n + G.m + G.m) (n1 := G.n + G.m + G.n + G.n)
     (n2 := idx.n + idx.n + idx.n + 7) (n3 := vCyl - hpCyl) (n4 := lcRunOutEmitPreLen emitIn)
-    (by omega) (by omega) (by omega) (by omega))
+    (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega))
   sep_apply (show Assn.list (vCyl + lcRunOutEmitPreLen emitIn) (lcRunOutEmitOut emitIn) =
       Assn.list (vCyl + lcRunOutEmitPreLen emitIn) (letterCrossDet idx st).answerWords by
     rw [hEmitOutEq])
@@ -800,17 +800,17 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
     rw [hEmitOutEq])
   sep_apply (show Assn.free (vCyl + lcRunOutEmitSpace emitIn) rem =
       Assn.free vEnd rem by
-    congr 1; dsimp only [lcRunOutEmitSpace]; omega)
+    congr 1; dsimp only [lcRunOutEmitSpace]; wr_omega)
   sep_apply (lcRunOut_reclaim_tail (hp := hp) (pAns := vCyl + lcRunOutEmitPreLen emitIn)
     (vEnd := vEnd) (rem := rem) (out := (letterCrossDet idx st).answerWords)
-    (by rw [← hEmitOutEq]; omega))
+    (by rw [← hEmitOutEq]; wr_omega))
   -- Total cost bound
   have hRaysSumLe : lcRunOutRaysSum rays ≤ idx.cylEnc.length := by
     have hsum := lcRunOut_gapRays_sum_le idx hFacts.hGap_mono
     have heq : lcRunOutRaysSum rays =
         ((List.finRange idx.n).map fun k => (idx.P (idx.gap k)).verts.length).sum := by
       simp [lcRunOutRaysSum, rays, List.ofFn_eq_map]; rfl
-    omega
+    wr_omega
   have hOpLenLe : out.opening.length ≤ G.n := hFacts.hOp_len
   have hGnLe : G.n ≤ idx.cylEnc.length := hFacts.hGn_le
   have hGmLe : G.m ≤ idx.cylEnc.length := hFacts.hGm_le
@@ -825,11 +825,11 @@ public theorem lcRunOut_meets {w : ℕ} {p : Program}
   sep_run
   · rw [hOutCostDef, hChildCostEq, hOpenInList]
     dsimp only [openIn, masksIn, topIn, cjsIn, emitIn]
-    omega
+    wr_omega
   · dsimp only [lcRunOutEmitSpace] at hEmitSpLe
-    omega
+    wr_omega
   · rw [← hEmitOutEq]
-    omega
+    wr_omega
 
 /-! ## 4. Module Verification (`lcRunOutMod_meets`) -/
 
@@ -909,7 +909,7 @@ theorem lcRunOutMod_meets (w : ℕ) (p : Program) (idx idxBase : String → ℕ)
     exfalso
     unfold lcRunOutSpace at hhpW
     dsimp only at hhpW
-    omega
+    wr_omega
 
 end
 

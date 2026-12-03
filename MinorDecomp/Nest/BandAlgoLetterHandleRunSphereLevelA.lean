@@ -105,14 +105,14 @@ public lemma lhRun_lastIdxInMaskAux_lt (mask : List ℕ) (vs : List ℕ) (idx be
   | nil => simpa [lastIdxInMaskAux] using hbest
   | cons v rest ih =>
     simp only [lastIdxInMaskAux, List.length_cons] at hbest ⊢
-    have h1 : idx + 1 + rest.length = idx + (rest.length + 1) := by omega
+    have h1 : idx + 1 + rest.length = idx + (rest.length + 1) := by wr_omega
     rw [← h1]
     apply ih
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 public lemma lhRun_lastIdxInMask_lt (mask vs : List ℕ) (hpos : 0 < vs.length) :
     lastIdxInMask mask vs < vs.length := by
-  simpa [lastIdxInMask] using lhRun_lastIdxInMaskAux_lt mask vs 0 0 (by omega)
+  simpa [lastIdxInMask] using lhRun_lastIdxInMaskAux_lt mask vs 0 0 (by wr_omega)
 
 private lemma lhRun_lcSetFold_getD (xs : List ℕ) (val : ℕ) :
     ∀ (acc : List ℕ) (u : ℕ), u < acc.length →
@@ -124,7 +124,7 @@ private lemma lhRun_lcSetFold_getD (xs : List ℕ) (val : ℕ) :
     change (lcSetFold rest val (if v < acc.length then acc.set v val else acc)).getD u 0 = _
     have hlen : (if v < acc.length then acc.set v val else acc).length = acc.length := by
       split_ifs <;> simp
-    rw [ih _ u (by omega)]
+    rw [ih _ u (by wr_omega)]
     by_cases hmem : u ∈ rest
     · simp [hmem]
     · simp only [hmem, ↓reduceIte, List.mem_cons, or_false]
@@ -156,10 +156,10 @@ private lemma lhRun_lcSetFold_zero_clear (vs : List ℕ) (N : ℕ) :
   intro u hu1 hu2
   have huN : u < N := by simpa using hu2
   rw [List.getElem_replicate, ← List.getD_eq_getElem _ _ hu1,
-    lhRun_lcSetFold_getD vs 0 (markListMask N vs) u (by omega)]
+    lhRun_lcSetFold_getD vs 0 (markListMask N vs) u (by wr_omega)]
   split_ifs with hm
   · rfl
-  · rw [List.getD_eq_getElem _ _ (by omega)]
+  · rw [List.getD_eq_getElem _ _ (by wr_omega)]
     simp [markListMask, hm]
 
 set_option maxHeartbeats 600000 in
@@ -178,7 +178,7 @@ public theorem lhRunSphContacts_meets {w : ℕ} {p : Program} {fn setSliceP last
   change radVs.length = 8 at hR8
   change radVPtrs.length = 8 at hRP8
   dsimp only [lhRunSphContactsCost] at *
-  set mask := markListMask N ciVerts
+  wr_set mask := markListMask N ciVerts
   have hMaskLen : mask.length = N := by simp [mask, markListMask]
   sep_step from (ciVerts, 0, ciVerts.length, List.replicate N 0, 1)
   have hDropTake : (ciVerts.drop 0).take ciVerts.length = ciVerts := by simp
@@ -202,57 +202,57 @@ public theorem lhRunSphContacts_meets {w : ℕ} {p : Program} {fn setSliceP last
       lhRunListArrAssn radVPtrs radVs,
       Assn.list pOutIdx (prefI j), Assn.list pOutVert (prefV j)]⟩)
     with ⟨pV0, lV0, k0, u0⟩
-  · have hj : j < 8 := by omega
-    have hSplit := lhRunListArrAssn_split radVPtrs radVs (i := j) (by omega) (by omega)
+  · have hj : j < 8 := by wr_omega
+    have hSplit := lhRunListArrAssn_split radVPtrs radVs (i := j) (by wr_omega) (by wr_omega)
     sep_apply hSplit
     sep_step; sep_step
     subst_vars
-    have hpVeq : radVPtrs[j]'(by omega) = radVPtrs.getD j 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hVseq : radVs[j]'(by omega) = radVs.getD j [] :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hRadLtJ : ∀ v ∈ radVs[j]'(by omega), v < mask.length := fun v hv => by
+    have hpVeq : radVPtrs[j]'(by wr_omega) = radVPtrs.getD j 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hVseq : radVs[j]'(by wr_omega) = radVs.getD j [] :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hRadLtJ : ∀ v ∈ radVs[j]'(by wr_omega), v < mask.length := fun v hv => by
       rw [hMaskLen]; exact hRadLt j hj v (by rw [← hVseq]; exact hv)
-    have hRadFitJ : radVPtrs[j]'(by omega) + (radVs[j]'(by omega)).length < 2 ^ w := by
+    have hRadFitJ : radVPtrs[j]'(by wr_omega) + (radVs[j]'(by wr_omega)).length < 2 ^ w := by
       rw [hpVeq, hVseq]; exact hRadFit j hj
-    sep_step from (mask, radVs[j]'(by omega))
+    sep_step from (mask, radVs[j]'(by wr_omega))
     subst hk
-    have hkLt : lastIdxInMask mask (radVs[j]'(by omega)) < (radVs[j]'(by omega)).length :=
+    have hkLt : lastIdxInMask mask (radVs[j]'(by wr_omega)) < (radVs[j]'(by wr_omega)).length :=
       lhRun_lastIdxInMask_lt mask _ (by rw [hVseq]; exact hRPos j hj)
-    have hPIlen : (prefI j).length = 8 := by simp [prefI, idxs, hR8]; omega
-    have hPVlen : (prefV j).length = 8 := by simp [prefV, verts, hR8]; omega
+    have hPIlen : (prefI j).length = 8 := by simp [prefI, idxs, hR8]; wr_omega
+    have hPVlen : (prefV j).length = 8 := by simp [prefV, verts, hR8]; wr_omega
     sep_step
     sep_apply hSplit.symm
-    have hSetI : (prefI j).set j (lastIdxInMask mask (radVs[j]'(by omega))) = prefI (j + 1) := by
+    have hSetI : (prefI j).set j (lastIdxInMask mask (radVs[j]'(by wr_omega))) = prefI (j + 1) := by
       dsimp only [prefI]
-      have hsub : 8 - j = 1 + (8 - (j + 1)) := by omega
-      have htlen : (idxs.take j).length = j := by simp [idxs, hR8]; omega
+      have hsub : 8 - j = 1 + (8 - (j + 1)) := by wr_omega
+      have htlen : (idxs.take j).length = j := by simp [idxs, hR8]; wr_omega
       rw [hsub, List.replicate_add, List.replicate_one, List.set_append]
       simp only [htlen, lt_self_iff_false, ↓reduceIte, Nat.sub_self, List.cons_append,
         List.nil_append, List.set_cons_zero]
-      rw [List.take_succ_eq_append_getElem (by simp [idxs, hR8]; omega)]
+      rw [List.take_succ_eq_append_getElem (by simp [idxs, hR8]; wr_omega)]
       simp [idxs, List.append_assoc]
     have hSetV : (prefV j).set j
-        ((radVs[j]'(by omega))[lastIdxInMask mask (radVs[j]'(by omega))]'hkLt) =
+        ((radVs[j]'(by wr_omega))[lastIdxInMask mask (radVs[j]'(by wr_omega))]'hkLt) =
         prefV (j + 1) := by
       dsimp only [prefV]
-      have hsub : 8 - j = 1 + (8 - (j + 1)) := by omega
-      have htlen : (verts.take j).length = j := by simp [verts, hR8]; omega
+      have hsub : 8 - j = 1 + (8 - (j + 1)) := by wr_omega
+      have htlen : (verts.take j).length = j := by simp [verts, hR8]; wr_omega
       rw [hsub, List.replicate_add, List.replicate_one, List.set_append]
       simp only [htlen, lt_self_iff_false, ↓reduceIte, Nat.sub_self, List.cons_append,
         List.nil_append, List.set_cons_zero]
-      rw [List.take_succ_eq_append_getElem (by simp [verts, hR8]; omega)]
+      rw [List.take_succ_eq_append_getElem (by simp [verts, hR8]; wr_omega)]
       simp only [verts, List.getElem_map, List.getD_eq_getElem _ _ hkLt, List.append_assoc,
         List.singleton_append]
     have hDropStep : (radVs.drop j).flatten.length =
-        (radVs[j]'(by omega)).length + (radVs.drop (j + 1)).flatten.length := by
-      rw [List.drop_eq_getElem_cons (by omega), List.flatten_cons, List.length_append]
+        (radVs[j]'(by wr_omega)).length + (radVs.drop (j + 1)).flatten.length := by
+      rw [List.drop_eq_getElem_cons (by wr_omega), List.flatten_cons, List.length_append]
     sep_step
     sep_apply (show Assn.list pOutIdx _ = Assn.list pOutIdx (prefI (j + 1)) from
       congrArg (Assn.list pOutIdx) hSetI)
     subst hu
     sep_step
-    dsimp only [remCost, cropLastInMaskCost]; rw [hDropStep]; omega
+    dsimp only [remCost, cropLastInMaskCost]; rw [hDropStep]; wr_omega
   · sep_step from (ciVerts, 0, ciVerts.length, mask, 0)
     have hClear : lcSetFold ((ciVerts.drop 0).take ciVerts.length) 0 mask = List.replicate N 0 := by
       rw [hDropTake]; exact lhRun_lcSetFold_zero_clear ciVerts N
@@ -262,7 +262,7 @@ public theorem lhRunSphContacts_meets {w : ℕ} {p : Program} {fn setSliceP last
     sep_apply (show Assn.list pOutIdx (prefI 8) = Assn.list pOutIdx idxs by rw [hPI8])
     sep_apply (show Assn.list pOutVert (prefV 8) = Assn.list pOutVert verts by rw [hPV8])
     sep_step
-    dsimp only [remCost]; omega
-  · dsimp only [remCost]; simp only [List.drop_zero]; omega
+    dsimp only [remCost]; wr_omega
+  · dsimp only [remCost]; simp only [List.drop_zero]; wr_omega
 
 end MinorDecomp

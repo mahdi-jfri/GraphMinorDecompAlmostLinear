@@ -142,7 +142,7 @@ theorem eSup_eq_of_priv_end {eid : ℕ} (heid : eid < CG.J.m) {i : Fin c} {w : �
   by_cases h0 : CG.eSup eid = 0
   · exfalso
     have hc := CG.eSup_ctx eid heid h0
-    rcases hinc with h1 | h2 <;> omega
+    rcases hinc with h1 | h2 <;> wr_omega
   · obtain ⟨hj, hsup_eq, w₁, hw₁, w₂, hw₂, he1, he2, _⟩ := CG.eSup_piece eid heid h0
     let j : Fin c := ⟨CG.eSup eid - 1, hj⟩
     have hij : j = i := by
@@ -154,7 +154,7 @@ theorem eSup_eq_of_priv_end {eid : ℕ} (heid : eid < CG.J.m) {i : Fin c} {w : �
           have := CG.repEmb_port j w₁ hlt
           have hplt := CG.ports_lt j ((CG.ports j).getD w₁ 0)
             (by rw [List.getD_eq_getElem _ _ hlt]; exact List.getElem_mem hlt)
-          omega
+          wr_omega
         exact CG.repEmb_priv_disj j i hne w₁ hw₁ hw₁_priv w hw hpriv heq
       · have heq : CG.repEmb j w₂ = CG.repEmb i w := he2.trans h2
         have hw₂_priv : (CG.ports j).length ≤ w₂ := by
@@ -162,10 +162,10 @@ theorem eSup_eq_of_priv_end {eid : ℕ} (heid : eid < CG.J.m) {i : Fin c} {w : �
           have := CG.repEmb_port j w₂ hlt
           have hplt := CG.ports_lt j ((CG.ports j).getD w₂ 0)
             (by rw [List.getD_eq_getElem _ _ hlt]; exact List.getElem_mem hlt)
-          omega
+          wr_omega
         exact CG.repEmb_priv_disj j i hne w₂ hw₂ hw₂_priv w hw hpriv heq
     have hval : CG.eSup eid - 1 = i.1 := congrArg Fin.val hij
-    omega
+    wr_omega
 
 /-- In `J`, `repEmb i w` lies in the context `[0, uList.length)` iff `w` is a terminal
 (`w < (ports i).length`). -/
@@ -173,7 +173,7 @@ theorem repEmb_lt_uList_iff {i : Fin c} {w : ℕ} (hw : w < (CG.repPiece i).n) :
     CG.repEmb i w < uList.length ↔ w < (CG.ports i).length := by
   constructor
   · intro hlt; by_contra hge; push Not at hge
-    have := CG.repEmb_priv i w hw hge; omega
+    have := CG.repEmb_priv i w hw hge; wr_omega
   · intro hlt
     rw [CG.repEmb_port i w hlt]
     exact CG.ports_lt i _ (by rw [List.getD_eq_getElem _ _ hlt]; exact List.getElem_mem hlt)
@@ -196,8 +196,8 @@ def localBranchAdj (W_J : RowWitness) (i : Fin c) (u : ℕ) : SimpleGraph ℕ wh
 theorem localBranchAdj_le_repPiece (W_J : RowWitness) (i : Fin c) (u : ℕ) :
     CG.localBranchAdj W_J i u ≤ (CG.repPiece i).adj := by
   intro w₁ w₂ ⟨_, hw₁, hw₂, eid, _, hm, hsup, hj⟩
-  obtain ⟨hj_lt, _, a₁, ha₁, a₂, ha₂, he1, he2, hadj⟩ := CG.eSup_piece eid hm (by omega)
-  have hfi : (⟨CG.eSup eid - 1, hj_lt⟩ : Fin c) = i := Fin.ext (show CG.eSup eid - 1 = i.1 by omega)
+  obtain ⟨hj_lt, _, a₁, ha₁, a₂, ha₂, he1, he2, hadj⟩ := CG.eSup_piece eid hm (by wr_omega)
+  have hfi : (⟨CG.eSup eid - 1, hj_lt⟩ : Fin c) = i := Fin.ext (show CG.eSup eid - 1 = i.1 by wr_omega)
   subst hfi
   rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
   · have hw1_eq := CG.repEmb_inj _ ha₁ hw₁ (he1.trans h1)
@@ -272,8 +272,8 @@ theorem IsLocalPieceRow.isValid {X_J : List ℕ} {R_J : ConcreteRow} {W_J : RowW
       have hm : p ∈ (R_i.labels.getD u []).toFinset := List.mem_toFinset.mpr hp
       rw [hfin] at hm; exact Finset.mem_range.mp (Finset.mem_inter.mp hm).2
     · let t := u - parts.length
-      have ht : t < padPorts.length := by have := hL.row_n; omega
-      have hu_eq : u = parts.length + t := by omega
+      have ht : t < padPorts.length := by have := hL.row_n; wr_omega
+      have hu_eq : u = parts.length + t := by wr_omega
       rw [hu_eq, hL.row_label_pad t ht]
       refine ⟨List.nodup_singleton _, fun p hp => ?_⟩
       rw [List.mem_singleton] at hp; subst hp
@@ -288,30 +288,30 @@ theorem IsLocalPieceRow.isValid {X_J : List ℕ} {R_J : ConcreteRow} {W_J : RowW
         (Finset.mem_inter.mp hpu).1 (Finset.mem_inter.mp hpv).1
     · rw [(hL.row_label_part u hup).2] at hpu
       let t := v - parts.length
-      have ht : t < padPorts.length := by have := hL.row_n; omega
-      rw [show v = parts.length + t by omega, hL.row_label_pad t ht] at hpv
+      have ht : t < padPorts.length := by have := hL.row_n; wr_omega
+      rw [show v = parts.length + t by wr_omega, hL.row_label_pad t ht] at hpv
       simp only [List.toFinset_cons, List.toFinset_nil, insert_empty_eq, Finset.mem_singleton] at hpv
       subst hpv
       have hpad := (hL.pad_iff (padPorts.getD t 0)).mp (by rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht)
       exact hpad.2 u hup (List.mem_toFinset.mp (Finset.mem_inter.mp hpu).1)
     · rw [(hL.row_label_part v hvp).2] at hpv
       let t := u - parts.length
-      have ht : t < padPorts.length := by have := hL.row_n; omega
-      rw [show u = parts.length + t by omega, hL.row_label_pad t ht] at hpu
+      have ht : t < padPorts.length := by have := hL.row_n; wr_omega
+      rw [show u = parts.length + t by wr_omega, hL.row_label_pad t ht] at hpu
       simp only [List.toFinset_cons, List.toFinset_nil, insert_empty_eq, Finset.mem_singleton] at hpu
       subst hpu
       have hpad := (hL.pad_iff (padPorts.getD t 0)).mp (by rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht)
       exact hpad.2 v hvp (List.mem_toFinset.mp (Finset.mem_inter.mp hpv).1)
     · let t₁ := u - parts.length
       let t₂ := v - parts.length
-      have ht₁ : t₁ < padPorts.length := by have := hL.row_n; omega
-      have ht₂ : t₂ < padPorts.length := by have := hL.row_n; omega
-      rw [show u = parts.length + t₁ by omega, hL.row_label_pad t₁ ht₁] at hpu
-      rw [show v = parts.length + t₂ by omega, hL.row_label_pad t₂ ht₂] at hpv
+      have ht₁ : t₁ < padPorts.length := by have := hL.row_n; wr_omega
+      have ht₂ : t₂ < padPorts.length := by have := hL.row_n; wr_omega
+      rw [show u = parts.length + t₁ by wr_omega, hL.row_label_pad t₁ ht₁] at hpu
+      rw [show v = parts.length + t₂ by wr_omega, hL.row_label_pad t₂ ht₂] at hpv
       simp only [List.toFinset_cons, List.toFinset_nil, insert_empty_eq, Finset.mem_singleton] at hpu hpv
       have heq : padPorts.getD t₁ 0 = padPorts.getD t₂ 0 := hpu.symm.trans hpv
       have ht12 := injOn_getD_of_nodup hL.pad_nd (Finset.mem_range.mpr ht₁) (Finset.mem_range.mpr ht₂) heq
-      omega
+      wr_omega
 
 /-- **Lemma 14.2:** any part missing all terminals of `repPiece i` is a whole unnamed
 global branch of `W_J`, so the extracted local row `R_i` has detail at most `R_J.detail`. -/
@@ -375,8 +375,8 @@ theorem IsLocalPieceRow.detail_le {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Ro
           · exact Or.inl (h1.trans hwa_eq.symm)
           · exact Or.inr (h2.trans hwa_eq.symm)
         have hsup := CG.eSup_eq_of_priv_end hm hwa_lt hwa_priv hinc
-        obtain ⟨hj_lt, _, q₁, hq₁, q₂, hq₂, he1, he2, _⟩ := CG.eSup_piece eid hm (by omega)
-        have hfi : (⟨CG.eSup eid - 1, hj_lt⟩ : Fin c) = i := Fin.ext (show CG.eSup eid - 1 = i.1 by omega)
+        obtain ⟨hj_lt, _, q₁, hq₁, q₂, hq₂, he1, he2, _⟩ := CG.eSup_piece eid hm (by wr_omega)
+        have hfi : (⟨CG.eSup eid - 1, hj_lt⟩ : Fin c) = i := Fin.ext (show CG.eSup eid - 1 = i.1 by wr_omega)
         rw [hfi] at hq₁ hq₂ he1 he2
         have hz_img : ∃ wz < (CG.repPiece i).n, CG.repEmb i wz = z.1 := by
           rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
@@ -405,7 +405,7 @@ theorem IsLocalPieceRow.detail_le {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Ro
         have hge := CG.repEmb_priv i w (hL.part_lt idx hidx w (List.mem_toFinset.mp hw))
           (hpriv w (List.mem_toFinset.mp hw))
         have hlt := hXJ_ctx _ hx_X
-        omega
+        wr_omega
     exact ⟨hfull, hlab_empty⟩
   -- Inject unlabeled indices of `R_i` into unlabeled indices of `R_J` via `idx ↦ partBranch[idx]`.
   unfold ConcreteRow.detail
@@ -418,22 +418,22 @@ theorem IsLocalPieceRow.detail_le {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Ro
     have hlt_parts : idx < parts.length := by
       by_contra hge
       let t := idx - parts.length
-      have ht : t < padPorts.length := by have := hL.row_n; omega
+      have ht : t < padPorts.length := by have := hL.row_n; wr_omega
       have hpad := hL.row_label_pad t ht
-      rw [show parts.length + t = idx by omega, hidx.2] at hpad
+      rw [show parts.length + t = idx by wr_omega, hidx.2] at hpad
       exact List.cons_ne_nil _ _ hpad.symm
     exact ⟨hL.partBranch_lt idx hlt_parts, (hunlab idx hlt_parts hidx.2).2⟩
   · intro idx₁ h₁ idx₂ h₂ heq
     simp only [Finset.mem_coe, List.mem_toFinset, List.mem_filter, List.mem_range, List.isEmpty_iff] at h₁ h₂
     have hp₁ : idx₁ < parts.length := by
       by_contra hge
-      have hpad := hL.row_label_pad (idx₁ - parts.length) (by have := hL.row_n; omega)
-      rw [show parts.length + (idx₁ - parts.length) = idx₁ by omega, h₁.2] at hpad
+      have hpad := hL.row_label_pad (idx₁ - parts.length) (by have := hL.row_n; wr_omega)
+      rw [show parts.length + (idx₁ - parts.length) = idx₁ by wr_omega, h₁.2] at hpad
       exact List.cons_ne_nil _ _ hpad.symm
     have hp₂ : idx₂ < parts.length := by
       by_contra hge
-      have hpad := hL.row_label_pad (idx₂ - parts.length) (by have := hL.row_n; omega)
-      rw [show parts.length + (idx₂ - parts.length) = idx₂ by omega, h₂.2] at hpad
+      have hpad := hL.row_label_pad (idx₂ - parts.length) (by have := hL.row_n; wr_omega)
+      rw [show parts.length + (idx₂ - parts.length) = idx₂ by wr_omega, h₂.2] at hpad
       exact List.cons_ne_nil _ _ hpad.symm
     by_contra hne
     have h1 := (hunlab idx₁ hp₁ h₁.2).1
@@ -464,7 +464,7 @@ theorem IsLocalPieceRow.hasModel {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Row
     dsimp only [B] at hw; split_ifs at hw with hu
     · exact hL.part_lt u.1 hu w (List.mem_toFinset.mp hw)
     · rw [Finset.mem_singleton] at hw; subst hw
-      have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; omega
+      have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
       have hp := (hL.pad_iff (padPorts.getD (u.1 - parts.length) 0)).mp
         (by rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht)
       exact Nat.lt_of_lt_of_le hp.1 (CG.repPiece_ge i)
@@ -486,20 +486,20 @@ theorem IsLocalPieceRow.hasModel {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Row
     · exact hL.part_disj u.1 hu v.1 hv hne
     · rw [Finset.disjoint_singleton_right]
       intro hm
-      have ht : v.1 - parts.length < padPorts.length := by have := hL.row_n; omega
+      have ht : v.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
       exact ((hL.pad_iff _).mp (by rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht)).2
         u.1 hu (List.mem_toFinset.mp hm)
     · rw [Finset.disjoint_singleton_left]
       intro hm
-      have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; omega
+      have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
       exact ((hL.pad_iff _).mp (by rw [List.getD_eq_getElem _ _ ht]; exact List.getElem_mem ht)).2
         v.1 hv' (List.mem_toFinset.mp hm)
     · rw [Finset.disjoint_singleton]
       intro heq
-      have ht₁ : u.1 - parts.length < padPorts.length := by have := hL.row_n; omega
-      have ht₂ : v.1 - parts.length < padPorts.length := by have := hL.row_n; omega
+      have ht₁ : u.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
+      have ht₂ : v.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
       have h12 := injOn_getD_of_nodup hL.pad_nd (Finset.mem_range.mpr ht₁) (Finset.mem_range.mpr ht₂) heq
-      omega
+      wr_omega
   · intro u
     have hu2 : u.1 < R_i.graph.n := u.2
     have hrange_fin : (List.range a_i).toFinset = Finset.range a_i := by ext x; simp
@@ -518,9 +518,9 @@ theorem IsLocalPieceRow.hasModel {X_J : List ℕ} {R_J : ConcreteRow} {W_J : Row
     have hgoal : B u.1 ∩ Finset.range a_i = (R_i.labels.getD u.1 []).toFinset := by
       dsimp only [B]; split_ifs with hu
       · exact (hL.row_label_part u.1 hu).2.symm
-      · have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; omega
+      · have ht : u.1 - parts.length < padPorts.length := by have := hL.row_n; wr_omega
         have hpad_u := hL.row_label_pad (u.1 - parts.length) ht
-        rw [show parts.length + (u.1 - parts.length) = u.1 by omega] at hpad_u
+        rw [show parts.length + (u.1 - parts.length) = u.1 by wr_omega] at hpad_u
         rw [hpad_u]
         simp only [List.toFinset_cons, List.toFinset_nil, insert_empty_eq]
         have hp := (hL.pad_iff (padPorts.getD (u.1 - parts.length) 0)).mp
@@ -603,7 +603,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       p ∈ ((W_i i).branches.getD idx []).toFinset ∧ p < (CG.ports i).length ↔
         p ∈ (parts i).getD idx [] ∧ p < (CG.ports i).length := by
     intro i idx hidx p
-    have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+    have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
     have hw := ((hWi i).2.2.2.1 idx hidx_lt).2.2.1
     have hrange : (List.range (CG.ports i).length).toFinset = Finset.range (CG.ports i).length := by
       ext x; simp
@@ -638,7 +638,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       · simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
           Finset.mem_range, Finset.mem_image] at hpc
         obtain ⟨i, idx, ⟨hidx, hbr_u⟩, w, hw_br, hw_eq⟩ := hpc
-        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
         have hw_lt : w < (CG.origPiece i).n := ((hWi i).2.2.2.1 idx hidx_lt).2.1 w hw_br
         have hw_port : w < (CG.ports i).length := by
           by_contra hge; push Not at hge
@@ -668,7 +668,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
     · simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
         Finset.mem_range, Finset.mem_image] at hpc
       obtain ⟨i, idx, ⟨hidx, hbr_u⟩, w, hw_br, hw_eq⟩ := hpc
-      have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+      have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
       have hw_lt : w < (CG.origPiece i).n := ((hWi i).2.2.2.1 idx hidx_lt).2.1 w hw_br
       have hw_ge : (CG.ports i).length ≤ w := by
         by_contra hlt; push Not at hlt
@@ -703,7 +703,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
           Finset.mem_biUnion.mpr ⟨idx, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hidx, hbu⟩,
             Finset.mem_image.mpr ⟨w₂, hw₂, rfl⟩⟩⟩)⟩ := by
     intro u i idx hidx hbu w₁ w₂ hw₁ hw₂
-    have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+    have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
     have hwi := (hWi i).2.2.2.1 idx hidx_lt
     obtain ⟨wk⟩ := hwi.2.2.2.2.2.1.preconnected ⟨w₁, hw₁⟩ ⟨w₂, hw₂⟩
     have hmemB : ∀ w ∈ ((W_i i).branches.getD idx []).toFinset, CG.origVert i w ∈ B u :=
@@ -746,7 +746,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       · simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
           Finset.mem_range, Finset.mem_image] at hpc
         obtain ⟨i, idx, ⟨hidx, _⟩, w, hw_br, rfl⟩ := hpc
-        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
         exact CG.origVert_lt i w (((hWi i).2.2.2.1 idx hidx_lt).2.1 w hw_br)
     · -- `B u ∩ X.toFinset = (R_J.labels[u].map (X.getD · 0)).toFinset`
       ext v
@@ -797,7 +797,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       · simp only [Finset.mem_biUnion, Finset.mem_univ, true_and, Finset.mem_filter,
           Finset.mem_range, Finset.mem_image] at hpc
         obtain ⟨i, idx, ⟨hidx, hbu⟩, e, he_mem, rfl⟩ := hpc
-        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+        have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
         obtain ⟨hem, h1br, h2br⟩ := ((hWi i).2.2.2.1 idx hidx_lt).2.2.2.2.1 e (List.mem_toFinset.mp he_mem)
         obtain ⟨hgm, hjg⟩ := CG.origEdge_spec i e hem
         have hm1 : CG.origVert i ((CG.origPiece i).edges.getD e (0, 0)).1 ∈ B u :=
@@ -819,10 +819,10 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
         obtain ⟨⟨x₀, hx₀⟩⟩ := hwu.2.2.2.2.2.1.nonempty
         by_cases hxlt : x₀ < uList.length
         · exact ⟨uList.getD x₀ 0, ((hB_inter_uList u hu _).mpr ⟨x₀, hxlt, hx₀, rfl⟩).1⟩
-        · obtain ⟨hi, _, _, hloc_lt, hemb⟩ := CG.vOwner_priv x₀ (hwu.2.1 x₀ hx₀) (by omega)
+        · obtain ⟨hi, _, _, hloc_lt, hemb⟩ := CG.vOwner_priv x₀ (hwu.2.1 x₀ hx₀) (by wr_omega)
           let i : Fin c := ⟨CG.vOwner x₀ - 1, hi⟩
           obtain ⟨idx, hidx, hbu, _⟩ := (hL i).part_cover u hu (CG.vLocal x₀) hloc_lt (hemb.symm ▸ hx₀)
-          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
           obtain ⟨⟨w₀, hw₀⟩⟩ := ((hWi i).2.2.2.1 idx hidx_lt).2.2.2.2.2.1.nonempty
           exact ⟨CG.origVert i w₀, Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i, Finset.mem_univ i,
             Finset.mem_biUnion.mpr ⟨idx, Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hidx, hbu⟩,
@@ -857,11 +857,11 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
             rw [CG.origVert_port i w hw_port, ← CG.repEmb_port i w hw_port, hwx]
           convert hpiece_reach u i idx hidx hbu w w' hw_in_Wi hw' using 1
           exact Subtype.ext horig.symm
-        · obtain ⟨hi, _, hloc_ge, hloc_lt, hemb⟩ := CG.vOwner_priv x (hwu.2.1 x hx) (by omega)
+        · obtain ⟨hi, _, hloc_ge, hloc_lt, hemb⟩ := CG.vOwner_priv x (hwu.2.1 x hx) (by wr_omega)
           let i₀ : Fin c := ⟨CG.vOwner x - 1, hi⟩
           obtain ⟨idx₀, hidx₀, hbu₀, hw₀_part⟩ :=
             (hL i₀).part_cover u hu (CG.vLocal x) hloc_lt (hemb.symm ▸ hx)
-          have hidx₀_lt : idx₀ < (R_i i₀).graph.n := by have := (hL i₀).row_n; omega
+          have hidx₀_lt : idx₀ < (R_i i₀).graph.n := by have := (hL i₀).row_n; wr_omega
           obtain ⟨⟨w₀, hw₀⟩⟩ := ((hWi i₀).2.2.2.1 idx₀ hidx₀_lt).2.2.2.2.2.1.nonempty
           have hr_mem : CG.origVert i₀ w₀ ∈ B u :=
             Finset.mem_union_right _ (Finset.mem_biUnion.mpr ⟨i₀, Finset.mem_univ i₀,
@@ -915,8 +915,8 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
         change Joins (CG.J.edges.getD eid (0, 0)) x.1 y.1 at hjoin
         by_cases hsup0 : CG.eSup eid = 0
         · obtain ⟨h1lt, h2lt, hgm, hjg⟩ := CG.eSup_ctx eid hm hsup0
-          have hxlt : x.1 < uList.length := by rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
-          have hylt : y.1 < uList.length := by rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+          have hxlt : x.1 < uList.length := by rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
+          have hylt : y.1 < uList.length := by rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
           have hrx_eq := hx_ctx hxlt
           have hry_eq := hy_ctx hylt
           have hne_r : rx ≠ ry := by
@@ -948,7 +948,7 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
             ⟨fun h => hne (hwx_eq.symm.trans ((congrArg (CG.repEmb i) h).trans hwy_eq)),
               hwx_lt, hwy_lt, eid, heid, hm, hsup_eq, by rw [hwx_eq, hwy_eq]; exact hjoin⟩
           have hwy_part := (hL i).part_closed idx hidx wx hwx_part wy hwy_lt (hbu.symm ▸ hloc_adj)
-          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
           obtain ⟨⟨w₀, hw₀⟩⟩ := ((hWi i).2.2.2.1 idx hidx_lt).2.2.2.2.2.1.nonempty
           exact (hx_pc i idx hidx hbu wx hwx_part hwx_eq w₀ hw₀).trans
             (hy_pc i idx hidx hbu wy hwy_part hwy_eq w₀ hw₀).symm
@@ -1020,10 +1020,10 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
         by_cases halt : a.1 < uList.length
         · have heq := (hac halt).trans (hbc halt).symm
           convert SimpleGraph.Reachable.refl _ using 1; exact Subtype.ext heq.symm
-        · obtain ⟨hi, _, _, hloc_lt, hemb⟩ := CG.vOwner_priv a.1 (hwu.2.1 a.1 a.2) (by omega)
+        · obtain ⟨hi, _, _, hloc_lt, hemb⟩ := CG.vOwner_priv a.1 (hwu.2.1 a.1 a.2) (by wr_omega)
           let i : Fin c := ⟨CG.vOwner a.1 - 1, hi⟩
           obtain ⟨idx, hidx, hbu, hw_part⟩ := (hL i).part_cover u hu (CG.vLocal a.1) hloc_lt (hemb.symm ▸ a.2)
-          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; omega
+          have hidx_lt : idx < (R_i i).graph.n := by have := (hL i).row_n; wr_omega
           obtain ⟨⟨w₀, hw₀⟩⟩ := ((hWi i).2.2.2.1 idx hidx_lt).2.2.2.2.2.1.nonempty
           exact (hap i idx hidx hbu _ hw_part hemb w₀ hw₀).trans
             (hbp i idx hidx hbu _ hw_part hemb w₀ hw₀).symm
@@ -1053,8 +1053,8 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       subst hw12
       have hidx12 : idx₁ = idx₂ := by
         by_contra hne
-        have h1lt : idx₁ < (R_i i₁).graph.n := by have := (hL i₁).row_n; omega
-        have h2lt : idx₂ < (R_i i₁).graph.n := by have := (hL i₁).row_n; omega
+        have h1lt : idx₁ < (R_i i₁).graph.n := by have := (hL i₁).row_n; wr_omega
+        have h2lt : idx₂ < (R_i i₁).graph.n := by have := (hL i₁).row_n; wr_omega
         exact Finset.disjoint_left.mp ((hWi i₁).2.2.2.2.1 idx₁ h1lt idx₂ h2lt hne) hw₁_br hw₂_br
       subst hidx12
       exact huv (hbu₁.symm.trans hbu₂)
@@ -1069,8 +1069,8 @@ theorem gluedBranch_properties {X_J : List ℕ} (hXJ_lt : ∀ v ∈ X_J, v < uLi
       rwa [List.getD_eq_getElem _ (0, 0) hjm]
     by_cases hsup0 : CG.eSup jeid = 0
     · obtain ⟨h1lt, h2lt, hgm, hjg⟩ := CG.eSup_ctx jeid hjm hsup0
-      have halt : a < uList.length := by rcases hjoin' with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
-      have hblt : b < uList.length := by rcases hjoin' with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+      have halt : a < uList.length := by rcases hjoin' with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
+      have hblt : b < uList.length := by rcases hjoin' with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
       refine ⟨CG.eOrigId jeid, hgm,
         uList.getD a 0, ((hB_inter_uList _ hlt_R.1 _).mpr ⟨a, halt, ha, rfl⟩).1,
         uList.getD b 0, ((hB_inter_uList _ hlt_R.2 _).mpr ⟨b, hblt, hb, rfl⟩).1, ?_⟩

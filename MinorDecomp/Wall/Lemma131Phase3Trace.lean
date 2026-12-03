@@ -52,7 +52,7 @@ private theorem p3_pull_free_to_tank {w : ℕ} {p : Program} {names : List Strin
     funext ρ
     rw [hprod, List.prod_cons, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -202,7 +202,7 @@ public theorem l131FillPeelTailRec_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_apply (show Assn.free (pPeel + 8) 9 =
       Assn.list (pPeel + 8) (List.replicate 4 0) * Assn.list (pPeel + 12) (List.replicate 5 0) by
     have := free_split_p3t (pPeel + 8) 4 5
-    rw [show pPeel + 8 + 4 = pPeel + 12 by omega] at this
+    rw [show pPeel + 8 + 4 = pPeel + 12 by wr_omega] at this
     simpa [Assn.free] using this)
   sep_step; (try subst v0); sep_step
   sep_step; (try subst v1); sep_step
@@ -224,20 +224,20 @@ public theorem l131Phase3TraceAllocA_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l131Phase3TraceAllocA) :
     Meets w p f ((l131Phase3TraceAllocASpec w).withCost fun _ _ => 280) := by
   sep_enter ⟨n, pWD, d, pBuf, pOutA⟩ with hpWD hpB hpO
-  set capC := 8 * d.h; set capV := n + 1
+  wr_set capC := 8 * d.h; wr_set capV := n + 1
   have hsp : l131Phase3TraceAllocASpace n d.h =
       4 + capC + capC + capV + capV + capV + capV + capV + capV + 17 := by
-    dsimp only [l131Phase3TraceAllocASpace, capC, capV]; omega
+    dsimp only [l131Phase3TraceAllocASpace, capC, capV]; wr_omega
   rw [hsp] at hpB
   have hwd_len : d.words.length = 13 := rfl
-  have hwd_12 : d.words[12]'(by omega) = d.h := rfl
+  have hwd_12 : d.words[12]'(by wr_omega) = d.h := rfl
   sep_apply (show Assn.free pOutA 10 =
       Assn.list pOutA (List.replicate 5 0) * Assn.list (pOutA + 5) (List.replicate 5 0) by
     have := free_split_p3t pOutA 5 5; simpa [Assn.free] using this)
   sep_step; subst h; rw [hwd_12]
   sep_step; (try subst h2); sep_step; (try subst h4)
   sep_step; subst capC_1
-  rw [show d.h + d.h + (d.h + d.h) + (d.h + d.h + (d.h + d.h)) = capC by dsimp only [capC]; omega]
+  rw [show d.h + d.h + (d.h + d.h) + (d.h + d.h + (d.h + d.h)) = capC by dsimp only [capC]; wr_omega]
   sep_step
   sep_step
   sep_step; sep_step
@@ -269,7 +269,7 @@ public theorem l131PeelBufAlloc_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((l131PeelBufAllocSpec w).withCost fun _ _ => 260) := by
   sep_enter ⟨capCyc, F, pMid, pOutB⟩ with hpM hpO
   have hsp : l131PeelBufSpace capCyc F = F + (F + F) + capCyc + F + F + F + F + F + F := by
-    dsimp only [l131PeelBufSpace]; omega
+    dsimp only [l131PeelBufSpace]; wr_omega
   rw [hsp] at hpM
   sep_apply (show Assn.free pOutB 10 =
       Assn.list pOutB (List.replicate 5 0) * Assn.list (pOutB + 5) (List.replicate 5 0) by
@@ -466,13 +466,13 @@ public theorem l131Phase3TraceTracks_meets {w : ℕ} {p : Program} {f traceBndP 
       l131Phase3TraceTracksCost s.d.h s.n) := by
   sep_enter ⟨s, pBuf, pOutA, pOutL⟩ with hFits hpWD htdFits hpTD hsh hEll htr2 htrW hps2 hpsW
     hpGTC hpOA hpOL hpB
-  set capC := 8 * s.d.h; set capV := s.n + 1
-  set pScr4 := pBuf; set pCR := pScr4 + 4; set pCC := pCR + capC; set pDV := pCC + capC
-  set pDE := pDV + capV; set pPos1 := pDE + capV; set pPos2 := pPos1 + capV
-  set pGe := pPos2 + capV; set pGw := pGe + capV; set pPeel1 := pGw + capV
+  wr_set capC := 8 * s.d.h; wr_set capV := s.n + 1
+  wr_set pScr4 := pBuf; wr_set pCR := pScr4 + 4; wr_set pCC := pCR + capC; wr_set pDV := pCC + capC
+  wr_set pDE := pDV + capV; wr_set pPos1 := pDE + capV; wr_set pPos2 := pPos1 + capV
+  wr_set pGe := pPos2 + capV; wr_set pGw := pGe + capV; wr_set pPeel1 := pGw + capV
   have hsp_eq : pPeel1 + 17 = pBuf + l131Phase3TraceAllocASpace s.n s.d.h := by
     dsimp only [pPeel1, pGw, pGe, pPos2, pPos1, pDE, pDV, pCC, pCR, pScr4,
-      l131Phase3TraceAllocASpace, capC, capV]; omega
+      l131Phase3TraceAllocASpace, capC, capV]; wr_omega
   have hOA : l131Phase3TracePtrsA s.n s.d.h pBuf =
       [pScr4, pCR, pCC, pDV, pDE, pPos1, pPos2, pGe, pGw, pPeel1] := rfl
   sep_apply (congrArg (Assn.list pOutA) hOA)
@@ -494,7 +494,7 @@ public theorem l131Phase3TraceTracks_meets {w : ℕ} {p : Program} {f traceBndP 
   · dsimp only [l131Phase3TraceTracksCost, traceBoundaryTrackCost, traceFromWallDescCost,
       traceWallCoordCycleCost, traceGndFromDescCost, traceGroundedCycleCost,
       collectNodePositionsCost, traceGroundedStepCost, lookupChordCost, zeroFourCost]
-    omega
+    wr_omega
 
 public theorem l131PeelRunWithFaces_meets {w : ℕ} {p : Program} {f fillHeadP fillTailRecP peelDescP : ℕ}
     (hp : p.procs[f]? = some (l131PeelRunWithFaces fillHeadP fillTailRecP peelDescP))
@@ -505,12 +505,12 @@ public theorem l131PeelRunWithFaces_meets {w : ℕ} {p : Program} {f fillHeadP f
     Meets w p f ((l131PeelRunWithFacesSpec w).withCost fun (u, _, _, _) _ =>
       l131PeelRunWithFacesCost u.M.F u.C.length) := by
   sep_enter ⟨u, pM5, pOutB, pOutF⟩ with hMv hMχ hCyc hCle hpM5 hpP hpOB hpOF hpT0 hpT1 hpT2 hpLab hpCyc hpMid
-  set F := u.M.F
-  set pOnC := u.pMid; set pTank := pOnC + F; set pCycA := pTank + (F + F)
-  set pKept := pCycA + u.capCyc; set pOTN := pKept + F; set pNT0 := pOTN + F
-  set pNT1 := pNT0 + F; set pNT2 := pNT1 + F; set pNLab := pNT2 + F; set pNext := pNLab + F
+  wr_set F := u.M.F
+  wr_set pOnC := u.pMid; wr_set pTank := pOnC + F; wr_set pCycA := pTank + (F + F)
+  wr_set pKept := pCycA + u.capCyc; wr_set pOTN := pKept + F; wr_set pNT0 := pOTN + F
+  wr_set pNT1 := pNT0 + F; wr_set pNT2 := pNT1 + F; wr_set pNLab := pNT2 + F; wr_set pNext := pNLab + F
   have hsp_eq : pNext = u.pMid + l131PeelBufSpace u.capCyc F := by
-    dsimp only [pNext, pNLab, pNT2, pNT1, pNT0, pOTN, pKept, pCycA, pTank, pOnC, l131PeelBufSpace]; omega
+    dsimp only [pNext, pNLab, pNT2, pNT1, pNT0, pOTN, pKept, pCycA, pTank, pOnC, l131PeelBufSpace]; wr_omega
   have hOB : l131PeelBufPtrs u.capCyc F u.pMid =
       [pOnC, pTank, pCycA, pKept, pOTN, pNT0, pNT1, pNT2, pNLab, pNext] := rfl
   sep_apply (congrArg (Assn.list pOutB) hOB)
@@ -519,7 +519,7 @@ public theorem l131PeelRunWithFaces_meets {w : ℕ} {p : Program} {f fillHeadP f
   sep_apply (show Assn.free pOutF 3 = Assn.list pOutF (List.replicate 3 0) from rfl)
   sep_step; (try subst pT0); sep_step; (try subst pT1); sep_step; (try subst pT2)
   sep_step; (try subst pLab); sep_step; (try subst F_1)
-  have hfSide_lt : u.f_side.1 < 2 ^ w := by have := u.f_side.2; omega
+  have hfSide_lt : u.f_side.1 < 2 ^ w := by have := u.f_side.2; wr_omega
   sep_step from (u.pPeel, u.pT0, u.pT1, u.pT2, u.pLab, F, u.pCyc, u.C.length, u.f_side.1)
   sep_step from (u.pPeel, pOutB, [pOnC, pTank, pCycA, pKept, pOTN, pNT0, pNT1, pNT2, pNLab, pNext])
   let pd : PeelDesc := ⟨u.pT0, u.pT1, u.pT2, u.pLab, u.pCyc, pOnC, pTank, pCycA, pKept, pOTN,
@@ -546,7 +546,7 @@ public theorem l131PeelRunWithFaces_meets {w : ℕ} {p : Program} {f fillHeadP f
     refine ⟨hMv, hMχ, hCyc, hpT0, hpT1, hpT2, hpLab, hpCyc, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩ <;>
     · dsimp only [pd, pOnC, pTank, pCycA, pKept, pOTN, pNT0, pNT1, pNT2, pNLab, pNext,
         l131PeelBufSpace, F] at hpMid ⊢
-      omega
+      wr_omega
   sep_step from (u.pPeel, pd)
   (try subst fNew)
   dsimp only [pd] at h_1 h_2 h_3
@@ -605,12 +605,12 @@ public theorem l131PeelRunWithFaces_meets {w : ℕ} {p : Program} {f fillHeadP f
       Assn.block pCycA u.capCyc by
     have hcl : (C'.map Fin.val).length = u.C.length := by simp [C', Map.alignCycleToSide_length]
     rw [show pCycA + u.C.length = pCycA + (C'.map Fin.val).length by rw [hcl], Assn.free, ← Assn.list_append]
-    exact Assn.list_le_block (by simp [hcl]; omega))
+    exact Assn.list_le_block (by simp [hcl]; wr_omega))
   sep_apply (show Assn.list pKept (kept.map Fin.val) * Assn.free (pKept + M'.F) (F - M'.F) ≤
       Assn.block pKept F by
     have hkl : (kept.map Fin.val).length = M'.F := by simp [M', concretePeelMap]
     rw [show pKept + M'.F = pKept + (kept.map Fin.val).length by rw [hkl], Assn.free, ← Assn.list_append]
-    exact Assn.list_le_block (by simp [hkl]; omega))
+    exact Assn.list_le_block (by simp [hkl]; wr_omega))
   dsimp only [l131PeelRunWithFacesCost, pd, F]
   sep_step
 

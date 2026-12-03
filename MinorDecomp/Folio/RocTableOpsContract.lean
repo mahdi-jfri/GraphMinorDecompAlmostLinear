@@ -130,10 +130,10 @@ private theorem tableOps_vacuous_of_le_one {w : ℕ} {prog : Program} {f1 f2 : �
           exact le_trans (by decide : 300 ≤ 1000) (Nat.le_add_left _ _)
         have hbud : 300 ≤ rocTableToGraphConst (inp.S.length, inp.d') *
             ((encodeConcreteRows inp.rows).length + inp.S.length * inp.S.length + 1) := by
-          calc 300 ≤ rocTableToGraphConst (inp.S.length, inp.d') * 1 := by omega
-            _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+          calc 300 ≤ rocTableToGraphConst (inp.S.length, inp.d') * 1 := by wr_omega
+            _ ≤ _ := Nat.mul_le_mul_left _ (by wr_omega)
         have hhp := hcond.2.2.2.2.2.2
-        omega
+        wr_omega
     intro ρ _ c _ s hc _
     have hbot' : ⌜ρ.regs = argRegs args⌝ *
         (tableToGraphSpec w (fun p => folioPreserverBound p.1 p.2) rocTableToGraphConst).pre inp args ≤ ⊥ := by
@@ -168,7 +168,7 @@ private lemma meets_withCost_mono {w : ℕ} {p : Program} {f : ℕ} {α : Type} 
       rw [← Assn.credits_add]; congr 1; ring
     rw [hcr]; exact le_of_eq (by ac_rfl)
   · exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
-      have := hle x args; omega))
+      have := hle x args; wr_omega))
 
 private lemma list_map_len_sum_le_start {f : ℕ → List ℕ} {l : List ℕ} {n : ℕ}
     (hnd : l.Nodup) (hlt : ∀ i ∈ l, i < n) :
@@ -207,7 +207,7 @@ private lemma rocEmitAllChildTasks_weaken_cost {w : ℕ} {prog : Program} {f : �
         rw [← Assn.credits_add]; congr 1; ring
       change ⌜ρ = argRegs args⌝ * ((rocEmitAllChildTasksSpec w).pre x args * $ ((c₂ : ℕ) : ℤ)) ≤ _
       rw [hcr]; exact le_of_eq (by ac_rfl)
-    · exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+    · exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
   · -- Contradict `¬ (c₁ ≤ c₂)` using `RocBagScannedData` inside `pre`
     intro ρ _ c _ s hc _
     exfalso
@@ -223,7 +223,7 @@ private lemma rocEmitAllChildTasks_weaken_cost {w : ℕ} {prog : Program} {f : �
       unfold rocEmitAllChildTasksCost
       have h1 := Nat.mul_le_mul_right rocChildPerTrCost htr
       have h2 := Nat.mul_le_mul_right (rocChildPerJnCost x.eMax) hjn
-      omega
+      wr_omega
     have hbot : ⌜ρ.regs = argRegs args⌝ *
         ((rocEmitAllChildTasksSpec w).withCost fun x _ =>
           rocEmitAllChildTasksCost x.eMax x.usedList.length
@@ -256,10 +256,10 @@ private theorem rocTableOpsMod_meets {w : ℕ} {prog : Program} {idx : String �
     have hfill := fill_meets (w := w) (arrayMod_get hP_arr (n := "fill") (b := fun _ => fill) (by simp [WordRAM.Std.arrayMod]))
     have hcopy := copy_meets (w := w) (arrayMod_get hP_arr (n := "copy") (b := fun _ => copy) (by simp [WordRAM.Std.arrayMod]))
     have hcopy18 : Meets w prog (idx "copy") ((copySpec w).withCost fun x _ => 18 * x.1.length + 12) :=
-      meets_withCost_mono (fun x _ => by omega) hcopy
+      meets_withCost_mono (fun x _ => by wr_omega) hcopy
     have hcopySlice := copySlice_meets (w := w) (arrayMod_get hP_arr (n := "copySlice") (b := fun _ => copySlice) (by simp [WordRAM.Std.arrayMod]))
     have hcopySlice25 : Meets w prog (idx "copySlice") ((copySliceSpec w).withCost fun x _ => 25 * x.2.2.2.2 + 20) :=
-      meets_withCost_mono (fun x _ => by omega) hcopySlice
+      meets_withCost_mono (fun x _ => by wr_omega) hcopySlice
     have hpre := prefixSums_meets (w := w) (arrayMod_get hP_arr (n := "prefixSums") (b := fun _ => prefixSums) (by simp [WordRAM.Std.arrayMod]))
     have hadj := adjBuild_meets
       (hP_adj.get (n := "adjBuild") (b := fun idx => adjBuild (idx "adjCount") (idx "prefixSums") (idx "adjFill")) (by simp [WordRAM.Std.adjMod]))

@@ -41,26 +41,26 @@ theorem connChipZeroRows_eq (h W start n : ℕ) :
 /-- Obtain all fixed-width arrays and the two scratch tanks from one fresh region. -/
 theorem connChipWorkSpace_alloc (h W : ℕ) :
     Assn.tank h (24 * W) ≤ connChipWorkSpace h W * Assn.gc := by
-  have hsplit : 24 * W = 17 * W + 7 * W := by omega
+  have hsplit : 24 * W = 17 * W + 7 * W := by wr_omega
   rw [hsplit]
   calc Assn.tank h (17 * W + 7 * W)
       ≤ Assn.list h (List.replicate (17 * W) 0) * Assn.tank (h + 17 * W) (7 * W) * Assn.gc :=
         Assn.tank_take _ _ _
     _ = Assn.list h (List.replicate (17 * W) 0) *
         (Assn.tank (h + 17 * W) W * Assn.tank (h + 18 * W) (6 * W)) * Assn.gc := by
-      rw [show h + 18 * W = h + 17 * W + W by omega, ls_tank_merge,
-        show W + 6 * W = 7 * W by omega]
+      rw [show h + 18 * W = h + 17 * W + W by wr_omega, ls_tank_merge,
+        show W + 6 * W = 7 * W by wr_omega]
     _ ≤ Assn.list h (List.replicate (17 * W) 0) *
         (Assn.tank (h + 17 * W) W *
           (Assn.list (h + 18 * W) (List.replicate (5 * W) 0) *
             Assn.tank (h + 23 * W) W * Assn.gc)) * Assn.gc := by
       apply Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl ?_) le_rfl
       apply Assn.mul_le_mul_of_le le_rfl
-      rw [show 6 * W = 5 * W + W by omega,
-        show h + 23 * W = h + 18 * W + 5 * W by omega]
+      rw [show 6 * W = 5 * W + W by wr_omega,
+        show h + 23 * W = h + 18 * W + 5 * W by wr_omega]
       exact Assn.tank_take _ _ _
     _ = connChipWorkSpace h W * Assn.gc := by
-      rw [show h = h + 0 * W by omega, connChipZeroRows_eq]
+      rw [show h = h + 0 * W by wr_omega, connChipZeroRows_eq]
       rw [connChipZeroRows_eq]
       simp only [connChipWorkSpace, mul_assoc, Assn.gc_mul_gc]
       ac_rfl

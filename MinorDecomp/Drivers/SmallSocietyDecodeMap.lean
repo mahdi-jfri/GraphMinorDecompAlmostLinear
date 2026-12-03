@@ -131,7 +131,7 @@ theorem checkedRawRenditionMap_meets {w : ℕ} {p : Program} {f inv mapCheck : �
   sep_step
   swap
   sep_step
-  have hn : 0 < n := by omega
+  have hn : 0 < n := by wr_omega
   sep_step from as with _ hfirst hfirstGood
   sep_step
   swap
@@ -146,15 +146,15 @@ theorem checkedRawRenditionMap_meets {w : ℕ} {p : Program} {f inv mapCheck : �
   sep_step
   have hra : ∀ i < n, as.getD i 0 < n := by
     intro i hi
-    have good := hfirstGood.mp (by omega) i (by omega)
+    have good := hfirstGood.mp (by wr_omega) i (by wr_omega)
     exact hla ▸ good.1
   have hrb : ∀ i < n, bs.getD i 0 < n := by
     intro i hi
-    have good := hsecondGood.mp (by omega) i (by omega)
+    have good := hsecondGood.mp (by wr_omega) i (by wr_omega)
     exact hlb ▸ good.1
   have hrc : ∀ i < n, cs.getD i 0 < n := by
     intro i hi
-    have good := hthirdGood.mp (by omega) i (by omega)
+    have good := hthirdGood.mp (by wr_omega) i (by wr_omega)
     exact hlc ▸ good.1
   obtain ⟨M, hF, hA, hB, hC, hL⟩ := exists_nodeMap_of_tables n as bs cs ds hla hlb hlc hld hra hrb hrc
   subst hF
@@ -174,12 +174,12 @@ theorem checkedRawRenditionMap_meets {w : ℕ} {p : Program} {f inv mapCheck : �
     sep_apply flagTank_le_blocks h n
     sep_run
   all_goals
-    refine ⟨fun h => by omega, fun h => False.elim ?_⟩
+    refine ⟨fun h => by wr_omega, fun h => False.elim ?_⟩
     obtain ⟨hn', ha', hb', hc'⟩ := raw_map_involutions h
     first
-      | omega
-      | have := hfirstGood.mpr ha'; omega
-      | have := hsecondGood.mpr hb'; omega
-      | have := hthirdGood.mpr hc'; omega
+      | wr_omega
+      | have := hfirstGood.mpr ha'; wr_omega
+      | have := hsecondGood.mpr hb'; wr_omega
+      | have := hthirdGood.mpr hc'; wr_omega
 
 end MinorDecomp

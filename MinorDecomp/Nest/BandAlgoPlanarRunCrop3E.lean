@@ -138,7 +138,7 @@ private lemma lpC3E_split49 (p : ℕ) :
   have h10 : ∀ q, Assn.list q (List.replicate 10 0) = Assn.free q 10 := fun _ => rfl
   have h9 : Assn.list (p + 40) (List.replicate 9 0) = Assn.free (p + 40) 9 := rfl
   rw [h10, h10, h10, h10, h9]
-  symm; repeat rw [lpCS_fstep (by omega)]
+  symm; repeat rw [lpCS_fstep (by wr_omega)]
 
 private lemma lpC3E_merge {p q : ℕ} {a b : List ℕ} (h : p + a.length = q) :
     Assn.list p a * Assn.list q b = Assn.list p (a ++ b) := by
@@ -161,7 +161,7 @@ public theorem lpCropPackDesc_meets {w : ℕ} {prog : Program} {fn : ℕ}
   sep_apply (lpC3E_merge (p := pOut) (q := pOut + 30) (by simp))
   sep_apply (lpC3E_merge (p := pOut) (q := pOut + 40) (by simp))
   subst hv
-  refine SE.ret (v := 0) (EvalsTo.const (by omega)) rfl rfl ?_
+  refine SE.ret (v := 0) (EvalsTo.const (by wr_omega)) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropPackDescSpec, lpCropPackDescList]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (Assn.le_iSup_of pSD (Assn.le_iSup_of pOD (Assn.le_iSup_of pMD

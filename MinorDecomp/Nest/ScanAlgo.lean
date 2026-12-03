@@ -106,7 +106,7 @@ theorem FlagGood.relax {F : ℕ} {vis Qs : List ℕ} (hg : FlagGood F vis Qs) {v
     · intro x hx
       rcases List.mem_append.1 hx with hx | hx
       · exact hg.lt x hx
-      · simp at hx; omega
+      · simp at hx; wr_omega
     · intro x hx
       by_cases hxv : x = v
       · subst hxv; rw [getD_set_self hvL]; simp
@@ -148,23 +148,23 @@ theorem SideBfsInv.step {F s hd : ℕ} {t0 t1 t2 onC Qs vis : List ℕ}
   have htake : Qs.take (hd + 1) = Qs.take hd ++ [u] := by
     dsimp only [u]; rw [List.getD_eq_getElem _ _ hhd, List.take_add_one, List.getElem?_eq_getElem hhd]; rfl
   obtain ⟨hg1, n1, hn1, h1m, hv1⟩ := hi.good.relax (ht0 u huF)
-  set st1 := relaxFlag vis Qs (t0.getD u 0)
+  wr_set st1 := relaxFlag vis Qs (t0.getD u 0)
   obtain ⟨hg2, n2, hn2, h2m, hv2⟩ := hg1.relax (ht1 u huF)
-  set st2 := relaxFlag st1.1 st1.2 (t1.getD u 0)
+  wr_set st2 := relaxFlag st1.1 st1.2 (t1.getD u 0)
   have hstep_base : ∀ (st' : List ℕ × List ℕ) (hg' : FlagGood F st'.1 st'.2)
       (extra : List ℕ) (hQ' : st'.2 = Qs ++ extra)
       (hex : ∀ x ∈ extra, x ∈ flagNbrs t0 t1 t2 onC u)
       (hall : ∀ v ∈ flagNbrs t0 t1 t2 onC u, v ∈ st'.2),
       SideBfsInv F t0 t1 t2 onC s (hd + 1) st'.2 st'.1 := by
     intro st' hg' extra hQ' hex hall
-    refine ⟨hg', by rw [hQ']; exact List.mem_append_left _ hi.src, by rw [hQ']; simp; omega, ?_, ?_⟩
+    refine ⟨hg', by rw [hQ']; exact List.mem_append_left _ hi.src, by rw [hQ']; simp; wr_omega, ?_, ?_⟩
     · intro v hv
       rw [hQ', List.mem_append] at hv
       rcases hv with hv | hv
       · exact hi.reach v hv
       · exact (hi.reach u huQ).tail (hex v hv)
     · intro x hx v hv
-      rw [hQ', List.take_append_of_le_length (by omega), htake, List.mem_append] at hx
+      rw [hQ', List.take_append_of_le_length (by wr_omega), htake, List.mem_append] at hx
       rcases hx with hx | hx
       · rw [hQ']; exact List.mem_append_left _ (hi.closed x hx v hv)
       · simp at hx; subst hx; exact hall v hv
@@ -213,8 +213,8 @@ theorem SideBfsInv.finish {F s : ℕ} {t0 t1 t2 onC Qs vis : List ℕ}
     have hbin := hi.good.bin v hv
     have hm := hi.good.mem_iff v hv
     constructor
-    · intro h; exact hm.2 (by omega)
-    · intro h; have := hm.1 h; omega
+    · intro h; exact hm.2 (by wr_omega)
+    · intro h; have := hm.1 h; wr_omega
   rw [h1]
   exact ⟨hi.reach v, hreach_mem v⟩
 
@@ -352,7 +352,7 @@ theorem traceRelaxFlag_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_enter ⟨F, vis, Qs, v⟩ with hgood hv hFw
   have hvisl := hgood.length
   have hql := length_qcells F Qs
-  have hget : vis[v]'(by omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+  have hget : vis[v]'(by wr_omega) = vis.getD v 0 := (List.getD_eq_getElem _ _ _).symm
   sep_step -- if mem[h + v] == 0
   · have h0 : vis.getD v 0 = 0 := hget ▸ hcond
     have hQlt := hgood.length_lt hv h0
@@ -455,32 +455,32 @@ theorem traceSideScan_meets {w : ℕ} {p : Program} {f relaxP : ℕ} (hw : 1 < 2
       have hstep := hinv_1.step (fun u hu => (hlt u hu).1) (fun u hu => (hlt u hu).2.1)
         (fun u hu => (hlt u hu).2.2) hcond
       dsimp only at hstep
-      set u := Qs.getD hd 0
+      wr_set u := Qs.getD hd 0
       sep_step -- u := mem[q + hd]
       rw [qcells_getElem] at hu_1; subst hu_1
       sep_step -- hd := hd + 1
       -- Neighbor 0: t0[u]
-      have ht0u : t0[u]'(by omega) = t0.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+      have ht0u : t0[u]'(by wr_omega) = t0.getD u 0 := (List.getD_eq_getElem _ _ _).symm
       have hv0 : t0.getD u 0 < F := (hlt u huF).1
       obtain ⟨hg1, -⟩ := hgood.relax hv0
       sep_step -- v := mem[p0 + u]
       rw [ht0u] at hv; subst hv
       sep_step -- tl := relaxP(h, q, v, tl)
       -- Neighbor 1: t1[u]
-      set st1 := relaxFlag vis Qs (t0.getD u 0)
+      wr_set st1 := relaxFlag vis Qs (t0.getD u 0)
       have hv1 : t1.getD u 0 < F := (hlt u huF).2.1
-      have ht1u : t1[u]'(by omega) = t1.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+      have ht1u : t1[u]'(by wr_omega) = t1.getD u 0 := (List.getD_eq_getElem _ _ _).symm
       obtain ⟨hg2, -⟩ := hg1.relax hv1
       sep_step -- v := mem[p1 + u]
       rw [ht1u] at hv; subst hv
       sep_step -- tl := relaxP(h, q, v, tl)
       -- Neighbor 2: t2[u] if onC[u] == 0
-      set st2 := relaxFlag st1.1 st1.2 (t1.getD u 0)
-      have honCu : onC[u]'(by omega) = onC.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+      wr_set st2 := relaxFlag st1.1 st1.2 (t1.getD u 0)
+      have honCu : onC[u]'(by wr_omega) = onC.getD u 0 := (List.getD_eq_getElem _ _ _).symm
       sep_step -- if mem[pC + u] == 0
       · have hc0 : onC.getD u 0 = 0 := honCu ▸ hcond_1
         have hv2 : t2.getD u 0 < F := (hlt u huF).2.2
-        have ht2u : t2[u]'(by omega) = t2.getD u 0 := (List.getD_eq_getElem _ _ _).symm
+        have ht2u : t2[u]'(by wr_omega) = t2.getD u 0 := (List.getD_eq_getElem _ _ _).symm
         sep_step -- v := mem[p2 + u]
         rw [ht2u] at hv; subst hv
         have hexp : expandFlag t0 t1 t2 onC (vis, Qs) u = relaxFlag st2.1 st2.2 (t2.getD u 0) := by
@@ -492,12 +492,12 @@ theorem traceSideScan_meets {w : ℕ} {p : Program} {f relaxP : ℕ} (hw : 1 < 2
           unfold expandFlag; simp only [st1, st2, hc0, ↓reduceIte]
         rw [hexp] at hstep
         sep_run
-    · obtain rfl : hd = Qs.length := by have := hinv_1.hd_le; omega
+    · obtain rfl : hd = Qs.length := by have := hinv_1.hd_le; wr_omega
       have hQle := hinv_1.good.length_le
       have hfin := hinv_1.finish
       sep_apply Assn.qcells_le_block (h + F) F Qs
       sep_run
-  · unfold traceSideScanCost; push_cast; omega
+  · unfold traceSideScanCost; push_cast; wr_omega
 
 /-! ## 2. Claim 10.A: Inner-graph edge mask extraction (`extractInnerEdges`) -/
 
@@ -545,7 +545,7 @@ theorem markEdges_getD {m : ℕ} {mask : List ℕ} (hm : mask.length = m) (es : 
       · simp [hx, hxa]
     · simp only [hx, and_false, ↓reduceIte]
       split_ifs with h
-      · omega
+      · wr_omega
       · rfl
 
 /-- Mark every edge `< m` in `cEdg[lo .. hi)` with `1` in the `m`-word mask at `h`. -/
@@ -732,7 +732,7 @@ private def copyPrefix (src : List ℕ) (m k : ℕ) : List ℕ :=
 
 private theorem length_copyPrefix {src : List ℕ} {m k : ℕ} (hs : src.length = m) (hk : k ≤ m) :
     (copyPrefix src m k).length = m := by
-  simp [copyPrefix, hs]; omega
+  simp [copyPrefix, hs]; wr_omega
 
 private theorem copyPrefix_zero (src : List ℕ) (m : ℕ) : copyPrefix src m 0 = List.replicate m 0 := by
   simp [copyPrefix]
@@ -742,22 +742,22 @@ private theorem copyPrefix_full {src : List ℕ} {m : ℕ} (hs : src.length = m)
   simp [copyPrefix, hs]
 
 private theorem copyPrefix_set_succ {src : List ℕ} {m k : ℕ} (hs : src.length = m) (hk : k < m) :
-    (copyPrefix src m k).set k (src[k]'(by omega)) = copyPrefix src m (k + 1) := by
+    (copyPrefix src m k).set k (src[k]'(by wr_omega)) = copyPrefix src m (k + 1) := by
   apply List.ext_getElem
-  · rw [List.length_set, length_copyPrefix hs (by omega), length_copyPrefix hs (by omega)]
+  · rw [List.length_set, length_copyPrefix hs (by wr_omega), length_copyPrefix hs (by wr_omega)]
   · intro i hi _
-    have him : i < m := by rw [List.length_set, length_copyPrefix hs (by omega)] at hi; exact hi
+    have him : i < m := by rw [List.length_set, length_copyPrefix hs (by wr_omega)] at hi; exact hi
     rw [List.getElem_set]
     by_cases hki : k = i
     · subst hki
       simp only [↓reduceIte, copyPrefix]
-      rw [List.getElem_append_left (by simp [hs]; omega), List.getElem_take]
+      rw [List.getElem_append_left (by simp [hs]; wr_omega), List.getElem_take]
     · simp only [hki, ↓reduceIte, copyPrefix]
       by_cases hlt : i < k
-      · rw [List.getElem_append_left (by simp [hs]; omega), List.getElem_take,
-          List.getElem_append_left (by simp [hs]; omega), List.getElem_take]
-      · rw [List.getElem_append_right (by simp [hs]; omega), List.getElem_replicate,
-          List.getElem_append_right (by simp [hs]; omega), List.getElem_replicate]
+      · rw [List.getElem_append_left (by simp [hs]; wr_omega), List.getElem_take,
+          List.getElem_append_left (by simp [hs]; wr_omega), List.getElem_take]
+      · rw [List.getElem_append_right (by simp [hs]; wr_omega), List.getElem_replicate,
+          List.getElem_append_right (by simp [hs]; wr_omega), List.getElem_replicate]
 
 theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some buildCropGraph) :
@@ -791,7 +791,7 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        Assn.list (h + 1 + 1 + (G.m + G.m)) (padList G.m []),
        Assn.list (h + 1 + 1 + (G.m + G.m) + G.m) (copyPrefix eMask G.m j),
        Assn.tank (h + (1 + 1 + (G.m + G.m) + G.m + G.m)) r]⟩
-  · have hcl := length_copyPrefix heMaskl (show j ≤ G.m by omega)
+  · have hcl := length_copyPrefix heMaskl (show j ≤ G.m by wr_omega)
     sep_run
     rw [copyPrefix_set_succ heMaskl hhi]
   · rw [copyPrefix_full heMaskl]
@@ -823,9 +823,9 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       sep_step -- e := mem[rPtr + i]
       sep_step -- if e < m
       · simp only [markEdge, hcond, ↓reduceIte]; sep_run
-      · simp only [markEdge]; rw [ite_eq_right_iff.2 (fun _ => by omega)]; sep_run
+      · simp only [markEdge]; rw [ite_eq_right_iff.2 (fun _ => by wr_omega)]; sep_run
     · rw [List.take_length]
-      set keepE := markEdges G.m eMask rayEdges
+      wr_set keepE := markEdges G.m eMask rayEdges
       have hkeepL : keepE.length = G.m := by rw [length_markEdges, heMaskl]
       sep_step -- cnt := 0
       -- Loop 3: filter edges of G
@@ -849,11 +849,11 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         have hesL : (cropEdgesPrefix G eMask rayEdges delV j).length =
             (cropOrigEPrefix G eMask rayEdges delV j).length := by simp [cropEdgesPrefix]
         have hpadE : (padList (G.m + G.m) (edgeCells (cropEdgesPrefix G eMask rayEdges delV j))).length =
-            G.m + G.m := length_padList (by rw [length_edgeCells, hesL]; omega)
+            G.m + G.m := length_padList (by rw [length_edgeCells, hesL]; wr_omega)
         have hpadOE : (padList G.m (cropOrigEPrefix G eMask rayEdges delV j)).length = G.m :=
-          length_padList (by omega)
-        have hkget : keepE[j]'(by omega) = if j ∈ rayEdges then 1 else eMask.getD j 0 := by
-          rw [← List.getD_eq_getElem _ 0 (by omega), markEdges_getD heMaskl rayEdges j]
+          length_padList (by wr_omega)
+        have hkget : keepE[j]'(by wr_omega) = if j ∈ rayEdges then 1 else eMask.getD j 0 := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), markEdges_getD heMaskl rayEdges j]
           simp [hhi]
         have hsucc : ∀ b, cropKeepEdge G eMask rayEdges delV j = b →
             cropOrigEPrefix G eMask rayEdges delV (j + 1) =
@@ -870,17 +870,17 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
             rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
           have hu : (G.edges.getD j (0, 0)).1 < G.n := (hvalid _ hmem).1
           have hv : (G.edges.getD j (0, 0)).2 < G.n := (hvalid _ hmem).2
-          have hU : (edgeCells G.edges)[j + j]'(by omega) = (G.edges.getD j (0, 0)).1 :=
+          have hU : (edgeCells G.edges)[j + j]'(by wr_omega) = (G.edges.getD j (0, 0)).1 :=
             edgeCells_getElem_fst hhi _
-          have hV : (edgeCells G.edges)[j + j + 1]'(by omega) = (G.edges.getD j (0, 0)).2 :=
+          have hV : (edgeCells G.edges)[j + j + 1]'(by wr_omega) = (G.edges.getD j (0, 0)).2 :=
             edgeCells_getElem_snd hhi _
           sep_step -- u := mem[ePtr + j + j]
           rw [hU] at hu_1; subst hu_1
           sep_step -- v := mem[ePtr + j + j + 1]
           rw [hV] at hv_1; subst hv_1
-          have hdU : delV[(G.edges.getD j (0, 0)).1]'(by omega) = delV.getD (G.edges.getD j (0, 0)).1 0 :=
+          have hdU : delV[(G.edges.getD j (0, 0)).1]'(by wr_omega) = delV.getD (G.edges.getD j (0, 0)).1 0 :=
             (List.getD_eq_getElem _ _ _).symm
-          have hdV : delV[(G.edges.getD j (0, 0)).2]'(by omega) = delV.getD (G.edges.getD j (0, 0)).2 0 :=
+          have hdV : delV[(G.edges.getD j (0, 0)).2]'(by wr_omega) = delV.getD (G.edges.getD j (0, 0)).2 0 :=
             (List.getD_eq_getElem _ _ _).symm
           sep_step -- if mem[delPtr + u] == 0
           · sep_step -- if mem[delPtr + v] == 0
@@ -894,8 +894,8 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
                   cropEdgesPrefix G eMask rayEdges delV j ++ [G.edges.getD j (0, 0)] := by
                 simp [cropEdgesPrefix, hoS]
               sep_run
-              · rw [heS, ← padList_set_two (by omega), hesL]
-              · rw [hoS, ← padList_set_append (by omega)]
+              · rw [heS, ← padList_set_two (by wr_omega), hesL]
+              · rw [hoS, ← padList_set_append (by wr_omega)]
             · have hkeepF : cropKeepEdge G eMask rayEdges delV j = false := by
                 simp only [cropKeepEdge, Bool.and_eq_false_iff, decide_eq_false_iff_not]
                 exact Or.inr (hdV ▸ hcond_2)
@@ -915,7 +915,7 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         · have hk0 : ¬ (eMask.getD j 0 ≠ 0 ∨ j ∈ rayEdges) := by
             rw [hkget] at hcond
             by_cases hm : j ∈ rayEdges
-            · simp only [hm, ↓reduceIte] at hcond; omega
+            · simp only [hm, ↓reduceIte] at hcond; wr_omega
             · simp only [hm, ↓reduceIte] at hcond; exact fun h => h.elim (fun hne => hne hcond) hm
           have hkeepF : cropKeepEdge G eMask rayEdges delV j = false := by
             simp only [cropKeepEdge, Bool.and_eq_false_iff, Bool.or_eq_false_iff,
@@ -954,7 +954,7 @@ theorem buildCropGraph_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
           sep_apply hent
           sep_entail
         · exact (cropGraph_m G eMask rayEdges delV).symm
-  · unfold buildCropGraphCost; push_cast; omega
+  · unfold buildCropGraphCost; push_cast; wr_omega
 
 /-! ## 5. Combined linkable scan module (`nestScanMod`) and non-vacuity -/
 

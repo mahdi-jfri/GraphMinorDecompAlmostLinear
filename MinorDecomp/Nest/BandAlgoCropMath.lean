@@ -133,7 +133,7 @@ private lemma list_eq_of_pairwise_lt_ext {l₁ l₂ : List ℕ}
           · rfl
           · have hlt1 : b < a := h2.1 a ha'
             have hlt2 : a < b := h1.1 b hb'
-            omega
+            wr_omega
       subst hab
       congr 1
       apply ih h1.2 h2.2
@@ -555,7 +555,7 @@ private lemma lastIdxInMaskAux_eq (mask : List ℕ) :
       have hsuf' : ∀ k (hk : k < rest.length), b' < k → mask.getD (rest[k]'hk) 0 = 0 :=
         fun k hk hgt => hsuf (k + 1) (by simpa using Nat.succ_lt_succ hk) (Nat.succ_lt_succ hgt)
       rw [ih (idx + 1) _ b' hb' hbm' hsuf']
-      omega
+      wr_omega
 
 /-- `lastIdxInMask` returns the exact unique last contact index `b` of any orthogonal radial path
 with `Ω_g` (matching `bX0`, `bY0`, and `bR` in `PlanarStripExtract` and `CropFamily.lean`). -/

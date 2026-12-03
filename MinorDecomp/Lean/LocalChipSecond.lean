@@ -180,7 +180,7 @@ theorem lcSecond_meetsOn {w : ℕ} {p : Program} {f degP prefP violP appP : ℕ}
   sep_step from (L, S, v)
   sep_step
   · -- `|inc(v)| > T`
-    have hd : T + 1 ≤ (S.vEdges v).length := by omega
+    have hd : T + 1 ≤ (S.vEdges v).length := by wr_omega
     sep_step
     sep_step
     sep_step
@@ -188,7 +188,7 @@ theorem lcSecond_meetsOn {w : ℕ} {p : Program} {f degP prefP violP appP : ℕ}
     sep_step from (L, S, v, qb)
     obtain ⟨Q, hQ⟩ : ∃ Q, Q = (S.vEdges v).take qb.length := ⟨_, rfl⟩
     rw [← hQ]
-    have hQl : Q.length = T + 1 := by rw [hQ]; simp; omega
+    have hQl : Q.length = T + 1 := by rw [hQ]; simp; wr_omega
     have hQsub : Q.Sublist (S.vEdges v) := hQ ▸ List.take_sublist _ _
     have hQnd : Q.Nodup := hQsub.nodup hvnd
     have hQinc : ∀ e ∈ Q, e ∈ S.toHGraph.incEdges v := fun e he =>
@@ -197,35 +197,35 @@ theorem lcSecond_meetsOn {w : ℕ} {p : Program} {f degP prefP violP appP : ℕ}
       (Finset.mem_filter.mp (hQinc e he)).1
     have hQr : ∀ e ∈ Q, (S.toHGraph.inc e).card ≤ r := fun e he =>
       card_inc_le_of_rank hrk (hQE e he)
-    have hQbig : p * (s + 1) ^ r < Q.length := by omega
+    have hQbig : p * (s + 1) ^ r < Q.length := by wr_omega
     have hQsum : (Q.map fun e => (S.toHGraph.inc e).card).sum ≤ r * (T + 1) := by
       refine (sum_card_le_of_rank hQr).trans ?_
       rw [hQl, Nat.mul_comm]
-    have hQq : Q.length = qb.length := by omega
+    have hQq : Q.length = qb.length := by wr_omega
     rw [← hQq]
     sep_step
     sep_step from (L, S, Q, vOut, bdOut, cb, mb, s, r, p)
     have hout' : LcViolOut S.toHGraph Q s p y mb' := by assumption
     have hcost := lcViolCost_le (s := s) (p := p) hQr hQl
     sep_run
-    · unfold lcSecondCost; omega
+    · unfold lcSecondCost; wr_omega
     · rcases hout' with ⟨hy, hbig⟩ | ⟨hy, hM, -, hMv⟩
       · refine Or.inl ⟨hy, rfl, Q.toFinset, fun e he => hQinc e (List.mem_toFinset.mp he), hbig⟩
       · exact Or.inr (Or.inl ⟨hy, rfl, hM, hMv⟩)
     · intro hy e he
       rcases hout' with ⟨hy0, -⟩ | ⟨-, -, hMQ, -⟩
-      · omega
+      · wr_omega
       · exact hvR e (hQinc e (hMQ e he))
   · -- `|inc(v)| ≤ T`: append the new hyperedges at `v`
-    have hd : (S.vEdges v).length ≤ T := by omega
+    have hd : (S.vEdges v).length ≤ T := by wr_omega
     have hIc : ∀ e ∈ I, e < S.capE := fun e he => hV.lt_capE (hIE e he)
     have hNl : (lcNew S v I).length ≤ (S.vEdges v).length := List.length_filter_le _ _
     sep_step
     sep_step from (L, S, v, I, irest)
     sep_run
-    · unfold lcSecondCost; omega
+    · unfold lcSecondCost; wr_omega
     · refine Or.inr (Or.inr ⟨by simp_all, ?_, rfl⟩)
-      simp only [List.length_append]; omega
+      simp only [List.length_append]; wr_omega
 
 theorem lcSecond_meets {w : ℕ} {p : Program} {f degP prefP violP appP : ℕ}
     (hp : p.procs[f]? = some (lcSecond degP prefP violP appP))

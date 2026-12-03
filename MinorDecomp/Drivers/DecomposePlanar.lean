@@ -60,10 +60,10 @@ private theorem planarWidthBlock {h td used : ℕ} (xs : List ℕ)
       Assn.block (td + xs.length) (used - (td + xs.length)) ≤
       Assn.block (h + 2) (used - (h + 2)) := by
   refine (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block rfl)) le_rfl).trans_eq ?_
-  have ht : xs.length + (used - (td + xs.length)) = used - td := by omega
+  have ht : xs.length + (used - (td + xs.length)) = used - td := by wr_omega
   rw [mul_assoc, ← Assn.block_add, ht]
   have he := Assn.block_add (h + 2) (td - (h + 2)) (used - td)
-  rw [Nat.add_sub_of_le hlo, show td - (h + 2) + (used - td) = used - (h + 2) by omega] at he
+  rw [Nat.add_sub_of_le hlo, show td - (h + 2) + (used - td) = used - (h + 2) by wr_omega] at he
   exact he.symm
 
 private theorem planarAnswerBuffer (out : ℕ) (D : TreeDecomp) (tail : ℕ) :
@@ -73,7 +73,7 @@ private theorem planarAnswerBuffer (out : ℕ) (D : TreeDecomp) (tail : ℕ) :
     Assn.list (out + 1 + D.encode.length + 1) (List.replicate D.k 0) *
     Assn.free (out + (D.encode.length + D.k + 2)) tail := by
   rw [Assn.free_add' out]
-  have h₁ : D.encode.length + D.k + 2 = 1 + (D.encode.length + (1 + D.k)) := by omega
+  have h₁ : D.encode.length + D.k + 2 = 1 + (D.encode.length + (1 + D.k)) := by wr_omega
   rw [h₁, Assn.free_add', Assn.free_add' (out + 1),
     Assn.free_add' (out + 1 + D.encode.length)]
   simp only [show ∀ x, Assn.free x 1 = (x ↦ 0) by intro; simp [Assn.free_succ], mul_assoc]
@@ -99,18 +99,18 @@ theorem decomposePlanar_meets {w : ℕ} {p : Program} {f widthP writeP : ℕ} {C
   obtain ⟨D, hD, htree, hbags⟩ := widthTest_planar_hit hH hplan hG.1 hmiss hres
   subst res
   simp only [widthTestWords] at hhi ⊢
-  have hDlen : D.encode.length ≤ budget := by omega
-  have hlo' : h + 2 < 2 ^ w := by omega
+  have hDlen : D.encode.length ≤ budget := by wr_omega
+  have hlo' : h + 2 < 2 ^ w := by wr_omega
   have hLen : (1 :: (boundedBagAnswer D).encode).length = D.encode.length + D.k + 2 := by
     rw [boundedBagAnswer_words]
     simp
-    omega
+    wr_omega
   have hbuffer : D.encode.length + D.k + 2 ≤ cap := by
     have hh := boundedBagAnswer_length_le D G.size (C k) hDlen
     rw [hLen] at hh
     exact hh
   have hrem : cap + r = (D.encode.length + D.k + 2) +
-      (cap - (D.encode.length + D.k + 2) + r) := by omega
+      (cap - (D.encode.length + D.k + 2) + r) := by wr_omega
   rw [hrem]
   sep_apply planarAnswerBuffer out D (cap - (D.encode.length + D.k + 2) + r)
   sep_step
@@ -126,13 +126,13 @@ theorem decomposePlanar_meets {w : ℕ} {p : Program} {f widthP writeP : ℕ} {C
   have hLen' : (boundedBagAnswer D).encode.length + 1 = D.encode.length + D.k + 2 := hLen
   rw [← hLen']
   have hwriteSize : (boundedBagAnswer D).encode.length + 1 ≤ cap := hLen'.symm ▸ hbuffer
-  have hend : out + ((boundedBagAnswer D).encode.length + 1) ≤ h + budget + cap := by omega
+  have hend : out + ((boundedBagAnswer D).encode.length + 1) ≤ h + budget + cap := by wr_omega
   have hcredits : (17 * D.encode.length + (budget + 100) : ℕ) ≤
       (18 * C (planarForcingBound H.n) + 160) * (G.size + 1) := by
     change _ ≤ (18 * C k + 160) * (G.size + 1)
     rw [Nat.add_mul, Nat.mul_assoc]
     change _ ≤ 18 * budget + 160 * (G.size + 1)
-    omega
+    wr_omega
   sep_run
 
 end MinorDecomp

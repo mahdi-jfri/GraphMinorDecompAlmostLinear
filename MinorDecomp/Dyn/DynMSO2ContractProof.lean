@@ -164,13 +164,13 @@ theorem dynOpsMod_refRefine_meets (Kg : ℕ) :
       ((tdSortedInterSpec w).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets
       (hpd "tdSortedInter" (fun _ => tdSortedInter) (by simp [prefixDataMod]))).withCost_mono
-      fun (as, bs, _) _ => by dsimp only; omega
+      fun (as, bs, _) _ => by dsimp only; wr_omega
   have hadh : Meets w prog (idx "tdAdhesion")
       ((tdAdhesionSpec w).withCost fun (_, B, _, _, _, _, _, _) _ => 220 * (B + 1)) :=
     (tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
       (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
-      hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by omega))).withCost_mono
-      fun (_, B, _, _, _, _, _, _) _ => by dsimp only; omega
+      hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))).withCost_mono
+      fun (_, B, _, _, _, _, _, _) _ => by dsimp only; wr_omega
   have ⟨htop0, hcol0⟩ := hprefDrv (ws := w) hclC hpe hpr
   have hdp0 := (hzetaDp ha ht hbkc hbkk hbkp hbks hbkt hclC hz hzh hze hzs hadh hzn).2
   have htr0 := (hzetaTr ha ht hbkc hbkk hbkp hbks hbkt hclC hz hzh hze hadh hzt).2
@@ -181,7 +181,7 @@ theorem dynOpsMod_refRefine_meets (Kg : ℕ) :
       ((tdBfsOrdersSpec w).withCost fun d _ => 140 * (d.ms + 1)) :=
     (tdBfsOrders_meets
       (hshr "tdBfsOrders" (fun _ => tdBfsOrders) (by simp [shrinkDriverMod]))).withCost_mono
-      fun d _ => by omega
+      fun d _ => by wr_omega
   have hplE := tdPlaceEdge_meets_unif (ws := w) ha ht hclC hpe
   have hpl0 : Meets w prog (idx "tdPlaceAllEdges")
       ((tdPlaceAllEdgesSpec w).withCost fun d _ => Kpl * (d.G0.m * (d.B + 1) + 1)) :=
@@ -189,9 +189,9 @@ theorem dynOpsMod_refRefine_meets (Kg : ℕ) :
       (hshr "tdPlaceAllEdges" (fun i => tdPlaceAllEdges (i "tdPlaceEdge"))
         (by simp [shrinkDriverMod])) hplE).withCost_mono fun d _ => by
       dsimp only [Kpl]
-      have h1 : kTdPlaceEdge * (d.B + 1) + 60 ≤ (kTdPlaceEdge + 60) * (d.B + 1) := by nlinarith
+      have h1 : kTdPlaceEdge * (d.B + 1) + 60 ≤ (kTdPlaceEdge + 60) * (d.B + 1) := by wr_nlinarith
       have h2 := Nat.mul_le_mul_left d.G0.m h1
-      nlinarith
+      wr_nlinarith
   have hinit0 := (hinitM (ws := w) hclC hrpp).2
   have hexp0 := (hexpM (ws := w) ha hrm hrsub hrexp).2
   have hdfs0 := (hdfsM (ws := w) ha ht hclC hclT hpd hblk hpdfs hrhelp hrdfs).1

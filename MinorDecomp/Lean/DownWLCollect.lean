@@ -146,7 +146,7 @@ theorem dwCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hlenA' := hinv_3
       have hh_in : h ∈ S.nodeHalfEdges y := by rw [← hsplit]; simp
       have hh_b := hsll.bounds h (List.mem_cons_self ..)
-      have hh_cap : h < 2 * S.capTE := by omega
+      have hh_cap : h < 2 * S.capTE := by wr_omega
       have hnx : S.hNext.getD h 0 = rest.headD 0 := hsll.tail.head_eq
       have hsll' : ValidSLL (rest.headD 0) S.hNext (2 * S.teNext) rest := by
         have := hsll.tail; rwa [hnx] at this
@@ -169,7 +169,7 @@ theorem dwCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hdone_len : done.length + (rest.length + 1) = (S.nodeHalfEdges y).length := by
         rw [← hsplit]; simp
       have hsel_le := S.length_dwSel_le y done
-      have hn_lt : (S.dwSel y done).length < A.length := by omega
+      have hn_lt : (S.dwSel y done).length < A.length := by wr_omega
       have hsplit' : (done ++ [h]) ++ rest = S.nodeHalfEdges y := by rw [← hsplit]; simp
       sep_apply (collectAssn_unfold L S)
       sep_step; simp only [List.headD_cons] at *; rw [he_g] at *
@@ -186,13 +186,13 @@ theorem dwCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           | exact hsll'
           | (rw [hskip]; exact hsel)
           | exact hlenA'
-          | omega
+          | wr_omega
       · -- Another half-edge: its arena hyperedge is written.
         subst hte
         have hne : S.hEdge.getD h 0 ≠ S.nParEdge.getD y 0 := by assumption
         have htake := S.dwSel_append_take y done hne
         have hA_aP : aP + A.length < 2 ^ w := by rw [hlenA']; exact haP
-        have hn_W : (S.dwSel y done).length + 1 < 2 ^ w := by omega
+        have hn_W : (S.dwSel y done).length + 1 < 2 ^ w := by wr_omega
         have hset : (A.set (S.dwSel y done).length (S.hTorsoE.getD h 0)).take
             (S.dwSel y done).length.succ = S.dwSel y (done ++ [h]) := by
           rw [Nat.succ_eq_add_one, take_set_succ' hn_lt, hsel, htake]
@@ -212,19 +212,19 @@ theorem dwCollect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
           | exact hsll'
           | (rw [hlen_sel]; exact hset)
           | (rw [List.length_set]; exact hlenA')
-          | omega
+          | wr_omega
   · -- The exit.
     cases rem with
     | cons h rest =>
       have hpos := (hinv_1.bounds h (List.mem_cons_self ..)).1
-      simp only [List.headD_cons] at hcond; omega
+      simp only [List.headD_cons] at hcond; wr_omega
     | nil =>
       have hdone : done = S.nodeHalfEdges y := by simpa using hinv
       subst hdone
       sep_step -- return n
-      all_goals first | rfl | exact hinv_2 | exact hinv_3 | omega
+      all_goals first | rfl | exact hinv_2 | exact hinv_3 | wr_omega
   all_goals first
-    | omega
+    | wr_omega
     | rfl
     | (simp [dwSel]; done)
     | (have h1 := hdll.1.toValidSLL; rwa [hdll.1.head_eq] at h1)
@@ -245,7 +245,7 @@ theorem Valid.childArena_facts (hV : S.Valid G) (y : S.ActiveNode) (hy : y.1 ≠
       (S.childArena y.1).length + 1 = (S.nodeHalfEdges y.1).length := by
   classical
   obtain ⟨p, hp_eq, -, -, hte, hends⟩ := hV.parNode_spec y hy
-  set te := S.nParEdge.getD y.1 0
+  wr_set te := S.nParEdge.getD y.1 0
   have hv := hV.te_valid te hte
   have hmem := (hV.node_dll y.1 y.2.1 y.2.2).2.2.1
   have hdll := (hV.node_dll y.1 y.2.1 y.2.2).1
@@ -320,7 +320,7 @@ theorem Valid.childArena_facts (hV : S.Valid G) (y : S.ActiveNode) (hy : y.1 ≠
       hpo_p, hp_eq]
   · rw [hca, List.length_map, List.length_erase_of_mem hp_in]
     have := List.length_pos_of_mem hp_in
-    omega
+    wr_omega
 
 
 end SBDState

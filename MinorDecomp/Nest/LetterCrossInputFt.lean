@@ -31,14 +31,14 @@ private theorem letterSlice_reverse_eq {l : List ℕ} {a b : ℕ} (hab : a ≤ b
     (letterSlice l a b).reverse = letterSlice l.reverse (l.length - b) (l.length - a) := by
   unfold letterSlice
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro k hk1 hk2
     simp only [List.length_reverse, List.length_take, List.length_drop] at hk1
     rw [List.getElem_reverse]
     simp only [List.getElem_take, List.getElem_drop, List.getElem_reverse, List.length_take,
       List.length_drop]
     congr 1
-    omega
+    wr_omega
 
 /-- `letterSeg` is invariant under reversing the boundary. -/
 private theorem letterSeg_reverse {bank : List ℕ} (hnd : bank.Nodup) {p q : ℕ}
@@ -53,14 +53,14 @@ private theorem letterSeg_reverse {bank : List ℕ} (hnd : bank.Nodup) {p q : �
     conv_lhs => rw [← List.getElem_idxOf hq_lt]
     exact letterIdxOf_reverse hnd hq_lt
   rcases lt_trichotomy (bank.idxOf p) (bank.idxOf q) with hlt | heq | hgt
-  · rw [letterSeg_of_le (le_of_lt hlt), letterSeg_of_gt (by omega), hp_rev, hq_rev]
+  · rw [letterSeg_of_le (le_of_lt hlt), letterSeg_of_gt (by wr_omega), hp_rev, hq_rev]
     have h2 : bank.length - 1 - bank.idxOf p - (bank.length - 1 - bank.idxOf q) =
-        bank.idxOf q - bank.idxOf p := by omega
-    have h1 : bank.length - 1 - bank.idxOf q + 1 = bank.length - bank.idxOf q := by omega
+        bank.idxOf q - bank.idxOf p := by wr_omega
+    have h1 : bank.length - 1 - bank.idxOf q + 1 = bank.length - bank.idxOf q := by wr_omega
     rw [h2, h1]
     have hrev := letterSlice_reverse_eq (l := bank) (le_of_lt hlt) (le_of_lt hq_lt)
     have hsub : bank.length - bank.idxOf p - (bank.length - bank.idxOf q) =
-        bank.idxOf q - bank.idxOf p := by omega
+        bank.idxOf q - bank.idxOf p := by wr_omega
     unfold letterSlice at hrev
     rw [hsub] at hrev
     rw [← hrev, List.reverse_reverse]
@@ -68,16 +68,16 @@ private theorem letterSeg_reverse {bank : List ℕ} (hnd : bank.Nodup) {p q : �
       rw [← List.getElem_idxOf hp_lt, ← List.getElem_idxOf hq_lt]; congr 1
     subst hpq
     simp [letterSeg_self]
-  · rw [letterSeg_of_gt hgt, letterSeg_of_le (by omega), hp_rev, hq_rev]
+  · rw [letterSeg_of_gt hgt, letterSeg_of_le (by wr_omega), hp_rev, hq_rev]
     have h2 : bank.length - 1 - bank.idxOf q - (bank.length - 1 - bank.idxOf p) =
-        bank.idxOf p - bank.idxOf q := by omega
-    have h1 : bank.length - 1 - bank.idxOf p = bank.length - (bank.idxOf p + 1) := by omega
+        bank.idxOf p - bank.idxOf q := by wr_omega
+    have h1 : bank.length - 1 - bank.idxOf p = bank.length - (bank.idxOf p + 1) := by wr_omega
     rw [h2, h1]
     have hrev := letterSlice_reverse_eq (l := bank) (a := bank.idxOf q + 1) (b := bank.idxOf p + 1)
-      (by omega) (by omega)
+      (by wr_omega) (by wr_omega)
     have hsub1 : bank.length - (bank.idxOf q + 1) - (bank.length - (bank.idxOf p + 1)) =
-        bank.idxOf p - bank.idxOf q := by omega
-    have hsub2 : bank.idxOf p + 1 - (bank.idxOf q + 1) = bank.idxOf p - bank.idxOf q := by omega
+        bank.idxOf p - bank.idxOf q := by wr_omega
+    have hsub2 : bank.idxOf p + 1 - (bank.idxOf q + 1) = bank.idxOf p - bank.idxOf q := by wr_omega
     unfold letterSlice at hrev
     rw [hsub1, hsub2] at hrev
     exact hrev.symm
@@ -97,14 +97,14 @@ private theorem letterSlice_min_seam {bank : List ℕ} {p q : ℕ}
     rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_idxOf hj
   rcases le_or_gt i j with hle | hgt
   · rw [min_eq_left hle, letterSlice_empty (le_refl _), List.reverse_nil, List.nil_append,
-      ← letterSlice_single hi, letterSlice_append (by omega) (by omega),
+      ← letterSlice_single hi, letterSlice_append (by wr_omega) (by wr_omega),
       letterSeg_of_le hle]
     change letterSlice bank i (j + 1) = letterSlice bank i j ++ [q]
-    rw [← hqj, ← letterSlice_single hj, letterSlice_append hle (by omega)]
+    rw [← hqj, ← letterSlice_single hj, letterSlice_append hle (by wr_omega)]
   · rw [min_eq_right (le_of_lt hgt), letterSlice_empty (le_refl _), List.append_nil, hqj,
       letterSeg_of_gt hgt]
     unfold letterSlice
-    rw [show i + 1 - (j + 1) = i - j by omega]
+    rw [show i + 1 - (j + 1) = i - j by wr_omega]
 
 /-- Seam identity at a `max`-corner of a boundary. -/
 private theorem letterSlice_max_seam {bank : List ℕ} {p q : ℕ}
@@ -126,15 +126,15 @@ private theorem letterSlice_max_seam {bank : List ℕ} {p q : ℕ}
   · rw [max_eq_left (le_of_lt hgt), letterSlice_empty (le_refl _), List.nil_append,
       letterSeg_of_gt hgt]
     have hsplit : letterSlice bank j i = [q] ++ letterSlice bank (j + 1) i := by
-      rw [← hqj, ← letterSlice_single hj, letterSlice_append (by omega) (by omega)]
+      rw [← hqj, ← letterSlice_single hj, letterSlice_append (by wr_omega) (by wr_omega)]
     rw [hsplit, List.reverse_append, List.reverse_singleton, ← List.append_assoc]
     have hfront : [bank.getD i 0] ++ (letterSlice bank (j + 1) i).reverse =
         (letterSlice bank (j + 1) (i + 1)).reverse := by
       rw [show ([bank.getD i 0] : List ℕ) = [bank.getD i 0].reverse from rfl,
-        ← List.reverse_append, ← letterSlice_single hi, letterSlice_append (by omega) (by omega)]
+        ← List.reverse_append, ← letterSlice_single hi, letterSlice_append (by wr_omega) (by wr_omega)]
     rw [hfront]
     unfold letterSlice
-    rw [show i + 1 - (j + 1) = i - j by omega]
+    rw [show i + 1 - (j + 1) = i - j by wr_omega]
 
 private theorem chord_nds_dropLast {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     (W : LetterChord M f Ω) :
@@ -163,21 +163,21 @@ private theorem mem_letterSeg_idx_bounds {bank : List ℕ} (hnd : bank.Nodup) {p
   · rw [letterSeg_of_le hle] at hv
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
     simp only [List.length_take, List.length_drop] at hk
-    have hlt : bank.idxOf p + k < bank.length := by omega
+    have hlt : bank.idxOf p + k < bank.length := by wr_omega
     have hget : ((bank.drop (bank.idxOf p)).take (bank.idxOf q - bank.idxOf p))[k] =
         bank[bank.idxOf p + k]'hlt := by simp [List.getElem_take, List.getElem_drop]
     rw [hget]
     refine ⟨List.getElem_mem hlt, ?_, ?_⟩ <;>
-      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf p + k) hlt] <;> omega
+      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf p + k) hlt] <;> wr_omega
   · rw [letterSeg_of_gt hgt, List.mem_reverse] at hv
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
     simp only [List.length_take, List.length_drop] at hk
-    have hlt : bank.idxOf q + 1 + k < bank.length := by omega
+    have hlt : bank.idxOf q + 1 + k < bank.length := by wr_omega
     have hget : ((bank.drop (bank.idxOf q + 1)).take (bank.idxOf p - bank.idxOf q))[k] =
         bank[bank.idxOf q + 1 + k]'hlt := by simp [List.getElem_take, List.getElem_drop]
     rw [hget]
     refine ⟨List.getElem_mem hlt, ?_, ?_⟩ <;>
-      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf q + 1 + k) hlt] <;> omega
+      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf q + 1 + k) hlt] <;> wr_omega
 
 section Ft
 
@@ -392,8 +392,8 @@ theorem Vout_sph (X : ch.PieceRing) (sph : BandSphere S.graph n)
 /-- A vertex on `Ω_g` lying on the `top` cycle `D_{3n+1}` lies on the prefix of path `kA_top` or
 `kB_top` up to its restriction point. -/
 private theorem top_Ω_on_rail {v : ℕ}
-    (hvD : v ∈ (su.cyc.D ⟨3 * n + 1, by omega⟩).verts) (hvΩ : v ∈ su.ext.rc.Ω_g) :
-    let top : Fin (3 * n + 3) := ⟨3 * n + 1, by omega⟩
+    (hvD : v ∈ (su.cyc.D ⟨3 * n + 1, by wr_omega⟩).verts) (hvΩ : v ∈ su.ext.rc.Ω_g) :
+    let top : Fin (3 * n + 3) := ⟨3 * n + 1, by wr_omega⟩
     let kA := letterRailA hn top
     let kB := letterRailB hn top
     (v ∈ ((su.radX kA).subpath 0 (su.ext.bX0 (su.ext.sel kA))).verts ∨
@@ -428,8 +428,8 @@ private theorem top_Ω_on_rail {v : ℕ}
         (Nat.lt_of_succ_lt (su.ext.hbY0 _)) _).mpr ⟨q, Nat.zero_le _, hq2, hq_lt, rfl⟩
   have hCg : v ∈ (C su.gR).verts := su.pre_C hvΩ
   have hring_ne : su.gR ≠ ⟨su.gR.1 + 1 + top.1, by
-      have := bandStep_g_room hn hc_room; dsimp [LetterCrossSetup.gR, top]; omega⟩ := by
-    intro h; have := congrArg Fin.val h; dsimp [LetterCrossSetup.gR, top] at this; omega
+      have := bandStep_g_room hn hc_room; dsimp [LetterCrossSetup.gR, top]; wr_omega⟩ := by
+    intro h; have := congrArg Fin.val h; dsimp [LetterCrossSetup.gR, top] at this; wr_omega
   rcases (su.cyc.hD_verts top v).mp hvD with hA | hG | hB | hW
   · exact Or.inl (hmid_Ω kA hA)
   · exact (Set.disjoint_left.mp (hN.disjoint _ _ hring_ne) hCg
@@ -440,16 +440,16 @@ private theorem top_Ω_on_rail {v : ℕ}
 
 /-- Every label of `letterCrossFt` misses the top cycle `D_{3n+1}`. -/
 theorem ft_top (sph : BandSphere S.graph n)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) :
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) :
     ∀ v ∈ letterCrossFt ch.W1 ch.S1 ch.W2 ch.S2
         ([su.x1'] ++ su.inX' ++ [su.xR']) ([su.yR'] ++ su.inY' ++ [su.y1']),
       v ∉ (sph.D (BandSphere.top n)).verts := by
   intro v hv hvD
   rw [hD (BandSphere.top n)] at hvD
-  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by omega⟩
+  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by wr_omega⟩
   change v ∈ (su.cyc.D top).verts at hvD
   have htop_ne : top ≠ letterEx n := by
-    intro h; have := congrArg Fin.val h; dsimp [top, letterEx] at this; omega
+    intro h; have := congrArg Fin.val h; dsimp [top, letterEx] at this; wr_omega
   have hD_disj : v ∉ (su.cyc.D (letterEx n)).verts := fun hEx =>
     Set.disjoint_left.mp (su.cyc.hD_disj top (letterEx n) htop_ne) hvD hEx
   have hYb_rev : [su.yR'] ++ su.inY' ++ [su.y1'] = su.Yb.reverse := su.Yb_reverse.symm
@@ -512,14 +512,14 @@ theorem ft_top (sph : BandSphere S.graph n)
   -- Path bounds for `top`.
   let kA := letterRailA hn top
   let kB := letterRailB hn top
-  have hkA_val : kA.1 = 3 * n + 3 := by simp only [kA, letterRailA, top]; omega
-  have hkB_val : kB.1 = 5 * n - 4 := by simp only [kB, letterRailB, top]; omega
+  have hkA_val : kA.1 = 3 * n + 3 := by simp only [kA, letterRailA, top]; wr_omega
+  have hkB_val : kB.1 = 5 * n - 4 := by simp only [kB, letterRailB, top]; wr_omega
   have haS := su.aS_val
   have hbS := su.bS_val
-  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by omega
-  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by omega
-  have hkA_lt : kA < su.aS := Fin.lt_def.mpr (by omega)
-  have hlt_kB : su.bS < kB := Fin.lt_def.mpr (by omega)
+  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by wr_omega
+  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by wr_omega
+  have hkA_lt : kA < su.aS := Fin.lt_def.mpr (by wr_omega)
+  have hlt_kB : su.bS < kB := Fin.lt_def.mpr (by wr_omega)
   -- Helper: any `v ∈ Xb` on `D top` has index `< min pwA pcA` or `> max pwB pcB`.
   have hX_out : v ∈ su.Xb →
       su.Xb.idxOf v < min su.pwA su.pcA ∨ max su.pwB su.pcB < su.Xb.idxOf v := by
@@ -577,14 +577,14 @@ theorem ft_top (sph : BandSphere S.graph n)
       (su.mem_Yb_of_inY (su.wY_inY su.aS_inner)) (su.mem_Yb_of_inY (su.cY_inY su.aS_inner)) h2
     rcases hY_out hvY with h | h <;>
       dsimp only [LetterCrossSetup.qwA, LetterCrossSetup.qcA, LetterCrossSetup.qwB,
-        LetterCrossSetup.qcB] at ho h <;> omega
+        LetterCrossSetup.qcB] at ho h <;> wr_omega
   · exact hD_disj (hS1_sub v (List.mem_reverse.mp ((List.dropLast_sublist _).subset h3)))
   · rw [S1_startLab su ch, W2_startLab su ch] at h4
     obtain ⟨hvX, hlo, hhi⟩ := mem_letterSeg_idx_bounds su.Xb_nodup
       (su.mem_Xb_of_inX (su.cX_inX su.aS_inner)) (su.mem_Xb_of_inX (su.wX_inX su.aS_inner)) h4
     rcases hX_out hvX with h | h <;>
       dsimp only [LetterCrossSetup.pwA, LetterCrossSetup.pcA, LetterCrossSetup.pwB,
-        LetterCrossSetup.pcB] at ho h <;> omega
+        LetterCrossSetup.pcB] at ho h <;> wr_omega
   · exact hD_disj (hW2_sub v ((List.dropLast_sublist _).subset h5))
   · rw [W2_endLab su ch, S2_startLab su ch,
       letterSeg_reverse su.Yb_nodup (su.mem_Yb_of_inY (su.wY_inY su.bS_inner))
@@ -593,14 +593,14 @@ theorem ft_top (sph : BandSphere S.graph n)
       (su.mem_Yb_of_inY (su.wY_inY su.bS_inner)) (su.mem_Yb_of_inY (su.cY_inY su.bS_inner)) h6
     rcases hY_out hvY with h | h <;>
       dsimp only [LetterCrossSetup.qwA, LetterCrossSetup.qcA, LetterCrossSetup.qwB,
-        LetterCrossSetup.qcB] at ho h <;> omega
+        LetterCrossSetup.qcB] at ho h <;> wr_omega
   · exact hD_disj (hS2_sub v ((List.dropLast_sublist _).subset h7))
   · rw [S2_endLab su ch, W1_endLab su ch] at h8
     obtain ⟨hvX, hlo, hhi⟩ := mem_letterSeg_idx_bounds su.Xb_nodup
       (su.mem_Xb_of_inX (su.cX_inX su.bS_inner)) (su.mem_Xb_of_inX (su.wX_inX su.bS_inner)) h8
     rcases hX_out hvX with h | h <;>
       dsimp only [LetterCrossSetup.pwA, LetterCrossSetup.pcA, LetterCrossSetup.pwB,
-        LetterCrossSetup.pcB] at ho h <;> omega
+        LetterCrossSetup.pcB] at ho h <;> wr_omega
 
 /-- Every opening terminal lies among the corners, gaps, and long sides. -/
 theorem ports_src (sph : BandSphere S.graph n) (hports : sph.ports = su.openPorts) :
@@ -638,15 +638,15 @@ private theorem rail_inner_mem_full (k : Fin (8 * n)) {u : ℕ}
 /-- Every vertex on `su.Rs` lies on the full path of path `8n - 2`, and every vertex on `su.Ls`
 lies on the full path of path `1`. -/
 theorem side_mem_full {v : ℕ} :
-    (v ∈ su.Rs → v ∈ (P_paths (su.ext.sel ⟨8 * n - 2, by omega⟩)).verts) ∧
-    (v ∈ su.Ls → v ∈ (P_paths (su.ext.sel ⟨1, by omega⟩)).verts) := by
+    (v ∈ su.Rs → v ∈ (P_paths (su.ext.sel ⟨8 * n - 2, by wr_omega⟩)).verts) ∧
+    (v ∈ su.Ls → v ∈ (P_paths (su.ext.sel ⟨1, by wr_omega⟩)).verts) := by
   constructor
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact rail_inner_mem_full su ⟨8 * n - 2, by omega⟩ (su.prep.rect.hR_sub u hu)
+    exact rail_inner_mem_full su ⟨8 * n - 2, by wr_omega⟩ (su.prep.rect.hR_sub u hu)
   · intro hv
     obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hv
-    exact rail_inner_mem_full su ⟨1, by omega⟩ (su.prep.rect.hL_sub u hu)
+    exact rail_inner_mem_full su ⟨1, by wr_omega⟩ (su.prep.rect.hL_sub u hu)
 
 /-- An opening terminal that lies on `Ω_g` is not in the interior of either boundary. -/
 theorem openPort_not_inXY {v : ℕ} (hv : v ∈ su.openPorts) (hvΩ : v ∈ su.ext.rc.Ω_g) :
@@ -670,36 +670,36 @@ theorem openPort_not_inXY {v : ℕ} (hv : v ∈ su.openPorts) (hvΩ : v ∈ su.e
   · intro hinX
     have hpos : 0 < su.inX'.count v := List.count_pos_iff.mpr hinX
     rcases hcase with rfl | h | rfl | rfl | h | rfl
-    · simp at hcnt; omega
-    · have := List.count_pos_iff.mpr h; omega
-    · simp at hcnt; omega
-    · simp at hcnt; omega
-    · have := List.count_pos_iff.mpr h; omega
-    · simp at hcnt; omega
+    · simp at hcnt; wr_omega
+    · have := List.count_pos_iff.mpr h; wr_omega
+    · simp at hcnt; wr_omega
+    · simp at hcnt; wr_omega
+    · have := List.count_pos_iff.mpr h; wr_omega
+    · simp at hcnt; wr_omega
   · intro hinY
     have hpos : 0 < su.inY'.count v := List.count_pos_iff.mpr hinY
     rcases hcase with rfl | h | rfl | rfl | h | rfl
-    · simp at hcnt; omega
-    · have := List.count_pos_iff.mpr h; omega
-    · simp at hcnt; omega
-    · simp at hcnt; omega
-    · have := List.count_pos_iff.mpr h; omega
-    · simp at hcnt; omega
+    · simp at hcnt; wr_omega
+    · have := List.count_pos_iff.mpr h; wr_omega
+    · simp at hcnt; wr_omega
+    · simp at hcnt; wr_omega
+    · have := List.count_pos_iff.mpr h; wr_omega
+    · simp at hcnt; wr_omega
 
 /-- Every opening terminal misses the top cycle `D_{3n+1}`. -/
 theorem ports_top (sph : BandSphere S.graph n)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = su.openPorts) :
     ∀ v ∈ sph.ports, v ∉ (sph.D (BandSphere.top n)).verts := by
   intro v hv hvD
   rw [hports] at hv
   rw [hD (BandSphere.top n)] at hvD
-  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by omega⟩
+  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by wr_omega⟩
   change v ∈ (su.cyc.D top).verts at hvD
   let kA := letterRailA hn top
   let kB := letterRailB hn top
-  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by dsimp [kA, letterRailA, top]; omega
-  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by dsimp [kB, letterRailB, top]; omega
+  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by dsimp [kA, letterRailA, top]; wr_omega
+  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by dsimp [kB, letterRailB, top]; wr_omega
   by_cases hvΩ : v ∈ su.ext.rc.Ω_g
   · have hnotXY := openPort_not_inXY su hv hvΩ
     rcases top_Ω_on_rail su hvD hvΩ with (hX | hY) | (hX | hY)
@@ -747,11 +747,11 @@ theorem ports_top (sph : BandSphere S.graph n)
           rcases hjoin with ⟨h1, _⟩ | ⟨_, h2⟩
           · exact h1 ▸ he_sub.2.1
           · exact h2 ▸ he_sub.2.2
-        · have hpred : j - 1 < Q.edges.length := by omega
+        · have hpred : j - 1 < Q.edges.length := by wr_omega
           have heO := hQ_out _ (List.getElem_mem hpred)
           obtain ⟨h, -, hjoin⟩ := hQ.2.2.2.2 ⟨j - 1, hpred⟩
           have he_sub := hO_sub.2 _ heO
-          have hjeq : j - 1 + 1 = j := by omega
+          have hjeq : j - 1 + 1 = j := by wr_omega
           rw [hjeq, List.getD_eq_getElem _ _ hj] at hjoin
           rcases hjoin with ⟨_, h2⟩ | ⟨h1, _⟩
           · exact h2 ▸ he_sub.2.2
@@ -820,11 +820,11 @@ theorem ports_top (sph : BandSphere S.graph n)
             unfold Path.append; simp only [List.mem_append]
             exact Or.inr (mem_tail_of_ne_first hmem_rev (hfirst_rev ▸ hy))
       rcases hside with hR' | hL'
-      · have hne : su.ext.sel k ≠ su.ext.sel ⟨8 * n - 2, by omega⟩ := fun h => by
-          have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only at h1; omega
+      · have hne : su.ext.sel k ≠ su.ext.sel ⟨8 * n - 2, by wr_omega⟩ := fun h => by
+          have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only at h1; wr_omega
         exact Set.disjoint_left.mp (su.hP_disj _ _ hne) hfull ((side_mem_full su).1 hR')
-      · have hne : su.ext.sel k ≠ su.ext.sel ⟨1, by omega⟩ := fun h => by
-          have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only at h1; omega
+      · have hne : su.ext.sel k ≠ su.ext.sel ⟨1, by wr_omega⟩ := fun h => by
+          have h1 := congrArg Fin.val (su.ext.hsel_mono.injective h); dsimp only at h1; wr_omega
         exact Set.disjoint_left.mp (su.hP_disj _ _ hne) hfull ((side_mem_full su).2 hL')
     rcases (su.cyc.hD_verts top v).mp hvD with hA | hG | hB | hW
     · exact hmid_miss kA hkA_in.1 hkA_in.2 hA

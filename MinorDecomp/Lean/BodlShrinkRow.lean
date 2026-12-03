@@ -46,7 +46,7 @@ lemma shNec_iff_hit {G : Graph} {D : TreeDecomp} {ord par top : List ℕ}
     {i : ℕ} (hi : i < D.k) (hi0 : i ≠ 0) :
     shNec D par (ord.getD i 0) ↔ shHit (D.bags.getD (ord.getD i 0) []) top i = true := by
   have hT := hD.2.2.1
-  set t : Fin D.k := ⟨ord.getD i 0, hR.getD_lt hi⟩
+  wr_set t : Fin D.k := ⟨ord.getD i 0, hR.getD_lt hi⟩
   have hti : ord.idxOf t.1 = i := hR.idxOf_getD hi
   have ht0 : t.1 ≠ 0 := by
     intro h0
@@ -62,19 +62,19 @@ lemma shNec_iff_hit {G : Graph} {D : TreeDecomp} {ord par top : List ℕ}
     refine ⟨v, (hbag v).mpr hvt, ?_⟩
     have hvn := hD.2.2.2.2.1 t v hvt
     obtain ⟨hj, hjv, hjfirst⟩ := hC.first v hvn
-    set j := top.getD v 0
+    wr_set j := top.getD v 0
     have hji : j ≤ i := by
       by_contra hlt
-      exact hjfirst i (by omega) hvt
+      exact hjfirst i (by wr_omega) hvt
     by_contra hne
-    have hjlt : j < i := by omega
-    set s : Fin D.k := ⟨ord.getD j 0, hR.getD_lt hj⟩
+    have hjlt : j < i := by wr_omega
+    wr_set s : Fin D.k := ⟨ord.getD j 0, hR.getD_lt hj⟩
     have hsj : ord.idxOf s.1 = j := hR.idxOf_getD hj
     obtain ⟨w, hw⟩ := exists_walk_mem_bag hD hvn (x := t) (y := s) hvt hjv
     have hnot : ¬ hR.InSubtree t s := by
       intro hts
       have := hR.idxOf_le_of_inSubtree hT hts
-      omega
+      wr_omega
     exact hvp (hw _ (hR.mem_support_of_exit hT (hR.inSubtree_self hT t) hnot w).2)
   · rintro ⟨v, hvt, hvi⟩
     refine Or.inr fun hsub => ?_
@@ -118,10 +118,10 @@ theorem shNecRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   sep_enter ⟨k, B, T, t, i⟩ with ht hBT hw1
   sep_apply (adj_eq bo bb k B).symm
   have hlo := length_offsets k B
-  have hO0 : (offsets k B)[t]'(by omega) = start B t := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-  have hO1 : (offsets k B)[t + 1]'(by omega) = start B t + (B t).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega), start_succ]
+  have hO0 : (offsets k B)[t]'(by wr_omega) = start B t := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+  have hO1 : (offsets k B)[t + 1]'(by wr_omega) = start B t + (B t).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -131,14 +131,14 @@ theorem shNecRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       if shHit ((B t).take (j - start B t)) T i then 1 else 0, j, 0], start B t ≤ j,
     25 * (start B t + (B t).length - j) + 5,
     [Assn.list bo (offsets k B), Assn.list bb (targets k B), Assn.list topP T]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by omega⟩
-    have hr : r < (B t).length := by omega
-    rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by omega,
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start B t + r := ⟨j - start B t, by wr_omega⟩
+    have hr : r < (B t).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start B t + r + 1 - start B t = r + 1 by wr_omega,
       shHit_take_succ _ _ _ hr]
     have hlt := length_targets k B
     have hsu := start_succ B t
-    have hsn := start_mono B (show t + 1 ≤ k by omega)
-    have hT : (targets k B)[start B t + r]'(by omega) = (B t).getD r 0 := by
+    have hsn := start_mono B (show t + 1 ≤ k by wr_omega)
+    have hT : (targets k B)[start B t + r]'(by wr_omega) = (B t).getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD ht hr]
     have hvmem : (B t).getD r 0 ∈ B t := by
       rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hr, Option.getD_some]
@@ -160,6 +160,6 @@ theorem shNecRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     sep_run
     rw [← adj_eq]
     sep_entail
-  all_goals first | (split <;> omega) | simp [shHit]
+  all_goals first | (split <;> wr_omega) | simp [shHit]
 
 end MinorDecomp

@@ -29,11 +29,11 @@ namespace MinorDecomp
 def lpLow (N : ℕ → List ℕ) (s : ℕ) (v : ℕ) : Bool := decide ((N v).length < s)
 
 lemma lp_deg {n x : ℕ} (N : ℕ → List ℕ) (hx : x < n) :
-    (offsets n N)[x + 1]'(by rw [length_offsets]; omega) -
-      (offsets n N)[x]'(by rw [length_offsets]; omega) = (N x).length := by
-  rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), ← List.getD_eq_getElem _ 0,
-    offsets_getD N (by omega), start_succ]
-  omega
+    (offsets n N)[x + 1]'(by rw [length_offsets]; wr_omega) -
+      (offsets n N)[x]'(by rw [length_offsets]; wr_omega) = (N x).length := by
+  rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), ← List.getD_eq_getElem _ 0,
+    offsets_getD N (by wr_omega), start_succ]
+  wr_omega
 
 lemma lp_not_mem_take {X : List ℕ} (h : X.Nodup) {i : ℕ} (hi : i < X.length) :
     X[i] ∉ X.take i := by
@@ -42,7 +42,7 @@ lemma lp_not_mem_take {X : List ℕ} (h : X.Nodup) {i : ℕ} (hi : i < X.length)
   rw [List.getElem_take] at e
   have := (List.Nodup.getElem_inj_iff h).mp e
   simp at hj
-  omega
+  wr_omega
 
 lemma lp_take_succ {X : List ℕ} {i : ℕ} (hi : i < X.length) :
     X.take (i + 1) = X.take i ++ [X[i]] := by
@@ -138,7 +138,7 @@ theorem lpInit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   sep_enter ⟨n, N, s, qa, nb⟩ with hqa hqw hw
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  set F : ℕ → List ℕ := fun i => (List.range i).filter (lpLow N s) with hF
+  wr_set F : ℕ → List ℕ := fun i => (List.range i).filter (lpLow N s) with hF
   have hFl : ∀ i, (F i).length ≤ i := fun i =>
     (List.length_filter_le _ _).trans (by simp)
   rw [wsMarks_empty, ← alFill_zero n alFV]
@@ -155,19 +155,19 @@ theorem lpInit_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       rw [hFs]; simp [lpLow, h]
     have hF0 : ¬ (N i).length < s → F (i + 1) = F i := fun h => by
       rw [hFs]; simp [lpLow, h]
-    have hqlt : (F i).length < qa.length := by have := hFl i; omega
+    have hqlt : (F i).length < qa.length := by have := hFl i; wr_omega
     have hpush := alPad_set hqlt i
     have hqs1 : (N i).length < s →
         (F i ++ qa.drop (F i).length).set (F i).length i = F (i + 1) ++ qa.drop (F (i + 1)).length :=
       fun h => by rw [hpush, hF1 h, List.length_append, List.length_singleton]
-    have hxl : i < (alFill n alFV i).length := by simp; omega
-    have hol : i + 1 < (offsets n N).length := by omega
+    have hxl : i < (alFill n alFV i).length := by simp; wr_omega
+    have hol : i + 1 < (offsets n N).length := by wr_omega
     sep_run
     all_goals first
       | (exact alFill_set' (c := 1) alFV rfl)
-      | (exact hqs1 (by rw [← hd]; omega))
-      | (rw [hF1 (by rw [← hd]; omega)]; simp)
-      | (rw [hF0 (by rw [← hd]; omega)])
+      | (exact hqs1 (by rw [← hd]; wr_omega))
+      | (rw [hF1 (by rw [← hd]; wr_omega)]; simp)
+      | (rw [hF0 (by rw [← hd]; wr_omega)])
   · sep_apply (adj_eq o nb n N)
     rw [← wsMarks_range]
     sep_run
@@ -205,12 +205,12 @@ theorem lpMarkS_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
   sep_for fun j => ⟨[zA, so, Sl.length, j], j ≤ Sl.length, 10 * (Sl.length - j) + 3,
     [Assn.list zA (wsMarks n (Sl.take j).toFinset), Assn.list so ((Sl.length :: Sl) ++ sr)]⟩
   · have hj : j < Sl.length := hhi
-    have hg : ((Sl.length :: Sl) ++ sr)[j + 1]'(by simp; omega) = Sl[j] := by
+    have hg : ((Sl.length :: Sl) ++ sr)[j + 1]'(by simp; wr_omega) = Sl[j] := by
       rw [List.getElem_eq_iff, List.cons_append, List.getElem?_cons_succ,
         List.getElem?_append_left hj, List.getElem?_eq_getElem hj]
     have hx : Sl[j] < (wsMarks n (Sl.take j).toFinset).length := by
       rw [length_wsMarks]; exact hSn _ (List.getElem_mem hj)
-    have hl1 : 1 + j < ((Sl.length :: Sl) ++ sr).length := by simp; omega
+    have hl1 : 1 + j < ((Sl.length :: Sl) ++ sr).length := by simp; wr_omega
     sep_step
     rw [hg, wsMarks_set_one, lp_toFinset_take_succ hj]
   · simp only [List.take_length]
@@ -289,7 +289,7 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   sep_enter ⟨n, N, s, R, S, X, xr, rem, qa, qn, jn, nb⟩ with hX hSX hXn hrem hqa hqw hw
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  set F : ℕ → List ℕ := fun i => (X.take i).filter (lpLow N s) with hF
+  wr_set F : ℕ → List ℕ := fun i => (X.take i).filter (lpLow N s) with hF
   have hFl : ∀ i, (F i).length ≤ i := fun i =>
     (List.length_filter_le _ _).trans (by simp)
   sep_apply (show Assn.list xm (wsMarks n R) =
@@ -300,7 +300,7 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       Assn.list rm (lpRem rem ((X.take 0).toFinset \ S) jn) by simp [lpRem_empty])
   sep_apply (show Assn.list qs qa =
       Assn.list qs ((qa.take qn ++ F 0) ++ qa.drop (qa.take qn ++ F 0).length) by
-    simp [hF, List.length_take, min_eq_left (show qn ≤ qa.length by omega)])
+    simp [hF, List.length_take, min_eq_left (show qn ≤ qa.length by wr_omega)])
   sep_for (fun i (t : ℕ) => ⟨[o, s, xm, zA, rm, qs, xp, X.length, jn, qn + (F i).length, i, t],
       i ≤ X.length,
     60 * (X.length - i) + 5,
@@ -311,7 +311,7 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       Assn.list qs ((qa.take qn ++ F i) ++ qa.drop (qa.take qn ++ F i).length),
       Assn.list xp (X ++ xr)]⟩) with t
   · have hi : i < X.length := hhi
-    have hgx : (X ++ xr)[i]'(by simp; omega) = X[i] := List.getElem_append_left hi
+    have hgx : (X ++ xr)[i]'(by simp; wr_omega) = X[i] := List.getElem_append_left hi
     have hxn : X[i] < n := hXn _ (List.getElem_mem hi)
     have hxP : X[i] ∉ (X.take i).toFinset := by
       rw [List.mem_toFinset]; exact lp_not_mem_take hX hi
@@ -324,14 +324,14 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     have hxl2 : X[i] < (wsMarks n ((R \ (X.take i).toFinset) ∪
         ((X.take i).toFinset ∩ S))).length := by rw [length_wsMarks]; exact hxn
     have hxl3 : X[i] < (lpRem rem ((X.take i).toFinset \ S) jn).length := by
-      rw [length_lpRem]; omega
+      rw [length_lpRem]; wr_omega
     have hd := lp_deg N hxn
     have hTk := lp_toFinset_take_succ hi
     have hFs := lp_filter_succ (lpLow N s) hi
     have hqlen : (qa.take qn ++ F i).length = qn + (F i).length := by
-      rw [List.length_append, List.length_take, min_eq_left (by omega)]
+      rw [List.length_append, List.length_take, min_eq_left (by wr_omega)]
     have hqlt : (qa.take qn ++ F i).length < qa.length := by
-      rw [hqlen]; have := hFl i; omega
+      rw [hqlen]; have := hFl i; wr_omega
     sep_step
     rw [hgx] at hx
     subst hx
@@ -354,9 +354,9 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         | (rw [wsMarks_set_one, lp_root_in hxS, ← hTk])
         | (rw [wsMarks_set_zero, lp_s_in, ← hTk])
         | (rw [hTk, lp_p_in hxS])
-        | (rw [hF1 (by rw [← hd]; omega)]; simp; omega)
-        | (exact hqs1 (by rw [← hd]; omega))
-        | (rw [hF0 (by rw [← hd]; omega)])
+        | (rw [hF1 (by rw [← hd]; wr_omega)]; simp; wr_omega)
+        | (exact hqs1 (by rw [← hd]; wr_omega))
+        | (rw [hF0 (by rw [← hd]; wr_omega)])
     · rw [hz] at hcond
       have hxS : X[i] ∉ S := by intro h; simp [h] at hcond
       sep_run
@@ -364,13 +364,13 @@ theorem lpApplyX_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         | (rw [wsMarks_set_zero, lp_root_out hxS, ← hTk])
         | (rw [hTk, lp_s_out hxS])
         | (rw [lpRem_set, lp_p_out hxS, ← hTk])
-        | (rw [hF1 (by rw [← hd]; omega)]; simp; omega)
-        | (exact hqs1 (by rw [← hd]; omega))
-        | (rw [hF0 (by rw [← hd]; omega)])
+        | (rw [hF1 (by rw [← hd]; wr_omega)]; simp; wr_omega)
+        | (exact hqs1 (by rw [← hd]; wr_omega))
+        | (rw [hF0 (by rw [← hd]; wr_omega)])
   · have hSX' : (X.toFinset) ∩ S = S := Finset.inter_eq_right.mpr hSX
     have hSe : S \ X.toFinset = ∅ := Finset.sdiff_eq_empty_iff_subset.mpr hSX
     have hqlen : (qa.take qn ++ F X.length).length = qn + (F X.length).length := by
-      rw [List.length_append, List.length_take, min_eq_left (by omega)]
+      rw [List.length_append, List.length_take, min_eq_left (by wr_omega)]
     sep_apply (adj_eq o nb n N)
     sep_step
     all_goals (rw [hqlen]; simp only [hF, List.take_length])

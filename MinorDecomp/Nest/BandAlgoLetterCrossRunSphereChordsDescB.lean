@@ -182,8 +182,8 @@ private lemma free86_split (p : ℕ) :
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
   simp only [Nat.zero_mul, Nat.add_zero, Nat.sub_zero]
   rw [show (86 : ℕ) = 9 + (8 + (8 + (4 * 14 + 5))) from rfl, hpeel, hpeel, hpeel, hpeel]
-  simp only [show p + 51 + 9 = p + 60 by omega, show p + 60 + 8 = p + 68 by omega,
-    show p + 68 + 8 = p + 76 by omega, show p + 76 + 4 * 14 = p + 132 by omega, mul_assoc]
+  simp only [show p + 51 + 9 = p + 60 by wr_omega, show p + 60 + 8 = p + 68 by wr_omega,
+    show p + 68 + 8 = p + 76 by wr_omega, show p + 76 + 4 * 14 = p + 132 by wr_omega, mul_assoc]
 
 private lemma free_piece14_step (pD0 k : ℕ) (hk : k < 4) :
     Assn.free (pD0 + k * 14) ((4 - k) * 14) =
@@ -192,10 +192,10 @@ private lemma free_piece14_step (pD0 k : ℕ) (hk : k < 4) :
       Assn.free (pD0 + (k + 1) * 14) ((4 - (k + 1)) * 14) := by
   have hpeel : ∀ q a b, Assn.free q (a + b) = Assn.free q a * Assn.free (q + a) b := fun q a b => by
     unfold Assn.free; rw [List.replicate_add, Assn.list_append, List.length_replicate]
-  have h1 : (4 - k) * 14 = 10 + (4 + (4 - (k + 1)) * 14) := by omega
+  have h1 : (4 - k) * 14 = 10 + (4 + (4 - (k + 1)) * 14) := by wr_omega
   rw [h1, hpeel, hpeel]
   simp only [Assn.free, List.nil_append,
-    show pD0 + k * 14 + 10 + 4 = pD0 + (k + 1) * 14 by omega, mul_assoc]
+    show pD0 + k * 14 + 10 + 4 = pD0 + (k + 1) * 14 by wr_omega, mul_assoc]
 
 private def lcPieceDescsDone (pD0 pBase0 S : ℕ) : ℕ → Assn
   | 0 => 1
@@ -217,14 +217,14 @@ public theorem lcRunSphereChordsDescB_meets {w : ℕ} {p : Program} {fn write10 
   have gRc : ∀ i (hi : i < u.dRect.length), u.dRect[i]! = u.dRect[i] := fun i hi => getElem!_pos _ i hi
   have gRf : ∀ i (hi : i < u.dRef.length), u.dRef[i]! = u.dRef[i] := fun i hi => getElem!_pos _ i hi
   have gCm : ∀ i (hi : i < u.copyMeta.length), u.copyMeta[i]! = u.copyMeta[i] := fun i hi => getElem!_pos _ i hi
-  rw [gRc 25 (by omega)] at hRc25
-  rw [gRf 0 (by omega)] at hRf0; rw [gRf 1 (by omega)] at hRf1
-  rw [gRf 2 (by omega)] at hRf2; rw [gRf 3 (by omega)] at hRf3
-  rw [gRf 6 (by omega)] at hRf6; rw [gRf 7 (by omega)] at hRf7
-  rw [gRf 8 (by omega)] at hRf8; rw [gRf 9 (by omega)] at hRf9
-  rw [gRf 10 (by omega)] at hRf10; rw [gRf 13 (by omega)] at hRf13
-  rw [gRf 14 (by omega)] at hRf14; rw [gRf 15 (by omega)] at hRf15
-  rw [gCm 22 (by omega)] at hCm22; rw [gCm 23 (by omega)] at hCm23
+  rw [gRc 25 (by wr_omega)] at hRc25
+  rw [gRf 0 (by wr_omega)] at hRf0; rw [gRf 1 (by wr_omega)] at hRf1
+  rw [gRf 2 (by wr_omega)] at hRf2; rw [gRf 3 (by wr_omega)] at hRf3
+  rw [gRf 6 (by wr_omega)] at hRf6; rw [gRf 7 (by wr_omega)] at hRf7
+  rw [gRf 8 (by wr_omega)] at hRf8; rw [gRf 9 (by wr_omega)] at hRf9
+  rw [gRf 10 (by wr_omega)] at hRf10; rw [gRf 13 (by wr_omega)] at hRf13
+  rw [gRf 14 (by wr_omega)] at hRf14; rw [gRf 15 (by wr_omega)] at hRf15
+  rw [gCm 22 (by wr_omega)] at hCm22; rw [gCm 23 (by wr_omega)] at hCm23
   sep_apply free86_split pDescBuf
   -- pRails (9 words)
   sep_step; sep_step; subst pWR; sep_step
@@ -278,7 +278,7 @@ public theorem lcRunSphereChordsDescB_meets {w : ℕ} {p : Program} {fn write10 
   -- Set up pBase, pD and run the 4-piece loop
   sep_step; subst pBase
   sep_step
-  set blk := lcRunChordPieceBlockSpace u.S
+  wr_set blk := lcRunChordPieceBlockSpace u.S
   have hblk : blk = 37 * u.S + 18 := rfl
   sep_for (fun k (u0 : ℕ) =>
     ⟨[pRectDesc, pRefDesc, pPrepBuf, pCopyBuf, pDescBuf, pWork, u.nG, u.mG, u.S,
@@ -298,11 +298,11 @@ public theorem lcRunSphereChordsDescB_meets {w : ℕ} {p : Program} {fn write10 
       lcPieceDescsDone (pDescBuf + 76) (pWork + 33 * u.S + 15) u.S k,
       Assn.free (pDescBuf + 76 + k * 14) ((4 - k) * 14),
       Assn.free (pDescBuf + 132) 5]⟩) with u0
-  · have hk : k < 4 := by omega
-    have hk_blk : (k + 1) * blk ≤ 4 * blk := Nat.mul_le_mul_right blk (by omega)
+  · have hk : k < 4 := by wr_omega
+    have hk_blk : (k + 1) * blk ≤ 4 * blk := Nat.mul_le_mul_right blk (by wr_omega)
     have hbase_w : pWork + 33 * u.S + 15 + k * blk + (37 * u.S + 18) < 2 ^ w := by
-      rw [Nat.add_mul, Nat.one_mul] at hk_blk; omega
-    set b := pWork + 33 * u.S + 15 + k * blk
+      rw [Nat.add_mul, Nat.one_mul] at hk_blk; wr_omega
+    wr_set b := pWork + 33 * u.S + 15 + k * blk
     sep_apply free_piece14_step (pDescBuf + 76) k hk
     sep_step from (⟨[], 10, b, b + 4 * u.S, b + 8 * u.S, b + 12 * u.S + 4,
       b + 20 * u.S + 8, b + 21 * u.S + 8, b + 23 * u.S + 8, b + 31 * u.S + 12,
@@ -350,9 +350,9 @@ public theorem lcRunSphereChordsDescB_meets {w : ℕ} {p : Program} {fn write10 
     sep_step
     unfold lcRunChordsDescBOut
     simp only [lcPieceDescsDone, lcRunChordsBuildPtrs, one_mul, Nat.zero_mul, Nat.add_zero,
-      show pDescBuf + 76 + 14 = pDescBuf + 90 by omega,
-      show pDescBuf + 76 + 2 * 14 = pDescBuf + 104 by omega,
-      show pDescBuf + 76 + 3 * 14 = pDescBuf + 118 by omega, mul_assoc]
+      show pDescBuf + 76 + 14 = pDescBuf + 90 by wr_omega,
+      show pDescBuf + 76 + 2 * 14 = pDescBuf + 104 by wr_omega,
+      show pDescBuf + 76 + 3 * 14 = pDescBuf + 118 by wr_omega, mul_assoc]
     sep_entail
   · simp only [lcPieceDescsDone, one_mul]
     sep_entail

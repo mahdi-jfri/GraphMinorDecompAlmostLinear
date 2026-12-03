@@ -119,7 +119,7 @@ theorem l108Out_shift_le_half_sub_x : dr.pc.shift + x ≤ I.t / 2 := by
   have := I.u_ge; have := I.half_eq; have := I.t_eq; have := I.u_def
   have := dr.pc.sel0_lt
   unfold SplitInput.PlanarChoice.shift
-  omega
+  wr_omega
 
 theorem l108Out_cRed_gap_val0 (i : Fin (x / 2)) :
     (dr.pc.gap opL (dr.cRed opL i)).1 = (I.t / 2 - x - dr.pc.shift) + i.1 := by
@@ -128,7 +128,7 @@ theorem l108Out_cRed_gap_val0 (i : Fin (x / 2)) :
   change (dr.pc.gap opL (dr.cRed opL i)).1 = _ at h
   rw [h, show (opL : Fin BandKind.planar.openings).1 = 0 from rfl, dr.pc.redLeg_rot_val0]
   dsimp only []
-  omega
+  wr_omega
 
 theorem l108Out_cBlue_gap_val0 (j : Fin (x / 2)) :
     (dr.pc.gap opL (dr.cBlue opL j)).1 = (I.t / 2 - dr.pc.shift) + j.1 := by
@@ -137,7 +137,7 @@ theorem l108Out_cBlue_gap_val0 (j : Fin (x / 2)) :
   change (dr.pc.gap opL (dr.cBlue opL j)).1 = _ at h
   rw [h, show (opL : Fin BandKind.planar.openings).1 = 0 from rfl, dr.pc.blueLeg_rot_val0]
   dsimp only []
-  omega
+  wr_omega
 
 theorem l108Out_cRed_gap_val1 (i : Fin (x / 2)) :
     (dr.pc.gap opR (dr.cRed opR i)).1 = (I.t - dr.pc.shift) + i.1 := by
@@ -147,7 +147,7 @@ theorem l108Out_cRed_gap_val1 (i : Fin (x / 2)) :
   change (dr.pc.gap opR (dr.cRed opR i)).1 = _ at h
   rw [h, show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, dr.pc.redLeg_rot_val1]
   dsimp only []
-  omega
+  wr_omega
 
 theorem l108Out_cBlue_gap_val1 (j : Fin (x / 2)) :
     (dr.pc.gap opR (dr.cBlue opR j)).1 = (I.t - x - dr.pc.shift) + j.1 := by
@@ -157,7 +157,7 @@ theorem l108Out_cBlue_gap_val1 (j : Fin (x / 2)) :
   change (dr.pc.gap opR (dr.cBlue opR j)).1 = _ at h
   rw [h, show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, dr.pc.blueLeg_rot_val1]
   dsimp only []
-  omega
+  wr_omega
 
 /-- The word list of `dr.kmap o` splits into the `x / 2` red gap indices followed by the `x / 2`
 blue gap indices. -/
@@ -167,14 +167,14 @@ theorem l108Out_kmapWords_split (o : Fin BandKind.planar.openings) :
       List.ofFn (fun j : Fin (x / 2) => (dr.cBlue o j).1) := by
   have hx := I.hx_even
   apply List.ext_getElem
-  · simp; omega
+  · simp; wr_omega
   · intro idx h1 h2
     have hidx : idx < x := by simpa using h1
     rw [List.getElem_ofFn]
     by_cases hlt : idx < x / 2
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_ofFn,
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_ofFn,
         dr.kmap_of_lt o ⟨idx, hidx⟩ hlt]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn,
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn,
         dr.kmap_of_ge o ⟨idx, hidx⟩ hlt]
       simp
 
@@ -187,7 +187,7 @@ theorem l108Out_gap_unique (o : Fin BandKind.planar.openings) {k₁ k₂ : Fin (
 /-- `encodeBankedCylinder (dr.childCyl bc o)` is literally the radial path path-reindexing of `bc`'s
 child cylinder for opening `o` along `dr.kmap o`. -/
 theorem l108Out_childCyl_encode {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side)
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side)
     (o : Fin BandKind.planar.openings) :
     encodeBankedCylinder (dr.childCyl bc o) =
       encodeCylinder (bc.T' o) (bc.hR' o) (bc.arcChoice' o) (bc.hN' o) (bc.P' o ∘ dr.kmap o) := by
@@ -200,7 +200,7 @@ theorem l108Out_childCyl_encode {Z₂ : Finset ℕ} {side : ℕ → Option (Fin 
 /-- Reindexing the child cylinder by `dr.kmap o` does not increase its encoded length. -/
 theorem l108Out_childCyl_length_le {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side)
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side)
     (o : Fin BandKind.planar.openings) :
     (encodeBankedCylinder (dr.childCyl bc o)).length ≤
       (encodeCylinder (bc.T' o) (bc.hR' o) (bc.arcChoice' o) (bc.hN' o) (bc.P' o)).length := by
@@ -253,7 +253,7 @@ private theorem l108Out_ofFn_op {α : Type*} (f : Fin BandKind.planar.openings �
     rcases i with _ | _ | i
     · rfl
     · rfl
-    · exfalso; change _ < 2 at h1; omega
+    · exfalso; change _ < 2 at h1; wr_omega
 
 theorem l108Out_childrenParts_eq :
     bc.childrenParts =
@@ -301,7 +301,7 @@ end InputParts
 theorem l108Out_cell_encode_length (c : Cell) :
     c.encode.length = 4 + c.ports.length + c.verts.length + c.edges.length := by
   simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-- Byte/word offset of cell `k` inside `cells.flatMap Cell.encode`. -/
 def l108OutCellOff (cells : List Cell) (k : ℕ) : ℕ :=
@@ -325,7 +325,7 @@ theorem l108OutCellOff_le (cells : List Cell) {k : ℕ} (_hk : k ≤ cells.lengt
   unfold l108OutCellOff
   have h : cells = cells.take k ++ cells.drop k := (List.take_append_drop k cells).symm
   conv_rhs => rw [List.take_length, h, List.flatMap_append, List.length_append]
-  omega
+  wr_omega
 
 /-- Word `0` of `R.encode` is `R.map.F`. -/
 theorem l108Out_rend_encode_getElem_F (R : Rendition) :
@@ -342,22 +342,22 @@ theorem l108Out_rend_encode_length (R : Rendition) :
     R.encode.length = 4 + 4 * R.map.F + (R.cells.flatMap Cell.encode).length := by
   rw [l108Out_rend_encode_eq]
   simp only [List.length_append, List.length_cons, List.length_nil, surf_encode_length]
-  omega
+  wr_omega
 
 /-- Reading `R.map.encode`, `R.outer`, and `R.cells.length` from `R.encode`. -/
 theorem l108Out_rend_header (R : Rendition) :
     R.encode.take (1 + 4 * R.map.F) = R.map.encode ∧
-    R.encode[1 + 4 * R.map.F]'(by rw [l108Out_rend_encode_length]; omega) = R.outer ∧
-    R.encode[2 + 4 * R.map.F]'(by rw [l108Out_rend_encode_length]; omega) = R.cells.length := by
+    R.encode[1 + 4 * R.map.F]'(by rw [l108Out_rend_encode_length]; wr_omega) = R.outer ∧
+    R.encode[2 + 4 * R.map.F]'(by rw [l108Out_rend_encode_length]; wr_omega) = R.cells.length := by
   have hm := surf_encode_length R.map
   refine ⟨?_, ?_, ?_⟩
   · rw [l108Out_rend_encode_eq, List.append_assoc, List.append_assoc, ← hm, List.take_left]
   · rw [← List.getD_eq_getElem _ 0, l108Out_rend_encode_eq, List.append_assoc, List.append_assoc,
-      List.getD_append_right _ _ _ _ (by omega), hm, Nat.sub_self]
+      List.getD_append_right _ _ _ _ (by wr_omega), hm, Nat.sub_self]
     rfl
   · rw [← List.getD_eq_getElem _ 0, l108Out_rend_encode_eq, List.append_assoc, List.append_assoc,
-      List.getD_append_right _ _ _ _ (by omega), hm,
-      show 2 + 4 * R.map.F - (1 + 4 * R.map.F) = 1 by omega]
+      List.getD_append_right _ _ _ _ (by wr_omega), hm,
+      show 2 + 4 * R.map.F - (1 + 4 * R.map.F) = 1 by wr_omega]
     rfl
 
 /-- Slice of cell `k` inside `R.encode` at `3 + 4 * R.map.F + l108OutCellOff R.cells k`. -/
@@ -382,7 +382,7 @@ theorem l108Out_rend_cell_slice (R : Rendition) {k : ℕ} (hk : k < R.cells.leng
   have hoff : (R.map.encode ++ [R.outer, R.cells.length] ++
       (R.cells.take k).flatMap Cell.encode).length = off := by
     simp only [List.length_append, List.length_cons, List.length_nil, surf_encode_length]
-    dsimp only [off, l108OutCellOff]; omega
+    dsimp only [off, l108OutCellOff]; wr_omega
   rw [hpre, List.append_assoc, ← hoff, List.drop_left, List.take_left]
 
 /-- Exact field reads of cell `k` inside `R.encode` at
@@ -393,40 +393,40 @@ theorem l108Out_rend_cell_fields (R : Rendition) {k : ℕ} (hk : k < R.cells.len
     off + c.encode.length ≤ R.encode.length ∧
     R.encode[off]'(by
       have := l108OutCellOff_succ R.cells hk
-      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by omega)
+      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by wr_omega)
       have := l108Out_rend_encode_length R
       have := l108Out_cell_encode_length c
-      dsimp only [off, c] at *; omega) = c.ports.length ∧
+      dsimp only [off, c] at *; wr_omega) = c.ports.length ∧
     (R.encode.drop (off + 1)).take c.ports.length = c.ports ∧
     R.encode[off + 1 + c.ports.length]'(by
       have := l108OutCellOff_succ R.cells hk
-      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by omega)
+      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by wr_omega)
       have := l108Out_rend_encode_length R
       have := l108Out_cell_encode_length c
-      dsimp only [off, c] at *; omega) = c.verts.length ∧
+      dsimp only [off, c] at *; wr_omega) = c.verts.length ∧
     R.encode[off + 2 + c.ports.length + c.verts.length]'(by
       have := l108OutCellOff_succ R.cells hk
-      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by omega)
+      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by wr_omega)
       have := l108Out_rend_encode_length R
       have := l108Out_cell_encode_length c
-      dsimp only [off, c] at *; omega) = c.edges.length ∧
+      dsimp only [off, c] at *; wr_omega) = c.edges.length ∧
     R.encode[off + 3 + c.ports.length + c.verts.length + c.edges.length]'(by
       have := l108OutCellOff_succ R.cells hk
-      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by omega)
+      have := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by wr_omega)
       have := l108Out_rend_encode_length R
       have := l108Out_cell_encode_length c
-      dsimp only [off, c] at *; omega) = c.face := by
+      dsimp only [off, c] at *; wr_omega) = c.face := by
   intro off c
   have hsucc := l108OutCellOff_succ R.cells hk
-  have hle := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by omega)
+  have hle := l108OutCellOff_le R.cells (show k + 1 ≤ R.cells.length by wr_omega)
   have hRlen := l108Out_rend_encode_length R
   have hclen := l108Out_cell_encode_length c
-  have hbound : off + c.encode.length ≤ R.encode.length := by dsimp [off, c] at *; omega
+  have hbound : off + c.encode.length ≤ R.encode.length := by dsimp [off, c] at *; wr_omega
   have hsl := l108Out_rend_cell_slice R hk
   have hget : ∀ i (hi : i < c.encode.length),
-      R.encode[off + i]'(by omega) = c.encode[i]'hi := fun i hi => by
+      R.encode[off + i]'(by wr_omega) = c.encode[i]'hi := fun i hi => by
     have h1 : ((R.encode.drop off).take c.encode.length)[i]'(by
-        rw [List.length_take, List.length_drop]; omega) = c.encode[i]'hi := by
+        rw [List.length_take, List.length_drop]; wr_omega) = c.encode[i]'hi := by
       rw [List.getElem_of_eq hsl]
     simpa [List.getElem_take, List.getElem_drop] using h1
   have hcEq : c.encode =
@@ -434,38 +434,38 @@ theorem l108Out_rend_cell_fields (R : Rendition) {k : ℕ} (hk : k < R.cells.len
       [c.edges.length] ++ c.edges ++ [c.face] := by
     simp only [Cell.encode, encList, List.cons_append, List.nil_append, List.append_assoc]
   refine ⟨hbound, ?_, ?_, ?_, ?_, ?_⟩
-  · have := hget 0 (by omega); simpa [hcEq] using this
+  · have := hget 0 (by wr_omega); simpa [hcEq] using this
   · have h1 : (R.encode.drop (off + 1)).take c.ports.length =
         ((R.encode.drop off).take c.encode.length |>.drop 1).take c.ports.length := by
-      rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by omega)]
+      rw [List.drop_take, List.drop_drop, List.take_take, Nat.min_eq_left (by wr_omega)]
     rw [h1, hsl, hcEq]
     simp only [List.cons_append, List.nil_append, List.drop_succ_cons, List.drop_zero,
       List.append_assoc, List.take_left]
-  · simp only [show off + 1 + c.ports.length = off + (1 + c.ports.length) by omega]
-    rw [hget (1 + c.ports.length) (by omega), ← List.getD_eq_getElem _ 0, hcEq]
-    have hpre : ([c.ports.length] ++ c.ports).length = 1 + c.ports.length := by simp; omega
+  · simp only [show off + 1 + c.ports.length = off + (1 + c.ports.length) by wr_omega]
+    rw [hget (1 + c.ports.length) (by wr_omega), ← List.getD_eq_getElem _ 0, hcEq]
+    have hpre : ([c.ports.length] ++ c.ports).length = 1 + c.ports.length := by simp; wr_omega
     simp only [List.append_assoc]
-    rw [← List.append_assoc [c.ports.length], List.getD_append_right _ _ _ _ (by omega), hpre,
+    rw [← List.append_assoc [c.ports.length], List.getD_append_right _ _ _ _ (by wr_omega), hpre,
       Nat.sub_self]
     rfl
   · simp only [show off + 2 + c.ports.length + c.verts.length =
-        off + (2 + c.ports.length + c.verts.length) by omega]
-    rw [hget (2 + c.ports.length + c.verts.length) (by omega), ← List.getD_eq_getElem _ 0, hcEq]
+        off + (2 + c.ports.length + c.verts.length) by wr_omega]
+    rw [hget (2 + c.ports.length + c.verts.length) (by wr_omega), ← List.getD_eq_getElem _ 0, hcEq]
     have hpre : ([c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts).length =
-        2 + c.ports.length + c.verts.length := by simp; omega
+        2 + c.ports.length + c.verts.length := by simp; wr_omega
     simp only [List.append_assoc]
     rw [← List.append_assoc [c.ports.length], ← List.append_assoc ([c.ports.length] ++ c.ports),
       ← List.append_assoc ([c.ports.length] ++ c.ports ++ [c.verts.length]),
-      List.getD_append_right _ _ _ _ (by omega), hpre, Nat.sub_self]
+      List.getD_append_right _ _ _ _ (by wr_omega), hpre, Nat.sub_self]
     rfl
   · simp only [show off + 3 + c.ports.length + c.verts.length + c.edges.length =
-        off + (3 + c.ports.length + c.verts.length + c.edges.length) by omega]
-    rw [hget (3 + c.ports.length + c.verts.length + c.edges.length) (by omega),
+        off + (3 + c.ports.length + c.verts.length + c.edges.length) by wr_omega]
+    rw [hget (3 + c.ports.length + c.verts.length + c.edges.length) (by wr_omega),
       ← List.getD_eq_getElem _ 0, hcEq]
     have hpre : ([c.ports.length] ++ c.ports ++ [c.verts.length] ++ c.verts ++
         [c.edges.length] ++ c.edges).length =
-        3 + c.ports.length + c.verts.length + c.edges.length := by simp; omega
-    rw [List.getD_append_right _ _ _ _ (by omega), hpre, Nat.sub_self]
+        3 + c.ports.length + c.verts.length + c.edges.length := by simp; wr_omega
+    rw [List.getD_append_right _ _ _ _ (by wr_omega), hpre, Nat.sub_self]
     rfl
 
 /-! ## `l108GlueRend.words` and total output length bound -/
@@ -548,7 +548,7 @@ theorem l108Out_ordCells_length : bc.ordCells.length + 2 = bc.B.cells.length := 
   have h2le : 2 ≤ bc.B.cells.length := by
     have := Finset.card_le_card hsub
     simpa [hcard] using this
-  omega
+  wr_omega
 
 /-- Word-level decomposition of `(l108GlueRend (bc.twoHoleDisk hports) vl₁ el₁ vl₂ el₂).words`. -/
 theorem l108Out_glueRend_words_eq (hports : ∀ o, 4 ≤ (bc.hole o).ports.length)
@@ -562,7 +562,7 @@ theorem l108Out_glueRend_words_eq (hports : ∀ o, 4 ≤ (bc.hole o).ports.lengt
   have hlen := l108Out_ordCells_length bc
   have hord := l108Out_ordCells_eq bc
   have hlen' : (l108OutOrdCellsOf bc.B.cells (bc.holes opL).1 (bc.holes opR).1).length + 1 + 1 + 1 =
-      bc.B.cells.length + 1 := by rw [← hord]; omega
+      bc.B.cells.length + 1 := by rw [← hord]; wr_omega
   unfold SurfaceRendition.words l108GlueRend
   simp only [BandChildren.twoHoleDisk, List.length_cons, List.flatMap_cons, hord, hlen',
     List.cons_append, List.nil_append, List.append_assoc]
@@ -598,7 +598,7 @@ theorem l108Out_ordCells_flatMap_le :
   have hadd := Finset.sum_sdiff hsub (f := fun i : Fin bc.B.cells.length => (bc.B.cells[i]).encode.length)
   rw [Finset.sum_pair hne] at hadd
   unfold BandChildren.hole
-  omega
+  wr_omega
 
 /-- Length upper bound for `(l108GlueRend (bc.twoHoleDisk hports) vl₁ el₁ vl₂ el₂).words`. -/
 theorem l108Out_glueRend_length_le (hports : ∀ o, 4 ≤ (bc.hole o).ports.length)
@@ -616,7 +616,7 @@ theorem l108Out_glueRend_length_le (hports : ∀ o, 4 ≤ (bc.hole o).ports.leng
   have hC1 := l108Out_cell_encode_length ⟨(bc.hole opL).ports, vl₁, el₁, (bc.hole opL).face⟩
   have hC2 := l108Out_cell_encode_length ⟨(bc.hole opR).ports, vl₂, el₂, (bc.hole opR).face⟩
   simp only [List.length_append, List.length_cons, List.length_nil, l108OuterCell] at hO hC1 hC2 ⊢
-  omega
+  wr_omega
 
 /-- Sum of lengths of parts `0, 2, 3, 4, 5, 6, 7` of `bc.childrenWords` is at most
 `bc.childrenWords.length`. -/
@@ -630,7 +630,7 @@ theorem l108Out_childrenParts_sum_le :
   rw [encParts_length, l108Out_childrenParts_eq]
   simp only [List.length_cons, List.length_nil, List.map_cons, List.map_nil, List.sum_cons,
     List.sum_nil]
-  omega
+  wr_omega
 
 /-- Combined output length bound for `st1Enc`, `st2Enc`, and `glueEnc`. -/
 theorem l108Out_total_length_le {st1Len st2Len : ℕ}
@@ -653,11 +653,11 @@ theorem l108Out_total_length_le {st1Len st2Len : ℕ}
       vl₁.length + el₁.length + vl₂.length + el₂.length := by
     simp only [glueEnc, encParts_length, List.length_cons, List.length_nil, List.map_cons,
       List.map_nil, List.sum_cons, List.sum_nil]
-    omega
+    wr_omega
   have hrend := l108Out_glueRend_length_le bc hports vl₁ el₁ vl₂ el₂
   have hsum := l108Out_childrenParts_sum_le bc
   dsimp only [vl₁, el₁, vl₂, el₂] at hgl hrend ⊢
-  omega
+  wr_omega
 
 end GlueWords
 
@@ -671,9 +671,9 @@ theorem l108Out_assn_split_part (p : ℕ) (ls : List (List ℕ)) {i : ℕ} (hi :
       Assn.list (p + partStart ls (i + 1)) ((encParts ls).drop (partStart ls (i + 1))) := by
   have hsucc := partStart_succ ls hi
   have hle1 : partStart ls i ≤ (encParts ls).length :=
-    le_trans (partStart_mono ls (by omega)) (partStart_length ls).le
+    le_trans (partStart_mono ls (by wr_omega)) (partStart_length ls).le
   have hle2 : partStart ls (i + 1) ≤ (encParts ls).length :=
-    le_trans (partStart_mono ls (by omega)) (partStart_length ls).le
+    le_trans (partStart_mono ls (by wr_omega)) (partStart_length ls).le
   have hpart : ((encParts ls).drop (partStart ls i)).take (ls.getD i []).length = ls.getD i [] := by
     have h := encParts_part ls hi
     rw [hsucc, Nat.add_sub_cancel_left] at h

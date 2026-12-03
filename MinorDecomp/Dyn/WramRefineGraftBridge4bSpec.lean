@@ -32,7 +32,7 @@ public lemma refGraftPlaceEdgesMap_mem_iff (topList depList edgeU edgeV : List �
   | zero => simp [refGraftPlaceEdgesMap]
   | succ e ih =>
     dsimp only [refGraftPlaceEdgesMap]
-    set t := refGraftEdgeTarget topList depList (edgeU.getD e 0) (edgeV.getD e 0)
+    wr_set t := refGraftEdgeTarget topList depList (edgeU.getD e 0) (edgeV.getD e 0)
     by_cases hxt : x = t
     · subst x
       rw [Function.update_self, Finset.mem_insert, ih]
@@ -77,7 +77,7 @@ private lemma refGraftEdgeTarget_eq_topEdgeNode {V' : Type*} [Fintype V'] [Decid
       · rw [D'.tree.eq_of_ancestor_of_depth_eq ha hdeq]
       · rw [D'.tree.eq_of_ancestor_of_depth_eq ha hdeq.symm]
     · simp only [h2, ↓reduceIte]
-  · have h2 : D'.tree.depth (D'.topNode hD' hu) ≤ D'.tree.depth (D'.topNode hD' hv) := by omega
+  · have h2 : D'.tree.depth (D'.topNode hD' hu) ≤ D'.tree.depth (D'.topNode hD' hv) := by wr_omega
     simp only [h1, h2, ↓reduceIte]
 
 /-- Core `IsAnnotatedTD` and edge-row correctness proof for Phase 4b. -/
@@ -192,14 +192,14 @@ private lemma refGraft_phase4b_edges_spec {m m' n B cap nEdges : ℕ}
       fun _ a ha => absurd ha (Finset.notMem_empty a), ?_, ?_⟩
     · rintro x _ ⟨i, hi, rfl⟩
       obtain ⟨hu, hv, _, _, _, _, htgt, hnew_star⟩ := hedge_info i hi
-      set yStar := D'_td.topEdgeNode hD' (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv)
+      wr_set yStar := D'_td.topEdgeNode hD' (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv)
       dsimp only
       rw [htgt, hbagOf_eq yStar]
       obtain ⟨hcard, hbl, hbag⟩ := hnode_bag yStar
       exact ⟨hcard, hbl, hbag, hnew_edges_zero yStar hnew_star⟩
     · intro i hi
       obtain ⟨hu, hv, huv, hadj, _, _, htgt, _⟩ := hedge_info i hi
-      set yStar := D'_td.topEdgeNode hD' (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv)
+      wr_set yStar := D'_td.topEdgeNode hD' (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv)
       have hspec := (D'_td.topEdgeNode_spec hD' (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv) hadj).1
       refine ⟨hu, hv, Nat.ne_of_lt huv, by rw [htop1_eq _ hu]; exact hnid'_lt _,
         by rw [htop1_eq _ hv]; exact hnid'_lt _, ?_, ?_⟩
@@ -247,10 +247,10 @@ private lemma refGraft_phase4b_edges_spec {m m' n B cap nEdges : ℕ}
             have h2 := hs1.2 _ hs2.1.2 hs2.1.1
             exact (D'_td.tree.ancestor_antisymm h1 h2).trans htop'
         obtain ⟨u, v, huv, hu', hv', hadj_uv, hsym, htop_uv⟩ := hex_uv
-        set tOld := AT.toRootedTD.topEdgeNode hD hu' hv'
+        wr_set tOld := AT.toRootedTD.topEdgeNode hD hu' hv'
         have htOld_exp : tOld ∈ exploration G (Finset.range n) AT.toRootedTD Tpref X := by
           by_contra htNE
-          set xKept : { x : Fin m // ∃ b ∈ blockages G (Finset.range n) AT.toRootedTD Tpref X, AT.tree.Ancestor b x } :=
+          wr_set xKept : { x : Fin m // ∃ b ∈ blockages G (Finset.range n) AT.toRootedTD Tpref X, AT.tree.Ancestor b x } :=
             ⟨tOld, (hkept_iff tOld).mpr htNE⟩
           have hs := hkept_spec (eLoc.symm (Sum.inr xKept)) xKept (eLoc.apply_symm_apply _)
           have htop_k : D'_td.topEdgeNode hD' hu' hv' = eLoc.symm (Sum.inr xKept) :=
@@ -475,15 +475,15 @@ public lemma refGraft_phase4b_spec {m ms capIn capX : ℕ}
     rw [h1]
     have h2 : ord[i]'hi2 = topOrd.reverse[i]'(by rw [List.length_reverse, htopOrd_len]; exact hi) := by
       simp only [hord_eq]
-    rw [h2, List.getElem_reverse, List.getD_eq_getElem _ _ (by rw [htopOrd_len]; omega)]
+    rw [h2, List.getElem_reverse, List.getD_eq_getElem _ _ (by rw [htopOrd_len]; wr_omega)]
     congr 1; rw [htopOrd_len]
   have hord_botUp : ∀ i j, i < kNew → j < kNew → ∀ c p : Fin out4a.m',
       ordOut.getD i 0 = out4a.nid' c → ordOut.getD j 0 = out4a.nid' p → out4a.D'_td.tree.parent c = some p → i < j := by
     intro i j hi hj c p hic hjp hcp
     rw [hord_get_rev i hi] at hic; rw [hord_get_rev j hj] at hjp
-    have hlt := htopOrd_topDown' (kNew - 1 - j) (kNew - 1 - i) (by rw [htopOrd_len]; omega)
-      (by rw [htopOrd_len]; omega) p c hjp hic hcp
-    omega
+    have hlt := htopOrd_topDown' (kNew - 1 - j) (kNew - 1 - i) (by rw [htopOrd_len]; wr_omega)
+      (by rw [htopOrd_len]; wr_omega) p c hjp hic hcp
+    wr_omega
   -- Step 3: `computeDepthsModel` on `topOrd`
   obtain ⟨hdep_inv, hdep_pre⟩ := refGraft_computeDepths_spec hF_pref out4a.hnid'_inj out4a.hnid'_lt
     hm'_le_cap out4a.hpar_len hdep0_len
@@ -580,14 +580,14 @@ public lemma refGraft_phase4b_spec {m ms capIn capX : ℕ}
       fun u hu => Finset.mem_range.mp (hD'_td.1 y hu), fun hp_lt => ?_⟩
     have hp := hny.2.2.2.1
     cases hpy : out4a.D'_td.tree.parent y with
-    | none => rw [hpy] at hp; dsimp only at hp; omega
+    | none => rw [hpy] at hp; dsimp only at hp; wr_omega
     | some p =>
       rw [hpy] at hp; dsimp only at hp
       rw [hp, hbagOf_eq p]
       have hnp := out4a.hnode p
       have hne_py : p ≠ y := fun he => by
         subst he
-        have := out4a.D'_td.tree.depth_eq_succ_of_parent hpy; omega
+        have := out4a.D'_td.tree.depth_eq_succ_of_parent hpy; wr_omega
       exact ⟨fun h => hne_py (out4a.hnid'_inj h), hnp.2.1, hnp.1, hnp.2.2.1⟩
   · -- Assemble `D'` with `RefGraftActiveTD`, `hlr'`, and `RefNewOrderOk`
     refine ⟨D', hD'_toTD, ?_, fun y => ⟨(out4a.hnode y).2.2.2.2.1, (out4a.hnode y).2.2.2.2.2.1⟩, ?_, hord_len⟩

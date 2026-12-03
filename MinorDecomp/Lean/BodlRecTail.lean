@@ -57,7 +57,7 @@ lemma shZ_le (D : TreeDecomp) (n : ℕ) : shZ D n ≤ 20 * D.encode.length + 2 *
   have h4 : D.encode.length = (encLists D.bags).length + (encPairs D.treeEdges).length := by
     simp [TreeDecomp.encode]
   unfold shZ tdLoadZ tdLoadA TreeDecomp.k
-  omega
+  wr_omega
 
 /-- The work area of `bodlTail`: the output of `𝒜`, the work area of `shrink`, and its output. -/
 def tlZ (R : ℕ) (G : Graph) (T : TreeDecomp) : ℕ :=
@@ -114,7 +114,7 @@ theorem bodlTail_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f imp shr cp 
     (hcp : Meets w p cp ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)) :
     Meets w p f ((tlSpec w RT).withCost fun x _ => tlCost (RT x.k) x.G x.T x.k) := by
   sep_enter x with hG hk hT hTu hTa hL hgew hddw hszw hWw hobw hw1
-  set Q := RT x.k * impSize x.G x.T with hQ
+  wr_set Q := RT x.k * impSize x.G x.T with hQ
   have hsz : impSize x.G x.T = x.G.n + x.G.m + x.T.encode.length := by
     simp [impSize, Graph.size]
   unfold tlZ at hWw ⊢
@@ -130,7 +130,7 @@ theorem bodlTail_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f imp shr cp 
   rw [← hsz, ← hQ] at hz
   subst z
   sep_step from (⟨x.G, x.T, x.k⟩ : ImpArg)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hG
   all_goals try exact hT
   all_goals try exact hTu
@@ -146,12 +146,12 @@ theorem bodlTail_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f imp shr cp 
       Assn.list (W + Q + shZ D x.G.n)
         (List.replicate (20 * Q + 2 * x.G.n + 10 - shZ D x.G.n) 0) by
     rw [← rb_split, show shZ D x.G.n + (20 * Q + 2 * x.G.n + 10 - shZ D x.G.n) =
-      20 * Q + 2 * x.G.n + 10 by omega])
+      20 * Q + 2 * x.G.n + 10 by wr_omega])
   sep_apply (show Assn.list (W + (Q + (20 * Q + 2 * x.G.n + 10))) (List.replicate Q 0) =
       Assn.list (W + Q + 20 * Q + 2 * x.G.n + 10) (List.replicate Q 0) by
-    rw [show W + (Q + (20 * Q + 2 * x.G.n + 10)) = W + Q + 20 * Q + 2 * x.G.n + 10 by omega])
+    rw [show W + (Q + (20 * Q + 2 * x.G.n + 10)) = W + Q + 20 * Q + 2 * x.G.n + 10 by wr_omega])
   sep_step from (⟨x.G, D, x.k, Q⟩ : ShrinkArg)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try exact hDl
   subst y r
   have hD'l : D'.IsLean x.G x.k := ‹_›
@@ -161,9 +161,9 @@ theorem bodlTail_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f imp shr cp 
   sep_apply (show Assn.list ob (List.replicate x.L 0) =
       Assn.list ob (List.replicate D'.encode.length 0) *
       Assn.list (ob + D'.encode.length) (List.replicate (x.L - D'.encode.length) 0) by
-    rw [← rb_split, show D'.encode.length + (x.L - D'.encode.length) = x.L by omega])
+    rw [← rb_split, show D'.encode.length + (x.L - D'.encode.length) = x.L by wr_omega])
   sep_step from ((D'.encode, List.replicate D'.encode.length 0) : List ℕ × List ℕ)
-  all_goals try omega
+  all_goals try wr_omega
   all_goals try simp
   sep_apply (Assn.list_append ob D'.encode (List.replicate (x.L - D'.encode.length) 0)).symm
   sep_run
@@ -171,11 +171,11 @@ theorem bodlTail_meets {w : ℕ} {RT : ℕ → ℕ} {p : Program} {f imp shr cp 
   have hD17 : 17 * D'.encode.length ≤ 17 * ((x.k + 4) * (x.G.n + 1)) := Nat.mul_le_mul_left _ hD'n
   have key : RT x.k * impSize x.G x.T + shrinkCost D x.G.n + 17 * D'.encode.length + 66 ≤
       tlCost (RT x.k) x.G x.T x.k := by
-    simp only [tlCost, shrinkCost, ← hQ]; omega
+    simp only [tlCost, shrinkCost, ← hQ]; wr_omega
   have e1 : ((RT x.k : ℤ) * (impSize x.G x.T : ℤ)) = ((RT x.k * impSize x.G x.T : ℕ) : ℤ) := by
     push_cast; ring
   rw [e1]
-  omega
-  all_goals (rw [← hsz, ← hQ]; omega)
+  wr_omega
+  all_goals (rw [← hsz, ← hQ]; wr_omega)
 
 end MinorDecomp

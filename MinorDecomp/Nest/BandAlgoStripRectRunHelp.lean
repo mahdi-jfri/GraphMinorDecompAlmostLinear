@@ -83,7 +83,7 @@ public theorem bandRectCountNz_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_step
   sep_for (fun i (st : ℕ × ℕ) => ⟨[pM, n, (ascCompactList i M).length, i, st.1, st.2], i ≤ n,
     20 * (n - i) + 5, [Assn.list pM M]⟩) with ⟨v0, nop0⟩
-  · have hi : i < M.length := by omega
+  · have hi : i < M.length := by wr_omega
     have hle := bandRect_ascCompactList_length_le M i
     have hstep := bandRect_ascCompactList_succ M i
     rw [List.getD_eq_getElem _ _ hi] at hstep
@@ -118,7 +118,7 @@ theorem bandRect_free_take (p S a : ℕ) (h : a ≤ S) :
     Assn.free p S = Assn.free p a * Assn.free (p + a) (S - a) := by
   rw [← Assn.free_add']
   congr 1
-  omega
+  wr_omega
 
 /-- The offsets of a list of lists with an empty list in front are `0` and then the offsets of
 the list. -/

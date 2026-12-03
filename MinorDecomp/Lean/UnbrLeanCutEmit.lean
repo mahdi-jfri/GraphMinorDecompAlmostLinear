@@ -35,7 +35,7 @@ lemma alSet_zero (X : List ℕ) (k a : ℕ) :
 lemma length_edgeCells (E : List (ℕ × ℕ)) : (edgeCells E).length = 2 * E.length := by
   induction E with
   | nil => rfl
-  | cons e E ih => simp only [edgeCells, List.flatMap_cons, List.length_append] at ih ⊢; simp; omega
+  | cons e E ih => simp only [edgeCells, List.flatMap_cons, List.length_append] at ih ⊢; simp; wr_omega
 
 lemma edgeCells_concat (E : List (ℕ × ℕ)) (a b : ℕ) :
     edgeCells (E ++ [(a, b)]) = edgeCells E ++ [a, b] := by
@@ -46,7 +46,7 @@ lemma alSet_edge (E : List (ℕ × ℕ)) {M : ℕ} (h : E.length < M) (a b : ℕ
     ((edgeCells E ++ List.replicate (2 * (M - E.length)) 0).set (2 * E.length) a).set
       (2 * E.length + 1) b =
       edgeCells (E ++ [(a, b)]) ++ List.replicate (2 * (M - (E ++ [(a, b)]).length)) 0 := by
-  have e1 : 2 * (M - E.length) = (2 * (M - (E.length + 1)) + 1) + 1 := by omega
+  have e1 : 2 * (M - E.length) = (2 * (M - (E.length + 1)) + 1) + 1 := by wr_omega
   rw [e1, ← length_edgeCells, alSet_zero, show (edgeCells E).length + 1 =
     (edgeCells E ++ [a]).length by simp, alSet_zero, edgeCells_concat, List.length_append,
     List.length_singleton]
@@ -90,10 +90,10 @@ theorem alEmitNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_enter ⟨n, N, L, E, M, i, c⟩ with hc hNn hNL hfit hw hMw
   sep_apply (adj_eq o nb n N).symm
   have hlo := length_offsets n N
-  have hO0 : (offsets n N)[c]'(by omega) = start N c := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega)]
-  have hO1 : (offsets n N)[c + 1]'(by omega) = start N c + (N c).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by omega), start_succ]
+  have hO0 : (offsets n N)[c]'(by wr_omega) = start N c := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega)]
+  have hO1 : (offsets n N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD N (by wr_omega), start_succ]
   sep_step
   sep_step
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -111,13 +111,13 @@ theorem alEmitNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     [Assn.list o (offsets n N), Assn.list nb (targets n N), Assn.list nm (alIdx n L 0),
       Assn.list g (edgeCells (E ++ alEdgesAt L i ((N c).take (j - start N c))) ++
         List.replicate (2 * (M - (E ++ alEdgesAt L i ((N c).take (j - start N c))).length)) 0)]⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start N c + r := ⟨j - start N c, by omega⟩
-    have hr : r < (N c).length := by omega
-    rw [Nat.add_sub_cancel_left, show start N c + r + 1 - start N c = r + 1 by omega]
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start N c + r := ⟨j - start N c, by wr_omega⟩
+    have hr : r < (N c).length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show start N c + r + 1 - start N c = r + 1 by wr_omega]
     have hlt := length_targets n N
     have hsu := start_succ N c
-    have hsn := start_mono N (show c + 1 ≤ n by omega)
-    have hT : (targets n N)[start N c + r]'(by omega) = (N c)[r] := by
+    have hsn := start_mono N (show c + 1 ≤ n by wr_omega)
+    have hT : (targets n N)[start N c + r]'(by wr_omega) = (N c)[r] := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hc hr, List.getD_eq_getElem _ _ hr]
     have hx : (N c)[r] < n := hNn c hc _ (List.getElem_mem hr)
     have hyL : (N c)[r] ∈ L := hNL _ (List.getElem_mem hr)
@@ -137,29 +137,29 @@ theorem alEmitNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         unfold alEdgesAt
         rw [List.length_map, List.length_map]
         exact ((List.take_sublist _ _).filter _).length_le
-      omega
+      wr_omega
     sep_step
     · simp only [hT, getElem_alIdx, List.drop_zero, hyL, ↓reduceIte] at hcond
-      have hlt' : i < L.idxOf (N c)[r] := by omega
+      have hlt' : i < L.idxOf (N c)[r] := by wr_omega
       simp only [hlt', ↓reduceIte] at hpre ⊢
       have hFM : F.length < M := by
-        rw [List.length_append, List.length_singleton] at hpre; omega
+        rw [List.length_append, List.length_singleton] at hpre; wr_omega
       have hl1 : F.length + F.length < (edgeCells F ++ List.replicate (2 * (M - F.length)) 0).length := by
-        simp only [List.length_append, length_edgeCells, List.length_replicate]; omega
+        simp only [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
       have hl2 : F.length + F.length + 1 <
           (edgeCells F ++ List.replicate (2 * (M - F.length)) 0).length := by
-        simp only [List.length_append, length_edgeCells, List.length_replicate]; omega
+        simp only [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
       sep_step
-      rw [show F.length + F.length = 2 * F.length by omega]
+      rw [show F.length + F.length = 2 * F.length by wr_omega]
       sep_step
       simp only [hT, getElem_alIdx, List.drop_zero, hyL, ↓reduceIte, Nat.add_sub_cancel]
-      rw [show F.length + F.length + 1 = 2 * F.length + 1 by omega, alSet_edge F hFM]
+      rw [show F.length + F.length + 1 = 2 * F.length + 1 by wr_omega, alSet_edge F hFM]
       sep_step
     · simp only [hT, getElem_alIdx, List.drop_zero, hyL, ↓reduceIte] at hcond
-      have hlt' : ¬ i < L.idxOf (N c)[r] := by omega
+      have hlt' : ¬ i < L.idxOf (N c)[r] := by wr_omega
       simp only [hlt', ↓reduceIte, List.append_nil]
       sep_run
-  · rw [show start N c + (N c).length - start N c = (N c).length by omega, List.take_length]
+  · rw [show start N c + (N c).length - start N c = (N c).length by wr_omega, List.take_length]
     sep_apply (adj_eq o nb n N)
     sep_run
   all_goals rw [e0]
@@ -168,13 +168,13 @@ theorem alEmitNbr_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
 
 lemma length_alEdges_mono (N : ℕ → List ℕ) (L : List ℕ) {i j : ℕ} (h : i ≤ j) :
     (alEdges N L i).length ≤ (alEdges N L j).length := by
-  obtain ⟨d, rfl⟩ : ∃ d, j = i + d := ⟨j - i, by omega⟩
+  obtain ⟨d, rfl⟩ : ∃ d, j = i + d := ⟨j - i, by wr_omega⟩
   induction d with
   | zero => exact le_rfl
   | succ d ih =>
     rw [← add_assoc, alEdges_succ, List.length_append]
-    have := ih (by omega)
-    omega
+    have := ih (by wr_omega)
+    wr_omega
 
 /-- Write `Graph.encode` of the small graph into the buffer at `g`: the edges from each number
 `i < r` (with `L[i]` at `vl + i`), then the number `nn` of vertices and the number of edges.
@@ -215,7 +215,7 @@ theorem alEmit_meets {w : ℕ} {p : Program} {f emitNbr : ℕ} (hp : p.procs[f]?
     Meets w p f ((alEmitSpec w).withCost fun x _ => alEmitCost x.2.1 x.2.2.1 x.2.2.2.2.2) := by
   sep_enter ⟨n, N, L, vr, M, r⟩ with hrL hNn hC hfit hw hw2 hgw
   have e2 : List.replicate (2 * M + 2) 0 = 0 :: 0 :: List.replicate (2 * M) 0 := by
-    rw [show 2 * M + 2 = 2 * M + 1 + 1 by omega, List.replicate_succ, List.replicate_succ]
+    rw [show 2 * M + 2 = 2 * M + 1 + 1 by wr_omega, List.replicate_succ, List.replicate_succ]
   sep_apply (show Assn.list g (List.replicate (2 * M + 2) 0) =
     (g ↦ 0) * (g + 1 ↦ 0) * Assn.list (g + 1 + 1) (edgeCells (alEdges N L 0) ++
       List.replicate (2 * (M - (alEdges N L 0).length)) 0) by
@@ -229,10 +229,10 @@ theorem alEmit_meets {w : ℕ} {p : Program} {f emitNbr : ℕ} (hp : p.procs[f]?
       (g + 1 ↦ 0), Assn.list (g + 1 + 1) (edgeCells (alEdges N L i) ++
         List.replicate (2 * (M - (alEdges N L i).length)) 0)]⟩
   · have hi : i < r := hhi
-    have hiL : i < L.length := by omega
-    have hget : (L ++ vr)[i]'(by simp; omega) = L.getD i 0 := by
+    have hiL : i < L.length := by wr_omega
+    have hget : (L ++ vr)[i]'(by simp; wr_omega) = L.getD i 0 := by
       rw [List.getElem_append_left hiL, List.getD_eq_getElem _ _ hiL]
-    have htr : i < (L.take r).length := by simp; omega
+    have htr : i < (L.take r).length := by simp; wr_omega
     have hdeg := alDeg_drop (N := N) htr
     have hLi : (L.take r)[i] = L.getD i 0 := by
       rw [List.getElem_take, List.getD_eq_getElem _ _ hiL]
@@ -240,8 +240,9 @@ theorem alEmit_meets {w : ℕ} {p : Program} {f emitNbr : ℕ} (hp : p.procs[f]?
     have hfit' : (alEdges N L i ++ alEdgesAt L i (N (L.getD i 0))).length ≤ M := by
       rw [← alEdges_succ]; exact hpre (i + 1) hi
     rw [alEdges_succ]
+    have hCi1 := (hC i hi).1
+    have hCi2 := (hC i hi).2
     sep_step from (n, N, L, alEdges N L i, M, i, L.getD i 0)
-    all_goals exact (hC i hi).1
   · sep_step
     sep_step
     sep_run
@@ -249,6 +250,6 @@ theorem alEmit_meets {w : ℕ} {p : Program} {f emitNbr : ℕ} (hp : p.procs[f]?
       edgeCells (alEdges N L r) from rfl, List.cons_append, List.cons_append, Assn.list_cons,
       Assn.list_cons]
     sep_entail
-  all_goals (simp only [alEmitCost, List.drop_zero]; try omega)
+  all_goals (simp only [alEmitCost, List.drop_zero]; try wr_omega)
 
 end MinorDecomp

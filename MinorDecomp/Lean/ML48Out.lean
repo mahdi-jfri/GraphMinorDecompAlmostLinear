@@ -21,7 +21,7 @@ namespace MinorDecomp
 /-- The bag `G i` is the slice of the targets from `start G i` on, of its length. -/
 lemma ml48_targets_slice (G : ℕ → List ℕ) {i K : ℕ} (hi : i < K) :
     ((targets K G).drop (start G i)).take (G i).length = G i := by
-  have h1 := ml48_targets_take G (show i + 1 ≤ K by omega)
+  have h1 := ml48_targets_take G (show i + 1 ≤ K by wr_omega)
   have h2 := ml48_targets_take G hi.le
   rw [List.take_drop, ← start_succ, h1, targets_succ,
     List.drop_left' (by rw [length_targets])]
@@ -55,10 +55,10 @@ lemma ml48_out_step (D : TreeDecomp) (Y : List ℕ) {i : ℕ} (hi : i < D.bags.l
   have hP' : P' = ml48EncPre D i ++ (D.bags[i].length ::
       Y.drop (1 + i + start (cliqBags D) i + 1)) := by
     simp only [P', P]
-    rw [List.set_append_right _ _ (by omega), hl, Nat.sub_self,
-      ← List.drop_drop, List.drop_eq_getElem_cons (by simp; omega), List.set_cons_zero,
+    rw [List.set_append_right _ _ (by wr_omega), hl, Nat.sub_self,
+      ← List.drop_drop, List.drop_eq_getElem_cons (by simp; wr_omega), List.set_cons_zero,
       List.drop_drop,
-      show 1 + i + (start (cliqBags D) i + 1) = 1 + i + start (cliqBags D) i + 1 by omega]
+      show 1 + i + (start (cliqBags D) i + 1) = 1 + i + start (cliqBags D) i + 1 by wr_omega]
   rw [hP', ml48_encPre_step D hi]
   have e1 : 1 + i + start (cliqBags D) i + 1 =
       (ml48EncPre D i ++ [D.bags[i].length]).length := by simp [hl]
@@ -66,7 +66,7 @@ lemma ml48_out_step (D : TreeDecomp) (Y : List ℕ) {i : ℕ} (hi : i < D.bags.l
     (ml48EncPre D i ++ [D.bags[i].length]) ++ Y.drop (1 + i + start (cliqBags D) i + 1) by simp,
     e1, List.take_left, ← e1, ml48_drop_add (by rw [e1]), List.drop_drop]
   rw [show 1 + (i + 1) + start (cliqBags D) (i + 1) =
-    1 + i + start (cliqBags D) i + 1 + D.bags[i].length by omega]
+    1 + i + start (cliqBags D) i + 1 + D.bags[i].length by wr_omega]
   simp
 
 lemma ml48_set_zero (Y : List ℕ) (v : ℕ) (h : 0 < Y.length) : Y.set 0 v = v :: Y.drop 1 := by
@@ -82,7 +82,7 @@ lemma ml48_out_last (A C Y : List ℕ) (m : ℕ) (hY : A.length + 1 + C.length �
       A ++ (m :: C) ++ Y.drop (A.length + 1 + C.length) := by
   have hP : (A ++ Y.drop A.length).set A.length m = (A ++ [m]) ++ Y.drop (A.length + 1) := by
     rw [List.set_append_right _ _ (le_refl _), Nat.sub_self,
-      List.drop_eq_getElem_cons (by omega), List.set_cons_zero]
+      List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero]
     simp
   have hl : (A ++ [m]).length = A.length + 1 := by simp
   rw [hP, List.take_left' hl, ml48_drop_add hl, List.drop_drop, List.drop_zero,
@@ -144,7 +144,7 @@ theorem ml48Out_meets {w : ℕ} {p : Program} {f sliceP : ℕ}
     rw [length_edgeCells]; ring
   sep_apply (adj_eq bo bb D.bags.length (cliqBags D)).symm
   sep_step
-  rw [ml48_set_zero Y _ (by omega), show D.bags.length :: Y.drop 1 =
+  rw [ml48_set_zero Y _ (by wr_omega), show D.bags.length :: Y.drop 1 =
     ml48EncPre D 0 ++ Y.drop (1 + 0 + start (cliqBags D) 0) by simp [ml48EncPre, start_zero]]
   sep_step
   have hs0 : start (cliqBags D) 0 = 0 := start_zero _
@@ -160,24 +160,24 @@ theorem ml48Out_meets {w : ℕ} {p : Program} {f sliceP : ℕ}
     have hcl := ml48_cliqBags_eq D hK
     have hs1 := start_succ (cliqBags D) i
     rw [hcl] at hs1
-    have hm1 := start_mono (cliqBags D) (show i + 1 ≤ D.bags.length by omega)
+    have hm1 := start_mono (cliqBags D) (show i + 1 ≤ D.bags.length by wr_omega)
     have ho0 := ml48_offsets_getElem (cliqBags D) (n := D.bags.length) hK.le
     have ho1 := ml48_offsets_getElem (cliqBags D) (n := D.bags.length)
-      (show i + 1 ≤ D.bags.length by omega)
+      (show i + 1 ≤ D.bags.length by wr_omega)
     have hlo := length_offsets D.bags.length (cliqBags D)
     have hlt := length_targets D.bags.length (cliqBags D)
     have hlP := ml48_length_encPre D hK.le
     have hlD : (ml48EncPre D i ++ Y.drop (1 + i + start (cliqBags D) i)).length = Y.length := by
-      simp only [List.length_append, List.length_drop, hlP]; omega
+      simp only [List.length_append, List.length_drop, hlP]; wr_omega
     have hsl := ml48_targets_slice (cliqBags D) hK
     rw [hcl] at hsl
-    have hst := ml48_out_step D Y hK (by omega)
+    have hst := ml48_out_step D Y hK (by wr_omega)
     sep_step
     sep_step
     obtain rfl : a = start (cliqBags D) i := ha.trans ho0
     obtain rfl : b = start (cliqBags D) (i + 1) := hb.trans ho1
     sep_step
-    obtain rfl : len = D.bags[i].length := by omega
+    obtain rfl : len = D.bags[i].length := by wr_omega
     sep_step
     sep_step from (targets D.bags.length (cliqBags D),
       (ml48EncPre D i ++ Y.drop (1 + i + start (cliqBags D) i)).set
@@ -192,14 +192,14 @@ theorem ml48Out_meets {w : ℕ} {p : Program} {f sliceP : ℕ}
     rw [hEnc, show 1 + D.bags.length + start (cliqBags D) D.bags.length =
       (encLists D.bags).length by rw [hel2]]
     sep_step
-    obtain rfl : m = D.treeEdges.length := by omega
+    obtain rfl : m = D.treeEdges.length := by wr_omega
     sep_step
     sep_step from (edgeCells D.treeEdges, (encLists D.bags ++
         Y.drop (encLists D.bags).length).set (encLists D.bags).length D.treeEdges.length,
       0, (encLists D.bags).length + 1, (edgeCells D.treeEdges).length)
-    rw [ml48_out_last _ _ _ _ (by omega), ← hD,
+    rw [ml48_out_last _ _ _ _ (by wr_omega), ← hD,
       show (encLists D.bags).length + 1 + (edgeCells D.treeEdges).length = D.encode.length by
-        omega]
+        wr_omega]
     sep_run
     rw [← adj_eq]
     sep_entail

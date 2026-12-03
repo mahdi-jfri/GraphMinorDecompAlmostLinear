@@ -22,12 +22,12 @@ private theorem idxOf_Ωa_rot_inX {v : ℕ} (hv : v ∈ I.inX) :
     (I.Ωa.rotate I.shift).idxOf v = 1 + I.inX.idxOf v := by
   have hnd' : (I.Ωa.rotate I.shift).Nodup := List.nodup_rotate.mpr I.Ωa_nd
   have hlt := List.idxOf_lt_length_of_mem hv
-  have hlen : 1 + I.inX.idxOf v < (I.Ωa.rotate I.shift).length := by rw [I.Ωa_eq]; simp; omega
+  have hlen : 1 + I.inX.idxOf v < (I.Ωa.rotate I.shift).length := by rw [I.Ωa_eq]; simp; wr_omega
   have hget : (I.Ωa.rotate I.shift)[1 + I.inX.idxOf v]'hlen = v := by
     have h1 : I.Ωa.rotate I.shift =
         ([I.x1] ++ I.inX) ++ ([I.xR] ++ I.G1 ++ [I.y1] ++ I.inY.reverse ++ [I.yR] ++ I.G2) := by
       rw [I.Ωa_eq]; simp [List.append_assoc]
-    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; omega),
+    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; wr_omega),
       List.getElem_append_right (by simp)]
     simp only [List.length_singleton, Nat.add_sub_cancel_left]
     exact List.getElem_idxOf hlt
@@ -40,26 +40,26 @@ private theorem idxOf_Ωa_rot_inY {v : ℕ} (hv : v ∈ I.inY) :
   have hnd' : (I.Ωa.rotate I.shift).Nodup := List.nodup_rotate.mpr I.Ωa_nd
   have hlt := List.idxOf_lt_length_of_mem hv
   have hlen : 3 + I.inX.length + I.G1.length + (I.inY.length - 1 - I.inY.idxOf v) <
-      (I.Ωa.rotate I.shift).length := by rw [I.Ωa_eq]; simp; omega
+      (I.Ωa.rotate I.shift).length := by rw [I.Ωa_eq]; simp; wr_omega
   have hget : (I.Ωa.rotate I.shift)[3 + I.inX.length + I.G1.length +
       (I.inY.length - 1 - I.inY.idxOf v)]'hlen = v := by
     have h1 : I.Ωa.rotate I.shift =
         (([I.x1] ++ I.inX ++ [I.xR] ++ I.G1 ++ [I.y1]) ++ I.inY.reverse) ++ ([I.yR] ++ I.G2) := by
       rw [I.Ωa_eq]; simp [List.append_assoc]
-    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; omega),
-      List.getElem_append_right (by simp; omega), List.getElem_reverse]
+    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_right (by simp; wr_omega), List.getElem_reverse]
     refine (?_ : _ = I.inY[I.inY.idxOf v]'hlt).trans (List.getElem_idxOf hlt)
-    congr 1; simp; omega
+    congr 1; simp; wr_omega
   have hi := hnd'.idxOf_getElem _ hlen
   rw [hget] at hi; exact hi
 
 private theorem idxOf_Ωr_inX {v : ℕ} (hv : v ∈ I.inX) : I.Ωr.idxOf v = 1 + I.inX.idxOf v := by
   have hlt := List.idxOf_lt_length_of_mem hv
-  have hlen : 1 + I.inX.idxOf v < I.Ωr.length := by rw [I.Ωr_eq]; simp; omega
+  have hlen : 1 + I.inX.idxOf v < I.Ωr.length := by rw [I.Ωr_eq]; simp; wr_omega
   have hget : I.Ωr[1 + I.inX.idxOf v]'hlen = v := by
     have h1 : I.Ωr = ([I.x1] ++ I.inX) ++ ([I.xR] ++ I.inR ++ [I.yR] ++ I.inY ++ [I.y1] ++ I.inL) := by
       rw [I.Ωr_eq]; simp [List.append_assoc]
-    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; omega),
+    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; wr_omega),
       List.getElem_append_right (by simp)]
     simp only [List.length_singleton, Nat.add_sub_cancel_left]
     exact List.getElem_idxOf hlt
@@ -70,14 +70,14 @@ private theorem idxOf_Ωr_inY {v : ℕ} (hv : v ∈ I.inY) :
     I.Ωr.idxOf v = 3 + I.inX.length + I.inR.length + I.inY.idxOf v := by
   have hlt := List.idxOf_lt_length_of_mem hv
   have hlen : 3 + I.inX.length + I.inR.length + I.inY.idxOf v < I.Ωr.length := by
-    rw [I.Ωr_eq]; simp; omega
+    rw [I.Ωr_eq]; simp; wr_omega
   have hget : I.Ωr[3 + I.inX.length + I.inR.length + I.inY.idxOf v]'hlen = v := by
     have h1 : I.Ωr = (([I.x1] ++ I.inX ++ [I.xR] ++ I.inR ++ [I.yR]) ++ I.inY) ++ ([I.y1] ++ I.inL) := by
       rw [I.Ωr_eq]; simp [List.append_assoc]
-    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; omega),
-      List.getElem_append_right (by simp; omega)]
+    rw [List.getElem_of_eq h1 hlen, List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_right (by simp; wr_omega)]
     refine (?_ : _ = I.inY[I.inY.idxOf v]'hlt).trans (List.getElem_idxOf hlt)
-    congr 1; simp; omega
+    congr 1; simp; wr_omega
   have hi := I.Ωr_nd.idxOf_getElem _ hlen
   rw [hget] at hi; exact hi
 
@@ -87,7 +87,7 @@ private theorem mem_W1_ν_bounds {v : ℕ} (hv : v ∈ I.W1.ν) :
   have hrot_nd : (I.Ωa.rotate I.shift).Nodup := List.nodup_rotate.mpr I.Ωa_nd
   have hrot_len : (I.Ωa.rotate I.shift).length = I.Ωa.length := by simp
   have hlen : I.Ωa.length = 4 + I.inX.length + I.G1.length + I.inY.length + I.G2.length := by
-    rw [← hrot_len, I.Ωa_eq]; simp; omega
+    rw [← hrot_len, I.Ωa_eq]; simp; wr_omega
   obtain ⟨_, hW1e, hW1s, _⟩ := I.Ωa_rot_positions
   have hlt1 := List.idxOf_lt_length_of_mem I.W1_ends.2
   have hlt2 := List.idxOf_lt_length_of_mem I.W1_ends.1
@@ -96,7 +96,7 @@ private theorem mem_W1_ν_bounds {v : ℕ} (hv : v ∈ I.W1.ν) :
     rw [show I.W1.steps = letterSteps I.Ωa.length I.W1.i₁ I.W1.i₂ from rfl,
       letterSteps_of_rotate I.Ωa_nd I.shift I.W1.hi₁ I.W1.hi₂]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W1.startLab) ((I.Ωa.rotate I.shift).idxOf I.W1.endLab) = _
-    rw [hW1e, hW1s, hrot_len, crossHostSteps_of_lt (by omega) (by omega)]
+    rw [hW1e, hW1s, hrot_len, crossHostSteps_of_lt (by wr_omega) (by wr_omega)]
   rcases List.mem_append.mp hv with h | h
   · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_mem_take h)
     constructor <;> intro hmem
@@ -105,29 +105,29 @@ private theorem mem_W1_ν_bounds {v : ℕ} (hv : v ∈ I.W1.ν) :
       by_cases hkl : k = I.W1.Φ.length
       · subst hkl; rw [I.W1.hlast]; exact le_rfl
       · exact absurd (I.mem_Ωa_of_banks (by simp [Xb, hmem]))
-          (I.W1.hinner k (by omega) (by have := I.W1.hlen; omega))
+          (I.W1.hinner k (by wr_omega) (by have := I.W1.hlen; wr_omega))
     · by_cases hk0 : k = 0
       · subst hk0; rw [I.W1.hfirst]; exact le_rfl
       by_cases hkl : k = I.W1.Φ.length
       · subst hkl; rw [I.W1.hlast] at hmem; exact absurd hmem (I.inX_disj_inY I.W1_ends.2)
       · exact absurd (I.mem_Ωa_of_banks (by simp [Yb, hmem]))
-          (I.W1.hinner k (by omega) (by have := I.W1.hlen; omega))
+          (I.W1.hinner k (by wr_omega) (by have := I.W1.hlen; wr_omega))
   · rw [arcLabs_rotate I.Ωa_nd I.shift I.W1.i₂ I.W1.steps I.W1.hi₂] at h
     obtain ⟨d, hd, hdeq⟩ := List.mem_map.mp h
     rw [List.mem_range] at hd
     have hidx : (I.Ωa.rotate I.shift).idxOf v =
         ((I.Ωa.rotate I.shift).idxOf I.W1.endLab + d) % (I.Ωa.rotate I.shift).length := by
-      have hpos : 0 < (I.Ωa.rotate I.shift).length := by omega
+      have hpos : 0 < (I.Ωa.rotate I.shift).length := by wr_omega
       rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)] at hdeq
       rw [← hdeq]
       exact hrot_nd.idxOf_getElem _ _
     have hmod : ((I.Ωa.rotate I.shift).idxOf I.W1.endLab + d) % (I.Ωa.rotate I.shift).length =
-        (I.Ωa.rotate I.shift).idxOf I.W1.endLab + d := Nat.mod_eq_of_lt (by omega)
+        (I.Ωa.rotate I.shift).idxOf I.W1.endLab + d := Nat.mod_eq_of_lt (by wr_omega)
     rw [hmod] at hidx
     constructor <;> intro hmem
-    · rw [I.idxOf_Ωa_rot_inX hmem] at hidx; omega
+    · rw [I.idxOf_Ωa_rot_inX hmem] at hidx; wr_omega
     · rw [I.idxOf_Ωa_rot_inY hmem] at hidx
-      have := List.idxOf_lt_length_of_mem hmem; omega
+      have := List.idxOf_lt_length_of_mem hmem; wr_omega
 
 private theorem mem_W2_ν_bounds {v : ℕ} (hv : v ∈ I.W2.ν) :
     (v ∈ I.inX → I.inX.idxOf v ≤ I.inX.idxOf I.W2.startLab) ∧
@@ -135,7 +135,7 @@ private theorem mem_W2_ν_bounds {v : ℕ} (hv : v ∈ I.W2.ν) :
   have hrot_nd : (I.Ωa.rotate I.shift).Nodup := List.nodup_rotate.mpr I.Ωa_nd
   have hrot_len : (I.Ωa.rotate I.shift).length = I.Ωa.length := by simp
   have hlen : I.Ωa.length = 4 + I.inX.length + I.G1.length + I.inY.length + I.G2.length := by
-    rw [← hrot_len, I.Ωa_eq]; simp; omega
+    rw [← hrot_len, I.Ωa_eq]; simp; wr_omega
   obtain ⟨hW2s, _, _, hW2e⟩ := I.Ωa_rot_positions
   have hlt1 := List.idxOf_lt_length_of_mem I.W2_ends.1
   have hlt2 := List.idxOf_lt_length_of_mem I.W2_ends.2
@@ -145,7 +145,7 @@ private theorem mem_W2_ν_bounds {v : ℕ} (hv : v ∈ I.W2.ν) :
     rw [show I.W2.steps = letterSteps I.Ωa.length I.W2.i₁ I.W2.i₂ from rfl,
       letterSteps_of_rotate I.Ωa_nd I.shift I.W2.hi₁ I.W2.hi₂]
     change letterSteps _ ((I.Ωa.rotate I.shift).idxOf I.W2.startLab) ((I.Ωa.rotate I.shift).idxOf I.W2.endLab) = _
-    rw [hW2e, hW2s, hrot_len, crossHostSteps_of_gt (by omega) (by omega)]
+    rw [hW2e, hW2s, hrot_len, crossHostSteps_of_gt (by wr_omega) (by wr_omega)]
   rcases List.mem_append.mp hv with h | h
   · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_mem_take h)
     constructor <;> intro hmem
@@ -154,42 +154,42 @@ private theorem mem_W2_ν_bounds {v : ℕ} (hv : v ∈ I.W2.ν) :
       by_cases hkl : k = I.W2.Φ.length
       · subst hkl; rw [I.W2.hlast] at hmem; exact absurd I.W2_ends.2 (I.inX_disj_inY hmem)
       · exact absurd (I.mem_Ωa_of_banks (by simp [Xb, hmem]))
-          (I.W2.hinner k (by omega) (by have := I.W2.hlen; omega))
+          (I.W2.hinner k (by wr_omega) (by have := I.W2.hlen; wr_omega))
     · by_cases hk0 : k = 0
       · subst hk0; rw [I.W2.hfirst] at hmem; exact absurd hmem (I.inX_disj_inY I.W2_ends.1)
       by_cases hkl : k = I.W2.Φ.length
       · subst hkl; rw [I.W2.hlast]; exact le_rfl
       · exact absurd (I.mem_Ωa_of_banks (by simp [Yb, hmem]))
-          (I.W2.hinner k (by omega) (by have := I.W2.hlen; omega))
+          (I.W2.hinner k (by wr_omega) (by have := I.W2.hlen; wr_omega))
   · rw [arcLabs_rotate I.Ωa_nd I.shift I.W2.i₂ I.W2.steps I.W2.hi₂] at h
     obtain ⟨d, hd, hdeq⟩ := List.mem_map.mp h
     rw [List.mem_range] at hd
     have hidx : (I.Ωa.rotate I.shift).idxOf v =
         ((I.Ωa.rotate I.shift).idxOf I.W2.endLab + d) % (I.Ωa.rotate I.shift).length := by
-      have hpos : 0 < (I.Ωa.rotate I.shift).length := by omega
+      have hpos : 0 < (I.Ωa.rotate I.shift).length := by wr_omega
       rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)] at hdeq
       rw [← hdeq]
       exact hrot_nd.idxOf_getElem _ _
     have hcases : (I.Ωa.rotate I.shift).idxOf I.W2.endLab ≤ (I.Ωa.rotate I.shift).idxOf v ∨
         (I.Ωa.rotate I.shift).idxOf v < (I.Ωa.rotate I.shift).idxOf I.W2.startLab := by
       by_cases hwrap : (I.Ωa.rotate I.shift).idxOf I.W2.endLab + d < (I.Ωa.rotate I.shift).length
-      · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; omega
+      · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; wr_omega
       · right
         have hsub : ((I.Ωa.rotate I.shift).idxOf I.W2.endLab + d) % (I.Ωa.rotate I.shift).length =
             (I.Ωa.rotate I.shift).idxOf I.W2.endLab + d - (I.Ωa.rotate I.shift).length := by
-          rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-        rw [hidx, hsub]; omega
+          rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
+        rw [hidx, hsub]; wr_omega
     constructor <;> intro hmem
     · rw [I.idxOf_Ωa_rot_inX hmem] at hcases
-      have := List.idxOf_lt_length_of_mem hmem; omega
+      have := List.idxOf_lt_length_of_mem hmem; wr_omega
     · rw [I.idxOf_Ωa_rot_inY hmem] at hcases
-      have := List.idxOf_lt_length_of_mem hmem; omega
+      have := List.idxOf_lt_length_of_mem hmem; wr_omega
 
 private theorem mem_S1_ν_bounds {v : ℕ} (hv : v ∈ I.S1.ν) :
     (v ∈ I.inX → I.inX.idxOf v ≤ I.inX.idxOf I.S1.startLab) ∧
     (v ∈ I.inY → I.inY.idxOf I.S1.endLab ≤ I.inY.idxOf v) := by
   have hlen : I.Ωr.length = 4 + I.inX.length + I.inR.length + I.inY.length + I.inL.length := by
-    rw [I.Ωr_eq]; simp; omega
+    rw [I.Ωr_eq]; simp; wr_omega
   obtain ⟨hS1s, _, _, hS1e⟩ := I.Ωr_positions
   have hlt1 := List.idxOf_lt_length_of_mem I.S1_ends.1
   have hlt2 := List.idxOf_lt_length_of_mem I.S1_ends.2
@@ -197,7 +197,7 @@ private theorem mem_S1_ν_bounds {v : ℕ} (hv : v ∈ I.S1.ν) :
   have hi2 : I.S1.i₂ = I.Ωr.idxOf I.S1.endLab := (I.Ωr_nd.idxOf_getElem _ I.S1.hi₂).symm
   have hS1_steps : I.S1.steps = I.Ωr.idxOf I.S1.startLab + I.Ωr.length - I.Ωr.idxOf I.S1.endLab := by
     change letterSteps I.Ωr.length I.S1.i₁ I.S1.i₂ = _
-    rw [hi1, hi2, hS1e, hS1s, crossHostSteps_of_gt (by omega) (by omega)]
+    rw [hi1, hi2, hS1e, hS1s, crossHostSteps_of_gt (by wr_omega) (by wr_omega)]
   rcases List.mem_append.mp hv with h | h
   · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_mem_take h)
     constructor <;> intro hmem
@@ -206,35 +206,35 @@ private theorem mem_S1_ν_bounds {v : ℕ} (hv : v ∈ I.S1.ν) :
       by_cases hkl : k = I.S1.Φ.length
       · subst hkl; rw [I.S1.hlast] at hmem; exact absurd I.S1_ends.2 (I.inX_disj_inY hmem)
       · exact absurd (I.mem_Ωr_of_banks (by simp [Xb, hmem]))
-          (I.S1.hinner k (by omega) (by have := I.S1.hlen; omega))
+          (I.S1.hinner k (by wr_omega) (by have := I.S1.hlen; wr_omega))
     · by_cases hk0 : k = 0
       · subst hk0; rw [I.S1.hfirst] at hmem; exact absurd hmem (I.inX_disj_inY I.S1_ends.1)
       by_cases hkl : k = I.S1.Φ.length
       · subst hkl; rw [I.S1.hlast]; exact le_rfl
       · exact absurd (I.mem_Ωr_of_banks (by simp [Yb, hmem]))
-          (I.S1.hinner k (by omega) (by have := I.S1.hlen; omega))
+          (I.S1.hinner k (by wr_omega) (by have := I.S1.hlen; wr_omega))
   · obtain ⟨d, hd, hdeq⟩ := I.farR.mem_arcLabs.mp h
     have hidx : I.Ωr.idxOf v = (I.Ωr.idxOf I.S1.endLab + d) % I.Ωr.length := by
       rw [← hdeq, hi2, I.Ωr_nd.idxOf_getElem]
     have hcases : I.Ωr.idxOf I.S1.endLab ≤ I.Ωr.idxOf v ∨ I.Ωr.idxOf v < I.Ωr.idxOf I.S1.startLab := by
       by_cases hwrap : I.Ωr.idxOf I.S1.endLab + d < I.Ωr.length
-      · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; omega
+      · left; rw [hidx, Nat.mod_eq_of_lt hwrap]; wr_omega
       · right
         have hsub : (I.Ωr.idxOf I.S1.endLab + d) % I.Ωr.length =
             I.Ωr.idxOf I.S1.endLab + d - I.Ωr.length := by
-          rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
-        rw [hidx, hsub]; omega
+          rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
+        rw [hidx, hsub]; wr_omega
     constructor <;> intro hmem
     · rw [I.idxOf_Ωr_inX hmem] at hcases
-      have := List.idxOf_lt_length_of_mem hmem; omega
+      have := List.idxOf_lt_length_of_mem hmem; wr_omega
     · rw [I.idxOf_Ωr_inY hmem] at hcases
-      have := List.idxOf_lt_length_of_mem hmem; omega
+      have := List.idxOf_lt_length_of_mem hmem; wr_omega
 
 private theorem mem_S2_ν_bounds {v : ℕ} (hv : v ∈ I.S2.ν) :
     (v ∈ I.inX → I.inX.idxOf I.S2.endLab ≤ I.inX.idxOf v) ∧
     (v ∈ I.inY → I.inY.idxOf v ≤ I.inY.idxOf I.S2.startLab) := by
   have hlen : I.Ωr.length = 4 + I.inX.length + I.inR.length + I.inY.length + I.inL.length := by
-    rw [I.Ωr_eq]; simp; omega
+    rw [I.Ωr_eq]; simp; wr_omega
   obtain ⟨_, hS2e, hS2s, _⟩ := I.Ωr_positions
   have hlt1 := List.idxOf_lt_length_of_mem I.S2_ends.2
   have hlt2 := List.idxOf_lt_length_of_mem I.S2_ends.1
@@ -242,7 +242,7 @@ private theorem mem_S2_ν_bounds {v : ℕ} (hv : v ∈ I.S2.ν) :
   have hi2 : I.S2.i₂ = I.Ωr.idxOf I.S2.endLab := (I.Ωr_nd.idxOf_getElem _ I.S2.hi₂).symm
   have hS2_steps : I.S2.steps = I.Ωr.idxOf I.S2.startLab - I.Ωr.idxOf I.S2.endLab := by
     change letterSteps I.Ωr.length I.S2.i₁ I.S2.i₂ = _
-    rw [hi1, hi2, hS2e, hS2s, crossHostSteps_of_lt (by omega) (by omega)]
+    rw [hi1, hi2, hS2e, hS2s, crossHostSteps_of_lt (by wr_omega) (by wr_omega)]
   rcases List.mem_append.mp hv with h | h
   · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp (List.mem_of_mem_take h)
     constructor <;> intro hmem
@@ -251,19 +251,19 @@ private theorem mem_S2_ν_bounds {v : ℕ} (hv : v ∈ I.S2.ν) :
       by_cases hkl : k = I.S2.Φ.length
       · subst hkl; rw [I.S2.hlast]; exact le_rfl
       · exact absurd (I.mem_Ωr_of_banks (by simp [Xb, hmem]))
-          (I.S2.hinner k (by omega) (by have := I.S2.hlen; omega))
+          (I.S2.hinner k (by wr_omega) (by have := I.S2.hlen; wr_omega))
     · by_cases hk0 : k = 0
       · subst hk0; rw [I.S2.hfirst]; exact le_rfl
       by_cases hkl : k = I.S2.Φ.length
       · subst hkl; rw [I.S2.hlast] at hmem; exact absurd hmem (I.inX_disj_inY I.S2_ends.2)
       · exact absurd (I.mem_Ωr_of_banks (by simp [Yb, hmem]))
-          (I.S2.hinner k (by omega) (by have := I.S2.hlen; omega))
+          (I.S2.hinner k (by wr_omega) (by have := I.S2.hlen; wr_omega))
   · obtain ⟨d, hd, hdeq⟩ := I.farR.mem_arcLabs.mp h
     have hidx : I.Ωr.idxOf v = I.Ωr.idxOf I.S2.endLab + d := by
-      rw [← hdeq, hi2, I.Ωr_nd.idxOf_getElem, Nat.mod_eq_of_lt (by omega)]
+      rw [← hdeq, hi2, I.Ωr_nd.idxOf_getElem, Nat.mod_eq_of_lt (by wr_omega)]
     constructor <;> intro hmem
-    · rw [I.idxOf_Ωr_inX hmem] at hidx; omega
-    · rw [I.idxOf_Ωr_inY hmem] at hidx; omega
+    · rw [I.idxOf_Ωr_inX hmem] at hidx; wr_omega
+    · rw [I.idxOf_Ωr_inY hmem] at hidx; wr_omega
 
 private theorem mem_seg_or_end {bank : List ℕ} (hnd : bank.Nodup) {p q v : ℕ}
     (hp : p ∈ bank) (hq : q ∈ bank) (hv : v ∈ bank)
@@ -285,7 +285,7 @@ private theorem mem_seg_or_end {bank : List ℕ} (hnd : bank.Nodup) {p q v : ℕ
   refine ⟨hv, ?_⟩
   rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩
   · exact Or.inl ⟨le_trans ha hb, ha, lt_of_le_of_ne hb hne_q⟩
-  · exact Or.inr ⟨by omega, lt_of_le_of_ne ha (Ne.symm hne_q), hb⟩
+  · exact Or.inr ⟨by wr_omega, lt_of_le_of_ne ha (Ne.symm hne_q), hb⟩
 
 /-- Node-disjointness for Paste 1 (`B` + `I.farA.farMap` along `f_outer`). -/
 theorem paste1_disj {v : ℕ} (hB : v ∈ I.skelLabs) (hA : I.farA.farMap.IsNode v) :

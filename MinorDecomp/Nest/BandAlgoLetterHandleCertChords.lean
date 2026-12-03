@@ -112,13 +112,13 @@ theorem chordS1_trace (φ : Fin 2) {chordOf : ℕ → ℕ → ℕ → ℕ}
   have hS1 := su.rail_props φ su.aS ha.1 ha.2
   have hcX := su.mem_Xb_of_inX (su.cX_inX φ ha)
   have hcY := su.mem_Yb_of_inY (su.cY_inY φ ha)
-  have hl₁ : (su.Λ φ).idxOf (su.cX φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX]; omega
-  have hl₂ : (su.Λ φ).idxOf (su.cY φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY]; omega
+  have hl₁ : (su.Λ φ).idxOf (su.cX φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX]; wr_omega
+  have hl₂ : (su.Λ φ).idxOf (su.cY φ su.aS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY]; wr_omega
   exact su.rectChord_trace φ hchordOf hS1.1 hS1.2.1 hS1.2.2.2.2.1 hl₁ hl₂
     (by rw [List.getElem_idxOf]; exact hS1.2.2.1) (by rw [List.getElem_idxOf]; exact hS1.2.2.2.1)
     hS1.2.2.2.2.2
-    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega) hl₂,
-      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; omega)
+    (by rw [letterSteps_of_gt (by rw [su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega) hl₂,
+      su.Λ_idx_Y hcY, su.Λ_idx_X hcX]; wr_omega)
 
 /-- **The chord `S2 φ` from the trace of path `b*` backwards**, as in `chordS2_exists`. -/
 theorem chordS2_trace (φ : Fin 2) {chordOf : ℕ → ℕ → ℕ → ℕ}
@@ -141,8 +141,8 @@ theorem chordS2_trace (φ : Fin 2) {chordOf : ℕ → ℕ → ℕ → ℕ}
   have hne : (su.ext.rc.emb.pushPath ((su.ext.st φ).rails su.bS)).verts ≠ [] := hS2.1.1
   have hcX' := su.mem_Xb_of_inX (su.cX_inX φ hb)
   have hcY' := su.mem_Yb_of_inY (su.cY_inY φ hb)
-  have hm₁ : (su.Λ φ).idxOf (su.cY φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY']; omega
-  have hm₂ : (su.Λ φ).idxOf (su.cX φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX']; omega
+  have hm₁ : (su.Λ φ).idxOf (su.cY φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_Y hcY']; wr_omega
+  have hm₂ : (su.Λ φ).idxOf (su.cX φ su.bS) < (su.Λ φ).length := by rw [su.Λ_idx_X hcX']; wr_omega
   exact su.rectChord_trace φ hchordOf (Q := su.pathS2 φ)
     (Path.reverse_isPathIn hS2.1) (by simpa [pathS2, Path.reverse] using hS2.2.1)
     (fun e he => hS2.2.2.2.2.1 e (by simpa [pathS2, Path.reverse] using he)) hm₁ hm₂
@@ -151,8 +151,8 @@ theorem chordS2_trace (φ : Fin 2) {chordOf : ℕ → ℕ → ℕ → ℕ}
     (fun v hv hvΛ => by
       rw [pathS2, Path.reverse_first hne, Path.reverse_last hne]
       exact (hS2.2.2.2.2.2 v (by simpa [pathS2, Path.reverse] using hv) hvΛ).symm)
-    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega) hm₁,
-      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; omega)
+    (by rw [letterSteps_of_lt (by rw [su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega) hm₁,
+      su.Λ_idx_Y hcY', su.Λ_idx_X hcX']; wr_omega)
 
 /-- The maps of the eight pieces, in the order of the cycle. -/
 abbrev Ms8 : Fin 8 → NodeMap :=
@@ -188,7 +188,7 @@ theorem lhChords_cert (hrun : LetterHandleRunHit cc st run) :
       lhPc8 (lhSpD idx st) i = lcBuildChordPiece ((lhSetup hrun).Ms8 i)
         ((lhSetup hrun).fs8 i).1 ((lhSetup hrun).Ωs8 i)
         ((ch.handleCh i).Φ.map Fin.val) (ch.handleCh i).nds := by
-  set su := lhSetup hrun
+  wr_set su := lhSetup hrun
   have hchA := fun k => ((lhRfA_meta hrun).2 k).2.2
   have hchR := fun φ k => ((lhRfR_meta hrun φ).2 k).2.2
   have ha := su.aS_inner
@@ -229,13 +229,13 @@ theorem lhChords_cert (hrun : LetterHandleRunHit cc st run) :
   have hΩ : ∀ {φ : Fin 2} {v : ℕ}, v ∈ su.Xb φ ∨ v ∈ su.Yb φ → v ∈ su.Ωc := fun h =>
     su.mem_Ωc.mpr (h.elim su.Xb_Ω su.Yb_Ω)
   obtain ⟨W1, t1, u1, a1, a2, a3, a4, a5⟩ := su.annChord_trace hchA su.pathW1_props
-    (hΩ (Or.inl mX1a)) (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX1a)) (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W2, t2, u2, b1, b2, b3, b4, b5⟩ := su.annChord_trace hchA su.pathW2_props
-    (hΩ (Or.inr mY0b)) (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY0b)) (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W3, t3, u3, c1, c2, c3, c4, c5⟩ := su.annChord_trace hchA su.pathW3_props
-    (hΩ (Or.inr mY1b)) (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY1b)) (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W4, t4, u4, d1, d2, d3, d4, d5⟩ := su.annChord_trace hchA su.pathW4_props
-    (hΩ (Or.inl mX0a)) (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX0a)) (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by wr_omega) (by wr_omega)]; wr_omega)
   choose S1 t5 u5 e1 e2 e3 e4 e5 using fun φ => su.chordS1_trace φ (hchR φ)
   choose S2 t6 u6 f1 f2 f3 f4 f5 using fun φ => su.chordS2_trace φ (hchR φ)
   refine ⟨⟨W1, W2, W3, W4, S1, S2, a1, a2, b1, b2, c1, c2, d1, d2, e1, e2, f1, f2, a3, b3, c3,

@@ -203,7 +203,7 @@ theorem four_le (h : Lemma131Out p hσ W Z R_sph Γ f_e f_ext S_w R_w hR_w hCyl_
     h.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   obtain ⟨-, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, -, hports, -⟩ := h
   rw [hsites, List.length_map] at hlen
-  rw [hports]; omega
+  rw [hports]; wr_omega
 
 /-- **Stage `0`, from given outputs of Lemma 13.1** (Lemma 10.1, step 1). The current
 disk is the working disk, the cell `i₀` of the sphere rendition, with the cylinder of Lemma 13.1
@@ -244,14 +244,14 @@ the cells other than `i₀` are kept. -/
   hP := h.disk.hP.restrict s₀ hs₀pos hs₀.le s₀ hs₀.le
   inv := by
     have hbc : SurfaceWord.blockCount [] * M = 0 := by rw [blockCount_nil, Nat.zero_mul]
-    refine ⟨fun a => absurd a.2 (by omega), Fin.castLE hs₀.le, fun a => absurd a.2 (by omega),
-      fun a b hab => (show a.1 < b.1 from hab), fun a => absurd a.2 (by omega), ?_⟩
+    refine ⟨fun a => absurd a.2 (by wr_omega), Fin.castLE hs₀.le, fun a => absurd a.2 (by wr_omega),
+      fun a b hab => (show a.1 < b.1 from hab), fun a => absurd a.2 (by wr_omega), ?_⟩
     intro pairs F hF
     refine ⟨F, ?_⟩
     have h1 := IsRayLinkage.reindex (P := h.disk.P) (f := Fin.castLE hs₀.le)
       (Fin.castLE_injective _) (fun i => h.disk.hP.first_mem_sites i) hF
     exact h1.mono (TracedMap.ringOuter_anti h.disk.arcChoice h.disk.hN
-      (i := ⟨s₀ - 1, by omega⟩) (j := ⟨s₀, hs₀⟩) (Fin.mk_le_mk.mpr (by omega)))
+      (i := ⟨s₀ - 1, by wr_omega⟩) (j := ⟨s₀, hs₀⟩) (Fin.mk_le_mk.mpr (by wr_omega)))
 
 end Lemma131Out
 

@@ -38,7 +38,7 @@ theorem diskResult_of_supplied {S : Society} {B : Finset ℕ} {res : Option Rend
   | none => exact hres
   | some R =>
     obtain ⟨hR, hOrd, hCells, hMap⟩ := hres
-    exact ⟨hR, hOrd, hCells.1, fun hle => absurd hle (by omega), fun _ => ⟨hCells, hMap⟩⟩
+    exact ⟨hR, hOrd, hCells.1, fun hle => absurd hle (by wr_omega), fun _ => ⟨hCells, hMap⟩⟩
 
 /-- Monotonicity of `diskSuppliedSpec w C` in the linear budget constant `C`. -/
 theorem diskSuppliedSpec_mono {w C₁ C₂ : ℕ} {p : Program} {f : ℕ}
@@ -46,7 +46,7 @@ theorem diskSuppliedSpec_mono {w C₁ C₂ : ℕ} {p : Program} {f : ℕ}
     Meets w p f (diskSuppliedSpec w C₂) := by
   obtain ⟨body, hbody, htri⟩ := h
   refine ⟨body, hbody, fun ⟨S, B, M_B, r⟩ args => ?_⟩
-  set δ := (C₂ - C₁) * (S.size + 1)
+  wr_set δ := (C₂ - C₁) * (S.size + 1)
   have hCeq : C₁ * (S.size + 1) + δ = C₂ * (S.size + 1) := by
     dsimp only [δ]; rw [← Nat.add_mul, Nat.add_sub_of_le hle]
   refine (htri (S, B, M_B, δ + r) args).conseq ?_ ?_
@@ -61,10 +61,10 @@ theorem diskSuppliedSpec_mono {w C₁ C₂ : ℕ} {p : Program} {f : ℕ}
       have hcred_split : ($ (C₂ * (S.size + 1) : ℤ) : Assn) =
           $ (C₁ * (S.size + 1) : ℤ) * $ (δ : ℤ) := by
         rw [← Assn.credits_add]; congr 1
-        zify at hCeq; linarith only [hCeq]
+        zify at hCeq; wr_linarith only [hCeq]
       have hcred_gc : ($ (δ : ℤ) : Assn) ≤ Assn.gc := fun _ _ ⟨_, hc⟩ => hc ▸ Int.natCast_nonneg δ
       have hfree_eq : Assn.free hp0 (C₂ * (S.size + 1) + r) =
-          Assn.free hp0 (C₁ * (S.size + 1) + (δ + r)) := congrArg (Assn.free hp0) (by omega)
+          Assn.free hp0 (C₁ * (S.size + 1) + (δ + r)) := congrArg (Assn.free hp0) (by wr_omega)
       rw [hfree_eq, hcred_split]
       have hstep : Assn.list a S.encode * (Assn.list mbPtr M_B *
               (Assn.free hp0 (C₁ * (S.size + 1) + (δ + r)) * ($ (C₁ * (S.size + 1) : ℤ) * $ (δ : ℤ)))) ≤
@@ -75,7 +75,7 @@ theorem diskSuppliedSpec_mono {w C₁ C₂ : ℕ} {p : Program} {f : ℕ}
             hp0 + C₁ * (S.size + 1) + (δ + r) < 2 ^ w⌝ *
             Assn.list a S.encode * Assn.list mbPtr M_B *
             Assn.free hp0 (C₁ * (S.size + 1) + (δ + r)) * $ (C₁ * (S.size + 1) : ℤ)) * Assn.gc := by
-        rw [Assn.pure_of_holds ⟨hargs, hS, hΩ4, hMlen, hMset, hB, haFit, hmbFit, by omega⟩, one_mul]
+        rw [Assn.pure_of_holds ⟨hargs, hS, hΩ4, hMlen, hMset, hB, haFit, hmbFit, by wr_omega⟩, one_mul]
         calc _ = (Assn.list a S.encode * Assn.list mbPtr M_B *
                   Assn.free hp0 (C₁ * (S.size + 1) + (δ + r)) * $ (C₁ * (S.size + 1) : ℤ)) * $ (δ : ℤ) := by
                   ac_rfl
@@ -110,7 +110,7 @@ theorem diskSuppliedSpec_mono {w C₁ C₂ : ℕ} {p : Program} {f : ℕ}
           Assn.list outPtr (diskWords res) *
           Assn.block (outPtr + (diskWords res).length) (o.value - (outPtr + (diskWords res).length)) *
           Assn.free o.value r) * Assn.gc := by
-      rw [Assn.pure_of_holds ⟨hargs, hhp3, hout, by omega, hres⟩, one_mul]
+      rw [Assn.pure_of_holds ⟨hargs, hhp3, hout, by wr_omega, hres⟩, one_mul]
       calc _ ≤ Assn.list a S.encode * (Assn.list mbPtr M_B * ((hp0 ↦ diskFlag res) * ((hp0 + 1 ↦ outPtr) *
               ((hp0 + 2 ↦ (diskWords res).length) * (Assn.block (hp0 + 3) (outPtr - (hp0 + 3)) *
                 (Assn.list outPtr (diskWords res) *
@@ -156,7 +156,7 @@ private lemma diskMain_free4 {hp total r : ℕ} (h4 : 4 ≤ total) :
     Assn.free hp (total + r) =
       (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) *
       Assn.free (hp + 4) ((total - 4) + r) := by
-  have h1 : total + r = 4 + ((total - 4) + r) := by omega
+  have h1 : total + r = 4 + ((total - 4) + r) := by wr_omega
   rw [h1, free_split]
   have h4f : Assn.free hp 4 = (hp ↦ 0) * (hp + 1 ↦ 0) * (hp + 2 ↦ 0) * (hp + 3 ↦ 0) := by
     change Assn.list hp [0, 0, 0, 0] = _
@@ -173,8 +173,8 @@ private lemma diskMain_merge_lb_hdr {hp bPtr n : ℕ} (hle : hp + 4 + 2 ≤ bPtr
   calc _ ≤ Assn.block (hp + 4) 1 * Assn.block (hp + 4 + 1) 1 *
            Assn.block (hp + 4 + 2) (bPtr - (hp + 4 + 2)) := by gcongr
     _ = Assn.block (hp + 4) (bPtr - (hp + 4)) := by
-        rw [block_merge_eq rfl, block_merge_eq (by omega)]
-        exact congrArg (Assn.block (hp + 4)) (by omega)
+        rw [block_merge_eq rfl, block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block (hp + 4)) (by wr_omega)
 
 private lemma diskMain_merge_mid_blk {bPtr n lbEnd outPtr flag outLen : ℕ}
     (h1 : bPtr + n ≤ lbEnd) (h2 : lbEnd + 3 ≤ outPtr) :
@@ -192,9 +192,9 @@ private lemma diskMain_merge_mid_blk {bPtr n lbEnd outPtr flag outLen : ℕ}
            Assn.block lbEnd 1 * Assn.block (lbEnd + 1) 1 * Assn.block (lbEnd + 2) 1 *
            Assn.block (lbEnd + 3) (outPtr - (lbEnd + 3)) := by gcongr
     _ = Assn.block (bPtr + n) (outPtr - (bPtr + n)) := by
-        rw [block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega)]
-        exact congrArg (Assn.block (bPtr + n)) (by omega)
+        rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block (bPtr + n)) (by wr_omega)
 
 private lemma diskMain_budget_mul {C tLb4 k : ℕ}
     (hbig : tLb4 + diskSuppliedBudget + 200 ≤ C) :
@@ -202,23 +202,23 @@ private lemma diskMain_budget_mul {C tLb4 k : ℕ}
   have h1 := Nat.mul_le_mul_right (k + 1) hbig
   have h2 : (tLb4 + diskSuppliedBudget + 200) * (k + 1) =
       tLb4 * (k + 1) + diskSuppliedBudget * (k + 1) + 200 * (k + 1) := by ring
-  omega
+  wr_omega
 
 private lemma diskMain_small_rem {C k r : ℕ} (hle : smallDiskBudget ≤ C) :
     C * (k + 1) + r = smallDiskBudget * (k + 1) + ((C - smallDiskBudget) * (k + 1) + r) := by
   have h1 : smallDiskBudget * (k + 1) + (C - smallDiskBudget) * (k + 1) = C * (k + 1) := by
     rw [← Nat.add_mul, Nat.add_sub_of_le hle]
-  omega
+  wr_omega
 
 private lemma diskMain_small_cost {C k : ℕ} (hbig : diskSuppliedBudget + 200 ≤ C) :
     smallDiskBudget * (k + 1) + 100 ≤ C * (k + 1) := by
   have hsb : smallDiskBudget = 1200 := rfl
   have hdb : diskSuppliedBudget = 250000 := rfl
   have h1 : (smallDiskBudget + 100) * (k + 1) ≤ C * (k + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   have h2 : smallDiskBudget * (k + 1) + 100 ≤ (smallDiskBudget + 100) * (k + 1) := by
-    rw [Nat.add_mul]; omega
-  omega
+    rw [Nat.add_mul]; wr_omega
+  wr_omega
 
 private lemma diskMain_pos_mul {C k : ℕ} (hbig : diskSuppliedBudget + 200 ≤ C) :
     250000 ≤ diskSuppliedBudget * (k + 1) ∧ 250200 ≤ C * (k + 1) := by
@@ -227,8 +227,8 @@ private lemma diskMain_pos_mul {C k : ℕ} (hbig : diskSuppliedBudget + 200 ≤ 
     rw [hdb]; exact Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
   have h2 : 250200 ≤ C * (k + 1) := by
     have : 250200 ≤ 250200 * (k + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
-    have : 250200 * (k + 1) ≤ C * (k + 1) := Nat.mul_le_mul_right _ (by omega)
-    omega
+    have : 250200 * (k + 1) ≤ C * (k + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   exact ⟨h1, h2⟩
 
 private theorem diskMain_small {w C : ℕ} {p : Program} {smallP : ℕ}
@@ -253,7 +253,7 @@ private theorem diskMain_small {w C : ℕ} {p : Program} {smallP : ℕ}
   have hrem_eq := diskMain_small_rem (k := S.size) (r := r) hC_small
   sep_apply (congrArg (Assn.free hp) hrem_eq)
   have hhp_sm : hp + smallDiskBudget * (S.size + 1) + ((C - smallDiskBudget) * (S.size + 1) + r) < 2 ^ w := by
-    linarith only [hhpFit, hrem_eq]
+    wr_linarith only [hhpFit, hrem_eq]
   sep_step from (S, (C - smallDiskBudget) * (S.size + 1) + r)
     with hbPtr houtPtr hv_ge hv_le hMlen hMset
   clear hsmall hhp_sm
@@ -265,12 +265,14 @@ private theorem diskMain_small {w C : ℕ} {p : Program} {smallP : ℕ}
   have hres := smallDiskRendition_result hS hΩ3
   have hv_leC : v ≤ hp + C * (S.size + 1) := by
     have : smallDiskBudget * (S.size + 1) ≤ C * (S.size + 1) := Nat.mul_le_mul_right _ hC_small
-    omega
+    wr_omega
+  have hout_le_v : outPtr + (diskWords (some (smallDiskRendition S))).length ≤ v := by
+    simp only [diskWords]; wr_omega
   sep_step -- return v
   sep_exists a, hp, bPtr, outPtr, S.sites.toFinset, M_B, (some (smallDiskRendition S) : Option Rendition)
   simp only [diskFlag, diskWords]
   sep_entail
-  push_cast; linarith only [hc0]
+  push_cast; wr_linarith only [hc0]
 
 private theorem diskMain_large {w C : ℕ} {p : Program} {lbP supP : ℕ} {tLb : ℕ → ℕ}
     {S : Society} {r a hp : ℕ} {c0 : ℤ}
@@ -316,36 +318,36 @@ private theorem diskMain_large {w C : ℕ} {p : Program} {lbP supP : ℕ} {tLb :
     (fun (o : Outcome) (_ : Regs) =>
       (diskSpec w C).post (S, r) [a, S.encode.length, hp] o.value) = postFn
   have hC_mul := diskMain_budget_mul (k := S.size) hC_big
-  obtain ⟨hdb_pos, hC_pos⟩ := diskMain_pos_mul (C := C) (k := S.size) (by omega)
+  obtain ⟨hdb_pos, hC_pos⟩ := diskMain_pos_mul (C := C) (k := S.size) (by wr_omega)
   have hGsz : S.graph.size = S.size := rfl
   have hSenc_len : S.encode.length = 2 + 2 * S.graph.m + 1 + S.sites.length := by
-    simp [Society.encode, graph_encode_length, encList]; omega
-  have hw6 : 6 < 2 ^ w := by linarith only [hhpFit, hC_pos]
-  have ha2m1 : a + 2 + S.graph.m + S.graph.m + 1 < 2 ^ w := by linarith only [haFit, hSenc_len, hΩ4]
+    simp [Society.encode, graph_encode_length, encList]; wr_omega
+  have hw6 : 6 < 2 ^ w := by wr_linarith only [hhpFit, hC_pos]
+  have ha2m1 : a + 2 + S.graph.m + S.graph.m + 1 < 2 ^ w := by wr_linarith only [haFit, hSenc_len, hΩ4]
   sep_step
   obtain ⟨omPtrV, homPtrV⟩ : ∃ x, x = a + 2 + S.graph.m + S.graph.m + 1 := ⟨_, rfl⟩
-  have homP_eq : omPtr = omPtrV := by linarith only [homPtr, homPtrV]
+  have homP_eq : omPtr = omPtrV := by wr_linarith only [homPtr, homPtrV]
   subst homP_eq; clear homPtr ha2m1
   sep_apply (congrArg (fun x => Assn.list x S.sites) homPtrV.symm)
-  have h4_le : 4 ≤ C * (S.size + 1) := by linarith only [hC_pos]
+  have h4_le : 4 ≤ C * (S.size + 1) := by wr_linarith only [hC_pos]
   have hsum : 4 + tLb 4 * (S.size + 1) + diskSuppliedBudget * (S.size + 1) ≤ C * (S.size + 1) := by
-    linarith only [hC_mul]
+    wr_linarith only [hC_mul]
   sep_apply (diskMain_free4 (hp := hp) (total := C * (S.size + 1)) (r := r) h4_le)
   obtain ⟨rem, hrem_def⟩ : ∃ x, x = C * (S.size + 1) - 4 - tLb 4 * (S.size + 1) - diskSuppliedBudget * (S.size + 1) := ⟨_, rfl⟩
   have hrem_sum : 4 + tLb 4 * (S.size + 1) + diskSuppliedBudget * (S.size + 1) + rem = C * (S.size + 1) := by
-    omega
+    wr_omega
   have hfree_lb : Assn.free (hp + 4) ((C * (S.size + 1) - 4) + r) =
       Assn.free (hp + 4) (tLb 4 * (S.graph.size + 1) + (diskSuppliedBudget * (S.size + 1) + rem + r)) :=
-    congrArg (Assn.free (hp + 4)) (by rw [hGsz]; omega)
+    congrArg (Assn.free (hp + 4)) (by rw [hGsz]; wr_omega)
   sep_apply hfree_lb; clear hfree_lb
   have hg_fit : a + S.graph.encode.length < 2 ^ w := by
     have : S.graph.encode.length = 2 + 2 * S.graph.m := graph_encode_length S.graph
-    linarith only [haFit, hSenc_len, this]
-  have hom_fit : omPtr + S.sites.length < 2 ^ w := by linarith only [haFit, hSenc_len, homPtrV]
+    wr_linarith only [haFit, hSenc_len, this]
+  have hom_fit : omPtr + S.sites.length < 2 ^ w := by wr_linarith only [haFit, hSenc_len, homPtrV]
   have hlb_fit : hp + 4 + tLb 4 * (S.graph.size + 1) +
       (diskSuppliedBudget * (S.size + 1) + rem + r) < 2 ^ w := by
-    rw [hGsz]; linarith only [hhpFit, hrem_sum]
-  have hhp4_w : hp + 4 < 2 ^ w := by linarith only [hhpFit, h4_le]
+    rw [hGsz]; wr_linarith only [hhpFit, hrem_sum]
+  have hhp4_w : hp + 4 < 2 ^ w := by wr_linarith only [hhpFit, h4_le]
   have hS1 := hS.1; have hS21 := hS.2.1; have hS22 := hS.2.2
   sep_step from (4, S.graph, S.sites, diskSuppliedBudget * (S.size + 1) + rem + r)
     with hbPtr_lo hbPtr_hi hlbEnd_le hMlen hMset hB
@@ -356,13 +358,13 @@ private theorem diskMain_large {w C : ℕ} {p : Program} {lbP supP : ℕ} {tLb :
   sep_apply (diskSociety_encode_split a S).symm
   sep_apply (congrArg (Assn.free lbEnd) (Nat.add_assoc _ _ _))
   have hmb_fit : mPtr + M.length < 2 ^ w := by
-    rw [hMlen]; rw [hGsz] at hlbEnd_le; linarith only [hbPtr_hi, hlbEnd_le, hsum, hhpFit, hdb_pos]
+    rw [hMlen]; rw [hGsz] at hlbEnd_le; wr_linarith only [hbPtr_hi, hlbEnd_le, hsum, hhpFit, hdb_pos]
   have hsup_fit : lbEnd + diskSuppliedBudget * (S.size + 1) + (rem + r) < 2 ^ w := by
-    rw [hGsz] at hlbEnd_le; linarith only [hlbEnd_le, hrem_sum, hhpFit]
+    rw [hGsz] at hlbEnd_le; wr_linarith only [hlbEnd_le, hrem_sum, hhpFit]
   sep_step from (S, R, M, rem + r) with hout_lo hout_hi hsup_le hsup_res
   clear hsup hmb_fit hsup_fit
   have hlb2_w : lbEnd + 2 < 2 ^ w := by
-    rw [hGsz] at hlbEnd_le; linarith only [hlbEnd_le, hsum, hhpFit, hdb_pos]
+    rw [hGsz] at hlbEnd_le; wr_linarith only [hlbEnd_le, hsum, hhpFit, hdb_pos]
   sep_step; sep_step; sep_step
   sep_apply (diskMain_merge_mid_blk hbPtr_hi hout_lo)
   sep_apply (show Assn.block (mPtr + S.graph.n) (outPtr - (mPtr + S.graph.n)) =
@@ -375,11 +377,11 @@ private theorem diskMain_large {w C : ℕ} {p : Program} {lbP supP : ℕ} {tLb :
   have hbag := diskBagGuarantees_of_linkedBag hS hB
   have hres := diskResult_of_supplied hΩ4 hsup_res
   have hsup_leC : supEnd ≤ hp + C * (S.size + 1) := by
-    rw [hGsz] at hlbEnd_le; linarith only [hsup_le, hlbEnd_le, hsum]
+    rw [hGsz] at hlbEnd_le; wr_linarith only [hsup_le, hlbEnd_le, hsum]
   subst hPost
   sep_step -- return supEnd
   sep_exists a, hp, mPtr, outPtr, R, M, res
-  rw [hGsz]; push_cast; linarith only [hc0]
+  rw [hGsz]; push_cast; wr_linarith only [hc0]
 
 theorem diskMain_meets_of_bound {w C : ℕ} {p : Program} {f smallP lbP supP : ℕ} {tLb : ℕ → ℕ}
     (hproc : p.procs[f]? = some (diskMain smallP lbP supP))
@@ -394,28 +396,28 @@ theorem diskMain_meets_of_bound {w C : ℕ} {p : Program} {f smallP lbP supP : �
     (fun (o : Outcome) (_ : Regs) =>
       (diskSpec w C).post (S, r) [a, S.encode.length, hp] o.value) = postFn
   have hC_mul := diskMain_budget_mul (k := S.size) hC_big
-  obtain ⟨_, hC_pos⟩ := diskMain_pos_mul (C := C) (k := S.size) (by omega)
+  obtain ⟨_, hC_pos⟩ := diskMain_pos_mul (C := C) (k := S.size) (by wr_omega)
   have hSenc_len : S.encode.length = 2 + 2 * S.graph.m + 1 + S.sites.length := by
-    simp [Society.encode, graph_encode_length, encList]; omega
-  have hw6 : 6 < 2 ^ w := by linarith only [hhpFit, hC_pos]
+    simp [Society.encode, graph_encode_length, encList]; wr_omega
+  have hw6 : 6 < 2 ^ w := by wr_linarith only [hhpFit, hC_pos]
   sep_apply (diskSociety_encode_split a S)
   sep_apply (Wram.list_encode_eq a S.graph)
   sep_step; subst hm
   sep_apply (Wram.list_encode_eq a S.graph).symm
-  have ha2m : a + 2 + S.graph.m + S.graph.m < 2 ^ w := by linarith only [haFit, hSenc_len]
+  have ha2m : a + 2 + S.graph.m + S.graph.m < 2 ^ w := by wr_linarith only [haFit, hSenc_len]
   sep_step; subst homLen
   sep_step
   · clear hlb hsup
     subst hPost
-    refine diskMain_small (by omega) hS (by omega) haFit hhpFit hC_small (by omega) hsmall ?_
-    have hcost := diskMain_small_cost (k := S.size) (by omega : diskSuppliedBudget + 200 ≤ C)
-    zify at hcost; linarith only [hcost]
+    refine diskMain_small (by wr_omega) hS (by wr_omega) haFit hhpFit hC_small (by wr_omega) hsmall ?_
+    have hcost := diskMain_small_cost (k := S.size) (by wr_omega : diskSuppliedBudget + 200 ≤ C)
+    zify at hcost; wr_linarith only [hcost]
   · clear hsmall
     subst hPost
-    refine diskMain_large (by omega) hS (by omega) haFit hhpFit hC_big hlb hsup ?_
+    refine diskMain_large (by wr_omega) hS (by wr_omega) haFit hhpFit hC_big hlb hsup ?_
     have hcost : tLb 4 * (S.size + 1) + diskSuppliedBudget * (S.size + 1) + 150 ≤ C * (S.size + 1) := by
-      linarith only [hC_mul]
-    zify at hcost; linarith only [hcost]
+      wr_linarith only [hC_mul]
+    zify at hcost; wr_linarith only [hcost]
 
 theorem diskMain_meets {w : ℕ} {p : Program} {f smallP lbP supP : ℕ} {tLb : ℕ → ℕ}
     (hproc : p.procs[f]? = some (diskMain smallP lbP supP))

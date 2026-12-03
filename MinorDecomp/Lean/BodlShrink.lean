@@ -37,7 +37,7 @@ lemma shQ_eq_nec {G : Graph} {D : TreeDecomp} {ord par top : List ℕ}
     ∀ t ∈ ord, shQ ord (bagFn D.bags) top t = decide (shNec D par t) := by
   intro t ht
   have htk := hR.ord_lt t ht
-  set i := ord.idxOf t with hi
+  wr_set i := ord.idxOf t with hi
   have hik : i < D.k := hR.idxOf_lt ⟨t, htk⟩
   have hti : ord.getD i 0 = t := hR.getD_idxOf ⟨t, htk⟩
   by_cases hi0 : i = 0
@@ -91,7 +91,7 @@ lemma shrinkTD_encode {G : Graph} {D : TreeDecomp} {ord par top : List ℕ}
         (shRidRun (shQ ord (bagFn D.bags) top) par ord D.k D.k).2 D.k) := by
   have hT := hD.2.2.1
   have hlen := hR.ord_len
-  have htake : ord.take D.k = ord := List.take_of_length_le (by omega)
+  have htake : ord.take D.k = ord := List.take_of_length_le (by wr_omega)
   have hN : shNodes D ord par = ord.filter (shQ ord (bagFn D.bags) top) := by
     unfold shNodes
     exact List.filter_congr fun t ht => (shQ_eq_nec hD hR hC t ht).symm
@@ -170,7 +170,7 @@ private lemma sh_split (W A K n S s : ℕ) (hS : S ≤ s) :
       Assn.list (W + A + K + K + n + K + 1 + s + K) (List.replicate K 0) *
       Assn.list (W + A + K + K + n + K + 1 + s + K + K) (List.replicate n 0) := by
   rw [show A + (K + K + n) + (K + 1 + s + K + K + n) =
-      A + (K + K + n) + (K + 1) + S + (s - S) + K + K + n by omega,
+      A + (K + K + n) + (K + 1) + S + (s - S) + K + K + n by wr_omega,
     list_replicate_split W (A + (K + K + n) + (K + 1) + S + (s - S) + K + K) n,
     list_replicate_split W (A + (K + K + n) + (K + 1) + S + (s - S) + K) K,
     list_replicate_split W (A + (K + K + n) + (K + 1) + S + (s - S)) K,
@@ -178,13 +178,13 @@ private lemma sh_split (W A K n S s : ℕ) (hS : S ≤ s) :
     list_replicate_split W (A + (K + K + n) + (K + 1)) S,
     list_replicate_split W (A + (K + K + n)) (K + 1),
     show W + (A + (K + K + n) + (K + 1) + S + (s - S) + K + K) =
-      W + A + K + K + n + K + 1 + s + K + K by omega,
+      W + A + K + K + n + K + 1 + s + K + K by wr_omega,
     show W + (A + (K + K + n) + (K + 1) + S + (s - S) + K) =
-      W + A + K + K + n + K + 1 + s + K by omega,
-    show W + (A + (K + K + n) + (K + 1) + S + (s - S)) = W + A + K + K + n + K + 1 + s by omega,
-    show W + (A + (K + K + n) + (K + 1) + S) = W + A + K + K + n + K + 1 + S by omega,
-    show W + (A + (K + K + n) + (K + 1)) = W + A + K + K + n + K + 1 by omega,
-    show W + (A + (K + K + n)) = W + A + K + K + n by omega]
+      W + A + K + K + n + K + 1 + s + K by wr_omega,
+    show W + (A + (K + K + n) + (K + 1) + S + (s - S)) = W + A + K + K + n + K + 1 + s by wr_omega,
+    show W + (A + (K + K + n) + (K + 1) + S) = W + A + K + K + n + K + 1 + S by wr_omega,
+    show W + (A + (K + K + n) + (K + 1)) = W + A + K + K + n + K + 1 by wr_omega,
+    show W + (A + (K + K + n)) = W + A + K + K + n by wr_omega]
 
 private lemma sh_block_merge {a b n m : ℕ} (h : b = a + n) :
     Assn.block a n * Assn.block b m = Assn.block a (n + m) := by
@@ -216,11 +216,11 @@ private lemma sh_join (W A K n S s : ℕ) (hS : S ≤ s) (l1 l2 l3 l4 l5 l7 l8 :
           (Assn.list_le_block (List.length_replicate ..))) (Assn.list_le_block h7))
           (Assn.list_le_block h8)) (Assn.list_le_block (List.length_replicate ..))
     _ = _ := by
-        rw [sh_block_merge rfl, sh_block_merge (by omega), sh_block_merge (by omega),
-          sh_block_merge (by omega), sh_block_merge (by omega), sh_block_merge (by omega),
-          sh_block_merge (by omega), sh_block_merge (by omega), sh_block_merge (by omega)]
+        rw [sh_block_merge rfl, sh_block_merge (by wr_omega), sh_block_merge (by wr_omega),
+          sh_block_merge (by wr_omega), sh_block_merge (by wr_omega), sh_block_merge (by wr_omega),
+          sh_block_merge (by wr_omega), sh_block_merge (by wr_omega), sh_block_merge (by wr_omega)]
         congr 1
-        omega
+        wr_omega
 
 lemma sh_length_filter_flatMap_le (l : List ℕ) (p : ℕ → Bool) (f : ℕ → List ℕ) (g : ℕ → ℕ)
     (hfg : ∀ t ∈ l, (f t).length ≤ g t) : ((l.filter p).flatMap f).length ≤ (l.map g).sum := by
@@ -231,7 +231,7 @@ lemma sh_length_filter_flatMap_le (l : List ℕ) (p : ℕ → Bool) (f : ℕ →
     have ih' := ih fun t ht => hfg t (List.mem_cons_of_mem _ ht)
     rw [List.filter_cons]
     split <;> simp only [List.flatMap_cons, List.length_append, List.map_cons, List.sum_cons] <;>
-      omega
+      wr_omega
 
 lemma sh_par_lt {D : TreeDecomp} {ord par : List ℕ} (hR : RootedOrder D ord par) :
     ∀ t ∈ par, t < D.k := by
@@ -245,7 +245,7 @@ lemma sh_sum_map_succ (l : List ℕ) (g : ℕ → ℕ) :
     (l.map fun t => g t + 1).sum = (l.map g).sum + l.length := by
   induction l with
   | nil => simp
-  | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; omega
+  | cons a l ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; wr_omega
 
 private lemma sh_out_join (ob c L1 : ℕ) (BO EP : List ℕ) (h : BO.length + EP.length ≤ L1) :
     Assn.list ob ((List.replicate 1 0).set 0 c) * Assn.list (ob + 1) BO *
@@ -254,9 +254,9 @@ private lemma sh_out_join (ob c L1 : ℕ) (BO EP : List ℕ) (h : BO.length + EP
   rw [Assn.list_append ob (c :: BO ++ EP), Assn.list_append ob (c :: BO),
     Assn.list_append (ob + 1 + BO.length) EP]
   simp only [List.length_cons, List.length_append]
-  rw [show ob + (BO.length + 1) = ob + 1 + BO.length by omega,
-    show ob + (BO.length + 1 + EP.length) = ob + 1 + BO.length + EP.length by omega,
-    show 1 + L1 - (BO.length + 1 + EP.length) = L1 - BO.length - EP.length by omega,
+  rw [show ob + (BO.length + 1) = ob + 1 + BO.length by wr_omega,
+    show ob + (BO.length + 1 + EP.length) = ob + 1 + BO.length + EP.length by wr_omega,
+    show 1 + L1 - (BO.length + 1 + EP.length) = L1 - BO.length - EP.length by wr_omega,
     show (List.replicate 1 0).set 0 c = [c] from rfl,
     show c :: BO = [c] ++ BO from rfl, Assn.list_append ob [c] BO, List.length_singleton]
   simp only [mul_assoc]
@@ -278,7 +278,7 @@ theorem shrink_meets {w : ℕ} {p : Program} {f tdl bga rid bags edges : ℕ}
   have fKb : x.D.k = x.D.bags.length := rfl
   have fEn : x.D.encode = encLists x.D.bags ++ encPairs x.D.treeEdges := rfl
   have fEl : (encLists x.D.bags).length = 1 + (x.D.bags.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have fSK := start_bagFn_take x.D.bags (le_refl x.D.bags.length)
   rw [List.take_length] at fSK
   have fSK' : start (bagFn x.D.bags) x.D.k + x.D.k = (List.flatMap encList x.D.bags).length := fSK
@@ -287,14 +287,14 @@ theorem shrink_meets {w : ℕ} {p : Program} {f tdl bga rid bags edges : ℕ}
   have fELen : x.D.encode.length = (encLists x.D.bags).length + (encPairs x.D.treeEdges).length := by
     rw [fEn, List.length_append]
   have fSs : start (bagFn x.D.bags) x.D.k ≤ (encLists x.D.bags).length := by
-    rw [fKb]; omega
+    rw [fKb]; wr_omega
   -- split the work area and the output area
   rw [show shZ x.D x.G.n = tdLoadA x.D + (x.D.k + x.D.k + x.G.n) +
     (x.D.k + 1 + (encLists x.D.bags).length + x.D.k + x.D.k + x.G.n) from rfl]
   sep_apply sh_split W (tdLoadA x.D) x.D.k x.G.n (start (bagFn x.D.bags) x.D.k)
     (encLists x.D.bags).length fSs
   rw [show tdLoadA x.D + (x.D.k + x.D.k + x.G.n) = tdLoadZ x.D x.G.n from rfl]
-  obtain ⟨L1, fL1⟩ : ∃ L1, x.L = 1 + L1 := ⟨x.L - 1, by omega⟩
+  obtain ⟨L1, fL1⟩ : ∃ L1, x.L = 1 + L1 := ⟨x.L - 1, by wr_omega⟩
   rw [fL1]
   sep_apply list_replicate_split ob 1 L1
   -- `K := mem[dd]`
@@ -323,7 +323,7 @@ theorem shrink_meets {w : ℕ} {p : Program} {f tdl bga rid bags edges : ℕ}
     refine sh_length_filter_flatMap_le _ _ _ _ fun t _ => ?_
     rw [encList, List.length_cons]
     have := length_shKeep_le (bagFn x.D.bags t)
-    omega
+    wr_omega
   have fRl := length_shRidRun (shQ ord (bagFn x.D.bags) top) par ord x.D.k x.D.k
   have fNl := length_shNfL (shQ ord (bagFn x.D.bags) top) ord x.D.k x.D.k
   have fEP := length_encPairs (shEdgesOf ord par (shNfL (shQ ord (bagFn x.D.bags) top) ord x.D.k
@@ -365,7 +365,7 @@ theorem shrink_meets {w : ℕ} {p : Program} {f tdl bga rid bags edges : ℕ}
     (shBagsOut ord (bagFn x.D.bags)
       (shNfL (shQ ord (bagFn x.D.bags) top) ord x.D.k x.D.k) x.D.k)
     (encPairs (shEdgesOf ord par (shNfL (shQ ord (bagFn x.D.bags) top) ord x.D.k x.D.k)
-      (shRidRun (shQ ord (bagFn x.D.bags) top) par ord x.D.k x.D.k).2 x.D.k)) (by omega)
+      (shRidRun (shQ ord (bagFn x.D.bags) top) par ord x.D.k x.D.k).2 x.D.k)) (by wr_omega)
   rw [← henc, ← fL1]
   sep_apply (adj_eq (W + tdLoadA x.D + x.D.k + x.D.k + x.G.n)
     (W + tdLoadA x.D + x.D.k + x.D.k + x.G.n + x.D.k + 1) x.D.k (bagFn x.D.bags)).symm
@@ -384,10 +384,10 @@ theorem shrink_meets {w : ℕ} {p : Program} {f tdl bga rid bags edges : ℕ}
     | exact hR.ord_len
     | exact hR.par_len
     | exact hR.ord_lt
-    | omega
-    | (unfold shZ at hW; omega)
-    | (unfold shZ tdLoadZ at hW; omega)
-    | (rw [henc]; simp only [List.length_cons, List.length_append]; omega)
-    | (simp only [shrinkCost, tdLoadCost, shRidCost, shBagsCost]; rw [fsum]; push_cast; omega)
+    | wr_omega
+    | (unfold shZ at hW; wr_omega)
+    | (unfold shZ tdLoadZ at hW; wr_omega)
+    | (rw [henc]; simp only [List.length_cons, List.length_append]; wr_omega)
+    | (simp only [shrinkCost, tdLoadCost, shRidCost, shBagsCost]; rw [fsum]; push_cast; wr_omega)
 
 end MinorDecomp

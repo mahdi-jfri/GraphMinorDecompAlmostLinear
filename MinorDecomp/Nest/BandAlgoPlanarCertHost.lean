@@ -39,14 +39,14 @@ private lemma list_getElem_append_two {α : Type*} {l a : List α} {x y : α}
   subst h
   constructor <;> intro heq <;> subst heq
   · rw [List.getElem_append_right (le_refl _)]; simp
-  · rw [List.getElem_append_right (by omega)]; simp
+  · rw [List.getElem_append_right (by wr_omega)]; simp
 
 private lemma subpath_verts_subset_zero (P : Path) {lo hi : ℕ} (hle : lo ≤ hi) :
     ∀ v ∈ (P.subpath lo hi).verts, v ∈ (P.subpath 0 hi).verts := by
   intro v hv
   obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hv
   have hd_lt : d < hi - lo + 1 := List.mem_range.mp hd
-  exact List.mem_map.mpr ⟨lo + d, List.mem_range.mpr (by omega), by simp⟩
+  exact List.mem_map.mpr ⟨lo + d, List.mem_range.mpr (by wr_omega), by simp⟩
 
 private lemma sameEdge_lab_or_t0 {M : NodeMap} (hM : M.IsValid) {a b : Fin M.F}
     (hse : M.toMap.SameEdge a b) :
@@ -299,27 +299,27 @@ private theorem host_withHoles_of_iso {S : Society} {n : ℕ} {Z : Finset ℕ} {
     change M_h2.SameFace ⟨H₁.host.cells[H₁.hole o].face, hf⟩ (newFace o)
     rw [hH1_face]
     rcases o with ⟨v, hv⟩
-    have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl
     · exact hface0 hlt
     · exact hface1 hlt
   have hV_w : ∀ o, (sph' o).coreV = (sph o).coreV := fun o => by
-    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl; exact h0coreV; exact h1coreV
   have hE_w : ∀ o, (sph' o).coreE = (sph o).coreE := fun o => by
-    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl; exact h0coreE; exact h1coreE
   have hT_w : ∀ o v, v ∈ (sph' o).topList ↔ v ∈ (sph o).topList := fun o v => by
-    rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl; exact h0tL_mem v; exact h1tL_mem v
   have hnd_w : ∀ o, (if (fun _ : Fin BandKind.planar.openings => false) o then (sph' o).topList.reverse
       else (sph' o).topList).Nodup := fun o => by
-    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl; exact h0nd; exact h1nd
   have happ_w : ∀ o, H₁.host.map.AppearsAround (newFace o)
       (if (fun _ : Fin BandKind.planar.openings => false) o then (sph' o).topList.reverse
       else (sph' o).topList) := fun o => by
-    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl; exact hbdry1_app; exact hbdry2_app
   let H' := H₁.withHoles (sph' := sph') hV_w hE_w hT_w (fun _ => false) newFace hface_old hnd_w happ_w
   obtain ⟨c0, c1, hc_app⟩ := hcells_math
@@ -333,18 +333,18 @@ private theorem host_withHoles_of_iso {S : Society} {n : ℕ} {Z : Finset ℕ} {
       have hj_H : j < H.host.cells.length := by
         rwa [withHoles_cells_len, transportMapIso_cells_len] at h1
       have hj_H1 : j < H₁.host.cells.length := (transportMapIso_cells_len H ψ_H).symm ▸ hj_H
-      have hj_tot : j < outCells_det.length + 2 := by omega
+      have hj_tot : j < outCells_det.length + 2 := by wr_omega
       by_cases hj_out : j < outCells_det.length
       · have hj_m : j < outCells_math.length := hout_len.symm ▸ hj_out
         have hne0 : (⟨j, hj_H1⟩ : Fin H₁.host.cells.length) ≠ H₁.hole o0 := fun heq => by
           have hv : j = (H.hole o0).1 := congrArg Fin.val heq
-          rw [hhole0_math] at hv; omega
+          rw [hhole0_math] at hv; wr_omega
         have hne1 : (⟨j, hj_H1⟩ : Fin H₁.host.cells.length) ≠ H₁.hole o1 := fun heq => by
           have hv : j = (H.hole o1).1 := congrArg Fin.val heq
-          rw [hhole1_math] at hv; omega
+          rw [hhole1_math] at hv; wr_omega
         have hget : H.host.cells[j]'hj_H = outCells_math[j]'hj_m := by
           have h := congrArg (fun l : List Cell => l.getD j emptyCell) hc_app
-          rw [List.getD_eq_getElem _ _ hj_H, List.getD_eq_getElem _ _ (by simp; omega),
+          rw [List.getD_eq_getElem _ _ hj_H, List.getD_eq_getElem _ _ (by simp; wr_omega),
             List.getElem_append_left hj_m] at h
           exact h
         have hlt := (H.host_rend.2.2.2.1 _ (List.getElem_mem hj_H)).2.2.2.choose
@@ -370,14 +370,14 @@ private theorem host_withHoles_of_iso {S : Society} {n : ℕ} {Z : Finset ℕ} {
           have hw := withHoles_cell_get H₁ hV_w hE_w hT_w (fun _ => false) newFace hface_old hnd_w happ_w ⟨outCells_det.length, hj_H1⟩
           rw [ite_eq_left heq0] at hw
           rw [hw]; simp [sph', newFace]
-        · have hj1 : j = outCells_det.length + 1 := by omega
+        · have hj1 : j = outCells_det.length + 1 := by wr_omega
           subst hj1
           have hne0 : (⟨outCells_det.length + 1, hj_H1⟩ : Fin H₁.host.cells.length) ≠ H₁.hole o0 := fun heq => by
             have hv : outCells_det.length + 1 = (H.hole o0).1 := congrArg Fin.val heq
-            rw [hhole0_math, hout_len] at hv; omega
+            rw [hhole0_math, hout_len] at hv; wr_omega
           have heq1 : (⟨outCells_det.length + 1, hj_H1⟩ : Fin H₁.host.cells.length) = H₁.hole o1 :=
             Fin.ext (by change outCells_det.length + 1 = (H.hole o1).1; rw [hhole1_math, hout_len])
-          rw [List.getElem_append_right (by omega)]
+          rw [List.getElem_append_right (by wr_omega)]
           have hw := withHoles_cell_get H₁ hV_w hE_w hT_w (fun _ => false) newFace hface_old hnd_w happ_w ⟨outCells_det.length + 1, hj_H1⟩
           rw [ite_eq_right hne0, ite_eq_left heq1] at hw
           rw [hw]; simp [sph', newFace]
@@ -1039,7 +1039,7 @@ private theorem planarSpheresHostDet_cert_aux (I : Lemma107PlanarInput) (cc : Pl
     fun o => if o.1 = 0 then sph0' else sph1'
   have hsph'_D : ∀ o i, (sph' o).D i = (bc.G.sph o).D i := fun o i => by
     rcases o with ⟨v, hv⟩
-    have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
     rcases this with rfl | rfl
     · exact congrFun h0D_eq i
     · exact congrFun h1D_eq i
@@ -1063,7 +1063,7 @@ private theorem planarSpheresHostDet_cert_aux (I : Lemma107PlanarInput) (cc : Pl
     have hports_eq : H'.host.cells[H'.hole o].ports = ((bc.G.sph o).D top).verts.filter (fun v => decide ((sph' o).M.IsNode v)) := by
       rw [H'.hole_ports o]
       rcases o with ⟨v, hv⟩
-      have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+      have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
       rcases this with rfl | rfl
       · rw [hH'_rev0_raw]; simp only [Bool.false_eq_true, ↓reduceIte]
         exact h0tLf (fun u => decide (sph0'.M.IsNode u)) (fun _ _ => decide_eq_true_iff)
@@ -1071,22 +1071,22 @@ private theorem planarSpheresHostDet_cert_aux (I : Lemma107PlanarInput) (cc : Pl
         exact h1tLf (fun u => decide (sph1'.M.IsNode u)) (fun _ _ => decide_eq_true_iff)
     rwa [hports_eq]
   let G' := bc.G.replaceSphHost sph' H'
-    (fun o => by rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o => by rcases o with ⟨v, hv⟩; have : v = 0 ∨ v = 1 := by simp [BandKind.openings] at hv; wr_omega
                  rcases this with rfl | rfl; exact h0p_eq; exact h1p_eq)
     (fun o i v => by rw [hsph'_D o i])
     (fun o i e => by rw [hsph'_D o i])
     (fun o i => Or.inl ⟨0, by simp [hsph'_D o i]⟩)
-    (fun o v => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o v => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
                    rcases this with rfl | rfl; exact h0nd v; exact h1nd v)
-    (fun o v => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o v => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
                    rcases this with rfl | rfl; exact h0cV_iff v; exact h1cV_iff v)
-    (fun o e => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o e => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
                    rcases this with rfl | rfl; exact h0cE_iff e; exact h1cE_iff e)
-    (fun o i => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o i => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
                    rcases this with rfl | rfl; exact h0iV_eq i; exact h1iV_eq i)
-    (fun o i => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; omega
+    (fun o i => by rcases o with ⟨v', hv⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv; wr_omega
                    rcases this with rfl | rfl; exact h0iE_eq i; exact h1iE_eq i)
-    (fun o v hv => by rcases o with ⟨v', hv'⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv'; omega
+    (fun o v hv => by rcases o with ⟨v', hv'⟩; have : v' = 0 ∨ v' = 1 := by simp [BandKind.openings] at hv'; wr_omega
                       rcases this with rfl | rfl; exact h0out v hv; exact h1out v hv)
     htop_order
   exact ⟨{

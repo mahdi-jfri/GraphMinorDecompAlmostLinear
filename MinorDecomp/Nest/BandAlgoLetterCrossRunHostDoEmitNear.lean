@@ -74,8 +74,8 @@ theorem lcRunHost_lhFarCells_range_map (cells : List Cell) (fAs fBs side otn : L
     exact hotn _ (List.getElem_mem hlt)
   have hlt : otn.getD (if side.getD (fAs.getD j 0) 0 = 1 then fAs.getD j 0 else fBs.getD j 0) 0 < cap := by
     split_ifs
-    · apply h1; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
-    · apply h2; rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+    · apply h1; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
+    · apply h2; rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   dsimp only
   congr 1
   rw [List.getD_eq_getElem ((List.range cap).map mp) 0
@@ -302,7 +302,7 @@ private def doEmitNearAuxSpec (w : ℕ) : Spec DoEmitNearAuxIn where
 
 private theorem free_split_le_den (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_den (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -310,7 +310,7 @@ private theorem free_le_block_den (p n : ℕ) : Assn.free p n ≤ Assn.block p n
 
 private theorem block_merge_den (p a b : ℕ) (h : a ≤ b) :
     Assn.block p a * Assn.block (p + a) (b - a) = Assn.block p b := by
-  rw [← Assn.block_add p a (b - a)]; congr 1; omega
+  rw [← Assn.block_add p a (b - a)]; congr 1; wr_omega
 
 private theorem getElem_eq_getD_den {l : List ℕ} {i v : ℕ} (hi : i < l.length)
     (h : l.getD i 0 = v) : l[i]'hi = v := by
@@ -328,20 +328,20 @@ private theorem doEmitNearAux_meets {w : ℕ} {p : Program} {fn emitNearP : ℕ}
     hDHdrL, hd3, hd5, hd6, hd7, hd8,
     hSpD, hCoreD, hLbW, hGamW, hPFW, hPOW, hVFW, hVOW, hEFW, hEOW, hFAW,
     hSideW, hOtnW, hMpW, hEmitW, hw4⟩ := hOk
-  have gs17 : x.DSp[17]'(by omega) = x.pSphLb := getElem_eq_getD_den (by omega) hs17
-  have gs22 : x.DSp[22]'(by omega) = x.pSphPF := getElem_eq_getD_den (by omega) hs22
-  have gs23 : x.DSp[23]'(by omega) = x.pSphPO := getElem_eq_getD_den (by omega) hs23
-  have gs24 : x.DSp[24]'(by omega) = x.pSphVF := getElem_eq_getD_den (by omega) hs24
-  have gs25 : x.DSp[25]'(by omega) = x.pSphVO := getElem_eq_getD_den (by omega) hs25
-  have gs26 : x.DSp[26]'(by omega) = x.pSphEF := getElem_eq_getD_den (by omega) hs26
-  have gs27 : x.DSp[27]'(by omega) = x.pSphEO := getElem_eq_getD_den (by omega) hs27
-  have gs28 : x.DSp[28]'(by omega) = x.pSphFA := getElem_eq_getD_den (by omega) hs28
-  have gs68 : x.DSp[68]'(by omega) = x.en.sphCells.length := getElem_eq_getD_den (by omega) hs68
-  have gd3' : x.DHdr[3]'(by omega) = x.pMpN := getElem_eq_getD_den (by omega) hd3
-  have gd5' : x.DHdr[5]'(by omega) = x.pGamTop := getElem_eq_getD_den (by omega) hd5
-  have gd6' : x.DHdr[6]'(by omega) = x.en.Γ_top.length := getElem_eq_getD_den (by omega) hd6
-  have gd7' : x.DHdr[7]'(by omega) = x.pSideN := getElem_eq_getD_den (by omega) hd7
-  have gd8' : x.DHdr[8]'(by omega) = x.pOtnN := getElem_eq_getD_den (by omega) hd8
+  have gs17 : x.DSp[17]'(by wr_omega) = x.pSphLb := getElem_eq_getD_den (by wr_omega) hs17
+  have gs22 : x.DSp[22]'(by wr_omega) = x.pSphPF := getElem_eq_getD_den (by wr_omega) hs22
+  have gs23 : x.DSp[23]'(by wr_omega) = x.pSphPO := getElem_eq_getD_den (by wr_omega) hs23
+  have gs24 : x.DSp[24]'(by wr_omega) = x.pSphVF := getElem_eq_getD_den (by wr_omega) hs24
+  have gs25 : x.DSp[25]'(by wr_omega) = x.pSphVO := getElem_eq_getD_den (by wr_omega) hs25
+  have gs26 : x.DSp[26]'(by wr_omega) = x.pSphEF := getElem_eq_getD_den (by wr_omega) hs26
+  have gs27 : x.DSp[27]'(by wr_omega) = x.pSphEO := getElem_eq_getD_den (by wr_omega) hs27
+  have gs28 : x.DSp[28]'(by wr_omega) = x.pSphFA := getElem_eq_getD_den (by wr_omega) hs28
+  have gs68 : x.DSp[68]'(by wr_omega) = x.en.sphCells.length := getElem_eq_getD_den (by wr_omega) hs68
+  have gd3' : x.DHdr[3]'(by wr_omega) = x.pMpN := getElem_eq_getD_den (by wr_omega) hd3
+  have gd5' : x.DHdr[5]'(by wr_omega) = x.pGamTop := getElem_eq_getD_den (by wr_omega) hd5
+  have gd6' : x.DHdr[6]'(by wr_omega) = x.en.Γ_top.length := getElem_eq_getD_den (by wr_omega) hd6
+  have gd7' : x.DHdr[7]'(by wr_omega) = x.pSideN := getElem_eq_getD_den (by wr_omega) hd7
+  have gd8' : x.DHdr[8]'(by wr_omega) = x.pOtnN := getElem_eq_getD_den (by wr_omega) hd8
   clear hs17 hs22 hs23 hs24 hs25 hs26 hs27 hs28 hs68 hd3 hd5 hd6 hd7 hd8
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -353,13 +353,13 @@ private theorem doEmitNearAux_meets {w : ℕ} {p : Program} {fn emitNearP : ℕ}
   sep_apply (free_split_le_den (x.pEmitScr + 250 * x.S) x.en.sphCells.length (2 * x.S) hSphCLe)
   sep_apply (show Assn.free (x.pEmitScr + 254 * x.S) (20 * x.S) =
       Assn.free (x.pEmitScr + 254 * x.S) x.en.capCells by rw [hCap])
-  have hEmLe' : (x.en.emN.flatMap Cell.encode).length ≤ x.en.capCells := by omega
-  have hSphCLt : x.en.sphCells.length < 2 ^ w := by omega
-  have hTopW : x.pEmitScr + x.en.Γ_top.length < 2 ^ w := by omega
-  have hFBW : x.pEmitScr + 250 * x.S + x.en.sphCells.length < 2 ^ w := by omega
-  have hCurW : x.pEmitScr + 252 * x.S + 2 < 2 ^ w := by omega
-  have hCellsW : x.pEmitScr + 254 * x.S + x.en.capCells < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hEmLe' : (x.en.emN.flatMap Cell.encode).length ≤ x.en.capCells := by wr_omega
+  have hSphCLt : x.en.sphCells.length < 2 ^ w := by wr_omega
+  have hTopW : x.pEmitScr + x.en.Γ_top.length < 2 ^ w := by wr_omega
+  have hFBW : x.pEmitScr + 250 * x.S + x.en.sphCells.length < 2 ^ w := by wr_omega
+  have hCurW : x.pEmitScr + 252 * x.S + 2 < 2 ^ w := by wr_omega
+  have hCellsW : x.pEmitScr + 254 * x.S + x.en.capCells < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   sep_step from x.en
   clear hFAL hFAIn hOtnIn hEmLe' hSphCLt hLbW hGamW hPFW hPOW hVFW hVOW hEFW hEOW hFAW
     hSideW hOtnW hMpW hTopW hFBW hCurW hCellsW hw2 hEmitW hw4
@@ -369,7 +369,7 @@ private theorem doEmitNearAux_meets {w : ℕ} {p : Program} {fn emitNearP : ℕ}
   rw [hCap]
   have hCost : lcRunHostEmitNearCost x.en + 300 ≤ 80000 * x.S := by
     dsimp only [lcRunHostEmitNearCost, lcFlagLabelsCost, lcEmitFarCellsCost]
-    omega
+    wr_omega
   dsimp only [doEmitNearAuxSpec]
   sep_run
 
@@ -410,17 +410,17 @@ private theorem list13_den_getD (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a12 : ℕ
 
 private theorem lcRunHostSize_pos_den (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     1 ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MA_le_den (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_A.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcRunHostSize_MR_le_den (idx : Lemma107Idx) (st : LetterCrossStripOut) :
     (letterCrossRefineDet (letterCrossCropDet idx)
       (letterCrossRectDet idx (letterCrossCropDet idx) st)).M_R.F ≤ lcRunHostSize idx st := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lcFlagsFin_map_val_den (M : NodeMap) (xs : List ℕ) (h : ∀ z ∈ xs, z < M.F) :
     (lcFlagsFin M xs).map Fin.val = xs := by
@@ -447,7 +447,7 @@ private theorem nearCells_enc_le_rest (idx : Lemma107Idx) (st : LetterCrossStrip
       lcRunHostNearCells idx st ++ lcRunHostFarACells idx st ++ lcRunHostFarRCells idx st := by
     unfold lcRunHostRestCells lcRunHostNearCells lcRunHostFarACells lcRunHostFarRCells; rfl
   rw [hEq, List.flatMap_append, List.flatMap_append, List.length_append, List.length_append]
-  omega
+  wr_omega
 
 /-- Correctness and linear cost of `lcRunHostDoEmitNear`. -/
 public theorem lcRunHostDoEmitNear_meets {w : ℕ} {p : Program} {fn emitNearP : ℕ}
@@ -464,16 +464,16 @@ public theorem lcRunHostDoEmitNear_meets {w : ℕ} {p : Program} {fn emitNearP :
   obtain ⟨pCore, pHMap, pEmitScr, hpre'⟩ := hsp
   simp only [mul_assoc] at hpre'
   obtain ⟨⟨hargs, hFacts, hSpF, hCoreW, hEmitW, hw4⟩, hmem⟩ := Assn.pure_mul_apply.mp hpre'
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set S := lcRunHostSize idx st
-  set farA := lcRunHostFarA idx st
-  set farR := lcRunHostFarR idx st
-  set near := lcRunHostNear idx st
-  set gt := sp.Γ.getD (3 * idx.n + 1) []
-  set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set S := lcRunHostSize idx st
+  wr_set farA := lcRunHostFarA idx st
+  wr_set farR := lcRunHostFarR idx st
+  wr_set near := lcRunHostNear idx st
+  wr_set gt := sp.Γ.getD (3 * idx.n + 1) []
+  wr_set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
   have hN := hFacts.hNear
   obtain ⟨_, hFA⟩ := hFacts.hFarA
   obtain ⟨_, hFR⟩ := hFacts.hFarR
@@ -557,14 +557,14 @@ public theorem lcRunHostDoEmitNear_meets {w : ℕ} {p : Program} {fn emitNearP :
       have hCoreW' : pCore + 38 + 15694 * S < 2 ^ w := hCoreW
       have hGtLe : gt.length ≤ 250 * S := hN.2.2.2.2.2.2.2.1
       have hSphFLe : sp.A_sph.F ≤ 250 * S := hN.2.2.2.1
-      have hGamBound : pCore + 38 + 1757 * S + gt.length < 2 ^ w := by omega
+      have hGamBound : pCore + 38 + 1757 * S + gt.length < 2 ^ w := by wr_omega
       have hSideBound : pCore + 38 + 2007 * S + near.2.1.length < 2 ^ w := by
-        rw [hN.2.2.2.2.2.2.2.2.2.2.2.1]; omega
+        rw [hN.2.2.2.2.2.2.2.2.2.2.2.1]; wr_omega
       have hOtnBound : pCore + 38 + 2507 * S + near.2.2.1.length < 2 ^ w := by
-        rw [hN.2.2.2.2.2.2.2.2.2.2.2.2.1]; omega
+        rw [hN.2.2.2.2.2.2.2.2.2.2.2.2.1]; wr_omega
       have hMpBound : pCore + 38 + 6268 * S + 3 + farA.1.F + farR.1.F + mpNTab.length < 2 ^ w := by
-        rw [hMpLen]; omega
-      have hCore13 : pCore + 13 < 2 ^ w := by omega
+        rw [hMpLen]; wr_omega
+      have hCore13 : pCore + 13 < 2 ^ w := by wr_omega
       refine ⟨hS1, rfl, hGtLen ▸ hN.2.2.2.2.2.2.2.1,
         hFacts.hSizes.2.2.2.2.2.2.2.2.2.2.2.2.1,
         hFacts.hSizes.2.2.2.2.2.2.2.2.2.2.2.2.2.1,

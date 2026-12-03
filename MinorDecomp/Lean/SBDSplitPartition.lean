@@ -209,13 +209,13 @@ private lemma csr_sub_eq_len_sub_parts {off edges : List ℕ} {numParts : ℕ}
   induction k with
   | zero => simp [csrSumLenGe2, csrCntGe2]; exact hCSR.2.1.symm
   | succ k ih =>
-    have ih' := ih (by omega)
+    have ih' := ih (by wr_omega)
     have hle := csrCntGe2_le_sumLen off edges k
-    have h1 := hge1 k (by omega)
-    have hlen := csrSlice_length hCSR (by omega : k < numParts)
-    have hmono := hCSR.2.2.2 k (by omega)
+    have h1 := hge1 k (by wr_omega)
+    have hlen := csrSlice_length hCSR (by wr_omega : k < numParts)
+    have hmono := hCSR.2.2.2 k (by wr_omega)
     rw [csrSumLenGe2_succ, csrCntGe2_succ]
-    split_ifs with hge2 <;> omega
+    split_ifs with hge2 <;> wr_omega
 
 private lemma splitPart_buf_unfold (I : SplitPartIn)
     (offP edgesP nodeOutP vOutP bdOutP gBdOutP tcP mo1P mo2P ohP o2P om2P : ℕ)
@@ -256,8 +256,8 @@ private lemma splitPart_rem1_post {I : SplitPartIn} {S' : SBDState} {nodeOut' : 
     have hEcard : (hV0.toSBD.torso t0).edges.card = I.S0.activeTree.degree t0 :=
       SimpleGraph.card_neighborFinset_eq_degree (G := I.S0.activeTree) (v := t0)
     change ((hV0.toSBD.torso t0).edges \ U_nbrs).card = 1
-    rw [hsd, hEcard, ← hdeg, hU_card]; omega
-  have hnot2 : ¬ (2 ≤ ((hV0.toSBD.torso t0).compl U_nbrs).card) := by omega
+    rw [hsd, hEcard, ← hdeg, hU_card]; wr_omega
+  have hnot2 : ¬ (2 ≤ ((hV0.toSBD.torso t0).compl U_nbrs).card) := by wr_omega
   obtain ⟨nodeOf, hSF, _⟩ := hPost.isSplitFamily hV0 ht0_lt ht0_act ht0_deg
   have hite : (if 2 ≤ ((hV0.toSBD.torso t0).compl U_nbrs).card then
       insert ((hV0.toSBD.torso t0).compl U_nbrs)
@@ -300,20 +300,20 @@ private lemma splitPart_rem2_bridge {I : SplitPartIn} {S1 : SBDState} {mapOut1' 
     have h1 := hSp.mapOut_spec k hk
     have h2 : edges1.getD k 0 = mapOut1'.getD k 0 := by
       dsimp only [edges1]
-      rw [List.getD_eq_getElem _ 0 (by rw [List.length_take]; omega), List.getElem_take,
-        ← List.getD_eq_getElem mapOut1' 0 (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by rw [List.length_take]; wr_omega), List.getElem_take,
+        ← List.getD_eq_getElem mapOut1' 0 (by wr_omega)]
     rw [h2]; exact h1
   have hCSR1 : ValidCSROff I.off edges1 I.numParts := ⟨hCSR.1, hCSR.2.1, hCSR.2.2.1.trans hlen1.symm, hCSR.2.2.2⟩
   have hV0 := hVA0.1; have hV1 := hVA1.1
   let t0 : I.S0.ActiveNode := ⟨I.t, ht0_lt, ht0_act⟩
   have ht0_deg : 2 ≤ I.S0.activeTree.degree t0 := by
-    by_contra hlt; have h1 := (hV0.leaf_flag t0).1.mpr (by omega); dsimp only [t0] at h1; omega
+    by_contra hlt; have h1 := (hV0.leaf_flag t0).1.mpr (by wr_omega); dsimp only [t0] at h1; wr_omega
   have htC_lt : I.S0.nodeNext < S1.capN := by
-    have := hSp.struct'.nodeNext_le; rw [hSp.nodeNext_eq] at this; omega
+    have := hSp.struct'.nodeNext_le; rw [hSp.nodeNext_eq] at this; wr_omega
   let tC1 : S1.ActiveNode := ⟨I.S0.nodeNext, htC_lt, hSp.nActive_tC⟩
   have htC_deg : 2 ≤ S1.activeTree.degree tC1 := by
     have hnd : S1.nDeg.getD I.S0.nodeNext 0 = S1.activeTree.degree tC1 := sbd_node_deg_eq hV1 tC1
-    rw [hSp.nDeg_tC] at hnd; have := hSp.C_ge2; omega
+    rw [hSp.nDeg_tC] at hnd; have := hSp.C_ge2; wr_omega
   have he1_nd : edges1.Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro ⟨a, ha⟩ ⟨b, hb⟩ hab
@@ -360,7 +360,7 @@ private lemma splitPart_rem2_bridge {I : SplitPartIn} {S1 : SBDState} {mapOut1' 
       simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at hm
       obtain ⟨h', hh', hEq⟩ := hm
       rw [← hEq, (hV0.arena_edge_of_half t0 ht0_deg h' hh').2.1]; exact ⟨hh', rfl⟩
-    set h := I.S0.eToH.getD (I.edges.getD k 0) 0
+    wr_set h := I.S0.eToH.getD (I.edges.getD k 0) 0
     have hh_lt : h < 2 * I.S0.teNext := ((hV0.node_dll I.t ht0_lt ht0_act).1.bounds h hha.1).2
     have hte_lt : I.S0.hEdge.getD h 0 < I.S0.teNext :=
       (((hV0.node_dll I.t ht0_lt ht0_act).2.2.1 h).mp hha.1).1.1.2.1
@@ -391,7 +391,7 @@ private lemma splitPart_rem2_bridge {I : SplitPartIn} {S1 : SBDState} {mapOut1' 
     rw [hm1]
   -- Witness the new tree edge's half-edge `2 * I.S0.teNext + 1` in `S1.torsoEdgeSet tC` not in `edges1`.
   have hh2_mem : 2 * I.S0.teNext + 1 ∈ S1.nodeHalfEdges I.S0.nodeNext := (hSp.dll_tC.2 _).mpr (Or.inl rfl)
-  set eCh := S1.hTorsoE.getD (2 * I.S0.teNext + 1) 0
+  wr_set eCh := S1.hTorsoE.getD (2 * I.S0.teNext + 1) 0
   have heCh_mem : eCh ∈ S1.torsoEdgeSet I.S0.nodeNext :=
     List.mem_toFinset.mpr (List.mem_map.mpr ⟨2 * I.S0.teNext + 1, hh2_mem, rfl⟩)
   have heCh_e2h : S1.eToH.getD eCh 0 = 2 * I.S0.teNext + 1 := (hSp.arena_tC _ hh2_mem).2.1
@@ -410,7 +410,7 @@ private lemma splitPart_rem2_bridge {I : SplitPartIn} {S1 : SBDState} {mapOut1' 
     have hh'_in1 : h' ∈ S1.nodeHalfEdges I.S0.nodeNext :=
       (hSp.dll_tC.2 h').mpr (Or.inr ⟨hh', by rwa [hEq']⟩)
     have h1 := (hSp.arena_tC h' hh'_in1).2.1
-    rw [← hhe2h, ← hga, heCh_e2h] at h1; omega
+    rw [← hhe2h, ← hga, heCh_e2h] at h1; wr_omega
   have heCh_nbr : S1.hNode.getD (S1.hOpp.getD (S1.eToH.getD eCh 0) 0) 0 = I.t := by
     rw [heCh_e2h, hSp.hNew.2.2.2.1, hSp.hNew.1]
   refine ⟨hCSR1, he1_nd, he1_sub,
@@ -448,7 +448,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
   have htC1_eq : tC1 = ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ := Subtype.ext htC1
   have htC1_deg : 2 ≤ S1.activeTree.degree ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ := by
     have hnd := sbd_node_deg_eq hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩
-    dsimp only at hnd; rw [hSp.nDeg_tC] at hnd; have := hSp.C_ge2; omega
+    dsimp only at hnd; rw [hSp.nDeg_tC] at hnd; have := hSp.C_ge2; wr_omega
   obtain ⟨nodeOf1, hSF1, hno1_val⟩ := hPost1.isSplitFamily hVA1.1 htC1_lt htC1_act htC1_deg
   let U_nbrs : Finset I.S0.ActiveNode := I.edges.toFinset.image (arenaEdgeNbr hVA0.1 t0 ht0_deg)
   let Ch_nbrs : Finset I.S0.ActiveNode := (hVA0.1.toSBD.torso t0).compl U_nbrs
@@ -469,10 +469,10 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
       have h1 := hSp.mapOut_spec k hk
       have h2 : e1 = mapOut1'.getD k 0 := by
         dsimp only [e1, edges1]
-        rw [List.getD_eq_getElem _ 0 (by rw [List.length_take]; omega), List.getElem_take,
-          ← List.getD_eq_getElem mapOut1' 0 (by omega)]
+        rw [List.getD_eq_getElem _ 0 (by rw [List.length_take]; wr_omega), List.getElem_take,
+          ← List.getD_eq_getElem mapOut1' 0 (by wr_omega)]
       rw [h2]; exact h1
-    set h := I.S0.eToH.getD e0 0
+    wr_set h := I.S0.eToH.getD e0 0
     have hha : h ∈ I.S0.nodeHalfEdges I.t ∧ I.S0.hTorsoE.getD h 0 = e0 := by
       simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at he0_mem
       obtain ⟨h', hh', hEq⟩ := he0_mem
@@ -480,7 +480,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
       dsimp only [h]; rw [← hEq, hh'_eq]; exact ⟨hh', rfl⟩
     have hh_lt : h < 2 * I.S0.teNext := ((hVA0.1.node_dll I.t ht0_lt ht0_act).1.bounds h hha.1).2
     have hte_act := ((hVA0.1.node_dll I.t ht0_lt ht0_act).2.2.1 h).mp hha.1
-    set te := I.S0.hEdge.getD h 0
+    wr_set te := I.S0.hEdge.getD h 0
     have hh1 : h ∈ S1.nodeHalfEdges I.S0.nodeNext :=
       (hSp.dll_tC.2 h).mpr (Or.inr ⟨hha.1, by rwa [hha.2]⟩)
     have he1_e2h : S1.eToH.getD e1 0 = h := by
@@ -501,7 +501,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
         he1_e2h, hSp.hOpp_old h hh_lt, hSp.hNode_old te hte_act.1.1 _ hopp_mem,
         ite_eq_right (fun h0 => hopp_ne_t h0.1)]
     have hne_tC : (arenaEdgeNbr hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ htC1_deg e1).1 ≠ I.S0.nodeNext := by
-      rw [hval1]; have := hVA0.1.active_lt _ (arenaEdgeNbr hVA0.1 t0 ht0_deg e0).2.1 (arenaEdgeNbr hVA0.1 t0 ht0_deg e0).2.2; omega
+      rw [hval1]; have := hVA0.1.active_lt _ (arenaEdgeNbr hVA0.1 t0 ht0_deg e0).2.1 (arenaEdgeNbr hVA0.1 t0 ht0_deg e0).2.2; wr_omega
     have hpi_eq : π (arenaEdgeNbr hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ htC1_deg e1) =
         arenaEdgeNbr hVA0.1 t0 ht0_deg e0 := Subtype.ext (by rw [hπ, ite_eq_right hne_tC, hval1])
     have hne_tR : arenaEdgeNbr hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ htC1_deg e1 ≠ tR1 := by
@@ -540,10 +540,10 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
       obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp he1)
       have hr' : r < I.off.getD (i + 1) 0 - I.off.getD i 0 := by rwa [csrSlice_length hbr.1 hi] at hr
       have hk : I.off.getD i 0 + r < I.edges.length := by
-        have := validCSROff_le_len hCSR (i + 1) (by omega); omega
+        have := validCSROff_le_len hCSR (i + 1) (by wr_omega); wr_omega
       have he1_get : (csrSlice I.off edges1 i)[r]'hr = edges1.getD (I.off.getD i 0 + r) 0 := by
         simp only [csrSlice, List.getElem_take, List.getElem_drop]
-        rw [List.getD_eq_getElem edges1 0 (by rw [List.length_take]; omega)]
+        rw [List.getD_eq_getElem edges1 0 (by rw [List.length_take]; wr_omega)]
       have he0_mem : I.edges.getD (I.off.getD i 0 + r) 0 ∈ csrSlice I.off I.edges i := by
         have hr0 : r < (csrSlice I.off I.edges i).length := by rwa [csrSlice_length hCSR hi]
         have hEq : (csrSlice I.off I.edges i)[r]'hr0 = I.edges.getD (I.off.getD i 0 + r) 0 := by
@@ -559,7 +559,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
       obtain ⟨r, hr, rfl⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp he0)
       have hr' : r < I.off.getD (i + 1) 0 - I.off.getD i 0 := by rwa [csrSlice_length hCSR hi] at hr
       have hk : I.off.getD i 0 + r < I.edges.length := by
-        have := validCSROff_le_len hCSR (i + 1) (by omega); omega
+        have := validCSROff_le_len hCSR (i + 1) (by wr_omega); wr_omega
       have he0_get : (csrSlice I.off I.edges i)[r]'hr = I.edges.getD (I.off.getD i 0 + r) 0 := by
         simp only [csrSlice, List.getElem_take, List.getElem_drop]
         rw [List.getD_eq_getElem I.edges 0 hk]
@@ -567,14 +567,14 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
         have hr1 : r < (csrSlice I.off edges1 i).length := by rwa [csrSlice_length hbr.1 hi]
         have hEq : (csrSlice I.off edges1 i)[r]'hr1 = edges1.getD (I.off.getD i 0 + r) 0 := by
           simp only [csrSlice, List.getElem_take, List.getElem_drop]
-          rw [List.getD_eq_getElem edges1 0 (by rw [List.length_take]; omega)]
+          rw [List.getD_eq_getElem edges1 0 (by rw [List.length_take]; wr_omega)]
         rw [← hEq]; exact List.getElem_mem hr1
       have hm1 := Finset.mem_image_of_mem (arenaEdgeNbr hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ htC1_deg)
         (List.mem_toFinset.mpr he1_mem)
       refine ⟨arenaEdgeNbr hVA1.1 ⟨I.S0.nodeNext, htC1_lt, htC1_act⟩ htC1_deg (edges1.getD (I.off.getD i 0 + r) 0),
         Finset.mem_inter.mpr ⟨hm1, hsub1 hm1⟩, ?_⟩
       rw [he0_get] at heG; rw [(hpi_edge _ hk).2]; exact heG
-  have ht_ne_nN : I.t ≠ I.S0.nodeNext := by have := hVA0.1.active_lt I.t ht0_lt ht0_act; omega
+  have ht_ne_nN : I.t ≠ I.S0.nodeNext := by have := hVA0.1.active_lt I.t ht0_lt ht0_act; wr_omega
   have ht1_lt : I.t < S1.capN := hSp.capN_eq.symm ▸ ht0_lt
   have ht1_act : S1.nActive.getD I.t 0 = 1 := by rw [hSp.nActive_other I.t ht_ne_nN]; exact ht0_act
   obtain ⟨ht'_lt, ht'_act, ht'_adj, ht'_adh⟩ := hPost1.unsplit_adj_adh I.t ht1_lt ht1_act hbr.2.2.2.2.2.2.2
@@ -669,7 +669,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
         have hge_j := hPost1.nodeOut_ge2 j hj_r hj_ge
         dsimp only at hno_j hge_j hval
         rw [hno_j, hge_j, hSp.nodeNext_eq] at hval
-        have := hVA0.1.active_lt I.t ht0_lt ht0_act; omega
+        have := hVA0.1.active_lt I.t ht0_lt ht0_act; wr_omega
       · exfalso
         obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp h1
         have hi_r := Finset.mem_range.mp (Finset.mem_filter.mp hi).1
@@ -680,7 +680,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
         have hge_i := hPost1.nodeOut_ge2 i hi_r hi_ge
         dsimp only at hno_i hge_i hval
         rw [hno_i, hge_i, hSp.nodeNext_eq] at hval
-        have := hVA0.1.active_lt I.t ht0_lt ht0_act; omega
+        have := hVA0.1.active_lt I.t ht0_lt ht0_act; wr_omega
       · obtain ⟨i, hi, rfl⟩ := Finset.mem_image.mp h1
         obtain ⟨j, hj, rfl⟩ := Finset.mem_image.mp h2
         rw [hnodeOf_part i hi, hnodeOf_part j hj] at heq
@@ -695,7 +695,7 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
         rw [hno_i, hno_j, hge_i, hge_j] at hval
         have hcnt_eq : csrCntGe2 I.off edges1 i = csrCntGe2 I.off edges1 j := by
           change S1.nodeNext + csrCntGe2 I.off edges1 i = S1.nodeNext + csrCntGe2 I.off edges1 j at hval
-          omega
+          wr_omega
         have hij : i = j := by
           by_contra hne
           have hlt_cnt : ∀ a b, a < b → 2 ≤ (csrSlice I.off edges1 a).length →
@@ -704,11 +704,11 @@ private lemma splitPart_rem2_post {I : SplitPartIn} {S1 S' : SBDState}
             have h1' : csrCntGe2 I.off edges1 a + 1 = csrCntGe2 I.off edges1 (a + 1) := by
               rw [csrCntGe2_succ, ite_eq_left ha]
             have hmono : ∀ u v, u ≤ v → csrCntGe2 I.off edges1 u ≤ csrCntGe2 I.off edges1 v := by
-              intro u v huv; induction huv with | refl => exact le_rfl | step _ ih => rw [csrCntGe2_succ]; split_ifs <;> omega
-            have := hmono (a + 1) b (by omega); omega
+              intro u v huv; induction huv with | refl => exact le_rfl | step _ ih => rw [csrCntGe2_succ]; split_ifs <;> wr_omega
+            have := hmono (a + 1) b (by wr_omega); wr_omega
           rcases lt_or_gt_of_ne hne with hlt | hlt
-          · have := hlt_cnt i j hlt hi_ge; omega
-          · have := hlt_cnt j i hlt hj_ge; omega
+          · have := hlt_cnt i j hlt hi_ge; wr_omega
+          · have := hlt_cnt j i hlt hj_ge; wr_omega
         rw [hij]
     · intro C hC; rcases Finset.mem_insert.mp hC with rfl | hC'
       · rw [hnodeOf_Ch]; exact ht'_adj
@@ -809,7 +809,7 @@ private lemma splitPart_rem2_pre {w : ℕ} {I : SplitPartIn} {S' : SBDState}
     edges1.length = I.edges.length ∧
     edgeSetWork S'.hg.toHGraph edges1 = edgeSetWork I.S0.hg.toHGraph I.edges := by
   intro edges1 sum1
-  have hmo1_len' : I.edges.length ≤ mapOut'.length := by omega
+  have hmo1_len' : I.edges.length ≤ mapOut'.length := by wr_omega
   have hbr := splitPart_rem2_bridge hVA0 ht0_lt ht0_act ht0_int hCSR hEnd hEsub hSp hVA1 hmo1_len'
   have hlen1 : edges1.length = I.edges.length := by
     dsimp only [edges1]; rw [List.length_take]; exact Nat.min_eq_left hmo1_len'
@@ -822,7 +822,7 @@ private lemma splitPart_rem2_pre {w : ℕ} {I : SplitPartIn} {S' : SBDState}
   have hlam_le : I.S0.hg.toHGraph.lam I.edges.toFinset ≤
       (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum := by
     have ht0_deg : 2 ≤ I.S0.activeTree.degree ⟨I.t, ht0_lt, ht0_act⟩ := by
-      by_contra hlt; have h1 := (hVA0.1.leaf_flag ⟨I.t, ht0_lt, ht0_act⟩).1.mpr (by omega); dsimp only at h1; omega
+      by_contra hlt; have h1 := (hVA0.1.leaf_flag ⟨I.t, ht0_lt, ht0_act⟩).1.mpr (by wr_omega); dsimp only at h1; wr_omega
     have hIn : ∀ e ∈ I.edges, e ∈ I.S0.hg.toHGraph.edges := fun e he => by
       have heT := hEsub e he; simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
       obtain ⟨h, hh, rfl⟩ := heT; exact (hVA0.1.arena_edge_of_half ⟨I.t, ht0_lt, ht0_act⟩ ht0_deg h hh).1
@@ -835,28 +835,28 @@ private lemma splitPart_rem2_pre {w : ℕ} {I : SplitPartIn} {S' : SBDState}
         exact le_trans (Finset.card_union_le _ _) (Nat.add_le_add_left ih _)
     exact le_trans (Finset.card_le_card (I.S0.hg.toHGraph.bd_subset_edgeVerts
       (fun e he => hIn e (List.mem_toFinset.mp he)))) (h3 I.edges)
-  refine ⟨hbr.1, hbr.2.1, hbr.2.2.1, by rw [hSp.nDeg_tC]; omega,
-    by rw [hSp.capN_eq]; omega, hSp.nActive_tC, hSp.nIsLeaf_tC,
-    by rw [hSp.nodeNext_eq, hSp.capN_eq]; omega,
-    by rw [hSp.teNext_eq, hSp.capTE_eq]; omega,
-    by rw [hsum1, hSp.capA_eq]; omega,
-    by rw [hsum1, hcapV]; omega,
-    by rw [hlen1, heN, hcapE]; omega,
-    by rw [hsum1, hcapI]; omega,
+  refine ⟨hbr.1, hbr.2.1, hbr.2.2.1, by rw [hSp.nDeg_tC]; wr_omega,
+    by rw [hSp.capN_eq]; wr_omega, hSp.nActive_tC, hSp.nIsLeaf_tC,
+    by rw [hSp.nodeNext_eq, hSp.capN_eq]; wr_omega,
+    by rw [hSp.teNext_eq, hSp.capTE_eq]; wr_omega,
+    by rw [hsum1, hSp.capA_eq]; wr_omega,
+    by rw [hsum1, hcapV]; wr_omega,
+    by rw [hlen1, heN, hcapE]; wr_omega,
+    by rw [hsum1, hcapI]; wr_omega,
     by rw [hsum1, hvoL]; exact hvOcap,
     by rw [hsum1, hbdL]; exact hbdOcap,
     by rw [hsum1, hgbL]; exact hgbdOcap,
     by rw [hsum1, htcL]; exact htcCap,
     by rw [hlen1]; exact hmo2Cap,
-    by rw [hSp.nodeNext_eq]; omega,
-    by rw [hSp.teNext_eq]; omega,
-    by rw [hsum1]; omega,
-    by rw [hsum1]; omega,
+    by rw [hSp.nodeNext_eq]; wr_omega,
+    by rw [hSp.teNext_eq]; wr_omega,
+    by rw [hsum1]; wr_omega,
+    by rw [hsum1]; wr_omega,
     by rw [hsum1]; exact h2sumW,
-    by rw [hnum]; omega,
-    by rw [htot, hsum1]; omega,
-    fun lv hlv => by have h1 := hvDeg lv (hcapV ▸ hlv); have h2 := hdegW lv (hcapV ▸ hlv); rw [hlen1]; omega,
-    by rw [hSp.nSize_tC, hsum1]; omega,
+    by rw [hnum]; wr_omega,
+    by rw [htot, hsum1]; wr_omega,
+    fun lv hlv => by have h1 := hvDeg lv (hcapV ▸ hlv); have h2 := hdegW lv (hcapV ▸ hlv); rw [hlen1]; wr_omega,
+    by rw [hSp.nSize_tC, hsum1]; wr_omega,
     by rw [hlen1, hsum1]; exact hCsumW,
     hlen1, hbr.2.2.2.2.2.2.1⟩
 
@@ -892,8 +892,8 @@ private lemma splitPart_room_rem1 {I : SplitPartIn} {S' : SBDState} {nodeOut' : 
   have p4 := hPost.vNext_le; have p5 := hPost.eNext_eq; have p6 := hPost.iNext_le
   have p7 := hPost.numE_eq; have p8 := hPost.totInc_le
   dsimp only at p1 p2 p3 p4 p5 p6 p7 p8 e1 e2 e3 e5 e6 e7
-  exact ⟨e1, e2, e3, e5, e6, e7, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega⟩
+  exact ⟨e1, e2, e3, e5, e6, e7, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega⟩
 
 /-- The room of Branch 2 (`|C_h| ≥ 2`) of Lemma 8.4: the split of Lemma 8.2 by all listed
 hyperedges, then the splits of Lemma 8.3 on the new node, whose listed hyperedges have the same
@@ -929,7 +929,7 @@ private lemma splitPart_room_rem2 {I : SplitPartIn} {S1 S' : SBDState}
   rw [hsum1] at c3
   rw [hlen1] at c2
   exact ⟨e1.trans q1, e2.trans q2, e3.trans q3, e5.trans hcapV, e6.trans hcapE, e7.trans hcapI,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 800000 in
 /-- **Korhonen, Lemma 8.4 (`lem:superbdsplittingalgoimplicit`)**:
@@ -952,11 +952,11 @@ theorem sbdSplitPartitionImplicit_meets {w : ℕ} {p : Program} {f splitP splitF
     I.nodeOut I.vOut I.bdOut I.gBdOut I.touched I.mapOut1 I.mapOut2 a0 a1 b0 b1 c0 c1)
   -- Read `nDegP`, `dt`, `tot := off[numParts]`, compute `rem := dt - tot`.
   have hD23 := hAddrs.descP; have hA_nD := hAddrs.nDegP; have hlen_nD := hVA0.1.len_nDeg
-  have hdt_g : I.S0.nDeg[I.t]'(by omega) = I.S0.nDeg.getD I.t 0 :=
-    (List.getD_eq_getElem I.S0.nDeg 0 (by omega)).symm
+  have hdt_g : I.S0.nDeg[I.t]'(by wr_omega) = I.S0.nDeg.getD I.t 0 :=
+    (List.getD_eq_getElem I.S0.nDeg 0 (by wr_omega)).symm
   have hoff_len := hCSR.1
-  have htot_g : I.off[I.numParts]'(by omega) = I.edges.length := by
-    rw [← hCSR.2.2.1]; exact (List.getD_eq_getElem I.off 0 (by omega)).symm
+  have htot_g : I.off[I.numParts]'(by wr_omega) = I.edges.length := by
+    rw [← hCSR.2.2.1]; exact (List.getD_eq_getElem I.off 0 (by wr_omega)).symm
   sep_apply (sbdAssn_unfold I.L I.S0)
   sep_apply (sbdNodeAssn_unfold I.L I.S0)
   sep_apply (sbd_list_23_eq I.L)
@@ -978,22 +978,22 @@ theorem sbdSplitPartitionImplicit_meets {w : ℕ} {p : Program} {f splitP splitF
   sep_step -- if rem == 1
   · -- Case 1 (`|C_h| = 1`): call `splitFamP` directly on `t`, return `t`.
     have hdeg3 : 3 + (csrSumLenGe2 I.off I.edges I.numParts - csrCntGe2 I.off I.edges I.numParts) ≤
-        I.S0.nDeg.getD I.t 0 := by omega
-    have hnCap1 : I.S0.nodeNext + I.numParts ≤ I.S0.capN := by omega
-    have hteCap1 : I.S0.teNext + I.numParts ≤ I.S0.capTE := by omega
-    have haCap1 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.capA := by omega
-    have hvCap1 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capV := by omega
-    have heCap1 : I.S0.hg.edgeNext + I.edges.length + 2 * I.numParts ≤ I.S0.hg.capE := by omega
-    have hiCap1 : I.S0.hg.incNext + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capI := by omega
-    have hnW1 : I.S0.nodeNext + I.numParts < 2 ^ w := by omega
-    have hteW1 : 2 * (I.S0.teNext + I.numParts) < 2 ^ w := by omega
-    have haW1 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
-    have hvW1 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by omega
-    have hnumW1 : I.S0.hg.numEdges + 2 * I.numParts + 4 < 2 ^ w := by omega
-    have htotW1 : I.S0.hg.totalInc + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
+        I.S0.nDeg.getD I.t 0 := by wr_omega
+    have hnCap1 : I.S0.nodeNext + I.numParts ≤ I.S0.capN := by wr_omega
+    have hteCap1 : I.S0.teNext + I.numParts ≤ I.S0.capTE := by wr_omega
+    have haCap1 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.capA := by wr_omega
+    have hvCap1 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capV := by wr_omega
+    have heCap1 : I.S0.hg.edgeNext + I.edges.length + 2 * I.numParts ≤ I.S0.hg.capE := by wr_omega
+    have hiCap1 : I.S0.hg.incNext + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capI := by wr_omega
+    have hnW1 : I.S0.nodeNext + I.numParts < 2 ^ w := by wr_omega
+    have hteW1 : 2 * (I.S0.teNext + I.numParts) < 2 ^ w := by wr_omega
+    have haW1 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
+    have hvW1 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by wr_omega
+    have hnumW1 : I.S0.hg.numEdges + 2 * I.numParts + 4 < 2 ^ w := by wr_omega
+    have htotW1 : I.S0.hg.totalInc + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
     have hdegW1 : ∀ lv < I.S0.hg.capV, I.S0.hg.vDeg.getD lv 0 + I.edges.length + 2 * I.numParts + 3 < 2 ^ w :=
-      fun lv hlv => by have := hdegW lv hlv; omega
-    have hszW1 : I.S0.nSize.getD I.t 0 + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by omega
+      fun lv hlv => by have := hdegW lv hlv; wr_omega
+    have hszW1 : I.S0.nSize.getD I.t 0 + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by wr_omega
     let I1 : SplitFamilyIn := ⟨I.G, I.L, I.S0, I.t, I.off, I.edges, I.numParts, I.nodeOut,
       I.vOut, I.bdOut, I.gBdOut, I.touched, I.mapOut1⟩
     sep_apply (splitFam_buf_unfold I1 offP edgesP nodeOutP vOutP bdOutP gBdOutP tcP mo1P ohP o2P om2P
@@ -1008,26 +1008,26 @@ theorem sbdSplitPartitionImplicit_meets {w : ℕ} {p : Program} {f splitP splitF
     have hPost := splitPart_rem1_post hEnd hEsub hrem1 ‹SplitFamilyPost I1 S' nodeOut'›
       (splitPart_room_rem1 hCSR ‹SplitFamilyPost I1 S' nodeOut'›)
     sep_run
-    · dsimp only [I1]; omega
+    · dsimp only [I1]; wr_omega
   · -- Case 2 (`|C_h| ≥ 2`): call `splitP` on `(t, edges)` then `splitFamP` on `(tC, mapOut1)`.
     have hE_ge2 : 2 ≤ I.edges.length := by
-      have hle := csrCntGe2_le_sumLen I.off I.edges I.numParts; omega
-    have hE_compl : I.edges.length + 2 ≤ I.S0.nDeg.getD I.t 0 := by omega
-    have hnCap0 : I.S0.nodeNext + 1 ≤ I.S0.capN := by omega
-    have hteCap0 : I.S0.teNext + 1 ≤ I.S0.capTE := by omega
-    have haCap0 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.capA := by omega
-    have hvCap0 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capV := by omega
-    have heCap0 : I.S0.hg.edgeNext + I.edges.length + 2 ≤ I.S0.hg.capE := by omega
-    have hiCap0 : I.S0.hg.incNext + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capI := by omega
-    have hnW0 : I.S0.nodeNext + 1 < 2 ^ w := by omega
-    have hteW0 : 2 * (I.S0.teNext + 1) < 2 ^ w := by omega
-    have haW0 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
-    have hvW0 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by omega
-    have hnumW0 : I.S0.hg.numEdges + 4 < 2 ^ w := by omega
-    have htotW0 : I.S0.hg.totalInc + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by omega
+      have hle := csrCntGe2_le_sumLen I.off I.edges I.numParts; wr_omega
+    have hE_compl : I.edges.length + 2 ≤ I.S0.nDeg.getD I.t 0 := by wr_omega
+    have hnCap0 : I.S0.nodeNext + 1 ≤ I.S0.capN := by wr_omega
+    have hteCap0 : I.S0.teNext + 1 ≤ I.S0.capTE := by wr_omega
+    have haCap0 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.capA := by wr_omega
+    have hvCap0 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capV := by wr_omega
+    have heCap0 : I.S0.hg.edgeNext + I.edges.length + 2 ≤ I.S0.hg.capE := by wr_omega
+    have hiCap0 : I.S0.hg.incNext + 3 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum ≤ I.S0.hg.capI := by wr_omega
+    have hnW0 : I.S0.nodeNext + 1 < 2 ^ w := by wr_omega
+    have hteW0 : 2 * (I.S0.teNext + 1) < 2 ^ w := by wr_omega
+    have haW0 : I.S0.adhNext + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
+    have hvW0 : I.S0.vNext + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w := by wr_omega
+    have hnumW0 : I.S0.hg.numEdges + 4 < 2 ^ w := by wr_omega
+    have htotW0 : I.S0.hg.totalInc + 2 * (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum < 2 ^ w := by wr_omega
     have hdegW0 : ∀ lv < I.S0.hg.capV, I.S0.hg.vDeg.getD lv 0 + I.edges.length + 3 < 2 ^ w :=
-      fun lv hlv => by have := hdegW lv hlv; omega
-    have hszW0 : I.S0.nSize.getD I.t 0 + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by omega
+      fun lv hlv => by have := hdegW lv hlv; wr_omega
+    have hszW0 : I.S0.nSize.getD I.t 0 + (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w := by wr_omega
     sep_step from (I.G, I.L, I.S0, I.t, I.edges, I.vOut, I.bdOut, I.gBdOut, I.touched, I.mapOut1)
     clear hnCap0 hteCap0 haCap0 hvCap0 heCap0 hiCap0 hnW0 hteW0 haW0 hvW0 hnumW0 htotW0 hdegW0 hszW0
     try subst htC
@@ -1072,8 +1072,8 @@ theorem sbdSplitPartitionImplicit_meets {w : ℕ} {p : Program} {f splitP splitF
         (I.edges.map fun e => (I.S0.hg.toHGraph.inc e).card).sum := by
       have ht0_deg : 2 ≤ I.S0.activeTree.degree ⟨I.t, ht0_lt, ht0_act⟩ := by
         by_contra hlt
-        have h1 := (hVA0.1.leaf_flag ⟨I.t, ht0_lt, ht0_act⟩).1.mpr (by omega)
-        dsimp only at h1; omega
+        have h1 := (hVA0.1.leaf_flag ⟨I.t, ht0_lt, ht0_act⟩).1.mpr (by wr_omega)
+        dsimp only at h1; wr_omega
       refine lam_le_sumC _ fun e he => ?_
       have heT := hEsub e he
       simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at heT
@@ -1088,7 +1088,7 @@ theorem sbdSplitPartitionImplicit_meets {w : ℕ} {p : Program} {f splitP splitF
     have hgbdO_len' : gBdOut'_1.length = I.gBdOut.length := ‹gBdOut'_1.length = I2.gBdOut.length›.trans ‹gBdOut'.length = I.gBdOut.length›
     have htc_len' : touched'_1.length = I.touched.length := ‹touched'_1.length = I2.touched.length›.trans ‹touched'.length = I.touched.length›
     sep_run
-    · dsimp only [I2]; rw [hwork1]; omega
+    · dsimp only [I2]; rw [hwork1]; wr_omega
 
 end MinorDecomp
 

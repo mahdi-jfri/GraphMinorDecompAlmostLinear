@@ -218,13 +218,13 @@ private lemma ghostDepList_dec {m : ℕ} {D : AnnotatedTD (Fin m)} {nid : Fin m 
   by_cases hex : ∃ x : Fin m, nid x = idx
   · obtain ⟨x, rfl⟩ := hex
     cases hp : D.tree.parent x with
-    | none => rw [(hpar x).1 hp] at hplt; omega
+    | none => rw [(hpar x).1 hp] at hplt; wr_omega
     | some p =>
       rw [(hpar x).2 p hp, ghostDepList_getD hinj hlt p, ghostDepList_getD hinj hlt x]
-      have := D.tree.depth_eq_succ_of_parent hp; omega
+      have := D.tree.depth_eq_succ_of_parent hp; wr_omega
   · exfalso
     have := hret idx hidx (fun x hx => hex ⟨x, hx⟩)
-    omega
+    wr_omega
 
 private lemma two_mul_shrinkThresh_le_dynCap (M k n : ℕ) :
     2 * leanShrinkThreshLin M k n ≤ dynCap M k n := by
@@ -238,7 +238,7 @@ private lemma treePathToRootList_length_le {V : Type*} [Fintype V] [DecidableEq 
     simp only [treePathToRootList]
     cases T.parent v with
     | none => simp
-    | some p => simp only [List.length_cons]; have := treePathToRootList_length_le T fuel p; omega
+    | some p => simp only [List.length_cons]; have := treePathToRootList_length_le T fuel p; wr_omega
 
 private lemma treePathPrefixBU_length_le {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (tu tv : V) :
@@ -251,22 +251,22 @@ private lemma treePathPrefixBU_length_le {V : Type*} [Fintype V] [DecidableEq V]
     (List.takeWhile_sublist _).length_le
   have h2 := treePathToRootList_length_le T (T.depth tv + 1) tv
   have h3 := treePathToRootList_length_le T (T.depth tu + 1) tu
-  omega
+  wr_omega
 
 private lemma insP_cost_le {Kins B H wLen : ℕ} (hB1 : 1 ≤ B) (hw : wLen ≤ 2 * H) :
     (wLen * (Kins * (B * B + 1) + 40) + 40) + 60 ≤
       (Kins + 100) * ((2 * H + 1) * (B * B + 1)) := by
-  have h3 : 2 ≤ B * B + 1 := by nlinarith
+  have h3 : 2 ≤ B * B + 1 := by wr_nlinarith
   have h6 : wLen * (Kins * (B * B + 1) + 40) ≤ (2 * H) * (Kins * (B * B + 1) + 40) :=
     Nat.mul_le_mul_right _ hw
   have h7 : (2 * H) * (Kins * (B * B + 1) + 40) ≤ (Kins + 40) * ((2 * H + 1) * (B * B + 1)) := by
-    have ha : (2 * H) * (B * B + 1) ≤ (2 * H + 1) * (B * B + 1) := Nat.mul_le_mul_right _ (by omega)
-    have hb : 2 * H ≤ (2 * H + 1) * (B * B + 1) := le_trans (by omega) (Nat.le_mul_of_pos_right _ (by omega))
-    nlinarith
+    have ha : (2 * H) * (B * B + 1) ≤ (2 * H + 1) * (B * B + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+    have hb : 2 * H ≤ (2 * H + 1) * (B * B + 1) := le_trans (by wr_omega) (Nat.le_mul_of_pos_right _ (by wr_omega))
+    wr_nlinarith
   have h8 : 100 ≤ 60 * ((2 * H + 1) * (B * B + 1)) := by
-    have : 2 ≤ (2 * H + 1) * (B * B + 1) := by nlinarith
-    omega
-  nlinarith
+    have : 2 ≤ (2 * H + 1) * (B * B + 1) := by wr_nlinarith
+    wr_omega
+  wr_nlinarith
 
 /-- Slot-graph agreement at `old top[u]` after `insertVertOnPrefixModel`. -/
 lemma geomP_ins_tu_ok {numColors M k m : ℕ} {φ : MSO2Formula numColors}
@@ -298,7 +298,7 @@ lemma geomP_ins_tu_ok {numColors M k m : ℕ} {φ : MSO2Formula numColors}
     dsimp only [strengthenAnnTD, addVertexOnPrefix]
     rw [ite_eq_left htuW, Finset.insert_eq_of_mem hmem]
   have hcard : (H1 (nid tu)).verts.card ≤ B := by
-    rw [hverts]; have := hv.width_le tu; unfold B dynBagCap dynEllAut; omega
+    rw [hverts]; have := hv.width_le tu; unfold B dynBagCap dynEllAut; wr_omega
   have hu_mem : u ∈ (H1 (nid tu)).verts := by rw [hverts]; exact hmem
   have hW_ok := treePathPrefixBU_refPrefixOk D tu tv
   have htu_mem : nid tu ∈ W_ids :=
@@ -310,7 +310,7 @@ lemma geomP_ins_tu_ok {numColors M k m : ℕ} {φ : MSO2Formula numColors}
     (fun idx hidx => by
       rcases List.mem_map.mp hidx with ⟨y, _, rfl⟩
       dsimp only [H0]; rw [annSlotFinGraph_nid hcl.nid_inj y]
-      change (D.bag y).card + 1 ≤ B; have := hv.width_le y; unfold B dynBagCap dynEllAut; omega)
+      change (D.bag y).card + 1 ≤ B; have := hv.width_le y; unfold B dynBagCap dynEllAut; wr_omega)
     (fun idx hidx => by
       rcases List.mem_map.mp hidx with ⟨y, _, rfl⟩
       dsimp only [H0]; rw [annSlotFinGraph_nid hcl.nid_inj y]
@@ -341,7 +341,7 @@ theorem dynStrengthenBuildP_meets {ws : ℕ} {prog : Program}
   have hcl := hv.clRep
   have hhdr_len : d.hdr.toList.length = 36 := d.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change cap = d.hdr.cap at hcap; subst cap
   sep_step; change pPar = d.hdr.pPar at hpPar; subst pPar
   sep_step; change pTop = d.hdr.pTop at hpTop; subst pTop
@@ -349,19 +349,19 @@ theorem dynStrengthenBuildP_meets {ws : ℕ} {prog : Program}
   have hv_lt := d.hv
   have hpar_l : d.a.par.length = d.hdr.cap := hcl.wellSized.2.1
   have htop_l : d.a.top.length = d.s.n := hcl.wellSized.2.2.2.2.2.2.2.2.2.2.1
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set W_fin := treePathPrefixBU d.D.tree tu tv
-  set W_ids := W_fin.map d.nid
-  set H := leanHeightLimitLin d.M d.k d.s.n
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set W_fin := treePathPrefixBU d.D.tree tu tv
+  wr_set W_ids := W_fin.map d.nid
+  wr_set H := leanHeightLimitLin d.M d.k d.s.n
   have htop_u : d.a.top.getD d.u 0 = d.nid tu := by
     have h1 := hcl.top_eq d.u d.hu
     change d.a.top.getD d.u d.hdr.cap = d.nid tu at h1
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢; exact h1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢; exact h1
   have htop_v : d.a.top.getD d.v 0 = d.nid tv := by
     have h1 := hcl.top_eq d.v d.hv
     change d.a.top.getD d.v d.hdr.cap = d.nid tv at h1
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢; exact h1
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢; exact h1
   have hpar_eq : ∀ x : Fin d.m, d.a.par.getD (d.nid x) d.hdr.cap =
       match d.D.tree.parent x with | none => d.hdr.cap | some p => d.nid p := fun x => by
     have hp := hcl.parent_eq x
@@ -377,29 +377,29 @@ theorem dynStrengthenBuildP_meets {ws : ℕ} {prog : Program}
   have hnid_lt : ∀ x : Fin d.m, d.nid x < d.hdr.cap := hcl.nid_lt
   have htu_lt : d.nid tu < d.hdr.cap := hnid_lt tu
   have htv_lt : d.nid tv < d.hdr.cap := hnid_lt tv
-  have hm_le_cap : d.m ≤ d.hdr.cap := by have := hv.mLive_eq; have := hv.free_sum; omega
+  have hm_le_cap : d.m ≤ d.hdr.cap := by have := hv.mLive_eq; have := hv.free_sum; wr_omega
   have hdep_tu : d.D.tree.depth tu + 1 ≤ d.D.tree.height d.D.tree.root := by
     have h1 : d.D.tree.depth tu - d.D.tree.depth d.D.tree.root + 1 ≤ d.D.tree.height d.D.tree.root :=
       Finset.le_sup (f := fun q => d.D.tree.depth q - d.D.tree.depth d.D.tree.root + 1)
         ((d.D.tree.mem_subtree_iff).mpr (d.D.tree.root_ancestor tu))
-    have h0 : d.D.tree.depth d.D.tree.root = 0 := d.D.tree.depth_root; omega
+    have h0 : d.D.tree.depth d.D.tree.root = 0 := d.D.tree.depth_root; wr_omega
   have hdep_tv : d.D.tree.depth tv + 1 ≤ d.D.tree.height d.D.tree.root := by
     have h1 : d.D.tree.depth tv - d.D.tree.depth d.D.tree.root + 1 ≤ d.D.tree.height d.D.tree.root :=
       Finset.le_sup (f := fun q => d.D.tree.depth q - d.D.tree.depth d.D.tree.root + 1)
         ((d.D.tree.mem_subtree_iff).mpr (d.D.tree.root_ancestor tv))
-    have h0 : d.D.tree.depth d.D.tree.root = 0 := d.D.tree.depth_root; omega
+    have h0 : d.D.tree.depth d.D.tree.root = 0 := d.D.tree.depth_root; wr_omega
   have hdep_le_m : d.D.tree.depth tu + 1 ≤ d.m ∧ d.D.tree.depth tv + 1 ≤ d.m := by
     have hhs := d.D.tree.height_le_size d.D.tree.root
     have hsm : d.D.tree.size d.D.tree.root ≤ Fintype.card (Fin d.m) := Finset.card_le_univ _
-    simp only [Fintype.card_fin] at hsm; omega
+    simp only [Fintype.card_fin] at hsm; wr_omega
   have h2m_cap : 2 * d.m ≤ d.hdr.cap := by
     have hcap_eq : d.hdr.cap = dynCap d.M d.k d.s.n := hv.params.2.2.2.2.2.2.1
-    have := two_mul_shrinkThresh_le_dynCap d.M d.k d.s.n; omega
-  set gDep := ghostDepList d.D d.nid d.hdr.cap
+    have := two_mul_shrinkThresh_le_dynCap d.M d.k d.s.n; wr_omega
+  wr_set gDep := ghostDepList d.D d.nid d.hdr.cap
   have hgDep_l : gDep.length = d.hdr.cap := ghostDepList_length _ _ _
   have hgDep_tu : gDep.getD (d.nid tu) 0 = d.D.tree.depth tu := ghostDepList_getD hcl.nid_inj hnid_lt tu
   have hgDep_tv : gDep.getD (d.nid tv) 0 = d.D.tree.depth tv := ghostDepList_getD hcl.nid_inj hnid_lt tv
-  set dBuild : StBuildPrefIn := ⟨d.s.n, d.hdr.cap, d.hdr.cap, d.hdr.cap, d.u, d.v, d.a.par, gDep, d.a.top⟩
+  wr_set dBuild : StBuildPrefIn := ⟨d.s.n, d.hdr.cap, d.hdr.cap, d.hdr.cap, d.u, d.v, d.a.par, gDep, d.a.top⟩
   have hdBuild_tu : dBuild.topList.getD dBuild.u 0 = d.nid tu := htop_u
   have hdBuild_tv : dBuild.topList.getD dBuild.v 0 = d.nid tv := htop_v
   have hdBuild_fu : dBuild.depList.getD (dBuild.topList.getD dBuild.u 0) 0 + 1 = d.D.tree.depth tu + 1 := by
@@ -421,20 +421,20 @@ theorem dynStrengthenBuildP_meets {ws : ℕ} {prog : Program}
   have hW_fin_le_2H : W_fin.length ≤ 2 * H := by
     have hlen : W_fin.length ≤ (d.D.tree.depth tu + 1) + (d.D.tree.depth tv + 1) :=
       treePathPrefixBU_length_le d.D.tree tu tv
-    omega
+    wr_omega
   have hW_fin_le_cap : W_fin.length ≤ d.hdr.cap := by
     have h1 : W_fin.length = W_fin.toFinset.card := (List.toFinset_card_of_nodup hW_ok.nodup).symm
     have h2 : W_fin.toFinset.card ≤ Fintype.card (Fin d.m) := Finset.card_le_univ _
-    simp only [Fintype.card_fin] at h2; omega
+    simp only [Fintype.card_fin] at h2; wr_omega
   have hdBuild_tu_lt : dBuild.topList.getD dBuild.u 0 < dBuild.cap := by rw [hdBuild_tu]; exact htu_lt
   have hdBuild_tv_lt : dBuild.topList.getD dBuild.v 0 < dBuild.cap := by rw [hdBuild_tv]; exact htv_lt
   have hdBuild_capTmp : dBuild.depList.getD (dBuild.topList.getD dBuild.u 0) 0 + 1 ≤ dBuild.capTmp := by
-    rw [hdBuild_fu]; dsimp only [dBuild]; omega
+    rw [hdBuild_fu]; dsimp only [dBuild]; wr_omega
   have hdBuild_capW : (dBuild.depList.getD (dBuild.topList.getD dBuild.u 0) 0 + 1) +
       (dBuild.depList.getD (dBuild.topList.getD dBuild.v 0) 0 + 1) ≤ dBuild.capW := by
-    rw [hdBuild_fu, hdBuild_fv]; dsimp only [dBuild]; omega
+    rw [hdBuild_fu, hdBuild_fv]; dsimp only [dBuild]; wr_omega
   have hdBuild_ws : dBuild.cap + dBuild.capTmp + dBuild.capW + dBuild.n + 64 < 2 ^ ws := by
-    dsimp only [dBuild]; omega
+    dsimp only [dBuild]; wr_omega
   sep_step from dBuild
   have hkW_eq : kW = W_ids.length := by rw [hkW, hbuild_eq]
   subst hkW_eq
@@ -443,7 +443,7 @@ theorem dynStrengthenBuildP_meets {ws : ℕ} {prog : Program}
     Assn.list pW W_ids * Assn.block (pW + W_ids.length) (d.hdr.cap - W_ids.length) from by rw [hbuild_eq])
   have hfuv_le : (dBuild.depList.getD (dBuild.topList.getD dBuild.u 0) 0 + 1) +
       (dBuild.depList.getD (dBuild.topList.getD dBuild.v 0) 0 + 1) ≤ 2 * H := by
-    rw [hdBuild_fu, hdBuild_fv]; omega
+    rw [hdBuild_fu, hdBuild_fv]; wr_omega
   have hpost : DynStrengthenBuildPost d W_ids.length W_ids :=
     ⟨hv, List.length_map d.nid, hW_fin_le_cap, hW_fin_le_2H, rfl⟩
   sep_step -- return kW
@@ -465,21 +465,21 @@ theorem dynStrengthenInsP_meets {ws : ℕ} {prog : Program}
   have hB_eq : r.g.hdr.B = dynBagCap r.g.k := hv.params.2.2.2.2.1
   have hhdr_len : r.g.hdr.toList.length = 36 := r.g.hdr.toList_length
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step; change B = r.g.hdr.B at hB; rw [hB_eq] at hB; subst B
   sep_step; change root = r.g.hdr.root at hroot; subst root
   sep_step; change pBagLen = r.g.hdr.pBagLen at hpBagLen; subst pBagLen
   sep_step; change pBag = r.g.hdr.pBag at hpBag; subst pBag
   sep_step; change pEdges = r.g.hdr.pEdges at hpEdges; subst pEdges
   sep_step; change pTop = r.g.hdr.pTop at hpTop; subst pTop
-  set d := r.g
-  set B := dynBagCap d.k
-  set H := leanHeightLimitLin d.M d.k d.s.n
-  set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set W_fin := treePathPrefixBU d.D.tree tu tv
+  wr_set d := r.g
+  wr_set B := dynBagCap d.k
+  wr_set H := leanHeightLimitLin d.M d.k d.s.n
+  wr_set tu := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set W_fin := treePathPrefixBU d.D.tree tu tv
   have hu := d.hu
-  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; omega
+  have hB1 : 1 ≤ B := by have := dynBagCap_ge_19 d.k; wr_omega
   have hroot_lt : d.hdr.root < d.hdr.cap := hcl.wellSized.1
   have hbl_l : d.a.bagLen.length = d.hdr.cap := hcl.wellSized.2.2.2.2.1
   have hbag_l : d.a.bag.length = d.hdr.cap * B := hcl.wellSized.2.2.2.2.2.1
@@ -491,8 +491,8 @@ theorem dynStrengthenInsP_meets {ws : ℕ} {prog : Program}
     rw [hW_ids_eq] at hx; rcases List.mem_map.mp hx with ⟨y, _, rfl⟩; exact hcl.nid_lt y
   have hW_len_eq : r.W_ids.length = r.kW := by rw [hW_ids_eq, List.length_map, hkW_eq]
   have hW_len_le_2H : r.W_ids.length ≤ 2 * H := by rw [hW_ids_eq, List.length_map]; exact hW_le_2H
-  set H0 := annSlotFinGraph d.D d.nid
-  set dIns : StInsPrefixIn := ⟨d.s.n, d.hdr.cap, B, d.hdr.root, d.u, r.W_ids, H0, d.a.bagLen, d.a.bag, d.a.edges, d.a.top⟩
+  wr_set H0 := annSlotFinGraph d.D d.nid
+  wr_set dIns : StInsPrefixIn := ⟨d.s.n, d.hdr.cap, B, d.hdr.root, d.u, r.W_ids, H0, d.a.bagLen, d.a.bag, d.a.edges, d.a.top⟩
   have hdIns_ok : ∀ x ∈ dIns.W,
       (dIns.HOf x).IsCanonical ∧ (dIns.HOf x).verts.card + 1 ≤ dIns.B ∧
       dIns.blList.getD x 0 = (dIns.HOf x).verts.card ∧
@@ -502,13 +502,13 @@ theorem dynStrengthenInsP_meets {ws : ℕ} {prog : Program}
     rw [hW_ids_eq] at hx; rcases List.mem_map.mp hx with ⟨y, _, rfl⟩
     rw [annSlotFinGraph_nid hcl.nid_inj y]
     have hwy := hv.width_le y
-    refine ⟨bagFinGraph_isCanonical _ _, by change (d.D.bag y).card + 1 ≤ B; unfold B dynBagCap dynEllAut; omega,
+    refine ⟨bagFinGraph_isCanonical _ _, by change (d.D.bag y).card + 1 ≤ B; unfold B dynBagCap dynEllAut; wr_omega,
       hcl.bagLen_eq y, hcl.bag_eq y, hcl.edgeMat_eq y⟩
   have hW_len_le_cap : r.W_ids.length ≤ d.hdr.cap := by rw [hW_ids_eq, List.length_map]; exact hW_le_cap
   have hdIns_ws : dIns.cap * (dIns.B * dIns.B) + dIns.B * dIns.B + dIns.n + dIns.W.length + 64 < 2 ^ ws := by
     change d.hdr.cap * (B * B) + B * B + d.s.n + r.W_ids.length + 64 < 2 ^ ws
     have hws' : d.hdr.cap * (B * B) + B * B + 4 * d.hdr.cap + d.s.n + 64 < 2 ^ ws := hws
-    omega
+    wr_omega
   have hdIns_len : r.kW = dIns.W.length := hW_len_eq.symm
   sep_step from dIns
   obtain ⟨bl1, bag1, edg1, hins_eq⟩ : ∃ bl1 bag1 edg1,

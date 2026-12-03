@@ -43,7 +43,7 @@ public lemma peelMapSideCost_mono {F₁ F₂ len : ℕ} (h : F₁ ≤ F₂) :
     peelMapSideCost F₁ len ≤ peelMapSideCost F₂ len := by
   unfold peelMapSideCost peelMapScanCost peelMapBuildCost traceSideScanCost
     collectKeptFlagsCost copyPeeledTablesCost
-  omega
+  wr_omega
 
 public lemma onCycle_side_or_kept {M : Map} (hM : M.IsClosed) (hχ : M.eulerChar = 2)
     {C : List (Fin M.F)} (hC : M.IsCycle C) (f_side z : Fin M.F) (hz : M.OnCycle C z) :
@@ -177,14 +177,14 @@ public theorem l107FillAndCopy_meets {w : ℕ} {p : Program} {f : ℕ}
      [Assn.list pSide side,
       Assn.list pOutM (List.replicate z 1 ++ D.drop z),
       Assn.list pInTop (side.take z ++ D.drop z)]⟩) with sv
-  · have hz : z < side.length := by omega
+  · have hz : z < side.length := by wr_omega
     have hsetO : (List.replicate z 1 ++ D.drop z).set z 1 =
         List.replicate (z + 1) 1 ++ D.drop (z + 1) := by
       rw [list_set_pref_at_peel (by simp) (by rw [hDlen]; exact hz)]
       rw [List.replicate_succ', List.append_assoc]
     have hsetI : (side.take z ++ D.drop z).set z (side[z]'hz) =
         side.take (z + 1) ++ D.drop (z + 1) := by
-      rw [list_set_pref_at_peel (by simp; omega) (by rw [hDlen]; exact hz)]
+      rw [list_set_pref_at_peel (by simp; wr_omega) (by rw [hDlen]; exact hz)]
       rw [List.take_succ_eq_append_getElem hz]
     sep_step; rw [hsetO]
     sep_step
@@ -210,14 +210,14 @@ public theorem l107LiftCycle_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ cyc.length,
      35 * (cyc.length - i) + 12,
      [Assn.list pCyc cyc, Assn.list pOtn1 otn1, Assn.list pDst (out.take i ++ D.drop i)]⟩) with st
-  · have hi : i < cyc.length := by omega
+  · have hi : i < cyc.length := by wr_omega
     have hci_lt : cyc[i]'hi < otn1.length := hlt _ (List.getElem_mem hi)
-    have hget : otn1[cyc[i]'hi]'hci_lt = out[i]'(by omega) := by
+    have hget : otn1[cyc[i]'hi]'hci_lt = out[i]'(by wr_omega) := by
       dsimp only [out]; rw [List.getElem_map, List.getD_eq_getElem _ _ hci_lt]
-    have hset : (out.take i ++ D.drop i).set i (out[i]'(by omega)) =
+    have hset : (out.take i ++ D.drop i).set i (out[i]'(by wr_omega)) =
         out.take (i + 1) ++ D.drop (i + 1) := by
-      rw [list_set_pref_at_peel (by simp; omega) (by rw [hDlen]; exact hi)]
-      rw [List.take_succ_eq_append_getElem (by omega)]
+      rw [list_set_pref_at_peel (by simp; wr_omega) (by rw [hDlen]; exact hi)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega)]
     sep_step
     sep_step; (try subst b); rw [hget]
     sep_step
@@ -248,22 +248,22 @@ public theorem l107CopyCompose_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list pOutM (side1.take z ++ D.drop z),
       Assn.list pInTop (sideT.take z ++ D.drop z),
       Assn.list pOtn (comp.take z ++ D.drop z)]⟩) with st
-  · have hz : z < F := by omega
-    have hu_lt : otn1[z]'(by omega) < otn2.length := hO1lt _ (List.getElem_mem (by omega))
-    have hv_eq : otn2[otn1[z]'(by omega)]'hu_lt = comp[z]'(by omega) := by
+  · have hz : z < F := by wr_omega
+    have hu_lt : otn1[z]'(by wr_omega) < otn2.length := hO1lt _ (List.getElem_mem (by wr_omega))
+    have hv_eq : otn2[otn1[z]'(by wr_omega)]'hu_lt = comp[z]'(by wr_omega) := by
       dsimp only [comp]; rw [List.getElem_map, List.getD_eq_getElem _ _ hu_lt]
     have hsetO : (side1.take z ++ D.drop z).set z (side1[z]'hz) =
         side1.take (z + 1) ++ D.drop (z + 1) := by
-      rw [list_set_pref_at_peel (by simp; omega) (by rw [hDlen]; exact hz)]
+      rw [list_set_pref_at_peel (by simp; wr_omega) (by rw [hDlen]; exact hz)]
       rw [List.take_succ_eq_append_getElem hz]
-    have hsetI : (sideT.take z ++ D.drop z).set z (sideT[z]'(by omega)) =
+    have hsetI : (sideT.take z ++ D.drop z).set z (sideT[z]'(by wr_omega)) =
         sideT.take (z + 1) ++ D.drop (z + 1) := by
-      rw [list_set_pref_at_peel (by simp; omega) (by rw [hDlen]; exact hz)]
-      rw [List.take_succ_eq_append_getElem (by omega)]
-    have hsetC : (comp.take z ++ D.drop z).set z (comp[z]'(by omega)) =
+      rw [list_set_pref_at_peel (by simp; wr_omega) (by rw [hDlen]; exact hz)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega)]
+    have hsetC : (comp.take z ++ D.drop z).set z (comp[z]'(by wr_omega)) =
         comp.take (z + 1) ++ D.drop (z + 1) := by
-      rw [list_set_pref_at_peel (by simp; omega) (by rw [hDlen]; exact hz)]
-      rw [List.take_succ_eq_append_getElem (by omega)]
+      rw [list_set_pref_at_peel (by simp; wr_omega) (by rw [hDlen]; exact hz)]
+      rw [List.take_succ_eq_append_getElem (by wr_omega)]
     sep_step; sep_step; rw [hsetO]
     sep_step; sep_step; rw [hsetI]
     sep_step
@@ -292,7 +292,7 @@ structure L107PeelInput where
 /-- Canonical proof of `s.m - 1 < 3 * s.n + 2` (reused verbatim across specs to avoid `isDefEq`
 unfolding `l107Peel1Map`). -/
 lemma L107PeelInput.hm1 (s : L107PeelInput) : s.m - 1 < 3 * s.n + 2 := by
-  have := s.hm; omega
+  have := s.hm; wr_omega
 
 /-- Cycle words for `Γ_{m-1}` when `m > 0`, or empty list when `m = 0`. -/
 def L107PeelInput.mCycWords (s : L107PeelInput) : List ℕ :=
@@ -390,7 +390,7 @@ public lemma l107_free_split_one (p F topLen : ℕ) :
     Assn.free p (4 * F + topLen) =
       Assn.free p F * Assn.free (p + F) (F + F) *
       Assn.free (p + F + F + F) topLen * Assn.free (p + F + F + F + topLen) F := by
-  have h1 : 4 * F + topLen = F + ((F + F) + (topLen + F)) := by omega
+  have h1 : 4 * F + topLen = F + ((F + F) + (topLen + F)) := by wr_omega
   rw [h1, l107_free_split p F, l107_free_split (p + F) (F + F), l107_free_split (p + F + (F + F)) topLen]
   simp only [← Nat.add_assoc, mul_assoc]
 
@@ -493,7 +493,7 @@ public theorem l107PeelOneCut_meets {w : ℕ} {p : Program} {f peelP fillP : ℕ
             Assn.block (pScr + F + F + F + topCyc.length + M'.F) (F - M'.F) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block (by simp [hM'F])) (Assn.free_le_block _ _)
         _ = Assn.block (pScr + F + F + F + topCyc.length) F := by
-            rw [l107_block_merge, show M'.F + (F - M'.F) = F by omega]
+            rw [l107_block_merge, show M'.F + (F - M'.F) = F by wr_omega]
     calc _ ≤ Assn.block pScr F * Assn.block (pScr + F) F * Assn.block (pScr + F + F) F *
           Assn.block (pScr + F + F + F) topCyc.length *
           Assn.block (pScr + F + F + F + topCyc.length) F := by
@@ -502,11 +502,11 @@ public theorem l107PeelOneCut_meets {w : ℕ} {p : Program} {f peelP fillP : ℕ
           · exact Assn.list_le_block hsideL
           · exact Assn.list_le_block (by simp [C', Map.alignCycleToSide_length])
       _ = Assn.block pScr (4 * F + topCyc.length) := by
-          rw [l107_block_merge, show pScr + F + F = pScr + (F + F) by omega, l107_block_merge,
-              show pScr + (F + F) + F = pScr + (F + F + F) by omega, l107_block_merge,
-              show pScr + (F + F + F) + topCyc.length = pScr + (F + F + F + topCyc.length) by omega,
+          rw [l107_block_merge, show pScr + F + F = pScr + (F + F) by wr_omega, l107_block_merge,
+              show pScr + (F + F) + F = pScr + (F + F + F) by wr_omega, l107_block_merge,
+              show pScr + (F + F + F) + topCyc.length = pScr + (F + F + F + topCyc.length) by wr_omega,
               l107_block_merge]
-          congr 1; omega
+          congr 1; wr_omega
   have hc0_val_lt : c0.1 < F := c0.2
   have hc02_val_lt : (B.M.t2 c0).1 < F := (B.M.t2 c0).2
   have hfOpen_lt : B.fOpen.1 < F := B.fOpen.2
@@ -532,7 +532,7 @@ public theorem l107PeelOneCut_meets {w : ℕ} {p : Program} {f peelP fillP : ℕ
     (hside_iff z0).trans ⟨fun h => Relation.EqvGen.symm _ _ h, fun h => Relation.EqvGen.symm _ _ h⟩
   sep_run
   rw [mul_comm]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp only [F, topCyc]; omega))
+  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by dsimp only [F, topCyc]; wr_omega))
 
 
 end MinorDecomp

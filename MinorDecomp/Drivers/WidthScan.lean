@@ -118,10 +118,10 @@ theorem countBag_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     sep_step
     · have hstep := count_step_old hinv hcond hvi
-          (by rw [List.getD_eq_getElem _ _ (by omega), ← hold]; exact hcond_1)
+          (by rw [List.getD_eq_getElem _ _ (by wr_omega), ← hold]; exact hcond_1)
       sep_run
     · have hstep := count_step_new hinv hcond hvi
-          (by rw [List.getD_eq_getElem _ _ (by omega), ← hold]; exact hcond_1)
+          (by rw [List.getD_eq_getElem _ _ (by wr_omega), ← hold]; exact hcond_1)
       sep_run
   · have hi : i = bag.length := le_antisymm hinv.1 hcond
     have hcount : count = bag.toFinset.card := by simpa [hi] using hinv.2.2.1
@@ -130,7 +130,7 @@ theorem countBag_meets {w : ℕ} {p : Program} {f : ℕ}
       fun v hv => (hinv.2.2.2 v (hlen ▸ hv)).1
     have hfit : count < 2 ^ w := by
       rw [hcount]
-      exact lt_of_le_of_lt (List.toFinset_card_le bag) (by omega)
+      exact lt_of_le_of_lt (List.toFinset_card_le bag) (by wr_omega)
     sep_run
 
 end MinorDecomp

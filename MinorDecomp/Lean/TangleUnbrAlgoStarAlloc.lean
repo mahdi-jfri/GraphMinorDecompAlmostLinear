@@ -97,6 +97,7 @@ theorem connChipStarAlloc_meets {w : â„•} {prog : Program} {f allocP buildP : â„
   refine SE.ret (EvalsTo.reg 18) rfl rfl ?_
   sep_exists h, edgeP, labelP, singleP, vP, bP, mapP, hdr, q, gmP
   simp only [Expr.size]
-  omega
+  wr_omega
+  exact hnext
 
 end MinorDecomp

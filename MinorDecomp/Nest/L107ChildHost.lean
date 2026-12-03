@@ -156,7 +156,7 @@ theorem l107cm_host_fold (a h : ℕ) (l0 l1 l2 l3 l4 B : List ℕ) (h0 : l0.leng
     simp only [Assn.list_append, List.length_append, h0, h1, h2, h3, h4]
   rw [e, show l107ChildHostSize h = (l0 ++ l1 ++ l2 ++ l3 ++ l4 ++ B).length + 16 * (h + 3) by
     simp only [List.length_append, h0, h1, h2, h3, h4, hB, l107ChildHostSize]]
-  exact l107cm_list_block _ (by simp only [List.length_append, h0, h1, h2, h3, h4, hB]; omega)
+  exact l107cm_list_block _ (by simp only [List.length_append, h0, h1, h2, h3, h4, hB]; wr_omega)
 
 /-- Each opening is the first or the second. -/
 theorem l107Op_cases (o : Fin BandKind.planar.openings) : o = l107Op0 ∨ o = l107Op1 := by
@@ -178,7 +178,7 @@ theorem l107cm_host_split (a h : ℕ) :
         Assn.free (a + (2 + 2 + 2 + 2 + 2)) h *
         Assn.free (a + (2 + 2 + 2 + 2 + 2 + h)) (16 * (h + 3)) := by
   rw [show l107ChildHostSize h = 2 + 2 + 2 + 2 + 2 + h + 16 * (h + 3) by
-    unfold l107ChildHostSize; omega]
+    unfold l107ChildHostSize; wr_omega]
   rw [Assn.free_add' a (2 + 2 + 2 + 2 + 2 + h) (16 * (h + 3)),
     Assn.free_add' a (2 + 2 + 2 + 2 + 2) h, Assn.free_add' a (2 + 2 + 2 + 2) 2,
     Assn.free_add' a (2 + 2 + 2) 2, Assn.free_add' a (2 + 2) 2, Assn.free_add' a 2 2]
@@ -242,24 +242,24 @@ theorem l107ChildHost_meets {w : ℕ} {p : Program} {f copyP fillP : ℕ}
   have hWl : x.idx.d.parts.length + 2 ≤ x.idx.d.words.length := by
     have := encParts_length x.idx.d.parts
     rw [show x.idx.d.words = encParts x.idx.d.parts from rfl, this]
-    omega
+    wr_omega
   have hhl := x.host_len
   have hhostfit : partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2)) + xhL ≤
       x.idx.d.words.length := by
-    have h := partStart_add_le x.idx.d.parts (i := 17 + 4 * (3 * x.idx.I.n + 2)) (by omega)
+    have h := partStart_add_le x.idx.d.parts (i := 17 + 4 * (3 * x.idx.I.n + 2)) (by wr_omega)
     rwa [x.dr_getD_host] at h
   have hholefit : partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) + 2 ≤
       x.idx.d.words.length := by
-    have h := partStart_add_le x.idx.d.parts (i := 18 + 4 * (3 * x.idx.I.n + 2)) (by omega)
+    have h := partStart_add_le x.idx.d.parts (i := 18 + 4 * (3 * x.idx.I.n + 2)) (by wr_omega)
     rw [x.dr_getD_holes, List.length_ofFn] at h
-    rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by omega]
+    rw [show 17 + 4 * (3 * x.idx.I.n + 2) + 1 = 18 + 4 * (3 * x.idx.I.n + 2) by wr_omega]
     exact h
   have hgS : ∀ h, x.idx.d.words[4 * (3 * x.idx.I.n + 2) + 18]'h =
       partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2)) :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have hgE : ∀ h, x.idx.d.words[4 * (3 * x.idx.I.n + 2) + 19]'h =
       partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) :=
-    fun h => x.dr_get (by omega) (by omega) h
+    fun h => x.dr_get (by wr_omega) (by wr_omega) h
   have hslH := x.host_slice
   have hslO := x.holes_slice
   have hsz : l107ChildHostSize xhL = 10 + xhL + 16 * (xhL + 3) := rfl
@@ -284,7 +284,7 @@ theorem l107ChildHost_meets {w : ℕ} {p : Program} {f copyP fillP : ℕ}
       (x.idx.d.freeE x.idx.m x.idx.Z₂l.toFinset x.idx.side) (G := x.idx.I.S.graph)
     have h2 : BandKind.planar.openings * (xnV + xnE) = 2 * (xnV + xnE) := by rw [hk]
     rw [hcap]
-    omega
+    wr_omega
   have hptr : ∀ o : Fin BandKind.planar.openings,
       l107OpPair (c0 + 8) (c1 + 8) o + (l107ChildSetList xnV (xVh o)).length < 2 ^ w ∧
       l107OpPair (c0 + 8 + (xvL l107Op0).length) (c1 + 8 + (xvL l107Op1).length) o +
@@ -293,10 +293,10 @@ theorem l107ChildHost_meets {w : ℕ} {p : Program} {f copyP fillP : ℕ}
     rcases l107Op_cases o with rfl | rfl
     · show c0 + 8 + (xvL l107Op0).length < 2 ^ w ∧
         c0 + 8 + (xvL l107Op0).length + (xeL l107Op0).length < 2 ^ w
-      omega
+      wr_omega
     · show c1 + 8 + (xvL l107Op1).length < 2 ^ w ∧
         c1 + 8 + (xvL l107Op1).length + (xeL l107Op1).length < 2 ^ w
-      omega
+      wr_omega
   -- The words of the drawing and the starts of its parts are not unfolded below.
   generalize hWd : x.idx.d.words = W at *
   generalize partStart x.idx.d.parts (17 + 4 * (3 * x.idx.I.n + 2) + 1) = s18 at *

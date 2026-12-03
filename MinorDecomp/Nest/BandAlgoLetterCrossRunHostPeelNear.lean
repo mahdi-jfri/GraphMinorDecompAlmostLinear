@@ -142,10 +142,10 @@ private lemma csr_slice_eq (xss : List (List ℕ)) {i : ℕ} (hi : i < xss.lengt
   rw [hfl, List.drop_left, List.take_left]
 
 private lemma csrListOffs_getElem_eq (xss : List (List ℕ)) {i : ℕ} (hi : i ≤ xss.length) :
-    (csrListOffs xss)[i]'(by simp [csrListOffs]; omega) = (xss.take i).flatten.length := by
+    (csrListOffs xss)[i]'(by simp [csrListOffs]; wr_omega) = (xss.take i).flatten.length := by
   have h1 := congrArg (fun l => l[i]?) (glue_tab_csrListOffs xss)
-  simp only [List.getElem?_eq_getElem (show i < (tab (xss.length + 1) _).length by simp [tab]; omega),
-    List.getElem?_eq_getElem (show i < (csrListOffs xss).length by simp [csrListOffs]; omega),
+  simp only [List.getElem?_eq_getElem (show i < (tab (xss.length + 1) _).length by simp [tab]; wr_omega),
+    List.getElem?_eq_getElem (show i < (csrListOffs xss).length by simp [csrListOffs]; wr_omega),
     Option.some.injEq] at h1
   rw [← h1]; simp [tab]
 
@@ -176,20 +176,20 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
     Meets w p fn ((lcRunHostPeelNearSpec w).withCost fun x _ => lcRunHostPeelNearCost x) := by
   sep_enter x with hVal hχ hTop hgtCap hgtF hCyc hFw
     hp0 hp1 hp2 hpL hpGF hpGO hpGT hpSi hpOT hpN0 hpN1 hpNL hpMt hpEn hpScr hw2
-  set F := x.A_sph.F
-  set gt := x.Γ_top
-  set C := lcFlagsFin x.A_sph gt
-  set pl := lcPeelDet x.A_sph C ⟨x.fOut, x.hfOut⟩
+  wr_set F := x.A_sph.F
+  wr_set gt := x.Γ_top
+  wr_set C := lcFlagsFin x.A_sph gt
+  wr_set pl := lcPeelDet x.A_sph C ⟨x.fOut, x.hfOut⟩
   have hgtL : C.length = gt.length := lcFlagsFin_len_of_lt' x.A_sph gt hgtF
   have hplF : pl.1.F ≤ F := peel_F_le'' x.A_sph C ⟨x.fOut, x.hfOut⟩
   have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   have hOffsL : (csrListOffs x.Γ).length = x.Γ.length + 1 := by simp [csrListOffs]
-  have hloEq : (csrListOffs x.Γ)[x.topIdx]'(by omega) = (x.Γ.take x.topIdx).flatten.length :=
+  have hloEq : (csrListOffs x.Γ)[x.topIdx]'(by wr_omega) = (x.Γ.take x.topIdx).flatten.length :=
     csrListOffs_getElem_eq x.Γ (le_of_lt hTop)
   have hgtEq : x.Γ[x.topIdx] = gt := by
     simp only [gt, LcRunHostPeelNearIn.Γ_top, List.getD_eq_getElem x.Γ [] hTop]
-  have hhiEq : (csrListOffs x.Γ)[x.topIdx + 1]'(by omega) =
+  have hhiEq : (csrListOffs x.Γ)[x.topIdx + 1]'(by wr_omega) =
       (x.Γ.take x.topIdx).flatten.length + gt.length := by
     rw [csrListOffs_getElem_eq x.Γ (Nat.succ_le_of_lt hTop),
       List.take_succ_eq_append_getElem hTop, List.flatten_append, List.flatten_cons,
@@ -201,12 +201,12 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
     rw [List.flatten_append, List.length_append, List.take_succ_eq_append_getElem hTop,
       List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
       List.length_append, hgtEq] at h2
-    omega
+    wr_omega
   -- Split `pGamTop`, `pMeta`, `pEnc`, `pScr` and convert `pSide` to `Assn.tank`
   sep_apply (show Assn.free pGamTop x.capGam =
       Assn.list pGamTop (List.replicate gt.length 0) *
       Assn.free (pGamTop + gt.length) (x.capGam - gt.length) by
-    have hsz : x.capGam = gt.length + (x.capGam - gt.length) := by omega
+    have hsz : x.capGam = gt.length + (x.capGam - gt.length) := by wr_omega
     conv_lhs => rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate])
   sep_apply (show Assn.free pMeta 2 = Assn.free pMeta 1 * Assn.free (pMeta + 1) 1 by
@@ -217,7 +217,7 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free pEnc (1 + 4 * F) =
       Assn.free pEnc (1 + 4 * pl.1.F) *
       Assn.free (pEnc + (1 + 4 * pl.1.F)) (1 + 4 * F - (1 + 4 * pl.1.F)) by
-    have hsz : 1 + 4 * F = (1 + 4 * pl.1.F) + (1 + 4 * F - (1 + 4 * pl.1.F)) := by omega
+    have hsz : 1 + 4 * F = (1 + 4 * pl.1.F) + (1 + 4 * F - (1 + 4 * pl.1.F)) := by wr_omega
     conv_lhs => rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate,
       List.length_append])
@@ -227,13 +227,13 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
       Assn.free (pScr + x.capGam + F) F *
       Assn.free (pScr + x.capGam + F + F) F by
     have hsz : lcRunHostPeelNearScrSize x = x.capGam + F + F + F := by
-      simp [lcRunHostPeelNearScrSize, F]; omega
+      simp [lcRunHostPeelNearScrSize, F]; wr_omega
     rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate, Nat.add_assoc]
     ac_rfl)
   sep_apply (show Assn.free pScr x.capGam =
       Assn.free pScr gt.length * Assn.free (pScr + gt.length) (x.capGam - gt.length) by
-    have hsz : x.capGam = gt.length + (x.capGam - gt.length) := by omega
+    have hsz : x.capGam = gt.length + (x.capGam - gt.length) := by wr_omega
     conv_lhs => rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate])
   -- 1. Read `lo`, `hi`, `gLen` and call `copyOff`
@@ -241,7 +241,7 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
   sep_step; sep_step; sep_step
   rw [hloEq, hhiEq] at *
   have hsubEq : (x.Γ.take x.topIdx).flatten.length + gt.length - (x.Γ.take x.topIdx).flatten.length =
-      gt.length := by omega
+      gt.length := by wr_omega
   sep_step from (x.Γ.flatten, (x.Γ.take x.topIdx).flatten.length, gt.length,
     List.replicate gt.length 0, 0)
   -- Simplify copied buffer to `gt`
@@ -295,12 +295,12 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
   sep_apply (Assn.list_le_block (a := pNT2) (n := pl.1.F) (surf_length_tab _ _))
   sep_apply (hfb (pNT2 + pl.1.F) (F - pl.1.F))
   sep_apply (show Assn.block pScr gt.length * Assn.block (pScr + gt.length) (x.capGam - gt.length) =
-      Assn.block pScr x.capGam by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block pScr x.capGam by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block (pScr + x.capGam + F) pl.1.F *
         Assn.block (pScr + x.capGam + F + pl.1.F) (F - pl.1.F) =
-      Assn.block (pScr + x.capGam + F) F by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block (pScr + x.capGam + F) F by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block pNT2 pl.1.F * Assn.block (pNT2 + pl.1.F) (F - pl.1.F) =
-      Assn.block pNT2 F by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block pNT2 F by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show
       Assn.block pScr x.capGam *
       Assn.block (pScr + x.capGam) F *
@@ -311,9 +311,9 @@ public theorem lcRunHostPeelNear_meets {w : ℕ} {p : Program}
     rw [← Assn.block_add pScr x.capGam F,
       Nat.add_assoc pScr x.capGam F, ← Assn.block_add pScr _ F,
       Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F]
-    congr 1; simp [lcRunHostPeelNearScrSize, F]; omega)
+    congr 1; simp [lcRunHostPeelNearScrSize, F]; wr_omega)
   dsimp only [lcRunHostPeelNearSpec, LcRunHostPeelNearIn.peel, lcRunHostPeelNearCost]
   sep_run
-  dsimp only [gt]; omega
+  dsimp only [gt]; wr_omega
 
 end MinorDecomp

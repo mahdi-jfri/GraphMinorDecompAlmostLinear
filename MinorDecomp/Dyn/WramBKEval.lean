@@ -100,10 +100,10 @@ theorem bkEval_meets {ws : ℕ} {prog : Program} {f enumSizeP : ℕ}
   have hcap_out_pos : 1 ≤ capOut := le_trans (bkMaxStates_pos tw W) hcapOut
   have hstW_le : bkStateWords tw W ≤ capOut * bkStateWords tw W := Nat.le_mul_of_pos_left _ hcap_out_pos
   have hM_le_stW : M0 ≤ bkStateWords tw W := by rw [← hM0_def]; exact bkMaxNodes_le_stateWords tw W
-  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by omega
-  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by omega
-  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by omega
-  have hlim_lt : M0 + 1 < 2 ^ ws := by omega
+  have h2W2_lt : 2 * (W + 1) * (W + 1) < 2 ^ ws := by wr_omega
+  have h2W_lt : 2 * (W + 1) < 2 ^ ws := by wr_omega
+  have h7W_lt : 7 * (W + 1) < 2 ^ ws := by wr_omega
+  have hlim_lt : M0 + 1 < 2 ^ ws := by wr_omega
   sep_step; rw [hM_eq] at hM; subst M
   sep_step -- lim := M0 + 1
   sep_step -- lenOut := 0
@@ -134,31 +134,31 @@ theorem bkEval_meets {ws : ℕ} {prog : Program} {f enumSizeP : ℕ}
     with ⟨m, qsOut⟩
   · rw [BKEvalInv_def] at hinv
     rcases hinv with ⟨hm_le, hrepCur⟩
-    have hm_lt : m < M0 + 1 := by omega
-    have hmM : m ≤ bkMaxNodes W := by omega
-    have hm1_lt : m + 1 < 2 ^ ws := by omega
+    have hm_lt : m < M0 + 1 := by wr_omega
+    have hmM : m ≤ bkMaxNodes W := by wr_omega
+    have hm1_lt : m + 1 < 2 ^ ws := by wr_omega
     have hrep_all : ∀ (hX' : X ⊆ B) (hY' : Y ⊆ B) (hZ' : Z ⊆ B),
         BKStateSetRep qsOut (bkTargetSetLt arity B X Y Z J S1 S2 hX' hY' hZ' m) :=
       fun _ _ _ => hrepCur
     sep_step from ⟨tw, W, arity, m, B, X, Y, Z, J, qs1, S1, qs2, S2, qsOut, capOut⟩ with hrepNext hlenOut' -- enumSizeP
     subst hlenOut'
     have hinv_next : BKEvalInv arity B X Y Z J S1 S2 hX hY hZ (m + 1) qsOut_1 := by
-      rw [BKEvalInv_def]; exact ⟨by omega, hrepNext hX hY hZ⟩
+      rw [BKEvalInv_def]; exact ⟨by wr_omega, hrepNext hX hY hZ⟩
     sep_step -- m := m + 1
   · -- Loop exit (`m ≥ M0 + 1`, so `m = M0 + 1`)
     rw [BKEvalInv_def] at hinv
     rcases hinv with ⟨hm_le, hrepFull⟩
-    have hm_eq : m = bkMaxNodes W + 1 := by omega
+    have hm_eq : m = bkMaxNodes W + 1 := by wr_omega
     rw [hm_eq, bkTargetSetLt_full] at hrepFull
     have hret : ∀ (hX' : X ⊆ B) (hY' : Y ⊆ B) (hZ' : Z ⊆ B),
         BKStateSetRep qsOut (bkTargetSet arity B X Y Z J S1 S2 hX' hY' hZ') :=
       fun _ _ _ => hrepFull
     sep_step -- return lenOut
   · -- Entry credits
-    rw [← hstepC_def, ← hM0_def]; push_cast; linarith
+    rw [← hstepC_def, ← hM0_def]; push_cast; wr_linarith
   · -- Entry `BKEvalInv`
     rw [BKEvalInv_def, bkTargetSetLt_zero]
-    exact ⟨by omega, by simp [BKStateSetRep]⟩
+    exact ⟨by wr_omega, by simp [BKStateSetRep]⟩
 
 /-- Direct corollary: `arity = 0` of `bkEvalSpec.post` represents `(bkAutomatonDet tw W).init BG`. -/
 theorem bkEval_init_rep {tw W : ℕ} {BG : BoundariedGraph} (hX : BG.bnd ⊆ BG.verts)

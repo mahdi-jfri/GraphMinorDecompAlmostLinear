@@ -21,7 +21,7 @@ private lemma list_set_pref_at_ed {α : Type*} {A D : List α} {k : ℕ} {v : α
     (hA : A.length = k) (hk : k < D.length) :
     (A ++ D.drop k).set k v = (A ++ [v]) ++ D.drop (k + 1) := by
   have hdrop : D.drop k = D[k]'hk :: D.drop (k + 1) := List.drop_eq_getElem_cons hk
-  rw [hdrop, List.set_append, ite_eq_right (by omega), hA, Nat.sub_self, List.set_cons_zero,
+  rw [hdrop, List.set_append, ite_eq_right (by wr_omega), hA, Nat.sub_self, List.set_cons_zero,
     List.append_assoc, List.singleton_append]
 
 private lemma filter_range_succ_ed (p : ℕ → Bool) (j : ℕ) :
@@ -227,7 +227,7 @@ public theorem l107EmitChordRow_meets {w : ℕ} {p : Program} {f : ℕ}
      50 * (d - c) + 12,
      [Assn.list refP refW, Assn.list otnP otn,
       Assn.list dst ((List.range c).map g ++ D.drop c)]⟩) with st
-  · have hc : c < d := by omega
+  · have hc : c < d := by wr_omega
     sep_step
     · have hgc : fANew = g c := by simp [g, *]
       have hset : ((List.range c).map g ++ D.drop c).set c (g c) =
@@ -235,9 +235,9 @@ public theorem l107EmitChordRow_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [list_set_pref_at_ed (by simp) (by rw [hDlen]; exact hc),
           List.range_succ, List.map_append, List.map_singleton]
       sep_step; rw [hgc, hset]
-    · have hne : c ≠ r := by omega
-      have hidx : r * d + c + 2 < refW.length := by omega
-      have hidx2 : 2 + r * d + c = r * d + c + 2 := by omega
+    · have hne : c ≠ r := by wr_omega
+      have hidx : r * d + c + 2 < refW.length := by wr_omega
+      have hidx2 : 2 + r * d + c = r * d + c + 2 := by wr_omega
       have hx_lt : refW[r * d + c + 2]'hidx < otn.length := by
         have := hdom c hc hne; rw [hidx2, List.getD_eq_getElem refW 0 hidx] at this; exact this
       have hgc : otn[refW[r * d + c + 2]'hidx]'hx_lt = g c := by
@@ -270,7 +270,7 @@ public theorem l107EmitOneIntChord_meets {w : ℕ} {p : Program} {f rowP : ℕ}
   dsimp only [l107EmitOneIntChordCost, l107EmitChordRowCost] at *
   let pref := fun r => (List.range r).flatMap fun i => l107ChordRowList refW d i otn
   have hprefL : ∀ r, (pref r).length = r * d := oneIntChord_take_len refW d otn
-  have hfA0_lt : 0 < refW.length := by omega
+  have hfA0_lt : 0 < refW.length := by wr_omega
   have hfA_eq : refW[0]'hfA0_lt = refW.getD 0 0 := (List.getD_eq_getElem refW 0 hfA0_lt).symm
   have hfANew_eq : otn[refW.getD 0 0]'hfA = otn.getD (refW.getD 0 0) 0 :=
     (List.getD_eq_getElem otn 0 hfA).symm
@@ -286,22 +286,22 @@ public theorem l107EmitOneIntChord_meets {w : ℕ} {p : Program} {f rowP : ℕ}
      70 * ((d - r) * d) + 45 * (d - r) + 12,
      [Assn.list refP refW, Assn.list otnP otn,
       Assn.list dst (pref r), Assn.free (dst + r * d) (d * d - r * d)]⟩) with tmp
-  · have hr : r < d := by omega
+  · have hr : r < d := by wr_omega
     have hr1_le : (r + 1) * d ≤ d * d := Nat.mul_le_mul_right d (Nat.succ_le_of_lt hr)
     have hrow_le : 2 + r * d + d ≤ refW.length := by
       have : r * d + d = (r + 1) * d := by rw [Nat.succ_mul]
-      omega
+      wr_omega
     have hfree_sp : Assn.free (dst + r * d) (d * d - r * d) =
         Assn.free (dst + r * d) d * Assn.free (dst + (r + 1) * d) (d * d - (r + 1) * d) := by
-      have h1 : dst + r * d + d = dst + (r + 1) * d := by rw [Nat.succ_mul]; omega
+      have h1 : dst + r * d + d = dst + (r + 1) * d := by rw [Nat.succ_mul]; wr_omega
       rw [← h1, ← l107_free_split (dst + r * d) d (d * d - (r + 1) * d)]
-      congr 1; rw [Nat.succ_mul]; omega
+      congr 1; rw [Nat.succ_mul]; wr_omega
     have hcost_step : (d - r) * d = (d - (r + 1)) * d + d := by
-      have : d - r = (d - (r + 1)) + 1 := by omega
+      have : d - r = (d - (r + 1)) + 1 := by wr_omega
       rw [this, Nat.succ_mul]
     have hdst_r : dst + r * d + d < 2 ^ w := by
       have : r * d + d = (r + 1) * d := by rw [Nat.succ_mul]
-      omega
+      wr_omega
     have hdom_r := hdom r hr
     have hmerge : Assn.list dst (pref r) * Assn.list (dst + r * d) (l107ChordRowList refW d r otn) =
         Assn.list dst (pref (r + 1)) := by
@@ -349,7 +349,7 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
     intro j hj
     have hsp : tailPs = tailPs.take j ++ tailPs.drop j := (List.take_append_drop j tailPs).symm
     conv_rhs => rw [hsp, List.flatten_append]
-    simp only [List.length_append]; dsimp only [pref]; omega
+    simp only [List.length_append]; dsimp only [pref]; wr_omega
   have hbc_le : ∀ j ≤ nSurv, bdryCnt j ≤ j := fun j _ => by
     simpa [bdryCnt] using List.length_filter_le (fun i => isIntW.getD i 0 != 1) (List.range j)
   let D := List.replicate nSurv 0
@@ -374,13 +374,13 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
       Assn.list (outP + cur0) (pref j),
       Assn.free (outP + cur0 + (pref j).length) (cap - (pref j).length),
       Assn.list (hdrP + 1) (partEnds cur0 (tailPs.take j) ++ D.drop j)]⟩) with st
-  · have hj : j < nSurv := by omega
-    have hbc_j : bdryCnt j ≤ j := hbc_le j (by omega)
+  · have hj : j < nSurv := by wr_omega
+    have hbc_j : bdryCnt j ≤ j := hbc_le j (by wr_omega)
     have hhdrL : (partEnds cur0 (tailPs.take j) ++ D.drop j).length = nSurv := by
-      rw [List.length_append, partEnds_length, List.length_take, htL, List.length_drop, hDlen]; omega
+      rw [List.length_append, partEnds_length, List.length_take, htL, List.length_drop, hDlen]; wr_omega
     sep_step
     sep_step
-    · have h1 : isIntW.getD j 0 = 1 := by rw [List.getD_eq_getElem _ _ (by omega)]; omega
+    · have h1 : isIntW.getD j 0 = 1 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hbc_succ : bdryCnt (j + 1) = bdryCnt j := by
         have hbn : (isIntW.getD j 0 != 1) = false := bne_eq_false_iff_eq.mpr h1
         dsimp only [bdryCnt]; rw [filter_range_succ_ed, hbn]; simp
@@ -392,26 +392,26 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
       let chList := l107OneIntChordList rP d0 otn
       have hchL : chList.length = d0 * d0 := oneIntChord_take_len rP d0 otn d0
       have hk_eq : survKs[j]'hj = k0 := (List.getD_eq_getElem _ _ hj).symm
-      have hc_lt : 3 + k0 < sphParts.length := by omega
+      have hc_lt : 3 + k0 < sphParts.length := by wr_omega
       have hcS_idx : k0 + 4 < sphW.length := by
-        have := parts_length_le_encParts sphParts; dsimp only [sphW]; omega
+        have := parts_length_le_encParts sphParts; dsimp only [sphW]; wr_omega
       have hcS_val : sphW[k0 + 4]'hcS_idx = partStart sphParts (3 + k0) := by
         rw [← List.getD_eq_getElem sphW 0 hcS_idx]
-        have : k0 + 4 = (3 + k0) + 1 := by omega
-        rw [this]; exact encParts_getD_start sphParts (by omega)
+        have : k0 + 4 = (3 + k0) + 1 := by wr_omega
+        rw [this]; exact encParts_getD_start sphParts (by wr_omega)
       have hc0_lt : partStart sphParts (3 + k0) < sphW.length := by
         have h1' := partStart_add_le sphParts hc_lt
         have hc_pos' : 0 < (sphParts.getD (3 + k0) []).length := hc_pos
-        dsimp only [sphW]; omega
+        dsimp only [sphW]; wr_omega
       have hc0_val : sphW[partStart sphParts (3 + k0)]'hc0_lt = d0 := by
         rw [← List.getD_eq_getElem sphW 0 hc0_lt]
         simpa [d0, cP] using encParts_getD_part sphParts hc_lt hc_pos
       have hrefS_idx : nCells + k0 + 4 < sphW.length := by
-        have := parts_length_le_encParts sphParts; dsimp only [sphW]; omega
+        have := parts_length_le_encParts sphParts; dsimp only [sphW]; wr_omega
       have hrefS_val : sphW[nCells + k0 + 4]'hrefS_idx = partStart sphParts (3 + nCells + k0) := by
         rw [← List.getD_eq_getElem sphW 0 hrefS_idx]
-        have : nCells + k0 + 4 = (3 + nCells + k0) + 1 := by omega
-        rw [this]; exact encParts_getD_start sphParts (by omega)
+        have : nCells + k0 + 4 = (3 + nCells + k0) + 1 := by wr_omega
+        rw [this]; exact encParts_getD_start sphParts (by wr_omega)
       have htj : tailPs[j]'(htL.symm ▸ hj) = chList := by
         simp only [tailPs, List.getElem_ofFn, h1, ↓reduceIte, chList, rP, d0, cP, k0]
       have htake_succ : tailPs.take (j + 1) = tailPs.take j ++ [chList] := by
@@ -420,24 +420,24 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
         simp [pref, htake_succ, List.flatten_append]
       have hpref_add : (pref (j + 1)).length = (pref j).length + d0 * d0 := by
         rw [hpref_succ, List.length_append, hchL]
-      have hpref_le1 : (pref (j + 1)).length ≤ tailPs.flatten.length := hpref_le (j + 1) (by omega)
+      have hpref_le1 : (pref (j + 1)).length ≤ tailPs.flatten.length := hpref_le (j + 1) (by wr_omega)
       have hfocus := assn_list_encParts_focus sphP sphParts href_lt
       have hfree_sp : Assn.free (outP + cur0 + (pref j).length) (cap - (pref j).length) =
           Assn.free (outP + (cur0 + (pref j).length)) (d0 * d0) *
           Assn.free (outP + cur0 + (pref (j + 1)).length) (cap - (pref (j + 1)).length) := by
-        have h1' : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by omega
-        have h2' : outP + (cur0 + (pref j).length) + d0 * d0 = outP + cur0 + (pref (j + 1)).length := by omega
+        have h1' : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by wr_omega
+        have h2' : outP + (cur0 + (pref j).length) + d0 * d0 = outP + cur0 + (pref (j + 1)).length := by wr_omega
         rw [h1', ← h2', ← l107_free_split (outP + (cur0 + (pref j).length)) (d0 * d0) (cap - (pref (j + 1)).length)]
-        congr 1; omega
+        congr 1; wr_omega
       have hsetH : (partEnds cur0 (tailPs.take j) ++ D.drop j).set j (cur0 + (pref (j + 1)).length) =
           partEnds cur0 (tailPs.take (j + 1)) ++ D.drop (j + 1) := by
-        rw [list_set_pref_at_ed (by rw [partEnds_length, List.length_take, htL]; omega)
+        rw [list_set_pref_at_ed (by rw [partEnds_length, List.length_take, htL]; wr_omega)
             (by rw [hDlen]; exact hj),
           htake_succ, partEnds_snoc]
         congr 2; congr 1
         have hfl : ((tailPs.take j).map List.length).sum = (pref j).length := by
           dsimp only [pref]; rw [List.length_flatten]
-        rw [hpref_add, hchL, hfl]; omega
+        rw [hpref_add, hchL, hfl]; wr_omega
       have hd_le_dd : d0 ≤ d0 * d0 := Nat.le_mul_self d0
       sep_step; rw [hk_eq]
       sep_step; (try subst cS); rw [hcS_val]
@@ -448,21 +448,21 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
       have hrP_b : sphP + partStart sphParts (3 + nCells + k0) + rP.length < 2 ^ w := by
         have h1' := partStart_add_le sphParts href_lt
         change partStart sphParts (3 + nCells + k0) + rP.length ≤ (encParts sphParts).length at h1'
-        omega
+        wr_omega
       sep_step from (⟨rP, d0, otn⟩ : L107EmitOneIntChordInput)
       sep_apply hfocus.symm
       have hmerge : Assn.list (outP + cur0) (pref j) *
           Assn.list (outP + (cur0 + (pref j).length)) chList =
           Assn.list (outP + cur0) (pref (j + 1)) := by
         rw [hpref_succ, Assn.list_append, show outP + cur0 + (pref j).length =
-          outP + (cur0 + (pref j).length) by omega]
+          outP + (cur0 + (pref j).length) by wr_omega]
       sep_apply hmerge
       sep_step
       sep_step
       · subst cur
-        rw [show cur0 + (pref j).length + d0 * d0 = cur0 + (pref (j + 1)).length by omega]
+        rw [show cur0 + (pref j).length + d0 * d0 = cur0 + (pref (j + 1)).length by wr_omega]
         exact hsetH
-    · have hne1 : isIntW.getD j 0 ≠ 1 := by rw [List.getD_eq_getElem _ _ (by omega)]; omega
+    · have hne1 : isIntW.getD j 0 ≠ 1 := by rw [List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
       have hbc_succ : bdryCnt (j + 1) = bdryCnt j + 1 := by
         have hbn : (isIntW.getD j 0 != 1) = true := bne_iff_ne.mpr hne1
         dsimp only [bdryCnt]; rw [filter_range_succ_ed, hbn]; simp
@@ -476,30 +476,30 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
         simp [pref, htake_succ, List.flatten_append]
       have hpref_add : (pref (j + 1)).length = (pref j).length + 4 := by
         rw [hpref_succ, List.length_append]; simp [chList, l107ChildBdryChordWords]
-      have hpref_le1 : (pref (j + 1)).length ≤ tailPs.flatten.length := hpref_le (j + 1) (by omega)
+      have hpref_le1 : (pref (j + 1)).length ≤ tailPs.flatten.length := hpref_le (j + 1) (by wr_omega)
       have hfree_sp : Assn.free (outP + cur0 + (pref j).length) (cap - (pref j).length) =
           (outP + (cur0 + (pref j).length) ↦ 0) *
           (outP + (cur0 + (pref j).length) + 1 ↦ 0) *
           (outP + (cur0 + (pref j).length) + 2 ↦ 0) *
           (outP + (cur0 + (pref j).length) + 3 ↦ 0) *
           Assn.free (outP + cur0 + (pref (j + 1)).length) (cap - (pref (j + 1)).length) := by
-        have h1' : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by omega
-        have h4 : cap - (pref j).length = 1 + (1 + (1 + (1 + (cap - (pref (j + 1)).length)))) := by omega
+        have h1' : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by wr_omega
+        have h4 : cap - (pref j).length = 1 + (1 + (1 + (1 + (cap - (pref (j + 1)).length)))) := by wr_omega
         rw [h1', h4, l107_free_split _ 1, l107_free_split _ 1, l107_free_split _ 1, l107_free_split _ 1]
         simp only [Assn.free, List.replicate_one, Assn.list_singleton, ← mul_assoc]
-        have ha2 : outP + (cur0 + (pref j).length) + 1 + 1 = outP + (cur0 + (pref j).length) + 2 := by omega
-        have ha3 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 = outP + (cur0 + (pref j).length) + 3 := by omega
-        have ha4 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 + 1 = outP + cur0 + (pref (j + 1)).length := by omega
+        have ha2 : outP + (cur0 + (pref j).length) + 1 + 1 = outP + (cur0 + (pref j).length) + 2 := by wr_omega
+        have ha3 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 = outP + (cur0 + (pref j).length) + 3 := by wr_omega
+        have ha4 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 + 1 = outP + cur0 + (pref (j + 1)).length := by wr_omega
         rw [ha2, ha3, ha4]
       have hsetH : (partEnds cur0 (tailPs.take j) ++ D.drop j).set j (cur0 + (pref (j + 1)).length) =
           partEnds cur0 (tailPs.take (j + 1)) ++ D.drop (j + 1) := by
-        rw [list_set_pref_at_ed (by rw [partEnds_length, List.length_take, htL]; omega)
+        rw [list_set_pref_at_ed (by rw [partEnds_length, List.length_take, htL]; wr_omega)
             (by rw [hDlen]; exact hj),
           htake_succ, partEnds_snoc]
         congr 2; congr 1
         have hfl : ((tailPs.take j).map List.length).sum = (pref j).length := by
           dsimp only [pref]; rw [List.length_flatten]
-        rw [hpref_add, hfl]; simp [chList, l107ChildBdryChordWords]; omega
+        rw [hpref_add, hfl]; simp [chList, l107ChildBdryChordWords]; wr_omega
       sep_apply hfree_sp
       sep_step
       sep_step
@@ -514,16 +514,16 @@ public theorem l107EmitChordParts_meets {w : ℕ} {p : Program} {f oneIntP : ℕ
           Assn.list (outP + cur0) (pref (j + 1)) := by
         rw [hpref_succ, Assn.list_append]
         simp only [chList, l107ChildBdryChordWords, Assn.list_cons, Assn.list_nil, mul_one, ← mul_assoc]
-        have hb0 : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by omega
-        have hb1 : outP + (cur0 + (pref j).length) + 1 + 1 = outP + (cur0 + (pref j).length) + 2 := by omega
-        have hb2 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 = outP + (cur0 + (pref j).length) + 3 := by omega
+        have hb0 : outP + cur0 + (pref j).length = outP + (cur0 + (pref j).length) := by wr_omega
+        have hb1 : outP + (cur0 + (pref j).length) + 1 + 1 = outP + (cur0 + (pref j).length) + 2 := by wr_omega
+        have hb2 : outP + (cur0 + (pref j).length) + 1 + 1 + 1 = outP + (cur0 + (pref j).length) + 3 := by wr_omega
         rw [hb0, hb1, hb2]
       sep_apply hmerge
       sep_step
       sep_step
       sep_step
       · subst cur
-        rw [show cur0 + (pref j).length + 4 = cur0 + (pref (j + 1)).length by omega]
+        rw [show cur0 + (pref j).length + 4 = cur0 + (pref (j + 1)).length by wr_omega]
         exact hsetH
   · have htake_all : tailPs.take nSurv = tailPs := List.take_of_length_le (le_of_eq htL)
     have hD0 : D.drop nSurv = [] := by simp [D]

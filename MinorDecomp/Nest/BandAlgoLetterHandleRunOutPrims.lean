@@ -124,21 +124,21 @@ public theorem lhRunOutOpening_meets {w : ℕ} {p : Program} {fn openP : ℕ}
       lhRunOutOpeningCost (lhOutD x.1 x.2.1).opening.length) := by
   sep_enter ⟨idx, st, pr0, pr1, ptSp⟩ with hOpW hd0 hd1 hdSp hL0 hR0 hL1 hR1 hG1 hG2 hG3 hG4 hOutW hw2
   dsimp only [lhRunOutOpeningCost]
-  set rc := lhRcD idx st
-  set sp := lhSpD idx st
-  set q1 := bandOpeningDet (rc 0).xR (rc 1).x1 sp.inG1 (rc 1).inL
-  set q2 := bandOpeningDet (rc 1).y1 (rc 0).x1 sp.inG4 (rc 0).inL
-  set q3 := bandOpeningDet (rc 0).y1 (rc 1).yR sp.inG3 (rc 1).inR
-  set q4 := bandOpeningDet (rc 1).xR (rc 0).yR sp.inG2 (rc 0).inR
+  wr_set rc := lhRcD idx st
+  wr_set sp := lhSpD idx st
+  wr_set q1 := bandOpeningDet (rc 0).xR (rc 1).x1 sp.inG1 (rc 1).inL
+  wr_set q2 := bandOpeningDet (rc 1).y1 (rc 0).x1 sp.inG4 (rc 0).inL
+  wr_set q3 := bandOpeningDet (rc 0).y1 (rc 1).yR sp.inG3 (rc 1).inR
+  wr_set q4 := bandOpeningDet (rc 1).xR (rc 0).yR sp.inG2 (rc 0).inR
   have hopEq : (lhOutD idx st).opening = q1 ++ q2 ++ q3 ++ q4 := lhRunOut_opening_eq idx st
   have hq1L : q1.length = 2 + sp.inG1.length + (rc 1).inL.length := by
-    simp [q1, bandOpeningDet]; omega
+    simp [q1, bandOpeningDet]; wr_omega
   have hq2L : q2.length = 2 + sp.inG4.length + (rc 0).inL.length := by
-    simp [q2, bandOpeningDet]; omega
+    simp [q2, bandOpeningDet]; wr_omega
   have hq3L : q3.length = 2 + sp.inG3.length + (rc 1).inR.length := by
-    simp [q3, bandOpeningDet]; omega
+    simp [q3, bandOpeningDet]; wr_omega
   have hq4L : q4.length = 2 + sp.inG2.length + (rc 0).inR.length := by
-    simp [q4, bandOpeningDet]; omega
+    simp [q4, bandOpeningDet]; wr_omega
   have hopL : (lhOutD idx st).opening.length = q1.length + q2.length + q3.length + q4.length := by
     rw [hopEq]; simp only [List.length_append]
   have hcLt : (rc 0).xR < 2 ^ w ∧ (rc 1).x1 < 2 ^ w ∧ (rc 1).y1 < 2 ^ w ∧ (rc 0).x1 < 2 ^ w ∧
@@ -264,9 +264,9 @@ public theorem lhRunOutUnpackEdges_meets {w : ℕ} {p : Program} {fn : ℕ}
       lhRunOutUnpackEdgesCost idx.S.graph.m) := by
   sep_enter idx with hcW huW hvW hw2
   dsimp only [lhRunOutUnpackEdgesCost]
-  set G := idx.S.graph
+  wr_set G := idx.S.graph
   obtain ⟨h2lt, hc2, hs1le, hslice⟩ := lhRunOut_cyl_part1_graph idx
-  set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+  wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
   have hUL : (graphEdgeU G).length = G.m := by simp [graphEdgeU]
   have hVL : (graphEdgeV G).length = G.m := by simp [graphEdgeV]
   have hGL : idx.S.graph.encode.length = 2 + 2 * G.m := graph_encode_length idx.S.graph
@@ -282,54 +282,54 @@ public theorem lhRunOutUnpackEdges_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list pEdgeU ((graphEdgeU G).take e ++ List.replicate (G.m - e) 0),
       Assn.list pEdgeV ((graphEdgeV G).take e ++ List.replicate (G.m - e) 0)]⟩)
     with ⟨u0, v0⟩
-  · have he : e < G.m := by omega
+  · have he : e < G.m := by wr_omega
     obtain ⟨hgu, hgv⟩ := lhRunOut_graphEncode_get idx.S.graph he
-    have hbd2 : partStart ps 1 + 2 * e + 2 < idx.cylEnc.length := by omega
-    have hbd3 : partStart ps 1 + 2 * e + 3 < idx.cylEnc.length := by omega
-    have hcu : idx.cylEnc[partStart ps 1 + 2 * e + 2]'hbd2 = (graphEdgeU G)[e]'(by omega) := by
+    have hbd2 : partStart ps 1 + 2 * e + 2 < idx.cylEnc.length := by wr_omega
+    have hbd3 : partStart ps 1 + 2 * e + 3 < idx.cylEnc.length := by wr_omega
+    have hcu : idx.cylEnc[partStart ps 1 + 2 * e + 2]'hbd2 = (graphEdgeU G)[e]'(by wr_omega) := by
       have hidx : (idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length = idx.S.graph.encode := hslice
-      have h1 : idx.cylEnc[partStart ps 1 + (2 + 2 * e)]'(by omega) =
-          idx.S.graph.encode[2 + 2 * e]'(by omega) := by
+      have h1 : idx.cylEnc[partStart ps 1 + (2 + 2 * e)]'(by wr_omega) =
+          idx.S.graph.encode[2 + 2 * e]'(by wr_omega) := by
         have hlt : 2 + 2 * e < ((idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length).length := by
-          rw [hidx]; omega
+          rw [hidx]; wr_omega
         have hget : ((idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length)[2 + 2 * e]'hlt =
-            idx.S.graph.encode[2 + 2 * e]'(by omega) := by
+            idx.S.graph.encode[2 + 2 * e]'(by wr_omega) := by
           simp [hidx]
         rw [List.getElem_take, List.getElem_drop] at hget
         exact hget
       have hcongr : idx.cylEnc[partStart ps 1 + 2 * e + 2]'hbd2 =
-          idx.cylEnc[partStart ps 1 + (2 + 2 * e)]'(by omega) := by congr 1; omega
+          idx.cylEnc[partStart ps 1 + (2 + 2 * e)]'(by wr_omega) := by congr 1; wr_omega
       rw [hcongr, h1, hgu]
       simp [graphEdgeU, G]
-    have hcv : idx.cylEnc[partStart ps 1 + 2 * e + 3]'hbd3 = (graphEdgeV G)[e]'(by omega) := by
+    have hcv : idx.cylEnc[partStart ps 1 + 2 * e + 3]'hbd3 = (graphEdgeV G)[e]'(by wr_omega) := by
       have hidx : (idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length = idx.S.graph.encode := hslice
-      have h1 : idx.cylEnc[partStart ps 1 + (3 + 2 * e)]'(by omega) =
-          idx.S.graph.encode[3 + 2 * e]'(by omega) := by
+      have h1 : idx.cylEnc[partStart ps 1 + (3 + 2 * e)]'(by wr_omega) =
+          idx.S.graph.encode[3 + 2 * e]'(by wr_omega) := by
         have hlt : 3 + 2 * e < ((idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length).length := by
-          rw [hidx]; omega
+          rw [hidx]; wr_omega
         have hget : ((idx.cylEnc.drop (partStart ps 1)).take idx.S.graph.encode.length)[3 + 2 * e]'hlt =
-            idx.S.graph.encode[3 + 2 * e]'(by omega) := by
+            idx.S.graph.encode[3 + 2 * e]'(by wr_omega) := by
           simp [hidx]
         rw [List.getElem_take, List.getElem_drop] at hget
         exact hget
       have hcongr : idx.cylEnc[partStart ps 1 + 2 * e + 3]'hbd3 =
-          idx.cylEnc[partStart ps 1 + (3 + 2 * e)]'(by omega) := by congr 1; omega
+          idx.cylEnc[partStart ps 1 + (3 + 2 * e)]'(by wr_omega) := by congr 1; wr_omega
       rw [hcongr, h1, hgv]
       simp [graphEdgeV, G]
     have hsetU : ((graphEdgeU G).take e ++ List.replicate (G.m - e) 0).set e
-        ((graphEdgeU G)[e]'(by omega)) =
+        ((graphEdgeU G)[e]'(by wr_omega)) =
         (graphEdgeU G).take (e + 1) ++ List.replicate (G.m - (e + 1)) 0 := by
-      have h := surf_set_acc ((graphEdgeU G).take e) (show 0 < G.m - e by omega)
-        ((graphEdgeU G)[e]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, List.take_succ_eq_append_getElem (by omega), show G.m - e - 1 = G.m - (e + 1) by omega]
+      have h := surf_set_acc ((graphEdgeU G).take e) (show 0 < G.m - e by wr_omega)
+        ((graphEdgeU G)[e]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, List.take_succ_eq_append_getElem (by wr_omega), show G.m - e - 1 = G.m - (e + 1) by wr_omega]
     have hsetV : ((graphEdgeV G).take e ++ List.replicate (G.m - e) 0).set e
-        ((graphEdgeV G)[e]'(by omega)) =
+        ((graphEdgeV G)[e]'(by wr_omega)) =
         (graphEdgeV G).take (e + 1) ++ List.replicate (G.m - (e + 1)) 0 := by
-      have h := surf_set_acc ((graphEdgeV G).take e) (show 0 < G.m - e by omega)
-        ((graphEdgeV G)[e]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, List.take_succ_eq_append_getElem (by omega), show G.m - e - 1 = G.m - (e + 1) by omega]
+      have h := surf_set_acc ((graphEdgeV G).take e) (show 0 < G.m - e by wr_omega)
+        ((graphEdgeV G)[e]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, List.take_succ_eq_append_getElem (by wr_omega), show G.m - e - 1 = G.m - (e + 1) by wr_omega]
     sep_step; rw [hcu] at hu; subst u
     sep_step; rw [hcv] at hv; subst v
     sep_step
@@ -406,14 +406,14 @@ public theorem lhRunOutMarkGamNodes_meets {w : ℕ} {p : Program} {fn : ℕ}
      [Assn.list pGam gam, Assn.list pSphLb (nodeMapLabEnc M),
       Assn.list pMask (markListMask n (vs.take i))]⟩)
     with ⟨f0, c0, v0⟩
-  · have hi : i < gam.length := by omega
+  · have hi : i < gam.length := by wr_omega
     have hfLt : gam[i]'hi < M.F := hgam _ (List.getElem_mem hi)
-    have hlabGet : (nodeMapLabEnc M)[gam[i]'hi]'(by omega) = M.labN (gam[i]'hi) := by
+    have hlabGet : (nodeMapLabEnc M)[gam[i]'hi]'(by wr_omega) = M.labN (gam[i]'hi) := by
       simp [nodeMapLabEnc]
     have hvsL : vs.length = gam.length := by simp [vs]
-    have hvsGet : vs[i]'(by omega) = M.labN (gam[i]'hi) - 1 := by simp [vs]
+    have hvsGet : vs[i]'(by wr_omega) = M.labN (gam[i]'hi) - 1 := by simp [vs]
     have htake : vs.take (i + 1) = vs.take i ++ [M.labN (gam[i]'hi) - 1] := by
-      rw [List.take_succ_eq_append_getElem (by omega), hvsGet]
+      rw [List.take_succ_eq_append_getElem (by wr_omega), hvsGet]
     have hstep := lhRunOut_markListMask_append_singleton n (vs.take i) (M.labN (gam[i]'hi) - 1)
     have hmL : (markListMask n (vs.take i)).length = n := by simp [markListMask]
     sep_step
@@ -422,7 +422,7 @@ public theorem lhRunOutMarkGamNodes_meets {w : ℕ} {p : Program} {fn : ℕ}
     sep_step
     · rw [htake, ← hstep, hmL, ite_eq_left hcond]
       sep_run
-    · rw [htake, ← hstep, hmL, ite_eq_right (by omega)]
+    · rw [htake, ← hstep, hmL, ite_eq_right (by wr_omega)]
       sep_run
   · have hfin : vs.take gam.length = vs := List.take_of_length_le (by simp [vs])
     rw [hfin]
@@ -439,7 +439,7 @@ private lemma lhRunOut_bandCutDet_le (P : Path) (mask : List ℕ) :
   | none => simp
   | some a =>
     have ha := List.mem_range.mp (List.mem_of_find?_eq_some h)
-    simp; omega
+    simp; wr_omega
 
 @[expose] public section
 
@@ -510,10 +510,10 @@ public theorem lhRunOutGapCutsJoins_meets {w : ℕ} {p : Program} {fn cutP joinP
   sep_enter ⟨idx, portsMask, topDMask, topNodeMask⟩ with
     hpmL htdL htnL hgapMono hRayLt hcW hgW hpmW htdW htnW hcutW hjoinW hw2
   dsimp only [lhRunOutGapCutsJoinsCost]
-  set G := idx.S.graph
-  set cuts := (List.range idx.n).map fun k =>
+  wr_set G := idx.S.graph
+  wr_set cuts := (List.range idx.n).map fun k =>
     if h : k < idx.n then bandCutDet (idx.P (idx.gap ⟨k, h⟩)) portsMask else 0
-  set joins := (List.range idx.n).map fun k =>
+  wr_set joins := (List.range idx.n).map fun k =>
     if h : k < idx.n then
       bandJoinDet (idx.P (idx.gap ⟨k, h⟩)) (cuts.getD k 0) topDMask topNodeMask
     else 0
@@ -539,8 +539,8 @@ public theorem lhRunOutGapCutsJoins_meets {w : ℕ} {p : Program} {fn cutP joinP
       Assn.list pCut (cuts.take k ++ List.replicate (idx.n - k) 0),
       Assn.list pJoin (joins.take k ++ List.replicate (idx.n - k) 0)]⟩)
     with ⟨r0, pid0, sR0, eR0, rL0, c0, j0⟩
-  · have hk : k < idx.n := by omega
-    have hgapGet : idx.gapEnc[k]'(by omega) = (idx.gap ⟨k, hk⟩).1 := by
+  · have hk : k < idx.n := by wr_omega
+    have hgapGet : idx.gapEnc[k]'(by wr_omega) = (idx.gap ⟨k, hk⟩).1 := by
       simp [Lemma107Idx.gapEnc]
     have hremStep : remRays k = (idx.P (idx.gap ⟨k, hk⟩)).verts.length + remRays (k + 1) := by
       dsimp only [remRays]
@@ -550,15 +550,15 @@ public theorem lhRunOutGapCutsJoins_meets {w : ℕ} {p : Program} {fn cutP joinP
       rw [hdrop, List.map_cons, List.sum_cons]
     obtain ⟨hpidLt, hsR_get, heR_get, heR_eq, heR_le, hslice⟩ :=
       lhRunOut_cyl_rayVerts idx (idx.gap ⟨k, hk⟩).2
-    set P_k := idx.P (idx.gap ⟨k, hk⟩)
-    set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
-    set pidV := 9 + 2 * idx.s + (idx.gap ⟨k, hk⟩).1
-    set sRV := partStart ps pidV
-    have hcutVal : cuts[k]'(by omega) = bandCutDet P_k portsMask := by
+    wr_set P_k := idx.P (idx.gap ⟨k, hk⟩)
+    wr_set ps := cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P
+    wr_set pidV := 9 + 2 * idx.s + (idx.gap ⟨k, hk⟩).1
+    wr_set sRV := partStart ps pidV
+    have hcutVal : cuts[k]'(by wr_omega) = bandCutDet P_k portsMask := by
       simp [cuts, hk, P_k]
     have hcutGetD : cuts.getD k 0 = bandCutDet P_k portsMask := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hcutVal
-    have hjoinVal : joins[k]'(by omega) =
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hcutVal
+    have hjoinVal : joins[k]'(by wr_omega) =
         bandJoinDet P_k (bandCutDet P_k portsMask) topDMask topNodeMask := by
       simp only [joins, List.getElem_map, List.getElem_range, hk, ↓reduceDIte, hcutGetD, P_k]
     have hcutLe : bandCutDet P_k portsMask ≤ P_k.verts.length :=
@@ -569,30 +569,30 @@ public theorem lhRunOutGapCutsJoins_meets {w : ℕ} {p : Program} {fn cutP joinP
       rw [htdL, htnL]; exact ⟨hRayLt ⟨k, hk⟩ v hv, hRayLt ⟨k, hk⟩ v hv⟩
     have hsetCut : (cuts.take k ++ List.replicate (idx.n - k) 0).set k (bandCutDet P_k portsMask) =
         cuts.take (k + 1) ++ List.replicate (idx.n - (k + 1)) 0 := by
-      have h := surf_set_acc (cuts.take k) (show 0 < idx.n - k by omega) (cuts[k]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [← hcutVal, h, List.take_succ_eq_append_getElem (by omega),
-        show idx.n - k - 1 = idx.n - (k + 1) by omega]
+      have h := surf_set_acc (cuts.take k) (show 0 < idx.n - k by wr_omega) (cuts[k]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [← hcutVal, h, List.take_succ_eq_append_getElem (by wr_omega),
+        show idx.n - k - 1 = idx.n - (k + 1) by wr_omega]
     have hsetJoin : (joins.take k ++ List.replicate (idx.n - k) 0).set k
         (bandJoinDet P_k (bandCutDet P_k portsMask) topDMask topNodeMask) =
         joins.take (k + 1) ++ List.replicate (idx.n - (k + 1)) 0 := by
-      have h := surf_set_acc (joins.take k) (show 0 < idx.n - k by omega) (joins[k]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [← hjoinVal, h, List.take_succ_eq_append_getElem (by omega),
-        show idx.n - k - 1 = idx.n - (k + 1) by omega]
+      have h := surf_set_acc (joins.take k) (show 0 < idx.n - k by wr_omega) (joins[k]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [← hjoinVal, h, List.take_succ_eq_append_getElem (by wr_omega),
+        show idx.n - k - 1 = idx.n - (k + 1) by wr_omega]
     sep_step; rw [hgapGet] at hrIdx; subst rIdx
     sep_step; subst pid
     sep_step
-    have hsR_eq : sR = sRV := hsR.trans (by convert hsR_get using 2; omega)
+    have hsR_eq : sR = sRV := hsR.trans (by convert hsR_get using 2; wr_omega)
     subst hsR_eq
     sep_step
-    have heR_eq' : eR = partStart ps (pidV + 1) := heR.trans (by convert heR_get using 2; omega)
+    have heR_eq' : eR = partStart ps (pidV + 1) := heR.trans (by convert heR_get using 2; wr_omega)
     subst heR_eq'
     sep_step
-    have hrLenEq : rLen = P_k.verts.length := by rw [hrLen, heR_eq]; omega
+    have hrLenEq : rLen = P_k.verts.length := by rw [hrLen, heR_eq]; wr_omega
     subst hrLenEq
     have hsplitCyl := lhRunOut_list_split3 cylPtr idx.cylEnc (off := sRV) (len := P_k.verts.length)
-      (by omega)
+      (by wr_omega)
     rw [hslice] at hsplitCyl
     sep_apply hsplitCyl
     sep_step from (P_k, portsMask)

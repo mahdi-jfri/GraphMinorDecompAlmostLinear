@@ -194,7 +194,7 @@ private theorem lpRunCycPair_fits0 {w : ℕ} (y : LpRunCycLevelIn) (pD1V pD1VO p
   simp only [LpRunCycLevelIn.q0, LpRunCycIn.side0] at huC hvC hc1 ⊢
   simp only [LpRunCycIn.uX, LpRunCycIn.uY, LpRunCycIn.cX, LpRunCycIn.cY] at huC hvC ⊢
   have hu := hv _ huC; have hv' := hv _ hvC; have ha0' := hv _ ha0; have ha1' := hv _ ha1
-  and_intros <;> omega
+  and_intros <;> wr_omega
 
 private theorem lpRunCycPair_fits1 {w : ℕ} (y : LpRunCycLevelIn) (pD1V pD1VO pD1E pD1EO pG1 pG1O
     pD2V pD2VO pD2E pD2EO pG2 pG2O isNodeP edgeCellP chordP b : ℕ)
@@ -219,7 +219,7 @@ private theorem lpRunCycPair_fits1 {w : ℕ} (y : LpRunCycLevelIn) (pD1V pD1VO p
   simp only [LpRunCycLevelIn.q1, LpRunCycIn.side1] at huC hvC hc1 ⊢
   simp only [LpRunCycIn.uX, LpRunCycIn.uY, LpRunCycIn.cX, LpRunCycIn.cY] at huC hvC ⊢
   have hu := hv _ huC; have hv' := hv _ hvC; have ha0' := hv _ ha0; have ha1' := hv _ ha1
-  and_intros <;> omega
+  and_intros <;> wr_omega
 
 set_option maxHeartbeats 2000000 in
 public theorem lpRunCyclesPair_meets {w : ℕ} {p : Program} {fn openP : ℕ}

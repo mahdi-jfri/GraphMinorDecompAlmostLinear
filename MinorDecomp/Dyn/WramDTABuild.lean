@@ -49,7 +49,7 @@ lemma deltaTableList_bot (σ n : ℕ) :
     have hmem := List.getElem_mem hi1
     have hlt := deltaTableList_lt (DTA.bot (Fin σ × (Fin n → Bool))) _ hmem
     have h1 : (DTA.bot (Fin σ × (Fin n → Bool))).numStates = 1 := rfl
-    omega
+    wr_omega
 
 def dtaBuildBotSpec (ws : ℕ) : Spec (ℕ × ℕ) where
   pre := fun (σ, n) args =>
@@ -70,7 +70,7 @@ theorem dtaBuildBot_meets {ws : ℕ} {prog : Program} {f fillP : ℕ} {Tfill : �
   sep_apply (show Assn.block pDelta (σ * 2 ^ n) =
     ⨆ initD : List ℕ, ⌜initD.length = σ * 2 ^ n⌝ * Assn.list pDelta initD from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hTfill : Tfill initD.length = Tfill (σ * 2 ^ n) := congrArg Tfill h
   sep_step -- mem[pAcc] := 0
   sep_step -- tot := sig * pow2n
@@ -138,7 +138,7 @@ theorem dtaBuildNeg_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Tcopy : �
   sep_apply (show Assn.block pDeltaOut (σ * 2 ^ n * A.numStates * A.numStates) =
     ⨆ del0 : List ℕ, ⌜del0.length = σ * 2 ^ n * A.numStates * A.numStates⌝ * Assn.list pDeltaOut del0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hacc_len : (acceptTableList A).length = A.numStates := by simp [acceptTableList]
   have hdel_len : (deltaTableList A).length = σ * 2 ^ n * A.numStates * A.numStates := by
     rw [length_deltaTableList]; ring
@@ -149,12 +149,12 @@ theorem dtaBuildNeg_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Tcopy : �
     · simp [hQ]
     · have : σ * 2 ^ n * A.numStates ≤ σ * 2 ^ n * A.numStates * A.numStates :=
         Nat.le_mul_of_pos_right _ (Nat.pos_of_ne_zero hQ)
-      omega
+      wr_omega
   have hpAI_end : 0 < A.numStates → pAccIn + A.numStates ≤ 2 ^ ws := fun hpos => by
     have := hwords (List.ne_nil_of_length_pos (by rw [hacc_len]; exact hpos))
     rw [hacc_len] at this; exact this
   have hpAO_end : 0 < A.numStates → pAccOut + A.numStates ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- tot := symCount * Q * Q
   sep_step from (deltaTableList A, del0)
   sep_step -- q := 0
@@ -170,23 +170,23 @@ theorem dtaBuildNeg_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Tcopy : �
     with ⟨q, out, a0⟩
   · rw [DtaNegInv_def] at hinv
     rcases hinv with ⟨hq_le, hout_len, hprev⟩
-    have hq_lt : q < (acceptTableList A).length := by omega
+    have hq_lt : q < (acceptTableList A).length := by wr_omega
     have ha_le1 : (acceptTableList A)[q]'hq_lt ≤ 1 := by
       simp only [acceptTableList, List.getElem_map, List.getElem_finRange]
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     sep_step -- a := mem[pAccIn + q]
     sep_step -- mem[pAccOut + q] := 1 - a
     have hinv' : DtaNegInv (acceptTableList A) (q + 1) (out.set q (1 - (acceptTableList A)[q]'hq_lt)) := by
       rw [DtaNegInv_def]
-      refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+      refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
+      · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
       · rw [List.getElem_set_self, List.getD_eq_getElem _ _ hq_lt]
     sep_step -- q := q + 1
   · rw [DtaNegInv_def] at hinv
     rcases hinv with ⟨hq_le, hout_len, hprev⟩
-    have hq_eq : q = A.numStates := by omega
+    have hq_eq : q = A.numStates := by wr_omega
     subst hq_eq
     have hout_eq : out = acceptTableList A.neg := by
       rw [acceptTableList_neg]
@@ -194,8 +194,8 @@ theorem dtaBuildNeg_meets {ws : ℕ} {prog : Program} {f copyP : ℕ} {Tcopy : �
       · simp [hout_len, hacc_len]
       · intro i hi1 hi2
         rw [List.getElem_map, ← List.getD_eq_getElem out 0 hi1,
-          ← List.getD_eq_getElem (acceptTableList A) 0 (by omega)]
-        exact hprev i (by omega)
+          ← List.getD_eq_getElem (acceptTableList A) 0 (by wr_omega)]
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pAccOut out = Assn.list pAccOut (acceptTableList A.neg) from congrArg _ hout_eq)
     sep_step -- return 0
 
@@ -205,8 +205,8 @@ lemma acceptTableList_and_getElem {σ n : ℕ} (A B : DTA (Fin σ × (Fin n → 
     {q1 q2 : ℕ} (h1 : q1 < A.numStates) (h2 : q2 < B.numStates) :
     (acceptTableList (A.and B))[q1 * B.numStates + q2]'(by
       simp only [acceptTableList, List.length_map, List.length_finRange, DTA.and]
-      have := Nat.mul_le_mul_right B.numStates (show q1 + 1 ≤ A.numStates by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega) =
+      have := Nat.mul_le_mul_right B.numStates (show q1 + 1 ≤ A.numStates by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega) =
     (acceptTableList A)[q1]'(by simp [acceptTableList, h1]) *
     (acceptTableList B)[q2]'(by simp [acceptTableList, h2]) := by
   simp only [acceptTableList, List.getElem_map, List.getElem_finRange]
@@ -260,7 +260,7 @@ theorem dtaBuildAndAccFlat_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_apply (show Assn.block pAccOut (A.numStates * B.numStates) =
     ⨆ out0 : List ℕ, ⌜out0.length = A.numStates * B.numStates⌝ * Assn.list pAccOut out0 from rfl)
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hQ2_pos : 0 < B.numStates := B.init.pos
   have hacc1_len : (acceptTableList A).length = A.numStates := by simp [acceptTableList]
   have hacc2_len : (acceptTableList B).length = B.numStates := by simp [acceptTableList]
@@ -271,7 +271,7 @@ theorem dtaBuildAndAccFlat_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have := hwords_2 (List.ne_nil_of_length_pos (by rw [hacc2_len]; exact hpos))
     rw [hacc2_len] at this; exact this
   have hpO_end : 0 < A.numStates * B.numStates → pAccOut + A.numStates * B.numStates ≤ 2 ^ ws := fun hpos => by
-    have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- tot := Q1 * Q2
   sep_step -- k := 0
   sep_while (fun st : ℕ × List ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -290,15 +290,15 @@ theorem dtaBuildAndAccFlat_meets {ws : ℕ} {prog : Program} {f : ℕ}
     have hdecomp : k / B.numStates * B.numStates + k % B.numStates = k := by
       rw [Nat.mul_comm]; exact Nat.div_add_mod k B.numStates
     have ha1_le1 : (acceptTableList A)[k / B.numStates]'(by rw [hacc1_len]; exact hq1_lt) ≤ 1 := by
-      simp only [acceptTableList, List.getElem_map, List.getElem_finRange]; split_ifs <;> omega
+      simp only [acceptTableList, List.getElem_map, List.getElem_finRange]; split_ifs <;> wr_omega
     have ha2_le1 : (acceptTableList B)[k % B.numStates]'(by rw [hacc2_len]; exact hq2_lt) ≤ 1 := by
-      simp only [acceptTableList, List.getElem_map, List.getElem_finRange]; split_ifs <;> omega
+      simp only [acceptTableList, List.getElem_map, List.getElem_finRange]; split_ifs <;> wr_omega
     have hprod_ws : (acceptTableList A)[k / B.numStates]'(by rw [hacc1_len]; exact hq1_lt) *
         (acceptTableList B)[k % B.numStates]'(by rw [hacc2_len]; exact hq2_lt) < 2 ^ ws := by
       have : (acceptTableList A)[k / B.numStates]'(by rw [hacc1_len]; exact hq1_lt) *
           (acceptTableList B)[k % B.numStates]'(by rw [hacc2_len]; exact hq2_lt) ≤ 1 * 1 :=
         Nat.mul_le_mul ha1_le1 ha2_le1
-      omega
+      wr_omega
     sep_step -- q1 := k / Q2
     sep_step -- q2 := k % Q2
     sep_step -- a1 := mem[pAcc1 + q1]
@@ -308,25 +308,25 @@ theorem dtaBuildAndAccFlat_meets {ws : ℕ} {prog : Program} {f : ℕ}
         (out.set k ((acceptTableList A)[k / B.numStates]'(by rw [hacc1_len]; exact hq1_lt) *
                     (acceptTableList B)[k % B.numStates]'(by rw [hacc2_len]; exact hq2_lt))) := by
       rw [DtaAndAccInv_def]
-      refine ⟨by omega, by simp [hout_len], fun i hi => ?_⟩
-      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; omega)]
+      refine ⟨by wr_omega, by simp [hout_len], fun i hi => ?_⟩
+      rw [List.getD_eq_getElem _ _ (by simp [hout_len]; wr_omega)]
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hi) with hilt | rfl
-      · rw [List.getElem_set_ne (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; exact hprev i hilt
-      · rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by simp [acceptTableList, DTA.and]; omega)]
+      · rw [List.getElem_set_ne (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hprev i hilt
+      · rw [List.getElem_set_self, List.getD_eq_getElem _ _ (by simp [acceptTableList, DTA.and]; wr_omega)]
         have hget := acceptTableList_and_getElem A B hq1_lt hq2_lt
         simp only [hdecomp] at hget
         exact hget.symm
     sep_step -- k := k + 1
   · rw [DtaAndAccInv_def] at hinv
     rcases hinv with ⟨hk_le, hout_len, hprev⟩
-    have hk_eq : k = A.numStates * B.numStates := by omega
+    have hk_eq : k = A.numStates * B.numStates := by wr_omega
     subst hk_eq
     have hout_eq : out = acceptTableList (A.and B) := by
       apply List.ext_getElem
       · simp [hout_len, acceptTableList, DTA.and]
       · intro i hi1 hi2
         rw [← List.getD_eq_getElem out 0 hi1, ← List.getD_eq_getElem (acceptTableList (A.and B)) 0 hi2]
-        exact hprev i (by omega)
+        exact hprev i (by wr_omega)
     sep_apply (show Assn.list pAccOut out = Assn.list pAccOut (acceptTableList (A.and B)) from congrArg _ hout_eq)
     sep_step -- return 0
 

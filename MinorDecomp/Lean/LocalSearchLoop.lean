@@ -76,7 +76,7 @@ lemma ls_noSplit_of_last {H : Graph} {I : List ℕ} {b₁ b₂ : ℕ} {D : List 
   have h2 := ofDigits_replicate_two D.length
   rw [← hlast] at h2
   rw [hE, ← hlen] at h1
-  omega
+  wr_omega
 
 lemma ls_ofDigits_replicate_zero (β : ℕ) : Nat.ofDigits 3 (List.replicate β 0) = 0 := by
   induction β with
@@ -154,7 +154,7 @@ theorem lsSearch_meets {w : ℕ} {p : Program} {f tryP odoP fillP : ℕ}
   sep_step from (D₀, 0)
   sep_step
   sep_step
-  set C := lsSearchStep H.n H.m I.length
+  wr_set C := lsSearchStep H.n H.m I.length
   -- Registers: [idxP, digP, beta, mA, mB, mV, o, b, e, n, b1, b2, h, x, go, found, t]
   sep_while (fun (q : List ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
     (⟨[idxP, digP, I.length, mAP, mBP, mVP, o, b, e, H.n, b₁, b₂, h, 0,
@@ -182,7 +182,7 @@ theorem lsSearch_meets {w : ℕ} {p : Program} {f tryP odoP fillP : ℕ}
       hlenD ▸ Nat.ofDigits_lt_base_pow_length (by norm_num) hdig
     have hleft : lsSearchLeft I.length D 1 = 3 ^ I.length - Nat.ofDigits 3 D := by
       simp [lsSearchLeft]
-    have hpos : 1 ≤ lsSearchLeft I.length D 1 := by rw [hleft]; omega
+    have hpos : 1 ≤ lsSearchLeft I.length D 1 := by rw [hleft]; wr_omega
     have hCdef : C = lsTryCost H.n H.m I.length + 30 * I.length + 80 := rfl
     have hkey : ((lsSearchLeft I.length D 1 : ℕ) : ℤ) * (C : ℤ) =
         ((lsSearchLeft I.length D 1 - 1 : ℕ) : ℤ) * C + C := by
@@ -195,7 +195,7 @@ theorem lsSearch_meets {w : ℕ} {p : Program} {f tryP odoP fillP : ℕ}
       sep_step
       sep_step
       all_goals first
-        | (simp only [h0, Nat.cast_zero, zero_mul]; omega)
+        | (simp only [h0, Nat.cast_zero, zero_mul]; wr_omega)
         | exact ⟨hlenD, hdig, length_lsMarkArr _ _ _ _, length_lsMarkArr _ _ _ _,
           length_lsMarkArr _ _ _ _, hL'len, fun h => absurd h (by norm_num),
           fun _ _ => ⟨rfl, rfl, rfl, hv1 ht1⟩, fun _ h => absurd rfl h⟩
@@ -210,16 +210,16 @@ theorem lsSearch_meets {w : ℕ} {p : Program} {f tryP odoP fillP : ℕ}
             (go = 0 ∧ D = List.replicate D.length 2) := by assumption
         rcases hr with ⟨rfl, hsucc⟩ | ⟨rfl, hlast⟩
         · have hleft' : lsSearchLeft I.length D' 1 = lsSearchLeft I.length D 1 - 1 := by
-            simp only [lsSearchLeft, ite_true]; omega
+            simp only [lsSearchLeft, ite_true]; wr_omega
           first
-            | (rw [hleft']; omega)
+            | (rw [hleft']; wr_omega)
             | exact ⟨hD'len.trans hlenD, hD'dig, length_lsMarkArr _ _ _ _,
                 length_lsMarkArr _ _ _ _, length_lsMarkArr _ _ _ _, hL'len,
                 fun _ => ⟨rfl, rfl, fun E hE hEd hEl =>
-                  ls_bad_upto hlenD hdig hrun hbad E hE hEd (by omega)⟩,
+                  ls_bad_upto hlenD hdig hrun hbad E hE hEd (by wr_omega)⟩,
                 fun h => absurd rfl h, fun h => absurd rfl h⟩
         · first
-            | (simp only [h0, Nat.cast_zero, zero_mul]; omega)
+            | (simp only [h0, Nat.cast_zero, zero_mul]; wr_omega)
             | exact ⟨hD'len.trans hlenD, hD'dig, length_lsMarkArr _ _ _ _,
                 length_lsMarkArr _ _ _ _, length_lsMarkArr _ _ _ _, hL'len,
                 fun h => absurd h (by norm_num), fun _ h => absurd h (by norm_num),
@@ -242,7 +242,7 @@ theorem lsSearch_meets {w : ℕ} {p : Program} {f tryP odoP fillP : ℕ}
     push_cast
     have hCC : (C : ℤ) = (lsSearchStep H.n H.m I.length : ℤ) := rfl
     rw [hCC, hD₀]
-    omega
+    wr_omega
   · exact ⟨by simp, by simp, hlA, hlB, hlV, by simp,
-      fun _ => ⟨rfl, rfl, fun E _ _ hE => absurd hE (by rw [ls_ofDigits_replicate_zero]; omega)⟩,
+      fun _ => ⟨rfl, rfl, fun E _ _ hE => absurd hE (by rw [ls_ofDigits_replicate_zero]; wr_omega)⟩,
       fun h => absurd rfl h, fun h => absurd rfl h⟩

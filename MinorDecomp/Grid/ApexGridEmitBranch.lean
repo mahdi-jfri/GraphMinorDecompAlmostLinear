@@ -71,7 +71,7 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
       agAppendStarPathCost (if child = n then [] else T₀.pathUp child attV).length) := by
   sep_enter ⟨T₀, n, attV, child, par, outBase, pref⟩ with hTsub hparL hparEq hcase hfit hnW houtW hw1
   sep_step -- if child == n
-  · have hch_n : child = n := by omega
+  · have hch_n : child = n := by wr_omega
     have hst : (if child = n then [] else T₀.pathUp child attV) = [] := by simp [hch_n]
     have hfin_out : pref ++ outBase.drop pref.length =
         (pref ++ (if child = n then [] else T₀.pathUp child attV)) ++
@@ -79,8 +79,8 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
       simp [hst]
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
-    unfold agAppendStarPathCost; omega
-  · have hch_ne : child ≠ n := by omega
+    unfold agAppendStarPathCost; wr_omega
+  · have hch_ne : child ≠ n := by wr_omega
     rcases hcase with rfl | ⟨hatt_mem, hch_mem, hanc⟩
     · exact (hch_ne rfl).elim
     have hst : (if child = n then [] else T₀.pathUp child attV) = T₀.pathUp child attV := by simp [hch_ne]
@@ -100,21 +100,21 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
       (fun st => if st.2.1 = 0 then (T₀.pathUp child st.1).length else 0)
       from (attV, 0, [])
       with ⟨wCur, done, em⟩
-    · have hdone0 : done = 0 := by omega
+    · have hdone0 : done = 0 := by wr_omega
       subst done
       obtain ⟨hw_mem, hanc_w, hem_eq⟩ := hinv.1 rfl
       have hlen_add : em.length + (T₀.pathUp child wCur).length = (T₀.pathUp child attV).length := by
         rw [← List.length_append, hem_eq]
       have hposP : 1 ≤ (T₀.pathUp child wCur).length :=
         List.length_pos_of_ne_nil (pathUp_props_full T₀ hw_mem hanc_w).1
-      have hfit_cur : (pref ++ em).length < outBase.length := by rw [List.length_append]; omega
+      have hfit_cur : (pref ++ em).length < outBase.length := by rw [List.length_append]; wr_omega
       have hout_len : ((pref ++ em) ++ outBase.drop (pref ++ em).length).length = outBase.length := by
-        rw [List.length_append, List.length_drop]; omega
+        rw [List.length_append, List.length_drop]; wr_omega
       sep_step -- mem[outAddr + pos] := cur
       sep_apply (congrArg (Assn.list outAddr) (ag_list_set_at_prefix_end (base := outBase) (pref := pref ++ em) (val := wCur) hfit_cur))
       sep_step -- pos := pos + 1
       sep_step -- if cur == child
-      · have hwc : wCur = child := by omega
+      · have hwc : wCur = child := by wr_omega
         have hsing : T₀.pathUp child wCur = [wCur] := by rw [hwc]; exact pathUp_eq_singleton T₀ child
         have hlen1 : (T₀.pathUp child wCur).length = 1 := by rw [hsing]; rfl
         have hem_done : em ++ [wCur] = T₀.pathUp child attV := by rw [← hsing]; exact hem_eq
@@ -122,14 +122,14 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
             (pref ++ (em ++ [wCur])) ++ outBase.drop (pref ++ (em ++ [wCur])).length := by
           simp [List.append_assoc, Nat.add_assoc]
         sep_apply (congrArg (Assn.list outAddr) hout_eq)
-        have hpos_eq : (pref ++ em).length + 1 = (pref ++ (em ++ [wCur])).length := by simp; omega
+        have hpos_eq : (pref ++ em).length + 1 = (pref ++ (em ++ [wCur])).length := by simp; wr_omega
         sep_run
-        exact ⟨fun h => by omega, fun _ => hem_done, Or.inr rfl⟩
-      · have hw_ne : wCur ≠ child := by omega
+        exact ⟨fun h => by wr_omega, fun _ => hem_done, Or.inr rfl⟩
+      · have hw_ne : wCur ≠ child := by wr_omega
         obtain ⟨_, hp_mem, hanc_p, hcons⟩ := pathUp_eq_cons T₀ hw_mem hanc_w hw_ne
         have hw_lt : wCur < n := Finset.mem_range.mp (hTsub hw_mem)
-        have hpar_get : par[wCur]'(by omega) = T₀.par wCur := by
-          rw [← hparEq wCur hw_mem, List.getD_eq_getElem _ _ (by omega)]
+        have hpar_get : par[wCur]'(by wr_omega) = T₀.par wCur := by
+          rw [← hparEq wCur hw_mem, List.getD_eq_getElem _ _ (by wr_omega)]
         have hlen_cons : (T₀.pathUp child wCur).length = (T₀.pathUp child (T₀.par wCur)).length + 1 := by
           rw [hcons, List.length_cons]
         have hem_next : (em ++ [wCur]) ++ T₀.pathUp child (T₀.par wCur) = T₀.pathUp child attV := by
@@ -138,11 +138,11 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
             (pref ++ (em ++ [wCur])) ++ outBase.drop (pref ++ (em ++ [wCur])).length := by
           simp [List.append_assoc, Nat.add_assoc]
         sep_apply (congrArg (Assn.list outAddr) hout_eq)
-        have hpos_eq : (pref ++ em).length + 1 = (pref ++ (em ++ [wCur])).length := by simp; omega
+        have hpos_eq : (pref ++ em).length + 1 = (pref ++ (em ++ [wCur])).length := by simp; wr_omega
         sep_run
-        · rw [hpar_get]; simp only [↓reduceIte]; omega
-        · rw [hpar_get]; simp only [↓reduceIte]; omega
-    · have hdone1 : done = 1 := by rcases hinv.2.2 with h0 | h1; omega; exact h1
+        · rw [hpar_get]; simp only [↓reduceIte]; wr_omega
+        · rw [hpar_get]; simp only [↓reduceIte]; wr_omega
+    · have hdone1 : done = 1 := by rcases hinv.2.2 with h0 | h1; wr_omega; exact h1
       have hem_fin : em = T₀.pathUp child attV := hinv.2.1 hdone1
       have hfin_out : (pref ++ em) ++ outBase.drop (pref ++ em).length =
           (pref ++ (if child = n then [] else T₀.pathUp child attV)) ++
@@ -152,7 +152,7 @@ theorem agAppendStarPath_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hpos_fin : (pref ++ em).length = pref.length + (if child = n then [] else T₀.pathUp child attV).length := by
         rw [hst, hem_fin, List.length_append]
       sep_step -- return pos
-    · unfold agAppendStarPathCost; rw [hst]; push_cast; omega
+    · unfold agAppendStarPathCost; rw [hst]; push_cast; wr_omega
 
 /-! ### Procedure 2.6: `agEmitOneBranch` (straight-line composition, zero nested branches!) -/
 
@@ -269,7 +269,7 @@ private lemma ag_set_lenSlot {base pref vs : List ℕ} {val : ℕ} :
   rw [h1, List.set_append]
   simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, encList, List.length_cons,
     List.append_assoc, List.cons_append]
-  have heq : pref.length + 1 + vs.length = pref.length + (vs.length + 1) := by omega
+  have heq : pref.length + 1 + vs.length = pref.length + (vs.length + 1) := by wr_omega
   rw [heq]
 
 set_option maxHeartbeats 800000 in
@@ -304,26 +304,26 @@ theorem agEmitOneBranch_meets {w : ℕ} {prog : Program} {f hSegP stemP uturnP s
   sep_enter ⟨ctx, i, j, outBase, pref⟩ with hctx hi hj hfit houtW
   obtain ⟨htr, hR, hTsub, hparL, hparEq, hattL, hslL, hscL, hsiL, hslotSpec, hfitW, hw1⟩ := hctx
   have ⟨hp1, hpc1, hc12, hc2p, hsrL, _, _⟩ := hR
-  set kPos := agPos ctx.p i j
+  wr_set kPos := agPos ctx.p i j
   have hkPos_lt : kPos < ctx.p := agPos_lt hj
-  set sl := i * ctx.p + kPos
+  wr_set sl := i * ctx.p + kPos
   have hsl_lt : sl < ctx.p * ctx.p := agSlot_lt hi hj
-  set a := ctx.selRows.getD sl 0
+  wr_set a := ctx.selRows.getD sl 0
   have ha_lt : a < ctx.q := validMarkedRows_getD_lt hR hsl_lt
   have hslot_w : ctx.p * ctx.p ≤ ctx.p ^ 4 := by
     have : ctx.p ^ 4 = (ctx.p * ctx.p) * (ctx.p * ctx.p) := by ring
-    rw [this]; exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (by omega) (by omega))
+    rw [this]; exact Nat.le_mul_of_pos_right _ (Nat.mul_pos (by wr_omega) (by wr_omega))
   let cellF : ℕ × ℕ → List ℕ := fun rc => ctx.M.branch.getD (agOrientCell ctx.q ctx.tr rc.1 rc.2) []
-  set coreC := agHorizSegCoords a ctx.c1 (ctx.c2 + 1 - ctx.c1) 0
-  set stemC := agStemCoords ctx.p ctx.c1 ctx.selRows i j
-  set utC := agUTurnCoords ctx.p ctx.c1 ctx.c2 ctx.selRows i j
+  wr_set coreC := agHorizSegCoords a ctx.c1 (ctx.c2 + 1 - ctx.c1) 0
+  wr_set stemC := agStemCoords ctx.p ctx.c1 ctx.selRows i j
+  wr_set utC := agUTurnCoords ctx.p ctx.c1 ctx.c2 ctx.selRows i j
   have hcoords_eq : explicitBranchCoords ctx.p ctx.c1 ctx.c2 ctx.selRows i j = coreC ++ stemC ++ utC :=
     explicitBranchCoords_split ctx.p ctx.c1 ctx.c2 ctx.selRows i j
-  set sidx0 := ctx.selIdx.getD sl 0
-  set lf0 := ctx.sLeaf.getD sidx0 0
-  set ch0 := ctx.sChild.getD sidx0 0
-  set attV0 := ctx.attArr.getD lf0 0
-  set starV := if ch0 = ctx.n then [] else ctx.T₀.pathUp ch0 attV0
+  wr_set sidx0 := ctx.selIdx.getD sl 0
+  wr_set lf0 := ctx.sLeaf.getD sidx0 0
+  wr_set ch0 := ctx.sChild.getD sidx0 0
+  wr_set attV0 := ctx.attArr.getD lf0 0
+  wr_set starV := if ch0 = ctx.n then [] else ctx.T₀.pathUp ch0 attV0
   have hbr_eq : agEmitBranchVerts ctx i j =
       (coreC.flatMap cellF ++ stemC.flatMap cellF ++ utC.flatMap cellF) ++ starV := by
     unfold agEmitBranchVerts; rw [hcoords_eq]
@@ -335,33 +335,33 @@ theorem agEmitOneBranch_meets {w : ℕ} {prog : Program} {f hSegP stemP uturnP s
       (coreC.flatMap cellF).length + (stemC.flatMap cellF).length + (utC.flatMap cellF).length + starV.length ≤
       outBase.length := by
     rw [hbr_eq, encList, List.length_cons] at hfit
-    simp only [List.length_append] at hfit; omega
+    simp only [List.length_append] at hfit; wr_omega
   have hout_placeholder : pref ++ outBase.drop pref.length =
       (pref ++ [outBase.getD pref.length 0]) ++ outBase.drop (pref ++ [outBase.getD pref.length 0]).length := by
-    have hlt : pref.length < outBase.length := by omega
+    have hlt : pref.length < outBase.length := by wr_omega
     rw [List.length_append, List.length_singleton, List.drop_eq_getElem_cons hlt,
       List.getD_eq_getElem _ _ hlt, List.append_assoc, List.singleton_append]
-  set pref0 := pref ++ [outBase.getD pref.length 0]
+  wr_set pref0 := pref ++ [outBase.getD pref.length 0]
   have hpref0_len : pref0.length = pref.length + 1 := by simp [pref0]
   have hs_spec := hslotSpec sl hsl_lt
   have hsidx0_lt : sidx0 < ctx.p ^ 4 := hs_spec.1
   have hlf0_lt : lf0 < ctx.numY := hs_spec.2.1
   have hch0_spec : ch0 = ctx.n ∨ (attV0 ∈ ctx.T₀.nodes ∧ ch0 ∈ ctx.T₀.nodes ∧ ctx.T₀.isAnc ch0 attV0) := hs_spec.2.2
-  have ha_get : ctx.selRows[sl]'(by omega) = a := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hsi_get : ctx.selIdx[sl]'(by omega) = sidx0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hlf_get : ctx.sLeaf[sidx0]'(by omega) = lf0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hch_get : ctx.sChild[sidx0]'(by omega) = ch0 := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hatt_get : ctx.attArr[lf0]'(by omega) = attV0 := (List.getD_eq_getElem _ _ (by omega)).symm
+  have ha_get : ctx.selRows[sl]'(by wr_omega) = a := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hsi_get : ctx.selIdx[sl]'(by wr_omega) = sidx0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hlf_get : ctx.sLeaf[sidx0]'(by wr_omega) = lf0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hch_get : ctx.sChild[sidx0]'(by wr_omega) = ch0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hatt_get : ctx.attArr[lf0]'(by wr_omega) = attV0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have hmul_le : i * ctx.p ≤ sl := Nat.le_add_right _ _
   have hcore_col : ∀ t < ctx.c2 + 1 - ctx.c1, (if (0 : ℕ) = 0 then ctx.c1 + t else ctx.c1 - t) < ctx.q :=
-    fun t ht => by simp; omega
-  have hcore_fit : pref0.length + (coreC.flatMap cellF).length ≤ outBase.length := by omega
+    fun t ht => by simp; wr_omega
+  have hcore_fit : pref0.length + (coreC.flatMap cellF).length ≤ outBase.length := by wr_omega
   have hstem_fit : (pref0 ++ coreC.flatMap cellF).length + (stemC.flatMap cellF).length ≤ outBase.length := by
-    rw [List.length_append]; omega
+    rw [List.length_append]; wr_omega
   have hut_fit : (pref0 ++ coreC.flatMap cellF ++ stemC.flatMap cellF).length + (utC.flatMap cellF).length ≤ outBase.length := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   have hstar_fit : (pref0 ++ coreC.flatMap cellF ++ stemC.flatMap cellF ++ utC.flatMap cellF).length + starV.length ≤ outBase.length := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   sep_apply (congrArg (Assn.list outAddr) hout_placeholder)
   sep_step; sep_step; sep_step; sep_step -- lenSlot, pos := pos + 1, sl, a
   have hsl_v : sl_1 = sl := hsl_1
@@ -416,12 +416,12 @@ theorem agEmitOneBranch_meets {w : ℕ} {prog : Program} {f hSegP stemP uturnP s
   sep_apply (congrArg (Assn.list outAddr) hout_pre)
   have hout_arr_len : ((pref ++ [outBase.getD pref.length 0] ++ agEmitBranchVerts ctx i j) ++
       outBase.drop (pref.length + 1 + (agEmitBranchVerts ctx i j).length)).length = outBase.length := by
-    simp only [List.length_append, List.length_singleton, List.length_drop]; omega
+    simp only [List.length_append, List.length_singleton, List.length_drop]; wr_omega
   sep_step -- mem[outAddr + lenSlot] := pos - (lenSlot + 1)
   have hsub_len : pos_4 - (pref.length + 1) = (agEmitBranchVerts ctx i j).length := by
     rw [hpos_4]
     simp only [pref0, List.length_append, List.length_cons, List.length_nil, hbr_len,
-      coreC, stemC, utC, starV, cellF]; omega
+      coreC, stemC, utC, starV, cellF]; wr_omega
   have hout_post : ((pref ++ [outBase.getD pref.length 0] ++ agEmitBranchVerts ctx i j) ++
       outBase.drop (pref.length + 1 + (agEmitBranchVerts ctx i j).length)).set pref.length
         (pos_4 - (pref.length + 1)) =
@@ -433,10 +433,10 @@ theorem agEmitOneBranch_meets {w : ℕ} {prog : Program} {f hSegP stemP uturnP s
   · unfold agEmitOneBranchCost agEmitHorizSegCost agEmitStemCost agEmitUTurnCost agAppendStarPathCost
     rw [hbr_len, hcoords_eq]
     simp only [coreC, stemC, utC, starV, cellF, agHorizSegCoords, List.length_append, List.length_map, List.length_range]
-    push_cast; omega
+    push_cast; wr_omega
   · rw [hpos_4]
     simp only [pref0, encList, List.length_cons, List.length_append, List.length_nil, hbr_len,
-      coreC, stemC, utC, starV, cellF]; omega
+      coreC, stemC, utC, starV, cellF]; wr_omega
 
 
 end

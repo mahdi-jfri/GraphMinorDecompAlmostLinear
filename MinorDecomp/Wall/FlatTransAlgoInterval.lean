@@ -63,12 +63,12 @@ theorem flatContactInterval_meets {w : ℕ} {p : Program} {f searchP : ℕ}
     intro j hjlo hjfirst
     have hb := hmark_le j (lt_of_lt_of_le hjfirst hfn)
     have hn := hbefore j hjlo hjfirst
-    omega
+    wr_omega
   have hone : ∀ j, first ≤ j → j < past → marks.getD (verts.getD j 0) 0 = 1 := by
     intro j hjfirst hjpast
     have hb := hmark_le j (lt_of_lt_of_le hjpast hpn)
     have hn := hinside j hjfirst hjpast
-    omega
+    wr_omega
   sep_apply (Assn.block_succ out 1)
   sep_apply (Assn.block_succ (out + 1) 0)
   simp only [Assn.block_zero]
@@ -90,23 +90,23 @@ theorem flatContactInterval_unique {verts marks : List ℕ} {lo first past a b :
   have hfa : first = a := by
     apply Nat.le_antisymm
     · by_contra hn
-      have hz := hscan_before a hlo (by omega)
+      have hz := hscan_before a hlo (by wr_omega)
       have ho := hcontact a le_rfl hab
-      omega
+      wr_omega
     · by_contra hn
-      have hz := hbefore first hfirst_lo (by omega)
-      have ho := hscan_first (by omega)
-      omega
+      have hz := hbefore first hfirst_lo (by wr_omega)
+      have ho := hscan_first (by wr_omega)
+      wr_omega
   refine ⟨hfa, ?_⟩
   apply Nat.le_antisymm
   · by_contra hn
-    have hz := hgap (by omega)
-    have ho := hscan_contact b (by omega) (by omega)
-    omega
+    have hz := hgap (by wr_omega)
+    have ho := hscan_contact b (by wr_omega) (by wr_omega)
+    wr_omega
   · by_contra hn
-    have hz := hscan_gap (by omega)
-    have ho := hcontact past (by omega) (by omega)
-    omega
+    have hz := hscan_gap (by wr_omega)
+    have ho := hcontact past (by wr_omega) (by wr_omega)
+    wr_omega
 
 end
 

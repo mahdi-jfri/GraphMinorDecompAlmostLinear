@@ -116,21 +116,21 @@ theorem l108Split_meets {w : ℕ} {prog : Program} {f aP bcP : ℕ} {D : ℕ →
     subst hP hN; simp only [l108TSplit, l108SplitK, l108SplitP, Society.size, Graph.size]; ring
   generalize hT : l108TSplit c (p, B, x) (I.S.size + (encodeBankedCylinder I.cyl).length) = T
     at hfit ⊢
-  have hQe : I.Q.encode.length ≤ 5 * N := by have := I.Q_encode_le; omega
+  have hQe : I.Q.encode.length ≤ 5 * N := by have := I.Q_encode_le; wr_omega
   have htP : lemma108M D p B * x ≤ P := by
-    have := Nat.mul_le_mul_right x hMx; omega
+    have := Nat.mul_le_mul_right x hMx; wr_omega
   have huP : lemma108M D p B * x / 32 ≤ P := le_trans (Nat.div_le_self _ _) htP
   have hrP : max (D p) p * x ≤ P := by
-    have : max (D p) p ≤ lemma108M D p B := by unfold lemma108M; omega
-    have := Nat.mul_le_mul_right x this; omega
-  have hxP : x ≤ P := by have := Nat.le_mul_self x; omega
-  have hcP : c (p, x) ≤ P := by omega
-  have hBP : 2 * B ≤ P := by omega
-  have hP1 : 1 ≤ P := by omega
-  have hN1 : 1 ≤ N := by omega
-  have hnN : I.S.graph.n ≤ N := by omega
-  have hmN : I.S.graph.m ≤ N := by omega
-  have hS0 : (encodeBankedCylinder I.cyl).length ≤ N := by omega
+    have : max (D p) p ≤ lemma108M D p B := by unfold lemma108M; wr_omega
+    have := Nat.mul_le_mul_right x this; wr_omega
+  have hxP : x ≤ P := by have := Nat.le_mul_self x; wr_omega
+  have hcP : c (p, x) ≤ P := by wr_omega
+  have hBP : 2 * B ≤ P := by wr_omega
+  have hP1 : 1 ≤ P := by wr_omega
+  have hN1 : 1 ≤ N := by wr_omega
+  have hnN : I.S.graph.n ≤ N := by wr_omega
+  have hmN : I.S.graph.m ≤ N := by wr_omega
+  have hS0 : (encodeBankedCylinder I.cyl).length ≤ N := by wr_omega
   obtain ⟨hc1, hc2, hc3⟩ := l108_chain (N := N) hP1
   have hc0 : P ≤ P * N := Nat.le_mul_of_pos_right _ hN1
   have hNA := l108_needA_le hS0 hQe huP hrP htP hcP hP1 hN1
@@ -139,9 +139,9 @@ theorem l108Split_meets {w : ℕ} {prog : Program} {f aP bcP : ℕ} {D : ℕ →
   have hNAe : (⟨p, B, x, I, T + rem - 6⟩ : L108SplitAArg D).need c ≤ 140 * (P * (P * N)) := hNA
   have hCAe : (⟨p, B, x, I, T + rem - 6⟩ : L108SplitAArg D).cost c ≤ 12000 * (P * (P * N)) :=
     hCA
-  have hTge : 1000000 * (P * (P * (P * N))) ≤ T := by omega
+  have hTge : 1000000 * (P * (P * (P * N))) ≤ T := by wr_omega
   clear hNA hCA hTv hTe hP hN huP
-  sep_apply (l108_free_take (v := hp) 6 (n := T + rem) (by omega))
+  sep_apply (l108_free_take (v := hp) 6 (n := T + rem) (by wr_omega))
   sep_step from (⟨p, B, x, I, T + rem - 6⟩ : L108SplitAArg D)
   generalize hNAv : (⟨p, B, x, I, T + rem - 6⟩ : L108SplitAArg D).need c = NA at hNAe h_3 ⊢
   generalize hCAv : (⟨p, B, x, I, T + rem - 6⟩ : L108SplitAArg D).cost c = CA at hCAe ⊢
@@ -152,8 +152,8 @@ theorem l108Split_meets {w : ℕ} {prog : Program} {f aP bcP : ℕ} {D : ℕ →
         (max (D p) p * x) (lemma108M D p B * x) := pc.room_le
     have h3 := l108_roomB_le hS0 hQe hrP htP hP1 hN1
     rw [pc.in107Idx_words] at h1
-    omega
-  have hW : (BandSphereData.words d).length ≤ 140 * (P * (P * N)) := by omega
+    wr_omega
+  have hW : (BandSphereData.words d).length ≤ 140 * (P * (P * N)) := by wr_omega
   generalize hRA : T + rem - 6 - NA = RA
   have hbd : (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).Bounds c :=
     ⟨hcP, hBP, hxP, htP, hP1, hnN, hmN, hS0, hN1, hE, hW⟩
@@ -161,8 +161,8 @@ theorem l108Split_meets {w : ℕ} {prog : Program} {f aP bcP : ℕ} {D : ℕ →
       2000 * (P * (P * (P * N))) := rfl
   have hcost : (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).cost =
       500000 * (P * (P * (P * N))) := rfl
-  have hNR : (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).need ≤ RA := by omega
-  have hvw : vA + RA < 2 ^ w := by omega
+  have hNR : (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).need ≤ RA := by wr_omega
+  have hvw : vA + RA < 2 ^ w := by wr_omega
   have hhit := I.hit_matching
   have ht2 : 2 ≤ lemma108M D p B * x := I.l108_two_le_t
   have hx1 : 1 ≤ x := I.x_pos
@@ -171,12 +171,12 @@ theorem l108Split_meets {w : ℕ} {prog : Program} {f aP bcP : ℕ} {D : ℕ →
     with hLv hvv hr1 hr2 hg
   clear hNR hbd
   have hvT : v ≤ hp + l108TSplit c (p, B, x) (I.S.size + (encodeBankedCylinder I.cyl).length) := by
-    rw [hT]; omega
-  have hft : rem ≤ RA - (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).need := by omega
+    rw [hT]; wr_omega
+  have hft : rem ≤ RA - (⟨p, B, x, I, pc, d, RA, P, N⟩ : L108SplitBCArg D).need := by wr_omega
   refine SE.ret (v := v) (EvalsTo.reg _) rfl rfl ?_
   sep_exists stPtr, txPtr, hp, st1Enc, st2Enc, glueEnc, ht2, hx1, I.π, out
   have hsz : (Expr.reg 10).size ≤ 2 := by simp [Expr.size]
-  exact l108_credit_free_le (by omega) hft
+  exact l108_credit_free_le (by wr_omega) hft
 
 end
 

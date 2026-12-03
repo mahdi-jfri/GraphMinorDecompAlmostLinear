@@ -62,7 +62,7 @@ theorem l107ChildCylCoreMod3_meets {w : ℕ} {p : Program} {idx : String → ℕ
       l107ChildCylStage3Cost s.n (encodeCylinder s.T s.hR s.arcChoice s.hN s.P).length
         (s.d.sph s.o).words.length) := by
   by_cases hw2 : 2 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     have hCopy := l107ChildCylCoreMod1_copySlice_meets (w := w) h1
     have hMark := l107ChildCylCoreMod1_markCycleFlags_meets hw2 h1
     have hScan := l107ChildCylCoreMod1_traceSideScan_meets hw1 h1

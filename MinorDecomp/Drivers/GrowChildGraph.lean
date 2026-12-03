@@ -70,7 +70,7 @@ theorem writeGrowChildGraph_meets {w : ℕ} {p : Program} {f idsP graphP : ℕ}
   have hb : ∀ u ∈ N c, u < lid.length := fun u hu => hlid.symm ▸ ((hN u).mp hu).1
   have hv : ∀ u ∈ V c, u < lid.length :=
     fun _ hu => hlid.symm ▸ ((mem_pieceVerts_iff L J.n count hc).mp hu).1
-  have hw' : 1 < 2 ^ w := by omega
+  have hw' : 1 < 2 ^ w := by wr_omega
   have hvalid := hJ.1
   have he := growChild_bucketEdgeEndpoints hJ hcomp hc
   obtain ⟨hn, hindex⟩ := growChild_bucketLocalIds hcomp hc hlid
@@ -119,11 +119,11 @@ def writeBucketChildGraphSpec (w : ℕ) :
     Assn.list out (bucketPieceGraph J L N count c).encode
 
 theorem grow_offsets_getElem_start (numC : ℕ) (F : ℕ → List ℕ) {c : ℕ} (hc : c < numC) :
-    (offsets numC F)[c]'(by rw [length_offsets]; omega) = start F c ∧
-    (offsets numC F)[c + 1]'(by rw [length_offsets]; omega) = start F c + (F c).length := by
-  have h1 : (offsets numC F)[c]'(by rw [length_offsets]; omega) = start F c := by
+    (offsets numC F)[c]'(by rw [length_offsets]; wr_omega) = start F c ∧
+    (offsets numC F)[c + 1]'(by rw [length_offsets]; wr_omega) = start F c + (F c).length := by
+  have h1 : (offsets numC F)[c]'(by rw [length_offsets]; wr_omega) = start F c := by
     simp [offsets, List.getElem_map, List.getElem_range]
-  have h2 : (offsets numC F)[c + 1]'(by rw [length_offsets]; omega) = start F (c + 1) := by
+  have h2 : (offsets numC F)[c + 1]'(by rw [length_offsets]; wr_omega) = start F (c + 1) := by
     simp [offsets, List.getElem_map, List.getElem_range]
   rw [start_succ] at h2
   exact ⟨h1, h2⟩
@@ -138,7 +138,7 @@ theorem writeBucketChildGraph_meets {w : ℕ} {p : Program} {f graphP : ℕ}
   sep_enter ⟨J, P, L, N, count, c, lid⟩ with hJ hcomp hc hlid hsize hout hw
   let V := pieceVerts L J.n count
   let E := adjOf (edgePairs J L count)
-  have hc' : c < count + 1 := by omega
+  have hc' : c < count + 1 := by wr_omega
   have hnlen := length_offsets count N
   have hvlen := length_offsets (count + 1) V
   have helen := length_offsets (count + 1) E

@@ -125,16 +125,16 @@ private lemma lpCP_graph_enc_len (G : Graph) : G.encode.length = 2 + 2 * G.edges
   have hflat : ∀ es : List (ℕ × ℕ), (es.flatMap fun e => [e.1, e.2]).length = 2 * es.length := by
     intro es; induction es with
     | nil => simp
-    | cons _ _ ih => simp [ih]; omega
-  simp [Graph.encode, encPairs, hflat]; omega
+    | cons _ _ ih => simp [ih]; wr_omega
+  simp [Graph.encode, encPairs, hflat]; wr_omega
 
 private lemma lpCP_bank_lens (Ω : List ℕ) (x0 xL yF yL : ℕ) :
     (cropBanksDet Ω x0 xL yF yL).1.length ≤ Ω.length ∧
     (cropBanksDet Ω x0 xL yF yL).2.length ≤ Ω.length := by
   unfold cropBanksDet
   refine ⟨?_, ?_⟩
-  · simp only [List.length_take, List.length_rotate]; omega
-  · simp only [List.length_take, List.length_drop, List.length_rotate]; omega
+  · simp only [List.length_take, List.length_rotate]; wr_omega
+  · simp only [List.length_take, List.length_drop, List.length_rotate]; wr_omega
 
 private lemma lpCP_cr_facts (I : Lemma107PlanarInput) (hpre : I.Pre lemma107PlanarD)
     (rf : PlanarCropRunFacts I) (hg : I.c + Wall.lemma106L I.p + 1 < I.s) :
@@ -265,7 +265,7 @@ private lemma lpCP_orient_mask_split (I : Lemma107PlanarInput) (ptO : LpCropOrie
       Assn.list ptO.pOmG cr.Ω_g *
       lpCP_orientMaskRest I ptO := by
   dsimp only [lpCropOrientTabs, lpCP_orientMaskRest]
-  set cr := planarCropDet I; clear_value cr; ac_rfl
+  wr_set cr := planarCropDet I; clear_value cr; ac_rfl
 
 private noncomputable def lpCP_setupMainRest (I : Lemma107PlanarInput) (ptS : LpCropSetupPtrs)
     (hg : I.c + Wall.lemma106L I.p + 1 < I.s) (hr0 : I.c + 1 < I.s) : Assn :=
@@ -331,7 +331,7 @@ private lemma lpCP_orient_main_split (I : Lemma107PlanarInput) (ptO : LpCropOrie
       Assn.list ptO.pOmG cr.Ω_g *
       lpCP_orientMainRest I ptO hg hr0 := by
   dsimp only [lpCropOrientTabs, lpCP_orientMainRest]
-  set cr := planarCropDet I; clear_value cr; ac_rfl
+  wr_set cr := planarCropDet I; clear_value cr; ac_rfl
 
 private lemma lpCP_main_rearr
     (t0 t1 t2 lb tk otn g s kv ke vi ei xg yg mc q : Assn) :
@@ -364,8 +364,8 @@ private lemma lpCP_fits_helper
     c4 + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2 + xL < W ∧
     c4 + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2 + yL < W ∧
     c4 + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4 + mC < W := by
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-! ## 2. Procedure `lpCropPre` (4 Calls: `lpCropSetup`, `lpCropOrient`, `lpCropMasks`, `lpCropMain`) -/
 
@@ -462,24 +462,24 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
   dsimp only [lpCropPreCost, lpCropSetupCost, lpCropOrientCost, lpCropMasksCost, lpCropMainCost]
   have hb := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length; set F := I.T.map.F; set nG := I.S.graph.n; set mG := I.S.graph.m
+  wr_set E := I.enc.length; wr_set F := I.T.map.F; wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m
   have hF_le : F ≤ E := hb.hF; have hn_le : nG ≤ E := hb.hn; have hm_le : mG ≤ E := hb.hm
   have hE10 : 10 ≤ E := hb.hE_pos
-  have hw2 : 2 < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; omega
-  have hhp4 : hp_1 + 4 < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; omega
+  have hw2 : 2 < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; wr_omega
+  have hhp4 : hp_1 + 4 < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; wr_omega
   -- Split `hp_1` into 4-word header and arena for Call 1 (`lpCropSetup`)
-  set rem1 := lpCropPreSpace E - 4 - lpCropSetupSpace E + rem
+  wr_set rem1 := lpCropPreSpace E - 4 - lpCropSetupSpace E + rem
   sep_apply (show Assn.free hp_1 (lpCropPreSpace E + rem) =
       Assn.list hp_1 [0, 0, 0, 0] * Assn.free (hp_1 + 4) (lpCropSetupSpace E + rem1) by
     have h4 : Assn.list hp_1 [0, 0, 0, 0] = Assn.free hp_1 4 := rfl
     rw [h4, show lpCropPreSpace E + rem = 4 + (lpCropSetupSpace E + rem1) by
-      dsimp [rem1, lpCropPreSpace, lpCropSetupSpace]; omega]
+      dsimp [rem1, lpCropPreSpace, lpCropSetupSpace]; wr_omega]
     exact Assn.free_add' hp_1 4 _)
   -- Call 1: `lpCropSetup`
-  set pSD := hp_1 + 4
+  wr_set pSD := hp_1 + 4
   sep_step
   have hpSD_fit : pSD + lpCropSetupSpace E + rem1 < 2 ^ w := by
-    dsimp [pSD, rem1, lpCropPreSpace, lpCropSetupSpace] at hhpFit ⊢; omega
+    dsimp [pSD, rem1, lpCropPreSpace, lpCropSetupSpace] at hhpFit ⊢; wr_omega
   sep_step from (⟨I, rem1⟩ : Lemma107PlanarInput × ℕ)
   have h1_blk : lpCropSetupTabs I pt hg hr0 * Q ≤ Assn.block pSD (cur - pSD) := by assumption
   have hpSD_eq : pt.pSD = pSD := by assumption
@@ -487,24 +487,24 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
   have hcur1_hi : cur ≤ pSD + lpCropSetupSpace E := by assumption
   have hptS_fits : pt.Fits I hg hr0 w := by assumption
   -- Pure facts about `cr` and cycle `g`
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, hg⟩)
     (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, hg⟩) with hFg_def
-  set lG := Fg.length
+  wr_set lG := Fg.length
   have hlG_le : lG ≤ E := le_trans rf.hrawG_len hb.hF
-  have h2l : 2 * lG < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; omega
+  have h2l : 2 * lG < 2 ^ w := by dsimp [lpCropPreSpace] at hhpFit; wr_omega
   obtain ⟨hcr_Ω, hcr_MoutF, hcr_kV, hcr_kE, hcr_SgE, hcr_SgS, hcr_Xsub, hcr_Ysub, hcr_mCI0⟩ :=
     lpCP_cr_facts I hpre rf hg
   -- Call 2: `lpCropOrient`
-  set pOD := cur
+  wr_set pOD := cur
   sep_step
-  set rem2 := hp_1 + lpCropPreSpace E - cur - lpCropOrientSpace E + rem
+  wr_set rem2 := hp_1 + lpCropPreSpace E - cur - lpCropOrientSpace E + rem
   have hfree2_eq : pSD + lpCropSetupSpace E - cur + rem1 = lpCropOrientSpace E + rem2 := by
     dsimp [pSD, rem1, rem2, lpCropPreSpace, lpCropSetupSpace, lpCropOrientSpace] at hcur1_lo hcur1_hi ⊢
-    omega
+    wr_omega
   rw [hfree2_eq]
   have hpOD_fit : pOD + lpCropOrientSpace E + rem2 < 2 ^ w := by
     dsimp [pOD, pSD, rem2, lpCropPreSpace, lpCropSetupSpace, lpCropOrientSpace] at hhpFit hcur1_lo hcur1_hi ⊢
-    omega
+    wr_omega
   sep_step from (⟨⟨I, hg, hr0, pt⟩, rem2⟩ : LpCropPeelSideInput × ℕ)
   have h2_blk : lpCropOrientTabs I pt_1 hg hr0 * Q_1 ≤ Assn.block pOD (cur_1 - pOD) := by assumption
   have hpOD_eq : pt_1.pOD = pOD := by assumption
@@ -512,31 +512,31 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
   have hcur2_hi : cur_1 ≤ pOD + lpCropOrientSpace E := by assumption
   have hptO_fits : pt_1.Fits I hg hr0 w := by assumption
   -- Split remaining free space for Calls 3 & 4
-  set pMD := cur_1
+  wr_set pMD := cur_1
   sep_step
-  set sz3 := lpCropMasksSpace I
-  have hsz3_le : sz3 ≤ 3 * E + 3 := by dsimp [sz3, lpCropMasksSpace]; omega
-  set pVM := pMD + 3; set pEM := pMD + 3 + nG; set pMC := pMD + 3 + nG + mG
-  set pCD0 := pMD + sz3
-  set sz4 := lpCropMainSpace ⟨I, hg, hr0, pt, pt_1, pVM, pEM, pMC⟩
+  wr_set sz3 := lpCropMasksSpace I
+  have hsz3_le : sz3 ≤ 3 * E + 3 := by dsimp [sz3, lpCropMasksSpace]; wr_omega
+  wr_set pVM := pMD + 3; wr_set pEM := pMD + 3 + nG; wr_set pMC := pMD + 3 + nG + mG
+  wr_set pCD0 := pMD + sz3
+  wr_set sz4 := lpCropMainSpace ⟨I, hg, hr0, pt, pt_1, pVM, pEM, pMC⟩
   have hsz4_le : sz4 ≤ 22 * E + 8 := by
     dsimp [sz4, lpCropMainSpace, lpCropCallMainSpace]
-    change 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 + (planarCropDet I).M_out.F ≤ 22 * E + 8; omega
-  set curEnd := pCD0 + 27 + sz4
+    change 9 * F + 5 * lG + 3 * nG + 4 * mG + 8 + (planarCropDet I).M_out.F ≤ 22 * E + 8; wr_omega
+  wr_set curEnd := pCD0 + 27 + sz4
   have hcurEnd_le : curEnd ≤ hp_1 + lpCropPreSpace E := by
     dsimp [curEnd, pCD0, pMD, pOD, pSD, lpCropPreSpace, lpCropSetupSpace, lpCropOrientSpace] at hcur1_lo hcur1_hi hcur2_lo hcur2_hi ⊢
-    omega
+    wr_omega
   have hrem_tot : pOD + lpCropOrientSpace E - cur_1 + rem2 =
       sz3 + 27 + sz4 + (hp_1 + lpCropPreSpace E - curEnd + rem) := by
     dsimp [rem2, curEnd, pCD0, pMD, pOD, pSD, lpCropPreSpace, lpCropSetupSpace, lpCropOrientSpace] at hcur1_lo hcur1_hi hcur2_lo hcur2_hi hcurEnd_le ⊢
-    omega
+    wr_omega
   sep_apply (show Assn.free pMD (pOD + lpCropOrientSpace E - cur_1 + rem2) =
       Assn.free pMD sz3 * Assn.free pCD0 27 * Assn.free (pCD0 + 27) sz4 *
       Assn.free curEnd (hp_1 + lpCropPreSpace E - curEnd + rem) by
-    rw [hrem_tot]; symm; repeat rw [lpCS_fstep (by omega)])
+    rw [hrem_tot]; symm; repeat rw [lpCS_fstep (by wr_omega)])
   have ⟨hsdF, ht0F, ht1F, ht2F, hlbF, hlnF, _, _, hvfF, hvoF, hefF, heoF, hshF, _, _⟩ := hptS_fits
   have ⟨hodF, honCgF, hsdGF, honCr0F, hsdR0F, homR0F, hgamF, homGF, _, _, _, _, _⟩ := hptO_fits
-  have hpMD_fit : pMD + sz3 < 2 ^ w := by dsimp [curEnd, pCD0] at hcurEnd_le; omega
+  have hpMD_fit : pMD + sz3 < 2 ^ w := by dsimp [curEnd, pCD0] at hcurEnd_le; wr_omega
   -- Call 3: `lpCropMasks`
   sep_apply (lpCP_setup_mask_split I pt hg hr0)
   sep_apply (lpCP_orient_mask_split I pt_1 hg hr0)
@@ -545,18 +545,18 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
       Assn.list pMD [pVM, pEM, pMC] * Assn.list pVM (planarCropDet I).vMask_g *
       Assn.list pEM (planarCropDet I).eMask_g * Assn.list pMC (planarCropDet I).mCI0Old ≤
       Assn.block pMD sz3 := by assumption
-  have hc3_eq : cur_2 = pCD0 := by omega
+  have hc3_eq : cur_2 = pCD0 := by wr_omega
   subst hc3_eq
   sep_apply (lpCP_setup_mask_split I pt hg hr0).symm
   sep_apply (lpCP_orient_mask_split I pt_1 hg hr0).symm
   -- Call 4: `lpCropMain`
   sep_step; sep_step
-  have hpMD3_fit : pMD + 3 < 2 ^ w := by dsimp [sz3, lpCropMasksSpace] at hpMD_fit; omega
-  have hpVM_fit : pVM + nG < 2 ^ w := by dsimp [pVM, sz3, lpCropMasksSpace] at hpMD_fit ⊢; omega
-  have hpEM_fit : pEM + mG < 2 ^ w := by dsimp [pEM, sz3, lpCropMasksSpace] at hpMD_fit ⊢; omega
-  have hpMC_fit : pMC + nG < 2 ^ w := by dsimp [pMC, sz3, lpCropMasksSpace] at hpMD_fit ⊢; omega
-  have hpCD27_fit : pCD0 + 27 < 2 ^ w := by dsimp [curEnd] at hcurEnd_le; omega
-  have hpCur4_fit : pCD0 + 27 + sz4 < 2 ^ w := by dsimp [curEnd] at hcurEnd_le; omega
+  have hpMD3_fit : pMD + 3 < 2 ^ w := by dsimp [sz3, lpCropMasksSpace] at hpMD_fit; wr_omega
+  have hpVM_fit : pVM + nG < 2 ^ w := by dsimp [pVM, sz3, lpCropMasksSpace] at hpMD_fit ⊢; wr_omega
+  have hpEM_fit : pEM + mG < 2 ^ w := by dsimp [pEM, sz3, lpCropMasksSpace] at hpMD_fit ⊢; wr_omega
+  have hpMC_fit : pMC + nG < 2 ^ w := by dsimp [pMC, sz3, lpCropMasksSpace] at hpMD_fit ⊢; wr_omega
+  have hpCD27_fit : pCD0 + 27 < 2 ^ w := by dsimp [curEnd] at hcurEnd_le; wr_omega
+  have hpCur4_fit : pCD0 + 27 + sz4 < 2 ^ w := by dsimp [curEnd] at hcurEnd_le; wr_omega
   sep_apply (lpCP_setup_main_split I pt hg hr0)
   sep_apply (lpCP_orient_main_split I pt_1 hg hr0)
   sep_step from (⟨I, hg, hr0, pt, pt_1, pVM, pEM, pMC⟩ : LpCropCallMainInput)
@@ -570,19 +570,19 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
       vInv.getD v 0 = (planarCropDet I).keptV.idxOf v := by assumption
   have heInvOk : ∀ e < mG, (planarCropDet I).eMask_g.getD e 0 ≠ 0 →
       eInv.getD e 0 = (planarCropDet I).keptE.idxOf e := by assumption
-  set c4 := pCD0 + 27
-  set pTank := c4 + F; set pCycA := c4 + 3 * F; set pKeptF := c4 + 3 * F + lG
-  set pOTN := c4 + 4 * F + lG; set pNT0 := c4 + 5 * F + lG; set pNT1 := c4 + 6 * F + lG
-  set pNT2 := c4 + 7 * F + lG; set pKeptV := c4 + 9 * F + lG; set pVInv := c4 + 9 * F + lG + nG
-  set pKeptE := c4 + 9 * F + lG + 2 * nG; set pEInv := c4 + 9 * F + lG + 2 * nG + mG
-  set pGOut := c4 + 9 * F + lG + 2 * nG + 2 * mG
-  set pSites := c4 + 9 * F + lG + 2 * nG + 4 * mG + 2
-  set pXg := c4 + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
-  set pYg := c4 + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
-  set pLens := c4 + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
-  set pMCI0 := c4 + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
-  set pMeta := c4 + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
-  set pOutLb := c4 + lpCropCallMainSpace ⟨I, hg, hr0, pt, pt_1, pVM, pEM, pMC⟩
+  wr_set c4 := pCD0 + 27
+  wr_set pTank := c4 + F; wr_set pCycA := c4 + 3 * F; wr_set pKeptF := c4 + 3 * F + lG
+  wr_set pOTN := c4 + 4 * F + lG; wr_set pNT0 := c4 + 5 * F + lG; wr_set pNT1 := c4 + 6 * F + lG
+  wr_set pNT2 := c4 + 7 * F + lG; wr_set pKeptV := c4 + 9 * F + lG; wr_set pVInv := c4 + 9 * F + lG + nG
+  wr_set pKeptE := c4 + 9 * F + lG + 2 * nG; wr_set pEInv := c4 + 9 * F + lG + 2 * nG + mG
+  wr_set pGOut := c4 + 9 * F + lG + 2 * nG + 2 * mG
+  wr_set pSites := c4 + 9 * F + lG + 2 * nG + 4 * mG + 2
+  wr_set pXg := c4 + 9 * F + 3 * lG + 2 * nG + 4 * mG + 2
+  wr_set pYg := c4 + 9 * F + 4 * lG + 2 * nG + 4 * mG + 2
+  wr_set pLens := c4 + 9 * F + 5 * lG + 2 * nG + 4 * mG + 2
+  wr_set pMCI0 := c4 + 9 * F + 5 * lG + 2 * nG + 4 * mG + 4
+  wr_set pMeta := c4 + 9 * F + 5 * lG + 3 * nG + 4 * mG + 4
+  wr_set pOutLb := c4 + lpCropCallMainSpace ⟨I, hg, hr0, pt, pt_1, pVM, pEM, pMC⟩
   have h4_blk :
       Assn.list pNT0 (mapT0Table (planarCropDet I).M_out.toMap) *
       Assn.list pNT1 (mapT1Table (planarCropDet I).M_out.toMap) *
@@ -595,7 +595,7 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
       Assn.list pVInv vInv * Assn.list pEInv eInv *
       Assn.list pXg (planarCropDet I).X_sub * Assn.list pYg (planarCropDet I).Y_sub *
       Assn.list pMCI0 (planarCropDet I).mCI0 * Q_2 ≤ Assn.block c4 sz4 := by assumption
-  have hc4_eq : cur_2 = curEnd := by omega
+  have hc4_eq : cur_2 = curEnd := by wr_omega
   subst hc4_eq
   sep_apply (lpCP_setup_main_split I pt hg hr0).symm
   sep_apply (lpCP_orient_main_split I pt_1 hg hr0).symm
@@ -621,7 +621,7 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
     rw [hcr_SgE]
     exact ⟨hptS_fits, hptO_fits, hpMD3_fit, hpVM_fit, hpEM_fit, hpCD27_fit,
       f1, f2, f3, f4, f5, f6, f7, f8, f9, f10, f11, f12, f13, f14, f15⟩
-  set Qall : Assn := Q * Q_1 * Q_2
+  wr_set Qall : Assn := Q * Q_1 * Q_2
   have hQall_blk : lpCropPreTabs I hg hr0 hp_1 pp side vInv eInv * Qall ≤
       Assn.block hp_1 (curEnd - hp_1) := by
     dsimp only [lpCropPreTabs, pp, Qall]
@@ -635,12 +635,12 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
           Assn.list pVInv vInv * Assn.list pEInv eInv * Q_2) ≤ Assn.block c4 sz4 := by
       rw [← lpCP_cKeep_eq, lpCP_main_rearr]; exact h4_blk
     have hb4 := lpCS_bstep' hb4a hb4b rfl
-    have hs1 := lpCS_bstep' hb0 h1_blk (by omega)
-    have hs2 := lpCS_bstep' hs1 h2_blk (by omega)
-    have hs3 := lpCS_bstep' hs2 h3_blk (by omega)
-    have hs4 := lpCS_bstep' hs3 hb4 (by omega)
+    have hs1 := lpCS_bstep' hb0 h1_blk (by wr_omega)
+    have hs2 := lpCS_bstep' hs1 h2_blk (by wr_omega)
+    have hs3 := lpCS_bstep' hs2 h3_blk (by wr_omega)
+    have hs4 := lpCS_bstep' hs3 hb4 (by wr_omega)
     have hlen : 4 + (cur - pSD) + (cur_1 - pOD) + sz3 + (27 + sz4) = curEnd - hp_1 := by
-      dsimp [curEnd, pCD0, pMD, pOD, pSD]; omega
+      dsimp [curEnd, pCD0, pMD, pOD, pSD]; wr_omega
     rwa [hlen] at hs4
   refine SE.ret (v := curEnd) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropPreSpec]
@@ -653,6 +653,6 @@ public theorem lpCropPre_meets {w : ℕ} {prog : Program} {fn setupP orientP mas
   sep_entail
   all_goals
     try dsimp only [lpCropSetupCost, lpCropOrientCost, lpCropMasksCost, lpCropMainCost]
-    try omega
+    try wr_omega
 
 end MinorDecomp

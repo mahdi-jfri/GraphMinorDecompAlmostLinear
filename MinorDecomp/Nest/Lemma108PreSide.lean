@@ -133,7 +133,7 @@ theorem l108_side_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.
   subst hn he
   have hel : G'.encode.length = 2 + (G'.m + G'.m) := by
     simp only [Wram.encode_eq_cons, List.length_cons, length_edgeCells, Graph.m]
-    omega
+    wr_omega
   have hinc := l108_inc_le_block (h + G'.n + G'.n + m + m + 2 + m + m) hG
   calc
     _ ≤ Assn.block h Zm.length * Assn.block (h + G'.n) V.length *
@@ -167,8 +167,8 @@ theorem l108_side_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.
         l108_join (a := h) (b := h + G'.n + G'.n + m + m + 2 + m + m + G'.n + 1 +
           (G'.m + G'.m) + (G'.m + G'.m) + G'.n + G'.n) _ _ _]
       · congr 1
-        omega
-      all_goals omega
+        wr_omega
+      all_goals wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `l108PreSide` meets `l108PreSideSpec` in time `l108PreSideCost`. -/
@@ -195,14 +195,14 @@ theorem l108PreSide_meets {w : ℕ} {p : Program}
   have hkm := l108Keep_m_le G (l108EdgeOffW G (l108RegEW lsD G.m x) (l108ZMask G.n Zl))
   have hkv := l108Keep_isValid hG (l108EdgeOffW G (l108RegEW lsD G.m x) (l108ZMask G.n Zl))
   have hDl := encParts_length lsD
-  have hA0 := partStart_add_le lsD (i := 12 + 2 * x) (by omega)
-  have hA1 := partStart_add_le lsD (i := 14 + 5 * x) (by omega)
-  have hs0 := encParts_getD_start lsD (i := 12 + 2 * x) (by omega)
-  have hs1 := encParts_getD_start lsD (i := 14 + 5 * x) (by omega)
+  have hA0 := partStart_add_le lsD (i := 12 + 2 * x) (by wr_omega)
+  have hA1 := partStart_add_le lsD (i := 14 + 5 * x) (by wr_omega)
+  have hs0 := encParts_getD_start lsD (i := 12 + 2 * x) (by wr_omega)
+  have hs1 := encParts_getD_start lsD (i := 14 + 5 * x) (by wr_omega)
   -- the masks, at `h`
-  set R1 := T - (G.n + G.n + G.m + G.m + (2 + (G.m + G.m))) with hR1
+  wr_set R1 := T - (G.n + G.n + G.m + G.m + (2 + (G.m + G.m))) with hR1
   sep_apply (show Assn.tank h T =
-      Assn.tank h (G.n + (G.n + (G.m + (G.m + ((2 + (G.m + G.m)) + R1))))) by congr 1; omega)
+      Assn.tank h (G.n + (G.n + (G.m + (G.m + ((2 + (G.m + G.m)) + R1))))) by congr 1; wr_omega)
   sep_apply (Assn.tank_take h G.n (G.n + (G.m + (G.m + ((2 + (G.m + G.m)) + R1)))))
   sep_apply (Assn.tank_take (h + G.n) G.n (G.m + (G.m + ((2 + (G.m + G.m)) + R1))))
   sep_apply (Assn.tank_take (h + G.n + G.n) G.m (G.m + ((2 + (G.m + G.m)) + R1)))
@@ -235,22 +235,22 @@ theorem l108PreSide_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.list (h + G.n + G.n + G.m + G.m) (List.replicate (2 + (G.m + G.m)) 0) =
     Assn.free (h + G.n + G.n + G.m + G.m) (2 + (G.m + G.m)) from rfl)
   sep_step from (G, l108EdgeOffW G (l108RegEW lsD G.m x) (l108ZMask G.n Zl))
-  set G' := l108Keep G (l108EdgeOffW G (l108RegEW lsD G.m x) (l108ZMask G.n Zl)) with hG'
+  wr_set G' := l108Keep G (l108EdgeOffW G (l108RegEW lsD G.m x) (l108ZMask G.n Zl)) with hG'
   have hG'n : G'.n = G.n := rfl
   -- its incidence arrays and its components
-  set R2 := R1 - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hR2
+  wr_set R2 := R1 - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hR2
   sep_apply (show Assn.tank (h + G.n + G.n + G.m + G.m + (2 + (G.m + G.m))) R1 =
       Assn.tank (h + G.n + G.n + G.m + G.m + 2 + G.m + G.m)
         (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + R2) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_step from (G', R2)
   subst he
-  set e := h + G.n + G.n + G.m + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)
+  wr_set e := h + G.n + G.n + G.m + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)
     with he
-  set R3 := R2 - (G.n + G.n) with hR3
+  wr_set R3 := R2 - (G.n + G.n) with hR3
   sep_apply (show Assn.tank (h + G.n + G.n + G.m + G.m + 2 + G.m + G.m +
       (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) R2 = Assn.tank e (G'.n + G'.n + R3) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_apply (Wram.incAssn_eq (h + G.n + G.n + G.m + G.m + 2 + G.m + G.m)
     (h + G.n + G.n + G.m + G.m + 2 + G.m + G.m + G'.n + 1)
     (h + G.n + G.n + G.m + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m)) G')
@@ -258,9 +258,9 @@ theorem l108PreSide_meets {w : ℕ} {p : Program}
   have hCL := ‹Wram.IsCompLabels G' _ L›
   have hLl : L.length = G.n := hCL.1
   -- the side of each label, at `e + n + n`
-  set R4 := R3 - G.n with hR4
+  wr_set R4 := R3 - G.n with hR4
   sep_apply (show Assn.tank (e + (G'.n + G'.n)) R3 = Assn.tank (e + G.n + G.n) (G.n + R4) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_apply (Assn.tank_take (e + G.n + G.n) G.n R4)
   have hlab0 : ∀ v ∈ l108RimW (encParts lsD) 0 x,
       v < L.length ∧ L.getD v 0 < (List.replicate G.n 0).length := by
@@ -284,10 +284,10 @@ theorem l108PreSide_meets {w : ℕ} {p : Program}
   -- the side words
   sep_step
   obtain rfl : a0 = partStart lsD (12 + 2 * x) :=
-    ha0.trans ((l108_getElem_getD _ (by omega)).trans hs0)
+    ha0.trans ((l108_getElem_getD _ (by wr_omega)).trans hs0)
   sep_step
   obtain rfl : a1 = partStart lsD (14 + 5 * x) :=
-    ha1.trans ((l108_getElem_getD _ (by omega)).trans hs1)
+    ha1.trans ((l108_getElem_getD _ (by wr_omega)).trans hs1)
   have hSL : ∀ v < G.n, L.getD v 0 < (l108SideLW G.n (encParts lsD) L x).length := by
     intro v hv
     simp only [l108SideLW, l108SideL, l108Put_length, List.length_replicate]
@@ -322,12 +322,12 @@ theorem l108PreSide_meets {w : ℕ} {p : Program}
       (T - (G.n + G.n + G.m + G.m + (2 + (G.m + G.m)) +
         (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + G.n + G.n + G.n)) by
     congr 1
-    all_goals omega)
+    all_goals wr_omega)
   sep_step
   all_goals try first
     | exact ⟨_, hCL⟩
-    | omega
-    | (rw [hG'n]; omega)
+    | wr_omega
+    | (rw [hG'n]; wr_omega)
 
 end
 

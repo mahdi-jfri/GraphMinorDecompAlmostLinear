@@ -106,9 +106,9 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
   sep_enter ⟨ctx, u, outBase⟩ with hctx hmEdgeL hu_lt hflatV hflatC hout_fit hqW houtW
   have ⟨htr, hR, _, _, _, _, _, _, _, _, hfitW, hw1⟩ := hctx
   have ⟨hp1, hpc1, hc12, hc2p, _, _, _⟩ := hR
-  set Mgrid := explicitGridModel ctx.q ctx.p ctx.c1 ctx.c2 ctx.tr ctx.selRows
-  set star := agStarOf ctx.T₀ ctx.n ctx.p ctx.attArr ctx.sLeaf ctx.sChild ctx.selIdx
-  set M' := explicitTopApexModel ctx.p ctx.M Mgrid star
+  wr_set Mgrid := explicitGridModel ctx.q ctx.p ctx.c1 ctx.c2 ctx.tr ctx.selRows
+  wr_set star := agStarOf ctx.T₀ ctx.n ctx.p ctx.attArr ctx.sLeaf ctx.sChild ctx.selIdx
+  wr_set M' := explicitTopApexModel ctx.p ctx.M Mgrid star
   have hMgrid_res := explicitGridModel_isModel (tr := ctx.tr) hR
   have hMgrid_get := hMgrid_res.2.1
   have hMgrid_len : Mgrid.branch.length = ctx.p * ctx.p := hMgrid_res.1.1
@@ -117,7 +117,7 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
     intro i hi j hj
     have hx : i * ctx.p + j < ctx.p * ctx.p := gridVertex_lt hi hj
     have hdiv : (i * ctx.p + j) / ctx.p = i := by
-      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hj, Nat.add_zero]
+      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hj, Nat.add_zero]
     have hmod : (i * ctx.p + j) % ctx.p = j := by
       rw [Nat.mul_comm i ctx.p, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
     have hget : M'.branch.getD (i * ctx.p + j) [] =
@@ -133,13 +133,13 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
   let remC : ℕ → ℕ := fun k => (((List.range (ctx.p * ctx.p)).drop k).map cAt).sum
   have hbrAt_ij : ∀ i < ctx.p, ∀ j < ctx.p, brAt (i * ctx.p + j) = agEmitBranchVerts ctx i j := fun i _ j hj => by
     have hdiv : (i * ctx.p + j) / ctx.p = i := by
-      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hj, Nat.add_zero]
+      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hj, Nat.add_zero]
     have hmod : (i * ctx.p + j) % ctx.p = j := by
       rw [Nat.mul_comm i ctx.p, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
     simp [brAt, hdiv, hmod]
   have hcAt_ij : ∀ i < ctx.p, ∀ j < ctx.p, cAt (i * ctx.p + j) = (explicitBranchCoords ctx.p ctx.c1 ctx.c2 ctx.selRows i j).length := fun i _ j hj => by
     have hdiv : (i * ctx.p + j) / ctx.p = i := by
-      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hj, Nat.add_zero]
+      rw [Nat.mul_comm i ctx.p, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hj, Nat.add_zero]
     have hmod : (i * ctx.p + j) % ctx.p = j := by
       rw [Nat.mul_comm i ctx.p, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
     simp [cAt, hdiv, hmod]
@@ -148,7 +148,7 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
     have hx : x < ctx.p * ctx.p := by simp at hx2; exact hx2
     rw [List.getElem_map, List.getElem_range]
     have hi : x / ctx.p < ctx.p := Nat.div_lt_of_lt_mul hx
-    have hj : x % ctx.p < ctx.p := Nat.mod_lt x (by omega)
+    have hj : x % ctx.p < ctx.p := Nat.mod_lt x (by wr_omega)
     have hidx : x / ctx.p * ctx.p + x % ctx.p = x := by rw [Nat.mul_comm]; exact Nat.div_add_mod x ctx.p
     rw [← List.getD_eq_getElem _ [] hx1, ← hidx, hbr_eq_ij _ hi _ hj]
     simp [brAt, hidx]
@@ -156,7 +156,7 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
     dsimp only [remV]; rw [List.drop_zero]
     have : (((List.range (ctx.p * ctx.p)).map fun idx => (brAt idx).length)).sum = M'.branch.flatten.length := by
       rw [hM'br_eq, List.length_flatten, List.map_map]; rfl
-    omega
+    wr_omega
   have hremC_0 : remC 0 ≤ ctx.q * ctx.q := by
     dsimp only [remC]; rw [List.drop_zero]
     have hEq : ((List.range (ctx.p * ctx.p)).map cAt).sum = Mgrid.branch.flatten.length := by
@@ -168,42 +168,42 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
       rw [hMg_eq, List.length_flatten, List.map_map]
       congr 1; refine List.map_congr_left fun x _ => ?_
       simp [cAt, explicitBranchCells]
-    omega
+    wr_omega
   have hremV_split : ∀ k < ctx.p * ctx.p, remV k = (brAt k).length + remV (k + 1) := fun k hk => by
     dsimp only [remV]
     have hd : (List.range (ctx.p * ctx.p)).drop k = k :: (List.range (ctx.p * ctx.p)).drop (k + 1) := by
-      rw [List.drop_eq_getElem_cons (by simp; omega), List.getElem_range]
+      rw [List.drop_eq_getElem_cons (by simp; wr_omega), List.getElem_range]
     rw [hd, List.map_cons, List.sum_cons]
   have hremC_split : ∀ k < ctx.p * ctx.p, remC k = cAt k + remC (k + 1) := fun k hk => by
     dsimp only [remC]
     have hd : (List.range (ctx.p * ctx.p)).drop k = k :: (List.range (ctx.p * ctx.p)).drop (k + 1) := by
-      rw [List.drop_eq_getElem_cons (by simp; omega), List.getElem_range]
+      rw [List.drop_eq_getElem_cons (by simp; wr_omega), List.getElem_range]
     rw [hd, List.map_cons, List.sum_cons]
   have hencPref_succ : ∀ k, encPref (k + 1) = encPref k ++ encList (brAt k) := fun k => by
     simp [encPref, List.range_succ]
   have hfull_len : 3 + (encPref (ctx.p * ctx.p)).length + (encList M'.edge).length = (1 :: u :: M'.encode).length := by
     simp only [MinorModel.encode, encLists, List.length_cons, List.length_append, hM'br_eq, encPref]
-    omega
+    wr_omega
   have hencPref_le : ∀ k ≤ ctx.p * ctx.p,
       3 + (encPref k).length + (encList M'.edge).length ≤ outBase.length := fun k hk => by
     have hsub : (encPref k).length ≤ (encPref (ctx.p * ctx.p)).length := by
       dsimp only [encPref]
       exact (((ag_range_sublist hk).map brAt).flatMap encList).length_le
     have hfit' : (1 :: u :: M'.encode).length ≤ outBase.length := hout_fit
-    omega
-  have hbase_ge3 : 3 ≤ outBase.length := by have := hencPref_le 0 (Nat.zero_le _); omega
+    wr_omega
+  have hbase_ge3 : 3 ≤ outBase.length := by have := hencPref_le 0 (Nat.zero_le _); wr_omega
   have hpp_lt : ctx.p * ctx.p < 2 ^ w := by
-    have : ctx.p * ctx.p ≤ ctx.q * ctx.q := Nat.mul_le_mul (by omega) (by omega)
-    omega
+    have : ctx.p * ctx.p ≤ ctx.q * ctx.q := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    wr_omega
   sep_step -- mem[outAddr] := 1
   sep_step -- mem[outAddr + 1] := u
   sep_step -- mem[outAddr + 2] := p * p
-  set hdr : List ℕ := [1, u, ctx.p * ctx.p]
+  wr_set hdr : List ℕ := [1, u, ctx.p * ctx.p]
   have hhdr_eq : ((outBase.set 0 1).set 1 u).set 2 (ctx.p * ctx.p) =
       (hdr ++ encPref (0 * ctx.p)) ++ outBase.drop (hdr ++ encPref (0 * ctx.p)).length := by
-    have h1 := ag_list_set_at_prefix_end (base := outBase) (pref := []) (val := 1) (by simp; omega)
-    have h2 := ag_list_set_at_prefix_end (base := outBase) (pref := [1]) (val := u) (by simp; omega)
-    have h3 := ag_list_set_at_prefix_end (base := outBase) (pref := [1, u]) (val := ctx.p * ctx.p) (by simp; omega)
+    have h1 := ag_list_set_at_prefix_end (base := outBase) (pref := []) (val := 1) (by simp; wr_omega)
+    have h2 := ag_list_set_at_prefix_end (base := outBase) (pref := [1]) (val := u) (by simp; wr_omega)
+    have h3 := ag_list_set_at_prefix_end (base := outBase) (pref := [1, u]) (val := ctx.p * ctx.p) (by simp; wr_omega)
     simp only [List.length_nil, List.nil_append, List.drop_zero, List.singleton_append, Nat.zero_add] at h1
     simp only [List.length_singleton, List.singleton_append] at h2
     simp only [List.length_cons, List.length_nil, Nat.zero_add] at h3
@@ -231,7 +231,7 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
     (fun st => ctx.p - st.1)
     from (0, 0, 0)
     with ⟨i, j_, k_⟩
-  · have hi_lt : i < ctx.p := by omega
+  · have hi_lt : i < ctx.p := by wr_omega
     sep_step -- j := 0
     sep_while
       (fun (ist : ℕ × ℕ) =>
@@ -254,35 +254,35 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
       (fun ist => ctx.p - ist.1)
       from (0, k_)
       with ⟨j, ki⟩
-    · have hj_lt : j < ctx.p := by omega
+    · have hj_lt : j < ctx.p := by wr_omega
       have hk_lt : i * ctx.p + j < ctx.p * ctx.p := gridVertex_lt hi_lt hj_lt
       have hrv := hremV_split (i * ctx.p + j) hk_lt
       have hrc := hremC_split (i * ctx.p + j) hk_lt
       have hba := hbrAt_ij i hi_lt j hj_lt
       have hca := hcAt_ij i hi_lt j hj_lt
       have hfit_k : (hdr ++ encPref (i * ctx.p + j)).length + (encList (agEmitBranchVerts ctx i j)).length ≤ outBase.length := by
-        have h1 := hencPref_le (i * ctx.p + j + 1) (by omega)
+        have h1 := hencPref_le (i * ctx.p + j + 1) (by wr_omega)
         rw [hencPref_succ, hba, List.length_append] at h1
-        simp only [hdr, List.length_append, List.length_cons, List.length_nil] at h1 ⊢; omega
+        simp only [hdr, List.length_append, List.length_cons, List.length_nil] at h1 ⊢; wr_omega
       have hout_step : ((hdr ++ encPref (i * ctx.p + j)) ++ encList (agEmitBranchVerts ctx i j)) ++
           outBase.drop ((hdr ++ encPref (i * ctx.p + j)).length + (encList (agEmitBranchVerts ctx i j)).length) =
           (hdr ++ encPref (i * ctx.p + (j + 1))) ++ outBase.drop (hdr ++ encPref (i * ctx.p + (j + 1))).length := by
-        rw [show i * ctx.p + (j + 1) = (i * ctx.p + j) + 1 by omega, hencPref_succ, hba]
+        rw [show i * ctx.p + (j + 1) = (i * ctx.p + j) + 1 by wr_omega, hencPref_succ, hba]
         simp only [List.append_assoc, List.length_append, Nat.add_assoc]
       have hpos_step : (hdr ++ encPref (i * ctx.p + j)).length + (encList (agEmitBranchVerts ctx i j)).length =
           (hdr ++ encPref (i * ctx.p + (j + 1))).length := by
-        rw [show i * ctx.p + (j + 1) = (i * ctx.p + j) + 1 by omega, hencPref_succ, hba,
+        rw [show i * ctx.p + (j + 1) = (i * ctx.p + j) + 1 by wr_omega, hencPref_succ, hba,
           List.length_append, List.length_append, List.length_append, Nat.add_assoc]
       sep_step -- if parI == 0
-      · have hev : i % 2 = 0 := by omega
+      · have hev : i % 2 = 0 := by wr_omega
         have hkpos_eq : j = agPos ctx.p i j := by simp [agPos, hev]
         sep_step -- kPos := j
         sep_step from (ctx, i, j, outBase, hdr ++ encPref (i * ctx.p + j))
         sep_apply (congrArg (Assn.list outAddr) hout_step)
         sep_run
-        have hidx_eq : i * ctx.p + (j + 1) = i * ctx.p + j + 1 := by omega
-        unfold agEmitOneBranchCost; rw [← hba, ← hca, hidx_eq]; push_cast; omega
-      · have hnev : ¬ i % 2 = 0 := by omega
+        have hidx_eq : i * ctx.p + (j + 1) = i * ctx.p + j + 1 := by wr_omega
+        unfold agEmitOneBranchCost; rw [← hba, ← hca, hidx_eq]; push_cast; wr_omega
+      · have hnev : ¬ i % 2 = 0 := by wr_omega
         have hkpos_eq : ctx.p - 1 - j = agPos ctx.p i j := by simp [agPos, hnev]
         sep_step -- kPos := p - 1 - j
         have hk_v : kPos = agPos ctx.p i j := by rw [hkPos, hkpos_eq]
@@ -290,25 +290,25 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
         sep_step from (ctx, i, j, outBase, hdr ++ encPref (i * ctx.p + j))
         sep_apply (congrArg (Assn.list outAddr) hout_step)
         sep_run
-        have hidx_eq : i * ctx.p + (j + 1) = i * ctx.p + j + 1 := by omega
-        unfold agEmitOneBranchCost; rw [← hba, ← hca, hidx_eq]; push_cast; omega
-    · have hj_eq : j = ctx.p := by omega
+        have hidx_eq : i * ctx.p + (j + 1) = i * ctx.p + j + 1 := by wr_omega
+        unfold agEmitOneBranchCost; rw [← hba, ← hca, hidx_eq]; push_cast; wr_omega
+    · have hj_eq : j = ctx.p := by wr_omega
       subst j
       have hmul_next : i * ctx.p + ctx.p = (i + 1) * ctx.p := by ring
-      have hpar_flip : 1 - i % 2 = (i + 1) % 2 := by omega
+      have hpar_flip : 1 - i % 2 = (i + 1) % 2 := by wr_omega
       have hout_row : (hdr ++ encPref (i * ctx.p + ctx.p)) ++ outBase.drop (hdr ++ encPref (i * ctx.p + ctx.p)).length =
           (hdr ++ encPref ((i + 1) * ctx.p)) ++ outBase.drop (hdr ++ encPref ((i + 1) * ctx.p)).length := by
         rw [hmul_next]
       sep_apply (congrArg (Assn.list outAddr) hout_row)
       sep_run
-  · have hi_eq : i = ctx.p := by omega
+  · have hi_eq : i = ctx.p := by wr_omega
     subst i
     have hfit_ed : (hdr ++ encPref (ctx.p * ctx.p)).length +
         (encList ((explicitGridModel ctx.q ctx.p ctx.c1 ctx.c2 ctx.tr ctx.selRows).edge.map fun e => ctx.M.edge.getD e 0)).length ≤
         outBase.length := by
       have h1 := hencPref_le (ctx.p * ctx.p) (le_refl _)
       simp only [hdr, M', explicitTopApexModel, Mgrid, List.length_append, List.length_cons, List.length_nil] at h1 ⊢
-      omega
+      wr_omega
     sep_step from (ctx.M, ctx.p, ctx.q, ctx.c1, ctx.c2, ctx.tr, ctx.selRows, outBase, hdr ++ encPref (ctx.p * ctx.p))
     have hfin_eq : (hdr ++ encPref (ctx.p * ctx.p)) ++
         encList ((explicitGridModel ctx.q ctx.p ctx.c1 ctx.c2 ctx.tr ctx.selRows).edge.map fun e => ctx.M.edge.getD e 0) =
@@ -324,7 +324,7 @@ theorem agEmitTopApex_meets {w : ℕ} {prog : Program} {f emitBrP emitEdP : ℕ}
     sep_apply (congrArg (Assn.list outAddr) hfin_out)
     sep_step -- return pos
     rw [hpos, ← List.length_append, hfin_eq]; simp [M', star, Mgrid]
-  · unfold agEmitTopApexCost agEmitEdgesCost; rw [Nat.zero_mul]; push_cast; omega
+  · unfold agEmitTopApexCost agEmitEdgesCost; rw [Nat.zero_mul]; push_cast; wr_omega
   · simp [hdr, encPref]
 
 /-- Phase 2 Word-RAM emission module for `[KPS, Lemma 5.7]`. -/

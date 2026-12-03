@@ -92,21 +92,21 @@ theorem augTerminals_getD (S : Society) (m r : ℕ) (hr : r < m) :
 theorem augTerminals_nodup (S : Society) (m : ℕ) : (augTerminals S m).Nodup := by
   unfold augTerminals
   refine List.nodup_range.map fun a b h => ?_
-  unfold augTermVert at h; omega
+  unfold augTermVert at h; wr_omega
 
 theorem augTerminals_lt (S : Society) (m : ℕ) :
     ∀ v ∈ augTerminals S m, v < (augGridGraph S m).n := by
   intro v hv
   simp only [augTerminals, List.mem_map, List.mem_range] at hv
   obtain ⟨r, hr, rfl⟩ := hv
-  simp only [augGridGraph, augTermVert]; omega
+  simp only [augGridGraph, augTermVert]; wr_omega
 
 theorem augGridVert_lt {gN m n r c : ℕ} (hr : r < m) (hc : c < n) :
     augGridVert gN n r c < gN + m * n := by
   unfold augGridVert
   have h1 : (r + 1) * n ≤ m * n := Nat.mul_le_mul_right n hr
   rw [Nat.succ_mul] at h1
-  omega
+  wr_omega
 
 theorem augGridGraph_isValid {S : Society} (hS : S.IsValid) (m : ℕ) :
     (augGridGraph S m).IsValid := by
@@ -114,23 +114,23 @@ theorem augGridGraph_isValid {S : Society} (hS : S.IsValid) (m : ℕ) :
   simp only [augGridGraph] at he ⊢
   simp only [List.mem_append] at he
   rcases he with (((he | he) | he) | he) | he
-  · have h := hS.1 e he; omega
+  · have h := hS.1 e he; wr_omega
   · simp only [augHorizEdges, List.mem_flatMap, List.mem_map, List.mem_range] at he
     obtain ⟨r, hr, c, hc, rfl⟩ := he
-    have h1 := augGridVert_lt (gN := S.graph.n) hr (show c < S.sites.length by omega)
-    have h2 := augGridVert_lt (gN := S.graph.n) hr (show c + 1 < S.sites.length by omega)
-    exact ⟨by omega, by omega⟩
+    have h1 := augGridVert_lt (gN := S.graph.n) hr (show c < S.sites.length by wr_omega)
+    have h2 := augGridVert_lt (gN := S.graph.n) hr (show c + 1 < S.sites.length by wr_omega)
+    exact ⟨by wr_omega, by wr_omega⟩
   · simp only [augVertEdges, List.mem_flatMap, List.mem_map, List.mem_range] at he
     obtain ⟨r, hr, c, hc, rfl⟩ := he
-    have h1 := augGridVert_lt (gN := S.graph.n) (show r < m by omega) hc
-    have h2 := augGridVert_lt (gN := S.graph.n) (show r + 1 < m by omega) hc
-    exact ⟨by omega, by omega⟩
+    have h1 := augGridVert_lt (gN := S.graph.n) (show r < m by wr_omega) hc
+    have h2 := augGridVert_lt (gN := S.graph.n) (show r + 1 < m by wr_omega) hc
+    exact ⟨by wr_omega, by wr_omega⟩
   · unfold augTermEdges at he
     split_ifs at he with hn
     · simp only [List.mem_map, List.mem_range] at he
       obtain ⟨r, hr, rfl⟩ := he
       have h2 := augGridVert_lt (gN := S.graph.n) hr hn
-      exact ⟨by unfold augTermVert; omega, by omega⟩
+      exact ⟨by unfold augTermVert; wr_omega, by wr_omega⟩
     · simp at he
   · unfold augBotEdges at he
     split_ifs at he with hm
@@ -139,7 +139,7 @@ theorem augGridGraph_isValid {S : Society} (hS : S.IsValid) (m : ℕ) :
       have h1 := augGridVert_lt (gN := S.graph.n) hm hc
       have h2 : S.sites.getD c 0 < S.graph.n := by
         rw [List.getD_eq_getElem _ _ hc]; exact hS.2.2 _ (List.getElem_mem hc)
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     · simp at he
 
 theorem augHorizEdges_length (gN m n : ℕ) :
@@ -186,7 +186,7 @@ theorem society_sites_length_le_n {S : Society} (hS : S.IsValid) :
 theorem augGridGraph_size_ge (S : Society) (m : ℕ) :
     S.size ≤ (augGridGraph S m).size := by
   simp only [Society.size, Graph.size, augGridGraph, Graph.m, List.length_append]
-  omega
+  wr_omega
 
 theorem augGridGraph_size_le {S : Society} (hS : S.IsValid) (m : ℕ) :
     (augGridGraph S m).size ≤ (3 * m + 2) * S.size + 2 * m := by
@@ -194,19 +194,19 @@ theorem augGridGraph_size_le {S : Society} (hS : S.IsValid) (m : ℕ) :
   have hm := augGridGraph_m S m
   have hn : (augGridGraph S m).n = S.graph.n + m * S.sites.length + m := rfl
   have h1 : m * S.sites.length ≤ m * S.graph.n := Nat.mul_le_mul_left m hsn
-  have h2 : m * (S.sites.length - 1) ≤ m * S.graph.n := Nat.mul_le_mul_left m (by omega)
-  have h3 : (m - 1) * S.sites.length ≤ m * S.graph.n := Nat.mul_le_mul (by omega) hsn
-  have h4 : (if 0 < S.sites.length then m else 0) ≤ m := by split_ifs <;> omega
-  have h5 : (if 0 < m then S.sites.length else 0) ≤ S.graph.n := by split_ifs <;> omega
+  have h2 : m * (S.sites.length - 1) ≤ m * S.graph.n := Nat.mul_le_mul_left m (by wr_omega)
+  have h3 : (m - 1) * S.sites.length ≤ m * S.graph.n := Nat.mul_le_mul (by wr_omega) hsn
+  have h4 : (if 0 < S.sites.length then m else 0) ≤ m := by split_ifs <;> wr_omega
+  have h5 : (if 0 < m then S.sites.length else 0) ≤ S.graph.n := by split_ifs <;> wr_omega
   simp only [Graph.size, Society.size] at *
   have hmul : (3 * m + 2) * (S.graph.n + S.graph.m) =
       3 * (m * S.graph.n) + 2 * S.graph.n + 3 * (m * S.graph.m) + 2 * S.graph.m := by ring
-  omega
+  wr_omega
 
 theorem augGridGraph_edge_orig {S : Society} {m e : ℕ} (he : e < S.graph.m) :
     (augGridGraph S m).edges.getD e (0, 0) = S.graph.edges.getD e (0, 0) := by
   have he' : e < (augGridGraph S m).edges.length := by
-    simp only [augGridGraph, List.length_append]; have : S.graph.m = S.graph.edges.length := rfl; omega
+    simp only [augGridGraph, List.length_append]; have : S.graph.m = S.graph.edges.length := rfl; wr_omega
   rw [List.getD_eq_getElem _ _ he', List.getD_eq_getElem _ _ he]
   simp only [augGridGraph, List.append_assoc]
   exact List.getElem_append_left he
@@ -238,10 +238,10 @@ theorem augCoord_site {S : Society} (hS : S.IsValid) (m c : ℕ) (hc : c < S.sit
 theorem augCoord_grid {S : Society} {m r c : ℕ} (hr : r < m) (hc : c < S.sites.length) :
     augCoord S m (augGridVert S.graph.n S.sites.length r c) = (r + 1, c + 1) := by
   have hlt := augGridVert_lt (gN := S.graph.n) hr hc
-  have hge : ¬ augGridVert S.graph.n S.sites.length r c < S.graph.n := by unfold augGridVert; omega
+  have hge : ¬ augGridVert S.graph.n S.sites.length r c < S.graph.n := by unfold augGridVert; wr_omega
   have hoff : augGridVert S.graph.n S.sites.length r c - S.graph.n = r * S.sites.length + c := by
-    unfold augGridVert; omega
-  have hpos : 0 < S.sites.length := by omega
+    unfold augGridVert; wr_omega
+  have hpos : 0 < S.sites.length := by wr_omega
   dsimp only [augCoord]
   simp only [hge, hlt, ↓reduceIte, hoff]
   rw [Nat.mul_comm r S.sites.length, Nat.mul_add_div hpos, Nat.div_eq_of_lt hc, Nat.add_zero,
@@ -249,11 +249,11 @@ theorem augCoord_grid {S : Society} {m r c : ℕ} (hr : r < m) (hc : c < S.sites
 
 theorem augCoord_term {S : Society} {m r : ℕ} :
     augCoord S m (augTermVert S.graph.n m S.sites.length r) = (r + 1, 0) := by
-  have hge1 : ¬ augTermVert S.graph.n m S.sites.length r < S.graph.n := by unfold augTermVert; omega
+  have hge1 : ¬ augTermVert S.graph.n m S.sites.length r < S.graph.n := by unfold augTermVert; wr_omega
   have hge2 : ¬ augTermVert S.graph.n m S.sites.length r < S.graph.n + m * S.sites.length := by
-    unfold augTermVert; omega
+    unfold augTermVert; wr_omega
   have hoff : augTermVert S.graph.n m S.sites.length r - (S.graph.n + m * S.sites.length) = r := by
-    unfold augTermVert; omega
+    unfold augTermVert; wr_omega
   unfold augCoord
   simp [hge1, hge2, hoff]
 
@@ -266,19 +266,19 @@ theorem augCoord_bounds {S : Society} (hS : S.IsValid) {m v : ℕ} (hv : IsRectV
   rcases hv with hsite | ⟨hge, hlt⟩
   · have hvlt : v < S.graph.n := hS.2.2 v hsite
     have hidx : S.sites.idxOf v < S.sites.length := List.idxOf_lt_length_of_mem hsite
-    unfold augCoord; simp only [hvlt, ↓reduceIte]; exact ⟨by omega, by omega⟩
+    unfold augCoord; simp only [hvlt, ↓reduceIte]; exact ⟨by wr_omega, by wr_omega⟩
   · unfold augCoord
-    have hnot : ¬ v < S.graph.n := by omega
+    have hnot : ¬ v < S.graph.n := by wr_omega
     simp only [hnot, ↓reduceIte]
     split_ifs with hmid
     · have hn : 0 < S.sites.length := by
-        by_contra h0; simp only [Nat.not_lt, Nat.le_zero] at h0; rw [h0, Nat.mul_zero] at hmid; omega
+        by_contra h0; simp only [Nat.not_lt, Nat.le_zero] at h0; rw [h0, Nat.mul_zero] at hmid; wr_omega
       have hdiv : (v - S.graph.n) / S.sites.length < m := by
-        rw [Nat.div_lt_iff_lt_mul hn]; omega
+        rw [Nat.div_lt_iff_lt_mul hn]; wr_omega
       have hmod : (v - S.graph.n) % S.sites.length < S.sites.length := Nat.mod_lt _ hn
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
     · simp only [augGridGraph] at hlt
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
 
 /-- Every non-`G` edge of `augGridGraph S m` connects two `IsRectVert` vertices at `GridAdj`
 coordinates, and if either endpoint is `< S.graph.n` then it is a society vertex joined to the
@@ -312,7 +312,7 @@ theorem augGridGraph_nonOrig_edge {S : Society} (hS : S.IsValid) {m eid : ℕ}
       rw [List.length_append] at this
       have : S.graph.m = S.graph.edges.length := rfl
       have : (augGridGraph S m).m = (augGridGraph S m).edges.length := rfl
-      omega
+      wr_omega
     have hget : (S.graph.edges ++
         (augHorizEdges S.graph.n m S.sites.length ++
          augVertEdges S.graph.n m S.sites.length ++
@@ -336,38 +336,38 @@ theorem augGridGraph_nonOrig_edge {S : Society} (hS : S.IsValid) {m eid : ℕ}
   rcases hmem with ((hmem | hmem) | hmem) | hmem
   · simp only [augHorizEdges, List.mem_flatMap, List.mem_map, List.mem_range] at hmem
     obtain ⟨r, hr, c, hc, rfl⟩ := hmem
-    have h1 := augGridVert_lt (gN := S.graph.n) hr (show c < S.sites.length by omega)
-    have h2 := augGridVert_lt (gN := S.graph.n) hr (show c + 1 < S.sites.length by omega)
-    refine ⟨Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩,
-      Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩, ?_,
-      by unfold augGridVert; omega, by unfold augGridVert; omega,
-      fun r' _ h => by unfold augTermVert at h; omega,
-      fun r' _ h => by unfold augTermVert at h; omega⟩
-    rw [augCoord_grid hr (by omega), augCoord_grid hr (by omega)]
+    have h1 := augGridVert_lt (gN := S.graph.n) hr (show c < S.sites.length by wr_omega)
+    have h2 := augGridVert_lt (gN := S.graph.n) hr (show c + 1 < S.sites.length by wr_omega)
+    refine ⟨Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩,
+      Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩, ?_,
+      by unfold augGridVert; wr_omega, by unfold augGridVert; wr_omega,
+      fun r' _ h => by unfold augTermVert at h; wr_omega,
+      fun r' _ h => by unfold augTermVert at h; wr_omega⟩
+    rw [augCoord_grid hr (by wr_omega), augCoord_grid hr (by wr_omega)]
     exact Or.inl ⟨rfl, Or.inl rfl⟩
   · simp only [augVertEdges, List.mem_flatMap, List.mem_map, List.mem_range] at hmem
     obtain ⟨r, hr, c, hc, rfl⟩ := hmem
-    have h1 := augGridVert_lt (gN := S.graph.n) (show r < m by omega) hc
-    have h2 := augGridVert_lt (gN := S.graph.n) (show r + 1 < m by omega) hc
-    refine ⟨Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩,
-      Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩, ?_,
-      by unfold augGridVert; omega, by unfold augGridVert; omega,
-      fun r' _ h => by unfold augTermVert at h; omega,
-      fun r' _ h => by unfold augTermVert at h; omega⟩
-    rw [augCoord_grid (by omega) hc, augCoord_grid (by omega) hc]
+    have h1 := augGridVert_lt (gN := S.graph.n) (show r < m by wr_omega) hc
+    have h2 := augGridVert_lt (gN := S.graph.n) (show r + 1 < m by wr_omega) hc
+    refine ⟨Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩,
+      Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩, ?_,
+      by unfold augGridVert; wr_omega, by unfold augGridVert; wr_omega,
+      fun r' _ h => by unfold augTermVert at h; wr_omega,
+      fun r' _ h => by unfold augTermVert at h; wr_omega⟩
+    rw [augCoord_grid (by wr_omega) hc, augCoord_grid (by wr_omega) hc]
     exact Or.inr ⟨rfl, Or.inl rfl⟩
   · unfold augTermEdges at hmem
     split_ifs at hmem with hn
     · simp only [List.mem_map, List.mem_range] at hmem
       obtain ⟨r, hr, rfl⟩ := hmem
       have h2 := augGridVert_lt (gN := S.graph.n) hr hn
-      refine ⟨Or.inr ⟨by unfold augTermVert; omega, by simp only [augGridGraph, augTermVert]; omega⟩,
-        Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩, ?_,
-        by unfold augTermVert; omega, by unfold augGridVert; omega,
+      refine ⟨Or.inr ⟨by unfold augTermVert; wr_omega, by simp only [augGridGraph, augTermVert]; wr_omega⟩,
+        Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩, ?_,
+        by unfold augTermVert; wr_omega, by unfold augGridVert; wr_omega,
         fun r' _ h => by
-          have hr' : r = r' := by unfold augTermVert at h; omega
+          have hr' : r = r' := by unfold augTermVert at h; wr_omega
           subst hr'; rfl,
-        fun r' _ h => by unfold augTermVert at h; omega⟩
+        fun r' _ h => by unfold augTermVert at h; wr_omega⟩
       rw [augCoord_term, augCoord_grid hr hn]
       exact Or.inl ⟨rfl, Or.inl rfl⟩
     · simp at hmem
@@ -380,12 +380,12 @@ theorem augGridGraph_nonOrig_edge {S : Society} (hS : S.IsValid) {m eid : ℕ}
         rw [List.getD_eq_getElem _ _ hc]; exact List.getElem_mem hc
       have hidx : S.sites.idxOf (S.sites.getD c 0) = c := by
         rw [List.getD_eq_getElem _ _ hc]; exact hS.2.1.idxOf_getElem c hc
-      refine ⟨Or.inr ⟨by unfold augGridVert; omega, by simp only [augGridGraph]; omega⟩,
-        Or.inl hsite, ?_, by unfold augGridVert; omega,
+      refine ⟨Or.inr ⟨by unfold augGridVert; wr_omega, by simp only [augGridGraph]; wr_omega⟩,
+        Or.inl hsite, ?_, by unfold augGridVert; wr_omega,
         fun _ => ⟨hsite, by rw [hidx]⟩,
-        fun r' _ h => by unfold augTermVert at h; omega,
+        fun r' _ h => by unfold augTermVert at h; wr_omega,
         fun r' _ h => by
-          have := hS.2.2 _ hsite; unfold augTermVert at h; omega⟩
+          have := hS.2.2 _ hsite; unfold augTermVert at h; wr_omega⟩
       rw [augCoord_grid hm hc, augCoord_site hS m c hc]
       exact Or.inr ⟨rfl, Or.inr rfl⟩
     · simp at hmem
@@ -441,18 +441,18 @@ theorem rotatedCrookedMatchings_length_le (u : ℕ) :
       simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
       have h1 := hf a (List.mem_cons_self ..)
       have h2 := ih (fun x hx => hf x (List.mem_cons_of_mem _ hx))
-      omega
+      wr_omega
   simpa using hsum (List.range u) _ (Nat.factorial u) hle
 
 theorem isPartialMatching_rotPermToPairs {u s : ℕ} {π : List ℕ} (hπ : π.Perm (List.range u)) :
     IsPartialMatching (2 * u) (rotPermToPairs u s π) := by
   rcases Nat.eq_zero_or_pos u with rfl | hu
   · simp [IsPartialMatching, rotPermToPairs]
-  have h2u : 0 < 2 * u := by omega
+  have h2u : 0 < 2 * u := by wr_omega
   have hπlen : π.length = u := hπ.length_eq.trans List.length_range
   have hπnd : π.Nodup := hπ.nodup_iff.mpr List.nodup_range
   have hπlt : ∀ i < u, π.getD i 0 < u := fun i hi => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.mem_range.mp (hπ.subset (List.getElem_mem _))
   have hmod_inj : ∀ a b : ℕ, a < 2 * u → b < 2 * u → (s + a) % (2 * u) = (s + b) % (2 * u) → a = b := by
     intro a b ha hb heq
@@ -460,17 +460,17 @@ theorem isPartialMatching_rotPermToPairs {u s : ℕ} {π : List ℕ} (hπ : π.P
     -- Direct arithmetic via `s % (2*u)`:
     have h2 : (s % (2 * u) + a) % (2 * u) = (s % (2 * u) + b) % (2 * u) := by
       rw [Nat.mod_add_mod, Nat.mod_add_mod]; exact heq
-    set r := s % (2 * u)
+    wr_set r := s % (2 * u)
     have hr : r < 2 * u := Nat.mod_lt s h2u
     by_cases hA : r + a < 2 * u <;> by_cases hB : r + b < 2 * u
-    · rw [Nat.mod_eq_of_lt hA, Nat.mod_eq_of_lt hB] at h2; omega
-    · rw [Nat.mod_eq_of_lt hA, show r + b = (r + b - 2 * u) + 2 * u by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h2; omega
-    · rw [Nat.mod_eq_of_lt hB, show r + a = (r + a - 2 * u) + 2 * u by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h2; omega
-    · rw [show r + a = (r + a - 2 * u) + 2 * u by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega),
-        show r + b = (r + b - 2 * u) + 2 * u by omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at h2
-      omega
+    · rw [Nat.mod_eq_of_lt hA, Nat.mod_eq_of_lt hB] at h2; wr_omega
+    · rw [Nat.mod_eq_of_lt hA, show r + b = (r + b - 2 * u) + 2 * u by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h2; wr_omega
+    · rw [Nat.mod_eq_of_lt hB, show r + a = (r + a - 2 * u) + 2 * u by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h2; wr_omega
+    · rw [show r + a = (r + a - 2 * u) + 2 * u by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega),
+        show r + b = (r + b - 2 * u) + 2 * u by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at h2
+      wr_omega
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [rotPermToPairs, List.mem_map, List.mem_range] at hp
@@ -479,8 +479,8 @@ theorem isPartialMatching_rotPermToPairs {u s : ℕ} {π : List ℕ} (hπ : π.P
     have hpi := hπlt i hi
     have heq' : (s + i) % (2 * u) = (s + (u + π.getD i 0)) % (2 * u) := by
       simpa [Nat.add_assoc] using heq
-    have := hmod_inj i (u + π.getD i 0) (by omega) (by omega) heq'
-    omega
+    have := hmod_inj i (u + π.getD i 0) (by wr_omega) (by wr_omega) heq'
+    wr_omega
   · rw [List.nodup_flatMap]
     refine ⟨?_, ?_⟩
     · intro p hp
@@ -492,8 +492,8 @@ theorem isPartialMatching_rotPermToPairs {u s : ℕ} {π : List ℕ} (hπ : π.P
       have hpi := hπlt i hi
       have heq' : (s + i) % (2 * u) = (s + (u + π.getD i 0)) % (2 * u) := by
         simpa [Nat.add_assoc] using heq
-      have := hmod_inj i (u + π.getD i 0) (by omega) (by omega) heq'
-      omega
+      have := hmod_inj i (u + π.getD i 0) (by wr_omega) (by wr_omega) heq'
+      wr_omega
     · rw [List.pairwise_iff_getElem]
       intro i j hi hj hij x hxi hxj
       have hi' : i < u := by simpa [rotPermToPairs] using hi
@@ -503,20 +503,20 @@ theorem isPartialMatching_rotPermToPairs {u s : ℕ} {π : List ℕ} (hπ : π.P
       have hpi := hπlt i hi'
       have hpj := hπlt j hj'
       rcases hxi with rfl | rfl <;> rcases hxj with heq | heq
-      · have := hmod_inj i j (by omega) (by omega) heq; omega
+      · have := hmod_inj i j (by wr_omega) (by wr_omega) heq; wr_omega
       · have heq' : (s + i) % (2 * u) = (s + (u + π.getD j 0)) % (2 * u) := by
           simpa [Nat.add_assoc] using heq
-        have := hmod_inj i (u + π.getD j 0) (by omega) (by omega) heq'; omega
+        have := hmod_inj i (u + π.getD j 0) (by wr_omega) (by wr_omega) heq'; wr_omega
       · have heq' : (s + (u + π.getD i 0)) % (2 * u) = (s + j) % (2 * u) := by
           simpa [Nat.add_assoc] using heq
-        have := hmod_inj (u + π.getD i 0) j (by omega) (by omega) heq'; omega
+        have := hmod_inj (u + π.getD i 0) j (by wr_omega) (by wr_omega) heq'; wr_omega
       · have heq' : (s + (u + π.getD i 0)) % (2 * u) = (s + (u + π.getD j 0)) % (2 * u) := by
           simpa [Nat.add_assoc] using heq
-        have h1 := hmod_inj (u + π.getD i 0) (u + π.getD j 0) (by omega) (by omega) heq'
-        have h2 : π[i]'(by omega) = π[j]'(by omega) := by
-          rw [← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega)]; omega
+        have h1 := hmod_inj (u + π.getD i 0) (u + π.getD j 0) (by wr_omega) (by wr_omega) heq'
+        have h2 : π[i]'(by wr_omega) = π[j]'(by wr_omega) := by
+          rw [← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]; wr_omega
         have := (List.Nodup.getElem_inj_iff hπnd).mp h2
-        omega
+        wr_omega
 
 theorem rotatedCrookedMatchings_isPartialMatching {u : ℕ} :
     ∀ M ∈ rotatedCrookedMatchings u, IsPartialMatching (2 * u) M := by
@@ -529,16 +529,16 @@ noncomputable def listToPerm {u : ℕ} (π : List ℕ) (hπ : π.Perm (List.rang
   let f : Fin u → Fin u := fun i =>
     ⟨π.getD i.1 0, by
       have hlen : π.length = u := hπ.length_eq.trans List.length_range
-      rw [List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.mem_range.mp (hπ.subset (List.getElem_mem _))⟩
   have hfinj : Function.Injective f := by
     intro a b hab
     have hlen : π.length = u := hπ.length_eq.trans List.length_range
     have hnd : π.Nodup := hπ.nodup_iff.mpr List.nodup_range
-    have hval : π[a.1]'(by omega) = π[b.1]'(by omega) := by
+    have hval : π[a.1]'(by wr_omega) = π[b.1]'(by wr_omega) := by
       have h1 := congrArg Fin.val hab
       dsimp only [f] at h1
-      rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at h1
+      rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at h1
     exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp hval)
   Equiv.ofBijective f (Finite.injective_iff_bijective.mp hfinj)
 
@@ -551,16 +551,16 @@ theorem isCrookedPairing_rotPermToPairs {u s : ℕ} (hu : 2 ≤ u) {π : List �
   have hord : CyclicSublist (List.ofFn a ++ List.ofFn b) (List.range (2 * u)) := by
     refine ⟨s, ?_⟩
     have heq : List.ofFn a ++ List.ofFn b = (List.range (2 * u)).rotate s := by
-      apply List.ext_getElem (by simp; omega)
+      apply List.ext_getElem (by simp; wr_omega)
       intro k hk _
       rw [List.getElem_rotate, List.getElem_range]
       simp only [List.length_range]
       by_cases hku : k < u
       · rw [List.getElem_append_left (by simp [hku]), List.getElem_ofFn]
-        dsimp only [a]; congr 1; omega
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
+        dsimp only [a]; congr 1; wr_omega
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn]
         simp only [List.length_ofFn, b]
-        congr 1; omega
+        congr 1; wr_omega
     rw [heq]
   have hbp : rotPermToPairs u s π = bijectionPairs a b eπ := by
     apply List.ext_getElem (by simp [rotPermToPairs, bijectionPairs])
@@ -590,24 +590,24 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
   classical
   obtain ⟨a, b, π, e, ⟨r, hsub⟩, hmatch⟩ := hcr.1.exists_banks_perm List.nodup_range
   have hlen_ab : (List.ofFn a ++ List.ofFn b).length = ((List.range (2 * u)).rotate r).length := by
-    simp [hlen]; omega
+    simp [hlen]; wr_omega
   have hab_eq : List.ofFn a ++ List.ofFn b = (List.range (2 * u)).rotate r :=
     hsub.eq_of_length hlen_ab
   have hget_a : ∀ i : Fin pairs.length, a i = (r + i.1) % (2 * u) := fun i => by
-    have h1 : (List.ofFn a ++ List.ofFn b)[i.1]'(by simp; omega) =
-        ((List.range (2 * u)).rotate r)[i.1]'(by simp; omega) := by
+    have h1 : (List.ofFn a ++ List.ofFn b)[i.1]'(by simp; wr_omega) =
+        ((List.range (2 * u)).rotate r)[i.1]'(by simp; wr_omega) := by
       simp [hab_eq]
     rw [List.getElem_append_left (by simp), List.getElem_ofFn, List.getElem_rotate,
       List.getElem_range] at h1
     simpa [List.length_range, Nat.add_comm] using h1
   have hget_b : ∀ j : Fin pairs.length, b j = (r + u + j.1) % (2 * u) := fun j => by
-    have h1 : (List.ofFn a ++ List.ofFn b)[u + j.1]'(by simp [hlen]; omega) =
-        ((List.range (2 * u)).rotate r)[u + j.1]'(by simp; omega) := by
+    have h1 : (List.ofFn a ++ List.ofFn b)[u + j.1]'(by simp [hlen]; wr_omega) =
+        ((List.range (2 * u)).rotate r)[u + j.1]'(by simp; wr_omega) := by
       simp [hab_eq]
     rw [List.getElem_append_right (by simp [hlen]), List.getElem_ofFn, List.getElem_rotate,
       List.getElem_range] at h1
     simp only [List.length_ofFn, hlen, List.length_range] at h1
-    have hsub_j : u + j.1 - u = j.1 := by omega
+    have hsub_j : u + j.1 - u = j.1 := by wr_omega
     simp only [hsub_j] at h1
     simpa [Nat.add_comm, Nat.add_left_comm, Nat.add_assoc] using h1
   -- Extract crookedness of `π`: `π 0 ≠ u - 1 ∧ π (u - 1) ≠ 0`.
@@ -669,38 +669,38 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
       · simp only [Fin.getElem_fin] at h1 h2; rw [h1, h2, hek]
       · simp only [Fin.getElem_fin] at h1 h2; rw [h1, h2, hek, Sym2.eq_swap]
   have hcr_bp := (IsCrookedPairing.of_unordered_perm hperm_bp).mp hcr
-  have ⟨hπ0, hπm⟩ := (isCrookedPairing_bijection_iff (by omega) List.nodup_range a b ⟨r, hsub⟩ π).mp hcr_bp
+  have ⟨hπ0, hπm⟩ := (isCrookedPairing_bijection_iff (by wr_omega) List.nodup_range a b ⟨r, hsub⟩ π).mp hcr_bp
   -- Reduce `r % (2 * u)` to `s < u` (swapping boundaries via `π.symm` if `r % (2 * u) ≥ u`).
   have hcast_perm : ∀ (σ : Equiv.Perm (Fin pairs.length)),
-      (σ ⟨0, by omega⟩).1 ≠ u - 1 → (σ ⟨pairs.length - 1, by omega⟩).1 ≠ 0 →
-      let πL := List.ofFn fun i : Fin u => (σ ⟨i.1, by omega⟩).1
+      (σ ⟨0, by wr_omega⟩).1 ≠ u - 1 → (σ ⟨pairs.length - 1, by wr_omega⟩).1 ≠ 0 →
+      let πL := List.ofFn fun i : Fin u => (σ ⟨i.1, by wr_omega⟩).1
       IsCrookedPermList u πL := by
     intro σ h0 hm
     refine ⟨?_, ?_, ?_⟩
-    · have hnd : (List.ofFn fun i : Fin u => (σ ⟨i.1, by omega⟩).1).Nodup := by
+    · have hnd : (List.ofFn fun i : Fin u => (σ ⟨i.1, by wr_omega⟩).1).Nodup := by
         rw [List.nodup_ofFn]
         intro i j hij
-        have h1 : (⟨i.1, by omega⟩ : Fin pairs.length) = ⟨j.1, by omega⟩ := σ.injective (Fin.ext hij)
+        have h1 : (⟨i.1, by wr_omega⟩ : Fin pairs.length) = ⟨j.1, by wr_omega⟩ := σ.injective (Fin.ext hij)
         exact Fin.ext (congrArg (Fin.val (n := pairs.length)) h1)
       rw [List.perm_ext_iff_of_nodup hnd List.nodup_range]
       intro x
       simp only [List.mem_ofFn, List.mem_range]
       constructor
-      · rintro ⟨i, rfl⟩; have := (σ ⟨i.1, by omega⟩).2; omega
+      · rintro ⟨i, rfl⟩; have := (σ ⟨i.1, by wr_omega⟩).2; wr_omega
       · intro hx
-        let j := σ.symm ⟨x, by omega⟩
-        refine ⟨⟨j.1, by omega⟩, ?_⟩
-        have := Equiv.apply_symm_apply σ ⟨x, by omega⟩
+        let j := σ.symm ⟨x, by wr_omega⟩
+        refine ⟨⟨j.1, by wr_omega⟩, ?_⟩
+        have := Equiv.apply_symm_apply σ ⟨x, by wr_omega⟩
         exact congrArg Fin.val this
-    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]; exact h0
-    · rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_ofFn]
-      have hidx : (⟨u - 1, by omega⟩ : Fin pairs.length) = ⟨pairs.length - 1, by omega⟩ :=
-        Fin.ext (by dsimp only; omega)
+    · rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_ofFn]; exact h0
+    · rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_ofFn]
+      have hidx : (⟨u - 1, by wr_omega⟩ : Fin pairs.length) = ⟨pairs.length - 1, by wr_omega⟩ :=
+        Fin.ext (by dsimp only; wr_omega)
       simpa [hidx] using hm
-  have hrmod : r % (2 * u) < 2 * u := Nat.mod_lt r (by omega)
+  have hrmod : r % (2 * u) < 2 * u := Nat.mod_lt r (by wr_omega)
   by_cases hrs : r % (2 * u) < u
-  · set s := r % (2 * u)
-    let πL : List ℕ := List.ofFn fun i : Fin u => (π ⟨i.1, by omega⟩).1
+  · wr_set s := r % (2 * u)
+    let πL : List ℕ := List.ofFn fun i : Fin u => (π ⟨i.1, by wr_omega⟩).1
     have hπL : IsCrookedPermList u πL := hcast_perm π
       (fun h => hπ0 (Fin.ext (by simpa [hlen] using h)))
       (fun h => hπm (Fin.ext (by simpa using h)))
@@ -711,8 +711,8 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
       have hku : k < u := by simpa [bijectionPairs, hlen] using hk
       simp only [bijectionPairs, rotPermToPairs, List.getElem_ofFn, List.getElem_map,
         List.getElem_range]
-      rw [hget_a ⟨k, by omega⟩, hget_b (π ⟨k, by omega⟩)]
-      have hgetπ : πL.getD k 0 = (π ⟨k, by omega⟩).1 := by
+      rw [hget_a ⟨k, by wr_omega⟩, hget_b (π ⟨k, by wr_omega⟩)]
+      have hgetπ : πL.getD k 0 = (π ⟨k, by wr_omega⟩).1 := by
         rw [List.getD_eq_getElem _ _ (by simp [πL, hku])]; simp [πL]
       rw [hgetπ]
       refine Prod.ext ?_ ?_
@@ -720,16 +720,16 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
       · dsimp only [s]
         rw [Nat.add_assoc (r % (2 * u)), Nat.mod_add_mod, ← Nat.add_assoc]
     rwa [← heq]
-  · set s := r % (2 * u) - u
-    have hs_lt : s < u := by omega
-    let πL : List ℕ := List.ofFn fun i : Fin u => (π.symm ⟨i.1, by omega⟩).1
-    have hπs0 : (π.symm ⟨0, by omega⟩).1 ≠ u - 1 := fun h => by
-      have h1 : π.symm ⟨0, by omega⟩ = ⟨pairs.length - 1, by omega⟩ := Fin.ext (by simp [h, hlen])
+  · wr_set s := r % (2 * u) - u
+    have hs_lt : s < u := by wr_omega
+    let πL : List ℕ := List.ofFn fun i : Fin u => (π.symm ⟨i.1, by wr_omega⟩).1
+    have hπs0 : (π.symm ⟨0, by wr_omega⟩).1 ≠ u - 1 := fun h => by
+      have h1 : π.symm ⟨0, by wr_omega⟩ = ⟨pairs.length - 1, by wr_omega⟩ := Fin.ext (by simp [h, hlen])
       have h2 := congrArg π h1
       simp only [Equiv.apply_symm_apply] at h2
       exact hπm h2.symm
-    have hπsm : (π.symm ⟨pairs.length - 1, by omega⟩).1 ≠ 0 := fun h => by
-      have h1 : π.symm ⟨pairs.length - 1, by omega⟩ = ⟨0, by omega⟩ := Fin.ext h
+    have hπsm : (π.symm ⟨pairs.length - 1, by wr_omega⟩).1 ≠ 0 := fun h => by
+      have h1 : π.symm ⟨pairs.length - 1, by wr_omega⟩ = ⟨0, by wr_omega⟩ := Fin.ext h
       have h2 := congrArg π h1
       simp only [Equiv.apply_symm_apply] at h2
       exact hπ0 h2.symm
@@ -756,14 +756,14 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
         · exact hpw j i hhj hhi hgt (a := l[i].1) (by simp [h1]) (by simp)
     rw [List.perm_ext_iff_of_nodup (hnd_sym _ htb_bp.1) (hnd_sym _ htb_rot.1)]
     have hmod_a : ∀ i : Fin pairs.length, (r + i.1) % (2 * u) = (s + u + i.1) % (2 * u) := fun i => by
-      have : r % (2 * u) = s + u := by omega
+      have : r % (2 * u) = s + u := by wr_omega
       rw [← Nat.mod_add_mod, this]
     have hmod_b : ∀ j : Fin pairs.length, (r + u + j.1) % (2 * u) = (s + j.1) % (2 * u) := fun j => by
-      have : r % (2 * u) = s + u := by omega
+      have : r % (2 * u) = s + u := by wr_omega
       calc (r + u + j.1) % (2 * u)
           = (r + (u + j.1)) % (2 * u) := by rw [Nat.add_assoc]
         _ = (r % (2 * u) + (u + j.1)) % (2 * u) := (Nat.mod_add_mod _ _ _).symm
-        _ = ((s + j.1) + 2 * u) % (2 * u) := by rw [this]; congr 1; omega
+        _ = ((s + j.1) + 2 * u) % (2 * u) := by rw [this]; congr 1; wr_omega
         _ = (s + j.1) % (2 * u) := Nat.add_mod_right _ _
     intro p
     simp only [List.mem_map, bijectionPairs, rotPermToPairs, List.mem_ofFn, List.mem_range]
@@ -771,18 +771,18 @@ theorem exists_mem_rotatedCrookedMatchings {u : ℕ} (hu : 2 ≤ u) {pairs : Lis
     · rintro ⟨_, ⟨i, rfl⟩, rfl⟩
       let j := π i
       refine ⟨((s + j.1) % (2 * u), (s + u + πL.getD j.1 0) % (2 * u)),
-        ⟨j.1, by have := j.2; omega, rfl⟩, ?_⟩
+        ⟨j.1, by have := j.2; wr_omega, rfl⟩, ?_⟩
       have hgetπ : πL.getD j.1 0 = i.1 := by
-        rw [List.getD_eq_getElem _ _ (by simp [πL]; have := j.2; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [πL]; have := j.2; wr_omega)]
         simp [πL, j]
       rw [hgetπ, hget_a i, hget_b j, hmod_a i, hmod_b j, Sym2.eq_swap]
     · rintro ⟨_, ⟨j, hj, rfl⟩, rfl⟩
-      let i := π.symm ⟨j, by omega⟩
+      let i := π.symm ⟨j, by wr_omega⟩
       refine ⟨(a i, b (π i)), ⟨i, rfl⟩, ?_⟩
       have hgetπ : πL.getD j 0 = i.1 := by
         rw [List.getD_eq_getElem _ _ (by simp [πL, hj])]; simp [πL, i]
-      have hπi : π i = ⟨j, by omega⟩ := Equiv.apply_symm_apply π _
-      rw [hgetπ, hπi, hget_a i, hget_b ⟨j, by omega⟩, hmod_a i, hmod_b ⟨j, by omega⟩, Sym2.eq_swap]
+      have hπi : π i = ⟨j, by wr_omega⟩ := Equiv.apply_symm_apply π _
+      rw [hgetπ, hπi, hget_a i, hget_b ⟨j, by wr_omega⟩, hmod_a i, hmod_b ⟨j, by wr_omega⟩, Sym2.eq_swap]
 
 /-! ## 5. Building disjoint grid arms and proving completeness (`lemma_12_1_completeness`) -/
 
@@ -806,7 +806,7 @@ theorem Path.concat_isPathIn {G : Graph} {V E : Set ℕ} {P Q : Path}
   have hQnd : Q.verts.tail.Nodup := hQ.2.1.sublist (List.tail_sublist _)
   refine ⟨by simp [Path.concat, hP.1],
     List.nodup_append.mpr ⟨hP.2.1, hQnd, fun a ha b hb heq => hdisj a ha (heq ▸ hb)⟩,
-    by simp [Path.concat, hQt_len]; have := hP.2.2.1; have := hQ.2.2.1; omega,
+    by simp [Path.concat, hQt_len]; have := hP.2.2.1; have := hQ.2.2.1; wr_omega,
     fun v hv => by
       simp only [Path.concat, List.mem_append] at hv
       rcases hv with h1 | h2
@@ -819,50 +819,50 @@ theorem Path.concat_isPathIn {G : Graph} {V E : Set ℕ} {P Q : Path}
   · obtain ⟨hgm, heE, hjoin⟩ := hP.2.2.2.2 ⟨i, hiP⟩
     have heq : (P.concat Q).edges[i]'hi = P.edges[i]'hiP := List.getElem_append_left hiP
     have hv0 : (P.concat Q).verts.getD i 0 = P.verts.getD i 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; omega),
-          List.getD_eq_getElem _ _ (by omega)]
-      exact List.getElem_append_left (by omega)
+      rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.getElem_append_left (by wr_omega)
     have hv1 : (P.concat Q).verts.getD (i + 1) 0 = P.verts.getD (i + 1) 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; omega),
-          List.getD_eq_getElem _ _ (by omega)]
-      exact List.getElem_append_left (by omega)
+      rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
+      exact List.getElem_append_left (by wr_omega)
     simp only [Fin.getElem_fin]
     refine ⟨by rwa [heq], by rwa [heq], ?_⟩
     rw [hv0, hv1]; simpa [Graph.edge, heq] using hjoin
   · have hiQ : i - P.edges.length < Q.edges.length := by
-      simp only [Path.concat, List.length_append] at hi; omega
+      simp only [Path.concat, List.length_append] at hi; wr_omega
     obtain ⟨hgm, heE, hjoin⟩ := hQ.2.2.2.2 ⟨i - P.edges.length, hiQ⟩
     have heq : (P.concat Q).edges[i]'hi = Q.edges[i - P.edges.length]'hiQ :=
-      List.getElem_append_right (by omega)
+      List.getElem_append_right (by wr_omega)
     have hv1 : (P.concat Q).verts.getD (i + 1) 0 = Q.verts.getD (i - P.edges.length + 1) 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp [Path.concat, hQt_len]; omega),
-          List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [Path.concat, hQt_len]; wr_omega),
+          List.getD_eq_getElem _ _ (by wr_omega)]
       simp only [Path.concat]
-      rw [List.getElem_append_right (by omega), List.getElem_tail]
-      congr 1; omega
+      rw [List.getElem_append_right (by wr_omega), List.getElem_tail]
+      congr 1; wr_omega
     have hv0 : (P.concat Q).verts.getD i 0 = Q.verts.getD (i - P.edges.length) 0 := by
       by_cases h0 : i = P.edges.length
       · subst h0
         simp only [Nat.sub_self]
-        rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [Path.concat]; wr_omega)]
         simp only [Path.concat]
-        rw [List.getElem_append_left (by omega)]
-        have hlast : P.verts[P.edges.length]'(by omega) = P.last := by
+        rw [List.getElem_append_left (by wr_omega)]
+        have hlast : P.verts[P.edges.length]'(by wr_omega) = P.last := by
           unfold Path.last
           rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?]
-          have hsub : P.verts.length - 1 = P.edges.length := by omega
-          rw [hsub, List.getElem?_eq_getElem (by omega)]
+          have hsub : P.verts.length - 1 = P.edges.length := by wr_omega
+          rw [hsub, List.getElem?_eq_getElem (by wr_omega)]
           rfl
         have hfirst : Q.verts.getD 0 0 = Q.first := by
           cases hqv : Q.verts with
           | nil => exact (hQ.1 hqv).elim
           | cons a tl => unfold Path.first; rw [hqv]; rfl
         rw [hlast, hfirst, hlink]
-      · rw [List.getD_eq_getElem _ _ (by simp [Path.concat, hQt_len]; omega),
-            List.getD_eq_getElem _ _ (by omega)]
+      · rw [List.getD_eq_getElem _ _ (by simp [Path.concat, hQt_len]; wr_omega),
+            List.getD_eq_getElem _ _ (by wr_omega)]
         simp only [Path.concat]
-        rw [List.getElem_append_right (by omega), List.getElem_tail]
-        congr 1; omega
+        rw [List.getElem_append_right (by wr_omega), List.getElem_tail]
+        congr 1; wr_omega
     simp only [Fin.getElem_fin]
     refine ⟨by rwa [heq], by rwa [heq], ?_⟩
     rw [hv0, hv1]; simpa [Graph.edge, heq] using hjoin
@@ -871,21 +871,21 @@ theorem Path.concat_isPathIn {G : Graph} {V E : Set ℕ} {P Q : Path}
 private theorem exists_path_of_adj_list {G : Graph} {vs : List ℕ}
     (hne : vs ≠ []) (hnd : vs.Nodup) (hV : ∀ v ∈ vs, v < G.n)
     (hstep : ∀ i (hi : i + 1 < vs.length),
-      ∃ eid, ∃ heid : eid < G.m, Joins (G.edge ⟨eid, heid⟩) (vs[i]'(by omega)) (vs[i + 1]'hi)) :
+      ∃ eid, ∃ heid : eid < G.m, Joins (G.edge ⟨eid, heid⟩) (vs[i]'(by wr_omega)) (vs[i + 1]'hi)) :
     ∃ P : Path, P.verts = vs ∧ P.IsPathIn G {v | v < G.n} {e | e < G.m} := by
   classical
   let es : List ℕ := List.ofFn fun i : Fin (vs.length - 1) =>
-    (hstep i.1 (by have := i.2; have := List.length_pos_of_ne_nil hne; omega)).choose
+    (hstep i.1 (by have := i.2; have := List.length_pos_of_ne_nil hne; wr_omega)).choose
   refine ⟨⟨vs, es⟩, rfl, hne, hnd, ?_, hV, ?_⟩
-  · simp [es]; have := List.length_pos_of_ne_nil hne; omega
+  · simp [es]; have := List.length_pos_of_ne_nil hne; wr_omega
   · intro ⟨i, hi⟩
     have hi' : i < vs.length - 1 := by simpa [es] using hi
-    have hhi1 : i + 1 < vs.length := by omega
+    have hhi1 : i + 1 < vs.length := by wr_omega
     have hspec := (hstep i hhi1).choose_spec
     have heq : es[i]'hi = (hstep i hhi1).choose := by simp [es]
     simp only [Fin.getElem_fin]
     refine ⟨by rw [heq]; exact hspec.choose, by rw [heq]; exact hspec.choose, ?_⟩
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hhi1]
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hhi1]
     simpa [Graph.edge, heq] using hspec.choose_spec
 
 /-- Existence of an explicit L-shaped grid arm from terminal `t_r` across row `r` to column `c`,
@@ -916,37 +916,37 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
       List.mem_map, List.mem_range] at hv
     rcases hv with (((rfl | ⟨c', hc', rfl⟩) | ⟨k, hk, rfl⟩) | rfl)
     · exact Or.inl rfl
-    · exact Or.inr (Or.inr (Or.inl ⟨c', by omega, rfl⟩))
-    · exact Or.inr (Or.inr (Or.inr ⟨r - 1 - k, by omega, rfl⟩))
+    · exact Or.inr (Or.inr (Or.inl ⟨c', by wr_omega, rfl⟩))
+    · exact Or.inr (Or.inr (Or.inr ⟨r - 1 - k, by wr_omega, rfl⟩))
     · exact Or.inr (Or.inl rfl)
   have hlt_v : ∀ v ∈ vs, v < (augGridGraph S m).n := by
     intro v hv
     rcases hmem_v v hv with rfl | rfl | ⟨c', hc', rfl⟩ | ⟨r', hr', rfl⟩
-    · simp only [augGridGraph, augTermVert, gN, n]; omega
+    · simp only [augGridGraph, augTermVert, gN, n]; wr_omega
     · have : S.sites.getD c 0 < S.graph.n := by
         rw [List.getD_eq_getElem _ _ hc]; exact hS.2.2 _ (List.getElem_mem hc)
-      simp only [augGridGraph]; omega
-    · have h1 := augGridVert_lt (gN := S.graph.n) hr (show c' < S.sites.length by omega)
-      simp only [augGridGraph, gN, n]; omega
-    · have h1 := augGridVert_lt (gN := S.graph.n) (show r' < m by omega) hc
-      simp only [augGridGraph, gN, n]; omega
+      simp only [augGridGraph]; wr_omega
+    · have h1 := augGridVert_lt (gN := S.graph.n) hr (show c' < S.sites.length by wr_omega)
+      simp only [augGridGraph, gN, n]; wr_omega
+    · have h1 := augGridVert_lt (gN := S.graph.n) (show r' < m by wr_omega) hc
+      simp only [augGridGraph, gN, n]; wr_omega
   have hgrid_inj : ∀ r₁ r₂ c₁ c₂, c₁ < n → c₂ < n →
       augGridVert gN n r₁ c₁ = augGridVert gN n r₂ c₂ → r₁ = r₂ ∧ c₁ = c₂ := by
     intro r₁ r₂ c₁ c₂ hc₁ hc₂ heq
     unfold augGridVert at heq
-    have hn_pos : 0 < n := by omega
+    have hn_pos : 0 < n := by wr_omega
     have h1 : n * r₁ + c₁ = n * r₂ + c₂ := by
-      have : r₁ * n + c₁ = r₂ * n + c₂ := by omega
-      linarith
+      have : r₁ * n + c₁ = r₂ * n + c₂ := by wr_omega
+      wr_linarith
     have hq := congrArg (· / n) h1
     have hr' := congrArg (· % n) h1
     rw [Nat.mul_add_div hn_pos, Nat.mul_add_div hn_pos,
         Nat.div_eq_of_lt hc₁, Nat.div_eq_of_lt hc₂] at hq
     rw [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hc₁, Nat.mod_eq_of_lt hc₂] at hr'
-    exact ⟨by omega, hr'⟩
+    exact ⟨by wr_omega, hr'⟩
   have hnd : vs.Nodup := by
     have hnd_h : horiz.Nodup := List.nodup_range.map fun a b h => by
-      unfold augGridVert at h; omega
+      unfold augGridVert at h; wr_omega
     have hnd_v : vert.Nodup := by
       rw [List.nodup_iff_injective_getElem]
       intro ⟨a, ha⟩ ⟨b, hb⟩ heq
@@ -954,23 +954,23 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
       have hb' : b < r := by simpa [vert] using hb
       simp only [vert, List.getElem_map, List.getElem_range] at heq
       have h1 : r - 1 - a = r - 1 - b := (hgrid_inj _ _ c c hc hc heq).1
-      exact Fin.ext (by dsimp only; omega)
+      exact Fin.ext (by dsimp only; wr_omega)
     have hdisj_hv : ∀ a ∈ horiz, ∀ b ∈ vert, a ≠ b := by
       intro a ha b hb heq
       simp only [horiz, vert, List.mem_map, List.mem_range] at ha hb
       obtain ⟨c', hc', rfl⟩ := ha
       obtain ⟨k, hk, rfl⟩ := hb
-      have h1 := (hgrid_inj r (r - 1 - k) c' c (by omega) hc heq).1
-      omega
+      have h1 := (hgrid_inj r (r - 1 - k) c' c (by wr_omega) hc heq).1
+      wr_omega
     have hnd_hv : (horiz ++ vert).Nodup := List.nodup_append.mpr ⟨hnd_h, hnd_v, hdisj_hv⟩
     have hnot_t : augTermVert gN m n r ∉ horiz ++ vert := by
       intro hmem
       simp only [List.mem_append, horiz, vert, List.mem_map, List.mem_range] at hmem
       rcases hmem with ⟨c', hc', heq⟩ | ⟨k, hk, heq⟩
-      · have := augGridVert_lt (gN := gN) hr (show c' < n by omega)
-        unfold augTermVert at heq; omega
-      · have := augGridVert_lt (gN := gN) (show r - 1 - k < m by omega) (show c < n by exact hc)
-        unfold augTermVert at heq; omega
+      · have := augGridVert_lt (gN := gN) hr (show c' < n by wr_omega)
+        unfold augTermVert at heq; wr_omega
+      · have := augGridVert_lt (gN := gN) (show r - 1 - k < m by wr_omega) (show c < n by exact hc)
+        unfold augTermVert at heq; wr_omega
     have hnd_thv : (augTermVert gN m n r :: (horiz ++ vert)).Nodup :=
       List.nodup_cons.mpr ⟨hnot_t, hnd_hv⟩
     have hsite_lt : S.sites.getD c 0 < gN := by
@@ -979,9 +979,9 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
       intro x hx
       simp only [List.mem_cons, List.mem_append, horiz, vert, List.mem_map, List.mem_range] at hx
       rcases hx with rfl | ⟨c', _, rfl⟩ | ⟨k, _, rfl⟩
-      · unfold augTermVert; omega
-      · unfold augGridVert; omega
-      · unfold augGridVert; omega
+      · unfold augTermVert; wr_omega
+      · unfold augGridVert; wr_omega
+      · unfold augGridVert; wr_omega
     simpa [vs, List.cons_append] using List.nodup_append.mpr
       ⟨hnd_thv, List.nodup_singleton _, fun a ha b hb => by
         simp only [List.mem_singleton] at hb; subst hb; exact hnot_s a ha⟩
@@ -998,7 +998,7 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
   have hvs_len : vs.length = c + r + 3 := by
     simp only [vs, horiz, vert, List.length_append, List.length_cons, List.length_nil,
       List.length_map, List.length_range]
-    omega
+    wr_omega
   have hvs_get : ∀ i (hi : i < vs.length),
       vs[i]'hi =
         if i = 0 then augTermVert gN m n r
@@ -1014,77 +1014,77 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
     | succ j =>
       simp only [List.getElem_cons_succ, Nat.succ_ne_zero, ↓reduceIte]
       by_cases hj1 : j < c + 1
-      · have hle1 : j + 1 ≤ c + 1 := by omega
+      · have hle1 : j + 1 ≤ c + 1 := by wr_omega
         simp only [hle1, ↓reduceIte]
         rw [List.getElem_append_left (by simp [horiz, hj1])]
         simp [horiz]
-      · have hnot1 : ¬ (j + 1 ≤ c + 1) := by omega
+      · have hnot1 : ¬ (j + 1 ≤ c + 1) := by wr_omega
         simp only [hnot1, ↓reduceIte]
-        rw [List.getElem_append_right (by simp [horiz]; omega)]
+        rw [List.getElem_append_right (by simp [horiz]; wr_omega)]
         simp only [horiz, List.length_map, List.length_range]
         by_cases hj2 : j - (c + 1) < r
-        · have hle2 : j + 1 ≤ c + 1 + r := by omega
+        · have hle2 : j + 1 ≤ c + 1 + r := by wr_omega
           simp only [hle2, ↓reduceIte]
           rw [List.getElem_append_left (by simp [vert, hj2])]
           simp only [vert, List.getElem_map, List.getElem_range]
-          congr 1; omega
-        · have hnot2 : ¬ (j + 1 ≤ c + 1 + r) := by omega
+          congr 1; wr_omega
+        · have hnot2 : ¬ (j + 1 ≤ c + 1 + r) := by wr_omega
           simp only [hnot2, ↓reduceIte]
-          rw [List.getElem_append_right (by simp [vert]; omega)]
+          rw [List.getElem_append_right (by simp [vert]; wr_omega)]
           simp [vert]
   have hstep : ∀ i (hi : i + 1 < vs.length),
       ∃ eid, ∃ heid : eid < (augGridGraph S m).m, Joins ((augGridGraph S m).edge ⟨eid, heid⟩)
-        (vs[i]'(by omega)) (vs[i + 1]'hi) := by
+        (vs[i]'(by wr_omega)) (vs[i + 1]'hi) := by
     intro i hi
     simp only [hvs_get]
     by_cases hi0 : i = 0
     · subst hi0
-      simp only [↓reduceIte, Nat.succ_ne_zero, show 1 ≤ c + 1 by omega, Nat.sub_self]
+      simp only [↓reduceIte, Nat.succ_ne_zero, show 1 ≤ c + 1 by wr_omega, Nat.sub_self]
       apply hmem_edge
       simp only [augGridGraph, List.mem_append]
       left; right
       unfold augTermEdges
-      have hn : 0 < S.sites.length := by omega
+      have hn : 0 < S.sites.length := by wr_omega
       simp only [hn, ↓reduceIte, List.mem_map, List.mem_range]
       exact ⟨r, hr, rfl⟩
     · by_cases hi1 : i + 1 ≤ c + 1
-      · have hi1' : i ≤ c + 1 := by omega
+      · have hi1' : i ≤ c + 1 := by wr_omega
         simp only [hi0, hi1, hi1', Nat.succ_ne_zero, ↓reduceIte, Nat.add_sub_cancel]
-        have hsub : i - 1 + 1 = i := by omega
+        have hsub : i - 1 + 1 = i := by wr_omega
         rw [← hsub]
         apply hmem_edge
         simp only [augGridGraph, List.mem_append]
         left; left; left; right
         simp only [augHorizEdges, List.mem_flatMap, List.mem_map, List.mem_range]
-        exact ⟨r, hr, i - 1, by omega, rfl⟩
+        exact ⟨r, hr, i - 1, by wr_omega, rfl⟩
       · by_cases hi2 : i + 1 ≤ c + 1 + r
-        · have hi2' : i ≤ c + 1 + r := by omega
+        · have hi2' : i ≤ c + 1 + r := by wr_omega
           simp only [hi0, hi1, hi2, hi2', Nat.succ_ne_zero, ↓reduceIte]
           by_cases hic : i ≤ c + 1
-          · have hic_eq : i = c + 1 := by omega
+          · have hic_eq : i = c + 1 := by wr_omega
             subst hic_eq
             simp only [le_refl, ↓reduceIte, Nat.add_sub_cancel]
-            have hr0 : c + r + 1 - (c + 1 + 1) = r - 1 := by omega
+            have hr0 : c + r + 1 - (c + 1 + 1) = r - 1 := by wr_omega
             rw [hr0]
             apply hmem_edge_symm
             simp only [augGridGraph, List.mem_append]
             left; left; right
             simp only [augVertEdges, List.mem_flatMap, List.mem_map, List.mem_range]
-            refine ⟨r - 1, by omega, c, hc, ?_⟩
-            have : r - 1 + 1 = r := by omega
+            refine ⟨r - 1, by wr_omega, c, hc, ?_⟩
+            have : r - 1 + 1 = r := by wr_omega
             rw [this]
           · simp only [hic, ↓reduceIte]
             apply hmem_edge_symm
             simp only [augGridGraph, List.mem_append]
             left; left; right
             simp only [augVertEdges, List.mem_flatMap, List.mem_map, List.mem_range]
-            refine ⟨c + r + 1 - (i + 1), by omega, c, hc, ?_⟩
-            have : c + r + 1 - (i + 1) + 1 = c + r + 1 - i := by omega
+            refine ⟨c + r + 1 - (i + 1), by wr_omega, c, hc, ?_⟩
+            have : c + r + 1 - (i + 1) + 1 = c + r + 1 - i := by wr_omega
             rw [this]
-        · have hieq : i = c + 1 + r := by omega
+        · have hieq : i = c + 1 + r := by wr_omega
           subst hieq
-          have hnot1 : ¬ (c + 1 + r + 1 ≤ c + 1) := by omega
-          have hnot2 : ¬ (c + 1 + r + 1 ≤ c + 1 + r) := by omega
+          have hnot1 : ¬ (c + 1 + r + 1 ≤ c + 1) := by wr_omega
+          have hnot2 : ¬ (c + 1 + r + 1 ≤ c + 1 + r) := by wr_omega
           have hle2 : c + 1 + r ≤ c + 1 + r := le_rfl
           by_cases hr0 : r = 0
           · subst hr0
@@ -1092,17 +1092,17 @@ private theorem exists_grid_arm {S : Society} (hS : S.IsValid) {m r c : ℕ}
             apply hmem_edge
             simp only [augGridGraph, List.mem_append]
             right; unfold augBotEdges
-            have hm0 : 0 < m := by omega
+            have hm0 : 0 < m := by wr_omega
             simp only [hm0, ↓reduceIte, List.mem_map, List.mem_range]
             exact ⟨c, hc, rfl⟩
-          · have hnotc : ¬ (c + 1 + r ≤ c + 1) := by omega
+          · have hnotc : ¬ (c + 1 + r ≤ c + 1) := by wr_omega
             simp only [hi0, hnotc, hle2, hnot1, hnot2, Nat.succ_ne_zero, ↓reduceIte]
-            have hz : c + r + 1 - (c + 1 + r) = 0 := by omega
+            have hz : c + r + 1 - (c + 1 + r) = 0 := by wr_omega
             rw [hz]
             apply hmem_edge
             simp only [augGridGraph, List.mem_append]
             right; unfold augBotEdges
-            have hm0 : 0 < m := by omega
+            have hm0 : 0 < m := by wr_omega
             simp only [hm0, ↓reduceIte, List.mem_map, List.mem_range]
             exact ⟨c, hc, rfl⟩
   obtain ⟨A, hAvs, hAP⟩ := exists_path_of_adj_list (by simp [vs]) hnd hlt_v hstep
@@ -1154,7 +1154,7 @@ theorem Transaction.IsImproperTransaction.isTwoBankPairing {S : Society} {T : Tr
       rcases hy with rfl | rfl
       · exact hfirst_mem _ (List.getElem_mem hj)
       · exact hlast_mem _ (List.getElem_mem hj)
-    exact hdisj_paths ⟨i, hi⟩ ⟨j, hj⟩ (by simp [Fin.ext_iff]; omega) x hxi hxj
+    exact hdisj_paths ⟨i, hi⟩ ⟨j, hj⟩ (by simp [Fin.ext_iff]; wr_omega) x hxi hxj
   · intro p hp
     rcases List.mem_map.mp hp with ⟨P, hP, rfl⟩
     exact hAB P hP
@@ -1164,14 +1164,14 @@ theorem Path.isPathIn_augGridGraph {S : Society} {m : ℕ} {P : Path}
     (hP : P.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m}) :
     P.IsPathIn (augGridGraph S m) {v | v < (augGridGraph S m).n} {e | e < (augGridGraph S m).m} := by
   have hm_le : S.graph.m ≤ (augGridGraph S m).m := by
-    simp only [augGridGraph, Graph.m, List.length_append]; omega
+    simp only [augGridGraph, Graph.m, List.length_append]; wr_omega
   refine ⟨hP.1, hP.2.1, hP.2.2.1, fun v hv => by
     have : v < S.graph.n := hP.2.2.2.1 v hv
     change v < (augGridGraph S m).n
-    simp only [augGridGraph]; omega, ?_⟩
+    simp only [augGridGraph]; wr_omega, ?_⟩
   intro i
   obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 i
-  have hlt : P.edges[i] < (augGridGraph S m).m := by omega
+  have hlt : P.edges[i] < (augGridGraph S m).m := by wr_omega
   refine ⟨hlt, hlt, ?_⟩
   have hedge : (augGridGraph S m).edge ⟨P.edges[i], hlt⟩ = S.graph.edge ⟨P.edges[i], hgm⟩ := by
     simp only [Graph.edge]
@@ -1244,7 +1244,7 @@ private theorem idxPairs_isCrooked {S : Society} (hS : S.IsValid) {u : ℕ} (hu 
     rcases hcyc_ab_e with ⟨r, hr⟩
     have hlen_eq : (List.ofFn a ++ List.ofFn b).length = (eSites.rotate r).length := by
       rw [List.length_rotate, heSites_len, List.length_append, List.length_ofFn, List.length_ofFn,
-        List.length_map, hlen]; omega
+        List.length_map, hlen]; wr_omega
     have heq_rot := hr.eq_of_length hlen_eq
     refine ⟨r, ?_⟩
     have hmap_eq : List.ofFn a' ++ List.ofFn b' = (List.range (2 * u)).rotate r := by
@@ -1256,7 +1256,7 @@ private theorem idxPairs_isCrooked {S : Society} (hS : S.IsValid) {u : ℕ} (hu 
       have hk' : k < 2 * u := by simpa [heSites_len] using hk
       rw [List.getElem_map, List.getElem_rotate, List.getElem_rotate, List.getElem_range]
       simp only [heSites_len, List.length_range]
-      exact heSites_nd.idxOf_getElem ((k + r) % (2 * u)) (by rw [heSites_len]; exact Nat.mod_lt _ (by omega))
+      exact heSites_nd.idxOf_getElem ((k + r) % (2 * u)) (by rw [heSites_len]; exact Nat.mod_lt _ (by wr_omega))
     rw [hmap_eq]
   have htb_bp := isTwoBankPairing_bijection hS.2.1 a b hord π
   have hnd_sym : ∀ l : List (ℕ × ℕ), (pairEnds l).Nodup → (l.map fun p => s(p.1, p.2)).Nodup := by
@@ -1298,9 +1298,9 @@ private theorem idxPairs_isCrooked {S : Society} (hS : S.IsValid) {u : ℕ} (hu 
       · simp only [Fin.getElem_fin] at h1 h2; rw [h1, h2, hek, Sym2.eq_swap]
   have hcr_bp : IsCrookedPairing S.sites (bijectionPairs a b π) :=
     (IsCrookedPairing.of_unordered_perm hperm).mp hcrP
-  have hπ_cr := (isCrookedPairing_bijection_iff (by simp [hlen]; omega) hS.2.1 a b hord π).mp hcr_bp
+  have hπ_cr := (isCrookedPairing_bijection_iff (by simp [hlen]; wr_omega) hS.2.1 a b hord π).mp hcr_bp
   have hcr_bp' : IsCrookedPairing (List.range (2 * u)) (bijectionPairs a' b' π) :=
-    (isCrookedPairing_bijection_iff (by simp [hlen]; omega) List.nodup_range a' b' hord' π).mpr hπ_cr
+    (isCrookedPairing_bijection_iff (by simp [hlen]; wr_omega) List.nodup_range a' b' hord' π).mpr hπ_cr
   have hperm_idx : (idxPairs.map fun p => s(p.1, p.2)).Perm
       ((bijectionPairs a' b' π).map fun p => s(p.1, p.2)) := by
     have hidx_map : idxPairs = (T.paths.map fun P => (P.first, P.last)).map
@@ -1403,7 +1403,7 @@ private theorem concat_arm_path_arm {S : Society} {m : ℕ}
       simp [ha]
   have hA2_tl_ne : A₂.reverse.verts.tail ≠ [] := by
     have hne : A₂.first ≠ A₂.last := by
-      rw [hA₂_f, hA₂_l]; unfold augTermVert; omega
+      rw [hA₂_f, hA₂_l]; unfold augTermVert; wr_omega
     cases hrv : A₂.reverse.verts with
     | nil => exact (hA2_rev.1 hrv).elim
     | cons a tl =>
@@ -1467,7 +1467,7 @@ private theorem concat_arm_path_arm {S : Society} {m : ℕ}
     · have hlt : w < S.graph.n := hP.2.2.2.1 w hwP
       simp only [augTerminals, List.mem_map, List.mem_range] at hwt
       obtain ⟨r', _, rfl⟩ := hwt
-      unfold augTermVert at hlt; omega
+      unfold augTermVert at hlt; wr_omega
     · have heq := hA₁_term w hwA1 hwt
       apply hw_ne_first; rw [hQ_first, augTerminals_getD S m r₁.1 r₁.2]; exact heq
     · have heq := hA₂_term w hwA2 hwt
@@ -1530,8 +1530,8 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
     rw [List.toFinset_card_of_nodup hidxs_nd, List.toFinset_card_of_nodup hends_nd, hends_len] at hbij
     exact hbij
   have hidxs_mono : ∀ i j (hi : i < 2 * u) (hj : j < 2 * u), i < j →
-      idxs[i]'(by omega) < idxs[j]'(by omega) := fun i j hi hj hij =>
-    List.pairwise_iff_getElem.mp hidxs_pw i j (by omega) (by omega) hij
+      idxs[i]'(by wr_omega) < idxs[j]'(by wr_omega) := fun i j hi hj hij =>
+    List.pairwise_iff_getElem.mp hidxs_pw i j (by wr_omega) (by wr_omega) hij
   -- Define `eSite r = S.sites.getD (idxs[r]) 0` for `r < 2 * u`.
   let eSites : List ℕ := idxs.map fun c => S.sites.getD c 0
   have heSites_len : eSites.length = 2 * u := by simp [eSites, hidxs_len]
@@ -1562,7 +1562,7 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
   have hidx_bij : ∀ r (hr : r < 2 * u), eSites.idxOf (eSites[r]'(by rw [heSites_len]; exact hr)) = r :=
     fun r hr => heSites_nd.idxOf_getElem r (by rw [heSites_len]; exact hr)
   have hmem_eSites_get : ∀ v (hv : v ∈ T.ends), eSites[eSites.idxOf v]'(by
-      have := List.idxOf_lt_length_of_mem ((heSites_mem_iff v).mpr hv); omega) = v := fun v hv =>
+      have := List.idxOf_lt_length_of_mem ((heSites_mem_iff v).mpr hv); wr_omega) = v := fun v hv =>
     List.getElem_idxOf _
   -- Show `IsCrookedPairing (List.range (2 * u)) idxPairs` by pulling back `hcrP` along `eSites`.
   have he_filt : eSites = S.sites.filter fun v => decide (v ∈ T.ends) := by
@@ -1585,15 +1585,15 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
         A.IsPathIn (augGridGraph S (2 * u))
           {v | v < (augGridGraph S (2 * u)).n} {e | e < (augGridGraph S (2 * u)).m} ∧
         A.first = augTermVert S.graph.n (2 * u) S.sites.length r.1 ∧
-        A.last = eSites[r.1]'(by omega) ∧
+        A.last = eSites[r.1]'(by wr_omega) ∧
         (∀ v ∈ A.verts,
           v = augTermVert S.graph.n (2 * u) S.sites.length r.1 ∨
-          v = eSites[r.1]'(by omega) ∨
-          (∃ c' ≤ idxs[r.1]'(by omega), v = augGridVert S.graph.n S.sites.length r.1 c') ∨
-          (∃ r' ≤ r.1, v = augGridVert S.graph.n S.sites.length r' (idxs[r.1]'(by omega)))) := fun r => by
-    have hrc : idxs[r.1]'(by omega) < S.sites.length :=
-      ((hidxs_mem _).mp (List.getElem_mem (by omega))).1
-    have heq_site : S.sites.getD (idxs[r.1]'(by omega)) 0 = eSites[r.1]'(by omega) := by
+          v = eSites[r.1]'(by wr_omega) ∨
+          (∃ c' ≤ idxs[r.1]'(by wr_omega), v = augGridVert S.graph.n S.sites.length r.1 c') ∨
+          (∃ r' ≤ r.1, v = augGridVert S.graph.n S.sites.length r' (idxs[r.1]'(by wr_omega)))) := fun r => by
+    have hrc : idxs[r.1]'(by wr_omega) < S.sites.length :=
+      ((hidxs_mem _).mp (List.getElem_mem (by wr_omega))).1
+    have heq_site : S.sites.getD (idxs[r.1]'(by wr_omega)) 0 = eSites[r.1]'(by wr_omega) := by
       simp [eSites]
     have h := exists_grid_arm hS (m := 2 * u) r.2 hrc
     rwa [heq_site] at h
@@ -1606,62 +1606,62 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
         r₁ = r₂ ∧ c₁ = c₂ := by
       intro r₁ r₂ c₁ c₂ hc₁ hc₂ heq
       unfold augGridVert at heq
-      have hn_pos : 0 < S.sites.length := by omega
+      have hn_pos : 0 < S.sites.length := by wr_omega
       have h1 : S.sites.length * r₁ + c₁ = S.sites.length * r₂ + c₂ := by
-        have : r₁ * S.sites.length + c₁ = r₂ * S.sites.length + c₂ := by omega
-        linarith
+        have : r₁ * S.sites.length + c₁ = r₂ * S.sites.length + c₂ := by wr_omega
+        wr_linarith
       have hq := congrArg (· / S.sites.length) h1
       have hr' := congrArg (· % S.sites.length) h1
       rw [Nat.mul_add_div hn_pos, Nat.mul_add_div hn_pos,
           Nat.div_eq_of_lt hc₁, Nat.div_eq_of_lt hc₂] at hq
       rw [Nat.mul_add_mod, Nat.mul_add_mod, Nat.mod_eq_of_lt hc₁, Nat.mod_eq_of_lt hc₂] at hr'
-      exact ⟨by omega, hr'⟩
+      exact ⟨by wr_omega, hr'⟩
     have hlt_disj : ∀ r₁ r₂ : Fin (2 * u), r₁.1 < r₂.1 → ∀ v ∈ (arm r₁).verts, v ∉ (arm r₂).verts := by
       intro r₁ r₂ hlt v hv1 hv2
-      have hc₁ : idxs[r₁.1]'(by omega) < S.sites.length := ((hidxs_mem _).mp (List.getElem_mem _)).1
-      have hc₂ : idxs[r₂.1]'(by omega) < S.sites.length := ((hidxs_mem _).mp (List.getElem_mem _)).1
-      have hc12 : idxs[r₁.1]'(by omega) < idxs[r₂.1]'(by omega) := hidxs_mono r₁.1 r₂.1 r₁.2 r₂.2 hlt
-      have hs1_lt : eSites[r₁.1]'(by omega) < S.graph.n := hS.2.2 _ (heSites_sub.subset (List.getElem_mem _))
-      have hs2_lt : eSites[r₂.1]'(by omega) < S.graph.n := hS.2.2 _ (heSites_sub.subset (List.getElem_mem _))
-      have hs_ne : eSites[r₁.1]'(by omega) ≠ eSites[r₂.1]'(by omega) := fun h => by
-        have := (List.Nodup.getElem_inj_iff heSites_nd).mp h; omega
+      have hc₁ : idxs[r₁.1]'(by wr_omega) < S.sites.length := ((hidxs_mem _).mp (List.getElem_mem _)).1
+      have hc₂ : idxs[r₂.1]'(by wr_omega) < S.sites.length := ((hidxs_mem _).mp (List.getElem_mem _)).1
+      have hc12 : idxs[r₁.1]'(by wr_omega) < idxs[r₂.1]'(by wr_omega) := hidxs_mono r₁.1 r₂.1 r₁.2 r₂.2 hlt
+      have hs1_lt : eSites[r₁.1]'(by wr_omega) < S.graph.n := hS.2.2 _ (heSites_sub.subset (List.getElem_mem _))
+      have hs2_lt : eSites[r₂.1]'(by wr_omega) < S.graph.n := hS.2.2 _ (heSites_sub.subset (List.getElem_mem _))
+      have hs_ne : eSites[r₁.1]'(by wr_omega) ≠ eSites[r₂.1]'(by wr_omega) := fun h => by
+        have := (List.Nodup.getElem_inj_iff heSites_nd).mp h; wr_omega
       have hv_lt1 := (harm r₁).2.2.2 v hv1
       have hv_lt2 := (harm r₂).2.2.2 v hv2
       rcases hv_lt1 with rfl | rfl | ⟨c', hc', rfl⟩ | ⟨r', hr', rfl⟩ <;>
         rcases hv_lt2 with heq | heq | ⟨c'', hc'', heq⟩ | ⟨r'', hr'', heq⟩
-      · unfold augTermVert at heq; omega
-      · unfold augTermVert at heq; omega
-      · have := augGridVert_lt (gN := S.graph.n) r₂.2 (show c'' < S.sites.length by omega)
-        unfold augTermVert at heq; omega
-      · have := augGridVert_lt (gN := S.graph.n) (show r'' < 2 * u by omega) hc₂
-        unfold augTermVert at heq; omega
-      · unfold augTermVert at heq; omega
+      · unfold augTermVert at heq; wr_omega
+      · unfold augTermVert at heq; wr_omega
+      · have := augGridVert_lt (gN := S.graph.n) r₂.2 (show c'' < S.sites.length by wr_omega)
+        unfold augTermVert at heq; wr_omega
+      · have := augGridVert_lt (gN := S.graph.n) (show r'' < 2 * u by wr_omega) hc₂
+        unfold augTermVert at heq; wr_omega
+      · unfold augTermVert at heq; wr_omega
       · exact hs_ne heq
-      · unfold augGridVert at heq; omega
-      · unfold augGridVert at heq; omega
-      · have := augGridVert_lt (gN := S.graph.n) r₁.2 (show c' < S.sites.length by omega)
-        unfold augTermVert at heq; omega
-      · unfold augGridVert at heq; omega
-      · have := (hgrid_inj r₁.1 r₂.1 c' c'' (by omega) (by omega) heq).1; omega
-      · have := (hgrid_inj r₁.1 r'' c' (idxs[r₂.1]'(by omega)) (by omega) hc₂ heq).2; omega
-      · have := augGridVert_lt (gN := S.graph.n) (show r' < 2 * u by omega) hc₁
-        unfold augTermVert at heq; omega
-      · unfold augGridVert at heq; omega
-      · have := (hgrid_inj r' r₂.1 (idxs[r₁.1]'(by omega)) c'' hc₁ (by omega) heq).1; omega
-      · have := (hgrid_inj r' r'' (idxs[r₁.1]'(by omega)) (idxs[r₂.1]'(by omega)) hc₁ hc₂ heq).2; omega
+      · unfold augGridVert at heq; wr_omega
+      · unfold augGridVert at heq; wr_omega
+      · have := augGridVert_lt (gN := S.graph.n) r₁.2 (show c' < S.sites.length by wr_omega)
+        unfold augTermVert at heq; wr_omega
+      · unfold augGridVert at heq; wr_omega
+      · have := (hgrid_inj r₁.1 r₂.1 c' c'' (by wr_omega) (by wr_omega) heq).1; wr_omega
+      · have := (hgrid_inj r₁.1 r'' c' (idxs[r₂.1]'(by wr_omega)) (by wr_omega) hc₂ heq).2; wr_omega
+      · have := augGridVert_lt (gN := S.graph.n) (show r' < 2 * u by wr_omega) hc₁
+        unfold augTermVert at heq; wr_omega
+      · unfold augGridVert at heq; wr_omega
+      · have := (hgrid_inj r' r₂.1 (idxs[r₁.1]'(by wr_omega)) c'' hc₁ (by wr_omega) heq).1; wr_omega
+      · have := (hgrid_inj r' r'' (idxs[r₁.1]'(by wr_omega)) (idxs[r₂.1]'(by wr_omega)) hc₁ hc₂ heq).2; wr_omega
     intro r₁ r₂ hne v hv1 hv2
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hne) with hlt | hgt
     · exact hlt_disj r₁ r₂ hlt v hv1 hv2
     · exact hlt_disj r₂ r₁ hgt v hv2 hv1
   -- For each `r : Fin (2 * u)`, every vertex of `arm r` other than `eSites[r]` is `≥ S.graph.n`,
   -- and every vertex of `arm r` other than `t_r` is NOT in `augTerminals S (2 * u)`.
-  have harm_ge : ∀ r : Fin (2 * u), ∀ v ∈ (arm r).verts, v < S.graph.n → v = eSites[r.1]'(by omega) := by
+  have harm_ge : ∀ r : Fin (2 * u), ∀ v ∈ (arm r).verts, v < S.graph.n → v = eSites[r.1]'(by wr_omega) := by
     intro r v hv hlt
     rcases (harm r).2.2.2 v hv with rfl | rfl | ⟨c', _, rfl⟩ | ⟨r', _, rfl⟩
-    · unfold augTermVert at hlt; omega
+    · unfold augTermVert at hlt; wr_omega
     · rfl
-    · unfold augGridVert at hlt; omega
-    · unfold augGridVert at hlt; omega
+    · unfold augGridVert at hlt; wr_omega
+    · unfold augGridVert at hlt; wr_omega
   have harm_term : ∀ r : Fin (2 * u), ∀ v ∈ (arm r).verts, v ∈ augTerminals S (2 * u) →
       v = augTermVert S.graph.n (2 * u) S.sites.length r.1 := by
     intro r v hv hvt
@@ -1669,14 +1669,14 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
     obtain ⟨r', hr', rfl⟩ := hvt
     rcases (harm r).2.2.2 _ hv with heq | heq | ⟨c', hc', heq⟩ | ⟨r'', hr'', heq⟩
     · exact heq
-    · have hs := hS.2.2 _ (heSites_sub.subset (List.getElem_mem (by omega : r.1 < eSites.length)))
-      unfold augTermVert at heq; omega
-    · have hc := ((hidxs_mem _).mp (List.getElem_mem (by omega : r.1 < idxs.length))).1
-      have := augGridVert_lt (gN := S.graph.n) r.2 (show c' < S.sites.length by omega)
-      unfold augTermVert at heq; omega
-    · have hc := ((hidxs_mem _).mp (List.getElem_mem (by omega : r.1 < idxs.length))).1
-      have := augGridVert_lt (gN := S.graph.n) (show r'' < 2 * u by omega) hc
-      unfold augTermVert at heq; omega
+    · have hs := hS.2.2 _ (heSites_sub.subset (List.getElem_mem (by wr_omega : r.1 < eSites.length)))
+      unfold augTermVert at heq; wr_omega
+    · have hc := ((hidxs_mem _).mp (List.getElem_mem (by wr_omega : r.1 < idxs.length))).1
+      have := augGridVert_lt (gN := S.graph.n) r.2 (show c' < S.sites.length by wr_omega)
+      unfold augTermVert at heq; wr_omega
+    · have hc := ((hidxs_mem _).mp (List.getElem_mem (by wr_omega : r.1 < idxs.length))).1
+      have := augGridVert_lt (gN := S.graph.n) (show r'' < 2 * u by wr_omega) hc
+      unfold augTermVert at heq; wr_omega
   -- For each `k : Fin M.length`, locate the corresponding path in `T.paths` and extend it by its two arms.
   have hmatch_k : ∀ k : Fin M.length,
       ∃ j : Fin T.paths.length,
@@ -1707,7 +1707,7 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
           fun h => by simp only [Fin.getElem_fin] at h; exact hpw k₁.1 k₂.1 k₁.2 k₂.2 hlt (a := M[k₁.1].1) (by simp) (by simp [h])⟩
       · exact ⟨fun h => by simp only [Fin.getElem_fin] at h; exact hpw k₂.1 k₁.1 k₂.2 k₁.2 hgt (a := M[k₁.1].1) (by simp [h]) (by simp),
           fun h => by simp only [Fin.getElem_fin] at h; exact hpw k₂.1 k₁.1 k₂.2 k₁.2 hgt (a := M[k₁.1].1) (by simp [h]) (by simp)⟩
-    rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rcases h2 with ⟨hc, hd⟩ | ⟨hc, hd⟩ <;> omega
+    rcases h1 with ⟨ha, hb⟩ | ⟨ha, hb⟩ <;> rcases h2 with ⟨hc, hd⟩ | ⟨hc, hd⟩ <;> wr_omega
   -- Helper: build the extended path `arm r₁ ++ P_dir ++ (arm r₂).reverse`.
   have hext_k : ∀ k : Fin M.length,
       ∃ Q : Path,
@@ -1740,27 +1740,27 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
       dsimp only [P]; split_ifs
       · exact hP0_path
       · exact Path.reverse_isPathIn hP0_path
-    have hP_first : P.first = eSites[r₁.1]'(by omega) := by
+    have hP_first : P.first = eSites[r₁.1]'(by wr_omega) := by
       dsimp only [P]; split_ifs with h1
       · have h2 := hmem_eSites_get P0.first hP0_f_ends
-        have h3 : eSites[r₁.1]'(by omega) = eSites[eSites.idxOf P0.first]'(by
-            have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_f_ends); omega) := by
+        have h3 : eSites[r₁.1]'(by wr_omega) = eSites[eSites.idxOf P0.first]'(by
+            have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_f_ends); wr_omega) := by
           congr 1; exact h1.symm
         exact (h3.trans h2).symm
       · rcases hidxT k with ⟨ha, _⟩ | ⟨_, hb⟩
         · exact (h1 ha).elim
         · rw [P0.reverse_first hP0_path.1]
           have h2 := hmem_eSites_get P0.last hP0_l_ends
-          have h3 : eSites[r₁.1]'(by omega) = eSites[eSites.idxOf P0.last]'(by
-              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_l_ends); omega) := by
+          have h3 : eSites[r₁.1]'(by wr_omega) = eSites[eSites.idxOf P0.last]'(by
+              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_l_ends); wr_omega) := by
             congr 1; exact hb.symm
           exact (h3.trans h2).symm
-    have hP_last : P.last = eSites[r₂.1]'(by omega) := by
+    have hP_last : P.last = eSites[r₂.1]'(by wr_omega) := by
       dsimp only [P]; split_ifs with h1
       · rcases hidxT k with ⟨_, hb⟩ | ⟨ha, hb⟩
         · have h2 := hmem_eSites_get P0.last hP0_l_ends
-          have h3 : eSites[r₂.1]'(by omega) = eSites[eSites.idxOf P0.last]'(by
-              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_l_ends); omega) := by
+          have h3 : eSites[r₂.1]'(by wr_omega) = eSites[eSites.idxOf P0.last]'(by
+              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_l_ends); wr_omega) := by
             congr 1; exact hb.symm
           exact (h3.trans h2).symm
         · exact (hmk.2.2 (h1.symm.trans ha)).elim
@@ -1768,14 +1768,14 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
         · exact (h1 ha).elim
         · rw [P0.reverse_last hP0_path.1]
           have h2 := hmem_eSites_get P0.first hP0_f_ends
-          have h3 : eSites[r₂.1]'(by omega) = eSites[eSites.idxOf P0.first]'(by
-              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_f_ends); omega) := by
+          have h3 : eSites[r₂.1]'(by wr_omega) = eSites[eSites.idxOf P0.first]'(by
+              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hP0_f_ends); wr_omega) := by
             congr 1; exact ha.symm
           exact (h3.trans h2).symm
-    have hs12 : eSites[r₁.1]'(by omega) ≠ eSites[r₂.1]'(by omega) := fun h =>
+    have hs12 : eSites[r₁.1]'(by wr_omega) ≠ eSites[r₂.1]'(by wr_omega) := fun h =>
       hr12 (Fin.ext ((List.Nodup.getElem_inj_iff heSites_nd).mp h))
-    have hs2_lt : eSites[r₂.1]'(by omega) < S.graph.n :=
-      hS.2.2 _ (heSites_sub.subset (List.getElem_mem (by omega : r₂.1 < eSites.length)))
+    have hs2_lt : eSites[r₂.1]'(by wr_omega) < S.graph.n :=
+      hS.2.2 _ (heSites_sub.subset (List.getElem_mem (by wr_omega : r₂.1 < eSites.length)))
     obtain ⟨Q, hQ_path, hQ_first, hQ_last, hQ_inner, hQ_verts⟩ :=
       concat_arm_path_arm hs12 hs2_lt
         (harm r₁).1 (harm r₁).2.1 (harm r₁).2.2.1 (harm_ge r₁) (harm_term r₁)
@@ -1841,7 +1841,7 @@ theorem lemma_12_1_completeness {S : Society} (hS : S.IsValid) {u : ℕ} (hu : 2
           intro w hw heq
           have h2 := hmem_eSites_get w hw
           have h3 : eSites[r.1]'hr_len = eSites[eSites.idxOf w]'(by
-              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hw); omega) := by
+              have := List.idxOf_lt_length_of_mem ((heSites_mem_iff _).mpr hw); wr_omega) := by
             congr 1; exact heq.symm
           exact h3.trans h2
         have hdisj_or : eSites.idxOf (T.paths[idxT kB]).first = r.1 ∨

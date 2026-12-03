@@ -75,9 +75,9 @@ def SiteInGap {S : Society} {t : ℕ} (cyl : BankedCylinder S t) {u : ℕ} (x : 
 -/
 def bankMap {t x : ℕ} (ht : 2 ∣ t) (hx : 2 ∣ x) (rMap bMap : Fin (x / 2) → Fin (t / 2))
     (idx : Fin x) : Fin t :=
-  if h : idx.1 < x / 2 then ⟨(rMap ⟨idx.1, h⟩).1, by have := (rMap ⟨idx.1, h⟩).2; omega⟩
-  else ⟨t / 2 + (bMap ⟨idx.1 - x / 2, by have := idx.2; omega⟩).1,
-    by have := (bMap ⟨idx.1 - x / 2, by have := idx.2; omega⟩).2; omega⟩
+  if h : idx.1 < x / 2 then ⟨(rMap ⟨idx.1, h⟩).1, by have := (rMap ⟨idx.1, h⟩).2; wr_omega⟩
+  else ⟨t / 2 + (bMap ⟨idx.1 - x / 2, by have := idx.2; wr_omega⟩).1,
+    by have := (bMap ⟨idx.1 - x / 2, by have := idx.2; wr_omega⟩).2; wr_omega⟩
 
 /-! ## The witness for one child -/
 
@@ -162,21 +162,21 @@ structure Lemma108Out (B x : ℕ) {S : Society} {t : ℕ} (cyl : BankedCylinder 
         (pairs c) (Fp c) ∧
       (∀ j < (pairs c).length, ∀ v ∈ ((Fp c).getD j ⟨[], []⟩).inner, v ∉ (Sc c).sites) ∧
       IsSupportedAt (Fp c) (selectedRays (cylc c).allRadials (pairs c))
-        ((cylc c).closedInnerAt ⟨x - 1, by omega⟩) ((cylc c).C ⟨x - 1, by omega⟩)) →
+        ((cylc c).closedInnerAt ⟨x - 1, by wr_omega⟩) ((cylc c).C ⟨x - 1, by wr_omega⟩)) →
     IsRayLinkage S cyl.allRadials
       (List.ofFn fun c => (pairs c).map fun q =>
         (gapIndex (bankMap cyl.ht_even (cylc c).ht_even (rMap c) (bMap c)) q.1,
           gapIndex (bankMap cyl.ht_even (cylc c).ht_even (rMap c) (bMap c)) q.2)).flatten
       (List.ofFn fun c => List.zipWith
         (legExtend (legAt (legs c)) (emb c).vEmb (emb c).eEmb) (Fp c) (pairs c)).flatten
-      (cyl.outerAt ⟨t - 2, by omega⟩)
+      (cyl.outerAt ⟨t - 2, by wr_omega⟩)
   /-- A supported child subgraph extended by the legs of its selected radial paths: a subgraph of
   the parent that meets the society only at the ends of its legs and agrees with its radial paths on
   `O_{t-1}`.
   -/
   extend_sub : ∀ c (H : Subgraph) (Sel : Finset (Fin x)), H.IsSubgraphOf (Sc c).graph →
     SubgraphSupportedAt H (cylc c).allRadials Sel
-      ((cylc c).closedInnerAt ⟨x - 1, by omega⟩) ((cylc c).C ⟨x - 1, by omega⟩) →
+      ((cylc c).closedInnerAt ⟨x - 1, by wr_omega⟩) ((cylc c).C ⟨x - 1, by wr_omega⟩) →
     (H.extendByLegs (emb c).vEmb (emb c).eEmb (legs c) Sel).IsSubgraphOf S.graph ∧
     (∀ v ∈ (H.extendByLegs (emb c).vEmb (emb c).eEmb (legs c) Sel).verts, v ∈ S.sites →
       ∃ idx ∈ Sel,
@@ -184,15 +184,15 @@ structure Lemma108Out (B x : ℕ) {S : Society} {t : ℕ} (cyl : BankedCylinder 
     (H.extendByLegs (emb c).vEmb (emb c).eEmb (legs c) Sel).AgreesOn
       (raysOn (fun idx => cyl.allRadials (bankMap cyl.ht_even (cylc c).ht_even (rMap c) (bMap c)
         idx)) Sel)
-      (cyl.outerAt ⟨t - 2, by omega⟩)
+      (cyl.outerAt ⟨t - 2, by wr_omega⟩)
   /-- Extensions of disjoint supported child subgraphs are disjoint, also across the two children
   ("jointly, preserving disjointness"). -/
   extend_disjoint : ∀ c₁ c₂ (H₁ H₂ : Subgraph) (Sel₁ Sel₂ : Finset (Fin x)),
     H₁.IsSubgraphOf (Sc c₁).graph → H₂.IsSubgraphOf (Sc c₂).graph →
     SubgraphSupportedAt H₁ (cylc c₁).allRadials Sel₁
-      ((cylc c₁).closedInnerAt ⟨x - 1, by omega⟩) ((cylc c₁).C ⟨x - 1, by omega⟩) →
+      ((cylc c₁).closedInnerAt ⟨x - 1, by wr_omega⟩) ((cylc c₁).C ⟨x - 1, by wr_omega⟩) →
     SubgraphSupportedAt H₂ (cylc c₂).allRadials Sel₂
-      ((cylc c₂).closedInnerAt ⟨x - 1, by omega⟩) ((cylc c₂).C ⟨x - 1, by omega⟩) →
+      ((cylc c₂).closedInnerAt ⟨x - 1, by wr_omega⟩) ((cylc c₂).C ⟨x - 1, by wr_omega⟩) →
     (c₁ = c₂ → Disjoint H₁.verts H₂.verts) →
     Disjoint (H₁.extendByLegs (emb c₁).vEmb (emb c₁).eEmb (legs c₁) Sel₁).verts
       (H₂.extendByLegs (emb c₂).vEmb (emb c₂).eEmb (legs c₂) Sel₂).verts
@@ -204,9 +204,9 @@ structure Lemma108Out (B x : ℕ) {S : Society} {t : ℕ} (cyl : BankedCylinder 
 /-- `2 ≤ M x` and `1 ≤ x` for `128 ≤ M ≤ x`. -/
 theorem lemma108_two_le {M x : ℕ} (hM : 128 ≤ M) (hx : M ≤ x) : 2 ≤ M * x := by
   have := Nat.mul_le_mul hM hx
-  omega
+  wr_omega
 
-theorem lemma108_one_le {M x : ℕ} (hM : 128 ≤ M) (hx : M ≤ x) : 1 ≤ x := by omega
+theorem lemma108_one_le {M x : ℕ} (hM : 128 ≤ M) (hx : M ≤ x) : 1 ≤ x := by wr_omega
 
 /-! ## The statement -/
 
@@ -234,41 +234,41 @@ structure Lemma108Statement where
       (cyl.outerAt ⟨m p B * x - 1, by
         have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
         have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-        omega⟩) B →
+        wr_omega⟩) B →
     ∀ (Q : Transaction) (π : Equiv.Perm (Fin (m p B * x / 32))),
     let u := m p B * x / 32
     Q.IsTransaction S → Q.IsCrooked S.sites → Q.paths.length = u →
     π ⟨0, by
         have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
         have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-        omega⟩ ≠
+        wr_omega⟩ ≠
       ⟨u - 1, by
         have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
         have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-        omega⟩ →
+        wr_omega⟩ →
     (Q.paths.map fun P => (P.first, P.last)) =
       bijectionPairs
         (fun i : Fin u => (cyl.red ⟨x + i.1, by
           have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
           have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-          omega⟩).first)
+          wr_omega⟩).first)
         (fun j : Fin u => (cyl.blue ⟨x + j.1, by
           have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
           have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-          omega⟩).first) π →
+          wr_omega⟩).first) π →
     IsCoterminal Q.paths
       (List.ofFn (fun i : Fin u => cyl.red ⟨x + i.1, by
           have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
           have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-          omega⟩) ++
+          wr_omega⟩) ++
        List.ofFn (fun j : Fin u => cyl.blue ⟨x + j.1, by
           have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
           have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-          omega⟩))
+          wr_omega⟩))
       (cyl.outerAt ⟨6 * u + 12, by
           have hm128 : 128 ≤ m p B := le_trans (le_max_left _ _) (hm_ge p B hp hB)
           have : 128 * x ≤ m p B * x := Nat.mul_le_mul_right x hm128
-          omega⟩) →
+          wr_omega⟩) →
     Nonempty (Lemma108Out B x cyl
       (lemma108_two_le (le_trans (le_max_left _ _) (hm_ge p B hp hB)) hx_ge)
       (lemma108_one_le (le_trans (le_max_left _ _) (hm_ge p B hp hB)) hx_ge) π (m p B))

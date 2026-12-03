@@ -50,7 +50,7 @@ private lemma lastIdxInMask_of_exists_le (mask vs : List ℕ) (M : ℕ)
     have hk_mem : k ∈ S := Finset.mem_filter.mpr ⟨Finset.mem_range.mpr hk, by
       rwa [List.getD_eq_getElem _ _ hk]⟩
     have hle_b := Finset.le_max' S k hk_mem
-    omega
+    wr_omega
   have heq : lastIdxInMask mask vs = b := lastIdxInMask_eq_unique mask vs hb_lt hb_mk hb_suf
   rw [heq]
   refine ⟨hle b hb_lt hb_mk, hb_lt, ?_⟩
@@ -145,7 +145,7 @@ private lemma traceCycleDet_chord_congr {G : Graph} {M M_det : NodeMap}
     have h1 := NodeMap.cycle_length_eq_filter_nodes hM hΓ_cyc hBlab hD.2.2.1 hΓ_nodes
     have h2 := congrArg List.length hmap_nodeIdxs
     simpa [h1] using h2.symm
-  have hKpos : 0 < nodeIdxs.length := by omega
+  have hKpos : 0 < nodeIdxs.length := by wr_omega
   have hidx_mono : ∀ s t : Fin nodeIdxs.length, s < t → (nodeIdxs[s]).1 < (nodeIdxs[t]).1 := by
     have hsort : nodeIdxs.Pairwise (fun a b : Fin D.verts.length => a.1 < b.1) := by
       apply List.Pairwise.filter
@@ -157,7 +157,7 @@ private lemma traceCycleDet_chord_congr {G : Graph} {M M_det : NodeMap}
     simpa using (List.mem_filter.mp hmem).2
   have hidx_comp : ∀ q : Fin D.verts.length, M.IsNode D.verts[q] → q ∈ nodeIdxs := fun q hq =>
     List.mem_filter.mpr ⟨List.mem_finRange q, decide_eq_true hq⟩
-  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by omega) hidx_mono hidx_comp
+  have hmid_not := nodeIdxs_mid_not_node hD nodeIdxs (by wr_omega) hidx_mono hidx_comp
   have hidx_inj : Function.Injective (fun t : Fin nodeIdxs.length => nodeIdxs[t]) := fun s t hij => by
     by_contra hne
     rcases lt_or_gt_of_ne (fun h => hne (Fin.ext h)) with h | h
@@ -168,8 +168,8 @@ private lemma traceCycleDet_chord_congr {G : Graph} {M M_det : NodeMap}
   have hne_nxt : ∀ t : Fin nodeIdxs.length, nodeIdxs[t] ≠ nodeIdxs[nxt t] := fun t heq => by
     have h2 : t.1 = (t.1 + 1) % nodeIdxs.length := congrArg Fin.val (hidx_inj heq)
     by_cases ht : t.1 + 1 < nodeIdxs.length
-    · rw [Nat.mod_eq_of_lt ht] at h2; omega
-    · rw [show t.1 + 1 = nodeIdxs.length by omega, Nat.mod_self] at h2; omega
+    · rw [Nat.mod_eq_of_lt ht] at h2; wr_omega
+    · rw [show t.1 + 1 = nodeIdxs.length by wr_omega, Nat.mod_self] at h2; wr_omega
   unfold traceCycleDet
   apply List.ext_getElem (by simp)
   intro t h1 _
@@ -229,23 +229,23 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
   have hcycCert := planarCyclesDet_cert I cc bc
   obtain ⟨_, st_drawn', _, _, _, hst_paths', _, _, _, _, _, hrails_S', _, _, _, _, _, _, _, _, _, _⟩ :=
     planarStrip_of_post cc hst
-  set cr := planarCropDet I
-  set rc2 := planarRectDet I cr st
-  set rb := planarRefBandDet cr rc2
-  set cyc := planarCyclesDet I cr rc2 rb
-  set x := lpRunCycData I st surfCh
+  wr_set cr := planarCropDet I
+  wr_set rc2 := planarRectDet I cr st
+  wr_set rb := planarRefBandDet cr rc2
+  wr_set cyc := planarCyclesDet I cr rc2 rb
+  wr_set x := lpRunCycData I st surfCh
   have hB := planarInputBounds I
   have hP := hpre.2.2.2.2.2.2.2.1
   have hCyl := hpre.2.2.2.2.1
   have hcyl_len : x.cylPs.length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := by
-    simp [x, lpRunCycData, cylParts]; omega
+    simp [x, lpRunCycData, cylParts]; wr_omega
   have hring_eq : ∀ (i : ℕ) (hi : i < 3 * I.n + 2),
       x.ring i = I.C ⟨I.c + Wall.lemma106L I.p + 1 + 1 + i,
         planarMergeRingLt hi (bandStep_g_room cc.hn cc.hc_room)⟩ := by
     intro i hi
     have hgi : cr.g + 1 + i = I.c + Wall.lemma106L I.p + 1 + 1 + i := by
       have hg : cr.g = I.c + Wall.lemma106L I.p + 1 := cc.hg_eq
-      omega
+      wr_omega
     let rFin : Fin I.s := ⟨I.c + Wall.lemma106L I.p + 1 + 1 + i,
       planarMergeRingLt hi (bandStep_g_room cc.hn cc.hc_room)⟩
     have hv := cylParts_getD_ringVerts I.T I.hR I.arcChoice I.hN I.P rFin
@@ -272,32 +272,32 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
   have hbY_len : cr.bY0.length = I.r := lpCrop_bY0_len I
   have hrails_len : rc2.rails_S.length = 8 * I.n := lpRect_railsS_len I cr st
   have hjX_eq : ∀ k : Fin (8 * I.n),
-      x.jX k.1 = (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩).1 := fun k => by
+      x.jX k.1 = (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩).1 := fun k => by
     unfold LpRunCycIn.jX
     change (List.ofFn fun j => (I.blk j).1).getD (rc2.selAll.getD k.1 0) 0 = _
-    rw [bc.hselAll k, List.getD_eq_getElem _ _ (by simp [BandKind.blocks]; have := (bc.sel k).2; omega)]
+    rw [bc.hselAll k, List.getD_eq_getElem _ _ (by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega)]
     simp
   have hjY_eq : ∀ k : Fin (8 * I.n),
-      x.jY k.1 = (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩).1 := fun k => by
+      x.jY k.1 = (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩).1 := fun k => by
     unfold LpRunCycIn.jY
     change (List.ofFn fun j => (I.blk j).1).getD (2 * I.r - 1 - rc2.selAll.getD k.1 0) 0 = _
-    rw [bc.hselAll k, List.getD_eq_getElem _ _ (by simp [BandKind.blocks]; have := (bc.sel k).2; omega)]
+    rw [bc.hselAll k, List.getD_eq_getElem _ _ (by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega)]
     simp
   have hbX_eq : ∀ k : Fin (8 * I.n),
-      x.bX k.1 = cc.bRay (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+      x.bX k.1 = cc.bRay (I.blk ⟨(bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     unfold LpRunCycIn.bX
     change cr.bX0.getD (rc2.selAll.getD k.1 0) 0 = _
     rw [bc.hselAll k]; exact cc.hbX0_getD (bc.sel k)
   have hbY_eq : ∀ k : Fin (8 * I.n),
-      x.bY k.1 = cc.bRay (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; omega⟩) := fun k => by
+      x.bY k.1 = cc.bRay (I.blk ⟨2 * I.r - 1 - (bc.sel k).1, by simp [BandKind.blocks]; have := (bc.sel k).2; wr_omega⟩) := fun k => by
     unfold LpRunCycIn.bY
     change cr.bY0.getD (rc2.selAll.getD k.1 0) 0 = _
     rw [bc.hselAll k]; exact cc.hbY0_getD (bc.sel k)
   -- Helper: `x.cycD o i = (bc.G.sph o).D i` for `i < 3 * I.n + 2`.
   have hcycD0 : ∀ i : Fin (3 * I.n + 2), x.cycD 0 i.1 = (bc.G.sph ⟨0, by decide⟩).D i := by
     intro i
-    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
-    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
+    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
+    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
     let fR : Fin (8 * I.n) := ⟨8 * I.n - 3 - i.1, hkR⟩
     let fL : Fin (8 * I.n) := ⟨2 + i.1, hkL⟩
     have hD0_eq : x.cycD 0 i.1 = spliceCycleDet [
@@ -317,8 +317,8 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
     exact (bc.hD_det i).1.symm
   have hcycD1 : ∀ i : Fin (3 * I.n + 2), x.cycD 1 i.1 = (bc.G.sph ⟨1, by decide⟩).D i := by
     intro i
-    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
-    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; omega
+    have hkR : 8 * I.n - 3 - i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
+    have hkL : 2 + i.1 < 8 * I.n := by have := cc.hn; have := i.2; wr_omega
     let fR : Fin (8 * I.n) := ⟨8 * I.n - 3 - i.1, hkR⟩
     let fL : Fin (8 * I.n) := ⟨2 + i.1, hkL⟩
     have hD1_eq : x.cycD 1 i.1 = spliceCycleDet [
@@ -348,11 +348,11 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
     obtain ⟨hb_lt, _, hb_suf⟩ := cc.hbRay a
     have hfg_le_b : fg ≤ cc.bRay a := by
       by_contra hgt
-      exact hb_suf fg hfg (by omega) hfg_Ω
-    obtain ⟨horth_out, hv_iff, _⟩ := htrim_rings rFin (Fin.mk_lt_mk.mpr (by omega))
+      exact hb_suf fg hfg (by wr_omega) hfg_Ω
+    obtain ⟨horth_out, hv_iff, _⟩ := htrim_rings rFin (Fin.mk_lt_mk.mpr (by wr_omega))
     have hex_out : ∃ v, v ∈ ((I.P a).subpath 0 fg).verts ∧ v ∈ (I.C rFin).verts := by
       obtain ⟨a₀, a₁, ha01, ha1_lt, hC_iff, _⟩ := horth_out
-      have ha0_lt : a₀ < ((I.P a).subpath 0 fg).verts.length := by omega
+      have ha0_lt : a₀ < ((I.P a).subpath 0 fg).verts.length := by wr_omega
       exact ⟨((I.P a).subpath 0 fg).verts[a₀]'ha0_lt, List.getElem_mem ha0_lt,
         (hC_iff ⟨a₀, ha0_lt⟩).mpr ⟨le_rfl, ha01⟩⟩
     have hex_idx : ∃ k, ∃ hk : k < (I.P a).verts.length,
@@ -370,10 +370,10 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
         ((hv_iff _).mpr ⟨List.getElem_mem hk, hv_C⟩).1
       simp only [Path.subpath, List.mem_map, List.mem_range] at hv_sub
       obtain ⟨t, ht, htv⟩ := hv_sub
-      have ht_lt : t < (I.P a).verts.length := by omega
+      have ht_lt : t < (I.P a).verts.length := by wr_omega
       rw [Nat.zero_add, List.getD_eq_getElem _ _ ht_lt] at htv
       have htk : t = k := (List.Nodup.getElem_inj_iff hP_path.2.1).mp htv
-      omega
+      wr_omega
     obtain ⟨hlast_le, hlast_lt, hlast_mk⟩ :=
       lastIdxInMask_of_exists_le (markListMask I.S.graph.n (I.C rFin).verts) (I.P a).verts fg hex_idx hle_fg
     have hlast_mem : (I.P a).verts.getD
@@ -389,7 +389,7 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
     refine ⟨?_, hP_path.2.2.1, hP_path.2.2.2.1, le_trans hlast_le hfg_le_b, hb_lt, hlast_mem⟩
     have hra : x.rayE a.1 = 9 + 2 * I.s + I.K + a.1 := rfl
     have ha2 := a.2
-    omega
+    wr_omega
   -- RailOk for any `k < 8 * I.n`:
   have hrailOk : ∀ k : Fin (8 * I.n), x.RailOk k.1 := fun k => by
     unfold LpRunCycIn.RailOk
@@ -445,7 +445,7 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
       · rw [hxEC, lcRun_edgeCellTab_length]; exact he_lt
       · rw [hxEC, hxCh, hch.hlen]
         have hlt := lcRun_edgeCellTab_lt rb.surfCells I.S.graph.m e hpos
-        omega
+        wr_omega
   -- Assemble `x.Ok`:
   have hok : x.Ok := {
     hn := cc.hn
@@ -461,16 +461,16 @@ theorem lpRunCyclesFacts_of_pre {I : Lemma107PlanarInput} {st : PlanarStripOut}
       have hC_cyc := (I.hN.grounded rFin).1
       have hxn : x.n = I.n := rfl
       have hxkR : x.kR i = 8 * I.n - 3 - i := rfl
-      have hkR : 8 * I.n - 3 - i < 8 * I.n := by have := cc.hn; omega
-      have hkL : 2 + i < 8 * I.n := by have := cc.hn; omega
+      have hkR : 8 * I.n - 3 - i < 8 * I.n := by have := cc.hn; wr_omega
+      have hkL : 2 + i < 8 * I.n := by have := cc.hn; wr_omega
       have hringE_eq : x.ringE i = 9 + I.s + (cr.g + 1 + i) := rfl
       have hcr_g : cr.g = I.c + Wall.lemma106L I.p + 1 := cc.hg_eq
       have hrFin_lt : I.c + Wall.lemma106L I.p + 1 + 1 + i < I.s := rFin.2
       refine {
-        hring := by omega
+        hring := by wr_omega
         hC := by
           rw [hring_eq i hi]
-          exact ⟨hC_cyc.2.1, by have := hC_cyc.1; omega, hC_cyc.2.2.2.2.1⟩
+          exact ⟨hC_cyc.2.1, by have := hC_cyc.1; wr_omega, hC_cyc.2.2.2.2.1⟩
         hXR := by
           rw [hxkR, hjX_eq ⟨8 * I.n - 3 - i, hkR⟩, hbX_eq ⟨8 * I.n - 3 - i, hkR⟩]
           exact hrayOk iFin _
@@ -583,48 +583,48 @@ theorem lpRunMain_enc_reads (I : Lemma107PlanarInput) :
   have hB := planarInputBounds I
   have hparts_len : I.parts.length = 7 := hB.hparts_len
   have hcyl_len : cylPs.length = 9 + 3 * I.s + 2 * I.K + I.R.cells.length := by
-    simp [cylPs, cylParts]; omega
+    simp [cylPs, cylParts]; wr_omega
   have hpart0 : I.parts.getD 0 [] = encParts cylPs := by
     simp [Lemma107PlanarInput.parts, cylPs, encodeCylinder]
   have hcyl_add : cylOff + (encParts cylPs).length ≤ I.enc.length := by
-    have h := partStart_add_le I.parts (i := 0) (by omega)
+    have h := partStart_add_le I.parts (i := 0) (by wr_omega)
     rw [hpart0] at h
     exact h
   have hget_in_cyl : ∀ k < (encParts cylPs).length,
       I.enc.getD (cylOff + k) 0 = (encParts cylPs).getD k 0 := fun k hk => by
-    have h := encParts_getD_part I.parts (i := 0) (j := k) (by omega) (by rw [hpart0]; exact hk)
+    have h := encParts_getD_part I.parts (i := 0) (j := k) (by wr_omega) (by rw [hpart0]; exact hk)
     rw [hpart0] at h
     exact h
   have h0_part : cylPs.getD 0 [] = [I.s, I.K, I.R.cells.length] := by simp [cylPs, cylParts]
   have h1_part : cylPs.getD 1 [] = I.S.graph.encode := by simp [cylPs, cylParts]
   have h0_add : h0Off + 3 ≤ (encParts cylPs).length := by
-    have h := partStart_add_le cylPs (i := 0) (by omega)
+    have h := partStart_add_le cylPs (i := 0) (by wr_omega)
     rw [h0_part] at h; simpa using h
   have h1_add : gOff + I.S.graph.encode.length ≤ (encParts cylPs).length := by
-    have h := partStart_add_le cylPs (i := 1) (by omega)
+    have h := partStart_add_le cylPs (i := 1) (by wr_omega)
     rw [h1_part] at h; exact h
   have hG_ge2 : 2 ≤ I.S.graph.encode.length := by
     simp [Graph.encode, encPairs]
-  have h1_I : I.enc.getD 1 0 = cylOff := encParts_getD_start I.parts (i := 0) (by omega)
-  have h1_c : (encParts cylPs).getD 1 0 = h0Off := encParts_getD_start cylPs (i := 0) (by omega)
-  have h2_c : (encParts cylPs).getD 2 0 = gOff := encParts_getD_start cylPs (i := 1) (by omega)
+  have h1_I : I.enc.getD 1 0 = cylOff := encParts_getD_start I.parts (i := 0) (by wr_omega)
+  have h1_c : (encParts cylPs).getD 1 0 = h0Off := encParts_getD_start cylPs (i := 0) (by wr_omega)
+  have h2_c : (encParts cylPs).getD 2 0 = gOff := encParts_getD_start cylPs (i := 1) (by wr_omega)
   have hget_h0 : ∀ j < 3, (encParts cylPs).getD (h0Off + j) 0 =
       ([I.s, I.K, I.R.cells.length] : List ℕ).getD j 0 := fun j hj => by
-    have h := encParts_getD_part cylPs (i := 0) (j := j) (by omega) (by rw [h0_part]; simpa using hj)
+    have h := encParts_getD_part cylPs (i := 0) (j := j) (by wr_omega) (by rw [h0_part]; simpa using hj)
     rw [h0_part] at h; exact h
   have hget_g : ∀ j < 2, (encParts cylPs).getD (gOff + j) 0 = I.S.graph.encode.getD j 0 := fun j hj => by
-    have h := encParts_getD_part cylPs (i := 1) (j := j) (by omega) (by rw [h1_part]; omega)
+    have h := encParts_getD_part cylPs (i := 1) (j := j) (by wr_omega) (by rw [h1_part]; wr_omega)
     rw [h1_part] at h; exact h
-  refine ⟨by have := hB.hE_pos; omega, h1_I, by omega,
-    (hget_in_cyl 1 (by omega)).trans h1_c,
-    (hget_in_cyl 2 (by omega)).trans h2_c,
-    by omega, ?_, ?_, by omega, ?_, ?_⟩
-  · rw [show cylOff + h0Off = cylOff + (h0Off + 0) by omega, hget_in_cyl _ (by omega),
-      hget_h0 0 (by omega)]; rfl
-  · rw [Nat.add_assoc, hget_in_cyl _ (by omega), hget_h0 1 (by omega)]; rfl
-  · rw [show cylOff + gOff = cylOff + (gOff + 0) by omega, hget_in_cyl _ (by omega),
-      hget_g 0 (by omega)]; simp [Graph.encode, encPairs]
-  · rw [Nat.add_assoc, hget_in_cyl _ (by omega), hget_g 1 (by omega)]; simp [Graph.encode, encPairs, Graph.m]
+  refine ⟨by have := hB.hE_pos; wr_omega, h1_I, by wr_omega,
+    (hget_in_cyl 1 (by wr_omega)).trans h1_c,
+    (hget_in_cyl 2 (by wr_omega)).trans h2_c,
+    by wr_omega, ?_, ?_, by wr_omega, ?_, ?_⟩
+  · rw [show cylOff + h0Off = cylOff + (h0Off + 0) by wr_omega, hget_in_cyl _ (by wr_omega),
+      hget_h0 0 (by wr_omega)]; rfl
+  · rw [Nat.add_assoc, hget_in_cyl _ (by wr_omega), hget_h0 1 (by wr_omega)]; rfl
+  · rw [show cylOff + gOff = cylOff + (gOff + 0) by wr_omega, hget_in_cyl _ (by wr_omega),
+      hget_g 0 (by wr_omega)]; simp [Graph.encode, encPairs]
+  · rw [Nat.add_assoc, hget_in_cyl _ (by wr_omega), hget_g 1 (by wr_omega)]; simp [Graph.encode, encPairs, Graph.m]
 
 end
 

@@ -81,9 +81,11 @@ theorem callPreparedGrowChild_meets {w : ℕ} {p : Program} {f growP : ℕ}
   let d := h + k
   let x := d + (b + u)
   let z := x + b
+  -- keep the original input-size bound for the child call
+  have hfit0 : h + growChildInputWords b u J.m < 2 ^ w := hfit
   change h + (k + (b + u) + b + (b + u)) < 2 ^ w at hfit
-  have h₀ : 0 < J.encode.length := by rw [graph_encode_length]; omega
-  have h₁ : 1 < J.encode.length := by rw [graph_encode_length]; omega
+  have h₀ : 0 < J.encode.length := by rw [graph_encode_length]; wr_omega
+  have h₁ : 1 < J.encode.length := by rw [graph_encode_length]; wr_omega
   have hfirst : J.encode[0]'h₀ = J.n := rfl
   have hsecond : J.encode[1]'h₁ = J.m := rfl
   unfold preparedGrowChildMemory
@@ -97,7 +99,7 @@ theorem callPreparedGrowChild_meets {w : ℕ} {p : Program} {f growP : ℕ}
   rw [Nat.add_sub_cancel] at hboundaryCount
   rw [hboundaryCount]
   sep_step
-  have hk : len = k := by dsimp [k]; omega
+  have hk : len = k := by dsimp [k]; wr_omega
   rw [hk]
   sep_step
   sep_step

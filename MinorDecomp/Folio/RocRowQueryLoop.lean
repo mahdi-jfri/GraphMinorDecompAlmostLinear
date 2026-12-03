@@ -57,7 +57,7 @@ private lemma rocLoopTable_split (qtPtr a d' : ℕ) :
 
 private lemma rocLoopTable_len (a d' : ℕ) :
     (rocQueryTable a d').length = 1 + (rocLoopTableBody a d').length := by
-  unfold rocQueryTable rocLoopTableBody; simp; omega
+  unfold rocQueryTable rocLoopTableBody; simp; wr_omega
 
 private lemma rocLoopTableBody_split {a d' i : ℕ} (qtPtr : ℕ)
     (hi : i < (rocLoopSpecs a d').length) :
@@ -100,7 +100,7 @@ private lemma rocLoopPrefixLen_le {a d' i : ℕ} (hi : i < (rocLoopSpecs a d').l
       (rocQueryEntry a d' ((dedupCanonSpecs a d')[i]'hi')).length +
       (((dedupCanonSpecs a d').drop (i + 1)).flatMap (rocQueryEntry a d')).length := by
     rw [hsp, List.length_append, List.length_append]
-  omega
+  wr_omega
 
 private lemma rocLoopRemSp_zero (C_bq : ℕ × List ℕ → ℕ) (b a d' n' m' dSz : ℕ) :
     rocLoopRemSp C_bq b a d' n' m' dSz 0 =
@@ -166,7 +166,7 @@ private lemma rocLoop_entry_credits (C_bq : ℕ × List ℕ → ℕ) (b a d' n' 
   have h1 := hsum_add 60 (dedupCanonSpecs a d')
   have h2 := hsum_add 75 (dedupCanonSpecs a d')
   push_cast at h1 h2 ⊢
-  omega
+  wr_omega
 
 /-- Bundled pure invariant of `rocQueryLoop` at iteration `i`. -/
 private def RocLoopInv (mode : ℕ) (c : RocQueryCtx) (hSnd : c.S.Nodup) (hSlen : c.S.length = c.a)
@@ -184,7 +184,7 @@ private lemma rocLoopInv_len_le {mode : ℕ} {c : RocQueryCtx} {hSnd : c.S.Nodup
     (hinv : RocLoopInv mode c hSnd hSlen i hits) : hits.length ≤ i := by
   have := hinv.1.length_le
   simp only [List.length_map, List.length_take] at this
-  omega
+  wr_omega
 
 private lemma rocLoopInv_hit {mode : ℕ} {c : RocQueryCtx} {hSnd : c.S.Nodup} {hSlen : c.S.length = c.a}
     {i : ℕ} {hits : List (RowSpec c.a c.d' × RowWitness)}
@@ -312,8 +312,8 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     Meets w p f (rocQueryLoopSpec w C_bq) := by
   sep_enter ⟨mode, c, outCap, remHp⟩
     with hctx hfol hresLen houtCap hqtW houtW hhpW hresW hn'W hadW hspLenW hw1
-  set G' := inducedSubgraph c.J c.U
-  set D' := renumberInducedTD c.U c.D
+  wr_set G' := inducedSubgraph c.J c.U
+  wr_set D' := renumberInducedTD c.U c.D
   have hSnd : c.S.Nodup := hctx.2.2.1
   have hSlen : c.S.length = c.a := hctx.2.2.2.2.1
   have hspLenW' : (rocLoopSpecs c.a c.d').length < 2 ^ w := by rwa [rocLoopSpecs_eq]
@@ -323,10 +323,10 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     rwa [rocLoopRemSp_zero]
   have hqtW' : qtPtr + (1 + (rocLoopTableBody c.a c.d').length) < 2 ^ w := by
     rwa [← rocLoopTable_len]
-  have hqt_pos : 1 ≤ 1 + (rocLoopTableBody c.a c.d').length := by omega
+  have hqt_pos : 1 ≤ 1 + (rocLoopTableBody c.a c.d').length := by wr_omega
   have hout0 : Assn.free outBuf outCap =
       (outBuf ↦ 0) * Assn.free (outBuf + 1) (outCap - 1) := by
-    conv_lhs => rw [show outCap = (outCap - 1) + 1 by omega, Assn.free_succ]
+    conv_lhs => rw [show outCap = (outCap - 1) + 1 by wr_omega, Assn.free_succ]
   sep_apply (rocLoopTable_split qtPtr c.a c.d')
   sep_apply hout0
   clear hqtW houtCap hhpW hspLenW
@@ -372,8 +372,8 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
       Assn.free curHp (rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') i + remHp),
       Assn.list resPtr resCur]⟩)
     with ⟨hits, curHp, resCur, ignR, hitR⟩
-  · set spec := (rocLoopSpecs c.a c.d')[i]'hhi
-    set hitBytes := rocHitBytes mode (hits.map fun p => (p.1.rocToConcreteRow, p.2))
+  · wr_set spec := (rocLoopSpecs c.a c.d')[i]'hhi
+    wr_set hitBytes := rocHitBytes mode (hits.map fun p => (p.1.rocToConcreteRow, p.2))
     have hqt_step := rocLoopTableBody_split qtPtr hhi
     have hpLen_le : 1 + rocLoopPrefixLen c.a c.d' i + (rocQueryEntry c.a c.d' spec).length ≤
         1 + (rocLoopTableBody c.a c.d').length := rocLoopPrefixLen_le hhi
@@ -393,19 +393,19 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     have hremOC_step : rocLoopRemOC c.a c.d' G'.n i =
         rocQueryRowOutCap c.a c.d' (inducedSubgraph c.J c.U).n spec + rocLoopRemOC c.a c.d' G'.n (i + 1) :=
       rocLoopRemOC_step c.a c.d' G'.n i hhi
-    have hrN_w : spec.rN + 1 < 2 ^ w := by have := spec.rN_le; omega
+    have hrN_w : spec.rN + 1 < 2 ^ w := by have := spec.rN_le; wr_omega
     have hhits_lt : hits.length ≤ i := rocLoopInv_len_le hinv_5
-    have hoc_le : rocQueryRowOutCap c.a c.d' (inducedSubgraph c.J c.U).n spec ≤ outCap - (1 + hitBytes.length) := by omega
+    have hoc_le : rocQueryRowOutCap c.a c.d' (inducedSubgraph c.J c.U).n spec ≤ outCap - (1 + hitBytes.length) := by wr_omega
     have hsp_w : curHp + rocQueryRowSpace C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
         (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec +
-        (rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp) < 2 ^ w := by omega
+        (rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp) < 2 ^ w := by wr_omega
     sep_apply hqt_step
     rw [hremSp_step, show rocQueryRowSpace C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
         (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec +
         rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp =
         rocQueryRowSpace C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
           (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec +
-        (rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp) by omega]
+        (rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp) by wr_omega]
     sep_step from (⟨mode, c, spec, outCap - (1 + hitBytes.length),
         rocLoopRemSp C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D') (i + 1) + remHp,
         ctx, qtPtr + 1 + rocLoopPrefixLen c.a c.d' i, outBuf + 1 + hitBytes.length, curHp, resPtr⟩ : RocQueryOneRowInput)
@@ -415,14 +415,14 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     sep_apply hqt_step.symm
     have hblk_grow : Assn.block hp0 (curHp - hp0) * Assn.block curHp (curHp1 - curHp) =
         Assn.block hp0 (curHp1 - hp0) :=
-      block_chain (show curHp = hp0 + (curHp - hp0) by omega) (by omega)
+      block_chain (show curHp = hp0 + (curHp - hp0) by wr_omega) (by wr_omega)
     sep_apply hblk_grow
     rw [hpos_i1]
-    set rSp := rocQueryRowSpace C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
+    wr_set rSp := rocQueryRowSpace C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
       (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec
-    set rTm := rocQueryRowTime C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
+    wr_set rTm := rocQueryRowTime C_bq c.b c.a c.d' (inducedSubgraph c.J c.U).n
       (inducedSubgraph c.J c.U).m (Mso.decompSize (renumberInducedTD c.U c.D)) spec
-    set rOC := rocQueryRowOutCap c.a c.d' (inducedSubgraph c.J c.U).n spec
+    wr_set rOC := rocQueryRowOutCap c.a c.d' (inducedSubgraph c.J c.U).n spec
     clear_value rSp rTm rOC
     clear hqt_step hsp_w hpLen_le hoc_le hrN_w
     sep_step -- pos := mem[resPtr]
@@ -436,7 +436,7 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     -- Branch on `if hit`
     sep_step
     · -- Hit (`hit ≠ 0`)
-      obtain ⟨W, _, hemit_eq, hmod_on, hW_val⟩ := hhit_post (by omega)
+      obtain ⟨W, _, hemit_eq, hmod_on, hW_val⟩ := hhit_post (by wr_omega)
       sep_step -- hits := hits + 1
       have hbytes_upd : Assn.list (outBuf + 1) hitBytes *
           Assn.list (outBuf + 1 + hitBytes.length) emitted =
@@ -449,7 +449,7 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
       sep_apply hbytes_upd
       sep_step -- skip
     · -- Miss (`hit = 0`)
-      obtain ⟨hemit_nil, hnomod⟩ := hmiss_post (by omega)
+      obtain ⟨hemit_nil, hnomod⟩ := hmiss_post (by wr_omega)
       subst hemit_nil
       have hinv_next := rocLoopInv_miss hhi hinv_5 (hnomod hSnd hSlen)
       sep_apply (show Assn.list (outBuf + 1) hitBytes * Assn.list (outBuf + 1 + hitBytes.length) [] =
@@ -460,14 +460,14 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
       simp only [List.length_nil, Nat.add_zero]
       sep_step -- nop
       sep_step -- skip
-      all_goals (dsimp only [G', D', hitBytes] at *; omega)
+      all_goals (dsimp only [G', D', hitBytes] at *; wr_omega)
   · -- After loop (`i = (rocLoopSpecs c.a c.d').length`)
-    set hitBytes := rocHitBytes mode (hits.map fun p => (p.1.rocToConcreteRow, p.2))
+    wr_set hitBytes := rocHitBytes mode (hits.map fun p => (p.1.rocToConcreteRow, p.2))
     have hremSp_end := rocLoopRemSp_end C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D')
     have hremOC_end := rocLoopRemOC_end c.a c.d' G'.n
     have hcur_end : curHp ≤ hp0 +
         ((dedupCanonSpecs c.a c.d').map (rocQueryRowSpace C_bq c.b c.a c.d' G'.n G'.m (Mso.decompSize D'))).sum := by
-      rw [← rocLoopRemSp_zero]; omega
+      rw [← rocLoopRemSp_zero]; wr_omega
     rw [hremSp_end, Nat.zero_add]
     sep_step -- mem[outBuf] := hits
     sep_step -- mem[resPtr] := outCur - outBuf
@@ -478,7 +478,7 @@ theorem rocQueryLoop_meets {w : ℕ} {p : Program} {f oneRowP : ℕ} {C_bq : ℕ
     have hres_upd : (resCur.set 0 (outBuf + 1 + hitBytes.length - outBuf)).set 1 curHp =
         [(hits.length :: hitBytes).length, curHp, resCur.getD 2 0, resCur.getD 3 0] := by
       rcases resCur with _ | ⟨r0, _ | ⟨r1, _ | ⟨r2, _ | ⟨r3, _ | _⟩⟩⟩⟩ <;> simp at hinv_4
-      simp; omega
+      simp; wr_omega
     sep_apply hout_re
     sep_apply (rocLoopTable_split qtPtr c.a c.d').symm
     sep_apply (congrArg (Assn.list resPtr) hres_upd)

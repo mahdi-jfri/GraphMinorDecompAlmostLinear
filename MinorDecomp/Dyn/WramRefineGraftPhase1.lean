@@ -65,8 +65,8 @@ lemma refGraftAssignIdsModel_take (B : ℕ) (expOrd blL bagFlat inXL : List ℕ)
   | 0, _, _, _ => rfl
   | k + 1, hk, mapV, vOf => by
     simp only [refGraftAssignIdsModel]
-    rw [refGraftAssignIdsModel_take B expOrd blL bagFlat inXL k (by omega) mapV vOf,
-      refGraftP1_getD_take (by omega)]
+    rw [refGraftAssignIdsModel_take B expOrd blL bagFlat inXL k (by wr_omega) mapV vOf,
+      refGraftP1_getD_take (by wr_omega)]
 
 /-- The collection of edges reads only the first `k` entries of the queue. -/
 lemma refGraftCollectGEdgesModel_take (B : ℕ) (expOrd blL bagFlat edgesFlat : List ℕ) {K : ℕ} :
@@ -76,8 +76,8 @@ lemma refGraftCollectGEdgesModel_take (B : ℕ) (expOrd blL bagFlat edgesFlat : 
   | 0, _, _, _ => rfl
   | k + 1, hk, eU, eV => by
     simp only [refGraftCollectGEdgesModel]
-    rw [refGraftCollectGEdgesModel_take B expOrd blL bagFlat edgesFlat k (by omega) eU eV,
-      refGraftP1_getD_take (by omega)]
+    rw [refGraftCollectGEdgesModel_take B expOrd blL bagFlat edgesFlat k (by wr_omega) eU eV,
+      refGraftP1_getD_take (by wr_omega)]
 
 /-- The edges of the blockages read only the first `k` blockages. -/
 lemma refGraftAddBlkEdgesModel_take (B numV : ℕ) (blkL parL blL bagFlat mapV : List ℕ) {K : ℕ} :
@@ -87,8 +87,8 @@ lemma refGraftAddBlkEdgesModel_take (B numV : ℕ) (blkL parL blL bagFlat mapV :
   | 0, _, _, _, _, _ => rfl
   | k + 1, hk, nHx, inBlk, hxU, hxV => by
     simp only [refGraftAddBlkEdgesModel]
-    rw [refGraftAddBlkEdgesModel_take B numV blkL parL blL bagFlat mapV k (by omega) nHx inBlk
-      hxU hxV, refGraftP1_getD_take (by omega)]
+    rw [refGraftAddBlkEdgesModel_take B numV blkL parL blL bagFlat mapV k (by wr_omega) nHx inBlk
+      hxU hxV, refGraftP1_getD_take (by wr_omega)]
 
 end RefGraftPhase1Take
 
@@ -258,7 +258,7 @@ lemma refGraftP1_csr_shape {N M : ℕ} {hxU hxV head0 cur0 adj0 : List ℕ}
   intro u hu'
   obtain ⟨-, h2, -, h4, h5, h6⟩ := refGraftBuildCSRModel_spec N M hxU hxV head0 cur0 adj0 hhL
     hcL haL fun e he => (hu e he).1
-  set res := refGraftBuildCSRModel N M hxU hxV head0 cur0 adj0
+  wr_set res := refGraftBuildCSRModel N M hxU hxV head0 cur0 adj0
   -- the heads go up from `u + 1` to `N`
   have hmono : ∀ j, u + 1 + j ≤ N → res.1.getD (u + 1) 0 ≤ res.1.getD (u + 1 + j) 0 := by
     intro j
@@ -266,11 +266,11 @@ lemma refGraftP1_csr_shape {N M : ℕ} {hxU hxV head0 cur0 adj0 : List ℕ}
     | zero => intro _; exact le_rfl
     | succ j ih =>
       intro hj
-      exact le_trans (ih (by omega)) (h5 (u + 1 + j) (by omega))
+      exact le_trans (ih (by wr_omega)) (h5 (u + 1 + j) (by wr_omega))
   refine ⟨h5 u hu', ?_, fun e he1 he2 => ?_⟩
-  · have := hmono (N - (u + 1)) (by omega)
-    rw [show u + 1 + (N - (u + 1)) = N by omega, h4] at this
-    omega
+  · have := hmono (N - (u + 1)) (by wr_omega)
+    rw [show u + 1 + (N - (u + 1)) = N by wr_omega, h4] at this
+    wr_omega
   · obtain ⟨e', he', -, hv⟩ := (h6 u hu' (res.2.getD e 0)).1 ⟨e, he1, he2, rfl⟩
     rw [← hv]
     exact (hu e' he').2
@@ -349,8 +349,8 @@ lemma model_facts (h : RefGraftPhase1Valid ws d) :
     -, -, hblkOk, -⟩ := h
   have hbl : ∀ i < (d.expOrd.take d.nTot).length,
       d.g.blList.getD ((d.expOrd.take d.nTot).getD i 0) 0 ≤ d.B := fun i hi => by
-    rw [refGraftP1_getD_take (by omega)]
-    exact (hexp i (by omega)).2.1
+    rw [refGraftP1_getD_take (by wr_omega)]
+    exact (hexp i (by wr_omega)).2.1
   obtain ⟨hI1, hI2, hI3⟩ := refGraftAssignIdsModel_props d.B (d.expOrd.take d.nTot) d.g.blList
     d.g.bagFlat d.inXL hbl _ le_rfl d.mapV0 d.vOf0
   obtain ⟨hG1, hG2, hG3⟩ := refGraftCollectGEdgesModel_props d.B (d.expOrd.take d.nTot)
@@ -362,18 +362,18 @@ lemma model_facts (h : RefGraftPhase1Valid ws d) :
   obtain ⟨hE1, hE2, hE3⟩ : d.rHx1.1 ≤ 2 * d.rG.1 ∧ d.rHx1.2.1.length = d.hxU0.length ∧
       d.rHx1.2.2.length = d.hxV0.length :=
     refGraftEmitHxEdgesModel_props d.rG.2.1 d.rG.2.2 d.rIds.2.1 d.rG.1 d.hxU0 d.hxV0
-  have hTB : (d.blkL.take d.nBlk).length = d.nBlk := by rw [List.length_take]; omega
+  have hTB : (d.blkL.take d.nBlk).length = d.nBlk := by rw [List.length_take]; wr_omega
   have hblB : ∀ i < (d.blkL.take d.nBlk).length,
       d.g.blList.getD ((d.blkL.take d.nBlk).getD i 0) 0 ≤ d.B := fun i hi => by
-    rw [refGraftP1_getD_take (by omega)]
-    exact (hblkOk i (by omega)).2.2.2.1
+    rw [refGraftP1_getD_take (by wr_omega)]
+    exact (hblkOk i (by wr_omega)).2.2.2.1
   obtain ⟨hX1, hX2, hX3, hX4⟩ := refGraftAddBlkEdgesModel_props d.B d.rIds.1
     (d.blkL.take d.nBlk) d.g.parList d.g.blList d.g.bagFlat d.rIds.2.1 hblB _ le_rfl d.rHx1.1
     d.inBlk0 d.rHx1.2.1 d.rHx1.2.2
   rw [hX, hTB] at hX1
   rw [hX] at hX2 hX3 hX4
   have hm : 2 * d.nBlk * d.B = 2 * (d.nBlk * d.B) := by ring
-  refine ⟨hI1, hI2.trans (by omega), hI3, hG1, hG2, hG3, hE1, ?_, ?_, by omega,
+  refine ⟨hI1, hI2.trans (by wr_omega), hI3, hG1, hG2, hG3, hE1, ?_, ?_, by wr_omega,
     hX2.trans hinBlkL, ?_, ?_⟩
   · exact hE2
   · exact hE3
@@ -395,9 +395,9 @@ lemma csr_facts (h : RefGraftPhase1Valid ws d) :
     hdegL, hheadL, hcurL, hadjL, hcompL, hisUL, hblkOfL, hbfsQL, -⟩ := h
   have hm1 : 2 * d.nTot * (d.B * d.B) = 2 * (d.nTot * (d.B * d.B)) := by ring
   have hm2 : 2 * d.nBlk * d.B = 2 * (d.nBlk * d.B) := by ring
-  have hhL : (d.head0.take (d.NH + 1)).length = d.NH + 1 := by rw [List.length_take]; omega
-  have hcL : (d.cur0.take d.NH).length = d.NH := by rw [List.length_take]; omega
-  have haL : d.rHx2.1 ≤ d.adj0.length := by omega
+  have hhL : (d.head0.take (d.NH + 1)).length = d.NH + 1 := by rw [List.length_take]; wr_omega
+  have hcL : (d.cur0.take d.NH).length = d.NH := by rw [List.length_take]; wr_omega
+  have haL : d.rHx2.1 ≤ d.adj0.length := by wr_omega
   obtain ⟨c1, c2, c3, c4, -, -⟩ := refGraftBuildCSRModel_spec d.NH d.rHx2.1 d.rHx2.2.2.1
     d.rHx2.2.2.2 _ _ d.adj0 hhL hcL haL fun e he => (hhxN e he).1
   have hshape := refGraftP1_csr_shape hhL hcL haL hhxN
@@ -477,7 +477,7 @@ lemma refGraftP1_join_le_block {p k N : ℕ} {l r : List ℕ} (hl : l.length = k
     (hN : k + r.length = N) :
     Assn.list p l * Assn.list (p + k) r ≤ Assn.block p N := by
   rw [refGraftP1_list_join hl]
-  exact Assn.list_le_block (by rw [List.length_append]; omega)
+  exact Assn.list_le_block (by rw [List.length_append]; wr_omega)
 
 /-- The sum of the costs of the seven subroutines is within the constant times
 `refGraftPhase1Cost`. Here `nV`, `mG` and `mH` are the numbers of vertices, of edges of the bags
@@ -497,16 +497,16 @@ lemma refGraftPhase1_cost_le {nTot B nBlk nV mG mH Ka Kc Ke Kb Kr Kq : ℕ}
   generalize nTot * B = Z at *
   generalize nBlk * B = Y at *
   generalize hc : X + nTot + (Y + nBlk) + 1 = c
-  have h1 : Ka * (Z + nTot + 1) ≤ Ka * c := Nat.mul_le_mul_left _ (by omega)
-  have h2 : Kc * (X + nTot + 1) ≤ Kc * c := Nat.mul_le_mul_left _ (by omega)
-  have h3 : Ke * (mG + 1) ≤ Ke * c := Nat.mul_le_mul_left _ (by omega)
-  have h4 : Kb * (Y + nBlk + 1) ≤ Kb * c := Nat.mul_le_mul_left _ (by omega)
-  have h5 : Kr * (nV + nBlk + mH + 1) ≤ Kr * (3 * c) := Nat.mul_le_mul_left _ (by omega)
-  have h6 : Kq * (nV + nBlk + mH + 1) ≤ Kq * (3 * c) := Nat.mul_le_mul_left _ (by omega)
-  have h7 : 110 * nTot + 200 ≤ 200 * c := by omega
+  have h1 : Ka * (Z + nTot + 1) ≤ Ka * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h2 : Kc * (X + nTot + 1) ≤ Kc * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h3 : Ke * (mG + 1) ≤ Ke * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h4 : Kb * (Y + nBlk + 1) ≤ Kb * c := Nat.mul_le_mul_left _ (by wr_omega)
+  have h5 : Kr * (nV + nBlk + mH + 1) ≤ Kr * (3 * c) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h6 : Kq * (nV + nBlk + mH + 1) ≤ Kq * (3 * c) := Nat.mul_le_mul_left _ (by wr_omega)
+  have h7 : 110 * nTot + 200 ≤ 200 * c := by wr_omega
   have hR : (200 + Ka + Kc + Ke + Kb + 3 * Kr + 3 * Kq) * c = 200 * c + Ka * c + Kc * c +
       Ke * c + Kb * c + Kr * (3 * c) + Kq * (3 * c) := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- **Phase 1 meets its spec**, for callees with the costs of their `MeetsO` forms. -/
@@ -546,7 +546,7 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
     hresL, hws⟩
   have hm1 : 2 * d.nTot * (d.B * d.B) = 2 * (d.nTot * (d.B * d.B)) := by ring
   have hm2 : 2 * d.nBlk * d.B = 2 * (d.nBlk * d.B) := by ring
-  have hTB : (d.blkL.take d.nBlk).length = d.nBlk := by rw [List.length_take]; omega
+  have hTB : (d.blkL.take d.nBlk).length = d.nBlk := by rw [List.length_take]; wr_omega
   have hNH : d.NH = d.rIds.1 + d.nBlk := rfl
   sep_words
   -- Step 1: the search.
@@ -556,20 +556,20 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   sep_apply (show Assn.list pQ (refGraftBfsPrefixIter d.cap d.g.leftList d.g.rightList d.inFL
       d.nTot 0 1 (d.q0.set 0 d.root)).2.2 = Assn.list pQ (d.expOrd.take d.nTot) *
       Assn.list (pQ + d.nTot) (d.expOrd.drop d.nTot) from
-      refGraftP1_split (xs := d.expOrd) (by omega))
+      refGraftP1_split (xs := d.expOrd) (by wr_omega))
   have hA : ∀ i < (d.expOrd.take d.nTot).length,
       let t := (d.expOrd.take d.nTot).getD i 0
       t < d.cap ∧ d.g.blList.getD t 0 ≤ d.B ∧
       ∀ j < d.g.blList.getD t 0, (flatRow d.g.bagFlat d.B t).getD j 0 < d.n := by
     intro i hi
-    rw [refGraftP1_getD_take (by omega)]
-    exact hexp i (by omega)
+    rw [refGraftP1_getD_take (by wr_omega)]
+    exact hexp i (by wr_omega)
   have hAc : ∀ i < (d.expOrd.take d.nTot).length,
       let t := (d.expOrd.take d.nTot).getD i 0
       t < d.cap ∧ d.g.blList.getD t 0 ≤ d.B := fun i hi => ⟨(hA i hi).1, (hA i hi).2.1⟩
   have hvA : (d.expOrd.take d.nTot).length * d.B ≤ d.vOf0.length := by rw [hT]; exact hvOfL
   have hwA : d.cap * d.B + d.n + d.vOf0.length + (d.expOrd.take d.nTot).length + 32 < 2 ^ ws := by
-    rw [hT]; omega
+    rw [hT]; wr_omega
   sep_step from ((⟨d.cap, d.n, d.B, d.expOrd.take d.nTot, d.g.blList, d.g.bagFlat, d.inXL,
     d.mapV0, d.vOf0⟩ : RefGraftAssignIdsIn))
   rw [hI] at hnumV ⊢
@@ -577,16 +577,16 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   -- Step 3: the edges of the explored bags.
   have heA : (d.expOrd.take d.nTot).length * (d.B * d.B) ≤ d.eU0.length := by rw [hT]; exact heUL
   have hwC : d.cap * (d.B * d.B) + d.B * d.B + d.eU0.length + (d.expOrd.take d.nTot).length +
-      32 < 2 ^ ws := by rw [hT]; omega
+      32 < 2 ^ ws := by rw [hT]; wr_omega
   sep_step from ((⟨d.cap, d.B, d.expOrd.take d.nTot, d.g.blList, d.g.bagFlat, d.g.edgesFlat,
     d.eU0, d.eV0⟩ : RefGraftCollectGEdgesIn))
   rw [hG] at hnE ⊢
   subst hnE
   -- Step 4: the edges of `H` between numbered vertices.
-  have hE0 : d.rG.1 ≤ d.rG.2.1.length := by omega
-  have hE0' : d.rG.1 ≤ d.rG.2.2.length := by omega
-  have hEh : 2 * d.rG.1 ≤ d.hxU0.length := by omega
-  have hwE : d.n + d.hxU0.length + d.rG.2.1.length + d.rG.2.2.length + 32 < 2 ^ ws := by omega
+  have hE0 : d.rG.1 ≤ d.rG.2.1.length := by wr_omega
+  have hE0' : d.rG.1 ≤ d.rG.2.2.length := by wr_omega
+  have hEh : 2 * d.rG.1 ≤ d.hxU0.length := by wr_omega
+  have hwE : d.n + d.hxU0.length + d.rG.2.1.length + d.rG.2.2.length + 32 < 2 ^ ws := by wr_omega
   sep_step from ((⟨d.n, d.rG.1, d.rG.2.1, d.rG.2.2, d.rIds.2.1, d.hxU0, d.hxV0⟩ :
     RefGraftEmitHxEdgesIn))
   rw [show refGraftEmitHxEdgesModel d.rG.2.1 d.rG.2.2 d.rIds.2.1 d.rG.1 d.hxU0 d.hxV0 = d.rHx1
@@ -603,13 +603,13 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
       ((flatRow d.g.bagFlat d.B b).take (d.g.blList.getD b 0)).Pairwise (· < ·) ∧
       ((flatRow d.g.bagFlat d.B p).take (d.g.blList.getD p 0)).Pairwise (· < ·) := by
     intro k hk
-    rw [refGraftP1_getD_take (by omega)]
-    exact hblkOk k (by omega)
+    rw [refGraftP1_getD_take (by wr_omega)]
+    exact hblkOk k (by wr_omega)
   have hXh : d.rHx1.1 + 2 * (d.blkL.take d.nBlk).length * d.B ≤ d.rHx1.2.1.length := by
-    rw [hTB, hE2]; omega
+    rw [hTB, hE2]; wr_omega
   have hXU : d.rHx1.2.1.length = d.rHx1.2.2.length := by rw [hE2, hE3]; exact hhxUV
   have hwX : d.cap * d.B + d.n + d.rHx1.2.1.length + d.rIds.1 + (d.blkL.take d.nBlk).length +
-      3 * d.B + 32 < 2 ^ ws := by rw [hTB, hE2]; omega
+      3 * d.B + 32 < 2 ^ ws := by rw [hTB, hE2]; wr_omega
   sep_step from ((⟨d.cap, d.n, d.B, d.rIds.1, d.rHx1.1, d.blkL.take d.nBlk, d.g.parList,
     d.g.blList, d.g.bagFlat, d.inBlk0, d.rIds.2.1, d.rHx1.2.1, d.rHx1.2.2, d.tmp0⟩ :
     RefGraftAddBlkEdgesIn))
@@ -620,15 +620,15 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   sep_apply (refGraftP1_split (p := pDeg) (xs := d.deg0) (k := d.NH) hdegL)
   sep_apply (refGraftP1_split (p := pHead) (xs := d.head0) (k := d.NH + 1) hheadL)
   sep_apply (refGraftP1_split (p := pCur) (xs := d.cur0) (k := d.NH) hcurL)
-  have hdT : (d.deg0.take d.NH).length = d.NH := by rw [List.length_take]; omega
-  have hhT : (d.head0.take (d.NH + 1)).length = d.NH + 1 := by rw [List.length_take]; omega
-  have hcT : (d.cur0.take d.NH).length = d.NH := by rw [List.length_take]; omega
-  have hMx : d.rHx2.1 ≤ d.rHx2.2.2.1.length := by rw [hX3]; omega
-  have hMy : d.rHx2.1 ≤ d.rHx2.2.2.2.length := by rw [hX4]; omega
-  have hMa : d.rHx2.1 ≤ d.adj0.length := by omega
+  have hdT : (d.deg0.take d.NH).length = d.NH := by rw [List.length_take]; wr_omega
+  have hhT : (d.head0.take (d.NH + 1)).length = d.NH + 1 := by rw [List.length_take]; wr_omega
+  have hcT : (d.cur0.take d.NH).length = d.NH := by rw [List.length_take]; wr_omega
+  have hMx : d.rHx2.1 ≤ d.rHx2.2.2.1.length := by rw [hX3]; wr_omega
+  have hMy : d.rHx2.1 ≤ d.rHx2.2.2.2.length := by rw [hX4]; wr_omega
+  have hMa : d.rHx2.1 ≤ d.adj0.length := by wr_omega
   have hMu : ∀ e < d.rHx2.1, d.rHx2.2.2.1.getD e 0 < d.NH := fun e he => (hhxN e he).1
   have hwR : d.NH + d.rHx2.2.2.1.length + d.rHx2.2.2.2.length + d.adj0.length + d.rHx2.1 +
-      64 < 2 ^ ws := by rw [hX3, hX4, hNH]; omega
+      64 < 2 ^ ws := by rw [hX3, hX4, hNH]; wr_omega
   sep_step from ((⟨d.NH, d.rHx2.1, d.rHx2.2.2.1, d.rHx2.2.2.2, d.deg0.take d.NH,
     d.head0.take (d.NH + 1), d.cur0.take d.NH, d.adj0⟩ : RefGraftBuildCSRIn))
   rw [show refGraftBuildCSRModel d.NH d.rHx2.1 d.rHx2.2.2.1 d.rHx2.2.2.2
@@ -640,15 +640,15 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   sep_apply (refGraftP1_split (p := pIsUnb) (xs := d.isUnb0) (k := d.NH) hisUL)
   sep_apply (refGraftP1_split (p := pBlkOf) (xs := d.blkOf0) (k := d.NH) hblkOfL)
   have hcoT : (d.comp0.take d.NH).length = d.rIds.1 + d.nBlk := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hiuT : (d.isUnb0.take d.NH).length = d.rIds.1 + d.nBlk := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hboT : (d.blkOf0.take d.NH).length = d.rIds.1 + d.nBlk := by
-    rw [List.length_take]; omega
+    rw [List.length_take]; wr_omega
   have hC1' : d.rCsr.1.length = d.rIds.1 + d.nBlk + 1 := hC1
   have hqB : d.rIds.1 + d.nBlk ≤ d.bfsQ0.length := hbfsQL
   have hwQ : d.rCsr.2.length + (d.rIds.1 + d.nBlk) + d.bfsQ0.length + 64 < 2 ^ ws := by
-    rw [hC2]; omega
+    rw [hC2]; wr_omega
   sep_step from ((⟨d.rIds.1, d.nBlk, d.rCsr.1, d.rCsr.2, d.comp0.take d.NH, d.isUnb0.take d.NH,
     d.blkOf0.take d.NH, d.bfsQ0⟩ : RefGraftBfsCompsIn))
   rw [show refGraftBfsCompsModel d.rIds.1 d.nBlk d.rCsr.1 d.rCsr.2 (d.isUnb0.take d.NH)
@@ -673,11 +673,11 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   sep_apply (Assn.list_le_block (a := pHxV) (l := d.rHx2.2.2.2) hX4)
   sep_apply (Assn.list_le_block (a := pTmp) (l := tmpFinal) htmpF)
   sep_apply (refGraftP1_join_le_block (p := pDeg) (l := degF) (r := d.deg0.drop d.NH) hdegF
-    (by rw [List.length_drop]; omega))
+    (by rw [List.length_drop]; wr_omega))
   sep_apply (refGraftP1_join_le_block (p := pHead) (l := d.rCsr.1)
-    (r := d.head0.drop (d.NH + 1)) hC1 (by rw [List.length_drop]; omega))
+    (r := d.head0.drop (d.NH + 1)) hC1 (by rw [List.length_drop]; wr_omega))
   sep_apply (refGraftP1_join_le_block (p := pCur) (l := curF) (r := d.cur0.drop d.NH) hcurF
-    (by rw [List.length_drop]; omega))
+    (by rw [List.length_drop]; wr_omega))
   sep_apply (Assn.list_le_block (a := pAdj) (l := d.rCsr.2) hC2)
   sep_apply (refGraftP1_list_join (p := pCompId) (l := d.rBfs.2.1) (r := d.comp0.drop d.NH) hB1)
   sep_apply (refGraftP1_list_join (p := pIsUnb) (l := d.rBfs.2.2.1) (r := d.isUnb0.drop d.NH)
@@ -690,9 +690,9 @@ theorem refGraftPhase1_meets {ws : ℕ} {prog : Program}
   have hC4' : d.rCsr.1.getD (d.rIds.1 + d.nBlk) 0 = d.rHx2.1 := hC4
   rw [hT, hTB, hC4', hNH]
   have hcost := refGraftPhase1_cost_le (Ka := Ka) (Kc := Kc) (Ke := Ke) (Kb := Kb) (Kr := Kr)
-    (Kq := Kq) hI1 hG1 (show d.rHx2.1 ≤ 2 * (d.nTot * (d.B * d.B)) + 2 * (d.nBlk * d.B) by omega)
+    (Kq := Kq) hI1 hG1 (show d.rHx2.1 ≤ 2 * (d.nTot * (d.B * d.B)) + 2 * (d.nBlk * d.B) by wr_omega)
   unfold refGraftPhase1Cost
-  omega
+  wr_omega
 
 end RefGraftPhase1
 

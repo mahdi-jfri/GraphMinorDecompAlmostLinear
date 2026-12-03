@@ -67,13 +67,13 @@ theorem boundedBagAnswer_length_le (D : TreeDecomp) (N C : ℕ)
       | cons b bs ih =>
         simp only [List.length_cons, List.map_cons, List.sum_cons,
           encList] at *
-        omega
+        wr_omega
     have := h D.bags
-    exact by omega
+    exact by wr_omega
   rw [boundedBagAnswer_words]
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_replicate]
   calc
-    _ ≤ 2 * (C * (N + 1)) + 2 * (N + 1) := by omega
+    _ ≤ 2 * (C * (N + 1)) + 2 * (N + 1) := by wr_omega
     _ = _ := by rw [Nat.add_mul, Nat.mul_assoc]
 
 /-- Write the planar-branch answer into a fresh output buffer. Its tail
@@ -107,7 +107,7 @@ theorem writePlanarAnswer_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hcopy := WordRAM.Std.copy_meets (w := w) hc
   sep_enter D with hw ha hspace
   have hlen : 0 < D.encode.length := by simp [TreeDecomp.encode, encLists]
-  have hw' : 1 < 2 ^ w := by omega
+  have hw' : 1 < 2 ^ w := by wr_omega
   sep_step
   sep_step
   sep_step from (D.encode, List.replicate D.encode.length 0)
@@ -124,7 +124,7 @@ theorem writePlanarAnswer_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   have hret : (1 :: (boundedBagAnswer D).encode).length = D.encode.length + D.k + 2 := by
     rw [henc]
     simp only [List.length_cons, List.length_append, List.length_replicate]
-    omega
+    wr_omega
   sep_run
 
 end MinorDecomp

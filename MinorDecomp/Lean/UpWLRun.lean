@@ -48,7 +48,7 @@ lemma SBDState.UpStepOk.drop {c : ℕ} (h : UpStepOk G k s S0 q i S ps S' ps' c)
   have h2 := Nat.mul_le_mul_left b h.pot
   rw [Nat.mul_add, Nat.mul_one] at h1
   rw [Nat.mul_add] at h2
-  omega
+  wr_omega
 
 /-- The start of the loop: `P = {root}`, marked by `ps₀ = [0, …, 0]` with `ps₀[root] = 1`. -/
 theorem upLoopInv_init (hVA : S0.ValidAdh G) (hq : S0.IsTopOrder q)
@@ -68,9 +68,9 @@ theorem upLoopInv_init (hVA : S0.ValidAdh G) (hq : S0.IsTopOrder q)
         by_cases hxl : x < S0.capN
         · rw [List.getElem?_replicate_of_lt hxl] at h
           simp at h
-        · rw [List.getElem?_eq_none (by simp; omega)] at h
+        · rw [List.getElem?_eq_none (by simp; wr_omega)] at h
           simp at h
-      · omega
+      · wr_omega
     · rintro rfl
       refine ⟨hV.root_lt, Or.inl ?_⟩
       rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by simp; exact hrc)]
@@ -183,11 +183,11 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
       upPhiT x.G x.S0 x.S0 x.ps0 x.wd + 100 * x.n + 50) := by
   sep_enter ⟨G, L, k, s, S0, q, n, ps0, wd, E, M, fr, R, tc⟩ with hC hJ0 hA0
   have hn := hC.n_le
-  have hqn : (q.take n).length = n := by simp; omega
+  have hqn : (q.take n).length = n := by simp; wr_omega
   have hres0 : DwRes L w S0 (upPhiR G S0 S0 ps0 wd - upPhiR G S0 S0 ps0 wd) S0 := by
     rw [Nat.sub_self]; exact DwRes.init hA0
   have hinit : UpRunInv w G L k s S0 q n ps0 wd fr R 0 S0 ps0 fr :=
-    ⟨Nat.zero_le _, hJ0, hres0, le_rfl, le_rfl, le_rfl, by have := hC.tank; omega⟩
+    ⟨Nat.zero_le _, hJ0, hres0, le_rfl, le_rfl, le_rfl, by have := hC.tank; wr_omega⟩
   have hfrW := hC.frW; have hpsW := hC.psW; have htcW := hC.tcW; have ho2W := hC.o2W
   have hqW := hC.qW
   sep_step; sep_step; sep_step; sep_step
@@ -208,7 +208,7 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
     have hJ := hI.inv
     have hres := hI.res
     have hin : i < n := by simpa using hcond
-    have hiq : i < q.length := by omega
+    have hiq : i < q.length := by wr_omega
     have hqi : q[i]'hiq = (q.take n).getD i 0 := by
       rw [List.getD_eq_getElem _ _ (by rw [hqn]; exact hin), List.getElem_take]
     have htq_mem : (q.take n).getD i 0 ∈ q.take n := by
@@ -216,10 +216,10 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
       exact List.getElem_mem _
     obtain ⟨htq_lt0, htq_act0⟩ := (hC.top.mem_iff _).mp htq_mem
     have hcapN : S.capN = S0.capN := hres.capN
-    have htq_lt : (q.take n).getD i 0 < S.capN := by omega
+    have htq_lt : (q.take n).getD i 0 < S.capN := by wr_omega
     have hpsl : ps.length = S.capN := hJ.ps_len
     have hAd : L.AddrsOk S w := hres.addrs
-    have hpsW' : psP + S.capN < 2 ^ w := by omega
+    have hpsW' : psP + S.capN < 2 ^ w := by wr_omega
     have hVS : S.Valid G := hJ.va.1
     sep_step; rw [hqi]
     sep_step from (⟨G, L, S, ps, (q.take n).getD i 0⟩ : UpTestIn)
@@ -231,26 +231,26 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
           assumption
         have hc1 : c = 1 := by simpa using hcond_1
         rw [ite_eq_right hno] at hcdef
-        omega
+        wr_omega
       obtain ⟨h_act, h_int, h_ps⟩ := hfact
       have hnn := hC.v0.active_lt _ htq_lt0 htq_act0
       have htodo : UpNeedsStep S0 S ps ((q.take n).getD i 0) := by
         refine ⟨htq_lt, h_act, h_int, fun hP => ?_⟩
         rw [mem_upP] at hP
         rcases hP.2 with h | h
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
       have hU := hI.phiR
       have hroom := hC.room
       have hcaps : DwCaps w S (M - (upPhiR G S0 S0 ps0 wd - upPhiR G S0 S ps wd)) :=
-        DwCaps.of_res hC.caps hres (by omega)
+        DwCaps.of_res hC.caps hres (by wr_omega)
       have hctx : UpStepCtx w G L k s S0 (q.take n) i S ps wd wdP E
           (M - (upPhiR G S0 S0 ps0 wd - upPhiR G S0 S ps wd)) psP :=
-        ⟨hJ, hC.top, htodo, hC.k1, hC.ok, hres.capE.trans hC.capE, hcaps, by omega, hAd,
-          by omega⟩
+        ⟨hJ, hC.top, htodo, hC.k1, hC.ok, hres.capE.trans hC.capE, hcaps, by wr_omega, hAd,
+          by wr_omega⟩
       have htank := hI.tank
       have hfge := hI.f_ge
-      have htk1 : wd.tk ≤ wd.tk * (upMeas G S0 S ps + 1) := Nat.le_mul_of_pos_right _ (by omega)
+      have htk1 : wd.tk ≤ wd.tk * (upMeas G S0 S ps + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
       have hsb := hC.tc
       sep_step from (⟨G, L, k, s, S0, q.take n, i, S, ps, wd, E,
         M - (upPhiR G S0 S0 ps0 wd - upPhiR G S0 S ps wd), fp, R - (fp - fr), tcc⟩ : UpStepIn)
@@ -267,17 +267,17 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
         simp only [Nat.zero_mul, Nat.add_zero] at hdK
         have hmeas := hok.meas
         have hphiR : upPhiR G S0 S' ps' wd + upCp S ((q.take n).getD i 0) wd + upRoom2 wd + 1 ≤
-            upPhiR G S0 S ps wd := by unfold upPhiR; omega
+            upPhiR G S0 S ps wd := by unfold upPhiR; wr_omega
         have hphiT : upPhiT G S0 S' ps' wd + 700 * upCp S ((q.take n).getD i 0) wd +
-            upCK wd + 100 ≤ upPhiT G S0 S ps wd := by unfold upPhiT; omega
+            upCK wd + 100 ≤ upPhiT G S0 S ps wd := by unfold upPhiT; wr_omega
         have e1 : wd.tk * (upMeas G S0 S' ps' + 1) = wd.tk * upMeas G S0 S' ps' + wd.tk := by
           ring
         have e2 : wd.tk * (upMeas G S0 S ps + 1) = wd.tk * upMeas G S0 S ps + wd.tk := by ring
         have hphiT0 := hI.phiT
         first
-          | exact ⟨hI.i_le, hok.inv, (hres.trans hres').mono (by omega), by omega, by omega,
-              by omega, by omega⟩
-          | omega
+          | exact ⟨hI.i_le, hok.inv, (hres.trans hres').mono (by wr_omega), by wr_omega, by wr_omega,
+              by wr_omega, by wr_omega⟩
+          | wr_omega
     · -- The node is done: the next place.
       have hnot : ¬ UpTestFact S ps ((q.take n).getD i 0) := by
         intro hfact
@@ -292,13 +292,13 @@ theorem upLoop_meets {w : ℕ} {pr : Program} {f testP stepP : ℕ}
         have hl : S.nIsLeaf.getD tN.1 0 = 0 := (hJ.va.1.two_le_degree_iff tN).mp hdeg
         have hps : ps.getD tN.1 0 ≠ 0 := fun h0 => hnot (htN ▸ ⟨tN.2.2, hl, h0⟩)
         rw [mem_upP]
-        exact ⟨hJ.va.1.active_lt tN.1 tN.2.1 tN.2.2, Or.inl (by omega)⟩
+        exact ⟨hJ.va.1.active_lt tN.1 tN.2.1 tN.2.2, Or.inl (by wr_omega)⟩
       have hJ' := hJ.next hskip
       have hI' : UpRunInv w G L k s S0 q n ps0 wd fr R (i + 1) S ps fp :=
-        ⟨by omega, hJ', hI.res, hI.phiR, hI.phiT, hI.f_ge, hI.tank⟩
+        ⟨by wr_omega, hJ', hI.res, hI.phiR, hI.phiT, hI.f_ge, hI.tank⟩
       sep_step
   · have hI := hinv; have htcl := hinv_1
-    have hin : i = n := by have := hI.i_le; omega
+    have hin : i = n := by have := hI.i_le; wr_omega
     subst hin
     have hJ := hI.inv
     have hres : DwRes L w S0 (upPhiR G S0 S0 ps0 wd) S := hI.res.mono (Nat.sub_le _ _)

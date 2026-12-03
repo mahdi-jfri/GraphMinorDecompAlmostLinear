@@ -95,23 +95,23 @@ theorem SignForest.reachesRootTo_mono {F : SignForest} {r k₁ k₂ b : ℕ}
   | zero => exact False.elim h
   | succ k₁ ih =>
     cases k₂ with
-    | zero => omega
+    | zero => wr_omega
     | succ k₂ =>
       simp only [ReachesRootTo] at h ⊢
       cases href : F.ref b with
       | none => rw [href] at h; exact h
-      | some p => rw [href] at h; exact ih h (by omega)
+      | some p => rw [href] at h; exact ih h (by wr_omega)
 
 theorem SignForest.reachesRootTo_of_none {F : SignForest} {b k : ℕ}
     (hk : 0 < k) (h : F.ref b = none) : F.ReachesRootTo b k b := by
   cases k with
-  | zero => omega
+  | zero => wr_omega
   | succ k => simp [ReachesRootTo, h]
 
 theorem SignForest.eval_eq_of_reachesRootTo {F : SignForest} {r : ℕ} :
     ∀ {k₁ k₂ b}, F.ReachesRootTo r k₁ b → k₁ ≤ k₂ → F.Eval k₁ b = F.Eval k₂ b
   | 0, _, _, h, _ => False.elim h
-  | k₁ + 1, 0, _, _, hle => by omega
+  | k₁ + 1, 0, _, _, hle => by wr_omega
   | k₁ + 1, k₂ + 1, b, h, hle => by
     simp only [ReachesRootTo] at h
     simp only [Eval]
@@ -119,7 +119,7 @@ theorem SignForest.eval_eq_of_reachesRootTo {F : SignForest} {r : ℕ} :
     | none => rfl
     | some p =>
       simp only [href] at h ⊢
-      rw [eval_eq_of_reachesRootTo (k₁ := k₁) (k₂ := k₂) h (by omega)]
+      rw [eval_eq_of_reachesRootTo (k₁ := k₁) (k₂ := k₂) h (by wr_omega)]
 
 /-- Pigeonhole: if every link stays inside `< m` and `b < m` reaches root `r` in some finite
 number of steps `k`, then it reaches `r` in `< m + 1` steps. -/
@@ -146,8 +146,8 @@ theorem SignForest.reachesRootTo_bound {F : SignForest} {m r k b : ℕ}
       have hcard : (b :: seen).toFinset.card ≤ (Finset.range m).card :=
         Finset.card_le_card fun x hx => Finset.mem_range.mpr (hlt' x (List.mem_toFinset.mp hx))
       rw [List.toFinset_card_of_nodup hnd', Finset.card_range, List.length_cons] at hcard
-      omega
-    have hstep_eq : m - seen.length + 1 = (m - (seen.length + 1) + 1) + 1 := by omega
+      wr_omega
+    have hstep_eq : m - seen.length + 1 = (m - (seen.length + 1) + 1) + 1 := by wr_omega
     rw [hstep_eq]
     simp only [ReachesRootTo] at hreach ⊢
     cases href : F.ref b with
@@ -211,13 +211,13 @@ theorem SignForest.reachesRootTo_link_eq {F : SignForest} {x y r k₁ k₂ b : �
   induction k₁ generalizing b with
   | zero => exact False.elim hb
   | succ k₁ ih =>
-    have hadd : k₁ + 1 + k₂ = (k₁ + k₂) + 1 := by omega
+    have hadd : k₁ + 1 + k₂ = (k₁ + k₂) + 1 := by wr_omega
     rw [hadd]
     simp only [ReachesRootTo] at hb ⊢
     by_cases hbx : b = x
     · subst hbx
       simp only [SignForest.link, Function.update_self]
-      exact SignForest.reachesRootTo_mono (reachesRootTo_link_ne hnone hrx hy) (by omega)
+      exact SignForest.reachesRootTo_mono (reachesRootTo_link_ne hnone hrx hy) (by wr_omega)
     · simp only [SignForest.link, Function.update_of_ne hbx]
       cases href : F.ref b with
       | none => rw [href] at hb; exact absurd hb hbx
@@ -231,7 +231,7 @@ structure ForestInv (G : Graph) (F : SignForest) : Prop where
 
 theorem ForestInv.empty (G : Graph) : ForestInv G SignForest.empty where
   ref_lt := fun _ _ h => by simp [SignForest.empty] at h
-  reaches := fun b hb => ⟨b, hb, SignForest.reachesRootTo_of_none (by omega) rfl⟩
+  reaches := fun b hb => ⟨b, hb, SignForest.reachesRootTo_of_none (by wr_omega) rfl⟩
 
 /-- Linking a root `x < G.m` (`F.ref x = none`) to `y < G.m` whose root is `r ≠ x` preserves
 `ForestInv G`. -/
@@ -375,17 +375,17 @@ theorem isChainTail_reaches {F : SignForest} {r : ℕ} :
     rcases List.mem_cons.mp hx with rfl | hx'
     · exact SignForest.reachesRootTo_mono hy (by simp)
     · have := isChainTail_reaches hy htail x hx'
-      exact SignForest.reachesRootTo_mono this (by simp; omega)
+      exact SignForest.reachesRootTo_mono this (by simp; wr_omega)
 
 theorem isChain_reaches_head {F : SignForest} {x : ℕ} {rest : List ℕ}
     (hc : IsChain F (x :: rest)) :
     ∀ y ∈ x :: rest, F.ReachesRootTo x (rest.length + 1) y := by
-  have hx : F.ReachesRootTo x 1 x := SignForest.reachesRootTo_of_none (by omega) hc.1
+  have hx : F.ReachesRootTo x 1 x := SignForest.reachesRootTo_of_none (by wr_omega) hc.1
   intro y hy
   rcases List.mem_cons.mp hy with rfl | hy'
-  · exact SignForest.reachesRootTo_mono hx (by omega)
+  · exact SignForest.reachesRootTo_mono hx (by wr_omega)
   · have := isChainTail_reaches hx hc.2 y hy'
-    exact SignForest.reachesRootTo_mono this (by omega)
+    exact SignForest.reachesRootTo_mono this (by wr_omega)
 
 theorem isChainTail_append {F : SignForest} {l₁ l₂ : List ℕ} {prev : ℕ} :
     ∀ {h : l₁ ≠ []}, IsChainTail F prev l₁ →
@@ -517,7 +517,7 @@ theorem filter_lt_prefix_of_sorted {D : DfsForest G} {h : ℕ} :
         rw [List.filter_eq_nil_iff]
         intro b hb
         have hle := ha b hb
-        simp only [decide_eq_true_eq]; omega
+        simp only [decide_eq_true_eq]; wr_omega
       rw [hnil]
       exact List.nil_prefix
 
@@ -623,7 +623,7 @@ theorem intervalHasAbove_iff_getLast {D : DfsForest G} {l : List ℕ} (hs : Sort
             rcases List.mem_cons.mp hb with rfl | hb'
             · exact ha _ (List.getLast_mem (List.cons_ne_nil c cs))
             · exact ih htail hb' (List.cons_ne_nil c cs)
-      omega
+      wr_omega
     · intro hlt; exact ⟨hi, hi_mem, hlt⟩
 
 /-- Whether `P` has any edge with return height strictly above `h`. -/
@@ -825,11 +825,11 @@ theorem subEdges_disjoint (hG : G.IsSimple) {D : DfsForest G} {e₁ e₂ b : ℕ
     · exact hne heq
     · have hlt := (D.anc_lt_and_height hG (D.edge_lt hG he₁).1 hanc2).2
       have hh2 := D.tree_height_succ hG he₂ ht2
-      rw [hsrc] at hlt; omega
+      rw [hsrc] at hlt; wr_omega
   · obtain ⟨_, _, rfl | ⟨ht2, hanc2⟩⟩ := h2
     · have hlt := (D.anc_lt_and_height hG (D.edge_lt hG he₂).1 hanc1).2
       have hh1 := D.tree_height_succ hG he₁ ht1
-      rw [← hsrc] at hlt; omega
+      rw [← hsrc] at hlt; wr_omega
     · have hsb : D.edgeSrc b < G.n := (D.edge_lt hG hb_lt).1
       have htot := D.anc_total_of_common_desc hG hsb hanc1 hanc2
       have hh1 := D.tree_height_succ hG he₁ ht1
@@ -845,7 +845,7 @@ theorem subEdges_disjoint (hG : G.IsSimple) {D : DfsForest G} {e₁ e₂ b : ℕ
               have hs := D.parentEdge_spec _ (D.edge_lt hG he₂).2.1
               rw [hpe'] at hs; rw [← hsrc']; exact (D.edge_lt hG hs.1).1
             have hlt3 := (D.anc_lt_and_height hG hz_lt h12').2
-            omega
+            wr_omega
         · rcases Relation.ReflTransGen.cases_tail h21 with heq | ⟨z, h21', hstep⟩
           · exact heq
           · have hlt2 := D.parent_height hG (D.edge_lt hG he₁).2.1 hstep
@@ -854,7 +854,7 @@ theorem subEdges_disjoint (hG : G.IsSimple) {D : DfsForest G} {e₁ e₂ b : ℕ
               have hs := D.parentEdge_spec _ (D.edge_lt hG he₁).2.1
               rw [hpe'] at hs; rw [← hsrc']; exact (D.edge_lt hG hs.1).1
             have hlt3 := (D.anc_lt_and_height hG hz_lt h21').2
-            omega
+            wr_omega
       have hp1 := D.tree_parent e₁ he₁ ht1
       have hp2 := D.tree_parent e₂ he₂ ht2
       rw [hdst, hp2] at hp1
@@ -998,7 +998,7 @@ theorem StackInv.lowptUniform_of_respects {D : DfsForest G} {out : ℕ → List 
   intro e₁ he₁ hmin e_a hea e_b heb b_a hba b_b hbb ha hb
   obtain ⟨r_a, hra, hrah, hside_a⟩ := hinv.rep e_a hea b_a hba
   obtain ⟨r_b, hrb, hrbh, hside_b⟩ := hinv.rep e_b heb b_b hbb
-  have heq := hinv.min_unique e₁ he₁ hmin r_a hra r_b hrb (by omega) (by omega)
+  have heq := hinv.min_unique e₁ he₁ hmin r_a hra r_b hrb (by wr_omega) (by wr_omega)
   rw [hside_a side hresp, hside_b side hresp, heq]
 
 /-- Helper: every edge in `stackEdges S` is `< G.m` and has `retH ≥ D.lowpt e` for its owning `e`. -/
@@ -1160,10 +1160,10 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
             cases as with
             | nil =>
               rw [hes, List.mem_singleton] at hx hy
-              subst hx; subst hy; omega
+              subst hx; subst hy; wr_omega
             | cons b bs =>
               simp [MPair.edges, hes] at hlen1
-        set res := linkIntervals F (Q.L ++ Q.R) rAcc
+        wr_set res := linkIntervals F (Q.L ++ Q.R) rAcc
         have hres2 : res.2 = (Q.L ++ Q.R) ++ rAcc := linkIntervals_snd F (Q.L ++ Q.R) rAcc
         have hF1 : ForestInv G res.1 :=
           linkIntervals_forestInv hF hch_es hcR (fun x hx => (hlt_es x hx).1)
@@ -1258,7 +1258,7 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
           · intro b hb hble
             simp only [stackEdges, List.flatMap_cons, List.mem_append, MPair.edges] at hb
             rcases hb with hQ | hrest
-            · have := hall_gt b (by simpa [List.mem_append] using hQ); omega
+            · have := hall_gt b (by simpa [List.mem_append] using hQ); wr_omega
             · exact hlowp b hrest hble
       · have hall_le : ∀ x ∈ Q.L ++ Q.R, retH D x ≤ lowpt1 := by
           intro x hx
@@ -1282,7 +1282,7 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
         have hb₀_lt : b₀ < G.m := (hlt_es b₀ hb₀_mem).1
         have hb₀_notrest : b₀ ∉ stackEdges rest := hdisj_Qrest b₀ hb₀_mem
         have hb₀_notR : b₀ ∉ rAcc := hdisj_esR b₀ hb₀_mem
-        set F1 : SignForest := lowptRep.elim F (fun r => F.link b₀ r false)
+        wr_set F1 : SignForest := lowptRep.elim F (fun r => F.link b₀ r false)
         have hF1 : ForestInv G F1 := by
           dsimp only [F1]
           cases hr : lowptRep with
@@ -1292,7 +1292,7 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
             have hne_rb : r ≠ b₀ := fun h =>
               hrSe (mem_stackEdges.mpr ⟨Q, List.mem_cons_self .., h ▸ hb₀_mem⟩)
             exact hF.link hb₀_lt hrlt hb₀_none hrlt hne_rb
-              (SignForest.reachesRootTo_of_none (k := 1) (by omega) hrnone)
+              (SignForest.reachesRootTo_of_none (k := 1) (by wr_omega) hrnone)
         have hext1 : F.Extends F1 := by
           dsimp only [F1]
           cases lowptRep with
@@ -1356,7 +1356,7 @@ theorem collapseChild_aux {D : DfsForest G} {lowpt1 : ℕ} {lowptRep : Option �
               · exact Or.inr ⟨Or.inr hrest, hgt⟩
             · rintro (hR' | ⟨hQ | hrest, hgt⟩)
               · exact Or.inl hR'
-              · have := hall_le x (by simpa [List.mem_append] using hQ); omega
+              · have := hall_le x (by simpa [List.mem_append] using hQ); wr_omega
               · exact Or.inr ⟨hrest, hgt⟩
           · intro P hP
             rcases List.mem_cons.mp hP with rfl | hP'
@@ -1462,7 +1462,7 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
         fun Q hQ hex => by
           rw [List.mem_singleton.mp hQ] at hex
           obtain ⟨b, hb, hle⟩ := hex
-          have := (hPlt b hb).2; omega,
+          have := (hPlt b hb).2; wr_omega,
         fun side hsat => ⟨fun _ h => by simp at h, hsat P (List.mem_singleton_self P),
           fun _ h => by simp [stackEdges] at h,
           fun _ h => by simp [stackEdges] at h,
@@ -1496,16 +1496,16 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
             by_contra hgt; push Not at hgt
             have : Q.hasAbove D lowptE = true := MPair.hasAbove_iff.mpr ⟨q₀, hq₀, hgt⟩
             rw [hnotab] at this; cases this
-          omega
+          wr_omega
       split_ifs with hemp
       · simp only [Bool.and_eq_true, List.isEmpty_iff] at hemp
         obtain ⟨hL, hR⟩ := hemp
         refine ⟨hF, SignForest.extends_refl F, fun _ _ _ => ⟨rfl, rfl⟩, hord, hne, hsort, hch, hnd,
           fun x => by simp [MPair.edges, hL, hR], hiso,
           fun side hsat => ⟨hsat, by simp [MPair.Sat, hL, hR],
-            fun a₁ ha₁ _ _ hgt => by have := hall_le a₁ ha₁; omega,
-            fun a ha _ _ hgt => by have := hall_le a ha; omega,
-            fun a ha _ _ hgt => by have := hall_le a ha; omega⟩,
+            fun a₁ ha₁ _ _ hgt => by have := hall_le a₁ ha₁; wr_omega,
+            fun a ha _ _ hgt => by have := hall_le a ha; wr_omega,
+            fun a ha _ _ hgt => by have := hall_le a ha; wr_omega⟩,
           fun side _ hsat _ _ _ _ => hsat⟩
       · have hneP : P.L ≠ [] ∨ P.R ≠ [] := by
           by_contra h; push Not at h; simp [h.1, h.2] at hemp
@@ -1525,13 +1525,13 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
           fun x => by simp only [stackEdges, List.flatMap_cons, List.mem_append]; tauto,
           fun R' hR' hex => by
             rcases List.mem_cons.mp hR' with rfl | h
-            · obtain ⟨b, hb, hle⟩ := hex; have := (hPlt b hb).2; omega
+            · obtain ⟨b, hb, hle⟩ := hex; have := (hPlt b hb).2; wr_omega
             · exact hiso R' h hex,
           fun side hsat => ⟨fun R' hR' => hsat R' (List.mem_cons_of_mem _ hR'),
             hsat P (List.mem_cons_self ..),
-            fun a₁ ha₁ _ _ hgt => by have := hall_le a₁ ha₁; omega,
-            fun a ha _ _ hgt => by have := hall_le a ha; omega,
-            fun a ha _ _ hgt => by have := hall_le a ha; omega⟩,
+            fun a₁ ha₁ _ _ hgt => by have := hall_le a₁ ha₁; wr_omega,
+            fun a ha _ _ hgt => by have := hall_le a ha; wr_omega,
+            fun a ha _ _ hgt => by have := hall_le a ha; wr_omega⟩,
           fun side _ hsat hPsat _ _ _ R' hR' => by
             rcases List.mem_cons.mp hR' with rfl | h
             · exact hPsat
@@ -1540,7 +1540,7 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
       simp only [hnotab_f, Bool.false_eq_true, ↓reduceIte]
       have habQ : Q.hasAbove D lowptE = true := by
         cases hq : Q.hasAbove D lowptE <;> simp [hq] at hnotab ⊢
-      set Q' : MPair := if intervalHasAbove D Q.R lowptE then Q.swap else Q
+      wr_set Q' : MPair := if intervalHasAbove D Q.R lowptE then Q.swap else Q
       have hQ'_edges : ∀ x, x ∈ Q'.edges ↔ x ∈ Q.edges := by
         intro x; simp only [Q']; split_ifs <;> [exact stackEdges_swap Q x; rfl]
       have hQ'_sat : ∀ side, Q'.Sat side ↔ Q.Sat side := by
@@ -1574,7 +1574,7 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
           rw [← hQ'_edges] at ha
           rcases MPair.mem_edges.mp ha with hL | hR
           · exact ⟨a, hL, hlt_a⟩
-          · have := hQR'_le a hR; omega
+          · have := hQR'_le a hR; wr_omega
         have hQ'_gt1 : ∀ x ∈ Q'.edges, lowpt1 < retH D x := by
           intro x hx
           by_contra hle; push Not at hle
@@ -1588,11 +1588,11 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
             cases us with
             | nil =>
               rw [hQe, List.mem_singleton] at hx' ha'
-              subst hx'; subst ha'; omega
+              subst hx'; subst ha'; wr_omega
             | cons v vs => simp [hQe] at hlen1
         -- Now link `Q'.L` with `P.L`, then `Q'.R` with `P.R`.
-        set res1 := linkIntervals F Q'.L P.L
-        set res2 := linkIntervals res1.1 Q'.R P.R
+        wr_set res1 := linkIntervals F Q'.L P.L
+        wr_set res2 := linkIntervals res1.1 Q'.R P.R
         have hres1_2 : res1.2 = Q'.L ++ P.L := linkIntervals_snd F Q'.L P.L
         have hres2_2 : res2.2 = Q'.R ++ P.R := linkIntervals_snd res1.1 Q'.R P.R
         have hdisj_QL_PL : ∀ x ∈ Q'.L, x ∉ P.L := fun x hx h =>
@@ -1647,7 +1647,7 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
               (hch R' (List.mem_cons_of_mem _ hR')).1,
             isChain_of_agree (fun x hx => hag x (MPair.mem_edges.mpr (Or.inr hx)))
               (hch R' (List.mem_cons_of_mem _ hR')).2⟩
-        set P' : MPair := ⟨res1.2, res2.2⟩
+        wr_set P' : MPair := ⟨res1.2, res2.2⟩
         have hP'_edges : ∀ x, x ∈ P'.edges ↔ x ∈ Q.edges ∨ x ∈ P.edges := fun x => by
           simp only [P', MPair.edges, hres1_2, hres2_2, List.mem_append]
           have := hQ'_edges x
@@ -1746,7 +1746,7 @@ theorem mergeOntoStack_aux {D : DfsForest G} {lowpt1 lowptE : ℕ} (h1E : lowpt1
               · rw [← hQ'_edges] at haQ
                 rcases MPair.mem_edges.mp haQ with haL | haR
                 · exact hQ'sat.1 a haL a₀ ha₀L
-                · have := hQR'_le a haR; omega
+                · have := hQR'_le a haR; wr_omega
               · exact hrest_eqL a harest a₀ ha₀P'L hgt
             refine ⟨fun R' hR' => by
                 rcases List.mem_cons.mp hR' with rfl | h

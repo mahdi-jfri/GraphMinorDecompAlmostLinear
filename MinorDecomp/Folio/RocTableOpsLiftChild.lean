@@ -56,13 +56,13 @@ theorem extractLocalRowOutCap_mono {a₁ n₁ a₂ n₂ : ℕ} (ha : a₁ ≤ a�
   have hsq : n₁ * n₁ ≤ n₂ * n₂ := Nat.mul_le_mul hn hn
   have h1 : 2 * n₁ * n₁ = 2 * (n₁ * n₁) := by ring
   have h2 : 2 * n₂ * n₂ = 2 * (n₂ * n₂) := by ring
-  omega
+  wr_omega
 
 theorem extractLocalRowScratch_mono {n₁ n₂ : ℕ} (hn : n₁ ≤ n₂) :
     extractLocalRowScratch n₁ ≤ extractLocalRowScratch n₂ := by
   unfold extractLocalRowScratch
   have hsq : n₁ * n₁ ≤ n₂ * n₂ := Nat.mul_le_mul hn hn
-  omega
+  wr_omega
 
 /-- Pure child `brIds` list emitted by `rocEmitChildBrIdsProg`. -/
 def rocChildBrIds (numParts padLen numBr : ℕ) (partBr brIds : List ℕ) : List ℕ :=
@@ -78,14 +78,14 @@ theorem rocChildBrIds_getD_part {numParts padLen numBr : ℕ} {partBr brIds : Li
     (rocChildBrIds numParts padLen numBr partBr brIds).getD idx numBr =
       brIds.getD (partBr.getD idx 0) numBr := by
   unfold rocChildBrIds
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by simp [hidx])]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by simp [hidx])]
   simp
 
 theorem rocChildBrIds_getD_pad {numParts padLen numBr : ℕ} {partBr brIds : List ℕ}
     {t : ℕ} (ht : t < padLen) :
     (rocChildBrIds numParts padLen numBr partBr brIds).getD (numParts + t) numBr = numBr := by
   unfold rocChildBrIds
-  rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_right (by simp)]
+  rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_right (by simp)]
   simp
 
 /-- A valid `LocalRowExtraction` on `(a_i, n_i)` with `a_i ≤ n_i ≤ eMax` produces a row `R_i`
@@ -104,14 +104,14 @@ theorem roc_localRow_bounds {a_i n_i rN eMax numParts : ℕ}
     have hc := Finset.card_le_card hsub
     rwa [List.toFinset_card_of_nodup hEx.pad_nd, Finset.card_range] at hc
   have hnp_le : numParts ≤ n_i := hEx.numParts_le
-  have hrN_le : R_i.graph.n ≤ 2 * eMax := by rw [hEx.row_n]; omega
+  have hrN_le : R_i.graph.n ≤ 2 * eMax := by rw [hEx.row_n]; wr_omega
   have hrM_le : R_i.graph.m ≤ eMax * eMax := by
     have hnd_e : R_i.graph.edges.Nodup := List.Nodup.of_map _ hEx.row_simple.2.2
     have hsub : R_i.graph.edges.toFinset ⊆ Finset.range eMax ×ˢ Finset.range eMax := by
       intro e he
       have hm := List.mem_toFinset.mp he
       have hs := hEx.row_edge_sound e hm
-      exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by omega), Finset.mem_range.mpr (by omega)⟩
+      exact Finset.mem_product.mpr ⟨Finset.mem_range.mpr (by wr_omega), Finset.mem_range.mpr (by wr_omega)⟩
     have hc := Finset.card_le_card hsub
     rw [List.toFinset_card_of_nodup hnd_e, Finset.card_product, Finset.card_range] at hc
     exact hc
@@ -185,7 +185,7 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some rocEmitChildBrIdsProg) :
     Meets w prog f ((rocEmitChildBrIdsSpec w).withCost fun x _ => rocEmitChildBrIdsCost x.numParts x.padLen) := by
   sep_enter x with hpbLen hpbLt hpbW hbiW houtW hrNW hnbW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_apply (show Assn.block x.outPtr (1 + x.numParts + x.padLen) =
       Assn.block x.outPtr 1 *
       Assn.block (x.outPtr + 1) x.numParts *
@@ -219,13 +219,13 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => x.numParts - st.1)
     from (0, 0, 0)
     with ⟨k, u_, g_⟩
-  · have hk : k < x.numParts := by omega
-    have hu_lt : x.partBr[k]'(by omega) < x.brIds.length := by
-      have := hpbLt k hk; rwa [List.getD_eq_getElem _ _ (by omega)] at this
+  · have hk : k < x.numParts := by wr_omega
+    have hu_lt : x.partBr[k]'(by wr_omega) < x.brIds.length := by
+      have := hpbLt k hk; rwa [List.getD_eq_getElem _ _ (by wr_omega)] at this
     sep_apply (show Assn.block (x.outPtr + 1 + k) (x.numParts - k) =
         Assn.block (x.outPtr + 1 + k) 1 * Assn.block (x.outPtr + 1 + (k + 1)) (x.numParts - (k + 1)) by
-      conv_lhs => rw [show x.numParts - k = 1 + (x.numParts - (k + 1)) by omega, Assn.block_add]
-      rw [show x.outPtr + 1 + k + 1 = x.outPtr + 1 + (k + 1) by omega])
+      conv_lhs => rw [show x.numParts - k = 1 + (x.numParts - (k + 1)) by wr_omega, Assn.block_add]
+      rw [show x.outPtr + 1 + k + 1 = x.outPtr + 1 + (k + 1) by wr_omega])
     refine se_unpack_block
       (pre := [Assn.list x.partBrPtr x.partBr, Assn.list x.brIdsData x.brIds,
                x.outPtr ↦ x.numParts + x.padLen, Assn.list (x.outPtr + 1) (pList k)])
@@ -240,13 +240,13 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hck1 : ck.set 0 g = [g] := by
         cases ck with | nil => simp at hck | cons _ t => cases t with | nil => simp | cons _ _ => simp at hck
       have hg_eq : g = x.brIds.getD (x.partBr.getD k 0) x.numBr := by
-        rw [‹g = _›, List.getD_eq_getElem x.partBr 0 (by omega), List.getD_eq_getElem x.brIds x.numBr hu_lt]
+        rw [‹g = _›, List.getD_eq_getElem x.partBr 0 (by wr_omega), List.getD_eq_getElem x.brIds x.numBr hu_lt]
         simp only [‹u = _›]
       rw [hck1, hg_eq]
       dsimp only [pList]
       rw [List.range_succ, List.map_append, List.map_singleton, Assn.list_append, List.length_map, List.length_range])
     sep_step -- k := k + 1
-  · have hkeq : k = x.numParts := by omega
+  · have hkeq : k = x.numParts := by wr_omega
     subst hkeq
     sep_apply (show Assn.block (x.outPtr + 1 + x.numParts) (x.numParts - x.numParts) = 1 by simp)
     sep_step -- t := 0
@@ -267,12 +267,12 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
       (fun t => x.padLen - t)
       from 0
       with t
-    · have ht : t < x.padLen := by omega
+    · have ht : t < x.padLen := by wr_omega
       sep_apply (show Assn.block (x.outPtr + 1 + x.numParts + t) (x.padLen - t) =
           Assn.block (x.outPtr + 1 + x.numParts + t) 1 *
           Assn.block (x.outPtr + 1 + x.numParts + (t + 1)) (x.padLen - (t + 1)) by
-        conv_lhs => rw [show x.padLen - t = 1 + (x.padLen - (t + 1)) by omega, Assn.block_add]
-        rw [show x.outPtr + 1 + x.numParts + t + 1 = x.outPtr + 1 + x.numParts + (t + 1) by omega])
+        conv_lhs => rw [show x.padLen - t = 1 + (x.padLen - (t + 1)) by wr_omega, Assn.block_add]
+        rw [show x.outPtr + 1 + x.numParts + t + 1 = x.outPtr + 1 + x.numParts + (t + 1) by wr_omega])
       refine se_unpack_block
         (pre := [Assn.list x.partBrPtr x.partBr, Assn.list x.brIdsData x.brIds,
                  x.outPtr ↦ x.numParts + x.padLen, Assn.list (x.outPtr + 1) (pList x.numParts),
@@ -287,7 +287,7 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
           cases ct with | nil => simp at hct | cons _ tl => cases tl with | nil => simp | cons _ _ => simp at hct
         rw [hct1, List.replicate_succ', Assn.list_append, List.length_replicate])
       sep_step -- t := t + 1
-    · have hteq : t = x.padLen := by omega
+    · have hteq : t = x.padLen := by wr_omega
       subst hteq
       sep_apply (show Assn.block (x.outPtr + 1 + x.numParts + x.padLen) (x.padLen - x.padLen) = 1 by simp)
       sep_apply (show (x.outPtr ↦ x.numParts + x.padLen) *
@@ -298,7 +298,7 @@ theorem rocEmitChildBrIds_meets {w : ℕ} {prog : Program} {f : ℕ}
         rw [List.length_append, List.length_map, List.length_range, List.length_replicate,
           Assn.list_cons, Assn.list_append, List.length_map, List.length_range, mul_assoc])
       sep_step -- return outPtr + 1 + rN
-  · unfold rocEmitChildBrIdsCost; push_cast; omega
+  · unfold rocEmitChildBrIdsCost; push_cast; wr_omega
 
 /-! ## Section 3: `rocFindOneJnIdProg` and `rocEmitChildJnIdsProg` -/
 
@@ -406,8 +406,8 @@ theorem rocFindOneJnId_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some rocFindOneJnIdProg) :
     Meets w prog f ((rocFindOneJnIdSpec w).withCost fun x _ => rocFindOneJnIdCost x.jnSlice.length) := by
   sep_enter x with hpoLen huLen hvLen hjiLen hjsOk hEx hpoW hjsW hwjW huW hvW hjiW hjsLenW hp1W hp2W
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList x.wJoin).length = 1 + x.wJoin.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList x.wJoin).length = 1 + x.wJoin.length := by simp [encList]; wr_omega
   sep_step -- s := 0
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
@@ -429,19 +429,19 @@ theorem rocFindOneJnId_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => x.jnSlice.length - st.1)
     from (0, 0, 0, 0, 0, 0, 0, 0)
     with ⟨s, e_, eid_, lu_, lv_, q1_, q2_, res_⟩
-  · have hs : s < x.jnSlice.length := by omega
-    set eVal := x.jnSlice[s]'hs
+  · have hs : s < x.jnSlice.length := by wr_omega
+    wr_set eVal := x.jnSlice[s]'hs
     have heMem : eVal ∈ x.jnSlice := List.getElem_mem hs
     obtain ⟨he_lt, heid_lt, hlu_lt, hlv_lt⟩ := hjsOk eVal heMem
-    have heid_get : (encList x.wJoin)[eVal + 1]'(by simp [encList]; omega) = x.wJoin.getD eVal 0 :=
+    have heid_get : (encList x.wJoin)[eVal + 1]'(by simp [encList]; wr_omega) = x.wJoin.getD eVal 0 :=
       (List.getD_eq_getElem _ _ he_lt).symm
-    set eidVal := x.wJoin.getD eVal 0
-    have hlu_get : x.eLocU[eidVal]'(by omega) = x.eLocU.getD eidVal 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hlv_get : x.eLocV[eidVal]'(by omega) = x.eLocV.getD eidVal 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hq1_get : x.partOf[x.eLocU.getD eidVal 0]'(by omega) = x.partOf.getD (x.eLocU.getD eidVal 0) x.hN :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hq2_get : x.partOf[x.eLocV.getD eidVal 0]'(by omega) = x.partOf.getD (x.eLocV.getD eidVal 0) x.hN :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    wr_set eidVal := x.wJoin.getD eVal 0
+    have hlu_get : x.eLocU[eidVal]'(by wr_omega) = x.eLocU.getD eidVal 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hlv_get : x.eLocV[eidVal]'(by wr_omega) = x.eLocV.getD eidVal 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hq1_get : x.partOf[x.eLocU.getD eidVal 0]'(by wr_omega) = x.partOf.getD (x.eLocU.getD eidVal 0) x.hN :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hq2_get : x.partOf[x.eLocV.getD eidVal 0]'(by wr_omega) = x.partOf.getD (x.eLocV.getD eidVal 0) x.hN :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step -- e := mem[jnSlicePtr + s]
     have he1 : e = eVal := ‹e = _›
     subst he1
@@ -464,7 +464,7 @@ theorem rocFindOneJnId_meets {w : ℕ} {prog : Program} {f : ℕ}
     · sep_step -- if q2 == p2
       · sep_step; sep_step -- res := mem[jnIdsData + e]
         sep_step -- return res
-        exact ⟨eVal, heMem, Or.inl ⟨‹_›, ‹_›⟩, by rw [‹res = _›, List.getD_eq_getElem _ _ (by omega)]⟩
+        exact ⟨eVal, heMem, Or.inl ⟨‹_›, ‹_›⟩, by rw [‹res = _›, List.getD_eq_getElem _ _ (by wr_omega)]⟩
       · sep_step -- skip
         sep_step -- if q1 == p2
         · sep_step -- if q2 == p1 (contradictory with q1 = p1 = p2 and q2 ≠ p2!)
@@ -473,43 +473,43 @@ theorem rocFindOneJnId_meets {w : ℕ} {prog : Program} {f : ℕ}
             · intro s' hs'
               by_cases hss : s' = s
               · subst hss; rw [List.getD_eq_getElem _ _ hs]; dsimp only [eVal, eidVal] at *
-                rintro (⟨_, h2⟩ | ⟨_, h2⟩) <;> omega
-              · exact hinv_1 s' (by omega)
+                rintro (⟨_, h2⟩ | ⟨_, h2⟩) <;> wr_omega
+              · exact hinv_1 s' (by wr_omega)
         · sep_step -- skip
           sep_step -- s := s + 1
           · intro s' hs'
             by_cases hss : s' = s
             · subst hss; rw [List.getD_eq_getElem _ _ hs]; dsimp only [eVal, eidVal] at *
-              rintro (⟨_, h2⟩ | ⟨h1, _⟩) <;> omega
-            · exact hinv_1 s' (by omega)
+              rintro (⟨_, h2⟩ | ⟨h1, _⟩) <;> wr_omega
+            · exact hinv_1 s' (by wr_omega)
     · sep_step -- skip
       sep_step -- if q1 == p2
       · sep_step -- if q2 == p1
         · sep_step; sep_step -- res := mem[jnIdsData + e]
           sep_step -- return res
-          exact ⟨eVal, heMem, Or.inr ⟨‹_›, ‹_›⟩, by rw [‹res = _›, List.getD_eq_getElem _ _ (by omega)]⟩
+          exact ⟨eVal, heMem, Or.inr ⟨‹_›, ‹_›⟩, by rw [‹res = _›, List.getD_eq_getElem _ _ (by wr_omega)]⟩
         · sep_step -- skip
           sep_step -- s := s + 1
           · intro s' hs'
             by_cases hss : s' = s
             · subst hss; rw [List.getD_eq_getElem _ _ hs]; dsimp only [eVal, eidVal] at *
-              rintro (⟨h1, _⟩ | ⟨_, h2⟩) <;> omega
-            · exact hinv_1 s' (by omega)
+              rintro (⟨h1, _⟩ | ⟨_, h2⟩) <;> wr_omega
+            · exact hinv_1 s' (by wr_omega)
       · sep_step -- skip
         sep_step -- s := s + 1
         · intro s' hs'
           by_cases hss : s' = s
           · subst hss; rw [List.getD_eq_getElem _ _ hs]; dsimp only [eVal, eidVal] at *
-            rintro (⟨h1, _⟩ | ⟨h1, _⟩) <;> omega
-          · exact hinv_1 s' (by omega)
+            rintro (⟨h1, _⟩ | ⟨h1, _⟩) <;> wr_omega
+          · exact hinv_1 s' (by wr_omega)
   · -- exit: impossible because `hEx` guarantees a match in `x.jnSlice`!
     exfalso
     obtain ⟨e, he_mem, hmatch⟩ := hEx
     obtain ⟨s', hs', rfl⟩ := List.getElem_of_mem he_mem
-    have hnot := hinv_1 s' (by omega)
+    have hnot := hinv_1 s' (by wr_omega)
     rw [List.getD_eq_getElem _ _ hs'] at hnot
     exact hnot hmatch
-  · unfold rocFindOneJnIdCost; push_cast; omega
+  · unfold rocFindOneJnIdCost; push_cast; wr_omega
 
 wram_def rocEmitChildJnIdsProg (findJnP : ℕ)
     (rIGraphPtr, partOfPtr, jnSliceLen, jnSlicePtr, wJnPtr, eLocUPtr, eLocVPtr, jnIdsData, outPtr) {
@@ -607,7 +607,7 @@ def rocEmitChildJnIdsCost (rM jnSliceLen : ℕ) : ℕ :=
   rM * (rocFindOneJnIdCost jnSliceLen + 55) + 70
 
 private lemma roc_edgeCells_getElem_even (es : List (ℕ × ℕ)) {k : ℕ} (hk : k < es.length) :
-    (edgeCells es)[2 * k]'(by rw [length_edgeCells]; omega) = (es[k]'hk).1 := by
+    (edgeCells es)[2 * k]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).1 := by
   induction es generalizing k with
   | nil => simp at hk
   | cons e t ih =>
@@ -620,7 +620,7 @@ private lemma roc_edgeCells_getElem_even (es : List (ℕ × ℕ)) {k : ℕ} (hk 
       exact ih hk'
 
 private lemma roc_edgeCells_getElem_odd (es : List (ℕ × ℕ)) {k : ℕ} (hk : k < es.length) :
-    (edgeCells es)[2 * k + 1]'(by rw [length_edgeCells]; omega) = (es[k]'hk).2 := by
+    (edgeCells es)[2 * k + 1]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).2 := by
   induction es generalizing k with
   | nil => simp at hk
   | cons e t ih =>
@@ -634,25 +634,25 @@ private lemma roc_edgeCells_getElem_odd (es : List (ℕ × ℕ)) {k : ℕ} (hk :
 
 private lemma roc_graph_encode_length (G : Graph) : G.encode.length = 2 + 2 * G.m := by
   have h1 : G.encode = [G.n, G.m] ++ edgeCells G.edges := rfl
-  rw [h1, List.length_append, length_edgeCells]; simp [Graph.m]; omega
+  rw [h1, List.length_append, length_edgeCells]; simp [Graph.m]; wr_omega
 
 private lemma graph_encode_edge_fst (G : Graph) {k : ℕ} (hk : k < G.m) :
-    G.encode[k + k + 2]'(by rw [roc_graph_encode_length]; omega) =
+    G.encode[k + k + 2]'(by rw [roc_graph_encode_length]; wr_omega) =
       (G.edges[k]'hk).1 := by
   have h1 : G.encode = [G.n, G.m] ++ edgeCells G.edges := rfl
   simp only [h1]
-  rw [List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; omega)]
-  have h2 : k + k + 2 - [G.n, G.m].length = 2 * k := by simp only [List.length_cons, List.length_nil]; omega
+  rw [List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; wr_omega)]
+  have h2 : k + k + 2 - [G.n, G.m].length = 2 * k := by simp only [List.length_cons, List.length_nil]; wr_omega
   simp only [h2]
   exact roc_edgeCells_getElem_even G.edges hk
 
 private lemma graph_encode_edge_snd (G : Graph) {k : ℕ} (hk : k < G.m) :
-    G.encode[k + k + 3]'(by rw [roc_graph_encode_length]; omega) =
+    G.encode[k + k + 3]'(by rw [roc_graph_encode_length]; wr_omega) =
       (G.edges[k]'hk).2 := by
   have h1 : G.encode = [G.n, G.m] ++ edgeCells G.edges := rfl
   simp only [h1]
-  rw [List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; omega)]
-  have h2 : k + k + 3 - [G.n, G.m].length = 2 * k + 1 := by simp only [List.length_cons, List.length_nil]; omega
+  rw [List.getElem_append_right (by simp only [List.length_cons, List.length_nil]; wr_omega)]
+  have h2 : k + k + 3 - [G.n, G.m].length = 2 * k + 1 := by simp only [List.length_cons, List.length_nil]; wr_omega
   simp only [h2]
   exact roc_edgeCells_getElem_odd G.edges hk
 
@@ -662,9 +662,9 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
     (hfind : Meets w prog findJnP ((rocFindOneJnIdSpec w).withCost fun x _ => rocFindOneJnIdCost x.jnSlice.length)) :
     Meets w prog f ((rocEmitChildJnIdsSpec w).withCost fun x _ => rocEmitChildJnIdsCost x.R_i.graph.m x.jnSlice.length) := by
   sep_enter x with hpoLen huLen hvLen hjiLen hjsOk hExAll hrgW hpoW hjsW hwjW huW hvW hjiW houtW hjsLenW hrMW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hrg_len : x.R_i.graph.encode.length = 2 + 2 * x.R_i.graph.m := roc_graph_encode_length x.R_i.graph
-  have hrg_m : x.R_i.graph.encode[1]'(by omega) = x.R_i.graph.m := by simp [Graph.encode, encPairs, Graph.m]
+  have hrg_m : x.R_i.graph.encode[1]'(by wr_omega) = x.R_i.graph.m := by simp [Graph.encode, encPairs, Graph.m]
   sep_apply (show Assn.block x.outPtr (1 + x.R_i.graph.m) =
       Assn.block x.outPtr 1 * Assn.block (x.outPtr + 1) x.R_i.graph.m by
     rw [← Assn.block_add])
@@ -681,7 +681,7 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
   sep_apply (show Assn.list x.outPtr (c0.set 0 x.R_i.graph.m) = (x.outPtr ↦ x.R_i.graph.m) by
     cases c0 with | nil => simp at hc0 | cons _ t => cases t with | nil => simp | cons _ _ => simp at hc0)
   sep_step -- k := 0
-  set perStep := rocFindOneJnIdCost x.jnSlice.length + 55
+  wr_set perStep := rocFindOneJnIdCost x.jnSlice.length + 55
   sep_apply (show Assn.block (x.outPtr + 1) x.R_i.graph.m =
       Assn.list (x.outPtr + 1) ([] : List ℕ) * Assn.block (x.outPtr + 1 + 0) (x.R_i.graph.m - 0) by simp)
   sep_while
@@ -709,7 +709,7 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
     (fun st => x.R_i.graph.m - st.1)
     from (0, 0, 0, 0, [])
     with ⟨k, p1_, p2_, g_, acc⟩
-  · have hk : k < x.R_i.graph.m := by omega
+  · have hk : k < x.R_i.graph.m := by wr_omega
     obtain ⟨hp1W, hp2W, hEx_k⟩ := hExAll ⟨k, hk⟩
     have hf1 := graph_encode_edge_fst x.R_i.graph hk
     have hf2 := graph_encode_edge_snd x.R_i.graph hk
@@ -718,8 +718,8 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
       push_cast; ring
     sep_apply (show Assn.block (x.outPtr + 1 + k) (x.R_i.graph.m - k) =
         Assn.block (x.outPtr + 1 + k) 1 * Assn.block (x.outPtr + 1 + (k + 1)) (x.R_i.graph.m - (k + 1)) by
-      conv_lhs => rw [show x.R_i.graph.m - k = 1 + (x.R_i.graph.m - (k + 1)) by omega, Assn.block_add]
-      rw [show x.outPtr + 1 + k + 1 = x.outPtr + 1 + (k + 1) by omega])
+      conv_lhs => rw [show x.R_i.graph.m - k = 1 + (x.R_i.graph.m - (k + 1)) by wr_omega, Assn.block_add]
+      rw [show x.outPtr + 1 + k + 1 = x.outPtr + 1 + (k + 1) by wr_omega])
     refine se_unpack_block
       (pre := [Assn.list x.rIGraphPtr x.R_i.graph.encode, Assn.list x.partOfPtr x.partOf,
                Assn.list x.jnSlicePtr x.jnSlice, Assn.list x.wJnPtr (encList x.wJoin),
@@ -749,21 +749,21 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
         cases ck with | nil => simp at hck | cons _ t => cases t with | nil => simp | cons _ _ => simp at hck
       rw [hck1, Assn.list_append, hinv_1])
     sep_step -- k := k + 1
-    · dsimp only [fIn, perStep] at hmulZ ⊢; omega
+    · dsimp only [fIn, perStep] at hmulZ ⊢; wr_omega
     · intro e_i hei
       by_cases hjk : e_i.1 = k
       · have hei_eq : e_i = ⟨k, hk⟩ := Fin.ext hjk
         subst hei_eq
         obtain ⟨e, he_m, hmatch, hgeq⟩ := ‹∃ e ∈ fIn.jnSlice, _›
         refine ⟨e, he_m, hmatch, ?_⟩
-        rw [List.getD_eq_getElem _ _ (by simp [hinv_1]), List.getElem_append_right (by omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [hinv_1]), List.getElem_append_right (by wr_omega)]
         simp [hinv_1, hgeq, fIn]
-      · obtain ⟨e, he_m, hmatch, hgeq⟩ := hinv_2 e_i (by omega)
+      · obtain ⟨e, he_m, hmatch, hgeq⟩ := hinv_2 e_i (by wr_omega)
         refine ⟨e, he_m, hmatch, ?_⟩
-        rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; omega),
-          List.getElem_append_left (by omega), ← List.getD_eq_getElem _ x.numJn (by omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [hinv_1]; wr_omega),
+          List.getElem_append_left (by wr_omega), ← List.getD_eq_getElem _ x.numJn (by wr_omega)]
         exact hgeq
-  · have hkeq : k = x.R_i.graph.m := by omega
+  · have hkeq : k = x.R_i.graph.m := by wr_omega
     subst hkeq
     sep_apply (show Assn.block (x.outPtr + 1 + x.R_i.graph.m) (x.R_i.graph.m - x.R_i.graph.m) = 1 by simp)
     sep_apply (show (x.outPtr ↦ x.R_i.graph.m) * Assn.list (x.outPtr + 1) acc = Assn.list x.outPtr (encList acc) by
@@ -771,7 +771,7 @@ theorem rocEmitChildJnIds_meets {w : ℕ} {prog : Program} {f findJnP : ℕ}
     sep_step -- return outPtr + 1 + rM
     · exact fun e_i => hinv_2 e_i e_i.2
   · dsimp only [perStep]; unfold rocEmitChildJnIdsCost
-    simp only [Nat.cast_zero, sub_zero]; push_cast; omega
+    simp only [Nat.cast_zero, sub_zero]; push_cast; wr_omega
 
 /-! ## Section 4: `rocEmitChildReqProg` -/
 
@@ -912,7 +912,7 @@ private lemma extractLocalRowDecompCost_mono_an {a₁ n₁ a₂ n₂ trLen jnLen
   have hna : n₁ * a₁ ≤ n₂ * a₂ := Nat.mul_le_mul hn ha
   have h1 : 120 * n₁ * a₁ = 120 * (n₁ * a₁) := by ring
   have h2 : 120 * n₂ * a₂ = 120 * (n₂ * a₂) := by ring
-  omega
+  wr_omega
 
 private lemma block_add_eq {a n₁ n₂ b : ℕ} (h : b = a + n₁) :
     Assn.block a n₁ * Assn.block b n₂ = Assn.block a (n₁ + n₂) := by
@@ -929,12 +929,12 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
     Meets w prog f ((rocEmitChildReqSpec w).withCost fun x _ =>
       rocEmitChildReqCost x.eMax x.trEdges.length x.jnSlice.length) := by
   sep_enter x with ha_le hn_le hbrLen hbrLe htrOk huLen hvLen hbiLen hjiLen hjsOk htrW hjnW hjsW hwjW huW hvW hbiW hjiW hscrW htaskW hesqW hrNW h2trW h2jnW h2esqW h2eW hiW hnbW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hscr_le : x.p2Scr + 4 * x.eMax + extractLocalRowScratch x.eMax < 2 ^ w := by
-    unfold rocPhase2ScrSize at hscrW; omega
+    unfold rocPhase2ScrSize at hscrW; wr_omega
   have htask_le1 : x.taskOut + 1 + extractLocalRowOutCap x.eMax x.eMax < 2 ^ w := by
-    unfold rocOneTaskCap at htaskW; omega
-  set jnEdges := localJoinEdgePairsOf x.wJoin x.eLocU x.eLocV x.jnSlice
+    unfold rocOneTaskCap at htaskW; wr_omega
+  wr_set jnEdges := localJoinEdgePairsOf x.wJoin x.eLocU x.eLocV x.jnSlice
   have hjnLen_eq : jnEdges.length = x.jnSlice.length := by simp [jnEdges, localJoinEdgePairsOf]
   have hjn_lt : ∀ e ∈ jnEdges, e.1 < x.n_i ∧ e.2 < x.n_i := by
     intro e he
@@ -962,8 +962,8 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
       Assn.block (x.p2Scr + x.eMax + x.eMax + x.eMax + x.eMax + extractLocalRowScratch x.n_i)
         (extractLocalRowScratch x.eMax - extractLocalRowScratch x.n_i) by
     unfold rocPhase2ScrSize
-    repeat rw [block_add_eq (by omega)]
-    congr 1; omega)
+    repeat rw [block_add_eq (by wr_omega)]
+    congr 1; wr_omega)
   -- Split `taskOut` into `1` + `extractLocalRowOutCap a_i n_i` + tail
   sep_apply (show Assn.block x.taskOut (rocOneTaskCap x.eMax) =
       Assn.block x.taskOut 1 *
@@ -971,8 +971,8 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
       Assn.block (x.taskOut + 1 + extractLocalRowOutCap x.a_i x.n_i)
         (rocOneTaskCap x.eMax - 1 - extractLocalRowOutCap x.a_i x.n_i) by
     unfold rocOneTaskCap
-    repeat rw [block_add_eq (by omega)]
-    congr 1; omega)
+    repeat rw [block_add_eq (by wr_omega)]
+    congr 1; wr_omega)
   refine se_unpack_block
     (pre := [Assn.list x.trLocPtr (x.trEdges.flatMap fun e => [e.1, e.2]),
              Assn.list x.jnLocPtr (jnEdges.flatMap fun e => [e.1, e.2]),
@@ -1009,9 +1009,9 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
   sep_step -- rOut := taskOut + 1
   have hrOut_eq : rOut = x.taskOut + 1 := ‹rOut = _›
   subst hrOut_eq
-  have hrOutW : x.taskOut + 1 + extractLocalRowOutCap x.a_i x.n_i < 2 ^ w := by unfold rocOneTaskCap at htaskW; omega
+  have hrOutW : x.taskOut + 1 + extractLocalRowOutCap x.a_i x.n_i < 2 ^ w := by unfold rocOneTaskCap at htaskW; wr_omega
   have hscrElrW : x.p2Scr + x.eMax + x.eMax + x.eMax + x.eMax + extractLocalRowScratch x.n_i < 2 ^ w := by
-    unfold rocPhase2ScrSize at hscrW; omega
+    unfold rocPhase2ScrSize at hscrW; wr_omega
   sep_step from (x.a_i, x.n_i, x.rN, x.brOfLoc, x.trEdges, jnEdges) -- elrP
   have hEx : LocalRowExtraction x.a_i x.n_i x.rN x.brOfLoc x.trEdges jnEdges numParts partOf partBranch padPorts R_i := ‹_›
   have hRenc_le : R_i.encode.length ≤ extractLocalRowOutCap x.a_i x.n_i := ‹_›
@@ -1022,9 +1022,9 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
   sep_apply (show Assn.list (x.taskOut + 1) R_i.encode =
       Assn.list (x.taskOut + 1) R_i.graph.encode *
       Assn.list (x.taskOut + 1 + 2 + 2 * R_i.graph.m) (encLists R_i.labels) by
-    rw [hR_enc_eq, Assn.list_append, hR_gLen, show x.taskOut + 1 + (2 + 2 * R_i.graph.m) = x.taskOut + 1 + 2 + 2 * R_i.graph.m by omega])
-  have hRg_0 : R_i.graph.encode[0]'(by omega) = R_i.graph.n := by simp [Graph.encode]
-  have hRg_1 : R_i.graph.encode[1]'(by omega) = R_i.graph.m := by simp [Graph.encode, encPairs, Graph.m]
+    rw [hR_enc_eq, Assn.list_append, hR_gLen, show x.taskOut + 1 + (2 + 2 * R_i.graph.m) = x.taskOut + 1 + 2 + 2 * R_i.graph.m by wr_omega])
+  have hRg_0 : R_i.graph.encode[0]'(by wr_omega) = R_i.graph.n := by simp [Graph.encode]
+  have hRg_1 : R_i.graph.encode[1]'(by wr_omega) = R_i.graph.m := by simp [Graph.encode, encPairs, Graph.m]
   sep_step -- rN_i := mem[rOut]
   have hrNi_eq : rN_i = R_i.graph.n := by rw [‹rN_i = _›]; exact hRg_0
   subst hrNi_eq
@@ -1032,22 +1032,22 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
   have hrMi_eq : rM_i = R_i.graph.m := by rw [‹rM_i = _›]; exact hRg_1
   subst hrMi_eq
   sep_step -- padLen := rN_i - numParts
-  have hpadLen_eq : padLen = padPorts.length := by have := hEx.row_n; omega
+  have hpadLen_eq : padLen = padPorts.length := by have := hEx.row_n; wr_omega
   subst hpadLen_eq
   have hskipW : x.taskOut + 1 + 2 + 2 * R_i.graph.m + (encLists R_i.labels).length < 2 ^ w := by
     have : R_i.encode.length = 2 + 2 * R_i.graph.m + (encLists R_i.labels).length := by
       rw [hR_enc_eq, List.length_append, hR_gLen]
-    omega
-  have hlabLen_W : R_i.labels.length + 2 < 2 ^ w := by rw [hEx.row_labels_len]; omega
+    wr_omega
+  have hlabLen_W : R_i.labels.length + 2 < 2 ^ w := by rw [hEx.row_labels_len]; wr_omega
   sep_step from R_i.labels -- brOut := skipP(...)
   have hbrOut_eq : brOut = x.taskOut + 1 + R_i.encode.length := by
     have h1 : R_i.encode.length = 2 + 2 * R_i.graph.m + (encLists R_i.labels).length := by
       rw [hR_enc_eq, List.length_append, hR_gLen]
-    omega
+    wr_omega
   subst hbrOut_eq
   -- Merge the leftover of `extractLocalRowOutCap` with the rest of `rocOneTaskCap`, then split for `brIds`, `jnIds`, tail
   have htot_le : 1 + R_i.encode.length + (1 + R_i.graph.n) + (1 + R_i.graph.m) ≤ rocOneTaskCap x.eMax := by
-    unfold rocOneTaskCap; omega
+    unfold rocOneTaskCap; wr_omega
   sep_apply (show Assn.block (x.taskOut + 1 + R_i.encode.length) (extractLocalRowOutCap x.a_i x.n_i - R_i.encode.length) *
       Assn.block (x.taskOut + 1 + extractLocalRowOutCap x.a_i x.n_i)
         (rocOneTaskCap x.eMax - 1 - extractLocalRowOutCap x.a_i x.n_i) =
@@ -1057,9 +1057,9 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
         (rocOneTaskCap x.eMax - (1 + (R_i.encode.length + (1 + R_i.graph.n) + (1 + R_i.graph.m)))) by
     have hRn := hEx.row_n
     unfold rocOneTaskCap at htot_le ⊢
-    rw [block_add_eq (by omega)]
-    conv_rhs => repeat rw [block_add_eq (by omega)]
-    congr 1; omega)
+    rw [block_add_eq (by wr_omega)]
+    conv_rhs => repeat rw [block_add_eq (by wr_omega)]
+    congr 1; wr_omega)
   let brIn : RocEmitChildBrIdsInput := {
     numParts := numParts, padLen := padPorts.length, numBr := x.numBr,
     partBr := partBranch, brIds := x.brIds,
@@ -1070,10 +1070,10 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
   have hpb_lt : ∀ idx < numParts, partBranch.getD idx 0 < x.brIds.length := fun idx hidx => by
     rw [hbiLen]; exact hEx.partBranch_lt idx hidx
   have hbr_outW : x.taskOut + 1 + R_i.encode.length + 1 + numParts + padPorts.length < 2 ^ w := by
-    have := hEx.row_n; omega
-  have hbr_pbW : brIn.partBrPtr + brIn.numParts < 2 ^ w := by dsimp only [brIn]; have := hEx.numParts_le; omega
-  have hbr_biW : brIn.brIdsData + brIn.brIds.length < 2 ^ w := by dsimp only [brIn]; omega
-  have hbr_nW : brIn.numParts + brIn.padLen + 2 < 2 ^ w := by dsimp only [brIn]; have := hEx.row_n; omega
+    have := hEx.row_n; wr_omega
+  have hbr_pbW : brIn.partBrPtr + brIn.numParts < 2 ^ w := by dsimp only [brIn]; have := hEx.numParts_le; wr_omega
+  have hbr_biW : brIn.brIdsData + brIn.brIds.length < 2 ^ w := by dsimp only [brIn]; wr_omega
+  have hbr_nW : brIn.numParts + brIn.padLen + 2 < 2 ^ w := by dsimp only [brIn]; have := hEx.row_n; wr_omega
   sep_step from brIn -- jnOut := emitBrP(...)
   have hjnOut_eq : jnOut = x.taskOut + 1 + R_i.encode.length + 1 + numParts + padPorts.length := ‹jnOut = _›
   subst hjnOut_eq
@@ -1100,17 +1100,17 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
     have hnp := hEx.numParts_le
     have h1 : (R_i.graph.edge e_i).1 < numParts := hs.1
     have h2 : (R_i.graph.edge e_i).2 < numParts := hs.2.1
-    refine ⟨by omega, by omega, ?_⟩
+    refine ⟨by wr_omega, by wr_omega, ?_⟩
     exact rocBag_findParentJoin_exists (eLocU := fun eid => x.eLocU.getD eid 0)
       (eLocV := fun eid => x.eLocV.getD eid 0) hEx e_i
   have hpo_len : partOf.length = x.n_i := hEx.partOf_len
   have hjn_outW : x.taskOut + 1 + R_i.encode.length + 1 + numParts + padPorts.length + 1 + R_i.graph.m < 2 ^ w := by
-    have := hEx.row_n; omega
+    have := hEx.row_n; wr_omega
   have hjn_rgW : jnIn.rIGraphPtr + jnIn.R_i.graph.encode.length < 2 ^ w := by
-    dsimp only [jnIn]; rw [hR_gLen]; omega
-  have hjn_poW : jnIn.partOfPtr + jnIn.hN < 2 ^ w := by dsimp only [jnIn]; omega
-  have hjn_jsW : jnIn.jnSlice.length + 2 < 2 ^ w := by dsimp only [jnIn]; omega
-  have hjn_2mW : 2 * jnIn.R_i.graph.m + 4 < 2 ^ w := by dsimp only [jnIn]; omega
+    dsimp only [jnIn]; rw [hR_gLen]; wr_omega
+  have hjn_poW : jnIn.partOfPtr + jnIn.hN < 2 ^ w := by dsimp only [jnIn]; wr_omega
+  have hjn_jsW : jnIn.jnSlice.length + 2 < 2 ^ w := by dsimp only [jnIn]; wr_omega
+  have hjn_2mW : 2 * jnIn.R_i.graph.m + 4 < 2 ^ w := by dsimp only [jnIn]; wr_omega
   sep_step from jnIn -- endOut := emitJnP(...)
   dsimp only [jnIn] at *
   -- Reassemble `p2Scr` block
@@ -1134,15 +1134,15 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
       Assn.block x.p2Scr (rocPhase2ScrSize x.eMax) by
     have hnp := hEx.numParts_le
     unfold rocPhase2ScrSize
-    repeat rw [block_add_eq (by omega)]
-    congr 1; omega)
+    repeat rw [block_add_eq (by wr_omega)]
+    congr 1; wr_omega)
   -- Reassemble `x.i :: req_i.encode`
   let brIds_i := rocChildBrIds numParts padPorts.length x.numBr partBranch x.brIds
   let req_i : LiftReq := { row := R_i, brIds := brIds_i, jnIds := jnIds_i }
   have hreq_enc_len : req_i.encode.length = R_i.encode.length + (1 + R_i.graph.n) + (1 + R_i.graph.m) := by
     simp only [req_i, LiftReq.encode, encList, List.length_append, List.length_cons,
       brIds_i, rocChildBrIds_length, ‹jnIds_i.length = R_i.graph.m›, hEx.row_n]
-    omega
+    wr_omega
   sep_apply (show (x.taskOut ↦ x.i) *
       Assn.list (x.taskOut + 1) R_i.graph.encode *
       Assn.list (x.taskOut + 1 + 2 + 2 * R_i.graph.m) (encLists R_i.labels) *
@@ -1150,14 +1150,14 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
       Assn.list (x.taskOut + 1 + R_i.encode.length + 1 + numParts + padPorts.length) (encList jnIds_i) =
       Assn.list x.taskOut (x.i :: req_i.encode) by
     have hbr_el : (encList brIds_i).length = 1 + numParts + padPorts.length := by
-      simp [encList, brIds_i, rocChildBrIds_length]; omega
+      simp [encList, brIds_i, rocChildBrIds_length]; wr_omega
     simp only [req_i, LiftReq.encode, Assn.list_cons, Assn.list_append, List.length_append, hR_enc_eq, hR_gLen, hbr_el]
-    have h1 : x.taskOut + 1 + (2 + 2 * R_i.graph.m) = x.taskOut + 1 + 2 + 2 * R_i.graph.m := by omega
+    have h1 : x.taskOut + 1 + (2 + 2 * R_i.graph.m) = x.taskOut + 1 + 2 + 2 * R_i.graph.m := by wr_omega
     have h2 : x.taskOut + 1 + (2 + 2 * R_i.graph.m + (encLists R_i.labels).length) =
         x.taskOut + 1 + R_i.encode.length := by rw [hR_enc_eq, List.length_append, hR_gLen]
     have h3 : x.taskOut + 1 + (2 + 2 * R_i.graph.m + (encLists R_i.labels).length + (1 + numParts + padPorts.length)) =
         x.taskOut + 1 + R_i.encode.length + 1 + numParts + padPorts.length := by
-      rw [hR_enc_eq, List.length_append, hR_gLen]; omega
+      rw [hR_enc_eq, List.length_append, hR_gLen]; wr_omega
     rw [h1, h2, h3]; simp only [mul_assoc])
   sep_apply (show Assn.block (x.taskOut + 1 + (R_i.encode.length + (1 + R_i.graph.n) + (1 + R_i.graph.m)))
       (rocOneTaskCap x.eMax - (1 + (R_i.encode.length + (1 + R_i.graph.n) + (1 + R_i.graph.m)))) =
@@ -1171,14 +1171,14 @@ theorem rocEmitChildReq_meets {w : ℕ} {prog : Program} {f elrP skipP emitBrP e
   have hbr_pad : ∀ t < padPorts.length, req_i.brIds.getD (numParts + t) x.numBr = x.numBr := fun t ht =>
     rocChildBrIds_getD_pad ht
   have hend_eq : endOut = x.taskOut + 1 + req_i.encode.length := by
-    have := hEx.row_n; omega
+    have := hEx.row_n; wr_omega
   have hc1 := extractLocalRowDecompCost_mono_an (trLen := x.trEdges.length) (jnLen := jnEdges.length)
     (le_trans ha_le hn_le) hn_le
   rw [hjnLen_eq] at hc1
   have hc2 : rmSkipEncListsCost R_i.labels.length ≤ rmSkipEncListsCost (2 * x.eMax) := by
-    unfold rmSkipEncListsCost; rw [hEx.row_labels_len]; omega
+    unfold rmSkipEncListsCost; rw [hEx.row_labels_len]; wr_omega
   have hc3 : rocEmitChildBrIdsCost numParts padPorts.length ≤ rocEmitChildBrIdsCost x.eMax x.eMax := by
-    unfold rocEmitChildBrIdsCost; have := hEx.numParts_le; omega
+    unfold rocEmitChildBrIdsCost; have := hEx.numParts_le; wr_omega
   have hc4 : rocEmitChildJnIdsCost R_i.graph.m x.jnSlice.length ≤
       rocEmitChildJnIdsCost (x.eMax * x.eMax) x.jnSlice.length := by
     unfold rocEmitChildJnIdsCost
@@ -1383,7 +1383,7 @@ def rocEmitOneChildTaskCost (eMax trLen jnLen : ℕ) : ℕ :=
 
 private lemma start_slice_le {deg : ℕ} (F : ℕ → List ℕ) {i : ℕ} (hi : i < deg) :
     start F i + (F i).length ≤ start F deg := by
-  have h1 : start F (i + 1) ≤ start F deg := start_mono F (by omega)
+  have h1 : start F (i + 1) ≤ start F deg := start_mono F (by wr_omega)
   rwa [start_succ] at h1
 
 private lemma rocBagELocU_getD {G : Graph} {d' eMax : ℕ} (V : BagAssemblyView G d' eMax)
@@ -1409,16 +1409,16 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
     Meets w prog f ((rocEmitOneChildTaskSpec w).withCost fun x _ =>
       rocEmitOneChildTaskCost x.eMax (x.trFn x.i).length (x.jnFn x.i).length) := by
   sep_enter x with hi hchPtrLen hR hbrLen hjnLen hWJ hSc htrTot hjnTot hscOW hscVW hbaseW hchAW hchGW htrOW htrVW hjnOW hjnVW hgbW hwjW heuW hevW hbiW hjiW hscrW htrLocW hjnLocW htaskW hesqW hrNW hjnW h2jmW h2esqW h2eW hdegW hnbW
-  have hw1 : 1 < 2 ^ w := by omega
-  set V := x.V
-  set deg := V.chSeps.length
-  set scF : ℕ → List ℕ := fun j => (V.chSeps.getD j []).map V.B.idxOf
-  set gA : ℕ → Assn := fun j => Assn.list (x.chGPtrs.getD j 0) (V.chGraphs.getD j ⟨0, []⟩).encode
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set V := x.V
+  wr_set deg := V.chSeps.length
+  wr_set scF : ℕ → List ℕ := fun j => (V.chSeps.getD j []).map V.B.idxOf
+  wr_set gA : ℕ → Assn := fun j => Assn.list (x.chGPtrs.getD j 0) (V.chGraphs.getD j ⟨0, []⟩).encode
   have hi_cg : x.i < V.chGraphs.length := V.hchLen.symm ▸ hi
   have hi_cb : x.i < V.chBases.length := V.hchBasesLen.symm ▸ hi
   have hi_cp : x.i < x.chGPtrs.length := hchPtrLen.symm ▸ hi_cg
-  set H := V.chGraphs.getD x.i ⟨0, []⟩
-  set sc := V.chSeps.getD x.i []
+  wr_set H := V.chGraphs.getD x.i ⟨0, []⟩
+  wr_set sc := V.chSeps.getD x.i []
   have hH_prop : H.IsSimple ∧ sc.length ≤ H.n ∧ H.n ≤ x.eMax := by
     have := V.hchGraphs x.i hi_cg
     dsimp only [H, sc]; rwa [List.getD_eq_getElem _ _ hi_cg]
@@ -1466,18 +1466,18 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   have hscO_len : (offsets deg scF).length = deg + 1 := length_offsets deg scF
   have htrO_len : (offsets deg x.trFn).length = deg + 1 := length_offsets deg x.trFn
   have hjnO_len : (offsets deg x.jnFn).length = deg + 1 := length_offsets deg x.jnFn
-  have hscLo_g : (offsets deg scF)[x.i]'(by omega) = start scF x.i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD scF (by omega)
-  have hscHi_g : (offsets deg scF)[x.i + 1]'(by omega) = start scF (x.i + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD scF (by omega)
-  have htrLo_g : (offsets deg x.trFn)[x.i]'(by omega) = start x.trFn x.i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD x.trFn (by omega)
-  have htrHi_g : (offsets deg x.trFn)[x.i + 1]'(by omega) = start x.trFn (x.i + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD x.trFn (by omega)
-  have hjnLo_g : (offsets deg x.jnFn)[x.i]'(by omega) = start x.jnFn x.i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD x.jnFn (by omega)
-  have hjnHi_g : (offsets deg x.jnFn)[x.i + 1]'(by omega) = start x.jnFn (x.i + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD x.jnFn (by omega)
+  have hscLo_g : (offsets deg scF)[x.i]'(by wr_omega) = start scF x.i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD scF (by wr_omega)
+  have hscHi_g : (offsets deg scF)[x.i + 1]'(by wr_omega) = start scF (x.i + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD scF (by wr_omega)
+  have htrLo_g : (offsets deg x.trFn)[x.i]'(by wr_omega) = start x.trFn x.i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD x.trFn (by wr_omega)
+  have htrHi_g : (offsets deg x.trFn)[x.i + 1]'(by wr_omega) = start x.trFn (x.i + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD x.trFn (by wr_omega)
+  have hjnLo_g : (offsets deg x.jnFn)[x.i]'(by wr_omega) = start x.jnFn x.i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD x.jnFn (by wr_omega)
+  have hjnHi_g : (offsets deg x.jnFn)[x.i + 1]'(by wr_omega) = start x.jnFn (x.i + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD x.jnFn (by wr_omega)
   have hbase_g : V.chBases[x.i]'hi_cb = V.chBases.getD x.i 0 := (List.getD_eq_getElem _ _ hi_cb).symm
   have hchP_g : x.chGPtrs[x.i]'hi_cp = x.chGPtrs.getD x.i 0 := (List.getD_eq_getElem _ _ hi_cp).symm
   have hH_n_g : H.encode[0]'(by simp [Graph.encode]) = H.n := by simp [Graph.encode]
@@ -1491,7 +1491,7 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   have hscHi_eq : scHi = start scF (x.i + 1) := by rw [‹scHi = _›, hscHi_g]
   subst hscHi_eq
   sep_step -- a_i
-  have ha_eq : a_i = (scF x.i).length := by rw [‹a_i = _›, start_succ]; omega
+  have ha_eq : a_i = (scF x.i).length := by rw [‹a_i = _›, start_succ]; wr_omega
   subst ha_eq
   sep_step -- base_i
   have hbase_eq : base_i = V.chBases.getD x.i 0 := by rw [‹base_i = _›, hbase_g]
@@ -1509,7 +1509,7 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   have htrHi_eq : trHi = start x.trFn (x.i + 1) := by rw [‹trHi = _›, htrHi_g]
   subst htrHi_eq
   sep_step -- trLen
-  have htrLen_eq : trLen = (x.trFn x.i).length := by rw [‹trLen = _›, start_succ]; omega
+  have htrLen_eq : trLen = (x.trFn x.i).length := by rw [‹trLen = _›, start_succ]; wr_omega
   subst htrLen_eq
   sep_step -- jnLo
   have hjnLo_eq : jnLo = start x.jnFn x.i := by rw [‹jnLo = _›, hjnLo_g]
@@ -1518,21 +1518,21 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   have hjnHi_eq : jnHi = start x.jnFn (x.i + 1) := by rw [‹jnHi = _›, hjnHi_g]
   subst hjnHi_eq
   sep_step -- jnLen
-  have hjnLen_eq : jnLen = (x.jnFn x.i).length := by rw [‹jnLen = _›, start_succ]; omega
+  have hjnLen_eq : jnLen = (x.jnFn x.i).length := by rw [‹jnLen = _›, start_succ]; wr_omega
   subst hjnLen_eq
   -- Split `p2Scr`, `trLocPtr`, `jnLocPtr` blocks for the 3 prep calls
   sep_apply (show Assn.block x.p2Scr (rocPhase2ScrSize x.eMax) =
       Assn.block x.p2Scr H.n * Assn.block (x.p2Scr + H.n) (rocPhase2ScrSize x.eMax - H.n) by
     unfold rocPhase2ScrSize
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block x.trLocPtr (2 * V.J.m) =
       Assn.block x.trLocPtr (2 * (x.trFn x.i).length) *
       Assn.block (x.trLocPtr + 2 * (x.trFn x.i).length) (2 * V.J.m - 2 * (x.trFn x.i).length) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block x.jnLocPtr (2 * V.J.m) =
       Assn.block x.jnLocPtr (2 * (x.jnFn x.i).length) *
       Assn.block (x.jnLocPtr + 2 * (x.jnFn x.i).length) (2 * V.J.m - 2 * (x.jnFn x.i).length) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   -- Preconditions for `fillBrOfLocProg`
   have hgb_len : x.gBrOf.length = V.J.n := hSc.gBrOf_len
   have hscF_lt : ∀ p ∈ scF x.i, p < x.gBrOf.length := by
@@ -1543,11 +1543,11 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   have hpriv_le : V.chBases.getD x.i 0 + (H.n - (scF x.i).length) ≤ x.gBrOf.length := by
     rw [hgb_len, hscF_len, rocBagBaseAt_eq_chBases V hi_cg]
     have h1 := rocBagBaseAt_succ V x.i
-    have h2 := rocBagBaseAt_mono V (show x.i + 1 ≤ V.chGraphs.length by omega)
+    have h2 := rocBagBaseAt_mono V (show x.i + 1 ≤ V.chGraphs.length by wr_omega)
     rw [rocBagBaseAt_full] at h2
     have : rocBagChPriv V x.i = H.n - sc.length := rfl
-    omega
-  have hp2_HnW : x.p2Scr + H.n < 2 ^ w := by unfold rocPhase2ScrSize at hscrW; omega
+    wr_omega
+  have hp2_HnW : x.p2Scr + H.n < 2 ^ w := by unfold rocPhase2ScrSize at hscrW; wr_omega
   sep_step from (H.n, V.chBases.getD x.i 0, scF x.i, x.gBrOf) -- fillBrP
   -- Preconditions for `extractLocalEdgePairsProg` and `extractLocalJoinPairsProg`
   have heu_len : (rocBagELocUList V).length = V.J.m := by simp [rocBagELocUList]
@@ -1561,8 +1561,8 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   sep_step from (V.J.m, rocBagELocUList V, rocBagELocVList V, x.trFn x.i) -- exTrP
   sep_step from (V.J.m, x.W_J.joinEdges, rocBagELocUList V, rocBagELocVList V, x.jnFn x.i) -- exJnP
   -- Prepare `emitReqP` input and prove its pure preconditions
-  set brOfLoc := localBrOfList (scF x.i) x.gBrOf (V.chBases.getD x.i 0) H.n
-  set trEdges := localEdgePairsOf (rocBagELocUList V) (rocBagELocVList V) (x.trFn x.i)
+  wr_set brOfLoc := localBrOfList (scF x.i) x.gBrOf (V.chBases.getD x.i 0) H.n
+  wr_set trEdges := localEdgePairsOf (rocBagELocUList V) (rocBagELocVList V) (x.trFn x.i)
   have hbr_eq_math : brOfLoc = (List.range H.n).map fun u => x.gBrOf.getD (rocBagRepEmb V ⟨x.i, hi⟩ u) x.req.row.graph.n := by
     refine List.ext_getElem (by simp [brOfLoc, localBrOfList]) fun u hu _ => ?_
     have hu_lt : u < H.n := by simpa [brOfLoc, localBrOfList] using hu
@@ -1579,13 +1579,13 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
         have hvB := (V.hchSeps (V.chSeps.getD x.i []) (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi)).2
           ((V.chSeps.getD x.i []).getD u 0) (by rw [List.getD_eq_getElem _ _ hus]; exact List.getElem_mem hus)
         exact lt_of_lt_of_le (List.idxOf_lt_length_iff.mpr hvB) V.hJ_n
-      rw [List.getD_eq_getElem x.gBrOf 0 (by omega), List.getD_eq_getElem x.gBrOf x.req.row.graph.n (by omega)]
+      rw [List.getD_eq_getElem x.gBrOf 0 (by wr_omega), List.getD_eq_getElem x.gBrOf x.req.row.graph.n (by wr_omega)]
     · have hus' : ¬ u < sc.length := hus
       simp only [hus, hus', ↓reduceIte]
       have hlt_jn : V.chBases.getD x.i 0 + (u - (V.chSeps.getD x.i []).length) < V.J.n := by
         have hpl : V.chBases.getD x.i 0 + (H.n - sc.length) ≤ V.J.n := by rw [← hscF_len, ← hgb_len]; exact hpriv_le
-        dsimp only [sc] at hpl; omega
-      rw [List.getD_eq_getElem x.gBrOf 0 (by omega), List.getD_eq_getElem x.gBrOf x.req.row.graph.n (by omega)]
+        dsimp only [sc] at hpl; wr_omega
+      rw [List.getD_eq_getElem x.gBrOf 0 (by wr_omega), List.getD_eq_getElem x.gBrOf x.req.row.graph.n (by wr_omega)]
   have htr_eq_math : trEdges = (x.trFn x.i).map fun eid => (rocBagELocU V eid, rocBagELocV V eid) := by
     unfold trEdges localEdgePairsOf
     apply List.map_congr_left
@@ -1611,7 +1611,7 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
           (sc.getD u 0) (by rw [List.getD_eq_getElem _ _ hus]; exact List.getElem_mem hus)
         exact lt_of_lt_of_le (List.idxOf_lt_length_iff.mpr hvB) V.hJ_n
       · have hpl : V.chBases.getD x.i 0 + (H.n - sc.length) ≤ V.J.n := by rw [← hscF_len, ← hgb_len]; exact hpriv_le
-        dsimp only [sc] at hpl; omega
+        dsimp only [sc] at hpl; wr_omega
     exact (hSc.gBrOf_spec _ hemb_lt).2
   -- Helper: any edge `eid < V.J.m` with `rocBagESup V eid = x.i + 1` has `rocBagELocU/V V eid < H.n` and
   -- `V.J.edges.getD eid (0,0)` = `(rocBagRepEmb V ⟨x.i, hi⟩ (rocBagELocU V eid), rocBagRepEmb V ⟨x.i, hi⟩ (rocBagELocV V eid))`
@@ -1621,14 +1621,14 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
     intro eid heid hsup
     have hge : V.ownedE.length ≤ eid := by
       by_contra hlt
-      have h0 : rocBagESup V eid = 0 := rocBagESup_ctx V (by omega)
-      omega
+      have h0 : rocBagESup V eid = 0 := rocBagESup_ctx V (by wr_omega)
+      wr_omega
     obtain ⟨k, hk_cg, hk1, hk2⟩ := rocBag_exists_edge_interval V hge heid
     obtain ⟨hsup_k, hlu_k, hlv_k⟩ := rocBagESup_piece V hk_cg hk1 hk2
-    have hki : k = x.i := by omega
+    have hki : k = x.i := by wr_omega
     subst hki
     have hloc_lt : eid - rocBagChEdgeOff V x.i < H.m := by
-      have := rocBagChEdgeOff_succ V x.i; dsimp only [H] at *; omega
+      have := rocBagChEdgeOff_succ V x.i; dsimp only [H] at *; wr_omega
     have hedge_H := hH_prop.1.1 _ (List.getElem_mem hloc_lt)
     rw [← List.getD_eq_getElem _ (0, 0) hloc_lt] at hedge_H
     have hJ_get : V.J.edges.getD eid (0, 0) =
@@ -1683,14 +1683,14 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   }
   have htrE_len : trEdges.length = (x.trFn x.i).length := by simp [trEdges, localEdgePairsOf]
   have hji_wlen : x.req.jnIds.length = x.W_J.joinEdges.length := by rw [hjnLen, hWJ.2.2.1]
-  have hreq_a_le : reqIn.a_i ≤ reqIn.n_i := by dsimp only [reqIn]; omega
+  have hreq_a_le : reqIn.a_i ≤ reqIn.n_i := by dsimp only [reqIn]; wr_omega
   have hreq_trLen : (x.trFn x.i).length = reqIn.trEdges.length := htrE_len.symm
-  have hreq_trLocW : reqIn.trLocPtr + 2 * reqIn.trEdges.length < 2 ^ w := by dsimp only [reqIn]; omega
-  have hreq_jnLocW : reqIn.jnLocPtr + 2 * reqIn.jnSlice.length < 2 ^ w := by dsimp only [reqIn]; omega
-  have hreq_jnSlW : reqIn.jnSlicePtr + reqIn.jnSlice.length < 2 ^ w := by dsimp only [reqIn]; omega
-  have hreq_biW : reqIn.brIdsData + reqIn.rN < 2 ^ w := by dsimp only [reqIn]; omega
-  have hreq_2trW : 2 * reqIn.trEdges.length + 4 < 2 ^ w := by dsimp only [reqIn]; omega
-  have hreq_2jnW : 2 * reqIn.jnSlice.length + 4 < 2 ^ w := by dsimp only [reqIn]; omega
+  have hreq_trLocW : reqIn.trLocPtr + 2 * reqIn.trEdges.length < 2 ^ w := by dsimp only [reqIn]; wr_omega
+  have hreq_jnLocW : reqIn.jnLocPtr + 2 * reqIn.jnSlice.length < 2 ^ w := by dsimp only [reqIn]; wr_omega
+  have hreq_jnSlW : reqIn.jnSlicePtr + reqIn.jnSlice.length < 2 ^ w := by dsimp only [reqIn]; wr_omega
+  have hreq_biW : reqIn.brIdsData + reqIn.rN < 2 ^ w := by dsimp only [reqIn]; wr_omega
+  have hreq_2trW : 2 * reqIn.trEdges.length + 4 < 2 ^ w := by dsimp only [reqIn]; wr_omega
+  have hreq_2jnW : 2 * reqIn.jnSlice.length + 4 < 2 ^ w := by dsimp only [reqIn]; wr_omega
   sep_step from reqIn -- endOut := emitReqP(...)
   -- Reassemble CSRs, `gA`, and `trLocPtr`/`jnLocPtr` blocks
   sep_apply hsc_tar_eq.symm
@@ -1708,11 +1708,11 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
   sep_apply (show Assn.block x.trLocPtr (2 * (x.trFn x.i).length) *
       Assn.block (x.trLocPtr + 2 * (x.trFn x.i).length) (2 * V.J.m - 2 * (x.trFn x.i).length) =
       Assn.block x.trLocPtr (2 * V.J.m) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block x.jnLocPtr (2 * (x.jnFn x.i).length) *
       Assn.block (x.jnLocPtr + 2 * (x.jnFn x.i).length) (2 * V.J.m - 2 * (x.jnFn x.i).length) =
       Assn.block x.jnLocPtr (2 * V.J.m) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   -- Package `RocBagChildTaskSpec`
   have hSpec : Nonempty (RocBagChildTaskSpec V x.req x.numBr x.numJn x.W_J x.gBrOf x.trFn x.jnFn x.i req_i) := by
     obtain ⟨numParts, partOf, partBranch, padPorts, hEx0, hbr_l, hbr_p, hbr_pad, hjn_l, hjn_s⟩ :=
@@ -1734,7 +1734,7 @@ theorem rocEmitOneChildTask_meets {w : ℕ} {prog : Program} {f fillBrP exTrP ex
         rw [rocBagELocU_getD V heid_lt, rocBagELocV_getD V heid_lt] at hmatch
         exact ⟨e, he_jn, hmatch, hgeq⟩
     }⟩
-  have hfb : fillBrOfLocCost H.n ≤ fillBrOfLocCost x.eMax := by unfold fillBrOfLocCost; omega
+  have hfb : fillBrOfLocCost H.n ≤ fillBrOfLocCost x.eMax := by unfold fillBrOfLocCost; wr_omega
   have hfbZ : (fillBrOfLocCost H.n : ℤ) ≤ fillBrOfLocCost x.eMax := by exact_mod_cast hfb
   unfold rocEmitOneChildTaskCost
   dsimp only [reqIn]
@@ -1912,7 +1912,7 @@ private lemma rocEmitOneChildTaskCost_le_decomp (eMax trLen jnLen : ℕ) :
   have h1 : eMax * eMax * (75 * jnLen + 50 + 55) =
       eMax * eMax * (50 + 55) + jnLen * (75 * (eMax * eMax)) := by ring
   have h2 : jnLen * (75 * (eMax * eMax) + 250) = jnLen * (75 * (eMax * eMax)) + jnLen * 250 := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 800000 in
 theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
@@ -1924,11 +1924,11 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
         (x.usedList.map fun i => (x.trFn i).length).sum
         (x.usedList.map fun i => (x.jnFn i).length).sum) := by
   sep_enter x with hchPtrLen hR hbrLen hjnLen hWJ hSc htrTot hjnTot hulW hscOW hscVW hbaseW hchAW hchGW htrOW htrVW hjnOW hjnVW hgbW hwjW heuW hevW hbiW hjiW hscrW htrLocW hjnLocW htasksW hesqW hrNW hjnW h2jmW h2esqW h2eW hdegW hnbW
-  have hw1 : 1 < 2 ^ w := by omega
-  set V := x.V
-  set deg := V.chSeps.length
-  set scF : ℕ → List ℕ := fun j => (V.chSeps.getD j []).map V.B.idxOf
-  set totCap := x.usedList.length * rocOneTaskCap x.eMax
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set V := x.V
+  wr_set deg := V.chSeps.length
+  wr_set scF : ℕ → List ℕ := fun j => (V.chSeps.getD j []).map V.B.idxOf
+  wr_set totCap := x.usedList.length * rocOneTaskCap x.eMax
   have hul_le_deg : x.usedList.length ≤ deg := by
     have hsub : x.usedList.toFinset ⊆ Finset.range deg := fun i hi =>
       Finset.mem_range.mpr (hSc.used_lt i (List.mem_toFinset.mp hi))
@@ -1978,15 +1978,15 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
     (fun st => x.usedList.length - st.1)
     from (0, 0, [])
     with ⟨idx, i_, tasks⟩
-  · have hidx : idx < x.usedList.length := by omega
-    set enc := tasks.flatMap fun p => p.1 :: p.2.encode
-    set ci := x.usedList[idx]'hidx
+  · have hidx : idx < x.usedList.length := by wr_omega
+    wr_set enc := tasks.flatMap fun p => p.1 :: p.2.encode
+    wr_set ci := x.usedList[idx]'hidx
     have hci_lt : ci < deg := hSc.used_lt ci (List.getElem_mem hidx)
     have hcap_room : enc.length + rocOneTaskCap x.eMax ≤ totCap := by
       have h1 : (idx + 1) * rocOneTaskCap x.eMax ≤ x.usedList.length * rocOneTaskCap x.eMax :=
-        Nat.mul_le_mul_right _ (by omega)
+        Nat.mul_le_mul_right _ (by wr_omega)
       have h2 : (idx + 1) * rocOneTaskCap x.eMax = idx * rocOneTaskCap x.eMax + rocOneTaskCap x.eMax := by ring
-      omega
+      wr_omega
     sep_step -- i := mem[usedListPtr + idx]
     have hi_eq : i = ci := ‹i = _›
     subst hi_eq
@@ -1994,7 +1994,7 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
         Assn.block (x.tasksOut + enc.length) (rocOneTaskCap x.eMax) *
         Assn.block (x.tasksOut + enc.length + rocOneTaskCap x.eMax)
           (totCap - enc.length - rocOneTaskCap x.eMax) by
-      conv_lhs => rw [show totCap - enc.length = rocOneTaskCap x.eMax + (totCap - enc.length - rocOneTaskCap x.eMax) by omega,
+      conv_lhs => rw [show totCap - enc.length = rocOneTaskCap x.eMax + (totCap - enc.length - rocOneTaskCap x.eMax) by wr_omega,
         Assn.block_add])
     let oneIn : RocEmitOneChildTaskInput := {
       G := x.G, d' := x.d', eMax := x.eMax, V := x.V, req := x.req,
@@ -2009,14 +2009,14 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
       p2Scr := x.p2Scr, trLocPtr := x.trLocPtr, jnLocPtr := x.jnLocPtr,
       taskOut := x.tasksOut + enc.length
     }
-    have htask_W : x.tasksOut + enc.length + rocOneTaskCap x.eMax < 2 ^ w := by omega
+    have htask_W : x.tasksOut + enc.length + rocOneTaskCap x.eMax < 2 ^ w := by wr_omega
     sep_step from oneIn -- cur := emitOneP(...)
-    set enc' := (tasks ++ [(ci, req_i)]).flatMap fun p => p.1 :: p.2.encode
+    wr_set enc' := (tasks ++ [(ci, req_i)]).flatMap fun p => p.1 :: p.2.encode
     have henc'_eq : enc' = enc ++ (ci :: req_i.encode) := by
       simp [enc', enc, List.flatMap_append]
     have henc'_len : enc'.length = enc.length + (1 + req_i.encode.length) := by
-      rw [henc'_eq, List.length_append, List.length_cons]; omega
-    have hcur_eq : cur = x.tasksOut + enc'.length := by dsimp only [oneIn] at *; omega
+      rw [henc'_eq, List.length_append, List.length_cons]; wr_omega
+    have hcur_eq : cur = x.tasksOut + enc'.length := by dsimp only [oneIn] at *; wr_omega
     sep_apply (show Assn.list x.tasksOut enc * Assn.list (x.tasksOut + enc.length) (ci :: req_i.encode) =
         Assn.list x.tasksOut enc' by
       rw [henc'_eq, Assn.list_append])
@@ -2029,14 +2029,14 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
       conv_lhs =>
         rw [show x.tasksOut + enc.length + rocOneTaskCap x.eMax =
             (x.tasksOut + enc.length + 1 + req_i.encode.length) +
-            (rocOneTaskCap x.eMax - (1 + req_i.encode.length)) by omega,
+            (rocOneTaskCap x.eMax - (1 + req_i.encode.length)) by wr_omega,
           ← Assn.block_add]
-      rw [show x.tasksOut + enc.length + 1 + req_i.encode.length = x.tasksOut + enc'.length by omega]
-      congr 1; omega)
+      rw [show x.tasksOut + enc.length + 1 + req_i.encode.length = x.tasksOut + enc'.length by wr_omega]
+      congr 1; wr_omega)
     have h1 : 1 + req_i.encode.length ≤ rocOneTaskCap x.eMax := ‹_›
     have hle_next : enc'.length ≤ (idx + 1) * rocOneTaskCap x.eMax := by
       have : (idx + 1) * rocOneTaskCap x.eMax = idx * rocOneTaskCap x.eMax + rocOneTaskCap x.eMax := by ring
-      omega
+      wr_omega
     have hfst_next : (tasks ++ [(ci, req_i)]).map Prod.fst = x.usedList.take (idx + 1) := by
       rw [List.map_append, List.map_singleton, hinv_2, List.take_succ_eq_append_getElem hidx]
     have hsp_next : ∀ p ∈ tasks ++ [(ci, req_i)],
@@ -2075,10 +2075,10 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
       try (dsimp only [enc'] at hcur_eq; exact hcur_eq)
       try exact hfst_next
       try exact hsp_next
-      try (unfold rocChildPerTrCost; omega)
-      try omega
+      try (unfold rocChildPerTrCost; wr_omega)
+      try wr_omega
       try sep_entail
-  · have hidx_eq : idx = x.usedList.length := by omega
+  · have hidx_eq : idx = x.usedList.length := by wr_omega
     subst hidx_eq
     have hfst_full : tasks.map Prod.fst = x.usedList := by simpa using hinv_2
     sep_step -- return cur
@@ -2086,12 +2086,12 @@ theorem rocEmitAllChildTasks_meets {w : ℕ} {prog : Program} {f emitOneP : ℕ}
       try exact hfst_full
       try exact hinv_3
       try (simp only [sub_self, zero_mul, List.drop_length, List.map_nil, List.sum_nil,
-            Nat.cast_zero, zero_add]; omega)
-      try omega
+            Nat.cast_zero, zero_add]; wr_omega)
+      try wr_omega
       try sep_entail
   all_goals
     try (unfold rocEmitAllChildTasksCost rocChildPerTrCost; simp only [List.drop_zero, Nat.cast_zero, sub_zero]
-         rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; omega)))
+         rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by push_cast; wr_omega)))
     try simp
 
 end MinorDecomp

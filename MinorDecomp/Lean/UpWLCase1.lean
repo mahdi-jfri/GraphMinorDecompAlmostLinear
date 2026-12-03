@@ -95,9 +95,9 @@ theorem upCase1_meets {w : ℕ} {p : Program} {f intoP : ℕ}
   have hlN := hV.len_hNode
   have hte_g : S.nParEdge[t]'(by rw [hlP]; exact ht_lt) = S.nParEdge.getD t 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  have h0_g : S.hNode[2 * S.nParEdge.getD t 0]'(by rw [hlN]; omega) =
+  have h0_g : S.hNode[2 * S.nParEdge.getD t 0]'(by rw [hlN]; wr_omega) =
       S.hNode.getD (2 * S.nParEdge.getD t 0) 0 := (List.getD_eq_getElem _ _ _).symm
-  have h1_g : S.hNode[2 * S.nParEdge.getD t 0 + 1]'(by rw [hlN]; omega) =
+  have h1_g : S.hNode[2 * S.nParEdge.getD t 0 + 1]'(by rw [hlN]; wr_omega) =
       S.hNode.getD (2 * S.nParEdge.getD t 0 + 1) 0 := (List.getD_eq_getElem _ _ _).symm
   have hD := hAd.descP; have hHN := hAd.hNodeP; have hHP := hAd.nParEdgeP
   have hpar : S.parNode t = if S.hNode.getD (2 * S.nParEdge.getD t 0) 0 = t then

@@ -180,7 +180,7 @@ theorem refGraftInstallAux_meets {ws : ℕ} {prog : Program}
     rw [htopOrd_def, refGraftBfsOrdModel_length, List.length_set, htop0L]
   have hordOutL : ordOut.length = d.ordOut0.length := by
     rw [hordOut_def, List.length_append, List.length_reverse, List.length_take, htopOrdL,
-      Nat.min_self, List.length_drop]; omega
+      Nat.min_self, List.length_drop]; wr_omega
   have hordL : ord.length = d.kNew := by
     rw [hord_def, List.length_take, hordOutL, Nat.min_eq_left hord0L]
   sep_apply (show RefGraftAuxActiveAssn pPar pLeft pRight pBagLen pBag pEdges pDep pHeight pTop
@@ -198,22 +198,22 @@ theorem refGraftInstallAux_meets {ws : ℕ} {prog : Program}
   sep_step from ((d.kNew, topOrd, d.ordOut0))
   rw [← hordOut_def]
   -- Call 3: `compDepP`
-  have hws_dep : d.cap + topOrd.length + 32 < 2 ^ ws := by rw [htopOrdL]; omega
+  have hws_dep : d.cap + topOrd.length + 32 < 2 ^ ws := by rw [htopOrdL]; wr_omega
   sep_step from ((d.cap, topOrd, d.g.parList, d.dep0))
   rw [htopOrdL, ← hdep1_def]
   -- Call 4: `updHgtP`
-  have hws_hgt : d.cap + ordOut.length + 32 < 2 ^ ws := by rw [hordOutL]; omega
+  have hws_hgt : d.cap + ordOut.length + 32 < 2 ^ ws := by rw [hordOutL]; wr_omega
   sep_step from ((⟨d.kNew, d.cap, ordOut, d.g.leftList, d.g.rightList, d.height0⟩ :
     RefGraftUpdateHeightsIn))
   rw [← hheight1_def]
   -- Call 5: `updTopP` (split `ordOut` at `kNew`, then rejoin)
-  sep_apply (refGraft_assn_split_take (p := pOrderOut) (xs := ordOut) (k := d.kNew) (by omega))
+  sep_apply (refGraft_assn_split_take (p := pOrderOut) (xs := ordOut) (k := d.kNew) (by wr_omega))
   rw [← hord_def]
-  have hws_top : d.cap * d.B + d.n + d.B + ord.length + 32 < 2 ^ ws := by rw [hordL]; omega
+  have hws_top : d.cap * d.B + d.n + d.B + ord.length + 32 < 2 ^ ws := by rw [hordL]; wr_omega
   sep_step from ((⟨d.cap, d.n, d.B, ord, d.g.parList, d.g.blList, d.g.bagFlat, d.top0, d.bagOf⟩ :
     TdUpdateTopListIn))
   rw [hordL, ← htop1_def, hord_def]
-  sep_apply (refGraft_assn_split_take (p := pOrderOut) (xs := ordOut) (k := d.kNew) (by omega)).symm
+  sep_apply (refGraft_assn_split_take (p := pOrderOut) (xs := ordOut) (k := d.kNew) (by wr_omega)).symm
   -- Call 6: `placeEdgP`
   sep_step from ((⟨d.nEdges, d.cap, d.n, d.B, d.edgeU, d.edgeV,
     top1, dep1, d.g.blList, d.g.bagFlat, d.g.edgesFlat, d.bagOf, d.edgeOf0⟩ : RefGraftPlaceEdgesIn))

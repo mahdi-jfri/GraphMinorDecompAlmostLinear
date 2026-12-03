@@ -71,7 +71,7 @@ theorem red_first_eq_iff {i i' : Fin (I.t / 2)} :
   constructor
   · intro h
     rw [I.red_first, I.red_first] at h
-    exact Fin.ext (rayEnds_inj (by omega) (by omega) h)
+    exact Fin.ext (rayEnds_inj (by wr_omega) (by wr_omega) h)
   · rintro rfl; rfl
 
 theorem blue_first_eq_iff {j j' : Fin (I.t / 2)} :
@@ -79,15 +79,15 @@ theorem blue_first_eq_iff {j j' : Fin (I.t / 2)} :
   constructor
   · intro h
     rw [I.blue_first, I.blue_first] at h
-    have := rayEnds_inj (I := I) (by omega) (by omega) h
-    exact Fin.ext (by omega)
+    have := rayEnds_inj (I := I) (by wr_omega) (by wr_omega) h
+    exact Fin.ext (by wr_omega)
   · rintro rfl; rfl
 
 theorem red_ne_blue_first (i j : Fin (I.t / 2)) : (I.cyl.red i).first ≠ (I.cyl.blue j).first := by
   intro h
   rw [I.red_first, I.blue_first] at h
-  have := rayEnds_inj (I := I) (by omega) (by omega) h
-  omega
+  have := rayEnds_inj (I := I) (by wr_omega) (by wr_omega) h
+  wr_omega
 
 namespace Drawn
 
@@ -111,14 +111,14 @@ theorem pi_le_iff {a b : Fin x} :
 /-- The path numbering of the fan with blue end in the gap of `o`: from the path nearest to that
 gap. For gap `1` this is the order of the red ends, and for gap `0` the reverse. -/
 def rIdx (o : Fin BandKind.planar.openings) (i : Fin x) : Fin x :=
-  if o.1 = 1 then i else ⟨x - 1 - i.1, by have := i.2; omega⟩
+  if o.1 = 1 then i else ⟨x - 1 - i.1, by have := i.2; wr_omega⟩
 
 theorem rIdx_one {o : Fin BandKind.planar.openings} (ho : o.1 = 1) (i : Fin x) :
     rIdx o i = i := by
   unfold rIdx; simp [ho]
 
 theorem rIdx_zero {o : Fin BandKind.planar.openings} (ho : ¬ o.1 = 1) (i : Fin x) :
-    rIdx o i = ⟨x - 1 - i.1, by have := i.2; omega⟩ := by
+    rIdx o i = ⟨x - 1 - i.1, by have := i.2; wr_omega⟩ := by
   unfold rIdx; simp [ho]
 
 theorem rIdx_injective (o : Fin BandKind.planar.openings) :
@@ -129,7 +129,7 @@ theorem rIdx_injective (o : Fin BandKind.planar.openings) :
   · rw [rIdx_zero ho, rIdx_zero ho] at h
     have h' := congrArg Fin.val h
     simp only at h'
-    exact Fin.ext (by have := i.2; have := i'.2; omega)
+    exact Fin.ext (by have := i.2; have := i'.2; wr_omega)
 
 variable (dr) in
 /-- Path `i` of the fan with blue end in the gap of `o`, from its blue end to its red end. -/
@@ -188,12 +188,12 @@ theorem rail_off_region {i : Fin x} {w : ℕ} (hw : w ∈ (I.qPath (dr.railPos i
   intro h
   rcases (mem_regionV_2x).mp h with h | ⟨o, h⟩
   · exact hV h
-  · exact (hrest o).1 (dr.pic.inside_le (show I.lv2.1 ≤ 3 * x + 1 by simp only [lv2]; omega) h)
+  · exact (hrest o).1 (dr.pic.inside_le (show I.lv2.1 ≤ 3 * x + 1 by simp only [lv2]; wr_omega) h)
 
 /-- A middle path misses the closed level-`(3x+2)` insides. -/
 theorem rail_off_inside {i : Fin x} {w : ℕ} (hw : w ∈ (I.qPath (dr.railPos i)).verts)
     (o : Fin BandKind.planar.openings) :
-    w ∉ (dr.pic.inside o ⟨3 * x + 1, by omega⟩).verts := by
+    w ∉ (dr.pic.inside o ⟨3 * x + 1, by wr_omega⟩).verts := by
   rw [← dr.rail_eq] at hw
   exact ((dr.pic.rail_avoid fam0 i).1 w hw).2.2 o |>.1
 
@@ -206,21 +206,21 @@ theorem rail_off_gap {i : Fin x} {w : ℕ} (hw : w ∈ (I.qPath (dr.railPos i)).
   have hl := dr.cut_lt o k
   refine ((dr.pic.rail_avoid fam0 i).1 _ hw).2.2 o |>.2 k ?_
   rw [Path.mem_subpath_verts_iff (Nat.zero_le _) hl]
-  exact ⟨q, Nat.zero_le _, hq, by omega, (List.getD_eq_getElem _ _ _).symm⟩
+  exact ⟨q, Nat.zero_le _, hq, by wr_omega, (List.getD_eq_getElem _ _ _).symm⟩
 
 /-! ## The middle break -/
 
 variable (dr) in
 /-- The discarded red radial paths of the fan with blue end in the gap of `o`. -/
 def discR (o : Fin BandKind.planar.openings) (r : ℕ) : Prop :=
-  if o.1 = 1 then r ≤ x + (dr.railPos ⟨x / 2 - 1, by have := I.x_ge; omega⟩).1
-  else x + (dr.railPos ⟨x / 2, by have := I.x_ge; omega⟩).1 ≤ r
+  if o.1 = 1 then r ≤ x + (dr.railPos ⟨x / 2 - 1, by have := I.x_ge; wr_omega⟩).1
+  else x + (dr.railPos ⟨x / 2, by have := I.x_ge; wr_omega⟩).1 ≤ r
 
 variable (dr) in
 /-- The discarded blue radial paths of the fan with blue end in the gap of `o`. -/
 def discB (o : Fin BandKind.planar.openings) (j : ℕ) : Prop :=
-  if o.1 = 1 then x + (I.π (dr.railPos ⟨x - 1, by have := I.x_ge; omega⟩)).1 ≤ j
-  else j ≤ x + (I.π (dr.railPos ⟨0, by have := I.x_ge; omega⟩)).1
+  if o.1 = 1 then x + (I.π (dr.railPos ⟨x - 1, by have := I.x_ge; wr_omega⟩)).1 ≤ j
+  else j ≤ x + (I.π (dr.railPos ⟨0, by have := I.x_ge; wr_omega⟩)).1
 
 variable (dr) in
 /-- The discarded side of the middle break, on the society. -/
@@ -247,7 +247,7 @@ theorem disc_blue {o : Fin BandKind.planar.openings} (j : Fin (I.t / 2)) :
 /-- The facts on the radial path indices that the crossing arguments use. -/
 theorem idx_facts : x + I.u + x ≤ I.t / 2 ∧ 128 ≤ x ∧ 2 ∣ x := by
   have := I.u_ge; have := I.half_eq; have := I.x_ge
-  exact ⟨by omega, this, I.hx_even⟩
+  exact ⟨by wr_omega, this, I.hx_even⟩
 
 theorem disc_rail (o : Fin BandKind.planar.openings) (i : Fin x) :
     dr.disc o (I.cyl.red (dr.fanRailRed o i)).first ↔ i.1 < x / 2 := by
@@ -260,10 +260,10 @@ theorem disc_rail (o : Fin BandKind.planar.openings) (i : Fin x) :
   by_cases ho : o.1 = 1
   · rw [ite_eq_left ho, rIdx_one ho, Nat.add_le_add_iff_left, s_le_iff]
     simp only
-    omega
+    wr_omega
   · rw [ite_eq_right ho, rIdx_zero ho, Nat.add_le_add_iff_left, s_le_iff]
     simp only
-    omega
+    wr_omega
 
 /-- The blue leg of a gap at the first position: the blue end of the fan. -/
 theorem blueLeg_zero_val (o : Fin BandKind.planar.openings) :
@@ -278,9 +278,9 @@ theorem disc_blue_end (o : Fin BandKind.planar.openings) :
   rw [disc_blue, blueLeg_zero_val]
   obtain ⟨h1, -, -⟩ := idx_facts (I := I)
   have hud := I.u_def; have htd := I.t_def
-  have := (I.π (dr.railPos ⟨x - 1, by have := I.x_ge; omega⟩)).2
+  have := (I.π (dr.railPos ⟨x - 1, by have := I.x_ge; wr_omega⟩)).2
   unfold discB
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 /-- **The first half of the paths separates the blue end from the continuing red radial paths.** -/
 theorem cross_disc (o : Fin BandKind.planar.openings) (r : Fin (I.t / 2))
@@ -296,23 +296,23 @@ theorem cross_disc (o : Fin BandKind.planar.openings) (r : Fin (I.t / 2))
   have hb := blueLeg_zero_val (I := I) o
   have hπ := (I.π (dr.railPos (rIdx o i))).2
   have hs := (dr.railPos (rIdx o i)).2
-  refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-    (by simp only [fanRailRed]; omega) ?_
+  refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+    (by simp only [fanRailRed]; wr_omega) ?_
   simp only [fanRailBlue, fanRailRed]
   unfold discR at hr
   by_cases ho : o.1 = 1
   · rw [ite_eq_left ho] at hr hb
     rw [rIdx_one ho] at hπ hs ⊢
-    have := (s_le_iff (dr := dr) (a := i) (b := ⟨x / 2 - 1, by omega⟩)).mpr
-      (by simp only; omega)
+    have := (s_le_iff (dr := dr) (a := i) (b := ⟨x / 2 - 1, by wr_omega⟩)).mpr
+      (by simp only; wr_omega)
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · rw [ite_eq_right ho] at hr hb
     rw [rIdx_zero ho] at hπ hs ⊢
-    have := (s_le_iff (dr := dr) (a := ⟨x / 2, by omega⟩) (b := ⟨x - 1 - i.1, by omega⟩)).mpr
-      (by simp only; omega)
+    have := (s_le_iff (dr := dr) (a := ⟨x / 2, by wr_omega⟩) (b := ⟨x - 1 - i.1, by wr_omega⟩)).mpr
+      (by simp only; wr_omega)
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- **The second half of the paths separates the continuing blue radial paths from the discarded red
 radial paths.** -/
@@ -331,27 +331,27 @@ theorem cross_cont (o : Fin BandKind.planar.openings) (b r : Fin (I.t / 2))
   have hb2 := b.2
   have hπ := (I.π (dr.railPos (rIdx o i))).2
   have hs := (dr.railPos (rIdx o i)).2
-  refine crosses_pos (by omega) (by omega) (by simp only [fanRailBlue]; omega)
-    (by simp only [fanRailRed]; omega) ?_
+  refine crosses_pos (by wr_omega) (by wr_omega) (by simp only [fanRailBlue]; wr_omega)
+    (by simp only [fanRailRed]; wr_omega) ?_
   simp only [fanRailBlue, fanRailRed]
   unfold discR at hr
   unfold discB at hb
   by_cases ho : o.1 = 1
   · rw [ite_eq_left ho] at hr hb
     rw [rIdx_one ho] at hπ hs ⊢
-    have e1 := (s_le_iff (dr := dr) (a := i) (b := ⟨x / 2 - 1, by omega⟩)).not.mpr
-      (by simp only; omega)
-    have e2 := (pi_le_iff (dr := dr) (a := ⟨x - 1, by omega⟩) (b := i)).mpr (by simp only; omega)
+    have e1 := (s_le_iff (dr := dr) (a := i) (b := ⟨x / 2 - 1, by wr_omega⟩)).not.mpr
+      (by simp only; wr_omega)
+    have e2 := (pi_le_iff (dr := dr) (a := ⟨x - 1, by wr_omega⟩) (b := i)).mpr (by simp only; wr_omega)
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · rw [ite_eq_right ho] at hr hb
     rw [rIdx_zero ho] at hπ hs ⊢
-    have e1 := (s_le_iff (dr := dr) (a := ⟨x / 2, by omega⟩)
-      (b := ⟨x - 1 - i.1, by omega⟩)).not.mpr (by simp only; omega)
-    have e2 := (pi_le_iff (dr := dr) (a := ⟨x - 1 - i.1, by omega⟩) (b := ⟨0, by omega⟩)).mpr
-      (by simp only; omega)
+    have e1 := (s_le_iff (dr := dr) (a := ⟨x / 2, by wr_omega⟩)
+      (b := ⟨x - 1 - i.1, by wr_omega⟩)).not.mpr (by simp only; wr_omega)
+    have e2 := (pi_le_iff (dr := dr) (a := ⟨x - 1 - i.1, by wr_omega⟩) (b := ⟨0, by wr_omega⟩)).mpr
+      (by simp only; wr_omega)
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- **The paths of a fan are planar**: no two of them cross on the society. Their red ends and
 their blue ends are in opposite orders. -/
@@ -366,8 +366,8 @@ theorem fanRail_planar (o : Fin BandKind.planar.openings) (i₁ i₂ : Fin x) :
   have hs1 := (dr.railPos (rIdx o i₁)).2
   have hπ2 := (I.π (dr.railPos (rIdx o i₂))).2
   have hs2 := (dr.railPos (rIdx o i₂)).2
-  refine not_crosses_pos (by simp only [fanRailBlue]; omega) (by simp only [fanRailRed]; omega)
-    (by simp only [fanRailBlue]; omega) (by simp only [fanRailRed]; omega) ?_
+  refine not_crosses_pos (by simp only [fanRailBlue]; wr_omega) (by simp only [fanRailRed]; wr_omega)
+    (by simp only [fanRailBlue]; wr_omega) (by simp only [fanRailRed]; wr_omega) ?_
   simp only [fanRailBlue, fanRailRed]
   rcases lt_trichotomy (rIdx o i₁) (rIdx o i₂) with h | h | h
   · have e1 : (dr.railPos (rIdx o i₁)).1 < (dr.railPos (rIdx o i₂)).1 :=
@@ -375,16 +375,16 @@ theorem fanRail_planar (o : Fin BandKind.planar.openings) (i₁ i₂ : Fin x) :
     have e2 : (I.π (dr.railPos (rIdx o i₂))).1 < (I.π (dr.railPos (rIdx o i₁))).1 :=
       railPos_pi_anti (dr := dr) h
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · rw [h]
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
   · have e1 : (dr.railPos (rIdx o i₂)).1 < (dr.railPos (rIdx o i₁)).1 :=
       railPos_strictMono (dr := dr) h
     have e2 : (I.π (dr.railPos (rIdx o i₁))).1 < (I.π (dr.railPos (rIdx o i₂))).1 :=
       railPos_pi_anti (dr := dr) h
     unfold CyclicBetween
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-! ## The gap of `v` is on the continuing side -/
 
@@ -416,9 +416,9 @@ theorem not_disc_redLeg {v o : Fin BandKind.planar.openings} (h : v ≠ o) (i : 
   obtain ⟨h1, -, -⟩ := idx_facts (I := I)
   have hud := I.u_def; have htd := I.t_def
   have := i.2
-  have := (dr.railPos ⟨x / 2 - 1, by have := I.x_ge; omega⟩).2
+  have := (dr.railPos ⟨x / 2 - 1, by have := I.x_ge; wr_omega⟩).2
   unfold discR
-  rcases op_ne_cases h with ⟨hv, ho⟩ | ⟨hv, ho⟩ <;> simp only [hv, ho] <;> simp <;> omega
+  rcases op_ne_cases h with ⟨hv, ho⟩ | ⟨hv, ho⟩ <;> simp only [hv, ho] <;> simp <;> wr_omega
 
 theorem not_disc_blueLeg {v o : Fin BandKind.planar.openings} (h : v ≠ o) (j : Fin x) :
     ¬ dr.disc o (I.cyl.blue (I.blueLeg v.1 j)).first := by
@@ -426,9 +426,9 @@ theorem not_disc_blueLeg {v o : Fin BandKind.planar.openings} (h : v ≠ o) (j :
   obtain ⟨h1, -, -⟩ := idx_facts (I := I)
   have hud := I.u_def; have htd := I.t_def
   have := j.2
-  have := (I.π (dr.railPos ⟨0, by have := I.x_ge; omega⟩)).2
+  have := (I.π (dr.railPos ⟨0, by have := I.x_ge; wr_omega⟩)).2
   unfold discB
-  rcases op_ne_cases h with ⟨hv, ho⟩ | ⟨hv, ho⟩ <;> simp only [hv, ho] <;> simp <;> omega
+  rcases op_ne_cases h with ⟨hv, ho⟩ | ⟨hv, ho⟩ <;> simp only [hv, ho] <;> simp <;> wr_omega
 
 theorem redLeg_ne_rail (v o : Fin BandKind.planar.openings) (i j : Fin x) :
     I.redLeg v.1 i ≠ dr.fanRailRed o j := by
@@ -441,7 +441,7 @@ theorem redLeg_ne_rail (v o : Fin BandKind.planar.openings) (i j : Fin x) :
   have := (dr.railPos (rIdx o j)).2
   unfold fanRailRed at h'
   simp only at h'
-  split_ifs at h' <;> omega
+  split_ifs at h' <;> wr_omega
 
 theorem blueLeg_ne_rail (v o : Fin BandKind.planar.openings) (i j : Fin x) :
     I.blueLeg v.1 i ≠ dr.fanRailBlue o j := by
@@ -454,7 +454,7 @@ theorem blueLeg_ne_rail (v o : Fin BandKind.planar.openings) (i j : Fin x) :
   have := (I.π (dr.railPos (rIdx o j))).2
   unfold fanRailBlue at h'
   simp only at h'
-  split_ifs at h' <;> omega
+  split_ifs at h' <;> wr_omega
 
 end Drawn
 

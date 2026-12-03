@@ -72,16 +72,16 @@ lemma combineOffList_getD (S : SBDState) (tds : ℕ → TorsoTDData) (off0 : Lis
     {m t : ℕ} (ht : t < m) (hcap : m ≤ off0.length) (hint : combineIsInt S t = true) :
     (combineOffList S tds off0 m).getD t 0 = combineOffAt S tds t := by
   induction m with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     unfold combineOffList
     rcases Nat.lt_succ_iff_lt_or_eq.mp ht with hlt | rfl
     · split_ifs with hm
-      · rw [hg_getD_set_ne (by omega : m ≠ t)]
-        exact ih hlt (by omega)
-      · exact ih hlt (by omega)
+      · rw [hg_getD_set_ne (by wr_omega : m ≠ t)]
+        exact ih hlt (by wr_omega)
+      · exact ih hlt (by wr_omega)
     · rw [ite_eq_left hint]
-      exact hg_getD_set_self (by rw [combineOffList_length]; omega)
+      exact hg_getD_set_self (by rw [combineOffList_length]; wr_omega)
 
 /-- Specification of `combineComputeOff`. -/
 def combineComputeOffSpec (w : ℕ) : Spec CombineOffIn where
@@ -127,7 +127,7 @@ theorem combineComputeOff_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlf_len : t < x.S.nIsLeaf.length := by rw [hSV.len_nIsLeaf]; exact ht_cap
     have htd_len : t < (combineTDDescList x.S x.tds).length := by simp [combineTDDescList, hcond]
     have hoff_l : t < (combineOffList x.S x.tds x.nodeOff0 t).length := by
-      rw [combineOffList_length]; omega
+      rw [combineOffList_length]; wr_omega
     sep_step -- act := mem[nActP + t]
     rw [← List.getD_eq_getElem x.S.nActive 0 hact_len] at hact
     subst hact
@@ -143,8 +143,8 @@ theorem combineComputeOff_meets {w : ℕ} {p : Program} {f : ℕ}
         have hsucc_off := combineOffAt_succ x.S x.tds t
         rw [ite_eq_left hint] at hsucc_off
         have hmono : combineOffAt x.S x.tds (t + 1) ≤ combineOffAt x.S x.tds x.S.nodeNext :=
-          combineIntSum_mono x.S (fun u => (x.tds u).Dt.k) (by omega)
-        have hcur_w : combineOffAt x.S x.tds t + (x.tds t).Dt.k < 2 ^ w := by omega
+          combineIntSum_mono x.S (fun u => (x.tds u).Dt.k) (by wr_omega)
+        have hcur_w : combineOffAt x.S x.tds t + (x.tds t).Dt.k < 2 ^ w := by wr_omega
         sep_apply torsoTDPrefixAssn_split x.S x.tds hcond hint
         sep_apply torsoTDAssn_unfold (x.tds t)
         sep_apply torsoTD_descList_eq (x.tds t).layout (x.tds t).Pt.n (x.tds t).Dt.k (x.tds t).Dt.treeEdges.length
@@ -184,7 +184,7 @@ theorem combineComputeOff_meets {w : ℕ} {p : Program} {f : ℕ}
         simp only [combineOffList, ite_eq_right hnint]
       rw [← hsucc_off, ← hlist_eq]
       sep_run
-  · have ht_eq : t = x.S.nodeNext := by omega
+  · have ht_eq : t = x.S.nodeNext := by wr_omega
     subst ht_eq
     sep_run
 
@@ -225,15 +225,15 @@ lemma markVertsPre_getD_mem {vMap gMark : List ℕ}
     {m j : ℕ} (hj : j < m) (hm : m ≤ vMap.length) :
     (markVertsPre vMap gMark m).getD (vMap.getD j 0) 0 = j := by
   induction m with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     unfold markVertsPre
     rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt' | rfl
     · have hne : vMap.getD m 0 ≠ vMap.getD j 0 := fun heq =>
-        by have := hinj (Finset.mem_range.mpr (by omega)) (Finset.mem_range.mpr (by omega)) heq; omega
+        by have := hinj (Finset.mem_range.mpr (by wr_omega)) (Finset.mem_range.mpr (by wr_omega)) heq; wr_omega
       rw [hg_getD_set_ne hne]
-      exact ih hlt' (by omega)
-    · exact hg_getD_set_self (by rw [markVertsPre_length]; exact hlt j (by omega))
+      exact ih hlt' (by wr_omega)
+    · exact hg_getD_set_self (by rw [markVertsPre_length]; exact hlt j (by wr_omega))
 
 lemma markVertsPre_getD_other {vMap gMark : List ℕ} {m gv : ℕ}
     (hnot : ∀ j < m, vMap.getD j 0 ≠ gv) :
@@ -278,11 +278,11 @@ lemma clearVertsPre_of_markVertsPre {vMap : List ℕ} {cap : ℕ} :
         by_cases heq : vMap.getD m 0 = i
         · rw [heq]; exact hg_getD_set_self (by rw [clearVertsPre_length, markVertsPre_length, List.length_replicate]; simpa using hi2)
         · rw [hg_getD_set_ne heq]
-          exact ih (by omega) fun j hj1 hj2 => by
+          exact ih (by wr_omega) fun j hj1 hj2 => by
             rcases Nat.eq_or_lt_of_le hj1 with rfl | hlt'
             · exact heq
-            · exact htail j (by omega) hj2
-    exact hzero vMap.length le_rfl fun j hj1 hj2 => by omega
+            · exact htail j (by wr_omega) hj2
+    exact hzero vMap.length le_rfl fun j hj1 hj2 => by wr_omega
 
 def combineMarkVertsSpec (w : ℕ) : Spec (List ℕ × ℕ) where
   pre := fun (vMap, cap) args => ⨆ (vMapP : ℕ) (gMarkP : ℕ),
@@ -403,19 +403,19 @@ theorem combineReadAdh_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hi_lt : i < x.slots.length := by
       by_contra hge
       rw [ite_eq_right hge] at hcond
-      omega
+      wr_omega
     rw [ite_eq_left hi_lt]
-    set s := x.slots.getD i 0
+    wr_set s := x.slots.getD i 0
     have hs_mem : s ∈ x.slots := by
       dsimp only [s]; rw [List.getD_eq_getElem x.slots 0 hi_lt]; exact List.getElem_mem hi_lt
     have hs_bd := hSLL.bounds s hs_mem
     have hs_ltV : s < x.aVert.length := hs_bd.2
-    have hs_ltN : s < x.aNext.length := by omega
+    have hs_ltN : s < x.aNext.length := by wr_omega
     have hgv_eq : x.aVert[s]'hs_ltV = x.aVert.getD s 0 := (List.getD_eq_getElem x.aVert 0 hs_ltV).symm
     have hgv_lt : x.aVert.getD s 0 < x.gMark.length := hgvLt s hs_mem
     have hlv_eq : x.gMark[x.aVert.getD s 0]'hgv_lt = x.gMark.getD (x.aVert.getD s 0) 0 :=
       (List.getD_eq_getElem x.gMark 0 hgv_lt).symm
-    have hi_dst : i < dstCur.length := by omega
+    have hi_dst : i < dstCur.length := by wr_omega
     have hnxt_eq : x.aNext[s]'hs_ltN = if i + 1 < x.slots.length then x.slots.getD (i + 1) 0 else 0 := by
       rw [← List.getD_eq_getElem x.aNext 0 hs_ltN]
       by_cases hnext : i + 1 < x.slots.length
@@ -425,12 +425,12 @@ theorem combineReadAdh_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [List.getD_eq_getElem x.slots 0 hi_lt, List.getD_eq_getElem x.slots 0 hnext]
         exact hstep
       · rw [ite_eq_right hnext]
-        have hne : x.slots ≠ [] := List.ne_nil_of_length_pos (by omega)
+        have hne : x.slots ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
         have hlast_eq : x.slots.getLast hne = s := by
           rw [List.getLast_eq_getElem]
           dsimp only [s]
           rw [List.getD_eq_getElem x.slots 0 hi_lt]
-          congr 1; omega
+          congr 1; wr_omega
         rw [← hlast_eq]
         exact hSLL.last_zero hne
     sep_step -- gv := mem[aVertP + s]
@@ -452,12 +452,12 @@ theorem combineReadAdh_meets {w : ℕ} {p : Program} {f : ℕ}
     exact htake_next
   · have hi_eq : i = x.slots.length := by
       by_contra hne
-      have hlt : i < x.slots.length := by omega
+      have hlt : i < x.slots.length := by wr_omega
       rw [ite_eq_left hlt] at hcond
       have hs_mem : x.slots.getD i 0 ∈ x.slots := by
         rw [List.getD_eq_getElem x.slots 0 hlt]; exact List.getElem_mem hlt
       have := (hSLL.bounds _ hs_mem).1
-      omega
+      wr_omega
     subst hi_eq
     have htake_full : dstCur.take x.slots.length =
         x.slots.map (fun s => x.gMark.getD (x.aVert.getD s 0) 0) := by

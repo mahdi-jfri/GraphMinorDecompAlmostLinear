@@ -82,7 +82,7 @@ private lemma fnL_eq_of_getD {k : ℕ} {l : List ℕ} (F : ℕ → ℕ) (hl : l.
     (h : ∀ i < k, l.getD i 0 = F i) : l = fnL k F := by
   apply List.ext_getElem (by simp [hl])
   intro u h1 _
-  rw [getElem_fnL, ← h u (by omega), List.getD_eq_getElem _ _ h1]
+  rw [getElem_fnL, ← h u (by wr_omega), List.getD_eq_getElem _ _ h1]
 
 /-! ## The counts -/
 
@@ -199,31 +199,31 @@ theorem tdsDirs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     25 * (X.D.k - c) + 34 * X.D.k + 20,
     [Assn.list parP X.par, Assn.list cntP X.cntL, Assn.list acP X.acL,
       Assn.list dP (pkList X.D.k X.par X.cntL c)]⟩
-  · have hpc : X.par.getD c 0 < X.D.k := X.hR.par_lt ⟨c, by omega⟩
+  · have hpc : X.par.getD c 0 < X.D.k := X.hR.par_lt ⟨c, by wr_omega⟩
     have hle := card_filter_range_le c (fun c' => c' ≠ 0 ∧ X.par.getD c' 0 = X.par.getD c 0 ∧
       0 < X.cntL.getD c' 0)
     have hgv := getD_pkList (par := X.par) (cnt := X.cntL) (i := c) hpc
     have hlp := length_pkList X.D.k X.par X.cntL c
     have hst1 := pkList_succ_pos (k := X.D.k) (par := X.par) (cnt := X.cntL) (i := c)
-        (by omega) hpc
+        (by wr_omega) hpc
     have hst0 := pkList_succ_zero (k := X.D.k) (par := X.par) (cnt := X.cntL) (i := c)
     obtain ⟨q, hq⟩ : ∃ q, X.par.getD c 0 = q := ⟨_, rfl⟩
-    have hq' : X.par[c]'(by omega) = q := getElem_eq_of_getD _ hq
+    have hq' : X.par[c]'(by wr_omega) = q := getElem_eq_of_getD _ hq
     rw [hq] at hpc hgv hst1 hle
     obtain ⟨V, hV⟩ : ∃ V, (pkList X.D.k X.par X.cntL c).getD q 0 = V := ⟨_, rfl⟩
-    have hA : (pkList X.D.k X.par X.cntL c)[X.par[c]'(by omega)]'(by rw [hq', hlp]; exact hpc) =
+    have hA : (pkList X.D.k X.par X.cntL c)[X.par[c]'(by wr_omega)]'(by rw [hq', hlp]; exact hpc) =
         V := getElem_eq_of_getD _ (by rw [hq']; exact hV)
     rw [hV] at hgv hst1
-    have hVb : (pkList X.D.k X.par X.cntL c)[X.par[c]'(by omega)]'(by rw [hq', hlp]; exact hpc) +
-        1 < 2 ^ w := by rw [hA]; omega
+    have hVb : (pkList X.D.k X.par X.cntL c)[X.par[c]'(by wr_omega)]'(by rw [hq', hlp]; exact hpc) +
+        1 < 2 ^ w := by rw [hA]; wr_omega
     by_cases hc : 0 < X.cntL.getD c 0
-    · have hce : 0 < X.cntL[c]'(by omega) := by rw [← List.getD_eq_getElem _ 0]; exact hc
-      have hst : (pkList X.D.k X.par X.cntL c).set (X.par[c]'(by omega))
-          ((pkList X.D.k X.par X.cntL c)[X.par[c]'(by omega)]'(by rw [hq', hlp]; exact hpc) + 1) =
+    · have hce : 0 < X.cntL[c]'(by wr_omega) := by rw [← List.getD_eq_getElem _ 0]; exact hc
+      have hst : (pkList X.D.k X.par X.cntL c).set (X.par[c]'(by wr_omega))
+          ((pkList X.D.k X.par X.cntL c)[X.par[c]'(by wr_omega)]'(by rw [hq', hlp]; exact hpc) + 1) =
           pkList X.D.k X.par X.cntL (c + 1) := by rw [hA, hq']; exact hst1 hc
       clear hst0 hst1 hV hgv hle hA
       sep_run
-    · have hce : ¬ 0 < X.cntL[c]'(by omega) := by rw [← List.getD_eq_getElem _ 0]; exact hc
+    · have hce : ¬ 0 < X.cntL[c]'(by wr_omega) := by rw [← List.getD_eq_getElem _ 0]; exact hc
       have hst := hst0 (fun h => hc h.2)
       clear hst0 hst1 hV hgv hle hA hVb
       sep_run
@@ -249,13 +249,13 @@ theorem tdsDirs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
         have h6 : pk.getD (⟨u, hhi⟩ : Fin X.D.k).1 0 = pk.getD u 0 := rfl
         rw [show X.acL.getD (⟨u, hhi⟩ : Fin X.D.k).1 0 = (X.attSet ⟨u, hhi⟩).card from
           X.getD_acL ⟨u, hhi⟩] at hdu
-        split_ifs at hdu <;> omega
-      have hcu : X.cntL[u]'(by omega) = X.cntL.getD u 0 := by rw [List.getD_eq_getElem]
-      have hau : X.acL[u]'(by omega) = X.acL.getD u 0 := by rw [List.getD_eq_getElem]
+        split_ifs at hdu <;> wr_omega
+      have hcu : X.cntL[u]'(by wr_omega) = X.cntL.getD u 0 := by rw [List.getD_eq_getElem]
+      have hau : X.acL[u]'(by wr_omega) = X.acL.getD u 0 := by rw [List.getD_eq_getElem]
       have hfl : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0)).length =
           X.D.k := length_fnL _ _
       have hdu' : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0))[u]'(by
-          simp; omega) = pk.getD u 0 := by rw [getElem_fnL]; simp
+          simp; wr_omega) = pk.getD u 0 := by rw [getElem_fnL]; simp
       have hset : ∀ a, a = X.liftF X.dirs u →
           (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0)).set u a =
           fnL X.D.k (fun v => if v < u + 1 then X.liftF X.dirs v else pk.getD v 0) := by
@@ -267,8 +267,8 @@ theorem tdsDirs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
         · subst hiu; simp [ha]
         · rw [Function.update_of_ne hiu]
           by_cases hlt : i < u
-          · simp [hlt, show i < u + 1 by omega]
-          · simp [hlt, show ¬ i < u + 1 by omega]
+          · simp [hlt, show i < u + 1 by wr_omega]
+          · simp [hlt, show ¬ i < u + 1 by wr_omega]
       have hcl' : X.cntL.getD (⟨u, hhi⟩ : Fin X.D.k).1 0 = X.cntL.getD u 0 := rfl
       have hal' : X.acL.getD (⟨u, hhi⟩ : Fin X.D.k).1 0 = X.acL.getD u 0 := rfl
       have hpk' : pk.getD (⟨u, hhi⟩ : Fin X.D.k).1 0 = pk.getD u 0 := rfl
@@ -278,26 +278,26 @@ theorem tdsDirs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
         have hs1 := hset (pk.getD u 0 + X.acL.getD u 0 + 1) (by rw [hlv, hdu])
         have hs2 : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0)).set u
             ((fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0))[u]'(by
-              simp; omega) + X.acL[u]'(by omega) + 1) =
+              simp; wr_omega) + X.acL[u]'(by wr_omega) + 1) =
             fnL X.D.k (fun v => if v < u + 1 then X.liftF X.dirs v else pk.getD v 0) := by
           rw [hdu', hau]; exact hs1
         have hs3 : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0))[u]'(by
-              simp; omega) + X.acL[u]'(by omega) + 1 < 2 ^ w := by
-          rw [hdu', hau, ← hdu]; omega
-        have hcu' : X.cntL[u]'(by omega) < X.N := by rw [hcu]; exact hc
+              simp; wr_omega) + X.acL[u]'(by wr_omega) + 1 < 2 ^ w := by
+          rw [hdu', hau, ← hdu]; wr_omega
+        have hcu' : X.cntL[u]'(by wr_omega) < X.N := by rw [hcu]; exact hc
         clear hs1 hset hdu hdl hlv
         sep_run
       · rw [ite_eq_right_iff.mpr (fun h => absurd h hc), Nat.add_zero] at hdu
         have hs1 := hset (pk.getD u 0 + X.acL.getD u 0) (by rw [hlv, hdu])
         have hs2 : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0)).set u
             ((fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0))[u]'(by
-              simp; omega) + X.acL[u]'(by omega)) =
+              simp; wr_omega) + X.acL[u]'(by wr_omega)) =
             fnL X.D.k (fun v => if v < u + 1 then X.liftF X.dirs v else pk.getD v 0) := by
           rw [hdu', hau]; exact hs1
         have hs3 : (fnL X.D.k (fun v => if v < u then X.liftF X.dirs v else pk.getD v 0))[u]'(by
-              simp; omega) + X.acL[u]'(by omega) < 2 ^ w := by
-          rw [hdu', hau, ← hdu]; omega
-        have hcu' : ¬ X.cntL[u]'(by omega) < X.N := by rw [hcu]; exact hc
+              simp; wr_omega) + X.acL[u]'(by wr_omega) < 2 ^ w := by
+          rw [hdu', hau, ← hdu]; wr_omega
+        have hcu' : ¬ X.cntL[u]'(by wr_omega) < X.N := by rw [hcu]; exact hc
         clear hs1 hset hdu hdl hlv
         sep_run
     · have h3 : fnL X.D.k (fun v => if v < X.D.k then X.liftF X.dirs v else pk.getD v 0) =
@@ -399,21 +399,21 @@ theorem tdsFlags_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
         · subst hiu; simp [liftF, hhi, flagF, hP]
         · rw [Function.update_of_ne hiu]
           by_cases hlt : i < u
-          · simp [hlt, show i < u + 1 by omega]
-          · simp [hlt, show ¬ i < u + 1 by omega]
+          · simp [hlt, show i < u + 1 by wr_omega]
+          · simp [hlt, show ¬ i < u + 1 by wr_omega]
       · apply fnL_congr
         intro i hi
         by_cases hiu : i = u
         · subst hiu; simp [liftF, hhi, flagF, hP]
         · by_cases hlt : i < u
-          · simp [hlt, show i < u + 1 by omega]
-          · simp [hlt, show ¬ i < u + 1 by omega]
+          · simp [hlt, show i < u + 1 by wr_omega]
+          · simp [hlt, show ¬ i < u + 1 by wr_omega]
     obtain ⟨hB1, hB0⟩ := hstep X.IsBr
     obtain ⟨hZ1, hZ0⟩ := hstep X.IsZ
     clear hstep
-    have hdu : (fnL X.D.k (X.liftF X.dirs))[u]'(by simp; omega) = X.dirs ⟨u, hhi⟩ := by
+    have hdu : (fnL X.D.k (X.liftF X.dirs))[u]'(by simp; wr_omega) = X.dirs ⟨u, hhi⟩ := by
       rw [getElem_fnL]; exact X.liftF_val X.dirs ⟨u, hhi⟩
-    have hcu : X.cntL[u]'(by omega) = (X.leafSet ⟨u, hhi⟩).card := by
+    have hcu : X.cntL[u]'(by wr_omega) = (X.leafSet ⟨u, hhi⟩).card := by
       rw [← X.getD_cntL ⟨u, hhi⟩, List.getD_eq_getElem]
     have hl1 : (fnL X.D.k (X.liftF X.dirs)).length = X.D.k := length_fnL _ _
     have hl2 : (fnL X.D.k (fun v => if v < u then X.liftF (X.flagF X.IsBr) v else 0)).length =
@@ -423,25 +423,25 @@ theorem tdsFlags_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     unfold IsBr at hB1 hB0
     unfold IsZ at hZ1 hZ0
     by_cases h1 : 2 < X.dirs ⟨u, hhi⟩
-    · have hb := hB1 (by omega)
+    · have hb := hB1 (by wr_omega)
       clear hB1 hB0
       by_cases h2 : (X.leafSet ⟨u, hhi⟩).card = X.N
       · by_cases h3 : 1 < X.dirs ⟨u, hhi⟩
-        · have hz := hZ1 ⟨h2, by omega⟩
+        · have hz := hZ1 ⟨h2, by wr_omega⟩
           clear hZ1 hZ0
           sep_run
-        · omega
+        · wr_omega
       · have hz := hZ0 (fun h => h2 h.1)
         clear hZ1 hZ0
         sep_run
-    · have hb := hB0 (by omega)
+    · have hb := hB0 (by wr_omega)
       clear hB1 hB0
       by_cases h2 : (X.leafSet ⟨u, hhi⟩).card = X.N
       · by_cases h3 : 1 < X.dirs ⟨u, hhi⟩
-        · have hz := hZ1 ⟨h2, by omega⟩
+        · have hz := hZ1 ⟨h2, by wr_omega⟩
           clear hZ1 hZ0
           sep_run
-        · have hz := hZ0 (fun h => by omega)
+        · have hz := hZ0 (fun h => by wr_omega)
           clear hZ1 hZ0
           sep_run
       · have hz := hZ0 (fun h => h2 h.1)

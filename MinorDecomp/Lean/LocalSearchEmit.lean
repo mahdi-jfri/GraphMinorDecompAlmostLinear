@@ -37,7 +37,7 @@ lemma length_clqPairs_le (f : ℕ → ℕ) (l : List ℕ) :
   | nil => simp [clqPairs]
   | cons x xs ih =>
     simp only [clqPairs, List.length_append, List.length_map, List.length_cons]
-    nlinarith
+    wr_nlinarith
 
 lemma mem_clqPairs_lt {f : ℕ → ℕ} {l : List ℕ} {n : ℕ} (hf : ∀ x ∈ l, f x < n)
     {p : ℕ × ℕ} (hp : p ∈ clqPairs f l) : p.1 < n ∧ p.2 < n := by
@@ -140,7 +140,7 @@ lemma length_hgFlatPairs (ps : List (ℕ × ℕ)) :
     (hgFlatPairs ps).length = ps.length + ps.length := by
   induction ps with
   | nil => simp [hgFlatPairs]
-  | cons p rest ih => simp [hgFlatPairs, List.flatMap_cons] at ih ⊢; omega
+  | cons p rest ih => simp [hgFlatPairs, List.flatMap_cons] at ih ⊢; wr_omega
 
 /-- Writing two words at places `2m` and `2m + 1` of a buffer whose first `2m` words are the flat
 pairs `ps` (with `ps.length = m`) gives the flat pairs `ps ++ [(a, c)]`. -/
@@ -152,18 +152,18 @@ lemma take_set_set_flat {b : List ℕ} {ps : List (ℕ × ℕ)} {a c : ℕ}
       hgFlatPairs (ps ++ [(a, c)]) := by
   rw [hgFlatPairs_concat]
   simp only [List.length_append, List.length_singleton]
-  rw [show ps.length + 1 + (ps.length + 1) = (ps.length + ps.length) + 1 + 1 by omega,
+  rw [show ps.length + 1 + (ps.length + 1) = (ps.length + ps.length) + 1 + 1 by wr_omega,
     List.take_add_one, List.take_add_one]
-  set b' := (b.set (ps.length + ps.length) a).set (ps.length + ps.length + 1) c
+  wr_set b' := (b.set (ps.length + ps.length) a).set (ps.length + ps.length + 1) c
   have h1 : b'.take (ps.length + ps.length) = b.take (ps.length + ps.length) := by
     simp only [b']
-    rw [List.take_set_of_le (by omega), List.take_set_of_le (le_refl _)]
+    rw [List.take_set_of_le (by wr_omega), List.take_set_of_le (le_refl _)]
   have h2 : b'[ps.length + ps.length]? = some a := by
     simp only [b']
-    rw [List.getElem?_set_ne (by omega), List.getElem?_set_self (by omega)]
+    rw [List.getElem?_set_ne (by wr_omega), List.getElem?_set_self (by wr_omega)]
   have h3 : b'[ps.length + ps.length + 1]? = some c := by
     simp only [b']
-    rw [List.getElem?_set_self (by simp; omega)]
+    rw [List.getElem?_set_self (by simp; wr_omega)]
   rw [h1, hpref, h2, h3]
   simp
 
@@ -198,24 +198,24 @@ theorem lsEmitRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hs_b := hinv.sll.bounds s List.mem_cons_self
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := hvlt0 s hs_in0
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vM : S.incV.getD s 0 < vMark.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vM : S.incV.getD s 0 < vMark.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have hvM_g : vMark[S.incV.getD s 0]'hlt_vM = vMark.getD (S.incV.getD s 0) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       have heiN_g : S.eiNext[s]'hlt_eiN = S.eiNext.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hinv.sll.tail
-      set curEs := prevEs ++ done.map fun s => (iu, lsSlotIdx S.incV vMark s)
+      wr_set curEs := prevEs ++ done.map fun s => (iu, lsSlotIdx S.incV vMark s)
       have hlen_curEs : curEs.length = prevEs.length + done.length := by
         simp [curEs]
       have hlen0 : rem0.length = done.length + rest.length + 1 := by
-        rw [hinv.split]; simp; omega
+        rw [hinv.split]; simp; wr_omega
       have hlb := hinv.lenB
       sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
       sep_step; rw [hiV_g] at hv; subst hv
       sep_step; sep_step; sep_step; sep_step
-      set b' := (b.set (curEs.length + curEs.length) iu).set
+      wr_set b' := (b.set (curEs.length + curEs.length) iu).set
         (curEs.length + curEs.length + 1) (vMark.getD (S.incV.getD s 0) 0 - 1)
       have hstep_ep : prevEs ++ (done ++ [s]).map (fun s => (iu, lsSlotIdx S.incV vMark s)) =
           curEs ++ [(iu, vMark.getD (S.incV.getD s 0) 0 - 1)] := by
@@ -227,13 +227,13 @@ theorem lsEmitRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       · rw [heiN_g, htail.head_eq]; cases rest <;> rfl
       · refine ⟨by rw [hinv.split]; simp, htail.head_eq ▸ htail, by simp [b', hlb], ?_⟩
         rw [hstep_ep]
-        exact take_set_set_flat hinv.pref (by omega)
+        exact take_set_set_flat hinv.pref (by wr_omega)
   · have hnil : rem = [] := by
       cases rem with
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = rem0 := by simpa using hinv.split.symm
     subst hdone
@@ -318,7 +318,7 @@ lemma length_clqRows_le (f : ℕ → ℕ) (done rem : List ℕ) :
   have h := congrArg List.length (clqPairs_append f done rem)
   rw [List.length_append] at h
   have := length_clqPairs_le f (done ++ rem)
-  unfold lsSq; omega
+  unfold lsSq; wr_omega
 
 private structure EmitCliqueInv (S : HGState) (vMark : List ℕ) (e : ℕ) (prevEs : List (ℕ × ℕ))
     (bufLen : ℕ) (done rem : List ℕ) (b : List ℕ) : Prop where
@@ -344,7 +344,7 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 :=
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 :=
     (List.getD_eq_getElem _ _ _).symm
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark })
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
@@ -354,7 +354,7 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP).symm
   sep_apply (hgOps_assn_unfold L { S with vMark := vMark }).symm
-  set g := lsSlotIdx S.incV vMark
+  wr_set g := lsSlotIdx S.incV vMark
   -- Registers: [descP, e, esPtr, mCur, vMarkP, eIncHeadP, incVP, eiNextP, c, u, iu, c2]
   sep_while (fun (q : List ℕ × List ℕ × List ℕ × ℕ × ℕ × ℕ) =>
     let curEs := prevEs ++ clqRows g q.1 q.2.1
@@ -374,19 +374,21 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
       have hs_b := hsll0.bounds s hs_in0
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := (hprops0 s hs_in0).2
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vM : S.incV.getD s 0 < vMark.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vM : S.incV.getD s 0 < vMark.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have hvM_g : vMark[S.incV.getD s 0]'hlt_vM = vMark.getD (S.incV.getD s 0) 0 :=
         (List.getD_eq_getElem _ _ _).symm
       have heiN_g : S.eiNext[s]'hlt_eiN = S.eiNext.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hinv.sll.tail
       have hvmw : vMark.getD (S.incV.getD s 0) 0 < 2 ^ w := hvMW _ hv_lt
+      -- the slot index fits in a word
+      have hgsW : g s < 2 ^ w := by dsimp only [g, lsSlotIdx]; wr_omega
       have hrest_lt : ∀ x ∈ rest, S.incV.getD x 0 < S.capV := fun x hx =>
         (hprops0 x (by rw [hinv.split]; simp [hx])).2
       have hlen_split : (S.eSlots e).length = done.length + rest.length + 1 := by
-        rw [hinv.split]; simp; omega
+        rw [hinv.split]; simp; wr_omega
       have hrows_le := length_clqRows_le g (done ++ [s]) rest
       have hrows_eq := clqRows_concat g done rest s
       have hrows_len := congrArg List.length hrows_eq
@@ -404,7 +406,7 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
       sep_apply (hgOps_assn_unfold L { S with vMark := vMark }).symm
       have hcapR : (prevEs ++ clqRows g done (s :: rest)).length + rest.length ≤
           prevEs.length + lsSq (S.toHGraph.inc e).card := by
-        rw [← hcard0]; simp only [List.length_append]; omega
+        rw [← hcard0]; simp only [List.length_append]; wr_omega
       sep_step from (L, S, vMark, rest, g s, prevEs ++ clqRows g done (s :: rest), b) with hm hbl hbp
       all_goals try (exact htail.head_eq ▸ htail)
       all_goals try (exact hinv.pref)
@@ -418,7 +420,7 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots e := by simpa using hinv.split.symm
     subst hdone
@@ -431,6 +433,6 @@ theorem lsEmitClique_meets {w : ℕ} {p : Program} {f rowP : ℕ}
     | (simp [clqRows]; done)
     | rw [hsll0.head_eq]
     | exact ⟨rfl, hsll0.head_eq ▸ hsll0, rfl, by simpa [clqRows] using hpref⟩
-    | (simp only [lsEmitCliqueCost, ← hcard0]; omega)
+    | (simp only [lsEmitCliqueCost, ← hcard0]; wr_omega)
 
 end MinorDecomp

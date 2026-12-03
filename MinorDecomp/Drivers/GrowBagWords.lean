@@ -58,10 +58,10 @@ theorem restoreGrowBagBody_meets {w : ℕ} {p : Program} {f recordP : ℕ}
     have hlen : (encList xs).length = xs.length + 1 := rfl
     have hfit : b + 1 + xs.length < 2 ^ w := by
       rw [heb, List.length_append, hlen] at hb
-      omega
+      wr_omega
     have hrest : b + 1 + xs.length + (rest.flatMap encList).length < 2 ^ w := by
       rw [heb, List.length_append, hlen] at hb
-      omega
+      wr_omega
     have hxs := hverts xs (List.mem_cons_self)
     have hVr : ∀ ys ∈ rest, ∀ y ∈ ys, y < labels.length :=
       fun ys hys => hverts ys (List.mem_cons_of_mem xs hys)
@@ -69,13 +69,13 @@ theorem restoreGrowBagBody_meets {w : ℕ} {p : Program} {f recordP : ℕ}
     have hne : (xs :: rest).length ≠ 0 := by simp
     rw [heb]
     sep_apply Assn.list_append b (encList xs) (rest.flatMap encList)
-    have hoff : b + (encList xs).length = b + 1 + xs.length := by rw [hlen]; omega
+    have hoff : b + (encList xs).length = b + 1 + xs.length := by rw [hlen]; wr_omega
     rw [hoff]
     sep_step
     sep_step from (labels, xs, xs.length, 1)
     rw [hnext]
     sep_step from (labels, rest)
-    have hf : finish < 2 ^ w := by omega
+    have hf : finish < 2 ^ w := by wr_omega
     let g := fun x => labels.getD x 0
     have hl : b + ((encList (xs.map g)).length) = b + 1 + xs.length := by
       simp [encList, Nat.add_comm, Nat.add_left_comm]
@@ -89,7 +89,7 @@ theorem restoreGrowBagBody_meets {w : ℕ} {p : Program} {f recordP : ℕ}
     sep_apply hmerge.symm
     have hfinal : finish = b + ((xs :: rest).flatMap encList).length := by
       rw [heb, List.length_append, hlen]
-      omega
+      wr_omega
     sep_run
 
 /-- Read the bag count, then restore the labels in each bag. -/
@@ -120,12 +120,12 @@ theorem restoreGrowBags_meets {w : ℕ} {p : Program} {f bodyP : ℕ}
   sep_enter ⟨labels, bags⟩ with hw ha hb hverts
   have henc : (encLists bags).length = 1 + (bags.flatMap encList).length := by
     simp [encLists, Nat.add_comm]
-  have hf : b + 1 + (bags.flatMap encList).length < 2 ^ w := by omega
+  have hf : b + 1 + (bags.flatMap encList).length < 2 ^ w := by wr_omega
   sep_apply (Assn.list_cons b bags.length (bags.flatMap encList))
   sep_step
   sep_step from (labels, bags)
-  have hret : finish = b + (encLists bags).length := by omega
-  have hretFit : finish < 2 ^ w := by omega
+  have hret : finish = b + (encLists bags).length := by wr_omega
+  have hretFit : finish < 2 ^ w := by wr_omega
   let next := bags.map (List.map fun x => labels.getD x 0)
   have hmerge : Assn.list b (encLists next) =
       (b ↦ bags.length) * Assn.list (b + 1) (next.flatMap encList) := by

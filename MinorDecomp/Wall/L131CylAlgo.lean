@@ -128,33 +128,33 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
     Meets w p f (l131CylSpec w) := by
   sep_enter x with hpS hpR hpC hpP hbuf
   obtain ⟨T, hPin⟩ := l131Pinned_exists x.hR x.hCyl
-  set M' := l131PinMap x.R
-  set nC := x.R.cells.length
-  set m := x.S.graph.m
-  set sLen := x.S.encode.length
-  set rLen := x.R.encode.length
-  set encC := (encodeCycles (List.ofFn x.C)).length
-  set encP := (Transaction.encode ⟨List.ofFn x.P⟩).length
-  set inLen := l131CylLen x
-  set lMax := l131CylLmax x.σ inLen
-  set tabSp := l131CylTablesSpace x.R x.S
-  set mLen := x.σ * m
-  set maskSp := l131CylMasksSpace x.σ encC M'.F
-  set tot := l131CylSpace x
-  set masksT : Fin x.σ → List ℕ := fun i =>
+  wr_set M' := l131PinMap x.R
+  wr_set nC := x.R.cells.length
+  wr_set m := x.S.graph.m
+  wr_set sLen := x.S.encode.length
+  wr_set rLen := x.R.encode.length
+  wr_set encC := (encodeCycles (List.ofFn x.C)).length
+  wr_set encP := (Transaction.encode ⟨List.ofFn x.P⟩).length
+  wr_set inLen := l131CylLen x
+  wr_set lMax := l131CylLmax x.σ inLen
+  wr_set tabSp := l131CylTablesSpace x.R x.S
+  wr_set mLen := x.σ * m
+  wr_set maskSp := l131CylMasksSpace x.σ encC M'.F
+  wr_set tot := l131CylSpace x
+  wr_set masksT : Fin x.σ → List ℕ := fun i =>
     T.innerMask (fun _ => false)
       (T.fullTrace x.hR ((x.hN T).grounded i) ((x.hN T).avoids_center i))
   have hmT : ∀ i : Fin x.σ, (masksT i).length = m := fun i => by
     simp [masksT, TracedMap.innerMask, m]
   have hS_len : sLen = 3 + 2 * m + x.S.sites.length := society_encode_length x.S
-  have hS_m : x.S.encode[1]'(by omega) = m := society_encode_getElem_one x.S
-  have hS_sites : x.S.encode[2 + 2 * m]'(by omega) = x.S.sites.length :=
+  have hS_m : x.S.encode[1]'(by wr_omega) = m := society_encode_getElem_one x.S
+  have hS_sites : x.S.encode[2 + 2 * m]'(by wr_omega) = x.S.sites.length :=
     (society_encode_slices x.S).2.1
-  have hR_pos : 0 < rLen := by have := rendition_encode_length x.R; omega
-  have hCtr_get' : x.R.encode[rLen - 1]'(by omega) = x.R.center := by
+  have hR_pos : 0 < rLen := by have := rendition_encode_length x.R; wr_omega
+  have hCtr_get' : x.R.encode[rLen - 1]'(by wr_omega) = x.R.center := by
     obtain ⟨hR_len_eq, _, _, _, _, hCtr_get⟩ := rendition_encode_map_getElem x.R
     have hCtr_idx : rLen - 1 = 1 + 4 * x.R.map.F + 2 + (x.R.cells.flatMap Cell.encode).length := by
-      dsimp only [rLen]; omega
+      dsimp only [rLen]; wr_omega
     simp only [hCtr_idx]; exact hCtr_get
   have hSp_le : lMax + tabSp + mLen + maskSp ≤ tot := l131Cyl_space_le x
   have htot_ge : 200 ≤ tot := by
@@ -162,34 +162,34 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
     have h1 : 1 ≤ (x.σ + 1) * (l131CylLen x + 1) := Nat.mul_pos (Nat.succ_pos _) (Nat.succ_pos _)
     have h2 : 200 * (x.σ + 1) * (l131CylLen x + 1) = 200 * ((x.σ + 1) * (l131CylLen x + 1)) :=
       Nat.mul_assoc ..
-    omega
-  have hw200 : 200 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+    wr_omega
+  have hw200 : 200 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have h_inLen_w : inLen + 1 < 2 ^ w := by
     have h1 : inLen + 1 ≤ (x.σ + 1) * (inLen + 1) := Nat.le_mul_of_pos_left _ (Nat.succ_pos _)
     have h200 : 200 * (x.σ + 1) * (inLen + 1) = 200 * ((x.σ + 1) * (inLen + 1)) := Nat.mul_assoc ..
     have htot_eq : tot = 200 * (x.σ + 1) * (inLen + 1) := rfl
-    omega
+    wr_omega
   have h_sig_w : 20 * (x.σ + 1) < 2 ^ w := by
     have h1 : x.σ + 1 ≤ (x.σ + 1) * (inLen + 1) := Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
     have h200 : 200 * (x.σ + 1) * (inLen + 1) = 200 * ((x.σ + 1) * (inLen + 1)) := Nat.mul_assoc ..
     have htot_eq : tot = 200 * (x.σ + 1) * (inLen + 1) := rfl
-    omega
+    wr_omega
   have h_lMax_w : 20 * (x.σ + 1) * (inLen + 1) < 2 ^ w := by
-    change lMax < 2 ^ w; omega
+    change lMax < 2 ^ w; wr_omega
   have h_tabSp_w : 100 * (rLen + sLen + 1) < 2 ^ w := by
-    change tabSp < 2 ^ w; omega
+    change tabSp < 2 ^ w; wr_omega
   have h_mLen_w : x.σ * m < 2 ^ w := by
-    change mLen < 2 ^ w; omega
+    change mLen < 2 ^ w; wr_omega
   -- Split `Assn.free hp (tot + x.rem)` into output, tables, masks, and masks-scratch regions
-  set remScr := tot - (lMax + tabSp + mLen + maskSp) + x.rem
+  wr_set remScr := tot - (lMax + tabSp + mLen + maskSp) + x.rem
   sep_apply l131Cyl_buf_split hp lMax tabSp mLen maskSp tot x.rem hSp_le
   -- 1. Compute layout lengths from inputs
   sep_step; subst m_1; rw [hS_m]
   sep_step; subst gLen
   sep_step; subst sSites; rw [hS_sites]
   sep_step; subst sLen_1
-  have hsLen_eq : 2 + 2 * m + 1 + x.S.sites.length = sLen := by omega
+  have hsLen_eq : 2 + 2 * m + 1 + x.S.sites.length = sLen := by wr_omega
   rw [hsLen_eq]
   sep_step from x.R
   subst rLen_1
@@ -222,22 +222,22 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
   sep_step; subst mLen_1
   have hmLen_eq : x.σ * m = mLen := rfl
   rw [hmLen_eq]
-  set pTab := hp + lMax
-  set pMask := pTab + tabSp
-  set pScr := pMask + mLen
+  wr_set pTab := hp + lMax
+  wr_set pMask := pTab + tabSp
+  wr_set pScr := pMask + mLen
   sep_step
   sep_step; (try subst pMask_1)
   sep_step; (try subst pScr_1)
   clear hS_len hS_m hS_sites hCtr_get'
     hsLen_eq hEncC hEncP hEncC_len hEncP_len hinLen_eq hlMax_eq htabSp_eq hmLen_eq
   -- 2. Call `l131CylTables(pR, pS, pTab)`
-  have hpTab_tab_w : pTab + tabSp + 0 < 2 ^ w := by omega
+  have hpTab_tab_w : pTab + tabSp + 0 < 2 ^ w := by wr_omega
   sep_step from (⟨x.S, x.R, x.hR, x.hCyl, x.pR, x.pS, pTab, 0⟩ : L131CylTablesInput) with hptFits hpTab12 hF'_le
   subst fFin
   -- Drop `Assn.free (pTab + tabSp) 0` (empty list)
   sep_apply (show Assn.free (pTab + tabSp) 0 = (1 : Assn) by simp [Assn.free])
   -- 3. Call `l131CylMasks(pTab, pC, σ, m, ctr, pMask, pScr)`
-  set pt := l131CylTabPtrs x.R x.S pTab
+  wr_set pt := l131CylTabPtrs x.R x.S pTab
   have hfold_mask :
       Assn.list x.pS x.S.encode * Assn.list x.pR x.R.encode *
       Assn.list x.pP (Transaction.encode ⟨List.ofFn x.P⟩) *
@@ -255,8 +255,8 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
   have hpBase : pt.pBase + nC < 2 ^ w := hptFits.2.2.2.2.2.2.2.2.1
   have hpEC : pt.pEC + m < 2 ^ w := hptFits.2.2.2.2.2.2.2.2.2.1
   have hpIsN : pt.pIsN + x.S.graph.n < 2 ^ w := hptFits.2.2.2.2.2.2.2.2.2.2
-  have hpMask_out_w : pMask + x.σ * m < 2 ^ w := by change pMask + mLen < 2 ^ w; omega
-  have hpScr_buf_w : pScr + maskSp + remScr < 2 ^ w := by dsimp only [pScr, pMask, pTab, remScr]; omega
+  have hpMask_out_w : pMask + x.σ * m < 2 ^ w := by change pMask + mLen < 2 ^ w; wr_omega
+  have hpScr_buf_w : pScr + maskSp + remScr < 2 ^ w := by dsimp only [pScr, pMask, pTab, remScr]; wr_omega
   sep_step from (⟨x.S, x.R, x.hR, x.hCyl, x.σ, x.C,
       fun i => (x.hN T).grounded i, fun i => (x.hN T).avoids_center i,
       pTab, pt.pT0, pt.pT1, pt.pT2, pt.pLab, pt.pLabC, pt.pPO, pt.pPD, pt.pFace, pt.pBase,
@@ -271,8 +271,8 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.list pMask (List.flatten (List.ofFn fun i => l131MaskRow x.R m (side i))) =
       Assn.list pMask (List.flatten (List.ofFn masksT)) by rw [hmask_eq])
   -- Split `Assn.free hp lMax` into `Assn.free hp (L + (lMax - L))`
-  set out := encParts (l131CylPartsForm x.S x.R x.σ x.C x.P masksT)
-  set L := out.length
+  wr_set out := encParts (l131CylPartsForm x.S x.R x.σ x.C x.P masksT)
+  wr_set L := out.length
   have hL_le : L ≤ lMax := l131Cyl_outLen_le_Lmax x masksT hmT
   have hout_eq : out = encodeCylinder T x.hR (fun _ => false) (x.hN T) x.P :=
     l131CylPartsForm_encParts_eq_encodeCylinder x.hR x.hCyl hPin (x.hN T) x.P
@@ -287,22 +287,22 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
   sep_apply hfold_emit
   -- 4. Call `l131CylEmit(pTab, pS, pR, pC, pP, pMask, σ, hp)`
   have hpMask_w : pMask + (List.flatten (List.ofFn masksT)).length < 2 ^ w := by
-    rw [flatten_ofFn_masks_length masksT hmT]; omega
-  have hhpL_w : hp + L + (lMax - L) < 2 ^ w := by omega
+    rw [flatten_ofFn_masks_length masksT hmT]; wr_omega
+  have hhpL_w : hp + L + (lMax - L) < 2 ^ w := by wr_omega
   sep_step from (⟨x.S, x.R, x.hR, x.hCyl, x.σ, x.C, x.P, masksT,
       pTab, x.pS, x.pR, x.pC, x.pP, pMask, hp, lMax - L⟩ : L131CylEmitInput)
   (try subst ret)
   sep_apply hfold_emit.symm
   have hout_len : out.length = L := rfl
   -- 5. Reclaim tables + masks into `Assn.block pTab (tabSp + mLen)` and zero with `l131ZeroBlock`
-  have hz_w : pTab + (tabSp + mLen) < 2 ^ w := by omega
+  have hz_w : pTab + (tabSp + mLen) < 2 ^ w := by wr_omega
   sep_apply l131Cyl_reclaim_tab_masks x.hR x.hCyl pTab masksT hmT
   sep_step
   sep_step from (tabSp + mLen)
   -- 6. Merge all free regions after `hp + L` into `Assn.free (hp + L) x.rem * gc`
   sep_apply l131Cyl_post_free_reclaim hp L lMax tabSp mLen maskSp tot x.rem hL_le hSp_le
   -- 7. Return `hp + L` and close `l131CylSpec.post`
-  have hout_le : out.length ≤ tot := by rw [hout_len]; exact le_trans hL_le (by omega)
+  have hout_le : out.length ≤ tot := by rw [hout_len]; exact le_trans hL_le (by wr_omega)
   have hex_T : ∃ T' : TracedMap x.S x.R, out = encodeCylinder T' x.hR (fun _ => false) (x.hN T') x.P :=
     ⟨T, hout_eq⟩
   sep_step
@@ -325,7 +325,7 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
     rw [hxsC_len, hxsP_len, hemit_len]
     dsimp only [nC, M', m, encC, tabSp, mLen] at hcost ⊢
     refine le_trans ?_ hcost
-    linarith only []
+    wr_linarith only []
   have hcz :
       ((l131RendLenCost nC + l131PairEncLenCost xsC.length + l131PairEncLenCost xsP.length +
         l131CylTablesCost x.R x.S + l131CylMasksCost x.σ M'.F m encC +
@@ -335,6 +335,6 @@ public theorem l131Cyl_meets {w : ℕ} {p : Program}
         l131ZeroBlockCost (tabSp + mLen) + 400 : ℕ) : ℤ) ≤
       ((l131CylCost x : ℕ) : ℤ) := Nat.cast_le.mpr hcost'
   push_cast at hcz
-  linarith only [hcz]
+  wr_linarith only [hcz]
 
 end MinorDecomp.Wall

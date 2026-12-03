@@ -34,16 +34,16 @@ variable {mP g : ℕ} {radX₀ radY₀ : Fin 2 → Fin mP → Path} {radG : Fin 
 theorem letterHandleAll_X (φ : Fin 2) (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[φ.1 * mP + i.1]'(by
       rw [letterHandleAll_length]; have := φ.2; have := i.2
-      have : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by omega)
-      omega) = radX₀ φ i := by
+      have : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+      wr_omega) = radX₀ φ i := by
   have hi := i.2
   fin_cases φ
   · simp only [letterHandleAll, Fin.zero_eta, Fin.isValue, zero_mul, zero_add]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-      List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp)]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp)]
     simp
   · simp only [letterHandleAll, Fin.mk_one, Fin.isValue, one_mul]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
       List.getElem_append_left (by simp), List.getElem_append_right (by simp)]
     simp
 
@@ -52,35 +52,35 @@ theorem letterHandleAll_X (φ : Fin 2) (i : Fin mP) :
 theorem letterHandleAll_Y (φ : Fin 2) (i : Fin mP) :
     (letterHandleAll radX₀ radY₀ radG)[(2 + φ.1) * mP + (mP - 1 - i.1)]'(by
       rw [letterHandleAll_length]; have := φ.2; have := i.2
-      have : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by omega)
-      omega) = radY₀ φ i := by
+      have : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+      wr_omega) = radY₀ φ i := by
   have hi := i.2
   fin_cases φ
   · simp only [letterHandleAll, Fin.zero_eta, Fin.isValue, add_zero]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-      List.getElem_append_right (by simp; omega)]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_right (by simp; wr_omega)]
     simp only [List.length_append, List.length_ofFn, List.getElem_reverse, List.getElem_ofFn]
     congr 1
     ext
     simp only
-    omega
+    wr_omega
   · simp only [letterHandleAll, Fin.mk_one, Fin.isValue]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
     simp only [List.length_append, List.length_ofFn, List.length_reverse, List.getElem_reverse,
       List.getElem_ofFn]
     congr 1
     ext
     simp only
-    omega
+    wr_omega
 
 /-- The gap radial path `j` is radial `4 mP + j` of `letterHandleAll`. -/
 theorem letterHandleAll_G (j : Fin g) :
     (letterHandleAll radX₀ radY₀ radG)[4 * mP + j.1]'(by
-      rw [letterHandleAll_length]; omega) = radG j := by
-  rw [List.getElem_append_right (by simp; omega)]
+      rw [letterHandleAll_length]; wr_omega) = radG j := by
+  rw [List.getElem_append_right (by simp; wr_omega)]
   simp only [List.length_append, List.length_ofFn, List.length_reverse, List.getElem_ofFn]
   congr 1
-  exact Fin.ext (by simp; omega)
+  exact Fin.ext (by simp; wr_omega)
 
 end AllRad
 
@@ -214,7 +214,7 @@ theorem Lg_pos {t : ℕ} (ht : t < 4 * mP + g) {v : ℕ}
   have hidx : su.Lg.idxOf v = q := by
     rw [← hqv]
     exact List.Nodup.idxOf_getElem su.Lg_nodup q hq
-  omega
+  wr_omega
 
 /-- Contacts of earlier radial paths come earlier on `C_g`. -/
 theorem Lg_lt {t t' : ℕ} (ht : t < 4 * mP + g) (ht' : t' < 4 * mP + g) (htt : t < t') {v v' : ℕ}
@@ -228,7 +228,7 @@ theorem Lg_lt {t t' : ℕ} (ht : t < 4 * mP + g) (ht' : t' < 4 * mP + g) (htt : 
   have h1 := su.Lg_pos ht hv hC
   have h2 := su.Lg_pos ht' hv' hC'
   have h3 := su.ext.hhi_g ⟨t, ht⟩ ⟨t', ht'⟩ (Fin.mk_lt_mk.mpr htt)
-  omega
+  wr_omega
 
 /-! ## The labels of the hole and of the caps -/
 
@@ -297,10 +297,10 @@ theorem cap_labs (φ : Fin 2) :
 
 /-! ## The points on the boundaries -/
 
-theorem x1_eq (φ : Fin 2) : su.ext.rc.emb.vEmb (su.prep.rect φ).x1 = su.cX φ ⟨1, by omega⟩ := by
+theorem x1_eq (φ : Fin 2) : su.ext.rc.emb.vEmb (su.prep.rect φ).x1 = su.cX φ ⟨1, by wr_omega⟩ := by
   rw [cX_rail, (su.prep.rect φ).hx1]
 
-theorem y1_eq (φ : Fin 2) : su.ext.rc.emb.vEmb (su.prep.rect φ).y1 = su.cY φ ⟨1, by omega⟩ := by
+theorem y1_eq (φ : Fin 2) : su.ext.rc.emb.vEmb (su.prep.rect φ).y1 = su.cY φ ⟨1, by wr_omega⟩ := by
   rw [cY_rail, (su.prep.rect φ).hy1]
 
 /-- A point of `Ω_g` on the `X` radial path of an inner path, up to its restriction point, lies
@@ -385,14 +385,14 @@ theorem Ωc_X0_lt_Y {φ : Fin 2} {a v : ℕ} (ha : a ∈ su.Xb 0) (hv : v ∈ su
     su.Ωc.idxOf a < su.Ωc.idxOf v := by
   rw [su.Ωc_idx_X ha, su.Ωc_idx_Y hv]
   have h1 := List.idxOf_lt_length_iff.mpr ha
-  fin_cases φ <;> simp [offX, offY] <;> omega
+  fin_cases φ <;> simp [offX, offY] <;> wr_omega
 
 /-- Members of a boundary `X` come before members of `Yb 0` in `Ωc`. -/
 theorem Ωc_X_lt_Y0 {φ : Fin 2} {v d : ℕ} (hv : v ∈ su.Xb φ) (hd : d ∈ su.Yb 0) :
     su.Ωc.idxOf v < su.Ωc.idxOf d := by
   rw [su.Ωc_idx_X hv, su.Ωc_idx_Y hd]
   have h1 := List.idxOf_lt_length_iff.mpr hv
-  fin_cases φ <;> simp [offX, offY] at h1 ⊢ <;> omega
+  fin_cases φ <;> simp [offX, offY] at h1 ⊢ <;> wr_omega
 
 theorem mem_Xb_of_inX {φ : Fin 2} {v : ℕ}
     (hv : v ∈ (su.prep.rect φ).inX.map su.ext.rc.emb.vEmb) : v ∈ su.Xb φ := by
@@ -419,32 +419,32 @@ theorem X_order {φ : Fin 2} {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k
   have hvX := su.mem_Xb_of_inX (su.mem_inX hk1 hk2' hv hvΩ)
   have hv'X := su.mem_Xb_of_inX (su.mem_inX hk'1 hk2 hv' hvΩ')
   -- The anchor: the `Y` restriction point of path `1` of `A`.
-  set d := su.cY 0 ⟨1, by omega⟩ with hd
+  wr_set d := su.cY 0 ⟨1, by wr_omega⟩ with hd
   have hdY : d ∈ su.Yb 0 := by rw [hd, ← y1_eq]; simp [Yb]
   have hvd : su.Ωc.idxOf v < su.Ωc.idxOf d := su.Ωc_X_lt_Y0 hvX hdY
   have hsel := su.ext.hsel_mono φ hkk
   have hsel' : (su.ext.sel φ k).1 < (su.ext.sel φ k').1 := hsel
-  have hd_mem : d ∈ (radY₀ 0 (su.ext.sel 0 ⟨1, by omega⟩)).verts := List.getElem_mem _
+  have hd_mem : d ∈ (radY₀ 0 (su.ext.sel 0 ⟨1, by wr_omega⟩)).verts := List.getElem_mem _
   have hdΩ : d ∈ su.ext.rc.Ω_g := su.cY_Ω _ _
   have hφ := φ.2
-  have hφm : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by omega)
+  have hφm : φ.1 * mP ≤ 1 * mP := Nat.mul_le_mul_right mP (by wr_omega)
   have hs1 := (su.ext.sel φ k').2
-  have hs0 := (su.ext.sel 0 ⟨1, by omega⟩).2
+  have hs0 := (su.ext.sel 0 ⟨1, by wr_omega⟩).2
   have h1 : su.Lg.idxOf v < su.Lg.idxOf v' :=
     su.Lg_lt (t := φ.1 * mP + (su.ext.sel φ k).1) (t' := φ.1 * mP + (su.ext.sel φ k').1)
-      (by omega) (by omega) (by omega)
+      (by wr_omega) (by wr_omega) (by wr_omega)
       (by rw [letterHandleAll_X]; exact su.pre_mem_X hv) (su.pre_C hvΩ)
       (by rw [letterHandleAll_X]; exact su.pre_mem_X hv') (su.pre_C hvΩ')
   have h2 : su.Lg.idxOf v' < su.Lg.idxOf d :=
     su.Lg_lt (t := φ.1 * mP + (su.ext.sel φ k').1)
-      (t' := (2 + (0 : Fin 2).1) * mP + (mP - 1 - (su.ext.sel 0 ⟨1, by omega⟩).1))
-      (by omega) (by simp; omega) (by simp; omega)
+      (t' := (2 + (0 : Fin 2).1) * mP + (mP - 1 - (su.ext.sel 0 ⟨1, by wr_omega⟩).1))
+      (by wr_omega) (by simp; wr_omega) (by simp; wr_omega)
       (by rw [letterHandleAll_X]; exact su.pre_mem_X hv')
       (su.pre_C hvΩ') (by rw [letterHandleAll_Y]; exact hd_mem) (su.pre_C hdΩ)
   have := letterBetween_of_cyclicSublist su.Lg_nodup su.Ωc_cyc (su.mem_Ωc.mpr hvΩ)
     (su.mem_Ωc.mpr hvΩ') (su.mem_Ωc.mpr hdΩ) h1 h2 hvd
   rw [su.Ωc_idx_X hvX, su.Ωc_idx_X hv'X] at this
-  omega
+  wr_omega
 
 /-- **The order along a boundary `Y`.** Points of `Ω_g` on the `Y` radial path of a later inner
 path, up to its restriction point, come before those of an earlier inner path: a boundary `Y` runs
@@ -460,34 +460,34 @@ theorem Y_order {φ : Fin 2} {k k' : Fin (8 * n)} (hk1 : 2 ≤ k.1) (hkk : k < k
   have hvY := su.mem_Yb_of_inY (su.mem_inY hk1 hk2' hv hvΩ)
   have hv'Y := su.mem_Yb_of_inY (su.mem_inY hk'1 hk2 hv' hvΩ')
   -- The anchor: the `X` restriction point of path `1` of `A`, first in `Ωc`.
-  set a := su.cX 0 ⟨1, by omega⟩ with ha
+  wr_set a := su.cX 0 ⟨1, by wr_omega⟩ with ha
   have haX : a ∈ su.Xb 0 := by rw [ha, ← x1_eq]; simp [Xb]
   have hsel := su.ext.hsel_mono φ hkk
   have hsel' : (su.ext.sel φ k).1 < (su.ext.sel φ k').1 := hsel
-  have ha_mem : a ∈ (radX₀ 0 (su.ext.sel 0 ⟨1, by omega⟩)).verts := List.getElem_mem _
+  have ha_mem : a ∈ (radX₀ 0 (su.ext.sel 0 ⟨1, by wr_omega⟩)).verts := List.getElem_mem _
   have haΩ : a ∈ su.ext.rc.Ω_g := su.cX_Ω _ _
   have hφ := φ.2
-  have hφm : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by omega)
-  have hφm' : 2 * mP ≤ (2 + φ.1) * mP := Nat.mul_le_mul_right mP (by omega)
+  have hφm : (2 + φ.1) * mP ≤ 3 * mP := Nat.mul_le_mul_right mP (by wr_omega)
+  have hφm' : 2 * mP ≤ (2 + φ.1) * mP := Nat.mul_le_mul_right mP (by wr_omega)
   have hs1 := (su.ext.sel φ k').2
   have hs0 := (su.ext.sel φ k).2
-  have hs2 := (su.ext.sel 0 ⟨1, by omega⟩).2
+  have hs2 := (su.ext.sel 0 ⟨1, by wr_omega⟩).2
   have h1 : su.Lg.idxOf a < su.Lg.idxOf v' :=
-    su.Lg_lt (t := (0 : Fin 2).1 * mP + (su.ext.sel 0 ⟨1, by omega⟩).1)
+    su.Lg_lt (t := (0 : Fin 2).1 * mP + (su.ext.sel 0 ⟨1, by wr_omega⟩).1)
       (t' := (2 + φ.1) * mP + (mP - 1 - (su.ext.sel φ k').1))
-      (by simp; omega) (by omega) (by simp; omega)
+      (by simp; wr_omega) (by wr_omega) (by simp; wr_omega)
       (by rw [letterHandleAll_X]; exact ha_mem) (su.pre_C haΩ)
       (by rw [letterHandleAll_Y]; exact su.pre_mem_Y hv') (su.pre_C hvΩ')
   have h2 : su.Lg.idxOf v' < su.Lg.idxOf v :=
     su.Lg_lt (t := (2 + φ.1) * mP + (mP - 1 - (su.ext.sel φ k').1))
       (t' := (2 + φ.1) * mP + (mP - 1 - (su.ext.sel φ k).1))
-      (by omega) (by omega) (by omega)
+      (by wr_omega) (by wr_omega) (by wr_omega)
       (by rw [letterHandleAll_Y]; exact su.pre_mem_Y hv') (su.pre_C hvΩ')
       (by rw [letterHandleAll_Y]; exact su.pre_mem_Y hv) (su.pre_C hvΩ)
   have := letterBetween_of_cyclicSublist su.Lg_nodup su.Ωc_cyc (su.mem_Ωc.mpr haΩ)
     (su.mem_Ωc.mpr hvΩ') (su.mem_Ωc.mpr hvΩ) h1 h2 (su.Ωc_X0_lt_Y haX hvY)
   rw [su.Ωc_idx_Y hv'Y, su.Ωc_idx_Y hvY] at this
-  omega
+  wr_omega
 
 end LetterHandleSetup
 

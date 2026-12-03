@@ -50,7 +50,7 @@ theorem connChipTestAll_meets {w : ℕ} {prog : Program} {f oneP testP : ℕ}
   unfold connChipTestAllCost
   sep_step
   · simp only [ite_eq_left hcond]
-    have hk : x.k = 1 := by have := hOk.hk; omega
+    have hk : x.k = 1 := by have := hOk.hk; wr_omega
     have hV := hOk.hV
     have hnd := hOk.hAn
     have hAE := hOk.hAE
@@ -65,7 +65,7 @@ theorem connChipTestAll_meets {w : ℕ} {prog : Program} {f oneP testP : ℕ}
         have hchip' : x.S.toHGraph.IsConnChip 1 1 x.A.toFinset := by
           simpa only [hcond, hk] using hchip
         have hanswer : answer = 1 := h_1.mpr hchip'
-        omega
+        wr_omega
       · refine Or.inr (Or.inl ⟨hone, ?_⟩)
         have hchip := h_1.mp hone
         simpa only [hcond, hk] using hchip
@@ -84,11 +84,11 @@ theorem connChipTestAllCost_le {x : ConnChipTestIn}
   split_ifs with h
   · rw [h]
     simp only [one_pow, Nat.mul_one]
-    omega
-  · have hs2 : 2 ≤ x.s := by omega
+    wr_omega
+  · have hs2 : 2 ≤ x.s := by wr_omega
     have hcost := connChipTestCost_le_paper hAE hrk hs2 hk hp
     have hunit : 1 ≤ (x.A.length + 1) * x.s ^ (14 * (x.k + x.r)) := by
       exact Nat.one_le_iff_ne_zero.mpr (by positivity)
-    nlinarith only [hcost, hunit]
+    wr_nlinarith only [hcost, hunit]
 
 end MinorDecomp

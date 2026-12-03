@@ -77,34 +77,34 @@ private lemma list_split_last_block_unb (p : ℕ) (l : List ℕ) (cap : ℕ)
       Assn.list p (l.take (l.length - 1)) *
         Assn.block (p + (l.length - 1)) (cap - (l.length - 1)) := by
   have hlen : (l.take (l.length - 1)).length = l.length - 1 := by simp
-  have hdecomp : l = l.take (l.length - 1) ++ [l[l.length - 1]'(by omega)] := by
+  have hdecomp : l = l.take (l.length - 1) ++ [l[l.length - 1]'(by wr_omega)] := by
     have := List.take_append_drop (l.length - 1) l
-    have hdrop : l.drop (l.length - 1) = [l[l.length - 1]'(by omega)] := by
+    have hdrop : l.drop (l.length - 1) = [l[l.length - 1]'(by wr_omega)] := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro i hi1 hi2
         simp only [List.length_singleton] at hi2
-        have hi0 : i = 0 := by omega
+        have hi0 : i = 0 := by wr_omega
         subst hi0
         simp [List.getElem_drop]
     rw [hdrop] at this; exact this.symm
   have hA : Assn.list p l =
-      Assn.list p (l.take (l.length - 1)) * Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by omega)] := by
+      Assn.list p (l.take (l.length - 1)) * Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by wr_omega)] := by
     conv_lhs => rw [hdecomp]
     rw [Assn.list_append, hlen]
   rw [hA]
-  have h1 : Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by omega)] ≤
+  have h1 : Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by wr_omega)] ≤
       Assn.block (p + (l.length - 1)) 1 := Assn.list_le_block rfl
   have h2 : Assn.block (p + (l.length - 1)) 1 * Assn.block (p + l.length) (cap - l.length) =
       Assn.block (p + (l.length - 1)) (cap - (l.length - 1)) := by
-    have haddr : p + l.length = p + (l.length - 1) + 1 := by omega
-    have hsz : 1 + (cap - l.length) = cap - (l.length - 1) := by omega
+    have haddr : p + l.length = p + (l.length - 1) + 1 := by wr_omega
+    have hsz : 1 + (cap - l.length) = cap - (l.length - 1) := by wr_omega
     rw [haddr, ← Assn.block_add, hsz]
   calc Assn.list p (l.take (l.length - 1)) *
-        Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by omega)] *
+        Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by wr_omega)] *
         Assn.block (p + l.length) (cap - l.length)
       = Assn.list p (l.take (l.length - 1)) *
-        (Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by omega)] *
+        (Assn.list (p + (l.length - 1)) [l[l.length - 1]'(by wr_omega)] *
          Assn.block (p + l.length) (cap - l.length)) := by ac_rfl
     _ ≤ Assn.list p (l.take (l.length - 1)) *
         (Assn.block (p + (l.length - 1)) 1 * Assn.block (p + l.length) (cap - l.length)) :=
@@ -122,8 +122,8 @@ private lemma hiLongestPathModel_len_le_unb (cap : ℕ) (leftList rightList heig
     · have ih := hiLongestPathModel_len_le_unb cap leftList rightList heightList fuel
         (hiPathStep cap leftList rightList heightList cur).1
       constructor
-      · simp only [List.length_cons]; omega
-      · cases (hiPathStep cap leftList rightList heightList cur).2 <;> simp only [List.length_cons] <;> omega
+      · simp only [List.length_cons]; wr_omega
+      · cases (hiPathStep cap leftList rightList heightList cur).2 <;> simp only [List.length_cons] <;> wr_omega
     · simp
 
 /-- Live-node specification for `hiGetUnbalStep` (`WramHeightDriver.lean`). -/
@@ -174,17 +174,17 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
     hr_live, hlive, hlp_len1_eq, houtW_cap, hside_cap, hpush_cap, hside_lt, hja_ws, hws⟩
   sep_apply (block_two_split_unb pRes)
   sep_words
-  set top := d.st.stN.length
-  set top1 := top - 1
-  set r0 := d.st.stN.getD top1 0
-  set j0 := d.st.stJ.getD top1 0
-  set H := d.heightList.getD r0 0
-  set lp := hiLongestPathModel d.cap d.leftList d.rightList d.heightList H r0
-  have h1_ws : 1 < 2 ^ ws := by omega
+  wr_set top := d.st.stN.length
+  wr_set top1 := top - 1
+  wr_set r0 := d.st.stN.getD top1 0
+  wr_set j0 := d.st.stJ.getD top1 0
+  wr_set H := d.heightList.getD r0 0
+  wr_set lp := hiLongestPathModel d.cap d.leftList d.rightList d.heightList H r0
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hH_pos : 1 ≤ H := (hlive r0 hr_live).2.2.2.2.2
-  have hpOutW_add_ws : pOutW + d.st.outW.length < 2 ^ ws := by omega
-  have hr_get : d.st.stN[top1]'(by omega) = r0 := (List.getD_eq_getElem d.st.stN 0 (by omega)).symm
-  have hj_get : d.st.stJ[top1]'(by omega) = j0 := (List.getD_eq_getElem d.st.stJ 0 (by omega)).symm
+  have hpOutW_add_ws : pOutW + d.st.outW.length < 2 ^ ws := by wr_omega
+  have hr_get : d.st.stN[top1]'(by wr_omega) = r0 := (List.getD_eq_getElem d.st.stN 0 (by wr_omega)).symm
+  have hj_get : d.st.stJ[top1]'(by wr_omega) = j0 := (List.getD_eq_getElem d.st.stJ 0 (by wr_omega)).symm
   have hlp_len1 : lp.1.length ≤ H := le_of_eq hlp_len1_eq
   have hlp_len2 : lp.2.length ≤ H := (hiLongestPathModel_len_le_unb d.cap d.leftList d.rightList d.heightList H r0).2
   have hstN1_len : (d.st.stN.take top1).length = top1 := by simp [top1, top]
@@ -195,12 +195,12 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
   have hr_eq : r = r0 := by rw [hr, hr_get]
   have hj_eq : j = j0 := by rw [hj, hj_get]
   rw [hr_eq, hj_eq]
-  have hremW : d.capW - d.st.outW.length = H + (d.capW - d.st.outW.length - H) := by omega
+  have hremW : d.capW - d.st.outW.length = H + (d.capW - d.st.outW.length - H) := by wr_omega
   sep_apply (show Assn.block (pOutW + d.st.outW.length) (d.capW - d.st.outW.length) =
     Assn.block (pOutW + d.st.outW.length) H *
     Assn.block (pOutW + d.st.outW.length + H) (d.capW - d.st.outW.length - H) by
     conv_lhs => rw [hremW, Assn.block_add])
-  have hremS : d.capSide = H + (d.capSide - H) := by omega
+  have hremS : d.capSide = H + (d.capSide - H) := by wr_omega
   sep_apply (show Assn.block pSide d.capSide =
     Assn.block pSide H * Assn.block (pSide + H) (d.capSide - H) by
     conv_lhs => rw [hremS, Assn.block_add])
@@ -213,28 +213,28 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
   have houtW_tail : Assn.block (pOutW + d.st.outW.length + lp.1.length) (H - lp.1.length) *
       Assn.block (pOutW + d.st.outW.length + H) (d.capW - d.st.outW.length - H) =
       Assn.block (pOutW + (d.st.outW ++ lp.1).length) (d.capW - (d.st.outW ++ lp.1).length) := by
-    have h1 : pOutW + d.st.outW.length + lp.1.length + (H - lp.1.length) = pOutW + d.st.outW.length + H := by omega
-    have h2 : pOutW + d.st.outW.length + lp.1.length = pOutW + (d.st.outW ++ lp.1).length := by simp; omega
-    have h3 : (H - lp.1.length) + (d.capW - d.st.outW.length - H) = d.capW - (d.st.outW ++ lp.1).length := by simp; omega
+    have h1 : pOutW + d.st.outW.length + lp.1.length + (H - lp.1.length) = pOutW + d.st.outW.length + H := by wr_omega
+    have h2 : pOutW + d.st.outW.length + lp.1.length = pOutW + (d.st.outW ++ lp.1).length := by simp; wr_omega
+    have h3 : (H - lp.1.length) + (d.capW - d.st.outW.length - H) = d.capW - (d.st.outW ++ lp.1).length := by simp; wr_omega
     rw [← h1, ← Assn.block_add, h2, h3]
   sep_apply houtW_tail
   sep_apply (list_split_last_block_unb pStN d.st.stN d.capSt htop_pos htop_cap)
-  sep_apply (list_split_last_block_unb pStJ d.st.stJ d.capSt (by omega) (by omega))
+  sep_apply (list_split_last_block_unb pStJ d.st.stJ d.capSt (by wr_omega) (by wr_omega))
   sep_apply (show Assn.list pStJ (d.st.stJ.take (d.st.stJ.length - 1)) =
-    Assn.list pStJ (d.st.stJ.take top1) by rw [show d.st.stJ.length - 1 = top1 by omega])
+    Assn.list pStJ (d.st.stJ.take top1) by rw [show d.st.stJ.length - 1 = top1 by wr_omega])
   sep_apply (show Assn.block (pStN + (d.st.stN.length - 1)) (d.capSt - (d.st.stN.length - 1)) =
     Assn.block (pStN + (d.st.stN.take top1).length) (d.capSt - (d.st.stN.take top1).length) by
     rw [hstN1_len])
   sep_apply (show Assn.block (pStJ + (d.st.stJ.length - 1)) (d.capSt - (d.st.stJ.length - 1)) =
     Assn.block (pStJ + (d.st.stJ.take top1).length) (d.capSt - (d.st.stJ.take top1).length) by
-    rw [hstJ1_len, show d.st.stJ.length - 1 = top1 by omega])
+    rw [hstJ1_len, show d.st.stJ.length - 1 = top1 by wr_omega])
   sep_step -- if j < a
   · have hja : j0 < d.a := by assumption
     have hja_ws' := hja_ws hja
-    have hHnext_get : d.seqHList[j0 + 1]'(by omega) = d.seqHList.getD (j0 + 1) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
-    have hNnext_get : d.seqNList[j0 + 1]'(by omega) = d.seqNList.getD (j0 + 1) 0 :=
-      (List.getD_eq_getElem _ 0 (by omega)).symm
+    have hHnext_get : d.seqHList[j0 + 1]'(by wr_omega) = d.seqHList.getD (j0 + 1) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+    have hNnext_get : d.seqNList[j0 + 1]'(by wr_omega) = d.seqNList.getD (j0 + 1) 0 :=
+      (List.getD_eq_getElem _ 0 (by wr_omega)).symm
     sep_step -- j1 := j + 1
     sep_step -- hNext := mem[pSeqH + j1]
     sep_step -- nNext := mem[pSeqN + j1]
@@ -253,7 +253,7 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
               Assn.block (pSide + H) (d.capSide - H) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl) le_rfl
         _ = Assn.block pSide H * Assn.block (pSide + H) (d.capSide - H) := by
-            rw [← Assn.block_add, show lp.2.length + (H - lp.2.length) = H by omega]
+            rw [← Assn.block_add, show lp.2.length + (H - lp.2.length) = H by wr_omega]
         _ = Assn.block pSide d.capSide := by rw [← Assn.block_add, ← hremS]
     sep_apply hside_back
     sep_step -- mem[pRes] := top2
@@ -276,7 +276,7 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
           (d.seqNList.getD (j0 + 1) 0)).length, wLen1] by
       congr 1; simp [htop2, List.length_append])
     sep_step -- return 0
-  · have hjna : ¬ j0 < d.a := by omega
+  · have hjna : ¬ j0 < d.a := by wr_omega
     have hside_back : Assn.list pSide lp.2 * Assn.block (pSide + lp.2.length) (H - lp.2.length) *
         Assn.block (pSide + H) (d.capSide - H) ≤ Assn.block pSide d.capSide := by
       calc Assn.list pSide lp.2 * Assn.block (pSide + lp.2.length) (H - lp.2.length) *
@@ -285,7 +285,7 @@ theorem dynImproveUnbalStep_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
               Assn.block (pSide + H) (d.capSide - H) :=
             Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl) le_rfl
         _ = Assn.block pSide H * Assn.block (pSide + H) (d.capSide - H) := by
-            rw [← Assn.block_add, show lp.2.length + (H - lp.2.length) = H by omega]
+            rw [← Assn.block_add, show lp.2.length + (H - lp.2.length) = H by wr_omega]
         _ = Assn.block pSide d.capSide := by rw [← Assn.block_add, ← hremS]
     sep_apply hside_back
     sep_step -- mem[pRes] := top1
@@ -338,7 +338,7 @@ lemma hiUnbalLoopModel_bounds {ws : ℕ} {Live : ℕ → Prop} {d : HiUnbalStepI
       dsimp only [HiUnbalStepLivePre] at hstep
       rcases hstep with ⟨htop_pos, hstJ_len, htop_cap, _, _, _, _, _, _, _, _, hlp1_eq, houtW_cap,
         _, hpush_cap, _, _, _⟩
-      set st' := hiUnbalStepModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
+      wr_set st' := hiUnbalStepModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
         d.seqHList d.seqNList st
       have hst'_outW : st'.outW.length = st.outW.length +
           d.heightList.getD (st.stN.getD (st.stN.length - 1) 0) 0 := by
@@ -355,8 +355,8 @@ lemma hiUnbalLoopModel_bounds {ws : ℕ} {Live : ℕ → Prop} {d : HiUnbalStepI
             d.heightList d.sizeList
             (d.seqHList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
             (d.seqNList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
-          omega
-        · simp only [List.length_take]; omega
+          wr_omega
+        · simp only [List.length_take]; wr_omega
       have hst'_stJ : st'.stJ.length ≤ d.capSt := by
         dsimp only [st', hiUnbalStepModel]
         split_ifs
@@ -368,10 +368,10 @@ lemma hiUnbalLoopModel_bounds {ws : ℕ} {Live : ℕ → Prop} {d : HiUnbalStepI
             d.heightList d.sizeList
             (d.seqHList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
             (d.seqNList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
-          omega
-        · simp only [List.length_take]; omega
-      obtain ⟨hgrow, hN', hJ', hW'⟩ := ih st' hrem hst'_stN hst'_stJ (by omega)
-      exact ⟨by omega, hN', hJ', hW'⟩
+          wr_omega
+        · simp only [List.length_take]; wr_omega
+      obtain ⟨hgrow, hN', hJ', hW'⟩ := ih st' hrem hst'_stN hst'_stJ (by wr_omega)
+      exact ⟨by wr_omega, hN', hJ', hW'⟩
     · simp only [hpos, ↓reduceIte]
       exact ⟨le_rfl, hN, hJ, hW⟩
 
@@ -425,7 +425,7 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
   sep_enter ⟨d, fuel⟩ with hpRes_ws hpOutW_ws hpre
   sep_apply (block_two_split_unb pRes)
   sep_words
-  set stF := hiUnbalLoopModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
+  wr_set stF := hiUnbalLoopModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
     d.seqHList d.seqNList fuel d.st
   sep_step -- top := top0
   sep_step -- wLen := wLen0
@@ -450,7 +450,7 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
     rcases hinv with ⟨hloopPre, hloopEq⟩
     cases rem with
     | zero =>
-      dsimp only [HiUnbalLoopLivePre] at hloopPre; omega
+      dsimp only [HiUnbalLoopLivePre] at hloopPre; wr_omega
     | succ rem' =>
       dsimp only [HiUnbalLoopLivePre] at hloopPre
       simp only [hcond, ↓reduceIte] at hloopPre
@@ -461,7 +461,7 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
         _, hpush_c, _, _, _⟩
       have hH_pos : 1 ≤ d.heightList.getD (st.stN.getD (st.stN.length - 1) 0) 0 :=
         (hlv _ hr_lv).2.2.2.2.2
-      set st' := hiUnbalStepModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
+      wr_set st' := hiUnbalStepModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
         d.seqHList d.seqNList st
       have hst'_outW_len : st'.outW.length = st.outW.length +
           d.heightList.getD (st.stN.getD (st.stN.length - 1) 0) 0 := by
@@ -480,8 +480,8 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
                 d.heightList d.sizeList
                 (d.seqHList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
                 (d.seqNList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
-              omega
-            · simp only [List.length_take]; omega)
+              wr_omega
+            · simp only [List.length_take]; wr_omega)
           (by
             dsimp only [st', hiUnbalStepModel]
             split_ifs
@@ -493,9 +493,9 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
                 d.heightList d.sizeList
                 (d.seqHList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
                 (d.seqNList.getD (st.stJ.getD (st.stN.length - 1) 0 + 1) 0)
-              omega
-            · simp only [List.length_take]; omega)
-          (by omega)
+              wr_omega
+            · simp only [List.length_take]; wr_omega)
+          (by wr_omega)
         have hloop' : hiUnbalLoopModel d.cap d.a d.leftList d.rightList d.heightList d.sizeList
             d.seqHList d.seqNList rem' st' = stF := by
           dsimp only [stF]; rw [← hloopEq]; simp only [hiUnbalLoopModel, hcond, ↓reduceIte]; rfl
@@ -511,7 +511,7 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
         rw [← hloopEq]; simp only [hiUnbalLoopModel, hcond, ↓reduceIte]; rfl
       refine le_trans ?_ (Assn.mul_le_mul_of_le
         (le_iSup _ (rem', st', newSLen, st'.stN.length, st'.outW.length, 0)) le_rfl)
-      set Hcur := d.heightList.getD (st.stN.getD (st.stN.length - 1) 0) 0
+      wr_set Hcur := d.heightList.getD (st.stN.getD (st.stN.length - 1) 0) 0
       have h1 : ($ (460 * ((stF.outW.length : ℤ) - (st.outW.length : ℤ)) + 12 - 4 -
             ((200 * Hcur + 200 : ℕ) : ℤ) - 27) : Assn) ≤
           ($ (460 * ((stF.outW.length : ℤ) - (st'.outW.length : ℤ)) + 12) : Assn) * Assn.gc := by
@@ -522,19 +522,19 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
               ((200 * Hcur + 200 : ℕ) : ℤ) - 27) -
              (460 * ((stF.outW.length : ℤ) - (st'.outW.length : ℤ)) + 12)) by ring]
         rw [Assn.credits_add]
-        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega))
+        exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega))
       calc _ ≤ ($ (460 * ((stF.outW.length : ℤ) - (st'.outW.length : ℤ)) + 12) * Assn.gc) * _ :=
               Assn.mul_le_mul_of_le h1 le_rfl
         _ = (⌜rem' < rem' + 1⌝ * (⌜argRegs
               [pLeft, pRight, pHeight, pSize, pSeqH, pSeqN, pStN, pStJ, d.st.stN.length,
                pOutW, d.st.outW.length, pSide, pSLenBox, pRes, d.cap, d.a,
-               top_1, [st'.stN.length, st'.outW.length][1], 0] =
+               top, [st'.stN.length, st'.outW.length][1], 0] =
               argRegs [pLeft, pRight, pHeight, pSize, pSeqH, pSeqN, pStN, pStJ, d.st.stN.length,
                pOutW, d.st.outW.length, pSide, pSLenBox, pRes, d.cap, d.a,
                st'.stN.length, st'.outW.length, 0] ∧
               DynImpLoopInv ws Live d fuel rem' st'⌝ *
               $ (460 * ((stF.outW.length : ℤ) - (st'.outW.length : ℤ)) + 12) * _)) * Assn.gc := by
-            simp only [htop_1, List.getElem_cons_zero, List.getElem_cons_succ, Nat.lt_succ_self,
+            simp only [htop, List.getElem_cons_zero, List.getElem_cons_succ, Nat.lt_succ_self,
               hinv', st', and_self, Assn.pure_true, one_mul]; ac_rfl
   · rw [DynImpLoopInv_def] at hinv
     rcases hinv with ⟨_, hloopEq⟩
@@ -543,7 +543,7 @@ theorem dynImproveUnbalLoop_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Progr
       rw [← hloopEq]
       cases rem with
       | zero => rfl
-      | succ rem' => simp only [hiUnbalLoopModel, show ¬ 0 < st.stN.length by omega, ↓reduceIte]
+      | succ rem' => simp only [hiUnbalLoopModel, show ¬ 0 < st.stN.length by wr_omega, ↓reduceIte]
     sep_apply (Assn.list_le_block (a := pRes) (l := [ra, rb]) (n := 2) rfl)
     rw [hstop]
     sep_step -- return wLen
@@ -572,9 +572,9 @@ lemma dynImproveCanonSeq_getD (c a i : ℕ) (hi : i ≤ a) :
     (dynImproveCanonSeqH c a).getD i 0 = seqH c a i ∧
     (dynImproveCanonSeqN c a).getD i 0 = seqN c a i := by
   constructor
-  · rw [List.getD_eq_getElem _ _ (by simp [dynImproveCanonSeqH]; omega)]
+  · rw [List.getD_eq_getElem _ _ (by simp [dynImproveCanonSeqH]; wr_omega)]
     simp [dynImproveCanonSeqH]
-  · rw [List.getD_eq_getElem _ _ (by simp [dynImproveCanonSeqN]; omega)]
+  · rw [List.getD_eq_getElem _ _ (by simp [dynImproveCanonSeqN]; wr_omega)]
     simp [dynImproveCanonSeqN]
 
 /-- `hiUnbalLoopModel` only reads `seqH[j + 1]` and `seqN[j + 1]` for `1 ≤ j < a`, so any two
@@ -596,10 +596,10 @@ lemma hiUnbalLoopModel_eq_of_seq_agree (cap a : ℕ)
     dsimp only [hiUnbalLoopModel]
     by_cases hpos : 0 < st.stN.length
     · simp only [hpos, ↓reduceIte]
-      set j := st.stJ.getD (st.stN.length - 1) 0
+      wr_set j := st.stJ.getD (st.stN.length - 1) 0
       have hj1 : 1 ≤ j := by
-        have hget : j = st.stJ[st.stN.length - 1]'(by omega) :=
-          List.getD_eq_getElem st.stJ 0 (by omega)
+        have hget : j = st.stJ[st.stN.length - 1]'(by wr_omega) :=
+          List.getD_eq_getElem st.stJ 0 (by wr_omega)
         rw [hget]; exact hJ1 _ (List.getElem_mem _)
       have hstep_eq : hiUnbalStepModel cap a leftList rightList heightList sizeList hs1 ns1 st =
           hiUnbalStepModel cap a leftList rightList heightList sizeList hs2 ns2 st := by
@@ -607,7 +607,7 @@ lemma hiUnbalLoopModel_eq_of_seq_agree (cap a : ℕ)
         by_cases hja : j < a
         · simp only [j] at hja
           simp only [hja, ↓reduceIte]
-          obtain ⟨hH, hN⟩ := hagree (j + 1) (by omega) (by omega)
+          obtain ⟨hH, hN⟩ := hagree (j + 1) (by wr_omega) (by wr_omega)
           simp only [j] at hH hN
           rw [hH, hN]
         · simp only [j] at hja
@@ -622,7 +622,7 @@ lemma hiUnbalLoopModel_eq_of_seq_agree (cap a : ℕ)
         · simp only [List.mem_append, List.mem_replicate] at hx
           rcases hx with hx | ⟨_, rfl⟩
           · exact hJ1 x (List.mem_of_mem_take hx)
-          · omega
+          · wr_omega
         · exact hJ1 x (List.mem_of_mem_take hx)
     · simp only [hpos, ↓reduceIte]
 
@@ -721,12 +721,12 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
       130 * heightSeqLen d.heightC d.shrinkT + 520 * d.canonState.outW.length + 450) := by
   sep_enter d with hc2 hN2 ha2 hcap1 hscr_le hcN_ws hseq_ws hpScr_ws hpOutW_ws hcap4_ws hloopAll
   sep_words
-  set a0 := heightSeqLen d.heightC d.shrinkT
-  set uWords := dynImproveUnbalScrWords d.heightC d.shrinkT d.cap
+  wr_set a0 := heightSeqLen d.heightC d.shrinkT
+  wr_set uWords := dynImproveUnbalScrWords d.heightC d.shrinkT d.cap
   have huWords_eq : uWords = 2 * (a0 + 1) + 3 * d.cap + 3 := rfl
-  have ha1_ws : a0 + 1 < 2 ^ ws := by omega
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h0_ws : 0 < 2 ^ ws := by omega
+  have ha1_ws : a0 + 1 < 2 ^ ws := by wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h0_ws : 0 < 2 ^ ws := by wr_omega
   have hscr_8 : Assn.block pScr d.scrWords =
       Assn.block pScr (a0 + 1) *
       Assn.block (pScr + (a0 + 1)) (a0 + 1) *
@@ -736,37 +736,37 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
       Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap) 1 *
       Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap + 1) 2 *
       Assn.block (pScr + uWords) (d.scrWords - uWords) := by
-    have hsp : d.scrWords = uWords + (d.scrWords - uWords) := by omega
+    have hsp : d.scrWords = uWords + (d.scrWords - uWords) := by wr_omega
     rw [show Assn.block pScr d.scrWords =
       Assn.block pScr uWords * Assn.block (pScr + uWords) (d.scrWords - uWords) by
       conv_lhs => rw [hsp, Assn.block_add]]
     congr 1
-    set s1 := a0 + 1
-    set p1 := pScr + s1
-    set p2 := p1 + s1
-    set p3 := p2 + d.cap
-    set p4 := p3 + d.cap
-    set p5 := p4 + d.cap
-    set p6 := p5 + 1
-    have hu : uWords = ((((((s1 + s1) + d.cap) + d.cap) + d.cap) + 1) + 2) := by omega
+    wr_set s1 := a0 + 1
+    wr_set p1 := pScr + s1
+    wr_set p2 := p1 + s1
+    wr_set p3 := p2 + d.cap
+    wr_set p4 := p3 + d.cap
+    wr_set p5 := p4 + d.cap
+    wr_set p6 := p5 + 1
+    have hu : uWords = ((((((s1 + s1) + d.cap) + d.cap) + d.cap) + 1) + 2) := by wr_omega
     rw [hu, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add]
     have e1 : pScr + s1 = p1 := rfl
-    have e2 : pScr + (s1 + s1) = p2 := by omega
-    have e3 : pScr + (s1 + s1 + d.cap) = p3 := by omega
-    have e4 : pScr + (s1 + s1 + d.cap + d.cap) = p4 := by omega
-    have e5 : pScr + (s1 + s1 + d.cap + d.cap + d.cap) = p5 := by omega
-    have e6 : pScr + (s1 + s1 + d.cap + d.cap + d.cap + 1) = p6 := by omega
+    have e2 : pScr + (s1 + s1) = p2 := by wr_omega
+    have e3 : pScr + (s1 + s1 + d.cap) = p3 := by wr_omega
+    have e4 : pScr + (s1 + s1 + d.cap + d.cap) = p4 := by wr_omega
+    have e5 : pScr + (s1 + s1 + d.cap + d.cap + d.cap) = p5 := by wr_omega
+    have e6 : pScr + (s1 + s1 + d.cap + d.cap + d.cap + 1) = p6 := by wr_omega
     rw [e1, e2, e3, e4, e5, e6]
   sep_apply hscr_8
   sep_apply (show Assn.block (pScr + (a0 + 1) + (a0 + 1)) d.cap =
       Assn.block (pScr + (a0 + 1) + (a0 + 1)) 1 *
       Assn.block (pScr + (a0 + 1) + (a0 + 1) + 1) (d.cap - 1) by
-    conv_lhs => rw [show d.cap = 1 + (d.cap - 1) by omega, Assn.block_add])
+    conv_lhs => rw [show d.cap = 1 + (d.cap - 1) by wr_omega, Assn.block_add])
   sep_apply (show Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap) d.cap =
       Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap) 1 *
       Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + 1) (d.cap - 1) by
     have h1 := Assn.block_add (pScr + (a0 + 1) + (a0 + 1) + d.cap) 1 (d.cap - 1)
-    rwa [show 1 + (d.cap - 1) = d.cap by omega] at h1)
+    rwa [show 1 + (d.cap - 1) = d.cap by wr_omega] at h1)
   sep_apply (block_one_split_unb (pScr + (a0 + 1) + (a0 + 1)))
   sep_apply (block_one_split_unb (pScr + (a0 + 1) + (a0 + 1) + d.cap))
   sep_apply (block_one_split_unb (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap))
@@ -790,7 +790,7 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
       ⟨d.cap, a0, d.cap, d.cap, d.cap, d.leftList, d.rightList, d.heightList, d.sizeList,
         hs, ns, ⟨[d.root], [1], []⟩⟩ d.fuel :=
     hloopAll hs ns hhs_len hns_len hseq_eq
-  set stepIn0 : HiUnbalStepIn :=
+  wr_set stepIn0 : HiUnbalStepIn :=
     ⟨d.cap, a0, d.cap, d.cap, d.cap, d.leftList, d.rightList, d.heightList, d.sizeList,
       hs, ns, ⟨[d.root], [1], []⟩⟩
   have hstF_eq : hiUnbalLoopModel d.cap a0 d.leftList d.rightList d.heightList d.sizeList
@@ -804,7 +804,7 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
     · rfl
     · simp
   have hstF_bounds := hiUnbalLoopModel_bounds (d := stepIn0) d.fuel ⟨[d.root], [1], []⟩
-    hloopPre_hs (by simp; omega) (by simp; omega) (by simp)
+    hloopPre_hs (by simp; wr_omega) (by simp; wr_omega) (by simp)
   rw [hstF_eq] at hstF_bounds
   sep_apply (show Assn.block pOutW d.cap =
       Assn.list pOutW ([] : List ℕ) * Assn.block (pOutW + ([] : List ℕ).length) (d.cap - ([] : List ℕ).length) by
@@ -820,7 +820,7 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
   sep_step from (stepIn0, d.fuel) -- wLen := unbalLoopP(...)
   dsimp only [stepIn0] at hstF_bounds hwLen ⊢
   rw [hstF_eq] at hwLen ⊢
-  have hrev_ws : d.canonState.outW.length + 4 < 2 ^ ws := by omega
+  have hrev_ws : d.canonState.outW.length + 4 < 2 ^ ws := by wr_omega
   sep_step from d.canonState.outW -- _r2 := revP(pOutW, wLen)
   rw [hpSLenBox, hpSide, hpStJ, hpStN, hpSeqN, ha]
   have hrepack :
@@ -844,7 +844,7 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
               Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.canonState.stN.length) (d.cap - d.canonState.stN.length) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
         _ = Assn.block (pScr + (a0 + 1) + (a0 + 1)) d.cap := by
-            rw [← Assn.block_add, show d.canonState.stN.length + (d.cap - d.canonState.stN.length) = d.cap by omega]
+            rw [← Assn.block_add, show d.canonState.stN.length + (d.cap - d.canonState.stN.length) = d.cap by wr_omega]
     have h4 : Assn.list (pScr + (a0 + 1) + (a0 + 1) + d.cap) d.canonState.stJ *
         Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.canonState.stJ.length) (d.cap - d.canonState.stJ.length) ≤
         Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap) d.cap := by
@@ -852,7 +852,7 @@ theorem dynImproveUnbalPrefix_meets {ws : ℕ} {Live : ℕ → Prop} {prog : Pro
               Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.canonState.stJ.length) (d.cap - d.canonState.stJ.length) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl
         _ = Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap) d.cap := by
-            rw [← Assn.block_add, show d.canonState.stJ.length + (d.cap - d.canonState.stJ.length) = d.cap by omega]
+            rw [← Assn.block_add, show d.canonState.stJ.length + (d.cap - d.canonState.stJ.length) = d.cap by wr_omega]
     have h5 : (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap ↦ newSLen) ≤
         Assn.block (pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap) 1 := by
       simpa using Assn.list_le_block (a := pScr + (a0 + 1) + (a0 + 1) + d.cap + d.cap + d.cap) (l := [newSLen]) (n := 1) rfl

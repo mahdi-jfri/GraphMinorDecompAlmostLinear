@@ -62,18 +62,18 @@ lemma clampVGlobList_getD (vGlob : List ℕ) (bound k i : ℕ) :
         by_cases hlen : i < vGlob.length
         · rw [List.getD_eq_getElem?_getD, List.getElem?_set_self (by rw [clampVGlobList_length]; exact hlen),
             Option.getD_some]
-        · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [List.length_set, clampVGlobList_length]; omega),
+        · rw [List.getD_eq_getElem?_getD, List.getElem?_eq_none (by rw [List.length_set, clampVGlobList_length]; wr_omega),
             Option.getD_none]
       · rw [ite_eq_right hb, ite_eq_right (fun h => hb h.2), ih, ite_eq_right hnot]
     · by_cases hb : bound ≤ (clampVGlobList vGlob bound k).getD k 0
       · rw [ite_eq_left hb, List.getD_eq_getElem?_getD, List.getElem?_set_ne (Ne.symm hik),
           ← List.getD_eq_getElem?_getD, ih]
         have hiff : (i < k ∧ bound ≤ vGlob.getD i 0) ↔ (i < k + 1 ∧ bound ≤ vGlob.getD i 0) := by
-          constructor <;> intro h <;> exact ⟨by omega, h.2⟩
+          constructor <;> intro h <;> exact ⟨by wr_omega, h.2⟩
         simp only [hiff]
       · rw [ite_eq_right hb, ih]
         have hiff : (i < k ∧ bound ≤ vGlob.getD i 0) ↔ (i < k + 1 ∧ bound ≤ vGlob.getD i 0) := by
-          constructor <;> intro h <;> exact ⟨by omega, h.2⟩
+          constructor <;> intro h <;> exact ⟨by wr_omega, h.2⟩
         simp only [hiff]
 
 /-- Clamped `SBDState` produced by `connChipClampVGlob`. -/
@@ -123,7 +123,7 @@ theorem sbdClampVGlobState_props {G0 : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
       unfold sbdClampVGlobState; rw [ite_eq_left h0]
     dsimp only; rw [hEq]
     have hEmpty : ∀ he ∈ S.hg.toHGraph.edges, ∀ lv, lv ∉ S.hg.toHGraph.inc he := fun he hhe lv hlv => by
-      have := (hAct_lt he hhe lv hlv).2; omega
+      have := (hAct_lt he hhe lv hlv).2; wr_omega
     have hV' : ({ S with vNext := 0 } : SBDState).Valid G0 :=
       { hV with
         vNext_le := Nat.zero_le _
@@ -144,12 +144,12 @@ theorem sbdClampVGlobState_props {G0 : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
               ((S.teAdhSlots (S.hEdge.getD h 0)).map fun a => S.aVert.getD a 0).toFinset
           rw [← ha.2.2]
           exact Finset.image_congr fun lv hlv => by
-            rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt _ ha.1 lv hlv).2; omega)]
+            rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt _ ha.1 lv hlv).2; wr_omega)]
         arena_verts_lt := fun he hhe lv hlv => by
           have h1 := hV.arena_verts_lt he hhe lv hlv
           refine ⟨h1.1, ?_⟩
           dsimp only
-          rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he hhe lv hlv).2; omega)]
+          rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he hhe lv hlv).2; wr_omega)]
           exact h1.2
         arena_vGlob_inj := fun x hx lv₁ h1 lv₂ h2 heq => by
           have h1e : ∃ he ∈ S.hg.toHGraph.edges, lv₁ ∈ S.hg.toHGraph.inc he := by
@@ -163,14 +163,14 @@ theorem sbdClampVGlobState_props {G0 : HGraph ℕ ℕ} {L : SBDLayout} {S : SBDS
           obtain ⟨he₁, hhe₁, hlv₁⟩ := h1e
           obtain ⟨he₂, hhe₂, hlv₂⟩ := h2e
           dsimp only at heq
-          rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he₁ hhe₁ lv₁ hlv₁).2; omega),
-              clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he₂ hhe₂ lv₂ hlv₂).2; omega)] at heq
+          rw [clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he₁ hhe₁ lv₁ hlv₁).2; wr_omega),
+              clampVGlobList_getD, ite_eq_right (fun h => by have := (hAct_lt he₂ hhe₂ lv₂ hlv₂).2; wr_omega)] at heq
           exact hV.arena_vGlob_inj x hx lv₁ h1 lv₂ h2 heq }
     refine ⟨⟨hV', fun te hte => hVA.2 te hte⟩, { hAddrs with }, fun i hi => ?_, le_rfl,
       fun hVA'' => ⟨fun r hDWL => hDWL, rfl, fun k hTU => hTU⟩⟩
     dsimp only at hi ⊢
     rw [clampVGlobList_getD]
-    split_ifs with hc <;> omega
+    split_ifs with hc <;> wr_omega
 
 /-- Word-RAM procedure implementing `sbdClampVGlobState`. -/
 wram_def connChipClampVGlob (starDescP, srcVNext) {
@@ -267,7 +267,7 @@ theorem connChipClampVGlob_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hEq : sbdClampVGlobState S srcVNext = { S with vNext := 0 } := by
       unfold sbdClampVGlobState; rw [ite_eq_left hcond]
     sep_apply clampZero_close L S
-    refine SE.ret_seq (EvalsTo.const (show 0 < 2 ^ w by omega)) rfl rfl ?_
+    refine SE.ret_seq (EvalsTo.const (show 0 < 2 ^ w by wr_omega)) rfl rfl ?_
     dsimp only [Spec.withCost, connChipClampVGlobSpec, Expr.size, Outcome.value]
     rw [hEq]
     sep_entail
@@ -284,8 +284,8 @@ theorem connChipClampVGlob_meets {w : ℕ} {prog : Program} {f : ℕ}
         [Assn.list L.vGlobP (clampVGlobList S.vGlob srcVNext i), clampFrameBox L S]⟩) with ⟨v0, z0⟩
     · have hlen_i : (clampVGlobList S.vGlob srcVNext i).length = S.vGlob.length :=
         clampVGlobList_length S.vGlob srcVNext i
-      have hi_lt : i < (clampVGlobList S.vGlob srcVNext i).length := by omega
-      have hi_w : L.vGlobP + i < 2 ^ w := by omega
+      have hi_lt : i < (clampVGlobList S.vGlob srcVNext i).length := by wr_omega
+      have hi_w : L.vGlobP + i < 2 ^ w := by wr_omega
       sep_step
       have hv_getD : (clampVGlobList S.vGlob srcVNext i)[i]'hi_lt =
           (clampVGlobList S.vGlob srcVNext i).getD i 0 :=
@@ -295,13 +295,13 @@ theorem connChipClampVGlob_meets {w : ℕ} {prog : Program} {f : ℕ}
       · -- `v < srcVNext`: leave unchanged.
         have hstep_eq : clampVGlobList S.vGlob srcVNext (i + 1) =
             clampVGlobList S.vGlob srcVNext i := by
-          rw [clampVGlobList, ite_eq_right (by omega)]
+          rw [clampVGlobList, ite_eq_right (by wr_omega)]
         rw [hstep_eq]
         sep_step
       · -- `srcVNext ≤ v`: write `0` at `vGlobP + i`.
         have hstep_eq : clampVGlobList S.vGlob srcVNext (i + 1) =
             (clampVGlobList S.vGlob srcVNext i).set i 0 := by
-          rw [clampVGlobList, ite_eq_left (by omega)]
+          rw [clampVGlobList, ite_eq_left (by wr_omega)]
         rw [hstep_eq]
         sep_step
     · have hEq : sbdClampVGlobState S srcVNext =
@@ -436,8 +436,8 @@ lemma stateAssn_gc_to_sbd (C : ConnChipCfg) (st' : ConnChipLoopState) :
       (C.scratchHdrP + 2 ↦ st'.sh2) * (C.scratchHdrP + 3 ↦ st'.sh3) *
       (C.scratchHdrP + 4 ↦ st'.sh4) * (C.scratchHdrP + 5 ↦ st'.sh5)) := by
     unfold ConnChipCfg.stateAssn
-    set a := Assn.list C.cfgP C.cfgList * Assn.list C.stateP [st'.seedPtr, st'.localPtr, st'.fwdPtr]
-    set b := Assn.queue C.nodeQ C.qCap st'.qHd (st'.Q.map Prod.fst) *
+    wr_set a := Assn.list C.cfgP C.cfgList * Assn.list C.stateP [st'.seedPtr, st'.localPtr, st'.fwdPtr]
+    wr_set b := Assn.queue C.nodeQ C.qCap st'.qHd (st'.Q.map Prod.fst) *
       Assn.queue C.edgeQ C.qCap st'.qHd (st'.Q.map Prod.snd) *
       (C.outPairP ↦ st'.outPair0) * (C.outPairP + 1 ↦ st'.outPair1) *
       Assn.list C.descTableP st'.descTable * Assn.list C.fwdTableP st'.fwdTable *
@@ -528,13 +528,13 @@ lemma connChipRegistryAssn_initial_star {S0 : SBDState} {E0 : ConnChipLocalEntry
       connChipRegistryAssn S0 (fun _ => E0) k = hgAssn E0.L E0.S * Assn.list E0.fwdP E0.F := by
     intro k hk1 hkle
     induction k with
-    | zero => omega
+    | zero => wr_omega
     | succ k ih =>
       unfold connChipRegistryAssn
       by_cases hk0 : k = 0
       · subst hk0
         rw [connChipRegistryAssn, ite_eq_left h0, one_mul]
-      · rw [ih (by omega) (by omega), ite_eq_right (hRest k (by omega) (by omega)), mul_one]
+      · rw [ih (by wr_omega) (by wr_omega), ite_eq_right (hRest k (by wr_omega) (by wr_omega)), mul_one]
   exact (haux S0.nodeNext hN le_rfl).symm
 
 /-- Helper: `affList (List.replicate (2*(m+1)) 0) 1 0 1 0 m` has `take m = List.range m`. -/
@@ -545,7 +545,7 @@ lemma affList_identity_take (m len : ℕ) (hle : m ≤ len) :
   · intro i h1 h2
     rw [List.getElem_take, List.getElem_range]
     have hi : i < m := by rw [List.length_range] at h2; exact h2
-    rw [← List.getD_eq_getElem _ 0 (by rw [length_affList, List.length_replicate]; omega)]
+    rw [← List.getD_eq_getElem _ 0 (by rw [length_affList, List.length_replicate]; wr_omega)]
     exact connChipInitLabels_getD (by rw [List.length_replicate]; exact hle) hi
 
 lemma list_3_open (p a b c : ℕ) :
@@ -578,7 +578,7 @@ private lemma list_mul_list_len_le {p cap : ℕ} {xs ys : List ℕ} (hlen : xs.l
           simp [Heap.union, Heap.single]
         | succ i =>
           have h1 := ih hrest i (by simpa using hi)
-          have hadd : a + (i + 1) = (a + 1) + i := by omega
+          have hadd : a + (i + 1) = (a + 1) + i := by wr_omega
           rw [hadd, hun']
           simp only [Heap.union]
           cases hha : ha ((a + 1) + i) with
@@ -586,10 +586,10 @@ private lemma list_mul_list_len_le {p cap : ℕ} {xs ys : List ℕ} (hlen : xs.l
           | some v => simp
     have h1_in : h1 (p + cap) ≠ none := hmem_list hA cap hgt
     have h2_in : h2 (p + cap) ≠ none := by
-      simpa only [Nat.add_zero] using hmem_list hB 0 (by omega)
+      simpa only [Nat.add_zero] using hmem_list hB 0 (by wr_omega)
     exact (hdisj (p + cap)).elim h1_in h2_in
   have hun_e : h = Heap.empty.union h := by ext a; simp [Heap.union, Heap.empty]
-  exact ⟨Heap.empty, h, 0, c, Heap.disjoint_empty_left h, hun_e, by omega,
+  exact ⟨Heap.empty, h, 0, c, Heap.disjoint_empty_left h, hun_e, by wr_omega,
     ⟨hle, rfl, rfl⟩, ⟨h1, h2, c1, c2, hdisj, hun, hEq, hA, hB⟩⟩
 
 /-- Capacity bounds recovered from separation-logic disjointness, for a store whose `gMark` array
@@ -611,7 +611,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
     rw [hSV.len_aVert] at h1
     have haddr : L.aVertP + capA = L.aNextP := rfl
     rw [haddr] at h1
-    set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+    wr_set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
       sbdNodeAssn L S * sbdEdgeAssn L S * sbdArenaAssn L S
     refine extract (R := R) h1 ?_
     unfold sbdAssn sbdAdhAssn; dsimp only [R]; ac_rfl
@@ -622,7 +622,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
     have haddr : L.hgL.vDegP + capV = L.hgL.vIncHeadP := rfl
     rw [haddr] at h1
     have hhg : hgAssn L.hgL S.hg ≤ ⌜S.hg.capV ≤ capV⌝ * hgAssn L.hgL S.hg := by
-      set R := Assn.list L.hgL.descP L.hgL.descList *
+      wr_set R := Assn.list L.hgL.descP L.hgL.descList *
         Assn.list L.hgL.hdrP [S.hg.edgeNext, S.hg.incNext, S.hg.numEdges, S.hg.totalInc] *
         Assn.list L.hgL.vMarkP S.hg.vMark * Assn.list L.hgL.eActiveP S.hg.eActive *
         Assn.list L.hgL.eSizeP S.hg.eSize * Assn.list L.hgL.eIncHeadP S.hg.eIncHead *
@@ -631,7 +631,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
         Assn.list L.hgL.viNextP S.hg.viNext * Assn.list L.hgL.eiNextP S.hg.eiNext
       refine extract (R := R) h1 ?_
       unfold hgAssn; dsimp only [R]; ac_rfl
-    set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+    wr_set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
       sbdNodeAssn L S * sbdEdgeAssn L S * sbdAdhAssn L S *
       Assn.list L.vGlobP S.vGlob * Assn.list L.eToHP S.eToH * Assn.list L.gMarkP S.gMark
     refine extract (R := R) hhg ?_
@@ -643,7 +643,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
     have haddr : L.hgL.eActiveP + capE = L.hgL.eSizeP := rfl
     rw [haddr] at h1
     have hhg : hgAssn L.hgL S.hg ≤ ⌜S.hg.capE ≤ capE⌝ * hgAssn L.hgL S.hg := by
-      set R := Assn.list L.hgL.descP L.hgL.descList *
+      wr_set R := Assn.list L.hgL.descP L.hgL.descList *
         Assn.list L.hgL.hdrP [S.hg.edgeNext, S.hg.incNext, S.hg.numEdges, S.hg.totalInc] *
         Assn.list L.hgL.vDegP S.hg.vDeg * Assn.list L.hgL.vIncHeadP S.hg.vIncHead *
         Assn.list L.hgL.vMarkP S.hg.vMark * Assn.list L.hgL.eIncHeadP S.hg.eIncHead *
@@ -652,7 +652,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
         Assn.list L.hgL.viNextP S.hg.viNext * Assn.list L.hgL.eiNextP S.hg.eiNext
       refine extract (R := R) h1 ?_
       unfold hgAssn; dsimp only [R]; ac_rfl
-    set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+    wr_set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
       sbdNodeAssn L S * sbdEdgeAssn L S * sbdAdhAssn L S *
       Assn.list L.vGlobP S.vGlob * Assn.list L.eToHP S.eToH * Assn.list L.gMarkP S.gMark
     refine extract (R := R) hhg ?_
@@ -664,7 +664,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
     have haddr : L.hgL.incVP + capI = L.hgL.incEP := rfl
     rw [haddr] at h1
     have hhg : hgAssn L.hgL S.hg ≤ ⌜S.hg.capI ≤ capI⌝ * hgAssn L.hgL S.hg := by
-      set R := Assn.list L.hgL.descP L.hgL.descList *
+      wr_set R := Assn.list L.hgL.descP L.hgL.descList *
         Assn.list L.hgL.hdrP [S.hg.edgeNext, S.hg.incNext, S.hg.numEdges, S.hg.totalInc] *
         Assn.list L.hgL.vDegP S.hg.vDeg * Assn.list L.hgL.vIncHeadP S.hg.vIncHead *
         Assn.list L.hgL.vMarkP S.hg.vMark * Assn.list L.hgL.eActiveP S.hg.eActive *
@@ -673,7 +673,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
         Assn.list L.hgL.viNextP S.hg.viNext * Assn.list L.hgL.eiNextP S.hg.eiNext
       refine extract (R := R) h1 ?_
       unfold hgAssn; dsimp only [R]; ac_rfl
-    set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
+    wr_set R := Assn.list L.descP L.descList * Assn.list L.hdrP [S.nodeNext, S.teNext, S.adhNext, S.vNext, S.root] *
       sbdNodeAssn L S * sbdEdgeAssn L S * sbdAdhAssn L S *
       Assn.list L.vGlobP S.vGlob * Assn.list L.eToHP S.eToH * Assn.list L.gMarkP S.gMark
     refine extract (R := R) hhg ?_
@@ -685,7 +685,7 @@ lemma sbdAssn_mkSBDLayoutG_caps_le {h capN capTE capA capV capE capI g : ℕ}
     rcases hp' with ⟨h1, h2, c1, c2, _, _, _, ⟨hpv, _, _⟩, _⟩
     rcases hq' with ⟨h3, h4, c3, c4, _, _, _, ⟨hqv, _, _⟩, _⟩
     have hun_e : h = Heap.empty.union h := by ext a; simp [Heap.union, Heap.empty]
-    exact ⟨Heap.empty, h, 0, c, Heap.disjoint_empty_left h, hun_e, by omega,
+    exact ⟨Heap.empty, h, 0, c, Heap.disjoint_empty_left h, hun_e, by wr_omega,
       ⟨⟨hpv, hqv⟩, rfl, rfl⟩, hP⟩
   exact comb hA_le (comb hV_le (comb hE_le hI_le))
 

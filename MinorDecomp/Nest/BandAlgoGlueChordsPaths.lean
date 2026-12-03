@@ -201,7 +201,7 @@ private lemma lcCrossChordPaths_credit
         ↑(680 * nCi + 440) - 11 - ↑(680 * nCi + 440) - 11 -
         ↑(140 * (fYA - ayA + lG + (fXB - axB)) + 360) - 15 -
         ↑(140 * (fXA - axA + lW + (fYB - ayB)) + 360) - 29 := by
-  omega
+  wr_omega
 
 set_option maxHeartbeats 3000000 in
 public theorem lcCrossChordPaths_meets {w : ℕ} {p : Program}
@@ -221,24 +221,24 @@ public theorem lcCrossChordPaths_meets {w : ℕ} {p : Program}
     hpAGV hpAGE hpAWV hpAWE hpW1V hpW1E hpW2V hpW2E hpOL h2Ci hw4
   rcases x with ⟨nG, Ci, omMask, radXa, radYa, radXb, radYb, capW1V, capW1E, capW2V, capW2E⟩
   dsimp only [lcCrossChordPathsCost] at *
-  set rMask := markListMask nG Ci.verts with hrMask
+  wr_set rMask := markListMask nG Ci.verts with hrMask
   have hrMaskL : rMask.length = nG := markListMask_length nG Ci.verts
-  set axA := lastIdxInMask rMask radXa.verts
-  set ayA := lastIdxInMask rMask radYa.verts
-  set axB := lastIdxInMask rMask radXb.verts
-  set ayB := lastIdxInMask rMask radYb.verts
-  set fXA := bandCutDet radXa omMask
-  set fYA := bandCutDet radYa omMask
-  set fXB := bandCutDet radXb omMask
-  set fYB := bandCutDet radYb omMask
-  set uA := radXa.verts.getD axA 0
-  set vA := radYa.verts.getD ayA 0
-  set uB := radXb.verts.getD axB 0
-  set vB := radYb.verts.getD ayB 0
-  set arcG := lcCycleArcAvoiding Ci uB vA [uA, vB]
-  set arcW := lcCycleArcAvoiding Ci vB uA [uB, vA]
-  set pW1 := lcChordPathDet radYa ayA fYA arcG radXb axB fXB
-  set pW2 := lcChordPathDet radXa axA fXA arcW radYb ayB fYB
+  wr_set axA := lastIdxInMask rMask radXa.verts
+  wr_set ayA := lastIdxInMask rMask radYa.verts
+  wr_set axB := lastIdxInMask rMask radXb.verts
+  wr_set ayB := lastIdxInMask rMask radYb.verts
+  wr_set fXA := bandCutDet radXa omMask
+  wr_set fYA := bandCutDet radYa omMask
+  wr_set fXB := bandCutDet radXb omMask
+  wr_set fYB := bandCutDet radYb omMask
+  wr_set uA := radXa.verts.getD axA 0
+  wr_set vA := radYa.verts.getD ayA 0
+  wr_set uB := radXb.verts.getD axB 0
+  wr_set vB := radYb.verts.getD ayB 0
+  wr_set arcG := lcCycleArcAvoiding Ci uB vA [uA, vB]
+  wr_set arcW := lcCycleArcAvoiding Ci vB uA [uB, vA]
+  wr_set pW1 := lcChordPathDet radYa ayA fYA arcG radXb axB fXB
+  wr_set pW2 := lcChordPathDet radXa axA fXA arcW radYb ayB fYB
   have harcG1 : arcG.edges.length + 1 = arcG.verts.length := lcCycleArcAvoiding_edges_add_one
   have harcW1 : arcW.edges.length + 1 = arcW.verts.length := lcCycleArcAvoiding_edges_add_one
   have harcGL : arcG.edges.length ≤ Ci.verts.length := lcCycleArcAvoiding_edges_le huB hvA
@@ -260,10 +260,10 @@ public theorem lcCrossChordPaths_meets {w : ℕ} {p : Program}
   have hRYaO : ∀ v ∈ radYa.verts, v < omMask.length := fun v hv => (hRYaV v hv).2
   have hRXbO : ∀ v ∈ radXb.verts, v < omMask.length := fun v hv => (hRXbV v hv).2
   have hRYbO : ∀ v ∈ radYb.verts, v < omMask.length := fun v hv => (hRYbV v hv).2
-  have hpAGV' : pArcGV + arcG.verts.length < 2 ^ w := by omega
-  have hpAGE' : pArcGE + arcG.edges.length < 2 ^ w := by omega
-  have hpAWV' : pArcWV + arcW.verts.length < 2 ^ w := by omega
-  have hpAWE' : pArcWE + arcW.edges.length < 2 ^ w := by omega
+  have hpAGV' : pArcGV + arcG.verts.length < 2 ^ w := by wr_omega
+  have hpAGE' : pArcGE + arcG.edges.length < 2 ^ w := by wr_omega
+  have hpAWV' : pArcWV + arcW.verts.length < 2 ^ w := by wr_omega
+  have hpAWE' : pArcWE + arcW.edges.length < 2 ^ w := by wr_omega
   -- Step 1: mark ringMask
   sep_apply (show Assn.free pRingM nG = Assn.list pRingM (List.replicate nG 0) by simp [Assn.free])
   sep_step from (Ci.verts, 0, Ci.verts.length, List.replicate nG 0, 1)
@@ -287,10 +287,10 @@ public theorem lcCrossChordPaths_meets {w : ℕ} {p : Program}
   sep_step from (radXb, omMask)
   sep_step from (radYb, omMask)
   -- Step 4: read uA, vA, uB, vB
-  have hguA : radXa.verts[axA]'(by omega) = uA := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgvA : radYa.verts[ayA]'(by omega) = vA := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hguB : radXb.verts[axB]'(by omega) = uB := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hgvB : radYb.verts[ayB]'(by omega) = vB := (List.getD_eq_getElem _ _ (by omega)).symm
+  have hguA : radXa.verts[axA]'(by wr_omega) = uA := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgvA : radYa.verts[ayA]'(by wr_omega) = vA := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hguB : radXb.verts[axB]'(by wr_omega) = uB := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hgvB : radYb.verts[ayB]'(by wr_omega) = vB := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step; rw [hguA] at huA_1; subst huA_1
   sep_step; rw [hgvA] at hvA_1; subst hvA_1
   sep_step; rw [hguB] at huB_1; subst huB_1
@@ -309,8 +309,5 @@ public theorem lcCrossChordPaths_meets {w : ℕ} {p : Program}
   rw [list_set2_eq]
   dsimp only [cropLastInMaskCost, lcCycleArcAvoidingCost, lcChordPathJoinCost]
   sep_run
-  exact lcCrossChordPaths_credit Ci.verts.length radXa.verts.length radYa.verts.length
-    radXb.verts.length radYb.verts.length axA ayA axB ayB fXA fYA fXB fYB
-    arcG.edges.length arcW.edges.length hfXAV hfYAV hfXBV hfYBV harcGL harcWL
 
 end MinorDecomp

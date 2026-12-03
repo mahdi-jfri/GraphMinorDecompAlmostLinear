@@ -64,11 +64,11 @@ theorem LhRunHostCtx.B_F_bounds (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
   have hS12 : 12 ≤ c.S := lhRunHostSize_ge_12 hP.hFacts
   have hfl := c.edges_flatten_le hP
   have hBF := c.B_F_eq
-  omega
+  wr_omega
 
 private lemma add4_le_of_le {a1 a2 a3 a4 b1 b2 b3 b4 S : ℕ}
     (h1 : a1 ≤ b1) (h2 : a2 ≤ b2) (h3 : a3 ≤ b3) (h4 : a4 ≤ b4)
-    (hS : b1 + b2 + b3 + b4 ≤ S) : a1 + a2 + a3 + a4 ≤ S := by omega
+    (hS : b1 + b2 + b3 + b4 ≤ S) : a1 + a2 + a3 + a4 ≤ S := by wr_omega
 
 theorem LhRunHostCtx.peel_F_sum_le (c : LhRunHostCtx) (hf : LhRunHostFacts c.idx c.st) :
     (lhRunHostFarA c.idx c.st).1.F + (lhRunHostFarR c.idx c.st 0).1.F +
@@ -91,8 +91,8 @@ theorem LhRunHostCtx.totF_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
       (lhRunHostNear c.idx c.st).1.F := by
     unfold lhRunPasteTotF lhRunHostPcs
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, Nat.add_zero]
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 theorem LhRunHostCtx.pasteSpace_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     lhRunPasteRingSpace (lhRunHostB c.idx c.st) (lhRunHostPcs c.idx c.st) ≤ 2100 * c.S := by
@@ -102,7 +102,7 @@ theorem LhRunHostCtx.pasteSpace_le (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
       4 * (7 * lhRunPasteTotF (lhRunHostB c.idx c.st) (lhRunHostPcs c.idx c.st) + 3) := by
     unfold lhRunPasteRingSpace lhRunHostPcs
     simp only [List.length_cons, List.length_nil]
-  omega
+  wr_omega
 
 /-! ## 2. Call 4 (`lhRunHostDoPaste`) Constructor and Equalities -/
 
@@ -275,8 +275,8 @@ private lemma csrListOffs_slice8 (a0 a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 : List �
     simp [List.length_append, Nat.add_assoc]
   refine ⟨hlen, ?_, ?_, ?_⟩
   · rw [h8, h9, hflat, ← hpref, List.drop_left, Nat.add_sub_cancel_left, List.take_left]
-  · rw [h8, h9]; omega
-  · rw [h9, hflat, List.length_append, hpref, List.length_append]; omega
+  · rw [h8, h9]; wr_omega
+  · rw [h9, hflat, List.length_append, hpref, List.length_append]; wr_omega
 
 private lemma csrListOffs_slice8_len12 (es : List (List ℕ)) (hlen : es.length = 12) :
     let offs := csrListOffs es
@@ -314,7 +314,7 @@ private lemma doPaste_arith (hp S w fl BF fA fRA fRB fN totF otnNL : ℕ)
     pBuf + 2881 * S < 2 ^ w ∧
     pBuf + 742 * S + otnNL < 2 ^ w := by
   dsimp only
-  omega
+  wr_omega
 
 theorem LhRunHostCtx.doPaste_ok (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     (c.doPasteIn hP.hFacts).Ok w := by
@@ -359,7 +359,7 @@ theorem LhRunHostCtx.doPaste_ok (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     unfold lhRunHostCorners; simp [lhHostCorners]
   have hCorLt : ∀ i < 8, (lhRunHostCorners c.idx c.st).getD i 0 < c.idx.S.graph.n := by
     intro i hi
-    have hlt : i < (lhRunHostCorners c.idx c.st).length := by omega
+    have hlt : i < (lhRunHostCorners c.idx c.st).length := by wr_omega
     rw [List.getD_eq_getElem _ _ hlt]
     exact hL.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1 _
       (List.getElem_mem hlt)
@@ -374,7 +374,7 @@ theorem LhRunHostCtx.doPaste_ok (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
       have ha : a ∈ (lhRunHostEdgeLists c.idx c.st).flatten := by
         rw [List.mem_flatten]
         refine ⟨(lhRunHostEdgeLists c.idx c.st).getD 8 [], ?_, by rw [hs]; exact List.mem_cons_self⟩
-        have h8lt : 8 < (lhRunHostEdgeLists c.idx c.st).length := by omega
+        have h8lt : 8 < (lhRunHostEdgeLists c.idx c.st).length := by wr_omega
         rw [List.getD_eq_getElem _ _ h8lt]
         exact List.getElem_mem h8lt
       exact Nat.lt_of_le_of_lt

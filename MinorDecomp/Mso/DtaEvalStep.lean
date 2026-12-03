@@ -104,12 +104,12 @@ theorem evalNegWram_meets {w : ℕ} {p : Program} {f negP : ℕ}
     have hq_le : A.numStates ≤ maxQ := (hslots_bd ⟨⟨nv, A⟩, ptr, deadA⟩ (by simp)).2
     rcases harena with ⟨hptr_ge, hptr_end, hrest_ok⟩
     dsimp only [dtaSize, dtaDeltaLen] at hptr_ge hptr_end
-    have hdl_w : treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) < 2 ^ w := by omega
+    have hdl_w : treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) < 2 ^ w := by wr_omega
     have hvqq_w : 2 ^ nv * A.numStates * A.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_left (2 ^ nv * A.numStates * A.numStates) hσ_pos; omega
+      have := Nat.le_mul_of_pos_left (2 ^ nv * A.numStates * A.numStates) hσ_pos; wr_omega
     have hvq_w : 2 ^ nv * A.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_right (2 ^ nv * A.numStates) A.init.pos; omega
-    have hacc_w : ptr + treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) + A.numStates < 2 ^ w := by omega
+      have := Nat.le_mul_of_pos_right (2 ^ nv * A.numStates) A.init.pos; wr_omega
+    have hacc_w : ptr + treeAlphabetSize k lv le * (2 ^ nv * A.numStates * A.numStates) + A.numStates < 2 ^ w := by wr_omega
     sep_apply unpack_dtaStkBufs stkBase maxDepth bufs
     sep_apply (show stkArenaAssn (treeAlphabetSize k lv le) arenaAddr (⟨⟨nv, A⟩, ptr, deadA⟩ :: rest) bump ≤
         stkArenaAssn (treeAlphabetSize k lv le) arenaAddr rest (ptr - arenaAddr) *
@@ -120,7 +120,7 @@ theorem evalNegWram_meets {w : ℕ} {p : Program} {f negP : ℕ}
       exact (Assn.le_mul_gc _).trans (le_of_eq (by ac_rfl)))
     sep_words
     sep_step; simp only [List.getElem_cons_zero] at hsp; subst sp
-    sep_step; have htop_eq : top = rest.length := by omega
+    sep_step; have htop_eq : top = rest.length := by wr_omega
     clear htop; subst htop_eq
     sep_step; rw [hv_top] at hV; subst V
     sep_step; rw [hq_top] at hQ; subst Q
@@ -148,9 +148,9 @@ theorem evalNegWram_meets {w : ℕ} {p : Program} {f negP : ℕ}
     sep_run
     · have h1 : 40 * A.numStates ≤ (70 * maxQ + 200) * maxQ := by
         have hq : 40 * A.numStates ≤ 40 * maxQ := Nat.mul_le_mul_left 40 hq_le
-        have hq2 : 40 * maxQ ≤ (70 * maxQ + 200) * maxQ := Nat.mul_le_mul_right maxQ (by omega)
-        omega
-      unfold evalStepCost; omega
+        have hq2 : 40 * maxQ ≤ (70 * maxQ + 200) * maxQ := Nat.mul_le_mul_right maxQ (by wr_omega)
+        wr_omega
+      unfold evalStepCost; wr_omega
     · simp [s', hout_eq]
 
 /-- Execute `and` (`op = 6`) popping `B` and `A` and pushing `A.and B` at `arenaAddr + bump`. -/
@@ -256,31 +256,31 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
     have harena_orig := harena
     rcases harena with ⟨hptrB_ge, hptrB_end, hptrA_ge, hptrA_end, hrest_ok⟩
     dsimp only [dtaSize, dtaDeltaLen] at hptrB_ge hptrB_end hptrA_ge hptrA_end
-    have hdlA_w : treeAlphabetSize k lv le * (2 ^ nvA * A.numStates * A.numStates) < 2 ^ w := by omega
-    have hdlB_w : treeAlphabetSize k lv le * (2 ^ nvA * B.numStates * B.numStates) < 2 ^ w := by omega
-    have haccA_w : ptrA + treeAlphabetSize k lv le * (2 ^ nvA * A.numStates * A.numStates) + A.numStates < 2 ^ w := by omega
-    have haccB_w : ptrB + treeAlphabetSize k lv le * (2 ^ nvA * B.numStates * B.numStates) + B.numStates < 2 ^ w := by omega
+    have hdlA_w : treeAlphabetSize k lv le * (2 ^ nvA * A.numStates * A.numStates) < 2 ^ w := by wr_omega
+    have hdlB_w : treeAlphabetSize k lv le * (2 ^ nvA * B.numStates * B.numStates) < 2 ^ w := by wr_omega
+    have haccA_w : ptrA + treeAlphabetSize k lv le * (2 ^ nvA * A.numStates * A.numStates) + A.numStates < 2 ^ w := by wr_omega
+    have haccB_w : ptrB + treeAlphabetSize k lv le * (2 ^ nvA * B.numStates * B.numStates) + B.numStates < 2 ^ w := by wr_omega
     have hdlAB_le : treeAlphabetSize k lv le * (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) ≤
         treeAlphabetSize k lv le * (2 ^ maxNv * maxQ * maxQ) :=
-      Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) hnv_le) hqAB_le) hqAB_le)
+      Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right (by wr_omega) hnv_le) hqAB_le) hqAB_le)
     have hszAB_def : dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩ =
         treeAlphabetSize k lv le * (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) + A.numStates * B.numStates := rfl
     have hdlAB_w : treeAlphabetSize k lv le * (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) < 2 ^ w := by
       have : treeAlphabetSize k lv le * (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) ≤
           dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩ := by rw [hszAB_def]; exact Nat.le_add_right _ _
-      omega
+      wr_omega
     have hvqqA_w : 2 ^ nvA * A.numStates * A.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_left (2 ^ nvA * A.numStates * A.numStates) hσ_pos; omega
+      have := Nat.le_mul_of_pos_left (2 ^ nvA * A.numStates * A.numStates) hσ_pos; wr_omega
     have hvqA_w : 2 ^ nvA * A.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_right (2 ^ nvA * A.numStates) A.init.pos; omega
+      have := Nat.le_mul_of_pos_right (2 ^ nvA * A.numStates) A.init.pos; wr_omega
     have hvqqB_w : 2 ^ nvA * B.numStates * B.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_left (2 ^ nvA * B.numStates * B.numStates) hσ_pos; omega
+      have := Nat.le_mul_of_pos_left (2 ^ nvA * B.numStates * B.numStates) hσ_pos; wr_omega
     have hvqB_w : 2 ^ nvA * B.numStates < 2 ^ w := by
-      have := Nat.le_mul_of_pos_right (2 ^ nvA * B.numStates) B.init.pos; omega
+      have := Nat.le_mul_of_pos_right (2 ^ nvA * B.numStates) B.init.pos; wr_omega
     have hvqqAB_w : 2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates) < 2 ^ w := by
-      have := Nat.le_mul_of_pos_left (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) hσ_pos; omega
+      have := Nat.le_mul_of_pos_left (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates)) hσ_pos; wr_omega
     have hvqAB_w : 2 ^ nvA * (A.numStates * B.numStates) < 2 ^ w := by
-      have := Nat.le_mul_of_pos_right (2 ^ nvA * (A.numStates * B.numStates)) (Nat.mul_pos A.init.pos B.init.pos); omega
+      have := Nat.le_mul_of_pos_right (2 ^ nvA * (A.numStates * B.numStates)) (Nat.mul_pos A.init.pos B.init.pos); wr_omega
     have hinitAB_lt : A.init.1 * B.numStates + B.init.1 < A.numStates * B.numStates :=
       (DTA.pairFin A.init B.init).2
     have hfree_split :
@@ -289,7 +289,7 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
           Assn.free (arenaAddr + (bump + dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩))
             (arenaCap - (bump + dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩)) * Assn.gc := by
       simpa only [Nat.add_assoc, Nat.sub_sub] using
-        free_arena_split (arenaAddr + bump) (dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩) (arenaCap - bump) (by omega)
+        free_arena_split (arenaAddr + bump) (dtaSize (treeAlphabetSize k lv le) ⟨nvA, A.and B⟩) (arenaCap - bump) (by wr_omega)
     sep_apply unpack_dtaStkBufs stkBase maxDepth bufs
     sep_apply (show stkArenaAssn (treeAlphabetSize k lv le) arenaAddr
           (⟨⟨nvA, B⟩, ptrB, deadB⟩ :: ⟨⟨nvA, A⟩, ptrA, deadA⟩ :: rest) bump ≤
@@ -307,17 +307,17 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
     rw [hszAB_def]
     sep_step; simp only [List.getElem_cons_zero] at hsp; subst sp
     sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hbump_1; subst bump_1
-    sep_step; have hiB_eq : iB = rest.length + 1 := by omega
+    sep_step; have hiB_eq : iB = rest.length + 1 := by wr_omega
     clear hiB; subst hiB_eq
-    sep_step; have hiA_eq : iA = rest.length := by omega
+    sep_step; have hiA_eq : iA = rest.length := by wr_omega
     clear hiA; subst hiA_eq
-    sep_step; rw [hvA_top (by omega)] at hV; subst V
-    sep_step; rw [hqA_top (by omega)] at hqA; subst qA
-    sep_step; rw [hinitA_top (by omega)] at hinitA; subst initA
-    sep_step; rw [hptrA_top (by omega)] at hptrA_1; subst ptrA_1
-    sep_step; rw [hqB_top (by omega)] at hqB; subst qB
-    sep_step; rw [hinitB_top (by omega)] at hinitB; subst initB
-    sep_step; rw [hptrB_top (by omega)] at hptrB_1; subst ptrB_1
+    sep_step; rw [hvA_top (by wr_omega)] at hV; subst V
+    sep_step; rw [hqA_top (by wr_omega)] at hqA; subst qA
+    sep_step; rw [hinitA_top (by wr_omega)] at hinitA; subst initA
+    sep_step; rw [hptrA_top (by wr_omega)] at hptrA_1; subst ptrA_1
+    sep_step; rw [hqB_top (by wr_omega)] at hqB; subst qB
+    sep_step; rw [hinitB_top (by wr_omega)] at hinitB; subst initB
+    sep_step; rw [hptrB_top (by wr_omega)] at hptrB_1; subst ptrB_1
     sep_step; try subst accA
     sep_step; try subst accB
     sep_step -- out
@@ -351,7 +351,7 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
         have := hbufs_rest'.v_take; rw [hrl] at this
         rw [← this, (dtaStkBufs_ok_pop hbufsA).v_take]
       refine ⟨hbufs.nv_len, hbufs.v_len, by simp [hbufs.q_len], by simp [hbufs.init_len], by simp [hbufs.ptr_len],
-        by simp [slots', hrl]; omega, ?_, ?_, ?_, ?_, ?_⟩
+        by simp [slots', hrl]; wr_omega, ?_, ?_, ?_, ?_, ?_⟩
       · simp only [slots', List.length_cons, hrl, List.reverse_cons, List.map_append, List.map_singleton, hrev_nv]
         simpa [List.reverse_cons] using hbufsA.nv_take
       · simp only [slots', List.length_cons, hrl, List.reverse_cons, List.map_append, List.map_singleton, hrev_v]
@@ -360,19 +360,19 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
         have hrlq : (rest'.reverse.map fun s => s.entry.2.numStates).length = rest.length := by simp [hrl]
         simpa only [hrlq] using dtaStkBufs_list_take_set (buf := bufs.qB)
           (xs := rest'.reverse.map fun s => s.entry.2.numStates) (val := A.numStates * B.numStates)
-          (by rw [hrlq, ← hrl]; exact hbufs_rest'.q_take) (by rw [hrlq, hbufs.q_len]; omega)
+          (by rw [hrlq, ← hrl]; exact hbufs_rest'.q_take) (by rw [hrlq, hbufs.q_len]; wr_omega)
       · simp only [slots', List.length_cons, hrl, List.reverse_cons, List.map_append, List.map_singleton]
         have hinit_val : (A.and B).init.1 = A.init.1 * B.numStates + B.init.1 := rfl
         rw [hinit_val]
         have hrli : (rest'.reverse.map fun s => s.entry.2.init.1).length = rest.length := by simp [hrl]
         simpa only [hrli] using dtaStkBufs_list_take_set (buf := bufs.initB)
           (xs := rest'.reverse.map fun s => s.entry.2.init.1) (val := A.init.1 * B.numStates + B.init.1)
-          (by rw [hrli, ← hrl]; exact hbufs_rest'.init_take) (by rw [hrli, hbufs.init_len]; omega)
+          (by rw [hrli, ← hrl]; exact hbufs_rest'.init_take) (by rw [hrli, hbufs.init_len]; wr_omega)
       · simp only [slots', List.length_cons, hrl, List.reverse_cons, List.map_append, List.map_singleton]
         have hrlp : (rest'.reverse.map fun s => s.ptr).length = rest.length := by simp [hrl]
         simpa only [hrlp] using dtaStkBufs_list_take_set (buf := bufs.ptrB)
           (xs := rest'.reverse.map fun s => s.ptr) (val := arenaAddr + bump)
-          (by rw [hrlp, ← hrl]; exact hbufs_rest'.ptr_take) (by rw [hrlp, hbufs.ptr_len]; omega)
+          (by rw [hrlp, ← hrl]; exact hbufs_rest'.ptr_take) (by rw [hrlp, hbufs.ptr_len]; wr_omega)
     let bufs' : DtaStkBufs :=
       ⟨bufs.nvB, bufs.vB,
        bufs.qB.set rest.length (A.numStates * B.numStates),
@@ -384,10 +384,10 @@ theorem evalAndWram_meets {w : ℕ} {p : Program} {f andP : ℕ}
     · simp [absorbDead_length]
     · have h1 : 300 * (treeAlphabetSize k lv le * (2 ^ nvA * (A.numStates * B.numStates) * (A.numStates * B.numStates))) ≤
           (150 * (maxQ * maxQ) + 320) * (treeAlphabetSize k lv le * (2 ^ maxNv * maxQ * maxQ)) :=
-        Nat.mul_le_mul (by omega) hdlAB_le
+        Nat.mul_le_mul (by wr_omega) hdlAB_le
       have h2 : 100 * (A.numStates * B.numStates) ≤ (70 * maxQ + 200) * maxQ :=
-        le_trans (Nat.mul_le_mul_left 100 hqAB_le) (Nat.mul_le_mul_right maxQ (by omega))
-      unfold evalStepCost; omega
+        le_trans (Nat.mul_le_mul_left 100 hqAB_le) (Nat.mul_le_mul_right maxQ (by wr_omega))
+      unfold evalStepCost; wr_omega
     · simp [absorbDead_map_entry, hout_eq]
 
 /-- Execute `project` (`op = 7`) popping `A` and pushing `A.project` at `arenaAddr + bump`. -/
@@ -444,42 +444,42 @@ theorem evalProjWram_meets {w : ℕ} {p : Program} {f pow2P projP : ℕ}
       have hqP_le : 2 ^ A.numStates ≤ maxQ := (hout_bd ⟨nv, A.project⟩ (by rw [hout_eq]; simp)).2
       have hszP_le : dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩ ≤
           dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv :=
-        dtaSize_le_maxCell ⟨nv, A.project⟩ (show nv ≤ maxNv by omega) hqP_le
+        dtaSize_le_maxCell ⟨nv, A.project⟩ (show nv ≤ maxNv by wr_omega) hqP_le
       have harena_orig := harena
       rcases harena with ⟨hptrA_ge, hptrA_end, hrest_ok⟩
       dsimp only [dtaSize, dtaDeltaLen] at hptrA_ge hptrA_end
       have h2nv_div : 2 ^ (nv + 1) / 2 = 2 ^ nv := by
-        rw [Nat.pow_succ]; exact Nat.mul_div_cancel _ (by omega)
+        rw [Nat.pow_succ]; exact Nat.mul_div_cancel _ (by wr_omega)
       have h2qA_w : 2 ^ A.numStates < 2 ^ w := by
-        have : 2 ^ A.numStates ≤ dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv := by unfold dtaMaxCell; omega
-        omega
+        have : 2 ^ A.numStates ≤ dtaMaxCell (treeAlphabetSize k lv le) maxQ maxNv := by unfold dtaMaxCell; wr_omega
+        wr_omega
       have h2init_w : 2 ^ A.init.1 < 2 ^ w :=
-        lt_of_lt_of_le (Nat.pow_lt_pow_right (by omega) A.init.2) (le_of_lt h2qA_w)
-      have hdlA_w : treeAlphabetSize k lv le * (2 ^ (nv + 1) * A.numStates * A.numStates) < 2 ^ w := by omega
+        lt_of_lt_of_le (Nat.pow_lt_pow_right (by wr_omega) A.init.2) (le_of_lt h2qA_w)
+      have hdlA_w : treeAlphabetSize k lv le * (2 ^ (nv + 1) * A.numStates * A.numStates) < 2 ^ w := by wr_omega
       have hvqqA_w : 2 ^ (nv + 1) * A.numStates * A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_left (2 ^ (nv + 1) * A.numStates * A.numStates) hσ_pos; omega
+        have := Nat.le_mul_of_pos_left (2 ^ (nv + 1) * A.numStates * A.numStates) hσ_pos; wr_omega
       have hvqA_w : 2 ^ (nv + 1) * A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_right (2 ^ (nv + 1) * A.numStates) A.init.pos; omega
+        have := Nat.le_mul_of_pos_right (2 ^ (nv + 1) * A.numStates) A.init.pos; wr_omega
       have hdlP_le : treeAlphabetSize k lv le * (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) ≤
           treeAlphabetSize k lv le * (2 ^ maxNv * maxQ * maxQ) :=
-        Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right (by omega) (by omega)) hqP_le) hqP_le)
+        Nat.mul_le_mul_left _ (Nat.mul_le_mul (Nat.mul_le_mul (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) hqP_le) hqP_le)
       have hszP_def : dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩ =
           treeAlphabetSize k lv le * (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) + 2 ^ A.numStates := rfl
       have hdlP_w : treeAlphabetSize k lv le * (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) < 2 ^ w := by
         have : treeAlphabetSize k lv le * (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) ≤
             dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩ := by rw [hszP_def]; exact Nat.le_add_right _ _
-        omega
+        wr_omega
       have hvqqP_w : 2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_left (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) hσ_pos; omega
+        have := Nat.le_mul_of_pos_left (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates) hσ_pos; wr_omega
       have hvqP_w : 2 ^ nv * 2 ^ A.numStates < 2 ^ w := by
-        have := Nat.le_mul_of_pos_right (2 ^ nv * 2 ^ A.numStates) (Nat.two_pow_pos A.numStates); omega
+        have := Nat.le_mul_of_pos_right (2 ^ nv * 2 ^ A.numStates) (Nat.two_pow_pos A.numStates); wr_omega
       have hfree_split :
           Assn.free (arenaAddr + bump) (arenaCap - bump) ≤
             Assn.free (arenaAddr + bump) (dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩) *
             Assn.free (arenaAddr + (bump + dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩))
               (arenaCap - (bump + dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩)) * Assn.gc := by
         simpa only [Nat.add_assoc, Nat.sub_sub] using
-          free_arena_split (arenaAddr + bump) (dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩) (arenaCap - bump) (by omega)
+          free_arena_split (arenaAddr + bump) (dtaSize (treeAlphabetSize k lv le) ⟨nv, A.project⟩) (arenaCap - bump) (by wr_omega)
       sep_apply unpack_dtaStkBufs stkBase maxDepth bufs
       sep_apply (show stkArenaAssn (treeAlphabetSize k lv le) arenaAddr
             (⟨⟨nv + 1, A⟩, ptrA, deadA⟩ :: rest) bump ≤
@@ -494,7 +494,7 @@ theorem evalProjWram_meets {w : ℕ} {p : Program} {f pow2P projP : ℕ}
       rw [hszP_def]
       sep_step; simp only [List.getElem_cons_zero] at hsp; subst sp
       sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hbump_1; subst bump_1
-      sep_step; have htop_eq : top = rest.length := by omega
+      sep_step; have htop_eq : top = rest.length := by wr_omega
       clear htop; subst htop_eq
       sep_step; rw [hnv_top] at hnvA; subst nvA
       sep_step; rw [hv_top] at hVA; subst VA
@@ -530,7 +530,7 @@ theorem evalProjWram_meets {w : ℕ} {p : Program} {f pow2P projP : ℕ}
             bufs.ptrB.set rest.length (arenaAddr + bump)⟩ : DtaStkBufs).Ok maxDepth slots' := by
         have hrl : rest'.length = rest.length := absorbDead_length _ _
         have hinit_eq : A.project.init.1 = 2 ^ A.init.1 := project_init_val A
-        have hp := dtaStkBufs_ok_push hbufs_rest' (by rw [hrl]; omega) ⟨⟨nv, A.project⟩, arenaAddr + bump, 0⟩
+        have hp := dtaStkBufs_ok_push hbufs_rest' (by rw [hrl]; wr_omega) ⟨⟨nv, A.project⟩, arenaAddr + bump, 0⟩
         simpa only [slots', hrl, hinit_eq, hqP_eq] using hp
       let bufs' : DtaStkBufs :=
         ⟨bufs.nvB.set rest.length nv,
@@ -547,12 +547,12 @@ theorem evalProjWram_meets {w : ℕ} {p : Program} {f pow2P projP : ℕ}
         have h1 : (150 * (A.numStates * A.numStates) + 220) *
               (treeAlphabetSize k lv le * (2 ^ nv * 2 ^ A.numStates * 2 ^ A.numStates)) ≤
             (150 * (maxQ * maxQ) + 320) * (treeAlphabetSize k lv le * (2 ^ maxNv * maxQ * maxQ)) :=
-          Nat.mul_le_mul (by omega) hdlP_le
+          Nat.mul_le_mul (by wr_omega) hdlP_le
         have h2a : (70 * A.numStates + 100) * 2 ^ A.numStates ≤ (70 * maxQ + 100) * maxQ :=
-          Nat.mul_le_mul (by omega) hqP_le
-        have h2b : 30 * A.numStates + 30 * A.init.1 ≤ 100 * maxQ := by omega
+          Nat.mul_le_mul (by wr_omega) hqP_le
+        have h2b : 30 * A.numStates + 30 * A.init.1 ≤ 100 * maxQ := by wr_omega
         have h2c : (70 * maxQ + 100) * maxQ + 100 * maxQ = (70 * maxQ + 200) * maxQ := by ring
-        unfold evalStepCost; omega
+        unfold evalStepCost; wr_omega
       · simp [absorbDead_map_entry, hout_eq]
 
 /-- Dispatch one combinator RPN instruction (`5` = neg, `6` = and, `7` = project). -/
@@ -580,7 +580,7 @@ theorem evalRpnCombWram_meets {w : ℕ} {p : Program} {f negE andE projE : ℕ}
     hstk_w harena_w hst_w hw100
   dsimp only [evalRpnCombSpec, combOpSpec] at *
   have hge40 : 40 ≤ evalStepCost (treeAlphabetSize k lv le) d.maxQ d.maxNv := by
-    unfold evalStepCost; omega
+    unfold evalStepCost; wr_omega
   sep_step
   · sep_step from ⟨k, lv, le, d⟩
     sep_run

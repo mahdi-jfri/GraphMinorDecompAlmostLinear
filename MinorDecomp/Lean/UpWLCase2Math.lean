@@ -44,7 +44,7 @@ theorem Valid.parHalf_spec (hV : S.Valid G) (tN : S.ActiveNode) (htr : tN.1 ≠ 
     S.hNode.getD (S.parHalf tN.1) 0 = S.parNode tN.1 ∧
       S.hNode.getD (S.hOpp.getD (S.parHalf tN.1) 0) 0 = tN.1 ∧ S.isActiveH (S.parHalf tN.1) := by
   obtain ⟨p, -, -, -, hte, hends⟩ := hV.parNode_spec tN htr
-  set te := S.nParEdge.getD tN.1 0 with hte_def
+  wr_set te := S.nParEdge.getD tN.1 0 with hte_def
   obtain ⟨-, -, -, -, hne, ho0, ho1, he0, he1⟩ := hV.te_valid te hte
   unfold parHalf SBDState.parNode SBDState.otherEnd
   rw [← hte_def]
@@ -83,7 +83,7 @@ lemma ValidAdh.nSize_le (hVA : S.ValidAdh G) {x : ℕ} (hx : x < S.capN)
   have h2 := hVA.sum_saF_le
   have h3 : 3 * (hVA.1.toSBD.adhSize + 1) * G.edges.card ≤ 3 * (a + 1) * G.edges.card := by
     gcongr
-  omega
+  wr_omega
 
 /-! ## Case 2.1 -/
 
@@ -149,7 +149,7 @@ theorem Valid.kp_part_pre (hV : S.Valid G) (pN : S.ActiveNode) (hpd : 2 ≤ S.ac
     rw [this]
     rcases j with _ | j
     · simp
-    · have hj' : j < Es.length := by omega
+    · have hj' : j < Es.length := by wr_omega
       simp only [List.getD_cons_succ, List.getD_eq_getElem _ _ hj']
       have hne := hK.ne _ (List.getElem_mem hj')
       exact List.length_pos_iff.mpr hne
@@ -167,7 +167,7 @@ theorem Valid.kp_part_pre (hV : S.Valid G) (pN : S.ActiveNode) (hpd : 2 ≤ S.ac
       unfold torsoEdgeSet
       rw [← (hV.node_dll pN.1 pN.2.1 pN.2.2).2.1]
       exact (List.toFinset_card_le _).trans (List.length_map _).le
-    omega
+    wr_omega
 
 /-- **Case 2.2 from Lemma 10.1.** For the parts `Es` of Lemma 10.1 on `torso(p)` with `A = {e_t}`
 (at least one part, and fewer than `nDeg[p] - 2` of them), the result of the implicit split of
@@ -211,7 +211,7 @@ theorem UpLoopInv.kp_parts_ok (hJ : UpLoopInv G k s S0 q i S ps) (hq : S0.IsTopO
     intro h1
     apply filter_two_le_ne_nil
     simp only [List.length_cons] at h1
-    omega
+    wr_omega
   exact hJ.case22_ok hq htq ht htP hpar hpd hT hN hQ hcsr hne1 hst hVA'
 
 end SBDState

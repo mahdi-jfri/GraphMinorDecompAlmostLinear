@@ -103,7 +103,7 @@ lemma mappedAdjPairsRow_len_le (verts adj vToX : List ℕ) (stride lx r : ℕ) :
   | k + 1 => by
     dsimp only [mappedAdjPairsRow]
     have ih := mappedAdjPairsRow_len_le verts adj vToX stride lx r k
-    split_ifs <;> simp <;> omega
+    split_ifs <;> simp <;> wr_omega
 
 lemma mappedAdjPairs_len_le (verts adj vToX : List ℕ) (stride lx : ℕ) :
     ∀ r, (mappedAdjPairs verts adj vToX stride lx r).length ≤ r * lx
@@ -114,7 +114,7 @@ lemma mappedAdjPairs_len_le (verts adj vToX : List ℕ) (stride lx : ℕ) :
     have ih := mappedAdjPairs_len_le verts adj vToX stride lx r
     have hrow := mappedAdjPairsRow_len_le verts adj vToX stride lx r lx
     have hmul : (r + 1) * lx = r * lx + lx := by ring
-    omega
+    wr_omega
 
 lemma mem_mappedAdjPairsRow_iff (verts adj vToX : List ℕ) (stride lx r : ℕ) :
     ∀ k p, p ∈ mappedAdjPairsRow verts adj vToX stride lx r k ↔
@@ -127,21 +127,21 @@ lemma mem_mappedAdjPairsRow_iff (verts adj vToX : List ℕ) (stride lx r : ℕ) 
     simp only [mappedAdjPairsRow, List.mem_append, mem_mappedAdjPairsRow_iff verts adj vToX stride lx r k]
     constructor
     · rintro (⟨s, h1, h2, h3, h4⟩ | h)
-      · exact ⟨s, h1, by omega, h3, h4⟩
+      · exact ⟨s, h1, by wr_omega, h3, h4⟩
       · split_ifs at h with hc hlt hgt
-        · simp only [List.mem_singleton] at h; exact ⟨k, hc.1, by omega, hc.2, Or.inl ⟨hlt, h⟩⟩
-        · simp only [List.mem_singleton] at h; exact ⟨k, hc.1, by omega, hc.2, Or.inr ⟨hgt, h⟩⟩
+        · simp only [List.mem_singleton] at h; exact ⟨k, hc.1, by wr_omega, hc.2, Or.inl ⟨hlt, h⟩⟩
+        · simp only [List.mem_singleton] at h; exact ⟨k, hc.1, by wr_omega, hc.2, Or.inr ⟨hgt, h⟩⟩
         · simp at h
         · simp at h
     · rintro ⟨s, h1, h2, h3, h4⟩
       by_cases hsk : s < k
       · exact Or.inl ⟨s, h1, hsk, h3, h4⟩
-      · have hseq : s = k := by omega
+      · have hseq : s = k := by wr_omega
         subst hseq; right
         simp only [h1, h3, and_self, ↓reduceIte]
         rcases h4 with ⟨hlt, hp⟩ | ⟨hgt, hp⟩
         · rw [if_pos hlt, hp]; simp
-        · have hnot : ¬ vToX.getD (verts.getD r 0) 0 < vToX.getD (verts.getD s 0) 0 := by omega
+        · have hnot : ¬ vToX.getD (verts.getD r 0) 0 < vToX.getD (verts.getD s 0) 0 := by wr_omega
           rw [if_neg hnot, if_pos hgt, hp]; simp
 
 lemma mem_mappedAdjPairs_iff (verts adj vToX : List ℕ) (stride lx : ℕ) :
@@ -156,12 +156,12 @@ lemma mem_mappedAdjPairs_iff (verts adj vToX : List ℕ) (stride lx : ℕ) :
       mem_mappedAdjPairsRow_iff]
     constructor
     · rintro (⟨r, s, h1, h2, h3, h4, h5⟩ | ⟨s, h2, h3, h4, h5⟩)
-      · exact ⟨r, s, by omega, h2, h3, h4, h5⟩
-      · exact ⟨m, s, by omega, h2, h3, h4, h5⟩
+      · exact ⟨r, s, by wr_omega, h2, h3, h4, h5⟩
+      · exact ⟨m, s, by wr_omega, h2, h3, h4, h5⟩
     · rintro ⟨r, s, h1, h2, h3, h4, h5⟩
       by_cases hrm : r < m
       · exact Or.inl ⟨r, s, hrm, h2, h3, h4, h5⟩
-      · have hreq : r = m := by omega
+      · have hreq : r = m := by wr_omega
         subst hreq; exact Or.inr ⟨s, h2, h3, h4, h5⟩
 
 lemma mappedAdjPairs_finGraph_iff {stride n : ℕ} {H : FinGraph} (hcan : H.IsCanonical)
@@ -179,8 +179,8 @@ lemma mappedAdjPairs_finGraph_iff {stride n : ℕ} {H : FinGraph} (hcan : H.IsCa
     exact ⟨i, hi, hxi, hxi ▸ hmark.2.2.2.2.2.2 i hi⟩
   constructor
   · rintro ⟨r, s, hr, hrs, hs, hadj, hcase⟩
-    have hr' : r < (H.verts.sort (· ≤ ·)).length := by omega
-    have hs' : s < (H.verts.sort (· ≤ ·)).length := by omega
+    have hr' : r < (H.verts.sort (· ≤ ·)).length := by wr_omega
+    have hs' : s < (H.verts.sort (· ≤ ·)).length := by wr_omega
     have hgr : (H.verts.sort (· ≤ ·)).getD r 0 = (H.verts.sort (· ≤ ·))[r]'hr' :=
       List.getD_eq_getElem _ 0 hr'
     have hgs : (H.verts.sort (· ≤ ·)).getD s 0 = (H.verts.sort (· ≤ ·))[s]'hs' :=
@@ -220,14 +220,14 @@ lemma mappedAdjPairs_finGraph_iff {stride n : ℕ} {H : FinGraph} (hcan : H.IsCa
     have hva_inv : vToX.getD (xToV[a]'ha) 0 = a := hmark.2.2.2.2.2.2 a ha
     have hvb_inv : vToX.getD (xToV[b]'hb) 0 = b := hmark.2.2.2.2.2.2 b hb
     rcases lt_or_gt_of_ne hne_r with hlt | hgt
-    · refine ⟨ra, rb, by omega, hlt, by omega, ?_, ?_⟩
-      · rw [encodeClAdj_getD_lt hcard (by omega) (by omega),
+    · refine ⟨ra, rb, by wr_omega, hlt, by wr_omega, ?_, ?_⟩
+      · rw [encodeClAdj_getD_lt hcard (by wr_omega) (by wr_omega),
             List.getD_eq_getElem _ 0 hra, List.getD_eq_getElem _ 0 hrb, hgra, hgrb]
         exact if_pos ⟨hne_v, hva_mem, hvb_mem, hedge⟩
       · rw [List.getD_eq_getElem _ 0 hra, List.getD_eq_getElem _ 0 hrb, hgra, hgrb, hva_inv, hvb_inv]
         exact Or.inl ⟨hab, rfl⟩
-    · refine ⟨rb, ra, by omega, hgt, by omega, ?_, ?_⟩
-      · rw [encodeClAdj_getD_lt hcard (by omega) (by omega),
+    · refine ⟨rb, ra, by wr_omega, hgt, by wr_omega, ?_, ?_⟩
+      · rw [encodeClAdj_getD_lt hcard (by wr_omega) (by wr_omega),
             List.getD_eq_getElem _ 0 hrb, List.getD_eq_getElem _ 0 hra, hgrb, hgra]
         exact if_pos ⟨Ne.symm hne_v, hvb_mem, hva_mem, Sym2.eq_swap ▸ hedge⟩
       · rw [List.getD_eq_getElem _ 0 hrb, List.getD_eq_getElem _ 0 hra, hgrb, hgra, hvb_inv, hva_inv]
@@ -308,9 +308,9 @@ lemma mappedAdjPairsRow_le (verts adj vToX : List ℕ) (stride lx r : ℕ) :
   | 0, _ => rfl
   | k + 1, hk => by
     dsimp only [mappedAdjPairsRow]
-    have hnot : ¬ (r < k ∧ adj.getD (r * stride + k) 0 = 1) := by omega
+    have hnot : ¬ (r < k ∧ adj.getD (r * stride + k) 0 = 1) := by wr_omega
     simp only [hnot, ↓reduceIte, List.append_nil]
-    exact mappedAdjPairsRow_le verts adj vToX stride lx r k (by omega)
+    exact mappedAdjPairsRow_le verts adj vToX stride lx r k (by wr_omega)
 
 lemma mappedAdjPairsRow_len_le_sub (verts adj vToX : List ℕ) (stride lx r : ℕ) :
     ∀ k, (mappedAdjPairsRow verts adj vToX stride lx r k).length ≤ k - (r + 1)
@@ -319,15 +319,15 @@ lemma mappedAdjPairsRow_len_le_sub (verts adj vToX : List ℕ) (stride lx r : �
     dsimp only [mappedAdjPairsRow]
     by_cases hk : r < k
     · have ih := mappedAdjPairsRow_len_le_sub verts adj vToX stride lx r k
-      split_ifs <;> simp <;> omega
-    · have hnot : ¬ (r < k ∧ adj.getD (r * stride + k) 0 = 1) := by omega
+      split_ifs <;> simp <;> wr_omega
+    · have hnot : ¬ (r < k ∧ adj.getD (r * stride + k) 0 = 1) := by wr_omega
       simp only [hnot, ↓reduceIte, List.append_nil]
-      rw [mappedAdjPairsRow_le verts adj vToX stride lx r k (by omega)]
+      rw [mappedAdjPairsRow_le verts adj vToX stride lx r k (by wr_omega)]
       simp
 
 private lemma block_pop_one_rt (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -389,7 +389,7 @@ theorem refCollectMappedRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refCollectMappedRowSpec ws).withCost fun d _ => 80 * (d.lx - (d.r + 1)) + 30) := by
   sep_enter d with hr hlv hls hadj hvlt hcap hws hpA_end hpB_end
   sep_words
-  set ur := d.vToX.getD (d.verts.getD d.r 0) 0
+  wr_set ur := d.vToX.getD (d.verts.getD d.r 0) 0
   have hps0 : mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (d.r + 1) = [] :=
     mappedAdjPairsRow_le _ _ _ _ _ _ _ le_rfl
   sep_apply (show Assn.block (pRawA + d.cnt) (d.capRaw - d.cnt) =
@@ -416,40 +416,40 @@ theorem refCollectMappedRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
        Assn.block (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length))]⟩ : SInv))
     (fun st => d.lx - st.1)
     from (d.r + 1, 0, 0, 0) with ⟨s, e0, vs0, us0⟩
-  · set ps := mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r s
-    have hs_lt : s < d.lx := by omega
-    have hrs : d.r < s := by omega
+  · wr_set ps := mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r s
+    have hs_lt : s < d.lx := by wr_omega
+    have hrs : d.r < s := by wr_omega
     have hps_le : ps.length ≤ s - (d.r + 1) := mappedAdjPairsRow_len_le_sub _ _ _ _ _ _ s
     have hidx_lt : d.r * d.stride + s < d.adj.length := by
       rw [hadj]
       have h1 : d.r * d.stride + d.stride = (d.r + 1) * d.stride := by ring
-      have h2 : (d.r + 1) * d.stride ≤ d.stride * d.stride := Nat.mul_le_mul_right d.stride (by omega)
-      omega
-    have hrs_ws : d.r * d.stride < 2 ^ ws := by omega
+      have h2 : (d.r + 1) * d.stride ≤ d.stride * d.stride := Nat.mul_le_mul_right d.stride (by wr_omega)
+      wr_omega
+    have hrs_ws : d.r * d.stride < 2 ^ ws := by wr_omega
     sep_step -- e := mem[pAdj + r * stride + s]
     subst e
     have he_eq : d.adj[d.r * d.stride + s]'hidx_lt = d.adj.getD (d.r * d.stride + s) 0 :=
       (List.getD_eq_getElem _ 0 hidx_lt).symm
     sep_step -- if e == 1
     · have he1 : d.adj.getD (d.r * d.stride + s) 0 = 1 := by rw [← he_eq]; exact hcond_1
-      have hvs_lt : d.verts[s]'(by omega) < d.vToX.length := by
-        rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hvlt s hs_lt
+      have hvs_lt : d.verts[s]'(by wr_omega) < d.vToX.length := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hvlt s hs_lt
       sep_step -- seq_assoc
       sep_step -- vs := mem[pVerts + s]
       subst vs
       sep_step -- seq_assoc
       sep_step -- us := mem[pVToX + vs]
       subst us
-      have hus_eq : d.vToX[d.verts[s]'(by omega)]'hvs_lt = d.vToX.getD (d.verts.getD s 0) 0 := by
-        rw [List.getD_eq_getElem _ 0 (by omega : s < d.verts.length), List.getD_eq_getElem _ 0 hvs_lt]
+      have hus_eq : d.vToX[d.verts[s]'(by wr_omega)]'hvs_lt = d.vToX.getD (d.verts.getD s 0) 0 := by
+        rw [List.getD_eq_getElem _ 0 (by wr_omega : s < d.verts.length), List.getD_eq_getElem _ 0 hvs_lt]
       sep_step -- if ur < us
       · have hlt : ur < d.vToX.getD (d.verts.getD s 0) 0 := by rw [← hus_eq]; exact hcond_2
         have hps_nxt : mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1) =
             ps ++ [(ur, d.vToX.getD (d.verts.getD s 0) 0)] := by
           dsimp only [mappedAdjPairsRow, ps, ur]
           rw [if_pos ⟨hrs, he1⟩, if_pos hlt]
-        sep_apply (block_pop_one_rt (pRawA + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by omega))
-        sep_apply (block_pop_one_rt (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by omega))
+        sep_apply (block_pop_one_rt (pRawA + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by wr_omega))
+        sep_apply (block_pop_one_rt (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by wr_omega))
         sep_step -- seq_assoc
         sep_step -- mem[pRawA + out] := ur
         sep_step -- seq_assoc
@@ -459,55 +459,55 @@ theorem refCollectMappedRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         have hA_m : Assn.list (pRawA + d.cnt) (ps.map Prod.fst) * Assn.list (pRawA + (d.cnt + ps.length)) [ur] =
             Assn.list (pRawA + d.cnt) ((mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).map Prod.fst) := by
           rw [hps_nxt, List.map_append, List.map_cons, List.map_nil, Assn.list_append, List.length_map]
-          congr 2; omega
-        have hB_m : Assn.list (pRawB + d.cnt) (ps.map Prod.snd) * Assn.list (pRawB + (d.cnt + ps.length)) [d.vToX[d.verts[s]'(by omega)]'hvs_lt] =
+          congr 2; wr_omega
+        have hB_m : Assn.list (pRawB + d.cnt) (ps.map Prod.snd) * Assn.list (pRawB + (d.cnt + ps.length)) [d.vToX[d.verts[s]'(by wr_omega)]'hvs_lt] =
             Assn.list (pRawB + d.cnt) ((mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).map Prod.snd) := by
           rw [hus_eq, hps_nxt, List.map_append, List.map_cons, List.map_nil, Assn.list_append, List.length_map]
-          congr 2; omega
+          congr 2; wr_omega
         sep_apply hA_m
         sep_apply hB_m
         have hlen_nxt : (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length = ps.length + 1 := by
           rw [hps_nxt]; simp
-        have hpa_nxt : pRawA + (d.cnt + ps.length) + 1 = pRawA + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-        have hpb_nxt : pRawB + (d.cnt + ps.length) + 1 = pRawB + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-        have hrem_nxt : d.capRaw - (d.cnt + ps.length) - 1 = d.capRaw - (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-        have hout_nxt : d.cnt + ps.length + 1 = d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length := by omega
+        have hpa_nxt : pRawA + (d.cnt + ps.length) + 1 = pRawA + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+        have hpb_nxt : pRawB + (d.cnt + ps.length) + 1 = pRawB + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+        have hrem_nxt : d.capRaw - (d.cnt + ps.length) - 1 = d.capRaw - (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+        have hout_nxt : d.cnt + ps.length + 1 = d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length := by wr_omega
         rw [hpa_nxt, hpb_nxt, hrem_nxt, hout_nxt]
         sep_step -- s := s + 1
-      · have hnot_lt : ¬ ur < d.vToX.getD (d.verts.getD s 0) 0 := by rw [← hus_eq]; omega
+      · have hnot_lt : ¬ ur < d.vToX.getD (d.verts.getD s 0) 0 := by rw [← hus_eq]; wr_omega
         sep_step -- if us < ur
         · have hgt : d.vToX.getD (d.verts.getD s 0) 0 < ur := by rw [← hus_eq]; exact hcond_3
           have hps_nxt : mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1) =
               ps ++ [(d.vToX.getD (d.verts.getD s 0) 0, ur)] := by
             dsimp only [mappedAdjPairsRow, ps, ur]
             rw [if_pos ⟨hrs, he1⟩, if_neg hnot_lt, if_pos hgt]
-          sep_apply (block_pop_one_rt (pRawA + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by omega))
-          sep_apply (block_pop_one_rt (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by omega))
+          sep_apply (block_pop_one_rt (pRawA + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by wr_omega))
+          sep_apply (block_pop_one_rt (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length)) (by wr_omega))
           sep_step -- seq_assoc
           sep_step -- mem[pRawA + out] := us
           sep_step -- seq_assoc
           sep_step -- mem[pRawB + out] := ur
           sep_step -- out := out + 1
           subst out
-          have hA_m : Assn.list (pRawA + d.cnt) (ps.map Prod.fst) * Assn.list (pRawA + (d.cnt + ps.length)) [d.vToX[d.verts[s]'(by omega)]'hvs_lt] =
+          have hA_m : Assn.list (pRawA + d.cnt) (ps.map Prod.fst) * Assn.list (pRawA + (d.cnt + ps.length)) [d.vToX[d.verts[s]'(by wr_omega)]'hvs_lt] =
               Assn.list (pRawA + d.cnt) ((mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).map Prod.fst) := by
             rw [hus_eq, hps_nxt, List.map_append, List.map_cons, List.map_nil, Assn.list_append, List.length_map]
-            congr 2; omega
+            congr 2; wr_omega
           have hB_m : Assn.list (pRawB + d.cnt) (ps.map Prod.snd) * Assn.list (pRawB + (d.cnt + ps.length)) [ur] =
               Assn.list (pRawB + d.cnt) ((mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).map Prod.snd) := by
             rw [hps_nxt, List.map_append, List.map_cons, List.map_nil, Assn.list_append, List.length_map]
-            congr 2; omega
+            congr 2; wr_omega
           sep_apply hA_m
           sep_apply hB_m
           have hlen_nxt : (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length = ps.length + 1 := by
             rw [hps_nxt]; simp
-          have hpa_nxt : pRawA + (d.cnt + ps.length) + 1 = pRawA + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-          have hpb_nxt : pRawB + (d.cnt + ps.length) + 1 = pRawB + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-          have hrem_nxt : d.capRaw - (d.cnt + ps.length) - 1 = d.capRaw - (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by omega
-          have hout_nxt : d.cnt + ps.length + 1 = d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length := by omega
+          have hpa_nxt : pRawA + (d.cnt + ps.length) + 1 = pRawA + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+          have hpb_nxt : pRawB + (d.cnt + ps.length) + 1 = pRawB + (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+          have hrem_nxt : d.capRaw - (d.cnt + ps.length) - 1 = d.capRaw - (d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length) := by wr_omega
+          have hout_nxt : d.cnt + ps.length + 1 = d.cnt + (mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1)).length := by wr_omega
           rw [hpa_nxt, hpb_nxt, hrem_nxt, hout_nxt]
           sep_step -- s := s + 1
-        · have hnot_gt : ¬ d.vToX.getD (d.verts.getD s 0) 0 < ur := by rw [← hus_eq]; omega
+        · have hnot_gt : ¬ d.vToX.getD (d.verts.getD s 0) 0 < ur := by rw [← hus_eq]; wr_omega
           have hps_nxt : mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx d.r (s + 1) = ps := by
             dsimp only [mappedAdjPairsRow, ps, ur]
             rw [if_pos ⟨hrs, he1⟩, if_neg hnot_lt, if_neg hnot_gt, List.append_nil]
@@ -522,7 +522,7 @@ theorem refCollectMappedRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- skip
       rw [← hps_nxt]
       sep_step -- s := s + 1
-  · have hseq : s = d.lx := by omega
+  · have hseq : s = d.lx := by wr_omega
     subst hseq
     sep_step -- return out
 
@@ -570,7 +570,7 @@ theorem refCollectMappedAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Kr
       (Krow + 80) * d.lx * d.lx + 80 * d.lx + 35) := by
   sep_enter d with hlv hls hadj hvlt hcap hws hpA_end hpB_end
   sep_words
-  set stepC := Krow * d.lx + 80 with hsc_def
+  wr_set stepC := Krow * d.lx + 80 with hsc_def
   sep_apply (show Assn.block (pRawA + d.cnt) (d.capRaw - d.cnt) =
     Assn.list (pRawA + d.cnt) ((mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx 0).map Prod.fst) *
     Assn.block (pRawA + (d.cnt + (mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx 0).length))
@@ -594,49 +594,49 @@ theorem refCollectMappedAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Kr
        Assn.block (pRawB + (d.cnt + ps.length)) (d.capRaw - (d.cnt + ps.length))]⟩ : SInv))
     (fun st => d.lx - st.1)
     from (0, 0, 0) with ⟨r, vr0, ur0⟩
-  · set ps := mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx r
-    have hr_lt : r < d.lx := by omega
+  · wr_set ps := mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx r
+    have hr_lt : r < d.lx := by wr_omega
     have hps_le : ps.length ≤ r * d.lx := mappedAdjPairs_len_le _ _ _ _ _ r
-    have hmul_le : (r + 1) * d.lx ≤ d.lx * d.lx := Nat.mul_le_mul_right d.lx (by omega)
+    have hmul_le : (r + 1) * d.lx ≤ d.lx * d.lx := Nat.mul_le_mul_right d.lx (by wr_omega)
     have hmul_eq : (r + 1) * d.lx = r * d.lx + d.lx := by ring
-    have hvr_lt : d.verts[r]'(by omega) < d.vToX.length := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hvlt r hr_lt
+    have hvr_lt : d.verts[r]'(by wr_omega) < d.vToX.length := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hvlt r hr_lt
     sep_step -- vr := mem[pVerts + r]
     subst vr
     sep_step -- ur := mem[pVToX + vr]
     subst ur
-    have hur_eq : d.vToX[d.verts[r]'(by omega)]'hvr_lt = d.vToX.getD (d.verts.getD r 0) 0 := by
-      rw [List.getD_eq_getElem _ 0 (by omega : r < d.verts.length), List.getD_eq_getElem _ 0 hvr_lt]
+    have hur_eq : d.vToX[d.verts[r]'(by wr_omega)]'hvr_lt = d.vToX.getD (d.verts.getD r 0) 0 := by
+      rw [List.getD_eq_getElem _ 0 (by wr_omega : r < d.verts.length), List.getD_eq_getElem _ 0 hvr_lt]
     rw [hur_eq]
     sep_step from (⟨d.verts, d.adj, d.vToX, d.stride, d.lx, r, d.cnt + ps.length, d.capRaw⟩ : RefCollectRowIn)
-    set rowPs := mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx r d.lx
+    wr_set rowPs := mappedAdjPairsRow d.verts d.adj d.vToX d.stride d.lx r d.lx
     have hA_m : Assn.list (pRawA + d.cnt) (ps.map Prod.fst) *
         Assn.list (pRawA + (d.cnt + ps.length)) (rowPs.map Prod.fst) =
         Assn.list (pRawA + d.cnt) ((mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx (r + 1)).map Prod.fst) := by
       simp only [mappedAdjPairs, ps, rowPs, List.map_append, Assn.list_append, List.length_map]
-      congr 2; omega
+      congr 2; wr_omega
     have hB_m : Assn.list (pRawB + d.cnt) (ps.map Prod.snd) *
         Assn.list (pRawB + (d.cnt + ps.length)) (rowPs.map Prod.snd) =
         Assn.list (pRawB + d.cnt) ((mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx (r + 1)).map Prod.snd) := by
       simp only [mappedAdjPairs, ps, rowPs, List.map_append, Assn.list_append, List.length_map]
-      congr 2; omega
+      congr 2; wr_omega
     sep_apply hA_m
     sep_apply hB_m
     have hlen_eq : d.cnt + ps.length + rowPs.length =
         d.cnt + (mappedAdjPairs d.verts d.adj d.vToX d.stride d.lx (r + 1)).length := by
-      simp only [mappedAdjPairs, ps, rowPs, List.length_append]; omega
+      simp only [mappedAdjPairs, ps, rowPs, List.length_append]; wr_omega
     rw [hlen_eq]
     have hcr : (stepC : ℤ) * ((d.lx : ℤ) - ((r + 1 : ℕ) : ℤ)) + 12 ≤
         (stepC : ℤ) * ((d.lx : ℤ) - (r : ℤ)) + 12 - 16 - (Krow * (d.lx - (r + 1)) + 30 : ℕ) - 16 := by
       have hmul : (stepC : ℤ) * ((d.lx : ℤ) - (r : ℤ)) =
           (stepC : ℤ) * ((d.lx : ℤ) - ((r + 1 : ℕ) : ℤ)) + (stepC : ℤ) := by push_cast; ring
-      have hk_le : Krow * (d.lx - (r + 1)) ≤ Krow * d.lx := Nat.mul_le_mul_left Krow (by omega)
-      rw [hmul, hsc_def]; push_cast; linarith
+      have hk_le : Krow * (d.lx - (r + 1)) ≤ Krow * d.lx := Nat.mul_le_mul_left Krow (by wr_omega)
+      rw [hmul, hsc_def]; push_cast; wr_linarith
     sep_step -- r := r + 1
-  · have hreq : r = d.lx := by omega
+  · have hreq : r = d.lx := by wr_omega
     subst hreq
     sep_step -- return out
-  · dsimp only [stepC]; push_cast; nlinarith
+  · dsimp only [stepC]; push_cast; wr_nlinarith
 
 /-- Processes one appendix node `u` (`isApp[u] = 1`), appending its mapped edges via `collectAdjP`. -/
 wram_def refCollectTorsoApp (collectAdjP : ℕ)
@@ -706,10 +706,10 @@ lemma torsoRawPairs_len_le (order isApp vToX : List ℕ) (B M : ℕ) (hBM : B �
   | k + 1, hk => by
     dsimp only [torsoRawPairs]
     rw [List.length_append]
-    have ih := torsoRawPairs_len_le order isApp vToX B M hBM nodeGraph hcard k (by omega)
-    have hcu := hcard k (by omega)
+    have ih := torsoRawPairs_len_le order isApp vToX B M hBM nodeGraph hcard k (by wr_omega)
+    have hcu := hcard k (by wr_omega)
     have hcM : (nodeGraph (order.getD k 0)).verts.card ≤ M := by
-      dsimp only at hcu; split_ifs at hcu <;> omega
+      dsimp only at hcu; split_ifs at hcu <;> wr_omega
     have hmap := mappedAdjPairs_len_le
       ((nodeGraph (order.getD k 0)).verts.sort (· ≤ ·))
       (encodeClAdj (if isApp.getD (order.getD k 0) 0 = 1 then M else B) (nodeGraph (order.getD k 0)))
@@ -718,7 +718,7 @@ lemma torsoRawPairs_len_le (order isApp vToX : List ℕ) (B M : ℕ) (hBM : B �
     have hsq : (nodeGraph (order.getD k 0)).verts.card * (nodeGraph (order.getD k 0)).verts.card ≤ M * M :=
       Nat.mul_le_mul hcM hcM
     have hmul : (k + 1) * (M * M) = k * (M * M) + M * M := by ring
-    omega
+    wr_omega
 
 lemma mem_torsoRawPairs_iff (order isApp vToX : List ℕ) (B M : ℕ) (nodeGraph : ℕ → FinGraph) :
     ∀ k p, p ∈ torsoRawPairs order isApp vToX B M nodeGraph k ↔
@@ -732,12 +732,12 @@ lemma mem_torsoRawPairs_iff (order isApp vToX : List ℕ) (B M : ℕ) (nodeGraph
     simp only [torsoRawPairs, List.mem_append, mem_torsoRawPairs_iff order isApp vToX B M nodeGraph k]
     constructor
     · rintro (⟨i, hi, hp⟩ | hp)
-      · exact ⟨i, by omega, hp⟩
-      · exact ⟨k, by omega, hp⟩
+      · exact ⟨i, by wr_omega, hp⟩
+      · exact ⟨k, by wr_omega, hp⟩
     · rintro ⟨i, hi, hp⟩
       by_cases hik : i < k
       · exact Or.inl ⟨i, hik, hp⟩
-      · have heq : i = k := by omega
+      · have heq : i = k := by wr_omega
         subst heq; exact Or.inr hp
 
 /-- Connects `torsoRawPairs` directly to the union of edges of `nodeGraph (order[i])` mapped by
@@ -790,7 +790,7 @@ private lemma clState_focus_entry_adj {c ell cap u best : ℕ} {X : Finset ℕ} 
   have hrow_eq : flatRow clStateFlat Scl u =
       [qs.length] ++ encodeClState c ell qs ++
       ((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E) := by
-    have hrow_pos : 0 < (flatRow clStateFlat Scl u).length := by rw [flatRow_length hcllen hu]; omega
+    have hrow_pos : 0 < (flatRow clStateFlat Scl u).length := by rw [flatRow_length hcllen hu]; wr_omega
     have h1 : flatRow clStateFlat Scl u =
         [(flatRow clStateFlat Scl u).getD 0 0] ++ (flatRow clStateFlat Scl u).drop 1 := by
       cases h : flatRow clStateFlat Scl u with
@@ -806,20 +806,20 @@ private lemma clState_focus_entry_adj {c ell cap u best : ℕ} {X : Finset ℕ} 
         (((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E)) := by
     conv_lhs => rw [hrow_eq]
     rw [Assn.list_append, Assn.list_append, List.length_append, List.length_singleton, henc_len]
-    congr 2; omega
+    congr 2; wr_omega
   have hfull := assn_flat_split_row pClState hcllen hu
   rw [hrow_split, assn_encodeClState_split_at (pClState + u * Scl + 1) hXleB hqs_rep.2.2 hbest_lt,
       assn_encodeClEntry_split pE hq_card] at hfull
-  set A1 := Assn.list pClState (clStateFlat.take (u * Scl))
-  set A2 := Assn.list (pClState + u * Scl) [qs.length]
-  set A3 := Assn.list (pClState + u * Scl + 1) (encodeClState c ell (qs.take best))
-  set B1 := Assn.list pE [q.1, q.2.verts.card]
-  set B2 := Assn.list (pE + 2) (q.2.verts.sort (· ≤ ·))
-  set A4 := Assn.list (pE + 2 + q.2.verts.card) (List.replicate (M - q.2.verts.card) 0)
-  set B3 := Assn.list (pE + 2 + M) (encodeClAdj M q.2)
-  set A5 := Assn.list (pClState + u * Scl + 1 + (best + 1) * E) (encodeClState c ell (qs.drop (best + 1)))
-  set A6 := Assn.list (pClState + u * Scl + 1 + qs.length * E) (((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E))
-  set A7 := Assn.list (pClState + (u + 1) * Scl) (clStateFlat.drop ((u + 1) * Scl))
+  wr_set A1 := Assn.list pClState (clStateFlat.take (u * Scl))
+  wr_set A2 := Assn.list (pClState + u * Scl) [qs.length]
+  wr_set A3 := Assn.list (pClState + u * Scl + 1) (encodeClState c ell (qs.take best))
+  wr_set B1 := Assn.list pE [q.1, q.2.verts.card]
+  wr_set B2 := Assn.list (pE + 2) (q.2.verts.sort (· ≤ ·))
+  wr_set A4 := Assn.list (pE + 2 + q.2.verts.card) (List.replicate (M - q.2.verts.card) 0)
+  wr_set B3 := Assn.list (pE + 2 + M) (encodeClAdj M q.2)
+  wr_set A5 := Assn.list (pClState + u * Scl + 1 + (best + 1) * E) (encodeClState c ell (qs.drop (best + 1)))
+  wr_set A6 := Assn.list (pClState + u * Scl + 1 + qs.length * E) (((flatRow clStateFlat Scl u).drop 1).drop (qs.length * E))
+  wr_set A7 := Assn.list (pClState + (u + 1) * Scl) (clStateFlat.drop ((u + 1) * Scl))
   refine ⟨A1 * A2 * A3 * A4 * A5 * A6 * A7, ?_⟩
   rw [flatFrameAtom_def, hfull]; ac_rfl
 
@@ -1068,37 +1068,37 @@ theorem refCollectTorsoApp_meets {ws : ℕ} {prog : Program} {f collectAdjP : �
     hadhB hqs_rep h0 htake hbest_ex hws hpA_end hpB_end
   sep_words
   rcases hbest_ex with ⟨hbest_lt, hgeq⟩
-  set M := clMaxVerts d.base.c d.base.ell
-  set E := clEntryWords d.base.c d.base.ell
-  set S_cl := clStateRowWords d.base.c d.base.ell
-  set H := d.base.nodeGraph d.u
-  set best := d.base.lamIdx.getD d.u 0
-  have hM_pos : 1 ≤ M := by dsimp only [M, clMaxVerts]; omega
+  wr_set M := clMaxVerts d.base.c d.base.ell
+  wr_set E := clEntryWords d.base.c d.base.ell
+  wr_set S_cl := clStateRowWords d.base.c d.base.ell
+  wr_set H := d.base.nodeGraph d.u
+  wr_set best := d.base.lamIdx.getD d.u 0
+  have hM_pos : 1 ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
   have hMM_pos : 1 ≤ M * M := Nat.mul_pos hM_pos hM_pos
   have hS_pos : 2 ≤ S_cl := clStateRowWords_ge_two d.base.c d.base.ell
   have hE_def : E = 2 + M + M * M := rfl
-  have hcap_pos : 1 ≤ d.base.cap := by omega
-  have hbest_eq : d.base.lamIdx[d.u]'(by omega) = best := (List.getD_eq_getElem _ 0 (by omega)).symm
+  have hcap_pos : 1 ≤ d.base.cap := by wr_omega
+  have hbest_eq : d.base.lamIdx[d.u]'(by wr_omega) = best := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have hH_card : H.verts.card ≤ M := by
     rw [← hgeq]; exact clEntryValid_card_le hadhB (hqs_rep.2.2 _ (List.getElem_mem hbest_lt))
   have hqs_le : (d.base.appQs d.u).length ≤ clMaxStates d.base.c d.base.ell := clStateRep_length_le hadhB hqs_rep
   have hpCl_end : pClState + d.base.cap * S_cl ≤ 2 ^ ws := by
     have := ‹d.base.clStateFlat ≠ [] → pClState + d.base.clStateFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos (by omega)))
+      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos (by wr_omega)))
     rwa [hcllen] at this
   have hbest_lt' : best < (d.base.appQs d.u).length := hbest_lt
-  have hbestE_lt : (best + 1) * E ≤ clMaxStates d.base.c d.base.ell * E := Nat.mul_le_mul_right E (by omega)
+  have hbestE_lt : (best + 1) * E ≤ clMaxStates d.base.c d.base.ell * E := Nat.mul_le_mul_right E (by wr_omega)
   have hbestE_eq : (best + 1) * E = best * E + E := by ring
   have huS_le : (d.u + 1) * S_cl ≤ d.base.cap * S_cl := Nat.mul_le_mul_right S_cl hu_cap
   have huS_eq : (d.u + 1) * S_cl = d.u * S_cl + S_cl := by ring
   have hS_def : S_cl = 1 + clMaxStates d.base.c d.base.ell * E := rfl
-  have huS_ws : d.u * S_cl < 2 ^ ws := by omega
-  have hbestE_ws : best * E < 2 ^ ws := by omega
-  have hpEnt_end : pClState + d.u * S_cl + 1 + best * E + E ≤ 2 ^ ws := by omega
-  have hpEnt_ws : pClState + d.u * S_cl + 1 + best * E < 2 ^ ws := by omega
-  have hpEnt1_ws : pClState + d.u * S_cl + 1 + best * E + 1 < 2 ^ ws := by omega
-  have hpEnt2_ws : pClState + d.u * S_cl + 1 + best * E + 2 < 2 ^ ws := by omega
-  have hpEnt2M_ws : pClState + d.u * S_cl + 1 + best * E + 2 + M < 2 ^ ws := by omega
+  have huS_ws : d.u * S_cl < 2 ^ ws := by wr_omega
+  have hbestE_ws : best * E < 2 ^ ws := by wr_omega
+  have hpEnt_end : pClState + d.u * S_cl + 1 + best * E + E ≤ 2 ^ ws := by wr_omega
+  have hpEnt_ws : pClState + d.u * S_cl + 1 + best * E < 2 ^ ws := by wr_omega
+  have hpEnt1_ws : pClState + d.u * S_cl + 1 + best * E + 1 < 2 ^ ws := by wr_omega
+  have hpEnt2_ws : pClState + d.u * S_cl + 1 + best * E + 2 < 2 ^ ws := by wr_omega
+  have hpEnt2M_ws : pClState + d.u * S_cl + 1 + best * E + 2 + M < 2 ^ ws := by wr_omega
   sep_step -- best := mem[pLamIdx + u]
   have hbest_sub : best_1 = best := hbest_1.trans hbest_eq
   subst hbest_sub
@@ -1122,15 +1122,15 @@ theorem refCollectTorsoApp_meets {ws : ℕ} {prog : Program} {f collectAdjP : �
     rw [List.getD_eq_getElem _ 0 hs', hvlen]
     exact hverts_n _ ((Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem hs'))
   have hcap_nxt : d.cnt + H.verts.card * H.verts.card ≤ d.base.capRaw := by
-    have : H.verts.card * H.verts.card ≤ M * M := Nat.mul_le_mul hH_card hH_card; omega
+    have : H.verts.card * H.verts.card ≤ M * M := Nat.mul_le_mul hH_card hH_card; wr_omega
   have hadj_len : (encodeClAdj M H).length = M * M := encodeClAdj_length M H
   have hws_adj : M * M + d.base.vToX.length + d.base.capRaw + 32 < 2 ^ ws := by
-    have h1 : M * M + d.base.n + d.base.capRaw + 32 < 2 ^ ws := by dsimp only [M] at hws ⊢; omega
-    omega
+    have h1 : M * M + d.base.n + d.base.capRaw + 32 < 2 ^ ws := by dsimp only [M] at hws ⊢; wr_omega
+    wr_omega
   sep_step from (⟨H.verts.sort (· ≤ ·), encodeClAdj M H, d.base.vToX, M, H.verts.card, d.cnt, d.base.capRaw⟩ : RefCollectAdjIn)
   sep_apply hFcl.symm
   have hcost_le : Kadj * (H.verts.card * H.verts.card + 1) ≤ Kadj * (M * M + 1) :=
-    Nat.mul_le_mul_left Kadj (by have := Nat.mul_le_mul hH_card hH_card; omega)
+    Nat.mul_le_mul_left Kadj (by have := Nat.mul_le_mul hH_card hH_card; wr_omega)
   sep_step -- return cnt
 
 def refCollectTorsoBagSpec (ws : ℕ) : Spec RefCollectOneIn where
@@ -1179,10 +1179,10 @@ theorem refCollectTorsoBag_meets {ws : ℕ} {prog : Program} {f collectAdjP : �
   sep_enter d with hbllen hbaglen hedgelen hvlen hu_cap hcnt_cap hverts_n
     hH_card hblu hbagu hedgu hws hpA_end hpB_end
   sep_words
-  set B := d.base.ell + 1
-  set H := d.base.nodeGraph d.u
-  have hcap_pos : 1 ≤ d.base.cap := by omega
-  have hB_pos : 1 ≤ B := by omega
+  wr_set B := d.base.ell + 1
+  wr_set H := d.base.nodeGraph d.u
+  have hcap_pos : 1 ≤ d.base.cap := by wr_omega
+  have hB_pos : 1 ≤ B := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.base.cap * B ≤ d.base.cap * (B * B) := Nat.mul_le_mul_left d.base.cap hB_le_BB
   have hpBag_end : pBag + d.base.cap * B ≤ 2 ^ ws := by
@@ -1196,7 +1196,7 @@ theorem refCollectTorsoBag_meets {ws : ℕ} {prog : Program} {f collectAdjP : �
   have huB_lt : d.u * B < d.base.cap * B := Nat.mul_lt_mul_of_pos_right hu_cap hB_pos
   have huBB_lt : d.u * (B * B) < d.base.cap * (B * B) := Nat.mul_lt_mul_of_pos_right hu_cap (Nat.mul_pos hB_pos hB_pos)
   sep_step -- lx := mem[pBagLen + u]
-  have hlx_eq : lx = H.verts.card := by rw [hlx, ← List.getD_eq_getElem _ 0 (by omega)]; exact hblu
+  have hlx_eq : lx = H.verts.card := by rw [hlx, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblu
   subst hlx_eq
   obtain ⟨Fbag, hFbag⟩ := bag_focus_node_rt pBag hu_cap hbaglen hH_card hbagu
   obtain ⟨Fedg, hFedg⟩ := edges_focus_node_rt pEdges hu_cap hedgelen hedgu
@@ -1208,14 +1208,14 @@ theorem refCollectTorsoBag_meets {ws : ℕ} {prog : Program} {f collectAdjP : �
     rw [List.getD_eq_getElem _ 0 hs', hvlen]
     exact hverts_n _ ((Finset.mem_sort (· ≤ ·)).mp (List.getElem_mem hs'))
   have hcap_nxt : d.cnt + H.verts.card * H.verts.card ≤ d.base.capRaw := by
-    have : H.verts.card * H.verts.card ≤ B * B := Nat.mul_le_mul hH_card hH_card; omega
+    have : H.verts.card * H.verts.card ≤ B * B := Nat.mul_le_mul hH_card hH_card; wr_omega
   have hadj_len : (encodeClAdj B H).length = B * B := encodeClAdj_length B H
-  have hws_adj : B * B + d.base.vToX.length + d.base.capRaw + 32 < 2 ^ ws := by omega
+  have hws_adj : B * B + d.base.vToX.length + d.base.capRaw + 32 < 2 ^ ws := by wr_omega
   sep_step from (⟨H.verts.sort (· ≤ ·), encodeClAdj B H, d.base.vToX, B, H.verts.card, d.cnt, d.base.capRaw⟩ : RefCollectAdjIn)
   sep_apply hFedg.symm
   sep_apply hFbag.symm
   have hcost_le : Kadj * (H.verts.card * H.verts.card + 1) ≤ Kadj * (B * B + 1) :=
-    Nat.mul_le_mul_left Kadj (by have := Nat.mul_le_mul hH_card hH_card; omega)
+    Nat.mul_le_mul_left Kadj (by have := Nat.mul_le_mul hH_card hH_card; wr_omega)
   sep_step -- return cnt
 
 theorem refCollectTorsoOne_meets {ws : ℕ} {prog : Program} {f appP bagP : ℕ} {Kapp Kbag : ℕ}
@@ -1229,12 +1229,12 @@ theorem refCollectTorsoOne_meets {ws : ℕ} {prog : Program} {f appP bagP : ℕ}
   sep_enter d with happlen hbllen hbaglen hedgelen hcllen hlamlen hvlen hu_cap hcnt_cap hverts_n
     happ_data hbag_data hws hpA_end hpB_end
   sep_words
-  set B := d.base.ell + 1
-  set M := clMaxVerts d.base.c d.base.ell
-  have hBM : B ≤ M := by dsimp only [B, M, clMaxVerts]; omega
+  wr_set B := d.base.ell + 1
+  wr_set M := clMaxVerts d.base.c d.base.ell
+  have hBM : B ≤ M := by dsimp only [B, M, clMaxVerts]; wr_omega
   have hBB_le_MM : B * B ≤ M * M := Nat.mul_le_mul hBM hBM
   sep_step -- app := mem[pIsApp + u]
-  have happ_eq : d.base.isApp[d.u]'(by omega) = d.base.isApp.getD d.u 0 := (List.getD_eq_getElem _ 0 (by omega)).symm
+  have happ_eq : d.base.isApp[d.u]'(by wr_omega) = d.base.isApp.getD d.u 0 := (List.getD_eq_getElem _ 0 (by wr_omega)).symm
   have happ_sub : app = d.base.isApp.getD d.u 0 := happ.trans happ_eq
   subst happ_sub
   sep_step -- if app == 1
@@ -1242,7 +1242,7 @@ theorem refCollectTorsoOne_meets {ws : ℕ} {prog : Program} {f appP bagP : ℕ}
     have hws_A : d.base.cap * clStateRowWords d.base.c d.base.ell +
         clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell +
         d.base.n + d.base.capRaw + 64 < 2 ^ ws := by
-      dsimp only [B, M] at hws; omega
+      dsimp only [B, M] at hws; wr_omega
     sep_step from d
     have hstr : (if d.base.isApp.getD d.u 0 = 1 then M else B) = M :=
       ite_eq_left_iff.mpr fun h => absurd hcond h
@@ -1250,16 +1250,16 @@ theorem refCollectTorsoOne_meets {ws : ℕ} {prog : Program} {f appP bagP : ℕ}
     have hcr : Kapp * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1) + 60 ≤
         (Kapp + Kbag + 60) * (M * M + 1) := by
       change Kapp * (M * M + 1) + 60 ≤ (Kapp + Kbag + 60) * (M * M + 1)
-      have h1 : 60 ≤ 60 * (M * M + 1) := Nat.le_mul_of_pos_right 60 (by omega)
+      have h1 : 60 ≤ 60 * (M * M + 1) := Nat.le_mul_of_pos_right 60 (by wr_omega)
       have h2 : (Kapp + Kbag + 60) * (M * M + 1) = Kapp * (M * M + 1) + Kbag * (M * M + 1) + 60 * (M * M + 1) := by ring
-      omega
+      wr_omega
     sep_step -- return cnt
   · obtain ⟨hH_card, hblu, hbagu, hedgu⟩ := hbag_data hcond
     have hcnt_B : d.cnt + (d.base.ell + 1) * (d.base.ell + 1) ≤ d.base.capRaw := by
-      dsimp only [B, M] at hcnt_cap hBB_le_MM; omega
+      dsimp only [B, M] at hcnt_cap hBB_le_MM; wr_omega
     have hws_B : d.base.cap * ((d.base.ell + 1) * (d.base.ell + 1)) +
         (d.base.ell + 1) * (d.base.ell + 1) + d.base.n + d.base.capRaw + 64 < 2 ^ ws := by
-      dsimp only [B, M] at hws hBB_le_MM; omega
+      dsimp only [B, M] at hws hBB_le_MM; wr_omega
     sep_step from d
     have hstr : (if d.base.isApp.getD d.u 0 = 1 then M else B) = B :=
       ite_eq_right_iff.mpr fun h => absurd h hcond
@@ -1267,10 +1267,10 @@ theorem refCollectTorsoOne_meets {ws : ℕ} {prog : Program} {f appP bagP : ℕ}
     have hcr : Kbag * ((d.base.ell + 1) * (d.base.ell + 1) + 1) + 60 ≤
         (Kapp + Kbag + 60) * (M * M + 1) := by
       have h0 : Kbag * ((d.base.ell + 1) * (d.base.ell + 1) + 1) ≤ Kbag * (M * M + 1) :=
-        Nat.mul_le_mul_left Kbag (by dsimp only [B] at hBB_le_MM; omega)
-      have h1 : 60 ≤ 60 * (M * M + 1) := Nat.le_mul_of_pos_right 60 (by omega)
+        Nat.mul_le_mul_left Kbag (by dsimp only [B] at hBB_le_MM; wr_omega)
+      have h1 : 60 ≤ 60 * (M * M + 1) := Nat.le_mul_of_pos_right 60 (by wr_omega)
       have h2 : (Kapp + Kbag + 60) * (M * M + 1) = Kapp * (M * M + 1) + Kbag * (M * M + 1) + 60 * (M * M + 1) := by ring
-      omega
+      wr_omega
     sep_step -- return cnt
 
 theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : ℕ} {Kone : ℕ}
@@ -1281,12 +1281,12 @@ theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : �
       d.order.length * (Kone * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) + 45) + 45) := by
   sep_enter d with hpre hpA_end hpB_end
   sep_words
-  set B := d.ell + 1
-  set M := clMaxVerts d.c d.ell
-  set E := clEntryWords d.c d.ell
-  set S_cl := clStateRowWords d.c d.ell
+  wr_set B := d.ell + 1
+  wr_set M := clMaxVerts d.c d.ell
+  wr_set E := clEntryWords d.c d.ell
+  wr_set S_cl := clStateRowWords d.c d.ell
   rcases hpre with ⟨happlen, hbllen, hbaglen, hedgelen, hcllen, hlamlen, hvlen, hcapRaw, hnodes, hws⟩
-  have hBM : B ≤ M := by dsimp only [B, M, clMaxVerts]; omega
+  have hBM : B ≤ M := by dsimp only [B, M, clMaxVerts]; wr_omega
   have hcard_all : ∀ i < d.order.length,
       (d.nodeGraph (d.order.getD i 0)).verts.card ≤ if d.isApp.getD (d.order.getD i 0) 0 = 1 then M else B := by
     intro i hi
@@ -1296,7 +1296,7 @@ theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : �
       rw [← hgeq]
       exact clEntryValid_card_le hadhB (hrep.2.2 _ (List.getElem_mem hlt))
     · exact (hbag h1).1
-  set stepC := Kone * (M * M + 1) + 45 with hsc_def
+  wr_set stepC := Kone * (M * M + 1) + 45 with hsc_def
   sep_apply (show Assn.block pRawA d.capRaw =
     Assn.list pRawA ((torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph 0).map Prod.fst) *
     Assn.block (pRawA + (torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph 0).length)
@@ -1323,13 +1323,13 @@ theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : �
        Assn.block (pRawB + ps.length) (d.capRaw - ps.length)]⟩ : SInv))
     (fun st => d.order.length - st.1)
     from (0, 0) with ⟨i, u0⟩
-  · set ps := torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph i
-    have hi_lt : i < d.order.length := by omega
-    have hps_le : ps.length ≤ i * (M * M) := torsoRawPairs_len_le d.order d.isApp d.vToX B M hBM d.nodeGraph hcard_all i (by omega)
+  · wr_set ps := torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph i
+    have hi_lt : i < d.order.length := by wr_omega
+    have hps_le : ps.length ≤ i * (M * M) := torsoRawPairs_len_le d.order d.isApp d.vToX B M hBM d.nodeGraph hcard_all i (by wr_omega)
     have hmul_le : (i + 1) * (M * M) ≤ d.order.length * (M * M) := Nat.mul_le_mul_right _ hi_lt
     have hmul_eq : (i + 1) * (M * M) = i * (M * M) + M * M := by ring
     have hcapRaw' : d.order.length * (M * M) ≤ d.capRaw := hcapRaw
-    set u := d.order.getD i 0
+    wr_set u := d.order.getD i 0
     obtain ⟨hu_cap, hverts_n, happ_data, hbag_data⟩ := hnodes i hi_lt
     have hu_eq : d.order[i]'hi_lt = u := (List.getD_eq_getElem _ 0 hi_lt).symm
     have hstep_split : ((d.order.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
@@ -1338,11 +1338,11 @@ theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : �
     have hu_sub : u_1 = u := hu_1.trans hu_eq
     subst hu_sub
     have hps_cap : ps.length + clMaxVerts d.c d.ell * clMaxVerts d.c d.ell ≤ d.capRaw := by
-      dsimp only [M] at hps_le hmul_le hmul_eq hcapRaw'; omega
+      dsimp only [M] at hps_le hmul_le hmul_eq hcapRaw'; wr_omega
     sep_step from (⟨d, u, ps.length⟩ : RefCollectOneIn)
-    set H := d.nodeGraph u
-    set stride := if d.isApp.getD u 0 = 1 then M else B
-    set nodePs := mappedAdjPairs (H.verts.sort (· ≤ ·)) (encodeClAdj stride H) d.vToX stride H.verts.card H.verts.card
+    wr_set H := d.nodeGraph u
+    wr_set stride := if d.isApp.getD u 0 = 1 then M else B
+    wr_set nodePs := mappedAdjPairs (H.verts.sort (· ≤ ·)) (encodeClAdj stride H) d.vToX stride H.verts.card H.verts.card
     have hps_nxt : torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph (i + 1) = ps ++ nodePs := rfl
     have hA_m : Assn.list pRawA (ps.map Prod.fst) * Assn.list (pRawA + ps.length) (nodePs.map Prod.fst) =
         Assn.list pRawA ((torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph (i + 1)).map Prod.fst) := by
@@ -1357,7 +1357,7 @@ theorem refCollectTorsoRaw_meets {ws : ℕ} {prog : Program} {f collectOneP : �
     rw [hlen_nxt]
     have hcost_eq : Kone * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) = Kone * (M * M + 1) := rfl
     sep_step -- i := i + 1
-  · have hieq : i = d.order.length := by omega
+  · have hieq : i = d.order.length := by wr_omega
     subst hieq
     have hps_le : (torsoRawPairs d.order d.isApp d.vToX B M d.nodeGraph d.order.length).length ≤ d.capRaw :=
       le_trans (torsoRawPairs_len_le d.order d.isApp d.vToX B M hBM d.nodeGraph hcard_all d.order.length le_rfl) hcapRaw
@@ -1458,9 +1458,9 @@ theorem refExtractTorso_meets {ws : ℕ} {prog : Program} {f collectRawP dedupP 
       Kded * (d.xToV.length + d.base.capRaw + 1) + 60) := by
   sep_enter d with hpre hmark hcan_sub hws_ded hpA_end hpB_end hpG_lt
   sep_words
-  set B := d.base.ell + 1
-  set M := clMaxVerts d.base.c d.base.ell
-  set ps := torsoRawPairs d.base.order d.base.isApp d.base.vToX B M d.base.nodeGraph d.base.order.length
+  wr_set B := d.base.ell + 1
+  wr_set M := clMaxVerts d.base.c d.base.ell
+  wr_set ps := torsoRawPairs d.base.order d.base.isApp d.base.vToX B M d.base.nodeGraph d.base.order.length
   sep_step from d.base -- mRaw := collectRawP(...)
   have hps_le : ps.length ≤ d.base.capRaw := by assumption
   have hnodes_full : ∀ i < d.base.order.length,
@@ -1491,7 +1491,7 @@ theorem refExtractTorso_meets {ws : ℕ} {prog : Program} {f collectRawP dedupP 
     exact Assn.block_add pBuf ps.length (d.base.capRaw - ps.length)
   have hG_split : Assn.block pGOut (2 + 2 * d.base.capRaw) =
       Assn.block pGOut (2 + 2 * ps.length) * Assn.block (pGOut + 2 + 2 * ps.length) (2 * (d.base.capRaw - ps.length)) := by
-    have h1 : 2 + 2 * d.base.capRaw = (2 + 2 * ps.length) + 2 * (d.base.capRaw - ps.length) := by omega
+    have h1 : 2 + 2 * d.base.capRaw = (2 + 2 * ps.length) + 2 * (d.base.capRaw - ps.length) := by wr_omega
     conv_lhs => rw [h1, Assn.block_add]
     rw [← Nat.add_assoc]
   sep_apply hbuf_split
@@ -1499,9 +1499,10 @@ theorem refExtractTorso_meets {ws : ℕ} {prog : Program} {f collectRawP dedupP 
   have hmap_len : (ps.map Prod.fst).length = ps.length := List.length_map _
   have hmapB_len : (ps.map Prod.snd).length = (ps.map Prod.fst).length := by simp
   have hws_ded' : d.xToV.length + 3 * (ps.map Prod.fst).length + 32 < 2 ^ ws := by
-    rw [hmap_len]; omega
+    rw [hmap_len]; wr_omega
   have hpG_lt' : pGOut + 2 + 2 * (ps.map Prod.fst).length < 2 ^ ws := by
-    rw [hmap_len]; omega
+    rw [hmap_len]; wr_omega
+  have hmRaw_map : mRaw = (ps.map Prod.fst).length := hmRaw.trans hmap_len.symm
   sep_step from (⟨d.xToV.length, ps.map Prod.fst, ps.map Prod.snd⟩ : RefDedupGraphIn) -- mOut := dedupP(...)
   have hGm_le_ps : G.m ≤ ps.length := by simpa [hmap_len] using ‹G.m ≤ (ps.map Prod.fst).length›
   have hrawA_repack : Assn.list pRawA (ps.map Prod.fst) * Assn.block (pRawA + ps.length) (d.base.capRaw - ps.length) ≤
@@ -1520,9 +1521,9 @@ theorem refExtractTorso_meets {ws : ℕ} {prog : Program} {f collectRawP dedupP 
       Assn.block (pGOut + 2 + 2 * ps.length) (2 * (d.base.capRaw - ps.length)) =
       Assn.block (pGOut + 2 + 2 * G.m) (2 * (d.base.capRaw - G.m)) := by
     rw [hmap_len]
-    have ha : pGOut + 2 + 2 * ps.length = (pGOut + 2 + 2 * G.m) + 2 * (ps.length - G.m) := by omega
+    have ha : pGOut + 2 + 2 * ps.length = (pGOut + 2 + 2 * G.m) + 2 * (ps.length - G.m) := by wr_omega
     rw [ha, ← Assn.block_add]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hrawA_repack
   sep_apply hrawB_repack
   sep_apply hbuf_split.symm
@@ -1564,7 +1565,7 @@ theorem refExtractTorso_meets {ws : ℕ} {prog : Program} {f collectRawP dedupP 
         · rw [List.getD_eq_getElem _ 0 (by simp; exact hi), List.getElem_map, hgi]
   have hcost_ded : Kded * (d.xToV.length + (ps.map Prod.fst).length + 1) ≤
       Kded * (d.xToV.length + d.base.capRaw + 1) :=
-    Nat.mul_le_mul_left Kded (by rw [hmap_len]; omega)
+    Nat.mul_le_mul_left Kded (by rw [hmap_len]; wr_omega)
   have hcost_col : Kcol * (d.base.order.length * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1) + 1) =
       Kcol * (d.base.order.length * (M * M + 1) + 1) := rfl
   sep_step -- return mOut
@@ -1605,21 +1606,21 @@ theorem refineTorsoMod_meetsO (Kded : ℕ) :
     hrow
   have hadj' : Meets ws prog (idx "refCollectMappedAdj")
       ((refCollectMappedAdjSpec ws).withCost fun d _ => 300 * (d.lx * d.lx + 1)) :=
-    hadj.withCost_mono fun d _ => by nlinarith
+    hadj.withCost_mono fun d _ => by wr_nlinarith
   have happ := refCollectTorsoApp_meets
     (hpl "refCollectTorsoApp" (fun idx => refCollectTorsoApp (idx "refCollectMappedAdj")) (by simp [refineTorsoMod]))
     hadj'
   have happ' : Meets ws prog (idx "refCollectTorsoApp")
       ((refCollectTorsoAppSpec ws).withCost fun d _ =>
         360 * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1)) :=
-    happ.withCost_mono fun d _ => by nlinarith
+    happ.withCost_mono fun d _ => by wr_nlinarith
   have hbag := refCollectTorsoBag_meets
     (hpl "refCollectTorsoBag" (fun idx => refCollectTorsoBag (idx "refCollectMappedAdj")) (by simp [refineTorsoMod]))
     hadj'
   have hbag' : Meets ws prog (idx "refCollectTorsoBag")
       ((refCollectTorsoBagSpec ws).withCost fun d _ =>
         360 * ((d.base.ell + 1) * (d.base.ell + 1) + 1)) :=
-    hbag.withCost_mono fun d _ => by nlinarith
+    hbag.withCost_mono fun d _ => by wr_nlinarith
   have hone := refCollectTorsoOne_meets
     (hpl "refCollectTorsoOne" (fun idx => refCollectTorsoOne (idx "refCollectTorsoApp") (idx "refCollectTorsoBag")) (by simp [refineTorsoMod]))
     happ' hbag'
@@ -1631,21 +1632,21 @@ theorem refineTorsoMod_meetsO (Kded : ℕ) :
         870 * (d.order.length * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) + 1)) :=
     hcol.withCost_mono fun d _ => by
       have h1 : (360 + 360 + 60) * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) + 45 ≤
-          825 * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) := by nlinarith
+          825 * (clMaxVerts d.c d.ell * clMaxVerts d.c d.ell + 1) := by wr_nlinarith
       have h2 := Nat.mul_le_mul_left d.order.length h1
-      nlinarith
+      wr_nlinarith
   have hext := refExtractTorso_meets
     (hpl "refExtractTorso" (fun idx => refExtractTorso (idx "refCollectTorsoRaw") (idx "refDedupGraph"))
       (by simp [refineTorsoMod])) hcol' hKded
   refine hext.withCost_mono fun d _ => ?_
-  set A := d.base.order.length * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1)
-  set B := d.xToV.length + d.base.capRaw
-  have h1 : 870 * (A + 1) ≤ 870 * (A + B + 1) := Nat.mul_le_mul_left 870 (by omega)
-  have h2 : Kded * (B + 1) ≤ Kded * (A + B + 1) := Nat.mul_le_mul_left Kded (by omega)
-  have h3 : 60 ≤ 60 * (A + B + 1) := Nat.le_mul_of_pos_right 60 (by omega)
+  wr_set A := d.base.order.length * (clMaxVerts d.base.c d.base.ell * clMaxVerts d.base.c d.base.ell + 1)
+  wr_set B := d.xToV.length + d.base.capRaw
+  have h1 : 870 * (A + 1) ≤ 870 * (A + B + 1) := Nat.mul_le_mul_left 870 (by wr_omega)
+  have h2 : Kded * (B + 1) ≤ Kded * (A + B + 1) := Nat.mul_le_mul_left Kded (by wr_omega)
+  have h3 : 60 ≤ 60 * (A + B + 1) := Nat.le_mul_of_pos_right 60 (by wr_omega)
   have h4 : (870 + Kded + 60) * (A + B + 1) = 870 * (A + B + 1) + Kded * (A + B + 1) + 60 * (A + B + 1) := by ring
-  have h5 : A + d.xToV.length + d.base.capRaw + 1 = A + B + 1 := by omega
-  rw [h5]; omega
+  have h5 : A + d.xToV.length + d.base.capRaw + 1 = A + B + 1 := by wr_omega
+  rw [h5]; wr_omega
 
 end RefTorsoExtract
 

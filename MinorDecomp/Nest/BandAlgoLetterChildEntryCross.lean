@@ -304,9 +304,9 @@ theorem letterChildCylCross_auxDesc_size (idx : Lemma107Idx) (st : LetterCrossSt
 theorem letterChildCylCross_cost_le (n cl sl : ℕ) :
     letterChildCylCost n cl sl n + 5000 ≤ lcRunChildCylCost n cl sl n := by
   unfold letterChildCylCost lcRunChildCylCost
-  have hK : 0 < (n + 1) * (cl + sl + n + 1) := Nat.mul_pos (by omega) (by omega)
+  have hK : 0 < (n + 1) * (cl + sl + n + 1) := Nat.mul_pos (by wr_omega) (by wr_omega)
   rw [Nat.mul_assoc, Nat.mul_assoc]
-  omega
+  wr_omega
 
 /-! ## The proof -/
 
@@ -423,7 +423,7 @@ theorem letterChildCylCross_meets {w : ℕ} {p : Program} {fn childP : ℕ}
   sep_apply (letterChildCylCross_auxRest_eq idx st ptAux).symm
   sep_apply (letterChildCylCross_auxTabs idx st ptAux).symm
   sep_step
-  all_goals first | omega | (subst_vars; exact le_of_eq rfl)
+  all_goals first | wr_omega | (subst_vars; exact le_of_eq rfl)
 
 end
 

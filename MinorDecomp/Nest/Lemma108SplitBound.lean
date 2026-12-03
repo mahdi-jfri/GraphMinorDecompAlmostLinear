@@ -39,8 +39,8 @@ theorem l108_getD_encode_le (Ps : List Path) (a : ℕ) :
       rw [List.length_flatMap]
       exact List.le_sum_of_mem (List.mem_map.mpr ⟨Ps[a], List.getElem_mem ha, rfl⟩)
     simp only [Transaction.encode, List.length_cons]
-    omega
-  · rw [List.getD_eq_default _ _ (by omega)]
+    wr_omega
+  · rw [List.getD_eq_default _ _ (by wr_omega)]
     simp [Path.encode, encList]
 
 /-- **A transaction of chosen paths of `Ps`** has at most `1 + k (|Ps| + 2)` words. -/
@@ -57,9 +57,9 @@ theorem l108Sub_encode_le (Ps : List Path) (idx : List ℕ) :
       simp only [List.map_cons, List.sum_cons, List.length_cons, Function.comp]
       have := l108_getD_encode_le Ps a
       simp only [Transaction.encode, List.length_cons] at this ih ⊢
-      nlinarith
+      wr_nlinarith
   simp only [Transaction.encode, List.length_cons, List.length_flatMap] at this ⊢
-  omega
+  wr_omega
 
 /-! ## The split input -/
 
@@ -69,13 +69,13 @@ variable {p B x M : ℕ} (I : SplitInput p B x M)
 
 /-- The matching of the split input, in the form of `l108PiSpec`. -/
 theorem hit_matching : IsHitMatching I.cyl x I.Q I.π :=
-  ⟨by have := I.t_ge; have := I.u_def; simp only [SplitInput.t] at *; omega, I.hpairs⟩
+  ⟨by have := I.t_ge; have := I.u_def; simp only [SplitInput.t] at *; wr_omega, I.hpairs⟩
 
 /-- **The words of `Q`**: at most `4n + 1`, since its paths are disjoint. -/
 theorem Q_encode_le : I.Q.encode.length ≤ 4 * I.S.graph.n + 1 := by
   have h := Transaction.tagged_encode_length_le (n := I.S.graph.n) I.hQ (fun v hv => hv)
   simp only [List.length_cons] at h
-  omega
+  wr_omega
 
 /-- **The rotated cylinder** has at most as many words as the state. -/
 theorem rotCyl_le (a : ℕ) :
@@ -89,7 +89,7 @@ theorem state_length_ge : 11 + 5 * I.t ≤ (encodeBankedCylinder I.cyl).length :
   show 11 + 5 * I.t ≤ (encParts I.cyl.l108Parts).length
   rw [encParts_length, I.cyl.l108Parts_length]
   simp only [SplitInput.t]
-  omega
+  wr_omega
 
 end SplitInput
 
@@ -114,7 +114,7 @@ theorem words_le_room : J.words.length ≤ J.room := by
   rw [words, parts, l108_encParts7]
   simp only [List.length_append, List.length_cons, List.length_nil]
   unfold room
-  omega
+  wr_omega
 
 end L108In107Idx
 
@@ -148,7 +148,7 @@ theorem room_le : pc.in107Idx.room ≤
   simp only [in107Idx, L108In107Idx.txL, L108In107Idx.txG]
   have : (Transaction.mk I.Q.paths) = I.Q := rfl
   rw [this] at hL hG hG4
-  omega
+  wr_omega
 
 end SplitInput.PlanarChoice
 
@@ -160,8 +160,8 @@ theorem lemma108M_div (D : ℕ → ℕ) (p B x : ℕ) (hx : 0 < x) :
   unfold lemma108M
   rw [show 512 * (max (D p) p + (2 * B - 1) * (2 * B - 1) + B) * x =
       (max (D p) p + (2 * B - 1) * (2 * B - 1) + B) * (512 * x) by ring,
-    Nat.mul_div_cancel _ (by omega), show B + B - 1 = 2 * B - 1 by omega]
-  omega
+    Nat.mul_div_cancel _ (by wr_omega), show B + B - 1 = 2 * B - 1 by wr_omega]
+  wr_omega
 
 end
 

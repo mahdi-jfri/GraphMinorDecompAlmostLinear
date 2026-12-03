@@ -290,16 +290,16 @@ theorem l108SplitMod_meets {w : ℕ} {D : ℕ → ℕ} {c : ℕ × ℕ → ℕ} 
     (hsrch.get (n := "find") (b := fun _ => find) (by simp [searchMod]))
   have hflow := l108_flowMod_meets (w := w) harr hstk hfl
   have hflowX := Flow.l108FlowMod_meetsX (w := w) harr hstk hfl
-  have hinc := Wram.incBuild_meets (w := w) (by omega)
+  have hinc := Wram.incBuild_meets (w := w) (by wr_omega)
     (hincm.get (n := "incBuild")
       (b := fun idx => Wram.incBuild (idx "incCount") (idx "prefixSums") (idx "incFill"))
       (by simp [Wram.incMod]))
-    (Wram.incCount_meets (by omega)
+    (Wram.incCount_meets (by wr_omega)
       (hincm.get (n := "incCount") (b := fun _ => Wram.incCount) (by simp [Wram.incMod])))
     (prefixSums_meets (arrayMod_get harr (n := "prefixSums") (by simp [arrayMod])))
-    (Wram.incFill_meets (by omega)
+    (Wram.incFill_meets (by wr_omega)
       (hincm.get (n := "incFill") (b := fun _ => Wram.incFill) (by simp [Wram.incMod])))
-  have hcomp := Wram.components_meets (w := w) (by omega)
+  have hcomp := Wram.components_meets (w := w) (by wr_omega)
     (hcmpm.get (n := "components") (b := fun idx => Wram.components (idx "compScan"))
       (by simp [Wram.compMod]))
     (Wram.compScan_meets

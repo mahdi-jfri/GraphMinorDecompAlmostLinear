@@ -140,7 +140,7 @@ private lemma lpCS_fullTrace_len_le (I : Lemma107PlanarInput) (hpre : I.Pre lemm
     simpa [traceCycleNodeIdxs] using
       (List.length_filter_le (fun i => decide ((lcNodeMaskDet I.T.map I.S.graph.n).getD ((I.C k).verts.getD i 0) 0 ≠ 0))
         (List.range (I.C k).verts.length)).trans_eq List.length_range
-  omega
+  wr_omega
 
 private lemma lpCS_nodeMask_len (M : NodeMap) (n : ℕ) : (lcNodeMaskDet M n).length = n := by
   have hfold : ∀ (ls : List ℕ) (acc : List ℕ),
@@ -176,14 +176,14 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   sep_enter ⟨I, hg, hr0, pNode0, pEdge0, pChord0⟩ with hpre hpCylFit hhpFit hcurFit hpNFit hpEFit hpCFit hw10
   dsimp only [lpCropSetupCCost]
   have hb : PlanarInputBounds I := planarInputBounds I
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set s := I.s; set K := I.K; set nc := I.R.cells.length
-  set nG := I.S.graph.n; set mG := I.S.graph.m
-  set g := I.c + Wall.lemma106L I.p + 1 with hg_def
-  set r0 := I.c + 1 with hr0_def
-  set lenG := (I.C ⟨g, hg⟩).verts.length
-  set lenR0 := (I.C ⟨r0, hr0⟩).verts.length
-  have hg_val : I.c + I.p + 20 = g := by simp [hg_def, Wall.lemma106L]; omega
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set s := I.s; wr_set K := I.K; wr_set nc := I.R.cells.length
+  wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m
+  wr_set g := I.c + Wall.lemma106L I.p + 1 with hg_def
+  wr_set r0 := I.c + 1 with hr0_def
+  wr_set lenG := (I.C ⟨g, hg⟩).verts.length
+  wr_set lenR0 := (I.C ⟨r0, hr0⟩).verts.length
+  have hg_val : I.c + I.p + 20 = g := by simp [hg_def, Wall.lemma106L]; wr_omega
   have hCpL : cylPs.length = 9 + 3 * s + 2 * K + nc := lpCS_cyl_len I
   have hCpEncL := encParts_length cylPs
   have htrG := lpCropTrace_ring_eq I hpre ⟨g, hg⟩
@@ -207,13 +207,13 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   have htrG_1 := htrG.1; have htrG_2 := htrG.2.1; have htrG_3 := htrG.2.2.1
   have htrR0_1 := htrR0.1; have htrR0_2 := htrR0.2.1; have htrR0_3 := htrR0.2.2.1
   have hleGV : partStart cylPs (9 + g) + lenG ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 9 + g) (by omega); rwa [hCG_v] at this
+    have := partStart_add_le cylPs (i := 9 + g) (by wr_omega); rwa [hCG_v] at this
   have hleGE : partStart cylPs (9 + s + g) + (I.C ⟨g, hg⟩).edges.length ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 9 + s + g) (by omega); rwa [hCG_e] at this
+    have := partStart_add_le cylPs (i := 9 + s + g) (by wr_omega); rwa [hCG_e] at this
   have hleR0V : partStart cylPs (9 + r0) + lenR0 ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 9 + r0) (by omega); rwa [hCR0_v] at this
+    have := partStart_add_le cylPs (i := 9 + r0) (by wr_omega); rwa [hCR0_v] at this
   have hleR0E : partStart cylPs (9 + s + r0) + (I.C ⟨r0, hr0⟩).edges.length ≤ (encParts cylPs).length := by
-    have := partStart_add_le cylPs (i := 9 + s + r0) (by omega); rwa [hCR0_e] at this
+    have := partStart_add_le cylPs (i := 9 + s + r0) (by wr_omega); rwa [hCR0_e] at this
   rw [← hcyl_def] at htrG htrR0 htrG_3 htrR0_3
   clear_value cylPs
   sep_apply (show Assn.free (hp_1 + 12) 2 = Assn.list (hp_1 + 12) [0, 0] from rfl)
@@ -221,8 +221,8 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   sep_apply (show Assn.free cur (lpCropSetupCSpace ⟨I, hg, hr0, pNode0, pEdge0, pChord0⟩) =
       Assn.free cur lenG * Assn.free (cur + lenG) lenG *
       Assn.free (cur + 2 * lenG) lenR0 * Assn.free (cur + 2 * lenG + lenR0) lenR0 by
-    symm; repeat rw [lpCS_fstep (by omega)]
-    congr 1; omega)
+    symm; repeat rw [lpCS_fstep (by wr_omega)]
+    congr 1; wr_omega)
   -- Read scalars and pointers
   sep_step; simp only [List.getElem_cons_zero] at hs_1; subst hs_1
   sep_step
@@ -237,23 +237,23 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   -- Call 1: trace cycle `g`
   sep_step; have hg' : g_1 = g := hg_1.trans hg_val; subst hg'; clear hg_1
   sep_step; have ha' : a = partStart cylPs (9 + g) :=
-    ha.trans (lpCS_ps_get_eq cylPs (i := 9 + g) (by omega) (by omega) _); subst ha'; clear ha
+    ha.trans (lpCS_ps_get_eq cylPs (i := 9 + g) (by wr_omega) (by wr_omega) _); subst ha'; clear ha
   sep_step; have hb' : b = partStart cylPs (9 + g + 1) :=
-    hb_1.trans (lpCS_ps_get_eq cylPs (i := 9 + g + 1) (by omega) (by omega) _); subst hb'; clear hb_1
+    hb_1.trans (lpCS_ps_get_eq cylPs (i := 9 + g + 1) (by wr_omega) (by wr_omega) _); subst hb'; clear hb_1
   sep_step
   have hlen' : len = lenG := by
-    rw [hlen, partStart_succ cylPs (i := 9 + g) (by omega), hCG_v]; omega
+    rw [hlen, partStart_succ cylPs (i := 9 + g) (by wr_omega), hCG_v]; wr_omega
   subst hlen'; clear hlen
   sep_step; have he' : e = partStart cylPs (9 + s + g) :=
-    he.trans (lpCS_ps_get_eq cylPs (i := 9 + s + g) (by omega) (by omega) _); subst he'; clear he
+    he.trans (lpCS_ps_get_eq cylPs (i := 9 + s + g) (by wr_omega) (by wr_omega) _); subst he'; clear he
   sep_step; sep_step; sep_step; sep_step; sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
-  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + g) (j := 9 + s + g) (by omega) (by omega))
+  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + g) (j := 9 + s + g) (by wr_omega) (by wr_omega))
   rw [hCG_v, hCG_e]
   sep_step from ⟨I.C ⟨g, hg⟩, lcNodeMaskDet I.T.map nG, lcEdgeCellTabDet I.R.cells mG,
     lcChordTabDet I.R.cells fun k => cylPs.getD (9 + 3 * s + 2 * K + k) []⟩
   rw [← hCG_v, ← hCG_e]
-  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + g) (j := 9 + s + g) (by omega) (by omega)).symm
+  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + g) (j := 9 + s + g) (by wr_omega) (by wr_omega)).symm
   have hgamG : traceCycleDet (I.C ⟨g, hg⟩) (fun v => decide ((lcNodeMaskDet I.T.map nG).getD v 0 ≠ 0))
       (fun e => (lcEdgeCellTabDet I.R.cells mG).getD e 0)
       (chordLookup10 (lcChordTabDet I.R.cells fun k => cylPs.getD (9 + 3 * s + 2 * K + k) [])) =
@@ -262,32 +262,32 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   have htG : t = (I.T.fullTrace I.hR (I.hN.grounded ⟨g, hg⟩) (I.hN.avoids_center ⟨g, hg⟩)).length := by
     have h1 := congrArg List.length hgamG
     simp only [traceCycleDet, List.length_map, List.length_range] at h1
-    omega
+    wr_omega
   subst htG
   sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
   -- Call 2: trace cycle `r0`
-  have hcur1_eq : cur_1 = cur + 2 * lenG := by omega
+  have hcur1_eq : cur_1 = cur + 2 * lenG := by wr_omega
   subst hcur1_eq
   sep_step
   sep_step; have ha' : a = partStart cylPs (9 + r0) :=
-    ha.trans (lpCS_ps_get_eq cylPs (i := 9 + r0) (by omega) (by omega) _); subst ha'; clear ha
+    ha.trans (lpCS_ps_get_eq cylPs (i := 9 + r0) (by wr_omega) (by wr_omega) _); subst ha'; clear ha
   sep_step; have hb' : b = partStart cylPs (9 + r0 + 1) :=
-    hb_1.trans (lpCS_ps_get_eq cylPs (i := 9 + r0 + 1) (by omega) (by omega) _); subst hb'; clear hb_1
+    hb_1.trans (lpCS_ps_get_eq cylPs (i := 9 + r0 + 1) (by wr_omega) (by wr_omega) _); subst hb'; clear hb_1
   sep_step
   have hlen2' : len = lenR0 := by
-    rw [hlen, partStart_succ cylPs (i := 9 + r0) (by omega), hCR0_v]; omega
+    rw [hlen, partStart_succ cylPs (i := 9 + r0) (by wr_omega), hCR0_v]; wr_omega
   subst hlen2'; clear hlen
   sep_step; have he' : e = partStart cylPs (9 + s + r0) :=
-    he.trans (lpCS_ps_get_eq cylPs (i := 9 + s + r0) (by omega) (by omega) _); subst he'; clear he
+    he.trans (lpCS_ps_get_eq cylPs (i := 9 + s + r0) (by wr_omega) (by wr_omega) _); subst he'; clear he
   sep_step; sep_step; sep_step; sep_step; sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
-  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + r0) (j := 9 + s + r0) (by omega) (by omega))
+  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + r0) (j := 9 + s + r0) (by wr_omega) (by wr_omega))
   rw [hCR0_v, hCR0_e]
   sep_step from ⟨I.C ⟨r0, hr0⟩, lcNodeMaskDet I.T.map nG, lcEdgeCellTabDet I.R.cells mG,
     lcChordTabDet I.R.cells fun k => cylPs.getD (9 + 3 * s + 2 * K + k) []⟩
   rw [← hCR0_v, ← hCR0_e]
-  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + r0) (j := 9 + s + r0) (by omega) (by omega)).symm
+  sep_apply (lp_encParts_focus2 pCyl cylPs (i := 9 + r0) (j := 9 + s + r0) (by wr_omega) (by wr_omega)).symm
   have hgamR0 : traceCycleDet (I.C ⟨r0, hr0⟩) (fun v => decide ((lcNodeMaskDet I.T.map nG).getD v 0 ≠ 0))
       (fun e => (lcEdgeCellTabDet I.R.cells mG).getD e 0)
       (chordLookup10 (lcChordTabDet I.R.cells fun k => cylPs.getD (9 + 3 * s + 2 * K + k) [])) =
@@ -296,22 +296,22 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
   have htR0 : t = (I.T.fullTrace I.hR (I.hN.grounded ⟨r0, hr0⟩) (I.hN.avoids_center ⟨r0, hr0⟩)).length := by
     have h1 := congrArg List.length hgamR0
     simp only [traceCycleDet, List.length_map, List.length_range] at h1
-    omega
+    wr_omega
   subst htR0
   sep_step
   dsimp only [List.set_cons_succ, List.set_cons_zero]
   rw [hgamG, hgamR0]
   sep_apply (Assn.list_append (cur + lenG) _ _)
   sep_apply (Assn.list_append (cur + 2 * lenG + lenR0) _ _)
-  have hpTmp_eq : pTmp = cur + 2 * lenG := by omega
+  have hpTmp_eq : pTmp = cur + 2 * lenG := by wr_omega
   subst hpTmp_eq
-  have hcur1_eq : cur_1 = cur + 2 * lenG + lenR0 := by omega
+  have hcur1_eq : cur_1 = cur + 2 * lenG + lenR0 := by wr_omega
   subst hcur1_eq
   rw [hCG_v, hCR0_v]
   refine SE.ret (v := cur + 2 * lenG + lenR0 + lenR0) (EvalsTo.reg _) rfl rfl ?_
   dsimp only [Expr.size, Spec.withCost, lpCropSetupCSpec]
-  set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨g, hg⟩) (I.hN.avoids_center ⟨g, hg⟩)
-  set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨r0, hr0⟩) (I.hN.avoids_center ⟨r0, hr0⟩)
+  wr_set Fg := I.T.fullTrace I.hR (I.hN.grounded ⟨g, hg⟩) (I.hN.avoids_center ⟨g, hg⟩)
+  wr_set Fr0 := I.T.fullTrace I.hR (I.hN.grounded ⟨r0, hr0⟩) (I.hN.avoids_center ⟨r0, hr0⟩)
   have hFg_le : Fg.length ≤ lenG := lpCS_fullTrace_len_le I hpre ⟨g, hg⟩
   have hFr0_le : Fr0.length ≤ lenR0 := lpCS_fullTrace_len_le I hpre ⟨r0, hr0⟩
   have hidxG_le : (traceCycleNodeIdxs (I.C ⟨g, hg⟩)
@@ -349,8 +349,8 @@ public theorem lpCropSetupC_meets {w : ℕ} {prog : Program} {fn traceCycP : ℕ
         Assn.block (cur + 2 * lenG + lenR0) lenR0 := by
       rw [← Assn.list_append]
       exact Assn.list_le_block (by rw [List.length_append, List.length_replicate, List.length_map]; exact Nat.add_sub_of_le hFr0_le)
-    rw [lpCS_rearrC, show lpCropSetupCSpace ⟨I, hg, hr0, pNode0, pEdge0, pChord0⟩ = lenG + lenG + lenR0 + lenR0 by omega]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by omega)) h2 (by omega)) h3 (by omega)
+    rw [lpCS_rearrC, show lpCropSetupCSpace ⟨I, hg, hr0, pNode0, pEdge0, pChord0⟩ = lenG + lenG + lenR0 + lenR0 by wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' h0 h1 (by wr_omega)) h2 (by wr_omega)) h3 (by wr_omega)
   rw [hcyl_def]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (Assn.le_iSup_of pCyl (Assn.le_iSup_of hp_1 (Assn.le_iSup_of cur (Assn.le_iSup_of QC le_rfl)))) le_rfl)
@@ -417,8 +417,8 @@ private lemma lpCS_fits_helper {hp E F nG mG nc lenG lenR0 fgL fr0L W : ℕ}
     pEdgeB + mG + 10 * nc + nc < W ∧
     curB + lenG + fgL < W ∧ curB + 2 * lenG + lenR0 + fr0L < W := by
   dsimp only
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 1600000 in
 public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
@@ -435,42 +435,42 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
   dsimp only [lpCropSetupCost, lpCropSetupACost, lpCropSetupBCost, lpCropSetupCCost]
   have hb : PlanarInputBounds I := planarInputBounds I
   obtain ⟨rf⟩ := planarCropRunFacts_of_pre I hpre
-  set E := I.enc.length with hE_def
-  set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
-  set F := I.T.map.F; set nG := I.S.graph.n; set mG := I.S.graph.m; set nc := I.R.cells.length
-  set lenG := (I.C ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩).verts.length
-  set lenR0 := (I.C ⟨I.c + 1, rf.hr0_lt⟩).verts.length
+  wr_set E := I.enc.length with hE_def
+  wr_set cylPs := cylParts I.T I.hR I.arcChoice I.hN I.P with hcyl_def
+  wr_set F := I.T.map.F; wr_set nG := I.S.graph.n; wr_set mG := I.S.graph.m; wr_set nc := I.R.cells.length
+  wr_set lenG := (I.C ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩).verts.length
+  wr_set lenR0 := (I.C ⟨I.c + 1, rf.hr0_lt⟩).verts.length
   have hE10 : 10 ≤ E := hb.hE_pos
   have hF_le : F ≤ E := hb.hF; have hn_le : nG ≤ E := hb.hn
   have hm_le : mG ≤ E := hb.hm; have hnc_le : nc ≤ E := hb.hnc
   have hlenG_le : lenG ≤ E := hb.hring_v ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩
   have hlenR0_le : lenR0 ≤ E := hb.hring_v ⟨I.c + 1, rf.hr0_lt⟩
-  have h10w : 10 < 2 ^ w := by dsimp [lpCropSetupSpace] at hhpFit; omega
+  have h10w : 10 < 2 ^ w := by dsimp [lpCropSetupSpace] at hhpFit; wr_omega
   have hIpL : I.parts.length = 7 := lpCS_I_parts_len I
   have hE_enc : I.enc = encParts I.parts := rfl
   have hP0_eq : I.parts.getD 0 [] = encParts cylPs := lpCS_cyl_part_eq I
   have hP0_eq' : I.parts[0]?.getD [] = encParts cylPs := by
     rw [← List.getD_eq_getElem?_getD]; exact hP0_eq
   have hstCyl : ∀ h : 1 < I.enc.length, I.enc[1]'h = partStart I.parts 0 := fun h => by
-    rw [← List.getD_eq_getElem _ 0 h]; exact encParts_getD_start I.parts (i := 0) (by omega)
-  set szA := 8 * F + nG
-  set szB := lpCropSetupBSpace E nc mG
-  set curA := hp_1 + 27 + szA
-  set curB := curA + szB
-  set pEdgeB := curA + 2 * nc + E + nc + 1 + E + nc + 1 + E + 4 * nc + 1
+    rw [← List.getD_eq_getElem _ 0 h]; exact encParts_getD_start I.parts (i := 0) (by wr_omega)
+  wr_set szA := 8 * F + nG
+  wr_set szB := lpCropSetupBSpace E nc mG
+  wr_set curA := hp_1 + 27 + szA
+  wr_set curB := curA + szB
+  wr_set pEdgeB := curA + 2 * nc + E + nc + 1 + E + nc + 1 + E + 4 * nc + 1
   let cIn : LpCropSetupCInput := ⟨I, rf.hg_lt, rf.hr0_lt, hp_1 + 27 + 8 * F, pEdgeB, pEdgeB + mG⟩
-  set szC := lpCropSetupCSpace cIn
-  set curC := curB + szC
+  wr_set szC := lpCropSetupCSpace cIn
+  wr_set curC := curB + szC
   have hsz_tot : 27 + szA + szB + szC ≤ lpCropSetupSpace E := by
-    dsimp [szA, szB, szC, cIn, lpCropSetupBSpace, lpCropSetupCSpace, lpCropSetupSpace]; omega
-  have hcurA_fit : hp_1 + 27 + szA < 2 ^ w := by omega
+    dsimp [szA, szB, szC, cIn, lpCropSetupBSpace, lpCropSetupCSpace, lpCropSetupSpace]; wr_omega
+  have hcurA_fit : hp_1 + 27 + szA < 2 ^ w := by wr_omega
   have hcurB_fit : curA + lpCropSetupBSpace I.enc.length I.R.cells.length I.S.graph.m < 2 ^ w := by
-    change curA + szB < 2 ^ w; dsimp [curA]; omega
-  have hcurC_fit : curB + szC < 2 ^ w := by dsimp [curB, curA]; omega
+    change curA + szB < 2 ^ w; dsimp [curA]; wr_omega
+  have hcurC_fit : curB + szC < 2 ^ w := by dsimp [curB, curA]; wr_omega
   have hps0_le : partStart I.parts 0 + (encParts cylPs).length ≤ E := by
-    have := partStart_add_le I.parts (i := 0) (by omega)
+    have := partStart_add_le I.parts (i := 0) (by wr_omega)
     have hL := encParts_length I.parts
-    rw [hP0_eq] at this; rw [hE_def, hE_enc, hL]; omega
+    rw [hP0_eq] at this; rw [hE_def, hE_enc, hL]; wr_omega
   -- Split `Assn.free hp_1` into the 7 descriptor slices + A/B/C arenas + trailing free
   sep_apply (show Assn.free hp_1 (lpCropSetupSpace E + rem) =
       Assn.free hp_1 5 * Assn.free (hp_1 + 5) 7 * Assn.free (hp_1 + 12) 2 *
@@ -478,46 +478,46 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
       Assn.free (hp_1 + 24) 1 * Assn.free (hp_1 + 25) 2 *
       Assn.free (hp_1 + 27) szA * Assn.free curA szB * Assn.free curB szC *
       Assn.free curC (hp_1 + lpCropSetupSpace E - curC + rem) by
-    symm; repeat rw [lpCS_fstep (by omega)]
-    congr 1; omega)
+    symm; repeat rw [lpCS_fstep (by wr_omega)]
+    congr 1; wr_omega)
   -- Focus `encParts cylPs`
   sep_step; have ha' : a = partStart I.parts 0 := ha.trans (hstCyl _); subst ha'; clear ha
   sep_step
   have hpCylFit : pCyl + (encParts cylPs).length < 2 ^ w := by
-    have := partStart_add_le I.parts (i := 0) (by omega)
+    have := partStart_add_le I.parts (i := 0) (by wr_omega)
     have hL := encParts_length I.parts
-    rw [hP0_eq] at this; rw [hE_def, hE_enc, hL] at hinFit; omega
+    rw [hP0_eq] at this; rw [hE_def, hE_enc, hL] at hinFit; wr_omega
   sep_apply (show Assn.list inPtr I.enc =
       Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
       Assn.list pCyl (encParts cylPs) *
       Assn.list (pCyl + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) by
-    simpa [hE_enc, hP0_eq', hpCyl] using lp_encParts_focus inPtr I.parts (i := 0) (by omega))
+    simpa [hE_enc, hP0_eq', hpCyl] using lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega))
   -- Call A
   sep_step from I
-  have hcurA : cur = curA := by dsimp [curA, szA]; omega
+  have hcurA : cur = curA := by dsimp [curA, szA]; wr_omega
   subst hcurA
   -- Call B
   sep_step from I
-  have hcurB : cur = curB := by dsimp [curB, szB]; omega
+  have hcurB : cur = curB := by dsimp [curB, szB]; wr_omega
   subst hcurB
   -- Join `[pNode]` and `[pEdge, pChord]` for Call C
   have hpEdge_fit : pEdgeB + mG + 10 * nc < 2 ^ w := by
-    dsimp [pEdgeB, curA, szA]; dsimp [lpCropSetupSpace] at hhpFit; omega
-  have hpEdge_fit1 : pEdgeB + I.S.graph.m < 2 ^ w := by dsimp [mG] at hpEdge_fit; omega
-  have hcIn_n : cIn.pNode + cIn.I.S.graph.n < 2 ^ w := by dsimp [cIn]; omega
+    dsimp [pEdgeB, curA, szA]; dsimp [lpCropSetupSpace] at hhpFit; wr_omega
+  have hpEdge_fit1 : pEdgeB + I.S.graph.m < 2 ^ w := by dsimp [mG] at hpEdge_fit; wr_omega
+  have hcIn_n : cIn.pNode + cIn.I.S.graph.n < 2 ^ w := by dsimp [cIn]; wr_omega
   have hcIn_e : cIn.pEdge + cIn.I.S.graph.m < 2 ^ w := hpEdge_fit1
   have hcIn_c : cIn.pChord + 10 * cIn.I.R.cells.length < 2 ^ w := by
-    dsimp [cIn, mG, nc] at hpEdge_fit ⊢; omega
+    dsimp [cIn, mG, nc] at hpEdge_fit ⊢; wr_omega
   have hcurC_le : curC ≤ hp_1 + lpCropSetupSpace E := by
-    dsimp [curC, curB, curA]; omega
+    dsimp [curC, curB, curA]; wr_omega
   sep_apply (show Assn.list (hp_1 + 24) [hp_1 + 27 + 8 * F] *
       Assn.list (hp_1 + 25) [pEdgeB, pEdgeB + mG] =
       Assn.list (hp_1 + 24) [hp_1 + 27 + 8 * F, pEdgeB, pEdgeB + mG] by
     rw [show hp_1 + 25 = (hp_1 + 24) + [hp_1 + 27 + 8 * F].length by simp, ← Assn.list_append]; rfl)
   -- Call C
   sep_step from cIn
-  have hcurC : cur = curC := by dsimp [curC, szC]; omega
+  have hcurC : cur = curC := by dsimp [curC, szC]; wr_omega
   subst hcurC
   -- Unfocus `I.enc`
   sep_apply (show Assn.list inPtr (I.enc.take (partStart I.parts 0)) *
@@ -525,7 +525,7 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
       Assn.list (pCyl + (encParts cylPs).length)
         (I.enc.drop (partStart I.parts 0 + (encParts cylPs).length)) =
       Assn.list inPtr I.enc by
-    simpa [hE_enc, hP0_eq', hpCyl] using (lp_encParts_focus inPtr I.parts (i := 0) (by omega)).symm)
+    simpa [hE_enc, hP0_eq', hpCyl] using (lp_encParts_focus inPtr I.parts (i := 0) (by wr_omega)).symm)
   -- Reassemble the 24-word descriptor `lpCropSetupDesc` from its 5 contiguous slices
   let pt : LpCropSetupPtrs :=
     { pSD := hp_1
@@ -571,9 +571,9 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
         Assn.list (hp_1 + 24) [hp_1 + 27 + 8 * F, pEdgeB, pEdgeB + mG] ≤ Assn.block hp_1 27 :=
       lpCS_bstep hD24 hD3
     dsimp only [lpCropSetupTabs, pt, Q]
-    rw [lpCS_rearrAll, show curC - hp_1 = 27 + szA + szB + szC by omega]
-    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' hD27 (by assumption) (by omega))
-      (by assumption) (by omega)) (by assumption) (by omega)
+    rw [lpCS_rearrAll, show curC - hp_1 = 27 + szA + szB + szC by wr_omega]
+    exact lpCS_bstep' (lpCS_bstep' (lpCS_bstep' hD27 (by assumption) (by wr_omega))
+      (by assumption) (by wr_omega)) (by assumption) (by wr_omega)
   have hFg_le : (I.T.fullTrace I.hR (I.hN.grounded ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩)
       (I.hN.avoids_center ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩)).length ≤ lenG :=
     lpCS_fullTrace_len_le I hpre ⟨I.c + Wall.lemma106L I.p + 1, rf.hg_lt⟩
@@ -581,7 +581,7 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
       (I.hN.avoids_center ⟨I.c + 1, rf.hr0_lt⟩)).length ≤ lenR0 :=
     lpCS_fullTrace_len_le I hpre ⟨I.c + 1, rf.hr0_lt⟩
   have hfits : pt.Fits I rf.hg_lt rf.hr0_lt w := by
-    have hW : hp_1 + (36 * E + 40) < 2 ^ w := by dsimp [lpCropSetupSpace] at hhpFit; omega
+    have hW : hp_1 + (36 * E + 40) < 2 ^ w := by dsimp [lpCropSetupSpace] at hhpFit; wr_omega
     simpa only [LpCropSetupPtrs.Fits, pt, pEdgeB, curB, curA, szA, szB, lpCropSetupBSpace,
       E, F, nG, mG, nc, lenG, lenR0] using
       lpCS_fits_helper hW hF_le hn_le hm_le hnc_le hlenG_le hlenR0_le hFg_le hFr0_le
@@ -592,7 +592,6 @@ public theorem lpCropSetup_meets {w : ℕ} {prog : Program}
   sep_entail
   unfold lpCropSetupACost lpCropSetupBCost lpCropSetupCCost
   dsimp only [cIn]
-  omega
-  exact hcIn_e
+  wr_omega
 
 end MinorDecomp

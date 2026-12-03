@@ -55,7 +55,7 @@ theorem flatReadForestDegree_meets {w : ℕ} {p : Program} {f : ℕ}
   dsimp only [Spec.withCost, flatReadForestDegreeSpec, flatForestDegree]
   simp only [hpk, hpp]
   sep_run
-  split_ifs at hsmall <;> omega
+  split_ifs at hsmall <;> wr_omega
 
 /-- The forest-degree reader has no random instructions. -/
 theorem flatReadForestDegree_noRand : flatReadForestDegree.NoRand := by

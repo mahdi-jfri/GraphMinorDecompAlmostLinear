@@ -65,7 +65,7 @@ private theorem lpRail_tx_split (Ps : List Path) (k : ℕ) (hk : k < Ps.length) 
         A ++ (((Ps[k]'hk).verts.length :: (Ps[k]'hk).verts) ++
           ((Ps[k]'hk).edges.length :: (Ps[k]'hk).edges)) ++ B := by
   refine ⟨Ps.length :: (Ps.take k).flatMap Path.encode, (Ps.drop (k + 1)).flatMap Path.encode,
-    by simp [lhRunTxOff]; omega, ?_⟩
+    by simp [lhRunTxOff]; wr_omega, ?_⟩
   have hPs : Ps = Ps.take k ++ Ps[k]'hk :: Ps.drop (k + 1) := by
     conv_lhs => rw [← List.take_append_drop k Ps]
     rw [List.drop_eq_getElem_cons hk]
@@ -83,7 +83,7 @@ private theorem lpRail_drop_take (Ps : List Path) (k : ℕ) (hk : k < Ps.length)
       (Transaction.mk Ps).encode.length := by
   obtain ⟨A, B, hA, h⟩ := lpRail_tx_split Ps k hk
   rw [h, ← hA]
-  refine ⟨?_, ?_, by simp; omega⟩
+  refine ⟨?_, ?_, by simp; wr_omega⟩
   · rw [show A ++ ((Ps[k]'hk).verts.length :: (Ps[k]'hk).verts ++
         (Ps[k]'hk).edges.length :: (Ps[k]'hk).edges) ++ B =
         (A ++ [(Ps[k]'hk).verts.length]) ++ ((Ps[k]'hk).verts ++
@@ -93,7 +93,7 @@ private theorem lpRail_drop_take (Ps : List Path) (k : ℕ) (hk : k < Ps.length)
         (Ps[k]'hk).edges.length :: (Ps[k]'hk).edges) ++ B =
         (A ++ (Ps[k]'hk).verts.length :: (Ps[k]'hk).verts ++ [(Ps[k]'hk).edges.length]) ++
           ((Ps[k]'hk).edges ++ B) by simp,
-      List.drop_left' (by simp; omega), List.take_left' rfl]
+      List.drop_left' (by simp; wr_omega), List.take_left' rfl]
 
 public theorem lpRunCyclesRail_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
     (hp : p.procs[fn]? = some (lpRunCyclesRail copyP))
@@ -106,7 +106,7 @@ public theorem lpRunCyclesRail_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   obtain ⟨hdv, hde, hlen⟩ := lpRail_drop_take Ps k hk
   have hgl := lhRunTxOff_getElem_lens Ps k hk
   have hoffL : (lhRunTxOffsList Ps).length = Ps.length := by simp [lhRunTxOffsList]
-  have hoffG : (lhRunTxOffsList Ps)[k]'(by omega) = lhRunTxOff Ps k := by
+  have hoffG : (lhRunTxOffsList Ps)[k]'(by wr_omega) = lhRunTxOff Ps k := by
     simp [lhRunTxOffsList]
   sep_apply (show Assn.free pV (Ps[k]'hk).verts.length =
     Assn.list pV (List.replicate (Ps[k]'hk).verts.length 0) by simp [Assn.free])
@@ -120,7 +120,7 @@ public theorem lpRunCyclesRail_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   have hle2 : le = (Ps[k]'hk).edges.length := by
     rw [hle]
     simp only [show lhRunTxOff Ps k + (Ps[k]'hk).verts.length + 1 =
-      lhRunTxOff Ps k + 1 + (Ps[k]'hk).verts.length by omega]
+      lhRunTxOff Ps k + 1 + (Ps[k]'hk).verts.length by wr_omega]
     exact hgl.2.2.2
   subst hle2
   sep_step from ((Transaction.mk Ps).encode, lhRunTxOff Ps k + 1, (Ps[k]'hk).verts.length,

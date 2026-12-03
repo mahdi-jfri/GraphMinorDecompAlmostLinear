@@ -90,7 +90,7 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
   intro K hK
   have hK_u : K_u ≤ K := le_trans (le_max_left _ _) hK
   have hK_sh : K_sh + 300 ≤ K := le_trans (le_max_right _ _) hK
-  have hK_sh200 : K_sh + 200 ≤ K := by linarith [hK_sh]
+  have hK_sh200 : K_sh + 200 ≤ K := by wr_linarith [hK_sh]
   have hurefK := huref K hK_u
   sep_enter d with hv htw hC1 hC2 hscr_eq hws hpScr_ws
   have hM : 1 ≤ d.M := hv.one_le_M
@@ -108,13 +108,13 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
     dsimp only
     rw [hn_eq, hcap_eq]
     have hM1 : d.s.n + 1 ≤ d.M * (d.s.n + 1) := Nat.le_mul_of_pos_left _ hM
-    omega
+    wr_omega
   have hsh_le_scr : dynShrinkScrWords d.M d.k d.s.n ≤ d.hdr.scrSize := hlay.2.1
   have hu1 : 1 ≤ d.unit := d.one_le_unit
   have hcred_split : d.credits = d.unit * tdPotential (leanDynWidth d.k) d.D.toRootedTD + d.unit := by
     unfold DynImproveIn.credits; ring
   have hK_unit : 300 ≤ K * d.unit := by
-    calc 300 ≤ K := by linarith [hK_sh]
+    calc 300 ≤ K := by wr_linarith [hK_sh]
       _ ≤ K * d.unit := Nat.le_mul_of_pos_right K hu1
   have hBig : Unit →
       d.s.HasTreewidthAtMost d.k ∧
@@ -134,7 +134,7 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
   sep_words
   have hlen36 : d.hdr.toList.length = 36 := d.hdr.toList_length
   have h0_ws : 0 < 2 ^ ws := Nat.two_pow_pos ws
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- shrinkT := mem[b + 9]
   sep_step -- heightL := mem[b + 10]
   sep_step -- pHeight := mem[b + 22]
@@ -142,7 +142,7 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
   subst hshrinkT hheightL hpHeight
   sep_step -- done := 0
   sep_apply (dynImproveCoreHeap_splitH b d.hdr a d.s d.φ).symm
-  set initSt : DynImpState := ⟨d.m, d.hdr, a, d.D, nid, 0, 0, 0, 0, 0⟩
+  wr_set initSt : DynImpState := ⟨d.m, d.hdr, a, d.D, nid, 0, 0, 0, 0, 0⟩
   sep_while (fun st : DynImpState =>
     (⟨[b, d.hdr.pScr, d.hdr.shrinkT, d.hdr.heightL, d.hdr.pHeight,
        st.done, st.mReg, st.rReg, st.hReg, st.retReg],
@@ -168,7 +168,7 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
     have hroot_lt : st.h.root < st.a.height.length := by
       have h2 : st.nid st.D.tree.root < st.h.cap := hv_st.clRep.nid_lt st.D.tree.root
       have h3 : st.a.height.length = st.h.cap := hv_st.clRep.wellSized.2.2.2.2.2.2.2.1
-      omega
+      wr_omega
     have hH_val : st.a.height[st.h.root]'hroot_lt = st.D.tree.height st.D.tree.root := by
       have h1 : st.a.height[st.h.root]'hroot_lt = st.a.height.getD st.h.root 0 :=
         (List.getD_eq_getElem st.a.height 0 hroot_lt).symm
@@ -177,10 +177,10 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
     sep_apply (dynImproveCoreHeap_splitH b st.h st.a d.s d.φ)
     sep_words
     have hpH_root_ws : d.hdr.pHeight + st.h.root < 2 ^ ws := by
-      have hne : st.a.height ≠ [] := List.ne_nil_of_length_pos (by omega)
+      have hne : st.a.height ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
       have hle : st.h.pHeight + st.a.height.length ≤ 2 ^ ws :=
         ‹st.a.height ≠ [] → st.h.pHeight + st.a.height.length ≤ 2 ^ ws› hne
-      rw [hpH_eq] at hle; omega
+      rw [hpH_eq] at hle; wr_omega
     sep_step -- m := mem[b + 7]
     sep_step -- root := mem[b + 8]
     rw [dynHdr_get_7] at hm; rw [dynHdr_get_8] at hroot
@@ -200,14 +200,14 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
       · -- Subbranch `height(root) < heightL`: `done := 1` via `SE.assign`
         have hh_lt : st.D.tree.height st.D.tree.root < leanHeightLimitLin d.M d.k d.s.n := by
           rwa [← hhL_eq]
-        set st1 : DynImpState :=
+        wr_set st1 : DynImpState :=
           ⟨st.m, st.h, st.a, st.D, st.nid, 1, st.m, st.h.root, st.D.tree.height st.D.tree.root, st.retReg⟩
         have hinv1 : DynImpMainInv d st1 := by
           unfold DynImpMainInv; dsimp only [st1]
           exact ⟨hfix, hv_st, hpot_le, le_rfl, fun _ => ⟨hm_lt, hh_lt⟩⟩
         have hmeas1 : 2 * tdPotential (leanDynWidth d.k) st.D.toRootedTD + (1 - 1) <
             2 * tdPotential (leanDynWidth d.k) st.D.toRootedTD + (1 - st.done) := by
-          rw [hdone0]; omega
+          rw [hdone0]; wr_omega
         refine SE.assign (EvalsTo.const h1_ws) (by simp) rfl rfl rfl ?_
         refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup_of_le st1 le_rfl) le_rfl)
         simp only [List.set_cons_succ, List.set_cons_zero]
@@ -215,11 +215,11 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
         rw [dynImprove_pure_mul_of_true hmeas1,
           dynImprove_pure_mul_of_true (⟨rfl, hinv1⟩ : _ ∧ DynImpMainInv d st1)]
         refine dynImprove_credits_gc ?_
-        rw [hdone0]; dsimp only [Expr.size]; push_cast; omega
+        rw [hdone0]; dsimp only [Expr.size]; push_cast; wr_omega
       · -- Subbranch `heightL ≤ height(root)`: `_r := unbalRefP(b, pScr)` via `SE.call`
         have hh_ge : leanHeightLimitLin d.M d.k d.s.n ≤ st.D.tree.height st.D.tree.root := by
-          rw [← hhL_eq]; omega
-        set dCur : DynImproveIn := ⟨d.numColors, st.m, d.M, d.k, d.φ, d.s, st.D, st.h⟩
+          rw [← hhL_eq]; wr_omega
+        wr_set dCur : DynImproveIn := ⟨d.numColors, st.m, d.M, d.k, d.φ, d.s, st.D, st.h⟩
         have hdCur_unit : dCur.unit = d.unit := by rw [DynImproveIn.unit, DynImproveIn.unit]
         refine SE.call hurefK dCur (Hs₁ := []) (c₁ := 80 * (1 - (st.done : ℤ)) + 20 - 30)
             (vs := [b, d.hdr.pScr])
@@ -267,14 +267,14 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
           have hfix_d : h'.FixedEq d.hdr := dynHdr_fixedEq_trans hfix' hfix
           have hz'_eq : dynScrZeroWords h' = dynScrZeroWords d.hdr := dynImproveScrZero_of_fixed hfix_d
           obtain ⟨hpScr'_eq, hscrSz'_eq⟩ := dynImproveFixed_pScr_scrSize hfix_d
-          set st1 : DynImpState :=
+          wr_set st1 : DynImpState :=
             ⟨m', h', a', D', nid', 0, st.m, st.h.root, st.D.tree.height st.D.tree.root, 0⟩
           have hinv1 : DynImpMainInv d st1 := by
             unfold DynImpMainInv; dsimp only [st1]
-            exact ⟨hfix_d, hv', by linarith [hpot_lt', hpot_le], by omega, fun h => by simp at h⟩
+            exact ⟨hfix_d, hv', by wr_linarith [hpot_lt', hpot_le], by wr_omega, fun h => by simp at h⟩
           have hmeas1 : 2 * tdPotential (leanDynWidth d.k) D'.toRootedTD + (1 - 0) <
               2 * tdPotential (leanDynWidth d.k) st.D.toRootedTD + (1 - st.done) := by
-            rw [hdone0]; linarith [hpot_lt']
+            rw [hdone0]; wr_linarith [hpot_lt']
           refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup_of_le st1 le_rfl) le_rfl)
           simp only [List.set_cons_succ, List.set_cons_zero]
           dsimp only [st1]
@@ -298,11 +298,11 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
           rw [hmerge]
           refine dynImprove_credits_gc ?_
           have hsz : argsSize [Expr.reg 0, Expr.reg 1] = 2 := rfl
-          rw [hsz]; push_cast; omega
+          rw [hsz]; push_cast; wr_omega
     · -- Branch `shrinkT ≤ st.m`: `_r := shrinkP(b, pScr)` via `SE.call`
-      have hm_ge : leanShrinkThreshLin d.M d.k d.s.n ≤ st.m := by rw [← hshT_eq]; omega
-      set shIn : DynShrinkIn := ⟨d.numColors, st.m, d.M, d.k, d.φ, d.s, st.D, st.h⟩
-      set shCost : ℕ := K_sh * ((d.s.n + 1) * dynShrinkCostConst d.M d.k d.numColors d.φ)
+      have hm_ge : leanShrinkThreshLin d.M d.k d.s.n ≤ st.m := by rw [← hshT_eq]; wr_omega
+      wr_set shIn : DynShrinkIn := ⟨d.numColors, st.m, d.M, d.k, d.φ, d.s, st.D, st.h⟩
+      wr_set shCost : ℕ := K_sh * ((d.s.n + 1) * dynShrinkCostConst d.M d.k d.numColors d.φ)
       refine SE.call hshr shIn
           (Hs₁ := [Assn.block (d.hdr.pScr + dynShrinkScrWords d.M d.k d.s.n)
             (d.hdr.scrSize - dynShrinkScrWords d.M d.k d.s.n)])
@@ -363,14 +363,14 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
         have hu_eq : d.unit = refRefineUnit d.M d.k (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates := by
           rw [DynImproveIn.unit]
         rw [← hu_eq] at hsh_cost
-        set st1 : DynImpState :=
+        wr_set st1 : DynImpState :=
           ⟨ms, h', a', D', Fin.val, 0, st.m, st.h.root, st.D.tree.height st.D.tree.root, 0⟩
         have hinv1 : DynImpMainInv d st1 := by
           unfold DynImpMainInv; dsimp only [st1]
-          exact ⟨hfix_d, hv', by linarith [hpot_lt', hpot_le], by omega, fun h => by simp at h⟩
+          exact ⟨hfix_d, hv', by wr_linarith [hpot_lt', hpot_le], by wr_omega, fun h => by simp at h⟩
         have hmeas1 : 2 * tdPotential (leanDynWidth d.k) D'.toRootedTD + (1 - 0) <
             2 * tdPotential (leanDynWidth d.k) st.D.toRootedTD + (1 - st.done) := by
-          rw [hdone0]; linarith [hpot_lt']
+          rw [hdone0]; wr_linarith [hpot_lt']
         refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup_of_le st1 le_rfl) le_rfl)
         simp only [List.set_cons_succ, List.set_cons_zero]
         dsimp only [st1]
@@ -399,11 +399,11 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
             ((K * (d.unit * tdPotential (leanDynWidth d.k) st.D.toRootedTD) : ℕ) : ℤ) := by
           exact_mod_cast hsh_cost
         have hsz : argsSize [Expr.reg 0, Expr.reg 1] = 2 := rfl
-        rw [hsz]; push_cast at hcast ⊢; linarith [hcast]
+        rw [hsz]; push_cast at hcast ⊢; wr_linarith [hcast]
   · -- Loop exit (`st.done ≠ 0`, hence `st.done = 1`): close `return 0`
     unfold DynImpMainInv at hinv
     rcases hinv with ⟨hfix, hv_st, hpot_le, hdone_le, hdone_post⟩
-    have hdone1 : st.done = 1 := by omega
+    have hdone1 : st.done = 1 := by wr_omega
     obtain ⟨hm_lt, hh_lt⟩ := hdone_post hdone1
     have hz_eq : dynScrZeroWords st.h = dynScrZeroWords d.hdr := dynImproveScrZero_of_fixed hfix
     obtain ⟨hpScr_eq, hscrSz_eq⟩ := dynImproveFixed_pScr_scrSize hfix
@@ -425,16 +425,16 @@ theorem dynImproveHeight_meets {ws : ℕ} {prog : Program} {f shrinkP unbalRefP 
     · simp only [List.prod_cons, List.prod_nil, mul_one]
       generalize DynTDCoreHeap b st.h st.a d.s d.φ = Hcore
       ac_rfl
-    · rw [hdone1]; dsimp only [Expr.size]; push_cast; omega
+    · rw [hdone1]; dsimp only [Expr.size]; push_cast; wr_omega
   · -- Loop entry credits
     rw [hcred_split, Nat.mul_add]
     dsimp only [initSt]
     push_cast
-    linarith [hK_unit]
+    wr_linarith [hK_unit]
   · -- Loop entry invariant
     unfold DynImpMainInv
     dsimp only [initSt]
-    exact ⟨DynHdr.FixedEq.refl d.hdr, hv, le_rfl, by omega, fun h => by simp at h⟩
+    exact ⟨DynHdr.FixedEq.refl d.hdr, hv, le_rfl, by wr_omega, fun h => by simp at h⟩
 
 end DynImproveMain
 

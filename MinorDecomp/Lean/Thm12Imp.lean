@@ -73,7 +73,7 @@ lemma impPar_NK_le : (impPar c44 c45 c47 c48 k G T).NK ≤ impSize G T := by
   unfold ThPar.NK
   exact this
 
-lemma impPar_T_le : T.encode.length ≤ impSize G T := by unfold impSize; omega
+lemma impPar_T_le : T.encode.length ≤ impSize G T := by unfold impSize; wr_omega
 
 /-- The rate times `NK` is at most `RT(k) (‖G‖ + ‖T‖)`, for a rate `u` with `u + a ≤ RT k`. -/
 lemma impPar_mul_le {u a : ℕ} (h : u + a ≤ RT k) :
@@ -90,8 +90,8 @@ lemma impPar_top_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) :
   have h2 := impPar_rate_le (k := k) (G := G) (T := T) hRT
   have h3 := impPar_mul_le (c44 := c44) (c45 := c45) (c47 := c47) (c48 := c48) (k := k)
     (RT := RT) (G := G) (T := T)
-    (u := (impPar c44 c45 c47 c48 k G T).uTop) (a := 0) (by omega)
-  omega
+    (u := (impPar c44 c45 c47 c48 k G T).uTop) (a := 0) (by wr_omega)
+  wr_omega
 
 lemma impPar_Lout_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) :
     (impPar c44 c45 c47 c48 k G T).Lout ≤ RT k * impSize G T := by
@@ -99,8 +99,8 @@ lemma impPar_Lout_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) :
   have h2 := impPar_rate_le (k := k) (G := G) (T := T) hRT
   have h3 := impPar_mul_le (c44 := c44) (c45 := c45) (c47 := c47) (c48 := c48) (k := k)
     (RT := RT) (G := G) (T := T)
-    (u := (impPar c44 c45 c47 c48 k G T).uR48 + 7) (a := 0) (by omega)
-  omega
+    (u := (impPar c44 c45 c47 c48 k G T).uR48 + 7) (a := 0) (by wr_omega)
+  wr_omega
 
 lemma impPar_area_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) (hG : G.IsValid) :
     MidIn.Z ⟨G, T, impPar c44 c45 c47 c48 k G T⟩ ≤ RT k * impSize G T := by
@@ -108,8 +108,8 @@ lemma impPar_area_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) (hG : G.IsVa
   have h2 := impPar_rate_le (k := k) (G := G) (T := T) hRT
   have h3 := impPar_mul_le (c44 := c44) (c45 := c45) (c47 := c47) (c48 := c48) (k := k)
     (RT := RT) (G := G) (T := T)
-    (u := (impPar c44 c45 c47 c48 k G T).uArea) (a := 3) (by omega)
-  omega
+    (u := (impPar c44 c45 c47 c48 k G T).uArea) (a := 3) (by wr_omega)
+  wr_omega
 
 lemma impPar_cost_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) (hG : G.IsValid) :
     thMidCost c44 c45 c47 c48 ⟨G, T, impPar c44 c45 c47 c48 k G T⟩ +
@@ -120,16 +120,16 @@ lemma impPar_cost_le (hRT : ∀ k, thRT c44 c45 c47 c48 k ≤ RT k) (hG : G.IsVa
   have h2 := impPar_rate_le (k := k) (G := G) (T := T) hRT
   have h3 := impPar_mul_le (c44 := c44) (c45 := c45) (c47 := c47) (c48 := c48) (k := k)
     (RT := RT) (G := G) (T := T)
-    (u := (impPar c44 c45 c47 c48 k G T).uCost) (a := 435) (by omega)
-  omega
+    (u := (impPar c44 c45 c47 c48 k G T).uCost) (a := 435) (by wr_omega)
+  wr_omega
 
 /-- The work area of `thMid` has more than the `13` words of `thPar`. -/
 lemma thirteen_le_midZ : 13 ≤ MidIn.Z ⟨G, T, impPar c44 c45 c47 c48 k G T⟩ := by
   have h1 := (impPar c44 c45 c47 c48 k G T).R48_le1
-  have h2 : 4 ≤ (impPar c44 c45 c47 c48 k G T).C := by unfold ThPar.C; omega
+  have h2 : 4 ≤ (impPar c44 c45 c47 c48 k G T).C := by unfold ThPar.C; wr_omega
   have e := MidIn.Z_eq ⟨G, T, impPar c44 c45 c47 c48 k G T⟩
   dsimp only at e
-  omega
+  wr_omega
 
 end Sizes
 
@@ -146,14 +146,14 @@ private lemma imp_split (W R : ℕ) (h : 13 ≤ R) :
     Assn.list W (List.replicate R 0) =
       Assn.list W (List.replicate 13 0) * Assn.free (W + 13) (R - 13) := by
   rw [show Assn.list W (List.replicate R 0) = Assn.free W (13 + (R - 13)) by
-    rw [show 13 + (R - 13) = R by omega]; rfl]
+    rw [show 13 + (R - 13) = R by wr_omega]; rfl]
   exact Assn.free_add' W 13 _
 
 private lemma imp_join (W R Z : ℕ) (h13 : 13 ≤ Z) (hZ : Z ≤ R) :
     Assn.free W 13 * Assn.free (W + 13) (R - 13) = Assn.free W Z * Assn.free (W + Z) (R - Z) := by
   rw [← Assn.free_add', ← Assn.free_add']
   congr 1
-  omega
+  wr_omega
 
 -- The sizes of `ThPar` are values of registers. They are irreducible in this proof, since
 -- otherwise the side conditions of the steps try to compute them (they have powers such as
@@ -179,9 +179,9 @@ theorem thImp_meets {w c44 c45 c47 c48 : ℕ} {RT : ℕ → ℕ} {p : Program} {
   have htopR := impPar_top_le (k := k) (G := G) (T := T) hRT
   have hLoutR := impPar_Lout_le (k := k) (G := G) (T := T) hRT
   have hcost := impPar_cost_le (k := k) (G := G) (T := T) hRT hG.1
-  have htopw : (impPar c44 c45 c47 c48 k G T).top < 2 ^ w := by omega
-  have hW13 : W + 13 < 2 ^ w := by omega
-  have hWZ : W + MidIn.Z ⟨G, T, impPar c44 c45 c47 c48 k G T⟩ < 2 ^ w := by omega
+  have htopw : (impPar c44 c45 c47 c48 k G T).top < 2 ^ w := by wr_omega
+  have hW13 : W + 13 < 2 ^ w := by wr_omega
+  have hWZ : W + MidIn.Z ⟨G, T, impPar c44 c45 c47 c48 k G T⟩ < 2 ^ w := by wr_omega
   sep_apply list_encode_two ge G
   sep_step
   sep_step

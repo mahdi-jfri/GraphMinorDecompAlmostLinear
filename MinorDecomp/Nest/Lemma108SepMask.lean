@@ -45,7 +45,7 @@ theorem l108Or3W_getElem (W : List ℕ) (a b c n : ℕ) {v : ℕ} (hv : v < (l10
 theorem l108_or3_val (x1 x2 x3 : ℕ) :
     (if 0 < (if 0 < x1 then 1 else 0) + (if 0 < x2 then 1 else 0) + (if 0 < x3 then 1 else 0)
       then 1 else 0) = if 0 < x1 ∨ 0 < x2 ∨ 0 < x3 then 1 else 0 := by
-  split_ifs <;> omega
+  split_ifs <;> wr_omega
 
 /-- Write the union of the masks of length `n` at places `a`, `b`, `c` of the words at `wP`. -/
 wram_def l108Or3 (wP, a, b, c, n, dst) {
@@ -85,15 +85,15 @@ theorem l108Or3_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     v ≤ n, 70 * (n - v) + 3,
     [Assn.list wP W, Assn.list dst ((l108Or3W W a b c n).take v ++ (List.replicate n 0).drop v)]⟩)
     with ⟨x10, x20, x30, y10, y20, y30, s0, y0⟩
-  · have hav : a + v < W.length := by omega
-    have hbv : b + v < W.length := by omega
-    have hcv : c + v < W.length := by omega
+  · have hav : a + v < W.length := by wr_omega
+    have hbv : b + v < W.length := by wr_omega
+    have hcv : c + v < W.length := by wr_omega
     sep_run
     all_goals first
-      | omega
-      | (rw [hy1, hy2]; split_ifs <;> omega)
-      | (rw [hy1, hy2, hy3]; split_ifs <;> omega)
-      | exact set_take_append_drop (by rw [l108Or3W_length]; omega)
+      | wr_omega
+      | (rw [hy1, hy2]; split_ifs <;> wr_omega)
+      | (rw [hy1, hy2, hy3]; split_ifs <;> wr_omega)
+      | exact set_take_append_drop (by rw [l108Or3W_length]; wr_omega)
           (by rw [l108Or3W_length]; simp) (by
           rw [l108Or3W_getElem, hy, hs, hy1, hy2, hy3, hx1, hx2, hx3, l108_or3_val,
             List.getD_eq_getElem _ _ hav, List.getD_eq_getElem _ _ hbv,
@@ -163,9 +163,9 @@ theorem l108_flatten_ofFn_getD {α : Type*} {L : ℕ} (dflt : α) :
     · simp only [Fin.val_zero, Nat.zero_mul, Nat.zero_add]
       rw [List.getD_append _ _ _ _ (by simp)]
       simp
-    · rw [List.getD_append_right _ _ _ _ (by simp only [List.length_ofFn, Fin.val_succ]; nlinarith)]
+    · rw [List.getD_append_right _ _ _ _ (by simp only [List.length_ofFn, Fin.val_succ]; wr_nlinarith)]
       simp only [List.length_ofFn, Fin.val_succ]
-      rw [show (o'.1 + 1) * L + i.1 - L = o'.1 * L + i.1 by rw [Nat.add_mul]; omega]
+      rw [show (o'.1 + 1) * L + i.1 - L = o'.1 * L + i.1 by rw [Nat.add_mul]; wr_omega]
       exact l108_flatten_ofFn_getD dflt (fun o i => g o.succ i) o' i
 
 namespace Lemma107PlanarInput
@@ -184,15 +184,15 @@ theorem parts_getD_insideV (o : Fin BandKind.planar.openings) (i : Fin (3 * I.n 
   have hi := i.2
   simp only [BandKind.openings] at ho
   unfold BandSphereData.parts
-  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
+  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
     List.getD_append_right _ _ _ _ (by simp [BandKind.openings, BandKind.families])]
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn,
     BandKind.openings, BandKind.families]
   rw [show 13 + (o.1 * (3 * I.n + 2) + i.1) - (0 + 1 + 1 + 1 + 1 + 2 + 2 + 2 + 1 + 2) =
-    o.1 * (3 * I.n + 2) + i.1 by omega]
+    o.1 * (3 * I.n + 2) + i.1 by wr_omega]
   exact l108_flatten_ofFn_getD [] (fun o i => setMask I.S.graph.n ((d.sph o).insideV i)) o i
 
 
@@ -208,23 +208,23 @@ theorem parts_getD_insideE (o : Fin BandKind.planar.openings) (i : Fin (3 * I.n 
   have hi := i.2
   simp only [BandKind.openings] at ho
   unfold BandSphereData.parts
-  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; nlinarith),
-    List.getD_append_right _ _ _ _ (by simp [BandKind.openings, BandKind.families]; omega)]
+  rw [List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_nlinarith),
+    List.getD_append_right _ _ _ _ (by simp [BandKind.openings, BandKind.families]; wr_omega)]
   simp only [List.length_append, List.length_cons, List.length_nil, List.length_ofFn,
     List.length_flatten, List.map_ofFn, BandKind.openings, BandKind.families]
   rw [show 13 + 2 * (3 * I.n + 2) + (o.1 * (3 * I.n + 2) + i.1) -
     (0 + 1 + 1 + 1 + 1 + 2 + 2 + 2 + 1 + 2 +
       (List.ofFn ((fun x => x.length) ∘ fun o : Fin 2 =>
         List.ofFn fun i => setMask I.S.graph.n ((d.sph o).insideV i))).sum) =
-    o.1 * (3 * I.n + 2) + i.1 by simp; omega]
+    o.1 * (3 * I.n + 2) + i.1 by simp; wr_omega]
   exact l108_flatten_ofFn_getD [] (fun o i => setMask I.S.graph.m ((d.sph o).insideE i)) o i
 
 theorem parts_length : d.parts.length = 20 + 4 * (3 * I.n + 2) := by
   unfold BandSphereData.parts
   simp [BandKind.openings, BandKind.families]
-  omega
+  wr_omega
 
 theorem setMask_length (N : ℕ) (X : Set ℕ) : (setMask N X).length = N := by
   simp [setMask]
@@ -254,15 +254,15 @@ theorem regionV_mask {hs : 0 < I.s} (hP : I.T.IsRays I.hR I.arcChoice I.hN hs I.
   have h0 := parts_getD_insideV d ⟨0, by decide⟩ ⟨i, hi⟩
   have h1 := parts_getD_insideV d ⟨1, by decide⟩ ⟨i, hi⟩
   simp only [Nat.zero_mul, Nat.zero_add, Nat.one_mul] at h0 h1
-  rw [show 13 + (3 * I.n + 2 + i) = 13 + (3 * I.n + 2) + i by omega] at h1
+  rw [show 13 + (3 * I.n + 2 + i) = 13 + (3 * I.n + 2) + i by wr_omega] at h1
   apply List.ext_getElem
   · rw [l108Or3W_length, setMask_length]
   · intro v hv1 hv2
     have hv : v < I.S.graph.n := by rwa [l108Or3W_length] at hv1
     rw [l108Or3W_getElem, ← List.getD_eq_getElem _ 0 hv2, setMask_getD hv,
-      words_getD_part d (by omega) (by rw [parts_getD_Vout, setMask_length]; exact hv),
-      words_getD_part d (by omega) (by rw [h0, setMask_length]; exact hv),
-      words_getD_part d (by omega) (by rw [h1, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [parts_getD_Vout, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [h0, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [h1, setMask_length]; exact hv),
       parts_getD_Vout, h0, h1, setMask_getD hv, setMask_getD hv, setMask_getD hv]
     have hreg : v ∈ (d.toPicture hP).regionV (i + 1) ↔
         v ∈ d.Vout ∨ v ∈ (d.sph ⟨0, by decide⟩).insideV ⟨i, hi⟩ ∨
@@ -278,8 +278,8 @@ theorem regionV_mask {hs : 0 < I.s} (hP : I.T.IsRays I.hR I.arcChoice I.hN hs I.
           · simp [BandKind.openings] at ho
       · rintro (h | h | h)
         · exact Or.inl h
-        · exact Or.inr ⟨⟨0, by decide⟩, hi, by omega, h⟩
-        · exact Or.inr ⟨⟨1, by decide⟩, hi, by omega, h⟩
+        · exact Or.inr ⟨⟨0, by decide⟩, hi, by wr_omega, h⟩
+        · exact Or.inr ⟨⟨1, by decide⟩, hi, by wr_omega, h⟩
     by_cases h : v ∈ (d.toPicture hP).regionV (i + 1)
     · simp only [h, ↓reduceIte]
       rcases hreg.mp h with h | h | h <;> simp [h]
@@ -301,16 +301,16 @@ theorem regionE_mask {hs : 0 < I.s} (hP : I.T.IsRays I.hR I.arcChoice I.hN hs I.
   have h0 := parts_getD_insideE d ⟨0, by decide⟩ ⟨i, hi⟩
   have h1 := parts_getD_insideE d ⟨1, by decide⟩ ⟨i, hi⟩
   simp only [Nat.zero_mul, Nat.zero_add, Nat.one_mul] at h0 h1
-  rw [show 13 + 2 * (3 * I.n + 2) + (3 * I.n + 2 + i) = 13 + 3 * (3 * I.n + 2) + i by omega]
+  rw [show 13 + 2 * (3 * I.n + 2) + (3 * I.n + 2 + i) = 13 + 3 * (3 * I.n + 2) + i by wr_omega]
     at h1
   apply List.ext_getElem
   · rw [l108Or3W_length, setMask_length]
   · intro v hv1 hv2
     have hv : v < I.S.graph.m := by rwa [l108Or3W_length] at hv1
     rw [l108Or3W_getElem, ← List.getD_eq_getElem _ 0 hv2, setMask_getD hv,
-      words_getD_part d (by omega) (by rw [parts_getD_Eout, setMask_length]; exact hv),
-      words_getD_part d (by omega) (by rw [h0, setMask_length]; exact hv),
-      words_getD_part d (by omega) (by rw [h1, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [parts_getD_Eout, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [h0, setMask_length]; exact hv),
+      words_getD_part d (by wr_omega) (by rw [h1, setMask_length]; exact hv),
       parts_getD_Eout, h0, h1, setMask_getD hv, setMask_getD hv, setMask_getD hv]
     have hreg : v ∈ (d.toPicture hP).regionE (i + 1) ↔
         v ∈ d.Eout ∨ v ∈ (d.sph ⟨0, by decide⟩).insideE ⟨i, hi⟩ ∨
@@ -326,8 +326,8 @@ theorem regionE_mask {hs : 0 < I.s} (hP : I.T.IsRays I.hR I.arcChoice I.hN hs I.
           · simp [BandKind.openings] at ho
       · rintro (h | h | h)
         · exact Or.inl h
-        · exact Or.inr ⟨⟨0, by decide⟩, hi, by omega, h⟩
-        · exact Or.inr ⟨⟨1, by decide⟩, hi, by omega, h⟩
+        · exact Or.inr ⟨⟨0, by decide⟩, hi, by wr_omega, h⟩
+        · exact Or.inr ⟨⟨1, by decide⟩, hi, by wr_omega, h⟩
     by_cases h : v ∈ (d.toPicture hP).regionE (i + 1)
     · simp only [h, ↓reduceIte]
       rcases hreg.mp h with h | h | h <;> simp [h]

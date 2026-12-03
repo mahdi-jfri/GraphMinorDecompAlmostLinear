@@ -100,7 +100,7 @@ end
 private lemma l107_free_split_p1 (p F mLen : ℕ) :
     Assn.free p (2 * F + mLen) =
       Assn.free p F * Assn.free (p + F) mLen * Assn.free (p + F + mLen) F := by
-  have h1 : 2 * F + mLen = F + (mLen + F) := by omega
+  have h1 : 2 * F + mLen = F + (mLen + F) := by wr_omega
   rw [h1, l107_free_split p F, l107_free_split (p + F) mLen]
   simp only [mul_assoc]
 
@@ -156,7 +156,7 @@ public theorem l107PeelTwoP1_meets {w : ℕ} {p : Program} {f peelP liftP : ℕ}
   have hM1_eq : concretePeelMap B.M (B.M.toMap.alignCycleToSide mCyc B.fOut) (keptFlagsBySide B.M.toMap side) =
       B.l107Peel1Map m hm1 := by
     simp only [BandSphere.l107Peel1Map, BandSphere.l107Peel1Align, hkept1_eq, mCyc]
-  set M1 := B.l107Peel1Map m hm1
+  wr_set M1 := B.l107Peel1Map m hm1
   have hF1_le : M1.F ≤ F := keptFlagsBySide_length_le B.M.toMap (B.l107Peel1Side m hm1)
   rw [hM1_eq] at *
   let C1' := B.M.toMap.alignCycleToSide mCyc B.fOut
@@ -191,11 +191,13 @@ public theorem l107PeelTwoP1_meets {w : ℕ} {p : Program} {f peelP liftP : ℕ}
   rw [hres3]
   have htop_mem1 : ∀ c ∈ topCyc, c ∈ keptFlagsBySide B.M.toMap side := fun c hc => by
     have hout_c : B.M.SameFaceSide mCyc c B.fOut :=
-      B.trace_out' (i := ⟨m - 1, hm1⟩) (j := BandSphere.top n) (by change m - 1 < 3 * n + 1; omega) hc
+      B.trace_out' (i := ⟨m - 1, hm1⟩) (j := BandSphere.top n) (by change m - 1 < 3 * n + 1; wr_omega) hc
     exact ((keptFlagsBySide_spec mCyc B.fOut side hside_iff).2 c).mpr (Or.inl hout_c.symm)
   have htop_lt : ∀ x ∈ topCyc.map Fin.val, x < otn1.length := by
     intro x hx; rcases List.mem_map.mp hx with ⟨c, _, rfl⟩; rw [hotn1L]; exact c.2
   have htop_len : (topCyc.map Fin.val).length = topCyc.length := List.length_map _
+  have hpTop_m : pTop + (topCyc.map Fin.val).length < 2 ^ w := by rw [htop_len]; exact hpTop
+  have hpLift_m : pLift + (topCyc.map Fin.val).length < 2 ^ w := by rw [htop_len]; exact hpLift
   rw [← htop_len]
   sep_step from (topCyc.map Fin.val, otn1)
   have hlift_eq : (topCyc.map Fin.val).map (fun x => otn1.getD x 0) = (B.l107Peel1Top m hm1).map Fin.val := by
@@ -224,10 +226,10 @@ public theorem l107PeelTwoP1_meets {w : ℕ} {p : Program} {f peelP liftP : ℕ}
           · exact Assn.free_le_block _ _
       _ = Assn.block pScr1 (2 * F + mCyc.length) := by
           rw [mul_assoc (Assn.block pScr1 F * _), l107_block_merge, l107_block_merge,
-              show M1.F + (F - M1.F) = F by omega,
-              show pScr1 + F + mCyc.length = pScr1 + (F + mCyc.length) by omega,
+              show M1.F + (F - M1.F) = F by wr_omega,
+              show pScr1 + F + mCyc.length = pScr1 + (F + mCyc.length) by wr_omega,
               l107_block_merge]
-          congr 1; omega
+          congr 1; wr_omega
   sep_apply hblk_scr1
   sep_run
   · intro z; rw [hside_iff z]
@@ -364,7 +366,7 @@ private lemma l107_free_split_p2 (p F topLen : ℕ) :
       Assn.free (p + F + F + F + topLen) F * Assn.free (p + F + F + F + topLen + F) F *
       Assn.free (p + F + F + F + topLen + F + F) F *
       Assn.free (p + F + F + F + topLen + F + F + F) (F + F) := by
-  have h1 : 8 * F + topLen = F + ((F + F) + (topLen + (F + (F + (F + (F + F)))))) := by omega
+  have h1 : 8 * F + topLen = F + ((F + F) + (topLen + (F + (F + (F + (F + F)))))) := by wr_omega
   rw [h1, l107_free_split p F, l107_free_split (p + F) (F + F),
       l107_free_split (p + F + (F + F)) topLen,
       l107_free_split (p + F + (F + F) + topLen) F,
@@ -376,7 +378,7 @@ private lemma l107_p2_blk_F {F F1 : ℕ} (hF1 : F1 ≤ F) (a : ℕ) (L : List �
     Assn.list a L * Assn.free (a + F1) (F - F1) ≤ Assn.block a F := by
   calc _ ≤ Assn.block a F1 * Assn.block (a + F1) (F - F1) :=
         Assn.mul_le_mul_of_le (Assn.list_le_block hL) (Assn.free_le_block _ _)
-    _ = Assn.block a F := by rw [l107_block_merge, show F1 + (F - F1) = F by omega]
+    _ = Assn.block a F := by rw [l107_block_merge, show F1 + (F - F1) = F by wr_omega]
 
 private lemma l107_p2_blk_Mc {F F1 Fc : ℕ} (hF1 : F1 ≤ F) (hFc : Fc ≤ F1) (a : ℕ) (L : List ℕ)
     (hL : L.length = Fc) :
@@ -388,8 +390,8 @@ private lemma l107_p2_blk_Mc {F F1 Fc : ℕ} (hF1 : F1 ≤ F) (hFc : Fc ≤ F1) 
         · exact Assn.free_le_block _ _
         · exact Assn.free_le_block _ _
     _ = Assn.block a F := by
-        rw [l107_block_merge, show Fc + (F1 - Fc) = F1 by omega,
-            l107_block_merge, show F1 + (F - F1) = F by omega]
+        rw [l107_block_merge, show Fc + (F1 - Fc) = F1 by wr_omega,
+            l107_block_merge, show F1 + (F - F1) = F by wr_omega]
 
 private lemma l107_p2_blk_2F {F F1 : ℕ} (hF1 : F1 ≤ F) (a : ℕ) (L : List ℕ) (hL : L.length = F1) :
     Assn.list a L * Assn.block (a + F1) F1 *
@@ -400,7 +402,7 @@ private lemma l107_p2_blk_2F {F F1 : ℕ} (hF1 : F1 ≤ F) (a : ℕ) (L : List �
         · exact Assn.list_le_block hL
         · exact Assn.free_le_block _ _
     _ = Assn.block a (F + F) := by
-        rw [l107_block_merge, l107_block_merge, show F1 + F1 + (F + F - (F1 + F1)) = F + F by omega]
+        rw [l107_block_merge, l107_block_merge, show F1 + F1 + (F + F - (F1 + F1)) = F + F by wr_omega]
 
 private lemma l107_p2_blk_merge_8 (pScr2 F topLen : ℕ) :
     Assn.block pScr2 F * Assn.block (pScr2 + F) (F + F) *
@@ -412,13 +414,13 @@ private lemma l107_p2_blk_merge_8 (pScr2 F topLen : ℕ) :
     Assn.block (pScr2 + F + F + F + topLen + F + F + F + F) F =
     Assn.block pScr2 (8 * F + topLen) := by
   rw [l107_block_merge,
-      show pScr2 + F + F + F = pScr2 + (F + (F + F)) by omega, l107_block_merge,
-      show pScr2 + (F + (F + F)) + topLen = pScr2 + (F + (F + F) + topLen) by omega, l107_block_merge,
-      show pScr2 + (F + (F + F) + topLen) + F = pScr2 + (F + (F + F) + topLen + F) by omega, l107_block_merge,
-      show pScr2 + (F + (F + F) + topLen + F) + F = pScr2 + (F + (F + F) + topLen + F + F) by omega, l107_block_merge,
-      show pScr2 + (F + (F + F) + topLen + F + F) + F = pScr2 + (F + (F + F) + topLen + F + F + F) by omega, l107_block_merge,
-      show pScr2 + (F + (F + F) + topLen + F + F + F) + F = pScr2 + (F + (F + F) + topLen + F + F + F + F) by omega, l107_block_merge]
-  congr 1; omega
+      show pScr2 + F + F + F = pScr2 + (F + (F + F)) by wr_omega, l107_block_merge,
+      show pScr2 + (F + (F + F)) + topLen = pScr2 + (F + (F + F) + topLen) by wr_omega, l107_block_merge,
+      show pScr2 + (F + (F + F) + topLen) + F = pScr2 + (F + (F + F) + topLen + F) by wr_omega, l107_block_merge,
+      show pScr2 + (F + (F + F) + topLen + F) + F = pScr2 + (F + (F + F) + topLen + F + F) by wr_omega, l107_block_merge,
+      show pScr2 + (F + (F + F) + topLen + F + F) + F = pScr2 + (F + (F + F) + topLen + F + F + F) by wr_omega, l107_block_merge,
+      show pScr2 + (F + (F + F) + topLen + F + F + F) + F = pScr2 + (F + (F + F) + topLen + F + F + F + F) by wr_omega, l107_block_merge]
+  congr 1; wr_omega
 
 private structure L107PeelP2CoreInput where
   M0 : NodeMap
@@ -541,10 +543,10 @@ private theorem l107PeelTwoP2Core_meets {w : ℕ} {p : Program} {f peelP markP s
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst side2 cycA2 kept2 otn2 onCT sideT
   have hspF : ∀ a, Assn.free a F = Assn.free a M1.F * Assn.free (a + M1.F) (F - M1.F) := fun a => by
-    rw [← l107_free_split, show M1.F + (F - M1.F) = F by omega]
+    rw [← l107_free_split, show M1.F + (F - M1.F) = F by wr_omega]
   have hsp2F : ∀ a, Assn.free a (F + F) =
       Assn.free a (M1.F + M1.F) * Assn.free (a + (M1.F + M1.F)) (F + F - (M1.F + M1.F)) := fun a => by
-    rw [← l107_free_split, show M1.F + M1.F + (F + F - (M1.F + M1.F)) = F + F by omega]
+    rw [← l107_free_split, show M1.F + M1.F + (F + F - (M1.F + M1.F)) = F + F by wr_omega]
   sep_apply (hspF pScr2); sep_apply (hsp2F (pScr2 + F))
   sep_apply (hspF (pScr2 + F + F + F + topCyc.length))
   sep_apply (hspF (pScr2 + F + F + F + topCyc.length + F))
@@ -567,8 +569,8 @@ private theorem l107PeelTwoP2Core_meets {w : ℕ} {p : Program} {f peelP markP s
   have hMcF_le1 : M_c.F ≤ M1.F := keptFlagsBySide_length_le M1.toMap side
   have hmergeF : ∀ a, Assn.free (a + M_c.F) (M1.F - M_c.F) * Assn.free (a + M1.F) (F - M1.F) =
       Assn.free (a + M_c.F) (F - M_c.F) := fun a => by
-    rw [show a + M1.F = a + M_c.F + (M1.F - M_c.F) by omega, ← l107_free_split,
-        show M1.F - M_c.F + (F - M1.F) = F - M_c.F by omega]
+    rw [show a + M1.F = a + M_c.F + (M1.F - M_c.F) by wr_omega, ← l107_free_split,
+        show M1.F - M_c.F + (F - M1.F) = F - M_c.F by wr_omega]
   sep_apply (hmergeF pNT0); sep_apply (hmergeF pNT1); sep_apply (hmergeF pNT2); sep_apply (hmergeF pNLab)
   sep_step from (⟨M0.toMap, topCyc⟩ : Σ M : Map, List (Fin M.F))
   sep_apply (l107_free_to_tank (pScr2 + F + F + F + topCyc.length + F + F + F) (F + F))
@@ -641,7 +643,7 @@ private theorem l107PeelTwoP2Core_meets {w : ℕ} {p : Program} {f peelP markP s
     peelMapSideCost_mono hF1
   sep_apply (l107_p2_blk_merge_8 pScr2 F topCyc.length)
   sep_run
-  · dsimp only [F]; omega
+  · dsimp only [F]; wr_omega
   · exact ⟨side, hsideL, hside_iff, hsideB, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩
 
 public theorem l107PeelTwoP2_meets {w : ℕ} {p : Program} {f peelP markP scanP compP : ℕ}
@@ -663,7 +665,7 @@ public theorem l107PeelTwoP2_meets {w : ℕ} {p : Program} {f peelP markP scanP 
   obtain ⟨p1⟩ := B.l107Peel1Build hm0 hm1
   have hF1 : M1.F ≤ F := keptFlagsBySide_length_le B.M.toMap (B.l107Peel1Side m hm1)
   have htop1_c : M1.toMap.IsCycle (B.l107Peel1Top m hm1) :=
-    (p1.lift1 (BandSphere.top n) (by change m - 1 < 3 * n + 1; omega)).1
+    (p1.lift1 (BandSphere.top n) (by change m - 1 < 3 * n + 1; wr_omega)).1
   have hlen : (B.l107Peel1Top m hm1).length = topCyc.length := List.length_map _
   simp only [Spec.withCost, l107PeelTwoP2Spec, Assn.iSup_mul, Assn.iSup_apply, mul_assoc,
     Assn.pure_mul_apply] at hpre
@@ -740,7 +742,7 @@ public theorem l107PeelTwoP2_meets {w : ℕ} {p : Program} {f peelP markP scanP 
       refine ⟨by simp [ho1L, s], fun z hz => ?_, fun z houtz hz => ?_⟩
       · rw [List.getD_eq_getElem _ _ (by simp [ho1L]; exact hz), List.getElem_map]
         have hlt := oldToNewTable_lt (M := M1.toMap) (side := side2) (hkept2_eq ▸ B.l107Peel2Kept_pos m hm1)
-          (otn1[z]'(by dsimp only [s] at hz; omega))
+          (otn1[z]'(by dsimp only [s] at hz; wr_omega))
         rwa [hkept2_eq, hMcF_eq] at hlt
       · rw [List.getD_eq_getElem _ _ (by simp [ho1L]; exact z.2), List.getElem_map,
             ← List.getD_eq_getElem _ _ (by rw [ho1L]; exact z.2)]
@@ -751,7 +753,7 @@ public theorem l107PeelTwoP2_meets {w : ℕ} {p : Program} {f peelP markP scanP 
         have h1eq := ho1Eq z hz1
         let z1 : Fin M1.F := BandSphere.l107IdxFin (B.l107Peel1Kept m hm1) z (B.l107Peel1Kept_pos m hm1)
         have hz2 : z1 ∈ keptFlagsBySide M1.toMap side2 := by
-          have hlift := p1.lift1 (BandSphere.top n) (by change m - 1 < 3 * n + 1; omega)
+          have hlift := p1.lift1 (BandSphere.top n) (by change m - 1 < 3 * n + 1; wr_omega)
           rcases hz with hin | hon
           · exact ((keptFlagsBySide_spec _ _ side2 hside_iff).2 z1).mpr
               (Or.inl ((hlift.2.2.2.2 z houtz).mpr (Relation.EqvGen.symm _ _ hin)))

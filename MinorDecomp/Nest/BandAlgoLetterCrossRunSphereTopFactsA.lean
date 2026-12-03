@@ -129,8 +129,8 @@ private lemma lcRunSph_piece_valid_aux {w : ℕ}
       b.pMeta = b.pPhi + 37 * S + 12 := by
     rw [hb]; simp [lcRunChordPieceBufPtrs]
   refine ⟨hPV, hPE, hMV, hME, hCyc, hOmPos, hNdsPos, hi1, hi2, hPhiLt, hBdry, hPcF,
-    by omega, by omega, hpPce, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega, hTgt, hUse⟩
+    by wr_omega, by wr_omega, hpPce, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, hTgt, hUse⟩
 
 private lemma lcRunSph_banks_valid_aux {w S pDescBuf pWork : ℕ}
     (x : CrossBanksInput) (bp : BanksBufPtrs)
@@ -151,8 +151,8 @@ private lemma lcRunSph_banks_valid_aux {w S pDescBuf pWork : ℕ}
     lcBanksValid w x pDescBuf bp := by
   unfold lcBanksValid; dsimp only
   refine ⟨ha0, hb0, hpD, hpOm, hpX, hpY, hpR, hpL,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega⟩
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma lcRunSph_paths_valid_aux {w S pPaths pChBuf pPrep pWork nG : ℕ}
     (x : CrossChordPathsInput) (pp : PathsBufPtrs)
@@ -216,9 +216,9 @@ private lemma lcRunSph_paths_valid_aux {w S pPaths pChBuf pPrep pWork nG : ℕ}
     rw [h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h20, h21,
       hc1, hc2, hc3, hc4, hOmML, hnG]
     clear hCore hvXa hvYa hvXb hvYb h1 h2 h3 h4 h5 h6 h7 h8 h9 h10 h11 h12 h13 h14 h15 h16 h17 h18 h19 h20 h21 hc1 hc2 hc3 hc4 hOmML hnG hCiEL hCiPos
-    refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-      by omega, by omega, by omega, by omega, by omega, by omega⟩
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+      by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   unfold lcPathsValid; dsimp only
   exact ⟨hCiEL, hCiPos,
     fun v hv => ⟨hnG ▸ hvXa v hv, hOmML ▸ hvXa v hv⟩,
@@ -260,10 +260,10 @@ private lemma lcRunSph_rails_valid_aux {w S pDescBuf pChBuf pPrep pWork nG mG : 
     (hpPr : pPrep + 3 * nG + 2 * mG < 2 ^ w) (hpW : pWork + 201 * S + 124 < 2 ^ w) :
     lcRailsMapsValid w x (pDescBuf + 51) (pDescBuf + 60) (pDescBuf + 68) rp mA mR := by
   unfold lcRailsMapsValid
-  refine ⟨hRa1, hRb1, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, hpChA, hpAT0, hpAT1, hpAT2, hpALb,
-    by omega, by omega, hpChR, hpRT0, hpRT1, hpRT2, hpRLb⟩
+  refine ⟨hRa1, hRb1, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, hpChA, hpAT0, hpAT1, hpAT2, hpALb,
+    by wr_omega, by wr_omega, hpChR, hpRT0, hpRT1, hpRT2, hpRLb⟩
 
 private lemma lcRunSph_chords_ptr_bounds {w hp n nG mG S : ℕ}
     (hTot : hp + lcRunSphereTotalSpace n nG mG S < 2 ^ w) (hS11 : 11 ≤ S) :
@@ -289,25 +289,25 @@ private lemma lcRunSph_chords_ptr_bounds {w hp n nG mG S : ℕ}
   unfold lcRunSphPrepPtr lcRunSphChordsPtr lcRunSphereChordsSpace
     lcRunSphereChordsCopySpace lcRunChordsWorkSpace lcRunChordPieceBlockSpace
   dsimp only
-  omega
+  wr_omega
 
 private lemma lcRunSph_omc_len_aux {a b c a0 b0 S : ℕ}
     (ha0 : a0 + (a + 2) ≤ b0) (hb0 : b0 + (b + 2) ≤ c) (hc : c ≤ S) :
     a + 2 + min (b0 - (a0 + (a + 2))) (c - (a0 + (a + 2))) +
-      (b + 2) + (c - (b0 + (b + 2)) + min a0 c) ≤ 4 * S + 4 := by omega
+      (b + 2) + (c - (b0 + (b + 2)) + min a0 c) ≤ 4 * S + 4 := by wr_omega
 
 private lemma lcRunSph_lam_len_aux {a b c d S : ℕ}
     (ha : a ≤ S) (hb : b ≤ S) (hc : c ≤ S) (hd : d ≤ S) :
-    a + 2 + c + (b + 2) + d ≤ 4 * S + 4 := by omega
+    a + 2 + c + (b + 2) + d ≤ 4 * S + 4 := by wr_omega
 
 private lemma lcRunSph_ro_ptrs_aux {pw S M : ℕ} (h : pw + 201 * S + 124 < M) :
     pw + 181 * S + 87 + 12 < M ∧
     pw + 181 * S + 87 + 12 + 8 < M ∧
     pw + 181 * S + 87 + 20 + 13 < M ∧
     pw + 181 * S + 87 + 33 + 20 * S < M ∧
-    pw + 181 * S + 87 + 20 * S + 33 + 4 < M := by omega
+    pw + 181 * S + 87 + 20 * S + 33 + 4 < M := by wr_omega
 
-private lemma lcRunSph_pred_le {e v S : ℕ} (h1 : e + 1 = v) (h2 : v ≤ S) : e ≤ S := by omega
+private lemma lcRunSph_pred_le {e v S : ℕ} (h1 : e + 1 = v) (h2 : v ≤ S) : e ≤ S := by wr_omega
 
 private lemma crossRing4ListsInput_ext {a1 a2 a3 a4 : ℕ}
     {Xb1 Xb2 Yb1 Yb2 G1a G1b G2a G2b R L w1a w1b s1a s1b w2a w2b s2a s2b : List ℕ} {c : ℕ}
@@ -498,8 +498,8 @@ theorem lcRunSph_chords_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
     hbk.2.2.2.2.2.2.2.2.2.2.2.2.2.1.symm
   have hCiEq : (if h : (letterCrossCropDet idx).g + 1 + (3 * idx.n + 2) < idx.s then
       idx.C ⟨(letterCrossCropDet idx).g + 1 + (3 * idx.n + 2), h⟩ else ⟨[], []⟩) =
-      idx.C ⟨(letterCrossCropDet idx).g + 1 + (3 * idx.n + 2), by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.C ⟨(letterCrossCropDet idx).g + 1 + (3 * idx.n + 2), by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hChEq := hch.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   dsimp only
   have hW1 : lcBuildChordPiece (twoPiecesADerived (buildChordPiecesTwoA
@@ -648,7 +648,7 @@ private lemma lcRunSph_chords_idxs_lt {s K r n g jA jB nc q : ℕ}
         9 + 2 * s + r + jB, 9 + 2 * s + K + r + jB]) :
     q < 9 + 3 * s + 2 * K + nc := by
   simp only [List.mem_cons, List.not_mem_nil, or_false] at hq
-  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> omega
+  rcases hq with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;> wr_omega
 
 /-- Precondition bridge for Call 18b (`lcRunSphereChordsSpec`). -/
 theorem lcRunSph_chords_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripOut)
@@ -672,37 +672,37 @@ theorem lcRunSph_chords_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
   have hn10 := hF.hn10; have hs := hF.hs; have h2r := hF.h2r_K; have hgr := hF.hg_room
   have hsel := hF.hSelAll; have hrails := hF.hRailsS; have hbk := hF.hBanks
   have hch := hF.hChordsEx; have hCB := hF.hCylBounds
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set nG := idx.S.graph.n; set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
-  set pPrep := lcRunSphPrepPtr hp
-  set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
-  set pDescBuf := pChBuf + 24 + 14 * S
-  set pWork := pDescBuf + 137
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set nG := idx.S.graph.n; wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
+  wr_set pPrep := lcRunSphPrepPtr hp
+  wr_set pChBuf := lcRunSphChordsPtr hp idx.n nG mG
+  wr_set pDescBuf := pChBuf + 24 + 14 * S
+  wr_set pWork := pDescBuf + 137
   have hTotLt : hp + lcRunSphereTotalSpace idx.n nG mG S < 2 ^ w :=
     Nat.lt_of_le_of_lt (Nat.add_le_add_left hSp hp) (Nat.lt_of_le_of_lt (Nat.le_add_right _ rem) hHp)
   obtain ⟨hPrep8n, hPrepBase, hPrepNG, hBufLt, hChBufEnd, hDescEnd, hWork201,
       hBlk0, hBlk1, hBlk2, hBlk3, h8n, h181⟩ :=
     lcRunSph_chords_ptr_bounds hTotLt hS.1
   have hPrepLt : pPrep + 3 * nG + 2 * mG + rc2.rails_S.length < 2 ^ w := hrails.1.symm ▸ hPrep8n
-  have hDesc24 : pDescBuf + 24 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc51 : pDescBuf + 24 + 27 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc76 : pDescBuf + 76 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc90 : pDescBuf + 76 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc104 : pDescBuf + 90 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc118 : pDescBuf + 104 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
-  have hDesc132 : pDescBuf + 118 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hDescEnd
+  have hDesc24 : pDescBuf + 24 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc51 : pDescBuf + 24 + 27 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc76 : pDescBuf + 76 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc90 : pDescBuf + 76 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc104 : pDescBuf + 90 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc118 : pDescBuf + 104 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
+  have hDesc132 : pDescBuf + 118 + 14 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hDescEnd
   have hDesc137 : pDescBuf + 132 + 5 < 2 ^ w := hDescEnd
   have h27Lt : 27 < 2 ^ w := Nat.lt_of_le_of_lt (by decide) h181
-  have hjA : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.r := hsel.2 _ (by omega)
-  have hjB : rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.r := hsel.2 _ (by omega)
-  have hjA_K : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K := by omega
-  have hjA_rK : idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K := by omega
-  have hjB_K : rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K := by omega
-  have hjB_rK : idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K := by omega
+  have hjA : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.r := hsel.2 _ (by wr_omega)
+  have hjB : rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.r := hsel.2 _ (by wr_omega)
+  have hjA_K : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K := by wr_omega
+  have hjA_rK : idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K := by wr_omega
+  have hjB_K : rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K := by wr_omega
+  have hjB_rK : idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K := by wr_omega
   have hLsLen : (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).length =
       9 + 3 * idx.s + 2 * idx.K + idx.R.cells.length :=
     cylParts_length idx.T idx.hR idx.arcChoice idx.hN idx.P
@@ -711,39 +711,39 @@ theorem lcRunSph_chords_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
     intro ls q hq
     have h1 := partStart_add_le ls hq
     have h2 : partStart ls q + (ls.getD q []).length ≤ (encParts ls).length := h1
-    omega
+    wr_omega
   have hEncCyl : encParts (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P) = idx.cylEnc := rfl
   have hCiEq : (if h : cr.g + 1 + (3 * idx.n + 2) < idx.s then
       idx.C ⟨cr.g + 1 + (3 * idx.n + 2), h⟩ else ⟨[], []⟩) =
-      idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hrXaEq : (if h : rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K then
       idx.P ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, h⟩ else ⟨[], []⟩) =
-      idx.P ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.P ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hrYaEq : (if h : idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0 < idx.K then
       idx.P ⟨idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, h⟩ else ⟨[], []⟩) =
-      idx.P ⟨idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.P ⟨idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hrXbEq : (if h : rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K then
       idx.P ⟨rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, h⟩ else ⟨[], []⟩) =
-      idx.P ⟨rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.P ⟨rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hrYbEq : (if h : idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0 < idx.K then
       idx.P ⟨idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, h⟩ else ⟨[], []⟩) =
-      idx.P ⟨idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by omega⟩ :=
-    dite_eq_left_of_eq_true (eq_true (by omega))
+      idx.P ⟨idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by wr_omega⟩ :=
+    dite_eq_left_of_eq_true (eq_true (by wr_omega))
   have hLsRingV : (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD
       (9 + cr.g + 1 + (3 * idx.n + 2)) [] =
-      (idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩).verts := by
+      (idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩).verts := by
     have := cylParts_getD_ringVerts idx.T idx.hR idx.arcChoice idx.hN idx.P
-      ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩
+      ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩
     simpa [Nat.add_assoc] using this
   have hLsRingE : (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD
       (9 + idx.s + cr.g + 1 + (3 * idx.n + 2)) [] =
-      (idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩).edges := by
+      (idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩).edges := by
     have := cylParts_getD_ringEdges idx.T idx.hR idx.arcChoice idx.hN idx.P
-      ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩
+      ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩
     simpa [Nat.add_assoc] using this
   have hLsRayV : ∀ (k : ℕ) (hk : k < idx.K),
       (cylParts idx.T idx.hR idx.arcChoice idx.hN idx.P).getD (9 + 2 * idx.s + k) [] =
@@ -791,18 +791,18 @@ theorem lcRunSph_chords_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
       (lcRunRefineDesc idx st ptRef)[14]! = rf.M_A.F ∧
       (lcRunRefineDesc idx st ptRef)[15]! = rf.M_R.F := by
     simp [lcRunRefineDesc, cr, rc2, rf]
-  have hRa := hrails.2 (2 + (3 * idx.n + 2)) (by omega)
-  have hRb := hrails.2 (8 * idx.n - 3 - (3 * idx.n + 2)) (by omega)
+  have hRa := hrails.2 (2 + (3 * idx.n + 2)) (by wr_omega)
+  have hRb := hrails.2 (8 * idx.n - 3 - (3 * idx.n + 2)) (by wr_omega)
   have hRing := hF.hRings (3 * idx.n + 2) le_rfl
   obtain ⟨_, hCiEL, hCiPos, hCiVlt, _, hCiLe⟩ := hRing
-  have hrXaF := hF.hRays ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by omega⟩
-  have hrYaF := hF.hRays ⟨idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by omega⟩
-  have hrXbF := hF.hRays ⟨rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by omega⟩
-  have hrYbF := hF.hRays ⟨idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by omega⟩
+  have hrXaF := hF.hRays ⟨rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by wr_omega⟩
+  have hrYaF := hF.hRays ⟨idx.r + rc2.selAll.getD (2 + (3 * idx.n + 2)) 0, by wr_omega⟩
+  have hrXbF := hF.hRays ⟨rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by wr_omega⟩
+  have hrYbF := hF.hRays ⟨idx.r + rc2.selAll.getD (8 * idx.n - 3 - (3 * idx.n + 2)) 0, by wr_omega⟩
   have hnG_pos : 0 < nG := by
-    have h0 := hCiVlt ((idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by omega⟩).verts[0]'hCiPos)
+    have h0 := hCiVlt ((idx.C ⟨cr.g + 1 + (3 * idx.n + 2), by wr_omega⟩).verts[0]'hCiPos)
       (List.getElem_mem hCiPos)
-    omega
+    wr_omega
   rcases hIn with ⟨hInCyl, _⟩
   rcases hCr with ⟨hCrDesc, hCrOmG, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _⟩
   rcases hRc with ⟨hRcDesc, _, _, hRcSel, hRcRails, _, _, _, _, _, _, _, _, _, _, _, _, _, _,
@@ -817,7 +817,7 @@ theorem lcRunSph_chords_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStrip
       (rc2.rails_S.getD (8 * idx.n - 3 - (3 * idx.n + 2)) ⟨[], []⟩).edges.length ≤ S :=
     ⟨hRb.2.2.2.trans hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
      lcRunSph_pred_le hRb.1 (hRb.2.2.2.trans hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1)⟩
-  have hSlt : S + 1 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hWork201
+  have hSlt : S + 1 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hWork201
   have hSLt2 : ∀ v, v < nG → v + 1 < 2 ^ w := fun v hv =>
     Nat.lt_of_le_of_lt (Nat.succ_le_succ (Nat.le_of_lt (hv.trans_le hS.2.2.2.2.1))) hSlt
   have h0Lt : 0 < 2 ^ w := Nat.lt_trans (by decide) h27Lt
@@ -1219,7 +1219,7 @@ private lemma lcRunSph_paste_ring_bridge {B4 M0 M1 M2 M3 : NodeMap} {g0 g1 g2 g3
     rw [lcPasteNDet_eq_of_valid hx1₃ hx2₃ hc1₃ hc2₃ hL₃ hS2₃, ← hP3, ← hl3, ← hr3]
   have hs4 : lcPasteNDet P3 M3 (l3 (l2 (l1 14))) g3 = (A_sph, l4, r4) := by
     rw [lcPasteNDet_eq_of_valid hx1₄ hx2₄ hc1₄ hc2₄ hL₄ hS2₄, ← hP4, ← hl4, ← hr4]
-  set pcs : List (ℕ × NodeMap × ℕ) := [(2, M0, g0), (6, M1, g1), (10, M2, g2), (14, M3, g3)]
+  wr_set pcs : List (ℕ × NodeMap × ℕ) := [(2, M0, g0), (6, M1, g1), (10, M2, g2), (14, M3, g3)]
   have hp0 : lhRunPastePref B4 pcs 0 = (B4, id, []) := rfl
   have hp1 : lhRunPastePref B4 pcs 1 = (P1, l1, [r1]) := by
     simp [lhRunPastePref, pcs, letterPasteStepDet, hs1]
@@ -1259,7 +1259,7 @@ private lemma lcRunSph_map_ptr_bounds {w hp n nG mG S : ℕ}
     lcRunSphereChordsCopySpace lcRunChordsWorkSpace lcRunSphereMapSpace
     lcRunMapPasteOff lcRunMapCellsOff lcRunSpherePasteSpace lcRunSphereCellsSpace
   dsimp only
-  omega
+  wr_omega
 
 @[expose] public section
 
@@ -1294,11 +1294,11 @@ theorem lcRunSph_map_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hS := lcRunSph_S_basic idx st hF
   have hB := lcRunSph_ring4_and_paths_le_S idx st hF
   have hOut := lcRunSph_chords_out_eq idx st hF
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set u := lcRunSphMapIn idx st ptCrop ptRect ptRef hF.hMA_val.2.2 hF.hMR_val.2.2
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set u := lcRunSphMapIn idx st ptCrop ptRect ptRef hF.hMA_val.2.2 hF.hMR_val.2.2
   have hEL : u.edges.length = 12 := by simp [u, lcRunSphMapIn, lcCrossRing4Edges]
   have hRO : runRing4Input (buildChordPiecesRingOut
       (lcRunSphBuildChordsIn idx st hF.hMA_val.2.2 hF.hMR_val.2.2)) =
@@ -1376,16 +1376,16 @@ theorem lcRunSph_map_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
   have hChTabEq : ((u.cellsIn hEL).outRecs.map (·.2.2.2)).flatten = lcRunSphChordTab idx st := by
     rw [hOeq]; exact hTrack.2.2.2.2.2.2.1
   -- 4 * S bounds on sphCells via lcPieceRecPref_length_le and lcPieceRecPref_flat_le
-  set mp0 := sp.W1.otn.map fun y => l4 (l3 (l2 (r1 y)))
-  set mp1 := sp.S1.otn.map fun y => l4 (l3 (r2 y))
-  set mp2 := sp.W2.otn.map fun y => l4 (r3 y)
-  set mp3 := sp.S2.otn.map fun y => r4 y
-  set chA := lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length
-  set chR := lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length
-  set o1 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
-  set o2 := lcPieceRecPref o1 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
-  set o3 := lcPieceRecPref o2 cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
-  set o4 := lcPieceRecPref o3 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
+  wr_set mp0 := sp.W1.otn.map fun y => l4 (l3 (l2 (r1 y)))
+  wr_set mp1 := sp.S1.otn.map fun y => l4 (l3 (r2 y))
+  wr_set mp2 := sp.W2.otn.map fun y => l4 (r3 y)
+  wr_set mp3 := sp.S2.otn.map fun y => r4 y
+  wr_set chA := lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length
+  wr_set chR := lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length
+  wr_set o1 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
+  wr_set o2 := lcPieceRecPref o1 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
+  wr_set o3 := lcPieceRecPref o2 cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
+  wr_set o4 := lcPieceRecPref o3 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
   have hSphLen : sp.sphCells.length ≤ 4 * lcRunSphereSize idx st := by
     rw [← hTrack.2.2.2.1, List.length_map]
     have h1 : o1.length ≤ ([] : List (Cell × ℕ × ℕ × List ℕ)).length + cr.outerCells.length :=
@@ -1400,7 +1400,7 @@ theorem lcRunSph_map_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
     have hoR : rc2.rectCells.length ≤ lcRunSphereSize idx st := hS.2.2.2.2.2.2.2.2.2.2.1
     simp only [List.length_nil] at h1
     change o4.length ≤ 4 * lcRunSphereSize idx st
-    omega
+    wr_omega
   have hFlatLe : ∀ (f : Cell → List ℕ),
       (cr.outerCells.map f).flatten.length ≤ lcRunSphereSize idx st →
       (rc2.rectCells.map f).flatten.length ≤ lcRunSphereSize idx st →
@@ -1430,7 +1430,7 @@ theorem lcRunSph_map_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
     have htR : (rc2.rectCells.map f).take rc2.rectCells.length = rc2.rectCells.map f :=
       List.take_of_length_le (by simp)
     simp only [List.map_nil, List.flatten_nil, List.length_nil, htA, htR] at h1 h2 h3 h4
-    omega
+    wr_omega
   have hChLen : (lcRunSphChordTab idx st).length = 10 * sp.sphCells.length := by
     unfold lcRunSphChordTab
     rw [← hTrack.2.2.2.2.2.2.1, ← hTrack.2.2.2.1, List.length_map]
@@ -1464,7 +1464,7 @@ theorem lcRunSph_map_out_eq (idx : Lemma107Idx) (st : LetterCrossStripOut)
       unfold lcRunRing4B4
       rw [lcRun_mkBandSkelDet_F]
       have hbase : letterRing4BaseMap.F = 48 := rfl
-      omega
+      wr_omega
     exact ⟨hB.hB4F, h16⟩
   exact ⟨hEL, hPRV, hResA, hResO, hResOut, hCellsEq, hFAEq, hFBEq, hChTabEq, hSphLen,
     hFlatLe Cell.ports hS.2.2.2.2.2.2.2.2.2.2.2.1 hS.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
@@ -1490,17 +1490,17 @@ theorem lcRunSph_map_pre (w : ℕ) (idx : Lemma107Idx) (st : LetterCrossStripOut
   have hChOut := lcRunSph_chords_out_eq idx st hF
   obtain ⟨hEL, hPRV, hResA, hResO, hResOut, _, _, _, _, _, _, _, _, _, hB4Le, hB4Ge, hAsphLe⟩ :=
     lcRunSph_map_out_eq idx st ptCrop ptRect ptRef hF
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set nG := idx.S.graph.n; set mG := idx.S.graph.m
-  set S := lcRunSphereSize idx st
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set nG := idx.S.graph.n; wr_set mG := idx.S.graph.m
+  wr_set S := lcRunSphereSize idx st
   have hTotLt : hp + lcRunSphereTotalSpace idx.n nG mG S < 2 ^ w :=
     Nat.lt_of_le_of_lt (Nat.add_le_add_left hSp hp) (Nat.lt_of_le_of_lt (Nat.le_add_right _ rem) hHp)
   obtain ⟨hWorkLt, hMapLt, hPasteLt, hCellsLt, hSmall, h10Lt⟩ :=
     lcRunSph_map_ptr_bounds hTotLt hS.1
-  have hSlt : S + 1 < 2 ^ w := Nat.lt_of_le_of_lt (by omega) hSmall
+  have hSlt : S + 1 < 2 ^ w := Nat.lt_of_le_of_lt (by wr_omega) hSmall
   have hChRest := hF.hChordsEx.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hPcs := hChRest.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
   have hOtn := hPcs.2.2.2.2.2.2.2.2

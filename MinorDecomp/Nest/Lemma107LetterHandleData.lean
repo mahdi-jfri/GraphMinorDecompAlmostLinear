@@ -43,7 +43,7 @@ theorem letterHandleData_of_setup (hSph : LetterHandleSphereStatement)
     ∃ d : BandSphereData wallBandStepD p n T hR arcChoice hN P c.1 (.letter .handle) r blk L []
         [] nG gap,
       d.Z = su.Zs ∧ d.g = c.1 + Wall.lemma106L p + 1 ∧ d.Vout = su.Vout ∧ d.Eout = su.Eout ∧
-      d.sel = fun φ t => su.ext.sel φ ⟨3 * n + 4 + t.1, by omega⟩ := by
+      d.sel = fun φ t => su.ext.sel φ ⟨3 * n + 4 + t.1, by wr_omega⟩ := by
   obtain ⟨ch⟩ := su.chords_exist
   obtain ⟨X⟩ := ch.pieceRing_exists
   obtain ⟨sph, hM, hfo, hft, hcells, hrefs, hD, hports, htop⟩ :=
@@ -86,7 +86,7 @@ theorem letterHandleData (hSet : LetterHandleSetupStatement)
     have h1 := hlink.2.1.1
     simp only [List.length_append, List.append_nil, bandRayPairs, List.length_map] at h1
     rw [← hL] at h1
-    exact List.eq_nil_of_length_eq_zero (by omega)
+    exact List.eq_nil_of_length_eq_zero (by wr_omega)
   subst hGd
   simp only [List.append_nil] at hlink
   obtain ⟨su⟩ := hSet hp hn hS hK T hR hC arcChoice hs hN hP c hc hr hblk hL hlink

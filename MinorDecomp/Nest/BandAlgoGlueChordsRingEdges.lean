@@ -110,7 +110,7 @@ public theorem lcCopy4SimpleEdges_meets {w : ℕ} {p : Program} {fn copyRev : �
   simp only [↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_zero inG1 inG1.length cap rfl]
   sep_step; sep_step
-  have hd1 : (inG1 ++ List.replicate (cap - inG1.length) 0).length = cap := by simp; omega
+  have hd1 : (inG1 ++ List.replicate (cap - inG1.length) 0).length = cap := by simp; wr_omega
   sep_step from (⟨inL, 0, inL.length, inG1 ++ List.replicate (cap - inG1.length) 0,
     inG1.length, 0⟩ : CopyRevSliceInput)
   simp only [↓reduceIte, List.drop_zero, List.take_length]
@@ -118,28 +118,28 @@ public theorem lcCopy4SimpleEdges_meets {w : ℕ} {p : Program} {fn copyRev : �
   sep_step; subst hp2; sep_step
   have hl2 : (inG1 ++ inL).length = inG1.length + inL.length := List.length_append
   have hd2 : ((inG1 ++ inL) ++ List.replicate (cap - inG1.length - inL.length) 0).length = cap := by
-    simp; omega
+    simp; wr_omega
   sep_step from (⟨inG2, 0, inG2.length,
     (inG1 ++ inL) ++ List.replicate (cap - inG1.length - inL.length) 0,
     inG1.length + inL.length, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, List.drop_zero, List.take_length]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_prefix (inG1 ++ inL) inG2.reverse (inG1.length + inL.length) inG2.length _
     hl2 (by simp)]
   sep_step; subst hp3; sep_step
   have hl3 : (inG1 ++ inL ++ inG2.reverse).length = inG1.length + inL.length + inG2.length := by
-    simp; omega
+    simp; wr_omega
   have hd3 : ((inG1 ++ inL ++ inG2.reverse) ++
       List.replicate (cap - inG1.length - inL.length - inG2.length) 0).length = cap := by
-    simp; omega
+    simp; wr_omega
   sep_step from (⟨inR, 0, inR.length,
     (inG1 ++ inL ++ inG2.reverse) ++ List.replicate (cap - inG1.length - inL.length - inG2.length) 0,
     inG1.length + inL.length + inG2.length, 1⟩ : CopyRevSliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, List.drop_zero, List.take_length]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, List.drop_zero, List.take_length]
   rw [glue_list_patch_prefix (inG1 ++ inL ++ inG2.reverse) inR.reverse
     (inG1.length + inL.length + inG2.length) inR.length _ hl3 (by simp)]
   sep_step; subst hp4; sep_step
   rw [list_set5_eq, show cap - inG1.length - inL.length - inG2.length - inR.length =
-    cap - (inG1 ++ inL ++ inG2.reverse ++ inR.reverse).length by simp; omega]
+    cap - (inG1 ++ inL ++ inG2.reverse ++ inR.reverse).length by simp; wr_omega]
   dsimp only [lcCopyRevSliceCost]
   sep_run
 
@@ -224,29 +224,29 @@ public theorem lcCopy4Spokes_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   sep_enter x with hXb2 hYb2 hb0 hb1 hb2 hb3 hcap hpXb hpYb hpO4 hpFl hw4
   rcases x with ⟨Xb, Yb, b0p, b1p, b2p, b3p, pref, cap⟩
   dsimp only [lcCopy4SpokesCost] at *
-  set e8 := (lcSlice Xb (b0p + 1) (Xb.length - 1)).reverse with he8
-  set e9 := lcSlice Yb 1 b1p with he9
-  set e10 := lcSlice Xb 1 b2p with he10
-  set e11 := (lcSlice Yb (b3p + 1) (Yb.length - 1)).reverse with he11
+  wr_set e8 := (lcSlice Xb (b0p + 1) (Xb.length - 1)).reverse with he8
+  wr_set e9 := lcSlice Yb 1 b1p with he9
+  wr_set e10 := lcSlice Xb 1 b2p with he10
+  wr_set e11 := (lcSlice Yb (b3p + 1) (Yb.length - 1)).reverse with he11
   have he8L : e8.length = (Xb.length - 1) - (b0p + 1) := by
-    simp only [e8, List.length_reverse]; exact lcSlice_length (by omega) (by omega)
-  have he9L : e9.length = b1p - 1 := lcSlice_length (by omega) (by omega)
-  have he10L : e10.length = b2p - 1 := lcSlice_length (by omega) (by omega)
+    simp only [e8, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
+  have he9L : e9.length = b1p - 1 := lcSlice_length (by wr_omega) (by wr_omega)
+  have he10L : e10.length = b2p - 1 := lcSlice_length (by wr_omega) (by wr_omega)
   have he11L : e11.length = (Yb.length - 1) - (b3p + 1) := by
-    simp only [e11, List.length_reverse]; exact lcSlice_length (by omega) (by omega)
+    simp only [e11, List.length_reverse]; exact lcSlice_length (by wr_omega) (by wr_omega)
   sep_apply (show Assn.free pOffs4 4 = Assn.list pOffs4 (List.replicate 4 0) by simp [Assn.free])
-  have hd0 : (pref ++ List.replicate (cap - pref.length) 0).length = cap := by simp; omega
+  have hd0 : (pref ++ List.replicate (cap - pref.length) 0).length = cap := by simp; wr_omega
   -- Edge 8
   sep_step from (⟨Xb, b0p + 1, Xb.length - 1, pref ++ List.replicate (cap - pref.length) 0,
     pref.length, 1⟩ : LcCopySliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← he8]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← he8]
   rw [glue_list_patch_prefix pref e8 pref.length _ _ rfl he8L]
   sep_step
   have hp9' : p9 = pref.length + e8.length := by rw [hp9, hd8, he8L]
   subst hp9'; sep_step
   have hl1 : (pref ++ e8).length = pref.length + e8.length := List.length_append
   have hd1 : ((pref ++ e8) ++ List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1))) 0).length = cap := by
-    simp [he8L]; omega
+    simp [he8L]; wr_omega
   -- Edge 9
   sep_step from (⟨Yb, 1, b1p,
     (pref ++ e8) ++ List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1))) 0,
@@ -256,10 +256,10 @@ public theorem lcCopy4Spokes_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   sep_step
   have hp10' : p10 = pref.length + e8.length + e9.length := by rw [hp10, he9L]
   subst hp10'; sep_step
-  have hl2 : (pref ++ e8 ++ e9).length = pref.length + e8.length + e9.length := by simp; omega
+  have hl2 : (pref ++ e8 ++ e9).length = pref.length + e8.length + e9.length := by simp; wr_omega
   have hd2 : ((pref ++ e8 ++ e9) ++
       List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1)) - (b1p - 1)) 0).length = cap := by
-    simp [he8L, he9L]; omega
+    simp [he8L, he9L]; wr_omega
   -- Edge 10
   sep_step from (⟨Xb, 1, b2p,
     (pref ++ e8 ++ e9) ++ List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1)) - (b1p - 1)) 0,
@@ -271,16 +271,16 @@ public theorem lcCopy4Spokes_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   have hp11' : p11 = pref.length + e8.length + e9.length + e10.length := by rw [hp11, he10L]
   subst hp11'; sep_step
   have hl3 : (pref ++ e8 ++ e9 ++ e10).length = pref.length + e8.length + e9.length + e10.length := by
-    simp; omega
+    simp; wr_omega
   have hd3 : ((pref ++ e8 ++ e9 ++ e10) ++
       List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1)) - (b1p - 1) - (b2p - 1)) 0).length = cap := by
-    simp [he8L, he9L, he10L]; omega
+    simp [he8L, he9L, he10L]; wr_omega
   -- Edge 11
   sep_step from (⟨Yb, b3p + 1, Yb.length - 1,
     (pref ++ e8 ++ e9 ++ e10) ++
       List.replicate (cap - pref.length - (Xb.length - 1 - (b0p + 1)) - (b1p - 1) - (b2p - 1)) 0,
     pref.length + e8.length + e9.length + e10.length, 1⟩ : LcCopySliceInput)
-  simp only [show (1 : ℕ) ≠ 0 by omega, ↓reduceIte, ← he11]
+  simp only [show (1 : ℕ) ≠ 0 by wr_omega, ↓reduceIte, ← he11]
   rw [glue_list_patch_prefix (pref ++ e8 ++ e9 ++ e10) e11
     (pref.length + e8.length + e9.length + e10.length) _ _ hl3 he11L]
   sep_step
@@ -290,10 +290,9 @@ public theorem lcCopy4Spokes_meets {w : ℕ} {p : Program} {fn copySlice : ℕ}
   rw [list_set4_eq',
     show cap - pref.length - (Xb.length - 1 - (b0p + 1)) - (b1p - 1) - (b2p - 1) -
         (Yb.length - 1 - (b3p + 1)) =
-      cap - (pref ++ e8 ++ e9 ++ e10 ++ e11).length by simp [he8L, he9L, he10L, he11L]; omega]
+      cap - (pref ++ e8 ++ e9 ++ e10 ++ e11).length by simp [he8L, he9L, he10L, he11L]; wr_omega]
   dsimp only [lcCopySliceCost]
   sep_run
-  · omega
   · simp only [← he8, ← he9, ← he10, ← he11, List.length_append]
 
 /-! ## 3. `lcRing4Edges` and `lcCrossRing4Lists` -/
@@ -466,20 +465,20 @@ private lemma lcRing4Edges_credit (nXb nYb nG1 nG2 nR nL nW1 nS1 nW2 nS2
         ↑(60 * (pwA + 1 - (b2p + 1)) + 60 + (60 * (nW2 - 1 - 1) + 60) + (60 * (b3p - qwB) + 60) + 100) - k4 -
         ↑(60 * (b3p - qcB) + 60 + (60 * (nS2 - 1 - 1) + 60) + (60 * (b0p - pcB) + 60) + 100) - k5 -
         ↑(120 * (nXb + nYb) + 400) - k6 := by
-  have h1 : (↑(b0p - pwB) : ℤ) ≤ nXb := by omega
-  have h2 : (↑(nW1 - 1 - 1) : ℤ) ≤ nW1 := by omega
-  have h3 : (↑(qwA - b1p) : ℤ) ≤ nYb := by omega
-  have h4 : (↑(qcA - b1p) : ℤ) ≤ nYb := by omega
-  have h5 : (↑(nS1 - 1 - 1) : ℤ) ≤ nS1 := by omega
-  have h6 : (↑(pcA - b2p) : ℤ) ≤ nXb := by omega
-  have h7 : (↑(pwA - b2p) : ℤ) ≤ nXb := by omega
-  have h8 : (↑(nW2 - 1 - 1) : ℤ) ≤ nW2 := by omega
-  have h9 : (↑(b3p - qwB) : ℤ) ≤ nYb := by omega
-  have h10 : (↑(b3p - qcB) : ℤ) ≤ nYb := by omega
-  have h11 : (↑(nS2 - 1 - 1) : ℤ) ≤ nS2 := by omega
-  have h12 : (↑(b0p - pcB) : ℤ) ≤ nXb := by omega
+  have h1 : (↑(b0p - pwB) : ℤ) ≤ nXb := by wr_omega
+  have h2 : (↑(nW1 - 1 - 1) : ℤ) ≤ nW1 := by wr_omega
+  have h3 : (↑(qwA - b1p) : ℤ) ≤ nYb := by wr_omega
+  have h4 : (↑(qcA - b1p) : ℤ) ≤ nYb := by wr_omega
+  have h5 : (↑(nS1 - 1 - 1) : ℤ) ≤ nS1 := by wr_omega
+  have h6 : (↑(pcA - b2p) : ℤ) ≤ nXb := by wr_omega
+  have h7 : (↑(pwA - b2p) : ℤ) ≤ nXb := by wr_omega
+  have h8 : (↑(nW2 - 1 - 1) : ℤ) ≤ nW2 := by wr_omega
+  have h9 : (↑(b3p - qwB) : ℤ) ≤ nYb := by wr_omega
+  have h10 : (↑(b3p - qcB) : ℤ) ≤ nYb := by wr_omega
+  have h11 : (↑(nS2 - 1 - 1) : ℤ) ≤ nS2 := by wr_omega
+  have h12 : (↑(b0p - pcB) : ℤ) ≤ nXb := by wr_omega
   push_cast
-  linarith
+  wr_linarith
 
 set_option maxHeartbeats 2500000 in
 public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
@@ -493,14 +492,14 @@ public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
     hcapF hpXb hpYb hpG1 hpG2 hpR hpL hpW1 hpS1 hpW2 hpS2 hpI8 hpB4 hpOf hpFl hw13
   rcases x with ⟨xR, y1, x1, yR, Xb, Yb, inG1, inG2, inR, inL, ndsW1, ndsS1, ndsW2, ndsS2, capFlat⟩
   dsimp only [lcRing4EdgesCost, lcRing4Idx8, lcRing4B4] at *
-  set pwA := Xb.idxOf (ndsW2.getD 0 0)
-  set pcA := Xb.idxOf (ndsS1.getD 0 0)
-  set pwB := Xb.idxOf (ndsW1.getLastD 0)
-  set pcB := Xb.idxOf (ndsS2.getLastD 0)
-  set qwA := Yb.idxOf (ndsW1.getD 0 0)
-  set qcA := Yb.idxOf (ndsS1.getLastD 0)
-  set qwB := Yb.idxOf (ndsW2.getLastD 0)
-  set qcB := Yb.idxOf (ndsS2.getD 0 0)
+  wr_set pwA := Xb.idxOf (ndsW2.getD 0 0)
+  wr_set pcA := Xb.idxOf (ndsS1.getD 0 0)
+  wr_set pwB := Xb.idxOf (ndsW1.getLastD 0)
+  wr_set pcB := Xb.idxOf (ndsS2.getLastD 0)
+  wr_set qwA := Yb.idxOf (ndsW1.getD 0 0)
+  wr_set qcA := Yb.idxOf (ndsS1.getLastD 0)
+  wr_set qwB := Yb.idxOf (ndsW2.getLastD 0)
+  wr_set qcB := Yb.idxOf (ndsS2.getD 0 0)
   have hpwA : pwA < Xb.length := List.idxOf_lt_length_of_mem hW20
   have hpcA : pcA < Xb.length := List.idxOf_lt_length_of_mem hS10
   have hpwB : pwB < Xb.length := List.idxOf_lt_length_of_mem hW1L
@@ -509,29 +508,29 @@ public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
   have hqcA : qcA < Yb.length := List.idxOf_lt_length_of_mem hS1L
   have hqwB : qwB < Yb.length := List.idxOf_lt_length_of_mem hW2L
   have hqcB : qcB < Yb.length := List.idxOf_lt_length_of_mem hS20
-  set b0p := max pwB pcB
-  set b1p := min qwA qcA
-  set b2p := min pwA pcA
-  set b3p := max qwB qcB
-  have hb0p : b0p < Xb.length := by omega
-  have hb1p : b1p < Yb.length := by omega
-  have hb2p : b2p < Xb.length := by omega
-  have hb3p : b3p < Yb.length := by omega
+  wr_set b0p := max pwB pcB
+  wr_set b1p := min qwA qcA
+  wr_set b2p := min pwA pcA
+  wr_set b3p := max qwB qcB
+  have hb0p : b0p < Xb.length := by wr_omega
+  have hb1p : b1p < Yb.length := by wr_omega
+  have hb2p : b2p < Xb.length := by wr_omega
+  have hb3p : b3p < Yb.length := by wr_omega
   -- Name the 12 edge interior lists
-  set e0 := inG1
-  set e1 := inL
-  set e2 := inG2.reverse
-  set e3 := inR.reverse
-  set e4 := (lcSlice Yb (b1p + 1) (qwA + 1) ++ ndsW1.tail.dropLast ++ lcSlice Xb pwB b0p).reverse
-  set e5 := (lcSlice Xb (b2p + 1) (pcA + 1) ++ ndsS1.tail.dropLast ++
+  wr_set e0 := inG1
+  wr_set e1 := inL
+  wr_set e2 := inG2.reverse
+  wr_set e3 := inR.reverse
+  wr_set e4 := (lcSlice Yb (b1p + 1) (qwA + 1) ++ ndsW1.tail.dropLast ++ lcSlice Xb pwB b0p).reverse
+  wr_set e5 := (lcSlice Xb (b2p + 1) (pcA + 1) ++ ndsS1.tail.dropLast ++
     (lcSlice Yb (b1p + 1) (qcA + 1)).reverse).reverse
-  set e6 := lcSlice Xb (b2p + 1) (pwA + 1) ++ ndsW2.tail.dropLast ++ lcSlice Yb qwB b3p
-  set e7 := ((lcSlice Xb pcB b0p).reverse ++ ndsS2.tail.dropLast.reverse ++
+  wr_set e6 := lcSlice Xb (b2p + 1) (pwA + 1) ++ ndsW2.tail.dropLast ++ lcSlice Yb qwB b3p
+  wr_set e7 := ((lcSlice Xb pcB b0p).reverse ++ ndsS2.tail.dropLast.reverse ++
     lcSlice Yb qcB b3p).reverse
-  set e8 := (lcSlice Xb (b0p + 1) (Xb.length - 1)).reverse
-  set e9 := lcSlice Yb 1 b1p
-  set e10 := lcSlice Xb 1 b2p
-  set e11 := (lcSlice Yb (b3p + 1) (Yb.length - 1)).reverse
+  wr_set e8 := (lcSlice Xb (b0p + 1) (Xb.length - 1)).reverse
+  wr_set e9 := lcSlice Yb 1 b1p
+  wr_set e10 := lcSlice Xb 1 b2p
+  wr_set e11 := (lcSlice Yb (b3p + 1) (Yb.length - 1)).reverse
   have he4Eq : lcOptRevSlice Xb pwB b0p 1 ++ lcOptRevSlice ndsW1 1 (ndsW1.length - 1) 1 ++
       lcOptRevSlice Yb (b1p + 1) (qwA + 1) 1 = e4 := by
     simp [lcOptRevSlice, e4, glue_lcSlice_tail_dropLast ndsW1 hW1_2, List.append_assoc]
@@ -545,13 +544,13 @@ public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
       lcOptRevSlice Xb pcB b0p 0 = e7 := by
     simp [lcOptRevSlice, e7, glue_lcSlice_tail_dropLast ndsS2 hS2_2, List.append_assoc]
   have he4L : e4.length = (b0p - pwB) + (ndsW1.length - 1 - 1) + (qwA + 1 - (b1p + 1)) := by
-    rw [← he4Eq]; simp [lcOptRevSlice, lcSlice]; omega
+    rw [← he4Eq]; simp [lcOptRevSlice, lcSlice]; wr_omega
   have he5L : e5.length = (qcA + 1 - (b1p + 1)) + (ndsS1.length - 1 - 1) + (pcA + 1 - (b2p + 1)) := by
-    rw [← he5Eq]; simp [lcOptRevSlice, lcSlice]; omega
+    rw [← he5Eq]; simp [lcOptRevSlice, lcSlice]; wr_omega
   have he6L : e6.length = (pwA + 1 - (b2p + 1)) + (ndsW2.length - 1 - 1) + (b3p - qwB) := by
-    rw [← he6Eq]; simp [lcOptRevSlice, lcSlice]; omega
+    rw [← he6Eq]; simp [lcOptRevSlice, lcSlice]; wr_omega
   have he7L : e7.length = (b3p - qcB) + (ndsS2.length - 1 - 1) + (b0p - pcB) := by
-    rw [← he7Eq]; simp [lcOptRevSlice, lcSlice]; omega
+    rw [← he7Eq]; simp [lcOptRevSlice, lcSlice]; wr_omega
   let xIn : CrossRing4ListsInput :=
     ⟨xR, y1, x1, yR, Xb, Yb, inG1, inG2, inR, inL, ndsW1, ndsS1, ndsW2, ndsS2, capFlat⟩
   have hEdgesEq : lcCrossRing4Edges xIn = [e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11] := rfl
@@ -562,17 +561,17 @@ public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
       e6.length + e7.length + e8.length + e9.length + e10.length + e11.length ≤ capFlat := by
     rw [show lcCrossRing4Edges ⟨xR, y1, x1, yR, Xb, Yb, inG1, inG2, inR, inL,
       ndsW1, ndsS1, ndsW2, ndsS2, capFlat⟩ = lcCrossRing4Edges xIn from rfl, hFlatEq] at hcapF
-    simp only [List.length_append] at hcapF; omega
+    simp only [List.length_append] at hcapF; wr_omega
   have he0L : e0.length = inG1.length := rfl
   have he1L : e1.length = inL.length := rfl
   have he2L : e2.length = inG2.length := List.length_reverse
   have he3L : e3.length = inR.length := List.length_reverse
-  have hcap4 : inG1.length + inL.length + inG2.length + inR.length ≤ capFlat := by omega
+  have hcap4 : inG1.length + inL.length + inG2.length + inR.length ≤ capFlat := by wr_omega
   -- Split pOffs (13) = 5 + 4 + 4
   sep_apply (show Assn.free pOffs 13 =
     Assn.free pOffs 5 * Assn.list (pOffs + 5) (List.replicate 4 0) * Assn.free (pOffs + 9) 4 by
     rw [show (13 : ℕ) = 5 + (4 + 4) by rfl, Assn.free_add', Assn.free_add',
-      show pOffs + 5 + 4 = pOffs + 9 by omega, mul_assoc]; rfl)
+      show pOffs + 5 + 4 = pOffs + 9 by wr_omega, mul_assoc]; rfl)
   -- 12 loads from pIdx8 and pB4
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
@@ -590,45 +589,45 @@ public theorem lcRing4Edges_meets {w : ℕ} {p : Program}
   have hl_b3p : b3p_1 = b3p := hb3p_1; subst hl_b3p
   -- Step 1: copy4Simple (edges 0..3)
   sep_step from (⟨inG1, inL, inG2, inR, capFlat⟩ : Copy4SimpleInput)
-  set P4 := e0 ++ e1 ++ e2 ++ e3 with hP4
-  have hP4L : P4.length = e0.length + e1.length + e2.length + e3.length := by simp [P4]; omega
+  wr_set P4 := e0 ++ e1 ++ e2 ++ e3 with hP4
+  have hP4L : P4.length = e0.length + e1.length + e2.length + e3.length := by simp [P4]; wr_omega
   have hp4' : p4 = P4.length := by assumption
   subst hp4'
-  have hcap5 : P4.length + (b0p - pwB) + (ndsW1.length - 1 - 1) + (qwA + 1 - (b1p + 1)) ≤ capFlat := by omega
+  have hcap5 : P4.length + (b0p - pwB) + (ndsW1.length - 1 - 1) + (qwA + 1 - (b1p + 1)) ≤ capFlat := by wr_omega
   -- Step 2: 4 × copySlice3 (edges 4..7)
   sep_step from (⟨Xb, pwB, b0p, 1, ndsW1, 1, ndsW1.length - 1, 1,
     Yb, b1p + 1, qwA + 1, 1, P4, capFlat⟩ : CopySlice3Input)
   rw [he4Eq]
-  set P5 := P4 ++ e4 with hP5
+  wr_set P5 := P4 ++ e4 with hP5
   have hP5L : P5.length = P4.length + e4.length := List.length_append
   have hp5' : p5 = P5.length := by rw [hp5, he4Eq]
   subst hp5'; sep_step
-  have hcap6 : P5.length + (qcA + 1 - (b1p + 1)) + (ndsS1.length - 1 - 1) + (pcA + 1 - (b2p + 1)) ≤ capFlat := by omega
+  have hcap6 : P5.length + (qcA + 1 - (b1p + 1)) + (ndsS1.length - 1 - 1) + (pcA + 1 - (b2p + 1)) ≤ capFlat := by wr_omega
   sep_step from (⟨Yb, b1p + 1, qcA + 1, 0, ndsS1, 1, ndsS1.length - 1, 1,
     Xb, b2p + 1, pcA + 1, 1, P5, capFlat⟩ : CopySlice3Input)
   rw [he5Eq]
-  set P6 := P5 ++ e5 with hP6
+  wr_set P6 := P5 ++ e5 with hP6
   have hP6L : P6.length = P5.length + e5.length := List.length_append
   have hp6' : p6 = P6.length := by rw [hp6, he5Eq]
   subst hp6'; sep_step
-  have hcap7 : P6.length + (pwA + 1 - (b2p + 1)) + (ndsW2.length - 1 - 1) + (b3p - qwB) ≤ capFlat := by omega
+  have hcap7 : P6.length + (pwA + 1 - (b2p + 1)) + (ndsW2.length - 1 - 1) + (b3p - qwB) ≤ capFlat := by wr_omega
   sep_step from (⟨Xb, b2p + 1, pwA + 1, 0, ndsW2, 1, ndsW2.length - 1, 0,
     Yb, qwB, b3p, 0, P6, capFlat⟩ : CopySlice3Input)
   rw [he6Eq]
-  set P7 := P6 ++ e6 with hP7
+  wr_set P7 := P6 ++ e6 with hP7
   have hP7L : P7.length = P6.length + e6.length := List.length_append
   have hp7' : p7 = P7.length := by rw [hp7, he6Eq]
   subst hp7'; sep_step
-  have hcap8 : P7.length + (b3p - qcB) + (ndsS2.length - 1 - 1) + (b0p - pcB) ≤ capFlat := by omega
+  have hcap8 : P7.length + (b3p - qcB) + (ndsS2.length - 1 - 1) + (b0p - pcB) ≤ capFlat := by wr_omega
   sep_step from (⟨Yb, qcB, b3p, 1, ndsS2, 1, ndsS2.length - 1, 0,
     Xb, pcB, b0p, 0, P7, capFlat⟩ : CopySlice3Input)
   rw [he7Eq]
-  set P8 := P7 ++ e7 with hP8
+  wr_set P8 := P7 ++ e7 with hP8
   have hP8L : P8.length = P7.length + e7.length := List.length_append
   have hp8' : p8 = P8.length := by rw [hp8, he7Eq]
   subst hp8'; sep_step
   rw [list_set4_eq']
-  have hcap12 : P8.length + e8.length + e9.length + e10.length + e11.length ≤ capFlat := by omega
+  have hcap12 : P8.length + e8.length + e9.length + e10.length + e11.length ≤ capFlat := by wr_omega
   -- Step 3: copy4Spokes (edges 8..11)
   sep_step from (⟨Xb, Yb, b0p, b1p, b2p, b3p, P8, capFlat⟩ : Copy4SpokesInput)
   -- Recombine pOffs (5 + 4 + 4 = 13) and split pFlat tail into Assn.free

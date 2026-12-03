@@ -128,10 +128,10 @@ private lemma concretePeelT1Old_spec {M : Map} (hM : M.IsClosed) {C' : List (Fin
     have heq : (⟨C'.findIdx p, hlt⟩ : Fin L) = j := huniq ⟨C'.findIdx p, hlt⟩ hp
     rw [List.findIdx?_eq_some_iff_getElem]
     refine ⟨j.2, hpj, fun k hk => ?_⟩
-    cases hpk : p (C'[k]'(by omega))
+    cases hpk : p (C'[k]'(by wr_omega))
     · simp
-    · have : (⟨k, by omega⟩ : Fin L) = j := huniq ⟨k, by omega⟩ hpk
-      have : k = j.1 := congrArg Fin.val this; omega
+    · have : (⟨k, by wr_omega⟩ : Fin L) = j := huniq ⟨k, by wr_omega⟩ hpk
+      have : k = j.1 := congrArg Fin.val this; wr_omega
   refine ⟨fun j => ?_, fun j => ?_, fun z hz => ?_⟩
   · have hf : C'.findIdx? (fun c => decide (M.t0 (M.t2 c) = M.t0 (M.t2 (C'[j.1]'j.2)))) = some j.1 := by
       apply hfind_uniq _ j (by simp)
@@ -257,7 +257,7 @@ theorem concretePeelMap_spec {M : NodeMap} (hM : M.IsValid) (hχ : M.eulerChar =
         let ip : Fin C'.length := ⟨(i + C'.length - 1) % C'.length, Nat.mod_lt _ hL⟩
         have hip_nxt : (ip.1 + 1) % C'.length = i := by
           dsimp only [ip]
-          rw [Nat.mod_add_mod, show i + C'.length - 1 + 1 = i + C'.length by omega,
+          rw [Nat.mod_add_mod, show i + C'.length - 1 + 1 = i + C'.length by wr_omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt hi]
         have hstep_ip : M_abs.faceStep (M_abs.faceStep^[ip.1] f_abs) = M_abs.faceStep^[i] f_abs := by
           have hmod := M_abs.toMap.faceStep_iterate_mod_faceLength f_abs (ip.1 + 1)
@@ -355,7 +355,7 @@ theorem concretePeelMap_spec {M : NodeMap} (hM : M.IsValid) (hχ : M.eulerChar =
     have h2 : M_abs.faceLength (iso.equiv x) ≤ M'.faceLength x :=
       Function.IsPeriodicPt.minimalPeriod_le (hM'c.faceLength_pos _)
         ((hret _).mp (M'.toMap.faceStep_iterate_faceLength x))
-    omega
+    wr_omega
   have hiso_sv : ∀ a b : Fin M'.F, M'.SameVertex a b ↔ M_abs.SameVertex (iso.equiv a) (iso.equiv b) := by
     intro a b
     constructor
@@ -501,7 +501,7 @@ theorem peelRewireLoop_eq_mapT1Table {M : NodeMap} (hM : M.IsValid) (hχ : M.eul
       simp [peelRewireLoop, t1Init]
     | succ k ih =>
       intro x
-      have hkl : k < C'.length := by omega
+      have hkl : k < C'.length := by wr_omega
       let a := M.t0 (M.t2 (C'[k]'hkl))
       let b := M.t2 (C'[(k + 1) % C'.length]'(Nat.mod_lt _ hL))
       have ha_mem : a ∈ kept := hC'_t0t2_kept k hkl
@@ -541,10 +541,10 @@ theorem peelRewireLoop_eq_mapT1Table {M : NodeMap} (hM : M.IsValid) (hχ : M.eul
         rw [hgoal_lhs, if_pos hcond, Fin.getElem_fin, hkx]
         have hpred : (((k + 1) % C'.length) + C'.length - 1) % C'.length = k := by
           by_cases hlast : k + 1 < C'.length
-          · rw [Nat.mod_eq_of_lt hlast, show k + 1 + C'.length - 1 = k + C'.length by omega,
+          · rw [Nat.mod_eq_of_lt hlast, show k + 1 + C'.length - 1 = k + C'.length by wr_omega,
               Nat.add_mod_right, Nat.mod_eq_of_lt hkl]
-          · have hk1 : k + 1 = C'.length := by omega
-            rw [hk1, Nat.mod_self, Nat.zero_add, Nat.mod_eq_of_lt (by omega)]; omega
+          · have hk1 : k + 1 = C'.length := by wr_omega
+            rw [hk1, Nat.mod_self, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]; wr_omega
         have ht1b := ht1_spec.2.1 ⟨(k + 1) % C'.length, Nat.mod_lt _ hL⟩
         dsimp only [b]
         rw [ht1b]
@@ -571,7 +571,7 @@ theorem peelRewireLoop_eq_mapT1Table {M : NodeMap} (hM : M.IsValid) (hχ : M.eul
               (peelRewireLoop M.toMap C' kept t1Init k)[x.1]'(by rw [peelRewireLoop_length]; simp [t1Init, x.2]) := by
             simp only [hstep]
             rw [List.getElem_set_ne (fun h => hxb h.symm), List.getElem_set_ne (fun h => hxa h.symm)]
-          rw [hgoal_lhs, ih (by omega) x]
+          rw [hgoal_lhs, ih (by wr_omega) x]
           have hne_a : kept[x] ≠ a := fun h => hxa (by rw [Fin.getElem_fin] at h; rw [← h, List.Nodup.idxOf_getElem hkept_nd])
           have hne_b : kept[x] ≠ b := fun h => hxb (by rw [Fin.getElem_fin] at h; rw [← h, List.Nodup.idxOf_getElem hkept_nd])
           have hiff : (∃ i : Fin C'.length, i.1 < k + 1 ∧
@@ -585,8 +585,8 @@ theorem peelRewireLoop_eq_mapT1Table {M : NodeMap} (hM : M.IsValid) (hχ : M.eul
                 rcases hdisj with h1 | h2
                 · exact (hne_a h1).elim
                 · exact (hne_b h2).elim
-              · exact ⟨i, by omega, hdisj⟩
-            · rintro ⟨i, hi, hdisj⟩; exact ⟨i, by omega, hdisj⟩
+              · exact ⟨i, by wr_omega, hdisj⟩
+            · rintro ⟨i, hi, hdisj⟩; exact ⟨i, by wr_omega, hdisj⟩
           by_cases hc : ∃ i : Fin C'.length, i.1 < k ∧
               (kept[x] = M.t0 (M.t2 C'[i]) ∨ kept[x] = M.t2 (C'[(i.1 + 1) % C'.length]'(Nat.mod_lt _ hL)))
           · rw [if_pos hc, if_pos (hiff.mpr hc)]
@@ -643,7 +643,7 @@ theorem peelRewireLoop_eq_mapT1Table {M : NodeMap} (hM : M.IsValid) (hχ : M.eul
         let ip : Fin C'.length := ⟨(i + C'.length - 1) % C'.length, Nat.mod_lt _ hL⟩
         have hip_nxt : (ip.1 + 1) % C'.length = i := by
           dsimp only [ip]
-          rw [Nat.mod_add_mod, show i + C'.length - 1 + 1 = i + C'.length by omega,
+          rw [Nat.mod_add_mod, show i + C'.length - 1 + 1 = i + C'.length by wr_omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt hi]
         refine hex ⟨ip, ip.2, Or.inr ?_⟩
         rw [Fin.getElem_fin, heq]; congr 2; exact hip_nxt.symm

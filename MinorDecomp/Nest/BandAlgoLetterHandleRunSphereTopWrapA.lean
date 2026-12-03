@@ -127,8 +127,8 @@ public theorem lhRunSphTop_cells_meets {w : ℕ} {p : Program} {fn : ℕ}
     have hV := hok.needs.cells y.po y.hp2
       (y.hp3 + lhRunSphUnpackSpace (lhSpD y.idx y.st).A_sph.F y.idx.S.graph.n)
       (lhRunSphTopLvlSpace y.idx y.st + y.rem) (y.hp + 108) (y.hp + 108 + 11) (y.hp + 108 + 22)
-      (y.hp + 145) hok.hpo hok.hw hok.hLift hok.hLifted (by omega) (by omega) (by omega)
-      (by omega) (by omega)
+      (y.hp + 145) hok.hpo hok.hw hok.hLift hok.hLifted (by wr_omega) (by wr_omega) (by wr_omega)
+      (by wr_omega) (by wr_omega)
     dsimp only [lhRunSphTopCellsIn, lhRunSphMain_cellsIn]
     sep_entail
   · intro y v hok

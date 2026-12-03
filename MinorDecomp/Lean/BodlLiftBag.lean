@@ -33,7 +33,7 @@ lemma length_lfOut (phl Il : List ℕ) (ex : ℕ → List ℕ) (b : List ℕ) (t
 /-- Writing the next word into a zero area. -/
 lemma lf_set_append_zeros (P : List ℕ) (x r : ℕ) (hr : 0 < r) :
     (P ++ List.replicate r 0).set P.length x = (P ++ [x]) ++ List.replicate (r - 1) 0 := by
-  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by omega⟩
+  obtain ⟨r, rfl⟩ : ∃ r', r = r' + 1 := ⟨r - 1, by wr_omega⟩
   rw [List.set_append_right _ _ (by simp), Nat.sub_self, List.replicate_succ, List.set_cons_zero]
   simp
 
@@ -105,13 +105,13 @@ theorem lfBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
     [Assn.list ph x.phl, Assn.list dd (x.A ++ x.b ++ x.C), Assn.adj eo eb x.K2 x.ex,
       Assn.list pI x.Il,
       Assn.list ob ((x.b.take j).map (fun y => x.phl.getD y 0) ++ List.replicate (x.L - j) 0)]⟩
-  · have hj : j < x.b.length := by omega
-    have hX : (x.A ++ x.b ++ x.C)[x.A.length + j]'(by simp; omega) = x.b[j] := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp)]
+  · have hj : j < x.b.length := by wr_omega
+    have hX : (x.A ++ x.b ++ x.C)[x.A.length + j]'(by simp; wr_omega) = x.b[j] := by
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp)]
       simp
     have hyn : x.b[j] < x.phl.length := hb _ (List.getElem_mem hj)
     have hph : x.phl[x.b[j]] = x.phl.getD x.b[j] 0 := (List.getD_eq_getElem _ _ hyn).symm
-    have htk : ((x.b.take j).map (fun y => x.phl.getD y 0)).length = j := by simp; omega
+    have htk : ((x.b.take j).map (fun y => x.phl.getD y 0)).length = j := by simp; wr_omega
     have hnext : (x.b.take (j + 1)).map (fun y => x.phl.getD y 0) =
         (x.b.take j).map (fun y => x.phl.getD y 0) ++ [x.phl.getD x.b[j] 0] := by
       rw [List.take_succ_eq_append_getElem hj, List.map_append]; simp
@@ -119,18 +119,18 @@ theorem lfBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
     rw [hX] at hy
     subst hy
     have hU : j < ((x.b.take j).map (fun y => x.phl.getD y 0) ++
-        List.replicate (x.L - j) 0).length := by simp; omega
+        List.replicate (x.L - j) 0).length := by simp; wr_omega
     sep_step
     sep_step
-    rw [hph, lf_set_append_zeros' _ _ _ _ htk (by omega), ← hnext,
-      show x.L - j - 1 = x.L - (j + 1) by omega]
+    rw [hph, lf_set_append_zeros' _ _ _ _ htk (by wr_omega), ← hnext,
+      show x.L - j - 1 = x.L - (j + 1) by wr_omega]
   · rw [List.take_length]
     sep_apply (adj_eq eo eb x.K2 x.ex).symm
     have hlo := length_offsets x.K2 x.ex
-    have hO0 : (offsets x.K2 x.ex)[x.t]'(by omega) = start x.ex x.t := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.ex (by omega)]
-    have hO1 : (offsets x.K2 x.ex)[x.t + 1]'(by omega) = start x.ex x.t + (x.ex x.t).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD x.ex (by omega), start_succ]
+    have hO0 : (offsets x.K2 x.ex)[x.t]'(by wr_omega) = start x.ex x.t := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.ex (by wr_omega)]
+    have hO1 : (offsets x.K2 x.ex)[x.t + 1]'(by wr_omega) = start x.ex x.t + (x.ex x.t).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD x.ex (by wr_omega), start_succ]
     sep_step
     sep_step
     rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -151,20 +151,20 @@ theorem lfBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
         Assn.list ob (x.b.map (fun y => x.phl.getD y 0) ++
           ((x.ex x.t).take (i - start x.ex x.t)).map (fun j => x.Il.getD j 0) ++
           List.replicate (x.L - x.b.length - (i - start x.ex x.t)) 0)]⟩
-    · obtain ⟨r, rfl⟩ : ∃ r, i = start x.ex x.t + r := ⟨i - start x.ex x.t, by omega⟩
-      have hr : r < (x.ex x.t).length := by omega
-      rw [Nat.add_sub_cancel_left, show start x.ex x.t + r + 1 - start x.ex x.t = r + 1 by omega]
+    · obtain ⟨r, rfl⟩ : ∃ r, i = start x.ex x.t + r := ⟨i - start x.ex x.t, by wr_omega⟩
+      have hr : r < (x.ex x.t).length := by wr_omega
+      rw [Nat.add_sub_cancel_left, show start x.ex x.t + r + 1 - start x.ex x.t = r + 1 by wr_omega]
       have hlt := length_targets x.K2 x.ex
       have hsu := start_succ x.ex x.t
-      have hsn := start_mono x.ex (show x.t + 1 ≤ x.K2 by omega)
-      have hT : (targets x.K2 x.ex)[start x.ex x.t + r]'(by omega) = (x.ex x.t)[r] := by
+      have hsn := start_mono x.ex (show x.t + 1 ≤ x.K2 by wr_omega)
+      have hT : (targets x.K2 x.ex)[start x.ex x.t + r]'(by wr_omega) = (x.ex x.t)[r] := by
         rw [← List.getD_eq_getElem _ 0, targets_getD ht hr, List.getD_eq_getElem _ _ hr]
       have hel : (x.ex x.t)[r] < x.Il.length := hex _ (List.getElem_mem hr)
       have hIl : x.Il[(x.ex x.t)[r]] = x.Il.getD (x.ex x.t)[r] 0 :=
         (List.getD_eq_getElem _ _ hel).symm
       have hlen : (x.b.map (fun y => x.phl.getD y 0) ++
           ((x.ex x.t).take r).map (fun j => x.Il.getD j 0)).length = x.b.length + r := by
-        simp; omega
+        simp; wr_omega
       have hnext : ((x.ex x.t).take (r + 1)).map (fun j => x.Il.getD j 0) =
           ((x.ex x.t).take r).map (fun j => x.Il.getD j 0) ++ [x.Il.getD (x.ex x.t)[r] 0] := by
         rw [List.take_succ_eq_append_getElem hr, List.map_append]; simp
@@ -173,7 +173,7 @@ theorem lfBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
       subst hy
       have hU : x.b.length + r < (x.b.map (fun y => x.phl.getD y 0) ++
           ((x.ex x.t).take r).map (fun j => x.Il.getD j 0) ++
-          List.replicate (x.L - x.b.length - r) 0).length := by simp; omega
+          List.replicate (x.L - x.b.length - r) 0).length := by simp; wr_omega
       sep_step
       sep_step
       have hnext2 : x.b.map (fun y => x.phl.getD y 0) ++
@@ -181,8 +181,8 @@ theorem lfBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some l
           x.b.map (fun y => x.phl.getD y 0) ++
             ((x.ex x.t).take (r + 1)).map (fun j => x.Il.getD j 0) := by
         rw [hnext, List.append_assoc]
-      rw [hIl, lf_set_append_zeros' _ _ _ _ hlen (by omega), hnext2,
-        show x.L - x.b.length - r - 1 = x.L - x.b.length - (r + 1) by omega]
+      rw [hIl, lf_set_append_zeros' _ _ _ _ hlen (by wr_omega), hnext2,
+        show x.L - x.b.length - r - 1 = x.L - x.b.length - (r + 1) by wr_omega]
       sep_run
     · rw [Nat.add_sub_cancel_left, List.take_length]
       sep_apply adj_eq eo eb x.K2 x.ex

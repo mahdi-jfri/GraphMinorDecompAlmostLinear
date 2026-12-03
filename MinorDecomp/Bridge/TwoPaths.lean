@@ -168,44 +168,44 @@ private theorem path_getElem_last {P : Path} (hne : P.verts ≠ []) :
   rw [getLastD_eq_getLast _ _ hne, List.getLast_eq_getElem]
 
 private theorem mem_inner_iff_exists_idx {P : Path} {w : ℕ} :
-    w ∈ P.inner ↔ ∃ k : ℕ, 0 < k ∧ ∃ hk : k + 1 < P.verts.length, P.verts[k]'(by omega) = w := by
+    w ∈ P.inner ↔ ∃ k : ℕ, 0 < k ∧ ∃ hk : k + 1 < P.verts.length, P.verts[k]'(by wr_omega) = w := by
   unfold Path.inner
   have hlen_tail : P.verts.tail.length = P.verts.length - 1 := List.length_tail
   have hlen_in : P.verts.tail.dropLast.length = P.verts.length - 2 := by
-    rw [List.length_dropLast, hlen_tail]; omega
+    rw [List.length_dropLast, hlen_tail]; wr_omega
   rw [List.mem_iff_getElem]
   constructor
   · rintro ⟨i, hi, rfl⟩
     have hi' : i < P.verts.length - 2 := hlen_in ▸ hi
-    refine ⟨i + 1, by omega, by omega, ?_⟩
+    refine ⟨i + 1, by wr_omega, by wr_omega, ?_⟩
     rw [List.getElem_dropLast, List.getElem_tail]
   · rintro ⟨k, hk0, hk1, rfl⟩
-    refine ⟨k - 1, by rw [hlen_in]; omega, ?_⟩
+    refine ⟨k - 1, by rw [hlen_in]; wr_omega, ?_⟩
     rw [List.getElem_dropLast, List.getElem_tail]
-    congr 1; omega
+    congr 1; wr_omega
 
 private theorem path_split_left {G : Graph} {V E : Set ℕ} {P : Path}
     (hP : P.IsPathIn G V E) {k : ℕ} (hk0 : 0 < k) (hk1 : k + 1 < P.verts.length) :
     let Q : Path := ⟨P.verts.take (k + 1), P.edges.take k⟩
     Q.IsPathIn G V E ∧ Q.verts.length < P.verts.length ∧
       (∀ v ∈ Q.verts, v ∈ P.verts) ∧
-      Q.first = P.first ∧ Q.last = P.verts[k]'(by omega) := by
+      Q.first = P.first ∧ Q.last = P.verts[k]'(by wr_omega) := by
   intro Q
-  have hlenV : Q.verts.length = k + 1 := by simp [Q]; omega
-  have hlenE : Q.edges.length = k := by simp [Q]; have := hP.2.2.1; omega
-  have hneQ : Q.verts ≠ [] := List.ne_nil_of_length_pos (by omega)
-  refine ⟨⟨hneQ, hP.2.1.take, by omega, fun v hv => hP.2.2.2.1 v (List.mem_of_mem_take hv), ?_⟩,
-    by omega, fun v hv => List.mem_of_mem_take hv, ?_, ?_⟩
+  have hlenV : Q.verts.length = k + 1 := by simp [Q]; wr_omega
+  have hlenE : Q.edges.length = k := by simp [Q]; have := hP.2.2.1; wr_omega
+  have hneQ : Q.verts ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+  refine ⟨⟨hneQ, hP.2.1.take, by wr_omega, fun v hv => hP.2.2.2.1 v (List.mem_of_mem_take hv), ?_⟩,
+    by wr_omega, fun v hv => List.mem_of_mem_take hv, ?_, ?_⟩
   · intro ⟨i, hi⟩
     have hi' : i < k := hlenE ▸ hi
-    have hiP : i < P.edges.length := by have := hP.2.2.1; omega
+    have hiP : i < P.edges.length := by have := hP.2.2.1; wr_omega
     obtain ⟨hm, hE, hjoin⟩ := hP.2.2.2.2 ⟨i, hiP⟩
     have heq_e : Q.edges[i]'hi = P.edges[i]'hiP := List.getElem_take
     have hv1 : Q.verts.getD i 0 = P.verts.getD i 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_take
     have hv2 : Q.verts.getD (i + 1) 0 = P.verts.getD (i + 1) 0 := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
       exact List.getElem_take
     refine ⟨heq_e ▸ hm, heq_e ▸ hE, ?_⟩
     have hedge_eq : G.edge ⟨Q.edges[i]'hi, heq_e ▸ hm⟩ = G.edge ⟨P.edges[i]'hiP, hm⟩ := by
@@ -224,26 +224,26 @@ private theorem path_split_right {G : Graph} {V E : Set ℕ} {P : Path}
     let Q : Path := ⟨P.verts.drop k, P.edges.drop k⟩
     Q.IsPathIn G V E ∧ Q.verts.length < P.verts.length ∧
       (∀ v ∈ Q.verts, v ∈ P.verts) ∧
-      Q.first = P.verts[k]'(by omega) ∧ Q.last = P.last := by
+      Q.first = P.verts[k]'(by wr_omega) ∧ Q.last = P.last := by
   intro Q
   have hlenV : Q.verts.length = P.verts.length - k := by simp [Q]
   have hlenE : Q.edges.length = P.edges.length - k := by simp [Q]
-  have hneQ : Q.verts ≠ [] := List.ne_nil_of_length_pos (by omega)
-  refine ⟨⟨hneQ, hP.2.1.drop, by have := hP.2.2.1; omega,
+  have hneQ : Q.verts ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+  refine ⟨⟨hneQ, hP.2.1.drop, by have := hP.2.2.1; wr_omega,
       fun v hv => hP.2.2.2.1 v (List.mem_of_mem_drop hv), ?_⟩,
-    by omega, fun v hv => List.mem_of_mem_drop hv, ?_, ?_⟩
+    by wr_omega, fun v hv => List.mem_of_mem_drop hv, ?_, ?_⟩
   · intro ⟨i, hi⟩
     have hi' : i < P.edges.length - k := hlenE ▸ hi
-    have hiP : k + i < P.edges.length := by have := hP.2.2.1; omega
+    have hiP : k + i < P.edges.length := by have := hP.2.2.1; wr_omega
     obtain ⟨hm, hE, hjoin⟩ := hP.2.2.2.2 ⟨k + i, hiP⟩
     have heq_e : Q.edges[i]'hi = P.edges[k + i]'hiP := List.getElem_drop
     have hv1 : Q.verts.getD i 0 = P.verts.getD (k + i) 0 := by
-      have hiV : i < Q.verts.length := by have := hP.2.2.1; omega
-      rw [List.getD_eq_getElem _ _ hiV, List.getD_eq_getElem _ _ (by have := hP.2.2.1; omega)]
+      have hiV : i < Q.verts.length := by have := hP.2.2.1; wr_omega
+      rw [List.getD_eq_getElem _ _ hiV, List.getD_eq_getElem _ _ (by have := hP.2.2.1; wr_omega)]
       exact List.getElem_drop
     have hv2 : Q.verts.getD (i + 1) 0 = P.verts.getD (k + i + 1) 0 := by
-      have hiV : i + 1 < Q.verts.length := by have := hP.2.2.1; omega
-      rw [List.getD_eq_getElem _ _ hiV, List.getD_eq_getElem _ _ (by have := hP.2.2.1; omega)]
+      have hiV : i + 1 < Q.verts.length := by have := hP.2.2.1; wr_omega
+      rw [List.getD_eq_getElem _ _ hiV, List.getD_eq_getElem _ _ (by have := hP.2.2.1; wr_omega)]
       simp only [Q, List.getElem_drop, Nat.add_assoc]
     refine ⟨heq_e ▸ hm, heq_e ▸ hE, ?_⟩
     have hedge_eq : G.edge ⟨Q.edges[i]'hi, heq_e ▸ hm⟩ = G.edge ⟨P.edges[k + i]'hiP, hm⟩ := by
@@ -255,7 +255,7 @@ private theorem path_split_right {G : Graph} {V E : Set ℕ} {P : Path}
     simp [Q]
   · rw [← path_getElem_last hneQ, ← path_getElem_last hP.1]
     simp only [Q, List.getElem_drop, List.length_drop]
-    congr 1; omega
+    congr 1; wr_omega
 
 private theorem crosses_symm_pair {Ω : List ℕ} {x₁ y₁ x₂ y₂ : ℕ}
     (hx1 : x₁ ∈ Ω) (hy1 : y₁ ∈ Ω) (h1 : x₁ ≠ y₁)
@@ -270,7 +270,7 @@ private theorem crosses_symm_pair {Ω : List ℕ} {x₁ y₁ x₂ y₂ : ℕ}
         ← List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hy2)]
     congr 1)
   unfold Crosses CyclicBetween at h ⊢
-  split_ifs at h ⊢ <;> omega
+  split_ifs at h ⊢ <;> wr_omega
 
 /-- Cut a single path `P` (possibly passing through `S.sites`) to a proper subpath `Q` whose
 vertices lie in `P.verts` and whose endpoints still cross `(a, b)` in `S.sites`. -/
@@ -299,15 +299,15 @@ private theorem shorten_crossing_path {S : Society} {a b : ℕ}
     · push Not at hprop
       obtain ⟨w, hwin, hwΩ⟩ := hprop
       obtain ⟨k, hk0, hk1, hwk⟩ := mem_inner_iff_exists_idx.mp hwin
-      have hwP : w ∈ P.verts := hwk ▸ List.getElem_mem (by omega)
+      have hwP : w ∈ P.verts := hwk ▸ List.getElem_mem (by wr_omega)
       have hwa : w ≠ a := fun h => haP (h ▸ hwP)
       have hwb : w ≠ b := fun h => hbP (h ▸ hwP)
       have hfw : P.first ≠ w := by
         rw [← path_getElem_zero hP.1, ← hwk]
-        intro h; have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
+        intro h; have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
       have hwl : w ≠ P.last := by
         rw [← path_getElem_last hP.1, ← hwk]
-        intro h; have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; omega
+        intro h; have := (List.Nodup.getElem_inj_iff hP.2.1).mp h; wr_omega
       have hia : S.sites.idxOf a < S.sites.length := List.idxOf_lt_length_iff.mpr ha
       have hib : S.sites.idxOf b < S.sites.length := List.idxOf_lt_length_iff.mpr hb
       have hiw : S.sites.idxOf w < S.sites.length := List.idxOf_lt_length_iff.mpr hwΩ
@@ -337,7 +337,7 @@ private theorem shorten_crossing_path {S : Society} {a b : ℕ}
             rw [hfR, hlR, hwk]
             exact crosses_symm_pair ha hb hab hwΩ hl hwl (Or.inl ⟨hw1, h2⟩)
           obtain ⟨Q, hQ, hsubQ, hfQ, hlQ, hflQ, hcrQ⟩ := ih ⟨P.verts.drop k, P.edges.drop k⟩
-            (by omega) hPR (fun h => haP (hsubR _ h)) (fun h => hbP (hsubR _ h))
+            (by wr_omega) hPR (fun h => haP (hsubR _ h)) (fun h => hbP (hsubR _ h))
             (by rw [hfR, hwk]; exact hwΩ) (by rw [hlR]; exact hl)
             (by rw [hfR, hlR, hwk]; exact hwl) hcrR
           exact ⟨Q, hQ, fun v hv => hsubR v (hsubQ v hv), hfQ, hlQ, hflQ, hcrQ⟩
@@ -347,7 +347,7 @@ private theorem shorten_crossing_path {S : Society} {a b : ℕ}
             rw [hfL, hlL, hwk]
             exact crosses_symm_pair ha hb hab hf hwΩ hfw (Or.inl ⟨h1, hw2⟩)
           obtain ⟨Q, hQ, hsubQ, hfQ, hlQ, hflQ, hcrQ⟩ := ih ⟨P.verts.take (k + 1), P.edges.take k⟩
-            (by omega) hPL (fun h => haP (hsubL _ h)) (fun h => hbP (hsubL _ h))
+            (by wr_omega) hPL (fun h => haP (hsubL _ h)) (fun h => hbP (hsubL _ h))
             (by rw [hfL]; exact hf) (by rw [hlL, hwk]; exact hwΩ)
             (by rw [hfL, hlL, hwk]; exact hfw) hcrL
           exact ⟨Q, hQ, fun v hv => hsubL v (hsubQ v hv), hfQ, hlQ, hflQ, hcrQ⟩
@@ -359,7 +359,7 @@ private theorem shorten_crossing_path {S : Society} {a b : ℕ}
             rw [hfL, hlL, hwk]
             exact crosses_symm_pair ha hb hab hf hwΩ hfw (Or.inr ⟨hw1, h2⟩)
           obtain ⟨Q, hQ, hsubQ, hfQ, hlQ, hflQ, hcrQ⟩ := ih ⟨P.verts.take (k + 1), P.edges.take k⟩
-            (by omega) hPL (fun h => haP (hsubL _ h)) (fun h => hbP (hsubL _ h))
+            (by wr_omega) hPL (fun h => haP (hsubL _ h)) (fun h => hbP (hsubL _ h))
             (by rw [hfL]; exact hf) (by rw [hlL, hwk]; exact hwΩ)
             (by rw [hfL, hlL, hwk]; exact hfw) hcrL
           exact ⟨Q, hQ, fun v hv => hsubL v (hsubQ v hv), hfQ, hlQ, hflQ, hcrQ⟩
@@ -369,7 +369,7 @@ private theorem shorten_crossing_path {S : Society} {a b : ℕ}
             rw [hfR, hlR, hwk]
             exact crosses_symm_pair ha hb hab hwΩ hl hwl (Or.inr ⟨h1, hw2⟩)
           obtain ⟨Q, hQ, hsubQ, hfQ, hlQ, hflQ, hcrQ⟩ := ih ⟨P.verts.drop k, P.edges.drop k⟩
-            (by omega) hPR (fun h => haP (hsubR _ h)) (fun h => hbP (hsubR _ h))
+            (by wr_omega) hPR (fun h => haP (hsubR _ h)) (fun h => hbP (hsubR _ h))
             (by rw [hfR, hwk]; exact hwΩ) (by rw [hlR]; exact hl)
             (by rw [hfR, hlR, hwk]; exact hwl) hcrR
           exact ⟨Q, hQ, fun v hv => hsubR v (hsubQ v hv), hfQ, hlQ, hflQ, hcrQ⟩
@@ -418,7 +418,7 @@ private theorem path_connected_in_map {S : Society} {M : NodeMap}
   intro K
   -- First show every index `i < P.verts.length` reaches index `0` inside `K`
   have hreach0 : ∀ (i : ℕ) (hi : i < P.verts.length),
-      ∃ w : M.toMap.graph.Walk (Quot.mk M.vStep (φ (P.verts[0]'(by omega))))
+      ∃ w : M.toMap.graph.Walk (Quot.mk M.vStep (φ (P.verts[0]'(by wr_omega))))
         (Quot.mk M.vStep (φ (P.verts[i]'hi))), ∀ z ∈ w.support, z ∈ K := by
     intro i
     induction i with
@@ -429,22 +429,22 @@ private theorem path_connected_in_map {S : Society} {M : NodeMap}
         exact ⟨P.verts[0]'hi, List.getElem_mem hi, hz⟩⟩
     | succ i ih =>
       intro hi
-      obtain ⟨w, hw⟩ := ih (by omega)
-      have hiE : i < P.edges.length := by have := hP.2.2.1; omega
+      obtain ⟨w, hw⟩ := ih (by wr_omega)
+      have hiE : i < P.edges.length := by have := hP.2.2.1; wr_omega
       obtain ⟨hjm, -, hjoin⟩ := hP.2.2.2.2 ⟨i, hiE⟩
-      have hv1 : P.verts.getD i 0 = P.verts[i]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+      have hv1 : P.verts.getD i 0 = P.verts[i]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
       have hv2 : P.verts.getD (i + 1) 0 = P.verts[i + 1]'hi := List.getD_eq_getElem _ _ hi
       rw [hv1, hv2] at hjoin
       have hq₂K : Quot.mk M.vStep (φ (P.verts[i + 1]'hi)) ∈ K :=
         ⟨P.verts[i + 1]'hi, List.getElem_mem hi, rfl⟩
-      by_cases hqq : Quot.mk M.vStep (φ (P.verts[i]'(by omega))) =
+      by_cases hqq : Quot.mk M.vStep (φ (P.verts[i]'(by wr_omega))) =
           Quot.mk M.vStep (φ (P.verts[i + 1]'hi))
       · refine ⟨hqq ▸ w, ?_⟩
-        have htr : ∀ (q : Quot M.vStep) (hq : Quot.mk M.vStep (φ (P.verts[i]'(by omega))) = q),
+        have htr : ∀ (q : Quot M.vStep) (hq : Quot.mk M.vStep (φ (P.verts[i]'(by wr_omega))) = q),
             ∀ z ∈ (hq ▸ w).support, z ∈ K := by
           rintro _ rfl; exact hw
         exact htr _ hqq
-      · have hadj : M.toMap.graph.Adj (Quot.mk M.vStep (φ (P.verts[i]'(by omega))))
+      · have hadj : M.toMap.graph.Adj (Quot.mk M.vStep (φ (P.verts[i]'(by wr_omega))))
             (Quot.mk M.vStep (φ (P.verts[i + 1]'hi))) := by
           refine ⟨hqq, ψ ⟨P.edges[i]'hiE, hjm⟩, ?_⟩
           have h1 := (hψ ⟨P.edges[i]'hiE, hjm⟩).1
@@ -545,7 +545,7 @@ private theorem pureSimpleShadow_isSimple (G : Graph) : (pureSimpleShadow G).IsS
   rw [Sym2.eq_iff] at heq
   rcases heq with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
   · exact Prod.ext h1' h2'
-  · omega
+  · wr_omega
 
 private theorem pureSimpleShadow_adj_iff (G : Graph) (hG : G.IsValid) (u v : ℕ) :
     (pureSimpleShadow G).adj.Adj u v ↔ G.adj.Adj u v := by
@@ -604,8 +604,8 @@ private theorem pureSimpleShadow_inducedEdgeCount_le (G : Graph) (D : Finset ℕ
     have hpair : (pureSimpleShadow G).edge j₁ = (pureSimpleShadow G).edge j₂ := by
       rcases h1 with ⟨a1, a2⟩ | ⟨a1, a2⟩ <;> rcases h2 with ⟨b1, b2⟩ | ⟨b1, b2⟩
       · exact Prod.ext (a1.symm.trans b1) (a2.symm.trans b2)
-      · exfalso; omega
-      · exfalso; omega
+      · exfalso; wr_omega
+      · exfalso; wr_omega
       · exact Prod.ext (a2.symm.trans b2) (a1.symm.trans b1)
     exact Fin.ext ((List.Nodup.getElem_inj_iff hnd).mp hpair)
 
@@ -756,9 +756,9 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
         have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
         rw [hemp] at this; exact Finset.notMem_empty v this
       · exact hv2
-    have hle3 : (A ∩ D).card ≤ 3 := by omega
+    have hle3 : (A ∩ D).card ≤ 3 := by wr_omega
     have hres := h4c.2 A D hAD hΩA hDA_ne hle3
-    omega
+    wr_omega
   have hnocross_gm : ¬ ∃ Q₁ Q₂ : _root_.Graph ℕ ℕ, Sgm.IsCross Q₁ Q₂ := by
     rintro ⟨Q₁, Q₂, hdisj, s₁, t₁, s₂, t₂, hQ₁, hQ₂, hcr⟩
     obtain ⟨⟨hQ₁_le, W₁, hW₁_simp, hV1, _⟩, hne1, hs1, ht1⟩ := hQ₁
@@ -812,7 +812,7 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
           have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
           rw [hemp] at this; exact Finset.notMem_empty v this
         · exact hv2
-      have hlt4 : S.graph.inducedEdgeCount D < 4 := (h4c.2 A D hAD hΩA hDA_ne (by omega)).2
+      have hlt4 : S.graph.inducedEdgeCount D < 4 := (h4c.2 A D hAD hΩA hDA_ne (by wr_omega)).2
       obtain ⟨u, v, huv, hT₁, hT₂, hT₃, h12, h13, h23, s₁, hs₁, s₂, hs₂, s₃, hs₃, _⟩ := htrip
       have hT₁_le : T₁ ≤ G₁ := by
         have h1 : T₁ ≤ subgraphUnion Sgm.G T₁ T₂ :=
@@ -897,7 +897,7 @@ private theorem isRuralSociety_of_internallyFourConnected {S : Society} (hS : S.
       have hle := Finset.card_le_card hF4_sub
       rw [hF4_card] at hle
       change 4 ≤ S.graph.inducedEdgeCount D at hle
-      omega
+      wr_omega
   exact GraphMinor.GM09.theorem_2_4 Sgm hconn hnocross_gm hnotripod
 
 /-- Untouched-face invariance under `Map.addEdge`: if `¬ M.SameFace x f₀`, then `oldFlag z` shares
@@ -1155,14 +1155,14 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
   have hcl_sub_U : ∀ c ∈ P.Γ.drawing.E, closure c ⊆ P.Γ.drawing.U := fun c hc =>
     closure_minimal (hc.2.1.trans sdiff_subset) P.Γ.drawing.isClosed_U
   have hBout_ne : ∀ i : Fin B_out.k,
-      B_out.v i ≠ B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩ := by
+      B_out.v i ≠ B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩ := by
     intro i h
     have hval := congrArg Fin.val (B_out.hv_inj h)
     dsimp only at hval
     have hk := B_out.hk; have hi := i.2
     by_cases h1 : i.1 + 1 < B_out.k
-    · rw [Nat.mod_eq_of_lt h1] at hval; omega
-    · rw [show i.1 + 1 = B_out.k by omega, Nat.mod_self] at hval; omega
+    · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+    · rw [show i.1 + 1 = B_out.k by wr_omega, Nat.mod_self] at hval; wr_omega
   have hG_pl : IsGraph V_pl E_pl := by
     refine ⟨P.Γ.drawing.finite_V.union (finite_range B_out.v),
       (P.Γ.drawing.finite_edges.image closure).union (finite_range B_out.e), ?_, ?_⟩
@@ -1176,7 +1176,7 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
             exact hcap ▸ ⟨hxcl, hEq ▸ hPt_mem_V w (N.bar_subset hw)⟩
         · intro hx; have h' : x ∈ closure c ∩ P.Γ.drawing.V := hcap.symm ▸ hx
           exact ⟨h'.1, Or.inl h'.2⟩
-      · refine ⟨B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩,
+      · refine ⟨B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩,
           hBout_ne i, B_out.he_line i, ?_⟩
         ext x; constructor
         · rintro ⟨hxe, hxV | hxBout⟩
@@ -1205,9 +1205,9 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
   have hinf_Γ₁ : (OnePoint.infty : OnePoint EuclideanPlane) ∉ Γ₁.U := by
     rintro (⟨x, -, hx⟩ | ⟨_, ⟨e, -, rfl⟩, ⟨x, -, hx⟩⟩) <;> exact toSph_ne_infty x hx
   -- Every vertex on `C_out` reaches `v_out0`
-  let v_out0 : OnePoint EuclideanPlane := toSph (B_out.v ⟨0, by have := B_out.hk; omega⟩)
+  let v_out0 : OnePoint EuclideanPlane := toSph (B_out.v ⟨0, by have := B_out.hk; wr_omega⟩)
   have hBout_cap : ∀ i : Fin B_out.k, B_out.e i ∩ V_pl =
-      {B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩} := by
+      {B_out.v i, B_out.v ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩} := by
     intro i; ext x; constructor
     · rintro ⟨hxe, hxV | hxBout⟩
       · obtain ⟨w, hw, rfl⟩ := hU_out_pts x ⟨P.Γ.drawing.V_subset_U hxV, B_out.he_sub i hxe⟩
@@ -1220,21 +1220,21 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
     induction i with
     | zero => exact ⟨GraphWalk.nil ⟨B_out.v ⟨0, hi⟩, Or.inr ⟨_, rfl⟩, rfl⟩⟩
     | succ i ih =>
-      obtain ⟨W⟩ := ih (by omega)
-      have he_mem : toSph '' B_out.e ⟨i, by omega⟩ ∈ E_sph :=
-        ⟨B_out.e ⟨i, by omega⟩, Or.inr ⟨_, rfl⟩, rfl⟩
-      have hi_next : (⟨(i + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩ : Fin B_out.k) =
+      obtain ⟨W⟩ := ih (by wr_omega)
+      have he_mem : toSph '' B_out.e ⟨i, by wr_omega⟩ ∈ E_sph :=
+        ⟨B_out.e ⟨i, by wr_omega⟩, Or.inr ⟨_, rfl⟩, rfl⟩
+      have hi_next : (⟨(i + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩ : Fin B_out.k) =
           ⟨i + 1, hi⟩ := Fin.ext (Nat.mod_eq_of_lt hi)
-      have hl : Γ₁.toGraph.IsLink ((toSph '' B_out.e ⟨i, by omega⟩) \ V_sph)
-          (toSph (B_out.v ⟨i, by omega⟩)) (toSph (B_out.v ⟨i + 1, hi⟩)) := by
-        have hc : (toSph '' B_out.e ⟨i, by omega⟩) \ V_sph ∈ Γ₁.E := by
+      have hl : Γ₁.toGraph.IsLink ((toSph '' B_out.e ⟨i, by wr_omega⟩) \ V_sph)
+          (toSph (B_out.v ⟨i, by wr_omega⟩)) (toSph (B_out.v ⟨i + 1, hi⟩)) := by
+        have hc : (toSph '' B_out.e ⟨i, by wr_omega⟩) \ V_sph ∈ Γ₁.E := by
           change _ ∈ arcComponentsIn (gr V_sph E_sph \ V_sph)
           rw [GraphMinor.GM19.IsGraphD.arcComponents_eq hG_sph]
           exact ⟨_, he_mem, rfl⟩
         refine ⟨hc, ⟨_, Or.inr ⟨_, rfl⟩, rfl⟩, ⟨_, Or.inr ⟨_, rfl⟩, rfl⟩, ?_⟩
-        change closure ((toSph '' B_out.e ⟨i, by omega⟩) \ V_sph) ∩ V_sph = _
+        change closure ((toSph '' B_out.e ⟨i, by wr_omega⟩) \ V_sph) ∩ V_sph = _
         rw [GraphMinor.GM19.IsGraphD.closure_diff hG_sph he_mem, ← image_inter toSph_injective,
-          hBout_cap ⟨i, by omega⟩, hi_next, image_pair]
+          hBout_cap ⟨i, by wr_omega⟩, hi_next, image_pair]
       exact ⟨W.append (GraphWalk.cons hl (GraphWalk.nil ⟨_, Or.inr ⟨_, rfl⟩, rfl⟩))⟩
   -- Every edge of `N.G` gives a link in `Γ₁.toGraph`
   have hN_link_Γ₁ : ∀ {j u v : ℕ}, N.G.IsLink j u v →
@@ -1333,7 +1333,7 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
           obtain ⟨u₀, hu₀⟩ := nonempty_iff_ne_empty.mpr hne
           have hmem : u₀ ∈ V(G₂) := heq.symm ▸ hu₀.1
           exact hmem.2 hu₀
-      exact hconn3 0 (by omega) G₁ G₂ hsep0
+      exact hconn3 0 (by wr_omega) G₁ G₂ hsep0
     rintro _ ⟨x, hxV | ⟨i, rfl⟩, rfl⟩
     · let v_sub := P.Γ.iso.vertexEquiv.symm ⟨x, hxV⟩
       have hx_eq : x = vertexPt P.Γ v_sub.1 := by
@@ -1351,10 +1351,10 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
     obtain ⟨Wb⟩ := (hV_reach b hb).1
     exact ⟨Wa.reverse.append Wb⟩
   have hΓ₁_ne : Γ₁.E.Nonempty := by
-    refine ⟨(toSph '' B_out.e ⟨0, by have := B_out.hk; omega⟩) \ V_sph, ?_⟩
+    refine ⟨(toSph '' B_out.e ⟨0, by have := B_out.hk; wr_omega⟩) \ V_sph, ?_⟩
     change _ ∈ arcComponentsIn (gr V_sph E_sph \ V_sph)
     rw [GraphMinor.GM19.IsGraphD.arcComponents_eq hG_sph]
-    exact ⟨_, ⟨B_out.e ⟨0, by have := B_out.hk; omega⟩, Or.inr ⟨_, rfl⟩, rfl⟩, rfl⟩
+    exact ⟨_, ⟨B_out.e ⟨0, by have := B_out.hk; wr_omega⟩, Or.inr ⟨_, rfl⟩, rfl⟩, rfl⟩
   have hΓ₁_deg : ∀ v ∈ Γ₁.V, ∃ e ∈ Γ₁.E, v ∈ closure e := by
     intro v hv
     obtain ⟨e, he, hve⟩ := (hV_reach v hv).2
@@ -1444,7 +1444,7 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
       (fun _ => ⟨rfl, rfl⟩), (fun _ h => by cases h), (fun _ _ h => by cases h)⟩
   -- Outer face `f_out` and simple-cycle trace
   have he_out_ends : ∀ i : Fin B_out.k, closure (e_out i).1 ∩ Γ₁.V =
-      {(v_out i).1, (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩).1} := by
+      {(v_out i).1, (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩).1} := by
     intro i
     have he_s : toSph '' B_out.e i ∈ E_sph := ⟨B_out.e i, Or.inr ⟨i, rfl⟩, rfl⟩
     change closure ((toSph '' B_out.e i) \ V_sph) ∩ V_sph = _
@@ -1477,34 +1477,34 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
     · obtain ⟨i, hi⟩ := hu_on
       -- Look at `eFin i` and `eFin iPrev`
       let eFin : Fin B_out.k → Fin D.SR.m := fun t => D.eEquiv.symm (e_out t)
-      let iPrev : Fin B_out.k := ⟨(i.1 + B_out.k - 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩
+      let iPrev : Fin B_out.k := ⟨(i.1 + B_out.k - 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩
       have hi_ne_prev : i ≠ iPrev := by
         intro h
         have hval := congrArg Fin.val h
         dsimp only [iPrev] at hval
         have hk := B_out.hk; have hi2 := i.2
         by_cases h0 : i.1 = 0
-        · rw [h0, Nat.zero_add, Nat.mod_eq_of_lt (by omega)] at hval; omega
-        · have : i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k := by omega
-          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hval; omega
-      have hiPrev_next : (⟨(iPrev.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩ : Fin B_out.k) = i := by
+        · rw [h0, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)] at hval; wr_omega
+        · have : i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k := by wr_omega
+          rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at hval; wr_omega
+      have hiPrev_next : (⟨(iPrev.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩ : Fin B_out.k) = i := by
         apply Fin.ext; dsimp only [iPrev]
         have hk := B_out.hk; have hi2 := i.2
         by_cases h0 : i.1 = 0
         · have h1 : (i.1 + B_out.k - 1) % B_out.k = B_out.k - 1 := by
-            rw [h0, Nat.zero_add]; exact Nat.mod_eq_of_lt (by omega)
-          rw [h1, show B_out.k - 1 + 1 = B_out.k by omega, Nat.mod_self, h0]
+            rw [h0, Nat.zero_add]; exact Nat.mod_eq_of_lt (by wr_omega)
+          rw [h1, show B_out.k - 1 + 1 = B_out.k by wr_omega, Nat.mod_self, h0]
         · have h1 : (i.1 + B_out.k - 1) % B_out.k = i.1 - 1 := by
-            rw [show i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k by omega, Nat.add_mod_right]
-            exact Nat.mod_eq_of_lt (by omega)
-          rw [h1, show i.1 - 1 + 1 = i.1 by omega, Nat.mod_eq_of_lt hi2]
+            rw [show i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k by wr_omega, Nat.add_mod_right]
+            exact Nat.mod_eq_of_lt (by wr_omega)
+          rw [h1, show i.1 - 1 + 1 = i.1 by wr_omega, Nat.mod_eq_of_lt hi2]
       have heFin_ne : eFin i ≠ eFin iPrev := by
         intro h
         have heq := D.eEquiv.symm.injective h
         have hcap := congrArg (fun c : Γ₁.E => closure c.1 ∩ Γ₁.V) heq
         rw [he_out_ends i, he_out_ends iPrev, hiPrev_next] at hcap
         have hmem : (v_out iPrev).1 ∈ ({(v_out i).1,
-            (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩).1} : Set _) :=
+            (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩).1} : Set _) :=
           hcap.symm ▸ mem_insert _ _
         rcases hmem with h1 | h2
         · exact hi_ne_prev (B_out.hv_inj (toSph_injective h1)).symm
@@ -1512,12 +1512,12 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
           dsimp only [iPrev] at hidx
           have hk := B_out.hk; have hi2 := i.2
           by_cases h0 : i.1 = 0
-          · rw [h0, Nat.zero_add, Nat.mod_eq_of_lt (by omega), Nat.mod_eq_of_lt (by omega)] at hidx; omega
-          · have : i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k := by omega
-            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)] at hidx
+          · rw [h0, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)] at hidx; wr_omega
+          · have : i.1 + B_out.k - 1 = (i.1 - 1) + B_out.k := by wr_omega
+            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)] at hidx
             by_cases h1' : i.1 + 1 < B_out.k
-            · rw [Nat.mod_eq_of_lt h1'] at hidx; omega
-            · rw [show i.1 + 1 = B_out.k by omega, Nat.mod_self] at hidx; omega
+            · rw [Nat.mod_eq_of_lt h1'] at hidx; wr_omega
+            · rw [show i.1 + 1 = B_out.k by wr_omega, Nat.mod_self] at hidx; wr_omega
       -- Find a dart `d₁` of `eFin i` at `v_idx` and a dart `d₂` of `eFin iPrev` at `v_idx`
       have hex_dart_at : ∀ t : Fin B_out.k, (v_out i).1 ∈ closure (e_out t).1 ∩ Γ₁.V →
           ∃ b : Bool, D.SR.vert (eFin t, b) = v_idx := by
@@ -1587,11 +1587,11 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
           · rw [hbwd t₁, hbwd t₂] at h1'
             have h2' := congrArg Fin.val (B_out.hv_inj (toSph_injective (congrArg Subtype.val h1')))
             dsimp only at h2'; have := t₁.2; have := t₂.2
-            exact Fin.ext (by omega)
+            exact Fin.ext (by wr_omega)
         rcases (hM_cl.sameFace_iff_orbits (x := f_out) (y := z1)).mp h1 with ⟨n1, hn1⟩ | ⟨n1, hn1⟩
         · obtain ⟨n2, hn2⟩ := D.SR.toMap.sameFaceOrbit_trans ⟨n1, hn1⟩ horb12
-          let t1 : Fin B_out.k := ⟨n1 % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩
-          let t2 : Fin B_out.k := ⟨n2 % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩
+          let t1 : Fin B_out.k := ⟨n1 % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩
+          let t2 : Fin B_out.k := ⟨n2 % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩
           have ht1 : D.SR.toMap.faceStep^[t1.1] f_out = z1 := (hper f_out hfl_out n1).symm.trans hn1
           have ht2 : D.SR.toMap.faceStep^[t2.1] f_out = z2 := (hper f_out hfl_out n2).symm.trans hn2
           have ht12 : t1 = t2 := hv_inj_trace t1 t2 (by rw [ht1, ht2]; simp [z1, z2, hb1, hb2])
@@ -1619,10 +1619,10 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
               D.SR.toMap.faceStep^[(B_out.k + 1 - m % B_out.k) % B_out.k] f_out := by
             intro m
             let r := m % B_out.k
-            have hr_lt : r < B_out.k := Nat.mod_lt _ (by have := B_out.hk; omega)
+            have hr_lt : r < B_out.k := Nat.mod_lt _ (by have := B_out.hk; wr_omega)
             have hfl0 : D.SR.toMap.faceLength (D.SR.toMap.t0 f_out) = B_out.k := by
               have h := hM_cl.faceLength_eq_of_sameFace (D.SR.toMap.sameFace_t0 f_out)
-              omega
+              wr_omega
             have hm_eq : D.SR.toMap.faceStep^[m] (D.SR.toMap.t0 f_out) =
                 D.SR.toMap.faceStep^[r] (D.SR.toMap.t0 f_out) := hper _ hfl0 m
             rw [hm_eq]
@@ -1637,11 +1637,11 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
             rw [hc, ← Function.iterate_add_apply, hper f_out hfl_out]
             have hmod : (r + (B_out.k + 1 - r) % B_out.k) % B_out.k = 1 := by
               rw [Nat.add_mod_mod]
-              have hsum : r + (B_out.k + 1 - r) = 1 + B_out.k := by omega
-              rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by have := B_out.hk; omega)]
+              have hsum : r + (B_out.k + 1 - r) = 1 + B_out.k := by wr_omega
+              rw [hsum, Nat.add_mod_right, Nat.mod_eq_of_lt (by have := B_out.hk; wr_omega)]
             rw [hmod]; rfl
-          let t1 : Fin B_out.k := ⟨(B_out.k + 1 - n1 % B_out.k) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩
-          let t2 : Fin B_out.k := ⟨(B_out.k + 1 - n2 % B_out.k) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩
+          let t1 : Fin B_out.k := ⟨(B_out.k + 1 - n1 % B_out.k) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩
+          let t2 : Fin B_out.k := ⟨(B_out.k + 1 - n2 % B_out.k) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩
           have ht1 : D.SR.toMap.faceStep^[t1.1] f_out = D.SR.toMap.t1 z1 := by
             rw [← hn1]; exact (ht1_eq n1).symm
           have ht2 : D.SR.toMap.faceStep^[t2.1] f_out = D.SR.toMap.t1 z2 := by
@@ -1685,7 +1685,7 @@ private theorem simple_rural_to_sphere_baseMap {S' : Society} (hS' : S'.IsValid)
       have hends := D.edge_ends d.1
       rw [← hi, he_out_ends i] at hends
       have hmem : (D.vEquiv v_idx).1 ∈ ({(v_out i).1,
-          (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; omega)⟩).1} : Set _) := by
+          (v_out ⟨(i.1 + 1) % B_out.k, Nat.mod_lt _ (by have := B_out.hk; wr_omega)⟩).1} : Set _) := by
         rw [hends, ← hd]
         rcases d with ⟨ed, b⟩
         cases b
@@ -1856,8 +1856,8 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
         have : v ∈ D \ A := Finset.mem_sdiff.mpr ⟨(hD v).mpr hv1, fun h => hv2 ((hA v).mp h)⟩
         rw [hemp] at this; exact Finset.notMem_empty v this
       · exact hv2
-    have hres := hS'_4c.2 A D hAD hΩA hDA_ne (by omega)
-    omega
+    have hres := hS'_4c.2 A D hAD hΩA hDA_ne (by wr_omega)
+    wr_omega
   obtain ⟨M₀, f₀, hM₀_valid, hM₀_euler, hM₀_app, φ₀, ψ₀, hφ₀, hψ₀⟩ :=
     simple_rural_to_sphere_baseMap hS'_valid hS'_simp hS'_conn3 hS'_rural
   -- Step 3: Inductively add all `k ≤ S.graph.m` original edges of `S.graph` (loops via `addLoop`,
@@ -1873,8 +1873,8 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
             ¬ M.SameFace f_out (ψ_s e)) ∧
           (∀ i j : Fin k, M.SameEdge (ψ i) (ψ j) → i = j) ∧
           (∀ i : Fin k,
-            M.SameVertex (ψ i) (φ (S.graph.edge ⟨i.1, by omega⟩).1) ∧
-            M.SameVertex (M.t0 (ψ i)) (φ (S.graph.edge ⟨i.1, by omega⟩).2)) := by
+            M.SameVertex (ψ i) (φ (S.graph.edge ⟨i.1, by wr_omega⟩).1) ∧
+            M.SameVertex (M.t0 (ψ i)) (φ (S.graph.edge ⟨i.1, by wr_omega⟩).2)) := by
     intro k
     induction k with
     | zero =>
@@ -1883,7 +1883,7 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
         hφ₀, hψ₀, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
     | succ k ih =>
       intro hk
-      obtain ⟨M, f_out, hMv, hMe, happ, φ, ψ_s, ψ, hφ, hψs, hψ_inj, hψ_ends⟩ := ih (by omega)
+      obtain ⟨M, f_out, hMv, hMe, happ, φ, ψ_s, ψ, hφ, hψs, hψ_inj, hψ_ends⟩ := ih (by wr_omega)
       let e_cur := S.graph.edge ⟨k, hk⟩
       have hlt1 : e_cur.1 < S.graph.n := (hS.1 e_cur (List.getElem_mem hk)).1
       have hlt2 : e_cur.2 < S.graph.n := (hS.1 e_cur (List.getElem_mem hk)).2
@@ -1924,7 +1924,7 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
             exact Fin.ext hval
           · exact (not_sameEdge_ext_new0_old (ψ ⟨i.1, hi⟩) hse.symm).elim
           · exact (not_sameEdge_ext_new0_old (ψ ⟨j.1, hj⟩) hse).elim
-          · exact Fin.ext (by omega)
+          · exact Fin.ext (by wr_omega)
         · intro i
           dsimp only [ψ']
           split_ifs with hi
@@ -1932,8 +1932,8 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
             change (M.toMap.addLoop x).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ ⟨i.1, hi⟩))) _
             rw [Map.extT0_old]
             exact (Map.sameVertex_addLoop_old_iff hMv.isClosed x).mpr (hψ_ends ⟨i.1, hi⟩).2
-          · have hik : i.1 = k := by omega
-            have he_eq : S.graph.edge ⟨i.1, by omega⟩ = e_cur := by
+          · have hik : i.1 = k := by wr_omega
+            have he_eq : S.graph.edge ⟨i.1, by wr_omega⟩ = e_cur := by
               congr 1; exact Fin.ext hik
             rw [he_eq]
             have hnew0_v : M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag x) := by
@@ -2017,7 +2017,7 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
             exact Fin.ext hval
           · exact (not_sameEdge_ext_new0_old (ψ ⟨i.1, hi⟩) hse.symm).elim
           · exact (not_sameEdge_ext_new0_old (ψ ⟨j.1, hj⟩) hse).elim
-          · exact Fin.ext (by omega)
+          · exact Fin.ext (by wr_omega)
         · intro i
           dsimp only [ψ']
           split_ifs with hi
@@ -2025,8 +2025,8 @@ private theorem embedsInDisk_of_no_proper_cross {S : Society} (hS : S.IsValid)
             change (M.toMap.addEdge x y).SameVertex (M.toMap.extT0 (M.toMap.oldFlag (ψ ⟨i.1, hi⟩))) _
             rw [Map.extT0_old]
             exact (Map.sameVertex_addEdge_old_iff hMv.isClosed hxy hne_xy).mpr (hψ_ends ⟨i.1, hi⟩).2
-          · have hik : i.1 = k := by omega
-            have he_eq : S.graph.edge ⟨i.1, by omega⟩ = e_cur := by congr 1; exact Fin.ext hik
+          · have hik : i.1 = k := by wr_omega
+            have he_eq : S.graph.edge ⟨i.1, by wr_omega⟩ = e_cur := by congr 1; exact Fin.ext hik
             rw [he_eq]
             have hnew0_v : M'.SameVertex M.toMap.newFlag0 (M.toMap.oldFlag x) := by
               have ht1 : M'.t1 M.toMap.newFlag0 = M.toMap.oldFlag x :=

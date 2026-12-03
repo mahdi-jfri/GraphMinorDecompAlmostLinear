@@ -209,7 +209,7 @@ public theorem l131Top_algo (hDisk : DiskContract) :
         (idx "c1top.l131TopFin")) (by simp [l131OwnMod, l131TopTopMod])
     sep_enter x with _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ hB _
     have h1000 : 1000 ≤ lemma131Budget C_disk x.p x.σ x.G := by
-      unfold lemma131Budget lemma131BudgetNM; omega
-    omega
+      unfold lemma131Budget lemma131BudgetNM; wr_omega
+    wr_omega
 
 end MinorDecomp.Wall

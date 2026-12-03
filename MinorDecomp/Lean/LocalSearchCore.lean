@@ -224,10 +224,10 @@ theorem lsBipCore_meets {w : ℕ} {p : Program} {f searchP markSideP flagsP fill
         exact ⟨ls_slot_lt hset he s hs, ls_slot_lt hset he s hs⟩
     have hlen6 := h_6
     simp only [encList, List.cons_append, List.length_cons, List.length_append] at hlen6
-    have ha1 : h + 3 < 2 ^ w := by omega
-    have ha2 : h + 3 + S'.length < 2 ^ w := by omega
-    have ha3 : 14 * H.n < 2 ^ w := by omega
-    have ha4 : 14 * H.n + 5 < 2 ^ w := by omega
+    have ha1 : h + 3 < 2 ^ w := by wr_omega
+    have ha2 : h + 3 + S'.length < 2 ^ w := by wr_omega
+    have ha3 : 14 * H.n < 2 ^ w := by wr_omega
+    have ha4 : 14 * H.n + 5 < 2 ^ w := by wr_omega
     have ha5 : 14 * H.n + 5 = (1 :: encList S' ++ encList Aside ++ rest).length := by
       rw [h_6, hfs]
     sep_apply (ls_out_split h S' Aside rest)
@@ -269,12 +269,12 @@ theorem lsBipCore_meets {w : ℕ} {p : Program} {f searchP markSideP flagsP fill
       fun h => absurd rfl h
     clear hok hans
     sep_step
-    unfold lsCoreCost; rw [hlC]; omega
+    unfold lsCoreCost; rw [hlC]; wr_omega
   · obtain ⟨hf0, hL, hno⟩ := h_8 hcond
     subst hL
     have hnb := ls_noBip_of_noSplit hset hno
     sep_run
     unfold lsCoreCost
-    omega
+    wr_omega
 
 end MinorDecomp

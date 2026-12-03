@@ -81,7 +81,7 @@ public theorem l131SliceMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw16 : 16 < 2 ^ w) (hpl : l131SliceMod.Placed p idx) :
     Meets w p (idx "c1sl.l131SliceWallToQ") ((l131SliceWallToQSpec w).withCost fun (s, _, _, _) _ =>
       l131SliceCost (wallStateHeight s.p s.σ) s.G.n s.G.m) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have m_l131SliceAlloc := l131SliceAlloc_meets (w := w)
       (hpl.get (n := "c1sl.l131SliceAlloc") (b := fun _ => l131SliceAlloc) (by simp [l131SliceMod]))
   have m_l131FillSliceH := l131FillSliceH_meets (w := w)
@@ -193,7 +193,7 @@ public theorem l131S2Mod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       l131Stage2Cost u.zCnt u.G.m u.origE.length u.s₀.R.map.F u.s₀.R.encode.length
           u.s₀.R.cells.length)
     := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have m_l131BuildWallDesc := l131BuildWallDesc_meets (w := w)
       (hpl.get (n := "c1s2.l131BuildWallDesc") (b := fun _ => l131BuildWallDesc) (by simp [l131S2Mod]))
   have m_l131FillP2Meta := l131FillP2Meta_meets (w := w)
@@ -344,8 +344,8 @@ public theorem l131S3AMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     (hw16 : 16 < 2 ^ w) (hpl : l131S3AMod.Placed p idx) :
     Meets w p (idx "c1s3a.l131Stage3A") ((l131Stage3ASpec w).withCost fun (u, _) _ =>
       l131Stage3ACost (6 * u.σ + 21) u.G.n u.M_fin.F u.G.n) := by
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
   have m_l131Phase3TraceAllocA := l131Phase3TraceAllocA_meets (w := w) (hpl.get
       (n := "c1s3a.l131Phase3TraceAllocA") (b := fun _ => l131Phase3TraceAllocA) (by simp [l131S3AMod]))
   have m_emitLayerRunH := emitLayerRunH_meets (w := w) hw1
@@ -521,9 +521,9 @@ public theorem l131S3BMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
         ((s.o.keptSphIdxs.map Fin.val).map fun i =>
             ((s.u.R0.cells.getD i emptyCell).verts).length).sum)
     := by
-  have hw1 : 1 < 2 ^ w := by omega
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
   have m_l131CalcCapR := l131CalcCapR_meets (w := w)
       (hpl.get (n := "c1s3b.l131CalcCapR") (b := fun _ => l131CalcCapR) (by simp [l131S3BMod]))
   have m_l131FillSphA1 := l131FillSphA1_meets (w := w)

@@ -99,7 +99,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     letterMid (radX φ k) 0 (bx φ k) (rc.emb.pushPath (railSub φ k)) (radY φ k) 0 (by_ φ k)
   -- The radial paths in the order of `letterHandleAll`.
   let K := 4 * (8 * n) + gG
-  have hK_pos : 0 < K := by omega
+  have hK_pos : 0 < K := by wr_omega
   have hall_len : (letterHandleAll radX radY radG).length = K := letterHandleAll_length _ _ _
   let R_all : Fin K → Path := fun t => (letterHandleAll radX radY radG)[t.1]'(hall_len.symm ▸ t.2)
   have hget : ∀ (a b : ℕ) (ha : a < (letterHandleAll radX radY radG).length)
@@ -109,12 +109,12 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     subst_vars
     rfl
   let idxX (φ : Fin 2) (k : Fin (8 * n)) : Fin K := ⟨φ.1 * (8 * n) + k.1, by
-    have := k.2; have : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by omega)
-    omega⟩
+    have := k.2; have : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega⟩
   let idxY (φ : Fin 2) (k : Fin (8 * n)) : Fin K := ⟨(2 + φ.1) * (8 * n) + (8 * n - 1 - k.1), by
-    have := k.2; have : (2 + φ.1) * (8 * n) ≤ 3 * (8 * n) := Nat.mul_le_mul_right _ (by omega)
-    omega⟩
-  let idxG (j : Fin gG) : Fin K := ⟨4 * (8 * n) + j.1, by have := j.2; omega⟩
+    have := k.2; have : (2 + φ.1) * (8 * n) ≤ 3 * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega⟩
+  let idxG (j : Fin gG) : Fin K := ⟨4 * (8 * n) + j.1, by have := j.2; wr_omega⟩
   have hidxX : ∀ φ k, (idxX φ k).1 = φ.1 * (8 * n) + k.1 := fun _ _ => rfl
   have hidxY : ∀ φ k, (idxY φ k).1 = (2 + φ.1) * (8 * n) + (8 * n - 1 - k.1) := fun _ _ => rfl
   have hR_X : ∀ φ k, R_all (idxX φ k) = radX φ k := by
@@ -155,9 +155,9 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       have h1 := congrArg Fin.val h
       rw [hidxX, hidxY] at h1
       have := k.2
-      have : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by omega)
-      have : 2 * (8 * n) ≤ (2 + φ.1) * (8 * n) := Nat.mul_le_mul_right _ (by omega)
-      omega)
+      have : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
+      have : 2 * (8 * n) ≤ (2 + φ.1) * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
+      wr_omega)
     rwa [hR_X, hR_Y] at this
   have hΓg_cyc : T.map.IsCycle rc.Γ_g :=
     rc.hΓ_eq ▸ T.posTrace_isCycle (T.fullTrace_isCycle hR (hN.grounded g) (hN.avoids_center g))
@@ -182,8 +182,8 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       (rc.hΩ_track _).mp hvΩ).1
   choose fg hfg hfg_Ω hfg_Cg hfg_pre hG_out hG_rings using htrim
   -- The contacts with the cycle of each level, in order.
-  let ringAt (i : Fin (3 * n + 3)) : Fin s := ⟨g.1 + 1 + i.1, by have := i.2; omega⟩
-  have hring_gt : ∀ i : Fin (3 * n + 3), g < ringAt i := fun i => Fin.mk_lt_mk.mpr (by omega)
+  let ringAt (i : Fin (3 * n + 3)) : Fin s := ⟨g.1 + 1 + i.1, by have := i.2; wr_omega⟩
+  have hring_gt : ∀ i : Fin (3 * n + 3), g < ringAt i := fun i => Fin.mk_lt_mk.mpr (by wr_omega)
   let Cori (i : Fin (3 * n + 3)) : Cycle :=
     T.orientedCycle hR (hN.grounded (ringAt i)) (hN.avoids_center (ringAt i))
   have hCori_cyc : ∀ i, (Cori i).IsCycleIn S.graph := fun i =>
@@ -237,29 +237,29 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
   let kA (i : Fin (3 * n + 3)) : Fin (8 * n) := letterRailA hn i
   let kB (i : Fin (3 * n + 3)) : Fin (8 * n) := letterRailB hn i
   have hAB : ∀ i, (kA i).1 < (kB i).1 := fun i => by
-    have := i.2; dsimp only [kA, kB, letterRailA, letterRailB]; omega
+    have := i.2; dsimp only [kA, kB, letterRailA, letterRailB]; wr_omega
   have hX0 : ∀ k, (idxX 0 k).1 = k.1 := fun k => by simp [idxX]
   have hX1 : ∀ k, (idxX 1 k).1 = 8 * n + k.1 := fun k => by simp [idxX]
   have hY0 : ∀ k, (idxY 0 k).1 = 2 * (8 * n) + (8 * n - 1 - k.1) := fun k => by simp [idxY]
   have hY1 : ∀ k, (idxY 1 k).1 = 3 * (8 * n) + (8 * n - 1 - k.1) := fun k => by simp [idxY]
   have hpos_lt : ∀ i (t₁ t₂ : Fin K) (q₁ q₂ : ℕ), t₁.1 < t₂.1 → q₁ ≤ hi i t₁ → lo i t₂ ≤ q₂ →
       q₁ < q₂ := fun i t₁ t₂ q₁ q₂ h h1 h2 => by
-    have := hhi_lt i t₁ t₂ (Fin.lt_def.mpr h); omega
+    have := hhi_lt i t₁ t₂ (Fin.lt_def.mpr h); wr_omega
   have hc12 : ∀ i, qX i 0 (kA i) < qX i 0 (kB i) := fun i =>
     hpos_lt i _ _ _ _ (by rw [hX0, hX0]; exact hAB i) (hqX_hi i 0 _) (hqX_lo i 0 _)
   have hc23 : ∀ i, qX i 0 (kB i) < qX i 1 (kA i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hX0, hX1]; have := (kB i).2; omega) (hqX_hi i 0 _) (hqX_lo i 1 _)
+    hpos_lt i _ _ _ _ (by rw [hX0, hX1]; have := (kB i).2; wr_omega) (hqX_hi i 0 _) (hqX_lo i 1 _)
   have hc34 : ∀ i, qX i 1 (kA i) < qX i 1 (kB i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hX1, hX1]; have := hAB i; omega) (hqX_hi i 1 _) (hqX_lo i 1 _)
+    hpos_lt i _ _ _ _ (by rw [hX1, hX1]; have := hAB i; wr_omega) (hqX_hi i 1 _) (hqX_lo i 1 _)
   have hc45 : ∀ i, qX i 1 (kB i) < qY i 0 (kB i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hX1, hY0]; have := (kB i).2; omega) (hqX_hi i 1 _) (hqY_lo i 0 _)
+    hpos_lt i _ _ _ _ (by rw [hX1, hY0]; have := (kB i).2; wr_omega) (hqX_hi i 1 _) (hqY_lo i 0 _)
   have hc56 : ∀ i, qY i 0 (kB i) < qY i 0 (kA i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hY0, hY0]; have := (kB i).2; have := hAB i; omega) (hqY_hi i 0 _)
+    hpos_lt i _ _ _ _ (by rw [hY0, hY0]; have := (kB i).2; have := hAB i; wr_omega) (hqY_hi i 0 _)
       (hqY_lo i 0 _)
   have hc67 : ∀ i, qY i 0 (kA i) < qY i 1 (kB i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hY0, hY1]; have := (kB i).2; omega) (hqY_hi i 0 _) (hqY_lo i 1 _)
+    hpos_lt i _ _ _ _ (by rw [hY0, hY1]; have := (kB i).2; wr_omega) (hqY_hi i 0 _) (hqY_lo i 1 _)
   have hc78 : ∀ i, qY i 1 (kB i) < qY i 1 (kA i) := fun i =>
-    hpos_lt i _ _ _ _ (by rw [hY1, hY1]; have := (kB i).2; have := hAB i; omega) (hqY_hi i 1 _)
+    hpos_lt i _ _ _ _ (by rw [hY1, hY1]; have := (kB i).2; have := hAB i; wr_omega) (hqY_hi i 1 _)
       (hqY_lo i 1 _)
   have hc8L : ∀ i, qY i 1 (kA i) < (Cori i).verts.length := fun i => hqY_ltL i 1 _
   -- The four arcs.
@@ -277,15 +277,15 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       ((rot i + qX i 0 (kA i)) % (Cori i).verts.length)
   have h1_props := fun i => rotArcFwd_props (hCori_cyc i) (rot i) (hc23 i)
     (by have := hc34 i; have := hc45 i; have := hc56 i; have := hc67 i; have := hc78 i;
-        have := hc8L i; omega)
+        have := hc8L i; wr_omega)
   have h2_props := fun i => rotArcFwd_props (hCori_cyc i) (rot i) (hc45 i)
-    (by have := hc56 i; have := hc67 i; have := hc78 i; have := hc8L i; omega)
+    (by have := hc56 i; have := hc67 i; have := hc78 i; have := hc8L i; wr_omega)
   have h3_props := fun i => rotArcFwd_props (hCori_cyc i) (rot i) (hc67 i)
-    (by have := hc78 i; have := hc8L i; omega)
+    (by have := hc78 i; have := hc8L i; wr_omega)
   have h4_props := fun i => rotArcWrap_props (hCori_cyc i) (rot i)
     (show qX i 0 (kA i) < qY i 1 (kA i) by
       have := hc12 i; have := hc23 i; have := hc34 i; have := hc45 i; have := hc56 i
-      have := hc67 i; have := hc78 i; omega) (hc8L i)
+      have := hc67 i; have := hc78 i; wr_omega) (hc8L i)
   have hrot_inj : ∀ i (q q' : ℕ) (hq : q < ((Cori i).verts.rotate (rot i)).length)
       (hq' : q' < ((Cori i).verts.rotate (rot i)).length),
       ((Cori i).verts.rotate (rot i))[q]'hq = ((Cori i).verts.rotate (rot i))[q']'hq' →
@@ -304,7 +304,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     intro i m
     have := hc12 i; have := hc23 i; have := hc34 i; have := hc45 i; have := hc56 i
     have := hc67 i; have := hc78 i; have := hc8L i
-    fin_cases m <;> simp [qend] <;> omega
+    fin_cases m <;> simp [qend] <;> wr_omega
   have harc_pos : ∀ i (m : Fin 4) v, v ∈ (arcs i m).verts ↔
       ∃ (q : ℕ) (hq : q < (Cori i).verts.length), crng i m q ∧
         ((Cori i).verts.rotate (rot i))[q]'(by rw [List.length_rotate]; exact hq) = v := by
@@ -342,7 +342,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     intro i m m' q hm hm'
     have := hc12 i; have := hc23 i; have := hc34 i; have := hc45 i; have := hc56 i
     have := hc67 i; have := hc78 i
-    fin_cases m <;> fin_cases m' <;> simp [crng] at hm hm' ⊢ <;> omega
+    fin_cases m <;> fin_cases m' <;> simp [crng] at hm hm' ⊢ <;> wr_omega
   have harc_vdisj : ∀ i (m m' : Fin 4), m ≠ m' →
       Disjoint {v | v ∈ (arcs i m).verts} {v | v ∈ (arcs i m').verts} := by
     intro i m m' hmm
@@ -401,7 +401,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
         (rc.emb.pushPath (railSub φ k))).verts ≠ [] := fun h => by
       have := congrArg List.length h
       simp only [Path.append, List.length_append, List.length_nil] at this
-      exact hPa0 (List.eq_nil_of_length_eq_zero (by omega))
+      exact hPa0 (List.eq_nil_of_length_eq_zero (by wr_omega))
     change v ∈ ((((radX φ k).subpath 0 (bx φ k)).append (rc.emb.pushPath (railSub φ k))).append
       ((radY φ k).subpath 0 (by_ φ k)).reverse).verts
     rw [Path.mem_append_verts_iff hPaPm_ne hPb0 hPm_l, Path.mem_append_verts_iff hPa0 hPm0 hPa_l]
@@ -501,12 +501,12 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     intro i a b q ha hb
     have := hc12 i; have := hc23 i; have := hc34 i; have := hc45 i; have := hc56 i
     have := hc67 i; have := hc78 i
-    fin_cases a <;> fin_cases b <;> simp [rng] at ha hb ⊢ <;> omega
+    fin_cases a <;> fin_cases b <;> simp [rng] at ha hb ⊢ <;> wr_omega
   have hrail_inj : ∀ i (a b : Fin 8) r, rail i a = some r → rail i b = some r → a = b := by
     intro i a b r ha hb
     have := hAB i
     fin_cases a <;> fin_cases b <;> simp [rail] at ha hb ⊢ <;>
-      (subst ha; simp [Prod.ext_iff, Fin.ext_iff] at hb; all_goals omega)
+      (subst ha; simp [Prod.ext_iff, Fin.ext_iff] at hb; all_goals wr_omega)
   have harcOf_inj : ∀ (a b : Fin 8) m, arcOf a = some m → arcOf b = some m → a = b := by
     intro a b m ha hb
     fin_cases a <;> fin_cases b <;> simp [arcOf] at ha hb ⊢ <;> (subst ha; simp at hb)
@@ -575,7 +575,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       (∀ v, v ∈ (D i).verts ↔ ∃ P ∈ segs i, v ∈ P.verts) ∧
       (∀ e, e ∈ (D i).edges ↔ ∃ P ∈ segs i, e ∈ P.edges) := fun i => by
     have hrp := fun φ k => Path.reverse_isPathIn (hPmid_path i φ k)
-    exact gluePathsToCycle_isCycleIn (segs := segs i) (by rw [hsegs_len]; omega)
+    exact gluePathsToCycle_isCycleIn (segs := segs i) (by rw [hsegs_len]; wr_omega)
       (fun idx => by
         fin_cases idx
         · exact hPmid_path i _ _
@@ -755,7 +755,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     have := hrot_inj i _ _ _ _ (hqv.trans hq'eq.symm)
     have := hhi_lt i t1 t h1
     have := hhi_lt i t t2 h2
-    exact hno m q hqm (by omega) (by omega)
+    exact hno m q hqm (by wr_omega) (by wr_omega)
   have hrail_arc_miss : ∀ i (k : Fin (8 * n)), (kA i).1 < k.1 → k.1 < (kB i).1 → ∀ m (φ : Fin 2),
       Disjoint {v | v ∈ (arcs i m).verts} {v | v ∈ (radX φ k).verts} ∧
       Disjoint {v | v ∈ (arcs i m).verts} {v | v ∈ (radY φ k).verts} := by
@@ -768,23 +768,23 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
         (q1 = qY i 1 (kB i) ∧ q2 = qY i 1 (kA i)) →
         ∀ m q, crng i m q → q1 < q → q < q2 → False := by
       rintro q1 q2 (⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩) m q hm h1 h2 <;>
-        fin_cases m <;> simp [crng] at hm <;> omega
+        fin_cases m <;> simp [crng] at hm <;> wr_omega
     refine Fin.forall_fin_two.mpr ⟨⟨?_, ?_⟩, ⟨?_, ?_⟩⟩
     · rw [← hR_X 0 k]
       exact hmiss_gen i _ (idxX 0 (kA i)) (idxX 0 (kB i)) _ _
-        (Fin.lt_def.mpr (by rw [hX0, hX0]; omega)) (Fin.lt_def.mpr (by rw [hX0, hX0]; omega))
+        (Fin.lt_def.mpr (by rw [hX0, hX0]; wr_omega)) (Fin.lt_def.mpr (by rw [hX0, hX0]; wr_omega))
         (hqX_hi i 0 _) (hqX_lo i 0 _) (hno _ _ (Or.inl ⟨rfl, rfl⟩)) m
     · rw [← hR_Y 0 k]
       exact hmiss_gen i _ (idxY 0 (kB i)) (idxY 0 (kA i)) _ _
-        (Fin.lt_def.mpr (by rw [hY0, hY0]; omega)) (Fin.lt_def.mpr (by rw [hY0, hY0]; omega))
+        (Fin.lt_def.mpr (by rw [hY0, hY0]; wr_omega)) (Fin.lt_def.mpr (by rw [hY0, hY0]; wr_omega))
         (hqY_hi i 0 _) (hqY_lo i 0 _) (hno _ _ (Or.inr (Or.inr (Or.inl ⟨rfl, rfl⟩)))) m
     · rw [← hR_X 1 k]
       exact hmiss_gen i _ (idxX 1 (kA i)) (idxX 1 (kB i)) _ _
-        (Fin.lt_def.mpr (by rw [hX1, hX1]; omega)) (Fin.lt_def.mpr (by rw [hX1, hX1]; omega))
+        (Fin.lt_def.mpr (by rw [hX1, hX1]; wr_omega)) (Fin.lt_def.mpr (by rw [hX1, hX1]; wr_omega))
         (hqX_hi i 1 _) (hqX_lo i 1 _) (hno _ _ (Or.inr (Or.inl ⟨rfl, rfl⟩))) m
     · rw [← hR_Y 1 k]
       exact hmiss_gen i _ (idxY 1 (kB i)) (idxY 1 (kA i)) _ _
-        (Fin.lt_def.mpr (by rw [hY1, hY1]; omega)) (Fin.lt_def.mpr (by rw [hY1, hY1]; omega))
+        (Fin.lt_def.mpr (by rw [hY1, hY1]; wr_omega)) (Fin.lt_def.mpr (by rw [hY1, hY1]; wr_omega))
         (hqY_hi i 1 _) (hqY_lo i 1 _) (hno _ _ (Or.inr (Or.inr (Or.inr ⟨rfl, rfl⟩)))) m
   -- The paths strictly between the two paths of a level miss its cycle.
   have hfull_miss_D : ∀ (i : Fin (3 * n + 3)) φ (k : Fin (8 * n)), (kA i).1 < k.1 →
@@ -794,7 +794,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
     rcases hD_cases i v hvD with ⟨ψ, k', hk', hm⟩ | ⟨m, ha⟩
     · refine Set.disjoint_left.mp (hfull_disj φ ψ k k' (Or.inr fun h => ?_)) hvf
         (hPmid_sub_full i ψ k' v hm)
-      rcases hk' with h' | h' <;> (have := congrArg Fin.val (h.trans h'); omega)
+      rcases hk' with h' | h' <;> (have := congrArg Fin.val (h.trans h'); wr_omega)
     · rcases hfull_C_iff i φ k v hvf (harc_inC i m v ha) with hX | hY
       · exact Set.disjoint_left.mp (hrail_arc_miss i k hlo hhi m φ).1 ha hX
       · exact Set.disjoint_left.mp (hrail_arc_miss i k hlo hhi m φ).2 ha hY
@@ -839,10 +839,10 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       rcases hD_cases b v hvb with ⟨φ, k, hk, hm⟩ | ⟨m, ha⟩
       · have hk' : (kA a).1 < k.1 ∧ k.1 < (kB a).1 := by
           rcases hk with rfl | rfl <;> dsimp only [kA, kB, letterRailA, letterRailB] <;>
-            exact ⟨by omega, by omega⟩
+            exact ⟨by wr_omega, by wr_omega⟩
         exact Set.disjoint_left.mp (hfull_miss_D a φ k hk'.1 hk'.2)
           (hPmid_sub_full b φ k v hm) hva
-      · exact Set.disjoint_left.mp (hD_out_r a (ringAt b) (by dsimp only [ringAt]; omega)).1 hva
+      · exact Set.disjoint_left.mp (hD_out_r a (ringAt b) (by dsimp only [ringAt]; wr_omega)).1 hva
           (harc_inC b m v ha)
     intro i j hij
     rcases lt_or_gt_of_ne (fun h : i.1 = j.1 => hij (Fin.ext h)) with h | h
@@ -874,23 +874,23 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       Disjoint {v | v ∈ (fullRail φ k).verts} {v | v ∈ ((radG j).subpath 0 (fg j)).verts} := by
     intro φ k j
     have hφ := φ.2; have hk2 := k.2; have hj2 := j.2
-    have h1 : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by omega)
-    have h2 : (2 + φ.1) * (8 * n) ≤ 3 * (8 * n) := Nat.mul_le_mul_right _ (by omega)
+    have h1 : φ.1 * (8 * n) ≤ 1 * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
+    have h2 : (2 + φ.1) * (8 * n) ≤ 3 * (8 * n) := Nat.mul_le_mul_right _ (by wr_omega)
     refine hgap_miss_full φ k (radG j) (fg j) (hfg j) (hG_out j) ?_ ?_
     · have := hR_disj (idxG j) (idxX φ k) (fun h => by
-        have := congrArg Fin.val h; rw [hidxX] at this; dsimp only [idxG] at this; omega)
+        have := congrArg Fin.val h; rw [hidxX] at this; dsimp only [idxG] at this; wr_omega)
       rwa [hR_G, hR_X] at this
     · have := hR_disj (idxG j) (idxY φ k) (fun h => by
-        have := congrArg Fin.val h; rw [hidxY] at this; dsimp only [idxG] at this; omega)
+        have := congrArg Fin.val h; rw [hidxY] at this; dsimp only [idxG] at this; wr_omega)
       rwa [hR_G, hR_Y] at this
   -- The contacts of the gap radial paths come after the last contact of the level, so they lie on
   -- `arc4`.
   have hc18 : ∀ i, qX i 0 (kA i) < qY i 1 (kA i) := fun i => by
     have := hc12 i; have := hc23 i; have := hc34 i; have := hc45 i; have := hc56 i
-    have := hc67 i; have := hc78 i; omega
+    have := hc67 i; have := hc78 i; wr_omega
   have hGidx : ∀ i (j : Fin gG), qY i 1 (kA i) < lo i (idxG j) := fun i j =>
     lt_of_le_of_lt (hqY_hi i 1 (kA i)) (hhi_lt i (idxY 1 (kA i)) (idxG j)
-      (Fin.lt_def.mpr (by rw [hY1]; have := (kA i).2; show _ < 4 * (8 * n) + j.1; omega)))
+      (Fin.lt_def.mpr (by rw [hY1]; have := (kA i).2; show _ < 4 * (8 * n) + j.1; wr_omega)))
   have hG_V : ∀ i (j : Fin gG) v, (v ∈ ((radG j).subpath 0 (fg j)).verts ∧ v ∈ (D i).verts) ↔
       (v ∈ (radG j).verts ∧ v ∈ (C (ringAt i)).verts) := fun i j v => by
     constructor
@@ -905,7 +905,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       have := hGidx i j
       refine ⟨hvP, ((hD_props i).2.1 v).mpr ⟨arcs i 3, harc_seg i 3, ?_⟩⟩
       exact (harc_pos i 3 v).mpr ⟨q, by rwa [List.length_rotate] at hq_lt,
-        show qY i 1 (kA i) ≤ q ∨ q ≤ qX i 0 (kA i) from Or.inl (by omega), hq_eq⟩
+        show qY i 1 (kA i) ≤ q ∨ q ≤ qX i 0 (kA i) from Or.inl (by wr_omega), hq_eq⟩
   have hDe_or : ∀ i (j : Fin gG), ∀ e ∈ (D i).edges, e ∈ (Cori i).edges ∨
       ∀ q : Fin ((radG j).subpath 0 (fg j)).edges.length,
         ((radG j).subpath 0 (fg j)).edges[q] ≠ e := fun i j e heD => by
@@ -924,15 +924,15 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       List.mem_reverse] at he
     rcases he with (h1 | h2) | h3
     · obtain ⟨q, _, hq2, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff (le_of_lt (ha1_lt i φ k))
-        (by have := (hRadX_orth φ k).1.1.2.2.1; have := hbx φ k; omega) e).mp h1
+        (by have := (hRadX_orth φ k).1.1.2.2.1; have := hbx φ k; wr_omega) e).mp h1
       exact hbx_E φ k hk1 hk2 _ ((Path.mem_subpath_edges_iff (Nat.zero_le _)
-        (by have := (hRadX_orth φ k).1.1.2.2.1; have := hbx φ k; omega) _).mpr
+        (by have := (hRadX_orth φ k).1.1.2.2.1; have := hbx φ k; wr_omega) _).mpr
         ⟨q, Nat.zero_le _, hq2, hqlt, rfl⟩)
     · exact Or.inr (hrailSub_Erect φ k hk1 hk2 e h2)
     · obtain ⟨q, _, hq2, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff (le_of_lt (hb1_lt i φ k))
-        (by have := (hRadY_orth φ k).1.1.2.2.1; have := hby φ k; omega) e).mp h3
+        (by have := (hRadY_orth φ k).1.1.2.2.1; have := hby φ k; wr_omega) e).mp h3
       exact hby_E φ k hk1 hk2 _ ((Path.mem_subpath_edges_iff (Nat.zero_le _)
-        (by have := (hRadY_orth φ k).1.1.2.2.1; have := hby φ k; omega) _).mpr
+        (by have := (hRadY_orth φ k).1.1.2.2.1; have := hby φ k; wr_omega) _).mpr
         ⟨q, Nat.zero_le _, hq2, hqlt, rfl⟩)
   have harc_all : ∀ i (m : Fin 4),
       (arcs i m).IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} ∧
@@ -983,7 +983,7 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
       · have hr : 2 ≤ k.1 ∧ k.1 ≤ 8 * n - 3 := by
           have := i.2
           rcases hk with rfl | rfl <;> dsimp only [kA, kB, letterRailA, letterRailB] <;>
-            exact ⟨by omega, by omega⟩
+            exact ⟨by wr_omega, by wr_omega⟩
         exact (hmid_E i φ k hr.1 hr.2 e hm).imp_right fun h => ⟨φ, h⟩
       · exact Or.inl (hCr_edges_Og i e (harc_eC i m e ha))
     hD_disj := hD_disj
@@ -1004,15 +1004,15 @@ theorem letterHandleCycles_exists {S : Society} {R : Rendition} (T : TracedMap S
         (hcontact_iff i (idxG j) v).mp ⟨hR_G j ▸ hvR, hvC⟩
       have hqu_ltL : qu < (Cori i).verts.length := by rwa [List.length_rotate] at hqu_lt
       have := hGidx i j
-      refine ⟨qu - qY i 1 (kA i), by rw [hsteps_ar]; omega, ?_⟩
+      refine ⟨qu - qY i 1 (kA i), by rw [hsteps_ar]; wr_omega, ?_⟩
       rw [← hqu_eq, List.getElem_rotate, Nat.add_comm qu (rot i)]
       congr 1
-      rw [hmod_ar (qu - qY i 1 (kA i)) (by omega),
-        show qY i 1 (kA i) + (qu - qY i 1 (kA i)) = qu by omega, Nat.mod_eq_of_lt hqu_ltL]⟩
+      rw [hmod_ar (qu - qY i 1 (kA i)) (by wr_omega),
+        show qY i 1 (kA i) + (qu - qY i 1 (kA i)) = qu by wr_omega, Nat.mod_eq_of_lt hqu_ltL]⟩
     hG_order := fun i w hw =>
       gap_sublist_arcWrap_m (hCori_cyc i) (rot i) (hc18 i) (hc8L i) R_all
         (lo i) (hi i) (hhi_lt i) (hcontact_iff i) idxG (fun _ _ h => Fin.mk_lt_mk.mpr (by
-          have := Fin.lt_def.mp h; omega))
+          have := Fin.lt_def.mp h; wr_omega))
         (hGidx i) w (fun j => by rw [hR_G]; exact (hG_V i j (w j)).mp (hw j))
     hgap_miss := hgapM }⟩
 

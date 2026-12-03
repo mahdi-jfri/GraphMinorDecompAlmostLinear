@@ -569,7 +569,7 @@ public theorem lpRunRefBandRefAnn_meets {w : ℕ} {p : Program} {fn refineMapP :
   have hsp : bandRefineMapSpace x = 4 * x.M.F + 66 * x.cells.length + x.G.n + x.G.m + 11 := rfl
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) h36, step_getElem_eq (by omega) h37,
+  simp only [step_getElem_eq (by wr_omega) h36, step_getElem_eq (by wr_omega) h37,
     step_getElem_getD]
   sep_step from x with hu hpoDesc hpoFits
   sep_step
@@ -585,7 +585,7 @@ public theorem lpRunRefBandRefRect_meets {w : ℕ} {p : Program} {fn refineMapP 
   have hsp : bandRefineMapSpace x = 4 * x.M.F + 66 * x.cells.length + x.G.n + x.G.m + 11 := rfl
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) h24, step_getElem_eq (by omega) h26,
+  simp only [step_getElem_eq (by wr_omega) h24, step_getElem_eq (by wr_omega) h26,
     step_getElem_getD]
   sep_step from x with hu hpoDesc hpoFits
   sep_step
@@ -603,11 +603,11 @@ public theorem lpRunRefBandCallSkel_meets {w : ℕ} {p : Program} {fn skelP : �
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) hc34, step_getElem_eq (by omega) hc35,
-    step_getElem_eq (by omega) hr30, step_getElem_eq (by omega) hr31,
-    step_getElem_eq (by omega) hr32, step_getElem_eq (by omega) hr33,
-    step_getElem_eq (by omega) hr34, step_getElem_eq (by omega) hr35,
-    step_getElem_eq (by omega) hr36, step_getElem_eq (by omega) hr37,
+  simp only [step_getElem_eq (by wr_omega) hc34, step_getElem_eq (by wr_omega) hc35,
+    step_getElem_eq (by wr_omega) hr30, step_getElem_eq (by wr_omega) hr31,
+    step_getElem_eq (by wr_omega) hr32, step_getElem_eq (by wr_omega) hr33,
+    step_getElem_eq (by wr_omega) hr34, step_getElem_eq (by wr_omega) hr35,
+    step_getElem_eq (by wr_omega) hr36, step_getElem_eq (by wr_omega) hr37,
     step_getElem_getD]
   sep_step from x
   sep_run
@@ -625,16 +625,16 @@ public theorem lpRunRefBandCallPaste_meets {w : ℕ} {p : Program} {fn pasteP : 
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step
-  have hr34 : rectD[34]'(by omega) = rectD.getD 34 0 := (List.getD_eq_getElem rectD 0 (by omega)).symm
-  have hr35 : rectD[35]'(by omega) = rectD.getD 35 0 := (List.getD_eq_getElem rectD 0 (by omega)).symm
-  have hr36 : rectD[36]'(by omega) = rectD.getD 36 0 := (List.getD_eq_getElem rectD 0 (by omega)).symm
-  have hr37 : rectD[37]'(by omega) = rectD.getD 37 0 := (List.getD_eq_getElem rectD 0 (by omega)).symm
+  have hr34 : rectD[34]'(by wr_omega) = rectD.getD 34 0 := (List.getD_eq_getElem rectD 0 (by wr_omega)).symm
+  have hr35 : rectD[35]'(by wr_omega) = rectD.getD 35 0 := (List.getD_eq_getElem rectD 0 (by wr_omega)).symm
+  have hr36 : rectD[36]'(by wr_omega) = rectD.getD 36 0 := (List.getD_eq_getElem rectD 0 (by wr_omega)).symm
+  have hr37 : rectD[37]'(by wr_omega) = rectD.getD 37 0 := (List.getD_eq_getElem rectD 0 (by wr_omega)).symm
   sep_step
   simp only [hr34, hr35, hr36, hr37, hlenR] at hlenR_1; subst lenR
-  simp only [step_getElem_eq (by omega) ha0, step_getElem_eq (by omega) hrr0,
-    step_getElem_eq (by omega) hs3, step_getElem_eq (by omega) hs7,
-    step_getElem_eq (by omega) hc33, step_getElem_eq (by omega) hc35,
-    step_getElem_eq (by omega) hr25, step_getElem_getD]
+  simp only [step_getElem_eq (by wr_omega) ha0, step_getElem_eq (by wr_omega) hrr0,
+    step_getElem_eq (by wr_omega) hs3, step_getElem_eq (by wr_omega) hs7,
+    step_getElem_eq (by wr_omega) hc33, step_getElem_eq (by wr_omega) hc35,
+    step_getElem_eq (by wr_omega) hr25, step_getElem_getD]
   sep_step from x with hret hRT0w hRT1w hRT2w hRLbw hMAw hMRw
   sep_run
 
@@ -652,16 +652,16 @@ public theorem lpRunRefBandFinishCsr_meets {w : ℕ} {p : Program} {fn concatCsr
   dsimp only [lpRunRefBandFinishCsrCost] at *
   sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) hc37, step_getElem_eq (by omega) hr26,
-    step_getElem_eq (by omega) hc46, step_getElem_eq (by omega) hr27,
+  simp only [step_getElem_eq (by wr_omega) hc37, step_getElem_eq (by wr_omega) hr26,
+    step_getElem_eq (by wr_omega) hc46, step_getElem_eq (by wr_omega) hr27,
     step_getElem_getD] at *
   sep_step from (ops, rps)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) hc47, step_getElem_eq (by omega) hr28,
+  simp only [step_getElem_eq (by wr_omega) hc47, step_getElem_eq (by wr_omega) hr28,
     step_getElem_getD] at *
   sep_step from (ovs, rvs)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) hc48, step_getElem_eq (by omega) hr29,
+  simp only [step_getElem_eq (by wr_omega) hc48, step_getElem_eq (by wr_omega) hr29,
     step_getElem_getD] at *
   sep_step from (oes, res)
   sep_run
@@ -681,7 +681,7 @@ public theorem lpRunRefBandFinishMeta_meets {w : ℕ} {p : Program} {fn surfMeta
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
-  simp only [step_getElem_eq (by omega) hc37, step_getElem_eq (by omega) hr26,
+  simp only [step_getElem_eq (by wr_omega) hc37, step_getElem_eq (by wr_omega) hr26,
     step_getElem_getD]
   sep_step from x
   sep_run

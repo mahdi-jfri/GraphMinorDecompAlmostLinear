@@ -40,11 +40,11 @@ lemma encodeBoolMat_length (N : ℕ) (R : ℕ → ℕ → Bool) :
   simp [encodeBoolMat]
 
 lemma encodeBoolMat_getElem {N i j : ℕ} (hi : i < N) (hj : j < N) (R : ℕ → ℕ → Bool) :
-    (encodeBoolMat N R)[i * N + j]'(by rw [encodeBoolMat_length]; nlinarith) =
+    (encodeBoolMat N R)[i * N + j]'(by rw [encodeBoolMat_length]; wr_nlinarith) =
       if R i j then 1 else 0 := by
   simp only [encodeBoolMat, List.getElem_map, List.getElem_range]
   have hdiv : (i * N + j) / N = i := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hj, Nat.add_zero]
+    rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hj, Nat.add_zero]
   have hmod : (i * N + j) % N = j := by
     rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hj]
   rw [hdiv, hmod]
@@ -57,7 +57,7 @@ lemma encodeBoolMat_set {N i j : ℕ} (hi : i < N) (hj : j < N) (R : ℕ → ℕ
   · intro idx h1 h2
     have hidx : idx < N * N := by simpa [encodeBoolMat_length] using h2
     have hq : idx / N < N := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hidx)
-    have hr : idx % N < N := Nat.mod_lt _ (by omega)
+    have hr : idx % N < N := Nat.mod_lt _ (by wr_omega)
     by_cases heq : idx = i * N + j
     · subst heq
       rw [List.getElem_set_self h1, encodeBoolMat_getElem hi hj]
@@ -79,7 +79,7 @@ lemma encodeBoolMat_false (N : ℕ) :
 
 private lemma mul_add_lt_mul {a b N : ℕ} (ha : a < N) (hb : b < N) : a * N + b < N * N := by
   have : a * N + N ≤ N * N := by rw [← Nat.succ_mul]; exact Nat.mul_le_mul_right N ha
-  omega
+  wr_omega
 
 lemma encodeBoolMat_congr {N : ℕ} {R1 R2 : ℕ → ℕ → Bool}
     (h : ∀ i < N, ∀ j < N, R1 i j = R2 i j) :
@@ -127,10 +127,10 @@ lemma encodeClAdj_eq_encodeBoolMat {M : ℕ} {H : FinGraph} (hcard : H.verts.car
         rw [hdiv, hmod]
         rcases not_and_or.mp hlt with hge | hge
         · have hnone : (H.verts.sort (· ≤ ·))[idx / M]? = none :=
-            List.getElem?_eq_none (by rw [Finset.length_sort]; omega)
+            List.getElem?_eq_none (by rw [Finset.length_sort]; wr_omega)
           rw [hnone]
         · have hnone : (H.verts.sort (· ≤ ·))[idx % M]? = none :=
-            List.getElem?_eq_none (by rw [Finset.length_sort]; omega)
+            List.getElem?_eq_none (by rw [Finset.length_sort]; wr_omega)
           rw [hnone]
           cases (H.verts.sort (· ≤ ·))[idx / M]? <;> rfl
       rw [hzero]
@@ -221,9 +221,9 @@ lemma fwRelaxRowPartial_skip {R : ℕ → ℕ → Bool} {w i j : ℕ}
     by_cases hy : y = j
     · subst hy; simp [h]
     · by_cases hlt : y < j
-      · have hlt' : y < j + 1 := by omega
+      · have hlt' : y < j + 1 := by wr_omega
         simp only [true_and, hlt, hlt', ↓reduceIte]
-      · have hnot' : ¬ y < j + 1 := by omega
+      · have hnot' : ¬ y < j + 1 := by wr_omega
         simp only [true_and, hlt, hnot', ↓reduceIte]
   · simp only [hx, false_and, ↓reduceIte]
 
@@ -240,11 +240,11 @@ section ClTorsoProcs
 private lemma idxOf_eq_length_iff_not_mem_ct {xs : List ℕ} {x : ℕ} :
     xs.idxOf x = xs.length ↔ x ∉ xs := by
   constructor
-  · intro heq hmem; have := List.idxOf_lt_length_iff.mpr hmem; omega
+  · intro heq hmem; have := List.idxOf_lt_length_iff.mpr hmem; wr_omega
   · intro hnot
     have hle := List.idxOf_le_length (l := xs) (a := x)
     have hnotlt : ¬ xs.idxOf x < xs.length := fun h => hnot (List.idxOf_lt_length_iff.mp h)
-    omega
+    wr_omega
 
 /-! ### 1. `clAddGraphRow`, `clAddGraphAdj`, `clFillCombAdj` -/
 
@@ -298,13 +298,13 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
       (H.verts.card + 1) * (Tidx vList.length + 75) + 60) := by
   sep_enter ⟨H, M, vList, R0, a⟩ with hcard hsub ha hws
   sep_words
-  have hM_pos : 0 < M := by omega
+  have hM_pos : 0 < M := by wr_omega
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hN_le_N2 : vList.length ≤ vList.length * vList.length := Nat.le_mul_self _
   have hlen_v : (H.verts.sort (· ≤ ·)).length = H.verts.card := Finset.length_sort _
-  have ha_v : a < (H.verts.sort (· ≤ ·)).length := by omega
+  have ha_v : a < (H.verts.sort (· ≤ ·)).length := by wr_omega
   have hpv_end : pv + H.verts.card ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); rwa [hlen_v] at this
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); rwa [hlen_v] at this
   have hadj_end : padj + M * M ≤ 2 ^ ws := by
     have := hwords_2 (List.ne_nil_of_length_pos (by rw [encodeClAdj_length]; exact Nat.mul_pos hM_pos hM_pos))
     rwa [encodeClAdj_length] at this
@@ -312,16 +312,16 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
     List.mem_toFinset.mp (hsub ((Finset.mem_sort _).mp (List.getElem_mem ha_v)))
   have hia_lt : vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v) < vList.length :=
     List.idxOf_lt_length_iff.mpr hmem_ua
-  have hN_pos : 0 < vList.length := by omega
+  have hN_pos : 0 < vList.length := by wr_omega
   have hpR_end : pR + vList.length * vList.length ≤ 2 ^ ws := by
     have := hwords_4 (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact Nat.mul_pos hN_pos hN_pos))
     rwa [encodeBoolMat_length] at this
-  have hN_ws : vList.length + 2 < 2 ^ ws := by omega
-  have haM_lt : a * M < M * M := Nat.mul_lt_mul_of_pos_right (by omega) hM_pos
+  have hN_ws : vList.length + 2 < 2 ^ ws := by wr_omega
+  have haM_lt : a * M < M * M := Nat.mul_lt_mul_of_pos_right (by wr_omega) hM_pos
   have hiaN_lt : vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v) * vList.length < vList.length * vList.length :=
     Nat.mul_lt_mul_of_pos_right hia_lt hN_pos
-  have hrowAdj_ws : padj + a * M < 2 ^ ws := by omega
-  have hrowR_ws : pR + vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v) * vList.length < 2 ^ ws := by omega
+  have hrowAdj_ws : padj + a * M < 2 ^ ws := by wr_omega
+  have hrowR_ws : pR + vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v) * vList.length < 2 ^ ws := by wr_omega
   sep_step -- ua := mem[pv + a]
   subst ua
   sep_step from (vList, (H.verts.sort (· ≤ ·))[a]'ha_v) -- ia := idxOfP(pV, N, ua)
@@ -330,7 +330,7 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
   sep_step -- rowR := pR + ia * N
   sep_step -- b := 0
   generalize hsc_def : Tidx vList.length + 75 = stepC
-  set ia0 := vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v)
+  wr_set ia0 := vList.idxOf ((H.verts.sort (· ≤ ·))[a]'ha_v)
   have hua_getD : (H.verts.sort (· ≤ ·))[a]'ha_v = (H.verts.sort (· ≤ ·)).getD a 0 :=
     (List.getD_eq_getElem _ 0 ha_v).symm
   sep_while (fun st : ℕ × (ℕ → ℕ → Bool) × ℕ × ℕ × ℕ =>
@@ -346,12 +346,12 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
     with ⟨b, R, e0, ub0, ib0⟩
   · rw [ClAddGraphRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hR_eq⟩
-    have hb_lt : b < H.verts.card := by omega
-    have hb_v : b < (H.verts.sort (· ≤ ·)).length := by omega
-    have hb1_ws : b + 1 < 2 ^ ws := by omega
-    have hidx_adj : a * M + b < M * M := mul_add_lt_mul (by omega) (by omega)
+    have hb_lt : b < H.verts.card := by wr_omega
+    have hb_v : b < (H.verts.sort (· ≤ ·)).length := by wr_omega
+    have hb1_ws : b + 1 < 2 ^ ws := by wr_omega
+    have hidx_adj : a * M + b < M * M := mul_add_lt_mul (by wr_omega) (by wr_omega)
     have hidx_adj_len : a * M + b < (encodeClAdj M H).length := by rw [encodeClAdj_length]; exact hidx_adj
-    have hrowAdj_b : padj + a * M + b < 2 ^ ws := by omega
+    have hrowAdj_b : padj + a * M + b < 2 ^ ws := by wr_omega
     have he_val : (encodeClAdj M H)[a * M + b]'hidx_adj_len =
         if H.toSimpleGraph.Adj ((H.verts.sort (· ≤ ·)).getD a 0) ((H.verts.sort (· ≤ ·)).getD b 0)
         then 1 else 0 := by
@@ -364,19 +364,19 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
     sep_step -- if e == 1
     · have hadj_ab : H.toSimpleGraph.Adj ((H.verts.sort (· ≤ ·)).getD a 0) ((H.verts.sort (· ≤ ·)).getD b 0) := by
         rw [he_val] at hcond_1
-        by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_1; omega
+        by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_1; wr_omega
       have hmem_ub : (H.verts.sort (· ≤ ·))[b]'hb_v ∈ vList :=
         List.mem_toFinset.mp (hsub ((Finset.mem_sort _).mp (List.getElem_mem hb_v)))
       have hib_lt : vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) < vList.length :=
         List.idxOf_lt_length_iff.mpr hmem_ub
       have hub_getD : (H.verts.sort (· ≤ ·))[b]'hb_v = (H.verts.sort (· ≤ ·)).getD b 0 :=
         (List.getD_eq_getElem _ 0 hb_v).symm
-      have hpv_b : pv + b < 2 ^ ws := by omega
+      have hpv_b : pv + b < 2 ^ ws := by wr_omega
       have hidxR_lt : ia0 * vList.length + vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) < vList.length * vList.length :=
         mul_add_lt_mul hia_lt hib_lt
       have hidxR_len : ia0 * vList.length + vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) <
           (encodeBoolMat vList.length R).length := by rw [encodeBoolMat_length]; exact hidxR_lt
-      have hrowR_ib : pR + ia0 * vList.length + vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) < 2 ^ ws := by omega
+      have hrowR_ib : pR + ia0 * vList.length + vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) < 2 ^ ws := by wr_omega
       sep_step -- seq_assoc
       sep_step -- ub := mem[pv + b]
       try subst ub
@@ -393,7 +393,7 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
         Assn.list pR (encodeBoolMat vList.length R') from congrArg _ hset_R)
       have hinv' : ClAddGraphRowInv H vList R0 a (b + 1) R' := by
         rw [ClAddGraphRowInv_def]
-        refine ⟨by omega, fun i hi j hj => ?_⟩
+        refine ⟨by wr_omega, fun i hi j hj => ?_⟩
         dsimp only [R']
         by_cases hpair : i = ia0 ∧ j = vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v)
         · rcases hpair with ⟨rfl, rfl⟩
@@ -402,13 +402,13 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
           have hex : ∃ c < b + 1, ia0 = vList.idxOf ((H.verts.sort (· ≤ ·)).getD a 0) ∧
               vList.idxOf ((H.verts.sort (· ≤ ·))[b]'hb_v) = vList.idxOf ((H.verts.sort (· ≤ ·)).getD c 0) ∧
               H.toSimpleGraph.Adj ((H.verts.sort (· ≤ ·)).getD a 0) ((H.verts.sort (· ≤ ·)).getD c 0) :=
-            ⟨b, by omega, by rw [← hua_getD], by rw [← hub_getD], hadj_ab⟩
+            ⟨b, by wr_omega, by rw [← hua_getD], by rw [← hub_getD], hadj_ab⟩
           rw [decide_eq_true hex, Bool.or_true]
         · simp only [hpair, ↓reduceIte, hR_eq i hi j hj]
           unfold addGraphRowRel
           congr 1; rw [decide_eq_decide]
           constructor
-          · rintro ⟨c, hc, h1, h2, h3⟩; exact ⟨c, by omega, h1, h2, h3⟩
+          · rintro ⟨c, hc, h1, h2, h3⟩; exact ⟨c, by wr_omega, h1, h2, h3⟩
           · rintro ⟨c, hc, h1, h2, h3⟩
             rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | rfl
             · exact ⟨c, hlt, h1, h2, h3⟩
@@ -420,12 +420,12 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
       sep_step -- skip
       have hinv' : ClAddGraphRowInv H vList R0 a (b + 1) R := by
         rw [ClAddGraphRowInv_def]
-        refine ⟨by omega, fun i hi j hj => ?_⟩
+        refine ⟨by wr_omega, fun i hi j hj => ?_⟩
         rw [hR_eq i hi j hj]
         unfold addGraphRowRel
         congr 1; rw [decide_eq_decide]
         constructor
-        · rintro ⟨c, hc, h1, h2, h3⟩; exact ⟨c, by omega, h1, h2, h3⟩
+        · rintro ⟨c, hc, h1, h2, h3⟩; exact ⟨c, by wr_omega, h1, h2, h3⟩
         · rintro ⟨c, hc, h1, h2, h3⟩
           rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | rfl
           · exact ⟨c, hlt, h1, h2, h3⟩
@@ -434,13 +434,13 @@ theorem clAddGraphRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx :
       sep_step -- b := b + 1
   · rw [ClAddGraphRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hR_eq⟩
-    have hb_eq : b = H.verts.card := by omega
+    have hb_eq : b = H.verts.card := by wr_omega
     subst hb_eq
     sep_apply (show Assn.list pR (encodeBoolMat vList.length R) =
       Assn.list pR (encodeBoolMat vList.length (addGraphRowRel H vList R0 a H.verts.card)) from
       congrArg _ (encodeBoolMat_congr hR_eq))
     sep_step -- return 0
-  · rw [ClAddGraphRowInv_def]; exact ⟨by omega, fun i _ j _ => by simp [addGraphRowRel]⟩
+  · rw [ClAddGraphRowInv_def]; exact ⟨by wr_omega, fun i _ j _ => by simp [addGraphRowRel]⟩
 
 /-- Adds all edges of `H` (flat vertices `pv` of length `k`, `M × M` matrix `padj`) into the
 `N × N` matrix `pR` indexed by `vList` (`O(k * (k + 1) * (N + 1) + 1)`). -/
@@ -499,15 +499,15 @@ theorem clAddGraphAdj_meets {ws : ℕ} {prog : Program} {f addRowP : ℕ} {Trow 
     with ⟨a, R, r0⟩
   · rw [ClAddGraphAdjInv_def] at hinv
     rcases hinv with ⟨ha_le, hR_eq⟩
-    have ha_lt : a < H.verts.card := by omega
-    have ha1_ws : a + 1 < 2 ^ ws := by omega
+    have ha_lt : a < H.verts.card := by wr_omega
+    have ha1_ws : a + 1 < 2 ^ ws := by wr_omega
     have hsc_eq : (stepC : ℤ) = Trow H.verts.card vList.length + 50 := by rw [← hsc_def]; push_cast; ring
     have hmul_a : ((H.verts.card : ℤ) - (a : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((H.verts.card : ℤ) - ((a : ℤ) + 1)) * (stepC : ℤ) := by ring
     sep_step from (H, M, vList, R, a) -- _r := addRowP(...)
     have hinv' : ClAddGraphAdjInv H vList R0 (a + 1) (addGraphRowRel H vList R a H.verts.card) := by
       rw [ClAddGraphAdjInv_def]
-      refine ⟨by omega, fun i hi j hj => ?_⟩
+      refine ⟨by wr_omega, fun i hi j hj => ?_⟩
       unfold addGraphRowRel addGraphAdjRel
       rw [hR_eq i hi j hj]
       unfold addGraphAdjRel
@@ -516,7 +516,7 @@ theorem clAddGraphAdj_meets {ws : ℕ} {prog : Program} {f addRowP : ℕ} {Trow 
     sep_step -- a := a + 1
   · rw [ClAddGraphAdjInv_def] at hinv
     rcases hinv with ⟨ha_le, hR_eq⟩
-    have ha_eq : a = H.verts.card := by omega
+    have ha_eq : a = H.verts.card := by wr_omega
     subst ha_eq
     have hR_final : ∀ i < vList.length, ∀ j < vList.length,
         R i j = (R0 i j || decide (H.toSimpleGraph.Adj (vList.getD i 0) (vList.getD j 0))) := by
@@ -527,7 +527,7 @@ theorem clAddGraphAdj_meets {ws : ℕ} {prog : Program} {f addRowP : ℕ} {Trow 
         R0 i j || decide (H.toSimpleGraph.Adj (vList.getD i 0) (vList.getD j 0)))) from
       congrArg _ (encodeBoolMat_congr hR_final))
     sep_step -- return 0
-  · rw [ClAddGraphAdjInv_def]; exact ⟨by omega, fun i _ j _ => by simp [addGraphAdjRel]⟩
+  · rw [ClAddGraphAdjInv_def]; exact ⟨by wr_omega, fun i _ j _ => by simp [addGraphAdjRel]⟩
 
 /-- Builds the `N × N` adjacency matrix `pR` of `combinedSimpleGraph H_y H_z H_B.verts H_B.edges`
 on `vList` (`O(M^2 * (N + 1) + N^2 + 1)`). -/
@@ -578,7 +578,7 @@ theorem clFillCombAdj_meets {ws : ℕ} {prog : Program} {f fillP addAdjP : ℕ}
   sep_apply (show Assn.block pR (vList.length * vList.length) =
     ⨆ initR : List ℕ, ⌜initR.length = vList.length * vList.length⌝ * Assn.list pR initR from rfl)
   sep_words
-  have hnn_ws : vList.length * vList.length < 2 ^ ws := by omega
+  have hnn_ws : vList.length * vList.length < 2 ^ ws := by wr_omega
   sep_step -- nn := N * N
   sep_step -- _r := fillP(pR, nn, 0)
   have hinitR_len : initR.length = vList.length * vList.length := by assumption
@@ -653,18 +653,18 @@ theorem clFwRelaxRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((clFwRelaxRowSpec ws).withCost fun (N, _, _, _) _ => 45 * N + 50) := by
   sep_enter ⟨N, R, w, i⟩ with hw hi hws
   sep_words
-  have hN_pos : 0 < N := by omega
+  have hN_pos : 0 < N := by wr_omega
   have hN_le_N2 : N ≤ N * N := Nat.le_mul_self N
   have hpR_end : pR + N * N ≤ 2 ^ ws := by
     have := hwords (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact Nat.mul_pos hN_pos hN_pos))
     rwa [encodeBoolMat_length] at this
   have hiN_lt : i * N < N * N := Nat.mul_lt_mul_of_pos_right hi hN_pos
   have hwN_lt : w * N < N * N := Nat.mul_lt_mul_of_pos_right hw hN_pos
-  have hrowI_ws : pR + i * N < 2 ^ ws := by omega
-  have hrowW_ws : pR + w * N < 2 ^ ws := by omega
+  have hrowI_ws : pR + i * N < 2 ^ ws := by wr_omega
+  have hrowW_ws : pR + w * N < 2 ^ ws := by wr_omega
   have hiw_lt : i * N + w < N * N := mul_add_lt_mul hi hw
   have hiw_len : i * N + w < (encodeBoolMat N R).length := by rw [encodeBoolMat_length]; exact hiw_lt
-  have hiw_ws : pR + i * N + w < 2 ^ ws := by omega
+  have hiw_ws : pR + i * N + w < 2 ^ ws := by wr_omega
   have hriw_val : (encodeBoolMat N R)[i * N + w]'hiw_len =
       if R i w then 1 else 0 := encodeBoolMat_getElem hi hw R
   sep_step -- rowI := pR + i * N
@@ -702,14 +702,14 @@ theorem clFwRelaxRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
       with ⟨j, cur, rwj0⟩
     · rw [ClFwRelaxRowInv_def] at hinv
       rcases hinv with ⟨hj_le, hcur_eq⟩
-      have hj_lt : j < N := by omega
-      have hj1_ws : j + 1 < 2 ^ ws := by omega
+      have hj_lt : j < N := by wr_omega
+      have hj1_ws : j + 1 < 2 ^ ws := by wr_omega
       have hwj_lt : w * N + j < N * N := mul_add_lt_mul hw hj_lt
       have hij_lt : i * N + j < N * N := mul_add_lt_mul hi hj_lt
       have hwj_len : w * N + j < (encodeBoolMat N cur).length := by rw [encodeBoolMat_length]; exact hwj_lt
       have hij_len : i * N + j < (encodeBoolMat N cur).length := by rw [encodeBoolMat_length]; exact hij_lt
-      have hwj_ws : pR + w * N + j < 2 ^ ws := by omega
-      have hij_ws : pR + i * N + j < 2 ^ ws := by omega
+      have hwj_ws : pR + w * N + j < 2 ^ ws := by wr_omega
+      have hij_ws : pR + i * N + j < 2 ^ ws := by wr_omega
       have hcur_wj : cur w j = R w j := by
         rw [hcur_eq w hw j hj_lt]
         unfold fwRelaxRowPartial
@@ -733,7 +733,7 @@ theorem clFwRelaxRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
           Assn.list pR (encodeBoolMat N cur') from congrArg _ hset)
         have hinv' : ClFwRelaxRowInv N R w i (j + 1) cur' := by
           rw [ClFwRelaxRowInv_def]
-          refine ⟨by omega, fun x hx y hy => ?_⟩
+          refine ⟨by wr_omega, fun x hx y hy => ?_⟩
           dsimp only [cur']
           by_cases hxy : x = i ∧ y = j
           · rcases hxy with ⟨rfl, rfl⟩
@@ -741,9 +741,9 @@ theorem clFwRelaxRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
           · simp only [hxy, ↓reduceIte, hcur_eq x hx y hy]
             unfold fwRelaxRowPartial
             by_cases hlt : x = i ∧ y < j + 1
-            · have hyj : y < j := by omega
+            · have hyj : y < j := by wr_omega
               simp [hlt.1, hlt.2, hyj]
-            · have hnot : ¬ (x = i ∧ y < j) := fun ⟨a, b⟩ => hlt ⟨a, by omega⟩
+            · have hnot : ¬ (x = i ∧ y < j) := fun ⟨a, b⟩ => hlt ⟨a, by wr_omega⟩
               simp only [hlt, hnot, ↓reduceIte]
         sep_step -- j := j + 1
       · have hRwj_f : R w j = false := by
@@ -752,18 +752,18 @@ theorem clFwRelaxRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
         sep_step -- skip
         have hinv' : ClFwRelaxRowInv N R w i (j + 1) cur := by
           rw [ClFwRelaxRowInv_def]
-          refine ⟨by omega, fun x hx y hy => ?_⟩
+          refine ⟨by wr_omega, fun x hx y hy => ?_⟩
           rw [hcur_eq x hx y hy, fwRelaxRowPartial_skip (by simp [hRwj_f])]
         sep_step -- j := j + 1
     · rw [ClFwRelaxRowInv_def] at hinv
       rcases hinv with ⟨hj_le, hcur_eq⟩
-      have hj_eq : j = N := by omega
+      have hj_eq : j = N := by wr_omega
       subst j
       sep_apply (show Assn.list pR (encodeBoolMat N cur) =
         Assn.list pR (encodeBoolMat N (fwRelaxRowPartial R w i N)) from
         congrArg _ (encodeBoolMat_congr hcur_eq))
       sep_step -- return 0
-    · rw [ClFwRelaxRowInv_def]; exact ⟨by omega, fun x _ y _ => by simp [fwRelaxRowPartial]⟩
+    · rw [ClFwRelaxRowInv_def]; exact ⟨by wr_omega, fun x _ y _ => by simp [fwRelaxRowPartial]⟩
 
 /-- Relaxes all `N` rows of `pR` through intermediate vertex `w` (`O(N^2 + 1)`). -/
 wram_def clFwRelaxStep (relaxRowP : ℕ) (pR, N, w) {
@@ -809,15 +809,15 @@ theorem clFwRelaxStep_meets {ws : ℕ} {prog : Program} {f relaxRowP : ℕ} {Tro
     with ⟨i, cur, r0⟩
   · rw [ClFwRelaxStepInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq⟩
-    have hi_lt : i < N := by omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
+    have hi_lt : i < N := by wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
     have hsc_eq : (stepC : ℤ) = Trow N + 45 := by rw [← hsc_def]; push_cast; ring
     have hmul_i : ((N : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((N : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) := by ring
     sep_step from (N, cur, w, i) -- _r := relaxRowP(pR, N, w, i)
     have hinv' : ClFwRelaxStepInv N R w (i + 1) (fwRelaxRowPartial cur w i N) := by
       rw [ClFwRelaxStepInv_def]
-      refine ⟨by omega, fun x hx y hy => ?_⟩
+      refine ⟨by wr_omega, fun x hx y hy => ?_⟩
       unfold fwRelaxRowPartial fwRelaxStepPartial
       by_cases hxi : x = i
       · subst hxi
@@ -833,14 +833,14 @@ theorem clFwRelaxStep_meets {ws : ℕ} {prog : Program} {f relaxRowP : ℕ} {Tro
       · simp only [hxi, false_and, ↓reduceIte, hcur_eq x hx y hy]
         unfold fwRelaxStepPartial
         by_cases hlt : x < i
-        · have hlt' : x < i + 1 := by omega
+        · have hlt' : x < i + 1 := by wr_omega
           simp [hlt, hlt']
-        · have hnot' : ¬ x < i + 1 := by omega
+        · have hnot' : ¬ x < i + 1 := by wr_omega
           simp [hlt, hnot']
     sep_step -- i := i + 1
   · rw [ClFwRelaxStepInv_def] at hinv
     rcases hinv with ⟨hi_le, hcur_eq⟩
-    have hi_eq : i = N := by omega
+    have hi_eq : i = N := by wr_omega
     subst i
     have hfin : ∀ x < N, ∀ y < N, cur x y = fwRelaxOne R w x y := fun x hx y hy => by
       rw [hcur_eq x hx y hy]; simp [fwRelaxStepPartial, fwRelaxOne, hx]
@@ -848,7 +848,7 @@ theorem clFwRelaxStep_meets {ws : ℕ} {prog : Program} {f relaxRowP : ℕ} {Tro
       Assn.list pR (encodeBoolMat N (fwRelaxOne R w)) from
       congrArg _ (encodeBoolMat_congr hfin))
     sep_step -- return 0
-  · rw [ClFwRelaxStepInv_def]; exact ⟨by omega, fun x _ y _ => by simp [fwRelaxStepPartial]⟩
+  · rw [ClFwRelaxStepInv_def]; exact ⟨by wr_omega, fun x _ y _ => by simp [fwRelaxStepPartial]⟩
 
 /-- Restricted Floyd–Warshall: relaxes `pR` through every `w < N` with `vList[w] ∉ A`, turning
 `fwRel G vList A 0` into `fwRel G vList A N` (`O(N * (N^2 + kA + 1) + 1)`). -/
@@ -895,7 +895,7 @@ theorem clFwAll_meets {ws : ℕ} {prog : Program} {f idxOfP relaxStepP : ℕ}
   sep_words
   have hN_le_N2 : vList.length ≤ vList.length * vList.length := Nat.le_mul_self _
   have hlenA : (A.sort (· ≤ ·)).length = A.card := Finset.length_sort _
-  have hA_ws : (A.sort (· ≤ ·)).length + 2 < 2 ^ ws := by omega
+  have hA_ws : (A.sort (· ≤ ·)).length + 2 < 2 ^ ws := by wr_omega
   sep_step -- w := 0
   generalize hsc_def : Tidx A.card + Tstep vList.length + 60 = stepC
   sep_while (fun st : ℕ × (ℕ → ℕ → Bool) × ℕ × ℕ × ℕ =>
@@ -909,9 +909,9 @@ theorem clFwAll_meets {ws : ℕ} {prog : Program} {f idxOfP relaxStepP : ℕ}
     with ⟨w, cur, vw0, idx0, r0⟩
   · rw [ClFwAllInv_def] at hinv
     rcases hinv with ⟨hw_le, hcur_eq⟩
-    have hw_lt : w < vList.length := by omega
-    have hw1_ws : w + 1 < 2 ^ ws := by omega
-    have hpV_w : pV + w < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have hw_lt : w < vList.length := by wr_omega
+    have hw1_ws : w + 1 < 2 ^ ws := by wr_omega
+    have hpV_w : pV + w < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hvw_getD : vList[w]'hw_lt = vList.getD w 0 := (List.getD_eq_getElem _ 0 hw_lt).symm
     have hsc_eq : (stepC : ℤ) = Tidx A.card + Tstep vList.length + 60 := by rw [← hsc_def]; push_cast; ring
     have hmul_w : ((vList.length : ℤ) - (w : ℤ)) * (stepC : ℤ) =
@@ -926,7 +926,7 @@ theorem clFwAll_meets {ws : ℕ} {prog : Program} {f idxOfP relaxStepP : ℕ}
       sep_step from (vList.length, cur, w) -- _r := relaxStepP(pR, N, w)
       have hinv' : ClFwAllInv G vList A (w + 1) (fwRelaxOne cur w) := by
         rw [ClFwAllInv_def]
-        refine ⟨by omega, fun x hx y hy => ?_⟩
+        refine ⟨by wr_omega, fun x hx y hy => ?_⟩
         rw [fwRel_succ_eq]; simp only [hnotA, ↓reduceIte, fwRelaxOne]
         rw [hcur_eq x hx y hy, hcur_eq x hx w hw_lt, hcur_eq w hw_lt y hy]
       rw [hlenA]
@@ -939,14 +939,14 @@ theorem clFwAll_meets {ws : ℕ} {prog : Program} {f idxOfP relaxStepP : ℕ}
       sep_step -- skip
       have hinv' : ClFwAllInv G vList A (w + 1) cur := by
         rw [ClFwAllInv_def]
-        refine ⟨by omega, fun x hx y hy => ?_⟩
+        refine ⟨by wr_omega, fun x hx y hy => ?_⟩
         rw [fwRel_succ_eq]; simp only [hmemA, ↓reduceIte, hcur_eq x hx y hy]
       have hTs_nn : (0 : ℤ) ≤ Tstep vList.length := Nat.cast_nonneg _
       rw [hlenA]
       sep_step -- w := w + 1
   · rw [ClFwAllInv_def] at hinv
     rcases hinv with ⟨hw_le, hcur_eq⟩
-    have hw_eq : w = vList.length := by omega
+    have hw_eq : w = vList.length := by wr_omega
     subst hw_eq
     sep_apply (show Assn.list pR (encodeBoolMat vList.length cur) =
       Assn.list pR (encodeBoolMat vList.length (fwRel G vList A vList.length)) from
@@ -1014,30 +1014,30 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
       (A.card + 1) * (Tidx vList.length + 80) + 60) := by
   sep_enter ⟨G, vList, A, M, R0, a⟩ with hnd hsub hcard ha hws
   sep_words
-  have hM_pos : 0 < M := by omega
+  have hM_pos : 0 < M := by wr_omega
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hN_le_N2 : vList.length ≤ vList.length * vList.length := Nat.le_mul_self _
   have hlenA : (A.sort (· ≤ ·)).length = A.card := Finset.length_sort _
-  have ha_A : a < (A.sort (· ≤ ·)).length := by omega
+  have ha_A : a < (A.sort (· ≤ ·)).length := by wr_omega
   have hpA_end : pA + A.card ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by omega)); rwa [hlenA] at this
+    have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); rwa [hlenA] at this
   have hmem_ua_A : (A.sort (· ≤ ·))[a]'ha_A ∈ A := (Finset.mem_sort _).mp (List.getElem_mem ha_A)
   have hmem_ua : (A.sort (· ≤ ·))[a]'ha_A ∈ vList := List.mem_toFinset.mp (hsub hmem_ua_A)
   have hia_lt : vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A) < vList.length :=
     List.idxOf_lt_length_iff.mpr hmem_ua
-  have hN_pos : 0 < vList.length := by omega
+  have hN_pos : 0 < vList.length := by wr_omega
   have hpR_end : pR + vList.length * vList.length ≤ 2 ^ ws := by
     have := hwords_3 (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact Nat.mul_pos hN_pos hN_pos))
     rwa [encodeBoolMat_length] at this
   have hpadj_end : padj + M * M ≤ 2 ^ ws := by
     have := hwords_4 (List.ne_nil_of_length_pos (by rw [encodeBoolMat_length]; exact Nat.mul_pos hM_pos hM_pos))
     rwa [encodeBoolMat_length] at this
-  have hN_ws : vList.length + 2 < 2 ^ ws := by omega
+  have hN_ws : vList.length + 2 < 2 ^ ws := by wr_omega
   have hiaN_lt : vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A) * vList.length < vList.length * vList.length :=
     Nat.mul_lt_mul_of_pos_right hia_lt hN_pos
-  have haM_lt : a * M < M * M := Nat.mul_lt_mul_of_pos_right (by omega) hM_pos
-  have hrowR_ws : pR + vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A) * vList.length < 2 ^ ws := by omega
-  have hrowAdj_ws : padj + a * M < 2 ^ ws := by omega
+  have haM_lt : a * M < M * M := Nat.mul_lt_mul_of_pos_right (by wr_omega) hM_pos
+  have hrowR_ws : pR + vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A) * vList.length < 2 ^ ws := by wr_omega
+  have hrowAdj_ws : padj + a * M < 2 ^ ws := by wr_omega
   sep_step -- ua := mem[pA + a]
   subst ua
   sep_step from (vList, (A.sort (· ≤ ·))[a]'ha_A) -- ia := idxOfP(pV, N, ua)
@@ -1046,7 +1046,7 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
   sep_step -- rowAdj := padj + a * M
   sep_step -- b := 0
   generalize hsc_def : Tidx vList.length + 80 = stepC
-  set ia0 := vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A)
+  wr_set ia0 := vList.idxOf ((A.sort (· ≤ ·))[a]'ha_A)
   have hvia_eq : vList.getD ia0 0 = (A.sort (· ≤ ·)).getD a 0 := by
     rw [List.getD_eq_getElem _ 0 hia_lt, List.getElem_idxOf hia_lt, List.getD_eq_getElem _ 0 ha_A]
   sep_while (fun st : ℕ × (ℕ → ℕ → Bool) × ℕ × ℕ × ℕ =>
@@ -1063,14 +1063,14 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
     with ⟨b, cur, ub0, ib0, v0⟩
   · rw [ClExtractRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hcur_eq⟩
-    have hb_lt : b < A.card := by omega
-    have hb_A : b < (A.sort (· ≤ ·)).length := by omega
-    have hb_M : b < M := by omega
-    have ha_M : a < M := by omega
-    have hb1_ws : b + 1 < 2 ^ ws := by omega
+    have hb_lt : b < A.card := by wr_omega
+    have hb_A : b < (A.sort (· ≤ ·)).length := by wr_omega
+    have hb_M : b < M := by wr_omega
+    have ha_M : a < M := by wr_omega
+    have hb1_ws : b + 1 < 2 ^ ws := by wr_omega
     have hadj_idx : a * M + b < M * M := mul_add_lt_mul ha_M hb_M
     have hadj_len : a * M + b < (encodeBoolMat M cur).length := by rw [encodeBoolMat_length]; exact hadj_idx
-    have hrowAdj_b : padj + a * M + b < 2 ^ ws := by omega
+    have hrowAdj_b : padj + a * M + b < 2 ^ ws := by wr_omega
     have hsc_eq : (stepC : ℤ) = Tidx vList.length + 80 := by rw [← hsc_def]; push_cast; ring
     have hmul_b : ((A.card : ℤ) - (b : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((A.card : ℤ) - ((b : ℤ) + 1)) * (stepC : ℤ) := by ring
@@ -1083,7 +1083,7 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
         Assn.list padj (encodeBoolMat M cur') from congrArg _ hset)
       have hinv' : ClExtractRowInv G vList A M R0 a (b + 1) cur' := by
         rw [ClExtractRowInv_def]
-        refine ⟨by omega, fun x hx y hy => ?_⟩
+        refine ⟨by wr_omega, fun x hx y hy => ?_⟩
         dsimp only [cur']
         by_cases hxy : x = a ∧ y = b
         · rcases hxy with ⟨rfl, rfl⟩
@@ -1091,9 +1091,9 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
         · simp only [hxy, ↓reduceIte, hcur_eq x hx y hy]
           unfold extractRowRel
           by_cases hlt : x = a ∧ y < b + 1
-          · have hyb : y < b := by omega
+          · have hyb : y < b := by wr_omega
             simp only [hlt.1, hlt.2, hyb, and_self, ↓reduceIte]
-          · have hnot : ¬ (x = a ∧ y < b) := fun ⟨p, q⟩ => hlt ⟨p, by omega⟩
+          · have hnot : ¬ (x = a ∧ y < b) := fun ⟨p, q⟩ => hlt ⟨p, by wr_omega⟩
             simp only [hlt, hnot, ↓reduceIte]
       have hTidx_nn : (0 : ℤ) ≤ Tidx vList.length := Nat.cast_nonneg _
       sep_step -- b := b + 1
@@ -1114,13 +1114,13 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
         have h1 := List.Nodup.idxOf_getElem hndA a ha_A
         have h2 := List.Nodup.idxOf_getElem hndA b hb_A
         exact hcond_1 (by rw [← h1, ← h2, heq_u])
-      have hpA_b : pA + b < 2 ^ ws := by omega
+      have hpA_b : pA + b < 2 ^ ws := by wr_omega
       have hR_idx : ia0 * vList.length + vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A) < vList.length * vList.length :=
         mul_add_lt_mul hia_lt hib_lt
       have hR_len : ia0 * vList.length + vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A) <
           (encodeBoolMat vList.length (fwRel G vList A vList.length)).length := by
         rw [encodeBoolMat_length]; exact hR_idx
-      have hrowR_ib : pR + ia0 * vList.length + vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A) < 2 ^ ws := by omega
+      have hrowR_ib : pR + ia0 * vList.length + vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A) < 2 ^ ws := by wr_omega
       have hfw_val : (encodeBoolMat vList.length (fwRel G vList A vList.length))[
           ia0 * vList.length + vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A)]'hR_len =
           if fwRel G vList A vList.length ia0 (vList.idxOf ((A.sort (· ≤ ·))[b]'hb_A)) then 1 else 0 :=
@@ -1160,7 +1160,7 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
           exact ⟨hcond_1, htorso.mp hbi⟩
       have hinv' : ClExtractRowInv G vList A M R0 a (b + 1) cur' := by
         rw [ClExtractRowInv_def]
-        refine ⟨by omega, fun x hx y hy => ?_⟩
+        refine ⟨by wr_omega, fun x hx y hy => ?_⟩
         dsimp only [cur']
         by_cases hxy : x = a ∧ y = b
         · rcases hxy with ⟨rfl, rfl⟩
@@ -1168,20 +1168,20 @@ theorem clExtractRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Tidx : 
         · simp only [hxy, ↓reduceIte, hcur_eq x hx y hy]
           unfold extractRowRel
           by_cases hlt : x = a ∧ y < b + 1
-          · have hyb : y < b := by omega
+          · have hyb : y < b := by wr_omega
             simp only [hlt.1, hlt.2, hyb, and_self, ↓reduceIte]
-          · have hnot : ¬ (x = a ∧ y < b) := fun ⟨p, q⟩ => hlt ⟨p, by omega⟩
+          · have hnot : ¬ (x = a ∧ y < b) := fun ⟨p, q⟩ => hlt ⟨p, by wr_omega⟩
             simp only [hlt, hnot, ↓reduceIte]
       sep_step -- b := b + 1
   · rw [ClExtractRowInv_def] at hinv
     rcases hinv with ⟨hb_le, hcur_eq⟩
-    have hb_eq : b = A.card := by omega
+    have hb_eq : b = A.card := by wr_omega
     subst hb_eq
     sep_apply (show Assn.list padj (encodeBoolMat M cur) =
       Assn.list padj (encodeBoolMat M (extractRowRel G vList A R0 a A.card)) from
       congrArg _ (encodeBoolMat_congr hcur_eq))
     sep_step -- return 0
-  · rw [ClExtractRowInv_def]; exact ⟨by omega, fun x _ y _ => by simp [extractRowRel]⟩
+  · rw [ClExtractRowInv_def]; exact ⟨by wr_omega, fun x _ y _ => by simp [extractRowRel]⟩
 
 /-- Writes `encodeClEntry c ell (depth, torsoFinGraph G vList.toFinset A)` into `pout`
 from `pR = fwRel G vList A N` (`O(kA * (kA + 1) * (N + 1) + M^2 + 1)`). -/
@@ -1262,19 +1262,19 @@ theorem clExtractTorso_meets {ws : ℕ} {prog : Program} {f copyP fillP extractR
       Assn.block (pout + 2 + M) (M * M) := by
     unfold clEntryWords
     have h1 : 2 + clMaxVerts c ell + clMaxVerts c ell * clMaxVerts c ell =
-        2 + (A.card + (M - A.card) + M * M) := by dsimp only [M]; omega
+        2 + (A.card + (M - A.card) + M * M) := by dsimp only [M]; wr_omega
     conv_lhs => rw [h1, Assn.block_add, Assn.block_add, Assn.block_add]
-    simp only [Nat.add_assoc, show A.card + (M - A.card) = M by omega]; ac_rfl
+    simp only [Nat.add_assoc, show A.card + (M - A.card) = M by wr_omega]; ac_rfl
   sep_apply hsplit_out
   sep_apply (show Assn.block pout 2 = ⨆ hdr : List ℕ, ⌜hdr.length = 2⌝ * Assn.list pout hdr from rfl)
   have hhdr_len : hdr.length = 2 := by assumption
-  have hpout_1 : pout + 1 < 2 ^ ws := by unfold clEntryWords at hpout_end; dsimp only at hpout_end; omega
-  have hpout_2 : pout + 2 < 2 ^ ws := by unfold clEntryWords at hpout_end; dsimp only at hpout_end; omega
+  have hpout_1 : pout + 1 < 2 ^ ws := by unfold clEntryWords at hpout_end; dsimp only at hpout_end; wr_omega
+  have hpout_2 : pout + 2 < 2 ^ ws := by unfold clEntryWords at hpout_end; dsimp only at hpout_end; wr_omega
   have hpout_2k : pout + 2 + A.card < 2 ^ ws := by
-    unfold clEntryWords at hpout_end; dsimp only [M] at hpout_end ⊢; omega
+    unfold clEntryWords at hpout_end; dsimp only [M] at hpout_end ⊢; wr_omega
   have hpout_2M : pout + 2 + M < 2 ^ ws := by
-    unfold clEntryWords at hpout_end; dsimp only [M] at hpout_end ⊢; omega
-  have hM2_ws : M * M < 2 ^ ws := by dsimp only [M]; omega
+    unfold clEntryWords at hpout_end; dsimp only [M] at hpout_end ⊢; wr_omega
+  have hM2_ws : M * M < 2 ^ ws := by dsimp only [M]; wr_omega
   sep_step -- mem[pout] := depth
   sep_step -- mem[pout + 1] := kA
   have hhdr_set : (hdr.set 0 depth).set 1 A.card = [depth, A.card] := by
@@ -1329,15 +1329,15 @@ theorem clExtractTorso_meets {ws : ℕ} {prog : Program} {f copyP fillP extractR
     with ⟨a, cur, r0⟩
   · rw [ClExtractTorsoInv_def] at hinv
     rcases hinv with ⟨ha_le, hcur_eq⟩
-    have ha_lt : a < A.card := by omega
-    have ha1_ws : a + 1 < 2 ^ ws := by omega
+    have ha_lt : a < A.card := by wr_omega
+    have ha1_ws : a + 1 < 2 ^ ws := by wr_omega
     have hsc_eq : (stepC : ℤ) = Trow A.card vList.length + 50 := by rw [← hsc_def]; push_cast; ring
     have hmul_a : ((A.card : ℤ) - (a : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((A.card : ℤ) - ((a : ℤ) + 1)) * (stepC : ℤ) := by ring
     sep_step from (G, vList, A, M, cur, a) -- _r := extractRowP(...)
     have hinv' : ClExtractTorsoInv G vList A M (a + 1) (extractRowRel G vList A cur a A.card) := by
       rw [ClExtractTorsoInv_def]
-      refine ⟨by omega, fun x hx y hy => ?_⟩
+      refine ⟨by wr_omega, fun x hx y hy => ?_⟩
       unfold extractRowRel
       by_cases hxa : x = a
       · subst hxa
@@ -1347,16 +1347,16 @@ theorem clExtractTorso_meets {ws : ℕ} {prog : Program} {f copyP fillP extractR
           simp [hyA]
       · simp only [hxa, false_and, ↓reduceIte, hcur_eq x hx y hy]
         by_cases hlt : x < a
-        · have hlt' : x < a + 1 := by omega
+        · have hlt' : x < a + 1 := by wr_omega
           simp [hlt, hlt']
-        · have hnot' : ¬ x < a + 1 := by omega
+        · have hnot' : ¬ x < a + 1 := by wr_omega
           simp [hlt, hnot']
     sep_step -- a := a + 1
   · rw [ClExtractTorsoInv_def] at hinv
     rcases hinv with ⟨ha_le, hcur_eq⟩
-    have ha_eq : a = A.card := by omega
+    have ha_eq : a = A.card := by wr_omega
     subst ha_eq
-    set H := torsoFinGraph G vList.toFinset A
+    wr_set H := torsoFinGraph G vList.toFinset A
     have hH_verts : H.verts = A := rfl
     have hH_adj : encodeBoolMat M cur = encodeClAdj M H := by
       rw [encodeClAdj_eq_encodeBoolMat (by rw [hH_verts]; exact hcard)]
@@ -1380,8 +1380,8 @@ theorem clExtractTorso_meets {ws : ℕ} {prog : Program} {f copyP fillP extractR
   · rw [← hsc_def]
     dsimp only [M] at hTcopy_le hTfill1_le hTfill2_eq ⊢
     push_cast
-    linarith
-  · rw [ClExtractTorsoInv_def]; exact ⟨by omega, fun x _ y _ => by simp⟩
+    wr_linarith
+  · rw [ClExtractTorsoInv_def]; exact ⟨by wr_omega, fun x _ y _ => by simp⟩
 
 /-! ### 4. `clCandInsert`: Online `FixBndIso X` + `candLe X` Deduplication -/
 
@@ -1395,7 +1395,7 @@ lemma assn_encodeClState_split_at {c ell : ℕ} {X : Finset ℕ} {qs : List (ℕ
       Assn.list (pcur + (i + 1) * clEntryWords c ell) (encodeClState c ell (qs.drop (i + 1))) := by
   have hlen_pre : (encodeClState c ell (qs.take i)).length = i * clEntryWords c ell := by
     rw [encodeClState_length (fun q hq => clEntryValid_card_le hX (hval q (List.mem_of_mem_take hq))),
-      List.length_take_of_le (by omega)]
+      List.length_take_of_le (by wr_omega)]
   have hlen_qi : (encodeClEntry c ell (qs[i]'hi)).length = clEntryWords c ell :=
     encodeClEntry_length (clEntryValid_card_le hX (hval _ (List.getElem_mem hi)))
   have hqs_eq : qs = qs.take i ++ [qs[i]'hi] ++ qs.drop (i + 1) := by
@@ -1422,7 +1422,7 @@ private lemma list_set_eq_take_drop {α : Type*} (qs : List α) (i : ℕ) (hi : 
       simp only [List.length_cons] at hi
       simp only [List.set_cons_succ, List.take_succ_cons, List.drop_succ_cons, List.cons_append]
       congr 1
-      exact ih j (by omega)
+      exact ih j (by wr_omega)
 
 lemma encodeClState_set {c ell : ℕ} {qs : List (ℕ × FinGraph)} {i : ℕ} (hi : i < qs.length)
     (cand : ℕ × FinGraph) :
@@ -1514,35 +1514,35 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
       exact this
     · by_cases hrem : cap - qs.length = 0
       · have hne : encodeClState c ell qs ≠ [] :=
-          List.ne_nil_of_length_pos (by rw [hlen_qs_enc]; exact Nat.mul_pos (by omega) hE_pos)
+          List.ne_nil_of_length_pos (by rw [hlen_qs_enc]; exact Nat.mul_pos (by wr_omega) hE_pos)
         have := hwords hne
         rw [hlen_qs_enc] at this
-        have hcap_eq : cap = qs.length := by omega
+        have hcap_eq : cap = qs.length := by wr_omega
         rwa [hcap_eq]
       · have hne : initRem ≠ [] :=
-          List.ne_nil_of_length_pos (by rw [hinitRem_len]; exact Nat.mul_pos (by omega) hE_pos)
+          List.ne_nil_of_length_pos (by rw [hinitRem_len]; exact Nat.mul_pos (by wr_omega) hE_pos)
         have := hwords_2 hne
         rw [hinitRem_len] at this
         have hsum : qs.length * E + (cap - qs.length) * E = cap * E := by
           rw [← Nat.add_mul, Nat.add_sub_of_le hlen_cap]
         dsimp only [E] at hsum this ⊢
-        omega
+        wr_omega
   sep_apply (Assn.list_le_block (a := pcur + qs.length * E) hinitRem_len)
-  have hM2_le_E : M * M < E := by unfold E clEntryWords; dsimp only [M]; omega
+  have hM2_le_E : M * M < E := by unfold E clEntryWords; dsimp only [M]; wr_omega
   have hcap_E_ge : qs.length * E ≤ cap * E := Nat.mul_le_mul_right E hlen_cap
   have hws_iso : 6 * M + M * M + X.card + 32 < 2 ^ ws := by
     by_cases hcap0 : cap = 0
-    · have hq0 : qs.length = 0 := by omega
+    · have hq0 : qs.length = 0 := by wr_omega
       have : (clInsertModel X qs cand).length = 1 := by
         have hnil : qs = [] := List.eq_nil_of_length_eq_zero hq0
         subst hnil; simp [clInsertModel]
-      omega
-    · have h1E : E ≤ cap * E := Nat.le_mul_of_pos_left E (by omega)
-      dsimp only [M, E] at hM2_le_E h1E hws ⊢; omega
-  have hws_cle : 2 * M + X.card + 32 < 2 ^ ws := by dsimp only [M] at hws_iso ⊢; omega
+      wr_omega
+    · have h1E : E ≤ cap * E := Nat.le_mul_of_pos_left E (by wr_omega)
+      dsimp only [M, E] at hM2_le_E h1E hws ⊢; wr_omega
+  have hws_cle : 2 * M + X.card + 32 < 2 ^ ws := by dsimp only [M] at hws_iso ⊢; wr_omega
   have hlen1_ws : qs.length + 1 < 2 ^ ws := by
     have h1 : qs.length ≤ qs.length * E := Nat.le_mul_of_pos_right _ hE_pos
-    dsimp only [E] at h1 hcap_E_ge ⊢; omega
+    dsimp only [E] at h1 hcap_E_ge ⊢; wr_omega
   sep_step -- i := 0
   generalize hsc_def : Tiso c ell X.card + 60 = stepC
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ × ℕ =>
@@ -1560,16 +1560,16 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
     with ⟨i, pe0, iso0, le0, r0⟩
   · rw [ClCandInsertInv_def] at hinv
     rcases hinv with ⟨hi_le, hpre⟩
-    have hi_lt : i < qs.length := by omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hiE_le : i * E < cap * E := Nat.mul_lt_mul_of_pos_right (by omega) hE_pos
-    have hiE_ws : i * E < 2 ^ ws := by omega
-    have hpe_ws : pcur + i * E < 2 ^ ws := by have := hpcur_end (by omega); omega
+    have hi_lt : i < qs.length := by wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hiE_le : i * E < cap * E := Nat.mul_lt_mul_of_pos_right (by wr_omega) hE_pos
+    have hiE_ws : i * E < 2 ^ ws := by wr_omega
+    have hpe_ws : pcur + i * E < 2 ^ ws := by have := hpcur_end (by wr_omega); wr_omega
     have hsc_eq : (stepC : ℤ) = Tiso c ell X.card + 60 := by rw [← hsc_def]; push_cast; ring
     have hmul_i : ((qs.length : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         (stepC : ℤ) + ((qs.length : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) := by ring
     have hrem_nn : (0 : ℤ) ≤ ((qs.length : ℤ) - ((i : ℤ) + 1)) * (stepC : ℤ) := by
-      have : (0 : ℤ) ≤ (qs.length : ℤ) - ((i : ℤ) + 1) := by omega
+      have : (0 : ℤ) ≤ (qs.length : ℤ) - ((i : ℤ) + 1) := by wr_omega
       positivity
     have hqi_val : ClEntryValid c ell X (qs[i]'hi_lt) := hqs_val _ (List.getElem_mem hi_lt)
     sep_step -- pe := pcur + i * E
@@ -1579,11 +1579,11 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
     subst iso
     sep_step -- if iso == 1
     · have hiso_i : FixBndIso X (qs[i]'hi_lt).2 cand.2 := by
-        by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_1; omega
+        by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_1; wr_omega
       have hfind_i : qs.findIdx? (fun q => decide (FixBndIso X q.2 cand.2)) = some i := by
         rw [List.findIdx?_eq_some_iff_getElem]
         refine ⟨hi_lt, by simp [hiso_i], fun j hj => ?_⟩
-        simp [hpre j (by omega) hj]
+        simp [hpre j (by wr_omega) hj]
       have hins_eq : clInsertModel X qs cand =
           if candLe X cand (qs[i]'hi_lt) then qs.set i cand else qs := by
         unfold clInsertModel
@@ -1595,7 +1595,7 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
       have hsplit_scr : Assn.block pscr (clFixBndIsoScrWords M) =
           Assn.block pscr (clCandLeScrWords M) * Assn.block (pscr + clCandLeScrWords M) (4 * M) := by
         unfold clFixBndIsoScrWords clCandLeScrWords
-        rw [show 6 * M = 2 * M + 4 * M by omega, Assn.block_add]
+        rw [show 6 * M = 2 * M + 4 * M by wr_omega, Assn.block_add]
       sep_apply hsplit_scr
       sep_step -- seq_assoc
       sep_step from (c, ell, X, cand, qs[i]'hi_lt) -- le := candLeP(pcand, pe, M, px, lx, pscr)
@@ -1604,7 +1604,7 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
       sep_step -- seq_assoc
       sep_step -- if le == 1
       · have hle_i : candLe X cand (qs[i]'hi_lt) := by
-          by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_2; omega
+          by_contra hnot; simp only [hnot, ↓reduceIte] at hcond_2; wr_omega
         have hins_set : clInsertModel X qs cand = qs.set i cand := by
           rw [hins_eq]; simp only [hle_i, ↓reduceIte]
         have hlen_qi : (encodeClEntry c ell (qs[i]'hi_lt)).length = E :=
@@ -1617,7 +1617,7 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
           rw [hins_set, encodeClState_set hi_lt cand, Assn.list_append, Assn.list_append]
           have h1 : (encodeClState c ell (qs.take i)).length = i * E := by
             rw [encodeClState_length (fun q hq => clEntryValid_card_le hX (hqs_val q (List.mem_of_mem_take hq))),
-              List.length_take_of_le (by omega)]
+              List.length_take_of_le (by wr_omega)]
           rw [List.length_append, h1, hlen_cand, show i * E + E = (i + 1) * E by ring]
         sep_apply hrepack
         sep_apply (show Assn.block (pcur + qs.length * E) ((cap - qs.length) * E) =
@@ -1644,14 +1644,14 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
       sep_apply (assn_encodeClState_split_at pcur hX hqs_val hi_lt).symm
       have hinv' : ClCandInsertInv X qs cand (i + 1) := by
         rw [ClCandInsertInv_def]
-        refine ⟨by omega, fun j hj hji => ?_⟩
+        refine ⟨by wr_omega, fun j hj hji => ?_⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hji with hlt | rfl
         · exact hpre j hj hlt
         · exact hnot_iso
       sep_step -- i := i + 1
   · rw [ClCandInsertInv_def] at hinv
     rcases hinv with ⟨hi_le, hpre⟩
-    have hi_eq : i = qs.length := by omega
+    have hi_eq : i = qs.length := by wr_omega
     subst hi_eq
     have hfind_none : qs.findIdx? (fun q => decide (FixBndIso X q.2 cand.2)) = none := by
       rw [List.findIdx?_eq_none_iff]
@@ -1661,20 +1661,20 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
     have hins_app : clInsertModel X qs cand = qs ++ [cand] := by
       unfold clInsertModel; rw [hfind_none]
     have hqs_lt_cap : qs.length < cap := by
-      rw [hins_app, List.length_append, List.length_singleton] at hins_cap; omega
+      rw [hins_app, List.length_append, List.length_singleton] at hins_cap; wr_omega
     have hlenE_ws : qs.length * E < 2 ^ ws := by
-      have : qs.length * E ≤ cap * E := Nat.mul_le_mul_right E (by omega)
-      dsimp only [E] at this ⊢; omega
+      have : qs.length * E ≤ cap * E := Nat.mul_le_mul_right E (by wr_omega)
+      dsimp only [E] at this ⊢; wr_omega
     have hpdst_ws : pcur + qs.length * E < 2 ^ ws := by
-      have := hpcur_end (by omega)
+      have := hpcur_end (by wr_omega)
       have : qs.length * E < cap * E := Nat.mul_lt_mul_of_pos_right hqs_lt_cap hE_pos
-      omega
+      wr_omega
     sep_step -- pdst := pcur + len * E
     have hsplit_rem : Assn.block (pcur + qs.length * E) ((cap - qs.length) * E) =
         Assn.block (pcur + qs.length * E) E *
         Assn.block (pcur + (qs.length + 1) * E) ((cap - (qs.length + 1)) * E) := by
       have h1 : (cap - qs.length) * E = E + (cap - (qs.length + 1)) * E := by
-        have : cap - qs.length = 1 + (cap - (qs.length + 1)) := by omega
+        have : cap - qs.length = 1 + (cap - (qs.length + 1)) := by wr_omega
         conv_lhs => rw [this, Nat.add_mul, Nat.one_mul]
       conv_lhs => rw [h1, Assn.block_add]
       rw [Nat.add_assoc, show qs.length * E + E = (qs.length + 1) * E by ring]
@@ -1702,7 +1702,7 @@ theorem clCandInsert_meets {ws : ℕ} {prog : Program} {f isoP candLeP copyP : �
     have hTcle_nn : (0 : ℤ) ≤ Tcle c ell X.card := Nat.cast_nonneg _
     rw [hlen_cand]
     sep_step -- return len + 1
-  · dsimp only [E]; push_cast; linarith
+  · dsimp only [E]; push_cast; wr_linarith
 
 /-! ### 5. Composed Deterministic Torso Module `clTorsoMod` -/
 

@@ -279,7 +279,7 @@ private theorem directOutgrowth_of_isOutgrowthByRings {S : Type} [TopologicalSpa
         · have horb := sitesToCyclicPerm_isOrbitList htH_nodup hne
           refine ⟨horb.1, fun v hv => by rw [← horb.2.2.1]; exact hv, fun idx hidx => ?_⟩
           refine ⟨1, le_rfl, by simpa using horb.2.2.2 idx hidx, List.getElem_mem _,
-            fun m hm1 hm2 => by omega⟩
+            fun m hm1 hm2 => by wr_omega⟩
       have hag_H : AgreesWithOArcHomeo ν_H Ω_H (discBd (Δ i)) φ := by
         refine ⟨fun v hv => ?_, fun v₁ v₂ v₃ hcw3 => ?_⟩
         · rw [hbar_eq] at hv
@@ -318,23 +318,23 @@ private theorem directOutgrowth_of_isOutgrowthByRings {S : Type} [TopologicalSpa
                 · exact ⟨hq, Nat.zero_le _, hq, rfl⟩
                 · rcases k with _ | k
                   · exact ⟨hr, Nat.zero_le _, hr, rfl⟩
-                  · omega
+                  · wr_omega
               · intro x y hxy hy
                 have hy' : y < 3 := by simpa using hy
                 rcases x with _ | _ | x <;> rcases y with _ | _ | y
-                · omega
+                · wr_omega
                 · exact hpq
                 · rcases y with _ | y
                   · exact lt_trans hpq hqr
-                  · omega
-                · omega
-                · omega
+                  · wr_omega
+                · wr_omega
+                · wr_omega
                 · rcases y with _ | y
                   · exact hqr
-                  · omega
-                · omega
-                · omega
-                · omega
+                  · wr_omega
+                · wr_omega
+                · wr_omega
+                · wr_omega
             -- Compare cyclic order of `(a, b, c)`!
             have hbad : ∀ p q r (hp : p < (t_H i).length) (hq : q < (t_H i).length) (hr : r < (t_H i).length),
                 p < q → q < r → ¬ Ω_H.IsClockwise3 ((t_H i)[p]'hp) ((t_H i)[r]'hr) ((t_H i)[q]'hq) := by
@@ -466,14 +466,14 @@ private theorem exists_ordered_edge_chain {X : Type} [TopologicalSpace X] [T2Spa
     have hLE : L ∈ E := hg.line_mem hl hxy (hsub.trans subset_union_right) hi
     refine ⟨[L], [x, y], by simp, rfl, by simp [hxy], fun _ => ⟨rfl, rfl⟩, ?_, ?_⟩
     · intro j hj _ _
-      have hj0 : j = 0 := by simp at hj; omega
+      have hj0 : j = 0 := by simp at hj; wr_omega
       subst hj0
       exact ⟨hLE, Subset.rfl, hi⟩
     · intro j hj
       have hj2 : j < 2 := by simpa using hj
       rcases j with _ | j
       · exact ⟨hl.left_mem, hx⟩
-      · have : j = 0 := by omega
+      · have : j = 0 := by wr_omega
         subst this; exact ⟨hl.right_mem, hy⟩
   · obtain ⟨w, hw⟩ := nonempty_iff_ne_empty.mpr hbase
     obtain ⟨a, ha, hr, h0, h1⟩ := hl.exists_arc
@@ -531,7 +531,7 @@ private theorem exists_ordered_edge_chain {X : Type} [TopologicalSpace X] [T2Spa
       exact hx_not_L₂ hx_in.1
     obtain ⟨es₂, vs₂, hne₂, hlen₂, hnodup₂, hhl₂, hedge₂, hmem₂⟩ :=
       ih (L₂ ∩ V).ncard hlt_card rfl hl₂ hw₀_ne_y ht₀.1 hy (hL₂_sub.trans hsub)
-    have hvs₂_ne : vs₂ ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hvs₂_ne : vs₂ ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     refine ⟨L₁ :: es₂, x :: vs₂, List.cons_ne_nil _ _, by simp [hlen₂], ?_, ?_, ?_, ?_⟩
     · refine List.nodup_cons.mpr ⟨fun hx_in => ?_, hnodup₂⟩
       obtain ⟨j, hj, rfl⟩ := List.getElem_of_mem hx_in
@@ -542,16 +542,16 @@ private theorem exists_ordered_edge_chain {X : Type} [TopologicalSpace X] [T2Spa
       rcases j with _ | j
       · refine ⟨hL₁_E, hL₁_sub, ?_⟩
         simp only [List.getElem_cons_zero, List.getElem_cons_succ, hL₁_inter]
-        have hvs0 : vs₂[0]'(by omega) = w₀ := by
+        have hvs0 : vs₂[0]'(by wr_omega) = w₀ := by
           rw [← List.head_eq_getElem_zero]; exact (hhl₂ hvs₂_ne).1
         rw [hvs0]
-      · have hj' : j < es₂.length := by simp at hj; omega
-        obtain ⟨hE, hsub₂, hi₂⟩ := hedge₂ j hj' (by omega) (by omega)
+      · have hj' : j < es₂.length := by simp at hj; wr_omega
+        obtain ⟨hE, hsub₂, hi₂⟩ := hedge₂ j hj' (by wr_omega) (by wr_omega)
         exact ⟨hE, hsub₂.trans hL₂_sub, hi₂⟩
     · intro j hj
       rcases j with _ | j
       · exact ⟨hl.left_mem, hx⟩
-      · have hj' : j < vs₂.length := by simp at hj; omega
+      · have hj' : j < vs₂.length := by simp at hj; wr_omega
         have hm := hmem₂ j hj'
         exact ⟨hL₂_sub hm.1, hm.2⟩
 
@@ -631,23 +631,23 @@ private theorem exists_capped_dissection {β : Type} {a b d r : ℕ} {H : _root_
         · exact ⟨hq, Nat.zero_le _, hq, rfl⟩
         · rcases m with _ | m
           · exact ⟨hs, Nat.zero_le _, hs, rfl⟩
-          · omega
+          · wr_omega
       · intro x y hxy hy
         have hy' : y < 3 := by simpa using hy
         rcases x with _ | _ | x <;> rcases y with _ | _ | y
-        · omega
+        · wr_omega
         · exact hpq
         · rcases y with _ | y
           · exact lt_trans hpq hqs
-          · omega
-        · omega
-        · omega
+          · wr_omega
+        · wr_omega
+        · wr_omega
         · rcases y with _ | y
           · exact hqs
-          · omega
-        · omega
-        · omega
-        · omega
+          · wr_omega
+        · wr_omega
+        · wr_omega
+        · wr_omega
     · intro x hx y hy heq
       have hx' : x ∈ V(O.G₀) := ((O.ht_eq i).symm.subset (hbar ▸ hx)).1
       have hy' : y ∈ V(O.G₀) := ((O.ht_eq i).symm.subset (hbar ▸ hy)).1
@@ -756,15 +756,15 @@ private theorem exists_capped_dissection {β : Type} {a b d r : ℕ} {H : _root_
           · exact ⟨(hL_line p hp).left_mem, Or.inl (mem_biUnion hp (Or.inl rfl))⟩
           · exact ⟨(hL_line p hp).right_mem, Or.inl (mem_biUnion hp (Or.inr rfl))⟩
       · obtain ⟨i, q, rfl⟩ := mem_iUnion.mp he
-        let qn : Fin (BC i).k := ⟨(q.1 + 1) % (BC i).k, Nat.mod_lt _ (by have := (BC i).hk; omega)⟩
+        let qn : Fin (BC i).k := ⟨(q.1 + 1) % (BC i).k, Nat.mod_lt _ (by have := (BC i).hk; wr_omega)⟩
         have hqne : q ≠ qn := by
           intro h
           have hval : q.1 = (q.1 + 1) % (BC i).k := congrArg Fin.val h
           have hk3 := (BC i).hk
           by_cases h1 : q.1 + 1 < (BC i).k
-          · rw [Nat.mod_eq_of_lt h1] at hval; omega
-          · have : q.1 + 1 = (BC i).k := by omega
-            rw [this, Nat.mod_self] at hval; omega
+          · rw [Nat.mod_eq_of_lt h1] at hval; wr_omega
+          · have : q.1 + 1 = (BC i).k := by wr_omega
+            rw [this, Nat.mod_self] at hval; wr_omega
         refine ⟨(BC i).v q, (BC i).v qn, fun h => hqne ((BC i).hv_inj h), (BC i).he_line q, ?_⟩
         ext x
         constructor
@@ -999,34 +999,34 @@ private theorem exists_capped_dissection {β : Type} {a b d r : ℕ} {H : _root_
         obtain ⟨ε, hε, hball⟩ := hpreU t ht_in
         have hseg_inf : (Metric.ball t ε).Infinite := by
           let δ := min (ε / 2) (1 / 2 : ℝ)
-          have hδ : 0 < δ := lt_min (by linarith) (by norm_num)
+          have hδ : 0 < δ := lt_min (by wr_linarith) (by norm_num)
           by_cases ht_half : (t : ℝ) ≤ 1 / 2
-          · refine Set.Infinite.mono ?_ (Ioo_infinite (a := (t : ℝ)) (b := (t : ℝ) + δ) (by linarith)
+          · refine Set.Infinite.mono ?_ (Ioo_infinite (a := (t : ℝ)) (b := (t : ℝ) + δ) (by wr_linarith)
               |>.image (f := fun r : ℝ => (⟨max 0 (min 1 r), le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩ : 𝕀)) ?_)
             · rintro _ ⟨r, ⟨hr1, hr2⟩, rfl⟩
               have hr01 : r ∈ Icc (0 : ℝ) 1 := ⟨le_trans t.2.1 hr1.le, by
-                have : δ ≤ 1 / 2 := min_le_right _ _; linarith⟩
+                have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith⟩
               have hval : (⟨max 0 (min 1 r), le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩ : 𝕀).1 = r := by
                 simp [min_eq_right hr01.2, max_eq_right hr01.1]
-              rw [Metric.mem_ball, Subtype.dist_eq, hval, Real.dist_eq, abs_of_pos (by linarith)]
-              have : δ ≤ ε / 2 := min_le_left _ _; linarith
+              rw [Metric.mem_ball, Subtype.dist_eq, hval, Real.dist_eq, abs_of_pos (by wr_linarith)]
+              have : δ ≤ ε / 2 := min_le_left _ _; wr_linarith
             · intro r₁ hr₁ r₂ hr₂ heq
-              have h1 : r₁ ∈ Icc (0 : ℝ) 1 := ⟨le_trans t.2.1 hr₁.1.le, by have : δ ≤ 1 / 2 := min_le_right _ _; linarith [hr₁.2]⟩
-              have h2 : r₂ ∈ Icc (0 : ℝ) 1 := ⟨le_trans t.2.1 hr₂.1.le, by have : δ ≤ 1 / 2 := min_le_right _ _; linarith [hr₂.2]⟩
+              have h1 : r₁ ∈ Icc (0 : ℝ) 1 := ⟨le_trans t.2.1 hr₁.1.le, by have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith [hr₁.2]⟩
+              have h2 : r₂ ∈ Icc (0 : ℝ) 1 := ⟨le_trans t.2.1 hr₂.1.le, by have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith [hr₂.2]⟩
               have hv := congrArg Subtype.val heq
               simpa [min_eq_right h1.2, max_eq_right h1.1, min_eq_right h2.2, max_eq_right h2.1] using hv
-          · refine Set.Infinite.mono ?_ (Ioo_infinite (a := (t : ℝ) - δ) (b := (t : ℝ)) (by linarith)
+          · refine Set.Infinite.mono ?_ (Ioo_infinite (a := (t : ℝ) - δ) (b := (t : ℝ)) (by wr_linarith)
               |>.image (f := fun r : ℝ => (⟨max 0 (min 1 r), le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩ : 𝕀)) ?_)
             · rintro _ ⟨r, ⟨hr1, hr2⟩, rfl⟩
-              have hr01 : r ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; linarith,
+              have hr01 : r ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith,
                 le_trans hr2.le t.2.2⟩
               have hval : (⟨max 0 (min 1 r), le_max_left _ _, max_le (by norm_num) (min_le_left _ _)⟩ : 𝕀).1 = r := by
                 simp [min_eq_right hr01.2, max_eq_right hr01.1]
-              rw [Metric.mem_ball, Subtype.dist_eq, hval, Real.dist_eq, abs_of_neg (by linarith)]
-              have : δ ≤ ε / 2 := min_le_left _ _; linarith
+              rw [Metric.mem_ball, Subtype.dist_eq, hval, Real.dist_eq, abs_of_neg (by wr_linarith)]
+              have : δ ≤ ε / 2 := min_le_left _ _; wr_linarith
             · intro r₁ hr₁ r₂ hr₂ heq
-              have h1 : r₁ ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; linarith [hr₁.1], le_trans hr₁.2.le t.2.2⟩
-              have h2 : r₂ ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; linarith [hr₂.1], le_trans hr₂.2.le t.2.2⟩
+              have h1 : r₁ ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith [hr₁.1], le_trans hr₁.2.le t.2.2⟩
+              have h2 : r₂ ∈ Icc (0 : ℝ) 1 := ⟨by have : δ ≤ 1 / 2 := min_le_right _ _; wr_linarith [hr₂.1], le_trans hr₂.2.le t.2.2⟩
               have hv := congrArg Subtype.val heq
               simpa [min_eq_right h1.2, max_eq_right h1.1, min_eq_right h2.2, max_eq_right h2.1] using hv
         exact hseg_inf.mono hball
@@ -1216,7 +1216,7 @@ private theorem exists_contractPath_of_baseEdge
         (D.equiv (P.edges[j]'hj)).1.1.1 ∈ O.edgeOf e ∧
         (D.equiv (NM₀.t0 (P.edges[j]'hj))).1.1.1 ∈ O.edgeOf e) ∧
       (∀ (j : ℕ) (hj : j + 1 < P.edges.length),
-        ∀ w ∈ V(O.G₀), O.ν w ≠ (D.equiv (NM₀.t0 (P.edges[j]'(by omega)))).1.1.1) := by
+        ∀ w ∈ V(O.G₀), O.ν w ≠ (D.equiv (NM₀.t0 (P.edges[j]'(by wr_omega)))).1.1.1) := by
   classical
   intro NM₀
   have hl : IsLineWithEnds (O.edgeOf e) (O.ν u) (O.ν v) :=
@@ -1224,34 +1224,34 @@ private theorem exists_contractPath_of_baseEdge
   have hne_ν : O.ν u ≠ O.ν v := fun h => huv (O.hν_inj hlink.left_mem hlink.right_mem h)
   obtain ⟨es, vs, hes_ne, hvs_len, hvs_nodup, hvs_hl, hes_spec, hvs_mem⟩ :=
     exists_ordered_edge_chain hd_cap.graph (O.edgeOf e ∩ V_cap).ncard rfl hl hne_ν huV hvV hsub
-  have hvs_ne : vs ≠ [] := List.ne_nil_of_length_pos (by omega)
-  have hvs0 : vs[0]'(by omega) = O.ν u := by
+  have hvs_ne : vs ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+  have hvs0 : vs[0]'(by wr_omega) = O.ν u := by
     rw [← List.head_eq_getElem_zero]; exact (hvs_hl hvs_ne).1
-  have hvslast : vs[es.length]'(by omega) = O.ν v := by
-    rw [← (hvs_hl hvs_ne).2, List.getLast_eq_getElem]; congr 1; omega
+  have hvslast : vs[es.length]'(by wr_omega) = O.ν v := by
+    rw [← (hvs_hl hvs_ne).2, List.getLast_eq_getElem]; congr 1; wr_omega
   have hface_ex : ∀ j : Fin es.length, ∃ Φ ∈ 𝓕_cap, es[j] ⊆ discBd Φ :=
-    fun j => exists_face_of_edge hd_cap (hes_spec j.1 j.2 (by omega) (by omega)).1
+    fun j => exists_face_of_edge hd_cap (hes_spec j.1 j.2 (by wr_omega) (by wr_omega)).1
   choose Φ_j hΦ_mem hΦ_sub using hface_ex
   let f_j : Fin es.length → Fin D.map.F := fun j =>
-    D.equiv.symm ⟨(⟨vs[j.1]'(by omega), (hvs_mem j.1 (by omega)).2⟩,
-      ⟨es[j.1]'j.2, (hes_spec j.1 j.2 (by omega) (by omega)).1⟩, ⟨Φ_j j, hΦ_mem j⟩),
+    D.equiv.symm ⟨(⟨vs[j.1]'(by wr_omega), (hvs_mem j.1 (by wr_omega)).2⟩,
+      ⟨es[j.1]'j.2, (hes_spec j.1 j.2 (by wr_omega) (by wr_omega)).1⟩, ⟨Φ_j j, hΦ_mem j⟩),
       by
-        have h : vs[j.1]'(by omega) ∈ es[j.1]'j.2 ∩ V_cap := by
-          rw [(hes_spec j.1 j.2 (by omega) (by omega)).2.2]; exact Or.inl rfl
+        have h : vs[j.1]'(by wr_omega) ∈ es[j.1]'j.2 ∩ V_cap := by
+          rw [(hes_spec j.1 j.2 (by wr_omega) (by wr_omega)).2.2]; exact Or.inl rfl
         exact h.1,
       hΦ_sub j⟩
-  have hf_v : ∀ j : Fin es.length, (D.equiv (f_j j)).1.1.1 = vs[j.1]'(by omega) := fun j => by
+  have hf_v : ∀ j : Fin es.length, (D.equiv (f_j j)).1.1.1 = vs[j.1]'(by wr_omega) := fun j => by
     simp [f_j]
   have hf_e : ∀ j : Fin es.length, (D.equiv (f_j j)).1.2.1.1 = es[j.1]'j.2 := fun j => by
     simp [f_j]
-  have hf_t0_v : ∀ j : Fin es.length, (D.equiv (D.map.t0 (f_j j))).1.1.1 = vs[j.1 + 1]'(by omega) := by
+  have hf_t0_v : ∀ j : Fin es.length, (D.equiv (D.map.t0 (f_j j))).1.1.1 = vs[j.1 + 1]'(by wr_omega) := by
     intro j
     have heq : (D.equiv (D.map.t0 (f_j j))).1.2.1.1 = es[j.1]'j.2 := by
       rw [show (D.equiv (D.map.t0 (f_j j))).1.2.1 = (D.equiv (f_j j)).1.2.1 from D.t0_edge _]
       exact hf_e j
     have hmem : (D.equiv (D.map.t0 (f_j j))).1.1.1 ∈ es[j.1]'j.2 ∩ V_cap :=
       ⟨heq ▸ (D.equiv (D.map.t0 (f_j j))).2.1, (D.equiv (D.map.t0 (f_j j))).1.1.2⟩
-    rw [(hes_spec j.1 j.2 (by omega) (by omega)).2.2] at hmem
+    rw [(hes_spec j.1 j.2 (by wr_omega) (by wr_omega)).2.2] at hmem
     rcases hmem with h1 | h2
     · exfalso
       apply D.isClosed.t0_ne (f_j j)
@@ -1261,17 +1261,17 @@ private theorem exists_contractPath_of_baseEdge
         (Prod.ext (D.t0_edge _) (D.t0_face _))
     · exact h2
   have hinternal : ∀ (j : ℕ) (hj : j + 1 < es.length),
-      ∀ w ∈ V(O.G₀), O.ν w ≠ vs[j + 1]'(by omega) := by
+      ∀ w ∈ V(O.G₀), O.ν w ≠ vs[j + 1]'(by wr_omega) := by
     intro j hj w hw heq
-    have hmemL : O.ν w ∈ O.edgeOf e := heq ▸ (hvs_mem (j + 1) (by omega)).1
+    have hmemL : O.ν w ∈ O.edgeOf e := heq ▸ (hvs_mem (j + 1) (by wr_omega)).1
     obtain ⟨w', hw'⟩ := O.hedge_inc e hlink.edge_mem w hw hmemL
     rcases O.G₀.eq_or_eq_of_isLink_of_isLink hw' hlink with rfl | rfl
-    · have : vs[0]'(by omega) = vs[j + 1]'(by omega) := hvs0.trans heq
+    · have : vs[0]'(by wr_omega) = vs[j + 1]'(by wr_omega) := hvs0.trans heq
       have := (List.Nodup.getElem_inj_iff hvs_nodup).mp this
-      omega
-    · have : vs[es.length]'(by omega) = vs[j + 1]'(by omega) := hvslast.trans heq
+      wr_omega
+    · have : vs[es.length]'(by wr_omega) = vs[j + 1]'(by wr_omega) := hvslast.trans heq
       have := (List.Nodup.getElem_inj_iff hvs_nodup).mp this
-      omega
+      wr_omega
   let edgesL : List (Fin NM₀.F) := List.ofFn f_j
   have hedgesL_len : edgesL.length = es.length := List.length_ofFn
   have hes_pos : 0 < es.length := List.length_pos_of_ne_nil hes_ne
@@ -1287,15 +1287,15 @@ private theorem exists_contractPath_of_baseEdge
     edges := edgesL
     hne := hedgesL_ne
     hstart := by
-      rw [List.head_eq_getElem_zero, hget 0 (by omega)]
+      rw [List.head_eq_getElem_zero, hget 0 (by wr_omega)]
       change labS (D.equiv (f_j ⟨0, _⟩)).1.1.1 = some u
       rw [hf_v, hvs0]
       exact hlabS_ν u hlink.left_mem
     hend := by
-      rw [List.getLast_eq_getElem, hget (edgesL.length - 1) (by omega)]
+      rw [List.getLast_eq_getElem, hget (edgesL.length - 1) (by wr_omega)]
       change labS (D.equiv (D.map.t0 (f_j ⟨edgesL.length - 1, _⟩))).1.1.1 = some v
       rw [hf_t0_v]
-      have hidx : edgesL.length - 1 + 1 = es.length := by omega
+      have hidx : edgesL.length - 1 + 1 = es.length := by wr_omega
       simp only [hidx, hvslast]
       exact hlabS_ν v hlink.right_mem
     hchain := by
@@ -1305,10 +1305,10 @@ private theorem exists_contractPath_of_baseEdge
         (Subtype.ext ((hf_t0_v ⟨j, hedgesL_len ▸ h1⟩).trans (hf_v ⟨j + 1, hedgesL_len ▸ h2⟩).symm))
     hunlab := by
       intro j hj
-      rw [hget j (by omega)]
+      rw [hget j (by wr_omega)]
       change labS (D.equiv (D.map.t0 (f_j ⟨j, _⟩))).1.1.1 = none
       rw [hf_t0_v]
-      exact hlabS_none _ (hinternal j (by omega))
+      exact hlabS_none _ (hinternal j (by wr_omega))
     hdistinct := by
       intro p q hp hq hpq hsv
       rw [hget p hp, hget q hq] at hsv
@@ -1316,33 +1316,33 @@ private theorem exists_contractPath_of_baseEdge
       rw [hf_t0_v, hf_t0_v] at heq
       dsimp only at heq
       have := (List.Nodup.getElem_inj_iff hvs_nodup).mp heq
-      omega
+      wr_omega
     hdistinct_start := by
       intro p hp hsv
-      rw [List.head_eq_getElem_zero, hget 0 (by omega), hget p hp] at hsv
+      rw [List.head_eq_getElem_zero, hget 0 (by wr_omega), hget p hp] at hsv
       have heq := congrArg Subtype.val ((D.sameVertex_iff _ _).mp hsv)
       rw [hf_v, hf_t0_v] at heq
       dsimp only at heq
       have := (List.Nodup.getElem_inj_iff hvs_nodup).mp heq
-      omega
+      wr_omega
     havoid := by
       intro j hj i
-      rw [hget j (by omega)]
-      have hno : ∀ z : Fin D.map.F, (D.equiv z).1.2.1.1 = es[j]'(by omega) →
+      rw [hget j (by wr_omega)]
+      have hno : ∀ z : Fin D.map.F, (D.equiv z).1.2.1.1 = es[j]'(by wr_omega) →
           ¬ D.map.SameFace z (vf₀ i) := by
         intro z hz_e hsf
         have hz_f : (D.equiv z).1.2.2.1 = O.Δ i :=
           (congrArg Subtype.val ((D.sameFace_iff z (vf₀ i)).mp hsf)).trans (hvf₀_face i)
-        have he_sub_Δ : es[j]'(by omega) ⊆ O.Δ i :=
+        have he_sub_Δ : es[j]'(by wr_omega) ⊆ O.Δ i :=
           (hz_e ▸ hz_f ▸ (D.equiv z).2.2).trans (discBd_subset _)
-        have hv_in_es : vs[j + 1]'(by omega) ∈ es[j]'(by omega) := by
-          have : vs[j + 1]'(by omega) ∈ es[j]'(by omega) ∩ V_cap := by
-            rw [(hes_spec j (by omega) (by omega) (by omega)).2.2]; exact Or.inr rfl
+        have hv_in_es : vs[j + 1]'(by wr_omega) ∈ es[j]'(by wr_omega) := by
+          have : vs[j + 1]'(by wr_omega) ∈ es[j]'(by wr_omega) ∩ V_cap := by
+            rw [(hes_spec j (by wr_omega) (by wr_omega) (by wr_omega)).2.2]; exact Or.inr rfl
           exact this.1
-        have hv_in_L : vs[j + 1]'(by omega) ∈ O.edgeOf e :=
-          (hes_spec j (by omega) (by omega) (by omega)).2.1 hv_in_es
+        have hv_in_L : vs[j + 1]'(by wr_omega) ∈ O.edgeOf e :=
+          (hes_spec j (by wr_omega) (by wr_omega) (by wr_omega)).2.1 hv_in_es
         obtain ⟨w, hw, hwx⟩ := O.hedge_Δ i e hlink.edge_mem ⟨hv_in_L, he_sub_Δ hv_in_es⟩
-        exact hinternal j (by omega) w hw hwx
+        exact hinternal j (by wr_omega) w hw hwx
       refine ⟨hno _ (hf_e _), hno _ ?_⟩
       rw [show (D.equiv (D.map.t2 (f_j ⟨j, _⟩))).1.2.1 = (D.equiv (f_j ⟨j, _⟩)).1.2.1 from D.t2_edge _]
       exact hf_e _
@@ -1351,15 +1351,15 @@ private theorem exists_contractPath_of_baseEdge
     dsimp only at hj ⊢
     rw [hget j hj]
     refine ⟨?_, ?_⟩
-    · rw [hf_v]; exact (hvs_mem j (by omega)).1
+    · rw [hf_v]; exact (hvs_mem j (by wr_omega)).1
     · change (D.equiv (D.map.t0 (f_j ⟨j, _⟩))).1.1.1 ∈ O.edgeOf e
-      rw [hf_t0_v]; exact (hvs_mem (j + 1) (by omega)).1
+      rw [hf_t0_v]; exact (hvs_mem (j + 1) (by wr_omega)).1
   · intro j hj
     dsimp only at hj ⊢
-    rw [hget j (by omega)]
+    rw [hget j (by wr_omega)]
     change ∀ w ∈ V(O.G₀), O.ν w ≠ (D.equiv (D.map.t0 (f_j ⟨j, _⟩))).1.1.1
     rw [hf_t0_v]
-    exact hinternal j (by omega)
+    exact hinternal j (by wr_omega)
 
 private theorem package_almostEmbedding_of_baseMap
     {β : Type} {a b d r : ℕ} {H : _root_.Graph ℕ β}
@@ -1486,12 +1486,12 @@ private theorem package_almostEmbedding_of_baseMap
       · intro v p q s hpq hqs hvp hvs
         have hslt : s < (O.t i).length := by
           by_contra hge
-          have hge' : (Wfn i).bags.length ≤ s := by rw [hW_bags_len]; omega
+          have hge' : (Wfn i).bags.length ≤ s := by rw [hW_bags_len]; wr_omega
           rw [List.getD_eq_default _ _ hge'] at hvs
           simp at hvs
-        have h1 : v ∈ X_ring i ⟨p, by omega⟩ := (hW_bag_mem i ⟨p, by omega⟩ v).mp hvp
+        have h1 : v ∈ X_ring i ⟨p, by wr_omega⟩ := (hW_bag_mem i ⟨p, by wr_omega⟩ v).mp hvp
         have h2 : v ∈ X_ring i ⟨s, hslt⟩ := (hW_bag_mem i ⟨s, hslt⟩ v).mp hvs
-        exact (hW_bag_mem i ⟨q, by omega⟩ v).mpr (hX_int i ⟨p, by omega⟩ ⟨q, by omega⟩ ⟨s, hslt⟩ hpq hqs ⟨h1, h2⟩)
+        exact (hW_bag_mem i ⟨q, by wr_omega⟩ v).mpr (hX_int i ⟨p, by wr_omega⟩ ⟨q, by wr_omega⟩ ⟨s, hslt⟩ hpq hqs ⟨h1, h2⟩)
     · intro W hW
       obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hW
       exact ⟨(vf₂ i).2, hvf₂_app i⟩
@@ -1505,7 +1505,7 @@ private theorem package_almostEmbedding_of_baseMap
         apply Fin.ext; simp [E, Wfn, j']
       rw [hfi, hfj]
       exact hvf₂_disj i' j' hij'
-  · change 2 - M₂.eulerChar ≤ (2 * a + b : ℤ); omega
+  · change 2 - M₂.eulerChar ≤ (2 * a + b : ℤ); wr_omega
   · simpa [E] using O.hk
   · intro W hW bag hbag
     obtain ⟨i, rfl⟩ := List.mem_ofFn.mp hW
@@ -1618,7 +1618,7 @@ private theorem assemble_almostEmbedding_of_dissection
           (D.equiv (P.edges[l]'hl)).1.1.1 ∈ O.edgeOf (eOf BList[j] (hBL_mem j)) ∧
           (D.equiv (NM₀.t0 (P.edges[l]'hl))).1.1.1 ∈ O.edgeOf (eOf BList[j] (hBL_mem j))) ∧
         (∀ (l : ℕ) (hl : l + 1 < P.edges.length),
-          ∀ w ∈ V(O.G₀), O.ν w ≠ (D.equiv (NM₀.t0 (P.edges[l]'(by omega)))).1.1.1) := by
+          ∀ w ∈ V(O.G₀), O.ν w ≠ (D.equiv (NM₀.t0 (P.edges[l]'(by wr_omega)))).1.1.1) := by
     intro j
     have hp := hBL_mem j
     have ⟨hne, _, hlink⟩ := hBP BList[j] hp
@@ -1642,7 +1642,7 @@ private theorem assemble_almostEmbedding_of_dissection
       · exact hBpne (by rw [hpp, hqq, h1, h2])
       · exact hBpne (by rw [hpp, hqq, h1, h2, Sym2.eq_swap])
       · exact absurd (h1.trans h2.symm) hne_p
-    have h1_in := (hP_inE ip j (by omega)).2
+    have h1_in := (hP_inE ip j (by wr_omega)).2
     have h1_int := hP_int ip j hj
     refine ⟨fun hsv => ?_, fun hsv => ?_⟩
     · have heq_v := congrArg Subtype.val ((D.sameVertex_iff _ _).mp hsv)
@@ -1787,7 +1787,7 @@ public theorem exists_almostEmbedding_of_isOutgrowthByRings
       have heG₀ : e ∈ E(O.G₀) := by
         rcases heH with h0 | h1
         · exact h0
-        · obtain ⟨i, _⟩ := mem_iUnion.mp h1; exact absurd i.2 (by omega)
+        · obtain ⟨i, _⟩ := mem_iUnion.mp h1; exact absurd i.2 (by wr_omega)
       have hlink₀ : O.G₀.IsLink e u v := (O.hG₀_le.isLink_iff heG₀).mpr hlink
       have hmem : s(u, v) ∈ BasePairs := (hBP_iff u v).mpr ⟨hne, e, hlink₀⟩
       rw [hBP_empty] at hmem; simp at hmem
@@ -1800,13 +1800,13 @@ public theorem exists_almostEmbedding_of_isOutgrowthByRings
       · intro v hv _; exact Or.inl ((hM_node_iff v).mpr (hVH.mem_toFinset.mp hv))
       · intro u v huv _ _; exact absurd huv (hH_no_adj u v)
     · rw [hM_euler, show M₀.eulerChar = Map.sphere.eulerChar from rfl, Map.eulerChar_sphere]
-      omega
+      wr_omega
     · simp
   · -- Non-trivial case: `0 < O.k ∨ BasePairs.Nonempty`.
     have hNonTriv : 0 < O.k ∨ BasePairs.Nonempty := by
       by_contra h
       push Not at h
-      exact hTriv ⟨by omega, h.2⟩
+      exact hTriv ⟨by wr_omega, h.2⟩
     have hBP_ex : ∀ (p : Sym2 ℕ) (_ : p ∈ BasePairs),
         ∃ (u v : ℕ) (e : β), u ≠ v ∧ p = s(u, v) ∧ O.G₀.IsLink e u v := by
       intro p hp

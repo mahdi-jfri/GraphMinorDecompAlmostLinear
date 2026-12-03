@@ -37,7 +37,7 @@ lemma refGraftWeightedLTree_leaves_sub {α : Type*} (w : α → ℕ) (xs : List 
   intro x hx
   unfold refGraftWeightedLTree at hx
   dsimp only [] at hx
-  set nonEmptyTrees := (List.range (LTree.ceilLog2 xs.length + 1)).filterMap fun i =>
+  wr_set nonEmptyTrees := (List.range (LTree.ceilLog2 xs.length + 1)).filterMap fun i =>
     let Gi := xs.filter fun a => decide (refGraftCappedBucket xs.length (xs.map w).sum (w a) = i)
     if h : Gi = [] then none else some (refGraftHeapLTree Gi h)
   by_cases hneT : nonEmptyTrees = []
@@ -144,7 +144,7 @@ private lemma refGraftFillBagsModel_one_replace {uExtra B localCap bl : ℕ}
   have htkL : (locBag.take (uExtra * B)).length = uExtra * B := by
     rw [List.length_take, hbfL]; exact Nat.min_eq_left (Nat.mul_le_mul_right B (le_of_lt hu_lt))
   have hbagL : (refGraftReplaceBagBlock locBag B uExtra 1 srcRow).length = localCap * B :=
-    refGraftReplaceBagBlock_length hbfL (by omega) (by simpa using hsrcL)
+    refGraftReplaceBagBlock_length hbfL (by wr_omega) (by simpa using hsrcL)
   refine ⟨by rw [List.length_set, hblL], hbagL, ?_, ?_, ?_⟩
   · rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hblL]; exact hu_lt), List.getElem_set_self]
   · unfold refGraftReplaceBagBlock flatRow
@@ -159,10 +159,10 @@ private lemma refGraftFillBagsModel_one_replace {uExtra B localCap bl : ℕ}
       by_cases hlt : u < uExtra
       · have huB : (u + 1) * B ≤ uExtra * B := Nat.mul_le_mul_right B hlt
         have hadd : (u + 1) * B = u * B + B := by ring
-        rw [List.append_assoc, List.drop_append_of_le_length (by rw [htkL]; omega),
-          List.take_append_of_le_length (by rw [List.length_drop, htkL]; omega),
-          List.drop_take, List.take_take, Nat.min_eq_left (by omega)]
-      · have hge : uExtra + 1 ≤ u := by omega
+        rw [List.append_assoc, List.drop_append_of_le_length (by rw [htkL]; wr_omega),
+          List.take_append_of_le_length (by rw [List.length_drop, htkL]; wr_omega),
+          List.drop_take, List.take_take, Nat.min_eq_left (by wr_omega)]
+      · have hge : uExtra + 1 ≤ u := by wr_omega
         have h2 : (locBag.take (uExtra * B) ++ srcRow).length = (uExtra + 1) * B := by
           rw [List.length_append, htkL, hsrcL]; ring
         have h3 : (uExtra + 1) * B ≤ u * B := Nat.mul_le_mul_right B hge
@@ -199,7 +199,7 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
       ¬ (st.nextFree ≤ unitRoot.getD cid 0 ∧ unitRoot.getD cid 0 < st.nextFree + k)) :
     let st' := refGraftBuildOneLeafModelU ell head k B localCap leafNext unitWeight unitRoot st
     let walk := refGraftWalkLeaf leafNext head k
-    let hne : walk ≠ [] := List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; omega)
+    let hne : walk ≠ [] := List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; wr_omega)
     let lt := (refGraftWeightedLTree (fun cid => unitWeight.getD cid 0) walk hne).map
       (fun cid => unitRoot.getD cid 0)
     let uExtra := st.nextFree + (k - 1)
@@ -232,24 +232,24 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
         flatRow st'.locBag B u = flatRow st.locBag B u) := by
   have h1_lens := refGraftBuildOneLeafModel_lengths (head := head) (leafNext := leafNext)
     (unitWeight := unitWeight) (unitRoot := unitRoot) hk1 hbcL hboL hbuL hbiL hbl_ell hbfL
-    (lt_of_lt_of_le hell_lt (by omega)) (by omega)
+    (lt_of_lt_of_le hell_lt (by wr_omega)) (by wr_omega)
   have h1_real := refGraftBuildOneLeafModel_realizes (unitWeight := unitWeight) hk1 hbcL hboL hbuL hbiL hbrL
     hpL hlL hrL hblL hbfL hell_lt hell_leaf hbl_ell hbag_ell_pad
-    (fun u hu => (hfresh_empty u ⟨hu.1, by omega⟩).2.2.2.2)
-    (by omega) hwalk_roots_lt hwalk_roots_nd
-    (fun cid hcid h => hwalk_roots_disj_int cid hcid ⟨h.1, by omega⟩)
+    (fun u hu => (hfresh_empty u ⟨hu.1, by wr_omega⟩).2.2.2.2)
+    (by wr_omega) hwalk_roots_lt hwalk_roots_nd
+    (fun cid hcid h => hwalk_roots_disj_int cid hcid ⟨h.1, by wr_omega⟩)
   obtain ⟨root, hroot_lt, hnf1, hflat1, hl_ell1, hr_ell1, hbag1_in, hpar1_out, hlr1_out, hbag1_out⟩ := h1_real
-  set st1 := refGraftBuildOneLeafModel ell head k B localCap leafNext unitWeight unitRoot st
-  set uExtra := st.nextFree + (k - 1)
-  have huE_lt : uExtra < localCap := by dsimp only [uExtra]; omega
-  have hell_lt_cap : ell < localCap := lt_of_lt_of_le hell_lt (by omega)
-  have huE_ne_ell : uExtra ≠ ell := by dsimp only [uExtra]; omega
+  wr_set st1 := refGraftBuildOneLeafModel ell head k B localCap leafNext unitWeight unitRoot st
+  wr_set uExtra := st.nextFree + (k - 1)
+  have huE_lt : uExtra < localCap := by dsimp only [uExtra]; wr_omega
+  have hell_lt_cap : ell < localCap := lt_of_lt_of_le hell_lt (by wr_omega)
+  have huE_ne_ell : uExtra ≠ ell := by dsimp only [uExtra]; wr_omega
   have huE_not_int1 : ¬ (st.nextFree ≤ uExtra ∧ uExtra < st.nextFree + (k - 1)) := by
-    dsimp only [uExtra]; omega
+    dsimp only [uExtra]; wr_omega
   have huE_not_walk : uExtra ∉ (refGraftWalkLeaf leafNext head k).map (fun cid => unitRoot.getD cid 0) := by
     intro hm; rw [List.mem_map] at hm
     obtain ⟨cid, hcid, hEq⟩ := hm
-    exact hwalk_roots_disj_int cid hcid (by rw [hEq]; dsimp only [uExtra]; omega)
+    exact hwalk_roots_disj_int cid hcid (by rw [hEq]; dsimp only [uExtra]; wr_omega)
   have hroot_ne_uE : root ≠ uExtra := by
     intro he; subst he
     rcases hflat1.root_mem_or_leaf with hm | hl
@@ -257,8 +257,8 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
     · have hroot_par1 := hflat1.root_par
       have huE_par1 : st1.locPar.getD uExtra localCap = localCap := by
         rw [hpar1_out uExtra huE_lt huE_not_walk huE_not_int1]
-        exact (hfresh_empty uExtra ⟨by dsimp only [uExtra]; omega, by dsimp only [uExtra]; omega⟩).1
-      rw [huE_par1] at hroot_par1; omega
+        exact (hfresh_empty uExtra ⟨by dsimp only [uExtra]; wr_omega, by dsimp only [uExtra]; wr_omega⟩).1
+      rw [huE_par1] at hroot_par1; wr_omega
   have hp1L : st1.locPar.length = localCap := h1_lens.2.2.2.2.2.2.1.trans hpL
   have hl1L : st1.locLeft.length = localCap := h1_lens.2.2.2.2.2.2.2.1.trans hlL
   have hr1L : st1.locRight.length = localCap := h1_lens.2.2.2.2.2.2.2.2.1.trans hrL
@@ -266,38 +266,38 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
   have hbf1L : st1.locBag.length = localCap * B := h1_lens.2.2.2.2.2.2.2.2.2.2
   have huE_bag1 : flatRow st1.locBag B uExtra = List.replicate B 0 :=
     (hbag1_out uExtra huE_lt huE_not_int1).2.trans
-      (hfresh_empty uExtra ⟨by dsimp only [uExtra]; omega, by dsimp only [uExtra]; omega⟩).2.2.2.2
+      (hfresh_empty uExtra ⟨by dsimp only [uExtra]; wr_omega, by dsimp only [uExtra]; wr_omega⟩).2.2.2.2
   have huE_lr1 : st1.locLeft.getD uExtra localCap = localCap ∧ st1.locRight.getD uExtra localCap = localCap := by
     have h := hlr1_out uExtra huE_lt huE_ne_ell huE_not_int1
-    have h0 := hfresh_empty uExtra ⟨by dsimp only [uExtra]; omega, by dsimp only [uExtra]; omega⟩
+    have h0 := hfresh_empty uExtra ⟨by dsimp only [uExtra]; wr_omega, by dsimp only [uExtra]; wr_omega⟩
     exact ⟨h.1.trans h0.2.1, h.2.trans h0.2.2.1⟩
   have hfill1 := refGraftFillBagsModel_one_replace hbl1L hbf1L huE_lt
     (flatRow_length hbfL hell_lt_cap) hbag_ell_pad huE_bag1
   -- Reparent lt from ell to uExtra, and frame the extra writes
   have hdisj_il1 : ∀ u ∈ Finset.Ico st.nextFree uExtra,
       u ∉ ((refGraftWeightedLTree (fun cid => unitWeight.getD cid 0) (refGraftWalkLeaf leafNext head k)
-        (List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; omega))).map
+        (List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; wr_omega))).map
         fun cid => unitRoot.getD cid 0).leaves := by
     intro u hu hm
     rw [LTree.leaves_map, List.mem_map] at hm
     obtain ⟨cid, hcid, hEq⟩ := hm
     have hcw := refGraftWeightedLTree_leaves_sub _ _ _ cid hcid
     have := Finset.mem_Ico.mp hu
-    exact hwalk_roots_disj_int cid hcw ⟨by omega, by omega⟩
+    exact hwalk_roots_disj_int cid hcw ⟨by wr_omega, by wr_omega⟩
   have hrep := hflat1.reparent hp1L hdisj_il1 (newPar := uExtra)
   have hflat_final : RefGraftLTreeFlat localCap
       ((st1.locPar.set root uExtra).set uExtra ell)
       ((st1.locLeft.set uExtra root).set ell uExtra)
       st1.locRight
       ((refGraftWeightedLTree (fun cid => unitWeight.getD cid 0) (refGraftWalkLeaf leafNext head k)
-        (List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; omega))).map
+        (List.ne_nil_of_length_pos (by rw [refGraftWalkLeaf_length]; wr_omega))).map
         fun cid => unitRoot.getD cid 0)
       root uExtra (Finset.Ico st.nextFree uExtra) := by
     refine hrep.frame (fun u hu => ?_) (fun u hu => ?_) (fun _ _ => rfl)
     · have hu_lt : u < localCap := hu.elim (hflat1.ints_lt u) (hflat1.leaves_lt u)
       have hu_ne_uE : u ≠ uExtra := by
         rcases hu with huI | huL
-        · have := Finset.mem_Ico.mp huI; omega
+        · have := Finset.mem_Ico.mp huI; wr_omega
         · intro he; subst he
           rw [LTree.leaves_map, List.mem_map] at huL
           obtain ⟨cid, hcid, hEq⟩ := huL
@@ -306,9 +306,9 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
         List.getElem_set_ne hu_ne_uE.symm,
         ← List.getD_eq_getElem _ _ (by rw [List.length_set, hp1L]; exact hu_lt)]
     · have hu_rng := Finset.mem_Ico.mp hu
-      have hu_lt : u < localCap := by omega
+      have hu_lt : u < localCap := by wr_omega
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, List.length_set, hl1L]; exact hu_lt),
-        List.getElem_set_ne (by omega), List.getElem_set_ne (by omega),
+        List.getElem_set_ne (by wr_omega), List.getElem_set_ne (by wr_omega),
         ← List.getD_eq_getElem _ _ (by rw [hl1L]; exact hu_lt)]
   have hst'_eq : refGraftBuildOneLeafModelU ell head k B localCap leafNext unitWeight unitRoot st =
       { nextFree := st.nextFree + k
@@ -342,33 +342,33 @@ lemma refGraftBuildOneLeafModelU_realizes {ell head k B localCap : ℕ}
   · intro u hu
     by_cases hue : u = uExtra
     · subst hue; exact ⟨hfill1.2.2.1, hfill1.2.2.2.1⟩
-    · have h1 := hbag1_in u ⟨hu.1, by dsimp only [uExtra] at hue; omega⟩
+    · have h1 := hbag1_in u ⟨hu.1, by dsimp only [uExtra] at hue; wr_omega⟩
       have h2 := hfill1.2.2.2.2 u (lt_of_lt_of_le hu.2 hcap) hue
       exact ⟨h2.1.trans h1.1, h2.2.trans h1.2⟩
   · intro u hu huW huInt
-    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; omega, by dsimp only [uExtra] at he; omega⟩
+    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; wr_omega, by dsimp only [uExtra] at he; wr_omega⟩
     have hu_ne_root : u ≠ root := by
       intro he; subst he
       rcases hflat1.root_mem_or_leaf with hm | hl
-      · have := Finset.mem_Ico.mp hm; exact huInt ⟨this.1, by omega⟩
+      · have := Finset.mem_Ico.mp hm; exact huInt ⟨this.1, by wr_omega⟩
       · rw [LTree.leaves_map, List.mem_map] at hl
         obtain ⟨cid, hcid, hEq⟩ := hl
         exact huW (List.mem_map.mpr ⟨cid, refGraftWeightedLTree_leaves_sub _ _ _ cid hcid, hEq⟩)
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set, List.length_set, hp1L]; exact hu),
       List.getElem_set_ne hu_ne_uE.symm, List.getElem_set_ne hu_ne_root.symm,
       ← List.getD_eq_getElem _ _ (by rw [hp1L]; exact hu)]
-    exact hpar1_out u hu huW (fun h => huInt ⟨h.1, by omega⟩)
+    exact hpar1_out u hu huW (fun h => huInt ⟨h.1, by wr_omega⟩)
   · intro u hu huEll huInt
-    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; omega, by dsimp only [uExtra] at he; omega⟩
-    have h1 := hlr1_out u hu huEll (fun h => huInt ⟨h.1, by omega⟩)
+    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; wr_omega, by dsimp only [uExtra] at he; wr_omega⟩
+    have h1 := hlr1_out u hu huEll (fun h => huInt ⟨h.1, by wr_omega⟩)
     refine ⟨?_, h1.2⟩
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set, List.length_set, hl1L]; exact hu),
       List.getElem_set_ne huEll.symm, List.getElem_set_ne hu_ne_uE.symm,
       ← List.getD_eq_getElem _ _ (by rw [hl1L]; exact hu)]
     exact h1.1
   · intro u hu huInt
-    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; omega, by dsimp only [uExtra] at he; omega⟩
-    have h1 := hbag1_out u hu (fun h => huInt ⟨h.1, by omega⟩)
+    have hu_ne_uE : u ≠ uExtra := fun he => huInt ⟨by dsimp only [uExtra] at he; wr_omega, by dsimp only [uExtra] at he; wr_omega⟩
+    have h1 := hbag1_out u hu (fun h => huInt ⟨h.1, by wr_omega⟩)
     have h2 := hfill1.2.2.2.2 u hu hu_ne_uE
     exact ⟨h2.1.trans h1.1, h2.2.trans h1.2⟩
 
@@ -389,12 +389,12 @@ lemma refGraftLeafCountSum_eq_numComps {targetLeaf leafCount : List ℕ} {mX num
     | zero =>
       intro _
       have hnil : ∀ ell, refGraftLeafComps targetLeaf 0 ell = [] := fun ell =>
-        List.eq_nil_iff_forall_not_mem.mpr fun cid hc => by have := refGraftLeafComps_lt hc; omega
+        List.eq_nil_iff_forall_not_mem.mpr fun cid hc => by have := refGraftLeafComps_lt hc; wr_omega
       simp [hnil]
     | succ a ih =>
       intro ha
-      have hprev := ih (by omega)
-      have ha_lt : targetLeaf.getD a 0 < mX := htgt_lt a (by omega)
+      have hprev := ih (by wr_omega)
+      have ha_lt : targetLeaf.getD a 0 < mX := htgt_lt a (by wr_omega)
       have hstep : ∀ ell < mX,
           (refGraftLeafComps targetLeaf (a + 1) ell).length =
             (refGraftLeafComps targetLeaf a ell).length + if targetLeaf.getD a 0 = ell then 1 else 0 := by
@@ -410,12 +410,12 @@ lemma refGraftLeafCountSum_eq_numComps {targetLeaf leafCount : List ℕ} {mX num
           (l.map fun x => f x + g x).sum = (l.map f).sum + (l.map g).sum := by
         intro l f g; induction l with
         | nil => simp
-        | cons x rest ihr => simp [ihr]; omega
+        | cons x rest ihr => simp [ihr]; wr_omega
       rw [hsum_add, hprev]
       have hsum_one : ∀ (n k : ℕ), k < n →
           ((List.range n).map fun ell => if k = ell then 1 else 0).sum = 1 := by
         intro n; induction n with
-        | zero => intro k hk; omega
+        | zero => intro k hk; wr_omega
         | succ n ihn =>
           intro k hk
           rw [List.range_succ, List.map_append, List.sum_append]
@@ -424,9 +424,9 @@ lemma refGraftLeafCountSum_eq_numComps {targetLeaf leafCount : List ℕ} {mX num
             have hz : ((List.range k).map fun ell => if k = ell then 1 else 0).sum = 0 := by
               rw [List.sum_eq_zero_iff]; intro x hx; rw [List.mem_map] at hx
               obtain ⟨ell, hell, rfl⟩ := hx
-              have := List.mem_range.mp hell; simp [show k ≠ ell by omega]
+              have := List.mem_range.mp hell; simp [show k ≠ ell by wr_omega]
             simp [hz]
-          · simp [ihn k (by omega), hkn]
+          · simp [ihn k (by wr_omega), hkn]
       rw [hsum_one mX (targetLeaf.getD a 0) ha_lt]
   unfold refGraftLeafCountSum
   have hcongr : (List.range mX).map (fun ell => leafCount.getD ell 0) =
@@ -514,14 +514,14 @@ lemma refGraftBuildWeightedTreesModelU_realizes
       refGraftLeafCountSum leafCount a ≤ refGraftLeafCountSum leafCount b := by
     intro a b hab; induction b with
     | zero =>
-      have ha0 : a = 0 := by omega
+      have ha0 : a = 0 := by wr_omega
       subst ha0; exact le_rfl
     | succ b ih =>
       by_cases h : a = b + 1
       · subst h; exact le_rfl
       · unfold refGraftLeafCountSum
         rw [List.range_succ, List.map_append, List.sum_append]
-        have := ih (by omega); unfold refGraftLeafCountSum at this; omega
+        have := ih (by wr_omega); unfold refGraftLeafCountSum at this; wr_omega
   have hsum_total : refGraftLeafCountSum leafCount mX = numComps :=
     refGraftLeafCountSum_eq_numComps htgt_lt hcnt_eq
   intro ell; induction ell with
@@ -530,13 +530,13 @@ lemma refGraftBuildWeightedTreesModelU_realizes
     dsimp only [refGraftBuildWeightedTreesModelU, refGraftLeafCountSum]
     rw [List.range_zero, List.map_nil, List.sum_nil, Nat.add_zero]
     exact ⟨rfl, rfl, rfl, rfl, rfl, rfl, hpL, hlL, hrL, hblL, hbfL,
-      fun _ h => by omega, fun _ _ _ _ => rfl, fun _ _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ => ⟨rfl, rfl⟩⟩
+      fun _ h => by wr_omega, fun _ _ _ _ => rfl, fun _ _ _ _ => ⟨rfl, rfl⟩, fun _ _ _ => ⟨rfl, rfl⟩⟩
   | succ ell ih =>
     intro hell
-    have hell_lt : ell < mX := by omega
-    have hprev := ih (by omega)
-    set used := refGraftLeafCountSum leafCount ell
-    set k := leafCount.getD ell 0
+    have hell_lt : ell < mX := by wr_omega
+    have hprev := ih (by wr_omega)
+    wr_set used := refGraftLeafCountSum leafCount ell
+    wr_set k := leafCount.getD ell 0
     have hsum_step : refGraftLeafCountSum leafCount (ell + 1) = used + k := by
       unfold refGraftLeafCountSum
       rw [List.range_succ, List.map_append, List.sum_append]
@@ -575,32 +575,32 @@ lemma refGraftBuildWeightedTreesModelU_realizes
       have hwalk_roots_disj : ∀ cid ∈ refGraftWalkLeaf leafNext (leafHead.getD ell 0) k,
           ¬ (stG.nextFree ≤ unitRoot.getD cid 0 ∧ unitRoot.getD cid 0 < stG.nextFree + k) := fun cid hcid h => by
         rw [hwalk_ell, refGraftLeafComps_mem_iff] at hcid
-        exact hroots_disj_int cid hcid.1 ⟨by omega, by omega⟩
+        exact hroots_disj_int cid hcid.1 ⟨by wr_omega, by wr_omega⟩
       have hell_lr : stG.locLeft.getD ell localCap = localCap ∧ stG.locRight.getD ell localCap = localCap := by
-        have h1 := hlr_u ell (by omega) (fun j hj _ => by omega) (by omega)
+        have h1 := hlr_u ell (by wr_omega) (fun j hj _ => by wr_omega) (by wr_omega)
         have h2 := hleaf_empty ell hell_lt hk
         exact ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
       have hell_bag : stG.locBL.getD ell 0 = st0.locBL.getD ell 0 ∧
           flatRow stG.locBag B ell = flatRow st0.locBag B ell :=
-        hbag_u ell (by omega) (by omega)
+        hbag_u ell (by wr_omega) (by wr_omega)
       have hfresh_ell : ∀ u, stG.nextFree ≤ u ∧ u < stG.nextFree + k →
           stG.locPar.getD u localCap = localCap ∧ stG.locLeft.getD u localCap = localCap ∧
           stG.locRight.getD u localCap = localCap ∧ stG.locBL.getD u 0 = 0 ∧
           flatRow stG.locBag B u = List.replicate B 0 := fun u hu => by
-        have hu_lt : u < localCap := by omega
-        have h0 := hfresh_empty u ⟨by omega, by omega⟩
-        have hpu := hpar_u u hu_lt (fun cid hcid _ he => hroots_disj_int cid hcid ⟨by omega, by omega⟩) (by omega)
-        have hlru := hlr_u u hu_lt (fun j hj _ => by omega) (by omega)
-        have hbu := hbag_u u hu_lt (by omega)
+        have hu_lt : u < localCap := by wr_omega
+        have h0 := hfresh_empty u ⟨by wr_omega, by wr_omega⟩
+        have hpu := hpar_u u hu_lt (fun cid hcid _ he => hroots_disj_int cid hcid ⟨by wr_omega, by wr_omega⟩) (by wr_omega)
+        have hlru := hlr_u u hu_lt (fun j hj _ => by wr_omega) (by wr_omega)
+        have hbu := hbag_u u hu_lt (by wr_omega)
         exact ⟨hpu.trans h0.1, hlru.1.trans h0.2.1, hlru.2.trans h0.2.2.1, hbu.1.trans h0.2.2.2.1,
           hbu.2.trans h0.2.2.2.2⟩
       have hone := refGraftBuildOneLeafModelU_realizes (unitWeight := unitWeight) hk
         (by rw [hbc]; exact hbcL ell hell_lt hk) (by rw [hbo]; exact hboL ell hell_lt hk)
         (by rw [hbu]; exact hbuL ell hell_lt hk) (by rw [hbi]; exact hbiL ell hell_lt hk)
         (by rw [hbr]; exact hbrL ell hell_lt hk)
-        hp hl hr hbl hbf (by omega) hell_lr (by rw [hell_bag.1]; exact hbl_ell ell hell_lt)
+        hp hl hr hbl hbf (by wr_omega) hell_lr (by rw [hell_bag.1]; exact hbl_ell ell hell_lt)
         (by rw [hell_bag.1, hell_bag.2]; exact hbag_ell_pad ell hell_lt)
-        hfresh_ell (by omega) hwalk_roots_lt hwalk_roots_nd hwalk_roots_disj
+        hfresh_ell (by wr_omega) hwalk_roots_lt hwalk_roots_nd hwalk_roots_disj
       revert hone
       generalize refGraftBuildOneLeafModelU ell (leafHead.getD ell 0) k B localCap
         leafNext unitWeight unitRoot stG = st'
@@ -614,8 +614,8 @@ lemma refGraftBuildWeightedTreesModelU_realizes
         obtain ⟨c2, hc2, heq⟩ := hm
         rw [refGraftLeafComps_mem_iff] at hc2
         have := hroots_inj c2 hc2.1 cid hcid heq
-        subst this; omega
-      refine ⟨by rw [hnf', hnf, hsum_step]; omega, hbc'.trans hbc, hbo'.trans hbo, hbu'.trans hbu,
+        subst this; wr_omega
+      refine ⟨by rw [hnf', hnf, hsum_step]; wr_omega, hbc'.trans hbc, hbo'.trans hbo, hbu'.trans hbu,
         hbi'.trans hbi, hbr'.trans hbr, hp', hl', hr', hbl', hbf', ?_, ?_, ?_, ?_⟩
       · intro j hj hjk
         by_cases hje : j = ell
@@ -638,9 +638,9 @@ lemma refGraftBuildWeightedTreesModelU_realizes
         · have hj_lt : j < ell := Nat.lt_of_le_of_ne (Nat.lt_succ_iff.mp hj) hje
           clear hflatE
           obtain ⟨rootJ, hrootJ_lt, hflatJ, hp_uJ, hl_uJ, hr_uJ, hl_jJ, hr_jJ, hbagJ⟩ := hdone j hj_lt hjk
-          set baseJ := st0.nextFree + refGraftLeafCountSum leafCount j
-          set kJ := leafCount.getD j 0
-          set uExtraJ := baseJ + (kJ - 1)
+          wr_set baseJ := st0.nextFree + refGraftLeafCountSum leafCount j
+          wr_set kJ := leafCount.getD j 0
+          wr_set uExtraJ := baseJ + (kJ - 1)
           have hsum_j_le : refGraftLeafCountSum leafCount j + kJ ≤ used := by
             have hstepJ : refGraftLeafCountSum leafCount (j + 1) = refGraftLeafCountSum leafCount j + kJ := by
               unfold refGraftLeafCountSum
@@ -744,7 +744,7 @@ lemma refGraftBuildWeightedTreesModelU_realizes
         have h1 := hbag_u' u hu hu_not_hi
         have h2 := hbag_u u hu hu_not_lo
         exact ⟨h1.1.trans h2.1, h1.2.trans h2.2⟩
-    · have hk0 : k = 0 := by omega
+    · have hk0 : k = 0 := by wr_omega
       obtain ⟨hnf, hbc, hbo, hbu, hbi, hbr, hp, hl, hr, hbl, hbf, hdone, hpar_u, hlr_u, hbag_u⟩ := hprev
       have hstep_eq : refGraftBuildWeightedTreesModelU B localCap
           leafHead leafCount leafNext unitWeight unitRoot (ell + 1) st0 =
@@ -756,12 +756,12 @@ lemma refGraftBuildWeightedTreesModelU_realizes
       rw [hstep_eq, hsum_step, hk0, Nat.add_zero]
       refine ⟨hnf, hbc, hbo, hbu, hbi, hbr, hp, hl, hr, hbl, hbf, ?_, ?_, ?_, hbag_u⟩
       · intro j hj hjk
-        have hne : j ≠ ell := fun he => by subst he; omega
-        exact hdone j (by omega) hjk
+        have hne : j ≠ ell := fun he => by subst he; wr_omega
+        exact hdone j (by wr_omega) hjk
       · intro u hu huR huInt
-        exact hpar_u u hu (fun cid hcid htl => huR cid hcid (by omega)) huInt
+        exact hpar_u u hu (fun cid hcid htl => huR cid hcid (by wr_omega)) huInt
       · intro u hu huJ huInt
-        exact hlr_u u hu (fun j hj hjk => huJ j (by omega) hjk) huInt
+        exact hlr_u u hu (fun j hj hjk => huJ j (by wr_omega) hjk) huInt
 
 end RefGraftMultiLeafBridge
 

@@ -36,7 +36,7 @@ theorem unrootedAllowed_length (H : Graph) :
     | succ n ih => simp [List.replicate_succ, encList, ih]
   simp only [encodeConcreteRows, unrootedRow, ConcreteRow.encode, encLists, List.length_cons,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append, h]
-  omega
+  wr_omega
 
 /-- Specification of the whole-graph rooted-minor request in Theorem 2.1. -/
 def testUnrootedSpec (w : ℕ) (T : ℕ × ℕ → ℕ → ℕ) : Spec (Graph × Graph × ℕ) where
@@ -76,10 +76,10 @@ theorem testUnrooted_meets {w : ℕ} {p : Program} {f prepareP queryP : ℕ}
   have hr : rows = 1 + H.encode.length + 1 + H.n := by
     change (encodeConcreteRows [unrootedRow H]).length = _
     rw [unrootedAllowed_length]
-    omega
+    wr_omega
   have hlen : 0 < H.encode.length := by simp [Graph.encode]
   have hfirst : H.encode[0]'hlen = H.n := rfl
-  have hHfit : h + H.encode.length + H.n + 2 < 2 ^ w := by omega
+  have hHfit : h + H.encode.length + H.n + 2 < 2 ^ w := by wr_omega
   have hGvalid := hG.1
   have hvalid : ∀ R ∈ [unrootedRow H], R.IsValid ([] : List ℕ).length ∧ R.detail ≤ H.n := by
     intro R hR
@@ -97,7 +97,7 @@ theorem testUnrooted_meets {w : ℕ} {p : Program} {f prepareP queryP : ℕ}
   rw [hn']
   sep_step from H
   sep_step
-  have hq : queryHeap = h + rows := by omega
+  have hq : queryHeap = h + rows := by wr_omega
   rw [hq, ← hr]
   sep_apply (show Assn.list h (encodeConcreteRows [unrootedRow H]) =
       Assn.list h (encodeConcreteRows [unrootedRow H]) * Assn.list (h + rows) [] by simp)
@@ -108,7 +108,7 @@ theorem testUnrooted_meets {w : ℕ} {p : Program} {f prepareP queryP : ℕ}
   sep_step from (H.n, G, ([] : List ℕ), [unrootedRow H], r)
   change v ≤ h + rows + bud at h_3
   change h + rows + bud + r < 2 ^ w at hh
-  have hvfit : v < 2 ^ w := by omega
+  have hvfit : v < 2 ^ w := by wr_omega
   have hresult : RootedQueryResult G [] (by simp) [unrootedRow H] res :=
     h_5.choose_spec
   simp only [List.length_nil]

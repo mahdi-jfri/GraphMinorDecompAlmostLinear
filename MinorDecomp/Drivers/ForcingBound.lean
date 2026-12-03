@@ -69,7 +69,7 @@ theorem forcingMulPow_meets {w : ℕ} {p : Program} {f : ℕ}
     · have hmul : cur * base ≤ cap := (Nat.le_div_iff_mul_le hb).mp hcond_1
       have hEq : cur * base = a * base ^ (i + 1) := by rw [hinv_1, Nat.pow_succ, Nat.mul_assoc]
       sep_run
-  · have hi : i = exp := by omega
+  · have hi : i = exp := by wr_omega
     have heq : cur = a * base ^ exp := hi ▸ hinv_1
     have hout : (if a * base ^ exp ≤ cap then a * base ^ exp else 0) = cur :=
       (ite_eq_left (heq ▸ hinv_2)).trans heq.symm
@@ -110,21 +110,21 @@ theorem cappedForcingBound_meets {w : ℕ} {p : Program} {f powP : ℕ}
   have hmin : 2 ^ (15 * n) ≤ planarForcingBound n := by
     unfold planarForcingBound
     exact Nat.le_mul_of_pos_right _ hfactor
-  have hw : 2 < 2 ^ w := by omega
+  have hw : 2 < 2 ^ w := by wr_omega
   sep_step
   · sep_step from (1, 2, 15 * n, cap)
     simp only [Nat.one_mul] at hp2
     have p2le : p2 ≤ cap := by
       rw [hp2]
-      split <;> omega
+      split <;> wr_omega
     have p2fit : p2 < 2 ^ w := p2le.trans_lt hcap
     sep_step
     · have hle : 2 ^ (15 * n) ≤ cap := by
         by_contra h
         exact hcond_1 (hp2.trans (ite_eq_right h))
       have hval : p2 = 2 ^ (15 * n) := hp2.trans (ite_eq_left hle)
-      have hExp : 8 * n < 2 ^ w := by omega
-      have hnfit : n < 2 ^ w := by omega
+      have hExp : 8 * n < 2 ^ w := by wr_omega
+      have hnfit : n < 2 ^ w := by wr_omega
       sep_step from (p2, n, 8 * n, cap)
       have hout : bound = (if planarForcingBound n ≤ cap then planarForcingBound n else 0) := by
         have heq : p2 * n ^ (8 * n) = planarForcingBound n := by
@@ -138,17 +138,17 @@ theorem cappedForcingBound_meets {w : ℕ} {p : Program} {f powP : ℕ}
           exact hbound
       have hfitBound : bound < 2 ^ w := by
         rw [hout]
-        split <;> omega
+        split <;> wr_omega
       sep_run
     · have hneg : ¬ planarForcingBound n ≤ cap := by
         intro h
         have hle : 2 ^ (15 * n) ≤ cap := hmin.trans h
         have he := hp2.trans (ite_eq_left hle)
-        omega
+        wr_omega
       have hout : (if planarForcingBound n ≤ cap then planarForcingBound n else 0) = 0 :=
         ite_eq_right hneg
       sep_run
-  · have hneg : ¬ planarForcingBound n ≤ cap := by omega
+  · have hneg : ¬ planarForcingBound n ≤ cap := by wr_omega
     have hout : (if planarForcingBound n ≤ cap then planarForcingBound n else 0) = 0 :=
       ite_eq_right hneg
     sep_run

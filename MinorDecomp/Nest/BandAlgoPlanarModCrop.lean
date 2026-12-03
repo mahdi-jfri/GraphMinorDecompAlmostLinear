@@ -95,7 +95,7 @@ public theorem lpRunCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "lpRunCrop") ((lpRunMainCropSpec w lpRunCropC).withCost fun x _ =>
       planarPictureCost lpRunCropC x.1) := by
   by_cases hw2 : 2 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     have hUP := rectUnpackPeelTables_meets (w := w)
       (hBR.get (n := "br.unpackPeel") (by simp [bandRectMod]; rfl))
     have hLM := cropLastInMask_meets hw1
@@ -182,7 +182,7 @@ public theorem lpRunCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       refine iSup_le fun _ => iSup_le fun _ => ?_
       simp only [mul_assoc]
       exact Assn.pure_mul_le.mpr fun ⟨_, _, _, hhp⟩ =>
-        (hw2 (by dsimp [planarPictureCost, lpRunCropC] at hhp; omega)).elim
+        (hw2 (by dsimp [planarPictureCost, lpRunCropC] at hhp; wr_omega)).elim
     refine Tri.mono_pre (Tri.pure_pre (P := fun _ => ⊤) fun (hf : False) => hf.elim) fun ρ => ?_
     calc ⌜ρ = argRegs args⌝ * ((lpRunMainCropSpec w lpRunCropC).withCost fun x _ =>
             planarPictureCost lpRunCropC x.1).pre x args

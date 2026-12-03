@@ -61,11 +61,11 @@ theorem redK_strictMono (o : Fin BandKind.planar.openings) : StrictMono (dr.redK
       dr.pc.redLeg_rot_val0]
     have := I.u_ge; have := I.half_eq; have := dr.pc.sel0_lt; have := i'.2
     unfold PlanarChoice.shift
-    omega
+    wr_omega
   · rw [show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, dr.pc.redLeg_rot_val1,
       dr.pc.redLeg_rot_val1]
     have := dr.pc.shift_le
-    omega
+    wr_omega
 
 /-- The blue legs of a gap are in order. -/
 theorem blueK_strictMono (o : Fin BandKind.planar.openings) : StrictMono (dr.blueK o) := by
@@ -77,12 +77,12 @@ theorem blueK_strictMono (o : Fin BandKind.planar.openings) : StrictMono (dr.blu
       dr.pc.blueLeg_rot_val0]
     have := I.u_ge; have := I.half_eq; have := dr.pc.sel0_lt
     unfold PlanarChoice.shift
-    omega
+    wr_omega
   · rw [show (opR : Fin BandKind.planar.openings).1 = 1 from rfl, dr.pc.blueLeg_rot_val1,
       dr.pc.blueLeg_rot_val1]
     have := I.u_ge; have := I.half_eq; have := dr.pc.sel0_lt
     unfold PlanarChoice.shift
-    omega
+    wr_omega
 
 /-- In gap `0` the red legs come before the blue legs. -/
 theorem redK_lt_blueK_L (i j : Fin x) : dr.redK opL i < dr.blueK opL j := by
@@ -91,7 +91,7 @@ theorem redK_lt_blueK_L (i j : Fin x) : dr.redK opL i < dr.blueK opL j := by
   rw [h0, dr.pc.redLeg_rot_val0, dr.pc.blueLeg_rot_val0]
   have := I.u_ge; have := I.half_eq; have := dr.pc.sel0_lt; have := i.2
   unfold PlanarChoice.shift
-  omega
+  wr_omega
 
 /-- In gap `1` the blue legs come before the red legs. -/
 theorem blueK_lt_redK_R (i j : Fin x) : dr.blueK opR j < dr.redK opR i := by
@@ -101,9 +101,9 @@ theorem blueK_lt_redK_R (i j : Fin x) : dr.blueK opR j < dr.redK opR i := by
   have := I.u_ge; have := I.half_eq; have := dr.pc.sel0_lt; have := j.2
   have := dr.pc.shift_le
   unfold PlanarChoice.shift at *
-  omega
+  wr_omega
 
-theorem half_lt (i : Fin (x / 2)) : i.1 < x := by have := i.2; omega
+theorem half_lt (i : Fin (x / 2)) : i.1 < x := by have := i.2; wr_omega
 
 variable (dr) in
 /-- The gap index of the child red radial path `i`: the red leg `i`. -/
@@ -155,11 +155,11 @@ theorem child_cyclic (o : Fin BandKind.planar.openings) (h : Fin (dr.pc.nG o) �
           have h1 : (Fin.natAdd (x / 2) a).1 < (Fin.castAdd (x / 2) b).1 := hab
           simp only [Fin.natAdd, Fin.castAdd, Fin.castLE] at h1
           have := b.2
-          omega
+          wr_omega
         | right b =>
           simp only [g, Fin.addCases_right]
           have h1 : x / 2 + a.1 < x / 2 + b.1 := hab
-          exact cBlue_strictMono opL (Fin.lt_def.mpr (by omega))
+          exact cBlue_strictMono opL (Fin.lt_def.mpr (by wr_omega))
     have e : (List.ofFn fun i => h (g i)) =
         (List.ofFn fun i => h (dr.cRed opL i)) ++ List.ofFn fun j => h (dr.cBlue opL j) := by
       rw [List.ofFn_add]
@@ -188,11 +188,11 @@ theorem child_cyclic (o : Fin BandKind.planar.openings) (h : Fin (dr.pc.nG o) �
           have h1 : (Fin.natAdd (x / 2) a).1 < (Fin.castAdd (x / 2) b).1 := hab
           simp only [Fin.natAdd, Fin.castAdd, Fin.castLE] at h1
           have := b.2
-          omega
+          wr_omega
         | right b =>
           simp only [g, Fin.addCases_right]
           have h1 : x / 2 + a.1 < x / 2 + b.1 := hab
-          exact cRed_strictMono opR (Fin.lt_def.mpr (by omega))
+          exact cRed_strictMono opR (Fin.lt_def.mpr (by wr_omega))
     have e : (List.ofFn fun i => h (g i)) =
         (List.ofFn fun j => h (dr.cBlue opR j)) ++ List.ofFn fun i => h (dr.cRed opR i) := by
       rw [List.ofFn_add]
@@ -213,7 +213,7 @@ variable (dr) in
 its `x` cycles `D_{2x+1}, …, D_{3x}`, and the child radial paths of the first `x/2` red legs and the
 first `x/2` blue legs of the gap. -/
 noncomputable def childCyl {Z₂ : Finset ℕ} {side : ℕ → Option (Fin BandKind.planar.openings)}
-    (bc : BandChildren dr.pic (2 * x) x (by omega) I.x_pos Z₂ side)
+    (bc : BandChildren dr.pic (2 * x) x (by wr_omega) I.x_pos Z₂ side)
     (o : Fin BandKind.planar.openings) : BankedCylinder (bc.S' o) x where
   ht_pos := I.x_pos
   ht_even := I.hx_even

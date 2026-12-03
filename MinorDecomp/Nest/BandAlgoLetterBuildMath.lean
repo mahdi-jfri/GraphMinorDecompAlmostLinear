@@ -431,18 +431,18 @@ noncomputable def peelMapDetIso {M : NodeMap} (hM : M.IsValid) (hχ : M.eulerCha
                 if i.1 = 0 then C.length - 1 else i.1 - 1 := by
               have := hC.1; have := i.2; rw [hC'_len]
               split_ifs with h0
-              · rw [h0]; simp [Nat.mod_eq_of_lt (show C.length - 1 < C.length by omega)]
-              · rw [show i.1 + C.length - 1 = (i.1 - 1) + C.length by omega,
-                  Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+              · rw [h0]; simp [Nat.mod_eq_of_lt (show C.length - 1 < C.length by wr_omega)]
+              · rw [show i.1 + C.length - 1 = (i.1 - 1) + C.length by wr_omega,
+                  Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
             have hC'j : C'[(i.1 + C'.length - 1) % C'.length]'(Nat.mod_lt _ hC'_cyc.1) =
                 normCycleFlag M.toMap C f_side ⟨if i.1 = 0 then C.length - 1 else i.1 - 1, by
-                  have := hC.1; split_ifs <;> omega⟩ := by
+                  have := hC.1; split_ifs <;> wr_omega⟩ := by
               have h1 := hC'_get ⟨if i.1 = 0 then C.length - 1 else i.1 - 1, by
-                have := hC.1; split_ifs <;> omega⟩
+                have := hC.1; split_ifs <;> wr_omega⟩
               rw [← h1]; congr 1
             have hval' : concretePeelT1Old M.toMap C' kept[x] =
                 M.t0 (M.t2 (normCycleFlag M.toMap C f_side ⟨if i.1 = 0 then C.length - 1 else i.1 - 1,
-                  by have := hC.1; split_ifs <;> omega⟩)) := hval.trans (congrArg (M.t0 ∘ M.t2) hC'j)
+                  by have := hC.1; split_ifs <;> wr_omega⟩)) := hval.trans (congrArg (M.t0 ∘ M.t2) hC'j)
             have hmem : concretePeelT1Old M.toMap C' kept[x] ∈ kept := by
               rw [hval', hkept_iff]
               exact Or.inr (onCycle_t0.mpr (onCycle_t2.mpr (normCycleFlag_onCycle _)))
@@ -748,11 +748,11 @@ def letterHostFillDet_spec {D : ℕ → ℕ} {p n : ℕ} {S : Society} {R : Rend
   holes_inj a b _ := Fin.ext (by
     have ha : a.1 < 1 := a.2
     have hb : b.1 < 1 := b.2
-    omega)
+    wr_omega)
   holes_disj o₁ o₂ h := absurd (Fin.ext (by
     have h1 : o₁.1 < 1 := o₁.2
     have h2 : o₂.1 < 1 := o₂.2
-    omega)) h
+    wr_omega)) h
   ordinary i hi := by
     have hne : i.1 ≠ (d.hole ⟨0, Nat.one_pos⟩).1 := fun h => hi ⟨0, Nat.one_pos⟩ (Fin.ext h)
     have hi_lt : i.1 < d.host.cells.length := by simpa [letterFillHostDet] using i.2
@@ -802,11 +802,11 @@ theorem letterBuildOut_isLemma107Answer (idx : Lemma107Idx)
     (V_hole E_hole : List ℕ)
     (hV_hole : ∀ v, v ∈ V_hole ↔ v ∈ d.holeV 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
     (hE_hole : ∀ e, e ∈ E_hole ↔ e ∈ d.holeE 0 ∅ (fun _ => some ⟨0, Nat.one_pos⟩) ⟨0, Nat.one_pos⟩)
-    (ch : d.ChildOf (m := 0) (q := 3 * idx.n) (by omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩)
+    (ch : d.ChildOf (m := 0) (q := 3 * idx.n) (by wr_omega) ∅ (fun _ => some ⟨0, Nat.one_pos⟩)
       ⟨0, Nat.one_pos⟩) :
     let o₀ : Fin (BandKind.letter idx.ℓ).openings := ⟨0, Nat.one_pos⟩
     let B_det := letterFillHostDet d.host (d.hole o₀).1 V_hole E_hole
-    let P' := d.childRay (hP := hP) (hmq := (by omega : 0 + 3 * idx.n = 3 * idx.n)) ch
+    let P' := d.childRay (hP := hP) (hmq := (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)) ch
     let vEmb := List.ofFn fun u : Fin ch.S_c.graph.n => ch.emb.vEmb u
     let eEmb := List.ofFn fun i : Fin ch.S_c.graph.m => ch.emb.eEmb i
     let cyl' := encodeCylinder ch.T_c ch.hR_c ch.arcChoice_c ch.hN_c P'
@@ -817,8 +817,8 @@ theorem letterBuildOut_isLemma107Answer (idx : Lemma107Idx)
   have hA : d.IsAssign 0 ∅ (fun _ => some o₀) :=
     ⟨by simp, fun o _ _ => by rw [ho o], fun _ _ _ _ _ => rfl⟩
   let outFill := letterHostFillDet_spec d V_hole E_hole hV_hole hE_hole
-  let bc := d.childrenOf hCyl hP (fun _ => hgap) (by omega : 0 + 3 * idx.n = 3 * idx.n)
-    (by omega : 0 < 3 * idx.n) hA outFill (fun o => by rw [ho o]; exact ch)
+  let bc := d.childrenOf hCyl hP (fun _ => hgap) (by wr_omega : 0 + 3 * idx.n = 3 * idx.n)
+    (by wr_omega : 0 < 3 * idx.n) hA outFill (fun o => by rw [ho o]; exact ch)
   have hB_center : B_det.center < B_det.cells.length := by
     show (d.hole o₀).1 < B_det.cells.length
     rw [letterFillHostDet_cells_length]
@@ -862,10 +862,10 @@ theorem letterBuildOut_isLemma107Answer (idx : Lemma107Idx)
       · obtain ⟨hjc, hcl⟩ := pic.join_lt_cut o₀ k
         apply (hvo o₀).2 k
         change v ∈ ((idx.P (idx.gap k)).subpath 0 (pic.join o₀ k)).verts at hvk
-        rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by omega)] at hvk
+        rw [Path.mem_subpath_verts_iff (Nat.zero_le _) (by wr_omega)] at hvk
         rw [Path.mem_subpath_verts_iff (Nat.zero_le _) hcl]
         obtain ⟨q, hq0, hq1, hq, hqv⟩ := hvk
-        exact ⟨q, hq0, by omega, hq, hqv⟩
+        exact ⟨q, hq0, by wr_omega, hq, hqv⟩
     · intro k
       obtain ⟨hjc, hcl⟩ := pic.join_lt_cut o₀ k
       obtain ⟨hjr, hrc, _⟩ := bc.rayEnd_spec o₀ k
@@ -873,17 +873,17 @@ theorem letterBuildOut_isLemma107Answer (idx : Lemma107Idx)
       change bc.rayEnd o₀ k ≤ (d.toPicture hP).cut o₀ k at hrc
       have hjc' : (d.toPicture hP).join o₀ k < (d.toPicture hP).cut o₀ k := hjc
       have hcl' : (d.toPicture hP).cut o₀ k < (idx.P (idx.gap k)).verts.length := hcl
-      refine ⟨Path.subpath_isPathIn (hray k) (Nat.zero_le _) (by omega), ?_, ?_⟩
+      refine ⟨Path.subpath_isPathIn (hray k) (Nat.zero_le _) (by wr_omega), ?_, ?_⟩
       · change ((idx.P (idx.gap k)).subpath 0 ((d.toPicture hP).join o₀ k)).first = _
-        rw [Path.subpath_first (Nat.zero_le _) (by omega),
-          Path.first_eq_getElem_zero (by omega)]
+        rw [Path.subpath_first (Nat.zero_le _) (by wr_omega),
+          Path.first_eq_getElem_zero (by wr_omega)]
       · change ((idx.P (idx.gap k)).subpath 0 ((d.toPicture hP).join o₀ k)).last = _
         have hne : (bc.P' o₀ k).verts ≠ [] := ((bc.child_valid o₀).2.2.1 k).1.1.1
         have hrem : (bc.P' o₀ k).embed emb'.vEmb emb'.eEmb =
             (bc.P' o₀ k).embed (bc.emb o₀).vEmb (bc.emb o₀).eEmb := rfl
-        rw [Path.subpath_last (Nat.zero_le _) (by omega),
+        rw [Path.subpath_last (Nat.zero_le _) (by wr_omega),
           ← Path.embed_first hne emb'.vEmb emb'.eEmb, hrem, bc.rays o₀ k,
-          Path.subpath_first (by omega) (by omega)]
+          Path.subpath_first (by wr_omega) (by wr_omega)]
     · intro pairs' F hpm hreal hinner hsupp
       have hX := bc.extend_paths (fun _ => pairs') (fun _ => F) (fun o => by
         rw [ho o]; exact ⟨hpm, hreal, hinner, hsupp⟩)

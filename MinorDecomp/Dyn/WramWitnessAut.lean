@@ -57,7 +57,7 @@ lemma witExtractModel_le_n (n : ℕ) (witL accL : List ℕ) (k : ℕ) :
   | zero => exact le_rfl
   | succ k ih =>
     dsimp only [witExtractModel]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 lemma witExtractModel_eq_spec (n Q : ℕ) (witL accL : List ℕ)
     (_hwit_le : ∀ s < Q, witL.getD s n ≤ n) :
@@ -68,42 +68,42 @@ lemma witExtractModel_eq_spec (n Q : ℕ) (witL accL : List ℕ)
   intro k hk
   induction k with
   | zero =>
-    exact ⟨fun s hs => by omega, fun hlt => by simp [witExtractModel] at hlt⟩
+    exact ⟨fun s hs => by wr_omega, fun hlt => by simp [witExtractModel] at hlt⟩
   | succ k ih =>
-    obtain ⟨ih_min, ih_ex⟩ := ih (by omega)
+    obtain ⟨ih_min, ih_ex⟩ := ih (by wr_omega)
     dsimp only [witExtractModel]
     split_ifs with hacc hlt
-    · refine ⟨fun s hs hacs => ?_, fun _ => ⟨k, by omega, hacc, rfl⟩⟩
+    · refine ⟨fun s hs hacs => ?_, fun _ => ⟨k, by wr_omega, hacc, rfl⟩⟩
       rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hs) with hsk | rfl
-      · have := ih_min s hsk hacs; omega
+      · have := ih_min s hsk hacs; wr_omega
       · exact le_rfl
     · refine ⟨fun s hs hacs => ?_, fun hbest => ?_⟩
       · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hs) with hsk | rfl
         · exact ih_min s hsk hacs
-        · omega
+        · wr_omega
       · obtain ⟨s, hsk, hacs, hws⟩ := ih_ex hbest
-        exact ⟨s, by omega, hacs, hws⟩
+        exact ⟨s, by wr_omega, hacs, hws⟩
     · refine ⟨fun s hs hacs => ?_, fun hbest => ?_⟩
       · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hs) with hsk | rfl
         · exact ih_min s hsk hacs
         · exact absurd hacs hacc
       · obtain ⟨s, hsk, hacs, hws⟩ := ih_ex hbest
-        exact ⟨s, by omega, hacs, hws⟩
+        exact ⟨s, by wr_omega, hacs, hws⟩
 
 /-- Exact bridge between `witExtractModel` and `extractWitnessOf` (`WitnessAutomaton.lean`). -/
 theorem witExtractModel_eq_extractWitnessOf {ℓ numColors : ℕ}
     {A : Mso.DTA (Fin (Mso.treeAlphabetSize ℓ (2 ^ numColors) 1) × (Fin 1 → Bool))}
     {n : ℕ} (st : WitnessStateOf ℓ A.numStates)
-    (hwit_lt : ∀ s : Fin A.numStates, ∀ a, st.wit (fun _ => ⟨0, by omega⟩) s = some a → a < n)
+    (hwit_lt : ∀ s : Fin A.numStates, ∀ a, st.wit (fun _ => ⟨0, by wr_omega⟩) s = some a → a < n)
     (witL accL : List ℕ)
     (hwit : ∀ s : Fin A.numStates,
-      witL.getD s.1 n = encodeOptWit n (st.wit (fun _ => ⟨0, by omega⟩) s))
+      witL.getD s.1 n = encodeOptWit n (st.wit (fun _ => ⟨0, by wr_omega⟩) s))
     (hacc : ∀ s : Fin A.numStates, accL.getD s.1 0 = if A.accept s = true then 1 else 0) :
     witExtractModel n witL accL A.numStates = encodeOptWit n (extractWitnessOf A st) := by
-  set res := witExtractModel n witL accL A.numStates
+  wr_set res := witExtractModel n witL accL A.numStates
   have hwit_le : ∀ s < A.numStates, witL.getD s n ≤ n := fun s hs => by
     rw [hwit ⟨s, hs⟩]
-    cases h : st.wit (fun _ => ⟨0, by omega⟩) ⟨s, hs⟩ with
+    cases h : st.wit (fun _ => ⟨0, by wr_omega⟩) ⟨s, hs⟩ with
     | none => exact le_rfl
     | some a => exact le_of_lt (hwit_lt ⟨s, hs⟩ a h)
   obtain ⟨hmin, hex⟩ := witExtractModel_eq_spec n A.numStates witL accL hwit_le A.numStates le_rfl
@@ -112,15 +112,15 @@ theorem witExtractModel_eq_extractWitnessOf {ℓ numColors : ℕ}
   | none =>
     simp only [encodeOptWit]
     by_contra hne
-    have hlt : res < n := by omega
+    have hlt : res < n := by wr_omega
     obtain ⟨s, hs, hacs, hws⟩ := hex hlt
     have hs_acc : A.accept ⟨s, hs⟩ = true := by
       have h1 := hacc ⟨s, hs⟩; rw [hacs] at h1
       cases ha : A.accept ⟨s, hs⟩ <;> simp [ha] at h1; rfl
-    have hs_some : st.wit (fun _ => ⟨0, by omega⟩) ⟨s, hs⟩ = some res := by
+    have hs_some : st.wit (fun _ => ⟨0, by wr_omega⟩) ⟨s, hs⟩ = some res := by
       have h1 := hwit ⟨s, hs⟩; rw [hws] at h1
-      cases hw : st.wit (fun _ => ⟨0, by omega⟩) ⟨s, hs⟩ with
-      | none => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = n at h1; omega
+      cases hw : st.wit (fun _ => ⟨0, by wr_omega⟩) ⟨s, hs⟩ with
+      | none => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = n at h1; wr_omega
       | some a => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = a at h1; rw [h1]
     have hmem_some : some res ∈ (List.finRange A.numStates).map fun q =>
         if A.accept q = true then st.wit (fun _ => 0) q else none :=
@@ -134,24 +134,24 @@ theorem witExtractModel_eq_extractWitnessOf {ℓ numColors : ℕ}
       cases ha : A.accept q
       · simp [ha] at hq_ite
       · rfl
-    have hq_wit : st.wit (fun _ => ⟨0, by omega⟩) q = some a := by simpa [hq_acc] using hq_ite
+    have hq_wit : st.wit (fun _ => ⟨0, by wr_omega⟩) q = some a := by simpa [hq_acc] using hq_ite
     have ha_lt : a < n := hwit_lt q a hq_wit
     have hres_le_a : res ≤ a := by
       have h1 := hmin q.1 q.2 (by rw [hacc q, hq_acc]; simp)
       rw [hwit q, hq_wit] at h1; exact h1
-    have hres_lt : res < n := by omega
+    have hres_lt : res < n := by wr_omega
     obtain ⟨s, hs, hacs, hws⟩ := hex hres_lt
     have hs_acc : A.accept ⟨s, hs⟩ = true := by
       have h1 := hacc ⟨s, hs⟩; rw [hacs] at h1
       cases ha : A.accept ⟨s, hs⟩ <;> simp [ha] at h1; rfl
-    have hs_some : st.wit (fun _ => ⟨0, by omega⟩) ⟨s, hs⟩ = some res := by
+    have hs_some : st.wit (fun _ => ⟨0, by wr_omega⟩) ⟨s, hs⟩ = some res := by
       have h1 := hwit ⟨s, hs⟩; rw [hws] at h1
-      cases hw : st.wit (fun _ => ⟨0, by omega⟩) ⟨s, hs⟩ with
-      | none => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = n at h1; omega
+      cases hw : st.wit (fun _ => ⟨0, by wr_omega⟩) ⟨s, hs⟩ with
+      | none => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = n at h1; wr_omega
       | some b => rw [hw] at h1; simp only [encodeOptWit] at h1; change res = b at h1; rw [h1]
     have ha_le_res : a ≤ res := hmin_ext res
       (List.mem_map.mpr ⟨⟨s, hs⟩, List.mem_finRange _, by simp only [hs_acc, ↓reduceIte]; exact hs_some⟩)
-    omega
+    wr_omega
 
 /-- Scans root witness slots `pRootWit[0..Q)` against `pAccept[0..Q)`, returning the minimum
 accepting witness `a < n` (or `n` if none). Runs in `O(Q + 1) = O_φ(1)` worst-case time! -/
@@ -191,9 +191,9 @@ theorem witExtract_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨n, witL, accL⟩ with hwlen hn_ws hws
   sep_words
   have hpW_end : 0 < accL.length → pRootWit + accL.length ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpA_end : 0 < accL.length → pAccept + accL.length ≤ 2 ^ ws := fun hpos => by
-    have := hwords_2 (List.ne_nil_of_length_pos hpos); omega
+    have := hwords_2 (List.ne_nil_of_length_pos hpos); wr_omega
   sep_step -- best := n
   sep_step -- s := 0
   sep_while (fun st : ℕ × ℕ × ℕ =>
@@ -206,35 +206,35 @@ theorem witExtract_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0, 0) with st
   · rcases st with ⟨k, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < accL.length := by omega
+    have hk_lt : k < accL.length := by wr_omega
     have hgetA : accL[k]'hk_lt = accL.getD k 0 := (List.getD_eq_getElem accL 0 hk_lt).symm
-    have hgetW : witL[k]'(by omega) = witL.getD k n := (List.getD_eq_getElem witL n (by omega)).symm
-    have hpW_k : pRootWit + k < 2 ^ ws := by have := hpW_end (by omega); omega
-    have hpA_k : pAccept + k < 2 ^ ws := by have := hpA_end (by omega); omega
+    have hgetW : witL[k]'(by wr_omega) = witL.getD k n := (List.getD_eq_getElem witL n (by wr_omega)).symm
+    have hpW_k : pRootWit + k < 2 ^ ws := by have := hpW_end (by wr_omega); wr_omega
+    have hpA_k : pAccept + k < 2 ^ ws := by have := hpA_end (by wr_omega); wr_omega
     sep_step -- a := mem[pAccept + s]
     sep_step -- if a == 1
-    · have hacc1 : accL.getD k 0 = 1 := by rw [← hgetA]; omega
+    · have hacc1 : accL.getD k 0 = 1 := by rw [← hgetA]; wr_omega
       sep_step -- seq_assoc
       sep_step -- w := mem[pRootWit + s]
       sep_step -- if w < best
-      · have hlt : witL.getD k n < witExtractModel n witL accL k := by rw [← hgetW]; omega
+      · have hlt : witL.getD k n < witExtractModel n witL accL k := by rw [← hgetW]; wr_omega
         sep_step -- best := w
-        have hnxt : witL[k]'(by omega) = witExtractModel n witL accL (k + 1) := by
+        have hnxt : witL[k]'(by wr_omega) = witExtractModel n witL accL (k + 1) := by
           dsimp only [witExtractModel]; simp only [hacc1, hlt, ↓reduceIte, hgetW]
         sep_step -- s := s + 1
-      · have hnlt : ¬ witL.getD k n < witExtractModel n witL accL k := by rw [← hgetW]; omega
+      · have hnlt : ¬ witL.getD k n < witExtractModel n witL accL k := by rw [← hgetW]; wr_omega
         sep_step -- skip
         have hnxt : witExtractModel n witL accL k = witExtractModel n witL accL (k + 1) := by
           dsimp only [witExtractModel]; simp only [hacc1, hnlt, ↓reduceIte]
         sep_step -- s := s + 1
-    · have hacc0 : accL.getD k 0 ≠ 1 := by rw [← hgetA]; omega
+    · have hacc0 : accL.getD k 0 ≠ 1 := by rw [← hgetA]; wr_omega
       sep_step -- skip
       have hnxt : witExtractModel n witL accL k = witExtractModel n witL accL (k + 1) := by
         dsimp only [witExtractModel]; simp only [hacc0, ↓reduceIte]
       sep_step -- s := s + 1
   · rcases st with ⟨k, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = accL.length := by omega
+    have hk_eq : k = accL.length := by wr_omega
     subst k
     sep_step -- return best
 
@@ -274,15 +274,15 @@ lemma dtaDeltaIdx_lt {σ Q code bit ql qr : ℕ} (hc : code < σ) (hb : bit < 2)
     (hl : ql < Q) (hr : qr < Q) :
     dtaDeltaIdx Q code bit ql qr < σ * 2 * Q * Q := by
   unfold dtaDeltaIdx
-  have h1 : code * 2 + bit < σ * 2 := by omega
+  have h1 : code * 2 + bit < σ * 2 := by wr_omega
   have h2 : (code * 2 + bit) * Q + ql < σ * 2 * Q := by
     have : (code * 2 + bit + 1) * Q ≤ σ * 2 * Q := Nat.mul_le_mul_right Q h1
     have : (code * 2 + bit) * Q + Q = (code * 2 + bit + 1) * Q := by ring
-    omega
+    wr_omega
   have h3 : ((code * 2 + bit) * Q + ql) * Q + qr < σ * 2 * Q * Q := by
     have : ((code * 2 + bit) * Q + ql + 1) * Q ≤ σ * 2 * Q * Q := Nat.mul_le_mul_right Q h2
     have : ((code * 2 + bit) * Q + ql) * Q + Q = ((code * 2 + bit) * Q + ql + 1) * Q := by ring
-    omega
+    wr_omega
   exact h3
 
 lemma encodeWitDelta_getElem {σ : ℕ} (A : Mso.DTA (Fin σ × (Fin 1 → Bool)))
@@ -291,11 +291,11 @@ lemma encodeWitDelta_getElem {σ : ℕ} (A : Mso.DTA (Fin σ × (Fin 1 → Bool)
     let idx := dtaDeltaIdx A.numStates code.1 bit ql.1 qr.1
     (encodeWitDelta A)[idx]'(by
       rw [encodeWitDelta_length]
-      exact dtaDeltaIdx_lt code.2 (by dsimp only [bit]; split_ifs <;> omega) ql.2 qr.2) =
+      exact dtaDeltaIdx_lt code.2 (by dsimp only [bit]; split_ifs <;> wr_omega) ql.2 qr.2) =
       (A.delta (code, fun _ => b) ql qr).1 := by
   intro bit idx
   have hQ : 0 < A.numStates := Fin.pos ql
-  have hbit_lt : bit < 2 := by dsimp only [bit]; split_ifs <;> omega
+  have hbit_lt : bit < 2 := by dsimp only [bit]; split_ifs <;> wr_omega
   have hqr : idx % A.numStates = qr.1 := by
     dsimp only [idx, dtaDeltaIdx]
     rw [Nat.mul_comm _ A.numStates, Nat.mul_add_mod, Nat.mod_eq_of_lt qr.2]
@@ -327,11 +327,11 @@ def witChainModel (codes delta : List ℕ) (Q initQ markIdx : ℕ) : ℕ → ℕ
       delta.getD (dtaDeltaIdx Q c bit qNext initQ) 0
     else initQ
 termination_by k => codes.length - k
-decreasing_by omega
+decreasing_by wr_omega
 
 lemma witChainModel_ge_len (codes delta : List ℕ) (Q initQ markIdx k : ℕ) (hk : codes.length ≤ k) :
     witChainModel codes delta Q initQ markIdx k = initQ := by
-  rw [witChainModel]; simp [show ¬ k < codes.length by omega]
+  rw [witChainModel]; simp [show ¬ k < codes.length by wr_omega]
 
 lemma witChainModel_lt (codes delta : List ℕ) (Q initQ markIdx k : ℕ) (hk : k < codes.length) :
     witChainModel codes delta Q initQ markIdx k =
@@ -391,14 +391,14 @@ lemma witChainModel_lt_Q (d : WitRunChainIn) (hinit : d.initQ < d.Q)
     by_cases hk : k < d.codes.length
     · rw [witChainModel_lt _ _ _ _ _ _ hk]
       have hq' : witChainModel d.codes d.delta d.Q d.initQ d.markIdx (k + 1) < d.Q :=
-        ih (d.codes.length - (k + 1)) (by omega) (k + 1) rfl
+        ih (d.codes.length - (k + 1)) (by wr_omega) (k + 1) rfl
       have hc : d.codes.getD k 0 < d.σ := by
         rw [List.getD_eq_getElem _ 0 hk]; exact hcodes _ (List.getElem_mem hk)
       have hidx : dtaDeltaIdx d.Q (d.codes.getD k 0) (if k = d.markIdx then 1 else 0)
           (witChainModel d.codes d.delta d.Q d.initQ d.markIdx (k + 1)) d.initQ < d.delta.length := by
-        rw [hdel_len]; exact dtaDeltaIdx_lt hc (by split_ifs <;> omega) hq' hinit
+        rw [hdel_len]; exact dtaDeltaIdx_lt hc (by split_ifs <;> wr_omega) hq' hinit
       rw [List.getD_eq_getElem _ 0 hidx]; exact hdel_lt _ (List.getElem_mem hidx)
-    · rw [witChainModel_ge_len _ _ _ _ _ _ (by omega)]; exact hinit
+    · rw [witChainModel_ge_len _ _ _ _ _ _ (by wr_omega)]; exact hinit
 
 set_option maxHeartbeats 600000 in
 theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
@@ -406,12 +406,12 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((witRunChainSpec ws).withCost fun d _ => 80 * d.codes.length + 30) := by
   sep_enter d with hdel_len hinit hcodes hdel_lt hws
   sep_words
-  have hQ_pos : 0 < d.Q := by omega
+  have hQ_pos : 0 < d.Q := by wr_omega
   have hpC_end : 0 < d.codes.length → pCodes + d.codes.length ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos hpos); omega
+    have := hwords (List.ne_nil_of_length_pos hpos); wr_omega
   have hpD_end : 0 < d.σ → pDelta + d.σ * 2 * d.Q * d.Q ≤ 2 ^ ws := fun hσ => by
     have hpos : 0 < d.delta.length := by rw [hdel_len]; positivity
-    have := hwords_2 (List.ne_nil_of_length_pos hpos); omega
+    have := hwords_2 (List.ne_nil_of_length_pos hpos); wr_omega
   sep_step -- q := initQ
   sep_step -- i := L
   sep_while (fun st : ℕ × ℕ × ℕ × ℕ =>
@@ -425,14 +425,14 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (d.codes.length, 0, 0, 0) with st
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    set j := k - 1
-    have hj_lt : j < d.codes.length := by omega
-    have hjk : j + 1 = k := by omega
+    wr_set j := k - 1
+    have hj_lt : j < d.codes.length := by wr_omega
+    have hjk : j + 1 = k := by wr_omega
     have hc_lt : d.codes[j]'hj_lt < d.σ := hcodes _ (List.getElem_mem hj_lt)
     have hq_lt : witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < d.Q :=
       witChainModel_lt_Q d hinit hdel_len hcodes hdel_lt k
-    have hpC_j : pCodes + j < 2 ^ ws := by have := hpC_end (by omega); omega
-    have hσ_pos : 0 < d.σ := by omega
+    have hpC_j : pCodes + j < 2 ^ ws := by have := hpC_end (by wr_omega); wr_omega
+    have hσ_pos : 0 < d.σ := by wr_omega
     have hpD_bound : pDelta + d.σ * 2 * d.Q * d.Q ≤ 2 ^ ws := hpD_end hσ_pos
     have hmul_ws : ∀ b < 2,
         d.codes[j]'hj_lt * 2 + b < d.σ * 2 ∧
@@ -440,11 +440,11 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
         dtaDeltaIdx d.Q (d.codes[j]'hj_lt) b (witChainModel d.codes d.delta d.Q d.initQ d.markIdx k) d.initQ <
           d.σ * 2 * d.Q * d.Q := by
       intro b hb
-      have h1 : d.codes[j]'hj_lt * 2 + b < d.σ * 2 := by omega
+      have h1 : d.codes[j]'hj_lt * 2 + b < d.σ * 2 := by wr_omega
       have h2 : (d.codes[j]'hj_lt * 2 + b) * d.Q + witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < d.σ * 2 * d.Q := by
         have : (d.codes[j]'hj_lt * 2 + b + 1) * d.Q ≤ d.σ * 2 * d.Q := Nat.mul_le_mul_right d.Q h1
         have : (d.codes[j]'hj_lt * 2 + b) * d.Q + d.Q = (d.codes[j]'hj_lt * 2 + b + 1) * d.Q := by ring
-        omega
+        wr_omega
       exact ⟨h1, h2, dtaDeltaIdx_lt hc_lt hb hq_lt hinit⟩
     have hσ2Q_le : d.σ * 2 * d.Q ≤ d.σ * 2 * d.Q * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
     have hσ2_le : d.σ * 2 ≤ d.σ * 2 * d.Q := Nat.le_mul_of_pos_right _ hQ_pos
@@ -453,17 +453,17 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
     try subst c
     sep_step -- bit := 0
     sep_step -- if i == markIdx
-    · have hj_eq : j = d.markIdx := by omega
-      obtain ⟨h1, h2, h3⟩ := hmul_ws 1 (by omega)
+    · have hj_eq : j = d.markIdx := by wr_omega
+      obtain ⟨h1, h2, h3⟩ := hmul_ws 1 (by wr_omega)
       dsimp only [dtaDeltaIdx] at h3
-      have hidx_dlen : ((d.codes[k - 1]'(by omega) * 2 + 1) * d.Q +
+      have hidx_dlen : ((d.codes[k - 1]'(by wr_omega) * 2 + 1) * d.Q +
           witChainModel d.codes d.delta d.Q d.initQ d.markIdx k) * d.Q + d.initQ < d.delta.length := by
         rw [hdel_len]; exact h3
-      have hmid_ws : (d.codes[k - 1]'(by omega) * 2 + 1) * d.Q +
+      have hmid_ws : (d.codes[k - 1]'(by wr_omega) * 2 + 1) * d.Q +
           witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < 2 ^ ws := by
-        have h2' : (d.codes[k - 1]'(by omega) * 2 + 1) * d.Q +
+        have h2' : (d.codes[k - 1]'(by wr_omega) * 2 + 1) * d.Q +
             witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < d.σ * 2 * d.Q := h2
-        omega
+        wr_omega
       sep_step -- bit := 1
       sep_step -- idx := ...
       try subst idx
@@ -477,17 +477,17 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
         rfl
       sep_run
       exact hq_nxt
-    · have hj_ne : j ≠ d.markIdx := by omega
-      obtain ⟨h1, h2, h3⟩ := hmul_ws 0 (by omega)
+    · have hj_ne : j ≠ d.markIdx := by wr_omega
+      obtain ⟨h1, h2, h3⟩ := hmul_ws 0 (by wr_omega)
       dsimp only [dtaDeltaIdx] at h3
-      have hidx_dlen : ((d.codes[k - 1]'(by omega) * 2 + 0) * d.Q +
+      have hidx_dlen : ((d.codes[k - 1]'(by wr_omega) * 2 + 0) * d.Q +
           witChainModel d.codes d.delta d.Q d.initQ d.markIdx k) * d.Q + d.initQ < d.delta.length := by
         rw [hdel_len]; exact h3
-      have hmid_ws : (d.codes[k - 1]'(by omega) * 2 + 0) * d.Q +
+      have hmid_ws : (d.codes[k - 1]'(by wr_omega) * 2 + 0) * d.Q +
           witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < 2 ^ ws := by
-        have h2' : (d.codes[k - 1]'(by omega) * 2 + 0) * d.Q +
+        have h2' : (d.codes[k - 1]'(by wr_omega) * 2 + 0) * d.Q +
             witChainModel d.codes d.delta d.Q d.initQ d.markIdx k < d.σ * 2 * d.Q := h2
-        omega
+        wr_omega
       sep_step -- skip
       sep_step -- idx := ...
       try subst idx
@@ -504,7 +504,7 @@ theorem witRunChain_meets {ws : ℕ} {prog : Program} {f : ℕ}
       exact hq_nxt
   · rcases st with ⟨k, _, _, _⟩
     dsimp only at hinv hcond ⊢
-    have hk0 : k = 0 := by omega
+    have hk0 : k = 0 := by wr_omega
     subst k
     sep_step -- return q
   · rw [witChainModel_ge_len _ _ _ _ _ _ le_rfl]
@@ -542,12 +542,12 @@ theorem witMinUpdate_meets {ws : ℕ} {prog : Program} {f : ℕ}
   have hget : witL[q]'hq = witL.getD q 0 := (List.getD_eq_getElem witL 0 hq).symm
   sep_step -- cur := mem[pWit + q]
   sep_step -- if cand < cur
-  · have hmin : min (witL.getD q 0) cand = cand := by rw [← hget]; omega
+  · have hmin : min (witL.getD q 0) cand = cand := by rw [← hget]; wr_omega
     sep_step -- mem[pWit + q] := cand
     sep_apply (show Assn.list pWit (witL.set q cand) =
       Assn.list pWit (witL.set q (min (witL.getD q 0) cand)) from by rw [hmin])
     sep_step -- return 0
-  · have hmin : min (witL.getD q 0) cand = witL[q]'hq := by rw [← hget]; omega
+  · have hmin : min (witL.getD q 0) cand = witL[q]'hq := by rw [← hget]; wr_omega
     sep_step -- skip
     sep_apply (show Assn.list pWit witL =
       Assn.list pWit (witL.set q (min (witL.getD q 0) cand)) from by
@@ -566,13 +566,13 @@ lemma hornerBaseB_lt_pow (B : ℕ) (pi : List ℕ) (hpi : ∀ i < pi.length, pi.
   | zero => simp [hornerBaseB]
   | succ k ih =>
     dsimp only [hornerBaseB]
-    have h1 := ih (by omega)
-    have h2 := hpi k (by omega)
-    have hB : 0 < B := by omega
+    have h1 := ih (by wr_omega)
+    have h2 := hpi k (by wr_omega)
+    have hB : 0 < B := by wr_omega
     rw [Nat.pow_succ]
     have h3 : (hornerBaseB B pi k + 1) * B ≤ B ^ k * B := Nat.mul_le_mul_right B h1
     have h4 : hornerBaseB B pi k * B + B = (hornerBaseB B pi k + 1) * B := by ring
-    omega
+    wr_omega
 
 /-- Encodes a local colouring `pi[0..B)` (`pi[i] < B`) into its base-`B` index `< B^B` in `O(B + 1)`. -/
 wram_def witEncodeLocalCol (pPi, B) {
@@ -604,7 +604,7 @@ theorem witEncodeLocalCol_meets {ws : ℕ} {prog : Program} {f : ℕ}
   sep_enter ⟨B, pi⟩ with hlen hpi hws
   sep_words
   have hpPi_end : 0 < B → pPi + B ≤ 2 ^ ws := fun hpos => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_step -- acc := 0
   sep_step -- i := 0
   sep_while (fun st : ℕ × ℕ =>
@@ -617,26 +617,26 @@ theorem witEncodeLocalCol_meets {ws : ℕ} {prog : Program} {f : ℕ}
     from (0, 0) with st
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_lt : k < B := by omega
-    have hB_pos : 1 ≤ B := by omega
-    have hpPi_k : pPi + k < 2 ^ ws := by have := hpPi_end (by omega); omega
-    have hpow_le : B ^ (k + 1) ≤ B ^ B := Nat.pow_le_pow_right hB_pos (by omega)
+    have hk_lt : k < B := by wr_omega
+    have hB_pos : 1 ≤ B := by wr_omega
+    have hpPi_k : pPi + k < 2 ^ ws := by have := hpPi_end (by wr_omega); wr_omega
+    have hpow_le : B ^ (k + 1) ≤ B ^ B := Nat.pow_le_pow_right hB_pos (by wr_omega)
     have hnxt_lt : hornerBaseB B pi (k + 1) < B ^ (k + 1) :=
-      hornerBaseB_lt_pow B pi (by simpa [hlen] using hpi) (k + 1) (by omega)
-    have hget : pi[k]'(by omega) = pi.getD k 0 := (List.getD_eq_getElem pi 0 (by omega)).symm
+      hornerBaseB_lt_pow B pi (by simpa [hlen] using hpi) (k + 1) (by wr_omega)
+    have hget : pi[k]'(by wr_omega) = pi.getD k 0 := (List.getD_eq_getElem pi 0 (by wr_omega)).symm
     have hmul_lt : hornerBaseB B pi k * B < 2 ^ ws := by
-      have : hornerBaseB B pi k * B ≤ hornerBaseB B pi (k + 1) := by dsimp only [hornerBaseB]; omega
-      omega
-    have hadd_lt : hornerBaseB B pi k * B + pi[k]'(by omega) < 2 ^ ws := by
-      rw [hget]; change hornerBaseB B pi (k + 1) < 2 ^ ws; omega
+      have : hornerBaseB B pi k * B ≤ hornerBaseB B pi (k + 1) := by dsimp only [hornerBaseB]; wr_omega
+      wr_omega
+    have hadd_lt : hornerBaseB B pi k * B + pi[k]'(by wr_omega) < 2 ^ ws := by
+      rw [hget]; change hornerBaseB B pi (k + 1) < 2 ^ ws; wr_omega
     sep_step -- c := mem[pPi + i]
     sep_step -- acc := acc * B + c
-    have hacc_eq : hornerBaseB B pi k * B + pi[k]'(by omega) = hornerBaseB B pi (k + 1) := by
+    have hacc_eq : hornerBaseB B pi k * B + pi[k]'(by wr_omega) = hornerBaseB B pi (k + 1) := by
       rw [hget]; rfl
     sep_step -- i := i + 1
   · rcases st with ⟨k, _⟩
     dsimp only at hinv hcond ⊢
-    have hk_eq : k = B := by omega
+    have hk_eq : k = B := by wr_omega
     subst k
     sep_step -- return acc
 

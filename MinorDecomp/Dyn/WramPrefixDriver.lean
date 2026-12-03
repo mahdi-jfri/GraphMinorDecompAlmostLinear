@@ -252,43 +252,43 @@ private lemma tdRebuildInv_step {Q : Type*} {ws : ℕ}
     by_cases hb : b < xs.length
     · rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; exact hb),
         List.getD_eq_getElem _ _ hb, List.getElem_set_ne hab]
-    · rw [List.getD_eq_default _ _ (by rw [List.length_set]; omega), List.getD_eq_default _ _ (by omega)]
+    · rw [List.getD_eq_default _ _ (by rw [List.length_set]; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
   have hgetD_set_self : ∀ (xs : List ℕ) (a v : ℕ), a < xs.length → (xs.set a v).getD a 0 = v := by
     intro xs a v ha
     rw [List.getD_eq_getElem _ _ (by rw [List.length_set]; exact ha), List.getElem_set_self]
-  refine ⟨by omega, by simp [dyn', hhlen], by simp [dyn', hslen], by simp [dyn', hclen],
+  refine ⟨by wr_omega, by simp [dyn', hhlen], by simp [dyn', hslen], by simp [dyn', hclen],
     flatSetRow_length hstlen hsLen hx_cap, ?_, ?_⟩
   · intro u hu hnot
     have hxu : x ≠ u := by rw [← hx_get]; exact hnot i (Nat.lt_succ_self i)
-    obtain ⟨h1, h2, h3, h4⟩ := hpres u hu (fun j hj => hnot j (by omega))
+    obtain ⟨h1, h2, h3, h4⟩ := hpres u hu (fun j hj => hnot j (by wr_omega))
     refine ⟨by rw [hgetD_set_ne _ _ _ _ hxu, h1], by rw [hgetD_set_ne _ _ _ _ hxu, h2],
       by rw [hgetD_set_ne _ _ _ _ hxu, h3],
       by rw [flatRow_flatSetRow_ne hstlen hsLen hx_cap hu (Ne.symm hxu), h4]⟩
   · intro j hj
     rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hj) with hj_lt | rfl
-    · have hj_len : j < d.order.length := by omega
-      set u := d.order.getD j 0
+    · have hj_len : j < d.order.length := by wr_omega
+      wr_set u := d.order.getD j 0
       have hu_eq : u = d.order[j]'hj_len := List.getD_eq_getElem _ _ hj_len
       have hxu : x ≠ u := by
         rw [hu_eq]; intro heq
         have := (List.Nodup.getElem_inj_iff hnodup).mp heq
-        omega
+        wr_omega
       have hnj := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2 j hj_len
       have hu_cap : u < d.cap := hu_eq ▸ hnj.1
       have hord_u := hnj.2.2.2.2.2.2.2.2
       have hlu_ne : d.leftList.getD u d.cap < d.cap → d.leftList.getD u d.cap ≠ x := by
         intro hl_lt
         have hch := tdChildOrder_left_lt d.cap (d.leftList.getD u d.cap) (d.rightList.getD u d.cap) hl_lt
-        have hne := (hord_u.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.1 i (by omega) hi
+        have hne := (hord_u.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.1 i (by wr_omega) hi
         rw [hx_get, ← hu_eq, hch.2] at hne; exact Ne.symm hne
       have hru_ne : d.rightList.getD u d.cap < d.cap → d.rightList.getD u d.cap ≠ x := by
         intro hr_lt
         by_cases hl_lt : d.leftList.getD u d.cap < d.cap
         · have hch := tdChildOrder_both_lt d.cap (d.leftList.getD u d.cap) (d.rightList.getD u d.cap) hl_lt hr_lt
-          have hne := (hord_u.2.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.2.1 i (by omega) hi
+          have hne := (hord_u.2.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.2.1 i (by wr_omega) hi
           rw [hx_get, ← hu_eq, hch.2] at hne; exact Ne.symm hne
         · have hch := tdChildOrder_right_only d.cap (d.leftList.getD u d.cap) (d.rightList.getD u d.cap) hl_lt hr_lt
-          have hne := (hord_u.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.1 i (by omega) hi
+          have hne := (hord_u.1 (by rw [← hu_eq]; exact hch.1)).2.2.2.2.2.2.1 i (by wr_omega) hi
           rw [hx_get, ← hu_eq, hch.2] at hne; exact Ne.symm hne
       obtain ⟨dh, ds, dc, dst⟩ := hdone j hj_lt
       have hlh_eq : (if d.leftList.getD u d.cap < d.cap then dyn'.hList.getD (d.leftList.getD u d.cap) 0 else 0) =
@@ -360,9 +360,9 @@ private lemma tdRebuildInv_step {Q : Type*} {ws : ℕ}
         · exact hgetD_set_ne _ _ _ _ (Ne.symm (hr_ne h1))
         · rfl
       simp only [hx_get]
-      refine ⟨by rw [hlh_eq, hrh_eq]; exact hgetD_set_self _ _ _ (by omega),
-        by rw [hls_eq, hrs_eq]; exact hgetD_set_self _ _ _ (by omega),
-        by rw [hlc_eq, hrc_eq]; exact hgetD_set_self _ _ _ (by omega),
+      refine ⟨by rw [hlh_eq, hrh_eq]; exact hgetD_set_self _ _ _ (by wr_omega),
+        by rw [hls_eq, hrs_eq]; exact hgetD_set_self _ _ _ (by wr_omega),
+        by rw [hlc_eq, hrc_eq]; exact hgetD_set_self _ _ _ (by wr_omega),
         by dsimp only [dyn']; rw [flatRow_flatSetRow_self hstlen hsLen hx_cap]; exact hsRep⟩
 
 private irreducible_def TdRebuildInvOp {Q : Type*} (A : ∀ ell : ℕ, DetTDAutomaton ell Q)
@@ -396,8 +396,8 @@ theorem tdRebuildBottomUp_meets {Q : Type*} {ws : ℕ} {prog : Program} {f recom
   sep_enter d with hpre
   sep_words
   have h1_ws : 1 < 2 ^ ws := by
-    have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
-  set stepC := Tmax d + 50 with hsc_def
+    have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
+  wr_set stepC := Tmax d + 50 with hsc_def
   sep_step -- i := 0
   sep_while (fun st : ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ × ℕ =>
     (⟨[pPar, pLeft, pRight, pBagLen, pBag, pEdges, pHeight, pSize, pCmp, pState,
@@ -414,23 +414,23 @@ theorem tdRebuildBottomUp_meets {Q : Type*} {ws : ℕ} {prog : Program} {f recom
     (fun st => d.order.length - st.1)
     from (0, d.dyn0.hList, d.dyn0.sList, d.dyn0.cList, d.dyn0.stateFlat, 0, 0)
     with ⟨i, hL, sL, cL, stF, x0, r0⟩
-  · set dyn : TdDynArrays := ⟨hL, sL, cL, stF⟩
+  · wr_set dyn : TdDynArrays := ⟨hL, sL, cL, stF⟩
     have hinv0 := tdRebuildInvOp_iff.mp hinv
-    have hi_lt : i < d.order.length := by have := hinv0.1; omega
-    set x := d.order[i]'hi_lt
+    have hi_lt : i < d.order.length := by have := hinv0.1; wr_omega
+    wr_set x := d.order[i]'hi_lt
     have hpO_i : pOrder + i < 2 ^ ws := by
-      have := hwords_11 (List.ne_nil_of_length_pos (by omega)); omega
+      have := hwords_11 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     have hi1_ws : i + 1 < 2 ^ ws := by
-      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
     have h1_ws : 1 < 2 ^ ws := by
-      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
     sep_step -- x := mem[pOrder + i]
     have hx1 : x_1 = x := hx_1
     subst hx1
-    set l := d.leftList.getD x d.cap
-    set r := d.rightList.getD x d.cap
-    set y := (tdChildOrder d.cap l r).2.1
-    set z := (tdChildOrder d.cap l r).2.2
+    wr_set l := d.leftList.getD x d.cap
+    wr_set r := d.rightList.getD x d.cap
+    wr_set y := (tdChildOrder d.cap l r).2.1
+    wr_set z := (tdChildOrder d.cap l r).2.2
     have hni := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2 i hi_lt
     have hdyn_ok := hni.2.2.2.2.2.2.2.2.2.2 dyn hinv0
     have hchild_state : ∀ c, c < d.cap → d.parList.getD c d.cap = x →
@@ -442,7 +442,7 @@ theorem tdRebuildBottomUp_meets {Q : Type*} {ws : ℕ} {prog : Program} {f recom
       · obtain ⟨j, hj, hjc⟩ := hex
         have hdone_j := (hinv0.2.2.2.2.2.2 j hj).2.2.2
         rw [hjc, hc_par] at hdone_j
-        have hx_ne : x ≠ d.cap := by have := hni.1; omega
+        have hx_ne : x ≠ d.cap := by have := hni.1; wr_omega
         simp only [hx_ne, ↓reduceIte] at hdone_j
         exact hdone_j
       · push Not at hex
@@ -466,7 +466,7 @@ theorem tdRebuildBottomUp_meets {Q : Type*} {ws : ℕ} {prog : Program} {f recom
       exact ⟨hz1, hz2, hz3, hz4, hz5, hz6, hz7, hchild_state _ hz1 hz4 hz9⟩
     have hws_nd : d.cap + d.cap * ((d.ell + 1) * (d.ell + 1)) + d.cap * d.S +
         3 * (d.ell + 1) + d.scrWords + 64 < 2 ^ ws := by
-      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
     have hTle : (Tnode (TdRecomputeNodeIn.mk d.cap d.ell d.S d.scrWords x
         d.parList d.leftList d.rightList d.blList d.bagFlat d.edgesFlat
         hL sL cL stF
@@ -518,14 +518,14 @@ theorem tdRebuildBottomUp_meets {Q : Type*} {ws : ℕ} {prog : Program} {f recom
       tdRebuildInvOp_iff.mpr (tdRebuildInv_step hpre hinv0 hi_lt (by assumption) hsOut_rep')
     sep_step -- i := i + 1
   · have hinv0 := tdRebuildInvOp_iff.mp hinv
-    have hi_eq : i = d.order.length := by have := hinv0.1; omega
+    have hi_eq : i = d.order.length := by have := hinv0.1; wr_omega
     subst hi_eq
     have h1_ws : 1 < 2 ^ ws := by
-      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+      have := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
     sep_step -- return 0
   · exact tdRebuildInvOp_iff.mpr ⟨Nat.zero_le _, hpre.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.1,
       hpre.2.2.2.2.2.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.1,
-      fun _ _ _ => ⟨rfl, rfl, rfl, rfl⟩, fun j hj => by omega⟩
+      fun _ _ _ => ⟨rfl, rfl, rfl, rfl⟩, fun j hj => by wr_omega⟩
 
 end TdRebuildBottomUp
 
@@ -596,36 +596,36 @@ theorem prefixDriverMod_meetsO_core :
   have hidx : Meets ws prog (idx "clIdxOf")
       ((clIdxOfSpec ws).withCost fun (xs, _) _ => 30 * (xs.length + 1)) :=
     (clIdxOf_meets (hc "clIdxOf" (fun _ => clIdxOf) (by simp [clCoreMod]))).withCost_mono
-      fun (xs, _) _ => by dsimp only; omega
+      fun (xs, _) _ => by dsimp only; wr_omega
   have htop1 : Meets ws prog (idx "tdUpdateTopOne")
       ((tdUpdateTopOneSpec ws).withCost fun d _ => (2 * 30 + 160) * (d.B * d.B + 1)) :=
     (tdUpdateTopOne_meets (Tidx := fun l => 30 * (l + 1))
       (he "tdUpdateTopOne" (fun i => tdUpdateTopOne (i "clIdxOf")) (by simp [prefixEngineMod]))
-      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by omega))).withCost_mono fun d _ => by
+      hidx (fun _ _ h => Nat.mul_le_mul_left 30 (by wr_omega))).withCost_mono fun d _ => by
         have hB : d.B ≤ d.B * d.B := Nat.le_mul_self d.B
-        nlinarith
+        wr_nlinarith
   have h1 : Meets ws prog (idx "tdUpdateTopList")
       ((tdUpdateTopListSpec ws).withCost fun d _ =>
         (2 * 30 + 160 + 40) * (d.nodes.length * (d.B * d.B + 1) + 1)) :=
     (tdUpdateTopList_meets (Tupd := fun B => (2 * 30 + 160) * (B * B + 1))
       (hd "tdUpdateTopList" (fun i => tdUpdateTopList (i "tdUpdateTopOne"))
-        (List.Mem.head _)) htop1).withCost_mono fun d _ => by nlinarith
+        (List.Mem.head _)) htop1).withCost_mono fun d _ => by wr_nlinarith
   have hmarks : Meets ws prog (idx "tdSetMarks")
       ((tdSetMarksSpec ws).withCost fun (nodes, _, _) _ => 40 * (nodes.length + 1)) :=
     (tdSetMarks_meets (he "tdSetMarks" (fun _ => tdSetMarks)
-      (by simp [prefixEngineMod]))).withCost_mono fun (nodes, _, _) _ => by dsimp only; omega
+      (by simp [prefixEngineMod]))).withCost_mono fun (nodes, _, _) _ => by dsimp only; wr_omega
   have hscan : Meets ws prog (idx "tdScanApps")
       ((tdScanAppsSpec ws).withCost fun (_, prefNodes, _, _, _, _) _ => 120 * (prefNodes.length + 1)) :=
     (tdScanApps_meets (he "tdScanApps" (fun _ => tdScanApps)
       (by simp [prefixEngineMod]))).withCost_mono fun (_, prefNodes, _, _, _, _) _ => by
-        dsimp only; omega
+        dsimp only; wr_omega
   have h2 : Meets ws prog (idx "tdCollectApps")
       ((tdCollectAppsSpec ws).withCost fun (_, prefNodes, _, _, _) _ =>
         (2 * 40 + 120 + 50) * (prefNodes.length + 1)) :=
     (tdCollectApps_meets (Tmark := fun l => 40 * (l + 1)) (Tscan := fun l => 120 * (l + 1))
       (hd "tdCollectApps" (fun i => tdCollectApps (i "tdSetMarks") (i "tdScanApps"))
         (List.Mem.tail _ (List.Mem.head _))) hmarks hscan).withCost_mono
-      fun (_, prefNodes, _, _, _) _ => by dsimp only; omega
+      fun (_, prefNodes, _, _, _) _ => by dsimp only; wr_omega
   exact ⟨h1, h2⟩
 
 end PrefixDriverMod

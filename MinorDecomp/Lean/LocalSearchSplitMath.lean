@@ -50,7 +50,7 @@ lemma lsPartSet_union {D : List ℕ} (hD3 : ∀ t < I.length, D.getD t 0 < 3) :
   · rintro ((⟨t, ht, _, hv⟩ | ⟨t, ht, _, hv⟩) | ⟨t, ht, _, hv⟩) <;> exact ⟨t, ht, hv⟩
   · rintro ⟨t, ht, hv⟩
     have := hD3 t ht
-    rcases (by omega : D.getD t 0 = 0 ∨ D.getD t 0 = 1 ∨ D.getD t 0 = 2) with h | h | h
+    rcases (by wr_omega : D.getD t 0 = 0 ∨ D.getD t 0 = 1 ∨ D.getD t 0 = 2) with h | h | h
     · exact Or.inl (Or.inl ⟨t, ht, h, hv⟩)
     · exact Or.inl (Or.inr ⟨t, ht, h, hv⟩)
     · exact Or.inr ⟨t, ht, h, hv⟩
@@ -93,7 +93,7 @@ theorem ls_split_sound (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf idx
     simp only [Finset.coe_sdiff, Finset.coe_range, Set.mem_sdiff, Set.mem_Iio] at hv'
     exact hv'.1
   have hk : 0 < lsFlowK b₁ b₂ I.length (lsPartCount D 2 I.length) (lsPartCount D 0 I.length)
-      (lsPartCount D 1 I.length) := by omega
+      (lsPartCount D 1 I.length) := by wr_omega
   have hc := card_lsPartSet_full hI D
   have hSc : S.toFinset.card = S.length := List.toFinset_card_of_nodup hSnd
   have hSset : ({v | v ∈ S} : Set ℕ) = (S.toFinset : Set ℕ) := by ext; simp
@@ -105,13 +105,13 @@ theorem ls_split_sound (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf idx
   split_ifs at hk hSlt with hle
   · have hb₁ : (lsPartSet I D 0 I.length).card + (lsPartSet I D 2 I.length).card +
         S.toFinset.card ≤ b₁ := by
-      rw [hc, hc, hSc]; omega
+      rw [hc, hc, hSc]; wr_omega
     have hb₂ : (lsPartSet I D 1 I.length).card + (lsPartSet I D 2 I.length).card +
         S.toFinset.card ≤ b₂ := by
-      rw [hc, hc, hSc]; omega
-    exact bipartition_of_disjointPaths_sep hA hP hsub (lsPartSet_disjoint hI D (by omega))
-      (lsPartSet_disjoint hI D (by omega)) (lsPartSet_disjoint hI D (by omega)) hReach hb₁ hb₂
-  · omega
+      rw [hc, hc, hSc]; wr_omega
+    exact bipartition_of_disjointPaths_sep hA hP hsub (lsPartSet_disjoint hI D (by wr_omega))
+      (lsPartSet_disjoint hI D (by wr_omega)) (lsPartSet_disjoint hI D (by wr_omega)) hReach hb₁ hb₂
+  · wr_omega
 
 /-- The digits of the split given by three disjoint sets covering `I`. -/
 def lsDigitsOf (I : List ℕ) (Y₁ Y₂ : Finset ℕ) : List ℕ :=
@@ -138,7 +138,7 @@ theorem ls_split_complete (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf 
           (lsPartCount D 1 I.length)) out → out.headD 0 = 1 := by
   obtain ⟨Y₁, Y₂, Y₀, S₀, hY, hd12, hd10, hd20, hSep, hl₁, hl₂⟩ :=
     exists_threeWayPartition_of_bipartition hA hu hdisj hP
-  set D := lsDigitsOf I Y₁ Y₂
+  wr_set D := lsDigitsOf I Y₁ Y₂
   have hIY : ∀ v, v ∈ Y₁ ∪ Y₂ ∪ Y₀ ↔ ∃ t < I.length, I.getD t 0 = v := fun v => by
     rw [hY, ← hIset, List.mem_toFinset, mem_iff_exists_getD]
   have hpart : ∀ c v, v ∈ lsPartSet I D c I.length ↔
@@ -174,9 +174,9 @@ theorem ls_split_complete (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf 
     · rintro ⟨t, ht, rfl, hd⟩
       rw [getD_lsDigitsOf ht] at hd
       by_cases h1 : I.getD t 0 ∈ Y₁
-      · rw [ite_eq_left h1] at hd; omega
+      · rw [ite_eq_left h1] at hd; wr_omega
       by_cases h2 : I.getD t 0 ∈ Y₂
-      · rw [ite_eq_right h1, ite_eq_left h2] at hd; omega
+      · rw [ite_eq_right h1, ite_eq_left h2] at hd; wr_omega
       have hin := (hIY (I.getD t 0)).mpr ⟨t, ht, rfl⟩
       simp only [Finset.mem_union] at hin
       tauto
@@ -193,9 +193,9 @@ theorem ls_split_complete (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf 
     rw [hc1]; exact lsPartCount_le D 0 I.length
   have hpos : 0 < lsFlowK b₁ b₂ I.length (lsPartCount D 2 I.length) (lsPartCount D 0 I.length)
       (lsPartCount D 1 I.length) := by
-    unfold lsFlowK; rw [ite_eq_left (by omega)]; omega
+    unfold lsFlowK; rw [ite_eq_left (by wr_omega)]; wr_omega
   refine ⟨D, by simp [D, lsDigitsOf], fun t ht => by
-    rw [getD_lsDigitsOf ht]; split_ifs <;> omega, hpos, fun out hans => ?_⟩
+    rw [getD_lsDigitsOf ht]; split_ifs <;> wr_omega, hpos, fun out hans => ?_⟩
   rw [hY0, hY1, hY2] at hans
   rcases Flow.isDisjointPathsAnswer_menger_in hans with
     ⟨ps, _, _, hPaths, _⟩ | ⟨S, A_side, _, _, _, _, _, _, hout⟩
@@ -209,8 +209,8 @@ theorem ls_split_complete (hA : A ⊆ G.edges) (hP : PrimalGraphOf G A H vertOf 
       exact ⟨hP.idx_lt x (G.bd_subset_edgeVerts hA hx), Finset.disjoint_left.mp hd10 hv⟩
     have h2 := Graph.card_le_of_disjointPathsIn_and_separatorIn hPaths hY1sep
     unfold lsFlowK at h1 h2
-    rw [ite_eq_left (by omega)] at h1 h2
-    omega
+    rw [ite_eq_left (by wr_omega)] at h1 h2
+    wr_omega
   · rw [hout]; rfl
 
 /-! ## Counting in base 3 -/
@@ -221,7 +221,7 @@ lemma ofDigits_replicate_two (β : ℕ) : Nat.ofDigits 3 (List.replicate β 2) +
   | zero => simp
   | succ β ih =>
     rw [List.replicate_succ, Nat.ofDigits_cons, pow_succ]
-    omega
+    wr_omega
 
 /-- Incrementing the digit at place `j` after `j` digits `2` (which become `0`) adds `1`. -/
 lemma lsOdo_succ (j d : ℕ) (rest : List ℕ) :

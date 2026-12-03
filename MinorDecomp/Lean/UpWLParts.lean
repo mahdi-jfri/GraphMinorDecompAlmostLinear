@@ -280,7 +280,7 @@ lemma _root_.MinorDecomp.SplitChain.nodeNext_eq {t : ℕ} {Cs : List (List ℕ)}
     (hc : SplitChain G S t Cs S') : S'.nodeNext = S.nodeNext + Cs.length := by
   induction hc with
   | nil => rfl
-  | cons hSp _ _ ih => rw [ih, hSp.nodeNext_eq, List.length_cons]; omega
+  | cons hSp _ _ ih => rw [ih, hSp.nodeNext_eq, List.length_cons]; wr_omega
 
 /-- **The splits keep `PartsInv`**, with the new nodes added to `P`. -/
 theorem PartsInv.chain {Rest : List (List ℕ × Finset ℕ)}
@@ -316,7 +316,7 @@ theorem PartsInv.chain {Rest : List (List ℕ × Finset ℕ)}
         by_cases hx : x ∈ P
         · simp [hx]
         · simp only [hx, or_false, false_or]
-          constructor <;> intro h <;> omega
+          constructor <;> intro h <;> wr_omega
       rw [hset] at h
       exact h
 

@@ -113,7 +113,7 @@ theorem gfAssembleClique_meets {w : ℕ} {p : Program} {f assmMatchP assmUnmP fi
     with hG hMod hSlt havail hWnd hWdisjX hps_card hS_len hps hvL_spec
       hmatched0 hslot0 hnames0 hcVOff0 hcVBuf0 hcTOff0 hcTBuf0 hjm0 hom0
       hwin_w hn_w hMe_w hjm_fit hout_fit hw1
-  set W := S.map (avail.getD · 0)
+  wr_set W := S.map (avail.getD · 0)
   have hWlen : W.length = S.length := List.length_map ..
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
@@ -122,9 +122,9 @@ theorem gfAssembleClique_meets {w : ℕ} {p : Program} {f assmMatchP assmUnmP fi
     rw [List.getD_eq_getElem _ _ hlt]; exact havail _ (List.getElem_mem hlt)
   have hW_w : W.length < 2 ^ w := by
     have : S.length ≤ S.length * S.length := Nat.le_mul_self S.length
-    omega
+    wr_omega
   -- Step 1: `gfAssembleMatched`
-  have hk_le_W : ps.length ≤ W.length := by omega
+  have hk_le_W : ps.length ≤ W.length := by wr_omega
   rw [← hWlen] at hmatched0 hslot0 hcVOff0 hcTOff0
   sep_step from (G, M, h, X, W, ps, vL, teL, vTail, teTail, om0)
   have hm_cVLs_len : cVLs.length = ps.length := by assumption
@@ -142,37 +142,37 @@ theorem gfAssembleClique_meets {w : ℕ} {p : Program} {f assmMatchP assmUnmP fi
   have hslot1_lt : ∀ x ∈ slot1.take ps.length, x < W.length := by
     intro x hx
     obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
-    have hi_k : i < ps.length := by rw [List.length_take_of_le (by omega)] at hi; exact hi
-    rw [List.getElem_take, ← List.getD_eq_getElem slot1 0 (by omega)]
+    have hi_k : i < ps.length := by rw [List.length_take_of_le (by wr_omega)] at hi; exact hi
+    rw [List.getElem_take, ← List.getD_eq_getElem slot1 0 (by wr_omega)]
     exact (hm_done i hi_k).1
   have hte_le_v : ∀ t < W.length, (teL t).length ≤ (vL t).length := by
     intro t ht
     have htree := (hvL_spec t ht).2.2
     have hcard := htree.2.2.2.1
     rw [← (hvL_spec t ht).2.1, List.toFinset_card_of_nodup (hvL_spec t ht).1] at hcard
-    omega
+    wr_omega
   have hct0_le_cv0 : cTLs.flatten.length ≤ cVLs.flatten.length := by
     have hgo : ∀ m ≤ ps.length, (cTLs.take m).flatten.length ≤ (cVLs.take m).flatten.length := by
       intro m; induction m with
       | zero => intro _; simp
       | succ m ihm =>
         intro hm
-        rw [List.take_succ_eq_append_getElem (by omega), List.take_succ_eq_append_getElem (by omega),
+        rw [List.take_succ_eq_append_getElem (by wr_omega), List.take_succ_eq_append_getElem (by wr_omega),
           List.flatten_append, List.flatten_append, List.flatten_singleton, List.flatten_singleton,
-          List.length_append, List.length_append, ← List.getD_eq_getElem cTLs [] (by omega),
-          ← List.getD_eq_getElem cVLs [] (by omega)]
-        have hstep := hm_done m (by omega)
+          List.length_append, List.length_append, ← List.getD_eq_getElem cTLs [] (by wr_omega),
+          ← List.getD_eq_getElem cVLs [] (by wr_omega)]
+        have hstep := hm_done m (by wr_omega)
         rw [hstep.2.2.1, hstep.2.2.2, List.length_append, List.length_append, List.length_dropLast]
-        have hPm := hps.1 _ (List.getElem_mem (show m < ps.length by omega))
-        rw [List.getD_eq_getElem ps _ (show m < ps.length by omega)]
+        have hPm := hps.1 _ (List.getElem_mem (show m < ps.length by wr_omega))
+        rw [List.getD_eq_getElem ps _ (show m < ps.length by wr_omega)]
         have h1 := hPm.1.2.2.1
         have h2 := hte_le_v _ hstep.1
-        have h3 := ihm (by omega)
-        omega
-    have h0 := hgo ps.length (le_refl _); rw [List.take_of_length_le (by omega), List.take_of_length_le (by omega)] at h0
+        have h3 := ihm (by wr_omega)
+        wr_omega
+    have h0 := hgo ps.length (le_refl _); rw [List.take_of_length_le (by wr_omega), List.take_of_length_le (by wr_omega)] at h0
     exact h0
   -- Total vertices across matched + unmatched ≤ G.n!
-  set unm := (List.range W.length).filter fun t => matched1.getD t 0 == 0
+  wr_set unm := (List.range W.length).filter fun t => matched1.getD t 0 == 0
   have hunm_sub : ∀ t ∈ unm, t < W.length ∧ t ∉ slot1.take ps.length := by
     intro t ht
     rw [List.mem_filter, List.mem_range, beq_iff_eq] at ht
@@ -190,22 +190,22 @@ theorem gfAssembleClique_meets {w : ℕ} {p : Program} {f assmMatchP assmUnmP fi
   have hu_startV : start cVFn W.length = (cVLs ++ unm.map vL).flatten.length := by assumption
   have hu_startT : start cTFn W.length = (cTLs ++ unm.map teL).flatten.length := by assumption
   -- Step 3: `gfFillJoinMat`
-  set slotFull := slot1.take ps.length ++ unm
+  wr_set slotFull := slot1.take ps.length ++ unm
   have hslotFull_len : slotFull.length = S.length := by
-    simp only [slotFull, List.length_append, List.length_take_of_le (by omega : ps.length ≤ slot1.length), hu_unm_len]
-    omega
+    simp only [slotFull, List.length_append, List.length_take_of_le (by wr_omega : ps.length ≤ slot1.length), hu_unm_len]
+    wr_omega
   have hslotFull_lt : ∀ x ∈ slotFull, x < S.length := by
     intro x hx
     rcases List.mem_append.mp hx with h1 | h1
-    · have := hslot1_lt x h1; omega
-    · have := (hunm_sub x h1).1; omega
+    · have := hslot1_lt x h1; wr_omega
+    · have := (hunm_sub x h1).1; wr_omega
   have hslotFull_nd : slotFull.Nodup := by
     rw [List.nodup_append]
     refine ⟨hm_slot_nd, List.nodup_range.filter _, fun a ha b hb heq => (hunm_sub b hb).2 (heq ▸ ha)⟩
   sep_step from (G, M, h, avail, S, slotFull, jm0)
   -- Step 4: Construct `C : CliqueData G X ps.length δ`!
   let C : CliqueData G X ps.length δ :=
-    mkAssembledCliqueData hG hMod hWnd hWlt hWdisjX (by omega) hps hvL_spec
+    mkAssembledCliqueData hG hMod hWnd hWlt hWdisjX (by wr_omega) hps hvL_spec
       hm_cVLs_len hm_cTLs_len hm_slot_len hm_done hm_slot_nd hm_matched_0
       hu_unm_len hu_cVFn hu_cTFn
   -- Match postcondition with `C`!
@@ -219,16 +219,16 @@ theorem gfAssembleClique_meets {w : ℕ} {p : Program} {f assmMatchP assmUnmP fi
   sep_apply (congrArg (Assn.list cTOffA) (show offsets W.length cTFn = offsets S.length C.cT by rw [hWlen]; rfl))
   sep_apply (congrArg (Assn.list cTBufA) (show targets W.length cTFn ++ cTTailOut = targets S.length C.cT ++ cTTailOut by rw [hWlen]; rfl))
   rw [hWlen] at hu_startV hu_startT
-  refine SE.ret (EvalsTo.const (by omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
+  refine SE.ret (EvalsTo.const (by wr_omega)) (by rfl : (((Expr.const 0).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   dsimp only [gfAssembleCliqueSpec, Spec.withCost]
   sep_exists availA, wBuf, clEdges, brIdA, vOffA, vBufA, teOffA, teBufA, winFlow,
     matchedA, slotA, namesA, cVOffA, cVBufA, cTOffA, cTBufA, joinMatA, outMeta,
     C, matched1, slotFull, cVTailOut, cTTailOut, [cVLs.flatten.length, cTLs.flatten.length]
-  · unfold gfAssembleCliqueCost; rw [hWlen]; push_cast; omega
-  · change start cVFn S.length ≤ G.n; rw [hu_startV]; omega
-  · change start cTFn S.length ≤ G.n; rw [hu_startT]; omega
-  · change cVTailOut.length = G.n - start cVFn S.length; rw [hu_startV]; omega
-  · change cTTailOut.length = G.n - start cTFn S.length; rw [hu_startT]; omega
+  · unfold gfAssembleCliqueCost; rw [hWlen]; push_cast; wr_omega
+  · change start cVFn S.length ≤ G.n; rw [hu_startV]; wr_omega
+  · change start cTFn S.length ≤ G.n; rw [hu_startT]; wr_omega
+  · change cVTailOut.length = G.n - start cVFn S.length; rw [hu_startV]; wr_omega
+  · change cTTailOut.length = G.n - start cTFn S.length; rw [hu_startT]; wr_omega
 
 /-- Combined module for Phase 2 branch forest and clique assembly. -/
 def gfBuildMod : Module String :=

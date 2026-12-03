@@ -265,15 +265,15 @@ public theorem lhRunSphTraceAndMask_meets {w : ℕ} {p : Program} {fn traceCycP 
     hpIsNode, hpEdgeCell, hpChTab, hpDV, hpDE, hpOutGam,
     hpOutInV, hpOutInE, hpOutCoreV, hpOutCoreE, hpScratch, hw10⟩ := hVal
   dsimp only [lhRunSphTraceMaskCost, lhRunSphTraceScratch] at *
-  set L := x.D.verts.length
-  set F := x.M.F
+  wr_set L := x.D.verts.length
+  wr_set F := x.M.F
   have hScrSp : Assn.free pScratch (L + 3 * F) =
       Assn.free pScratch L * Assn.free (pScratch + L) F * Assn.free (pScratch + L + F) (F + F) := by
-    rw [show L + 3 * F = L + (F + (F + F)) by omega,
+    rw [show L + 3 * F = L + (F + (F + F)) by wr_omega,
       lhRunSph_free_peel pScratch L, lhRunSph_free_peel (pScratch + L) F, ← mul_assoc]
   have hGamSp : Assn.free pOutGam x.capGam =
       Assn.free pOutGam L * Assn.free (pOutGam + L) (x.capGam - L) := by
-    conv_lhs => rw [show x.capGam = L + (x.capGam - L) by omega]
+    conv_lhs => rw [show x.capGam = L + (x.capGam - L) by wr_omega]
     exact lhRunSph_free_peel pOutGam L (x.capGam - L)
   sep_apply hScrSp
   sep_apply hGamSp
@@ -281,23 +281,23 @@ public theorem lhRunSphTraceAndMask_meets {w : ℕ} {p : Program} {fn traceCycP 
   subst_vars
   -- Call 1: layerTraceCycle
   let trIn : TraceCycleInput := ⟨x.D, x.isNodeTab, x.edgeCellTab, x.chordTab⟩
-  have hpOG_L : pOutGam + trIn.D.verts.length < 2 ^ w := by dsimp only [trIn]; omega
+  have hpOG_L : pOutGam + trIn.D.verts.length < 2 ^ w := by dsimp only [trIn]; wr_omega
   sep_step from trIn
-  set gam := lhRunSphTraceRaw x
+  wr_set gam := lhRunSphTraceRaw x
   have hGamLen : gam.length = (traceCycleNodeIdxs x.D fun v => decide (x.isNodeTab.getD v 0 ≠ 0)).length :=
     lhRun_traceCycleDet_length x.D _ _ _
   have hIdxLe : (traceCycleNodeIdxs x.D fun v => decide (x.isNodeTab.getD v 0 ≠ 0)).length ≤ L := by
     dsimp only [trIn] at *; assumption
-  have hGamLeL : gam.length ≤ L := by omega
+  have hGamLeL : gam.length ≤ L := by wr_omega
   have hOutGamSp : Assn.list pOutGam (gam ++ List.replicate (L - gam.length) 0) *
       Assn.free (pOutGam + L) (x.capGam - L) =
       Assn.list pOutGam gam * Assn.free (pOutGam + gam.length) (x.capGam - gam.length) := by
     rw [Assn.list_append, mul_assoc]
     congr 1
     change Assn.free (pOutGam + gam.length) (L - gam.length) * Assn.free (pOutGam + L) (x.capGam - L) = _
-    rw [show pOutGam + L = pOutGam + gam.length + (L - gam.length) by omega,
+    rw [show pOutGam + L = pOutGam + gam.length + (L - gam.length) by wr_omega,
       ← lhRunSph_free_peel (pOutGam + gam.length) (L - gam.length) (x.capGam - L)]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hOutGamSp
   -- Convert scanTank free block to tank (paying 2*F credits)
   have hToTank : Assn.free (pScratch + L + F) (F + F) =
@@ -310,11 +310,11 @@ public theorem lhRunSphTraceAndMask_meets {w : ℕ} {p : Program} {fn traceCycP 
   have hΓfinLen : Γfin.length = gam.length := by
     have := congrArg List.length hΓfinVal; simpa using this
   let smIn : SideMasksInput := ⟨x.M, Γfin, x.fOpen, x.cells, x.faceAs, x.D, x.n, x.m, 0⟩
-  have hLenG_gam : lenG = gam.length := by dsimp only [trIn] at *; omega
-  have hLenG_sm : lenG = smIn.Γ.length := by dsimp only [smIn]; omega
-  have hpOG_sm : pOutGam + smIn.Γ.length < 2 ^ w := by dsimp only [smIn]; omega
+  have hLenG_gam : lenG = gam.length := by dsimp only [trIn] at *; wr_omega
+  have hLenG_sm : lenG = smIn.Γ.length := by dsimp only [smIn]; wr_omega
+  have hpOG_sm : pOutGam + smIn.Γ.length < 2 ^ w := by dsimp only [smIn]; wr_omega
   have hpST_sm : pScratch + L + x.M.F + smIn.M.F + smIn.M.F < 2 ^ w := by
-    dsimp only [smIn, F] at *; omega
+    dsimp only [smIn, F] at *; wr_omega
   sep_apply (show Assn.list pOutGam gam = Assn.list pOutGam (Γfin.map Fin.val) by rw [hΓfinVal])
   sep_step from smIn
   -- Bridge side and onC to deterministic lcSideMaskDet and lcOnCycleMaskDet
@@ -326,7 +326,7 @@ public theorem lhRunSphTraceAndMask_meets {w : ℕ} {p : Program} {fn traceCycP 
   have hOnCLen : (cycleMarkArray x.M.toMap Γfin).length = F := (cycleMarkArray_spec hClosed Γfin).1
   have hTank0 : Assn.tank (pScratch + L + F + (F + F)) 0 = 1 := by simp [Assn.tank, Assn.free]
   sep_apply (show Assn.tank (pScratch + L + F + (F + F)) 0 = Assn.emp from hTank0)
-  sep_apply (Assn.list_le_block (by simp only [List.length_append, List.length_replicate]; omega) :
+  sep_apply (Assn.list_le_block (by simp only [List.length_append, List.length_replicate]; wr_omega) :
     Assn.list pScratch ((traceCycleNodeIdxs x.D fun v => decide (x.isNodeTab.getD v 0 ≠ 0)) ++
       List.replicate (L - (traceCycleNodeIdxs x.D fun v => decide (x.isNodeTab.getD v 0 ≠ 0)).length) 0) ≤
     Assn.block pScratch L)
@@ -337,7 +337,7 @@ public theorem lhRunSphTraceAndMask_meets {w : ℕ} {p : Program} {fn traceCycP 
   have hGlueScr : Assn.block pScratch L * Assn.block (pScratch + L) F *
       Assn.block (pScratch + L + F) F * Assn.block (pScratch + L + F + F) F =
       Assn.block pScratch (L + 3 * F) := by
-    rw [show L + 3 * F = L + (F + (F + F)) by omega, Assn.block_add, Assn.block_add,
+    rw [show L + 3 * F = L + (F + (F + F)) by wr_omega, Assn.block_add, Assn.block_add,
       Assn.block_add, mul_assoc]
     simp only [Nat.add_assoc]; ac_rfl
   sep_apply hGlueScr

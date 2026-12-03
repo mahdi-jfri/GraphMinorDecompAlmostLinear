@@ -151,23 +151,23 @@ lemma refCoreHeapPre_eq {numColors : ℕ} {M k : ℕ} {s : ColoredGraph numColor
         pScrG pTabs := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22⟩ := hL
-  have hq : pScr + dynScrZeroWords h = pIsApp := by unfold dynScrZeroWords; omega
+  have hq : pScr + dynScrZeroWords h = pIsApp := by unfold dynScrZeroWords; wr_omega
   have hz1 : pOrder = pIsApp + refZone1 h.cap s.n (dynEllAut k + 1) := by
-    unfold refZone1; generalize dynEllAut k + 1 = B at *; omega
+    unfold refZone1; generalize dynEllAut k + 1 = B at *; wr_omega
   have hz2 : pXToV = pOrder + refZone2 h.cap (dynEllAut k + 1) := by
-    unfold refZone2; generalize dynEllAut k + 1 = B at *; omega
+    unfold refZone2; generalize dynEllAut k + 1 = B at *; wr_omega
   have hT : pTabs = pIsApp + refFixedWords h.cap s.n (dynEllAut k + 1) := by
     unfold refFixedWords refZone1 refZone2 refZone3
     rw [Nat.mul_assoc 256]
     subst h22 h21 h20 h19 h18 h17 h16 h15 h14 h13 h12 h11 h10 h9 h8 h7 h6 h5
-    omega
+    wr_omega
   have hZ : dynScrZeroWords h = 2 * (s.n + h.cap) := by unfold dynScrZeroWords; rw [hn]
   rw [refCoreHeap_split b h a, hZ, refZero_split h1 h2 h3, ← hZ, hq,
     refScr_split (q := pIsApp) (S := refRefineScrWords M k s.n) hT hFS,
     refFixed_split hz1 hz2, refZone1_split h5 h6 h7 h8 h9 h10 rfl,
     refZone2_split (bB := dynEllAut k + 1) h12 rfl h13 h14 rfl,
     refZone3_split h16 h17 rfl h18 h19 rfl h20 h21,
-    refBlock_split (q := pOrder) (a := 3 * kW) (S := 3 * h.cap) (by omega),
+    refBlock_split (q := pOrder) (a := 3 * kW) (S := 3 * h.cap) (by wr_omega),
     refBlock_split (q := pTabs) hVW]
   unfold refCoreHeapPre refBackGraftScr dynBagCap
   simp only [mul_assoc]
@@ -189,16 +189,16 @@ lemma refCoreHeapPost_eq {numColors : ℕ} {M k : ℕ} {s : ColoredGraph numColo
         Assn.block (pScr + dynScrZeroWords h) (refRefineScrWords M k s.n) := by
   obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19,
     h20, h21, h22⟩ := hL
-  have hq : pScr + dynScrZeroWords h = pIsApp := by unfold dynScrZeroWords; omega
+  have hq : pScr + dynScrZeroWords h = pIsApp := by unfold dynScrZeroWords; wr_omega
   have hz1 : pOrder = pIsApp + refZone1 h.cap s.n (dynEllAut k + 1) := by
-    unfold refZone1; generalize dynEllAut k + 1 = B at *; omega
+    unfold refZone1; generalize dynEllAut k + 1 = B at *; wr_omega
   have hz2 : pXToV = pOrder + refZone2 h.cap (dynEllAut k + 1) := by
-    unfold refZone2; generalize dynEllAut k + 1 = B at *; omega
+    unfold refZone2; generalize dynEllAut k + 1 = B at *; wr_omega
   have hT : pTabs = pIsApp + refFixedWords h.cap s.n (dynEllAut k + 1) := by
     unfold refFixedWords refZone1 refZone2 refZone3
     rw [Nat.mul_assoc 256]
     subst h22 h21 h20 h19 h18 h17 h16 h15 h14 h13 h12 h11 h10 h9 h8 h7 h6 h5
-    omega
+    wr_omega
   have hZ : dynScrZeroWords h = 2 * (s.n + h.cap) := by unfold dynScrZeroWords; rw [hn]
   rw [← refCoreHeap_fixed hfix b a', hZ, refZero_split h1 h2 h3, ← hZ, hq,
     refScr_split (q := pIsApp) (S := refRefineScrWords M k s.n) hT hFS, refFixed_split hz1 hz2]

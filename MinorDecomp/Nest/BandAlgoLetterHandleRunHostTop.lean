@@ -79,6 +79,6 @@ public theorem lhRunHost_meets_main {w : ℕ} {p : Program} {fn : ℕ}
     rw [Assn.pure_mul_le]
     rintro ⟨-, hret, hpd, hfit⟩
     refine Assn.le_pure_mul ?_ (le_of_eq (by ac_rfl))
-    refine ⟨?_, hret, hpd, hfit, ?_, ?_⟩ <;> first | trivial | omega
+    refine ⟨?_, hret, hpd, hfit, ?_, ?_⟩ <;> first | trivial | wr_omega
 
 end MinorDecomp

@@ -42,9 +42,9 @@ private lemma list_getD_set_ite {l : List ℕ} {i j x : ℕ} (hi : i < l.length)
     (l.set i x).getD j 0 = if i = j then x else l.getD j 0 := by
   by_cases hj : j < l.length
   · rw [List.getD_eq_getElem _ _ (by simp [hj]), List.getD_eq_getElem _ _ hj, List.getElem_set]
-  · have hne : i ≠ j := by omega
+  · have hne : i ≠ j := by wr_omega
     simp only [hne, ↓reduceIte]
-    rw [List.getD_eq_default _ _ (by simp; omega), List.getD_eq_default _ _ (by omega)]
+    rw [List.getD_eq_default _ _ (by simp; wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 /-! ## Section 1: `markUsedProg` (deduplicated used-piece marking) -/
 
@@ -84,10 +84,10 @@ theorem markUsedStep_valid {c i : ℕ} {uMark uList : List ℕ}
         simp only [List.mem_singleton] at hb; subst hb; exact fun h => hmem (h ▸ ha)⟩,
       fun k hk => by rcases List.mem_append.mp hk with h1 | h2
                      · exact hv.2.2.1 k h1
-                     · simp at h2; omega,
+                     · simp at h2; wr_omega,
       fun k hk => by
         have hlen := hv.1
-        rw [list_getD_set_ite (by omega)]
+        rw [list_getD_set_ite (by wr_omega)]
         by_cases hki : i = k
         · subst hki; simp
         · simp only [hki, ↓reduceIte, List.mem_append, List.mem_singleton]
@@ -134,7 +134,7 @@ theorem markUsed_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some markUsedProg) :
     Meets w prog f ((markUsedSpec w).withCost fun _ _ => markUsedCost) := by
   sep_enter ⟨c, i, uMark, uList⟩ with hi hv humW hulW hcW hc2W
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hum_len : uMark.length = c := hv.1
   have hlen_le : uList.length ≤ c := usedStateValid_len_le hv
   have hmi_eq : uMark[i]'(by rw [hv.1]; exact hi) = uMark.getD i 0 :=
@@ -143,7 +143,7 @@ theorem markUsed_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_step -- if m == 0
   · have hm0 : uMark.getD i 0 = 0 := by rw [← hmi_eq]; exact ‹_›
     have hnotmem : i ∉ uList := by
-      intro hmem; have h1 := hv.2.2.2 i hi; simp only [hmem, ↓reduceIte] at h1; omega
+      intro hmem; have h1 := hv.2.2.2 i hi; simp only [hmem, ↓reduceIte] at h1; wr_omega
     have hlt_c : uList.length < c := by
       have hsub : insert i uList.toFinset ⊆ Finset.range c := by
         intro k hk; rcases Finset.mem_insert.mp hk with rfl | h
@@ -152,13 +152,13 @@ theorem markUsed_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hc := Finset.card_le_card hsub
       rw [Finset.card_insert_of_notMem (by simpa using hnotmem),
         List.toFinset_card_of_nodup hv.2.1, Finset.card_range] at hc
-      omega
+      wr_omega
     sep_step; sep_step -- mem[usedMarkPtr + i] := 1
     sep_step; sep_step -- cnt := mem[cntCell]
     sep_apply (show Assn.block (usedListPtr + uList.length) (c - uList.length) =
         Assn.block (usedListPtr + uList.length) 1 *
         Assn.block (usedListPtr + uList.length + 1) (c - uList.length - 1) by
-      rw [← Assn.block_add]; congr 1; omega)
+      rw [← Assn.block_add]; congr 1; wr_omega)
     refine se_unpack_block
       (pre := [Assn.list usedMarkPtr (uMark.set i 1), Assn.list usedListPtr uList])
       (post := [Assn.block (usedListPtr + uList.length + 1) (c - uList.length - 1), cntCell ↦ uList.length])
@@ -212,13 +212,13 @@ theorem pushPair_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some pushPairProg) :
     Meets w prog f ((pushPairSpec w).withCost fun _ _ => pushPairCost) := by
   sep_enter ⟨cap, k, v, ps⟩ with hlt hpW hlW h2cW hkW hvW
-  have hw1 : 1 < 2 ^ w := by omega
-  have hec_len : (edgeCells ps).length = 2 * ps.length := by rw [length_edgeCells]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hec_len : (edgeCells ps).length = 2 * ps.length := by rw [length_edgeCells]; wr_omega
   sep_apply (show Assn.block (pairsPtr + 2 * ps.length) (2 * cap - 2 * ps.length) =
       Assn.block (pairsPtr + 2 * ps.length) 2 *
       Assn.block (pairsPtr + 2 * (ps.length + 1)) (2 * cap - 2 * (ps.length + 1)) by
-    rw [show pairsPtr + 2 * (ps.length + 1) = (pairsPtr + 2 * ps.length) + 2 by omega, ← Assn.block_add]
-    congr 1; omega)
+    rw [show pairsPtr + 2 * (ps.length + 1) = (pairsPtr + 2 * ps.length) + 2 by wr_omega, ← Assn.block_add]
+    congr 1; wr_omega)
   refine se_unpack_block (pre := [Assn.list pairsPtr (edgeCells ps)])
     (post := [Assn.block (pairsPtr + 2 * (ps.length + 1)) (2 * cap - 2 * (ps.length + 1)), lenCell ↦ ps.length])
     fun two0 htwo0 => ?_
@@ -282,7 +282,7 @@ theorem pushVertPairStep_valid {gn u ov : ℕ} {seenV : List ℕ} {bPairs : List
       · simp at h2; subst h2; exact hov
     · intro v hv_lt
       have hlen := hv.1
-      rw [list_getD_set_ite (by omega), List.map_append, List.map_singleton]
+      rw [list_getD_set_ite (by wr_omega), List.map_append, List.map_singleton]
       by_cases hvo : ov = v
       · subst hvo; simp
       · simp only [hvo, ↓reduceIte, List.mem_append, List.mem_singleton]
@@ -328,7 +328,7 @@ theorem pushVertPair_meets {w : ℕ} {prog : Program} {f pushPairP : ℕ}
     (hpush : Meets w prog pushPairP ((pushPairSpec w).withCost fun _ _ => pushPairCost)) :
     Meets w prog f ((pushVertPairSpec w).withCost fun _ _ => pushVertPairCost) := by
   sep_enter ⟨gn, u, ov, seenV, bPairs⟩ with hov hv hsW hbpW hblW h2gW huW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hsv_len : seenV.length = gn := hv.1
   have hlen_le : bPairs.length ≤ gn := seenBPairsValid_len_le hv
   have hso_eq : seenV[ov]'(by rw [hv.1]; exact hov) = seenV.getD ov 0 :=
@@ -337,7 +337,7 @@ theorem pushVertPair_meets {w : ℕ} {prog : Program} {f pushPairP : ℕ}
   sep_step -- if s == 0
   · have hs0 : seenV.getD ov 0 = 0 := by rw [← hso_eq]; exact ‹_›
     have hnotmem : ov ∉ bPairs.map Prod.snd := by
-      intro hmem; have h1 := hv.2.2.2 ov hov; simp only [hmem, ↓reduceIte] at h1; omega
+      intro hmem; have h1 := hv.2.2.2 ov hov; simp only [hmem, ↓reduceIte] at h1; wr_omega
     have hlt_gn : bPairs.length < gn := by
       have hsub : insert ov (bPairs.map Prod.snd).toFinset ⊆ Finset.range gn := by
         intro k hk; rcases Finset.mem_insert.mp hk with rfl | h
@@ -347,7 +347,7 @@ theorem pushVertPair_meets {w : ℕ} {prog : Program} {f pushPairP : ℕ}
       have hc := Finset.card_le_card hsub
       rw [Finset.card_insert_of_notMem (by simpa using hnotmem),
         List.toFinset_card_of_nodup hv.2.1, List.length_map, Finset.card_range] at hc
-      omega
+      wr_omega
     sep_step; sep_step -- mem[seenVPtr + ov] := 1
     sep_step from (gn, u, ov, bPairs) -- pushPairP
     sep_step -- return 0
@@ -417,7 +417,7 @@ theorem scanVertsFold_preserves {gn jn c u uN : ℕ} {uList vOwner bv : List ℕ
     simp only [scanVertsFold]
     split_ifs with hvu
     · have hov_lt : uList.getD v 0 < gn := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact huLt _ (List.getElem_mem _)
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact huLt _ (List.getElem_mem _)
       obtain ⟨hseen', hp_sub, hp_new, hp_old⟩ := pushVertPairStep_valid (u := u) hseen hov_lt
       have hp_mono : ∀ p ∈ bPairs, p ∈ (pushVertPairStep u (uList.getD v 0) seenV bPairs).2 := fun p hp => by
         by_cases hm : uList.getD v 0 ∈ bPairs.map Prod.snd
@@ -429,7 +429,7 @@ theorem scanVertsFold_preserves {gn jn c u uN : ℕ} {uList vOwner bv : List ℕ
         · rw [hp_new hm, List.map_append, List.map_singleton]; simp
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := ih hvs_lt hg'_len hseen' hused
       refine ⟨h1, h2, h3, fun w hw => ?_, fun p hp => h5 p (hp_mono p hp), fun p hp => ?_, fun w hw hwu => ?_, fun i => ?_⟩
-      · rw [h4 w hw, list_getD_set_ite (by omega)]
+      · rw [h4 w hw, list_getD_set_ite (by wr_omega)]
         by_cases hws : w ∈ vs
         · simp [hws]
         · by_cases hvw : v = w
@@ -451,13 +451,13 @@ theorem scanVertsFold_preserves {gn jn c u uN : ℕ} {uList vOwner bv : List ℕ
         · rintro (h | ⟨w, hw, hwu, rfl⟩)
           · exact Or.inl h
           · rcases List.mem_cons.mp hw with rfl | hws
-            · omega
+            · wr_omega
             · exact Or.inr ⟨w, hws, hwu, rfl⟩
-    · have hpi_lt : vOwner.getD v 0 - 1 < c := (hvOwn v hv_lt (by omega)).2
+    · have hpi_lt : vOwner.getD v 0 - 1 < c := (hvOwn v hv_lt (by wr_omega)).2
       obtain ⟨hused', hused_mem⟩ := markUsedStep_valid hused hpi_lt
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8⟩ := ih hvs_lt hg'_len hseen hused'
       refine ⟨h1, h2, h3, fun w hw => ?_, h5, fun p hp => ?_, fun w hw hwu => ?_, fun i => ?_⟩
-      · rw [h4 w hw, list_getD_set_ite (by omega)]
+      · rw [h4 w hw, list_getD_set_ite (by wr_omega)]
         by_cases hws : w ∈ vs
         · simp [hws]
         · by_cases hvw : v = w
@@ -467,11 +467,11 @@ theorem scanVertsFold_preserves {gn jn c u uN : ℕ} {uList vOwner bv : List ℕ
         · exact Or.inl hpre
         · exact Or.inr ⟨w, List.mem_cons_of_mem v hws, hwu, rfl⟩
       · rcases List.mem_cons.mp hw with rfl | hws
-        · omega
+        · wr_omega
         · exact h7 w hws hwu
       · rw [h8 i, hused_mem i]; constructor
         · rintro ((rfl | h) | ⟨w, hws, hwu, rfl⟩)
-          · exact Or.inr ⟨v, List.mem_cons_self .., by omega, rfl⟩
+          · exact Or.inr ⟨v, List.mem_cons_self .., by wr_omega, rfl⟩
           · exact Or.inl h
           · exact Or.inr ⟨w, List.mem_cons_of_mem v hws, hwu, rfl⟩
         · rintro (h | ⟨w, hw, hwu, rfl⟩)
@@ -563,14 +563,14 @@ theorem scanOneBranchVerts_meets {w : ℕ} {prog : Program} {f pushVertP markUse
       scanOneBranchVertsCost x.2.2.2.2.2.2.1.length) := by
   sep_enter ⟨gn, jn, c, u, uList, vOwner, bv, gBrOf0, seenV0, uMark0, uListP0, bPairs0⟩ with
     huLt hvLen hvOwn hbv hgLen0 hseen0 hused0 hbW huW hvoW hgW hsW humW hulW hcW hbpW hblW h2gW hc2W huW2 hbvW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList bv).length = 1 + bv.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList bv).length = 1 + bv.length := by simp [encList]; wr_omega
   sep_step -- len := mem[bPtr]
   have hlen_eq : len = bv.length := ‹len = _›
   subst hlen_eq
   sep_step -- p := bPtr + 1
   sep_step -- j := 0
-  set perStep := max pushVertPairCost markUsedCost + 55
+  wr_set perStep := max pushVertPairCost markUsedCost + 55
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
       let j := st.1; let v_ := st.2.1; let ov_ := st.2.2.1; let ow_ := st.2.2.2.1; let pi_ := st.2.2.2.2.1; let x_ := st.2.2.2.2.2
@@ -591,16 +591,16 @@ theorem scanOneBranchVerts_meets {w : ℕ} {prog : Program} {f pushVertP markUse
     (fun st => bv.length - st.1)
     from (0, 0, 0, 0, 0, 0)
     with ⟨j, v_, ov_, ow_, pi_, x_⟩
-  · have hj_lt : j < bv.length := by omega
-    set cur := scanVertsFold u uList.length uList vOwner (bv.take j) (gBrOf0, seenV0, uMark0, uListP0, bPairs0)
+  · have hj_lt : j < bv.length := by wr_omega
+    wr_set cur := scanVertsFold u uList.length uList vOwner (bv.take j) (gBrOf0, seenV0, uMark0, uListP0, bPairs0)
     have hcur_pr := scanVertsFold_preserves (u := u) (bv := bv.take j) rfl huLt hvLen hvOwn
       (fun x hx => hbv x (List.mem_of_mem_take hx)) hgLen0 hseen0 hused0
     have hcur_gLen : cur.1.length = jn := hcur_pr.1
     have hcur_seen : SeenBPairsValid gn cur.2.1 cur.2.2.2.2 := hcur_pr.2.1
     have hcur_used : UsedStateValid c cur.2.2.1 cur.2.2.2.1 := hcur_pr.2.2.1
-    set v := bv[j]'hj_lt
+    wr_set v := bv[j]'hj_lt
     have hv_lt : v < jn := hbv v (List.getElem_mem hj_lt)
-    have henc_get : (encList bv)[j + 1]'(by simp [encList]; omega) = v := rfl
+    have henc_get : (encList bv)[j + 1]'(by simp [encList]; wr_omega) = v := rfl
     have htake_succ : bv.take (j + 1) = bv.take j ++ [v] := List.take_succ_eq_append_getElem hj_lt
     have hfold_succ : scanVertsFold u uList.length uList vOwner (bv.take (j + 1)) (gBrOf0, seenV0, uMark0, uListP0, bPairs0) =
         scanVertsFold u uList.length uList vOwner [v] cur := by
@@ -625,21 +625,21 @@ theorem scanOneBranchVerts_meets {w : ℕ} {prog : Program} {f pushVertP markUse
         try rw [hu_get]
         try simp only [scanVertsFold, hvu, ↓reduceIte]
         try sep_entail
-    · have hvge : uList.length ≤ v := by omega
+    · have hvge : uList.length ≤ v := by wr_omega
       have hvo_pos : 0 < vOwner.getD v 0 ∧ vOwner.getD v 0 - 1 < c := hvOwn v hv_lt hvge
-      have hvo_get : vOwner[v]'(by omega) = vOwner.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      have hvo_get : vOwner[v]'(by wr_omega) = vOwner.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step; sep_step -- ow := mem[vOwnerPtr + v]
       sep_step; sep_step -- pi := ow - 1
-      sep_step from (c, vOwner[v]'(by omega) - 1, cur.2.2.1, cur.2.2.2.1) -- markUsedP
+      sep_step from (c, vOwner[v]'(by wr_omega) - 1, cur.2.2.1, cur.2.2.2.1) -- markUsedP
       sep_step -- p := p + 1
       sep_step -- j := j + 1
       all_goals
         try rw [hfold_succ]
         try rw [hvo_get]
-        try simp only [scanVertsFold, show ¬ v < uList.length by omega, ↓reduceIte]
+        try simp only [scanVertsFold, show ¬ v < uList.length by wr_omega, ↓reduceIte]
         try sep_entail
-        try (dsimp only [perStep] at hmulZ ⊢; omega)
-  · have hj_eq : j = bv.length := by omega
+        try (dsimp only [perStep] at hmulZ ⊢; wr_omega)
+  · have hj_eq : j = bv.length := by wr_omega
     subst hj_eq
     sep_step -- return p
     · rw [List.take_length]; sep_entail
@@ -809,14 +809,14 @@ theorem scanOneBranchTrees_meets {w : ℕ} {prog : Program} {f markUsedP pushPai
       scanOneBranchTreesCost x.2.2.2.2.2.2.2.1.length) := by
   sep_enter ⟨c, jm, eCap, trCap, u, eSup, eOrig, te, uMark0, uListP0, ePairs0, trPairs0⟩ with
     hsLen hoLen hsLt hte hused0 heCap htrCap htW hsW hoW humW hulW hcW hepW helW htpW htlW h2eW h2tW hc2W huW hjmW hteW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList te).length = 1 + te.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList te).length = 1 + te.length := by simp [encList]; wr_omega
   sep_step -- len := mem[tPtr]
   have hlen_eq : len = te.length := ‹len = _›
   subst hlen_eq
   sep_step -- p := tPtr + 1
   sep_step -- j := 0
-  set perStep := markUsedCost + pushPairCost + 65
+  wr_set perStep := markUsedCost + pushPairCost + 65
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
       let j := st.1; let eid_ := st.2.1; let sup_ := st.2.2.1; let oe_ := st.2.2.2.1; let pi_ := st.2.2.2.2.1; let x_ := st.2.2.2.2.2
@@ -839,23 +839,23 @@ theorem scanOneBranchTrees_meets {w : ℕ} {prog : Program} {f markUsedP pushPai
     (fun st => te.length - st.1)
     from (0, 0, 0, 0, 0, 0)
     with ⟨j, eid_, sup_, oe_, pi_, x_⟩
-  · have hj_lt : j < te.length := by omega
-    set cur := scanTreesFold u eSup eOrig (te.take j) (uMark0, uListP0, ePairs0, trPairs0)
+  · have hj_lt : j < te.length := by wr_omega
+    wr_set cur := scanTreesFold u eSup eOrig (te.take j) (uMark0, uListP0, ePairs0, trPairs0)
     have hcur_pr := scanTreesFold_preserves (u := u) (eOrig := eOrig) (te := te.take j)
       (ePairs := ePairs0) (trPairs := trPairs0) hsLen hsLt (fun x hx => hte x (List.mem_of_mem_take hx)) hused0
     have hcur_used : UsedStateValid c cur.1 cur.2.1 := hcur_pr.1
     have heLen_le : cur.2.2.1.length ≤ ePairs0.length + j := by
       rw [hcur_pr.2.1, List.length_append, List.length_map]
       have := List.length_filter_le (fun eid => eSup.getD eid 0 == 0) (te.take j)
-      simp only [List.length_take] at this; omega
+      simp only [List.length_take] at this; wr_omega
     have htrLen_le : cur.2.2.2.length ≤ trPairs0.length + j := by
       rw [hcur_pr.2.2.1, List.length_append, List.length_map]
       have := List.length_filter_le (fun eid => eSup.getD eid 0 != 0) (te.take j)
-      simp only [List.length_take] at this; omega
-    set eid := te[j]'hj_lt
+      simp only [List.length_take] at this; wr_omega
+    wr_set eid := te[j]'hj_lt
     have heid_lt : eid < jm := hte eid (List.getElem_mem hj_lt)
-    have henc_get : (encList te)[j + 1]'(by simp [encList]; omega) = eid := rfl
-    have hsup_get : eSup[eid]'(by omega) = eSup.getD eid 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have henc_get : (encList te)[j + 1]'(by simp [encList]; wr_omega) = eid := rfl
+    have hsup_get : eSup[eid]'(by wr_omega) = eSup.getD eid 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have htake_succ : te.take (j + 1) = te.take j ++ [eid] := List.take_succ_eq_append_getElem hj_lt
     have hfold_succ : scanTreesFold u eSup eOrig (te.take (j + 1)) (uMark0, uListP0, ePairs0, trPairs0) =
         scanTreesFold u eSup eOrig [eid] cur := by
@@ -869,9 +869,9 @@ theorem scanOneBranchTrees_meets {w : ℕ} {prog : Program} {f markUsedP pushPai
     sep_step -- sup := mem[eSupPtr + eid]
     sep_step -- if sup == 0
     · have hs0 : eSup.getD eid 0 = 0 := by rw [← hsup_get]; exact ‹_›
-      have ho_get : eOrig[eid]'(by omega) = eOrig.getD eid 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      have ho_get : eOrig[eid]'(by wr_omega) = eOrig.getD eid 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step; sep_step -- oe := mem[eOrigPtr + eid]
-      sep_step from (eCap, u, eOrig[eid]'(by omega), cur.2.2.1) -- pushPairP
+      sep_step from (eCap, u, eOrig[eid]'(by wr_omega), cur.2.2.1) -- pushPairP
       sep_step -- p := p + 1
       sep_step -- j := j + 1
       all_goals
@@ -882,8 +882,8 @@ theorem scanOneBranchTrees_meets {w : ℕ} {prog : Program} {f markUsedP pushPai
     · have hsne : eSup.getD eid 0 ≠ 0 := by rw [← hsup_get]; exact ‹_›
       have hpi_lt : eSup.getD eid 0 - 1 < c := hsLt eid heid_lt hsne
       sep_step; sep_step -- pi := sup - 1
-      sep_step; sep_step from (c, eSup[eid]'(by omega) - 1, cur.1, cur.2.1) -- markUsedP
-      sep_step from (trCap, eSup[eid]'(by omega) - 1, eid, cur.2.2.2) -- pushPairP
+      sep_step; sep_step from (c, eSup[eid]'(by wr_omega) - 1, cur.1, cur.2.1) -- markUsedP
+      sep_step from (trCap, eSup[eid]'(by wr_omega) - 1, eid, cur.2.2.2) -- pushPairP
       sep_step -- p := p + 1
       sep_step -- j := j + 1
       all_goals
@@ -891,7 +891,7 @@ theorem scanOneBranchTrees_meets {w : ℕ} {prog : Program} {f markUsedP pushPai
         try rw [hsup_get]
         try simp only [scanTreesFold, beq_false_of_ne hsne, Bool.false_eq_true, ↓reduceIte, List.length_append, List.length_singleton]
         try sep_entail
-  · have hj_eq : j = te.length := by omega
+  · have hj_eq : j = te.length := by wr_omega
     subst hj_eq
     sep_step -- return p
     · rw [List.take_length]; sep_entail
@@ -931,12 +931,12 @@ theorem scanJoinsFold_preserves {c jm : ℕ} {eSup eOrig je uMark uListP lJoin :
       (∀ i, i ∈ res.2.1 ↔ i ∈ uListP ∨ ∃ j < k, eSup.getD (je.getD j 0) 0 ≠ 0 ∧ i = eSup.getD (je.getD j 0) 0 - 1) := by
   intro k; induction k with
   | zero =>
-    intro _; exact ⟨hused, hljLen, fun _ h => by omega, by simp [scanJoinsFold], fun _ => by simp [scanJoinsFold]⟩
+    intro _; exact ⟨hused, hljLen, fun _ h => by wr_omega, by simp [scanJoinsFold], fun _ => by simp [scanJoinsFold]⟩
   | succ k ih =>
     intro hk
-    obtain ⟨h1, h2, h3, h4, h5⟩ := ih (by omega)
-    set prev := scanJoinsFold eSup eOrig je k (uMark, uListP, lJoin, jnPairs)
-    have hk_lt : k < je.length := by omega
+    obtain ⟨h1, h2, h3, h4, h5⟩ := ih (by wr_omega)
+    wr_set prev := scanJoinsFold eSup eOrig je k (uMark, uListP, lJoin, jnPairs)
+    have hk_lt : k < je.length := by wr_omega
     have heid_lt : je.getD k 0 < jm := by
       rw [List.getD_eq_getElem _ _ hk_lt]; exact hje _ (List.getElem_mem hk_lt)
     simp only [scanJoinsFold]
@@ -946,18 +946,18 @@ theorem scanJoinsFold_preserves {c jm : ℕ} {eSup eOrig je uMark uListP lJoin :
       · rw [list_getD_set_ite (by rw [h2]; exact hk_lt)]
         by_cases hjk : k = j
         · subst hjk; simp
-        · simp only [hjk, ↓reduceIte]; exact h3 j (by omega) hj0
+        · simp only [hjk, ↓reduceIte]; exact h3 j (by wr_omega) hj0
       · rw [h4, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil]
         simp only [hs0, bne_self_eq_false, Bool.false_eq_true, ↓reduceIte, List.append_nil]
       · rw [h5 i]; constructor
         · rintro (h | ⟨j, hj, hj0, rfl⟩)
           · exact Or.inl h
-          · exact Or.inr ⟨j, by omega, hj0, rfl⟩
+          · exact Or.inr ⟨j, by wr_omega, hj0, rfl⟩
         · rintro (h | ⟨j, hj, hj0, rfl⟩)
           · exact Or.inl h
           · by_cases hjk : j = k
             · subst hjk; exact absurd hs0 hj0
-            · exact Or.inr ⟨j, by omega, hj0, rfl⟩
+            · exact Or.inr ⟨j, by wr_omega, hj0, rfl⟩
     · have hnb : (eSup.getD (je.getD k 0) 0 == 0) = false := beq_false_of_ne hs0
       have hnb2 : (eSup.getD (je.getD k 0) 0 != 0) = true := bne_iff_ne.mpr hs0
       simp only [hnb, Bool.false_eq_true, ↓reduceIte]
@@ -965,19 +965,19 @@ theorem scanJoinsFold_preserves {c jm : ℕ} {eSup eOrig je uMark uListP lJoin :
       refine ⟨hused', h2, fun j hj hj0 => ?_, ?_, fun i => ?_⟩
       · by_cases hjk : j = k
         · subst hjk; exact absurd hj0 hs0
-        · exact h3 j (by omega) hj0
+        · exact h3 j (by wr_omega) hj0
       · rw [h4, List.range_succ, List.filter_append, List.filter_cons, List.filter_nil]
         simp only [hnb2, ↓reduceIte, List.map_append, List.map_singleton, List.append_assoc]
       · rw [hused_mem i, h5 i]; constructor
         · rintro (rfl | h | ⟨j, hj, hj0, rfl⟩)
-          · exact Or.inr ⟨k, by omega, hs0, rfl⟩
+          · exact Or.inr ⟨k, by wr_omega, hs0, rfl⟩
           · exact Or.inl h
-          · exact Or.inr ⟨j, by omega, hj0, rfl⟩
+          · exact Or.inr ⟨j, by wr_omega, hj0, rfl⟩
         · rintro (h | ⟨j, hj, hj0, rfl⟩)
           · exact Or.inr (Or.inl h)
           · by_cases hjk : j = k
             · subst hjk; exact Or.inl rfl
-            · exact Or.inr (Or.inr ⟨j, by omega, hj0, rfl⟩)
+            · exact Or.inr (Or.inr ⟨j, by wr_omega, hj0, rfl⟩)
 
 wram_def scanJoinEdgesProg (markUsedP pushPairP : ℕ)
     (jPtr, eSupPtr, eOrigPtr, usedMarkPtr, usedListPtr, cntCell, lJoinPtr, jnPairsPtr, jnLenCell) {
@@ -1057,8 +1057,8 @@ theorem scanJoinEdges_meets {w : ℕ} {prog : Program} {f markUsedP pushPairP : 
       scanJoinEdgesCost x.2.2.2.2.1.length) := by
   sep_enter ⟨c, jm, eSup, eOrig, je, uMark0, uListP0⟩ with
     hsLen hoLen hsLt hje hused0 hjW hsW hoW humW hulW hcW hljW hjpW hjlW h2jeW hc2W hjmW
-  have hw1 : 1 < 2 ^ w := by omega
-  have henc_len : (encList je).length = 1 + je.length := by simp [encList]; omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have henc_len : (encList je).length = 1 + je.length := by simp [encList]; wr_omega
   refine se_unpack_block
     (pre := [Assn.list jPtr (encList je), Assn.list eSupPtr eSup, Assn.list eOrigPtr eOrig,
       Assn.list usedMarkPtr uMark0, Assn.list usedListPtr uListP0,
@@ -1072,7 +1072,7 @@ theorem scanJoinEdges_meets {w : ℕ} {prog : Program} {f markUsedP pushPairP : 
   have hrM_eq : rM = je.length := ‹rM = _›
   subst hrM_eq
   sep_step -- j := 0
-  set perStep := markUsedCost + pushPairCost + 65
+  wr_set perStep := markUsedCost + pushPairCost + 65
   sep_while
     (fun (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
       let j := st.1; let eid_ := st.2.1; let sup_ := st.2.2.1; let oe_ := st.2.2.2.1; let pi_ := st.2.2.2.2.1; let x_ := st.2.2.2.2.2
@@ -1092,20 +1092,20 @@ theorem scanJoinEdges_meets {w : ℕ} {prog : Program} {f markUsedP pushPairP : 
     (fun st => je.length - st.1)
     from (0, 0, 0, 0, 0, 0)
     with ⟨j, eid_, sup_, oe_, pi_, x_⟩
-  · have hj_lt : j < je.length := by omega
-    set cur := scanJoinsFold eSup eOrig je j (uMark0, uListP0, lJoin0, [])
-    have hcur_pr := scanJoinsFold_preserves (eOrig := eOrig) (jnPairs := []) hsLen hsLt hje hlJoin0 hused0 j (by omega)
+  · have hj_lt : j < je.length := by wr_omega
+    wr_set cur := scanJoinsFold eSup eOrig je j (uMark0, uListP0, lJoin0, [])
+    have hcur_pr := scanJoinsFold_preserves (eOrig := eOrig) (jnPairs := []) hsLen hsLt hje hlJoin0 hused0 j (by wr_omega)
     have hcur_used : UsedStateValid c cur.1 cur.2.1 := hcur_pr.1
     have hcur_ljLen : cur.2.2.1.length = je.length := hcur_pr.2.1
     have hcur_jpLe : cur.2.2.2.length ≤ j := by
       rw [hcur_pr.2.2.2.1, List.nil_append, List.length_map]
       have := List.length_filter_le (fun k => eSup.getD (je.getD k 0) 0 != 0) (List.range j)
       simpa using this
-    set eid := je.getD j 0
+    wr_set eid := je.getD j 0
     have heid_lt : eid < jm := by dsimp only [eid]; rw [List.getD_eq_getElem _ _ hj_lt]; exact hje _ (List.getElem_mem hj_lt)
-    have henc_get : (encList je)[j + 1]'(by simp [encList]; omega) = eid :=
+    have henc_get : (encList je)[j + 1]'(by simp [encList]; wr_omega) = eid :=
       (List.getD_eq_getElem _ _ hj_lt).symm
-    have hsup_get : eSup[eid]'(by omega) = eSup.getD eid 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have hsup_get : eSup[eid]'(by wr_omega) = eSup.getD eid 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hmulZ : ((je.length : ℤ) - (j : ℤ)) * (perStep : ℤ) =
         (perStep : ℤ) + ((je.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * (perStep : ℤ) := by
       push_cast; ring
@@ -1115,7 +1115,7 @@ theorem scanJoinEdges_meets {w : ℕ} {prog : Program} {f markUsedP pushPairP : 
     sep_step -- sup := mem[eSupPtr + eid]
     sep_step -- if sup == 0
     · have hs0 : eSup.getD eid 0 = 0 := by rw [← hsup_get]; exact ‹_›
-      have ho_get : eOrig[eid]'(by omega) = eOrig.getD eid 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+      have ho_get : eOrig[eid]'(by wr_omega) = eOrig.getD eid 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step; sep_step -- oe := mem[eOrigPtr + eid]
       sep_step -- mem[lJoinPtr + j] := oe
       sep_step -- j := j + 1
@@ -1123,19 +1123,19 @@ theorem scanJoinEdges_meets {w : ℕ} {prog : Program} {f markUsedP pushPairP : 
         try rw [ho_get]
         try (simp only [scanJoinsFold]; dsimp only [eid, cur] at hs0 ⊢; simp only [hs0, beq_self_eq_true, ↓reduceIte])
         try sep_entail
-        try (dsimp only [perStep] at hmulZ ⊢; omega)
+        try (dsimp only [perStep] at hmulZ ⊢; wr_omega)
     · have hsne : eSup.getD eid 0 ≠ 0 := by rw [← hsup_get]; exact ‹_›
       have hpi_lt : eSup.getD eid 0 - 1 < c := hsLt eid heid_lt hsne
       sep_step; sep_step -- pi := sup - 1
-      sep_step; sep_step from (c, eSup[eid]'(by omega) - 1, cur.1, cur.2.1) -- markUsedP
-      sep_step from (je.length, eSup[eid]'(by omega) - 1, j, cur.2.2.2) -- pushPairP
+      sep_step; sep_step from (c, eSup[eid]'(by wr_omega) - 1, cur.1, cur.2.1) -- markUsedP
+      sep_step from (je.length, eSup[eid]'(by wr_omega) - 1, j, cur.2.2.2) -- pushPairP
       sep_step -- j := j + 1
       all_goals
         try rw [hsup_get]
         try (simp only [scanJoinsFold]; dsimp only [eid, cur] at hsne ⊢; simp only [beq_false_of_ne hsne, Bool.false_eq_true, ↓reduceIte, List.length_append, List.length_singleton])
         try sep_entail
-        try (dsimp only [perStep] at hmulZ ⊢; omega)
-  · have hj_eq : j = je.length := by omega
+        try (dsimp only [perStep] at hmulZ ⊢; wr_omega)
+  · have hj_eq : j = je.length := by wr_omega
     subst hj_eq
     sep_step -- return 0
   · dsimp only [perStep]; unfold scanJoinEdgesCost markUsedCost pushPairCost

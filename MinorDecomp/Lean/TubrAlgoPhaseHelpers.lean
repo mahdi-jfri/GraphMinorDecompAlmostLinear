@@ -125,7 +125,7 @@ theorem tubrResetVMark_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some tubrResetVMark) :
     Meets w p f ((tubrResetVMarkSpec w).withCost fun x _ => 40 * x.2.2.2.2.1 + 60) := by
   sep_enter ⟨G, L, S, t, nV, l2a, vm⟩ with hVA ht_lt ht_act ht_int hvm0 hvm_len hcomp hAd hl2aP hnVW
-  have h1W : 1 < 2 ^ w := by omega
+  have h1W : 1 < 2 ^ w := by wr_omega
   have hD : L.descP + 23 < 2 ^ w := hAd.descP
   have hHD : L.hgL.descP + 13 < 2 ^ w := hAd.hgDescP
   have hVMP : L.hgL.vMarkP + S.hg.capV < 2 ^ w := hAd.hgVMarkP
@@ -168,24 +168,24 @@ theorem tubrResetVMark_meets {w : ℕ} {p : Program} {f : ℕ}
     rw [hav_g]
     sep_step -- mem[vMarkP + av] := 0
     sep_step -- i := i + 1
-    refine ⟨by omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
+    refine ⟨by wr_omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
     · intro j hj
       by_cases hji : j = i
       · subst hji; exact hg_getD_set_self hav_lt
       · by_cases heq : l2a.getD j 0 = l2a.getD i 0
         · rw [heq]; exact hg_getD_set_self hav_lt
-        · rw [hg_getD_set_ne (Ne.symm heq)]; exact hinv.clr j (by omega)
+        · rw [hg_getD_set_ne (Ne.symm heq)]; exact hinv.clr j (by wr_omega)
     · intro av hav
-      rw [hg_getD_set_ne (Ne.symm (hav i (by omega)))]
-      exact hinv.oth av fun j hj => hav j (by omega)
-  · have hi_eq : i = nV := by have := hinv.hi; omega
+      rw [hg_getD_set_ne (Ne.symm (hav i (by wr_omega)))]
+      exact hinv.oth av fun j hj => hav j (by wr_omega)
+  · have hi_eq : i = nV := by have := hinv.hi; wr_omega
     subst hi_eq
     have hvm_zero : vmC = List.replicate S.hg.capV 0 := by
       refine List.ext_getElem (by rw [hinv.len, List.length_replicate]) fun idx h1 h2 => ?_
       rw [List.getElem_replicate, ← List.getD_eq_getElem vmC 0 h1]
       by_cases hmem : idx ∈ (S.torsoHGraph t).verts
       · have hv := hcomp.vMark_mem idx hmem
-        rw [← hv.2.2]; exact hinv.clr (vm.getD idx 0 - 1) (by omega)
+        rw [← hv.2.2]; exact hinv.clr (vm.getD idx 0 - 1) (by wr_omega)
       · rw [hinv.oth idx (fun j hj h => hmem (h ▸ hcomp.l2a_mem j hj))]
         exact hcomp.vMark_out idx hmem
     sep_apply (congrArg (Assn.list L.hgL.vMarkP) hvm_zero)
@@ -195,7 +195,7 @@ theorem tubrResetVMark_meets {w : ℕ} {p : Program} {f : ℕ}
       cases hg; dsimp only [SBDState.withVMark] at hvm0 ⊢; congr; exact hvm0.symm
     sep_apply (congrArg (sbdAssn L) hS_eq)
     sep_run
-  · exact ⟨Nat.zero_le _, hvm_len, fun _ h => by omega, fun _ _ => rfl⟩
+  · exact ⟨Nat.zero_le _, hvm_len, fun _ h => by wr_omega, fun _ _ => rfl⟩
 
 /-! ## Procedures 2 & 3: `tubrChipS` and `tubrChipH` -/
 
@@ -216,10 +216,10 @@ theorem tubrChipS_meets {w : ℕ} {p : Program} {f powP : ℕ}
     (hPow : Meets w p powP ((lcPowSpec w).withCost fun x _ => 20 * x.2.2 + 20)) :
     Meets w p f ((tubrChipSSpec w).withCost fun k _ => 40 * k + 50) := by
   sep_enter k with hk hsw h2kw
-  have h1W : 1 < 2 ^ w := by omega
-  have h2W : 2 < 2 ^ w := by have := hk; omega
+  have h1W : 1 < 2 ^ w := by wr_omega
+  have h2W : 2 < 2 ^ w := by have := hk; wr_omega
   have hcs : 1 * k ^ (2 * k - 1) = chipS k := by
-    unfold chipS; simp only [show k ≠ 0 by omega, ↓reduceIte, Nat.one_mul]
+    unfold chipS; simp only [show k ≠ 0 by wr_omega, ↓reduceIte, Nat.one_mul]
   sep_step -- e := 2 * k - 1
   sep_step from (1, k, 2 * k - 1)
   sep_run
@@ -242,12 +242,12 @@ theorem tubrChipH_meets {w : ℕ} {p : Program} {f powP : ℕ}
     (hPow : Meets w p powP ((lcPowSpec w).withCost fun x _ => 20 * x.2.2 + 20)) :
     Meets w p f ((tubrChipHSpec w).withCost fun k _ => 40 * k + 60) := by
   sep_enter k with hk hhw h2kw
-  have h1W : 1 < 2 ^ w := by omega
-  have h2W : 2 < 2 ^ w := by have := hk; omega
+  have h1W : 1 < 2 ^ w := by wr_omega
+  have h2W : 2 < 2 ^ w := by have := hk; wr_omega
   have hcu : 1 * k ^ (2 * k) < 2 ^ w := by
-    unfold chipH chipU at hhw; simp only [show k ≠ 0 by omega, ↓reduceIte] at hhw; omega
+    unfold chipH chipU at hhw; simp only [show k ≠ 0 by wr_omega, ↓reduceIte] at hhw; wr_omega
   have hch : 2 * (1 * k ^ (2 * k)) = chipH k := by
-    unfold chipH chipU; simp only [show k ≠ 0 by omega, ↓reduceIte]; ring
+    unfold chipH chipU; simp only [show k ≠ 0 by wr_omega, ↓reduceIte]; ring
   sep_step -- e := 2 * k
   sep_step from (1, k, 2 * k)
   sep_step -- h := 2 * u
@@ -348,7 +348,7 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((tubrLiftVertsSafeSpec w).withCost fun I _ =>
       60 * I.St.vNext + 60 * I.St.adhNext + 160) := by
   sep_enter I with hSV hnV1 hnVL hAd hl2aP hvNW haNW
-  have h1W : 1 < 2 ^ w := by omega
+  have h1W : 1 < 2 ^ w := by wr_omega
   have hD := hAd.descP; have hH := hAd.hdrP
   have hvGP := hAd.vGlobP; have haVP := hAd.aVertP
   sep_apply (sbd_split_desc_ph I.L I.St)
@@ -381,26 +381,26 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- lv := mem[vGlobP + i]
     rw [hlv_g]
     sep_step -- if lv < nV
-    · have hlv_lt : I.St.vGlob.getD i 0 < I.l2a.length := by omega
+    · have hlv_lt : I.St.vGlob.getD i 0 < I.l2a.length := by wr_omega
       have hav_g : I.l2a[I.St.vGlob.getD i 0]'hlv_lt = I.l2a.getD (I.St.vGlob.getD i 0) 0 :=
         (List.getD_eq_getElem _ _ hlv_lt).symm
       sep_step; subst hlv; sep_step; rw [hav_g] at hav; subst hav; sep_step; sep_step
-      refine ⟨by omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
+      refine ⟨by wr_omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
       · intro j hj
         by_cases hji : j = i
-        · subst hji; rw [hg_getD_set_self hi_vG]; simp only [show I.St.vGlob.getD j 0 < I.nV by omega, ↓reduceIte]
-        · rw [hg_getD_set_ne (Ne.symm hji)]; exact hinv.eq_lt j (by omega)
-      · intro j hj; rw [hg_getD_set_ne (by omega)]; exact hinv.eq_ge j (by omega)
-    · have h0_lt : 0 < I.l2a.length := by omega
+        · subst hji; rw [hg_getD_set_self hi_vG]; simp only [show I.St.vGlob.getD j 0 < I.nV by wr_omega, ↓reduceIte]
+        · rw [hg_getD_set_ne (Ne.symm hji)]; exact hinv.eq_lt j (by wr_omega)
+      · intro j hj; rw [hg_getD_set_ne (by wr_omega)]; exact hinv.eq_ge j (by wr_omega)
+    · have h0_lt : 0 < I.l2a.length := by wr_omega
       have hav_g : I.l2a[0]'h0_lt = I.l2a.getD 0 0 := (List.getD_eq_getElem _ _ h0_lt).symm
       sep_step; sep_step; rw [hav_g] at hav; subst hav; sep_step; sep_step
-      refine ⟨by omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
+      refine ⟨by wr_omega, by rw [List.length_set, hinv.len], ?_, ?_⟩
       · intro j hj
         by_cases hji : j = i
-        · subst hji; rw [hg_getD_set_self hi_vG]; simp only [show ¬ I.St.vGlob.getD j 0 < I.nV by omega, ↓reduceIte]
-        · rw [hg_getD_set_ne (Ne.symm hji)]; exact hinv.eq_lt j (by omega)
-      · intro j hj; rw [hg_getD_set_ne (by omega)]; exact hinv.eq_ge j (by omega)
-  · have hi_eq : i = I.St.vNext := by have := hinv.hi; omega
+        · subst hji; rw [hg_getD_set_self hi_vG]; simp only [show ¬ I.St.vGlob.getD j 0 < I.nV by wr_omega, ↓reduceIte]
+        · rw [hg_getD_set_ne (Ne.symm hji)]; exact hinv.eq_lt j (by wr_omega)
+      · intro j hj; rw [hg_getD_set_ne (by wr_omega)]; exact hinv.eq_ge j (by wr_omega)
+  · have hi_eq : i = I.St.vNext := by have := hinv.hi; wr_omega
     subst hi_eq
     have hvG_eq : vGC = (liftVertsInPlace (clampSBDVerts I.St I.nV) I.l2a).vGlob := by
       refine List.ext_getElem (by simp [liftVertsInPlace, clampSBDVerts, hinv.len]) fun j h1 h2 => ?_
@@ -417,7 +417,7 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [List.getD_eq_getElem _ _ (by simp; exact hj_c), List.getElem_map, List.getElem_range]
           simp only [hj, ↓reduceIte]
         rw [hin]
-      · rw [hinv.eq_ge j (by omega)]
+      · rw [hinv.eq_ge j (by wr_omega)]
         have hj_c : j < I.St.hg.capV := by rw [← hinv.len]; exact h1
         have hin : ((List.range I.St.hg.capV).map fun x =>
             if x < I.St.vNext then (if I.St.vGlob.getD x 0 < I.nV then I.St.vGlob.getD x 0 else 0)
@@ -444,32 +444,32 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- lv := mem[aVertP + s]
       rw [hlv_g]
       sep_step -- if lv < nV
-      · have hlv_lt : I.St.aVert.getD s 0 < I.l2a.length := by omega
+      · have hlv_lt : I.St.aVert.getD s 0 < I.l2a.length := by wr_omega
         have hav_g : I.l2a[I.St.aVert.getD s 0]'hlv_lt = I.l2a.getD (I.St.aVert.getD s 0) 0 :=
           (List.getD_eq_getElem _ _ hlv_lt).symm
         sep_step; subst hlv; sep_step; rw [hav_g] at hav; subst hav; sep_step; sep_step
-        refine ⟨by omega, by omega, by rw [List.length_set, hinv_1.len], ?_, ?_⟩
+        refine ⟨by wr_omega, by wr_omega, by rw [List.length_set, hinv_1.len], ?_, ?_⟩
         · intro j hj1 hj2
           by_cases hjs : j = s
-          · subst hjs; rw [hg_getD_set_self hs_aV]; simp only [show I.St.aVert.getD j 0 < I.nV by omega, ↓reduceIte]
-          · rw [hg_getD_set_ne (Ne.symm hjs)]; exact hinv_1.eq_lt j hj1 (by omega)
+          · subst hjs; rw [hg_getD_set_self hs_aV]; simp only [show I.St.aVert.getD j 0 < I.nV by wr_omega, ↓reduceIte]
+          · rw [hg_getD_set_ne (Ne.symm hjs)]; exact hinv_1.eq_lt j hj1 (by wr_omega)
         · intro j hj
-          have hne : s ≠ j := by rcases hj with rfl | h <;> have := hinv_1.hs1 <;> omega
+          have hne : s ≠ j := by rcases hj with rfl | h <;> have := hinv_1.hs1 <;> wr_omega
           rw [hg_getD_set_ne hne]
-          exact hinv_1.eq_out j (hj.elim Or.inl fun h => Or.inr (by omega))
-      · have h0_lt : 0 < I.l2a.length := by omega
+          exact hinv_1.eq_out j (hj.elim Or.inl fun h => Or.inr (by wr_omega))
+      · have h0_lt : 0 < I.l2a.length := by wr_omega
         have hav_g : I.l2a[0]'h0_lt = I.l2a.getD 0 0 := (List.getD_eq_getElem _ _ h0_lt).symm
         sep_step; sep_step; rw [hav_g] at hav; subst hav; sep_step; sep_step
-        refine ⟨by omega, by omega, by rw [List.length_set, hinv_1.len], ?_, ?_⟩
+        refine ⟨by wr_omega, by wr_omega, by rw [List.length_set, hinv_1.len], ?_, ?_⟩
         · intro j hj1 hj2
           by_cases hjs : j = s
-          · subst hjs; rw [hg_getD_set_self hs_aV]; simp only [show ¬ I.St.aVert.getD j 0 < I.nV by omega, ↓reduceIte]
-          · rw [hg_getD_set_ne (Ne.symm hjs)]; exact hinv_1.eq_lt j hj1 (by omega)
+          · subst hjs; rw [hg_getD_set_self hs_aV]; simp only [show ¬ I.St.aVert.getD j 0 < I.nV by wr_omega, ↓reduceIte]
+          · rw [hg_getD_set_ne (Ne.symm hjs)]; exact hinv_1.eq_lt j hj1 (by wr_omega)
         · intro j hj
-          have hne : s ≠ j := by rcases hj with rfl | h <;> have := hinv_1.hs1 <;> omega
+          have hne : s ≠ j := by rcases hj with rfl | h <;> have := hinv_1.hs1 <;> wr_omega
           rw [hg_getD_set_ne hne]
-          exact hinv_1.eq_out j (hj.elim Or.inl fun h => Or.inr (by omega))
-    · have hs_eq : s = I.St.adhNext := by have := hinv_1.hs; omega
+          exact hinv_1.eq_out j (hj.elim Or.inl fun h => Or.inr (by wr_omega))
+    · have hs_eq : s = I.St.adhNext := by have := hinv_1.hs; wr_omega
       subst hs_eq
       have haV_eq : aVC = (liftVertsInPlace (clampSBDVerts I.St I.nV) I.l2a).aVert := by
         refine List.ext_getElem (by simp [liftVertsInPlace, clampSBDVerts, hinv_1.len]) fun j h1 h2 => ?_
@@ -486,7 +486,7 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
             rw [List.getD_eq_getElem _ _ (by simp; exact hj_c), List.getElem_map, List.getElem_range]
             simp [hj]
           rw [hin]; simp [hj]
-        · rw [hinv_1.eq_out j (by omega)]
+        · rw [hinv_1.eq_out j (by wr_omega)]
           have hin : ((List.range I.St.capA).map fun x =>
               if 1 ≤ x ∧ x < I.St.adhNext then (if I.St.aVert.getD x 0 < I.nV then I.St.aVert.getD x 0 else 0)
               else I.St.aVert.getD x 0).getD j 0 = I.St.aVert.getD j 0 := by
@@ -498,8 +498,8 @@ theorem tubrLiftVertsSafe_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_apply (liftSafeFrame_lift I.L I.St I.l2a I.nV)
       sep_apply (sbd_split_liftSafe_ph I.L (liftVertsInPlace (clampSBDVerts I.St I.nV) I.l2a)).symm
       sep_run
-    · exact ⟨le_refl 1, hSV.adhNext_pos, hSV.len_aVert, fun _ _ h => by omega, fun _ _ => rfl⟩
-  · exact ⟨Nat.zero_le _, hSV.len_vGlob, fun _ h => by omega, fun _ _ => rfl⟩
+    · exact ⟨le_refl 1, hSV.adhNext_pos, hSV.len_aVert, fun _ _ h => by wr_omega, fun _ _ => rfl⟩
+  · exact ⟨Nat.zero_le _, hSV.len_vGlob, fun _ h => by wr_omega, fun _ _ => rfl⟩
 
 /-- Installs a shared all-zero `gMarkBufP` array of length `capVG'` into `stDescP + 22`,
 converting `liftVertsInPlace (clampSBDVerts St nV) l2a` into `liftedSBDStateSafe St l2a nV capVG'`
@@ -526,7 +526,7 @@ theorem tubrSwapGMark_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some tubrSwapGMark) :
     Meets w p f ((tubrSwapGMarkSpec w).withCost fun _ _ => 30) := by
   sep_enter ⟨L, St, l2a, nV, capVG'⟩ with hD hGM
-  set Stc := clampSBDVerts St nV
+  wr_set Stc := clampSBDVerts St nV
   have hsplit : sbdAssn L (liftVertsInPlace Stc l2a) =
       Assn.list L.descP L.descList * Assn.list L.gMarkP Stc.gMark *
       phFrame (Assn.list L.hdrP [Stc.nodeNext, Stc.teNext, Stc.adhNext, Stc.vNext, Stc.root] *
@@ -718,7 +718,7 @@ lemma edgeIdsRemInc_zero_eq {H : HGraph ℕ ℕ} {edgeIds : List ℕ} {d : ℕ}
   have hmap : (List.range d).map (fun i => edgeIds.getD i 0) = edgeIds.take d := by
     refine List.ext_getElem (by simp [hle]) fun i h1 h2 => ?_
     rw [List.getElem_map, List.getElem_range, List.getElem_take,
-      List.getD_eq_getElem _ _ (by simp at h1; omega)]
+      List.getD_eq_getElem _ _ (by simp at h1; wr_omega)]
   have h1 : (List.range d).map (fun i => (H.inc (edgeIds.getD i 0)).card) =
       (edgeIds.take d).map (fun e => (H.inc e).card) := by
     rw [← hmap, List.map_map]; rfl
@@ -770,16 +770,16 @@ lemma classCount_le_one_of_no_multViolator_ge_k {H : HGraph ℕ ℕ} {k : ℕ}
     ∀ Y : Finset ℕ, k ≤ Y.card → H.classCount Y ≤ 1 := by
   intro Y hY
   by_contra hgt; push Not at hgt
-  set A := H.edges.filter fun e => H.inc e = Y
-  have hA2 : 2 ≤ A.card := by dsimp only [A]; unfold HGraph.classCount at hgt; omega
+  wr_set A := H.edges.filter fun e => H.inc e = Y
+  have hA2 : 2 ≤ A.card := by dsimp only [A]; unfold HGraph.classCount at hgt; wr_omega
   obtain ⟨B, hBA, hBcard⟩ := Finset.exists_subset_card_eq hA2
   have hB : H.IsMultViolator 1 B :=
     ⟨hBA.trans (Finset.filter_subset _ _), hBcard, fun e₁ h1 e₂ h2 =>
       (Finset.mem_filter.mp (hBA h1)).2.trans (Finset.mem_filter.mp (hBA h2)).2.symm⟩
-  obtain ⟨e, he⟩ := Finset.card_pos.mp (by omega : 0 < B.card)
+  obtain ⟨e, he⟩ := Finset.card_pos.mp (by wr_omega : 0 < B.card)
   have hlt := h B hB e he
   rw [(Finset.mem_filter.mp (hBA he)).2] at hlt
-  omega
+  wr_omega
 
 lemma tubrSweepRemDeg_end (S0 : SBDState) (q : List ℕ) (n : ℕ) :
     tubrSweepRemDeg S0 q n n = 0 := by
@@ -793,13 +793,13 @@ lemma tubrSweepRemDeg_mono_left (S0 : SBDState) (q : List ℕ) (a b n : ℕ) (ha
     tubrSweepRemDeg S0 q b n ≤ tubrSweepRemDeg S0 q a n := by
   unfold tubrSweepRemDeg
   exact Finset.sum_le_sum_of_subset fun x hx => by
-    simp only [Finset.mem_Ico] at hx ⊢; omega
+    simp only [Finset.mem_Ico] at hx ⊢; wr_omega
 
 lemma tubrSweepRemSize_mono_left (S0 : SBDState) (q : List ℕ) (a b n : ℕ) (hab : a ≤ b) :
     tubrSweepRemSize S0 q b n ≤ tubrSweepRemSize S0 q a n := by
   unfold tubrSweepRemSize
   exact Finset.sum_le_sum_of_subset fun x hx => by
-    simp only [Finset.mem_Ico] at hx ⊢; omega
+    simp only [Finset.mem_Ico] at hx ⊢; wr_omega
 
 lemma tubrSweepRemDeg_le {G : HGraph ℕ ℕ} {S0 : SBDState} {q : List ℕ} {n : ℕ}
     (hVA0 : S0.ValidAdh G) (hT : S0.IsTopOrder (q.take n)) (hn : n ≤ q.length) :

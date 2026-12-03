@@ -89,14 +89,14 @@ lemma nodeMap_encode_eq_tables (M : NodeMap) :
 lemma tab_eq_append_replicate {n cap : ℕ} {f : ℕ → ℕ} (hcap : n ≤ cap)
     (hzero : ∀ z, n ≤ z → f z = 0) :
     tab cap f = tab n f ++ List.replicate (cap - n) 0 := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro i h1 _
   have hi : i < cap := by simpa using h1
   rw [surf_getElem_tab, List.getElem_append]
   split_ifs with hlt
   · simp
   · simp only [surf_length_tab] at hlt
-    simp [hzero i (by omega)]
+    simp [hzero i (by wr_omega)]
 
 lemma tab_t0N_eq_append_free (M : Map) {cap : ℕ} (hcap : M.F ≤ cap) :
     tab cap M.t0N = mapT0Table M ++ List.replicate (cap - M.F) 0 := by
@@ -139,10 +139,10 @@ lemma oldToNewTable_lt {M : Map} {side : List ℕ} (hpos : 0 < (keptFlagsBySide 
       intro _ j
       by_cases hj : j < M.F
       · rw [List.getD_eq_getElem _ _ (by simp [oldToNewPrefix, hj])]; simp [oldToNewPrefix, hpos]
-      · rw [List.getD_eq_default _ _ (by simp [oldToNewPrefix]; omega)]; exact hpos
+      · rw [List.getD_eq_default _ _ (by simp [oldToNewPrefix]; wr_omega)]; exact hpos
     | succ k ih =>
       intro hk j
-      have hkl : k < M.F := by omega
+      have hkl : k < M.F := by wr_omega
       have hlen : (oldToNewPrefix M side k).length = M.F := oldToNewPrefix_length M side k
       rw [oldToNewPrefix, dite_eq_left hkl]
       by_cases hc : ((side.getD k 0 == 1) || (side.getD (M.t2 ⟨k, hkl⟩).1 0 == 1)) = true
@@ -160,15 +160,15 @@ lemma oldToNewTable_lt {M : Map} {side : List ℕ} (hpos : 0 < (keptFlagsBySide 
               (side.getD z.1 0 == 1) || (side.getD (M.t2 z).1 0 == 1)).length) ht
             simp only [List.filter_append, List.length_append] at this
             unfold keptFlagsPrefix keptFlagsBySide
-            omega
-          omega
+            wr_omega
+          wr_omega
         · by_cases hj : j < M.F
           · rw [List.getD_eq_getElem _ _ (by simp [hlen, hj]), List.getElem_set_ne (Ne.symm hjk)]
-            rw [← List.getD_eq_getElem _ _ (by omega)]
-            exact ih (by omega) j
-          · rw [List.getD_eq_default _ _ (by simp [hlen]; omega)]; exact hpos
+            rw [← List.getD_eq_getElem _ _ (by wr_omega)]
+            exact ih (by wr_omega) j
+          · rw [List.getD_eq_default _ _ (by simp [hlen]; wr_omega)]; exact hpos
       · simp only [hc, Bool.false_eq_true, ↓reduceIte]
-        exact ih (by omega) j
+        exact ih (by wr_omega) j
   exact hinv M.F le_rfl z
 
 end
@@ -318,7 +318,7 @@ public theorem copyPeeledTables_labN_meets {w : ℕ} {p : Program} {f : ℕ} (hw
       Assn.list pNT1 (peelTablePref M.toMap kept otn M.t1 x ++ D.drop x),
       Assn.list pNT2 (peelTablePref M.toMap kept otn M.t2 x ++ D.drop x),
       Assn.list pNLab (peelLabEncPref M kept x ++ D.drop x)]⟩) with st
-  · have hx : x < kept.length := by omega
+  · have hx : x < kept.length := by wr_omega
     let z := kept[x]'hx
     have hz_lt : z.1 < M.F := z.2
     have hT0_l : (mapT0Table M.toMap).length = M.F := mapT0Table_length M.toMap
@@ -326,13 +326,13 @@ public theorem copyPeeledTables_labN_meets {w : ℕ} {p : Program} {f : ℕ} (hw
     have hT2_l : (mapT2Table M.toMap).length = M.F := mapT2Table_length M.toMap
     have hLab_l : (nodeMapLabEnc M).length = M.F := nodeMapLabEnc_length M
     have hcur0_l : (peelTablePref M.toMap kept otn M.t0 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcur1_l : (peelTablePref M.toMap kept otn M.t1 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcur2_l : (peelTablePref M.toMap kept otn M.t2 x ++ D.drop x).length = kept.length := by
-      simp [peelTablePref, hDlen]; omega
+      simp [peelTablePref, hDlen]; wr_omega
     have hcurL_l : (peelLabEncPref M kept x ++ D.drop x).length = kept.length := by
-      simp [peelLabEncPref, hDlen]; omega
+      simp [peelLabEncPref, hDlen]; wr_omega
     have hK_g : (kept.map Fin.val)[x]'(by simp [hx]) = z.1 := by simp [z]
     have hT0_z : (mapT0Table M.toMap)[z.1]'(by rw [hT0_l]; exact hz_lt) = (M.t0 z).1 := by simp [mapT0Table]
     have hT1_z : (mapT1Table M.toMap)[z.1]'(by rw [hT1_l]; exact hz_lt) = (M.t1 z).1 := by simp [mapT1Table]
@@ -342,20 +342,20 @@ public theorem copyPeeledTables_labN_meets {w : ℕ} {p : Program} {f : ℕ} (hw
     have ha0_lt : (M.t0 z).1 < M.F := (M.t0 z).2
     have ha1_lt : (M.t1 z).1 < M.F := (M.t1 z).2
     have ha2_lt : (M.t2 z).1 < M.F := (M.t2 z).2
-    have ho0 : otn[(M.t0 z).1]'(by omega) = otn.getD (M.t0 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have ho1 : otn[(M.t1 z).1]'(by omega) = otn.getD (M.t1 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have ho2 : otn[(M.t2 z).1]'(by omega) = otn.getD (M.t2 z).1 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    have ho0 : otn[(M.t0 z).1]'(by wr_omega) = otn.getD (M.t0 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have ho1 : otn[(M.t1 z).1]'(by wr_omega) = otn.getD (M.t1 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have ho2 : otn[(M.t2 z).1]'(by wr_omega) = otn.getD (M.t2 z).1 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hset_fn : ∀ fn : Fin M.F → Fin M.F,
         (peelTablePref M.toMap kept otn fn x ++ D.drop x).set x (otn.getD (fn z).1 0) =
           peelTablePref M.toMap kept otn fn (x + 1) ++ D.drop (x + 1) := fun fn => by
       have h1 := list_set_pref_at_peel (D := D) (pref := peelTablePref M.toMap kept otn fn x) (i := x)
-        (v := otn.getD (fn z).1 0) (by simp [peelTablePref]; omega) (by rw [hDlen]; omega)
+        (v := otn.getD (fn z).1 0) (by simp [peelTablePref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1; simp only [peelTablePref, List.take_succ_eq_append_getElem hx, List.map_append,
         List.map_singleton, z]
     have hsetL : (peelLabEncPref M kept x ++ D.drop x).set x (labCode (M.lab z)) =
         peelLabEncPref M kept (x + 1) ++ D.drop (x + 1) := by
       have h1 := list_set_pref_at_peel (D := D) (pref := peelLabEncPref M kept x) (i := x)
-        (v := labCode (M.lab z)) (by simp [peelLabEncPref]; omega) (by rw [hDlen]; omega)
+        (v := labCode (M.lab z)) (by simp [peelLabEncPref]; wr_omega) (by rw [hDlen]; wr_omega)
       rw [h1]; congr 1; simp only [peelLabEncPref, List.take_succ_eq_append_getElem hx, List.map_append,
         List.map_singleton, z]
     sep_step; (try subst z_1); rw [hK_g]
@@ -392,13 +392,13 @@ public theorem peelMapBuild_labN_meets {w : ℕ} {p : Program} {f keptP copyP re
   have hC'_len : C'.length = C.length := by simp [C', Map.alignCycleToSide]
   have hotnL : otn.length = M.F := oldToNewPrefix_length M.toMap side M.F
   have hsp0 : Assn.free pNT0 M.F = Assn.free pNT0 kept.length * Assn.free (pNT0 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hsp1 : Assn.free pNT1 M.F = Assn.free pNT1 kept.length * Assn.free (pNT1 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hsp2 : Assn.free pNT2 M.F = Assn.free pNT2 kept.length * Assn.free (pNT2 + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   have hspL : Assn.free pNLab M.F = Assn.free pNLab kept.length * Assn.free (pNLab + kept.length) (M.F - kept.length) := by
-    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by omega]
+    rw [← Assn.free_add', show kept.length + (M.F - kept.length) = M.F by wr_omega]
   sep_apply hsp0; sep_apply hsp1; sep_apply hsp2; sep_apply hspL
   sep_step from (⟨M, kept, otn⟩ : Σ M : NodeMap, List (Fin M.F) × List ℕ)
   have hC'_side := M.toMap.alignCycleToSide_on_side hM.1 hχ hC f_side

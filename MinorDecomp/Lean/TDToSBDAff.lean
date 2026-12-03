@@ -37,9 +37,9 @@ lemma getD_affList_miss {xs : List ℕ} {s o c d n p : ℕ} (h : ∀ i < n, s * 
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [affList, List.getD_eq_getElem?_getD, List.getElem?_set_ne (h n (by omega)),
+    rw [affList, List.getD_eq_getElem?_getD, List.getElem?_set_ne (h n (by wr_omega)),
       ← List.getD_eq_getElem?_getD]
-    exact ih fun i hi => h i (by omega)
+    exact ih fun i hi => h i (by wr_omega)
 
 /-- A written position holds its value, since the stride `s` is positive and no other write
 hits it. -/
@@ -47,7 +47,7 @@ lemma getD_affList_hit {xs : List ℕ} {s o c d n i p : ℕ} (hs : 0 < s) (hi : 
     (hp : p = s * i + o) (hlen : p < xs.length) :
     (affList xs s o c d n).getD p 0 = c * i + d := by
   induction n with
-  | zero => omega
+  | zero => wr_omega
   | succ n ih =>
     rw [affList]
     by_cases hin : i = n
@@ -56,10 +56,10 @@ lemma getD_affList_hit {xs : List ℕ} {s o c d n i p : ℕ} (hs : 0 < s) (hi : 
         Option.getD_some]
     · have hne : s * n + o ≠ p := by
         intro h; subst hp
-        have : s * n = s * i := by omega
+        have : s * n = s * i := by wr_omega
         exact hin (Nat.eq_of_mul_eq_mul_left hs this).symm
       rw [List.getD_eq_getElem?_getD, List.getElem?_set_ne hne, ← List.getD_eq_getElem?_getD]
-      exact ih (by omega)
+      exact ih (by wr_omega)
 
 wram_def affWrite (a, n, s, o, c, d) {
   for i in 0 .. n {
@@ -83,11 +83,11 @@ theorem affWrite_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     [Assn.list a (affList xs s o c d i)]⟩
   · have hpos : s * i + o < xs.length := by
       rcases hlen with h | h
-      · omega
-      · have : s * i ≤ s * (n - 1) := Nat.mul_le_mul_left s (by omega)
-        omega
-    have hsi : s * i ≤ s * n := Nat.mul_le_mul_left s (by omega)
-    have hci : c * i ≤ c * n := Nat.mul_le_mul_left c (by omega)
+      · wr_omega
+      · have : s * i ≤ s * (n - 1) := Nat.mul_le_mul_left s (by wr_omega)
+        wr_omega
+    have hsi : s * i ≤ s * n := Nat.mul_le_mul_left s (by wr_omega)
+    have hci : c * i ≤ c * n := Nat.mul_le_mul_left c (by wr_omega)
     have hpos' : s * i + o < (affList xs s o c d i).length := by rw [length_affList]; exact hpos
     sep_run
   · sep_run

@@ -46,7 +46,7 @@ private lemma ccJe_free_split_bundled (hp n m pw rLen p : ℕ) :
       n + pw + n + n + pw + n + pw + n + n + pw + 97 * p ^ 3 +
         flatPrepSpace n pw rLen + flatForestPassSpace n m + flatForestPassSpace n m +
         flatPass3Space n m := by
-    simp only [flatJumpElimSpace]; omega
+    simp only [flatJumpElimSpace]; wr_omega
   rw [hsp]
   rw [je_free_split, je_free_split, je_free_split, je_free_split, je_free_split, je_free_split,
     je_free_split, je_free_split, je_free_split, je_free_split, je_free_split, je_free_split,
@@ -125,8 +125,8 @@ theorem ccStripJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stag
       _ ≤ p * p * p := Nat.mul_le_mul (Nat.mul_le_mul hp5 hp5) hp5
       _ = p ^ 3 := hp3_eq.symm
   have hpw_ge : 97 * p ^ 3 ≤ pw := by
-    have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by omega)
-    dsimp only [pw]; omega
+    have : 97 * p ^ 3 * 1 ≤ 97 * p ^ 3 * (w' + 40) := Nat.mul_le_mul_left _ (by wr_omega)
+    dsimp only [pw]; wr_omega
   let numBlk := 97 * p ^ 3
   let sPrep := flatPrepSpace n pw rLen
   let sFP := flatForestPassSpace n m
@@ -149,51 +149,51 @@ theorem ccStripJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stag
   sep_apply htx_split.symm
   clear htx_split
   have hp2_lt : p * p < 2 ^ w := by
-    have h1 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by omega)
-    rw [← hp3_eq] at h1; omega
-  have hp3_lt : p * p * p < 2 ^ w := by rw [← hp3_eq]; omega
+    have h1 : p * p ≤ p * p * p := Nat.le_mul_of_pos_right _ (by wr_omega)
+    rw [← hp3_eq] at h1; wr_omega
+  have hp3_lt : p * p * p < 2 ^ w := by rw [← hp3_eq]; wr_omega
   sep_step -- p2
   sep_step -- p3
-  have hp3_rew : p3 = p ^ 3 := by rw [hp3_eq]; omega
+  have hp3_rew : p3 = p ^ 3 := by rw [hp3_eq]; wr_omega
   subst hp3_rew
   sep_step -- numBlk
   subst hnumBlk_1
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   let pPrep := flags + 97 * p ^ 3
-  have hfit_ol : hp_1 + n < 2 ^ w := by dsimp only [n]; omega
-  have hfit_b1 : hp_1 + n + pw < 2 ^ w := by dsimp only [n, pw]; omega
-  have hfit_mz1 : mZ1 + n < 2 ^ w := by dsimp only [n]; omega
-  have hfit_m2 : mZ1 + n + n < 2 ^ w := by dsimp only [n]; omega
-  have hfit_cm : colMap + pw < 2 ^ w := by dsimp only [pw]; omega
-  have hfit_rm : colMap + pw + n < 2 ^ w := by dsimp only [n, pw]; omega
-  have hfit_b2 : blk2 + pw < 2 ^ w := by dsimp only [pw]; omega
-  have hfit_mz2 : blk2 + pw + n < 2 ^ w := by dsimp only [n, pw]; omega
-  have hfit_m3 : m3 + n < 2 ^ w := by dsimp only [n]; omega
-  have hfit_ba : m3 + n + pw < 2 ^ w := by dsimp only [n, pw]; omega
-  have hfit_fl : flags + 97 * p ^ 3 < 2 ^ w := by omega
+  have hfit_ol : hp_1 + n < 2 ^ w := by dsimp only [n]; wr_omega
+  have hfit_b1 : hp_1 + n + pw < 2 ^ w := by dsimp only [n, pw]; wr_omega
+  have hfit_mz1 : mZ1 + n < 2 ^ w := by dsimp only [n]; wr_omega
+  have hfit_m2 : mZ1 + n + n < 2 ^ w := by dsimp only [n]; wr_omega
+  have hfit_cm : colMap + pw < 2 ^ w := by dsimp only [pw]; wr_omega
+  have hfit_rm : colMap + pw + n < 2 ^ w := by dsimp only [n, pw]; wr_omega
+  have hfit_b2 : blk2 + pw < 2 ^ w := by dsimp only [pw]; wr_omega
+  have hfit_mz2 : blk2 + pw + n < 2 ^ w := by dsimp only [n, pw]; wr_omega
+  have hfit_m3 : m3 + n < 2 ^ w := by dsimp only [n]; wr_omega
+  have hfit_ba : m3 + n + pw < 2 ^ w := by dsimp only [n, pw]; wr_omega
+  have hfit_fl : flags + 97 * p ^ 3 < 2 ^ w := by wr_omega
   have hfit_prep : pPrep + flatPrepSpace n pw rLen < 2 ^ w := by
-    simp only [flatPrepSpace, n, pw, rLen, r0]; omega
+    simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
   have hfit_p1 : pPass1 + flatForestPassSpace n m < 2 ^ w := by
-    simp only [flatForestPassSpace, n, m]; omega
+    simp only [flatForestPassSpace, n, m]; wr_omega
   have hfit_p2 : pPass2 + flatForestPassSpace n m < 2 ^ w := by
-    simp only [flatForestPassSpace, n, m]; omega
+    simp only [flatForestPassSpace, n, m]; wr_omega
   have hfit_p3 : pPass3 + flatPass3Space n m < 2 ^ w := by
-    simp only [flatPass3Space, n, m]; omega
+    simp only [flatPass3Space, n, m]; wr_omega
   have hsplit_all : Assn.free hp_1 (flatJumpElimSpace n m pw rLen p) =
       flatJeStage1Free hp_1 (hp_1 + n) mZ1 (mZ1 + n) colMap (colMap + pw) pPrep pPass1 n m pw rLen *
       Assn.free blk2 pw *
       flatJeStage2Free (blk2 + pw) m3 (m3 + n) flags pPass2 pPass3 n m pw p := by
     rw [ccJe_free_split_bundled hp_1 n m pw rLen p]
-    have he1 : hp_1 + n + pw = mZ1 := by dsimp only [n, pw]; omega
-    have he3 : mZ1 + n + n = colMap := by dsimp only [n]; omega
-    have he4 : colMap + pw + n = blk2 := by dsimp only [n, pw]; omega
-    have he5 : blk2 + pw + n = m3 := by dsimp only [n, pw]; omega
-    have he6 : m3 + n + pw = flags := by dsimp only [n, pw]; omega
-    have he7 : flags + 97 * p ^ 3 = pPrep := by omega
-    have he8 : pPrep + flatPrepSpace n pw rLen = pPass1 := by simp only [flatPrepSpace, n, pw, rLen, r0]; omega
-    have he9 : pPass1 + flatForestPassSpace n m = pPass2 := by simp only [flatForestPassSpace, n, m]; omega
-    have he10 : pPass2 + flatForestPassSpace n m = pPass3 := by simp only [flatForestPassSpace, n, m]; omega
+    have he1 : hp_1 + n + pw = mZ1 := by dsimp only [n, pw]; wr_omega
+    have he3 : mZ1 + n + n = colMap := by dsimp only [n]; wr_omega
+    have he4 : colMap + pw + n = blk2 := by dsimp only [n, pw]; wr_omega
+    have he5 : blk2 + pw + n = m3 := by dsimp only [n, pw]; wr_omega
+    have he6 : m3 + n + pw = flags := by dsimp only [n, pw]; wr_omega
+    have he7 : flags + 97 * p ^ 3 = pPrep := by wr_omega
+    have he8 : pPrep + flatPrepSpace n pw rLen = pPass1 := by simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
+    have he9 : pPass1 + flatForestPassSpace n m = pPass2 := by simp only [flatForestPassSpace, n, m]; wr_omega
+    have he10 : pPass2 + flatForestPassSpace n m = pPass3 := by simp only [flatForestPassSpace, n, m]; wr_omega
     rw [he1, he3, he4, he5, he6, he7, he8, he9, he10]
   sep_apply hsplit_all
   clear hsplit_all
@@ -206,10 +206,10 @@ theorem ccStripJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stag
   sep_step from ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with hSt1Post
   clear hstage1
   -- Split `blk2` for Stage 2
-  set w_sub := flatSurvCount next1.columns pw
+  wr_set w_sub := flatSurvCount next1.columns pw
   have hw_sub_sum := flatSurvCount_add_blocked next1.columns pw
-  have hw_sub_le : w_sub ≤ pw := by omega
-  have hfit_b2s : blk2 + w_sub < 2 ^ w := by omega
+  have hw_sub_le : w_sub ≤ pw := by wr_omega
+  have hfit_b2s : blk2 + w_sub < 2 ^ w := by wr_omega
   have hblk2_split : Assn.free blk2 pw =
       Assn.free blk2 w_sub * Assn.free (blk2 + w_sub) (pw - w_sub) := by
     rw [← je_free_split, Nat.add_sub_cancel' hw_sub_le]
@@ -229,24 +229,24 @@ theorem ccStripJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stag
       Assn.block pPrep sPrep * Assn.block pPass1 sFP ≤
       Assn.block hp_1 (flatJumpElimSpace n m pw rLen p) := by
     unfold flatJeStage2Blk
-    have he1 : mZ1 = hp_1 + n + pw := by dsimp only [n, pw]; omega
-    have he2 : mZ1 + n = hp_1 + n + pw + n := by dsimp only [n, pw]; omega
-    have he3 : colMap = hp_1 + n + pw + n + n := by dsimp only [n, pw]; omega
-    have he4 : colMap + pw = hp_1 + n + pw + n + n + pw := by dsimp only [n, pw]; omega
-    have he5 : blk2 = hp_1 + n + pw + n + n + pw + n := by dsimp only [n, pw]; omega
-    have he6 : blk2 + pw = hp_1 + n + pw + n + n + pw + n + pw := by dsimp only [n, pw]; omega
-    have he7 : m3 = hp_1 + n + pw + n + n + pw + n + pw + n := by dsimp only [n, pw]; omega
-    have he8 : m3 + n = hp_1 + n + pw + n + n + pw + n + pw + n + n := by dsimp only [n, pw]; omega
-    have he9 : flags = hp_1 + n + pw + n + n + pw + n + pw + n + n + pw := by dsimp only [n, pw]; omega
-    have he10 : pPrep = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 := by dsimp only [n, pw]; omega
+    have he1 : mZ1 = hp_1 + n + pw := by dsimp only [n, pw]; wr_omega
+    have he2 : mZ1 + n = hp_1 + n + pw + n := by dsimp only [n, pw]; wr_omega
+    have he3 : colMap = hp_1 + n + pw + n + n := by dsimp only [n, pw]; wr_omega
+    have he4 : colMap + pw = hp_1 + n + pw + n + n + pw := by dsimp only [n, pw]; wr_omega
+    have he5 : blk2 = hp_1 + n + pw + n + n + pw + n := by dsimp only [n, pw]; wr_omega
+    have he6 : blk2 + pw = hp_1 + n + pw + n + n + pw + n + pw := by dsimp only [n, pw]; wr_omega
+    have he7 : m3 = hp_1 + n + pw + n + n + pw + n + pw + n := by dsimp only [n, pw]; wr_omega
+    have he8 : m3 + n = hp_1 + n + pw + n + n + pw + n + pw + n + n := by dsimp only [n, pw]; wr_omega
+    have he9 : flags = hp_1 + n + pw + n + n + pw + n + pw + n + n + pw := by dsimp only [n, pw]; wr_omega
+    have he10 : pPrep = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 := by dsimp only [n, pw]; wr_omega
     have he11 : pPass1 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen := by
-      simp only [flatPrepSpace, n, pw, rLen, r0]; omega
+      simp only [flatPrepSpace, n, pw, rLen, r0]; wr_omega
     have he12 : pPass2 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen +
         flatForestPassSpace n m := by
-      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; omega
+      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; wr_omega
     have he13 : pPass3 = hp_1 + 6 * n + 4 * pw + 97 * p ^ 3 + flatPrepSpace n pw rLen +
         flatForestPassSpace n m + flatForestPassSpace n m := by
-      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; omega
+      simp only [flatPrepSpace, flatForestPassSpace, n, m, pw, rLen, r0]; wr_omega
     rw [he2, he1, he4, he3, he6, he5, he8, he7, he9, he10, he11, he12, he13]
     have hre : ∀ (a1 a2 a3 a4 a5 a6 a7 a8 a9 a10 a11 a14 a15 a7f a12 a13 : Assn),
         a1 * a2 * a3 * a4 * a5 * a6 * a7 * a8 * a9 * a10 * a11 * a14 * a15 * a7f * a12 * a13 =
@@ -267,7 +267,7 @@ theorem ccStripJumpElim_compact_meets {w : ℕ} {prog : Program} {f stage1P stag
   refine je_drop_cred ?_ ?_
   · simp only [List.prod_cons, List.prod_nil, mul_one]; dsimp only [n, m, pw, rLen, r0]; ac_rfl
   · simp only [flatJumpElimCost, flatJumpElimStage1Cost, flatJumpElimStage2Cost,
-      flatPrepCost, flatPass3Cost]; omega
+      flatPrepCost, flatPass3Cost]; wr_omega
 
 /-- The existing `flatJumpElimCoreMod` also meets `ccStripJumpElimCompactSpec` for crosscap
 transactions without modification. -/
@@ -421,7 +421,7 @@ theorem ccStripJumpElimCoreMod_meets {w : ℕ} {prog : Program} {idx : String �
       (by simp [flatJumpElimCoreMod, jeTopMod])
     sep_enter ⟨⟨S, R, T, hR, arcChoice, s, hs, C, hN, P, X, Y, D⟩, p, w', M_CI0⟩ with
       _ _ _ _ _ _ _ _ _ _ hw3
-    omega
+    wr_omega
 
 end
 

@@ -217,7 +217,7 @@ private theorem meets_cost_mono {α : Type*} {w : ℕ} {p : Program} {f : ℕ} {
   dsimp only [Spec.withCost]
   have h1 : ($ (c₂ x args : ℤ) : Assn) = $ (c₁ x args : ℤ) * $ ((c₂ x args - c₁ x args : ℕ) : ℤ) := by
     rw [← Assn.credits_add]; congr 1
-    have := hle x args; omega
+    have := hle x args; wr_omega
   have hgc : ($ ((c₂ x args - c₁ x args : ℕ) : ℤ) : Assn) ≤ Assn.gc :=
     fun _ _ ⟨_, hc⟩ => hc ▸ Int.natCast_nonneg _
   rw [h1, ← mul_assoc]
@@ -345,7 +345,7 @@ private theorem diskPlanEmit_placed_meets {w : ℕ} {p : Program} {idx : String 
     (hEmit.get (n := "dk_buildRecs10")
       (b := fun idx => diskBuildRecs10 (idx "dk_emitComp0Recs") (idx "dk_emitComp1Recs")
         (idx "dk_emitLoop1Recs") (idx "countSortRec"))
-      (by simp [diskEmitMod])) hc0 (meets_cost_mono (fun _ _ => by omega) hc1) hl1 hcs
+      (by simp [diskEmitMod])) hc0 (meets_cost_mono (fun _ _ => by wr_omega) hc1) hl1 hcs
   have hexpAdj := diskBuildExpAdj_meets
     (hEmit.get (n := "dk_buildExpAdj")
       (b := fun idx => diskBuildExpAdj (idx "dk_emitExpansionPairs") (idx "adjBuild"))
@@ -577,25 +577,25 @@ theorem diskContract_of_leanContract (hLean : LeanContract) : DiskContract := by
         (b := fun idx => diskMain (idx "dk_emitSmallDisk") (idx ("lb_" ++ entryLb)) (idx "dk_suppliedMain"))
         (by simp [mCore, diskCoreMod])) hsmall hlb hsup
     have hC_ge : diskSuppliedBudget ≤ C := by
-      dsimp only [C, diskBudget]; exact le_trans (by omega) (le_max_right _ _)
+      dsimp only [C, diskBudget]; exact le_trans (by wr_omega) (le_max_right _ _)
     exact ⟨hmain, diskSuppliedSpec_mono hC_ge hsup⟩
   · -- Vacuous case `2 ^ w ≤ 1`: `hp + C * (S.size + 1) + r < 2 ^ w` is impossible since `C ≥ 250200`.
     have hC_ge : 250200 ≤ C := by
       dsimp only [C, diskBudget, diskSuppliedBudget]
-      exact le_trans (by omega) (le_max_right _ _)
+      exact le_trans (by wr_omega) (le_max_right _ _)
     constructor
     · have hp_proc := hpCore.get (n := "dk_main")
         (b := fun idx => diskMain (idx "dk_emitSmallDisk") (idx ("lb_" ++ entryLb)) (idx "dk_suppliedMain"))
         (by simp [mCore, diskCoreMod])
       sep_enter ⟨S, r⟩ with _ _ hhpFit
       have : 250200 ≤ C * (S.size + 1) := le_trans hC_ge (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
-      omega
+      wr_omega
     · have hp_proc := hpCore.get (n := "dk_suppliedMain")
         (b := fun idx => diskSuppliedMain (idx "dk_suppliedPrep") (idx "dk_planarityAndFilter")
           (idx "dk_suppliedPlanarWrap"))
         (by simp [mCore, diskCoreMod])
       sep_enter ⟨S, B, M_B, r⟩ with _ _ _ _ _ _ _ hhpFit
       have : 250200 ≤ C * (S.size + 1) := le_trans hC_ge (Nat.le_mul_of_pos_right _ (Nat.succ_pos _))
-      omega
+      wr_omega
 
 end MinorDecomp

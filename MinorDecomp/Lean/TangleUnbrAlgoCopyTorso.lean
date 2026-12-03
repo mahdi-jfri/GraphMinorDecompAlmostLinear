@@ -25,7 +25,7 @@ theorem connChipCopy_vertex_length {vs : List ℕ} {n : ℕ} {V : Finset ℕ}
     n ≤ vs.length := by
   have hc := congrArg Finset.card hset
   rw [List.toFinset_card_of_nodup hnd, List.length_take, ← hn] at hc
-  omega
+  wr_omega
 
 /-- The labels produced when copying one stored torso carry its
 unbreakability and rank bound to the new local graph. This supplies the

@@ -80,8 +80,8 @@ private theorem lpRunCyc_parts_le (I : Lemma107PlanarInput) :
       partStart I.parts 4 + (List.ofFn (fun j => (I.blk j).1)).length ≤ I.enc.length := by
   obtain ⟨h0, h4⟩ := lpRunCyc_parts I
   have hL := lpRunCyc_parts_length I
-  have a := partStart_add_le I.parts (i := 0) (by omega)
-  have b := partStart_add_le I.parts (i := 4) (by omega)
+  have a := partStart_add_le I.parts (i := 0) (by wr_omega)
+  have b := partStart_add_le I.parts (i := 4) (by wr_omega)
   rw [h0] at a
   rw [h4] at b
   exact ⟨a, b⟩
@@ -115,7 +115,7 @@ private theorem lpRunCyc_run_fits {I : Lemma107PlanarInput} {st : PlanarStripOut
   unfold LpRunCycRunFits LpRunCycRunIn.space
   simp only [lpRunCycData, LpRunCycIn.railLen, LpRunCycIn.nLev]
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-  all_goals omega
+  all_goals wr_omega
 
 /-- The first word of the paths is their number. -/
 private theorem lpRunCyc_tx_head (rails : List Path) :
@@ -194,7 +194,7 @@ private theorem lpRunCycles_body {w : ℕ} {p : Program} {prepP runP : ℕ}
   obtain ⟨hTx, hTx0⟩ := lpRunCyc_tx_head x.rails
   obtain ⟨hp1, hp2, hp3, hp4, hp5, hp6, hp7, hp8, hp9⟩ := hPF
   obtain ⟨hw1, hw2, hw3⟩ := hw
-  have hcap' : x.capOf ≤ cp := by unfold LpRunCycIn.capOf LpRunCycIn.railLen; omega
+  have hcap' : x.capOf ≤ cp := by unfold LpRunCycIn.capOf LpRunCycIn.railLen; wr_omega
   dsimp only [lpRunCycles]
   sep_step; rw [← List.getD_eq_getElem _ 0, hc21]
   sep_step; rw [← List.getD_eq_getElem _ 0, hc22]

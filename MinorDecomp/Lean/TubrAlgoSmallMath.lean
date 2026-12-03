@@ -39,8 +39,8 @@ lemma isSplitState_root_iso_explicit {Gc : HGraph ℕ ℕ} {S0 S1 : SBDState} {t
     (hπ : ∀ x' : S1.ActiveNode, (π x').1 = if x'.1 = S0.nodeNext then t else x'.1)
     (hSO : SuperbranchDecomp.IsSplitOf hV1.toSBD hVA0.valid.toSBD ⟨t, hSp.t_lt, hSp.t_act⟩
       (C.toFinset.image (arenaEdgeNbr hVA0.valid ⟨t, hSp.t_lt, hSp.t_act⟩ (by
-        by_contra hlt; have h1 := (hVA0.valid.leaf_flag ⟨t, hSp.t_lt, hSp.t_act⟩).1.mpr (by omega)
-        have := hSp.t_int; dsimp only at h1; omega))) tCN1 tN1 π) :
+        by_contra hlt; have h1 := (hVA0.valid.leaf_flag ⟨t, hSp.t_lt, hSp.t_act⟩).1.mpr (by wr_omega)
+        have := hSp.t_int; dsimp only at h1; wr_omega))) tCN1 tN1 π) :
     have ht0 : 2 ≤ S0.activeTree.degree ⟨t, hSp.t_lt, hSp.t_act⟩ := hSO.deg_t
     have ht1 : 2 ≤ S1.activeTree.degree tN1 := hSO.contracted.deg_v
     ∃ fE : Option S0.ActiveNode → S1.ActiveNode,
@@ -62,7 +62,7 @@ lemma isSplitState_root_iso_explicit {Gc : HGraph ℕ ℕ} {S0 S1 : SBDState} {t
   have hlift_ne_tCN : ∀ y : S0.ActiveNode, liftNode y ≠ tCN1 := fun y heq => by
     have h1 : y.1 = S0.nodeNext := (congrArg Subtype.val heq).trans htCN1
     have hlt := hVA0.valid.active_lt y.1 y.2.1 y.2.2
-    omega
+    wr_omega
   have hlift_pi : ∀ y : S0.ActiveNode, π (liftNode y) = y := fun y => by
     apply Subtype.ext
     rw [hπ (liftNode y)]
@@ -170,9 +170,9 @@ theorem small_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges 
             csrSumLenGe2 off edges m + (csrSlice off edges m).length := by
           unfold csrSumLenGe2
           rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
-            List.sum_singleton, ite_eq_left (hge2 m (by omega))]
-        rw [hstep, ih (by omega), csrSlice_length hCSR (by omega)]
-        have := hCSR.2.2.2 m (by omega); omega
+            List.sum_singleton, ite_eq_left (hge2 m (by wr_omega))]
+        rw [hstep, ih (by wr_omega), csrSlice_length hCSR (by wr_omega)]
+        have := hCSR.2.2.2 m (by wr_omega); wr_omega
     rw [hrec numParts (le_refl _), hCSR.2.2.1]
   have hlen_le : edges.length ≤ d := by
     have hsubF : edges.toFinset ⊆ Finset.range d := fun e he =>
@@ -183,22 +183,22 @@ theorem small_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges 
   rw [hcnt_eq, hsum_eq]
   by_cases hnp0 : numParts = 0
   · have hlen0 : edges.length = 0 := by rw [← hCSR.2.2.1, hnp0, hCSR.2.1]
-    omega
+    wr_omega
   · by_cases hnp1 : numParts = 1
-    · have h0 : 0 < numParts := by omega
+    · have h0 : 0 < numParts := by wr_omega
       have hprops := HGraph.chip_props hnorm hk htunb (le_of_lt hV) hnochip (Or.inl (hsmall 0 h0))
       have hlen0 : (csrSlice off edges 0).length = edges.length := by
-        rw [csrSlice_length hCSR h0, hCSR.2.1, show (0 + 1 : ℕ) = numParts by omega, hCSR.2.2.1]; omega
+        rw [csrSlice_length hCSR h0, hCSR.2.1, show (0 + 1 : ℕ) = numParts by wr_omega, hCSR.2.2.1]; wr_omega
       have hcompl_card : (H.compl (csrSlice off edges 0).toFinset).card = d - edges.length := by
         have hsub : (csrSlice off edges 0).toFinset ⊆ H.edges := (hsmall 0 h0).1
         rw [HGraph.compl, Finset.card_sdiff_of_subset hsub, hH_edges, Finset.card_range,
           List.toFinset_card_of_nodup (csrSlice_nodup (off := off) hEnd 0), hlen0]
-      omega
+      wr_omega
     · by_cases hnp2 : numParts = 2
       · -- Two smallchips cannot cover all of `H.edges`, otherwise `|V(H)| ≤ 2 * chipH k < 6 * chipH k`.
         have hlt_d : edges.length < d := by
           by_contra hge
-          have heq_len : edges.length = d := by omega
+          have heq_len : edges.length = d := by wr_omega
           have heq_set : edges.toFinset = H.edges := by
             apply Finset.eq_of_subset_of_card_le
             · intro e he; rw [hH_edges, Finset.mem_range]; exact hEsub e (List.mem_toFinset.mp he)
@@ -214,26 +214,26 @@ theorem small_deg_ge_three {H : HGraph ℕ ℕ} {d k numParts : ℕ} {off edges 
             · apply Finset.mem_union_left; rw [List.mem_toFinset]
               unfold csrSlice
               have : edges[idx]'hidx = ((edges.drop (off.getD 0 0)).take (off.getD 1 0 - off.getD 0 0))[idx]'(by
-                rw [List.length_take, List.length_drop, h01]; omega) := by
-                rw [List.getElem_take, List.getElem_drop]; congr 1; omega
+                rw [List.length_take, List.length_drop, h01]; wr_omega) := by
+                rw [List.getElem_take, List.getElem_drop]; congr 1; wr_omega
               rw [this]; exact List.getElem_mem _
             · apply Finset.mem_union_right; rw [List.mem_toFinset]
               unfold csrSlice
-              have hmono := hCSR.2.2.2 1 (by omega)
+              have hmono := hCSR.2.2.2 1 (by wr_omega)
               have : edges[idx]'hidx = ((edges.drop (off.getD 1 0)).take (off.getD 2 0 - off.getD 1 0))[idx - off.getD 1 0]'(by
-                rw [List.length_take, List.length_drop]; omega) := by
-                rw [List.getElem_take, List.getElem_drop]; congr 1; omega
+                rw [List.length_take, List.length_drop]; wr_omega) := by
+                rw [List.getElem_take, List.getElem_drop]; congr 1; wr_omega
               rw [this]; exact List.getElem_mem _
           have hv_sub : H.verts ⊆ H.edgeVerts (csrSlice off edges 0).toFinset ∪
               H.edgeVerts (csrSlice off edges 1).toFinset := by
             rw [HGraph.verts, ← HGraph.edgeVerts_union]
             exact H.edgeVerts_mono hcov
           have hcard := (Finset.card_le_card hv_sub).trans (Finset.card_union_le _ _)
-          have h1 := (hsmall 0 (by omega)).2.2.2.1
-          have h2 := (hsmall 1 (by omega)).2.2.2.1
-          omega
-        omega
-      · omega
+          have h1 := (hsmall 0 (by wr_omega)).2.2.2.1
+          have h2 := (hsmall 1 (by wr_omega)).2.2.2.1
+          wr_omega
+        wr_omega
+      · wr_omega
 
 /-! ## Multiplicity-3-violator rank invariant under contractions of order `k - 1` -/
 
@@ -271,7 +271,7 @@ lemma no_mult3_ne_contractSet {V E : Type*} [DecidableEq V] [DecidableEq E]
     have hA'card : A'.card = 3 + 1 := by
       have : A'.card = A.card := by
         rw [← hA'im, Finset.card_image_of_injective _ (Option.some_injective E)]
-      omega
+      wr_omega
     have hA'all : ∀ e₁ ∈ A', ∀ e₂ ∈ A', G.inc e₁ = G.inc e₂ := by
       intro e₁ h1 e₂ h2
       have hs1 : some e₁ ∈ A := hA'im ▸ Finset.mem_image_of_mem some h1
@@ -341,7 +341,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
   have hV1_eq : hV1_raw = hV1 := Subsingleton.elim _ _
   subst hV1_eq
   have h0_ne_nN : 0 ≠ S0.nodeNext := by
-    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; omega
+    have := hV0.active_lt 0 hinv.t0_act.1 hinv.t0_act.2.1; wr_omega
   have ht0_act1 : 0 < S1.capN ∧ S1.nActive.getD 0 0 = 1 ∧ S1.nIsLeaf.getD 0 0 = 0 :=
     ⟨hSp.capN_eq.symm ▸ hinv.t0_act.1,
      by rw [hSp.nActive_other 0 h0_ne_nN]; exact hinv.t0_act.2.1,
@@ -359,7 +359,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
     rw [← φ0.lam_eq hC_sub_hg]
     have hClam' : (hV0.toSBD.torso t0).lam C_nbrs = k - 1 := hClam
     change (hV0.toSBD.torso t0).lam C_nbrs < k
-    rw [hClam']; omega
+    rw [hClam']; wr_omega
   have hC_dtwl_hg : (S0.torsoHGraph 0).IsDoublyTriWellLinked C.toFinset :=
     (φ0.isDoublyTriWellLinked_iff hC_sub_hg).mp hCdtwl
   -- Internal separations of `S1` have order `< k` and are doubly tri-well-linked!
@@ -398,7 +398,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
     have hDj := hinv.parts_ok (j + 1) (Nat.succ_lt_succ hj)
     dsimp only [List.getElem_cons_succ] at hDj
     have hdisj_e : Disjoint C.toFinset (Cs[j]'hj).toFinset :=
-      hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) (Nat.succ_lt_succ hj) (by omega)
+      hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) (Nat.succ_lt_succ hj) (by wr_omega)
     have hdisj_nbr : Disjoint C_nbrs ((Cs[j]'hj).toFinset.image (arenaEdgeNbr hV0 t0 hinv.t0_deg)) := by
       rw [Finset.disjoint_left]
       intro x hx1 hx2
@@ -474,7 +474,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
     obtain ⟨hDnd, hDge2, hDsub, hDsmall0, hDdtwl0, hDlam0⟩ := hDj
     obtain ⟨hdisj_nbr, hD1_eq⟩ := hD_img j hj
     have hdisj_e : Disjoint C.toFinset (Cs[j]'hj).toFinset :=
-      hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) (Nat.succ_lt_succ hj) (by omega)
+      hinv.parts_disj 0 (Nat.zero_lt_succ _) (j + 1) (Nat.succ_lt_succ hj) (by wr_omega)
     have hDsub1 : ∀ e ∈ Cs[j]'hj, e ∈ S1.torsoEdgeSet 0 := fun e he =>
       (isSplitState_unsplit_edge hVA0 hSp htCN1 htN1 hπ hSO (hDsub e he) fun hc =>
         Finset.disjoint_left.mp hdisj_e (List.mem_toFinset.mpr hc) (List.mem_toFinset.mpr he)).1
@@ -501,7 +501,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
     · rw [hD1_eq]; exact (hIsoR.lam_eq hD0_sub).trans hDlam_c
   · -- Remaining parts stay pairwise disjoint.
     intro i hi j hj hne
-    exact hinv.parts_disj (i + 1) (Nat.succ_lt_succ hi) (j + 1) (Nat.succ_lt_succ hj) (by omega)
+    exact hinv.parts_disj (i + 1) (Nat.succ_lt_succ hi) (j + 1) (Nat.succ_lt_succ hj) (by wr_omega)
   · -- Maximality: any `(chipS k, chipH k, k)`-smallchip `D` in `torso(t0')` cannot contain `none`
     -- (since `λ({none}) = λ(C) = k - 1`), so it lifts to a smallchip of `torso(t0)` disjoint from `C`,
     -- which must intersect one of `Cs`!
@@ -517,7 +517,7 @@ private lemma smallChainInv_step {Gc : HGraph ℕ ℕ} {k : ℕ}
         (hIsoR.isNormal_iff).mp hnorm1
       have hlam_none : ((hV0.toSBD.torso t0).contractSet C_nbrs).lam {none} = k - 1 := by
         rw [hnorm_c.lam_singleton (hBsub hmem)]; exact hClam
-      omega
+      wr_omega
     obtain ⟨hExpSmall, hExpDisj⟩ := isSmallChip_expand_of_not_none hC_nbrs_sub hnone_not hBsmall
     obtain ⟨idx, hidx, hndj⟩ := hinv.maximal (expandSet C_nbrs B) hExpSmall
     cases idx with
@@ -584,7 +584,7 @@ theorem smallSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
   classical
   obtain ⟨hVA0, hdeg2_iff, hno_int_sep, hIsoTriv⟩ := trivSBDInv_validAdh hTriv
   have ht0_act : 0 < St0.capN ∧ St0.nActive.getD 0 0 = 1 ∧ St0.nIsLeaf.getD 0 0 = 0 := by
-    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; omega
+    have h0lt : 0 < St0.capN := by have := hTriv.nodeNext_eq; have := hTriv.structV.nodeNext_le; wr_omega
     exact ⟨h0lt, by rw [hTriv.nActive_eq 0 h0lt]; simp, by rw [hTriv.nIsLeaf_eq 0 (Nat.zero_le _)]; simp⟩
   let t0 : St0.ActiveNode := ⟨0, ht0_act.1, ht0_act.2.1⟩
   have ht0_deg : 2 ≤ St0.activeTree.degree t0 := (hdeg2_iff t0).mpr rfl
@@ -622,12 +622,12 @@ theorem smallSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
     have hBm : Gc.IsMultViolator 3 (B.image fun j => edgeIds.getD j 0) :=
       (hIsoTriv.isMultViolator_iff hBsub).mpr hBviol_h
     obtain ⟨hBsub', hBcard, hBall⟩ := hBm
-    obtain ⟨e₀, he₀⟩ := Finset.card_pos.mp (by omega : 0 < (B.image fun j => edgeIds.getD j 0).card)
+    obtain ⟨e₀, he₀⟩ := Finset.card_pos.mp (by wr_omega : 0 < (B.image fun j => edgeIds.getD j 0).card)
     have hcc := (HGraph.multiplicity_le_iff_classCount Gc 3).mp hmult3 (Gc.inc e₀)
     have hle : (B.image fun j => edgeIds.getD j 0).card ≤ Gc.classCount (Gc.inc e₀) := by
       unfold HGraph.classCount
       exact Finset.card_le_card fun e he => Finset.mem_filter.mpr ⟨hBsub' he, hBall e he e₀ he₀⟩
-    omega
+    wr_omega
   -- Every slice has length `≥ 2` (by `HGraph.chip_props`).
   have hge2 : ∀ i < numParts, 2 ≤ (csrSlice off edges i).length := fun i hi => by
     have hsub : (csrSlice off edges i).toFinset ⊆ (St0.torsoHGraph 0).edges := (hsmall i hi).1
@@ -636,7 +636,7 @@ theorem smallSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
     have hcard := Finset.card_image_of_injOn (fun a ha b hb => φ0.injE (hsub ha) (hsub hb))
     rw [hcard, List.toFinset_card_of_nodup (csrSlice_nodup hEnd i)] at hprops
     exact hprops.2.1
-  set Cs := csrBigParts off edges numParts
+  wr_set Cs := csrBigParts off edges numParts
   have hCs_eq : Cs = (List.range numParts).map (csrSlice off edges) := by
     unfold Cs csrBigParts
     have hflt : (List.range numParts).filter (fun j => decide (2 ≤ (csrSlice off edges j).length)) =
@@ -687,12 +687,12 @@ theorem smallSplitChain_correct {Gc : HGraph ℕ ℕ} {nV k numParts : ℕ}
     · exact Or.inl hle
     · right
       have hbig : 6 * chipH k < (hfin.validAdh.valid.toSBD.torso ⟨0, hfin.t0_act.1, hfin.t0_act.2.1⟩).verts.card := by
-        omega
+        wr_omega
       refine ⟨hfin.root_tubr, fun D hD => ?_, hfin.root_noChipLt hbig, hfin.root_noMultNe⟩
       obtain ⟨i, hi, _⟩ := hfin.maximal D hD
       simp at hi
   · left
     have h1 := hfin.other_le z hz hz0
-    omega
+    wr_omega
 
 end MinorDecomp

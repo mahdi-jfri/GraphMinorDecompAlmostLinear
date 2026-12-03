@@ -342,7 +342,7 @@ theorem order_XA :
   change su.pwB 0 = _ at h3
   change su.pcB 0 = _ at h4
   dsimp only [LetterHandleSetup.inX']
-  omega
+  wr_omega
 
 theorem order_XB :
     max ((su.inX' 1).idxOf ch.W1.startLab) ((su.inX' 1).idxOf (ch.S1 1).startLab) <
@@ -358,7 +358,7 @@ theorem order_XB :
   change su.pwB 1 = _ at h3
   change su.pcB 1 = _ at h4
   dsimp only [LetterHandleSetup.inX']
-  omega
+  wr_omega
 
 theorem order_YA :
     max ((su.inY' 0).idxOf ch.W2.startLab) ((su.inY' 0).idxOf (ch.S2 0).startLab) <
@@ -374,7 +374,7 @@ theorem order_YA :
   change su.qwA 0 = _ at h3
   change su.qcA 0 = _ at h4
   dsimp only [LetterHandleSetup.inY']
-  omega
+  wr_omega
 
 theorem order_YB :
     max ((su.inY' 1).idxOf ch.W3.startLab) ((su.inY' 1).idxOf (ch.S2 1).startLab) <
@@ -390,7 +390,7 @@ theorem order_YB :
   change su.qwA 1 = _ at h3
   change su.qcA 1 = _ at h4
   dsimp only [LetterHandleSetup.inY']
-  omega
+  wr_omega
 
 theorem W_disj :
     [ch.W1.nds, ch.W2.nds, ch.W3.nds, ch.W4.nds].Pairwise fun P Q => ∀ v ∈ P, v ∉ Q := by
@@ -448,7 +448,7 @@ private theorem far_of_mid_miss (W : LetterChord su.msA.M'.toNodeMap su.fa su.Ω
     have hfirst : U.first = (su.radX 0 k_mid).first := by
       dsimp only [U]
       rw [Path.subpath_first (Nat.zero_le _) (su.fX_lt 0 k_mid)]
-      exact (letterPath_first_eq (by have := su.fX_lt 0 k_mid; omega)).symm
+      exact (letterPath_first_eq (by have := su.fX_lt 0 k_mid; wr_omega)).symm
     rw [hfirst]
     exact (su.hX_orth 0 (su.ext.sel 0 k_mid)).1.2.1
   obtain ⟨r_o, hro, pos_o, -, -, hlab_o⟩ := hA.2.2.2.2.2.2.1
@@ -541,10 +541,10 @@ theorem far_W1 :
     ¬ onChosenSide su.msA.M'.toMap ch.W1.C ch.W1.side (letterOuter su.ext.rc su.msA) := by
   have haS := su.aS_val
   have hbS := su.bS_val
-  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by omega⟩
-  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by omega)
-  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by omega)
-  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; omega
+  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by wr_omega⟩
+  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; wr_omega
   obtain ⟨hf_lt, -, hpre, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hX_orth 0 (su.ext.sel 0 k_mid))
   refine far_of_mid_miss su ch.W1 (k_mid := k_mid) fun v hv hvν => ?_
@@ -584,13 +584,13 @@ theorem far_W1 :
         (su.wX_mem_pre 0 su.bS) (su.wX_Ω 0 su.bS)
     have hXd' : su.wX 0 k_mid ∈ (su.Xb 0).drop (su.pwB 0) := by subst hteq; exact hXd
     obtain ⟨q, hq, hqeq⟩ := List.mem_iff_getElem.mp hXd'
-    have hq_lt : su.pwB 0 + q < (su.Xb 0).length := by simp only [List.length_drop] at hq; omega
+    have hq_lt : su.pwB 0 + q < (su.Xb 0).length := by simp only [List.length_drop] at hq; wr_omega
     have hget : (su.Xb 0)[su.pwB 0 + q]'hq_lt = su.wX 0 k_mid := by
       simpa only [List.getElem_drop] using hqeq
     have hidx : (su.Xb 0).idxOf (su.wX 0 k_mid) = su.pwB 0 + q := by
       rw [← hget]
       exact List.Nodup.idxOf_getElem (su.Xb_nodup 0) (su.pwB 0 + q) hq_lt
-    omega
+    wr_omega
   · exact mid_not_Ωc_tail su hk_in ht_le ht_lt (by simp only [List.mem_append]; tauto)
   · have hvX1 : (su.radX 0 k_mid).verts[t]'ht_lt ∈ su.Xb 1 := List.mem_of_mem_take hXt
     exact mid_not_Ωc_tail su hk_in ht_le ht_lt (by simp only [List.mem_append]; tauto)
@@ -600,10 +600,10 @@ theorem far_W2 :
     ¬ onChosenSide su.msA.M'.toMap ch.W2.C ch.W2.side (letterOuter su.ext.rc su.msA) := by
   have haS := su.aS_val
   have hbS := su.bS_val
-  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by omega⟩
-  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by omega)
-  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by omega)
-  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; omega
+  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by wr_omega⟩
+  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; wr_omega
   obtain ⟨hf_lt, -, -, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hX_orth 0 (su.ext.sel 0 k_mid))
   refine far_of_mid_miss su ch.W2 (k_mid := k_mid) fun v hv hvν => ?_
@@ -640,10 +640,10 @@ theorem far_W3 :
     ¬ onChosenSide su.msA.M'.toMap ch.W3.C ch.W3.side (letterOuter su.ext.rc su.msA) := by
   have haS := su.aS_val
   have hbS := su.bS_val
-  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by omega⟩
-  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by omega)
-  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by omega)
-  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; omega
+  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by wr_omega⟩
+  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; wr_omega
   obtain ⟨hf_lt, -, -, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hX_orth 0 (su.ext.sel 0 k_mid))
   refine far_of_mid_miss su ch.W3 (k_mid := k_mid) fun v hv hvν => ?_
@@ -680,10 +680,10 @@ theorem far_W4 :
     ¬ onChosenSide su.msA.M'.toMap ch.W4.C ch.W4.side (letterOuter su.ext.rc su.msA) := by
   have haS := su.aS_val
   have hbS := su.bS_val
-  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by omega⟩
-  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by omega)
-  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by omega)
-  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; omega
+  let k_mid : Fin (8 * n) := ⟨su.aS.1 + 1, by wr_omega⟩
+  have hk_a : su.aS < k_mid := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_b : k_mid < su.bS := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hk_in : 2 ≤ k_mid.1 ∧ k_mid.1 ≤ 8 * n - 3 := by dsimp only [k_mid]; wr_omega
   obtain ⟨hf_lt, -, hpre, -, -⟩ :=
     letterFirst_spec su.ext.rc su.hCyl (su.hX_orth 0 (su.ext.sel 0 k_mid))
   refine far_of_mid_miss su ch.W4 (k_mid := k_mid) fun v hv hvν => ?_
@@ -727,13 +727,13 @@ theorem far_W4 :
         (su.wX_mem_pre 0 k_mid) (su.wX_Ω 0 k_mid)
     have hXt' : su.wX 0 k_mid ∈ (su.Xb 0).take (su.pwA 0) := by subst hteq; exact hXt
     obtain ⟨q, hq, hqeq⟩ := List.mem_iff_getElem.mp hXt'
-    have hq_lt : q < su.pwA 0 := by simp only [List.length_take] at hq; omega
-    have hget : (su.Xb 0)[q]'(by have := su.ends_pos 0; omega) = su.wX 0 k_mid := by
+    have hq_lt : q < su.pwA 0 := by simp only [List.length_take] at hq; wr_omega
+    have hget : (su.Xb 0)[q]'(by have := su.ends_pos 0; wr_omega) = su.wX 0 k_mid := by
       simpa only [List.getElem_take] using hqeq
     have hidx : (su.Xb 0).idxOf (su.wX 0 k_mid) = q := by
       rw [← hget]
-      exact List.Nodup.idxOf_getElem (su.Xb_nodup 0) q (by have := su.ends_pos 0; omega)
-    omega
+      exact List.Nodup.idxOf_getElem (su.Xb_nodup 0) q (by have := su.ends_pos 0; wr_omega)
+    wr_omega
 
 end
 

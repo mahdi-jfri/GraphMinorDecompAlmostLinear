@@ -38,7 +38,7 @@ lemma testBit_posKey (us : List ℕ) (P : ℕ → Bool) (j : ℕ) :
     · by_cases hP : P u <;> simp [hP, Nat.add_mod]
     · rw [Nat.testBit_succ]
       have : ((if P u = true then 1 else 0) + 2 * posKey us P) / 2 = posKey us P := by
-        split_ifs <;> omega
+        split_ifs <;> wr_omega
       rw [this, ih]
       simp
 
@@ -48,7 +48,7 @@ lemma posKey_lt (us : List ℕ) (P : ℕ → Bool) : posKey us P < 2 ^ us.length
   | cons u us ih =>
     unfold posKey
     rw [List.length_cons, pow_succ]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- Two words of positions are equal when their bits are. -/
 lemma posKey_eq_iff (us : List ℕ) (P Q : ℕ → Bool) :
@@ -101,12 +101,12 @@ lemma posKey_concat (us : List ℕ) (P : ℕ → Bool) (u : ℕ) :
   by_cases hj : j < us.length
   · have h1 : (us ++ [u]).getD j 0 = us.getD j 0 := by
       simp [List.getD_eq_getElem?_getD, List.getElem?_append_left hj]
-    simp [hj, h1, show j < us.length + 1 by omega, show us.length ≠ j by omega]
+    simp [hj, h1, show j < us.length + 1 by wr_omega, show us.length ≠ j by wr_omega]
   · by_cases hj' : j = us.length
     · subst hj'
       have h1 : (us ++ [u]).getD us.length 0 = u := by simp [List.getD_eq_getElem?_getD]
       simp [h1]
-    · simp [hj, show ¬ j < us.length + 1 by omega, show us.length ≠ j by omega]
+    · simp [hj, show ¬ j < us.length + 1 by wr_omega, show us.length ≠ j by wr_omega]
 
 /-- The vertices of the hyperedge `e`, in the order of its slot list. -/
 def slotVerts (S : HGState) (e : ℕ) : List ℕ := (S.eSlots e).map fun s => S.incV.getD s 0
@@ -170,9 +170,9 @@ theorem scVertKey_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[ep]'(by omega) = S.eIncHead.getD ep 0 :=
+  have heH_g : S.eIncHead[ep]'(by wr_omega) = S.eIncHead.getD ep 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  set P : ℕ → Bool := fun u => u == v with hP_def
+  wr_set P : ℕ → Bool := fun u => u == v with hP_def
   sep_apply (hgOps_assn_unfold L S)
   sep_apply (hg_list_thirteen L.descP L.hdrP L.vDegP L.vIncHeadP L.vMarkP L.eActiveP L.eSizeP
     L.eIncHeadP L.eMarkP L.incVP L.incEP L.viPrevP L.viNextP L.eiNextP)
@@ -198,22 +198,22 @@ theorem scVertKey_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       have hs_in0 : s ∈ S.eSlots ep := by rw [hinv.split]; simp
       have hs_b := hsll0.bounds s hs_in0
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have heiN_g : S.eiNext[s]'hlt_eiN = S.eiNext.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hinv.sll.tail
       have hsplit' : S.eSlots ep = (done ++ [s]) ++ rest := by rw [hinv.split]; simp
       have hdlen : done.length < (S.toHGraph.inc ep).card := by
         have := congrArg List.length hinv.split
-        simp at this; omega
+        simp at this; wr_omega
       have hkey_lt : posKey (done.map fun s => S.incV.getD s 0) P < 2 ^ (S.toHGraph.inc ep).card :=
         lt_of_lt_of_le (posKey_lt _ _)
-          (Nat.pow_le_pow_right (by omega) (by simp; omega))
+          (Nat.pow_le_pow_right (by wr_omega) (by simp; wr_omega))
       have hpow : 2 ^ done.length < 2 ^ (S.toHGraph.inc ep).card :=
-        Nat.pow_lt_pow_right (by omega) hdlen
+        Nat.pow_lt_pow_right (by wr_omega) hdlen
       have hw_j : done.length + 1 < 2 ^ w := by
-        have := Nat.lt_two_pow_self (n := (S.toHGraph.inc ep).card); omega
+        have := Nat.lt_two_pow_self (n := (S.toHGraph.inc ep).card); wr_omega
       have hcat := posKey_concat (done.map fun s => S.incV.getD s 0) P (S.incV.getD s 0)
       rw [List.length_map] at hcat
       sep_apply (hgOps_assn_unfold L S)
@@ -240,7 +240,7 @@ theorem scVertKey_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots ep := by simpa using hinv.split.symm
     subst hdone
@@ -249,7 +249,7 @@ theorem scVertKey_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     | (simp; done)
     | rw [hsll0.head_eq]
     | exact ⟨by simp, hsll0.head_eq ▸ hsll0⟩
-    | (rw [hcard0]; push_cast; omega)
+    | (rw [hcard0]; push_cast; wr_omega)
 
 /-! ## The word of one hyperedge -/
 
@@ -293,10 +293,10 @@ theorem scEdgeKey_meets {w : ℕ} {p : Program} {f vkP : ℕ}
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 :=
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 :=
     (List.getD_eq_getElem _ _ _).symm
-  set b := (S.toHGraph.inc ep).card with hb_def
-  set vsp := slotVerts S ep with hvsp
+  wr_set b := (S.toHGraph.inc ep).card with hb_def
+  wr_set vsp := slotVerts S ep with hvsp
   have hkw : ∀ Q : ℕ → Bool, posKey vsp Q < 2 ^ w := fun Q =>
     lt_of_lt_of_le (posKey_lt _ _) (by rw [hvsp, length_slotVerts hV he]; exact hbw.le)
   sep_apply (hgOps_assn_unfold L S)
@@ -325,8 +325,8 @@ theorem scEdgeKey_meets {w : ℕ} {p : Program} {f vkP : ℕ}
       have hs_in0 : s ∈ S.eSlots e := by rw [hinv.split]; simp
       have hs_b := hsll0.bounds s hs_in0
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have heiN_g : S.eiNext[s]'hlt_eiN = S.eiNext.getD s 0 := (List.getD_eq_getElem _ _ _).symm
       have htail : ValidSLL (S.eiNext.getD s 0) S.eiNext S.incNext rest := hinv.sll.tail
@@ -356,13 +356,13 @@ theorem scEdgeKey_meets {w : ℕ} {p : Program} {f vkP : ℕ}
         | (rw [htail.head_eq]; cases rest <;> rfl)
         | exact ⟨hsplit', htail.head_eq ▸ htail⟩
         | (subst_vars; rw [hstep])
-        | (rw [← hb_def]; push_cast; ring_nf; omega)
+        | (rw [← hb_def]; push_cast; ring_nf; wr_omega)
   · have hnil : rem = [] := by
       cases rem with
       | nil => rfl
       | cons s _ =>
         have h1 := (hinv.sll.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = S.eSlots e := by simpa using hinv.split.symm
     subst hdone
@@ -378,6 +378,6 @@ theorem scEdgeKey_meets {w : ℕ} {p : Program} {f vkP : ℕ}
     | rw [hsll0.head_eq]
     | exact ⟨by simp, hsll0.head_eq ▸ hsll0⟩
     | (simp only [List.map_nil, List.not_mem_nil, decide_false]; exact (posKey_false vsp).symm)
-    | (rw [hcard0]; push_cast; nlinarith)
+    | (rw [hcard0]; push_cast; wr_nlinarith)
 
 end MinorDecomp

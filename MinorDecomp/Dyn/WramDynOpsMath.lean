@@ -62,7 +62,7 @@ lemma dynHeight_lt_of_strict_ancestor {V : Type*} [Fintype V] [DecidableEq V]
   have hhp : T.height p = 1 + (T.children p).sup T.height :=
     T.height_eq_succ_sup_children ⟨b, hbp⟩
   have hpa : T.height p ≤ T.height a := T.height_le_of_ancestor hap
-  omega
+  wr_omega
 
 /-- For any edge `G.Adj u v`, `topEdgeNode u v` is whichever of `topNode u` and `topNode v` has
 strictly smaller height (breaking ties to `topNode u`). -/
@@ -72,8 +72,8 @@ lemma dynTopEdgeNode_eq_of_height {V : Type*} [Fintype V] [DecidableEq V]
     D.topEdgeNode hD hu hv =
       if D.tree.height (D.topNode hD hv) < D.tree.height (D.topNode hD hu)
       then D.topNode hD hv else D.topNode hD hu := by
-  set tu := D.topNode hD hu
-  set tv := D.topNode hD hv
+  wr_set tu := D.topNode hD hu
+  wr_set tv := D.topNode hD hv
   obtain ⟨s, hus, hvs⟩ := hD.2.2.1 u hu v hv hadj
   have htu_s := D.topNode_ancestor_of_mem_bag hD hu hus
   have htv_s := D.topNode_ancestor_of_mem_bag hD hv hvs
@@ -86,7 +86,7 @@ lemma dynTopEdgeNode_eq_of_height {V : Type*} [Fintype V] [DecidableEq V]
     · have hdep_lt : D.tree.depth tu < D.tree.depth tv := by
         have hle := D.tree.depth_le_of_ancestor huv
         by_contra hge
-        exact heq (D.tree.eq_of_ancestor_of_depth_eq huv (by dsimp only [tu, tv] at *; omega))
+        exact heq (D.tree.eq_of_ancestor_of_depth_eq huv (by dsimp only [tu, tv] at *; wr_omega))
       have hht_lt : D.tree.height tv < D.tree.height tu :=
         dynHeight_lt_of_strict_ancestor D.tree huv heq
       change (if D.tree.depth tu ≤ D.tree.depth tv then tv else tu) =
@@ -95,13 +95,13 @@ lemma dynTopEdgeNode_eq_of_height {V : Type*} [Fintype V] [DecidableEq V]
     · have hdep_lt : D.tree.depth tv < D.tree.depth tu := by
         have hle := D.tree.depth_le_of_ancestor hvu
         by_contra hge
-        exact heq (D.tree.eq_of_ancestor_of_depth_eq hvu (by dsimp only [tu, tv] at *; omega)).symm
+        exact heq (D.tree.eq_of_ancestor_of_depth_eq hvu (by dsimp only [tu, tv] at *; wr_omega)).symm
       have hht_lt : D.tree.height tu < D.tree.height tv :=
         dynHeight_lt_of_strict_ancestor D.tree hvu (Ne.symm heq)
       change (if D.tree.depth tu ≤ D.tree.depth tv then tv else tu) =
         if D.tree.height tv < D.tree.height tu then tv else tu
-      simp [show ¬ D.tree.depth tu ≤ D.tree.depth tv by omega,
-        show ¬ D.tree.height tv < D.tree.height tu by omega]
+      simp [show ¬ D.tree.depth tu ≤ D.tree.depth tv by wr_omega,
+        show ¬ D.tree.height tv < D.tree.height tu by wr_omega]
 
 /-- On a valid `DynTDCoreValid` state with `s(u, v) ∈ s.edges`, `dynClearEdgeHNode` selects
 `nid (D.toRootedTD.topEdgeNode hD hu hv)`. -/
@@ -115,8 +115,8 @@ lemma dynClearEdgeHNode_eq_topEdgeNode {numColors m M k : ℕ} {φ : MSO2Formula
      then a.top.getD v 0 else a.top.getD u 0) =
       nid (D.toRootedTD.topEdgeNode hD (Finset.mem_range.mpr hu) (Finset.mem_range.mpr hv_lt)) := by
   intro hD
-  set tu := D.toRootedTD.topNode hD (Finset.mem_range.mpr hu)
-  set tv := D.toRootedTD.topNode hD (Finset.mem_range.mpr hv_lt)
+  wr_set tu := D.toRootedTD.topNode hD (Finset.mem_range.mpr hu)
+  wr_set tv := D.toRootedTD.topNode hD (Finset.mem_range.mpr hv_lt)
   have hne : u ≠ v := by
     have := (s.edges_valid s(u, v) hedge).1
     rwa [Sym2.mk_isDiag_iff] at this
@@ -124,11 +124,11 @@ lemma dynClearEdgeHNode_eq_topEdgeNode {numColors m M k : ℕ} {φ : MSO2Formula
   have htop_len : a.top.length = s.n := hv.clRep.wellSized.2.2.2.2.2.2.2.2.2.2.1
   have htu_eq : a.top.getD u 0 = nid tu := by
     have h1 : a.top.getD u h.cap = nid tu := hv.clRep.top_eq u hu
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢
     exact h1
   have htv_eq : a.top.getD v 0 = nid tv := by
     have h1 : a.top.getD v h.cap = nid tv := hv.clRep.top_eq v hv_lt
-    rw [List.getD_eq_getElem _ _ (by omega)] at h1 ⊢
+    rw [List.getD_eq_getElem _ _ (by wr_omega)] at h1 ⊢
     exact h1
   have hht_tu : a.height.getD (nid tu) 0 = D.tree.height tu := hv.clRep.height_eq tu
   have hht_tv : a.height.getD (nid tv) 0 = D.tree.height tv := hv.clRep.height_eq tv
@@ -155,7 +155,7 @@ lemma dynNodePath_eq_cons {V : Type*} [Fintype V] [DecidableEq V]
     dynNodePath T x = x :: dynNodePath T p := by
   unfold dynNodePath
   have hd := T.depth_eq_succ_of_parent hp
-  rw [show T.depth x + 1 = (T.depth p + 1) + 1 by omega]
+  rw [show T.depth x + 1 = (T.depth p + 1) + 1 by wr_omega]
   simp only [dynNodePathAux, hp]
 
 lemma dynNodePath_root {V : Type*} [Fintype V] [DecidableEq V] (T : RootedTree V) :
@@ -172,13 +172,13 @@ lemma dynNodePath_length {V : Type*} [Fintype V] [DecidableEq V]
     have hx := (T.depth_eq_zero_iff).mp hd
     subst hx; rw [dynNodePath_root]; simp
   | succ d ih =>
-    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; omega
+    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; wr_omega
     obtain ⟨p, hp⟩ : ∃ p, T.parent x = some p := by
       cases h : T.parent x with
       | none => exact absurd ((T.parent_eq_none_iff).mp h) hnr
       | some p => exact ⟨p, rfl⟩
     have hdp := T.depth_eq_succ_of_parent hp
-    rw [dynNodePath_eq_cons T hp, List.length_cons, ih p (by omega)]
+    rw [dynNodePath_eq_cons T hp, List.length_cons, ih p (by wr_omega)]
 
 lemma dynNodePath_mem_iff {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (x w : V) :
@@ -190,13 +190,13 @@ lemma dynNodePath_mem_iff {V : Type*} [Fintype V] [DecidableEq V]
     rw [dynNodePath_root, List.mem_singleton]
     exact ⟨fun h => h ▸ T.ancestor_refl _, fun h => T.ancestor_antisymm h (T.root_ancestor w)⟩
   | succ d ih =>
-    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; omega
+    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; wr_omega
     obtain ⟨p, hp⟩ : ∃ p, T.parent x = some p := by
       cases h : T.parent x with
       | none => exact absurd ((T.parent_eq_none_iff).mp h) hnr
       | some p => exact ⟨p, rfl⟩
     have hdp := T.depth_eq_succ_of_parent hp
-    rw [dynNodePath_eq_cons T hp, List.mem_cons, ih p (by omega)]
+    rw [dynNodePath_eq_cons T hp, List.mem_cons, ih p (by wr_omega)]
     constructor
     · rintro (rfl | hwp)
       · exact T.ancestor_refl _
@@ -213,17 +213,17 @@ lemma dynNodePath_nodup {V : Type*} [Fintype V] [DecidableEq V]
     have hx := (T.depth_eq_zero_iff).mp hd
     subst hx; rw [dynNodePath_root]; exact List.nodup_singleton _
   | succ d ih =>
-    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; omega
+    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; wr_omega
     obtain ⟨p, hp⟩ : ∃ p, T.parent x = some p := by
       cases h : T.parent x with
       | none => exact absurd ((T.parent_eq_none_iff).mp h) hnr
       | some p => exact ⟨p, rfl⟩
     have hdp := T.depth_eq_succ_of_parent hp
     rw [dynNodePath_eq_cons T hp, List.nodup_cons]
-    refine ⟨fun hx_mem => ?_, ih p (by omega)⟩
+    refine ⟨fun hx_mem => ?_, ih p (by wr_omega)⟩
     have hxp : T.Ancestor x p := (dynNodePath_mem_iff T p x).mp hx_mem
     have := T.depth_le_of_ancestor hxp
-    omega
+    wr_omega
 
 lemma dynNodePath_depth_getElem {V : Type*} [Fintype V] [DecidableEq V]
     (T : RootedTree V) (x : V) :
@@ -235,10 +235,10 @@ lemma dynNodePath_depth_getElem {V : Type*} [Fintype V] [DecidableEq V]
     subst hx
     intro i hi
     simp only [dynNodePath_root] at hi ⊢
-    have hi0 : i = 0 := by simp at hi; omega
+    have hi0 : i = 0 := by simp at hi; wr_omega
     subst hi0; simp [T.depth_root]
   | succ d ih =>
-    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; omega
+    have hnr : x ≠ T.root := fun h => by rw [h, T.depth_root] at hd; wr_omega
     obtain ⟨p, hp⟩ : ∃ p, T.parent x = some p := by
       cases h : T.parent x with
       | none => exact absurd ((T.parent_eq_none_iff).mp h) hnr
@@ -250,11 +250,11 @@ lemma dynNodePath_depth_getElem {V : Type*} [Fintype V] [DecidableEq V]
     | zero =>
       simp only [hcons, List.getElem_cons_zero, Nat.sub_zero, hd]
     | succ j =>
-      have hj : j < (dynNodePath T p).length := by rw [hcons, List.length_cons] at hi; omega
+      have hj : j < (dynNodePath T p).length := by rw [hcons, List.length_cons] at hi; wr_omega
       have hget : (dynNodePath T x)[j + 1]'hi = (dynNodePath T p)[j]'hj := by
         simp [hcons]
-      rw [hget, ih p (by omega) j hj]
-      omega
+      rw [hget, ih p (by wr_omega) j hj]
+      wr_omega
 
 /-- Any child of `path[i]` that appears in `path` must appear strictly before `i`. -/
 lemma dynNodePath_child_not_after {V : Type*} [Fintype V] [DecidableEq V]
@@ -266,7 +266,7 @@ lemma dynNodePath_child_not_after {V : Type*} [Fintype V] [DecidableEq V]
   have hdj := dynNodePath_depth_getElem T x j hj
   have hstep := T.depth_eq_succ_of_parent hch
   have hlen := dynNodePath_length T x
-  omega
+  wr_omega
 
 /-- Every node's depth plus 1 is at most the height of the root. -/
 lemma dynDepth_succ_le_height_root {V : Type*} [Fintype V] [DecidableEq V]
@@ -301,15 +301,15 @@ lemma dynDepthRank_dec {numColors m M k : ℕ} {φ : MSO2Formula numColors}
   · rcases hex with ⟨v, rfl⟩
     have hpar := hv.clRep.parent_eq v
     cases hp : D.tree.parent v with
-    | none => rw [hp] at hpar; change a.par.getD (nid v) h.cap = h.cap at hpar; omega
+    | none => rw [hp] at hpar; change a.par.getD (nid v) h.cap = h.cap at hpar; wr_omega
     | some p =>
       rw [hp] at hpar
       change a.par.getD (nid v) h.cap = nid p at hpar
       rw [hpar, dynDepthRank_nid hv.clRep.nid_inj p, dynDepthRank_nid hv.clRep.nid_inj v]
       have hd := D.tree.depth_eq_succ_of_parent hp
-      omega
+      wr_omega
   · have hret := (hv.retired_zero x hx (fun v hve => hex ⟨v, hve⟩)).2
-    omega
+    wr_omega
 
 /-- Any node in an `m`-node tree has `depth x + 1 ≤ m` (its root path has distinct nodes). -/
 lemma dynDepth_succ_le_m {m : ℕ} (D : AnnotatedTD (Fin m)) (x : Fin m) :
@@ -320,7 +320,7 @@ lemma dynDepth_succ_le_m {m : ℕ} (D : AnnotatedTD (Fin m)) (x : Fin m) :
     rw [← List.toFinset_card_of_nodup hnd]
     exact Finset.card_le_univ _
   rw [Fintype.card_fin] at hcard
-  omega
+  wr_omega
 
 /-- Exact agreement between `tdPathModel` (for any fuel `≥ D.tree.depth x + 1`) and
 `(dynNodePath D.tree x).map nid`. -/
@@ -349,7 +349,7 @@ lemma dynPathModel_eq_map_nid_of_fuel {numColors m M k : ℕ} {φ : MSO2Formula 
     change a.par.getD (nid D.tree.root) h.cap = h.cap at hpar
     simp [tdPathModel, hnid_lt D.tree.root]
   | succ d ih =>
-    have hnr : x ≠ D.tree.root := fun h => by rw [h, D.tree.depth_root] at hd; omega
+    have hnr : x ≠ D.tree.root := fun h => by rw [h, D.tree.depth_root] at hd; wr_omega
     obtain ⟨p, hp⟩ : ∃ p, D.tree.parent x = some p := by
       cases h' : D.tree.parent x with
       | none => exact absurd ((D.tree.parent_eq_none_iff).mp h') hnr
@@ -362,7 +362,7 @@ lemma dynPathModel_eq_map_nid_of_fuel {numColors m M k : ℕ} {φ : MSO2Formula 
     conv_lhs => unfold tdPathModel
     simp only [hnid_lt x, ↓reduceIte, hpar]
     congr 1
-    exact ih p (by omega)
+    exact ih p (by wr_omega)
 
 end HeightAndPath
 
@@ -443,11 +443,11 @@ lemma dynColorMask_flipColor {numColors : ℕ} (s : ColoredGraph numColors)
       · have hne : (⟨i, hi⟩ : Fin numColors) ≠ col := fun h => hic (congrArg Fin.val h).symm
         simp [ColoredGraph.flipColor, hne, hic]
     · have hlt1 : ((s.flipColor hu col).colorMask v).1 < 2 ^ i :=
-        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by omega) (by omega))
+        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
       have hlt2 : (s.colorMask v).1 < 2 ^ i :=
-        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by omega) (by omega))
+        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
       rw [Nat.testBit_lt_two_pow hlt1, Nat.testBit_lt_two_pow hlt2]
-      simp [show col.1 ≠ i by omega]
+      simp [show col.1 ≠ i by wr_omega]
   · simp only [hvu, ↓reduceIte]
     by_cases hi : i < numColors
     · have h1 := testBit_packColorBits (fun c : Fin numColors => decide (v ∈ (s.flipColor hu col).color c)) ⟨i, hi⟩
@@ -458,9 +458,9 @@ lemma dynColorMask_flipColor {numColors : ℕ} (s : ColoredGraph numColors)
       simp only [ColoredGraph.flipColor]
       split_ifs with h1 <;> simp [h1, hvu]
     · have hlt1 : ((s.flipColor hu col).colorMask v).1 < 2 ^ i :=
-        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by omega) (by omega))
+        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
       have hlt2 : (s.colorMask v).1 < 2 ^ i :=
-        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by omega) (by omega))
+        lt_of_lt_of_le (packColorBits_lt _) (Nat.pow_le_pow_right (by wr_omega) (by wr_omega))
       rw [Nat.testBit_lt_two_pow hlt1, Nat.testBit_lt_two_pow hlt2]
 
 /-- Updating the vertex-colour slice of `witCtxList` at index `u` by XORing with `1 <<< col.1`
@@ -529,12 +529,12 @@ theorem dynRun_eq_off_path_delEdge {numColors m ell : ℕ} {Q : Type*}
     have hch_sz : ∀ c ∈ D.tree.children w, D.tree.size c < sz := fun c hc => by
       have h1 := D.tree.size_eq_one_add_sum_children w
       have h2 := Finset.single_le_sum (f := D.tree.size) (fun _ _ => Nat.zero_le _) hc
-      omega
+      wr_omega
     have hedges_w : D'.edges w = D.edges w := by simp [D', dynDelEdgeTD, hwx]
     have hcard_le : (D.tree.children w).card ≤ 2 := hbin w
     rcases Nat.lt_or_eq_of_le hcard_le with hlt | hcard2
     · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hlt) with hlt0 | hcard1
-      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by omega)
+      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by wr_omega)
         rw [hrun'.1 w hch0, hrun.1 w hch0]
         congr 1
         have hbg1 := leafBG_eq_inducedBG hBT' hch0
@@ -677,11 +677,11 @@ theorem dynRun_eq_off_path_flipColor {numColors m ell : ℕ}
     have hch_sz : ∀ c ∈ D.tree.children w, D.tree.size c < sz := fun c hc => by
       have h1 := D.tree.size_eq_one_add_sum_children w
       have h2 := Finset.single_le_sum (f := D.tree.size) (fun _ _ => Nat.zero_le _) hc
-      omega
+      wr_omega
     have hcard_le : (D.tree.children w).card ≤ 2 := hbin w
     rcases Nat.lt_or_eq_of_le hcard_le with hlt | hcard2
     · rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hlt) with hlt0 | hcard1
-      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by omega)
+      · have hch0 : D.tree.children w = ∅ := Finset.card_eq_zero.mp (by wr_omega)
         rw [hrun₁.1 w hch0, hrun₂.1 w hch0]
         apply dynWitnessInitOf_congr
         rw [← leafBG_eq_inducedBG hBT hch0]

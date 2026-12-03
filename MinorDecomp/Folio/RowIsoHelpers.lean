@@ -50,7 +50,7 @@ def flatAdjMatPrefix (G : Graph) (k : ℕ) : List ℕ :=
   flatAdjMat ⟨G.n, G.edges.take k⟩
 
 theorem flatAdjMat_getElem (G : Graph) {u v : ℕ} (hu : u < G.n) (hv : v < G.n) :
-    (flatAdjMat G)[u * G.n + v]'(by rw [flatAdjMat_length]; nlinarith) =
+    (flatAdjMat G)[u * G.n + v]'(by rw [flatAdjMat_length]; wr_nlinarith) =
       if folioAdjBool G u v then 1 else 0 := by
   have hget : ∀ (n : ℕ) (f : ℕ → ℕ → ℕ) (a b : ℕ) (ha : a < n) (hb : b < n),
       ((List.range n).flatMap fun r => (List.range n).map fun c => f r c)[a * n + b]'(by
@@ -58,16 +58,16 @@ theorem flatAdjMat_getElem (G : Graph) {u v : ℕ} (hu : u < G.n) (hv : v < G.n)
         have : ((List.range n).map fun r => ((List.range n).map fun c => f r c).length) =
             List.replicate n n := by
           apply List.ext_getElem (by simp); intro j hj _; simp
-        rw [this, List.sum_replicate, smul_eq_mul]; nlinarith) = f a b := by
+        rw [this, List.sum_replicate, smul_eq_mul]; wr_nlinarith) = f a b := by
     intro n f a b ha hb
     have hlen_u : ∀ k ≤ n, ((List.range k).flatMap fun r => (List.range n).map fun c => f r c).length = k * n := by
       intro k hk; induction k with
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append,
-          ih (by omega), List.length_map, List.length_range, Nat.add_mul, Nat.one_mul]
+          ih (by wr_omega), List.length_map, List.length_range, Nat.add_mul, Nat.one_mul]
     have hsplit : List.range n = List.range a ++ a :: ((List.range (n - (a + 1))).map (a + 1 + ·)) := by
-      nth_rw 1 [show n = a + (1 + (n - (a + 1))) by omega]
+      nth_rw 1 [show n = a + (1 + (n - (a + 1))) by wr_omega]
       rw [List.range_add, List.range_add, List.range_one]
       simp [List.map_map, Function.comp_def, Nat.add_assoc]
     have hflat_eq : (List.range n).flatMap (fun r => (List.range n).map fun c => f r c) =
@@ -76,9 +76,9 @@ theorem flatAdjMat_getElem (G : Graph) {u v : ℕ} (hu : u < G.n) (hv : v < G.n)
       congrArg (fun l => l.flatMap fun r => (List.range n).map fun c => f r c) hsplit
     simp only [hflat_eq, List.flatMap_append, List.flatMap_cons]
     have hpref : ((List.range a).flatMap fun r => (List.range n).map fun c => f r c).length = a * n :=
-      hlen_u a (by omega)
-    rw [List.getElem_append_right (by omega), List.getElem_append_left (by
-      rw [List.length_map, List.length_range]; omega)]
+      hlen_u a (by wr_omega)
+    rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by
+      rw [List.length_map, List.length_range]; wr_omega)]
     rw [List.getElem_map, List.getElem_range]
     simp [hpref]
   exact hget G.n (fun r c => if folioAdjBool G r c then 1 else 0) u v hu hv
@@ -91,7 +91,7 @@ theorem flatAdjMatPrefix_zero (G : Graph) :
     rw [List.getElem_replicate]
     have hidx : idx < G.n * G.n := by rwa [List.length_replicate] at h2
     have hn : 0 < G.n := by
-      by_contra h; have h0 : G.n = 0 := by omega
+      by_contra h; have h0 : G.n = 0 := by wr_omega
       rw [h0] at hidx; simp at hidx
     have hdiv : idx / G.n < G.n := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
     have hmod : idx % G.n < G.n := Nat.mod_lt idx hn
@@ -115,7 +115,7 @@ theorem flatAdjMatPrefix_succ (G : Graph) {k : ℕ} (hk : k < G.m)
   · split_ifs <;> simp [flatAdjMatPrefix, flatAdjMat_length]
   · intro idx h1 h2
     have hidx : idx < G.n * G.n := by simpa [flatAdjMatPrefix, flatAdjMat_length] using h1
-    have hn : 0 < G.n := by omega
+    have hn : 0 < G.n := by wr_omega
     have hdiv : idx / G.n < G.n := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm])
     have hmod : idx % G.n < G.n := Nat.mod_lt idx hn
     have hidx_eq : (idx / G.n) * G.n + idx % G.n = idx := by
@@ -146,7 +146,7 @@ theorem flatAdjMatPrefix_succ (G : Graph) {k : ℕ} (hk : k < G.m)
     · simp only [huv, ↓reduceIte]
       rw [hprev]
       have hno : ¬ (idx / G.n ≠ idx % G.n ∧ ((v = idx / G.n ∧ v = idx % G.n) ∨ (v = idx % G.n ∧ v = idx / G.n))) := by
-        rintro ⟨hne, (⟨h1', h2'⟩ | ⟨h1', h2'⟩)⟩ <;> exact hne (by omega)
+        rintro ⟨hne, (⟨h1', h2'⟩ | ⟨h1', h2'⟩)⟩ <;> exact hne (by wr_omega)
       cases h : folioAdjBool ⟨G.n, G.edges.take k⟩ (idx / G.n) (idx % G.n)
       · have hbf : (decide (idx / G.n ≠ idx % G.n) &&
             decide ((v = idx / G.n ∧ v = idx % G.n) ∨ (v = idx % G.n ∧ v = idx / G.n))) = false := by
@@ -159,24 +159,24 @@ theorem flatAdjMatPrefix_succ (G : Graph) {k : ℕ} (hk : k < G.m)
     · simp only [huv, ↓reduceIte]
       by_cases hvu : idx = v * G.n + u
       · subst hvu
-        rw [List.getElem_set_self (by simp [flatAdjMatPrefix, flatAdjMat_length]; nlinarith)]
+        rw [List.getElem_set_self (by simp [flatAdjMatPrefix, flatAdjMat_length]; wr_nlinarith)]
         have hdiv_eq : (v * G.n + u) / G.n = v := by
-          rw [Nat.mul_comm, Nat.mul_add_div hn, Nat.div_eq_of_lt hu]; omega
+          rw [Nat.mul_comm, Nat.mul_add_div hn, Nat.div_eq_of_lt hu]; wr_omega
         have hmod_eq : (v * G.n + u) % G.n = u := by
           rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hu]
         rw [hdiv_eq, hmod_eq]
         simp [Ne.symm huv]
-      · rw [List.getElem_set_ne (by omega)]
+      · rw [List.getElem_set_ne (by wr_omega)]
         by_cases huv_i : idx = u * G.n + v
         · subst huv_i
-          rw [List.getElem_set_self (by simp [flatAdjMatPrefix, flatAdjMat_length]; nlinarith)]
+          rw [List.getElem_set_self (by simp [flatAdjMatPrefix, flatAdjMat_length]; wr_nlinarith)]
           have hdiv_eq : (u * G.n + v) / G.n = u := by
-            rw [Nat.mul_comm, Nat.mul_add_div hn, Nat.div_eq_of_lt hv]; omega
+            rw [Nat.mul_comm, Nat.mul_add_div hn, Nat.div_eq_of_lt hv]; wr_omega
           have hmod_eq : (u * G.n + v) % G.n = v := by
             rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hv]
           rw [hdiv_eq, hmod_eq]
           simp [huv]
-        · rw [List.getElem_set_ne (by omega), hprev]
+        · rw [List.getElem_set_ne (by wr_omega), hprev]
           have hno : ¬ ((u = idx / G.n ∧ v = idx % G.n) ∨ (u = idx % G.n ∧ v = idx / G.n)) := by
             rintro (⟨h1', h2'⟩ | ⟨h1', h2'⟩)
             · exact huv_i (by rw [h1', h2', hidx_eq])
@@ -204,7 +204,7 @@ theorem labelOfName_getElem_eq_iff {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a
   | none =>
     dsimp only
     constructor
-    · intro h; omega
+    · intro h; wr_omega
     · intro hmem
       exact absurd (List.contains_iff_mem.mpr hmem)
         (List.find?_eq_none.mp hf u (List.mem_range.mpr hu))
@@ -243,7 +243,7 @@ theorem isRowIsoPerm_iff_mat_lbl {a : ℕ} {R₁ R₂ : ConcreteRow}
   have hget_mat : ∀ (G : Graph) {u v : ℕ}, u < G.n → v < G.n →
       (flatAdjMat G).getD (u * G.n + v) 0 = if folioAdjBool G u v then 1 else 0 := by
     intro G u v hu hv
-    rw [List.getD_eq_getElem _ _ (by rw [flatAdjMat_length]; nlinarith)]
+    rw [List.getD_eq_getElem _ _ (by rw [flatAdjMat_length]; wr_nlinarith)]
     exact flatAdjMat_getElem G hu hv
   have hperm_lt : isPermOf R₁.graph.n perm = true → ∀ u < R₁.graph.n, perm.getD u R₁.graph.n < R₁.graph.n :=
     fun hp => (isPermOf_eq_true_iff.mp hp).2.1
@@ -259,8 +259,8 @@ theorem isRowIsoPerm_iff_mat_lbl {a : ℕ} {R₁ R₂ : ConcreteRow}
       have hadj := (hboth u hu).2 v hv
       rw [hget_mat R₁.graph hu hv, show R₁.graph.n = R₂.graph.n from hn,
         hget_mat R₂.graph (hn ▸ hpu) (hn ▸ hpv), ← hn, hadj]
-    · set u := (labelOfName a R₁)[i]'(by simp [labelOfName, hi])
-      set v := (labelOfName a R₂)[i]'(by simp [labelOfName, hi])
+    · wr_set u := (labelOfName a R₁)[i]'(by simp [labelOfName, hi])
+      wr_set v := (labelOfName a R₂)[i]'(by simp [labelOfName, hi])
       have hu_le : u ≤ R₁.graph.n := labelOfName_getElem_le hi
       have hv_le : v ≤ R₁.graph.n := hn ▸ labelOfName_getElem_le hi
       by_cases hult : u < R₁.graph.n
@@ -271,11 +271,11 @@ theorem isRowIsoPerm_iff_mat_lbl {a : ℕ} {R₁ R₂ : ConcreteRow}
           have := (hboth u hult).1 i hi
           rw [← List.contains_iff_mem, ← this, List.contains_iff_mem]; exact h1
         exact (labelOfName_getElem_eq_iff hR₂ hi (hn ▸ hpu)).mpr h2
-      · right; refine ⟨by omega, ?_⟩
+      · right; refine ⟨by wr_omega, ?_⟩
         by_contra hvne
-        have hvlt : v < R₂.graph.n := by omega
+        have hvlt : v < R₂.graph.n := by wr_omega
         have h2 : i ∈ R₂.labels.getD v [] := (labelOfName_getElem_eq_iff hR₂ hi hvlt).mp rfl
-        have hsurj := (permToEquiv hp).surjective ⟨v, by omega⟩
+        have hsurj := (permToEquiv hp).surjective ⟨v, by wr_omega⟩
         obtain ⟨⟨u₀, hu₀⟩, hpu₀⟩ := hsurj
         have hpu₀_val : perm.getD u₀ R₁.graph.n = v := congrArg Fin.val hpu₀
         have h1 : i ∈ R₁.labels.getD u₀ [] := by
@@ -283,7 +283,7 @@ theorem isRowIsoPerm_iff_mat_lbl {a : ℕ} {R₁ R₂ : ConcreteRow}
           rw [hpu₀_val] at this
           rw [← List.contains_iff_mem, this, List.contains_iff_mem]; exact h2
         have hu_eq := (labelOfName_getElem_eq_iff hR₁ hi hu₀).mpr h1
-        omega
+        wr_omega
   · rintro ⟨hp, hadj, hlab⟩
     refine ⟨hp, fun u hu => ⟨fun i hi => ?_, fun v hv => ?_⟩⟩
     · have hpu := hperm_lt hp u hu
@@ -297,8 +297,8 @@ theorem isRowIsoPerm_iff_mat_lbl {a : ℕ} {R₁ R₂ : ConcreteRow}
         · intro h; rw [hveq, h]
         · intro h; exact hp_inj _ hult u hu (hveq.symm.trans h)
       · constructor
-        · intro h; omega
-        · intro h; omega
+        · intro h; wr_omega
+        · intro h; wr_omega
     · have hpu := hperm_lt hp u hu
       have hpv := hperm_lt hp v hv
       have hm := hadj u hu v hv
@@ -356,7 +356,7 @@ theorem fillAdjMat_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
   refine se_unpack_block (pre := [Assn.list gPtr G.encode]) (post := []) fun mat0 hmat0 => ?_
   have hgn_enc : G.encode = G.n :: G.m :: G.edges.flatMap (fun e => [e.1, e.2]) := rfl
   have hlen_enc : G.encode.length = 2 + 2 * G.m := by
-    rw [hgn_enc]; simp [Graph.m]; omega
+    rw [hgn_enc]; simp [Graph.m]; wr_omega
   sep_step -- n := mem[gPtr]
   sep_step -- m := mem[gPtr + 1]
   have hn_eq : n = G.n := hn
@@ -377,54 +377,54 @@ theorem fillAdjMat_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     (fun st => G.m - st.1)
     from (0, 0, 0, 0)
     with ⟨j, ePos_, u_, v_⟩
-  · have hj_lt : j < G.m := by omega
+  · have hj_lt : j < G.m := by wr_omega
     have hedge_lt := hG (G.edges[j]'hj_lt) (List.getElem_mem hj_lt)
-    have hget_u : G.encode[2 + j + j]'(by omega) = (G.edges[j]'hj_lt).1 := by
-      have hidx : 2 + j + j = (2 * j + 1) + 1 := by omega
+    have hget_u : G.encode[2 + j + j]'(by wr_omega) = (G.edges[j]'hj_lt).1 := by
+      have hidx : 2 + j + j = (2 * j + 1) + 1 := by wr_omega
       change (G.n :: G.m :: G.edges.flatMap (fun e => [e.1, e.2]))[2 + j + j]'_ = _
       simp only [hidx, List.getElem_cons_succ]
       have hflat : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
-          (es.flatMap fun e => [e.1, e.2])[2 * k]'(by simp; omega) = (es[k]'hk).1 := by
+          (es.flatMap fun e => [e.1, e.2])[2 * k]'(by simp; wr_omega) = (es[k]'hk).1 := by
         intro es; induction es with
         | nil => intro _ hk; simp at hk
         | cons e t ih =>
           intro k hk; cases k with
           | zero => simp
-          | succ k => simp only [List.flatMap_cons, List.cons_append, show 2 * (k + 1) = (2 * k + 1) + 1 by omega,
+          | succ k => simp only [List.flatMap_cons, List.cons_append, show 2 * (k + 1) = (2 * k + 1) + 1 by wr_omega,
               List.getElem_cons_succ]; exact ih k (by simpa using hk)
       exact hflat G.edges j hj_lt
-    have hget_v : G.encode[2 + j + j + 1]'(by omega) = (G.edges[j]'hj_lt).2 := by
-      have hidx : 2 + j + j + 1 = ((2 * j + 1) + 1) + 1 := by omega
+    have hget_v : G.encode[2 + j + j + 1]'(by wr_omega) = (G.edges[j]'hj_lt).2 := by
+      have hidx : 2 + j + j + 1 = ((2 * j + 1) + 1) + 1 := by wr_omega
       change (G.n :: G.m :: G.edges.flatMap (fun e => [e.1, e.2]))[2 + j + j + 1]'_ = _
       simp only [hidx, List.getElem_cons_succ]
       have hflat : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
-          (es.flatMap fun e => [e.1, e.2])[2 * k + 1]'(by simp; omega) = (es[k]'hk).2 := by
+          (es.flatMap fun e => [e.1, e.2])[2 * k + 1]'(by simp; wr_omega) = (es[k]'hk).2 := by
         intro es; induction es with
         | nil => intro _ hk; simp at hk
         | cons e t ih =>
           intro k hk; cases k with
           | zero => simp
-          | succ k => simp only [List.flatMap_cons, List.cons_append, show 2 * (k + 1) = (2 * k + 1) + 1 by omega,
+          | succ k => simp only [List.flatMap_cons, List.cons_append, show 2 * (k + 1) = (2 * k + 1) + 1 by wr_omega,
               List.getElem_cons_succ]; exact ih k (by simpa using hk)
       exact hflat G.edges j hj_lt
-    have huv_lt1 : (G.edges[j]'hj_lt).1 * G.n + (G.edges[j]'hj_lt).2 < G.n * G.n := by nlinarith
-    have huv_lt2 : (G.edges[j]'hj_lt).2 * G.n + (G.edges[j]'hj_lt).1 < G.n * G.n := by nlinarith
+    have huv_lt1 : (G.edges[j]'hj_lt).1 * G.n + (G.edges[j]'hj_lt).2 < G.n * G.n := by wr_nlinarith
+    have huv_lt2 : (G.edges[j]'hj_lt).2 * G.n + (G.edges[j]'hj_lt).1 < G.n * G.n := by wr_nlinarith
     have hmat_len : (flatAdjMatPrefix G j).length = G.n * G.n := flatAdjMat_length _
     sep_step -- ePos
     sep_step -- u
     sep_step -- v
     have hu_eq : u = (G.edges[j]'hj_lt).1 := by
-      rw [hu]; simp only [show ePos - gPtr = 2 + j + j by omega]; exact hget_u
+      rw [hu]; simp only [show ePos - gPtr = 2 + j + j by wr_omega]; exact hget_u
     have hv_eq : v = (G.edges[j]'hj_lt).2 := by
-      rw [hv]; simp only [show ePos + 1 - gPtr = 2 + j + j + 1 by omega]; exact hget_v
+      rw [hv]; simp only [show ePos + 1 - gPtr = 2 + j + j + 1 by wr_omega]; exact hget_v
     sep_step -- if u == v
-    · have heq : (G.edges[j]'hj_lt).1 = (G.edges[j]'hj_lt).2 := by omega
+    · have heq : (G.edges[j]'hj_lt).1 = (G.edges[j]'hj_lt).2 := by wr_omega
       have hsucc := flatAdjMatPrefix_succ G hj_lt hedge_lt.1 hedge_lt.2
       simp only [heq, ↓reduceIte] at hsucc
       sep_step -- skip
       sep_apply (congrArg (Assn.list matPtr) hsucc.symm)
       sep_step -- j := j + 1
-    · have hne : (G.edges[j]'hj_lt).1 ≠ (G.edges[j]'hj_lt).2 := by omega
+    · have hne : (G.edges[j]'hj_lt).1 ≠ (G.edges[j]'hj_lt).2 := by wr_omega
       have hsucc := flatAdjMatPrefix_succ G hj_lt hedge_lt.1 hedge_lt.2
       simp only [hne, ↓reduceIte] at hsucc
       have huv_lt1' : u * G.n + v < G.n * G.n := by rw [hu_eq, hv_eq]; exact huv_lt1
@@ -432,8 +432,8 @@ theorem fillAdjMat_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
       have huv_len1 : u * G.n + v < (flatAdjMatPrefix G j).length := by rw [hmat_len]; exact huv_lt1'
       have huv_len2 : v * G.n + u < ((flatAdjMatPrefix G j).set (u * G.n + v) 1).length := by
         rw [List.length_set, hmat_len]; exact huv_lt2'
-      have huv_w1 : matPtr + u * G.n + v < 2 ^ w := by omega
-      have huv_w2 : matPtr + v * G.n + u < 2 ^ w := by omega
+      have huv_w1 : matPtr + u * G.n + v < 2 ^ w := by wr_omega
+      have huv_w2 : matPtr + v * G.n + u < 2 ^ w := by wr_omega
       have hmat_len1 : (flatAdjMatPrefix G (j + 1)).length = G.n * G.n := flatAdjMat_length _
       sep_step -- mem[matPtr + u*n + v] := 1
       sep_step -- mem[matPtr + v*n + u] := 1
@@ -441,11 +441,11 @@ theorem fillAdjMat_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
       sep_apply (show Assn.list matPtr (((flatAdjMatPrefix G j).set (u * G.n + v) 1).set (v * G.n + u) 1) =
           Assn.list matPtr (flatAdjMatPrefix G (j + 1)) by rw [hsucc, hu_eq, hv_eq])
       sep_step -- j := j + 1
-  · have hjeq : j = G.m := by omega
+  · have hjeq : j = G.m := by wr_omega
     subst hjeq
     sep_apply (congrArg (Assn.list matPtr) (flatAdjMatPrefix_full G))
     sep_step -- return 0
-  · unfold fillAdjMatCost; push_cast; omega
+  · unfold fillAdjMatCost; push_cast; wr_omega
 
 /-! ## Section 3: `fillLabelOfNameProg` — filling `labelOfName a R` and returning end of `encLists R.labels` -/
 
@@ -490,14 +490,14 @@ theorem labelOfNamePrefix_step_j {a : ℕ} {R : ConcreteRow} (hR : R.IsValid a)
       have hw_lt : w < u := List.mem_range.mp hw
       intro hc
       have hmw : nm ∈ R.labels.getD w [] := List.contains_iff_mem.mp hc
-      exact Finset.disjoint_left.mp (hR.2.2.2 w (by omega) u hu (by omega))
+      exact Finset.disjoint_left.mp (hR.2.2.2 w (by wr_omega) u hu (by wr_omega))
         (List.mem_toFinset.mpr hmw) (List.mem_toFinset.mpr hnm_mem)
     rw [hnone]
     have hmem_take : ((R.labels.getD u []).take (j + 1)).contains nm = true := by
       rw [List.contains_iff_mem, List.take_succ_eq_append_getElem hj]
       exact List.mem_append_right _ (List.mem_singleton_self _)
     simp only [hu, true_and, hmem_take, ↓reduceIte]
-  · rw [List.getElem_set_ne (by omega)]
+  · rw [List.getElem_set_ne (by wr_omega)]
     simp only [labelOfNamePrefix, List.getElem_map, List.getElem_range]
     cases (List.range u).find? (fun w => (R.labels.getD w []).contains i) with
     | some w => rfl
@@ -532,19 +532,19 @@ theorem encListsPrefixLen_zero (ls : List (List ℕ)) : encListsPrefixLen ls 0 =
 
 theorem encListsPrefixLen_full (ls : List (List ℕ)) :
     encListsPrefixLen ls ls.length = (encLists ls).length := by
-  simp [encListsPrefixLen, encLists]; omega
+  simp [encListsPrefixLen, encLists]; wr_omega
 
 theorem encListsPrefixLen_succ (ls : List (List ℕ)) {u : ℕ} (hu : u < ls.length) :
     encListsPrefixLen ls (u + 1) = encListsPrefixLen ls u + 1 + (ls.getD u []).length := by
   unfold encListsPrefixLen
   rw [List.take_succ_eq_append_getElem hu, List.flatMap_append, List.flatMap_singleton,
     List.length_append, List.getD_eq_getElem _ _ hu, encList, List.length_cons]
-  omega
+  wr_omega
 
 theorem encLists_getElem_len (ls : List (List ℕ)) {u : ℕ} (hu : u < ls.length) :
     (encLists ls)[encListsPrefixLen ls u]'(by
       have h1 : encListsPrefixLen ls u + 1 ≤ encListsPrefixLen ls (u + 1) := by
-        rw [encListsPrefixLen_succ ls hu]; omega
+        rw [encListsPrefixLen_succ ls hu]; wr_omega
       have h2 : encListsPrefixLen ls (u + 1) ≤ (encLists ls).length := by
         rw [← encListsPrefixLen_full ls]
         unfold encListsPrefixLen
@@ -552,8 +552,8 @@ theorem encLists_getElem_len (ls : List (List ℕ)) {u : ℕ} (hu : u < ls.lengt
           conv_lhs => rw [← List.take_append_drop (u + 1) ls]
           exact List.flatMap_append
         rw [List.take_length, htake, List.length_append]
-        omega
-      omega) = (ls.getD u []).length := by
+        wr_omega
+      wr_omega) = (ls.getD u []).length := by
   have hsplit : ls = ls.take u ++ (ls[u]'hu) :: ls.drop (u + 1) := by
     conv_lhs => rw [← List.take_append_drop u ls]
     congr 1
@@ -566,7 +566,7 @@ theorem encLists_getElem_len (ls : List (List ℕ)) {u : ℕ} (hu : u < ls.lengt
       (encList (ls[u]'hu) ++ (ls.drop (u + 1)).flatMap encList)) := by
     unfold encLists; rw [hfm]
   have hpos : encListsPrefixLen ls u = ((ls.take u).flatMap encList).length + 1 := by
-    unfold encListsPrefixLen; omega
+    unfold encListsPrefixLen; wr_omega
   simp only [hEq, hpos, List.getElem_cons_succ, List.getElem_append_right le_rfl, Nat.sub_self,
     encList, List.cons_append, List.getElem_cons_zero, List.getD_eq_getElem _ _ hu]
 
@@ -574,7 +574,7 @@ theorem encLists_getElem_entry (ls : List (List ℕ)) {u j : ℕ} (hu : u < ls.l
     (hj : j < (ls.getD u []).length) :
     (encLists ls)[encListsPrefixLen ls u + 1 + j]'(by
       have h1 : encListsPrefixLen ls u + 1 + j < encListsPrefixLen ls (u + 1) := by
-        rw [encListsPrefixLen_succ ls hu]; omega
+        rw [encListsPrefixLen_succ ls hu]; wr_omega
       have h2 : encListsPrefixLen ls (u + 1) ≤ (encLists ls).length := by
         rw [← encListsPrefixLen_full ls]
         unfold encListsPrefixLen
@@ -582,8 +582,8 @@ theorem encLists_getElem_entry (ls : List (List ℕ)) {u j : ℕ} (hu : u < ls.l
           conv_lhs => rw [← List.take_append_drop (u + 1) ls]
           exact List.flatMap_append
         rw [List.take_length, htake, List.length_append]
-        omega
-      omega) = (ls.getD u [])[j]'hj := by
+        wr_omega
+      wr_omega) = (ls.getD u [])[j]'hj := by
   have hsplit : ls = ls.take u ++ (ls[u]'hu) :: ls.drop (u + 1) := by
     conv_lhs => rw [← List.take_append_drop u ls]
     congr 1
@@ -596,7 +596,7 @@ theorem encLists_getElem_entry (ls : List (List ℕ)) {u j : ℕ} (hu : u < ls.l
       (encList (ls[u]'hu) ++ (ls.drop (u + 1)).flatMap encList)) := by
     unfold encLists; rw [hfm]
   have hpos : encListsPrefixLen ls u + 1 + j = (((ls.take u).flatMap encList).length + (j + 1)) + 1 := by
-    unfold encListsPrefixLen; omega
+    unfold encListsPrefixLen; wr_omega
   have hj_lt : j < (ls[u]'hu).length := by rwa [List.getD_eq_getElem _ _ hu] at hj
   simp only [hEq, hpos, List.getElem_cons_succ, List.getElem_append_right (Nat.le_add_right _ _),
     Nat.add_sub_cancel_left, encList, List.cons_append, List.getElem_append_left hj_lt,
@@ -648,9 +648,11 @@ theorem fillLabelOfName_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
   sep_enter ⟨a, R⟩ with hR hlblW houtW hrNW haW
   refine se_unpack_block (pre := [Assn.list lblPtr (encLists R.labels)]) (post := []) fun out0 hout0 => ?_
   have hlen_lbl : R.labels.length = R.graph.n := hR.2.1
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have henc_len_pos : 1 ≤ (encLists R.labels).length := by simp [encLists]
   sep_step -- rN := mem[lblPtr]
+  -- first word of `encLists R.labels` is `R.labels.length`
+  have hrN_eq : rN = R.labels.length := by rw [‹rN = _›]; rfl
   sep_step from (out0, R.labels.length) -- x := fillP(outPtr, a, rN)
   sep_apply (show Assn.list outPtr (List.replicate out0.length R.labels.length) =
       Assn.list outPtr (labelOfNamePrefix a R 0 0) by rw [hout0, hlen_lbl, labelOfNamePrefix_zero])
@@ -666,8 +668,8 @@ theorem fillLabelOfName_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
     (fun st => R.graph.n - st.1)
     from (0, 0, 0, 0)
     with ⟨u, len_, j_, nm_⟩
-  · have hu_lt : u < R.graph.n := by omega
-    have hu_ll : u < R.labels.length := by omega
+  · have hu_lt : u < R.graph.n := by wr_omega
+    have hu_ll : u < R.labels.length := by wr_omega
     have hpref_next : encListsPrefixLen R.labels (u + 1) ≤ (encLists R.labels).length := by
       rw [← encListsPrefixLen_full R.labels]
       unfold encListsPrefixLen
@@ -676,7 +678,7 @@ theorem fillLabelOfName_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
         conv_lhs => rw [← List.take_append_drop (u + 1) R.labels]
         exact List.flatMap_append
       rw [List.take_length, htake, List.length_append]
-      omega
+      wr_omega
     have hsucc_len := encListsPrefixLen_succ R.labels hu_ll
     have hget_len := encLists_getElem_len R.labels hu_ll
     sep_step -- len := mem[pos]
@@ -695,14 +697,14 @@ theorem fillLabelOfName_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
       (fun st2 => (R.labels.getD u []).length - st2.1)
       from (0, nm_)
       with ⟨j, nm2⟩
-    · have hj_lt : j < (R.labels.getD u []).length := by omega
+    · have hj_lt : j < (R.labels.getD u []).length := by wr_omega
       have hget_nm := encLists_getElem_entry R.labels hu_ll hj_lt
       have hnm_lt : (R.labels.getD u [])[j]'hj_lt < a :=
         (hR.2.2.1 u hu_lt).2 _ (List.getElem_mem hj_lt)
       have hout_len : (labelOfNamePrefix a R u j).length = a := by simp [labelOfNamePrefix]
       sep_step -- nm := mem[pos]
       have hnm_eq : nm = (R.labels.getD u [])[j]'hj_lt := by
-        rw [hnm]; simp only [show encListsPrefixLen R.labels u + j + 1 = encListsPrefixLen R.labels u + 1 + j by omega]
+        rw [hnm]; simp only [show encListsPrefixLen R.labels u + j + 1 = encListsPrefixLen R.labels u + 1 + j by wr_omega]
         exact hget_nm
       have hnm_len : nm < (labelOfNamePrefix a R u j).length := by rw [hout_len, hnm_eq]; exact hnm_lt
       sep_step -- mem[outPtr + nm] := u
@@ -711,17 +713,17 @@ theorem fillLabelOfName_meets {w : ℕ} {prog : Program} {f fillP : ℕ}
         rw [labelOfNamePrefix_step_j hR hu_lt hj_lt, hnm_eq])
       sep_step -- pos := pos + 1
       sep_step -- j := j + 1
-    · have hjeq : j = (R.labels.getD u []).length := by omega
+    · have hjeq : j = (R.labels.getD u []).length := by wr_omega
       subst hjeq
       sep_apply (congrArg (Assn.list outPtr) (labelOfNamePrefix_next_u hR hu_lt))
       sep_step -- u := u + 1
-  · have hueq : u = R.graph.n := by omega
+  · have hueq : u = R.graph.n := by wr_omega
     subst hueq
     have hfull : encListsPrefixLen R.labels R.graph.n = (encLists R.labels).length := by
       rw [← hlen_lbl, encListsPrefixLen_full]
     sep_apply (congrArg (Assn.list outPtr) (labelOfNamePrefix_full a R))
     sep_step -- return pos
-  · unfold fillLabelOfNameCost; rw [encListsPrefixLen_zero]; push_cast; omega
+  · unfold fillLabelOfNameCost; rw [encListsPrefixLen_zero]; push_cast; wr_omega
 
 
 end MinorDecomp

@@ -25,7 +25,7 @@ private lemma first_sublist_glueTwo {P Q : Path}
     (hP : 2 ≤ P.verts.length) (hQ : 2 ≤ Q.verts.length) (hPQ : P.last = Q.first) :
     P.verts.Sublist (gluePathsToCycle [P, Q]).verts := by
   have hPv : P.verts = P.verts.dropLast ++ [P.last] := by
-    have hne : P.verts ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hne : P.verts ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     have hlast : P.last = P.verts.getLast hne := by
       rw [Path.last, List.getLastD_eq_getLast?, List.getLast?_eq_some_getLast hne]; rfl
     rw [hlast]
@@ -102,9 +102,9 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     ∃ cyc : PlanarMixedCyclesOut T hR arcChoice hn hs hN hg_room rc radX radY bx by_ hbx hby
       railSub E_rect inX' inY' radG1 radG2,
       ∀ i : Fin (3 * n + 2),
-        let kR : Fin (8 * n) := ⟨8 * n - 3 - i.1, by omega⟩
-        let kL : Fin (8 * n) := ⟨2 + i.1, by omega⟩
-        let Ci := C ⟨g.1 + 1 + i.1, by have := i.2; omega⟩
+        let kR : Fin (8 * n) := ⟨8 * n - 3 - i.1, by wr_omega⟩
+        let kL : Fin (8 * n) := ⟨2 + i.1, by wr_omega⟩
+        let Ci := C ⟨g.1 + 1 + i.1, by have := i.2; wr_omega⟩
         let ciMask := markListMask S.graph.n Ci.verts
         let axR := lastIdxInMask ciMask (radX kR).verts
         let ayR := lastIdxInMask ciMask (radY kR).verts
@@ -128,45 +128,45 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
   let fullRail (k : Fin (8 * n)) : Path :=
     (((radX k).subpath 0 (bx k)).append (rc.emb.pushPath (railSub k))).append ((radY k).subpath 0 (by_ k)).reverse
   let K := 8 * n + g1 + 8 * n + g2
-  have hK_pos : 0 < K := by omega
-  let idxX (k : Fin (8 * n)) : Fin K := ⟨k.1, by omega⟩
-  let idxG1 (j : Fin g1) : Fin K := ⟨8 * n + j.1, by omega⟩
-  let idxY (k : Fin (8 * n)) : Fin K := ⟨8 * n + g1 + (8 * n - 1 - k.1), by omega⟩
-  let idxG2 (j : Fin g2) : Fin K := ⟨8 * n + g1 + 8 * n + j.1, by omega⟩
+  have hK_pos : 0 < K := by wr_omega
+  let idxX (k : Fin (8 * n)) : Fin K := ⟨k.1, by wr_omega⟩
+  let idxG1 (j : Fin g1) : Fin K := ⟨8 * n + j.1, by wr_omega⟩
+  let idxY (k : Fin (8 * n)) : Fin K := ⟨8 * n + g1 + (8 * n - 1 - k.1), by wr_omega⟩
+  let idxG2 (j : Fin g2) : Fin K := ⟨8 * n + g1 + 8 * n + j.1, by wr_omega⟩
   let allList : List Path := List.ofFn radX ++ List.ofFn radG1 ++ (List.ofFn radY).reverse ++ List.ofFn radG2
-  have hall_len : allList.length = K := by simp [allList, K]; omega
+  have hall_len : allList.length = K := by simp [allList, K]; wr_omega
   let R_all : Fin K → Path := fun t => allList[t.1]'(hall_len.symm ▸ t.2)
   have hR_X : ∀ k : Fin (8 * n), R_all (idxX k) = radX k := fun k => by
     simp only [R_all, allList, idxX]
-    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega),
-        List.getElem_append_left (by simp only [List.length_append, List.length_ofFn]; omega),
+    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega),
+        List.getElem_append_left (by simp only [List.length_append, List.length_ofFn]; wr_omega),
         List.getElem_append_left (by simp only [List.length_ofFn]; exact k.2), List.getElem_ofFn]
   have hR_G1 : ∀ j : Fin g1, R_all (idxG1 j) = radG1 j := fun j => by
     simp only [R_all, allList, idxG1]
-    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega),
-        List.getElem_append_left (by simp only [List.length_append, List.length_ofFn]; omega),
-        List.getElem_append_right (by simp only [List.length_ofFn]; omega), List.getElem_ofFn]; simp
+    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega),
+        List.getElem_append_left (by simp only [List.length_append, List.length_ofFn]; wr_omega),
+        List.getElem_append_right (by simp only [List.length_ofFn]; wr_omega), List.getElem_ofFn]; simp
   have hR_Y : ∀ k : Fin (8 * n), R_all (idxY k) = radY k := fun k => by
     simp only [R_all, allList, idxY]
-    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega),
-        List.getElem_append_right (by simp only [List.length_append, List.length_ofFn]; omega),
+    rw [List.getElem_append_left (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega),
+        List.getElem_append_right (by simp only [List.length_append, List.length_ofFn]; wr_omega),
         List.getElem_reverse, List.getElem_ofFn]
-    congr 1; exact Fin.ext (by simp only [List.length_append, List.length_ofFn]; omega)
+    congr 1; exact Fin.ext (by simp only [List.length_append, List.length_ofFn]; wr_omega)
   have hR_G2 : ∀ j : Fin g2, R_all (idxG2 j) = radG2 j := fun j => by
     simp only [R_all, allList, idxG2]
-    rw [List.getElem_append_right (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega),
+    rw [List.getElem_append_right (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega),
         List.getElem_ofFn]
-    congr 1; exact Fin.ext (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; omega)
+    congr 1; exact Fin.ext (by simp only [List.length_append, List.length_ofFn, List.length_reverse]; wr_omega)
   have hR_orth : ∀ t : Fin K, T.IsOrthogonal arcChoice hs
       (fun m => T.fullTrace hR (hN.grounded m) (hN.avoids_center m)) C (R_all t) := by
     intro t
     by_cases h1 : t.1 < 8 * n
     · exact (show t = idxX ⟨t.1, h1⟩ from Fin.ext rfl) ▸ hR_X _ ▸ hRadX_orth _
     · by_cases h2 : t.1 < 8 * n + g1
-      · exact (show t = idxG1 ⟨t.1 - 8 * n, by omega⟩ from Fin.ext (by dsimp only [idxG1]; omega)) ▸ hR_G1 _ ▸ hG1_orth _
+      · exact (show t = idxG1 ⟨t.1 - 8 * n, by wr_omega⟩ from Fin.ext (by dsimp only [idxG1]; wr_omega)) ▸ hR_G1 _ ▸ hG1_orth _
       · by_cases h3 : t.1 < 8 * n + g1 + 8 * n
-        · exact (show t = idxY ⟨8 * n - 1 - (t.1 - (8 * n + g1)), by omega⟩ from Fin.ext (by dsimp only [idxY]; omega)) ▸ hR_Y _ ▸ hRadY_orth _
-        · exact (show t = idxG2 ⟨t.1 - (8 * n + g1 + 8 * n), by omega⟩ from Fin.ext (by dsimp only [idxG2]; omega)) ▸ hR_G2 _ ▸ hG2_orth _
+        · exact (show t = idxY ⟨8 * n - 1 - (t.1 - (8 * n + g1)), by wr_omega⟩ from Fin.ext (by dsimp only [idxY]; wr_omega)) ▸ hR_Y _ ▸ hRadY_orth _
+        · exact (show t = idxG2 ⟨t.1 - (8 * n + g1 + 8 * n), by wr_omega⟩ from Fin.ext (by dsimp only [idxG2]; wr_omega)) ▸ hR_G2 _ ▸ hG2_orth _
   have hR_disj : ∀ a b : Fin K, a ≠ b → Disjoint {v | v ∈ (R_all a).verts} {v | v ∈ (R_all b).verts} := fun a b hab =>
     hAll_disj ⟨a.1, hall_len.symm ▸ a.2⟩ ⟨b.1, hall_len.symm ▸ b.2⟩ (fun h => hab (Fin.ext (Fin.mk.inj h)))
   have hR_cyc : CyclicSublist (List.ofFn fun t : Fin K => (R_all t).first) S.sites := by
@@ -203,8 +203,8 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     exact ((T.inner_outer_partition hR hCyl arcChoice hΓg_cyc hΓg_sep).2.2.1 ▸ (rc.hΩ_track _).mp hvΩ).1
   choose fg2 hfg2 hfg2_Ω hfg2_Cg hfg2_pre hG2_out hG2_rings using htrim2
   -- Ordered contact intervals on cycle `r(i) := g + 1 + i`:
-  let ringAt (i : Fin (3 * n + 2)) : Fin s := ⟨g.1 + 1 + i.1, by have := i.2; omega⟩
-  have hring_gt : ∀ i : Fin (3 * n + 2), g < ringAt i := fun i => Fin.mk_lt_mk.mpr (by omega)
+  let ringAt (i : Fin (3 * n + 2)) : Fin s := ⟨g.1 + 1 + i.1, by have := i.2; wr_omega⟩
+  have hring_gt : ∀ i : Fin (3 * n + 2), g < ringAt i := fun i => Fin.mk_lt_mk.mpr (by wr_omega)
   let Cori (i : Fin (3 * n + 2)) : Cycle :=
     T.orientedCycle hR (hN.grounded (ringAt i)) (hN.avoids_center (ringAt i))
   have hCori_cyc : ∀ i, (Cori i).IsCycleIn S.graph := fun i =>
@@ -226,11 +226,11 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     exact ⟨rot, lo, hi, hle, hlt, hiff⟩
   choose rot lo hi hlo_le hhi_lt hcontact_iff using horder_i
   -- Path middles for every `(i, k)` via `railMiddleAtRing_mixed`:
-  let kR (i : Fin (3 * n + 2)) : Fin (8 * n) := ⟨8 * n - 3 - i.1, by omega⟩
-  let kL (i : Fin (3 * n + 2)) : Fin (8 * n) := ⟨2 + i.1, by omega⟩
+  let kR (i : Fin (3 * n + 2)) : Fin (8 * n) := ⟨8 * n - 3 - i.1, by wr_omega⟩
+  let kL (i : Fin (3 * n + 2)) : Fin (8 * n) := ⟨2 + i.1, by wr_omega⟩
   have hmid := fun (i : Fin (3 * n + 2)) (k : Fin (8 * n)) =>
     railMiddleAtRing_mixed T hR hCyl arcChoice hs hN (hring_gt i) rc Set.univ (hRadX_orth k) (hRadY_orth k)
-      (by have := hR_disj (idxX k) (idxY k) (by intro h; have := congrArg Fin.val h; dsimp only [idxX, idxY] at this; omega)
+      (by have := hR_disj (idxX k) (idxY k) (by intro h; have := congrArg Fin.val h; dsimp only [idxX, idxY] at this; wr_omega)
           rwa [hR_X, hR_Y] at this)
       (hbx k) (hby k) (hbx_Cg k) (hby_Cg k) (fun _ _ => Or.inr trivial) (fun _ _ => Or.inr trivial)
       (hrailSub_path k) (hrailSub_first k) (hrailSub_last k) (hbx_disj_self k) (hby_disj_self k)
@@ -248,8 +248,8 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
   choose qX hqX_lo hqX_hi hqX_lt hqX_eq using hqX_ex
   choose qY hqY_lo hqY_hi hqY_lt hqY_eq using hqY_ex
   have hqXY_lt : ∀ i k, qX i k < qY i k := fun i k => by
-    have h1 := hhi_lt i (idxX k) (idxY k) (Fin.mk_lt_mk.mpr (by omega))
-    have := hqX_hi i k; have := hqY_lo i k; omega
+    have h1 := hhi_lt i (idxX k) (idxY k) (Fin.mk_lt_mk.mpr (by wr_omega))
+    have := hqX_hi i k; have := hqY_lo i k; wr_omega
   have hqY_ltL : ∀ i k, qY i k < (Cori i).verts.length := fun i k => by
     have := hqY_lt i k; rwa [List.length_rotate] at this
   let arc1 (i : Fin (3 * n + 2)) : Path :=
@@ -301,7 +301,7 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       exact hll.trans (hrailSub_last k)
     have hPaPm_ne : (((radX k).subpath 0 (bx k)).append (rc.emb.pushPath (railSub k))).verts ≠ [] := fun h => by
       have := congrArg List.length h; simp only [Path.append, List.length_append, List.length_nil] at this
-      exact hPa0 (List.eq_nil_of_length_eq_zero (by omega))
+      exact hPa0 (List.eq_nil_of_length_eq_zero (by wr_omega))
     rw [Path.mem_append_verts_iff hPaPm_ne hPb0 hPm_l, Path.mem_append_verts_iff hPa0 hPm0 hPa_l]
     rcases (hPmid_v i k v).mp hv with h1 | h2 | h3
     · left; left
@@ -388,8 +388,8 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     obtain ⟨q', hq'_lo, hq'_hi, _, hq'_eq⟩ := (hcontact_iff i t v).mp ⟨hv_R, hvC⟩
     have hqq' : q = q' := (List.Nodup.getElem_inj_iff (List.nodup_rotate.mpr (hCori_cyc i).2.2.1)).mp (hq_eq.trans hq'_eq.symm)
     rcases hrange with hlt | hgt
-    · have := hhi_lt i t (idxX (kR i)) hlt; have := hqX_lo i (kR i); omega
-    · have := hhi_lt i (idxY (kR i)) t hgt; have := hqY_hi i (kR i); omega
+    · have := hhi_lt i t (idxX (kR i)) hlt; have := hqX_lo i (kR i); wr_omega
+    · have := hhi_lt i (idxY (kR i)) t hgt; have := hqY_hi i (kR i); wr_omega
   have harc2_miss : ∀ (i : Fin (3 * n + 2)) (t : Fin K),
       (idxX (kL i) < t ∧ t < idxY (kL i)) → Disjoint {v | v ∈ (arc2 i).verts} {v | v ∈ (R_all t).verts} := by
     intro i t ⟨hlo_t, hhi_t⟩
@@ -401,7 +401,7 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     have hqq' : q = q' := (List.Nodup.getElem_inj_iff (List.nodup_rotate.mpr (hCori_cyc i).2.2.1)).mp (hq_eq.trans hq'_eq.symm)
     have h1 := hhi_lt i (idxX (kL i)) t hlo_t; have := hqX_hi i (kL i)
     have h2 := hhi_lt i t (idxY (kL i)) hhi_t; have := hqY_lo i (kL i)
-    rcases hcase with hge | hle <;> omega
+    rcases hcase with hge | hle <;> wr_omega
   have harc1_inC : ∀ i, ∀ v ∈ (arc1 i).verts, v ∈ (C (ringAt i)).verts := fun i v hv => by
     obtain ⟨_, _, _, _, ha_v, _⟩ := rotArcFwd_props (hCori_cyc i) (rot i) (hqXY_lt i (kR i)) (hqY_ltL i (kR i))
     obtain ⟨_, _, _, _, heq⟩ := (ha_v v).mp hv; exact (hCori_verts_iff i v).mp (heq ▸ List.mem_rotate.mp (List.getElem_mem _))
@@ -414,12 +414,12 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     (rotArcWrap_props (hCori_cyc i) (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i))).2.2.2.2.2 e he
   have hCr_in_next : ∀ i : Fin (3 * n + 2), ∀ v ∈ (C (ringAt i)).verts,
       v ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨g.1 + 2 + i.1, by have := i.2; omega⟩)
-          (hN.avoids_center ⟨g.1 + 2 + i.1, by have := i.2; omega⟩))).verts := by
+        (T.fullTrace hR (hN.grounded ⟨g.1 + 2 + i.1, by have := i.2; wr_omega⟩)
+          (hN.avoids_center ⟨g.1 + 2 + i.1, by have := i.2; wr_omega⟩))).verts := by
     intro i v hv
-    let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := i.2; omega⟩
+    let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := i.2; wr_omega⟩
     let Γn := T.fullTrace hR (hN.grounded r_next) (hN.avoids_center r_next)
-    have hlt : ringAt i < r_next := Fin.mk_lt_mk.mpr (by omega)
+    have hlt : ringAt i < r_next := Fin.mk_lt_mk.mpr (by wr_omega)
     have hpart := T.lemma_10_3_part1 hR hCyl arcChoice hN hlt
     have hΓn_cyc := T.fullTrace_isCycle hR (hN.grounded r_next) (hN.avoids_center r_next)
     have hV := (T.inner_outer_partition hR hCyl arcChoice hΓn_cyc (hN.separates r_next)).2.2.2.1
@@ -432,16 +432,16 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     rcases (hD1_props i).2.1 v |>.mp hvD with ha | hm
     · rcases hfull_C_iff i k v hvf (harc1_inC i v ha) with hX | hY
       · exact Set.disjoint_left.mp (harc1_miss i (idxX k) (Or.inl (Fin.mk_lt_mk.mpr hlt))) ha (hR_X k ▸ hX)
-      · exact Set.disjoint_left.mp (harc1_miss i (idxY k) (Or.inr (Fin.mk_lt_mk.mpr (by dsimp [idxY, kR]; omega)))) ha (hR_Y k ▸ hY)
-    · exact Set.disjoint_left.mp (hfull_disj k (kR i) (fun h => by have := congrArg Fin.val h; dsimp [kR] at this; omega)) hvf (hPmid_sub_full i (kR i) v hm)
+      · exact Set.disjoint_left.mp (harc1_miss i (idxY k) (Or.inr (Fin.mk_lt_mk.mpr (by dsimp [idxY, kR]; wr_omega)))) ha (hR_Y k ▸ hY)
+    · exact Set.disjoint_left.mp (hfull_disj k (kR i) (fun h => by have := congrArg Fin.val h; dsimp [kR] at this; wr_omega)) hvf (hPmid_sub_full i (kR i) v hm)
   have hfull_miss_D2 : ∀ (i : Fin (3 * n + 2)) (k : Fin (8 * n)), 2 + i.1 < k.1 →
       Disjoint {v | v ∈ (fullRail k).verts} {v | v ∈ (D2 i).verts} := by
     intro i k hlt; rw [Set.disjoint_left]; intro v hvf hvD
     rcases (hD2_props i).2.1 v |>.mp hvD with ha | hm
     · rcases hfull_C_iff i k v hvf (harc2_inC i v ha) with hX | hY
-      · exact Set.disjoint_left.mp (harc2_miss i (idxX k) ⟨Fin.mk_lt_mk.mpr hlt, Fin.mk_lt_mk.mpr (by omega)⟩) ha (hR_X k ▸ hX)
-      · exact Set.disjoint_left.mp (harc2_miss i (idxY k) ⟨Fin.mk_lt_mk.mpr (by omega), Fin.mk_lt_mk.mpr (by dsimp [idxY, kL]; omega)⟩) ha (hR_Y k ▸ hY)
-    · exact Set.disjoint_left.mp (hfull_disj k (kL i) (fun h => by have := congrArg Fin.val h; dsimp [kL] at this; omega)) hvf (hPmid_sub_full i (kL i) v hm)
+      · exact Set.disjoint_left.mp (harc2_miss i (idxX k) ⟨Fin.mk_lt_mk.mpr hlt, Fin.mk_lt_mk.mpr (by wr_omega)⟩) ha (hR_X k ▸ hX)
+      · exact Set.disjoint_left.mp (harc2_miss i (idxY k) ⟨Fin.mk_lt_mk.mpr (by wr_omega), Fin.mk_lt_mk.mpr (by dsimp [idxY, kL]; wr_omega)⟩) ha (hR_Y k ▸ hY)
+    · exact Set.disjoint_left.mp (hfull_disj k (kL i) (fun h => by have := congrArg Fin.val h; dsimp [kL] at this; wr_omega)) hvf (hPmid_sub_full i (kL i) v hm)
   have hgap_miss_full : ∀ (k : Fin (8 * n)) (R_g : Path) (fg : ℕ) (hfg : fg < R_g.verts.length)
       (hO : (R_g.subpath 0 fg).IsPathIn S.graph (T.outerSubgraph arcChoice rc.Γ_g).verts (T.outerSubgraph arcChoice rc.Γ_g).edges)
       (hdX : Disjoint {v | v ∈ R_g.verts} {v | v ∈ (radX k).verts})
@@ -467,8 +467,8 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
   let Pout2 (i : Fin (3 * n + 2)) := (segX2 i).reverse.append ((arc2 i).reverse.append (segY2 i))
   have hsub_e : ∀ (P : Path) {a b : ℕ}, a ≤ b → b < P.verts.length → P.edges.length + 1 = P.verts.length →
       ∀ e ∈ (P.subpath a b).edges, e ∈ (P.subpath 0 b).edges := fun P a b hab hb hEL e he => by
-    obtain ⟨q, _, hq2, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff hab (by omega) e).mp he
-    exact (Path.mem_subpath_edges_iff (Nat.zero_le _) (by omega) _).mpr ⟨q, Nat.zero_le _, hq2, hqlt, rfl⟩
+    obtain ⟨q, _, hq2, hqlt, rfl⟩ := (Path.mem_subpath_edges_iff hab (by wr_omega) e).mp he
+    exact (Path.mem_subpath_edges_iff (Nat.zero_le _) (by wr_omega) _).mpr ⟨q, Nat.zero_le _, hq2, hqlt, rfl⟩
   have hsub_v : ∀ (P : Path) {a b : ℕ}, a ≤ b → b < P.verts.length →
       ∀ v ∈ (P.subpath a b).verts, v ∈ (P.subpath 0 b).verts := fun P a b hab hb v hv => by
     obtain ⟨q, _, hq2, hqlt, rfl⟩ := (Path.mem_subpath_verts_iff hab hb v).mp hv
@@ -495,7 +495,7 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       rw [Set.disjoint_left]; intro v h1 h2
       obtain ⟨q1, _, _, hq1, rfl⟩ := (Path.mem_subpath_verts_iff (le_of_lt (ha1_lt i (kR i))) (Nat.lt_of_succ_lt (hbx (kR i))) v).mp h1
       obtain ⟨q2, _, _, hq2, hveq⟩ := (Path.mem_subpath_verts_iff (le_of_lt (hb1_lt i (kR i))) (Nat.lt_of_succ_lt (hby (kR i))) _).mp h2
-      have hd := hR_disj (idxX (kR i)) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxX, idxY] at this; omega)
+      have hd := hR_disj (idxX (kR i)) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxX, idxY] at this; wr_omega)
       rw [hR_X, hR_Y] at hd; exact Set.disjoint_left.mp hd (List.getElem_mem hq1) (hveq ▸ List.getElem_mem hq2)
     have h := planarOuterSplit_mixed (E_O := (T.outerSubgraph arcChoice rc.Γ_g).edges) (E_R := E_rect)
       (V_C := {v | v ∈ (C (ringAt i)).verts}) (Ω_set := {v | v ∈ rc.Ω_g}) (inX' := inX') (inY' := inY')
@@ -505,12 +505,12 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       ha_path
       (Path.subpath_isPathIn (hRadY_orth (kR i)).1.1 (le_of_lt (hb1_lt i (kR i))) (Nat.lt_of_succ_lt (hby (kR i))))
       ha_len2
-      (fun e he => hbx_E (kR i) (by dsimp [kR]; have := i.2; omega) (by dsimp [kR]; omega) e (hsub_e _ (le_of_lt (ha1_lt i (kR i))) (Nat.lt_of_succ_lt (hbx (kR i))) (hRadX_orth (kR i)).1.1.2.2.1 e he))
+      (fun e he => hbx_E (kR i) (by dsimp [kR]; have := i.2; wr_omega) (by dsimp [kR]; wr_omega) e (hsub_e _ (le_of_lt (ha1_lt i (kR i))) (Nat.lt_of_succ_lt (hbx (kR i))) (hRadX_orth (kR i)).1.1.2.2.1 e he))
       (fun e he => hCr_edges_Og i e ((hCori_edges_iff i e).mp (harc1_eC i e he)))
-      (fun e he => hby_E (kR i) (by dsimp [kR]; have := i.2; omega) (by dsimp [kR]; omega) e (hsub_e _ (le_of_lt (hb1_lt i (kR i))) (Nat.lt_of_succ_lt (hby (kR i))) (hRadY_orth (kR i)).1.1.2.2.1 e he))
-      (fun v hv => hbx_Ω_inX (kR i) (by dsimp [kR]; have := i.2; omega) (by dsimp [kR]; omega) v
+      (fun e he => hby_E (kR i) (by dsimp [kR]; have := i.2; wr_omega) (by dsimp [kR]; wr_omega) e (hsub_e _ (le_of_lt (hb1_lt i (kR i))) (Nat.lt_of_succ_lt (hby (kR i))) (hRadY_orth (kR i)).1.1.2.2.1 e he))
+      (fun v hv => hbx_Ω_inX (kR i) (by dsimp [kR]; have := i.2; wr_omega) (by dsimp [kR]; wr_omega) v
         (hsub_v _ (le_of_lt (ha1_lt i (kR i))) (Nat.lt_of_succ_lt (hbx (kR i))) v hv))
-      (fun v hv => hby_Ω_inY (kR i) (by dsimp [kR]; have := i.2; omega) (by dsimp [kR]; omega) v
+      (fun v hv => hby_Ω_inY (kR i) (by dsimp [kR]; have := i.2; wr_omega) (by dsimp [kR]; wr_omega) v
         (hsub_v _ (le_of_lt (hb1_lt i (kR i))) (Nat.lt_of_succ_lt (hby (kR i))) v hv))
       (fun v hv => hCr_miss_Ωg i v (harc1_inC i v hv))
       ((Path.subpath_first (le_of_lt (ha1_lt i (kR i))) (Nat.lt_of_succ_lt (hbx (kR i)))).trans (hqX_eq i (kR i)).symm |>.trans ha_f.symm)
@@ -547,7 +547,7 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       rw [Set.disjoint_left]; intro v h1 h2
       obtain ⟨q1, _, _, hq1, rfl⟩ := (Path.mem_subpath_verts_iff (le_of_lt (ha1_lt i (kL i))) (Nat.lt_of_succ_lt (hbx (kL i))) v).mp h1
       obtain ⟨q2, _, _, hq2, hveq⟩ := (Path.mem_subpath_verts_iff (le_of_lt (hb1_lt i (kL i))) (Nat.lt_of_succ_lt (hby (kL i))) _).mp h2
-      have hd := hR_disj (idxX (kL i)) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxX, idxY] at this; omega)
+      have hd := hR_disj (idxX (kL i)) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxX, idxY] at this; wr_omega)
       rw [hR_X, hR_Y] at hd; exact Set.disjoint_left.mp hd (List.getElem_mem hq1) (hveq ▸ List.getElem_mem hq2)
     have h := planarOuterSplit_mixed (E_O := (T.outerSubgraph arcChoice rc.Γ_g).edges) (E_R := E_rect)
       (V_C := {v | v ∈ (C (ringAt i)).verts}) (Ω_set := {v | v ∈ rc.Ω_g}) (inX' := inX') (inY' := inY')
@@ -557,12 +557,12 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       (Path.reverse_isPathIn ha_path)
       (Path.subpath_isPathIn (hRadY_orth (kL i)).1.1 (le_of_lt (hb1_lt i (kL i))) (Nat.lt_of_succ_lt (hby (kL i))))
       (by simpa [Path.reverse] using ha_len2)
-      (fun e he => hbx_E (kL i) (by dsimp [kL]; omega) (by dsimp [kL]; have := i.2; omega) e (hsub_e _ (le_of_lt (ha1_lt i (kL i))) (Nat.lt_of_succ_lt (hbx (kL i))) (hRadX_orth (kL i)).1.1.2.2.1 e he))
+      (fun e he => hbx_E (kL i) (by dsimp [kL]; wr_omega) (by dsimp [kL]; have := i.2; wr_omega) e (hsub_e _ (le_of_lt (ha1_lt i (kL i))) (Nat.lt_of_succ_lt (hbx (kL i))) (hRadX_orth (kL i)).1.1.2.2.1 e he))
       (fun e he => hCr_edges_Og i e ((hCori_edges_iff i e).mp (harc2_eC i e (List.mem_reverse.mp he))))
-      (fun e he => hby_E (kL i) (by dsimp [kL]; omega) (by dsimp [kL]; have := i.2; omega) e (hsub_e _ (le_of_lt (hb1_lt i (kL i))) (Nat.lt_of_succ_lt (hby (kL i))) (hRadY_orth (kL i)).1.1.2.2.1 e he))
-      (fun v hv => hbx_Ω_inX (kL i) (by dsimp [kL]; omega) (by dsimp [kL]; have := i.2; omega) v
+      (fun e he => hby_E (kL i) (by dsimp [kL]; wr_omega) (by dsimp [kL]; have := i.2; wr_omega) e (hsub_e _ (le_of_lt (hb1_lt i (kL i))) (Nat.lt_of_succ_lt (hby (kL i))) (hRadY_orth (kL i)).1.1.2.2.1 e he))
+      (fun v hv => hbx_Ω_inX (kL i) (by dsimp [kL]; wr_omega) (by dsimp [kL]; have := i.2; wr_omega) v
         (hsub_v _ (le_of_lt (ha1_lt i (kL i))) (Nat.lt_of_succ_lt (hbx (kL i))) v hv))
-      (fun v hv => hby_Ω_inY (kL i) (by dsimp [kL]; omega) (by dsimp [kL]; have := i.2; omega) v
+      (fun v hv => hby_Ω_inY (kL i) (by dsimp [kL]; wr_omega) (by dsimp [kL]; have := i.2; wr_omega) v
         (hsub_v _ (le_of_lt (hb1_lt i (kL i))) (Nat.lt_of_succ_lt (hby (kL i))) v hv))
       (fun v hv => hCr_miss_Ωg i v (harc2_inC i v (List.mem_reverse.mp hv)))
       ((Path.subpath_first (le_of_lt (ha1_lt i (kL i))) (Nat.lt_of_succ_lt (hbx (kL i)))).trans (hqX_eq i (kL i)).symm |>.trans ha_l.symm |>.trans (Path.reverse_first ha_path.1).symm)
@@ -585,21 +585,21 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     intro i k
     have ha := ha1_lt i k; have hbxk := hbx k
     refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-      ((hRadX_orth k).2 (ringAt i)) (hRadX_orth k).1.1.2.2.1 (by omega) (ha1_C i k) fun he hC => ?_
+      ((hRadX_orth k).2 (ringAt i)) (hRadX_orth k).1.1.2.2.1 (by wr_omega) (ha1_C i k) fun he hC => ?_
     refine (hPmid_e i k ((radX k).edges[a1 i k]'he) ?_).2.1 hC
     simp only [Path.append, Path.subpath, List.append_assoc, List.mem_append,
       List.mem_map, List.mem_range]
-    exact Or.inl ⟨0, by omega, by rw [Nat.add_zero, List.getD_eq_getElem _ _ he]⟩
+    exact Or.inl ⟨0, by wr_omega, by rw [Nat.add_zero, List.getD_eq_getElem _ _ he]⟩
   have hb1_det : ∀ (i : Fin (3 * n + 2)) (k : Fin (8 * n)),
       lastIdxInMask (markListMask S.graph.n (C (ringAt i)).verts) (radY k).verts = b1 i k := by
     intro i k
     have hb := hb1_lt i k; have hbyk := hby k
     refine lastIdxInMask_eq_of_orth (fun v hv => (hN.grounded _).1.2.2.2.2.1 v hv)
-      ((hRadY_orth k).2 (ringAt i)) (hRadY_orth k).1.1.2.2.1 (by omega) (hb1_C i k) fun he hC => ?_
+      ((hRadY_orth k).2 (ringAt i)) (hRadY_orth k).1.1.2.2.1 (by wr_omega) (hb1_C i k) fun he hC => ?_
     refine (hPmid_e i k ((radY k).edges[b1 i k]'he) ?_).2.1 hC
     simp only [Path.append, Path.subpath, Path.reverse, List.append_assoc, List.mem_append,
       List.mem_map, List.mem_range, List.mem_reverse]
-    exact Or.inr (Or.inr ⟨0, by omega, by rw [Nat.add_zero, List.getD_eq_getElem _ _ he]⟩)
+    exact Or.inr (Or.inr ⟨0, by wr_omega, by rw [Nat.add_zero, List.getD_eq_getElem _ _ he]⟩)
   have hD_det : ∀ i : Fin (3 * n + 2),
       let Ci := C (ringAt i)
       let ciMask := markListMask S.graph.n Ci.verts
@@ -647,10 +647,10 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with rfl | rfl
       · exact fun hmem => Set.disjoint_left.mp
-          (harc1_miss i (idxX (kL i)) (Or.inl (Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; omega))))
+          (harc1_miss i (idxX (kL i)) (Or.inl (Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; wr_omega))))
           hmem (by rw [hR_X]; exact List.getElem_mem _)
       · exact fun hmem => Set.disjoint_left.mp
-          (harc1_miss i (idxY (kL i)) (Or.inr (Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; omega))))
+          (harc1_miss i (idxY (kL i)) (Or.inr (Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; wr_omega))))
           hmem (by rw [hR_Y]; exact List.getElem_mem _)
     have harc2_eq : lcCycleArcAvoiding (C (ringAt i))
         ((radY (kL i)).verts[b1 i (kL i)]'(Nat.lt_trans (hb1_lt i (kL i)) (Nat.lt_of_succ_lt (hby (kL i)))))
@@ -668,12 +668,12 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       simp only [List.mem_cons, List.not_mem_nil, or_false] at hx
       rcases hx with rfl | rfl
       · exact fun hmem => Set.disjoint_left.mp
-          (harc2_miss i (idxX (kR i)) ⟨Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; omega),
-            Fin.mk_lt_mk.mpr (by dsimp [idxX, idxY, kL, kR]; have := i.2; omega)⟩)
+          (harc2_miss i (idxX (kR i)) ⟨Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; wr_omega),
+            Fin.mk_lt_mk.mpr (by dsimp [idxX, idxY, kL, kR]; have := i.2; wr_omega)⟩)
           hmem (by rw [hR_X]; exact List.getElem_mem _)
       · exact fun hmem => Set.disjoint_left.mp
-          (harc2_miss i (idxY (kR i)) ⟨Fin.mk_lt_mk.mpr (by dsimp [idxX, idxY, kL, kR]; have := i.2; omega),
-            Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; omega)⟩)
+          (harc2_miss i (idxY (kR i)) ⟨Fin.mk_lt_mk.mpr (by dsimp [idxX, idxY, kL, kR]; have := i.2; wr_omega),
+            Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; wr_omega)⟩)
           hmem (by rw [hR_Y]; exact List.getElem_mem _)
     rw [harc1_eq, harc2_eq]
     exact ⟨rfl, rfl⟩
@@ -684,39 +684,39 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
     hD_E := fun i => ⟨fun e he => by
         rcases ((hPout1_spec i).2.2.2.2.2.2.1 e).mp he with h1 | h2
         · exact (hPout1_spec i).2.2.1 e h1
-        · exact Or.inr (hrailSub_Erect (kR i) (by dsimp [kR]; have := i.2; omega) (by dsimp [kR]; omega) e h2),
+        · exact Or.inr (hrailSub_Erect (kR i) (by dsimp [kR]; have := i.2; wr_omega) (by dsimp [kR]; wr_omega) e h2),
       fun e he => by
         rcases ((hPout2_spec i).2.2.2.2.2.2.1 e).mp he with h1 | h2
         · exact (hPout2_spec i).2.2.1 e h1
-        · exact Or.inr (hrailSub_Erect (kL i) (by dsimp [kL]; omega) (by dsimp [kL]; have := i.2; omega) e h2)⟩
+        · exact Or.inr (hrailSub_Erect (kL i) (by dsimp [kL]; wr_omega) (by dsimp [kL]; have := i.2; wr_omega) e h2)⟩
     hD_parts := fun i => ⟨fun v hv => ((hD1_props i).2.1 v).mp hv |>.imp (harc1_inC i v) (hPmid_sub_full i (kR i) v),
       fun v hv => ((hD2_props i).2.1 v).mp hv |>.imp (harc2_inC i v) (hPmid_sub_full i (kL i) v)⟩
     hD_enc := fun i => ⟨fun v hv => by
         rcases ((hD1_props i).2.1 v).mp hv with ha | hm
         · exact hCr_in_next i v (harc1_inC i v ha)
-        · exact (hN.fullTrace_inner_mono arcChoice (Fin.mk_le_mk.mpr (by omega))).1 (hPmid_I i (kR i) v hm),
+        · exact (hN.fullTrace_inner_mono arcChoice (Fin.mk_le_mk.mpr (by wr_omega))).1 (hPmid_I i (kR i) v hm),
       fun v hv => by
         rcases ((hD2_props i).2.1 v).mp hv with ha | hm
         · exact hCr_in_next i v (harc2_inC i v ha)
-        · exact (hN.fullTrace_inner_mono arcChoice (Fin.mk_le_mk.mpr (by omega))).1 (hPmid_I i (kL i) v hm)⟩
+        · exact (hN.fullTrace_inner_mono arcChoice (Fin.mk_le_mk.mpr (by wr_omega))).1 (hPmid_I i (kL i) v hm)⟩
     hD_disj := fun i j hij => by
       have hne_val : i.1 ≠ j.1 := fun h => hij (Fin.ext h)
       have hpair : ∀ (a b : Fin (3 * n + 2)), a.1 < b.1 →
           Disjoint {v | v ∈ (D1 a).verts} {v | v ∈ (D1 b).verts} ∧
           Disjoint {v | v ∈ (D2 a).verts} {v | v ∈ (D2 b).verts} := fun a b hab => by
-        have hlt_r : ringAt a < ringAt b := Fin.mk_lt_mk.mpr (by omega)
+        have hlt_r : ringAt a < ringAt b := Fin.mk_lt_mk.mpr (by wr_omega)
         have hpart := T.lemma_10_3_part1 hR hCyl arcChoice hN hlt_r
         refine ⟨Set.disjoint_left.mpr fun v hva hvb => ?_, Set.disjoint_left.mpr fun v hva hvb => ?_⟩
         · rcases ((hD1_props b).2.1 v).mp hvb with hab' | hmb
           · exact Set.disjoint_left.mp hpart.1
               (((hD1_props a).2.1 v).mp hva |>.elim (fun ha => Or.inr (harc1_inC a v ha)) (fun hm => Or.inl (hPmid_I a (kR a) v hm)))
               (Or.inr (harc1_inC b v hab'))
-          · exact Set.disjoint_left.mp (hfull_miss_D1 a (kR b) (by dsimp [kR]; omega)) (hPmid_sub_full b (kR b) v hmb) hva
+          · exact Set.disjoint_left.mp (hfull_miss_D1 a (kR b) (by dsimp [kR]; wr_omega)) (hPmid_sub_full b (kR b) v hmb) hva
         · rcases ((hD2_props b).2.1 v).mp hvb with hab' | hmb
           · exact Set.disjoint_left.mp hpart.1
               (((hD2_props a).2.1 v).mp hva |>.elim (fun ha => Or.inr (harc2_inC a v ha)) (fun hm => Or.inl (hPmid_I a (kL a) v hm)))
               (Or.inr (harc2_inC b v hab'))
-          · exact Set.disjoint_left.mp (hfull_miss_D2 a (kL b) (by dsimp [kL]; omega)) (hPmid_sub_full b (kL b) v hmb) hva
+          · exact Set.disjoint_left.mp (hfull_miss_D2 a (kL b) (by dsimp [kL]; wr_omega)) (hPmid_sub_full b (kL b) v hmb) hva
       rcases lt_or_gt_of_ne hne_val with h | h
       · exact hpair i j h
       · exact ⟨(hpair j i h).1.symm, (hpair j i h).2.symm⟩
@@ -731,42 +731,42 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
             obtain ⟨q1, _, h1a, h1b, hq1⟩ := (h1v v).mp ha1
             obtain ⟨q2, _, h2c, hq2⟩ := (h2v v).mp ha2
             have hqeq : q1 = q2 := (List.Nodup.getElem_inj_iff (List.nodup_rotate.mpr (hCori_cyc i).2.2.1)).mp (hq1.trans hq2.symm)
-            have hx := hhi_lt i (idxX (kL i)) (idxX (kR i)) (Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; omega))
-            have hy := hhi_lt i (idxY (kR i)) (idxY (kL i)) (Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; omega))
+            have hx := hhi_lt i (idxX (kL i)) (idxX (kR i)) (Fin.mk_lt_mk.mpr (by dsimp [idxX, kL, kR]; have := i.2; wr_omega))
+            have hy := hhi_lt i (idxY (kR i)) (idxY (kL i)) (Fin.mk_lt_mk.mpr (by dsimp [idxY, kL, kR]; have := i.2; wr_omega))
             have := hqX_hi i (kL i); have := hqX_lo i (kR i); have := hqY_hi i (kR i); have := hqY_lo i (kL i)
-            rcases h2c with h2a | h2b <;> omega
+            rcases h2c with h2a | h2b <;> wr_omega
           · rcases lt_or_gt_of_ne (fun h => hij (Fin.ext h)) with hlt | hgt
-            · exact Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN (Fin.mk_lt_mk.mpr (by dsimp [ringAt]; omega : (ringAt i).1 < (ringAt j).1))).1
+            · exact Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN (Fin.mk_lt_mk.mpr (by dsimp [ringAt]; wr_omega : (ringAt i).1 < (ringAt j).1))).1
                 (Or.inr (harc1_inC i v ha1)) (Or.inr (harc2_inC j v ha2))
-            · exact Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN (Fin.mk_lt_mk.mpr (by dsimp [ringAt]; omega : (ringAt j).1 < (ringAt i).1))).1
+            · exact Set.disjoint_left.mp (T.lemma_10_3_part1 hR hCyl arcChoice hN (Fin.mk_lt_mk.mpr (by dsimp [ringAt]; wr_omega : (ringAt j).1 < (ringAt i).1))).1
                 (Or.inr (harc2_inC j v ha2)) (Or.inr (harc1_inC i v ha1))
-        · exact Set.disjoint_left.mp (hfull_miss_D1 i (kL j) (by dsimp [kL]; have := i.2; have := j.2; omega))
+        · exact Set.disjoint_left.mp (hfull_miss_D1 i (kL j) (by dsimp [kL]; have := i.2; have := j.2; wr_omega))
             (hPmid_sub_full j (kL j) v hm2) hv1
-      · exact Set.disjoint_left.mp (hfull_miss_D2 j (kR i) (by dsimp [kR]; have := i.2; have := j.2; omega))
+      · exact Set.disjoint_left.mp (hfull_miss_D2 j (kR i) (by dsimp [kR]; have := i.2; have := j.2; wr_omega))
           (hPmid_sub_full i (kR i) v hm1) hv2
     hmid_D := fun m i =>
-      ⟨hfull_miss_D1 i ⟨3 * n + 4 + m.1, by omega⟩ (by dsimp only; have := m.2; have := i.2; omega),
-       hfull_miss_D2 i ⟨3 * n + 4 + m.1, by omega⟩ (by dsimp only; have := m.2; have := i.2; omega)⟩
+      ⟨hfull_miss_D1 i ⟨3 * n + 4 + m.1, by wr_omega⟩ (by dsimp only; have := m.2; have := i.2; wr_omega),
+       hfull_miss_D2 i ⟨3 * n + 4 + m.1, by wr_omega⟩ (by dsimp only; have := m.2; have := i.2; wr_omega)⟩
     hmid_G := fun m =>
-      let km : Fin (8 * n) := ⟨3 * n + 4 + m.1, by omega⟩
+      let km : Fin (8 * n) := ⟨3 * n + 4 + m.1, by wr_omega⟩
       ⟨fun j => hgap_miss_full km (radG1 j) (fg1 j) (hfg1 j) (hG1_out j)
-        (by have := hR_disj (idxG1 j) (idxX km) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; omega); rwa [hR_G1, hR_X] at this)
-        (by have := hR_disj (idxG1 j) (idxY km) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; omega); rwa [hR_G1, hR_Y] at this),
+        (by have := hR_disj (idxG1 j) (idxX km) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; wr_omega); rwa [hR_G1, hR_X] at this)
+        (by have := hR_disj (idxG1 j) (idxY km) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; wr_omega); rwa [hR_G1, hR_Y] at this),
        fun j => hgap_miss_full km (radG2 j) (fg2 j) (hfg2 j) (hG2_out j)
-        (by have := hR_disj (idxG2 j) (idxX km) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; omega); rwa [hR_G2, hR_X] at this)
-        (by have := hR_disj (idxG2 j) (idxY km) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; omega); rwa [hR_G2, hR_Y] at this)⟩
+        (by have := hR_disj (idxG2 j) (idxX km) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; wr_omega); rwa [hR_G2, hR_X] at this)
+        (by have := hR_disj (idxG2 j) (idxY km) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; wr_omega); rwa [hR_G2, hR_Y] at this)⟩
     hG1_trim := fun j => ⟨hfg1_Ω j, hfg1_Cg j, hfg1_pre j, hG1_out j, fun i => by
       have hmiss_R : Disjoint {v | v ∈ ((radG1 j).subpath 0 (fg1 j)).verts} {v | v ∈ (Pmid i (kR i)).verts} :=
         Set.disjoint_left.mpr fun v hvG hvM => Set.disjoint_left.mp
           (hgap_miss_full (kR i) (radG1 j) (fg1 j) (hfg1 j) (hG1_out j)
-            (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; omega); rwa [hR_G1, hR_X] at this)
-            (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; omega); rwa [hR_G1, hR_Y] at this))
+            (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; wr_omega); rwa [hR_G1, hR_X] at this)
+            (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; wr_omega); rwa [hR_G1, hR_Y] at this))
           (hPmid_sub_full i (kR i) v hvM) hvG
       have hmiss_L : Disjoint {v | v ∈ ((radG1 j).subpath 0 (fg1 j)).verts} {v | v ∈ (Pmid i (kL i)).verts} :=
         Set.disjoint_left.mpr fun v hvG hvM => Set.disjoint_left.mp
           (hgap_miss_full (kL i) (radG1 j) (fg1 j) (hfg1 j) (hG1_out j)
-            (by have := hR_disj (idxG1 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; omega); rwa [hR_G1, hR_X] at this)
-            (by have := hR_disj (idxG1 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; omega); rwa [hR_G1, hR_Y] at this))
+            (by have := hR_disj (idxG1 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; wr_omega); rwa [hR_G1, hR_X] at this)
+            (by have := hR_disj (idxG1 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; wr_omega); rwa [hR_G1, hR_Y] at this))
           (hPmid_sub_full i (kL i) v hvM) hvG
       have hV_iff : ∀ v, (v ∈ ((radG1 j).subpath 0 (fg1 j)).verts ∧ v ∈ (D1 i).verts) ↔
           (v ∈ (radG1 j).verts ∧ v ∈ (C (ringAt i)).verts) := fun v => by
@@ -779,10 +779,10 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
           have hvP := ((hG1_rings j (ringAt i) (hring_gt i)).2 v).mpr hRC |>.1
           obtain ⟨q, hq_lo, hq_hi, hq_lt, hq_eq⟩ := (hcontact_iff i (idxG1 j) v).mp ⟨by rw [hR_G1]; exact hRC.1, hRC.2⟩
           obtain ⟨_, _, _, _, ha_v, _⟩ := rotArcFwd_props (hCori_cyc i) (rot i) (hqXY_lt i (kR i)) (hqY_ltL i (kR i))
-          have h1 := hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by omega))
-          have h2 := hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by omega))
+          have h1 := hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by wr_omega))
+          have h2 := hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by wr_omega))
           have := hqX_hi i (kR i); have := hqY_lo i (kR i)
-          exact ⟨hvP, ((hD1_props i).2.1 v).mpr (Or.inl ((ha_v v).mpr ⟨q, by rwa [List.length_rotate] at hq_lt, by omega, by omega, hq_eq⟩))⟩
+          exact ⟨hvP, ((hD1_props i).2.1 v).mpr (Or.inl ((ha_v v).mpr ⟨q, by rwa [List.length_rotate] at hq_lt, by wr_omega, by wr_omega, hq_eq⟩))⟩
       have hL := (hCori_cyc i).1
       obtain ⟨hne_ar, hsteps_ar, hmod_ar⟩ := rotArc_mod_fwd hL (rot i) (hqXY_lt i (kR i)) (hqY_ltL i (kR i))
       have horth := gapRadial_orth_to_arcCycle (hCori_cyc i) (hCori_edges_iff i) (hG1_out j)
@@ -797,31 +797,31 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
         (fun v hvP hvC => by
           have hvR := ((hG1_rings j (ringAt i) (hring_gt i)).2 v).mp ⟨hvP, hvC⟩ |>.1
           obtain ⟨qu, hqu_lo, hqu_hi, hqu_lt, hqu_eq⟩ := (hcontact_iff i (idxG1 j) v).mp ⟨hR_G1 j ▸ hvR, hvC⟩
-          have h1 := hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by omega))
-          have h2 := hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by omega))
+          have h1 := hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by wr_omega))
+          have h2 := hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by wr_omega))
           have := hqX_hi i (kR i); have := hqY_lo i (kR i)
-          refine ⟨qu - qX i (kR i), by rw [hsteps_ar]; omega, ?_⟩
+          refine ⟨qu - qX i (kR i), by rw [hsteps_ar]; wr_omega, ?_⟩
           rw [← hqu_eq, List.getElem_rotate, Nat.add_comm qu (rot i)]
-          congr 1; rw [hmod_ar (qu - qX i (kR i)) (by omega), show qX i (kR i) + (qu - qX i (kR i)) = qu by omega])
+          congr 1; rw [hmod_ar (qu - qX i (kR i)) (by wr_omega), show qX i (kR i) + (qu - qX i (kR i)) = qu by wr_omega])
       have hmiss2 : Disjoint {v | v ∈ ((radG1 j).subpath 0 (fg1 j)).verts} {v | v ∈ (D2 i).verts} :=
         Set.disjoint_left.mpr fun v hvP hvD2 => by
           rcases ((hD2_props i).2.1 v).mp hvD2 with ha2 | hm2
           · obtain ⟨q, _, _, hqlt, rfl⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) (hfg1 j) v).mp hvP
-            exact Set.disjoint_left.mp (harc2_miss i (idxG1 j) ⟨Fin.mk_lt_mk.mpr (by omega), Fin.mk_lt_mk.mpr (by omega)⟩) ha2 (by rw [hR_G1]; exact List.getElem_mem hqlt)
+            exact Set.disjoint_left.mp (harc2_miss i (idxG1 j) ⟨Fin.mk_lt_mk.mpr (by wr_omega), Fin.mk_lt_mk.mpr (by wr_omega)⟩) ha2 (by rw [hR_G1]; exact List.getElem_mem hqlt)
           · exact Set.disjoint_left.mp hmiss_L hvP hm2
       exact ⟨horth, hV_iff, hmiss2⟩⟩
     hG2_trim := fun j => ⟨hfg2_Ω j, hfg2_Cg j, hfg2_pre j, hG2_out j, fun i => by
       have hmiss_R : Disjoint {v | v ∈ ((radG2 j).subpath 0 (fg2 j)).verts} {v | v ∈ (Pmid i (kR i)).verts} :=
         Set.disjoint_left.mpr fun v hvG hvM => Set.disjoint_left.mp
           (hgap_miss_full (kR i) (radG2 j) (fg2 j) (hfg2 j) (hG2_out j)
-            (by have := hR_disj (idxG2 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; omega); rwa [hR_G2, hR_X] at this)
-            (by have := hR_disj (idxG2 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; omega); rwa [hR_G2, hR_Y] at this))
+            (by have := hR_disj (idxG2 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; wr_omega); rwa [hR_G2, hR_X] at this)
+            (by have := hR_disj (idxG2 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; wr_omega); rwa [hR_G2, hR_Y] at this))
           (hPmid_sub_full i (kR i) v hvM) hvG
       have hmiss_L : Disjoint {v | v ∈ ((radG2 j).subpath 0 (fg2 j)).verts} {v | v ∈ (Pmid i (kL i)).verts} :=
         Set.disjoint_left.mpr fun v hvG hvM => Set.disjoint_left.mp
           (hgap_miss_full (kL i) (radG2 j) (fg2 j) (hfg2 j) (hG2_out j)
-            (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; omega); rwa [hR_G2, hR_X] at this)
-            (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; omega); rwa [hR_G2, hR_Y] at this))
+            (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; wr_omega); rwa [hR_G2, hR_X] at this)
+            (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; wr_omega); rwa [hR_G2, hR_Y] at this))
           (hPmid_sub_full i (kL i) v hvM) hvG
       have hV_iff : ∀ v, (v ∈ ((radG2 j).subpath 0 (fg2 j)).verts ∧ v ∈ (D2 i).verts) ↔
           (v ∈ (radG2 j).verts ∧ v ∈ (C (ringAt i)).verts) := fun v => by
@@ -834,9 +834,9 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
           have hvP := ((hG2_rings j (ringAt i) (hring_gt i)).2 v).mpr hRC |>.1
           obtain ⟨q, hq_lo, _, hq_lt, hq_eq⟩ := (hcontact_iff i (idxG2 j) v).mp ⟨by rw [hR_G2]; exact hRC.1, hRC.2⟩
           obtain ⟨_, _, _, _, ha_v, _⟩ := rotArcWrap_props (hCori_cyc i) (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i))
-          have h1 := hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by omega))
+          have h1 := hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by wr_omega))
           have := hqY_hi i (kL i)
-          exact ⟨hvP, ((hD2_props i).2.1 v).mpr (Or.inl ((ha_v v).mpr ⟨q, by rwa [List.length_rotate] at hq_lt, Or.inl (by omega), hq_eq⟩))⟩
+          exact ⟨hvP, ((hD2_props i).2.1 v).mpr (Or.inl ((ha_v v).mpr ⟨q, by rwa [List.length_rotate] at hq_lt, Or.inl (by wr_omega), hq_eq⟩))⟩
       have hL := (hCori_cyc i).1
       obtain ⟨hne_ar, hsteps_ar, hmod_ar⟩ := rotArc_mod_wrap hL (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i))
       have horth := gapRadial_orth_to_arcCycle (hCori_cyc i) (hCori_edges_iff i) (hG2_out j)
@@ -852,16 +852,16 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
           have hvR := ((hG2_rings j (ringAt i) (hring_gt i)).2 v).mp ⟨hvP, hvC⟩ |>.1
           obtain ⟨qu, hqu_lo, _, hqu_lt, hqu_eq⟩ := (hcontact_iff i (idxG2 j) v).mp ⟨hR_G2 j ▸ hvR, hvC⟩
           have hqu_ltL : qu < (Cori i).verts.length := by rwa [List.length_rotate] at hqu_lt
-          have h1 := hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by omega))
+          have h1 := hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by wr_omega))
           have := hqY_hi i (kL i)
-          refine ⟨qu - qY i (kL i), by rw [hsteps_ar]; omega, ?_⟩
+          refine ⟨qu - qY i (kL i), by rw [hsteps_ar]; wr_omega, ?_⟩
           rw [← hqu_eq, List.getElem_rotate, Nat.add_comm qu (rot i)]
-          congr 1; rw [hmod_ar (qu - qY i (kL i)) (by omega), show qY i (kL i) + (qu - qY i (kL i)) = qu by omega, Nat.mod_eq_of_lt hqu_ltL])
+          congr 1; rw [hmod_ar (qu - qY i (kL i)) (by wr_omega), show qY i (kL i) + (qu - qY i (kL i)) = qu by wr_omega, Nat.mod_eq_of_lt hqu_ltL])
       have hmiss1 : Disjoint {v | v ∈ ((radG2 j).subpath 0 (fg2 j)).verts} {v | v ∈ (D1 i).verts} :=
         Set.disjoint_left.mpr fun v hvP hvD1 => by
           rcases ((hD1_props i).2.1 v).mp hvD1 with ha1 | hm1
           · obtain ⟨q, _, _, hqlt, rfl⟩ := (Path.mem_subpath_verts_iff (Nat.zero_le _) (hfg2 j) v).mp hvP
-            exact Set.disjoint_left.mp (harc1_miss i (idxG2 j) (Or.inr (Fin.mk_lt_mk.mpr (by omega)))) ha1 (by rw [hR_G2]; exact List.getElem_mem hqlt)
+            exact Set.disjoint_left.mp (harc1_miss i (idxG2 j) (Or.inr (Fin.mk_lt_mk.mpr (by wr_omega)))) ha1 (by rw [hR_G2]; exact List.getElem_mem hqlt)
           · exact Set.disjoint_left.mp hmiss_R hvP hm1
       exact ⟨horth, hV_iff, hmiss1⟩⟩
     Pout1 := Pout1, Pout2 := Pout2
@@ -869,36 +869,36 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hPout1_spec i
       refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun w hw => ?_, h10⟩
       refine (gap_sublist_arcFwd_m (hCori_cyc i) (rot i) (hqXY_lt i (kR i)) (hqY_ltL i (kR i)) R_all (lo i) (hi i)
-        (hhi_lt i) (hcontact_iff i) idxG1 (fun _ _ h => Fin.mk_lt_mk.mpr (by omega))
-        (fun j => lt_of_le_of_lt (hqX_hi i (kR i)) (hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by omega))))
-        (fun j => lt_of_lt_of_le (hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by omega))) (hqY_lo i (kR i)))
+        (hhi_lt i) (hcontact_iff i) idxG1 (fun _ _ h => Fin.mk_lt_mk.mpr (by wr_omega))
+        (fun j => lt_of_le_of_lt (hqX_hi i (kR i)) (hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by wr_omega))))
+        (fun j => lt_of_lt_of_le (hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by wr_omega))) (hqY_lo i (kR i)))
         w (fun j => by
           rcases ((hD1_props i).2.1 (w j)).mp (hw j).2 with ha | hm
           · rw [hR_G1]; exact ((hG1_rings j (ringAt i) (hring_gt i)).2 (w j)).mp ⟨(hw j).1, harc1_inC i _ ha⟩
           · exfalso
             exact Set.disjoint_left.mp (hgap_miss_full (kR i) (radG1 j) (fg1 j) (hfg1 j) (hG1_out j)
-              (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; omega); rwa [hR_G1, hR_X] at this)
-              (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; omega); rwa [hR_G1, hR_Y] at this))
+              (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; wr_omega); rwa [hR_G1, hR_X] at this)
+              (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; wr_omega); rwa [hR_G1, hR_Y] at this))
               (hPmid_sub_full i (kR i) _ hm) (hw j).1)).trans h9
     hPout2 := fun i => by
       obtain ⟨h1, h2, h3, h4, h5, h6, h7, h8, h9, h10⟩ := hPout2_spec i
       refine ⟨h1, h2, h3, h4, h5, h6, h7, h8, fun w hw => ?_, h10⟩
       refine (List.reverse_sublist.mpr (gap_sublist_arcWrap_m (hCori_cyc i) (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i)) R_all (lo i) (hi i)
-        (hhi_lt i) (hcontact_iff i) idxG2 (fun _ _ h => Fin.mk_lt_mk.mpr (by omega))
-        (fun j => lt_of_le_of_lt (hqY_hi i (kL i)) (hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by omega))))
+        (hhi_lt i) (hcontact_iff i) idxG2 (fun _ _ h => Fin.mk_lt_mk.mpr (by wr_omega))
+        (fun j => lt_of_le_of_lt (hqY_hi i (kL i)) (hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by wr_omega))))
         w (fun j => by
           rcases ((hD2_props i).2.1 (w j)).mp (hw j).2 with ha | hm
           · rw [hR_G2]; exact ((hG2_rings j (ringAt i) (hring_gt i)).2 (w j)).mp ⟨(hw j).1, harc2_inC i _ ha⟩
           · exfalso
             exact Set.disjoint_left.mp (hgap_miss_full (kL i) (radG2 j) (fg2 j) (hfg2 j) (hG2_out j)
-              (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; omega); rwa [hR_G2, hR_X] at this)
-              (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; omega); rwa [hR_G2, hR_Y] at this))
+              (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; wr_omega); rwa [hR_G2, hR_X] at this)
+              (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; wr_omega); rwa [hR_G2, hR_Y] at this))
               (hPmid_sub_full i (kL i) _ hm) (hw j).1))).trans h9
     hfull_miss1 := hfull_miss_D1
     hfull_miss2 := hfull_miss_D2
     hD_miss_next := fun i =>
-      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := i.2; omega⟩
-      have hlt : ringAt i < r_next := Fin.mk_lt_mk.mpr (by omega)
+      let r_next : Fin s := ⟨g.1 + 2 + i.1, by have := i.2; wr_omega⟩
+      have hlt : ringAt i < r_next := Fin.mk_lt_mk.mpr (by wr_omega)
       have hpart := T.lemma_10_3_part1 hR hCyl arcChoice hN hlt
       ⟨Set.disjoint_left.mpr fun v hvD hvC =>
           Set.disjoint_left.mp hpart.1 (((hD1_props i).2.1 v).mp hvD |>.elim (fun ha => Or.inr (harc1_inC i v ha)) (fun hm => Or.inl (hPmid_I i (kR i) v hm))) (Or.inr hvC),
@@ -911,30 +911,30 @@ theorem buildPlanarFaceCycles_mixed_det {S : Society} {R : Rendition} (T : Trace
           (by change 2 ≤ (Pmid i (kR i)).verts.reverse.length; rw [List.length_reverse]; exact hPmid_len2 i (kR i))
           (by rw [ha_l, hqY_eq i (kR i), Path.reverse_first (hPmid_path i (kR i)).1, hPmid_l i (kR i)])
       exact (gap_sublist_arcFwd_m (hCori_cyc i) (rot i) (hqXY_lt i (kR i)) (hqY_ltL i (kR i)) R_all (lo i) (hi i)
-        (hhi_lt i) (hcontact_iff i) idxG1 (fun _ _ h => Fin.mk_lt_mk.mpr (by omega))
-        (fun j => lt_of_le_of_lt (hqX_hi i (kR i)) (hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by omega))))
-        (fun j => lt_of_lt_of_le (hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by omega))) (hqY_lo i (kR i)))
+        (hhi_lt i) (hcontact_iff i) idxG1 (fun _ _ h => Fin.mk_lt_mk.mpr (by wr_omega))
+        (fun j => lt_of_le_of_lt (hqX_hi i (kR i)) (hhi_lt i (idxX (kR i)) (idxG1 j) (Fin.mk_lt_mk.mpr (by wr_omega))))
+        (fun j => lt_of_lt_of_le (hhi_lt i (idxG1 j) (idxY (kR i)) (Fin.mk_lt_mk.mpr (by wr_omega))) (hqY_lo i (kR i)))
         w (fun j => by
           rcases ((hD1_props i).2.1 (w j)).mp (hw j).2 with ha | hm
           · rw [hR_G1]; exact ((hG1_rings j (ringAt i) (hring_gt i)).2 (w j)).mp ⟨(hw j).1, harc1_inC i _ ha⟩
           · exfalso
             exact Set.disjoint_left.mp (hgap_miss_full (kR i) (radG1 j) (fg1 j) (hfg1 j) (hG1_out j)
-              (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; omega); rwa [hR_G1, hR_X] at this)
-              (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; omega); rwa [hR_G1, hR_Y] at this))
+              (by have := hR_disj (idxG1 j) (idxX (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxX] at this; wr_omega); rwa [hR_G1, hR_X] at this)
+              (by have := hR_disj (idxG1 j) (idxY (kR i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG1, idxY] at this; wr_omega); rwa [hR_G1, hR_Y] at this))
               (hPmid_sub_full i (kR i) _ hm) (hw j).1)).trans hsubD1
     · obtain ⟨_, ha_len2, _, ha_l, _, _⟩ := rotArcWrap_props (hCori_cyc i) (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i))
       have hsubD2 : (arc2 i).verts.Sublist (D2 i).verts :=
         first_sublist_glueTwo ha_len2 (hPmid_len2 i (kL i)) (by rw [ha_l, hqX_eq i (kL i), hPmid_f i (kL i)])
       exact (gap_sublist_arcWrap_m (hCori_cyc i) (rot i) (hqXY_lt i (kL i)) (hqY_ltL i (kL i)) R_all (lo i) (hi i)
-        (hhi_lt i) (hcontact_iff i) idxG2 (fun _ _ h => Fin.mk_lt_mk.mpr (by omega))
-        (fun j => lt_of_le_of_lt (hqY_hi i (kL i)) (hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by omega))))
+        (hhi_lt i) (hcontact_iff i) idxG2 (fun _ _ h => Fin.mk_lt_mk.mpr (by wr_omega))
+        (fun j => lt_of_le_of_lt (hqY_hi i (kL i)) (hhi_lt i (idxY (kL i)) (idxG2 j) (Fin.mk_lt_mk.mpr (by wr_omega))))
         w (fun j => by
           rcases ((hD2_props i).2.1 (w j)).mp (hw j).2 with ha | hm
           · rw [hR_G2]; exact ((hG2_rings j (ringAt i) (hring_gt i)).2 (w j)).mp ⟨(hw j).1, harc2_inC i _ ha⟩
           · exfalso
             exact Set.disjoint_left.mp (hgap_miss_full (kL i) (radG2 j) (fg2 j) (hfg2 j) (hG2_out j)
-              (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; omega); rwa [hR_G2, hR_X] at this)
-              (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; omega); rwa [hR_G2, hR_Y] at this))
+              (by have := hR_disj (idxG2 j) (idxX (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxX] at this; wr_omega); rwa [hR_G2, hR_X] at this)
+              (by have := hR_disj (idxG2 j) (idxY (kL i)) (by intro h; have := congrArg Fin.val h; dsimp [idxG2, idxY] at this; wr_omega); rwa [hR_G2, hR_Y] at this))
               (hPmid_sub_full i (kL i) _ hm) (hw j).1)).trans hsubD2⟩
 
 end

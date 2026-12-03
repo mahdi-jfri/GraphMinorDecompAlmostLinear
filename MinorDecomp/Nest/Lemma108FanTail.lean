@@ -72,7 +72,7 @@ theorem mem_tpre {o : Fin BandKind.planar.openings} {i : Fin x} {w : ℕ} :
     exact ⟨q, hq, List.getD_eq_getElem _ _ hql⟩
   · rintro ⟨q, hq, rfl⟩
     have := e2_lt_len (dr := dr) o i
-    exact ⟨q, Nat.zero_le _, hq, by omega, (List.getD_eq_getElem _ _ _).symm⟩
+    exact ⟨q, Nat.zero_le _, hq, by wr_omega, (List.getD_eq_getElem _ _ _).symm⟩
 
 theorem mem_tpre_edges {o : Fin BandKind.planar.openings} {i : Fin x} {e : ℕ} :
     e ∈ (dr.tpre o i).edges ↔ ∃ q < dr.e2 o i, ∃ h : q < (dr.rray o i).edges.length,
@@ -81,7 +81,7 @@ theorem mem_tpre_edges {o : Fin BandKind.planar.openings} {i : Fin x} {e : ℕ} 
   have := e2_lt_len (dr := dr) o i
   unfold tpre Path.reverse
   simp only [List.mem_reverse]
-  rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by omega)]
+  rw [Path.mem_subpath_edges_iff (Nat.zero_le _) (by wr_omega)]
   constructor
   · rintro ⟨q, -, hq, hql, rfl⟩
     exact ⟨q, hq, hql, rfl⟩
@@ -109,7 +109,7 @@ theorem tpre_last (o : Fin BandKind.planar.openings) (i : Fin x) :
   rw [Path.reverse_last (Path.subpath_isPathIn (rray_path o i) (Nat.zero_le _)
     (e2_lt_len o i)).1, Path.subpath_first (Nat.zero_le _) (e2_lt_len o i)]
   have e : dr.rray o i = I.cyl.red (I.redLeg o.1 i) := redK_ray o i
-  rw [Path.first_eq_getElem_zero (by rw [← e]; have := e2_lt_len (dr := dr) o i; omega)]
+  rw [Path.first_eq_getElem_zero (by rw [← e]; have := e2_lt_len (dr := dr) o i; wr_omega)]
   simp only [e]
 
 /-- The red leg before its target lies outside the region at level `2x`. -/
@@ -126,7 +126,7 @@ theorem pre_not_site {o : Fin BandKind.planar.openings} {i : Fin x} {q : ℕ} (h
     (hq : q ≤ dr.e2 o i) : (dr.rray o i).verts.getD q 0 ∉ I.S.sites := by
   have h1 := e2_lt_cut (dr := dr) o i
   have h2 := cut_lt_rray (dr := dr) o i
-  exact ray_not_site (dr := dr) _ h0 (show q + 1 < (dr.rray o i).verts.length by omega)
+  exact ray_not_site (dr := dr) _ h0 (show q + 1 < (dr.rray o i).verts.length by wr_omega)
 
 /-- The red leg up to its target misses the other openings and the radial paths of other gaps. -/
 theorem pre_mem_ray {o : Fin BandKind.planar.openings} {i : Fin x} {w : ℕ}
@@ -161,7 +161,7 @@ theorem tl_tpre {j : Fin (2 * B - 1)} {i : Fin x} {w : ℕ} (hw : w ∈ (fc.tl j
   rcases Nat.lt_or_ge q (dr.e2 v i) with h | h
   · exact absurd (fc.tl_region hw) (pre_not_region h)
   · unfold tgt
-    rw [show q = dr.e2 v i by omega]
+    rw [show q = dr.e2 v i by wr_omega]
 
 theorem tlIdx_injective : Function.Injective fc.tlIdx := by
   intro j₁ j₂ h
@@ -200,12 +200,12 @@ theorem tail_site {j : Fin (2 * B - 1)} {w : ℕ} (hw : w ∈ (fc.tail j).verts)
   rw [fc.tail_last]
   rcases (fc.mem_tail).mp hw with h | h
   · exact absurd hs fun hs => dr.pic.site_not_regionV I.cyl.hCyl (m := 2 * x)
-      (by have := I.x_pos; omega) (by omega) (fc.tl_region h) hs
+      (by have := I.x_pos; wr_omega) (by wr_omega) (fc.tl_region h) hs
   · obtain ⟨q, hq, rfl⟩ := (mem_tpre).mp h
     rcases Nat.eq_zero_or_pos q with rfl | h0
     · have e : dr.rray v (fc.tlIdx j) = I.cyl.red (I.redLeg v.1 (fc.tlIdx j)) := redK_ray _ _
       have hl := e2_lt_len (dr := dr) v (fc.tlIdx j)
-      rw [List.getD_eq_getElem _ _ (by omega), ← Path.first_eq_getElem_zero (by omega), e]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), ← Path.first_eq_getElem_zero (by wr_omega), e]
     · exact absurd hs (pre_not_site h0 hq)
 
 theorem tail_disj (j₁ j₂ : Fin (2 * B - 1)) (hne : j₁ ≠ j₂) :

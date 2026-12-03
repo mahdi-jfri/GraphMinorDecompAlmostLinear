@@ -142,7 +142,7 @@ theorem l108_pairwise_get {α : Type*} {r : α → α → Prop} (hsymm : ∀ a b
 theorem l108_pairwise_of_get {α : Type*} {r : α → α → Prop} {l : List α}
     (h : ∀ i j : Fin l.length, i ≠ j → r l[i] l[j]) : l.Pairwise r :=
   List.pairwise_iff_getElem.mpr fun i j hi hj hij =>
-    h ⟨i, hi⟩ ⟨j, hj⟩ (fun e => by simp only [Fin.mk.injEq] at e; omega)
+    h ⟨i, hi⟩ ⟨j, hj⟩ (fun e => by simp only [Fin.mk.injEq] at e; wr_omega)
 
 /-- The edge `j` is in exactly one cell of `l`. -/
 def l108UniqueIn (l : List Cell) (j : ℕ) : Prop :=

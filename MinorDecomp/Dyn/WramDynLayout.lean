@@ -90,12 +90,12 @@ def dynShrinkScrWords (M k n : ℕ) : ℕ :=
     (3 * B + max (clAutWrapScrWords cCl ell) (witEvalScrWords ell))
 
 lemma dynBagCap_ge_19 (k : ℕ) : 19 ≤ dynBagCap k := by
-  unfold dynBagCap dynEllAut leanDynWidth; omega
+  unfold dynBagCap dynEllAut leanDynWidth; wr_omega
 
 lemma dynShrinkThreshLin_le_dynCap (M k n : ℕ) :
     leanShrinkThreshLin M k n ≤ dynCap M k n := by
   unfold dynCap
-  have h1 : 1 ≤ 2 ^ (dynBagCap k + 3) * (4 * M * dynBagCap k ^ 5 + 4) + 16 := by omega
+  have h1 : 1 ≤ 2 ^ (dynBagCap k + 3) * (4 * M * dynBagCap k ^ 5 + 4) + 16 := by wr_omega
   exact Nat.le_mul_of_pos_left _ h1
 
 lemma dynCap_pos (M k n : ℕ) : 4 ≤ dynCap M k n :=
@@ -107,15 +107,15 @@ lemma leanShallowSpace_le_dynShrinkLeanNeed {cV cE k M n : ℕ} {G : Graph}
   unfold leanShallowSpace leanBinStageSpace leanCallDecodeSpace leanBfsBinSpace
     leanRcStageSpace dynShrinkLeanNeed
   dsimp only
-  set B := leanBudget cV cE G
-  set B' := M * (n + 1)
-  set B0 := 3 * k + 3
+  wr_set B := leanBudget cV cE G
+  wr_set B' := M * (n + 1)
+  wr_set B0 := 3 * k + 3
   have h1 : 3 * B ≤ 3 * B' := Nat.mul_le_mul_left 3 hB
   have h2 : (3 * B) * (B0 + 4) ≤ (3 * B') * (B0 + 4) := Nat.mul_le_mul_right _ h1
   have h3 : 12 * B ≤ 12 * B' := Nat.mul_le_mul_left 12 hB
   have h4 : 2 * B ≤ 2 * B' := Nat.mul_le_mul_left 2 hB
   have h5 : (2 * B) * (14 + 7 * B0) ≤ (2 * B') * (14 + 7 * B0) := Nat.mul_le_mul_right _ h4
-  omega
+  wr_omega
 
 end DynParams
 
@@ -310,7 +310,7 @@ structure DynTDCoreValid {numColors m : ℕ} (M k : ℕ) (φ : MSO2Formula numCo
   width_le : D.toRootedTD.WidthAtMost (leanDynWidth k)
   clRep :
     (a.toClFlatTD k s.n h).Represents s.adj D isAnn isBin
-      (fun v => le_trans (width_le v) (by change leanDynWidth k + 1 ≤ dynEllAut k + 1; unfold dynEllAut; omega))
+      (fun v => le_trans (width_le v) (by change leanDynWidth k + 1 ≤ dynEllAut k + 1; unfold dynEllAut; wr_omega))
       (closureAutomaton (leanSmallClosureC k) (dynEllAut k))
       (closureAutomaton_isSymmetric _ _)
       (clStateRowRep (leanSmallClosureC k) (dynEllAut k))
@@ -318,7 +318,7 @@ structure DynTDCoreValid {numColors m : ℕ} (M k : ℕ) (φ : MSO2Formula numCo
   witRep :
     (a.toWitFlatTD k (witnessDTA (dynEllAut k) numColors φ).numStates s.n h).Represents
       s.adj D isAnn isBin
-      (fun v => le_trans (width_le v) (by change leanDynWidth k + 1 ≤ dynEllAut k + 1; unfold dynEllAut; omega))
+      (fun v => le_trans (width_le v) (by change leanDynWidth k + 1 ≤ dynEllAut k + 1; unfold dynEllAut; wr_omega))
       (hornerWitnessAutomaton (dynEllAut k) numColors s.colorMask φ)
       (hornerWitnessAutomaton_isSymmetric _ _ _ _)
       (witStateRep (dynEllAut k) s.n (witnessDTA (dynEllAut k) numColors φ).numStates)
@@ -385,20 +385,20 @@ private theorem tdRecomputeNode_meets_const {Q : Type*} {ws : ℕ} {prog : Progr
     hp hK1 h0 h1 h2
   refine hm.withCost_mono fun d _ => ?_
   have ha : K1 * (d.ell + 1 + 1) ≤ K1 * (TevalCost d.toEvalIn + d.ell + 2) :=
-    Nat.mul_le_mul_left K1 (by omega)
+    Nat.mul_le_mul_left K1 (by wr_omega)
   have hb : 2 * (K2 * (d.ell + 1 + 1)) ≤ 2 * K2 * (TevalCost d.toEvalIn + d.ell + 2) := by
     have := Nat.mul_le_mul_left (2 * K2)
-      (show d.ell + 1 + 1 ≤ TevalCost d.toEvalIn + d.ell + 2 by omega)
+      (show d.ell + 1 + 1 ≤ TevalCost d.toEvalIn + d.ell + 2 by wr_omega)
     have heq : 2 * (K2 * (d.ell + 1 + 1)) = 2 * K2 * (d.ell + 1 + 1) := by ring
-    omega
+    wr_omega
   have hc : K3 * TevalCost d.toEvalIn ≤ K3 * (TevalCost d.toEvalIn + d.ell + 2) :=
-    Nat.mul_le_mul_left K3 (by omega)
-  have hd : 220 ≤ 220 * (TevalCost d.toEvalIn + d.ell + 2) := by omega
+    Nat.mul_le_mul_left K3 (by wr_omega)
+  have hd : 220 ≤ 220 * (TevalCost d.toEvalIn + d.ell + 2) := by wr_omega
   have hsum : (K1 + 2 * K2 + K3 + 220) * (TevalCost d.toEvalIn + d.ell + 2) =
       K1 * (TevalCost d.toEvalIn + d.ell + 2) + 2 * K2 * (TevalCost d.toEvalIn + d.ell + 2) +
       K3 * (TevalCost d.toEvalIn + d.ell + 2) + 220 * (TevalCost d.toEvalIn + d.ell + 2) := by
     ring
-  omega
+  wr_omega
 
 /-- The bottom-up rebuild meets its specification with cost `K' (|order| C + 1)`, when each node
 costs `K C`, for a node cost `C ≥ 1` that depends only on `ell`. -/
@@ -418,10 +418,10 @@ private theorem tdRebuildBottomUp_meets_const {Q : Type*} {ws : ℕ} {prog : Pro
   refine hreb.withCost_mono fun d _ => ?_
   have h1 : K * C d.ell + 50 ≤ (K + 50) * C d.ell := by
     have := hC d.ell
-    nlinarith
+    wr_nlinarith
   have h2 : d.order.length * (K * C d.ell + 50) ≤ d.order.length * ((K + 50) * C d.ell) :=
     Nat.mul_le_mul_left _ h1
-  nlinarith
+  wr_nlinarith
 
 /-- Linking theorem for `witPrefixMod`: with program-independent constants `Knode`, `Kreb`,
 whenever `prefixDataMod evalName`, `witnessAutMod`, `witnessEvalMod`, and `witPrefixMod` are placed
@@ -454,26 +454,26 @@ theorem witPrefixMod_meetsO :
     fun {ws evalName prog idx} hpd hwa hwe hwp => ?_⟩
   have hget : Meets ws prog (idx "tdGetOrZero") ((tdGetOrZeroSpec ws).withCost fun _ _ => 30 * 1) :=
     (tdGetOrZero_meets (hpd "tdGetOrZero" (fun _ => tdGetOrZero)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by omega
+      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hwcmp : Meets ws prog (idx "tdWriteCmp") ((tdWriteCmpSpec ws).withCost fun _ _ => 20 * 1) :=
     (tdWriteCmp_meets (hpd "tdWriteCmp" (fun _ => tdWriteCmp)
-      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by omega
+      (by simp [prefixDataMod]))).withCost_mono fun _ _ => by wr_omega
   have hinter : Meets ws prog (idx "tdSortedInter")
       ((tdSortedInterSpec ws).withCost fun (as, bs, _) _ => 80 * (as.length + bs.length + 1)) :=
     (tdSortedInter_meets (hpd "tdSortedInter" (fun _ => tdSortedInter)
-      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; omega
+      (by simp [prefixDataMod]))).withCost_mono fun (as, bs, _) _ => by dsimp only; wr_omega
   have hK2 : Meets ws prog (idx "tdAdhesion")
       ((tdAdhesionSpec ws).withCost fun (_, B, _, _, _, _, _, _) _ => K2 * (B + 1)) :=
     (tdAdhesion_meets (Tinter := fun a b => 80 * (a + b + 1))
       (hpd "tdAdhesion" (fun i => tdAdhesion (i "tdSortedInter")) (by simp [prefixDataMod]))
-      hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by omega))).withCost_mono
-      fun (_, B, _, _, _, _, _, _) _ => by dsimp only [K2]; omega
+      hinter (fun _ _ _ _ h1 h2 => Nat.mul_le_mul_left 80 (by wr_omega))).withCost_mono
+      fun (_, B, _, _, _, _, _, _) _ => by dsimp only [K2]; wr_omega
   have hK1 : Meets ws prog (idx "tdRecomputeStats")
       ((tdRecomputeStatsSpec ws).withCost fun d _ => K1 * (d.B + 1)) :=
     (tdRecomputeStats_meets (Tget := 30 * 1) (Twcmp := 20 * 1) (Tadh := fun B => K2 * (B + 1))
       (hpd "tdRecomputeStats" (fun i => tdRecomputeStats (i "tdGetOrZero") (i "tdAdhesion")
         (i "tdWriteCmp")) (by simp [prefixDataMod])) hget hK2 hwcmp).withCost_mono
-      fun d _ => by dsimp only [K1, K2]; omega
+      fun d _ => by dsimp only [K1, K2]; wr_omega
   have hnode : ∀ (ℓ₀ numColors n : ℕ) (vcol : ℕ → Fin (2 ^ numColors))
       (A : Mso.DTA (Fin (treeAlphabetSize ℓ₀ (2 ^ numColors) 1) × (Fin 1 → Bool))),
       Meets ws prog (idx "witRecomputeNode")
@@ -495,7 +495,7 @@ theorem witPrefixMod_meetsO :
       (hK3 hwa hwe ℓ₀ numColors n vcol A)
   refine ⟨hnode, fun ℓ₀ numColors n vcol A => ?_⟩
   exact tdRebuildBottomUp_meets_const (C := fun ell => witEvalCost ℓ₀ A.numStates + ell + 2)
-    (fun _ => by omega)
+    (fun _ => by wr_omega)
     (hwp "witTdRebuildBottomUp" (fun i => tdRebuildBottomUp (i "witRecomputeNode"))
       (by simp [witPrefixMod]))
     (hnode ℓ₀ numColors n vcol A)

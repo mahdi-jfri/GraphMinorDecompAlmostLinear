@@ -117,7 +117,7 @@ wram_def surfStart (openP stageP : ℕ) (k, p, dv, M, z, o, hp) {
 
 private theorem free_rem (a R r : ℕ) (h : r ≤ R) :
     Assn.free a R = Assn.free a r * Assn.free (a + r) (R - r) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- **Stage `0` and the stages after it** (Lemma 10.1): `surfStart` meets
@@ -147,9 +147,9 @@ theorem surfStart_meets {w : ℕ} {prog : Program} {f openP stageP : ℕ} {F : S
   rw [hbud] at hhp ⊢
   sep_apply (show Assn.free hp (openBud N + SB + 200 + rem) =
       Assn.free hp (openBud out.length + (openBud N - openBud out.length + SB + rem + 200)) by
-    congr 1; omega)
-  have hσ10 : 10 ≤ σ := by omega
-  have hsσ : s₀ < σ := by omega
+    congr 1; wr_omega)
+  have hσ10 : 10 ≤ σ := by wr_omega
+  have hsσ : s₀ < σ := by wr_omega
   sep_step from (⟨G, H.n, σ, hW, W, M, s₀, out,
     openBud N - openBud out.length + SB + rem + 200⟩ : OpenIdx)
   -- the header of stage `0`
@@ -175,31 +175,31 @@ theorem surfStart_meets {w : ℕ} {prog : Program} {f openP stageP : ℕ} {F : S
     simp only [stageWords, Assn.list_append, Nat.add_assoc])
   have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; omega
+        St.cylWords.length := by simp [stageWords]; wr_omega
   -- the stages
   obtain ⟨R0, hR0⟩ : ∃ r, r = openBud N - openBud out.length + rem + 200 := ⟨_, rfl⟩
   sep_apply (show Assn.free (y + (stageWords Al St.R.words St.emb.vList St.emb.eList
       St.cylWords).length) (openBud N - openBud out.length + SB + rem + 200) =
       Assn.free (y + (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length)
         (stageBud F H.n M (H.n.choose 2) (openBud N) + R0) by
-    rw [hSB, show openBud N - openBud out.length + SB + rem + 200 = SB + R0 by omega])
+    rw [hSB, show openBud N - openBud out.length + SB + rem + 200 = SB + R0 by wr_omega])
   have hhyp : StageHyps F WD t0 M 0 s₀ (G := G) H (H.n.choose 2) :=
-    ⟨hHs, hnp, hHG, h_4, hM.symm, by omega, by rw [hdd]; omega, by omega, by rw [hdd, hs₀]⟩
+    ⟨hHs, hnp, hHG, h_4, hM.symm, by wr_omega, by rw [hdd]; wr_omega, by wr_omega, by rw [hdd, hs₀]⟩
   have hNs : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length ≤
-      openBud N := by omega
-  have hsw : s₀ < 2 ^ w := by omega
+      openBud N := by wr_omega
+  have hsw : s₀ < 2 ^ w := by wr_omega
   have hfitS : y + (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length +
-      stageBud F H.n M (H.n.choose 2) (openBud N) + R0 < 2 ^ w := by rw [hSB]; omega
+      stageBud F H.n M (H.n.choose 2) (openBud N) + R0 < 2 ^ w := by rw [hSB]; wr_omega
   sep_step from (⟨G, σ, WD, t0, M, keep, 0, s₀, H.n.choose 2, St, Al, H, H.n.choose 2,
     openBud N, R0⟩ : StageIdx)
   have hout := ‹SurfaceOutWith _ _ _ _ _ _ _›
   have hres : Lemma101Result H G σ hW W Al' R :=
-    lemma101Result_of_out (by rw [hdd, hs₀]; omega) ‹Al'.Nodup› hout h_5
+    lemma101Result_of_out (by rw [hdd, hs₀]; wr_omega) ‹Al'.Nodup› hout h_5
   have hyv := ‹y_1 + (surfaceOutWords Al' R).length ≤ v›
-  have hy2 : hp + 2 ≤ y_1 := by omega
-  have hvb : v ≤ hp + startBud F H N := by rw [hbud]; omega
+  have hy2 : hp + 2 ≤ y_1 := by wr_omega
+  have hvb : v ≤ hp + startBud F H N := by rw [hbud]; wr_omega
   clear * - hres hy2 hyv hvb hSB hON hOL hN hbud hR0 hdd hM hs₀
-  sep_apply (free_rem v R0 rem (by omega))
+  sep_apply (free_rem v R0 rem (by wr_omega))
   sep_step
   sep_step
   sep_step
@@ -315,8 +315,8 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   have hKp := not_completeGraph_hasMinor hHs hHG
   have hKpW : ¬ (Wall.completeGraph H.n).HasMinor G := by
     rw [← completeGraph_eq_wallCompleteGraph]; exact hKp
-  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; omega
-  have hH0 : H.encode[0]'(by omega) = H.n := rfl
+  have hlen2 : 2 ≤ H.encode.length := by rw [graph_encode_length]; wr_omega
+  have hH0 : H.encode[0]'(by wr_omega) = H.n := rfl
   have hhead : H.encode.headD 0 = H.n := rfl
   obtain ⟨M, hM⟩ : ∃ M, surfaceMeshBound H.encode = M := ⟨_, rfl⟩
   obtain ⟨dd, hdd⟩ : ∃ d, surfaceD F.D H.n = d := ⟨_, rfl⟩
@@ -332,9 +332,9 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   have hσD := le_surfaceSigma_apices F.m H.n dd M
   rw [hσ] at hσD
   have hC10 : 10 ≤ H.n.choose 2 := Nat.choose_le_choose 2 hp5
-  have hDle : dd ≤ H.n.choose 2 * dd := Nat.le_mul_of_pos_left _ (by omega)
-  have hdd' : dd = F.D H.n + (1 - F.D H.n) := by rw [← hdd]; show max _ 1 = _; omega
-  have hDw : F.D H.n < 2 ^ w := by omega
+  have hDle : dd ≤ H.n.choose 2 * dd := Nat.le_mul_of_pos_left _ (by wr_omega)
+  have hdd' : dd = F.D H.n + (1 - F.D H.n) := by rw [← hdd]; show max _ 1 = _; wr_omega
+  have hDw : F.D H.n < 2 ^ w := by wr_omega
   have hch : H.n * (H.n - 1) / 2 = H.n.choose 2 := (Nat.choose_two_right H.n).symm
   have hs₀ := max_le_surfaceSizeFrom F.m H.n dd M (H.n.choose 2)
   have hrings := le_surfaceSigma_rings F.m H.n dd M
@@ -356,7 +356,7 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   rw [hbud] at hhm ⊢
   have hfree : Assn.free h (bud + rem) = (h ↦ 0) * ((h + 1 ↦ 0) *
       Assn.free (h + 2) (T_D H.n + (bud + rem - 2 - T_D H.n))) := by
-    conv_lhs => rw [show bud + rem = (T_D H.n + (bud + rem - 2 - T_D H.n)) + 1 + 1 by omega]
+    conv_lhs => rw [show bud + rem = (T_D H.n + (bud + rem - 2 - T_D H.n)) + 1 + 1 by wr_omega]
     rw [Assn.free_succ, Assn.free_succ]
   sep_apply hfree
   sep_step
@@ -373,7 +373,7 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   sep_apply (show Assn.free v1 (bud + rem - 2 - T_D H.n) = Assn.free v1 (meshOrderSpace H + 2 +
       (bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2))) by
     rw [show meshOrderSpace H + 2 + (bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2)) =
-      bud + rem - 2 - T_D H.n by omega])
+      bud + rem - 2 - T_D H.n by wr_omega])
   sep_step from (H, bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2))
   sep_step
   have hmo : M = mo := (‹mo = _›.trans hM).symm
@@ -384,9 +384,9 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   sep_apply (show Assn.free v2 (bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2)) =
       Assn.free v2 (surfSigmaSpace F.m F.T_m H.n dd M + R3) by
     rw [show surfSigmaSpace F.m F.T_m H.n dd M + R3 =
-      bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2) by omega])
+      bud + rem - 2 - T_D H.n - (meshOrderSpace H + 2) by wr_omega])
   have hσw' : surfaceSigma F.m H.n dd M < 2 ^ w := by rw [hσ]; exact hσw
-  have hsgw : v2 + surfSigmaSpace F.m F.T_m H.n dd M + R3 < 2 ^ w := by omega
+  have hsgw : v2 + surfSigmaSpace F.m F.T_m H.n dd M + R3 < 2 ^ w := by wr_omega
   sep_step from (H.n, dd, M, R3)
   sep_step
   have hsg : σ = sg := (‹sg = _›.trans hσ).symm
@@ -396,49 +396,50 @@ theorem surfMain_meets {w : ℕ} {prog : Program} {f dP meshP sigmaP c1P sizeP s
   have hC1r : ∀ r, lemma131Cost c1 ⟨G, H.n, σ, hW, W, wallEnc, r⟩ = C1 := fun _ => hC1e.symm
   sep_apply (show Assn.free v3 R3 =
       Assn.free v3 (lemma131Cost c1 ⟨G, H.n, σ, hW, W, wallEnc, R4⟩ + R4) by
-    rw [hC1r, show C1 + R4 = R3 by omega])
+    rw [hC1r, show C1 + R4 = R3 by wr_omega])
   have hQle : wallStateHeight H.n σ ≤ hW := by rw [hQ]; exact hQc
   have hc1w : v3 + lemma131Cost c1 ⟨G, H.n, σ, hW, W, wallEnc, R4⟩ + R4 < 2 ^ w := by
-    rw [hC1r]; omega
+    rw [hC1r]; wr_omega
   have hc1i : ((lemma131Cost c1 ⟨G, H.n, σ, hW, W, wallEnc, R4⟩ : ℕ) : ℤ) = C1 := by rw [hC1r]
   have hc1n := hC1r R4
   sep_step from (⟨G, H.n, σ, hW, W, wallEnc, R4⟩ : Lemma131Idx)
   have hans := ‹IsLemma131Answer G H.n σ W _›
   sep_step
   -- the size `s₀` of stage `0`
-  have hCd : H.n.choose 2 ≤ H.n.choose 2 * dd := Nat.le_mul_of_pos_right _ (by omega)
+  have hCd : H.n.choose 2 ≤ H.n.choose 2 * dd := Nat.le_mul_of_pos_right _ (by wr_omega)
   have hnn : H.n * (H.n - 1) < 2 ^ w := by
     have h2 := Nat.div_mul_cancel (Nat.even_mul_pred_self H.n).two_dvd
-    omega
+    wr_omega
   sep_step
   obtain ⟨R5, hR5⟩ : ∃ r, r = R4 - surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) := ⟨_, rfl⟩
   sep_apply (show Assn.free v4 R4 =
       Assn.free v4 (surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) + R5) by
-    rw [show surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) + R5 = R4 by omega])
-  have hszw : surfaceSizeFrom F.m H.n dd M (H.n.choose 2) < 2 ^ w := by omega
-  have hszw' : v4 + surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) + R5 < 2 ^ w := by omega
+    rw [show surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) + R5 = R4 by wr_omega])
+  have hszw : surfaceSizeFrom F.m H.n dd M (H.n.choose 2) < 2 ^ w := by wr_omega
+  have hszw' : v4 + surfSizeSpace F.m F.T_m H.n dd M (H.n.choose 2) + R5 < 2 ^ w := by wr_omega
   sep_step from (H.n, dd, M, H.n.choose 2, R5)
   sep_step
   subst ‹z = _›
   -- the stages
   obtain ⟨R6, hR6⟩ : ∃ r, r = R5 - SB := ⟨_, rfl⟩
   sep_apply (show Assn.free v5 R5 = Assn.free v5 (startBud F H C1 + R6) by
-    rw [hSB, show SB + R6 = R5 by omega])
+    rw [hSB, show SB + R6 = R5 by wr_omega])
   have hzE : surfaceSizeFrom F.m H.n dd M (H.n.choose 2) = surfaceSizeFrom F.m H.n
       (surfaceD F.D H.n) (surfaceMeshBound H.encode) (H.n.choose 2) := by rw [hdd, hM]
   have hddE : dd = surfaceD F.D H.n := hdd.symm
   have hME : M = surfaceMeshBound H.encode := hM.symm
   have hσE : σ = surfaceSigma F.m H.n (surfaceD F.D H.n) (surfaceMeshBound H.encode) := by
     rw [← hσ, hdd, hM]
-  have hoN : out.length ≤ C1 := by omega
-  have hstw : v5 + startBud F H C1 + R6 < 2 ^ w := by rw [hSB]; omega
+  have hoN : out.length ≤ C1 := by wr_omega
+  have hstw : v5 + startBud F H C1 + R6 < 2 ^ w := by rw [hSB]; wr_omega
   sep_step from (⟨G, H, σ, hW, W, out, C1, R6⟩ : StartIdx)
   have hres := ‹Lemma101Result H G σ hW W _ _›
+  rw [← hσdef] at hres
   have hyv := ‹y + (surfaceOutWords _ _).length ≤ v›
-  have hy2 : h + 2 ≤ y := by omega
-  have hvb : v ≤ h + bud := by omega
+  have hy2 : h + 2 ≤ y := by wr_omega
+  have hvb : v ≤ h + bud := by wr_omega
   clear * - hres hyv hy2 hvb hR3 hR4 hR5 hR6 hbudE hbud hSB hC1r hc1n hσdef
-  sep_apply (free_rem v R6 rem (by omega))
+  sep_apply (free_rem v R6 rem (by wr_omega))
   sep_step
   sep_step
   sep_step

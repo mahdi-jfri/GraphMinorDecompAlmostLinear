@@ -320,9 +320,9 @@ private lemma markCellsMappedFold_le (idxs : List ℕ) (f : ℕ → List ℕ) (m
     simp only [markCellsMappedFold]
     rw [markMappedFold_getD _ 0 mapTbl (baseVal + m) _ _ x (by rw [hlen]; exact hx)]
     split_ifs
-    · exact Or.inl (by omega)
-    · rcases ih (by omega) x hx with h | h
-      · exact Or.inl (by omega)
+    · exact Or.inl (by wr_omega)
+    · rcases ih (by wr_omega) x hx with h | h
+      · exact Or.inl (by wr_omega)
       · exact Or.inr h
 
 public theorem sphereEdgesPhase_meets {w : ℕ} {p : Program} {f markCellsMapP bucketP colEdgeP : ℕ}
@@ -348,13 +348,13 @@ public theorem sphereEdgesPhase_meets {w : ℕ} {p : Program} {f markCellsMapP b
   have howLe : ∀ e < ow.length, ow.getD e 0 ≤ kept.length := by
     intro e he
     have h0 : ∀ x < (List.replicate G.m 0).length, (List.replicate G.m 0).getD x 0 ≤ 1 := by
-      intro x hx; rw [List.getD_eq_getElem _ _ hx, List.getElem_replicate]; omega
+      intro x hx; rw [List.getD_eq_getElem _ _ hx, List.getElem_replicate]; wr_omega
     rcases markCellsMappedFold_le kept fE compEdgeToG 1 (List.replicate G.m 0) h0
-        kept.length le_rfl e (by simp; omega) with h | h
-    · dsimp only [ow]; omega
+        kept.length le_rfl e (by simp; wr_omega) with h | h
+    · dsimp only [ow]; wr_omega
     · by_cases hk0 : kept.length = 0
       · simp [ow, hk0, markCellsMappedFold]
-      · dsimp only [ow]; omega
+      · dsimp only [ow]; wr_omega
   rw [howEq, ← howL]
   sep_step from (ow, kept.length)
   rw [howL]
@@ -438,7 +438,7 @@ public theorem sphereMarkVerts_meets {w : ℕ} {p : Program} {f markSlP markCell
   have hvLt : ∀ i ∈ kept, ∀ v ∈ fV i, v < v1.length := fun i hi v hv => by rw [hv1L]; exact (hkeptOk i hi).2 v hv
   sep_step from (⟨kept, nC, fV, v1⟩ : MarkCellsInput)
   sep_step
-  · dsimp only [markCellsValCost]; omega
+  · dsimp only [markCellsValCost]; wr_omega
 
 /-! ## 4. `sphereEmitHead`: Emit `M_sph.encode ++ (kSph + 1) :: c_e.encode` -/
 
@@ -520,9 +520,9 @@ public theorem sphereEmitHead_meets {w : ℕ} {p : Program} {f emitMapP emitCell
   have hsp1 : Assn.free (pOut + (1 + 4 * M_sph.F)) (rem - (1 + 4 * M_sph.F)) =
       (pOut + (1 + 4 * M_sph.F) ↦ 0) * Assn.free (pOut + (1 + 4 * M_sph.F + 1)) (rem - (1 + 4 * M_sph.F) - 1) := by
     have h1 := Assn.free_add' (pOut + (1 + 4 * M_sph.F)) 1 (rem - (1 + 4 * M_sph.F) - 1)
-    rw [show 1 + (rem - (1 + 4 * M_sph.F) - 1) = rem - (1 + 4 * M_sph.F) by omega,
+    rw [show 1 + (rem - (1 + 4 * M_sph.F) - 1) = rem - (1 + 4 * M_sph.F) by wr_omega,
         Assn.free_succ, Assn.free_zero, mul_one,
-        show pOut + (1 + 4 * M_sph.F) + 1 = pOut + (1 + 4 * M_sph.F + 1) by omega] at h1
+        show pOut + (1 + 4 * M_sph.F) + 1 = pOut + (1 + 4 * M_sph.F + 1) by wr_omega] at h1
     exact h1
   sep_apply hsp1
   sep_step -- mem[pOut + pos] := kSph + 1
@@ -548,10 +548,10 @@ public theorem sphereEmitHead_meets {w : ℕ} {p : Program} {f emitMapP emitCell
     simp [List.append_assoc]
   have hpref_len : (M_sph.encode ++ (kSph + 1) :: c_e.encode).length =
       (M_sph.encode ++ [kSph + 1]).length + (c_e.ports.length + c_e.verts.length + c_e.edges.length + 4) := by
-    simp [hp1L, hmL, hcel]; omega
+    simp [hp1L, hmL, hcel]; wr_omega
   rw [hce_eq, hpref_eq, ← hpref_len, Nat.sub_sub, Nat.sub_sub,
       show 1 + 4 * M_sph.F + (1 + (c_e.ports.length + c_e.verts.length + c_e.edges.length + 4)) =
-        (M_sph.encode ++ (kSph + 1) :: c_e.encode).length by rw [hpref_len, hp1L]; omega]
+        (M_sph.encode ++ (kSph + 1) :: c_e.encode).length by rw [hpref_len, hp1L]; wr_omega]
   sep_step
 
 end MinorDecomp.Wall

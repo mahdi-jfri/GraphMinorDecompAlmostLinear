@@ -60,8 +60,8 @@ lemma bag_inter_range_succ (D : TreeDecomp) (t v : ℕ) :
       · exact Or.inr ⟨hu, h'⟩
       · exact Or.inl h'
     · rintro (rfl | ⟨hu, hlt⟩)
-      · exact ⟨h, by omega⟩
-      · exact ⟨hu, by omega⟩
+      · exact ⟨h, by wr_omega⟩
+      · exact ⟨hu, by wr_omega⟩
   · simp only [Finset.mem_inter, Finset.mem_range]
     constructor
     · rintro ⟨hu, hlt⟩
@@ -69,7 +69,7 @@ lemma bag_inter_range_succ (D : TreeDecomp) (t v : ℕ) :
       · exact ⟨hu, h'⟩
       · exact absurd hu h
     · rintro ⟨hu, hlt⟩
-      exact ⟨hu, by omega⟩
+      exact ⟨hu, by wr_omega⟩
 
 theorem slCopyBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some slCopyBag) :
     Meets w p f ((slCopyBagSpec w).withCost fun x _ => 40 * x.2.1 + 20) := by
@@ -78,7 +78,7 @@ theorem slCopyBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     Assn.list xm (wsMarks n (D.bag t ∩ Finset.range 0)) by simp)
   sep_for fun v => ⟨[bm, n, t, xm, v], v ≤ n, 30 * (n - v) + 5,
     [Assn.list bm (D.slBM n), Assn.list xm (wsMarks n (D.bag t ∩ Finset.range v))]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hxl : v < (wsMarks n (D.bag t ∩ Finset.range v)).length := by
       rw [length_wsMarks]; exact hhi
@@ -211,7 +211,7 @@ lemma alNumCost_le {N : ℕ → List ℕ} {Cl : List ℕ} {s : ℕ} (hs : Cl.len
     simpa using this
   unfold alNumCost
   have : Cl.length * s ≤ s * s := Nat.mul_le_mul_right s hs
-  omega
+  wr_omega
 
 theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
     (hp : p.procs[f]? = some (slBig cp wf nmk fi))
@@ -221,18 +221,18 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
     (hfi : Meets w p fi ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10)) :
     Meets w p f ((slBigSpec w).withCost fun x _ => slBigCost x.s x.k x.G.n) := by
   sep_enter ⟨G, N, s, k, D, t, buf, ob, vb⟩ with hG hN hD hst hk hks hbuf hob hvn hvw hKn hs2
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have ht : (t : ℕ) < D.k := t.2
   have hbt : D.bag t ∩ Finset.range G.n = D.bag t :=
     Finset.inter_eq_left.mpr (TreeDecomp.bag_subset_range hD t)
   have hnw : G.n < 2 ^ w := by
-    have : G.n ≤ D.k * G.n := Nat.le_mul_of_pos_left _ (by omega)
-    omega
+    have : G.n ≤ D.k * G.n := Nat.le_mul_of_pos_left _ (by wr_omega)
+    wr_omega
   sep_step from (D, G.n, (t : ℕ))
   rw [hbt]
   sep_step
   obtain ⟨W, hW⟩ : ∃ W, slBigTurn s k = W := ⟨_, rfl⟩
-  have hW60 : 60 ≤ W := by rw [← hW]; unfold slBigTurn; omega
+  have hW60 : 60 ≤ W := by rw [← hW]; unfold slBigTurn; wr_omega
   unfold slBigCost
   rw [hW]
   sep_for (fun v (q : List ℕ × List ℕ) => ⟨[bm, G.n, t, o, nb, s, k, xm, st, dP, nm, obP, vl,
@@ -246,10 +246,10 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
         Assn.list mS (wsMarks G.n ∅)]⟩) with ⟨b0, o0⟩
   · have hv : v < G.n := hhi
     have hd := lp_deg N hv
-    have hol : v + 1 < (offsets G.n N).length := by rw [length_offsets]; omega
+    have hol : v + 1 < (offsets G.n N).length := by rw [length_offsets]; wr_omega
     have hWv : (W : ℤ) ≤ (↑G.n - ↑v) * ↑W := by
-      have : (1 : ℤ) ≤ ↑G.n - ↑v := by omega
-      nlinarith
+      have : (1 : ℤ) ≤ ↑G.n - ↑v := by wr_omega
+      wr_nlinarith
     sep_apply (adj_eq o nb G.n N).symm
     sep_step
     · rw [hd] at hcond
@@ -259,7 +259,7 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
       have hWc : (wsFindCost ⟨G, N, s, k, v, D, t, b0, o0⟩ [o, nb, s, k, xm, st, dP, nm, obP, v] :
           ℤ) + 60 = W := by rw [← hW]; unfold slBigTurn wsFindCost; push_cast; ring
       sep_step
-      · obtain ⟨hrs, hnd, -, hws⟩ := h_2 (by omega)
+      · obtain ⟨hrs, hnd, -, hws⟩ := h_2 (by wr_omega)
         have hOn := subset_range_of_ws hws
         have hCn : ∀ c ∈ ob'.take r, c < G.n := fun c hc =>
           Finset.mem_range.mp (hOn (List.mem_toFinset.mpr hc))
@@ -269,8 +269,8 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
             simp only [Finset.mem_sdiff, Finset.mem_union, not_and, not_not]
             exact ⟨Or.inl (List.mem_toFinset.mpr hc), fun _ => List.mem_toFinset.mpr hc⟩
           exact ((hN.mem_lowDeg hG).mp (hws.2.2.1 hcA)).2
-        have hlen : (ob'.take r).length = r := by simp; omega
-        have hnc := alNumCost_le (N := N) (Cl := ob'.take r) (s := s) (by omega) hCs
+        have hlen : (ob'.take r).length = r := by simp; wr_omega
+        have hnc := alNumCost_le (N := N) (Cl := ob'.take r) (s := s) (by wr_omega) hCs
         sep_apply (show Assn.list obP ob' = Assn.list obP (ob'.take r ++ ob'.drop r) by
           rw [List.take_append_drop])
         sep_step from (⟨G, N, ob'.take r, ob'.drop r, vb⟩ : SlNbrArg)
@@ -285,8 +285,8 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
         sep_run
         all_goals first
           | exact Or.inl ⟨rfl, by rw [range_sdiff_nbr hG]; exact hws⟩
-          | (simp only [slNbrMarksCost, length_wsMarks]; push_cast; linarith)
-      · have hr0 : r = 0 := by omega
+          | (simp only [slNbrMarksCost, length_wsMarks]; push_cast; wr_linarith)
+      · have hr0 : r = 0 := by wr_omega
         have step : ∀ u < v + 1, u ∈ G.lowDeg s → ∀ A B, D.IsWellStructured G s k t A B →
             u ∉ A := fun u hu huL A B hws => by
           rcases Nat.lt_succ_iff_lt_or_eq.mp hu with h' | rfl
@@ -300,7 +300,7 @@ theorem slBig_meets {w : ℕ} {p : Program} {f cp wf nmk fi : ℕ}
         rcases Nat.lt_succ_iff_lt_or_eq.mp hu with h' | rfl
         · exact hinv_3 u h' huL A B hws
         · rw [hd] at hcond
-          exact absurd ((hN.mem_lowDeg hG).mp huL).2 (by omega)
+          exact absurd ((hN.mem_lowDeg hG).mp huL).2 (by wr_omega)
       sep_run
   · have e : List.replicate (wsMarks G.n (D.bag t)).length 0 = wsMarks G.n ∅ := by
       simp [wsMarks_empty, length_wsMarks]

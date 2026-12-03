@@ -126,19 +126,19 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
   have hXcard : X.card ≤ ell + 1 := le_trans (Finset.card_le_card hXsub) hBcard
   have hYadh_card : Y_adh.card ≤ ell + 1 := le_trans (Finset.card_le_card hYsub) hBcard
   have hZadh_card : Z_adh.card ≤ ell + 1 := le_trans (Finset.card_le_card hZsub) hBcard
-  have hXleM : X.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hYadh_leM : Y_adh.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; omega
+  have hXleM : X.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hYadh_leM : Y_adh.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
   have hBsub_leM : (HB.verts \ X).card ≤ M :=
     le_trans (Finset.card_le_card Finset.sdiff_subset) hB_leM
   have hqys_le : qys.length ≤ clMaxStates c ell := clStateRep_length_le hYadh_card hrepY
   have hqzs_le : qzs.length ≤ clMaxStates c ell := clStateRep_length_le hZadh_card hrepZ
   have hqysE_ws : qys.length * E < 2 ^ ws := by
     have : qys.length * E ≤ capOut * E := Nat.mul_le_mul_right E (le_trans hqys_le hcapOut)
-    dsimp only [E] at this ⊢; omega
+    dsimp only [E] at this ⊢; wr_omega
   have hqzsE_ws : qzs.length * E < 2 ^ ws := by
     have : qzs.length * E ≤ capOut * E := Nat.mul_le_mul_right E (le_trans hqzs_le hcapOut)
-    dsimp only [E] at this ⊢; omega
+    dsimp only [E] at this ⊢; wr_omega
   have hlen_qys : (encodeClState c ell qys).length = qys.length * E :=
     encodeClState_length (fun q hq => clEntryValid_card_le hYadh_card (hrepY.2.2 q hq))
   have hpSy_end : qys.length > 0 → pSy + qys.length * E ≤ 2 ^ ws := fun hpos => by
@@ -147,7 +147,7 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
   have hinitS_len : initS.length = clTransScrWords c ell := by assumption
   have hscr_eq : clTransScrWords c ell = 2 * M + (6 * M + 9 * (M * M) + (14 * M + 9 * (M * M) + E)) := by
     unfold clTransScrWords clTransZScrWords clEnumScrWords; dsimp only [M, E]; ring
-  have hscr_pos : 0 < clTransScrWords c ell := by rw [hscr_eq]; omega
+  have hscr_pos : 0 < clTransScrWords c ell := by rw [hscr_eq]; wr_omega
   have hscr_end : pscrTrans + clTransScrWords c ell ≤ 2 ^ ws := by
     have := hwords_8 (List.ne_nil_of_length_pos (by rw [hinitS_len]; exact hscr_pos))
     rwa [hinitS_len] at this
@@ -156,20 +156,23 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
     rw [← hscr_eq]; exact hws
   have hscr_end' : pscrTrans + (2 * M + (6 * M + 9 * (M * M) + (14 * M + 9 * (M * M) + E))) ≤ 2 ^ ws := by
     rw [← hscr_eq]; exact hscr_end
-  have hM_ws : M < 2 ^ ws := by omega
-  have hcell_ws : c + ell < 2 ^ ws := by dsimp only [M, clMaxVerts] at hM_ws; omega
-  have hM2_ws : M * M < 2 ^ ws := by omega
-  have h2M_ws : 2 + M < 2 ^ ws := by omega
-  have hE_ws : E < 2 ^ ws := by omega
-  have hp1_ws : pscrTrans + M < 2 ^ ws := by omega
-  have hp2_ws : pscrTrans + M + M < 2 ^ ws := by omega
+  have hM_ws : M < 2 ^ ws := by wr_omega
+  have hcell_ws : c + ell < 2 ^ ws := by dsimp only [M, clMaxVerts] at hM_ws; wr_omega
+  have hM2_ws : M * M < 2 ^ ws := by wr_omega
+  have h2M_ws : 2 + M < 2 ^ ws := by wr_omega
+  have hE_ws : E < 2 ^ ws := by wr_omega
+  have hMu_ws : c + ell + 1 < 2 ^ ws := hM_ws
+  have hM2u_ws : (c + ell + 1) * (c + ell + 1) < 2 ^ ws := hM2_ws
+  have hEu_ws : 2 + (c + ell + 1) + (c + ell + 1) * (c + ell + 1) < 2 ^ ws := hE_ws
+  have hp1_ws : pscrTrans + M < 2 ^ ws := by wr_omega
+  have hp2_ws : pscrTrans + M + M < 2 ^ ws := by wr_omega
   have hsplit_scr : Assn.block pscrTrans (clTransScrWords c ell) =
       Assn.block pscrTrans M *
       Assn.block (pscrTrans + M) M *
       Assn.block (pscrTrans + M + M) (clTransZScrWords c ell) := by
     unfold clTransScrWords
     have hsum : 2 * clMaxVerts c ell + clTransZScrWords c ell = M + M + clTransZScrWords c ell := by
-      dsimp only [M]; omega
+      dsimp only [M]; wr_omega
     conv_lhs => rw [hsum, Assn.block_add, Assn.block_add]
     simp only [← Nat.add_assoc]
   sep_apply hsplit_scr
@@ -184,7 +187,7 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
   try subst pscrZ
   -- `kBsub := diffP(pvB, kB, pX, kX, pBsub)`
   have hB_sort_le : (HB.verts.sort (· ≤ ·)).length ≤ M := by rw [Finset.length_sort]; exact hB_leM
-  have hws_diff1 : M + (X.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; omega
+  have hws_diff1 : M + (X.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; wr_omega
   sep_step from (HB.verts.sort (· ≤ ·), X.sort (· ≤ ·), M)
   subst kBsub
   have hBsub_list : (HB.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ X.sort (· ≤ ·))) =
@@ -232,27 +235,27 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
     with ⟨iy, qsCur, pqy0, kHy0, pvHy0, kY0⟩
   · rw [ClTransInv_def] at hinv
     rcases hinv with ⟨hiy_le, hrepCur⟩
-    have hiy_lt : iy < qys.length := by omega
-    set qy := qys[iy]'hiy_lt
+    have hiy_lt : iy < qys.length := by wr_omega
+    wr_set qy := qys[iy]'hiy_lt
     have hqy_mem : qy ∈ qys := List.getElem_mem hiy_lt
     have hqy_val : ClEntryValid c ell Y_adh qy := hrepY.2.2 qy hqy_mem
     have hHy_card : qy.2.verts.card ≤ M := clEntryValid_card_le hYadh_card hqy_val
-    set Y := qy.2.verts \ Y_adh
+    wr_set Y := qy.2.verts \ Y_adh
     have hY_le_M : Y.card ≤ M := le_trans (Finset.card_le_card Finset.sdiff_subset) hHy_card
     have hiyE_lt : iy * E < qys.length * E := Nat.mul_lt_mul_of_pos_right hiy_lt hE_pos
-    have hiyE_ws : iy * E < 2 ^ ws := by omega
+    have hiyE_ws : iy * E < 2 ^ ws := by wr_omega
     have hpqy_end : pSy + iy * E + E ≤ 2 ^ ws := by
-      have h1 := hpSy_end (by omega)
-      have h2 : (iy + 1) * E ≤ qys.length * E := Nat.mul_le_mul_right E (by omega)
+      have h1 := hpSy_end (by wr_omega)
+      have h2 : (iy + 1) * E ≤ qys.length * E := Nat.mul_le_mul_right E (by wr_omega)
       have h3 : iy * E + E = (iy + 1) * E := by ring
-      omega
-    have hpqy_ws : pSy + iy * E < 2 ^ ws := by omega
-    have hpqy_1 : pSy + iy * E + 1 < 2 ^ ws := by have : E = 2 + M + M * M := rfl; omega
-    have hpqy_2 : pSy + iy * E + 2 < 2 ^ ws := by have : E = 2 + M + M * M := rfl; omega
+      wr_omega
+    have hpqy_ws : pSy + iy * E < 2 ^ ws := by wr_omega
+    have hpqy_1 : pSy + iy * E + 1 < 2 ^ ws := by have : E = 2 + M + M * M := rfl; wr_omega
+    have hpqy_2 : pSy + iy * E + 2 < 2 ^ ws := by have : E = 2 + M + M * M := rfl; wr_omega
     have hiy1_ws : iy + 1 < 2 ^ ws := by
-      have : iy + 1 ≤ qys.length := by omega
+      have : iy + 1 ≤ qys.length := by wr_omega
       have : qys.length ≤ qys.length * E := Nat.le_mul_of_pos_right _ hE_pos
-      omega
+      wr_omega
     sep_step -- pqy := pSy + iy * E
     try subst pqy
     sep_apply (assn_encodeClState_split_at pSy hYadh_card hrepY.2.2 hiy_lt)
@@ -261,7 +264,7 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
     sep_step -- pvHy := pqy + 2
     -- `kY := diffP(pvHy, kHy, pYadh, kYadh, pY)`
     have hHy_sort_le : (qy.2.verts.sort (· ≤ ·)).length ≤ M := by rw [Finset.length_sort]; exact hHy_card
-    have hws_diff2 : M + (Y_adh.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; omega
+    have hws_diff2 : M + (Y_adh.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; wr_omega
     sep_step from (qy.2.verts.sort (· ≤ ·), Y_adh.sort (· ≤ ·), M)
     subst kY
     have hY_list : (qy.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ Y_adh.sort (· ≤ ·))) =
@@ -291,11 +294,11 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
         clRowCandsLt c HB X Y_adh Z_adh qy qzs qzs.length ⊆
         closureCandidates c HB.verts X Y_adh Z_adh HB.edges Ry Rz := by
       rw [← clAllCandsLt_succ hiy_lt, ← clAllCandsLt_full hrepY.2.1 hrepZ.2.1]
-      exact clAllCandsLt_subset (by omega)
+      exact clAllCandsLt_subset (by wr_omega)
     have huniq_step := candUniqOnClass_mono hCsub_full huniq
     have hws_z : capOut * E + clTransZScrWords c ell + 64 < 2 ^ ws := by
-      have : clTransZScrWords c ell ≤ clTransScrWords c ell := by unfold clTransScrWords; omega
-      dsimp only [E]; omega
+      have : clTransZScrWords c ell ≤ clTransScrWords c ell := by unfold clTransScrWords; wr_omega
+      dsimp only [E]; wr_omega
     sep_step from (c, ell, HB, X, Y_adh, Z_adh, qy, qzs,
         clAllCandsLt c HB X Y_adh Z_adh qys qzs iy, qsCur, capOut)
     have hrepNext : ClStateRep c ell X qsOut
@@ -306,7 +309,7 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
     sep_apply (list_block_le_block_ca (p := pscrTrans + M) (l := Y.sort (· ≤ ·)) (Finset.length_sort _) hY_le_M)
     have hinv' : ClTransInv c ell HB X Y_adh Z_adh qys qzs (iy + 1) qsOut := by
       rw [ClTransInv_def]
-      refine ⟨by omega, ?_⟩
+      refine ⟨by wr_omega, ?_⟩
       rw [clAllCandsLt_succ hiy_lt]
       exact hrepNext
     have hTdiff_le : (Tdiff (qy.2.verts.sort (· ≤ ·)).length (Y_adh.sort (· ≤ ·)).length : ℤ) ≤ Tdiff M M :=
@@ -322,7 +325,7 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
   · -- Loop exit
     rw [ClTransInv_def] at hinv
     rcases hinv with ⟨hiy_le, hrepDone⟩
-    have hiy_eq : iy = qys.length := by omega
+    have hiy_eq : iy = qys.length := by wr_omega
     subst hiy_eq
     rw [clAllCandsLt_full hrepY.2.1 hrepZ.2.1] at hrepDone
     sep_apply (list_block_le_block_ca (p := pscrTrans) (l := (HB.verts \ X).sort (· ≤ ·)) (Finset.length_sort _) hBsub_leM)
@@ -331,10 +334,10 @@ theorem clTrans_meets {ws : ℕ} {prog : Program} {f diffP transZLoopP : ℕ}
   · -- Initial credits
     rw [← hsc_def] at hqys_mul ⊢
     dsimp only [M] at hTdiff0 hqys_mul ⊢
-    push_cast at hqys_mul ⊢; linarith
+    push_cast at hqys_mul ⊢; wr_linarith
   · -- Initial invariant
     rw [ClTransInv_def]
-    refine ⟨by omega, ?_⟩
+    refine ⟨by wr_omega, ?_⟩
     rw [clAllCandsLt_zero]
     exact ⟨by simp, fun q => by simp [filterCandidates], fun _ h => by cases h⟩
 
@@ -438,7 +441,7 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
   have hinitS_len : initS.length = clEvalScrWords c ell := by assumption
   have hscr_eq : clEvalScrWords c ell = 2 * E + (2 * M + (6 * M + 9 * (M * M) + (14 * M + 9 * (M * M) + E))) := by
     unfold clEvalScrWords clTransScrWords clTransZScrWords clEnumScrWords; dsimp only [M, E]; ring
-  have hscr_pos : 0 < clEvalScrWords c ell := by rw [hscr_eq]; omega
+  have hscr_pos : 0 < clEvalScrWords c ell := by rw [hscr_eq]; wr_omega
   have hscr_end : pscrEval + clEvalScrWords c ell ≤ 2 ^ ws := by
     have := hwords_8 (List.ne_nil_of_length_pos (by rw [hinitS_len]; exact hscr_pos))
     rwa [hinitS_len] at this
@@ -447,23 +450,26 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
     rw [← hscr_eq]; exact hws
   have hscr_end' : pscrEval + (2 * E + (2 * M + (6 * M + 9 * (M * M) + (14 * M + 9 * (M * M) + E)))) ≤ 2 ^ ws := by
     rw [← hscr_eq]; exact hscr_end
-  have hM_ws : M < 2 ^ ws := by omega
-  have hcell_ws : c + ell < 2 ^ ws := by dsimp only [M, clMaxVerts] at hM_ws; omega
-  have hM2_ws : M * M < 2 ^ ws := by omega
-  have h2M_ws : 2 + M < 2 ^ ws := by omega
-  have hE_ws : E < 2 ^ ws := by omega
-  have hp1_ws : pscrEval + E < 2 ^ ws := by omega
-  have hp2_ws : pscrEval + E + E < 2 ^ ws := by omega
+  have hM_ws : M < 2 ^ ws := by wr_omega
+  have hcell_ws : c + ell < 2 ^ ws := by dsimp only [M, clMaxVerts] at hM_ws; wr_omega
+  have hM2_ws : M * M < 2 ^ ws := by wr_omega
+  have h2M_ws : 2 + M < 2 ^ ws := by wr_omega
+  have hE_ws : E < 2 ^ ws := by wr_omega
+  have hMu_ws : c + ell + 1 < 2 ^ ws := hM_ws
+  have hM2u_ws : (c + ell + 1) * (c + ell + 1) < 2 ^ ws := hM2_ws
+  have hEu_ws : 2 + (c + ell + 1) + (c + ell + 1) * (c + ell + 1) < 2 ^ ws := hE_ws
+  have hp1_ws : pscrEval + E < 2 ^ ws := by wr_omega
+  have hp2_ws : pscrEval + E + E < 2 ^ ws := by wr_omega
   have hws_tr : capOut * E + clTransScrWords c ell + 64 < 2 ^ ws := by
-    have : clTransScrWords c ell ≤ clEvalScrWords c ell := by unfold clEvalScrWords; omega
-    dsimp only [E]; omega
+    have : clTransScrWords c ell ≤ clEvalScrWords c ell := by unfold clEvalScrWords; wr_omega
+    dsimp only [E]; wr_omega
   have hsplit_scr : Assn.block pscrEval (clEvalScrWords c ell) =
       Assn.block pscrEval E *
       Assn.block (pscrEval + E) E *
       Assn.block (pscrEval + E + E) (clTransScrWords c ell) := by
     unfold clEvalScrWords
     have hsum : 2 * clEntryWords c ell + clTransScrWords c ell = E + E + clTransScrWords c ell := by
-      dsimp only [E]; omega
+      dsimp only [E]; wr_omega
     conv_lhs => rw [hsum, Assn.block_add, Assn.block_add]
     simp only [← Nat.add_assoc]
   sep_apply hsplit_scr
@@ -506,7 +512,7 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
     have hrepD := clStateRep_empty_singleton c ell
     have hempty_sort : (∅ : Finset ℕ).sort (· ≤ ·) = [] := by simp
     have hempty_sub : (∅ : Finset ℕ) ⊆ HB.verts := Finset.empty_subset _
-    have h1_ws : 1 < 2 ^ ws := by omega
+    have h1_ws : 1 < 2 ^ ws := by wr_omega
     sep_apply (show Assn.list pYadh (Y_adh.sort (· ≤ ·)) =
       Assn.list pYadh (Y_adh.sort (· ≤ ·)) * Assn.list pYadh ((∅ : Finset ℕ).sort (· ≤ ·)) from by
       simp [hempty_sort])
@@ -528,7 +534,7 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
       simpa [clTargetCands] using hrepOut
     rw [hd1_len, hd2_len]
     sep_step -- return lenOut
-    dsimp only [E]; push_cast; linarith
+    dsimp only [E]; push_cast; wr_linarith
   · sep_step -- skip
     sep_step -- if arity == 1
     · subst arity
@@ -547,11 +553,11 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
           qy.1 + qz.1 + 2 * c < 2 ^ ws := by
         intro qy hqy qz hqz
         rw [List.mem_singleton.mp hqz]; simpa using hd1 rfl qy hqy
-      have hrepY' := hrepY (by omega)
+      have hrepY' := hrepY (by wr_omega)
       have hrepD := clStateRep_empty_singleton c ell
       have hempty_sort : (∅ : Finset ℕ).sort (· ≤ ·) = [] := by simp
       have hempty_sub : (∅ : Finset ℕ) ⊆ HB.verts := Finset.empty_subset _
-      have h1_ws : 1 < 2 ^ ws := by omega
+      have h1_ws : 1 < 2 ^ ws := by wr_omega
       sep_apply (show Assn.list pZadh (Z_adh.sort (· ≤ ·)) =
         Assn.list pZadh (Z_adh.sort (· ≤ ·)) * Assn.list pZadh ((∅ : Finset ℕ).sort (· ≤ ·)) from by
         simp [hempty_sort])
@@ -568,7 +574,7 @@ theorem clEval_meets {ws : ℕ} {prog : Program} {f fillP transP : ℕ}
       have hTf_nn : (0 : ℤ) ≤ Tfill E := Nat.cast_nonneg _
       rw [hd2_len]
       sep_step -- return lenOut
-      dsimp only [E]; push_cast; linarith
+      dsimp only [E]; push_cast; wr_linarith
     · sep_step -- skip
       have huniq2 : CandUniqOnClass X (closureCandidates c HB.verts X Y_adh Z_adh HB.edges Ry Rz) := by
         simpa [clTargetCands, hcond, hcond_1] using huniq

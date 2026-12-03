@@ -52,32 +52,32 @@ private theorem society_encode_len (S : Society) :
     S.encode.length = 3 + 2 * S.graph.m + S.sites.length := by
   rw [society_encode_split]
   simp only [List.length_append, List.length_cons, List.length_nil, flatEdgePairs_length]
-  simp only [Graph.m]; omega
+  simp only [Graph.m]; wr_omega
 
 theorem society_encode_getElem_gN (S : Society) :
-    S.encode[0]'(by rw [society_encode_len]; omega) = S.graph.n := by
+    S.encode[0]'(by rw [society_encode_len]; wr_omega) = S.graph.n := by
   have h := society_encode_split S
   simp only [h, List.cons_append, List.getElem_cons_zero]
 
 theorem society_encode_getElem_gM (S : Society) :
-    S.encode[1]'(by rw [society_encode_len]; omega) = S.graph.m := by
+    S.encode[1]'(by rw [society_encode_len]; wr_omega) = S.graph.m := by
   have h := society_encode_split S
   simp only [h, List.cons_append, List.getElem_cons_succ, List.getElem_cons_zero]
 
 theorem society_encode_getElem_sitesLen (S : Society) :
-    S.encode[2 + 2 * S.graph.m]'(by rw [society_encode_len]; omega) = S.sites.length := by
+    S.encode[2 + 2 * S.graph.m]'(by rw [society_encode_len]; wr_omega) = S.sites.length := by
   have h : S.encode = ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges) ++
       (S.sites.length :: S.sites) := by
     rw [society_encode_split]; simp [List.append_assoc]
   have hl : ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges).length = 2 + 2 * S.graph.m := by
     simp only [List.length_append, List.length_cons, List.length_nil, flatEdgePairs_length, Graph.m]
   conv_lhs => simp only [h]
-  rw [List.getElem_append_right (by omega)]
-  have hsub : 2 + 2 * S.graph.m - ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges).length = 0 := by omega
+  rw [List.getElem_append_right (by wr_omega)]
+  have hsub : 2 + 2 * S.graph.m - ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges).length = 0 := by wr_omega
   simp only [hsub, List.getElem_cons_zero]
 
 theorem society_encode_getElem_site {S : Society} {c : ℕ} (hc : c < S.sites.length) :
-    S.encode[2 + 2 * S.graph.m + 1 + c]'(by rw [society_encode_len]; omega) = S.sites[c]'hc := by
+    S.encode[2 + 2 * S.graph.m + 1 + c]'(by rw [society_encode_len]; wr_omega) = S.sites[c]'hc := by
   have h : S.encode = ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges ++ [S.sites.length]) ++
       S.sites := by
     rw [society_encode_split]
@@ -85,9 +85,9 @@ theorem society_encode_getElem_site {S : Society} {c : ℕ} (hc : c < S.sites.le
       2 + 2 * S.graph.m + 1 := by
     simp only [List.length_append, List.length_cons, List.length_nil, flatEdgePairs_length, Graph.m]
   conv_lhs => simp only [h]
-  rw [List.getElem_append_right (by omega)]
+  rw [List.getElem_append_right (by wr_omega)]
   have hsub : 2 + 2 * S.graph.m + 1 + c -
-      ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges ++ [S.sites.length]).length = c := by omega
+      ([S.graph.n, S.graph.m] ++ flatEdgePairs S.graph.edges ++ [S.sites.length]).length = c := by wr_omega
   simp only [hsub]
 
 /-- Word offset of path `k` inside `(Transaction.mk Ps).encode`. -/
@@ -101,11 +101,11 @@ theorem pathWordOff_succ {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     pathWordOff Ps (k + 1) = pathWordOff Ps k + (Path.encode (Ps[k]'hk)).length := by
   simp only [pathWordOff, List.take_succ_eq_append_getElem hk, List.flatMap_append,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append]
-  omega
+  wr_omega
 
 theorem path_encode_length (P : Path) :
     (Path.encode P).length = 2 + P.verts.length + P.edges.length := by
-  simp [Path.encode, encList]; omega
+  simp [Path.encode, encList]; wr_omega
 
 theorem tx_encode_split_at {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     (Transaction.mk Ps).encode =
@@ -125,66 +125,66 @@ theorem pathWordOff_add_le_tx_length {Ps : List Path} {k : ℕ} (hk : k < Ps.len
     pathWordOff Ps k + (Path.encode (Ps[k]'hk)).length ≤ (Transaction.mk Ps).encode.length := by
   rw [tx_encode_split_at hk]
   simp only [List.length_append, List.length_cons, pathWordOff]
-  omega
+  wr_omega
 
 theorem tx_encode_getElem_vLen {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     (Transaction.mk Ps).encode[pathWordOff Ps k]'(by
-      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); omega) =
+      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); wr_omega) =
       (Ps[k]'hk).verts.length := by
   have hsp := tx_encode_split_at hk
   have hpre : (Ps.length :: (Ps.take k).flatMap Path.encode).length = pathWordOff Ps k := by
-    simp [pathWordOff]; omega
+    simp [pathWordOff]; wr_omega
   conv_lhs => simp only [hsp, List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by
-    rw [path_encode_length]; omega)]
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by
+    rw [path_encode_length]; wr_omega)]
   simp only [hpre, Nat.sub_self, Path.encode, encList, List.cons_append, List.getElem_cons_zero]
 
 theorem tx_encode_getElem_vert {Ps : List Path} {k i : ℕ} (hk : k < Ps.length)
     (hi : i < (Ps[k]'hk).verts.length) :
     (Transaction.mk Ps).encode[pathWordOff Ps k + 1 + i]'(by
-      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); omega) =
+      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); wr_omega) =
       (Ps[k]'hk).verts[i]'hi := by
   have hsp := tx_encode_split_at hk
   have hpre : (Ps.length :: (Ps.take k).flatMap Path.encode).length = pathWordOff Ps k := by
-    simp [pathWordOff]; omega
+    simp [pathWordOff]; wr_omega
   conv_lhs => simp only [hsp, List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by
-    rw [path_encode_length]; omega)]
-  simp only [hpre, show pathWordOff Ps k + 1 + i - pathWordOff Ps k = i + 1 by omega,
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by
+    rw [path_encode_length]; wr_omega)]
+  simp only [hpre, show pathWordOff Ps k + 1 + i - pathWordOff Ps k = i + 1 by wr_omega,
     Path.encode, encList, List.cons_append, List.getElem_cons_succ]
   rw [List.getElem_append_left hi]
 
 theorem tx_encode_getElem_eLen {Ps : List Path} {k : ℕ} (hk : k < Ps.length) :
     (Transaction.mk Ps).encode[pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length]'(by
-      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); omega) =
+      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); wr_omega) =
       (Ps[k]'hk).edges.length := by
   have hsp := tx_encode_split_at hk
   have hpre : (Ps.length :: (Ps.take k).flatMap Path.encode).length = pathWordOff Ps k := by
-    simp [pathWordOff]; omega
+    simp [pathWordOff]; wr_omega
   conv_lhs => simp only [hsp, List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by
-    rw [path_encode_length]; omega)]
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by
+    rw [path_encode_length]; wr_omega)]
   simp only [hpre, show pathWordOff Ps k + 1 + (Ps[k]'hk).verts.length - pathWordOff Ps k =
-    (Ps[k]'hk).verts.length + 1 by omega, Path.encode, encList, List.cons_append, List.getElem_cons_succ]
+    (Ps[k]'hk).verts.length + 1 by wr_omega, Path.encode, encList, List.cons_append, List.getElem_cons_succ]
   rw [List.getElem_append_right (le_refl _)]
   simp
 
 theorem tx_encode_getElem_edge {Ps : List Path} {k i : ℕ} (hk : k < Ps.length)
     (hi : i < (Ps[k]'hk).edges.length) :
     (Transaction.mk Ps).encode[pathWordOff Ps k + 2 + (Ps[k]'hk).verts.length + i]'(by
-      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); omega) =
+      have := pathWordOff_add_le_tx_length hk; have := path_encode_length (Ps[k]'hk); wr_omega) =
       (Ps[k]'hk).edges[i]'hi := by
   have hsp := tx_encode_split_at hk
   have hpre : (Ps.length :: (Ps.take k).flatMap Path.encode).length = pathWordOff Ps k := by
-    simp [pathWordOff]; omega
+    simp [pathWordOff]; wr_omega
   conv_lhs => simp only [hsp, List.append_assoc]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by
-    rw [path_encode_length]; omega)]
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by
+    rw [path_encode_length]; wr_omega)]
   simp only [hpre, show pathWordOff Ps k + 2 + (Ps[k]'hk).verts.length + i - pathWordOff Ps k =
-    (Ps[k]'hk).verts.length + 1 + i + 1 by omega, Path.encode, encList, List.cons_append,
+    (Ps[k]'hk).verts.length + 1 + i + 1 by wr_omega, Path.encode, encList, List.cons_append,
     List.getElem_cons_succ]
-  rw [List.getElem_append_right (by omega)]
-  simp [show (Ps[k]'hk).verts.length + 1 + i - (Ps[k]'hk).verts.length = i + 1 by omega]
+  rw [List.getElem_append_right (by wr_omega)]
+  simp [show (Ps[k]'hk).verts.length + 1 + i - (Ps[k]'hk).verts.length = i + 1 by wr_omega]
 
 theorem tx_encode_drop_take_verts {Ps : List Path} {k lo hi : ℕ} (hk : k < Ps.length)
     (hlo : lo ≤ hi) (hhi : hi < (Ps[k]'hk).verts.length) :
@@ -193,13 +193,13 @@ theorem tx_encode_drop_take_verts {Ps : List Path} {k lo hi : ℕ} (hk : k < Ps.
   have hbound := pathWordOff_add_le_tx_length hk
   have hplen := path_encode_length (Ps[k]'hk)
   apply List.ext_getElem
-  · simp [slicePath_verts_length hlo hhi]; omega
+  · simp [slicePath_verts_length hlo hhi]; wr_omega
   · intro i hi1 hi2
     have hilt : i < hi - lo + 1 := by rw [slicePath_verts_length hlo hhi] at hi2; exact hi2
     rw [List.getElem_take, List.getElem_drop, slicePath_verts_getElem hlo hhi hi2]
-    have hidx : pathWordOff Ps k + 1 + lo + i = pathWordOff Ps k + 1 + (lo + i) := by omega
+    have hidx : pathWordOff Ps k + 1 + lo + i = pathWordOff Ps k + 1 + (lo + i) := by wr_omega
     simp only [hidx]
-    exact tx_encode_getElem_vert hk (by omega)
+    exact tx_encode_getElem_vert hk (by wr_omega)
 
 theorem tx_encode_drop_take_edges {Ps : List Path} {k lo hi : ℕ} (hk : k < Ps.length)
     (hlo : lo ≤ hi) (hhi : hi ≤ (Ps[k]'hk).edges.length) :
@@ -209,14 +209,14 @@ theorem tx_encode_drop_take_edges {Ps : List Path} {k lo hi : ℕ} (hk : k < Ps.
   have hbound := pathWordOff_add_le_tx_length hk
   have hplen := path_encode_length (Ps[k]'hk)
   apply List.ext_getElem
-  · simp [slicePath_edges_length hlo hhi]; omega
+  · simp [slicePath_edges_length hlo hhi]; wr_omega
   · intro i hi1 hi2
     have hilt : i < hi - lo := by simp [slicePath_edges_length hlo hhi] at hi2; exact hi2
     rw [List.getElem_take, List.getElem_drop, slicePath_edges_getElem hlo hhi hi2]
     have hidx : pathWordOff Ps k + 2 + (Ps[k]'hk).verts.length + lo + i =
-        pathWordOff Ps k + 2 + (Ps[k]'hk).verts.length + (lo + i) := by omega
+        pathWordOff Ps k + 2 + (Ps[k]'hk).verts.length + (lo + i) := by wr_omega
     simp only [hidx]
-    exact tx_encode_getElem_edge hk (by omega)
+    exact tx_encode_getElem_edge hk (by wr_omega)
 
 /-- 6-word flat record for a `PathSeg`: `[startPos, endPos, isCap, vOff, eOff, eLen]`. -/
 def segRecWords (Ps : List Path) (s : PathSeg) : List ℕ :=
@@ -233,7 +233,7 @@ theorem flatSegRecs_length (Ps : List Path) (segs : List PathSeg) :
     (flatSegRecs Ps segs).length = 6 * segs.length := by
   induction segs with
   | nil => simp [flatSegRecs]
-  | cons s tl ih => simp [flatSegRecs, segRecWords] at ih ⊢; omega
+  | cons s tl ih => simp [flatSegRecs, segRecWords] at ih ⊢; wr_omega
 
 theorem flatSegRecs_append (Ps : List Path) (s₁ s₂ : List PathSeg) :
     flatSegRecs Ps (s₁ ++ s₂) = flatSegRecs Ps s₁ ++ flatSegRecs Ps s₂ := by
@@ -241,7 +241,7 @@ theorem flatSegRecs_append (Ps : List Path) (s₁ s₂ : List PathSeg) :
 
 theorem flatSegRecs_getElem {Ps : List Path} {segs : List PathSeg} {g r : ℕ}
     (hg : g < segs.length) (hr : r < 6) :
-    (flatSegRecs Ps segs)[6 * g + r]'(by rw [flatSegRecs_length]; omega) =
+    (flatSegRecs Ps segs)[6 * g + r]'(by rw [flatSegRecs_length]; wr_omega) =
       (segRecWords Ps (segs[g]'hg))[r]'(by simp [segRecWords, hr]) := by
   induction segs generalizing g with
   | nil => simp at hg
@@ -252,9 +252,9 @@ theorem flatSegRecs_getElem {Ps : List Path} {segs : List PathSeg} {g r : ℕ}
       rw [List.getElem_append_left (by simp [segRecWords, hr])]
     | succ g' =>
       simp only [flatSegRecs, List.flatMap_cons, List.getElem_cons_succ]
-      rw [List.getElem_append_right (by simp [segRecWords]; omega)]
+      rw [List.getElem_append_right (by simp [segRecWords]; wr_omega)]
       have hidx : 6 * (g' + 1) + r - (segRecWords Ps s).length = 6 * g' + r := by
-        simp [segRecWords]; omega
+        simp [segRecWords]; wr_omega
       simp only [hidx]
       exact ih (by simpa using hg)
 
@@ -307,7 +307,7 @@ theorem applyCapAt_spec {capAt : List ℕ} {base : ℕ} {segs : List PathSeg}
         (tl[i]'hi).isCap = true → (tl[j]'hj).isCap = true →
         min (tl[i]'hi).startPos (tl[i]'hi).endPos ≠ min (tl[j]'hj).startPos (tl[j]'hj).endPos := by
       intro i hi j hj hne h1 h2
-      exact hinj (i + 1) (by simpa using hi) (j + 1) (by simpa using hj) (by omega) h1 h2
+      exact hinj (i + 1) (by simpa using hi) (j + 1) (by simpa using hj) (by wr_omega) h1 h2
     obtain ⟨ih1, ih2⟩ := ih (base := base + 1) hbd_tl hinj_tl
     constructor
     · intro i hi hci
@@ -318,7 +318,7 @@ theorem applyCapAt_spec {capAt : List ℕ} {base : ℕ} {segs : List PathSeg}
             min s'.startPos s'.endPos ≠ min s.startPos s.endPos := by
           intro s' hs' hcs'
           obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hs'
-          exact (hinj 0 (by simp) (j + 1) (by simpa using hj) (by omega) hci hcs').symm
+          exact (hinj 0 (by simp) (j + 1) (by simpa using hj) (by wr_omega) hci hcs').symm
         have h2 := ih2 (min s.startPos s.endPos) (by
           rw [updateCapAt_length]; exact hbound s List.mem_cons_self hci) hnone
         simp only [applyCapAt]
@@ -377,24 +377,24 @@ private def fillConstPrefix (n len i : ℕ) : List ℕ :=
 
 private theorem fillConstPrefix_length {n len i : ℕ} (hi : i ≤ len) :
     (fillConstPrefix n len i).length = len := by
-  simp [fillConstPrefix]; omega
+  simp [fillConstPrefix]; wr_omega
 
 private theorem fillConstPrefix_set {n len i : ℕ} (hi : i < len) :
     (fillConstPrefix n len i).set i n = fillConstPrefix n len (i + 1) := by
-  apply List.ext_getElem (by simp [fillConstPrefix_length (by omega : i ≤ len),
-    fillConstPrefix_length (by omega : i + 1 ≤ len)])
+  apply List.ext_getElem (by simp [fillConstPrefix_length (by wr_omega : i ≤ len),
+    fillConstPrefix_length (by wr_omega : i + 1 ≤ len)])
   intro j hj _
-  have hjl : j < len := by simpa [fillConstPrefix_length (by omega : i ≤ len)] using hj
+  have hjl : j < len := by simpa [fillConstPrefix_length (by wr_omega : i ≤ len)] using hj
   rw [List.getElem_set]
   by_cases hji : i = j
   · subst hji; simp only [↓reduceIte, fillConstPrefix]
     rw [List.getElem_append_left (by simp), List.getElem_replicate]
   · simp only [hji, ↓reduceIte, fillConstPrefix]
     by_cases hlt : j < i
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_replicate,
-        List.getElem_append_left (by simp; omega), List.getElem_replicate]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_replicate,
-        List.getElem_append_right (by simp; omega), List.getElem_replicate]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_replicate,
+        List.getElem_append_left (by simp; wr_omega), List.getElem_replicate]
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_replicate,
+        List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
 
 private def sitePosPrefix (S : Society) (c : ℕ) : List ℕ :=
   List.ofFn fun v : Fin S.graph.n =>
@@ -412,7 +412,7 @@ private theorem sitePosPrefix_full (S : Society) :
   simp only [sitePosPrefix, sitePosTable, List.getElem_ofFn]
   split_ifs with h
   · rfl
-  · have := List.idxOf_le_length (a := i) (l := S.sites); omega
+  · have := List.idxOf_le_length (a := i) (l := S.sites); wr_omega
 
 private theorem sitePosPrefix_set {S : Society} (hS : S.IsValid) {c : ℕ} (hc : c < S.sites.length) :
     (sitePosPrefix S c).set (S.sites[c]'hc) c = sitePosPrefix S (c + 1) := by
@@ -427,10 +427,10 @@ private theorem sitePosPrefix_set {S : Society} (hS : S.IsValid) {c : ℕ} (hc :
   · simp only [hveq, ↓reduceIte, sitePosPrefix, List.getElem_ofFn]
     have hne : S.sites.idxOf v ≠ c := by
       intro heq
-      have hlt : S.sites.idxOf v < S.sites.length := by omega
+      have hlt : S.sites.idxOf v < S.sites.length := by wr_omega
       have hg := List.getElem_idxOf hlt
       exact hveq (by rw [← hg]; congr 1; exact heq.symm)
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 theorem buildSitePos_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some buildSitePos) :
@@ -447,7 +447,7 @@ theorem buildSitePos_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_step -- n := mem[sPtr + nOff]
   have hgN' : gN = S.graph.n := hgN_1.trans hgN
   have hgM' : gM = S.graph.m := hgM_1.trans hgM
-  have hnOff' : nOff = 2 + 2 * S.graph.m := by omega
+  have hnOff' : nOff = 2 + 2 * S.graph.m := by wr_omega
   have hn' : n = S.sites.length := by rw [hn]; simp only [hnOff']; exact hsn
   subst hgN'; subst hgM'; subst hn'
   have hinit0 : List.replicate S.graph.n 0 = fillConstPrefix S.sites.length S.graph.n 0 := by
@@ -459,7 +459,7 @@ theorem buildSitePos_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       30 * (S.graph.n - v) + 45 * S.sites.length + 45,
       [Assn.list sPtr S.encode, Assn.list posPtr (fillConstPrefix S.sites.length S.graph.n v),
        Assn.tank (posPtr + S.graph.n) ro]⟩)
-  · have hfl := fillConstPrefix_length (n := S.sites.length) (show v ≤ S.graph.n by omega)
+  · have hfl := fillConstPrefix_length (n := S.sites.length) (show v ≤ S.graph.n by wr_omega)
     sep_run
     exact fillConstPrefix_set hhi
   · have hfull : fillConstPrefix S.sites.length S.graph.n S.graph.n = sitePosPrefix S 0 := by
@@ -477,7 +477,7 @@ theorem buildSitePos_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       have hsv_lt : S.sites[c]'hhi < S.graph.n := hS.2.2 _ (List.getElem_mem hhi)
       have hsp_len : (sitePosPrefix S c).length = S.graph.n := by simp [sitePosPrefix]
       sep_step -- sv := mem[sPtr + nOff + 1 + c]
-      have hidx : nOff + c + 1 = 2 + 2 * S.graph.m + 1 + c := by omega
+      have hidx : nOff + c + 1 = 2 + 2 * S.graph.m + 1 + c := by wr_omega
       have hsv' : sv = S.sites[c]'hhi := by
         simp only [hsv, hidx]; exact hsite
       subst hsv'
@@ -485,7 +485,7 @@ theorem buildSitePos_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       exact sitePosPrefix_set hS hhi
     · sep_apply (congrArg (Assn.list posPtr) (sitePosPrefix_full S))
       sep_run
-  · unfold buildSitePosCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold buildSitePosCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 3: `copySliceWords` -/
 
@@ -519,27 +519,27 @@ private def copySlicePrefix (buf : List ℕ) (off len i : ℕ) : List ℕ :=
 private theorem copySlicePrefix_length {buf : List ℕ} {off len i : ℕ}
     (hle : off + len ≤ buf.length) (hi : i ≤ len) :
     (copySlicePrefix buf off len i).length = len := by
-  simp [copySlicePrefix]; omega
+  simp [copySlicePrefix]; wr_omega
 
 private theorem copySlicePrefix_set {buf : List ℕ} {off len i : ℕ}
     (hle : off + len ≤ buf.length) (hi : i < len) :
-    (copySlicePrefix buf off len i).set i (buf[off + i]'(by omega)) =
+    (copySlicePrefix buf off len i).set i (buf[off + i]'(by wr_omega)) =
       copySlicePrefix buf off len (i + 1) := by
-  have hl1 := copySlicePrefix_length hle (by omega : i ≤ len)
-  have hl2 := copySlicePrefix_length hle (by omega : i + 1 ≤ len)
+  have hl1 := copySlicePrefix_length hle (by wr_omega : i ≤ len)
+  have hl2 := copySlicePrefix_length hle (by wr_omega : i + 1 ≤ len)
   apply List.ext_getElem (by simp [hl1, hl2])
   intro j hj _
   have hjl : j < len := by simpa [hl1] using hj
   rw [List.getElem_set]
   by_cases hji : i = j
   · subst hji; simp only [↓reduceIte, copySlicePrefix]
-    rw [List.getElem_append_left (by simp; omega), List.getElem_take, List.getElem_drop]
+    rw [List.getElem_append_left (by simp; wr_omega), List.getElem_take, List.getElem_drop]
   · simp only [hji, ↓reduceIte, copySlicePrefix]
     by_cases hlt : j < i
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_take,
-        List.getElem_append_left (by simp; omega), List.getElem_take]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_replicate,
-        List.getElem_append_right (by simp; omega), List.getElem_replicate]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_take,
+        List.getElem_append_left (by simp; wr_omega), List.getElem_take]
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_replicate,
+        List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
 
 theorem copySliceWords_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     (hp : p.procs[f]? = some copySliceWords) :
@@ -556,7 +556,7 @@ theorem copySliceWords_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       [Assn.list bufPtr buf, Assn.list dst (copySlicePrefix buf off len i),
        Assn.tank (dst + len) ro]⟩)
     with v_old
-  · have hcl := copySlicePrefix_length hle (by omega : i ≤ len)
+  · have hcl := copySlicePrefix_length hle (by wr_omega : i ≤ len)
     sep_run
     simp only [hv]
     exact copySlicePrefix_set hle hhi
@@ -564,7 +564,7 @@ theorem copySliceWords_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       simp [copySlicePrefix]
     sep_apply (congrArg (Assn.list dst) hfull)
     sep_run
-  · unfold copySliceWordsCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold copySliceWordsCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 4: `findFirstOrigBuf` and `findLastOrigBuf` -/
 
@@ -582,13 +582,13 @@ theorem firstOrigUpTo_le (buf : List ℕ) (vOff vLen gN i : ℕ) (hi : i ≤ vLe
   induction i with
   | zero => exact le_rfl
   | succ i ih =>
-    have := ih (by omega)
+    have := ih (by wr_omega)
     simp only [firstOrigUpTo]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 theorem firstOrigUpTo_eq_firstOrigIdx {S : Society} {P : Path} {buf : List ℕ} {vOff : ℕ}
     (hlen : vOff + P.verts.length ≤ buf.length)
-    (hverts : ∀ i (hi : i < P.verts.length), buf[vOff + i]'(by omega) = P.verts[i]'hi)
+    (hverts : ∀ i (hi : i < P.verts.length), buf[vOff + i]'(by wr_omega) = P.verts[i]'hi)
     (hex : ∃ i, ∃ hi : i < P.verts.length, P.verts[i]'hi < S.graph.n) :
     firstOrigUpTo buf vOff P.verts.length S.graph.n P.verts.length = firstOrigIdx S P := by
   obtain ⟨hflt, hfv, hfmin⟩ := firstOrigIdx_spec hex
@@ -599,20 +599,20 @@ theorem firstOrigUpTo_eq_firstOrigIdx {S : Society} {P : Path} {buf : List ℕ} 
     induction k with
     | zero => simp [firstOrigUpTo]
     | succ k ih =>
-      have hk' := ih (by omega)
+      have hk' := ih (by wr_omega)
       simp only [firstOrigUpTo, hk']
       by_cases hlt : firstOrigIdx S P < k
-      · simp only [hlt, ↓reduceIte, show firstOrigIdx S P < k + 1 by omega]
-        split_ifs <;> omega
+      · simp only [hlt, ↓reduceIte, show firstOrigIdx S P < k + 1 by wr_omega]
+        split_ifs <;> wr_omega
       · simp only [hlt, ↓reduceIte]
-        have hget : buf.getD (vOff + k) 0 = P.verts[k]'(by omega) := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact hverts k (by omega)
+        have hget : buf.getD (vOff + k) 0 = P.verts[k]'(by wr_omega) := by
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hverts k (by wr_omega)
         rw [hget]
         by_cases heq : k = firstOrigIdx S P
         · subst heq; simp [hfv]
-        · have hge := hfmin k (by omega) (by omega)
-          have hnotlt : ¬ P.verts[k]'(by omega) < S.graph.n := by omega
-          have hnotlt2 : ¬ firstOrigIdx S P < k + 1 := by omega
+        · have hge := hfmin k (by wr_omega) (by wr_omega)
+          have hnotlt : ¬ P.verts[k]'(by wr_omega) < S.graph.n := by wr_omega
+          have hnotlt2 : ¬ firstOrigIdx S P < k + 1 := by wr_omega
           simp [hnotlt, hnotlt2]
   simpa [hflt] using haux P.verts.length le_rfl
 
@@ -625,11 +625,11 @@ theorem lastOrigUpTo_le (buf : List ℕ) (vOff gN i : ℕ) :
     lastOrigUpTo buf vOff gN i ≤ i := by
   induction i with
   | zero => exact le_rfl
-  | succ i ih => simp only [lastOrigUpTo]; split_ifs <;> omega
+  | succ i ih => simp only [lastOrigUpTo]; split_ifs <;> wr_omega
 
 theorem lastOrigUpTo_eq_lastOrigIdx {S : Society} {P : Path} {buf : List ℕ} {vOff : ℕ}
     (hlen : vOff + P.verts.length ≤ buf.length)
-    (hverts : ∀ i (hi : i < P.verts.length), buf[vOff + i]'(by omega) = P.verts[i]'hi)
+    (hverts : ∀ i (hi : i < P.verts.length), buf[vOff + i]'(by wr_omega) = P.verts[i]'hi)
     (hex : ∃ i, ∃ hi : i < P.verts.length, P.verts[i]'hi < S.graph.n) :
     lastOrigUpTo buf vOff S.graph.n P.verts.length = lastOrigIdx S P := by
   obtain ⟨hllt, hlv, hlmax⟩ := lastOrigIdx_spec hex
@@ -637,17 +637,17 @@ theorem lastOrigUpTo_eq_lastOrigIdx {S : Society} {P : Path} {buf : List ℕ} {v
       lastOrigUpTo buf vOff S.graph.n k = lastOrigIdx S P := by
     intro k hgt hle
     induction k with
-    | zero => omega
+    | zero => wr_omega
     | succ k ih =>
       simp only [lastOrigUpTo]
-      have hget : buf.getD (vOff + k) 0 = P.verts[k]'(by omega) := by
-        rw [List.getD_eq_getElem _ _ (by omega)]; exact hverts k (by omega)
+      have hget : buf.getD (vOff + k) 0 = P.verts[k]'(by wr_omega) := by
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hverts k (by wr_omega)
       rw [hget]
       by_cases heq : k = lastOrigIdx S P
       · subst heq; simp [hlv]
-      · have hge := hlmax k (by omega) (by omega)
-        have hnotlt : ¬ P.verts[k]'(by omega) < S.graph.n := by omega
-        simp [hnotlt, ih (by omega) (by omega)]
+      · have hge := hlmax k (by wr_omega) (by wr_omega)
+        have hnotlt : ¬ P.verts[k]'(by wr_omega) < S.graph.n := by wr_omega
+        simp [hnotlt, ih (by wr_omega) (by wr_omega)]
   exact haux P.verts.length hllt le_rfl
 
 /-- Scan `bufPtr[vOff .. vOff + vLen - 1]` for the first index with value `< gN` (or `vLen`). -/
@@ -692,10 +692,10 @@ theorem findFirstOrigBuf_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
       40 * (vLen - i) + 25,
       [Assn.list bufPtr buf]⟩)
     with v_old
-  · have hf_le := firstOrigUpTo_le buf vOff vLen gN i (by omega)
-    have hidx : bufPtr + vOff + i - bufPtr = vOff + i := by omega
-    have hget : buf[vOff + i]'(by omega) = buf.getD (vOff + i) 0 :=
-      (List.getD_eq_getElem buf 0 (by omega)).symm
+  · have hf_le := firstOrigUpTo_le buf vOff vLen gN i (by wr_omega)
+    have hidx : bufPtr + vOff + i - bufPtr = vOff + i := by wr_omega
+    have hget : buf[vOff + i]'(by wr_omega) = buf.getD (vOff + i) 0 :=
+      (List.getD_eq_getElem buf 0 (by wr_omega)).symm
     sep_step -- if ans == vLen
     · sep_step -- v := mem[bufPtr + vOff + i]
       sep_step -- if v < gN
@@ -708,7 +708,7 @@ theorem findFirstOrigBuf_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w
     · sep_step -- skip
       simp only [firstOrigUpTo, hcond, ↓reduceIte]
   · sep_run
-  · unfold findFirstOrigBufCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold findFirstOrigBufCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-- Scan `bufPtr[vOff .. vOff + vLen - 1]` for the last index with value `< gN` (or `0`). -/
 wram_def findLastOrigBuf (bufPtr, vOff, vLen, gN) {
@@ -749,9 +749,9 @@ theorem findLastOrigBuf_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       [Assn.list bufPtr buf]⟩)
     with v_old
   · have hl_le := lastOrigUpTo_le buf vOff gN i
-    have hidx : bufPtr + vOff + i - bufPtr = vOff + i := by omega
-    have hget : buf[vOff + i]'(by omega) = buf.getD (vOff + i) 0 :=
-      (List.getD_eq_getElem buf 0 (by omega)).symm
+    have hidx : bufPtr + vOff + i - bufPtr = vOff + i := by wr_omega
+    have hget : buf[vOff + i]'(by wr_omega) = buf.getD (vOff + i) 0 :=
+      (List.getD_eq_getElem buf 0 (by wr_omega)).symm
     sep_step -- v := mem[bufPtr + vOff + i]
     sep_step -- if v < gN
     · sep_step -- ans := i
@@ -761,7 +761,7 @@ theorem findLastOrigBuf_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
       have hge : ¬ buf.getD (vOff + i) 0 < gN := by simpa [hv, hidx, hget] using hcond
       simp only [lastOrigUpTo, hge, ↓reduceIte]
   · sep_run
-  · unfold findLastOrigBufCost; simp only [Nat.sub_zero]; push_cast; omega
+  · unfold findLastOrigBufCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 5: `writeOneSegRec`, `extractOnePathSegs`, and `extractSegments` -/
 
@@ -814,7 +814,7 @@ theorem writeOneSegRec_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_enter ⟨capAt, cnt, sPos, ePos, isCap, vOff, eOff, eLen, ro⟩ with
     hsLt heLt hvOff heOff heLen hsegfit hcapfit
   sep_apply Assn.tank_take (segsPtr + 6 * cnt) 6 ro
-  have hptr : segsPtr + 6 * cnt + 6 = segsPtr + 6 * (cnt + 1) := by omega
+  have hptr : segsPtr + 6 * cnt + 6 = segsPtr + 6 * (cnt + 1) := by wr_omega
   sep_apply (congrArg (fun a => Assn.tank a ro) hptr)
   unfold writeOneSegRecCost
   sep_step -- base := segsPtr + 6 * cnt
@@ -855,7 +855,7 @@ theorem siteIdxsUpTo_init {S : Society} {P : Path} {lo : ℕ}
   rw [List.range_succ, List.filter_append]
   have h1 : (List.range lo).filter (fun i => decide (lo ≤ i ∧ P.verts.getD i 0 ∈ S.sites)) = [] := by
     rw [List.filter_eq_nil_iff]
-    intro i hi; have := List.mem_range.mp hi; simp; omega
+    intro i hi; have := List.mem_range.mp hi; simp; wr_omega
   simp only [h1, List.nil_append, List.filter_cons, List.filter_nil, le_rfl, true_and, hmem,
     decide_true, ↓reduceIte]
 
@@ -898,32 +898,32 @@ theorem splitPathSegsUpTo_step_mem {S : Society} {k : ℕ} {P : Path} {lo i : �
     simp only [siteIdxsUpTo_step (le_of_lt hi), hmem, ↓reduceIte, idxs]
   have hprev_eq : idxs.getD (idxs.length - 1) 0 = prev := by
     have hne' : idxs ≠ [] := List.ne_nil_of_length_pos hne
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     dsimp only [prev]
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
-      List.getElem?_eq_getElem (by omega)]
+      List.getElem?_eq_getElem (by wr_omega)]
     rfl
   dsimp only [splitPathSegsUpTo]
   rw [hidxs_next]
-  have hlen : (idxs ++ [i]).length - 1 = (idxs.length - 1) + 1 := by simp; omega
+  have hlen : (idxs ++ [i]).length - 1 = (idxs.length - 1) + 1 := by simp; wr_omega
   rw [hlen, List.range_succ, List.map_append, List.map_singleton]
   congr 1
   · apply List.map_congr_left
     intro j hj
     have hjlt : j < idxs.length - 1 := List.mem_range.mp hj
     have hg1 : (idxs ++ [i]).getD j 0 = idxs.getD j 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     have hg2 : (idxs ++ [i]).getD (j + 1) 0 = idxs.getD (j + 1) 0 := by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     simp only [hg1, hg2]; rfl
   · congr 1
     have hg1 : (idxs ++ [i]).getD (idxs.length - 1) 0 = prev := by
-      rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_left (by omega),
-        ← List.getD_eq_getElem _ _ (by omega), hprev_eq]
+      rw [List.getD_eq_getElem _ _ (by simp), List.getElem_append_left (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega), hprev_eq]
     have hg2 : (idxs ++ [i]).getD ((idxs.length - 1) + 1) 0 = i := by
-      rw [show (idxs.length - 1) + 1 = idxs.length by omega,
+      rw [show (idxs.length - 1) + 1 = idxs.length by wr_omega,
         List.getD_eq_getElem _ _ (by simp), List.getElem_append_right le_rfl]
       simp
     rw [hg1, hg2]
@@ -1034,28 +1034,28 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
       extractOnePathSegsCost (x.2.1.getD x.2.2.1 ⟨[], []⟩).verts.length) := by
   sep_enter ⟨S, Ps, k, capAt, cnt0, ro⟩ with
     hS hk hPe hi12 hi2lt hm1 hm2 hcaplen hbfit hpfit hsegfit hcapfit hgNfit hgMfit hnfit
-  set txWords := (Transaction.mk Ps).encode
-  set P := Ps[k]'hk
+  wr_set txWords := (Transaction.mk Ps).encode
+  wr_set P := Ps[k]'hk
   have hP_eq : Ps.getD k ⟨[], []⟩ = P := List.getD_eq_getElem Ps ⟨[], []⟩ hk
   simp only [hP_eq] at hPe hi12 hi2lt hm1 hm2 hsegfit ⊢
-  set pOff := pathWordOff Ps k
-  set i1 := firstOrigIdx S P
-  set i2 := lastOrigIdx S P
+  wr_set pOff := pathWordOff Ps k
+  wr_set i1 := firstOrigIdx S P
+  wr_set i2 := lastOrigIdx S P
   have hbound : pOff + (Path.encode P).length ≤ txWords.length := pathWordOff_add_le_tx_length hk
   have hplen : (Path.encode P).length = 2 + P.verts.length + P.edges.length := path_encode_length P
-  have hpOff_lt : pOff < txWords.length := by omega
+  have hpOff_lt : pOff < txWords.length := by wr_omega
   have hvLen_get : txWords[pOff]'hpOff_lt = P.verts.length := tx_encode_getElem_vLen hk
-  have hverts_get : ∀ j (hj : j < P.verts.length), txWords[pOff + 1 + j]'(by omega) = P.verts[j]'hj :=
+  have hverts_get : ∀ j (hj : j < P.verts.length), txWords[pOff + 1 + j]'(by wr_omega) = P.verts[j]'hj :=
     fun j hj => tx_encode_getElem_vert hk hj
   have hex : ∃ j, ∃ hj : j < P.verts.length, P.verts[j]'hj < S.graph.n := by
-    refine ⟨i1, by omega, hS.2.2 _ ?_⟩
-    rwa [← List.getD_eq_getElem _ 0 (by omega)]
+    refine ⟨i1, by wr_omega, hS.2.2 _ ?_⟩
+    rwa [← List.getD_eq_getElem _ 0 (by wr_omega)]
   have hf_eq := firstOrigUpTo_eq_firstOrigIdx (S := S) (P := P) (buf := txWords) (vOff := pOff + 1)
-    (by omega) hverts_get hex
+    (by wr_omega) hverts_get hex
   have hl_eq := lastOrigUpTo_eq_lastOrigIdx (S := S) (P := P) (buf := txWords) (vOff := pOff + 1)
-    (by omega) hverts_get hex
-  have hv0_lt : P.verts[i1]'(by omega) < S.graph.n := by
-    apply hS.2.2; rwa [← List.getD_eq_getElem _ 0 (by omega)]
+    (by wr_omega) hverts_get hex
+  have hv0_lt : P.verts[i1]'(by wr_omega) < S.graph.n := by
+    apply hS.2.2; rwa [← List.getD_eq_getElem _ 0 (by wr_omega)]
   have hspt_len := sitePosTable_length S
   sep_step -- vLen := mem[bufPtr + pathOff]
   sep_step -- vBase := pathOff + 1
@@ -1066,9 +1066,9 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
   sep_step -- v0 := mem[bufPtr + vBase + i1]
   have hi1_eq : i1_1 = i1 := hi1_1.trans hf_eq
   have hi2_eq : i2_1 = i2 := hi2_1.trans hl_eq
-  have hv0_idx : pOff + i1_1 + 1 = pOff + 1 + i1 := by omega
-  have hv0' : v0 = P.verts[i1]'(by omega) := by
-    simp only [hv0, hv0_idx]; exact hverts_get i1 (by omega)
+  have hv0_idx : pOff + i1_1 + 1 = pOff + 1 + i1 := by wr_omega
+  have hv0' : v0 = P.verts[i1]'(by wr_omega) := by
+    simp only [hv0, hv0_idx]; exact hverts_get i1 (by wr_omega)
   have hv0_lt' : v0 < (sitePosTable S).length := by rw [hspt_len, hv0']; exact hv0_lt
   sep_step -- curPos := mem[posPtr + v0]
   have hinit_list : Assn.tank (segsPtr + 6 * cnt0) (6 * P.verts.length + ro) =
@@ -1084,7 +1084,7 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
     let curPos := S.sites.idxOf (P.verts.getD curIdx 0)
     ⟨[bufPtr, pOff, S.graph.n, S.graph.m, S.sites.length, posPtr, segsPtr, capAtPtr,
       cnt0 + curSegs.length, P.verts.length, pOff + 1, pOff + 1 + P.verts.length + 1,
-      i1, i2, curIdx, P.verts[i1]'(by omega), curPos, i,
+      i1, i2, curIdx, P.verts[i1]'(by wr_omega), curPos, i,
       st.2.2.1, st.2.2.2.1, st.2.2.2.2.1, st.2.2.2.2.2],
       i1 + 1 ≤ i ∧ i ≤ i2 + 1 ∧ curSegs.length ≤ i - i1 - 1 ∧
         curSegs = splitPathSegsUpTo S k P i1 i ∧
@@ -1096,36 +1096,36 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
        Assn.tank (segsPtr + 6 * (cnt0 + curSegs.length)) (6 * (P.verts.length - curSegs.length) + ro),
        Assn.list capAtPtr (applyCapAt capAt cnt0 curSegs)]⟩)
     with ⟨curSegs, curIdx, v_old, p_old, e_old, isC_old⟩
-  · set curPos := S.sites.idxOf (P.verts.getD curIdx 0)
-    have ⟨hlast_lt, hlast_ge, hlast_mem⟩ := siteIdxsUpTo_last_lt hm1 (by omega : i1 < i)
+  · wr_set curPos := S.sites.idxOf (P.verts.getD curIdx 0)
+    have ⟨hlast_lt, hlast_ge, hlast_mem⟩ := siteIdxsUpTo_last_lt hm1 (by wr_omega : i1 < i)
     rw [← hinv_4] at hlast_lt hlast_ge hlast_mem
     have hcurPos_lt : curPos < S.sites.length := List.idxOf_lt_length_of_mem hlast_mem
-    have hcur_le : curSegs.length < P.verts.length := by omega
+    have hcur_le : curSegs.length < P.verts.length := by wr_omega
     have hcap_cur_len : (applyCapAt capAt cnt0 curSegs).length = S.sites.length := by
       rw [applyCapAt_length, hcaplen]
-    have hv_eq : txWords[pOff + 1 + i]'(by omega) = P.verts[i]'(by omega) := hverts_get i (by omega)
+    have hv_eq : txWords[pOff + 1 + i]'(by wr_omega) = P.verts[i]'(by wr_omega) := hverts_get i (by wr_omega)
     sep_step -- v := mem[bufPtr + vBase + i]
-    have hv_idx' : pOff + i + 1 = pOff + 1 + i := by omega
-    have hv' : v = P.verts[i]'(by omega) := by simp only [hv, hv_idx']; exact hv_eq
+    have hv_idx' : pOff + i + 1 = pOff + 1 + i := by wr_omega
+    have hv' : v = P.verts[i]'(by wr_omega) := by simp only [hv, hv_idx']; exact hv_eq
     sep_step -- p := n
     sep_step -- if v < gN
     · -- `v < gN`
-      have hvgN : P.verts[i]'(by omega) < S.graph.n := by rwa [← hv']
-      have hp_eq : (sitePosTable S)[P.verts[i]'(by omega)]'(by rw [hspt_len]; exact hvgN) =
-          S.sites.idxOf (P.verts[i]'(by omega)) := sitePosTable_getElem hvgN
+      have hvgN : P.verts[i]'(by wr_omega) < S.graph.n := by rwa [← hv']
+      have hp_eq : (sitePosTable S)[P.verts[i]'(by wr_omega)]'(by rw [hspt_len]; exact hvgN) =
+          S.sites.idxOf (P.verts[i]'(by wr_omega)) := sitePosTable_getElem hvgN
       sep_step -- p := mem[posPtr + v]
-      have hp' : p_2 = S.sites.idxOf (P.verts[i]'(by omega)) := by
+      have hp' : p_2 = S.sites.idxOf (P.verts[i]'(by wr_omega)) := by
         simp only [hp_2, hv']; exact hp_eq
       sep_step -- if p < n
       · -- `p < n`, so `P.verts[i] ∈ S.sites`!
-        have hp_lt : S.sites.idxOf (P.verts[i]'(by omega)) < S.sites.length := by rwa [← hp']
+        have hp_lt : S.sites.idxOf (P.verts[i]'(by wr_omega)) < S.sites.length := by rwa [← hp']
         have hv_mem : P.verts.getD i 0 ∈ S.sites := by
-          rw [List.getD_eq_getElem _ 0 (by omega)]
+          rw [List.getD_eq_getElem _ 0 (by wr_omega)]
           exact List.idxOf_lt_length_iff.mp hp_lt
-        have he_eq : txWords[pOff + 2 + P.verts.length + curIdx]'(by omega) =
-            P.edges[curIdx]'(by omega) := tx_encode_getElem_edge hk (by change curIdx < P.edges.length; omega)
-        have hseg_next := splitPathSegsUpTo_step_mem (k := k) hm1 (by omega : i1 < i) hv_mem
-        set newSeg : PathSeg := {
+        have he_eq : txWords[pOff + 2 + P.verts.length + curIdx]'(by wr_omega) =
+            P.edges[curIdx]'(by wr_omega) := tx_encode_getElem_edge hk (by change curIdx < P.edges.length; wr_omega)
+        have hseg_next := splitPathSegsUpTo_step_mem (k := k) hm1 (by wr_omega : i1 < i) hv_mem
+        wr_set newSeg : PathSeg := {
           pathIdx := k, lo := curIdx, hi := i,
           startPos := curPos,
           endPos := S.sites.idxOf (P.verts.getD i 0),
@@ -1133,24 +1133,24 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
         have hstep_segs : curSegs ++ [newSeg] = splitPathSegsUpTo S k P i1 (i + 1) := by
           rw [hinv_3, hseg_next]; simp only [newSeg, curPos, hinv_4]
         have hstep_last : i = (siteIdxsUpTo S P i1 (i + 1)).getLastD i1 := by
-          rw [siteIdxsUpTo_step (by omega)]; simp only [hv_mem, ↓reduceIte]; simp
+          rw [siteIdxsUpTo_step (by wr_omega)]; simp only [hv_mem, ↓reduceIte]; simp
         have htank_split : 6 * (P.verts.length - curSegs.length) + ro =
-            6 + (6 * (P.verts.length - (curSegs.length + 1)) + ro) := by omega
+            6 + (6 * (P.verts.length - (curSegs.length + 1)) + ro) := by wr_omega
         have hsr_eq : segRecWords Ps newSeg =
             [curPos, S.sites.idxOf (P.verts.getD i 0), if newSeg.isCap then 1 else 0,
              pOff + 1 + curIdx, pOff + 1 + P.verts.length + 1 + curIdx, i - curIdx] := by
-          have heoff_eq : pOff + 2 + P.verts.length + curIdx = pOff + 1 + P.verts.length + 1 + curIdx := by omega
+          have heoff_eq : pOff + 2 + P.verts.length + curIdx = pOff + 1 + P.verts.length + 1 + curIdx := by wr_omega
           simp only [segRecWords, newSeg, hP_eq, pOff, heoff_eq]
         sep_apply (congrArg (Assn.tank (segsPtr + 6 * (cnt0 + curSegs.length))) htank_split)
         sep_step -- e := mem[bufPtr + eBase + curIdx]
-        have he_idx' : pOff + P.verts.length + curIdx + 2 = pOff + 2 + P.verts.length + curIdx := by omega
-        have he' : e = P.edges[curIdx]'(by omega) := by simp only [he, he_idx']; exact he_eq
+        have he_idx' : pOff + P.verts.length + curIdx + 2 = pOff + 2 + P.verts.length + curIdx := by wr_omega
+        have he' : e = P.edges[curIdx]'(by wr_omega) := by simp only [he, he_idx']; exact he_eq
         sep_step -- isC := 0
         sep_step -- if e < gM
         · -- `e < gM`: `isCap = false`
           have he_lt : P.edges.getD curIdx 0 < S.graph.m := by
-            rw [List.getD_eq_getElem _ 0 (by omega)]; rwa [← he']
-          have hcapF : newSeg.isCap = false := decide_eq_false (by omega)
+            rw [List.getD_eq_getElem _ 0 (by wr_omega)]; rwa [← he']
+          have hcapF : newSeg.isCap = false := decide_eq_false (by wr_omega)
           sep_step -- skip
           sep_step from (applyCapAt capAt cnt0 curSegs, cnt0 + curSegs.length,
             curPos, S.sites.idxOf (P.verts.getD i 0), false,
@@ -1162,7 +1162,7 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
                  pOff + 1 + curIdx, pOff + 1 + P.verts.length + 1 + curIdx, i - curIdx] =
               Assn.list (segsPtr + 6 * cnt0) (flatSegRecs Ps (curSegs ++ [newSeg])) := by
             rw [flatSegRecs_append, Assn.list_append, flatSegRecs_length]
-            have hptr' : segsPtr + 6 * cnt0 + 6 * curSegs.length = segsPtr + 6 * (cnt0 + curSegs.length) := by omega
+            have hptr' : segsPtr + 6 * cnt0 + 6 * curSegs.length = segsPtr + 6 * (cnt0 + curSegs.length) := by wr_omega
             rw [hptr', show flatSegRecs Ps [newSeg] = segRecWords Ps newSeg by simp [flatSegRecs],
               hsr_eq, hcapF]; rfl
           have htank_next : Assn.tank (segsPtr + 6 * (cnt0 + curSegs.length + 1))
@@ -1178,10 +1178,10 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
           sep_apply (congrArg (Assn.list capAtPtr) hcap_next.symm)
           sep_step -- curIdx := i
           sep_step -- curPos := p
-          all_goals try (unfold writeOneSegRecCost; push_cast; omega)
+          all_goals try (unfold writeOneSegRecCost; push_cast; wr_omega)
         · -- `gM ≤ e`: `isCap = true`
           have he_ge : S.graph.m ≤ P.edges.getD curIdx 0 := by
-            rw [List.getD_eq_getElem _ 0 (by omega)]; rwa [← he']
+            rw [List.getD_eq_getElem _ 0 (by wr_omega)]; rwa [← he']
           have hcapT : newSeg.isCap = true := decide_eq_true he_ge
           sep_step -- isC := 1
           sep_step from (applyCapAt capAt cnt0 curSegs, cnt0 + curSegs.length,
@@ -1194,7 +1194,7 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
                  pOff + 1 + curIdx, pOff + 1 + P.verts.length + 1 + curIdx, i - curIdx] =
               Assn.list (segsPtr + 6 * cnt0) (flatSegRecs Ps (curSegs ++ [newSeg])) := by
             rw [flatSegRecs_append, Assn.list_append, flatSegRecs_length]
-            have hptr' : segsPtr + 6 * cnt0 + 6 * curSegs.length = segsPtr + 6 * (cnt0 + curSegs.length) := by omega
+            have hptr' : segsPtr + 6 * cnt0 + 6 * curSegs.length = segsPtr + 6 * (cnt0 + curSegs.length) := by wr_omega
             rw [hptr', show flatSegRecs Ps [newSeg] = segRecWords Ps newSeg by simp [flatSegRecs],
               hsr_eq, hcapT]; rfl
           have htank_next : Assn.tank (segsPtr + 6 * (cnt0 + curSegs.length + 1))
@@ -1211,27 +1211,27 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
           sep_apply (congrArg (Assn.list capAtPtr) hcap_next.symm)
           sep_step -- curIdx := i
           sep_step -- curPos := p
-          all_goals try (unfold writeOneSegRecCost; push_cast; omega)
+          all_goals try (unfold writeOneSegRecCost; push_cast; wr_omega)
       · -- `¬ p < n`, so `P.verts[i] ∉ S.sites`
         have hv_not : P.verts.getD i 0 ∉ S.sites := by
-          rw [List.getD_eq_getElem _ 0 (by omega)]
-          have hge : S.sites.length ≤ S.sites.idxOf (P.verts[i]'(by omega)) := by rwa [← hp']
+          rw [List.getD_eq_getElem _ 0 (by wr_omega)]
+          have hge : S.sites.length ≤ S.sites.idxOf (P.verts[i]'(by wr_omega)) := by rwa [← hp']
           intro hmem
-          have := List.idxOf_lt_length_of_mem hmem; omega
+          have := List.idxOf_lt_length_of_mem hmem; wr_omega
         have hsame_s : curSegs = splitPathSegsUpTo S k P i1 (i + 1) := by
-          rw [splitPathSegsUpTo_step_not_mem (by omega) hv_not, hinv_3]
+          rw [splitPathSegsUpTo_step_not_mem (by wr_omega) hv_not, hinv_3]
         have hsame_i : curIdx = (siteIdxsUpTo S P i1 (i + 1)).getLastD i1 := by
-          rw [siteIdxsUpTo_step (by omega)]; simp only [hv_not, ↓reduceIte, hinv_4]
+          rw [siteIdxsUpTo_step (by wr_omega)]; simp only [hv_not, ↓reduceIte, hinv_4]
         sep_step -- skip
     · -- `gN ≤ v`, so `v ∉ S.sites`
       have hv_not : P.verts.getD i 0 ∉ S.sites := by
-        rw [List.getD_eq_getElem _ 0 (by omega)]
-        have hge : S.graph.n ≤ P.verts[i]'(by omega) := by rwa [← hv']
-        intro hmem; have := hS.2.2 _ hmem; omega
+        rw [List.getD_eq_getElem _ 0 (by wr_omega)]
+        have hge : S.graph.n ≤ P.verts[i]'(by wr_omega) := by rwa [← hv']
+        intro hmem; have := hS.2.2 _ hmem; wr_omega
       have hsame_s : curSegs = splitPathSegsUpTo S k P i1 (i + 1) := by
-        rw [splitPathSegsUpTo_step_not_mem (by omega) hv_not, hinv_3]
+        rw [splitPathSegsUpTo_step_not_mem (by wr_omega) hv_not, hinv_3]
       have hsame_i : curIdx = (siteIdxsUpTo S P i1 (i + 1)).getLastD i1 := by
-        rw [siteIdxsUpTo_step (by omega)]; simp only [hv_not, ↓reduceIte, hinv_4]
+        rw [siteIdxsUpTo_step (by wr_omega)]; simp only [hv_not, ↓reduceIte, hinv_4]
       sep_step -- skip
       sep_step -- if p < n
       sep_step -- skip
@@ -1249,16 +1249,15 @@ theorem extractOnePathSegs_meets {w : ℕ} {p : Program} {f firstP lastP writeP 
       rw [hsegs_final, hP_eq])
     sep_apply (congrArg (fun x => Assn.list capAtPtr (applyCapAt capAt cnt0 x)) hsegs_final)
     sep_step -- return cnt
-    · rw [hsegs_final]
-    · rw [← hsegs_final, hP_eq]; omega
+    rw [← hsegs_final, hP_eq]; wr_omega
   all_goals first
     | (rw [hi1_eq, splitPathSegsUpTo_init hm1]; (try simp); done)
     | (rw [hi1_eq, siteIdxsUpTo_init hm1]; try simp)
-    | (rw [hi1_eq]; simp only [hcurPos, hv0', sitePosTable_getElem hv0_lt]; rw [List.getD_eq_getElem _ 0 (by omega)])
+    | (rw [hi1_eq]; simp only [hcurPos, hv0', sitePosTable_getElem hv0_lt]; rw [List.getD_eq_getElem _ 0 (by wr_omega)])
     | (rw [hi1_eq, splitPathSegsUpTo_init hm1, mul_comm];
        refine Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc ?_);
        rw [hi2_eq]; unfold extractOnePathSegsCost findFirstOrigBufCost findLastOrigBufCost;
-       push_cast; omega)
+       push_cast; wr_omega)
 
 /-- One path step of `extractSegments`: extracts segments for path `k`, updates `slicesPtr` and
 `pairsPtr` at slot `k`, and returns the next `pathOff`. -/
@@ -1304,7 +1303,7 @@ theorem sum_verts_le_tx_length (Ps : List Path) (k : ℕ) :
     | succ k' =>
       simp only [List.take_succ_cons, List.map_cons, List.sum_cons, List.flatMap_cons,
         List.length_append, path_encode_length]
-      have := ih k'; omega
+      have := ih k'; wr_omega
 
 /-- Prefix `k` of `flattenChains F`: the flattened segments and slices of chains `0 .. k - 1`. -/
 def flattenPrefix {S : Society} {u : ℕ} {Ps : List Path}
@@ -1332,7 +1331,7 @@ theorem flattenPrefix_full {S : Society} {u : ℕ} {Ps : List Path}
         unfold flattenChainsGo; simp
       | succ d ih =>
         intro hd
-        have hku : k < u := by omega
+        have hku : k < u := by wr_omega
         unfold flattenChainsGo
         simp only [hku, ↓reduceDIte]
         have hstep : flattenPrefix F (k + 1) =
@@ -1346,8 +1345,8 @@ theorem flattenPrefix_full {S : Society} {u : ℕ} {Ps : List Path}
             (flattenPrefix F k).1.length + (F.chains ⟨k, hku⟩).length)] = (flattenPrefix F (k + 1)).2 :=
           (congrArg Prod.snd hstep).symm
         rw [h1, h2]
-        exact ih (k + 1) (by omega) (by omega)
-    exact hrec (u - k) (by omega)
+        exact ih (k + 1) (by wr_omega) (by wr_omega)
+    exact hrec (u - k) (by wr_omega)
   exact (haux 0 (Nat.zero_le _)).symm
 
 /-- Input bundle for `extractSegments`. -/
@@ -1423,18 +1422,18 @@ private theorem list_set_pair_zero {l : List ℕ} {k a b m : ℕ}
     (hlen : l.length = 2 * k + 2 + m) :
     ((l.take (2 * k) ++ List.replicate (2 + m) 0).set (k + k) a).set (k + k + 1) b =
       l.take (2 * k) ++ [a, b] ++ List.replicate m 0 := by
-  have ht : (l.take (2 * k)).length = 2 * k := by simp; omega
+  have ht : (l.take (2 * k)).length = 2 * k := by simp; wr_omega
   have hrep : List.replicate (2 + m) 0 = 0 :: 0 :: List.replicate m 0 := by
-    rw [show 2 + m = (m + 1) + 1 by omega, List.replicate_succ, List.replicate_succ]
+    rw [show 2 + m = (m + 1) + 1 by wr_omega, List.replicate_succ, List.replicate_succ]
   rw [hrep]
   have h1 : (l.take (2 * k) ++ 0 :: 0 :: List.replicate m 0).set (k + k) a =
       l.take (2 * k) ++ a :: 0 :: List.replicate m 0 := by
     rw [List.set_append]
-    simp only [ht, show ¬ k + k < 2 * k by omega, ↓reduceIte,
-      show k + k - 2 * k = 0 by omega, List.set_cons_zero]
+    simp only [ht, show ¬ k + k < 2 * k by wr_omega, ↓reduceIte,
+      show k + k - 2 * k = 0 by wr_omega, List.set_cons_zero]
   rw [h1, List.set_append]
-  simp only [ht, show ¬ k + k + 1 < 2 * k by omega, ↓reduceIte,
-    show k + k + 1 - 2 * k = 1 by omega, List.set_cons_succ, List.set_cons_zero,
+  simp only [ht, show ¬ k + k + 1 < 2 * k by wr_omega, ↓reduceIte,
+    show k + k + 1 - 2 * k = 1 by wr_omega, List.set_cons_succ, List.set_cons_zero,
     List.append_assoc, List.cons_append, List.nil_append]
 
 /-- Input bundle for `extractSegStep`. -/
@@ -1519,11 +1518,11 @@ private theorem flattenPrefix_slice_bounds {S : Society} {u : ℕ} {Ps : List Pa
   | zero => intro _ h; simp [flattenPrefix] at h
   | succ k ih =>
     intro sl hsl
-    have hku : k < u := by omega
+    have hku : k < u := by wr_omega
     simp only [flattenPrefix, hku, ↓reduceDIte, List.mem_append, List.mem_singleton] at hsl ⊢
     rcases hsl with h1 | rfl
-    · have := ih (by omega) sl h1; simp; omega
-    · have := F.chains_nonempty ⟨k, hku⟩; simp; omega
+    · have := ih (by wr_omega) sl h1; simp; wr_omega
+    · have := F.chains_nonempty ⟨k, hku⟩; simp; wr_omega
 
 private theorem sliceIdxPairs_append_prefix {S : Society} {u : ℕ} {Ps : List Path}
     (F : TrimmedSegFamily S u Ps) {k : ℕ} (hk : k ≤ u) (extra : List PathSeg) :
@@ -1535,16 +1534,16 @@ private theorem sliceIdxPairs_append_prefix {S : Society} {u : ℕ} {Ps : List P
   have ⟨h1, h2⟩ := flattenPrefix_slice_bounds F k hk sl hsl
   have hg1 : ((flattenPrefix F k).1 ++ extra).getD sl.1 ⟨0, 0, 0, 0, 0, false⟩ =
       (flattenPrefix F k).1.getD sl.1 ⟨0, 0, 0, 0, 0, false⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-      ← List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+      ← List.getD_eq_getElem _ _ (by wr_omega)]
   have hg2 : ((flattenPrefix F k).1 ++ extra).getD (sl.2 - 1) ⟨0, 0, 0, 0, 0, false⟩ =
       (flattenPrefix F k).1.getD (sl.2 - 1) ⟨0, 0, 0, 0, 0, false⟩ := by
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-      ← List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+      ← List.getD_eq_getElem _ _ (by wr_omega)]
   rw [hg1, hg2]
 
 private theorem pairEnds_getElem_snd {ps : List (ℕ × ℕ)} {k : ℕ} (hk : k < ps.length) :
-    (pairEnds ps)[k + k + 1]'(by rw [length_pairEnds]; omega) = (ps[k]'hk).2 := by
+    (pairEnds ps)[k + k + 1]'(by rw [length_pairEnds]; wr_omega) = (ps[k]'hk).2 := by
   induction ps generalizing k with
   | nil => simp at hk
   | cons p tl ih =>
@@ -1552,7 +1551,7 @@ private theorem pairEnds_getElem_snd {ps : List (ℕ × ℕ)} {k : ℕ} (hk : k 
     | zero => simp [pairEnds]
     | succ k' =>
       simp only [pairEnds, List.flatMap_cons, List.cons_append, List.nil_append,
-        show k' + 1 + (k' + 1) + 1 = (k' + k' + 1) + 2 by omega, List.getElem_cons_succ]
+        show k' + 1 + (k' + 1) + 1 = (k' + k' + 1) + 2 by wr_omega, List.getElem_cons_succ]
       exact ih (by simpa using hk)
 
 set_option maxHeartbeats 400000 in
@@ -1565,41 +1564,41 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
   sep_enter inp with
     hS hPsLen hku hmaxSegs hsegsK_le hslicesK_len hchains hpathProps
     htxfit hposfit hsegfit hslfit hprfit hcapfit hgNfit hgMfit hnfit hmaxfit
-  set S := inp.S; set u := inp.u; set Ps := inp.Ps; set F := inp.F; set maxSegs := inp.maxSegs
-  set k := inp.k; set txWords := (Transaction.mk Ps).encode
-  set fp := flattenPrefix F k; set segsK := fp.1; set slicesK := fp.2
+  wr_set S := inp.S; wr_set u := inp.u; wr_set Ps := inp.Ps; wr_set F := inp.F; wr_set maxSegs := inp.maxSegs
+  wr_set k := inp.k; wr_set txWords := (Transaction.mk Ps).encode
+  wr_set fp := flattenPrefix F k; wr_set segsK := fp.1; wr_set slicesK := fp.2
   change segsK.length ≤ ((Ps.take k).map fun P => P.verts.length).sum at hsegsK_le
-  set P := Ps[k]'(by omega)
-  have hP_eq : Ps.getD k ⟨[], []⟩ = P := List.getD_eq_getElem Ps ⟨[], []⟩ (by omega)
+  wr_set P := Ps[k]'(by wr_omega)
+  have hP_eq : Ps.getD k ⟨[], []⟩ = P := List.getD_eq_getElem Ps ⟨[], []⟩ (by wr_omega)
   have hku' : k < inp.u := hku
   have hch_k := hchains ⟨k, hku'⟩
   obtain ⟨hpp1, hpp2, hpp3, hpp4, hpp5⟩ := hpathProps ⟨k, hku'⟩
   dsimp only at hpp1 hpp2 hpp3 hpp4 hpp5
   have hpp_k := hpathProps ⟨k, hku'⟩
   rw [hP_eq] at hch_k hpp_k
-  set newSegs := F.chains ⟨k, hku'⟩
+  wr_set newSegs := F.chains ⟨k, hku'⟩
   have hfp_next : flattenPrefix F (k + 1) =
       (segsK ++ newSegs, slicesK ++ [(segsK.length, segsK.length + newSegs.length)]) := by
     simp only [flattenPrefix, hku', ↓reduceDIte, fp, segsK, slicesK, newSegs]
   have htx_len : txWords.length = (Transaction.mk Ps).encode.length := rfl
   have hsum_step : ((Ps.take (k + 1)).map fun P => P.verts.length).sum =
       ((Ps.take k).map fun P => P.verts.length).sum + P.verts.length := by
-    rw [List.take_succ_eq_append_getElem (by omega : k < Ps.length), List.map_append,
+    rw [List.take_succ_eq_append_getElem (by wr_omega : k < Ps.length), List.map_append,
       List.sum_append, List.map_singleton, List.sum_singleton]
   have hsum_le : ((Ps.take k).map fun P => P.verts.length).sum + P.verts.length ≤ txWords.length := by
     have h2 := sum_verts_le_tx_length Ps (k + 1)
     have h3 : ((Ps.take (k + 1)).flatMap Path.encode).length < txWords.length := by
-      have hb := pathWordOff_add_le_tx_length (Ps := Ps) (by omega : k < Ps.length)
-      have hs := pathWordOff_succ (Ps := Ps) (by omega : k < Ps.length)
-      rw [← htx_len] at hb; unfold pathWordOff at hs hb; omega
-    omega
-  have hroom : P.verts.length ≤ maxSegs - segsK.length := by omega
+      have hb := pathWordOff_add_le_tx_length (Ps := Ps) (by wr_omega : k < Ps.length)
+      have hs := pathWordOff_succ (Ps := Ps) (by wr_omega : k < Ps.length)
+      rw [← htx_len] at hb; unfold pathWordOff at hs hb; wr_omega
+    wr_omega
+  have hroom : P.verts.length ≤ maxSegs - segsK.length := by wr_omega
   have htank_split : 6 * (maxSegs - segsK.length) =
-      6 * P.verts.length + 6 * (maxSegs - segsK.length - P.verts.length) := by omega
+      6 * P.verts.length + 6 * (maxSegs - segsK.length - P.verts.length) := by wr_omega
   have hcap_len : (applyCapAt (List.replicate S.sites.length maxSegs) 0 segsK).length = S.sites.length := by
     rw [applyCapAt_length, List.length_replicate]
   have hbound_k : pathWordOff Ps k + (Path.encode P).length ≤ txWords.length :=
-    pathWordOff_add_le_tx_length (Ps := Ps) (by omega : k < Ps.length)
+    pathWordOff_add_le_tx_length (Ps := Ps) (by wr_omega : k < Ps.length)
   have hplen_k := path_encode_length P
   have hne_k : 0 < newSegs.length := F.chains_nonempty ⟨k, hku'⟩
   have hnew_eq : splitPathSegs S k (Ps.getD k ⟨[], []⟩)
@@ -1621,7 +1620,7 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
   have htank_merge : 6 * (P.verts.length - newSegs.length) +
       6 * (maxSegs - segsK.length - P.verts.length) =
       6 * (maxSegs - (segsK ++ newSegs).length) := by
-    simp only [List.length_append]; omega
+    simp only [List.length_append]; wr_omega
   have hcap_merge : applyCapAt (applyCapAt (List.replicate S.sites.length maxSegs) 0 segsK)
       segsK.length newSegs =
       applyCapAt (List.replicate S.sites.length maxSegs) 0 (segsK ++ newSegs) := by
@@ -1638,27 +1637,27 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
     (applyCapAt (applyCapAt (List.replicate S.sites.length maxSegs) 0 segsK) segsK.length x)) hnew_eq)
   sep_apply (congrArg (Assn.list capAtPtr) hcap_merge)
   have hsl_len : (pairEnds slicesK ++ List.replicate (2 * (u - k)) 0).length = 2 * u := by
-    rw [List.length_append, length_pairEnds, List.length_replicate, hslicesK_len]; omega
+    rw [List.length_append, length_pairEnds, List.length_replicate, hslicesK_len]; wr_omega
   have hpr_len : (pairEnds (sliceIdxPairs segsK slicesK) ++ List.replicate (2 * (u - k)) 0).length = 2 * u := by
-    rw [List.length_append, length_pairEnds, List.length_replicate, sliceIdxPairs, List.length_map, hslicesK_len]; omega
+    rw [List.length_append, length_pairEnds, List.length_replicate, sliceIdxPairs, List.length_map, hslicesK_len]; wr_omega
   have hflat_len : (flatSegRecs Ps (segsK ++ newSegs)).length = 6 * (segsK.length + newSegs.length) := by
     rw [flatSegRecs_length, List.length_append]
-  have hsPos_val : (flatSegRecs Ps (segsK ++ newSegs))[6 * segsK.length]'(by omega) =
+  have hsPos_val : (flatSegRecs Ps (segsK ++ newSegs))[6 * segsK.length]'(by wr_omega) =
       ((segsK ++ newSegs).getD segsK.length ⟨0, 0, 0, 0, 0, false⟩).startPos := by
     have hg := flatSegRecs_getElem (Ps := Ps) (segs := segsK ++ newSegs)
-      (g := segsK.length) (r := 0) (by simp; omega) (by omega)
+      (g := segsK.length) (r := 0) (by simp; wr_omega) (by wr_omega)
     simp only [Nat.add_zero, segRecWords, List.getElem_cons_zero] at hg
-    rw [hg, List.getD_eq_getElem _ _ (by simp; omega)]
-  have hePos_val : (flatSegRecs Ps (segsK ++ newSegs))[6 * (segsK.length + newSegs.length - 1) + 1]'(by omega) =
+    rw [hg, List.getD_eq_getElem _ _ (by simp; wr_omega)]
+  have hePos_val : (flatSegRecs Ps (segsK ++ newSegs))[6 * (segsK.length + newSegs.length - 1) + 1]'(by wr_omega) =
       ((segsK ++ newSegs).getD (segsK.length + newSegs.length - 1) ⟨0, 0, 0, 0, 0, false⟩).endPos := by
     have hg := flatSegRecs_getElem (Ps := Ps) (segs := segsK ++ newSegs)
-      (g := segsK.length + newSegs.length - 1) (r := 1) (by simp; omega) (by omega)
+      (g := segsK.length + newSegs.length - 1) (r := 1) (by simp; wr_omega) (by wr_omega)
     simp only [segRecWords, List.getElem_cons_succ, List.getElem_cons_zero] at hg
-    rw [hg, List.getD_eq_getElem _ _ (by simp; omega)]
-  have hvLen_k : txWords[pathWordOff Ps k]'(by omega) = P.verts.length :=
-    tx_encode_getElem_vLen (Ps := Ps) (by omega : k < Ps.length)
-  have heLen_k : txWords[pathWordOff Ps k + 1 + P.verts.length]'(by omega) = P.edges.length :=
-    tx_encode_getElem_eLen (Ps := Ps) (by omega : k < Ps.length)
+    rw [hg, List.getD_eq_getElem _ _ (by simp; wr_omega)]
+  have hvLen_k : txWords[pathWordOff Ps k]'(by wr_omega) = P.verts.length :=
+    tx_encode_getElem_vLen (Ps := Ps) (by wr_omega : k < Ps.length)
+  have heLen_k : txWords[pathWordOff Ps k + 1 + P.verts.length]'(by wr_omega) = P.edges.length :=
+    tx_encode_getElem_eLen (Ps := Ps) (by wr_omega : k < Ps.length)
   sep_step -- mem[slicesPtr + k + k] := lo
   sep_step -- mem[slicesPtr + k + k + 1] := cnt
   sep_step -- sPos := mem[segsPtr + 6 * lo]
@@ -1672,15 +1671,15 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
   sep_step -- mem[pairsPtr + k + k] := sPos
   sep_step -- mem[pairsPtr + k + k + 1] := ePos
   have hpOff_lt : pathWordOff inp.Ps k < (Transaction.mk Ps).encode.length := by
-    change pathWordOff Ps k < txWords.length; omega
+    change pathWordOff Ps k < txWords.length; wr_omega
   have hpOff_lt2 : pathWordOff inp.Ps k + P.verts.length + 1 < (Transaction.mk Ps).encode.length := by
-    change pathWordOff Ps k + P.verts.length + 1 < txWords.length; omega
+    change pathWordOff Ps k + P.verts.length + 1 < txWords.length; wr_omega
   sep_step -- vLen := mem[txPtr + pathOff]
   have hvLen' : vLen = P.verts.length := by simp only [hvLen]; exact hvLen_k
   subst hvLen'
   sep_step -- eLen := mem[txPtr + pathOff + 1 + vLen]
   have heIdx : pathWordOff inp.Ps k + P.verts.length + 1 = pathWordOff Ps k + 1 + P.verts.length := by
-    change pathWordOff Ps k + P.verts.length + 1 = _; omega
+    change pathWordOff Ps k + P.verts.length + 1 = _; wr_omega
   have heLen' : eLen = P.edges.length := by simp only [heLen, heIdx]; exact heLen_k
   subst heLen'
   have hsl_update :
@@ -1691,14 +1690,14 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
     change ((pairEnds slicesK ++ List.replicate (2 * (u - k)) 0).set (k + k) segsK.length).set (k + k + 1)
       (segsK.length + newSegs.length) = _
     have hpe_l : (pairEnds slicesK).length = 2 * k := by rw [length_pairEnds, hslicesK_len]
-    have hrep : 2 * (u - k) = 2 + 2 * (u - (k + 1)) := by omega
+    have hrep : 2 * (u - k) = 2 + 2 * (u - (k + 1)) := by wr_omega
     rw [hrep, pairEnds_append_pair, List.append_assoc]
     have haux := list_set_pair_zero (l := pairEnds slicesK ++ List.replicate (2 + 2 * (u - (k + 1))) 0)
       (k := k) (a := segsK.length) (b := segsK.length + newSegs.length) (m := 2 * (u - (k + 1)))
-      (by simp [hpe_l]; omega)
+      (by simp [hpe_l]; wr_omega)
     simpa [List.take_left' hpe_l] using haux
   have hpr_prefix_eq : sliceIdxPairs (segsK ++ newSegs) slicesK = sliceIdxPairs segsK slicesK :=
-    sliceIdxPairs_append_prefix F (by omega) newSegs
+    sliceIdxPairs_append_prefix F (by wr_omega) newSegs
   have hpr_update :
       ((pairEnds (sliceIdxPairs segsK slicesK) ++ List.replicate (2 * (inp.u - k)) 0).set (k + k)
           ((segsK ++ newSegs).getD segsK.length ⟨0, 0, 0, 0, 0, false⟩).startPos).set (k + k + 1)
@@ -1709,14 +1708,14 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
     change ((pairEnds (sliceIdxPairs segsK slicesK) ++ List.replicate (2 * (u - k)) 0).set (k + k) _).set (k + k + 1) _ = _
     have hpe_l : (pairEnds (sliceIdxPairs segsK slicesK)).length = 2 * k := by
       rw [length_pairEnds, sliceIdxPairs, List.length_map, hslicesK_len]
-    have hrep : 2 * (u - k) = 2 + 2 * (u - (k + 1)) := by omega
+    have hrep : 2 * (u - k) = 2 + 2 * (u - (k + 1)) := by wr_omega
     rw [hrep]
     have haux := list_set_pair_zero
       (l := pairEnds (sliceIdxPairs segsK slicesK) ++ List.replicate (2 + 2 * (u - (k + 1))) 0)
       (k := k)
       (a := ((segsK ++ newSegs).getD segsK.length ⟨0, 0, 0, 0, 0, false⟩).startPos)
       (b := ((segsK ++ newSegs).getD (segsK.length + newSegs.length - 1) ⟨0, 0, 0, 0, 0, false⟩).endPos)
-      (m := 2 * (u - (k + 1))) (by simp [hpe_l]; omega)
+      (m := 2 * (u - (k + 1))) (by simp [hpe_l]; wr_omega)
     rw [List.take_left' hpe_l] at haux
     have hpair_app : sliceIdxPairs (segsK ++ newSegs) (slicesK ++ [(segsK.length, segsK.length + newSegs.length)]) =
         sliceIdxPairs segsK slicesK ++
@@ -1725,8 +1724,8 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
       rw [← hpr_prefix_eq]; simp [sliceIdxPairs]
     rw [haux, hpair_app, pairEnds_append_pair, List.append_assoc]
   have hpoff_next : pathWordOff inp.Ps k + 2 + P.verts.length + P.edges.length = pathWordOff Ps (k + 1) := by
-    change pathWordOff Ps k + 2 + (Ps[k]'(by omega)).verts.length + (Ps[k]'(by omega)).edges.length = _
-    rw [pathWordOff_succ (by omega : k < Ps.length), path_encode_length]; omega
+    change pathWordOff Ps k + 2 + (Ps[k]'(by wr_omega)).verts.length + (Ps[k]'(by wr_omega)).edges.length = _
+    rw [pathWordOff_succ (by wr_omega : k < Ps.length), path_encode_length]; wr_omega
   have h_sl_eq : Assn.list slicesPtr
         (((pairEnds slicesK ++ List.replicate (2 * (inp.u - k)) 0).set (k + k) segsK.length).set (k + k + 1)
           (segsK.length + newSegs.length)) =
@@ -1753,9 +1752,9 @@ theorem extractSegStep_meets {w : ℕ} {p : Program} {f oneP : ℕ} (hw : 1 < 2 
   · unfold extractSegStepCost
     change (0 : ℤ) ≤ ↑(extractOnePathSegsCost (Ps.getD k ⟨[], []⟩).verts.length + 160) - 3 -
       ↑(extractOnePathSegsCost (Ps.getD k ⟨[], []⟩).verts.length) - 91
-    push_cast; omega
+    push_cast; wr_omega
   · change (flattenPrefix F (k + 1)).1.length ≤ ((Ps.take (k + 1)).map fun P => P.verts.length).sum
-    simp only [hfp_next, List.length_append, hsum_step]; omega
+    simp only [hfp_next, List.length_append, hsum_step]; wr_omega
   · change (flattenPrefix F (k + 1)).2.length = k + 1
     simp only [hfp_next, List.length_append, List.length_singleton, hslicesK_len]
 
@@ -1767,8 +1766,8 @@ theorem extractSegments_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 1 < 
       extractSegmentsCost inp.S.sites.length (Transaction.mk inp.Ps).encode.length inp.u) := by
   sep_enter inp with
     hS hPsLen hmaxSegs hchains hpathProps htxfit hposfit hsegfit hslfit hprfit hcapfit hgNfit hgMfit hnfit hmaxfit
-  set S := inp.S; set u := inp.u; set Ps := inp.Ps; set F := inp.F; set maxSegs := inp.maxSegs
-  set txWords := (Transaction.mk Ps).encode
+  wr_set S := inp.S; wr_set u := inp.u; wr_set Ps := inp.Ps; wr_set F := inp.F; wr_set maxSegs := inp.maxSegs
+  wr_set txWords := (Transaction.mk Ps).encode
   sep_apply Assn.tank_take capAtPtr S.sites.length 0
   sep_apply (show Assn.tank (capAtPtr + S.sites.length) 0 = 1 by simp [Assn.tank])
   sep_apply (show Assn.list capAtPtr (List.replicate S.sites.length 0) =
@@ -1782,7 +1781,7 @@ theorem extractSegments_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 1 < 
        Assn.tank segsPtr (6 * maxSegs), Assn.tank slicesPtr (2 * u),
        Assn.tank pairsPtr (2 * u),
        Assn.list capAtPtr (fillConstPrefix maxSegs S.sites.length pos)]⟩)
-  · have hfl := fillConstPrefix_length (n := maxSegs) (show pos ≤ S.sites.length by omega)
+  · have hfl := fillConstPrefix_length (n := maxSegs) (show pos ≤ S.sites.length by wr_omega)
     sep_run
     exact fillConstPrefix_set hhi
   · have hcap_full : fillConstPrefix maxSegs S.sites.length S.sites.length =
@@ -1832,41 +1831,41 @@ theorem extractSegments_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 1 < 
     · have hku' : k < inp.u := hhi
       sep_step from (⟨S, u, Ps, F, maxSegs, k⟩ : ExtractStepInput)
       have hsl1_len : (pairEnds (flattenPrefix F (k + 1)).2 ++ List.replicate (2 * (u - (k + 1))) 0).length = 2 * u := by
-        rw [List.length_append, length_pairEnds, List.length_replicate]; omega
+        rw [List.length_append, length_pairEnds, List.length_replicate]; wr_omega
       have hfp_next : flattenPrefix F (k + 1) =
           ((flattenPrefix F k).1 ++ F.chains ⟨k, hku'⟩,
            (flattenPrefix F k).2 ++ [((flattenPrefix F k).1.length,
              (flattenPrefix F k).1.length + (F.chains ⟨k, hku'⟩).length)]) := by
         simp only [flattenPrefix, hku', ↓reduceDIte]
-      have hcnt_get : (pairEnds (flattenPrefix F (k + 1)).2 ++ List.replicate (2 * (u - (k + 1))) 0)[k + k + 1]'(by omega) =
+      have hcnt_get : (pairEnds (flattenPrefix F (k + 1)).2 ++ List.replicate (2 * (u - (k + 1))) 0)[k + k + 1]'(by wr_omega) =
           (flattenPrefix F (k + 1)).1.length := by
-        rw [List.getElem_append_left (by rw [length_pairEnds]; omega)]
-        have hg : (pairEnds (flattenPrefix F (k + 1)).2)[k + k + 1]'(by rw [length_pairEnds]; omega) =
-            ((flattenPrefix F (k + 1)).2[k]'(by omega)).2 :=
-          pairEnds_getElem_snd (ps := (flattenPrefix F (k + 1)).2) (k := k) (by omega)
+        rw [List.getElem_append_left (by rw [length_pairEnds]; wr_omega)]
+        have hg : (pairEnds (flattenPrefix F (k + 1)).2)[k + k + 1]'(by rw [length_pairEnds]; wr_omega) =
+            ((flattenPrefix F (k + 1)).2[k]'(by wr_omega)).2 :=
+          pairEnds_getElem_snd (ps := (flattenPrefix F (k + 1)).2) (k := k) (by wr_omega)
         rw [hg]
-        simp only [hfp_next, List.getElem_append_right (by omega : (flattenPrefix F k).2.length ≤ k),
-          show k - (flattenPrefix F k).2.length = 0 by omega, List.getElem_cons_zero, List.length_append]
+        simp only [hfp_next, List.getElem_append_right (by wr_omega : (flattenPrefix F k).2.length ≤ k),
+          show k - (flattenPrefix F k).2.length = 0 by wr_omega, List.getElem_cons_zero, List.length_append]
       have hpoff1_le : pathWordOff Ps (k + 1) ≤ txWords.length := by
-        rw [pathWordOff_succ (by omega : k < Ps.length)]
-        exact pathWordOff_add_le_tx_length (by omega)
+        rw [pathWordOff_succ (by wr_omega : k < Ps.length)]
+        exact pathWordOff_add_le_tx_length (by wr_omega)
       sep_step -- cnt := mem[slicesPtr + k + k + 1]
-      have hsucc := pathWordOff_succ (Ps := Ps) (by omega : k < Ps.length)
-      have hplen := path_encode_length (Ps[k]'(by omega))
-      rw [List.getD_eq_getElem _ _ (by omega : k < Ps.length)]
+      have hsucc := pathWordOff_succ (Ps := Ps) (by wr_omega : k < Ps.length)
+      have hplen := path_encode_length (Ps[k]'(by wr_omega))
+      rw [List.getD_eq_getElem _ _ (by wr_omega : k < Ps.length)]
       unfold extractSegStepCost extractOnePathSegsCost
-      push_cast; omega
+      push_cast; wr_omega
     · -- Loop exit (`k = u`)
       have hfull : flattenPrefix F u = flattenChains F := flattenPrefix_full F
       have hlen_le : (flattenChains F).1.length ≤ maxSegs := by
         rw [← hfull]
         have h1 : ((Ps.take u).map fun P => P.verts.length).sum ≤ txWords.length := by
           have hsv := sum_verts_le_tx_length Ps u
-          rw [List.take_of_length_le (by omega)] at hsv ⊢
+          rw [List.take_of_length_le (by wr_omega)] at hsv ⊢
           have htxl : txWords.length = 1 + (Ps.flatMap Path.encode).length := by
-            simp only [txWords, Transaction.encode, List.length_cons]; omega
-          omega
-        omega
+            simp only [txWords, Transaction.encode, List.length_cons]; wr_omega
+          wr_omega
+        wr_omega
       sep_apply (show Assn.list segsPtr (flatSegRecs Ps (flattenPrefix F u).1) =
           Assn.list segsPtr (flatSegRecs Ps (flattenChains F).1) by rw [hfull])
       sep_apply (show Assn.tank (segsPtr + 6 * (flattenPrefix F u).1.length)
@@ -1889,8 +1888,8 @@ theorem extractSegments_meets {w : ℕ} {p : Program} {f stepP : ℕ} (hw : 1 < 
       sep_run
       exact congrArg (fun x => x.1.length) hfull
     · have htx_pos : 1 ≤ txWords.length := by simp [txWords, Transaction.encode]
-      simp only [pathWordOff_zero]; omega
-  · unfold extractSegmentsCost; simp only [Nat.sub_zero]; push_cast; omega
+      simp only [pathWordOff_zero]; wr_omega
+  · unfold extractSegmentsCost; simp only [Nat.sub_zero]; push_cast; wr_omega
 
 /-! ## Section 6: `emitFinalTx` -/
 
@@ -1962,13 +1961,13 @@ theorem emitFinalTx_meets {w : ℕ} {p : Program} {f copyP : ℕ} (hw : 1 < 2 ^ 
     Meets w p f ((emitFinalTxSpec w).withCost fun x _ =>
       emitFinalTxCost x.2.2.1.length (chosenTx x.1 x.2.1 x.2.2.1).encode.length) := by
   sep_enter ⟨Ps, segs, chosen, outBud, ro⟩ with hbud hvalid htxfit hchfit hsegfit houtfit
-  set txWords := (Transaction.mk Ps).encode
-  set T := chosenTx Ps segs chosen
-  set q := chosen.length
+  wr_set txWords := (Transaction.mk Ps).encode
+  wr_set T := chosenTx Ps segs chosen
+  wr_set q := chosen.length
   have hT_len : T.encode.length = 1 + (T.paths.flatMap Path.encode).length := by
-    simp [T, Transaction.encode]; omega
+    simp [T, Transaction.encode]; wr_omega
   have hT_paths_len : T.paths.length = q := by simp [T, chosenTx, q]
-  have hbud1 : outBud + ro = 1 + (outBud - 1 + ro) := by omega
+  have hbud1 : outBud + ro = 1 + (outBud - 1 + ro) := by wr_omega
   sep_apply (congrArg (Assn.tank outPtr) hbud1)
   sep_apply Assn.tank_take outPtr 1 (outBud - 1 + ro)
   sep_apply (show Assn.list outPtr (List.replicate 1 0) = (outPtr ↦ 0) by simp)
@@ -1994,58 +1993,58 @@ theorem emitFinalTx_meets {w : ℕ} {p : Program} {f copyP : ℕ} (hw : 1 < 2 ^ 
        Assn.list (outPtr + 1) preEnc,
        Assn.tank (outPtr + 1 + preEnc.length) (outBud - 1 - preEnc.length + ro)]⟩)
     with ⟨g_old, base_old, vOff_old, eOff_old, eLen_old⟩
-  · set preEnc := (T.paths.take i).flatMap Path.encode
-    set remEnc := (T.paths.drop i).flatMap Path.encode
-    set g := chosen[i]'hhi
+  · wr_set preEnc := (T.paths.take i).flatMap Path.encode
+    wr_set remEnc := (T.paths.drop i).flatMap Path.encode
+    wr_set g := chosen[i]'hhi
     have hvg := hvalid g (List.getElem_mem hhi)
     have hg_lt : g < segs.length := hvg.1
-    set s := segs[g]'hg_lt
+    wr_set s := segs[g]'hg_lt
     have hs_eq : segs.getD g ⟨0, 0, 0, 0, 0, false⟩ = s := List.getD_eq_getElem _ _ hg_lt
     have hsp_lt : s.pathIdx < Ps.length := by have h := hvg.2.1; rwa [hs_eq] at h
-    set P := Ps[s.pathIdx]'hsp_lt
+    wr_set P := Ps[s.pathIdx]'hsp_lt
     have hP_eq : Ps.getD s.pathIdx ⟨[], []⟩ = P := List.getD_eq_getElem _ _ hsp_lt
     have hPe : P.verts.length = P.edges.length + 1 := by have h := hvg.2.2.1; rwa [hs_eq, hP_eq] at h
     have hlo_hi : s.lo < s.hi := by have h := hvg.2.2.2.1; rwa [hs_eq] at h
     have hhi_lt : s.hi < P.verts.length := by have h := hvg.2.2.2.2; rwa [hs_eq, hP_eq] at h
-    set Q := slicePath P s.lo s.hi
-    have hQi : T.paths[i]'(by omega) = Q := by
+    wr_set Q := slicePath P s.lo s.hi
+    have hQi : T.paths[i]'(by wr_omega) = Q := by
       simp only [T, chosenTx, List.getElem_map]
       change slicePath (Ps.getD (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).pathIdx ⟨[], []⟩)
         (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).lo (segs.getD g ⟨0, 0, 0, 0, 0, false⟩).hi = Q
       rw [hs_eq, hP_eq]
     have hQ_len : (Path.encode Q).length = 2 * (s.hi - s.lo) + 3 := by
       rw [path_encode_length, slicePath_verts_length (le_of_lt hlo_hi) hhi_lt,
-        slicePath_edges_length (le_of_lt hlo_hi) (by omega)]; omega
+        slicePath_edges_length (le_of_lt hlo_hi) (by wr_omega)]; wr_omega
     have hsplit_all : (T.paths.flatMap Path.encode).length = preEnc.length + remEnc.length := by
       rw [← List.length_append, ← List.flatMap_append, List.take_append_drop]
     have hrem_step : remEnc = Path.encode Q ++ (T.paths.drop (i + 1)).flatMap Path.encode := by
-      simp only [remEnc, List.drop_eq_getElem_cons (show i < T.paths.length by omega),
+      simp only [remEnc, List.drop_eq_getElem_cons (show i < T.paths.length by wr_omega),
         List.flatMap_cons, hQi]
     have hpre_step : (T.paths.take (i + 1)).flatMap Path.encode = preEnc ++ Path.encode Q := by
-      rw [List.take_succ_eq_append_getElem (show i < T.paths.length by omega),
+      rw [List.take_succ_eq_append_getElem (show i < T.paths.length by wr_omega),
         List.flatMap_append, List.flatMap_singleton, hQi]
     have hrem_len : remEnc.length = (Path.encode Q).length + ((T.paths.drop (i + 1)).flatMap Path.encode).length := by
       rw [hrem_step, List.length_append]
     have hflat_len : (flatSegRecs Ps segs).length = 6 * segs.length := flatSegRecs_length Ps segs
-    have hvOff_get : (flatSegRecs Ps segs)[6 * g + 3]'(by omega) = pathWordOff Ps s.pathIdx + 1 + s.lo := by
-      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 3) hg_lt (by omega)
+    have hvOff_get : (flatSegRecs Ps segs)[6 * g + 3]'(by wr_omega) = pathWordOff Ps s.pathIdx + 1 + s.lo := by
+      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 3) hg_lt (by wr_omega)
       simpa [segRecWords, s] using h
-    have heOff_get : (flatSegRecs Ps segs)[6 * g + 4]'(by omega) = pathWordOff Ps s.pathIdx + 2 + P.verts.length + s.lo := by
-      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 4) hg_lt (by omega)
+    have heOff_get : (flatSegRecs Ps segs)[6 * g + 4]'(by wr_omega) = pathWordOff Ps s.pathIdx + 2 + P.verts.length + s.lo := by
+      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 4) hg_lt (by wr_omega)
       simp only [segRecWords, List.getElem_cons_succ, List.getElem_cons_zero] at h
-      change (flatSegRecs Ps segs)[6 * g + 4]'(by omega) =
+      change (flatSegRecs Ps segs)[6 * g + 4]'(by wr_omega) =
         pathWordOff Ps s.pathIdx + 2 + (Ps.getD s.pathIdx ⟨[], []⟩).verts.length + s.lo at h
       rwa [hP_eq] at h
-    have heLen_get : (flatSegRecs Ps segs)[6 * g + 5]'(by omega) = s.hi - s.lo := by
-      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 5) hg_lt (by omega)
+    have heLen_get : (flatSegRecs Ps segs)[6 * g + 5]'(by wr_omega) = s.hi - s.lo := by
+      have h := flatSegRecs_getElem (Ps := Ps) (segs := segs) (g := g) (r := 5) hg_lt (by wr_omega)
       simpa [segRecWords, s] using h
     have hbound_p : pathWordOff Ps s.pathIdx + (Path.encode P).length ≤ txWords.length :=
       pathWordOff_add_le_tx_length hsp_lt
     have hplen_p : (Path.encode P).length = 2 + P.verts.length + P.edges.length := path_encode_length P
-    have hroom : (Path.encode Q).length ≤ outBud - 1 - preEnc.length := by omega
+    have hroom : (Path.encode Q).length ≤ outBud - 1 - preEnc.length := by wr_omega
     have hv_slice := tx_encode_drop_take_verts hsp_lt (le_of_lt hlo_hi) hhi_lt
     have he_slice : ((txWords.drop (pathWordOff Ps s.pathIdx + 2 + P.verts.length + s.lo)).take (s.hi - s.lo)) =
-        Q.edges := tx_encode_drop_take_edges hsp_lt (le_of_lt hlo_hi) (by change s.hi ≤ P.edges.length; omega)
+        Q.edges := tx_encode_drop_take_edges hsp_lt (le_of_lt hlo_hi) (by change s.hi ≤ P.edges.length; wr_omega)
     sep_step -- g := mem[chosenPtr + i]
     sep_step -- base := 6 * g
     sep_step -- vOff := mem[segsPtr + base + 3]
@@ -2060,7 +2059,7 @@ theorem emitFinalTx_meets {w : ℕ} {p : Program} {f copyP : ℕ} (hw : 1 < 2 ^ 
     subst hvOff_eq; subst heOff_eq; subst heLen_eq
     have htank1 : outBud - 1 - preEnc.length + ro =
         1 + ((s.hi - s.lo + 1) + (1 + ((s.hi - s.lo) +
-          (outBud - 1 - preEnc.length - (Path.encode Q).length + ro)))) := by omega
+          (outBud - 1 - preEnc.length - (Path.encode Q).length + ro)))) := by wr_omega
     sep_apply (congrArg (Assn.tank (outPtr + 1 + preEnc.length)) htank1)
     sep_apply Assn.tank_take (outPtr + 1 + preEnc.length) 1 _
     sep_apply (show Assn.list (outPtr + 1 + preEnc.length) (List.replicate 1 0) =
@@ -2088,21 +2087,21 @@ theorem emitFinalTx_meets {w : ℕ} {p : Program} {f copyP : ℕ} (hw : 1 < 2 ^ 
       have hv_slice' : ((txWords.drop (pathWordOff Ps s.pathIdx + 1 + s.lo)).take (s.hi - s.lo + 1)) = Q.verts := hv_slice
       rw [hv_slice', he_slice, hpre_step, Assn.list_append]
       have hQ_vl : Q.verts.length = s.hi - s.lo + 1 := slicePath_verts_length (le_of_lt hlo_hi) hhi_lt
-      have hQ_el : Q.edges.length = s.hi - s.lo := slicePath_edges_length (le_of_lt hlo_hi) (by omega)
+      have hQ_el : Q.edges.length = s.hi - s.lo := slicePath_edges_length (le_of_lt hlo_hi) (by wr_omega)
       have hQ_words : Path.encode Q =
           (s.hi - s.lo + 1) :: Q.verts ++ (s.hi - s.lo) :: Q.edges := by
         simp only [Path.encode, encList, hQ_vl, hQ_el]
       rw [hQ_words, Assn.list_append, Assn.list_cons, Assn.list_cons,
-        show ((s.hi - s.lo + 1) :: Q.verts).length = 1 + (s.hi - s.lo + 1) by simp [hQ_vl]; omega]
+        show ((s.hi - s.lo + 1) :: Q.verts).length = 1 + (s.hi - s.lo + 1) by simp [hQ_vl]; wr_omega]
       simp only [show outPtr + 1 + preEnc.length + (1 + (s.hi - s.lo + 1)) =
-        outPtr + 1 + preEnc.length + 1 + (s.hi - s.lo + 1) by omega]
+        outPtr + 1 + preEnc.length + 1 + (s.hi - s.lo + 1) by wr_omega]
       ac_rfl
     have hptr_eq : outPtr + 1 + preEnc.length + 1 + (s.hi - s.lo + 1) + 1 + (s.hi - s.lo) =
         outPtr + 1 + ((T.paths.take (i + 1)).flatMap Path.encode).length := by
-      rw [hpre_step, List.length_append, hQ_len]; omega
+      rw [hpre_step, List.length_append, hQ_len]; wr_omega
     have hrem_eq : outBud - 1 - preEnc.length - (Path.encode Q).length + ro =
         outBud - 1 - ((T.paths.take (i + 1)).flatMap Path.encode).length + ro := by
-      rw [hpre_step, List.length_append]; omega
+      rw [hpre_step, List.length_append]; wr_omega
     sep_apply hQ_enc
     sep_apply (show Assn.tank (outPtr + 1 + preEnc.length + 1 + (s.hi - s.lo + 1) + 1 + (s.hi - s.lo))
           (outBud - 1 - preEnc.length - (Path.encode Q).length + ro) =
@@ -2110,23 +2109,23 @@ theorem emitFinalTx_meets {w : ℕ} {p : Program} {f copyP : ℕ} (hw : 1 < 2 ^ 
           (outBud - 1 - ((T.paths.take (i + 1)).flatMap Path.encode).length + ro) by
       rw [hptr_eq, hrem_eq])
     sep_step -- t := 0
-    unfold copySliceWordsCost; push_cast; omega
+    unfold copySliceWordsCost; push_cast; wr_omega
   · -- Loop exit (`i = q`)
-    have hfull_take : T.paths.take q = T.paths := List.take_of_length_le (by omega)
+    have hfull_take : T.paths.take q = T.paths := List.take_of_length_le (by wr_omega)
     have hmerge_T : (outPtr ↦ q) * Assn.list (outPtr + 1) ((T.paths.take q).flatMap Path.encode) =
         Assn.list outPtr T.encode := by
       rw [hfull_take]; simp [T, Transaction.encode, Assn.list_cons, hT_paths_len]
     have hptr_end : outPtr + 1 + ((T.paths.take q).flatMap Path.encode).length = outPtr + T.encode.length := by
-      rw [hfull_take, hT_len]; omega
+      rw [hfull_take, hT_len]; wr_omega
     have hrem_end : outBud - 1 - ((T.paths.take q).flatMap Path.encode).length + ro =
         outBud - T.encode.length + ro := by
-      rw [hfull_take, hT_len]; omega
+      rw [hfull_take, hT_len]; wr_omega
     sep_apply hmerge_T
     sep_apply (show Assn.tank (outPtr + 1 + ((T.paths.take q).flatMap Path.encode).length)
           (outBud - 1 - ((T.paths.take q).flatMap Path.encode).length + ro) =
         Assn.tank (outPtr + T.encode.length) (outBud - T.encode.length + ro) by
       rw [hptr_end, hrem_end])
     sep_run
-  · unfold emitFinalTxCost; simp only [List.drop_zero, Nat.sub_zero, hT_len]; push_cast; omega
+  · unfold emitFinalTxCost; simp only [List.drop_zero, Nat.sub_zero, hT_len]; push_cast; wr_omega
 
 end MinorDecomp

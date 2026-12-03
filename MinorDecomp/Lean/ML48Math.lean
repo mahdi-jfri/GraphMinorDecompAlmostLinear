@@ -131,7 +131,7 @@ theorem ml48_recOk {G : HGraph ℕ ℕ} {PG : Graph} {k w : ℕ} {S : SBDState}
 
 lemma ml48Area_le (T : TorsoLean) : ml48Area T ≤ 4 * T.size := by
   have := ml48_encode_length T.D
-  unfold ml48Area TorsoLean.size; omega
+  unfold ml48Area TorsoLean.size; wr_omega
 
 lemma ml48Sum_le (S : SBDState) (tds : ℕ → TorsoLean) (m : ℕ) :
     ml48Sum S tds m ≤ 4 * tlSum S tds m := by
@@ -140,8 +140,8 @@ lemma ml48Sum_le (S : SBDState) (tds : ℕ → TorsoLean) (m : ℕ) :
   | succ m ih =>
     rw [ml48Sum, tlSum]
     by_cases h : S.IsIntNode m
-    · rw [ite_eq_left h, ite_eq_left h]; have := ml48Area_le (tds m); omega
-    · rw [ite_eq_right h, ite_eq_right h]; omega
+    · rw [ite_eq_left h, ite_eq_left h]; have := ml48Area_le (tds m); wr_omega
+    · rw [ite_eq_right h, ite_eq_right h]; wr_omega
 
 lemma tlSum_mono (S : SBDState) (tds : ℕ → TorsoLean) {a b : ℕ} (h : a ≤ b) :
     tlSum S tds a ≤ tlSum S tds b := by
@@ -150,7 +150,7 @@ lemma tlSum_mono (S : SBDState) (tds : ℕ → TorsoLean) {a b : ℕ} (h : a ≤
   | succ b ih =>
     rcases Nat.le_succ_iff_eq_or_le.mp h with rfl | h'
     · exact le_rfl
-    · have := ih h'; rw [tlSum]; omega
+    · have := ih h'; rw [tlSum]; wr_omega
 
 /-- A sum over the internal nodes of a measure of the second forms, bounded by the sizes of the
 records. -/
@@ -166,30 +166,30 @@ lemma ml48_intSum_le (S : SBDState) (tds : ℕ → TorsoLean) (h0 : ℕ) (F : To
       rw [show ml48TDs S tds h0 m = ml48TD (tds m) (h0 + ml48Sum S tds m) by
         rw [ml48TDs, ite_eq_left h]]
       have := hF (tds m) (h0 + ml48Sum S tds m)
-      omega
+      wr_omega
     · rw [ite_eq_right (fun h' => h ((ml48_isInt S m).mp h')), ite_eq_right h]
-      omega
+      wr_omega
 
 lemma ml48_tdSize_le (T : TorsoLean) (h : ℕ) : (ml48TD T h).tdSize ≤ 1 * T.size := by
   have := ml48_encode_length T.D
-  simp only [TorsoTDData.tdSize, ml48TD, TreeDecomp.k, TorsoLean.size]; omega
+  simp only [TorsoTDData.tdSize, ml48TD, TreeDecomp.k, TorsoLean.size]; wr_omega
 
 lemma ml48_cliqNeed_le (T : TorsoLean) (h : ℕ) : (ml48TD T h).cliqNeed ≤ 2 * T.size := by
   have := ml48_encode_length T.D
-  simp only [TorsoTDData.cliqNeed, ml48TD, TreeDecomp.k, TorsoLean.size]; omega
+  simp only [TorsoTDData.cliqNeed, ml48TD, TreeDecomp.k, TorsoLean.size]; wr_omega
 
 lemma ml48_k_le (T : TorsoLean) (h : ℕ) : (ml48TD T h).Dt.k ≤ 1 * T.size := by
   have := ml48_encode_length T.D
-  simp only [ml48TD, TreeDecomp.k, TorsoLean.size]; omega
+  simp only [ml48TD, TreeDecomp.k, TorsoLean.size]; wr_omega
 
 lemma ml48_bw_le (T : TorsoLean) (h : ℕ) :
     start (cliqBags (ml48TD T h).Dt) (ml48TD T h).Dt.k ≤ 1 * T.size := by
   have := ml48_encode_length T.D
-  simp only [ml48TD, TreeDecomp.k, TorsoLean.size]; omega
+  simp only [ml48TD, TreeDecomp.k, TorsoLean.size]; wr_omega
 
 lemma ml48_te_le (T : TorsoLean) (h : ℕ) : (ml48TD T h).Dt.treeEdges.length ≤ 1 * T.size := by
   have := ml48_encode_length T.D
-  simp only [ml48TD, TorsoLean.size]; omega
+  simp only [ml48TD, TorsoLean.size]; wr_omega
 
 lemma ml48_intTE_le (S : SBDState) (m : ℕ) : (combineIntTENums S m).length ≤ m := by
   unfold combineIntTENums
@@ -197,7 +197,7 @@ lemma ml48_intTE_le (S : SBDState) (m : ℕ) : (combineIntTENums S m).length ≤
 
 lemma ml48_adh_le_cost (S : SBDState) (tds : ℕ → TorsoTDData) :
     40 * combineAdhBagWords S S.teNext ≤ combineMainCost S tds := by
-  unfold combineMainCost; omega
+  unfold combineMainCost; wr_omega
 
 lemma ml48_length_slotWalk_le (nxt : List ℕ) (k cur : ℕ) : (slotWalk nxt k cur).length ≤ k := by
   induction k generalizing cur with
@@ -208,7 +208,7 @@ lemma ml48_length_slotWalk_le (nxt : List ℕ) (k cur : ℕ) : (slotWalk nxt k c
     | succ c =>
       simp only [slotWalk, List.length_cons]
       have := ih (nxt.getD (c + 1) 0)
-      omega
+      wr_omega
 
 /-- The adhesion of an active tree edge has at most `capA` vertices. -/
 lemma ml48_teAdhLen_le {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G) {te : ℕ}

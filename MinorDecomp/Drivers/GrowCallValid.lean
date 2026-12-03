@@ -75,14 +75,14 @@ theorem mem_X_iff {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u :
   unfold growCallX
   rw [List.mem_toFinset, List.mem_iff_getElem]
   have hlen : (labels.take b).length = b := by
-    rw [List.length_take, h.labels_len, h.n_eq]; omega
+    rw [List.length_take, h.labels_len, h.n_eq]; wr_omega
   constructor
   · rintro ⟨i, hi, rfl⟩
     have hib : i < b := hlen ▸ hi
-    have hil : i < labels.length := by rw [h.labels_len, h.n_eq]; omega
+    have hil : i < labels.length := by rw [h.labels_len, h.n_eq]; wr_omega
     exact ⟨i, hib, by rw [List.getD_eq_getElem _ _ hil, List.getElem_take]⟩
   · rintro ⟨i, hib, rfl⟩
-    have hil : i < labels.length := by rw [h.labels_len, h.n_eq]; omega
+    have hil : i < labels.length := by rw [h.labels_len, h.n_eq]; wr_omega
     exact ⟨i, hlen.symm ▸ hib, by rw [List.getElem_take, List.getD_eq_getElem _ _ hil]⟩
 
 theorem mem_U_iff {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
@@ -91,19 +91,19 @@ theorem mem_U_iff {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u :
   unfold growCallU
   rw [List.mem_toFinset, List.mem_iff_getElem]
   have hlen : (labels.drop b).length = u := by
-    rw [List.length_drop, h.labels_len, h.n_eq]; omega
+    rw [List.length_drop, h.labels_len, h.n_eq]; wr_omega
   constructor
   · rintro ⟨j, hj, rfl⟩
     have hju : j < u := hlen ▸ hj
-    have hil : b + j < labels.length := by rw [h.labels_len, h.n_eq]; omega
-    exact ⟨b + j, by rw [h.n_eq]; omega, Nat.le_add_right b j,
+    have hil : b + j < labels.length := by rw [h.labels_len, h.n_eq]; wr_omega
+    exact ⟨b + j, by rw [h.n_eq]; wr_omega, Nat.le_add_right b j,
       by rw [List.getD_eq_getElem _ _ hil, List.getElem_drop]⟩
   · rintro ⟨i, hi, hbi, rfl⟩
     have hil : i < labels.length := h.labels_len.symm ▸ hi
-    have hlt : i - b < (labels.drop b).length := by rw [hlen]; rw [h.n_eq] at hi; omega
+    have hlt : i - b < (labels.drop b).length := by rw [hlen]; rw [h.n_eq] at hi; wr_omega
     refine ⟨i - b, hlt, ?_⟩
     rw [List.getElem_drop, List.getD_eq_getElem _ _ hil]
-    congr 1; omega
+    congr 1; wr_omega
 
 theorem mem_UX_iff {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) {v : ℕ} :
@@ -112,11 +112,11 @@ theorem mem_UX_iff {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u 
   constructor
   · rintro (⟨i, hi, _, rfl⟩ | ⟨i, hib, rfl⟩)
     · exact ⟨i, hi, rfl⟩
-    · exact ⟨i, by rw [h.n_eq]; omega, rfl⟩
+    · exact ⟨i, by rw [h.n_eq]; wr_omega, rfl⟩
   · rintro ⟨i, hi, rfl⟩
     by_cases hbi : b ≤ i
     · exact Or.inl ⟨i, hi, hbi, rfl⟩
-    · exact Or.inr ⟨i, by omega, rfl⟩
+    · exact Or.inr ⟨i, by wr_omega, rfl⟩
 
 theorem disjoint_UX {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) :
@@ -125,16 +125,16 @@ theorem disjoint_UX {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u
   intro v hvU hvX
   obtain ⟨i, hi, hbi, rfl⟩ := h.mem_U_iff.mp hvU
   obtain ⟨j, hjb, hjEq⟩ := h.mem_X_iff.mp hvX
-  have hjlt : j < J.n := by rw [h.n_eq]; omega
+  have hjlt : j < J.n := by rw [h.n_eq]; wr_omega
   have := (h.labels_getD_inj hi hjlt).mp hjEq.symm
-  omega
+  wr_omega
 
 theorem card_X {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) :
     (growCallX labels b).card = b := by
   unfold growCallX
   rw [List.toFinset_card_of_nodup (h.labels_nodup.take), List.length_take, h.labels_len, h.n_eq]
-  omega
+  wr_omega
 
 theorem U_subset {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) :
@@ -148,7 +148,7 @@ theorem X_subset {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : 
     growCallX labels b ⊆ Finset.range G.n := by
   intro v hv
   obtain ⟨i, hib, rfl⟩ := h.mem_X_iff.mp hv
-  exact Finset.mem_range.mpr (h.labels_getD_lt (by rw [h.n_eq]; omega))
+  exact Finset.mem_range.mpr (h.labels_getD_lt (by rw [h.n_eq]; wr_omega))
 
 theorem n_le {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) : J.n ≤ G.n := by
@@ -205,15 +205,15 @@ theorem n_le_mul_u {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u 
     (h : GrowCallValid H G R J labels b u) : J.n ≤ (6 * R + 1) * u := by
   have h1 : b ≤ 6 * R * u := h.b_le.trans (Nat.le_mul_of_pos_right _ h.u_pos)
   rw [h.n_eq, Nat.add_mul, one_mul]
-  omega
+  wr_omega
 
 theorem size_le_mul_um {H G : Graph} {R : ℕ} {J : Graph} {labels : List ℕ} {b u : ℕ}
     (h : GrowCallValid H G R J labels b u) : J.size ≤ (6 * R + 1) * (u + J.m) := by
   have hn := h.n_le_mul_u
-  have hm : J.m ≤ (6 * R + 1) * J.m := Nat.le_mul_of_pos_left _ (by omega)
+  have hm : J.m ≤ (6 * R + 1) * J.m := Nat.le_mul_of_pos_left _ (by wr_omega)
   unfold Graph.size
   rw [Nat.mul_add]
-  omega
+  wr_omega
 
 end GrowCallValid
 
@@ -251,7 +251,7 @@ theorem bucketPieceGraph_adj_iff {J : Graph} {P : Finset ℕ} {L : List ℕ}
     have hlt := ((mem_pieceVerts_iff L J.n count hc).mp hv).1
     have hmark := h.2.2.1 u hlt huP
     have hcnt := h.2.1
-    omega
+    wr_omega
   have hxV : x < V.length := hx
   have hyV : y < V.length := hy
   have hgetx : V.getD x 0 = V[x]'hxV := List.getD_eq_getElem _ _ hxV
@@ -264,14 +264,14 @@ theorem bucketPieceGraph_adj_iff {J : Graph} {P : Finset ℕ} {L : List ℕ}
     constructor
     · intro hmem
       by_contra hlt
-      have hzb : z < b := by omega
+      have hzb : z < b := by wr_omega
       have hzN : V[z]'hz ∈ N c := by
         rw [List.getElem_append_left hzb]; exact List.getElem_mem hzb
       have hdisj := (List.nodup_append.mp hV_nodup).2.2
       exact hdisj _ hzN _ hmem rfl
     · intro hge
       rw [List.getElem_append_right hge]
-      exact List.getElem_mem (by rw [List.length_append] at hz; omega)
+      exact List.getElem_mem (by rw [List.length_append] at hz; wr_omega)
   rw [hgetx, hgety, bucketPieceGraph_eq_compPieceGraph hJ h hc]
   constructor
   · rintro ⟨hne, e, he, hjoin⟩
@@ -445,7 +445,7 @@ theorem growRoot_components_partition {G : Graph} {count : ℕ}
     rw [List.mem_toFinset, mem_pieceVerts_iff L G.n count hlt]
     exact ⟨hv, rfl⟩
   obtain ⟨c0, hc0, _⟩ := hcover 0 hGn
-  refine ⟨by omega, ?_, hcover, ?_, ?_⟩
+  refine ⟨by wr_omega, ?_, hcover, ?_, ?_⟩
   · intro c hc v hv
     exact Finset.mem_range.mpr ((mem_pieceVerts_iff L G.n count hc).mp (List.mem_toFinset.mp hv)).1
   · intro c₁ hc₁ c₂ hc₂ hne
@@ -493,7 +493,7 @@ theorem growCallValid_child {H G : Graph} {R β count c : ℕ}
   have hmarks_len : (growChildBits b u).length = J.n := by
     simp [growChildBits, hval.n_eq]
   have hU_local_card : (Finset.Ico b J.n).card = u := by
-    rw [Nat.card_Ico, hval.n_eq]; omega
+    rw [Nat.card_Ico, hval.n_eq]; wr_omega
   have hX_local_eq : (List.range b).toFinset = Finset.range b := List.toFinset_range b
   have hX_local_card : (List.range b).toFinset.card = b := by
     rw [hX_local_eq, Finset.card_range]
@@ -503,7 +503,7 @@ theorem growCallValid_child {H G : Graph} {R β count c : ℕ}
     exact ⟨fun h => ⟨h, hv⟩, And.left⟩
   have hcover_local : Finset.Ico b J.n ∪ (List.range b).toFinset = Finset.range J.n := by
     ext v; simp only [Finset.mem_union, Finset.mem_Ico, hX_local_eq, Finset.mem_range]
-    have := hval.n_eq; omega
+    have := hval.n_eq; wr_omega
   have hdisj_local : Disjoint (Finset.Ico b J.n) (List.range b).toFinset := by
     rw [hX_local_eq, Finset.disjoint_left]
     intro v hv1 hv2
@@ -525,11 +525,11 @@ theorem growCallValid_child {H G : Graph} {R β count c : ℕ}
     have hl := ((mem_pieceVerts_iff L J.n count hc).mp hv).2
     have hm := hcomp.2.2.1 v hlt hvP
     have hcnt := hcomp.2.1
-    omega
+    wr_omega
   have hV_ge_b : ∀ v ∈ V, b ≤ v := by
     intro v hv
     by_contra hlt
-    exact hV_notP v hv (Finset.mem_union_right _ (hX_local_eq.symm ▸ Finset.mem_range.mpr (by omega)))
+    exact hV_notP v hv (Finset.mem_union_right _ (hX_local_eq.symm ▸ Finset.mem_range.mpr (by wr_omega)))
   have hNV_lt : ∀ v ∈ N c ++ V, v < J.n := by
     intro v hv
     rcases List.mem_append.mp hv with hv | hv
@@ -606,12 +606,12 @@ theorem growCallValid_child {H G : Graph} {R β count c : ℕ}
       · left
         have hxV : (N c ++ V).getD x 0 ∈ V := by
           rw [List.getD_eq_getElem _ _ hx', List.getElem_append_right hbx]
-          exact List.getElem_mem (by rw [List.length_append] at hx'; omega)
+          exact List.getElem_mem (by rw [List.length_append] at hx'; wr_omega)
         exact hV_ge_b _ hxV
       · right
         have hyV : (N c ++ V).getD y 0 ∈ V := by
           rw [List.getD_eq_getElem _ _ hy', List.getElem_append_right hby]
-          exact List.getElem_mem (by rw [List.length_append] at hy'; omega)
+          exact List.getElem_mem (by rw [List.length_append] at hy'; wr_omega)
         exact hV_ge_b _ hyV
   · -- `noCross` for child `c`:
     obtain ⟨v0, hv0, hVeq, hNeq⟩ := grow_bucket_component hval.isSimple.1 hcomp hc
@@ -692,11 +692,11 @@ theorem growSubtree_of_split_children {H G : Graph} {R β L_draw base parent cou
     refine Finset.union_subset hsplit.2.1 ?_
     intro v hv
     rw [hX_loc_eq, Finset.mem_range] at hv
-    exact Finset.mem_range.mpr (by rw [hval.n_eq]; omega)
+    exact Finset.mem_range.mpr (by rw [hval.n_eq]; wr_omega)
   have hK_lt : ∀ v ∈ K, v < J.n := fun v hv =>
     Finset.mem_range.mp (hsplit.2.1 (List.mem_toFinset.mpr hv))
   have hX_lt : ∀ v ∈ List.range b, v < J.n := fun v hv => by
-    have := List.mem_range.mp hv; rw [hval.n_eq]; omega
+    have := List.mem_range.mp hv; rw [hval.n_eq]; wr_omega
   -- Extend `labels` to a bijection `f : ℕ ≃ ℕ` agreeing with `labFn` on `< J.n`.
   obtain ⟨f, hf⟩ := growLabelList_extends labels hval.labels_nodup
   have hf_eq : ∀ v < J.n, f v = labFn v := fun v hv => by
@@ -750,10 +750,10 @@ theorem growSubtree_of_split_children {H G : Graph} {R β L_draw base parent cou
   have hretained : (P ∩ U).Nonempty := by
     let weights := growWeightWords (growChildBits b u) R u
     have hwlen : weights.length = J.n := by simp [weights, growWeightWords, growChildBits, hval.n_eq]
-    have hU_card : U_loc.card = u := by rw [Nat.card_Ico, hval.n_eq]; omega
+    have hU_card : U_loc.card = u := by rw [Nat.card_Ico, hval.n_eq]; wr_omega
     have hcover_loc : U_loc ∪ X_loc = Finset.range J.n := by
       ext v; simp only [Finset.mem_union, U_loc, Finset.mem_Ico, hX_loc_eq, Finset.mem_range]
-      have := hval.n_eq; omega
+      have := hval.n_eq; wr_omega
     have hdisj_loc : Disjoint U_loc X_loc := by
       rw [hX_loc_eq, Finset.disjoint_left]
       intro v hv1 hv2; exact Nat.not_le_of_lt (Finset.mem_range.mp hv2) (Finset.mem_Ico.mp hv1).1
@@ -786,12 +786,12 @@ theorem growSubtree_of_split_children {H G : Graph} {R β L_draw base parent cou
         exact ite_eq_right hbit
       · intro w hw
         have hltb : w < b := Finset.mem_range.mp (hX_loc_eq ▸ hw)
-        have hlt : w < J.n := by rw [hval.n_eq]; omega
+        have hlt : w < J.n := by rw [hval.n_eq]; wr_omega
         have hlt' : w < weights.length := hwlen.symm ▸ hlt
         have hbit : (growChildBits b u).getD w 0 = 0 := by
           by_contra hne
           have := (growChildBits_private b u w (hval.n_eq ▸ hlt)).mp hne
-          omega
+          wr_omega
         have hmlt : w < (growChildBits b u).length := by simp [growChildBits]; rw [← hval.n_eq]; exact hlt
         rw [List.getD_eq_getElem _ _ hlt', hU_card]
         simp only [weights, growWeightWords, List.getElem_map]
@@ -816,9 +816,9 @@ theorem growSubtree_of_split_children {H G : Graph} {R β L_draw base parent cou
     have hw_lt := ((mem_pieceVerts_iff L J.n count hc).mp (List.mem_toFinset.mp hwV)).1
     have hw_L := ((mem_pieceVerts_iff L J.n count hc).mp (List.mem_toFinset.mp hwV)).2
     have hw_notP : w ∉ P_loc := fun hP => by
-      have hm := hcomp.2.2.1 w hw_lt hP; have hcnt := hcomp.2.1; omega
+      have hm := hcomp.2.2.1 w hw_lt hP; have hcnt := hcomp.2.1; wr_omega
     have hw_geb : b ≤ w := by
-      by_contra hlt; exact hw_notP (Finset.mem_union_right _ (hX_loc_eq.symm ▸ Finset.mem_range.mpr (by omega)))
+      by_contra hlt; exact hw_notP (Finset.mem_union_right _ (hX_loc_eq.symm ▸ Finset.mem_range.mpr (by wr_omega)))
     refine Finset.mem_sdiff.mpr ⟨hval.mem_U_iff.mpr ⟨w, hw_lt, hw_geb, rfl⟩, fun hmemP => ?_⟩
     obtain ⟨w', hw'P, hEq⟩ := Finset.mem_image.mp hmemP
     have hw'_lt := Finset.mem_range.mp (hP_loc_sub hw'P)
@@ -922,8 +922,8 @@ theorem growSubtree_of_split_children {H G : Graph} {R β L_draw base parent cou
           exact Graph.torso_adj_iff.mpr ⟨fun h => hne (congrArg f h), hxP, hyP,
             Or.inl ((hval.adj_iff x hx_lt y hy_lt).mpr ⟨hGadj, hbx⟩)⟩
         · refine ⟨fun h => hne (congrArg f h), Or.inr ?_⟩
-          exact ⟨hX_loc_eq.symm ▸ Finset.mem_range.mpr (by omega),
-            hX_loc_eq.symm ▸ Finset.mem_range.mpr (by omega)⟩
+          exact ⟨hX_loc_eq.symm ▸ Finset.mem_range.mpr (by wr_omega),
+            hX_loc_eq.symm ▸ Finset.mem_range.mpr (by wr_omega)⟩
       · obtain ⟨x, hxX, rfl⟩ := Finset.mem_image.mp (hX_eq ▸ huX)
         obtain ⟨y, hyX, rfl⟩ := Finset.mem_image.mp (hX_eq ▸ hvX)
         rw [hF_adj_f]
@@ -1040,16 +1040,16 @@ theorem grow_local_space_le {H G : Graph} {R splitSpaceCoeff splitBudget len : �
   have hsetup : growNodeSetupSpace J = 11 * J.n + 9 * J.m + 7 := growNodeSetupSpace_eq J
   have hemit : growEmitSpace J len = 5 * J.n + 3 * J.m + len + 11 := by
     unfold growEmitSpace growRecordSpace growChildBufferCapacity
-    omega
+    wr_omega
   rw [hsetup, hemit]
   unfold growSpaceCoeff
   have h1 : 17 * J.n + 12 * J.m + 20 ≤ (17 * (6 * R + 1) + 20) * (u + J.m) := by
-    have h17n : 17 * J.n ≤ 17 * (6 * R + 1) * u := by nlinarith
+    have h17n : 17 * J.n ≤ 17 * (6 * R + 1) * u := by wr_nlinarith
     have h12m : 12 * J.m ≤ (17 * (6 * R + 1) + 20) * J.m :=
-      Nat.mul_le_mul_right J.m (by omega)
+      Nat.mul_le_mul_right J.m (by wr_omega)
     have h20 : 20 ≤ 20 * u := Nat.le_mul_of_pos_right 20 hu
-    nlinarith
-  nlinarith
+    wr_nlinarith
+  wr_nlinarith
 
 /-- Total local scan overhead across all children of one node of `Grow`. -/
 theorem grow_scan_overhead_le {J : Graph} {P : Finset ℕ} {L : List ℕ}
@@ -1076,7 +1076,7 @@ theorem grow_scan_overhead_le {J : Graph} {P : Finset ℕ} {L : List ℕ}
         (cs.map W).sum + 280 * cs.length + (cs.map childCost).sum := by
     induction cs with
     | nil => simp
-    | cons c cs ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; omega
+    | cons c cs ih => simp only [List.map_cons, List.sum_cons, List.length_cons, ih]; wr_omega
   have hrewrite :
       ((List.range count).map fun c =>
         let u := (pieceVerts L J.n count c).length
@@ -1085,11 +1085,11 @@ theorem grow_scan_overhead_le {J : Graph} {P : Finset ℕ} {L : List ℕ}
         136 * (b + u) + 80 * m + 1560 + 14 * growChildInputWords b u m + childCost c) =
       (List.range count).map (fun c => W c + 280 + childCost c) := by
     apply List.map_congr_left
-    intro c _; dsimp only [W]; omega
+    intro c _; dsimp only [W]; wr_omega
   rw [hrewrite, hsplit_sum, List.length_range]
   have hcnt : count ≤ J.size := hcomp.2.1.trans (Nat.le_add_right _ _)
-  have h310 : 280 * count + 30 * count ≤ 310 * J.size := by omega
-  nlinarith
+  have h310 : 280 * count + 30 * count ≤ 310 * J.size := by wr_omega
+  wr_nlinarith
 
 /-- Total local time cost (splitSetup + emit + scan overhead + wrapper overhead) at one node
 of `Grow` is bounded by `growTimeCoeff R splitTimeCoeff * (u + J.m)`. -/
@@ -1105,28 +1105,28 @@ theorem grow_local_time_le {H G : Graph} {R splitTimeCoeff splitBudget drawLen :
       growTimeCoeff R splitTimeCoeff * (u + J.m) := by
   have hsize := hval.size_le_mul_um
   have hu := hval.u_pos
-  have hbn : b ≤ J.n := by rw [hval.n_eq]; omega
+  have hbn : b ≤ J.n := by rw [hval.n_eq]; wr_omega
   have hinc : incBuildCost J.n J.m = 181 * J.m + 30 * J.n + 140 := rfl
   have hcompC : compOffCost J.n J.m = 260 * J.n + 150 * J.m + 130 := rfl
   have hcs : growCompSpace J.n J.m = 4 * J.n + 2 * J.m + 2 := by
-    unfold growCompSpace; omega
+    unfold growCompSpace; wr_omega
   have hbc : bucketCost J.n J.m J.n = 217 * J.n + 190 * J.m + 419 := by
-    unfold bucketCost adjBuildCost; omega
+    unfold bucketCost adjBuildCost; wr_omega
   have hgb : growBucketsCost J = 481 * J.n + 342 * J.m + 701 := by
-    unfold growBucketsCost; rw [hcompC, hcs, hbc]; omega
+    unfold growBucketsCost; rw [hcompC, hcs, hbc]; wr_omega
   have htank : growNodeSetupTank J = 6 * J.n + 6 * J.m + 3 := by
-    unfold growNodeSetupTank growNodeIncSpace growCompSpace; omega
+    unfold growNodeSetupTank growNodeIncSpace growCompSpace; wr_omega
   rw [hinc, hgb, htank]
   have hlin : (782 + 178 * (6 * R + 1) + 1618) * J.size ≤
       (178 * (6 * R + 1) + 2400) * (6 * R + 1) * (u + J.m) := by
     have hmul := Nat.mul_le_mul_left (178 * (6 * R + 1) + 2400) hsize
-    have hcoeff : 782 + 178 * (6 * R + 1) + 1618 = 178 * (6 * R + 1) + 2400 := by omega
+    have hcoeff : 782 + 178 * (6 * R + 1) + 1618 = 178 * (6 * R + 1) + 2400 := by wr_omega
     rw [hcoeff, Nat.mul_assoc]
     exact hmul
   have hconst : 3004 ≤ 3010 * (u + J.m) := by
-    have : 1 ≤ u + J.m := by omega
-    nlinarith
+    have : 1 ≤ u + J.m := by wr_omega
+    wr_nlinarith
   unfold growTimeCoeff Graph.size at hlin ⊢
-  nlinarith
+  wr_nlinarith
 
 end MinorDecomp

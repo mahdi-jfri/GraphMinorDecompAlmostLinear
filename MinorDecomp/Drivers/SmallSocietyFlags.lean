@@ -56,20 +56,20 @@ theorem checkedFlagInvolution_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_run
       all_goals first
         | (intro t ht
-           rcases Nat.lt_or_eq_of_le (show t ≤ i by omega) with hlt | rfl
+           rcases Nat.lt_or_eq_of_le (show t ≤ i by wr_omega) with hlt | rfl
            · exact hinv_1 t hlt
            · exact ⟨hg ▸ hcond, hg ▸ (by assumption : xs[t] ≠ t),
                by rwa [hg, hj]⟩)
-        | (refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+        | (refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
            have hi := hall i hhi
            rw [ValidFlagImage, hg, hj] at hi
            first | exact hi.2.1 (by assumption) | exact (by assumption : xs[xs[i]] ≠ i) hi.2.2)
     · sep_run
-      refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+      refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
       have hi := (hall i hhi).1
-      omega
+      wr_omega
   · sep_run
-    exact ⟨fun _ i hi => hinv_1 i (by omega), fun _ => rfl⟩
+    exact ⟨fun _ i hi => hinv_1 i (by wr_omega), fun _ => rfl⟩
 
 /-- Check that the first and third flag tables commute and have different images. -/
 wram_def checkedFlagPair (a, b, n) {
@@ -108,32 +108,32 @@ theorem checkedFlagPair_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[a, b, xs.length, i, t.1, t.2], i ≤ xs.length ∧
       (∀ j < i, ValidFlagPair xs ys j), 70 * (xs.length - i) + 5,
       [Assn.list a xs, Assn.list b ys]⟩) with ⟨oldX, oldY⟩
-  · have hi : i < ys.length := by omega
+  · have hi : i < ys.length := by wr_omega
     have hxi := List.getD_eq_getElem xs 0 hhi
     have hyi := List.getD_eq_getElem ys 0 hi
     have hxx := (hx i hhi).1
     have hyy := (hy i hi).1
     rw [hxi] at hxx
     rw [hyi] at hyy
-    have hxy : ys[i] < xs.length := by omega
-    have hyx : xs[i] < ys.length := by omega
+    have hxy : ys[i] < xs.length := by wr_omega
+    have hyx : xs[i] < ys.length := by wr_omega
     have hxj := List.getD_eq_getElem xs 0 hxy
     have hyj := List.getD_eq_getElem ys 0 hyx
     sep_run
-    · refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+    · refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
       exact (hall i hhi).1 (hxi.trans (hcond.trans hyi.symm))
     · intro j hj
-      rcases Nat.lt_or_eq_of_le (show j ≤ i by omega) with hlt | rfl
+      rcases Nat.lt_or_eq_of_le (show j ≤ i by wr_omega) with hlt | rfl
       · exact hinv_1 j hlt
       · unfold ValidFlagPair
         rw [hxi, hyi, hxj, hyj]
         exact ⟨hcond, hcond_1⟩
-    · refine ⟨fun he => by omega, fun hall => False.elim ?_⟩
+    · refine ⟨fun he => by wr_omega, fun hall => False.elim ?_⟩
       have hh := (hall i hhi).2
       rw [hxi, hyi, hxj, hyj] at hh
       exact hcond_1 hh
   · sep_run
-    exact ⟨fun _ i hi => hinv_1 i (by omega), fun _ => rfl⟩
+    exact ⟨fun _ i hi => hinv_1 i (by wr_omega), fun _ => rfl⟩
 
 /-- Read the flag count and skip the three permutation arrays and the label array. -/
 wram_def checkedNodeMapEnd (a, n, i) {
@@ -172,14 +172,14 @@ theorem checkedNodeMapEnd_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_run
       simp only [checkedNodeMapEndOffset, List.getD_eq_getElem _ _ hcond, hcond, true_and]
       split
-      · omega
+      · wr_omega
       · rfl
     · have hspace : xs[i] * 4 ≤ xs.length - (i + 1) := by
         apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mp
-        omega
+        wr_omega
       sep_run
       simp only [checkedNodeMapEndOffset, List.getD_eq_getElem _ _ hcond, hcond, true_and]
-      split <;> omega
+      split <;> wr_omega
   · sep_run
     simp only [checkedNodeMapEndOffset, Nat.not_lt.mpr hcond, false_and, ↓reduceIte]
 

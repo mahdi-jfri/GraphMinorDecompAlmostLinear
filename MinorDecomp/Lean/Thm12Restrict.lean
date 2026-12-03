@@ -110,7 +110,7 @@ theorem thFilterBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     [Assn.list src b, Assn.list off (offsets n F), Assn.list ps psl,
       Assn.list dst (fbList F psl (b.take i) ++
         List.replicate (R - (fbList F psl (b.take i)).length) 0)]⟩
-  · have hi : i < b.length := by omega
+  · have hi : i < b.length := by wr_omega
     have hv : b[i] < n := hbn _ (List.getElem_mem hi)
     have hsucc := fbList_take_succ F psl b hi
     have hle1 : (fbList F psl (b.take (i + 1))).length ≤ (fbList F psl b).length := by
@@ -119,11 +119,11 @@ theorem thFilterBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
           fbList F psl (b.drop (i + 1)) := by
         conv_lhs => rw [← List.take_append_drop (i + 1) b]
         unfold fbList; rw [List.filter_append, List.map_append]
-      rw [h2, List.length_append]; omega
-    have ho1 : (offsets n F)[b[i]]'(by omega) = start F b[i] := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by omega)]
-    have ho2 : (offsets n F)[b[i] + 1]'(by omega) = start F b[i] + (F b[i]).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by omega), start_succ]
+      rw [h2, List.length_append]; wr_omega
+    have ho1 : (offsets n F)[b[i]]'(by wr_omega) = start F b[i] := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by wr_omega)]
+    have ho2 : (offsets n F)[b[i] + 1]'(by wr_omega) = start F b[i] + (F b[i]).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD F (by wr_omega), start_succ]
     sep_step
     sep_step
     sep_step
@@ -133,24 +133,24 @@ theorem thFilterBag_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
         intro h; rw [h] at hcond; simp at hcond
       rw [ite_eq_left_of_eq_true _ _ (eq_true hne)] at hsucc
       have hlen : (fbList F psl (b.take i)).length < R := by
-        rw [hsucc, List.length_append] at hle1; simp at hle1; omega
-      have hps' : psl[b[i]]'(by omega) = psl.getD b[i] 0 := (List.getD_eq_getElem _ _ _).symm
+        rw [hsucc, List.length_append] at hle1; simp at hle1; wr_omega
+      have hps' : psl[b[i]]'(by wr_omega) = psl.getD b[i] 0 := (List.getD_eq_getElem _ _ _).symm
       sep_step
       sep_step
       rw [hps'] at hx
       subst hx
       sep_step
       sep_step
-      rw [gs_wf_write _ _ rfl (by omega), ← hsucc,
+      rw [gs_wf_write _ _ rfl (by wr_omega), ← hsucc,
         show R - (fbList F psl (b.take i)).length - 1 =
           R - (fbList F psl (b.take (i + 1))).length by
-          rw [hsucc, List.length_append]; simp; omega]
+          rw [hsucc, List.length_append]; simp; wr_omega]
       sep_run
     · rw [ha, hc, ho1, ho2] at hcond
       have he : F b[i] = [] := by
         by_contra h
         have : 0 < (F b[i]).length := List.length_pos_iff.mpr h
-        omega
+        wr_omega
       rw [ite_eq_right_of_eq_false _ _ (eq_false (by simpa using he)), List.append_nil] at hsucc
       rw [← hsucc]
       sep_run
@@ -207,7 +207,7 @@ def thRestrictSpec (w : ℕ) : Spec RsIn where
 
 private lemma rs_getElem_last (a : ℕ) (P : List ℕ) (l : ℕ)
     (h : 1 + P.length < (a :: (P ++ [l])).length) : (a :: (P ++ [l]))[1 + P.length] = l := by
-  simp [show 1 + P.length = P.length + 1 by omega]
+  simp [show 1 + P.length = P.length + 1 by wr_omega]
 
 private lemma rs_offsets_succ (F : ℕ → List ℕ) (t r : ℕ) (hr : 0 < r) :
     ((List.range t).map (start F) ++ List.replicate r 0).set t (start F t) =
@@ -221,9 +221,9 @@ theorem thRestrict_meets {w : ℕ} {p : Program} {f fbP : ℕ}
     (hfb : Meets w p fbP ((thFilterBagSpec w).withCost fun x _ => 70 * x.b.length + 30)) :
     Meets w p f ((thRestrictSpec w).withCost fun x _ => 110 * (encLists x.ls).length + 40) := by
   sep_enter ⟨ls, E, F, n, psl⟩ with hbn hpsl hdd hoff hps hbo hbb
-  set out := ls.map (fbList F psl) with hout
+  wr_set out := ls.map (fbList F psl) with hout
   have hEl : (encLists ls).length = 1 + (ls.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hSK := start_bagFn_take ls (le_refl ls.length)
   rw [List.take_length] at hSK
   have hbb' : bb + start (bagFn out) ls.length < 2 ^ w := hbb
@@ -247,26 +247,26 @@ theorem thRestrict_meets {w : ℕ} {p : Program} {f fbP : ℕ}
         List.replicate (ls.length + 1 - t) 0),
       Assn.list bb (targets t (bagFn out) ++
         List.replicate (start (bagFn out) ls.length - start (bagFn out) t) 0)]⟩
-  · have ht : t < ls.length := by omega
+  · have ht : t < ls.length := by wr_omega
     have hsplit := encLists_split ls ht E
     have hPs := length_flatMap_encList_take_succ ls ht
     have hPle := length_flatMap_encList_take_le ls (t + 1)
     have hsu := start_succ (bagFn out) t
     have hbf := hbfo t ht
-    have hsm := start_mono (bagFn out) (show t + 1 ≤ ls.length by omega)
+    have hsm := start_mono (bagFn out) (show t + 1 ≤ ls.length by wr_omega)
     have hfl := length_fbList_le F psl ls[t]
     have hread : ((ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])) ++ ls[t] ++
           ((ls.drop (t + 1)).flatMap encList ++ E))[1 +
-            ((ls.take t).flatMap encList).length]'(by simp; omega) = ls[t].length := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+            ((ls.take t).flatMap encList).length]'(by simp; wr_omega) = ls[t].length := by
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       exact rs_getElem_last _ _ _ _
     rw [hsplit]
     sep_step
     rw [hread] at hl
     subst hl
     sep_step
-    rw [rs_offsets_succ _ _ _ (by omega), show ls.length + 1 - t - 1 = ls.length + 1 - (t + 1) by
-      omega]
+    rw [rs_offsets_succ _ _ _ (by wr_omega), show ls.length + 1 - t - 1 = ls.length + 1 - (t + 1) by
+      wr_omega]
     rw [hbf] at hsu
     sep_apply (show Assn.list bb (targets t (bagFn out) ++
         List.replicate (start (bagFn out) ls.length - start (bagFn out) t) 0) =
@@ -275,7 +275,7 @@ theorem thRestrict_meets {w : ℕ} {p : Program} {f fbP : ℕ}
           (List.replicate (start (bagFn out) ls.length - start (bagFn out) t) 0) by
       rw [Assn.list_append, length_targets])
     have hP : (ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])).length =
-        (1 + ((ls.take t).flatMap encList).length) + 1 := by simp; omega
+        (1 + ((ls.take t).flatMap encList).length) + 1 := by simp; wr_omega
     sep_apply tb_split3 dd (ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])) ls[t]
       ((ls.drop (t + 1)).flatMap encList ++ E) _ hP
     have hbn' : ∀ v ∈ ls[t], v < n := hbn _ (List.getElem_mem ht)
@@ -292,7 +292,7 @@ theorem thRestrict_meets {w : ℕ} {p : Program} {f fbP : ℕ}
       rw [targets_succ, hbf, List.append_assoc, Assn.list_append, Assn.list_append,
         length_targets, show start (bagFn out) ls.length - start (bagFn out) t -
           (fbList F psl ls[t]).length = start (bagFn out) ls.length - start (bagFn out) (t + 1) by
-          omega, Assn.list_append]
+          wr_omega, Assn.list_append]
     sep_apply jb
     sep_step
     sep_step
@@ -300,8 +300,8 @@ theorem thRestrict_meets {w : ℕ} {p : Program} {f fbP : ℕ}
     sep_step
   · rw [List.take_length]
     sep_step
-    rw [show ls.length + 1 - ls.length = 1 by omega,
-      lf_set_append_zeros' _ _ _ _ (by simp) (by omega), Nat.sub_self, List.replicate_zero,
+    rw [show ls.length + 1 - ls.length = 1 by wr_omega,
+      lf_set_append_zeros' _ _ _ _ (by simp) (by wr_omega), Nat.sub_self, List.replicate_zero,
       List.append_nil, Nat.sub_self, List.replicate_zero, List.append_nil]
     have e : (List.range ls.length).map (start (bagFn out)) ++ [start (bagFn out) ls.length] =
         offsets ls.length (bagFn out) := by

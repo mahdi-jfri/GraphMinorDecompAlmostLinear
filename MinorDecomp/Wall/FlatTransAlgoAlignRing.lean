@@ -38,14 +38,14 @@ private lemma mod_succ_or_pred_step {L : ℕ} (_hL : 3 ≤ L) {a b c : ℕ}
     by_cases ha1 : a + 1 < L
     · rw [Nat.mod_eq_of_lt ha1] at h1
       by_cases hc1 : c + 1 < L
-      · rw [Nat.mod_eq_of_lt hc1] at h; omega
-      · have : c + 1 = L := by omega
-        rw [this, Nat.mod_self] at h; omega
-    · have : a + 1 = L := by omega
+      · rw [Nat.mod_eq_of_lt hc1] at h; wr_omega
+      · have : c + 1 = L := by wr_omega
+        rw [this, Nat.mod_self] at h; wr_omega
+    · have : a + 1 = L := by wr_omega
       rw [this, Nat.mod_self] at h1
       by_cases hc1 : c + 1 < L
-      · rw [Nat.mod_eq_of_lt hc1] at h; omega
-      · omega
+      · rw [Nat.mod_eq_of_lt hc1] at h; wr_omega
+      · wr_omega
 
 private lemma mod_pred_step {L : ℕ} {a b c : ℕ}
     (hne : c ≠ a)
@@ -66,27 +66,27 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
     have h1 := List.Perm.length_eq (List.perm_ext_iff_of_nodup hC₂.2.2.1 hC₁.2.2.1 |>.mpr
       fun x => (hV x).symm)
     exact h1
-  set L := C₁.verts.length
-  have hLpos : 0 < L := by omega
+  wr_set L := C₁.verts.length
+  have hLpos : 0 < L := by wr_omega
   let f : ℕ → ℕ := fun i => C₁.verts.idxOf (C₂.verts.getD i 0)
   have hf_lt : ∀ i < L, f i < L := fun i hi => by
     have hmem : C₂.verts.getD i 0 ∈ C₁.verts := by
-      rw [List.getD_eq_getElem _ _ (by omega), hV]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega), hV]; exact List.getElem_mem _
     exact List.idxOf_lt_length_iff.mpr hmem
-  have hf_get : ∀ i (hi : i < L), C₁.verts[f i]'(hf_lt i hi) = C₂.verts[i]'(by omega) := fun i hi => by
+  have hf_get : ∀ i (hi : i < L), C₁.verts[f i]'(hf_lt i hi) = C₂.verts[i]'(by wr_omega) := fun i hi => by
     have hmem : C₂.verts.getD i 0 ∈ C₁.verts := by
-      rw [List.getD_eq_getElem _ _ (by omega), hV]; exact List.getElem_mem _
-    rw [List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hmem), List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), hV]; exact List.getElem_mem _
+    rw [List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hmem), List.getD_eq_getElem _ _ (by wr_omega)]
   have hf_inj : ∀ i j, i < L → j < L → f i = f j → i = j := by
     intro i j hi hj heq
     have h1 := hf_get i hi
     have h2 := hf_get j hj
-    have h3 : C₂.verts[i]'(by omega) = C₂.verts[j]'(by omega) := by
+    have h3 : C₂.verts[i]'(by wr_omega) = C₂.verts[j]'(by wr_omega) := by
       rw [← h1, ← h2]; congr 1
     exact (hC₂.2.2.1.getElem_inj_iff).mp h3
   have hf_step : ∀ i < L, f ((i + 1) % L) = (f i + 1) % L ∨ f i = (f ((i + 1) % L) + 1) % L := by
     intro i hi
-    have hi2 : i < C₂.edges.length := by have := hC₂.2.1; omega
+    have hi2 : i < C₂.edges.length := by have := hC₂.2.1; wr_omega
     have hj2 := hC₂.edge_joins ⟨i, hi2⟩
     have he_mem : C₂.edges[i]'hi2 ∈ C₁.edges := (hE _).mpr (List.getElem_mem hi2)
     rcases List.mem_iff_getElem.mp he_mem with ⟨j, hj, hjeq⟩
@@ -100,9 +100,9 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
     have hnext_lt : (i + 1) % L < L := Nat.mod_lt _ hLpos
     have hfi := hf_get i hi
     have hfi1 := hf_get ((i + 1) % L) hnext_lt
-    have hj_lt : j < L := by have := hC₁.2.1; omega
+    have hj_lt : j < L := by have := hC₁.2.1; wr_omega
     have hj1_lt : (j + 1) % L < L := Nat.mod_lt _ hLpos
-    have hC2_v1 : C₂.verts[i]'(by omega) = C₁.verts[f i]'(hf_lt i hi) := hfi.symm
+    have hC2_v1 : C₂.verts[i]'(by wr_omega) = C₁.verts[f i]'(hf_lt i hi) := hfi.symm
     have hC2_v2 : C₂.verts[(i + 1) % C₂.verts.length]'(Nat.mod_lt _ hC₂.1) =
         C₁.verts[f ((i + 1) % L)]'(hf_lt _ hnext_lt) := by
       rw [hfi1]; congr 1; rw [hlen]
@@ -126,7 +126,7 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
       have e2 : f ((i + 1) % L) = j := (hC₁.2.2.1.getElem_inj_iff).mp h2
       rw [e1, e2]
   have hstep0 := hf_step 0 hLpos
-  rw [Nat.zero_add, Nat.mod_eq_of_lt (by omega : 1 < L)] at hstep0
+  rw [Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega : 1 < L)] at hstep0
   rcases hstep0 with hfwd | hbwd
   · refine ⟨f 0, Or.inl ?_⟩
     have hall : ∀ i < L, f i = (f 0 + i) % L := by
@@ -138,22 +138,22 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
         | 0 => rw [Nat.add_zero, Nat.mod_eq_of_lt (hf_lt 0 hLpos)]
         | 1 => exact hfwd
         | k + 2 =>
-          have hk0 := ih k (by omega) (by omega)
-          have hk1 := ih (k + 1) (by omega) (by omega)
-          have hst := hf_step (k + 1) (by omega)
+          have hk0 := ih k (by wr_omega) (by wr_omega)
+          have hk1 := ih (k + 1) (by wr_omega) (by wr_omega)
+          have hst := hf_step (k + 1) (by wr_omega)
           rw [Nat.mod_eq_of_lt hi] at hst
           have hne : f (k + 2) ≠ f k := fun h => by
-            have := hf_inj (k + 2) k hi (by omega) h; omega
+            have := hf_inj (k + 2) k hi (by wr_omega) h; wr_omega
           have h1 : f (k + 1) = (f k + 1) % L := by
             rw [hk0, hk1, Nat.mod_add_mod, Nat.add_assoc]
-          have h2 := mod_succ_or_pred_step hL3 (hf_lt k (by omega)) (hf_lt (k + 1) (by omega))
+          have h2 := mod_succ_or_pred_step hL3 (hf_lt k (by wr_omega)) (hf_lt (k + 1) (by wr_omega))
             (hf_lt (k + 2) hi) hne h1 hst
           rw [h2, hk1, Nat.mod_add_mod, Nat.add_assoc]
     refine List.ext_getElem (by rw [List.length_rotate]; exact hlen) fun i hi1 hi2 => ?_
-    rw [List.getElem_rotate, ← hf_get i (by omega)]
+    rw [List.getElem_rotate, ← hf_get i (by wr_omega)]
     congr 1
-    have h1 := hall i (by omega)
-    rw [h1]; congr 1; omega
+    have h1 := hall i (by wr_omega)
+    rw [h1]; congr 1; wr_omega
   · refine ⟨L - 1 - f 0, Or.inr ?_⟩
     have hall : ∀ i < L, (f i + i) % L = f 0 := by
       intro i
@@ -164,17 +164,17 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
         | 0 => rw [Nat.add_zero, Nat.mod_eq_of_lt (hf_lt 0 hLpos)]
         | 1 => exact hbwd.symm
         | k + 2 =>
-          have hk0 := ih k (by omega) (by omega)
-          have hk1 := ih (k + 1) (by omega) (by omega)
-          have hst := hf_step (k + 1) (by omega)
+          have hk0 := ih k (by wr_omega) (by wr_omega)
+          have hk1 := ih (k + 1) (by wr_omega) (by wr_omega)
+          have hst := hf_step (k + 1) (by wr_omega)
           rw [Nat.mod_eq_of_lt hi] at hst
           have hne : f (k + 2) ≠ f k := fun h => by
-            have := hf_inj (k + 2) k hi (by omega) h; omega
+            have := hf_inj (k + 2) k hi (by wr_omega) h; wr_omega
           have h1 : f k = (f (k + 1) + 1) % L := by
-            have hlt1 := hf_lt k (by omega)
-            have hlt2 := hf_lt (k + 1) (by omega)
+            have hlt1 := hf_lt k (by wr_omega)
+            have hlt2 := hf_lt (k + 1) (by wr_omega)
             have hadd : (f k + k) % L = ((f (k + 1) + 1) + k) % L := by
-              rw [hk0, ← hk1]; congr 1; omega
+              rw [hk0, ← hk1]; congr 1; wr_omega
             have hm1 := Nat.mod_lt (f (k + 1) + 1) hLpos
             have : (f k + k) % L = ((f (k + 1) + 1) % L + k) % L := by
               rw [hadd, Nat.mod_add_mod]
@@ -185,21 +185,21 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
                 rw [Nat.add_mod_mod, Nat.add_mod_mod]; exact heq
               have hA : (a + k % L) % L = if a + k % L < L then a + k % L else a + k % L - L := by
                 split_ifs with h <;> [exact Nat.mod_eq_of_lt h;
-                  (rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)])]
+                  (rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)])]
               have hB : (b + k % L) % L = if b + k % L < L then b + k % L else b + k % L - L := by
                 split_ifs with h <;> [exact Nat.mod_eq_of_lt h;
-                  (rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)])]
-              rw [hA, hB] at h1'; split_ifs at h1' <;> omega
+                  (rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)])]
+              rw [hA, hB] at h1'; split_ifs at h1' <;> wr_omega
             exact hmod_inj _ _ hlt1 hm1 this
           have h2 := mod_pred_step hne h1 hst
-          rw [show f (k + 2) + (k + 2) = (f (k + 2) + 1) + (k + 1) by omega,
+          rw [show f (k + 2) + (k + 2) = (f (k + 2) + 1) + (k + 1) by wr_omega,
             ← Nat.mod_add_mod, ← h2, hk1]
     refine List.ext_getElem (by rw [List.length_rotate, List.length_reverse]; exact hlen) fun i hi1 hi2 => ?_
-    rw [List.getElem_rotate, List.getElem_reverse, ← hf_get i (by omega)]
+    rw [List.getElem_rotate, List.getElem_reverse, ← hf_get i (by wr_omega)]
     congr 1
-    have hfi := hf_lt i (by omega)
+    have hfi := hf_lt i (by wr_omega)
     have hf0 := hf_lt 0 hLpos
-    have hsum := hall i (by omega)
+    have hsum := hall i (by wr_omega)
     have hrev_len : C₁.verts.reverse.length = L := List.length_reverse
     rw [hrev_len]
     have hidx_eq : L - 1 - (i + (L - 1 - f 0)) % L = f i := by
@@ -207,23 +207,23 @@ theorem cycle_verts_rot_or_rev {G : Graph} {C₁ C₂ : Cycle}
       have hadd : (L - 1 - (i + (L - 1 - f 0)) % L + i) % L = f 0 := by
         by_cases hlt : i + (L - 1 - f 0) < L
         · rw [Nat.mod_eq_of_lt hlt]
-          have : L - 1 - (i + (L - 1 - f 0)) + i = f 0 := by omega
+          have : L - 1 - (i + (L - 1 - f 0)) + i = f 0 := by wr_omega
           rw [this, Nat.mod_eq_of_lt hf0]
         · have hinner : (i + (L - 1 - f 0)) % L = i + (L - 1 - f 0) - L := by
-            rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+            rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
           rw [hinner]
-          have : L - 1 - (i + (L - 1 - f 0) - L) + i = L + f 0 := by omega
+          have : L - 1 - (i + (L - 1 - f 0) - L) + i = L + f 0 := by wr_omega
           rw [this, Nat.add_mod_left, Nat.mod_eq_of_lt hf0]
       have hmod_inj : ∀ a b : ℕ, a < L → b < L → (a + i) % L = (b + i) % L → a = b := by
         intro a b ha' hb' heq
         have hA : (a + i) % L = if a + i < L then a + i else a + i - L := by
           split_ifs with h <;> [exact Nat.mod_eq_of_lt h;
-            (rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)])]
+            (rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)])]
         have hB : (b + i) % L = if b + i < L then b + i else b + i - L := by
           split_ifs with h <;> [exact Nat.mod_eq_of_lt h;
-            (rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)])]
-        rw [hA, hB] at heq; split_ifs at heq <;> omega
-      exact hmod_inj _ _ (by omega) hfi (hadd.trans hsum.symm)
+            (rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)])]
+        rw [hA, hB] at heq; split_ifs at heq <;> wr_omega
+      exact hmod_inj _ _ (by wr_omega) hfi (hadd.trans hsum.symm)
     exact hidx_eq.symm
 
 /-! ## Pure model of cyclic-order test and start-of-prefix scan -/
@@ -242,7 +242,7 @@ theorem flatCyclicOrd3_rotate {target : List ℕ} (hnd : target.Nodup) {k : ℕ}
     (h01 : target.idxOf v0 < target.idxOf v1) (h12 : target.idxOf v1 < target.idxOf v2) :
     flatCyclicOrd3 ((target.rotate k).idxOf v0) ((target.rotate k).idxOf v1)
       ((target.rotate k).idxOf v2) = 1 := by
-  set L := target.length
+  wr_set L := target.length
   have hLpos : 0 < L := List.length_pos_of_ne_nil (List.ne_nil_of_mem hv0)
   have hidx_rot : ∀ v ∈ target, (target.rotate k).idxOf v = (target.idxOf v + L - k % L) % L := by
     intro v hv
@@ -257,7 +257,7 @@ theorem flatCyclicOrd3_rotate {target : List ℕ} (hnd : target.Nodup) {k : ℕ}
         have hd := Nat.div_add_mod k L
         rw [Nat.mod_add_mod,
           show target.idxOf v + L - k % L + k = target.idxOf v + L * (k / L + 1) by
-            rw [Nat.mul_add, Nat.mul_one]; omega,
+            rw [Nat.mul_add, Nat.mul_one]; wr_omega,
           Nat.add_mul_mod_self_left, Nat.mod_eq_of_lt hlt]
       simp only [show (p + k) % target.length = target.idxOf v from heq, List.getElem_idxOf]
     have hnd_rot : (target.rotate k).Nodup := List.nodup_rotate.mpr hnd
@@ -274,43 +274,43 @@ theorem flatCyclicOrd3_rotate {target : List ℕ} (hnd : target.Nodup) {k : ℕ}
   by_cases c1 : k % L ≤ target.idxOf v1 <;>
   by_cases c2 : k % L ≤ target.idxOf v2
   · have e0 : (target.idxOf v0 + L - k % L) % L = target.idxOf v0 - k % L := by
-      rw [show target.idxOf v0 + L - k % L = (target.idxOf v0 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [show target.idxOf v0 + L - k % L = (target.idxOf v0 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     have e1 : (target.idxOf v1 + L - k % L) % L = target.idxOf v1 - k % L := by
-      rw [show target.idxOf v1 + L - k % L = (target.idxOf v1 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [show target.idxOf v1 + L - k % L = (target.idxOf v1 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     have e2 : (target.idxOf v2 + L - k % L) % L = target.idxOf v2 - k % L := by
-      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [e0, e1, e2]; split_ifs <;> omega
-  · omega
-  · omega
-  · omega
+      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    rw [e0, e1, e2]; split_ifs <;> wr_omega
+  · wr_omega
+  · wr_omega
+  · wr_omega
   · have e0 : (target.idxOf v0 + L - k % L) % L = target.idxOf v0 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     have e1 : (target.idxOf v1 + L - k % L) % L = target.idxOf v1 - k % L := by
-      rw [show target.idxOf v1 + L - k % L = (target.idxOf v1 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+      rw [show target.idxOf v1 + L - k % L = (target.idxOf v1 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
     have e2 : (target.idxOf v2 + L - k % L) % L = target.idxOf v2 - k % L := by
-      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [e0, e1, e2]; split_ifs <;> omega
-  · omega
+      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    rw [e0, e1, e2]; split_ifs <;> wr_omega
+  · wr_omega
   · have e0 : (target.idxOf v0 + L - k % L) % L = target.idxOf v0 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     have e1 : (target.idxOf v1 + L - k % L) % L = target.idxOf v1 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     have e2 : (target.idxOf v2 + L - k % L) % L = target.idxOf v2 - k % L := by
-      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by omega,
-        Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-    rw [e0, e1, e2]; split_ifs <;> omega
+      rw [show target.idxOf v2 + L - k % L = (target.idxOf v2 - k % L) + L by wr_omega,
+        Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+    rw [e0, e1, e2]; split_ifs <;> wr_omega
   · have e0 : (target.idxOf v0 + L - k % L) % L = target.idxOf v0 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     have e1 : (target.idxOf v1 + L - k % L) % L = target.idxOf v1 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
+      Nat.mod_eq_of_lt (by wr_omega)
     have e2 : (target.idxOf v2 + L - k % L) % L = target.idxOf v2 + L - k % L :=
-      Nat.mod_eq_of_lt (by omega)
-    rw [e0, e1, e2]; split_ifs <;> omega
+      Nat.mod_eq_of_lt (by wr_omega)
+    rw [e0, e1, e2]; split_ifs <;> wr_omega
 
 /-- On a rotation of `target.reverse`, the triple `(v0, v1, v2)` is in reverse cyclic order, so
 `flatCyclicOrd3` returns `0`. -/
@@ -323,18 +323,18 @@ theorem flatCyclicOrd3_reverse_rotate {target : List ℕ} (hnd : target.Nodup) {
     intro v hv
     have hlt := List.idxOf_lt_length_iff.mpr hv
     have hnd_r : target.reverse.Nodup := List.nodup_reverse.mpr hnd
-    have hget : target.reverse[target.length - 1 - target.idxOf v]'(by simp; omega) = v := by
+    have hget : target.reverse[target.length - 1 - target.idxOf v]'(by simp; wr_omega) = v := by
       rw [List.getElem_reverse]
-      have : target.length - 1 - (target.length - 1 - target.idxOf v) = target.idxOf v := by omega
+      have : target.length - 1 - (target.length - 1 - target.idxOf v) = target.idxOf v := by wr_omega
       simp only [this, List.getElem_idxOf hlt]
     exact (hnd_r.getElem_inj_iff).mp ((List.getElem_idxOf
       (List.idxOf_lt_length_iff.mpr (List.mem_reverse.mpr hv))).trans hget.symm)
   have h21 : target.reverse.idxOf v2 < target.reverse.idxOf v1 := by
     rw [hrev_idx v2 hv2, hrev_idx v1 hv1]
-    have := List.idxOf_lt_length_iff.mpr hv2; omega
+    have := List.idxOf_lt_length_iff.mpr hv2; wr_omega
   have h10 : target.reverse.idxOf v1 < target.reverse.idxOf v0 := by
     rw [hrev_idx v1 hv1, hrev_idx v0 hv0]
-    have := List.idxOf_lt_length_iff.mpr hv1; omega
+    have := List.idxOf_lt_length_iff.mpr hv1; wr_omega
   have h1 := flatCyclicOrd3_rotate (List.nodup_reverse.mpr hnd) (k := k)
     (List.mem_reverse.mpr hv2) (List.mem_reverse.mpr hv1) (List.mem_reverse.mpr hv0) h21 h10
   have hnd_rr : (target.reverse.rotate k).Nodup :=
@@ -348,21 +348,21 @@ theorem flatCyclicOrd3_reverse_rotate {target : List ℕ} (hnd : target.Nodup) {
     have h1' := List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hb')
     rw [← h0', ← h1']; congr 1
   have hne01 : (target.reverse.rotate k).idxOf v0 ≠ (target.reverse.rotate k).idxOf v1 := fun h => by
-    have := hidx_inj v0 v1 hv0 hv1 h; rw [this] at h01; omega
+    have := hidx_inj v0 v1 hv0 hv1 h; rw [this] at h01; wr_omega
   have hne12 : (target.reverse.rotate k).idxOf v1 ≠ (target.reverse.rotate k).idxOf v2 := fun h => by
-    have := hidx_inj v1 v2 hv1 hv2 h; rw [this] at h12; omega
+    have := hidx_inj v1 v2 hv1 hv2 h; rw [this] at h12; wr_omega
   have hne02 : (target.reverse.rotate k).idxOf v0 ≠ (target.reverse.rotate k).idxOf v2 := fun h => by
-    have := hidx_inj v0 v2 hv0 hv2 h; rw [this] at h01; omega
+    have := hidx_inj v0 v2 hv0 hv2 h; rw [this] at h01; wr_omega
   unfold flatCyclicOrd3 at h1 ⊢
-  split_ifs at h1 ⊢ <;> omega
+  split_ifs at h1 ⊢ <;> wr_omega
 
 /-- Reversing a rotation of `target.reverse` yields a rotation of `target`. -/
 theorem reverse_rotate_reverse {target : List ℕ} (k : ℕ) :
     ∃ k' : ℕ, (target.reverse.rotate k).reverse = target.rotate k' := by
   by_cases hL : target.length = 0
   · cases target with | nil => exact ⟨0, rfl⟩ | cons _ _ => simp at hL
-  · set L := target.length
-    have hLpos : 0 < L := by omega
+  · wr_set L := target.length
+    have hLpos : 0 < L := by wr_omega
     refine ⟨(L - k % L) % L, List.ext_getElem (by simp) fun i hi1 hi2 => ?_⟩
     rw [List.getElem_reverse, List.getElem_rotate, List.getElem_reverse, List.getElem_rotate]
     simp only [List.length_rotate, List.length_reverse]
@@ -376,13 +376,13 @@ theorem reverse_rotate_reverse {target : List ℕ} (k : ℕ) :
     have hrhs : (i + (L - k % L)) % L = if i + (L - k % L) < L then i + (L - k % L) else i + (L - k % L) - L := by
       split_ifs with hlt
       · exact Nat.mod_eq_of_lt hlt
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
     have hlhs : (L - 1 - i + k % L) % L = if L - 1 - i + k % L < L then L - 1 - i + k % L else L - 1 - i + k % L - L := by
       split_ifs with hlt
       · exact Nat.mod_eq_of_lt hlt
-      · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+      · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
     rw [hrhs, hlhs]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- Pure scan finding the position of `v` in `xs` (matching `xs.idxOf v` when `xs.Nodup` and
 `v ∈ xs`). -/
@@ -396,13 +396,13 @@ theorem flatFindPosPrefix_eq_idxOf {xs : List ℕ} (hnd : xs.Nodup) {v : ℕ} (h
       (xs.idxOf v < k → flatFindPosPrefix xs v k = xs.idxOf v) := by
     intro k
     induction k with
-    | zero => intro _ h; omega
+    | zero => intro _ h; wr_omega
     | succ k ih =>
       intro hk hlt
       simp only [flatFindPosPrefix]
       by_cases heq : xs.getD k 0 = v
       · rw [ite_eq_left heq]
-        have hklt : k < xs.length := by omega
+        have hklt : k < xs.length := by wr_omega
         rw [List.getD_eq_getElem _ _ hklt] at heq
         exact ((hnd.getElem_inj_iff).mp (heq.trans
           (List.getElem_idxOf (List.idxOf_lt_length_iff.mpr hv)).symm))
@@ -410,7 +410,7 @@ theorem flatFindPosPrefix_eq_idxOf {xs : List ℕ} (hnd : xs.Nodup) {v : ℕ} (h
         have hne : xs.idxOf v ≠ k := by
           intro h; apply heq
           rw [← h, List.getD_eq_getElem _ _ (List.idxOf_lt_length_iff.mpr hv), List.getElem_idxOf]
-        exact ih (by omega) (by omega)
+        exact ih (by wr_omega) (by wr_omega)
   exact haux xs.length le_rfl (List.idxOf_lt_length_iff.mpr hv)
 
 /-- Pure scan finding the unique index `i < L` where `x0Mark[xs[i]] ≠ 0` and
@@ -432,8 +432,8 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
     let rot := flatFindPrefixStart xs x0Mark xs.length
     rot < xs.length ∧ xs.rotate rot = target := by
   intro xs rot
-  set L := target.length
-  have hLpos : 0 < L := by omega
+  wr_set L := target.length
+  have hLpos : 0 < L := by wr_omega
   have hxsLen : xs.length = L := List.length_rotate _ _
   have hm := Nat.mod_lt k hLpos
   let r0 : ℕ := (L - k % L) % L
@@ -448,7 +448,7 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
       let prev := if i = 0 then L - 1 else i - 1
       (x0Mark.getD (xs.getD i 0) 0 ≠ 0 ∧ x0Mark.getD (xs.getD prev 0) 0 = 0) ↔ i = r0 := by
     intro i hi' prev
-    have hprev_lt : prev < L := by dsimp only [prev]; split_ifs <;> omega
+    have hprev_lt : prev < L := by dsimp only [prev]; split_ifs <;> wr_omega
     have hprev_zero : x0Mark.getD (xs.getD prev 0) 0 = 0 ↔ ¬ (prev + k) % L ≤ hi := by
       rw [← not_ne_iff, hxs_mark prev hprev_lt]
     rw [hxs_mark i hi', hprev_zero]
@@ -456,20 +456,20 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
       dsimp only [prev]
       split_ifs with h0
       · subst h0
-        rw [Nat.zero_add, Nat.add_mod (L - 1) k, Nat.mod_eq_of_lt (by omega : L - 1 < L)]
-        congr 1; omega
+        rw [Nat.zero_add, Nat.add_mod (L - 1) k, Nat.mod_eq_of_lt (by wr_omega : L - 1 < L)]
+        congr 1; wr_omega
       · have h2 : ((i - 1 + k) % L + 1) % L = (i + k) % L := by
-          rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
+          rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
         have hm1 := Nat.mod_lt (i - 1 + k) hLpos
         by_cases hlast : (i - 1 + k) % L + 1 < L
         · have heq : (i + k) % L = (i - 1 + k) % L + 1 := by
             rw [← h2, Nat.mod_eq_of_lt hlast]
-          rw [heq, show (i - 1 + k) % L + 1 + L - 1 = (i - 1 + k) % L + L by omega,
+          rw [heq, show (i - 1 + k) % L + 1 + L - 1 = (i - 1 + k) % L + L by wr_omega,
             Nat.add_mod_right, Nat.mod_eq_of_lt hm1]
-        · have heq1 : (i - 1 + k) % L = L - 1 := by omega
+        · have heq1 : (i - 1 + k) % L = L - 1 := by wr_omega
           have heq2 : (i + k) % L = 0 := by
-            rw [← h2, show (i - 1 + k) % L + 1 = L by omega, Nat.mod_self]
-          rw [heq1, heq2, Nat.zero_add, Nat.mod_eq_of_lt (by omega)]
+            rw [← h2, show (i - 1 + k) % L + 1 = L by wr_omega, Nat.mod_self]
+          rw [heq1, heq2, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]
     have hr0_iff : (i + k) % L = 0 ↔ i = r0 := by
       dsimp only [r0]
       constructor
@@ -478,15 +478,15 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
         · rw [hk0, Nat.sub_zero, Nat.mod_self]
           rw [Nat.add_mod, hk0, Nat.add_zero, Nat.mod_mod, Nat.mod_eq_of_lt hi'] at hz
           exact hz
-        · rw [Nat.mod_eq_of_lt (by omega)]
+        · rw [Nat.mod_eq_of_lt (by wr_omega)]
           rw [Nat.add_mod, Nat.mod_eq_of_lt hi'] at hz
           by_cases hsum : i + k % L < L
-          · rw [Nat.mod_eq_of_lt hsum] at hz; omega
-          · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)] at hz; omega
+          · rw [Nat.mod_eq_of_lt hsum] at hz; wr_omega
+          · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)] at hz; wr_omega
       · intro heq; subst heq
         have hk := Nat.div_add_mod k L
         rw [Nat.mod_add_mod,
-          show L - k % L + k = L * (k / L + 1) by rw [Nat.mul_add, Nat.mul_one]; omega,
+          show L - k % L + k = L * (k / L + 1) by rw [Nat.mul_add, Nat.mul_one]; wr_omega,
           Nat.mul_mod_right]
     rw [hprev_mod]
     constructor
@@ -495,26 +495,26 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
       by_contra hnz
       have hpos : 0 < (i + k) % L := Nat.pos_of_ne_zero hnz
       have : ((i + k) % L + L - 1) % L = (i + k) % L - 1 := by
-        rw [show (i + k) % L + L - 1 = ((i + k) % L - 1) + L by omega,
-          Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-      rw [this] at h2; omega
+        rw [show (i + k) % L + L - 1 = ((i + k) % L - 1) + L by wr_omega,
+          Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+      rw [this] at h2; wr_omega
     · intro heq
       have hz := hr0_iff.mpr heq
-      rw [hz, Nat.zero_add, Nat.mod_eq_of_lt (by omega)]
-      exact ⟨Nat.zero_le _, by omega⟩
+      rw [hz, Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega)]
+      exact ⟨Nat.zero_le _, by wr_omega⟩
   have hrot_eq : rot = r0 := by
     have haux : ∀ m ≤ L, r0 < m → flatFindPrefixStart xs x0Mark m = r0 := by
       intro m
       induction m with
-      | zero => intro _ h; omega
+      | zero => intro _ h; wr_omega
       | succ m ih =>
         intro hm hlt
         simp only [flatFindPrefixStart, hxsLen]
-        have hc := hcond_iff m (by omega)
+        have hc := hcond_iff m (by wr_omega)
         by_cases hmr : m = r0
         · rw [ite_eq_left (hc.mpr hmr)]; exact hmr
         · rw [ite_eq_right (fun h => hmr (hc.mp h))]
-          exact ih (by omega) (by omega)
+          exact ih (by wr_omega) (by wr_omega)
     dsimp only [rot]; rw [hxsLen]; exact haux L le_rfl hr0_lt
   refine ⟨by rw [hrot_eq, hxsLen]; exact hr0_lt, ?_⟩
   rw [hrot_eq]
@@ -523,7 +523,7 @@ theorem rotate_flatFindPrefixStart_eq {target x0Mark : List ℕ} {k hi : ℕ}
   have h0 : (k + (L - k % L) % L) % L = 0 := by
     have hk := Nat.div_add_mod k L
     rw [Nat.add_mod_mod,
-      show k + (L - k % L) = L * (k / L + 1) by rw [Nat.mul_add, Nat.mul_one]; omega,
+      show k + (L - k % L) = L * (k / L + 1) by rw [Nat.mul_add, Nat.mul_one]; wr_omega,
       Nat.mul_mod_right]
   refine List.ext_getElem (by simp) fun i hi1 hi2 => ?_
   rw [List.getElem_rotate]
@@ -614,10 +614,10 @@ theorem flatScanPrefixStart_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if i == 0
       · sep_step -- prev := L - 1
         subst hprev
-        have hprev_eq : xs[xs.length - 1]'(by omega) = xs.getD (if i = 0 then xs.length - 1 else i - 1) 0 := by
+        have hprev_eq : xs[xs.length - 1]'(by wr_omega) = xs.getD (if i = 0 then xs.length - 1 else i - 1) 0 := by
           simp only [hcond_1, ↓reduceIte]; exact (List.getD_eq_getElem _ _ _).symm
-        have hpv_lt' : xs[xs.length - 1]'(by omega) < x0Mark.length := hbound _ (List.getElem_mem _)
-        have hget_m2 : x0Mark[xs[xs.length - 1]'(by omega)]'hpv_lt' =
+        have hpv_lt' : xs[xs.length - 1]'(by wr_omega) < x0Mark.length := hbound _ (List.getElem_mem _)
+        have hget_m2 : x0Mark[xs[xs.length - 1]'(by wr_omega)]'hpv_lt' =
             x0Mark.getD (xs.getD (if i = 0 then xs.length - 1 else i - 1) 0) 0 := by
           rw [← hprev_eq]; exact (List.getD_eq_getElem _ _ _).symm
         sep_run
@@ -628,10 +628,10 @@ theorem flatScanPrefixStart_meets {w : ℕ} {p : Program} {f : ℕ}
           simp only [flatFindPrefixStart]
           rw [← hget_m1, ← hget_m2, ite_eq_right (fun h => hcond_2 h.2)]
       · sep_step -- prev := i - 1
-        have hprev_eq : xs[i - 1]'(by omega) = xs.getD (if i = 0 then xs.length - 1 else i - 1) 0 := by
+        have hprev_eq : xs[i - 1]'(by wr_omega) = xs.getD (if i = 0 then xs.length - 1 else i - 1) 0 := by
           simp only [hcond_1, ↓reduceIte]; exact (List.getD_eq_getElem _ _ _).symm
-        have hpv_lt' : xs[i - 1]'(by omega) < x0Mark.length := hbound _ (List.getElem_mem _)
-        have hget_m2 : x0Mark[xs[i - 1]'(by omega)]'hpv_lt' =
+        have hpv_lt' : xs[i - 1]'(by wr_omega) < x0Mark.length := hbound _ (List.getElem_mem _)
+        have hget_m2 : x0Mark[xs[i - 1]'(by wr_omega)]'hpv_lt' =
             x0Mark.getD (xs.getD (if i = 0 then xs.length - 1 else i - 1) 0) 0 := by
           rw [← hprev_eq]; exact (List.getD_eq_getElem _ _ _).symm
         sep_run
@@ -670,7 +670,7 @@ theorem flatIsCyclicOrd3_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((flatIsCyclicOrd3Spec w).withCost fun _ _ => 40) := by
   sep_enter ⟨p0, p1, p2⟩ with hw
   sep_run
-  all_goals (unfold flatCyclicOrd3; split_ifs <;> omega)
+  all_goals (unfold flatCyclicOrd3; split_ifs <;> wr_omega)
 
 private lemma copySlice_rotate_eq {xs oldDst : List ℕ} {rot : ℕ}
     (hrot : rot < xs.length) (hdst : oldDst.length = xs.length) :
@@ -686,12 +686,12 @@ private lemma copySlice_rotate_eq {xs oldDst : List ℕ} {rot : ℕ}
     simp [h1]
   rw [hd1]
   have hd1_len : (xs.drop rot ++ oldDst.drop (xs.length - rot)).length = xs.length := by
-    simp only [List.length_append, List.length_drop, hdst]; omega
+    simp only [List.length_append, List.length_drop, hdst]; wr_omega
   have ht : (xs.drop rot ++ oldDst.drop (xs.length - rot)).take (xs.length - rot) = xs.drop rot := by
     rw [List.take_append_of_le_length (le_of_eq hlen1.symm), List.take_of_length_le (le_of_eq hlen1)]
   have hd : (xs.drop rot ++ oldDst.drop (xs.length - rot)).drop (xs.length - rot + rot) = [] :=
-    List.drop_of_length_le (by rw [hd1_len]; omega)
-  rw [ht, hd, List.drop_zero, List.append_nil, List.rotate_eq_drop_append_take (by omega)]
+    List.drop_of_length_le (by rw [hd1_len]; wr_omega)
+  rw [ht, hd, List.drop_zero, List.append_nil, List.rotate_eq_drop_append_take (by wr_omega)]
 
 /-- Align `ringIn` (a rotation of `target` or `target.reverse`) into `dst = target` using three
 ordered witnesses `v0, v1, v2` and a prefix mark array `x0Mark`. -/
@@ -770,8 +770,8 @@ theorem flatAlignRing_meets {w : ℕ} {p : Program}
     have hscan_bound : ∀ u ∈ target.rotate k, u < x0Mark.length :=
       fun u hu => hmx u (List.mem_rotate.mp hu)
     obtain ⟨hrot_lt, hrot_eq⟩ := rotate_flatFindPrefixStart_eq (k := k) hhi hmark
-    set xs := target.rotate k
-    set rot := flatFindPrefixStart xs x0Mark xs.length
+    wr_set xs := target.rotate k
+    wr_set rot := flatFindPrefixStart xs x0Mark xs.length
     have hslice_eq := (copySlice_rotate_eq hrot_lt hdstLen).trans hrot_eq
     sep_step -- if 1 == 0 (pruned true branch!)
     sep_step -- nop
@@ -785,14 +785,14 @@ theorem flatAlignRing_meets {w : ℕ} {p : Program}
   · have hord0 := flatCyclicOrd3_reverse_rotate hnd (k := k) hv0 hv1 hv2 h01 h12
     rw [hord0] at hok; subst hok
     obtain ⟨k', hk'⟩ := reverse_rotate_reverse (target := target) k
-    set xs := (target.reverse.rotate k).reverse
+    wr_set xs := (target.reverse.rotate k).reverse
     have hxs_eq : xs = target.rotate k' := hk'
     have hxs_len : xs.length = (target.reverse.rotate k).length := by simp [xs]
     have hscan_bound : ∀ u ∈ xs, u < x0Mark.length := fun u hu =>
       hmx u (List.mem_rotate.mp (hxs_eq ▸ hu))
     obtain ⟨hrot_lt, hrot_eq⟩ := rotate_flatFindPrefixStart_eq (k := k') hhi hmark
     rw [← hxs_eq] at hrot_lt hrot_eq
-    set rot := flatFindPrefixStart xs x0Mark xs.length
+    wr_set rot := flatFindPrefixStart xs x0Mark xs.length
     have hslice_eq := (copySlice_rotate_eq hrot_lt (hdstLen.trans hxs_len.symm)).trans hrot_eq
     sep_step -- if 0 == 0 (pruned false branch!)
     sep_step from (target.reverse.rotate k)

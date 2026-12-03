@@ -90,15 +90,15 @@ public theorem bandRectTxLen_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hr hpL hw2
   rcases x with ⟨Ps, r⟩
   dsimp only at *
-  set E := (Transaction.mk Ps).encode with hE
+  wr_set E := (Transaction.mk Ps).encode with hE
   have hEL : E.length = 1 + (Ps.flatMap Path.encode).length := by
-    simp only [hE, Transaction.encode, List.length_cons]; omega
+    simp only [hE, Transaction.encode, List.length_cons]; wr_omega
   sep_step
   sep_for (fun k (st : ℕ × ℕ) =>
     ⟨[pL, r, 1 + ((Ps.take k).flatMap Path.encode).length, k, st.1, st.2], k ≤ r,
      40 * (r - k) + 5, [Assn.list pL E]⟩)
     with ⟨n10, n20⟩
-  · have hk : k < Ps.length := by omega
+  · have hk : k < Ps.length := by wr_omega
     have hpre := glue_path_prefix hk
     obtain ⟨e0, e1, eL, -, -⟩ := glue_path_encode_fields Ps[k]
     have h1 := glue_path_flatMap_take_succ Ps hk
@@ -107,11 +107,11 @@ public theorem bandRectTxLen_meets {w : ℕ} {p : Program} {fn : ℕ}
         i = 1 + ((Ps.take k).flatMap Path.encode).length + j → E[i] = Ps[k].encode.getD j 0 := by
       rintro i j hi hj rfl; rw [← List.getD_eq_getElem _ 0 hi]; exact glue_prefix_getD hpre hj
     sep_step
-    have hn1' : n1 = Ps[k].verts.length := hn1.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+    have hn1' : n1 = Ps[k].verts.length := hn1.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst hn1'
     sep_step
     have hn2' : n2 = Ps[k].edges.length :=
-      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by omega) (by omega)).trans e1)
+      hn2.trans ((rd _ (1 + Ps[k].verts.length) _ (by wr_omega) (by wr_omega)).trans e1)
     subst hn2'
     sep_step
   · sep_run
@@ -123,8 +123,8 @@ public theorem bandRectCellsLen_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_enter x with hpre hpR hst hw2
   rcases x with ⟨enc, start, cells⟩
   dsimp only at *
-  set nc := cells.length with hnc
-  set tot := (cells.flatMap Cell.encode).length with htot
+  wr_set nc := cells.length with hnc
+  wr_set tot := (cells.flatMap Cell.encode).length with htot
   have hencL : tot ≤ enc.length - start := by
     have := hpre.length_le; rwa [List.length_drop] at this
   sep_step
@@ -133,33 +133,33 @@ public theorem bandRectCellsLen_meets {w : ℕ} {p : Program} {fn : ℕ}
       st.1, st.2.1, st.2.2],
      k ≤ nc, 50 * (nc - k) + 5, [Assn.list pR enc]⟩)
     with ⟨a0, b0, c0⟩
-  · have hk : k < nc := by omega
+  · have hk : k < nc := by wr_omega
     obtain ⟨e0, e1, e2, -, -, -, -⟩ := glueCell_encode_fields cells[k]
     have hcL := glueCell_encode_length cells[k]
     have hPs := glue_flatMap_encode_take_succ cells hk
     have hPk1 : ((cells.take (k + 1)).flatMap Cell.encode).length ≤ tot :=
       by rw [htot, ← List.take_append_drop (k + 1) cells, List.flatMap_append, List.length_append,
-        List.take_append_drop]; omega
+        List.take_append_drop]; wr_omega
     have hpre_c := glue_cell_prefix hpre hk
     have rd : ∀ (i j : ℕ) (hi : i < enc.length), j < cells[k].encode.length →
         i = start + ((cells.take k).flatMap Cell.encode).length + j →
         enc[i] = cells[k].encode.getD j 0 := by
       rintro i j hi hj rfl
       rw [← List.getD_eq_getElem _ 0 hi]; exact glue_prefix_getD hpre_c hj
-    set P := ((cells.take k).flatMap Cell.encode).length with hP
-    have hin : start + P + cells[k].encode.length ≤ enc.length := by omega
+    wr_set P := ((cells.take k).flatMap Cell.encode).length with hP
+    have hin : start + P + cells[k].encode.length ≤ enc.length := by wr_omega
     sep_step
-    have ha' : a = cells[k].ports.length := ha.trans ((rd _ 0 _ (by omega) (by omega)).trans e0)
+    have ha' : a = cells[k].ports.length := ha.trans ((rd _ 0 _ (by wr_omega) (by wr_omega)).trans e0)
     subst ha'
     sep_step
     sep_step
     have hb' : ∀ h : s < enc.length, enc[s]'h = cells[k].verts.length := fun h =>
-      (rd _ (1 + cells[k].ports.length) h (by omega) (by omega)).trans e1
+      (rd _ (1 + cells[k].ports.length) h (by wr_omega) (by wr_omega)).trans e1
     simp only [hb']
     sep_step
     sep_step
     have hc' : ∀ h : s_1 < enc.length, enc[s_1]'h = cells[k].edges.length := fun h =>
-      (rd _ (2 + cells[k].ports.length + cells[k].verts.length) h (by omega) (by omega)).trans e2
+      (rd _ (2 + cells[k].ports.length + cells[k].verts.length) h (by wr_omega) (by wr_omega)).trans e2
     simp only [hc']
     sep_step
   · have hPn : ((cells.take nc).flatMap Cell.encode).length = tot := by simp [nc, tot]

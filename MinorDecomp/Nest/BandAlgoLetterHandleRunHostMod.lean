@@ -198,7 +198,7 @@ private theorem lhRunHostMod_simplePaste_meets {w : ℕ} {p : Program} {idx : St
     (hLB.get (n := "lb.pcEmitMap") (by simp [bandLetterBuildMod]; rfl)) hEA hET hEL
   exact lbSimplePaste_meets (w := w)
     (hLB.get (n := "lb.simplePaste") (by simp [bandLetterBuildMod]; rfl))
-    (hMark.withCost_mono fun _ _ => by omega) hRank hEM
+    (hMark.withCost_mono fun _ _ => by wr_omega) hRank hEM
 
 /-- `"lhFarCycleProc"` meets its spec in every placement of `lhGlueMod` and `lcGlueHostMod`. -/
 private theorem lhRunHostMod_farCycle_meets {w : ℕ} {p : Program} {idx : String → ℕ}
@@ -236,7 +236,7 @@ public theorem lhRunHostMod_calls_meets {w : ℕ} {p : Program} {idx idxBase : S
         ((lhRunHostDoPasteSpec w).withCost fun x _ => lhRunHostDoPasteCost x) ∧
       Meets w p (idx "lhRunHostDoEmit")
         ((lhRunHostDoEmitSpec w).withCost fun x _ => lhRunHostDoEmitCost x) := by
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- The fixed modules of `bandLetterHandleMod` are placed at `idxBase`.
   have hGB := bandLetterHandleMod_sub_placed hbase (m := lcGlueBaseMod) (by simp [lhFixedMods])
   have hGC := bandLetterHandleMod_sub_placed hbase (m := lcGlueChordsMod) (by simp [lhFixedMods])
@@ -389,8 +389,8 @@ private theorem lhRunMainHostSpec_meets_of_small {w : ℕ} {p : Program} {fn : �
   simp only [mul_assoc]
   rw [mul_left_comm (⌜ρ = argRegs args⌝ : Assn), Assn.pure_mul_le]
   rintro ⟨-, -, -, -, -, -, -, -, -, -, -, hHeap⟩
-  have h16 : 16 ≤ lhRunHostSpace idx st := by unfold lhRunHostSpace; omega
-  omega
+  have h16 : 16 ≤ lhRunHostSpace idx st := by unfold lhRunHostSpace; wr_omega
+  wr_omega
 
 /-- **Stage (e) module of the handle letter program.** Assume the entry meets its stage spec
 (`LhRunHostEntryMeets`). Then in every placement `idx` of `lhRunHostMod` that agrees, outside its

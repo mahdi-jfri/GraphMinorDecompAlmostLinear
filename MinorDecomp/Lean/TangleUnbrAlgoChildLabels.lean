@@ -70,7 +70,7 @@ theorem connChipChild_forward_labels {G H : HGraph ℕ ℕ} {S S' : SBDState}
       change _ = i
       rw [show forward.getD i 0 = mapOut.getD i 0 from connChipSplitLabels_child_forward hLen hi']
       exact connChipSplitLabels_moved_reverse hLen hNodup hBounds hi' hFresh.2.1 hFresh.2.2
-    · have hEq : i = C.length := by omega
+    · have hEq : i = C.length := by wr_omega
       subst i
       rw [show forward.getD C.length 0 = S'.hTorsoE.getD (2*S.teNext+1) 0 from
         connChipSplitLabels_child_boundary hLen hD]

@@ -188,15 +188,15 @@ private lemma emptyHeapAT_clExtraPre {ws cap k n : ℕ}
   change clAutExtraPre cCl ws ((d.nodeAt dyn i.1).toEvalIn)
   have hx_lt : i.1 < m := i.2
   have hpar_x : d.parList.getD i.1 cap = if i.1 = 0 then cap else (i.1 - 1) / 2 := by
-    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initParListFull]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initParListFull]; wr_omega)]
     simp only [d, initClRebuildIn, initParListFull, List.getElem_map, List.getElem_range]
     simp only [show i.1 < max n 1 from hx_lt, ↓reduceIte]
   have hleft_x : d.leftList.getD i.1 cap = if 2 * i.1 + 1 < m then 2 * i.1 + 1 else cap := by
-    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initLeftList]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initLeftList]; wr_omega)]
     simp only [d, initClRebuildIn, initLeftList, List.getElem_map, List.getElem_range]
     simp only [show i.1 < max n 1 from hx_lt, ↓reduceIte]; rfl
   have hright_x : d.rightList.getD i.1 cap = if 2 * i.1 + 2 < m then 2 * i.1 + 2 else cap := by
-    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initRightList]; omega)]
+    rw [List.getD_eq_getElem _ _ (by simp [d, initClRebuildIn, initRightList]; wr_omega)]
     simp only [d, initClRebuildIn, initRightList, List.getElem_map, List.getElem_range]
     simp only [show i.1 < max n 1 from hx_lt, ↓reduceIte]; rfl
   have hch_x := emptyHeapTree_children n i
@@ -218,23 +218,23 @@ private lemma emptyHeapAT_clExtraPre {ws cap k n : ℕ}
     rw [hcap_d, hpar_x, emptyHeapAT_adhesion]
     by_cases hx0 : i.1 = 0
     · simp [hx0]
-    · have hlt_par : ¬ (i.1 - 1) / 2 = cap := by omega
+    · have hlt_par : ¬ (i.1 - 1) / 2 = cap := by wr_omega
       simp only [hx0, hlt_par, ↓reduceIte]
-      have hp_lt : (i.1 - 1) / 2 < m := by omega
+      have hp_lt : (i.1 - 1) / 2 < m := by wr_omega
       rw [hhb_of i.1 hx_lt, hhb_of ((i.1 - 1) / 2) hp_lt]
       simp only [bagFinGraph, emptyHeapAT]
       by_cases hn : n = 0
       · simp [hn]
       · simp only [hn, ↓reduceIte]
         ext u; simp only [Finset.mem_inter, Finset.mem_singleton, Finset.notMem_empty, iff_false]
-        omega
+        wr_omega
   have hws_c : 2 * cCl * ((emptyHeapAT n).tree.height i + 1) < 2 ^ ws := by
     have hh_le : (emptyHeapAT n).tree.height i ≤ m := by
       have h1 := (emptyHeapAT n).tree.height_le_size i
       have h2 : (emptyHeapAT n).tree.size i ≤ Fintype.card (Fin m) := Finset.card_le_univ _
-      rw [Fintype.card_fin] at h2; omega
+      rw [Fintype.card_fin] at h2; wr_omega
     have hle : 2 * cCl * ((emptyHeapAT n).tree.height i + 1) ≤ 2 * cCl * (cap + 1) :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     exact lt_of_le_of_lt hle hws_cl.1
   have hord_eval : (d.nodeAt dyn i.1).toEvalIn.arity =
       (tdChildOrder cap (if 2 * i.1 + 1 < m then 2 * i.1 + 1 else cap)
@@ -251,9 +251,9 @@ private lemma emptyHeapAT_clExtraPre {ws cap k n : ℕ}
       intro h1
       have : (tdChildOrder cap (if 2 * i.1 + 1 < m then 2 * i.1 + 1 else cap)
         (if 2 * i.1 + 2 < m then 2 * i.1 + 2 else cap)).1 ≥ 1 := by
-        simp only [h1, ↓reduceIte, tdChildOrder]; split_ifs <;> omega
-      omega
-    have hr : ¬ 2 * i.1 + 2 < m := by omega
+        simp only [h1, ↓reduceIte, tdChildOrder]; split_ifs <;> wr_omega
+      wr_omega
+    have hr : ¬ 2 * i.1 + 2 < m := by wr_omega
     change (emptyHeapTree n).children i = ∅
     rw [hch_x]
     simp only [show ¬ 2 * i.1 + 1 < max n 1 from hl, show ¬ 2 * i.1 + 2 < max n 1 from hr,
@@ -262,40 +262,40 @@ private lemma emptyHeapAT_clExtraPre {ws cap k n : ℕ}
     rw [hord_eval] at har1
     have hl : 2 * i.1 + 1 < m := by
       by_contra h1
-      have h2 : ¬ 2 * i.1 + 2 < m := by omega
-      simp only [h1, h2, ↓reduceIte, tdChildOrder, lt_irrefl] at har1; omega
+      have h2 : ¬ 2 * i.1 + 2 < m := by wr_omega
+      simp only [h1, h2, ↓reduceIte, tdChildOrder, lt_irrefl] at har1; wr_omega
     have hr : ¬ 2 * i.1 + 2 < m := by
       intro h2
-      simp only [hl, h2, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega,
-        show 2 * i.1 + 2 < cap by omega] at har1; omega
+      simp only [hl, h2, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega,
+        show 2 * i.1 + 2 < cap by wr_omega] at har1; wr_omega
     refine ⟨⟨2 * i.1 + 1, hl⟩, ?_, ?_, ?_⟩
     · change ⟨2 * i.1 + 1, hl⟩ ∈ (emptyHeapTree n).children i
       rw [hch_x]; simp only [Finset.mem_union, show 2 * i.1 + 1 < max n 1 from hl, ↓reduceDIte,
         Finset.mem_singleton, true_or]
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega, lt_irrefl,
-        show (1 : ℕ) ≥ 1 by omega]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega, lt_irrefl,
+        show (1 : ℕ) ≥ 1 by wr_omega]
       rw [hhb_of (2 * i.1 + 1) hl, hhb_of i.1 hx_lt, emptyHeapAT_adhesion]
       simp only [bagFinGraph, emptyHeapAT]
       by_cases hn : n = 0
       · simp [hn]
       · simp only [hn, ↓reduceIte]
         ext u; simp only [Finset.mem_inter, Finset.mem_singleton, Finset.notMem_empty, iff_false]
-        omega
+        wr_omega
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega, lt_irrefl]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega, lt_irrefl]
       exact hq_of (2 * i.1 + 1) hl
   · intro har2
     rw [hord_eval] at har2
     have hl : 2 * i.1 + 1 < m := by
       by_contra h1
-      have h2 : ¬ 2 * i.1 + 2 < m := by omega
-      simp only [h1, h2, ↓reduceIte, tdChildOrder, lt_irrefl] at har2; omega
+      have h2 : ¬ 2 * i.1 + 2 < m := by wr_omega
+      simp only [h1, h2, ↓reduceIte, tdChildOrder, lt_irrefl] at har2; wr_omega
     have hr : 2 * i.1 + 2 < m := by
       by_contra h2
-      simp only [hl, h2, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega, lt_irrefl] at har2; omega
+      simp only [hl, h2, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega, lt_irrefl] at har2; wr_omega
     refine ⟨⟨2 * i.1 + 1, hl⟩, ⟨2 * i.1 + 2, hr⟩, by simp [Fin.ext_iff], ?_, ?_, ?_, ?_, ?_, ?_⟩
     · change ⟨2 * i.1 + 1, hl⟩ ∈ (emptyHeapTree n).children i
       rw [hch_x]; simp only [Finset.mem_union, show 2 * i.1 + 1 < max n 1 from hl, ↓reduceDIte,
@@ -305,37 +305,37 @@ private lemma emptyHeapAT_clExtraPre {ws cap k n : ℕ}
         Finset.mem_singleton, or_true]
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega,
-        show 2 * i.1 + 2 < cap by omega, show (2 : ℕ) ≥ 1 by omega]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega,
+        show 2 * i.1 + 2 < cap by wr_omega, show (2 : ℕ) ≥ 1 by wr_omega]
       rw [hhb_of (2 * i.1 + 1) hl, hhb_of i.1 hx_lt, emptyHeapAT_adhesion]
       simp only [bagFinGraph, emptyHeapAT]
       by_cases hn : n = 0
       · simp [hn]
       · simp only [hn, ↓reduceIte]
         ext u; simp only [Finset.mem_inter, Finset.mem_singleton, Finset.notMem_empty, iff_false]
-        omega
+        wr_omega
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega,
-        show 2 * i.1 + 2 < cap by omega]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega,
+        show 2 * i.1 + 2 < cap by wr_omega]
       rw [hhb_of (2 * i.1 + 2) hr, hhb_of i.1 hx_lt, emptyHeapAT_adhesion]
       simp only [bagFinGraph, emptyHeapAT]
       by_cases hn : n = 0
       · simp [hn]
       · simp only [hn, ↓reduceIte]
         ext u; simp only [Finset.mem_inter, Finset.mem_singleton, Finset.notMem_empty, iff_false]
-        omega
+        wr_omega
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega,
-        show 2 * i.1 + 2 < cap by omega]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega,
+        show 2 * i.1 + 2 < cap by wr_omega]
       exact hq_of (2 * i.1 + 1) hl
     · dsimp only [TdRebuildIn.nodeAt, TdRecomputeNodeIn.toEvalIn]
       rw [hcap_d, hleft_x, hright_x]
-      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by omega,
-        show 2 * i.1 + 2 < cap by omega]
+      simp only [hl, hr, ↓reduceIte, tdChildOrder, show 2 * i.1 + 1 < cap by wr_omega,
+        show 2 * i.1 + 2 < cap by wr_omega]
       exact hq_of (2 * i.1 + 2) hr
-  · rw [hord_eval]; unfold tdChildOrder; split_ifs <;> omega
+  · rw [hord_eval]; unfold tdChildOrder; split_ifs <;> wr_omega
 
 lemma initClRebuildIn_pre {ws cap k n : ℕ}
     (hm_cap : max n 1 ≤ cap)
@@ -349,11 +349,11 @@ lemma initClRebuildIn_pre {ws cap k n : ℕ}
       (clAutExtraPre (leanSmallClosureC k) ws) (initClRebuildIn cap k n) := by
   have hscr_pos : 0 < clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k) := by
     unfold clAutWrapScrWords clMaxVerts
-    have h1 : 1 ≤ leanSmallClosureC k + dynEllAut k + 1 := by omega
+    have h1 : 1 ≤ leanSmallClosureC k + dynEllAut k + 1 := by wr_omega
     have h2 := Nat.mul_pos h1 h1
-    omega
+    wr_omega
   apply emptyHeapAT_rebuildPre (closureAutomaton_isSymmetric (leanSmallClosureC k) (dynEllAut k))
-    hm_cap (by omega) rfl hscr_pos
+    hm_cap (by wr_omega) rfl hscr_pos
     (by simp [initStepHeight]) (by simp [initStepSize]) (by simp [initStepCmp])
     List.length_replicate hws_cl
   intro i dyn
@@ -406,8 +406,8 @@ private lemma emptyHeapAT_witExtraPre {ws cap k numColors n : ℕ}
   by_cases hn : n = 0
   · simp [hn] at hv
   · simp only [hn, ↓reduceIte, Finset.mem_singleton] at hv
-    have : i.1 < n := by have := i.2; omega
-    omega
+    have : i.1 < n := by have := i.2; wr_omega
+    wr_omega
 
 lemma initWitRebuildIn_pre {ws cap k numColors n : ℕ}
     (A : Mso.DTA (Fin (treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1) × (Fin 1 → Bool)))
@@ -426,7 +426,7 @@ lemma initWitRebuildIn_pre {ws cap k numColors n : ℕ}
       (witCtxOk ell n numColors (ColoredGraph.empty numColors n).colorMask A)
       (witExtraPre ell n numColors A ws) (initWitRebuildIn cap k n A hL sL cL) := by
   apply emptyHeapAT_rebuildPre (hornerWitnessAutomatonOf_isSymmetric (dynEllAut k) numColors _ _)
-    hm_cap (by omega) ⟨rfl, rfl⟩ (witEvalScrWords_pos _)
+    hm_cap (by wr_omega) ⟨rfl, rfl⟩ (witEvalScrWords_pos _)
     hh hs hc List.length_replicate hws_wit
   intro i dyn
   exact emptyHeapAT_witExtraPre (ws := ws) (cap := cap) (k := k) (numColors := numColors) (n := n)
@@ -458,9 +458,9 @@ lemma initRebWs_of_ops {ws M k numColors Q n cap : ℕ} (hM : 1 ≤ M)
   have hm_cap : max n 1 ≤ cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    omega
+    wr_omega
   rw [← hcap_eq] at hws
-  have hcap_pos : 1 ≤ cap := by omega
+  have hcap_pos : 1 ≤ cap := by wr_omega
   have hScl_le : dynScl k ≤ cap * dynScl k := Nat.le_mul_of_pos_left _ hcap_pos
   have hSwit_le : dynSwit k Q ≤ cap * dynSwit k Q := Nat.le_mul_of_pos_left _ hcap_pos
   have ho : 0 ≤ 2 ^ numColors := Nat.zero_le _
@@ -468,7 +468,7 @@ lemma initRebWs_of_ops {ws M k numColors Q n cap : ℕ} (hM : 1 ≤ M)
   have ho' : 0 ≤ 3 ^ dynEllAut k := Nat.zero_le _
   have hB : dynBagCap k = dynEllAut k + 1 := rfl
   rw [hB] at hws
-  exact ⟨by omega, ⟨by omega, by omega⟩, by omega, by omega⟩
+  exact ⟨by wr_omega, ⟨by wr_omega, by wr_omega⟩, by wr_omega, by wr_omega⟩
 
 lemma initCl_post_extract {cap k n : ℕ} {hL' sL' cL' stF' : List ℕ}
     (hm_cap : max n 1 ≤ cap)

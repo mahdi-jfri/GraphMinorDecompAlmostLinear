@@ -106,7 +106,7 @@ private lemma lhRun_subdivideEdgeSeq_F (M : NodeMap) (x : Fin M.F) (vs : List �
   | nil => simp [NodeMap.subdivideEdgeSeq]
   | cons u rest ih =>
     simp only [NodeMap.subdivideEdgeSeq, List.length_cons]
-    rw [ih]; show M.F + 4 + 4 * rest.length = M.F + 4 * (rest.length + 1); omega
+    rw [ih]; show M.F + 4 + 4 * rest.length = M.F + 4 * (rest.length + 1); wr_omega
 
 private lemma lhRun_subdivideEdgeList_F (M : NodeMap) (x : Fin M.F) (vs : List ℕ) :
     (M.subdivideEdgeList x vs).F = M.F + 4 * vs.length := by
@@ -120,7 +120,7 @@ private lemma lhRun_subEdgesDet_F (M0 : NodeMap) (es : List (Fin M0.F × List �
     unfold subEdgesDet at ih ⊢
     rw [List.foldl_append, List.foldl_cons, List.foldl_nil]
     dsimp only; rw [lhRun_subdivideEdgeList_F, ih]
-    simp only [List.map_append, List.map_singleton, List.sum_append, List.sum_singleton]; omega
+    simp only [List.map_append, List.map_singleton, List.sum_append, List.sum_singleton]; wr_omega
 
 public theorem lhRunSphSkelMap_F (corners : List ℕ) (edges : List (List ℕ))
     (h24 : edges.length = 24) :
@@ -130,12 +130,12 @@ public theorem lhRunSphSkelMap_F (corners : List ℕ) (edges : List (List ℕ))
   have hcsr : csrEdgeLists 24 (csrListOffs edges) edges.flatten = edges := by
     apply List.ext_getElem (by simp [csrEdgeLists, h24])
     intro e h1 h2
-    have he : e < edges.length := by omega
+    have he : e < edges.length := by wr_omega
     simp only [csrEdgeLists, List.getElem_ofFn]
     have hget : ∀ k ≤ 24, (csrListOffs edges).getD k 0 = (edges.take k).flatten.length := fun k hk => by
-      rw [List.getD_eq_getElem _ _ (by simp [csrListOffs, h24]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp [csrListOffs, h24]; wr_omega)]
       unfold csrListOffs; rw [List.getElem_ofFn]
-    rw [hget e (by omega), hget (e + 1) (by omega)]
+    rw [hget e (by wr_omega), hget (e + 1) (by wr_omega)]
     have hsum : (edges.take e).flatten.length + (edges[e]'he).length =
         (edges.take (e + 1)).flatten.length := by
       rw [List.take_succ_eq_append_getElem he, List.flatten_append, List.flatten_cons,
@@ -156,7 +156,7 @@ public theorem lhRunSphSkelMap_F (corners : List ℕ) (edges : List (List ℕ))
     intro j h1 h2
     have hj24 : j < 24 := by simpa [h24] using h2
     simp only [mkEdgeSubList, List.getElem_map, List.getElem_ofFn]
-    exact congrArg List.length (List.getElem_of_eq hcsr (by simp [csrEdgeLists]; omega))
+    exact congrArg List.length (List.getElem_of_eq hcsr (by simp [csrEdgeLists]; wr_omega))
   rw [hmap, ← List.length_flatten]
 
 private lemma ring8VCls_lt_16 : ∀ z : Fin 96, letterRing8BaseVCls.getD z.1 0 < 16 := by decide
@@ -173,10 +173,10 @@ private lemma csrListOffs_getEnd (ls : List (List ℕ)) :
 
 private lemma csrListOffs_mono (ls : List (List ℕ)) {e : ℕ} (he : e < ls.length) :
     (csrListOffs ls).getD e 0 ≤ (csrListOffs ls).getD (e + 1) 0 := by
-  rw [List.getD_eq_getElem _ _ (by simp [csrListOffs]; omega),
-    List.getD_eq_getElem _ _ (by simp [csrListOffs]; omega)]
+  rw [List.getD_eq_getElem _ _ (by simp [csrListOffs]; wr_omega),
+    List.getD_eq_getElem _ _ (by simp [csrListOffs]; wr_omega)]
   unfold csrListOffs; rw [List.getElem_ofFn, List.getElem_ofFn]; dsimp only
-  rw [List.take_succ_eq_append_getElem he, List.flatten_append, List.length_append]; omega
+  rw [List.take_succ_eq_append_getElem he, List.flatten_append, List.length_append]; wr_omega
 
 set_option maxHeartbeats 400000 in
 /-- Verification of `lhRunSphereSkelA`. -/
@@ -192,11 +192,11 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
   rcases x with ⟨corners, edges, rem⟩
   obtain ⟨hC16, hE24, hCLt, hELt, hpC, hpO, hpFl, hhpFit, hpOut, hw128⟩ := hVal
   dsimp only [lhRunSphSkelACost, lhRunSphSkelASpace] at *
-  set flatLen := edges.flatten.length
-  set cap := 96 + 4 * flatLen
-  set a1 := 1 + 4 * cap
-  set space := 961 + 32 * flatLen
-  have hsp_eq : space = 96 + 96 + cap + cap + cap + cap + a1 := by dsimp only [space, cap, a1]; omega
+  wr_set flatLen := edges.flatten.length
+  wr_set cap := 96 + 4 * flatLen
+  wr_set a1 := 1 + 4 * cap
+  wr_set space := 961 + 32 * flatLen
+  have hsp_eq : space = 96 + 96 + cap + cap + cap + cap + a1 := by dsimp only [space, cap, a1]; wr_omega
   sep_apply (show Assn.free hp (space + rem) =
       Assn.free hp 96 * Assn.free (hp + 96) 96 *
       Assn.free (hp + 192) cap * Assn.free (hp + 192 + cap) cap *
@@ -206,11 +206,11 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
     rw [lhRunSph_free_peel, hsp_eq]
     have e0 : hp + (96 + 96 + cap + cap + cap + cap + a1) = hp + space := by rw [← hsp_eq]
     rw [e0]; repeat rw [lhRunSph_free_peel]
-    have e1 : hp + (96 + 96) = hp + 192 := by omega
-    have e2 : hp + (96 + 96 + cap) = hp + 192 + cap := by omega
-    have e3 : hp + (96 + 96 + cap + cap) = hp + 192 + 2 * cap := by omega
-    have e4 : hp + (96 + 96 + cap + cap + cap) = hp + 192 + 3 * cap := by omega
-    have e5 : hp + (96 + 96 + cap + cap + cap + cap) = hp + 192 + 4 * cap := by omega
+    have e1 : hp + (96 + 96) = hp + 192 := by wr_omega
+    have e2 : hp + (96 + 96 + cap) = hp + 192 + cap := by wr_omega
+    have e3 : hp + (96 + 96 + cap + cap) = hp + 192 + 2 * cap := by wr_omega
+    have e4 : hp + (96 + 96 + cap + cap + cap) = hp + 192 + 3 * cap := by wr_omega
+    have e5 : hp + (96 + 96 + cap + cap + cap + cap) = hp + 192 + 4 * cap := by wr_omega
     rw [e1, e2, e3, e4, e5])
   sep_step; sep_step; sep_step
   sep_step from ()
@@ -218,11 +218,11 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
   have hOffs0 : (csrListOffs edges).getD 0 0 = 0 := csrListOffs_get0 edges
   have hOffs24 : (csrListOffs edges).getD 24 0 = flatLen := by rw [← hE24]; exact csrListOffs_getEnd edges
   have hOffsMono : ∀ e < 24, (csrListOffs edges).getD e 0 ≤ (csrListOffs edges).getD (e + 1) 0 :=
-    fun e he => csrListOffs_mono edges (by omega)
+    fun e he => csrListOffs_mono edges (by wr_omega)
   have hVClsLt : ∀ z < 4 * 24, letterRing8BaseVCls.getD z 0 < corners.length := fun z hz => by
     rw [hC16]; exact ring8VCls_lt_16 ⟨z, hz⟩
   have hT1Eq : ∀ z < 4 * 24, letterRing8BaseT1.getD z 0 = letterRing8BaseMap.t1N z :=
-    fun z hz => letterRing8BaseT1_eq z (by omega)
+    fun z hz => letterRing8BaseT1_eq z (by wr_omega)
   have hCan := letterRing8BaseMap_canonical
   have hT1L := ring8T1_len_eq
   have hVCL := ring8VCls_len_eq
@@ -232,15 +232,15 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
   have hB_le : 4 * (csrEdgeLists 24 (csrListOffs edges) edges.flatten).length ≤
       letterRing8BaseMap.F := by simp [csrEdgeLists]
   simp only [hB_le, ↓reduceDIte]
-  set B := lhRunSphSkelMap corners edges
+  wr_set B := lhRunSphSkelMap corners edges
   have hBF : B.F = cap := lhRunSphSkelMap_F corners edges hE24
   have hBDef : mkBandSkelDet letterRing8BaseMap letterRing8BaseVCls corners
       (csrEdgeLists 24 (csrListOffs edges) edges.flatten) hB_le = B := rfl
   simp only [hBDef]
-  have hpSkelEq : pSkelEnc = hp + 192 + 4 * cap := by omega
-  have hhp2Eq : hp_2 = hp + space := by dsimp only [space, cap]; omega
+  have hpSkelEq : pSkelEnc = hp + 192 + 4 * cap := by wr_omega
+  have hhp2Eq : hp_2 = hp + space := by dsimp only [space, cap]; wr_omega
   have hEncEnd : pSkelEnc + B.encode.length = hp_2 := by
-    rw [hpSkelEq, hhp2Eq, nodeMap_encode_length, hBF]; dsimp only [space, cap]; omega
+    rw [hpSkelEq, hhp2Eq, nodeMap_encode_length, hBF]; dsimp only [space, cap]; wr_omega
   have hPreBlk : Assn.list hp letterRing8BaseT1 * Assn.list (hp + 96) letterRing8BaseVCls *
       Assn.list (hp + 192) (tab cap B.t0N) * Assn.list (hp + 192 + cap) (tab cap B.t1N) *
       Assn.list (hp + 192 + 2 * cap) (tab cap B.t2N) * Assn.list (hp + 192 + 3 * cap) (tab cap B.labN) ≤
@@ -255,10 +255,10 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
         Assn.block (hp + 192) cap * Assn.block (hp + 192 + cap) cap *
         Assn.block (hp + 192 + 2 * cap) cap * Assn.block (hp + 192 + 3 * cap) cap =
         Assn.block hp (pSkelEnc - hp) := by
-      rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-        lhRunSph_block_add_eq (by omega)]
-      congr 1; omega
+      rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+        lhRunSph_block_add_eq (by wr_omega)]
+      congr 1; wr_omega
     rw [← hall]; gcongr
   have hTotBlk : Assn.block hp (pSkelEnc - hp) * Assn.list pSkelEnc B.encode ≤
       Assn.block hp (hp_2 - hp) := by
@@ -266,8 +266,8 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
       Assn.list_le_block (by rw [nodeMap_encode_length, hBF])
     have hall : Assn.block hp (pSkelEnc - hp) * Assn.block pSkelEnc a1 =
         Assn.block hp (hp_2 - hp) := by
-      rw [lhRunSph_block_add_eq (by omega)]
-      congr 1; dsimp only [space, cap, a1] at *; omega
+      rw [lhRunSph_block_add_eq (by wr_omega)]
+      congr 1; dsimp only [space, cap, a1] at *; wr_omega
     rw [← hall]; gcongr
   sep_apply hPreBlk
   sep_apply (show Assn.list (hp + 192 + 4 * cap) B.encode = Assn.list pSkelEnc B.encode by
@@ -276,9 +276,11 @@ public theorem lhRunSphereSkelA_meets {w : ℕ} {p : Program} {fn writeBaseP bui
   sep_apply (show Assn.free pSkelOut 1 = Assn.list pSkelOut [0] by rfl)
   sep_step
   sep_apply (show Assn.list pSkelOut ([0].set 0 pSkelEnc) = Assn.list pSkelOut [pSkelEnc] by rfl)
+  -- provide folded space equality for return postcondition
+  have hhp2Space : hp_2 = hp + lhRunSphSkelASpace edges.flatten.length := hhp2Eq
   sep_step
   dsimp only [lhRunWriteRing8BaseCost, lhRunSphSkelACost, lhRunSphSkelASpace,
     space, cap, flatLen]
-  omega
+  wr_omega
 
 end MinorDecomp

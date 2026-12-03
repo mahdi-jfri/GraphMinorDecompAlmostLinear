@@ -47,7 +47,7 @@ private lemma lcViol_math {S : HGState} {Q vo vm C : List ℕ} {nv s r p t : ℕ
     intro v hv
     rw [← hvo, List.mem_toFinset, List.mem_iff_getElem] at hv
     obtain ⟨i, hi, rfl⟩ := hv
-    have hi' : i < nv := by simp at hi; omega
+    have hi' : i < nv := by simp at hi; wr_omega
     have hg : (vo.take nv)[i] = vo.getD i 0 := by
       rw [List.getElem_take, List.getD_eq_getElem]
     refine ⟨i, hi', hg.symm, ?_⟩
@@ -67,13 +67,13 @@ private lemma lcViol_math {S : HGState} {Q vo vm C : List ℕ} {nv s r p t : ℕ
     rw [hids e he, Finset.mem_image] at hx'
     obtain ⟨v, hv, rfl⟩ := hx'
     obtain ⟨i, hi, _, hvi⟩ := hnum v (hinV e he hv)
-    omega
+    wr_omega
   have hcard : ∀ e ∈ Q, (lcIds S vm e).toFinset.card ≤ r := fun e he => by
     rw [hids e he]; exact Finset.card_image_le.trans (hr e he)
   refine ⟨hnd', hmemQ, ?_, ?_, ?_⟩
   · intro e he
     exact hQ e (hmemQ e (List.mem_toFinset.mp he))
-  · rw [List.toFinset_card_of_nodup hnd', List.length_take]; omega
+  · rw [List.toFinset_card_of_nodup hnd', List.length_take]; wr_omega
   · intro e₁ he₁ e₂ he₂
     have h1 := List.mem_toFinset.mp he₁
     have h2 := List.mem_toFinset.mp he₂
@@ -91,7 +91,7 @@ private lemma lcViol_math {S : HGState} {Q vo vm C : List ℕ} {nv s r p t : ℕ
       obtain ⟨i, _, hiv, hvi⟩ := hnum v hv
       obtain ⟨i', _, hiv', hvi'⟩ := hnum v' hv'
       rw [hvi, hvi'] at hvv
-      rw [← hiv, ← hiv', show i = i' by omega]
+      rw [← hiv, ← hiv', show i = i' by wr_omega]
     ext v
     constructor
     · intro hv
@@ -185,10 +185,10 @@ theorem lcViol_meets {w : ℕ} {p : Program} {f bdP markP clearP copyP roundsP :
   have hlen_vo : vOut'.length = vOut.length := by assumption
   sep_step
   · sep_run
-    · unfold lcViolCost; omega
-    · exact Or.inl ⟨rfl, by omega⟩
+    · unfold lcViolCost; wr_omega
+    · exact Or.inl ⟨rfl, by wr_omega⟩
   · sep_step
-    have hvLen : vLen ≤ s := by omega
+    have hvLen : vLen ≤ s := by wr_omega
     have hvo_lt : ∀ v ∈ vOut'.take vLen, v < S.capV := fun v hv => by
       rw [← List.mem_toFinset, hvo_set] at hv
       obtain ⟨e, heQ, hve⟩ := HGraph.mem_edgeVerts.mp hv
@@ -210,22 +210,22 @@ theorem lcViol_meets {w : ℕ} {p : Program} {f bdP markP clearP copyP roundsP :
     have hpC : p < C.length := by
       have h1 := hI.size
       by_contra hc
-      have h2 : (s + 1) ^ r * C.length ≤ (s + 1) ^ r * p := Nat.mul_le_mul_left _ (by omega)
+      have h2 : (s + 1) ^ r * C.length ≤ (s + 1) ^ r * p := Nat.mul_le_mul_left _ (by wr_omega)
       have h3 : p * (s + 1) ^ r = (s + 1) ^ r * p := Nat.mul_comm _ _
-      omega
+      wr_omega
     have hM := lcViol_math hQ hnd hr hvo_set hvLen hmark_at hI hpC
     have htk : (C ++ rest').take (p + 1) = C.take (p + 1) :=
-      List.take_append_of_le_length (by omega)
+      List.take_append_of_le_length (by wr_omega)
     sep_step
-    sep_apply list_split cP (xs := C ++ rest') (h := p + 1) (by simp; omega)
+    sep_apply list_split cP (xs := C ++ rest') (h := p + 1) (by simp; wr_omega)
     rw [htk]
     sep_step from (C.take (p + 1), mb)
     sep_apply list_join cP (xs := C.take (p + 1)) (ys := (C ++ rest').drop (p + 1)) (h := p + 1)
-      (by simp; omega)
+      (by simp; wr_omega)
     sep_step from (L, S, vMark, vOut', vLen)
     sep_run
     · have hvc := hgOps_edgeVerts_card_le_sum_inc S.toHGraph Q
-      unfold lcViolCost; omega
+      unfold lcViolCost; wr_omega
     · exact Or.inr ⟨rfl, hM⟩
 
 end MinorDecomp

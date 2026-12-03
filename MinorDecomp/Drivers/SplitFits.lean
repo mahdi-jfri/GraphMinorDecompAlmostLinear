@@ -108,7 +108,7 @@ theorem almostLinear_splitFitsCost {σ Q : List ℕ → ℕ} {T_sf T_sb : List �
       (Computable.const 1000)
   have h1 := ((hTsf.add hTsb).add (AlmostLinear.of_computable_const hc)).add
     ((hTfl.comp_param hh).add (hTfrm.comp_param (Computable.pair hR hdet)))
-  exact AlmostLinear.of_le (fun t N => by dsimp only [splitHOf, splitROf]; omega) h1
+  exact AlmostLinear.of_le (fun t N => by dsimp only [splitHOf, splitROf]; wr_omega) h1
 
 /-! ## Capped parameter checker `splitCheckParams` -/
 
@@ -183,36 +183,36 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
     Meets w p f ((splitCheckParamsSpec w).withCost fun (s, q, _) _ =>
       1200 * (splitA q * splitA q) + 60 * splitR s q + 500) := by
   sep_enter ⟨s, q, N⟩ with hs hq hsFit hqFit hNFit houtFit
-  set g := splitG q
-  set a0 := splitA q
-  set aSq := a0 * a0
-  set bpl := planarForcingBound aSq
-  set hVal := splitH s q
-  set rVal := splitR s q
-  set β := splitBeta s q
+  wr_set g := splitG q
+  wr_set a0 := splitA q
+  wr_set aSq := a0 * a0
+  wr_set bpl := planarForcingBound aSq
+  wr_set hVal := splitH s q
+  wr_set rVal := splitR s q
+  wr_set β := splitBeta s q
   have hch := split_param_chain hs hq
   change 0 < aSq ∧ 15 * aSq < 2 ^ (15 * aSq) ∧ 2 ^ (15 * aSq) ≤ bpl ∧
     g < a0 ∧ a0 < aSq ∧ 15 * aSq < bpl ∧ bpl < hVal ∧ hVal < rVal ∧ rVal < β ∧ s < q ∧ q < g at hch
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   -- 1. `if N < q`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
-      change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N); omega
+      change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N); wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   -- 2. `if N / 2 < q`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : g = 2 * q := rfl; omega
+      have : g = 2 * q := rfl; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
-  have h2q_le : 2 * q ≤ N := by omega
-  have hg_eq : q + q = g := by unfold g splitG; omega
+  have h2q_le : 2 * q ≤ N := by wr_omega
+  have hg_eq : q + q = g := by unfold g splitG; wr_omega
   sep_step; rw [hg_eq]
   -- 3. `g4 := powP(1, g, 4, N)`
-  have hg_pos : 0 < g := by omega
-  have h1leN : 1 ≤ N := by omega
+  have hg_pos : 0 < g := by wr_omega
+  have h1leN : 1 ≤ N := by wr_omega
   sep_step from (1, g, 4, N) with hg4_eq
   rw [Nat.one_mul] at hg4_eq
   sep_step -- `if g4 == 0`
@@ -220,9 +220,9 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
       have hg4pos : 0 < g ^ 4 := Nat.pow_pos hg_pos
       have : ¬ g ^ 4 ≤ N := by
-        intro hle; rw [ite_eq_left hle] at hg4_eq; omega
-      have : g ^ 4 ≤ a0 := by unfold a0 splitA; nlinarith
-      omega
+        intro hle; rw [ite_eq_left hle] at hg4_eq; wr_omega
+      have : g ^ 4 ≤ a0 := by unfold a0 splitA; wr_nlinarith
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have hg4_le : g ^ 4 ≤ N := by
@@ -230,18 +230,18 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   have hg4_val : g4 = g ^ 4 := by rw [ite_eq_left hg4_le] at hg4_eq; exact hg4_eq
   subst hg4_val
   have h6144_lt : 6144 < 2 ^ w := by
-    have h70 : 70 ≤ g := by unfold g splitG; omega
+    have h70 : 70 ≤ g := by unfold g splitG; wr_omega
     have hpow70 : 70 ^ 4 ≤ g ^ 4 := Nat.pow_le_pow_left h70 4
-    omega
+    wr_omega
   -- 4. `if N / 6144 < g ^ 4`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : a0 = 6144 * g ^ 4 := rfl; omega
+      have : a0 = 6144 * g ^ 4 := rfl; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have ha0_le : a0 ≤ N := by
-    have : a0 = 6144 * g ^ 4 := rfl; omega
+    have : a0 = 6144 * g ^ 4 := rfl; wr_omega
   have ha0_eq : 6144 * g ^ 4 = a0 := rfl
   sep_step with ha0_s; rw [ha0_eq] at ha0_s; subst ha0_s
   -- 5. `aSq := powP(a0, a0, 1, N)`
@@ -250,8 +250,8 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   sep_step -- `if aSq == 0`
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : ¬ aSq ≤ N := by intro hle; rw [ite_eq_left hle] at haSq_eq; omega
-      omega
+      have : ¬ aSq ≤ N := by intro hle; rw [ite_eq_left hle] at haSq_eq; wr_omega
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have haSq_le : aSq ≤ N := by
@@ -261,7 +261,7 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   -- 6. `if N / 15 < aSq`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
-      change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N); omega
+      change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N); wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   -- 7. `bpl := capForcingP(aSq, N)`
@@ -269,8 +269,8 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   sep_step -- `if bpl == 0`
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : ¬ bpl ≤ N := by intro hle; rw [ite_eq_left hle] at hbpl_eq; omega
-      omega
+      have : ¬ bpl ≤ N := by intro hle; rw [ite_eq_left hle] at hbpl_eq; wr_omega
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have hbpl_le : bpl ≤ N := by
@@ -281,8 +281,8 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : 30 * bpl + 3 ≤ hVal := by unfold hVal splitH; dsimp only [bpl, aSq, a0]; omega
-      omega
+      have : 30 * bpl + 3 ≤ hVal := by unfold hVal splitH; dsimp only [bpl, aSq, a0]; wr_omega
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   sep_step
@@ -290,34 +290,34 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : 30 * bpl + 3 ≤ hVal := by unfold hVal splitH; dsimp only [bpl, aSq, a0]; omega
-      omega
+      have : 30 * bpl + 3 ≤ hVal := by unfold hVal splitH; dsimp only [bpl, aSq, a0]; wr_omega
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   sep_step with hr2_b; subst hr2_b
-  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; omega
+  have hr1_eq : s + s + s + 4 = splitRho s + 1 := by unfold splitRho; wr_omega
   sep_step with hr1_s; rw [hr1_eq] at hr1_s; subst hr1_s
   -- Compute `hVal`
-  have hr1_lt_r2 : splitRho s + 1 < 30 * bpl + 3 := by unfold splitRho; omega
+  have hr1_lt_r2 : splitRho s + 1 < 30 * bpl + 3 := by unfold splitRho; wr_omega
   sep_step
   sep_step with hh_s
   have hh_eq : 30 * bpl + 3 = hVal := by
-    unfold hVal splitH; dsimp only [bpl, aSq, a0] at hr1_lt_r2 ⊢; omega
+    unfold hVal splitH; dsimp only [bpl, aSq, a0] at hr1_lt_r2 ⊢; wr_omega
   rw [hh_eq] at hh_s; subst hh_s
   -- 10. `if N / 3 < hVal`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : rVal = 3 * hVal := rfl; omega
+      have : rVal = 3 * hVal := rfl; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
-  have hrVal_eq : hVal + hVal + hVal = rVal := by unfold rVal splitR; omega
+  have hrVal_eq : hVal + hVal + hVal = rVal := by unfold rVal splitR; wr_omega
   sep_step with hrV_s; rw [hrVal_eq] at hrV_s; subst hrV_s
   -- 11. `if N / 7 < rVal`
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : 7 * rVal ≤ β := le_max_left _ _; omega
+      have : 7 * rVal ≤ β := le_max_left _ _; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   -- 12. `if N < 4 * s + 3` (impossible since `7 * rVal ≤ N` and `s < rVal`, auto-closed by `sep_step`)
@@ -326,7 +326,7 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   -- 13. `if (N - (4 * s + 3)) / 6 < rVal` (impossible since `7 * rVal ≤ N` and `4 * s + 3 < rVal`, auto-closed)
   sep_step
   sep_step -- nop
-  set aMax := 4 * s + 3 + 6 * rVal
+  wr_set aMax := 4 * s + 3 + 6 * rVal
   sep_step with ham_s; subst ham_s
   -- 14. `if N < aMax + 3 * s` (impossible since `7 * rVal ≤ N` and `aMax + 3 * s < 7 * rVal`, auto-closed)
   sep_step
@@ -337,33 +337,33 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
       have hlt_prod : N - aMax < (aMax + 3 * s) * (s + s + 1) := by
-        have := (Nat.div_lt_iff_lt_mul (by omega : 0 < s + s + 1)).mp hcond_15
-        dsimp only [aMax] at *; nlinarith
+        have := (Nat.div_lt_iff_lt_mul (by wr_omega : 0 < s + s + 1)).mp hcond_15
+        dsimp only [aMax] at *; wr_nlinarith
       have hβ_ge : aMax + (aMax + 3 * s) * (2 * s + 1) ≤ β := le_max_right _ _
-      rw [show s + s + 1 = 2 * s + 1 by omega] at hlt_prod
-      omega
+      rw [show s + s + 1 = 2 * s + 1 by wr_omega] at hlt_prod
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have hβ_le_N : splitBeta s q ≤ N := by
     have hge_prod : (aMax + 3 * s) * (s + s + 1) ≤ N - aMax := by
-      have := (Nat.le_div_iff_mul_le (by omega : 0 < s + s + 1)).mp hcond_15
-      dsimp only [aMax] at *; nlinarith
-    rw [show s + s + 1 = 2 * s + 1 by omega] at hge_prod
+      have := (Nat.le_div_iff_mul_le (by wr_omega : 0 < s + s + 1)).mp hcond_15
+      dsimp only [aMax] at *; wr_nlinarith
+    rw [show s + s + 1 = 2 * s + 1 by wr_omega] at hge_prod
     unfold splitBeta
     dsimp only [aMax, rVal] at hge_prod ⊢
-    omega
+    wr_omega
   -- 16. `g2 := g * g`; `if N < g2 + 1`
   have hg2_le : g * g ≤ N := by
     have : g * g ≤ g ^ 4 := by
       have h4 : g ^ 4 = (g * g) * (g * g) := by ring
-      nlinarith
-    omega
+      wr_nlinarith
+    wr_omega
   sep_step
   sep_step
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have : g * g + 1 ≤ (g * g + 1) ^ rVal := Nat.le_self_pow (by omega) _
-      omega
+      have : g * g + 1 ≤ (g * g + 1) ^ rVal := Nat.le_self_pow (by wr_omega) _
+      wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   -- 17. `pw := powP(1, g * g + 1, rVal, N)`
@@ -372,12 +372,12 @@ theorem splitCheckParams_meets {w : ℕ} {p : Program} {f powP capForcingP : ℕ
   sep_step -- `if pw == 0`
   · have hnot : ¬ (splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N) := by
       change ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N)
-      have hpos : 0 < (g * g + 1) ^ rVal := Nat.pow_pos (by omega)
-      intro hok; rw [ite_eq_left hok.2] at hpw_eq; omega
+      have hpos : 0 < (g * g + 1) ^ rVal := Nat.pow_pos (by wr_omega)
+      intro hok; rw [ite_eq_left hok.2] at hpw_eq; wr_omega
     simp only [Spec.withCost, splitCheckParamsSpec, hnot, ↓reduceIte]; sep_run
   sep_step -- nop
   have hpow_le : (splitG q * splitG q + 1) ^ splitR s q ≤ N := by
-    by_contra hlt; rw [ite_eq_right hlt] at hpw_eq; omega
+    by_contra hlt; rw [ite_eq_right hlt] at hpw_eq; wr_omega
   have hok : splitBeta s q ≤ N ∧ (splitG q * splitG q + 1) ^ splitR s q ≤ N := ⟨hβ_le_N, hpow_le⟩
   simp only [Spec.withCost, splitCheckParamsSpec, hok.1, hok.2, and_self, ↓reduceIte]
   sep_apply (show Assn.block outH 3 = ⨆ l : List ℕ, ⌜l.length = 3⌝ * Assn.list outH l from rfl)
@@ -422,37 +422,37 @@ private lemma fitsSpace_le_div8 {d₁ d₂ aLen N : ℕ} (hd : d₁ + 3 ≤ d₂
     8 * fitsSpace d₁ aLen N ≤ fitsSpace d₂ aLen N := by
   unfold fitsSpace
   have h8 : 8 ≤ (aLen + N + 2) ^ 3 :=
-    (by decide : 8 ≤ 2 ^ 3).trans (Nat.pow_le_pow_left (by omega) 3)
+    (by decide : 8 ≤ 2 ^ 3).trans (Nat.pow_le_pow_left (by wr_omega) 3)
   calc 8 * (aLen + N + 2) ^ (d₁ + 1)
       ≤ (aLen + N + 2) ^ 3 * (aLen + N + 2) ^ (d₁ + 1) := Nat.mul_le_mul_right _ h8
-    _ = (aLen + N + 2) ^ (d₁ + 4) := by rw [← Nat.pow_add]; congr 1; omega
-    _ ≤ (aLen + N + 2) ^ (d₂ + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    _ = (aLen + N + 2) ^ (d₁ + 4) := by rw [← Nat.pow_add]; congr 1; wr_omega
+    _ ≤ (aLen + N + 2) ^ (d₂ + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
 
 private lemma fitsSpace_pow_le {d_s dF aLen N : ℕ} (hd : d_s + 3 ≤ dF) :
     8 * (N + 2) ^ d_s ≤ fitsSpace dF aLen N := by
   have h1 : (N + 2) ^ d_s ≤ fitsSpace d_s aLen N := by
     unfold fitsSpace
-    calc (N + 2) ^ d_s ≤ (aLen + N + 2) ^ d_s := Nat.pow_le_pow_left (by omega) d_s
-      _ ≤ (aLen + N + 2) ^ (d_s + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+    calc (N + 2) ^ d_s ≤ (aLen + N + 2) ^ d_s := Nat.pow_le_pow_left (by wr_omega) d_s
+      _ ≤ (aLen + N + 2) ^ (d_s + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   exact (Nat.mul_le_mul_left 8 h1).trans (fitsSpace_le_div8 hd)
 
 private lemma fitsSpace_mul_param_le {d k aLen N : ℕ} (hk : k ≤ 2 * N) :
     fitsSpace d k N ≤ fitsSpace (2 * d + 4) aLen N := by
   unfold fitsSpace
   by_cases h0 : aLen + N = 0
-  · have hN0 : N = 0 := by omega
-    have hk0 : k = 0 := by omega
-    have ha0 : aLen = 0 := by omega
-    rw [hN0, hk0, ha0]; exact Nat.pow_le_pow_right (by omega) (by omega)
-  · have h3 : 3 ≤ aLen + N + 2 := by omega
+  · have hN0 : N = 0 := by wr_omega
+    have hk0 : k = 0 := by wr_omega
+    have ha0 : aLen = 0 := by wr_omega
+    rw [hN0, hk0, ha0]; exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+  · have h3 : 3 ≤ aLen + N + 2 := by wr_omega
     have hsq : k + N + 2 ≤ (aLen + N + 2) ^ 2 := by
       have : 3 * (aLen + N + 2) ≤ (aLen + N + 2) * (aLen + N + 2) :=
         Nat.mul_le_mul_right _ h3
-      rw [sq]; omega
+      rw [sq]; wr_omega
     calc (k + N + 2) ^ (d + 1)
         ≤ ((aLen + N + 2) ^ 2) ^ (d + 1) := Nat.pow_le_pow_left hsq (d + 1)
       _ = (aLen + N + 2) ^ (2 * d + 2) := by rw [← Nat.pow_mul, Nat.mul_add]
-      _ ≤ (aLen + N + 2) ^ (2 * d + 4 + 1) := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ (aLen + N + 2) ^ (2 * d + 4 + 1) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
 
 private lemma pt_le_block_sf (a v : ℕ) : (a ↦ v) ≤ Assn.block a 1 := by
   simpa [Assn.list_singleton] using Assn.list_le_block (a := a) (l := [v]) rfl
@@ -483,51 +483,51 @@ theorem splitFits_meets {w : ℕ} {p : Program}
       (splitFitsDegree d_s dFits_s dFits_l dFits_rm)
       (splitFitsCost σ Q T_sf T_sb T_fl T_frm)) := by
   sep_enter ⟨H, N, r⟩ with hH haFit hspFit
-  set dF := splitFitsDegree d_s dFits_s dFits_l dFits_rm
-  set big := fitsSpace dF H.encode.length N
-  set θ := splitThreshold σ Q θ_s θ_lean θ_rm
-  set s := σ H.encode
-  set q := Q H.encode
-  set g := splitG q
-  set hVal := splitH s q
-  set rVal := splitR s q
-  set β := splitBeta s q
+  wr_set dF := splitFitsDegree d_s dFits_s dFits_l dFits_rm
+  wr_set big := fitsSpace dF H.encode.length N
+  wr_set θ := splitThreshold σ Q θ_s θ_lean θ_rm
+  wr_set s := σ H.encode
+  wr_set q := Q H.encode
+  wr_set g := splitG q
+  wr_set hVal := splitH s q
+  wr_set rVal := splitR s q
+  wr_set β := splitBeta s q
   have hbig_ge : 8 * (H.encode.length + N + 2) ≤ big := by
     have h1 : 8 * fitsSpace 0 H.encode.length N ≤ big :=
-      fitsSpace_le_div8 (by unfold dF splitFitsDegree; omega)
+      fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
     unfold fitsSpace at h1; simpa using h1
-  have hN4 : N + 4 < 2 ^ w := by omega
+  have hN4 : N + 4 < 2 ^ w := by wr_omega
   -- Space slices: each of the 4 sub-calls plus 3 cells uses at most `big / 8`, so total ≤ `big`!
-  set sp1 := fitsSpace dFits_s H.encode.length N
-  have hsp1_le : 8 * sp1 ≤ big := fitsSpace_le_div8 (by unfold dF splitFitsDegree; omega)
+  wr_set sp1 := fitsSpace dFits_s H.encode.length N
+  have hsp1_le : 8 * sp1 ≤ big := fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
   -- Step 1: `v1 := surfFitsP(a, aLen, N, h)`
-  rw [show big + r = sp1 + (r + (big - sp1)) by omega]
+  rw [show big + r = sp1 + (r + (big - sp1)) by wr_omega]
   sep_step from (H, N, r + (big - sp1)) with hv1_lo hv1_hi
   sep_step -- `if mem[h] == 0`
   · have hneg_s : ¬ θ_s H.encode ≤ N := by
-      intro hle; rw [ite_eq_left hle] at hcond; omega
+      intro hle; rw [ite_eq_left hle] at hcond; wr_omega
     have hneg : ¬ θ H.encode ≤ N := fun h => hneg_s ((le_max_left _ _).trans h)
     dsimp only [splitFitsSpec]
     rw [ite_eq_right hneg_s, ite_eq_right hneg]
     sep_apply Assn.free_add' v1 r (big - sp1)
     sep_run
-    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; omega
+    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
   sep_step -- nop
   have hθs_le : θ_s H.encode ≤ N := by
     by_contra hlt; rw [ite_eq_right hlt] at hcond; exact hcond rfl
   obtain ⟨hs_poly, hq_poly, hTsb_poly⟩ := hSurfPoly H.encode N hθs_le
-  have hsp2_le : 8 * (N + 2) ^ d_s ≤ big := fitsSpace_pow_le (by unfold dF splitFitsDegree; omega)
-  have hTsb_le : 8 * T_sb H.encode N ≤ big := by omega
+  have hsp2_le : 8 * (N + 2) ^ d_s ≤ big := fitsSpace_pow_le (by unfold dF splitFitsDegree; wr_omega)
+  have hTsb_le : 8 * T_sb H.encode N ≤ big := by wr_omega
   -- Step 2: `v2 := surfBoundP(a, aLen, N, v1)`
-  set rem1 := big - sp1 - T_sb H.encode N
-  have hrem1_eq : r + (big - sp1) = T_sb H.encode N + (r + rem1) := by dsimp [rem1]; omega
+  wr_set rem1 := big - sp1 - T_sb H.encode N
+  have hrem1_eq : r + (big - sp1) = T_sb H.encode N + (r + rem1) := by dsimp [rem1]; wr_omega
   rw [hrem1_eq]
   sep_step from (H, N, r + rem1) with hv2_lo hv2_hi
   sep_step with hs_eq; subst hs_eq
   sep_step with hq_eq; subst hq_eq
   -- Step 3: `ok := checkParamsP(s, q, N, v2)`
-  set rem2 := rem1 - 3
-  have hrem2_eq : r + rem1 = 3 + (r + rem2) := by dsimp [rem2, rem1]; omega
+  wr_set rem2 := rem1 - 3
+  have hrem2_eq : r + rem1 = 3 + (r + rem2) := by dsimp [rem2, rem1]; wr_omega
   rw [hrem2_eq]
   sep_apply Assn.free_add' v2 3 (r + rem2)
   sep_apply Assn.free_le_block (a := v2) (n := 3)
@@ -537,7 +537,7 @@ theorem splitFits_meets {w : ℕ} {p : Program}
   subst hok_eq
   sep_step -- `if ok == 0`
   · have hneg_p : ¬ (β ≤ N ∧ (g * g + 1) ^ rVal ≤ N) := by
-      intro hok; rw [ite_eq_left hok] at hcond_1; omega
+      intro hok; rw [ite_eq_left hok] at hcond_1; wr_omega
     have hneg : ¬ θ H.encode ≤ N := by
       intro hle; apply hneg_p
       have h1 : max β ((g * g + 1) ^ rVal) ≤ N :=
@@ -548,14 +548,14 @@ theorem splitFits_meets {w : ℕ} {p : Program}
     sep_step -- mem[h] := 0
     sep_apply pt_le_block_sf v1 s
     sep_apply pt_le_block_sf (v1 + 1) q
-    sep_apply block_add_eq_sf (a := h + 1) (b := v1) (k := v1 - (h + 1)) (m := 1) (by omega)
-    sep_apply block_add_eq_sf (a := h + 1) (b := v1 + 1) (k := v1 - (h + 1) + 1) (m := 1) (by omega)
-    sep_apply block_add_eq_sf (a := h + 1) (b := v1 + 2) (k := v1 - (h + 1) + 1 + 1) (m := v2 - (v1 + 2)) (by omega)
-    sep_apply block_add_eq_sf (a := h + 1) (b := v2) (k := v1 - (h + 1) + 1 + 1 + (v2 - (v1 + 2))) (m := 3) (by omega)
-    rw [show v1 - (h + 1) + 1 + 1 + (v2 - (v1 + 2)) + 3 = v2 + 3 - (h + 1) by omega]
+    sep_apply block_add_eq_sf (a := h + 1) (b := v1) (k := v1 - (h + 1)) (m := 1) (by wr_omega)
+    sep_apply block_add_eq_sf (a := h + 1) (b := v1 + 1) (k := v1 - (h + 1) + 1) (m := 1) (by wr_omega)
+    sep_apply block_add_eq_sf (a := h + 1) (b := v1 + 2) (k := v1 - (h + 1) + 1 + 1) (m := v2 - (v1 + 2)) (by wr_omega)
+    sep_apply block_add_eq_sf (a := h + 1) (b := v2) (k := v1 - (h + 1) + 1 + 1 + (v2 - (v1 + 2))) (m := 3) (by wr_omega)
+    rw [show v1 - (h + 1) + 1 + 1 + (v2 - (v1 + 2)) + 3 = v2 + 3 - (h + 1) by wr_omega]
     sep_apply Assn.free_add' (v2 + 3) r rem2
     sep_run
-    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; omega
+    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
   sep_step -- nop
   have hok_p : β ≤ N ∧ (g * g + 1) ^ rVal ≤ N := by
     by_contra hnot; rw [ite_eq_right hnot] at hcond_1; exact hcond_1 rfl
@@ -566,38 +566,38 @@ theorem splitFits_meets {w : ℕ} {p : Program}
     have h1 : splitH (σ H.encode) (Q H.encode) < splitR (σ H.encode) (Q H.encode) := hch.2.2.2.2.2.2.2.1
     have h2 : splitR (σ H.encode) (Q H.encode) < splitBeta (σ H.encode) (Q H.encode) := hch.2.2.2.2.2.2.2.2.1
     have h3 : splitBeta (σ H.encode) (Q H.encode) ≤ N := hok_p'.1
-    change splitH (σ H.encode) (Q H.encode) ≤ N; omega
+    change splitH (σ H.encode) (Q H.encode) ≤ N; wr_omega
   have hr_le_N : rVal ≤ N := by
     have h2 : splitR (σ H.encode) (Q H.encode) < splitBeta (σ H.encode) (Q H.encode) := hch.2.2.2.2.2.2.2.2.1
     have h3 : splitBeta (σ H.encode) (Q H.encode) ≤ N := hok_p'.1
-    change splitR (σ H.encode) (Q H.encode) ≤ N; omega
+    change splitR (σ H.encode) (Q H.encode) ≤ N; wr_omega
   have hdet_le_N : g * g - g ≤ N := by
     have hpow := hok_p'.2
     have hrpos : 1 ≤ splitR (σ H.encode) (Q H.encode) := by
-      have := hch.2.2.2.2.2.2.2.1; omega
+      have := hch.2.2.2.2.2.2.2.1; wr_omega
     have hle : splitG (Q H.encode) * splitG (Q H.encode) + 1 ≤
         (splitG (Q H.encode) * splitG (Q H.encode) + 1) ^ splitR (σ H.encode) (Q H.encode) :=
-      Nat.le_self_pow (by omega) _
+      Nat.le_self_pow (by wr_omega) _
     change splitG (Q H.encode) * splitG (Q H.encode) - splitG (Q H.encode) ≤ N
-    dsimp only [s, q] at hpow; omega
+    dsimp only [s, q] at hpow; wr_omega
   sep_step
   sep_step
   sep_step
   -- Step 4: `v3 := leanFitsP(hVal, N, v2 + 3)`
-  set sp3 := fitsSpace dFits_l hVal N
+  wr_set sp3 := fitsSpace dFits_l hVal N
   have hsp3_le : 8 * sp3 ≤ big := by
     have h1 : sp3 ≤ fitsSpace (2 * dFits_l + 4) H.encode.length N :=
-      fitsSpace_mul_param_le (by omega)
+      fitsSpace_mul_param_le (by wr_omega)
     have h2 : 8 * fitsSpace (2 * dFits_l + 4) H.encode.length N ≤ big :=
-      fitsSpace_le_div8 (by unfold dF splitFitsDegree; omega)
+      fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
     exact (Nat.mul_le_mul_left 8 h1).trans h2
-  set rem3 := rem2 - sp3
-  have hrem3_eq : r + rem2 = sp3 + (r + rem3) := by dsimp [rem3, rem2, rem1]; omega
+  wr_set rem3 := rem2 - sp3
+  have hrem3_eq : r + rem2 = sp3 + (r + rem3) := by dsimp [rem3, rem2, rem1]; wr_omega
   rw [hrem3_eq]
   sep_step from (hVal, N, r + rem3) with hv3_lo hv3_hi
   sep_step -- `if mem[v2 + 3] == 0`
   · have hneg_l : ¬ θ_lean hVal ≤ N := by
-      intro hle; rw [ite_eq_left hle] at hcond_2; omega
+      intro hle; rw [ite_eq_left hle] at hcond_2; wr_omega
     have hneg : ¬ θ H.encode ≤ N := by
       intro hle; apply hneg_l
       exact (le_max_left _ _).trans ((le_max_right _ _).trans ((le_max_right _ _).trans hle))
@@ -615,25 +615,25 @@ theorem splitFits_meets {w : ℕ} {p : Program}
         Assn.block (v1 + 2) (v2 - (v1 + 2)) * Assn.block v2 1 * Assn.block (v2 + 1) 1 *
         Assn.block (v2 + 2) 1 * Assn.block (v2 + 3) 1 * Assn.block (v2 + 3 + 1) (v3 - (v2 + 3 + 1)) =
         Assn.block (h + 1) (v3 - (h + 1)) := by
-      repeat' rw [block_add_eq_sf (by omega)]
-      congr 1; omega
+      repeat' rw [block_add_eq_sf (by wr_omega)]
+      congr 1; wr_omega
     sep_apply hmerge3
     sep_apply Assn.free_add' v3 r rem3
     sep_run
-    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; omega
+    unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
   sep_step -- nop
   have hθl_le : θ_lean hVal ≤ N := by
     by_contra hlt; rw [ite_eq_right hlt] at hcond_2; exact hcond_2 rfl
   -- Step 5: `v4 := rmFitsP(rVal, det, N, v3)`
-  set sp4 := fitsSpace2 dFits_rm rVal (g * g - g) N
+  wr_set sp4 := fitsSpace2 dFits_rm rVal (g * g - g) N
   have hsp4_le : 8 * sp4 ≤ big := by
     have h1 : sp4 ≤ fitsSpace (2 * dFits_rm + 4) H.encode.length N :=
-      fitsSpace_mul_param_le (by omega)
+      fitsSpace_mul_param_le (by wr_omega)
     have h2 : 8 * fitsSpace (2 * dFits_rm + 4) H.encode.length N ≤ big :=
-      fitsSpace_le_div8 (by unfold dF splitFitsDegree; omega)
+      fitsSpace_le_div8 (by unfold dF splitFitsDegree; wr_omega)
     exact (Nat.mul_le_mul_left 8 h1).trans h2
-  set rem4 := rem3 - sp4
-  have hrem4_eq : r + rem3 = sp4 + (r + rem4) := by dsimp [rem4, rem3, rem2, rem1]; omega
+  wr_set rem4 := rem3 - sp4
+  have hrem4_eq : r + rem3 = sp4 + (r + rem4) := by dsimp [rem4, rem3, rem2, rem1]; wr_omega
   rw [hrem4_eq]
   sep_step from (rVal, g * g - g, N, r + rem4) with hv4_lo hv4_hi
   sep_step -- mem[h] := mem[v3]
@@ -657,11 +657,11 @@ theorem splitFits_meets {w : ℕ} {p : Program}
       Assn.block (v2 + 2) 1 * Assn.block (v2 + 3) 1 * Assn.block (v2 + 3 + 1) (v3 - (v2 + 3 + 1)) *
       Assn.block v3 1 * Assn.block (v3 + 1) (v4 - (v3 + 1)) =
       Assn.block (h + 1) (v4 - (h + 1)) := by
-    repeat' rw [block_add_eq_sf (by omega)]
-    congr 1; omega
+    repeat' rw [block_add_eq_sf (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hmerge4
   sep_apply Assn.free_add' v4 r rem4
   sep_run
-  unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; omega
+  unfold splitFitsCost; dsimp only [s, q, hVal, rVal, β, g]; wr_omega
 
 end MinorDecomp

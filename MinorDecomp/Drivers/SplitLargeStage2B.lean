@@ -114,7 +114,7 @@ lemma s2b_post_math {H J : Graph} (hJ : J.IsValid)
       rw [hD_eq]; exact Finset.card_union_le _ _
     have h3 : X.toFinset.card ≤ X.length := List.toFinset_card_le X
     have h4 : A.toFinset.card ≤ σ := hSurf.2.2.1
-    omega
+    wr_omega
   have hlin : E'.encode.length ≤
       splitLinFactor σ Q * ((K.toFinset ∪ X.toFinset).card + F_graph.edges.length + 1) := by
     rw [hP_eq] at hE'_lin
@@ -184,15 +184,15 @@ theorem splitLargeStage2BEmit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     Meets w p f ((splitLargeStage2BEmitSpec w).withCost fun s _ =>
       17 * s.K.length + 34 * s.F_graph.m + 17 * s.E'.encode.length + 180) := by
   sep_enter s with houtLe hkFit hfFit heFit houtFit hresFit hw4
-  have hw1 : 1 < 2 ^ w := by omega
-  set outWords := splitWords s.K s.F_graph.edges (some s.E')
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set outWords := splitWords s.K s.F_graph.edges (some s.E')
   have hencP_len : (encPairs s.F_graph.edges).length = 1 + 2 * s.F_graph.m := by
     rw [encPairs_length]; rfl
   have houtLen_eq : outWords.length = 1 + s.K.length + (1 + 2 * s.F_graph.m) + 1 + s.E'.encode.length := by
-    simp [outWords, splitWords, encList, encPairs_length, Graph.m]; omega
+    simp [outWords, splitWords, encList, encPairs_length, Graph.m]; wr_omega
   sep_apply (show Assn.free outPtr (s.outCap + s.r) =
       Assn.free outPtr (1 + (s.K.length + ((1 + 2 * s.F_graph.m) + (1 + (s.E'.encode.length +
-        (s.r + (s.outCap - outWords.length))))))) by congr 1; omega)
+        (s.r + (s.outCap - outWords.length))))))) by congr 1; wr_omega)
   sep_apply s2_free_split outPtr 1 _
   sep_apply s2_free_le_block outPtr 1
   sep_apply s2_block_one outPtr
@@ -210,7 +210,7 @@ theorem splitLargeStage2BEmit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_apply hF_enc_split.symm
   sep_step -- ePairLen := 1 + mF + mF
   subst hePairLen
-  have hePL_eq : 1 + s.F_graph.m + s.F_graph.m = (encPairs s.F_graph.edges).length := by omega
+  have hePL_eq : 1 + s.F_graph.m + s.F_graph.m = (encPairs s.F_graph.edges).length := by wr_omega
   sep_apply s2_free_split (outPtr + 1 + s.K.length) (1 + 2 * s.F_graph.m) _
   sep_apply (show Assn.free (outPtr + 1 + s.K.length) (1 + 2 * s.F_graph.m) =
       Assn.list (outPtr + 1 + s.K.length) (List.replicate (encPairs s.F_graph.edges).length 0) by
@@ -243,9 +243,9 @@ theorem splitLargeStage2BEmit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.list outPtr outWords := by
     simp only [outWords, splitWords, encList, Assn.list_append, Assn.list_cons,
       List.length_append, List.length_cons, hencP_len, mul_assoc]
-    have ha1 : outPtr + (s.K.length + 1) = outPtr + 1 + s.K.length := by omega
+    have ha1 : outPtr + (s.K.length + 1) = outPtr + 1 + s.K.length := by wr_omega
     have ha2 : outPtr + (s.K.length + 1 + (1 + 2 * s.F_graph.m)) =
-        outPtr + 1 + s.K.length + (1 + 2 * s.F_graph.m) := by omega
+        outPtr + 1 + s.K.length + (1 + 2 * s.F_graph.m) := by wr_omega
     rw [ha1, ha2]
   sep_apply hout_join
   sep_apply s2_free_split (outPtr + 1 + s.K.length + (1 + 2 * s.F_graph.m) + 1 + s.E'.encode.length)
@@ -253,8 +253,8 @@ theorem splitLargeStage2BEmit_meets {w : ℕ} {p : Program} {f copyP : ℕ}
   sep_apply sh_free_le_gc (outPtr + 1 + s.K.length + (1 + 2 * s.F_graph.m) + 1 + s.E'.encode.length + s.r)
     (s.outCap - outWords.length)
   have houtEnd_eq : outPtr + 1 + s.K.length + (1 + 2 * s.F_graph.m) + 1 + s.E'.encode.length =
-      outPtr + outWords.length := by omega
-  have houtLen_sub : outPtr + outWords.length - outPtr = outWords.length := by omega
+      outPtr + outWords.length := by wr_omega
+  have houtLen_sub : outPtr + outWords.length - outPtr = outWords.length := by wr_omega
   rw [houtEnd_eq, houtLen_sub]
   sep_run
 
@@ -409,12 +409,12 @@ private lemma s2b_split_free (h fOutCap eOutCap sp51 outCap r : ℕ) :
       Assn.tank (h + fOutCap + eOutCap) (sp51 + 0) * $ (-(sp51 : ℤ)) *
       Assn.free (h + fOutCap + eOutCap + sp51) (outCap + r) := by
   have h1 : (fOutCap + eOutCap + sp51 + outCap) + r =
-      fOutCap + (eOutCap + (sp51 + (outCap + r))) := by omega
+      fOutCap + (eOutCap + (sp51 + (outCap + r))) := by wr_omega
   rw [h1,
     s2_free_split h fOutCap _,
     s2_free_split (h + fOutCap) eOutCap _,
     s2_free_split (h + fOutCap + eOutCap) sp51 _,
-    show sp51 + 0 = sp51 by omega]
+    show sp51 + 0 = sp51 by wr_omega]
   have hle := Assn.mul_le_mul_of_le (s2_free_le_block h fOutCap)
     (Assn.mul_le_mul_of_le (s2_free_le_block (h + fOutCap) eOutCap)
       (Assn.mul_le_mul_of_le (sh_free_to_tank (h + fOutCap + eOutCap) sp51)
@@ -433,11 +433,11 @@ private lemma s2b_merge_scr {h fOutCap eOutCap sp51 : ℕ} {F_graph : Graph} {E'
     (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl) (Assn.list_le_block rfl))
     le_rfl) le_rfl) (le_of_eq ?_)
   rw [sh_block_add_eq rfl,
-    show F_graph.encode.length + (fOutCap - F_graph.encode.length) = fOutCap by omega,
-    sh_block_add_eq rfl, sh_block_add_eq (by omega),
-    show fOutCap + E'.encode.length + (eOutCap - E'.encode.length) = fOutCap + eOutCap by omega,
-    sh_block_add_eq (by omega)]
-  congr 1; omega
+    show F_graph.encode.length + (fOutCap - F_graph.encode.length) = fOutCap by wr_omega,
+    sh_block_add_eq rfl, sh_block_add_eq (by wr_omega),
+    show fOutCap + E'.encode.length + (eOutCap - E'.encode.length) = fOutCap + eOutCap by wr_omega,
+    sh_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma s2b_sw_split (srPtr : ℕ) (A : List ℕ) (R : SurfaceRendition) :
     Assn.list srPtr (surfaceWords A R) =
@@ -445,7 +445,7 @@ private lemma s2b_sw_split (srPtr : ℕ) (A : List ℕ) (R : SurfaceRendition) :
       Assn.list (srPtr + 1 + A.length) R.encode := by
   unfold surfaceWords encList
   rw [Assn.list_append, Assn.list_cons, List.length_cons,
-    show srPtr + (A.length + 1) = srPtr + 1 + A.length by omega, mul_assoc]
+    show srPtr + (A.length + 1) = srPtr + 1 + A.length by wr_omega, mul_assoc]
 
 private lemma s2b_arith_bounds {w h n m degB xLen e0Len kLen r : ℕ}
     (he0_pos : 1 ≤ e0Len)
@@ -464,7 +464,7 @@ private lemma s2b_arith_bounds {w h n m degB xLen e0Len kLen r : ℕ}
   have hsp51 : 20 * n + 6 * m + 17 * mCap + 61 * e0Len + 28 = sp51 :=
     (lemma71Space_simplified n m degB xLen e0Len).symm
   have htot : fOutCap + eOutCap + sp51 + outCap = splitLargeStage2BSpace n m degB xLen e0Len kLen := rfl
-  refine ⟨rfl, hsp51, htot, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨rfl, hsp51, htot, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 /-- Specification of `splitLargeStage2BCall`. -/
 def splitLargeStage2BCallSpec (w : ℕ) : Spec SplitLargeStage2BInput where
@@ -577,19 +577,19 @@ theorem splitLargeStage2BCall_meets {w : ℕ} {p : Program}
       (And.intro hown (And.intro hcent (And.intro hWQ (And.intro hrows_disj
         (And.intro hrow_conn (And.intro hCol_ex (And.intro hKnd (And.intro hKeq hYspec))))))))))))
   clear hwtL hσ10 hQge hR0 hXlen hown hcent hWQ hrows_disj hrow_conn hCol_ex hKnd hKeq hYspec
-  set n := s.J.n
-  set m := s.J.m
-  set e0Len := s.E₀.encode.length
-  set degB := 3 * s.σ + 3 + s.D.length
-  set mCap := torsoCandCap m degB s.X.length
-  set sp51 := lemma71Space n m degB s.X.length e0Len
-  set fOutCap := 2 + 2 * mCap
-  set eOutCap := n + e0Len
-  set outCap := (1 + s.K.length) + (1 + 2 * mCap) + (1 + n + e0Len)
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set e0Len := s.E₀.encode.length
+  wr_set degB := 3 * s.σ + 3 + s.D.length
+  wr_set mCap := torsoCandCap m degB s.X.length
+  wr_set sp51 := lemma71Space n m degB s.X.length e0Len
+  wr_set fOutCap := 2 + 2 * mCap
+  wr_set eOutCap := n + e0Len
+  wr_set outCap := (1 + s.K.length) + (1 + 2 * mCap) + (1 + n + e0Len)
   have haPtr_fit : srPtr + 1 + s.A.length < 2 ^ w := by
     have : 1 + s.A.length ≤ (surfaceWords s.A s.R_surf).length := by
-      unfold surfaceWords encList; simp; omega
-    omega
+      unfold surfaceWords encList; simp; wr_omega
+    wr_omega
   sep_apply sh_graph_encode_split jPtr s.J
   sep_step; try subst hn_1
   sep_apply (sh_graph_encode_split jPtr s.J).symm
@@ -614,21 +614,21 @@ theorem splitLargeStage2BCall_meets {w : ℕ} {p : Program}
     (compOffNbr_union_le hJ hK₀_nbr hw₀).trans (Nat.add_le_add_left (List.toFinset_card_le s.D) _)
   have hgenus : 2 - s.E₀.map.eulerChar ≤ (s.σ : ℤ) := by
     rw [hE₀_chi]; exact hSurf.2.2.2.2.2.2.1
-  have hl71_fit : h + fOutCap + eOutCap + sp51 + 0 < 2 ^ w := by omega
+  have hl71_fit : h + fOutCap + eOutCap + sp51 + 0 < 2 ^ w := by wr_omega
   sep_step from (⟨s.J, s.A, s.K₀, s.k0Mark, L, s.E₀, s.D, s.X, s.σ, 2 * s.σ + 1, s.σ, degB, 0⟩ : Lemma71Input)
     with heOut_le hFm_cap hF_simp hF_n hF_nd hF_ll hF_adj hE'_ae hE'_chi hE'_ori hE'_ap
       hE'_vort hE'_bag hE'_lin heOutLen_eq
   subst heOutLen_eq
   sep_apply (show Assn.tank (h + fOutCap + eOutCap + sp51) 0 = 1 by simp [Assn.tank, Assn.free])
   sep_apply (s2b_sw_split srPtr s.A s.R_surf).symm
-  set outP := h + fOutCap + eOutCap + sp51
-  set outWords := splitWords s.K F_graph.edges (some E')
+  wr_set outP := h + fOutCap + eOutCap + sp51
+  wr_set outWords := splitWords s.K F_graph.edges (some E')
   have houtLen_le : outWords.length ≤ outCap := by
     have hlen : outWords.length = 1 + s.K.length + (1 + 2 * F_graph.m) + 1 + E'.encode.length := by
-      simp [outWords, splitWords, encList, encPairs_length, Graph.m]; omega
-    dsimp [outCap]; change F_graph.m ≤ mCap at hFm_cap; omega
+      simp [outWords, splitWords, encList, encPairs_length, Graph.m]; wr_omega
+    dsimp [outCap]; change F_graph.m ≤ mCap at hFm_cap; wr_omega
   have hFl : F_graph.encode.length ≤ fOutCap := by
-    rw [graph_encode_length]; dsimp [fOutCap]; change F_graph.m ≤ mCap at hFm_cap; omega
+    rw [graph_encode_length]; dsimp [fOutCap]; change F_graph.m ≤ mCap at hFm_cap; wr_omega
   sep_step from (⟨s.K, F_graph, E', outCap, s.r⟩ : SplitStage2BEmitInput) with houtEnd_eq
   subst houtEnd_eq
   sep_apply s2b_merge_scr hFl heOut_le
@@ -639,8 +639,8 @@ theorem splitLargeStage2BCall_meets {w : ℕ} {p : Program}
     hKnd hKeq hDeq hF_nd hF_ll hF_adj hE'_ae hE'_chi hE'_ori hE'_ap hE'_vort hE'_bag hE'_lin
   have houtEnd_le : outP + outWords.length ≤
       h + splitLargeStage2BSpace s.J.n s.J.m degB s.X.length s.E₀.encode.length s.K.length := by
-    dsimp [outP]; rw [← hsp2B_eq]; omega
-  have houtP_ge : h ≤ outP := by dsimp [outP]; omega
+    dsimp [outP]; rw [← hsp2B_eq]; wr_omega
+  have houtP_ge : h ≤ outP := by dsimp [outP]; wr_omega
   clear hR0 hlean hown hcent hSurf hL61 hYspec hF_adj hE'_ae hE'_lin hCol_conn hCol_disj
     hCol_B hCol_row hJ hXsub hwtL hσ10 hQge hXlen hWQ hrows_disj hrow_conn hk0L hk0Iff
     hKnd hKeq hDeq hYsub hjFit hsrFit hxFit hk0Fit hkFit hdFit hdegB_fit hresFit
@@ -652,7 +652,7 @@ theorem splitLargeStage2BCall_meets {w : ℕ} {p : Program}
   dsimp only [n, m, e0Len, degB, mCap, sp51] at hFm_cap hKle heOut_le ⊢
   clear * - hFm_cap hKle heOut_le
   push_cast at hFm_cap hKle heOut_le ⊢
-  omega
+  wr_omega
 
 theorem splitLargeStage2B_meets {w : ℕ} {p : Program}
     {f callP K51 : ℕ}
@@ -676,10 +676,10 @@ theorem splitLargeStage2B_meets {w : ℕ} {p : Program}
               (And.intro hYsub hYspec))))))))))))))))))))))
   clear hJ hXsub hwtL hσ10 hQge hR0 hXlen hlean hown hcent hWQ hrows_disj hrow_conn
     hCol_ex hSurf hk0L hk0Iff hL61 hKnd hKle hKeq hDeq hYsub hYspec
-  set n := s.J.n
-  set m := s.J.m
-  set e0Len := s.E₀.encode.length
-  set degB := 3 * s.σ + 3 + s.D.length
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set e0Len := s.E₀.encode.length
+  wr_set degB := 3 * s.σ + 3 + s.D.length
   generalize hmCap_g : torsoCandCap m degB s.X.length = mCap at *
   generalize hsp51_g : lemma71Space n m degB s.X.length e0Len = sp51 at *
   sep_apply sh_graph_encode_split jPtr s.J
@@ -688,14 +688,14 @@ theorem splitLargeStage2B_meets {w : ℕ} {p : Program}
   sep_apply (sh_graph_encode_split jPtr s.J).symm
   sep_step; try subst hdegB_1
   have hmCap_fit1 : (3 * s.σ + 3 + s.D.length) * (s.J.m + s.J.m) < 2 ^ w := by
-    change degB * (m + m) < 2 ^ w; omega
+    change degB * (m + m) < 2 ^ w; wr_omega
   have hmCap_fit2 : s.J.m + (3 * s.σ + 3 + s.D.length) * (s.J.m + s.J.m) < 2 ^ w := by
-    change m + degB * (m + m) < 2 ^ w; omega
-  have hmCap_fit : m + degB * (m + m) + s.X.length * s.X.length < 2 ^ w := by omega
+    change m + degB * (m + m) < 2 ^ w; wr_omega
+  have hmCap_fit : m + degB * (m + m) + s.X.length * s.X.length < 2 ^ w := by wr_omega
   sep_step with hmCap_s; rw [hmCap_eq] at hmCap_s; rcases hmCap_s.symm with rfl
   sep_step; try subst hfOutCap
   sep_step; try subst heOutCap
-  have hsp51_fit : 20 * n + 6 * m + 17 * mCap + 61 * e0Len + 28 < 2 ^ w := by omega
+  have hsp51_fit : 20 * n + 6 * m + 17 * mCap + 61 * e0Len + 28 < 2 ^ w := by wr_omega
   sep_step with hsp51_s; rw [hsp51_eq] at hsp51_s; rcases hsp51_s.symm with rfl
   obtain ⟨hJ, hXsub, hwtL, hσ10, hQge, hR0, hXlen, hlean, hown, hcent, hWQ, hrows_disj,
     hrow_conn, hCol_ex, hSurf, hk0L, hk0Iff, hL61, hKnd, hKle, hKeq, hDeq, hYsub, hYspec⟩ := hmath_late
@@ -709,6 +709,6 @@ theorem splitLargeStage2B_meets {w : ℕ} {p : Program}
   sep_step
   unfold splitLargeStage2BCost splitLargeStage2BCallCost
   clear * -
-  push_cast; omega
+  push_cast; wr_omega
 
 end MinorDecomp

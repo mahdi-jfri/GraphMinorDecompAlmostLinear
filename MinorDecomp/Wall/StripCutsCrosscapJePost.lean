@@ -19,16 +19,16 @@ open MinorDecomp.Wram
 
 private lemma ccJe_inducedGraph_walk_of_list {G : Graph} (hG : G.IsValid) (M : List ℕ) :
     ∀ (L : List ℕ), L.Nodup → ∀ (hne : L ≠ []),
-      (∀ k (hk : k + 1 < L.length), G.adj.Adj (L[k]'(by omega)) (L[k + 1]'hk)) →
+      (∀ k (hk : k + 1 < L.length), G.adj.Adj (L[k]'(by wr_omega)) (L[k + 1]'hk)) →
       (∀ v ∈ L, v < G.n) → (∀ v ∈ L, M.getD v 0 ≠ 0) →
       ∃ p : (inducedGraph G M).adj.Walk
           (subNewId (markPred M) (L[0]'(List.length_pos_of_ne_nil hne)))
-          (subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; omega))),
+          (subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; wr_omega))),
         p.IsPath ∧ p.length + 1 = L.length ∧
         (∀ u ∈ p.support, u < (inducedGraph G M).n ∧ (inducedOrigV G M).getD u 0 ∈ L) ∧
         (∀ u ∈ p.support,
           u ≠ subNewId (markPred M) (L[0]'(List.length_pos_of_ne_nil hne)) →
-          u ≠ subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; omega)) →
+          u ≠ subNewId (markPred M) (L[L.length - 1]'(by have := List.length_pos_of_ne_nil hne; wr_omega)) →
           (inducedOrigV G M).getD u 0 ∈ pathInner L) := by
   intro L
   induction L with
@@ -53,7 +53,7 @@ private lemma ccJe_inducedGraph_walk_of_list {G : Graph} (hG : G.IsValid) (M : L
       obtain ⟨hat, ht_nd⟩ := List.nodup_cons.mp hnd
       have ht_ne : b :: t' ≠ [] := List.cons_ne_nil _ _
       obtain ⟨pt, hpt_path, hpt_len, hpt_sup, _⟩ := ih ht_nd ht_ne
-        (fun k hk => hadj (k + 1) (by simp only [List.length_cons] at hk ⊢; omega))
+        (fun k hk => hadj (k + 1) (by simp only [List.length_cons] at hk ⊢; wr_omega))
         (fun v hv => hlt v (List.mem_cons_of_mem _ hv))
         (fun v hv => hM v (List.mem_cons_of_mem _ hv))
       have hb_lt : b < G.n := hlt b (List.mem_cons_of_mem _ (List.mem_cons_self ..))
@@ -74,7 +74,7 @@ private lemma ccJe_inducedGraph_walk_of_list {G : Graph} (hG : G.IsValid) (M : L
         simp only [List.getElem_cons_zero] at ha_in_t
         rw [inducedOrigV, subOrigV_getD_subNewId ha_lt ha_m] at ha_in_t
         exact hat ha_in_t
-      · simp only [SimpleGraph.Walk.length_cons, List.length_cons] at hpt_len ⊢; omega
+      · simp only [SimpleGraph.Walk.length_cons, List.length_cons] at hpt_len ⊢; wr_omega
       · intro u hu
         simp only [SimpleGraph.Walk.support_cons, List.mem_cons] at hu
         rcases hu with rfl | hut
@@ -102,21 +102,21 @@ private lemma ccJe_inducedGraph_walk_of_list {G : Graph} (hG : G.IsValid) (M : L
 
 private lemma ccJe_mem_pathInner_of_getElem {L : List ℕ} (hnd : L.Nodup) {k : ℕ}
     (hk0 : 0 < k) (hk1 : k + 1 < L.length) :
-    L[k]'(by omega) ∈ pathInner L := by
+    L[k]'(by wr_omega) ∈ pathInner L := by
   cases L with
   | nil => simp at hk1
   | cons a t =>
     simp only [List.length_cons] at hk1
-    have ht_ne : t ≠ [] := List.ne_nil_of_length_pos (by omega)
-    have hkeq : (a :: t)[k]'(by simp; omega) = t[k - 1]'(by omega) := by
-      cases k with | zero => omega | succ j => rfl
+    have ht_ne : t ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
+    have hkeq : (a :: t)[k]'(by simp; wr_omega) = t[k - 1]'(by wr_omega) := by
+      cases k with | zero => wr_omega | succ j => rfl
     rw [hkeq]; unfold pathInner; simp only [List.tail_cons]
     have hdrop := List.dropLast_append_getLast ht_ne
     have ht_nd := (List.nodup_cons.mp hnd).2
-    have hmem : t[k - 1]'(by omega) ∈ t := List.getElem_mem _
-    have hne : t[k - 1]'(by omega) ≠ t.getLast ht_ne := by
-      rw [List.getLast_eq_getElem]; intro h; have := (ht_nd.getElem_inj_iff).mp h; omega
-    have hmem' : t[k - 1]'(by omega) ∈ t.dropLast ++ [t.getLast ht_ne] := hdrop.symm ▸ hmem
+    have hmem : t[k - 1]'(by wr_omega) ∈ t := List.getElem_mem _
+    have hne : t[k - 1]'(by wr_omega) ≠ t.getLast ht_ne := by
+      rw [List.getLast_eq_getElem]; intro h; have := (ht_nd.getElem_inj_iff).mp h; wr_omega
+    have hmem' : t[k - 1]'(by wr_omega) ∈ t.dropLast ++ [t.getLast ht_ne] := hdrop.symm ▸ hmem
     rw [List.mem_append, List.mem_singleton] at hmem'
     rcases hmem' with h | h
     · exact h
@@ -150,7 +150,7 @@ theorem ccStripJumpElim_post
     (hleaf₁ : ∀ v ∈ next₁.forest.verts, next₁.forest.deg v = 1 ↔
       v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
         have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
-        nlinarith)
+        wr_nlinarith)
         (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i))))
     (hmask₁_len : mask₁.length = (inducedGraph S.graph M_CI0).n)
     (hmask₁_set : markSet mask₁ = (↑(next₁.forest.leaves ∪ next₁.forest.deg3Verts) : Set ℕ))
@@ -162,7 +162,7 @@ theorem ccStripJumpElim_post
       (∀ v ∈ walk.support, v ≠ a → v ≠ b →
         v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w by
           have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
-          nlinarith)
+          wr_nlinarith)
           (fun i : Fin w => flatNativeColSubgraph S.graph M_CI0 (D.innerHVerts i)))) →
       (∀ v ∈ walk.support, v ∉ next₁.forest.leaves ∪ next₁.forest.deg3Verts) →
       ∀ i j : Fin w,
@@ -183,7 +183,7 @@ theorem ccStripJumpElim_post
       v ∈ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
         have hsum := flatSurvCount_add_blocked next₁.columns w
         have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
-        nlinarith)
+        wr_nlinarith)
         (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k)))))
     (hmask₂_len : mask₂.length = (inducedGraph S.graph M_2).n)
     (hmask₂_set : markSet mask₂ = (↑(next₂.forest.leaves ∪ next₂.forest.deg3Verts) : Set ℕ))
@@ -196,7 +196,7 @@ theorem ccStripJumpElim_post
         v ∉ unionFamily (flatConsecutiveFamily (show 2 ≤ w_sub by
           have hsum := flatSurvCount_add_blocked next₁.columns w
           have _hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
-          nlinarith)
+          wr_nlinarith)
           (fun k : Fin w_sub => flatNativeColSubgraph S.graph M_2 (D.innerHVerts (f₁ k))))) →
       (∀ v ∈ walk.support, v ∉ next₂.forest.leaves ∪ next₂.forest.deg3Verts) →
       ∀ k₁ k₂ : Fin w_sub,
@@ -248,10 +248,10 @@ theorem ccStripJumpElim_post
   let X_rem := markSet (flatUnblockedVertMask H₃.n lab3 next₁.columns)
   have hp3_pos : 125 ≤ p ^ 3 := by
     have hp3 : p ^ 3 = p * p * p := by simp [pow_succ]
-    nlinarith
-  have hw2 : 2 ≤ w := by omega
+    wr_nlinarith
+  have hw2 : 2 ≤ w := by wr_omega
   have hw_sub2 : 2 ≤ w_sub := by
-    have hsum := flatSurvCount_add_blocked next₁.columns w; omega
+    have hsum := flatSurvCount_add_blocked next₁.columns w; wr_omega
   let Z₁_orig : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z₁.getD v 0 ≠ 0
   let Z₂_orig : Finset ℕ := (Finset.range S.graph.n).filter fun v => M_Z₂.getD v 0 ≠ 0
   have hZ₁_sub_img : Z₁_orig ⊆ (next₁.forest.leaves ∪ next₁.forest.deg3Verts).image
@@ -286,7 +286,7 @@ theorem ccStripJumpElim_post
   have hZ₂_card : Z₂_orig.card < 4 * p ^ 3 :=
     lt_of_le_of_lt ((Finset.card_le_card hZ₂_sub_img).trans Finset.card_image_le) hcut₂_card
   have hZ_card : Z.card < 8 * p ^ 3 := by
-    rw [hZ_eq_union]; have := Finset.card_union_le Z₁_orig Z₂_orig; omega
+    rw [hZ_eq_union]; have := Finset.card_union_le Z₁_orig Z₂_orig; wr_omega
   have hZ₁_CI0 : ∀ z ∈ Z₁_orig, z ∈ CI0.verts := by
     intro z hz; obtain ⟨hzlt, hzM⟩ := Finset.mem_filter.mp hz; rw [Finset.mem_range] at hzlt
     rw [hM_Z₁, ccJe_liftMask_orig_ne_zero_iff S.graph M_CI0 mask₁ hzlt] at hzM
@@ -365,9 +365,9 @@ theorem ccStripJumpElim_post
     rcases List.mem_iff_getElem.mp hv with ⟨idx, hidx, rfl⟩
     have hvCI := hZ_CI0 _ hvZ
     have h1 : D.xLo i r0 ≤ idx := by
-      by_contra hlt; exact D.hxy_not_inner i r0 idx hidx (Or.inl (by omega)) hvCI
+      by_contra hlt; exact D.hxy_not_inner i r0 idx hidx (Or.inl (by wr_omega)) hvCI
     have h2 : idx ≤ D.yHi i r0 := by
-      by_contra hgt; exact D.hxy_not_inner i r0 idx hidx (Or.inr (by omega)) hvCI
+      by_contra hgt; exact D.hxy_not_inner i r0 idx hidx (Or.inr (by wr_omega)) hvCI
     exact hH_noZ i hi _ (Or.inl ((pathSlice_verts_mem _ _ _).mpr ⟨idx, h1, h2, hidx, rfl⟩)) hvZ
   have hM_3_iff : ∀ v < S.graph.n, M_3.getD v 0 ≠ 0 ↔ v ∈ CI0.verts ∧ v ∉ Z := by
     intro v hv
@@ -386,7 +386,7 @@ theorem ccStripJumpElim_post
   have hcolOfComp_le2 : ∀ c < numComp, (colOfComp c).card ≤ 2 := by
     intro c hc; by_contra hgt
     obtain ⟨j₁, hj1, j₂, hj2, j₃, hj3, hne12, hne13, hne23⟩ :=
-      Finset.two_lt_card.mp (show 2 < (colOfComp c).card by omega)
+      Finset.two_lt_card.mp (show 2 < (colOfComp c).card by wr_omega)
     have hmem_info : ∀ j ∈ colOfComp c,
         ∃ (k : Fin w_sub) (x u : ℕ), f₁ k = j ∧ next₂.columns.getD k.1 0 = 0 ∧
           x < H₃.n ∧ x ∈ X_rem ∧ lab3.getD x 0 = j.1 + 1 ∧
@@ -419,7 +419,7 @@ theorem ccStripJumpElim_post
       · by_cases h13 : SeqIndep k₁ k₃
         · exact ⟨k₁, k₃, x₁, x₃, u₁, u₃, h13, hk1z, hk3z, hx1_lt, hx1lab, hx3_lt, hx3lab,
             hu1_lt, hu1X, hu1L, hadj1, hu3_lt, hu3X, hu3L, hadj3⟩
-        · have h23 : SeqIndep k₂ k₃ := by unfold SeqIndep at h12 h13 ⊢; omega
+        · have h23 : SeqIndep k₂ k₃ := by unfold SeqIndep at h12 h13 ⊢; wr_omega
           exact ⟨k₂, k₃, x₂, x₃, u₂, u₃, h23, hk2z, hk3z, hx2_lt, hx2lab, hx3_lt, hx3lab,
             hu2_lt, hu2X, hu2L, hadj2, hu3_lt, hu3X, hu3L, hadj3⟩
     obtain ⟨ka, kb, xa, xb, ua, ub, hind, hkaz, hkbz, hxa_lt, hxalab, hxb_lt, hxblab,
@@ -477,7 +477,7 @@ theorem ccStripJumpElim_post
       apply hvX
       refine ⟨by rw [flatUnblockedVertMask_length]; exact hv, ?_⟩
       rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns hv, hlab_v]
-      exact ⟨by omega, by simpa using hf₁_z k⟩
+      exact ⟨by wr_omega, by simpa using hf₁_z k⟩
     let phi : ℕ → ℕ := fun v => subNewId (markPred M_2) ((inducedOrigV S.graph M_3).getD v 0)
     have hmid_walk : ∀ {p₁ p₂ : {v : ℕ // v < H₃.n ∧ v ∉ X_rem}}
         (w₀ : (H₃.adj.induce {v : ℕ | v < H₃.n ∧ v ∉ X_rem}).Walk p₁ p₂),
@@ -506,11 +506,11 @@ theorem ccStripJumpElim_post
       rw [h3to2_orig xa hxa_lt, h3to2_orig xb hxb_lt] at hox
       have hlab_eq : lab3.getD xa 0 = lab3.getD xb 0 := by rw [hlab3_val xa hxa_lt, hlab3_val xb hxb_lt, hox]
       rw [hxalab, hxblab] at hlab_eq
-      have hkeq := hf₁_mono.injective (Fin.ext (by omega : (f₁ ka).1 = (f₁ kb).1))
-      unfold SeqIndep at hind; rw [hkeq] at hind; omega
+      have hkeq := hf₁_mono.injective (Fin.ext (by wr_omega : (f₁ ka).1 = (f₁ kb).1))
+      unfold SeqIndep at hind; rw [hkeq] at hind; wr_omega
     have hp₂_pos : 0 < p₂.1.length := by
       by_contra h0
-      have hlen0 : p₂.1.length = 0 := by omega
+      have hlen0 : p₂.1.length = 0 := by wr_omega
       exact hphi_ne (SimpleGraph.Walk.eq_of_length_eq_zero hlen0)
     have hp₂_sub : ∀ z ∈ p₂.1.support, z ∈ w₂_full.support :=
       fun z hz => SimpleGraph.Walk.support_toPath_subset_support w₂_full hz
@@ -568,13 +568,13 @@ theorem ccStripJumpElim_post
     have hvlt := (subOrigV_getD_lt_and_pred hu_lt).1
     have hlab_le : lab3.getD u 0 ≤ w := by
       rw [hlab3_val u hu_lt]; exact D.ccStripInnerColumnLabels_le hvlt
-    let i : Fin w := ⟨lab3.getD u 0 - 1, by omega⟩
+    let i : Fin w := ⟨lab3.getD u 0 - 1, by wr_omega⟩
     have hi_Y1 : i ∈ 𝒴₁ := Finset.mem_filter.mpr ⟨Finset.mem_univ _, hblk_ne⟩
     refine Finset.mem_biUnion.mpr ⟨i, hi_Y1, Finset.mem_image.mpr ⟨(inducedOrigV S.graph M_3).getD u 0, ?_, ?_⟩⟩
     · refine Finset.mem_sdiff.mpr ⟨(D.mem_ccStripInnerColumnVerts i _).mpr ⟨hvlt, ?_⟩, ?_⟩
       · have hlv := hlab3_val u hu_lt
         exact (D.ccStripInnerColumnLabels_eq_iff i hvlt).mp
-          (by change D.ccStripInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0 = i.1 + 1; rw [← hlv]; dsimp [i]; omega)
+          (by change D.ccStripInnerColumnLabels.getD ((inducedOrigV S.graph M_3).getD u 0) 0 = i.1 + 1; rw [← hlv]; dsimp [i]; wr_omega)
       · have hvm3 := (subOrigV_getD_lt_and_pred hu_lt).2
         simp only [markPred, decide_eq_true_eq] at hvm3
         exact ((hM_3_iff _ hvlt).mp hvm3).2
@@ -589,9 +589,9 @@ theorem ccStripJumpElim_post
       have huCI := cc_ft_innerHVerts_sub_CI0 D i u hu
       have hvCI := cc_ft_innerHVerts_sub_CI0 D i v hv
       have hu_lt : u < S.graph.n := by
-        obtain ⟨_, e, he, hj⟩ := hadj; have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+        obtain ⟨_, e, he, hj⟩ := hadj; have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
       have hv_lt : v < S.graph.n := by
-        obtain ⟨_, e, he, hj⟩ := hadj; have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> omega
+        obtain ⟨_, e, he, hj⟩ := hadj; have := hS.1 e he; rcases hj with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> wr_omega
       have hum : markPred M_3 u = true := by
         simp only [markPred, decide_eq_true_eq]; exact (hM_3_iff u hu_lt).mpr ⟨huCI, huZ⟩
       have hvm : markPred M_3 v = true := by
@@ -625,7 +625,7 @@ theorem ccStripJumpElim_post
     have hsum_split : ∑ i ∈ 𝒴₁, (1 + 3 * (D.ccStripInnerColumnVerts i ∩ Z).card) =
         𝒴₁.card + 3 * ∑ i ∈ 𝒴₁, (D.ccStripInnerColumnVerts i ∩ Z).card := by
       rw [Finset.sum_add_distrib, Finset.sum_const, smul_eq_mul, mul_one, ← Finset.mul_sum]
-    omega
+    wr_omega
   have h𝒴_sub : 𝒴 ⊆ 𝒴₁ ∪ 𝒴₂ ∪ HitComps.biUnion colOfComp := by
     intro i hi; have hne := (Finset.mem_filter.mp hi).2; rw [hblockedAll_iff i] at hne
     by_cases h1 : i ∈ 𝒴₁
@@ -650,7 +650,7 @@ theorem ccStripJumpElim_post
         _ = 2 * HitComps.card := by rw [Finset.sum_const, smul_eq_mul, mul_comm]
     have hY2_card : 𝒴₂.card < 12 * p ^ 3 := lt_of_le_of_lt Finset.card_image_le hblk₂_card
     have hY1_card : 𝒴₁.card < 12 * p ^ 3 := hblk₁_card
-    omega
+    wr_omega
   have hno_jumps : ∀ (J : List ℕ) (i₁ i₂ : Fin w),
       IsSimplePath S.graph.adj J → 2 ≤ J.length →
       (∀ v ∈ J, v ∈ CI0.verts ∧ v ∉ Z) →
@@ -675,10 +675,10 @@ theorem ccStripJumpElim_post
               (T.fullTrace_isCycle hR (hN.grounded r0) (hN.avoids_center r0)) (hN.separates r0)).1.1 x hI
           · exact (hN.grounded r0).1.2.2.2.2.1 x hC
         have hJM3 : ∀ x ∈ J, M_3.getD x 0 ≠ 0 := fun x hx => (hM_3_iff x (hJlt x hx)).mpr (hJCI x hx)
-        have hpos : 0 < J.length := by omega
+        have hpos : 0 < J.length := by wr_omega
         have h0eq : J[0]'hpos = u := by
           rw [List.head?_eq_some_head hJp.1, List.head_eq_getElem_zero] at hJhd; exact Option.some.inj hJhd
-        have hleq : J[J.length - 1]'(by omega) = v := by
+        have hleq : J[J.length - 1]'(by wr_omega) = v := by
           rw [List.getLast?_eq_getLast_of_ne_nil hJp.1, List.getLast_eq_getElem] at hJtl; exact Option.some.inj hJtl
         have hidx_lt : ∀ k (hk : k < J.length), subNewId (markPred M_3) (J[k]'hk) < H₃.n := fun k hk =>
           subNewId_lt (hJlt _ (List.getElem_mem hk))
@@ -688,9 +688,9 @@ theorem ccStripJumpElim_post
           subOrigV_getD_subNewId (hJlt _ (List.getElem_mem hk))
             (by simp only [markPred, decide_eq_true_eq]; exact hJM3 _ (List.getElem_mem hk))
         have hpref_out : ∀ k (hk : k < J.length - 1),
-            subNewId (markPred M_3) (J[k]'(by omega)) ∉ X_rem := by
+            subNewId (markPred M_3) (J[k]'(by wr_omega)) ∉ X_rem := by
           intro k hk hmem
-          have hk' : k < J.length := by omega
+          have hk' : k < J.length := by wr_omega
           have hnz := (flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt k hk')).mp hmem.2
           rw [hlab3_val _ (hidx_lt k hk'), hidx_orig k hk'] at hnz
           by_cases hk0 : k = 0
@@ -698,52 +698,52 @@ theorem ccStripJumpElim_post
             rw [h0eq, (D.ccStripInnerColumnLabels_eq_iff i₁ (hJlt _ (h0eq ▸ List.getElem_mem hpos))).mpr hu] at hnz
             simp only [Nat.add_sub_cancel] at hnz; exact hi1_blk hnz.2
           · have hlt_w := D.ccStripInnerColumnLabels_le (hJlt _ (List.getElem_mem hk'))
-            let j : Fin w := ⟨D.ccStripInnerColumnLabels.getD (J[k]'hk') 0 - 1, by omega⟩
+            let j : Fin w := ⟨D.ccStripInnerColumnLabels.getD (J[k]'hk') 0 - 1, by wr_omega⟩
             have hj_mem : J[k]'hk' ∈ D.innerHVerts j :=
-              (D.ccStripInnerColumnLabels_eq_iff j (hJlt _ (List.getElem_mem hk'))).mp (by dsimp [j]; omega)
-            exact hJin _ (ccJe_mem_pathInner_of_getElem hJp.2.1 (by omega) (by omega)) j hj_mem
+              (D.ccStripInnerColumnLabels_eq_iff j (hJlt _ (List.getElem_mem hk'))).mp (by dsimp [j]; wr_omega)
+            exact hJin _ (ccJe_mem_pathInner_of_getElem hJp.2.1 (by wr_omega) (by wr_omega)) j hj_mem
         have hcomp_same : ∀ k (hk : k < J.length - 1),
-            L_comp.getD (subNewId (markPred M_3) (J[k]'(by omega))) 0 =
+            L_comp.getD (subNewId (markPred M_3) (J[k]'(by wr_omega))) 0 =
               L_comp.getD (subNewId (markPred M_3) (J[0]'hpos)) 0 := by
           intro k
           induction k with
           | zero => intro _; rfl
           | succ k ih =>
             intro hk
-            have hadj_H3 : H₃.adj.Adj (subNewId (markPred M_3) (J[k]'(by omega)))
-                (subNewId (markPred M_3) (J[k + 1]'(by omega))) := by
-              rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt k (by omega)) (hidx_lt (k + 1) (by omega)),
-                hidx_orig k (by omega), hidx_orig (k + 1) (by omega)]
-              exact hJp.2.2 k (by omega)
-            have heq := (hCO.2.2.2.2.1 _ (hidx_lt k (by omega)) (hpref_out k (by omega))
-              _ (hidx_lt (k + 1) (by omega)) (hpref_out (k + 1) hk)).mpr (SimpleGraph.Adj.reachable hadj_H3)
-            exact heq.symm.trans (ih (by omega))
+            have hadj_H3 : H₃.adj.Adj (subNewId (markPred M_3) (J[k]'(by wr_omega)))
+                (subNewId (markPred M_3) (J[k + 1]'(by wr_omega))) := by
+              rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt k (by wr_omega)) (hidx_lt (k + 1) (by wr_omega)),
+                hidx_orig k (by wr_omega), hidx_orig (k + 1) (by wr_omega)]
+              exact hJp.2.2 k (by wr_omega)
+            have heq := (hCO.2.2.2.2.1 _ (hidx_lt k (by wr_omega)) (hpref_out k (by wr_omega))
+              _ (hidx_lt (k + 1) (by wr_omega)) (hpref_out (k + 1) hk)).mpr (SimpleGraph.Adj.reachable hadj_H3)
+            exact heq.symm.trans (ih (by wr_omega))
         let u' := subNewId (markPred M_3) (J[0]'hpos)
-        let w' := subNewId (markPred M_3) (J[J.length - 2]'(by omega))
-        let v' := subNewId (markPred M_3) (J[J.length - 1]'(by omega))
+        let w' := subNewId (markPred M_3) (J[J.length - 2]'(by wr_omega))
+        let v' := subNewId (markPred M_3) (J[J.length - 1]'(by wr_omega))
         let c := L_comp.getD u' 0
-        have hc_lt : c < numComp := hCO.2.2.2.1 u' (hidx_lt 0 hpos) (hpref_out 0 (by omega))
+        have hc_lt : c < numComp := hCO.2.2.2.1 u' (hidx_lt 0 hpos) (hpref_out 0 (by wr_omega))
         have hu'_lab : lab3.getD u' 0 = i₁.1 + 1 := by
           rw [hlab3_val u' (hidx_lt 0 hpos), hidx_orig 0 hpos, h0eq]
           exact (D.ccStripInnerColumnLabels_eq_iff i₁ (hJlt u (h0eq ▸ List.getElem_mem hpos))).mpr hu
         have hv'_lab : lab3.getD v' 0 = i₂.1 + 1 := by
-          rw [hlab3_val v' (hidx_lt (J.length - 1) (by omega)), hidx_orig (J.length - 1) (by omega), hleq]
+          rw [hlab3_val v' (hidx_lt (J.length - 1) (by wr_omega)), hidx_orig (J.length - 1) (by wr_omega), hleq]
           exact (D.ccStripInnerColumnLabels_eq_iff i₂ (hJlt v (hleq ▸ List.getElem_mem _))).mpr hv
         have hv'_X : v' ∈ X_rem := by
-          refine ⟨by rw [flatUnblockedVertMask_length]; exact hidx_lt (J.length - 1) (by omega), ?_⟩
-          rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt (J.length - 1) (by omega)), hv'_lab]
-          exact ⟨by omega, by simpa using hi2_blk⟩
+          refine ⟨by rw [flatUnblockedVertMask_length]; exact hidx_lt (J.length - 1) (by wr_omega), ?_⟩
+          rw [flatUnblockedVertMask_getD_ne_zero_iff H₃.n lab3 next₁.columns (hidx_lt (J.length - 1) (by wr_omega)), hv'_lab]
+          exact ⟨by wr_omega, by simpa using hi2_blk⟩
         have hadj_wv : H₃.adj.Adj w' v' := by
-          rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt (J.length - 2) (by omega)) (hidx_lt (J.length - 1) (by omega)),
-            hidx_orig (J.length - 2) (by omega), hidx_orig (J.length - 1) (by omega)]
-          have hstep := hJp.2.2 (J.length - 2) (by omega)
-          have hidx_eq : J.length - 2 + 1 = J.length - 1 := by omega
+          rw [inducedGraph_adj_iff hS.1 M_3 (hidx_lt (J.length - 2) (by wr_omega)) (hidx_lt (J.length - 1) (by wr_omega)),
+            hidx_orig (J.length - 2) (by wr_omega), hidx_orig (J.length - 1) (by wr_omega)]
+          have hstep := hJp.2.2 (J.length - 2) (by wr_omega)
+          have hidx_eq : J.length - 2 + 1 = J.length - 1 := by wr_omega
           simpa only [hidx_eq] using hstep
         have hv'_N : v' ∈ N_comp c := ((hCO.2.2.2.2.2.2.2 c hc_lt).2 v').mpr
-          ⟨hidx_lt (J.length - 1) (by omega), hv'_X, w', hidx_lt (J.length - 2) (by omega),
-            hpref_out (J.length - 2) (by omega), hcomp_same (J.length - 2) (by omega), hadj_wv⟩
+          ⟨hidx_lt (J.length - 1) (by wr_omega), hv'_X, w', hidx_lt (J.length - 2) (by wr_omega),
+            hpref_out (J.length - 2) (by wr_omega), hcomp_same (J.length - 2) (by wr_omega), hadj_wv⟩
         refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inr (Or.inr ?_))⟩
-        exact ⟨c, hc_lt, ⟨u', hidx_lt 0 hpos, by omega, by rw [hu'_lab]; simpa using hi1_blk, rfl⟩,
+        exact ⟨c, hc_lt, ⟨u', hidx_lt 0 hpos, by wr_omega, by rw [hu'_lab]; simpa using hi1_blk, rfl⟩,
           v', hv'_N, hv'_lab⟩
     intro J i₁ i₂ hJp hJlen hJCI hJin ⟨u, hu, hJhd⟩ ⟨v, hv, hJtl⟩ hind
     have hJlt : ∀ x ∈ J, x < S.graph.n := fun x hx => by
@@ -754,13 +754,13 @@ theorem ccStripJumpElim_post
     have hJM1 : ∀ x ∈ J, M_CI0.getD x 0 ≠ 0 := fun x hx => (hM_CI0 x (hJlt x hx)).mpr (hJCI x hx).1
     obtain ⟨p₁, hp₁_path, hp₁_len, hp₁_sup, hp₁_in⟩ :=
       ccJe_inducedGraph_walk_of_list hS.1 M_CI0 J hJp.2.1 hJp.1 hJp.2.2 hJlt hJM1
-    have hpos : 0 < J.length := by omega
+    have hpos : 0 < J.length := by wr_omega
     have h0eq : J[0]'hpos = u := by
       rw [List.head?_eq_some_head hJp.1, List.head_eq_getElem_zero] at hJhd; exact Option.some.inj hJhd
-    have hleq : J[J.length - 1]'(by omega) = v := by
+    have hleq : J[J.length - 1]'(by wr_omega) = v := by
       rw [List.getLast?_eq_getLast_of_ne_nil hJp.1, List.getLast_eq_getElem] at hJtl; exact Option.some.inj hJtl
     have hor_end : next₁.columns.getD i₁.1 0 ≠ 0 ∨ next₁.columns.getD i₂.1 0 ≠ 0 := by
-      refine hhit₁ _ _ p₁ hp₁_path (by omega)
+      refine hhit₁ _ _ p₁ hp₁_path (by wr_omega)
         (fun x hx => (hp₁_sup x hx).1)
         (fun x hx hx0 hxl hfam => by
           rw [flatConsecutiveFamily_union] at hfam
@@ -791,9 +791,9 @@ theorem ccStripJumpElim_post
     · have hJrev_p : IsSimplePath S.graph.adj J.reverse := by
         refine ⟨by simp [hJp.1], List.nodup_reverse.mpr hJp.2.1, fun k hk => ?_⟩
         rw [List.length_reverse] at hk; rw [List.getElem_reverse, List.getElem_reverse]
-        have hstep := hJp.2.2 (J.length - 1 - (k + 1)) (by omega)
-        have heq1 : J.length - 1 - (k + 1) + 1 = J.length - 1 - k := by omega
-        exact (show S.graph.adj.Adj (J[J.length - 1 - (k + 1)]'(by omega)) (J[J.length - 1 - k]'(by omega)) by
+        have hstep := hJp.2.2 (J.length - 1 - (k + 1)) (by wr_omega)
+        have heq1 : J.length - 1 - (k + 1) + 1 = J.length - 1 - k := by wr_omega
+        exact (show S.graph.adj.Adj (J[J.length - 1 - (k + 1)]'(by wr_omega)) (J[J.length - 1 - k]'(by wr_omega)) by
           simpa only [heq1] using hstep).symm
       have hJrev_hd : J.reverse.head? = some v := by rw [List.head?_reverse]; exact hJtl
       have hJrev_tl : J.reverse.getLast? = some u := by rw [List.getLast?_reverse]; exact hJhd
@@ -805,7 +805,7 @@ theorem ccStripJumpElim_post
           | cons a t =>
             rw [hJr] at hx hJrev_hd hJrev_tl
             have ht_ne : t ≠ [] := by
-              intro ht; subst ht; have := congrArg List.length hJr; simp at this; omega
+              intro ht; subst ht; have := congrArg List.length hJr; simp at this; wr_omega
             have ha_eq : a = v := Option.some.inj (by simpa using hJrev_hd)
             have hgl_eq : t.getLast ht_ne = u := by
               rw [List.getLast?_cons_of_ne_nil ht_ne, List.getLast?_eq_getLast_of_ne_nil ht_ne] at hJrev_tl
@@ -837,7 +837,7 @@ theorem ccStripJumpElim_post
                 · exact h
                 · exact (hx_ne_v h).elim
         exact hJin x hxm j
-      exact ⟨hstep_pass3 J.reverse i₂ i₁ hJrev_p (by simp; omega)
+      exact ⟨hstep_pass3 J.reverse i₂ i₁ hJrev_p (by simp; wr_omega)
           (fun x hx => hJCI x (List.mem_reverse.mp hx)) hJrev_in ⟨v, hv, hJrev_hd⟩ ⟨u, hu, hJrev_tl⟩ h2,
         Finset.mem_filter.mpr ⟨Finset.mem_univ _, (hblockedAll_iff i₂).mpr (Or.inl h2)⟩⟩
   exact ⟨hZ_card, h𝒴_card, hZ_CI0, hH_noZ, hpO_noZ, hno_jumps⟩

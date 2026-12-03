@@ -198,14 +198,14 @@ theorem ShadowInv.length_lt_of_new {G : Graph} {u v eid : ℕ} {last : List ℕ}
         have : es.getD i (0, 0) = (u, v) := Prod.ext h1 h2
         exact this ▸ hemem
       exact hlast ((h.last_iff v hv huv).2 huvm)
-    · omega
+    · wr_omega
   have hnd : (eid :: oe).Nodup := List.nodup_cons.2 ⟨hnotmem, h.orig_nodup⟩
   have hle := length_le_of_nodup hnd fun x hx => by
     rcases List.mem_cons.1 hx with rfl | hx
     · exact heid
     · exact h.orig_lt x hx
   simp only [List.length_cons] at hle
-  rw [h.len_eq]; omega
+  rw [h.len_eq]; wr_omega
 
 theorem ShadowInv.step {G : Graph} (hG : G.IsValid) {u : ℕ} (_hu : u < G.n)
     {last : List ℕ} {es : List (ℕ × ℕ)} {oe : List ℕ}
@@ -240,7 +240,7 @@ theorem ShadowInv.step {G : Graph} (hG : G.IsValid) {u : ℕ} (_hu : u < G.n)
       rw [Sym2.eq_iff] at hsym
       rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · exact hnot (by rw [← h1, ← h2]; exact he)
-      · omega
+      · wr_omega
     · intro i hi
       simp only [List.length_append, List.length_singleton] at hi
       rcases Nat.lt_succ_iff_lt_or_eq.1 hi with hi | rfl
@@ -265,7 +265,7 @@ theorem ShadowInv.step {G : Graph} (hG : G.IsValid) {u : ℕ} (_hu : u < G.n)
       · intro hm
         rcases List.mem_append.1 hm with hm | hm
         · exact hm
-        · simp only [List.mem_singleton, Prod.mk.injEq] at hm; omega
+        · simp only [List.mem_singleton, Prod.mk.injEq] at hm; wr_omega
   · exact h
 
 theorem shadowScanList_spec {G : Graph} (hG : G.IsValid) {u : ℕ} (hu : u < G.n)
@@ -326,10 +326,10 @@ theorem ShadowOuterInv.to_inner {G : Graph} {u : ℕ} {last : List ℕ} {es : Li
   intro v hv huv
   constructor
   · intro hl
-    rcases ho.last_bound v hv with h1 | h2 <;> omega
+    rcases ho.last_bound v hv with h1 | h2 <;> wr_omega
   · intro hm
     have := (ho.edges_ok _ hm).1
-    omega
+    wr_omega
 
 theorem ShadowOuterInv.step_outer {G : Graph} (hG : G.IsValid) {u : ℕ} {last : List ℕ}
     {es : List (ℕ × ℕ)} {oe : List ℕ} (ho : ShadowOuterInv G u last es oe) (hu : u < G.n) :
@@ -338,8 +338,8 @@ theorem ShadowOuterInv.step_outer {G : Graph} (hG : G.IsValid) {u : ℕ} {last :
       (shadowScanList u (last, es, oe) (incidences G u)).2.1
       (shadowScanList u (last, es, oe) (incidences G u)).2.2 := by
   obtain ⟨hi, -, hall⟩ := shadowScanList_spec hG hu (fun _ hx => hx) (ho.to_inner hu)
-  refine ⟨by omega, hi.last_len, fun v hv => (hi.last_bound v hv).imp id (by omega),
-    hi.len_eq, fun e he => let ⟨h1, h2, h3⟩ := hi.edges_ok e he; ⟨by omega, h2, h3⟩,
+  refine ⟨by wr_omega, hi.last_len, fun v hv => (hi.last_bound v hv).imp id (by wr_omega),
+    hi.len_eq, fun e he => let ⟨h1, h2, h3⟩ := hi.edges_ok e he; ⟨by wr_omega, h2, h3⟩,
     hi.nodup_sym2, hi.orig_ok, ?_⟩
   intro a ha b hb hab
   rcases Nat.lt_succ_iff_lt_or_eq.1 ha with ha | rfl
@@ -367,7 +367,7 @@ theorem ShadowOuterInv.isSimpleShadow {G : Graph} (hG : G.IsValid) {last : List 
     ⟨ho.last_len, fun v hv => (ho.last_bound v hv).imp id Nat.le_of_lt, ho.len_eq,
       fun e he => let ⟨h1, h2, h3⟩ := ho.edges_ok e he; ⟨Nat.le_of_lt h1, h2, h3⟩,
       ho.nodup_sym2, ho.orig_ok,
-      fun v hv hnv => by omega, ho.prev_complete⟩
+      fun v hv hnv => by wr_omega, ho.prev_complete⟩
   have hvalid' : (⟨G.n, es⟩ : Graph).IsValid := fun e he =>
     let ⟨h1, h2, h3⟩ := ho.edges_ok e he; ⟨h1, h3⟩
   have hsimple : (⟨G.n, es⟩ : Graph).IsSimple :=
@@ -444,11 +444,11 @@ theorem shadowScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   sep_apply incAssn_eq_lists o nb eb G
   have hlo := length_offsets G.n (incNbrList G)
   have hdeg : (incNbrList G u).length = (incidences G u).length := length_incNbrList G u
-  have hO0 : (offsets G.n (incNbrList G))[u]'(by omega) = start (incNbrList G) u := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets G.n (incNbrList G))[u + 1]'(by omega) =
+  have hO0 : (offsets G.n (incNbrList G))[u]'(by wr_omega) = start (incNbrList G) u := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets G.n (incNbrList G))[u + 1]'(by wr_omega) =
       start (incNbrList G) u + (incidences G u).length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ, hdeg]
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ, hdeg]
   sep_step -- lo := mem[o + u]
   sep_step -- hi := mem[o + u + 1]
   rw [hO0] at hlo_1; rw [hO1] at hhi
@@ -480,10 +480,10 @@ theorem shadowScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
        Assn.list last
          (shadowScanList u (lastL, es, oeL) ((incidences G u).take (j - start (incNbrList G) u))).1]⟩)
     with ⟨v_t, eid_t⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, j = start (incNbrList G) u + r := ⟨j - start (incNbrList G) u, by omega⟩
-    have hr : r < (incidences G u).length := by omega
+  · obtain ⟨r, rfl⟩ : ∃ r, j = start (incNbrList G) u + r := ⟨j - start (incNbrList G) u, by wr_omega⟩
+    have hr : r < (incidences G u).length := by wr_omega
     rw [Nat.add_sub_cancel_left]
-    rw [show start (incNbrList G) u + r + 1 - start (incNbrList G) u = r + 1 by omega,
+    rw [show start (incNbrList G) u + r + 1 - start (incNbrList G) u = r + 1 by wr_omega,
       shadowScanList_take_succ u _ hr]
     have hsub : ∀ x ∈ (incidences G u).take r, x ∈ incidences G u :=
       fun x hx => List.mem_of_mem_take hx
@@ -495,13 +495,13 @@ theorem shadowScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     have hleb : (targets G.n (incEidList G)).length = start (incNbrList G) G.n := by
       rw [length_targets, start_incEidList_eq]
     have hsu := start_succ (incNbrList G) u
-    have hsn := start_mono (incNbrList G) (show u + 1 ≤ G.n by omega)
-    have hNB : (targets G.n (incNbrList G))[start (incNbrList G) u + r]'(by omega) =
+    have hsn := start_mono (incNbrList G) (show u + 1 ≤ G.n by wr_omega)
+    have hNB : (targets G.n (incNbrList G))[start (incNbrList G) u + r]'(by wr_omega) =
         ((incidences G u).getD r (0, 0)).1 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu (by rw [hdeg]; exact hr),
         incNbrList, List.getD_eq_getElem _ _ (by simp [hr]), List.getElem_map,
         ← List.getD_eq_getElem _ (0, 0) hr]
-    have hEB : (targets G.n (incEidList G))[start (incNbrList G) u + r]'(by omega) =
+    have hEB : (targets G.n (incEidList G))[start (incNbrList G) u + r]'(by wr_omega) =
         ((incidences G u).getD r (0, 0)).2 := by
       rw [← List.getD_eq_getElem _ 0, ← start_incEidList_eq G u,
         targets_getD hu (by rw [length_incEidList]; exact hr),
@@ -516,11 +516,11 @@ theorem shadowScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
     have hlen_eq := hinvS.len_eq
     have hlen_le := hinvS.length_le
     have hpadE : (padList (G.m + G.m) (edgeCells es')).length = G.m + G.m :=
-      length_padList (by rw [length_edgeCells]; omega)
-    have hpadOE : (padList G.m oe').length = G.m := length_padList (by omega)
+      length_padList (by rw [length_edgeCells]; wr_omega)
+    have hpadOE : (padList G.m oe').length = G.m := length_padList (by wr_omega)
     sep_step -- v := mem[nb + j]
     rw [hNB] at hv; subst hv
-    have hgetL : last'[((incidences G u).getD r (0, 0)).1]'(by omega) =
+    have hgetL : last'[((incidences G u).getD r (0, 0)).1]'(by wr_omega) =
         last'.getD ((incidences G u).getD r (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if u < v
     · sep_step -- if mem[last + v] == u
@@ -540,15 +540,15 @@ theorem shadowScan_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
         rw [padList_set_two hlt_m u ((incidences G u).getD r (0, 0)).1]
         have hset_oe : (padList G.m oe').set es'.length ((incidences G u).getD r (0, 0)).2 =
             padList G.m (oe' ++ [((incidences G u).getD r (0, 0)).2]) := by
-          rw [hlen_eq, padList_set_append (by omega)]
+          rw [hlen_eq, padList_set_append (by wr_omega)]
         sep_step -- mem[oe + me] := eid
         rw [hset_oe]
         have hpadE' : (padList (G.m + G.m)
             (edgeCells (es' ++ [(u, ((incidences G u).getD r (0, 0)).1)]))).length = G.m + G.m :=
-          length_padList (by rw [length_edgeCells]; simp; omega)
+          length_padList (by rw [length_edgeCells]; simp; wr_omega)
         sep_run
     · unfold shadowStep
-      rw [ite_neg' (by omega)]
+      rw [ite_neg' (by wr_omega)]
       sep_run
   · rw [Nat.add_sub_cancel_left, List.take_length]
     sep_run
@@ -653,10 +653,10 @@ theorem simpleShadow_meets {w : ℕ} {p : Program} {f scanP : ℕ} (hw : 1 < 2 ^
       have hnext := hinv.step_outer hvalid hcond
       have hsucc := start_succ (incNbrList G) u
       have hdeg := length_incNbrList G u
-      have hmono := start_mono (incNbrList G) (show u + 1 ≤ G.n by omega)
+      have hmono := start_mono (incNbrList G) (show u + 1 ≤ G.n by wr_omega)
       sep_step -- me := scanP(...)
       sep_step -- u := u + 1
-    · obtain rfl : u = G.n := by have := hinv.k_le; omega
+    · obtain rfl : u = G.n := by have := hinv.k_le; wr_omega
       obtain ⟨hshadow, hm_le⟩ := hinv.isSimpleShadow hvalid
       sep_step -- mem[h + 1] := me
       have hm_eq : es.length = ({ n := G.n, edges := es } : Graph).m := rfl
@@ -664,7 +664,7 @@ theorem simpleShadow_meets {w : ℕ} {p : Program} {f scanP : ℕ} (hw : 1 < 2 ^
       sep_apply simpleShadowAssn_intro (h := h) (G' := ⟨G.n, es⟩) (origE := oeL) (last := lastL)
         hshadow hm_le hinv.last_len
       sep_run
-  · rw [hstart, simpleShadowCost]; push_cast; omega
+  · rw [hstart, simpleShadowCost]; push_cast; wr_omega
 
 /-! ### The module -/
 

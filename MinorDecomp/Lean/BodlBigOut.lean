@@ -43,7 +43,7 @@ lemma bgH_isValid {T : List ℕ} {K : ℕ} (hT : ∀ i < T.length, T.getD i 0 < 
   intro e he
   simp only [bgH, List.mem_map, List.mem_range] at he
   obtain ⟨i, hi, rfl⟩ := he
-  exact ⟨by have := hT i hi; simp only [bgH]; omega, by simp [bgH]⟩
+  exact ⟨by have := hT i hi; simp only [bgH]; wr_omega, by simp [bgH]⟩
 
 /-- The edge numbers at a node `t < K` of the star are the `i` with `T[i] = t`. -/
 lemma mem_incEidList_bgH {T : List ℕ} {K t j : ℕ} (ht : t < K) :
@@ -58,7 +58,7 @@ lemma mem_incEidList_bgH {T : List ℕ} {K t j : ℕ} (ht : t < K) :
     simp only at h
     rcases h with ⟨h1, _⟩ | ⟨_, h2⟩
     · exact ⟨hj, h1⟩
-    · omega
+    · wr_omega
   · rintro ⟨hj, h⟩
     have he : (bgH T K).edges.getD j (0, 0) = (T.getD j 0, K) := by
       simp [bgH, List.getD_eq_getElem?_getD, hj]
@@ -74,7 +74,7 @@ lemma mem_bgEx {Il T : List ℕ} {K t : ℕ} (ht : t < K) (hTl : T.length = Il.l
   simp only [bgEx, List.mem_map, mem_incEidList_bgH ht]
   constructor
   · rintro ⟨j, ⟨hj, hjt⟩, rfl⟩
-    have hjI : j < Il.length := by omega
+    have hjI : j < Il.length := by wr_omega
     rw [List.getD_eq_getElem _ _ hjI, hnd.idxOf_getElem]
     exact ⟨List.getElem_mem hjI, hjt⟩
   · rintro ⟨hv, hvt⟩
@@ -107,10 +107,10 @@ lemma length_bgPairCells_take (T : List ℕ) (K i : ℕ) (hi : i ≤ T.length) :
   induction i with
   | zero => simp
   | succ j ih =>
-    rw [List.range_succ, List.flatMap_append, List.length_append, ih (by omega)]
+    rw [List.range_succ, List.flatMap_append, List.length_append, ih (by wr_omega)]
     simp only [List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_cons,
       List.length_nil]
-    omega
+    wr_omega
 
 lemma length_bgPairCells (T : List ℕ) (K : ℕ) :
     (bgPairCells T K).length = T.length + T.length :=
@@ -137,20 +137,20 @@ theorem bgPairs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [Assn.list tw T,
       Assn.list ob ((List.range i).flatMap (fun j => [T.getD j 0, K]) ++
         List.replicate (T.length + T.length - (i + i)) 0)]⟩
-  · have hi : i < T.length := by omega
-    have hl := length_bgPairCells_take T K i (by omega)
+  · have hi : i < T.length := by wr_omega
+    have hl := length_bgPairCells_take T K i (by wr_omega)
     have hT : T[i] = T.getD i 0 := (List.getD_eq_getElem _ _ hi).symm
     sep_step
-    rw [lf_set_append_zeros' _ _ _ _ hl (by omega)]
+    rw [lf_set_append_zeros' _ _ _ _ hl (by wr_omega)]
     sep_step
     rw [lf_set_append_zeros' _ _ _ _ (by simp only [List.length_append, hl,
-        List.length_singleton]) (by omega), hT,
+        List.length_singleton]) (by wr_omega), hT,
       show (List.range i).flatMap (fun j => [T.getD j 0, K]) ++ [T.getD i 0] ++ [K] =
         (List.range (i + 1)).flatMap (fun j => [T.getD j 0, K]) by
         rw [List.range_succ, List.flatMap_append]; simp,
       show T.length + T.length - (i + i) - 1 - 1 = T.length + T.length - ((i + 1) + (i + 1)) by
-        omega]
-  · rw [show T.length + T.length - (T.length + T.length) = 0 by omega, List.replicate_zero,
+        wr_omega]
+  · rw [show T.length + T.length - (T.length + T.length) = 0 by wr_omega, List.replicate_zero,
       List.append_nil]
     sep_run
 
@@ -158,7 +158,7 @@ theorem bgPairs_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
 
 private lemma bo_getElem_last (a : ℕ) (P : List ℕ) (l : ℕ)
     (h : 1 + P.length < (a :: (P ++ [l])).length) : (a :: (P ++ [l]))[1 + P.length] = l := by
-  simp [show 1 + P.length = P.length + 1 by omega]
+  simp [show 1 + P.length = P.length + 1 by wr_omega]
 
 /-- Skip the `K` bags at `dd`; the result is the place of the words after them. -/
 wram_def tdSkip (dd, K) {
@@ -184,21 +184,21 @@ theorem tdSkip_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     Meets w p f ((tdSkipSpec w).withCost fun x _ => 30 * (encLists x.1).length + 20) := by
   sep_enter ⟨ls, E⟩ with hdd hw1
   have hEl : (encLists ls).length = 1 + (ls.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   have hKf := length_le_flatMap_encList ls
   sep_step
   sep_for fun t => ⟨[dd, ls.length, 1 + ((ls.take t).flatMap encList).length, t, 0],
     t ≤ ls.length,
     20 * ((ls.flatMap encList).length - ((ls.take t).flatMap encList).length) + 5,
     [Assn.list dd (encLists ls ++ E)]⟩
-  · have ht : t < ls.length := by omega
+  · have ht : t < ls.length := by wr_omega
     have hsplit := encLists_split ls ht E
     have hPs := length_flatMap_encList_take_succ ls ht
     have hPle := length_flatMap_encList_take_le ls (t + 1)
     have hread : ((ls.length :: ((ls.take t).flatMap encList ++ [ls[t].length])) ++ ls[t] ++
           ((ls.drop (t + 1)).flatMap encList ++ E))[1 +
-            ((ls.take t).flatMap encList).length]'(by simp; omega) = ls[t].length := by
-      rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+            ((ls.take t).flatMap encList).length]'(by simp; wr_omega) = ls[t].length := by
+      rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
       exact bo_getElem_last _ _ _ _
     rw [hsplit]
     sep_step
@@ -231,7 +231,7 @@ lemma bo_join (X a : ℕ) (H : Graph) (hH : H.IsValid) (ha : H.encode.length = a
     rw [incAssn_eq_lists, Assn.list_append, Assn.list_append, Assn.list_append]
     simp only [List.length_append, h1, h2, ha, mul_assoc, Nat.add_assoc]
   rw [e]
-  exact Assn.list_le_block (by simp only [List.length_append, h1, h2, h3, ha]; omega)
+  exact Assn.list_le_block (by simp only [List.length_append, h1, h2, h3, ha]; wr_omega)
 
 /-- The size of the work area of `bgOut`: the star, then its incidence lists. -/
 def bgOutZ (K KI : ℕ) : ℕ := 1 + 1 + (KI + KI) + (K + 1 + 1 + (KI + KI) + (KI + KI))
@@ -307,11 +307,11 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
   rw [List.take_length] at hLFl
   have hst : start (incEidList (bgH x.T x.D.k)) x.D.bags.length ≤ x.T.length + x.T.length := by
     have h1 := start_mono (incEidList (bgH x.T x.D.k)) (show x.D.bags.length ≤ x.D.k + 1 by
-      rw [show x.D.k = x.D.bags.length from rfl]; omega)
+      rw [show x.D.k = x.D.bags.length from rfl]; wr_omega)
     have h2 : start (incEidList (bgH x.T x.D.k)) (x.D.k + 1) = x.T.length + x.T.length := by
       rw [start_incEidList_eq, show x.D.k + 1 = (bgH x.T x.D.k).n from rfl,
         start_incNbrList_eq hHv, hHm]
-    omega
+    wr_omega
   have hEl : x.D.encode.length = (encLists x.D.bags).length + (encPairs x.D.treeEdges).length := by
     rw [hEn, List.length_append]
   have hP := length_encPairs x.D.treeEdges
@@ -320,7 +320,7 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
         (encPairs x.D.treeEdges).length := by
     rw [hEnc]; simp only [List.length_append, List.length_singleton]
   have hEl2 : (encLists x.D.bags).length = 1 + (x.D.bags.flatMap encList).length := by
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
   sep_step
   rw [hK0] at hK
   subst hK
@@ -335,7 +335,7 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
     rw [hHm, hT, show (bgH x.T x.D.k).n = x.D.k + 1 from rfl, list_replicate_split X (1 + 1 + _),
       list_replicate_split X (1 + 1), list_replicate_split X 1 1,
       show X + (1 + 1 + (x.Il.length + x.Il.length)) = X + 2 + (x.Il.length + x.Il.length) by
-        omega])
+        wr_omega])
   sep_step
   sep_step
   sep_step from ((x.T, x.D.k) : List ℕ × ℕ)
@@ -359,7 +359,7 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
   sep_apply tl_tank_zero _
   sep_apply (show Assn.list ob (List.replicate x.L 0) = Assn.list ob (List.replicate 1 0) *
       Assn.list (ob + 1) (List.replicate (x.L - 1) 0) by
-    rw [← list_replicate_split]; congr 2; omega)
+    rw [← list_replicate_split]; congr 2; wr_omega)
   sep_step
   sep_apply incAssn_eq_lists (X + 2 + (x.Il.length + x.Il.length))
     (X + 2 + (x.Il.length + x.Il.length) + (bgH x.T x.D.k).n + 1)
@@ -369,16 +369,16 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
   rw [show X + 2 + (x.Il.length + x.Il.length) + (bgH x.T x.D.k).n + 1 +
       ((bgH x.T x.D.k).m + (bgH x.T x.D.k).m) =
     X + 2 + (x.Il.length + x.Il.length) + x.D.k + 2 + (x.Il.length + x.Il.length) by
-    rw [hHm, hT, hHn]; omega]
+    rw [hHm, hT, hHn]; wr_omega]
   sep_apply adj_eq (X + 2 + (x.Il.length + x.Il.length))
     (X + 2 + (x.Il.length + x.Il.length) + x.D.k + 2 + (x.Il.length + x.Il.length))
     (bgH x.T x.D.k).n (incEidList (bgH x.T x.D.k))
   rw [hEn]
   have hexl : ∀ t < x.D.bags.length, ∀ j ∈ incEidList (bgH x.T x.D.k) t, j < x.Il.length := by
     intro t ht j hj
-    rw [mem_incEidList_bgH (by omega)] at hj
-    omega
-  have hbk : x.D.bags.length ≤ (bgH x.T x.D.k).n := by rw [hHn]; omega
+    rw [mem_incEidList_bgH (by wr_omega)] at hj
+    wr_omega
+  have hbk : x.D.bags.length ≤ (bgH x.T x.D.k).n := by rw [hHn]; wr_omega
   sep_step from (⟨x.phl, x.Il, incEidList (bgH x.T x.D.k), (bgH x.T x.D.k).n, x.D.bags,
     encPairs x.D.treeEdges, x.L - 1⟩ : LfBagsArg)
   subst hq
@@ -389,7 +389,7 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
   have hm0 : ∀ h, (encLists x.D.bags ++ encPairs x.D.treeEdges)[(encLists x.D.bags).length]'h =
       x.D.treeEdges.length := by
     intro h
-    rw [List.getElem_append_right (by omega)]
+    rw [List.getElem_append_right (by wr_omega)]
     simp [encPairs]
   sep_step
   rw [hm0] at he
@@ -397,7 +397,7 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
   sep_apply Assn.list_append dd (encLists x.D.bags) (encPairs x.D.treeEdges)
   sep_apply Assn.list_append (ob + 1) LF (List.replicate (x.L - 1 - LF.length) 0)
   rw [show x.L - 1 - LF.length = (encPairs x.D.treeEdges).length +
-      (x.L - (bigLiftTD x.phl (bgEx x.Il x.T x.D.k) x.D).encode.length) by omega,
+      (x.L - (bigLiftTD x.phl (bgEx x.Il x.T x.D.k) x.D).encode.length) by wr_omega,
     List.replicate_add, Assn.list_append (ob + 1 + LF.length), List.length_replicate]
   sep_step from ((encPairs x.D.treeEdges,
     List.replicate (encPairs x.D.treeEdges).length 0) : List ℕ × List ℕ)
@@ -416,12 +416,12 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
     (bgH x.T x.D.k).n (incEidList (bgH x.T x.D.k))).symm
   rw [← bo_offsets_eid, show X + 2 + (x.Il.length + x.Il.length) + x.D.k + 2 +
       (x.Il.length + x.Il.length) = X + 2 + (x.Il.length + x.Il.length) + (bgH x.T x.D.k).n + 1 +
-        ((bgH x.T x.D.k).m + (bgH x.T x.D.k).m) by rw [hHm, hT, hHn]; omega]
+        ((bgH x.T x.D.k).m + (bgH x.T x.D.k).m) by rw [hHm, hT, hHn]; wr_omega]
   sep_apply (incAssn_eq_lists (X + 2 + (x.Il.length + x.Il.length))
     (X + 2 + (x.Il.length + x.Il.length) + (bgH x.T x.D.k).n + 1)
     (X + 2 + (x.Il.length + x.Il.length) + (bgH x.T x.D.k).n + 1 +
       ((bgH x.T x.D.k).m + (bgH x.T x.D.k).m)) (bgH x.T x.D.k)).symm
-  rw [show X + 2 + (x.Il.length + x.Il.length) = X + (2 + (x.Il.length + x.Il.length)) by omega]
+  rw [show X + 2 + (x.Il.length + x.Il.length) = X + (2 + (x.Il.length + x.Il.length)) by wr_omega]
   sep_apply bo_join X (2 + (x.Il.length + x.Il.length)) (bgH x.T x.D.k) hHv
     (by rw [hHenc]; simp only [List.length_append, List.length_cons, List.length_nil,
       length_bgPairCells, hT])
@@ -432,6 +432,6 @@ theorem bgOut_meets {w : ℕ} {p : Program} {f bags cp pairs ibd skp : ℕ}
     show 1 + 1 + (x.Il.length + x.Il.length) + (x.D.k + 1 + 1 + (x.Il.length + x.Il.length) +
       (x.Il.length + x.Il.length)) = bgOutZ x.D.k x.Il.length from rfl]
   sep_step
-  all_goals (unfold bgOutCost incBuildCost; rw [hHm, hHn]; push_cast; omega)
+  all_goals (unfold bgOutCost incBuildCost; rw [hHm, hHn]; push_cast; wr_omega)
 
 end MinorDecomp

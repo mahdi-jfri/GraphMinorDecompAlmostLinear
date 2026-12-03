@@ -51,8 +51,8 @@ lemma lsPartSet_succ (I D : List ℕ) (c j : ℕ) :
       · exact Or.inr ⟨t, ht, hd, hv⟩
       · exact Or.inl hv.symm
     · rintro (rfl | ⟨t, ht, hd, hv⟩)
-      · exact ⟨j, by omega, h, rfl⟩
-      · exact ⟨t, by omega, hd, hv⟩
+      · exact ⟨j, by wr_omega, h, rfl⟩
+      · exact ⟨t, by wr_omega, hd, hv⟩
   · constructor
     · rintro ⟨t, ht, hd, hv⟩
       rw [mem_lsPartSet]
@@ -61,7 +61,7 @@ lemma lsPartSet_succ (I D : List ℕ) (c j : ℕ) :
       · exact absurd hd h
     · rw [mem_lsPartSet]
       rintro ⟨t, ht, hd, hv⟩
-      exact ⟨t, by omega, hd, hv⟩
+      exact ⟨t, by wr_omega, hd, hv⟩
 
 lemma lsPartCount_succ (D : List ℕ) (c j : ℕ) :
     lsPartCount D c (j + 1) = if D.getD j 0 = c then lsPartCount D c j + 1 else lsPartCount D c j := by
@@ -81,9 +81,9 @@ lemma card_lsPartSet {I D : List ℕ} {β : ℕ} (hI : (I.take β).Nodup) (hβ :
   unfold lsPartSet lsPartCount
   refine Finset.card_image_of_injOn fun a ha b hb hab => ?_
   simp only [Finset.coe_filter, Finset.mem_range, Set.mem_ofPred_eq] at ha hb
-  have hab' : (I.take β)[a]'(by simp; omega) = (I.take β)[b]'(by simp; omega) := by
+  have hab' : (I.take β)[a]'(by simp; wr_omega) = (I.take β)[b]'(by simp; wr_omega) := by
     simp only [List.getElem_take]
-    rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hab
+    rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hab
   exact (List.Nodup.getElem_inj_iff hI).mp hab'
 
 /-- The path count asked of the flow for side bounds `b₁, b₂`, cap `β` and counts
@@ -231,14 +231,14 @@ lemma lsPartCount_sum_le (D : List ℕ) (j : ℕ) :
   | zero => simp [lsPartCount_zero]
   | succ j ih =>
     rw [lsPartCount_succ, lsPartCount_succ, lsPartCount_succ]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 theorem lsSetMarks_meets {w : ℕ} {p : Program} {f fillP : ℕ}
     (hp : p.procs[f]? = some (lsSetMarks fillP))
     (hfill : Meets w p fillP ((fillSpec w).withCost fun x _ => 14 * x.1.length + 10)) :
     Meets w p f ((lsSetMarksSpec w).withCost fun x _ => 42 * x.1 + 40 * x.2.1.length + 140) := by
   sep_enter ⟨n, I, D, mA, mB, mV, b₁, b₂⟩ with hDI hIn hD3 hlA hlB hlV hw
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step from (mA, 0)
   sep_step from (mB, 0)
   sep_step from (mV, 1)
@@ -262,7 +262,7 @@ theorem lsSetMarks_meets {w : ℕ} {p : Program} {f fillP : ℕ}
         Assn.list mBP (lsMarkArr n (lsPartSet I D 1 j) 1 0),
         Assn.list mVP (lsMarkArr n (lsPartSet I D 2 j) 0 1)]⟩) with ⟨i0, d0⟩
   · have hIj : I[j]'hhi = I.getD j 0 := (List.getD_eq_getElem _ _ _).symm
-    have hDj : D[j]'(by omega) = D.getD j 0 := (List.getD_eq_getElem _ _ _).symm
+    have hDj : D[j]'(by wr_omega) = D.getD j 0 := (List.getD_eq_getElem _ _ _).symm
     have hi_lt : I.getD j 0 < n := hIn j hhi
     have hd3 : D.getD j 0 < 3 := hD3 j hhi
     have hlenA := length_lsMarkArr n (lsPartSet I D 0 j) 1 0
@@ -275,10 +275,10 @@ theorem lsSetMarks_meets {w : ℕ} {p : Program} {f fillP : ℕ}
     rw [hDj] at *
     sep_step
     · have h0 : D.getD j 0 = 0 := by assumption
-      rw [lsPartSet_succ_of_eq h0, lsPartSet_succ_of_ne (by omega : D.getD j 0 ≠ 1),
-        lsPartSet_succ_of_ne (by omega : D.getD j 0 ≠ 2), lsPartCount_succ_of_eq h0,
-        lsPartCount_succ_of_ne (by omega : D.getD j 0 ≠ 1),
-        lsPartCount_succ_of_ne (by omega : D.getD j 0 ≠ 2)]
+      rw [lsPartSet_succ_of_eq h0, lsPartSet_succ_of_ne (by wr_omega : D.getD j 0 ≠ 1),
+        lsPartSet_succ_of_ne (by wr_omega : D.getD j 0 ≠ 2), lsPartCount_succ_of_eq h0,
+        lsPartCount_succ_of_ne (by wr_omega : D.getD j 0 ≠ 1),
+        lsPartCount_succ_of_ne (by wr_omega : D.getD j 0 ≠ 2)]
       sep_step
       rw [lsMarkArr_set]
       sep_run
@@ -286,13 +286,13 @@ theorem lsSetMarks_meets {w : ℕ} {p : Program} {f fillP : ℕ}
       sep_step
       · have h1 : D.getD j 0 = 1 := by assumption
         rw [lsPartSet_succ_of_ne h0, lsPartSet_succ_of_eq h1,
-          lsPartSet_succ_of_ne (by omega : D.getD j 0 ≠ 2), lsPartCount_succ_of_ne h0,
-          lsPartCount_succ_of_eq h1, lsPartCount_succ_of_ne (by omega : D.getD j 0 ≠ 2)]
+          lsPartSet_succ_of_ne (by wr_omega : D.getD j 0 ≠ 2), lsPartCount_succ_of_ne h0,
+          lsPartCount_succ_of_eq h1, lsPartCount_succ_of_ne (by wr_omega : D.getD j 0 ≠ 2)]
         sep_step
         rw [lsMarkArr_set]
         sep_run
       · have h1 : D.getD j 0 ≠ 1 := by assumption
-        have h2 : D.getD j 0 = 2 := by omega
+        have h2 : D.getD j 0 = 2 := by wr_omega
         rw [lsPartSet_succ_of_ne h0, lsPartSet_succ_of_ne h1, lsPartSet_succ_of_eq h2,
           lsPartCount_succ_of_ne h0, lsPartCount_succ_of_ne h1, lsPartCount_succ_of_eq h2]
         sep_step
@@ -301,14 +301,14 @@ theorem lsSetMarks_meets {w : ℕ} {p : Program} {f fillP : ℕ}
   · have hsum := lsPartCount_sum_le D I.length
     sep_run
     all_goals first
-      | omega
-      | (simp only [lsFlowK]; split_ifs <;> omega)
+      | wr_omega
+      | (simp only [lsFlowK]; split_ifs <;> wr_omega)
 
 /-- The numbers in `lsPartSet` are vertices of `G*`. -/
 lemma lsPartSet_lt {I D : List ℕ} {n β c : ℕ} (hβ : β ≤ I.length)
     (hIn : ∀ t < I.length, I.getD t 0 < n) : ∀ v ∈ lsPartSet I D c β, v < n := by
   intro v hv
   obtain ⟨t, ht, _, rfl⟩ := mem_lsPartSet.mp hv
-  exact hIn t (by omega)
+  exact hIn t (by wr_omega)
 
 end MinorDecomp

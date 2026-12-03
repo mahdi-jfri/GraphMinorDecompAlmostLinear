@@ -55,7 +55,7 @@ theorem _root_.MinorDecomp.IsSplitState.mapOut_nbr {C mapOut : List ℕ} (hVA : 
   obtain ⟨h1, h2⟩ := hSp.mapOut_spec j hj
   let t0 : S.ActiveNode := ⟨t, hSp.t_lt, hSp.t_act⟩
   have ht0_deg : 2 ≤ S.activeTree.degree t0 := (hVA.1.two_le_degree_iff t0).mpr hSp.t_int
-  set h := S.eToH.getD (C.getD j 0) 0 with hh_def
+  wr_set h := S.eToH.getD (C.getD j 0) 0 with hh_def
   have hha : h ∈ S.nodeHalfEdges t ∧ S.hTorsoE.getD h 0 = C.getD j 0 := by
     have he := he0_mem
     simp only [SBDState.torsoEdgeSet, List.mem_toFinset, List.mem_map] at he
@@ -64,7 +64,7 @@ theorem _root_.MinorDecomp.IsSplitState.mapOut_nbr {C mapOut : List ℕ} (hVA : 
     rw [hh_def, ← hEq, hh'_eq]; exact ⟨hh', rfl⟩
   have hh_lt : h < 2 * S.teNext := ((hVA.1.node_dll t hSp.t_lt hSp.t_act).1.bounds h hha.1).2
   have hte_act := ((hVA.1.node_dll t hSp.t_lt hSp.t_act).2.2.1 h).mp hha.1
-  set te := S.hEdge.getD h 0
+  wr_set te := S.hEdge.getD h 0
   have hh1 : h ∈ S'.nodeHalfEdges S.nodeNext :=
     (hSp.dll_tC.2 h).mpr (Or.inr ⟨hha.1, by rwa [hha.2]⟩)
   have he1_e2h : S'.eToH.getD (mapOut.getD j 0) 0 = h := by
@@ -91,8 +91,8 @@ theorem _root_.MinorDecomp.IsSplitState.mapOut_nbr {C mapOut : List ℕ} (hVA : 
   have hcon := hSO'.contracted
   have hn2 : 2 ≤ S'.activeTree.degree nN' := hcon.deg_u
   have h2' : mapOut.getD j 0 ∈ S'.torsoEdgeSet nN'.1 := by rw [hnN']; exact h2
-  set v' := arenaEdgeNbr hVA'.1 nN' hn2 (mapOut.getD j 0)
-  set v := arenaEdgeNbr hVA.1 t0 ht0_deg (C.getD j 0)
+  wr_set v' := arenaEdgeNbr hVA'.1 nN' hn2 (mapOut.getD j 0)
+  wr_set v := arenaEdgeNbr hVA.1 t0 ht0_deg (C.getD j 0)
   have hv'v : v'.1 = v.1 := by
     rw [arenaEdgeNbr_val hVA'.1 hn2 h2', arenaEdgeNbr_val hVA.1 ht0_deg he0_mem]; exact hnbr
   have hadj : S'.activeTree.Adj v' nN' := (arenaEdgeNbr_adj hVA'.1 hn2 h2').symm
@@ -328,7 +328,7 @@ theorem UpInvAt.case22Imp (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
           · have hCe : E.toFinset = {e} := by
               ext a
               rw [List.mem_toFinset, Finset.mem_singleton]
-              exact ⟨fun ha => List.eq_of_length_le_one (by omega) ha heE', fun h => h ▸ heE'⟩
+              exact ⟨fun ha => List.eq_of_length_le_one (by wr_omega) ha heE', fun h => h ▸ heE'⟩
             have hside : hVA.1.toSBD.edgeSide (arenaEdgeNbr hVA.1 pN ht e) pN =
                 partSide G S pN.1 E := by
               rw [side_arenaEdgeNbr hVA.1 ht (hUsub heU), partSide, hCe,
@@ -413,7 +413,7 @@ theorem UpInvAt.case22Steps (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
       List.length_append, Finset.card_sdiff_of_subset (Finset.singleton_subset_iff.mpr he_t),
       Finset.card_singleton, hcard] at hcov
     rw [List.length_cons] at hrem
-    have hL : Lst.length = 1 := by omega
+    have hL : Lst.length = 1 := by wr_omega
     have hfil : (Es ++ [Lst]).filter (fun C => 2 ≤ C.length) =
         Es.filter fun C => 2 ≤ C.length := by
       simp [List.filter_append, hL]
@@ -446,12 +446,12 @@ theorem UpInvAt.case22Steps (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
     have hlen' : U.length ≤ mapOut1.length := hlen
     have hU' : U.Nodup := hU
     have htake : mapOut1.take U.length = U.map τ := by
-      refine List.ext_getElem (by rw [List.length_take, List.length_map]; omega) ?_
+      refine List.ext_getElem (by rw [List.length_take, List.length_map]; wr_omega) ?_
       intro j h₁ h₂
       have hj : j < U.length := by rw [List.length_map] at h₂; exact h₂
       rw [List.getElem_take, List.getElem_map]
       change _ = mapOut1.getD (U.idxOf U[j]) 0
-      rw [hU'.idxOf_getElem j hj, List.getD_eq_getElem _ 0 (by omega)]
+      rw [hU'.idxOf_getElem j hj, List.getD_eq_getElem _ 0 (by wr_omega)]
     rw [show (e_t :: Es.flatten).length = U.length from rfl, htake, csrBigParts_map,
       show csrBigParts off U n = _ from hcsr] at hc
     have h := hI.case22Imp hp ht he_t htN htpar htP hQ hUmem hSp hVA1 hτ hτinj hc hVA'
@@ -464,7 +464,7 @@ theorem UpInvAt.case22Steps (hI : UpInvAt G k s S P hVA) {pN tN : S.ActiveNode}
       by_cases hx : x ∈ P
       · simp [hx]
       · simp only [hx, or_false, false_or]
-        constructor <;> intro h <;> omega
+        constructor <;> intro h <;> wr_omega
     rw [hset] at h
     exact h
 

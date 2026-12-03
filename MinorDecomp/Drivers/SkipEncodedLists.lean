@@ -54,8 +54,8 @@ theorem skipEncodedLists_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlen : ((l :: ls).flatMap encList).length =
         1 + l.length + (ls.flatMap encList).length := by
       rw [hmem, List.length_cons, List.length_append]
-      omega
-    have hfit' : a + 1 + l.length + (ls.flatMap encList).length < 2 ^ w := by omega
+      wr_omega
+    have hfit' : a + 1 + l.length + (ls.flatMap encList).length < 2 ^ w := by wr_omega
     have hmeas : ls.length < N := by simpa using hNlen
     have hn : (l :: ls).length ≠ 0 := by simp
     rw [hmem]
@@ -64,8 +64,8 @@ theorem skipEncodedLists_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     sep_step
     sep_step from ls
-    have hretFit : endPtr < 2 ^ w := by omega
-    have hret : endPtr = a + ((l :: ls).flatMap encList).length := by omega
+    have hretFit : endPtr < 2 ^ w := by wr_omega
+    have hret : endPtr = a + ((l :: ls).flatMap encList).length := by wr_omega
     sep_apply (Assn.list_append (a + 1) l (ls.flatMap encList)).symm
     sep_apply (Assn.list_cons a l.length _).symm
     sep_run

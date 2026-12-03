@@ -384,46 +384,46 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
     Meets w prog f (folioApexMarkerQuotQuerySpec w C_wt C_bq) := by
   sep_enter ⟨ctx, origV, t, alive, exposed, hasY, s, r⟩ with
     h10 hinv hApex horigLen horigW h3p hkbqW hoSF hnbSF hinXF horigVF hexpF hhasYF hphiBF hhF
-  set Q := folioApexQuotGraph ctx exposed hasY
-  set L := folioApexQuotLabelled ctx exposed hasY
-  set nExp := (qVerts ctx.n₀ exposed).length
-  set N := ctx.p * ctx.p + 1
-  set wtB := C_wt ctx.kDyn * (2 * ctx.n₀ + ctx.m₀ + 2)
-  set bqIn := 2 * ctx.n₀ + ctx.m₀ + wtB + 2
-  set bqB := 1 + C_bq (widthTestBound ctx.kDyn, (apexGridBagFormula ctx.p).encode) * bqIn
-  set witCapMax := witnessBound N 0 (ctx.n₀ + 1) (ctx.m₀ + ctx.n₀)
-  set sp := folioApexMarkerQuotQuerySpace C_wt C_bq ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
+  wr_set Q := folioApexQuotGraph ctx exposed hasY
+  wr_set L := folioApexQuotLabelled ctx exposed hasY
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set N := ctx.p * ctx.p + 1
+  wr_set wtB := C_wt ctx.kDyn * (2 * ctx.n₀ + ctx.m₀ + 2)
+  wr_set bqIn := 2 * ctx.n₀ + ctx.m₀ + wtB + 2
+  wr_set bqB := 1 + C_bq (widthTestBound ctx.kDyn, (apexGridBagFormula ctx.p).encode) * bqIn
+  wr_set witCapMax := witnessBound N 0 (ctx.n₀ + 1) (ctx.m₀ + ctx.n₀)
+  wr_set sp := folioApexMarkerQuotQuerySpace C_wt C_bq ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
   have hsp_def : sp = 3 + folioApexExtractQuotSpace ctx.n₀ ctx.m₀ + wtB + (4 + 3 * wtB) +
       (ctx.m₀ + ctx.n₀) + witCapMax + bqB := rfl
   have hhhF_q : h + 3 + (6 + 5 * ctx.n₀ + 2 * ctx.m₀) + wtB + (4 + 3 * wtB) +
       (ctx.m₀ + ctx.n₀) + witCapMax + bqB + r < 2 ^ w := by
-    dsimp [sp, folioApexMarkerQuotQuerySpace, folioApexExtractQuotSpace, N, wtB, bqIn, bqB, witCapMax] at hhF ⊢; omega
+    dsimp [sp, folioApexMarkerQuotQuerySpace, folioApexExtractQuotSpace, N, wtB, bqIn, bqB, witCapMax] at hhF ⊢; wr_omega
   have hnExp_le : nExp ≤ ctx.n₀ := qVerts_length_le ctx.n₀ exposed
-  have hpp_w : ctx.p * ctx.p + 1 < 2 ^ w := by nlinarith
+  have hpp_w : ctx.p * ctx.p + 1 < 2 ^ w := by wr_nlinarith
   have hkbq_def : widthTestBound ctx.kDyn = 3 * (ctx.kDyn + 1) := rfl
   have hL_n : L.graph.n = nExp + 1 := rfl
   have hL_m : L.graph.m = Q.m := rfl
   have hN_le_wit : N + 1 + N * (nExp + 1) + 1 ≤ witCapMax := by
     unfold witCapMax witnessBound
-    have : N * (nExp + 1) ≤ N * (ctx.n₀ + 1) := Nat.mul_le_mul_left N (by omega)
-    omega
+    have : N * (nExp + 1) ≤ N * (ctx.n₀ + 1) := Nat.mul_le_mul_left N (by wr_omega)
+    wr_omega
   have hQm_le : Q.m ≤ ctx.m₀ + ctx.n₀ := folioApexQuotGraph_m_le
   have hQs : Q.IsSimple := folioApexQuotGraph_isSimple hinv
   have hQ_enc : Q.encode.length = 2 + 2 * Q.m := graph_encode_length Q
   have hQ_sz : Q.size + 1 ≤ 2 * ctx.n₀ + ctx.m₀ + 2 := by
-    unfold Graph.size; change (nExp + 1) + Q.m + 1 ≤ _; omega
+    unfold Graph.size; change (nExp + 1) + Q.m + 1 ≤ _; wr_omega
   have hwt_le : C_wt ctx.kDyn * (Q.size + 1) ≤ wtB := Nat.mul_le_mul_left _ hQ_sz
   -- Split 3 header cells `[h, h + 3)`
-  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 3) (by omega)
-  rw [show sp + r = 3 + (sp1 + r) by omega]
+  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 3) (by wr_omega)
+  rw [show sp + r = 3 + (sp1 + r) by wr_omega]
   sep_apply Assn.free_add' h 3 (sp1 + r)
   -- 1. Call `folioApexExtractQuotient`
-  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := folioApexExtractQuotSpace ctx.n₀ ctx.m₀) (by omega)
-  rw [show sp1 + r = folioApexExtractQuotSpace ctx.n₀ ctx.m₀ + (sp2 + r) by omega]
+  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := folioApexExtractQuotSpace ctx.n₀ ctx.m₀) (by wr_omega)
+  rw [show sp1 + r = folioApexExtractQuotSpace ctx.n₀ ctx.m₀ + (sp2 + r) by wr_omega]
   have hExtQ' := hExtQ ctx t alive exposed hasY origV s
   sep_step from (sp2 + r)
   clear hExtQ hExtQ'
-  set hp1_0 := h + 3 + folioApexExtractQuotSpace ctx.n₀ ctx.m₀
+  wr_set hp1_0 := h + 3 + folioApexExtractQuotSpace ctx.n₀ ctx.m₀
   have hhp1_eq : hp1 = hp1_0 := by assumption
   rw [hhp1_eq]
   sep_step; sep_step -- nExp, mQ
@@ -431,13 +431,13 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
   have hmQ_eq : mQ = Q.m := by assumption
   subst hnExp_eq hmQ_eq
   sep_step; sep_step; sep_step; sep_step -- vlAddr, qToGAddr, qAddr, qEncLen
-  have hqEncL : qEncLen = Q.encode.length := by rw [hqEncLen, hQ_enc]; omega
+  have hqEncL : qEncLen = Q.encode.length := by rw [hqEncLen, hQ_enc]; wr_omega
   rw [hqEncL]
   -- 2. Call `WidthTest` on `Q`
-  set wtUsed := C_wt ctx.kDyn * (Q.size + 1)
-  obtain ⟨sp3, hsp3⟩ := exists_split_add' (A := sp2) (B := wtUsed) (by omega)
-  rw [show sp2 + r = wtUsed + (sp3 + r) by omega]
-  have hkDyn_w : ctx.kDyn < 2 ^ w := by unfold widthTestBound at hkbqW; omega
+  wr_set wtUsed := C_wt ctx.kDyn * (Q.size + 1)
+  obtain ⟨sp3, hsp3⟩ := exists_split_add' (A := sp2) (B := wtUsed) (by wr_omega)
+  rw [show sp2 + r = wtUsed + (sp3 + r) by wr_omega]
+  have hkDyn_w : ctx.kDyn < 2 ^ w := by unfold widthTestBound at hkbqW; wr_omega
   sep_step from (ctx.kDyn, Q, sp3 + r)
   clear hWt
   have hres_wt : WidthTestResult Q ctx.kDyn res := by assumption
@@ -447,18 +447,18 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
       exfalso
       obtain ⟨D0, hD0, hD0w⟩ := folioApexQuotGraph_tw hinv
       obtain ⟨j, hj⟩ := hres_wt D0 hD0
-      have := hD0w j; omega
+      have := hD0w j; wr_omega
     | some D => exact ⟨D, rfl⟩
   obtain ⟨D, rfl⟩ := hres_some
   dsimp only [WidthTestResult, widthTestWords] at *
   obtain ⟨hD_td, hD_w⟩ := hres_wt
   sep_step; sep_step -- tdPtr, tdLen
-  have hD_enc_le : D.encode.length ≤ wtB := by omega
+  have hD_enc_le : D.encode.length ≤ wtB := by wr_omega
   -- 3. Call `folioApexUnpackTd`
-  set sTd := folioApexUnpackTdSpace D.encode.length
-  have hsTd_le : sTd ≤ 4 + 3 * wtB := by unfold sTd folioApexUnpackTdSpace; omega
-  obtain ⟨sp4, hsp4⟩ := exists_split_add' (A := sp3) (B := sTd) (by omega)
-  rw [show sp3 + r = sTd + (sp4 + r) by omega]
+  wr_set sTd := folioApexUnpackTdSpace D.encode.length
+  have hsTd_le : sTd ≤ 4 + 3 * wtB := by unfold sTd folioApexUnpackTdSpace; wr_omega
+  obtain ⟨sp4, hsp4⟩ := exists_split_add' (A := sp3) (B := sTd) (by wr_omega)
+  rw [show sp3 + r = sTd + (sp4 + r) by wr_omega]
   sep_step from (D, sp4 + r)
   clear hUnpTd
   have hhp3_eq : hp3 = hp2 + sTd := by assumption
@@ -482,12 +482,12 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
       _ = Assn.block hp1_0 (p - hp1_0) * Assn.block p D.encode.length *
           Assn.block (p + D.encode.length) (hp2 - (p + D.encode.length)) := by
             rw [block_merge_eq' (a := hp1_0) (b := hp1_0 + 2) (n := 2) (m := p - (hp1_0 + 2)) rfl,
-                show 2 + (p - (hp1_0 + 2)) = p - hp1_0 by omega]
+                show 2 + (p - (hp1_0 + 2)) = p - hp1_0 by wr_omega]
       _ = Assn.block hp1_0 (p + D.encode.length - hp1_0) *
           Assn.block (p + D.encode.length) (hp2 - (p + D.encode.length)) := by
-            rw [block_merge_eq' (a := hp1_0) (b := p) (n := p - hp1_0) (m := D.encode.length) (by omega),
-                show p - hp1_0 + D.encode.length = p + D.encode.length - hp1_0 by omega]
-      _ = Assn.block hp1_0 (hp2 - hp1_0) := block_merge2' (by omega) (by omega)
+            rw [block_merge_eq' (a := hp1_0) (b := p) (n := p - hp1_0) (m := D.encode.length) (by wr_omega),
+                show p - hp1_0 + D.encode.length = p + D.encode.length - hp1_0 by wr_omega]
+      _ = Assn.block hp1_0 (hp2 - hp1_0) := block_merge2' (by wr_omega) (by wr_omega)
   sep_apply hfold_s2
   sep_step; sep_step; sep_step; sep_step -- kBags, boAddr, beAddr, teAddr
   sep_step -- N := p * p + 1
@@ -498,24 +498,24 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
   subst houtAddr_eq
   sep_step; sep_step; sep_step -- witCap, bqHp, kBq
   -- 4. Call `BagQuery`
-  set witCap0 := witnessBound N 0 (nExp + 1) Q.m
+  wr_set witCap0 := witnessBound N 0 (nExp + 1) Q.m
   have hwitCap_eq : witCap = witCap0 := by
     have hw : witCap = N + 1 + N * (nExp + 1) + 1 := by assumption
-    unfold witCap0 witnessBound; omega
+    unfold witCap0 witnessBound; wr_omega
   subst hwitCap_eq
   have hwitCap_le : witCap0 ≤ witCapMax := by
     unfold witCap0 witCapMax witnessBound
-    have : N * (nExp + 1) ≤ N * (ctx.n₀ + 1) := Nat.mul_le_mul_left N (by omega)
-    omega
+    have : N * (nExp + 1) ≤ N * (ctx.n₀ + 1) := Nat.mul_le_mul_left N (by wr_omega)
+    wr_omega
   have hbqIn_le : bagQueryInputSize L D ≤ bqIn := by
     unfold bagQueryInputSize
     have hds := decompSize_le_encode_length D
     change (nExp + 1) + Q.m + decompSize D + 1 ≤ 2 * ctx.n₀ + ctx.m₀ + wtB + 2
-    omega
-  set bqUsed := 1 + C_bq (widthTestBound ctx.kDyn, (apexGridBagFormula ctx.p).encode) * bagQueryInputSize L D
+    wr_omega
+  wr_set bqUsed := 1 + C_bq (widthTestBound ctx.kDyn, (apexGridBagFormula ctx.p).encode) * bagQueryInputSize L D
   have hbqUsed_le : bqUsed ≤ bqB := Nat.add_le_add_left (Nat.mul_le_mul_left _ hbqIn_le) 1
-  obtain ⟨sp5, hsp5⟩ := exists_split_add' (A := sp4) (B := Q.m + witCap0 + bqUsed) (by omega)
-  rw [show sp4 + r = Q.m + (witCap0 + (bqUsed + (sp5 + r))) by omega]
+  obtain ⟨sp5, hsp5⟩ := exists_split_add' (A := sp4) (B := Q.m + witCap0 + bqUsed) (by wr_omega)
+  rw [show sp4 + r = Q.m + (witCap0 + (bqUsed + (sp5 + r))) by wr_omega]
   sep_apply Assn.free_add' (hp2 + sTd) Q.m (witCap0 + (bqUsed + (sp5 + r)))
   sep_apply Assn.free_add' (hp2 + sTd + Q.m) witCap0 (bqUsed + (sp5 + r))
   sep_apply graph_encode_split' Q (h + 3 + 2 + ctx.n₀ + (ctx.n₀ + 1) + (ctx.n₀ + 1))
@@ -574,12 +574,12 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
       Assn.list (hp2 + 4 + D.encode.length) D.bags.flatten *
       Assn.list (hp2 + 4 + D.encode.length + D.encode.length) (edgeCells D.treeEdges) := rfl
   sep_apply hbqIn_unfold
-  set vlA := h + 3 + 2 + ctx.n₀
-  set qToGA := vlA + ctx.n₀ + 1
-  set qA := qToGA + ctx.n₀ + 1
-  set witAddr0 := hp2 + sTd + Q.m
-  have hqA_le_hp1 : qA ≤ hp1_0 := by dsimp [hp1_0, qA, qToGA, vlA, folioApexExtractQuotSpace]; omega
-  have hhp1_le_hp2 : hp1_0 ≤ hp2 := by omega
+  wr_set vlA := h + 3 + 2 + ctx.n₀
+  wr_set qToGA := vlA + ctx.n₀ + 1
+  wr_set qA := qToGA + ctx.n₀ + 1
+  wr_set witAddr0 := hp2 + sTd + Q.m
+  have hqA_le_hp1 : qA ≤ hp1_0 := by dsimp [hp1_0, qA, qToGA, vlA, folioApexExtractQuotSpace]; wr_omega
+  have hhp1_le_hp2 : hp1_0 ≤ hp2 := by wr_omega
   have hfold_s1a :
       (h + 3 ↦ nExp) * (h + 3 + 1 ↦ Q.m) * Assn.block (h + 3 + 2) ctx.n₀ *
       Assn.list vlA (folioApexQuotVLab ctx exposed) * Assn.block (vlA + (nExp + 1)) (ctx.n₀ + 1 - (nExp + 1)) ≤
@@ -596,18 +596,18 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
       _ = Assn.block (h + 3) (2 + ctx.n₀ + (nExp + 1)) *
           Assn.block (vlA + (nExp + 1)) (ctx.n₀ + 1 - (nExp + 1)) := by
             rw [block_merge_eq' (a := h + 3) (n := 1) (m := 1) rfl,
-                block_merge_eq' (a := h + 3) (n := 2) (m := ctx.n₀) (by omega),
-                block_merge_eq' (a := h + 3) (b := vlA) (n := 2 + ctx.n₀) (m := nExp + 1) (by dsimp [vlA]; omega)]
+                block_merge_eq' (a := h + 3) (n := 2) (m := ctx.n₀) (by wr_omega),
+                block_merge_eq' (a := h + 3) (b := vlA) (n := 2 + ctx.n₀) (m := nExp + 1) (by dsimp [vlA]; wr_omega)]
       _ = Assn.block (h + 3) (qToGA - (h + 3)) := by
             rw [block_merge_eq' (a := h + 3) (b := vlA + (nExp + 1)) (n := 2 + ctx.n₀ + (nExp + 1))
-                (m := ctx.n₀ + 1 - (nExp + 1)) (by dsimp [vlA]; omega)]
-            congr 1; dsimp [qToGA, vlA]; omega
+                (m := ctx.n₀ + 1 - (nExp + 1)) (by dsimp [vlA]; wr_omega)]
+            congr 1; dsimp [qToGA, vlA]; wr_omega
   have hfold_s1b :
       Assn.block (qToGA + (nExp + 1)) (ctx.n₀ + 1 - (nExp + 1)) *
       (qA ↦ Q.n) * (qA + 1 ↦ Q.m) * Assn.list (qA + 2) (edgeCells Q.edges) *
       Assn.block (qA + Q.encode.length) (2 + 2 * (ctx.m₀ + ctx.n₀) - Q.encode.length) ≤
       Assn.block (qToGA + (nExp + 1)) (hp1_0 - (qToGA + (nExp + 1))) := by
-    have hqe_l : (edgeCells Q.edges).length = 2 * Q.m := by rw [length_edgeCells]; unfold Graph.m; omega
+    have hqe_l : (edgeCells Q.edges).length = 2 * Q.m := by rw [length_edgeCells]; unfold Graph.m; wr_omega
     calc _ ≤ Assn.block (qToGA + (nExp + 1)) (ctx.n₀ + 1 - (nExp + 1)) *
           Assn.block qA 1 * Assn.block (qA + 1) 1 * Assn.block (qA + 2) (2 * Q.m) *
           Assn.block (qA + Q.encode.length) (2 + 2 * (ctx.m₀ + ctx.n₀) - Q.encode.length) := by
@@ -621,18 +621,18 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
           Assn.block qA (hp1_0 - qA) := by
             have h1 : Assn.block (qToGA + (nExp + 1)) (ctx.n₀ + 1 - (nExp + 1)) =
                 Assn.block (qToGA + (nExp + 1)) (qA - (qToGA + (nExp + 1))) := by
-              congr 1; dsimp [qA]; omega
+              congr 1; dsimp [qA]; wr_omega
             have h2 : Assn.block qA 1 * Assn.block (qA + 1) 1 * Assn.block (qA + 2) (2 * Q.m) *
                 Assn.block (qA + Q.encode.length) (2 + 2 * (ctx.m₀ + ctx.n₀) - Q.encode.length) =
                 Assn.block qA (hp1_0 - qA) := by
               rw [block_merge_eq' (a := qA) (n := 1) (m := 1) rfl,
-                  block_merge_eq' (a := qA) (n := 2) (m := 2 * Q.m) (by omega),
+                  block_merge_eq' (a := qA) (n := 2) (m := 2 * Q.m) (by wr_omega),
                   block_merge_eq' (a := qA) (b := qA + Q.encode.length) (n := 2 + 2 * Q.m)
-                    (m := 2 + 2 * (ctx.m₀ + ctx.n₀) - Q.encode.length) (by omega)]
-              congr 1; dsimp [hp1_0, qA, qToGA, vlA, folioApexExtractQuotSpace]; omega
+                    (m := 2 + 2 * (ctx.m₀ + ctx.n₀) - Q.encode.length) (by wr_omega)]
+              congr 1; dsimp [hp1_0, qA, qToGA, vlA, folioApexExtractQuotSpace]; wr_omega
             rw [← h1, ← h2]; ac_rfl
       _ = Assn.block (qToGA + (nExp + 1)) (hp1_0 - (qToGA + (nExp + 1))) :=
-            block_merge2' (by dsimp [qA]; omega) hqA_le_hp1
+            block_merge2' (by dsimp [qA]; wr_omega) hqA_le_hp1
   have hfold_s3a :
       (hp2 ↦ D.k) * (hp2 + 1 ↦ hp2 + 4) * (hp2 + 2 ↦ hp2 + 4 + D.encode.length) *
       (hp2 + 3 ↦ hp2 + 4 + D.encode.length + D.encode.length) *
@@ -649,11 +649,11 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
             · exact le_rfl
       _ = Assn.block hp2 (4 + D.encode.length) := by
             rw [block_merge_eq' (a := hp2) (n := 1) (m := 1) rfl,
-                block_merge_eq' (a := hp2) (n := 2) (m := 1) (by omega),
-                block_merge_eq' (a := hp2) (n := 3) (m := 1) (by omega),
-                block_merge_eq' (a := hp2) (n := 4) (m := D.k + 1) (by omega),
-                block_merge_eq' (a := hp2) (n := 4 + (D.k + 1)) (m := D.encode.length - (D.k + 1)) (by omega)]
-            congr 1; omega
+                block_merge_eq' (a := hp2) (n := 2) (m := 1) (by wr_omega),
+                block_merge_eq' (a := hp2) (n := 3) (m := 1) (by wr_omega),
+                block_merge_eq' (a := hp2) (n := 4) (m := D.k + 1) (by wr_omega),
+                block_merge_eq' (a := hp2) (n := 4 + (D.k + 1)) (m := D.encode.length - (D.k + 1)) (by wr_omega)]
+            congr 1; wr_omega
   have hfold_s3b :
       Assn.list (hp2 + 4 + D.encode.length) D.bags.flatten *
       Assn.block (hp2 + 4 + D.encode.length + bagTotalSize D) (D.encode.length - bagTotalSize D) *
@@ -662,7 +662,7 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
         (D.encode.length - 2 * D.treeEdges.length) *
       Assn.list (hp2 + sTd) (List.replicate Q.m 0) ≤
       Assn.block (hp2 + 4 + D.encode.length) (2 * D.encode.length + Q.m) := by
-    have hte_l : (edgeCells D.treeEdges).length = 2 * D.treeEdges.length := by rw [length_edgeCells]; omega
+    have hte_l : (edgeCells D.treeEdges).length = 2 * D.treeEdges.length := by rw [length_edgeCells]; wr_omega
     calc _ ≤ Assn.block (hp2 + 4 + D.encode.length) (bagTotalSize D) *
           Assn.block (hp2 + 4 + D.encode.length + bagTotalSize D) (D.encode.length - bagTotalSize D) *
           Assn.block (hp2 + 4 + D.encode.length + D.encode.length) (2 * D.treeEdges.length) *
@@ -677,16 +677,16 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
             · exact Assn.list_le_block List.length_replicate
       _ = Assn.block (hp2 + 4 + D.encode.length) (2 * D.encode.length) * Assn.block (hp2 + sTd) Q.m := by
             rw [block_merge_eq' (a := hp2 + 4 + D.encode.length) (n := bagTotalSize D)
-                  (m := D.encode.length - bagTotalSize D) (by omega),
-                show bagTotalSize D + (D.encode.length - bagTotalSize D) = D.encode.length by omega,
+                  (m := D.encode.length - bagTotalSize D) (by wr_omega),
+                show bagTotalSize D + (D.encode.length - bagTotalSize D) = D.encode.length by wr_omega,
                 block_merge_eq' (a := hp2 + 4 + D.encode.length) (n := D.encode.length)
-                  (m := 2 * D.treeEdges.length) (by omega),
+                  (m := 2 * D.treeEdges.length) (by wr_omega),
                 block_merge_eq' (a := hp2 + 4 + D.encode.length) (n := D.encode.length + 2 * D.treeEdges.length)
-                  (m := D.encode.length - 2 * D.treeEdges.length) (by omega)]
-            congr 2; omega
+                  (m := D.encode.length - 2 * D.treeEdges.length) (by wr_omega)]
+            congr 2; wr_omega
       _ = Assn.block (hp2 + 4 + D.encode.length) (2 * D.encode.length + Q.m) :=
             block_merge_eq' (a := hp2 + 4 + D.encode.length) (b := hp2 + sTd)
-              (n := 2 * D.encode.length) (m := Q.m) (by dsimp [sTd, folioApexUnpackTdSpace]; omega)
+              (n := 2 * D.encode.length) (m := Q.m) (by dsimp [sTd, folioApexUnpackTdSpace]; wr_omega)
   have hmerge_mid :
       Assn.block (qToGA + (nExp + 1)) (hp1_0 - (qToGA + (nExp + 1))) *
       Assn.block hp1_0 (hp2 - hp1_0) *
@@ -697,13 +697,13 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
         Assn.block (hp2 + 4 + D.encode.length) (2 * D.encode.length + Q.m) =
         Assn.block hp2 (sTd + Q.m) := by
       rw [block_merge_eq' (a := hp2) (b := hp2 + 4 + D.encode.length) (n := 4 + D.encode.length)
-            (m := 2 * D.encode.length + Q.m) (by omega)]
-      congr 1; dsimp [sTd, folioApexUnpackTdSpace]; omega
+            (m := 2 * D.encode.length + Q.m) (by wr_omega)]
+      congr 1; dsimp [sTd, folioApexUnpackTdSpace]; wr_omega
     rw [mul_assoc _ (Assn.block hp2 _), h1,
-        block_merge2' (by dsimp [qA] at hqA_le_hp1; omega) hhp1_le_hp2,
+        block_merge2' (by dsimp [qA] at hqA_le_hp1; wr_omega) hhp1_le_hp2,
         block_merge_eq' (a := qToGA + (nExp + 1)) (b := hp2) (n := hp2 - (qToGA + (nExp + 1)))
-          (m := sTd + Q.m) (by dsimp [qA] at hqA_le_hp1; omega)]
-    congr 1; dsimp [witAddr0, qA] at *; omega
+          (m := sTd + Q.m) (by dsimp [qA] at hqA_le_hp1; wr_omega)]
+    congr 1; dsimp [witAddr0, qA] at *; wr_omega
   have hfold_tail :
       Assn.block (witAddr0 + (encodeWitness vLists eLists).length)
         (witCap0 - (encodeWitness vLists eLists).length) *
@@ -723,22 +723,22 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
             (witAddr0 + witCap0 + 1 - (witAddr0 + (encodeWitness vLists eLists).length)) *
           Assn.block (witAddr0 + witCap0 + 1) (hp4 - (witAddr0 + witCap0 + 1)) := by
             rw [block_merge_eq' (a := witAddr0 + (encodeWitness vLists eLists).length)
-                  (b := witAddr0 + witCap0) (n := witCap0 - (encodeWitness vLists eLists).length) (m := 1) (by omega)]
-            congr 2; omega
+                  (b := witAddr0 + witCap0) (n := witCap0 - (encodeWitness vLists eLists).length) (m := 1) (by wr_omega)]
+            congr 2; wr_omega
       _ = Assn.block (witAddr0 + (encodeWitness vLists eLists).length)
             (hp4 - (witAddr0 + (encodeWitness vLists eLists).length)) :=
-            block_merge2' (by omega) (by omega)
+            block_merge2' (by wr_omega) (by wr_omega)
   sep_apply hfold_s1a
   sep_apply hfold_s1b
   sep_apply hfold_s3a
   sep_apply hfold_s3b
   sep_apply hmerge_mid
   sep_apply hfold_tail
-  have hqT_ge : h + 3 ≤ qToGA := by dsimp [qToGA, vlA]; omega
-  have hqT_le_w : qToGA + (nExp + 1) ≤ witAddr0 := by dsimp [witAddr0, qA] at *; omega
-  have hw_le_hp4 : witAddr0 + (encodeWitness vLists eLists).length ≤ hp4 := by dsimp [witAddr0] at *; omega
-  have hhp4_le_sp : hp4 ≤ h + sp := by dsimp [sp, folioApexMarkerQuotQuerySpace] at *; omega
-  have hqToG_eq : qToGAddr = qToGA := by dsimp [qToGA, vlA]; omega
+  have hqT_ge : h + 3 ≤ qToGA := by dsimp [qToGA, vlA]; wr_omega
+  have hqT_le_w : qToGA + (nExp + 1) ≤ witAddr0 := by dsimp [witAddr0, qA] at *; wr_omega
+  have hw_le_hp4 : witAddr0 + (encodeWitness vLists eLists).length ≤ hp4 := by dsimp [witAddr0] at *; wr_omega
+  have hhp4_le_sp : hp4 ≤ h + sp := by dsimp [sp, folioApexMarkerQuotQuerySpace] at *; wr_omega
+  have hqToG_eq : qToGAddr = qToGA := by dsimp [qToGA, vlA]; wr_omega
   rw [hqToG_eq]
   sep_run
   refine le_trans ?_ (Assn.mul_le_mul_of_le
@@ -747,7 +747,7 @@ theorem folioApexMarkerQuotQuery_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : �
       le_iSup_of_le qToGA <| le_iSup_of_le witAddr0 <| le_iSup_of_le A <| le_iSup_of_le vLists <|
       le_iSup_of_le eLists le_rfl) le_rfl)
   sep_entail
-  unfold folioApexMarkerQuotQueryCost; dsimp only [wtB, bqB, bqIn, wtUsed, bqUsed] at *; omega
+  unfold folioApexMarkerQuotQueryCost; dsimp only [wtB, bqB, bqIn, wtUsed, bqUsed] at *; wr_omega
 
 private lemma folioApexExpandCost_le_marker (G : Graph) (origV U : List ℕ) (nExp n₀ p : ℕ) (B : ℕ → List ℕ)
     (hnExp : nExp ≤ n₀) (hstart : start B (p * p + 1) ≤ n₀ + 1) (hU : U.length ≤ n₀)
@@ -759,8 +759,8 @@ private lemma folioApexExpandCost_le_marker (G : Graph) (origV U : List ℕ) (nE
   have hae : apexEdgeCount p ≤ 3 * (p * p) := by
     unfold apexEdgeCount
     have := Nat.mul_le_mul_left p (Nat.sub_le p 1)
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 private lemma folioApexMarkerExit_cost_le (C_wt : ℕ → ℕ) (C_bq : ℕ × List ℕ → ℕ)
     (nG mG n₀ m₀ p kDyn st remU expCost : ℕ)
@@ -773,7 +773,7 @@ private lemma folioApexMarkerExit_cost_le (C_wt : ℕ → ℕ) (C_bq : ℕ × Li
   unfold folioApexMarkerExitCost folioApexMarkerQuotQueryCost
   dsimp only
   have h550 : 550 * p * p = 550 * (p * p) := Nat.mul_assoc ..
-  omega
+  wr_omega
 
 set_option maxHeartbeats 2500000 in
 theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × List ℕ → ℕ}
@@ -786,27 +786,27 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
     Meets w prog f (folioApexMarkerExitSpec w C_wt C_bq) := by
   sep_enter ⟨G, X, ctx, origV, t, alive, exposed, hasY, s, r⟩ with
     h10 hEmb hinv ht hApex h3p hkbqW hgF hoSF hnbSF hinXF hexpOrdF horigVF hexpF hhasYF hphiBF hhF
-  set Q := folioApexQuotGraph ctx exposed hasY
-  set L := folioApexQuotLabelled ctx exposed hasY
-  set nExp := (qVerts ctx.n₀ exposed).length
-  set N := ctx.p * ctx.p + 1
-  set spQQ := folioApexMarkerQuotQuerySpace C_wt C_bq ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
-  set sp := folioApexMarkerExitSpace C_wt C_bq G.n ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
+  wr_set Q := folioApexQuotGraph ctx exposed hasY
+  wr_set L := folioApexQuotLabelled ctx exposed hasY
+  wr_set nExp := (qVerts ctx.n₀ exposed).length
+  wr_set N := ctx.p * ctx.p + 1
+  wr_set spQQ := folioApexMarkerQuotQuerySpace C_wt C_bq ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
+  wr_set sp := folioApexMarkerExitSpace C_wt C_bq G.n ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
   have hsp_eq : sp = 2 + spQQ + (N + 1) + (ctx.n₀ + 1) + ctx.n₀ + G.n + (2 * ctx.n₀ + 4 * ctx.p * ctx.p + 6) := by
-    unfold sp spQQ folioApexMarkerExitSpace folioApexMarkerQuotQuerySpace; dsimp only [N]; omega
+    unfold sp spQQ folioApexMarkerExitSpace folioApexMarkerQuotQuerySpace; dsimp only [N]; wr_omega
   have horigLen : origV.length = ctx.n₀ := hEmb.horig_len
   have horigW : ∀ v < ctx.n₀, origV.getD v 0 < 2 ^ w := fun v hv => by
     have := hEmb.horig_lt v hv
     have hg0 : G.n < 2 ^ w := by
-      have : 0 < G.encode.length := by rw [graph_encode_length]; omega
-      omega
-    omega
+      have : 0 < G.encode.length := by rw [graph_encode_length]; wr_omega
+      wr_omega
+    wr_omega
   -- Split 2 header cells `[h, h + 2)` + Stage 1 space `spQQ`
-  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 2) (by omega)
-  rw [show sp + r = 2 + (sp1 + r) by omega]
+  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 2) (by wr_omega)
+  rw [show sp + r = 2 + (sp1 + r) by wr_omega]
   sep_apply Assn.free_add' h 2 (sp1 + r)
-  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := spQQ) (by omega)
-  rw [show sp1 + r = spQQ + (sp2 + r) by omega]
+  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := spQQ) (by wr_omega)
+  rw [show sp1 + r = spQQ + (sp2 + r) by wr_omega]
   -- 1. Call `folioApexMarkerQuotQuery`
   sep_step from (⟨ctx, origV, t, alive, exposed, hasY, s, sp2 + r⟩ : FolioApexMarkerQQArg)
   clear hMqq
@@ -815,7 +815,7 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
   have hWit_A : IsWitnessLists A vLists eLists := by assumption
   have hhp4_le : hp4 ≤ h + 2 + spQQ := by assumption
   have hc_le : ctx.c ≤ ctx.n₀ := ctx.c_le_n0
-  have ht_exp : t ≤ ctx.expOrd.length := by rw [ctx.expOrd_len]; omega
+  have ht_exp : t ≤ ctx.expOrd.length := by rw [ctx.expOrd_len]; wr_omega
   have hwit_le : witAddr + (encLists vLists ++ encLists eLists).length ≤ hp4 := by assumption
   have hL_val : L.IsValid 2 1 := folioApexQuotLabelled_isValid hinv
   have hvL_len : vLists.length = N := hWit_A.1
@@ -825,10 +825,10 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
     (apexGridBagFormula_satisfies_iff hL_val (folioApexQuotLabelled_vLab_iff hinv) A).mp hSat_A
   have hstart_le : start B N ≤ nExp + 1 := start_witness_le hAVal.1 hADisj hWit_A
   have hstart_le_vL : start (fun b => vLists.getD b []) vLists.length ≤ ctx.n₀ + 1 := by
-    rw [hvL_len]; change start B N ≤ ctx.n₀ + 1; omega
+    rw [hvL_len]; change start B N ≤ ctx.n₀ + 1; wr_omega
   have hstart_le_B : start B (ctx.p * ctx.p + 1) ≤ ctx.n₀ + 1 := by
-    change start B N ≤ ctx.n₀ + 1; omega
-  set U_stop := (ctx.expOrd.drop t).map fun v => origV.getD v 0
+    change start B N ≤ ctx.n₀ + 1; wr_omega
+  wr_set U_stop := (ctx.expOrd.drop t).map fun v => origV.getD v 0
   have hU_len : U_stop.length = ctx.c - t := by simp [U_stop, ctx.expOrd_len]
   have ⟨hbr_le, hout_le⟩ := folioApexExpandOutLen_le (G := G) (origV := folioApexQuotOrigV origV ctx.n₀ exposed)
     (U := U_stop) hVQB.hB_nodup hVQB.hB_disj hstart_le
@@ -837,27 +837,27 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
   have hN_eq : N_1 = N := by assumption
   subst hN_eq
   sep_step; sep_step; sep_step; sep_step -- bOff, bVerts, uDst, uLen
-  have hbrOf_lt : uDst + uLen < 2 ^ w := by omega
+  have hbrOf_lt : uDst + uLen < 2 ^ w := by wr_omega
   sep_step -- brOf := uDst + uLen
-  have hg0_lt : 0 < G.encode.length := by rw [graph_encode_length]; omega
+  have hg0_lt : 0 < G.encode.length := by rw [graph_encode_length]; wr_omega
   sep_step -- nG := mem[gPtr]
   have hgn_get : G.encode[0]'hg0_lt = G.n := rfl
   rw [hgn_get] at hnG; subst hnG
-  have hansOut_lt : uDst + uLen + G.n < 2 ^ w := by omega
+  have hansOut_lt : uDst + uLen + G.n < 2 ^ w := by wr_omega
   sep_step -- ansOut := brOf + nG
-  set outLen := folioApexExpandOutLen G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.p B
+  wr_set outLen := folioApexExpandOutLen G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.p B
   have houtLen_bound : outLen ≤ 2 * ctx.n₀ + 4 * ctx.p * ctx.p + 6 := by
-    have := ctx.c_le_n0; omega
+    have := ctx.c_le_n0; wr_omega
   obtain ⟨sp3, hsp3⟩ := exists_split_add' (A := sp2)
-    (B := (N + 1) + (ctx.n₀ + 1) + (ctx.c - t) + G.n + outLen) (by have := ctx.c_le_n0; omega)
-  rw [show sp2 + r = (N + 1) + ((ctx.n₀ + 1) + ((ctx.c - t) + (G.n + (outLen + (sp3 + r))))) by omega]
+    (B := (N + 1) + (ctx.n₀ + 1) + (ctx.c - t) + G.n + outLen) (by have := ctx.c_le_n0; wr_omega)
+  rw [show sp2 + r = (N + 1) + ((ctx.n₀ + 1) + ((ctx.c - t) + (G.n + (outLen + (sp3 + r))))) by wr_omega]
   sep_apply Assn.free_add' hp4 (N + 1) ((ctx.n₀ + 1) + ((ctx.c - t) + (G.n + (outLen + (sp3 + r)))))
   sep_apply Assn.free_add' (hp4 + N + 1) (ctx.n₀ + 1) ((ctx.c - t) + (G.n + (outLen + (sp3 + r))))
   sep_apply Assn.free_add' (hp4 + N + 1 + (ctx.n₀ + 1)) (ctx.c - t) (G.n + (outLen + (sp3 + r)))
   sep_apply Assn.free_add' (hp4 + N + 1 + (ctx.n₀ + 1) + (ctx.c - t)) G.n (outLen + (sp3 + r))
   have hbv_eq : Assn.free (hp4 + N + 1) (ctx.n₀ + 1) =
       Assn.free (hp4 + N + 1) (start (fun b => vLists.getD b []) vLists.length + (ctx.n₀ + 1 - start B N)) := by
-    congr 1; rw [hvL_len]; change ctx.n₀ + 1 = start B N + (ctx.n₀ + 1 - start B N); omega
+    congr 1; rw [hvL_len]; change ctx.n₀ + 1 = start B N + (ctx.n₀ + 1 - start B N); wr_omega
   sep_apply hbv_eq
   -- 3. Call `folioApexUnpackWitness`
   sep_step from (vLists, encLists eLists, ctx.n₀ + 1 - start B N)
@@ -886,8 +886,8 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
   sep_step; sep_step
   rw [show sp3 + r = r + sp3 from Nat.add_comm sp3 r]
   sep_apply Assn.free_add' endPtr r sp3
-  set M := expandedApexModel G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.p B
-  set ansOut0 := hp4 + N + 1 + (ctx.n₀ + 1) + (ctx.c - t) + G.n
+  wr_set M := expandedApexModel G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.p B
+  wr_set ansOut0 := hp4 + N + 1 + (ctx.n₀ + 1) + (ctx.c - t) + G.n
   -- Fold `[h + 2, hp4)` and `[hp4, ansOut0)` BEFORE `sep_run`!
   have hfold_qq :
       (h + 2 ↦ nExp) * (h + 2 + 1 ↦ qToGAddr) * (h + 2 + 2 ↦ witAddr) *
@@ -921,22 +921,22 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
           Assn.block (witAddr + (encodeWitness vLists eLists).length)
             (hp4 - (witAddr + (encodeWitness vLists eLists).length)) := by
             rw [block_merge_eq' (a := h + 2) (n := 1) (m := 1) rfl,
-                block_merge_eq' (a := h + 2) (n := 2) (m := 1) (by omega),
-                block_merge_eq' (a := h + 2) (n := 3) (m := qToGAddr - (h + 2 + 3)) (by omega),
-                show 3 + (qToGAddr - (h + 2 + 3)) = qToGAddr - (h + 2) by omega]
+                block_merge_eq' (a := h + 2) (n := 2) (m := 1) (by wr_omega),
+                block_merge_eq' (a := h + 2) (n := 3) (m := qToGAddr - (h + 2 + 3)) (by wr_omega),
+                show 3 + (qToGAddr - (h + 2 + 3)) = qToGAddr - (h + 2) by wr_omega]
       _ = Assn.block (h + 2) (witAddr - (h + 2)) *
           Assn.block witAddr (encodeWitness vLists eLists).length *
           Assn.block (witAddr + (encodeWitness vLists eLists).length)
             (hp4 - (witAddr + (encodeWitness vLists eLists).length)) := by
-            rw [block_merge_eq' (a := h + 2) (b := qToGAddr) (n := qToGAddr - (h + 2)) (m := nExp + 1) (by omega),
-                show qToGAddr - (h + 2) + (nExp + 1) = qToGAddr + (nExp + 1) - (h + 2) by omega,
-                block_merge2' (by omega) (by omega)]
+            rw [block_merge_eq' (a := h + 2) (b := qToGAddr) (n := qToGAddr - (h + 2)) (m := nExp + 1) (by wr_omega),
+                show qToGAddr - (h + 2) + (nExp + 1) = qToGAddr + (nExp + 1) - (h + 2) by wr_omega,
+                block_merge2' (by wr_omega) (by wr_omega)]
       _ = Assn.block (h + 2) (hp4 - (h + 2)) := by
             rw [block_merge_eq' (a := h + 2) (b := witAddr) (n := witAddr - (h + 2))
-                  (m := (encodeWitness vLists eLists).length) (by omega),
+                  (m := (encodeWitness vLists eLists).length) (by wr_omega),
                 show witAddr - (h + 2) + (encodeWitness vLists eLists).length =
-                  witAddr + (encodeWitness vLists eLists).length - (h + 2) by omega,
-                block_merge2' (by omega) (by omega)]
+                  witAddr + (encodeWitness vLists eLists).length - (h + 2) by wr_omega,
+                block_merge2' (by wr_omega) (by wr_omega)]
   have hfold_s5b :
       Assn.adj hp4 (hp4 + N + 1) N B *
       Assn.free (hp4 + N + 1 + start (fun b => vLists.getD b []) N) (ctx.n₀ + 1 - start B N) *
@@ -947,7 +947,7 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
       rw [← adj_eq hp4 (hp4 + N + 1) N B]
       calc _ ≤ Assn.block hp4 (N + 1) * Assn.block (hp4 + N + 1) (start B N) :=
             Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets N B)) (Assn.list_le_block (length_targets N B))
-        _ = Assn.block hp4 (N + 1 + start B N) := block_merge_eq' (by omega)
+        _ = Assn.block hp4 (N + 1 + start B N) := block_merge_eq' (by wr_omega)
     calc _ ≤ Assn.block hp4 (N + 1 + start B N) *
           Assn.block (hp4 + N + 1 + start B N) (ctx.n₀ + 1 - start B N) *
           Assn.block (hp4 + N + 1 + (ctx.n₀ + 1)) (ctx.c - t) *
@@ -958,36 +958,36 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
             · exact Assn.list_le_block hU_len
             · exact le_rfl
       _ = Assn.block hp4 (ansOut0 - hp4) := by
-            rw [block_merge_eq' (a := hp4) (n := N + 1 + start B N) (m := ctx.n₀ + 1 - start B N) (by omega),
+            rw [block_merge_eq' (a := hp4) (n := N + 1 + start B N) (m := ctx.n₀ + 1 - start B N) (by wr_omega),
                 block_merge_eq' (a := hp4) (n := N + 1 + start B N + (ctx.n₀ + 1 - start B N))
-                  (m := ctx.c - t) (by omega),
+                  (m := ctx.c - t) (by wr_omega),
                 block_merge_eq' (a := hp4) (n := N + 1 + start B N + (ctx.n₀ + 1 - start B N) + (ctx.c - t))
-                  (m := G.n) (by omega)]
-            congr 1; dsimp [ansOut0]; omega
-  have h5_a : h + 2 ≤ hp4 := by omega
-  have h5_b : hp4 ≤ ansOut0 := by dsimp [ansOut0]; omega
+                  (m := G.n) (by wr_omega)]
+            congr 1; dsimp [ansOut0]; wr_omega
+  have h5_a : h + 2 ≤ hp4 := by wr_omega
+  have h5_b : hp4 ≤ ansOut0 := by dsimp [ansOut0]; wr_omega
   sep_apply hfold_qq
   sep_apply hfold_s5b
   sep_apply block_join_sub' (a := h + 2) (b := hp4) (c := ansOut0) h5_a h5_b
-  have hans_eq : ansOut = ansOut0 := by dsimp [ansOut0]; omega
-  have hdiff_eq : endPtr - ansOut = M.encode.length + 1 := by omega
+  have hans_eq : ansOut = ansOut0 := by dsimp [ansOut0]; wr_omega
+  have hdiff_eq : endPtr - ansOut = M.encode.length + 1 := by wr_omega
   have hpt_h0 : Assn.list h ((List.replicate 1 0).set 0 ansOut0) = (h ↦ ansOut0) := by simp [Assn.list]
   have hpt_h1 : Assn.list (h + 1) ((List.replicate 1 0).set 0 (M.encode.length + 1)) =
       (h + 1 ↦ (1 :: M.encode).length) := by simp [Assn.list]
   have hM_outLen : 1 + M.encode.length = outLen := rfl
   have hend_le : endPtr ≤ h + folioApexMarkerExitSpace C_wt C_bq G.n ctx.n₀ ctx.m₀ ctx.p ctx.kDyn := by
-    change endPtr ≤ h + sp; dsimp [ansOut0] at hans_eq; omega
+    change endPtr ≤ h + sp; dsimp [ansOut0] at hans_eq; wr_omega
   rw [hdiff_eq, hans_eq, hpt_h0, hpt_h1]
   sep_run
   have hstart_n0 : start B (ctx.p * ctx.p + 1) ≤ ctx.n₀ + 1 := by
-    change start B N ≤ ctx.n₀ + 1; omega
-  have hU_n0 : U_stop.length ≤ ctx.n₀ := by have := ctx.c_le_n0; omega
+    change start B N ≤ ctx.n₀ + 1; wr_omega
+  have hU_n0 : U_stop.length ≤ ctx.n₀ := by have := ctx.c_le_n0; wr_omega
   have hc_exp := folioApexExpandCost_le_marker G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.n₀ ctx.p B
-    (by omega) hstart_n0 hU_n0 hbr_le
+    (by wr_omega) hstart_n0 hU_n0 hbr_le
   have hcost_tot := folioApexMarkerExit_cost_le C_wt C_bq G.n G.m ctx.n₀ ctx.m₀ ctx.p ctx.kDyn
     (start B (ctx.p * ctx.p + 1)) (ctx.c - t)
     (folioApexExpandCost G (folioApexQuotOrigV origV ctx.n₀ exposed) U_stop nExp ctx.p B)
-    hstart_n0 (by have := ctx.c_le_n0; omega) hc_exp
+    hstart_n0 (by have := ctx.c_le_n0; wr_omega) hc_exp
   have hcost_z : ((folioApexMarkerQuotQueryCost C_wt C_bq ctx.n₀ ctx.m₀ ctx.p ctx.kDyn +
       (75 * (ctx.p * ctx.p + 1) + 65 * start B (ctx.p * ctx.p + 1) + 60) +
       (55 * (ctx.c - t) + 35) +
@@ -999,7 +999,7 @@ theorem folioApexMarkerExit_meets {w : ℕ} {C_wt : ℕ → ℕ} {C_bq : ℕ × 
   rw [hexpL, hst_eq]
   dsimp only [N]
   push_cast at hcost_z ⊢
-  linarith only [hcost_z]
+  wr_linarith only [hcost_z]
 
 set_option maxHeartbeats 1200000 in
 theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
@@ -1012,45 +1012,45 @@ theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
     Meets w prog f (folioApexCompFinishSpec w C_wt) := by
   sep_enter ⟨G, X, ctx, origV, alive, exposed, hasY, s, uRem, r⟩ with
     h10 hEmb hinv hkDynW hGnW hoSF hnbSF halF hinXF horigVF huDstF hhF
-  set F := folioApexCompResGraph ctx alive
-  set U_i := folioApexCompU origV ctx alive
-  set wtCap := C_wt ctx.kDyn * (ctx.n₀ + ctx.m₀ + 1)
-  set sp := folioApexCompFinishSpace C_wt ctx.n₀ ctx.m₀ ctx.kDyn
+  wr_set F := folioApexCompResGraph ctx alive
+  wr_set U_i := folioApexCompU origV ctx alive
+  wr_set wtCap := C_wt ctx.kDyn * (ctx.n₀ + ctx.m₀ + 1)
+  wr_set sp := folioApexCompFinishSpace C_wt ctx.n₀ ctx.m₀ ctx.kDyn
   have hsp_def : sp = 3 + folioApexExtractCompSpace ctx.n₀ ctx.m₀ + 2 * wtCap := rfl
   have hFs : F.IsSimple := folioApexCompResGraph_isSimple
   have hFn_le : F.n ≤ ctx.n₀ := (cVerts_length_le_c hinv).trans ctx.c_le_n0
   have hFm_le : F.m ≤ ctx.m₀ := folioApexCompResGraph_m_le
   have hF_enc : F.encode.length = 2 + 2 * F.m := graph_encode_length F
-  have hF_sz : F.size + 1 ≤ ctx.n₀ + ctx.m₀ + 1 := by unfold Graph.size; omega
+  have hF_sz : F.size + 1 ≤ ctx.n₀ + ctx.m₀ + 1 := by unfold Graph.size; wr_omega
   have hwt_le : C_wt ctx.kDyn * (F.size + 1) ≤ wtCap := Nat.mul_le_mul_left _ hF_sz
   have horigLen : origV.length = ctx.n₀ := hEmb.horig_len
   have hhhF : h + 3 + (4 + 2 * ctx.n₀ + 2 * ctx.m₀) + 2 * wtCap + r < 2 ^ w := by
-    dsimp [sp, folioApexCompFinishSpace, folioApexExtractCompSpace] at hhF; omega
+    dsimp [sp, folioApexCompFinishSpace, folioApexExtractCompSpace] at hhF; wr_omega
   have horigW : ∀ v < ctx.n₀, origV.getD v 0 < 2 ^ w := fun v hv =>
     lt_trans (hEmb.horig_lt v hv) hGnW
   -- Reserve 3 header cells
-  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 3) (by omega)
-  rw [show sp + r = 3 + (sp1 + r) by omega]
+  obtain ⟨sp1, hsp1⟩ := exists_split_add' (A := sp) (B := 3) (by wr_omega)
+  rw [show sp + r = 3 + (sp1 + r) by wr_omega]
   sep_apply Assn.free_add' h 3 (sp1 + r)
   -- 1. Call `folioApexExtractCompRes`
-  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := folioApexExtractCompSpace ctx.n₀ ctx.m₀) (by omega)
-  rw [show sp1 + r = folioApexExtractCompSpace ctx.n₀ ctx.m₀ + (sp2 + r) by omega]
+  obtain ⟨sp2, hsp2⟩ := exists_split_add' (A := sp1) (B := folioApexExtractCompSpace ctx.n₀ ctx.m₀) (by wr_omega)
+  rw [show sp1 + r = folioApexExtractCompSpace ctx.n₀ ctx.m₀ + (sp2 + r) by wr_omega]
   have hExtC' := hExtC ctx alive exposed hasY origV s
   sep_step from (uRem, sp2 + r)
   clear hExtC hExtC'
-  set hp1_0 := h + 3 + folioApexExtractCompSpace ctx.n₀ ctx.m₀
+  wr_set hp1_0 := h + 3 + folioApexExtractCompSpace ctx.n₀ ctx.m₀
   have hhp1_eq : hp1 = hp1_0 := by assumption
   rw [hhp1_eq]
   sep_step; sep_step; sep_step; sep_step -- nC, mC, fAddr, fEncLen
   have hnC_eq : nC = F.n := by assumption
   have hmC_eq : mC = F.m := by assumption
   subst hnC_eq hmC_eq
-  have hfEncL : fEncLen = F.encode.length := by rw [hfEncLen, hF_enc]; omega
+  have hfEncL : fEncLen = F.encode.length := by rw [hfEncLen, hF_enc]; wr_omega
   rw [hfEncL]
   -- 2. Call `WidthTest` on `F`
-  set wtUsed := C_wt ctx.kDyn * (F.size + 1)
-  obtain ⟨sp3, hsp3⟩ := exists_split_add' (A := sp2) (B := wtUsed) (by omega)
-  rw [show sp2 + r = wtUsed + (sp3 + r) by omega]
+  wr_set wtUsed := C_wt ctx.kDyn * (F.size + 1)
+  obtain ⟨sp3, hsp3⟩ := exists_split_add' (A := sp2) (B := wtUsed) (by wr_omega)
+  rw [show sp2 + r = wtUsed + (sp3 + r) by wr_omega]
   sep_step from (ctx.kDyn, F, sp3 + r)
   clear hWt
   have hres_wt : WidthTestResult F ctx.kDyn res := by assumption
@@ -1060,24 +1060,24 @@ theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
       exfalso
       obtain ⟨D0, hD0, hD0w⟩ := folioApexCompResGraph_tw hinv
       obtain ⟨j, hj⟩ := hres_wt D0 hD0
-      have := hD0w j; omega
+      have := hD0w j; wr_omega
     | some D_loc => exact ⟨D_loc, rfl⟩
   obtain ⟨D_loc, rfl⟩ := hres_some
   dsimp only [WidthTestResult, widthTestWords] at *
   obtain ⟨hD_td, hD_w⟩ := hres_wt
   sep_step -- tdPtr := mem[hp1]
-  have hD_enc_le : D_loc.encode.length ≤ wtCap := by omega
+  have hD_enc_le : D_loc.encode.length ≤ wtCap := by wr_omega
   have hbagLt : ∀ b ∈ D_loc.bags, ∀ j ∈ b, j < U_i.length := fun b hb j hj => by
     obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp hb
     have hj_mem : j ∈ D_loc.bag idx := by
       unfold TreeDecomp.bag; rw [List.getD_eq_getElem _ _ hidx]; exact List.mem_toFinset.mpr hj
     have hj_lt : j < F.n := hD_td.2.2.2.2.1 ⟨idx, hidx⟩ j hj_mem
     have : U_i.length = F.n := by assumption
-    omega
+    wr_omega
   -- 3. Call `folioApexMapTdBags` directly at `hp2`!
-  have huDst_U : uDst + U_i.length < 2 ^ w := by dsimp [U_i]; omega
-  obtain ⟨sp4, hsp4⟩ := exists_split_add' (A := sp3) (B := D_loc.encode.length) (by omega)
-  rw [show sp3 + r = D_loc.encode.length + (sp4 + r) by omega]
+  have huDst_U : uDst + U_i.length < 2 ^ w := by dsimp [U_i]; wr_omega
+  obtain ⟨sp4, hsp4⟩ := exists_split_add' (A := sp3) (B := D_loc.encode.length) (by wr_omega)
+  rw [show sp3 + r = D_loc.encode.length + (sp4 + r) by wr_omega]
   sep_step from (D_loc, U_i, sp4 + r)
   clear hMapTd
   have htdL_eq : tdLen = D_loc.encode.length := by assumption
@@ -1107,12 +1107,12 @@ theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
       _ = Assn.block (h + 3) (2 + 2 * ctx.n₀ + F.encode.length) *
           Assn.block (h + 3 + 2 + 2 * ctx.n₀ + F.encode.length) (2 + 2 * ctx.m₀ - F.encode.length) := by
             rw [block_merge_eq' (a := h + 3) (n := 1) (m := 1) rfl,
-                block_merge_eq' (a := h + 3) (n := 2) (m := 2 * ctx.n₀) (by omega),
-                block_merge_eq' (a := h + 3) (n := 2 + 2 * ctx.n₀) (m := F.encode.length) (by omega)]
+                block_merge_eq' (a := h + 3) (n := 2) (m := 2 * ctx.n₀) (by wr_omega),
+                block_merge_eq' (a := h + 3) (n := 2 + 2 * ctx.n₀) (m := F.encode.length) (by wr_omega)]
       _ = Assn.block (h + 3) (hp1_0 - (h + 3)) := by
             rw [block_merge_eq' (a := h + 3) (n := 2 + 2 * ctx.n₀ + F.encode.length)
-                (m := 2 + 2 * ctx.m₀ - F.encode.length) (by omega)]
-            congr 1; dsimp [hp1_0, folioApexExtractCompSpace]; omega
+                (m := 2 + 2 * ctx.m₀ - F.encode.length) (by wr_omega)]
+            congr 1; dsimp [hp1_0, folioApexExtractCompSpace]; wr_omega
   have hfold_c2 :
       (hp1_0 ↦ p) * (hp1_0 + 1 ↦ D_loc.encode.length) * Assn.block (hp1_0 + 2) (p - (hp1_0 + 2)) *
       Assn.list p D_loc.encode * Assn.block (p + D_loc.encode.length) (hp2 - (p + D_loc.encode.length)) ≤
@@ -1129,14 +1129,14 @@ theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
           Assn.block (p + D_loc.encode.length) (hp2 - (p + D_loc.encode.length)) := by
             rw [block_merge_eq' (a := hp1_0) (n := 1) (m := 1) rfl,
                 block_merge_eq' (a := hp1_0) (b := hp1_0 + 2) (n := 1 + 1) (m := p - (hp1_0 + 2)) rfl,
-                show 1 + 1 + (p - (hp1_0 + 2)) = p - hp1_0 by omega]
+                show 1 + 1 + (p - (hp1_0 + 2)) = p - hp1_0 by wr_omega]
       _ = Assn.block hp1_0 (p + D_loc.encode.length - hp1_0) *
           Assn.block (p + D_loc.encode.length) (hp2 - (p + D_loc.encode.length)) := by
-            rw [block_merge_eq' (a := hp1_0) (b := p) (n := p - hp1_0) (m := D_loc.encode.length) (by omega),
-                show p - hp1_0 + D_loc.encode.length = p + D_loc.encode.length - hp1_0 by omega]
-      _ = Assn.block hp1_0 (hp2 - hp1_0) := block_merge2' (by omega) (by omega)
-  have hc_12a : h + 3 ≤ hp1_0 := by dsimp [hp1_0]; omega
-  have hc_12b : hp1_0 ≤ hp2 := by omega
+            rw [block_merge_eq' (a := hp1_0) (b := p) (n := p - hp1_0) (m := D_loc.encode.length) (by wr_omega),
+                show p - hp1_0 + D_loc.encode.length = p + D_loc.encode.length - hp1_0 by wr_omega]
+      _ = Assn.block hp1_0 (hp2 - hp1_0) := block_merge2' (by wr_omega) (by wr_omega)
+  have hc_12a : h + 3 ≤ hp1_0 := by dsimp [hp1_0]; wr_omega
+  have hc_12b : hp1_0 ≤ hp2 := by wr_omega
   sep_apply hfold_c1
   sep_apply hfold_c2
   sep_apply block_join_sub' (a := h + 3) (b := hp1_0) (c := hp2) hc_12a hc_12b
@@ -1144,16 +1144,16 @@ theorem folioApexCompFinish_meets {w : ℕ} {C_wt : ℕ → ℕ}
   have hfol : folioOn G (X.toFinset ∪ U_i.toFinset) X.toFinset ctx.d =
       folioOn G (X.toFinset ∪ (ctx.disc.map fun v => origV.getD v 0).toFinset) X.toFinset ctx.d :=
     folioApexCompU_folio_eq hEmb hinv
-  set D_i := folioApexMapTd U_i D_loc
+  wr_set D_i := folioApexMapTd U_i D_loc
   have hDi_len : D_i.encode.length = D_loc.encode.length := hD_len
   have hU_nd' : U_i.Nodup := hU_nd
   have hD_ind' : D_i.IsInducedTreeDecomp G U_i.toFinset := hD_ind
   have hD_w3' : D_i.WidthAtMost (3 * ctx.kDyn + 2) := hD_w3
   have hD_te' : ∀ e ∈ D_i.treeEdges, e.1 < D_i.k ∧ e.2 < D_i.k := hD_te
   rw [show U_i.length = F.n by assumption, show D_loc.encode.length = D_i.encode.length from hDi_len.symm]
-  have hret_w : hp2 + D_i.encode.length < 2 ^ w := by rw [hDi_len]; omega
+  have hret_w : hp2 + D_i.encode.length < 2 ^ w := by rw [hDi_len]; wr_omega
   sep_run
-  unfold folioApexCompFinishCost; dsimp only [D_i, U_i, wtCap] at *; omega
+  unfold folioApexCompFinishCost; dsimp only [D_i, U_i, wtCap] at *; wr_omega
 
 /-! ### Linkable deterministic exit module `folioApexExitMod` -/
 

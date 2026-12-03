@@ -102,7 +102,7 @@ theorem shBags_meets {w : ℕ} {p : Program} {f bag : ℕ} (hp : p.procs[f]? = s
     Meets w p f ((shBagsSpec w).withCost fun x _ => shBagsCost x) := by
   sep_enter x with hol hoK hnl hBn hL hob hmk hw1
   let rowSum : ℕ → ℕ := fun i => ((x.ord.take i).map fun t => (x.B t).length).sum
-  set S := (x.ord.map fun t => (x.B t).length).sum with hS
+  wr_set S := (x.ord.map fun t => (x.B t).length).sum with hS
   have hsum_le : ∀ i, rowSum i ≤ S := fun i =>
     ((List.take_sublist i x.ord).map _).sum_le_sum (fun _ _ => Nat.zero_le _)
   have hsK := hsum_le x.K
@@ -118,7 +118,7 @@ theorem shBags_meets {w : ℕ} {p : Program} {f bag : ℕ} (hp : p.procs[f]? = s
     [Assn.list ordP x.ord, Assn.adj bo bb x.K x.B, Assn.list mk (List.replicate x.n 0),
       Assn.list nf x.nfl, Assn.list ob (shBagsOut x.ord x.B x.nfl i ++
         List.replicate (x.L - (shBagsOut x.ord x.B x.nfl i).length) 0)]⟩
-  · have hil : i < x.ord.length := by omega
+  · have hil : i < x.ord.length := by wr_omega
     have hoi : x.ord[i]'hil = x.ord.getD i 0 := (List.getD_eq_getElem _ _ hil).symm
     have hti : x.ord.getD i 0 < x.K := hoK _ (by rw [← hoi]; exact List.getElem_mem hil)
     have hsucc : rowSum (i + 1) = rowSum i + (x.B (x.ord.getD i 0)).length := by
@@ -130,7 +130,7 @@ theorem shBags_meets {w : ℕ} {p : Program} {f bag : ℕ} (hp : p.procs[f]? = s
     have hMK := hmax (i + 1)
     have hMKK := hmax x.K
     have hOut := shBagsOut_succ x.ord x.B x.nfl hil
-    have hnt : x.nfl[x.ord.getD i 0]'(by omega) = x.nfl.getD (x.ord.getD i 0) 0 :=
+    have hnt : x.nfl[x.ord.getD i 0]'(by wr_omega) = x.nfl.getD (x.ord.getD i 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
     have hKl := length_shKeep_le (x.B (x.ord.getD i 0))
     sep_step
@@ -145,6 +145,8 @@ theorem shBags_meets {w : ℕ} {p : Program} {f bag : ℕ} (hp : p.procs[f]? = s
         rw [hOut, List.length_append, encList, List.length_cons]
       sep_apply Assn.list_append ob (shBagsOut x.ord x.B x.nfl i)
       sep_step
+      -- bag vertices are in range
+      have hBi : ∀ v ∈ x.B (x.ord.getD i 0), v < x.n := hBn _ hti
       sep_step from (⟨x.K, x.B, x.n, x.ord.getD i 0,
         x.L - (shBagsOut x.ord x.B x.nfl i).length⟩ : ℕ × (ℕ → List ℕ) × ℕ × ℕ × ℕ)
       have jb : Assn.list ob (shBagsOut x.ord x.B x.nfl i) *
@@ -165,7 +167,7 @@ theorem shBags_meets {w : ℕ} {p : Program} {f bag : ℕ} (hp : p.procs[f]? = s
       rw [hOut]
       sep_run
   · sep_run
-  all_goals first | omega | (simp; done) | (simp only [shBagsCost]; omega)
+  all_goals first | wr_omega | (simp; done) | (simp only [shBagsCost]; wr_omega)
 
 /-! ## The tree edges -/
 
@@ -178,7 +180,7 @@ lemma shEdgesOf_succ (ord par nfl Rl : List ℕ) {i : ℕ} (hi1 : 1 ≤ i) (hi :
       (if shMarked nfl (ord.getD i 0) then
         [(Rl.getD (par.getD (ord.getD i 0) 0) 0, Rl.getD (ord.getD i 0) 0)] else []) := by
   rw [shEdgesOf, shEdgesOf, List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some,
-    List.drop_append_of_le_length (by simp; omega), List.filter_append, List.map_append,
+    List.drop_append_of_le_length (by simp; wr_omega), List.filter_append, List.map_append,
     List.getD_eq_getElem _ _ hi]
   congr 1
   by_cases h : shMarked nfl ord[i] = true <;> simp [h]
@@ -188,7 +190,7 @@ lemma length_shEdgesOf_le (ord par nfl Rl : List ℕ) (i : ℕ) :
   rw [shEdgesOf, List.length_map]
   refine (List.length_filter_le _ _).trans ?_
   simp only [List.length_drop, List.length_take]
-  omega
+  wr_omega
 
 /-- The words of the edges. -/
 def shCells (E : List (ℕ × ℕ)) : List ℕ := E.flatMap fun e => [e.1, e.2]
@@ -196,7 +198,7 @@ def shCells (E : List (ℕ × ℕ)) : List ℕ := E.flatMap fun e => [e.1, e.2]
 lemma length_shCells (E : List (ℕ × ℕ)) : (shCells E).length = E.length + E.length := by
   induction E with
   | nil => rfl
-  | cons e E ih => simp [shCells] at ih ⊢; omega
+  | cons e E ih => simp [shCells] at ih ⊢; wr_omega
 
 lemma shCells_append (E F : List (ℕ × ℕ)) : shCells (E ++ F) = shCells E ++ shCells F := by
   simp [shCells]
@@ -240,7 +242,7 @@ set_option maxHeartbeats 1000000 in
 theorem shEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some shEdges) :
     Meets w p f ((shEdgesSpec w).withCost fun x _ => 70 * x.K + 30) := by
   sep_enter x with hK0 hol hoK hpl hpK hnl hRl hL hob hw1
-  obtain ⟨L', hL'⟩ : ∃ L', x.L = L' + 1 := ⟨x.L - 1, by omega⟩
+  obtain ⟨L', hL'⟩ : ∃ L', x.L = L' + 1 := ⟨x.L - 1, by wr_omega⟩
   sep_step
   sep_apply (show Assn.list ob (List.replicate x.L 0) = Assn.list ob
       ((0 :: shCells (shEdgesOf x.ord x.par x.nfl x.Rl 1)) ++
@@ -252,16 +254,16 @@ theorem shEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [Assn.list ordP x.ord, Assn.list parP x.par, Assn.list nf x.nfl, Assn.list R x.Rl,
       Assn.list ob ((0 :: shCells (shEdgesOf x.ord x.par x.nfl x.Rl i)) ++
         List.replicate (L' - (shCells (shEdgesOf x.ord x.par x.nfl x.Rl i)).length) 0)]⟩
-  · have hil : i < x.ord.length := by omega
+  · have hil : i < x.ord.length := by wr_omega
     have hoi : x.ord[i]'hil = x.ord.getD i 0 := (List.getD_eq_getElem _ _ hil).symm
     have hti : x.ord.getD i 0 < x.K := hoK _ (by rw [← hoi]; exact List.getElem_mem hil)
-    have hE := shEdgesOf_succ x.ord x.par x.nfl x.Rl (by omega) hil
+    have hE := shEdgesOf_succ x.ord x.par x.nfl x.Rl (by wr_omega) hil
     have hEl := length_shEdgesOf_le x.ord x.par x.nfl x.Rl i
     have hCl := length_shCells (shEdgesOf x.ord x.par x.nfl x.Rl i)
-    have hnt : x.nfl[x.ord.getD i 0]'(by omega) = x.nfl.getD (x.ord.getD i 0) 0 :=
+    have hnt : x.nfl[x.ord.getD i 0]'(by wr_omega) = x.nfl.getD (x.ord.getD i 0) 0 :=
       (List.getD_eq_getElem _ _ _).symm
     have hpt : x.par.getD (x.ord.getD i 0) 0 < x.K := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact hpK _ (List.getElem_mem _)
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact hpK _ (List.getElem_mem _)
     sep_step
     rw [hoi] at ht
     subst ht
@@ -269,30 +271,30 @@ theorem shEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     · have hQ : shMarked x.nfl (x.ord.getD i 0) = true := by
         simp only [shMarked, beq_iff_eq]; rw [← hnt]; exact hcond
       simp only [hQ, ↓reduceIte] at hE
-      have e1 : x.par.getD (x.ord.getD i 0) 0 = x.par[x.ord.getD i 0]'(by omega) :=
+      have e1 : x.par.getD (x.ord.getD i 0) 0 = x.par[x.ord.getD i 0]'(by wr_omega) :=
         List.getD_eq_getElem _ _ _
-      have e2 : x.Rl.getD (x.par[x.ord.getD i 0]'(by omega)) 0 =
-          x.Rl[x.par[x.ord.getD i 0]'(by omega)]'(by rw [hRl, ← e1]; exact hpt) :=
+      have e2 : x.Rl.getD (x.par[x.ord.getD i 0]'(by wr_omega)) 0 =
+          x.Rl[x.par[x.ord.getD i 0]'(by wr_omega)]'(by rw [hRl, ← e1]; exact hpt) :=
         List.getD_eq_getElem _ _ _
-      have e3 : x.Rl.getD (x.ord.getD i 0) 0 = x.Rl[x.ord.getD i 0]'(by omega) :=
+      have e3 : x.Rl.getD (x.ord.getD i 0) 0 = x.Rl[x.ord.getD i 0]'(by wr_omega) :=
         List.getD_eq_getElem _ _ _
       rw [hE, shCells_append, e1, e2, e3]
       sep_step
       sep_step
-      rw [lf_set_append_zeros' _ _ _ _ (by simp; omega) (by omega)]
+      rw [lf_set_append_zeros' _ _ _ _ (by simp; wr_omega) (by wr_omega)]
       sep_step
       sep_step
-      rw [lf_set_append_zeros' _ _ _ _ (by simp; omega) (by omega)]
+      rw [lf_set_append_zeros' _ _ _ _ (by simp; wr_omega) (by wr_omega)]
       have hfin : (0 :: shCells (shEdgesOf x.ord x.par x.nfl x.Rl i) ++
-            [x.Rl[x.par[x.ord.getD i 0]'(by omega)]'(by rw [hRl, ← e1]; exact hpt)]) ++
-            [x.Rl[x.ord.getD i 0]'(by omega)] ++
+            [x.Rl[x.par[x.ord.getD i 0]'(by wr_omega)]'(by rw [hRl, ← e1]; exact hpt)]) ++
+            [x.Rl[x.ord.getD i 0]'(by wr_omega)] ++
             List.replicate (L' - (shCells (shEdgesOf x.ord x.par x.nfl x.Rl i)).length - 1 - 1) 0 =
           (0 :: (shCells (shEdgesOf x.ord x.par x.nfl x.Rl i) ++
-            shCells [(x.Rl[x.par[x.ord.getD i 0]'(by omega)]'(by rw [hRl, ← e1]; exact hpt),
-              x.Rl[x.ord.getD i 0]'(by omega))])) ++
+            shCells [(x.Rl[x.par[x.ord.getD i 0]'(by wr_omega)]'(by rw [hRl, ← e1]; exact hpt),
+              x.Rl[x.ord.getD i 0]'(by wr_omega))])) ++
             List.replicate (L' - (shCells (shEdgesOf x.ord x.par x.nfl x.Rl i) ++
-              shCells [(x.Rl[x.par[x.ord.getD i 0]'(by omega)]'(by rw [hRl, ← e1]; exact hpt),
-                x.Rl[x.ord.getD i 0]'(by omega))]).length) 0 := by
+              shCells [(x.Rl[x.par[x.ord.getD i 0]'(by wr_omega)]'(by rw [hRl, ← e1]; exact hpt),
+                x.Rl[x.ord.getD i 0]'(by wr_omega))]).length) 0 := by
         simp only [shCells, List.flatMap_cons, List.flatMap_nil, List.append_nil,
           List.length_append, List.length_cons, List.length_nil, List.cons_append,
           List.append_assoc]
@@ -317,7 +319,7 @@ theorem shEdges_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     sep_step
     rw [hfin]
     sep_run
-    simp only [encPairs_eq_shCells, List.length_cons, length_shCells]; omega
-  all_goals first | omega | simp [shEdgesOf]
+    simp only [encPairs_eq_shCells, List.length_cons, length_shCells]; wr_omega
+  all_goals first | wr_omega | simp [shEdgesOf]
 
 end MinorDecomp

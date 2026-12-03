@@ -23,12 +23,12 @@ namespace MinorDecomp
 `(r+1)(m+1)`, including rank zero. -/
 theorem connChipCopy_space_le {v r m : ℕ} (hv : v ≤ r * m) :
     hgSpace v (2 * (m + 1)) (1 + 2 * r * (m + 1)) ≤ 50 * (r + 1) * (m + 1) := by
-  have h1 : 1 ≤ (r + 1) * (m + 1) := Nat.mul_pos (by omega) (by omega)
+  have h1 : 1 ≤ (r + 1) * (m + 1) := Nat.mul_pos (by wr_omega) (by wr_omega)
   have h2 : r * (m + 1) ≤ (r + 1) * (m + 1) := Nat.mul_le_mul_right _ (Nat.le_succ _)
-  have h3 : m + 1 ≤ (r + 1) * (m + 1) := Nat.le_mul_of_pos_left _ (by omega)
+  have h3 : m + 1 ≤ (r + 1) * (m + 1) := Nat.le_mul_of_pos_left _ (by wr_omega)
   have h4 : r * m ≤ r * (m + 1) := Nat.mul_le_mul_left _ (Nat.le_succ _)
   unfold hgSpace
-  nlinarith only [hv, h1, h2, h3, h4]
+  wr_nlinarith only [hv, h1, h2, h3, h4]
 
 /-- Compute the reserved incidence capacity from the rank bound and edge
 count. Adding `r+r` avoids needing a literal two in the smallest word sizes. -/
@@ -49,11 +49,11 @@ theorem connChipCopyIncCapacity_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((connChipCopyIncCapacitySpec w).withCost fun _ _ => 20) := by
   sep_enter ⟨r,m⟩ with hm hcap
   have hdouble : r + r ≤ 2 * r * (m + 1) := by
-    have h := Nat.le_mul_of_pos_right (2 * r) (show 0 < m + 1 by omega)
+    have h := Nat.le_mul_of_pos_right (2 * r) (show 0 < m + 1 by wr_omega)
     simpa only [Nat.two_mul] using h
   have hcap' : 1 + (r + r) * (m + 1) < 2 ^ w := by
     simpa only [Nat.two_mul] using hcap
   sep_run
-  nlinarith
+  wr_nlinarith
 
 end MinorDecomp

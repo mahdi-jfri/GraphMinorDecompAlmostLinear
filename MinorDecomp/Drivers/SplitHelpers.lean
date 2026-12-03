@@ -151,7 +151,7 @@ private lemma compOff_eq_label_filter {J : Graph} {K₀ : Finset ℕ} {k0Mark L 
       intro hmem
       have hLn := hO.2.2.1 u hu_lt hmem
       have hc_le := hO.2.1
-      omega
+      wr_omega
     have huK : u ∉ K₀ := fun h => hum ((hms u).mpr h)
     have hreach' := (hO.2.2.2.2.1 w₀ hw₀.1 hw₀m u hu_lt hum).mp hLu.symm
     have hreach : (J.adj.induce {z : ℕ | z < J.n ∧ z ∉ K₀}).Reachable ⟨w₀, hw₀⟩ ⟨u, hu_lt, huK⟩ := by
@@ -274,15 +274,15 @@ private lemma splitFindHeavyComp_tail {w : ℕ} {p : Program}
           [jPtr, k0Ptr, wtPtr, bPtr, s.B.length, xPtr, s.X.length, outKPtr, outDPtr, infoPtr, h]
           o.value) := by
   intro n m spInc spComp
-  set sp := splitHeavyCompSpace n m
-  have hw1 : 1 < 2 ^ w := by omega
+  wr_set sp := splitHeavyCompSpace n m
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hcw_fit : h + spInc + n + n + 1 + m + m + n + n + 1 < 2 ^ w := by
-    unfold sp splitHeavyCompSpace at hspFit; dsimp only [spInc, spComp, n, m] at hspFit ⊢; omega
+    unfold sp splitHeavyCompSpace at hspFit; dsimp only [spInc, spComp, n, m] at hspFit ⊢; wr_omega
   dsimp only [heavyCompNames]
   sep_step -- compWtPtr
   subst hcompWtPtr
   have hcw_a : h + spInc + n + n + 1 + m + m + n + n + 1 = h + spInc + spComp := by
-    dsimp [spComp]; omega
+    dsimp [spComp]; wr_omega
   rw [hcw_a]
   sep_apply Assn.tank_take (h + spInc + spComp) n s.r
   sep_step from (List.replicate n 0, 0) -- fillP
@@ -299,8 +299,8 @@ private lemma splitFindHeavyComp_tail {w : ℕ} {p : Program}
     rw [hk0L]; exact fun u hu hnz => hO.2.2.1 u hu ⟨by rw [hk0L]; exact hu, hnz⟩
   have hheavy_le : heavyCid ≤ n := by
     rcases hheavy_spec with ⟨hlt, _⟩ | ⟨heq, _⟩
-    · have := hO.2.1; omega
-    · omega
+    · have := hO.2.1; wr_omega
+    · wr_omega
   sep_step from (⟨s.k0Mark, L, heavyCid, s.B, s.X⟩ : SplitCollectKDInput)
     with _ hK_nd hK_le hy_nd hy_le -- collectP
   rw [hk0L] at hK_nd hK_le hy_nd hy_le ⊢
@@ -319,11 +319,11 @@ private lemma splitFindHeavyComp_tail {w : ℕ} {p : Program}
       (le_of_eq (sh_block_add_eq (a := h + spInc + n) (b := h + spInc + n + (c + 1)) (k := c + 1) (m := n - c) rfl))
     have h3' := le_trans (Assn.mul_le_mul_of_le h3 (le_refl (Assn.block (h + spInc + n + n + 1 + start N c) (m + m - start N c))))
       (le_of_eq (sh_block_add_eq (a := h + spInc + n + n + 1) (b := h + spInc + n + n + 1 + start N c) (k := start N c) (m := m + m - start N c) rfl))
-    have hc1 : c + 1 + (n - c) = n + 1 := by have := hO.2.1; omega
-    have hs1 : start N c + (m + m - start N c) = m + m := by omega
+    have hc1 : c + 1 + (n - c) = n + 1 := by have := hO.2.1; wr_omega
+    have hs1 : start N c + (m + m - start N c) = m + m := by wr_omega
     rw [hc1] at h2'; rw [hs1] at h3'
     have h12 := le_trans (Assn.mul_le_mul_of_le h1 h2') (le_of_eq (sh_block_add_eq rfl))
-    have h123 := le_trans (Assn.mul_le_mul_of_le h12 h3') (le_of_eq (sh_block_add_eq (by omega)))
+    have h123 := le_trans (Assn.mul_le_mul_of_le h12 h3') (le_of_eq (sh_block_add_eq (by wr_omega)))
     exact le_trans (le_of_eq (by ac_rfl)) h123
   sep_apply hcomp_re
   sep_apply Assn.list_le_block (a := h + spInc + spComp) (by rw [hcwL, hwtL] : cw.length = n)
@@ -332,13 +332,13 @@ private lemma splitFindHeavyComp_tail {w : ℕ} {p : Program}
       Assn.block (h + spInc) (n + (n + 1) + (m + m)) *
       Assn.block (h + spInc + n + n + 1 + (m + m)) (n + n + 1) *
       Assn.block (h + spInc + spComp) n = Assn.block h sp := by
-    rw [sh_block_add_eq rfl, sh_block_add_eq (by omega), sh_block_add_eq (by dsimp [spComp]; omega)]
-    congr 1; unfold sp splitHeavyCompSpace; dsimp only [spInc, spComp]; omega
+    rw [sh_block_add_eq rfl, sh_block_add_eq (by wr_omega), sh_block_add_eq (by dsimp [spComp]; wr_omega)]
+    congr 1; unfold sp splitHeavyCompSpace; dsimp only [spInc, spComp]; wr_omega
   sep_apply hmerge_sp
-  rw [show h + spInc + spComp + n = h + sp by unfold sp splitHeavyCompSpace; dsimp [spInc, spComp]; omega]
-  set k0L := markedVertsList s.k0Mark n
-  set yL := if heavyCid < n then s.B.filter (fun v => decide (L.getD v 0 = heavyCid)) else []
-  set Y : Finset ℕ := yL.toFinset
+  rw [show h + spInc + spComp + n = h + sp by unfold sp splitHeavyCompSpace; dsimp [spInc, spComp]; wr_omega]
+  wr_set k0L := markedVertsList s.k0Mark n
+  wr_set yL := if heavyCid < n then s.B.filter (fun v => decide (L.getD v 0 = heavyCid)) else []
+  wr_set Y : Finset ℕ := yL.toFinset
   have hk0L_fin : k0L.toFinset = s.K₀ := by
     ext v; simp only [k0L, List.mem_toFinset, mem_markedVertsList]
     exact ⟨fun ⟨hv, hnz⟩ => (hk0Iff v hv).mp hnz,
@@ -398,7 +398,7 @@ private lemma splitFindHeavyComp_tail {w : ℕ} {p : Program}
   have hc_le : c ≤ n := hO.2.1
   rw [hwtL]
   dsimp only [n] at hsz hBlen_le hc_le ⊢
-  push_cast at hbud ⊢; omega
+  push_cast at hbud ⊢; wr_omega
 
 theorem splitFindHeavyComp_meets {w : ℕ} {p : Program}
     {f incP compOffP fillP accumP findIdP collectP Kinc Kcomp : ℕ}
@@ -414,18 +414,18 @@ theorem splitFindHeavyComp_meets {w : ℕ} {p : Program}
       (Kinc + Kcomp + 500) * (s.J.size + s.X.length + 1)) := by
   sep_enter s with hJ hK₀V hk0L hk0Iff hwtL hwtSum hBnd hBlt hXsub
     hjFit hkOutF hdOutF hinfoF hspFit hw4
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hje_len := graph_encode_length s.J
-  set n := s.J.n
-  set m := s.J.m
-  set spInc := n + 1 + (m + m) + (m + m)
-  set spComp := n + (n + 1) + (m + m) + n + n + 1
-  set sp := splitHeavyCompSpace n m
+  wr_set n := s.J.n
+  wr_set m := s.J.m
+  wr_set spInc := n + 1 + (m + m) + (m + m)
+  wr_set spComp := n + (n + 1) + (m + m) + n + n + 1
+  wr_set sp := splitHeavyCompSpace n m
   have hBlen_le : s.B.length ≤ n := by
     rw [← List.toFinset_card_of_nodup hBnd]
     exact (Finset.card_le_card fun v hv => Finset.mem_range.mpr (hBlt v (List.mem_toFinset.mp hv))).trans (by simp)
   have hsp_eq : sp + s.r = spInc + (spComp + (n + s.r)) := by
-    unfold sp splitHeavyCompSpace; dsimp only [spInc, spComp]; omega
+    unfold sp splitHeavyCompSpace; dsimp only [spInc, spComp]; wr_omega
   rw [hsp_eq]
   sep_apply sh_graph_encode_split jPtr s.J
   sep_step with hn_s; subst hn_s
@@ -433,7 +433,7 @@ theorem splitFindHeavyComp_meets {w : ℕ} {p : Program}
   sep_apply (sh_graph_encode_split jPtr s.J).symm
   sep_step from (s.J, spComp + (n + s.r)) with hh1_s -- incP
   subst hh1_s
-  have hh1_a : h + n + 1 + (m + m) + (m + m) = h + spInc := by dsimp [spInc]; omega
+  have hh1_a : h + n + 1 + (m + m) + (m + m) = h + spInc := by dsimp [spInc]; wr_omega
   rw [hh1_a]
   sep_apply Wram.incAssn_eq h (h + n + 1) (h + n + 1 + (m + m)) s.J
   sep_step from (s.J, s.k0Mark, n + s.r) -- compOffP
@@ -450,21 +450,21 @@ theorem splitFindHeavyComp_meets {w : ℕ} {p : Program}
   refine splitFindHeavyComp_tail (Kinc := Kinc) (Kcomp := Kcomp) hfill hacc hfind hcoll
     hJ hK₀V hk0L hk0Iff hwtL hwtSum hBnd hBlt hBlen_le hO hst_le hkOutF hdOutF hinfoF hspFit hw4 ?_
   have hK1 : Kinc * (s.J.size + 1) ≤ Kinc * (s.J.size + s.X.length + 1) :=
-    Nat.mul_le_mul_left Kinc (by omega)
+    Nat.mul_le_mul_left Kinc (by wr_omega)
   have hK2 : Kcomp * (s.J.size + 1) ≤ Kcomp * (s.J.size + s.X.length + 1) :=
-    Nat.mul_le_mul_left Kcomp (by omega)
+    Nat.mul_le_mul_left Kcomp (by wr_omega)
   have hnat : Kinc * (s.J.size + 1) + Kcomp * (s.J.size + 1) +
       400 * (s.J.size + s.X.length + 1) + 100 ≤
       (Kinc + Kcomp + 500) * (s.J.size + s.X.length + 1) := by
     have hdist : (Kinc + Kcomp + 500) * (s.J.size + s.X.length + 1) =
         Kinc * (s.J.size + s.X.length + 1) + Kcomp * (s.J.size + s.X.length + 1) +
         500 * (s.J.size + s.X.length + 1) := by ring
-    rw [hdist]; omega
+    rw [hdist]; wr_omega
   have hZ : ((Kinc * (s.J.size + 1) + Kcomp * (s.J.size + 1) +
       400 * (s.J.size + s.X.length + 1) + 100 : ℕ) : ℤ) ≤
       (((Kinc + Kcomp + 500) * (s.J.size + s.X.length + 1) : ℕ) : ℤ) :=
     Int.ofNat_le.mpr hnat
-  clear * - hZ; push_cast at hZ ⊢; linarith
+  clear * - hZ; push_cast at hZ ⊢; wr_linarith
 
 /-! ## 2. Linkable module `splitHelpersMod` -/
 

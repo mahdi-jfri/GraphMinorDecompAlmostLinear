@@ -88,7 +88,7 @@ theorem mlBig_meets {w : ℕ} {p : Program} {f ibd core : ℕ}
   sep_step from ((x.G, 0) : Graph × ℕ)
   sep_apply Wram.incAssn_eq W (W + x.G.n + 1) (W + x.G.n + 1 + (x.G.m + x.G.m)) x.G
   rw [show W + (x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) + 0) =
-    W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) by omega]
+    W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m) by wr_omega]
   have hadj : x.G.IsAdjList (incNbrList x.G) := isAdjList_incNbrList hS
   sep_step from (⟨x.G, incNbrList x.G, x.s, x.k, x.P, x.Lb, x.Le⟩ : MlCoreArg)
   sep_apply (Wram.incAssn_eq W (W + x.G.n + 1) (W + x.G.n + 1 + (x.G.m + x.G.m)) x.G).symm
@@ -97,11 +97,11 @@ theorem mlBig_meets {w : ℕ} {p : Program} {f ibd core : ℕ}
   sep_apply (ml_join_block (a := W) (b := W + x.G.n + 1 + (x.G.m + x.G.m) + (x.G.m + x.G.m))
     (n₁ := mlI x.G.n x.G.m) (n₂ := mlCoreZ x.G.n x.s x.k x.P)
     (l := offsets x.G.n (incNbrList x.G) ++ targets x.G.n (incNbrList x.G) ++
-      targets x.G.n (incEidList x.G)) (by unfold mlI; omega) (ml_length_inc hV))
+      targets x.G.n (incEidList x.G)) (by unfold mlI; wr_omega) (ml_length_inc hV))
   sep_step
   unfold mlBigCost mlI
   push_cast
-  omega
+  wr_omega
 
 /-! ## The two cases -/
 
@@ -114,7 +114,7 @@ def mlPs (n k : ℕ) : ℕ := 2 * 4 ^ (4 * k) * (n + 1) + 1
 lemma bagPot_lt_mlP (n k : ℕ) : 2 * bagPot k (Finset.range n) + 1 ≤ 2 * 4 ^ (4 * k) * (n + 1) + 1 := by
   have := bagPot_range_le n k
   have h : 2 * (4 ^ (4 * k) * (n + 1)) = 2 * 4 ^ (4 * k) * (n + 1) := by ring
-  omega
+  wr_omega
 
 /-- The size of the work area of `ml49`. -/
 def ml49Z (n m s k : ℕ) : ℕ :=
@@ -204,27 +204,27 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
       unfold mlPb at this
       have h1 : 4 ^ (4 * x.k) ≤ 2 * 4 ^ (4 * x.k) * (x.s + 1) :=
         calc 4 ^ (4 * x.k) = 4 ^ (4 * x.k) * 1 := (Nat.mul_one _).symm
-          _ ≤ 4 ^ (4 * x.k) * (2 * (x.s + 1)) := Nat.mul_le_mul_left _ (by omega)
+          _ ≤ 4 ^ (4 * x.k) * (2 * (x.s + 1)) := Nat.mul_le_mul_left _ (by wr_omega)
           _ = 2 * 4 ^ (4 * x.k) * (x.s + 1) := by ring
-      omega
+      wr_omega
     · rw [ite_eq_right hb] at hcase
       have := hcase.2.1
       unfold mlPs at this
       have h1 : 4 ^ (4 * x.k) ≤ 2 * 4 ^ (4 * x.k) * (x.G.n + 1) :=
         calc 4 ^ (4 * x.k) = 4 ^ (4 * x.k) * 1 := (Nat.mul_one _).symm
-          _ ≤ 4 ^ (4 * x.k) * (2 * (x.G.n + 1)) := Nat.mul_le_mul_left _ (by omega)
+          _ ≤ 4 ^ (4 * x.k) * (2 * (x.G.n + 1)) := Nat.mul_le_mul_left _ (by wr_omega)
           _ = 2 * 4 ^ (4 * x.k) * (x.G.n + 1) := by ring
-      omega
-  have h4' : 4 < 2 ^ w := by have := Nat.one_le_pow (4 * x.k) 4 (by norm_num); omega
+      wr_omega
+  have h4' : 4 < 2 ^ w := by have := Nat.one_le_pow (4 * x.k) 4 (by norm_num); wr_omega
   have hk4 : 4 * x.k < 2 ^ w := by
     have := Nat.lt_pow_self (n := 4 * x.k) (a := 4) (by norm_num)
-    omega
+    wr_omega
   have hn1 : x.G.n + 1 < 2 ^ w := by
-    have : (x.G.n + 1) * 1 ≤ (x.G.n + 1) * (x.s + x.s) := Nat.mul_le_mul_left _ (by omega)
-    omega
+    have : (x.G.n + 1) * 1 ≤ (x.G.n + 1) * (x.s + x.s) := Nat.mul_le_mul_left _ (by wr_omega)
+    wr_omega
   have hss : x.s + x.s < 2 ^ w := by
-    have : 1 * (x.s + x.s) ≤ (x.G.n + 1) * (x.s + x.s) := Nat.mul_le_mul_right _ (by omega)
-    omega
+    have : 1 * (x.s + x.s) ≤ (x.G.n + 1) * (x.s + x.s) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   sep_step from ((x.G.n + 1, x.s + x.s, x.k + 2) : ℕ × ℕ × ℕ)
   sep_step
   sep_for fun j => ⟨[ge, x.G.n, x.G.m, x.s, x.k, W, ob, oe,
@@ -235,13 +235,13 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
     [Assn.list ge x.G.encode, Assn.list W (List.replicate (ml49Z x.G.n x.G.m x.s x.k) 0),
       Assn.list ob (List.replicate x.Lb 0), Assn.list oe (List.replicate x.Le 0)]⟩
   · have hj4 : 4 ^ j * 4 ≤ 4 ^ (4 * x.k) * 4 :=
-      Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by omega))
+      Nat.mul_le_mul_right _ (Nat.pow_le_pow_right (by norm_num) (by wr_omega))
     sep_step
   · sep_step
     sep_step
     · have hb : (2 * x.s) ^ (x.k + 2) ≤ x.G.n := by
-        have := (mlCapF_lt_iff (c := x.G.n + 1) (b := x.s + x.s) (by omega) (x.k + 2)).mp hcond
-        rw [two_mul]; omega
+        have := (mlCapF_lt_iff (c := x.G.n + 1) (b := x.s + x.s) (by wr_omega) (x.k + 2)).mp hcond
+        rw [two_mul]; wr_omega
       rw [ite_eq_left_of_eq_true _ _ (eq_true hb)] at hcase
       rw [ite_eq_left_of_eq_true _ _ (eq_true hb)]
       obtain ⟨hMW, hnP⟩ := hcase
@@ -249,7 +249,7 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
       have hPP : 2 * bagPot x.k (Finset.range x.s) + 1 ≤ mlPb x.s x.k := bagPot_lt_mlP x.s x.k
       unfold mlPb at hP4 hPP
       have hP2 : 2 * 4 ^ (4 * x.k) ≤ 2 * 4 ^ (4 * x.k) * (x.s + 1) :=
-        Nat.le_mul_of_pos_right _ (by omega)
+        Nat.le_mul_of_pos_right _ (by wr_omega)
       have hZ : ml49Z x.G.n x.G.m x.s x.k = mlI x.G.n x.G.m + mlCoreZ x.G.n x.s x.k (mlPb x.s x.k) := by
         rw [ml49Z, ite_eq_left_of_eq_true _ _ (eq_true hb)]
       rw [hZ] at hW
@@ -263,8 +263,8 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
         Assn.block W (ml49Z x.G.n x.G.m x.s x.k) by rw [hZ])
       sep_step
     · have hb : ¬ (2 * x.s) ^ (x.k + 2) ≤ x.G.n := by
-        have := (mlCapF_lt_iff (c := x.G.n + 1) (b := x.s + x.s) (by omega) (x.k + 2)).not.mp (not_lt.mpr hcond)
-        rw [two_mul]; omega
+        have := (mlCapF_lt_iff (c := x.G.n + 1) (b := x.s + x.s) (by wr_omega) (x.k + 2)).not.mp (not_lt.mpr hcond)
+        rw [two_mul]; wr_omega
       rw [ite_eq_right hb] at hcase
       rw [ite_eq_right hb]
       have hP4 := hcase.2.1
@@ -272,7 +272,7 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
         bagPot_lt_mlP x.G.n x.k
       unfold mlPs at hP4 hPP
       have hP2 : 2 * 4 ^ (4 * x.k) ≤ 2 * 4 ^ (4 * x.k) * (x.G.n + 1) :=
-        Nat.le_mul_of_pos_right _ (by omega)
+        Nat.le_mul_of_pos_right _ (by wr_omega)
       have hZ : ml49Z x.G.n x.G.m x.s x.k = mlSmallZ x.G.n x.G.m (mlPs x.G.n x.k) x.s x.k := by
         rw [ml49Z, ite_eq_right hb]
       rw [hZ] at hW
@@ -286,7 +286,7 @@ theorem ml49_meets {w : ℕ} {p : Program} {f cap big small : ℕ}
         Assn.block W (ml49Z x.G.n x.G.m x.s x.k) by rw [hZ])
       sep_step
   all_goals first
-    | omega
-    | (unfold ml49Cost; push_cast; omega)
+    | wr_omega
+    | (unfold ml49Cost; push_cast; wr_omega)
 
 end MinorDecomp

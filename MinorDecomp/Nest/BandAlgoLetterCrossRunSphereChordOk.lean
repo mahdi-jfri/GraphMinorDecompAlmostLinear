@@ -34,30 +34,30 @@ private lemma lpChordLookup10_lt_of_slots {tb : List ℕ} {k a b F : ℕ}
     lpChordLookup10 tb k a b < F := by
   unfold lpChordLookup10
   dsimp only
-  split_ifs <;> exact h _ (by omega) (by omega)
+  split_ifs <;> exact h _ (by wr_omega) (by wr_omega)
 
 private lemma lpChordLookup10_append_left {t1 t2 : List ℕ} {n1 k a b : ℕ}
     (h1 : t1.length = 10 * n1) (hk : k < n1) :
     lpChordLookup10 (t1 ++ t2) k a b = lpChordLookup10 t1 k a b := by
   have hg : ∀ s < 10, (t1 ++ t2).getD (10 * k + s) 0 = t1.getD (10 * k + s) 0 := fun s hs => by
-    rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-      ← List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+      ← List.getD_eq_getElem _ _ (by wr_omega)]
   unfold lpChordLookup10
-  have h0 : (t1 ++ t2).getD (10 * k) 0 = t1.getD (10 * k) 0 := by simpa using hg 0 (by omega)
-  simp only [h0, hg 1 (by omega), hg 2 (by omega), hg 3 (by omega), hg 4 (by omega),
-    hg 5 (by omega), hg 6 (by omega), hg 7 (by omega), hg 8 (by omega), hg 9 (by omega)]
+  have h0 : (t1 ++ t2).getD (10 * k) 0 = t1.getD (10 * k) 0 := by simpa using hg 0 (by wr_omega)
+  simp only [h0, hg 1 (by wr_omega), hg 2 (by wr_omega), hg 3 (by wr_omega), hg 4 (by wr_omega),
+    hg 5 (by wr_omega), hg 6 (by wr_omega), hg 7 (by wr_omega), hg 8 (by wr_omega), hg 9 (by wr_omega)]
 
 private lemma lpChordLookup10_append_right {t1 t2 : List ℕ} {n1 k a b : ℕ}
     (h1 : t1.length = 10 * n1) (hk : n1 ≤ k) :
     lpChordLookup10 (t1 ++ t2) k a b = lpChordLookup10 t2 (k - n1) a b := by
   have hg : ∀ s < 10, (t1 ++ t2).getD (10 * k + s) 0 = t2.getD (10 * (k - n1) + s) 0 := fun s hs => by
     simp only [List.getD_eq_getElem?_getD]
-    rw [show 10 * k + s = t1.length + (10 * (k - n1) + s) by omega,
-      List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+    rw [show 10 * k + s = t1.length + (10 * (k - n1) + s) by wr_omega,
+      List.getElem?_append_right (by wr_omega), Nat.add_sub_cancel_left]
   unfold lpChordLookup10
-  have h0 : (t1 ++ t2).getD (10 * k) 0 = t2.getD (10 * (k - n1)) 0 := by simpa using hg 0 (by omega)
-  simp only [h0, hg 1 (by omega), hg 2 (by omega), hg 3 (by omega), hg 4 (by omega),
-    hg 5 (by omega), hg 6 (by omega), hg 7 (by omega), hg 8 (by omega), hg 9 (by omega)]
+  have h0 : (t1 ++ t2).getD (10 * k) 0 = t2.getD (10 * (k - n1)) 0 := by simpa using hg 0 (by wr_omega)
+  simp only [h0, hg 1 (by wr_omega), hg 2 (by wr_omega), hg 3 (by wr_omega), hg 4 (by wr_omega),
+    hg 5 (by wr_omega), hg 6 (by wr_omega), hg 7 (by wr_omega), hg 8 (by wr_omega), hg 9 (by wr_omega)]
 
 private lemma lpChordLookup10_cat2 {t1 t2 : List ℕ} {K1 K2 : List (Cell × ℕ × ℕ × (ℕ → ℕ → ℕ))}
     {n1 n2 : ℕ} (ht1 : t1.length = 10 * n1) (hK1 : K1.length = n1)
@@ -75,19 +75,19 @@ private lemma lpChordLookup10_cat2 {t1 t2 : List ℕ} {K1 K2 : List (Cell × ℕ
   by_cases hlt : k < n1
   · have hget : (K1 ++ K2).getD k (emptyCell, 0, 0, fun _ _ => 0) =
         K1.getD k (emptyCell, 0, 0, fun _ _ => 0) := by
-      rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-        ← List.getD_eq_getElem _ _ (by omega)]
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+        ← List.getD_eq_getElem _ _ (by wr_omega)]
     rw [hget] at ha hb ⊢
     rw [lpChordLookup10_append_left ht1 hlt]
     exact h1 k hlt a ha b hb
-  · have hge : n1 ≤ k := by omega
+  · have hge : n1 ≤ k := by wr_omega
     have hget : (K1 ++ K2).getD k (emptyCell, 0, 0, fun _ _ => 0) =
         K2.getD (k - n1) (emptyCell, 0, 0, fun _ _ => 0) := by
       simp only [List.getD_eq_getElem?_getD]
-      rw [List.getElem?_append_right (by omega), hK1]
+      rw [List.getElem?_append_right (by wr_omega), hK1]
     rw [hget] at ha hb ⊢
     rw [lpChordLookup10_append_right ht1 hge]
-    exact h2 (k - n1) (by omega) a ha b hb
+    exact h2 (k - n1) (by wr_omega) a ha b hb
 
 private lemma lpChordLookup10_cat4 {t0 t1 t2 t3 : List ℕ}
     {K0 K1 K2 K3 : List (Cell × ℕ × ℕ × (ℕ → ℕ → ℕ))} {n0 n1 n2 n3 : ℕ}
@@ -115,12 +115,12 @@ private lemma lpChordLookup10_cat4 {t0 t1 t2 t3 : List ℕ}
     simp only [List.length_append, hK0, hK1, hK2, hK3]
   have h01 := lpChordLookup10_cat2 ht0 hK0 h0 h1
   have h012 := lpChordLookup10_cat2 (t1 := t0 ++ t1) (t2 := t2) (K1 := K0 ++ K1) (K2 := K2)
-    (n1 := n0 + n1) (n2 := n2) (by simp only [List.length_append, ht0, ht1]; omega)
+    (n1 := n0 + n1) (n2 := n2) (by simp only [List.length_append, ht0, ht1]; wr_omega)
     (by simp only [List.length_append, hK0, hK1]) h01 h2
   exact lpChordLookup10_cat2 (t1 := (t0 ++ t1) ++ t2) (t2 := t3) (K1 := (K0 ++ K1) ++ K2) (K2 := K3)
-    (n1 := n0 + n1 + n2) (n2 := n3) (by simp only [List.length_append, ht0, ht1, ht2]; omega)
+    (n1 := n0 + n1 + n2) (n2 := n3) (by simp only [List.length_append, ht0, ht1, ht2]; wr_omega)
     (by simp only [List.length_append, hK0, hK1, hK2])
-    h012 h3 k (by omega) a ha b hb
+    h012 h3 k (by wr_omega) a ha b hb
 
 private lemma lcRun_pieceRecPref_lpChTab_lookup (cells : List Cell) (fAs fBs side mp srcCh : List ℕ)
     (ch : ℕ → ℕ → ℕ → ℕ)
@@ -135,9 +135,9 @@ private lemma lcRun_pieceRecPref_lpChTab_lookup (cells : List Cell) (fAs fBs sid
       ∀ b ∈ (K.getD j (emptyCell, 0, 0, fun _ _ => 0)).1.ports,
       lpChordLookup10 tb j a b = (K.getD j (emptyCell, 0, 0, fun _ _ => 0)).2.2.2 a b := by
   dsimp only
-  set R := lcPieceRecPref [] cells fAs fBs side mp srcCh cells.length
-  set K := lhKeepFrom cells fAs fBs side (fun z => mp.getD z 0) ch
-  set tb := (R.map (·.2.2.2)).flatten
+  wr_set R := lcPieceRecPref [] cells fAs fBs side mp srcCh cells.length
+  wr_set K := lhKeepFrom cells fAs fBs side (fun z => mp.getD z 0) ch
+  wr_set tb := (R.map (·.2.2.2)).flatten
   have hRK := lcPieceRecPref_eq_lhKeepFrom cells fAs fBs side mp srcCh ch
   have hRL : R.length = K.length := by
     have := congrArg List.length hRK.1; simpa [R, K] using this
@@ -183,7 +183,7 @@ private lemma lcRun_pieceRecPref_lpChTab_lookup (cells : List Cell) (fAs fBs sid
         fun a b => mp.getD (ch k a b) 0) := rfl
   intro j hj a ha b hb
   have hjL : j < L_kept.length := by simpa [hR_eq] using hj
-  set k := L_kept[j]'hjL
+  wr_set k := L_kept[j]'hjL
   have hk_lt : k < cells.length := List.mem_range.mp (List.mem_of_mem_filter (List.getElem_mem hjL))
   have hKj : K.getD j (emptyCell, 0, 0, fun _ _ => 0) =
       (cells.getD k emptyCell, mp.getD (fAs.getD k 0) 0, mp.getD (fBs.getD k 0) 0,
@@ -205,13 +205,13 @@ private lemma lcRun_pieceRecPref_lpChTab_lookup (cells : List Cell) (fAs fBs sid
         cases idx with
         | zero =>
           simp only [List.flatten_cons, Nat.mul_zero, Nat.zero_add, List.getElem_cons_zero]
-          rw [List.getD_eq_getElem _ _ (by simp; omega), List.getElem_append_left (by omega),
-            ← List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by simp; wr_omega), List.getElem_append_left (by wr_omega),
+            ← List.getD_eq_getElem _ _ (by wr_omega)]
         | succ idx' =>
           have hidx' : idx' < xs.length := by simpa using hidx
           simp only [List.flatten_cons, List.getElem_cons_succ, List.getD_eq_getElem?_getD]
-          rw [show 10 * (idx' + 1) + s = x.length + (10 * idx' + s) by omega,
-            List.getElem?_append_right (by omega), Nat.add_sub_cancel_left]
+          rw [show 10 * (idx' + 1) + s = x.length + (10 * idx' + s) by wr_omega,
+            List.getElem?_append_right (by wr_omega), Nat.add_sub_cancel_left]
           simpa [List.getD_eq_getElem?_getD] using ih (fun y hy => h10 y (List.mem_cons_of_mem x hy)) idx' hidx'
     have := hget (R.map (·.2.2.2)) (by intro x hx; obtain ⟨r, hr, rfl⟩ := List.mem_map.mp hx; exact hR_ch10 r hr) j (by simp; exact hj)
     rw [hRj] at this
@@ -219,12 +219,12 @@ private lemma lcRun_pieceRecPref_lpChTab_lookup (cells : List Cell) (fAs fBs sid
   have hrow : lpChordLookup10 tb j a b = mp.getD (lpChordLookup10 srcCh k a b) 0 := by
     refine lpChordLookup10_remap srcCh tb (fun z => mp.getD z 0) ?_ ?_
     · intro s hs
-      rw [htb_slot s (by omega)]
-      rcases (show s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 by omega) with rfl | rfl | rfl | rfl <;>
+      rw [htb_slot s (by wr_omega)]
+      rcases (show s = 0 ∨ s = 1 ∨ s = 2 ∨ s = 3 by wr_omega) with rfl | rfl | rfl | rfl <;>
         simp [lcMapChordRowDet]
     · intro s hs1 hs2
       rw [htb_slot s hs2]
-      rcases (show s = 4 ∨ s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 8 ∨ s = 9 by omega) with
+      rcases (show s = 4 ∨ s = 5 ∨ s = 6 ∨ s = 7 ∨ s = 8 ∨ s = 9 by wr_omega) with
         rfl | rfl | rfl | rfl | rfl | rfl <;> simp [lcMapChordRowDet]
   rw [hrow, hsrc_lookup k hk_lt a ha b hb]
 
@@ -240,11 +240,11 @@ private lemma lcKeep_lpChord_congr (cs : List Cell) (fAs fBs side otn : List ℕ
       (K1.getD j (emptyCell, 0, 0, fun _ _ => 0)).2.2.2 a b =
       (K2.getD j (emptyCell, 0, 0, fun _ _ => 0)).2.2.2 a b := by
   dsimp only
-  set L := (List.range cs.length).filter fun k =>
+  wr_set L := (List.range cs.length).filter fun k =>
     decide (side.getD (fAs.getD k 0) 0 = 1 ∧ side.getD (fBs.getD k 0) 0 = 1)
   intro j hj a ha b hb
   have hjL : j < L.length := by simpa [lhKeepFrom, L] using hj
-  set k := L[j]'hjL
+  wr_set k := L[j]'hjL
   have hk_lt : k < cs.length := List.mem_range.mp (List.mem_of_mem_filter (List.getElem_mem hjL))
   have hg1 : (lhKeepFrom cs fAs fBs side (fun z => (otn.map f).getD z 0) ch).getD j
       (emptyCell, 0, 0, fun _ _ => 0) =
@@ -275,9 +275,9 @@ private lemma lhKeepFrom_getD_fst_eq (cs : List Cell) (fAs fBs side : List ℕ)
   have hlen2 : (lhKeepFrom cs fAs fBs side mp2 ch).length = L.length := by
     simp [lhKeepFrom, L]
   by_cases hj : j < L.length
-  · rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+  · rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
     simp [lhKeepFrom]
-  · rw [List.getD_eq_default _ _ (by omega), List.getD_eq_default _ _ (by omega)]
+  · rw [List.getD_eq_default _ _ (by wr_omega), List.getD_eq_default _ _ (by wr_omega)]
 
 private lemma lcPieceRecPref_append (O0 : List (Cell × ℕ × ℕ × List ℕ))
     (cells : List Cell) (fAs fBs side mp srcCh : List ℕ) (k : ℕ) :
@@ -307,22 +307,22 @@ private lemma lcSphChordTab_lp_of_fvar
       lpChordLookup10 (lcRunSphChordTabOf cr rc2 rf sp) k a b = sp.sphChord k a b := by
   obtain ⟨P1, l1, r1f, P2, l2, r2f, P3, l3, r3f, A_sph, l4, r4f,
     hp1, hp2, hp3, hp4, _, _, _, hsphCells_eq, _, _, hsphChord_eq⟩ := hup
-  set f0 : ℕ → ℕ := fun y => l4 (l3 (l2 (r1f y)))
-  set f1 : ℕ → ℕ := fun y => l4 (l3 (r2f y))
-  set f2 : ℕ → ℕ := fun y => l4 (r3f y)
-  set f3 : ℕ → ℕ := fun y => r4f y
-  set mp0 := sp.W1.otn.map f0; set mp1 := sp.S1.otn.map f1
-  set mp2 := sp.W2.otn.map f2; set mp3 := sp.S2.otn.map f3
-  set chA := lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length
-  set chR := lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length
-  set R0 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
-  set R1 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
-  set R2 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
-  set R3 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
-  set o1 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
-  set o2 := lcPieceRecPref o1 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
-  set o3 := lcPieceRecPref o2 cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
-  set o4 := lcPieceRecPref o3 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
+  wr_set f0 : ℕ → ℕ := fun y => l4 (l3 (l2 (r1f y)))
+  wr_set f1 : ℕ → ℕ := fun y => l4 (l3 (r2f y))
+  wr_set f2 : ℕ → ℕ := fun y => l4 (r3f y)
+  wr_set f3 : ℕ → ℕ := fun y => r4f y
+  wr_set mp0 := sp.W1.otn.map f0; wr_set mp1 := sp.S1.otn.map f1
+  wr_set mp2 := sp.W2.otn.map f2; wr_set mp3 := sp.S2.otn.map f3
+  wr_set chA := lcRefineChordTabDet cr.M_out.F rf.M_A cr.outerCells cr.outerCells.length
+  wr_set chR := lcRefineChordTabDet rc2.M_rect.F rf.M_R rc2.rectCells rc2.rectCells.length
+  wr_set R0 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
+  wr_set R1 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
+  wr_set R2 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
+  wr_set R3 := lcPieceRecPref [] rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
+  wr_set o1 := lcPieceRecPref [] cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA cr.outerCells.length
+  wr_set o2 := lcPieceRecPref o1 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rc2.rectCells.length
+  wr_set o3 := lcPieceRecPref o2 cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side mp2 chA cr.outerCells.length
+  wr_set o4 := lcPieceRecPref o3 rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side mp3 chR rc2.rectCells.length
   have ho4_eq : o4 = R0 ++ R1 ++ R2 ++ R3 := by
     dsimp only [o4, o3, o2, o1, R0, R1, R2, R3]
     rw [lcPieceRecPref_append (lcPieceRecPref (lcPieceRecPref _ _ _ _ _ _ _ _) _ _ _ _ _ _ _),
@@ -335,10 +335,10 @@ private lemma lcSphChordTab_lp_of_fvar
     rw [show lcPasteNDet P1 sp.S1.piece (l1 6) _ = (P2, l2, r2f) from hp2]
     rw [show lcPasteNDet P2 sp.W2.piece (l2 (l1 10)) _ = (P3, l3, r3f) from hp3]
     rw [show lcPasteNDet P3 sp.S2.piece (l3 (l2 (l1 14))) _ = (A_sph, l4, r4f) from hp4]
-  set K0 := lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side (fun z => f0 (sp.W1.otn.getD z 0)) rf.chordA
-  set K1 := lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side (fun z => f1 (sp.S1.otn.getD z 0)) rf.chordR
-  set K2 := lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side (fun z => f2 (sp.W2.otn.getD z 0)) rf.chordA
-  set K3 := lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side (fun z => f3 (sp.S2.otn.getD z 0)) rf.chordR
+  wr_set K0 := lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side (fun z => f0 (sp.W1.otn.getD z 0)) rf.chordA
+  wr_set K1 := lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side (fun z => f1 (sp.S1.otn.getD z 0)) rf.chordR
+  wr_set K2 := lhKeepFrom cr.outerCells rf.faceAs_A rf.faceBs_A sp.W2.side (fun z => f2 (sp.W2.otn.getD z 0)) rf.chordA
+  wr_set K3 := lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side (fun z => f3 (sp.S2.otn.getD z 0)) rf.chordR
   have ht0 := lcRun_pieceRecPref_lpChTab_lookup cr.outerCells rf.faceAs_A rf.faceBs_A sp.W1.side mp0 chA rf.chordA
     (fun k hk a ha b hb => (hchA_lp k hk a ha b hb).1)
   have ht1 := lcRun_pieceRecPref_lpChTab_lookup rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S1.side mp1 chR rf.chordR
@@ -371,11 +371,11 @@ private lemma lcSphChordTab_lp_of_fvar
     have h1 : (lhKeepFrom rc2.rectCells rf.faceAs_R rf.faceBs_R sp.S2.side (fun z => mp3.getD z 0) rf.chordR).length = K3.length := by
       simp [lhKeepFrom, K3]
     exact h1.symm.trans ht3.1.symm
-  set tb0 := (R0.map (·.2.2.2)).flatten; set tb1 := (R1.map (·.2.2.2)).flatten
-  set tb2 := (R2.map (·.2.2.2)).flatten; set tb3 := (R3.map (·.2.2.2)).flatten
+  wr_set tb0 := (R0.map (·.2.2.2)).flatten; wr_set tb1 := (R1.map (·.2.2.2)).flatten
+  wr_set tb2 := (R2.map (·.2.2.2)).flatten; wr_set tb3 := (R3.map (·.2.2.2)).flatten
   have htab_cat : lcRunSphChordTabOf cr rc2 rf sp = ((tb0 ++ tb1) ++ tb2) ++ tb3 := by
     rw [← htab_eq, ho4_eq]; simp [tb0, tb1, tb2, tb3]
-  set Ks := ((K0 ++ K1) ++ K2) ++ K3
+  wr_set Ks := ((K0 ++ K1) ++ K2) ++ K3
   have hKs_cells : sp.sphCells = Ks.map (·.1) := hsphCells_eq
   have hKs_len : Ks.length = sp.sphCells.length := by rw [hKs_cells, List.length_map]
   have htab_len : (lcRunSphChordTabOf cr rc2 rf sp).length = 10 * sp.sphCells.length := by
@@ -385,7 +385,7 @@ private lemma lcSphChordTab_lp_of_fvar
     have h1 : tb1.length = 10 * R1.length := ht1.2.1
     have h2 : tb2.length = 10 * R2.length := ht2.2.1
     have h3 : tb3.length = 10 * R3.length := ht3.2.1
-    omega
+    wr_omega
   refine ⟨htab_len, ?_⟩
   intro k hk a ha b hb
   have hk_Ks : k < Ks.length := hKs_len ▸ hk

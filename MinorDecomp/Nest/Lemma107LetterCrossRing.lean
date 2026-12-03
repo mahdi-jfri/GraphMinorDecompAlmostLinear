@@ -34,7 +34,7 @@ theorem letterLab_of_sameFace {M : NodeMap} (hM : M.IsValid) {f : Fin M.F} {Ω :
     ∃ v ∈ Ω, M.lab z = some v := by
   obtain ⟨m, hm, bb, rfl⟩ := exists_letterFaceFlag hM.1 hz
   have hpos : 0 < Ω.length := by
-    have := letterFaceLength_eq hΩ; omega
+    have := letterFaceLength_eq hΩ; wr_omega
   cases bb
   · refine ⟨_, ?_, letterLab_faceStep hM hΩ m⟩
     rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)]
@@ -69,7 +69,7 @@ theorem LetterRingLabels.skeleton4 (L : LetterRingLabels 4) (hL : L.all.Nodup)
         [L.a 3] ++ L.inI 3).map some ∧
       B.faceLabs (fs 1) = ([L.b 0] ++ L.inO 0 ++ [L.b 1] ++ L.inO 1 ++ [L.b 2] ++ L.inO 2 ++
         [L.b 3] ++ L.inO 3).map some ∧
-      ∀ i : Fin 4, B.faceLabs (fs ⟨i.1 + 2, by omega⟩) = (L.quad i).map some := by
+      ∀ i : Fin 4, B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) = (L.quad i).map some := by
   have h4 : List.finRange 4 = [0, 1, 2, 3] := by decide
   have hall : L.all = [L.a 0, L.a 1, L.a 2, L.a 3, L.b 0, L.b 1, L.b 2, L.b 3] ++ L.inI 0 ++
       L.inI 1 ++ L.inI 2 ++ L.inI 3 ++ L.inO 0 ++ L.inO 1 ++ L.inO 2 ++ L.inO 3 ++ L.inR 0 ++
@@ -202,7 +202,7 @@ theorem quad02_count (x : ℕ) :
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 /-- Quadrilaterals `1` and `3` hold disjoint parts of the labels of the prism. -/
 theorem quad13_count (x : ℕ) :
@@ -210,7 +210,7 @@ theorem quad13_count (x : ℕ) :
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 /-- The four quadrilaterals hold every label of the prism. -/
 theorem quad_cover (x : ℕ) : ch.labels.all.count x ≤ (ch.labels.quad 0).count x +
@@ -218,7 +218,7 @@ theorem quad_cover (x : ℕ) : ch.labels.all.count x ≤ (ch.labels.quad 0).coun
   rw [labels_all]
   simp only [LetterRingLabels.quad, labels, letterNext4, letterFin4, List.count_append,
     List.count_reverse, List.count_cons, List.count_nil]
-  omega
+  wr_omega
 
 theorem count_W1 (x : ℕ) : ch.W1.ν.count x = (ch.labels.quad 0).count x := by
   obtain ⟨r, h⟩ := ch.quad0_eq
@@ -243,7 +243,7 @@ theorem W_ν_disj : ∀ v ∈ ch.W2.ν, v ∉ ch.W1.ν := fun v h2 h1 => by
   have := List.count_pos_iff.mpr h2
   rw [count_W1] at *
   rw [count_W2] at *
-  omega
+  wr_omega
 
 theorem S_ν_disj : ∀ v ∈ ch.S2.ν, v ∉ ch.S1.ν := fun v h2 h1 => by
   have hc := List.nodup_iff_count_le_one.mp ch.labels_nodup v
@@ -252,7 +252,7 @@ theorem S_ν_disj : ∀ v ∈ ch.S2.ν, v ∉ ch.S1.ν := fun v h2 h1 => by
   have := List.count_pos_iff.mpr h2
   rw [count_S1] at *
   rw [count_S2] at *
-  omega
+  wr_omega
 
 theorem mem_quad0 {v : ℕ} : v ∈ ch.labels.quad 0 ↔ v ∈ ch.W1.ν := by
   rw [← List.count_pos_iff, ← List.count_pos_iff, count_W1]
@@ -273,7 +273,7 @@ theorem mem_cut {v : ℕ} (hv : v ∈ ch.labels.all) :
   have hc := ch.quad_cover v
   rw [← mem_quad0, ← mem_quad1, ← mem_quad2, ← mem_quad3, ← List.count_pos_iff,
     ← List.count_pos_iff, ← List.count_pos_iff, ← List.count_pos_iff]
-  omega
+  wr_omega
 
 /-! ## Nodes shared by two pieces -/
 
@@ -348,11 +348,11 @@ structure PieceRing where
   hB_lab : ∀ z, ∃ v, B.lab z = some v
   hg_simple : ∀ i, (ch.crossCh i).piece.IsSimpleFace (g i)
   hg_labs : ∀ i : Fin 4,
-    (ch.crossCh i).piece.faceLabs (g i) = B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    (ch.crossCh i).piece.faceLabs (g i) = B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hnodesB : ∀ (i : Fin 4) v, B.IsNode v → (ch.crossCh i).piece.IsNode v →
-    some v ∈ B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    some v ∈ B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hnodesP : ∀ (i i' : Fin 4) v, i ≠ i' → (ch.crossCh i).piece.IsNode v →
-    (ch.crossCh i').piece.IsNode v → some v ∈ B.faceLabs (fs ⟨i.1 + 2, by omega⟩)
+    (ch.crossCh i').piece.IsNode v → some v ∈ B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩)
   hOT : ∀ a, B.SameFace (fs 0) a → ¬ B.SameFace (fs 1) (B.t2 a)
   hg_bdry : ∀ i, (ch.crossCh i).piece.SameFace (g i) (ch.crossCh i).bdry
   hB_node : ∀ v, B.IsNode v ↔ v ∈ ch.labels.all
@@ -362,7 +362,7 @@ structure PieceRing where
   hfs1 : B.faceLabs (fs 1) = ([ch.labels.b 0] ++ ch.labels.inO 0 ++ [ch.labels.b 1] ++
     ch.labels.inO 1 ++ [ch.labels.b 2] ++ ch.labels.inO 2 ++ [ch.labels.b 3] ++
     ch.labels.inO 3).map some
-  hquad : ∀ i : Fin 4, B.faceLabs (fs ⟨i.1 + 2, by omega⟩) = (ch.labels.quad i).map some
+  hquad : ∀ i : Fin 4, B.faceLabs (fs ⟨i.1 + 2, by wr_omega⟩) = (ch.labels.quad i).map some
 
 variable {ch} in
 /-- The cycle of the four pieces as a `LetterChordRing`: the sources are the refined annulus and

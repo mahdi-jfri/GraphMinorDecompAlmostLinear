@@ -32,9 +32,9 @@ open WordRAM WordRAM.Sep WordRAM.Std MinorDecomp.Nest MinorDecomp.Wall
 
 public section
 
-theorem nat_max_eq_add_sub (a b : ℕ) : a + (b - a) = max a b := by omega
+theorem nat_max_eq_add_sub (a b : ℕ) : a + (b - a) = max a b := by wr_omega
 
-theorem nat_min_eq_sub_sub (a b : ℕ) : a - (a - b) = min a b := by omega
+theorem nat_min_eq_sub_sub (a b : ℕ) : a - (a - b) = min a b := by wr_omega
 
 theorem csrListOffs_six (a b c d e f : List ℕ) :
     csrListOffs [a, b, c, d, e, f] =
@@ -112,7 +112,7 @@ public theorem lcBankCornerIdx_meets {w : ℕ} {p : Program} {fn findIdxP : ℕ}
   have hle4 : bank.idxOf b2 ≤ bank.length := List.idxOf_le_length
   sep_step from (bank, a1)
   sep_step from (bank, a2)
-  have hmax : bank.idxOf a1 + (bank.idxOf a2 - bank.idxOf a1) < 2 ^ w := by omega
+  have hmax : bank.idxOf a1 + (bank.idxOf a2 - bank.idxOf a1) < 2 ^ w := by wr_omega
   sep_step; subst hi0
   sep_step from (bank, b1)
   sep_step from (bank, b2)
@@ -121,7 +121,7 @@ public theorem lcBankCornerIdx_meets {w : ℕ} {p : Program} {fn findIdxP : ℕ}
   sep_step
   rw [list_set_two old hold, nat_max_eq_add_sub, nat_min_eq_sub_sub]
   sep_run
-  dsimp only [cropFindIdxCost]; omega
+  dsimp only [cropFindIdxCost]; wr_omega
 
 /-! ## 2. `lcBankSegLen`: length of `lcBankSeg bank u v` -/
 
@@ -169,11 +169,11 @@ public theorem lcBankSegLen_meets {w : ℕ} {p : Program} {fn findIdxP : ℕ}
   · have hret : bank.idxOf u - bank.idxOf v = (lcBankSeg bank u v).length := by
       rw [hL]; simp [hcond]
     sep_run
-    dsimp only [cropFindIdxCost]; omega
+    dsimp only [cropFindIdxCost]; wr_omega
   · have hret : bank.idxOf v - bank.idxOf u = (lcBankSeg bank u v).length := by
-      rw [hL]; simp [show ¬ bank.idxOf v < bank.idxOf u by omega]
+      rw [hL]; simp [show ¬ bank.idxOf v < bank.idxOf u by wr_omega]
     sep_run
-    dsimp only [cropFindIdxCost]; omega
+    dsimp only [cropFindIdxCost]; wr_omega
 
 /-! ## 3. `lcCrossHostLists`: corners and six edge lists of `crosscapBandSkelDet` -/
 
@@ -340,7 +340,7 @@ private theorem raw_le_side_add_one (b1 : List ℕ) (u : ℕ) (nds b2 : List ℕ
       (lcBankSeg b2 (nds.getD 0 0) v).length ≤ (lcHostSide b1 u nds b2 v).length + 1 := by
   unfold lcHostSide
   rw [reverse_dropLast_eq_drop_one_reverse]
-  simp; omega
+  simp; wr_omega
 
 private lemma crossHostLists_credit_ok (nX nY nXb nYb nW1 nW2 nS1 nS2 iX0 iX1 iY0 iY1 : ℕ)
     (h1 : iX1 < nX) (h2 : iY1 < nY) :
@@ -350,7 +350,7 @@ private lemma crossHostLists_credit_ok (nX nY nXb nYb nW1 nW2 nS1 nS2 iX0 iX1 iY
       ↑(45 * (iX1 - iX0 - 1) + 20) - 18 - ↑(400 * nXb + 140 * nW1 + 400 * nYb + 500) -
       30 - ↑(60 * (iY1 - iY0 - 1) + 25) - 20 - ↑(400 * nYb + 140 * nW2 + 400 * nXb + 500) -
       23 - ↑(400 * nXb + 140 * nS2 + 400 * nYb + 500) - 23 -
-      ↑(400 * nYb + 140 * nS1 + 400 * nXb + 500) - 25 := by omega
+      ↑(400 * nYb + 140 * nS1 + 400 * nXb + 500) - 25 := by wr_omega
 
 set_option maxHeartbeats 1600000 in
 public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
@@ -367,48 +367,48 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
     hYc2 hYc3 hYw1 hYw2 hYs1 hYs2 hcap hpIX hpIY hpXb hpYb hpW1 hpW2 hpS1 hpS2 hpP hpC hpO hpF hw6
   rcases x with ⟨inX, inY, Xb, Yb, w1, w2, s1, s2, cap⟩
   dsimp only [lcCrossHostListsCost] at *
-  have hw1S : w1[0]'(by omega) = w1.getD 0 0 := (List.getD_eq_getElem w1 0 (by omega)).symm
-  have hw1E : w1[w1.length - 1]'(by omega) = w1.getLastD 0 := (getLastD_eq_getElem_sub_one hw1).symm
-  have hw2S : w2[0]'(by omega) = w2.getD 0 0 := (List.getD_eq_getElem w2 0 (by omega)).symm
-  have hw2E : w2[w2.length - 1]'(by omega) = w2.getLastD 0 := (getLastD_eq_getElem_sub_one hw2).symm
-  have hs1S : s1[0]'(by omega) = s1.getD 0 0 := (List.getD_eq_getElem s1 0 (by omega)).symm
-  have hs1E : s1[s1.length - 1]'(by omega) = s1.getLastD 0 := (getLastD_eq_getElem_sub_one hs1).symm
-  have hs2S : s2[0]'(by omega) = s2.getD 0 0 := (List.getD_eq_getElem s2 0 (by omega)).symm
-  have hs2E : s2[s2.length - 1]'(by omega) = s2.getLastD 0 := (getLastD_eq_getElem_sub_one hs2).symm
-  set iX0 := max (inX.idxOf (w2.getD 0 0)) (inX.idxOf (s1.getD 0 0)) with hiX0_def
-  set iX1 := min (inX.idxOf (w1.getLastD 0)) (inX.idxOf (s2.getLastD 0)) with hiX1_def
-  set iY0 := max (inY.idxOf (w2.getLastD 0)) (inY.idxOf (s2.getD 0 0)) with hiY0_def
-  set iY1 := min (inY.idxOf (w1.getD 0 0)) (inY.idxOf (s1.getLastD 0)) with hiY1_def
-  set c0 := inX.getD iX0 0 with hc0_def
-  set c1 := inX.getD iX1 0 with hc1_def
-  set c2 := inY.getD iY1 0 with hc2_def
-  set c3 := inY.getD iY0 0 with hc3_def
-  set sX := (inX.drop (iX0 + 1)).take (iX1 - iX0 - 1) with hsX_def
-  set sG1 := lcHostSide Xb c1 w1 Yb c2 with hsG1_def
-  set sY := ((inY.drop (iY0 + 1)).take (iY1 - iY0 - 1)).reverse with hsY_def
-  set sG2 := lcHostSide Yb c3 w2 Xb c0 with hsG2_def
-  set sR := lcHostSide Xb c1 s2 Yb c3 with hsR_def
-  set sL := lcHostSide Yb c2 s1 Xb c0 with hsL_def
+  have hw1S : w1[0]'(by wr_omega) = w1.getD 0 0 := (List.getD_eq_getElem w1 0 (by wr_omega)).symm
+  have hw1E : w1[w1.length - 1]'(by wr_omega) = w1.getLastD 0 := (getLastD_eq_getElem_sub_one hw1).symm
+  have hw2S : w2[0]'(by wr_omega) = w2.getD 0 0 := (List.getD_eq_getElem w2 0 (by wr_omega)).symm
+  have hw2E : w2[w2.length - 1]'(by wr_omega) = w2.getLastD 0 := (getLastD_eq_getElem_sub_one hw2).symm
+  have hs1S : s1[0]'(by wr_omega) = s1.getD 0 0 := (List.getD_eq_getElem s1 0 (by wr_omega)).symm
+  have hs1E : s1[s1.length - 1]'(by wr_omega) = s1.getLastD 0 := (getLastD_eq_getElem_sub_one hs1).symm
+  have hs2S : s2[0]'(by wr_omega) = s2.getD 0 0 := (List.getD_eq_getElem s2 0 (by wr_omega)).symm
+  have hs2E : s2[s2.length - 1]'(by wr_omega) = s2.getLastD 0 := (getLastD_eq_getElem_sub_one hs2).symm
+  wr_set iX0 := max (inX.idxOf (w2.getD 0 0)) (inX.idxOf (s1.getD 0 0)) with hiX0_def
+  wr_set iX1 := min (inX.idxOf (w1.getLastD 0)) (inX.idxOf (s2.getLastD 0)) with hiX1_def
+  wr_set iY0 := max (inY.idxOf (w2.getLastD 0)) (inY.idxOf (s2.getD 0 0)) with hiY0_def
+  wr_set iY1 := min (inY.idxOf (w1.getD 0 0)) (inY.idxOf (s1.getLastD 0)) with hiY1_def
+  wr_set c0 := inX.getD iX0 0 with hc0_def
+  wr_set c1 := inX.getD iX1 0 with hc1_def
+  wr_set c2 := inY.getD iY1 0 with hc2_def
+  wr_set c3 := inY.getD iY0 0 with hc3_def
+  wr_set sX := (inX.drop (iX0 + 1)).take (iX1 - iX0 - 1) with hsX_def
+  wr_set sG1 := lcHostSide Xb c1 w1 Yb c2 with hsG1_def
+  wr_set sY := ((inY.drop (iY0 + 1)).take (iY1 - iY0 - 1)).reverse with hsY_def
+  wr_set sG2 := lcHostSide Yb c3 w2 Xb c0 with hsG2_def
+  wr_set sR := lcHostSide Xb c1 s2 Yb c3 with hsR_def
+  wr_set sL := lcHostSide Yb c2 s1 Xb c0 with hsL_def
   have hEdgesEq : lcCrossHostEdgeLists ⟨inX, inY, Xb, Yb, w1, w2, s1, s2, cap⟩ =
       [sX, sG1, sY, sG2, sR, sL] := rfl
   have hCornEq : lcCrossHostCorners ⟨inX, inY, Xb, Yb, w1, w2, s1, s2, cap⟩ =
       [c0, c1, c2, c3] := rfl
   have hflatL : [sX, sG1, sY, sG2, sR, sL].flatten.length =
       sX.length + sG1.length + sY.length + sG2.length + sR.length + sL.length := by
-    simp; omega
+    simp; wr_omega
   rw [hEdgesEq, hflatL] at hcap
-  have hsXL : sX.length = iX1 - iX0 - 1 := by simp [sX]; omega
-  have hsYL : sY.length = iY1 - iY0 - 1 := by simp [sY]; omega
+  have hsXL : sX.length = iX1 - iX0 - 1 := by simp [sX]; wr_omega
+  have hsYL : sY.length = iY1 - iY0 - 1 := by simp [sY]; wr_omega
   have hraw1 := raw_le_side_add_one Xb c1 w1 Yb c2
   have hraw2 := raw_le_side_add_one Yb c3 w2 Xb c0
   have hraw3 := raw_le_side_add_one Xb c1 s2 Yb c3
   have hraw4 := raw_le_side_add_one Yb c2 s1 Xb c0
   rw [← hsG1_def] at hraw1; rw [← hsG2_def] at hraw2
   rw [← hsR_def] at hraw3; rw [← hsL_def] at hraw4
-  have hc0g : inX[iX0]'(by omega) = c0 := (List.getD_eq_getElem inX 0 hiX0).symm
-  have hc1g : inX[iX1]'(by omega) = c1 := (List.getD_eq_getElem inX 0 hiX1).symm
-  have hc2g : inY[iY1]'(by omega) = c2 := (List.getD_eq_getElem inY 0 hiY1).symm
-  have hc3g : inY[iY0]'(by omega) = c3 := (List.getD_eq_getElem inY 0 hiY0).symm
+  have hc0g : inX[iX0]'(by wr_omega) = c0 := (List.getD_eq_getElem inX 0 hiX0).symm
+  have hc1g : inX[iX1]'(by wr_omega) = c1 := (List.getD_eq_getElem inX 0 hiX1).symm
+  have hc2g : inY[iY1]'(by wr_omega) = c2 := (List.getD_eq_getElem inY 0 hiY1).symm
+  have hc3g : inY[iY0]'(by wr_omega) = c3 := (List.getD_eq_getElem inY 0 hiY0).symm
   have hsXcopy : (List.replicate cap 0).take 0 ++ (inX.drop (iX0 + 1)).take (iX1 - iX0 - 1) ++
       (List.replicate cap 0).drop (0 + (iX1 - iX0 - 1)) =
       sX ++ List.replicate (cap - sX.length) 0 := by
@@ -423,7 +423,7 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
   have hflatEq : ((((sX ++ sG1) ++ sY) ++ sG2) ++ sR) ++ sL =
       [sX, sG1, sY, sG2, sR, sL].flatten := by simp [List.append_assoc]
   have hsubEq : cap - sX.length - sG1.length - sY.length - sG2.length - sR.length - sL.length =
-      cap - [sX, sG1, sY, sG2, sR, sL].flatten.length := by rw [hflatL]; omega
+      cap - [sX, sG1, sY, sG2, sR, sL].flatten.length := by rw [hflatL]; wr_omega
   clear_value iX0 iX1 iY0 iY1 c0 c1 c2 c3 sX sG1 sY sG2 sR sL
   generalize hPost : (fun (o : Outcome) (_ : Regs) =>
       ((lcCrossHostListsSpec w).withCost fun x _ => lcCrossHostListsCost x).post
@@ -463,25 +463,25 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
   clear hcp hsXcopy hsX_def
   sep_step; sep_step
   have h1_rm : (lcBankSeg Xb c1 (w1.getLastD 0)).length + (w1.length - 1) +
-      (lcBankSeg Yb (w1.getD 0 0) c2).length ≤ cap - sX.length := by omega
+      (lcBankSeg Yb (w1.getD 0 0) c2).length ≤ cap - sX.length := by wr_omega
   have h1_off : iX1 - iX0 - 1 = sX.length := hsXL.symm
   sep_step from ⟨Xb, c1, w1, Yb, c2, sX, cap - sX.length⟩
   rw [← hsG1_def] at hlG1 ⊢; subst hlG1
   clear h1_rm h1_off hraw1 hsG1_def
   sep_step; sep_step
   sep_step; subst hlY
-  have h2_off : iX1 - iX0 - 1 + sG1.length = sX.length + sG1.length := by omega
+  have h2_off : iX1 - iX0 - 1 + sG1.length = sX.length + sG1.length := by wr_omega
   have h2_fit : sX.length + sG1.length + (iY1 - iY0 - 1) ≤
-      ((sX ++ sG1) ++ List.replicate (cap - sX.length - sG1.length) 0).length := by simp; omega
+      ((sX ++ sG1) ++ List.replicate (cap - sX.length - sG1.length) 0).length := by simp; wr_omega
   sep_step from (inY, iY0 + 1, iY1 - iY0 - 1,
     (sX ++ sG1) ++ List.replicate (cap - sX.length - sG1.length) 0, sX.length + sG1.length)
   rw [hsYcopy]
   clear hcr hsYcopy hsY_def h2_off h2_fit
   sep_step; sep_step
   have h3_rm : (lcBankSeg Yb c3 (w2.getLastD 0)).length + (w2.length - 1) +
-      (lcBankSeg Xb (w2.getD 0 0) c0).length ≤ cap - sX.length - sG1.length - sY.length := by omega
+      (lcBankSeg Xb (w2.getD 0 0) c0).length ≤ cap - sX.length - sG1.length - sY.length := by wr_omega
   have h3_off : iX1 - iX0 - 1 + sG1.length + (iY1 - iY0 - 1) = ((sX ++ sG1) ++ sY).length := by
-    simp; omega
+    simp; wr_omega
   sep_step from ⟨Yb, c3, w2, Xb, c0, (sX ++ sG1) ++ sY,
     cap - sX.length - sG1.length - sY.length⟩
   rw [← hsG2_def] at hlG2 ⊢; subst hlG2
@@ -489,9 +489,9 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
   sep_step; sep_step
   have h4_rm : (lcBankSeg Xb c1 (s2.getLastD 0)).length + (s2.length - 1) +
       (lcBankSeg Yb (s2.getD 0 0) c3).length ≤
-      cap - sX.length - sG1.length - sY.length - sG2.length := by omega
+      cap - sX.length - sG1.length - sY.length - sG2.length := by wr_omega
   have h4_off : iX1 - iX0 - 1 + sG1.length + (iY1 - iY0 - 1) + sG2.length =
-      (((sX ++ sG1) ++ sY) ++ sG2).length := by simp; omega
+      (((sX ++ sG1) ++ sY) ++ sG2).length := by simp; wr_omega
   sep_step from ⟨Xb, c1, s2, Yb, c3, ((sX ++ sG1) ++ sY) ++ sG2,
     cap - sX.length - sG1.length - sY.length - sG2.length⟩
   rw [← hsR_def] at hlR ⊢; subst hlR
@@ -499,9 +499,9 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
   sep_step; sep_step
   have h5_rm : (lcBankSeg Yb c2 (s1.getLastD 0)).length + (s1.length - 1) +
       (lcBankSeg Xb (s1.getD 0 0) c0).length ≤
-      cap - sX.length - sG1.length - sY.length - sG2.length - sR.length := by omega
+      cap - sX.length - sG1.length - sY.length - sG2.length - sR.length := by wr_omega
   have h5_off : iX1 - iX0 - 1 + sG1.length + (iY1 - iY0 - 1) + sG2.length + sR.length =
-      ((((sX ++ sG1) ++ sY) ++ sG2) ++ sR).length := by simp; omega
+      ((((sX ++ sG1) ++ sY) ++ sG2) ++ sR).length := by simp; wr_omega
   sep_step from ⟨Yb, c2, s1, Xb, c0, (((sX ++ sG1) ++ sY) ++ sG2) ++ sR,
     cap - sX.length - sG1.length - sY.length - sG2.length - sR.length⟩
   rw [← hsL_def] at hlL ⊢; subst hlL
@@ -511,16 +511,14 @@ public theorem lcCrossHostLists_meets {w : ℕ} {p : Program}
   have hoffsEq : [0, t1, t2, t3, t4, t5, t6] = csrListOffs [sX, sG1, sY, sG2, sR, sL] := by
     rw [csrListOffs_six]
     simp only [List.cons.injEq, and_true]
-    refine ⟨trivial, by omega, by omega, by omega, by omega, by omega, by omega⟩
+    refine ⟨trivial, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
   have hretEq : t6 =
       (lcCrossHostEdgeLists ⟨inX, inY, Xb, Yb, w1, w2, s1, s2, cap⟩).flatten.length := by
-    rw [hEdgesEq, hflatL]; omega
+    rw [hEdgesEq, hflatL]; wr_omega
   rw [hflatEq, hsubEq, hoffsEq, ← hEdgesEq, ← hCornEq]
   subst hPost
   dsimp only [lcBankCornerIdxCost, lcCopyRevOffCost, lcWriteHostSideCost]
   sep_step
-  exact crossHostLists_credit_ok inX.length inY.length Xb.length Yb.length w1.length w2.length
-    s1.length s2.length iX0 iX1 iY0 iY1 hiX1 hiY1
 
 /-! ## 4. `lcCrossHostFlags`: paste flags `[xA, xR, xN]` of `letterCrossHostDet` -/
 
@@ -645,14 +643,14 @@ public theorem lcCrossHostFlags_meets {w : ℕ} {p : Program} {fn segLenP facePo
   sep_step from (Xb, s1Start, c0)
   sep_step from ⟨farR, capR, farR_bdry, (lcBankSeg Xb s1Start c0).length⟩
   subst hxR
-  have ho4g : edgesOffs[4]'(by omega) = edgesOffs.getD 4 0 :=
-    (List.getD_eq_getElem edgesOffs 0 (by omega)).symm
-  have ho5g : edgesOffs[5]'(by omega) = edgesOffs.getD 5 0 :=
-    (List.getD_eq_getElem edgesOffs 0 (by omega)).symm
+  have ho4g : edgesOffs[4]'(by wr_omega) = edgesOffs.getD 4 0 :=
+    (List.getD_eq_getElem edgesOffs 0 (by wr_omega)).symm
+  have ho5g : edgesOffs[5]'(by wr_omega) = edgesOffs.getD 5 0 :=
+    (List.getD_eq_getElem edgesOffs 0 (by wr_omega)).symm
   sep_step
   sep_step
   sep_step
-  · have hdiff0 : edgesOffs.getD 5 0 - edgesOffs.getD 4 0 = 0 := by rw [← ho4g, ← ho5g]; omega
+  · have hdiff0 : edgesOffs.getD 5 0 - edgesOffs.getD 4 0 = 0 := by rw [← ho4g, ← ho5g]; wr_omega
     have hsRnil : sR = [] := by rw [← hsR, hdiff0]; rfl
     have hhd : c3 = (sR ++ [c3]).headD 0 := by rw [hsRnil]; rfl
     sep_step
@@ -661,14 +659,14 @@ public theorem lcCrossHostFlags_meets {w : ℕ} {p : Program} {fn segLenP facePo
     sep_step; sep_step; sep_step
     dsimp only [List.set, lcBankSegLenCost, lcFaceStepPowCost, lcAlignFlagProcCost]
     sep_run
-  · have hlt : edgesOffs.getD 4 0 < edgesOffs.getD 5 0 := by rw [← ho4g, ← ho5g]; omega
-    have hhd : edgesFlat[edgesOffs.getD 4 0]'(by omega) = (sR ++ [c3]).headD 0 := by
-      have hsRpos : 0 < sR.length := by rw [← hsR, List.length_take, List.length_drop]; omega
-      have h0 : sR[0]'hsRpos = edgesFlat[edgesOffs.getD 4 0]'(by omega) := by
+  · have hlt : edgesOffs.getD 4 0 < edgesOffs.getD 5 0 := by rw [← ho4g, ← ho5g]; wr_omega
+    have hhd : edgesFlat[edgesOffs.getD 4 0]'(by wr_omega) = (sR ++ [c3]).headD 0 := by
+      have hsRpos : 0 < sR.length := by rw [← hsR, List.length_take, List.length_drop]; wr_omega
+      have h0 : sR[0]'hsRpos = edgesFlat[edgesOffs.getD 4 0]'(by wr_omega) := by
         have := congrArg (fun l => l.getD 0 0) hsR
         have htkpos : 0 < ((edgesFlat.drop (edgesOffs.getD 4 0)).take
             (edgesOffs.getD 5 0 - edgesOffs.getD 4 0)).length := by
-          rw [List.length_take, List.length_drop]; omega
+          rw [List.length_take, List.length_drop]; wr_omega
         rw [List.getD_eq_getElem sR 0 hsRpos, List.getD_eq_getElem _ 0 htkpos,
           List.getElem_take, List.getElem_drop] at this
         simp only [Nat.add_zero] at this

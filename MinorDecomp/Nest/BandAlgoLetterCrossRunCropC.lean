@@ -144,7 +144,7 @@ attribute [local irreducible] letterCrossCropDet cylParts encParts Lemma107Idx.c
 private lemma lcRunCropDoBand_trace_getElems (idx : Lemma107Idx) (tp : LcRunCropTracePtrs)
     {TD : List ℕ} (hTD : lcRunCropTraceDesc idx tp = TD) :
     ∃ hL : TD.length = 10,
-    TD[0]'(by omega) = tp.pGamG ∧ TD[2]'(by omega) = (letterCrossCropDet idx).Ω_g.length := by
+    TD[0]'(by wr_omega) = tp.pGamG ∧ TD[2]'(by wr_omega) = (letterCrossCropDet idx).Ω_g.length := by
   subst hTD; exact ⟨rfl, rfl, rfl⟩
 
 set_option maxHeartbeats 600000 in
@@ -230,7 +230,7 @@ public theorem lcRunCropDoBand_meets {w : ℕ} {p : Program} {fn bandCall bandFi
   rw [hLinks.2.2]
   sep_exists pCyl, pOutMap, pSgG, pSgSites, pKeptV, pKeptE, pXsub, pYsub, pMCI0, pMeta, pScr,
     side, vInv, eInv
-  simp only [Expr.size]; omega
+  simp only [Expr.size]; wr_omega
 
 end DoBandProof
 

@@ -111,9 +111,9 @@ lemma compVertsList_eq_targets (comps : List (List ℕ)) :
   | zero => intro _; simp
   | succ k ih =>
     intro hk
-    rw [List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.flatten_singleton,
-      List.range_succ, List.flatMap_append, List.flatMap_singleton, ih (by omega),
-      List.getD_eq_getElem _ _ (by omega)]
+    rw [List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.flatten_singleton,
+      List.range_succ, List.flatMap_append, List.flatMap_singleton, ih (by wr_omega),
+      List.getD_eq_getElem _ _ (by wr_omega)]
 
 lemma compVertsList_length (comps : List (List ℕ)) :
     (compVertsList comps).length = start (fun i => comps.getD i []) comps.length := by
@@ -136,11 +136,11 @@ lemma FolioApexGlobalData.flatten_nodup {G : Graph} {X : List ℕ} (gd : FolioAp
     | succ k ih =>
       intro hk
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.nodup_append]
-      refine ⟨ih (by omega), gd.hComps_nd k (by omega), ?_⟩
+      refine ⟨ih (by wr_omega), gd.hComps_nd k (by wr_omega), ?_⟩
       intro a ha b hb hab; subst hab
       simp only [List.mem_flatMap, List.mem_range] at ha
       obtain ⟨i, hi, hai⟩ := ha
-      exact Finset.disjoint_left.mp (gd.hComps_disj i (by omega) k (by omega) (by omega))
+      exact Finset.disjoint_left.mp (gd.hComps_disj i (by wr_omega) k (by wr_omega) (by wr_omega))
         (List.mem_toFinset.mpr hai) (List.mem_toFinset.mpr hb)
   exact h gd.comps.length le_rfl
 
@@ -186,7 +186,7 @@ private lemma sum_range_incNbrList (H : Graph) (hH : H.IsValid) :
     | succ k ih =>
       rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
         ih, start_succ]
-  rw [hstart H.n, start_incNbrList_eq hH]; omega
+  rw [hstart H.n, start_incNbrList_eq hH]; wr_omega
 
 lemma FolioApexGlobalData.sum_compDegSum_le {G : Graph} {X : List ℕ} (gd : FolioApexGlobalData G X) :
     ((List.range gd.comps.length).map fun i => compDegSum gd.G_simp (gd.comps.getD i [])).sum ≤
@@ -249,7 +249,7 @@ lemma mkInXArr_getD {n : ℕ} {X : List ℕ} (hX_lt : ∀ x ∈ X, x < n) {t : �
     rw [List.getD_eq_getElem _ 0 (by simp [hv]), List.getElem_replicate]
   | succ k ih =>
     rw [mkInXArr_succ]
-    have hk_lt : k < X.length := by omega
+    have hk_lt : k < X.length := by wr_omega
     have hXk : X.getD k 0 = X[k]'hk_lt := List.getD_eq_getElem _ 0 hk_lt
     have hXk_n : X.getD k 0 < (mkInXArr n X k).length := by
       rw [mkInXArr_length, hXk]; exact hX_lt _ (List.getElem_mem hk_lt)
@@ -258,25 +258,25 @@ lemma mkInXArr_getD {n : ℕ} {X : List ℕ} (hX_lt : ∀ x ∈ X, x < n) {t : �
     by_cases hveq : v = X[k]'hk_lt
     · subst hveq
       rw [← hXk, getD_set_self hXk_n, hXk, ite_eq_left ((hmem_iff _).mpr (Or.inr rfl))]
-    · rw [getD_set_ne (by omega : v ≠ X.getD k 0), ih (by omega)]
+    · rw [getD_set_ne (by wr_omega : v ≠ X.getD k 0), ih (by wr_omega)]
       exact if_congr (by rw [hmem_iff]; exact ⟨Or.inl, fun h => h.resolve_right hveq⟩) rfl rfl
 
 lemma mkXIdxArr_getD {n : ℕ} {X : List ℕ} (hX_nd : X.Nodup) (hX_lt : ∀ x ∈ X, x < n)
     {t : ℕ} (ht : t ≤ X.length) {i : ℕ} (hi : i < t) :
     (mkXIdxArr n X t).getD (X.getD i 0) 0 = i := by
   induction t with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     rw [mkXIdxArr_succ]
-    have hk_lt : k < X.length := by omega
+    have hk_lt : k < X.length := by wr_omega
     have hXk_n : X.getD k 0 < (mkXIdxArr n X k).length := by
       rw [mkXIdxArr_length, List.getD_eq_getElem _ 0 hk_lt]; exact hX_lt _ (List.getElem_mem hk_lt)
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hik | rfl
     · have hne : X.getD i 0 ≠ X.getD k 0 := by
-        rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 hk_lt]
-        intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hX_nd).mp hEq) (by omega)
+        rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 hk_lt]
+        intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hX_nd).mp hEq) (by wr_omega)
       rw [getD_set_ne hne]
-      exact ih (by omega) hik
+      exact ih (by wr_omega) hik
     · exact getD_set_self hXk_n
 
 /-- Extract oriented edges inside `X` (in `0 .. |X| - 1` indices) from `G_simp.edges`. -/
@@ -309,7 +309,7 @@ private lemma xEdges_properties {G G_simp : Graph} {X inX_G xIdx : List ℕ}
     have hgi : X.getD i 0 = X[i]'hi := List.getD_eq_getElem _ 0 hi
     have hx := hxIdx i hi
     rw [hgi] at hx
-    exact ⟨by omega, by rw [hx, hgi]⟩
+    exact ⟨by wr_omega, by rw [hx, hgi]⟩
   have hok : ∀ e ∈ xe, e.1 < X.length ∧ e.2 < X.length ∧ e.1 < e.2 := by
     intro e he
     simp only [xe, extractXEdgesList, List.mem_filterMap] at he
@@ -329,7 +329,7 @@ private lemma xEdges_properties {G G_simp : Graph} {X inX_G xIdx : List ℕ}
         intro hEq
         have := (hX_inv _ hm1).2.symm.trans ((congrArg (fun k => X.getD k 0) hEq).trans (hX_inv _ hm2).2)
         exact hne_ed this
-      exact ⟨(hX_inv _ hm2).1, (hX_inv _ hm1).1, by omega⟩
+      exact ⟨(hX_inv _ hm2).1, (hX_inv _ hm1).1, by wr_omega⟩
   have hnd_sym : (xe.map fun e => s(e.1, e.2)).Nodup := by
     have hmap : ∀ (es : List (ℕ × ℕ)),
         (∀ ed ∈ es, ed.1 < G.n ∧ ed.2 < G.n ∧ ed.1 ≠ ed.2) →
@@ -437,8 +437,8 @@ private lemma xEdges_properties {G G_simp : Graph} {X inX_G xIdx : List ℕ}
       simp only [List.getElem_map, code] at hEq
       have oka := hok _ (List.getElem_mem ha)
       have okb := hok _ (List.getElem_mem hb)
-      have he1 : (xe[a.1]'ha).1 = (xe[b.1]'hb).1 := by nlinarith
-      have he2 : (xe[a.1]'ha).2 = (xe[b.1]'hb).2 := by nlinarith
+      have he1 : (xe[a.1]'ha).1 = (xe[b.1]'hb).1 := by wr_nlinarith
+      have he2 : (xe[a.1]'ha).2 = (xe[b.1]'hb).2 := by wr_nlinarith
       have hsym : (xe.map fun e => s(e.1, e.2))[a.1]'(by simp [ha]) =
           (xe.map fun e => s(e.1, e.2))[b.1]'(by simp [hb]) := by
         simp only [List.getElem_map, he1, he2]
@@ -450,7 +450,7 @@ private lemma xEdges_properties {G G_simp : Graph} {X inX_G xIdx : List ℕ}
       dsimp only [code]
       have h1 : e.1 + 1 ≤ X.length := oke.1
       have h2 : (e.1 + 1) * X.length ≤ X.length * X.length := Nat.mul_le_mul_right _ h1
-      nlinarith
+      wr_nlinarith
     have := length_le_of_nodup hnd_c hlt_c
     simpa using this
   exact ⟨hok, hnd_sym, hadj, hle_m, hle_aa⟩
@@ -477,18 +477,18 @@ lemma setLocIds_getD {a n : ℕ} {C loc0 : List ℕ} (hloc : loc0.length = n)
     {j : ℕ} (hj : j < t) :
     (setLocIds a C loc0 t).getD (C.getD j 0) 0 = a + j := by
   induction t with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     rw [setLocIds_succ]
-    have hk_lt : k < C.length := by omega
+    have hk_lt : k < C.length := by wr_omega
     have hCk_n : C.getD k 0 < (setLocIds a C loc0 k).length := by
       rw [setLocIds_length, hloc, List.getD_eq_getElem _ 0 hk_lt]; exact hC_lt _ (List.getElem_mem hk_lt)
     rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hjk | rfl
     · have hne : C.getD j 0 ≠ C.getD k 0 := by
-        rw [List.getD_eq_getElem _ 0 (by omega), List.getD_eq_getElem _ 0 hk_lt]
-        intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hC_nd).mp hEq) (by omega)
+        rw [List.getD_eq_getElem _ 0 (by wr_omega), List.getD_eq_getElem _ 0 hk_lt]
+        intro hEq; exact absurd ((List.Nodup.getElem_inj_iff hC_nd).mp hEq) (by wr_omega)
       rw [getD_set_ne hne]
-      exact ih (by omega) hjk
+      exact ih (by wr_omega) hjk
     · exact getD_set_self hCk_n
 
 /-- Edges emitted when scanning vertex `v = C[j]` (with local ID `lv = a + j`). -/
@@ -531,9 +531,9 @@ lemma folioApexCompEdges_length_le (G_simp : Graph) (a : ℕ) (inX_G xIdx locId 
     | succ k ih =>
       intro hk
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append,
-        List.take_succ_eq_append_getElem (by omega), List.map_append, List.map_singleton,
-        List.sum_append, List.sum_singleton, List.getD_eq_getElem _ 0 (by omega)]
-      exact Nat.add_le_add (ih (by omega)) (compVertEdges_length_le ..)
+        List.take_succ_eq_append_getElem (by wr_omega), List.map_append, List.map_singleton,
+        List.sum_append, List.sum_singleton, List.getD_eq_getElem _ 0 (by wr_omega)]
+      exact Nat.add_le_add (ih (by wr_omega)) (compVertEdges_length_le ..)
   simpa [List.take_length] using h C.length le_rfl
 
 /-- All structural properties of the built component graph `H_i` (simplicity, exact edge-count
@@ -566,15 +566,15 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
     have hgj : C.getD j 0 = C[j]'hj := List.getD_eq_getElem _ 0 hj
     have hl := hloc_at j hj
     rw [hgj] at hl
-    refine ⟨by omega, by omega, ?_⟩
-    rw [hl, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hgj]
+    refine ⟨by wr_omega, by wr_omega, ?_⟩
+    rw [hl, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left, hgj]
   have hX_inv : ∀ v ∈ X, gd.xIdx.getD v 0 < X.length ∧ origV.getD (gd.xIdx.getD v 0) 0 = v := by
     intro v hv
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
     have hgk : X.getD k 0 = X[k]'hk := List.getD_eq_getElem _ 0 hk
     have hx := gd.hxIdx_at k hk
     rw [hgk] at hx
-    refine ⟨by omega, ?_⟩
+    refine ⟨by wr_omega, ?_⟩
     rw [hx, List.getD_append _ _ _ _ hk, hgk]
   have horig_len : origV.length = H.n := by simp [origV, H, folioApexCompGraph]
   have horig_nd : origV.Nodup := by
@@ -592,13 +592,13 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
     by_cases hqa : q < X.length
     · rw [List.getD_append _ _ _ _ hqa, List.getD_eq_getElem _ 0 hqa]
       exact ⟨fun _ => hqa, fun _ => List.getElem_mem hqa⟩
-    · have hqC : q - X.length < C.length := by change q < X.length + C.length at hq; omega
-      rw [List.getD_append_right _ _ _ _ (by omega), List.getD_eq_getElem _ 0 hqC]
-      exact ⟨fun hm => absurd hm (hC_notX _ (List.getElem_mem hqC)), fun h => by omega⟩
+    · have hqC : q - X.length < C.length := by change q < X.length + C.length at hq; wr_omega
+      rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_eq_getElem _ 0 hqC]
+      exact ⟨fun hm => absurd hm (hC_notX _ (List.getElem_mem hqC)), fun h => by wr_omega⟩
   have horig_X_surj : ∀ x ∈ X, ∃ q < H.n, origV.getD q 0 = x := by
     intro x hx
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hx
-    exact ⟨k, by change k < X.length + C.length; omega,
+    exact ⟨k, by change k < X.length + C.length; wr_omega,
       by rw [List.getD_append _ _ _ _ hk, List.getD_eq_getElem _ 0 hk]⟩
   -- Every edge in `H.edges` is valid, non-loop, and maps under `origV` to a `G_simp`-edge.
   have hEdge_prop : ∀ e ∈ H.edges, e.1 < H.n ∧ e.2 < H.n ∧ e.1 ≠ e.2 ∧
@@ -607,11 +607,11 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
     simp only [H, folioApexCompGraph, folioApexCompEdges, List.mem_append, List.mem_flatMap, List.mem_range] at he
     rcases he with heX | ⟨j, hj, heC⟩
     · have oke := gd.hxEdges_ok e heX
-      have h1 : e.1 < H.n := by change e.1 < X.length + C.length; omega
-      have h2 : e.2 < H.n := by change e.2 < X.length + C.length; omega
-      have hadj := (gd.hxEdges_adj e.1 oke.1 e.2 oke.2.1 (by omega)).mpr ⟨e, heX, Or.inl ⟨rfl, rfl⟩⟩
+      have h1 : e.1 < H.n := by change e.1 < X.length + C.length; wr_omega
+      have h2 : e.2 < H.n := by change e.2 < X.length + C.length; wr_omega
+      have hadj := (gd.hxEdges_adj e.1 oke.1 e.2 oke.2.1 (by wr_omega)).mpr ⟨e, heX, Or.inl ⟨rfl, rfl⟩⟩
       rw [List.getD_append _ _ _ _ oke.1, List.getD_append _ _ _ _ oke.2.1]
-      exact ⟨h1, h2, by omega, hadj⟩
+      exact ⟨h1, h2, by wr_omega, hadj⟩
     · simp only [compVertEdges, List.mem_filterMap] at heC
       obtain ⟨w, hw, hst⟩ := heC
       have hv_mem : C.getD j 0 ∈ C := by rw [List.getD_eq_getElem _ 0 hj]; exact List.getElem_mem hj
@@ -619,7 +619,7 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
       have hvw_ne : C.getD j 0 ≠ w := by
         obtain ⟨ed, hed, hJ⟩ := mem_incNbrList_iff.mp hw
         have hne := gd.hSimp_simple.2.1 ed hed
-        rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+        rcases hJ with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> wr_omega
       have hvw_adj : G.adj.Adj (C.getD j 0) w := by
         rw [← gd.hSimp_adj]; exact adj_iff_mem_incNbrList.mpr ⟨hvw_ne, hw⟩
       unfold compVertEdgeStep at hst
@@ -627,22 +627,22 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
       · simp only [Option.some.injEq] at hst; subst hst
         have hwX : w ∈ X := by have := gd.hinX_iff w hw_lt; rw [h1] at this; split_ifs at this <;> simp_all
         have hxi := hX_inv w hwX
-        refine ⟨by change X.length + j < X.length + C.length; omega,
-          by change gd.xIdx.getD w 0 < X.length + C.length; omega, by omega, ?_⟩
-        rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hxi.2]
+        refine ⟨by change X.length + j < X.length + C.length; wr_omega,
+          by change gd.xIdx.getD w 0 < X.length + C.length; wr_omega, by wr_omega, ?_⟩
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left, hxi.2]
         exact hvw_adj
       · simp only [Option.some.injEq] at hst; subst hst
         have hw_notX : w ∉ X := by
-          intro hm; have := gd.hinX_iff w hw_lt; rw [if_pos hm] at this; omega
+          intro hm; have := gd.hinX_iff w hw_lt; rw [if_pos hm] at this; wr_omega
         have hwC : w ∈ C := gd.hComps_closed i hi _ hv_mem w hw_lt hw_notX hvw_adj
         have hli := hC_inv w hwC
         have hne_loc : X.length + j ≠ loc.getD w 0 := by
           intro hEq
-          have h1 := hli.2.2; rw [← hEq, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left] at h1
-          omega
-        refine ⟨by change X.length + j < X.length + C.length; omega,
-          by change loc.getD w 0 < X.length + C.length; omega, hne_loc, ?_⟩
-        rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left, hli.2.2]
+          have h1 := hli.2.2; rw [← hEq, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left] at h1
+          wr_omega
+        refine ⟨by change X.length + j < X.length + C.length; wr_omega,
+          by change loc.getD w 0 < X.length + C.length; wr_omega, hne_loc, ?_⟩
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left, hli.2.2]
         exact hvw_adj
   -- Unordered-pair nodup of `H.edges`:
   have hSym2_nd : (H.edges.map fun e => s(e.1, e.2)).Nodup := by
@@ -693,10 +693,10 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
                       have hzX : z ∈ X := by have := gd.hinX_iff z hz_lt; rw [h1] at this; split_ifs at this <;> simp_all
                       exact ⟨rfl, (hX_inv z hzX).2⟩
                     · simp only [Option.some.injEq] at hs; subst hs
-                      have hz_notX : z ∉ X := by intro hm; have := gd.hinX_iff z hz_lt; rw [if_pos hm] at this; omega
-                      have hvk_mem : C.getD k 0 ∈ C := by rw [List.getD_eq_getElem _ 0 (by omega)]; exact List.getElem_mem _
+                      have hz_notX : z ∉ X := by intro hm; have := gd.hinX_iff z hz_lt; rw [if_pos hm] at this; wr_omega
+                      have hvk_mem : C.getD k 0 ∈ C := by rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact List.getElem_mem _
                       have hz_adj : G.adj.Adj (C.getD k 0) z := by
-                        rw [← gd.hSimp_adj]; exact adj_iff_mem_incNbrList.mpr ⟨by omega, hz⟩
+                        rw [← gd.hSimp_adj]; exact adj_iff_mem_incNbrList.mpr ⟨by wr_omega, hz⟩
                       have hzC : z ∈ C := gd.hComps_closed i hi _ hvk_mem z hz_lt hz_notX hz_adj
                       exact ⟨rfl, (hC_inv z hzC).2.2⟩
                   obtain ⟨h1a, h1b⟩ := hrec (hsubw w (List.mem_cons_self ..)) hst
@@ -706,12 +706,12 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
                   · have hww : w = w' := by rw [← h1b, ← h2b, hb]
                     exact hndw.1 (hww ▸ hw')
                   · have hww : origV.getD (X.length + k) 0 = w := by rw [← h1b, ← ha, h2a]
-                    rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left] at hww
+                    rw [List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left] at hww
                     obtain ⟨ed, hed, hJ⟩ := mem_incNbrList_iff.mp (hsubw w (List.mem_cons_self ..))
                     have hne := gd.hSimp_simple.2.1 ed hed
-                    rcases hJ with ⟨hx, hy⟩ | ⟨hx, hy⟩ <;> omega
+                    rcases hJ with ⟨hx, hy⟩ | ⟨hx, hy⟩ <;> wr_omega
             exact hfm _ hnd_nbr fun _ hw => hw
-          refine ⟨ih (by omega), hcur_nd, ?_⟩
+          refine ⟨ih (by wr_omega), hcur_nd, ?_⟩
           intro x hx y hy hxy; subst hxy
           simp only [List.mem_map, List.mem_flatMap, List.mem_range, compVertEdges, List.mem_filterMap] at hx hy
           obtain ⟨e1, ⟨j1, hj1, w1, hw1, hst1⟩, rfl⟩ := hx
@@ -728,27 +728,27 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
               have hwX : w ∈ X := by have := gd.hinX_iff w hw_lt; rw [h1] at this; split_ifs at this <;> simp_all
               exact ⟨rfl, Or.inl (hX_inv w hwX).1⟩
             · simp only [Option.some.injEq] at hs; subst hs
-              have hw_notX : w ∉ X := by intro hm; have := gd.hinX_iff w hw_lt; rw [if_pos hm] at this; omega
+              have hw_notX : w ∉ X := by intro hm; have := gd.hinX_iff w hw_lt; rw [if_pos hm] at this; wr_omega
               have hv_mem : C.getD j 0 ∈ C := by rw [List.getD_eq_getElem _ 0 hj]; exact List.getElem_mem hj
               have hw_adj : G.adj.Adj (C.getD j 0) w := by
-                rw [← gd.hSimp_adj]; exact adj_iff_mem_incNbrList.mpr ⟨by omega, hw⟩
+                rw [← gd.hSimp_adj]; exact adj_iff_mem_incNbrList.mpr ⟨by wr_omega, hw⟩
               have hwC : w ∈ C := gd.hComps_closed i hi _ hv_mem w hw_lt hw_notX hw_adj
               have hli := hC_inv w hwC
               exact ⟨rfl, Or.inr ⟨hli.1, by rw [hli.2.2]; exact h2, hli.2.2⟩⟩
-          obtain ⟨ha1, hb1⟩ := hstep_info (by omega) hw1 hst1
-          obtain ⟨ha2, hb2⟩ := hstep_info (by omega) hw2 hst2
+          obtain ⟨ha1, hb1⟩ := hstep_info (by wr_omega) hw1 hst1
+          obtain ⟨ha2, hb2⟩ := hstep_info (by wr_omega) hw2 hst2
           rw [Sym2.eq_iff] at hsym
           rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · omega
+          · wr_omega
           · rcases hb1 with hlt1 | ⟨_, hcmp1, _⟩
-            · omega
+            · wr_omega
             · rcases hb2 with hlt2 | ⟨_, hcmp2, _⟩
-              · omega
+              · wr_omega
               · have heq1 : origV.getD e1.2 0 = C.getD k 0 := by
-                  rw [← h1, ha2, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
+                  rw [← h1, ha2, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left]
                 have heq2 : origV.getD e2.2 0 = C.getD j1 0 := by
-                  rw [h2, ha1, List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left]
-                omega
+                  rw [h2, ha1, List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left]
+                wr_omega
       exact hflat C.length le_rfl
     · intro x hx y hy hxy; subst hxy
       simp only [List.mem_map, List.mem_flatMap, List.mem_range, compVertEdges, List.mem_filterMap] at hx hy
@@ -758,7 +758,7 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
       have he2_1 : e2.1 = X.length + j := by
         unfold compVertEdgeStep at hst; split_ifs at hst <;> (simp at hst; subst hst; rfl)
       rw [Sym2.eq_iff] at hsym
-      rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> omega
+      rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩ <;> wr_omega
   have hSimple : H.IsSimple :=
     ⟨fun e he => ⟨(hEdge_prop e he).1, (hEdge_prop e he).2.1⟩,
      fun e he => (hEdge_prop e he).2.2.1,
@@ -781,10 +781,10 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
         obtain ⟨e, he, hJe⟩ := (gd.hxEdges_adj q₁ h1 q₂ h2 hne).mp hadj
         exact ⟨e, List.mem_append_left _ he, hJe⟩
       · -- `q₁ < a`, `q₂ = a + j`
-        have hj : q₂ - X.length < C.length := by change q₂ < X.length + C.length at hq₂; omega
-        set j := q₂ - X.length
-        have hq2_eq : q₂ = X.length + j := by omega
-        rw [List.getD_append _ _ _ _ h1, List.getD_append_right _ _ _ _ (by omega)] at hadj
+        have hj : q₂ - X.length < C.length := by change q₂ < X.length + C.length at hq₂; wr_omega
+        wr_set j := q₂ - X.length
+        have hq2_eq : q₂ = X.length + j := by wr_omega
+        rw [List.getD_append _ _ _ _ h1, List.getD_append_right _ _ _ _ (by wr_omega)] at hadj
         have hmem_nbr : X.getD q₁ 0 ∈ incNbrList gd.G_simp (C.getD j 0) :=
           (adj_iff_mem_incNbrList.mp (gd.hSimp_adj.symm ▸ hadj.symm)).2
         have hx_in : gd.inX_G.getD (X.getD q₁ 0) 0 = 1 := by
@@ -797,10 +797,10 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
           ⟨j, List.mem_range.mpr hj, List.mem_filterMap.mpr ⟨X.getD q₁ 0, hmem_nbr, hstep⟩⟩),
           Or.inr ⟨rfl, rfl⟩⟩
       · -- `q₁ = a + j`, `q₂ < a`
-        have hj : q₁ - X.length < C.length := by change q₁ < X.length + C.length at hq₁; omega
-        set j := q₁ - X.length
-        have hq1_eq : q₁ = X.length + j := by omega
-        rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append _ _ _ _ h2] at hadj
+        have hj : q₁ - X.length < C.length := by change q₁ < X.length + C.length at hq₁; wr_omega
+        wr_set j := q₁ - X.length
+        have hq1_eq : q₁ = X.length + j := by wr_omega
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append _ _ _ _ h2] at hadj
         have hmem_nbr : X.getD q₂ 0 ∈ incNbrList gd.G_simp (C.getD j 0) :=
           (adj_iff_mem_incNbrList.mp (gd.hSimp_adj.symm ▸ hadj)).2
         have hx_in : gd.inX_G.getD (X.getD q₂ 0) 0 = 1 := by
@@ -813,13 +813,13 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
           ⟨j, List.mem_range.mpr hj, List.mem_filterMap.mpr ⟨X.getD q₂ 0, hmem_nbr, hstep⟩⟩),
           Or.inl ⟨rfl, rfl⟩⟩
       · -- both in `C`
-        have hj1 : q₁ - X.length < C.length := by change q₁ < X.length + C.length at hq₁; omega
-        have hj2 : q₂ - X.length < C.length := by change q₂ < X.length + C.length at hq₂; omega
-        set j1 := q₁ - X.length
-        set j2 := q₂ - X.length
-        have hq1_eq : q₁ = X.length + j1 := by omega
-        have hq2_eq : q₂ = X.length + j2 := by omega
-        rw [List.getD_append_right _ _ _ _ (by omega), List.getD_append_right _ _ _ _ (by omega)] at hadj
+        have hj1 : q₁ - X.length < C.length := by change q₁ < X.length + C.length at hq₁; wr_omega
+        have hj2 : q₂ - X.length < C.length := by change q₂ < X.length + C.length at hq₂; wr_omega
+        wr_set j1 := q₁ - X.length
+        wr_set j2 := q₂ - X.length
+        have hq1_eq : q₁ = X.length + j1 := by wr_omega
+        have hq2_eq : q₂ = X.length + j2 := by wr_omega
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), List.getD_append_right _ _ _ _ (by wr_omega)] at hadj
         have hv1_ne : C.getD j1 0 ≠ C.getD j2 0 := hadj.ne
         rcases Nat.lt_or_gt_of_ne hv1_ne with hlt | hgt
         · have hmem_nbr : C.getD j2 0 ∈ incNbrList gd.G_simp (C.getD j1 0) :=
@@ -830,7 +830,7 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
           have hstep : compVertEdgeStep gd.inX_G gd.xIdx loc (C.getD j1 0) (X.length + j1) (C.getD j2 0) =
               some (q₁, q₂) := by
             unfold compVertEdgeStep
-            simp only [hnotX, show ¬ (0 = 1) by omega, ↓reduceIte, hlt, hloc_at j2 hj2, hq1_eq, hq2_eq]
+            simp only [hnotX, show ¬ (0 = 1) by wr_omega, ↓reduceIte, hlt, hloc_at j2 hj2, hq1_eq, hq2_eq]
           refine ⟨(q₁, q₂), List.mem_append_right _ (List.mem_flatMap.mpr
             ⟨j1, List.mem_range.mpr hj1, List.mem_filterMap.mpr ⟨C.getD j2 0, hmem_nbr, hstep⟩⟩),
             Or.inl ⟨rfl, rfl⟩⟩
@@ -842,7 +842,7 @@ theorem folioApexCompGraph_props {G : Graph} {X : List ℕ} (gd : FolioApexGloba
           have hstep : compVertEdgeStep gd.inX_G gd.xIdx loc (C.getD j2 0) (X.length + j2) (C.getD j1 0) =
               some (q₂, q₁) := by
             unfold compVertEdgeStep
-            simp only [hnotX, show ¬ (0 = 1) by omega, ↓reduceIte, hgt, hloc_at j1 hj1, hq1_eq, hq2_eq]
+            simp only [hnotX, show ¬ (0 = 1) by wr_omega, ↓reduceIte, hgt, hloc_at j1 hj1, hq1_eq, hq2_eq]
           refine ⟨(q₂, q₁), List.mem_append_right _ (List.mem_flatMap.mpr
             ⟨j2, List.mem_range.mpr hj2, List.mem_filterMap.mpr ⟨C.getD j1 0, hmem_nbr, hstep⟩⟩),
             Or.inr ⟨rfl, rfl⟩⟩
@@ -922,16 +922,16 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
     by_cases hva : v < X.length
     · rw [if_pos hva, List.getD_append _ _ _ _ (by simp [hva]),
         List.getD_eq_getElem _ 0 (by simp [hva]), List.getElem_replicate]
-    · have hvC : v - X.length < C.length := by change v < X.length + C.length at hv; omega
-      rw [if_neg hva, List.getD_append_right _ _ _ _ (by simp; omega),
+    · have hvC : v - X.length < C.length := by change v < X.length + C.length at hv; wr_omega
+      rw [if_neg hva, List.getD_append_right _ _ _ _ (by simp; wr_omega),
         List.length_replicate, List.getD_eq_getElem _ 0 (by simp [hvC]), List.getElem_replicate]
   have hinX_set : ∀ v, v ∈ inXSet inX_i ↔ v < X.length := by
     intro v
     rw [mem_inXSet, hinX_len]
     constructor
-    · rintro ⟨hv, hne⟩; rw [hinX_get v hv] at hne; split_ifs at hne with h; exact h; omega
-    · intro hv; have hlt : v < H.n := by change v < X.length + C.length; omega
-      exact ⟨hlt, by rw [hinX_get v hlt, if_pos hv]; omega⟩
+    · rintro ⟨hv, hne⟩; rw [hinX_get v hv] at hne; split_ifs at hne with h; exact h; wr_omega
+    · intro hv; have hlt : v < H.n := by change v < X.length + C.length; wr_omega
+      exact ⟨hlt, by rw [hinX_get v hlt, if_pos hv]; wr_omega⟩
   -- Because `C` is connected in `G`, BFS from `X.length` covers all of `{X.length, …, X.length + C.length - 1}`.
   have hCovers : disc.toFinset = (Finset.range H.n).filter fun v => v ∉ inXSet inX_i := by
     ext v
@@ -945,8 +945,8 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
       have hy_mem : X.length ∈ disc := by
         rw [← hBfs.head_eq, List.getD_eq_getElem _ 0 hBfs.nonempty]; exact List.getElem_mem _
       have hv_orig : origV.getD v 0 ∈ C.toFinset := by
-        rw [List.getD_append_right _ _ _ _ (by omega), List.mem_toFinset,
-          List.getD_eq_getElem _ 0 (by change v < X.length + C.length at hv; omega)]
+        rw [List.getD_append_right _ _ _ _ (by wr_omega), List.mem_toFinset,
+          List.getD_eq_getElem _ 0 (by change v < X.length + C.length at hv; wr_omega)]
         exact List.getElem_mem _
       have hy_orig : origV.getD X.length 0 ∈ C.toFinset := by
         rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.mem_toFinset,
@@ -957,7 +957,7 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
           (G.adj.induce (C.toFinset : Set ℕ)).Walk a b →
           ∀ (qa qb : ℕ), qa < H.n → qb < H.n → ¬ qa < X.length → ¬ qb < X.length →
           origV.getD qa 0 = a.1 → origV.getD qb 0 = b.1 → qa ∈ disc → qb ∈ disc by
-        exact hreach _ _ w X.length v (by change X.length < X.length + C.length; omega) hv (by omega) hnot rfl rfl hy_mem
+        exact hreach _ _ w X.length v (by change X.length < X.length + C.length; wr_omega) hv (by wr_omega) hnot rfl rfl hy_mem
       intro a b walk
       induction walk with
       | nil =>
@@ -971,14 +971,14 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
       | @cons u1 u2 u3 hadj rest ih =>
         intro qa qb hqa hqb hna hnb heq1 heq2 hqa_d
         obtain ⟨j2, hj2, hu2eq⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp u2.2)
-        set q2 := X.length + j2
-        have hq2_lt : q2 < H.n := by change X.length + j2 < X.length + C.length; omega
+        wr_set q2 := X.length + j2
+        have hq2_lt : q2 < H.n := by change X.length + j2 < X.length + C.length; wr_omega
         have hq2_orig : origV.getD q2 0 = u2.1 := by
-          rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left,
+          rw [List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left,
             List.getD_eq_getElem _ 0 hj2, hu2eq]
         have hH_adj : H.adj.Adj qa q2 := (horig_adj qa hqa q2 hq2_lt).mpr (by rw [heq1, hq2_orig]; exact hadj)
-        have hq2_d : q2 ∈ disc := hBfs.closed qa hqa_d q2 hq2_lt (fun h => by have := (hinX_set q2).mp h; omega) hH_adj
-        exact ih q2 qb hq2_lt hqb (by omega) hnb hq2_orig heq2 hq2_d
+        have hq2_d : q2 ∈ disc := hBfs.closed qa hqa_d q2 hq2_lt (fun h => by have := (hinX_set q2).mp h; wr_omega) hH_adj
+        exact ih q2 qb hq2_lt hqb (by wr_omega) hnb hq2_orig heq2 hq2_d
   let ctx : FolioApexCompCtx := {
     H := H
     inX := inX_i
@@ -996,12 +996,12 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
     hXLoc_iff := fun v => by
       simp only [xLoc_i, List.mem_range]
       constructor
-      · intro hv; have hlt : v < H.n := by change v < X.length + C.length; omega
+      · intro hv; have hlt : v < H.n := by change v < X.length + C.length; wr_omega
         exact ⟨hlt, by rw [hinX_get v hlt, ite_eq_left hv]⟩
       · rintro ⟨hv, h1⟩; rw [hinX_get v hv] at h1
         by_cases hlt : v < X.length
         · exact hlt
-        · rw [ite_eq_right hlt] at h1; omega
+        · rw [ite_eq_right hlt] at h1; wr_omega
     hBfs := hBfs
     hExpPos := hExpPos
     hCovers := hCovers
@@ -1013,9 +1013,9 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
           (Finset.range C.length).image (fun j => X.length + j) := by
         ext v; simp only [Finset.mem_filter, Finset.mem_range, Finset.mem_image, hinX_set]
         constructor
-        · rintro ⟨hv, hnot⟩; exact ⟨v - X.length, by change v < X.length + C.length at hv; omega, by omega⟩
-        · rintro ⟨j, hj, rfl⟩; exact ⟨by change X.length + j < X.length + C.length; omega, by omega⟩
-      rw [hbi, Finset.card_image_of_injective _ (fun _ _ h => by omega), Finset.card_range]
+        · rintro ⟨hv, hnot⟩; exact ⟨v - X.length, by change v < X.length + C.length at hv; wr_omega, by wr_omega⟩
+        · rintro ⟨j, hj, rfl⟩; exact ⟨by change X.length + j < X.length + C.length; wr_omega, by wr_omega⟩
+      rw [hbi, Finset.card_image_of_injective _ (fun _ _ h => by wr_omega), Finset.card_range]
     rw [List.toFinset_card_of_nodup hBfs.nodup] at hcard; exact hcard
   have hEmb : FolioApexCompEmbed G X ctx origV := {
     hG := gd.hValid
@@ -1036,17 +1036,17 @@ theorem folioApexCompCtx_of_prepare {G : Graph} {X : List ℕ} (gd : FolioApexGl
       have hvf : v ∈ ctx.disc.toFinset := List.mem_toFinset.mpr hv
       rw [hCovers, Finset.mem_filter, Finset.mem_range, hinX_set] at hvf
       have hvf1 : v < X.length + C.length := hvf.1
-      rw [List.getD_append_right _ _ _ _ (by omega),
-        List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_append_right _ _ _ _ (by wr_omega),
+        List.getD_eq_getElem _ 0 (by wr_omega)]
       exact List.getElem_mem _
     · intro hu
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hu
       refine ⟨X.length + j, ?_, ?_⟩
       · have hvf : X.length + j ∈ ctx.disc.toFinset := by
           rw [hCovers, Finset.mem_filter, Finset.mem_range, hinX_set]
-          exact ⟨by change X.length + j < X.length + C.length; omega, by omega⟩
+          exact ⟨by change X.length + j < X.length + C.length; wr_omega, by wr_omega⟩
         exact List.mem_toFinset.mp hvf
-      · rw [List.getD_append_right _ _ _ _ (by omega), Nat.add_sub_cancel_left,
+      · rw [List.getD_append_right _ _ _ _ (by wr_omega), Nat.add_sub_cancel_left,
           List.getD_eq_getElem _ 0 hj]
   exact ⟨ctx, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, by simp [ctx, FolioApexCompCtx.a, xLoc_i], hc_eq, hEmb, hmap_C⟩
 
@@ -1105,8 +1105,8 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
           obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hm
           by_cases hkb : k < base
           · exact hinv.vis_prev _ hw_lt (Or.inr (List.mem_iff_getElem.mpr
-              ⟨k, by simp [Nat.min_eq_left (by omega : base ≤ compV.length), hkb], by simp⟩)) h0
-          · have hcur := hinv.vis_cur k (by omega) hk
+              ⟨k, by simp [Nat.min_eq_left (by wr_omega : base ≤ compV.length), hkb], by simp⟩)) h0
+          · have hcur := hinv.vis_cur k (by wr_omega) hk
             rw [List.getD_eq_getElem _ 0 hk] at hcur
             exact hcur h0
         have hne_uw : compV.getD hd 0 ≠ w := by
@@ -1114,7 +1114,7 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
           exact hw_notM (by rw [List.getD_eq_getElem _ 0 hhd]; exact List.getElem_mem hhd)
         have hadj_uw : G.adj.Adj (compV.getD hd 0) w := adj_iff_mem_incNbrList.mpr ⟨hne_uw, hw_mem⟩
         have htake_eq : (compV ++ [w]).take base = compV.take base :=
-          List.take_append_of_le_length (by omega)
+          List.take_append_of_le_length (by wr_omega)
         refine ⟨{
           vis_len := by simp [hinv.vis_len]
           compV_nd := by rw [List.nodup_append]; exact ⟨hinv.compV_nd, List.nodup_singleton _, fun a ha b hb hab => by simp at hb; subst hb; subst hab; exact hw_notM ha⟩
@@ -1122,9 +1122,9 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
             rcases List.mem_append.mp hv with h | h
             · exact hinv.compV_lt v h
             · simp at h; subst h; exact hw_lt
-          base_lt := by simp; omega
+          base_lt := by simp; wr_omega
           hd_ge := hinv.hd_ge
-          hd_le := by simp; omega
+          hd_le := by simp; wr_omega
           head_eq := by rw [List.getD_append _ _ _ _ hinv.base_lt]; exact hinv.head_eq
           cur_valid := fun k hkb hk => by
             simp only [List.length_append, List.length_singleton] at hk
@@ -1137,14 +1137,14 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
             rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
             · rw [List.getD_append _ _ _ _ hlt]
               by_cases hEq : compV.getD k 0 = w
-              · rw [hEq, getD_set_self (by omega)]; omega
+              · rw [hEq, getD_set_self (by wr_omega)]; wr_omega
               · rw [getD_set_ne hEq]; exact hinv.vis_cur k hkb hlt
             · rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero,
-                getD_set_self (by omega)]; omega
+                getD_set_self (by wr_omega)]; wr_omega
           vis_prev := fun v hv hvp => by
             rw [htake_eq] at hvp
             by_cases hEq : v = w
-            · rw [hEq, getD_set_self (by omega)]; omega
+            · rw [hEq, getD_set_self (by wr_omega)]; wr_omega
             · rw [getD_set_ne hEq]; exact hinv.vis_prev v hv hvp
           vis_only := fun v hv hvis => by
             by_cases hEq : v = w
@@ -1156,16 +1156,16 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
           prev_closed := fun u hu v hv hvX huv => by
             rw [htake_eq] at hu ⊢; exact hinv.prev_closed u hu v hv hvX huv
           done_closed := fun k hkb hkhd v hv hvX huv => by
-            rw [List.getD_append _ _ _ _ (by omega)] at huv
+            rw [List.getD_append _ _ _ _ (by wr_omega)] at huv
             have hm := hinv.done_closed k hkb hkhd v hv hvX huv
-            rw [List.drop_append_of_le_length (by omega)]; exact List.mem_append_left _ hm
+            rw [List.drop_append_of_le_length (by wr_omega)]; exact List.mem_append_left _ hm
           parent_earlier := fun k hkb hk => by
             simp only [List.length_append, List.length_singleton] at hk
             rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
             · obtain ⟨j, hjb, hjk, hadj⟩ := hinv.parent_earlier k hkb hlt
-              exact ⟨j, hjb, hjk, by rw [List.getD_append _ _ _ _ (by omega), List.getD_append _ _ _ _ hlt]; exact hadj⟩
+              exact ⟨j, hjb, hjk, by rw [List.getD_append _ _ _ _ (by wr_omega), List.getD_append _ _ _ _ hlt]; exact hadj⟩
             · exact ⟨hd, hinv.hd_ge, hhd, by rw [List.getD_append _ _ _ _ hhd, List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]; exact hadj_uw⟩
-        }, ⟨[w], rfl⟩, fun _ => by rw [List.drop_append_of_le_length (by omega)]; simp⟩
+        }, ⟨[w], rfl⟩, fun _ => by rw [List.drop_append_of_le_length (by wr_omega)]; simp⟩
       · refine ⟨hinv, ⟨[], by simp⟩, fun hwX => ?_⟩
         rcases hinv.vis_only w hw_lt h0 with h | hm
         · exact absurd h hwX
@@ -1175,23 +1175,23 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
               intro hEq
               have hu_m : compV.getD hd 0 ∈ compV.take base := hEq ▸ hpre
               obtain ⟨k1, hk1, hk1eq⟩ := List.mem_iff_getElem.mp hu_m
-              simp only [List.length_take, Nat.min_eq_left (by omega : base ≤ compV.length)] at hk1
+              simp only [List.length_take, Nat.min_eq_left (by wr_omega : base ≤ compV.length)] at hk1
               rw [List.getElem_take] at hk1eq
-              have hEq2 : compV[k1]'(by omega) = compV[hd]'hhd := hk1eq.trans (List.getD_eq_getElem _ 0 hhd)
-              exact absurd ((List.Nodup.getElem_inj_iff hinv.compV_nd).mp hEq2) (by omega)
+              have hEq2 : compV[k1]'(by wr_omega) = compV[hd]'hhd := hk1eq.trans (List.getD_eq_getElem _ 0 hhd)
+              exact absurd ((List.Nodup.getElem_inj_iff hinv.compV_nd).mp hEq2) (by wr_omega)
             have hadj_wu : G.adj.Adj w (compV.getD hd 0) :=
               (adj_iff_mem_incNbrList.mpr ⟨hne_uw.symm, hw_mem⟩).symm
             have hu_pre := hinv.prev_closed w hpre (compV.getD hd 0) hu_val.1 hu_val.2 hadj_wu
             obtain ⟨k1, hk1, hk1eq⟩ := List.mem_iff_getElem.mp hu_pre
-            simp only [List.length_take, Nat.min_eq_left (by omega : base ≤ compV.length)] at hk1
+            simp only [List.length_take, Nat.min_eq_left (by wr_omega : base ≤ compV.length)] at hk1
             rw [List.getElem_take] at hk1eq
-            have hEq2 : compV[k1]'(by omega) = compV[hd]'hhd := hk1eq.trans (List.getD_eq_getElem _ 0 hhd)
-            exact absurd ((List.Nodup.getElem_inj_iff hinv.compV_nd).mp hEq2) (by omega)
+            have hEq2 : compV[k1]'(by wr_omega) = compV[hd]'hhd := hk1eq.trans (List.getD_eq_getElem _ 0 hhd)
+            exact absurd ((List.Nodup.getElem_inj_iff hinv.compV_nd).mp hEq2) (by wr_omega)
           have hsp := List.take_append_drop base compV
           rw [← hsp, List.mem_append] at hm
           exact hm.resolve_left hw_not_prev
     obtain ⟨hinv1, ⟨ext1, hext1⟩, hw1⟩ := hstep_inv
-    have hhd1 : hd < (bfsRelax (vis, compV) w).2.length := by rw [hext1, List.length_append]; omega
+    have hhd1 : hd < (bfsRelax (vis, compV) w).2.length := by rw [hext1, List.length_append]; wr_omega
     have hu1_eq : (bfsRelax (vis, compV) w).2.getD hd 0 = compV.getD hd 0 := by
       rw [hext1, List.getD_append _ _ _ _ hhd]
     have hrest1 : ∀ z ∈ rest, z ∈ incNbrList G ((bfsRelax (vis, compV) w).2.getD hd 0) :=
@@ -1204,7 +1204,7 @@ private lemma compBfsRun_scan_step {G : Graph} (hG : G.IsValid) {X : Finset ℕ}
     intro z hz hz_lt hzX
     rcases List.mem_cons.mp hz with rfl | hz_r
     · have hm1 := hw1 hzX
-      rw [hext2, List.drop_append_of_le_length (by rw [hext1, List.length_append]; omega)]
+      rw [hext2, List.drop_append_of_le_length (by rw [hext1, List.length_append]; wr_omega)]
       exact List.mem_append_left _ hm1
     · exact hall2 z hz_r hz_lt hzX
 
@@ -1235,10 +1235,10 @@ private lemma findCompsInv_flatten_nodup {G : Graph} {X : List ℕ} {s : ℕ} {v
     | succ k ih =>
       intro hk
       rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.nodup_append]
-      refine ⟨ih (by omega), h.comps_nd k (by omega), fun a ha b hb hab => ?_⟩
+      refine ⟨ih (by wr_omega), h.comps_nd k (by wr_omega), fun a ha b hb hab => ?_⟩
       subst hab; simp only [List.mem_flatMap, List.mem_range] at ha
       obtain ⟨i, hi, hai⟩ := ha
-      exact Finset.disjoint_left.mp (h.comps_disj i (by omega) k (by omega) (by omega))
+      exact Finset.disjoint_left.mp (h.comps_disj i (by wr_omega) k (by wr_omega) (by wr_omega))
         (List.mem_toFinset.mpr hai) (List.mem_toFinset.mpr hb)
   exact h1 comps.length le_rfl
 
@@ -1260,8 +1260,8 @@ private lemma findCompsInv_comps_len_le_flatten {G : Graph} {X : List ℕ} {s : 
     | zero => intro _; simp [start]
     | succ k ih =>
       intro hk; rw [start_succ]
-      have := h.comps_nonempty k (by omega)
-      have := ih (by omega); omega
+      have := h.comps_nonempty k (by wr_omega)
+      have := ih (by wr_omega); wr_omega
   exact h1 comps.length le_rfl
 
 private lemma connected_of_parent_earlier {G : Graph} {C : List ℕ}
@@ -1281,7 +1281,7 @@ private lemma connected_of_parent_earlier {G : Graph} {C : List ℕ}
       rcases Nat.eq_zero_or_pos k with rfl | hkpos
       · exact SimpleGraph.Reachable.refl _
       · obtain ⟨j, hjk, hadj⟩ := hpar k hkpos hk
-        exact (ih j hjk (by omega)).trans (SimpleGraph.Adj.reachable hadj)
+        exact (ih j hjk (by wr_omega)).trans (SimpleGraph.Adj.reachable hadj)
   refine { nonempty := ⟨⟨C.getD 0 0, hy⟩⟩, preconnected := fun a b => ?_ }
   obtain ⟨ka, hka, haeq⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp a.2)
   obtain ⟨kb, hkb, hbeq⟩ := List.mem_iff_getElem.mp (List.mem_toFinset.mp b.2)
@@ -1303,8 +1303,8 @@ private lemma edgeCells_getD_even {es : List (ℕ × ℕ)} {k : ℕ} (hk : k < e
     | zero => simp [edgeCells]
     | succ k =>
       have h1 : edgeCells (e :: tl) = e.1 :: e.2 :: edgeCells tl := by simp [edgeCells]
-      rw [h1, show k + 1 + (k + 1) = (k + k) + 2 by omega]
-      exact ih (by simp at hk; omega)
+      rw [h1, show k + 1 + (k + 1) = (k + k) + 2 by wr_omega]
+      exact ih (by simp at hk; wr_omega)
 
 private lemma edgeCells_getD_odd {es : List (ℕ × ℕ)} {k : ℕ} (hk : k < es.length) :
     (edgeCells es).getD (k + k + 1) 0 = (es.getD k (0, 0)).2 := by
@@ -1315,19 +1315,19 @@ private lemma edgeCells_getD_odd {es : List (ℕ × ℕ)} {k : ℕ} (hk : k < es
     | zero => simp [edgeCells]
     | succ k =>
       have h1 : edgeCells (e :: tl) = e.1 :: e.2 :: edgeCells tl := by simp [edgeCells]
-      rw [h1, show k + 1 + (k + 1) + 1 = (k + k + 1) + 2 by omega]
-      exact ih (by simp at hk; omega)
+      rw [h1, show k + 1 + (k + 1) + 1 = (k + k + 1) + 2 by wr_omega]
+      exact ih (by simp at hk; wr_omega)
 
 private lemma padList_set_two' {cap : ℕ} {es : List (ℕ × ℕ)} (hlt : es.length < cap) (u v : ℕ) :
     ((edgeCells es ++ List.replicate (2 * cap - 2 * es.length) 0).set (es.length + es.length) u).set
         (es.length + es.length + 1) v =
       edgeCells (es ++ [(u, v)]) ++ List.replicate (2 * cap - 2 * (es.length + 1)) 0 := by
-  have hlen : (edgeCells es).length = 2 * es.length := by rw [length_edgeCells]; omega
-  have h1 : 2 * cap - 2 * es.length = 1 + (1 + (2 * cap - 2 * (es.length + 1))) := by omega
+  have hlen : (edgeCells es).length = 2 * es.length := by rw [length_edgeCells]; wr_omega
+  have h1 : 2 * cap - 2 * es.length = 1 + (1 + (2 * cap - 2 * (es.length + 1))) := by wr_omega
   rw [h1, List.replicate_add, List.replicate_add, List.replicate_one]
   have ha : edgeCells es ++ ([0] ++ ([0] ++ List.replicate (2 * cap - 2 * (es.length + 1)) 0)) =
       edgeCells es ++ 0 :: 0 :: List.replicate (2 * cap - 2 * (es.length + 1)) 0 := by simp
-  rw [ha, show es.length + es.length = (edgeCells es).length by omega]
+  rw [ha, show es.length + es.length = (edgeCells es).length by wr_omega]
   conv_lhs => arg 1; rw [List.set_append, ite_eq_right (Nat.not_lt.mpr le_rfl), Nat.sub_self, List.set_cons_zero]
   have hb : edgeCells es ++ u :: 0 :: List.replicate (2 * cap - 2 * (es.length + 1)) 0 =
       (edgeCells es ++ [u]) ++ 0 :: List.replicate (2 * cap - 2 * (es.length + 1)) 0 := by simp
@@ -1338,7 +1338,7 @@ private lemma padList_set_two' {cap : ℕ} {es : List (ℕ × ℕ)} (hlt : es.le
 private lemma list_set_pad_one' (xs : List ℕ) (pad v : ℕ) (hpad : 0 < pad) :
     (xs ++ List.replicate pad 0).set xs.length v =
       (xs ++ [v]) ++ List.replicate (pad - 1) 0 := by
-  have hp : pad = 1 + (pad - 1) := by omega
+  have hp : pad = 1 + (pad - 1) := by wr_omega
   conv_lhs => rw [hp, List.replicate_add, List.replicate_one, List.singleton_append]
   simp only [List.set_append, Nat.lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero]
   simp [List.append_assoc]
@@ -1366,7 +1366,7 @@ private lemma se_pull_free_to_tank_cb {w : ℕ} {P : Program} {ns : List String}
     funext ρ
     rw [hprod, List.prod_cons, Nat.add_zero, Assn.tank]
     have hcr : $ c = $ (c - (n : ℤ)) * $ (n : ℤ) := by
-      rw [← Assn.credits_add]; congr 1; omega
+      rw [← Assn.credits_add]; congr 1; wr_omega
     rw [hcr]; ac_rfl
   rwa [heq]
 
@@ -1519,18 +1519,18 @@ theorem folioApexExtractXEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       Assn.list inXP inX_G, Assn.list xIdxP xIdx,
       Assn.list xEdgesP (edgeCells (pref k) ++ List.replicate (2 * capE - 2 * (pref k).length) 0)]⟩)
     with ⟨ut, vt, fut, fvt, iut, ivt⟩
-  · have hpl := hpref_le k (by omega)
+  · have hpl := hpref_le k (by wr_omega)
     have hEL : (edgeCells G_simp.edges).length = G_simp.m + G_simp.m := length_edgeCells G_simp.edges
     have hk_lt : k < G_simp.edges.length := hhi
-    set ek := G_simp.edges[k]'hk_lt
+    wr_set ek := G_simp.edges[k]'hk_lt
     have he1 : ek.1 < G_simp.n := (hVal ek (List.getElem_mem hk_lt)).1
     have he2 : ek.2 < G_simp.n := (hVal ek (List.getElem_mem hk_lt)).2
-    have hgu : (edgeCells G_simp.edges)[k + k]'(by omega) = ek.1 := by
+    have hgu : (edgeCells G_simp.edges)[k + k]'(by wr_omega) = ek.1 := by
       rw [← List.getD_eq_getElem _ 0, edgeCells_getD_even hk_lt, List.getD_eq_getElem _ (0, 0) hk_lt]
-    have hgv : (edgeCells G_simp.edges)[k + k + 1]'(by omega) = ek.2 := by
+    have hgv : (edgeCells G_simp.edges)[k + k + 1]'(by wr_omega) = ek.2 := by
       rw [← List.getD_eq_getElem _ 0, edgeCells_getD_odd hk_lt, List.getD_eq_getElem _ (0, 0) hk_lt]
     have hxeL : (edgeCells (pref k) ++ List.replicate (2 * capE - 2 * (pref k).length) 0).length = 2 * capE := by
-      rw [List.length_append, length_edgeCells, List.length_replicate]; omega
+      rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
     have hpref_succ : pref (k + 1) = pref k ++ ([ek].filterMap (extractXEdgeStep inX_G xIdx)) := by
       unfold pref; rw [List.take_succ_eq_append_getElem hk_lt, List.filterMap_append]
     sep_step -- u := mem[ePtr + k + k]
@@ -1538,25 +1538,25 @@ theorem folioApexExtractXEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step -- v := mem[ePtr + k + k + 1]
     rw [hgv] at hv; subst hv
     sep_step -- fu := mem[inXP + u]
-    have hfu_g : inX_G[ek.1]'(by omega) = inX_G.getD ek.1 0 := (List.getD_eq_getElem _ 0 _).symm
+    have hfu_g : inX_G[ek.1]'(by wr_omega) = inX_G.getD ek.1 0 := (List.getD_eq_getElem _ 0 _).symm
     rw [hfu_g] at hfu; subst hfu
     sep_step -- seq_assoc
     sep_step -- if fu == 1
     · sep_step -- fv := mem[inXP + v]
-      have hfv_g : inX_G[ek.2]'(by omega) = inX_G.getD ek.2 0 := (List.getD_eq_getElem _ 0 _).symm
+      have hfv_g : inX_G[ek.2]'(by wr_omega) = inX_G.getD ek.2 0 := (List.getD_eq_getElem _ 0 _).symm
       rw [hfv_g] at hfv; subst hfv
       sep_step -- if fv == 1
       · sep_step -- seq_assoc
         sep_step -- iu
-        have hiu_g : xIdx[ek.1]'(by omega) = xIdx.getD ek.1 0 := (List.getD_eq_getElem _ 0 _).symm
+        have hiu_g : xIdx[ek.1]'(by wr_omega) = xIdx.getD ek.1 0 := (List.getD_eq_getElem _ 0 _).symm
         rw [hiu_g] at hiu; subst hiu
         sep_step -- seq_assoc
         sep_step -- iv
-        have hiv_g : xIdx[ek.2]'(by omega) = xIdx.getD ek.2 0 := (List.getD_eq_getElem _ 0 _).symm
+        have hiv_g : xIdx[ek.2]'(by wr_omega) = xIdx.getD ek.2 0 := (List.getD_eq_getElem _ 0 _).symm
         rw [hiv_g] at hiv; subst hiv
         sep_step -- seq_assoc
         sep_step -- if iu < iv
-        · have hpl_lt : (pref k).length < capE := by omega
+        · have hpl_lt : (pref k).length < capE := by wr_omega
           sep_step; sep_step; sep_step -- store (iu, iv)
           rw [padList_set_two' hpl_lt]
           have hps : pref (k + 1) = pref k ++ [(xIdx.getD ek.1 0, xIdx.getD ek.2 0)] := by
@@ -1569,13 +1569,13 @@ theorem folioApexExtractXEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
           sep_step -- cnt := cnt + 1
           subst hcnt; rw [← hps_len]
           sep_step -- skip
-        · have hpl_lt : (pref k).length < capE := by omega
+        · have hpl_lt : (pref k).length < capE := by wr_omega
           sep_step; sep_step; sep_step -- store (iv, iu)
           rw [padList_set_two' hpl_lt]
           have hps : pref (k + 1) = pref k ++ [(xIdx.getD ek.2 0, xIdx.getD ek.1 0)] := by
             rw [hpref_succ, List.filterMap_cons]; unfold extractXEdgeStep
             rw [ite_eq_left ⟨hcond, hcond_1⟩]; dsimp only
-            rw [ite_eq_right (by omega : ¬ xIdx.getD ek.1 0 < xIdx.getD ek.2 0)]; rfl
+            rw [ite_eq_right (by wr_omega : ¬ xIdx.getD ek.1 0 < xIdx.getD ek.2 0)]; rfl
           have hps_len : (pref (k + 1)).length = (pref k).length + 1 := by
             rw [hps, List.length_append]; simp
           rw [← hps, ← hps_len]
@@ -1599,7 +1599,7 @@ theorem folioApexExtractXEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
         Assn.block (xEdgesP + 2 * (extractXEdgesList G_simp inX_G xIdx).length)
           (2 * capE - 2 * (extractXEdgesList G_simp inX_G xIdx).length) := by
       rw [Assn.list_append, length_edgeCells, show (extractXEdgesList G_simp inX_G xIdx).length +
-        (extractXEdgesList G_simp inX_G xIdx).length = 2 * (extractXEdgesList G_simp inX_G xIdx).length by omega]
+        (extractXEdgesList G_simp inX_G xIdx).length = 2 * (extractXEdgesList G_simp inX_G xIdx).length by wr_omega]
       exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (List.length_replicate ..))
     sep_apply hsplit
     sep_run
@@ -1648,17 +1648,17 @@ theorem folioApexCompBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexCompBfsScan) :
     Meets w prog f (folioApexCompBfsScanSpec w) := by
   sep_enter ⟨G, X, base, y, vis, compV, hd⟩ with h10 hG hinv hhd hoF hnbF hvisF hcvF
-  set u := compV.getD hd 0
-  set nbrs := incNbrList G u
-  set lo0 := start (incNbrList G) u
+  wr_set u := compV.getD hd 0
+  wr_set nbrs := incNbrList G u
+  wr_set lo0 := start (incNbrList G) u
   have hu_lt : u < G.n := (hinv.cur_valid hd hinv.hd_ge hhd).1
   sep_apply (adj_eq oS nbS G.n (incNbrList G)).symm
   have hlo_len := length_offsets G.n (incNbrList G)
   have hnb_len := length_targets G.n (incNbrList G)
-  have hO0 : (offsets G.n (incNbrList G))[u]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets G.n (incNbrList G))[u + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets G.n (incNbrList G))[u]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets G.n (incNbrList G))[u + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step; sep_step -- lo, hi
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
   have hS0 : bfsScanList (vis, compV) (nbrs.take (lo0 - lo0)) = (vis, compV) := by
@@ -1677,17 +1677,17 @@ theorem folioApexCompBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
       Assn.list visP S.1,
       Assn.list compVP (padList G.n S.2)]⟩)
     with ⟨vt, vvt⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, idx = lo0 + r := ⟨idx - lo0, by omega⟩
-    have hr : r < nbrs.length := by omega
-    rw [Nat.add_sub_cancel_left, show lo0 + r + 1 - lo0 = r + 1 by omega, bfsScanList_take_succ (vis, compV) hr]
+  · obtain ⟨r, rfl⟩ : ∃ r, idx = lo0 + r := ⟨idx - lo0, by wr_omega⟩
+    have hr : r < nbrs.length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show lo0 + r + 1 - lo0 = r + 1 by wr_omega, bfsScanList_take_succ (vis, compV) hr]
     obtain ⟨hinvS, ⟨ext, hext⟩, _⟩ :=
       compBfsRun_scan_step hG hinv hhd (ws := nbrs.take r) (fun z hz => List.mem_of_mem_take hz)
     generalize bfsScanList (vis, compV) (nbrs.take r) = S at hinvS hext ⊢
     obtain ⟨vis', compV'⟩ := S; simp only at hinvS hext ⊢
     have hsu := start_succ (incNbrList G) u
-    have hsn := start_mono (incNbrList G) (show u + 1 ≤ G.n by omega)
+    have hsn := start_mono (incNbrList G) (show u + 1 ≤ G.n by wr_omega)
     have hlo_r_lt : lo0 + r < (targets G.n (incNbrList G)).length := by
-      dsimp only [lo0, nbrs] at *; omega
+      dsimp only [lo0, nbrs] at *; wr_omega
     have hNB : (targets G.n (incNbrList G))[lo0 + r]'hlo_r_lt = nbrs.getD r 0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hu_lt hr]
     have hv_lt : nbrs.getD r 0 < G.n :=
@@ -1698,7 +1698,7 @@ theorem folioApexCompBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
     sep_step -- v := mem[nbS + idx]
     rw [hNB] at hv; subst hv
     sep_step -- vv := mem[visP + v]
-    have hvv_g : vis'[nbrs.getD r 0]'(by omega) = vis'.getD (nbrs.getD r 0) 0 := (List.getD_eq_getElem _ 0 _).symm
+    have hvv_g : vis'[nbrs.getD r 0]'(by wr_omega) = vis'.getD (nbrs.getD r 0) 0 := (List.getD_eq_getElem _ 0 _).symm
     rw [hvv_g] at hvv; subst hvv
     sep_step -- seq_assoc
     sep_step -- if vv == 0
@@ -1708,9 +1708,9 @@ theorem folioApexCompBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
         obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hm
         by_cases hkb : k < base
         · have htake : nbrs.getD r 0 ∈ compV'.take base :=
-            List.mem_iff_getElem.mpr ⟨k, by simp [Nat.min_eq_left (by omega : base ≤ compV'.length), hkb], by simp [hkeq]⟩
+            List.mem_iff_getElem.mpr ⟨k, by simp [Nat.min_eq_left (by wr_omega : base ≤ compV'.length), hkb], by simp [hkeq]⟩
           exact hinvS.vis_prev _ hv_lt (Or.inr htake) hcond
-        · have := hinvS.vis_cur k (by omega) hk
+        · have := hinvS.vis_cur k (by wr_omega) hk
           rw [List.getD_eq_getElem _ 0 hk, hkeq] at this
           exact this hcond
       have hcv_lt_n : compV'.length < G.n := by
@@ -1718,7 +1718,7 @@ theorem folioApexCompBfsScan_meets {w : ℕ} {prog : Program} {f : ℕ}
         have hlt' : ∀ x ∈ nbrs.getD r 0 :: compV', x < G.n := fun x hx => by
           rcases List.mem_cons.mp hx with rfl | hx; exact hv_lt; exact hinvS.compV_lt x hx
         have := length_le_of_nodup hnd' hlt'
-        simp only [List.length_cons] at this; omega
+        simp only [List.length_cons] at this; wr_omega
       unfold bfsRelax
       rw [ite_eq_left hcond]
       sep_step -- mem[visP + v] := 1
@@ -1833,14 +1833,14 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
     have hnd' : (y :: compV).Nodup := List.nodup_cons.mpr ⟨hy_notC, hcv_nd⟩
     have hlt' : ∀ x ∈ y :: compV, x < G.n := fun x hx => by
       rcases List.mem_cons.mp hx with rfl | hx; exact hy_lt; exact (hcv_mem x hx).1
-    have := length_le_of_nodup hnd' hlt'; simp at this; omega
-  have hpad_len : (padList G.n compV).length = G.n := length_padList (by omega)
+    have := length_le_of_nodup hnd' hlt'; simp at this; wr_omega
+  have hpad_len : (padList G.n compV).length = G.n := length_padList (by wr_omega)
   sep_step -- hd := tl
   sep_step -- mem[visP + y] := 1
   sep_step -- mem[compVP + tl] := y
   rw [padList_set_append hcv_lt_n]
   sep_step -- tl := tl + 1
-  set base := compV.length
+  wr_set base := compV.length
   let unproc (cv : List ℕ) (hd : ℕ) (v : ℕ) : Prop :=
     vis.getD v 0 = 0 ∧ v ∉ (cv.drop base).take (hd - base)
   -- Initial `CompBfsRunInv`:
@@ -1854,19 +1854,19 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
     head_eq := by rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]
     cur_valid := fun k hkb hk => by
       simp only [List.length_append, List.length_singleton] at hk
-      have hkeq : k = base := by omega
+      have hkeq : k = base := by wr_omega
       subst hkeq; rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]
       exact ⟨hy_lt, by simpa using hy_notX⟩
     vis_cur := fun k hkb hk => by
       simp only [List.length_append, List.length_singleton] at hk
-      have hkeq : k = base := by omega
+      have hkeq : k = base := by wr_omega
       subst hkeq; rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero,
-        getD_set_self (by omega)]; omega
+        getD_set_self (by wr_omega)]; wr_omega
     vis_prev := fun v hv hvp => by
       have htk : (compV ++ [y]).take base = compV := List.take_left
       rw [htk] at hvp
       by_cases hEq : v = y
-      · rw [hEq, getD_set_self (by omega)]; omega
+      · rw [hEq, getD_set_self (by wr_omega)]; wr_omega
       · rw [getD_set_ne hEq]; exact (hvis_iff v hv).mpr (by simpa using hvp)
     vis_only := fun v hv hvis' => by
       by_cases hEq : v = y
@@ -1878,8 +1878,8 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
     prev_closed := fun u hu v hv hvX huv => by
       have htk : (compV ++ [y]).take base = compV := List.take_left
       rw [htk] at hu ⊢; exact hcv_cl u hu v hv (by simpa using hvX) huv
-    done_closed := fun k hkb hkhd => by omega
-    parent_earlier := fun k hkb hk => by simp [base] at hk; omega
+    done_closed := fun k hkb hkhd => by wr_omega
+    parent_earlier := fun k hkb hk => by simp [base] at hk; wr_omega
   }
   -- Potential helper: unvisited + queued-not-yet-popped vertices form a subset of `{v < G.n | vis[v] = 0}`!
   let remVerts (cv : List ℕ) (hd : ℕ) : List ℕ :=
@@ -1901,28 +1901,28 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
     have htake_eq : cv.take base = compV := hinv_1
     have hcv_le : cv.length ≤ G.n := length_le_of_nodup hinvS.compV_nd hinvS.compV_lt
     have hpadL : (padList G.n cv).length = G.n := length_padList hcv_le
-    set u := cv.getD hd 0
+    wr_set u := cv.getD hd 0
     have hu_lt : u < G.n := (hinvS.cur_valid hd hinvS.hd_ge hcond).1
     have hu_notX : u ∉ X := by
       have h := (hinvS.cur_valid hd hinvS.hd_ge hcond).2
       simpa [u] using h
-    have hu_get : (padList G.n cv)[hd]'(by omega) = u := by
+    have hu_get : (padList G.n cv)[hd]'(by wr_omega) = u := by
       unfold padList; rw [List.getElem_append_left hcond, ← List.getD_eq_getElem _ 0 hcond]
     sep_step -- u := mem[compVP + hd]
     rw [hu_get] at hu_1; subst hu_1
     sep_step -- tl := pScan(...)
     obtain ⟨hinv1, ⟨ext, hext⟩, hall1⟩ :=
       compBfsRun_scan_step hG hinvS hcond (ws := incNbrList G u) (fun _ hz => hz)
-    set st1 := bfsScanList (vis', cv) (incNbrList G u)
+    wr_set st1 := bfsScanList (vis', cv) (incNbrList G u)
     have htake1 : st1.2.take base = compV := by
-      rw [hext, List.take_append_of_le_length (by have := hinvS.base_lt; omega), htake_eq]
+      rw [hext, List.take_append_of_le_length (by have := hinvS.base_lt; wr_omega), htake_eq]
     have hinv_next : CompBfsRunInv G X.toFinset base y st1.1 st1.2 (hd + 1) := {
       vis_len := hinv1.vis_len
       compV_nd := hinv1.compV_nd
       compV_lt := hinv1.compV_lt
       base_lt := hinv1.base_lt
-      hd_ge := by have := hinvS.hd_ge; omega
-      hd_le := by rw [hext, List.length_append]; omega
+      hd_ge := by have := hinvS.hd_ge; wr_omega
+      hd_le := by rw [hext, List.length_append]; wr_omega
       head_eq := hinv1.head_eq
       cur_valid := hinv1.cur_valid
       vis_cur := hinv1.vis_cur
@@ -1944,19 +1944,19 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
       · exact hu_notX h
       · rw [← htake_eq] at h
         obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp h
-        simp only [List.length_take, Nat.min_eq_left (by have := hinvS.base_lt; omega : base ≤ cv.length)] at hk
+        simp only [List.length_take, Nat.min_eq_left (by have := hinvS.base_lt; wr_omega : base ≤ cv.length)] at hk
         rw [List.getElem_take] at hkeq
         have hEq := hkeq.trans (List.getD_eq_getElem _ 0 hcond)
-        exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hEq) (by have := hinvS.hd_ge; omega)
+        exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hEq) (by have := hinvS.hd_ge; wr_omega)
     have hdrop_take : (st1.2.drop base).take (hd + 1 - base) =
         (cv.drop base).take (hd - base) ++ [u] := by
       have hge := hinvS.hd_ge
       have hbl := hinvS.base_lt
-      have hhd_eq : base + (hd - base) = hd := by omega
-      rw [hext, List.drop_append_of_le_length (by omega),
-        show hd + 1 - base = (hd - base) + 1 by omega,
-        List.take_append_of_le_length (by simp; omega),
-        List.take_succ_eq_append_getElem (by simp; omega),
+      have hhd_eq : base + (hd - base) = hd := by wr_omega
+      rw [hext, List.drop_append_of_le_length (by wr_omega),
+        show hd + 1 - base = (hd - base) + 1 by wr_omega,
+        List.take_append_of_le_length (by simp; wr_omega),
+        List.take_succ_eq_append_getElem (by simp; wr_omega),
         List.getElem_drop]
       simp only [hhd_eq]
       rw [← List.getD_eq_getElem _ 0 hcond]
@@ -1964,10 +1964,10 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
       intro hm
       obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hm
       have hge := hinvS.hd_ge
-      simp only [List.length_take, List.length_drop, Nat.min_eq_left (by omega : hd - base ≤ cv.length - base)] at hk
+      simp only [List.length_take, List.length_drop, Nat.min_eq_left (by wr_omega : hd - base ≤ cv.length - base)] at hk
       rw [List.getElem_take, List.getElem_drop] at hkeq
       have hEq := hkeq.trans (List.getD_eq_getElem _ 0 hcond)
-      exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hEq) (by omega)
+      exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hEq) (by wr_omega)
     have hrem_split : ∀ (f : ℕ → ℕ),
         ((remVerts cv hd).map f).sum = f u + ((remVerts st1.2 (hd + 1)).map f).sum := by
       intro f
@@ -1997,24 +1997,24 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
   · -- Loop exit (`hd = cv.length`):
     have hinvS : CompBfsRunInv G X.toFinset base y vis' cv hd := hinv
     have htake_eq : cv.take base = compV := hinv_1
-    have hhd_eq : hd = cv.length := by have := hinvS.hd_le; omega
-    set C := cv.drop base
+    have hhd_eq : hd = cv.length := by have := hinvS.hd_le; wr_omega
+    wr_set C := cv.drop base
     have hcv_eq : cv = compV ++ C := by rw [← htake_eq, List.take_append_drop]
-    have hC_pos : 0 < C.length := by simp only [C, List.length_drop]; have := hinvS.base_lt; omega
+    have hC_pos : 0 < C.length := by simp only [C, List.length_drop]; have := hinvS.base_lt; wr_omega
     have hC_nd : C.Nodup := hinvS.compV_nd.sublist (List.drop_sublist base cv)
     have hC_sub : ∀ v ∈ C, v < G.n ∧ v ∉ X ∧ v ∉ compV := by
       intro v hv
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
       simp only [C, List.length_drop] at hk
       rw [List.getElem_drop]
-      have hval := hinvS.cur_valid (base + k) (by omega) (by omega)
-      rw [List.getD_eq_getElem _ 0 (by omega)] at hval
+      have hval := hinvS.cur_valid (base + k) (by wr_omega) (by wr_omega)
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)] at hval
       refine ⟨hval.1, by simpa using hval.2, ?_⟩
       intro hm; rw [← htake_eq] at hm
       obtain ⟨j, hj, hjeq⟩ := List.mem_iff_getElem.mp hm
-      simp only [List.length_take, Nat.min_eq_left (by have := hinvS.base_lt; omega : base ≤ cv.length)] at hj
+      simp only [List.length_take, Nat.min_eq_left (by have := hinvS.base_lt; wr_omega : base ≤ cv.length)] at hj
       rw [List.getElem_take] at hjeq
-      exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hjeq) (by omega)
+      exact absurd ((List.Nodup.getElem_inj_iff hinvS.compV_nd).mp hjeq) (by wr_omega)
     have hy_in_C : y ∈ C := by
       have h0 : C.getD 0 0 = y := by
         rw [List.getD_eq_getElem _ 0 hC_pos, List.getElem_drop]
@@ -2029,25 +2029,25 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
         · obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hcv
           by_cases hkb : k < base
           · exact hinvS.vis_prev _ hv (Or.inr (List.mem_iff_getElem.mpr
-              ⟨k, by simp [Nat.min_eq_left (by have := hinvS.base_lt; omega : base ≤ cv.length), hkb], by simp⟩))
-          · rw [← List.getD_eq_getElem _ 0 hk]; exact hinvS.vis_cur k (by omega) hk
+              ⟨k, by simp [Nat.min_eq_left (by have := hinvS.base_lt; wr_omega : base ≤ cv.length), hkb], by simp⟩))
+          · rw [← List.getD_eq_getElem _ 0 hk]; exact hinvS.vis_cur k (by wr_omega) hk
     have hC_closed : ∀ u ∈ C, ∀ v < G.n, v ∉ X → G.adj.Adj u v → v ∈ C := by
       intro u hu v hv hvX huv
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hu
       simp only [C, List.length_drop] at hk
       rw [List.getElem_drop] at huv
-      exact hinvS.done_closed (base + k) (by omega) (by omega) v hv (by simpa using hvX)
-        (by rw [List.getD_eq_getElem _ 0 (by omega)]; exact huv)
+      exact hinvS.done_closed (base + k) (by wr_omega) (by wr_omega) v hv (by simpa using hvX)
+        (by rw [List.getD_eq_getElem _ 0 (by wr_omega)]; exact huv)
     have hC_conn : G.IsConnectedSet (C.toFinset : Set ℕ) := by
       refine connected_of_parent_earlier hC_pos hC_nd fun k hk0 hk => ?_
       simp only [C, List.length_drop] at hk
-      obtain ⟨j, hjb, hjk, hadj⟩ := hinvS.parent_earlier (base + k) (by omega) (by omega)
-      refine ⟨j - base, by omega, ?_⟩
-      rw [List.getD_eq_getElem _ 0 (by simp [C]; omega), List.getD_eq_getElem _ 0 (by simp [C]; omega),
+      obtain ⟨j, hjb, hjk, hadj⟩ := hinvS.parent_earlier (base + k) (by wr_omega) (by wr_omega)
+      refine ⟨j - base, by wr_omega, ?_⟩
+      rw [List.getD_eq_getElem _ 0 (by simp [C]; wr_omega), List.getD_eq_getElem _ 0 (by simp [C]; wr_omega),
         List.getElem_drop, List.getElem_drop]
-      have hj_eq : base + (j - base) = j := by omega
+      have hj_eq : base + (j - base) = j := by wr_omega
       simp only [hj_eq]
-      rw [← List.getD_eq_getElem _ 0 (by omega), ← List.getD_eq_getElem _ 0 (by omega)]
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega), ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact hadj
     have hC_zero : ∀ v ∈ C, vis.getD v 0 = 0 := fun v hv => by
       by_contra hne
@@ -2094,7 +2094,7 @@ theorem folioApexCompBfsRun_meets {w : ℕ} {prog : Program} {f pScan : ℕ}
     rw [hrem_eq, hcv_eq]
     sep_run
   · rw [hrem0]
-    omega
+    wr_omega
   · exact List.take_left
 
 /-! ### Procedure 5: `folioApexFindComps` -/
@@ -2171,14 +2171,14 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
       Assn.list visP (visInit i), Assn.free compOffP (G.n + 1), Assn.free compVP G.n]⟩)
     with xt
   · have hvl : (visInit i).length = G.n := by
-      simp only [visInit, List.length_append, List.length_take_of_le (by omega : i ≤ inX_G.length),
-        List.length_replicate]; omega
+      simp only [visInit, List.length_append, List.length_take_of_le (by wr_omega : i ≤ inX_G.length),
+        List.length_replicate]; wr_omega
     sep_step -- x := mem[inXP + i]
     sep_step -- mem[visP + i] := x
-    have hset := list_set_pad_one' (inX_G.take i) (G.n - i) (inX_G[i]'(by omega)) (by omega)
-    rw [List.length_take_of_le (by omega : i ≤ inX_G.length)] at hset
-    unfold visInit; rw [hset, ← List.take_succ_eq_append_getElem (by omega),
-      show G.n - i - 1 = G.n - (i + 1) by omega]
+    have hset := list_set_pad_one' (inX_G.take i) (G.n - i) (inX_G[i]'(by wr_omega)) (by wr_omega)
+    rw [List.length_take_of_le (by wr_omega : i ≤ inX_G.length)] at hset
+    unfold visInit; rw [hset, ← List.take_succ_eq_append_getElem (by wr_omega),
+      show G.n - i - 1 = G.n - (i + 1) by wr_omega]
   · clear hinv
     have hvfin : visInit G.n = inX_G := by unfold visInit; rw [← hinL, List.take_length]; simp
     rw [hvfin]
@@ -2233,9 +2233,9 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
       have hfl_le := findCompsInv_flatten_len hinv
       have hcl_le := findCompsInv_comps_len_le_flatten hinv
       have hco_len : (padList (G.n + 1) (compOffList compsC)).length = G.n + 1 :=
-        length_padList (by rw [compOffList_length]; have := hinv.comps_r; omega)
+        length_padList (by rw [compOffList_length]; have := hinv.comps_r; wr_omega)
       sep_step -- vy := mem[visP + y]
-      have hvy_g : visC[y]'(by omega) = visC.getD y 0 := (List.getD_eq_getElem _ 0 _).symm
+      have hvy_g : visC[y]'(by wr_omega) = visC.getD y 0 := (List.getD_eq_getElem _ 0 _).symm
       rw [hvy_g]
       sep_step -- seq_assoc
       sep_step -- if vy == 0
@@ -2252,7 +2252,7 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
         have hvis_iffC := hinv.vis_iff
         sep_step from (G, X, visC, compVertsList compsC, y) -- tl := pRun(...)
         -- Now we have `vis'`, `C` from `folioApexCompBfsRunSpec`!
-        set comps' := compsC ++ [C]
+        wr_set comps' := compsC ++ [C]
         have hfl_eq : compVertsList comps' = compVertsList compsC ++ C := by
           simp [comps', compVertsList]
         have hfl_le' : (compVertsList comps').length ≤ G.n := by
@@ -2263,27 +2263,27 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
             · exact (hcv_mem v h).1
             · exact (h_5 v h).1
         have hr_lt : compsC.length < G.n := by
-          have : compsC.length < (compVertsList compsC).length + C.length := by omega
-          rw [hfl_eq, List.length_append] at hfl_le'; omega
+          have : compsC.length < (compVertsList compsC).length + C.length := by wr_omega
+          rw [hfl_eq, List.length_append] at hfl_le'; wr_omega
         have hco_step : (padList (G.n + 1) (compOffList compsC)).set (compsC.length + 1)
             ((compVertsList compsC).length + C.length) = padList (G.n + 1) (compOffList comps') := by
           have h1 := padList_set_append (cap := G.n + 1) (xs := compOffList compsC)
-            (v := (compVertsList compsC).length + C.length) (by rw [compOffList_length]; omega)
+            (v := (compVertsList compsC).length + C.length) (by rw [compOffList_length]; wr_omega)
           rw [compOffList_length] at h1; rw [h1]; congr 1
           refine List.ext_getElem (by simp [compOffList_length, comps']) fun k hk _ => ?_
           simp only [List.length_append, List.length_singleton, compOffList_length] at hk
           rcases Nat.lt_succ_iff_lt_or_eq.mp hk with hlt | rfl
           · rw [List.getElem_append_left (by rw [compOffList_length]; exact hlt)]
             rw [← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem _ 0,
-              compOffList_getD (by omega), compOffList_getD (by simp [comps']; omega)]
+              compOffList_getD (by wr_omega), compOffList_getD (by simp [comps']; wr_omega)]
             have hst : ∀ m ≤ compsC.length, start (fun j => compsC.getD j []) m =
                 start (fun j => comps'.getD j []) m := by
               intro m; induction m with
               | zero => intro _; simp [start]
               | succ m ih =>
-                intro hm; rw [start_succ, start_succ, ih (by omega)]
-                dsimp only [comps']; rw [List.getD_append _ _ _ _ (by omega)]
-            exact hst k (by omega)
+                intro hm; rw [start_succ, start_succ, ih (by wr_omega)]
+                dsimp only [comps']; rw [List.getD_append _ _ _ _ (by wr_omega)]
+            exact hst k (by wr_omega)
           · rw [List.getElem_append_right (by rw [compOffList_length])]
             simp only [compOffList_length, Nat.sub_self, List.getElem_singleton]
             rw [← List.getD_eq_getElem _ 0, compOffList_getD (by simp [comps'])]
@@ -2296,7 +2296,7 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
                 intro m; induction m with
                 | zero => intro _; simp [start]
                 | succ m ih =>
-                  intro hm; rw [start_succ, start_succ, ih (by omega), List.getD_append _ _ _ _ (by omega)]
+                  intro hm; rw [start_succ, start_succ, ih (by wr_omega), List.getD_append _ _ _ _ (by wr_omega)]
               exact h compsC.length le_rfl
             rw [hst]
         sep_step -- seq_assoc
@@ -2305,9 +2305,9 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
         sep_step -- mem[compOffP + r] := tl
         rw [hco_step, ← hfl_eq]
         have hinv_next : FindCompsInv G X (y + 1) vis' comps' := {
-          s_le := by omega
+          s_le := by wr_omega
           vis_len := h_1
-          comps_r := by simp [comps']; omega
+          comps_r := by simp [comps']; wr_omega
           comps_nonempty := fun i hi => by
             simp only [comps', List.length_append, List.length_singleton] at hi
             rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
@@ -2354,7 +2354,7 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
           covered := fun v hv hvX => by
             rcases Nat.lt_succ_iff_lt_or_eq.mp hv with hlt | rfl
             · obtain ⟨i, hi, hvi⟩ := hinv.covered v hlt hvX
-              exact ⟨i, by simp [comps']; omega, by rw [List.getD_append _ _ _ _ hi]; exact hvi⟩
+              exact ⟨i, by simp [comps']; wr_omega, by rw [List.getD_append _ _ _ _ hi]; exact hvi⟩
             · exact ⟨compsC.length, by simp [comps'], by rw [List.getD_append_right _ _ _ _ le_rfl, Nat.sub_self, List.getD_cons_zero]; exact h_4⟩
           vis_iff := fun v hv => by rw [hfl_eq]; exact h_6 v hv
         }
@@ -2365,7 +2365,7 @@ theorem folioApexFindComps_meets {w : ℕ} {prog : Program} {f pRun : ℕ}
         sep_step
       · -- Already visited `y`: skip!
         have hinv_next : FindCompsInv G X (y + 1) visC compsC := {
-          s_le := by omega
+          s_le := by wr_omega
           vis_len := hinv.vis_len
           comps_r := hinv.comps_r
           comps_nonempty := hinv.comps_nonempty
@@ -2458,8 +2458,8 @@ private lemma incAssn_le_block_cb {h : ℕ} {G : Graph} (hG : G.IsValid) :
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block h1) (Assn.list_le_block h2))
           (Assn.list_le_block h3)
     _ = Assn.block h (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [show h + G.n + 1 = h + (G.n + 1) by omega, ← Assn.block_add,
-          show h + (G.n + 1) + (G.m + G.m) = h + (G.n + 1 + (G.m + G.m)) by omega, ← Assn.block_add]
+        rw [show h + G.n + 1 = h + (G.n + 1) by wr_omega, ← Assn.block_add,
+          show h + (G.n + 1) + (G.m + G.m) = h + (G.n + 1 + (G.m + G.m)) by wr_omega, ← Assn.block_add]
 
 private lemma simpleShadow_parts_le_block_cb {h : ℕ} {G G' : Graph} {origE : List ℕ}
     (hm : G'.m ≤ G.m) (horig : origE.length = G'.m) :
@@ -2470,7 +2470,7 @@ private lemma simpleShadow_parts_le_block_cb {h : ℕ} {G G' : Graph} {origE : L
       Assn.block (h + 1 + 1 + (G.m + G.m) + G.m) G.n ≤
     Assn.block h (1 + 1 + (G.m + G.m) + G.m + G.n) := by
   have henc : G'.encode.length = 1 + 1 + (G'.m + G'.m) := by
-    have := graph_encode_length G'; omega
+    have := graph_encode_length G'; wr_omega
   calc Assn.list h G'.encode *
         Assn.block (h + 1 + 1 + (G'.m + G'.m)) (G.m + G.m - (G'.m + G'.m)) *
         Assn.list (h + 1 + 1 + (G.m + G.m)) origE *
@@ -2484,12 +2484,12 @@ private lemma simpleShadow_parts_le_block_cb {h : ℕ} {G G' : Graph} {origE : L
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.list_le_block henc) le_rfl) (Assn.list_le_block horig)) le_rfl) le_rfl
     _ = Assn.block h (1 + 1 + (G.m + G.m) + G.m + G.n) := by
-        rw [show h + 1 + 1 + (G'.m + G'.m) = h + (1 + 1 + (G'.m + G'.m)) by omega, ← Assn.block_add,
-          show 1 + 1 + (G'.m + G'.m) + (G.m + G.m - (G'.m + G'.m)) = 1 + 1 + (G.m + G.m) by omega,
-          show h + 1 + 1 + (G.m + G.m) = h + (1 + 1 + (G.m + G.m)) by omega, ← Assn.block_add,
-          show h + (1 + 1 + (G.m + G.m)) + G'.m = h + (1 + 1 + (G.m + G.m) + G'.m) by omega, ← Assn.block_add,
-          show 1 + 1 + (G.m + G.m) + G'.m + (G.m - G'.m) = 1 + 1 + (G.m + G.m) + G.m by omega,
-          show h + (1 + 1 + (G.m + G.m)) + G.m = h + (1 + 1 + (G.m + G.m) + G.m) by omega, ← Assn.block_add]
+        rw [show h + 1 + 1 + (G'.m + G'.m) = h + (1 + 1 + (G'.m + G'.m)) by wr_omega, ← Assn.block_add,
+          show 1 + 1 + (G'.m + G'.m) + (G.m + G.m - (G'.m + G'.m)) = 1 + 1 + (G.m + G.m) by wr_omega,
+          show h + 1 + 1 + (G.m + G.m) = h + (1 + 1 + (G.m + G.m)) by wr_omega, ← Assn.block_add,
+          show h + (1 + 1 + (G.m + G.m)) + G'.m = h + (1 + 1 + (G.m + G.m) + G'.m) by wr_omega, ← Assn.block_add,
+          show 1 + 1 + (G.m + G.m) + G'.m + (G.m - G'.m) = 1 + 1 + (G.m + G.m) + G.m by wr_omega,
+          show h + (1 + 1 + (G.m + G.m)) + G.m = h + (1 + 1 + (G.m + G.m) + G.m) by wr_omega, ← Assn.block_add]
 
 /-- Specification of `folioApexPrepGlobal`. -/
 public def folioApexPrepGlobalSpec (w : ℕ) : Spec (Graph × List ℕ × ℕ) where
@@ -2575,13 +2575,13 @@ public lemma folioApexPrepGlobal_post_le_block {G : Graph} {X : List ℕ} (gd : 
           Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets ..))
             (Assn.list_le_block (length_targets ..))
       _ = Assn.block oSG (G.n + 1 + start (incNbrList gd.G_simp) G.n) := by
-          rw [hnb, show oSG + G.n + 1 = oSG + (G.n + 1) by omega, ← Assn.block_add]
+          rw [hnb, show oSG + G.n + 1 = oSG + (G.n + 1) by wr_omega, ← Assn.block_add]
   have hco_len : (padList (G.n + 1) (compOffList gd.comps)).length = G.n + 1 :=
-    length_padList (by rw [compOffList_length]; have := gd.hComps_r; omega)
+    length_padList (by rw [compOffList_length]; have := gd.hComps_r; wr_omega)
   have hcv_len : (padList G.n (compVertsList gd.comps)).length = G.n :=
     length_padList gd.sum_comp_len_le
   have hxe_len : (edgeCells gd.xEdges).length = 2 * gd.xEdges.length := by
-    rw [length_edgeCells]; omega
+    rw [length_edgeCells]; wr_omega
   have hstep :
       (h ↦ inXP) * (h + 1 ↦ xIdxP) * (h + 2 ↦ oSG) * (h + 3 ↦ nbSG) *
       (h + 4 ↦ xEdgesP) * (h + 5 ↦ gd.xEdges.length) *
@@ -2619,33 +2619,33 @@ public lemma folioApexPrepGlobal_post_le_block {G : Graph} {X : List ℕ} (gd : 
     intro a b k hab
     have h := Assn.block_add a (b - a) k
     rw [Nat.add_sub_of_le hab] at h
-    rw [← h]; congr 1; omega
+    rw [← h]; congr 1; wr_omega
   have m1 : Assn.block h 10 * Assn.block (h + 10) (oSG - (h + 10)) = Assn.block h (oSG - h) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   have m2 : Assn.block h (oSG - h) * Assn.block oSG (G.n + 1 + start (incNbrList gd.G_simp) G.n) =
       Assn.block h (nbSG + start (incNbrList gd.G_simp) G.n - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m3 : Assn.block h (nbSG + start (incNbrList gd.G_simp) G.n - h) *
       Assn.block (nbSG + start (incNbrList gd.G_simp) G.n) (inXP - (nbSG + start (incNbrList gd.G_simp) G.n)) =
       Assn.block h (inXP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m4 : Assn.block h (inXP - h) * Assn.block inXP G.n = Assn.block h (xIdxP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m5 : Assn.block h (xIdxP - h) * Assn.block xIdxP G.n = Assn.block h (xEdgesP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m6 : Assn.block h (xEdgesP - h) * Assn.block xEdgesP (2 * gd.xEdges.length) =
       Assn.block h (xEdgesP + 2 * gd.xEdges.length - h) := by
-    rw [blk_m (by omega)]
+    rw [blk_m (by wr_omega)]
   have m7 : Assn.block h (xEdgesP + 2 * gd.xEdges.length - h) *
       Assn.block (xEdgesP + 2 * gd.xEdges.length) (compOffP - (xEdgesP + 2 * gd.xEdges.length)) =
       Assn.block h (compOffP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m8 : Assn.block h (compOffP - h) * Assn.block compOffP (G.n + 1) = Assn.block h (compVP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m9 : Assn.block h (compVP - h) * Assn.block compVP G.n = Assn.block h (locIdP - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   have m10 : Assn.block h (locIdP - h) * Assn.block locIdP G.n = Assn.block h (ret - h) := by
-    rw [blk_m (by omega)]; congr 1; omega
+    rw [blk_m (by wr_omega)]; congr 1; wr_omega
   rw [m1, m2, m3, m4, m5, m6, m7, m8, m9, m10]
 
 set_option maxHeartbeats 1200000 in
@@ -2660,15 +2660,15 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   sep_enter ⟨G, X, rem⟩ with h10 hG hX_nd hX_lt hgF hxF hhF
   have hEnc_len : G.encode.length = 2 + 2 * G.m := graph_encode_length G
   have hhF_exp : h + (9 * G.n + 13 * G.m + 16) + rem < 2 ^ w := hhF
-  set s1 := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  set s2 := 1 + 1 + (G.m + G.m) + G.m + G.n
+  wr_set s1 := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set s2 := 1 + 1 + (G.m + G.m) + G.m + G.n
   sep_apply list_encode_eq gPtr G
   sep_step; sep_step -- n, m
   sep_apply (list_encode_eq gPtr G).symm
   -- Split `10 + s1 + s2` from `folioApexPrepGlobalSpace G.n G.m + rem`:
   have hsp_eq : folioApexPrepGlobalSpace G.n G.m + rem =
       10 + (s1 + (s2 + (7 * G.n + 6 * G.m + 3 + rem))) := by
-    unfold folioApexPrepGlobalSpace; dsimp only [s1, s2]; omega
+    unfold folioApexPrepGlobalSpace; dsimp only [s1, s2]; wr_omega
   rw [hsp_eq]
   sep_apply Assn.free_add' h 10 (s1 + (s2 + (7 * G.n + 6 * G.m + 3 + rem)))
   sep_apply Assn.free_add' (h + 10) s1 (s2 + (7 * G.n + 6 * G.m + 3 + rem))
@@ -2689,31 +2689,31 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   have hSval : G_simp.IsValid := hSsimple.1
   have hX_lt_S : ∀ x ∈ X, x < G_simp.n := fun x hx => hSn.symm ▸ hX_lt x hx
   -- Now call `incBuild` on `G_simp`:
-  set s3 := G.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m)
-  have hs3_le : s3 ≤ G.n + 1 + 4 * G.m := by dsimp only [s3]; omega
+  wr_set s3 := G.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m)
+  have hs3_le : s3 ≤ G.n + 1 + 4 * G.m := by dsimp only [s3]; wr_omega
   have hstartS_simp : start (incNbrList G_simp) G_simp.n = 2 * G_simp.m := by
-    rw [start_incNbrList_eq hSsimple.1]; omega
+    rw [start_incNbrList_eq hSsimple.1]; wr_omega
   have hstartS : start (incNbrList G_simp) G.n = 2 * G_simp.m := by
     rw [← hSn, hstartS_simp]
   have hs123_lt : h + 10 + s1 + s2 + s3 + 6 * G.n + 2 * G.m + 1 + rem < 2 ^ w := by
-    dsimp only [s1, s2, s3]; omega
+    dsimp only [s1, s2, s3]; wr_omega
   have hnbS_lt : h + 10 + s1 + s2 + G_simp.n + 1 + start (incNbrList G_simp) G_simp.n < 2 ^ w := by
-    rw [hstartS_simp]; dsimp only [s1, s2]; omega
+    rw [hstartS_simp]; dsimp only [s1, s2]; wr_omega
   have hrem3 : 7 * G.n + 6 * G.m + 3 + rem =
       s3 + (G.n + (G.n + (2 * G.m + (G.n + ((G.n + 1) + (G.n + (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem)))))))) := by
-    dsimp only [s3]; omega
+    dsimp only [s3]; wr_omega
   rw [hrem3]
   sep_apply Assn.free_add' (h + 10 + s1 + s2) s3 (G.n + (G.n + (2 * G.m + (G.n + ((G.n + 1) + (G.n + (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem))))))))
   apply se_pull_free_to_tank_cb (a := h + 10 + s1 + s2) (n := s3)
   rw [show s3 = G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) by dsimp only [s3]; rw [hSn]]
   have hinc2_lt : h + 10 + s1 + s2 + G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) < 2 ^ w := by
-    dsimp only [s1, s2]; omega
+    dsimp only [s1, s2]; wr_omega
   sep_step from (G_simp, 0) -- hp3 := pInc(hp1, hp2)
   subst hhp3
   sep_apply tank_zero_eq_one_cb
   rw [show G_simp.n + 1 + (G_simp.m + G_simp.m) + (G_simp.m + G_simp.m) = s3 by dsimp only [s3]; rw [hSn]]
   -- Split remaining arrays from `hp3`:
-  set hp3_0 := h + 10 + s1 + s2 + s3
+  wr_set hp3_0 := h + 10 + s1 + s2 + s3
   sep_apply Assn.free_add' hp3_0 G.n (G.n + (2 * G.m + (G.n + ((G.n + 1) + (G.n + (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem)))))))
   sep_apply Assn.free_add' (hp3_0 + G.n) G.n (2 * G.m + (G.n + ((G.n + 1) + (G.n + (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem))))))
   sep_apply Assn.free_add' (hp3_0 + G.n + G.n) (2 * G.m) (G.n + ((G.n + 1) + (G.n + (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem)))))
@@ -2722,14 +2722,14 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   sep_apply Assn.free_add' (hp3_0 + G.n + G.n + 2 * G.m + G.n + (G.n + 1)) G.n (G.n + (4 * G.m - 4 * G_simp.m + 1 + rem))
   sep_apply Assn.free_add' (hp3_0 + G.n + G.n + 2 * G.m + G.n + (G.n + 1) + G.n) G.n (4 * G.m - 4 * G_simp.m + 1 + rem)
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- pointers
-  have hinXP_eq : inXP = hp3_0 := by dsimp only [hp3_0, s1, s2, s3]; omega
+  have hinXP_eq : inXP = hp3_0 := by dsimp only [hp3_0, s1, s2, s3]; wr_omega
   rw [hinXP_eq] at hxIdxP ⊢
   subst hinXP_eq hxIdxP hxEdgesP hvisP hcompOffP hcompVP hlocIdP
   clear hinXP
   -- Call `folioApexBuildInX`:
   sep_step from (G.n, X)
-  set inX_G := mkInXArr G.n X X.length
-  set xIdx := mkXIdxArr G.n X X.length
+  wr_set inX_G := mkInXArr G.n X X.length
+  wr_set xIdx := mkXIdxArr G.n X X.length
   have hinL : inX_G.length = G.n := mkInXArr_length ..
   have hxiL : xIdx.length = G.n := mkXIdxArr_length ..
   have hinLS : inX_G.length = G_simp.n := hSn.symm ▸ hinL
@@ -2742,7 +2742,7 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   have hSenc_len : G_simp.encode.length = 2 + 2 * G_simp.m := graph_encode_length G_simp
   sep_step from (G_simp, inX_G, xIdx, G.m)
   subst hmX
-  set xEdges := extractXEdgesList G_simp inX_G xIdx
+  wr_set xEdges := extractXEdgesList G_simp inX_G xIdx
   obtain ⟨hxe_ok, hxe_nd, hxe_adj, hxe_m, hxe_aa⟩ :=
     xEdges_properties hX_nd hX_lt hSn hSsimple hSadj hinIff hxiAt
   -- Unpack `incAssn` of `G_simp` into `Assn.adj` + edge-id list:
@@ -2775,7 +2775,7 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
     hxEdges_adj := hxe_adj
     hxEdges_le_m := hxe_m
     hxEdges_le_aa := hxe_aa
-    hComps_r := by omega
+    hComps_r := by wr_omega
     hComps_nonempty := h_5
     hComps_nd := h_7
     hComps_mem := fun i hi v hv => ⟨hSn ▸ (h_8 i hi v hv).1, (h_8 i hi v hv).2⟩
@@ -2796,8 +2796,8 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step; sep_step; sep_step
   -- Split trailing free space into `rem` + leftover (absorbed into `gc`):
-  set endP := hp3_0 + G.n + G.n + 2 * G.m + G.n + (G.n + 1) + G.n + G.n
-  rw [show 4 * G.m - 4 * G_simp.m + 1 + rem = rem + (4 * G.m - 4 * G_simp.m + 1) by omega]
+  wr_set endP := hp3_0 + G.n + G.n + 2 * G.m + G.n + (G.n + 1) + G.n + G.n
+  rw [show 4 * G.m - 4 * G_simp.m + 1 + rem = rem + (4 * G.m - 4 * G_simp.m + 1) by wr_omega]
   sep_apply Assn.free_add' endP rem (4 * G.m - 4 * G_simp.m + 1)
   sep_apply free_le_block_cb (hp3_0 + G.n + G.n + 2 * G.m + G.n + (G.n + 1) + G.n) G.n
   have hxe_le_m : xEdges.length ≤ G.m := hxe_m.trans hSm_le
@@ -2806,7 +2806,7 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
   sep_apply simpleShadow_parts_le_block_cb (h := h + 10 + s1) hSm_le horigE_len
   have hgap1 : Assn.block (h + 10) s1 * Assn.block (h + 10 + s1) s2 =
       Assn.block (h + 10) (h + 10 + s1 + s2 - (h + 10)) := by
-    rw [← Assn.block_add]; congr 1; omega
+    rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hgap1
   have heid_len : (targets G_simp.n (incEidList G_simp)).length = G_simp.m + G_simp.m := by
     rw [length_targets, start_incEidList_eq, start_incNbrList_eq hSsimple.1]
@@ -2815,10 +2815,10 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
       Assn.block (h + 10 + s1 + s2 + G.n + 1 + start (incNbrList G_simp) G.n)
         (hp3_0 - (h + 10 + s1 + s2 + G.n + 1 + start (incNbrList G_simp) G.n)) := by
     have ha : h + 10 + s1 + s2 + G_simp.n + 1 + (G_simp.m + G_simp.m) =
-        h + 10 + s1 + s2 + G.n + 1 + start (incNbrList G_simp) G.n := by omega
+        h + 10 + s1 + s2 + G.n + 1 + start (incNbrList G_simp) G.n := by wr_omega
     rw [← ha]
     have hb : hp3_0 - (h + 10 + s1 + s2 + G_simp.n + 1 + (G_simp.m + G_simp.m)) = G_simp.m + G_simp.m := by
-      dsimp only [hp3_0, s3]; omega
+      dsimp only [hp3_0, s3]; wr_omega
     rw [hb]; exact Assn.list_le_block heid_len
   sep_apply hgap2
   have hgap3 : Assn.block (hp3_0 + G.n + G.n + 2 * xEdges.length) (2 * G.m - 2 * xEdges.length) *
@@ -2826,9 +2826,9 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
       Assn.block (hp3_0 + G.n + G.n + 2 * xEdges.length)
         (hp3_0 + G.n + G.n + 2 * G.m + G.n - (hp3_0 + G.n + G.n + 2 * xEdges.length)) := by
     rw [show hp3_0 + G.n + G.n + 2 * G.m =
-        hp3_0 + G.n + G.n + 2 * xEdges.length + (2 * G.m - 2 * xEdges.length) by omega,
+        hp3_0 + G.n + G.n + 2 * xEdges.length + (2 * G.m - 2 * xEdges.length) by wr_omega,
       ← Assn.block_add]
-    congr 1; omega
+    congr 1; wr_omega
   sep_apply hgap3
   rw [hSn]
   sep_step -- return locIdP + n
@@ -2844,7 +2844,7 @@ theorem folioApexPrepGlobal_meets {w : ℕ} {prog : Program} {f pInc pShadow pBu
     try dsimp only [s1, s2, s3, folioApexPrepGlobalSpace, folioApexPrepGlobalCost,
       incBuildCost, simpleShadowCost] at *
     try rw [hstartS]
-    omega
+    wr_omega
 
 /-! ### Procedure 7: `folioApexCompDegSum` -/
 
@@ -2883,8 +2883,8 @@ theorem folioApexCompDegSum_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexCompDegSum) :
     Meets w prog f (folioApexCompDegSumSpec w) := by
   sep_enter ⟨G_simp, compV, ciStart, ciLen⟩ with h10 hG hci hlt hoF hcvF hmF
-  set C := (compV.drop ciStart).take ciLen
-  have hC_len : C.length = ciLen := by simp [C]; omega
+  wr_set C := (compV.drop ciStart).take ciLen
+  have hC_len : C.length = ciLen := by simp [C]; wr_omega
   have hlo_len := length_offsets G_simp.n (incNbrList G_simp)
   sep_step -- acc := 0
   sep_for (fun j (tmp : ℕ × ℕ × ℕ) =>
@@ -2893,24 +2893,24 @@ theorem folioApexCompDegSum_meets {w : ℕ} {prog : Program} {f : ℕ}
      50 * (ciLen - j) + 15,
      [Assn.list oSG (offsets G_simp.n (incNbrList G_simp)), Assn.list compVP compV]⟩)
     with ⟨vt, lot, hit⟩
-  · have hv_lt : compV[ciStart + j]'(by omega) < G_simp.n := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact hlt j hhi
-    set v := compV[ciStart + j]'(by omega)
-    have hO0 : (offsets G_simp.n (incNbrList G_simp))[v]'(by omega) = start (incNbrList G_simp) v := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets G_simp.n (incNbrList G_simp))[v + 1]'(by omega) =
+  · have hv_lt : compV[ciStart + j]'(by wr_omega) < G_simp.n := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hlt j hhi
+    wr_set v := compV[ciStart + j]'(by wr_omega)
+    have hO0 : (offsets G_simp.n (incNbrList G_simp))[v]'(by wr_omega) = start (incNbrList G_simp) v := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets G_simp.n (incNbrList G_simp))[v + 1]'(by wr_omega) =
         start (incNbrList G_simp) v + (incNbrList G_simp v).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hC_j : C[j]'(by omega) = v := by simp [C, v]
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hC_j : C[j]'(by wr_omega) = v := by simp [C, v]
     have hstep : compDegSum G_simp (C.take (j + 1)) =
         compDegSum G_simp (C.take j) + (incNbrList G_simp v).length := by
       unfold compDegSum
-      rw [List.take_succ_eq_append_getElem (by omega), List.map_append, List.map_singleton,
+      rw [List.take_succ_eq_append_getElem (by wr_omega), List.map_append, List.map_singleton,
         List.sum_append, List.sum_singleton, hC_j]
     have hdeg_le : compDegSum G_simp (C.take (j + 1)) ≤ compDegSum G_simp C := by
       have hsp := congrArg (compDegSum G_simp) (List.take_append_drop (j + 1) C)
       unfold compDegSum at hsp ⊢
-      rw [List.map_append, List.sum_append] at hsp; omega
+      rw [List.map_append, List.sum_append] at hsp; wr_omega
     sep_step -- v := mem[compVP + ciStart + j]
     subst hv_1
     sep_step -- lo := mem[oSG + v]
@@ -2993,22 +2993,22 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexCompAddVertEdges) :
     Meets w prog f (folioApexCompAddVertEdgesSpec w) := by
   sep_enter arg with h10 hG hv hinL hxiL hlocL hcap hoF hnbF hinF hxiF hlocF hheF
-  set nbrs := incNbrList arg.G_simp arg.v
-  set lo0 := start (incNbrList arg.G_simp) arg.v
+  wr_set nbrs := incNbrList arg.G_simp arg.v
+  wr_set lo0 := start (incNbrList arg.G_simp) arg.v
   let stepFn := compVertEdgeStep arg.inX_G arg.xIdx arg.locId arg.v arg.lv
   sep_apply (adj_eq oSG nbSG arg.G_simp.n (incNbrList arg.G_simp)).symm
   have hlo_len := length_offsets arg.G_simp.n (incNbrList arg.G_simp)
   have hnb_len := length_targets arg.G_simp.n (incNbrList arg.G_simp)
-  have hO0 : (offsets arg.G_simp.n (incNbrList arg.G_simp))[arg.v]'(by omega) = lo0 := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-  have hO1 : (offsets arg.G_simp.n (incNbrList arg.G_simp))[arg.v + 1]'(by omega) = lo0 + nbrs.length := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+  have hO0 : (offsets arg.G_simp.n (incNbrList arg.G_simp))[arg.v]'(by wr_omega) = lo0 := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+  have hO1 : (offsets arg.G_simp.n (incNbrList arg.G_simp))[arg.v + 1]'(by wr_omega) = lo0 + nbrs.length := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
   sep_step; sep_step -- lo, hi
   rw [hO0] at hlo; rw [hO1] at hhi; subst hlo hhi
   have hfm_mono : ∀ k ≤ nbrs.length, ((nbrs.take k).filterMap stepFn).length ≤ (nbrs.filterMap stepFn).length := by
     intro k hk
     have hsp := congrArg (fun l => (l.filterMap stepFn).length) (List.take_append_drop k nbrs)
-    rw [List.filterMap_append, List.length_append] at hsp; omega
+    rw [List.filterMap_append, List.length_append] at hsp; wr_omega
   sep_for (fun idx (tmp : ℕ × ℕ × ℕ × ℕ) =>
     let cur := arg.pre ++ (nbrs.take (idx - lo0)).filterMap stepFn
     ⟨[oSG, nbSG, inXG, xIdxP, locIdP, hEdgesP, arg.v, arg.lv, cur.length, lo0, lo0 + nbrs.length,
@@ -3020,40 +3020,40 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
       Assn.list inXG arg.inX_G, Assn.list xIdxP arg.xIdx, Assn.list locIdP arg.locId,
       Assn.list hEdgesP (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0)]⟩)
     with ⟨wt, fwt, iwt, lwt⟩
-  · obtain ⟨r, rfl⟩ : ∃ r, idx = lo0 + r := ⟨idx - lo0, by omega⟩
-    have hr : r < nbrs.length := by omega
-    rw [Nat.add_sub_cancel_left, show lo0 + r + 1 - lo0 = r + 1 by omega]
-    set w0 := nbrs.getD r 0
+  · obtain ⟨r, rfl⟩ : ∃ r, idx = lo0 + r := ⟨idx - lo0, by wr_omega⟩
+    have hr : r < nbrs.length := by wr_omega
+    rw [Nat.add_sub_cancel_left, show lo0 + r + 1 - lo0 = r + 1 by wr_omega]
+    wr_set w0 := nbrs.getD r 0
     have hsu := start_succ (incNbrList arg.G_simp) arg.v
-    have hsn := start_mono (incNbrList arg.G_simp) (show arg.v + 1 ≤ arg.G_simp.n by omega)
-    have hNB : (targets arg.G_simp.n (incNbrList arg.G_simp))[lo0 + r]'(by dsimp only [lo0, nbrs] at *; omega) = w0 := by
+    have hsn := start_mono (incNbrList arg.G_simp) (show arg.v + 1 ≤ arg.G_simp.n by wr_omega)
+    have hNB : (targets arg.G_simp.n (incNbrList arg.G_simp))[lo0 + r]'(by dsimp only [lo0, nbrs] at *; wr_omega) = w0 := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hv hr]
     have hw_lt : w0 < arg.G_simp.n :=
       incNbrList_lt hG (by dsimp only [w0, nbrs]; rw [List.getD_eq_getElem _ 0 hr]; exact List.getElem_mem hr)
-    set cur := arg.pre ++ (nbrs.take r).filterMap stepFn
+    wr_set cur := arg.pre ++ (nbrs.take r).filterMap stepFn
     have hstep_eq : arg.pre ++ (nbrs.take (r + 1)).filterMap stepFn =
         cur ++ ([w0].filterMap stepFn) := by
       simp only [cur, List.take_succ_eq_append_getElem hr, List.filterMap_append, List.append_assoc,
         w0, List.getD_eq_getElem _ 0 hr]
     have hcur_le : cur.length ≤ arg.capE := by
-      have h1 := hfm_mono r (by omega)
+      have h1 := hfm_mono r (by wr_omega)
       have hcap' : arg.pre.length + (nbrs.filterMap stepFn).length ≤ arg.capE := hcap
-      simp only [cur, List.length_append]; omega
+      simp only [cur, List.length_append]; wr_omega
     have hhe_len : (edgeCells cur ++ List.replicate (2 * arg.capE - 2 * cur.length) 0).length = 2 * arg.capE := by
-      rw [List.length_append, length_edgeCells, List.length_replicate]; omega
+      rw [List.length_append, length_edgeCells, List.length_replicate]; wr_omega
     have hlo_r_lt : lo0 + r < (targets arg.G_simp.n (incNbrList arg.G_simp)).length := by
-      dsimp only [lo0, nbrs] at *; omega
+      dsimp only [lo0, nbrs] at *; wr_omega
     sep_step -- w := mem[nbSG + idx]
     rw [hNB] at hw_1; subst hw_1
     sep_step -- fw := mem[inXG + w]
-    have hfw_g : arg.inX_G[w0]'(by omega) = arg.inX_G.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
+    have hfw_g : arg.inX_G[w0]'(by wr_omega) = arg.inX_G.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
     rw [hfw_g] at hfw; subst hfw
     sep_step -- seq_assoc
     sep_step -- if fw == 1
     · have hsf_eq : [w0].filterMap stepFn = [(arg.lv, arg.xIdx.getD w0 0)] := by
         rw [List.filterMap_cons]; unfold stepFn compVertEdgeStep; rw [ite_eq_left hcond]; rfl
       have hcur_lt : cur.length < arg.capE := by
-        have h1 := hfm_mono (r + 1) (by omega)
+        have h1 := hfm_mono (r + 1) (by wr_omega)
         have hcap' : arg.pre.length + (nbrs.filterMap stepFn).length ≤ arg.capE := hcap
         have h2 : ((nbrs.take (r + 1)).filterMap stepFn).length =
             ((nbrs.take r).filterMap stepFn).length + 1 := by
@@ -3061,9 +3061,9 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
             ← List.getD_eq_getElem _ 0 hr]
           change _ = _ + 1; rw [show [nbrs.getD r 0].filterMap stepFn = [(arg.lv, arg.xIdx.getD w0 0)] from hsf_eq]
           simp
-        simp only [cur, List.length_append]; omega
+        simp only [cur, List.length_append]; wr_omega
       sep_step -- iw := mem[xIdxP + w]
-      have hiw_g : arg.xIdx[w0]'(by omega) = arg.xIdx.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
+      have hiw_g : arg.xIdx[w0]'(by wr_omega) = arg.xIdx.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
       rw [hiw_g] at hiw; subst hiw
       sep_step -- seq_assoc
       sep_step -- store lv
@@ -3083,7 +3083,7 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
           rw [List.filterMap_cons]; unfold stepFn compVertEdgeStep
           rw [ite_eq_right hcond, ite_eq_left hcond_1]; rfl
         have hcur_lt : cur.length < arg.capE := by
-          have h1 := hfm_mono (r + 1) (by omega)
+          have h1 := hfm_mono (r + 1) (by wr_omega)
           have hcap' : arg.pre.length + (nbrs.filterMap stepFn).length ≤ arg.capE := hcap
           have h2 : ((nbrs.take (r + 1)).filterMap stepFn).length =
               ((nbrs.take r).filterMap stepFn).length + 1 := by
@@ -3091,10 +3091,10 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
               ← List.getD_eq_getElem _ 0 hr]
             change _ = _ + 1; rw [show [nbrs.getD r 0].filterMap stepFn = [(arg.lv, arg.locId.getD w0 0)] from hsf_eq]
             simp
-          simp only [cur, List.length_append]; omega
+          simp only [cur, List.length_append]; wr_omega
         sep_step -- seq_assoc
         sep_step -- lw := mem[locIdP + w]
-        have hlw_g : arg.locId[w0]'(by omega) = arg.locId.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
+        have hlw_g : arg.locId[w0]'(by wr_omega) = arg.locId.getD w0 0 := (List.getD_eq_getElem _ 0 _).symm
         rw [hlw_g] at hlw; subst hlw
         sep_step -- seq_assoc
         sep_step -- store lv
@@ -3111,7 +3111,7 @@ theorem folioApexCompAddVertEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
         sep_step -- skip
       · have hsf_eq : [w0].filterMap stepFn = [] := by
           rw [List.filterMap_cons]; unfold stepFn compVertEdgeStep
-          rw [ite_eq_right hcond, ite_eq_right (by omega : ¬ arg.v < w0)]; rfl
+          rw [ite_eq_right hcond, ite_eq_right (by wr_omega : ¬ arg.v < w0)]; rfl
         have hnext : arg.pre ++ (nbrs.take (r + 1)).filterMap stepFn = cur := by
           rw [hstep_eq, hsf_eq, List.append_nil]
         rw [← hnext]; sep_step; sep_step
@@ -3259,15 +3259,15 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
     (hAddV : Meets w prog pAddV (folioApexCompAddVertEdgesSpec w)) :
     Meets w prog f (folioApexBuildCompGraphSpec w) := by
   sep_enter arg with h10 hmF hxF hoF hnbF hinF hxiF hxeF hcvF hlocF hhF
-  set G := arg.G
-  set X := arg.X
-  set gd := arg.gd
-  set C := gd.comps.getD arg.i []
-  set ciStart := start (fun k => gd.comps.getD k []) arg.i
-  set degSum := compDegSum gd.G_simp C
-  set mCap := gd.xEdges.length + degSum
-  set nI := X.length + C.length
-  set sp := folioApexBuildCompSpace X.length C.length gd.xEdges.length degSum
+  wr_set G := arg.G
+  wr_set X := arg.X
+  wr_set gd := arg.gd
+  wr_set C := gd.comps.getD arg.i []
+  wr_set ciStart := start (fun k => gd.comps.getD k []) arg.i
+  wr_set degSum := compDegSum gd.G_simp C
+  wr_set mCap := gd.xEdges.length + degSum
+  wr_set nI := X.length + C.length
+  wr_set sp := folioApexBuildCompSpace X.length C.length gd.xEdges.length degSum
   have hi_gd : arg.i < gd.comps.length := arg.hi
   have hSval : gd.G_simp.IsValid := gd.hSimp_simple.1
   have hSn : gd.G_simp.n = G.n := gd.hSimp_n
@@ -3276,17 +3276,17 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
     length_padList gd.sum_comp_len_le
   have hci_le : ciStart + C.length ≤ G.n := by
     have h1 := start_succ (fun k => gd.comps.getD k []) arg.i
-    have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by omega)
+    have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by wr_omega)
     have h3 := gd.sum_comp_len_le
-    rw [compVertsList_length] at h3; dsimp only [G, ciStart, C] at *; omega
+    rw [compVertsList_length] at h3; dsimp only [G, ciStart, C] at *; wr_omega
   have hslice_eq : ((padList G.n (compVertsList gd.comps)).drop ciStart).take C.length = C := by
-    refine List.ext_getElem (by simp [hcv_pad_len]; omega) fun j hj _ => ?_
-    simp only [List.length_take, List.length_drop, hcv_pad_len, Nat.min_eq_left (by omega : C.length ≤ G.n - ciStart)] at hj
+    refine List.ext_getElem (by simp [hcv_pad_len]; wr_omega) fun j hj _ => ?_
+    simp only [List.length_take, List.length_drop, hcv_pad_len, Nat.min_eq_left (by wr_omega : C.length ≤ G.n - ciStart)] at hj
     have hlt_fl : ciStart + j < (compVertsList gd.comps).length := by
       rw [compVertsList_length]
       have h1 := start_succ (fun k => gd.comps.getD k []) arg.i
-      have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by omega)
-      dsimp only [ciStart, C] at *; omega
+      have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by wr_omega)
+      dsimp only [ciStart, C] at *; wr_omega
     rw [List.getElem_take, List.getElem_drop]
     unfold padList
     rw [List.getElem_append_left hlt_fl, ← List.getD_eq_getElem _ 0, compVertsList_getD arg.hi hj,
@@ -3296,9 +3296,9 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
     have hlt_fl : ciStart + j < (compVertsList gd.comps).length := by
       rw [compVertsList_length]
       have h1 := start_succ (fun k => gd.comps.getD k []) arg.i
-      have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by omega)
-      dsimp only [ciStart, C] at *; omega
-    rw [List.getD_eq_getElem _ 0 (by omega)]
+      have h2 := start_mono (fun k => gd.comps.getD k []) (show arg.i + 1 ≤ gd.comps.length by wr_omega)
+      dsimp only [ciStart, C] at *; wr_omega
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]
     unfold padList
     rw [List.getElem_append_left hlt_fl, ← List.getD_eq_getElem _ 0 hlt_fl,
       compVertsList_getD arg.hi hj]
@@ -3316,14 +3316,14 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
   sep_apply (adj_eq oSG nbSG G.n (incNbrList gd.G_simp)).symm
   rw [← hSn]
   have hdeg_w : compDegSum gd.G_simp (((padList G.n (compVertsList gd.comps)).drop ciStart).take C.length) < 2 ^ w := by
-    rw [hslice_eq]; dsimp only [degSum] at hdeg_le_2m; omega
+    rw [hslice_eq]; dsimp only [degSum] at hdeg_le_2m; wr_omega
   sep_step from (gd.G_simp, padList G.n (compVertsList gd.comps), ciStart, C.length) -- degSum
   rw [hslice_eq] at hdegSum_1; subst hdegSum_1
   rw [hSn]
   sep_apply adj_eq oSG nbSG G.n (incNbrList gd.G_simp)
   -- Split free buffer `[h, h + sp)` into 6 header + `origVP` + `inXiP` + `xLocP` + 2 + `hEdgesP`:
   have hsp_split : sp + arg.rem = 6 + (nI + (nI + (X.length + (2 + (2 * mCap + arg.rem))))) := by
-    unfold sp folioApexBuildCompSpace; dsimp only [nI, mCap]; omega
+    unfold sp folioApexBuildCompSpace; dsimp only [nI, mCap]; wr_omega
   rw [hsp_split]
   sep_apply Assn.free_add' h 6 (nI + (nI + (X.length + (2 + (2 * mCap + arg.rem)))))
   sep_apply Assn.free_add' (h + 6) nI (nI + (X.length + (2 + (2 * mCap + arg.rem))))
@@ -3331,14 +3331,14 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
   sep_apply Assn.free_add' (h + 6 + nI + nI) X.length (2 + (2 * mCap + arg.rem))
   sep_apply Assn.free_add' (h + 6 + nI + nI + X.length) 2 (2 * mCap + arg.rem)
   sep_apply Assn.free_add' (h + 6 + nI + nI + X.length + 2) (2 * mCap) arg.rem
-  set origVP := h + 6
-  set inXiP := origVP + nI
-  set xLocP := inXiP + nI
-  set hAddr := xLocP + X.length
-  set hEdgesP := hAddr + 2
+  wr_set origVP := h + 6
+  wr_set inXiP := origVP + nI
+  wr_set xLocP := inXiP + nI
+  wr_set hAddr := xLocP + X.length
+  wr_set hEdgesP := hAddr + 2
   have hEdgesP_lt :
       h + 6 + (arg.X.length + C.length) + (arg.X.length + C.length) + arg.X.length + 2 < 2 ^ w := by
-    dsimp only [sp, folioApexBuildCompSpace, X] at hhF; omega
+    dsimp only [sp, folioApexBuildCompSpace, X] at hhF; wr_omega
   sep_step; try subst hmCap_1
   sep_step; try subst hnI_1
   sep_step
@@ -3368,29 +3368,29 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
       Assn.free (hEdgesP + 2 * mCap) arg.rem]⟩)
     with xvt
   · have hidx_lt_X : idx < X.length := hhi
-    have hidx_lt_nI : idx < nI := by dsimp only [nI, X] at *; omega
+    have hidx_lt_nI : idx < nI := by dsimp only [nI, X] at *; wr_omega
     have ho1_l : (orig1 idx).length = nI := by
-      simp only [orig1, List.length_append, List.length_take_of_le (by omega : idx ≤ X.length), List.length_replicate]; dsimp [nI]; omega
-    have hi1_l : (inX1 idx).length = nI := by simp [inX1]; dsimp [nI]; omega
-    have hx1_l : (xLoc1 idx).length = X.length := by simp [xLoc1]; omega
+      simp only [orig1, List.length_append, List.length_take_of_le (by wr_omega : idx ≤ X.length), List.length_replicate]; dsimp [nI]; wr_omega
+    have hi1_l : (inX1 idx).length = nI := by simp [inX1]; dsimp [nI]; wr_omega
+    have hx1_l : (xLoc1 idx).length = X.length := by simp [xLoc1]; wr_omega
     sep_step -- xv
     sep_step -- origVP
-    have hs1 := list_set_pad_one' (X.take idx) (nI - idx) (X[idx]'hhi) (by dsimp [nI]; omega)
-    rw [List.length_take_of_le (by omega : idx ≤ X.length)] at hs1
+    have hs1 := list_set_pad_one' (X.take idx) (nI - idx) (X[idx]'hhi) (by dsimp [nI]; wr_omega)
+    rw [List.length_take_of_le (by wr_omega : idx ≤ X.length)] at hs1
     have ho1_s : (orig1 idx).set idx (X[idx]'hhi) = orig1 (idx + 1) := by
-      unfold orig1; rw [hs1, ← List.take_succ_eq_append_getElem hhi, show nI - idx - 1 = nI - (idx + 1) by omega]
+      unfold orig1; rw [hs1, ← List.take_succ_eq_append_getElem hhi, show nI - idx - 1 = nI - (idx + 1) by wr_omega]
     rw [ho1_s]
     sep_step -- inXiP
-    have hs2 := list_set_pad_one' (List.replicate idx 1) (nI - idx) 1 (by dsimp [nI]; omega)
+    have hs2 := list_set_pad_one' (List.replicate idx 1) (nI - idx) 1 (by dsimp [nI]; wr_omega)
     rw [List.length_replicate] at hs2
     have hi1_s : (inX1 idx).set idx 1 = inX1 (idx + 1) := by
-      unfold inX1; rw [hs2, ← List.replicate_succ', show nI - idx - 1 = nI - (idx + 1) by omega]
+      unfold inX1; rw [hs2, ← List.replicate_succ', show nI - idx - 1 = nI - (idx + 1) by wr_omega]
     rw [hi1_s]
     sep_step -- xLocP
-    have hs3 := list_set_pad_one' (List.range idx) (X.length - idx) idx (by omega)
+    have hs3 := list_set_pad_one' (List.range idx) (X.length - idx) idx (by wr_omega)
     rw [List.length_range] at hs3
     have hx1_s : (xLoc1 idx).set idx idx = xLoc1 (idx + 1) := by
-      unfold xLoc1; rw [hs3, ← List.range_succ, show X.length - idx - 1 = X.length - (idx + 1) by omega]
+      unfold xLoc1; rw [hs3, ← List.range_succ, show X.length - idx - 1 = X.length - (idx + 1) by wr_omega]
     rw [hx1_s]
   · -- After Loop 1:
     have ho1_fin : orig1 X.length = X ++ List.replicate C.length 0 := by
@@ -3419,10 +3419,10 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
         Assn.free (hEdgesP + 2 * mCap) arg.rem]⟩)
       with ⟨vt, lvt⟩
     · have ho2_l : (orig2 j).length = nI := by
-        simp only [orig2, List.length_append, List.length_take_of_le (by omega : j ≤ C.length), List.length_replicate]; dsimp [nI]; omega
+        simp only [orig2, List.length_append, List.length_take_of_le (by wr_omega : j ≤ C.length), List.length_replicate]; dsimp [nI]; wr_omega
       have hloc_l : (setLocIds X.length C loc0 j).length = G.n := by rw [setLocIds_length, hloc0_len]
       have hinX_l : (List.replicate X.length 1 ++ List.replicate C.length 0).length = nI := by simp [nI]
-      have hcv_get : (padList G.n (compVertsList gd.comps))[ciStart + j]'(by omega) = C.getD j 0 := by
+      have hcv_get : (padList G.n (compVertsList gd.comps))[ciStart + j]'(by wr_omega) = C.getD j 0 := by
         rw [← List.getD_eq_getElem _ 0, hci_get j hhi]
       have hv_lt : C.getD j 0 < G.n :=
         (gd.hComps_mem arg.i arg.hi _ (by rw [List.getD_eq_getElem _ 0 hhi]; exact List.getElem_mem hhi)).1
@@ -3431,12 +3431,12 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
       sep_step -- lv := a + j
       subst hlv
       sep_step -- mem[origVP + lv] := v
-      have hs := list_set_pad_one' (X ++ C.take j) (C.length - j) (C.getD j 0) (by omega)
-      rw [List.length_append, List.length_take_of_le (by omega : j ≤ C.length)] at hs
+      have hs := list_set_pad_one' (X ++ C.take j) (C.length - j) (C.getD j 0) (by wr_omega)
+      rw [List.length_append, List.length_take_of_le (by wr_omega : j ≤ C.length)] at hs
       have ho2_s : (orig2 j).set (X.length + j) (C.getD j 0) = orig2 (j + 1) := by
         unfold orig2
         rw [hs, List.getD_eq_getElem _ 0 hhi, List.append_assoc X (C.take j),
-          ← List.take_succ_eq_append_getElem hhi, show C.length - j - 1 = C.length - (j + 1) by omega]
+          ← List.take_succ_eq_append_getElem hhi, show C.length - j - 1 = C.length - (j + 1) by wr_omega]
       rw [ho2_s]
       sep_step -- mem[inXiP + lv] := 0
       have hinX_stay : (List.replicate X.length 1 ++ List.replicate C.length 0).set (X.length + j) 0 =
@@ -3453,7 +3453,7 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
     · -- After Loop 2:
       have ho2_fin : orig2 C.length = X ++ C := by simp [orig2, List.take_length]
       rw [ho2_fin]
-      set loc := setLocIds X.length C loc0 C.length
+      wr_set loc := setLocIds X.length C loc0 C.length
       have hloc_len : loc.length = G.n := by rw [setLocIds_length, hloc0_len]
       -- Loop 3 (`for k in 0 .. mX`): copy `xEdges` into `hEdgesP`
       let xePref (k : ℕ) := edgeCells (gd.xEdges.take k) ++ List.replicate (2 * mCap - 2 * k) 0
@@ -3476,20 +3476,20 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
         with ⟨eut, evt⟩
       · have hxeL : (edgeCells gd.xEdges).length = gd.xEdges.length + gd.xEdges.length := length_edgeCells _
         have hheL : (xePref k).length = 2 * mCap := by
-          simp only [xePref, List.length_append, length_edgeCells, List.length_take_of_le (by omega : k ≤ gd.xEdges.length),
-            List.length_replicate]; dsimp [mCap]; omega
-        set ek := gd.xEdges[k]'hhi
-        have hgu : (edgeCells gd.xEdges)[k + k]'(by omega) = ek.1 := by
+          simp only [xePref, List.length_append, length_edgeCells, List.length_take_of_le (by wr_omega : k ≤ gd.xEdges.length),
+            List.length_replicate]; dsimp [mCap]; wr_omega
+        wr_set ek := gd.xEdges[k]'hhi
+        have hgu : (edgeCells gd.xEdges)[k + k]'(by wr_omega) = ek.1 := by
           rw [← List.getD_eq_getElem _ 0, edgeCells_getD_even hhi, List.getD_eq_getElem _ (0, 0) hhi]
-        have hgv : (edgeCells gd.xEdges)[k + k + 1]'(by omega) = ek.2 := by
+        have hgv : (edgeCells gd.xEdges)[k + k + 1]'(by wr_omega) = ek.2 := by
           rw [← List.getD_eq_getElem _ 0, edgeCells_getD_odd hhi, List.getD_eq_getElem _ (0, 0) hhi]
         sep_step -- eu
         rw [hgu] at heu; subst heu
         sep_step -- ev
         rw [hgv] at hev; subst hev
         sep_step; sep_step -- store (eu, ev)
-        have htk_len : (gd.xEdges.take k).length = k := List.length_take_of_le (by omega)
-        have hset2 := padList_set_two' (cap := mCap) (es := gd.xEdges.take k) (by rw [htk_len]; dsimp [mCap]; omega) ek.1 ek.2
+        have htk_len : (gd.xEdges.take k).length = k := List.length_take_of_le (by wr_omega)
+        have hset2 := padList_set_two' (cap := mCap) (es := gd.xEdges.take k) (by rw [htk_len]; dsimp [mCap]; wr_omega) ek.1 ek.2
         rw [htk_len] at hset2
         unfold xePref
         rw [hset2, ← List.take_succ_eq_append_getElem hhi]
@@ -3510,9 +3510,9 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
           | zero => simp
           | succ k ih =>
             rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.length_append,
-              List.take_succ_eq_append_getElem (by omega), List.map_append, List.map_singleton,
-              List.sum_append, List.sum_singleton, List.getD_eq_getElem _ 0 (by omega)]
-            exact Nat.add_le_add (ih (by omega)) (compVertEdges_length_le ..)
+              List.take_succ_eq_append_getElem (by wr_omega), List.map_append, List.map_singleton,
+              List.sum_append, List.sum_singleton, List.getD_eq_getElem _ 0 (by wr_omega)]
+            exact Nat.add_le_add (ih (by wr_omega)) (compVertEdges_length_le ..)
         have hdeg_split : ∀ j ≤ C.length,
             compDegSum gd.G_simp (C.take j) + compDegSum gd.G_simp (C.drop j) = degSum := by
           intro j _
@@ -3539,7 +3539,7 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
             Assn.list hEdgesP (edgeCells (prefE j) ++ List.replicate (2 * mCap - 2 * (prefE j).length) 0),
             Assn.free (hEdgesP + 2 * mCap) arg.rem]⟩)
           with v_t
-        · have hcv_get : (padList G.n (compVertsList gd.comps))[ciStart + j]'(by omega) = C.getD j 0 := by
+        · have hcv_get : (padList G.n (compVertsList gd.comps))[ciStart + j]'(by wr_omega) = C.getD j 0 := by
             rw [← List.getD_eq_getElem _ 0, hci_get j hhi]
           have hv_lt : C.getD j 0 < gd.G_simp.n := by rw [← hci_get j hhi]; exact hci_lt_n j hhi
           have hpref_next : prefE (j + 1) =
@@ -3550,9 +3550,9 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
             unfold compDegSum
             rw [List.drop_eq_getElem_cons hhi, List.map_cons, List.sum_cons, List.getD_eq_getElem _ 0 hhi]
           have hcap_j : (prefE j).length + (compVertEdges gd.G_simp gd.inX_G gd.xIdx loc (C.getD j 0) (X.length + j)).length ≤ mCap := by
-            have h1 := hprefE_len (j + 1) (by omega)
-            have h2 := hdeg_split (j + 1) (by omega)
-            rw [hpref_next, List.length_append] at h1; dsimp [mCap]; omega
+            have h1 := hprefE_len (j + 1) (by wr_omega)
+            have h2 := hdeg_split (j + 1) (by wr_omega)
+            rw [hpref_next, List.length_append] at h1; dsimp [mCap]; wr_omega
           sep_step -- v := mem[compVP + ciStart + j]
           rw [hcv_get] at hv; subst hv
           have hinXL : gd.inX_G.length = gd.G_simp.n := by rw [hSn]; exact gd.hinX_len
@@ -3563,7 +3563,7 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
           rw [← hSn]
           sep_step from ⟨gd.G_simp, gd.inX_G, gd.xIdx, loc, C.getD j 0, X.length + j, prefE j, mCap⟩
         · -- After Loop 4: write headers and return `hEdgesP + mCap + mCap`!
-          set H := folioApexCompGraph gd.G_simp X.length gd.inX_G gd.xIdx loc gd.xEdges C
+          wr_set H := folioApexCompGraph gd.G_simp X.length gd.inX_G gd.xIdx loc gd.xEdges C
           have hE_fin : prefE C.length = H.edges := rfl
           rw [hE_fin]
           have hEm : H.edges.length = H.m := rfl
@@ -3583,8 +3583,8 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
               Assn.block (hAddr + H.encode.length) (2 + 2 * mCap - H.encode.length) := by
             rw [Assn.list_append, length_edgeCells]
             have ha : hEdgesP + (H.edges.length + H.edges.length) = hAddr + H.encode.length := by
-              change hEdgesP + (H.m + H.m) = _; dsimp [hEdgesP]; omega
-            have hb : 2 * mCap - 2 * H.m = 2 + 2 * mCap - H.encode.length := by omega
+              change hEdgesP + (H.m + H.m) = _; dsimp [hEdgesP]; wr_omega
+            have hb : 2 * mCap - 2 * H.m = 2 + 2 * mCap - H.encode.length := by wr_omega
             rw [ha, hb]
             exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (List.length_replicate ..))
           have hnI_eq : nI = H.n := rfl
@@ -3598,10 +3598,10 @@ theorem folioApexBuildCompGraph_meets {w : ℕ} {prog : Program} {f pDeg pAddV :
             dsimp only [H, hEdgesP, hAddr, xLocP, inXiP, origVP, nI, mCap, sp,
               folioApexBuildCompSpace, X, C, loc, degSum, G, gd, folioApexCompGraph] at *
             try assumption
-            try omega
-            try (rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by omega)))
-        · simp only [List.drop_zero]; dsimp only [degSum]; omega
-  · unfold folioApexBuildCompCost; dsimp only [X]; omega
+            try wr_omega
+            try (rw [mul_comm]; exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by wr_omega)))
+        · simp only [List.drop_zero]; dsimp only [degSum]; wr_omega
+  · unfold folioApexBuildCompCost; dsimp only [X]; wr_omega
 
 /-! ## Section 4: Deterministic linkable module `folioApexCompBuildMod` -/
 

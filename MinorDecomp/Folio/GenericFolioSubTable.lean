@@ -44,33 +44,33 @@ def rowTable (k δ : ℕ) : List ℕ :=
 
 theorem subsetsFrom_eq_nil_of_lt {n lo r : ℕ} (hr : 0 < r) (h : n < lo + r) : subsetsFrom n lo r = [] := by
   induction r generalizing lo with
-  | zero => omega
+  | zero => wr_omega
   | succ r ih =>
     rw [subsetsFrom]
     by_cases hlt : lo < n
     · simp only [hlt, ↓reduceIte]
       have h1 : subsetsFrom n (lo + 1) r = [] := by
         cases r with
-        | zero => omega
-        | succ r' => exact ih (by omega) (by omega)
+        | zero => wr_omega
+        | succ r' => exact ih (by wr_omega) (by wr_omega)
       have h2 : subsetsFrom n (lo + 1) (r + 1) = [] := by
         have hgo : ∀ d lo', n - lo' ≤ d → n < lo' + (r + 1) → subsetsFrom n lo' (r + 1) = [] := by
           intro d; induction d with
           | zero =>
             intro lo' hd _
-            rw [subsetsFrom]; simp [show ¬ lo' < n by omega]
+            rw [subsetsFrom]; simp [show ¬ lo' < n by wr_omega]
           | succ d ihd =>
             intro lo' hd hlt'
             rw [subsetsFrom]
             by_cases hlt2 : lo' < n
             · have hsub : subsetsFrom n (lo' + 1) r = [] := by
                 cases r with
-                | zero => omega
-                | succ r' => exact ih (by omega) (by omega)
+                | zero => wr_omega
+                | succ r' => exact ih (by wr_omega) (by wr_omega)
               simp only [hlt2, ↓reduceIte, hsub, List.map_nil, List.nil_append]
-              exact ihd (lo' + 1) (by omega) (by omega)
+              exact ihd (lo' + 1) (by wr_omega) (by wr_omega)
             · simp [hlt2]
-        exact hgo (n - (lo + 1)) (lo + 1) le_rfl (by omega)
+        exact hgo (n - (lo + 1)) (lo + 1) le_rfl (by wr_omega)
       simp [h1, h2]
     · simp [hlt]
 
@@ -80,9 +80,9 @@ theorem subsetsFrom_head {n lo r : ℕ} (h : lo + r ≤ n) :
   | zero => simp [subsetsFrom]
   | succ r ih =>
     rw [subsetsFrom]
-    have hlt : lo < n := by omega
+    have hlt : lo < n := by wr_omega
     simp only [hlt, ↓reduceIte]
-    have hhead := ih (lo := lo + 1) (by omega)
+    have hhead := ih (lo := lo + 1) (by wr_omega)
     cases hsub : subsetsFrom n (lo + 1) r with
     | nil => rw [hsub] at hhead; simp at hhead
     | cons a t =>
@@ -93,7 +93,7 @@ theorem subsetsFrom_head {n lo r : ℕ} (h : lo + r ≤ n) :
       rw [List.range_succ_eq_map, List.map_cons, List.map_map]
       simp only [Nat.add_zero]
       congr 1
-      apply List.map_congr_left; intro x _; simp [Function.comp]; omega
+      apply List.map_congr_left; intro x _; simp [Function.comp]; wr_omega
 
 /-- Pure specification of Knuth Algorithm L's successor step on an `r`-combination of `{0, …, n - 1}`. -/
 def nextCombFrom (n r : ℕ) (cur : List ℕ) : ℕ → Option (List ℕ)
@@ -121,12 +121,12 @@ private lemma nextCombFrom_cons (n r lo : ℕ) (t : List ℕ) :
   | succ k ih =>
     simp only [nextCombFrom]
     have hget : (lo :: t).getD (k + 1) 0 = t.getD k 0 := rfl
-    have hcond : (t.getD k 0 + (r + 1) < n + (k + 1)) ↔ (t.getD k 0 + r < n + k) := by omega
+    have hcond : (t.getD k 0 + (r + 1) < n + (k + 1)) ↔ (t.getD k 0 + r < n + k) := by wr_omega
     rw [hget]
     by_cases hc : t.getD k 0 + r < n + k
     · have hc' : t.getD k 0 + (r + 1) < n + (k + 1) := hcond.mpr hc
       simp only [hc, hc', ↓reduceIte, List.take_succ_cons, List.cons_append,
-        show r + 1 - (k + 1) = r - k by omega]
+        show r + 1 - (k + 1) = r - k by wr_omega]
     · have hc' : ¬ (t.getD k 0 + (r + 1) < n + (k + 1)) := fun h => hc (hcond.mp h)
       simp only [hc, hc', ↓reduceIte]
       exact ih
@@ -139,10 +139,10 @@ theorem nextComb_subsetsFrom {n : ℕ} :
   induction d with
   | zero =>
     intro lo r hd hle idx hidx
-    have hr0 : r = 0 := by omega
+    have hr0 : r = 0 := by wr_omega
     subst hr0
     simp only [subsetsFrom, List.length_singleton] at hidx
-    have h0 : idx = 0 := by omega
+    have h0 : idx = 0 := by wr_omega
     subst h0
     simp [subsetsFrom, nextComb, nextCombFrom]
   | succ d ih =>
@@ -150,20 +150,20 @@ theorem nextComb_subsetsFrom {n : ℕ} :
     cases r with
     | zero =>
       simp only [subsetsFrom, List.length_singleton] at hidx
-      have h0 : idx = 0 := by omega
+      have h0 : idx = 0 := by wr_omega
       subst h0
       simp [subsetsFrom, nextComb, nextCombFrom]
     | succ r =>
-      have hlt : lo < n := by omega
+      have hlt : lo < n := by wr_omega
       have hdef : subsetsFrom n lo (r + 1) =
           (subsetsFrom n (lo + 1) r).map (lo :: ·) ++ subsetsFrom n (lo + 1) (r + 1) := by
         rw [subsetsFrom]; simp [hlt]
-      set L1 := (subsetsFrom n (lo + 1) r).map (lo :: ·)
-      set L2 := subsetsFrom n (lo + 1) (r + 1)
+      wr_set L1 := (subsetsFrom n (lo + 1) r).map (lo :: ·)
+      wr_set L2 := subsetsFrom n (lo + 1) (r + 1)
       have hlen_eq : (subsetsFrom n lo (r + 1)).length = L1.length + L2.length := by
         rw [hdef, List.length_append]
       have hget_eq : (subsetsFrom n lo (r + 1))[idx]'hidx =
-          (L1 ++ L2)[idx]'(by rw [List.length_append]; omega) := by
+          (L1 ++ L2)[idx]'(by rw [List.length_append]; wr_omega) := by
         simp only [hdef]
       rw [hget_eq, hdef]
       by_cases h1 : idx < L1.length
@@ -172,7 +172,7 @@ theorem nextComb_subsetsFrom {n : ℕ} :
         have helem : L1[idx]'h1 = lo :: (subsetsFrom n (lo + 1) r)[idx]'hidx_s := by
           simp [L1]
         rw [helem, nextComb, nextCombFrom_cons]
-        have hih := ih (lo + 1) r (by omega) (by omega) idx hidx_s
+        have hih := ih (lo + 1) r (by wr_omega) (by wr_omega) idx hidx_s
         rw [show nextCombFrom n r ((subsetsFrom n (lo + 1) r)[idx]'hidx_s) r =
           nextComb n r ((subsetsFrom n (lo + 1) r)[idx]'hidx_s) from rfl, hih]
         by_cases hnext : idx + 1 < L1.length
@@ -180,28 +180,28 @@ theorem nextComb_subsetsFrom {n : ℕ} :
           rw [List.getElem?_eq_getElem hnext_s, List.getElem?_append_left hnext,
             List.getElem?_eq_getElem hnext]
           simp [L1]
-        · have hnext_ge : (subsetsFrom n (lo + 1) r).length ≤ idx + 1 := by simp [L1] at hnext; omega
-          rw [List.getElem?_eq_none hnext_ge, List.getElem?_append_right (by omega)]
-          have hsub0 : idx + 1 - L1.length = 0 := by omega
+        · have hnext_ge : (subsetsFrom n (lo + 1) r).length ≤ idx + 1 := by simp [L1] at hnext; wr_omega
+          rw [List.getElem?_eq_none hnext_ge, List.getElem?_append_right (by wr_omega)]
+          have hsub0 : idx + 1 - L1.length = 0 := by wr_omega
           rw [hsub0]
           dsimp only
           by_cases hroom : lo + (r + 1) < n
           · simp only [hroom, ↓reduceIte]
-            have hh2 := subsetsFrom_head (n := n) (lo := lo + 1) (r := r + 1) (by omega)
+            have hh2 := subsetsFrom_head (n := n) (lo := lo + 1) (r := r + 1) (by wr_omega)
             rw [head?_eq_getElem?_zero] at hh2
             exact hh2.symm
           · simp only [hroom, ↓reduceIte]
-            have hnil : L2 = [] := subsetsFrom_eq_nil_of_lt (by omega) (by omega)
+            have hnil : L2 = [] := subsetsFrom_eq_nil_of_lt (by wr_omega) (by wr_omega)
             simp [hnil]
-      · have h2 : idx - L1.length < L2.length := by omega
+      · have h2 : idx - L1.length < L2.length := by wr_omega
         have hroom : lo + 1 + (r + 1) ≤ n := by
           by_contra hc
-          have hnil : L2 = [] := subsetsFrom_eq_nil_of_lt (by omega) (by omega)
+          have hnil : L2 = [] := subsetsFrom_eq_nil_of_lt (by wr_omega) (by wr_omega)
           simp [hnil] at h2
-        rw [List.getElem_append_right (by omega), List.getElem?_append_right (by omega)]
-        have hidx1 : idx + 1 - L1.length = (idx - L1.length) + 1 := by omega
+        rw [List.getElem_append_right (by wr_omega), List.getElem?_append_right (by wr_omega)]
+        have hidx1 : idx + 1 - L1.length = (idx - L1.length) + 1 := by wr_omega
         rw [hidx1]
-        exact ih (lo + 1) (r + 1) (by omega) hroom (idx - L1.length) h2
+        exact ih (lo + 1) (r + 1) (by wr_omega) hroom (idx - L1.length) h2
 
 /-- Pure lexicographic successor on base-`base` length-`len` lists (`allLists base len`). -/
 def odomNextFrom (base len : ℕ) (arr : List ℕ) : ℕ → Option (List ℕ)
@@ -233,7 +233,7 @@ theorem allLists_head {base len : ℕ} (hb : 1 ≤ base) :
   | zero => simp [allLists]
   | succ len ih =>
     rw [allLists]
-    obtain ⟨b', rfl⟩ : ∃ b', base = b' + 1 := ⟨base - 1, by omega⟩
+    obtain ⟨b', rfl⟩ : ∃ b', base = b' + 1 := ⟨base - 1, by wr_omega⟩
     rw [List.range_succ_eq_map, List.flatMap_cons]
     cases hsub : allLists (b' + 1) len with
     | nil => rw [hsub] at ih; simp at ih
@@ -261,7 +261,7 @@ private lemma odomNextFrom_cons (base len a : ℕ) (t : List ℕ) :
     rw [hget]
     by_cases hc : t.getD k 0 + 1 < base
     · simp only [hc, ↓reduceIte, List.take_succ_cons, List.cons_append,
-        show len + 1 - (k + 1 + 1) = len - (k + 1) by omega]
+        show len + 1 - (k + 1 + 1) = len - (k + 1) by wr_omega]
     · simp only [hc, ↓reduceIte]
       exact ih
 
@@ -271,16 +271,16 @@ private lemma nat_div_eq_of_bounds {a b q : ℕ} (hb : 0 < b) (h1 : q * b ≤ a)
   have hmod := Nat.mod_lt a hb
   have hle : q ≤ a / b := by
     by_contra hc; push Not at hc
-    have h3 : (a / b + 1) * b ≤ q * b := Nat.mul_le_mul_right b (by omega)
+    have h3 : (a / b + 1) * b ≤ q * b := Nat.mul_le_mul_right b (by wr_omega)
     rw [Nat.add_mul, Nat.one_mul] at h3
     rw [Nat.mul_comm b] at hdm
-    omega
+    wr_omega
   have hge : a / b ≤ q := by
     by_contra hc; push Not at hc
-    have h3 : (q + 1) * b ≤ (a / b) * b := Nat.mul_le_mul_right b (by omega)
+    have h3 : (q + 1) * b ≤ (a / b) * b := Nat.mul_le_mul_right b (by wr_omega)
     rw [Nat.mul_comm b] at hdm
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 private lemma allLists_getElem_eq {base len : ℕ} (hb : 1 ≤ base)
     {idx : ℕ} (hidx : idx < (allLists base (len + 1)).length) :
@@ -299,7 +299,7 @@ private lemma allLists_getElem_eq {base len : ℕ} (hb : 1 ≤ base)
           induction m with
           | zero => simp
           | succ m ihm => simp [List.range_succ, Nat.add_mul]
-        omega) =
+        wr_omega) =
         (i / base ^ len) :: (allLists base len)[i % base ^ len]'(by rw [allLists_length]; exact Nat.mod_lt _ hpow_pos) := by
     intro m
     induction m with
@@ -313,13 +313,13 @@ private lemma allLists_getElem_eq {base len : ℕ} (hb : 1 ≤ base)
         | zero => simp
         | succ m' ihm' => simp [List.range_succ, Nat.add_mul]
       by_cases hlt : i < m * base ^ len
-      · rw [List.getElem_append_left (by omega)]
-        exact ihm (by omega) i hlt
-      · rw [List.getElem_append_right (by omega), List.getElem_map]
-        have hdiv : i / base ^ len = m := nat_div_eq_of_bounds hpow_pos (by omega) hi
+      · rw [List.getElem_append_left (by wr_omega)]
+        exact ihm (by wr_omega) i hlt
+      · rw [List.getElem_append_right (by wr_omega), List.getElem_map]
+        have hdiv : i / base ^ len = m := nat_div_eq_of_bounds hpow_pos (by wr_omega) hi
         have hmod : i % base ^ len = i - m * base ^ len := by
           have := Nat.div_add_mod i (base ^ len)
-          rw [hdiv, Nat.mul_comm] at this; omega
+          rw [hdiv, Nat.mul_comm] at this; wr_omega
         rw [hdiv]
         congr 1
         simp only [hleft_len, hmod]
@@ -332,14 +332,14 @@ theorem odomNext_allLists {base len : ℕ} (hb : 1 ≤ base) :
   | zero =>
     intro idx hidx
     simp only [allLists, List.length_singleton] at hidx
-    have h0 : idx = 0 := by omega
+    have h0 : idx = 0 := by wr_omega
     subst h0
     simp [allLists, odomNext, odomNextFrom]
   | succ len ih =>
     intro idx hidx
     have hpow_pos : 0 < base ^ len := Nat.pos_of_ne_zero (by positivity)
-    set q := idx / base ^ len
-    set r := idx % base ^ len
+    wr_set q := idx / base ^ len
+    wr_set r := idx % base ^ len
     have hq : q < base := by
       rw [allLists_length, Nat.pow_succ] at hidx
       exact Nat.div_lt_of_lt_mul hidx
@@ -355,35 +355,35 @@ theorem odomNext_allLists {base len : ℕ} (hb : 1 ≤ base) :
         have hdm : base ^ len * q + r = idx := Nat.div_add_mod idx (base ^ len)
         have hcm : base ^ len * q = q * base ^ len := Nat.mul_comm _ _
         rw [Nat.pow_succ, Nat.mul_comm]
-        have hq1 : (q + 1) * base ^ len ≤ base * base ^ len := Nat.mul_le_mul_right _ (by omega)
+        have hq1 : (q + 1) * base ^ len ≤ base * base ^ len := Nat.mul_le_mul_right _ (by wr_omega)
         rw [Nat.add_mul, Nat.one_mul] at hq1
-        omega
+        wr_omega
       rw [List.getElem?_eq_getElem hidx1, allLists_getElem_eq hb hidx1]
       have hq_eq : (idx + 1) / base ^ len = q := by
         have h1 : base ^ len * q + r = idx := Nat.div_add_mod idx (base ^ len)
         have hcm : base ^ len * q = q * base ^ len := Nat.mul_comm _ _
         rw [hcm] at h1
         rw [allLists_length] at hr1
-        have hlo : q * base ^ len ≤ idx + 1 := by linarith only [h1]
-        have hhi : idx + 1 < (q + 1) * base ^ len := by rw [Nat.add_mul, Nat.one_mul]; linarith only [h1, hr1]
+        have hlo : q * base ^ len ≤ idx + 1 := by wr_linarith only [h1]
+        have hhi : idx + 1 < (q + 1) * base ^ len := by rw [Nat.add_mul, Nat.one_mul]; wr_linarith only [h1, hr1]
         exact nat_div_eq_of_bounds hpow_pos hlo hhi
       have hr_eq : (idx + 1) % base ^ len = r + 1 := by
         have h1 : base ^ len * q + r = idx := Nat.div_add_mod idx (base ^ len)
         have h2 : base ^ len * ((idx + 1) / base ^ len) + (idx + 1) % base ^ len = idx + 1 :=
           Nat.div_add_mod (idx + 1) (base ^ len)
-        rw [hq_eq] at h2; omega
+        rw [hq_eq] at h2; wr_omega
       simp only [hq_eq, hr_eq]
       rfl
-    · rw [List.getElem?_eq_none (by omega)]
+    · rw [List.getElem?_eq_none (by wr_omega)]
       dsimp only
-      have hr_max : r + 1 = base ^ len := by rw [allLists_length] at hr hr1; omega
+      have hr_max : r + 1 = base ^ len := by rw [allLists_length] at hr hr1; wr_omega
       by_cases hq1 : q + 1 < base
       · have hq1' : idx / base ^ len + 1 < base := hq1
         simp only [hq1', ↓reduceIte]
         have hidx_eq : idx + 1 = (q + 1) * base ^ len := by
           have h1 : base ^ len * q + r = idx := Nat.div_add_mod idx (base ^ len)
           have hcm : base ^ len * q = q * base ^ len := Nat.mul_comm _ _
-          rw [Nat.add_mul, Nat.one_mul]; omega
+          rw [Nat.add_mul, Nat.one_mul]; wr_omega
         have hidx1 : idx + 1 < (allLists base (len + 1)).length := by
           rw [allLists_length, Nat.pow_succ, Nat.mul_comm, hidx_eq]
           exact Nat.mul_lt_mul_of_pos_right hq1 hpow_pos
@@ -404,8 +404,8 @@ theorem odomNext_allLists {base len : ℕ} (hb : 1 ≤ base) :
           rw [allLists_length, Nat.pow_succ, Nat.mul_comm]
           have h1 : base ^ len * q + r = idx := Nat.div_add_mod idx (base ^ len)
           have hcm : base ^ len * q = q * base ^ len := Nat.mul_comm _ _
-          have hq_max : q + 1 = base := by omega
-          have h3 : idx + 1 = (q + 1) * base ^ len := by rw [Nat.add_mul, Nat.one_mul]; omega
+          have hq_max : q + 1 = base := by wr_omega
+          have h3 : idx + 1 = (q + 1) * base ^ len := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
           rw [h3, hq_max]
         rw [List.getElem?_eq_none hge]
 
@@ -434,23 +434,23 @@ theorem subsetsFrom_length_le (n lo r : ℕ) : (subsetsFrom n lo r).length ≤ 2
     | zero =>
       intro lo r hd
       cases r with
-      | zero => simp [subsetsFrom]; exact Nat.one_le_pow _ _ (by omega)
+      | zero => simp [subsetsFrom]; exact Nat.one_le_pow _ _ (by wr_omega)
       | succ r =>
-        rw [subsetsFrom]; simp [show ¬ lo < n by omega]
+        rw [subsetsFrom]; simp [show ¬ lo < n by wr_omega]
     | succ d ih =>
       intro lo r hd
       cases r with
-      | zero => simp [subsetsFrom]; exact Nat.one_le_pow _ _ (by omega)
+      | zero => simp [subsetsFrom]; exact Nat.one_le_pow _ _ (by wr_omega)
       | succ r =>
         rw [subsetsFrom]
         by_cases hlt : lo < n
         · simp only [hlt, ↓reduceIte, List.length_append, List.length_map]
-          have h1 := ih (lo + 1) r (by omega)
-          have h2 := ih (lo + 1) (r + 1) (by omega)
+          have h1 := ih (lo + 1) r (by wr_omega)
+          have h2 := ih (lo + 1) (r + 1) (by wr_omega)
           have hpow : 2 ^ (n - lo) = 2 ^ (n - (lo + 1)) + 2 ^ (n - (lo + 1)) := by
-            have : n - lo = (n - (lo + 1)) + 1 := by omega
-            rw [this, Nat.pow_succ]; omega
-          omega
+            have : n - lo = (n - (lo + 1)) + 1 := by wr_omega
+            rw [this, Nat.pow_succ]; wr_omega
+          wr_omega
         · simp [hlt]
   exact hgo (n - lo) lo r le_rfl
 
@@ -462,7 +462,7 @@ theorem allPairs_length_le (n : ℕ) : (allPairs n).length ≤ n * n := by
     intro e he
     have hmem := List.mem_toFinset.mp he
     have hlt := mem_completeGraph_edges_iff.mp hmem
-    simp only [Finset.mem_product, Finset.mem_range]; omega
+    simp only [Finset.mem_product, Finset.mem_range]; wr_omega
   rw [← List.toFinset_card_of_nodup (allPairs_nodup n)]
   calc (allPairs n).toFinset.card ≤ (Finset.range n ×ˢ Finset.range n).card := Finset.card_le_card hsub
     _ = n * n := by simp [Finset.card_product]
@@ -473,7 +473,7 @@ theorem allSublists_length {α : Type*} (l : List α) : (allSublists l).length =
 theorem allCanonicalRowSpecs_length_le (k δ : ℕ) :
     (allCanonicalRowSpecs k δ).length ≤ (k + δ + 1) * (k + δ + 1) ^ k * 2 ^ ((k + δ) * (k + δ)) := by
   unfold allCanonicalRowSpecs
-  set K := k + δ
+  wr_set K := k + δ
   have hinner : ∀ (rN : ℕ) (hrN : rN ≤ K),
       ((allLists (rN + 1) k).flatMap fun assign =>
         if hdet : ((List.range rN).filter fun u =>
@@ -491,7 +491,7 @@ theorem allCanonicalRowSpecs_length_le (k δ : ℕ) :
       intro assign _
       split_ifs
       · simp only [List.length_map, List.length_attach, allSublists_length]
-        exact Nat.pow_le_pow_right (by omega)
+        exact Nat.pow_le_pow_right (by wr_omega)
           (le_trans (allPairs_length_le rN) (Nat.mul_le_mul hrN hrN))
       · simp
     have hsum : ∀ (ls : List (List ℕ)) (f : List ℕ → List (RowSpec k δ)),
@@ -502,10 +502,10 @@ theorem allCanonicalRowSpecs_length_le (k δ : ℕ) :
         simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
         have h1 := hf a (List.mem_cons_self ..)
         have h2 := ih (fun x hx => hf x (List.mem_cons_of_mem _ hx))
-        omega
+        wr_omega
     have hle := hsum _ _ heach
     rw [allLists_length] at hle
-    exact le_trans hle (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by omega) k))
+    exact le_trans hle (Nat.mul_le_mul_right _ (Nat.pow_le_pow_left (by wr_omega) k))
   have houter : ∀ (ls : List {x // x ∈ List.range (K + 1)}) (f : {x // x ∈ List.range (K + 1)} → List (RowSpec k δ)),
       (∀ x ∈ ls, (f x).length ≤ (K + 1) ^ k * 2 ^ (K * K)) →
       (ls.flatMap f).length ≤ ls.length * ((K + 1) ^ k * 2 ^ (K * K)) := by
@@ -515,9 +515,9 @@ theorem allCanonicalRowSpecs_length_le (k δ : ℕ) :
       simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
       have h1 := hf a (List.mem_cons_self ..)
       have h2 := ih (fun x hx => hf x (List.mem_cons_of_mem _ hx))
-      omega
+      wr_omega
   change ((List.range (K + 1)).attach.flatMap _).length ≤ _
-  refine le_trans (houter _ _ fun ⟨rN, hrN⟩ _ => hinner rN (by have := List.mem_range.mp hrN; omega)) ?_
+  refine le_trans (houter _ _ fun ⟨rN, hrN⟩ _ => hinner rN (by have := List.mem_range.mp hrN; wr_omega)) ?_
   simp only [List.length_attach, List.length_range]
   rw [Nat.mul_assoc]
 
@@ -529,9 +529,9 @@ theorem rowSpec_encodeFlat_length_le {k δ : ℕ} (spec : RowSpec k δ) :
       intro m; induction m with
       | nil => simp
       | cons a t ih =>
-        have h1 : (encList a).length = 1 + a.length := by simp [encList]; omega
-        simp only [List.map_cons, List.sum_cons, List.length_cons, h1, ih]; omega
-    rw [haux]; omega
+        have h1 : (encList a).length = 1 + a.length := by simp [encList]; wr_omega
+        simp only [List.map_cons, List.sum_cons, List.length_cons, h1, ih]; wr_omega
+    rw [haux]; wr_omega
   have hflat_le : spec.constituents.flatten.length ≤ k + δ := by
     have hnd : spec.constituents.flatten.Nodup := by
       rw [List.nodup_flatten]
@@ -551,20 +551,20 @@ theorem rowSpec_encodeFlat_length_le {k δ : ℕ} (spec : RowSpec k δ) :
   have he_len : (spec.rEdges.flatMap fun e => [e.1, e.2]).length = 2 * spec.rEdges.length := by
     induction spec.rEdges with
     | nil => simp
-    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; omega
+    | cons a t ih => simp only [List.flatMap_cons, List.length_append, List.length_cons, List.length_nil, ih]; wr_omega
   have hre_le : spec.rEdges.length ≤ (k + δ) * (k + δ) := by
     have hsub : spec.rEdges.toFinset ⊆ Finset.range (k + δ) ×ˢ Finset.range (k + δ) := by
       intro e he
       have hlt := spec.rEdges_lt e (List.mem_toFinset.mp he)
       have hrN := spec.rN_le
-      simp only [Finset.mem_product, Finset.mem_range]; omega
+      simp only [Finset.mem_product, Finset.mem_range]; wr_omega
     rw [← List.toFinset_card_of_nodup spec.rEdges_nd]
     calc spec.rEdges.toFinset.card ≤ (Finset.range (k + δ) ×ˢ Finset.range (k + δ)).card := Finset.card_le_card hsub
       _ = (k + δ) * (k + δ) := by simp [Finset.card_product]
   simp only [RowSpec.encodeFlat, List.length_append, List.length_cons, henc_c, spec.constituents_len, he_len]
   have hrN := spec.rN_le
   have h2sq : 2 * (k + δ) * (k + δ) = 2 * ((k + δ) * (k + δ)) := by ring
-  omega
+  wr_omega
 
 theorem rowTable_length_le (k δ : ℕ) :
     (rowTable k δ).length ≤
@@ -578,7 +578,7 @@ theorem rowTable_length_le (k δ : ℕ) :
     | cons a t ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons, Nat.add_mul, Nat.one_mul]
       have h1 := rowSpec_encodeFlat_length_le a
-      omega
+      wr_omega
   exact le_trans (hsum _) (Nat.mul_le_mul_right _ (allCanonicalRowSpecs_length_le k δ))
 
 /-! ## Section 3: Combination table generator (`gfNextComb`, `gfGenSubTable`) -/
@@ -621,7 +621,7 @@ def gfNextCombCost (r : ℕ) : ℕ :=
 
 lemma list_set_append_right_eq {α : Type*} (l₁ l₂ : List α) {i : ℕ} (hi : l₁.length ≤ i) (a : α) :
     (l₁ ++ l₂).set i a = l₁ ++ l₂.set (i - l₁.length) a := by
-  rw [List.set_append]; simp [show ¬ i < l₁.length by omega]
+  rw [List.set_append]; simp [show ¬ i < l₁.length by wr_omega]
 
 private lemma list_set_take_range {cur : List ℕ} {idx j r base : ℕ}
     (hlen : cur.length = r) (hj_ge : idx + 1 ≤ j) (hj_lt : j < r) :
@@ -629,10 +629,10 @@ private lemma list_set_take_range {cur : List ℕ} {idx j r base : ℕ}
       (cur.take idx ++ (List.range (j + 1 - idx)).map fun t => base + t) ++ cur.drop (j + 1) := by
   have h1len : (cur.take idx ++ (List.range (j - idx)).map fun t => base + t).length = j := by
     simp only [List.length_append, List.length_take, List.length_map, List.length_range, hlen]
-    omega
-  rw [list_set_append_right_eq _ _ (by omega), h1len, Nat.sub_self]
-  have hdrop : cur.drop j = cur[j]'(by omega) :: cur.drop (j + 1) := List.drop_eq_getElem_cons (by omega)
-  rw [hdrop, List.set_cons_zero, show j + 1 - idx = (j - idx) + 1 by omega,
+    wr_omega
+  rw [list_set_append_right_eq _ _ (by wr_omega), h1len, Nat.sub_self]
+  have hdrop : cur.drop j = cur[j]'(by wr_omega) :: cur.drop (j + 1) := List.drop_eq_getElem_cons (by wr_omega)
+  rw [hdrop, List.set_cons_zero, show j + 1 - idx = (j - idx) + 1 by wr_omega,
     List.range_succ, List.map_append, List.map_singleton, List.append_assoc, List.append_assoc]
   simp
 
@@ -651,32 +651,32 @@ theorem gfNextComb_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
     (fun st => st.1)
     from (r, 0, 0, 0)
     with ⟨idx, v_, base_, j_⟩
-  · have hidx_pos : 0 < idx := by omega
-    obtain ⟨k, rfl⟩ : ∃ k, idx = k + 1 := ⟨idx - 1, by omega⟩
-    have hk_lt : k < r := by omega
+  · have hidx_pos : 0 < idx := by wr_omega
+    obtain ⟨k, rfl⟩ : ∃ k, idx = k + 1 := ⟨idx - 1, by wr_omega⟩
+    have hk_lt : k < r := by wr_omega
     sep_step -- idx := idx - 1
-    set v := cur[k]'(by omega)
-    have hv_eq : v = cur.getD k 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    wr_set v := cur[k]'(by wr_omega)
+    have hv_eq : v = cur.getD k 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hv_lt : v < n := hlt _ (List.getElem_mem _)
-    have hvr_w : v + r < 2 ^ w := by omega
-    have hnk_w : n + k < 2 ^ w := by omega
+    have hvr_w : v + r < 2 ^ w := by wr_omega
+    have hnk_w : n + k < 2 ^ w := by wr_omega
     sep_step -- v := mem[cur + k]
     sep_step -- if v + r < n + k
-    · have hcond' : cur.getD k 0 + r < n + k := by omega
+    · have hcond' : cur.getD k 0 + r < n + k := by wr_omega
       have hnc : nextComb n r cur =
           some (cur.take k ++ (List.range (r - k)).map fun t => cur.getD k 0 + 1 + t) := by
         rw [hinv_1, nextCombFrom]; simp only [hcond', ↓reduceIte]
-      have hbase_w : v + 1 < 2 ^ w := by omega
+      have hbase_w : v + 1 < 2 ^ w := by wr_omega
       sep_step -- base := v + 1
       sep_step -- mem[cur + k] := base
       have hset0 : cur.set k (v + 1) =
           (cur.take k ++ (List.range (k + 1 - k)).map fun t => v + 1 + t) ++ cur.drop (k + 1) := by
-        have hdrop : cur = cur.take k ++ cur[k]'(by omega) :: cur.drop (k + 1) := by
-          rw [← List.drop_eq_getElem_cons (by omega), List.take_append_drop]
+        have hdrop : cur = cur.take k ++ cur[k]'(by wr_omega) :: cur.drop (k + 1) := by
+          rw [← List.drop_eq_getElem_cons (by wr_omega), List.take_append_drop]
         conv_lhs => rw [hdrop]
-        rw [list_set_append_right_eq _ _ (by rw [List.length_take, hlen]; omega),
-          List.length_take_of_le (by omega), Nat.sub_self, List.set_cons_zero]
-        simp [show k + 1 - k = 1 by omega]
+        rw [list_set_append_right_eq _ _ (by rw [List.length_take, hlen]; wr_omega),
+          List.length_take_of_le (by wr_omega), Nat.sub_self, List.set_cons_zero]
+        simp [show k + 1 - k = 1 by wr_omega]
       sep_apply (congrArg (Assn.list curA) hset0)
       sep_step -- j := k + 1
       sep_while
@@ -688,23 +688,23 @@ theorem gfNextComb_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
         (fun j => r - j)
         from (k + 1)
         with j
-      · have hj_lt : j < r := by omega
-        have hbase_lt : v + (j - k) + 1 < 2 ^ w := by omega
+      · have hj_lt : j < r := by wr_omega
+        have hbase_lt : v + (j - k) + 1 < 2 ^ w := by wr_omega
         have hlen_cur : ((cur.take k ++ (List.range (j - k)).map fun t => v + 1 + t) ++ cur.drop j).length = r := by
           simp only [List.length_append, List.length_take, List.length_map, List.length_range, List.length_drop, hlen]
-          omega
+          wr_omega
         sep_step -- base := base + 1
         subst base
         sep_step -- mem[cur + j] := base
         have hset_j : ((cur.take k ++ (List.range (j - k)).map fun t => v + 1 + t) ++ cur.drop j).set j (v + (j - k) + 1) =
             (cur.take k ++ (List.range (j + 1 - k)).map fun t => v + 1 + t) ++ cur.drop (j + 1) := by
-          rw [show v + (j - k) + 1 = (v + 1) + (j - k) by omega]
-          exact list_set_take_range hlen (by omega) hj_lt
+          rw [show v + (j - k) + 1 = (v + 1) + (j - k) by wr_omega]
+          exact list_set_take_range hlen (by wr_omega) hj_lt
         sep_apply (congrArg (Assn.list curA) hset_j)
         sep_step -- j := j + 1
-      · have hj_eq : j = r := by omega
+      · have hj_eq : j = r := by wr_omega
         subst j
-        have hdrop_nil : cur.drop r = [] := List.drop_eq_nil_of_le (by omega)
+        have hdrop_nil : cur.drop r = [] := List.drop_eq_nil_of_le (by wr_omega)
         have hcur_fin : (cur.take k ++ (List.range (r - k)).map fun t => v + 1 + t) ++ cur.drop r =
             (nextComb n r cur).getD cur := by
           rw [hdrop_nil, List.append_nil, hnc, Option.getD_some, hv_eq]
@@ -712,11 +712,11 @@ theorem gfNextComb_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
         have hret1 : (1 = 1 ∧ ∃ nxt, nextComb n r cur = some nxt) ∨ (1 = 0 ∧ nextComb n r cur = none) :=
           Or.inl ⟨rfl, _, hnc⟩
         sep_step -- return 1
-    · have hcond' : ¬ (cur.getD k 0 + r < n + k) := by omega
+    · have hcond' : ¬ (cur.getD k 0 + r < n + k) := by wr_omega
       have hnc' : nextComb n r cur = nextCombFrom n r cur k := by
         rw [hinv_1, nextCombFrom]; simp only [hcond', ↓reduceIte]
       sep_step
-  · have hidx0 : idx = 0 := by omega
+  · have hidx0 : idx = 0 := by wr_omega
     subst idx
     have hnone : nextComb n r cur = none := by rw [hinv_1]; rfl
     have hcur_none : cur = (nextComb n r cur).getD cur := by simp [hnone]
@@ -724,7 +724,7 @@ theorem gfNextComb_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
     have hret0 : (0 = 1 ∧ ∃ nxt, nextComb n r cur = some nxt) ∨ (0 = 0 ∧ nextComb n r cur = none) :=
       Or.inr ⟨rfl, hnone⟩
     sep_step -- return 0
-  · unfold gfNextCombCost; push_cast; omega
+  · unfold gfNextCombCost; push_cast; wr_omega
 
 /-- Generates the exact flat table `(subsetsOfSize n r).flatten` at `tbl` using `cur[0..r-1]` as
 scratch, returning `(subsetsOfSize n r).length`. -/
@@ -781,9 +781,9 @@ private lemma subsetsOfSize_take_flatten_len {n r idx : ℕ} (hidx : idx ≤ (su
   induction idx with
   | zero => simp
   | succ idx ih =>
-    have hlt : idx < (subsetsOfSize n r).length := by omega
+    have hlt : idx < (subsetsOfSize n r).length := by wr_omega
     rw [List.take_succ_eq_append_getElem hlt, List.flatten_append, List.flatten_singleton,
-      List.length_append, ih (by omega), (subsetsOfSize_elem_len_lt (List.getElem_mem hlt)).1,
+      List.length_append, ih (by wr_omega), (subsetsOfSize_elem_len_lt (List.getElem_mem hlt)).1,
       Nat.add_mul, Nat.one_mul]
 
 set_option maxHeartbeats 1000000 in
@@ -793,7 +793,7 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
     (hnext : Meets w prog nextCombP ((gfNextCombSpec w).withCost fun x _ => gfNextCombCost x.2.1)) :
     Meets w prog f ((gfGenSubTableSpec w).withCost fun x _ => gfGenSubTableCost x.1 x.2) := by
   sep_enter ⟨n, r⟩ with hrn htblW hcurW hnw hcntW hw1
-  set subs := subsetsOfSize n r
+  wr_set subs := subsetsOfSize n r
   sep_step -- if r == 0
   · subst r
     have hsubs0 : subs = [[]] := by simp [subs, subsetsOfSize, subsetsFrom]
@@ -803,8 +803,8 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
     sep_apply htbl0
     sep_apply (Assn.free_le_block cur 0)
     sep_step -- return 1
-    · unfold gfGenSubTableCost; push_cast; omega
-  · have hr_pos : 1 ≤ r := by omega
+    · unfold gfGenSubTableCost; push_cast; wr_omega
+  · have hr_pos : 1 ≤ r := by wr_omega
     sep_step -- skip past empty else
     have hcur_sp : Assn.free cur r = Assn.list cur (List.replicate r 0) := rfl
     sep_apply hcur_sp
@@ -815,17 +815,17 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
        25 * (r - j) + subs.length * (120 * r + 150) + 60,
        [Assn.free tbl (subs.length * r),
         Assn.list cur (List.range j ++ List.replicate (r - j) 0)]⟩
-    · have hlen_c : (List.range j ++ List.replicate (r - j) 0).length = r := by simp; omega
+    · have hlen_c : (List.range j ++ List.replicate (r - j) 0).length = r := by simp; wr_omega
       have hset : (List.range j ++ List.replicate (r - j) 0).set j j =
           List.range (j + 1) ++ List.replicate (r - (j + 1)) 0 := by
         rw [list_set_append_right_eq _ _ (by simp), List.length_range, Nat.sub_self,
-          show r - j = (r - (j + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+          show r - j = (r - (j + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
           List.range_succ, List.append_assoc]; simp
       sep_step
     have hinit_cur : List.range r ++ List.replicate (r - r) 0 = List.range r := by simp
     sep_apply (congrArg (Assn.list cur) hinit_cur)
     have hhead : subs.head? = some (List.range r) := by
-      have h := subsetsFrom_head (n := n) (lo := 0) (r := r) (by omega)
+      have h := subsetsFrom_head (n := n) (lo := 0) (r := r) (by wr_omega)
       simpa [subs, subsetsOfSize] using h
     have hsubs_pos : 0 < subs.length := by
       cases hs : subs with
@@ -854,15 +854,15 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
       with ⟨cnt, done, curL, x_, has_⟩
     · have hcnt_le : cnt ≤ subs.length := by assumption
       have hcur_0 : done = 0 → ∃ hc : cnt < subs.length, curL = subs[cnt]'hc := by assumption
-      obtain ⟨hcnt_lt, hcur_eq⟩ := hcur_0 (by omega)
+      obtain ⟨hcnt_lt, hcur_eq⟩ := hcur_0 (by wr_omega)
       have hcur_info := subsetsOfSize_elem_len_lt (hcur_eq ▸ List.getElem_mem hcnt_lt)
       have htbl_len : ((subs.take cnt).flatten ++ List.replicate (subs.length * r - cnt * r) 0).length = subs.length * r := by
         rw [List.length_append, List.length_replicate, subsetsOfSize_take_flatten_len hcnt_le]
         have : cnt * r ≤ subs.length * r := Nat.mul_le_mul_right r hcnt_le
-        omega
+        wr_omega
       have hcopy_fit : cnt * r + r ≤ ((subs.take cnt).flatten ++ List.replicate (subs.length * r - cnt * r) 0).length := by
         rw [htbl_len, show cnt * r + r = (cnt + 1) * r by ring]
-        exact Nat.mul_le_mul_right r (by omega)
+        exact Nat.mul_le_mul_right r (by wr_omega)
       sep_step from (curL, (subs.take cnt).flatten ++ List.replicate (subs.length * r - cnt * r) 0, 0, cnt * r, r)
       have htbl_upd :
           ((subs.take cnt).flatten ++ List.replicate (subs.length * r - cnt * r) 0).take (cnt * r) ++
@@ -878,25 +878,25 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
           rw [List.drop_zero, List.take_of_length_le (by rw [hcur_info.1])]
         have hdrp : ((subs.take cnt).flatten ++ List.replicate (subs.length * r - cnt * r) 0).drop (cnt * r + r) =
             List.replicate (subs.length * r - (cnt + 1) * r) 0 := by
-          rw [List.drop_append, hpref, List.drop_eq_nil_of_le (by omega), List.nil_append,
+          rw [List.drop_append, hpref, List.drop_eq_nil_of_le (by wr_omega), List.nil_append,
             Nat.add_sub_cancel_left, List.drop_replicate,
             show subs.length * r - cnt * r - r = subs.length * r - (cnt + 1) * r by
-              rw [Nat.add_mul, Nat.one_mul]; omega]
+              rw [Nat.add_mul, Nat.one_mul]; wr_omega]
         rw [htk, hcur_tk, hdrp, List.take_succ_eq_append_getElem hcnt_lt, List.flatten_append,
           List.flatten_singleton, hcur_eq]
       sep_apply (congrArg (Assn.list tbl) htbl_upd)
       have hpos1_w : cnt * r + r < 2 ^ w := by
-        have : (cnt + 1) * r ≤ subs.length * r := Nat.mul_le_mul_right r (by omega)
-        rw [Nat.add_mul, Nat.one_mul] at this; omega
+        have : (cnt + 1) * r ≤ subs.length * r := Nat.mul_le_mul_right r (by wr_omega)
+        rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
       sep_step -- pos := pos + r
       sep_step -- cnt := cnt + 1
       sep_step from (n, r, curL) -- has := nextCombP(n, r, cur)
       have hnc_step : nextComb n r curL = subs[cnt + 1]? := by
-        rw [hcur_eq]; exact nextComb_subsetsFrom (n - 0) 0 r le_rfl (by omega) cnt hcnt_lt
+        rw [hcur_eq]; exact nextComb_subsetsFrom (n - 0) 0 r le_rfl (by wr_omega) cnt hcnt_lt
       sep_step -- if has == 0
       · have hnone : nextComb n r curL = none := by
           rcases (by assumption : (has = 1 ∧ _) ∨ (has = 0 ∧ _)) with ⟨h1, _⟩ | ⟨_, h2⟩
-          · omega
+          · wr_omega
           · exact h2
         have hge : subs.length ≤ cnt + 1 := by
           rw [hnc_step] at hnone
@@ -904,15 +904,15 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
         have hcur_same : (nextComb n r curL).getD curL = curL := by rw [hnone]; rfl
         sep_apply (congrArg (Assn.list cur) hcur_same)
         sep_step -- done := 1
-        · unfold gfNextCombCost; push_cast; linarith
-        · simp [show done = 0 by omega]
+        · unfold gfNextCombCost; push_cast; wr_linarith
+        · simp [show done = 0 by wr_omega]
       · obtain ⟨nxt, hsome⟩ : ∃ nxt, nextComb n r curL = some nxt := by
           rcases (by assumption : (has = 1 ∧ _) ∨ (has = 0 ∧ _)) with ⟨_, h1⟩ | ⟨h0, _⟩
           · exact h1
-          · omega
+          · wr_omega
         have hlt1 : cnt + 1 < subs.length := by
           by_contra hc
-          have hnone : subs[cnt + 1]? = none := List.getElem?_eq_none (by omega)
+          have hnone : subs[cnt + 1]? = none := List.getElem?_eq_none (by wr_omega)
           rw [hnc_step, hnone] at hsome; cases hsome
         have hnxt_eq : nxt = subs[cnt + 1]'hlt1 := by
           rw [hnc_step, List.getElem?_eq_getElem hlt1] at hsome
@@ -921,17 +921,17 @@ theorem gfGenSubTable_meets {w : ℕ} {prog : Program} {f copySliceP nextCombP :
           rw [hsome, Option.getD_some, hnxt_eq]
         sep_apply (congrArg (Assn.list cur) hcur_nxt)
         sep_step -- skip
-        · unfold gfNextCombCost; push_cast; linarith
-        · simp only [show done = 0 by omega, ↓reduceIte]; omega
+        · unfold gfNextCombCost; push_cast; wr_linarith
+        · simp only [show done = 0 by wr_omega, ↓reduceIte]; wr_omega
     · have hcur_1 : done ≠ 0 → cnt = subs.length ∧ curL.length = r := by assumption
-      obtain ⟨hcnt_eq, hcur_len⟩ := hcur_1 (by omega)
+      obtain ⟨hcnt_eq, hcur_len⟩ := hcur_1 (by wr_omega)
       subst cnt
       have htbl_fin : (subs.take subs.length).flatten ++ List.replicate (subs.length * r - subs.length * r) 0 = subs.flatten := by
         simp [List.take_of_length_le le_rfl]
       sep_apply (congrArg (Assn.list tbl) htbl_fin)
       sep_apply (Assn.list_le_block (a := cur) hcur_len)
       sep_step -- return cnt
-    · unfold gfGenSubTableCost; dsimp only [subs]; simp only [Nat.sub_zero]; push_cast; linarith
+    · unfold gfGenSubTableCost; dsimp only [subs]; simp only [Nat.sub_zero]; push_cast; wr_linarith
 
 /-! ## Section 4: Canonical row table generator (`gfOdomNext` .. `gfGenRowTable`) -/
 
@@ -976,10 +976,10 @@ private lemma list_set_odom_zero {arr : List ℕ} {idx j len val : ℕ}
       (arr.take idx ++ val :: List.replicate (j + 1 - (idx + 1)) 0) ++ arr.drop (j + 1) := by
   have h1len : (arr.take idx ++ val :: List.replicate (j - (idx + 1)) 0).length = j := by
     simp only [List.length_append, List.length_take, List.length_cons, List.length_replicate, hlen]
-    omega
-  rw [list_set_append_right_eq _ _ (by omega), h1len, Nat.sub_self]
-  have hdrop : arr.drop j = arr[j]'(by omega) :: arr.drop (j + 1) := List.drop_eq_getElem_cons (by omega)
-  rw [hdrop, List.set_cons_zero, show j + 1 - (idx + 1) = (j - (idx + 1)) + 1 by omega,
+    wr_omega
+  rw [list_set_append_right_eq _ _ (by wr_omega), h1len, Nat.sub_self]
+  have hdrop : arr.drop j = arr[j]'(by wr_omega) :: arr.drop (j + 1) := List.drop_eq_getElem_cons (by wr_omega)
+  rw [hdrop, List.set_cons_zero, show j + 1 - (idx + 1) = (j - (idx + 1)) + 1 by wr_omega,
     List.replicate_succ']
   simp [List.append_assoc]
 
@@ -987,7 +987,7 @@ set_option maxHeartbeats 800000 in
 theorem gfOdomNext_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f]? = some gfOdomNext) :
     Meets w prog f ((gfOdomNextSpec w).withCost fun x _ => gfOdomNextCost x.1) := by
   sep_enter ⟨len, base, arr⟩ with hlen hbase hlt harrW hbaseW hlenW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step -- idx := len
   sep_while
     (fun (st : ℕ × ℕ × ℕ) =>
@@ -999,27 +999,27 @@ theorem gfOdomNext_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
     (fun st => st.1)
     from (len, 0, 0)
     with ⟨idx, v_, j_⟩
-  · have hidx_pos : 0 < idx := by omega
-    obtain ⟨k, rfl⟩ : ∃ k, idx = k + 1 := ⟨idx - 1, by omega⟩
-    have hk_lt : k < len := by omega
+  · have hidx_pos : 0 < idx := by wr_omega
+    obtain ⟨k, rfl⟩ : ∃ k, idx = k + 1 := ⟨idx - 1, by wr_omega⟩
+    have hk_lt : k < len := by wr_omega
     sep_step -- idx := idx - 1
-    have hget_lt : arr[k]'(by omega) < base := hlt _ (List.getElem_mem _)
+    have hget_lt : arr[k]'(by wr_omega) < base := hlt _ (List.getElem_mem _)
     sep_step -- v := mem[arr + k] + 1
     have hv_eq : v = arr.getD k 0 + 1 := by
-      rw [hv, List.getD_eq_getElem _ _ (by omega)]
+      rw [hv, List.getD_eq_getElem _ _ (by wr_omega)]
     sep_step -- if v < base
-    · have hcond' : arr.getD k 0 + 1 < base := by omega
+    · have hcond' : arr.getD k 0 + 1 < base := by wr_omega
       have hod : odomNext base len arr =
           some (arr.take k ++ (arr.getD k 0 + 1) :: List.replicate (len - (k + 1)) 0) := by
         rw [hinv_1, odomNextFrom]; simp only [hcond', ↓reduceIte]
       sep_step -- mem[arr + k] := v
       have hset0 : arr.set k v =
           (arr.take k ++ v :: List.replicate (k + 1 - (k + 1)) 0) ++ arr.drop (k + 1) := by
-        have hdrop : arr = arr.take k ++ arr[k]'(by omega) :: arr.drop (k + 1) := by
-          rw [← List.drop_eq_getElem_cons (by omega), List.take_append_drop]
+        have hdrop : arr = arr.take k ++ arr[k]'(by wr_omega) :: arr.drop (k + 1) := by
+          rw [← List.drop_eq_getElem_cons (by wr_omega), List.take_append_drop]
         conv_lhs => rw [hdrop]
-        rw [list_set_append_right_eq _ _ (by rw [List.length_take, hlen]; omega),
-          List.length_take_of_le (by omega), Nat.sub_self, List.set_cons_zero]
+        rw [list_set_append_right_eq _ _ (by rw [List.length_take, hlen]; wr_omega),
+          List.length_take_of_le (by wr_omega), Nat.sub_self, List.set_cons_zero]
         simp
       sep_apply (congrArg (Assn.list arrA) hset0)
       sep_step -- j := k + 1
@@ -1032,16 +1032,16 @@ theorem gfOdomNext_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
         (fun j => len - j)
         from (k + 1)
         with j
-      · have hj_lt : j < len := by omega
+      · have hj_lt : j < len := by wr_omega
         have hlen_c : ((arr.take k ++ v :: List.replicate (j - (k + 1)) 0) ++ arr.drop j).length = len := by
           simp only [List.length_append, List.length_take, List.length_cons, List.length_replicate, List.length_drop, hlen]
-          omega
+          wr_omega
         sep_step -- mem[arr + j] := 0
-        sep_apply (congrArg (Assn.list arrA) (list_set_odom_zero hlen (by omega) hj_lt))
+        sep_apply (congrArg (Assn.list arrA) (list_set_odom_zero hlen (by wr_omega) hj_lt))
         sep_step -- j := j + 1
-      · have hj_eq : j = len := by omega
+      · have hj_eq : j = len := by wr_omega
         subst j
-        have hdrop_nil : arr.drop len = [] := List.drop_eq_nil_of_le (by omega)
+        have hdrop_nil : arr.drop len = [] := List.drop_eq_nil_of_le (by wr_omega)
         have harr_fin : (arr.take k ++ v :: List.replicate (len - (k + 1)) 0) ++ arr.drop len =
             (odomNext base len arr).getD arr := by
           rw [hdrop_nil, List.append_nil, hod, Option.getD_some, hv_eq]
@@ -1049,11 +1049,11 @@ theorem gfOdomNext_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
         have hret1 : (1 = 1 ∧ ∃ nxt, odomNext base len arr = some nxt) ∨ (1 = 0 ∧ odomNext base len arr = none) :=
           Or.inl ⟨rfl, _, hod⟩
         sep_step -- return 1
-    · have hcond' : ¬ (arr.getD k 0 + 1 < base) := by omega
+    · have hcond' : ¬ (arr.getD k 0 + 1 < base) := by wr_omega
       have hod' : odomNext base len arr = odomNextFrom base len arr k := by
         rw [hinv_1, odomNextFrom]; simp only [hcond', ↓reduceIte]
       sep_step
-  · have hidx0 : idx = 0 := by omega
+  · have hidx0 : idx = 0 := by wr_omega
     subst idx
     have hnone : odomNext base len arr = none := by rw [hinv_1]; rfl
     have harr_none : arr = (odomNext base len arr).getD arr := by simp [hnone]
@@ -1061,7 +1061,7 @@ theorem gfOdomNext_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[f
     have hret0 : (0 = 1 ∧ ∃ nxt, odomNext base len arr = some nxt) ∨ (0 = 0 ∧ odomNext base len arr = none) :=
       Or.inr ⟨rfl, hnone⟩
     sep_step -- return 0
-  · unfold gfOdomNextCost; push_cast; omega
+  · unfold gfOdomNextCost; push_cast; wr_omega
 
 /-- Fills `pairsU[0..E-1]` and `pairsV[0..E-1]` with `(allPairs rN).map Prod.fst` and
 `(allPairs rN).map Prod.snd`, returning `E = (allPairs rN).length`. -/
@@ -1089,20 +1089,20 @@ private lemma pairsFromU_eq {rN u v : ℕ} (_hu : u < rN) (hv1 : u + 1 ≤ v) (h
     ((List.range v).filterMap fun b => if u < b then some (u, b) else none) =
       (List.range (v - (u + 1))).map fun t => (u, u + 1 + t) := by
   induction v with
-  | zero => omega
+  | zero => wr_omega
   | succ v ih =>
     by_cases hbase : v = u
     · subst v
       have hnil : ((List.range (u + 1)).filterMap fun b => if u < b then some (u, b) else none) = [] := by
         rw [List.filterMap_eq_nil_iff]; intro b hb
-        have := List.mem_range.mp hb; simp [show ¬ u < b by omega]
+        have := List.mem_range.mp hb; simp [show ¬ u < b by wr_omega]
       simp [hnil]
     · rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil]
-      have huv : u < v := by omega
+      have huv : u < v := by wr_omega
       simp only [huv, ↓reduceIte]
-      rw [ih (by omega) (by omega), show v + 1 - (u + 1) = (v - (u + 1)) + 1 by omega,
+      rw [ih (by wr_omega) (by wr_omega), show v + 1 - (u + 1) = (v - (u + 1)) + 1 by wr_omega,
         List.range_succ, List.map_append, List.map_singleton]
-      congr 2; exact Prod.ext rfl (by omega)
+      congr 2; exact Prod.ext rfl (by wr_omega)
 
 def gfFillPairsSpec (w : ℕ) : Spec (ℕ × ℕ) where
   pre := fun (rN, cap) args => ⨆ (pU : ℕ) (pV : ℕ),
@@ -1132,7 +1132,7 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
   sep_enter ⟨rN, cap⟩ with hcap hpUW hpVW hrNW
   refine se_unpack_block (pre := []) (post := [Assn.block pV cap]) fun u0 hu0L => ?_
   refine se_unpack_block (pre := [Assn.list pU u0]) (post := []) fun v0 hv0L => ?_
-  have h1w : 1 < 2 ^ w := by omega
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hpU_sp : u0 = (pairsPrefix rN 0).map Prod.fst ++ u0.drop (pairsPrefix rN 0).length := by
     simp [pairsPrefix]
   have hpV_sp : v0 = (pairsPrefix rN 0).map Prod.snd ++ v0.drop (pairsPrefix rN 0).length := by
@@ -1145,7 +1145,7 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
     | zero => intro _; simp [pairsPrefix]
     | succ u ih =>
       intro hu
-      have ih' := ih (by omega)
+      have ih' := ih (by wr_omega)
       have hstep : pairsPrefix rN (u + 1) =
           pairsPrefix rN u ++ ((List.range rN).filterMap fun v => if u < v then some (u, v) else none) := by
         simp [pairsPrefix, List.range_succ, List.flatMap_append]
@@ -1153,7 +1153,7 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
       have h1 : ((List.range rN).filterMap fun v => if u < v then some (u, v) else none).length ≤ rN := by
         calc _ ≤ (List.range rN).length := List.length_filterMap_le ..
           _ = rN := List.length_range
-      rw [Nat.add_mul, Nat.one_mul]; omega
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
   sep_for fun u =>
     let ps := pairsPrefix rN u
     ⟨[rN, pU, pV, ps.length, u, if u = 0 then 0 else rN],
@@ -1161,11 +1161,11 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
      40 * (rN - u) * rN + 25 * (rN - u) + 15,
      [Assn.list pU (ps.map Prod.fst ++ u0.drop ps.length),
       Assn.list pV (ps.map Prod.snd ++ v0.drop ps.length)]⟩
-  · set ps := pairsPrefix rN u
-    have hps_le : ps.length ≤ u * rN := hpre_le u (by omega)
+  · wr_set ps := pairsPrefix rN u
+    have hps_le : ps.length ≤ u * rN := hpre_le u (by wr_omega)
     have hps_cap : ps.length + (rN - (u + 1)) ≤ cap := by
-      have : (u + 1) * rN ≤ rN * rN := Nat.mul_le_mul_right rN (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (u + 1) * rN ≤ rN * rN := Nat.mul_le_mul_right rN (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     sep_step -- v := u + 1
     sep_while
       (fun v =>
@@ -1179,19 +1179,19 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
       (fun v => rN - v)
       from (u + 1)
       with v
-    · have hv_lt : v < rN := by omega
-      set row := (List.range (v - (u + 1))).map fun t => (u, u + 1 + t)
-      set cur := ps ++ row
+    · have hv_lt : v < rN := by wr_omega
+      wr_set row := (List.range (v - (u + 1))).map fun t => (u, u + 1 + t)
+      wr_set cur := ps ++ row
       have hcur_len : cur.length = ps.length + (v - (u + 1)) := by simp [cur, row]
-      have hcur_lt_cap : cur.length < cap := by omega
-      have hlenU : (cur.map Prod.fst ++ u0.drop cur.length).length = cap := by simp [hu0L]; omega
-      have hlenV : (cur.map Prod.snd ++ v0.drop cur.length).length = cap := by simp [hv0L]; omega
+      have hcur_lt_cap : cur.length < cap := by wr_omega
+      have hlenU : (cur.map Prod.fst ++ u0.drop cur.length).length = cap := by simp [hu0L]; wr_omega
+      have hlenV : (cur.map Prod.snd ++ v0.drop cur.length).length = cap := by simp [hv0L]; wr_omega
       sep_step -- mem[pairsU + pos] := u
       sep_step -- mem[pairsV + pos] := v
       sep_step -- pos := pos + 1
       have hrow1 : (List.range (v + 1 - (u + 1))).map (fun t => (u, u + 1 + t)) = row ++ [(u, v)] := by
-        rw [show v + 1 - (u + 1) = (v - (u + 1)) + 1 by omega, List.range_succ, List.map_append, List.map_singleton]
-        congr 2; exact Prod.ext rfl (by omega)
+        rw [show v + 1 - (u + 1) = (v - (u + 1)) + 1 by wr_omega, List.range_succ, List.map_append, List.map_singleton]
+        congr 2; exact Prod.ext rfl (by wr_omega)
       have hcur_lt_u0 : cur.length < u0.length := by rw [hu0L]; exact hcur_lt_cap
       have hcur_lt_v0 : cur.length < v0.length := by rw [hv0L]; exact hcur_lt_cap
       have hsetU : (cur.map Prod.fst ++ u0.drop cur.length).set cur.length u =
@@ -1209,29 +1209,29 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
       sep_apply (congrArg (Assn.list pU) hsetU)
       sep_apply (congrArg (Assn.list pV) hsetV)
       sep_step -- v := v + 1
-    · have hv_eq : v = rN := by omega
+    · have hv_eq : v = rN := by wr_omega
       subst v
       have hps1 : ps ++ (List.range (rN - (u + 1))).map (fun t => (u, u + 1 + t)) = pairsPrefix rN (u + 1) := by
-        rw [← pairsFromU_eq hhi (by omega) le_rfl]
+        rw [← pairsFromU_eq hhi (by wr_omega) le_rfl]
         simp [ps, pairsPrefix, List.range_succ, List.flatMap_append]
       rw [← hps1]
-    · have hv_eq : v = rN := by omega
+    · have hv_eq : v = rN := by wr_omega
       subst v
       have hps1 : ps ++ (List.range (rN - (u + 1))).map (fun t => (u, u + 1 + t)) = pairsPrefix rN (u + 1) := by
-        rw [← pairsFromU_eq hhi (by omega) le_rfl]
+        rw [← pairsFromU_eq hhi (by wr_omega) le_rfl]
         simp [ps, pairsPrefix, List.range_succ, List.flatMap_append]
       rw [← hps1]
-    · simp only [Expr.size]; push_cast; omega
-    · have hv_eq : v = rN := by omega
+    · simp only [Expr.size]; push_cast; wr_omega
+    · have hv_eq : v = rN := by wr_omega
       subst v
       have hps1 : ps ++ (List.range (rN - (u + 1))).map (fun t => (u, u + 1 + t)) = pairsPrefix rN (u + 1) := by
-        rw [← pairsFromU_eq hhi (by omega) le_rfl]
+        rw [← pairsFromU_eq hhi (by wr_omega) le_rfl]
         simp [ps, pairsPrefix, List.range_succ, List.flatMap_append]
       rw [← hps1]
     · have hstep : 40 * (rN - u) * rN = 40 * (rN - (u + 1)) * rN + 40 * rN := by
-        have : rN - u = (rN - (u + 1)) + 1 := by omega
+        have : rN - u = (rN - (u + 1)) + 1 := by wr_omega
         rw [this]; ring
-      push_cast; linarith
+      push_cast; wr_linarith
   -- Exit outer loop: `pairsPrefix rN rN = allPairs rN`
   rw [pairsPrefix_full]
   have hspU : Assn.list pU ((allPairs rN).map Prod.fst ++ u0.drop (allPairs rN).length) ≤
@@ -1244,7 +1244,7 @@ theorem gfFillPairs_meets {w : ℕ} {prog : Program} {f : ℕ} (hp : prog.procs[
     exact Assn.mul_le_mul_of_le le_rfl (Assn.list_le_block (by simp [hv0L]))
   sep_apply hspU; sep_apply hspV
   sep_step -- return pos
-  · unfold gfFillPairsCost; simp only [Nat.sub_zero]; push_cast; linarith
+  · unfold gfFillPairsCost; simp only [Nat.sub_zero]; push_cast; wr_linarith
 
 /-- Pure constituent list for `(k, rN, assign)` matching `mkRowSpec`. -/
 def rowConsList (k rN : ℕ) (assign : List ℕ) : List (List ℕ) :=
@@ -1331,7 +1331,7 @@ private lemma rowConsList_prefix_len_le {k δ rN u : ℕ} {assign : List ℕ}
     | zero => intro _; simp
     | succ m ihm =>
       intro hm
-      have ihm' := ihm (by omega)
+      have ihm' := ihm (by wr_omega)
       dsimp only at ihm' ⊢
       simp only [List.range_succ, List.map_append, List.map_singleton, List.flatMap_append,
         List.flatMap_singleton, List.length_append, List.sum_append, List.sum_singleton,
@@ -1340,13 +1340,13 @@ private lemma rowConsList_prefix_len_le {k δ rN u : ℕ} {assign : List ℕ}
       · have hlen0 : ((List.range k).filter fun i => assign.getD i rN == m).length = 0 := by
           rw [List.isEmpty_iff] at hem; rw [hem]; rfl
         simp only [hem, ↓reduceIte, encList, List.length_cons, List.length_nil, hlen0, ihm']
-        omega
+        wr_omega
       · have hne : ((List.range k).filter fun i => assign.getD i rN == m).isEmpty = false := by
           cases h : ((List.range k).filter fun i => assign.getD i rN == m).isEmpty
           · rfl
           · exact absurd h hem
         simp only [hne, Bool.false_eq_true, ↓reduceIte, encList, List.length_cons, List.length_nil, ihm']
-        omega
+        wr_omega
   have h1 := hgo u le_rfl
   -- Sum of disjoint filtered slices of `List.range k` is `≤ k`.
   have hlbl_le : ((List.range u).map fun v => ((List.range k).filter fun i => assign.getD i rN == v).length).sum ≤ k := by
@@ -1363,7 +1363,7 @@ private lemma rowConsList_prefix_len_le {k δ rN u : ℕ} {assign : List ℕ}
       exact Finset.mem_range.mpr (List.mem_range.mp (List.mem_filter.mp hi').1)
     rw [← List.length_flatMap, ← List.toFinset_card_of_nodup hnd]
     exact (Finset.card_le_card hsub).trans (by simp)
-  dsimp only at h1; omega
+  dsimp only at h1; wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
@@ -1371,7 +1371,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
     Meets w prog f ((gfBuildConstBufSpec w).withCost fun x _ => gfBuildConstBufCost x.1 x.2.1) := by
   sep_enter ⟨k, δ, rN, assign, cap⟩ with hrN hlen hcap hassW hcbW hkdW
   refine se_unpack_block (pre := [Assn.list assignA assign]) (post := []) fun cb0 hcb0L => ?_
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let labelOf (u : ℕ) : List ℕ := (List.range k).filter fun i => assign.getD i rN == u
   let emptyRank (u : ℕ) : ℕ := ((List.range u).filter fun v => (labelOf v).isEmpty).length
   let prefEnc (u : ℕ) : List ℕ :=
@@ -1379,7 +1379,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
   sep_step; sep_step; sep_step -- emptyCnt := 0, pos := 1, mem[constBuf] := rN
   have hset0 : cb0.set 0 rN = prefEnc 0 ++ cb0.drop 1 := by
     cases cb0 with
-    | nil => simp at hcb0L; omega
+    | nil => simp at hcb0L; wr_omega
     | cons _ _ => simp [prefEnc]
   sep_apply (congrArg (Assn.list constBuf) hset0)
   sep_for fun u =>
@@ -1390,11 +1390,11 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
      [Assn.list assignA assign,
       Assn.list constBuf (prefEnc u ++ cb0.drop (prefEnc u).length)]⟩
   · have hpref_le : (prefEnc u).length ≤ 1 + u + k + emptyRank u := by
-      have h1 := rowConsList_prefix_len_le hrN (by omega : u ≤ rN) (by assumption)
+      have h1 := rowConsList_prefix_len_le hrN (by wr_omega : u ≤ rN) (by assumption)
       dsimp only [prefEnc, emptyRank, labelOf] at h1 ⊢
       simp only [List.length_cons] at ⊢
-      omega
-    have hpref_cap : (prefEnc u).length < cap := by omega
+      wr_omega
+    have hpref_cap : (prefEnc u).length < cap := by wr_omega
     sep_step -- cnt := 0
     -- First inner loop: count `cnt = (labelOf u).length`
     sep_for fun i =>
@@ -1404,10 +1404,10 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
        30 * (k - i) + (rN - (u + 1)) * (100 * k + 140) + 55 * k + 90,
        [Assn.list assignA assign,
         Assn.list constBuf (prefEnc u ++ cb0.drop (prefEnc u).length)]⟩
-    · have hget : assign[i]'(by omega) = assign.getD i rN := (List.getD_eq_getElem _ _ (by omega)).symm
+    · have hget : assign[i]'(by wr_omega) = assign.getD i rN := (List.getD_eq_getElem _ _ (by wr_omega)).symm
       have hcnt1_lt : ((List.range i).filter fun j => assign.getD j rN == u).length + 1 < 2 ^ w := by
         have := List.length_filter_le (fun j => assign.getD j rN == u) (List.range i)
-        rw [List.length_range] at this; omega
+        rw [List.length_range] at this; wr_omega
       sep_step -- if mem[assign + i] == u
       · sep_step -- cnt := cnt + 1
         · rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, ← hget, hcond]
@@ -1425,8 +1425,8 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step -- if emptyCnt < δ
       · have hemp1 : emptyRank (u + 1) = emptyRank u + 1 := by
           simp [emptyRank, List.range_succ, List.filter_append, hempty]
-        have hpref_cap2 : (prefEnc u).length + 2 ≤ cap := by omega
-        have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; omega
+        have hpref_cap2 : (prefEnc u).length + 2 ≤ cap := by wr_omega
+        have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; wr_omega
         sep_step -- mem[constBuf + pos] := 1
         sep_step -- mem[constBuf + pos + 1] := k + emptyCnt
         sep_step -- pos := pos + 2
@@ -1437,32 +1437,32 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
             prefEnc (u + 1) ++ cb0.drop (prefEnc (u + 1)).length := by
           rw [hpref1, List.length_append, show [1, k + emptyRank u].length = 2 from rfl]
           have hd2 : cb0.drop (prefEnc u).length =
-              cb0[(prefEnc u).length]'(by omega) :: cb0[(prefEnc u).length + 1]'(by omega) ::
+              cb0[(prefEnc u).length]'(by wr_omega) :: cb0[(prefEnc u).length + 1]'(by wr_omega) ::
                 cb0.drop ((prefEnc u).length + 2) := by
-            rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega)]
+            rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega)]
           rw [list_set_append_right_eq _ _ le_rfl, Nat.sub_self, hd2, List.set_cons_zero,
-            list_set_append_right_eq _ _ (by omega), show (prefEnc u).length + 1 - (prefEnc u).length = 1 by omega,
+            list_set_append_right_eq _ _ (by wr_omega), show (prefEnc u).length + 1 - (prefEnc u).length = 1 by wr_omega,
             List.set_cons_succ, List.set_cons_zero, List.append_assoc]
           simp
         sep_apply (congrArg (Assn.list constBuf) hset2)
         sep_step -- emptyCnt := emptyCnt + 1
       · -- Early exit: `emptyRank u = δ` and `u` is also empty, so `emptyRank rN > δ`!
         have hemp_gt : δ < emptyRank rN := by
-          have hsub : (List.range (u + 1)).Sublist (List.range rN) := list_range_sublist_of_le (by omega)
+          have hsub : (List.range (u + 1)).Sublist (List.range rN) := list_range_sublist_of_le (by wr_omega)
           have hle := (hsub.filter fun v => (labelOf v).isEmpty).length_le
           rw [List.range_succ, List.filter_append] at hle
           simp only [List.filter_cons, hempty, ↓reduceIte, List.filter_nil, List.length_append,
             List.length_cons, List.length_nil] at hle
-          dsimp only [emptyRank] at hinv hcond_1 hle ⊢; omega
+          dsimp only [emptyRank] at hinv hcond_1 hle ⊢; wr_omega
         have hne_le : ¬ ((List.range rN).filter fun u =>
             ((List.range k).filter fun i => assign.getD i rN == u).isEmpty).length ≤ δ :=
           not_le.mpr hemp_gt
-        have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; omega
+        have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; wr_omega
         sep_apply (Assn.list_le_block (a := constBuf) hlen_cb)
         sep_step -- return 0
         · simp only [hne_le, ↓reduceIte]; sep_entail
-          have : (0 : ℤ) ≤ (↑rN - (↑u + 1)) * (100 * ↑k + 140) := mul_nonneg (by omega) (by omega)
-          omega
+          have : (0 : ℤ) ≤ (↑rN - (↑u + 1)) * (100 * ↑k + 140) := mul_nonneg (by wr_omega) (by wr_omega)
+          wr_omega
         · simp only [hne_le, ↓reduceIte]
     · -- Nonempty `labelOf u`
       have hne_nil : labelOf u ≠ [] := fun h => hcond (by change (labelOf u).length = 0; rw [h]; rfl)
@@ -1475,24 +1475,24 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
       have hpref1 : prefEnc (u + 1) = prefEnc u ++ (labelOf u).length :: labelOf u := by
         simp [prefEnc, List.range_succ, List.flatMap_append, hne_nil, encList]
       have hpref_next_le : (prefEnc u).length + 1 + (labelOf u).length ≤ cap := by
-        have h1 := rowConsList_prefix_len_le (u := u + 1) (assign := assign) hrN (by omega)
+        have h1 := rowConsList_prefix_len_le (u := u + 1) (assign := assign) hrN (by wr_omega)
           (by change emptyRank (u + 1) ≤ δ; rw [hemp1]; exact hinv)
         have hlen1 : (prefEnc (u + 1)).length = (prefEnc u).length + 1 + (labelOf u).length := by
           rw [hpref1, List.length_append]
           have hc : ((labelOf u).length :: labelOf u).length = (labelOf u).length + 1 := rfl
-          omega
+          wr_omega
         have h1' : (prefEnc (u + 1)).length ≤ 1 + (u + 1) + k + emptyRank (u + 1) := by
           change (rN :: _).length ≤ _
           rw [List.length_cons, Nat.add_comm]
           exact h1
-        omega
-      have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; omega
+        wr_omega
+      have hlen_cb : (prefEnc u ++ cb0.drop (prefEnc u).length).length = cap := by simp [hcb0L]; wr_omega
       sep_step -- mem[constBuf + pos] := cnt
       sep_step -- pos := pos + 1
       have hset_cnt : (prefEnc u ++ cb0.drop (prefEnc u).length).set (prefEnc u).length (labelOf u).length =
           (prefEnc u ++ [(labelOf u).length]) ++ cb0.drop ((prefEnc u).length + 1) := by
         rw [list_set_append_right_eq _ _ le_rfl, Nat.sub_self,
-          List.drop_eq_getElem_cons (by omega), List.set_cons_zero, List.append_assoc]; simp
+          List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero, List.append_assoc]; simp
       sep_apply (congrArg (Assn.list constBuf) hset_cnt)
       -- Second inner loop: write all `i ∈ labelOf u`
       sep_for fun i =>
@@ -1503,20 +1503,20 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
          35 * (k - i) + (rN - (u + 1)) * (100 * k + 140) + 50,
          [Assn.list assignA assign,
           Assn.list constBuf (cur ++ cb0.drop cur.length)]⟩
-      · set part := (List.range i).filter fun j => assign.getD j rN == u
-        set cur := prefEnc u ++ (labelOf u).length :: part
+      · wr_set part := (List.range i).filter fun j => assign.getD j rN == u
+        wr_set cur := prefEnc u ++ (labelOf u).length :: part
         have hpart_le : part.length ≤ (labelOf u).length :=
-          ((list_range_sublist_of_le (by omega : i ≤ k)).filter _).length_le
-        have hcur_len : cur.length = (prefEnc u).length + 1 + part.length := by simp [cur]; omega
-        have hget : assign[i]'(by omega) = assign.getD i rN := (List.getD_eq_getElem _ _ (by omega)).symm
+          ((list_range_sublist_of_le (by wr_omega : i ≤ k)).filter _).length_le
+        have hcur_len : cur.length = (prefEnc u).length + 1 + part.length := by simp [cur]; wr_omega
+        have hget : assign[i]'(by wr_omega) = assign.getD i rN := (List.getD_eq_getElem _ _ (by wr_omega)).symm
         sep_step -- if mem[assign + i] == u
         · have hpart1_le : part.length + 1 ≤ (labelOf u).length := by
-            have hsub := (list_range_sublist_of_le (by omega : i + 1 ≤ k)).filter (fun j => assign.getD j rN == u)
+            have hsub := (list_range_sublist_of_le (by wr_omega : i + 1 ≤ k)).filter (fun j => assign.getD j rN == u)
             have hle := hsub.length_le
             rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, ← hget, hcond_1] at hle
             simpa [part, labelOf] using hle
-          have hcur_lt_cap : cur.length < cap := by omega
-          have hlen_c : (cur ++ cb0.drop cur.length).length = cap := by simp [hcb0L]; omega
+          have hcur_lt_cap : cur.length < cap := by wr_omega
+          have hlen_c : (cur ++ cb0.drop cur.length).length = cap := by simp [hcb0L]; wr_omega
           sep_step -- mem[constBuf + pos] := i
           have hpart1 : ((List.range (i + 1)).filter fun j => assign.getD j rN == u) = part ++ [i] := by
             rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, ← hget, hcond_1]
@@ -1525,7 +1525,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
               (prefEnc u ++ (labelOf u).length :: (part ++ [i])) ++
                 cb0.drop (prefEnc u ++ (labelOf u).length :: (part ++ [i])).length := by
             rw [list_set_append_right_eq _ _ le_rfl, Nat.sub_self,
-              List.drop_eq_getElem_cons (by omega), List.set_cons_zero]
+              List.drop_eq_getElem_cons (by wr_omega), List.set_cons_zero]
             simp [cur, List.append_assoc, Nat.add_assoc]
           have hset_i' : (cur ++ cb0.drop cur.length).set cur.length i =
               (prefEnc u ++ (labelOf u).length :: ((List.range (i + 1)).filter fun j => assign.getD j rN == u)) ++
@@ -1533,7 +1533,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
             rw [hpart1]; exact hset_i
           sep_apply (congrArg (Assn.list constBuf) hset_i')
           sep_step -- pos := pos + 1
-          · rw [hpart1]; simp [cur]; omega
+          · rw [hpart1]; simp [cur]; wr_omega
         · have hpart1 : ((List.range (i + 1)).filter fun j => assign.getD j rN == u) = part := by
             rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, ← hget]
             simp [hcond_1, part]
@@ -1552,7 +1552,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
       change (rN :: _).length ≤ _
       rw [List.length_cons, Nat.add_comm]
       exact h1
-    omega
+    wr_omega
   have hle_post : ((List.range rN).filter fun u =>
       ((List.range k).filter fun i => assign.getD i rN == u).isEmpty).length ≤ δ := hinv
   have hsp : Assn.list constBuf (prefEnc rN ++ cb0.drop (prefEnc rN).length) ≤
@@ -1569,7 +1569,7 @@ theorem gfBuildConstBuf_meets {w : ℕ} {prog : Program} {f : ℕ}
   · unfold gfBuildConstBufCost
     have hle : rN ≤ k + δ := hrN
     have hmul : rN * (100 * k + 149) ≤ (k + δ) * (100 * k + 149) := Nat.mul_le_mul_right _ hle
-    simp only [Nat.sub_zero]; push_cast; linarith
+    simp only [Nat.sub_zero]; push_cast; wr_linarith
   · simp [emptyRank]
 
 end

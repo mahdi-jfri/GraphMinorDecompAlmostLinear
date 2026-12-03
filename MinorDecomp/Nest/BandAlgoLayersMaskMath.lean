@@ -113,7 +113,7 @@ private lemma foldl_mark_getD (xs : List ℕ) (acc : List ℕ) {v : ℕ} (hv : v
         · subst hxv; simp
         · simp [hxv, Ne.symm hxv]
       · rw [ite_eq_right hx]
-        have hne : v ≠ x := by omega
+        have hne : v ≠ x := by wr_omega
         simp [hne]
     rw [hstep]; tauto
 
@@ -211,12 +211,12 @@ private lemma foldl_flags_getD (zs : List ℕ) (M : NodeMap) (pred : ℕ → Pro
           · rw [ite_eq_left hlt, List.getD_eq_getElem _ _ (by simp; exact hv),
               List.getElem_set, List.getD_eq_getElem _ _ hv]
             by_cases heq : M.labN z - 1 = v
-            · have hl : M.labN z = v + 1 := by omega
+            · have hl : M.labN z = v + 1 := by wr_omega
               simp [hp, hl]
-            · have hl : M.labN z ≠ v + 1 := by omega
+            · have hl : M.labN z ≠ v + 1 := by wr_omega
               simp [heq, hp, hl]
           · rw [ite_eq_right hlt]
-            have hl : M.labN z ≠ v + 1 := by omega
+            have hl : M.labN z ≠ v + 1 := by wr_omega
             simp [hl]
       · rw [ite_eq_right hp]; simp [hp]
     rw [hstep]
@@ -449,7 +449,7 @@ theorem bandVoutMaskDet_spec {n : ℕ} (innerV Z1 rectV portsAll : Set ℕ)
     exact ⟨fun _ => h, fun _ => rfl⟩
   · rw [ite_eq_right h]
     simp only [hI v hv, hZ v hv, hR v hv, hP v hv] at h
-    exact ⟨fun h0 => by omega, fun hh => absurd hh h⟩
+    exact ⟨fun h0 => by wr_omega, fun hh => absurd hh h⟩
 
 theorem bandEoutMaskDet_spec {G : Graph}
     (hG : ∀ e : Fin G.m, (G.edge e).1 < G.n ∧ (G.edge e).2 < G.n)
@@ -474,7 +474,7 @@ theorem bandEoutMaskDet_spec {G : Graph}
     exact ⟨fun _ => h, fun _ => rfl⟩
   · rw [ite_eq_right h]
     simp only [hI e he, hZ _ h1lt, hZ _ h2lt, hR e he] at h
-    exact ⟨fun h0 => by omega, fun hh => absurd hh h⟩
+    exact ⟨fun h0 => by wr_omega, fun hh => absurd hh h⟩
 
 theorem bandCutDet_spec {P : Path} {S : Set ℕ} {mask : List ℕ}
     (hmask : ∀ j < P.verts.length, mask.getD (P.verts.getD j 0) 0 = 1 ↔ P.verts.getD j 0 ∈ S)
@@ -522,7 +522,7 @@ theorem bandJoinDet_spec {P : Path} {cutLim : ℕ} (hcut : cutLim ≤ P.verts.le
     this cutLim le_rfl hm_lt
   intro r hr hmr
   induction r with
-  | zero => omega
+  | zero => wr_omega
   | succ r ih =>
     rw [List.range_succ, List.foldl_append, List.foldl_cons, List.foldl_nil]
     dsimp only
@@ -535,18 +535,18 @@ theorem bandJoinDet_spec {P : Path} {cutLim : ℕ} (hcut : cutLim ≤ P.verts.le
       rw [ite_eq_left ⟨h1, h2⟩]
     · have hnot : ¬ (maskA.getD (P.verts.getD r 0) 0 = 1 ∧ maskB.getD (P.verts.getD r 0) 0 = 1) := by
         rintro ⟨h1, h2⟩
-        have ha := (hA r (by omega)).mp h1
-        have hb := (hB r (by omega)).mp h2
-        rw [List.getD_eq_getElem _ _ (by omega)] at ha hb
-        have := hmax r (by omega) ⟨ha, hb⟩
-        omega
+        have ha := (hA r (by wr_omega)).mp h1
+        have hb := (hB r (by wr_omega)).mp h2
+        rw [List.getD_eq_getElem _ _ (by wr_omega)] at ha hb
+        have := hmax r (by wr_omega) ⟨ha, hb⟩
+        wr_omega
       rw [ite_eq_right hnot]
-      exact ih (by omega) (by omega)
+      exact ih (by wr_omega) (by wr_omega)
 
 theorem bandSelDet_getElem {selAll : List ℕ} {n : ℕ} (hlen : 4 * n + 4 ≤ selAll.length)
     (t : Fin n) :
-    (bandSelDet selAll n)[t.1]'(by simp [bandSelDet]; omega) =
-      selAll[3 * n + 4 + t.1]'(by omega) := by
+    (bandSelDet selAll n)[t.1]'(by simp [bandSelDet]; wr_omega) =
+      selAll[3 * n + 4 + t.1]'(by wr_omega) := by
   simp [bandSelDet]
 
 end

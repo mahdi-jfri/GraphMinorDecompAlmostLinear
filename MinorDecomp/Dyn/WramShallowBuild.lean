@@ -98,7 +98,7 @@ lemma sortedUnion3_length_le_three_mul {as bs cs : List ℕ} {B0 : ℕ}
     (sortedUnion (sortedUnion as bs) cs).length ≤ 3 * B0 := by
   have h1 := sortedUnion_length_le as bs
   have h2 := sortedUnion_length_le (sortedUnion as bs) cs
-  omega
+  wr_omega
 
 /-- Compaction model for `rcCompactActive`: scans `active[0..i)`, appends surviving clusters
 (`role[u] ∈ {0, 2, 3}`, i.e. `role[u] ≠ 1 ∧ role[u] ≠ 4`) to `actNext`, and resets
@@ -124,8 +124,8 @@ lemma rcCompactStep_lengths (m : ℕ) (active role0 partner0 : List ℕ)
     dsimp only [rcCompactStep]
     refine ⟨?_, by simp [h2], by simp [h3]⟩
     split_ifs
-    · simp only [List.length_append, List.length_singleton]; omega
-    · omega
+    · simp only [List.length_append, List.length_singleton]; wr_omega
+    · wr_omega
 
 end WramShallowBuildMath
 
@@ -135,7 +135,7 @@ section WramShallowBuildProcs
 
 private lemma block_pop_one_sb (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -180,7 +180,7 @@ theorem rcZeroTail_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initB : List ℕ, ⌜initB.length = B3 - k⌝ * Assn.list (pDst + k) initB from rfl)
   sep_words
   have hpEnd : k < B3 → pDst + B3 ≤ 2 ^ ws := fun hlt => by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pDst + k) h)
   sep_apply (show Assn.block (pDst + k) (B3 - k) =
     Assn.list (pDst + k) (List.replicate (k - k) 0) * Assn.block (pDst + k) (B3 - k) from by simp)
@@ -193,21 +193,21 @@ theorem rcZeroTail_meets {ws : ℕ} {prog : Program} {f : ℕ}
        Assn.block (pDst + idx) (B3 - idx)]⟩ : SInv))
     (fun idx => B3 - idx)
     from k with idx
-  · have hi_lt : idx < B3 := by omega
-    have hpi_ws : pDst + idx < 2 ^ ws := by have := hpEnd (by omega); omega
-    have hi1_ws : idx + 1 < 2 ^ ws := by omega
-    sep_apply (block_pop_one_sb (pDst + idx) (B3 - idx) (by omega))
+  · have hi_lt : idx < B3 := by wr_omega
+    have hpi_ws : pDst + idx < 2 ^ ws := by have := hpEnd (by wr_omega); wr_omega
+    have hi1_ws : idx + 1 < 2 ^ ws := by wr_omega
+    sep_apply (block_pop_one_sb (pDst + idx) (B3 - idx) (by wr_omega))
     sep_step -- mem[pDst + i] := 0
     sep_apply (show Assn.list (pDst + k) (List.replicate (idx - k) 0) * Assn.list (pDst + idx) [0] =
       Assn.list (pDst + k) (List.replicate (idx + 1 - k) 0) from by
-      have heq : pDst + k + (List.replicate (idx - k) 0).length = pDst + idx := by simp; omega
-      have hsub : idx + 1 - k = (idx - k) + 1 := by omega
+      have heq : pDst + k + (List.replicate (idx - k) 0).length = pDst + idx := by simp; wr_omega
+      have hsub : idx + 1 - k = (idx - k) + 1 := by wr_omega
       rw [← heq, ← Assn.list_append, hsub, List.replicate_succ'])
     sep_apply (show Assn.block (pDst + idx + 1) (B3 - idx - 1) =
       Assn.block (pDst + (idx + 1)) (B3 - (idx + 1)) from by
-      congr 1 <;> omega)
+      congr 1 <;> wr_omega)
     sep_step -- i := i + 1
-  · have hi_eq : idx = B3 := by omega
+  · have hi_eq : idx = B3 := by wr_omega
     sep_apply (show Assn.list (pDst + k) (List.replicate (idx - k) 0) =
       Assn.list (pDst + k) (List.replicate (B3 - k) 0) from by rw [hi_eq])
     sep_apply (show Assn.block (pDst + idx) (B3 - idx) = 1 from by
@@ -335,70 +335,70 @@ theorem rcApplyRakeOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP : ℕ}
   sep_enter d with hp_m hu_m hne hz hnp hnu hcl hcr hon htbl hbbl htbag hbbag hop hol hor hobl hobag
     htp_le hbp_le htu_le htp_pw hbp_pw htu_pw htmp hws
   sep_words
-  set B3 := 3 * d.B0
-  set np := d.outNode.getD d.p 0
-  set nu := d.outNode.getD d.u 0
-  set ltp := d.topBL.getD d.p 0
-  set lbp := d.botBL.getD d.p 0
-  set ltu := d.topBL.getD d.u 0
-  set tp := (flatRow d.topBag d.B0 d.p).take ltp
-  set bp := (flatRow d.botBag d.B0 d.p).take lbp
-  set tu := (flatRow d.topBag d.B0 d.u).take ltu
-  set bagZ := sortedUnion (sortedUnion tp bp) tu
-  have hnp_get : d.outNode[d.p]'(by omega) = np := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hnu_get : d.outNode[d.u]'(by omega) = nu := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hltp_get : d.topBL[d.p]'(by omega) = ltp := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hlbp_get : d.botBL[d.p]'(by omega) = lbp := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hltu_get : d.topBL[d.u]'(by omega) = ltu := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hcl_get : d.cLeft[d.p]'(by omega) = d.cLeft.getD d.p d.m := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hcr_get : d.cRight[d.p]'(by omega) = d.cRight.getD d.p d.m := (List.getD_eq_getElem _ _ (by omega)).symm
+  wr_set B3 := 3 * d.B0
+  wr_set np := d.outNode.getD d.p 0
+  wr_set nu := d.outNode.getD d.u 0
+  wr_set ltp := d.topBL.getD d.p 0
+  wr_set lbp := d.botBL.getD d.p 0
+  wr_set ltu := d.topBL.getD d.u 0
+  wr_set tp := (flatRow d.topBag d.B0 d.p).take ltp
+  wr_set bp := (flatRow d.botBag d.B0 d.p).take lbp
+  wr_set tu := (flatRow d.topBag d.B0 d.u).take ltu
+  wr_set bagZ := sortedUnion (sortedUnion tp bp) tu
+  have hnp_get : d.outNode[d.p]'(by wr_omega) = np := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hnu_get : d.outNode[d.u]'(by wr_omega) = nu := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hltp_get : d.topBL[d.p]'(by wr_omega) = ltp := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hlbp_get : d.botBL[d.p]'(by wr_omega) = lbp := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hltu_get : d.topBL[d.u]'(by wr_omega) = ltu := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hcl_get : d.cLeft[d.p]'(by wr_omega) = d.cLeft.getD d.p d.m := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hcr_get : d.cRight[d.p]'(by wr_omega) = d.cRight.getD d.p d.m := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have htp_len : tp.length = ltp := by
     rw [List.length_take, flatRow_length htbag hp_m, Nat.min_eq_left htp_le]
   have hbp_len : bp.length = lbp := by
     rw [List.length_take, flatRow_length hbbag hp_m, Nat.min_eq_left hbp_le]
   have htu_len : tu.length = ltu := by
     rw [List.length_take, flatRow_length htbag hu_m, Nat.min_eq_left htu_le]
-  have hbagZ_le : bagZ.length ≤ B3 := sortedUnion3_length_le_three_mul (by omega) (by omega) (by omega)
-  have hB3_ws : B3 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have hm_pos : 0 < d.m := by omega
-  have hcap_pos : 0 < d.capOut := by omega
-  have hpon_p : pOutNode + d.p < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpon_u : pOutNode + d.u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_z : pOutPar + d.z < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_np : pOutPar + np < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_nu : pOutPar + nu < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpol_z : pOutLeft + d.z < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpor_z : pOutRight + d.z < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpobl_z : pOutBL + d.z < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by omega)); omega
-  have hptbl_p : pTopBL + d.p < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpbbl_p : pBotBL + d.p < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-  have hptbl_u : pTopBL + d.u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcl_p : pCLeft + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcr_p : pCRight + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpB0_ws : d.p * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hp_m); omega
-  have huB0_ws : d.u * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hu_m); omega
-  have hzB3_ws : d.z * B3 < 2 ^ ws := by have := Nat.mul_le_mul_right B3 (le_of_lt hz); omega
+  have hbagZ_le : bagZ.length ≤ B3 := sortedUnion3_length_le_three_mul (by wr_omega) (by wr_omega) (by wr_omega)
+  have hB3_ws : B3 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have hm_pos : 0 < d.m := by wr_omega
+  have hcap_pos : 0 < d.capOut := by wr_omega
+  have hpon_p : pOutNode + d.p < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpon_u : pOutNode + d.u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_z : pOutPar + d.z < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_np : pOutPar + np < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_nu : pOutPar + nu < 2 ^ ws := by have := hwords_8 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpol_z : pOutLeft + d.z < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpor_z : pOutRight + d.z < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpobl_z : pOutBL + d.z < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hptbl_p : pTopBL + d.p < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpbbl_p : pBotBL + d.p < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hptbl_u : pTopBL + d.u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcl_p : pCLeft + d.p < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcr_p : pCRight + d.p < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpB0_ws : d.p * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hp_m); wr_omega
+  have huB0_ws : d.u * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hu_m); wr_omega
+  have hzB3_ws : d.z * B3 < 2 ^ ws := by have := Nat.mul_le_mul_right B3 (le_of_lt hz); wr_omega
   have hptp_ws : pTopBag + d.p * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_18
-    · have := hwords_6 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.p * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hp_m (by omega); omega
+    · have := hwords_6 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.p * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hp_m (by wr_omega); wr_omega
   have hpbp_ws : pBotBag + d.p * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_19
-    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.p * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hp_m (by omega); omega
+    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.p * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hp_m (by wr_omega); wr_omega
   have hptu_ws : pTopBag + d.u * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_18
-    · have := hwords_6 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by omega); omega
+    · have := hwords_6 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by wr_omega); wr_omega
   have hpDst_ws : pOutBag + d.z * B3 < 2 ^ ws := by
     by_cases h0 : B3 = 0
     · simp [h0]; exact hwords_24
-    · have := hwords_12 (List.ne_nil_of_length_pos (by rw [hobag]; exact Nat.mul_pos hcap_pos (by omega)))
-      have : d.z * B3 < d.capOut * B3 := Nat.mul_lt_mul_of_pos_right hz (by omega); omega
+    · have := hwords_12 (List.ne_nil_of_length_pos (by rw [hobag]; exact Nat.mul_pos hcap_pos (by wr_omega)))
+      have : d.z * B3 < d.capOut * B3 := Nat.mul_lt_mul_of_pos_right hz (by wr_omega); wr_omega
   sep_step -- B3 := 3 * B0
   have hB31 : B3_1 = B3 := hB3_1
   subst hB31
@@ -442,7 +442,7 @@ theorem rcApplyRakeOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP : ℕ}
   sep_apply (assn_flat_split_row pOutBag hobag hz)
   sep_apply (Assn.list_le_block (a := pOutBag + d.z * B3) (flatRow_length hobag hz))
   have hTu3_le : (Tu3 tp.length bp.length tu.length : ℤ) ≤ Tu3 d.B0 d.B0 d.B0 :=
-    Nat.cast_le.mpr (hu3_mono _ _ _ _ _ _ (by omega) (by omega) (by omega))
+    Nat.cast_le.mpr (hu3_mono _ _ _ _ _ _ (by wr_omega) (by wr_omega) (by wr_omega))
   sep_step from (tp, bp, tu, d.capTmp, B3)
   have hk' : k = bagZ.length := hk
   subst hk'
@@ -454,7 +454,7 @@ theorem rcApplyRakeOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP : ℕ}
     Assn.list (pOutBag + d.z * B3) (bagZ ++ List.replicate (B3 - bagZ.length) 0) from
     (Assn.list_append _ _ _).symm)
   have hbagZRow_len : (bagZ ++ List.replicate (B3 - bagZ.length) 0).length = B3 := by
-    simp; omega
+    simp; wr_omega
   sep_apply (assn_flat_set_row pOutBag hobag hbagZRow_len hz).symm
   sep_apply (assn_list_take_drop (pBotBag + d.p * d.B0) (flatRow d.botBag d.B0 d.p) lbp
     (by rw [flatRow_length hbbag hp_m]; exact hbp_le)).symm
@@ -466,7 +466,7 @@ theorem rcApplyRakeOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP : ℕ}
   sep_apply hFtop.symm
   sep_step -- mem[pOutBL + z] := k
   sep_step -- mem[pOutNode + p] := z
-  set res := rcApplyRakeOneModel d.m d.capOut d.B0 B3 d.p d.u d.z
+  wr_set res := rcApplyRakeOneModel d.m d.capOut d.B0 B3 d.p d.u d.z
     d.cLeft d.cRight d.outNode d.topBL d.botBL d.topBag d.botBag d.out
   sep_apply (show Assn.list pOutNode (d.outNode.set d.p d.z) = Assn.list pOutNode res.2.2.1 from rfl)
   sep_apply (show Assn.list pOutPar (((d.out.outPar.set d.z d.capOut).set np d.z).set nu d.z) =
@@ -649,77 +649,77 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
   sep_enter d with hu_m hv_m hne hz hnu hnv hcp hcl hcr hon htbl hbbl htbag hbbag hop hol hor hobl hobag
     htu_le htv_le hbv_le htu_pw htv_pw hbv_pw htmp hws
   sep_words
-  set B3 := 3 * d.B0
-  set nu := d.outNode.getD d.u 0
-  set nv := d.outNode.getD d.v 0
-  set ltu := d.topBL.getD d.u 0
-  set ltv := d.topBL.getD d.v 0
-  set lbv := d.botBL.getD d.v 0
-  set tu := (flatRow d.topBag d.B0 d.u).take ltu
-  set tv := (flatRow d.topBag d.B0 d.v).take ltv
-  set bv := (flatRow d.botBag d.B0 d.v).take lbv
-  set bagZ := sortedUnion (sortedUnion tu tv) bv
-  set lv := d.cLeft.getD d.v d.m
-  set rv := d.cRight.getD d.v d.m
-  have hnu_get : d.outNode[d.u]'(by omega) = nu := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hnv_get : d.outNode[d.v]'(by omega) = nv := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hltu_get : d.topBL[d.u]'(by omega) = ltu := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hltv_get : d.topBL[d.v]'(by omega) = ltv := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hlbv_get : d.botBL[d.v]'(by omega) = lbv := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hlv_get : d.cLeft[d.v]'(by omega) = lv := (List.getD_eq_getElem _ _ (by omega)).symm
-  have hrv_get : d.cRight[d.v]'(by omega) = rv := (List.getD_eq_getElem _ _ (by omega)).symm
+  wr_set B3 := 3 * d.B0
+  wr_set nu := d.outNode.getD d.u 0
+  wr_set nv := d.outNode.getD d.v 0
+  wr_set ltu := d.topBL.getD d.u 0
+  wr_set ltv := d.topBL.getD d.v 0
+  wr_set lbv := d.botBL.getD d.v 0
+  wr_set tu := (flatRow d.topBag d.B0 d.u).take ltu
+  wr_set tv := (flatRow d.topBag d.B0 d.v).take ltv
+  wr_set bv := (flatRow d.botBag d.B0 d.v).take lbv
+  wr_set bagZ := sortedUnion (sortedUnion tu tv) bv
+  wr_set lv := d.cLeft.getD d.v d.m
+  wr_set rv := d.cRight.getD d.v d.m
+  have hnu_get : d.outNode[d.u]'(by wr_omega) = nu := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hnv_get : d.outNode[d.v]'(by wr_omega) = nv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hltu_get : d.topBL[d.u]'(by wr_omega) = ltu := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hltv_get : d.topBL[d.v]'(by wr_omega) = ltv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hlbv_get : d.botBL[d.v]'(by wr_omega) = lbv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hlv_get : d.cLeft[d.v]'(by wr_omega) = lv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+  have hrv_get : d.cRight[d.v]'(by wr_omega) = rv := (List.getD_eq_getElem _ _ (by wr_omega)).symm
   have htu_len : tu.length = ltu := by rw [List.length_take, flatRow_length htbag hu_m, Nat.min_eq_left htu_le]
   have htv_len : tv.length = ltv := by rw [List.length_take, flatRow_length htbag hv_m, Nat.min_eq_left htv_le]
   have hbv_len : bv.length = lbv := by rw [List.length_take, flatRow_length hbbag hv_m, Nat.min_eq_left hbv_le]
-  have hbagZ_le : bagZ.length ≤ B3 := sortedUnion3_length_le_three_mul (by omega) (by omega) (by omega)
-  have hB3_ws : B3 < 2 ^ ws := by omega
-  have h3_ws : 3 < 2 ^ ws := by omega
-  have hm_pos : 0 < d.m := by omega
-  have hcap_pos : 0 < d.capOut := by omega
-  have hpon_u : pOutNode + d.u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpon_v : pOutNode + d.v < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_z : pOutPar + d.z < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_nu : pOutPar + nu < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpop_nv : pOutPar + nv < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpol_z : pOutLeft + d.z < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpor_z : pOutRight + d.z < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpobl_z : pOutBL + d.z < 2 ^ ws := by have := hwords_12 (List.ne_nil_of_length_pos (by omega)); omega
-  have hptbl_u : pTopBL + d.u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-  have hptbl_v : pTopBL + d.v < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpbbl_u : pBotBL + d.u < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpbbl_v : pBotBL + d.v < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcl_u : pCLeft + d.u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcl_v : pCLeft + d.v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcr_u : pCRight + d.u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have hpcr_v : pCRight + d.v < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-  have huB0_ws : d.u * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hu_m); omega
-  have hvB0_ws : d.v * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hv_m); omega
-  have hzB3_ws : d.z * B3 < 2 ^ ws := by have := Nat.mul_le_mul_right B3 (le_of_lt hz); omega
+  have hbagZ_le : bagZ.length ≤ B3 := sortedUnion3_length_le_three_mul (by wr_omega) (by wr_omega) (by wr_omega)
+  have hB3_ws : B3 < 2 ^ ws := by wr_omega
+  have h3_ws : 3 < 2 ^ ws := by wr_omega
+  have hm_pos : 0 < d.m := by wr_omega
+  have hcap_pos : 0 < d.capOut := by wr_omega
+  have hpon_u : pOutNode + d.u < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpon_v : pOutNode + d.v < 2 ^ ws := by have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_z : pOutPar + d.z < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_nu : pOutPar + nu < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpop_nv : pOutPar + nv < 2 ^ ws := by have := hwords_9 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpol_z : pOutLeft + d.z < 2 ^ ws := by have := hwords_10 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpor_z : pOutRight + d.z < 2 ^ ws := by have := hwords_11 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpobl_z : pOutBL + d.z < 2 ^ ws := by have := hwords_12 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hptbl_u : pTopBL + d.u < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hptbl_v : pTopBL + d.v < 2 ^ ws := by have := hwords_5 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpbbl_u : pBotBL + d.u < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpbbl_v : pBotBL + d.v < 2 ^ ws := by have := hwords_6 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcl_u : pCLeft + d.u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcl_v : pCLeft + d.v < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcr_u : pCRight + d.u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have hpcr_v : pCRight + d.v < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+  have huB0_ws : d.u * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hu_m); wr_omega
+  have hvB0_ws : d.v * d.B0 < 2 ^ ws := by have := Nat.mul_le_mul_right d.B0 (le_of_lt hv_m); wr_omega
+  have hzB3_ws : d.z * B3 < 2 ^ ws := by have := Nat.mul_le_mul_right B3 (le_of_lt hz); wr_omega
   have hptu_ws : pTopBag + d.u * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_20
-    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by omega); omega
+    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by wr_omega); wr_omega
   have hptv_ws : pTopBag + d.v * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_20
-    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.v * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hv_m (by omega); omega
+    · have := hwords_7 (List.ne_nil_of_length_pos (by rw [htbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.v * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hv_m (by wr_omega); wr_omega
   have hpbu_ws : pBotBag + d.u * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_21
-    · have := hwords_8 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by omega); omega
+    · have := hwords_8 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.u * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hu_m (by wr_omega); wr_omega
   have hpbv_ws : pBotBag + d.v * d.B0 < 2 ^ ws := by
     by_cases h0 : d.B0 = 0
     · simp [h0]; exact hwords_21
-    · have := hwords_8 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by omega)))
-      have : d.v * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hv_m (by omega); omega
+    · have := hwords_8 (List.ne_nil_of_length_pos (by rw [hbbag]; exact Nat.mul_pos hm_pos (by wr_omega)))
+      have : d.v * d.B0 < d.m * d.B0 := Nat.mul_lt_mul_of_pos_right hv_m (by wr_omega); wr_omega
   have hpDst_ws : pOutBag + d.z * B3 < 2 ^ ws := by
     by_cases h0 : B3 = 0
     · simp [h0]; exact hwords_26
-    · have := hwords_13 (List.ne_nil_of_length_pos (by rw [hobag]; exact Nat.mul_pos hcap_pos (by omega)))
-      have : d.z * B3 < d.capOut * B3 := Nat.mul_lt_mul_of_pos_right hz (by omega); omega
+    · have := hwords_13 (List.ne_nil_of_length_pos (by rw [hobag]; exact Nat.mul_pos hcap_pos (by wr_omega)))
+      have : d.z * B3 < d.capOut * B3 := Nat.mul_lt_mul_of_pos_right hz (by wr_omega); wr_omega
   sep_step -- B3 := 3 * B0
   have hB31 : B3_1 = B3 := hB3_1
   subst hB31
@@ -764,7 +764,7 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
   sep_apply (assn_flat_split_row pOutBag hobag hz)
   sep_apply (Assn.list_le_block (a := pOutBag + d.z * B3) (flatRow_length hobag hz))
   have hTu3_le : (Tu3 tu.length tv.length bv.length : ℤ) ≤ Tu3 d.B0 d.B0 d.B0 :=
-    Nat.cast_le.mpr (hu3_mono _ _ _ _ _ _ (by omega) (by omega) (by omega))
+    Nat.cast_le.mpr (hu3_mono _ _ _ _ _ _ (by wr_omega) (by wr_omega) (by wr_omega))
   sep_step from (tu, tv, bv, d.capTmp, B3)
   have hk' : k = bagZ.length := hk
   subst hk'
@@ -776,7 +776,7 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
     Assn.list (pOutBag + d.z * B3) (bagZ ++ List.replicate (B3 - bagZ.length) 0) from
     (Assn.list_append _ _ _).symm)
   have hbagZRow_len : (bagZ ++ List.replicate (B3 - bagZ.length) 0).length = B3 := by
-    simp; omega
+    simp; wr_omega
   sep_apply (assn_flat_set_row pOutBag hobag hbagZRow_len hz).symm
   sep_apply (assn_list_take_drop (pBotBag + d.v * d.B0) (flatRow d.botBag d.B0 d.v) lbv
     (by rw [flatRow_length hbbag hv_m]; exact hbv_le)).symm
@@ -803,7 +803,7 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
   subst hrv1
   sep_step -- mem[pCLeft + u] := lv
   sep_step -- mem[pCRight + u] := rv
-  set res := rcApplyCompOneModel d.m d.capOut d.B0 B3 d.u d.v d.z
+  wr_set res := rcApplyCompOneModel d.m d.capOut d.B0 B3 d.u d.v d.z
     d.cPar d.cLeft d.cRight d.outNode d.topBL d.botBL d.topBag d.botBag d.out
   sep_apply (show Assn.list pCLeft (d.cLeft.set d.u lv) = Assn.list pCLeft res.2.1 from rfl)
   sep_apply (show Assn.list pCRight (d.cRight.set d.u rv) = Assn.list pCRight res.2.2.1 from rfl)
@@ -822,10 +822,10 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
   sep_apply (show Assn.list pOutBag (flatSetRow d.out.outBag B3 d.z (bagZ ++ List.replicate (B3 - bagZ.length) 0)) =
     Assn.list pOutBag res.2.2.2.2.2.2.outBag from rfl)
   sep_step -- if lv < m
-  · have hpcp_lv : pCPar + lv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+  · have hpcp_lv : pCPar + lv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
     sep_step -- mem[pCPar + lv] := u
     sep_step -- if rv < m
-    · have hpcp_rv : pCPar + rv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    · have hpcp_rv : pCPar + rv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
       sep_step -- mem[pCPar + rv] := u
       sep_apply (show Assn.list pCPar ((d.cPar.set lv d.u).set rv d.u) = Assn.list pCPar res.1 from by
         change Assn.list pCPar _ = Assn.list pCPar (if rv < d.m then (if lv < d.m then d.cPar.set lv d.u else d.cPar).set rv d.u
@@ -836,22 +836,22 @@ theorem rcApplyCompOne_meets {ws : ℕ} {prog : Program} {f u3P zeroP copyP : �
       sep_apply (show Assn.list pCPar (d.cPar.set lv d.u) = Assn.list pCPar res.1 from by
         change Assn.list pCPar _ = Assn.list pCPar (if rv < d.m then (if lv < d.m then d.cPar.set lv d.u else d.cPar).set rv d.u
           else (if lv < d.m then d.cPar.set lv d.u else d.cPar))
-        simp only [hcond, show ¬ rv < d.m by omega, ↓reduceIte])
+        simp only [hcond, show ¬ rv < d.m by wr_omega, ↓reduceIte])
       sep_step -- return 0
   · sep_step -- skip
     sep_step -- if rv < m
-    · have hpcp_rv : pCPar + rv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    · have hpcp_rv : pCPar + rv < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
       sep_step -- mem[pCPar + rv] := u
       sep_apply (show Assn.list pCPar (d.cPar.set rv d.u) = Assn.list pCPar res.1 from by
         change Assn.list pCPar _ = Assn.list pCPar (if rv < d.m then (if lv < d.m then d.cPar.set lv d.u else d.cPar).set rv d.u
           else (if lv < d.m then d.cPar.set lv d.u else d.cPar))
-        simp only [show ¬ lv < d.m by omega, hcond_1, ↓reduceIte])
+        simp only [show ¬ lv < d.m by wr_omega, hcond_1, ↓reduceIte])
       sep_step -- return 0
     · sep_step -- skip
       sep_apply (show Assn.list pCPar d.cPar = Assn.list pCPar res.1 from by
         change Assn.list pCPar _ = Assn.list pCPar (if rv < d.m then (if lv < d.m then d.cPar.set lv d.u else d.cPar).set rv d.u
           else (if lv < d.m then d.cPar.set lv d.u else d.cPar))
-        simp only [show ¬ lv < d.m by omega, show ¬ rv < d.m by omega, ↓reduceIte])
+        simp only [show ¬ lv < d.m by wr_omega, show ¬ rv < d.m by wr_omega, ↓reduceIte])
       sep_step -- return 0
 
 /-- Compacts surviving clusters (`role[u] ∈ {0, 2, 3}`) from `pAct[0..alive)` into `pActNext`,
@@ -907,7 +907,7 @@ theorem rcCompactActive_meets {ws : ℕ} {prog : Program} {f : ℕ}
     ⨆ initA : List ℕ, ⌜initA.length = d.capNext⌝ * Assn.list pActNext initA from rfl)
   sep_words
   have hcapN_end : 0 < d.capNext → pActNext + d.capNext ≤ 2 ^ ws := fun hpos => by
-    have := hwords_4 (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords_4 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   sep_apply (Assn.list_le_block (a := pActNext) h)
   sep_apply (show Assn.block pActNext d.capNext =
     Assn.list pActNext (rcCompactStep d.m d.active d.role0 d.partner0 0).1 *
@@ -929,25 +929,25 @@ theorem rcCompactActive_meets {ws : ℕ} {prog : Program} {f : ℕ}
     (fun st => d.alive - st.1)
     from (0, 0, 0)
     with ⟨i, u0, r0⟩
-  · have hi_lt : i < d.alive := by omega
-    have hi_act : i < d.active.length := by omega
-    set cur := rcCompactStep d.m d.active d.role0 d.partner0 i
+  · have hi_lt : i < d.alive := by wr_omega
+    have hi_act : i < d.active.length := by wr_omega
+    wr_set cur := rcCompactStep d.m d.active d.role0 d.partner0 i
     obtain ⟨hacc_le, hrc_len, hpc_len⟩ := rcCompactStep_lengths d.m d.active d.role0 d.partner0 hrl hpl i
     have hacc_le' : cur.1.length ≤ i := hacc_le
     have hrc_len' : cur.2.1.length = d.m := hrc_len
     have hpc_len' : cur.2.2.length = d.m := hpc_len
-    set u := d.active.getD i d.m
+    wr_set u := d.active.getD i d.m
     have hu_get : d.active[i]'hi_act = u := (List.getD_eq_getElem _ _ hi_act).symm
     have hu_lt : u < d.m := hact i hi_lt
-    set r := cur.2.1.getD u 0
-    have hr_get : cur.2.1[u]'(by omega) = r := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by omega)); omega
-    have hpR_u : pRole + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by omega)); omega
-    have hpP_u : pPartner + u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by omega)); omega
-    have hi1_ws : i + 1 < 2 ^ ws := by omega
-    have hsum1_ws : (if r = 0 then 1 else 0) + (if r = 2 then 1 else 0) < 2 ^ ws := by split_ifs <;> omega
+    wr_set r := cur.2.1.getD u 0
+    have hr_get : cur.2.1[u]'(by wr_omega) = r := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hpA_i : pAct + i < 2 ^ ws := by have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpR_u : pRole + u < 2 ^ ws := by have := hwords_2 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hpP_u : pPartner + u < 2 ^ ws := by have := hwords_3 (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
+    have hi1_ws : i + 1 < 2 ^ ws := by wr_omega
+    have hsum1_ws : (if r = 0 then 1 else 0) + (if r = 2 then 1 else 0) < 2 ^ ws := by split_ifs <;> wr_omega
     have hsum2_ws : (if r = 0 then 1 else 0) + (if r = 2 then 1 else 0) + (if r = 3 then 1 else 0) < 2 ^ ws := by
-      split_ifs <;> omega
+      split_ifs <;> wr_omega
     sep_step -- u := mem[pAct + i]
     have hu1 : u_1 = u := by rw [hu_1, hu_get]
     subst hu1
@@ -959,10 +959,10 @@ theorem rcCompactActive_meets {ws : ℕ} {prog : Program} {f : ℕ}
         by_contra hnot; push Not at hnot
         rcases hnot with ⟨h0, h2, h3⟩
         simp [h0, h2, h3] at hcond_1
-      have hpAN_o : pActNext + cur.1.length < 2 ^ ws := by have := hcapN_end (by omega); omega
-      have ho1_ws : cur.1.length + 1 < 2 ^ ws := by omega
+      have hpAN_o : pActNext + cur.1.length < 2 ^ ws := by have := hcapN_end (by wr_omega); wr_omega
+      have ho1_ws : cur.1.length + 1 < 2 ^ ws := by wr_omega
       sep_step -- seq_assoc
-      sep_apply (block_pop_one_sb (pActNext + cur.1.length) (d.capNext - cur.1.length) (by omega))
+      sep_apply (block_pop_one_sb (pActNext + cur.1.length) (d.capNext - cur.1.length) (by wr_omega))
       sep_step -- mem[pActNext + out] := u
       sep_apply (show Assn.list pActNext cur.1 * Assn.list (pActNext + cur.1.length) [u] =
         Assn.list pActNext (cur.1 ++ [u]) from (Assn.list_append _ _ _).symm)
@@ -1007,7 +1007,7 @@ theorem rcCompactActive_meets {ws : ℕ} {prog : Program} {f : ℕ}
       have hout_eq : cur.1.length = (rcCompactStep d.m d.active d.role0 d.partner0 (i + 1)).1.length := by
         rw [hnxt]
       sep_step -- i := i + 1
-  · have hi_eq : i = d.alive := by omega
+  · have hi_eq : i = d.alive := by wr_omega
     subst hi_eq
     sep_step -- return out
 

@@ -61,14 +61,14 @@ theorem deltaTableList_getElem_decomp {σ nv : ℕ} (A : DTA (Fin σ × (Fin nv 
           decodeBits nv ⟨(idx % (2 ^ nv * A.numStates * A.numStates)) / (A.numStates * A.numStates), hv⟩)
         ⟨((idx % (2 ^ nv * A.numStates * A.numStates)) % (A.numStates * A.numStates)) / A.numStates, hql⟩
         ⟨((idx % (2 ^ nv * A.numStates * A.numStates)) % (A.numStates * A.numStates)) % A.numStates, hqr⟩).1 := by
-  set Q := A.numStates
-  set tot := 2 ^ nv * Q * Q
-  set a := idx / tot
-  set rem1 := idx % tot
-  set v := rem1 / (Q * Q)
-  set rem2 := rem1 % (Q * Q)
-  set ql := rem2 / Q
-  set qr := rem2 % Q
+  wr_set Q := A.numStates
+  wr_set tot := 2 ^ nv * Q * Q
+  wr_set a := idx / tot
+  wr_set rem1 := idx % tot
+  wr_set v := rem1 / (Q * Q)
+  wr_set rem2 := rem1 % (Q * Q)
+  wr_set ql := rem2 / Q
+  wr_set qr := rem2 % Q
   have hidx_eq : a * tot + ((v * Q + ql) * Q + qr) = idx := by
     have h1 : tot * a + rem1 = idx := Nat.div_add_mod idx tot
     have h2 : (Q * Q) * v + rem2 = rem1 := Nat.div_add_mod rem1 (Q * Q)
@@ -85,39 +85,39 @@ theorem list_set_prefix_getD {buf tgt : List ℕ} {idx val : ℕ}
     (hval : val = tgt[idx]'hidx) :
     ∀ j < idx + 1, (buf.set idx val).getD j 0 = tgt.getD j 0 := by
   intro j hj
-  have hj_buf : j < (buf.set idx val).length := by simp; omega
-  have hj_tgt : j < tgt.length := by omega
+  have hj_buf : j < (buf.set idx val).length := by simp; wr_omega
+  have hj_tgt : j < tgt.length := by wr_omega
   rw [List.getD_eq_getElem _ _ hj_buf, List.getD_eq_getElem _ _ hj_tgt]
   by_cases hje : j = idx
   · subst hje
-    rw [List.getElem_set_self (by omega), hval]
+    rw [List.getElem_set_self (by wr_omega), hval]
   · rw [List.getElem_set_ne (Ne.symm hje)]
-    have hp := hprev j (by omega)
-    rwa [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hj_tgt] at hp
+    have hp := hprev j (by wr_omega)
+    rwa [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hj_tgt] at hp
 
 theorem list_eq_of_forall_getD {buf tgt : List ℕ}
     (hlen : buf.length = tgt.length)
     (hall : ∀ j < tgt.length, buf.getD j 0 = tgt.getD j 0) :
     buf = tgt :=
   List.ext_getElem hlen fun i hi _ => by
-    have h := hall i (by omega)
-    rwa [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (by omega)] at h
+    have h := hall i (by wr_omega)
+    rwa [List.getD_eq_getElem _ _ hi, List.getD_eq_getElem _ _ (by wr_omega)] at h
 
 theorem shr_and_one_eq_testBit (v X : ℕ) :
     ((v >>> X) &&& 1) = if v.testBit X then 1 else 0 := by
   have hlt : ((v >>> X) &&& 1) < 2 := by
-    rw [Nat.and_one_is_mod]; exact Nat.mod_lt _ (by omega)
+    rw [Nat.and_one_is_mod]; exact Nat.mod_lt _ (by wr_omega)
   have hiff : ((v >>> X) &&& 1 = 1) ↔ v.testBit X = true := by
     rw [Nat.and_one_is_mod, Nat.testBit, Nat.shiftRight_eq_div_pow]
     cases h : (v / 2 ^ X) % 2 with
     | zero => simp [h]
     | succ k =>
-      have hk : k = 0 := by have := Nat.mod_lt (v / 2 ^ X) (by omega : 0 < 2); omega
+      have hk : k = 0 := by have := Nat.mod_lt (v / 2 ^ X) (by wr_omega : 0 < 2); wr_omega
       subst hk; simp [h]
   cases hb : v.testBit X
   · simp only [Bool.false_eq_true, ↓reduceIte]
     have hne : ((v >>> X) &&& 1) ≠ 1 := fun h => by rw [hiff.mp h] at hb; cases hb
-    omega
+    wr_omega
   · simp only [↓reduceIte]
     exact hiff.mpr hb
 
@@ -157,9 +157,9 @@ theorem pow2Proc_meets {w : ℕ} {p : Program} {f : ℕ}
     ⟨[n, r, i], i ≤ n ∧ r = 2 ^ i, 20 * (n - i) + 12, []⟩)
     with r
   · subst r
-    have h2i : 2 ^ i + 2 ^ i = 2 ^ (i + 1) := by rw [Nat.pow_succ]; omega
+    have h2i : 2 ^ i + 2 ^ i = 2 ^ (i + 1) := by rw [Nat.pow_succ]; wr_omega
     have h2i1_lt : 2 ^ (i + 1) < 2 ^ w :=
-      lt_of_le_of_lt (Nat.pow_le_pow_right (by omega) (by omega)) h2n
+      lt_of_le_of_lt (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) h2n
     sep_step
   · subst r
     sep_run
@@ -185,7 +185,7 @@ theorem pow3Proc_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter n with h3n hw10
   dsimp only [pow3Spec] at *
   have hn_lt : n < 2 ^ w :=
-    lt_trans (lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by omega) n)) h3n
+    lt_trans (lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by wr_omega) n)) h3n
   sep_words
   sep_step
   sep_for (fun i (r : ℕ) =>
@@ -194,7 +194,7 @@ theorem pow3Proc_meets {w : ℕ} {p : Program} {f : ℕ}
   · subst r
     have h3i : 3 * 3 ^ i = 3 ^ (i + 1) := by rw [Nat.pow_succ, Nat.mul_comm]
     have h3i1_lt : 3 ^ (i + 1) < 2 ^ w :=
-      lt_of_le_of_lt (Nat.pow_le_pow_right (by omega) (by omega)) h3n
+      lt_of_le_of_lt (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) h3n
     sep_step
   · subst r
     sep_run
@@ -298,12 +298,12 @@ theorem evalPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
   have hsig_def : treeAlphabetSize k lv le = 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le := rfl
   have hk1_lt : k + 1 < 2 ^ w := by
     have h1 : k + 1 < 3 ^ (k + 1) :=
-      lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by omega) (k + 1))
-    omega
+      lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by wr_omega) (k + 1))
+    wr_omega
   have ha_lt_w : a < 2 ^ w := lt_trans ha hsigw
   sep_words
   rcases (show predId = 0 ∨ predId = 1 ∨ predId = 2 ∨ predId = 3 ∨ predId = 4 ∨
-      predId = 5 ∨ predId = 6 ∨ predId = 7 ∨ predId = 8 ∨ predId = 9 by omega) with
+      predId = 5 ∨ predId = 6 ∨ predId = 7 ∨ predId = 8 ∨ predId = 9 by wr_omega) with
     rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
   · -- predId = 0
     sep_step; sep_step
@@ -311,7 +311,7 @@ theorem evalPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
     · sep_run; intro _; simp [evalPred, isBagCode, hcond_1]
   · -- predId = 1
     have hp3_eq : p3 = 3 ^ param := hp3 rfl
-    have hp3_pos : 0 < p3 := by rw [hp3_eq]; exact Nat.pow_pos (by omega)
+    have hp3_pos : 0 < p3 := by rw [hp3_eq]; exact Nat.pow_pos (by wr_omega)
     sep_step; sep_step; sep_step
     · sep_step
       · sep_run; intro _; simp [evalPred, getTrit, ← hp3_eq, hcond_2, hcond_3]
@@ -324,54 +324,54 @@ theorem evalPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
   · -- predId = 3
     sep_step; sep_step; sep_step; sep_step; sep_step
     · sep_step
-      · sep_run; intro _; simp [evalPred, isVertCode]; omega
-      · sep_run; intro _; simp [evalPred, isVertCode]; omega
-    · sep_run; intro _; simp [evalPred, isVertCode]; omega
+      · sep_run; intro _; simp [evalPred, isVertCode]; wr_omega
+      · sep_run; intro _; simp [evalPred, isVertCode]; wr_omega
+    · sep_run; intro _; simp [evalPred, isVertCode]; wr_omega
   · -- predId = 4
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-    · sep_run; intro _; simp [evalPred, isEdgeCode]; omega
-    · sep_run; intro _; simp [evalPred, isEdgeCode]; omega
+    · sep_run; intro _; simp [evalPred, isEdgeCode]; wr_omega
+    · sep_run; intro _; simp [evalPred, isEdgeCode]; wr_omega
   · -- predId = 5
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     · sep_run
-      intro _; simp only [evalPred, isAttachCode, isVertCode, isEdgeCode]; split_ifs with h <;> simp_all; omega
+      intro _; simp only [evalPred, isAttachCode, isVertCode, isEdgeCode]; split_ifs with h <;> simp_all; wr_omega
     · sep_run
-      intro _; simp only [evalPred, isAttachCode, isVertCode, isEdgeCode]; split_ifs with h <;> simp_all; omega
+      intro _; simp only [evalPred, isAttachCode, isVertCode, isEdgeCode]; split_ifs with h <;> simp_all; wr_omega
   · -- predId = 6
     have hp_lt : param < k + 1 := h168 (Or.inr (Or.inl rfl))
     have hhi_le : 3 ^ (k + 1) + 1 + param * lv + lv ≤ 3 ^ (k + 1) + 1 + (k + 1) * lv := by
-      have : (param + 1) * lv ≤ (k + 1) * lv := Nat.mul_le_mul_right lv (by omega)
-      rw [Nat.add_mul, Nat.one_mul] at this; omega
+      have : (param + 1) * lv ≤ (k + 1) * lv := Nat.mul_le_mul_right lv (by wr_omega)
+      rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
     have hmul_eq : 3 ^ (k + 1) + 1 + param * lv + lv = 3 ^ (k + 1) + 1 + (param + 1) * lv := by
-      rw [Nat.add_mul, Nat.one_mul]; omega
+      rw [Nat.add_mul, Nat.one_mul]; wr_omega
     have hplv_lt : param * lv < 2 ^ w := by
-      have h1 : param * lv ≤ (k + 1) * lv := Nat.mul_le_mul_right lv (by omega)
+      have h1 : param * lv ≤ (k + 1) * lv := Nat.mul_le_mul_right lv (by wr_omega)
       have h2 : (k + 1) * lv ≤ treeAlphabetSize k lv le := by rw [hsig_def]; exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)
       exact lt_of_le_of_lt (le_trans h1 h2) hsigw
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step; sep_step; sep_step
-    · sep_run; intro _; simp [evalPred]; omega
+    · sep_run; intro _; simp [evalPred]; wr_omega
     · sep_step
-      · sep_run; intro _; simp [evalPred]; omega
-      · sep_run; intro _; simp [evalPred]; omega
+      · sep_run; intro _; simp [evalPred]; wr_omega
+      · sep_run; intro _; simp [evalPred]; wr_omega
   · -- predId = 7
-    have hlv_pos : 0 < lv := by have := h7 rfl; omega
+    have hlv_pos : 0 < lv := by have := h7 rfl; wr_omega
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step
     · sep_step
       · sep_step
-        · sep_run; intro _; simp [evalPred, isVertCode, hcond_10]; omega
+        · sep_run; intro _; simp [evalPred, isVertCode, hcond_10]; wr_omega
         · sep_run; intro _; simp [evalPred, isVertCode, hcond_10]
-      · sep_run; intro _; simp [evalPred, isVertCode]; omega
-    · sep_run; intro _; simp [evalPred, isVertCode]; omega
+      · sep_run; intro _; simp [evalPred, isVertCode]; wr_omega
+    · sep_run; intro _; simp [evalPred, isVertCode]; wr_omega
   · -- predId = 8
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step
-    · sep_run; intro _; simp [evalPred, isEdgeCode]; omega
+    · sep_run; intro _; simp [evalPred, isEdgeCode]; wr_omega
     · have hle_pos : 0 < le := by
-        by_contra h0; have : le = 0 := by omega
-        subst this; simp [treeAlphabetSize] at ha; omega
-      have hge : 3 ^ (k + 1) + 1 + (k + 1) * lv ≤ a := by omega
+        by_contra h0; have : le = 0 := by wr_omega
+        subst this; simp [treeAlphabetSize] at ha; wr_omega
+      have hge : 3 ^ (k + 1) + 1 + (k + 1) * lv ≤ a := by wr_omega
       sep_step
       subst off
       sep_step
@@ -380,12 +380,12 @@ theorem evalPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
         · sep_run; intro _; simp [evalPred, isEdgeCode, hge, hcond_11]
         · sep_run; intro _; simp [evalPred, isEdgeCode, hge, hcond_10, hcond_11]
   · -- predId = 9
-    have hle_pos : 0 < le := by have := h9 rfl; omega
+    have hle_pos : 0 < le := by have := h9 rfl; wr_omega
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step
-    · sep_run; intro _; simp [evalPred, isEdgeCode]; omega
+    · sep_run; intro _; simp [evalPred, isEdgeCode]; wr_omega
     · sep_step
-      · sep_run; intro _; simp [evalPred, isEdgeCode, hcond_10]; omega
+      · sep_run; intro _; simp [evalPred, isEdgeCode, hcond_10]; wr_omega
       · sep_run; intro _; simp [evalPred, isEdgeCode, hcond_10]
 
 /-- Fill `predBuf[0..σ-1]` with `if evalPred k lv le predId param a then 1 else 0`. -/
@@ -441,8 +441,8 @@ private theorem sq_succ_lt_three_pow_succ (k : ℕ) : (k + 1) * (k + 1) < 3 ^ (k
   | 1 => decide
   | k + 2 =>
     have ih := sq_succ_lt_three_pow_succ (k + 1)
-    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by nlinarith
-    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by omega)
+    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by wr_nlinarith
+    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by wr_omega)
     have h3 : 3 ^ (k + 3) = 3 * 3 ^ (k + 2) := by rw [Nat.pow_succ, Nat.mul_comm]
     calc (k + 2 + 1) * (k + 2 + 1) = (k + 3) * (k + 3) := rfl
       _ ≤ 3 * ((k + 2) * (k + 2)) := h1
@@ -456,12 +456,12 @@ theorem fillPredArr_meets {w : ℕ} {p : Program} {f pow3P evalP : ℕ}
     Meets w p f (fillPredArrSpec w) := by
   sep_enter ⟨k, lv, le, predId, param, oldBuf⟩ with hold_len hok hparamw hbufw hw100
   dsimp only [fillPredArrSpec] at *
-  set σ := treeAlphabetSize k lv le
+  wr_set σ := treeAlphabetSize k lv le
   have hsig_def : σ = 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le := rfl
-  have hsig_w : σ < 2 ^ w := by omega
-  have h3k1_w : 3 ^ (k + 1) < 2 ^ w := by omega
+  have hsig_w : σ < 2 ^ w := by wr_omega
+  have h3k1_w : 3 ^ (k + 1) < 2 ^ w := by wr_omega
   have hk1_w : k + 1 < 2 ^ w :=
-    lt_trans (lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by omega) (k + 1))) h3k1_w
+    lt_trans (lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left (by wr_omega) (k + 1))) h3k1_w
   have hk1lv_w : (k + 1) * lv < 2 ^ w := by
     have : (k + 1) * lv ≤ σ := by rw [hsig_def]; exact Nat.le_trans (Nat.le_add_left _ _) (Nat.le_add_right _ _)
     exact lt_of_le_of_lt this hsig_w
@@ -484,7 +484,7 @@ theorem fillPredArr_meets {w : ℕ} {p : Program} {f pow3P evalP : ℕ}
   · -- predId = 1
     have hp_lt : param < k + 1 := hok.2.1 (Or.inl hcond)
     have h3p_lt : 3 ^ param < 2 ^ w :=
-      lt_of_le_of_lt (Nat.pow_le_pow_right (by omega) (by omega)) h3k1_w
+      lt_of_le_of_lt (Nat.pow_le_pow_right (by wr_omega) (by wr_omega)) h3k1_w
     sep_step from param
     sep_for (fun a (st : List ℕ × ℕ) =>
       ⟨[k, lv, le, 3 ^ (k + 1), predId, param, predBuf, k + 1, 3 ^ (k + 1) + 1,
@@ -494,12 +494,12 @@ theorem fillPredArr_meets {w : ℕ} {p : Program} {f pow3P evalP : ℕ}
         160 * (σ - a) + 25,
         [Assn.list predBuf st.1]⟩)
       with ⟨buf, val0⟩
-    · have ha_lt : a < treeAlphabetSize k lv le := by omega
+    · have ha_lt : a < treeAlphabetSize k lv le := by wr_omega
       sep_step from (k, lv, le, 3 ^ param, predId, param, a)
       sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [h ha_lt, getElem_predArrList])
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [h ha_lt, getElem_predArrList])
     · have hbuf_eq : buf = predArrList k lv le predId param :=
-        list_eq_of_forall_getD (by omega) (by rw [hlen_tgt]; exact hinv_2)
+        list_eq_of_forall_getD (by wr_omega) (by rw [hlen_tgt]; exact hinv_2)
       subst hbuf_eq
       sep_run
   · -- predId ≠ 1
@@ -512,12 +512,12 @@ theorem fillPredArr_meets {w : ℕ} {p : Program} {f pow3P evalP : ℕ}
         160 * (σ - a) + 25,
         [Assn.list predBuf st.1]⟩)
       with ⟨buf, val0⟩
-    · have ha_lt : a < treeAlphabetSize k lv le := by omega
+    · have ha_lt : a < treeAlphabetSize k lv le := by wr_omega
       sep_step from (k, lv, le, 1, predId, param, a)
       sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [h ha_lt, getElem_predArrList])
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [h ha_lt, getElem_predArrList])
     · have hbuf_eq : buf = predArrList k lv le predId param :=
-        list_eq_of_forall_getD (by omega) (by rw [hlen_tgt]; exact hinv_2)
+        list_eq_of_forall_getD (by wr_omega) (by rw [hlen_tgt]; exact hinv_2)
       subst hbuf_eq
       sep_run
 
@@ -555,13 +555,13 @@ theorem dtaBotWram_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (dtaBotSpec w) := by
   sep_enter ⟨σ, nv⟩ with houtw hw10
   dsimp only [dtaBotSpec] at *
-  set A := DTA.bot (Fin σ × (Fin nv → Bool))
-  set deltaLen := σ * (2 ^ nv * 1 * 1)
+  wr_set A := DTA.bot (Fin σ × (Fin nv → Bool))
+  wr_set deltaLen := σ * (2 ^ nv * 1 * 1)
   have hdt_len : (deltaTableList A).length = deltaLen := by
     simpa [A, DTA.bot, deltaLen] using length_deltaTableList A
-  have hdt_zero : ∀ j (hj : j < deltaLen), (deltaTableList A)[j]'(by omega) = 0 := by
+  have hdt_zero : ∀ j (hj : j < deltaLen), (deltaTableList A)[j]'(by wr_omega) = 0 := by
     intro j hj
-    obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 1) (by omega) hj
+    obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 1) (by wr_omega) hj
     rw [deltaTableList_getElem_decomp A j hj ha hv hql hqr]; rfl
   have hacc_eq : acceptTableList A = [0] := by simp [acceptTableList, A, DTA.bot]
   have hdl_eq : σ * 2 ^ nv = deltaLen := by simp [deltaLen]
@@ -577,9 +577,9 @@ theorem dtaBotWram_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list out buf, Assn.list (out + deltaLen) (List.replicate 1 0)]⟩)
     with buf
   · sep_step
-    exact list_set_prefix_getD (by omega) (by omega) hinv_2 (hdt_zero idx hhi).symm
+    exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (hdt_zero idx hhi).symm
   · have hbuf_eq : buf = deltaTableList A :=
-      list_eq_of_forall_getD (by omega) (by simpa [hdt_len] using hinv_2)
+      list_eq_of_forall_getD (by wr_omega) (by simpa [hdt_len] using hinv_2)
     subst hbuf_eq
     sep_step
     rw [hacc_eq]
@@ -630,16 +630,16 @@ theorem dtaSubWram_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (dtaSubSpec w) := by
   sep_enter ⟨σ, nv, X, Y⟩ with hσ houtw hw10
   dsimp only [dtaSubSpec] at *
-  set A := DTA.sub σ nv X Y
-  set tot := 2 ^ nv * 2 * 2
-  set deltaLen := σ * tot
+  wr_set A := DTA.sub σ nv X Y
+  wr_set tot := 2 ^ nv * 2 * 2
+  wr_set deltaLen := σ * tot
   have hdt_len : (deltaTableList A).length = deltaLen := by
     simpa [A, DTA.sub, tot, deltaLen] using length_deltaTableList A
   have hacc_eq : acceptTableList A = [1, 0] := by simp [acceptTableList, A, DTA.sub, List.finRange]
-  have htot_eq : 4 * 2 ^ nv = tot := by omega
-  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; omega
+  have htot_eq : 4 * 2 ^ nv = tot := by wr_omega
+  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; wr_omega
   have htot_lt : tot < 2 ^ w := by
-    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; omega
+    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; wr_omega
   sep_words
   sep_apply free_split_delta_acc out deltaLen 2
   sep_step; rw [htot_eq] at htot_1; subst tot_1
@@ -653,41 +653,41 @@ theorem dtaSubWram_meets {w : ℕ} {p : Program} {f : ℕ}
       125 * (deltaLen - idx) + 40,
       [Assn.list out st.1, Assn.list (out + deltaLen) (List.replicate 2 0)]⟩)
     with ⟨buf, r1, v0, r2, ql0, qr0, bx0, by0, bad0, val0⟩
-  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 2) (by omega) hhi
+  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 2) (by wr_omega) hhi
     have hdt_at := deltaTableList_getElem_decomp A idx hhi ha hv hql hqr
-    set rem1 := idx % tot
-    set v := rem1 / 4
-    set rem2 := rem1 % 4
-    set ql := rem2 / 2
-    set qr := rem2 % 2
+    wr_set rem1 := idx % tot
+    wr_set v := rem1 / 4
+    wr_set rem2 := rem1 % 4
+    wr_set ql := rem2 / 2
+    wr_set qr := rem2 % 2
     have hbx := shr_and_one_eq_testBit v X.1
     have hby := shr_and_one_eq_testBit v Y.1
-    have hsub_val : (deltaTableList A)[idx]'(by omega) =
+    have hsub_val : (deltaTableList A)[idx]'(by wr_omega) =
         if ql + qr + ((v >>> X.1) &&& 1) * (1 - ((v >>> Y.1) &&& 1)) = 0 then 0 else 1 := by
       rw [hdt_at, hbx, hby]
-      change (if (ql == 0 && qr == 0 && (!v.testBit X.1 || v.testBit Y.1)) = true then (⟨0, by omega⟩ : Fin 2)
-        else ⟨1, by omega⟩).1 = _
+      change (if (ql == 0 && qr == 0 && (!v.testBit X.1 || v.testBit Y.1)) = true then (⟨0, by wr_omega⟩ : Fin 2)
+        else ⟨1, by wr_omega⟩).1 = _
       cases hx : v.testBit X.1 <;> cases hy : v.testBit Y.1 <;>
-        rcases (show ql = 0 ∨ ql = 1 by omega) with hq1 | hq1 <;>
-        rcases (show qr = 0 ∨ qr = 1 by omega) with hq2 | hq2 <;> simp [hq1, hq2]
+        rcases (show ql = 0 ∨ ql = 1 by wr_omega) with hq1 | hq1 <;>
+        rcases (show qr = 0 ∨ qr = 1 by wr_omega) with hq2 | hq2 <;> simp [hq1, hq2]
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     have hbx_eq : bx = (v >>> X.1) &&& 1 := by rw [hbx_1, hv_1]
     have hby_eq : byy = (v >>> Y.1) &&& 1 := by rw [hbyy, hv_1]
     have hql_eq : rem2_1 / 2 = ql := by rw [hrem2_1]
     have hqr_eq : rem2_1 % 2 = qr := by rw [hrem2_1]
     subst hbx_eq; subst hby_eq
-    have hby_le1 : ((v >>> Y.1) &&& 1) ≤ 1 := by rw [hby]; split_ifs <;> omega
-    have hbx_le1 : ((v >>> X.1) &&& 1) ≤ 1 := by rw [hbx]; split_ifs <;> omega
+    have hby_le1 : ((v >>> Y.1) &&& 1) ≤ 1 := by rw [hby]; split_ifs <;> wr_omega
+    have hbx_le1 : ((v >>> X.1) &&& 1) ≤ 1 := by rw [hbx]; split_ifs <;> wr_omega
     have hprod_le1 : ((v >>> X.1) &&& 1) * (1 - ((v >>> Y.1) &&& 1)) ≤ 1 := by
-      rw [hbx, hby]; split_ifs <;> omega
+      rw [hbx, hby]; split_ifs <;> wr_omega
     sep_step; rw [hql_eq, hqr_eq] at hbad
     sep_step; sep_step
     · sep_step; sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [hsub_val, ← hbad, hcond]; rfl)
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [hsub_val, ← hbad, hcond]; rfl)
     · sep_step; sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [hsub_val, ← hbad]; simp [hcond])
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [hsub_val, ← hbad]; simp [hcond])
   · have hbuf_eq : buf = deltaTableList A :=
-      list_eq_of_forall_getD (by omega) (by simpa [hdt_len] using hinv_2)
+      list_eq_of_forall_getD (by wr_omega) (by simpa [hdt_len] using hinv_2)
     subst hbuf_eq
     sep_step; sep_step
     rw [hacc_eq]
@@ -744,18 +744,18 @@ theorem dtaLabPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (dtaLabPredSpec w) := by
   sep_enter ⟨σ, nv, P, X⟩ with hσ houtw hpredw hw10
   dsimp only [dtaLabPredSpec] at *
-  set A := DTA.labPred σ nv P X
-  set predList := (List.finRange σ).map fun a => if P a then 1 else 0
-  set tot := 2 ^ nv * 2 * 2
-  set deltaLen := σ * tot
+  wr_set A := DTA.labPred σ nv P X
+  wr_set predList := (List.finRange σ).map fun a => if P a then 1 else 0
+  wr_set tot := 2 ^ nv * 2 * 2
+  wr_set deltaLen := σ * tot
   have hdt_len : (deltaTableList A).length = deltaLen := by
     simpa [A, DTA.labPred, tot, deltaLen] using length_deltaTableList A
   have hacc_eq : acceptTableList A = [1, 0] := by simp [acceptTableList, A, DTA.labPred, List.finRange]
   have hpl_len : predList.length = σ := by simp [predList]
-  have htot_eq : 4 * 2 ^ nv = tot := by omega
-  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; omega
+  have htot_eq : 4 * 2 ^ nv = tot := by wr_omega
+  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; wr_omega
   have htot_lt : tot < 2 ^ w := by
-    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; omega
+    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; wr_omega
   sep_words
   sep_apply free_split_delta_acc out deltaLen 2
   sep_step; rw [htot_eq] at htot_1; subst tot_1
@@ -769,41 +769,41 @@ theorem dtaLabPredWram_meets {w : ℕ} {p : Program} {f : ℕ}
       135 * (deltaLen - idx) + 40,
       [Assn.list predBuf predList, Assn.list out st.1, Assn.list (out + deltaLen) (List.replicate 2 0)]⟩)
     with ⟨buf, a0, r1, v0, r2, ql0, qr0, bx0, pa0, bad0, val0⟩
-  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 2) (by omega) hhi
+  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 2) (by wr_omega) hhi
     have hdt_at := deltaTableList_getElem_decomp A idx hhi ha hv hql hqr
-    set a := idx / tot
-    set rem1 := idx % tot
-    set v := rem1 / 4
-    set rem2 := rem1 % 4
-    set ql := rem2 / 2
-    set qr := rem2 % 2
+    wr_set a := idx / tot
+    wr_set rem1 := idx % tot
+    wr_set v := rem1 / 4
+    wr_set rem2 := rem1 % 4
+    wr_set ql := rem2 / 2
+    wr_set qr := rem2 % 2
     have hbx := shr_and_one_eq_testBit v X.1
-    have hpa_get : predList[a]'(by omega) = if P ⟨a, ha⟩ then 1 else 0 := by simp [predList]
-    have hlp_val : (deltaTableList A)[idx]'(by omega) =
+    have hpa_get : predList[a]'(by wr_omega) = if P ⟨a, ha⟩ then 1 else 0 := by simp [predList]
+    have hlp_val : (deltaTableList A)[idx]'(by wr_omega) =
         if ql + qr + ((v >>> X.1) &&& 1) * (1 - (if P ⟨a, ha⟩ then 1 else 0)) = 0 then 0 else 1 := by
       rw [hdt_at, hbx]
-      change (if (ql == 0 && qr == 0 && (!v.testBit X.1 || P ⟨a, ha⟩)) = true then (⟨0, by omega⟩ : Fin 2)
-        else ⟨1, by omega⟩).1 = _
+      change (if (ql == 0 && qr == 0 && (!v.testBit X.1 || P ⟨a, ha⟩)) = true then (⟨0, by wr_omega⟩ : Fin 2)
+        else ⟨1, by wr_omega⟩).1 = _
       cases hx : v.testBit X.1 <;> cases hp' : P ⟨a, ha⟩ <;>
-        rcases (show ql = 0 ∨ ql = 1 by omega) with hq1 | hq1 <;>
-        rcases (show qr = 0 ∨ qr = 1 by omega) with hq2 | hq2 <;> simp [hq1, hq2]
+        rcases (show ql = 0 ∨ ql = 1 by wr_omega) with hq1 | hq1 <;>
+        rcases (show qr = 0 ∨ qr = 1 by wr_omega) with hq2 | hq2 <;> simp [hq1, hq2]
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     have hbx_eq : bx = (v >>> X.1) &&& 1 := by rw [hbx_1, hv_1]
     have hql_eq : rem2_1 / 2 = ql := by rw [hrem2_1]
     have hqr_eq : rem2_1 % 2 = qr := by rw [hrem2_1]
     subst hbx_eq
     rw [hpa_get] at hpa; subst pa
-    have hpa_le1 : (if P ⟨a, ha⟩ = true then 1 else 0) ≤ 1 := by split_ifs <;> omega
+    have hpa_le1 : (if P ⟨a, ha⟩ = true then 1 else 0) ≤ 1 := by split_ifs <;> wr_omega
     have hprod_le1 : ((v >>> X.1) &&& 1) * (1 - (if P ⟨a, ha⟩ = true then 1 else 0)) ≤ 1 := by
-      rw [hbx]; split_ifs <;> omega
+      rw [hbx]; split_ifs <;> wr_omega
     sep_step; rw [hql_eq, hqr_eq] at hbad
     sep_step; sep_step
     · sep_step; sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [hlp_val, ← hbad, hcond]; rfl)
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [hlp_val, ← hbad, hcond]; rfl)
     · sep_step; sep_step
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [hlp_val, ← hbad]; simp [hcond])
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [hlp_val, ← hbad]; simp [hcond])
   · have hbuf_eq : buf = deltaTableList A :=
-      list_eq_of_forall_getD (by omega) (by simpa [hdt_len] using hinv_2)
+      list_eq_of_forall_getD (by wr_omega) (by simpa [hdt_len] using hinv_2)
     subst hbuf_eq
     sep_step; sep_step
     rw [hacc_eq]
@@ -853,17 +853,17 @@ theorem dtaIsSingletonWram_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f (dtaIsSingletonSpec w) := by
   sep_enter ⟨σ, nv, X⟩ with hσ houtw hw10
   dsimp only [dtaIsSingletonSpec] at *
-  set A := DTA.isSingleton σ nv X
-  set tot := 2 ^ nv * 3 * 3
-  set deltaLen := σ * tot
+  wr_set A := DTA.isSingleton σ nv X
+  wr_set tot := 2 ^ nv * 3 * 3
+  wr_set deltaLen := σ * tot
   have hdt_len : (deltaTableList A).length = deltaLen := by
     simpa [A, DTA.isSingleton, tot, deltaLen] using length_deltaTableList A
   have hacc_eq : acceptTableList A = [0, 1, 0] := by
     simp [acceptTableList, A, DTA.isSingleton, List.finRange]
-  have htot_eq : 9 * 2 ^ nv = tot := by omega
-  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; omega
+  have htot_eq : 9 * 2 ^ nv = tot := by wr_omega
+  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; wr_omega
   have htot_lt : tot < 2 ^ w := by
-    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; omega
+    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; wr_omega
   sep_words
   sep_apply free_split_delta_acc out deltaLen 3
   sep_step; rw [htot_eq] at htot_1; subst tot_1
@@ -876,16 +876,16 @@ theorem dtaIsSingletonWram_meets {w : ℕ} {p : Program} {f : ℕ}
       115 * (deltaLen - idx) + 45,
       [Assn.list out st.1, Assn.list (out + deltaLen) (List.replicate 3 0)]⟩)
     with ⟨buf, r1, v0, r2, ql0, qr0, bx0, s0⟩
-  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 3) (by omega) hhi
+  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 3) (by wr_omega) hhi
     have hdt_at := deltaTableList_getElem_decomp A idx hhi ha hv hql hqr
-    set rem1 := idx % tot
-    set v := rem1 / 9
-    set rem2 := rem1 % 9
-    set ql := rem2 / 3
-    set qr := rem2 % 3
+    wr_set rem1 := idx % tot
+    wr_set v := rem1 / 9
+    wr_set rem2 := rem1 % 9
+    wr_set ql := rem2 / 3
+    wr_set qr := rem2 % 3
     have hbx := shr_and_one_eq_testBit v X.1
-    have hbx_le1 : ((v >>> X.1) &&& 1) ≤ 1 := by rw [hbx]; split_ifs <;> omega
-    have hsing_val : (deltaTableList A)[idx]'(by omega) =
+    have hbx_le1 : ((v >>> X.1) &&& 1) ≤ 1 := by rw [hbx]; split_ifs <;> wr_omega
+    have hsing_val : (deltaTableList A)[idx]'(by wr_omega) =
         min (((v >>> X.1) &&& 1) + ql + qr) 2 := by
       rw [hdt_at, hbx]; rfl
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -896,13 +896,13 @@ theorem dtaIsSingletonWram_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; rw [hql_eq, hqr_eq] at hs
     sep_step
     · sep_step; sep_step
-      have h2 : (deltaTableList A)[idx]'(by omega) = 2 := by rw [hsing_val]; omega
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 h2.symm
+      have h2 : (deltaTableList A)[idx]'(by wr_omega) = 2 := by rw [hsing_val]; wr_omega
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 h2.symm
     · sep_step; sep_step
-      have hs' : s = (deltaTableList A)[idx]'(by omega) := by rw [hsing_val]; omega
-      exact list_set_prefix_getD (by omega) (by omega) hinv_2 hs'
+      have hs' : s = (deltaTableList A)[idx]'(by wr_omega) := by rw [hsing_val]; wr_omega
+      exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 hs'
   · have hbuf_eq : buf = deltaTableList A :=
-      list_eq_of_forall_getD (by omega) (by simpa [hdt_len] using hinv_2)
+      list_eq_of_forall_getD (by wr_omega) (by simpa [hdt_len] using hinv_2)
     subst hbuf_eq
     sep_step; sep_step; sep_step
     rw [hacc_eq]
@@ -960,7 +960,7 @@ theorem childStepWram_meets {w : ℕ} {p : Program} {f : ℕ}
   · -- false, false, false
     sep_step; sep_step; sep_step
     · sep_step
-      · sep_run
+      · sep_run; simp [DTA.childStep, hcond_2, hcond_3]
       · sep_step
         · sep_run; simp [DTA.childStep, hcond_2, hcond_4]
         · sep_run; simp [DTA.childStep, hcond_2, hcond_3, hcond_4]
@@ -972,7 +972,7 @@ theorem childStepWram_meets {w : ℕ} {p : Program} {f : ℕ}
   · -- false, false, true
     sep_step; sep_step; sep_step
     · sep_step
-      · sep_run
+      · sep_run; simp [DTA.childStep, hcond_2, hcond_3]
       · sep_step
         · sep_run; simp [DTA.childStep, hcond_2, hcond_4]
         · sep_run; simp [DTA.childStep, hcond_2, hcond_3, hcond_4]
@@ -1056,17 +1056,17 @@ theorem dtaChildRelWram_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     Meets w p f (dtaChildRelSpec w) := by
   sep_enter ⟨σ, nv, dir, X, Y⟩ with hσ houtw hw10
   dsimp only [dtaChildRelSpec] at *
-  set A := DTA.childRel σ nv dir X Y
-  set tot := 2 ^ nv * 4 * 4
-  set deltaLen := σ * tot
+  wr_set A := DTA.childRel σ nv dir X Y
+  wr_set tot := 2 ^ nv * 4 * 4
+  wr_set deltaLen := σ * tot
   have hdt_len : (deltaTableList A).length = deltaLen := by
     simpa [A, DTA.childRel, tot, deltaLen] using length_deltaTableList A
   have hacc_eq : acceptTableList A = [0, 0, 1, 0] := by
     simp [acceptTableList, A, DTA.childRel, List.finRange]
-  have htot_eq : 16 * 2 ^ nv = tot := by omega
-  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; omega
+  have htot_eq : 16 * 2 ^ nv = tot := by wr_omega
+  have htot_pos : 0 < tot := by have := Nat.two_pow_pos nv; wr_omega
   have htot_lt : tot < 2 ^ w := by
-    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; omega
+    have : tot ≤ deltaLen := Nat.le_mul_of_pos_left tot hσ; wr_omega
   sep_words
   sep_apply free_split_delta_acc out deltaLen 4
   sep_step; rw [htot_eq] at htot_1; subst tot_1
@@ -1080,13 +1080,13 @@ theorem dtaChildRelWram_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       165 * (deltaLen - idx) + 50,
       [Assn.list out st.1, Assn.list (out + deltaLen) (List.replicate 4 0)]⟩)
     with ⟨buf, r1, v0, r2, ql0, qr0, bx0, by0, val0⟩
-  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 4) (by omega) hhi
+  · obtain ⟨ha, hv, hql, hqr⟩ := deltaTableList_decomp_lt (σ := σ) (nv := nv) (Q := 4) (by wr_omega) hhi
     have hdt_at := deltaTableList_getElem_decomp A idx hhi ha hv hql hqr
-    set rem1 := idx % tot
-    set v := rem1 / 16
-    set rem2 := rem1 % 16
-    set ql := rem2 / 4
-    set qr := rem2 % 4
+    wr_set rem1 := idx % tot
+    wr_set v := rem1 / 16
+    wr_set rem2 := rem1 % 16
+    wr_set ql := rem2 / 4
+    wr_set qr := rem2 % 4
     have hbx := shr_and_one_eq_testBit v X.1
     have hby := shr_and_one_eq_testBit v Y.1
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
@@ -1096,13 +1096,15 @@ theorem dtaChildRelWram_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     have hqr_eq : rem2_1 % 4 = qr := by rw [hrem2_1]
     subst hbx_eq; subst hby_eq
     sep_step from (dir, v.testBit X.1, v.testBit Y.1, ql, qr)
+    -- preserve `val` equality before store shadows `hval`
+    have hval0 := hval
     sep_step
     have hval_eq : DTA.childStep dir (v.testBit X.1) (v.testBit Y.1) ql qr =
-        (deltaTableList A)[idx]'(by omega) := by
+        (deltaTableList A)[idx]'(by wr_omega) := by
       rw [hdt_at]; rfl
-    exact list_set_prefix_getD (by omega) (by omega) hinv_2 (by rw [hval, hval_eq])
+    exact list_set_prefix_getD (by wr_omega) (by wr_omega) hinv_2 (by rw [hval0, hval_eq])
   · have hbuf_eq : buf = deltaTableList A :=
-      list_eq_of_forall_getD (by omega) (by simpa [hdt_len] using hinv_2)
+      list_eq_of_forall_getD (by wr_omega) (by simpa [hdt_len] using hinv_2)
     subst hbuf_eq
     sep_step; sep_step; sep_step; sep_step
     rw [hacc_eq]

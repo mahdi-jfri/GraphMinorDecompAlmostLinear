@@ -60,7 +60,7 @@ private lemma getElem_congr_idx {α : Type*} {xs : List α} {i j : ℕ}
     xs[i]'hi = xs[j]'hj := by subst h; rfl
 
 private lemma edgeCells_get_fst {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j]'(by rw [length_edgeCells]; omega) = (es.getD j (0, 0)).1 := by
+    (edgeCells es)[j + j]'(by rw [length_edgeCells]; wr_omega) = (es.getD j (0, 0)).1 := by
   rw [List.getD_eq_getElem _ _ hj]
   induction es generalizing j with
   | nil => simp at hj
@@ -74,7 +74,7 @@ private lemma edgeCells_get_fst {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.
       exact ih hk
 
 private lemma edgeCells_get_snd {es : List (ℕ × ℕ)} {j : ℕ} (hj : j < es.length) :
-    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; omega) = (es.getD j (0, 0)).2 := by
+    (edgeCells es)[j + j + 1]'(by rw [length_edgeCells]; wr_omega) = (es.getD j (0, 0)).2 := by
   rw [List.getD_eq_getElem _ _ hj]
   induction es generalizing j with
   | nil => simp at hj
@@ -146,12 +146,12 @@ theorem emitComp3Recs_meets {w : ℕ} {p : Program} {f sortP : ℕ}
   · have hle_c := length_comp3RecsPrefix_le N embR c
     have hU := uniform_comp3RecsPrefix N embR c
     have hfl : (comp3RecsPrefix N embR c).flatten.length = 4 * (comp3RecsPrefix N embR c).length := by
-      have := hU.length_flatten; omega
-    have hO0 : (offsets numC N)[c]'(by omega) = start N c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets numC N)[c + 1]'(by omega) = start N c + (N c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hmono := start_mono N (show c + 1 ≤ numC by omega)
+      have := hU.length_flatten; wr_omega
+    have hO0 : (offsets numC N)[c]'(by wr_omega) = start N c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets numC N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hmono := start_mono N (show c + 1 ≤ numC by wr_omega)
     have hsucc := start_succ N c
     have hstep : comp3RecsPrefix N embR (c + 1) =
         comp3RecsPrefix N embR c ++
@@ -164,18 +164,18 @@ theorem emitComp3Recs_meets {w : ℕ} {p : Program} {f sortP : ℕ}
     sep_step; rw [hO1] at hs1; subst hs1
     sep_step; rw [Nat.add_sub_cancel_left] at hdeg; subst hdeg
     sep_step -- if deg == 3
-    · have hget0 : (targets numC N)[start N c]'(by omega) = (N c).getD 0 0 := by
-        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by omega, targets_getD hhi (by omega)]
-      have hget1 : (targets numC N)[start N c + 1]'(by omega) = (N c).getD 1 0 := by
-        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
-      have hget2 : (targets numC N)[start N c + 2]'(by omega) = (N c).getD 2 0 := by
-        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
+    · have hget0 : (targets numC N)[start N c]'(by wr_omega) = (N c).getD 0 0 := by
+        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by wr_omega, targets_getD hhi (by wr_omega)]
+      have hget1 : (targets numC N)[start N c + 1]'(by wr_omega) = (N c).getD 1 0 := by
+        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
+      have hget2 : (targets numC N)[start N c + 2]'(by wr_omega) = (N c).getD 2 0 := by
+        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
       have hm0 : (N c).getD 0 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       have hm1 : (N c).getD 1 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       have hm2 : (N c).getD 2 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       sep_step; sep_step; rw [hget0] at ha; subst ha
       sep_step; sep_step; rw [← List.getD_eq_getElem embR 0 hm0] at ha; subst ha
       sep_step; sep_step; rw [hget1] at hb; subst hb
@@ -192,9 +192,9 @@ theorem emitComp3Recs_meets {w : ℕ} {p : Program} {f sortP : ℕ}
         have h1 := free_split_add2 (dst + 4 * (comp3RecsPrefix N embR c).length) 4
           (4 * numC - 4 * ((comp3RecsPrefix N embR c).length + 1))
         rw [show 4 * numC - 4 * (comp3RecsPrefix N embR c).length =
-          4 + (4 * numC - 4 * ((comp3RecsPrefix N embR c).length + 1)) by omega,
+          4 + (4 * numC - 4 * ((comp3RecsPrefix N embR c).length + 1)) by wr_omega,
           h1, show dst + 4 * (comp3RecsPrefix N embR c).length + 4 =
-            dst + 4 * ((comp3RecsPrefix N embR c).length + 1) by omega]
+            dst + 4 * ((comp3RecsPrefix N embR c).length + 1) by wr_omega]
       sep_apply hsplit4
       sep_step
       sep_step from (embR.getD ((N c).getD 0 0) 0, embR.getD ((N c).getD 1 0) 0,
@@ -207,7 +207,7 @@ theorem emitComp3Recs_meets {w : ℕ} {p : Program} {f sortP : ℕ}
           Assn.list dst (comp3RecsPrefix N embR (c + 1)).flatten := by
         rw [← hfl, ← Assn.list_append]; congr 1
         rw [hstep, ite_pos'' hcond, List.flatten_append, List.flatten_singleton,
-          show c + c + 1 = 2 * c + 1 by omega]
+          show c + c + 1 = 2 * c + 1 by wr_omega]
       have hlen_s : (comp3RecsPrefix N embR (c + 1)).length = (comp3RecsPrefix N embR c).length + 1 := by
         rw [hstep, ite_pos'' hcond, List.length_append, List.length_singleton]
       sep_apply hcat
@@ -272,20 +272,20 @@ theorem emitDart2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_d := length_dart2RecsPrefix_le P_0 d
     have hU := uniform_dart2RecsPrefix P_0 d
     have hfl : (dart2RecsPrefix P_0 d).flatten.length = 3 * (dart2RecsPrefix P_0 d).length := by
-      have := hU.length_flatten; omega
+      have := hU.length_flatten; wr_omega
     have hstep : dart2RecsPrefix P_0 (d + 1) =
         dart2RecsPrefix P_0 d ++ (if P_0.origin d < P_0.target d then [[P_0.origin d, P_0.target d, 3 * d]] else []) := by
       simp [dart2RecsPrefix, List.range_succ]
-    have hd_lt : d < 2 * P_0.m := by omega
+    have hd_lt : d < 2 * P_0.m := by wr_omega
     have htw_lt : twin d < 2 * P_0.m := twin_lt hd_lt
-    have horig_d : (posRotOrigList P_0)[d]'(by omega) = P_0.origin d := by simp [posRotOrigList]
-    have horig_tw : (posRotOrigList P_0)[twin d]'(by omega) = P_0.target d := by
+    have horig_d : (posRotOrigList P_0)[d]'(by wr_omega) = P_0.origin d := by simp [posRotOrigList]
+    have horig_tw : (posRotOrigList P_0)[twin d]'(by wr_omega) = P_0.target d := by
       simp [posRotOrigList, PosRot.target]
     sep_step; rw [horig_d] at hu; subst hu
     sep_step -- if d % 2 == 0
     · have htw_eq : d + 1 = twin d := by unfold twin; rw [ite_pos'' hcond]
       sep_step
-      sep_step; rw [getElem_congr_idx htw_eq _ (by omega), horig_tw] at hv; subst hv
+      sep_step; rw [getElem_congr_idx htw_eq _ (by wr_omega), horig_tw] at hv; subst hv
       sep_step -- if u < v
       · sep_step; sep_step -- off
         have hsp3 :
@@ -299,9 +299,9 @@ theorem emitDart2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           have h1 := free_split_add2 (dst + 3 * (dart2RecsPrefix P_0 d).length) 3
             (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1))
           rw [show 6 * P_0.m - 3 * (dart2RecsPrefix P_0 d).length =
-            3 + (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1)) by omega,
+            3 + (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1)) by wr_omega,
             h1, free_split_3, show dst + 3 * (dart2RecsPrefix P_0 d).length + 3 =
-              dst + 3 * ((dart2RecsPrefix P_0 d).length + 1) by omega]
+              dst + 3 * ((dart2RecsPrefix P_0 d).length + 1) by wr_omega]
         sep_apply hsp3
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step -- writes
         sep_apply (list_of_3 (dst + 3 * (dart2RecsPrefix P_0 d).length)
@@ -312,14 +312,14 @@ theorem emitDart2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
               [P_0.origin d, P_0.target d, d + d + d] =
             Assn.list dst (dart2RecsPrefix P_0 (d + 1)).flatten := by
           rw [← hfl, ← Assn.list_append]; congr 1
-          rw [hstep, ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show d + d + d = 3 * d by omega]
+          rw [hstep, ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show d + d + d = 3 * d by wr_omega]
         have hlen_s : (dart2RecsPrefix P_0 (d + 1)).length = (dart2RecsPrefix P_0 d).length + 1 := by
           rw [hstep, ite_pos'' hcond_1, List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
-      · rw [hstep, ite_neg'' (by omega : ¬ P_0.origin d < P_0.target d), List.append_nil]; sep_run
+      · rw [hstep, ite_neg'' (by wr_omega : ¬ P_0.origin d < P_0.target d), List.append_nil]; sep_run
     · have htw_eq : d - 1 = twin d := by unfold twin; rw [ite_neg'' hcond]
       sep_step
-      sep_step; rw [getElem_congr_idx htw_eq _ (by omega), horig_tw] at hv; subst hv
+      sep_step; rw [getElem_congr_idx htw_eq _ (by wr_omega), horig_tw] at hv; subst hv
       sep_step -- if u < v
       · sep_step; sep_step -- off
         have hsp3 :
@@ -333,9 +333,9 @@ theorem emitDart2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           have h1 := free_split_add2 (dst + 3 * (dart2RecsPrefix P_0 d).length) 3
             (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1))
           rw [show 6 * P_0.m - 3 * (dart2RecsPrefix P_0 d).length =
-            3 + (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1)) by omega,
+            3 + (6 * P_0.m - 3 * ((dart2RecsPrefix P_0 d).length + 1)) by wr_omega,
             h1, free_split_3, show dst + 3 * (dart2RecsPrefix P_0 d).length + 3 =
-              dst + 3 * ((dart2RecsPrefix P_0 d).length + 1) by omega]
+              dst + 3 * ((dart2RecsPrefix P_0 d).length + 1) by wr_omega]
         sep_apply hsp3
         sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
         sep_apply (list_of_3 (dst + 3 * (dart2RecsPrefix P_0 d).length)
@@ -346,12 +346,12 @@ theorem emitDart2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
               [P_0.origin d, P_0.target d, d + d + d] =
             Assn.list dst (dart2RecsPrefix P_0 (d + 1)).flatten := by
           rw [← hfl, ← Assn.list_append]; congr 1
-          rw [hstep, ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show d + d + d = 3 * d by omega]
+          rw [hstep, ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show d + d + d = 3 * d by wr_omega]
         have hlen_s : (dart2RecsPrefix P_0 (d + 1)).length = (dart2RecsPrefix P_0 d).length + 1 := by
           rw [hstep, ite_pos'' hcond_1, List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
-      · rw [hstep, ite_neg'' (by omega : ¬ P_0.origin d < P_0.target d), List.append_nil]; sep_run
-  · subst hm2; rw [show P_0.m + P_0.m = 2 * P_0.m by omega]
+      · rw [hstep, ite_neg'' (by wr_omega : ¬ P_0.origin d < P_0.target d), List.append_nil]; sep_run
+  · subst hm2; rw [show P_0.m + P_0.m = 2 * P_0.m by wr_omega]
     have hle := length_dart2RecsPrefix_le P_0 (2 * P_0.m)
     sep_step
 
@@ -413,12 +413,12 @@ theorem emitComp2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_c := length_comp2RecsPrefix_le N embR c
     have hU := uniform_comp2RecsPrefix N embR c
     have hfl : (comp2RecsPrefix N embR c).flatten.length = 3 * (comp2RecsPrefix N embR c).length := by
-      have := hU.length_flatten; omega
-    have hO0 : (offsets numC N)[c]'(by omega) = start N c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets numC N)[c + 1]'(by omega) = start N c + (N c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hmono := start_mono N (show c + 1 ≤ numC by omega)
+      have := hU.length_flatten; wr_omega
+    have hO0 : (offsets numC N)[c]'(by wr_omega) = start N c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets numC N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hmono := start_mono N (show c + 1 ≤ numC by wr_omega)
     have hsucc := start_succ N c
     have hstep : comp2RecsPrefix N embR (c + 1) =
         comp2RecsPrefix N embR c ++
@@ -432,14 +432,14 @@ theorem emitComp2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; rw [hO1] at hs1; subst hs1
     sep_step; rw [Nat.add_sub_cancel_left] at hdeg; subst hdeg
     sep_step -- if deg == 2
-    · have hget0 : (targets numC N)[start N c]'(by omega) = (N c).getD 0 0 := by
-        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by omega, targets_getD hhi (by omega)]
-      have hget1 : (targets numC N)[start N c + 1]'(by omega) = (N c).getD 1 0 := by
-        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by omega)]
+    · have hget0 : (targets numC N)[start N c]'(by wr_omega) = (N c).getD 0 0 := by
+        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by wr_omega, targets_getD hhi (by wr_omega)]
+      have hget1 : (targets numC N)[start N c + 1]'(by wr_omega) = (N c).getD 1 0 := by
+        rw [← List.getD_eq_getElem _ 0, targets_getD hhi (by wr_omega)]
       have hm0 : (N c).getD 0 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       have hm1 : (N c).getD 1 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       sep_step; sep_step; rw [hget0] at ha; subst ha
       sep_step; sep_step; rw [← List.getD_eq_getElem embR 0 hm0] at ha; subst ha
       sep_step; sep_step; rw [hget1] at hb; subst hb
@@ -455,9 +455,9 @@ theorem emitComp2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
         have h1 := free_split_add2 (dst + 3 * (comp2RecsPrefix N embR c).length) 3
           (3 * numC - 3 * ((comp2RecsPrefix N embR c).length + 1))
         rw [show 3 * numC - 3 * (comp2RecsPrefix N embR c).length =
-          3 + (3 * numC - 3 * ((comp2RecsPrefix N embR c).length + 1)) by omega,
+          3 + (3 * numC - 3 * ((comp2RecsPrefix N embR c).length + 1)) by wr_omega,
           h1, free_split_3, show dst + 3 * (comp2RecsPrefix N embR c).length + 3 =
-            dst + 3 * ((comp2RecsPrefix N embR c).length + 1) by omega]
+            dst + 3 * ((comp2RecsPrefix N embR c).length + 1) by wr_omega]
       sep_step; sep_step -- if b < a
       · sep_step; sep_step; subst hlo_2
         sep_step; subst hhi_1
@@ -473,7 +473,7 @@ theorem emitComp2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
             Assn.list dst (comp2RecsPrefix N embR (c + 1)).flatten := by
           rw [← hfl, ← Assn.list_append]; congr 1
           rw [hstep, ite_pos'' hcond]; dsimp only
-          rw [ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by omega]
+          rw [ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by wr_omega]
         have hlen_s : (comp2RecsPrefix N embR (c + 1)).length = (comp2RecsPrefix N embR c).length + 1 := by
           rw [hstep, ite_pos'' hcond]; dsimp only; rw [ite_pos'' hcond_1, List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
@@ -491,11 +491,11 @@ theorem emitComp2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
             Assn.list dst (comp2RecsPrefix N embR (c + 1)).flatten := by
           rw [← hfl, ← Assn.list_append]; congr 1
           rw [hstep, ite_pos'' hcond]; dsimp only
-          rw [ite_neg'' (by omega : ¬ embR.getD ((N c).getD 1 0) 0 < embR.getD ((N c).getD 0 0) 0),
-            List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by omega]
+          rw [ite_neg'' (by wr_omega : ¬ embR.getD ((N c).getD 1 0) 0 < embR.getD ((N c).getD 0 0) 0),
+            List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by wr_omega]
         have hlen_s : (comp2RecsPrefix N embR (c + 1)).length = (comp2RecsPrefix N embR c).length + 1 := by
           rw [hstep, ite_pos'' hcond]; dsimp only
-          rw [ite_neg'' (by omega : ¬ embR.getD ((N c).getD 1 0) 0 < embR.getD ((N c).getD 0 0) 0),
+          rw [ite_neg'' (by wr_omega : ¬ embR.getD ((N c).getD 1 0) 0 < embR.getD ((N c).getD 0 0) 0),
             List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
     · rw [hstep, ite_neg'' hcond, List.append_nil]; sep_run
@@ -540,7 +540,7 @@ theorem emitEdge2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter C_B with hcPtr hdst h3m hw2
   have hc_split : Assn.list cPtr C_B.encode =
       (cPtr ↦ C_B.n) * (cPtr + 1 ↦ C_B.m) * Assn.list (cPtr + 2) (edgeCells C_B.edges) := by
-    rw [Wram.list_encode_eq cPtr C_B, show cPtr + 1 + 1 = cPtr + 2 by omega]
+    rw [Wram.list_encode_eq cPtr C_B, show cPtr + 1 + 1 = cPtr + 2 by wr_omega]
   sep_apply hc_split
   sep_apply (show Assn.free dst (3 * C_B.m) =
       Assn.list dst (edge2RecsPrefix C_B 0).flatten *
@@ -559,7 +559,7 @@ theorem emitEdge2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_j := length_edge2RecsPrefix_le C_B j
     have hU := uniform_edge2RecsPrefix C_B j
     have hfl : (edge2RecsPrefix C_B j).flatten.length = 3 * (edge2RecsPrefix C_B j).length := by
-      have := hU.length_flatten; omega
+      have := hU.length_flatten; wr_omega
     have hstep : edge2RecsPrefix C_B (j + 1) =
         edge2RecsPrefix C_B j ++
           (let e := C_B.edges.getD j (0, 0)
@@ -581,9 +581,9 @@ theorem emitEdge2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
         have h1 := free_split_add2 (dst + 3 * (edge2RecsPrefix C_B j).length) 3
           (3 * C_B.m - 3 * ((edge2RecsPrefix C_B j).length + 1))
         rw [show 3 * C_B.m - 3 * (edge2RecsPrefix C_B j).length =
-          3 + (3 * C_B.m - 3 * ((edge2RecsPrefix C_B j).length + 1)) by omega,
+          3 + (3 * C_B.m - 3 * ((edge2RecsPrefix C_B j).length + 1)) by wr_omega,
           h1, free_split_3, show dst + 3 * (edge2RecsPrefix C_B j).length + 3 =
-            dst + 3 * ((edge2RecsPrefix C_B j).length + 1) by omega]
+            dst + 3 * ((edge2RecsPrefix C_B j).length + 1) by wr_omega]
       sep_step; sep_step -- if v < u
       · sep_step; sep_step; subst hlo_1
         sep_step; sep_step; subst hhi_1
@@ -600,7 +600,7 @@ theorem emitEdge2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [← hfl, ← Assn.list_append]; congr 1
           rw [hstep]; dsimp only
           rw [ite_neg'' hcond, ite_pos'' hcond_1, List.flatten_append, List.flatten_singleton,
-            show j + j + j + 2 = 3 * j + 2 by omega]
+            show j + j + j + 2 = 3 * j + 2 by wr_omega]
         have hlen_s : (edge2RecsPrefix C_B (j + 1)).length = (edge2RecsPrefix C_B j).length + 1 := by
           rw [hstep]; dsimp only; rw [ite_neg'' hcond, ite_pos'' hcond_1, List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
@@ -619,13 +619,13 @@ theorem emitEdge2Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           rw [← hfl, ← Assn.list_append]; congr 1
           rw [hstep]; dsimp only
           rw [ite_neg'' hcond,
-            ite_neg'' (by omega : ¬ (C_B.edges.getD j (0, 0)).2 < (C_B.edges.getD j (0, 0)).1),
+            ite_neg'' (by wr_omega : ¬ (C_B.edges.getD j (0, 0)).2 < (C_B.edges.getD j (0, 0)).1),
             List.flatten_append, List.flatten_singleton,
-            show j + j + j + 2 = 3 * j + 2 by omega]
+            show j + j + j + 2 = 3 * j + 2 by wr_omega]
         have hlen_s : (edge2RecsPrefix C_B (j + 1)).length = (edge2RecsPrefix C_B j).length + 1 := by
           rw [hstep]; dsimp only
           rw [ite_neg'' hcond,
-            ite_neg'' (by omega : ¬ (C_B.edges.getD j (0, 0)).2 < (C_B.edges.getD j (0, 0)).1),
+            ite_neg'' (by wr_omega : ¬ (C_B.edges.getD j (0, 0)).2 < (C_B.edges.getD j (0, 0)).1),
             List.length_append, List.length_singleton]
         sep_apply hcat; rw [hlen_s]; sep_run
   · have hle := length_edge2RecsPrefix_le C_B C_B.m
@@ -681,18 +681,18 @@ theorem emitComp0Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_c := length_comp0RecsPrefix_le N c
     have hU := uniform_comp0RecsPrefix N c
     have hfl : (comp0RecsPrefix N c).flatten.length = 2 * (comp0RecsPrefix N c).length := by
-      have := hU.length_flatten; omega
-    have hO0 : (offsets numC N)[c]'(by omega) = start N c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets numC N)[c + 1]'(by omega) = start N c + (N c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
+      have := hU.length_flatten; wr_omega
+    have hO0 : (offsets numC N)[c]'(by wr_omega) = start N c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets numC N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
     have hstep : comp0RecsPrefix N (c + 1) =
         comp0RecsPrefix N c ++ (if (N c).length = 0 then [[0, 3 * c]] else []) := by
       simp [comp0RecsPrefix, List.range_succ]
     sep_step; rw [hO0] at hs0; subst hs0
     sep_step; rw [hO1] at hs1; subst hs1
     sep_step -- if s1 == s0
-    · have hl0 : (N c).length = 0 := by omega
+    · have hl0 : (N c).length = 0 := by wr_omega
       sep_step; sep_step -- off
       have hsp2 :
           Assn.free (dst + 2 * (comp0RecsPrefix N c).length)
@@ -704,9 +704,9 @@ theorem emitComp0Recs_meets {w : ℕ} {p : Program} {f : ℕ}
         have h1 := free_split_add2 (dst + 2 * (comp0RecsPrefix N c).length) 2
           (2 * numC - 2 * ((comp0RecsPrefix N c).length + 1))
         rw [show 2 * numC - 2 * (comp0RecsPrefix N c).length =
-          2 + (2 * numC - 2 * ((comp0RecsPrefix N c).length + 1)) by omega,
+          2 + (2 * numC - 2 * ((comp0RecsPrefix N c).length + 1)) by wr_omega,
           h1, free_split_2, show dst + 2 * (comp0RecsPrefix N c).length + 2 =
-            dst + 2 * ((comp0RecsPrefix N c).length + 1) by omega]
+            dst + 2 * ((comp0RecsPrefix N c).length + 1) by wr_omega]
       sep_apply hsp2
       sep_step; sep_step; sep_step; sep_step
       sep_apply (list_of_2 (dst + 2 * (comp0RecsPrefix N c).length) 0 (c + c + c))
@@ -715,11 +715,11 @@ theorem emitComp0Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           Assn.list (dst + 2 * (comp0RecsPrefix N c).length) [0, c + c + c] =
           Assn.list dst (comp0RecsPrefix N (c + 1)).flatten := by
         rw [← hfl, ← Assn.list_append]; congr 1
-        rw [hstep, ite_pos'' hl0, List.flatten_append, List.flatten_singleton, show c + c + c = 3 * c by omega]
+        rw [hstep, ite_pos'' hl0, List.flatten_append, List.flatten_singleton, show c + c + c = 3 * c by wr_omega]
       have hlen_s : (comp0RecsPrefix N (c + 1)).length = (comp0RecsPrefix N c).length + 1 := by
         rw [hstep, ite_pos'' hl0, List.length_append, List.length_singleton]
       sep_apply hcat; rw [hlen_s]; sep_run
-    · have hlne : (N c).length ≠ 0 := by omega
+    · have hlne : (N c).length ≠ 0 := by wr_omega
       rw [hstep, ite_neg'' hlne, List.append_nil]; sep_run
   · have hle := length_comp0RecsPrefix_le N numC
     sep_step
@@ -779,12 +779,12 @@ theorem emitComp1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_c := length_comp1RecsPrefix_le N embR c
     have hU := uniform_comp1RecsPrefix N embR c
     have hfl : (comp1RecsPrefix N embR c).flatten.length = 2 * (comp1RecsPrefix N embR c).length := by
-      have := hU.length_flatten; omega
-    have hO0 : (offsets numC N)[c]'(by omega) = start N c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
-    have hO1 : (offsets numC N)[c + 1]'(by omega) = start N c + (N c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega), start_succ]
-    have hmono := start_mono N (show c + 1 ≤ numC by omega)
+      have := hU.length_flatten; wr_omega
+    have hO0 : (offsets numC N)[c]'(by wr_omega) = start N c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
+    have hO1 : (offsets numC N)[c + 1]'(by wr_omega) = start N c + (N c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega), start_succ]
+    have hmono := start_mono N (show c + 1 ≤ numC by wr_omega)
     have hsucc := start_succ N c
     have hstep : comp1RecsPrefix N embR (c + 1) =
         comp1RecsPrefix N embR c ++
@@ -794,10 +794,10 @@ theorem emitComp1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; rw [hO1] at hs1; subst hs1
     sep_step; rw [Nat.add_sub_cancel_left] at hdeg; subst hdeg
     sep_step -- if deg == 1
-    · have hget0 : (targets numC N)[start N c]'(by omega) = (N c).getD 0 0 := by
-        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by omega, targets_getD hhi (by omega)]
+    · have hget0 : (targets numC N)[start N c]'(by wr_omega) = (N c).getD 0 0 := by
+        rw [← List.getD_eq_getElem _ 0, show start N c = start N c + 0 by wr_omega, targets_getD hhi (by wr_omega)]
       have hm0 : (N c).getD 0 0 < embR.length :=
-        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _)
+        hN c hhi _ (by rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _)
       sep_step; sep_step; rw [hget0] at hu; subst hu
       sep_step; sep_step; rw [← List.getD_eq_getElem embR 0 hm0] at hu; subst hu
       sep_step; sep_step -- off
@@ -811,9 +811,9 @@ theorem emitComp1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
         have h1 := free_split_add2 (dst + 2 * (comp1RecsPrefix N embR c).length) 2
           (2 * numC - 2 * ((comp1RecsPrefix N embR c).length + 1))
         rw [show 2 * numC - 2 * (comp1RecsPrefix N embR c).length =
-          2 + (2 * numC - 2 * ((comp1RecsPrefix N embR c).length + 1)) by omega,
+          2 + (2 * numC - 2 * ((comp1RecsPrefix N embR c).length + 1)) by wr_omega,
           h1, free_split_2, show dst + 2 * (comp1RecsPrefix N embR c).length + 2 =
-            dst + 2 * ((comp1RecsPrefix N embR c).length + 1) by omega]
+            dst + 2 * ((comp1RecsPrefix N embR c).length + 1) by wr_omega]
       sep_apply hsp2
       sep_step; sep_step; sep_step; sep_step
       sep_apply (list_of_2 (dst + 2 * (comp1RecsPrefix N embR c).length)
@@ -824,7 +824,7 @@ theorem emitComp1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
             [embR.getD ((N c).getD 0 0) 0, c + c + c + 1] =
           Assn.list dst (comp1RecsPrefix N embR (c + 1)).flatten := by
         rw [← hfl, ← Assn.list_append]; congr 1
-        rw [hstep, ite_pos'' hcond, List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by omega]
+        rw [hstep, ite_pos'' hcond, List.flatten_append, List.flatten_singleton, show c + c + c + 1 = 3 * c + 1 by wr_omega]
       have hlen_s : (comp1RecsPrefix N embR (c + 1)).length = (comp1RecsPrefix N embR c).length + 1 := by
         rw [hstep, ite_pos'' hcond, List.length_append, List.length_singleton]
       sep_apply hcat; rw [hlen_s]; sep_run
@@ -868,7 +868,7 @@ theorem emitLoop1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_enter C_B with hcPtr hdst h3m hw2
   have hc_split : Assn.list cPtr C_B.encode =
       (cPtr ↦ C_B.n) * (cPtr + 1 ↦ C_B.m) * Assn.list (cPtr + 2) (edgeCells C_B.edges) := by
-    rw [Wram.list_encode_eq cPtr C_B, show cPtr + 1 + 1 = cPtr + 2 by omega]
+    rw [Wram.list_encode_eq cPtr C_B, show cPtr + 1 + 1 = cPtr + 2 by wr_omega]
   sep_apply hc_split
   sep_apply (show Assn.free dst (2 * C_B.m) =
       Assn.list dst (loop1RecsPrefix C_B 0).flatten *
@@ -887,7 +887,7 @@ theorem emitLoop1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hle_j := length_loop1RecsPrefix_le C_B j
     have hU := uniform_loop1RecsPrefix C_B j
     have hfl : (loop1RecsPrefix C_B j).flatten.length = 2 * (loop1RecsPrefix C_B j).length := by
-      have := hU.length_flatten; omega
+      have := hU.length_flatten; wr_omega
     have hstep : loop1RecsPrefix C_B (j + 1) =
         loop1RecsPrefix C_B j ++
           (let e := C_B.edges.getD j (0, 0)
@@ -908,9 +908,9 @@ theorem emitLoop1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
         have h1 := free_split_add2 (dst + 2 * (loop1RecsPrefix C_B j).length) 2
           (2 * C_B.m - 2 * ((loop1RecsPrefix C_B j).length + 1))
         rw [show 2 * C_B.m - 2 * (loop1RecsPrefix C_B j).length =
-          2 + (2 * C_B.m - 2 * ((loop1RecsPrefix C_B j).length + 1)) by omega,
+          2 + (2 * C_B.m - 2 * ((loop1RecsPrefix C_B j).length + 1)) by wr_omega,
           h1, free_split_2, show dst + 2 * (loop1RecsPrefix C_B j).length + 2 =
-            dst + 2 * ((loop1RecsPrefix C_B j).length + 1) by omega]
+            dst + 2 * ((loop1RecsPrefix C_B j).length + 1) by wr_omega]
       sep_apply hsp2
       sep_step; sep_step; sep_step; sep_step
       sep_apply (list_of_2 (dst + 2 * (loop1RecsPrefix C_B j).length)
@@ -922,7 +922,7 @@ theorem emitLoop1Recs_meets {w : ℕ} {p : Program} {f : ℕ}
           Assn.list dst (loop1RecsPrefix C_B (j + 1)).flatten := by
         rw [← hfl, ← Assn.list_append]; congr 1
         rw [hstep]; dsimp only
-        rw [ite_pos'' hcond, List.flatten_append, List.flatten_singleton, show j + j + j + 2 = 3 * j + 2 by omega]
+        rw [ite_pos'' hcond, List.flatten_append, List.flatten_singleton, show j + j + j + 2 = 3 * j + 2 by wr_omega]
       have hlen_s : (loop1RecsPrefix C_B (j + 1)).length = (loop1RecsPrefix C_B j).length + 1 := by
         rw [hstep]; dsimp only; rw [ite_pos'' hcond, List.length_append, List.length_singleton]
       sep_apply hcat; rw [hlen_s]; sep_run
@@ -985,13 +985,13 @@ theorem sortRecs3_meets {w : ℕ} {p : Program} {f csP : ℕ}
   sep_step from (nB, 4, 0, countSortList nB 1 (countSortList nB 2 L),
     (countSortList nB 2 L).flatten, csOffList nB 1 (countSortList nB 2 L) 0)
   have hlen_fl1 : (countSortList nB 1 (countSortList nB 2 L)).flatten.length = 4 * L.length := by
-    rw [hL1_U.length_flatten, hlen1]; omega
+    rw [hL1_U.length_flatten, hlen1]; wr_omega
   have hlen_co3 : (csOffList nB 0 (countSortList nB 1 (countSortList nB 2 L)) 0).length = nB :=
     length_csOffList ..
   sep_apply (Assn.list_le_block hlen_fl1)
   sep_apply (Assn.list_le_block hlen_co3)
   sep_run
-  rw [hlen2, hlen1]; push_cast; linarith
+  rw [hlen2, hlen1]; push_cast; wr_linarith
 
 /-- 2-pass stable radix sort of `nRec` width-3 records at `bufA` by fields `1, 0` (keys `< nB`),
 storing the sorted result back in `bufA`. -/
@@ -1032,21 +1032,21 @@ theorem sortRecs2_meets {w : ℕ} {p : Program} {f csP : ℕ}
   have hlen_co1 : (csOffList nB 1 L 0).length = nB := length_csOffList ..
   sep_step from (nB, 3, 0, countSortList nB 1 L, L.flatten, csOffList nB 1 L 0)
   have hlen_fl1 : (countSortList nB 1 L).flatten.length = 3 * L.length := by
-    rw [hL1_U.length_flatten, hlen1]; omega
+    rw [hL1_U.length_flatten, hlen1]; wr_omega
   have hlen_co2 : (csOffList nB 0 (countSortList nB 1 L) 0).length = nB := length_csOffList ..
   sep_apply (Assn.list_le_block hlen_fl1)
   sep_apply (Assn.list_le_block hlen_co2)
   sep_run
-  rw [hlen1]; push_cast; linarith
+  rw [hlen1]; push_cast; wr_linarith
 
 /-! ## Section 3: Run-end finders (`findRunEnd3`, `findRunEnd2`, `findRunEnd10`) -/
 
 private lemma flatten_getElem_rec {m : ℕ} {L : List (List ℕ)} (hU : Uniform m L)
     {j kf : ℕ} (hj : j < L.length) (hkf : kf < m) :
-    L.flatten[j * m + kf]'(by rw [hU.length_flatten]; have := Nat.mul_le_mul_right m hj; rw [Nat.succ_mul] at this; omega) =
+    L.flatten[j * m + kf]'(by rw [hU.length_flatten]; have := Nat.mul_le_mul_right m hj; rw [Nat.succ_mul] at this; wr_omega) =
       (L.getD j []).getD kf 0 := by
   have hlt : j * m + kf < L.flatten.length := by
-    rw [hU.length_flatten]; have := Nat.mul_le_mul_right m hj; rw [Nat.succ_mul] at this; omega
+    rw [hU.length_flatten]; have := Nat.mul_le_mul_right m hj; rw [Nat.succ_mul] at this; wr_omega
   rw [List.getD_eq_getElem _ _ hj, ← hU.getD_key 0 hj hkf hlt]
 
 private lemma flatten_getElem_rec_eq {m : ℕ} {L : List (List ℕ)} (hU : Uniform m L)
@@ -1098,49 +1098,49 @@ theorem findRunEnd3_meets {w : ℕ} {p : Program} {f : ℕ}
       110 * (runEnd3 x.1 x.2 - x.2 + 1) + 60) := by
   sep_enter ⟨recs, i⟩ with hU hi hrp hw4
   have hfl : recs.flatten.length = recs.length * 4 := hU.length_flatten
-  set s0 := (recs.getD i []).getD 0 0
-  set s1 := (recs.getD i []).getD 1 0
-  set s2 := (recs.getD i []).getD 2 0
+  wr_set s0 := (recs.getD i []).getD 0 0
+  wr_set s1 := (recs.getD i []).getD 1 0
+  wr_set s2 := (recs.getD i []).getD 2 0
   have he_def : runEnd3.go recs s0 s1 s2 i = runEnd3 recs i := rfl
-  have hbd := runEnd3_go_bounds recs s0 s1 s2 i (by omega)
+  have hbd := runEnd3_go_bounds recs s0 s1 s2 i (by wr_omega)
   rw [he_def] at hbd
-  set e := runEnd3 recs i
+  wr_set e := runEnd3 recs i
   have hgo_eq : ∀ j, i ≤ j → j ≤ e → runEnd3.go recs s0 s1 s2 j = e := by
     intro j hj1 hj2
     induction hdiff : e - j generalizing j with
     | zero =>
-      have hje : j = e := by omega
+      have hje : j = e := by wr_omega
       subst hje
       unfold runEnd3.go
       by_cases hlt : e < recs.length
       · simp only [hlt, ↓reduceDIte]
         rcases hbd.2.2.2 with heq | hne
-        · omega
+        · wr_omega
         · rw [ite_neg'' hne]
       · simp only [hlt, ↓reduceDIte]
     | succ d ih =>
-      have hjlt : j < e := by omega
+      have hjlt : j < e := by wr_omega
       have hcond := hbd.2.2.1 j hj1 hjlt
       unfold runEnd3.go
-      simp only [show j < recs.length by omega, ↓reduceDIte, hcond]
-      exact ih (j + 1) (by omega) (by omega) (by omega)
+      simp only [show j < recs.length by wr_omega, ↓reduceDIte, hcond]
+      exact ih (j + 1) (by wr_omega) (by wr_omega) (by wr_omega)
   sep_step -- base
-  sep_step with hs0_v; rw [flatten_getElem_rec_eq hU i 0 (by omega) hi (by omega)] at hs0_v; subst hs0_v
-  sep_step with hs1_v; rw [flatten_getElem_rec_eq hU i 1 (by omega) hi (by omega)] at hs1_v; subst hs1_v
-  sep_step with hs2_v; rw [flatten_getElem_rec_eq hU i 2 (by omega) hi (by omega)] at hs2_v; subst hs2_v
+  sep_step with hs0_v; rw [flatten_getElem_rec_eq hU i 0 (by wr_omega) hi (by wr_omega)] at hs0_v; subst hs0_v
+  sep_step with hs1_v; rw [flatten_getElem_rec_eq hU i 1 (by wr_omega) hi (by wr_omega)] at hs1_v; subst hs1_v
+  sep_step with hs2_v; rw [flatten_getElem_rec_eq hU i 2 (by wr_omega) hi (by wr_omega)] at hs2_v; subst hs2_v
   sep_step; sep_step -- j, go
   sep_while (fun st : ℕ × ℕ => (⟨[rp, recs.length, i, base, s0, s1, s2, st.1, st.2, 0, 0, 0, 0, 0],
       i ≤ st.1 ∧ st.1 ≤ e ∧ ¬ 2 ≤ st.2 ∧ (st.2 = 0 → st.1 = e),
       95 * (e - st.1 + st.2) + 15, [Assn.list rp recs.flatten]⟩ : SInv))
     (fun st => e - st.1 + st.2) from (i, 1) with ⟨j, go⟩
-  · have hgo1 : go = 1 := by omega
+  · have hgo1 : go = 1 := by wr_omega
     subst hgo1
     sep_step -- if j < nRec
     · sep_step -- p
-      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by omega) hcond_1 (by omega)] at ha0; subst ha0
-      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by omega) hcond_1 (by omega)] at ha1; subst ha1
-      sep_step; rw [flatten_getElem_rec_eq hU j 2 (by omega) hcond_1 (by omega)] at ha2; subst ha2
-      sep_step; rw [flatten_getElem_rec_eq hU j 3 (by omega) hcond_1 (by omega)] at htg; subst htg
+      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by wr_omega) hcond_1 (by wr_omega)] at ha0; subst ha0
+      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by wr_omega) hcond_1 (by wr_omega)] at ha1; subst ha1
+      sep_step; rw [flatten_getElem_rec_eq hU j 2 (by wr_omega) hcond_1 (by wr_omega)] at ha2; subst ha2
+      sep_step; rw [flatten_getElem_rec_eq hU j 3 (by wr_omega) hcond_1 (by wr_omega)] at htg; subst htg
       sep_step -- a0 == s0
       · sep_step -- a1 == s1
         · sep_step -- a2 == s2
@@ -1148,28 +1148,28 @@ theorem findRunEnd3_meets {w : ℕ} {p : Program} {f : ℕ}
             · have hje_ne : j ≠ e := by
                 intro hEq; subst hEq
                 rcases hbd.2.2.2 with h1 | h2
-                · omega
+                · wr_omega
                 · exact h2 ⟨hcond_2, hcond_3, hcond_4, hcond_5⟩
               sep_run
             · have hje : j = e := by
                 by_contra hne
-                have := hbd.2.2.1 j (by omega) (by omega); exact hcond_5 this.2.2.2
+                have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_5 this.2.2.2
               sep_run
           · have hje : j = e := by
               by_contra hne
-              have := hbd.2.2.1 j (by omega) (by omega); exact hcond_4 this.2.2.1
+              have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_4 this.2.2.1
             sep_run
         · have hje : j = e := by
             by_contra hne
-            have := hbd.2.2.1 j (by omega) (by omega); exact hcond_3 this.2.1
+            have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_3 this.2.1
           sep_run
       · have hje : j = e := by
           by_contra hne
-          have := hbd.2.2.1 j (by omega) (by omega); exact hcond_2 this.1
+          have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_2 this.1
         sep_run
-    · have hje : j = e := by omega
+    · have hje : j = e := by wr_omega
       sep_run
-  · have hje : j = e := by omega
+  · have hje : j = e := by wr_omega
     subst hje; sep_step
 
 /-- Find `runEnd2 recs i` for a width-3 record table `recs` at `i < nRec`. -/
@@ -1212,50 +1212,50 @@ theorem findRunEnd2_meets {w : ℕ} {p : Program} {f : ℕ}
       95 * (runEnd2 x.1 x.2 - x.2 + 1) + 55) := by
   sep_enter ⟨recs, i⟩ with hU hi hrp hw3
   have hfl : recs.flatten.length = recs.length * 3 := hU.length_flatten
-  set a := (recs.getD i []).getD 0 0
-  set b := (recs.getD i []).getD 1 0
-  set kd := (recs.getD i []).getD 2 0 % 3
+  wr_set a := (recs.getD i []).getD 0 0
+  wr_set b := (recs.getD i []).getD 1 0
+  wr_set kd := (recs.getD i []).getD 2 0 % 3
   have he_def : runEnd2.go recs a b kd i = runEnd2 recs i := rfl
-  have hbd := runEnd2_go_bounds recs a b kd i (by omega)
+  have hbd := runEnd2_go_bounds recs a b kd i (by wr_omega)
   rw [he_def] at hbd
-  set e := runEnd2 recs i
+  wr_set e := runEnd2 recs i
   sep_step -- base
-  sep_step with ha_v; rw [flatten_getElem_rec_eq hU i 0 (by omega) hi (by omega)] at ha_v; subst ha_v
-  sep_step with hb_v; rw [flatten_getElem_rec_eq hU i 1 (by omega) hi (by omega)] at hb_v; subst hb_v
-  sep_step with hkd_v; rw [flatten_getElem_rec_eq hU i 2 (by omega) hi (by omega)] at hkd_v; subst hkd_v
+  sep_step with ha_v; rw [flatten_getElem_rec_eq hU i 0 (by wr_omega) hi (by wr_omega)] at ha_v; subst ha_v
+  sep_step with hb_v; rw [flatten_getElem_rec_eq hU i 1 (by wr_omega) hi (by wr_omega)] at hb_v; subst hb_v
+  sep_step with hkd_v; rw [flatten_getElem_rec_eq hU i 2 (by wr_omega) hi (by wr_omega)] at hkd_v; subst hkd_v
   sep_step; sep_step
   sep_while (fun st : ℕ × ℕ => (⟨[rp, recs.length, i, base, a, b, kd, st.1, st.2, 0, 0, 0, 0],
       i ≤ st.1 ∧ st.1 ≤ e ∧ ¬ 2 ≤ st.2 ∧ (st.2 = 0 → st.1 = e),
       85 * (e - st.1 + st.2) + 15, [Assn.list rp recs.flatten]⟩ : SInv))
     (fun st => e - st.1 + st.2) from (i, 1) with ⟨j, go⟩
-  · have hgo1 : go = 1 := by omega
+  · have hgo1 : go = 1 := by wr_omega
     subst hgo1
     sep_step -- if j < nRec
     · sep_step -- p
-      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by omega) hcond_1 (by omega)] at hx0; subst hx0
-      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by omega) hcond_1 (by omega)] at hx1; subst hx1
-      sep_step; rw [flatten_getElem_rec_eq hU j 2 (by omega) hcond_1 (by omega)] at hk2; subst hk2
+      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by wr_omega) hcond_1 (by wr_omega)] at hx0; subst hx0
+      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by wr_omega) hcond_1 (by wr_omega)] at hx1; subst hx1
+      sep_step; rw [flatten_getElem_rec_eq hU j 2 (by wr_omega) hcond_1 (by wr_omega)] at hk2; subst hk2
       sep_step
       · sep_step
         · sep_step
           · have hje_ne : j ≠ e := by
               intro hEq; subst hEq
               rcases hbd.2.2.2 with h1 | h2
-              · omega
+              · wr_omega
               · exact h2 ⟨hcond_2, hcond_3, hcond_4⟩
             sep_run
           · have hje : j = e := by
-              by_contra hne; have := hbd.2.2.1 j (by omega) (by omega); exact hcond_4 this.2.2
+              by_contra hne; have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_4 this.2.2
             sep_run
         · have hje : j = e := by
-            by_contra hne; have := hbd.2.2.1 j (by omega) (by omega); exact hcond_3 this.2.1
+            by_contra hne; have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_3 this.2.1
           sep_run
       · have hje : j = e := by
-          by_contra hne; have := hbd.2.2.1 j (by omega) (by omega); exact hcond_2 this.1
+          by_contra hne; have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_2 this.1
         sep_run
-    · have hje : j = e := by omega
+    · have hje : j = e := by wr_omega
       sep_run
-  · have hje : j = e := by omega
+  · have hje : j = e := by wr_omega
     subst hje; sep_step
 
 /-- Find `runEnd10 recs i` for a width-2 record table `recs` at `i < nRec`. -/
@@ -1294,43 +1294,43 @@ theorem findRunEnd10_meets {w : ℕ} {p : Program} {f : ℕ}
       70 * (runEnd10 x.1 x.2 - x.2 + 1) + 50) := by
   sep_enter ⟨recs, i⟩ with hU hi hrp hw3
   have hfl : recs.flatten.length = recs.length * 2 := hU.length_flatten
-  set u := (recs.getD i []).getD 0 0
-  set kd := (recs.getD i []).getD 1 0 % 3
+  wr_set u := (recs.getD i []).getD 0 0
+  wr_set kd := (recs.getD i []).getD 1 0 % 3
   have he_def : runEnd10.go recs u kd i = runEnd10 recs i := rfl
-  have hbd := runEnd10_go_bounds recs u kd i (by omega)
+  have hbd := runEnd10_go_bounds recs u kd i (by wr_omega)
   rw [he_def] at hbd
-  set e := runEnd10 recs i
+  wr_set e := runEnd10 recs i
   sep_step -- base
-  sep_step with hu_v; rw [flatten_getElem_rec_eq hU i 0 (by omega) hi (by omega)] at hu_v; subst hu_v
-  sep_step with hkd_v; rw [flatten_getElem_rec_eq hU i 1 (by omega) hi (by omega)] at hkd_v; subst hkd_v
+  sep_step with hu_v; rw [flatten_getElem_rec_eq hU i 0 (by wr_omega) hi (by wr_omega)] at hu_v; subst hu_v
+  sep_step with hkd_v; rw [flatten_getElem_rec_eq hU i 1 (by wr_omega) hi (by wr_omega)] at hkd_v; subst hkd_v
   sep_step; sep_step
   sep_while (fun st : ℕ × ℕ => (⟨[rp, recs.length, i, i + i, u, kd, st.1, st.2, 0, 0, 0],
       i ≤ st.1 ∧ st.1 ≤ e ∧ ¬ 2 ≤ st.2 ∧ (st.2 = 0 → st.1 = e),
       60 * (e - st.1 + st.2) + 15, [Assn.list rp recs.flatten]⟩ : SInv))
     (fun st => e - st.1 + st.2) from (i, 1) with ⟨j, go⟩
-  · have hgo1 : go = 1 := by omega
+  · have hgo1 : go = 1 := by wr_omega
     subst hgo1
     sep_step -- if j < nRec
     · sep_step -- p
-      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by omega) hcond_1 (by omega)] at hx0; subst hx0
-      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by omega) hcond_1 (by omega)] at hk2; subst hk2
+      sep_step; rw [flatten_getElem_rec_eq hU j 0 (by wr_omega) hcond_1 (by wr_omega)] at hx0; subst hx0
+      sep_step; rw [flatten_getElem_rec_eq hU j 1 (by wr_omega) hcond_1 (by wr_omega)] at hk2; subst hk2
       sep_step
       · sep_step
         · have hje_ne : j ≠ e := by
             intro hEq; subst hEq
             rcases hbd.2.2.2 with h1 | h2
-            · omega
+            · wr_omega
             · exact h2 ⟨hcond_2, hcond_3⟩
           sep_run
         · have hje : j = e := by
-            by_contra hne; have := hbd.2.2.1 j (by omega) (by omega); exact hcond_3 this.2
+            by_contra hne; have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_3 this.2
           sep_run
       · have hje : j = e := by
-          by_contra hne; have := hbd.2.2.1 j (by omega) (by omega); exact hcond_2 this.1
+          by_contra hne; have := hbd.2.2.1 j (by wr_omega) (by wr_omega); exact hcond_2 this.1
         sep_run
-    · have hje : j = e := by omega
+    · have hje : j = e := by wr_omega
       sep_run
-  · have hje : j = e := by omega
+  · have hje : j = e := by wr_omega
     subst hje; sep_step
 
 /-! ## Section 4: Pass-1 expansion-dart extractors (`extractC2Darts`, `appendBufDarts`, `extractC10Loops`) -/
@@ -1382,7 +1382,7 @@ theorem extractC2Darts_meets {w : ℕ} {p : Program} {f run2P : ℕ}
     Meets w p f ((extractC2DartsSpec w).withCost fun recs _ => 330 * recs.length + 40) := by
   sep_enter recs with hU hrp hdst hw3
   have hfl : recs.flatten.length = recs.length * 3 := hU.length_flatten
-  set allDs := scanC2Darts recs 0 0
+  wr_set allDs := scanC2Darts recs 0 0
   sep_apply (show Assn.free dst recs.length =
       Assn.list dst ([] : List ℕ) * Assn.free (dst + ([] : List ℕ).length) (recs.length - ([] : List ℕ).length) by simp)
   sep_step; sep_step; sep_step -- i, curD, cnt
@@ -1395,7 +1395,7 @@ theorem extractC2Darts_meets {w : ℕ} {p : Program} {f run2P : ℕ}
          Assn.free (dst + st.2.2.length) (recs.length - st.2.2.length)]⟩ : SInv))
     (fun st => recs.length - st.1) from (0, 0, []) with ⟨i, curD, acc⟩
   · sep_step
-    rw [flatten_getElem_rec_eq hU i 2 (by omega) hcond (by omega)] at htg; subst htg
+    rw [flatten_getElem_rec_eq hU i 2 (by wr_omega) hcond (by wr_omega)] at htg; subst htg
     sep_step -- if tg % 3 == 0
     · have hsc := scanC2Darts_eq_cons_or_step (curD := curD) hcond
       rw [ite_pos'' hcond_1] at hsc
@@ -1408,7 +1408,7 @@ theorem extractC2Darts_meets {w : ℕ} {p : Program} {f run2P : ℕ}
           Assn.free (dst + acc.length) (recs.length - acc.length) =
           (dst + acc.length ↦ 0) * Assn.free (dst + (acc.length + 1)) (recs.length - (acc.length + 1)) := by
         have h1 := free_split_add2 (dst + acc.length) 1 (recs.length - (acc.length + 1))
-        rw [show recs.length - acc.length = 1 + (recs.length - (acc.length + 1)) by omega, h1]
+        rw [show recs.length - acc.length = 1 + (recs.length - (acc.length + 1)) by wr_omega, h1]
         change (Assn.list (dst + acc.length) [0]) * _ = _
         simp [Assn.list_cons, Assn.list_nil, Nat.add_assoc]
       sep_apply hsp1
@@ -1424,12 +1424,12 @@ theorem extractC2Darts_meets {w : ℕ} {p : Program} {f run2P : ℕ}
       sep_step from (recs, i) -- run2P
       sep_run
       rw [List.append_assoc, List.singleton_append, ← hsc]; exact hinv_1
-  · have hi_eq : i = recs.length := by omega
+  · have hi_eq : i = recs.length := by wr_omega
     subst hi_eq
     have hnil : scanC2Darts recs recs.length curD = [] := by unfold scanC2Darts; simp
     have hacc : acc = allDs := by rwa [hnil, List.append_nil] at hinv_1
     subst hacc
-    have hle_all : allDs.length ≤ recs.length := by omega
+    have hle_all : allDs.length ≤ recs.length := by wr_omega
     sep_step
 
 /-- Append `(List.range nB).map (bufDart P_0)` into `dst` (length `nB`). -/
@@ -1468,16 +1468,16 @@ theorem appendBufDarts_meets {w : ℕ} {p : Program} {f : ℕ}
        Assn.list dst ((List.range u).map (bufDart P_0)),
        Assn.free (dst + u) (P_0.n - u)]⟩
   · have hdeg := hP0.deg_pos u hhi
-    have hO0 : (posRotOffsets P_0)[u]'(by omega) = start (fun v => P_0.rot.getD v []) u := by
-      rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by omega)
+    have hO0 : (posRotOffsets P_0)[u]'(by wr_omega) = start (fun v => P_0.rot.getD v []) u := by
+      rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by wr_omega)
     have hmono : start (fun v => P_0.rot.getD v []) u + (P_0.rot.getD u []).length ≤ 2 * P_0.m := by
-      rw [← start_succ, ← hstart]; exact start_mono _ (by omega)
-    have hbd : P_0.rot.flatten[start (fun v => P_0.rot.getD v []) u]'(by omega) = bufDart P_0 u := by
+      rw [← start_succ, ← hstart]; exact start_mono _ (by wr_omega)
+    have hbd : P_0.rot.flatten[start (fun v => P_0.rot.getD v []) u]'(by wr_omega) = bufDart P_0 u := by
       rw [← List.getD_eq_getElem _ 0, hflat, show start (fun v => P_0.rot.getD v []) u =
-        start (fun v => P_0.rot.getD v []) u + 0 by omega, targets_getD hhi hdeg]; rfl
+        start (fun v => P_0.rot.getD v []) u + 0 by wr_omega, targets_getD hhi hdeg]; rfl
     have hsp1 : Assn.free (dst + u) (P_0.n - u) = (dst + u ↦ 0) * Assn.free (dst + (u + 1)) (P_0.n - (u + 1)) := by
       have h1 := free_split_add2 (dst + u) 1 (P_0.n - (u + 1))
-      rw [show P_0.n - u = 1 + (P_0.n - (u + 1)) by omega, h1]
+      rw [show P_0.n - u = 1 + (P_0.n - (u + 1)) by wr_omega, h1]
       change (Assn.list (dst + u) [0]) * _ = _
       simp [Assn.list_cons, Assn.list_nil, Nat.add_assoc]
     sep_apply hsp1
@@ -1540,7 +1540,7 @@ theorem extractC10Loops_meets {w : ℕ} {p : Program} {f run10P : ℕ}
   have hstart := posRot_start_eq_two_m hP0
   have hlo : (posRotOffsets P_0).length = P_0.n + 1 := length_offsets P_0.n _
   have hlt : P_0.rot.flatten.length = 2 * P_0.m := by rw [hflat, length_targets, hstart]
-  set allLs := (scanC10Anch recs 0).map (bufDart P_0)
+  wr_set allLs := (scanC10Anch recs 0).map (bufDart P_0)
   sep_apply (show Assn.free dst recs.length =
       Assn.list dst ([] : List ℕ) * Assn.free (dst + ([] : List ℕ).length) (recs.length - ([] : List ℕ).length) by simp)
   sep_step; sep_step -- i, cnt
@@ -1556,17 +1556,17 @@ theorem extractC10Loops_meets {w : ℕ} {p : Program} {f run10P : ℕ}
   · have hu_lt : (recs.getD i []).getD 0 0 < P_0.n := by
       rw [List.getD_eq_getElem _ _ hcond]; exact hkeys _ (List.getElem_mem hcond)
     have hdeg := hP0.deg_pos _ hu_lt
-    have hO0 : (posRotOffsets P_0)[(recs.getD i []).getD 0 0]'(by omega) =
+    have hO0 : (posRotOffsets P_0)[(recs.getD i []).getD 0 0]'(by wr_omega) =
         start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0) := by
-      rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by omega)
+      rw [← List.getD_eq_getElem _ 0]; exact offsets_getD _ (by wr_omega)
     have hmono : start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0) +
         (P_0.rot.getD ((recs.getD i []).getD 0 0) []).length ≤ 2 * P_0.m := by
-      rw [← start_succ, ← hstart]; exact start_mono _ (by omega)
-    have hbd : P_0.rot.flatten[start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0)]'(by omega) =
+      rw [← start_succ, ← hstart]; exact start_mono _ (by wr_omega)
+    have hbd : P_0.rot.flatten[start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0)]'(by wr_omega) =
         bufDart P_0 ((recs.getD i []).getD 0 0) := by
       rw [← List.getD_eq_getElem _ 0, hflat,
         show start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0) =
-          start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0) + 0 by omega,
+          start (fun v => P_0.rot.getD v []) ((recs.getD i []).getD 0 0) + 0 by wr_omega,
         targets_getD hu_lt hdeg]; rfl
     have hgt := runEnd10_gt hcond
     have hsc := scanC10Anch_eq_cons hcond
@@ -1574,12 +1574,12 @@ theorem extractC10Loops_meets {w : ℕ} {p : Program} {f run10P : ℕ}
         Assn.free (dst + acc.length) (recs.length - acc.length) =
         (dst + acc.length ↦ 0) * Assn.free (dst + (acc.length + 1)) (recs.length - (acc.length + 1)) := by
       have h1 := free_split_add2 (dst + acc.length) 1 (recs.length - (acc.length + 1))
-      rw [show recs.length - acc.length = 1 + (recs.length - (acc.length + 1)) by omega, h1]
+      rw [show recs.length - acc.length = 1 + (recs.length - (acc.length + 1)) by wr_omega, h1]
       change (Assn.list (dst + acc.length) [0]) * _ = _
       simp [Assn.list_cons, Assn.list_nil, Nat.add_assoc]
     sep_apply hsp1
     sep_step
-    rw [flatten_getElem_rec_eq hU i 0 (by omega) hcond (by omega)] at hu; subst hu
+    rw [flatten_getElem_rec_eq hU i 0 (by wr_omega) hcond (by wr_omega)] at hu; subst hu
     sep_step; rw [hO0] at hs0; subst hs0
     sep_step -- write
     rw [hbd]
@@ -1596,12 +1596,12 @@ theorem extractC10Loops_meets {w : ℕ} {p : Program} {f run10P : ℕ}
     sep_step from (recs, i) -- run10P
     sep_run
     rw [List.append_assoc, List.singleton_append, ← List.map_cons, ← hsc]; exact hinv_1
-  · have hi_eq : i = recs.length := by omega
+  · have hi_eq : i = recs.length := by wr_omega
     subst hi_eq
     have hnil : scanC10Anch recs recs.length = [] := by unfold scanC10Anch; simp
     have hacc : acc = allLs := by rwa [hnil, List.map_nil, List.append_nil] at hinv_1
     subst hacc
-    have hle_all : allLs.length ≤ recs.length := by omega
+    have hle_all : allLs.length ≤ recs.length := by wr_omega
     sep_step
 
 end MinorDecomp

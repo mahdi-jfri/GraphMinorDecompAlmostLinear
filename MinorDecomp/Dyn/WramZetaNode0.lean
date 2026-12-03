@@ -95,7 +95,7 @@ lemma assn_zetaCfgScr_split (pScr : ℕ) (cfg : ZetaCfg) :
       Assn.block (pScr + 3 * B + B * B + capOutQ + cfg.Z + cfg.evalScrW) cfg.insScrW := by
   intro B capOutQ
   unfold zetaCfgScrWords
-  have h3B : 3 * B = B + B + B := by omega
+  have h3B : 3 * B = B + B + B := by wr_omega
   change Assn.block pScr (((((3 * B + B * B) + capOutQ) + cfg.Z) + cfg.evalScrW) + cfg.insScrW) = _
   simp only [Assn.block_add]
   have hsplit3 : Assn.block pScr (3 * B) =
@@ -103,11 +103,11 @@ lemma assn_zetaCfgScr_split (pScr : ℕ) (cfg : ZetaCfg) :
     rw [h3B, Assn.block_add, Assn.block_add]
     simp only [Nat.add_assoc]
   rw [hsplit3]
-  have h1 : pScr + (3 * B + B * B) = pScr + 3 * B + B * B := by omega
-  have h2 : pScr + (3 * B + B * B + capOutQ) = pScr + 3 * B + B * B + capOutQ := by omega
-  have h3 : pScr + (3 * B + B * B + capOutQ + cfg.Z) = pScr + 3 * B + B * B + capOutQ + cfg.Z := by omega
+  have h1 : pScr + (3 * B + B * B) = pScr + 3 * B + B * B := by wr_omega
+  have h2 : pScr + (3 * B + B * B + capOutQ) = pScr + 3 * B + B * B + capOutQ := by wr_omega
+  have h3 : pScr + (3 * B + B * B + capOutQ + cfg.Z) = pScr + 3 * B + B * B + capOutQ + cfg.Z := by wr_omega
   have h4 : pScr + (3 * B + B * B + capOutQ + cfg.Z + cfg.evalScrW) =
-      pScr + 3 * B + B * B + capOutQ + cfg.Z + cfg.evalScrW := by omega
+      pScr + 3 * B + B * B + capOutQ + cfg.Z + cfg.evalScrW := by wr_omega
   rw [h1, h2, h3, h4]
 
 lemma repack_adh_block (pOut B : ℕ) {S : Finset ℕ} (hcard : S.card ≤ B) :
@@ -140,7 +140,7 @@ def zetaNodeStepCost (tw W c ell capTab : ℕ) : ℕ :=
   (clMaxStates c ell + capTab * capTab + 1) * (cStep + 1) + (ell + 1) + 1
 
 lemma zetaNodeStepCost_pos (tw W c ell capTab : ℕ) : 1 ≤ zetaNodeStepCost tw W c ell capTab := by
-  unfold zetaNodeStepCost; dsimp only; omega
+  unfold zetaNodeStepCost; dsimp only; wr_omega
 
 end ZetaNodeMath
 
@@ -325,58 +325,58 @@ theorem zetaNodeApp_meets {ws : ℕ} {prog : Program} {f adhP stepAppP : ℕ}
   rcases hpre with ⟨hdims, hu, hplen, hbllen, hbaglen, hdeplen, hcllen, htablen, hlenslen,
     hpar_le, hpar_data, hMW, hclRow, hdep_ws, hws⟩
   sep_words
-  set B := d.cfg.ell + 1
-  set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp
-  have hcap_pos : 1 ≤ d.cfg.cap := by omega
+  wr_set B := d.cfg.ell + 1
+  wr_set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.bu ∩ d.bp
+  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cfg.cap * B ≤ d.cfg.cap * (B * B) := Nat.mul_le_mul_left d.cfg.cap hB_le_BB
   have htab_le : d.cfg.tabCap * d.cfg.Z ≤ d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) := by
     simpa using Nat.mul_le_mul_right (d.cfg.tabCap * d.cfg.Z) hcap_pos
   have hScl_le : d.cfg.clRowW ≤ d.cfg.cap * d.cfg.clRowW := by
     simpa using Nat.mul_le_mul_right d.cfg.clRowW hcap_pos
-  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; omega
-  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; omega
+  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
+  have hScl_pos : 0 < d.cfg.clRowW := by rw [hdims.2.2.2.1]; have := clStateRowWords_ge_two d.cfg.c d.cfg.ell; wr_omega
   have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
     unfold zetaMaxEntries
     exact Nat.mul_pos (Nat.pos_of_ne_zero (by positivity)) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
   have hpDep_u : d.cfg.pDep + d.u < 2 ^ ws := by
     have := ‹d.depList ≠ [] → d.cfg.pDep + d.depList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLens_u : pLens + d.u < 2 ^ ws := by
     have := ‹d.lens ≠ [] → pLens + d.lens.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have huScl_lt : d.u * d.cfg.clRowW < d.cfg.cap * d.cfg.clRowW := Nat.mul_lt_mul_of_pos_right hu hScl_pos
   have hpCl_u : d.cfg.pClState + d.u * d.cfg.clRowW < 2 ^ ws := by
     have := ‹d.clStateFlat ≠ [] → d.cfg.pClState + d.clStateFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos hScl_pos)); omega
+      (List.ne_nil_of_length_pos (by rw [hcllen]; exact Nat.mul_pos hcap_pos hScl_pos)); wr_omega
   have huTab_lt : d.u * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
     Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos hcapTab_pos hZ_pos)
   have hpTab_u : pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by
     have := ‹d.tabsFlat ≠ [] → pTabs + d.tabsFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos))); omega
+      (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos))); wr_omega
   have hXleB : X.card ≤ B := by
     dsimp only [X]; split_ifs with h
     · simp
-    · have hlt : d.parList.getD d.u d.cfg.cap < d.cfg.cap := by omega
+    · have hlt : d.parList.getD d.u d.cfg.cap < d.cfg.cap := by wr_omega
       exact le_trans (Finset.card_le_card Finset.inter_subset_left) (hpar_data hlt).2.2.1
   have hws_adh : d.cfg.cap * (d.cfg.ell + 1) + 2 * (d.cfg.ell + 1) + 32 < 2 ^ ws := by
-    unfold zetaCfgScrWords at hws; dsimp only [B] at hcapB_le hws; omega
+    unfold zetaCfgScrWords at hws; dsimp only [B] at hcapB_le hws; wr_omega
   have hws_app_plain : d.cfg.tabCap * d.cfg.Z + d.cfg.capOut * d.cfg.qW +
       d.cfg.evalScrW + d.cfg.insScrW + d.cfg.Z +
       (d.cfg.c + d.cfg.ell + 1) * (d.cfg.c + d.cfg.ell + 1) +
       (d.cfg.ell + 1) * (d.cfg.ell + 1) + d.cfg.clRowW + 256 < 2 ^ ws := by
-    unfold zetaCfgScrWords at hws; dsimp only [B] at hws htab_le hScl_le; omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws; omega
-  have huScl_ws : d.u * d.cfg.clRowW < 2 ^ ws := by omega
-  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by omega
-  have huTab_ws : d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by omega
+    unfold zetaCfgScrWords at hws; dsimp only [B] at hws htab_le hScl_le; wr_omega
+  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws; wr_omega
+  have huScl_ws : d.u * d.cfg.clRowW < 2 ^ ws := by wr_omega
+  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by wr_omega
+  have huTab_ws : d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by wr_omega
   have hL_ws : d.cfg.cap + 1 < 2 ^ ws := by
-    have := Nat.le_mul_of_pos_right d.cfg.cap (by omega : 0 < d.cfg.ell + 1); omega
+    have := Nat.le_mul_of_pos_right d.cfg.cap (by wr_omega : 0 < d.cfg.ell + 1); wr_omega
   clear hws htab_le hScl_le hcapB_le hB_le_BB
   sep_step from (d.cfg.cap, B, d.u, d.parList, d.blList, d.bagFlat, d.bu, d.bp)
   sep_step -- depU := mem[pDep + u]
   have hdepU_eq : depU = d.depList.getD d.u 0 := by
-    rw [hdepU, List.getD_eq_getElem _ 0 (by omega)]
+    rw [hdepU, List.getD_eq_getElem _ 0 (by wr_omega)]
   subst depU
   sep_step -- pClRow := pClState + u * S_cl
   subst pClRow
@@ -423,7 +423,7 @@ theorem zetaNodeApp_meets {ws : ℕ} {prog : Program} {f adhP stepAppP : ℕ}
     ⨆ pad : List ℕ, ⌜pad.length = (d.cfg.tabCap - es.length) * d.cfg.Z⌝ *
       Assn.list (pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) + es.length * d.cfg.Z) pad from by rw [hZeq]; rfl)
   sep_words
-  set rowU' := encodeZetaTable (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X es ++ pad
+  wr_set rowU' := encodeZetaTable (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X es ++ pad
   have hrowU'_len : rowU'.length = d.cfg.tabCap * d.cfg.Z := by
     dsimp only [rowU']
     rw [List.length_append, encodeZetaTable_length, ← hZeq, ‹pad.length = (d.cfg.tabCap - es.length) * d.cfg.Z›,
@@ -461,26 +461,26 @@ theorem zetaNodeAppCfg_meets {ws : ℕ} {prog : Program} {f appCoreP : ℕ}
     have := ‹encodeZetaCfg d.cfg ≠ [] → pCfg + (encodeZetaCfg d.cfg).length ≤ 2 ^ ws›
       (by simp [encodeZetaCfg])
     simpa [hcfg_len] using this
-  have hscr_pos : 0 < zetaCfgScrWords d.cfg := by unfold zetaCfgScrWords; omega
+  have hscr_pos : 0 < zetaCfgScrWords d.cfg := by unfold zetaCfgScrWords; wr_omega
   have hscr_end : pScr + zetaCfgScrWords d.cfg ≤ 2 ^ ws := by
     have := ‹initScr ≠ [] → pScr + initScr.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hws_pre := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have hins_pos : 1 ≤ d.cfg.insScrW := by rw [hpre.1.2.2.2.2.2.2.1]; unfold zetaInsScrWords bkMaxNodes; omega
+  have hins_pos : 1 ≤ d.cfg.insScrW := by rw [hpre.1.2.2.2.2.2.2.1]; unfold zetaInsScrWords bkMaxNodes; wr_omega
   have hscr_sum : pScr + (3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
       d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW) ≤ 2 ^ ws := hscr_end
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by omega
-  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
+  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
   have hpCand_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by wr_omega
   have hpEval_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by wr_omega
   have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by wr_omega
   sep_apply (Assn.list_le_block (a := pScr) ‹initScr.length = zetaCfgScrWords d.cfg›)
   sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   clear hws_pre hscr_sum hscr_end hscr_pos hins_pos
@@ -686,55 +686,55 @@ theorem zetaNodeLeaf_meets {ws : ℕ} {prog : Program} {f adhP stepLeafP : ℕ}
   rcases hpre with ⟨hdims, hu, hplen, hbllen, hbaglen, hedgelen, htablen, hlenslen,
     hHBcan, hHBcard, hBW, hblu, hbagu, hedgeu, hpar_le, hpar_data, hws⟩
   sep_words
-  set B := d.cfg.ell + 1
-  set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
+  wr_set B := d.cfg.ell + 1
+  wr_set X : Finset ℕ := if d.parList.getD d.u d.cfg.cap = d.cfg.cap then ∅ else d.HB.verts ∩ d.bp
   have hB_pos : 0 < B := Nat.succ_pos _
-  have hcap_pos : 1 ≤ d.cfg.cap := by omega
+  have hcap_pos : 1 ≤ d.cfg.cap := by wr_omega
   have hB_le_BB : B ≤ B * B := Nat.le_mul_self B
   have hcapB_le : d.cfg.cap * B ≤ d.cfg.cap * (B * B) := Nat.mul_le_mul_left d.cfg.cap hB_le_BB
   have htab_le : d.cfg.tabCap * d.cfg.Z ≤ d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) := by
     simpa using Nat.mul_le_mul_right (d.cfg.tabCap * d.cfg.Z) hcap_pos
-  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; omega
+  have hZ_pos : 0 < d.cfg.Z := by rw [hdims.1]; unfold zetaEntryWords; wr_omega
   have hcapTab_pos : 1 ≤ d.cfg.tabCap := le_trans (by
     unfold zetaMaxEntries
     exact Nat.mul_pos (Nat.pos_of_ne_zero (by positivity)) (bkMaxStates_pos _ _)) hdims.2.2.2.2.2.2.2
   have hpBL_u : d.cfg.pBagLen + d.u < 2 ^ ws := by
     have := ‹d.blList ≠ [] → d.cfg.pBagLen + d.blList.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hpLens_u : pLens + d.u < 2 ^ ws := by
     have := ‹d.lens ≠ [] → pLens + d.lens.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have huB_lt : d.u * B < d.cfg.cap * B := Nat.mul_lt_mul_of_pos_right hu hB_pos
   have hpBag_u : d.cfg.pBag + d.u * B < 2 ^ ws := by
     have := ‹d.bagFlat ≠ [] → d.cfg.pBag + d.bagFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos hB_pos)); omega
+      (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos hB_pos)); wr_omega
   have huBB_lt : d.u * (B * B) < d.cfg.cap * (B * B) :=
     Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos hB_pos hB_pos)
   have hpEdg_u : d.cfg.pEdges + d.u * (B * B) < 2 ^ ws := by
     have := ‹d.edgesFlat ≠ [] → d.cfg.pEdges + d.edgesFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hB_pos hB_pos))); omega
+      (List.ne_nil_of_length_pos (by rw [hedgelen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hB_pos hB_pos))); wr_omega
   have huTab_lt : d.u * (d.cfg.tabCap * d.cfg.Z) < d.cfg.cap * (d.cfg.tabCap * d.cfg.Z) :=
     Nat.mul_lt_mul_of_pos_right hu (Nat.mul_pos hcapTab_pos hZ_pos)
   have hpTab_u : pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by
     have := ‹d.tabsFlat ≠ [] → pTabs + d.tabsFlat.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos))); omega
+      (List.ne_nil_of_length_pos (by rw [htablen]; exact Nat.mul_pos hcap_pos (Nat.mul_pos hcapTab_pos hZ_pos))); wr_omega
   have hXB : X ⊆ d.HB.verts := by
     dsimp only [X]; split_ifs
     · exact Finset.empty_subset _
     · exact Finset.inter_subset_left
   have hXleB : X.card ≤ B := le_trans (Finset.card_le_card hXB) hHBcard
   have hws_adh : d.cfg.cap * (d.cfg.ell + 1) + 2 * (d.cfg.ell + 1) + 32 < 2 ^ ws := by
-    unfold zetaCfgScrWords at hws; dsimp only [B] at hcapB_le hws; omega
+    unfold zetaCfgScrWords at hws; dsimp only [B] at hcapB_le hws; wr_omega
   have hws_leaf_plain : d.cfg.tabCap * d.cfg.Z + d.cfg.capOut * d.cfg.qW +
       d.cfg.evalScrW + d.cfg.insScrW + d.cfg.Z + (d.cfg.ell + 1) * (d.cfg.ell + 1) + 256 < 2 ^ ws := by
-    unfold zetaCfgScrWords at hws; dsimp only [B] at hws htab_le; omega
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws; omega
-  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws; omega
-  have huB_ws : d.u * (d.cfg.ell + 1) < 2 ^ ws := by dsimp only [B] at huB_lt hcapB_le hws; omega
-  have huBB_ws : d.u * ((d.cfg.ell + 1) * (d.cfg.ell + 1)) < 2 ^ ws := by dsimp only [B] at huBB_lt hws; omega
-  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by omega
-  have huTab_ws : d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by omega
+    unfold zetaCfgScrWords at hws; dsimp only [B] at hws htab_le; wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws; wr_omega
+  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws; wr_omega
+  have huB_ws : d.u * (d.cfg.ell + 1) < 2 ^ ws := by dsimp only [B] at huB_lt hcapB_le hws; wr_omega
+  have huBB_ws : d.u * ((d.cfg.ell + 1) * (d.cfg.ell + 1)) < 2 ^ ws := by dsimp only [B] at huBB_lt hws; wr_omega
+  have htabZ_ws : d.cfg.tabCap * d.cfg.Z < 2 ^ ws := by wr_omega
+  have huTab_ws : d.u * (d.cfg.tabCap * d.cfg.Z) < 2 ^ ws := by wr_omega
   clear hws htab_le hcapB_le hB_le_BB
   sep_step -- B := ell + 1
   subst B_1
@@ -749,7 +749,7 @@ theorem zetaNodeLeaf_meets {ws : ℕ} {prog : Program} {f adhP stepLeafP : ℕ}
   sep_step from (d.cfg.cap, B, d.u, d.parList, d.blList, d.bagFlat, d.HB.verts, d.bp)
   sep_step -- kB := mem[pBagLen + u]
   have hkB_eq : kB = d.HB.verts.card := by
-    rw [hkB, ← List.getD_eq_getElem _ 0 (by omega)]; exact hblu
+    rw [hkB, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblu
   subst kB
   sep_step -- pBagU := pBag + u * B
   subst pBagU
@@ -810,7 +810,7 @@ theorem zetaNodeLeaf_meets {ws : ℕ} {prog : Program} {f adhP stepLeafP : ℕ}
     ⨆ pad : List ℕ, ⌜pad.length = (d.cfg.tabCap - es.length) * d.cfg.Z⌝ *
       Assn.list (pTabs + d.u * (d.cfg.tabCap * d.cfg.Z) + es.length * d.cfg.Z) pad from by rw [hZeq]; rfl)
   sep_words
-  set rowU' := encodeZetaTable (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X es ++ pad
+  wr_set rowU' := encodeZetaTable (d.cfg.cap + 1) d.cfg.tw d.cfg.W d.cfg.ell X es ++ pad
   have hrowU'_len : rowU'.length = d.cfg.tabCap * d.cfg.Z := by
     dsimp only [rowU']
     rw [List.length_append, encodeZetaTable_length, ← hZeq, ‹pad.length = (d.cfg.tabCap - es.length) * d.cfg.Z›,
@@ -851,26 +851,26 @@ theorem zetaNodeLeafCfg_meets {ws : ℕ} {prog : Program} {f leafCoreP : ℕ}
     have := ‹encodeZetaCfg d.cfg ≠ [] → pCfg + (encodeZetaCfg d.cfg).length ≤ 2 ^ ws›
       (by simp [encodeZetaCfg])
     simpa [hcfg_len] using this
-  have hscr_pos : 0 < zetaCfgScrWords d.cfg := by unfold zetaCfgScrWords; omega
+  have hscr_pos : 0 < zetaCfgScrWords d.cfg := by unfold zetaCfgScrWords; wr_omega
   have hscr_end : pScr + zetaCfgScrWords d.cfg ≤ 2 ^ ws := by
     have := ‹initScr ≠ [] → pScr + initScr.length ≤ 2 ^ ws›
-      (List.ne_nil_of_length_pos (by omega)); omega
+      (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   have hws_pre := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
-  have hins_pos : 1 ≤ d.cfg.insScrW := by rw [hpre.1.2.2.2.2.2.2.1]; unfold zetaInsScrWords bkMaxNodes; omega
+  have hins_pos : 1 ≤ d.cfg.insScrW := by rw [hpre.1.2.2.2.2.2.2.1]; unfold zetaInsScrWords bkMaxNodes; wr_omega
   have hscr_sum : pScr + (3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
       d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW + d.cfg.insScrW) ≤ 2 ^ ws := hscr_end
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; omega
-  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by omega
-  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have hB_ws : d.cfg.ell + 1 < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have h3B_ws : 3 * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hBB_ws : (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by unfold zetaCfgScrWords at hws_pre; wr_omega
+  have hpWOut_ws : pScr + 3 * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
+  have hpQOut_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) < 2 ^ ws := by wr_omega
   have hpCand_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW < 2 ^ ws := by wr_omega
   have hpEval_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z < 2 ^ ws := by wr_omega
   have hpIns_ws : pScr + 3 * (d.cfg.ell + 1) + (d.cfg.ell + 1) * (d.cfg.ell + 1) +
-      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by omega
+      d.cfg.capOut * d.cfg.qW + d.cfg.Z + d.cfg.evalScrW < 2 ^ ws := by wr_omega
   sep_apply (Assn.list_le_block (a := pScr) ‹initScr.length = zetaCfgScrWords d.cfg›)
   sep_apply (assn_zetaCfgScr_split pScr d.cfg)
   clear hws_pre hscr_sum hscr_end hscr_pos hins_pos

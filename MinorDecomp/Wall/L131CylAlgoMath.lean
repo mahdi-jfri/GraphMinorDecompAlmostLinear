@@ -157,7 +157,7 @@ lemma l131PinMap_F_le_three_mul_rend (R : Rendition) :
   have hF := l131PinMap_F_le R
   have h1 := rendition_encode_length R
   have h2 := rendition_cells_encode_length R
-  omega
+  wr_omega
 
 private lemma flatten_ofFn_sum_le {σ : ℕ} (f : Fin σ → List ℕ) (B : ℕ)
     (hB : ∀ i : Fin σ, (f i).length ≤ B) :
@@ -169,7 +169,7 @@ private lemma flatten_ofFn_sum_le {σ : ℕ} (f : Fin σ → List ℕ) (B : ℕ)
     have h0 := hB 0
     have htail := ih (fun i => f i.succ) (fun i => hB i.succ)
     rw [Nat.succ_mul]
-    omega
+    wr_omega
 
 private lemma pairEnc_verts_edges_length_le (xs : List (List ℕ × List ℕ)) :
     (List.flatten (xs.map Prod.fst)).length + (List.flatten (xs.map Prod.snd)).length ≤
@@ -177,13 +177,13 @@ private lemma pairEnc_verts_edges_length_le (xs : List (List ℕ × List ℕ)) :
   unfold l131PairEnc
   rw [List.length_cons]
   suffices h : (List.flatten (xs.map Prod.fst)).length + (List.flatten (xs.map Prod.snd)).length ≤
-      (xs.flatMap fun p => encList p.1 ++ encList p.2).length by omega
+      (xs.flatMap fun p => encList p.1 ++ encList p.2).length by wr_omega
   induction xs with
   | nil => simp
   | cons p ps ih =>
     simp only [List.map_cons, List.flatten_cons, List.flatMap_cons, List.length_append,
       encList, List.length_cons] at ih ⊢
-    omega
+    wr_omega
 
 /-- The emitted cylinder word length `L` is at most `l131CylLmax x.σ (l131CylLen x)`. -/
 lemma l131Cyl_outLen_le_Lmax (x : L131CylInput) (masks : Fin x.σ → List ℕ)
@@ -217,7 +217,7 @@ lemma l131Cyl_outLen_le_Lmax (x : L131CylInput) (masks : Fin x.σ → List ℕ)
       x.R.cells.length * 9 :=
     flatten_ofFn_sum_le _ 9 (fun i => l131PinChordWords_length_le x.hCyl i)
   have hMenc : (l131PinMap x.R).encode.length = 1 + 4 * (l131PinMap x.R).F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   have hGenc : x.S.graph.encode.length = 2 + 2 * x.S.graph.m := society_encode_graph_len x.S
   have hshF_len : (List.ofFn (fun i : Fin x.R.cells.length => l131PinShrunk x.R false i)).length =
       x.R.cells.length := List.length_ofFn
@@ -238,20 +238,26 @@ lemma l131Cyl_outLen_le_Lmax (x : L131CylInput) (masks : Fin x.σ → List ℕ)
     simp only [l131CylPartsForm, List.flatten_append, List.flatten_cons, List.flatten_nil,
       List.length_append, List.length_cons, List.length_nil, List.length_replicate,
       hshF_len, hshT_len]
-    omega
+    wr_omega
   rw [encParts_length, ← List.length_flatten, hps_len, hflat, hMenc, hGenc, hM_len]
   dsimp only [l131CylLmax, l131CylLen]
-  have hmul_S : x.σ * x.S.graph.m ≤ x.σ * x.S.encode.length := Nat.mul_le_mul_left _ (by omega)
+  have hmul_S : x.σ * x.S.graph.m ≤ x.σ * x.S.encode.length :=
+    Nat.mul_le_mul_left _ (by clear * - hS hGenc; wr_omega)
   have hmul_in : x.σ * x.S.encode.length ≤
       x.σ * (x.S.encode.length + x.R.encode.length + (encodeCycles (List.ofFn x.C)).length +
-        (Transaction.encode ⟨List.ofFn x.P⟩).length + 1) := Nat.mul_le_mul_left _ (by omega)
+        (Transaction.encode ⟨List.ofFn x.P⟩).length + 1) :=
+    Nat.mul_le_mul_left _ (Nat.le_add_right _ _ |>.trans (Nat.le_add_right _ _) |>.trans
+      (Nat.le_add_right _ _) |>.trans (Nat.le_add_right _ _))
+  -- expand the product without invoking `ring`
   have hexp : 20 * (x.σ + 1) * (x.S.encode.length + x.R.encode.length +
         (encodeCycles (List.ofFn x.C)).length + (Transaction.encode ⟨List.ofFn x.P⟩).length + 1) =
       20 * (x.σ * (x.S.encode.length + x.R.encode.length + (encodeCycles (List.ofFn x.C)).length +
         (Transaction.encode ⟨List.ofFn x.P⟩).length + 1)) +
       20 * (x.S.encode.length + x.R.encode.length + (encodeCycles (List.ofFn x.C)).length +
-        (Transaction.encode ⟨List.ofFn x.P⟩).length + 1) := by ring
-  omega
+        (Transaction.encode ⟨List.ofFn x.P⟩).length + 1) := by
+    rw [Nat.mul_add 20 x.σ 1, Nat.mul_one, Nat.add_mul, Nat.mul_assoc]
+  clear hps_len hflat hMenc hGenc hM_len hshF_len hshT_len hm
+  wr_omega
 
 /-- Total buffer usage (`Lmax` + tables + `σ * m` masks + masks scratch) fits inside
 `l131CylSpace x`. -/
@@ -266,19 +272,19 @@ lemma l131Cyl_space_le (x : L131CylInput) :
   have hEncC_ge : 2 * x.σ + 1 ≤ encC := by
     simpa [encC, List.length_ofFn] using encodeCycles_length_ge (List.ofFn x.C)
   dsimp only [l131CylLmax, l131CylTablesSpace, l131CylSpace, l131CylLen]
-  set inLen := x.S.encode.length + x.R.encode.length + encC +
+  wr_set inLen := x.S.encode.length + x.R.encode.length + encC +
     (Transaction.encode ⟨List.ofFn x.P⟩).length
-  have hmul1 : x.σ * x.S.graph.m ≤ x.σ * (inLen + 1) := Nat.mul_le_mul_left _ (by omega)
+  have hmul1 : x.σ * x.S.graph.m ≤ x.σ * (inLen + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   have hmul2 : inLen + 1 ≤ (x.σ + 1) * (inLen + 1) := by
-    have : 1 * (inLen + 1) ≤ (x.σ + 1) * (inLen + 1) := Nat.mul_le_mul_right _ (by omega)
-    omega
+    have : 1 * (inLen + 1) ≤ (x.σ + 1) * (inLen + 1) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have hmul3 : x.σ * (inLen + 1) ≤ (x.σ + 1) * (inLen + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have hsum : x.R.encode.length + x.S.encode.length + 1 ≤ inLen + 1 := by omega
-  have hscr : x.σ + 6 + 2 * encC + 3 * F' ≤ 18 * (inLen + 1) := by omega
+    Nat.mul_le_mul_right _ (by wr_omega)
+  have hsum : x.R.encode.length + x.S.encode.length + 1 ≤ inLen + 1 := by wr_omega
+  have hscr : x.σ + 6 + 2 * encC + 3 * F' ≤ 18 * (inLen + 1) := by wr_omega
   have h20 : 20 * (x.σ + 1) * (inLen + 1) = 20 * ((x.σ + 1) * (inLen + 1)) := Nat.mul_assoc ..
   have h200 : 200 * (x.σ + 1) * (inLen + 1) = 200 * ((x.σ + 1) * (inLen + 1)) := Nat.mul_assoc ..
-  omega
+  wr_omega
 
 private lemma l131Cyl_cost_arith (σ m nC sLen rLen encC encP F' inLen : ℕ)
     (hin : inLen = sLen + rLen + encC + encP)
@@ -291,17 +297,17 @@ private lemma l131Cyl_cost_arith (σ m nC sLen rLen encC encP F' inLen : ℕ)
       1000 * (inLen + σ * m + F' + 1) +
       25 * (100 * (rLen + sLen + 1) + σ * m) +
       500 ≤ 100000 * (σ + 1) * (inLen + 1) := by
-  have hmul_m : σ * m ≤ σ * (inLen + 1) := Nat.mul_le_mul_left _ (by omega)
+  have hmul_m : σ * m ≤ σ * (inLen + 1) := Nat.mul_le_mul_left _ (by wr_omega)
   have hmul1 : inLen + 1 ≤ (σ + 1) * (inLen + 1) :=
     Nat.le_mul_of_pos_left _ (Nat.succ_pos σ)
   have hmul2 : σ * (inLen + 1) ≤ (σ + 1) * (inLen + 1) :=
-    Nat.mul_le_mul_right _ (by omega)
-  have hfm : F' + m + encC + 1 ≤ 5 * (inLen + 1) := by omega
+    Nat.mul_le_mul_right _ (by wr_omega)
+  have hfm : F' + m + encC + 1 ≤ 5 * (inLen + 1) := by wr_omega
   have h3a : (55 * nC + 60) + 2 * (35 * σ + 45) + 2000 * (rLen + sLen + 1) + 500 ≤
-      3000 * (inLen + 1) := by omega
-  have h1a : inLen + F' + 1 ≤ 4 * (inLen + 1) := by omega
-  have h2a : 100 * (rLen + sLen + 1) ≤ 100 * (inLen + 1) := by omega
-  set P := (σ + 1) * (inLen + 1)
+      3000 * (inLen + 1) := by wr_omega
+  have h1a : inLen + F' + 1 ≤ 4 * (inLen + 1) := by wr_omega
+  have h2a : 100 * (rLen + sLen + 1) ≤ 100 * (inLen + 1) := by wr_omega
+  wr_set P := (σ + 1) * (inLen + 1)
   have hsm_le : σ * m ≤ P := le_trans hmul_m hmul2
   have hmasks_c : 1000 * (σ + 1) * (F' + m + encC + 1) ≤ 5000 * P := by
     calc 1000 * (σ + 1) * (F' + m + encC + 1)
@@ -361,7 +367,7 @@ lemma l131Cyl_cost_le (x : L131CylInput) :
     simpa [List.length_ofFn] using encodeCycles_length_ge (List.ofFn x.C)
   exact l131Cyl_cost_arith x.σ x.S.graph.m x.R.cells.length x.S.encode.length x.R.encode.length
     (encodeCycles (List.ofFn x.C)).length (Transaction.encode ⟨List.ofFn x.P⟩).length
-    (l131PinMap x.R).F (l131CylLen x) rfl (by omega) (by omega) hF3 hEncC_ge
+    (l131PinMap x.R).F (l131CylLen x) rfl (by wr_omega) (by wr_omega) hF3 hEncC_ge
 
 /-! ## 4. Separation-Logic Buffer Splitting and Reclaim -/
 
@@ -380,8 +386,8 @@ lemma l131Cyl_buf_split (hp Lmax tabSp mLen maskSp tot rem : ℕ)
       Assn.free (hp + Lmax) (tabSp + 0) *
       Assn.free (hp + Lmax + tabSp) mLen *
       Assn.free (hp + Lmax + tabSp + mLen) (maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)) := by
-  set r := maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)
-  have hadd : tot + rem = Lmax + ((tabSp + 0) + (mLen + r)) := by dsimp [r]; omega
+  wr_set r := maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)
+  have hadd : tot + rem = Lmax + ((tabSp + 0) + (mLen + r)) := by dsimp [r]; wr_omega
   rw [hadd,
     free_add_eq hp Lmax ((tabSp + 0) + (mLen + r)),
     free_add_eq (hp + Lmax) (tabSp + 0) (mLen + r),
@@ -395,21 +401,21 @@ lemma l131Cyl_post_free_reclaim (hp L Lmax tabSp mLen maskSp tot rem : ℕ)
     Assn.free (hp + Lmax) (tabSp + mLen) *
     Assn.free (hp + Lmax + tabSp + mLen) (maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)) ≤
       Assn.free (hp + L) rem * Assn.gc := by
-  set r := maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)
+  wr_set r := maskSp + (tot - (Lmax + tabSp + mLen + maskSp) + rem)
   have h1 :
       Assn.free (hp + L) (Lmax - L) *
       Assn.free (hp + Lmax) (tabSp + mLen) *
       Assn.free (hp + Lmax + tabSp + mLen) r =
       Assn.free (hp + L) (tot + rem - L) := by
-    have hlen : tot + rem - L = (Lmax - L) + ((tabSp + mLen) + r) := by dsimp [r]; omega
+    have hlen : tot + rem - L = (Lmax - L) + ((tabSp + mLen) + r) := by dsimp [r]; wr_omega
     rw [hlen,
       free_add_eq (hp + L) (Lmax - L) ((tabSp + mLen) + r),
       free_add_eq (hp + L + (Lmax - L)) (tabSp + mLen) r]
-    have ha1 : hp + L + (Lmax - L) = hp + Lmax := by omega
-    have ha2 : hp + Lmax + (tabSp + mLen) = hp + Lmax + tabSp + mLen := by omega
+    have ha1 : hp + L + (Lmax - L) = hp + Lmax := by wr_omega
+    have ha2 : hp + Lmax + (tabSp + mLen) = hp + Lmax + tabSp + mLen := by wr_omega
     rw [ha1, ha2, mul_assoc]
   rw [h1]
-  have hsplit : tot + rem - L = rem + (tot - L) := by omega
+  have hsplit : tot + rem - L = rem + (tot - L) := by wr_omega
   rw [hsplit, free_add_eq (hp + L) rem (tot - L)]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
 

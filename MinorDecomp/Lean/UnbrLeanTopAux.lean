@@ -61,7 +61,7 @@ theorem mlRootOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_step
   sep_apply (show Assn.list ob (List.replicate L 0) =
       Assn.list ob [0] * Assn.list (ob + 1) (lpRoot 0 R ++ List.replicate (L - 1) 0) by
-    obtain ⟨L', rfl⟩ : ∃ L', L = L' + 1 := ⟨L - 1, by omega⟩
+    obtain ⟨L', rfl⟩ : ∃ L', L = L' + 1 := ⟨L - 1, by wr_omega⟩
     rw [List.replicate_succ, show (0 :: List.replicate L' 0) = [0] ++ List.replicate L' 0 from rfl,
       Assn.list_append]
     simp [lpRoot])
@@ -71,19 +71,19 @@ theorem mlRootOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     [Assn.list xm (wsMarks n R), Assn.list ob [0],
       Assn.list (ob + 1) (lpRoot j R ++ List.replicate (L - 1 - (lpRoot j R).length) 0)]⟩
   · have hjl := length_lpRoot_le j R
-    have hm : (wsMarks n R)[j]'(by rw [length_wsMarks]; omega) = if j ∈ R then 1 else 0 := by
+    have hm : (wsMarks n R)[j]'(by rw [length_wsMarks]; wr_omega) = if j ∈ R then 1 else 0 := by
       simp [wsMarks]
     sep_step
     · rw [hm] at hcond
-      have hjR : j ∈ R := by by_contra h; rw [ite_eq_right h] at hcond; omega
+      have hjR : j ∈ R := by by_contra h; rw [ite_eq_right h] at hcond; wr_omega
       have hnext : lpRoot (j + 1) R = lpRoot j R ++ [j] := by
         rw [lpRoot_succ, ite_eq_left_of_eq_true _ _ (eq_true hjR)]
       sep_step
       sep_step
-      rw [hnext, List.length_append, List.length_singleton, set_append_zeros _ _ _ (by omega),
+      rw [hnext, List.length_append, List.length_singleton, set_append_zeros _ _ _ (by wr_omega),
         Nat.sub_sub]
     · rw [hm] at hcond
-      have hjR : j ∉ R := by intro h; rw [ite_eq_left_of_eq_true _ _ (eq_true h)] at hcond; omega
+      have hjR : j ∉ R := by intro h; rw [ite_eq_left_of_eq_true _ _ (eq_true h)] at hcond; wr_omega
       rw [lpRoot_succ, ite_eq_right hjR, List.append_nil]
       sep_run
   · have hjl := length_lpRoot_le n R
@@ -92,7 +92,7 @@ theorem mlRootOut_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
         Assn.list (ob + 1) (lpRoot n R ++ List.replicate (L - 1 - (lpRoot n R).length) 0) =
         Assn.list ob (encList (lpRoot n R) ++
           List.replicate (L - ((lpRoot n R).length + 1)) 0) by
-      rw [show L - ((lpRoot n R).length + 1) = L - 1 - (lpRoot n R).length by omega]
+      rw [show L - ((lpRoot n R).length + 1) = L - 1 - (lpRoot n R).length by wr_omega]
       exact (Assn.list_append ob [(lpRoot n R).length] _).symm)
     sep_step
 
@@ -117,25 +117,25 @@ lemma mlCapF_cases {c b : ℕ} (hb : 1 ≤ b) (e : ℕ) :
   induction e with
   | zero => left; rfl
   | succ e ih =>
-    have hpow : b ^ e ≤ b ^ (e + 1) := Nat.pow_le_pow_right hb (by omega)
+    have hpow : b ^ e ≤ b ^ (e + 1) := Nat.pow_le_pow_right hb (by wr_omega)
     rcases ih with h | ⟨h1, h2⟩
     · by_cases hc : mlCapF c b e < c
       · left; rw [mlCapF, ite_eq_left_of_eq_true _ _ (eq_true hc), h, pow_succ]
-      · right; rw [mlCapF, ite_eq_right hc]; omega
+      · right; rw [mlCapF, ite_eq_right hc]; wr_omega
     · right
-      rw [mlCapF, ite_eq_right (by omega)]
-      omega
+      rw [mlCapF, ite_eq_right (by wr_omega)]
+      wr_omega
 
 /-- The test of the capped power is the test of the power. -/
 lemma mlCapF_lt_iff {c b : ℕ} (hb : 1 ≤ b) (e : ℕ) : mlCapF c b e < c ↔ b ^ e < c := by
   rcases mlCapF_cases (c := c) hb e with h | ⟨h1, h2⟩
   · rw [h]
-  · omega
+  · wr_omega
 
 /-- The capped power stays at most `c · b` (for `c, b ≥ 1`). -/
 lemma mlCapF_le {c b : ℕ} (hc : 1 ≤ c) (hb : 1 ≤ b) (e : ℕ) : mlCapF c b e ≤ c * b := by
   induction e with
-  | zero => exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
+  | zero => exact Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by wr_omega) (by wr_omega))
   | succ e ih =>
     rw [mlCapF]
     split_ifs with h
@@ -169,7 +169,7 @@ theorem mlCap_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some m
       rw [show mlCapF c b (j + 1) = mlCapF c b j * b by
         rw [mlCapF, ite_eq_left_of_eq_true _ _ (eq_true hcond)]]
       sep_run
-    · rw [show mlCapF c b (j + 1) = mlCapF c b j by rw [mlCapF, ite_eq_right (by omega)]]
+    · rw [show mlCapF c b (j + 1) = mlCapF c b j by rw [mlCapF, ite_eq_right (by wr_omega)]]
       sep_run
   · sep_step
 

@@ -52,7 +52,7 @@ theorem surfaceWordPairs_handle_eq {K r : ℕ} (hK : (BandKind.letter .handle).b
     intro q hq
     simp only [surfaceWordPairs, surfaceWordPairsAux, List.append_nil, List.mem_append,
       List.mem_map, List.mem_range] at hq
-    rcases hq with (⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) <;> constructor <;> dsimp only <;> omega
+    rcases hq with (⟨j, hj, rfl⟩ | ⟨j, hj, rfl⟩) <;> constructor <;> dsimp only <;> wr_omega
   unfold bandRayPairs BandKind.pairs
   symm
   conv_rhs => rw [← List.map_id (surfaceWordPairs [.handle] r)]
@@ -156,7 +156,7 @@ theorem letterHandleCrop_at {idx : Lemma107Idx} (H : LetterHandlePre idx)
     intro a b hab
     refine H.hP.2.1 _ _ fun h => hab (Fin.ext ?_)
     exact (List.Nodup.getElem_inj_iff (letterHandleSel_nodup _ hblk)).mp h
-  have hg_pos : 0 < idx.c + Wall.lemma106L idx.p + 1 := by omega
+  have hg_pos : 0 < idx.c + Wall.lemma106L idx.p + 1 := by wr_omega
   have hX := fun φ j => letterRing_lastIdx idx.T idx.hR H.hCyl idx.arcChoice H.hs idx.hN _ hg_pos
     rc (H.hP.1 (letterHBlkX (lhBlk idx H.hK) φ j))
   have hY := fun φ j => letterRing_lastIdx idx.T idx.hR H.hCyl idx.arcChoice H.hs idx.hN _ hg_pos
@@ -200,9 +200,9 @@ theorem letterHandle_ord {idx : Lemma107Idx} (H : LetterHandlePre idx)
     unfold letterRingPt
     rw [← show lhRayX idx.r φ j.1 = φ.1 * idx.r + j.1 from rfl, ← h,
       List.getD_eq_getElem _ _ (Nat.lt_of_succ_lt (lcr.hbX0 φ j))]
-  have h0 := hpt 0 ⟨0, by omega⟩
-  have h1 := hpt 0 ⟨idx.r - 1, by omega⟩
-  have h2 := hpt 1 ⟨0, by omega⟩
+  have h0 := hpt 0 ⟨0, by wr_omega⟩
+  have h1 := hpt 0 ⟨idx.r - 1, by wr_omega⟩
+  have h2 := hpt 1 ⟨0, by wr_omega⟩
   simp only [Fin.val_zero, Fin.val_one, zero_mul, one_mul, zero_add, add_zero] at h0 h1 h2
   rw [h0, h1, h2]
   have hall_len : (letterHandleAll (lhRadX idx H.hK) (lhRadY idx H.hK) (lhRadG idx)).length =
@@ -210,17 +210,17 @@ theorem letterHandle_ord {idx : Lemma107Idx} (H : LetterHandlePre idx)
   refine letter_LΩ_lt rc (fun t : Fin (4 * idx.r + idx.n) =>
       (letterHandleAll (lhRadX idx H.hK) (lhRadY idx H.hK) (lhRadG idx))[t.1]'(by
         rw [hall_len]; exact t.2))
-    lcr.hhi_g lcr.hcont_g (t₀ := ⟨0, by omega⟩) (t₁ := ⟨idx.r - 1, by omega⟩)
-    (t₂ := ⟨idx.r, by omega⟩) (Fin.mk_lt_mk.mpr (by omega)) (Fin.mk_lt_mk.mpr (by omega))
-    ?_ (lcr.hbX0_Ω 0 ⟨0, by omega⟩) ?_ (lcr.hbX0_Ω 0 ⟨idx.r - 1, by omega⟩) ?_
-    (lcr.hbX0_Ω 1 ⟨0, by omega⟩)
-  · rw [letterHandleAll_getX0 (radY₀ := lhRadY idx H.hK) (radG := lhRadG idx) ⟨0, by omega⟩]
+    lcr.hhi_g lcr.hcont_g (t₀ := ⟨0, by wr_omega⟩) (t₁ := ⟨idx.r - 1, by wr_omega⟩)
+    (t₂ := ⟨idx.r, by wr_omega⟩) (Fin.mk_lt_mk.mpr (by wr_omega)) (Fin.mk_lt_mk.mpr (by wr_omega))
+    ?_ (lcr.hbX0_Ω 0 ⟨0, by wr_omega⟩) ?_ (lcr.hbX0_Ω 0 ⟨idx.r - 1, by wr_omega⟩) ?_
+    (lcr.hbX0_Ω 1 ⟨0, by wr_omega⟩)
+  · rw [letterHandleAll_getX0 (radY₀ := lhRadY idx H.hK) (radG := lhRadG idx) ⟨0, by wr_omega⟩]
     exact List.getElem_mem _
   · rw [letterHandleAll_getX0 (radY₀ := lhRadY idx H.hK) (radG := lhRadG idx)
-      ⟨idx.r - 1, by omega⟩]
+      ⟨idx.r - 1, by wr_omega⟩]
     exact List.getElem_mem _
   · have h := letterHandleAll_getX1 (radX₀ := lhRadX idx H.hK) (radY₀ := lhRadY idx H.hK)
-      (radG := lhRadG idx) ⟨0, by omega⟩
+      (radG := lhRadG idx) ⟨0, by wr_omega⟩
     simp only [add_zero] at h
     rw [h]
     exact List.getElem_mem _
@@ -297,15 +297,15 @@ private theorem letterHandleCropDet_P_crop (idx : Lemma107Idx) (φ : Fin 2) :
 
 /-- The `X` radial paths of a handle are among its first `4r` radial paths. -/
 private theorem lhRayX_lt {r : ℕ} (φ : Fin 2) {j : ℕ} (hj : j < r) : lhRayX r φ j < 4 * r := by
-  have : φ.1 * r ≤ 1 * r := Nat.mul_le_mul_right _ (by omega)
+  have : φ.1 * r ≤ 1 * r := Nat.mul_le_mul_right _ (by wr_omega)
   simp only [lhRayX]
-  omega
+  wr_omega
 
 /-- The `Y` radial paths of a handle are among its first `4r` radial paths. -/
 private theorem lhRayY_lt {r : ℕ} (φ : Fin 2) {j : ℕ} (hj : j < r) : lhRayY r φ j < 4 * r := by
-  have : (3 + φ.1) * r ≤ 4 * r := Nat.mul_le_mul_right _ (by omega)
+  have : (3 + φ.1) * r ≤ 4 * r := Nat.mul_le_mul_right _ (by wr_omega)
   simp only [lhRayY]
-  omega
+  wr_omega
 
 /-- The math's restriction of a handle band at a restriction `rc` at `C_g`, with the restriction
 points the last places of the radial paths on `Ω_g`. -/
@@ -370,12 +370,12 @@ private theorem cropBanksDet_letterPlanar {S : Society} {R : Rendition} {T : Tra
     (hbX0 : ∀ i, bX0 i + 1 < (radX₀ i).verts.length)
     (hbY0 : ∀ i, bY0 i + 1 < (radY₀ i).verts.length) :
     cropBanksDet rc.Ω_g
-        ((radX₀ ⟨0, by omega⟩).verts[bX0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt (hbX0 ⟨0, by omega⟩)))
-        ((radX₀ ⟨mP - 1, by omega⟩).verts[bX0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-          (hbX0 ⟨mP - 1, by omega⟩)))
-        ((radY₀ ⟨mP - 1, by omega⟩).verts[bY0 ⟨mP - 1, by omega⟩]'(Nat.lt_of_succ_lt
-          (hbY0 ⟨mP - 1, by omega⟩)))
-        ((radY₀ ⟨0, by omega⟩).verts[bY0 ⟨0, by omega⟩]'(Nat.lt_of_succ_lt (hbY0 ⟨0, by omega⟩))) =
+        ((radX₀ ⟨0, by wr_omega⟩).verts[bX0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt (hbX0 ⟨0, by wr_omega⟩)))
+        ((radX₀ ⟨mP - 1, by wr_omega⟩).verts[bX0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+          (hbX0 ⟨mP - 1, by wr_omega⟩)))
+        ((radY₀ ⟨mP - 1, by wr_omega⟩).verts[bY0 ⟨mP - 1, by wr_omega⟩]'(Nat.lt_of_succ_lt
+          (hbY0 ⟨mP - 1, by wr_omega⟩)))
+        ((radY₀ ⟨0, by wr_omega⟩).verts[bY0 ⟨0, by wr_omega⟩]'(Nat.lt_of_succ_lt (hbY0 ⟨0, by wr_omega⟩))) =
       (letterPlanarX rc hmP radX₀ bX0 hbX0, letterPlanarY rc hmP radX₀ radY₀ bX0 bY0 hbX0 hbY0) := by
   unfold cropBanksDet letterPlanarX letterPlanarY
   rfl
@@ -393,10 +393,10 @@ private theorem lhCrop_banks {idx : Lemma107Idx} (H : LetterHandlePre idx)
         (fun j => lhB0 idx ring.rc.Ω_g (lhRadX idx H.hK φ j))
         (fun j => lhB0 idx ring.rc.Ω_g (lhRadY idx H.hK φ j)) (lcr.hbX0 φ) (lcr.hbY0 φ)) := by
   have hr2 := lcr.hmP2
-  rw [letterHandleCropDet_banks, lhCrop_ptX H ring lcr φ (j := 0) (by omega),
-    lhCrop_ptX H ring lcr φ (j := idx.r - 1) (by omega),
-    lhCrop_ptY H ring lcr φ (j := idx.r - 1) (by omega),
-    lhCrop_ptY H ring lcr φ (j := 0) (by omega), ring.hΩ_eq]
+  rw [letterHandleCropDet_banks, lhCrop_ptX H ring lcr φ (j := 0) (by wr_omega),
+    lhCrop_ptX H ring lcr φ (j := idx.r - 1) (by wr_omega),
+    lhCrop_ptY H ring lcr φ (j := idx.r - 1) (by wr_omega),
+    lhCrop_ptY H ring lcr φ (j := 0) (by wr_omega), ring.hΩ_eq]
   exact cropBanksDet_letterPlanar ring.rc lcr.hmP2 (lhRadX idx H.hK φ) (lhRadY idx H.hK φ)
     (fun j => lhB0 idx ring.rc.Ω_g (lhRadX idx H.hK φ j))
     (fun j => lhB0 idx ring.rc.Ω_g (lhRadY idx H.hK φ j)) (lcr.hbX0 φ) (lcr.hbY0 φ)
@@ -457,8 +457,8 @@ private theorem lhCrop_P {idx : Lemma107Idx} (H : LetterHandlePre idx)
       lhB0 idx ring.rc.Ω_g (lhRadY idx H.hK φ ⟨j, hj⟩) + 1 <
         (idx.L.getD (lhRayX idx.r φ j) ⟨[], []⟩).verts.length :=
     (lcr.hcrop_P φ ⟨j, hj⟩).1
-  exact cropLinkagePathDet_eq ring.rc.emb ring.hvInv_getD ring.heInv_getD hQ (by omega)
-    (by omega)
+  exact cropLinkagePathDet_eq ring.rc.emb ring.hvInv_getD ring.heInv_getD hQ (by wr_omega)
+    (by wr_omega)
 
 /-- **The computed restriction of a handle band is the restriction of Lemma 10.7.** The cycle
 restriction is certified (`ring`), the math's restriction `lcr` lives on its restriction `rc` with
@@ -506,10 +506,10 @@ theorem letterHandleCropDet_cert {idx : Lemma107Idx} (H : LetterHandlePre idx) :
       le_trans (Nat.mul_le_mul (Nat.mul_le_mul_left 8 (wall_lemma106A_pos idx.p)) H.hn)
         (Nat.mul_le_mul_right idx.n h1)
     have := H.hr
-    omega
+    wr_omega
   have h4K : 4 * idx.r ≤ idx.K := by rw [← letterHandle_blocks]; exact H.hK
   obtain ⟨ring⟩ := letterRingCropDet_cert idx H.hn H.hCyl H.hs H.hc_room H.hP h4K hr2
-    (by omega) (letterHandle_ord H)
+    (by wr_omega) (letterHandle_ord H)
   obtain ⟨lcr⟩ := letterHandleCrop_at H ring.rc
   have hX : ∀ φ, (letterHandleCropDet idx).X_g φ =
       letterPlanarX ring.rc lcr.hmP2 (lhRadX idx H.hK φ)

@@ -147,8 +147,8 @@ theorem wsTest_meets {w : ℕ} {p : Program} {f mk cl rc cx wr : ℕ}
     sep_step
     sep_step from (n, X, Dl, buf, R)
     subst hnc hxn hok hxc
-    set C := Dl.toFinset \ R with hC
-    set K := wsNB N C \ C with hK
+    wr_set C := Dl.toFinset \ R with hC
+    wr_set K := wsNB N C \ C with hK
     have hXK : (X ∩ K).card ≤ K.card := Finset.card_le_card Finset.inter_subset_right
     have hacc : WSAcceptL N s k X Dl.toFinset R ↔ (R.card < Dl.length ∧
         wsRok N Dl.toFinset R Dl = 1 ∧ K.card < s - (Dl.length - R.card) ∧ K.card < k ∧
@@ -158,9 +158,9 @@ theorem wsTest_meets {w : ℕ} {p : Program} {f mk cl rc cx wr : ℕ}
       rw [← hC, ← hK, Finset.nonempty_iff_ne_empty, ne_eq, ← Finset.card_eq_zero, hCc]
       constructor
       · rintro ⟨h1, h2, h3, h4, h5⟩
-        exact ⟨by omega, h2, by omega, h4, by omega⟩
+        exact ⟨by wr_omega, h2, by wr_omega, h4, by wr_omega⟩
       · rintro ⟨h1, h2, h3, h4, h5⟩
-        exact ⟨by omega, h2, by omega, h4, by omega⟩
+        exact ⟨by wr_omega, h2, by wr_omega, h4, by wr_omega⟩
     sep_step
     · sep_step
       · sep_step
@@ -168,8 +168,8 @@ theorem wsTest_meets {w : ℕ} {p : Program} {f mk cl rc cx wr : ℕ}
           · have hyes : WSAcceptL N s k X Dl.toFinset R := hacc.mpr ⟨hcond, hcond_1, hcond_2,
               hcond_3, hcond_4⟩
             have hlen : (Dl.filter (fun x => x ∉ R)).length = C.card := length_filter_notMem hnd R
-            have hpos : 0 < C.card := by omega
-            have hwl := length_wsOut (L := Dl) (R := R) (ob := ob) (by omega)
+            have hpos : 0 < C.card := by wr_omega
+            have hwl := length_wsOut (L := Dl) (R := R) (ob := ob) (by wr_omega)
             have htk := take_wsOut Dl R ob
             sep_step
             sep_step from (n, Dl, buf, R, ob)
@@ -177,13 +177,13 @@ theorem wsTest_meets {w : ℕ} {p : Program} {f mk cl rc cx wr : ℕ}
             intro _
             rw [← hC, hr]
             exact ⟨hyes, hlen, htk⟩
-          · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.2.2; omega
+          · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.2.2; wr_omega
             sep_run
             exact fun _ => hno
-        · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.2.1; omega
+        · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.2.1; wr_omega
           sep_run
           exact fun _ => hno
-      · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.1; omega
+      · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => by have := (hacc.mp h).2.2.1; wr_omega
         sep_run
         exact fun _ => hno
     · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := fun h => hcond_1 (hacc.mp h).2.1
@@ -191,7 +191,7 @@ theorem wsTest_meets {w : ℕ} {p : Program} {f mk cl rc cx wr : ℕ}
   · have hno : ¬ WSAcceptL N s k X Dl.toFinset R := by
       intro h
       have := Finset.card_pos.mpr h.1
-      omega
+      wr_omega
     sep_run
 
 end MinorDecomp

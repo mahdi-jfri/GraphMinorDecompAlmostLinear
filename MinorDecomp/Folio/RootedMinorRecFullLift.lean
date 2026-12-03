@@ -55,7 +55,7 @@ private lemma padList_split_mid {xs : List ℕ} {mid cap : ℕ}
   have heq : Wram.padList cap xs = Wram.padList mid xs ++ List.replicate (cap - mid) 0 := by
     unfold Wram.padList
     rw [List.append_assoc, ← List.replicate_add]
-    congr 2; omega
+    congr 2; wr_omega
   rw [heq, Assn.list_append, Wram.length_padList h1]
 
 /-! ## Section 1: Runtime evaluation of `(eB, tc)` (`rmFullEvalBoundsProg`) -/
@@ -104,9 +104,9 @@ theorem rmFullEvalBounds_meets {w : ℕ} {f : ℕ × ℕ → ℕ} {T_eb T_tc : �
       (rootedBoundSpec w (fun p => rmModTblCapConst p.unpair.1 p.unpair.2) T_tc)) :
     Meets w prog fIdx (rmFullEvalBoundsSpec w f T_eb T_tc) := by
   sep_enter ⟨a, d, r⟩ with hmaxW heBW htcW hhpW
-  set p0 := Nat.pair a d
+  wr_set p0 := Nat.pair a d
   have hsp : rmFullEvalBoundsSpace T_eb T_tc a d + r = 2 + (T_eb p0 + (T_tc p0 + r)) := by
-    unfold rmFullEvalBoundsSpace; dsimp only [p0]; omega
+    unfold rmFullEvalBoundsSpace; dsimp only [p0]; wr_omega
   sep_apply (congrArg (Assn.free hp) hsp)
   sep_apply free_split_fl hp 2 (T_eb p0 + (T_tc p0 + r))
   sep_apply free_two_fl hp
@@ -132,11 +132,11 @@ theorem rmFullEvalBounds_meets {w : ℕ} {f : ℕ × ℕ → ℕ} {T_eb T_tc : �
             · exact pt_le_block_fl _ _
             · exact pt_le_block_fl _ _
       _ = Assn.block (hp + 2) (h2 - (hp + 2)) := by
-            rw [block_merge_fl (by omega), block_merge_fl (by omega), block_merge_fl (by omega)]
-            congr 1; omega
+            rw [block_merge_fl (by wr_omega), block_merge_fl (by wr_omega), block_merge_fl (by wr_omega)]
+            congr 1; wr_omega
   sep_apply hblk
   have hcr : (30 : ℤ) + (T_eb p0 : ℤ) + (T_tc p0 : ℤ) + 80 ≤ (rmFullEvalBoundsCost T_eb T_tc a d : ℤ) := by
-    unfold rmFullEvalBoundsCost; dsimp only [p0]; push_cast; omega
+    unfold rmFullEvalBoundsCost; dsimp only [p0]; push_cast; wr_omega
   sep_step -- return h2
 
 /-! ## Section 2: Solving `(J, X_J)` via `rmSolveRowsOrCliqueProg` (`rmFullSolveJProg`) -/
@@ -232,7 +232,7 @@ private lemma rmFull_jEncode_split {stPtr outE capE : ℕ} {J : Graph}
       Assn.list (stPtr + 8 + (J.m + J.m)) (List.replicate (capE + capE - (J.m + J.m)) 0) := by
   subst hout
   have hlen : (edgeCells J.edges).length = J.m + J.m := by
-    rw [length_edgeCells]; unfold Graph.m; omega
+    rw [length_edgeCells]; unfold Graph.m; wr_omega
   have hpad : Wram.padList (capE + capE) (edgeCells J.edges) =
       edgeCells J.edges ++ List.replicate (capE + capE - (J.m + J.m)) 0 := by
     unfold Wram.padList; rw [hlen]
@@ -255,21 +255,21 @@ theorem rmFullSolveJ_meets {w : ℕ} {T_roc : ℕ × ℕ × ℕ → ℕ → ℕ}
   dsimp only [rmFullSolveJSpec, RmFullSolveJPre] at hpre ⊢
   rcases hpre with ⟨ha1, hJ, hXJ_nd, hXJ_lt, hJm_cap, hAoutE, hWL, harrsW, hstW, hxJW,
     hhpEndW, hTrocW, hh2W, hg2W, h2mW, hjNW, h2adW, hallW, hrtW, hCgfW, hw22⟩
-  set g0 := 3 * X_J.length + d
-  set h10 := max 2 (g0 * X_J.length)
-  set h0 := max (eMax + 1) h10
+  wr_set g0 := 3 * X_J.length + d
+  wr_set h10 := max 2 (g0 * X_J.length)
+  wr_set h0 := max (eMax + 1) h10
   have hAlen : A.toList.length = 22 := A.toList_length
   have hga_le_h : g0 * X_J.length ≤ h0 := le_trans (le_max_right 2 _) (le_max_right _ _)
   have hh0_ge2 : 2 ≤ h0 := le_trans (le_max_left 2 _) (le_max_right _ _)
   have hh0_lt : h0 < 2 ^ w := by
-    have : h0 ≤ h0 * h0 := Nat.le_mul_self h0; omega
+    have : h0 ≤ h0 * h0 := Nat.le_mul_self h0; wr_omega
   have hg0_lt : g0 < 2 ^ w := by
-    have : g0 ≤ g0 * g0 := Nat.le_mul_self g0; omega
+    have : g0 ≤ g0 * g0 := Nat.le_mul_self g0; wr_omega
   have hga_lt : g0 * X_J.length < 2 ^ w := lt_of_le_of_lt hga_le_h hh0_lt
   have heM1_lt : eMax + 1 < 2 ^ w := lt_of_le_of_lt (le_max_left _ _) hh0_lt
   have hh10_lt : h10 < 2 ^ w := lt_of_le_of_lt (le_max_right _ _) hh0_lt
   have hjEncW : A.stPtr + 6 + J.encode.length < 2 ^ w := by
-    have := graph_encode_length J; omega
+    have := graph_encode_length J; wr_omega
   sep_step -- stPtr := mem[arrs + 10]
   have hst_eq : stPtr = A.stPtr := by rw [hstPtr]; simp [RmModArrs.toList]
   subst hst_eq
@@ -442,8 +442,8 @@ theorem rmFullLiftSizes1_meets {w : ℕ} {prog : Program} {f max2P : ℕ}
     rw [← hp1_def]; exact pieceP1BufSize_eq_poly a mr0 tr0 jn0
   have hp2_eq : p20 = tblCap + 2 * (mr0 * mr0) + 3 * mr0 + 2 * a := by
     rw [← hp2_def]; exact pieceP2BufSize_eq_poly a mr0 tblCap
-  have haW : a < 2 ^ w := by omega
-  have heBW : eB < 2 ^ w := by have : eB ≤ mr0 := hmr_def ▸ le_max_right a eB; omega
+  have haW : a < 2 ^ w := by wr_omega
+  have heBW : eB < 2 ^ w := by have : eB ≤ mr0 := hmr_def ▸ le_max_right a eB; wr_omega
   have hlist_post : [tr0, jn0, e0, mr0, p10, p20] =
       [1 + (a + d) + jM, (a + d) * (a + d), 1 + (a + d) + jM + tblCap, max a eB,
         pieceP1BufSize a (max a eB) (1 + (a + d) + jM) ((a + d) * (a + d)),
@@ -504,7 +504,7 @@ theorem rmFullLiftSizes_meets {w : ℕ} {prog : Program} {f sizes1P : ℕ}
     exact liftOneWitnessWorkSize_eq_poly jN gN numC (a + d) jn0 tr0 e0 a mr0 tblCap
   have hsum1W : pieceP1BufSize a (max a eB) (1 + (a + d) + jM) ((a + d) * (a + d)) +
       pieceP2BufSize a (max a eB) tblCap + (1 + (a + d) + jM + tblCap) + 8 < 2 ^ w := by
-    rw [htr_def, hjn_def, he_def, hmr_def, hp1_def, hp2_def]; omega
+    rw [htr_def, hjn_def, he_def, hmr_def, hp1_def, hp2_def]; wr_omega
   have hlist1_eq : rmFullLiftSizes1List a d eB jM tblCap = [tr0, jn0, e0, mr0, p10, p20] := by
     unfold rmFullLiftSizes1List; dsimp only
     rw [htr_def, hjn_def, he_def, hmr_def, hp1_def, hp2_def]
@@ -518,7 +518,7 @@ theorem rmFullLiftSizes_meets {w : ℕ} {prog : Program} {f sizes1P : ℕ}
     rw [htr_def, hjn_def, he_def, hmr_def, hp1_def, hp2_def, hszA_def, hwk_def]
   clear htr_def hjn_def he_def hmr_def hp1_def hp2_def hszA_def hwk_def
   sep_apply (show Assn.free szBuf 8 = Assn.free szBuf 6 * (szBuf + 6 ↦ 0) * (szBuf + 7 ↦ 0) by
-    rw [show (8 : ℕ) = 6 + 2 by omega, free_split_fl, free_two_fl, mul_assoc])
+    rw [show (8 : ℕ) = 6 + 2 by wr_omega, free_split_fl, free_two_fl, mul_assoc])
   sep_step from (a, d, eB, jM, tblCap, szBuf) -- x := sizes1P(...)
   sep_apply (congrArg (Assn.list szBuf) hlist1_eq)
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -530,7 +530,7 @@ theorem rmFullLiftSizes_meets {w : ℕ} {prog : Program} {f sizes1P : ℕ}
   subst trCap jnCap eCap p1Sz p2Sz
   sep_step -- szA (1)
   sep_step -- szA (2)
-  have hszA_v : szA = szA0 := by omega
+  have hszA_v : szA = szA0 := by wr_omega
   subst szA
   sep_step -- wB (1)
   sep_step -- wB (2)
@@ -541,7 +541,7 @@ theorem rmFullLiftSizes_meets {w : ℕ} {prog : Program} {f sizes1P : ℕ}
   sep_step -- wP2 (3)
   sep_step -- workSz (1)
   sep_step -- workSz (2)
-  have hwk_v : workSz_1 = wk0 := by omega
+  have hwk_v : workSz_1 = wk0 := by wr_omega
   subst workSz_1
   sep_step -- mem[szBuf + 6] := szA
   sep_step -- mem[szBuf + 7] := workSz
@@ -671,8 +671,8 @@ theorem rmFullLift_glueMem_split
       A.noff A.portsData A.repN A.repPrivOff A.origVOff A.origVData A.eoff A.elist A.tblOff A.tblData *
     rmFullLiftGlueRest A h2 G C_R M_1 numC L N embRList H_rep entries capV capE origVCap tblCap hpEnd eMax := by
   intro C_R embRList gl
-  set embRfn := fun x => embRList.getD x 0
-  set J := compactGraph C_R numC N embRfn H_rep
+  wr_set embRfn := fun x => embRList.getD x 0
+  wr_set J := compactGraph C_R numC N embRfn H_rep
   obtain ⟨hports, horigV, horigE, htbl⟩ :=
     mkGlueLayout_fns_eq hG hM_len hM_set hComp hNlt_a hH_simp hH_ge hH_le hH_fol hH_tbl htbl_le
   have hvo_len : (vOwnerPrefix C_R N H_rep numC).length = J.n := vOwnerPrefix_length C_R N H_rep numC
@@ -690,11 +690,11 @@ theorem rmFullLift_glueMem_split
   have hN_sp : Assn.adj A.noff A.nlist numC N =
       Assn.list A.noff (offsets numC N) * Assn.list A.nlist (targets numC N) := (adj_eq ..).symm
   have hE_sp := adj_origEFn_split_of_compModel gl G L numC rfl horigE A.eoff A.elist
-  have hvo_sp := padList_split_exact (cap := capV) (xs := vOwnerPrefix C_R N H_rep numC) (by omega) A.vOwner
-  have hes_sp := padList_split_exact (cap := capE) (xs := eSupPrefix C_R H_rep numC) (by omega) A.eSup
+  have hvo_sp := padList_split_exact (cap := capV) (xs := vOwnerPrefix C_R N H_rep numC) (by wr_omega) A.vOwner
+  have hes_sp := padList_split_exact (cap := capE) (xs := eSupPrefix C_R H_rep numC) (by wr_omega) A.eSup
   have heo_sp := padList_split_mid (xs := Wram.inducedOrigE G M_1) (mid := J.m) (cap := capE) hoe_le hJm_le (A.eSup + capE)
-  have helu_sp := padList_split_exact (cap := capE) (xs := eLocUPrefix C_R H_rep numC) (by omega) A.eLocU
-  have helv_sp := padList_split_exact (cap := capE) (xs := eLocVPrefix C_R H_rep numC) (by omega) A.eLocV
+  have helu_sp := padList_split_exact (cap := capE) (xs := eLocUPrefix C_R H_rep numC) (by wr_omega) A.eLocU
+  have helv_sp := padList_split_exact (cap := capE) (xs := eLocVPrefix C_R H_rep numC) (by wr_omega) A.eLocV
   have htbl_sp := padList_split_exact (cap := tblCap) (xs := tblDataPrefix entries numC) htbl_le A.tblData
   rw [hvo_len] at hvo_sp
   rw [hes_len] at hes_sp
@@ -822,23 +822,23 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
   dsimp only [rmFullLiftRunSpec, RmFullLiftRunPre] at hpre ⊢
   rcases hpre with ⟨hmaxA, hmaxRepN, hwLocCap, hcapE_eq, harrsW, hszBufW, hstW, hhpEndW, hhpW,
     hv1W, heB2W, hneB2W, hw22, hliftPreEx⟩
-  set K0 := a + d
-  set tr0 := 1 + K0 + gl.CG.J.m
-  set jn0 := K0 * K0
-  set e0 := tr0 + tblCap
-  set mr0 := max a eB
-  set p10 := pieceP1BufSize a mr0 tr0 jn0
-  set p20 := pieceP2BufSize a mr0 tblCap
-  set szA0 := liftWorkA gl.CG.J.n gl.G.n gl.c
-  set workSz0 := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c K0 jn0 tr0 jn0 e0 a gl.maxRepN tblCap
+  wr_set K0 := a + d
+  wr_set tr0 := 1 + K0 + gl.CG.J.m
+  wr_set jn0 := K0 * K0
+  wr_set e0 := tr0 + tblCap
+  wr_set mr0 := max a eB
+  wr_set p10 := pieceP1BufSize a mr0 tr0 jn0
+  wr_set p20 := pieceP2BufSize a mr0 tblCap
+  wr_set szA0 := liftWorkA gl.CG.J.n gl.G.n gl.c
+  wr_set workSz0 := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c K0 jn0 tr0 jn0 e0 a gl.maxRepN tblCap
   have hAlen : A.toList.length = 22 := A.toList_length
   have hszLen : (rmFullLiftSizesList ⟨a, d, eB, gl.CG.J.n, gl.CG.J.m, gl.G.n, gl.c, tblCap, szBuf⟩).length = 8 := rfl
   have hgW : g + gl.G.encode.length < 2 ^ w := hliftPreEx.choose_spec.2.2.2.2.2.1
-  have hg2W : g + 2 < 2 ^ w := by have := graph_encode_length gl.G; omega
+  have hg2W : g + 2 < 2 ^ w := by have := graph_encode_length gl.G; wr_omega
   have huPtrW : h2 + 2 + (gl.G.m + gl.G.m) < 2 ^ w := by
-    have := hliftPreEx.choose_spec.2.2.2.2.2.2.2.2.2.1; omega
+    have := hliftPreEx.choose_spec.2.2.2.2.2.2.2.2.2.1; wr_omega
   have heOrigW : A.eSup + capE < 2 ^ w := by
-    have := hliftPreEx.choose_spec.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+    have := hliftPreEx.choose_spec.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
   sep_apply (liftGlueMem_split_g gl g (h2 + 2 + (gl.G.m + gl.G.m))
     A.vOwner A.eSup (A.eSup + capE) A.eLocU A.eLocV
     A.noff A.portsData A.repN A.repPrivOff A.origVOff A.origVData A.eoff A.elist A.tblOff A.tblData)
@@ -854,7 +854,7 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
   sep_step -- hpEnd
   sep_step -- tblJPtr
   sep_step -- uPtr
-  have huPtr_eq : uPtr = h2 + 2 + (gl.G.m + gl.G.m) := by omega
+  have huPtr_eq : uPtr = h2 + 2 + (gl.G.m + gl.G.m) := by wr_omega
   subst huPtr_eq
   sep_step -- vOwner
   have hvO : vOwner = A.vOwner := by rw [hvOwner]; simp [RmModArrs.toList]
@@ -863,7 +863,7 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
   have heS : eSup = A.eSup := by rw [heSup]; simp [RmModArrs.toList]
   subst heS
   sep_step -- eOrig
-  have heO : eOrig = A.eSup + capE := by rw [heOrig, hcapE_eq, hgN, hgM]; omega
+  have heO : eOrig = A.eSup + capE := by rw [heOrig, hcapE_eq, hgN, hgM]; wr_omega
   subst heO
   sep_step -- eLocU
   have heLU : eLocU = A.eLocU := by rw [heLocU]; simp [RmModArrs.toList]
@@ -920,7 +920,7 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
   have hfree_sp : Assn.free v1 (tblCap + 1 + workSz0 + r) =
       Assn.free v1 tblCap * Assn.free (v1 + tblCap) 1 *
       Assn.free (v1 + tblCap + 1) workSz0 * Assn.free (v1 + tblCap + 1 + workSz0) r := by
-    rw [show tblCap + 1 + workSz0 + r = tblCap + (1 + (workSz0 + r)) by omega,
+    rw [show tblCap + 1 + workSz0 + r = tblCap + (1 + (workSz0 + r)) by wr_omega,
       free_split_fl, free_split_fl, free_split_fl, Nat.add_assoc, Nat.add_assoc]
     simp only [mul_assoc, Nat.add_assoc]
   sep_apply hfree_sp
@@ -936,7 +936,7 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
       Assn.block (v1 + tblCap + 1) workSz0 by rw [hmaxA, hwLocCap])
   sep_step -- mem[hp] := tblOutPtr
   sep_step -- mem[hp + 1] := outEnd - tblOutPtr
-  have hsub_len : outEnd - v1 = (encodeFolioTable entries_G).length := by omega
+  have hsub_len : outEnd - v1 = (encodeFolioTable entries_G).length := by wr_omega
   sep_apply (congrArg (fun v => (hp + 1 ↦ v)) hsub_len)
   have hblk_end :
       Assn.block (v1 + (encodeFolioTable entries_G).length) (tblCap - (encodeFolioTable entries_G).length) *
@@ -944,8 +944,8 @@ theorem rmFullLiftRun_meets {w : ℕ} {prog : Program} {f liftP : ℕ}
       Assn.block (v1 + tblCap + 1) workSz0 =
       Assn.block (v1 + (encodeFolioTable entries_G).length)
         (v1 + tblCap + 1 + workSz0 - (v1 + (encodeFolioTable entries_G).length)) := by
-    rw [block_merge_fl (by omega), block_merge_fl (by omega)]
-    congr 1; omega
+    rw [block_merge_fl (by wr_omega), block_merge_fl (by wr_omega)]
+    congr 1; wr_omega
   sep_apply hblk_end
   sep_step -- return workBuf + workSz
 
@@ -1032,14 +1032,14 @@ theorem rmFullLiftWrap_meets {w : ℕ} {prog : Program} {f sizesP liftRunP : ℕ
     hv1EndW, _heB2W, _hneB2W, hw22, hliftPreEx⟩
   have hAlen : A.toList.length = 22 := A.toList_length
   have hgW : g + gl.G.encode.length < 2 ^ w := hliftPreEx.choose_spec.2.2.2.2.2.1
-  have hg2W : g + 2 < 2 ^ w := by have := graph_encode_length gl.G; omega
-  set K0 := a + d
-  set tr0 := 1 + K0 + gl.CG.J.m
-  set jn0 := K0 * K0
-  set e0 := tr0 + tblCap
-  set workSz0 := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c K0 jn0 tr0 jn0 e0 a gl.maxRepN tblCap
+  have hg2W : g + 2 < 2 ^ w := by have := graph_encode_length gl.G; wr_omega
+  wr_set K0 := a + d
+  wr_set tr0 := 1 + K0 + gl.CG.J.m
+  wr_set jn0 := K0 * K0
+  wr_set e0 := tr0 + tblCap
+  wr_set workSz0 := liftOneWitnessWorkSize gl.CG.J.n gl.G.n gl.c K0 jn0 tr0 jn0 e0 a gl.maxRepN tblCap
   have hsp_eq : rmFullLiftWrapSpace gl a d tblCap + r = 8 + (tblCap + 1 + workSz0 + r) := by
-    unfold rmFullLiftWrapSpace; dsimp only [workSz0, e0, jn0, tr0, K0]; omega
+    unfold rmFullLiftWrapSpace; dsimp only [workSz0, e0, jn0, tr0, K0]; wr_omega
   sep_apply (congrArg (Assn.free v1) hsp_eq)
   sep_apply free_split_fl v1 8 (tblCap + 1 + workSz0 + r)
   sep_apply (liftGlueMem_split_g gl g (h2 + 2 + (gl.G.m + gl.G.m))
@@ -1062,8 +1062,8 @@ theorem rmFullLiftWrap_meets {w : ℕ} {prog : Program} {f sizesP liftRunP : ℕ
   sep_apply (Assn.list_le_block (a := v1) (n := 8)
     (l := rmFullLiftSizesList ⟨a, d, eB, gl.CG.J.n, gl.CG.J.m, gl.G.n, gl.c, tblCap, v1⟩) rfl)
   have hvEnd_wrap : vEnd = v1 + rmFullLiftWrapSpace gl a d tblCap := by
-    rw [hvEnd]; unfold rmFullLiftWrapSpace; dsimp only [workSz0, K0, tr0, jn0, e0]; omega
+    rw [hvEnd]; unfold rmFullLiftWrapSpace; dsimp only [workSz0, K0, tr0, jn0, e0]; wr_omega
   sep_step -- return vEnd
-  · unfold rmFullLiftWrapCost; push_cast; omega
+  · unfold rmFullLiftWrapCost; push_cast; wr_omega
 
 end MinorDecomp

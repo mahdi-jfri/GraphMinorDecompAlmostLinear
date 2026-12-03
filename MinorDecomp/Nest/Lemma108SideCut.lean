@@ -124,7 +124,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
   obtain ⟨hl2, hlA, hlB, -, -, -, -, -⟩ := SplitInput.Drawn.part_lens dr d
   have hDl := encParts_length d.parts
   -- the mask of the region at level `x`, at `h`
-  sep_apply (show Assn.tank h T = Assn.tank h (nG + (T - nG)) by congr 1; omega)
+  sep_apply (show Assn.tank h T = Assn.tank h (nG + (T - nG)) by congr 1; wr_omega)
   sep_apply (Assn.tank_take h nG (T - nG))
   sep_apply (show Assn.list h (List.replicate nG 0) = Assn.free h nG from rfl)
   sep_step from (d.parts, 2, 12 + x, 14 + 4 * x, nG)
@@ -134,21 +134,21 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
   -- the guard test
   have hJl := Lemma107PlanarInput.parts_length' (J := dr.pc.in107)
   have hJ3 : 3 < (encParts dr.pc.in107.parts).length := by
-    have := partStart_add_le dr.pc.in107.parts (i := 2) (by omega)
+    have := partStart_add_le dr.pc.in107.parts (i := 2) (by wr_omega)
     have := encParts_length dr.pc.in107.parts
     rw [hJl] at this
-    omega
+    wr_omega
   have hgs : (encParts dr.pc.in107.parts)[3]'hJ3 = partStart dr.pc.in107.parts 2 := by
     rw [← List.getD_eq_getElem _ 0 hJ3]
-    exact encParts_getD_start _ (by omega)
+    exact encParts_getD_start _ (by wr_omega)
   have htxb : partStart dr.pc.in107.parts 2 + (Transaction.mk dr.pc.guardPaths).encode.length ≤
       (encParts dr.pc.in107.parts).length := by
-    have := partStart_add_le dr.pc.in107.parts (i := 2) (by omega)
+    have := partStart_add_le dr.pc.in107.parts (i := 2) (by wr_omega)
     rwa [SplitInput.Drawn.in107_part2] at this
   have htx : l108Win (encParts dr.pc.in107.parts) (partStart dr.pc.in107.parts 2)
       (Transaction.mk dr.pc.guardPaths).encode.length =
         (Transaction.mk dr.pc.guardPaths).encode := by
-    have := encParts_drop_take dr.pc.in107.parts (i := 2) (by omega)
+    have := encParts_drop_take dr.pc.in107.parts (i := 2) (by wr_omega)
     rw [SplitInput.Drawn.in107_part2] at this
     exact this
   have hPs : dr.pc.guardPaths.length = 1 ∨ 2 * c.1 + 1 < dr.pc.guardPaths.length := by
@@ -156,7 +156,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     rw [SplitInput.Drawn.guardPaths_length]
     rcases dr.pc.guards_spec with ⟨m, hm, -⟩ | ⟨_, _, _, _, hg4, -⟩
     · left; rw [hm]; rfl
-    · right; rw [hg4]; simp only [List.length_cons, List.length_nil]; omega
+    · right; rw [hg4]; simp only [List.length_cons, List.length_nil]; wr_omega
   have hRXl : (l108RegVW d.parts nG x).length = nG := l108Or3W_length _ _ _ _ _
   have hSWl : (sideWords nG (SplitInput.Drawn.preSide sp)).length = nG := by simp [sideWords]
   have hv : ∀ P ∈ dr.pc.guardPaths, ∀ v ∈ P.verts, v < (l108RegVW d.parts nG x).length ∧
@@ -166,7 +166,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     rw [← List.getD_eq_getElem _ ⟨[], []⟩ hj, dr.pc.guardPaths_getD j
       (by rwa [SplitInput.Drawn.guardPaths_length] at hj)] at hv
     have := SplitInput.Drawn.qPath_lt _ hv
-    omega
+    wr_omega
   sep_step
   rw [hgs] at hgs_1
   subst hgs_1
@@ -183,7 +183,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     sep_apply (show Assn.free dA nG = Assn.list dA (List.replicate nG 0) from rfl)
     sep_apply (show Assn.tank (h + nG) (T - nG) = Assn.tank (h + nG)
         (l108ArmRoom nG mG (2 * B - 1) + (T - (nG + l108ArmRoom nG mG (2 * B - 1)))) by
-      congr 1; omega)
+      congr 1; wr_omega)
     sep_apply (Assn.tank_take (h + nG) (l108ArmRoom nG mG (2 * B - 1)) _)
     sep_apply (Assn.list_le_block (a := h + nG)
       (List.length_replicate (n := l108ArmRoom nG mG (2 * B - 1)) (a := 0)))
@@ -191,7 +191,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     sep_apply (show Assn.tank (h + nG + l108ArmRoom nG mG (2 * B - 1))
         (T - (nG + l108ArmRoom nG mG (2 * B - 1))) =
       Assn.tank (h + l108SideRoom nG mG (2 * B - 1)) (T - l108SideRoom nG mG (2 * B - 1)) by
-      unfold l108SideRoom; congr 1; omega)
+      unfold l108SideRoom; congr 1; wr_omega)
     sep_apply (show Assn.block h (nG + l108ArmRoom nG mG (2 * B - 1)) =
       Assn.block h (l108SideRoom nG mG (2 * B - 1)) from rfl)
     sep_apply (show Assn.free so (2 * B - 1) = Assn.list so ([] : List ℕ) *
@@ -199,7 +199,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     sep_run
     · unfold l108GuardHitCost
       dsimp only
-      omega
+      wr_omega
     · exact ⟨sc, by rw [hscA, l108Fin_replicate], by rw [hscS]; rfl⟩
   · -- an arm: the cut from its vertex `z`
     obtain ⟨ad, had⟩ := harm hcond
@@ -214,7 +214,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     sep_apply (show Assn.tank (h + nG + l108ArmRoom nG mG (2 * B - 1))
         (T - nG - l108ArmRoom nG mG (2 * B - 1)) =
       Assn.tank (h + l108SideRoom nG mG (2 * B - 1)) (T - l108SideRoom nG mG (2 * B - 1)) by
-      unfold l108SideRoom; congr 1 <;> omega)
+      unfold l108SideRoom; congr 1 <;> wr_omega)
     have e : ∀ l, l108SideArmCost ⟨⟨p₀, B, x, M, I, D, dr, d, hs, hP, hpic, T - nG⟩, sp, Zl, c,
         r - 1⟩ l = l108SideArmCost ⟨⟨p₀, B, x, M, I, D, dr, d, hs, hP, hpic, T⟩, sp, Zl, c, 0⟩ [] :=
       fun _ => rfl
@@ -224,7 +224,7 @@ theorem l108SideCut_meets {w : ℕ} {p : Program} {f or3P guardP armP : ℕ}
     rw [e]
     unfold l108GuardHitCost
     dsimp only
-    omega
+    wr_omega
 
 end
 

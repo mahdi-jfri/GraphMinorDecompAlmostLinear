@@ -122,16 +122,16 @@ theorem connChipLinked_meets {w : ℕ} {prog : Program} {f kwP wlP : ℕ}
   · have hgood : ConnChipTestOut x.S.toHGraph x.s x.k x.A.toFinset 2 mb' := by
       rcases htest with h | h | h
       · exact Or.inr (Or.inr ⟨rfl, h.2⟩)
-      · omega
-      · omega
+      · wr_omega
+      · wr_omega
     sep_run
   · sep_step
     sep_step
     · have hcomp : x.S.toHGraph.IsWellLinked (x.S.toHGraph.compl x.A.toFinset) := by
         rcases htest with h | h | h
-        · omega
+        · wr_omega
         · exact h.2
-        · omega
+        · wr_omega
       sep_step
       sep_step from (x.L, x.S, x.A, vOut', bdOut', x.gEs, x.flags, x.k)
       sep_step
@@ -147,8 +147,8 @@ theorem connChipLinked_meets {w : ℕ} {prog : Program} {f kwP wlP : ℕ}
         sep_run
     · have hgood : ConnChipTestOut x.S.toHGraph x.s x.k x.A.toFinset 0 mb' := by
         rcases htest with h | h | h
-        · omega
-        · omega
+        · wr_omega
+        · wr_omega
         · exact Or.inl ⟨rfl, h.2⟩
       sep_run
 

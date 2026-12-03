@@ -37,19 +37,19 @@ theorem keptFlagsPrefix_mono (M : Map) (side : List ℕ) {k₁ k₂ : ℕ} (h : 
     (keptFlagsPrefix M side k₁).length ≤ (keptFlagsPrefix M side k₂).length := by
   induction k₂ with
   | zero =>
-    have h0 : k₁ = 0 := by omega
+    have h0 : k₁ = 0 := by wr_omega
     subst h0; exact le_rfl
   | succ m ih =>
     by_cases h1 : k₁ ≤ m
     · have := ih h1
       by_cases hm : m < M.F
       · rw [keptFlagsPrefix_succ M side hm]
-        split_ifs <;> simp <;> omega
+        split_ifs <;> simp <;> wr_omega
       · unfold keptFlagsPrefix at *
         have ht : (List.finRange M.F).take (m + 1) = (List.finRange M.F).take m := by
-          rw [List.take_of_length_le (by simp; omega), List.take_of_length_le (by simp; omega)]
+          rw [List.take_of_length_le (by simp; wr_omega), List.take_of_length_le (by simp; wr_omega)]
         rw [ht]; exact this
-    · have : k₁ = m + 1 := by omega
+    · have : k₁ = m + 1 := by wr_omega
       subst this; exact le_rfl
 
 theorem oldToNewPrefix_getD_lt (M : Map) (side : List ℕ)
@@ -60,7 +60,7 @@ theorem oldToNewPrefix_getD_lt (M : Map) (side : List ℕ)
     intro z
     by_cases hz : z < M.F
     · simp [oldToNewPrefix, hz, hpos]
-    · rw [List.getD_eq_default _ _ (by simp [oldToNewPrefix]; omega)]; exact hpos
+    · rw [List.getD_eq_default _ _ (by simp [oldToNewPrefix]; wr_omega)]; exact hpos
   | succ m ih =>
     intro z
     simp only [oldToNewPrefix]
@@ -73,9 +73,9 @@ theorem oldToNewPrefix_getD_lt (M : Map) (side : List ℕ)
         have hsucc := keptFlagsPrefix_succ M side hm
         dsimp only at hsucc
         rw [ite_eq_left hcond] at hsucc
-        have hle := keptFlagsPrefix_mono M side (k₁ := z + 1) (k₂ := M.F) (by omega)
+        have hle := keptFlagsPrefix_mono M side (k₁ := z + 1) (k₂ := M.F) (by wr_omega)
         rw [keptFlagsPrefix_full, hsucc, List.length_append, List.length_singleton] at hle
-        omega
+        wr_omega
       · by_cases hzF : z < M.F
         · have hlen := oldToNewPrefix_length M side m
           rw [List.getD_eq_getElem _ _ (by simp [hlen, hzF]),
@@ -83,7 +83,7 @@ theorem oldToNewPrefix_getD_lt (M : Map) (side : List ℕ)
             ← List.getD_eq_getElem _ _ (by rw [hlen]; exact hzF)]
           exact ih z
         · have hlen := oldToNewPrefix_length M side m
-          rw [List.getD_eq_default _ _ (by simp [hlen]; omega)]
+          rw [List.getD_eq_default _ _ (by simp [hlen]; wr_omega)]
           exact hpos
     · exact ih z
     · exact ih z
@@ -199,7 +199,7 @@ theorem lpPeelSphereDet_chord_lookup (G : Graph) (n : ℕ) (rb : PlanarRefBandDe
       ∀ b ∈ (sp.cells.getD k' emptyCell).ports,
         lpChordLookup10 chTab' k' a b = sp.chord k' a b := by
   intro sp pl recs chTab' k' hk' a ha b hb
-  set keptIdx := (List.range rb.surfCells.length).filter fun j =>
+  wr_set keptIdx := (List.range rb.surfCells.length).filter fun j =>
     decide (pl.2.1.getD (rb.surfFaceAs.getD j 0) 0 = 1 ∧
             pl.2.1.getD (rb.surfFaceBs.getD j 0) 0 = 1) with hkept
   have hrecs := lpSphereRecsPref_eq_filter_map rb.surfCells rb.surfFaceAs rb.surfFaceBs
@@ -299,7 +299,7 @@ public theorem lpMapSphereTraces_meets {w : ℕ} {p : Program} {fn mapSlice flag
   sep_enter x with htop hGf hGt hpGF hpGO hpOT hpNL hqGF hpTop hw
   rcases x with ⟨M_sp, otn, Γs, topIdx⟩
   dsimp only [lpMapSphereTracesCost] at *
-  set Γ_sp := Γs.map fun γ => γ.map fun z => otn.getD z 0 with hGsp
+  wr_set Γ_sp := Γs.map fun γ => γ.map fun z => otn.getD z 0 with hGsp
   have hflat : Γ_sp.flatten = Γs.flatten.map (otn.getD · 0) :=
     lpMapTraces_flatten Γs (otn.getD · 0)
   have hflatL : Γ_sp.flatten.length = Γs.flatten.length := by rw [hflat, List.length_map]
@@ -320,10 +320,10 @@ public theorem lpMapSphereTraces_meets {w : ℕ} {p : Program} {fn mapSlice flag
       List.drop_of_length_le (by simp), List.nil_append, List.append_nil, hflat]
   rw [hmapped]
   have hoL : (csrListOffs Γs).length = Γs.length + 1 := by simp [csrListOffs]
-  have hlo_eq : (csrListOffs Γs)[topIdx]'(by omega) = (Γ_sp.take topIdx).flatten.length := by
+  have hlo_eq : (csrListOffs Γs)[topIdx]'(by wr_omega) = (Γ_sp.take topIdx).flatten.length := by
     simp only [csrListOffs, List.getElem_ofFn, Γ_sp, ← List.map_take, lpMapTraces_flatten,
       List.length_map]
-  have hhi_eq : (csrListOffs Γs)[topIdx + 1]'(by omega) =
+  have hhi_eq : (csrListOffs Γs)[topIdx + 1]'(by wr_omega) =
       (Γ_sp.take topIdx).flatten.length + (Γ_sp.getD topIdx []).length := by
     simp only [csrListOffs, List.getElem_ofFn]
     rw [glueFlat_take_succ Γs htop, List.length_append, List.getD_eq_getElem _ _ htop_sp]
@@ -335,7 +335,7 @@ public theorem lpMapSphereTraces_meets {w : ℕ} {p : Program} {fn mapSlice flag
   have hhi' : hi = (Γ_sp.take topIdx).flatten.length + (Γ_sp.getD topIdx []).length :=
     hhi.trans hhi_eq
   subst hhi'
-  set Ctop : List (Fin M_sp.F) := lcFlagsFin M_sp (Γ_sp.getD topIdx []) with hCtop
+  wr_set Ctop : List (Fin M_sp.F) := lcFlagsFin M_sp (Γ_sp.getD topIdx []) with hCtop
   have hCtop_val : Ctop.map Fin.val = Γ_sp.getD topIdx [] :=
     glue_lcFlagsFin_map_val M_sp (Γ_sp.getD topIdx []) hGt
   have hCtop_len : Ctop.length = (Γ_sp.getD topIdx []).length := by
@@ -352,7 +352,7 @@ public theorem lpMapSphereTraces_meets {w : ℕ} {p : Program} {fn mapSlice flag
   have hle_end : (Γ_sp.take topIdx).flatten.length + Ctop.length ≤ Γs.flatten.length := by
     have := congrArg List.length hsplit
     rw [hflatL, List.length_append, List.length_append, List.length_map] at this
-    omega
+    wr_omega
   sep_apply (show Assn.list qGF Γ_sp.flatten =
       Assn.list qGF (Γ_sp.take topIdx).flatten *
       Assn.list (qGF + (Γ_sp.take topIdx).flatten.length) (Ctop.map Fin.val) *
@@ -668,15 +668,15 @@ public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
     qFA, qFB, qNp, qPF, qPO, qVF, qVO, qEF, qEO, qChTab,
     pGF, pGO, qGF, pTop⟩
   dsimp only [lpPeelSphereCost] at *
-  set M := rb.M_ref with hMdef
-  set F := M.F with hFdef
-  set nc := rb.surfCells.length with hnc
-  set topIdx := 3 * n + 1 with htopIdx
-  set C := lcFlagsFin M Γ_other with hCdef
+  wr_set M := rb.M_ref with hMdef
+  wr_set F := M.F with hFdef
+  wr_set nc := rb.surfCells.length with hnc
+  wr_set topIdx := 3 * n + 1 with htopIdx
+  wr_set C := lcFlagsFin M Γ_other with hCdef
   have hCval : C.map Fin.val = Γ_other := glue_lcFlagsFin_map_val M Γ_other hGoF
   have hClen : C.length = Γ_other.length := glue_lcFlagsFin_length M Γ_other hGoF
-  set pl := lcPeelDet M C ⟨rb.outer_ref, hout⟩ with hpl
-  set sp := lpPeelSphereDet G n rb fOpenRef ports Ds Γs Γ_other with hsp
+  wr_set pl := lcPeelDet M C ⟨rb.outer_ref, hout⟩ with hpl
+  wr_set sp := lpPeelSphereDet G n rb fOpenRef ports Ds Γs Γ_other with hsp
   have hfields := lpPeelSphereDet_fields G n rb hout fOpenRef ports Ds Γs Γ_other chTab
   rcases hfields with ⟨hspM, hspfO, hspOut, hspCells, hspFA, hspFB, hspG, hspTop⟩
   have hsideL : (lcPeelDet M C ⟨rb.outer_ref, hout⟩).2.1.length = M.F := by
@@ -701,11 +701,11 @@ public theorem lpPeelSphere_meets {w : ℕ} {p : Program}
   subst hF'eq
   sep_step
   have hfOpen' : fOpen = pl.2.2.1.getD fOpenRef 0 := by
-    rw [hfOpen, List.getD_eq_getElem _ _ (by omega)]
+    rw [hfOpen, List.getD_eq_getElem _ _ (by wr_omega)]
   subst hfOpen'
   sep_step
   have hfOut' : fOut = pl.2.2.1.getD rb.outer_ref 0 := by
-    rw [hfOut, List.getD_eq_getElem _ _ (by omega)]
+    rw [hfOut, List.getD_eq_getElem _ _ (by wr_omega)]
   subst hfOut'
   have hfaF_pl : ∀ f ∈ rb.surfFaceAs, f < pl.2.2.1.length := by simpa [hotnL_pl] using hfaF
   have hfbF_pl : ∀ f ∈ rb.surfFaceBs, f < pl.2.2.1.length := by simpa [hotnL_pl] using hfbF

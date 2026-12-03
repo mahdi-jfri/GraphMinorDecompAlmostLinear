@@ -170,53 +170,53 @@ theorem cut0 : LetterCutData (su.Xb 1) (su.Xb 0) (su.pwA 1) su.b1p (su.pwB 0) su
     (su.x1' 1) (su.xR' 0) := by
   have h0 := su.ends_pos 0
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b1p; omega, min_le_left _ _, by omega, le_max_left _ _,
-    by unfold b0p; omega, su.Xb_first 1, su.Xb_last 0⟩
+  exact ⟨by unfold b1p; wr_omega, min_le_left _ _, by wr_omega, le_max_left _ _,
+    by unfold b0p; wr_omega, su.Xb_first 1, su.Xb_last 0⟩
 
 theorem cut1 : LetterCutData (su.Xb 1) (su.Yb 1) (su.pcA 1) su.b1p (su.qcA 1) su.b2p
     (su.x1' 1) (su.y1' 1) := by
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b1p; omega, min_le_right _ _, by omega, le_max_right _ _,
-    by unfold b2p; omega, su.Xb_first 1, su.Yb_last 1⟩
+  exact ⟨by unfold b1p; wr_omega, min_le_right _ _, by wr_omega, le_max_right _ _,
+    by unfold b2p; wr_omega, su.Xb_first 1, su.Yb_last 1⟩
 
 theorem cut2 : LetterCutData (su.Xb 0) (su.Yb 1) (su.pwA 0) su.b3p (su.qwA 1) su.b2p
     (su.x1' 0) (su.y1' 1) := by
   have h0 := su.ends_pos 0
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b3p; omega, min_le_left _ _, by omega, le_max_left _ _,
-    by unfold b2p; omega, su.Xb_first 0, su.Yb_last 1⟩
+  exact ⟨by unfold b3p; wr_omega, min_le_left _ _, by wr_omega, le_max_left _ _,
+    by unfold b2p; wr_omega, su.Xb_first 0, su.Yb_last 1⟩
 
 theorem cut3 : LetterCutData (su.Xb 0) (su.Yb 0) (su.pcA 0) su.b3p (su.qcA 0) su.b4p
     (su.x1' 0) (su.y1' 0) := by
   have h0 := su.ends_pos 0
-  exact ⟨by unfold b3p; omega, min_le_right _ _, by omega, le_max_right _ _,
-    by unfold b4p; omega, su.Xb_first 0, su.Yb_last 0⟩
+  exact ⟨by unfold b3p; wr_omega, min_le_right _ _, by wr_omega, le_max_right _ _,
+    by unfold b4p; wr_omega, su.Xb_first 0, su.Yb_last 0⟩
 
 theorem cut4 : LetterCutData (su.Yb 1) (su.Yb 0) (su.qwB 1) su.b5p (su.qwA 0) su.b4p
     (su.yR' 1) (su.y1' 0) := by
   have h0 := su.ends_pos 0
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b5p; omega, min_le_left _ _, by omega, le_max_left _ _,
-    by unfold b4p; omega, su.Yb_first 1, su.Yb_last 0⟩
+  exact ⟨by unfold b5p; wr_omega, min_le_left _ _, by wr_omega, le_max_left _ _,
+    by unfold b4p; wr_omega, su.Yb_first 1, su.Yb_last 0⟩
 
 theorem cut5 : LetterCutData (su.Yb 1) (su.Xb 1) (su.qcB 1) su.b5p (su.pcB 1) su.b6p
     (su.yR' 1) (su.xR' 1) := by
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b5p; omega, min_le_right _ _, by omega, le_max_right _ _,
-    by unfold b6p; omega, su.Yb_first 1, su.Xb_last 1⟩
+  exact ⟨by unfold b5p; wr_omega, min_le_right _ _, by wr_omega, le_max_right _ _,
+    by unfold b6p; wr_omega, su.Yb_first 1, su.Xb_last 1⟩
 
 theorem cut6 : LetterCutData (su.Yb 0) (su.Xb 1) (su.qwB 0) su.b7p (su.pwB 1) su.b6p
     (su.yR' 0) (su.xR' 1) := by
   have h0 := su.ends_pos 0
   have h1 := su.ends_pos 1
-  exact ⟨by unfold b7p; omega, min_le_left _ _, by omega, le_max_left _ _,
-    by unfold b6p; omega, su.Yb_first 0, su.Xb_last 1⟩
+  exact ⟨by unfold b7p; wr_omega, min_le_left _ _, by wr_omega, le_max_left _ _,
+    by unfold b6p; wr_omega, su.Yb_first 0, su.Xb_last 1⟩
 
 theorem cut7 : LetterCutData (su.Yb 0) (su.Xb 0) (su.qcB 0) su.b7p (su.pcB 0) su.b0p
     (su.yR' 0) (su.xR' 0) := by
   have h0 := su.ends_pos 0
-  exact ⟨by unfold b7p; omega, min_le_right _ _, by omega, le_max_right _ _,
-    by unfold b0p; omega, su.Yb_first 0, su.Xb_last 0⟩
+  exact ⟨by unfold b7p; wr_omega, min_le_right _ _, by wr_omega, le_max_right _ _,
+    by unfold b0p; wr_omega, su.Yb_first 0, su.Xb_last 0⟩
 
 /-- The start of a chord on a boundary, read at its place. -/
 theorem getD_idxOf {l : List ℕ} {v : ℕ} (h : v ∈ l) : l.getD (l.idxOf v) 0 = v := by
@@ -235,11 +235,11 @@ theorem W1_ν : ch.W1.ν = [(su.Xb 1).getD (su.pwA 1) 0] ++ ch.W1.mid ++
   have hmA := su.mem_Xb_of_inX (su.wX_inX 1 su.aS_inner)
   have hmB := su.mem_Xb_of_inX (su.wX_inX 0 su.bS_inner)
   refine ch.W1.ν_mid (Pre := []) (Post := su.prep.inG2 ++ su.Yb 0 ++ su.prep.inG3 ++ su.Yb 1 ++
-    su.prep.inG4) (by rw [Ωc_eq]; simp only [List.append_assoc, List.nil_append]) (by omega)
-    (by omega) ?_ ?_ ?_
+    su.prep.inG4) (by rw [Ωc_eq]; simp only [List.append_assoc, List.nil_append]) (by wr_omega)
+    (by wr_omega) ?_ ?_ ?_
   · rw [ch.W1_i₁, su.Ωc_idx_X hmA, su.offX_one]
     simp only [List.length_nil, pwA]
-    omega
+    wr_omega
   · rw [ch.W1_i₂, su.Ωc_idx_X hmB, su.offX_zero]
     simp only [List.length_nil, pwB]
   · simp only [ch.W1_i₁, List.getElem_idxOf]; exact (getD_idxOf hmA).symm
@@ -251,7 +251,7 @@ theorem W2_ν : ch.W2.ν = [(su.Yb 0).getD (su.qwB 0) 0] ++ ch.W2.mid ++
   have hmY := su.mem_Yb_of_inY (su.wY_inY 0 su.bS_inner)
   have hmX := su.mem_Xb_of_inX (su.wX_inX 1 su.bS_inner)
   refine ch.W2.ν_mid (Pre := su.Xb 0 ++ su.prep.inG1) (Post := su.prep.inG3 ++ su.Yb 1 ++
-    su.prep.inG4) (by rw [Ωc_eq]; simp only [List.append_assoc]) (by omega) (by omega) ?_ ?_ ?_
+    su.prep.inG4) (by rw [Ωc_eq]; simp only [List.append_assoc]) (by wr_omega) (by wr_omega) ?_ ?_ ?_
   · rw [ch.W2_i₁, su.Ωc_idx_Y hmY, su.offY_zero]
     simp only [List.length_append, qwB]
   · rw [ch.W2_i₂, su.Ωc_idx_X hmX, su.offX_one]
@@ -265,7 +265,7 @@ theorem W3_ν : ch.W3.ν = [(su.Yb 1).getD (su.qwB 1) 0] ++ ch.W3.mid ++
   have hmB := su.mem_Yb_of_inY (su.wY_inY 1 su.bS_inner)
   have hmA := su.mem_Yb_of_inY (su.wY_inY 0 su.aS_inner)
   refine ch.W3.ν_mid (Pre := su.Xb 0 ++ su.prep.inG1 ++ su.Xb 1 ++ su.prep.inG2)
-    (Post := su.prep.inG4) (by rw [Ωc_eq]) (by omega) (by omega)
+    (Post := su.prep.inG4) (by rw [Ωc_eq]) (by wr_omega) (by wr_omega)
     ?_ ?_ ?_
   · rw [ch.W3_i₁, su.Ωc_idx_Y hmB, su.offY_one]
     simp only [List.length_append, qwB]
@@ -280,13 +280,13 @@ theorem W4_ν : ch.W4.ν = [(su.Xb 0).getD (su.pwA 0) 0] ++ ch.W4.mid ++
   have hmX := su.mem_Xb_of_inX (su.wX_inX 0 su.aS_inner)
   have hmY := su.mem_Yb_of_inY (su.wY_inY 1 su.aS_inner)
   refine ch.W4.ν_wrap (Mid := su.prep.inG1 ++ su.Xb 1 ++ su.prep.inG2 ++ su.Yb 0 ++
-    su.prep.inG3) (by rw [Ωc_eq]; simp only [List.append_assoc]) (by omega) (by omega) ?_ ?_ ?_
+    su.prep.inG3) (by rw [Ωc_eq]; simp only [List.append_assoc]) (by wr_omega) (by wr_omega) ?_ ?_ ?_
   · rw [ch.W4_i₁, su.Ωc_idx_X hmX, su.offX_zero]
     simp only [pwA]
-    omega
+    wr_omega
   · rw [ch.W4_i₂, su.Ωc_idx_Y hmY, su.offY_one]
     simp only [List.length_append, qwA]
-    omega
+    wr_omega
   · simp only [ch.W4_i₁, List.getElem_idxOf]; exact (getD_idxOf hmX).symm
 
 theorem S1_ν (φ : Fin 2) : (ch.S1 φ).ν = [(su.Xb φ).getD (su.pcA φ) 0] ++ (ch.S1 φ).mid ++
@@ -294,7 +294,7 @@ theorem S1_ν (φ : Fin 2) : (ch.S1 φ).ν = [(su.Xb φ).getD (su.pcA φ) 0] ++ 
   have h := su.ends_pos φ
   have hmX := su.mem_Xb_of_inX (su.cX_inX φ su.aS_inner)
   have hmY := su.mem_Yb_of_inY (su.cY_inY φ su.aS_inner)
-  refine (ch.S1 φ).ν_wrap (Mid := su.Rs φ) rfl (by omega) (by omega) ?_ ?_ ?_
+  refine (ch.S1 φ).ν_wrap (Mid := su.Rs φ) rfl (by wr_omega) (by wr_omega) ?_ ?_ ?_
   · rw [ch.S1_i₁, su.Λ_idx_X hmX]
     simp only [pcA]
   · rw [ch.S1_i₂, su.Λ_idx_Y hmY]
@@ -306,14 +306,14 @@ theorem S2_ν (φ : Fin 2) : (ch.S2 φ).ν = [(su.Yb φ).getD (su.qcB φ) 0] ++ 
   have h := su.ends_pos φ
   have hmX := su.mem_Xb_of_inX (su.cX_inX φ su.bS_inner)
   have hmY := su.mem_Yb_of_inY (su.cY_inY φ su.bS_inner)
-  refine (ch.S2 φ).ν_mid (Pre := []) (Post := su.Ls φ) (by rw [Λ, List.nil_append]) (by omega)
-    (by omega) ?_ ?_ ?_
+  refine (ch.S2 φ).ν_mid (Pre := []) (Post := su.Ls φ) (by rw [Λ, List.nil_append]) (by wr_omega)
+    (by wr_omega) ?_ ?_ ?_
   · rw [ch.S2_i₁, su.Λ_idx_Y hmY]
     simp only [List.length_nil, qcB]
-    omega
+    wr_omega
   · rw [ch.S2_i₂, su.Λ_idx_X hmX]
     simp only [List.length_nil, pcB]
-    omega
+    wr_omega
   · simp only [ch.S2_i₁, List.getElem_idxOf]; exact (getD_idxOf hmY).symm
 
 /-! ## The labels -/

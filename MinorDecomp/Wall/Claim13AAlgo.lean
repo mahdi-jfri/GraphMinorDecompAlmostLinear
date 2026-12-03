@@ -67,13 +67,13 @@ lemma completeGraph_one_hasMinor_of_pos {G : Graph} (hn : 0 < G.n) :
     (Wall.completeGraph 1).HasMinor G := by
   refine ⟨⟨[[0]], []⟩, rfl, rfl, ?_, ?_, ?_, ?_⟩
   · intro x hx v hv
-    have hx0 : x = 0 := by change x < 1 at hx; omega
+    have hx0 : x = 0 := by change x < 1 at hx; wr_omega
     subst hx0
     simp only [MinorModel.branchSet, List.getD, List.getElem?_cons_zero, Option.getD_some,
       Set.mem_ofPred_eq, List.mem_singleton] at hv
-    omega
+    wr_omega
   · intro x hx
-    have hx0 : x = 0 := by change x < 1 at hx; omega
+    have hx0 : x = 0 := by change x < 1 at hx; wr_omega
     subst hx0
     have hset : (⟨[[0]], []⟩ : MinorModel).branchSet 0 = {0} := by
       ext v; simp [MinorModel.branchSet]
@@ -85,18 +85,18 @@ lemma completeGraph_one_hasMinor_of_pos {G : Graph} (hn : 0 < G.n) :
     subst ha0 hb0
     exact SimpleGraph.Reachable.refl _
   · intro x hx y hy hne
-    change x < 1 at hx; change y < 1 at hy; omega
+    change x < 1 at hx; change y < 1 at hy; wr_omega
   · intro j
     have hm : (Wall.completeGraph 1).m = 0 := rfl
-    exact absurd j.2 (by omega)
+    exact absurd j.2 (by wr_omega)
 
 /-- Any graph containing a `Q × Q` wall with `Q ≥ 2` has at least one vertex. -/
 lemma wall_n_pos {G : Graph} {Q : ℕ} (hQ : 2 ≤ Q) (W : Wall G Q Q) : 0 < G.n := by
   have hnc : isElemWallCorner Q Q 0 0 = false := by
     rw [isElemWallCorner_eq_false_iff]
-    split_ifs <;> exact ⟨fun ⟨_, h⟩ => by omega, fun ⟨h, _⟩ => by omega⟩
-  have hlt := W.subdiv.vertMap_lt _ (gridVertex_mem_elemWallVerts (by omega) (by omega) hnc)
-  omega
+    split_ifs <;> exact ⟨fun ⟨_, h⟩ => by wr_omega, fun ⟨h, _⟩ => by wr_omega⟩
+  have hlt := W.subdiv.vertMap_lt _ (gridVertex_mem_elemWallVerts (by wr_omega) (by wr_omega) hnc)
+  wr_omega
 
 open Classical in
 /-- From the postconditions of `claim13APeelLoop` and `claim13AFlatScan`, deduce that when `G` has
@@ -153,7 +153,7 @@ theorem claim13A_pigeonhole_and_sound {G : Graph} (hG : G.IsValid) {p h : ℕ}
   have hpig := claim13A_flat_pigeonhole hG hnoKp W hfig hHG hsub hdist hmatch hZ_lt hndiv_lt
   have hfc_eq : flatCnt = p ^ 2 := by
     by_contra hne
-    have hlt : flatCnt < p * p := by rw [sq] at hne; omega
+    have hlt : flatCnt < p * p := by rw [sq] at hne; wr_omega
     let A_good := Finset.univ.filter fun a : Fin (claim13AT p) =>
       IsGoodCand hG W H_drawn H_sub Z a
     have hsub_img : A_good ⊆ Finset.univ.image sel := by
@@ -167,7 +167,7 @@ theorem claim13A_pigeonhole_and_sound {G : Graph} (hG : G.IsValid) {p h : ℕ}
     have hAg : p ^ 2 ≤ A_good.card :=
       hpig.trans (Finset.card_le_card fun a ha =>
         Finset.mem_filter.mpr ⟨Finset.mem_univ a, (Finset.mem_filter.mp ha).2⟩)
-    rw [sq] at hAg; omega
+    rw [sq] at hAg; wr_omega
   refine ⟨hfc_eq, ?_⟩
   let sel' : Fin (p ^ 2) → Fin (claim13AT p) := fun i => sel (i.cast hfc_eq.symm)
   have hsel'_inj : Function.Injective sel' := fun i j hij => by
@@ -258,7 +258,7 @@ def phase2WsSize (n m : ℕ) : ℕ :=
   m + n + n + n + n + n + (n + n) + 4
 
 lemma phase2WsSize_eq (n m : ℕ) : phase2WsSize n m = 9 * n + 13 * m + 10 := by
-  unfold phase2WsSize; omega
+  unfold phase2WsSize; wr_omega
 
 /-- Phase 2 of Claim 13.A: given the peeled apex set `Z` (in `mz`), rebuild CSRs for `G_off` and
 `G_del = deleteVertsGraph G Z`, then invoke `flatScanP` to collect up to `p ^ 2` flat dividing
@@ -441,8 +441,8 @@ private lemma phase2Ws_unpack (p n m : ℕ) :
       Assn.block mTgt n * Assn.block pPath n *
       Assn.block pWork (n + n) * Assn.block pCor 4 := by
     symm
-    repeat (rw [block_merge_eq (by dsimp only [m2, incOff, gDel, incDel, zeroE, mSub, mPer, mIn, mTgt, pPath, pWork, pCor]; omega)])
-    exact congrArg (Assn.block p) (by unfold phase2WsSize; omega)
+    repeat (rw [block_merge_eq (by dsimp only [m2, incOff, gDel, incDel, zeroE, mSub, mPer, mIn, mTgt, pPath, pWork, pCor]; wr_omega)])
+    exact congrArg (Assn.block p) (by unfold phase2WsSize; wr_omega)
   rw [hsplit]
   refine phase2_mul_block_le fun L6 h6 => ?_
   rw [mul_assoc]
@@ -534,9 +534,9 @@ private lemma phase2_ptr_bounds {p2Ws n m w : ℕ}
     p2Ws + 2 + (m + m) + n + 1 + (m + m) + (m + m) + 2 + (m + m) + n + 1 + (m + m) + (m + m) + m + n + n + n + n + n < 2 ^ w ∧
     p2Ws + 2 + (m + m) + n + 1 + (m + m) + (m + m) + 2 + (m + m) + n + 1 + (m + m) + (m + m) + m + n + n + n + n + n + n < 2 ^ w ∧
     p2Ws + 2 + (m + m) + n + 1 + (m + m) + (m + m) + 2 + (m + m) + n + 1 + (m + m) + (m + m) + m + n + n + n + n + n + n + n < 2 ^ w :=
-  ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-   by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-   by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+   by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 private lemma phase2_post_le {w C_disk : ℕ}
     {d : FlatScanData} {pt : Phase2Ptrs} {remTail t_v step_v j0_v stInit : ℕ} {outTbl : List ℕ}
@@ -655,23 +655,23 @@ private theorem claim13APhase2_meets_unpacked {w C_disk : ℕ} {prog : Program}
       hmPer_w, hmIn_w, hmTgt_w, hpath_w, hcor_w, hwork_w, ?_,
       hotFit, hstFit, by rw [← ht_eq]; exact ht_w, hQ_w, h4p2_w, hw4⟩
     · have hlen : G_del.encode.length = 2 + G_del.m + G_del.m := by
-        have := graph_encode_length G_del; omega
+        have := graph_encode_length G_del; wr_omega
       change p_gDel + G_del.encode.length < 2 ^ w
       rw [hlen]
       clear * - hincDel_w hGdel_m
-      dsimp only [p_gDel, p_incOff, p_gOff]; omega
+      dsimp only [p_gDel, p_incOff, p_gOff]; wr_omega
     · change p_incOff + G.n + 1 + start (incNbrList G_off) G_off.n < 2 ^ w
       rw [start_incNbrList_eq hGoff_val]
       clear * - hgDel_w hGoff_m
-      dsimp only [p_incOff, p_gOff]; omega
+      dsimp only [p_incOff, p_gOff]; wr_omega
     · change p_incDel + G.n + 1 + start (incNbrList G_del) G_del.n < 2 ^ w
       rw [start_incNbrList_eq hGdel_val]
       clear * - hzeroE_w hGdel_m
-      dsimp only [p_incDel, p_gDel, p_incOff, p_gOff]; omega
+      dsimp only [p_incDel, p_gDel, p_incOff, p_gOff]; wr_omega
     · change p_cor + 4 < 2 ^ w
       clear * - hp2Ws hsz
       dsimp only [p_cor, p_work, p_path, p_mTgt, p_mIn, p_mPer, p_mSub, p_zeroE,
-        p_incDel, p_gDel, p_incOff, p_gOff]; omega
+        p_incDel, p_gDel, p_incOff, p_gOff]; wr_omega
   have hadj_off : Assn.adj p_incOff (p_incOff + G.n + 1) G_off.n (incNbrList G_off) =
       Assn.adj fsPt.oOff fsPt.bOff G.n (incNbrList G_off) := rfl
   have hadj_del : Assn.adj p_incDel (p_incDel + G.n + 1) G_del.n (incNbrList G_del) =
@@ -792,11 +792,11 @@ def claim13AConst (C_disk p : ℕ) : ℕ :=
 
 private lemma affine_le_one_one {a b c n m : ℕ} :
     a * n + b * m + c ≤ (a + b + c) * (n + m + 1) := by
-  have h1 : a * n ≤ (a + b + c) * n := Nat.mul_le_mul_right n (by omega)
-  have h2 : b * m ≤ (a + b + c) * m := Nat.mul_le_mul_right m (by omega)
-  have h3 : c ≤ a + b + c := by omega
+  have h1 : a * n ≤ (a + b + c) * n := Nat.mul_le_mul_right n (by wr_omega)
+  have h2 : b * m ≤ (a + b + c) * m := Nat.mul_le_mul_right m (by wr_omega)
+  have h3 : c ≤ a + b + c := by wr_omega
   have hmul : (a + b + c) * (n + m + 1) = (a + b + c) * n + (a + b + c) * m + (a + b + c) := by ring
-  omega
+  wr_omega
 
 private lemma peelWsSize_le_one_one (n m k : ℕ) :
     peelWsSize n m k ≤ peelWsSize 1 1 k * (n + m + 1) := by
@@ -817,21 +817,21 @@ private lemma mul_left_le_mul {c f g K : ℕ}
 private lemma const_le_mul {c n m : ℕ} : c ≤ c * (n + m + 1) :=
   Nat.le_mul_of_pos_right c (Nat.succ_pos _)
 
-private lemma var_n_le_mul {n m : ℕ} : n ≤ 1 * (n + m + 1) := by omega
+private lemma var_n_le_mul {n m : ℕ} : n ≤ 1 * (n + m + 1) := by wr_omega
 
-private lemma var_m_le_mul {n m : ℕ} : m ≤ 1 * (n + m + 1) := by omega
+private lemma var_m_le_mul {n m : ℕ} : m ≤ 1 * (n + m + 1) := by wr_omega
 
 private lemma mul_n_le_mul {c n m : ℕ} : c * n ≤ c * (n + m + 1) :=
-  Nat.mul_le_mul_left c (by omega)
+  Nat.mul_le_mul_left c (by wr_omega)
 
 private lemma mul_m_le_mul {c n m : ℕ} : c * m ≤ c * (n + m + 1) :=
-  Nat.mul_le_mul_left c (by omega)
+  Nat.mul_le_mul_left c (by wr_omega)
 
-private lemma nn_le_mul {n m : ℕ} : n + n ≤ 2 * (n + m + 1) := by omega
+private lemma nn_le_mul {n m : ℕ} : n + n ≤ 2 * (n + m + 1) := by wr_omega
 
-private lemma mm_le_mul {n m : ℕ} : m + m ≤ 2 * (n + m + 1) := by omega
+private lemma mm_le_mul {n m : ℕ} : m + m ≤ 2 * (n + m + 1) := by wr_omega
 
-private lemma nm1_le_mul {n m : ℕ} : n + m + 1 ≤ 3 * (n + m + 1) := by omega
+private lemma nm1_le_mul {n m : ℕ} : n + m + 1 ≤ 3 * (n + m + 1) := by wr_omega
 
 private lemma phase2WsSize_le_one_one (n m : ℕ) :
     phase2WsSize n m ≤ phase2WsSize 1 1 * (n + m + 1) := by
@@ -1365,13 +1365,13 @@ private lemma ca_main_ptr_bounds {hp apexMax n m p2 k peelSz p2Sz arenaSize rem 
      (5 * k + 4) * n < 2 ^ w ∧
      13 * n + 6 * m + 13 + 9 * k + 2 * (k * (k + 2)) + (5 * k + 4) * n < 2 ^ w ∧
      9 * n < 2 ^ w ∧ 13 * m < 2 ^ w ∧ 9 * n + 13 * m < 2 ^ w ∧ 9 * n + 13 * m + 10 < 2 ^ w) := by
-  refine ⟨⟨by omega, by omega, by omega, by omega, by omega, by omega⟩,
-    ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩,
-    ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-     by omega, by omega, by omega⟩,
-    ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-     by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-     by omega, by omega⟩⟩
+  refine ⟨⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩,
+    ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩,
+    ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+     by wr_omega, by wr_omega, by wr_omega⟩,
+    ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+     by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+     by wr_omega, by wr_omega⟩⟩
 
 set_option maxRecDepth 4000 in
 set_option maxHeartbeats 1200000 in
@@ -1401,37 +1401,37 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
   change l < 2 ^ w at hl_w
   have hQ3 : 3 ≤ Q := claim13AHeight_ge_three p h
   have hGenc_len : G.encode.length = 2 + G.m + G.m := by
-    have := graph_encode_length G; omega
-  have hG0 : G.encode[0]'(by omega) = G.n := by simp [Graph.encode]
-  have hG1 : G.encode[1]'(by omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
+    have := graph_encode_length G; wr_omega
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := by simp [Graph.encode]
+  have hG1 : G.encode[1]'(by wr_omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
   have hB_def : B = claim13ASpaceNM C_disk p G.n G.m + claim13ATimeNM C_disk p G.n G.m + 100 := rfl
-  have hSp_le_B : claim13ASpaceNM C_disk p G.n G.m ≤ B := by omega
+  have hSp_le_B : claim13ASpaceNM C_disk p G.n G.m ≤ B := by wr_omega
   have hp2_w : p * p < 2 ^ w := by
-    have : 4 * (p * p) ≤ claim13ASpaceNM C_disk p G.n G.m := by unfold claim13ASpaceNM; dsimp only; omega
-    omega
+    have : 4 * (p * p) ≤ claim13ASpaceNM C_disk p G.n G.m := by unfold claim13ASpaceNM; dsimp only; wr_omega
+    wr_omega
   have h4p2_w : 4 * (p * p) < 2 ^ w := by
-    have : 4 * (p * p) ≤ claim13ASpaceNM C_disk p G.n G.m := by unfold claim13ASpaceNM; dsimp only; omega
-    omega
-  have hw2 : 2 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+    have : 4 * (p * p) ≤ claim13ASpaceNM C_disk p G.n G.m := by unfold claim13ASpaceNM; dsimp only; wr_omega
+    wr_omega
+  have hw2 : 2 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   sep_step; rw [hG0] at hn; subst hn
   sep_step; rw [hG1] at hm; subst hm
   sep_step -- p2 := p * p
   sep_step -- if p < 2
   · -- Branch `p < 2` (`p = 0` or `p = 1`): empty apex set, empty flat table!
     have hch0 : p.choose 2 = 0 := by
-      have : p = 0 ∨ p = 1 := by omega
+      have : p = 0 ∨ p = 1 := by wr_omega
       rcases this with rfl | rfl <;> rfl
     have hsp_small : 5 + G.n + 4 * (p * p) ≤ B := by
       have : 5 + G.n + 4 * (p * p) ≤ claim13ASpaceNM C_disk p G.n G.m := by
-        unfold claim13ASpaceNM; dsimp only; omega
-      omega
-    have hhp5_w : hp + 5 < 2 ^ w := by omega
-    have hmz_w : hp + 5 + G.n < 2 ^ w := by omega
-    have hout_w : hp + 5 + G.n + p * p + p * p + p * p + p * p < 2 ^ w := by omega
-    set extra := B - (5 + G.n + 4 * (p * p))
+        unfold claim13ASpaceNM; dsimp only; wr_omega
+      wr_omega
+    have hhp5_w : hp + 5 < 2 ^ w := by wr_omega
+    have hmz_w : hp + 5 + G.n < 2 ^ w := by wr_omega
+    have hout_w : hp + 5 + G.n + p * p + p * p + p * p + p * p < 2 ^ w := by wr_omega
+    wr_set extra := B - (5 + G.n + 4 * (p * p))
     have hfree_eq : B + rem = 5 + (G.n + (4 * (p * p) + (rem + extra))) := by
-      dsimp only [extra]; omega
+      dsimp only [extra]; wr_omega
     sep_apply (congrArg (Assn.free hp) hfree_eq)
     sep_apply ca_free_split hp 5 (G.n + (4 * (p * p) + (rem + extra)))
     sep_apply ca_free_split (hp + 5) G.n (4 * (p * p) + (rem + extra))
@@ -1444,7 +1444,7 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
     sep_step -- pMz := hp + 5
     sep_step; subst hpOutTbl
     sep_step -- vEnd := pOutTbl + p2 + p2 + p2 + p2
-    have hvEnd_eq : hp + 5 + G.n + p * p + p * p + p * p + p * p = hp + 5 + G.n + 4 * (p * p) := by omega
+    have hvEnd_eq : hp + 5 + G.n + p * p + p * p + p * p + p * p = hp + 5 + G.n + 4 * (p * p) := by wr_omega
     rw [hvEnd_eq] at hvEnd; subst hvEnd
     sep_step -- mem[hp + 0] := 0
     sep_step -- mem[hp + 1] := pZList
@@ -1475,12 +1475,12 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
               Disjoint ((W_sub i).toDeleteVerts (hdisjZ i)).compassVerts
                        ((W_sub j).toDeleteVerts (hdisjZ j)).compassVerts) := by
       intro hnoKp
-      have hp01 : p = 0 ∨ p = 1 := by omega
+      have hp01 : p = 0 ∨ p = 1 := by wr_omega
       rcases hp01 with rfl | rfl
       · exact ⟨rfl, fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i,
           fun i => Fin.elim0 i, fun i => Fin.elim0 i, fun i => Fin.elim0 i⟩
-      · exact (hnoKp (completeGraph_one_hasMinor_of_pos (wall_n_pos (by omega) W))).elim
-    have hB_ge_100 : 100 ≤ B := by omega
+      · exact (hnoKp (completeGraph_one_hasMinor_of_pos (wall_n_pos (by wr_omega) W))).elim
+    have hB_ge_100 : 100 ≤ B := by wr_omega
     clear hmarkW hpeel hphase2
     refine SE.ret (v := hp + 5 + G.n + 4 * (p * p)) (EvalsTo.reg _)
       (by rfl : (((Expr.reg _).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
@@ -1488,8 +1488,8 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
     refine claim13AMain_post_le (a := ⟨G, hG, p, h, hh, W, rem⟩)
       g oh vh ov vv ohe hE ove vE bt hp 0 (hp + 5) (hp + 5) 0 (hp + 5 + G.n)
       ∅ [] (List.replicate G.n 0) (List.replicate (4 * (p * p)) 0) []
-      ⟨rfl, by change hp + 5 + G.n + 4 * (p * p) ≤ hp + B; omega,
-        by simp; omega, by omega, by simp; omega, by omega, rfl,
+      ⟨rfl, by change hp + 5 + G.n + 4 * (p * p) ≤ hp + B; wr_omega,
+        by simp; wr_omega, by wr_omega, by simp; wr_omega, by wr_omega, rfl,
         fun _ h => by simp at h, by simp [hch0],
         fun i => Fin.elim0 i, fun i => Fin.elim0 i, List.length_replicate, hmz_iff, hmark_empty,
         Nat.zero_le _, List.length_replicate,
@@ -1499,7 +1499,7 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
       List.prod_cons, List.prod_nil]
     sep_entail
   · -- Branch `2 ≤ p`: full Claim 13.A algorithm!
-    have hp2_ge : 2 ≤ p := by omega
+    have hp2_ge : 2 ≤ p := by wr_omega
     obtain ⟨H_drawn, H_sub, hfig, hHG, hW_V, hW_E, hsub, _hsub_h, hdist, hmatch⟩ :=
       candSubwalls_gm13_spec hG W
     have hmatch3 : ∀ a : Fin (claim13AT p),
@@ -1507,18 +1507,18 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
         (candSubwall W a).perimeterVerts = V((H_sub a).perimeter) ∧
         (candSubwall W a).insideVerts = (H_sub a).insideVerts := fun a =>
       ⟨(hmatch a).1, (hmatch a).2.1, (hmatch a).2.2.1⟩
-    set apexMax_v := p.choose 2
-    set p2_v := p * p
-    set peelSz_v := peelWsSize G.n G.m k
-    set p2Sz_v := phase2WsSize G.n G.m
-    set arenaSize := (t + p2_v) * flatTestCoreBudgetNM C_disk G.n G.m
-    set extraRem := B - claim13ASpaceNM C_disk p G.n G.m
+    wr_set apexMax_v := p.choose 2
+    wr_set p2_v := p * p
+    wr_set peelSz_v := peelWsSize G.n G.m k
+    wr_set p2Sz_v := phase2WsSize G.n G.m
+    wr_set arenaSize := (t + p2_v) * flatTestCoreBudgetNM C_disk G.n G.m
+    wr_set extraRem := B - claim13ASpaceNM C_disk p G.n G.m
     have hSp_eq : claim13ASpaceNM C_disk p G.n G.m =
         5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m + 1 + peelSz_v + p2Sz_v + arenaSize := by
       unfold claim13ASpaceNM; rfl
     have hB_free_eq : B + rem =
         5 + (apexMax_v + (G.n + (4 * p2_v + (G.n + (G.m + (1 + (peelSz_v + (p2Sz_v + (arenaSize + (extraRem + rem)))))))))) := by
-      dsimp only [extraRem]; omega
+      dsimp only [extraRem]; wr_omega
     -- Carve the single `Assn.free hp (B + rem)` into all buffers
     sep_apply (congrArg (Assn.free hp) hB_free_eq)
     sep_apply ca_free_split hp 5 _
@@ -1543,24 +1543,24 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
     refine ca_hide_post fun Q_post hQ_post => ?_
     -- Pre-prove word-fit bounds for pointer and size arithmetic (isolated from `claim13ABudget`)
     have hSp_lt : hp + (5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m + 1 + peelSz_v + p2Sz_v + arenaSize) + (extraRem + rem) < 2 ^ w := by
-      have : claim13ASpaceNM C_disk p G.n G.m + extraRem = B := by dsimp only [extraRem]; omega
-      rw [← hSp_eq]; omega
+      have : claim13ASpaceNM C_disk p G.n G.m + extraRem = B := by dsimp only [extraRem]; wr_omega
+      rw [← hSp_eq]; wr_omega
     have hvEnd_budget : hp + 5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m + 1 + peelSz_v + p2Sz_v + arenaSize ≤ hp + B := by
       have : 5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m + 1 + peelSz_v + p2Sz_v + arenaSize =
           claim13ASpaceNM C_disk p G.n G.m := hSp_eq.symm
-      omega
-    have hgfit2 : g + 1 + 1 + (G.m + G.m) < 2 ^ w := by clear * - hgfit hGenc_len; omega
+      wr_omega
+    have hgfit2 : g + 1 + 1 + (G.m + G.m) < 2 ^ w := by clear * - hgfit hGenc_len; wr_omega
     clear hhpfit hB_def hSp_le_B hB_free_eq
     have hapex_eq : p * (p - 1) / 2 = apexMax_v := (Nat.choose_two_right p).symm
     have hpm1_w : p * (p - 1) < 2 ^ w := by
       have : p * (p - 1) ≤ p * p := Nat.mul_le_mul_left p (Nat.sub_le p 1)
-      clear * - this hp2_w; omega
+      clear * - this hp2_w; wr_omega
     have hpm1_sub_w : p - 1 < 2 ^ w :=
-      lt_of_le_of_lt (Nat.le_mul_of_pos_left (p - 1) (by omega : 0 < p)) hpm1_w
+      lt_of_le_of_lt (Nat.le_mul_of_pos_left (p - 1) (by wr_omega : 0 < p)) hpm1_w
     have hhp2_w : h + h + 3 < 2 ^ w := by
       have := claim13AR0_add_le p h 0 (by unfold claim13AT; positivity)
-      clear * - this hQ_w; omega
-    have h2h_w : h + h < 2 ^ w := by clear * - hhp2_w; omega
+      clear * - this hQ_w; wr_omega
+    have h2h_w : h + h < 2 ^ w := by clear * - hhp2_w; wr_omega
     have hpeel_arith : 13 * G.n + 6 * G.m + 13 + 9 * k + 2 * (k * (k + 2)) + (5 * k + 4) * G.n = peelSz_v :=
       ca_peelSz_eq G.n G.m k
     have hp2_arith : 9 * G.n + 13 * G.m + 10 = p2Sz_v := (phase2WsSize_eq G.n G.m).symm
@@ -1580,13 +1580,13 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
     -- Step through pointer setup and substitute each local pointer immediately
     sep_step; rw [hapex_eq] at hapexMax; subst hapexMax
     sep_step -- hp2 := h + h + 3
-    have hhp2_eq : h + h + 3 = 2 * h + 3 := by omega
+    have hhp2_eq : h + h + 3 = 2 * h + 3 := by wr_omega
     rw [hhp2_eq] at hhp2; subst hhp2
     sep_step -- pZList := hp + 5
     sep_step; try subst hpMz
     sep_step; try subst hpOutTbl
     sep_step; have h4p2_eq : hp + 5 + apexMax_v + G.n + p * p + p * p + p * p + p * p =
-        hp + 5 + apexMax_v + G.n + 4 * p2_v := by dsimp only [p2_v]; omega
+        hp + 5 + apexMax_v + G.n + 4 * p2_v := by dsimp only [p2_v]; wr_omega
     rw [h4p2_eq] at hpMW; subst hpMW
     sep_step; try subst hpWe
     sep_step; try subst hstateBuf
@@ -1625,7 +1625,7 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
        hp + 5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m⟩
     have harena_fit2 : p2Pt.outArena + (t + p * p) * flatTestCoreBudgetNM C_disk G.n G.m + (extraRem + rem) < 2 ^ w := by
       change p2Pt.outArena + arenaSize + (extraRem + rem) < 2 ^ w
-      dsimp only [p2Pt]; clear * - hSp_lt; omega
+      dsimp only [p2Pt]; clear * - hSp_lt; wr_omega
     sep_step from ⟨d_fs, p2Pt, extraRem + rem, t, step, j0, 0, List.replicate (4 * p2_v) 0⟩
       with hfc_le hvEnd_le_arena hOT'_len hex_sel
     -- Split `Assn.free vEnd (extraRem + rem)` into `Assn.free vEnd rem` + dropped `extraRem`
@@ -1651,7 +1651,7 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
     have hvEnd_le_B : vEnd ≤ hp + B := by
       dsimp only [p2Pt, d_fs] at hvEnd_le_arena
       change vEnd ≤ hp + 5 + apexMax_v + G.n + 4 * p2_v + G.n + G.m + 1 + peelSz_v + p2Sz_v + arenaSize at hvEnd_le_arena
-      clear * - hvEnd_le_arena hvEnd_budget; omega
+      clear * - hvEnd_le_arena hvEnd_budget; wr_omega
     have htot_z := ca_time_split_int C_disk p G.n G.m
     have hsp_nn : (0 : ℤ) ≤ (claim13ASpaceNM C_disk p G.n G.m : ℤ) := Nat.cast_nonneg _
     subst hQ_post
@@ -1665,14 +1665,14 @@ theorem claim13AMain_meets {w C_disk : ℕ} {prog : Program}
       zCnt (hp + 5) (hp + 5 + apexMax_v) flatCnt (hp + 5 + apexMax_v + G.n)
       Z zList' mz' outTbl' slots
       ⟨rfl, hvEnd_le_B,
-        by rw [hzList'_len]; omega, by omega, by rw [hOT'_len]; omega,
+        by rw [hzList'_len]; wr_omega, by wr_omega, by rw [hOT'_len]; wr_omega,
         hzCnt_le, hZ_card, hZ_lt, hzList'_len, hZ_mem, hZ_inj,
         hmz'_len, hZ_mz, hZ_mark, hfc_le, hOT'_len,
         ⟨sel, hsel_mono, hOT_val, hsl_val, hnoKp_full⟩⟩ ?_
     simp only [List.prod_cons, List.prod_nil, mul_one]
     sep_entail
     dsimp only [B, claim13ABudget, d_fs, t]
-    linarith only [htot_z, hsp_nn]
+    wr_linarith only [htot_z, hsp_nn]
 
 /-! ## 5. Linkable `Module String` and Main Theorem `claim13A_algo` -/
 
@@ -2040,6 +2040,6 @@ theorem claim13A_algo (hDisk : DiskContract) :
       (b := fun idx => claim13AMain (idx "ca_markWallMasks") (idx "ca_peelLoop") (idx "ca_phase2"))
       (by simp [mCA, claim13AMod])
     sep_enter a with _ _ _ _ _ _ _ _ _ _ _ _ _ _ hw4
-    omega
+    wr_omega
 
 end MinorDecomp.Wall

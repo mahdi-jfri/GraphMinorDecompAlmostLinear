@@ -149,18 +149,18 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
   have hE_pos : 0 < E := clEntryWords_pos c ell
   have hBsub_le : (HB.verts \ X).card ≤ M := by
     have := Finset.card_le_card (Finset.sdiff_subset (s := HB.verts) (t := X))
-    dsimp only [M, clMaxVerts]; omega
-  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; omega
+    dsimp only [M, clMaxVerts]; wr_omega
+  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
   have hYZ_le : (Y ∪ Z).card ≤ 2 * M := by
-    have := Finset.card_union_le Y Z; dsimp only [Y, Z, M, clMaxVerts] at *; omega
+    have := Finset.card_union_le Y Z; dsimp only [Y, Z, M, clMaxVerts] at *; wr_omega
   have hN_le : vList.length ≤ 3 * M := by
     rw [show vList.length = (Y ∪ Z ∪ HB.verts).card from Finset.length_sort _]
-    have := Finset.card_union_le (Y ∪ Z) HB.verts; omega
+    have := Finset.card_union_le (Y ∪ Z) HB.verts; wr_omega
   have hNN_le : vList.length * vList.length ≤ 9 * M * M := by
     have : vList.length * vList.length ≤ (3 * M) * (3 * M) := Nat.mul_le_mul hN_le hN_le
-    linarith
+    wr_linarith
   have hscr_eq : clEnumScrWords c ell = 14 * M + 9 * M * M + E := rfl
-  have hscr_pos : 0 < clEnumScrWords c ell := by rw [hscr_eq]; omega
+  have hscr_pos : 0 < clEnumScrWords c ell := by rw [hscr_eq]; wr_omega
   have hinitS_len : initS.length = clEnumScrWords c ell := by assumption
   have hscr_end : pscrEnum + clEnumScrWords c ell ≤ 2 ^ ws := by
     have := hwords_7 (List.ne_nil_of_length_pos (by rw [hinitS_len]; exact hscr_pos))
@@ -171,20 +171,20 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     rw [← h9MM_eq, ← hscr_eq]; exact hws
   have hscr_end' : pscrEnum + (14 * M + 9 * (M * M) + E) ≤ 2 ^ ws := by
     rw [← h9MM_eq, ← hscr_eq]; exact hscr_end
-  have h3M_ws : 3 * M < 2 ^ ws := by omega
-  have h2M_ws : 2 * M < 2 ^ ws := by omega
-  have h9M_ws : 9 * M < 2 ^ ws := by omega
-  have h9M2_ws : 9 * M * M < 2 ^ ws := by rw [h9MM_eq]; omega
-  have hNN_ws : vList.length * vList.length < 2 ^ ws := by omega
-  have h1_ws : 1 < 2 ^ ws := by omega
-  have h2_ws : 2 < 2 ^ ws := by omega
-  have hp1_ws : pscrEnum + M < 2 ^ ws := by omega
-  have hp2_ws : pscrEnum + M + M < 2 ^ ws := by omega
-  have hp3_ws : pscrEnum + M + M + M < 2 ^ ws := by omega
-  have hp4_ws : pscrEnum + M + M + M + 3 * M < 2 ^ ws := by omega
-  have hp5_ws : pscrEnum + M + M + M + 3 * M + 2 * M < 2 ^ ws := by omega
-  have hp6_ws : pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M < 2 ^ ws := by rw [h9MM_eq]; omega
-  have hp7_ws : pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E < 2 ^ ws := by rw [h9MM_eq]; omega
+  have h3M_ws : 3 * M < 2 ^ ws := by wr_omega
+  have h2M_ws : 2 * M < 2 ^ ws := by wr_omega
+  have h9M_ws : 9 * M < 2 ^ ws := by wr_omega
+  have h9M2_ws : 9 * M * M < 2 ^ ws := by rw [h9MM_eq]; wr_omega
+  have hNN_ws : vList.length * vList.length < 2 ^ ws := by wr_omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
+  have h2_ws : 2 < 2 ^ ws := by wr_omega
+  have hp1_ws : pscrEnum + M < 2 ^ ws := by wr_omega
+  have hp2_ws : pscrEnum + M + M < 2 ^ ws := by wr_omega
+  have hp3_ws : pscrEnum + M + M + M < 2 ^ ws := by wr_omega
+  have hp4_ws : pscrEnum + M + M + M + 3 * M < 2 ^ ws := by wr_omega
+  have hp5_ws : pscrEnum + M + M + M + 3 * M + 2 * M < 2 ^ ws := by wr_omega
+  have hp6_ws : pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M < 2 ^ ws := by rw [h9MM_eq]; wr_omega
+  have hp7_ws : pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E < 2 ^ ws := by rw [h9MM_eq]; wr_omega
   have hsplit_scr : Assn.block pscrEnum (clEnumScrWords c ell) =
       Assn.block pscrEnum (HB.verts \ X).card *
       Assn.block (pscrEnum + (HB.verts \ X).card) (M - (HB.verts \ X).card) *
@@ -199,7 +199,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
       Assn.block (pscrEnum + M + M + M + 3 * M + 2 * M + 9 * M * M + E) (clFixBndIsoScrWords M) := by
     unfold clEnumScrWords clFixBndIsoScrWords
     have hsum : 14 * clMaxVerts c ell + 9 * clMaxVerts c ell * clMaxVerts c ell + clEntryWords c ell =
-        M + M + M + 3 * M + 2 * M + 9 * M * M + E + 6 * M := by dsimp only [M, E]; omega
+        M + M + M + 3 * M + 2 * M + 9 * M * M + E + 6 * M := by dsimp only [M, E]; wr_omega
     conv_lhs => rw [hsum, Assn.block_add, Assn.block_add, Assn.block_add, Assn.block_add,
       Assn.block_add, Assn.block_add, Assn.block_add]
     simp only [← Nat.add_assoc]
@@ -233,7 +233,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
   sep_step; try subst nn
   sep_step -- more := 1
   have hbs_prod : bs.prod = 2 ^ (HB.verts \ X).card := List.prod_replicate _ _
-  have hbs_prod_le : bs.prod ≤ 2 ^ M := by rw [hbs_prod]; exact Nat.pow_le_pow_right (by omega) hBsub_le
+  have hbs_prod_le : bs.prod ≤ 2 ^ M := by rw [hbs_prod]; exact Nat.pow_le_pow_right (by wr_omega) hBsub_le
   have hinit_odo : OdoValid (List.replicate (HB.verts \ X).card 0) bs :=
     ⟨by simp [bs], fun i hi => by simp [bs]⟩
   have hinit_val : odoVal (List.replicate (HB.verts \ X).card 0) bs = 0 := by
@@ -279,17 +279,17 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     with ⟨more, mask, qsCur, r0⟩
   · rw [ClEnumSubsetsInv_def] at hinv
     rcases hinv with ⟨hmore_le, hmask_val, hrep1, _⟩
-    have hmore1 : more = 1 := by omega
+    have hmore1 : more = 1 := by wr_omega
     subst hmore1
     have hrepCur := hrep1 rfl
     have hval_lt : odoVal mask bs < bs.prod := odoVal_lt_prod hmask_val
     have hmask_len : mask.length = (HB.verts \ X).card := by simpa [bs] using hmask_val.1
     have hTodo_le : (Todo mask.length : ℤ) ≤ Todo M :=
-      Nat.cast_le.mpr (hodo_mono _ _ (by omega))
+      Nat.cast_le.mpr (hodo_mono _ _ (by wr_omega))
     have hsc_eq : (stepC : ℤ) = Titer c ell + Todo M + 100 := by rw [← hsc_def]; push_cast; ring
     have hstep_split : ((bs.prod - odoVal mask bs : ℕ) : ℤ) * (stepC : ℤ) =
         (stepC : ℤ) + ((bs.prod - (odoVal mask bs + 1) : ℕ) : ℤ) * (stepC : ℤ) := by
-      have : (bs.prod - odoVal mask bs : ℕ) = 1 + (bs.prod - (odoVal mask bs + 1)) := by omega
+      have : (bs.prod - odoVal mask bs : ℕ) = 1 + (bs.prod - (odoVal mask bs + 1)) := by wr_omega
       rw [this]; push_cast; ring
     have hnext_odo := odoNextModel_spec hmask_val
     sep_step from (c, ell, HB, X, Y_adh, Z_adh, qy, qz, Cprev, qsCur, mask, capOut) with hrepNext -- iterP
@@ -298,7 +298,7 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     have hinv' : ClEnumSubsetsInv c ell HB X Y_adh Z_adh qy qz Cprev
         (if (odoNextModel mask bs).1 = true then 1 else 0) (odoNextModel mask bs).2 qsNext := by
       rw [ClEnumSubsetsInv_def]
-      refine ⟨by split_ifs <;> omega, hnext_odo.1, fun h1 => ?_, fun h0 => ?_⟩
+      refine ⟨by split_ifs <;> wr_omega, hnext_odo.1, fun h1 => ?_, fun h0 => ?_⟩
       · have ht : (odoNextModel mask bs).1 = true := by
           cases h : (odoNextModel mask bs).1
           · rw [h] at h1; simp at h1
@@ -314,20 +314,20 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     · cases hnt : (odoNextModel mask bs).1
       · simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one]
         have hfull : odoVal mask bs + 1 = bs.prod := (hnext_odo.2.2.2 hnt).2
-        have hrem0 : bs.prod - (odoVal mask bs + 1) = 0 := by omega
+        have hrem0 : bs.prod - (odoVal mask bs + 1) = 0 := by wr_omega
         rw [hrem0] at hstep_split
-        dsimp only [bs] at hstep_split ⊢; linarith
+        dsimp only [bs] at hstep_split ⊢; wr_linarith
       · simp only [↓reduceIte]
         have hval1 : odoVal (odoNextModel mask bs).2 bs = odoVal mask bs + 1 := hnext_odo.2.2.1 hnt
         dsimp only [bs] at hval1 hstep_split ⊢
-        rw [hval1]; linarith
+        rw [hval1]; wr_linarith
     · cases hnt : (odoNextModel mask bs).1
       · simp only [Bool.false_eq_true, ↓reduceIte, Nat.zero_ne_one]
-        dsimp only [bs] at hval_lt ⊢; omega
+        dsimp only [bs] at hval_lt ⊢; wr_omega
       · simp only [↓reduceIte]
         have hval1 : odoVal (odoNextModel mask bs).2 bs = odoVal mask bs + 1 := hnext_odo.2.2.1 hnt
         dsimp only [bs] at hval_lt hval1 ⊢
-        rw [hval1]; omega
+        rw [hval1]; wr_omega
   · rw [ClEnumSubsetsInv_def] at hinv
     rcases hinv with ⟨_, hmask_val, _, hrep0⟩
     have hrepDone := hrep0 rfl
@@ -344,9 +344,9 @@ theorem clEnumSubsets_meets {ws : ℕ} {prog : Program}
     rw [← hsc_def] at h2pow_mul'
     simp only [Nat.cast_add, Nat.cast_mul, Nat.cast_pow, Nat.cast_ofNat] at h2pow_mul' ⊢
     dsimp only [M, bs] at hTfill1 hTfill2 h2pow_mul' ⊢
-    linarith
+    wr_linarith
   · rw [ClEnumSubsetsInv_def]
-    refine ⟨by omega, hinit_odo, fun _ => ?_, fun h0 => by omega⟩
+    refine ⟨by wr_omega, hinit_odo, fun _ => ?_, fun h0 => by wr_omega⟩
     rw [hinit_val, clPairCandsLt_zero, Finset.union_empty]
     exact hrepIn
 

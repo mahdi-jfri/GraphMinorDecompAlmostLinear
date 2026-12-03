@@ -262,7 +262,7 @@ variable {D : ℕ → ℕ} {p : ℕ} (St : Stage G WD t0 M keep j s a) {n T₀ c
     (hn : 10 ≤ n) (hMn : M ≤ n) (hD : 0 < D p) (hT₀ : 4 * (D p * n) ≤ T₀) (hT₀n : T₀ + n ≤ s)
     (hc : c + D p * n + 2 ≤ s) {ℓ : SurfaceLetter} {L : List Path}
     (hL : IsRayLinkage St.S St.P (surfaceWordPairs [ℓ] (D p * n)) L
-      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by omega⟩))
+      (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨c, by wr_omega⟩))
     {Z : Finset ℕ} {B : Rendition} {hBc : B.center < B.cells.length} {g : ℕ}
     {hg : g + 3 * n + 3 < s} {S' : Society}
     {e : SocietyEmbed S' St.S.graph {v | v ∈ B.cells[B.center].verts}
@@ -272,7 +272,7 @@ variable {D : ℕ → ℕ} {p : ℕ} (St : Stage G WD t0 M keep j s a) {n T₀ c
     {hN' : T'.IsNest hR' C'} {P' : Fin n → Path}
     {sel107 : Fin (letterFamilies ℓ) → Fin n → Fin (D p * n)} {legs : Fin n → Path}
     (h107 : Lemma107Out D p hn St.T St.hRc St.arcChoice St.hN St.P c ℓ (D p * n) L
-      (fun k => ⟨T₀ + k.1, by omega⟩) Z B hBc g hg S' e R' T' hR' arcChoice' C' hN' P' sel107
+      (fun k => ⟨T₀ + k.1, by wr_omega⟩) Z B hBc g hg S' e R' T' hR' arcChoice' C' hN' P' sel107
       legs)
     (R'' : SurfaceRendition)
     (hR'' : R''.IsRenditionOn G ((Finset.range G.n \ St.A) \ Z.image St.emb.vEmb))
@@ -353,43 +353,43 @@ noncomputable def fillCyl (St : Stage G WD t0 M keep j s a) {t₀ : ℕ} (ht0 : 
   arcChoice := St.arcChoice
   C := fun i => St.C ⟨i.1, Nat.lt_of_lt_of_le i.2 hts⟩
   hN := St.hN.restrict t₀ hts
-  red := fun i => St.P ⟨i.1, by omega⟩
-  blue := fun k => St.P ⟨t₀ / 2 + k.1, by omega⟩
-  hred_orth := fun i => (St.hP.restrict t₀ ht0 hts t₀ hts).1 ⟨i.1, by omega⟩
-  hblue_orth := fun k => (St.hP.restrict t₀ ht0 hts t₀ hts).1 ⟨t₀ / 2 + k.1, by omega⟩
+  red := fun i => St.P ⟨i.1, by wr_omega⟩
+  blue := fun k => St.P ⟨t₀ / 2 + k.1, by wr_omega⟩
+  hred_orth := fun i => (St.hP.restrict t₀ ht0 hts t₀ hts).1 ⟨i.1, by wr_omega⟩
+  hblue_orth := fun k => (St.hP.restrict t₀ ht0 hts t₀ hts).1 ⟨t₀ / 2 + k.1, by wr_omega⟩
   hred_disj := fun i₁ i₂ hne =>
     St.hP.2.1 _ _ (fun h => hne (Fin.ext (congrArg (Fin.val (n := s)) h)))
   hblue_disj := fun k₁ k₂ hne =>
     St.hP.2.1 _ _ (fun h => hne (Fin.ext (by
-      have := congrArg (Fin.val (n := s)) h; dsimp only at this; omega)))
+      have := congrArg (Fin.val (n := s)) h; dsimp only at this; wr_omega)))
   hred_blue_disj := fun i k =>
     St.hP.2.1 _ _ (fun h => by
-      have := congrArg (Fin.val (n := s)) h; dsimp only at this; omega)
+      have := congrArg (Fin.val (n := s)) h; dsimp only at this; wr_omega)
   horder := by
     have hlist :
-        List.ofFn (fun i : Fin (t₀ / 2) => (St.P ⟨i.1, by omega⟩).first) ++
-        List.ofFn (fun k : Fin (t₀ / 2) => (St.P ⟨t₀ / 2 + k.1, by omega⟩).first) =
-        List.ofFn (fun i : Fin t₀ => (St.P ⟨i.1, by omega⟩).first) := by
-      apply List.ext_getElem (by simp; omega)
+        List.ofFn (fun i : Fin (t₀ / 2) => (St.P ⟨i.1, by wr_omega⟩).first) ++
+        List.ofFn (fun k : Fin (t₀ / 2) => (St.P ⟨t₀ / 2 + k.1, by wr_omega⟩).first) =
+        List.ofFn (fun i : Fin t₀ => (St.P ⟨i.1, by wr_omega⟩).first) := by
+      apply List.ext_getElem (by simp; wr_omega)
       intro i hi1 hi2
       rw [List.getElem_ofFn]
       by_cases h : i < t₀ / 2
       · rw [List.getElem_append_left (by simp; exact h), List.getElem_ofFn]
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
-        congr 2; exact Fin.ext (by simp only [List.length_ofFn]; omega)
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn]
+        congr 2; exact Fin.ext (by simp only [List.length_ofFn]; wr_omega)
     rw [hlist]
     exact (St.hP.restrict t₀ ht0 hts t₀ hts).2.2
 
 /-- The radial paths of `fillCyl`, red then blue, are the first `t₀` radial paths. -/
 theorem fillCyl_allRadials (St : Stage G WD t0 M keep j s a) {t₀ : ℕ} (ht0 : 0 < t₀)
     (heven : 2 ∣ t₀) (hts : t₀ ≤ s) :
-    (St.fillCyl ht0 heven hts).allRadials = fun i : Fin t₀ => St.P ⟨i.1, by omega⟩ := by
+    (St.fillCyl ht0 heven hts).allRadials = fun i : Fin t₀ => St.P ⟨i.1, by wr_omega⟩ := by
   funext i
   unfold BankedCylinder.allRadials
   split_ifs with h
   · rfl
   · show St.P ⟨t₀ / 2 + (i.1 - t₀ / 2), _⟩ = _
-    congr 1; exact Fin.ext (by dsimp only; omega)
+    congr 1; exact Fin.ext (by dsimp only; wr_omega)
 
 /-- The words of `fillCyl` are the words of the first `t₀` cycles and radial paths of the current
 disk. -/

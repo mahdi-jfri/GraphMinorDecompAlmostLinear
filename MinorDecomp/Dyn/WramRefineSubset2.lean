@@ -30,7 +30,7 @@ private lemma flatSetRow_take_drop_eq {xs row : List ℕ} {cap B t : ℕ}
     (hlen : xs.length = cap * B) (hrow : row.length = B) (ht : t < cap) :
     (flatSetRow xs B t row).take (t * B) = xs.take (t * B) ∧
     (flatSetRow xs B t row).drop ((t + 1) * B) = xs.drop ((t + 1) * B) := by
-  have h1 : t * B ≤ xs.length := by rw [hlen]; exact Nat.mul_le_mul_right B (by omega)
+  have h1 : t * B ≤ xs.length := by rw [hlen]; exact Nat.mul_le_mul_right B (by wr_omega)
   have h2 : (xs.take (t * B)).length = t * B := by rw [List.length_take, Nat.min_eq_left h1]
   have h3 : (xs.take (t * B) ++ row).length = (t + 1) * B := by
     rw [List.length_append, h2, hrow]; ring
@@ -58,7 +58,7 @@ private lemma bag_row_focus_remap {cap B t : ℕ} {bagFlat : List ℕ} {S : Fins
       Assn.list (pBag + (t + 1) * B) (bagFlat.drop ((t + 1) * B)), ?_, ?_⟩
   · rw [flatFrameAtom_def, hfull]; ac_rfl
   · intro ys hylen
-    have hrow_len : (ys ++ List.replicate (B - S.card) 0).length = B := by simp [hylen]; omega
+    have hrow_len : (ys ++ List.replicate (B - S.card) 0).length = B := by simp [hylen]; wr_omega
     have htd := flatSetRow_take_drop_eq hlen hrow_len ht
     have hset := assn_flat_split_row pBag (flatSetRow_length hlen hrow_len ht) ht
     rw [flatRow_flatSetRow_self hlen hrow_len ht, htd.1, htd.2, Assn.list_append, hylen] at hset
@@ -135,9 +135,9 @@ theorem refRemapAllBags_meets {ws : ℕ} {prog : Program} {f remapOneP : ℕ} {K
       d.ms * (Kone * (d.B * d.B + 1) + 60) + 35) := by
   sep_enter d with hms_cap hB_pos hbllen hbaglen hnd_x hbags hws
   sep_words
-  set stepC := Kone * (d.B * d.B + 1) + 60 with hsc_def
+  wr_set stepC := Kone * (d.B * d.B + 1) + 60 with hsc_def
   have hinv0 : RemapAllInv d.cap d.B d.ms d.bagFlat d.bagFlat d.xToV d.bagOf 0 :=
-    ⟨hbaglen, fun _ hr => by omega, fun _ _ _ => rfl⟩
+    ⟨hbaglen, fun _ hr => by wr_omega, fun _ _ _ => rfl⟩
   sep_step -- t := 0
   sep_while (fun st : ℕ × List ℕ × ℕ × ℕ =>
     let t := st.1
@@ -148,13 +148,13 @@ theorem refRemapAllBags_meets {ws : ℕ} {prog : Program} {f remapOneP : ℕ} {K
       [Assn.list pOutBL d.blList, Assn.list pOutBag bagCur, Assn.list pXToV d.xToV]⟩ : SInv))
     (fun st => d.ms - st.1)
     from (0, d.bagFlat, 0, 0) with ⟨t, bagCur, bl0, r0⟩
-  · have ht_lt : t < d.ms := by omega
-    have ht_cap : t < d.cap := by omega
+  · have ht_lt : t < d.ms := by wr_omega
+    have ht_cap : t < d.cap := by wr_omega
     rcases hinv_1 with ⟨hcurlen, hdone, hrem⟩
     obtain ⟨hcard, hblt, hrow0, hmem_x⟩ := hbags t ht_lt
     have hrow_cur : flatRow bagCur d.B t = encodeBagRow d.B (d.bagOf t) := by
       rw [hrem t le_rfl ht_cap]; exact hrow0
-    have hcap_pos : 1 ≤ d.cap := by omega
+    have hcap_pos : 1 ≤ d.cap := by wr_omega
     have hpBag_end : pOutBag + d.cap * d.B ≤ 2 ^ ws := by
       have := ‹d.bagFlat ≠ [] → pOutBag + d.bagFlat.length ≤ 2 ^ ws›
         (List.ne_nil_of_length_pos (by rw [hbaglen]; exact Nat.mul_pos hcap_pos hB_pos))
@@ -164,7 +164,7 @@ theorem refRemapAllBags_meets {ws : ℕ} {prog : Program} {f remapOneP : ℕ} {K
         ((d.ms : ℤ) - ((t + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step -- bl := mem[pOutBL + t]
     have hbl_eq : bl = (d.bagOf t).card := by
-      rw [hbl, ← List.getD_eq_getElem _ 0 (by omega)]; exact hblt
+      rw [hbl, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact hblt
     subst hbl_eq
     obtain ⟨Fbag, hFbag, hFrebuild⟩ := bag_row_focus_remap pOutBag ht_cap hcurlen hcard hrow_cur
     sep_apply hFbag
@@ -173,30 +173,30 @@ theorem refRemapAllBags_meets {ws : ℕ} {prog : Program} {f remapOneP : ℕ} {K
       hmem_x a ((Finset.mem_sort _).mp ha)
     have hws_one : ((d.bagOf t).sort (· ≤ ·)).length + d.xToV.length + 32 < 2 ^ ws := by
       have : d.B ≤ d.cap * d.B := Nat.le_mul_of_pos_left _ hcap_pos
-      omega
+      wr_omega
     sep_step from ((d.bagOf t).sort (· ≤ ·), d.xToV) -- _r := remapOneP(...)
     obtain ⟨hys_sort, himg_card⟩ := remap_bag_image_sort hnd_x hmem_x ‹ys.Perm _› ‹ys.Pairwise _›
     have hys_len : ys.length = (d.bagOf t).card := by
       rw [‹ys.Perm _›.length_eq, List.length_map, hsort_len]
     sep_apply (hFrebuild ys hys_len)
-    set newRow := ys ++ List.replicate (d.B - (d.bagOf t).card) 0
+    wr_set newRow := ys ++ List.replicate (d.B - (d.bagOf t).card) 0
     have hnewRow_eq : newRow = encodeBagRow d.B ((d.bagOf t).image fun a => d.xToV.getD a 0) := by
       dsimp only [newRow]; unfold encodeBagRow; rw [hys_sort, himg_card]
-    have hnewRow_len : newRow.length = d.B := by simp [newRow, hys_len]; omega
+    have hnewRow_len : newRow.length = d.B := by simp [newRow, hys_len]; wr_omega
     have hinv' : RemapAllInv d.cap d.B d.ms d.bagFlat (flatSetRow bagCur d.B t newRow) d.xToV d.bagOf (t + 1) := by
       refine ⟨flatSetRow_length hcurlen hnewRow_len ht_cap, fun r hr => ?_, fun r hr1 hr2 => ?_⟩
       · by_cases hrt : r = t
         · subst hrt; rw [flatRow_flatSetRow_self hcurlen hnewRow_len ht_cap, hnewRow_eq]
-        · rw [flatRow_flatSetRow_ne hcurlen hnewRow_len ht_cap (by omega) hrt]
-          exact hdone r (by omega)
-      · rw [flatRow_flatSetRow_ne hcurlen hnewRow_len ht_cap hr2 (by omega)]
-        exact hrem r (by omega) hr2
+        · rw [flatRow_flatSetRow_ne hcurlen hnewRow_len ht_cap (by wr_omega) hrt]
+          exact hdone r (by wr_omega)
+      · rw [flatRow_flatSetRow_ne hcurlen hnewRow_len ht_cap hr2 (by wr_omega)]
+        exact hrem r (by wr_omega) hr2
     have hcost_le : Kone * (((d.bagOf t).sort (· ≤ ·)).length * ((d.bagOf t).sort (· ≤ ·)).length + 1) ≤
         Kone * (d.B * d.B + 1) := by
       rw [hsort_len]
-      exact Nat.mul_le_mul_left Kone (by have := Nat.mul_le_mul hcard hcard; omega)
+      exact Nat.mul_le_mul_left Kone (by have := Nat.mul_le_mul hcard hcard; wr_omega)
     sep_step -- t := t + 1
-  · have hteq : t = d.ms := by omega
+  · have hteq : t = d.ms := by wr_omega
     subst hteq
     sep_step -- return 0
 
@@ -288,7 +288,7 @@ def refBuildSubsetSubtreeSpec (ws : ℕ) : Spec RefBuildSubsetIn where
 
 private lemma block_pop_one_sub (p k : ℕ) (h : 0 < k) :
     Assn.block p k = (⨆ v : ℕ, Assn.list p [v]) * Assn.block (p + 1) (k - 1) := by
-  have hk : k = 1 + (k - 1) := by omega
+  have hk : k = 1 + (k - 1) := by wr_omega
   conv_lhs => rw [hk, Assn.block_add]
   congr 1
   simp only [Assn.block]
@@ -314,21 +314,21 @@ private lemma subsetNodeMask_lt_two_pow_sub (bl : ℕ) :
     by_cases h0 : j = 0
     · subst h0; rw [subsetNodeMask_zero, Nat.one_shiftLeft]
       exact Nat.sub_lt (Nat.two_pow_pos bl) Nat.one_pos
-    · set p := (j - 1) / 2
-      have hp_lt : p < 2 ^ (bl + 1) - 1 := by omega
-      have hpm := ih p (by omega) hp_lt
+    · wr_set p := (j - 1) / 2
+      have hp_lt : p < 2 ^ (bl + 1) - 1 := by wr_omega
+      have hpm := ih p (by wr_omega) hp_lt
       by_cases hodd : j % 2 = 1
-      · have hj : j = 2 * p + 1 := by omega
+      · have hj : j = 2 * p + 1 := by wr_omega
         conv_lhs => rw [hj]
         rw [(subsetNodeMask_even_odd bl p).1]; exact hpm
-      · have hj : j = 2 * p + 2 := by omega
+      · have hj : j = 2 * p + 2 := by wr_omega
         conv_lhs => rw [hj]
         rw [(subsetNodeMask_even_odd bl p).2, Nat.one_shiftLeft]
         have hp1_lt : p + 1 < 2 ^ bl := by
-          have : 2 * (p + 1) ≤ 2 ^ (bl + 1) - 1 := by omega
-          rw [Nat.pow_succ] at this; omega
+          have : 2 * (p + 1) ≤ 2 ^ (bl + 1) - 1 := by wr_omega
+          rw [Nat.pow_succ] at this; wr_omega
         have hlog_lt : Nat.log 2 (p + 1) < bl :=
-          (Nat.log_lt_iff_lt_pow (by decide) (by omega)).mpr hp1_lt
+          (Nat.log_lt_iff_lt_pow (by decide) (by wr_omega)).mpr hp1_lt
         have hpow_lt : 2 ^ Nat.log 2 (p + 1) < 2 ^ bl := Nat.pow_lt_pow_right (by decide) hlog_lt
         exact Nat.xor_lt_two_pow hpm hpow_lt
 
@@ -341,7 +341,7 @@ private lemma flatRow_focus_block_sub {capX B u : ℕ} {bagCur : List ℕ} (pBag
           ⨆ tail : List ℕ, ⌜tail.length = B - ys.length⌝ *
             Assn.list pBag (flatSetRow bagCur B u (ys ++ tail))) := by
   have hfull := assn_flat_split_row pBag hlen hu
-  set F := Assn.list pBag (bagCur.take (u * B)) * Assn.list (pBag + (u + 1) * B) (bagCur.drop ((u + 1) * B))
+  wr_set F := Assn.list pBag (bagCur.take (u * B)) * Assn.list (pBag + (u + 1) * B) (bagCur.drop ((u + 1) * B))
   refine ⟨F, ?_, ?_⟩
   · rw [hfull, flatFrameAtom_def]
     have h1 := Assn.list_le_block (a := pBag + u * B) (flatRow_length hlen hu)
@@ -354,7 +354,7 @@ private lemma flatRow_focus_block_sub {capX B u : ℕ} {bagCur : List ℕ} (pBag
     refine le_trans ?_ (le_iSup _ tail)
     by_cases ht : tail.length = B - ys.length
     · simp only [ht, Assn.pure_true, one_mul]
-      have hrow_len : (ys ++ tail).length = B := by simp [ht]; omega
+      have hrow_len : (ys ++ tail).length = B := by simp [ht]; wr_omega
       have htd := flatSetRow_take_drop_eq hlen hrow_len hu
       have hset := assn_flat_split_row pBag (flatSetRow_length hlen hrow_len hu) hu
       rw [flatRow_flatSetRow_self hlen hrow_len hu, htd.1, htd.2, Assn.list_append] at hset
@@ -378,11 +378,11 @@ private lemma buildSubsetInv_step {hostPar bl B capX base j parVal leftVal right
       (masksCur ++ [subsetNodeMask bl j]) (depCur ++ [Nat.log 2 (j + 1)]) (j + 1) := by
   intro sb
   rcases hinv with ⟨hpC, hlC, hrC, hblC, hbagC, hmC, hdC, hmd_prev, hnode_prev, hpres_prev⟩
-  have hu_lt : base + j < capX := by omega
+  have hu_lt : base + j < capX := by wr_omega
   have hsb_le : sb.length ≤ B := le_trans (maskSubList_len_le _ _) hbl_le
   have hrow_len : (sb ++ tail).length = B := by
     dsimp only [sb] at hsb_le ⊢
-    rw [List.length_append, htail]; omega
+    rw [List.length_append, htail]; wr_omega
   refine ⟨by rw [List.length_set, hpC], by rw [List.length_set, hlC], by rw [List.length_set, hrC],
     by rw [List.length_set, hblC], flatSetRow_length hbagC hrow_len hu_lt,
     by simp [hmC], by simp [hdC], ?_, ?_, ?_⟩
@@ -390,17 +390,17 @@ private lemma buildSubsetInv_step {hostPar bl B capX base j parVal leftVal right
     by_cases hrj : r = j
     · subst hrj
       constructor
-      · rw [List.getD_eq_getElem _ 0 (by simp [hmC]), List.getElem_append_right (by omega)]
+      · rw [List.getD_eq_getElem _ 0 (by simp [hmC]), List.getElem_append_right (by wr_omega)]
         simp [hmC]
-      · rw [List.getD_eq_getElem _ 0 (by simp [hdC]), List.getElem_append_right (by omega)]
+      · rw [List.getD_eq_getElem _ 0 (by simp [hdC]), List.getElem_append_right (by wr_omega)]
         simp [hdC]
-    · have hr' : r < j := by omega
+    · have hr' : r < j := by wr_omega
       constructor
-      · rw [List.getD_eq_getElem _ 0 (by simp [hmC]; omega), List.getElem_append_left (by omega),
-            ← List.getD_eq_getElem _ 0 (by omega)]
+      · rw [List.getD_eq_getElem _ 0 (by simp [hmC]; wr_omega), List.getElem_append_left (by wr_omega),
+            ← List.getD_eq_getElem _ 0 (by wr_omega)]
         exact (hmd_prev r hr').1
-      · rw [List.getD_eq_getElem _ 0 (by simp [hdC]; omega), List.getElem_append_left (by omega),
-            ← List.getD_eq_getElem _ 0 (by omega)]
+      · rw [List.getD_eq_getElem _ 0 (by simp [hdC]; wr_omega), List.getElem_append_left (by wr_omega),
+            ← List.getD_eq_getElem _ 0 (by wr_omega)]
         exact (hmd_prev r hr').2
   · intro r hr
     by_cases hrj : r = j
@@ -415,32 +415,32 @@ private lemma buildSubsetInv_step {hostPar bl B capX base j parVal leftVal right
       · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set, hblC]; exact hu_lt),
             List.getElem_set_self]
       · rw [flatRow_flatSetRow_self hbagC hrow_len hu_lt, List.take_left]
-    · have hr' : r < j := by omega
-      have hne : base + j ≠ base + r := by omega
-      have hur : base + r < capX := by omega
+    · have hr' : r < j := by wr_omega
+      have hne : base + j ≠ base + r := by wr_omega
+      have hur : base + r < capX := by wr_omega
       obtain ⟨h1, h2, h3, h4, h5⟩ := hnode_prev r hr'
       refine ⟨?_, ?_, ?_, ?_, ?_⟩
       · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hpC]; exact hur),
-            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h1
+            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h1
       · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hlC]; exact hur),
-            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h2
+            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h2
       · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hrC]; exact hur),
-            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h3
+            List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h3
       · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set, hblC]; exact hur),
-            List.getElem_set_ne hne, ← List.getD_eq_getElem _ 0 (by omega)]; exact h4
+            List.getElem_set_ne hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact h4
       · rw [flatRow_flatSetRow_ne hbagC hrow_len hu_lt hur (Ne.symm hne)]; exact h5
   · intro u hu hrange
-    have hne : base + j ≠ u := by omega
-    obtain ⟨h1, h2, h3, h4, h5⟩ := hpres_prev u hu (by omega)
+    have hne : base + j ≠ u := by wr_omega
+    obtain ⟨h1, h2, h3, h4, h5⟩ := hpres_prev u hu (by wr_omega)
     refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hpC]; exact hu),
-          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h1
+          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h1
     · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hlC]; exact hu),
-          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h2
+          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h2
     · rw [List.getD_eq_getElem _ capX (by rw [List.length_set, hrC]; exact hu),
-          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by omega)]; exact h3
+          List.getElem_set_ne hne, ← List.getD_eq_getElem _ capX (by wr_omega)]; exact h3
     · rw [List.getD_eq_getElem _ 0 (by rw [List.length_set, hblC]; exact hu),
-          List.getElem_set_ne hne, ← List.getD_eq_getElem _ 0 (by omega)]; exact h4
+          List.getElem_set_ne hne, ← List.getD_eq_getElem _ 0 (by wr_omega)]; exact h4
     · rw [flatRow_flatSetRow_ne hbagC hrow_len hu_lt hu (Ne.symm hne)]; exact h5
 
 structure RefMaskDepIn where
@@ -478,13 +478,13 @@ theorem refBuildSubsetMaskDep_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refBuildSubsetMaskDepSpec ws).withCost fun _ _ => 80) := by
   sep_enter d with hsz hj_lt hmC hdC hmd_prev hhost_ws hbase_ws hpM_end hpD_end hws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpow_pos : 1 ≤ 2 ^ d.bl := Nat.two_pow_pos d.bl
   have hpow1_eq : 2 ^ (d.bl + 1) = 2 * 2 ^ d.bl := by rw [Nat.pow_succ]; ring
   have hsh_bl : 1 <<< d.bl = 2 ^ d.bl := Nat.one_shiftLeft d.bl
-  have hmask_j_lt : subsetNodeMask d.bl d.j < 2 ^ d.bl := subsetNodeMask_lt_two_pow_sub d.bl d.j (by omega)
-  sep_apply (block_pop_one_sub (pMasks + d.j) (d.sz - d.j) (by omega))
-  sep_apply (block_pop_one_sub (pSubDep + d.j) (d.sz - d.j) (by omega))
+  have hmask_j_lt : subsetNodeMask d.bl d.j < 2 ^ d.bl := subsetNodeMask_lt_two_pow_sub d.bl d.j (by wr_omega)
+  sep_apply (block_pop_one_sub (pMasks + d.j) (d.sz - d.j) (by wr_omega))
+  sep_apply (block_pop_one_sub (pSubDep + d.j) (d.sz - d.j) (by wr_omega))
   have hM_m : Assn.list pMasks d.masks * Assn.list (pMasks + d.j) [subsetNodeMask d.bl d.j] =
       Assn.list pMasks (d.masks ++ [subsetNodeMask d.bl d.j]) := by rw [Assn.list_append, hmC]
   have hD_m : Assn.list pSubDep d.dep * Assn.list (pSubDep + d.j) [Nat.log 2 (d.j + 1)] =
@@ -506,24 +506,24 @@ theorem refBuildSubsetMaskDep_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_apply hM_m; sep_apply hD_m0
     sep_step -- return par
     simp [hcond]
-  · set pj := (d.j - 1) / 2
-    have hpj_lt : pj < d.j := by omega
+  · wr_set pj := (d.j - 1) / 2
+    have hpj_lt : pj < d.j := by wr_omega
     have hlog_step : Nat.log 2 (pj + 1) + 1 = Nat.log 2 (d.j + 1) := by
-      have hdiv : (d.j + 1) / 2 = pj + 1 := by omega
-      rw [Nat.log_of_one_lt_of_le (by decide) (by omega : 2 ≤ d.j + 1), hdiv]
-    have hpdep_eq : d.dep[pj]'(by omega) = Nat.log 2 (pj + 1) := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact (hmd_prev pj hpj_lt).2
-    have hpmask_eq : d.masks[pj]'(by omega) = subsetNodeMask d.bl pj := by
-      rw [← List.getD_eq_getElem _ 0 (by omega)]; exact (hmd_prev pj hpj_lt).1
+      have hdiv : (d.j + 1) / 2 = pj + 1 := by wr_omega
+      rw [Nat.log_of_one_lt_of_le (by decide) (by wr_omega : 2 ≤ d.j + 1), hdiv]
+    have hpdep_eq : d.dep[pj]'(by wr_omega) = Nat.log 2 (pj + 1) := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact (hmd_prev pj hpj_lt).2
+    have hpmask_eq : d.masks[pj]'(by wr_omega) = subsetNodeMask d.bl pj := by
+      rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact (hmd_prev pj hpj_lt).1
     have hlog_lt : Nat.log 2 (pj + 1) + 1 < 2 ^ ws := by
       have h1 : Nat.log 2 (pj + 1) ≤ pj + 1 := Nat.log_le_self 2 (pj + 1)
-      omega
+      wr_omega
     have hbit_pow_lt : 1 <<< Nat.log 2 (pj + 1) < 2 ^ d.bl := by
       rw [Nat.one_shiftLeft]
       have hp1_lt : pj + 1 < 2 ^ d.bl := by
-        have : 2 * (pj + 1) ≤ 2 ^ (d.bl + 1) - 1 := by omega
-        omega
-      exact Nat.pow_lt_pow_right (by decide) ((Nat.log_lt_iff_lt_pow (by decide) (by omega)).mpr hp1_lt)
+        have : 2 * (pj + 1) ≤ 2 ^ (d.bl + 1) - 1 := by wr_omega
+        wr_omega
+      exact Nat.pow_lt_pow_right (by decide) ((Nat.log_lt_iff_lt_pow (by decide) (by wr_omega)).mpr hp1_lt)
     sep_step -- flatten
     sep_step -- pj := (j - 1) / 2
     have hpj_eq : pj_1 = pj := hpj_1
@@ -543,7 +543,7 @@ theorem refBuildSubsetMaskDep_meets {ws : ℕ} {prog : Program} {f : ℕ}
     subst pmask
     rw [hpmask_eq]
     sep_step -- if (j &&& 1) == 1
-    · have hj_eq : d.j = 2 * pj + 1 := by rw [Nat.and_one_is_mod] at hcond_1; omega
+    · have hj_eq : d.j = 2 * pj + 1 := by rw [Nat.and_one_is_mod] at hcond_1; wr_omega
       have hm_eq : subsetNodeMask d.bl pj = subsetNodeMask d.bl d.j := by
         rw [hj_eq]; exact (subsetNodeMask_even_odd d.bl pj).1.symm
       sep_step -- mask := pmask
@@ -552,7 +552,7 @@ theorem refBuildSubsetMaskDep_meets {ws : ℕ} {prog : Program} {f : ℕ}
       sep_step -- mem[pSubDep + j] := dep
       sep_apply hM_m; sep_apply hD_m
       sep_step -- return par
-    · have hj_eq : d.j = 2 * pj + 2 := by rw [Nat.and_one_is_mod] at hcond_1; omega
+    · have hj_eq : d.j = 2 * pj + 2 := by rw [Nat.and_one_is_mod] at hcond_1; wr_omega
       have hm_eq : subsetNodeMask d.bl pj ^^^ (1 <<< Nat.log 2 (pj + 1)) = subsetNodeMask d.bl d.j := by
         rw [hj_eq]; exact (subsetNodeMask_even_odd d.bl pj).2.symm
       sep_step -- mask := pmask ^^^ (1 <<< pdep)
@@ -614,10 +614,10 @@ theorem refBuildSubsetWriteNode_meets {ws : ℕ} {prog : Program} {f maskBagP : 
       Kmask * (d.srcBag.length + 1) + 70) := by
   sep_enter d with hbl_le hB_pos hbase_end hj_lt hpC hlC hrC hblC hbagC hpar_ws hmask_ws hws
   sep_words
-  have hu_lt : d.base + d.j < d.capX := by omega
-  have hcap_pos : 1 ≤ d.capX := by omega
-  have hsz_le_capB : d.sz ≤ d.capX * d.B := le_trans (by omega) (Nat.le_mul_of_pos_right d.capX hB_pos)
-  have h2j_ws : 2 * d.j + 1 < 2 ^ ws := by omega
+  have hu_lt : d.base + d.j < d.capX := by wr_omega
+  have hcap_pos : 1 ≤ d.capX := by wr_omega
+  have hsz_le_capB : d.sz ≤ d.capX * d.B := le_trans (by wr_omega) (Nat.le_mul_of_pos_right d.capX hB_pos)
+  have h2j_ws : 2 * d.j + 1 < 2 ^ ws := by wr_omega
   have hpBag_end : pBag + d.capX * d.B ≤ 2 ^ ws := by
     have := hwords_6 (List.ne_nil_of_length_pos (by rw [hbagC]; exact Nat.mul_pos hcap_pos hB_pos))
     rwa [hbagC] at this
@@ -638,10 +638,10 @@ theorem refBuildSubsetWriteNode_meets {ws : ℕ} {prog : Program} {f maskBagP : 
     sep_step -- mem[pBL + u] := blU
     have hLs : d.leftCur.set (d.base + d.j) (d.base + (2 * d.j + 1)) =
         d.leftCur.set (d.base + d.j) (if 2 * d.j + 1 < d.sz then d.base + (2 * d.j + 1) else d.capX) := by
-      simp [show 2 * d.j + 1 < d.sz by omega]
+      simp [show 2 * d.j + 1 < d.sz by wr_omega]
     have hRs : d.rightCur.set (d.base + d.j) (d.base + (2 * d.j + 1) + 1) =
         d.rightCur.set (d.base + d.j) (if 2 * d.j + 1 < d.sz then d.base + (2 * d.j + 1) + 1 else d.capX) := by
-      simp [show 2 * d.j + 1 < d.sz by omega]
+      simp [show 2 * d.j + 1 < d.sz by wr_omega]
     rw [hLs, hRs]
     sep_step -- return 0
   · sep_step -- flatten
@@ -652,7 +652,7 @@ theorem refBuildSubsetWriteNode_meets {ws : ℕ} {prog : Program} {f maskBagP : 
     sep_step from (d.srcBag, d.mask, d.B)
     sep_apply (hFset (maskSubList d.srcBag d.mask) (le_trans (maskSubList_len_le _ _) hbl_le))
     sep_step -- mem[pBL + u] := blU
-    have hnot : ¬ (2 * d.j + 1 < d.sz) := by omega
+    have hnot : ¬ (2 * d.j + 1 < d.sz) := by wr_omega
     have hLs : d.leftCur.set (d.base + d.j) d.capX =
         d.leftCur.set (d.base + d.j) (if 2 * d.j + 1 < d.sz then d.base + (2 * d.j + 1) else d.capX) := by
       simp [hnot]
@@ -691,14 +691,14 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
       (2 ^ (d.srcBag.length + 1) - 1) * (Kmask * (d.srcBag.length + 1) + 190) + 45) := by
   sep_enter d with hbl_le hB_pos hhost_le hbase_end hplen hllen hrlen hbllen hbaglen hws hpM_end hpD_end
   sep_words
-  set bl := d.srcBag.length
-  set sz := 2 ^ (bl + 1) - 1
-  have h1_ws : 1 < 2 ^ ws := by omega
+  wr_set bl := d.srcBag.length
+  wr_set sz := 2 ^ (bl + 1) - 1
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   have hpow_pos : 1 ≤ 2 ^ bl := Nat.two_pow_pos bl
   have hpow1_eq : 2 ^ (bl + 1) = 2 * 2 ^ bl := by rw [Nat.pow_succ]; ring
-  have hsz_pos : 1 ≤ sz := by dsimp only [sz]; omega
+  have hsz_pos : 1 ≤ sz := by dsimp only [sz]; wr_omega
   have hsh_sz : 1 <<< (bl + 1) = 2 ^ (bl + 1) := Nat.one_shiftLeft (bl + 1)
-  set stepC := Kmask * (bl + 1) + 190 with hsc_def
+  wr_set stepC := Kmask * (bl + 1) + 190 with hsc_def
   sep_apply (show Assn.block pMasks sz =
     Assn.list pMasks ([] : List ℕ) * Assn.block (pMasks + 0) (sz - 0) from by simp)
   sep_apply (show Assn.block pSubDep sz =
@@ -709,7 +709,7 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
       d.par0 d.left0 d.right0 d.bl0 d.bag0
       d.par0 d.left0 d.right0 d.bl0 d.bag0 [] [] 0 :=
     ⟨hplen, hllen, hrlen, hbllen, hbaglen, rfl, rfl,
-     fun _ hr => by omega, fun _ hr => by omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
+     fun _ hr => by wr_omega, fun _ hr => by wr_omega, fun _ _ _ => ⟨rfl, rfl, rfl, rfl, rfl⟩⟩
   sep_step -- sz := (1 <<< (bl + 1)) - 1
   have hsz_eq : (1 <<< (bl + 1)) - 1 = sz := by rw [hsh_sz]
   try subst sz_1
@@ -727,7 +727,7 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
     (fun st => sz - st.j)
     from (⟨0, d.par0, d.left0, d.right0, d.bl0, d.bag0, [], [], 0, 0, 0⟩ : SubtreeLoopSt)
     with ⟨j, parCur, leftCur, rightCur, blCur, bagCur, masksCur, depCur, par0, m0, r0⟩
-  · have hj_lt : j < sz := by omega
+  · have hj_lt : j < sz := by wr_omega
     have hinv_full := hinv_1
     rcases hinv_1 with ⟨hpC, hlC, hrC, hblC, hbagC, hmC, hdC, hmd_prev, _, _⟩
     have hstep_split : ((sz : ℤ) - (j : ℤ)) * (stepC : ℤ) =
@@ -737,16 +737,16 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
       d.srcBag parCur leftCur rightCur blCur bagCur masksCur depCur)
     sep_step from (⟨d.hostPar, bl, d.base, sz, j, masksCur, depCur⟩ : RefMaskDepIn)
     have hmask_get : (masksCur ++ [subsetNodeMask bl j])[j]'(by simp [hmC]) = subsetNodeMask bl j := by
-      rw [List.getElem_append_right (by omega)]; simp [hmC]
+      rw [List.getElem_append_right (by wr_omega)]; simp [hmC]
     sep_step -- mask := mem[pMasks + j]
     subst mask
     rw [hmask_get]
-    have hws_wn : d.capX * d.B + sz + 2 * d.B + 64 < 2 ^ ws := by dsimp only [sz]; omega
+    have hws_wn : d.capX * d.B + sz + 2 * d.B + 64 < 2 ^ ws := by dsimp only [sz]; wr_omega
     sep_step from (⟨d.B, d.capX, d.base, sz, j, par, subsetNodeMask bl j, d.srcBag,
       parCur, leftCur, rightCur, blCur, bagCur⟩ : RefWriteNodeIn)
     have hinv' := buildSubsetInv_step hinv_full hj_lt hbase_end hbl_le ‹tail.length = _›
       ‹par = _› rfl rfl
-    have hr_add : d.base + (2 * j + 1) + 1 = d.base + (2 * j + 2) := by omega
+    have hr_add : d.base + (2 * j + 1) + 1 = d.base + (2 * j + 2) := by wr_omega
     rw [hr_add]
     sep_apply (subTreeHeap_def pSrcBag pPar pLeft pRight pBL pBag pMasks pSubDep sz (j + 1)
       d.srcBag
@@ -770,7 +770,7 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
     have hcr : (0 : ℤ) ≤ ((sz : ℤ) - (j : ℤ)) * (stepC : ℤ) + 14 - 4 - 80 - 14 -
         ↑(Kmask * (d.srcBag.length + 1) + 70) - 20 - (((sz : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) := by
       have hsc_z : (stepC : ℤ) = ↑(Kmask * (d.srcBag.length + 1)) + 190 := by dsimp only [stepC, bl]; push_cast; ring
-      rw [hstep_split, hsc_z]; push_cast; omega
+      rw [hstep_split, hsc_z]; push_cast; wr_omega
     have h1 : ($ (((sz : ℤ) - (j : ℤ)) * (stepC : ℤ) + 14 - 4 - 80 - 14 -
           ↑(Kmask * (d.srcBag.length + 1) + 70) - 20) : Assn) ≤
         ($ (((sz : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) : Assn) * Assn.gc := by
@@ -782,8 +782,8 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
            (((sz : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14)) := by ring
       rw [heq, Assn.credits_add]
       exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc hcr)
-    have hlt_m : sz - (j + 1) < sz - j := by omega
-    have hle_j : j + 1 ≤ sz := by omega
+    have hlt_m : sz - (j + 1) < sz - j := by wr_omega
+    have hle_j : j + 1 ≤ sz := by wr_omega
     have hinv'' : BuildSubsetInv d.hostPar bl d.B d.capX d.base d.srcBag d.par0 d.left0 d.right0 d.bl0 d.bag0
         (parCur.set (d.base + j) par)
         (leftCur.set (d.base + j) (if 2 * j + 1 < sz then d.base + (2 * j + 1) else d.capX))
@@ -795,7 +795,7 @@ theorem refBuildSubsetSubtree_meets {ws : ℕ} {prog : Program} {f maskDepP writ
     calc _ ≤ ($ (((sz : ℤ) - ((j + 1 : ℕ) : ℤ)) * (stepC : ℤ) + 14) * Assn.gc) * _ :=
             Assn.mul_le_mul_of_le h1 le_rfl
       _ = _ := by ac_rfl
-  · have hjeq : j = sz := by omega
+  · have hjeq : j = sz := by wr_omega
     subst hjeq
     have hinv_ex : ∃ masksF depF, BuildSubsetInv d.hostPar bl d.B d.capX d.base d.srcBag
         d.par0 d.left0 d.right0 d.bl0 d.bag0 parCur leftCur rightCur blCur bagCur masksF depF sz :=

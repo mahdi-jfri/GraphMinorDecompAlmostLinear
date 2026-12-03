@@ -109,15 +109,15 @@ private theorem lpRunSphLv_free5 (scr S a b c d e : ℕ) (ha : a ≤ S) (hb : b 
       Assn.free (scr + 3 * S + d) (S - d) * Assn.free (scr + 4 * S) e *
       Assn.free (scr + 4 * S + e) (S - e) := by
   have h5 : 5 * S = a + (S - a) + (b + (S - b)) + (c + (S - c)) + (d + (S - d)) +
-      (e + (S - e)) := by omega
+      (e + (S - e)) := by wr_omega
   rw [h5]
   simp only [Assn.free_add']
-  have e1 : scr + a + (S - a) = scr + S := by omega
-  have e2 : scr + (a + (S - a)) = scr + S := by omega
-  have e3 : scr + (a + (S - a) + (b + (S - b))) = scr + 2 * S := by omega
-  have e4 : scr + (a + (S - a) + (b + (S - b)) + (c + (S - c))) = scr + 3 * S := by omega
+  have e1 : scr + a + (S - a) = scr + S := by wr_omega
+  have e2 : scr + (a + (S - a)) = scr + S := by wr_omega
+  have e3 : scr + (a + (S - a) + (b + (S - b))) = scr + 2 * S := by wr_omega
+  have e4 : scr + (a + (S - a) + (b + (S - b)) + (c + (S - c))) = scr + 3 * S := by wr_omega
   have e5 : scr + (a + (S - a) + (b + (S - b)) + (c + (S - c)) + (d + (S - d))) =
-      scr + 4 * S := by omega
+      scr + 4 * S := by wr_omega
   rw [e5, e4, e3, e2]
   ac_rfl
 
@@ -133,10 +133,10 @@ public theorem lpRunSpheresLevel_meets {w : ℕ} {p : Program} {fn fetchP sideP 
     Meets w p fn ((lpRunSpheresLevelSpec w).withCost fun x _ =>
       lpRunSpheresLevelCost x.1.S) := by
   sep_enter ⟨y, i⟩ with hok hfit hoV hoE hoCV hoCE hscr hw2
-  have f1 : pInV + i * y.n + y.n < 2 ^ w := by have := Nat.add_mul i 1 y.n; omega
-  have f2 : pInE + i * y.m + y.m < 2 ^ w := by have := Nat.add_mul i 1 y.m; omega
-  have f3 : pCV + i * y.n + y.n < 2 ^ w := by have := Nat.add_mul i 1 y.n; omega
-  have f4 : pCE + i * y.m + y.m < 2 ^ w := by have := Nat.add_mul i 1 y.m; omega
+  have f1 : pInV + i * y.n + y.n < 2 ^ w := by have := Nat.add_mul i 1 y.n; wr_omega
+  have f2 : pInE + i * y.m + y.m < 2 ^ w := by have := Nat.add_mul i 1 y.m; wr_omega
+  have f3 : pCV + i * y.n + y.n < 2 ^ w := by have := Nat.add_mul i 1 y.n; wr_omega
+  have f4 : pCE + i * y.m + y.m < 2 ^ w := by have := Nat.add_mul i 1 y.m; wr_omega
   obtain ⟨hM, hfo, hiG, hiD, hG, hD, hfaL, hfaF, hSF, hSG, hSD, hSV, hSE, hSC⟩ := hok
   obtain ⟨hpM, hqV, hqFA, hqGF, hpGO, hpDVF, hpDVO, hpDEF, hpDEO⟩ := hfit
   dsimp only [lpRunSpheresLevelCost, lpRunSpheresFetchCost, layerSideMasksCost] at *
@@ -154,7 +154,7 @@ public theorem lpRunSpheresLevel_meets {w : ℕ} {p : Program} {fn fetchP sideP 
   have hdeS : ((y.Ds.map Cycle.edges).getD i []).length ≤ y.S := by rw [hde, hD]; exact hSD
   sep_apply (lpRunSphLv_free5 scr y.S y.M.F (y.M.F + y.M.F) (y.Γs.getD i []).length
     ((y.Ds.map Cycle.verts).getD i []).length ((y.Ds.map Cycle.edges).getD i []).length
-    (by omega) (by omega) hSG hdvS hdeS)
+    (by wr_omega) (by wr_omega) hSG hdvS hdeS)
   sep_step from (y.Γs, i)
   sep_step from (y.Ds.map Cycle.verts, i)
   sep_step from (y.Ds.map Cycle.edges, i)

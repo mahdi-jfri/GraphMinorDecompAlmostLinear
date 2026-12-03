@@ -146,7 +146,7 @@ private lemma lhRunSphCoreSize_le_tabsSize (idx : Lemma107Idx) (st : LetterHandl
     lhRunSphCoreSize idx st ≤ lhRunSphTabsSize idx st := by
   unfold lhRunSphCoreSize lhRunSphTabsSize
   dsimp only
-  omega
+  wr_omega
 
 private lemma lhHeapCardGe_hostTabs (hs : LetterHandleHostDet) (pt : LhRunHostPtrs) :
     LcHeapCardGe hs.H.encode.length (lhRunHostTabs hs pt) := by
@@ -170,11 +170,11 @@ theorem lhRunSphere_bound {w : ℕ} {p : Program} {f : ℕ}
     funext a; rw [Heap.union_apply]; cases hpre0 a <;> rfl
   rw [hpre0_eq] at hsub
   obtain ⟨hp0, hpre2⟩ := (Assn.iSup_apply _ _ _).mp hpre1
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
-  set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
-  set A := lhRunInputTabs idx ptIn * lhRunCropTabs idx ptCrop *
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
+  wr_set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
+  wr_set A := lhRunInputTabs idx ptIn * lhRunCropTabs idx ptCrop *
     lhRunRectTabs idx.S.graph (rc 0) pr0 * lhRunRectTabs idx.S.graph (rc 1) pr1 *
     lhRunRefineTabs idx cr rc ptRef
   have hpre3 : (⌜args = [idx.p, idx.n, ptIn.cylPtr, ptCrop.pDesc, pr0.pDesc, pr1.pDesc,
@@ -208,7 +208,7 @@ theorem lhRunSphere_bound {w : ℕ} {p : Program} {f : ℕ}
     lcHeapCardGe_in_free hDA
       (lcHeapCardGe_mul (lhHeapCardGe_sphereTabs_full idx st ptSp) (lcHeapCardGe_free newHp rem))
       hpreA hqBody (fun a ha => hsub a (lcUnion_ne_none_left ha))
-  have hTabsLe : lhRunSphTabsSize idx st ≤ lhRunSphereSpace idx st := by omega
+  have hTabsLe : lhRunSphTabsSize idx st ≤ lhRunSphereSpace idx st := by wr_omega
   have hSphLe : lhRunSphCoreSize idx st ≤ lhRunSphereSpace idx st :=
     (lhRunSphCoreSize_le_tabsSize idx st).trans hTabsLe
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
@@ -243,13 +243,13 @@ theorem lhRunHost_bound {w : ℕ} {p : Program} {f : ℕ}
     funext a; rw [Heap.union_apply]; cases hpre0 a <;> rfl
   rw [hpre0_eq] at hsub
   obtain ⟨hp0, hpre2⟩ := (Assn.iSup_apply _ _ _).mp hpre1
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
-  set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
-  set sp := letterHandleSphereDet idx cr rc rfA rfR
-  set hs := letterHandleHostDet cr rc rfA rfR sp
-  set A := lhRunInputTabs idx ptIn * lhRunCropTabs idx ptCrop *
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
+  wr_set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
+  wr_set sp := letterHandleSphereDet idx cr rc rfA rfR
+  wr_set hs := letterHandleHostDet cr rc rfA rfR sp
+  wr_set A := lhRunInputTabs idx ptIn * lhRunCropTabs idx ptCrop *
     lhRunRectTabs idx.S.graph (rc 0) pr0 * lhRunRectTabs idx.S.graph (rc 1) pr1 *
     lhRunRefineTabs idx cr rc ptRef * lhRunSphereTabs idx cr rc rfA rfR ptSp
   have hpre3 : (⌜args = [idx.p, idx.n, ptIn.cylPtr, ptCrop.pDesc, pr0.pDesc, pr1.pDesc,
@@ -287,7 +287,7 @@ theorem lhRunHost_bound {w : ℕ} {p : Program} {f : ℕ}
     lcHeapCardGe_in_free hDA
       (lcHeapCardGe_mul (lhHeapCardGe_hostTabs hs ptHost) (lcHeapCardGe_free newHp rem))
       hpreA hqBody (fun a ha => hsub a (lcUnion_ne_none_left ha))
-  have hHostLe : hs.H.encode.length ≤ lhRunHostSpace idx st := by omega
+  have hHostLe : hs.H.encode.length ≤ lhRunHostSpace idx st := by wr_omega
   refine ⟨o, st', k, h1.union h2, c1 + c2, hrun, ?_, hd', hin', hok', hk⟩
   refine ⟨h1, h2, c1, c2, hd12, rfl, rfl, ?_, hgc⟩
   dsimp only [Spec.withCost, lhRunMainHostBoundSpec]
@@ -342,18 +342,18 @@ theorem lhRunOut_budget_of_bounds {C_sph C_host : ℕ × ℕ → ℕ}
   obtain ⟨pc⟩ := lhPasteCert_nonempty hrun
   obtain ⟨G, hG, -, -⟩ := lhGivenW_exists pc
   have hWords := (letterHandleDet_childParts G pc hG).1
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
-  set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
-  set sp := letterHandleSphereDet idx cr rc rfA rfR
-  set hsD := letterHandleHostDet cr rc rfA rfR sp
-  set out := letterHandleOutDet idx cr rc sp
-  set sphRec := lhSphRec (idx := idx) sp out.opening
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := letterRefineDet cr.ring.M_out cr.ring.outerCells
+  wr_set rfR : Fin 2 → LetterRefinedDet := fun φ => letterRefineDet (rc φ).M_rect (rc φ).rectCells
+  wr_set sp := letterHandleSphereDet idx cr rc rfA rfR
+  wr_set hsD := letterHandleHostDet cr rc rfA rfR sp
+  wr_set out := letterHandleOutDet idx cr rc sp
+  wr_set sphRec := lhSphRec (idx := idx) sp out.opening
   have hSphWLen0 := lpSphereWords_le_of_bandSphere ((lhData G).sph ⟨0, Nat.one_pos⟩) sphRec hWords
   have hGnLe : idx.S.graph.n ≤ idx.cylEnc.length :=
     (lhRunMain_crop_bounds (fun _ => 0) idx hℓ hpre).2.1
-  set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
+  wr_set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
   have hSphWLen : (lpSphereWords sphRec).length ≤
       17 * lhRunSphCoreSize idx st + idx.cylEnc.length + 9 * idx.n + 15 := by
     have hcore : sphRec.M.F + sphRec.cells.length +
@@ -364,12 +364,12 @@ theorem lhRunOut_budget_of_bounds {C_sph C_host : ℕ × ℕ → ℕ}
         (sphRec.D.map Cycle.edges).flatten.length +
         sphRec.Γ.flatten.length = lhRunSphCoreSize idx st := rfl
     rw [hcore] at hSphWLen0
-    omega
+    wr_omega
   have hSphLe : (lpSphereWords sphRec).length ≤ 17 * lemma107Cost C_sph idx + 15 * inSz := by
-    dsimp only [inSz] at *; omega
+    dsimp only [inSz] at *; wr_omega
   have hSumLe : idx.cylEnc.length + (lpSphereWords sphRec).length + idx.n + 1 ≤
       17 * lemma107Cost C_sph idx + 17 * inSz := by
-    dsimp only [inSz] at *; omega
+    dsimp only [inSz] at *; wr_omega
   have hCylCostLe : 3 * lhRunChildCylCost idx.n idx.cylEnc.length (lpSphereWords sphRec).length idx.n ≤
       3060000 * (idx.n + 1) * lemma107Cost C_sph idx + 3060000 * (idx.n + 1) * inSz := by
     unfold lhRunChildCylCost
@@ -392,7 +392,7 @@ theorem lhRunOut_budget_of_bounds {C_sph C_host : ℕ × ℕ → ℕ}
         _ ≤ 180000 * ((idx.n + 1) * (idx.cylEnc.length + (lpSphereWords sphRec).length + idx.n + 1)) :=
             Nat.mul_le_mul_right _ h
         _ = 3 * (60000 * (idx.n + 1) * (idx.cylEnc.length + (lpSphereWords sphRec).length + idx.n + 1)) := by ring
-    omega
+    wr_omega
   have hCapEq : lemma107Cost (lhRunOutCapC C_sph C_host) idx =
       3060000 * (idx.n + 1) * lemma107Cost C_sph idx +
       1000 * lemma107Cost C_host idx +
@@ -400,8 +400,8 @@ theorem lhRunOut_budget_of_bounds {C_sph C_host : ℕ × ℕ → ℕ}
     dsimp only [lemma107Cost, lhRunOutCapC, inSz]; ring
   have hTailLe : 3000 * idx.cylEnc.length + 1000 * idx.n + 5000 ≤ 5000 * (idx.n + 1) * inSz := by
     have h1 : 3000 * idx.cylEnc.length + 1000 * idx.n + 5000 ≤ 5000 * inSz := by
-      dsimp only [inSz]; omega
-    have h2 : 1 ≤ idx.n + 1 := by omega
+      dsimp only [inSz]; wr_omega
+    have h2 : 1 ≤ idx.n + 1 := by wr_omega
     calc 3000 * idx.cylEnc.length + 1000 * idx.n + 5000
         ≤ 5000 * inSz := h1
       _ = 5000 * 1 * inSz := by ring
@@ -454,14 +454,14 @@ theorem lhRunSphere_budget_of_bounds {C_strip : ℕ → ℕ}
       (530000 * C_strip idx.p + 6601000) * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1)) :
     lhRunSphereSpace idx st ≤ lemma107Cost (lhRunSphereCapC C_strip) idx ∧
     lhRunSphereCost idx st ≤ lemma107Cost (lhRunSphereCapC C_strip) idx := by
-  set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
+  wr_set inSz := idx.cylEnc.length + idx.linkEnc.length + idx.n + 1
   have hSzLe : lhRunSphereSize idx st ≤
       inSz + lhCropTabsCard idx +
       (lhRectTabsCard idx.S.graph (lhRcD idx st 0) +
         lhRectTabsCard idx.S.graph (lhRcD idx st 1)) +
       lhRefineTabsCard idx st := by
     unfold lhRunSphereSize lhCropTabsCard lhRectTabsCard lhRefineTabsCard lhRefOneTabsCard
-    dsimp only [inSz]; omega
+    dsimp only [inSz]; wr_omega
   have hSzCap : lhRunSphereSize idx st ≤ (540000 * C_strip idx.p + 6800000) * inSz := by
     have hlin : (540000 * C_strip idx.p + 6800000) * inSz =
         (8000 * C_strip idx.p + 100000) * inSz +
@@ -469,8 +469,8 @@ theorem lhRunSphere_budget_of_bounds {C_strip : ℕ → ℕ}
         (2000 * C_strip idx.p + 99000) * inSz := by ring
     have h301 : 1 * inSz + 300 * inSz ≤ (2000 * C_strip idx.p + 99000) * inSz := by
       rw [← Nat.add_mul]
-      exact Nat.mul_le_mul_right inSz (by omega)
-    omega
+      exact Nat.mul_le_mul_right inSz (by wr_omega)
+    wr_omega
   have hCostLe : lhRunSphereCost idx st ≤ lemma107Cost (lhRunSphereCapC C_strip) idx := by
     unfold lhRunSphereCost lemma107Cost lhRunSphereCapC
     calc (1000000 * idx.n + 4000000) * lhRunSphereSize idx st
@@ -479,7 +479,7 @@ theorem lhRunSphere_budget_of_bounds {C_strip : ℕ → ℕ}
       _ = (1000000 * idx.n + 4000000) * (540000 * C_strip idx.p + 6800000) * inSz := by ring
   have hSpLeCost : lhRunSphereSpace idx st ≤ lhRunSphereCost idx st := by
     unfold lhRunSphereSpace lhRunSphereCost
-    exact Nat.mul_le_mul_right _ (by omega)
+    exact Nat.mul_le_mul_right _ (by wr_omega)
   exact ⟨hSpLeCost.trans hCostLe, hCostLe⟩
 
 end

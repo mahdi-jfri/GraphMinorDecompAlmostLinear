@@ -107,7 +107,7 @@ private lemma kwNew_long (hV : S.Valid) (hv : v < S.capV) {cap : ℕ} {M : List 
   have h3 : (Lt.filter fun e => !decide (e ∈ M)) = kwNew S v cap M := by
     rw [kwNew, ← hLt]; simp
   rw [h3] at h1
-  omega
+  wr_omega
 
 /-! ## One vertex: walk and mark -/
 
@@ -141,14 +141,14 @@ theorem kwStep_meets {w : ℕ} {p : Program} {f walkP markP : ℕ}
   have hNl : N.length ≤ cap := by rw [hN]; exact length_kwNew_le S v cap M
   sep_step
   sep_step
-  obtain rfl : n = N.length := by omega
+  obtain rfl : n = N.length := by wr_omega
   have hNE : ∀ e ∈ N, e < S.capE := fun e he => by
     rw [hN] at he
     exact hV.vEdges_lt hv (List.mem_of_mem_take (List.mem_filter.mp he).1)
   sep_apply (show Assn.list iP (I ++ N ++ rest.drop N.length) =
     Assn.list iP I * Assn.list (iP + I.length) (N ++ rest.drop N.length) by
       rw [List.append_assoc, Assn.list_append])
-  have hq' : q = iP + I.length := by omega
+  have hq' : q = iP + I.length := by wr_omega
   subst hq'
   have hNt : (N ++ rest.drop N.length).take N.length = N := List.take_left' rfl
   have hside : ∀ e ∈ (N ++ rest.drop N.length).take N.length,
@@ -209,20 +209,20 @@ private lemma kwCollInv_step (hV : S.Valid) {A X I : List ℕ} {T j : ℕ}
     · exact hsub he
     · obtain ⟨h1, h2⟩ := hNm e (List.mem_toFinset.mp he)
       exact mem_kwInc.mpr ⟨⟨X[j], hXj, h1⟩, fun h => h2 (by simp [List.mem_toFinset.mp h])⟩
-  have hlen' : (I ++ N).length ≤ A.length + 2 * T + 1 := by simp; omega
+  have hlen' : (I ++ N).length ≤ A.length + 2 * T + 1 := by simp; wr_omega
   have hnd' : (I ++ N).Nodup := List.nodup_append.mpr ⟨hnd, hNd, fun a ha b hb hab => by
     subst hab; exact (hNm a hb).2 (by simp [ha])⟩
   split_ifs with hT
-  · exact ⟨hnd', hsub', fun h => absurd h (by omega), le_rfl, fun h => absurd h (lt_irrefl _),
+  · exact ⟨hnd', hsub', fun h => absurd h (by wr_omega), le_rfl, fun h => absurd h (lt_irrefl _),
       hlen'⟩
-  · have hT' : (I ++ N).length ≤ T := by omega
+  · have hT' : (I ++ N).length ≤ T := by wr_omega
     refine ⟨hnd', hsub', fun _ => ?_, hj, fun _ => hT', hlen'⟩
     have hdeg : (S.vEdges X[j]).length ≤ A.length + T + 1 := by
       by_contra hc
       have := kwNew_long hV hv (M := A ++ I) (le_of_lt (not_le.mp hc))
       rw [← hN] at this
       simp at this hT'
-      omega
+      wr_omega
     have hNf : N.toFinset = S.toHGraph.incEdges X[j] \ (A ++ I).toFinset :=
       hN ▸ kwNew_full hV hv hdeg
     have hIf := hfull hIT
@@ -321,7 +321,7 @@ theorem kwCollect_meets {w : ℕ} {p : Program} {f stepP markP : ℕ}
     (fun q => X.length - q.1)
     from (0, [], 0)
     with ⟨j, I, v₀⟩
-  · have hj : j < X.length := by omega
+  · have hj : j < X.length := by wr_omega
     have hIT := hinv.run hj
     have hvX : X[j] < S.capV := hX _ (List.getElem_mem hj)
     sep_step
@@ -331,10 +331,10 @@ theorem kwCollect_meets {w : ℕ} {p : Program} {f stepP markP : ℕ}
       · exact hA e h
       · exact lt_of_lt_of_le (hV.mem_edges_iff.mp (kwInc_subset_edges _ _ _
           (hinv.sub (List.mem_toFinset.mpr h)))).1 hV.edgeNext_le
-    have hc1 : 1 ≤ A.length + T + 1 := by omega
-    have hc2 : A.length + T + 1 ≤ (buf.drop I.length).length := by simp; omega
-    have hc3 : I.length + (buf.drop I.length).length + 1 < 2 ^ w := by simp; omega
-    have hc4 : iP + (I.length + (buf.drop I.length).length) < 2 ^ w := by simp; omega
+    have hc1 : 1 ≤ A.length + T + 1 := by wr_omega
+    have hc2 : A.length + T + 1 ≤ (buf.drop I.length).length := by simp; wr_omega
+    have hc3 : I.length + (buf.drop I.length).length + 1 < 2 ^ w := by simp; wr_omega
+    have hc4 : iP + (I.length + (buf.drop I.length).length) < 2 ^ w := by simp; wr_omega
     sep_step from (L, S, X[j], A ++ I, I, buf.drop I.length, A.length + T + 1)
     have hstep' := kwCollInv_step hV hinv hj hvX
     sep_apply (show Assn.list iP (I ++ kwNew S X[j] (A.length + T + 1) (A ++ I) ++
@@ -352,17 +352,17 @@ theorem kwCollect_meets {w : ℕ} {p : Program} {f stepP markP : ℕ}
         (K : ℤ) + ((X.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * (K : ℤ) := by push_cast; ring
     have e0 : ((X.length : ℤ) - (X.length : ℤ)) * (K : ℤ) = 0 := by ring
     have hnn : 0 ≤ ((X.length : ℤ) - ((j + 1 : ℕ) : ℤ)) * (K : ℤ) :=
-      mul_nonneg (by push_cast; omega) (by positivity)
+      mul_nonneg (by push_cast; wr_omega) (by positivity)
     sep_step
     · sep_step
-      have hc : T < (I ++ kwNew S X[j] (A.length + T + 1) (A ++ I)).length := by simp; omega
+      have hc : T < (I ++ kwNew S X[j] (A.length + T + 1) (A ++ I)).length := by simp; wr_omega
       simp only [hc, ↓reduceIte] at hstep'
       all_goals exact hstep'
     · sep_step
-      have hc : ¬ T < (I ++ kwNew S X[j] (A.length + T + 1) (A ++ I)).length := by simp; omega
+      have hc : ¬ T < (I ++ kwNew S X[j] (A.length + T + 1) (A ++ I)).length := by simp; wr_omega
       simp only [hc, ↓reduceIte] at hstep'
       all_goals exact hstep'
-  · have hjX : j = X.length := by have := hinv.jle; omega
+  · have hjX : j = X.length := by have := hinv.jle; wr_omega
     subst hjX
     obtain ⟨hnd, hsub, hfull, -, -, hlen⟩ := hinv
     rw [List.take_length] at hfull

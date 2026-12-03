@@ -119,24 +119,24 @@ theorem lfAny_meets {w : ℕ} {p : Program} {f sm bg : ℕ} (hp : p.procs[f]? = 
             smLiftZ x.G x.D x.G'.n x.Il.length) 0) by
       rw [← rb_split, Nat.add_sub_cancel' hle])
     sep_step from x
-    all_goals try omega
+    all_goals try wr_omega
     all_goals try exact ⟨hok.simple, hok.nodup, hok.indep,
       fun w hw => ⟨hok.simp w hw, hok.small hcond w hw⟩, hok.elim, hok.lean, hok.len_phl,
       hok.len_psl, hok.psi⟩
     sep_run
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals try (simp only [lfAnyCost]; push_cast; omega)
+    all_goals try (simp only [lfAnyCost]; push_cast; wr_omega)
     done
   · sep_step from (⟨x.G, x.G', x.phl, x.psl, x.Il, x.k, x.D, x.L⟩ : BgLiftArg)
-    all_goals try omega
+    all_goals try wr_omega
     all_goals try exact ⟨hok.simple, hok.nodup, hok.indep,
       fun w hw => ⟨hok.simp w hw, hok.big hcond w hw⟩, hok.elim, hok.lean, hok.len_phl,
       hok.len_psl, hok.psi⟩
     sep_run
     all_goals try sep_entail
     all_goals try (refine ms_le_gc ?_)
-    all_goals try (simp only [lfAnyCost]; push_cast; omega)
+    all_goals try (simp only [lfAnyCost]; push_cast; wr_omega)
     done
 
 end MinorDecomp

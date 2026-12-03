@@ -85,7 +85,7 @@ theorem lpHostOutCellsPref_length_le (cells : List Cell) (faceAs side1 otn1 side
   | zero => simp [lpHostOutCellsPref]
   | succ k ih =>
     rw [lpHostOutCellsPref_succ]
-    cases lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k <;> simp <;> omega
+    cases lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k <;> simp <;> wr_omega
 
 theorem lpHostOutCellsPref_encLen_le (cells : List Cell) (faceAs side1 otn1 side2 otn2 : List ℕ)
     (k : ℕ) (hk : k ≤ cells.length) :
@@ -94,15 +94,15 @@ theorem lpHostOutCellsPref_encLen_le (cells : List Cell) (faceAs side1 otn1 side
   induction k with
   | zero => simp [lpHostOutCellsPref]
   | succ k ih =>
-    have ih := ih (by omega)
-    have hk' : k < cells.length := by omega
+    have ih := ih (by wr_omega)
+    have hk' : k < cells.length := by wr_omega
     have htake : (cells.take (k + 1)).flatMap Cell.encode =
         (cells.take k).flatMap Cell.encode ++ cells[k].encode := by
       rw [List.take_succ_eq_append_getElem hk', List.flatMap_append, List.flatMap_cons,
         List.flatMap_nil, List.append_nil]
     rw [lpHostOutCellsPref_succ, List.flatMap_append, List.length_append, htake, List.length_append]
     cases hr : lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k with
-    | none => simp only [Option.toList_none, List.flatMap_nil, List.length_nil]; omega
+    | none => simp only [Option.toList_none, List.flatMap_nil, List.length_nil]; wr_omega
     | some c' =>
       have hlen : c'.encode.length = cells[k].encode.length := by
         unfold lpHostOutCellRec at hr
@@ -112,7 +112,7 @@ theorem lpHostOutCellsPref_encLen_le (cells : List Cell) (faceAs side1 otn1 side
         rw [List.getD_eq_getElem _ _ hk']
         simp [Cell.encode, encList]
       simp only [Option.toList_some, List.flatMap_cons, List.flatMap_nil, List.append_nil, hlen]
-      omega
+      wr_omega
 
 /-- Exact decomposition of `Rendition.encode` for the planar two-hole host. -/
 theorem lpHostRend_encode (M : NodeMap) (outer : ℕ) (outCells : List Cell)
@@ -297,10 +297,10 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
     hpPF hpPO hpVF hpVO hpEF hpEO hpOut hpCnt hw
   rcases x with ⟨cells, padP, padV, padE, faceAs, side1, otn1, side2, otn2, mOut⟩
   dsimp only [lpEmitHostOutCellsCost] at *
-  set nc := cells.length with hnc
-  set ps := cells.map Cell.ports with hps
-  set vs := cells.map Cell.verts with hvs
-  set es := cells.map Cell.edges with hes
+  wr_set nc := cells.length with hnc
+  wr_set ps := cells.map Cell.ports with hps
+  wr_set vs := cells.map Cell.verts with hvs
+  wr_set es := cells.map Cell.edges with hes
   sep_step; sep_step
   sep_apply (show Assn.free pOut mOut = Assn.list pOut (List.replicate mOut 0) from rfl)
   sep_apply (show Assn.free pCount 1 = Assn.list pCount [0] from rfl)
@@ -320,11 +320,11 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
       Assn.list pOut (enc ++ List.replicate (mOut - enc.length) 0),
       Assn.list pCount [0]]⟩)
     with ⟨fA0, s10, f10, s20, f20⟩
-  · have hk : k < nc := by omega
-    set O := lpHostOutCellsPref cells faceAs side1 otn1 side2 otn2 k with hOdef
-    set enc := O.flatMap Cell.encode with hencDef
-    have hfa_lt : faceAs[k]'(by omega) < otn1.length := hfa1 _ (List.getElem_mem _)
-    have hgfa : faceAs.getD k 0 = faceAs[k]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  · have hk : k < nc := by wr_omega
+    wr_set O := lpHostOutCellsPref cells faceAs side1 otn1 side2 otn2 k with hOdef
+    wr_set enc := O.flatMap Cell.encode with hencDef
+    have hfa_lt : faceAs[k]'(by wr_omega) < otn1.length := hfa1 _ (List.getElem_mem _)
+    have hgfa : faceAs.getD k 0 = faceAs[k]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     have hgc : cells.getD k emptyCell = cells[k] := List.getD_eq_getElem _ _ hk
     have hOL : O.length ≤ k := lpHostOutCellsPref_length_le cells faceAs side1 otn1 side2 otn2 k
     have hOenc : enc.length ≤ ((cells.take k).flatMap Cell.encode).length :=
@@ -337,12 +337,12 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
         (cells.flatMap Cell.encode).length := by
       have : cells = cells.take (k + 1) ++ cells.drop (k + 1) := (List.take_append_drop _ _).symm
       conv_rhs => rw [this]
-      rw [List.flatMap_append, List.length_append]; omega
+      rw [List.flatMap_append, List.length_append]; wr_omega
     have hcellEncL : cells[k].encode.length =
         cells[k].ports.length + cells[k].verts.length + cells[k].edges.length + 4 := by
-      simp [Cell.encode, encList]; omega
+      simp [Cell.encode, encList]; wr_omega
     sep_step; sep_step; sep_step
-    · have hf1_lt : otn1[faceAs[k]'(by omega)]'(by omega) < otn2.length :=
+    · have hf1_lt : otn1[faceAs[k]'(by wr_omega)]'(by wr_omega) < otn2.length :=
         hot1 _ (List.getElem_mem _)
       sep_step
       subst f1
@@ -351,15 +351,15 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
       · sep_step
         subst f2
         have hs1_1 : side1.getD (faceAs.getD k 0) 0 = 1 := by
-          rw [hgfa, List.getD_eq_getElem _ _ (by omega)]; omega
-        have hf1_eq : otn1.getD (faceAs.getD k 0) 0 = otn1[faceAs[k]'(by omega)]'(by omega) := by
+          rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+        have hf1_eq : otn1.getD (faceAs.getD k 0) 0 = otn1[faceAs[k]'(by wr_omega)]'(by wr_omega) := by
           rw [hgfa, List.getD_eq_getElem _ _ hfa_lt]
         have hs2_1 : side2.getD (otn1.getD (faceAs.getD k 0) 0) 0 = 1 := by
-          rw [hf1_eq, List.getD_eq_getElem _ _ (by omega)]; omega
-        set f2v := otn2.getD (otn1.getD (faceAs.getD k 0) 0) 0 with hf2v
-        have hf2_eq : otn2[otn1[faceAs[k]'(by omega)]'(by omega)]'hf1_lt = f2v := by
+          rw [hf1_eq, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
+        wr_set f2v := otn2.getD (otn1.getD (faceAs.getD k 0) 0) 0 with hf2v
+        have hf2_eq : otn2[otn1[faceAs[k]'(by wr_omega)]'(by wr_omega)]'hf1_lt = f2v := by
           rw [hf2v, hf1_eq, List.getD_eq_getElem _ _ hf1_lt]
-        set c' : Cell := ⟨cells[k].ports, cells[k].verts, cells[k].edges, f2v⟩ with hc'
+        wr_set c' : Cell := ⟨cells[k].ports, cells[k].verts, cells[k].edges, f2v⟩ with hc'
         have hc'EncL : c'.encode.length = cells[k].encode.length := by
           simp [c', Cell.encode, encList]
         have hsome : lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k = some c' := by
@@ -393,10 +393,10 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
         dsimp only [lcEmitCellCost]
         rw [hgc]
         sep_step
-      · have hf1_eq : otn1.getD (faceAs.getD k 0) 0 = otn1[faceAs[k]'(by omega)]'(by omega) := by
+      · have hf1_eq : otn1.getD (faceAs.getD k 0) 0 = otn1[faceAs[k]'(by wr_omega)]'(by wr_omega) := by
           rw [hgfa, List.getD_eq_getElem _ _ hfa_lt]
         have hne2 : side2.getD (otn1.getD (faceAs.getD k 0) 0) 0 ≠ 1 := by
-          rw [hf1_eq, List.getD_eq_getElem _ _ (by omega)]; omega
+          rw [hf1_eq, List.getD_eq_getElem _ _ (by wr_omega)]; wr_omega
         have hnone : lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k = none := by
           unfold lpHostOutCellRec
           rw [ite_eq_right (by intro h; exact hne2 (of_decide_eq_true h).2)]
@@ -405,7 +405,7 @@ public theorem lpEmitHostOutCells_meets {w : ℕ} {p : Program} {fn emitCellP : 
         rw [hstay]
         sep_run
     · have hne1 : side1.getD (faceAs.getD k 0) 0 ≠ 1 := by
-        rw [hgfa, List.getD_eq_getElem _ _ (by omega), ← hs1]; omega
+        rw [hgfa, List.getD_eq_getElem _ _ (by wr_omega), ← hs1]; wr_omega
       have hnone : lpHostOutCellRec cells faceAs side1 otn1 side2 otn2 k = none := by
         unfold lpHostOutCellRec
         rw [ite_eq_right (by intro h; exact hne1 (of_decide_eq_true h).1)]
@@ -598,18 +598,18 @@ public theorem lpEmitHostRend_meets {w : ℕ} {p : Program}
     hf1', hf2, topL0, topL1, mCellsOut,
     pFA, pPF, pPO, pVF, pVO, pEF, pEO, pTop0, pTop1, pCount, pHole, pRev⟩
   dsimp only [lpEmitHostRendCost] at *
-  set nc := cells.length with hnc
-  set mapLen := 1 + 4 * M2.F with hmapLen
-  set totalCap := mapLen + 2 + mCellsOut + 1 with htotCap
-  set outCells := lpHostOutCellsPref cells faceAs side1 otn1 side2 otn2 nc with houtCells
-  set holeCell0 : Cell := ⟨topL0, topL0, [], hf1'⟩ with hhc0
-  set holeCell1 : Cell := ⟨topL1, topL1, [], hf2⟩ with hhc1
-  set host : Rendition := ⟨M2, outerH2, outCells ++ [holeCell0, holeCell1], 0⟩ with hhost
+  wr_set nc := cells.length with hnc
+  wr_set mapLen := 1 + 4 * M2.F with hmapLen
+  wr_set totalCap := mapLen + 2 + mCellsOut + 1 with htotCap
+  wr_set outCells := lpHostOutCellsPref cells faceAs side1 otn1 side2 otn2 nc with houtCells
+  wr_set holeCell0 : Cell := ⟨topL0, topL0, [], hf1'⟩ with hhc0
+  wr_set holeCell1 : Cell := ⟨topL1, topL1, [], hf2⟩ with hhc1
+  wr_set host : Rendition := ⟨M2, outerH2, outCells ++ [holeCell0, holeCell1], 0⟩ with hhost
   have hMEncL : M2.encode.length = mapLen := glueNodeMap_encode_length M2
   have hhc0L : holeCell0.encode.length = 2 * topL0.length + 4 := by
-    simp [holeCell0, Cell.encode, encList]; omega
+    simp [holeCell0, Cell.encode, encList]; wr_omega
   have hhc1L : holeCell1.encode.length = 2 * topL1.length + 4 := by
-    simp [holeCell1, Cell.encode, encList]; omega
+    simp [holeCell1, Cell.encode, encList]; wr_omega
   have houtEncLe : (outCells.flatMap Cell.encode).length ≤ (cells.flatMap Cell.encode).length := by
     simpa [outCells, nc] using
       lpHostOutCellsPref_encLen_le cells faceAs side1 otn1 side2 otn2 nc le_rfl
@@ -621,7 +621,7 @@ public theorem lpEmitHostRend_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free pOut totalCap =
       Assn.free pOut mapLen * Assn.free (pOut + mapLen) 2 *
       Assn.free (pOut + (mapLen + 2)) (mCellsOut + 1) by
-    rw [show totalCap = mapLen + 2 + (mCellsOut + 1) by omega,
+    rw [show totalCap = mapLen + 2 + (mCellsOut + 1) by wr_omega,
       Assn.free_add', Assn.free_add', Nat.add_assoc])
   sep_apply (show Assn.list pNT0 (mapT0Table M2.toMap) = Assn.list pNT0 (tab M2.F M2.t0N) by
     rw [mapT0Table_eq_tab])
@@ -673,9 +673,9 @@ public theorem lpEmitHostRend_meets {w : ℕ} {p : Program}
       (outCells.flatMap Cell.encode ++ holeCell0.encode ++ holeCell1.encode).length := by
     rw [List.length_append]; exact hcur_2
   subst hcur2
-  set cellsEnc := outCells.flatMap Cell.encode ++ holeCell0.encode ++ holeCell1.encode with hce
+  wr_set cellsEnc := outCells.flatMap Cell.encode ++ holeCell0.encode ++ holeCell1.encode with hce
   have hceL : cellsEnc.length ≤ mCellsOut := by
-    simp only [cellsEnc, List.length_append, hhc0L, hhc1L]; omega
+    simp only [cellsEnc, List.length_append, hhc0L, hhc1L]; wr_omega
   have hbuf2 : Assn.list (pOut + (mapLen + 2))
       (cellsEnc ++ List.replicate (mCellsOut + 1 -
         (outCells.flatMap Cell.encode ++ holeCell0.encode).length - holeCell1.encode.length) 0) =
@@ -684,14 +684,14 @@ public theorem lpEmitHostRend_meets {w : ℕ} {p : Program}
     simp only [cellsEnc, List.length_append, Nat.sub_sub]
   sep_apply hbuf2
   sep_step
-  rw [glue_set_after cellsEnc 0 (by omega) rfl]
+  rw [glue_set_after cellsEnc 0 (by wr_omega) rfl]
   sep_apply (show Assn.free pHole 2 = Assn.list pHole [0, 0] from rfl)
   sep_apply (show Assn.free pRev 2 = Assn.list pRev [0, 0] from rfl)
   sep_step; sep_step; sep_step; sep_step
   have hhostEnc : host.encode = M2.encode ++ [outerH2, outCells.length + 2] ++
       cellsEnc ++ [0] := lpHostRend_encode M2 outerH2 outCells holeCell0 holeCell1
   have hhostLen : host.encode.length = mapLen + 2 + cellsEnc.length + 1 := by
-    rw [hhostEnc]; simp [hMEncL]; omega
+    rw [hhostEnc]; simp [hMEncL]; wr_omega
   have hmerge :
       Assn.list pOut M2.encode *
       Assn.list (pOut + mapLen) (([0, 0].set 0 outerH2).set 1 (outCells.length + 2)) *
@@ -702,7 +702,7 @@ public theorem lpEmitHostRend_meets {w : ℕ} {p : Program}
         [outerH2, outCells.length + 2] := rfl
     rw [h2, hhostLen, hhostEnc,
       show totalCap - (mapLen + 2 + cellsEnc.length + 1) =
-        mCellsOut + 1 - cellsEnc.length - 1 by omega]
+        mCellsOut + 1 - cellsEnc.length - 1 by wr_omega]
     rw [show (M2.encode ++ [outerH2, outCells.length + 2] ++ cellsEnc ++ [0]) ++
         List.replicate (mCellsOut + 1 - cellsEnc.length - 1) 0 =
         (M2.encode ++ [outerH2, outCells.length + 2]) ++

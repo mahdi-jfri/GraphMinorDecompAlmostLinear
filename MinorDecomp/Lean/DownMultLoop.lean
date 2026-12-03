@@ -50,7 +50,7 @@ lemma muSum_take_le (f : ℕ → ℕ) (q : List ℕ) (i : ℕ) : muSum f (q.take
   unfold muSum
   have h := congrArg (fun l => (l.map f).sum) (List.take_append_drop i q)
   simp only [List.map_append, List.sum_append] at h
-  omega
+  wr_omega
 
 /-- The steps of the turn of `x` in `S₀`, and `0` for a leaf. -/
 def muF (S0 : SBDState) (k K x : ℕ) : ℕ :=
@@ -81,7 +81,7 @@ lemma getD_not_mem_take {q : List ℕ} (hnd : q.Nodup) {i : ℕ} (hi : i < q.len
     q.getD i 0 ∉ q.take i := by
   intro hm
   obtain ⟨m, hm, hmq, he⟩ := mem_take_iff.mp hm
-  exact getD_ne_of_nodup hnd hmq hi (by omega) he
+  exact getD_ne_of_nodup hnd hmq hi (by wr_omega) he
 
 /-- The facts of the start: those of Lemma 9.2. No node is done yet, and no node is new. -/
 lemma muGlob_start {k : ℕ} {S0 : SBDState} (h : ScOut G k S0) :
@@ -90,7 +90,7 @@ lemma muGlob_start {k : ℕ} {S0 : SBDState} (h : ScOut G k S0) :
   refine ⟨hVA, hadh, hroot, hunbr, hsic, fun x hx hxa _ hxd => ?_⟩
   rcases hxd with hf | hN
   · exact hf.elim
-  · exact absurd (hVA.1.active_lt x hx hxa) (by omega)
+  · exact absurd (hVA.1.active_lt x hx hxa) (by wr_omega)
 
 /-- The input of the loop: the start `S₀` with its top-down order `q`, the room `M`, the scratch
 areas of the splits, and the tank at `b` of `R` words with its pointer at `hp`. -/
@@ -188,7 +188,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
         rw [List.take_zero]; exact DwRes.init hAd
       tank := by
         show R ≤ R + muSum (muFT S0 k) (q.take 0)
-        omega
+        wr_omega
       tank_w := hbR }
   sep_apply (sbdAssn_unfold L S0)
   sep_apply (sbd_list_23_eq L)
@@ -210,7 +210,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
     with ⟨i, S, b', R', x_r, lf_r, z_r⟩
   · obtain ⟨hil, hgl, hact, hleaf, hdeg, hsize, hnext, hcN, hres, htk, htw⟩ := hinv
     dsimp only at hil hgl hact hleaf hdeg hsize hnext hcN hres htk htw
-    have hi : i < q.length := by omega
+    have hi : i < q.length := by wr_omega
     have hiq : i < q.length := hi
     have hxq := getD_mem hi
     obtain ⟨hxc, hxa0, hxN⟩ := htop.lt_nodeNext hV0 hxq
@@ -255,7 +255,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
       sep_step from (⟨G, L, k, S0.nodeNext, fun y => y ∈ q.take i, S0, M,
         muSum (muFU S0 sc.K) (q.take i), S, q.getD i 0, sc, hpP, b', R'⟩ : MuTnIn)
       have hinv2 : MuLoopInv w ⟨G, L, k, S0, q, M, sc, hpP, b, R⟩ (i + 1) S' b'_1 R'_1 :=
-        { i_le := by show i + 1 ≤ q.length; omega
+        { i_le := by show i + 1 ≤ q.length; wr_omega
           glob := h.mono_done fun y hy => (mem_take_succ hi).mp hy
           act := fun y hy => (h_1.act y hy).trans (hact y hy)
           leaf := fun y hy => (h_1.leaf y hy).trans (hleaf y hy)
@@ -274,7 +274,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
             rw [hUt, hUx]; exact h_2
           tank := by
             show R ≤ R'_1 + muSum (muFT S0 k) (q.take (i + 1))
-            rw [hTt, hTx]; omega
+            rw [hTt, hTx]; wr_omega
           tank_w := h_5 }
       sep_run
     · -- A leaf: nothing to do.
@@ -284,7 +284,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
       have hUx : muFU S0 sc.K (q.getD i 0) = 0 := by unfold muFU; simp only [hl00, ↓reduceIte]
       have hTx : muFT S0 k (q.getD i 0) = 0 := by unfold muFT; simp only [hl00, ↓reduceIte]
       have hinv2 : MuLoopInv w ⟨G, L, k, S0, q, M, sc, hpP, b, R⟩ (i + 1) S b' R' :=
-        { i_le := by show i + 1 ≤ q.length; omega
+        { i_le := by show i + 1 ≤ q.length; wr_omega
           glob := (hgl.addLeaf hl0).mono_done fun y hy => (mem_take_succ hi).mp hy
           act := hact
           leaf := hleaf
@@ -304,7 +304,7 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
       sep_run
   · obtain ⟨hil, hgl, hact, hleaf, hdeg, hsize, hnext, hcN, hres, htk, htw⟩ := hinv
     dsimp only at hil hgl hact hleaf hdeg hsize hnext hcN hres htk htw
-    have hin : i = q.length := by omega
+    have hin : i = q.length := by wr_omega
     subst hin
     rw [List.take_length] at hgl hres htk
     have hH : DwHyp G k S := hgl.dwHyp hk fun y hy hya _ => by
@@ -312,8 +312,8 @@ theorem muLoop_meets {w : ℕ} {p : Program} {f turnP : ℕ}
       · left
         refine (htop.mem_iff y).mpr ⟨by rw [← hcN]; exact hy, ?_⟩
         rw [← hact y hyN]; exact hya
-      · right; omega
+      · right; wr_omega
     sep_run
-  all_goals (rw [List.drop_zero]; push_cast; omega)
+  all_goals (rw [List.drop_zero]; push_cast; wr_omega)
 
 end MinorDecomp

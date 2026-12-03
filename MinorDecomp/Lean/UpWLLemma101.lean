@@ -46,7 +46,7 @@ lemma KpInv.length_add_one_le {G : HGraph ℕ ℕ} {R : Set ℕ} {s k M : ℕ} {
   have h1 := length_le_pwWeight (G := G) Cs
   have h2 := hI.weight
   have h3 : 1 ≤ 2 ^ G.lam (kpLast G R A Cs) := Nat.one_le_two_pow
-  omega
+  wr_omega
 
 /-- The classes have at most `|Cs| M` hyperedges in all. -/
 lemma KpInv.flatten_length_le {G : HGraph ℕ ℕ} {R : Set ℕ} {s k M : ℕ} {A : List ℕ}
@@ -61,7 +61,7 @@ lemma KpInv.flatten_length_le {G : HGraph ℕ ℕ} {R : Set ℕ} {s k M : ℕ} {
       have h1 := hD D (List.mem_cons_self ..)
       have h2 := ih fun D' hD' => hD D' (List.mem_cons_of_mem _ hD')
       simp only [List.flatten_cons, List.length_append, List.length_cons, Nat.succ_mul]
-      omega
+      wr_omega
   exact key Cs hI.len
 
 /-- The input of `kpLemma101`: that of `kpLoop`, the array of the ends of the parts, the work
@@ -215,45 +215,58 @@ theorem kpLemma101_meets {w : ℕ} {pr : Program} {f loopP refP : ℕ}
   obtain ⟨hV, hAn, hAE, hrk, hs, hk, hR, hAR, hun, hbA, hdb, hxb, hzb, hib, hTa, hTb, hvO, hbO,
     hcb, hmb, hqb, hout, hwD, hwI, hwA, hws, hwO, hwv, hwb, hwB, hA⟩ := hOk
   dsimp only [KwMainIn.T, kpAMax] at *
+  have hbA0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ * r ≤ bdA.length := hbA'
+  have hdb0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ * r ≤ dbuf.length := hdb'
+  have hxb0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ * r ≤ xbuf.length := hxb'
+  have hzb0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ * r + k ≤ zbuf.length := hzb'
+  have hib0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ + 2 * (⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb,
+    qb, out, best, s, k, r, p⟩ : KwMainIn).T + 1 ≤ ibuf.length := hib'
+  have hwD0 : kpAMax ⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
+    best, s, k, r, p⟩ * r + k + 4 < 2 ^ w := hwD'
   sep_step from (⟨⟨⟨L, S, A, arest, bdA, dbuf, xbuf, zbuf, ibuf, vOut, bdOut, cb, mb, qb, out,
     best, s, k, r, p⟩, eh, hn, nd⟩, en⟩ : KpLoopIn)
   have hlo : KpLoopOut S.toHGraph (kpR eh hn nd) s k p (p * s ^ r) A v Cs mb' := by assumption
   have hal : ar.length + Cs.flatten.length = arest.length := by assumption
   have hCe : Cs.length ≤ en.length := by assumption
-  have henl : (pwEnds A.length Cs ++ en.drop Cs.length).length = en.length := by simp; omega
+  have henl : (pwEnds A.length Cs ++ en.drop Cs.length).length = en.length := by simp; wr_omega
   sep_step
   · -- a violator
     have hv : v = 1 := by assumption
     have hout : Kp101Out S.toHGraph (kpR eh hn nd) s k p (p * s ^ r) A 1 Cs mb' := by
       rcases hlo with h1 | ⟨h1, -⟩
       · exact Or.inl ⟨rfl, h1.2⟩
-      · omega
+      · wr_omega
     have hne1 : ¬ ((1 : ℕ) ≠ 1) := fun h => h rfl
     sep_apply (show Assn.list aP ((A ++ Cs.flatten) ++ ar) =
         Assn.list aP (A ++ (Cs.flatten ++ ar)) by rw [List.append_assoc])
     sep_run
     unfold kpLemma101Cost
-    omega
+    wr_omega
   · -- the classes of Case 1
     have hv : v ≠ 1 := by assumption
     obtain ⟨hv2, hI, hlast⟩ : v = Cs.length + 2 ∧ KpInv S.toHGraph (kpR eh hn nd) s k (p * s ^ r)
         A Cs ∧ S.toHGraph.IsKWellLinked k (kpLast S.toHGraph (kpR eh hn nd) A Cs) := by
       rcases hlo with h1 | h1
-      · omega
+      · wr_omega
       · exact h1
     have hCl := hI.length_add_one_le
     have hCf := hI.flatten_length_le
     have hCT : Cs.length * (p * s ^ r) ≤ 2 ^ S.toHGraph.lam A.toFinset * (p * s ^ r) :=
-      Nat.mul_le_mul_right _ (by omega)
+      Nat.mul_le_mul_right _ (by wr_omega)
     have hCb : Cs.length * (NB * pwBlk sI sQ) ≤
-        2 ^ S.toHGraph.lam A.toFinset * (NB * pwBlk sI sQ) := Nat.mul_le_mul_right _ (by omega)
+        2 ^ S.toHGraph.lam A.toFinset * (NB * pwBlk sI sQ) := Nat.mul_le_mul_right _ (by wr_omega)
     have hrk' : ∀ e ∈ S.toHGraph.edges, (S.toHGraph.inc e).card ≤ r := fun e he =>
       card_inc_le_of_rank hrk he
     have hent : (pwEnds A.length Cs ++ en.drop Cs.length).take Cs.length = pwEnds A.length Cs :=
       List.take_left' (by simp)
-    have hCe' : Cs.length ≤ (pwEnds A.length Cs ++ en.drop Cs.length).length := by omega
+    have hCe' : Cs.length ≤ (pwEnds A.length Cs ++ en.drop Cs.length).length := by wr_omega
     sep_step
-    have hvc : v - 2 = Cs.length := by omega
+    have hvc : v - 2 = Cs.length := by wr_omega
     sep_step
     sep_apply (show Assn.list aP ((A ++ Cs.flatten) ++ ar) =
         Assn.list aP (A ++ (Cs.flatten ++ ar)) by rw [List.append_assoc])
@@ -261,7 +274,7 @@ theorem kpLemma101_meets {w : ℕ} {pr : Program} {f loopP refP : ℕ}
         Assn.tank blkP (Cs.length * (NB * pwBlk sI sQ)) *
           Assn.tank (blkP + Cs.length * (NB * pwBlk sI sQ))
             ((2 ^ S.toHGraph.lam A.toFinset - Cs.length) * (NB * pwBlk sI sQ)) by
-      rw [← tank_add, ← Nat.add_mul, Nat.add_sub_cancel' (by omega)])
+      rw [← tank_add, ← Nat.add_mul, Nat.add_sub_cancel' (by wr_omega)])
     sep_step from (⟨L, S, kpR eh hn nd, s, k, p * s ^ r, A, Cs, ar,
       pwEnds A.length Cs ++ en.drop Cs.length, fo, F, Tw, stk, r, NB⟩ : KpRefIn)
     have hIE : KpInv S.toHGraph (kpR eh hn nd) s k (p * s ^ r) A Es := by assumption
@@ -277,17 +290,17 @@ theorem kpLemma101_meets {w : ℕ} {pr : Program} {f loopP refP : ℕ}
         kpRefineCost (2 ^ S.toHGraph.lam A.toFinset) (S.toHGraph.lam A.toFinset) r (p * s ^ r) := by
       unfold kpRefineCost
       have := Nat.mul_le_mul_right
-        (kpRefTurn (S.toHGraph.lam A.toFinset) r (p * s ^ r) + 10) (by omega : Cs.length ≤
+        (kpRefTurn (S.toHGraph.lam A.toFinset) r (p * s ^ r) + 10) (by wr_omega : Cs.length ≤
           2 ^ S.toHGraph.lam A.toFinset)
-      omega
+      wr_omega
     have hEl := hIE.length_add_one_le
-    have hb1 : NB ≤ NB * pwBlk sI sQ := Nat.le_mul_of_pos_right _ (by unfold pwBlk; omega)
+    have hb1 : NB ≤ NB * pwBlk sI sQ := Nat.le_mul_of_pos_right _ (by unfold pwBlk; wr_omega)
     have hb2 : NB * pwBlk sI sQ ≤ 2 ^ S.toHGraph.lam A.toFinset * (NB * pwBlk sI sQ) :=
       Nat.le_mul_of_pos_left _ (Nat.two_pow_pos _)
-    have hEw : Es.length + 2 < 2 ^ w := by omega
+    have hEw : Es.length + 2 < 2 ^ w := by wr_omega
     sep_step
     sep_run
     unfold kpLemma101Cost
-    omega
+    wr_omega
 
 end MinorDecomp

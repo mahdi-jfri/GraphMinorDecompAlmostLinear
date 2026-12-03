@@ -78,12 +78,12 @@ private lemma foldl_isNode_getD (M : NodeMap) (zs : List ℕ) (acc : List ℕ) {
             List.getD_eq_getElem _ _ (by simp; exact hv), List.getElem_set,
             List.getD_eq_getElem _ _ hv]
           by_cases heq : M.labN z - 1 = v
-          · have : M.labN z = v + 1 := by omega
+          · have : M.labN z = v + 1 := by wr_omega
             simp [this]
-          · have : M.labN z ≠ v + 1 := by omega
+          · have : M.labN z ≠ v + 1 := by wr_omega
             simp [heq, this]
         · rw [ite_eq_right hc0, ite_eq_right hlt]
-          have : M.labN z ≠ v + 1 := by omega
+          have : M.labN z ≠ v + 1 := by wr_omega
           simp [this]
     rw [hstep]
     constructor
@@ -246,7 +246,7 @@ lemma traceCycleDet_eq_fullTrace {S : Society} {R : Rendition} (T : TracedMap S 
       rw [Bool.eq_iff_iff, lcIsNodeFn_spec T.map S.graph.n hv_lt, decide_eq_true_eq,
         T.isNode_iff]
     rw [hps]
-    set ps := nodePositions R C
+    wr_set ps := nodePositions R C
     apply List.ext_getElem (by simp)
     intro j h1 h2
     have hj : j < ps.length := by simpa using h1
@@ -294,7 +294,7 @@ lemma idxOf_rotate_reverse_gt {L : List ℕ} (hnd : L.Nodup) {x0 a b : ℕ}
   let R := L.rotate (L.idxOf x0)
   have hR_len : R.length = L.length := List.length_rotate L _
   have hR_nd : R.Nodup := List.nodup_rotate.mpr hnd
-  have hx0_R : R[0]'(by omega) = x0 := by
+  have hx0_R : R[0]'(by wr_omega) = x0 := by
     simp only [R, List.getElem_rotate, Nat.zero_add,
       Nat.mod_eq_of_lt (List.idxOf_lt_length_iff.mpr hx0)]
     exact List.getElem_idxOf _
@@ -302,9 +302,9 @@ lemma idxOf_rotate_reverse_gt {L : List ℕ} (hnd : L.Nodup) {x0 a b : ℕ}
   have hib : R.idxOf b < L.length := h2
   have hia_pos : 0 < R.idxOf a := by
     by_contra h0
-    have heq0 : R.idxOf a = 0 := by omega
+    have heq0 : R.idxOf a = 0 := by wr_omega
     have hget : R[R.idxOf a]'(hR_len.symm ▸ hia) = a := List.getElem_idxOf (hR_len.symm ▸ hia)
-    have hget0 : R[0]'(by omega) = a := by simpa [heq0] using hget
+    have hget0 : R[0]'(by wr_omega) = a := by simpa [heq0] using hget
     rw [hx0_R] at hget0
     exact h0a hget0.symm
   -- `L.reverse.rotate (L.reverse.idxOf x0)` equals `(R.reverse).rotate (L.length - 1)`.
@@ -323,29 +323,29 @@ lemma idxOf_rotate_reverse_gt {L : List ℕ} (hnd : L.Nodup) {x0 a b : ℕ}
       have hix := List.idxOf_lt_length_iff.mpr hx0
       have h1' : (i + (L.length - L.idxOf x0) % L.length) % L.length =
           (i + L.length - L.idxOf x0) % L.length := by
-        rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; omega
+        rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]; congr 1; wr_omega
       rw [h1']
       have h2' : L.length - 1 - (i + L.length - L.idxOf x0) % L.length =
           (L.length - 1 - i + L.idxOf x0) % L.length := by
         by_cases hle : L.idxOf x0 ≤ i
         · have hmod1 : (i + L.length - L.idxOf x0) % L.length = i - L.idxOf x0 := by
-            have : i + L.length - L.idxOf x0 = (i - L.idxOf x0) + L.length := by omega
-            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+            have : i + L.length - L.idxOf x0 = (i - L.idxOf x0) + L.length := by wr_omega
+            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
           have hmod2 : (L.length - 1 - i + L.idxOf x0) % L.length = L.length - 1 - i + L.idxOf x0 :=
-            Nat.mod_eq_of_lt (by omega)
-          rw [hmod1, hmod2]; omega
+            Nat.mod_eq_of_lt (by wr_omega)
+          rw [hmod1, hmod2]; wr_omega
         · have hmod1 : (i + L.length - L.idxOf x0) % L.length = i + L.length - L.idxOf x0 :=
-            Nat.mod_eq_of_lt (by omega)
+            Nat.mod_eq_of_lt (by wr_omega)
           have hmod2 : (L.length - 1 - i + L.idxOf x0) % L.length = L.idxOf x0 - 1 - i := by
-            have : L.length - 1 - i + L.idxOf x0 = (L.idxOf x0 - 1 - i) + L.length := by omega
-            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
-          rw [hmod1, hmod2]; omega
+            have : L.length - 1 - i + L.idxOf x0 = (L.idxOf x0 - 1 - i) + L.length := by wr_omega
+            rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
+          rw [hmod1, hmod2]; wr_omega
       exact h2'
     obtain ⟨r, hr⟩ := hrot_rev
     have hr0 : (R.reverse.rotate (L.length - 1))[0]'(by simp [R, hLpos]) = x0 := by
       simp only [List.getElem_rotate, List.getElem_reverse, List.length_reverse, hR_len,
-        Nat.zero_add, Nat.mod_eq_of_lt (by omega : L.length - 1 < L.length),
-        show L.length - 1 - (L.length - 1) = 0 by omega, hx0_R]
+        Nat.zero_add, Nat.mod_eq_of_lt (by wr_omega : L.length - 1 < L.length),
+        show L.length - 1 - (L.length - 1) = 0 by wr_omega, hx0_R]
     have hrx0 : (L.reverse.rotate r)[0]'(by simp [hLpos]) = x0 := by
       rw [← hr0]; exact List.getElem_of_eq hr (by simp [hLpos])
     simp only [List.getElem_rotate, List.length_reverse, Nat.zero_add] at hrx0
@@ -360,14 +360,14 @@ lemma idxOf_rotate_reverse_gt {L : List ℕ} (hnd : L.Nodup) {x0 a b : ℕ}
     intro x hx hpos
     have hix : R.idxOf x < L.length := hR_len ▸ List.idxOf_lt_length_iff.mpr hx
     have hklt : L.length - R.idxOf x < (R.reverse.rotate (L.length - 1)).length := by
-      rw [List.length_rotate, List.length_reverse, hR_len]; omega
+      rw [List.length_rotate, List.length_reverse, hR_len]; wr_omega
     have hget : (R.reverse.rotate (L.length - 1))[L.length - R.idxOf x]'hklt = x := by
       simp only [List.getElem_rotate, List.getElem_reverse, List.length_reverse, hR_len]
       have hmod : (L.length - R.idxOf x + (L.length - 1)) % L.length = L.length - 1 - R.idxOf x := by
-        have : L.length - R.idxOf x + (L.length - 1) = (L.length - 1 - R.idxOf x) + L.length := by omega
-        rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by omega)]
+        have : L.length - R.idxOf x + (L.length - 1) = (L.length - 1 - R.idxOf x) + L.length := by wr_omega
+        rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt (by wr_omega)]
       have hidx_eq : L.length - 1 - (L.length - R.idxOf x + (L.length - 1)) % L.length = R.idxOf x := by
-        rw [hmod]; omega
+        rw [hmod]; wr_omega
       simpa only [hidx_eq] using List.getElem_idxOf (hR_len.symm ▸ hix)
     have hnd' : (R.reverse.rotate (L.length - 1)).Nodup :=
       List.nodup_rotate.mpr (List.nodup_reverse.mpr hR_nd)
@@ -377,7 +377,7 @@ lemma idxOf_rotate_reverse_gt {L : List ℕ} (hnd : L.Nodup) {x0 a b : ℕ}
   have h1' : R.idxOf a < R.idxOf b := h1
   rw [hpos_val a (List.mem_rotate.mpr ha) hia_pos,
     hpos_val b (List.mem_rotate.mpr hb) (lt_trans hia_pos h1')]
-  omega
+  wr_omega
 
 /-- Labels of `M.toMap.reverseCycle Γ` equal the labels of `Γ` rotated by 1 and reversed. -/
 lemma reverseCycle_labs {M : NodeMap} (hM : M.IsValid) {Γ : List (Fin M.F)}
@@ -390,10 +390,10 @@ lemma reverseCycle_labs {M : NodeMap} (hM : M.IsValid) {Γ : List (Fin M.F)}
   have hi : i < Γ.length := by simpa [Map.reverseCycle] using h1
   simp only [Map.reverseCycle, List.map_map, List.getElem_map, List.getElem_reverse,
     Function.comp_apply, List.getElem_rotate]
-  have hlab_t2 : M.lab (M.t2 (M.t0 (Γ[Γ.length - 1 - i]'(by omega)))) =
-      M.lab (M.t0 (Γ[Γ.length - 1 - i]'(by omega))) := (hM.2.1 _).2
+  have hlab_t2 : M.lab (M.t2 (M.t0 (Γ[Γ.length - 1 - i]'(by wr_omega)))) =
+      M.lab (M.t0 (Γ[Γ.length - 1 - i]'(by wr_omega))) := (hM.2.1 _).2
   rw [hlab_t2]
-  have hsv := hΓ.2.2.2 ⟨Γ.length - 1 - i, by omega⟩
+  have hsv := hΓ.2.2.2 ⟨Γ.length - 1 - i, by wr_omega⟩
   simp only [Fin.getElem_fin] at hsv
   rw [hM.lab_eq_of_sameVertex hsv]
   have hget : (Γ.map M.lab)[(Γ.length - 1 - i + 1) % Γ.length]'(by simp; exact Nat.mod_lt _ hpos) =

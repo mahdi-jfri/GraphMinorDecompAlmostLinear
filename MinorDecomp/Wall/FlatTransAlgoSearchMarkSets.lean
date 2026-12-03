@@ -83,7 +83,7 @@ theorem flatSearchMarks_source_target_disjoint {G : SimpleGraph ℕ}
   have hvA := (hterminal v hs.1).mp hs.2.1
   have hd1 := (hleaf v hvF).mpr hvA
   have hd2 := (hdegrees v ht.1).symm.trans ht.2.2
-  omega
+  wr_omega
 
 end
 

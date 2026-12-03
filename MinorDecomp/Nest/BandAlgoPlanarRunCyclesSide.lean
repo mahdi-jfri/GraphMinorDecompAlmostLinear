@@ -201,8 +201,8 @@ theorem P_lens (h : x.Ok) :
         (x.radY.subpath x.ay x.by_).edges.reverse := by
     simp [P, lcMidPath, Path.append, Path.reverse]
   constructor
-  · rw [hPE]; simp [Path.subpath, lmd]; omega
-  · rw [hPE, hPV]; simp [Path.subpath]; omega
+  · rw [hPE]; simp [Path.subpath, lmd]; wr_omega
+  · rw [hPE, hPV]; simp [Path.subpath]; wr_omega
 
 end LpRunCycSideIn
 
@@ -216,7 +216,7 @@ private theorem lpCsr_offs_set' (Ls : List (List ℕ)) (X : List ℕ) (nLev j v 
     (csrListOffs Ls ++ List.replicate (nLev - Ls.length) 0).set (j + 1) v =
       csrListOffs (Ls ++ [X]) ++ List.replicate (nLev - (Ls ++ [X]).length) 0 := by
   subst hj hv
-  rw [lpCsr_offs_set Ls X _ (by omega)]
+  rw [lpCsr_offs_set Ls X _ (by wr_omega)]
   simp [Nat.sub_sub]
 
 private theorem lp_gam_merge (Gs : List (List ℕ)) (gam : List ℕ) (d c : ℕ)
@@ -227,7 +227,7 @@ private theorem lp_gam_merge (Gs : List (List ℕ)) (gam : List ℕ) (d c : ℕ)
   simp only [List.flatten_append, List.flatten_cons, List.flatten_nil, List.append_nil,
     List.append_assoc, List.length_append, List.replicate_append_replicate]
   congr 3
-  omega
+  wr_omega
 
 private theorem lp_list_split3 (p : ℕ) (A X Z : List ℕ) :
     Assn.list p (A ++ X ++ Z) =
@@ -271,11 +271,11 @@ public theorem lpRunCyclesSide_meets {w : ℕ} {p : Program} {fn arcP midP splic
   have hPV' : (lcMidPath x.radX x.ax x.bx x.mid x.radY x.ay x.by_).edges.length + 1 =
       (lcMidPath x.radX x.ax x.bx x.mid x.radY x.ay x.by_).verts.length := hPV
   have hVOL : (csrListOffs x.Vs ++ List.replicate (x.nLev - x.Vs.length) 0).length =
-      x.nLev + 1 := by simp [lpCsr_offs_length]; omega
+      x.nLev + 1 := by simp [lpCsr_offs_length]; wr_omega
   have hEOL : (csrListOffs x.Es ++ List.replicate (x.nLev - x.Es.length) 0).length =
-      x.nLev + 1 := by simp [lpCsr_offs_length]; omega
+      x.nLev + 1 := by simp [lpCsr_offs_length]; wr_omega
   have hGOL : (csrListOffs x.Gs ++ List.replicate (x.nLev - x.Gs.length) 0).length =
-      x.nLev + 1 := by simp [lpCsr_offs_length]; omega
+      x.nLev + 1 := by simp [lpCsr_offs_length]; wr_omega
   sep_step
   rw [lpCsr_offs_getElem] at hoffV; subst hoffV
   sep_step
@@ -283,7 +283,7 @@ public theorem lpRunCyclesSide_meets {w : ℕ} {p : Program} {fn arcP midP splic
   sep_step
   rw [lpCsr_offs_getElem' x.Gs _ _ hGl.symm] at hoffG; subst hoffG
   sep_apply (lp_free_split (h := s0) (k := x.C.verts.length + 1) (n := x.cap) hc1)
-  sep_apply (lp_free_split (h := s1) (k := x.C.verts.length) (n := x.cap) (by omega))
+  sep_apply (lp_free_split (h := s1) (k := x.C.verts.length) (n := x.cap) (by wr_omega))
   sep_step from (⟨x.C, x.u, x.v, x.a0, x.a1⟩ : CycleArcInput)
   subst hla
   sep_step from (⟨x.radX, x.ax, x.bx, x.mid, x.radY, x.ay, x.by_, x.cap, x.cap⟩ :
@@ -306,8 +306,8 @@ public theorem lpRunCyclesSide_meets {w : ℕ} {p : Program} {fn arcP midP splic
   sep_apply (lp_list_split3 pDE x.Es.flatten x.D.edges
     (List.replicate (x.capE - x.Es.flatten.length - x.D.edges.length) 0))
   sep_apply (lp_list_free_split pG x.Gs.flatten (x.capG - x.Gs.flatten.length)
-    x.D.verts.length (by omega))
-  sep_apply (lp_free_split (h := s4) (k := x.D.verts.length) (n := x.cap) (by omega))
+    x.D.verts.length (by wr_omega))
+  sep_apply (lp_free_split (h := s4) (k := x.D.verts.length) (n := x.cap) (by wr_omega))
   sep_step from (⟨x.D, x.isNodeTab, x.edgeCellTab, x.chordTab⟩ : TraceCycleInput)
   subst hg
   have hgam : traceCycleDet x.D (fun v => decide (x.isNodeTab.getD v 0 ≠ 0))
@@ -317,9 +317,9 @@ public theorem lpRunCyclesSide_meets {w : ℕ} {p : Program} {fn arcP midP splic
       (traceCycleNodeIdxs x.D fun v => decide (x.isNodeTab.getD v 0 ≠ 0)).length := by
     simp [LpRunCycSideIn.gam, traceCycleDet]
   sep_step; sep_step; sep_step
-  rw [lpCsr_offs_set' x.Vs x.D.verts x.nLev _ _ rfl (by omega) hlt,
-    lpCsr_offs_set' x.Es x.D.edges x.nLev _ _ hEl.symm (by omega) (by omega),
-    lpCsr_offs_set' x.Gs x.gam x.nLev _ _ hGl.symm (by omega) (by omega)]
+  rw [lpCsr_offs_set' x.Vs x.D.verts x.nLev _ _ rfl (by wr_omega) hlt,
+    lpCsr_offs_set' x.Es x.D.edges x.nLev _ _ hEl.symm (by wr_omega) (by wr_omega),
+    lpCsr_offs_set' x.Gs x.gam x.nLev _ _ hGl.symm (by wr_omega) (by wr_omega)]
   sep_apply (lp_list_split3 pDV x.Vs.flatten x.D.verts
     (List.replicate (x.capV - x.Vs.flatten.length - x.D.verts.length) 0)).symm
   sep_apply (lp_list_split3 pDE x.Es.flatten x.D.edges
@@ -328,11 +328,11 @@ public theorem lpRunCyclesSide_meets {w : ℕ} {p : Program} {fn arcP midP splic
     (x.capG - x.Gs.flatten.length - x.D.verts.length))
   rw [show pG + x.Gs.flatten.length + x.D.verts.length =
     pG + x.Gs.flatten.length + (x.gam ++ List.replicate (x.D.verts.length - x.gam.length) 0).length
-    by simp; omega]
+    by simp; wr_omega]
   sep_apply (lp_list_split3 pG x.Gs.flatten
     (x.gam ++ List.replicate (x.D.verts.length - x.gam.length) 0)
     (List.replicate (x.capG - x.Gs.flatten.length - x.D.verts.length) 0)).symm
-  rw [lpCsr_flat_snoc, lpCsr_flat_snoc, lp_gam_merge x.Gs x.gam _ _ (by omega) (by omega)]
+  rw [lpCsr_flat_snoc, lpCsr_flat_snoc, lp_gam_merge x.Gs x.gam _ _ (by wr_omega) (by wr_omega)]
   sep_run
   simp only [lpCsrTab]
   sep_entail

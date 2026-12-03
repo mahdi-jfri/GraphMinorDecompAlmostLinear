@@ -208,8 +208,8 @@ private theorem pref_inj (q : String) : Function.Injective (q ++ ·) := by
 
 private theorem take_pref {q : String} (hq : q.toList.length = 2) (a : String) :
     (q ++ a).toList.take 2 = q.toList := by
-  rw [String.toList_append, List.take_append_of_le_length (by omega),
-    List.take_of_length_le (by omega)]
+  rw [String.toList_append, List.take_append_of_le_length (by wr_omega),
+    List.take_of_length_le (by wr_omega)]
 
 private theorem take_map_pref {q r : String} (hr : r.toList.length = 2)
     (h : r.toList ≠ q.toList) (A : List String) :

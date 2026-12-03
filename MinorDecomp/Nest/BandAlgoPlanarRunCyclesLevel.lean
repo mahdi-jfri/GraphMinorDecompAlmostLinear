@@ -104,7 +104,7 @@ public theorem lpRunCyclesLevel_meets {w : ℕ} {p : Program} {fn gatherP pairP 
   obtain ⟨⟨hpC, hpS, hpB, hpX, hpY, hpT, hpO, hn⟩, hpf⟩ := hfit
   have hrrR := hgo.hrrR
   have hrrL := hgo.hrrL
-  have hb17 : b + 17 * y.cap < 2 ^ w := by have := hpf.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1; omega
+  have hb17 : b + 17 * y.cap < 2 ^ w := by have := hpf.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
   dsimp only [lpRunCyclesLevelCost, lpRunCyclesGatherCost, lpRunCyclesPairCost] at *
   sep_apply (show Assn.free b (27 * y.cap) =
       Assn.free b (17 * y.cap) * Assn.free (b + 17 * y.cap) (10 * y.cap) by

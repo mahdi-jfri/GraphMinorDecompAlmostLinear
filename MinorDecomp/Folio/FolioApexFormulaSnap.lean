@@ -126,7 +126,7 @@ private lemma sat_wrapEx {numColors : ℕ} {C : ColoredGraph numColors} :
     constructor
     · rintro ⟨S, hS, f, hf, hsat⟩
       let g : Fin (tl.length + 1) → Finset ℕ := fun i =>
-        if h : i.1 = 0 then S else f ⟨i.1 - 1, by omega⟩
+        if h : i.1 = 0 then S else f ⟨i.1 - 1, by wr_omega⟩
       refine ⟨g, fun i => by dsimp only [g]; split_ifs; exact hS; exact hf _, ?_⟩
       convert hsat using 2
       funext v
@@ -141,7 +141,7 @@ private lemma sat_wrapEx {numColors : ℕ} {C : ColoredGraph numColors} :
           have h1 := hex.choose_spec
           have hj_lt : j < tl.length := by have := hex.choose.2; simp [hj] at this; exact this
           have hmem : tl[j]'hj_lt = v := by
-            have hget : (v :: tl)[j + 1]'(by simp; omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
+            have hget : (v :: tl)[j + 1]'(by simp; wr_omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
             rw [← hget]; simpa [hj] using h1
           exact hnd.1 (hmem ▸ List.getElem_mem hj_lt)
         dsimp only [g]
@@ -156,12 +156,12 @@ private lemma sat_wrapEx {numColors : ℕ} {C : ColoredGraph numColors} :
           obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hne0
           have hj_lt : j < tl.length := by have := hex.choose.2; simp [hj] at this; exact this
           have h1' : tl[j]'hj_lt = v := by
-            have hget : (k :: tl)[j + 1]'(by simp; omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
+            have hget : (k :: tl)[j + 1]'(by simp; wr_omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
             rw [← hget]; simpa [hj] using hex.choose_spec
-          have hidx : (⟨hex.choose.1 - 1, by have := hex.choose.2; simp at this; omega⟩ : Fin tl.length) = htl.choose := by
+          have hidx : (⟨hex.choose.1 - 1, by have := hex.choose.2; simp at this; wr_omega⟩ : Fin tl.length) = htl.choose := by
             apply Fin.ext
             have := (List.Nodup.getElem_inj_iff hnd.2).mp (h1'.trans htl.choose_spec.symm)
-            dsimp; omega
+            dsimp; wr_omega
           rw [hidx]
         · have hno : ¬ ∃ i : Fin (k :: tl).length, (k :: tl)[i.1]'i.2 = v := by
             rintro ⟨⟨i, hi⟩, hEq⟩
@@ -184,7 +184,7 @@ private lemma sat_wrapEx {numColors : ℕ} {C : ColoredGraph numColors} :
           obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hne
           have hj_lt : j < tl.length := by have := hex.choose.2; simp [hj] at this; exact this
           have hmem : tl[j]'hj_lt = v := by
-            have hget : (v :: tl)[j + 1]'(by simp; omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
+            have hget : (v :: tl)[j + 1]'(by simp; wr_omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
             rw [← hget]; simpa [hj] using hex.choose_spec
           exact hnd.1 (hmem ▸ List.getElem_mem hj_lt)
         rw [hch0]
@@ -196,12 +196,12 @@ private lemma sat_wrapEx {numColors : ℕ} {C : ColoredGraph numColors} :
           obtain ⟨j, hj⟩ := Nat.exists_eq_succ_of_ne_zero hne0
           have hj_lt : j < tl.length := by have := hex.choose.2; simp [hj] at this; exact this
           have h1' : tl[j]'hj_lt = v := by
-            have hget : (k :: tl)[j + 1]'(by simp; omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
+            have hget : (k :: tl)[j + 1]'(by simp; wr_omega) = tl[j]'hj_lt := List.getElem_cons_succ _ _ _ _
             rw [← hget]; simpa [hj] using hex.choose_spec
           have hidx : (⟨htl.choose.1 + 1, Nat.add_lt_add_right htl.choose.2 1⟩ : Fin (k :: tl).length) = hex.choose := by
             apply Fin.ext
             have := (List.Nodup.getElem_inj_iff hnd.2).mp (htl.choose_spec.trans h1'.symm)
-            dsimp; omega
+            dsimp; wr_omega
           change g ⟨htl.choose.1 + 1, _⟩ = g hex.choose
           rw [hidx]
         · have hno : ¬ ∃ i : Fin (k :: tl).length, (k :: tl)[i.1]'i.2 = v := by
@@ -280,7 +280,7 @@ private lemma sat_linkKToCorners {numColors : ℕ} {C : ColoredGraph numColors} 
   have hperm_iff : ∀ cs : List ℕ, cs ∈ permDisj ↔ cs.length = zs.length ∧ cs.Nodup ∧ ∀ c ∈ cs, c ∈ corners := by
     intro cs
     match hlen : zs.length with
-    | 0 => omega
+    | 0 => wr_omega
     | 1 =>
       simp only [permDisj, hlen, List.mem_map]
       constructor
@@ -323,7 +323,7 @@ private lemma sat_linkKToCorners {numColors : ℕ} {C : ColoredGraph numColors} 
           exact ⟨a, hsub a (by simp), b, ⟨hsub b (by simp), Ne.symm hnd.1.1⟩,
             c, ⟨hsub c (by simp), Ne.symm hnd.1.2.1, Ne.symm hnd.2.1.1⟩,
             d, ⟨hsub d (by simp), ⟨Ne.symm hnd.1.2.2, Ne.symm hnd.2.1.2⟩, Ne.symm hnd.2.2⟩, rfl⟩
-    | n + 5 => omega
+    | n + 5 => wr_omega
   unfold linkKToCorners
   dsimp only
   change (linkKToCorners.wrapEx ks _).Sat C env ↔ _
@@ -368,7 +368,7 @@ private lemma sat_linkKToCorners {numColors : ℕ} {C : ColoredGraph numColors} 
         · exact (this j i hgt).symm
       intro a b hab
       have hd := h2 (vDisjointAt vt₁ (ks.getD a.1 0) (ks.getD b.1 0))
-        ⟨a.1, a.2, b.1 - a.1 - 1, by omega, by simp [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by omega]⟩
+        ⟨a.1, a.2, b.1 - a.1 - 1, by wr_omega, by simp [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by wr_omega]⟩
       rw [List.getD_eq_getElem _ _ a.2, List.getD_eq_getElem _ _ b.2] at hd
       rw [sat_vDisjointAt (by dsimp only; rw [henv_get f a]; exact hf_sub a)] at hd
       dsimp only at hd
@@ -472,13 +472,13 @@ private lemma sat_linkKToCorners {numColors : ℕ} {C : ColoredGraph numColors} 
       change i < ks.length at hi
       change d < ks.length - (i + 1) at hd
       let ia : Fin ks.length := ⟨i, hi⟩
-      let ib : Fin ks.length := ⟨i + 1 + d, by omega⟩
+      let ib : Fin ks.length := ⟨i + 1 + d, by wr_omega⟩
       rw [List.getD_eq_getElem _ _ ia.2, List.getD_eq_getElem _ _ ib.2]
       rw [sat_vDisjointAt (by dsimp only; rw [henv_get f ia]; exact hf_sub ia)]
       dsimp only; rw [henv_get f ia, henv_get f ib, Finset.disjoint_left]
       intro v hv1 hv2
       exact hPdisj (perm ⟨ia.1, hks_len ▸ ia.2⟩) (perm ⟨ib.1, hks_len ▸ ib.2⟩)
-        (fun h => by have := congrArg Fin.val (hperm_inj h); dsimp [ia, ib] at this; omega)
+        (fun h => by have := congrArg Fin.val (hperm_inj h); dsimp [ia, ib] at this; wr_omega)
         v (List.mem_toFinset.mp hv1) (List.mem_toFinset.mp hv2)
     · rw [sat_conj']; intro φ hφ
       obtain ⟨i, hi, rfl⟩ := List.mem_map.mp hφ
@@ -570,7 +570,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
     constructor
     · intro hno w hwlt hwnZ
       by_contra hge
-      have h4le : 4 ≤ (omittedCompNbrs W.compassGraph (env.vsEnv vsZ) w).card := by omega
+      have h4le : 4 ≤ (omittedCompNbrs W.compassGraph (env.vsEnv vsZ) w).card := by wr_omega
       obtain ⟨T4, hT4sub, hT4card⟩ := Finset.exists_subset_card_eq h4le
       have hL : T4.toList.length = 4 := by rw [Finset.length_toList, hT4card]
       have hLnd : T4.toList.Nodup := Finset.nodup_toList T4
@@ -712,7 +712,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
             Finset.card_insert_of_notMem (by simp [h23]), Finset.card_singleton]
       have hle4 : 4 ≤ (omittedCompNbrs W.compassGraph (env.vsEnv vsZ) w₀).card :=
         hcard4 ▸ Finset.card_le_card hsub4
-      exact absurd (hlt4 w₀ (hK_off w₀ hw₀K).1 (hK_off w₀ hw₀K).2) (by omega)
+      exact absurd (hlt4 w₀ (hK_off w₀ hw₀K).1 (hK_off w₀ hw₀K).2) (by wr_omega)
   -- Now prove the main equivalence!
   have hΩ_eq : W.compassSociety.sites.toFinset = {W.corner 0, W.corner 1, W.corner 2, W.corner 3} := by
     ext x; simp [Wall.compassSociety, Wall.cornerList]
@@ -730,7 +730,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
   have hvt_ne_c : ∀ {i : Fin 4} {j : Fin 4},
       ([vt₀, vt₁, vt₂, vt₃] : List ℕ)[i.1]'(by simp [i.2]) ≠
       ([c0, c1, c2, c3] : List ℕ)[j.1]'(by simp [j.2]) := fun {i j} => by
-    have := hne (i := ⟨i.1, by omega⟩) (j := ⟨6 + j.1, by omega⟩) (by intro h; have := congrArg Fin.val h; dsimp at this; omega)
+    have := hne (i := ⟨i.1, by wr_omega⟩) (j := ⟨6 + j.1, by wr_omega⟩) (by intro h; have := congrArg Fin.val h; dsimp at this; wr_omega)
     fin_cases i <;> fin_cases j <;> simpa using this
   have h0c0 : c0 ≠ vt₀ := (hvt_ne_c (i := 0) (j := 0)).symm
   have h0c1 : c1 ≠ vt₀ := (hvt_ne_c (i := 0) (j := 1)).symm
@@ -857,7 +857,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
         (by simp [Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu03, Function.update_of_ne hu12, Function.update_of_ne hu13, Function.update_of_ne hu23, hnd.1.1, hnd.1.2.1, hnd.1.2.2, hnd.2.1.1, hnd.2.1.2, hnd.2.2])] at h2
       rw [hc4', hSeq]; simpa [Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu03,
         Function.update_of_ne hu12, Function.update_of_ne hu13, Function.update_of_ne hu23, Wall.compassSociety] using h2
-    | _ :: _ :: _ :: _ :: _ :: _ => rw [hS] at hL; simp at hL; omega
+    | _ :: _ :: _ :: _ :: _ :: _ => rw [hS] at hL; simp at hL; wr_omega
   · rintro ⟨hΩZ, _, h3nbr, hlink⟩
     obtain ⟨h0Z, h1Z, h2Z, h3Z⟩ := hΩ_iff.mpr hΩZ
     refine ⟨h0Z, h1Z, h2Z, h3Z, h3nbr, ?_, ?_, ?_, ?_⟩
@@ -881,7 +881,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
         (by simp [Function.update_of_ne hu01, h01])]
       have hc : ({a0, a1} : Finset ℕ).card = 2 := by rw [Finset.card_insert_of_notMem (by simp [h01]), Finset.card_singleton]
       simpa [Function.update_of_ne hu01, hc, Wall.compassSociety] using
-        hlink {a0, a1} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z]) (by omega)
+        hlink {a0, a1} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z]) (by wr_omega)
     · simp only [sat_allV, sat_impForm, MSO2Formula.Sat, Function.update_self,
         Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu12]
       rintro a0 _ a1 _ a2 _ ⟨ha0Z, ha1Z, ha2Z, h01, h02, h12⟩
@@ -896,7 +896,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
       have hc : ({a0, a1, a2} : Finset ℕ).card = 3 := by
         rw [Finset.card_insert_of_notMem (by simp [h01, h02]), Finset.card_insert_of_notMem (by simp [h12]), Finset.card_singleton]
       simpa [Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu12, hc, Wall.compassSociety] using
-        hlink {a0, a1, a2} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z, ha2Z]) (by omega)
+        hlink {a0, a1, a2} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z, ha2Z]) (by wr_omega)
     · simp only [sat_allV, sat_impForm, MSO2Formula.Sat, Function.update_self,
         Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu03,
         Function.update_of_ne hu12, Function.update_of_ne hu13, Function.update_of_ne hu23]
@@ -915,7 +915,7 @@ public theorem sat_linkedBag4Form {numColors : ℕ} {C : ColoredGraph numColors}
             Finset.card_insert_of_notMem (by simp [h23]), Finset.card_singleton]
       simpa [Function.update_of_ne hu01, Function.update_of_ne hu02, Function.update_of_ne hu03,
         Function.update_of_ne hu12, Function.update_of_ne hu13, Function.update_of_ne hu23, hc, Wall.compassSociety] using
-        hlink {a0, a1, a2, a3} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z, ha2Z, ha3Z]) (by omega)
+        hlink {a0, a1, a2, a3} (by simp [Finset.insert_subset_iff, ha0Z, ha1Z, ha2Z, ha3Z]) (by wr_omega)
 
 /-! ## Section 2: Workspace left/right frame cells (`wsFrameLRCells_spec`) -/
 
@@ -923,18 +923,18 @@ public lemma wsFrameLRCells_bounds {vsPartBase q ℓ : ℕ} (bi bj : Fin 3) (h�
     {k : ℕ} (hk : k < (wsFrameLRCells vsPartBase q bi bj ℓ).length) :
     ((wsFrameLRCells vsPartBase q bi bj ℓ)[k]'hk).1 < 2 * q ∧
     ((wsFrameLRCells vsPartBase q bi bj ℓ)[k]'hk).2.1 < 2 * q := by
-  set lo := q - 1 - ℓ
-  set hi := q + ℓ
-  set ic := hi - lo - 1
+  wr_set lo := q - 1 - ℓ
+  wr_set hi := q + ℓ
+  wr_set ic := hi - lo - 1
   have hLlen : (wsFrameLRCells vsPartBase q bi bj ℓ).length = ic + ic := by
     simp [wsFrameLRCells, hℓ, lo, hi, ic]
   by_cases hlt : k < ic
   · simp only [wsFrameLRCells, hℓ, ↓reduceIte]
-    rw [List.getElem_append_left (by simp; omega)]
-    simp only [List.getElem_map, List.getElem_range]; omega
+    rw [List.getElem_append_left (by simp; wr_omega)]
+    simp only [List.getElem_map, List.getElem_range]; wr_omega
   · simp only [wsFrameLRCells, hℓ, ↓reduceIte]
-    rw [List.getElem_append_right (by simp; omega)]
-    simp only [List.getElem_map, List.getElem_range]; omega
+    rw [List.getElem_append_right (by simp; wr_omega)]
+    simp only [List.getElem_map, List.getElem_range]; wr_omega
 
 /-- Exact specification of `wsFrameLRCells vsPartBase q bi bj ℓ` (`ℓ < q`):
 every entry `(i, j, vsIdx)` is a left/right cell of `Frame[ℓ]` with `vsIdx = wsCellVs ... i j`,
@@ -959,36 +959,36 @@ public theorem wsFrameLRCells_spec {vsPartBase q ℓ : ℕ} (bi bj : Fin 3) (h�
       (Workspace.frameSide q ℓ i j = .left ∨ Workspace.frameSide q ℓ i j = .right) →
       ∃ k, ∃ hk : k < L.length, (L[k]'hk).1 = i.1 ∧ (L[k]'hk).2.1 = j.1) := by
   dsimp only
-  set lo := q - 1 - ℓ
-  set hi := q + ℓ
-  set ic := hi - lo - 1
-  have hic : ic = 2 * ℓ := by omega
+  wr_set lo := q - 1 - ℓ
+  wr_set hi := q + ℓ
+  wr_set ic := hi - lo - 1
+  have hic : ic = 2 * ℓ := by wr_omega
   have hLlen : (wsFrameLRCells vsPartBase q bi bj ℓ).length = ic + ic := by
     simp [wsFrameLRCells, hℓ, lo, hi, ic]
   have hget_R : ∀ k (hk : k < ic),
-      (wsFrameLRCells vsPartBase q bi bj ℓ)[k]'(by omega) =
+      (wsFrameLRCells vsPartBase q bi bj ℓ)[k]'(by wr_omega) =
         (lo + 1 + k, hi, wsCellVs vsPartBase q bi bj (lo + 1 + k) hi) := fun k hk => by
     simp only [wsFrameLRCells, hℓ, ↓reduceIte]
-    rw [List.getElem_append_left (by simp; omega)]
+    rw [List.getElem_append_left (by simp; wr_omega)]
     simp [lo, hi]
   have hget_L : ∀ k (hk1 : ic ≤ k) (hk2 : k < ic + ic),
-      (wsFrameLRCells vsPartBase q bi bj ℓ)[k]'(by omega) =
+      (wsFrameLRCells vsPartBase q bi bj ℓ)[k]'(by wr_omega) =
         (hi - 1 - (k - ic), lo, wsCellVs vsPartBase q bi bj (hi - 1 - (k - ic)) lo) := fun k hk1 hk2 => by
     simp only [wsFrameLRCells, hℓ, ↓reduceIte]
-    rw [List.getElem_append_right (by simp; omega)]
+    rw [List.getElem_append_right (by simp; wr_omega)]
     simp [lo, hi, ic]
   refine ⟨?_, ?_, ?_⟩
   · intro k hk
     rw [hLlen] at hk
     by_cases hlt : k < ic
     · simp only [hget_R k hlt]
-      refine ⟨by omega, by omega, trivial, ⟨hℓ, Or.inr (Or.inr (Or.inr ⟨rfl, by dsimp; omega, by dsimp; omega⟩))⟩, Or.inr ?_⟩
-      unfold Workspace.frameSide; simp only [show lo + 1 + k ≠ q - 1 - ℓ by omega,
-        show lo + 1 + k ≠ q + ℓ by omega, show hi = q + ℓ by rfl, ↓reduceIte]
-    · simp only [hget_L k (by omega) hk]
-      refine ⟨by omega, by omega, trivial, ⟨hℓ, Or.inr (Or.inr (Or.inl ⟨rfl, by dsimp; omega, by dsimp; omega⟩))⟩, Or.inl ?_⟩
-      unfold Workspace.frameSide; simp only [show hi - 1 - (k - ic) ≠ q - 1 - ℓ by omega,
-        show hi - 1 - (k - ic) ≠ q + ℓ by omega, show lo ≠ q + ℓ by omega, ↓reduceIte]
+      refine ⟨by wr_omega, by wr_omega, trivial, ⟨hℓ, Or.inr (Or.inr (Or.inr ⟨rfl, by dsimp; wr_omega, by dsimp; wr_omega⟩))⟩, Or.inr ?_⟩
+      unfold Workspace.frameSide; simp only [show lo + 1 + k ≠ q - 1 - ℓ by wr_omega,
+        show lo + 1 + k ≠ q + ℓ by wr_omega, show hi = q + ℓ by rfl, ↓reduceIte]
+    · simp only [hget_L k (by wr_omega) hk]
+      refine ⟨by wr_omega, by wr_omega, trivial, ⟨hℓ, Or.inr (Or.inr (Or.inl ⟨rfl, by dsimp; wr_omega, by dsimp; wr_omega⟩))⟩, Or.inl ?_⟩
+      unfold Workspace.frameSide; simp only [show hi - 1 - (k - ic) ≠ q - 1 - ℓ by wr_omega,
+        show hi - 1 - (k - ic) ≠ q + ℓ by wr_omega, show lo ≠ q + ℓ by wr_omega, ↓reduceIte]
   · intro k₁ k₂ hk₁ hk₂
     have hk₁' : k₁ < ic + ic := hLlen ▸ hk₁
     have hk₂' : k₂ < ic + ic := hLlen ▸ hk₂
@@ -997,63 +997,63 @@ public theorem wsFrameLRCells_spec {vsPartBase q ℓ : ℕ} (bi bj : Fin 3) (h�
     · have hs1 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).1, (wsFrameLRCells_bounds bi bj hℓ hk₁).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₁).2⟩ = .right := by
         simp only [hget_R k₁ h1]; unfold Workspace.frameSide
-        simp [show lo + 1 + k₁ ≠ q - 1 - ℓ by omega, show lo + 1 + k₁ ≠ q + ℓ by omega, hi]
+        simp [show lo + 1 + k₁ ≠ q - 1 - ℓ by wr_omega, show lo + 1 + k₁ ≠ q + ℓ by wr_omega, hi]
       have hs2 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).1, (wsFrameLRCells_bounds bi bj hℓ hk₂).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₂).2⟩ = .right := by
         simp only [hget_R k₂ h2]; unfold Workspace.frameSide
-        simp [show lo + 1 + k₂ ≠ q - 1 - ℓ by omega, show lo + 1 + k₂ ≠ q + ℓ by omega, hi]
+        simp [show lo + 1 + k₂ ≠ q - 1 - ℓ by wr_omega, show lo + 1 + k₂ ≠ q + ℓ by wr_omega, hi]
       rw [hs1, hs2]; simp [Workspace.FrameSide.rank, hget_R k₁ h1, hget_R k₂ h2]
     · have hs1 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).1, (wsFrameLRCells_bounds bi bj hℓ hk₁).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₁).2⟩ = .right := by
         simp only [hget_R k₁ h1]; unfold Workspace.frameSide
-        simp [show lo + 1 + k₁ ≠ q - 1 - ℓ by omega, show lo + 1 + k₁ ≠ q + ℓ by omega, hi]
+        simp [show lo + 1 + k₁ ≠ q - 1 - ℓ by wr_omega, show lo + 1 + k₁ ≠ q + ℓ by wr_omega, hi]
       have hs2 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).1, (wsFrameLRCells_bounds bi bj hℓ hk₂).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₂).2⟩ = .left := by
-        simp only [hget_L k₂ (by omega) hk₂']; unfold Workspace.frameSide
-        simp [show hi - 1 - (k₂ - ic) ≠ q - 1 - ℓ by omega, show hi - 1 - (k₂ - ic) ≠ q + ℓ by omega, show lo ≠ q + ℓ by omega]
-      rw [hs1, hs2]; simp [Workspace.FrameSide.rank]; omega
+        simp only [hget_L k₂ (by wr_omega) hk₂']; unfold Workspace.frameSide
+        simp [show hi - 1 - (k₂ - ic) ≠ q - 1 - ℓ by wr_omega, show hi - 1 - (k₂ - ic) ≠ q + ℓ by wr_omega, show lo ≠ q + ℓ by wr_omega]
+      rw [hs1, hs2]; simp [Workspace.FrameSide.rank]; wr_omega
     · have hs1 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).1, (wsFrameLRCells_bounds bi bj hℓ hk₁).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₁).2⟩ = .left := by
-        simp only [hget_L k₁ (by omega) hk₁']; unfold Workspace.frameSide
-        simp [show hi - 1 - (k₁ - ic) ≠ q - 1 - ℓ by omega, show hi - 1 - (k₁ - ic) ≠ q + ℓ by omega, show lo ≠ q + ℓ by omega]
+        simp only [hget_L k₁ (by wr_omega) hk₁']; unfold Workspace.frameSide
+        simp [show hi - 1 - (k₁ - ic) ≠ q - 1 - ℓ by wr_omega, show hi - 1 - (k₁ - ic) ≠ q + ℓ by wr_omega, show lo ≠ q + ℓ by wr_omega]
       have hs2 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).1, (wsFrameLRCells_bounds bi bj hℓ hk₂).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₂).2⟩ = .right := by
         simp only [hget_R k₂ h2]; unfold Workspace.frameSide
-        simp [show lo + 1 + k₂ ≠ q - 1 - ℓ by omega, show lo + 1 + k₂ ≠ q + ℓ by omega, hi]
-      rw [hs1, hs2]; simp [Workspace.FrameSide.rank]; omega
+        simp [show lo + 1 + k₂ ≠ q - 1 - ℓ by wr_omega, show lo + 1 + k₂ ≠ q + ℓ by wr_omega, hi]
+      rw [hs1, hs2]; simp [Workspace.FrameSide.rank]; wr_omega
     · have hs1 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).1, (wsFrameLRCells_bounds bi bj hℓ hk₁).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₁]'hk₁).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₁).2⟩ = .left := by
-        simp only [hget_L k₁ (by omega) hk₁']; unfold Workspace.frameSide
-        simp [show hi - 1 - (k₁ - ic) ≠ q - 1 - ℓ by omega, show hi - 1 - (k₁ - ic) ≠ q + ℓ by omega, show lo ≠ q + ℓ by omega]
+        simp only [hget_L k₁ (by wr_omega) hk₁']; unfold Workspace.frameSide
+        simp [show hi - 1 - (k₁ - ic) ≠ q - 1 - ℓ by wr_omega, show hi - 1 - (k₁ - ic) ≠ q + ℓ by wr_omega, show lo ≠ q + ℓ by wr_omega]
       have hs2 : Workspace.frameSide q ℓ ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).1, (wsFrameLRCells_bounds bi bj hℓ hk₂).1⟩
           ⟨((wsFrameLRCells vsPartBase q bi bj ℓ)[k₂]'hk₂).2.1, (wsFrameLRCells_bounds bi bj hℓ hk₂).2⟩ = .left := by
-        simp only [hget_L k₂ (by omega) hk₂']; unfold Workspace.frameSide
-        simp [show hi - 1 - (k₂ - ic) ≠ q - 1 - ℓ by omega, show hi - 1 - (k₂ - ic) ≠ q + ℓ by omega, show lo ≠ q + ℓ by omega]
-      rw [hs1, hs2]; simp [Workspace.FrameSide.rank, hget_L k₁ (by omega) hk₁', hget_L k₂ (by omega) hk₂']; omega
+        simp only [hget_L k₂ (by wr_omega) hk₂']; unfold Workspace.frameSide
+        simp [show hi - 1 - (k₂ - ic) ≠ q - 1 - ℓ by wr_omega, show hi - 1 - (k₂ - ic) ≠ q + ℓ by wr_omega, show lo ≠ q + ℓ by wr_omega]
+      rw [hs1, hs2]; simp [Workspace.FrameSide.rank, hget_L k₁ (by wr_omega) hk₁', hget_L k₂ (by wr_omega) hk₂']; wr_omega
   · intro i j hfr hlr
     have hi_ne_lo : i.1 ≠ lo := fun h => by unfold Workspace.frameSide at hlr; simp [h, lo] at hlr
     have hi_ne_hi : i.1 ≠ hi := fun h => by
       unfold Workspace.frameSide at hlr
-      simp [h, show hi ≠ q - 1 - ℓ by omega, hi] at hlr
+      simp [h, show hi ≠ q - 1 - ℓ by wr_omega, hi] at hlr
     have hi_bounds : lo < i.1 ∧ i.1 < hi := by
-      rcases hfr.2 with ⟨a, _, _⟩ | ⟨a, _, _⟩ | ⟨_, b, c⟩ | ⟨_, b, c⟩ <;> omega
+      rcases hfr.2 with ⟨a, _, _⟩ | ⟨a, _, _⟩ | ⟨_, b, c⟩ | ⟨_, b, c⟩ <;> wr_omega
     rcases hlr with hL | hR
     · have hj : j.1 = lo := by
         unfold Workspace.frameSide at hL
-        simp only [show i.1 ≠ q - 1 - ℓ by omega, show i.1 ≠ q + ℓ by omega, ↓reduceIte] at hL
+        simp only [show i.1 ≠ q - 1 - ℓ by wr_omega, show i.1 ≠ q + ℓ by wr_omega, ↓reduceIte] at hL
         have hj_ne_hi : j.1 ≠ hi := fun h => by simp [h, hi] at hL
-        rcases hfr.2 with ⟨a, _, _⟩ | ⟨a, _, _⟩ | ⟨hjl, _, _⟩ | ⟨hjr, _, _⟩ <;> omega
-      refine ⟨ic + (hi - 1 - i.1), by rw [hLlen]; omega, ?_⟩
-      simp only [hget_L (ic + (hi - 1 - i.1)) (by omega) (by omega)]
-      exact ⟨by omega, hj.symm⟩
+        rcases hfr.2 with ⟨a, _, _⟩ | ⟨a, _, _⟩ | ⟨hjl, _, _⟩ | ⟨hjr, _, _⟩ <;> wr_omega
+      refine ⟨ic + (hi - 1 - i.1), by rw [hLlen]; wr_omega, ?_⟩
+      simp only [hget_L (ic + (hi - 1 - i.1)) (by wr_omega) (by wr_omega)]
+      exact ⟨by wr_omega, hj.symm⟩
     · have hj : j.1 = hi := by
         unfold Workspace.frameSide at hR
-        simp only [show i.1 ≠ q - 1 - ℓ by omega, show i.1 ≠ q + ℓ by omega, ↓reduceIte] at hR
+        simp only [show i.1 ≠ q - 1 - ℓ by wr_omega, show i.1 ≠ q + ℓ by wr_omega, ↓reduceIte] at hR
         by_contra hj_ne_hi
-        simp [show j.1 ≠ q + ℓ by omega] at hR
-      refine ⟨i.1 - (lo + 1), by rw [hLlen]; omega, ?_⟩
-      simp only [hget_R (i.1 - (lo + 1)) (by omega)]
-      exact ⟨by omega, hj.symm⟩
+        simp [show j.1 ≠ q + ℓ by wr_omega] at hR
+      refine ⟨i.1 - (lo + 1), by rw [hLlen]; wr_omega, ?_⟩
+      simp only [hget_R (i.1 - (lo + 1)) (by wr_omega)]
+      exact ⟨by wr_omega, hj.symm⟩
 
 /-! ## Section 3: `FolioApexSnapPattern` ambient-graph & `allValidSnapPatterns` equivalence -/
 
@@ -1086,11 +1086,11 @@ private lemma mem_subsetsAtMost_iff {α : Type} :
     constructor
     · rintro (⟨h1, h2⟩ | ⟨t, ⟨h1, h2⟩, rfl⟩)
       · exact ⟨h1.cons a, h2⟩
-      · exact ⟨h1.cons_cons a, by simp; omega⟩
+      · exact ⟨h1.cons_cons a, by simp; wr_omega⟩
     · rintro ⟨hsub, hlen⟩
       cases hsub with
       | cons _ h' => exact Or.inl ⟨h', hlen⟩
-      | cons_cons _ h' => exact Or.inr ⟨_, ⟨h', by simp at hlen; omega⟩, rfl⟩
+      | cons_cons _ h' => exact Or.inr ⟨_, ⟨h', by simp at hlen; wr_omega⟩, rfl⟩
 
 private lemma mem_subsetsAtMost_hasAmb_iff {α : Type} :
     ∀ (k : ℕ) (l s : List α), s ∈ FolioApexSnapPattern.hasAmbientBool.subsetsAtMost k l ↔ s.Sublist l ∧ s.length ≤ k
@@ -1106,11 +1106,11 @@ private lemma mem_subsetsAtMost_hasAmb_iff {α : Type} :
     constructor
     · rintro (⟨h1, h2⟩ | ⟨t, ⟨h1, h2⟩, rfl⟩)
       · exact ⟨h1.cons a, h2⟩
-      · exact ⟨h1.cons_cons a, by simp; omega⟩
+      · exact ⟨h1.cons_cons a, by simp; wr_omega⟩
     · rintro ⟨hsub, hlen⟩
       cases hsub with
       | cons _ h' => exact Or.inl ⟨h', hlen⟩
-      | cons_cons _ h' => exact Or.inr ⟨_, ⟨h', by simp at hlen; omega⟩, rfl⟩
+      | cons_cons _ h' => exact Or.inr ⟨_, ⟨h', by simp at hlen; wr_omega⟩, rfl⟩
 
 private lemma mem_listsOfLen_iff {α : Type} (pool : List α) :
     ∀ (k : ℕ) (xs : List α), xs ∈ allValidSnapPatterns.listsOfLen pool k ↔
@@ -1128,7 +1128,7 @@ private lemma mem_listsOfLen_iff {α : Type} (pool : List α) :
       cases xs with
       | nil => simp at hlen
       | cons a tl =>
-        exact ⟨tl, ⟨by simp at hlen; omega, fun x hx => hmem x (List.mem_cons_of_mem _ hx)⟩,
+        exact ⟨tl, ⟨by simp at hlen; wr_omega, fun x hx => hmem x (List.mem_cons_of_mem _ hx)⟩,
           a, hmem a List.mem_cons_self, rfl⟩
 
 /-- Reconstructed root-free `RootedGraph` `H'` of a `FolioApexSnapPattern` `pat`, with vertices
@@ -1171,7 +1171,7 @@ private lemma allPairs_nodup_mem (n : ℕ) :
   constructor
   · rw [List.nodup_flatMap]
     refine ⟨fun u _ => (List.nodup_range).map (fun d₁ d₂ h => by
-        have := congrArg Prod.snd h; dsimp at this; omega), ?_⟩
+        have := congrArg Prod.snd h; dsimp at this; wr_omega), ?_⟩
     exact List.nodup_range.pairwise_of_forall_ne fun u₁ _ u₂ _ hne => by
       intro p hp1 hp2
       rw [List.mem_map] at hp1 hp2
@@ -1183,9 +1183,9 @@ private lemma allPairs_nodup_mem (n : ℕ) :
     constructor
     · rintro ⟨a, ha, d, hd, hEq⟩
       rcases Prod.mk.inj hEq with ⟨rfl, rfl⟩
-      omega
+      wr_omega
     · rintro ⟨h1, h2⟩
-      exact ⟨u, by omega, v - (u + 1), by omega, Prod.ext rfl (by omega)⟩
+      exact ⟨u, by wr_omega, v - (u + 1), by wr_omega, Prod.ext rfl (by wr_omega)⟩
 
 /-- Every pattern in `allValidSnapPatterns M aPlusM η` satisfies
 `FolioApexSnapPattern.IsValid M aPlusM η`. -/
@@ -1201,8 +1201,8 @@ public theorem isValid_of_mem_allValidSnapPatterns {M aPlusM η : ℕ} {pat : Fo
   rw [mem_listsOfLen_iff] at houtMask
   rw [List.mem_filter, mem_listsOfLen_iff] at hf
   dsimp only [FolioApexSnapPattern.IsValid]
-  refine ⟨by omega, hedges.1.nodup hpair_nd, fun e he => (hpair_mem e).mp (hedges.1.subset he),
-    by omega, houtMask.1, fun mask hmask => ?_, by omega, hf.1.1, fun c hc => ?_, hamb⟩
+  refine ⟨by wr_omega, hedges.1.nodup hpair_nd, fun e he => (hpair_mem e).mp (hedges.1.subset he),
+    by wr_omega, houtMask.1, fun mask hmask => ?_, by wr_omega, hf.1.1, fun c hc => ?_, hamb⟩
   · have hm := houtMask.2 mask hmask
     rw [mem_subsets_iff] at hm
     exact ⟨hm.nodup List.nodup_range, fun idx hidx => List.mem_range.mp (hm.subset hidx)⟩
@@ -1262,9 +1262,9 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
   have hlt : ∀ e ∈ pat.allEdges, e.1 < e.2 ∧ e.2 < pat.tCard + pat.s := by
     intro e he
     rcases (hmem_all e).mp he with h | ⟨c, hc, he2, hfc⟩ | ⟨c, c', hc, hcc', rfl, hfc⟩
-    · have := hed_lt e h; omega
-    · have hok := hf_ok c hc; rw [hfc] at hok; dsimp at hok; omega
-    · have hok := hf_ok c hc; rw [hfc] at hok; dsimp at hok; omega
+    · have := hed_lt e h; wr_omega
+    · have hok := hf_ok c hc; rw [hfc] at hok; dsimp at hok; wr_omega
+    · have hok := hf_ok c hc; rw [hfc] at hok; dsimp at hok; wr_omega
   have hnd : pat.allEdges.Nodup := by
     unfold FolioApexSnapPattern.allEdges
     have hnd2 : ((List.range pat.s).filterMap fun c =>
@@ -1275,7 +1275,7 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
       · cases hf2 : pat.f.getD c₂ (Sum.inl 0) <;> rw [hf2] at h2
         · dsimp only at h1 h2; injection h1 with h1'; injection h2 with h2'
           have : pat.tCard + c₁ = pat.tCard + c₂ := (congrArg Prod.snd h1').trans (congrArg Prod.snd h2').symm
-          omega
+          wr_omega
         · cases h2
       · cases h1
     have hnd3 : ((List.range pat.s).filterMap fun c =>
@@ -1291,7 +1291,7 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
           · split_ifs at h2
             · injection h1 with h1'; injection h2 with h2'
               have : pat.tCard + c₁ = pat.tCard + c₂ := (congrArg Prod.fst h1').trans (congrArg Prod.fst h2').symm
-              omega
+              wr_omega
             · cases h2
           · cases h1
     rw [List.nodup_append, List.nodup_append]
@@ -1303,7 +1303,7 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
       cases hfc : pat.f.getD c (Sum.inl 0) <;> rw [hfc] at hEq
       · dsimp only at hEq; injection hEq with hEq'
         have : e.2 = pat.tCard + c := (congrArg Prod.snd hEq').symm
-        omega
+        wr_omega
       · cases hEq
     · subst heq
       rw [List.mem_filterMap] at he3
@@ -1313,17 +1313,17 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
       · dsimp only at hEq
         split_ifs at hEq
         · injection hEq with hEq'
-          have he1_ge : pat.tCard ≤ e.1 := by have := congrArg Prod.fst hEq'; omega
+          have he1_ge : pat.tCard ≤ e.1 := by have := congrArg Prod.fst hEq'; wr_omega
           rw [List.mem_append] at he12
           rcases he12 with h1 | h2
-          · have := hed_lt e h1; omega
+          · have := hed_lt e h1; wr_omega
           · rw [List.mem_filterMap] at h2
             obtain ⟨c₂, hc₂, hEq₂⟩ := h2
             rw [List.mem_range] at hc₂
             cases hfc₂ : pat.f.getD c₂ (Sum.inl 0) <;> rw [hfc₂] at hEq₂
             · dsimp only at hEq₂; injection hEq₂ with hEq₂'
               have hok := hf_ok c₂ hc₂; rw [hfc₂] at hok; dsimp at hok
-              have := congrArg Prod.fst hEq₂'; omega
+              have := congrArg Prod.fst hEq₂'; wr_omega
             · cases hEq₂
   refine ⟨hlt, hnd, fun u v => ?_⟩
   simp only [FolioApexSnapPattern.toH']
@@ -1331,8 +1331,8 @@ private lemma valid_allEdges_props {M aPlusM η : ℕ} {pat : FolioApexSnapPatte
   · rintro ⟨_, _, _, h⟩; exact h
   · intro h
     rcases h with h1 | h2
-    · have := hlt (u, v) h1; exact ⟨by omega, by omega, by omega, Or.inl h1⟩
-    · have := hlt (v, u) h2; exact ⟨by omega, by omega, by omega, Or.inr h2⟩
+    · have := hlt (u, v) h1; exact ⟨by wr_omega, by wr_omega, by wr_omega, Or.inl h1⟩
+    · have := hlt (v, u) h2; exact ⟨by wr_omega, by wr_omega, by wr_omega, Or.inr h2⟩
 
 /-- **Ambient-graph soundness of `hasAmbientBool`:**
 For every valid pattern `pat` (`pat.IsValid M aPlusM η`), there exists a root-free ambient graph
@@ -1352,7 +1352,7 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
   unfold FolioApexSnapPattern.hasAmbientBool at hamb
   simp only [List.any_eq_true, List.mem_range] at hamb
   obtain ⟨d, hd, hcheck⟩ := hamb
-  set nH := pat.tCard + d
+  wr_set nH := pat.tCard + d
   have hMbase : ¬ M < pat.edges.length := by intro h; simp [h] at hcheck
   simp only [hMbase, ↓reduceIte, List.any_eq_true, Bool.and_eq_true, List.all_eq_true,
     List.mem_range, decide_eq_true_eq] at hcheck
@@ -1370,12 +1370,12 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
   have hE_lt : ∀ e ∈ E, e.1 < e.2 ∧ e.2 < nH := fun e he => by
     rw [List.mem_append] at he
     rcases he with h1 | h2
-    · have := hed_lt e h1; omega
+    · have := hed_lt e h1; wr_omega
     · exact hextra_lt e h2
   -- Shift vertices `tCard .. nH - 1` of `H` above `pat.tCard + pat.s` so `V(H') ∩ V(H) = range tCard`!
   let shift : ℕ → ℕ := fun v => if v < pat.tCard then v else pat.tCard + pat.s + v
   have hshift_inj : Function.Injective shift := by
-    intro a b hab; dsimp only [shift] at hab; split_ifs at hab <;> omega
+    intro a b hab; dsimp only [shift] at hab; split_ifs at hab <;> wr_omega
   let H : RootedGraph :=
     { graph :=
         { verts := (Finset.range nH).image shift
@@ -1385,15 +1385,15 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
               loopless := ⟨fun x ⟨e, he, h⟩ => by
                 have hlt := (hE_lt e he).1
                 rcases h with ⟨h1, h2⟩ | ⟨h1, h2⟩
-                · have := hshift_inj (h1.symm.trans h2); omega
-                · have := hshift_inj (h1.symm.trans h2); omega⟩ }
+                · have := hshift_inj (h1.symm.trans h2); wr_omega
+                · have := hshift_inj (h1.symm.trans h2); wr_omega⟩ }
           adj_verts := fun x y ⟨e, he, h⟩ => by
             have hlt := hE_lt e he
             rcases h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩
-            · exact ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by omega)),
+            · exact ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by wr_omega)),
                      Finset.mem_image_of_mem _ (Finset.mem_range.mpr hlt.2)⟩
             · exact ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr hlt.2),
-                     Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by omega))⟩ }
+                     Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by wr_omega))⟩ }
       roots := ∅
       roots_sub := Finset.empty_subset _
       label := id
@@ -1404,9 +1404,9 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
     constructor
     · rintro ⟨hx, v, hv, rfl⟩
       dsimp only [shift] at hx ⊢
-      split_ifs at hx ⊢ with h; exact h; omega
+      split_ifs at hx ⊢ with h; exact h; wr_omega
     · intro hx
-      exact ⟨by omega, x, by omega, by simp [shift, hx]⟩
+      exact ⟨by wr_omega, x, by wr_omega, by simp [shift, hx]⟩
   -- Compare `H.graph.deg (shift v)` with `(E.filter fun e => e.1 == v || e.2 == v).length`!
   have hdeg_eq : ∀ v < nH, H.graph.deg (shift v) = (E.filter fun e => e.1 == v || e.2 == v).length := by
     intro v hv
@@ -1422,7 +1422,7 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
         · have he1 : e.1 = v := hshift_inj h1.symm
           exact ⟨e, ⟨he, Or.inl he1⟩, by simp [other, he1]⟩
         · have he2 : e.2 = v := hshift_inj h1.symm
-          have he1 : e.1 ≠ v := by have := (hE_lt e he).1; omega
+          have he1 : e.1 ≠ v := by have := (hE_lt e he).1; wr_omega
           exact ⟨e, ⟨he, Or.inr he2⟩, by simp [other, he1]⟩
       · rintro ⟨e, ⟨he, hev | hev⟩, rfl⟩
         · have hlt := hE_lt e he
@@ -1430,10 +1430,10 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
           rw [hoth]
           refine ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr hlt.2), e, he, Or.inl ⟨by rw [hev], rfl⟩⟩
         · have hlt := hE_lt e he
-          have he1 : e.1 ≠ v := by omega
+          have he1 : e.1 ≠ v := by wr_omega
           have hoth : other e = shift e.1 := by simp [other, he1]
           rw [hoth]
-          refine ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by omega)), e, he, Or.inr ⟨by rw [hev], rfl⟩⟩
+          refine ⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by wr_omega)), e, he, Or.inr ⟨by rw [hev], rfl⟩⟩
     have hmap_nd : (Ev.map other).Nodup := by
       refine hEv_nd.map_on fun e₁ he₁ e₂ he₂ heq => ?_
       simp only [Ev, List.mem_filter, Bool.or_eq_true, beq_iff_eq] at he₁ he₂
@@ -1442,9 +1442,9 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
       split_ifs at heq with a1 a2 a2
       · exact Prod.ext (a1.trans a2.symm) (hshift_inj heq)
       · have : e₂.2 = v := he₂.2.resolve_left a2
-        have := hshift_inj heq; omega
+        have := hshift_inj heq; wr_omega
       · have : e₁.2 = v := he₁.2.resolve_left a1
-        have := hshift_inj heq; omega
+        have := hshift_inj heq; wr_omega
       · have b1 : e₁.2 = v := he₁.2.resolve_left a1
         have b2 : e₂.2 = v := he₂.2.resolve_left a2
         exact Prod.ext (hshift_inj heq) (b1.trans b2.symm)
@@ -1461,13 +1461,13 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
         · exact ⟨e, he, rfl⟩
         · have hlt := (hE_lt e he).1
           have hmono : ∀ a b, a < b → shift a < shift b := fun a b hab => by
-            dsimp only [shift]; split_ifs <;> omega
-          have := hmono e.1 e.2 hlt; omega
+            dsimp only [shift]; split_ifs <;> wr_omega
+          have := hmono e.1 e.2 hlt; wr_omega
       · rintro ⟨e, he, hEq⟩
         rcases Prod.mk.inj hEq with ⟨rfl, rfl⟩
         have hlt := hE_lt e he
-        have hmono : shift e.1 < shift e.2 := by dsimp only [shift]; split_ifs <;> omega
-        exact ⟨⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by omega)),
+        have hmono : shift e.1 < shift e.2 := by dsimp only [shift]; split_ifs <;> wr_omega
+        exact ⟨⟨Finset.mem_image_of_mem _ (Finset.mem_range.mpr (by wr_omega)),
                 Finset.mem_image_of_mem _ (Finset.mem_range.mpr hlt.2)⟩,
           hmono, e, he, Or.inl ⟨rfl, rfl⟩⟩
     have hnd : (E.map fun e => (shift e.1, shift e.2)).Nodup :=
@@ -1511,12 +1511,12 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
       rcases hab with (h1 | ⟨c, _, h2⟩) | ⟨c, _, h2⟩
       · exact h1
       · cases hfc : pat.f.getD c (Sum.inl 0) <;> rw [hfc] at h2
-        · dsimp only at h2; injection h2 with h2'; have := congrArg Prod.snd h2'; omega
+        · dsimp only at h2; injection h2 with h2'; have := congrArg Prod.snd h2'; wr_omega
         · cases h2
       · cases hfc : pat.f.getD c (Sum.inl 0) <;> rw [hfc] at h2
         · cases h2
         · dsimp only at h2; split_ifs at h2
-          injection h2 with h2'; have := congrArg Prod.snd h2'; omega
+          injection h2 with h2'; have := congrArg Prod.snd h2'; wr_omega
     rcases hadj with h1 | h2
     · refine ⟨(u, v), List.mem_append_left _ (hmem_base u v hu' hv' h1), Or.inl ⟨by simp [shift, hu'], by simp [shift, hv']⟩⟩
     · refine ⟨(v, u), List.mem_append_left _ (hmem_base v u hv' hu' h2), Or.inr ⟨by simp [shift, hu'], by simp [shift, hv']⟩⟩
@@ -1526,12 +1526,12 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
       have := Finset.mem_sdiff.mp hu
       refine ⟨this.1, fun h => this.2 ?_⟩
       simp only [H, Finset.mem_image, Finset.mem_range]
-      exact ⟨u, by have := Finset.mem_range.mp h; omega, by simp [shift, Finset.mem_range.mp h]⟩
+      exact ⟨u, by have := Finset.mem_range.mp h; wr_omega, by simp [shift, Finset.mem_range.mp h]⟩
     have hc : u - pat.tCard < pat.s := by
-      have := Finset.mem_range.mp hu_range.1; have := Finset.mem_range.not.mp hu_range.2; omega
-    set c := u - pat.tCard
+      have := Finset.mem_range.mp hu_range.1; have := Finset.mem_range.not.mp hu_range.2; wr_omega
+    wr_set c := u - pat.tCard
     have hu_eq : u = pat.tCard + c := by
-      have := Finset.mem_range.not.mp hu_range.2; omega
+      have := Finset.mem_range.not.mp hu_range.2; wr_omega
     have hok := hf_ok c hc
     cases hfc : pat.f.getD c (Sum.inl 0) with
     | inl v =>
@@ -1546,24 +1546,24 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
         rw [hall_adj] at hw
         simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range] at hw
         rcases hw with ((h1 | ⟨c', hc', h2⟩) | ⟨c', hc', h2⟩) | ((h1 | ⟨c', hc', h2⟩) | ⟨c', hc', h2⟩)
-        · have := hed_lt _ h1; omega
+        · have := hed_lt _ h1; wr_omega
         · cases hfc' : pat.f.getD c' (Sum.inl 0) <;> rw [hfc'] at h2
           · dsimp only at h2; injection h2 with h2'
             have hok' := hf_ok c' hc'; rw [hfc'] at hok'; dsimp at hok'
-            have := congrArg Prod.fst h2'; omega
+            have := congrArg Prod.fst h2'; wr_omega
           · cases h2
         · cases hfc' : pat.f.getD c' (Sum.inl 0) <;> rw [hfc'] at h2
           · cases h2
           · dsimp only at h2; split_ifs at h2
             injection h2 with h2'
-            have hcEq : c' = c := by have := congrArg Prod.fst h2'; omega
+            have hcEq : c' = c := by have := congrArg Prod.fst h2'; wr_omega
             rw [hcEq, hfc] at hfc'; cases hfc'
-        · have := hed_lt _ h1; omega
+        · have := hed_lt _ h1; wr_omega
         · cases hfc' : pat.f.getD c' (Sum.inl 0) <;> rw [hfc'] at h2
           · dsimp only at h2; injection h2 with h2'
-            have hcEq : c' = c := by have := congrArg Prod.snd h2'; omega
+            have hcEq : c' = c := by have := congrArg Prod.snd h2'; wr_omega
             have hwEq : _ = w := congrArg Prod.fst h2'
-            rw [hcEq, hfc] at hfc'; injection hfc' with hvEq; omega
+            rw [hcEq, hfc] at hfc'; injection hfc' with hvEq; wr_omega
           · cases h2
         · cases hfc' : pat.f.getD c' (Sum.inl 0) with
           | inl _ => rw [hfc'] at h2; cases h2
@@ -1571,7 +1571,7 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
             rw [hfc'] at h2; dsimp only at h2; split_ifs at h2
             injection h2 with h2'
             have hok' := hf_ok c' hc'; rw [hfc'] at hok'; dsimp at hok'
-            have hc2 : c = c'' := by have := congrArg Prod.snd h2'; omega
+            have hc2 : c = c'' := by have := congrArg Prod.snd h2'; wr_omega
             rw [← hc2, hfc] at hok'; cases hok'.2.2
     | inr c' =>
       rw [hfc] at hok; dsimp at hok
@@ -1588,23 +1588,23 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
         rw [hall_adj] at hw
         simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range] at hw
         rcases hw with ((h1 | ⟨k, hk, h2⟩) | ⟨k, hk, h2⟩) | ((h1 | ⟨k, hk, h2⟩) | ⟨k, hk, h2⟩)
-        · have := hed_lt _ h1; omega
+        · have := hed_lt _ h1; wr_omega
         · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
           · dsimp only at h2; injection h2 with h2'
             have hok' := hf_ok k hk; rw [hfk] at hok'; dsimp at hok'
-            have := congrArg Prod.fst h2'; omega
+            have := congrArg Prod.fst h2'; wr_omega
           · cases h2
         · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
           · cases h2
           · dsimp only at h2; split_ifs at h2
             injection h2 with h2'
-            have hkEq : k = c := by have := congrArg Prod.fst h2'; omega
+            have hkEq : k = c := by have := congrArg Prod.fst h2'; wr_omega
             have hwEq := congrArg Prod.snd h2'
-            rw [hkEq, hfc] at hfk; injection hfk with hcEq; omega
-        · have := hed_lt _ h1; omega
+            rw [hkEq, hfc] at hfk; injection hfk with hcEq; wr_omega
+        · have := hed_lt _ h1; wr_omega
         · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
           · dsimp only at h2; injection h2 with h2'
-            have hkEq : k = c := by have := congrArg Prod.snd h2'; omega
+            have hkEq : k = c := by have := congrArg Prod.snd h2'; wr_omega
             rw [hkEq, hfc] at hfk; cases hfk
           · cases h2
         · cases hfk : pat.f.getD k (Sum.inl 0) with
@@ -1613,15 +1613,15 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
             rw [hfk] at h2; dsimp only at h2; split_ifs at h2
             injection h2 with h2'
             have hok' := hf_ok k hk; rw [hfk] at hok'; dsimp at hok'
-            have hce : c'' = c := by have := congrArg Prod.snd h2'; omega
+            have hce : c'' = c := by have := congrArg Prod.snd h2'; wr_omega
             have hwEq := congrArg Prod.fst h2'
-            rw [hce, hfc] at hok'; injection hok'.2.2 with hkEq; omega
+            rw [hce, hfc] at hok'; injection hok'.2.2 with hkEq; wr_omega
   · -- Degree bound: for `v ∈ V(H') ∩ V(H) = range tCard`, `newDeg v ≤ H.graph.deg v`
     intro v hv
     rw [hinter, Finset.mem_range] at hv
     have hshift_v : shift v = v := by simp [shift, hv]
     have hdeg_v : H.graph.deg v = (E.filter fun e => e.1 == v || e.2 == v).length := by
-      simpa only [hshift_v] using hdeg_eq v (by omega)
+      simpa only [hshift_v] using hdeg_eq v (by wr_omega)
     rw [hdeg_v]
     have hle := hdeg v hv
     -- Show `((V(H') \ V(H)).filter (H'.adj v ·)).card = pat.newDeg v`!
@@ -1637,40 +1637,40 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
           have hu_ge : pat.tCard ≤ u := by
             by_contra hlt; apply huH
             simp only [H, Finset.mem_image, Finset.mem_range]
-            exact ⟨u, by omega, by simp [shift, show u < pat.tCard by omega]⟩
-          have hc : u - pat.tCard < pat.s := by simp only [FolioApexSnapPattern.toH', Finset.mem_range] at huV; omega
-          refine ⟨u - pat.tCard, ⟨hc, ?_⟩, by omega⟩
+            exact ⟨u, by wr_omega, by simp [shift, show u < pat.tCard by wr_omega]⟩
+          have hc : u - pat.tCard < pat.s := by simp only [FolioApexSnapPattern.toH', Finset.mem_range] at huV; wr_omega
+          refine ⟨u - pat.tCard, ⟨hc, ?_⟩, by wr_omega⟩
           rw [hall_adj] at hadj
           simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range] at hadj
           rcases hadj with ((h1 | ⟨k, hk, h2⟩) | ⟨k, hk, h2⟩) | ((h1 | ⟨k, hk, h2⟩) | ⟨k, hk, h2⟩)
-          · have := hed_lt _ h1; omega
+          · have := hed_lt _ h1; wr_omega
           · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
             · dsimp only at h2; injection h2 with h2'
-              have hkEq : k = u - pat.tCard := by have := congrArg Prod.snd h2'; omega
+              have hkEq : k = u - pat.tCard := by have := congrArg Prod.snd h2'; wr_omega
               have hvEq : _ = v := congrArg Prod.fst h2'
               dsimp only at hvEq; rw [← hkEq, hfk, hvEq]
             · cases h2
           · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
             · cases h2
             · dsimp only at h2; split_ifs at h2
-              injection h2 with h2'; have := congrArg Prod.fst h2'; omega
-          · have := hed_lt _ h1; omega
+              injection h2 with h2'; have := congrArg Prod.fst h2'; wr_omega
+          · have := hed_lt _ h1; wr_omega
           · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
-            · dsimp only at h2; injection h2 with h2'; have := congrArg Prod.snd h2'; omega
+            · dsimp only at h2; injection h2 with h2'; have := congrArg Prod.snd h2'; wr_omega
             · cases h2
           · cases hfk : pat.f.getD k (Sum.inl 0) <;> rw [hfk] at h2
             · cases h2
             · dsimp only at h2; split_ifs at h2
-              injection h2 with h2'; have := congrArg Prod.snd h2'; omega
+              injection h2 with h2'; have := congrArg Prod.snd h2'; wr_omega
         · rintro ⟨c, ⟨hc, hfc⟩, rfl⟩
-          refine ⟨⟨Finset.mem_range.mpr (by omega), ?_⟩, ?_⟩
+          refine ⟨⟨Finset.mem_range.mpr (by wr_omega), ?_⟩, ?_⟩
           · simp only [H, Finset.mem_image, Finset.mem_range, not_exists, not_and]
-            intro w _ hw; dsimp only [shift] at hw; split_ifs at hw <;> omega
+            intro w _ hw; dsimp only [shift] at hw; split_ifs at hw <;> wr_omega
           · rw [hall_adj]; left
             simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range]
             exact Or.inl (Or.inr ⟨c, hc, by rw [hfc]⟩)
       have hnd : (((List.range pat.s).filter fun c => decide (pat.f.getD c (Sum.inl 0) = Sum.inl v)).map (pat.tCard + ·)).Nodup :=
-        (List.nodup_range.filter _).map (fun _ _ h => by omega)
+        (List.nodup_range.filter _).map (fun _ _ h => by wr_omega)
       rw [hset, List.toFinset_card_of_nodup hnd, List.length_map]
       unfold FolioApexSnapPattern.newDeg
       have hlen_f : ((List.range pat.s).filter fun c => decide (pat.f.getD c (Sum.inl 0) = Sum.inl v)).length =
@@ -1691,8 +1691,8 @@ public theorem exists_ambient_of_valid {M aPlusM η : ℕ} {pat : FolioApexSnapP
       have hge : pat.tCard ≤ x := by
         by_contra hlt; apply hx2
         simp only [H, Finset.mem_image, Finset.mem_range]
-        exact ⟨x, by omega, by simp [shift, show x < pat.tCard by omega]⟩
-      exact Finset.mem_image.mpr ⟨x - pat.tCard, Finset.mem_range.mpr (by omega), by omega⟩
+        exact ⟨x, by wr_omega, by simp [shift, show x < pat.tCard by wr_omega]⟩
+      exact Finset.mem_image.mpr ⟨x - pat.tCard, Finset.mem_range.mpr (by wr_omega), by wr_omega⟩
     exact le_trans (Finset.card_le_card hsub) (le_trans Finset.card_image_le (by simp [hsη]))
 
 open Classical in
@@ -1712,7 +1712,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
         P.H'.graph.adj.Adj (P.tList[u]'hu) w).card) :
     pat.hasAmbientBool I.snapBound = true := by
   classical
-  set M := I.snapBound
+  wr_set M := I.snapBound
   -- Count `|V(H)| ≤ 2 * |E(H)| + is(H) ≤ 2 * M`!
   have hH_card : P.H.graph.verts.card ≤ 2 * M := by
     have hnoniso : (P.H.graph.verts \ P.H.graph.isolatedVerts).card ≤ 2 * P.H.graph.edgePairs.card := by
@@ -1731,11 +1731,11 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
           ≤ (P.H.graph.edgePairs.image Prod.fst ∪ P.H.graph.edgePairs.image Prod.snd).card := Finset.card_le_card hsub
         _ ≤ (P.H.graph.edgePairs.image Prod.fst).card + (P.H.graph.edgePairs.image Prod.snd).card := Finset.card_union_le _ _
         _ ≤ P.H.graph.edgePairs.card + P.H.graph.edgePairs.card := Nat.add_le_add Finset.card_image_le Finset.card_image_le
-        _ = 2 * P.H.graph.edgePairs.card := by omega
+        _ = 2 * P.H.graph.edgePairs.card := by wr_omega
     have hiso_sub : P.H.graph.isolatedVerts ⊆ P.H.graph.verts := Finset.filter_subset _ _
     have hsplit := Finset.card_sdiff_add_card_eq_card hiso_sub
     have hsz := P.H_size
-    omega
+    wr_omega
   -- Order `V(H)` as `L_H = P.tList ++ (P.H.graph.verts \ P.T_set).toList`, length `nH = |V(H)| ≤ 2 * M`!
   let restL := (P.H.graph.verts \ P.T_set).toList
   let LH := P.tList ++ restL
@@ -1748,7 +1748,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
       fun h => by by_cases hx : x ∈ P.T_set; exact Or.inl hx; exact Or.inr ⟨h, hx⟩⟩
   have hLH_len : LH.length = P.H.graph.verts.card := by
     rw [← List.toFinset_card_of_nodup hLH_nd]; congr 1; ext x; rw [List.mem_toFinset, hLH_mem]
-  set nH := LH.length
+  wr_set nH := LH.length
   have ht_le_nH : pat.tCard ≤ nH := by simp [htCard, nH, LH]
   have hnH_le : nH ≤ 2 * M := hLH_len ▸ hH_card
   -- Map edges of `H` to pairs `(i, j)` (`i < j < nH`), splitting into `pat.edges` + `extraS`!
@@ -1765,7 +1765,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
       have hne : LH[e.1]'h1 ≠ LH[e.2]'h2 := P.H.graph.adj.ne_of_adj hadj
       dsimp only; split_ifs with hlt
       · exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨(hLH_mem _).mp (List.getElem_mem h1), (hLH_mem _).mp (List.getElem_mem h2)⟩, hlt, hadj⟩
-      · exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨(hLH_mem _).mp (List.getElem_mem h2), (hLH_mem _).mp (List.getElem_mem h1)⟩, by omega, hadj.symm⟩
+      · exact Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨(hLH_mem _).mp (List.getElem_mem h2), (hLH_mem _).mp (List.getElem_mem h1)⟩, by wr_omega, hadj.symm⟩
     · intro e₁ he₁ e₂ he₂ heq
       obtain ⟨hlt1, h11, h12, _⟩ := (Finset.mem_filter.mp he₁).2
       obtain ⟨hlt2, h21, h22, _⟩ := (Finset.mem_filter.mp he₂).2
@@ -1775,29 +1775,29 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
         exact Prod.ext ((List.Nodup.getElem_inj_iff hLH_nd).mp a) ((List.Nodup.getElem_inj_iff hLH_nd).mp b)
       · rcases Prod.mk.inj heq with ⟨a, b⟩
         have i1 := (List.Nodup.getElem_inj_iff hLH_nd).mp a
-        have i2 := (List.Nodup.getElem_inj_iff hLH_nd).mp b; omega
+        have i2 := (List.Nodup.getElem_inj_iff hLH_nd).mp b; wr_omega
       · rcases Prod.mk.inj heq with ⟨a, b⟩
         have i1 := (List.Nodup.getElem_inj_iff hLH_nd).mp a
-        have i2 := (List.Nodup.getElem_inj_iff hLH_nd).mp b; omega
+        have i2 := (List.Nodup.getElem_inj_iff hLH_nd).mp b; wr_omega
       · rcases Prod.mk.inj heq with ⟨a, b⟩
         exact Prod.ext ((List.Nodup.getElem_inj_iff hLH_nd).mp b) ((List.Nodup.getElem_inj_iff hLH_nd).mp a)
     · intro p hp
       obtain ⟨hpV, hlt, hadj⟩ := Finset.mem_filter.mp hp
       obtain ⟨i1, hi1, heq1⟩ := List.mem_iff_getElem.mp ((hLH_mem p.1).mpr (Finset.mem_product.mp hpV).1)
       obtain ⟨i2, hi2, heq2⟩ := List.mem_iff_getElem.mp ((hLH_mem p.2).mpr (Finset.mem_product.mp hpV).2)
-      have hne : i1 ≠ i2 := fun h => by subst h; have := heq1.symm.trans heq2; omega
+      have hne : i1 ≠ i2 := fun h => by subst h; have := heq1.symm.trans heq2; wr_omega
       rcases lt_or_gt_of_ne hne with h12 | h21
       · refine ⟨(i1, i2), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr hi1, Finset.mem_range.mpr hi2⟩,
           h12, hi1, hi2, heq1.symm ▸ heq2.symm ▸ hadj⟩, ?_⟩
         dsimp only; simp only [heq1, heq2, hlt, ↓reduceIte]
       · refine ⟨(i2, i1), Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr hi2, Finset.mem_range.mpr hi1⟩,
           h21, hi2, hi1, heq1.symm ▸ heq2.symm ▸ hadj.symm⟩, ?_⟩
-        dsimp only; simp only [heq1, heq2, show ¬ p.2 < p.1 by omega, ↓reduceIte]
+        dsimp only; simp only [heq1, heq2, show ¬ p.2 < p.1 by wr_omega, ↓reduceIte]
   have hbase_sub : pat.edges.toFinset ⊆ allH := by
     intro e he
     obtain ⟨hlt, h1, h2, hadj⟩ := (hedges_mem e).mp (List.mem_toFinset.mp he)
-    have hi1 : e.1 < nH := by simp [nH, LH]; omega
-    have hi2 : e.2 < nH := by simp [nH, LH]; omega
+    have hi1 : e.1 < nH := by simp [nH, LH]; wr_omega
+    have hi2 : e.2 < nH := by simp [nH, LH]; wr_omega
     have hget1 : LH[e.1]'hi1 = P.tList[e.1]'h1 := List.getElem_append_left h1
     have hget2 : LH[e.2]'hi2 = P.tList[e.2]'h2 := List.getElem_append_left h2
     have hm1 : P.tList[e.1]'h1 ∈ P.H.graph.verts := hT_sub_H (P.mem_tList.mp (List.getElem_mem h1))
@@ -1823,7 +1823,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
     rw [List.length_append, hextra_len, ← List.toFinset_card_of_nodup hedges_nd,
         Nat.add_comm, Finset.card_sdiff_add_card_eq_card hbase_sub, hallH_card]
   have hextra_le : extra.length ≤ M - pat.edges.length := by
-    have := P.H_size; rw [List.length_append] at hE_len; omega
+    have := P.H_size; rw [List.length_append] at hE_len; wr_omega
   have hE_iff : ∀ e, e ∈ pat.edges ++ extra ↔ e ∈ allH := fun e => by
     rw [List.mem_append, hextra_mem, Finset.mem_sdiff, List.mem_toFinset]
     exact ⟨fun h => h.elim (fun h1 => hbase_sub (List.mem_toFinset.mpr h1)) And.left,
@@ -1847,7 +1847,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
           have hLH1 : LH[e.1]'he1 = LH[v]'hv := by congr 1
           exact ⟨(hLH_mem _).mp (List.getElem_mem he2), hLH1 ▸ hadj⟩
         · obtain ⟨hlt, he1, he2, hadj⟩ := (Finset.mem_filter.mp heH).2
-          have hne : e.1 ≠ v := by omega
+          have hne : e.1 ≠ v := by wr_omega
           simp only [other, hne, ↓reduceIte, List.getD_eq_getElem _ _ he1]
           have hLH2 : LH[e.2]'he2 = LH[v]'hv := by congr 1
           exact ⟨(hLH_mem _).mp (List.getElem_mem he1), (hLH2 ▸ hadj).symm⟩
@@ -1860,7 +1860,7 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
           dsimp only [other]; simp only [↓reduceIte]; rw [List.getD_eq_getElem _ _ hu, hequ]
         · refine ⟨(u, v), ⟨Finset.mem_filter.mpr ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr hu, Finset.mem_range.mpr hv⟩,
             hgt, hu, hv, (hequ.symm ▸ hadj).symm⟩, Or.inr rfl⟩, ?_⟩
-          dsimp only [other]; simp only [show u ≠ v by omega, ↓reduceIte]; rw [List.getD_eq_getElem _ _ hu, hequ]
+          dsimp only [other]; simp only [show u ≠ v by wr_omega, ↓reduceIte]; rw [List.getD_eq_getElem _ _ hu, hequ]
     have hnd : (Ev.map other).Nodup := by
       refine (hE_nd.filter _).map_on fun e₁ he₁ e₂ he₂ heq => ?_
       simp only [Ev, List.mem_filter, hE_iff, Bool.or_eq_true, beq_iff_eq] at he₁ he₂
@@ -1872,10 +1872,10 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
         exact Prod.ext (a1.trans a2.symm) ((List.Nodup.getElem_inj_iff hLH_nd).mp heq)
       · have b2 : e₂.2 = v := he₂.2.resolve_left a2
         rw [List.getD_eq_getElem _ _ h12, List.getD_eq_getElem _ _ h21] at heq
-        have := (List.Nodup.getElem_inj_iff hLH_nd).mp heq; omega
+        have := (List.Nodup.getElem_inj_iff hLH_nd).mp heq; wr_omega
       · have b1 : e₁.2 = v := he₁.2.resolve_left a1
         rw [List.getD_eq_getElem _ _ h11, List.getD_eq_getElem _ _ h22] at heq
-        have := (List.Nodup.getElem_inj_iff hLH_nd).mp heq; omega
+        have := (List.Nodup.getElem_inj_iff hLH_nd).mp heq; wr_omega
       · have b1 : e₁.2 = v := he₁.2.resolve_left a1
         have b2 : e₂.2 = v := he₂.2.resolve_left a2
         rw [List.getD_eq_getElem _ _ h11, List.getD_eq_getElem _ _ h21] at heq
@@ -1915,14 +1915,14 @@ private theorem hasAmbientBool_of_partialSolution {I : FlpszInstance} {q ℓ η 
     rw [← hset, List.toFinset_card_of_nodup hnd, List.length_map]
   unfold FolioApexSnapPattern.hasAmbientBool
   simp only [List.any_eq_true, List.mem_range]
-  refine ⟨nH - pat.tCard, by omega, ?_⟩
-  have hnH_eq : pat.tCard + (nH - pat.tCard) = nH := by omega
-  simp only [hnH_eq, show ¬ M < pat.edges.length by omega, ↓reduceIte, List.any_eq_true,
+  refine ⟨nH - pat.tCard, by wr_omega, ?_⟩
+  have hnH_eq : pat.tCard + (nH - pat.tCard) = nH := by wr_omega
+  simp only [hnH_eq, show ¬ M < pat.edges.length by wr_omega, ↓reduceIte, List.any_eq_true,
     Bool.and_eq_true, List.all_eq_true, List.mem_range, decide_eq_true_eq]
   refine ⟨extra, (mem_subsetsAtMost_hasAmb_iff _ _ _).mpr ⟨hextra_sub, hextra_le⟩,
     by rw [hE_len, hiso_match]; exact P.H_size, fun u hu => ?_⟩
-  have hu' : u < P.tList.length := by omega
-  have hu_nH : u < nH := by omega
+  have hu' : u < P.tList.length := by wr_omega
+  have hu_nH : u < nH := by wr_omega
   rw [hdeg_match u hu_nH, List.getElem_append_left hu', hnewDeg u hu']
   exact P.H'_sd.2.2.2.2.1 _ (P.mem_tList.mp (List.getElem_mem hu'))
 
@@ -1942,9 +1942,9 @@ public noncomputable def patToSnap (I : FlpszInstance) {a mA η : ℕ}
   have hf_ok := hv.2.2.2.2.2.2.2.2.1
   let eSet : Finset (Sym2 (Fin I.snapBound)) :=
     (pat.edges.attach.map fun ⟨e, he⟩ =>
-      s(⟨e.1, by have := hed_lt e he; omega⟩, ⟨e.2, by have := hed_lt e he; omega⟩)).toFinset
+      s(⟨e.1, by have := hed_lt e he; wr_omega⟩, ⟨e.2, by have := hed_lt e he; wr_omega⟩)).toFinset
   have heCard : eSet.card ≤ I.snapBound :=
-    le_trans (List.toFinset_card_le _) (by simp only [List.length_map, List.length_attach]; omega)
+    le_trans (List.toFinset_card_le _) (by simp only [List.length_map, List.length_attach]; wr_omega)
   exact
     { T := Finset.univ.filter fun i : Fin I.snapBound => i.1 < pat.tCard
       T' := ∅
@@ -1960,7 +1960,7 @@ public noncomputable def patToSnap (I : FlpszInstance) {a mA η : ℕ}
       f := fun c =>
         match hfc : pat.f.getD c.1 (Sum.inl 0) with
         | Sum.inl u =>
-            Sum.inl ⟨u, by have := hf_ok c.1 c.2; rw [hfc] at this; dsimp at this; omega⟩
+            Sum.inl ⟨u, by have := hf_ok c.1 c.2; rw [hfc] at this; dsimp at this; wr_omega⟩
         | Sum.inr c' =>
             Sum.inr ⟨c', by have := hf_ok c.1 c.2; rw [hfc] at this; dsimp at this; exact this.1⟩ }
 
@@ -1974,13 +1974,13 @@ public theorem exists_pat_of_partialSolution {I : FlpszInstance} {q ℓ η a mA 
     ∃ (pat : FolioApexSnapPattern) (hmem : pat ∈ allValidSnapPatterns I.snapBound (a + mA) η),
       patToSnap I ap hap_mem pat (isValid_of_mem_allValidSnapPatterns hmem) = I.camera W_ws ℓ η P := by
   classical
-  set M := I.snapBound
+  wr_set M := I.snapBound
   have hH'roots : P.H'.roots = ∅ := by
     ext r; simp only [Finset.notMem_empty, iff_false]
     intro hr
     have hphi_r := (P.M_phys.phi_roots r hr).1
     exact Finset.disjoint_left.mp hroots_disj (Finset.mem_inter.mp hphi_r).1 (Finset.mem_inter.mp hphi_r).2
-  set tCard := P.tList.length
+  wr_set tCard := P.tList.length
   have htCard_le : tCard ≤ M := P.tList_length_le
   -- Extract canonical `edges : List (ℕ × ℕ)` as a sublist of `allPairs tCard`.
   obtain ⟨hpair_nd, hpair_mem⟩ := allPairs_nodup_mem tCard
@@ -2040,9 +2040,9 @@ public theorem exists_pat_of_partialSolution {I : FlpszInstance} {q ℓ η a mA 
           P.H'.graph.adj.Adj (P.cList[c.1]'c.2) (P.cList[c'.1]'c'.2) := by
     intro c
     dsimp only [σ, FlpszInstance.camera]
-    set u := P.cList[c.1]'c.2
+    wr_set u := P.cList[c.1]'c.2
     have hu : u ∈ P.C_set := P.mem_cList.mp (List.getElem_mem c.2)
-    set w := (P.cList_unique_neighbor hu).choose
+    wr_set w := (P.cList_unique_neighbor hu).choose
     have huw : P.H'.graph.adj.Adj u w := (P.cList_unique_neighbor hu).choose_spec.1
     split_ifs with hwT
     · have hex : ∃ i : Fin M, ∃ h : i.1 < P.tList.length, P.tList[i.1]'h = w := by
@@ -2055,7 +2055,7 @@ public theorem exists_pat_of_partialSolution {I : FlpszInstance} {q ℓ η a mA 
       have hex : ∃ j : Fin P.cList.length, P.cList[j.1]'j.2 = w := by
         obtain ⟨idx, hidx, heq⟩ := List.mem_iff_getElem.mp (P.mem_cList.mpr hwC)
         exact ⟨⟨idx, hidx⟩, heq⟩
-      set c' := hex.choose
+      wr_set c' := hex.choose
       have hc'w : P.cList[c'.1]'c'.2 = w := hex.choose_spec
       have hne : c' ≠ c := fun h => P.H'.graph.adj.ne_of_adj huw (show u = w from by rw [← hc'w, h]; rfl)
       have hsym : σ.f c' = Sum.inr c := by
@@ -2123,7 +2123,7 @@ public theorem exists_pat_of_partialSolution {I : FlpszInstance} {q ℓ η a mA 
     simp only [List.mem_flatMap, List.mem_range, List.mem_filterMap, Option.ite_none_right_eq_some,
       Option.some.injEq]
     refine ⟨tCard, Nat.lt_succ_of_le htCard_le, s, Nat.lt_succ_of_le P.cList_length_le,
-      edges, (mem_subsetsAtMost_iff _ _ _).mpr ⟨hedges_sub, by omega⟩,
+      edges, (mem_subsetsAtMost_iff _ _ _).mpr ⟨hedges_sub, by wr_omega⟩,
       outMask, (mem_listsOfLen_iff _ _ _).mpr ⟨by simp [outMask], fun m hm => by
         obtain ⟨u, _, rfl⟩ := List.mem_map.mp hm
         exact (mem_subsets_iff _ _).mpr List.filter_sublist⟩,
@@ -2162,7 +2162,7 @@ public theorem exists_pat_of_partialSolution {I : FlpszInstance} {q ℓ η a mA 
     · rintro ⟨p, hp, rfl⟩
       have hp' := (hedges_mem p).mp hp
       obtain ⟨_, hlt, h1, h2, hadj⟩ := Finset.mem_filter.mp hp'
-      exact ⟨(⟨p.1, by omega⟩, ⟨p.2, by omega⟩), ⟨hlt, h1, h2, hadj⟩, rfl⟩
+      exact ⟨(⟨p.1, by wr_omega⟩, ⟨p.2, by wr_omega⟩), ⟨hlt, h1, h2, hadj⟩, rfl⟩
     · rintro ⟨⟨i, j⟩, ⟨hlt, h1, h2, hadj⟩, rfl⟩
       have hp : (i.1, j.1) ∈ edges := (hedges_mem _).mpr (Finset.mem_filter.mpr
         ⟨Finset.mem_product.mpr ⟨Finset.mem_range.mpr h1, Finset.mem_range.mpr h2⟩, hlt, h1, h2, hadj⟩)
@@ -2405,19 +2405,19 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     (hCell_eq : ∀ (i j : Fin (2 * q)),
       W_ws.cell i j = PG.Part
         ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2)
-          have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2)
+          have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2)
-          have := j.2; omega⟩)
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2)
+          have := j.2; wr_omega⟩)
     (hdiskExt_iff : ∀ ℓ' x, x ∈ I.diskExtVerts W_ws ℓ' ↔
       x ∈ W_ws.diskVerts ℓ' ∨
         (x < W.compassGraph.n ∧ x ∈ W.compassVerts ∧ x ∉ PG.Z ∧
           (omittedCompNbrs W.compassGraph PG.Z x).Nonempty ∧
           omittedCompNbrs W.compassGraph PG.Z x ⊆ W_ws.diskVerts ℓ'))
     -- Apex colors (`0 .. a - 1`) and apex variables (`vApBase .. vApBase + mA - 1`)
-    (hCol_ap : ∀ i : Fin a, C.color ⟨i.1, Nat.lt_succ_of_lt i.2⟩ = {ap ⟨i.1, by omega⟩})
-    (hVar_ap : ∀ j : Fin mA, env.vEnv (vApBase + j.1) = ap ⟨a + j.1, by omega⟩)
+    (hCol_ap : ∀ i : Fin a, C.color ⟨i.1, Nat.lt_succ_of_lt i.2⟩ = {ap ⟨i.1, by wr_omega⟩})
+    (hVar_ap : ∀ j : Fin mA, env.vEnv (vApBase + j.1) = ap ⟨a + j.1, by wr_omega⟩)
     (hAdj_ap : ∀ (i : Fin (a + mA)) (x : ℕ), x ∈ I.diskExtVerts W_ws ℓ →
       (C.adj.Adj x (ap i) ↔ I.G.graph.adj.Adj (ap i) x))
     (hAp_lt : ∀ i : Fin (a + mA), ap i < C.n)
@@ -2430,11 +2430,11 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
   have hv_copy := hv
   obtain ⟨htM, hed_nd, hed_lt, htp_le, hout_len, hout_ok, hsη, hf_len, hf_ok, _⟩ := hv_copy
   obtain ⟨hall_lt, hall_nd, hall_adj⟩ := valid_allEdges_props hv
-  set nVerts := pat.tCard + pat.s
-  set edges := pat.allEdges
-  set nEdges := edges.length
-  set lrCells := wsFrameLRCells vsPartBase q PG.bi PG.bj ℓ
-  have hnVerts_le : nVerts ≤ I.snapBound + η := by omega
+  wr_set nVerts := pat.tCard + pat.s
+  wr_set edges := pat.allEdges
+  wr_set nEdges := edges.length
+  wr_set lrCells := wsFrameLRCells vsPartBase q PG.bi PG.bj ℓ
+  have hnVerts_le : nVerts ≤ I.snapBound + η := by wr_omega
   have hnEdges_le : nEdges ≤ I.snapBound + η := by
     have hsum_new : ∀ (L : List ℕ),
         (L.filterMap fun c => match pat.f.getD c (Sum.inl 0) with | Sum.inl u => some (u, pat.tCard + c) | Sum.inr _ => none).length +
@@ -2445,17 +2445,17 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       | nil => simp
       | cons c tl ih =>
         cases hfc : pat.f.getD c (Sum.inl 0) with
-        | inl u => simp only [List.filterMap_cons, hfc, List.length_cons]; omega
+        | inl u => simp only [List.filterMap_cons, hfc, List.length_cons]; wr_omega
         | inr c' =>
           simp only [List.filterMap_cons, hfc, List.length_cons]
-          split_ifs <;> simp only [List.length_cons] <;> omega
+          split_ifs <;> simp only [List.length_cons] <;> wr_omega
     have hsn := hsum_new (List.range pat.s)
     simp only [List.length_range] at hsn
     have hlen_all : nEdges = pat.edges.length +
         ((List.range pat.s).filterMap fun c => match pat.f.getD c (Sum.inl 0) with | Sum.inl u => some (u, pat.tCard + c) | Sum.inr _ => none).length +
         ((List.range pat.s).filterMap fun c => match pat.f.getD c (Sum.inl 0) with | Sum.inr c' => if c < c' then some (pat.tCard + c, pat.tCard + c') else none | Sum.inl _ => none).length := by
       simp only [nEdges, edges, FolioApexSnapPattern.allEdges, List.length_append]; rfl
-    omega
+    wr_omega
   obtain ⟨hlr_cell, hlr_ord, hlr_cover⟩ := wsFrameLRCells_spec (vsPartBase := vsPartBase) PG.bi PG.bj hℓq
   have hlr_vs : ∀ k (hk : k < lrCells.length),
       env.vsEnv (lrCells[k]'hk).2.2 = W_ws.cell ⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩ ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩ := by
@@ -2467,16 +2467,16 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     · exact congrArg env.vsEnv hvs_eq
     · have hi : (lrCells[k]'hk).1 < 2 * q := (hlr_cell k hk).1
       have hj : (lrCells[k]'hk).2.1 < 2 * q := (hlr_cell k hk).2.1
-      have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-      have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
+      have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+      have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
       have hpeq := hPart_eq
-        ⟨q + 2 + PG.bi.1 * (2 * q + 4) + ((lrCells[k]'hk).1 + 2), by omega⟩
-        ⟨q + 2 + PG.bj.1 * (2 * q + 4) + ((lrCells[k]'hk).2.1 + 2), by omega⟩
+        ⟨q + 2 + PG.bi.1 * (2 * q + 4) + ((lrCells[k]'hk).1 + 2), by wr_omega⟩
+        ⟨q + 2 + PG.bj.1 * (2 * q + 4) + ((lrCells[k]'hk).2.1 + 2), by wr_omega⟩
       unfold wsCellVs
       have ha : q + 2 + PG.bi.1 * (2 * q + 4) + (lrCells[k]'hk).1 + 2 =
-          q + 2 + PG.bi.1 * (2 * q + 4) + ((lrCells[k]'hk).1 + 2) := by omega
+          q + 2 + PG.bi.1 * (2 * q + 4) + ((lrCells[k]'hk).1 + 2) := by wr_omega
       have hb : q + 2 + PG.bj.1 * (2 * q + 4) + (lrCells[k]'hk).2.1 + 2 =
-          q + 2 + PG.bj.1 * (2 * q + 4) + ((lrCells[k]'hk).2.1 + 2) := by omega
+          q + 2 + PG.bj.1 * (2 * q + 4) + ((lrCells[k]'hk).2.1 + 2) := by wr_omega
       change env.vsEnv (vsPartBase + (q + 2 + PG.bi.1 * (2 * q + 4) + (lrCells[k]'hk).1 + 2) * (8 * (q + 2)) +
         (q + 2 + PG.bj.1 * (2 * q + 4) + (lrCells[k]'hk).2.1 + 2)) = _
       rw [ha, hb]
@@ -2497,14 +2497,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         exact Finset.disjoint_left.mp (W_ws.cell_disj i j i' j' hne) hxc hxc'
       injection heq with hi hj; subst hi; subst hj
       have hne_fr := Workspace.inFrame_unique hfr hfr'
-      omega
+      wr_omega
     · exact hxnZ hxZ
   -- Helper: `diskExtVerts (ℓ - 1) ⊆ diskExtVerts ℓ`
   have hprev_sub_cur : I.diskExtVerts W_ws (ℓ - 1) ⊆ I.diskExtVerts W_ws ℓ := by
     intro x hx
     have hdisk_mono : W_ws.diskVerts (ℓ - 1) ⊆ W_ws.diskVerts ℓ := fun z hz => by
       rw [W_ws.mem_diskVerts_iff] at hz ⊢
-      obtain ⟨t, ht, hfr⟩ := hz; exact ⟨t, by omega, hfr⟩
+      obtain ⟨t, ht, hfr⟩ := hz; exact ⟨t, by wr_omega, hfr⟩
     rw [hdiskExt_iff ℓ x]
     rcases (hdiskExt_iff (ℓ - 1) x).mp hx with h1 | ⟨a1, a2, a3, a4, a5⟩
     · exact Or.inl (hdisk_mono h1)
@@ -2666,23 +2666,23 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
   -- Helper: evaluate variables in the extended environment `(fV, fVS, fES)`
   let mkEnv (fV : Fin nVerts → ℕ) (fVS : Fin nEdges → Finset ℕ) (fES : Fin nEdges → Finset (Sym2 ℕ)) : MSO2Formula.Env :=
     { env with
-      vEnv := fun v => if h : vSnapBase ≤ v ∧ v < vSnapBase + nVerts then fV ⟨v - vSnapBase, by omega⟩ else env.vEnv v
-      vsEnv := fun v => if h : vsSnapPBase ≤ v ∧ v < vsSnapPBase + nEdges then fVS ⟨v - vsSnapPBase, by omega⟩ else env.vsEnv v
-      esEnv := fun v => if h : esSnapBase ≤ v ∧ v < esSnapBase + nEdges then fES ⟨v - esSnapBase, by omega⟩ else env.esEnv v }
+      vEnv := fun v => if h : vSnapBase ≤ v ∧ v < vSnapBase + nVerts then fV ⟨v - vSnapBase, by wr_omega⟩ else env.vEnv v
+      vsEnv := fun v => if h : vsSnapPBase ≤ v ∧ v < vsSnapPBase + nEdges then fVS ⟨v - vsSnapPBase, by wr_omega⟩ else env.vsEnv v
+      esEnv := fun v => if h : esSnapBase ≤ v ∧ v < esSnapBase + nEdges then fES ⟨v - esSnapBase, by wr_omega⟩ else env.esEnv v }
   have hmkV : ∀ fV fVS fES (i : Fin nVerts), (mkEnv fV fVS fES).vEnv (vSnapBase + i.1) = fV i := fun fV fVS fES i => by
-    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega⟩)]; exact congrArg fV (Fin.ext (by dsimp; omega))
-  have hmkV_ap : ∀ fV fVS fES (j : Fin mA), (mkEnv fV fVS fES).vEnv (vApBase + j.1) = ap ⟨a + j.1, by omega⟩ := fun fV fVS fES j => by
-    dsimp only [mkEnv]; rw [dite_eq_right_of_eq_false (eq_false (by omega)), hVar_ap j]
+    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by wr_omega, by wr_omega⟩)]; exact congrArg fV (Fin.ext (by dsimp; wr_omega))
+  have hmkV_ap : ∀ fV fVS fES (j : Fin mA), (mkEnv fV fVS fES).vEnv (vApBase + j.1) = ap ⟨a + j.1, by wr_omega⟩ := fun fV fVS fES j => by
+    dsimp only [mkEnv]; rw [dite_eq_right_of_eq_false (eq_false (by wr_omega)), hVar_ap j]
   have hmkVS_P : ∀ fV fVS fES (k : Fin nEdges), (mkEnv fV fVS fES).vsEnv (vsSnapPBase + k.1) = fVS k := fun fV fVS fES k => by
-    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega⟩)]; exact congrArg fVS (Fin.ext (by dsimp; omega))
+    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by wr_omega, by wr_omega⟩)]; exact congrArg fVS (Fin.ext (by dsimp; wr_omega))
   have hmkES_E : ∀ fV fVS fES (k : Fin nEdges), (mkEnv fV fVS fES).esEnv (esSnapBase + k.1) = fES k := fun fV fVS fES k => by
-    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by omega, by omega⟩)]; exact congrArg fES (Fin.ext (by dsimp; omega))
+    dsimp only [mkEnv]; rw [dite_eq_left_of_eq_true (eq_true ⟨by wr_omega, by wr_omega⟩)]; exact congrArg fES (Fin.ext (by dsimp; wr_omega))
   have hmkVS_fixed : ∀ fV fVS fES (x : ℕ), x < vsSnapPBase → (mkEnv fV fVS fES).vsEnv x = env.vsEnv x := fun fV fVS fES x hx => by
-    dsimp only [mkEnv]; rw [dite_eq_right_of_eq_false (eq_false (by omega))]
+    dsimp only [mkEnv]; rw [dite_eq_right_of_eq_false (eq_false (by wr_omega))]
   have hpart_lt_snap : ∀ (r c : Fin (8 * (q + 2))), vsPartBase + r.1 * (8 * (q + 2)) + c.1 < vsSnapPBase := fun r c => by
     have h1 : (r.1 + 1) * (8 * (q + 2)) ≤ (8 * (q + 2)) * (8 * (q + 2)) := Nat.mul_le_mul_right _ r.2
     have hmul : r.1 * (8 * (q + 2)) + (8 * (q + 2)) = (r.1 + 1) * (8 * (q + 2)) := by ring
-    have h2 := c.2; omega
+    have h2 := c.2; wr_omega
   have hmk_Part : ∀ fV fVS fES (r c : Fin (8 * (q + 2))),
       (mkEnv fV fVS fES).vsEnv (vsPartBase + r.1 * (8 * (q + 2)) + c.1) = PG.Part r c := fun fV fVS fES r c => by
     rw [hmkVS_fixed fV fVS fES _ (hpart_lt_snap r c), hPart_eq r c]
@@ -2692,14 +2692,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     have hvs_eq : (lrCells[k]'hk).2.2 = wsCellVs vsPartBase q PG.bi PG.bj (lrCells[k]'hk).1 (lrCells[k]'hk).2.1 :=
       (hlr_cell k hk).2.2.1
     have hlt : wsCellVs vsPartBase q PG.bi PG.bj (lrCells[k]'hk).1 (lrCells[k]'hk).2.1 < vsSnapPBase := by
-      have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-      have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
+      have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+      have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
       have hi : (lrCells[k]'hk).1 < 2 * q := (hlr_cell k hk).1
       have hj : (lrCells[k]'hk).2.1 < 2 * q := (hlr_cell k hk).2.1
       unfold wsCellVs
       exact hpart_lt_snap
-        ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (lrCells[k]'hk).1 + 2, by omega⟩
-        ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (lrCells[k]'hk).2.1 + 2, by omega⟩
+        ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (lrCells[k]'hk).1 + 2, by wr_omega⟩
+        ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (lrCells[k]'hk).2.1 + 2, by wr_omega⟩
     trans (mkEnv fV fVS fES).vsEnv (wsCellVs vsPartBase q PG.bi PG.bj (lrCells[k]'hk).1 (lrCells[k]'hk).2.1)
     · exact congrArg (mkEnv fV fVS fES).vsEnv hvs_eq
     · rw [hmkVS_fixed fV fVS fES _ hlt]
@@ -2709,19 +2709,19 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       ((vInDiskExtForm (numColors := a + 1) vt₁ vt₂ vsScr (vsScr + 1) vsComp vsZ vsPartBase q PG.bi PG.bj ℓ' v).Sat
         C { mkEnv fV fVS fES with vEnv := vEnv' } ↔ vEnv' v ∈ I.diskExtVerts W_ws ℓ') :=
     fun fV fVS fES vEnv' ℓ' v hℓ' vt₁ vt₂ h12 => by
-      have hS0C : vsScr ≠ vsComp := by omega
-      have hS0Z : vsScr ≠ vsZ := by omega
+      have hS0C : vsScr ≠ vsComp := by wr_omega
+      have hS0Z : vsScr ≠ vsZ := by wr_omega
       have hS0Part : ∀ r c : Fin (8 * (q + 2)), vsScr ≠ vsPartBase + r.1 * (8 * (q + 2)) + c.1 := fun r c => by
-        have := hpart_lt_snap r c; omega
+        have := hpart_lt_snap r c; wr_omega
       exact sat_vInDiskExtForm (W := W) (PG := PG) (I := I) (W_ws := W_ws)
         (vt₁ := vt₁) (vt₂ := vt₂) (vst₀ := vsScr) (vst₁ := vsScr + 1)
         (vsComp := vsComp) (vsZ := vsZ) (vsPartBase := vsPartBase) (ℓ := ℓ') (v := v)
-        hℓ' h12 (by omega) hS0C hS0Z hS0Part
-        (by intro x; dsimp only; rw [hmkVS_fixed fV fVS fES vsComp (by omega)]; exact hComp_eq x)
-        (by dsimp only; rw [hmkVS_fixed fV fVS fES vsComp (by omega)]; exact hComp_sub)
-        (by dsimp only; rw [hmkVS_fixed fV fVS fES vsZ (by omega)]; exact hZ_eq)
-        (by intro x hx; dsimp only at hx; rw [hmkVS_fixed fV fVS fES vsComp (by omega)] at hx; exact hComp_lt x hx)
-        (by intro x hx y hy; dsimp only at hx hy; rw [hmkVS_fixed fV fVS fES vsComp (by omega)] at hx hy; exact hAdj_comp x hx y hy)
+        hℓ' h12 (by wr_omega) hS0C hS0Z hS0Part
+        (by intro x; dsimp only; rw [hmkVS_fixed fV fVS fES vsComp (by wr_omega)]; exact hComp_eq x)
+        (by dsimp only; rw [hmkVS_fixed fV fVS fES vsComp (by wr_omega)]; exact hComp_sub)
+        (by dsimp only; rw [hmkVS_fixed fV fVS fES vsZ (by wr_omega)]; exact hZ_eq)
+        (by intro x hx; dsimp only at hx; rw [hmkVS_fixed fV fVS fES vsComp (by wr_omega)] at hx; exact hComp_lt x hx)
+        (by intro x hx y hy; dsimp only at hx hy; rw [hmkVS_fixed fV fVS fES vsComp (by wr_omega)] at hx hy; exact hAdj_comp x hx y hy)
         (hmk_Part fV fVS fES) hCell_eq (hdiskExt_iff ℓ')
   -- Helper for `vAdjApexForm` in `mkEnv`
   have hmk_adjAp : ∀ fV fVS fES (idx : ℕ) (hidx : idx < a + mA) (u : Fin nVerts),
@@ -2732,14 +2732,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     unfold vAdjApexForm
     split_ifs with hlt
     · simp only [MSO2Formula.Sat, hCol_ap ⟨idx, hlt⟩, Finset.mem_singleton, sat_adj',
-        Function.update_self, Function.update_of_ne (show vSnapBase + u.1 ≠ vScr by omega), hmkV]
+        Function.update_self, Function.update_of_ne (show vSnapBase + u.1 ≠ vScr by wr_omega), hmkV]
       constructor
       · rintro ⟨w, _, rfl, hadj⟩; exact (hAdj_ap ⟨idx, hidx⟩ (fV u) huExt).mp hadj
       · intro hadj; exact ⟨ap ⟨idx, hidx⟩, hAp_lt ⟨idx, hidx⟩, rfl, (hAdj_ap ⟨idx, hidx⟩ (fV u) huExt).mpr hadj⟩
     · simp only [sat_adj', hmkV]
-      have hj : idx - a < mA := by omega
+      have hj : idx - a < mA := by wr_omega
       have hvar := hmkV_ap fV fVS fES ⟨idx - a, hj⟩
-      have hidx_eq : (⟨a + (idx - a), by omega⟩ : Fin (a + mA)) = ⟨idx, hidx⟩ := Fin.ext (by dsimp; omega)
+      have hidx_eq : (⟨a + (idx - a), by wr_omega⟩ : Fin (a + mA)) = ⟨idx, hidx⟩ := Fin.ext (by dsimp; wr_omega)
       rw [hvar, hidx_eq]
       exact hAdj_ap ⟨idx, hidx⟩ (fV u) huExt
   -- Helper: lift a `C`-walk inside `I.diskExtVerts W_ws ℓ` to `(I.starG W_ws ℓ).adj.Walk` and back.
@@ -2784,29 +2784,29 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       rw [sat_conj'] at hdist
       have hd := hdist (MSO2Formula.neg (.vEq (vSnapBase + a.1) (vSnapBase + b.1)))
         (List.mem_flatMap.mpr ⟨a.1, List.mem_range.mpr a.2, List.mem_map.mpr
-          ⟨b.1 - a.1 - 1, List.mem_range.mpr (by omega), by simp [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by omega]⟩⟩)
+          ⟨b.1 - a.1 - 1, List.mem_range.mpr (by wr_omega), by simp [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by wr_omega]⟩⟩)
       change (mkEnv fV fVS fES).vEnv (vSnapBase + a.1) ≠ (mkEnv fV fVS fES).vEnv (vSnapBase + b.1) at hd
       rw [hmkV fV fVS fES a, hmkV fV fVS fES b] at hd
       exact hd
     -- 2. Old vertices `u < tCard` lie in `diskExtVerts (ℓ - 1)` and satisfy apex-neighbor demands.
     have hold_spec : ∀ u (hu : u < pat.tCard),
-        fV ⟨u, by omega⟩ ∈ I.diskExtVerts W_ws (ℓ - 1) ∧
+        fV ⟨u, by wr_omega⟩ ∈ I.diskExtVerts W_ws (ℓ - 1) ∧
         ∀ idx ∈ pat.outMask.getD u [], ∀ (hidx : idx < a + mA),
-          I.G.graph.adj.Adj (ap ⟨idx, hidx⟩) (fV ⟨u, by omega⟩) := by
+          I.G.graph.adj.Adj (ap ⟨idx, hidx⟩) (fV ⟨u, by wr_omega⟩) := by
       intro u hu
       rw [sat_conj'] at hold
       have hu_sat := hold _ (List.mem_map.mpr ⟨u, List.mem_range.mpr hu, rfl⟩)
       obtain ⟨hprev, hout⟩ := hu_sat
-      rw [hmk_diskExt fV fVS fES (mkEnv fV fVS fES).vEnv (ℓ - 1) (vSnapBase + u) (by omega) vScr (vScr + 1) (by omega),
-          hmkV fV fVS fES ⟨u, by omega⟩] at hprev
+      rw [hmk_diskExt fV fVS fES (mkEnv fV fVS fES).vEnv (ℓ - 1) (vSnapBase + u) (by wr_omega) vScr (vScr + 1) (by wr_omega),
+          hmkV fV fVS fES ⟨u, by wr_omega⟩] at hprev
       refine ⟨hprev, fun idx hidx_mem hidx_lt => ?_⟩
       rw [sat_conj'] at hout
       have h1 := hout _ (List.mem_map.mpr ⟨idx, hidx_mem, rfl⟩)
-      exact (hmk_adjAp fV fVS fES idx hidx_lt ⟨u, by omega⟩ (hprev_sub_cur hprev)).mp h1
+      exact (hmk_adjAp fV fVS fES idx hidx_lt ⟨u, by wr_omega⟩ (hprev_sub_cur hprev)).mp h1
     -- 3. New vertices `c < pat.s` lie in `lrCells` in strictly increasing index order.
     have hnew_cell : ∀ c (hc : c < pat.s),
         ∃ k, ∃ hk : k < lrCells.length,
-          fV ⟨pat.tCard + c, by omega⟩ ∈ W_ws.cell ⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩ ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩ := by
+          fV ⟨pat.tCard + c, by wr_omega⟩ ∈ W_ws.cell ⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩ ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩ := by
       intro c hc
       rw [sat_conj'] at hnewLR
       have h1 := hnewLR _ (List.mem_map.mpr ⟨c, List.mem_range.mpr hc, rfl⟩)
@@ -2815,52 +2815,52 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       obtain ⟨entry, hentry, rfl⟩ := List.mem_map.mp hmem
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hentry
       change (mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c) ∈ (mkEnv fV fVS fES).vsEnv (lrCells[k]'hk).2.2 at hsat
-      rw [show vSnapBase + pat.tCard + c = vSnapBase + (pat.tCard + c) by omega,
-        hmkV fV fVS fES ⟨pat.tCard + c, by omega⟩, hmk_lr fV fVS fES k hk] at hsat
+      rw [show vSnapBase + pat.tCard + c = vSnapBase + (pat.tCard + c) by wr_omega,
+        hmkV fV fVS fES ⟨pat.tCard + c, by wr_omega⟩, hmk_lr fV fVS fES k hk] at hsat
       exact ⟨k, hk, hsat⟩
     have hnew_ord : ∀ c₁ c₂ (hc₁ : c₁ < pat.s) (hc₂ : c₂ < pat.s), c₁ < c₂ →
         ∀ k₁ k₂ (hk₁ : k₁ < lrCells.length) (hk₂ : k₂ < lrCells.length),
-          fV ⟨pat.tCard + c₁, by omega⟩ ∈ W_ws.cell ⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩ ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩ →
-          fV ⟨pat.tCard + c₂, by omega⟩ ∈ W_ws.cell ⟨(lrCells[k₂]'hk₂).1, (hlr_cell k₂ hk₂).1⟩ ⟨(lrCells[k₂]'hk₂).2.1, (hlr_cell k₂ hk₂).2.1⟩ →
+          fV ⟨pat.tCard + c₁, by wr_omega⟩ ∈ W_ws.cell ⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩ ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩ →
+          fV ⟨pat.tCard + c₂, by wr_omega⟩ ∈ W_ws.cell ⟨(lrCells[k₂]'hk₂).1, (hlr_cell k₂ hk₂).1⟩ ⟨(lrCells[k₂]'hk₂).2.1, (hlr_cell k₂ hk₂).2.1⟩ →
           k₁ < k₂ := by
       intro c₁ c₂ hc₁ hc₂ hlt k₁ k₂ hk₁ hk₂ hm₁ hm₂
       by_contra hge
-      have hk_le : k₂ ≤ k₁ := by omega
+      have hk_le : k₂ ≤ k₁ := by wr_omega
       rw [sat_conj'] at hnewOrd
       have hpair := hnewOrd _ (List.mem_flatMap.mpr ⟨c₁, List.mem_range.mpr hc₁,
-        List.mem_map.mpr ⟨c₂ - c₁ - 1, List.mem_range.mpr (by omega), rfl⟩⟩)
-      rw [show c₁ + 1 + (c₂ - c₁ - 1) = c₂ by omega] at hpair
+        List.mem_map.mpr ⟨c₂ - c₁ - 1, List.mem_range.mpr (by wr_omega), rfl⟩⟩)
+      rw [show c₁ + 1 + (c₂ - c₁ - 1) = c₂ by wr_omega] at hpair
       rw [sat_conj'] at hpair
       have hbad := hpair _ (List.mem_flatMap.mpr ⟨k₁, List.mem_range.mpr hk₁,
-        List.mem_map.mpr ⟨k₂, List.mem_range.mpr (by omega), rfl⟩⟩)
+        List.mem_map.mpr ⟨k₂, List.mem_range.mpr (by wr_omega), rfl⟩⟩)
       change ¬ ((mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c₁) ∈ (mkEnv fV fVS fES).vsEnv (lrCells.getD k₁ (0, 0, 0)).2.2 ∧
         (mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c₂) ∈ (mkEnv fV fVS fES).vsEnv (lrCells.getD k₂ (0, 0, 0)).2.2) at hbad
       rw [List.getD_eq_getElem _ _ hk₁, List.getD_eq_getElem _ _ hk₂,
-        show vSnapBase + pat.tCard + c₁ = vSnapBase + (pat.tCard + c₁) by omega,
-        show vSnapBase + pat.tCard + c₂ = vSnapBase + (pat.tCard + c₂) by omega,
-        hmkV fV fVS fES ⟨pat.tCard + c₁, by omega⟩, hmkV fV fVS fES ⟨pat.tCard + c₂, by omega⟩,
+        show vSnapBase + pat.tCard + c₁ = vSnapBase + (pat.tCard + c₁) by wr_omega,
+        show vSnapBase + pat.tCard + c₂ = vSnapBase + (pat.tCard + c₂) by wr_omega,
+        hmkV fV fVS fES ⟨pat.tCard + c₁, by wr_omega⟩, hmkV fV fVS fES ⟨pat.tCard + c₂, by wr_omega⟩,
         hmk_lr fV fVS fES k₁ hk₁, hmk_lr fV fVS fES k₂ hk₂] at hbad
       exact hbad ⟨hm₁, hm₂⟩
     -- 4. Every edge `k < nEdges` gives a simple path in `I.starG W_ws ℓ` with `support.toFinset = fVS k`.
     have hedge_walk : ∀ k : Fin nEdges,
         let e := edges[k.1]'k.2
-        ∃ w : (I.starG W_ws ℓ).adj.Walk (fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩)
-            (fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩),
+        ∃ w : (I.starG W_ws ℓ).adj.Walk (fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩)
+            (fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩),
           w.IsPath ∧ w.support.toFinset = fVS k ∧
           (∀ wIdx : Fin nVerts, wIdx.1 ≠ e.1 → wIdx.1 ≠ e.2 → fV wIdx ∉ w.support) ∧
-          (∀ x ∈ w.support, x ≠ fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩ →
-            x ≠ fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩ →
+          (∀ x ∈ w.support, x ≠ fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩ →
+            x ≠ fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩ →
             x ∈ PG.D → x ∈ W_ws.diskVerts (ℓ - 1)) := by
       intro k
-      set e := edges[k.1]'k.2 with he_def
+      wr_set e := edges[k.1]'k.2 with he_def
       have he_lt := hall_lt e (List.getElem_mem k.2)
       rw [sat_conj'] at hpaths
       have hk_sat := hpaths _ (List.mem_map.mpr ⟨k.1, List.mem_range.mpr k.2, rfl⟩)
       rw [List.getD_eq_getElem _ _ k.2, ← he_def] at hk_sat
       obtain ⟨hsp, hinExt, havoid, hpubPrev⟩ := hk_sat
-      rw [sat_simplePathForm (by omega) (by omega) (by omega) (by omega)
+      rw [sat_simplePathForm (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
         (by rw [hmkVS_P]; exact hfVS_sub k) (by rw [hmkES_E]; exact hfES_sub k)] at hsp
-      rw [hmkV fV fVS fES ⟨e.1, by omega⟩, hmkV fV fVS fES ⟨e.2, by omega⟩, hmkVS_P, hmkES_E] at hsp
+      rw [hmkV fV fVS fES ⟨e.1, by wr_omega⟩, hmkV fV fVS fES ⟨e.2, by wr_omega⟩, hmkVS_P, hmkES_E] at hsp
       obtain ⟨_, wC, hwC_path, hwC_P, _⟩ := hsp
       have hP_inExt : ∀ x ∈ fVS k, x ∈ I.diskExtVerts W_ws ℓ := by
         intro x hx
@@ -2870,7 +2870,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         have h2 := h1 (by
           change Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ∈ (mkEnv fV fVS fES).vsEnv (vsSnapPBase + k.1)
           rw [Function.update_self, hmkVS_P]; exact hx)
-        have hde := hmk_diskExt fV fVS fES (Function.update (mkEnv fV fVS fES).vEnv vScr x) ℓ vScr hℓq (vScr + 1) (vScr + 2) (by omega)
+        have hde := hmk_diskExt fV fVS fES (Function.update (mkEnv fV fVS fES).vEnv vScr x) ℓ vScr hℓq (vScr + 1) (vScr + 2) (by wr_omega)
         rw [Function.update_self] at hde
         exact hde.mp h2
       obtain ⟨wS, hwS_sup⟩ := hwalk_to_star wC (fun x hx => hP_inExt x (hwC_P ▸ List.mem_toFinset.mpr hx))
@@ -2885,8 +2885,8 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         rw [hmkV fV fVS fES wIdx, hmkVS_P] at hnot
         exact hnot (hwC_P ▸ List.mem_toFinset.mpr (hwS_sup ▸ hmem))
       · intro x hx hne1 hne2 hxD
-        have hne1' : x ≠ fV ⟨e.1, by omega⟩ := hne1
-        have hne2' : x ≠ fV ⟨e.2, by omega⟩ := hne2
+        have hne1' : x ≠ fV ⟨e.1, by wr_omega⟩ := hne1
+        have hne2' : x ≠ fV ⟨e.2, by wr_omega⟩ := hne2
         have hxP : x ∈ fVS k := hwC_P ▸ List.mem_toFinset.mpr (hwS_sup ▸ hx)
         rw [sat_allV] at hpubPrev
         have h1 := hpubPrev x (Finset.mem_range.mp (hfVS_sub k hxP))
@@ -2896,14 +2896,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ≠ Function.update (mkEnv fV fVS fES).vEnv vScr x (vSnapBase + e.1) ∧
             Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ≠ Function.update (mkEnv fV fVS fES).vEnv vScr x (vSnapBase + e.2) ∧
             Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ∈ (mkEnv fV fVS fES).vsEnv vsD
-          rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.1 ≠ vScr by omega),
-            Function.update_of_ne (show vSnapBase + e.2 ≠ vScr by omega),
-            hmkVS_P, hmkV fV fVS fES ⟨e.1, by omega⟩, hmkV fV fVS fES ⟨e.2, by omega⟩,
-            hmkVS_fixed fV fVS fES vsD (by omega), hD_eq]
+          rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.1 ≠ vScr by wr_omega),
+            Function.update_of_ne (show vSnapBase + e.2 ≠ vScr by wr_omega),
+            hmkVS_P, hmkV fV fVS fES ⟨e.1, by wr_omega⟩, hmkV fV fVS fES ⟨e.2, by wr_omega⟩,
+            hmkVS_fixed fV fVS fES vsD (by wr_omega), hD_eq]
           exact ⟨hxP, hne1', hne2', hxD⟩)
         have hdisk_sat := sat_vInDiskForm (C := C) (W := W) (PG := PG) (W_ws := W_ws)
           (env := { mkEnv fV fVS fES with vEnv := Function.update (mkEnv fV fVS fES).vEnv vScr x })
-          (ℓ := ℓ - 1) (by omega) (hmk_Part fV fVS fES) hCell_eq (v := vScr)
+          (ℓ := ℓ - 1) (by wr_omega) (hmk_Part fV fVS fES) hCell_eq (v := vScr)
         dsimp only at hdisk_sat
         rw [Function.update_self] at hdisk_sat
         exact hdisk_sat.mp h2
@@ -2913,8 +2913,8 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     have hphi_ext : ∀ i : Fin nVerts, fV i ∈ I.diskExtVerts W_ws ℓ := fun i => by
       by_cases hi : i.1 < pat.tCard
       · exact hprev_sub_cur (hold_spec i.1 hi).1
-      · obtain ⟨k, hk, hmem⟩ := hnew_cell (i.1 - pat.tCard) (by omega)
-        have hi_eq : (⟨pat.tCard + (i.1 - pat.tCard), by omega⟩ : Fin nVerts) = i := Fin.ext (by dsimp; omega)
+      · obtain ⟨k, hk, hmem⟩ := hnew_cell (i.1 - pat.tCard) (by wr_omega)
+        have hi_eq : (⟨pat.tCard + (i.1 - pat.tCard), by wr_omega⟩ : Fin nVerts) = i := Fin.ext (by dsimp; wr_omega)
         rw [hi_eq] at hmem
         have hfr := (hlr_cell k hk).2.2.2.1
         have hdisk : fV i ∈ W_ws.diskVerts ℓ := by
@@ -2936,7 +2936,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       rw [hall_adj] at hadj
       rcases hadj with h1 | h2
       · obtain ⟨k, hk, heq⟩ := List.mem_iff_getElem.mp h1; exact ⟨⟨k, hk⟩, heq⟩
-      · have := hall_lt (v, u) h2; omega
+      · have := hall_lt (v, u) h2; wr_omega
     let phiFn : ℕ → ℕ := fun u => if h : u < nVerts then fV ⟨u, h⟩ else 0
     let varphiFn : (u v : ℕ) → u < v → pat.toH'.graph.adj.Adj u v → (I.starRooted W_ws ℓ).graph.adj.Walk (phiFn u) (phiFn v) :=
       fun u v hlt hadj =>
@@ -2966,7 +2966,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         varphi_isPath := fun u v hlt hadj =>
           (SimpleGraph.Walk.isPath_copy _ _ _).mpr (hwalkOf _).1
         intern_avoid_branch := fun u v hlt hadj w hw hmem => by
-          set k := (hedge_idx u v hlt hadj).choose
+          wr_set k := (hedge_idx u v hlt hadj).choose
           have hw_lt : w < nVerts := Finset.mem_range.mp hw
           have hmem' : fV ⟨w, hw_lt⟩ ∈ (walkOf k).support.tail.dropLast := by
             rw [hvarphi_sup u v hlt hadj] at hmem
@@ -2978,8 +2978,8 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have hne2 : w ≠ (edges[k.1]'k.2).2 := fun h => hne_ends.2 (by congr 1; exact Fin.ext h)
           exact (hwalkOf k).2.2.1 ⟨w, hw_lt⟩ hne1 hne2 hsup
         intern_disjoint := fun u₁ v₁ h1 ha1 u₂ v₂ h2 ha2 hne x hx1 hx2 => by
-          set k₁ := (hedge_idx u₁ v₁ h1 ha1).choose
-          set k₂ := (hedge_idx u₂ v₂ h2 ha2).choose
+          wr_set k₁ := (hedge_idx u₁ v₁ h1 ha1).choose
+          wr_set k₂ := (hedge_idx u₂ v₂ h2 ha2).choose
           have hk₁ := (hedge_idx u₁ v₁ h1 ha1).choose_spec
           have hk₂ := (hedge_idx u₂ v₂ h2 ha2).choose_spec
           have hk_ne : k₁ ≠ k₂ := fun h => hne (by
@@ -2993,18 +2993,18 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have hs2 : x ∈ fVS k₂ := (hwalkOf k₂).2.1 ▸ List.mem_toFinset.mpr (List.mem_of_mem_tail (List.dropLast_subset _ hx2))
           suffices ∀ a b : Fin nEdges, a.1 < b.1 →
               ∀ y ∈ fVS a, y ∈ fVS b →
-                y ≠ fV ⟨(edges[a.1]'a.2).1, by have := hall_lt _ (List.getElem_mem a.2); omega⟩ →
-                y ≠ fV ⟨(edges[a.1]'a.2).2, by have := hall_lt _ (List.getElem_mem a.2); omega⟩ →
-                y ≠ fV ⟨(edges[b.1]'b.2).1, by have := hall_lt _ (List.getElem_mem b.2); omega⟩ →
-                y ≠ fV ⟨(edges[b.1]'b.2).2, by have := hall_lt _ (List.getElem_mem b.2); omega⟩ → False by
+                y ≠ fV ⟨(edges[a.1]'a.2).1, by have := hall_lt _ (List.getElem_mem a.2); wr_omega⟩ →
+                y ≠ fV ⟨(edges[a.1]'a.2).2, by have := hall_lt _ (List.getElem_mem a.2); wr_omega⟩ →
+                y ≠ fV ⟨(edges[b.1]'b.2).1, by have := hall_lt _ (List.getElem_mem b.2); wr_omega⟩ →
+                y ≠ fV ⟨(edges[b.1]'b.2).2, by have := hall_lt _ (List.getElem_mem b.2); wr_omega⟩ → False by
             rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hk_ne) with hlt | hgt
             · exact this k₁ k₂ hlt x hs1 hs2 hne1.1 hne1.2 hne2.1 hne2.2
             · exact this k₂ k₁ hgt x hs2 hs1 hne2.1 hne2.2 hne1.1 hne1.2
           intro a b hab y hy1 hy2 ha1' ha2' hb1' hb2'
           rw [sat_conj'] at hdisjP
           have hbad := hdisjP _ (List.mem_flatMap.mpr ⟨a.1, List.mem_range.mpr a.2,
-            List.mem_map.mpr ⟨b.1 - a.1 - 1, List.mem_range.mpr (by change b.1 - a.1 - 1 < nEdges - (a.1 + 1); omega), rfl⟩⟩)
-          rw [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by omega] at hbad
+            List.mem_map.mpr ⟨b.1 - a.1 - 1, List.mem_range.mpr (by change b.1 - a.1 - 1 < nEdges - (a.1 + 1); wr_omega), rfl⟩⟩)
+          rw [show a.1 + 1 + (b.1 - a.1 - 1) = b.1 by wr_omega] at hbad
           change ¬ ∃ z < C.n,
             Function.update (mkEnv fV fVS fES).vEnv vScr z vScr ∈ (mkEnv fV fVS fES).vsEnv (vsSnapPBase + a.1) ∧
             Function.update (mkEnv fV fVS fES).vEnv vScr z vScr ∈ (mkEnv fV fVS fES).vsEnv (vsSnapPBase + b.1) ∧
@@ -3017,13 +3017,13 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have ha_lt := hall_lt _ (List.getElem_mem a.2)
           have hb_lt := hall_lt _ (List.getElem_mem b.2)
           rw [List.getD_eq_getElem _ _ a.2, List.getD_eq_getElem _ _ b.2, Function.update_self,
-            Function.update_of_ne (show vSnapBase + (edges[a.1]'a.2).1 ≠ vScr by omega),
-            Function.update_of_ne (show vSnapBase + (edges[a.1]'a.2).2 ≠ vScr by omega),
-            Function.update_of_ne (show vSnapBase + (edges[b.1]'b.2).1 ≠ vScr by omega),
-            Function.update_of_ne (show vSnapBase + (edges[b.1]'b.2).2 ≠ vScr by omega),
+            Function.update_of_ne (show vSnapBase + (edges[a.1]'a.2).1 ≠ vScr by wr_omega),
+            Function.update_of_ne (show vSnapBase + (edges[a.1]'a.2).2 ≠ vScr by wr_omega),
+            Function.update_of_ne (show vSnapBase + (edges[b.1]'b.2).1 ≠ vScr by wr_omega),
+            Function.update_of_ne (show vSnapBase + (edges[b.1]'b.2).2 ≠ vScr by wr_omega),
             hmkVS_P fV fVS fES a, hmkVS_P fV fVS fES b,
-            hmkV fV fVS fES ⟨(edges[a.1]'a.2).1, by omega⟩, hmkV fV fVS fES ⟨(edges[a.1]'a.2).2, by omega⟩,
-            hmkV fV fVS fES ⟨(edges[b.1]'b.2).1, by omega⟩, hmkV fV fVS fES ⟨(edges[b.1]'b.2).2, by omega⟩]
+            hmkV fV fVS fES ⟨(edges[a.1]'a.2).1, by wr_omega⟩, hmkV fV fVS fES ⟨(edges[a.1]'a.2).2, by wr_omega⟩,
+            hmkV fV fVS fES ⟨(edges[b.1]'b.2).1, by wr_omega⟩, hmkV fV fVS fES ⟨(edges[b.1]'b.2).2, by wr_omega⟩]
           exact ⟨hy1, hy2, ha1', ha2', hb1', hb2'⟩ }
     -- 6. Build `P : I.PartialSolution W_ws ℓ η` and verify `I.camera W_ws ℓ η P = patToSnap ...`!
     have hC_eq : pat.toH'.graph.verts \ H.graph.verts = (Finset.range pat.s).image (pat.tCard + ·) := by
@@ -3033,15 +3033,15 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       · rintro ⟨hxV, hxH⟩
         have hge : pat.tCard ≤ x := by
           by_contra hlt
-          have hmem : x ∈ pat.toH'.graph.verts ∩ H.graph.verts := by rw [hH_inter, Finset.mem_range]; omega
+          have hmem : x ∈ pat.toH'.graph.verts ∩ H.graph.verts := by rw [hH_inter, Finset.mem_range]; wr_omega
           exact hxH (Finset.mem_inter.mp hmem).2
         simp only [FolioApexSnapPattern.toH', Finset.mem_range] at hxV
-        exact ⟨x - pat.tCard, by omega, by omega⟩
+        exact ⟨x - pat.tCard, by wr_omega, by wr_omega⟩
       · rintro ⟨c, hc, rfl⟩
-        refine ⟨Finset.mem_range.mpr (by omega), fun hxH => ?_⟩
+        refine ⟨Finset.mem_range.mpr (by wr_omega), fun hxH => ?_⟩
         have hmem : pat.tCard + c ∈ pat.toH'.graph.verts ∩ H.graph.verts :=
-          Finset.mem_inter.mpr ⟨Finset.mem_range.mpr (by omega), hxH⟩
-        rw [hH_inter, Finset.mem_range] at hmem; omega
+          Finset.mem_inter.mpr ⟨Finset.mem_range.mpr (by wr_omega), hxH⟩
+        rw [hH_inter, Finset.mem_range] at hmem; wr_omega
     have hTP_size : (pat.toH'.graph.verts ∩ H.graph.verts).card +
         (pat.toH'.graph.edgePairs.filter fun p => p.1 ∈ H.graph.verts ∧ p.2 ∈ H.graph.verts).card ≤ I.snapBound := by
       rw [hH_inter, Finset.card_range]
@@ -3060,17 +3060,17 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
               rcases h1 with (he | ⟨c, _, hEq⟩) | ⟨c, _, hEq⟩
               · exact he
               · cases hfc : pat.f.getD c (Sum.inl 0) with
-                | inl u' => simp only [hfc] at hEq; injection hEq with hEq'; have := congrArg Prod.snd hEq'; omega
+                | inl u' => simp only [hfc] at hEq; injection hEq with hEq'; have := congrArg Prod.snd hEq'; wr_omega
                 | inr _ => simp only [hfc] at hEq; cases hEq
               · cases hfc : pat.f.getD c (Sum.inl 0) with
                 | inl _ => simp only [hfc] at hEq; cases hEq
                 | inr c' =>
                   simp only [hfc] at hEq; split_ifs at hEq
-                  injection hEq with hEq'; have := congrArg Prod.snd hEq'; omega
-            · have := hall_lt (v, u) h2; omega
+                  injection hEq with hEq'; have := congrArg Prod.snd hEq'; wr_omega
+            · have := hall_lt (v, u) h2; wr_omega
           · intro he
             have hlt := hed_lt (u, v) he
-            have huI : u ∈ pat.toH'.graph.verts ∩ H.graph.verts := hH_inter ▸ Finset.mem_range.mpr (by omega)
+            have huI : u ∈ pat.toH'.graph.verts ∩ H.graph.verts := hH_inter ▸ Finset.mem_range.mpr (by wr_omega)
             have hvI : v ∈ pat.toH'.graph.verts ∩ H.graph.verts := hH_inter ▸ Finset.mem_range.mpr hlt.2
             exact ⟨⟨⟨(Finset.mem_inter.mp huI).1, (Finset.mem_inter.mp hvI).1⟩, hlt.1,
               Or.inl (List.mem_append_left _ (List.mem_append_left _ he))⟩,
@@ -3085,23 +3085,23 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     have hV_split : pat.toH'.graph.verts = Finset.range pat.tCard ∪ (pat.toH'.graph.verts \ H.graph.verts) := by
       rw [hC_eq]; ext x; simp only [FolioApexSnapPattern.toH', Finset.mem_union, Finset.mem_range, Finset.mem_image]
       constructor
-      · intro hx; by_cases h : x < pat.tCard; exact Or.inl h; exact Or.inr ⟨x - pat.tCard, by omega, by omega⟩
-      · rintro (h | ⟨c, hc, rfl⟩) <;> omega
+      · intro hx; by_cases h : x < pat.tCard; exact Or.inl h; exact Or.inr ⟨x - pat.tCard, by wr_omega, by wr_omega⟩
+      · rintro (h | ⟨c, hc, rfl⟩) <;> wr_omega
     have hTC_disj : Disjoint (Finset.range pat.tCard) (pat.toH'.graph.verts \ H.graph.verts) := by
       rw [hC_eq, Finset.disjoint_left]; intro x hx1 hx2
-      rw [Finset.mem_range] at hx1; obtain ⟨c, _, rfl⟩ := Finset.mem_image.mp hx2; omega
+      rw [Finset.mem_range] at hx1; obtain ⟨c, _, rfl⟩ := Finset.mem_image.mp hx2; wr_omega
     have hC_in_W : ∀ c ∈ pat.toH'.graph.verts \ H.graph.verts, M_phys.phi c ∈ W_ws.verts := by
       intro x hx
       rw [hC_eq] at hx; obtain ⟨c, hc, rfl⟩ := Finset.mem_image.mp hx
       have hc' : c < pat.s := Finset.mem_range.mp hc
       obtain ⟨k, hk, hmem⟩ := hnew_cell c hc'
       change (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.verts
-      rw [dite_eq_left_of_eq_true (eq_true (by omega))]
+      rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
       exact W_ws.cell_sub_verts _ _ hmem
     have hT_in_prev : ∀ u ∈ Finset.range pat.tCard, M_phys.phi u ∈ I.diskExtVerts W_ws (ℓ - 1) := by
       intro u hu; rw [Finset.mem_range] at hu
       change (if h : u < nVerts then fV ⟨u, h⟩ else 0) ∈ I.diskExtVerts W_ws (ℓ - 1)
-      rw [dite_eq_left_of_eq_true (eq_true (by omega))]
+      rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
       exact (hold_spec u hu).1
     let P : I.PartialSolution W_ws ℓ η :=
       { H := H
@@ -3113,20 +3113,20 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         out := outFn
         rep_in_prev := (hrep_iff M_phys (Finset.range pat.tCard) (pat.toH'.graph.verts \ H.graph.verts)
             hV_split hTC_disj hC_in_W hT_in_prev).mpr fun u v hlt hadj x hx hx1 hx2 hxD => by
-          set k := (hedge_idx u v hlt hadj).choose
+          wr_set k := (hedge_idx u v hlt hadj).choose
           have hk := (hedge_idx u v hlt hadj).choose_spec
           have hu : u < nVerts := Finset.mem_range.mp (pat.toH'.graph.adj_verts u v hadj).1
           have hv : v < nVerts := Finset.mem_range.mp (pat.toH'.graph.adj_verts u v hadj).2
           have hx' : x ∈ (walkOf k).support := by
             change x ∈ (varphiFn u v hlt hadj).support at hx
             rw [hvarphi_sup u v hlt hadj] at hx; exact hx
-          have hx1' : x ≠ fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ := by
-            have hEq : fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ = M_phys.phi u := by
+          have hx1' : x ≠ fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ := by
+            have hEq : fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ = M_phys.phi u := by
               change _ = if h : u < nVerts then fV ⟨u, h⟩ else 0
               rw [dite_eq_left_of_eq_true (eq_true hu)]; congr 1; exact Fin.ext (congrArg Prod.fst hk)
             exact hEq.symm ▸ hx1
-          have hx2' : x ≠ fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ := by
-            have hEq : fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ = M_phys.phi v := by
+          have hx2' : x ≠ fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ := by
+            have hEq : fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ = M_phys.phi v := by
               change _ = if h : v < nVerts then fV ⟨v, h⟩ else 0
               rw [dite_eq_left_of_eq_true (eq_true hv)]; congr 1; exact Fin.ext (congrArg Prod.snd hk)
             exact hEq.symm ▸ hx2
@@ -3136,7 +3136,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           have hc' : c < pat.s := Finset.mem_range.mp hc
           obtain ⟨k, hk, hmem⟩ := hnew_cell c hc'
           change ∃ i j, _ ∧ _ ∧ (if h : pat.tCard + c < nVerts then fV ⟨pat.tCard + c, h⟩ else 0) ∈ W_ws.cell i j
-          rw [dite_eq_left_of_eq_true (eq_true (by omega))]
+          rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
           exact ⟨⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩, ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩,
             (hlr_cell k hk).2.2.2.1, (hlr_cell k hk).2.2.2.2, hmem⟩
         noose_uniq := fun i j hfr v₁ hv₁ v₂ hv₂ hm₁ hm₂ => by
@@ -3149,13 +3149,13 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             change (if h : v₂ < nVerts then fV ⟨v₂, h⟩ else 0) ∈ W_ws.cell i j at hm₂
             rwa [dite_eq_left_of_eq_true (eq_true hv2_lt)] at hm₂
           have hv1_ge : pat.tCard ≤ v₁ := by
-            by_contra hlt; exact hprev_disj_frame i j hfr _ (hold_spec v₁ (by omega)).1 hm₁'
+            by_contra hlt; exact hprev_disj_frame i j hfr _ (hold_spec v₁ (by wr_omega)).1 hm₁'
           have hv2_ge : pat.tCard ≤ v₂ := by
-            by_contra hlt; exact hprev_disj_frame i j hfr _ (hold_spec v₂ (by omega)).1 hm₂'
-          obtain ⟨k₁, hk₁, hc₁⟩ := hnew_cell (v₁ - pat.tCard) (by omega)
-          obtain ⟨k₂, hk₂, hc₂⟩ := hnew_cell (v₂ - pat.tCard) (by omega)
-          have heq1 : (⟨pat.tCard + (v₁ - pat.tCard), by omega⟩ : Fin nVerts) = ⟨v₁, hv1_lt⟩ := Fin.ext (by dsimp; omega)
-          have heq2 : (⟨pat.tCard + (v₂ - pat.tCard), by omega⟩ : Fin nVerts) = ⟨v₂, hv2_lt⟩ := Fin.ext (by dsimp; omega)
+            by_contra hlt; exact hprev_disj_frame i j hfr _ (hold_spec v₂ (by wr_omega)).1 hm₂'
+          obtain ⟨k₁, hk₁, hc₁⟩ := hnew_cell (v₁ - pat.tCard) (by wr_omega)
+          obtain ⟨k₂, hk₂, hc₂⟩ := hnew_cell (v₂ - pat.tCard) (by wr_omega)
+          have heq1 : (⟨pat.tCard + (v₁ - pat.tCard), by wr_omega⟩ : Fin nVerts) = ⟨v₁, hv1_lt⟩ := Fin.ext (by dsimp; wr_omega)
+          have heq2 : (⟨pat.tCard + (v₂ - pat.tCard), by wr_omega⟩ : Fin nVerts) = ⟨v₂, hv2_lt⟩ := Fin.ext (by dsimp; wr_omega)
           rw [heq1] at hc₁; rw [heq2] at hc₂
           have hp1 : (⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩, ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩) = (i, j) := by
             by_contra hne; exact Finset.disjoint_left.mp (W_ws.cell_disj _ _ _ _ hne) hc₁ hm₁'
@@ -3173,16 +3173,16 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           subst hk12
           by_contra hne
           rcases lt_or_gt_of_ne hne with hlt | hgt
-          · have := hnew_ord (v₁ - pat.tCard) (v₂ - pat.tCard) (by omega) (by omega) (by omega)
-              k₁ k₁ hk₁ hk₁ (heq1.symm ▸ hc₁) (heq2.symm ▸ hc₂); omega
-          · have := hnew_ord (v₂ - pat.tCard) (v₁ - pat.tCard) (by omega) (by omega) (by omega)
-              k₁ k₁ hk₁ hk₁ (heq2.symm ▸ hc₂) (heq1.symm ▸ hc₁); omega
+          · have := hnew_ord (v₁ - pat.tCard) (v₂ - pat.tCard) (by wr_omega) (by wr_omega) (by wr_omega)
+              k₁ k₁ hk₁ hk₁ (heq1.symm ▸ hc₁) (heq2.symm ▸ hc₂); wr_omega
+          · have := hnew_ord (v₂ - pat.tCard) (v₁ - pat.tCard) (by wr_omega) (by wr_omega) (by wr_omega)
+              k₁ k₁ hk₁ hk₁ (heq2.symm ▸ hc₂) (heq1.symm ▸ hc₁); wr_omega
         out_sub := fun u hu x hx => by
           have huT : u < pat.tCard := Finset.mem_range.mp (hH_inter ▸ (Finset.mem_sdiff.mp hu).1)
           simp only [outFn, huT, ↓reduceIte, Finset.mem_filter, Finset.mem_image, Finset.mem_univ, true_and] at hx
           obtain ⟨_, j, hj, rfl⟩ := hx
           change ap j ∈ I.A ∧ I.G.graph.adj.Adj (ap j) (if h : u < nVerts then fV ⟨u, h⟩ else 0)
-          rw [dite_eq_left_of_eq_true (eq_true (by omega))]
+          rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]
           exact ⟨hap_mem j, (hold_spec u huT).2 j.1 hj j.2⟩ }
     refine ⟨P, ?_⟩
     -- Prove `I.camera W_ws ℓ η P = patToSnap I ap hap_mem pat hv_copy`!
@@ -3198,7 +3198,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     have hcL_eq : P.cList = (List.range pat.s).map (pat.tCard + ·) := by
       have hC_len : P.cList.length = pat.s := by
         rw [P.cList_length]; change (pat.toH'.graph.verts \ H.graph.verts).card = pat.s
-        rw [hC_eq, Finset.card_image_of_injective _ (fun _ _ h => by omega), Finset.card_range]
+        rw [hC_eq, Finset.card_image_of_injective _ (fun _ _ h => by wr_omega), Finset.card_range]
       -- Both lists have length `pat.s`, contain the same elements `tCard + c`, and are strictly sorted by `P.cKey`!
       have hkey_mono : ∀ c₁ c₂ (hc₁ : c₁ < pat.s) (hc₂ : c₂ < pat.s), c₁ < c₂ →
           P.cKey (pat.tCard + c₁) < P.cKey (pat.tCard + c₂) := by
@@ -3213,9 +3213,9 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           change pat.tCard + c₂ ∈ pat.toH'.graph.verts \ H.graph.verts
           rw [hC_eq]; exact Finset.mem_image_of_mem _ (Finset.mem_range.mpr hc₂)
         have hopt1 := P.cellOfOpt_eq_of_mem_cell hmem1 (p := (⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩, ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩))
-          (by change (if h : pat.tCard + c₁ < nVerts then fV ⟨pat.tCard + c₁, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by omega))]; exact hm₁)
+          (by change (if h : pat.tCard + c₁ < nVerts then fV ⟨pat.tCard + c₁, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₁)
         have hopt2 := P.cellOfOpt_eq_of_mem_cell hmem2 (p := (⟨(lrCells[k₂]'hk₂).1, (hlr_cell k₂ hk₂).1⟩, ⟨(lrCells[k₂]'hk₂).2.1, (hlr_cell k₂ hk₂).2.1⟩))
-          (by change (if h : pat.tCard + c₂ < nVerts then fV ⟨pat.tCard + c₂, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by omega))]; exact hm₂)
+          (by change (if h : pat.tCard + c₂ < nVerts then fV ⟨pat.tCard + c₂, h⟩ else 0) ∈ _; rw [dite_eq_left_of_eq_true (eq_true (by wr_omega))]; exact hm₂)
         unfold FlpszInstance.PartialSolution.cKey
         rw [hopt1, hopt2]
         exact (Workspace.frameLt_iff_frameKey_lt (hlr_cell k₁ hk₁).2.2.2.1 (hlr_cell k₂ hk₂).2.2.2.1).mp
@@ -3235,7 +3235,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           exact le_of_lt (hkey_mono i j hi hj hij)
         · refine (List.perm_ext_iff_of_nodup ?_ ?_).mpr fun k => ?_
           · exact P.cList_nodup.map_on fun u hu v hv h => P.cKey_inj_on_C (P.mem_cList.mp hu) (P.mem_cList.mp hv) h
-          · refine ((List.nodup_range.map (fun _ _ h => by omega)).map_on fun u hu v hv h => ?_)
+          · refine ((List.nodup_range.map (fun _ _ h => by wr_omega)).map_on fun u hu v hv h => ?_)
             have huC : u ∈ P.C_set := by
               obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hu; rw [List.mem_range] at hc
               change pat.tCard + c ∈ pat.toH'.graph.verts \ H.graph.verts
@@ -3295,18 +3295,18 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             rcases h1 with (he | ⟨c, _, hEq⟩) | ⟨c, _, hEq⟩
             · exact he
             · cases hfc : pat.f.getD c (Sum.inl 0) with
-              | inl u' => simp only [hfc] at hEq; injection hEq with hEq'; have := congrArg Prod.snd hEq'; omega
+              | inl u' => simp only [hfc] at hEq; injection hEq with hEq'; have := congrArg Prod.snd hEq'; wr_omega
               | inr _ => simp only [hfc] at hEq; cases hEq
             · cases hfc : pat.f.getD c (Sum.inl 0) with
               | inl _ => simp only [hfc] at hEq; cases hEq
               | inr c' =>
                 simp only [hfc] at hEq; split_ifs at hEq
-                injection hEq with hEq'; have := congrArg Prod.snd hEq'; omega
-          · have h2' := hall_lt (j.1, i.1) h2; dsimp at hlt; omega
+                injection hEq with hEq'; have := congrArg Prod.snd hEq'; wr_omega
+          · have h2' := hall_lt (j.1, i.1) h2; dsimp at hlt; wr_omega
         exact ⟨(i.1, j.1), he, rfl⟩
       · rintro ⟨p, hp, rfl⟩
         have hlt := hed_lt p hp
-        refine ⟨(⟨p.1, by omega⟩, ⟨p.2, by omega⟩), ⟨by dsimp; exact hlt.1, by dsimp; omega, by dsimp; exact hlt.2, ?_⟩, rfl⟩
+        refine ⟨(⟨p.1, by wr_omega⟩, ⟨p.2, by wr_omega⟩), ⟨by dsimp; exact hlt.1, by dsimp; wr_omega, by dsimp; exact hlt.2, ?_⟩, rfl⟩
         change pat.toH'.graph.adj.Adj p.1 p.2
         rw [hall_adj]; exact Or.inl (List.mem_append_left _ (List.mem_append_left _ hp))
     have hout_eq : (I.camera W_ws ℓ η P).out = (patToSnap I ap hap_mem pat hv).out := by
@@ -3385,14 +3385,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           exact ⟨fun hi => ⟨i.1, hi, rfl⟩, fun ⟨_, h, heq⟩ => heq ▸ h⟩
         rw [hsub, Finset.card_image_of_injective _ (fun _ _ h => Subtype.ext (congrArg Fin.val h)),
             Finset.card_attach, Finset.card_range]
-      omega
+      wr_omega
     have hC_len : P.cList.length = pat.s := by
       have := congrArg (fun σ => σ.s.1) hcam
       simpa [FlpszInstance.camera, patToSnap] using this
     -- Map `i : Fin nVerts` to the corresponding vertex `vOf i ∈ P.H'.graph.verts`, then `fV i := P.M_phys.phi (vOf i)`!
     let vOf : Fin nVerts → ℕ := fun i =>
-      if h : i.1 < pat.tCard then P.tList[i.1]'(by omega)
-      else P.cList[i.1 - pat.tCard]'(by omega)
+      if h : i.1 < pat.tCard then P.tList[i.1]'(by wr_omega)
+      else P.cList[i.1 - pat.tCard]'(by wr_omega)
     have hvOf_mem : ∀ i : Fin nVerts, vOf i ∈ P.H'.graph.verts := fun i => by
       dsimp only [vOf]; split_ifs with h
       · exact (Finset.mem_inter.mp (P.mem_tList.mp (List.getElem_mem _))).1
@@ -3402,14 +3402,14 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       dsimp only [vOf] at hij
       split_ifs at hij with hi hj
       · exact Fin.ext ((List.Nodup.getElem_inj_iff P.tList_nodup).mp hij)
-      · have h1 := P.mem_tList.mp (List.getElem_mem (by omega : i.1 < P.tList.length))
-        have h2 := P.mem_cList.mp (List.getElem_mem (by omega : j.1 - pat.tCard < P.cList.length))
+      · have h1 := P.mem_tList.mp (List.getElem_mem (by wr_omega : i.1 < P.tList.length))
+        have h2 := P.mem_cList.mp (List.getElem_mem (by wr_omega : j.1 - pat.tCard < P.cList.length))
         exact absurd (Finset.mem_inter.mp (hij ▸ h1)).2 (Finset.mem_sdiff.mp h2).2
-      · have h1 := P.mem_cList.mp (List.getElem_mem (by omega : i.1 - pat.tCard < P.cList.length))
-        have h2 := P.mem_tList.mp (List.getElem_mem (by omega : j.1 < P.tList.length))
+      · have h1 := P.mem_cList.mp (List.getElem_mem (by wr_omega : i.1 - pat.tCard < P.cList.length))
+        have h2 := P.mem_tList.mp (List.getElem_mem (by wr_omega : j.1 < P.tList.length))
         exact absurd (Finset.mem_inter.mp (hij.symm ▸ h2)).2 (Finset.mem_sdiff.mp h1).2
       · have := (List.Nodup.getElem_inj_iff P.cList_nodup).mp hij
-        exact Fin.ext (by omega)
+        exact Fin.ext (by wr_omega)
     let fV : Fin nVerts → ℕ := fun i => P.M_phys.phi (vOf i)
     have hfV_inj : Function.Injective fV := fun i j h => hvOf_inj (P.M_phys.phi_inj _ (hvOf_mem i) _ (hvOf_mem j) h)
     have hfV_ext : ∀ i : Fin nVerts, fV i ∈ I.diskExtVerts W_ws ℓ := fun i =>
@@ -3422,23 +3422,23 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     -- Every edge `e = edges[k]` maps to an adjacency `P.H'.graph.adj.Adj (vOf e.1) (vOf e.2)`!
     have hedges_adj : ∀ k : Fin nEdges,
         let e := edges[k.1]'k.2
-        P.H'.graph.adj.Adj (vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩)
-          (vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩) := by
+        P.H'.graph.adj.Adj (vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩)
+          (vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩) := by
       intro k
-      set e := edges[k.1]'k.2 with he_def
+      wr_set e := edges[k.1]'k.2 with he_def
       have he_mem : e ∈ pat.allEdges := List.getElem_mem k.2
       have he_lt := hall_lt e he_mem
-      change P.H'.graph.adj.Adj (vOf ⟨e.1, by omega⟩) (vOf ⟨e.2, by omega⟩)
+      change P.H'.graph.adj.Adj (vOf ⟨e.1, by wr_omega⟩) (vOf ⟨e.2, by wr_omega⟩)
       simp only [FolioApexSnapPattern.allEdges, List.mem_append, List.mem_filterMap, List.mem_range] at he_mem
       rcases he_mem with (h1 | ⟨c, hc, h2⟩) | ⟨c, hc, h2⟩
       · have hlt := hed_lt e h1
-        have hmem_snap : s(⟨e.1, by omega⟩, ⟨e.2, by omega⟩) ∈ (I.camera W_ws ℓ η P).edges := by
+        have hmem_snap : s(⟨e.1, by wr_omega⟩, ⟨e.2, by wr_omega⟩) ∈ (I.camera W_ws ℓ η P).edges := by
           rw [hcam]; simp only [patToSnap, List.mem_toFinset, List.mem_map, List.mem_attach, true_and, Subtype.exists]
           exact ⟨e, h1, rfl⟩
         simp only [FlpszInstance.camera, Finset.mem_image, Finset.mem_filter, Finset.mem_univ, true_and] at hmem_snap
         obtain ⟨⟨i, j⟩, ⟨_, hi, hj, hadj⟩, hsym⟩ := hmem_snap
         rw [Sym2.eq_iff] at hsym
-        simp only [vOf, show e.1 < pat.tCard by omega, hlt.2, ↓reduceDIte]
+        simp only [vOf, show e.1 < pat.tCard by wr_omega, hlt.2, ↓reduceDIte]
         rcases hsym with ⟨h1', h2'⟩ | ⟨h1', h2'⟩
         · have hi' : i.1 = e.1 := congrArg Fin.val h1'
           have hj' : j.1 = e.2 := congrArg Fin.val h2'
@@ -3450,7 +3450,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         | inl u =>
           simp only [hfc] at h2; injection h2 with h2'
           have hu_lt : u < pat.tCard := by have := hf_ok c hc; rw [hfc] at this; exact this
-          have hcL : c < (I.camera W_ws ℓ η P).s.1 := by change c < P.cList.length; omega
+          have hcL : c < (I.camera W_ws ℓ η P).s.1 := by change c < P.cList.length; wr_omega
           have hfv : snapFVal (I.camera W_ws ℓ η P) c hcL = Sum.inl u :=
             (hf_val c hcL hc).trans (patToSnap_fVal_inl hap_mem hv hc hfc)
           unfold snapFVal at hfv
@@ -3463,10 +3463,10 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             have he1 : e.1 = u := (congrArg Prod.fst h2').symm
             have he2 : e.2 = pat.tCard + c := (congrArg Prod.snd h2').symm
             dsimp only [vOf]
-            rw [dite_eq_left_of_eq_true (eq_true (by omega)), dite_eq_right_of_eq_false (eq_false (by omega))]
+            rw [dite_eq_left_of_eq_true (eq_true (by wr_omega)), dite_eq_right_of_eq_false (eq_false (by wr_omega))]
             convert hadj.symm using 2
-            · omega
-            · congr 1; omega
+            · wr_omega
+            · congr 1; wr_omega
           | inr j => rw [hcf'] at hfv; cases hfv
         | inr _ => simp only [hfc] at h2; cases h2
       · cases hfc : pat.f.getD c (Sum.inl 0) with
@@ -3475,7 +3475,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           simp only [hfc] at h2; split_ifs at h2 with hcc'
           injection h2 with he_eq
           have hc'_lt : c' < pat.s := by have := hf_ok c hc; rw [hfc] at this; exact this.1
-          have hcL : c < (I.camera W_ws ℓ η P).s.1 := by change c < P.cList.length; omega
+          have hcL : c < (I.camera W_ws ℓ η P).s.1 := by change c < P.cList.length; wr_omega
           have hfv : snapFVal (I.camera W_ws ℓ η P) c hcL = Sum.inr c' :=
             (hf_val c hcL hc).trans (patToSnap_fVal_inr hap_mem hv hc hfc)
           unfold snapFVal at hfv
@@ -3488,10 +3488,10 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             have he1 : e.1 = pat.tCard + c := (congrArg Prod.fst he_eq).symm
             have he2 : e.2 = pat.tCard + c' := (congrArg Prod.snd he_eq).symm
             dsimp only [vOf]
-            rw [dite_eq_right_of_eq_false (eq_false (by omega)), dite_eq_right_of_eq_false (eq_false (by omega))]
+            rw [dite_eq_right_of_eq_false (eq_false (by wr_omega)), dite_eq_right_of_eq_false (eq_false (by wr_omega))]
             convert hsp using 2
-            · congr 1; omega
-            · congr 1; omega
+            · congr 1; wr_omega
+            · congr 1; wr_omega
     have hvarphi_congr : ∀ {u₁ v₁ u₂ v₂ : ℕ} (h1 : u₁ < v₁) (ha1 : P.H'.graph.adj.Adj u₁ v₁)
         (h2 : u₂ < v₂) (ha2 : P.H'.graph.adj.Adj u₂ v₂),
         u₁ = u₂ → v₁ = v₂ → (P.M_phys.varphi u₁ v₁ h1 ha1).support = (P.M_phys.varphi u₂ v₂ h2 ha2).support := by
@@ -3499,22 +3499,22 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
     -- Build the `C`-walks `walkC k` from `P.M_phys.varphi` for each edge `k : Fin nEdges`!
     have hwalkC_ex : ∀ k : Fin nEdges,
         let e := edges[k.1]'k.2
-        ∃ wC : C.adj.Walk (fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩)
-            (fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩),
+        ∃ wC : C.adj.Walk (fV ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩)
+            (fV ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩),
           wC.IsPath ∧
           (∀ x ∈ wC.support, x ∈ I.diskExtVerts W_ws ℓ) ∧
           (∀ x ∈ wC.support.tail.dropLast, ∀ i : Fin nVerts, fV i ≠ x) ∧
           (∀ u v (hlt : u < v) (ha : P.H'.graph.adj.Adj u v),
-            ((u = vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩ ∧
-              v = vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩) ∨
-             (u = vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); omega⟩ ∧
-              v = vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); omega⟩)) →
+            ((u = vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩ ∧
+              v = vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩) ∨
+             (u = vOf ⟨e.2, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩ ∧
+              v = vOf ⟨e.1, by have := hall_lt e (List.getElem_mem k.2); wr_omega⟩)) →
             ∀ x, x ∈ wC.support ↔ x ∈ (P.M_phys.varphi u v hlt ha).support) := by
       intro k
-      set e := edges[k.1]'k.2 with he_def
+      wr_set e := edges[k.1]'k.2 with he_def
       have he_lt := hall_lt e (List.getElem_mem k.2)
-      let i1 : Fin nVerts := ⟨e.1, by omega⟩
-      let i2 : Fin nVerts := ⟨e.2, by omega⟩
+      let i1 : Fin nVerts := ⟨e.1, by wr_omega⟩
+      let i2 : Fin nVerts := ⟨e.2, by wr_omega⟩
       have hadj : P.H'.graph.adj.Adj (vOf i1) (vOf i2) := hedges_adj k
       have hne_v : vOf i1 ≠ vOf i2 := P.H'.graph.adj.ne_of_adj hadj
       rcases lt_or_gt_of_ne hne_v with hlt | hgt
@@ -3526,7 +3526,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
           exact P.M_phys.intern_avoid_branch _ _ hlt hadj (vOf i) (hvOf_mem i) (by change P.M_phys.phi (vOf i) = x at hi; rw [hi]; exact hx')
         · rcases hpair with ⟨hu, hv'⟩ | ⟨hu, hv'⟩
           · exact (congrArg (x ∈ ·) (hwC.trans (hvarphi_congr hlt hadj huv ha hu.symm hv'.symm))).to_iff
-          · have hu' : u = vOf i2 := hu; have hv'' : v = vOf i1 := hv'; omega
+          · have hu' : u = vOf i2 := hu; have hv'' : v = vOf i1 := hv'; wr_omega
       · obtain ⟨hsup, wC, hwC⟩ := hwalk_from_star (P.M_phys.varphi (vOf i2) (vOf i1) hgt hadj.symm) (hfV_ext i2)
         refine ⟨wC.reverse, by
             rw [SimpleGraph.Walk.isPath_def, SimpleGraph.Walk.support_reverse, List.nodup_reverse, hwC]
@@ -3546,7 +3546,7 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
             (mem_intern_of_mem_support _ (P.M_phys.varphi_isPath _ _ hgt hadj.symm)
               (hx_eq.symm ▸ hx_sup) (by rw [hx_eq]; exact hx_ne.2) (by rw [hx_eq]; exact hx_ne.1))
         · rcases hpair with ⟨hu, hv'⟩ | ⟨hu, hv'⟩
-          · have hu' : u = vOf i1 := hu; have hv'' : v = vOf i2 := hv'; omega
+          · have hu' : u = vOf i1 := hu; have hv'' : v = vOf i2 := hv'; wr_omega
           · rw [SimpleGraph.Walk.support_reverse, List.mem_reverse]
             exact (congrArg (x ∈ ·) (hwC.trans (hvarphi_congr hgt hadj.symm huv ha hu.symm hv'.symm))).to_iff
     choose walkC hwalkC using hwalkC_ex
@@ -3594,27 +3594,27 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       rw [List.mem_range] at hi hd
       change i < nVerts at hi; change d < nVerts - (i + 1) at hd
       change (mkEnv fV fVS fES).vEnv (vSnapBase + i) ≠ (mkEnv fV fVS fES).vEnv (vSnapBase + (i + 1 + d))
-      rw [hmkV fV fVS fES ⟨i, hi⟩, hmkV fV fVS fES ⟨i + 1 + d, by omega⟩]
-      intro hEq; have := congrArg Fin.val (hfV_inj hEq); dsimp at this; omega
+      rw [hmkV fV fVS fES ⟨i, hi⟩, hmkV fV fVS fES ⟨i + 1 + d, by wr_omega⟩]
+      intro hEq; have := congrArg Fin.val (hfV_inj hEq); dsimp at this; wr_omega
     · rw [sat_conj']; intro φ hφ
       obtain ⟨u, hu, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hu
-      have hu_t : u < P.tList.length := by omega
+      have hu_t : u < P.tList.length := by wr_omega
       have huT : P.tList[u]'hu_t ∈ P.T_set := P.mem_tList.mp (List.getElem_mem hu_t)
-      have hv_eq : fV ⟨u, by omega⟩ = P.M_phys.phi (P.tList[u]'hu_t) := by simp [fV, vOf, hu]
+      have hv_eq : fV ⟨u, by wr_omega⟩ = P.M_phys.phi (P.tList[u]'hu_t) := by simp [fV, vOf, hu]
       refine ⟨?_, ?_⟩
-      · rw [hmk_diskExt fV fVS fES (mkEnv fV fVS fES).vEnv (ℓ - 1) (vSnapBase + u) (by omega) vScr (vScr + 1) (by omega),
-            hmkV fV fVS fES ⟨u, by omega⟩, hv_eq]
+      · rw [hmk_diskExt fV fVS fES (mkEnv fV fVS fES).vEnv (ℓ - 1) (vSnapBase + u) (by wr_omega) vScr (vScr + 1) (by wr_omega),
+            hmkV fV fVS fES ⟨u, by wr_omega⟩, hv_eq]
         exact hT_prev _ huT
       · rw [sat_conj']; intro ψ hψ
         obtain ⟨idx, hidx_mem, rfl⟩ := List.mem_map.mp hψ
         have hidx_lt : idx < a + mA := by
           have hm : pat.outMask.getD u [] ∈ pat.outMask := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           exact (hout_ok _ hm).2 idx hidx_mem
-        rw [hmk_adjAp fV fVS fES idx hidx_lt ⟨u, by omega⟩ (hfV_ext ⟨u, by omega⟩), hv_eq]
-        have hout_eq := congrArg (fun σ => σ.out ⟨u, by omega⟩) hcam
+        rw [hmk_adjAp fV fVS fES idx hidx_lt ⟨u, by wr_omega⟩ (hfV_ext ⟨u, by wr_omega⟩), hv_eq]
+        have hout_eq := congrArg (fun σ => σ.out ⟨u, by wr_omega⟩) hcam
         have hmem_out : (⟨ap ⟨idx, hidx_lt⟩, hap_mem ⟨idx, hidx_lt⟩⟩ : {v : ℕ // v ∈ I.A}) ∈
-            (I.camera W_ws ℓ η P).out ⟨u, by omega⟩ := by
+            (I.camera W_ws ℓ η P).out ⟨u, by wr_omega⟩ := by
           rw [hout_eq]; simp only [patToSnap, hu, ↓reduceIte, Finset.mem_filter, Finset.mem_univ, true_and]
           exact ⟨⟨idx, hidx_lt⟩, hidx_mem, rfl⟩
         simp only [FlpszInstance.camera, hu_t, ↓reduceDIte, hH'roots, Finset.notMem_empty, ↓reduceIte,
@@ -3622,71 +3622,71 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         exact (P.out_sub _ (Finset.mem_sdiff.mpr ⟨huT, by simp [hH'roots]⟩) _ hmem_out).2
     · rw [sat_conj']; intro φ hφ
       obtain ⟨c, hc, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hc
-      have hcC : P.cList[c]'(by omega) ∈ P.C_set := P.mem_cList.mp (List.getElem_mem (by omega))
+      have hcC : P.cList[c]'(by wr_omega) ∈ P.C_set := P.mem_cList.mp (List.getElem_mem (by wr_omega))
       obtain ⟨p, _, hfr, hlr, hmem⟩ := P.cellOfOpt_spec hcC
       obtain ⟨k, hk, hk1, hk2⟩ := hlr_cover p.1 p.2 hfr hlr
       rw [sat_disj]
       refine ⟨_, List.mem_map.mpr ⟨lrCells[k]'hk, List.getElem_mem hk, rfl⟩, ?_⟩
       change (mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c) ∈ (mkEnv fV fVS fES).vsEnv (lrCells[k]'hk).2.2
-      rw [show vSnapBase + pat.tCard + c = vSnapBase + (pat.tCard + c) by omega,
-        hmkV fV fVS fES ⟨pat.tCard + c, by omega⟩, hmk_lr fV fVS fES k hk]
+      rw [show vSnapBase + pat.tCard + c = vSnapBase + (pat.tCard + c) by wr_omega,
+        hmkV fV fVS fES ⟨pat.tCard + c, by wr_omega⟩, hmk_lr fV fVS fES k hk]
       have hp1 : (⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩ : Fin (2 * q)) = p.1 := Fin.ext hk1
       have hp2 : (⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩ : Fin (2 * q)) = p.2 := Fin.ext hk2
       have hcell_eq : W_ws.cell ⟨(lrCells[k]'hk).1, (hlr_cell k hk).1⟩ ⟨(lrCells[k]'hk).2.1, (hlr_cell k hk).2.1⟩ =
           W_ws.cell p.1 p.2 := congrArg₂ W_ws.cell hp1 hp2
       rw [hcell_eq]
-      simpa [fV, vOf, show ¬ pat.tCard + c < pat.tCard by omega] using hmem
+      simpa [fV, vOf, show ¬ pat.tCard + c < pat.tCard by wr_omega] using hmem
     · rw [sat_conj']; intro φ hφ
       obtain ⟨c₁, hc₁, hφ'⟩ := List.mem_flatMap.mp hφ
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hc₁ hd
-      set c₂ := c₁ + 1 + d
+      wr_set c₂ := c₁ + 1 + d
       rw [sat_conj']; intro ψ hψ
       obtain ⟨k₁, hk₁, hψ'⟩ := List.mem_flatMap.mp hψ
       obtain ⟨k₂, hk₂, rfl⟩ := List.mem_map.mp hψ'
       rw [List.mem_range] at hk₁ hk₂
       change k₁ < lrCells.length at hk₁
-      have hk₂' : k₂ < lrCells.length := by omega
+      have hk₂' : k₂ < lrCells.length := by wr_omega
       change ¬ ((mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c₁) ∈ (mkEnv fV fVS fES).vsEnv (lrCells.getD k₁ (0, 0, 0)).2.2 ∧
         (mkEnv fV fVS fES).vEnv (vSnapBase + pat.tCard + c₂) ∈ (mkEnv fV fVS fES).vsEnv (lrCells.getD k₂ (0, 0, 0)).2.2)
       rw [List.getD_eq_getElem _ _ hk₁, List.getD_eq_getElem _ _ hk₂',
-        show vSnapBase + pat.tCard + c₁ = vSnapBase + (pat.tCard + c₁) by omega,
-        show vSnapBase + pat.tCard + c₂ = vSnapBase + (pat.tCard + c₂) by omega,
-        hmkV fV fVS fES ⟨pat.tCard + c₁, by omega⟩, hmkV fV fVS fES ⟨pat.tCard + c₂, by omega⟩,
+        show vSnapBase + pat.tCard + c₁ = vSnapBase + (pat.tCard + c₁) by wr_omega,
+        show vSnapBase + pat.tCard + c₂ = vSnapBase + (pat.tCard + c₂) by wr_omega,
+        hmkV fV fVS fES ⟨pat.tCard + c₁, by wr_omega⟩, hmkV fV fVS fES ⟨pat.tCard + c₂, by wr_omega⟩,
         hmk_lr fV fVS fES k₁ hk₁, hmk_lr fV fVS fES k₂ hk₂']
       rintro ⟨hm1, hm2⟩
-      have h1 : P.M_phys.phi (P.cList[c₁]'(by omega)) ∈ W_ws.cell ⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩ ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩ := by
-        simpa [fV, vOf, show ¬ pat.tCard + c₁ < pat.tCard by omega] using hm1
-      have h2 : P.M_phys.phi (P.cList[c₂]'(by omega)) ∈ W_ws.cell ⟨(lrCells[k₂]'hk₂').1, (hlr_cell k₂ hk₂').1⟩ ⟨(lrCells[k₂]'hk₂').2.1, (hlr_cell k₂ hk₂').2.1⟩ := by
-        simpa [fV, vOf, show ¬ pat.tCard + c₂ < pat.tCard by omega] using hm2
-      have hopt1 := P.cellOfOpt_eq_of_mem_cell (P.mem_cList.mp (List.getElem_mem (by omega : c₁ < P.cList.length)))
+      have h1 : P.M_phys.phi (P.cList[c₁]'(by wr_omega)) ∈ W_ws.cell ⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩ ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩ := by
+        simpa [fV, vOf, show ¬ pat.tCard + c₁ < pat.tCard by wr_omega] using hm1
+      have h2 : P.M_phys.phi (P.cList[c₂]'(by wr_omega)) ∈ W_ws.cell ⟨(lrCells[k₂]'hk₂').1, (hlr_cell k₂ hk₂').1⟩ ⟨(lrCells[k₂]'hk₂').2.1, (hlr_cell k₂ hk₂').2.1⟩ := by
+        simpa [fV, vOf, show ¬ pat.tCard + c₂ < pat.tCard by wr_omega] using hm2
+      have hopt1 := P.cellOfOpt_eq_of_mem_cell (P.mem_cList.mp (List.getElem_mem (by wr_omega : c₁ < P.cList.length)))
         (p := (⟨(lrCells[k₁]'hk₁).1, (hlr_cell k₁ hk₁).1⟩, ⟨(lrCells[k₁]'hk₁).2.1, (hlr_cell k₁ hk₁).2.1⟩)) h1
-      have hopt2 := P.cellOfOpt_eq_of_mem_cell (P.mem_cList.mp (List.getElem_mem (by omega : c₂ < P.cList.length)))
+      have hopt2 := P.cellOfOpt_eq_of_mem_cell (P.mem_cList.mp (List.getElem_mem (by wr_omega : c₂ < P.cList.length)))
         (p := (⟨(lrCells[k₂]'hk₂').1, (hlr_cell k₂ hk₂').1⟩, ⟨(lrCells[k₂]'hk₂').2.1, (hlr_cell k₂ hk₂').2.1⟩)) h2
-      have hflt := (P.cList_frameLt (by omega) (by omega) hopt1 hopt2).mp (by omega : c₁ < c₂)
+      have hflt := (P.cList_frameLt (by wr_omega) (by wr_omega) hopt1 hopt2).mp (by wr_omega : c₁ < c₂)
       have hklt := (hlr_ord k₁ k₂ hk₁ hk₂').mpr hflt
-      omega
+      wr_omega
     · rw [sat_conj']; intro φ hφ
       obtain ⟨k, hk, rfl⟩ := List.mem_map.mp hφ; rw [List.mem_range] at hk
       change k < nEdges at hk
       rw [List.getD_eq_getElem _ _ hk]
-      set e := edges[k]'hk with he_def
+      wr_set e := edges[k]'hk with he_def
       have he_lt := hall_lt e (List.getElem_mem hk)
       refine ⟨?_, ?_, ?_, ?_⟩
       · change (simplePathForm vScr (vScr + 1) vsScr (vsSnapPBase + k) (esSnapBase + k)
             (vSnapBase + e.1) (vSnapBase + e.2)).Sat C (mkEnv fV fVS fES)
-        rw [sat_simplePathForm (by omega) (by omega) (by omega) (by omega)
+        rw [sat_simplePathForm (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
           (by rw [hmkVS_P fV fVS fES ⟨k, hk⟩]; exact hfVS_sub ⟨k, hk⟩)
           (by rw [hmkES_E fV fVS fES ⟨k, hk⟩]; exact hfES_sub ⟨k, hk⟩)]
-        rw [hmkV fV fVS fES ⟨e.1, by omega⟩, hmkV fV fVS fES ⟨e.2, by omega⟩,
+        rw [hmkV fV fVS fES ⟨e.1, by wr_omega⟩, hmkV fV fVS fES ⟨e.2, by wr_omega⟩,
           hmkVS_P fV fVS fES ⟨k, hk⟩, hmkES_E fV fVS fES ⟨k, hk⟩]
-        exact ⟨fun h => by have := congrArg Fin.val (hfV_inj h); dsimp at this; omega,
+        exact ⟨fun h => by have := congrArg Fin.val (hfV_inj h); dsimp at this; wr_omega,
           walkC ⟨k, hk⟩, (hwalkC ⟨k, hk⟩).1, rfl, rfl⟩
       · rw [sat_allV]; intro x _; rw [sat_impForm]
         intro hxP
         change Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ∈ (mkEnv fV fVS fES).vsEnv (vsSnapPBase + k) at hxP
         rw [Function.update_self, hmkVS_P fV fVS fES ⟨k, hk⟩] at hxP
-        have hde := hmk_diskExt fV fVS fES (Function.update (mkEnv fV fVS fES).vEnv vScr x) ℓ vScr hℓq (vScr + 1) (vScr + 2) (by omega)
+        have hde := hmk_diskExt fV fVS fES (Function.update (mkEnv fV fVS fES).vEnv vScr x) ℓ vScr hℓq (vScr + 1) (vScr + 2) (by wr_omega)
         rw [Function.update_self] at hde
         exact hde.mpr ((hwalkC ⟨k, hk⟩).2.1 x (List.mem_toFinset.mp hxP))
       · rw [sat_conj']; intro ψ hψ
@@ -3699,9 +3699,9 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         rw [hmkV fV fVS fES ⟨w, hw⟩, hmkVS_P fV fVS fES ⟨k, hk⟩]
         intro hmem
         have hsup := List.mem_toFinset.mp hmem
-        have hne_end1 : fV ⟨w, hw⟩ ≠ fV ⟨(edges[k]'hk).1, by have := hall_lt (edges[k]'hk) (List.getElem_mem hk); omega⟩ :=
+        have hne_end1 : fV ⟨w, hw⟩ ≠ fV ⟨(edges[k]'hk).1, by have := hall_lt (edges[k]'hk) (List.getElem_mem hk); wr_omega⟩ :=
           fun h => hne1 (congrArg Fin.val (hfV_inj h))
-        have hne_end2 : fV ⟨w, hw⟩ ≠ fV ⟨(edges[k]'hk).2, by have := hall_lt (edges[k]'hk) (List.getElem_mem hk); omega⟩ :=
+        have hne_end2 : fV ⟨w, hw⟩ ≠ fV ⟨(edges[k]'hk).2, by have := hall_lt (edges[k]'hk) (List.getElem_mem hk); wr_omega⟩ :=
           fun h => hne2 (congrArg Fin.val (hfV_inj h))
         let hC_fsg : FinSimpleGraph :=
           { verts := Finset.range C.n, adj := C.adj
@@ -3716,12 +3716,12 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         change Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ≠ Function.update (mkEnv fV fVS fES).vEnv vScr x (vSnapBase + e.2) at hne2
         change Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ∈ (mkEnv fV fVS fES).vsEnv vsD at hxD
         rw [Function.update_self, hmkVS_P fV fVS fES ⟨k, hk⟩] at hxP
-        rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.1 ≠ vScr by omega), hmkV fV fVS fES ⟨e.1, by omega⟩] at hne1
-        rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.2 ≠ vScr by omega), hmkV fV fVS fES ⟨e.2, by omega⟩] at hne2
-        rw [Function.update_self, hmkVS_fixed fV fVS fES vsD (by omega), hD_eq] at hxD
+        rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.1 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨e.1, by wr_omega⟩] at hne1
+        rw [Function.update_self, Function.update_of_ne (show vSnapBase + e.2 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨e.2, by wr_omega⟩] at hne2
+        rw [Function.update_self, hmkVS_fixed fV fVS fES vsD (by wr_omega), hD_eq] at hxD
         have hdisk_sat := sat_vInDiskForm (C := C) (W := W) (PG := PG) (W_ws := W_ws)
           (env := { mkEnv fV fVS fES with vEnv := Function.update (mkEnv fV fVS fES).vEnv vScr x })
-          (ℓ := ℓ - 1) (by omega) (hmk_Part fV fVS fES) hCell_eq (v := vScr)
+          (ℓ := ℓ - 1) (by wr_omega) (hmk_Part fV fVS fES) hCell_eq (v := vScr)
         dsimp only at hdisk_sat
         rw [Function.update_self] at hdisk_sat
         apply hdisk_sat.mpr
@@ -3739,8 +3739,8 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       obtain ⟨d, hd, rfl⟩ := List.mem_map.mp hφ'
       rw [List.mem_range] at hk₁ hd
       change k₁ < nEdges at hk₁; change d < nEdges - (k₁ + 1) at hd
-      set k₂ := k₁ + 1 + d
-      have hk₂ : k₂ < nEdges := by omega
+      wr_set k₂ := k₁ + 1 + d
+      have hk₂ : k₂ < nEdges := by wr_omega
       have he1_lt := hall_lt (edges[k₁]'hk₁) (List.getElem_mem hk₁)
       have he2_lt := hall_lt (edges[k₂]'hk₂) (List.getElem_mem hk₂)
       rintro ⟨x, _, hx1, hx2, hne11, hne12, hne21, hne22⟩
@@ -3752,18 +3752,18 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
       change Function.update (mkEnv fV fVS fES).vEnv vScr x vScr ≠ Function.update (mkEnv fV fVS fES).vEnv vScr x (vSnapBase + (edges.getD k₂ (0, 0)).2) at hne22
       rw [Function.update_self, hmkVS_P fV fVS fES ⟨k₁, hk₁⟩] at hx1
       rw [Function.update_self, hmkVS_P fV fVS fES ⟨k₂, hk₂⟩] at hx2
-      rw [List.getD_eq_getElem _ _ hk₁, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₁]'hk₁).1 ≠ vScr by omega), hmkV fV fVS fES ⟨(edges[k₁]'hk₁).1, by omega⟩] at hne11
-      rw [List.getD_eq_getElem _ _ hk₁, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₁]'hk₁).2 ≠ vScr by omega), hmkV fV fVS fES ⟨(edges[k₁]'hk₁).2, by omega⟩] at hne12
-      rw [List.getD_eq_getElem _ _ hk₂, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₂]'hk₂).1 ≠ vScr by omega), hmkV fV fVS fES ⟨(edges[k₂]'hk₂).1, by omega⟩] at hne21
-      rw [List.getD_eq_getElem _ _ hk₂, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₂]'hk₂).2 ≠ vScr by omega), hmkV fV fVS fES ⟨(edges[k₂]'hk₂).2, by omega⟩] at hne22
+      rw [List.getD_eq_getElem _ _ hk₁, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₁]'hk₁).1 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨(edges[k₁]'hk₁).1, by wr_omega⟩] at hne11
+      rw [List.getD_eq_getElem _ _ hk₁, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₁]'hk₁).2 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨(edges[k₁]'hk₁).2, by wr_omega⟩] at hne12
+      rw [List.getD_eq_getElem _ _ hk₂, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₂]'hk₂).1 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨(edges[k₂]'hk₂).1, by wr_omega⟩] at hne21
+      rw [List.getD_eq_getElem _ _ hk₂, Function.update_self, Function.update_of_ne (show vSnapBase + (edges[k₂]'hk₂).2 ≠ vScr by wr_omega), hmkV fV fVS fES ⟨(edges[k₂]'hk₂).2, by wr_omega⟩] at hne22
       let mkOrd (k : Fin nEdges) : ℕ × ℕ :=
-        let a := vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩
-        let b := vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩
+        let a := vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩
+        let b := vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩
         if a < b then (a, b) else (b, a)
       have hord_ne : mkOrd ⟨k₁, hk₁⟩ ≠ mkOrd ⟨k₂, hk₂⟩ := by
         intro hEq
         have h12_ne : edges[k₁]'hk₁ ≠ edges[k₂]'hk₂ := fun h => by
-          have := (List.Nodup.getElem_inj_iff hall_nd).mp h; omega
+          have := (List.Nodup.getElem_inj_iff hall_nd).mp h; wr_omega
         dsimp only [mkOrd] at hEq
         split_ifs at hEq with c1 c2
         · rcases Prod.mk.inj hEq with ⟨a, b⟩
@@ -3771,34 +3771,34 @@ public theorem sat_snapRealizableForm {a mA q ℓ η : ℕ} {C : ColoredGraph (a
         · rcases Prod.mk.inj hEq with ⟨a, b⟩
           have ha' : (edges[k₁]'hk₁).1 = (edges[k₂]'hk₂).2 := congrArg Fin.val (hvOf_inj a)
           have hb' : (edges[k₁]'hk₁).2 = (edges[k₂]'hk₂).1 := congrArg Fin.val (hvOf_inj b)
-          omega
+          wr_omega
         · rcases Prod.mk.inj hEq with ⟨a, b⟩
           have ha' : (edges[k₁]'hk₁).2 = (edges[k₂]'hk₂).1 := congrArg Fin.val (hvOf_inj a)
           have hb' : (edges[k₁]'hk₁).1 = (edges[k₂]'hk₂).2 := congrArg Fin.val (hvOf_inj b)
-          omega
+          wr_omega
         · rcases Prod.mk.inj hEq with ⟨a, b⟩
           exact h12_ne (Prod.ext (congrArg Fin.val (hvOf_inj b)) (congrArg Fin.val (hvOf_inj a)))
       have hord_prop : ∀ (k : Fin nEdges) (y : ℕ),
           y ∈ fVS k →
-          y ≠ fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ →
-          y ≠ fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩ →
+          y ≠ fV ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ →
+          y ≠ fV ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩ →
           ∃ (hlt : (mkOrd k).1 < (mkOrd k).2) (ha : P.H'.graph.adj.Adj (mkOrd k).1 (mkOrd k).2),
             y ∈ (P.M_phys.varphi (mkOrd k).1 (mkOrd k).2 hlt ha).support.tail.dropLast := by
         intro k y hy hy1 hy2
         have ha := hedges_adj k
         have hne := P.H'.graph.adj.ne_of_adj ha
         rcases lt_or_gt_of_ne hne with hlt | hgt
-        · have hmk : mkOrd k = (vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩,
-              vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩) := by
+        · have hmk : mkOrd k = (vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩,
+              vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩) := by
             dsimp only [mkOrd]; rw [ite_eq_left_iff.mpr fun h => absurd hlt h]
           refine ⟨by rw [hmk]; exact hlt, by rw [hmk]; exact ha, ?_⟩
           have hsup := ((hwalkC k).2.2.2 (mkOrd k).1 (mkOrd k).2 (by rw [hmk]; exact hlt) (by rw [hmk]; exact ha)
             (Or.inl ⟨by rw [hmk], by rw [hmk]⟩) y).mp (List.mem_toFinset.mp hy)
           exact mem_intern_of_mem_support _ (P.M_phys.varphi_isPath _ _ _ _) hsup
             (by simpa [hmk, fV] using hy1) (by simpa [hmk, fV] using hy2)
-        · have hmk : mkOrd k = (vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); omega⟩,
-              vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); omega⟩) := by
-            dsimp only [mkOrd]; rw [ite_eq_right_iff.mpr fun h => by omega]
+        · have hmk : mkOrd k = (vOf ⟨(edges[k.1]'k.2).2, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩,
+              vOf ⟨(edges[k.1]'k.2).1, by have := hall_lt _ (List.getElem_mem k.2); wr_omega⟩) := by
+            dsimp only [mkOrd]; rw [ite_eq_right_iff.mpr fun h => by wr_omega]
           refine ⟨by rw [hmk]; exact hgt, by rw [hmk]; exact ha.symm, ?_⟩
           have hsup := ((hwalkC k).2.2.2 (mkOrd k).1 (mkOrd k).2 (by rw [hmk]; exact hgt) (by rw [hmk]; exact ha.symm)
             (Or.inr ⟨by rw [hmk], by rw [hmk]⟩) y).mp (List.mem_toFinset.mp hy)
@@ -3844,18 +3844,18 @@ public theorem sat_stampDisj_iff {a mA q lam η μ : ℕ} {C : ColoredGraph (a +
     (hCell_eq : ∀ (i j : Fin (2 * q)),
       W_ws.cell i j = PG.Part
         ⟨q + 2 + PG.bi.1 * (2 * q + 4) + (i.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; omega : PG.bi.1 ≤ 2)
-          have := i.2; omega⟩
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bi.2; wr_omega : PG.bi.1 ≤ 2)
+          have := i.2; wr_omega⟩
         ⟨q + 2 + PG.bj.1 * (2 * q + 4) + (j.1 + 2), by
-          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; omega : PG.bj.1 ≤ 2)
-          have := j.2; omega⟩)
+          have := Nat.mul_le_mul_right (2 * q + 4) (by have := PG.bj.2; wr_omega : PG.bj.1 ≤ 2)
+          have := j.2; wr_omega⟩)
     (hdiskExt_iff : ∀ ℓ' x, x ∈ I.diskExtVerts W_ws ℓ' ↔
       x ∈ W_ws.diskVerts ℓ' ∨
         (x < W.compassGraph.n ∧ x ∈ W.compassVerts ∧ x ∉ PG.Z ∧
           (omittedCompNbrs W.compassGraph PG.Z x).Nonempty ∧
           omittedCompNbrs W.compassGraph PG.Z x ⊆ W_ws.diskVerts ℓ'))
-    (hCol_ap : ∀ i : Fin a, C.color ⟨i.1, Nat.lt_succ_of_lt i.2⟩ = {ap ⟨i.1, by omega⟩})
-    (hVar_ap : ∀ j : Fin mA, env.vEnv (vApBase + j.1) = ap ⟨a + j.1, by omega⟩)
+    (hCol_ap : ∀ i : Fin a, C.color ⟨i.1, Nat.lt_succ_of_lt i.2⟩ = {ap ⟨i.1, by wr_omega⟩})
+    (hVar_ap : ∀ j : Fin mA, env.vEnv (vApBase + j.1) = ap ⟨a + j.1, by wr_omega⟩)
     (hAdj_ap : ∀ ℓ < q, ∀ (i : Fin (a + mA)) (x : ℕ), x ∈ I.diskExtVerts W_ws ℓ →
       (C.adj.Adj x (ap i) ↔ I.G.graph.adj.Adj (ap i) x))
     (hAp_lt : ∀ i : Fin (a + mA), ap i < C.n) :
@@ -3882,16 +3882,16 @@ public theorem sat_stampDisj_iff {a mA q lam η μ : ℕ} {C : ColoredGraph (a +
         W_ws.cell ⟨q - 1 - t0, ht0⟩ ⟨q - 1 - t0, ht0⟩ := by
     intro t0 ht0
     rw [hCell_eq]
-    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; omega)
-    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; omega)
+    have h1 : PG.bi.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bi.2; wr_omega)
+    have h2 : PG.bj.1 * (2 * q + 4) ≤ 2 * (2 * q + 4) := Nat.mul_le_mul_right _ (by have := PG.bj.2; wr_omega)
     have hpeq := hPart_eq
-      ⟨q + 2 + PG.bi.1 * (2 * q + 4) + ((q - 1 - t0) + 2), by omega⟩
-      ⟨q + 2 + PG.bj.1 * (2 * q + 4) + ((q - 1 - t0) + 2), by omega⟩
+      ⟨q + 2 + PG.bi.1 * (2 * q + 4) + ((q - 1 - t0) + 2), by wr_omega⟩
+      ⟨q + 2 + PG.bj.1 * (2 * q + 4) + ((q - 1 - t0) + 2), by wr_omega⟩
     unfold wsCellVs; dsimp only
     have ha : q + 2 + PG.bi.1 * (2 * q + 4) + (q - 1 - t0) + 2 =
-        q + 2 + PG.bi.1 * (2 * q + 4) + ((q - 1 - t0) + 2) := by omega
+        q + 2 + PG.bi.1 * (2 * q + 4) + ((q - 1 - t0) + 2) := by wr_omega
     have hb : q + 2 + PG.bj.1 * (2 * q + 4) + (q - 1 - t0) + 2 =
-        q + 2 + PG.bj.1 * (2 * q + 4) + ((q - 1 - t0) + 2) := by omega
+        q + 2 + PG.bj.1 * (2 * q + 4) + ((q - 1 - t0) + 2) := by wr_omega
     rw [ha, hb, hpeq]
   have halbum_eq_iff : ∀ k₁ k₂ : ℕ, 1 ≤ k₁ → k₁ ≤ q / lam → 1 ≤ k₂ → k₂ ≤ q / lam →
       (I.album W_ws lam η k₁ = I.album W_ws lam η k₂ ↔
@@ -3902,21 +3902,21 @@ public theorem sat_stampDisj_iff {a mA q lam η μ : ℕ} {C : ColoredGraph (a +
             vsPartBase vsSnapPBase vsScr esSnapBase (lam * k₂ - 1) pat).Sat C env) := by
     intro k₁ k₂ hk1_1 hk1_le hk2_1 hk2_le
     have hℓ1_ge : 1 ≤ lam * k₁ - 1 := by
-      have : 2 ≤ lam * k₁ := by nlinarith
-      omega
+      have : 2 ≤ lam * k₁ := by wr_nlinarith
+      wr_omega
     have hℓ2_ge : 1 ≤ lam * k₂ - 1 := by
-      have : 2 ≤ lam * k₂ := by nlinarith
-      omega
+      have : 2 ≤ lam * k₂ := by wr_nlinarith
+      wr_omega
     have hℓ1_lt : lam * k₁ - 1 < q := by
       have : lam * k₁ ≤ lam * (q / lam) := Nat.mul_le_mul_left lam hk1_le
       have hdiv := Nat.mul_div_le q lam
-      have : 1 ≤ lam * k₁ := by nlinarith
-      omega
+      have : 1 ≤ lam * k₁ := by wr_nlinarith
+      wr_omega
     have hℓ2_lt : lam * k₂ - 1 < q := by
       have : lam * k₂ ≤ lam * (q / lam) := Nat.mul_le_mul_left lam hk2_le
       have hdiv := Nat.mul_div_le q lam
-      have : 1 ≤ lam * k₂ := by nlinarith
-      omega
+      have : 1 ≤ lam * k₂ := by wr_nlinarith
+      wr_omega
     have hsat1 : ∀ pat (hmem : pat ∈ allValidSnapPatterns I.snapBound (a + mA) η),
         (snapRealizableForm a q PG.bi PG.bj vApBase vSnapBase vScr vsComp vsZ vsD
           vsPartBase vsSnapPBase vsScr esSnapBase (lam * k₁ - 1) pat).Sat C env ↔
@@ -3961,36 +3961,36 @@ public theorem sat_stampDisj_iff {a mA q lam η μ : ℕ} {C : ColoredGraph (a +
     obtain ⟨idx, hidx, rfl⟩ := List.mem_map.mp hmem_idx
     rw [List.mem_range] at hidx
     obtain ⟨hz, hall⟩ := hsat
-    set s := idx + 1
-    have hs1 : 1 ≤ s := by omega
-    have hs_le : s + μ - 1 ≤ q / lam := by omega
+    wr_set s := idx + 1
+    have hs1 : 1 ≤ s := by wr_omega
+    have hs_le : s + μ - 1 ≤ q / lam := by wr_omega
     have hq_pos : 0 < q := by
-      have : 1 ≤ q / lam := by omega
-      have := Nat.mul_div_le q lam; nlinarith
-    have hlt : q - 1 - (lam * s - 1) < 2 * q := by omega
+      have : 1 ≤ q / lam := by wr_omega
+      have := Nat.mul_div_le q lam; wr_nlinarith
+    have hlt : q - 1 - (lam * s - 1) < 2 * q := by wr_omega
     refine ⟨s, ⟨hs1, hs_le, ?_⟩, hlt, ?_⟩
     · intro j hj1 hj2
       suffices ∀ k : ℕ, k ≤ μ - 1 → I.album W_ws lam η (s + k) = I.album W_ws lam η s by
-        have := this (j - s) (by omega)
-        rwa [show s + (j - s) = j by omega] at this
+        have := this (j - s) (by wr_omega)
+        rwa [show s + (j - s) = j by wr_omega] at this
       intro k
       induction k with
       | zero => intro _; rfl
       | succ k ih =>
         intro hk
         have hstep : I.album W_ws lam η (s + k) = I.album W_ws lam η (s + k + 1) := by
-          rw [halbum_eq_iff (s + k) (s + k + 1) (by omega) (by omega) (by omega) (by omega)]
+          rw [halbum_eq_iff (s + k) (s + k + 1) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)]
           intro pat hmem
           rw [sat_conj'] at hall
-          have hj_sat := hall _ (List.mem_map.mpr ⟨k, List.mem_range.mpr (by omega), rfl⟩)
+          have hj_sat := hall _ (List.mem_map.mpr ⟨k, List.mem_range.mpr (by wr_omega), rfl⟩)
           rw [sat_conj'] at hj_sat
           have hpat_sat := hj_sat _ (List.mem_map.mpr ⟨pat, hmem, rfl⟩)
           exact sat_iffForm.mp hpat_sat
-        exact hstep.symm.trans (ih (by omega))
+        exact hstep.symm.trans (ih (by wr_omega))
     · rw [← hcell_val (lam * s - 1) hlt]; exact hz
   · rintro ⟨s, ⟨hs1, hs_le, halbum⟩, hlt, hz⟩
-    refine ⟨_, List.mem_map.mpr ⟨s - 1, List.mem_range.mpr (by omega), rfl⟩, ?_, ?_⟩
-    · have hs_eq : s - 1 + 1 = s := by omega
+    refine ⟨_, List.mem_map.mpr ⟨s - 1, List.mem_range.mpr (by wr_omega), rfl⟩, ?_, ?_⟩
+    · have hs_eq : s - 1 + 1 = s := by wr_omega
       change env.vEnv 0 ∈ env.vsEnv (wsCellVs vsPartBase q PG.bi PG.bj (q - 1 - (lam * (s - 1 + 1) - 1)) (q - 1 - (lam * (s - 1 + 1) - 1)))
       rw [hs_eq, hcell_val (lam * s - 1) hlt]; exact hz
     · rw [sat_conj']; intro φ hφ
@@ -3999,11 +3999,11 @@ public theorem sat_stampDisj_iff {a mA q lam η μ : ℕ} {C : ColoredGraph (a +
       rw [sat_conj']; intro ψ hψ
       obtain ⟨pat, hmem, rfl⟩ := List.mem_map.mp hψ
       rw [sat_iffForm]
-      have hs_eq : s - 1 + 1 = s := by omega
+      have hs_eq : s - 1 + 1 = s := by wr_omega
       simp only [hs_eq]
       have heq : I.album W_ws lam η (s + j) = I.album W_ws lam η (s + j + 1) :=
-        (halbum (s + j) (by omega) (by omega)).trans (halbum (s + j + 1) (by omega) (by omega)).symm
-      exact (halbum_eq_iff (s + j) (s + j + 1) (by omega) (by omega) (by omega) (by omega)).mp heq pat hmem
+        (halbum (s + j) (by wr_omega) (by wr_omega)).trans (halbum (s + j + 1) (by wr_omega) (by wr_omega)).symm
+      exact (halbum_eq_iff (s + j) (s + j + 1) (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)).mp heq pat hmem
 
 end FolioApexMso
 

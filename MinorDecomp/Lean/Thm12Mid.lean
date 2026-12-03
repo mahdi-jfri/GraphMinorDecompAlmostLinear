@@ -86,7 +86,7 @@ lemma length_isoList (G : Graph) : (isoList G).length = G.n - stripN G := by
     unfold isoList
     exact (List.length_filter_le _ _).trans (List.length_range).le
   unfold stripN
-  omega
+  wr_omega
 
 /-- The length of the encoding of a tree decomposition. -/
 lemma td_encode_length (T : TreeDecomp) :
@@ -99,7 +99,7 @@ lemma td_encode_length (T : TreeDecomp) :
   have h4 : T.encode.length = (encLists T.bags).length + (encPairs T.treeEdges).length := by
     simp [TreeDecomp.encode]
   unfold TreeDecomp.k
-  omega
+  wr_omega
 
 /-- The vertices without edges add two cells each to the neighbour lists that `smOut` reads. -/
 lemma length_smCells_isoList (G : Graph) :
@@ -120,7 +120,7 @@ private lemma mid_free_eq (W a b c d e : ℕ) :
 
 private lemma free_cut' (a n N : ℕ) (h : n ≤ N) :
     Assn.free a N = Assn.free a n * Assn.free (a + n) (N - n) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 -- The sizes of `ThPar` are values of registers. They are irreducible in this proof, since
 -- otherwise the side conditions of the steps try to compute them (they have powers such as
@@ -137,17 +137,17 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
     Meets w p f ((thMidSpec w c44 c45 c47 c48).withCost fun x _ =>
       thMidCost c44 c45 c47 c48 x) := by
   sep_enter ⟨G, T, P⟩ with hG hk hT hU hadh h44 h45 h47 h48 hPn hPm hPK htop hge hdd hW
-  have hEZ : elZ G.n G.m 0 = G.n + G.n + G.n + G.n + (G.m + G.m + 2) := by unfold elZ; omega
+  have hEZ : elZ G.n G.m 0 = G.n + G.n + G.n + G.n + (G.m + G.m + 2) := by unfold elZ; wr_omega
   have hSZ : thStripZ G.n G.m = G.n + 1 + (G.m + G.m) + (G.m + G.m) + G.n +
       (G.n + G.n + G.n + G.n + (G.m + G.m + 2)) := by
     simp only [thStripZ, thStripA, thIncZ]; rw [hEZ]
   have h8 : 8 < 2 ^ w := by
     have h4 : 4 ≤ 2 ^ (2 * P.k) :=
       calc 4 = 2 ^ 2 := rfl
-        _ ≤ 2 ^ (2 * P.k) := Nat.pow_le_pow_right (by norm_num) (by omega)
+        _ ≤ 2 ^ (2 * P.k) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
     have := P.top_eq
     have := P.nb_eq
-    omega
+    wr_omega
   have hLout : P.Lout = G.n * 4 + P.R48 + 3 := by unfold ThPar.Lout; rw [hPn]
   obtain ⟨CZ, hCZ⟩ : ∃ CZ, CoreIn.Z ⟨G, T, P⟩ = CZ := ⟨_, rfl⟩
   have hZ : MidIn.Z ⟨G, T, P⟩ = P.Lout + thStripZ G.n G.m + G.n + (P.R48 + 1) + CZ := by
@@ -163,7 +163,7 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
   sep_step
   rw [← hh]
   -- the vertices without edges
-  have hs1 : h + thStripZ G.n G.m < 2 ^ w := by linarith only [hW, hh]
+  have hs1 : h + thStripZ G.n G.m < 2 ^ w := by wr_linarith only [hW, hh]
   sep_step from G
   have hn2 := stripN_le G
   have hIl := length_isoList G
@@ -182,18 +182,18 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
     from rfl)
   subst hCZ
   have hg2 : Zs + G.n + G.n + G.n + G.n + 2 + 2 * G.m < 2 ^ w := by
-    linarith only [hW, hh, htw', htw]
-  have hoff : h + G.n + 1 < 2 ^ w := by linarith only [hW, hh, hSZ]
-  have hps : Zs + G.n + G.n + G.n < 2 ^ w := by linarith only [hW, hh, htw', htw]
-  have hXb : X + CoreIn.Z ⟨G, T, P⟩ < 2 ^ w := by linarith only [hW, hh, htw', hE, hX]
+    wr_linarith only [hW, hh, htw', htw]
+  have hoff : h + G.n + 1 < 2 ^ w := by wr_linarith only [hW, hh, hSZ]
+  have hps : Zs + G.n + G.n + G.n < 2 ^ w := by wr_linarith only [hW, hh, htw', htw]
+  have hXb : X + CoreIn.Z ⟨G, T, P⟩ < 2 ^ w := by wr_linarith only [hW, hh, htw', hE, hX]
   sep_step from (⟨G, T, P⟩ : CoreIn)
   -- put the vertices without edges back as leaves
   have hD0 := h_1
   have hDR := h_2
   have hd0 := h_3
-  have hKD : D0.k ≤ D0.encode.length := by have := td_encode_length D0; omega
+  have hKD : D0.k ≤ D0.encode.length := by have := td_encode_length D0; wr_omega
   have hphl : (elPhi G.n (isoList G)).length = stripN G := by
-    rw [length_elPhi (nodup_isoList G) (fun v hv => (mem_isoList.mp hv).1), hIl]; omega
+    rw [length_elPhi (nodup_isoList G) (fun v hv => (mem_isoList.mp hv).1), hIl]; wr_omega
   have hbl0 : ∀ b ∈ D0.bags, ∀ y ∈ b, y < (elPhi G.n (isoList G)).length := by
     intro b hb y hy
     rw [hphl]
@@ -208,25 +208,25 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
       (incNbrList G) (isoList G) (List.replicate (isoList G).length 0) D0 = liftTD G D0 :=
     smallLiftTD_append_zeros _ _ _ _ _ _ hbl0
   have hlenL := liftTD_encode_length G D0
-  have hIl' : (isoList G).length ≤ G.n := by omega
+  have hIl' : (isoList G).length ≤ G.n := by wr_omega
   have hlen : (smallLiftTD (elPhi G.n (isoList G) ++ List.replicate (G.n - stripN G) 0)
       (incNbrList G) (isoList G) (List.replicate (isoList G).length 0) D0).encode.length ≤
       P.Lout := by
-    rw [hlift, hlenL, hLout]; omega
+    rw [hlift, hlenL, hLout]; wr_omega
   have hlenE : (smallLiftTD (elPhi G.n (isoList G) ++ List.replicate (G.n - stripN G) 0)
       (incNbrList G) (isoList G) (List.replicate (isoList G).length 0) D0).encode.length =
       (liftTD G D0).encode.length := by rw [hlift]
   have hLean : (liftTD G D0).IsLean G P.k := liftTD_isLean hG hk hD0
   have hLL : (liftTD G D0).encode.length ≤ P.Lout := hlenE ▸ hlen
-  have hWL : W + P.Lout < 2 ^ w := by linarith only [hW]
-  have hdd0 : d0 + D0.encode.length < 2 ^ w := by linarith only [hd0, hXb]
+  have hWL : W + P.Lout < 2 ^ w := by wr_linarith only [hW]
+  have hdd0 : d0 + D0.encode.length < 2 ^ w := by wr_linarith only [hd0, hXb]
   have hnbS : h + G.n + 1 + start (incNbrList G) G.n < 2 ^ w := by
-    rw [start_incNbrList_eq hG.1]; linarith only [hW, hh, hSZ]
+    rw [start_incNbrList_eq hG.1]; wr_linarith only [hW, hh, hSZ]
   have hKI : D0.k + (isoList G).length < 2 ^ w := by
-    linarith only [hKD, hDR, hIl', hW, hLout]
-  have h1w : 1 < 2 ^ w := by omega
+    wr_linarith only [hKD, hDR, hIl', hW, hLout]
+  have h1w : 1 < 2 ^ w := by wr_omega
   have hIl2 : G.n - stripN G = (isoList G).length := hIl.symm
-  have hKE : D0.k + 1 ≤ P.R48 + 1 := by omega
+  have hKE : D0.k + 1 ≤ P.R48 + 1 := by wr_omega
   sep_apply free_cut' E (D0.k + 1) (P.R48 + 1) hKE
   sep_apply (show Assn.free E (D0.k + 1) = Assn.list E (List.replicate (D0.k + 1) 0) from rfl)
   sep_apply free_cut' tw (isoList G).length G.n hIl'
@@ -244,7 +244,7 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
         160 * D0.encode.length + 30 * (smCells (incNbrList G) (isoList G)).length +
           130 * (isoList G).length + 150 := rfl
     rw [e, length_smCells_isoList]
-    omega
+    wr_omega
   have hso' : ((smOutCost ⟨elPhi G.n (isoList G) ++ List.replicate (G.n - stripN G) 0,
       isoList G, D0, G.n, incNbrList G, List.replicate (isoList G).length 0, P.Lout⟩ : ℕ) : ℤ) ≤
       160 * P.R48 + 190 * G.n + 150 := by exact_mod_cast hso
@@ -264,6 +264,6 @@ theorem thMid_meets {w c44 c45 c47 c48 : ℕ} {p : Program} {f stripP coreP outP
       thCoreCost c44 c45 c47 c48 ⟨G, T, P⟩ + 160 * P.R48 + 190 * G.n + 300 := rfl
   rw [hc]
   push_cast
-  linarith only [hso']
+  wr_linarith only [hso']
 
 end MinorDecomp

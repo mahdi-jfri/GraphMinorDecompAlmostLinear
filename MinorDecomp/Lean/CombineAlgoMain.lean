@@ -57,7 +57,7 @@ lemma combineNodeHalfWork_eq_torso_size {G : HGraph ℕ ℕ} {S : SBDState} (hVA
     intro ls f
     induction ls with
     | nil => rfl
-    | cons a as ih => simp [ih]; omega
+    | cons a as ih => simp [ih]; wr_omega
   unfold combineNodeHalfWork
   rw [hmap, (hV.node_dll x.1 x.2.1 x.2.2).2.1, Nat.add_comm, ← hV.node_size_eq x hx]
   exact SBDState.nSize_eq_torso_size hV hVA.2 hx
@@ -91,8 +91,8 @@ lemma combineIntSum_halfWork_eq_sum_torso_size {G : HGraph ℕ ℕ} {S : SBDStat
         have hle' : S.activeTree.degree t ≤ 1 := by
           convert hle using 1
           exact congrArg (@SimpleGraph.degree S.ActiveNode S.activeTree t) (Subsingleton.elim _ _)
-        omega
-      rcases (hV.leaf_flag t).2 with h | h <;> omega
+        wr_omega
+      rcases (hV.leaf_flag t).2 with h | h <;> wr_omega
     rw [List.mem_toFinset, mem_combineIntNums]
     exact ⟨hV.active_lt t.1 t.2.1 t.2.2, t.2.2, hnl⟩
   · intro a _ b _ hab; exact Subtype.ext hab
@@ -103,8 +103,8 @@ lemma combineIntSum_halfWork_eq_sum_torso_size {G : HGraph ℕ ℕ} {S : SBDStat
     have hdeg : 2 ≤ S.activeTree.degree xN := by
       have hnot : ¬ S.activeTree.degree xN ≤ 1 := fun hle => by
         have h1 := (hV.leaf_flag xN).1.mpr hle
-        dsimp only [xN] at h1; omega
-      omega
+        dsimp only [xN] at h1; wr_omega
+      wr_omega
     have hmem : xN ∈ hV.toSBD.internals := by
       refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ?_⟩
       convert hdeg using 1
@@ -122,7 +122,7 @@ lemma combine_adhSize_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDSta
     {tds : ℕ → TorsoTDData} (hPre : CombineMainPre G PG k S tds) :
     hPre.hVA.1.toSBD.adhSize ≤ k + G.rank := by
   classical
-  set 𝒯 := hPre.hVA.1.toSBD
+  wr_set 𝒯 := hPre.hVA.1.toSBD
   unfold SuperbranchDecomp.adhSize
   apply Finset.sup_le
   rintro ⟨x, y⟩ _
@@ -134,9 +134,9 @@ lemma combine_adhSize_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDSta
           congrArg (@SimpleGraph.degree 𝒯.ι 𝒯.tree u) (Subsingleton.elim _ _)
         have h1 := hPre.hInt_adh x y hadj (by rwa [← hdeg_eq x]) (by rwa [← hdeg_eq y])
         change (𝒯.adh x y).card < k at h1
-        omega
+        wr_omega
       · -- `y` is a leaf: `adh x y ⊆ G.inc (leafVal y)` of card `≤ G.rank`.
-        have hy_le : 𝒯.tree.degree y ≤ 1 := by omega
+        have hy_le : 𝒯.tree.degree y ≤ 1 := by wr_omega
         have hsub : 𝒯.adh x y ⊆ G.inc (𝒯.leafVal y hy_le) := by
           have h1 := 𝒯.adh_subset_bag_left hadj.symm
           rw [𝒯.adh_symm hadj] at h1
@@ -146,9 +146,9 @@ lemma combine_adhSize_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDSta
         have hle1 := Finset.card_le_card hsub
         have hle2 : (G.inc (𝒯.leafVal y hy_le)).card ≤ G.rank :=
           Finset.le_sup (f := fun e => (G.inc e).card) (𝒯.leafVal_mem y hy_le)
-        omega
+        wr_omega
     · -- `x` is a leaf: `adh x y ⊆ G.inc (leafVal x)` of card `≤ G.rank`.
-      have hx_le : 𝒯.tree.degree x ≤ 1 := by omega
+      have hx_le : 𝒯.tree.degree x ≤ 1 := by wr_omega
       have hsub : 𝒯.adh x y ⊆ G.inc (𝒯.leafVal x hx_le) := by
         have h1 := 𝒯.adh_subset_bag_left hadj
         have hbag : 𝒯.bag x = G.inc (𝒯.leafVal x hx_le) := by
@@ -157,7 +157,7 @@ lemma combine_adhSize_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDSta
       have hle1 := Finset.card_le_card hsub
       have hle2 : (G.inc (𝒯.leafVal x hx_le)).card ≤ G.rank :=
         Finset.le_sup (f := fun e => (G.inc e).card) (𝒯.leafVal_mem x hx_le)
-      omega
+      wr_omega
   · exact Nat.zero_le _
 
 /-- Total adhesion bag words over internal tree edges is bounded by the total internal half-edge work. -/
@@ -195,7 +195,7 @@ lemma combineAdhBagWords_le_halfWork {G : HGraph ℕ ℕ} {S : SBDState} (hV : S
   rw [hHW]
   -- Map `te ↦ 2 * te` injectively into `(S.nodeHalfEdges t).toFinset`.
   have hinj : Set.InjOn (fun te => 2 * te) (E.filter fun te => S.hNode.getD (2 * te) 0 = t) := by
-    intro a _ b _ hab; dsimp only at hab; omega
+    intro a _ b _ hab; dsimp only at hab; wr_omega
   have hsub : (E.filter fun te => S.hNode.getD (2 * te) 0 = t).image (fun te => 2 * te) ⊆
       (S.nodeHalfEdges t).toFinset := by
     intro h hh
@@ -214,7 +214,7 @@ lemma combineAdhBagWords_le_halfWork {G : HGraph ℕ ℕ} {S : SBDState} (hV : S
         have hte_mem := (mem_combineIntTENums S).mp (List.mem_toFinset.mp hte.1)
         have hact : S.isActiveTE te := ⟨hte_mem.2.1, hte_mem.1, hte_mem.2.2.1⟩
         have hedge0 := (hV.te_valid te hact).2.2.2.2.2.2.2.1
-        rw [hedge0]; omega
+        rw [hedge0]; wr_omega
     _ = ∑ h ∈ (E.filter fun te => S.hNode.getD (2 * te) 0 = t).image (fun te => 2 * te),
           (S.teAdhLen.getD (S.hEdge.getD h 0) 0 + 1) := by
         rw [Finset.sum_image hinj]
@@ -235,9 +235,9 @@ theorem combineMainCost_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDS
   have hAdhW := combineAdhBagWords_le_halfWork hVA.1
   have hEdges_le_size : G.edges.card ≤ G.size := Nat.le_add_right _ _
   have hprod : 3 * (hVA.1.toSBD.adhSize + 1) * G.edges.card ≤ 3 * ((k + G.rank + 1) * (G.size + 1)) := by
-    have h1 : hVA.1.toSBD.adhSize + 1 ≤ k + G.rank + 1 := by omega
+    have h1 : hVA.1.toSBD.adhSize + 1 ≤ k + G.rank + 1 := by wr_omega
     have h2 : (hVA.1.toSBD.adhSize + 1) * G.edges.card ≤ (k + G.rank + 1) * (G.size + 1) :=
-      Nat.mul_le_mul h1 (by omega)
+      Nat.mul_le_mul h1 (by wr_omega)
     calc 3 * (hVA.1.toSBD.adhSize + 1) * G.edges.card
         = 3 * ((hVA.1.toSBD.adhSize + 1) * G.edges.card) := by ring
       _ ≤ 3 * ((k + G.rank + 1) * (G.size + 1)) := Nat.mul_le_mul_left 3 h2
@@ -245,7 +245,7 @@ theorem combineMainCost_le {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBDS
       3 * ((k + G.rank + 1) * (G.size + 1)) := by
     rw [hHW]; exact le_trans hsum_torso hprod
   unfold combineMainCost
-  omega
+  wr_omega
 
 /-! ## Top-level procedure `combineMain` -/
 
@@ -446,7 +446,7 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   have hV := hVA.1
   have hSV := hV.toStructValid
   have hOffW : combineOffAt x.S x.tds x.S.nodeNext < 2 ^ w := by
-    unfold combineOutNodes at hOutW; omega
+    unfold combineOutNodes at hOutW; wr_omega
   sep_apply sbdAssn_unfold x.L x.S
   sep_apply sbdNodeAssn_unfold x.L x.S
   sep_apply sbdEdgeAssn_unfold x.L x.S
@@ -491,15 +491,15 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   dsimp only [attIn] at hadh_l' hatt_l' hused_l' hAttOk hhp_eq ⊢
   sep_apply hgm_eq.symm
   -- Write `outBagOff[0] := 0`
-  have h0_lt : 0 < x.outBagOff0.length := by omega
+  have h0_lt : 0 < x.outBagOff0.length := by wr_omega
   sep_step
   -- Phase 3a: `combineEmitTorsoBagsLoop`
   have hset0 : (x.outBagOff0.set 0 0).getD 0 0 = 0 := hg_getD_set_self h0_lt
   have hsetLen : (x.outBagOff0.set 0 0).length = x.outBagOff0.length := List.length_set
   have hoffCap3 : combineOffAt x.S x.tds x.S.nodeNext < (x.outBagOff0.set 0 0).length := by
-    rw [hsetLen, houtOffL, combineOutNodes]; omega
+    rw [hsetLen, houtOffL, combineOutNodes]; wr_omega
   have hdataCap3 : combineTorsoBagWords x.S x.tds x.S.nodeNext ≤ x.outBagData0.length := by
-    rw [houtDataL, combineOutBagWords]; omega
+    rw [houtDataL, combineOutBagWords]; wr_omega
   have hOutOffP' : outBagOffP + (x.outBagOff0.set 0 0).length < 2 ^ w := by
     rw [hsetLen]; exact hOutOffP
   let bagsIn : CombineEmitTorsoBagsLoopIn :=
@@ -509,14 +509,14 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   dsimp only [bagsIn] at hoff_l' hdata_l' hbw_pre hwc_eq ⊢
   -- Phase 3b: `combineEmitTorsoEdgesLoop`
   have hedgeCap3 : 2 * combineTorsoEdgeCount x.S x.tds x.S.nodeNext ≤ x.outEdge0.length := by
-    rw [houtEdgeL, combineOutEdgeCount]; omega
+    rw [houtEdgeL, combineOutEdgeCount]; wr_omega
   let edgesIn : CombineEmitTorsoEdgesLoopIn :=
     { G := x.G, PG := x.PG, k := x.k, S := x.S, tds := x.tds, outEdge0 := x.outEdge0 }
   sep_step from edgesIn with hedge_l' hedge_pre hewc_eq
   dsimp only [edgesIn] at hedge_l' hedge_pre hewc_eq ⊢
   -- Phase 4: `combineEmitAdhLoop`
   subst hnBag_eq; subst hwc_eq; subst hewc_eq
-  have hattCap4 : 2 * x.S.teNext ≤ attHalf'.length := by omega
+  have hattCap4 : 2 * x.S.teNext ≤ attHalf'.length := by wr_omega
   have hoffLen4 : off'.length = combineOutNodes x.S x.tds + 1 := by rw [hoff_l', hsetLen]; exact houtOffL
   have hdataLen4 : data'.length = combineOutBagWords x.S x.tds := by rw [hdata_l']; exact houtDataL
   have hedgeLen4 : outEdge'.length = 2 * combineOutEdgeCount x.S x.tds := by rw [hedge_l']; exact houtEdgeL
@@ -550,7 +550,7 @@ theorem combineMain_meets {w : ℕ} {p : Program}
   sep_run
   simp only [combineMainCost, combineAttachLoopCost, combineEmitTorsoBagsLoopCost,
     combineEmitTorsoEdgesLoopCost, combineEmitAdhLoopCost]
-  omega
+  wr_omega
 
 /-! ## Self-contained deterministic `Module` for Main Lemma 4.8 -/
 

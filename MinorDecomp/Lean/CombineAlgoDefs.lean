@@ -134,11 +134,11 @@ lemma torsoTDPrefixAssn_split (S : SBDState) (tds : ℕ → TorsoTDData) {t m : 
     (htm : t < m) (hint : combineIsInt S t = true) :
     torsoTDPrefixAssn S tds m = torsoTDAssn (tds t) * torsoTDPrefixExcept S tds t m := by
   induction m with
-  | zero => omega
+  | zero => wr_omega
   | succ m ih =>
     simp only [torsoTDPrefixAssn, torsoTDPrefixExcept]
     rcases Nat.lt_succ_iff_lt_or_eq.mp htm with hlt | rfl
-    · have hne : m ≠ t := by omega
+    · have hne : m ≠ t := by wr_omega
       rw [ih hlt]
       by_cases hm : combineIsInt S m = true
       · rw [ite_eq_left hm, ite_eq_left ⟨hne, hm⟩]; ac_rfl
@@ -148,8 +148,8 @@ lemma torsoTDPrefixAssn_split (S : SBDState) (tds : ℕ → TorsoTDData) {t m : 
         induction k with
         | zero => rfl
         | succ k ihk =>
-          simp only [torsoTDPrefixAssn, torsoTDPrefixExcept, ihk (by omega)]
-          have hne : k ≠ t := by omega
+          simp only [torsoTDPrefixAssn, torsoTDPrefixExcept, ihk (by wr_omega)]
+          have hne : k ≠ t := by wr_omega
           by_cases hk' : combineIsInt S k = true
           · rw [ite_eq_left hk', ite_eq_left ⟨hne, hk'⟩]
           · rw [ite_eq_right hk', ite_eq_right (fun h => hk' h.2)]
@@ -220,12 +220,12 @@ lemma combineIntSum_mono (S : SBDState) (f : ℕ → ℕ) {a b : ℕ} (hab : a �
     combineIntSum S f a ≤ combineIntSum S f b := by
   induction b with
   | zero =>
-    have : a = 0 := by omega
+    have : a = 0 := by wr_omega
     subst this; exact le_rfl
   | succ b ih =>
     rcases Nat.le_succ_iff_eq_or_le.mp hab with rfl | hle
     · exact le_rfl
-    · rw [combineIntSum_succ]; have := ih hle; omega
+    · rw [combineIntSum_succ]; have := ih hle; wr_omega
 
 /-- Prefix sum of `f te` over active internal tree edges `te < m`. -/
 def combineEdgeSum (S : SBDState) (f : ℕ → ℕ) (m : ℕ) : ℕ :=
@@ -242,12 +242,12 @@ lemma combineEdgeSum_mono (S : SBDState) (f : ℕ → ℕ) {a b : ℕ} (hab : a 
     combineEdgeSum S f a ≤ combineEdgeSum S f b := by
   induction b with
   | zero =>
-    have : a = 0 := by omega
+    have : a = 0 := by wr_omega
     subst this; exact le_rfl
   | succ b ih =>
     rcases Nat.le_succ_iff_eq_or_le.mp hab with rfl | hle
     · exact le_rfl
-    · rw [combineEdgeSum_succ]; have := ih hle; omega
+    · rw [combineEdgeSum_succ]; have := ih hle; wr_omega
 
 /-- Total bag words of torso decompositions for active internal nodes `< m`. -/
 def combineTorsoBagWords (S : SBDState) (tds : ℕ → TorsoTDData) (m : ℕ) : ℕ :=
@@ -445,7 +445,7 @@ lemma combineOffAt_eq_take_sum (S : SBDState) (tds : ℕ → TorsoTDData) {m i :
     have hmem_t := (mem_combineIntNums S).mp (List.getElem_mem hi)
     have hlt_m : (combineIntNums S m)[i]'hi ≤ m := le_of_lt hmem_t.1
     -- Any element `< combineIntNums[i]` in `combineIntNums S m` occurs before index `i`, and vice versa.
-    set t := (combineIntNums S m)[i]'hi
+    wr_set t := (combineIntNums S m)[i]'hi
     have hlt_m' : t ≤ m := hlt_m
     have hsub : combineIntNums S m =
         combineIntNums S t ++ ((List.range' t (m - t)).filter (combineIsInt S)) := by
@@ -453,30 +453,30 @@ lemma combineOffAt_eq_take_sum (S : SBDState) (tds : ℕ → TorsoTDData) {m i :
       rw [← List.filter_append]
       congr 1
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro j hj1 hj2
         simp only [List.getElem_range]
         by_cases hjt : j < t
         · rw [List.getElem_append_left (by simp; exact hjt), List.getElem_range]
-        · rw [List.getElem_append_right (by simp; omega)]
-          simp only [List.length_range, List.getElem_range']; omega
-    set L₁ := combineIntNums S t
-    set L₂ := (List.range' t (m - t)).filter (combineIsInt S)
+        · rw [List.getElem_append_right (by simp; wr_omega)]
+          simp only [List.length_range, List.getElem_range']; wr_omega
+    wr_set L₁ := combineIntNums S t
+    wr_set L₂ := (List.range' t (m - t)).filter (combineIsInt S)
     have hL₁_lt : ∀ x ∈ L₁, x < t := fun x hx => ((mem_combineIntNums S).mp hx).1
     have hL₂_ge : ∀ x ∈ L₂, t ≤ x := fun x hx => by
       have hm' := (List.mem_filter.mp hx).1
-      rw [List.mem_range'] at hm'; omega
+      rw [List.mem_range'] at hm'; wr_omega
     have hlen : L₁.length = i := by
       by_contra hne
       rcases Nat.lt_or_gt_of_ne hne with hlt | hgt
-      · have hpos : 0 < L₂.length := by rw [hsub, List.length_append] at hi; omega
-        have h0_lt : (combineIntNums S m)[L₁.length]'(by rw [hsub, List.length_append]; omega) < t :=
-          List.pairwise_iff_getElem.mp hsorted L₁.length i (by rw [hsub, List.length_append]; omega) hi hlt
-        have h0_eq : (combineIntNums S m)[L₁.length]'(by rw [hsub, List.length_append]; omega) = L₂[0]'hpos := by
+      · have hpos : 0 < L₂.length := by rw [hsub, List.length_append] at hi; wr_omega
+        have h0_lt : (combineIntNums S m)[L₁.length]'(by rw [hsub, List.length_append]; wr_omega) < t :=
+          List.pairwise_iff_getElem.mp hsorted L₁.length i (by rw [hsub, List.length_append]; wr_omega) hi hlt
+        have h0_eq : (combineIntNums S m)[L₁.length]'(by rw [hsub, List.length_append]; wr_omega) = L₂[0]'hpos := by
           conv_lhs => simp only [hsub]
           rw [List.getElem_append_right le_rfl]; simp
         have h0_ge := hL₂_ge _ (List.getElem_mem hpos)
-        omega
+        wr_omega
       · have hteq : t = L₁[i]'hgt := by
           change (combineIntNums S m)[i]'hi = L₁[i]'hgt
           conv_lhs => simp only [hsub]
@@ -516,17 +516,17 @@ lemma combineTorsoBagsPre_getElem (S : SBDState) (tds : ℕ → TorsoTDData) {m 
   have h1 : combineOffAt S tds ((combineIntNums S m)[i]'hi) + u <
       ((((combineIntNums S m).take i).flatMap fun t => relabelBags (tds t)) ++
         relabelBags (tds ((combineIntNums S m)[i]'hi))).length := by
-    rw [List.length_append, hpre_len, hlen_mid]; omega
+    rw [List.length_append, hpre_len, hlen_mid]; wr_omega
   have hget1 : (combineTorsoBagsPre S tds m)[combineOffAt S tds ((combineIntNums S m)[i]'hi) + u]'hidx =
       ((((combineIntNums S m).take i).flatMap fun t => relabelBags (tds t)) ++
         relabelBags (tds ((combineIntNums S m)[i]'hi)) ++
         (((combineIntNums S m).drop (i + 1)).flatMap fun t => relabelBags (tds t)))[
         combineOffAt S tds ((combineIntNums S m)[i]'hi) + u]'(hflat ▸ hidx) := by
     simp only [hflat]
-  rw [hget1, List.getElem_append_left h1, List.getElem_append_right (by rw [hpre_len]; omega)]
+  rw [hget1, List.getElem_append_left h1, List.getElem_append_right (by rw [hpre_len]; wr_omega)]
   have hsub0 : combineOffAt S tds ((combineIntNums S m)[i]'hi) + u -
       (((combineIntNums S m).take i).flatMap fun t => relabelBags (tds t)).length = u := by
-    rw [hpre_len]; omega
+    rw [hpre_len]; wr_omega
   rw [show (relabelBags (tds ((combineIntNums S m)[i]'hi)))[
       combineOffAt S tds ((combineIntNums S m)[i]'hi) + u -
       (((combineIntNums S m).take i).flatMap fun t => relabelBags (tds t)).length]'_ =
@@ -553,15 +553,15 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
   have hdeg_ge2 : ∀ x : 𝒯.ι, S.nIsLeaf.getD x.1 0 = 0 → 2 ≤ 𝒯.tree.degree x := by
     intro x h0
     have hnot : ¬ S.activeTree.degree x ≤ 1 := fun hle => by
-      have := (hV.leaf_flag x).1.mpr hle; omega
-    change 2 ≤ S.activeTree.degree x; omega
+      have := (hV.leaf_flag x).1.mpr hle; wr_omega
+    change 2 ≤ S.activeTree.degree x; wr_omega
   have hleaf_zero : ∀ x : 𝒯.ι, 2 ≤ 𝒯.tree.degree x → S.nIsLeaf.getD x.1 0 = 0 := by
     intro x hdeg
     have hdeg' : ¬ S.activeTree.degree x ≤ 1 := by
       have : 2 ≤ S.activeTree.degree x := hdeg
-      omega
+      wr_omega
     have hne1 : S.nIsLeaf.getD x.1 0 ≠ 1 := fun h => hdeg' ((hV.leaf_flag x).1.mp h)
-    rcases (hV.leaf_flag x).2 with h | h <;> omega
+    rcases (hV.leaf_flag x).2 with h | h <;> wr_omega
   let intNodes : List 𝒯.ι :=
     (combineIntNums S S.nodeNext).attach.map fun ⟨t, ht⟩ => ⟨t, (hInt_act t ht).1, (hInt_act t ht).2⟩
   have hintNodes_len : intNodes.length = (combineIntNums S S.nodeNext).length := by
@@ -648,7 +648,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
           (hdll.2.2.1 _).mpr ⟨⟨hedge20.symm ▸ hte2_act, Or.inl (by rw [hedge20])⟩, hp1.symm⟩
         have hheq := hdll.2.2.2 (2 * te1) hh1_mem (2 * te2) hh2_mem
           (by rw [hopp10, hopp20]; exact hp2)
-        omega
+        wr_omega
       · have hp1 : S.hNode.getD (2 * te1) 0 = S.hNode.getD (2 * te2 + 1) 0 := by
           rw [← hg1.1, ← hg2.2]; exact congrArg Subtype.val p1
         have hp2 : S.hNode.getD (2 * te1 + 1) 0 = S.hNode.getD (2 * te2) 0 := by
@@ -657,7 +657,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
           (hdll.2.2.1 _).mpr ⟨⟨hedge21.symm ▸ hte2_act, Or.inr (by rw [hedge21])⟩, hp1.symm⟩
         have hheq := hdll.2.2.2 (2 * te1) hh1_mem (2 * te2 + 1) hh2_mem
           (by rw [hopp10, hopp21]; exact hp2)
-        omega
+        wr_omega
     have hinj := List.nodup_iff_injective_getElem.mp (combineIntTENums_nodup S S.teNext)
     have hfeq : (⟨a.1, hintEdges_len ▸ ha⟩ : Fin (combineIntTENums S S.teNext).length) =
         ⟨b.1, hintEdges_len ▸ hb⟩ := hinj hte_eq
@@ -696,17 +696,17 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
     intro a b hab hb
     induction b with
     | zero =>
-      have : a = 0 := by omega
+      have : a = 0 := by wr_omega
       subst this; exact le_rfl
     | succ b ih =>
       rcases Nat.le_succ_iff_eq_or_le.mp hab with rfl | hle
       · exact le_rfl
-      · have hb_lt : b < (combineIntNums S S.nodeNext).length := by omega
+      · have hb_lt : b < (combineIntNums S S.nodeNext).length := by wr_omega
         have hstep : off (b + 1) = off b + (tds ((combineIntNums S S.nodeNext)[b]'hb_lt)).Dt.k := by
           simp only [off, List.take_add_one, List.getElem?_eq_getElem hb_lt, Option.toList_some,
             List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-        have := ih hle (by omega)
-        omega
+        have := ih hle (by wr_omega)
+        wr_omega
   have hoff_lt_full : ∀ i (hi : i < intNodes.length) (u : ℕ),
       u < (tds (intNodes[i]'hi).1).Dt.k → off i + u < off intNodes.length := by
     intro i hi u hu
@@ -714,8 +714,8 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
     have hstep : off (i + 1) = off i + (tds ((combineIntNums S S.nodeNext)[i]'hi')).Dt.k := by
       simp only [off, List.take_add_one, List.getElem?_eq_getElem hi', Option.toList_some,
         List.map_append, List.sum_append, List.map_singleton, List.sum_singleton]
-    have h1 : off i + u < off (i + 1) := by rw [hstep, ← hintNodes_get i hi]; omega
-    exact lt_of_lt_of_le h1 (hOff_mono (by omega) le_rfl)
+    have h1 : off i + u < off (i + 1) := by rw [hstep, ← hintNodes_get i hi]; wr_omega
+    exact lt_of_lt_of_le h1 (hOff_mono (by wr_omega) le_rfl)
   -- Membership characterization of `combineOutTD.treeEdges`.
   have hmem_te : ∀ e : ℕ × ℕ, e ∈ (combineOutTD S tds attHalf).treeEdges ↔
       (∃ (i : ℕ) (hi : i < intNodes.length) (e₀ : ℕ × ℕ),
@@ -741,7 +741,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         rw [List.mem_zipIdx_iff_getElem?] at hzj
         have hj' : j < (combineIntTENums S S.teNext).length := by
           by_contra hge
-          have hnone : (combineIntTENums S S.teNext)[j]? = none := List.getElem?_eq_none (by omega)
+          have hnone : (combineIntTENums S S.teNext)[j]? = none := List.getElem?_eq_none (by wr_omega)
           rw [hnone] at hzj; cases hzj
         have hte_eq : (combineIntTENums S S.teNext)[j]'hj' = te := by
           have := hzj; rw [List.getElem?_eq_getElem hj'] at this; exact Option.some.inj this
@@ -833,7 +833,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         (fun a => S.aVert.getD a 0)).toFinset =
       𝒯.adh (intEdges[j]'hj).1 (intEdges[j]'hj).2 := by
     intro j hj
-    set te := (combineIntTENums S S.teNext)[j]'(hintEdges_len ▸ hj)
+    wr_set te := (combineIntTENums S S.teNext)[j]'(hintEdges_len ▸ hj)
     have hact : S.isActiveTE te := hTE_act te (List.getElem_mem _)
     have hadh := hVA.2 te hact
     have hg := hintEdges_get j hj
@@ -891,15 +891,15 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
       off i₁ + u₁ = off i₂ + u₂ → i₁ = i₂ ∧ u₁ = u₂ := by
     intro i₁ i₂ u₁ u₂ hi₁ hi₂ hu₁ hu₂ heq
     by_cases hlt : i₁ < i₂
-    · have h1 : off i₁ + u₁ < off (i₁ + 1) := by rw [hoff_succ i₁ hi₁]; omega
-      have h2 : off (i₁ + 1) ≤ off i₂ := hOff_mono (by omega) (by omega)
-      omega
+    · have h1 : off i₁ + u₁ < off (i₁ + 1) := by rw [hoff_succ i₁ hi₁]; wr_omega
+      have h2 : off (i₁ + 1) ≤ off i₂ := hOff_mono (by wr_omega) (by wr_omega)
+      wr_omega
     · by_cases hgt : i₂ < i₁
-      · have h1 : off i₂ + u₂ < off (i₂ + 1) := by rw [hoff_succ i₂ hi₂]; omega
-        have h2 : off (i₂ + 1) ≤ off i₁ := hOff_mono (by omega) (by omega)
-        omega
-      · have hi : i₁ = i₂ := by omega
-        subst hi; exact ⟨rfl, by omega⟩
+      · have h1 : off i₂ + u₂ < off (i₂ + 1) := by rw [hoff_succ i₂ hi₂]; wr_omega
+        have h2 : off (i₂ + 1) ≤ off i₁ := hOff_mono (by wr_omega) (by wr_omega)
+        wr_omega
+      · have hi : i₁ = i₂ := by wr_omega
+        subst hi; exact ⟨rfl, by wr_omega⟩
   -- `D'.k`
   have hD'_k : (combineOutTD S tds attHalf).k = off intNodes.length + intEdges.length := by
     rw [combineOutTD_k, combineOutNodes, hoff_full, hintEdges_len]
@@ -912,7 +912,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
     have hlt_pre : off i + u < (combineTorsoBagsPre S tds S.nodeNext).length := by
       rw [combineTorsoBagsPre_length, ← hoff_full]; exact hoff_lt_full i hi u hu
     have hlt_tot : off i + u < (combineOutTD S tds attHalf).bags.length := by
-      simp only [combineOutTD, List.length_append]; omega
+      simp only [combineOutTD, List.length_append]; wr_omega
     unfold TreeDecomp.bag
     rw [List.getD_eq_getElem _ [] hlt_tot]
     have hget : (combineOutTD S tds attHalf).bags[off i + u]'hlt_tot =
@@ -939,14 +939,14 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
     have hlen_pre : (combineTorsoBagsPre S tds S.nodeNext).length = off intNodes.length := by
       rw [combineTorsoBagsPre_length, hoff_full]
     have hlt_tot : off intNodes.length + j < (combineOutTD S tds attHalf).bags.length := by
-      simp only [combineOutTD, List.length_append, hlen_pre, combineAdhBagsPre_length]; omega
+      simp only [combineOutTD, List.length_append, hlen_pre, combineAdhBagsPre_length]; wr_omega
     unfold TreeDecomp.bag
     rw [List.getD_eq_getElem _ [] hlt_tot]
     have hget : (combineOutTD S tds attHalf).bags[off intNodes.length + j]'hlt_tot =
         (combineAdhBagsPre S S.teNext)[j]'(by rw [combineAdhBagsPre_length]; exact hj') := by
       simp only [combineOutTD]
-      rw [List.getElem_append_right (by rw [hlen_pre]; omega)]
-      congr 1; omega
+      rw [List.getElem_append_right (by rw [hlen_pre]; wr_omega)]
+      congr 1; wr_omega
     rw [hget]
     simp only [combineAdhBagsPre, List.getElem_map]
     exact hAdh_eq j hj
@@ -961,11 +961,11 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
       have hv := hDt.1 e₀ he₀
       have h1 := hoff_lt_full i hi e₀.1 hv.1
       have h2 := hoff_lt_full i hi e₀.2 hv.2.1
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     · have h1 := hoff_lt_full i₁ hi₁ (att1 j) (h1eq ▸ hAtt1_lt j hj)
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
     · have h2 := hoff_lt_full i₂ hi₂ (att2 j) (h2eq ▸ hAtt2_lt j hj)
-      exact ⟨by omega, by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
   -- Edge nodup (as unordered pairs `s(e.1, e.2)`).
   have hD'_edges_nodup : ((combineOutTD S tds attHalf).treeEdges.map fun e => s(e.1, e.2)).Nodup := by
     simp only [combineOutTD, List.map_append]
@@ -1002,8 +1002,8 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
             ((tds ((combineIntNums S S.nodeNext)[i]'hi')).Dt.treeEdges[b.1]'hb).2) := by
           rw [Sym2.eq_iff] at hsym ⊢
           rcases hsym with ⟨h1, h2⟩ | ⟨h1, h2⟩
-          · exact Or.inl ⟨by omega, by omega⟩
-          · exact Or.inr ⟨by omega, by omega⟩
+          · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+          · exact Or.inr ⟨by wr_omega, by wr_omega⟩
         have hfeq := hnd (a₁ := ⟨a.1, by simpa using ha⟩) (a₂ := ⟨b.1, by simpa using hb⟩) (by simpa using hsym0)
         exact Fin.ext (Fin.mk.inj hfeq)
       · rw [List.pairwise_iff_getElem]
@@ -1026,8 +1026,8 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         rw [hintNodes_get i₂ hi₂] at ho2
         rw [← ho1, ← ho2, Sym2.eq_iff] at hxy
         rcases hxy with ⟨h1, _⟩ | ⟨h1, _⟩
-        · have := (hoff_inj hi₁ hi₂ hv1.1 hv2.1 h1).1; omega
-        · have := (hoff_inj hi₁ hi₂ hv1.1 hv2.2.1 h1).1; omega
+        · have := (hoff_inj hi₁ hi₂ hv1.1 hv2.1 h1).1; wr_omega
+        · have := (hoff_inj hi₁ hi₂ hv1.1 hv2.2.1 h1).1; wr_omega
     · have hmap_eq : ((combineAdhEdgesPre S tds attHalf S.teNext).map fun e => s(e.1, e.2)) =
           ((combineIntTENums S S.teNext).zipIdx).flatMap fun p =>
             [s(off intNodes.length + p.2, attHalf.getD (2 * p.1) 0),
@@ -1038,7 +1038,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
       · intro ⟨te, j⟩ hzj
         rw [List.mem_zipIdx_iff_getElem?] at hzj
         have hj' : j < (combineIntTENums S S.teNext).length := by
-          by_contra hge; rw [List.getElem?_eq_none (by omega)] at hzj; cases hzj
+          by_contra hge; rw [List.getElem?_eq_none (by wr_omega)] at hzj; cases hzj
         have hte_eq : (combineIntTENums S S.teNext)[j]'hj' = te := by
           rw [List.getElem?_eq_getElem hj'] at hzj; exact Option.some.inj hzj
         have hj : j < intEdges.length := hintEdges_len.symm ▸ hj'
@@ -1066,7 +1066,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         · have hi_eq := (hoff_inj hi₁ hi₂ (h1eq ▸ hAtt1_lt j hj) (h2eq ▸ hAtt2_lt j hj) h2).1
           subst hi_eq
           exact he_int.1.ne (h1eq.symm.trans h2eq)
-        · omega
+        · wr_omega
       · rw [List.pairwise_iff_getElem]
         intro j₁ j₂ hj₁ hj₂ hlt_j
         have hj₁_len : j₁ < (combineIntTENums S S.teNext).length := by simpa using hj₁
@@ -1105,7 +1105,7 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         simp only [List.mem_cons, List.not_mem_nil, or_false] at hx hy
         rcases hx with rfl | rfl <;> rcases hy with rfl | rfl <;>
         · rw [Sym2.eq_iff] at hxy
-          rcases hxy with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+          rcases hxy with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
     · intro x hx y hy hxy
       rw [List.mem_map] at hx hy
       obtain ⟨e₁, he₁, rfl⟩ := hx
@@ -1125,11 +1125,11 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
         simp only [combineAdhEdgesPre, List.mem_flatMap, List.mem_cons] at he₂
         obtain ⟨⟨te, j⟩, _, hcase⟩ := he₂
         rcases hcase with heq | heq
-        · rw [heq, hoff_full]; omega
+        · rw [heq, hoff_full]; wr_omega
         · simp only [List.not_mem_nil, or_false] at heq
-          rw [heq, hoff_full]; omega
+          rw [heq, hoff_full]; wr_omega
       rw [Sym2.eq_iff] at hxy
-      rcases hxy with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+      rcases hxy with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
   -- Edge count formula.
   have hD'_edges_len : (combineOutTD S tds attHalf).treeEdges.length =
       ((List.range intNodes.length).map fun i =>
@@ -1187,28 +1187,28 @@ theorem combineOutTD_isLean {G : HGraph ℕ ℕ} {PG : Graph} {k : ℕ} {S : SBD
     · rintro (⟨i, hi, u, v, hadj, ha, hb⟩ | ⟨j, hj, i₁, hi₁, h1eq, ⟨ha, hb⟩ | ⟨hb, ha⟩⟩ |
               ⟨j, hj, i₂, hi₂, h2eq, ⟨ha, hb⟩ | ⟨hb, ha⟩⟩)
       · obtain ⟨huv, e₀, he₀, hjoins⟩ := hadj
-        refine ⟨fun he => huv (Fin.ext (by have := congrArg Fin.val he; omega)),
+        refine ⟨fun he => huv (Fin.ext (by have := congrArg Fin.val he; wr_omega)),
           (off i + e₀.1, off i + e₀.2), (hmem_te _).mpr (Or.inl ⟨i, hi, e₀, he₀, rfl⟩), ?_⟩
         rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩
-        · exact Or.inl ⟨by omega, by omega⟩
-        · exact Or.inr ⟨by omega, by omega⟩
+        · exact Or.inl ⟨by wr_omega, by wr_omega⟩
+        · exact Or.inr ⟨by wr_omega, by wr_omega⟩
       · have hlt := hoff_lt_full i₁ hi₁ (att1 j) (h1eq ▸ hAtt1_lt j hj)
-        refine ⟨fun he => by have := congrArg Fin.val he; omega,
+        refine ⟨fun he => by have := congrArg Fin.val he; wr_omega,
           (off intNodes.length + j, off i₁ + att1 j),
           (hmem_te _).mpr (Or.inr (Or.inl ⟨j, hj, i₁, hi₁, h1eq, rfl⟩)),
           Or.inl ⟨ha.symm, hb.symm⟩⟩
       · have hlt := hoff_lt_full i₁ hi₁ (att1 j) (h1eq ▸ hAtt1_lt j hj)
-        refine ⟨fun he => by have := congrArg Fin.val he; omega,
+        refine ⟨fun he => by have := congrArg Fin.val he; wr_omega,
           (off intNodes.length + j, off i₁ + att1 j),
           (hmem_te _).mpr (Or.inr (Or.inl ⟨j, hj, i₁, hi₁, h1eq, rfl⟩)),
           Or.inr ⟨hb.symm, ha.symm⟩⟩
       · have hlt := hoff_lt_full i₂ hi₂ (att2 j) (h2eq ▸ hAtt2_lt j hj)
-        refine ⟨fun he => by have := congrArg Fin.val he; omega,
+        refine ⟨fun he => by have := congrArg Fin.val he; wr_omega,
           (off intNodes.length + j, off i₂ + att2 j),
           (hmem_te _).mpr (Or.inr (Or.inr ⟨j, hj, i₂, hi₂, h2eq, rfl⟩)),
           Or.inl ⟨ha.symm, hb.symm⟩⟩
       · have hlt := hoff_lt_full i₂ hi₂ (att2 j) (h2eq ▸ hAtt2_lt j hj)
-        refine ⟨fun he => by have := congrArg Fin.val he; omega,
+        refine ⟨fun he => by have := congrArg Fin.val he; wr_omega,
           (off intNodes.length + j, off i₂ + att2 j),
           (hmem_te _).mpr (Or.inr (Or.inr ⟨j, hj, i₂, hi₂, h2eq, rfl⟩)),
           Or.inr ⟨hb.symm, ha.symm⟩⟩

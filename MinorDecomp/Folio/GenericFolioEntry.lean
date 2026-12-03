@@ -41,11 +41,11 @@ private lemma entry_repack_find (k δ n m hp winIdx winLen : ℕ)
       Assn.block (p4 + (winIdx + 1) * slSz) ((subs.length - (winIdx + 1)) * slSz) ≤
     Assn.block (hp + 6) (gfFindSpace k δ n m) := by
   dsimp only
-  set K := k + δ; set h' := 2 * k + δ; set subs := subsetsOfSize h' K
-  set slSz := trySliceSize n m; set incSz := n + 1 + (m + m) + (m + m)
-  set subTbl := hp + 6 + K; set p1 := subTbl + subs.length * K
-  set p2 := p1 + n + n; set p3 := p2 + h'
-  set p4 := p3 + n + n + (2 + (m + m)) + 2; set p5 := p4 + winIdx * slSz + incSz
+  wr_set K := k + δ; wr_set h' := 2 * k + δ; wr_set subs := subsetsOfSize h' K
+  wr_set slSz := trySliceSize n m; wr_set incSz := n + 1 + (m + m) + (m + m)
+  wr_set subTbl := hp + 6 + K; wr_set p1 := subTbl + subs.length * K
+  wr_set p2 := p1 + n + n; wr_set p3 := p2 + h'
+  wr_set p4 := p3 + n + n + (2 + (m + m)) + 2; wr_set p5 := p4 + winIdx * slSz + incSz
   have hb_sub := Assn.list_le_block (a := subTbl) hsub
   have hb_av := Assn.list_le_block (a := p2) hav
   have hb_win := Assn.list_le_block (a := p5) hwin
@@ -54,13 +54,13 @@ private lemma entry_repack_find (k δ n m hp winIdx winLen : ℕ)
     rw [block_mul_block rfl, Nat.add_sub_of_le hwin_le]
   have h2 : Assn.block p4 (winIdx * slSz + incSz) * Assn.block p5 (Flow.flowSpace n) =
       Assn.block p4 ((winIdx + 1) * slSz) := by
-    rw [block_mul_block (by dsimp only [p5]; omega)]; congr 1
+    rw [block_mul_block (by dsimp only [p5]; wr_omega)]; congr 1
     have : slSz = incSz + Flow.flowSpace n := rfl
-    rw [Nat.add_mul, Nat.one_mul, this]; omega
+    rw [Nat.add_mul, Nat.one_mul, this]; wr_omega
   have h3 : Assn.block p4 ((winIdx + 1) * slSz) *
       Assn.block (p4 + (winIdx + 1) * slSz) ((subs.length - (winIdx + 1)) * slSz) =
       Assn.block p4 (subs.length * slSz) := by
-    rw [block_mul_block rfl, ← Nat.add_mul, Nat.add_sub_of_le (by omega)]
+    rw [block_mul_block rfl, ← Nat.add_mul, Nat.add_sub_of_le (by wr_omega)]
   calc _ ≤ Assn.block (hp + 6) K * Assn.block subTbl (subs.length * K) *
         Assn.block p1 (n + n) * Assn.block p2 h' *
         Assn.block p3 (n + n + (2 + (m + m)) + 2) *
@@ -77,11 +77,11 @@ private lemma entry_repack_find (k δ n m hp winIdx winLen : ℕ)
             ← mul_assoc (Assn.block p4 _), h2, h3]
     _ = Assn.block (hp + 6) (gfFindSpace k δ n m) := by
         rw [block_mul_block (a' := subTbl) rfl,
-            block_mul_block (by dsimp only [p1, subTbl]; omega),
-            block_mul_block (by dsimp only [p2, p1, subTbl]; omega),
-            block_mul_block (by dsimp only [p3, p2, p1, subTbl]; omega),
-            block_mul_block (by dsimp only [p4, p3, p2, p1, subTbl]; omega)]
-        unfold gfFindSpace; congr 1; dsimp only [K, h', subs, slSz]; omega
+            block_mul_block (by dsimp only [p1, subTbl]; wr_omega),
+            block_mul_block (by dsimp only [p2, p1, subTbl]; wr_omega),
+            block_mul_block (by dsimp only [p3, p2, p1, subTbl]; wr_omega),
+            block_mul_block (by dsimp only [p4, p3, p2, p1, subTbl]; wr_omega)]
+        unfold gfFindSpace; congr 1; dsimp only [K, h', subs, slSz]; wr_omega
 
 private lemma entry_repack_phase23 (k δ hp : ℕ) {G : Graph} (hG : G.IsValid)
     {metaL : List ℕ} (hmeta : metaL.length = 4) :
@@ -98,12 +98,12 @@ private lemma entry_repack_phase23 (k δ hp : ℕ) {G : Graph} (hG : G.IsValid)
       Assn.block (hp + 6 + findSp + p2Sp) p3Sp ≤
     Assn.block (hp + 2) (4 + findSp + (p2Sp + p3Sp)) := by
   dsimp only
-  set findSp := gfFindSpace k δ G.n G.m
-  set p2Sp := gfPrepPhase2Space k δ G.n G.m
-  set p3Sp := gfPhase3Space k δ G.n
-  set rAddr := hp + 6 + findSp + gfRowGenScratch k δ + 2
-  set incA := rAddr + (rowTable k δ).length
-  set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set findSp := gfFindSpace k δ G.n G.m
+  wr_set p2Sp := gfPrepPhase2Space k δ G.n G.m
+  wr_set p3Sp := gfPhase3Space k δ G.n
+  wr_set rAddr := hp + 6 + findSp + gfRowGenScratch k δ + 2
+  wr_set incA := rAddr + (rowTable k δ).length
+  wr_set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
   have hinc : Wram.incAssn incA (incA + G.n + 1) (incA + G.n + 1 + (G.m + G.m)) G ≤
       Assn.block incA incSz := by
     unfold Wram.incAssn Assn.adj
@@ -116,7 +116,7 @@ private lemma entry_repack_phase23 (k δ hp : ℕ) {G : Graph} (hG : G.IsValid)
           Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.list_le_block (length_offsets ..))
             (Assn.list_le_block hnb_len)) (Assn.list_le_block heb_len)
       _ = Assn.block incA incSz := by
-          rw [block_mul_block (by omega), block_mul_block (by omega)]
+          rw [block_mul_block (by wr_omega), block_mul_block (by wr_omega)]
   have hb_meta := Assn.list_le_block (a := hp + 2) hmeta
   have hb_rt := Assn.list_le_block (a := rAddr) (n := (rowTable k δ).length) rfl
   have hp2_eq : gfRowGenScratch k δ + 2 + (rowTable k δ).length + incSz = p2Sp := rfl
@@ -126,12 +126,12 @@ private lemma entry_repack_phase23 (k δ hp : ℕ) {G : Graph} (hG : G.IsValid)
         Assn.block incA incSz *
         Assn.block (hp + 6 + findSp + p2Sp) p3Sp := by gcongr
     _ = Assn.block (hp + 2) (4 + findSp + (p2Sp + p3Sp)) := by
-        rw [block_mul_block (by omega),
-            block_mul_block (by omega),
-            block_mul_block (by dsimp only [rAddr]; omega),
-            block_mul_block (by dsimp only [incA, rAddr]; omega),
-            block_mul_block (by rw [Nat.add_assoc (4 + findSp), Nat.add_assoc (4 + findSp), hp2_eq]; omega)]
-        congr 1; omega
+        rw [block_mul_block (by wr_omega),
+            block_mul_block (by wr_omega),
+            block_mul_block (by dsimp only [rAddr]; wr_omega),
+            block_mul_block (by dsimp only [incA, rAddr]; wr_omega),
+            block_mul_block (by rw [Nat.add_assoc (4 + findSp), Nat.add_assoc (4 + findSp), hp2_eq]; wr_omega)]
+        congr 1; wr_omega
 
 set_option maxHeartbeats 1200000 in
 theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEmitP : ℕ}
@@ -144,18 +144,18 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
       gfRunBuildEmitCost k δ x.1.n x.1.m x.2.2.1)) :
     Meets w p f (genericFolioSpec w fun x => genericFolioBudConst x.1 x.2) := by
   sep_enter inp with hG hXlen hXnd hXlt hh hM hMnd hg_fit hx_fit hbo_fit hbv_fit hce_fit hhp_fit
-  set k := inp.k; set δ := inp.δ; set K := k + δ; set h' := 2 * k + δ
-  set subs := subsetsOfSize h' K
-  set slSz := trySliceSize inp.G.n inp.G.m
-  set bud := genericFolioBudConst k δ * (inp.G.size + 1)
-  set findSp := gfFindSpace k δ inp.G.n inp.G.m
-  set p2Sp := gfPrepPhase2Space k δ inp.G.n inp.G.m
-  set p3Sp := gfPhase3Space k δ inp.G.n
-  set beSp := gfBuildEmitSpace k δ inp.G.n inp.G.m
-  set outCap := genericFolioOutCap k δ inp.G.n
-  set used := 6 + findSp + beSp + outCap
+  wr_set k := inp.k; wr_set δ := inp.δ; wr_set K := k + δ; wr_set h' := 2 * k + δ
+  wr_set subs := subsetsOfSize h' K
+  wr_set slSz := trySliceSize inp.G.n inp.G.m
+  wr_set bud := genericFolioBudConst k δ * (inp.G.size + 1)
+  wr_set findSp := gfFindSpace k δ inp.G.n inp.G.m
+  wr_set p2Sp := gfPrepPhase2Space k δ inp.G.n inp.G.m
+  wr_set p3Sp := gfPhase3Space k δ inp.G.n
+  wr_set beSp := gfBuildEmitSpace k δ inp.G.n inp.G.m
+  wr_set outCap := genericFolioOutCap k δ inp.G.n
+  wr_set used := 6 + findSp + beSp + outCap
   have hbeSp_def : beSp = p2Sp + p3Sp := rfl
-  have hS_pos : 1 ≤ inp.G.size + 1 := by omega
+  have hS_pos : 1 ≤ inp.G.size + 1 := by wr_omega
   have hbud_ge_const : genericFolioBudConst k δ ≤ bud := Nat.le_mul_of_pos_right _ hS_pos
   have hconst_b := genericFolioBudConst_bounds k δ
   have hused_le : used ≤ bud := by
@@ -165,10 +165,10 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
     have hlen : ∀ es : List (ℕ × ℕ), (es.flatMap fun p => [p.1, p.2]).length = 2 * es.length := by
       intro es; induction es with
       | nil => simp
-      | cons e t ih => simp [ih]; omega
-    simp only [Graph.encode, encPairs, List.length_cons, hlen, Graph.m]; omega
-  have hg_fit' : gAddr + 2 + (inp.G.m + inp.G.m) < 2 ^ w := by rw [hg_enc] at hg_fit; omega
-  have hMe_w : inp.M.edge.length < 2 ^ w := by omega
+      | cons e t ih => simp [ih]; wr_omega
+    simp only [Graph.encode, encPairs, List.length_cons, hlen, Graph.m]; wr_omega
+  have hg_fit' : gAddr + 2 + (inp.G.m + inp.G.m) < 2 ^ w := by rw [hg_enc] at hg_fit; wr_omega
+  have hMe_w : inp.M.edge.length < 2 ^ w := by wr_omega
   -- Split `Assn.free hp (bud + inp.r)` into header(2), resMeta(4), findSp, p2Sp, p3Sp, outCap, preserved `r`, unused tail
   have hfree_all : Assn.free hp_1 (bud + inp.r) =
       Assn.free hp_1 2 *
@@ -180,11 +180,11 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
       Assn.free (hp_1 + used) inp.r *
       Assn.free (hp_1 + used + inp.r) (bud - used) := by
     have hsum : bud + inp.r = 2 + (4 + (findSp + (p2Sp + (p3Sp + (outCap + (inp.r + (bud - used))))))) := by
-      dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; omega
+      dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; wr_omega
     rw [hsum, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add, Assn.free_add]
-    have ha1 : hp_1 + 2 + 4 = hp_1 + 6 := by omega
+    have ha1 : hp_1 + 2 + 4 = hp_1 + 6 := by wr_omega
     have hu1 : hp_1 + (6 + (findSp + (p2Sp + (p3Sp + outCap)))) = hp_1 + used := by
-      dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; omega
+      dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; wr_omega
     simp only [Assn.free, Nat.add_assoc, ha1, hu1, mul_assoc]
   sep_apply hfree_all
   -- Pointer setup
@@ -203,13 +203,13 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
   sep_step -- wBuf := mem[resMeta + 1]
   sep_step -- winFlow := mem[resMeta + 2]
   sep_step -- s2 := mem[resMeta + 3]
-  set subTbl := hp_1 + 6 + K
-  set p1 := subTbl + subs.length * K
-  set p2 := p1 + inp.G.n + inp.G.n
-  set p3 := p2 + h'
-  set p4 := p3 + inp.G.n + inp.G.n + (2 + (inp.G.m + inp.G.m)) + 2
-  set incSz := inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m)
-  set p5 := p4 + winIdx * slSz + incSz
+  wr_set subTbl := hp_1 + 6 + K
+  wr_set p1 := subTbl + subs.length * K
+  wr_set p2 := p1 + inp.G.n + inp.G.n
+  wr_set p3 := p2 + h'
+  wr_set p4 := p3 + inp.G.n + inp.G.n + (2 + (inp.G.m + inp.G.m)) + 2
+  wr_set incSz := inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m)
+  wr_set p5 := p4 + winIdx * slSz + incSz
   have hav_eq : avail = p2 := by simpa [p2, p1, subTbl, K, h', subs] using havail
   have hwb_eq : wBuf = subTbl + winIdx * K := by simpa [subTbl, K] using hwBuf
   have hwf_eq : winFlow = p5 := by simpa [p5, p4, p3, p2, p1, subTbl, K, h', subs, slSz, incSz] using hwinFlow
@@ -220,7 +220,7 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
   sep_step from (inp.G, [p2, subTbl + winIdx * K, p5, hp_1 + 6 + findSp])
   -- Split `subs.flatten` at `winIdx` so `wBuf` holds `S = subs[winIdx]`
   have hwin_lt : winIdx < subs.length := by assumption
-  set S := subs[winIdx]'hwin_lt
+  wr_set S := subs[winIdx]'hwin_lt
   have hS_getD : subs.getD winIdx [] = S := List.getD_eq_getElem subs [] hwin_lt
   have hps_S : Flow.IsDisjointABPaths (contractOnBranches inp.G inp.M (S.map ((availPrefix inp.M inp.X.toFinset h' inp.h).getD · 0)))
       (↑(Finset.range inp.G.n)) (↑inp.X.toFinset)
@@ -238,12 +238,12 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
     simp only [Nat.add_assoc]; rfl
   sep_apply hsub_split
   -- Establish hypotheses for `gfRunBuildEmit`
-  set availL := availPrefix inp.M inp.X.toFinset h' inp.h
+  wr_set availL := availPrefix inp.M inp.X.toFinset h' inp.h
   have hS_len : S.length = K := hsubs_len_K S (List.getElem_mem hwin_lt)
   have hS_pw : S.Pairwise (· < ·) := (mem_subsetsOfSize_iff.mp (List.getElem_mem hwin_lt)).2.1
   have hS_nd : S.Nodup := hS_pw.imp fun h => Nat.ne_of_lt h
   have hS_lt : ∀ idx ∈ S, idx < availL.length := fun idx hidx => by
-    have := (mem_subsetsOfSize_iff.mp (List.getElem_mem hwin_lt)).2.2 idx hidx; omega
+    have := (mem_subsetsOfSize_iff.mp (List.getElem_mem hwin_lt)).2.2 idx hidx; wr_omega
   have havail_nd : availL.Nodup := (List.nodup_range.filter _).sublist (List.take_sublist _ _)
   have havail_lt : ∀ bi ∈ availL, bi < inp.h := fun bi hbi =>
     List.mem_range.mp (List.mem_filter.mp (List.mem_of_mem_take hbi)).1
@@ -266,13 +266,13 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
     have h1 : winOut.length ≤ 3 * inp.G.n + 3 := by assumption
     have h2 : (0 :: ps.length :: ps.flatMap Path.encode).length = winOut.length := by
       rw [← (by assumption : winOut = 0 :: ps.length :: ps.flatMap Path.encode)]
-    have h3 : 4 * inp.G.n ≤ findSp := by unfold findSp gfFindSpace; dsimp only; omega
-    omega
+    have h3 : 4 * inp.G.n ≤ findSp := by unfold findSp gfFindSpace; dsimp only; wr_omega
+    wr_omega
   have hp2_fit : hp_1 + 6 + findSp + gfRowGenScratch k δ + 2 + (rowTable k δ).length +
       inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m) < 2 ^ w := by
     have : gfPrepPhase2Space k δ inp.G.n inp.G.m =
         gfRowGenScratch k δ + 2 + (rowTable k δ).length + (inp.G.n + 1 + (inp.G.m + inp.G.m) + (inp.G.m + inp.G.m)) := rfl
-    omega
+    wr_omega
   -- Step 3: `gfRunBuildEmit`
   have hbe_kδ := hbe k δ
   sep_step from (inp.G, inp.M, inp.h, inp.X, availL, S, ps,
@@ -286,7 +286,7 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
     rw [← (by assumption : winOut = 0 :: ps.length :: ps.flatMap Path.encode)]
   have hwinOut_le_fl : winOut.length ≤ Flow.flowSpace inp.G.n := by
     have h1 : winOut.length ≤ 3 * inp.G.n + 3 := by assumption
-    unfold Flow.flowSpace; omega
+    unfold Flow.flowSpace; wr_omega
   sep_apply (entry_repack_find k δ inp.G.n inp.G.m hp_1 winIdx winOut.length
     hsub_len_f (by assumption : availL.length = h') hwinOut_len hwinOut_le_fl hwin_lt)
   sep_apply (entry_repack_phase23 k δ hp_1 hG (metaL := [_, _, _, _]) rfl)
@@ -295,8 +295,8 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
   sep_apply hgc_tail
   have hv_eq : v = hp_1 + used := by
     have hv1 : v = hp_1 + 6 + findSp + p2Sp + p3Sp + outCap := by assumption
-    rw [hv1]; dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; omega
-  have hv_le_bud : v ≤ hp_1 + bud := by rw [hv_eq]; omega
+    rw [hv1]; dsimp only [used, beSp, gfBuildEmitSpace, p2Sp, p3Sp]; wr_omega
+  have hv_le_bud : v ≤ hp_1 + bud := by rw [hv_eq]; wr_omega
   refine SE.ret (v := v) (EvalsTo.reg 16) (by rfl : (((Expr.reg 16).size + 1 : ℕ) : ℤ) = 2) (c' := _) rfl ?_
   unfold genericFolioSpec; dsimp only
   sep_exists gAddr, xAddr, brOff, brVerts, clEdges, hp_1, (hp_1 + 6 + findSp + p2Sp + p3Sp), out
@@ -306,9 +306,9 @@ theorem gfEntry_meets {w : ℕ} {p : Program} {f runFindP prepPhase2P runBuildEm
     exact_mod_cast genericFolio_cost_le k δ inp.G.n inp.G.m inp.h (h_le_n_of_cliqueModel hM.1)
   have hnonneg : (0 : ℤ) ≤ ↑bud - 10 - ↑(gfRunFindCost k δ inp.G.n inp.G.m) - 20 - 7 -
       ↑(gfPrepPhase2Cost k δ inp.G.n inp.G.m) - 14 - ↑(gfRunBuildEmitCost k δ inp.G.n inp.G.m inp.h) - 14 - 2 := by
-    dsimp only [bud]; unfold Graph.size; push_cast; ring_nf at hcost ⊢; linarith only [hcost]
-  rw [show hp_1 + 6 + findSp + p2Sp + p3Sp - (hp_1 + 2) = 4 + findSp + (p2Sp + p3Sp) by omega, mul_comm]
-  exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by linarith only [hcost, hnonneg]))
+    dsimp only [bud]; unfold Graph.size; push_cast; ring_nf at hcost ⊢; wr_linarith only [hcost]
+  -- remaining credit bound after `sep_exists`
+  wr_linarith only [hnonneg]
 
 
 end

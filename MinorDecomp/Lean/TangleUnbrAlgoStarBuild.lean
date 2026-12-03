@@ -58,6 +58,6 @@ theorem connChipStarBuild_meets {w : ℕ} {prog : Program} {f initP : ℕ}
   refine SE.ret (EvalsTo.const (Nat.two_pow_pos w)) rfl rfl ?_
   sep_exists edgeP, labelP, singleP, vP, bP, mapP, hdr, q
   simp only [Expr.size]
-  omega
+  wr_omega
 
 end MinorDecomp

@@ -346,7 +346,7 @@ private lemma paste_surfCount_mono (p : ℕ → Bool) {a b : ℕ} (h : a ≤ b) 
     surfCount p a ≤ surfCount p b := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => rw [surfCount_succ]; split <;> omega
+  | step _ ih => rw [surfCount_succ]; split <;> wr_omega
 
 private lemma paste_nodeMap_enc0 (M : NodeMap) (cap : ℕ) :
     (M.encode ++ List.replicate (cap - M.encode.length) 0)[0]'(by
@@ -379,10 +379,10 @@ private lemma paste_first_free_split (hp FA BF FR : ℕ) :
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
   rw [show hp + 1 + 4 * FA + 1 + 4 * FR + 3 * FA + 3 * BF + 2 =
-      hp + ((1 + 4 * FA) + (1 + 4 * FR) + (3 * FA + 3 * BF + 2)) by omega]
-  rw [show hp + 1 + 4 * FA + 1 + 4 * FR = hp + ((1 + 4 * FA) + (1 + 4 * FR)) by omega]
-  rw [show hp + 1 + 4 * FA = hp + (1 + 4 * FA) by omega]
-  rw [hjoin, hjoin, hjoin]; congr 1; omega
+      hp + ((1 + 4 * FA) + (1 + 4 * FR) + (3 * FA + 3 * BF + 2)) by wr_omega]
+  rw [show hp + 1 + 4 * FA + 1 + 4 * FR = hp + ((1 + 4 * FA) + (1 + 4 * FR)) by wr_omega]
+  rw [show hp + 1 + 4 * FA = hp + (1 + 4 * FA) by wr_omega]
+  rw [hjoin, hjoin, hjoin]; congr 1; wr_omega
 
 private lemma paste_second_free_split (pWk2 FA FR P1F MrefF : ℕ) :
     Assn.free pWk2 (FA + 8 * FR + 7 * P1F + 4 * MrefF + 3) =
@@ -397,35 +397,35 @@ private lemma paste_second_free_split (pWk2 FA FR P1F MrefF : ℕ) :
   have hjoin : ∀ a m n, Assn.free a m * Assn.free (a + m) n = Assn.free a (m + n) :=
     fun a m n => (Assn.free_add' a m n).symm
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) + MrefF + MrefF + MrefF + MrefF + FA =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF + MrefF + FA) by omega]
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF + MrefF + FA) by wr_omega]
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) + MrefF + MrefF + MrefF + MrefF =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF + MrefF) by omega]
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF + MrefF) by wr_omega]
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) + MrefF + MrefF + MrefF =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF) by omega]
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF + MrefF) by wr_omega]
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) + MrefF + MrefF =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF) by omega]
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF + MrefF) by wr_omega]
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) + MrefF =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF) by omega]
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR)) + MrefF) by wr_omega]
   rw [show pWk2 + 3 * P1F + 3 * FR + 2 + 1 + 4 * (P1F + FR) =
-      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR))) by omega]
-  rw [show pWk2 + 3 * P1F + 3 * FR + 2 = pWk2 + (3 * P1F + 3 * FR + 2) by omega]
-  rw [hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin]; congr 1; omega
+      pWk2 + ((3 * P1F + 3 * FR + 2) + (1 + 4 * (P1F + FR))) by wr_omega]
+  rw [show pWk2 + 3 * P1F + 3 * FR + 2 = pWk2 + (3 * P1F + 3 * FR + 2) by wr_omega]
+  rw [hjoin, hjoin, hjoin, hjoin, hjoin, hjoin, hjoin]; congr 1; wr_omega
 
 private lemma paste_list10_split (p : ℕ) (L : List ℕ) (hL : L.length = 10) :
     Assn.list p L =
-      Assn.list p [L[0]'(by omega), L[1]'(by omega), L[2]'(by omega), L[3]'(by omega)] *
-      Assn.list (p + 4) [L[4]'(by omega), L[5]'(by omega), L[6]'(by omega), L[7]'(by omega)] *
-      Assn.list (p + 8) [L[8]'(by omega), L[9]'(by omega)] := by
+      Assn.list p [L[0]'(by wr_omega), L[1]'(by wr_omega), L[2]'(by wr_omega), L[3]'(by wr_omega)] *
+      Assn.list (p + 4) [L[4]'(by wr_omega), L[5]'(by wr_omega), L[6]'(by wr_omega), L[7]'(by wr_omega)] *
+      Assn.list (p + 8) [L[8]'(by wr_omega), L[9]'(by wr_omega)] := by
   have hj : ∀ a (L1 L2 : List ℕ), Assn.list a L1 * Assn.list (a + L1.length) L2 = Assn.list a (L1 ++ L2) :=
     fun a L1 L2 => (Assn.list_append a L1 L2).symm
   rw [show p + 4 = p + 4 from rfl,
-    show p + 4 = p + [L[0]'(by omega), L[1]'(by omega), L[2]'(by omega), L[3]'(by omega)].length from rfl, hj]
-  rw [show p + 8 = p + ([L[0]'(by omega), L[1]'(by omega), L[2]'(by omega), L[3]'(by omega)] ++
-      [L[4]'(by omega), L[5]'(by omega), L[6]'(by omega), L[7]'(by omega)]).length from rfl, hj]
+    show p + 4 = p + [L[0]'(by wr_omega), L[1]'(by wr_omega), L[2]'(by wr_omega), L[3]'(by wr_omega)].length from rfl, hj]
+  rw [show p + 8 = p + ([L[0]'(by wr_omega), L[1]'(by wr_omega), L[2]'(by wr_omega), L[3]'(by wr_omega)] ++
+      [L[4]'(by wr_omega), L[5]'(by wr_omega), L[6]'(by wr_omega), L[7]'(by wr_omega)]).length from rfl, hj]
   congr 1
   apply List.ext_getElem (by simp [hL])
   intro i hi1 hi2
-  have hi : i < 10 := by omega
+  have hi : i < 10 := by wr_omega
   interval_cases i <;> rfl
 
 /-! ## Verification Theorems -/
@@ -445,11 +445,11 @@ public theorem lpRunRefBandPasteFirst_meets {w : ℕ} {p : Program}
   obtain ⟨hx1, h0B, hL1, hS1_B, hS1_A, hfl1, hp1_eq⟩ := hHyp.hPaste1
   have hOuterLt := hHyp.hOuterLt
   have hBF_ge := hHyp.hBF_ge
-  set FA := x.M_A.F with hFAdef
-  set BF := x.B.F with hBFdef
-  set FR := x.M_R.F with hFRdef
-  set P1 := x.p1.1 with hP1def
-  set P1F := P1.F with hP1Fdef
+  wr_set FA := x.M_A.F with hFAdef
+  wr_set BF := x.B.F with hBFdef
+  wr_set FR := x.M_R.F with hFRdef
+  wr_set P1 := x.p1.1 with hP1def
+  wr_set P1F := P1.F with hP1Fdef
   have hP1_eq : P1 = NodeMap.pasteN x.M_A x.B ⟨x.x1_face, hx1⟩ ⟨0, h0B⟩ hHyp.hMA_cl hHyp.hB_cl hL1 hS1_B :=
     congrArg Prod.fst hp1_eq
   have hinL1_eq : x.p1.2.1 = NodeMap.pasteInLN x.M_A ⟨x.x1_face, hx1⟩ :=
@@ -460,7 +460,7 @@ public theorem lpRunRefBandPasteFirst_meets {w : ℕ} {p : Program}
     have hF : P1F = surfCount (x.M_A.outFace ⟨x.x1_face, hx1⟩) FA +
         surfCount (x.B.outFace ⟨0, h0B⟩) BF := by rw [hP1Fdef, hP1_eq]; rfl
     have h1 := surfCount_le (x.M_A.outFace ⟨x.x1_face, hx1⟩) FA
-    have h2 := surfCount_le (x.B.outFace ⟨0, h0B⟩) BF; omega
+    have h2 := surfCount_le (x.B.outFace ⟨0, h0B⟩) BF; wr_omega
   have hP1_enc_len : P1.encode.length = 1 + 4 * P1F := surf_encode_length P1
   have hB_enc_len : x.B.encode.length = 1 + 4 * BF := surf_encode_length x.B
   have hAT0 : mapT0Table x.M_A.toMap = tab FA x.M_A.t0N := mapT0Table_eq_tab _
@@ -489,10 +489,10 @@ public theorem lpRunRefBandPasteFirst_meets {w : ℕ} {p : Program}
   have hP1_get0 := paste_nodeMap_enc0 P1 (1 + 4 * (FA + BF))
   sep_step; rw [hP1_get0] at hP1F_1; subst P1F_1
   sep_step
-  have hidx_rk11 : ∀ z, rk11 + z - (pWk1 + 2 * x.M_A.F) = z := fun z => by omega
+  have hidx_rk11 : ∀ z, rk11 + z - (pWk1 + 2 * x.M_A.F) = z := fun z => by wr_omega
   sep_step; simp only [hidx_rk11, surf_getElem_tab, NodeMap.pasteInLN] at hn11; subst n11
   sep_step
-  have hidx_rk21 : ∀ z, rk21 + z - (pWk1 + 3 * x.M_A.F + 1 + 2 * x.B.F) = z := fun z => by omega
+  have hidx_rk21 : ∀ z, rk21 + z - (pWk1 + 3 * x.M_A.F + 1 + 2 * x.B.F) = z := fun z => by wr_omega
   have hrk21_val : ∀ z (hz : z < BF),
       surfCount (x.M_A.outFace ⟨x.x1_face, hx1⟩) FA +
         surfCount (x.B.outFace ⟨0, h0B⟩) z = x.p1.2.2 z := fun z hz => by
@@ -501,12 +501,12 @@ public theorem lpRunRefBandPasteFirst_meets {w : ℕ} {p : Program}
   have hscB2 := surfCount_le (x.B.outFace ⟨0, h0B⟩) 2
   have hscB16 := surfCount_le (x.B.outFace ⟨0, h0B⟩) 16
   have hscB20 := surfCount_le (x.B.outFace ⟨0, h0B⟩) 20
-  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 2 ≤ x.B.F by omega, ↓reduceIte] at hb2
-  rw [hrk21_val 2 (by omega)] at hb2; subst b2
-  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 16 ≤ x.B.F by omega, ↓reduceIte] at hop1m
-  rw [hrk21_val 16 (by omega)] at hop1m; subst op1m
-  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 20 ≤ x.B.F by omega, ↓reduceIte] at hop2m
-  rw [hrk21_val 20 (by omega)] at hop2m; subst op2m
+  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 2 ≤ x.B.F by wr_omega, ↓reduceIte] at hb2
+  rw [hrk21_val 2 (by wr_omega)] at hb2; subst b2
+  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 16 ≤ x.B.F by wr_omega, ↓reduceIte] at hop1m
+  rw [hrk21_val 16 (by wr_omega)] at hop1m; subst op1m
+  sep_step; simp only [hidx_rk21, surf_getElem_tab, show 20 ≤ x.B.F by wr_omega, ↓reduceIte] at hop2m
+  rw [hrk21_val 20 (by wr_omega)] at hop2m; subst op2m
   sep_step; simp only [hidx_rk11, surf_getElem_tab, ← hinL1_eq] at houtm; subst outm
   sep_apply (show Assn.free pOutMeta 6 =
       Assn.list pOutMeta [0, 0, 0, 0] * Assn.list (pOutMeta + 4) [0, 0] by
@@ -536,9 +536,9 @@ public theorem lpRunRefBandPasteFirst_meets {w : ℕ} {p : Program}
   sep_step
   all_goals (
     try dsimp only [lpRunRefBandPasteFirstSpace]
-    try simp only [hidx_rk21, surf_getElem_tab, show 2 ≤ x.B.F by omega,
-      show 16 ≤ x.B.F by omega, show 20 ≤ x.B.F by omega, ↓reduceIte]
-    omega)
+    try simp only [hidx_rk21, surf_getElem_tab, show 2 ≤ x.B.F by wr_omega,
+      show 16 ≤ x.B.F by wr_omega, show 20 ≤ x.B.F by wr_omega, ↓reduceIte]
+    wr_omega)
 
 set_option maxHeartbeats 1200000 in
 public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
@@ -557,12 +557,12 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
   obtain ⟨hx1, h0B, hL1, hS1_B, hS1_A, hfl1, hp1_eq⟩ := hHyp.hPaste1
   obtain ⟨hP1_cl, hMR_cl, hb2, hfR, hL2, hS2_MR, hS2_P1, hop1, hop2, hfl2, hp2_eq⟩ := hHyp.hPaste2
   have hOuterLt := hHyp.hOuterLt
-  set FA := x.M_A.F with hFAdef
-  set FR := x.M_R.F with hFRdef
-  set P1 := x.p1.1 with hP1def
-  set P1F := P1.F with hP1Fdef
-  set Mref := x.M_ref with hMrefdef
-  set MrefF := Mref.F with hMrefFdef
+  wr_set FA := x.M_A.F with hFAdef
+  wr_set FR := x.M_R.F with hFRdef
+  wr_set P1 := x.p1.1 with hP1def
+  wr_set P1F := P1.F with hP1Fdef
+  wr_set Mref := x.M_ref with hMrefdef
+  wr_set MrefF := Mref.F with hMrefFdef
   have hP1_eq : P1 = NodeMap.pasteN x.M_A x.B ⟨x.x1_face, hx1⟩ ⟨0, h0B⟩ hHyp.hMA_cl hHyp.hB_cl hL1 hS1_B :=
     congrArg Prod.fst hp1_eq
   have hinL1_eq : x.p1.2.1 = NodeMap.pasteInLN x.M_A ⟨x.x1_face, hx1⟩ :=
@@ -579,11 +579,11 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
     have hF : MrefF = surfCount (P1.outFace ⟨x.p1.2.2 2, hb2⟩) P1F +
         surfCount (x.M_R.outFace ⟨x.f_rect, hfR⟩) FR := by rw [hMrefFdef, hMref_eq]; rfl
     have h1 := surfCount_le (P1.outFace ⟨x.p1.2.2 2, hb2⟩) P1F
-    have h2 := surfCount_le (x.M_R.outFace ⟨x.f_rect, hfR⟩) FR; omega
+    have h2 := surfCount_le (x.M_R.outFace ⟨x.f_rect, hfR⟩) FR; wr_omega
   have houtm_le : x.p1.2.1 x.outer_out ≤ P1F := by
     rw [hinL1_eq, hP1F_val]
     have h1 := paste_surfCount_mono (x.M_A.outFace ⟨x.x1_face, hx1⟩) (Nat.le_of_lt hOuterLt)
-    dsimp only [NodeMap.pasteInLN]; omega
+    dsimp only [NodeMap.pasteInLN]; wr_omega
   have hMref_enc_len : Mref.encode.length = 1 + 4 * MrefF := surf_encode_length Mref
   have hP1_enc_len : P1.encode.length = 1 + 4 * P1F := surf_encode_length P1
   have hMR_enc_len : x.M_R.encode.length = 1 + 4 * FR := surf_encode_length x.M_R
@@ -596,7 +596,7 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
   have hMref_get0 := paste_nodeMap_enc0 Mref (1 + 4 * (P1F + FR))
   sep_step; rw [hMref_get0] at hMrefF_1; subst MrefF_1
   sep_step
-  have hidx_rk12 : ∀ z, rk12 + z - (pWk2 + 2 * P1.F) = z := fun z => by omega
+  have hidx_rk12 : ∀ z, rk12 + z - (pWk2 + 2 * P1.F) = z := fun z => by wr_omega
   sep_step; simp only [hidx_rk12, surf_getElem_tab, NodeMap.pasteInLN] at hn12; subst n12
   sep_step
   sep_step; simp only [hidx_rk12, surf_getElem_tab, ← hinL2_eq] at houterRef; subst outerRef
@@ -608,20 +608,20 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
       Assn.list (pMrefEnc + Mref.encode.length) (List.replicate (1 + 4 * (P1F + FR) - Mref.encode.length) 0)
     from Assn.list_append _ _ _)
   sep_step from (Mref, MrefF)
-  set rk11L := tab (FA + 1) x.p1.2.1
-  set rk12L := tab (P1F + 1) (NodeMap.pasteInLN P1 ⟨x.p1.2.2 2, hb2⟩)
-  set rk22L := tab (FR + 1) fun z => if z ≤ FR then surfCount (x.M_R.outFace ⟨x.f_rect, hfR⟩) z else 0
+  wr_set rk11L := tab (FA + 1) x.p1.2.1
+  wr_set rk12L := tab (P1F + 1) (NodeMap.pasteInLN P1 ⟨x.p1.2.2 2, hb2⟩)
+  wr_set rk22L := tab (FR + 1) fun z => if z ≤ FR then surfCount (x.M_R.outFace ⟨x.f_rect, hfR⟩) z else 0
   have hrk11L_len : rk11L.length = FA + 1 := surf_length_tab _ _
   have hrk12L_len : rk12L.length = P1F + 1 := surf_length_tab _ _
   have hrk22L_len : rk22L.length = FR + 1 := surf_length_tab _ _
   have hrk11_bd : ∀ z ∈ (rk11L.drop 0).take FA, z < rk12L.length := by
     intro z hz
     obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hz
-    have hiF : i < FA := by simp [rk11L] at hi; omega
+    have hiF : i < FA := by simp [rk11L] at hi; wr_omega
     simp only [List.getElem_take, List.getElem_drop, Nat.zero_add, rk11L, surf_getElem_tab,
       hinL1_eq, NodeMap.pasteInLN, rk12L, surf_length_tab]
     have hle := paste_surfCount_mono (x.M_A.outFace ⟨x.x1_face, hx1⟩) (Nat.le_of_lt hiF)
-    omega
+    wr_omega
   sep_apply (show Assn.free pMapA FA = Assn.list pMapA (List.replicate FA 0) from rfl)
   sep_step from (⟨rk11L, 0, FA, rk12L, List.replicate FA 0, 0⟩ : MapSliceOffInput)
   have hmapA_eq : (List.replicate FA 0).take 0 ++
@@ -633,18 +633,18 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
     intro z hz
     have hle : x.p1.2.1 z ≤ P1F := by
       rw [hinL1_eq, hP1F_val]; dsimp only [NodeMap.pasteInLN]
-      have := paste_surfCount_mono (x.M_A.outFace ⟨x.x1_face, hx1⟩) (Nat.le_of_lt hz); omega
-    rw [List.getD_eq_getElem _ _ (by simp [rk12L]; omega)]
+      have := paste_surfCount_mono (x.M_A.outFace ⟨x.x1_face, hx1⟩) (Nat.le_of_lt hz); wr_omega
+    rw [List.getD_eq_getElem _ _ (by simp [rk12L]; wr_omega)]
     simp only [rk12L, surf_getElem_tab, LpRunRefBandPasteInput.mapAFn, hinL2_eq]
   rw [hmapA_eq]
   have hrk22_bd : ∀ i < FR, surfCount (P1.outFace ⟨x.p1.2.2 2, hb2⟩) P1F +
       rk22L.getD (0 + i) 0 < 2 ^ w := by
     intro i hi
-    rw [Nat.zero_add, List.getD_eq_getElem _ _ (by simp [rk22L]; omega)]
-    simp only [rk22L, surf_getElem_tab, show i ≤ FR by omega, ↓reduceIte]
+    rw [Nat.zero_add, List.getD_eq_getElem _ _ (by simp [rk22L]; wr_omega)]
+    simp only [rk22L, surf_getElem_tab, show i ≤ FR by wr_omega, ↓reduceIte]
     have h1 := surfCount_le (P1.outFace ⟨x.p1.2.2 2, hb2⟩) P1F
     have h2 := surfCount_le (x.M_R.outFace ⟨x.f_rect, hfR⟩) i
-    omega
+    wr_omega
   sep_apply (show Assn.free (pMapA + FA) FR = Assn.list (pMapA + FA) (List.replicate FR 0) from rfl)
   sep_step from (⟨rk22L, 0, FR, surfCount (P1.outFace ⟨x.p1.2.2 2, hb2⟩) P1F,
     List.replicate FR 0, 0⟩ : LpRunRefBandAddOffInput)
@@ -657,7 +657,7 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
     apply List.ext_getElem (by simp)
     intro i h1 h2
     have hi : i < FR := by simpa using h2
-    simp only [surf_getElem_tab, show i ≤ FR by omega, ↓reduceIte, LpRunRefBandPasteInput.mapRFn,
+    simp only [surf_getElem_tab, show i ≤ FR by wr_omega, ↓reduceIte, LpRunRefBandPasteInput.mapRFn,
       hinR2_eq, NodeMap.pasteInRN, hP1Fdef]
   rw [hmapR_eq]
   sep_apply (paste_list10_split pOutMeta oldMeta holdL)
@@ -685,7 +685,7 @@ public theorem lpRunRefBandPasteSecond_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.list pRefLb (tab MrefF Mref.labN) = Assn.list pRefLb (nodeMapLabEnc Mref) from congrArg _ hRefLb)
   dsimp only [lbSimplePasteCost, lcUnpackMapCost, lpRunRefBandAddOffCost, FA, FR, P1, P1F, Mref, MrefF] at *
   sep_step
-  all_goals (dsimp only [lpRunRefBandPasteSecondSpace]; omega)
+  all_goals (dsimp only [lpRunRefBandPasteSecondSpace]; wr_omega)
 
 set_option maxHeartbeats 800000 in
 public theorem lpRunRefBandPaste_meets {w : ℕ} {p : Program}
@@ -702,7 +702,7 @@ public theorem lpRunRefBandPaste_meets {w : ℕ} {p : Program}
   dsimp only [lpRunRefBandPasteCost, lpRunRefBandPasteSpace] at *
   have hsp : lpRunRefBandPasteFirstSpace x + lpRunRefBandPasteSecondSpace x =
       12 * x.M_A.F + 7 * x.B.F + 12 * x.M_R.F + 7 * x.p1.1.F + 4 * x.M_ref.F + 8 := by
-    dsimp only [lpRunRefBandPasteFirstSpace, lpRunRefBandPasteSecondSpace]; omega
+    dsimp only [lpRunRefBandPasteFirstSpace, lpRunRefBandPasteSecondSpace]; wr_omega
   sep_apply (show Assn.free pOutMeta 10 = Assn.free pOutMeta 6 * Assn.list (pOutMeta + 6) [0, 0, 0, 0] by
     rw [show Assn.list (pOutMeta + 6) [0, 0, 0, 0] = Assn.free (pOutMeta + 6) 4 from rfl, ← Assn.free_add'])
   sep_apply (show Assn.free hp_1 (12 * x.M_A.F + 7 * x.B.F + 12 * x.M_R.F + 7 * x.p1.1.F + 4 * x.M_ref.F + 8) =
@@ -718,7 +718,7 @@ public theorem lpRunRefBandPaste_meets {w : ℕ} {p : Program}
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at houtm; subst outm
   sep_step; simp only [List.getElem_cons_succ, List.getElem_cons_zero] at hrk11; subst rk11
   sep_step; sep_step
-  set oldM : List ℕ := [x.p1.1.F, x.p1.2.2 2, x.p1.2.2 16, x.p1.2.2 20, x.p1.2.1 x.outer_out,
+  wr_set oldM : List ℕ := [x.p1.1.F, x.p1.2.2 2, x.p1.2.2 16, x.p1.2.2 20, x.p1.2.1 x.outer_out,
     hp_1 + 1 + 4 * x.M_A.F + 1 + 4 * x.M_R.F + 2 * x.M_A.F, 0, 0, 0, 0]
   sep_apply (show Assn.list pOutMeta [x.p1.1.F, x.p1.2.2 2, x.p1.2.2 16, x.p1.2.2 20,
         x.p1.2.1 x.outer_out, hp_1 + 1 + 4 * x.M_A.F + 1 + 4 * x.M_R.F + 2 * x.M_A.F] *
@@ -734,11 +734,11 @@ public theorem lpRunRefBandPaste_meets {w : ℕ} {p : Program}
     have hF : x.p1.1.F = surfCount (x.M_A.outFace ⟨x.x1_face, hx1⟩) x.M_A.F +
         surfCount (x.B.outFace ⟨0, h0B⟩) x.B.F := by rw [hP1_eq]; rfl
     have h1 := surfCount_le (x.M_A.outFace ⟨x.x1_face, hx1⟩) x.M_A.F
-    have h2 := surfCount_le (x.B.outFace ⟨0, h0B⟩) x.B.F; omega
+    have h2 := surfCount_le (x.B.outFace ⟨0, h0B⟩) x.B.F; wr_omega
   sep_step from x with hendHp hRT0w hRT1w hRT2w hRLbw hMAw hMRw
   dsimp only [lpRunRefBandPasteFirstCost, lpRunRefBandPasteSecondCost,
     lpRunRefBandPasteFirstSpace, lpRunRefBandPasteSecondSpace] at *
   sep_step
-  dsimp only [lpRunRefBandPasteSpace]; omega
+  dsimp only [lpRunRefBandPasteSpace]; wr_omega
 
 end MinorDecomp

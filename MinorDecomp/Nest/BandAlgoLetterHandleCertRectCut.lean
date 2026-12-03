@@ -202,8 +202,8 @@ theorem letterHandleRect_of_hit (hrun : LetterHandleRunHit cc st run) (φ : Fin 
       (letterHandleRectDet idx (letterHandleCropDet idx) st φ).yR = run.rc.emb.vEmb rect.yR ∧
       (letterHandleRectDet idx (letterHandleCropDet idx) st φ).y1 = run.rc.emb.vEmb rect.y1 := by
   have h4 := bandStep_8n_ge4 H.hn
-  set stφ := run.st φ with hstφ
-  set LS := letterHandleRectDet idx (letterHandleCropDet idx) st φ with hLS
+  wr_set stφ := run.st φ with hstφ
+  wr_set LS := letterHandleRectDet idx (letterHandleCropDet idx) st φ with hLS
   have hX := hrun.hX' φ
   have hY := hrun.hY' φ
   have hE' : ∀ e, e ∈ stφ.E_st ↔
@@ -219,9 +219,9 @@ theorem letterHandleRect_of_hit (hrun : LetterHandleRunHit cc st run) (φ : Fin 
     stripRectDet_cert run.rc.hS_g h4 stφ (run.hst_paths φ) (run.hst_proper φ)
       (run.hst_disj φ) (hrun.hV φ) hE' hRs (hrun.hsub_ord φ)
   refine ⟨rect, ?_⟩
-  set vE : ℕ → ℕ := fun u => (letterHandleCropDet idx).ring.keptV.getD u 0 with hvE
-  set eE : ℕ → ℕ := fun i => (letterHandleCropDet idx).ring.keptE.getD i 0 with heE
-  set out' := stripRectDet (letterHandleCropDet idx).ring.S_g.graph (st.part φ).M_V
+  wr_set vE : ℕ → ℕ := fun u => (letterHandleCropDet idx).ring.keptV.getD u 0 with hvE
+  wr_set eE : ℕ → ℕ := fun i => (letterHandleCropDet idx).ring.keptE.getD i 0 with heE
+  wr_set out' := stripRectDet (letterHandleCropDet idx).ring.S_g.graph (st.part φ).M_V
     (st.part φ).M_E (st.part φ).XQ (st.part φ).YQ (st.part φ).R_st
     (LS.rails_g.getD 1 ⟨[], []⟩) (LS.rails_g.getD (8 * idx.n - 2) ⟨[], []⟩) with hout'
   obtain ⟨eM, ef, ecells, eX, eY, eR, eL⟩ : LS.M_rect = relabelNodeMap out'.M_rect vE ∧
@@ -238,12 +238,12 @@ theorem letterHandleRect_of_hit (hrun : LetterHandleRunHit cc st run) (φ : Fin 
     letterStripRectDet_corners idx.n idx.S.graph (letterHandleCropDet idx).ring.S_g
       (letterHandleCropDet idx).ring.keptV (letterHandleCropDet idx).ring.keptE
       ((letterHandleCropDet idx).P_crop φ) st.M_Z (st.part φ) (st.part φ).YQ
-  have e1 : LS.rails_g.getD 1 ⟨[], []⟩ = stφ.rails ⟨1, by omega⟩ :=
-    lhRailG_eq hrun φ ⟨1, by omega⟩
-  have e2 : LS.rails_g.getD (8 * idx.n - 2) ⟨[], []⟩ = stφ.rails ⟨8 * idx.n - 2, by omega⟩ :=
-    lhRailG_eq hrun φ ⟨8 * idx.n - 2, by omega⟩
+  have e1 : LS.rails_g.getD 1 ⟨[], []⟩ = stφ.rails ⟨1, by wr_omega⟩ :=
+    lhRailG_eq hrun φ ⟨1, by wr_omega⟩
+  have e2 : LS.rails_g.getD (8 * idx.n - 2) ⟨[], []⟩ = stφ.rails ⟨8 * idx.n - 2, by wr_omega⟩ :=
+    lhRailG_eq hrun φ ⟨8 * idx.n - 2, by wr_omega⟩
   have hout : out' = stripRectDet run.rc.S_g.graph (st.part φ).M_V (st.part φ).M_E stφ.X'
-      stφ.Y' (st.part φ).R_st (stφ.rails ⟨1, by omega⟩) (stφ.rails ⟨8 * idx.n - 2, by omega⟩) := by
+      stφ.Y' (st.part φ).R_st (stφ.rails ⟨1, by wr_omega⟩) (stφ.rails ⟨8 * idx.n - 2, by wr_omega⟩) := by
     rw [hout', e1, e2, hrun.hS_g, hX, hY]
   rw [hout] at eM ef ecells eX eY eR eL
   rw [← hM] at eM
@@ -303,10 +303,10 @@ theorem letterHandleRect_of_hit (hrun : LetterHandleRunHit cc st run) (φ : Fin 
     exact List.map_congr_left fun v hv => hrV _ v (hinner _ v (rect.hR_sub v hv))
   · rw [eL]
     exact List.map_congr_left fun v hv => hrV _ v (hinner _ v (rect.hL_sub v hv))
-  · rw [c1, rect.hx1]; exact (hcorner ⟨1, by omega⟩).1
-  · rw [c2, rect.hxR]; exact (hcorner ⟨8 * idx.n - 2, by omega⟩).1
-  · rw [c3, rect.hyR]; exact (hcorner ⟨8 * idx.n - 2, by omega⟩).2
-  · rw [c4, rect.hy1]; exact (hcorner ⟨1, by omega⟩).2
+  · rw [c1, rect.hx1]; exact (hcorner ⟨1, by wr_omega⟩).1
+  · rw [c2, rect.hxR]; exact (hcorner ⟨8 * idx.n - 2, by wr_omega⟩).1
+  · rw [c3, rect.hyR]; exact (hcorner ⟨8 * idx.n - 2, by wr_omega⟩).2
+  · rw [c4, rect.hy1]; exact (hcorner ⟨1, by wr_omega⟩).2
 
 /-- The rectangles of the strips of the run that the program computes
 (`letterHandleRect_of_hit`). -/

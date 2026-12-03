@@ -33,10 +33,10 @@ private lemma l107_split_load_exact (s : L107PeelInput) (bLoad : ℕ) :
   obtain ⟨htop, hmL⟩ := l107CylCore_top_m_le s.B s.m s.hm
   change Assn.free bLoad (l107CylSzLoad sphLen) = _
   rw [l107_split_load bLoad sphLen,
-      l107_free_split_sub bLoad F sphLen (by omega),
-      l107_free_split_sub (bLoad + sphLen) F sphLen (by omega),
-      l107_free_split_sub (bLoad + 2 * sphLen) F sphLen (by omega),
-      l107_free_split_sub (bLoad + 3 * sphLen) F sphLen (by omega),
+      l107_free_split_sub bLoad F sphLen (by wr_omega),
+      l107_free_split_sub (bLoad + sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bLoad + 2 * sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bLoad + 3 * sphLen) F sphLen (by wr_omega),
       l107_free_split_sub (bLoad + 4 * sphLen) topW.length sphLen htop,
       l107_free_split_sub (bLoad + 5 * sphLen) mW.length sphLen hmL]
   simp only [mul_assoc]
@@ -66,13 +66,13 @@ private lemma l107_split_peel_exact (s : L107PeelInput) (bPeel : ℕ) :
     l107CylCore_peel_scratch_le hF htop' hmL
   change Assn.free bPeel (l107CylSzPeel sphLen) = _
   rw [l107_split_peel bPeel sphLen,
-      l107_free_split_sub bPeel F sphLen (by omega),
-      l107_free_split_sub (bPeel + sphLen) F sphLen (by omega),
-      l107_free_split_sub (bPeel + 2 * sphLen) F sphLen (by omega),
-      l107_free_split_sub (bPeel + 3 * sphLen) F sphLen (by omega),
-      l107_free_split_sub (bPeel + 4 * sphLen) F sphLen (by omega),
-      l107_free_split_sub (bPeel + 5 * sphLen) F sphLen (by omega),
-      l107_free_split_sub (bPeel + 6 * sphLen) F sphLen (by omega),
+      l107_free_split_sub bPeel F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + 2 * sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + 3 * sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + 4 * sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + 5 * sphLen) F sphLen (by wr_omega),
+      l107_free_split_sub (bPeel + 6 * sphLen) F sphLen (by wr_omega),
       l107_free_split_sub (bPeel + 7 * sphLen + 3) (l107PeelTwoScratch F topLen mLen) (10 * sphLen) hscr]
   simp only [mul_assoc]
 
@@ -143,12 +143,12 @@ public theorem l107ChildCylStage1_meets {w : ℕ} {p : Program} {f loadPeelP pee
       l107ChildCylStage1Cost s.B.words.length) := by
   sep_enter s with hw2 hsphP hbLoad hbPeel
   dsimp only [l107ChildCylStage1Cost, l107CylSzLoad, l107CylSzPeel] at *
-  set sphW := s.B.words with hsphW
-  set sphLen := sphW.length with hsphLen
+  wr_set sphW := s.B.words with hsphW
+  wr_set sphLen := sphW.length with hsphLen
   clear_value sphW sphLen
   have hsph1 : 1 ≤ sphLen := by
-    have := s.B.sph_F_le_words; rw [hsphLen, hsphW]; omega
-  have hw20 : 20 < 2 ^ w := by omega
+    have := s.B.sph_F_le_words; rw [hsphLen, hsphW]; wr_omega
+  have hw20 : 20 < 2 ^ w := by wr_omega
   -- Phase 1: compute bLoad offsets FIRST (with clean 3-hyp context!), then split & call loadPeelP
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst pT2 pLab pTop pMCyc metaP

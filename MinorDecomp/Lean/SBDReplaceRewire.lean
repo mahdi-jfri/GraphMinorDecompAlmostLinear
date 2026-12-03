@@ -55,15 +55,15 @@ lemma sumLeafDstInc_mono (St : SBDState) {a b : ℕ} (hab : a ≤ b) :
     sumLeafDstInc St a ≤ sumLeafDstInc St b := by
   induction hab with
   | refl => exact le_rfl
-  | step _ ih => simp only [sumLeafDstInc]; split_ifs <;> omega
+  | step _ ih => simp only [sumLeafDstInc]; split_ifs <;> wr_omega
 
 lemma countLeaves_lt (St : SBDState) {a b : ℕ} (hab : a < b)
     (ha : St.nActive.getD a 0 = 1 ∧ St.nIsLeaf.getD a 0 = 1) :
     countLeaves St a < countLeaves St b := by
   have h1 : countLeaves St (a + 1) = countLeaves St a + 1 := by
     rw [countLeaves, ite_eq_left ha]
-  have h2 := countLeaves_mono St (show a + 1 ≤ b by omega)
-  omega
+  have h2 := countLeaves_mono St (show a + 1 ≤ b by wr_omega)
+  wr_omega
 
 private lemma sbd_list_5_rew (h a0 a1 a2 a3 a4 : ℕ) :
     Assn.list h [a0, a1, a2, a3, a4] =
@@ -75,7 +75,7 @@ private lemma validDLL_of_eq_rew {head : ℕ} {p1 n1 p2 n2 : List ℕ} {cap : �
     (heq : ∀ s ∈ slots, p2.getD s 0 = p1.getD s 0 ∧ n2.getD s 0 = n1.getD s 0) :
     ValidDLL head p2 n2 cap slots :=
   ⟨⟨h.nodup, h.bounds, h.head_eq,
-    fun j hj => by rw [(heq _ (List.getElem_mem (by omega))).2]; exact h.step j hj,
+    fun j hj => by rw [(heq _ (List.getElem_mem (by wr_omega))).2]; exact h.step j hj,
     fun hne => by rw [(heq _ (List.getLast_mem hne)).2]; exact h.last_zero hne⟩,
    fun hne => by rw [(heq _ (List.head_mem hne)).1]; exact h.first_prv hne,
    fun j hj => by rw [(heq _ (List.getElem_mem hj)).1]; exact h.step_prv j hj⟩
@@ -101,7 +101,7 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
   have hx0_cap : x0 < St.capN := lt_of_lt_of_le hx0_lt hVt.nodeNext_le
   have hne_lx : (⟨lf, hlf_cap, hlf.2.1⟩ : St.ActiveNode) ≠ ⟨x0, hx0_cap, hx0_act⟩ := by
     intro heq; have hv : lf = x0 := congrArg Subtype.val heq
-    have := hlf.2.2; rw [hv] at this; omega
+    have := hlf.2.2; rw [hv] at this; wr_omega
   have hT := hVt.isTree
   obtain ⟨p, _, _⟩ := hT.existsUnique_path ⟨lf, hlf_cap, hlf.2.1⟩ ⟨x0, hx0_cap, hx0_act⟩
   have hdeg_pos : 1 ≤ St.activeTree.degree ⟨lf, hlf_cap, hlf.2.1⟩ := by
@@ -112,17 +112,17 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
       exact Finset.card_pos.mpr ⟨w, (SimpleGraph.mem_neighborFinset ..).mpr hlw⟩
   have hdeg_le1 : St.activeTree.degree ⟨lf, hlf_cap, hlf.2.1⟩ ≤ 1 :=
     (hVt.leaf_flag ⟨lf, hlf_cap, hlf.2.1⟩).1.mp hlf.2.2
-  have hdeg1 : St.activeTree.degree ⟨lf, hlf_cap, hlf.2.1⟩ = 1 := by omega
+  have hdeg1 : St.activeTree.degree ⟨lf, hlf_cap, hlf.2.1⟩ = 1 := by wr_omega
   have hdll := hVt.node_dll lf hlf_cap hlf.2.1
   have hlen1 : (St.nodeHalfEdges lf).length = 1 := by
     obtain ⟨w, hw_adj⟩ : ∃ w, St.activeTree.Adj ⟨lf, hlf_cap, hlf.2.1⟩ w := by
       have hpos : 0 < (St.activeTree.neighborFinset ⟨lf, hlf_cap, hlf.2.1⟩).card := by
-        rw [SimpleGraph.card_neighborFinset_eq_degree]; omega
+        rw [SimpleGraph.card_neighborFinset_eq_degree]; wr_omega
       obtain ⟨w, hw⟩ := Finset.card_pos.mp hpos
       exact ⟨w, (SimpleGraph.mem_neighborFinset ..).mp hw⟩
     obtain ⟨_, te0, hte0_act, hte0_ep⟩ := hw_adj
     have hte0_v := hVt.te_valid te0 hte0_act
-    set h0 := if St.hNode.getD (2 * te0) 0 = lf then 2 * te0 else 2 * te0 + 1
+    wr_set h0 := if St.hNode.getD (2 * te0) 0 = lf then 2 * te0 else 2 * te0 + 1
     have hh0_mem : h0 ∈ St.nodeHalfEdges lf := by
       refine (hdll.2.2.1 h0).mpr ?_
       rcases hte0_ep with ⟨h1, _⟩ | ⟨_, h2⟩
@@ -139,7 +139,7 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
     have hsub_eq : ∀ h ∈ St.nodeHalfEdges lf, h = h0 := by
       intro h hh
       have ⟨⟨ha, h2⟩, hnd⟩ := (hdll.2.2.1 h).mp hh
-      set te := St.hEdge.getD h 0
+      wr_set te := St.hEdge.getD h 0
       have hv := hVt.te_valid te ha
       have hnbr : ∃ w' : St.ActiveNode, St.activeTree.Adj ⟨lf, hlf_cap, hlf.2.1⟩ w' ∧
           St.hNode.getD (St.hOpp.getD h 0) 0 = w'.1 := by
@@ -162,7 +162,7 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
         have h2c : 2 ≤ (St.activeTree.neighborFinset ⟨lf, hlf_cap, hlf.2.1⟩).card :=
           Finset.one_lt_card.mpr ⟨w', (SimpleGraph.mem_neighborFinset ..).mpr hw'_adj,
             w, (SimpleGraph.mem_neighborFinset ..).mpr ⟨‹_›, te0, hte0_act, hte0_ep⟩, hne⟩
-        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2c; omega
+        rw [SimpleGraph.card_neighborFinset_eq_degree] at h2c; wr_omega
       subst hww'
       exact hdll.2.2.2 h hh h0 hh0_mem (hw'_opp.trans hh0_opp.symm)
     cases hsl : St.nodeHalfEdges lf with
@@ -186,20 +186,20 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
     have hhL_mem : hL ∈ St.nodeHalfEdges lf := by rw [hsl]; exact List.mem_cons_self ..
     have ⟨⟨hte_act, hhL_eq2⟩, hhL_node⟩ := (hdll.2.2.1 hL).mp hhL_mem
     have hte_v := hVt.te_valid (St.hEdge.getD hL 0) hte_act
-    set te := St.hEdge.getD hL 0
+    wr_set te := St.hEdge.getD hL 0
     have hcases : (hL = 2 * te ∧ St.hOpp.getD hL 0 = 2 * te + 1) ∨
         (hL = 2 * te + 1 ∧ St.hOpp.getD hL 0 = 2 * te) := by
       rcases hhL_eq2 with h | h
       · left; exact ⟨h, by rw [h]; exact hte_v.2.2.2.2.2.1⟩
       · right; exact ⟨h, by rw [h]; exact hte_v.2.2.2.2.2.2.1⟩
-    set hV := St.hOpp.getD hL 0
-    set v := St.hNode.getD hV 0
+    wr_set hV := St.hOpp.getD hL 0
+    wr_set v := St.hNode.getD hV 0
     have hhL_b : 1 ≤ hL ∧ hL < 2 * St.teNext := by
       have := hte_act.1; have := hte_act.2.1
-      rcases hcases with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+      rcases hcases with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
     have hhV_b : 1 ≤ hV ∧ hV < 2 * St.teNext := by
       have := hte_act.1; have := hte_act.2.1
-      rcases hcases with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+      rcases hcases with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
     have hhV_opp : St.hOpp.getD hV 0 = hL := by
       rcases hcases with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h2, h1]; exact hte_v.2.2.2.2.2.2.1
@@ -232,14 +232,14 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
     have hv_deg2 : 2 ≤ St.activeTree.degree ⟨v, hv_cap, hv_b.2⟩ := by
       have hx0_deg : 2 ≤ St.activeTree.degree ⟨x0, hx0_cap, hx0_act⟩ := by
         by_contra hlt0
-        have h1 := (hVt.leaf_flag ⟨x0, hx0_cap, hx0_act⟩).1.mpr (by omega)
-        dsimp only at h1; omega
+        have h1 := (hVt.leaf_flag ⟨x0, hx0_cap, hx0_act⟩).1.mpr (by wr_omega)
+        dsimp only at h1; wr_omega
       by_contra hlt
       have haux : ∀ {a b : St.ActiveNode} (q : St.activeTree.Walk a b),
           q.IsPath → a = ⟨v, hv_cap, hv_b.2⟩ → b = ⟨x0, hx0_cap, hx0_act⟩ → False := by
         intro a b q hqp ha hb
         cases q with
-        | nil => rw [ha] at hb; rw [← hb] at hx0_deg; omega
+        | nil => rw [ha] at hb; rw [← hb] at hx0_deg; wr_omega
         | @cons _ w _ hvw q' =>
           subst ha
           have hw_eq : w = ⟨lf, hlf_cap, hlf.2.1⟩ := by
@@ -247,7 +247,7 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
             have h2 : 2 ≤ (St.activeTree.neighborFinset ⟨v, hv_cap, hv_b.2⟩).card :=
               Finset.one_lt_card.mpr ⟨w, (SimpleGraph.mem_neighborFinset ..).mpr hvw,
                 ⟨lf, hlf_cap, hlf.2.1⟩, (SimpleGraph.mem_neighborFinset ..).mpr hadj_lv.symm, hne⟩
-            rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; omega
+            rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; wr_omega
           subst hw_eq
           have hnd_q := hqp.support_nodup
           cases q' with
@@ -258,7 +258,7 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
               have h2 : 2 ≤ (St.activeTree.neighborFinset ⟨lf, hlf_cap, hlf.2.1⟩).card :=
                 Finset.one_lt_card.mpr ⟨w2, (SimpleGraph.mem_neighborFinset ..).mpr hlw2,
                   ⟨v, hv_cap, hv_b.2⟩, (SimpleGraph.mem_neighborFinset ..).mpr hadj_lv, hne2⟩
-              rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; omega
+              rw [SimpleGraph.card_neighborFinset_eq_degree] at h2; wr_omega
             subst hw2_eq
             simp only [SimpleGraph.Walk.support_cons, List.nodup_cons, List.mem_cons] at hnd_q
             exact hnd_q.1 (Or.inr (SimpleGraph.Walk.start_mem_support _))
@@ -268,8 +268,8 @@ lemma leaf_opp_internal {St : SBDState} {G_t : HGraph ℕ ℕ} (hVt : St.Valid G
       have h01 := (hVt.leaf_flag ⟨v, hv_cap, hv_b.2⟩).2
       dsimp only at h01
       have hnot1 : St.nIsLeaf.getD v 0 ≠ 1 := fun h1 => by
-        have := (hVt.leaf_flag ⟨v, hv_cap, hv_b.2⟩).1.mp h1; omega
-      rcases h01 with h | h <;> omega
+        have := (hVt.leaf_flag ⟨v, hv_cap, hv_b.2⟩).1.mp h1; wr_omega
+      rcases h01 with h | h <;> wr_omega
     have hheV_e : St.hTorsoE.getD hV 0 ∈ St.hg.toHGraph.edges :=
       (hVt.arena_edge_of_half ⟨v, hv_cap, hv_b.2⟩ hv_deg2 hV hhV_mem).1
     dsimp only; rw [hhL_eq]
@@ -566,18 +566,18 @@ private lemma rewireLeavesRel_step_skip {I : RewireLeavesIn} {lf : ℕ} {S : SBD
     ⟨by rw [hc]; exact hRel.hg_cnt.1, by rw [hs2]; exact hRel.hg_cnt.2.1,
      hRel.hg_cnt.2.2.1, by rw [hs1, hs2]; exact hRel.hg_cnt.2.2.2.1,
      fun lv hlv => by rw [hc]; exact hRel.hg_cnt.2.2.2.2 lv hlv⟩,
-    fun e he hall => hRel.old_hg_pres e he fun l hl hli => hall l (by omega) hli,
+    fun e he hall => hRel.old_hg_pres e he fun l hl hli => hall l (by wr_omega) hli,
     fun e he => (hRel.new_hg_edges e he).imp
-      (fun ⟨h1, h2⟩ => ⟨h1, fun l hl hli => h2 l (by have := hnotl l hli; omega) hli⟩)
-      (fun ⟨l, hl, hli, heq⟩ => ⟨l, by omega, hli, heq⟩),
-    fun l hl hli => hRel.rewired_leaf l (by have := hnotl l hli; omega) hli,
-    fun h hall => hRel.other_half_pres h fun l hl hli => hall l (by omega) hli,
+      (fun ⟨h1, h2⟩ => ⟨h1, fun l hl hli => h2 l (by have := hnotl l hli; wr_omega) hli⟩)
+      (fun ⟨l, hl, hli, heq⟩ => ⟨l, by wr_omega, hli, heq⟩),
+    fun l hl hli => hRel.rewired_leaf l (by have := hnotl l hli; wr_omega) hli,
+    fun h hall => hRel.other_half_pres h fun l hl hli => hall l (by wr_omega) hli,
     fun x hx hA hL => by
       obtain ⟨slots, hdll, hiff⟩ := hRel.dll_new x hx hA hL
-      refine ⟨slots, hdll, fun h => (hiff h).trans ⟨fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by omega, hli, hr2⟩,
-        fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by have := hnotl l hli; omega, hli, hr2⟩⟩⟩,
+      refine ⟨slots, hdll, fun h => (hiff h).trans ⟨fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by wr_omega, hli, hr2⟩,
+        fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by have := hnotl l hli; wr_omega, hli, hr2⟩⟩⟩,
     hRel.dll_other,
-    fun h h1 h2 => hRel.hpn_other h h1 fun l hl hli => h2 l (by omega) hli,
+    fun h h1 h2 => hRel.hpn_other h h1 fun l hl hli => h2 l (by wr_omega) hli,
     hRel.capVG_eq⟩
 
 private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : SBDState}
@@ -617,16 +617,16 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
        I.vOff, slotsV⟩ S') :
     RewireLeavesRel I (lf + 1) S' := by
   have hlopp := leaf_opp_internal hVt hintEx hlf
-  set eU := I.St.nLeafEdge.getD lf 0
-  set hL := I.St.nEdgeHead.getD lf 0
-  set hV := I.St.hOpp.getD hL 0
-  set heV := I.St.hTorsoE.getD hV 0
-  set v := I.St.hNode.getD hV 0
+  wr_set eU := I.St.nLeafEdge.getD lf 0
+  wr_set hL := I.St.nEdgeHead.getD lf 0
+  wr_set hV := I.St.hOpp.getD hL 0
+  wr_set heV := I.St.hTorsoE.getD hV 0
+  wr_set v := I.St.hNode.getD hV 0
   have heU_pres := hRel.old_hg_pres eU (hlfOk lf hlf.1 hlf).1 (fun l hl hli =>
-    (hlfInj l (by have := hlf.1; omega) lf hlf.1 hli hlf (by omega)).1)
+    (hlfInj l (by have := hlf.1; wr_omega) lf hlf.1 hli hlf (by wr_omega)).1)
   have hhU_eq : S.eToH.getD eU 0 = I.S0.eToH.getD eU 0 := heU_pres.2.2
   have hinc_eU : S.hg.toHGraph.inc eU = I.S0.hg.toHGraph.inc eU := heU_pres.2.1
-  set hU := I.S0.eToH.getD eU 0
+  wr_set hU := I.S0.eToH.getD eU 0
   have hc : countLeaves I.St (lf + 1) = countLeaves I.St lf + 1 := by
     rw [countLeaves, ite_eq_left ⟨hlf.2.1, hlf.2.2⟩]
   have hs1 : sumLeafSrcInc I.S0 I.St (lf + 1) = sumLeafSrcInc I.S0 I.St lf + (I.S0.hg.toHGraph.inc eU).card := by
@@ -663,11 +663,11 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
     rw [hRel.structV.len_hTorsoE, hRel.caps.2.1]
     have := (hlfOk lf hlf.1 hlf).2.2.1
     have htl := hRel.structV.teNext_le; rw [hRel.hdr.2.1, hRel.caps.2.1] at htl
-    dsimp only [hU, eU]; omega
+    dsimp only [hU, eU]; wr_omega
   have hhU_lt_hN : hU < S.hNode.length := by
     rw [hRel.structV.len_hNode, hRel.caps.2.1]
     have := (hlfOk lf hlf.1 hlf).2.2.1; have htl := hRel.structV.teNext_le
-    rw [hRel.hdr.2.1, hRel.caps.2.1] at htl; dsimp only [hU, eU]; omega
+    rw [hRel.hdr.2.1, hRel.caps.2.1] at htl; dsimp only [hU, eU]; wr_omega
   have heN_lt_e2H : S.hg.edgeNext < S.eToH.length := by
     rw [hRel.structV.len_eToH]; have := hPost.structV.hg_valid.edgeNext_le
     rw [hPost_cnt.1, hPost.caps.2.2.2.2.1] at this; exact Nat.lt_of_succ_le this
@@ -690,18 +690,18 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
      hPost.unchanged.2.2.2.2.2.2.2.2.2.2.2.1.trans hRel.unchanged.2.2.2.2.2.2.2.2.2.2.2.1,
      hPost.unchanged.2.2.2.2.2.2.2.2.2.2.2.2.1.trans hRel.unchanged.2.2.2.2.2.2.2.2.2.2.2.2.1,
      hPost.unchanged.2.2.2.2.2.2.2.2.2.2.2.2.2.trans hRel.unchanged.2.2.2.2.2.2.2.2.2.2.2.2.2⟩,
-    ⟨by rw [hPost_cnt.1, heN, hc]; omega,
-     by rw [hPost_cnt.2.1, hRel.hg_cnt.2.1, hs2]; omega,
+    ⟨by rw [hPost_cnt.1, heN, hc]; wr_omega,
+     by rw [hPost_cnt.2.1, hRel.hg_cnt.2.1, hs2]; wr_omega,
      by rw [hPost_cnt.2.2.1, hRel.hg_cnt.2.2.1],
-     by have h1 := hPost_cnt.2.2.2.1; have h2 := hRel.hg_cnt.2.2.2.1; rw [hs1, hs2]; omega,
-     fun lv hlv => by have h1 := hPost_cnt.2.2.2.2 lv hlv; have h2 := hRel.hg_cnt.2.2.2.2 lv hlv; rw [hc]; omega⟩,
+     by have h1 := hPost_cnt.2.2.2.1; have h2 := hRel.hg_cnt.2.2.2.1; rw [hs1, hs2]; wr_omega,
+     fun lv hlv => by have h1 := hPost_cnt.2.2.2.2 lv hlv; have h2 := hRel.hg_cnt.2.2.2.2 lv hlv; rw [hc]; wr_omega⟩,
     ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · -- `old_hg_pres`
     intro e he hall
-    have hne_eU : e ≠ eU := (hall lf (by omega) hlf).symm
-    have ho := hRel.old_hg_pres e he fun l hl hli => hall l (by omega) hli
+    have hne_eU : e ≠ eU := (hall lf (by wr_omega) hlf).symm
+    have ho := hRel.old_hg_pres e he fun l hl hli => hall l (by wr_omega) hli
     have hne_eN : e ≠ S.hg.edgeNext := by
-      have := (hRel.structV.hg_valid.mem_edges_iff.mp ho.1).1; omega
+      have := (hRel.structV.hg_valid.mem_edges_iff.mp ho.1).1; wr_omega
     refine ⟨by rw [hPost_edges, Finset.mem_erase, Finset.mem_insert]; exact ⟨hne_eU, Or.inr ho.1⟩,
       (hPost_incO e hne_eN hne_eU).trans ho.2.1,
       by rw [hPost_e2H, hg_getD_set_ne (Ne.symm hne_eN)]; exact ho.2.2⟩
@@ -709,35 +709,35 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
     intro e he
     rw [hPost_edges, Finset.mem_erase, Finset.mem_insert] at he
     rcases he with ⟨hne_eU, rfl | heS⟩
-    · exact Or.inr ⟨lf, by omega, hlf, heN⟩
+    · exact Or.inr ⟨lf, by wr_omega, hlf, heN⟩
     · rcases hRel.new_hg_edges e heS with ⟨h1, h2⟩ | ⟨l, hl, hli, heq⟩
       · left; refine ⟨h1, fun l hl hli => ?_⟩
         by_cases hll : l = lf
         · subst hll; exact Ne.symm hne_eU
-        · exact h2 l (by omega) hli
-      · exact Or.inr ⟨l, by omega, hli, heq⟩
+        · exact h2 l (by wr_omega) hli
+      · exact Or.inr ⟨l, by wr_omega, hli, heq⟩
   · -- `rewired_leaf`
     intro l hl hli
     by_cases hll : l = lf
     · subst hll
       dsimp only
       rw [← heN]
-      refine ⟨by rw [hPost_edges, Finset.mem_erase, Finset.mem_insert]; exact ⟨by omega, Or.inl rfl⟩,
+      refine ⟨by rw [hPost_edges, Finset.mem_erase, Finset.mem_insert]; exact ⟨by wr_omega, Or.inl rfl⟩,
         hPost_incN,
         by rw [hPost_hT, hg_getD_set_self hhU_lt_hT],
         by rw [hPost_e2H, hg_getD_set_self heN_lt_e2H],
         by rw [hPost_hN, hg_getD_set_self hhU_lt_hN]⟩
-    · have hl' : l < lf := by omega
+    · have hl' : l < lf := by wr_omega
       have hp := hRel.rewired_leaf l hl' hli
       have hcnt_lt : countLeaves I.St l < countLeaves I.St lf := countLeaves_lt I.St hl' ⟨hli.2.1, hli.2.2⟩
-      set eNew' := I.S0.hg.edgeNext + countLeaves I.St l
-      have hne_eN : eNew' ≠ S.hg.edgeNext := by omega
+      wr_set eNew' := I.S0.hg.edgeNext + countLeaves I.St l
+      have hne_eN : eNew' ≠ S.hg.edgeNext := by wr_omega
       have hne_eU : eNew' ≠ eU := by
         have hmem := (hlfOk lf hlf.1 hlf).1
         simp only [HGState.toHGraph, Finset.mem_filter, Finset.mem_range] at hmem
-        omega
+        wr_omega
       have hne_hU : I.S0.eToH.getD (I.St.nLeafEdge.getD l 0) 0 ≠ hU :=
-        (hlfInj l (by have := hlf.1; omega) lf hlf.1 hli hlf hll).2
+        (hlfInj l (by have := hlf.1; wr_omega) lf hlf.1 hli hlf hll).2
       refine ⟨by rw [hPost_edges, Finset.mem_erase, Finset.mem_insert]; exact ⟨hne_eU, Or.inr hp.1⟩,
         (hPost_incO eNew' hne_eN hne_eU).trans hp.2.1,
         by rw [hPost_hT, hg_getD_set_ne (Ne.symm hne_hU)]; exact hp.2.2.1,
@@ -745,8 +745,8 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
         by rw [hPost_hN, hg_getD_set_ne (Ne.symm hne_hU)]; exact hp.2.2.2.2⟩
   · -- `other_half_pres`
     intro h hall
-    have hne : h ≠ hU := (hall lf (by omega) hlf).symm
-    have ho := hRel.other_half_pres h fun l hl hli => hall l (by omega) hli
+    have hne : h ≠ hU := (hall lf (by wr_omega) hlf).symm
+    have ho := hRel.other_half_pres h fun l hl hli => hall l (by wr_omega) hli
     exact ⟨by rw [hPost_hT, hg_getD_set_ne (Ne.symm hne)]; exact ho.1,
            by rw [hPost_hN, hg_getD_set_ne (Ne.symm hne)]; exact ho.2⟩
   · -- `dll_new`
@@ -760,14 +760,14 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
       simp only [List.mem_cons, hV_iff]
       constructor
       · rintro (rfl | h1 | ⟨l, hl, hli, hvx, rfl⟩)
-        · exact Or.inr ⟨lf, by omega, hlf, rfl, rfl⟩
+        · exact Or.inr ⟨lf, by wr_omega, hlf, rfl, rfl⟩
         · exact Or.inl h1
-        · exact Or.inr ⟨l, by omega, hli, hvx, rfl⟩
+        · exact Or.inr ⟨l, by wr_omega, hli, hvx, rfl⟩
       · rintro (h1 | ⟨l, hl, hli, hvx, rfl⟩)
         · exact Or.inr (Or.inl h1)
         · by_cases hll : l = lf
           · subst hll; exact Or.inl rfl
-          · exact Or.inr (Or.inr ⟨l, by omega, hli, hvx, rfl⟩)
+          · exact Or.inr (Or.inr ⟨l, by wr_omega, hli, hvx, rfl⟩)
     · obtain ⟨slots, hdll, hiff⟩ := hRel.dll_new x hx hA hL_x
       have hne_nm : I.nodeMap.getD x 0 ≠ I.nodeMap.getD v 0 := fun hEq =>
         hxv (hnmInj x hx v hlopp.2.2.2.2.2.2.2.2.1 hA hL_x
@@ -778,24 +778,24 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
         refine validDLL_of_eq_rew hdll fun s hs => hPost_dllO s ?_ ?_
         · rcases (hiff s).mp hs with hs1 | ⟨l, hl, hli, _, rfl⟩
           · intro hEq; exact (hlfOk lf hlf.1 hlf).2.2.2.1 x hx hA hL_x (by change hU ∈ I.initSlots x; rw [← hEq]; exact hs1)
-          · exact (hlfInj l (by have := hlf.1; omega) lf hlf.1 hli hlf (by omega)).2
+          · exact (hlfInj l (by have := hlf.1; wr_omega) lf hlf.1 hli hlf (by wr_omega)).2
         · intro hsV
           rcases (hiff s).mp hs with hs1 | ⟨l, hl, hli, hvx, rfl⟩
           · rcases (hV_iff s).mp hsV with hs2 | ⟨l, hl, hli, _, rfl⟩
             · exact hinitDisj x hx v hlopp.2.2.2.2.2.2.2.2.1 hA hL_x
                 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 hxv s hs1 hs2
-            · exact (hlfOk l (by have := hlf.1; omega) hli).2.2.2.1 x hx hA hL_x hs1
+            · exact (hlfOk l (by have := hlf.1; wr_omega) hli).2.2.2.1 x hx hA hL_x hs1
           · rcases (hV_iff _).mp hsV with hs2 | ⟨l2, hl2, hli2, hvx2, hEq⟩
-            · exact (hlfOk l (by have := hlf.1; omega) hli).2.2.2.1 v hlopp.2.2.2.2.2.2.2.2.1
+            · exact (hlfOk l (by have := hlf.1; wr_omega) hli).2.2.2.1 v hlopp.2.2.2.2.2.2.2.2.1
                 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 hs2
             · by_cases hll : l = l2
               · subst hll; exact hxv (hvx.symm.trans hvx2)
-              · exact (hlfInj l (by have := hlf.1; omega) l2 (by have := hlf.1; omega) hli hli2 hll).2 hEq
-      refine ⟨slots, hdll', fun h => (hiff h).trans ⟨fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by omega, hli, hr2⟩,
+              · exact (hlfInj l (by have := hlf.1; wr_omega) l2 (by have := hlf.1; wr_omega) hli hli2 hll).2 hEq
+      refine ⟨slots, hdll', fun h => (hiff h).trans ⟨fun hr => hr.imp id fun ⟨l, hl, hli, hr2⟩ => ⟨l, by wr_omega, hli, hr2⟩,
         fun hr => hr.imp id fun ⟨l, hl, hli, hvx, hEq⟩ => ⟨l, ?_, hli, hvx, hEq⟩⟩⟩
       by_cases hll : l = lf
       · subst hll; exact (hxv hvx.symm).elim
-      · omega
+      · wr_omega
   · -- `dll_other`
     intro y hy hall
     have hne : y ≠ I.nodeMap.getD v 0 :=
@@ -803,13 +803,13 @@ private lemma rewireLeavesRel_step_leaf {I : RewireLeavesIn} {lf : ℕ} {S S' : 
     exact (hPost_nEHO y hne).trans (hRel.dll_other y hy hall)
   · -- `hpn_other`
     intro h h1 h2
-    have hne : h ≠ hU := (h2 lf (by omega) hlf).symm
+    have hne : h ≠ hU := (h2 lf (by wr_omega) hlf).symm
     have hnotV : h ∉ slotsV := fun hm => by
       rcases (hV_iff h).mp hm with hm1 | ⟨l, hl, hli, _, rfl⟩
       · exact h1 v hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 hm1
-      · exact h2 l (by omega) hli rfl
+      · exact h2 l (by wr_omega) hli rfl
     have hp := hPost_dllO h hne hnotV
-    have ho := hRel.hpn_other h h1 fun l hl hli => h2 l (by omega) hli
+    have ho := hRel.hpn_other h h1 fun l hl hli => h2 l (by wr_omega) hli
     exact ⟨hp.1.trans ho.1, hp.2.trans ho.2⟩
   · exact hPost.capVG_eq.trans hRel.capVG_eq
 
@@ -869,7 +869,7 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
     have hact_g : I.St.nActive[qlf]'hlf_act = I.St.nActive.getD qlf 0 := (List.getD_eq_getElem I.St.nActive 0 hlf_act).symm
     have hisL_g : I.St.nIsLeaf[qlf]'hlf_isl = I.St.nIsLeaf.getD qlf 0 := (List.getD_eq_getElem I.St.nIsLeaf 0 hlf_isl).symm
     have hnh_g : I.St.nEdgeHead[qlf]'hlf_nh = I.St.nEdgeHead.getD qlf 0 := (List.getD_eq_getElem I.St.nEdgeHead 0 hlf_nh).symm
-    have hsum_le := sumLeafInc_mono I.S0 I.St (show qlf + 1 ≤ I.St.nodeNext by omega)
+    have hsum_le := sumLeafInc_mono I.S0 I.St (show qlf + 1 ≤ I.St.nodeNext by wr_omega)
     sep_apply (sbdAssn_unfold I.Lt I.St)
     sep_apply (sbdNodeAssn_unfold I.Lt I.St)
     sep_step; rw [hact_g] at *; try subst act
@@ -881,13 +881,13 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
       · have hisL1 : I.St.nIsLeaf.getD qlf 0 = 1 := by assumption
         have hlf_node : isLeafNode I.St qlf := ⟨hlf_lt, hact1, hisL1⟩
         have hlopp := leaf_opp_internal hVt hintEx hlf_node
-        set hL := I.St.nEdgeHead.getD qlf 0
-        set hV := I.St.hOpp.getD hL 0
-        set v := I.St.hNode.getD hV 0
-        set eU := I.St.nLeafEdge.getD qlf 0
-        set heV := I.St.hTorsoE.getD hV 0
-        have hhL_ho : hL < I.St.hOpp.length := by rw [hVt.len_hOpp]; have := hVt.teNext_le; omega
-        have hhV_hn : hV < I.St.hNode.length := by rw [hVt.len_hNode]; have := hVt.teNext_le; omega
+        wr_set hL := I.St.nEdgeHead.getD qlf 0
+        wr_set hV := I.St.hOpp.getD hL 0
+        wr_set v := I.St.hNode.getD hV 0
+        wr_set eU := I.St.nLeafEdge.getD qlf 0
+        wr_set heV := I.St.hTorsoE.getD hV 0
+        have hhL_ho : hL < I.St.hOpp.length := by rw [hVt.len_hOpp]; have := hVt.teNext_le; wr_omega
+        have hhV_hn : hV < I.St.hNode.length := by rw [hVt.len_hNode]; have := hVt.teNext_le; wr_omega
         have hv_nm : v < I.nodeMap.length := by have h1 := hlopp.2.2.2.2.2.2.2.2.1; dsimp only [v] at h1 ⊢; exact lt_of_lt_of_le h1 hnmL
         have hho_g : I.St.hOpp[hL]'hhL_ho = hV := (List.getD_eq_getElem I.St.hOpp 0 hhL_ho).symm
         have hhn_g : I.St.hNode[hV]'hhV_hn = v := (List.getD_eq_getElem I.St.hNode 0 hhV_hn).symm
@@ -903,7 +903,7 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
         obtain ⟨slotsV, hdllV, hV_iff⟩ := hRel.dll_new v hlopp.2.2.2.2.2.2.2.2.1
           hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1
         have heU_pres := hRel.old_hg_pres eU (hlfOk qlf hlf_lt hlf_node).1 fun l hl hli =>
-          (hlfInj l (by omega) qlf hlf_lt hli hlf_node (by omega)).1
+          (hlfInj l (by wr_omega) qlf hlf_lt hli hlf_node (by wr_omega)).1
         have hSV_q := hRel.structV
         have heU_e1 : eU ∈ qS.hg.toHGraph.edges := heU_pres.1
         have hhU_eq : qS.eToH.getD eU 0 = I.S0.eToH.getD eU 0 := heU_pres.2.2
@@ -916,7 +916,7 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
           rcases (hV_iff _).mp hm with hm1 | ⟨l, hl, hli, _, hEq⟩
           · exact (hlfOk qlf hlf_lt hlf_node).2.2.2.1 v hlopp.2.2.2.2.2.2.2.2.1
               hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1 hm1
-          · exact (hlfInj l (by omega) qlf hlf_lt hli hlf_node (by omega)).2 hEq.symm
+          · exact (hlfInj l (by wr_omega) qlf hlf_lt hli hlf_node (by wr_omega)).2 hEq.symm
         have hvN_lt1 : I.nodeMap.getD v 0 < qS.capN := by
           rw [hRel.caps.1]
           exact (hnmOk v hlopp.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.1 hlopp.2.2.2.2.2.2.2.2.2.2.1).1
@@ -924,32 +924,32 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
           rw [hRel.caps.2.2.2.1]; exact (hlfOk qlf hlf_lt hlf_node).2.2.2.2 lv hlv
         have hcnt_step : countLeaves I.St (qlf + 1) = countLeaves I.St qlf + 1 := by
           rw [countLeaves, ite_eq_left ⟨hact1, hisL1⟩]
-        have hcnt_le := countLeaves_mono I.St (show qlf + 1 ≤ I.St.nodeNext by omega)
+        have hcnt_le := countLeaves_mono I.St (show qlf + 1 ≤ I.St.nodeNext by wr_omega)
         have hd_step : sumLeafDstInc I.St (qlf + 1) = sumLeafDstInc I.St qlf + (I.St.hg.toHGraph.inc heV).card := by
           rw [sumLeafDstInc, ite_eq_left ⟨hact1, hisL1⟩]
-        have hd_le := sumLeafDstInc_mono I.St (show qlf + 1 ≤ I.St.nodeNext by omega)
+        have hd_le := sumLeafDstInc_mono I.St (show qlf + 1 ≤ I.St.nodeNext by wr_omega)
         have hsum_step : sumLeafInc I.S0 I.St (qlf + 1) = sumLeafInc I.S0 I.St qlf +
             ((I.S0.hg.toHGraph.inc eU).card + (I.St.hg.toHGraph.inc heV).card) := by
           rw [sumLeafInc, ite_eq_left ⟨hact1, hisL1⟩]
-        have heCap1 : qS.hg.edgeNext < qS.hg.capE := by rw [hRel.hg_cnt.1, hRel.caps.2.2.2.2.1]; omega
+        have heCap1 : qS.hg.edgeNext < qS.hg.capE := by rw [hRel.hg_cnt.1, hRel.caps.2.2.2.2.1]; wr_omega
         have hiCap1 : qS.hg.incNext + (I.St.hg.toHGraph.inc heV).card ≤ qS.hg.capI := by
-          rw [hRel.hg_cnt.2.1, hRel.caps.2.2.2.2.2]; omega
+          rw [hRel.hg_cnt.2.1, hRel.caps.2.2.2.2.2]; wr_omega
         have hnumW1 : qS.hg.numEdges + 1 < 2 ^ w := by rw [hRel.hg_cnt.2.2.1]; exact hnumW
         have htotW1 : qS.hg.totalInc + (I.St.hg.toHGraph.inc heV).card < 2 ^ w := by
-          have := hRel.hg_cnt.2.2.2.1; omega
+          have := hRel.hg_cnt.2.2.2.1; wr_omega
         have hvDegW1 : ∀ lv < qS.hg.capV, qS.hg.vDeg.getD lv 0 + 1 < 2 ^ w := fun lv hlv => by
           have h1 := hRel.hg_cnt.2.2.2.2 lv (hRel.caps.2.2.2.1 ▸ hlv)
-          have h2 := hvDegW lv (hRel.caps.2.2.2.1 ▸ hlv); omega
-        have hkW1 : (I.St.hg.toHGraph.inc heV).card + 1 < 2 ^ w := by omega
+          have h2 := hvDegW lv (hRel.caps.2.2.2.1 ▸ hlv); wr_omega
+        have hkW1 : (I.St.hg.toHGraph.inc heV).card + 1 < 2 ^ w := by wr_omega
         sep_step from (⟨I.L, I.Lt, qS, I.St, I.G_t, qlf, I.nodeMap.getD v 0, I.vOff, slotsV⟩ : RewireOneLeafIn)
         clear hSV_q heU_e1 hhU_pos1 hhU_lt1 hhU_notV hvN_lt1 hdllV hincV1 heCap1 hiCap1 hnumW1 htotW1 hvDegW1 hkW1
         have hRel' := rewireLeavesRel_step_leaf hVt hintEx hlf_node hnmInj hinitDisj hlfOk hlfInj hRel hV_iff ‹_›
         sep_step -- lf := lf + 1
-        · dsimp only [heV, hV, hL, eU] at hinc_eU hsum_step ⊢; rw [hinc_eU, hsum_step]; omega
+        · dsimp only [heV, hV, hL, eU] at hinc_eU hsum_step ⊢; rw [hinc_eU, hsum_step]; wr_omega
       · -- `isL ≠ 1`
         sep_apply (sbdNodeAssn_unfold I.Lt I.St).symm
         sep_apply (sbdAssn_unfold I.Lt I.St).symm
-        have hskip : ¬ (I.St.nActive.getD qlf 0 = 1 ∧ I.St.nIsLeaf.getD qlf 0 = 1) := fun h => by omega
+        have hskip : ¬ (I.St.nActive.getD qlf 0 = 1 ∧ I.St.nIsLeaf.getD qlf 0 = 1) := fun h => by wr_omega
         have hsum_step : sumLeafInc I.S0 I.St (qlf + 1) = sumLeafInc I.S0 I.St qlf := by
           rw [sumLeafInc, ite_eq_right hskip, Nat.add_zero]
         have hRel' := rewireLeavesRel_step_skip hRel hskip
@@ -957,12 +957,12 @@ theorem sbdRewireLeaves_meets {w : ℕ} {p : Program} {f rewireOneP : ℕ}
     · -- `act ≠ 1`
       sep_apply (sbdNodeAssn_unfold I.Lt I.St).symm
       sep_apply (sbdAssn_unfold I.Lt I.St).symm
-      have hskip : ¬ (I.St.nActive.getD qlf 0 = 1 ∧ I.St.nIsLeaf.getD qlf 0 = 1) := fun h => by omega
+      have hskip : ¬ (I.St.nActive.getD qlf 0 = 1 ∧ I.St.nIsLeaf.getD qlf 0 = 1) := fun h => by wr_omega
       have hsum_step : sumLeafInc I.S0 I.St (qlf + 1) = sumLeafInc I.S0 I.St qlf := by
         rw [sumLeafInc, ite_eq_right hskip, Nat.add_zero]
       have hRel' := rewireLeavesRel_step_skip hRel hskip
       sep_step; sep_step
-  · have hEq : qlf = I.St.nodeNext := by omega
+  · have hEq : qlf = I.St.nodeNext := by wr_omega
     subst hEq
     sep_run
   · exact rewireLeavesRel_init hS0 hnmOk

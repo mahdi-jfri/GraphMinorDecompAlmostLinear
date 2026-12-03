@@ -43,8 +43,8 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
   classical
   have hV := hVA.valid
   have hVt := hVAt.valid
-  set m := (S.torsoHGraph t).edges.card
-  set a := hVt.toSBD.adhSize
+  wr_set m := (S.torsoHGraph t).edges.card
+  wr_set a := hVt.toSBD.adhSize
   -- 1. `sumIntEdgeAdh St St.teNext ≤ (2 * m + 1) * a`
   have hsumAdh : ∀ k ≤ St.teNext, sumIntEdgeAdh St k ≤ k * a := by
     intro k hk
@@ -59,14 +59,14 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
         have hlen_le : St.teAdhLen.getD k 0 ≤ a := by
           rw [← hsll.2.1, ← List.length_map (f := fun s => St.aVert.getD s 0),
             ← List.toFinset_card_of_nodup hsll.2.2.1, hVAt.adh_eq k hact]
-          set u : St.ActiveNode := ⟨St.hNode.getD (2 * k) 0, lt_of_lt_of_le hv.1 hVt.nodeNext_le, hv.2.1⟩
-          set v : St.ActiveNode := ⟨St.hNode.getD (2 * k + 1) 0, lt_of_lt_of_le hv.2.2.1 hVt.nodeNext_le, hv.2.2.2.1⟩
+          wr_set u : St.ActiveNode := ⟨St.hNode.getD (2 * k) 0, lt_of_lt_of_le hv.1 hVt.nodeNext_le, hv.2.1⟩
+          wr_set v : St.ActiveNode := ⟨St.hNode.getD (2 * k + 1) 0, lt_of_lt_of_le hv.2.2.1 hVt.nodeNext_le, hv.2.2.2.1⟩
           have hadj : St.activeTree.Adj u v := ⟨fun heq => hv.2.2.2.2.1 (congrArg Subtype.val heq), k, hact, Or.inl ⟨rfl, rfl⟩⟩
           exact hVt.toSBD.card_adh_le_adhSize hadj
-        have := ih (by omega)
+        have := ih (by wr_omega)
         calc sumIntEdgeAdh St k + St.teAdhLen.getD k 0 ≤ k * a + a := Nat.add_le_add this hlen_le
           _ = (k + 1) * a := by ring
-      · exact le_trans (ih (by omega)) (Nat.mul_le_mul_right a (by omega))
+      · exact le_trans (ih (by wr_omega)) (Nat.mul_le_mul_right a (by wr_omega))
   have hsumAdh_bound : sumIntEdgeAdh St St.teNext ≤ (2 * m + 1) * a :=
     le_trans (hsumAdh St.teNext le_rfl) (Nat.mul_le_mul_right a hte_le)
   -- 2. `sumLeafInc S St St.nodeNext ≤ 2 * (S.torsoHGraph t).size`
@@ -82,8 +82,8 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
     have h1 : (S.hg.toHGraph.inc (St.nLeafEdge.getD l 0)).card = ((S.torsoHGraph t).inc (St.nLeafEdge.getD l 0)).card := by
       rw [SBDState.torsoHGraph_inc_of_mem heU]
     have hlopp := leaf_opp_internal hVt hhintEx ⟨hl, ha, hl1⟩
-    set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
-    set v : St.ActiveNode := ⟨St.hNode.getD hV_ 0, lt_of_lt_of_le hlopp.2.2.2.2.2.2.2.2.1 hVt.nodeNext_le, hlopp.2.2.2.2.2.2.2.2.2.1⟩
+    wr_set hV_ := St.hOpp.getD (St.nEdgeHead.getD l 0) 0
+    wr_set v : St.ActiveNode := ⟨St.hNode.getD hV_ 0, lt_of_lt_of_le hlopp.2.2.2.2.2.2.2.2.1 hVt.nodeNext_le, hlopp.2.2.2.2.2.2.2.2.2.1⟩
     have hv_deg : 2 ≤ St.activeTree.degree v := hVt.deg_ge2_of_isLeaf_zero v hlopp.2.2.2.2.2.2.2.2.2.2.1
     have hhV_mem : hV_ ∈ St.nodeHalfEdges v.1 := hlopp.2.2.2.2.2.2.2.2.2.2.2.2
     have haSt := hVt.arena_edge_of_half v hv_deg hV_ hhV_mem
@@ -96,7 +96,7 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
     have hvV := hVt.te_valid _ hteV
     have hactV := ((hVt.node_dll v.1 v.2.1 v.2.2).2.2.1 hV_).mp hhV_mem
     have hne_lv : (⟨l, hl_cap, ha⟩ : St.ActiveNode) ≠ v := fun h => by
-      have h0 := congrArg Subtype.val h; dsimp only [v] at h0; have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; omega
+      have h0 := congrArg Subtype.val h; dsimp only [v] at h0; have h1 := hlopp.2.2.2.2.2.2.2.2.2.2.1; rw [← h0] at h1; wr_omega
     have hepsV : (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = l ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = v.1) ∨
         (St.hNode.getD (2 * St.hEdge.getD hV_ 0) 0 = v.1 ∧ St.hNode.getD (2 * St.hEdge.getD hV_ 0 + 1) 0 = l) := by
       rcases hactV.1.2 with c | c
@@ -120,7 +120,7 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
       apply Finset.card_le_card; intro x hx
       obtain ⟨e', he', _, hx'⟩ := (HGraph.mem_bd.mp hx).1
       rw [Finset.mem_singleton.mp he'] at hx'; exact hx'
-    omega
+    wr_omega
   have hsumLeaf_eq : ∀ k, sumLeafInc S St k =
       ∑ l ∈ Finset.range k,
         if St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1 then
@@ -132,7 +132,7 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
     | succ k ih => rw [Finset.sum_range_succ, sumLeafInc, ih]
   have hsumLeaf_bound : sumLeafInc S St St.nodeNext ≤ 2 * (S.torsoHGraph t).size := by
     rw [hsumLeaf_eq]
-    set Lset := (Finset.range St.nodeNext).filter fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1
+    wr_set Lset := (Finset.range St.nodeNext).filter fun l => St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1
     calc ∑ l ∈ Finset.range St.nodeNext,
           (if St.nActive.getD l 0 = 1 ∧ St.nIsLeaf.getD l 0 = 1 then
             (S.hg.toHGraph.inc (St.nLeafEdge.getD l 0)).card +
@@ -163,11 +163,11 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
           rw [← Finset.sum_image (f := fun e => ((S.torsoHGraph t).inc e).card) (fun a ha b hb => hinj ha hb)]
           exact Finset.sum_le_sum_of_subset hsub
       _ ≤ 2 * (S.torsoHGraph t).size := by
-          apply Nat.mul_le_mul_left; unfold HGraph.size; omega
+          apply Nat.mul_le_mul_left; unfold HGraph.size; wr_omega
   -- 3. Sum of `(St.nDeg[x] + 1)` over internal nodes of `St` is `≤ 4 * m`!
   have hsumDeg_bound : (∑ x ∈ Finset.range St.nodeNext,
       if St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0 then St.nDeg.getD x 0 + 1 else 0) ≤ 4 * m := by
-    set Iset := (Finset.range St.nodeNext).filter fun x => St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0
+    wr_set Iset := (Finset.range St.nodeNext).filter fun x => St.nActive.getD x 0 = 1 ∧ St.nIsLeaf.getD x 0 = 0
     rw [← Finset.sum_filter]
     have hdeg_inst : ∀ (x : St.ActiveNode) (i1 i2 : Fintype (St.activeTree.neighborSet x)),
         @SimpleGraph.degree _ St.activeTree x i1 = @SimpleGraph.degree _ St.activeTree x i2 :=
@@ -202,9 +202,9 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
             · exfalso
               have hle1' : hVt.toSBD.tree.degree x ≤ 1 := by
                 convert hle1 using 1; exact hdeg_inst x _ _
-              omega
+              wr_omega
             · convert hge3 using 1; exact hdeg_inst x _ _
-      omega
+      wr_omega
     calc ∑ x ∈ Iset, (St.nDeg.getD x 0 + 1)
         ≤ ∑ x ∈ hVt.toSBD.internals, (hVt.toSBD.tree.degree x + 1) := hmap_sum
       _ = (∑ x ∈ hVt.toSBD.internals, hVt.toSBD.tree.degree x) + hVt.toSBD.internals.card := by
@@ -214,9 +214,9 @@ theorem replaceNodeWork_le_general {G : HGraph ℕ ℕ} {S St : SBDState}
   unfold replaceNodeWork
   have h2 : 600 * sumIntEdgeAdh St St.teNext ≤ 1200 * a * m + 600 * a := by
     have : 600 * ((2 * m + 1) * a) = 1200 * a * m + 600 * a := by ring
-    nlinarith only [hsumAdh_bound, this]
-  have h3 : 250 * sumLeafInc S St St.nodeNext ≤ 500 * (S.torsoHGraph t).size := by omega
-  nlinarith only [hn_le, hte_le, h2, h3, hsumDeg_bound]
+    wr_nlinarith only [hsumAdh_bound, this]
+  have h3 : 250 * sumLeafInc S St St.nodeNext ≤ 500 * (S.torsoHGraph t).size := by wr_omega
+  wr_nlinarith only [hn_le, hte_le, h2, h3, hsumDeg_bound]
 
 /-! ## Main Lemma 4.5 refinement specification and proof for `sbdRefineBySet` -/
 
@@ -404,7 +404,7 @@ private lemma tangleRefineInv_step {I : RefineBySetIn} {w kTangle i : ℕ}
         Scur.hg.vDeg.getD lv 0 + 2 * countIntEdges Sti Sti.teNext + countLeaves Sti Sti.nodeNext)
     (hAdNext : I.L.AddrsOk Snext w) :
     TangleRefineInv I w kTangle (i + 1) Snext nmNext qNext := by
-  set ti := I.targets[i]'hi
+  wr_set ti := I.targets[i]'hi
   have hrem_i := hinv.rem_targets i hi le_rfl
   obtain ⟨ht_cap, ht_act, ht_deg⟩ := hrem_i.1
   have hOneT : Scur.AtMostOneNonWLNbr I.G hinv.validAdh.1 ⟨ti, ht_cap, ht_act⟩ :=
@@ -420,40 +420,40 @@ private lemma tangleRefineInv_step {I : RefineBySetIn} {w kTangle i : ℕ}
   have hHRi := hinv.headroom
   dsimp only [RefineHeadroom] at hHRi hsV hsN hsTE hsA hsE hsI
   rw [← hSti] at hsV hsN hsTE hsA hsE hsI
-  refine ⟨by omega, hnmN_len.trans hinv.nmLen, hqN_len.trans hinv.qLen,
-    by rw [hRep.vNext_eq]; have := hinv.vNext_ge; omega,
+  refine ⟨by wr_omega, hnmN_len.trans hinv.nmLen, hqN_len.trans hinv.qLen,
+    by rw [hRep.vNext_eq]; have := hinv.vNext_ge; wr_omega,
     hVAnext, hTr.1, ?_, ?_, ?_, ?_, ?_, hAdNext, ?_⟩
   · -- `oneNonWL` for remaining targets `j ≥ i + 1`.
     intro j hj hij u' hu'
-    have hrem_j := hinv.rem_targets j hj (by omega)
+    have hrem_j := hinv.rem_targets j hj (by wr_omega)
     obtain ⟨hj_cap, hj_act, _⟩ := hrem_j.1
     have hne_jt : I.targets[j]'hj ≠ ti := fun heq => by
       have := congrArg Fin.val ((List.nodup_iff_injective_getElem.mp hnd)
         (a₁ := ⟨j, hj⟩) (a₂ := ⟨i, hi⟩) heq)
-      dsimp only at this; omega
+      dsimp only at this; wr_omega
     let u : Scur.ActiveNode := ⟨I.targets[j]'hj, hj_cap, hj_act⟩
-    exact hTr.2.1 u hne_jt u' hu' (hinv.oneNonWL j hj (by omega) u rfl)
+    exact hTr.2.1 u hne_jt u' hu' (hinv.oneNonWL j hj (by wr_omega) u rfl)
   · -- `tangleUnbr` for all active internal nodes not in `targets[i+1..]`.
     intro z hz hnot
     rcases hTr.2.2 z hz with ⟨u, hune, hueq, hudeg, htu⟩ | htu
     · refine htu (hinv.tangleUnbr u hudeg fun j hj hij => ?_)
       by_cases hji : j = i
       · subst hji; exact hune
-      · rw [hueq]; exact hnot j hj (by omega)
+      · rw [hueq]; exact hnot j hj (by wr_omega)
     · exact htu
   · -- `adh_le`
     intro hVA0' hVA'
     have h1 := hadhN hinv.validAdh hVAti hVA'
     have h2 := hinv.adh_le hVA0' hinv.validAdh
-    omega
+    wr_omega
   · -- `rem_targets`
     intro j hj hij
-    have hrem_j := hinv.rem_targets j hj (by omega)
+    have hrem_j := hinv.rem_targets j hj (by wr_omega)
     obtain ⟨hj_cap, hj_act, hj_deg⟩ := hrem_j.1
     have hne_jt : I.targets[j]'hj ≠ ti := fun heq => by
       have := congrArg Fin.val ((List.nodup_iff_injective_getElem.mp hnd)
         (a₁ := ⟨j, hj⟩) (a₂ := ⟨i, hi⟩) heq)
-      dsimp only at this; omega
+      dsimp only at this; wr_omega
     have hj_lt := hinv.validAdh.valid.active_lt _ hj_cap hj_act
     have hj_old := hRep.node_old _ hj_lt hne_jt
     have hj_cap' : I.targets[j]'hj < Snext.capN := hRep.caps.1.symm ▸ hj_cap
@@ -468,20 +468,20 @@ private lemma tangleRefineInv_step {I : RefineBySetIn} {w kTangle i : ℕ}
     exact ⟨⟨hj_cap', hj_act', hj_deg'⟩, htorso_eq.trans hrem_j.2⟩
   · -- `headroom`
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · have := hHRi.1; rw [hRep.vNext_eq, hRep.caps.2.2.2.2.1]; omega
-    · have := hHRi.2.1; rw [hRep.nodeNext_eq, hRep.caps.1]; omega
-    · have := hHRi.2.2.1; rw [hRep.teNext_eq, hRep.caps.2.1]; omega
-    · have := hHRi.2.2.2.1; rw [hRep.adhNext_eq, hRep.caps.2.2.1]; omega
-    · have := hHRi.2.2.2.2.1; rw [hhg_eN, hRep.caps.2.2.2.2.2.1]; omega
-    · have := hHRi.2.2.2.2.2.1; rw [hhg_iN, hRep.caps.2.2.2.2.2.2]; omega
-    · have := hHRi.2.2.2.2.2.2.1; rw [hhg_nE]; omega
-    · have := hHRi.2.2.2.2.2.2.2.1; have := hhg_tI; omega
+    · have := hHRi.1; rw [hRep.vNext_eq, hRep.caps.2.2.2.2.1]; wr_omega
+    · have := hHRi.2.1; rw [hRep.nodeNext_eq, hRep.caps.1]; wr_omega
+    · have := hHRi.2.2.1; rw [hRep.teNext_eq, hRep.caps.2.1]; wr_omega
+    · have := hHRi.2.2.2.1; rw [hRep.adhNext_eq, hRep.caps.2.2.1]; wr_omega
+    · have := hHRi.2.2.2.2.1; rw [hhg_eN, hRep.caps.2.2.2.2.2.1]; wr_omega
+    · have := hHRi.2.2.2.2.2.1; rw [hhg_iN, hRep.caps.2.2.2.2.2.2]; wr_omega
+    · have := hHRi.2.2.2.2.2.2.1; rw [hhg_nE]; wr_omega
+    · have := hHRi.2.2.2.2.2.2.2.1; have := hhg_tI; wr_omega
     · intro lv hlv
       rw [hRep.caps.2.2.2.2.1] at hlv
       have h1 := hhg_vD lv hlv
       have h2 := hHRi.2.2.2.2.2.2.2.2.1 lv hlv
-      omega
-    · have := hHRi.2.2.2.2.2.2.2.2.2; rw [hRep.teNext_eq]; omega
+      wr_omega
+    · have := hHRi.2.2.2.2.2.2.2.2.2; rw [hRep.teNext_eq]; wr_omega
   · -- `growth`
     have hG := hinv.growth
     dsimp only [RefineGrowthAt] at hG ⊢
@@ -489,14 +489,14 @@ private lemma tangleRefineInv_step {I : RefineBySetIn} {w kTangle i : ℕ}
     obtain ⟨c1, c2, c3, _, c5, c6, c7⟩ := hRep.caps
     refine ⟨c1.trans g1, c2.trans g2, c3.trans g3, c5.trans g4, c6.trans g5, c7.trans g6,
       ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · rw [hRep.nodeNext_eq]; omega
-    · rw [hRep.teNext_eq]; omega
-    · rw [hRep.adhNext_eq]; omega
-    · rw [hRep.vNext_eq]; omega
-    · rw [hhg_eN]; omega
-    · rw [hhg_iN]; omega
-    · rw [hhg_nE]; omega
-    · omega
+    · rw [hRep.nodeNext_eq]; wr_omega
+    · rw [hRep.teNext_eq]; wr_omega
+    · rw [hRep.adhNext_eq]; wr_omega
+    · rw [hRep.vNext_eq]; wr_omega
+    · rw [hhg_eN]; wr_omega
+    · rw [hhg_iN]; wr_omega
+    · rw [hhg_nE]; wr_omega
+    · wr_omega
 
 /-- **Main Lemma 4.5 refinement pass**: the `sbdRefineBySet` program refines every
 internal node using `sbdReplaceNode_meets` and establishes
@@ -521,7 +521,7 @@ theorem tangleUnbrRefine_meets {w kTangle : ℕ} {p : Program} {f replaceNodeP :
     (fun q => I.targets.length - q.1)
     from (0, I.S0, I.nodeMap0, I.qBuf0, 0, 0, 0)
     with ⟨i, Scur, nmCur, qCur, t_r, st_r, rNew_r⟩
-  · have hi_r : i < I.refs.length := by omega
+  · have hi_r : i < I.refs.length := by wr_omega
     have hi_rm : i < (I.refs.map fun p => p.1.descP).length := by simp [hi_r]
     have hA_r : rP + (I.refs.map fun p => p.1.descP).length < 2 ^ w := by simp [hrP]
     sep_step -- t := mem[targetsP + i]
@@ -536,9 +536,9 @@ theorem tangleUnbrRefine_meets {w kTangle : ℕ} {p : Program} {f replaceNodeP :
     have hsA := refSuffixSum_step I.refs (fun St => sumIntEdgeAdh St St.teNext) hi_r
     have hsE := refSuffixSum_step I.refs (fun St => 2 * countIntEdges St St.teNext + countLeaves St St.nodeNext) hi_r
     have hsI := refSuffixSum_step I.refs (fun St => 2 * sumIntEdgeAdh St St.teNext + sumLeafDstInc St St.nodeNext) hi_r
-    set ti := I.targets[i]'hcond
-    set Lti := (I.refs[i]'hi_r).1
-    set Sti := (I.refs[i]'hi_r).2
+    wr_set ti := I.targets[i]'hcond
+    wr_set Lti := (I.refs[i]'hi_r).1
+    wr_set Sti := (I.refs[i]'hi_r).2
     have hinfo := hall i hcond hi_r
     have hrem_i := hinv.rem_targets i hcond le_rfl
     obtain ⟨hVAti, hStDWL0, hStTU0, hadhi_le, hn_i, hte_i⟩ := hinfo.2.1
@@ -576,26 +576,26 @@ theorem tangleUnbrRefine_meets {w kTangle : ℕ} {p : Program} {f replaceNodeP :
     have q5 : countIntNodes Sti Sti.nodeNext ≤ qCur.length := by
       rw [hinv.qLen]; exact hinfo.2.2.2.2.1
     dsimp only [RefineHeadroom] at hHRi hsV hsN hsTE hsA hsE hsI
-    have q6 : Scur.vNext + Sti.vNext ≤ Scur.hg.capV := by have := hHRi.1; omega
+    have q6 : Scur.vNext + Sti.vNext ≤ Scur.hg.capV := by have := hHRi.1; wr_omega
     have q7 : Scur.nodeNext + countIntNodes Sti Sti.nodeNext ≤ Scur.capN := by
-      have := hHRi.2.1; omega
+      have := hHRi.2.1; wr_omega
     have q8 : Scur.teNext + countIntEdges Sti Sti.teNext ≤ Scur.capTE := by
-      have := hHRi.2.2.1; omega
+      have := hHRi.2.2.1; wr_omega
     have q9 : Scur.adhNext + sumIntEdgeAdh Sti Sti.teNext ≤ Scur.capA := by
-      have := hHRi.2.2.2.1; omega
+      have := hHRi.2.2.2.1; wr_omega
     have q10 : Scur.hg.edgeNext + 2 * countIntEdges Sti Sti.teNext + countLeaves Sti Sti.nodeNext ≤
-        Scur.hg.capE := by have := hHRi.2.2.2.2.1; omega
+        Scur.hg.capE := by have := hHRi.2.2.2.2.1; wr_omega
     have q11 : Scur.hg.incNext + 2 * sumIntEdgeAdh Sti Sti.teNext + sumLeafDstInc Sti Sti.nodeNext ≤
-        Scur.hg.capI := by have := hHRi.2.2.2.2.2.1; omega
+        Scur.hg.capI := by have := hHRi.2.2.2.2.2.1; wr_omega
     have q12 : Scur.hg.numEdges + 2 * countIntEdges Sti Sti.teNext + 1 < 2 ^ w := by
-      have := hHRi.2.2.2.2.2.2.1; omega
+      have := hHRi.2.2.2.2.2.2.1; wr_omega
     have q13 : Scur.hg.totalInc + 2 * sumIntEdgeAdh Sti Sti.teNext + sumLeafDstInc Sti Sti.nodeNext <
-        2 ^ w := by have := hHRi.2.2.2.2.2.2.2.1; omega
+        2 ^ w := by have := hHRi.2.2.2.2.2.2.2.1; wr_omega
     have q14 : ∀ lv < Scur.hg.capV, Scur.hg.vDeg.getD lv 0 + 2 * countIntEdges Sti Sti.teNext +
         countLeaves Sti Sti.nodeNext + 1 < 2 ^ w := by
-      intro lv hlv; have := hHRi.2.2.2.2.2.2.2.2.1 lv hlv; omega
+      intro lv hlv; have := hHRi.2.2.2.2.2.2.2.2.1 lv hlv; wr_omega
     have q15 : 2 * (Scur.teNext + countIntEdges Sti Sti.teNext) < 2 ^ w := by
-      have := hHRi.2.2.2.2.2.2.2.2.2; omega
+      have := hHRi.2.2.2.2.2.2.2.2.2; wr_omega
     have q16 : sumIntEdgeAdh Sti Sti.teNext + 1 < 2 ^ w := hinfo.2.2.2.2.2.1
     have q17 : sumLeafDstInc Sti Sti.nodeNext + 1 < 2 ^ w := hinfo.2.2.2.2.2.2.1
     have q18 : I.L.AddrsOk Scur w := hinv.addrsOk
@@ -629,15 +629,15 @@ theorem tangleUnbrRefine_meets {w kTangle : ℕ} {p : Program} {f replaceNodeP :
     have hsz : (Scur.torsoHGraph ti).size = (I.S0.torsoHGraph ti).size :=
       congrArg HGraph.size hrem_i.2
     dsimp only [Istep, ti, Sti] at hWorkLe hmul hsz hitem_w ⊢
-    omega
+    wr_omega
   · sep_run
     · exact hinv.nmLen
     · exact hinv.qLen
     · exact ⟨hinv.validAdh, hinv.mixedKWL,
-        fun z hz => hinv.tangleUnbr z hz (fun j hj hij => by omega),
+        fun z hz => hinv.tangleUnbr z hz (fun j hj hij => by wr_omega),
         fun hVA0' => hinv.adh_le hVA0' hinv.validAdh⟩
     · exact hinv.addrsOk
-    · have hi_eq : i = I.refs.length := by have := hinv.hi; omega
+    · have hi_eq : i = I.refs.length := by have := hinv.hi; wr_omega
       exact (hi_eq ▸ hinv.growth).final
   · refine ⟨Nat.zero_le _, rfl, rfl, le_rfl, hVA0, hMix0,
       fun _ _ _ u _ => hOne0 u,

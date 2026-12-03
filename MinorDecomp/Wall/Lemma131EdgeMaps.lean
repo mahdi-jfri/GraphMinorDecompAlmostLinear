@@ -29,7 +29,7 @@ namespace MinorDecomp.Wall
 private lemma list_set_prefix_eq {D pref : List ℕ} {v : ℕ} (hlt : pref.length < D.length) :
     (pref ++ D.drop pref.length).set pref.length v =
       (pref ++ [v]) ++ D.drop (pref.length + 1) := by
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
@@ -52,7 +52,7 @@ private lemma flatMap_pair_length (l : List (ℕ × ℕ)) :
     (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
   induction l with
   | nil => simp
-  | cons a as ih => simp [List.flatMap_cons, ih]; omega
+  | cons a as ih => simp [List.flatMap_cons, ih]; wr_omega
 
 lemma graph_encode_edges_getElem (G : Graph) (j : ℕ) (hj : j < G.m) :
     G.encode.length = 2 + 2 * G.m ∧
@@ -60,15 +60,15 @@ lemma graph_encode_edges_getElem (G : Graph) (j : ℕ) (hj : j < G.m) :
     G.encode[2 + 2 * j]'(by
       have hfm := flatMap_pair_length G.edges
       have hm : G.m = G.edges.length := rfl
-      simp [Graph.encode, encPairs, hfm]; omega) = (G.edges[j]'hj).1 ∧
+      simp [Graph.encode, encPairs, hfm]; wr_omega) = (G.edges[j]'hj).1 ∧
     G.encode[2 + 2 * j + 1]'(by
       have hfm := flatMap_pair_length G.edges
       have hm : G.m = G.edges.length := rfl
-      simp [Graph.encode, encPairs, hfm]; omega) = (G.edges[j]'hj).2 := by
+      simp [Graph.encode, encPairs, hfm]; wr_omega) = (G.edges[j]'hj).2 := by
   have hfm_len := flatMap_pair_length
   have hfm_get : ∀ (l : List (ℕ × ℕ)) (i : ℕ) (hi : i < l.length),
-      (l.flatMap fun p => [p.1, p.2])[2 * i]'(by rw [hfm_len]; omega) = (l[i]'hi).1 ∧
-      (l.flatMap fun p => [p.1, p.2])[2 * i + 1]'(by rw [hfm_len]; omega) = (l[i]'hi).2 := by
+      (l.flatMap fun p => [p.1, p.2])[2 * i]'(by rw [hfm_len]; wr_omega) = (l[i]'hi).1 ∧
+      (l.flatMap fun p => [p.1, p.2])[2 * i + 1]'(by rw [hfm_len]; wr_omega) = (l[i]'hi).2 := by
     intro l
     induction l with
     | nil => intro i hi; simp at hi
@@ -80,19 +80,19 @@ lemma graph_encode_edges_getElem (G : Graph) (j : ℕ) (hj : j < G.m) :
         have hk : k < as.length := Nat.lt_of_succ_lt_succ hi
         obtain ⟨h1, h2⟩ := ih k hk
         simp only [List.flatMap_cons, List.cons_append, List.nil_append, List.getElem_cons_succ]
-        have he : 2 * (k + 1) = (2 * k + 1) + 1 := by omega
+        have he : 2 * (k + 1) = (2 * k + 1) + 1 := by wr_omega
         constructor
         · simp only [he, List.getElem_cons_succ]; exact h1
         · simp only [he, List.getElem_cons_succ]; exact h2
   refine ⟨?_, ?_, ?_, ?_⟩
-  · simp [Graph.encode, encPairs, hfm_len, Graph.m]; omega
+  · simp [Graph.encode, encPairs, hfm_len, Graph.m]; wr_omega
   · simp [Graph.encode, encPairs, Graph.m]
   · simp only [Graph.encode, encPairs]
-    have he : 2 + 2 * j = (2 * j + 1) + 1 := by omega
+    have he : 2 + 2 * j = (2 * j + 1) + 1 := by wr_omega
     simp only [he, List.getElem_cons_succ]
     exact (hfm_get G.edges j hj).1
   · simp only [Graph.encode, encPairs]
-    have he : 2 + 2 * j + 1 = (2 * j + 1 + 1) + 1 := by omega
+    have he : 2 + 2 * j + 1 = (2 * j + 1 + 1) + 1 := by wr_omega
     simp only [he, List.getElem_cons_succ]
     exact (hfm_get G.edges j hj).2
 
@@ -149,8 +149,8 @@ theorem buildDelEdgeToG_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
   have hDlen : D.length = cap := List.length_replicate
   have hGenc_len : G.encode.length = 2 + 2 * G.m := by
     have hfm := flatMap_pair_length G.edges
-    simp [Graph.encode, encPairs, Graph.m, hfm]; omega
-  have hGm_get : G.encode[1]'(by omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
+    simp [Graph.encode, encPairs, Graph.m, hfm]; wr_omega
+  have hGm_get : G.encode[1]'(by wr_omega) = G.m := by simp [Graph.encode, encPairs, Graph.m]
   have hfree0 : Assn.free pOut cap = Assn.list pOut (delEdgeToGPrefix G Z 0 ++ D.drop (delEdgeToGPrefix G Z 0).length) := by
     simp [Assn.free, delEdgeToGPrefix, D]
   sep_apply hfree0
@@ -162,20 +162,20 @@ theorem buildDelEdgeToG_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
      65 * (G.m - j) + 15,
      [Assn.list pG G.encode, Assn.list pMz mz,
       Assn.list pOut (delEdgeToGPrefix G Z j ++ D.drop (delEdgeToGPrefix G Z j).length)]⟩) with st
-  · have hj : j < G.m := by omega
+  · have hj : j < G.m := by wr_omega
     obtain ⟨_, _, hu_get, hv_get⟩ := graph_encode_edges_getElem G j hj
     have hG_uv := hG (G.edges[j]'hj) (List.getElem_mem hj)
     have hle_j : (delEdgeToGPrefix G Z j).length ≤ j := delEdgeToGPrefix_length_le G Z j
     have hcur_len : (delEdgeToGPrefix G Z j ++ D.drop (delEdgeToGPrefix G Z j).length).length = cap := by
-      simp [hDlen]; omega
-    have hu_eq : G.encode[2 * j + 2]'(by omega) = (G.edges[j]'hj).1 := by
-      convert hu_get using 2; omega
-    have hv_eq : G.encode[2 * j + 2 + 1]'(by omega) = (G.edges[j]'hj).2 := by
-      convert hv_get using 2; omega
-    have hmu_get : mz[(G.edges[j]'hj).1]'(by omega) = mz.getD (G.edges[j]'hj).1 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
-    have hmv_get : mz[(G.edges[j]'hj).2]'(by omega) = mz.getD (G.edges[j]'hj).2 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+      simp [hDlen]; wr_omega
+    have hu_eq : G.encode[2 * j + 2]'(by wr_omega) = (G.edges[j]'hj).1 := by
+      convert hu_get using 2; wr_omega
+    have hv_eq : G.encode[2 * j + 2 + 1]'(by wr_omega) = (G.edges[j]'hj).2 := by
+      convert hv_get using 2; wr_omega
+    have hmu_get : mz[(G.edges[j]'hj).1]'(by wr_omega) = mz.getD (G.edges[j]'hj).1 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hmv_get : mz[(G.edges[j]'hj).2]'(by wr_omega) = mz.getD (G.edges[j]'hj).2 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     have hgetD_j : G.edges.getD j (0, 0) = G.edges[j]'hj := List.getD_eq_getElem _ _ hj
     sep_step; subst base -- base := 2 * j + 2
     sep_step; subst u; rw [hu_eq] -- u := mem[gPtr + base]
@@ -196,7 +196,7 @@ theorem buildDelEdgeToG_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ w)
             (delEdgeToGPrefix G Z j).length j =
             delEdgeToGPrefix G Z (j + 1) ++ D.drop (delEdgeToGPrefix G Z (j + 1)).length := by
           have h1 := list_set_prefix_eq (D := D) (pref := delEdgeToGPrefix G Z j) (v := j)
-            (by rw [hDlen]; omega)
+            (by rw [hDlen]; wr_omega)
           rw [h1, ← hstep]; congr 2; rw [hstep]; simp
         sep_step -- mem[outPtr + cnt] := j
         rw [hset]
@@ -260,10 +260,10 @@ lemma invEdgeTable_getD_eq {mG : ℕ} {origE delToG : List ℕ} {k : ℕ}
       delToG.getD (origE.getD i 0) 0 = delToG.getD (origE.getD j 0) 0 → i = j) :
     ∀ j < k, (invEdgeTable mG origE delToG k).getD (delToG.getD (origE.getD j 0) 0) 0 = j := by
   induction k with
-  | zero => intro j hj; omega
+  | zero => intro j hj; wr_omega
   | succ n ih =>
     intro j hj
-    have hlt_n : delToG.getD (origE.getD n 0) 0 < mG := hlt n (by omega)
+    have hlt_n : delToG.getD (origE.getD n 0) 0 < mG := hlt n (by wr_omega)
     have hlen_n : (invEdgeTable mG origE delToG n).length = mG := invEdgeTable_length mG origE delToG n
     by_cases hjn : j = n
     · subst hjn
@@ -271,13 +271,13 @@ lemma invEdgeTable_getD_eq {mG : ℕ} {origE delToG : List ℕ} {k : ℕ}
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen_n]; exact hlt_n),
           List.getElem_set_self (by rw [List.length_set, hlen_n]; exact hlt_n)]
     · have hne : delToG.getD (origE.getD n 0) 0 ≠ delToG.getD (origE.getD j 0) 0 :=
-        fun heq => hjn (hinj j (by omega) n (by omega) heq.symm)
-      have hlt_j : delToG.getD (origE.getD j 0) 0 < mG := hlt j (by omega)
+        fun heq => hjn (hinj j (by wr_omega) n (by wr_omega) heq.symm)
+      have hlt_j : delToG.getD (origE.getD j 0) 0 < mG := hlt j (by wr_omega)
       simp only [invEdgeTable]
       rw [List.getD_eq_getElem _ _ (by rw [List.length_set, hlen_n]; exact hlt_j),
           List.getElem_set_ne hne (by rw [List.length_set, hlen_n]; exact hlt_j),
           ← List.getD_eq_getElem _ _ (by rw [hlen_n]; exact hlt_j)]
-      exact ih (fun i hi => hlt i (by omega)) (fun i hi l hl => hinj i (by omega) l (by omega)) j (by omega)
+      exact ih (fun i hi => hlt i (by wr_omega)) (fun i hi l hl => hinj i (by wr_omega) l (by wr_omega)) j (by wr_omega)
 
 /-- Word-RAM procedure `buildCompEdgeMaps`: fills `compToG[j] = delToG[origE[j]]` and
 `gToComp[delToG[origE[j]]] = j` for `j = 0 .. oeLen - 1`. -/
@@ -335,11 +335,11 @@ theorem buildCompEdgeMaps_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
      [Assn.list pOE origE, Assn.list pDTG delToG,
       Assn.list pCTG (compEdgeToGPrefix origE delToG j ++ D.drop j),
       Assn.list pGTC (invEdgeTable mG origE delToG j)]⟩) with st
-  · have hj : j < origE.length := by omega
+  · have hj : j < origE.length := by wr_omega
     have hdj : origE.getD j 0 < delToG.length := hltD j hj
     have hej : delToG.getD (origE.getD j 0) 0 < mG := hltM j hj
     have hcur1 : (compEdgeToGPrefix origE delToG j ++ D.drop j).length = origE.length := by
-      simp [compEdgeToGPrefix_length, hDlen]; omega
+      simp [compEdgeToGPrefix_length, hDlen]; wr_omega
     have hcur2 : (invEdgeTable mG origE delToG j).length = mG := invEdgeTable_length mG origE delToG j
     have hoe_g : origE[j]'hj = origE.getD j 0 := (List.getD_eq_getElem _ _ hj).symm
     have hdtg_g : delToG[origE[j]'hj]'(by rw [hoe_g]; exact hdj) = delToG.getD (origE.getD j 0) 0 := by
@@ -347,7 +347,7 @@ theorem buildCompEdgeMaps_meets {w : ℕ} {p : Program} {f : ℕ} (hw : 1 < 2 ^ 
     have hset1 : (compEdgeToGPrefix origE delToG j ++ D.drop j).set j (delToG.getD (origE.getD j 0) 0) =
         compEdgeToGPrefix origE delToG (j + 1) ++ D.drop (j + 1) := by
       have h1 := list_set_prefix_eq (D := D) (pref := compEdgeToGPrefix origE delToG j)
-        (v := delToG.getD (origE.getD j 0) 0) (by simp [compEdgeToGPrefix_length, hDlen]; omega)
+        (v := delToG.getD (origE.getD j 0) 0) (by simp [compEdgeToGPrefix_length, hDlen]; wr_omega)
       simp only [compEdgeToGPrefix_length] at h1
       rw [h1]; congr 1
       simp [compEdgeToGPrefix, List.range_succ]

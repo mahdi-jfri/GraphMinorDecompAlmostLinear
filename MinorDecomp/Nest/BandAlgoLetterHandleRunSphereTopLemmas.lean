@@ -97,7 +97,7 @@ public theorem lhRunSphTop_drop_junk {X J : Assn} {p n : ℕ} (hX : LhRunSphZero
   have hc1 : c1 = 0 := hX h1 c1 hh1
   refine ⟨h1, h2, c1, c2, hd, rfl, rfl, hh1, ?_⟩
   change 0 ≤ c2
-  omega
+  wr_omega
 
 /-- The junk of `lhRunSphereSkelPaste` can be thrown into `Assn.gc`. The post of the skeleton
 puts it in a block with three lists and three blocks, which all have zero credit. -/
@@ -235,14 +235,14 @@ public theorem lhRunSphTop_free_split (hp N : ℕ) :
       Assn.free (hp + 149) 33 * Assn.free (hp + 182) 17 * Assn.free (hp + 199) N := by
   have e : ∀ a b m k, b = a + m → Assn.free a (m + k) = Assn.free a m * Assn.free b k := by
     intro a b m k hb; subst hb; exact lhRunSph_free_peel a m k
-  rw [show 199 + N = 66 + (133 + N) by omega, e hp (hp + 66) 66 _ rfl,
-    show 133 + N = 32 + (101 + N) by omega, e (hp + 66) (hp + 98) 32 _ (by omega),
-    show 101 + N = 4 + (97 + N) by omega, e (hp + 98) (hp + 102) 4 _ (by omega),
-    show 97 + N = 6 + (91 + N) by omega, e (hp + 102) (hp + 108) 6 _ (by omega),
-    show 91 + N = 37 + (54 + N) by omega, e (hp + 108) (hp + 145) 37 _ (by omega),
-    show 54 + N = 4 + (50 + N) by omega, e (hp + 145) (hp + 149) 4 _ (by omega),
-    show 50 + N = 33 + (17 + N) by omega, e (hp + 149) (hp + 182) 33 _ (by omega),
-    e (hp + 182) (hp + 199) 17 _ (by omega)]
+  rw [show 199 + N = 66 + (133 + N) by wr_omega, e hp (hp + 66) 66 _ rfl,
+    show 133 + N = 32 + (101 + N) by wr_omega, e (hp + 66) (hp + 98) 32 _ (by wr_omega),
+    show 101 + N = 4 + (97 + N) by wr_omega, e (hp + 98) (hp + 102) 4 _ (by wr_omega),
+    show 97 + N = 6 + (91 + N) by wr_omega, e (hp + 102) (hp + 108) 6 _ (by wr_omega),
+    show 91 + N = 37 + (54 + N) by wr_omega, e (hp + 108) (hp + 145) 37 _ (by wr_omega),
+    show 54 + N = 4 + (50 + N) by wr_omega, e (hp + 145) (hp + 149) 4 _ (by wr_omega),
+    show 50 + N = 33 + (17 + N) by wr_omega, e (hp + 149) (hp + 182) 33 _ (by wr_omega),
+    e (hp + 182) (hp + 199) 17 _ (by wr_omega)]
   simp only [mul_assoc]
 
 end MinorDecomp

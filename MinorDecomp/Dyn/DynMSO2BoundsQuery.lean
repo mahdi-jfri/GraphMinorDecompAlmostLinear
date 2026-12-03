@@ -33,7 +33,7 @@ namespace TaggedTF
 /-! ## 1. Sizes of the macros -/
 
 theorem size_or {n : ℕ} (φ ψ : TaggedTF n) : (or φ ψ).size = φ.size + ψ.size + 4 := by
-  simp only [or, size]; omega
+  simp only [or, size]; wr_omega
 
 theorem exDepth_or {n : ℕ} (φ ψ : TaggedTF n) :
     (or φ ψ).exDepth = max φ.exDepth ψ.exDepth := by
@@ -51,7 +51,7 @@ theorem size_bigOr_le {n a : ℕ} (fs : List (TaggedTF n)) (h : ∀ f ∈ fs, f.
     simp only [bigOr, size_or, List.length_cons]
     have h1 := h f (by simp)
     have h2 := ih fun g hg => h g (by simp [hg])
-    rw [Nat.add_mul]; omega
+    rw [Nat.add_mul]; wr_omega
 
 theorem exDepth_bigOr_le {n d : ℕ} (fs : List (TaggedTF n)) (h : ∀ f ∈ fs, f.exDepth ≤ d) :
     (bigOr fs).exDepth ≤ d := by
@@ -84,7 +84,7 @@ theorem size_inc_le (ℓ : ℕ) {n : ℕ} (x y : Fin n) : (inc ℓ x y).size ≤
   have := size_bigOr_le (a := 146) ((List.finRange (ℓ + 1)).map fun c => incBranch c.1 x y)
     (by simp [size_incBranch])
   simp only [List.length_map, List.length_finRange] at this
-  unfold inc; omega
+  unfold inc; wr_omega
 
 theorem exDepth_inc_le (ℓ : ℕ) {n : ℕ} (x y : Fin n) : (inc ℓ x y).exDepth ≤ 6 :=
   exDepth_bigOr_le _ (by simp [exDepth_incBranch])
@@ -100,7 +100,7 @@ theorem maxParam_inc_le (ℓ : ℕ) {n : ℕ} (x y : Fin n) : (inc ℓ x y).maxP
 theorem col_facts (numColors : ℕ) (c : Fin numColors) {n : ℕ} (x : Fin n) :
     (col numColors c x).size ≤ 5 * 2 ^ numColors + 1 ∧ (col numColors c x).exDepth = 0 ∧
       (col numColors c x).maxParam ≤ 2 ^ numColors := by
-  set fs := (List.finRange (2 ^ numColors)).filterMap fun lbl : Fin (2 ^ numColors) =>
+  wr_set fs := (List.finRange (2 ^ numColors)).filterMap fun lbl : Fin (2 ^ numColors) =>
     if lbl.1.testBit c.1 then some (TaggedTF.labPred (n := n) 6 lbl.1 x) else none
   have hmem : ∀ f ∈ fs, ∃ lbl : Fin (2 ^ numColors), f = TaggedTF.labPred 6 lbl.1 x := by
     intro f hf
@@ -113,12 +113,12 @@ theorem col_facts (numColors : ℕ) (c : Fin numColors) {n : ℕ} (x : Fin n) :
   refine ⟨?_, ?_, ?_⟩
   · have := size_bigOr_le (a := 1) fs (fun f hf => by
       obtain ⟨lbl, rfl⟩ := hmem f hf; simp [size])
-    change (bigOr fs).size ≤ _; omega
+    change (bigOr fs).size ≤ _; wr_omega
   · have := exDepth_bigOr_le (d := 0) fs (fun f hf => by
       obtain ⟨lbl, rfl⟩ := hmem f hf; simp [exDepth])
-    change (bigOr fs).exDepth = 0; omega
+    change (bigOr fs).exDepth = 0; wr_omega
   · exact maxParam_bigOr_le fs (fun f hf => by
-      obtain ⟨lbl, rfl⟩ := hmem f hf; simp only [maxParam]; omega)
+      obtain ⟨lbl, rfl⟩ := hmem f hf; simp only [maxParam]; wr_omega)
 
 
 /-! ## 2. The tagged formula of the query -/
@@ -137,12 +137,12 @@ theorem msoToTaggedTF_facts (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
       List.length_nil]
     generalize 3 ^ ℓ = T at *
     generalize 2 ^ numColors = P at *
-    omega
+    wr_omega
   | vEq _ _ | eEq _ _ | vMem _ _ | eMem _ _ =>
     intro stk; simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, List.length_nil]
     generalize 3 ^ ℓ = T at *
     generalize 2 ^ numColors = P at *
-    split <;> simp only [size, exDepth, maxParam] <;> omega
+    split <;> simp only [size, exDepth, maxParam] <;> wr_omega
   | inc x e =>
     intro stk; simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, List.length_nil]
     split
@@ -152,11 +152,11 @@ theorem msoToTaggedTF_facts (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
       have h3 := maxParam_inc_le ℓ ix ie
       generalize 3 ^ ℓ = T at *
       generalize 2 ^ numColors = P at *
-      omega
+      wr_omega
     · simp only [size, exDepth, maxParam]
       generalize 3 ^ ℓ = T at *
       generalize 2 ^ numColors = P at *
-      omega
+      wr_omega
   | col c x =>
     intro stk; simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, List.length_nil]
     split
@@ -164,68 +164,68 @@ theorem msoToTaggedTF_facts (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
       have := col_facts numColors c ix
       generalize 3 ^ ℓ = T at *
       generalize 2 ^ numColors = P at *
-      omega
+      wr_omega
     · simp only [size, exDepth, maxParam]
       generalize 3 ^ ℓ = T at *
       generalize 2 ^ numColors = P at *
-      omega
+      wr_omega
   | neg φ ih =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih stk
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, size, exDepth, maxParam]
-    refine ⟨?_, by omega, h3⟩
+    refine ⟨?_, by wr_omega, h3⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + 1) * S = φ.encode.length * S + S := by ring
-    omega
+    wr_omega
   | and φ ψ ih₁ ih₂ =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih₁ stk
     obtain ⟨h4, h5, h6⟩ := ih₂ stk
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, List.length_append, size,
       exDepth, maxParam]
-    refine ⟨?_, by omega, max_le h3 h6⟩
+    refine ⟨?_, by wr_omega, max_le h3 h6⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + ψ.encode.length + 1) * S =
         φ.encode.length * S + ψ.encode.length * S + S := by ring
-    omega
+    wr_omega
   | existsV x φ ih =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih ((0, x) :: stk)
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, size, exDepth, maxParam]
-    refine ⟨?_, by omega, by simp only [Nat.zero_max]; exact h3⟩
+    refine ⟨?_, by wr_omega, by simp only [Nat.zero_max]; exact h3⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + 1 + 1) * S = φ.encode.length * S + 2 * S := by ring
-    omega
+    wr_omega
   | existsE e φ ih =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih ((1, e) :: stk)
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, size, exDepth, maxParam]
-    refine ⟨?_, by omega, by simp only [Nat.zero_max]; exact h3⟩
+    refine ⟨?_, by wr_omega, by simp only [Nat.zero_max]; exact h3⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + 1 + 1) * S = φ.encode.length * S + 2 * S := by ring
-    omega
+    wr_omega
   | existsVS X φ ih =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih ((2, X) :: stk)
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, size, exDepth, maxParam]
-    refine ⟨?_, by omega, by simp only [Nat.zero_max]; exact h3⟩
+    refine ⟨?_, by wr_omega, by simp only [Nat.zero_max]; exact h3⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + 1 + 1) * S = φ.encode.length * S + 2 * S := by ring
-    omega
+    wr_omega
   | existsES Y φ ih =>
     intro stk
     obtain ⟨h1, h2, h3⟩ := ih ((3, Y) :: stk)
     simp only [msoToTaggedTF, MSO2Formula.encode, List.length_cons, size, exDepth, maxParam]
-    refine ⟨?_, by omega, by simp only [Nat.zero_max]; exact h3⟩
+    refine ⟨?_, by wr_omega, by simp only [Nat.zero_max]; exact h3⟩
     have hS := Nat.le_add_left 8 (150 * (ℓ + 1) + 5 * 2 ^ numColors)
     generalize 150 * (ℓ + 1) + 5 * 2 ^ numColors + 8 = S at *
     have : (φ.encode.length + 1 + 1) * S = φ.encode.length * S + 2 * S := by ring
-    omega
+    wr_omega
 
 /-- The size, the depth of `ex` and the largest parameter of the tagged formula of the query. -/
 theorem queryToTaggedTF_facts (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
@@ -237,7 +237,7 @@ theorem queryToTaggedTF_facts (ℓ numColors : ℕ) (φ : MSO2Formula numColors)
   simp only [queryToTaggedTF, size, exDepth, maxParam, top, imp, or]
   generalize 3 ^ ℓ = T at *
   generalize 2 ^ numColors = P at *
-  omega
+  wr_omega
 
 end TaggedTF
 
@@ -256,22 +256,22 @@ theorem dynFormulaBase_facts (ℓ numColors len A : ℕ) :
       1000000 * (2 ^ x * 2 ^ x) ≤ tower2 2 x := by
   intro x
   have hx : x < 2 ^ x := Nat.lt_two_pow_self
-  have hx64 : 64 ≤ x := by simp only [x, dynFormulaBase]; omega
-  have hℓ : ℓ + 1 ≤ x := by simp only [x, dynFormulaBase]; omega
+  have hx64 : 64 ≤ x := by simp only [x, dynFormulaBase]; wr_omega
+  have hℓ : ℓ + 1 ≤ x := by simp only [x, dynFormulaBase]; wr_omega
   have h3 : 3 ^ (ℓ + 1) ≤ 2 ^ x * 2 ^ x := by
     calc 3 ^ (ℓ + 1) ≤ 4 ^ (ℓ + 1) := Nat.pow_le_pow_left (by norm_num) _
       _ = 2 ^ (2 * (ℓ + 1)) := by rw [Nat.pow_mul]
-      _ ≤ 2 ^ (2 * x) := Nat.pow_le_pow_right (by norm_num) (by omega)
+      _ ≤ 2 ^ (2 * x) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
       _ = 2 ^ x * 2 ^ x := by rw [two_mul, pow_add]
   have hY : 1000000 ≤ 2 ^ x :=
     le_trans (by norm_num) (Nat.pow_le_pow_right (by norm_num) hx64 : 2 ^ 64 ≤ 2 ^ x)
   have h4 : 1000000 * (2 ^ x * 2 ^ x) ≤ (2 ^ x) ^ 4 := by
     rw [show (2 ^ x) ^ 4 = 2 ^ x * 2 ^ x * (2 ^ x * 2 ^ x) by ring]
     exact Nat.mul_le_mul_right _ (le_trans hY (Nat.le_mul_self _))
-  have hle : numColors ≤ x ∧ len ≤ x ∧ A ≤ x := by simp only [x, dynFormulaBase]; omega
-  refine ⟨hY, by omega, by omega, by omega, by omega,
-    Nat.pow_le_pow_right (by norm_num) (by simp only [x, dynFormulaBase]; omega), h3,
-    le_trans h4 (pow_four_le_two_pow (by omega))⟩
+  have hle : numColors ≤ x ∧ len ≤ x ∧ A ≤ x := by simp only [x, dynFormulaBase]; wr_omega
+  refine ⟨hY, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    Nat.pow_le_pow_right (by norm_num) (by simp only [x, dynFormulaBase]; wr_omega), h3,
+    le_trans h4 (pow_four_le_two_pow (by wr_omega))⟩
 
 /-- The base of the towers of `DynMSO2Bounds.lean` for the query is at most `tower2 2` of
 `dynFormulaBase`. -/
@@ -282,7 +282,7 @@ theorem queryBase_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
   obtain ⟨hY, hℓ, -, hlen, hA, hP, h3, h500⟩ :=
     dynFormulaBase_facts ℓ numColors φ.encode.length A
   obtain ⟨hs, -, hm⟩ := TaggedTF.queryToTaggedTF_facts ℓ numColors φ
-  have h3' : 3 ^ ℓ ≤ 3 ^ (ℓ + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+  have h3' : 3 ^ ℓ ≤ 3 ^ (ℓ + 1) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
   have hlP : (ℓ + 1) * 2 ^ numColors ≤ 2 ^ dynFormulaBase ℓ numColors φ.encode.length A *
       2 ^ dynFormulaBase ℓ numColors φ.encode.length A := Nat.mul_le_mul hℓ hP
   have hll : (ℓ + 1) * (ℓ + 1) * 1 ≤ 2 ^ dynFormulaBase ℓ numColors φ.encode.length A *
@@ -291,7 +291,7 @@ theorem queryBase_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
   have hsz : φ.encode.length * (150 * (ℓ + 1) + 5 * 2 ^ numColors + 8) ≤
       2 ^ dynFormulaBase ℓ numColors φ.encode.length A *
         (163 * 2 ^ dynFormulaBase ℓ numColors φ.encode.length A) :=
-    Nat.mul_le_mul hlen (by omega)
+    Nat.mul_le_mul hlen (by wr_omega)
   unfold treeAlphabetSize
   generalize 2 ^ dynFormulaBase ℓ numColors φ.encode.length A = Y at *
   have h163 : Y * (163 * Y) = 163 * (Y * Y) := by ring
@@ -299,7 +299,7 @@ theorem queryBase_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
   generalize 3 ^ ℓ = T at *
   generalize 3 ^ (ℓ + 1) = T' at *
   generalize 2 ^ numColors = P at *
-  omega
+  wr_omega
 
 /-- **The states of the witness automaton**, at most a tower of height `|φ.encode| + 11`. -/
 theorem witnessDTA_numStates_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
@@ -308,10 +308,10 @@ theorem witnessDTA_numStates_le (ℓ numColors A : ℕ) (φ : MSO2Formula numCol
   rw [← toDTA_queryToTaggedTF]
   have hb := queryBase_le ℓ numColors A φ
   have h := TaggedTF.numStates_le_tower2 ℓ (2 ^ numColors) (queryToTaggedTF ℓ numColors φ)
-    (b := tower2 2 (dynFormulaBase ℓ numColors φ.encode.length A)) (by omega)
+    (b := tower2 2 (dynFormulaBase ℓ numColors φ.encode.length A)) (by wr_omega)
   rw [tower2_tower2] at h
   obtain ⟨-, hd, -⟩ := TaggedTF.queryToTaggedTF_facts ℓ numColors φ
-  exact le_trans h (tower2_mono_left (by omega))
+  exact le_trans h (tower2_mono_left (by wr_omega))
 
 /-- The tower of height `|φ.encode| + 12` bounds the three needs of the tagged formula of the
 query. -/
@@ -329,7 +329,7 @@ theorem queryNeeds_le {Tfill Tcopy : ℕ → ℕ} {A : ℕ} (hfill : ∀ x, Tfil
   have hd' : t.exDepth ≤ φ.encode.length + 8 := hd
   have hmono : tower2 (t.exDepth + 2) (tower2 2 (dynFormulaBase ℓ numColors φ.encode.length A)) ≤
       T := by
-    rw [tower2_tower2]; exact tower2_mono_left (by omega)
+    rw [tower2_tower2]; exact tower2_mono_left (by wr_omega)
   exact ⟨le_trans (TaggedTF.heapNeed_le_tower2 ℓ _ A t hb') hmono,
     le_trans (TaggedTF.wsNeed_le_tower2 ℓ _ A t hb') hmono,
     le_trans (TaggedTF.timeNeed_le_tower2 hfill hcopy ℓ _ t hb') hmono⟩
@@ -341,19 +341,19 @@ theorem msoEmitCost_le (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
       4400 * (ℓ + 1) + 40 * numColors + 200 * 2 ^ numColors + 1000) := by
   induction φ with
   | bot => intro d; simp only [msoEmitCost, MSO2Formula.encode, List.length_cons,
-      List.length_nil]; generalize 2 ^ numColors = P; omega
+      List.length_nil]; generalize 2 ^ numColors = P; wr_omega
   | vEq _ _ | eEq _ _ | vMem _ _ | eMem _ _ | inc _ _ | col _ _ =>
     intro d
     simp only [msoEmitCost, MSO2Formula.encode, List.length_cons, List.length_nil]
     generalize 2 ^ numColors = P
-    omega
+    wr_omega
   | neg φ ih =>
     intro d
     have h := ih d
     simp only [msoEmitCost, MSO2Formula.encode, List.length_cons]
     generalize 2 ^ numColors = P at *
     generalize φ.encode.length = l at *
-    nlinarith
+    wr_nlinarith
   | and φ ψ ih₁ ih₂ =>
     intro d
     have h₁ := ih₁ d
@@ -362,14 +362,14 @@ theorem msoEmitCost_le (ℓ numColors : ℕ) (φ : MSO2Formula numColors) :
     generalize 2 ^ numColors = P at *
     generalize φ.encode.length = l₁ at *
     generalize ψ.encode.length = l₂ at *
-    nlinarith
+    wr_nlinarith
   | existsV _ φ ih | existsE _ φ ih | existsVS _ φ ih | existsES _ φ ih =>
     intro d
     have h := ih (d + 1)
     simp only [msoEmitCost, MSO2Formula.encode, List.length_cons]
     generalize 2 ^ numColors = P at *
     generalize φ.encode.length = l at *
-    nlinarith
+    wr_nlinarith
 
 /-- The tower of height `|φ.encode| + 12` is at least twice the polynomial part. -/
 theorem poly_le_tower2_query (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
@@ -377,12 +377,12 @@ theorem poly_le_tower2_query (ℓ numColors A : ℕ) (φ : MSO2Formula numColors
         2 ^ dynFormulaBase ℓ numColors φ.encode.length A) ≤
       tower2 (φ.encode.length + 12) (dynFormulaBase ℓ numColors φ.encode.length A) :=
   le_trans (dynFormulaBase_facts ℓ numColors φ.encode.length A).2.2.2.2.2.2.2
-    (tower2_mono_left (by omega))
+    (tower2_mono_left (by wr_omega))
 
 theorem two_mul_tower2_query (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
     2 * tower2 (φ.encode.length + 12) (dynFormulaBase ℓ numColors φ.encode.length A) ≤
       tower2 (φ.encode.length + 13) (dynFormulaBase ℓ numColors φ.encode.length A) :=
-  two_mul_le_two_pow (le_trans (by simp only [dynFormulaBase]; omega) (le_tower2 _ _))
+  two_mul_le_two_pow (le_trans (by simp only [dynFormulaBase]; wr_omega) (le_tower2 _ _))
 
 /-- **The heap need of the compiler**, at most a tower of height `|φ.encode| + 13`. -/
 theorem compileWitHeapNeed_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
@@ -396,14 +396,14 @@ theorem compileWitHeapNeed_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColor
   have hm : φ.encode.length * (230 * (ℓ + 1) + 8 * 2 ^ numColors + 20) ≤
       2 ^ dynFormulaBase ℓ numColors φ.encode.length A *
         (500 * 2 ^ dynFormulaBase ℓ numColors φ.encode.length A) :=
-    Nat.mul_le_mul hlen (by omega)
+    Nat.mul_le_mul hlen (by wr_omega)
   unfold compileWitHeapNeed compileWitPrepWords
   dsimp only
   generalize 2 ^ dynFormulaBase ℓ numColors φ.encode.length A = Y at *
   have h500 : Y * (500 * Y) = 500 * (Y * Y) := by ring
   have hYY : Y ≤ Y * Y := Nat.le_mul_self Y
   generalize 2 ^ numColors = P at *
-  omega
+  wr_omega
 
 /-- **The word need of the compiler**, at most a tower of height `|φ.encode| + 13`. -/
 theorem compileWitWsNeed_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors) :
@@ -425,7 +425,7 @@ theorem compileWitWsNeed_le (ℓ numColors A : ℕ) (φ : MSO2Formula numColors)
   have hYY : Y ≤ Y * Y := Nat.le_mul_self Y
   generalize 3 ^ (ℓ + 1) = T' at *
   generalize 2 ^ numColors = P at *
-  omega
+  wr_omega
 
 /-- **The time need of the compiler**, at most a tower of height `|φ.encode| + 13`, when filling
 and copying `x` words take at most `A * (x + 1)` steps. -/
@@ -441,12 +441,12 @@ theorem compileWitTimeNeed_le {Tfill Tcopy : ℕ → ℕ} {A : ℕ} (hfill : ∀
   have hm : φ.encode.length * (160 * (2 + φ.encode.length) + 4400 * (ℓ + 1) + 40 * numColors +
       200 * 2 ^ numColors + 1000) ≤ 2 ^ dynFormulaBase ℓ numColors φ.encode.length A *
         (6000 * 2 ^ dynFormulaBase ℓ numColors φ.encode.length A) :=
-    Nat.mul_le_mul hlen (by omega)
+    Nat.mul_le_mul hlen (by wr_omega)
   unfold compileWitTimeNeed
   generalize 2 ^ dynFormulaBase ℓ numColors φ.encode.length A = Y at *
   have h6 : Y * (6000 * Y) = 6000 * (Y * Y) := by ring
   have hYY : Y ≤ Y * Y := Nat.le_mul_self Y
   generalize 2 ^ numColors = P at *
-  omega
+  wr_omega
 
 end MinorDecomp.Dyn

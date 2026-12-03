@@ -37,7 +37,7 @@ theorem lhRunSph_free_peel (p a b : ℕ) :
 
 theorem lhRunSph_free_peel_le (p a tot : ℕ) (h : a ≤ tot) :
     Assn.free p tot = Assn.free p a * Assn.free (p + a) (tot - a) := by
-  conv_lhs => rw [show tot = a + (tot - a) by omega]
+  conv_lhs => rw [show tot = a + (tot - a) by wr_omega]
   exact lhRunSph_free_peel p a (tot - a)
 
 theorem lhRunSph_list_pad_split (p : ℕ) (xs : List ℕ) (cap : ℕ) :
@@ -110,9 +110,9 @@ public theorem lhRunLabEncToTab_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_for (fun z (st : ℕ) =>
     ⟨[pLb, M.F, pOut, z, st], z ≤ M.F, 45 * (M.F - z) + 4,
      [Assn.list pLb (nodeMapLabEnc M), Assn.list pOut (glueTabPref M.F z f)]⟩) with c0
-  · have hz : z < M.F := by omega
+  · have hz : z < M.F := by wr_omega
     have hlen := glueTabPref_length f (le_of_lt hz)
-    have hgc : (nodeMapLabEnc M)[z]'(by omega) = M.labN z := by
+    have hgc : (nodeMapLabEnc M)[z]'(by wr_omega) = M.labN z := by
       simp [nodeMapLabEnc]
     sep_step; rw [hgc] at hc; subst hc
     sep_step
@@ -161,13 +161,13 @@ private theorem refine3_corners_spec {M' : NodeMap} {c : Cell} {base : ℕ}
     have h2 := hlab y hy x hx hxy.symm
     rw [hch] at h1 h2
     simp only [hxu, hxv, hyu, hyv, ↓reduceIte] at h1 h2
-    omega
+    wr_omega
   have hthird : ∀ r ∈ [p0, p1, p2], r ≠ u → r ≠ v → u ∈ [p0, p1, p2] → r = w := by
     intro r hr hru hrv hu
     have h1 := hlab r hr u hu hru
     rw [hch] at h1
     simp only [hru, hrv, ↓reduceIte] at h1
-    dsimp only [w]; omega
+    dsimp only [w]; wr_omega
   have hclose : ∀ x y z : ℕ, [p0, p1, p2].Perm [x, y, z] →
       (x = u ∨ x = v) → (y = u ∨ y = v) → x ≠ y → x ≠ z → y ≠ z →
       u ≠ v ∧ v ≠ w ∧ w ≠ u ∧ (∀ a ∈ c.ports, a = u ∨ a = v ∨ a = w) := by
@@ -175,20 +175,20 @@ private theorem refine3_corners_spec {M' : NodeMap} {c : Cell} {base : ℕ}
     have hx_m : x ∈ [p0, p1, p2] := hperm.mem_iff.mpr (by simp)
     have hy_m : y ∈ [p0, p1, p2] := hperm.mem_iff.mpr (by simp)
     have hz_m : z ∈ [p0, p1, p2] := hperm.mem_iff.mpr (by simp)
-    have huv : u ≠ v := by omega
+    have huv : u ≠ v := by wr_omega
     have hu_m : u ∈ [p0, p1, p2] := by
       rcases hx with rfl | hxv
       · exact hx_m
-      · have hyu : y = u := by omega
+      · have hyu : y = u := by wr_omega
         exact hyu ▸ hy_m
-    have hzu : z ≠ u := by omega
-    have hzv : z ≠ v := by omega
+    have hzu : z ≠ u := by wr_omega
+    have hzv : z ≠ v := by wr_omega
     have hzw : z = w := hthird z hz_m hzu hzv hu_m
-    refine ⟨huv, by omega, by omega, fun a ha => ?_⟩
+    refine ⟨huv, by wr_omega, by wr_omega, fun a ha => ?_⟩
     rw [hp] at ha
     have ha' : a ∈ [x, y, z] := hperm.mem_iff.mp ha
     simp only [List.mem_cons, List.not_mem_nil, or_false] at ha'
-    omega
+    wr_omega
   by_cases h0uv : p0 = u ∨ p0 = v
   · by_cases h1uv : p1 = u ∨ p1 = v
     · exact hclose p0 p1 p2 (List.Perm.refl _) h0uv h1uv h01 h02 h12
@@ -196,7 +196,7 @@ private theorem refine3_corners_spec {M' : NodeMap} {c : Cell} {base : ℕ}
         by_contra h2
         exact hnot2 p1 hmem1 p2 hmem2 h12 (fun h => h1uv (Or.inl h)) (fun h => h1uv (Or.inr h))
           (fun h => h2 (Or.inl h)) (fun h => h2 (Or.inr h))
-      exact hclose p0 p2 p1 (List.Perm.cons p0 (List.Perm.swap p2 p1 [])) h0uv h2uv h02 h01 (by omega)
+      exact hclose p0 p2 p1 (List.Perm.cons p0 (List.Perm.swap p2 p1 [])) h0uv h2uv h02 h01 (by wr_omega)
   · have h1uv : p1 = u ∨ p1 = v := by
       by_contra h1
       exact hnot2 p0 hmem0 p1 hmem1 h01 (fun h => h0uv (Or.inl h)) (fun h => h0uv (Or.inr h))
@@ -207,7 +207,7 @@ private theorem refine3_corners_spec {M' : NodeMap} {c : Cell} {base : ℕ}
         (fun h => h2 (Or.inl h)) (fun h => h2 (Or.inr h))
     have hp_perm : [p0, p1, p2].Perm [p1, p2, p0] :=
       (List.Perm.swap p1 p0 [p2]).trans (List.Perm.cons p1 (List.Perm.swap p2 p0 []))
-    exact hclose p1 p2 p0 hp_perm h1uv h2uv h12 (by omega) (by omega)
+    exact hclose p1 p2 p0 hp_perm h1uv h2uv h12 (by wr_omega) (by wr_omega)
 
 /-- For any refined map `rf = letterRefineDet M0 cells` matching a `MultiCellStep`, `chordLookup10`
 of `lcRefineChordTabDet` equals `rf.chord` on every cell `k` and distinct terminals `a ≠ b`. -/
@@ -322,7 +322,7 @@ theorem lhRunKeepFrom_one_chord {cells : List Cell} {fAs fBs side srcCh : List �
                   (·.2.2.2)).flatten).getD (10 * 0 + s) 0 =
               (lcMapChordRowDet srcCh (tab srcF mpFn) k).getD s 0 := fun s hs => by
             simp only [Nat.mul_zero, Nat.zero_add]
-            rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, lcMapChordRowDet_length]; omega),
+            rw [List.getD_eq_getElem _ _ (by simp only [List.length_append, lcMapChordRowDet_length]; wr_omega),
               List.getElem_append_left (by simp only [lcMapChordRowDet_length]; exact hs),
               List.getD_eq_getElem _ _ (by simp only [lcMapChordRowDet_length]; exact hs)]
           rw [lcMapChordRowDet_lookup _ srcCh (tab srcF mpFn) 0 k a b hrow,
@@ -332,7 +332,7 @@ theorem lhRunKeepFrom_one_chord {cells : List Cell} {fAs fBs side srcCh : List �
         | succ j' =>
           simp only [List.getD_cons_succ] at ha hb ⊢
           have hj' : j' < (ks.filterMap (lcPieceCellRec cells fAs fBs side (tab srcF mpFn) srcCh)).length := by
-            simp only [List.length_cons] at hj; omega
+            simp only [List.length_cons] at hj; wr_omega
           have hdrop : chordLookup10 (lcMapChordRowDet srcCh (tab srcF mpFn) k ++
               ((ks.filterMap (lcPieceCellRec cells fAs fBs side (tab srcF mpFn) srcCh)).map
                 (·.2.2.2)).flatten) (j' + 1) a b =
@@ -393,7 +393,7 @@ theorem lhRunFlatMap_chordLookup10_mem {ι : Type*}
       have hkx : j < (K x).length := by rw [← hlen x (by simp)]; exact hlt
       have hKget : (K x ++ xs.flatMap K).getD j (emptyCell, 0, 0, fun _ _ => 0) =
           (K x).getD j (emptyCell, 0, 0, fun _ _ => 0) := by
-        rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
+        rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
           List.getElem_append_left hkx, List.getD_eq_getElem _ _ hkx]
       rw [hKget]
       have hch_pref : chordLookup10 (((R x).map (·.2.2.2)).flatten ++
@@ -403,26 +403,26 @@ theorem lhRunFlatMap_chordLookup10_mem {ι : Type*}
         have hget : ∀ s < 10, (((R x).map (·.2.2.2)).flatten ++
             ((xs.flatMap R).map (·.2.2.2)).flatten).getD (10 * j + s) 0 =
             ((R x).map (·.2.2.2)).flatten.getD (10 * j + s) 0 := fun s hs => by
-          rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; omega),
-            List.getElem_append_left (by omega),
-            List.getD_eq_getElem _ _ (by omega)]
-        simp only [hget 1 (by omega), hget 2 (by omega), hget 3 (by omega),
-          hget 4 (by omega), hget 5 (by omega), hget 6 (by omega),
-          hget 7 (by omega), hget 8 (by omega), hget 9 (by omega)]
+          rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; wr_omega),
+            List.getElem_append_left (by wr_omega),
+            List.getD_eq_getElem _ _ (by wr_omega)]
+        simp only [hget 1 (by wr_omega), hget 2 (by wr_omega), hget 3 (by wr_omega),
+          hget 4 (by wr_omega), hget 5 (by wr_omega), hget 6 (by wr_omega),
+          hget 7 (by wr_omega), hget 8 (by wr_omega), hget 9 (by wr_omega)]
       rw [hch_pref]
       exact hcell x (by simp) j hlt a b ha hb hab
     · have hj' : j - (R x).length < (xs.flatMap R).length := by
-        rw [List.length_append] at hj; omega
-      rw [List.getElem_append_right (by omega)] at ha hb
+        rw [List.length_append] at hj; wr_omega
+      rw [List.getElem_append_right (by wr_omega)] at ha hb
       have hKget : (K x ++ xs.flatMap K).getD j (emptyCell, 0, 0, fun _ _ => 0) =
           (xs.flatMap K).getD (j - (R x).length) (emptyCell, 0, 0, fun _ _ => 0) := by
         have hkx := hlen x (by simp)
         by_cases hjm : j - (R x).length < (xs.flatMap K).length
-        · rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; omega),
-            List.getElem_append_right (by omega), List.getD_eq_getElem _ _ hjm]
-          congr 1; omega
-        · rw [List.getD_eq_default _ _ (by rw [List.length_append]; omega),
-            List.getD_eq_default _ _ (by omega)]
+        · rw [List.getD_eq_getElem _ _ (by rw [List.length_append]; wr_omega),
+            List.getElem_append_right (by wr_omega), List.getD_eq_getElem _ _ hjm]
+          congr 1; wr_omega
+        · rw [List.getD_eq_default _ _ (by rw [List.length_append]; wr_omega),
+            List.getD_eq_default _ _ (by wr_omega)]
       rw [hKget]
       have hch_suf : chordLookup10 (((R x).map (·.2.2.2)).flatten ++
           ((xs.flatMap R).map (·.2.2.2)).flatten) j a b =
@@ -432,15 +432,15 @@ theorem lhRunFlatMap_chordLookup10_mem {ι : Type*}
             ((xs.flatMap R).map (·.2.2.2)).flatten).getD (10 * j + s) 0 =
             ((xs.flatMap R).map (·.2.2.2)).flatten.getD (10 * (j - (R x).length) + s) 0 := fun s hs => by
           by_cases hbd : 10 * (j - (R x).length) + s < ((xs.flatMap R).map (·.2.2.2)).flatten.length
-          · rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; omega),
-              List.getElem_append_right (by omega),
+          · rw [List.getD_eq_getElem _ _ (by rw [List.length_append, hx10]; wr_omega),
+              List.getElem_append_right (by wr_omega),
               List.getD_eq_getElem _ _ hbd]
-            congr 1; omega
-          · rw [List.getD_eq_default _ _ (by rw [List.length_append, hx10]; omega),
-              List.getD_eq_default _ _ (by omega)]
-        simp only [hget 1 (by omega), hget 2 (by omega), hget 3 (by omega),
-          hget 4 (by omega), hget 5 (by omega), hget 6 (by omega),
-          hget 7 (by omega), hget 8 (by omega), hget 9 (by omega)]
+            congr 1; wr_omega
+          · rw [List.getD_eq_default _ _ (by rw [List.length_append, hx10]; wr_omega),
+              List.getD_eq_default _ _ (by wr_omega)]
+        simp only [hget 1 (by wr_omega), hget 2 (by wr_omega), hget 3 (by wr_omega),
+          hget 4 (by wr_omega), hget 5 (by wr_omega), hget 6 (by wr_omega),
+          hget 7 (by wr_omega), hget 8 (by wr_omega), hget 9 (by wr_omega)]
       rw [hch_suf]
       exact ih (fun y hy => h10 y (by simp [hy])) (fun y hy => hlen y (by simp [hy]))
         (fun y hy => hcell y (by simp [hy])) (j - (R x).length) hj' a b ha hb hab

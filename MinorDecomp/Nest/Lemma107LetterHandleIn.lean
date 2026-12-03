@@ -39,9 +39,9 @@ theorem letterHandle_bandRayPairs :
   · apply List.ext_getElem (by simp)
     intro i h1 h2
     simp only [List.length_map, List.length_range] at h1
-    have h3 : i < (BandKind.letter .handle).blocks * r := by rw [letterHandle_blocks]; omega
+    have h3 : i < (BandKind.letter .handle).blocks * r := by rw [letterHandle_blocks]; wr_omega
     have h4 : 3 * r - 1 - i < (BandKind.letter .handle).blocks * r := by
-      rw [letterHandle_blocks]; omega
+      rw [letterHandle_blocks]; wr_omega
     simp only [List.getElem_map, List.getElem_range, List.getElem_finRange, Function.comp_apply,
       blkIdx, h3, h4, ↓reduceDIte, letterHBlkX, letterHBlkY]
     congr 3
@@ -49,9 +49,9 @@ theorem letterHandle_bandRayPairs :
   · apply List.ext_getElem (by simp)
     intro i h1 h2
     simp only [List.length_map, List.length_range] at h1
-    have h3 : r + i < (BandKind.letter .handle).blocks * r := by rw [letterHandle_blocks]; omega
+    have h3 : r + i < (BandKind.letter .handle).blocks * r := by rw [letterHandle_blocks]; wr_omega
     have h4 : 4 * r - 1 - i < (BandKind.letter .handle).blocks * r := by
-      rw [letterHandle_blocks]; omega
+      rw [letterHandle_blocks]; wr_omega
     simp only [List.getElem_map, List.getElem_range, List.getElem_finRange, Function.comp_apply,
       blkIdx, h3, h4, ↓reduceDIte, letterHBlkX, letterHBlkY]
     congr 3
@@ -59,7 +59,7 @@ theorem letterHandle_bandRayPairs :
 
 /-- A handle of width `r` has `2r` pairs. -/
 theorem letterHandle_pairs_len : (bandRayPairs (.letter .handle) r blk).length = 2 * r := by
-  rw [letterHandle_bandRayPairs]; simp; omega
+  rw [letterHandle_bandRayPairs]; simp; wr_omega
 
 /-- Pair `φ r + j` of a handle joins the `X` radial path `j` of family `φ` to its `Y` radial path
 `j`. -/
@@ -69,10 +69,10 @@ theorem letterHandle_pair_get (φ : Fin 2) (j : Fin r)
       ((letterHBlkX blk φ j).1, (letterHBlkY blk φ j).1) := by
   rw [List.getElem_of_eq (letterHandle_bandRayPairs blk)]
   have hj := j.2
-  rcases (show φ = 0 ∨ φ = 1 by omega) with rfl | rfl
-  · rw [List.getElem_append_left (by simp only [List.length_map, List.length_finRange]; omega)]
+  rcases (show φ = 0 ∨ φ = 1 by wr_omega) with rfl | rfl
+  · rw [List.getElem_append_left (by simp only [List.length_map, List.length_finRange]; wr_omega)]
     simp
-  · rw [List.getElem_append_right (by simp only [List.length_map, List.length_finRange]; omega)]
+  · rw [List.getElem_append_right (by simp only [List.length_map, List.length_finRange]; wr_omega)]
     simp only [List.length_map, List.length_finRange, List.getElem_map, List.getElem_finRange]
     congr 3
     all_goals ext; simp
@@ -81,7 +81,7 @@ theorem letterHandle_pair_get (φ : Fin 2) (j : Fin r)
 -/
 def letterHandleIdx {g : ℕ} (gp : Fin g → Fin K) (t : Fin (4 * r + g)) : Fin K :=
   if h : t.1 < 4 * r then blk ⟨t.1, by rw [letterHandle_blocks]; exact h⟩
-  else gp ⟨t.1 - 4 * r, by have := t.2; omega⟩
+  else gp ⟨t.1 - 4 * r, by have := t.2; wr_omega⟩
 
 /-- The radial path indices of a handle come in increasing order. -/
 theorem letterHandleIdx_strictMono (hblk : StrictMono blk) {g : ℕ} {gp : Fin g → Fin K}
@@ -96,9 +96,9 @@ theorem letterHandleIdx_strictMono (hblk : StrictMono blk) {g : ℕ} {gp : Fin g
       exact hblk (Fin.mk_lt_mk.mpr hab')
     · simp only [ha, hb, ↓reduceDIte]
       exact hin _ _
-  · have hb : ¬ b.1 < 4 * r := by omega
+  · have hb : ¬ b.1 < 4 * r := by wr_omega
     simp only [ha, hb, ↓reduceDIte]
-    exact hgp (Fin.mk_lt_mk.mpr (by omega))
+    exact hgp (Fin.mk_lt_mk.mpr (by wr_omega))
 
 /-- The boundary radial paths of a handle, two for each pair: for family `A` and then `B`, the `X`
 radial path `j` and the `Y` radial path `j`. -/
@@ -111,7 +111,7 @@ theorem letterHBlk_inj (hblk : StrictMono blk) :
     (∀ φ ψ (i j : Fin r), letterHBlkX blk φ i = letterHBlkX blk ψ j → φ = ψ ∧ i = j) ∧
     (∀ φ ψ (i j : Fin r), letterHBlkY blk φ i = letterHBlkY blk ψ j → φ = ψ ∧ i = j) ∧
     (∀ φ ψ (i j : Fin r), letterHBlkX blk φ i ≠ letterHBlkY blk ψ j) := by
-  have hφ : ∀ φ : Fin 2, φ.1 = 0 ∨ φ.1 = 1 := fun φ => by omega
+  have hφ : ∀ φ : Fin 2, φ.1 = 0 ∨ φ.1 = 1 := fun φ => by wr_omega
   have hinj : ∀ {a b : ℕ} (ha : a < (BandKind.letter .handle).blocks * r)
       (hb : b < (BandKind.letter .handle).blocks * r), blk ⟨a, ha⟩ = blk ⟨b, hb⟩ → a = b :=
     fun ha hb h => Fin.mk.inj_iff.mp (hblk.injective h)
@@ -120,23 +120,23 @@ theorem letterHBlk_inj (hblk : StrictMono blk) :
     have := i.2
     have := j.2
     have hφψ : φ.1 = ψ.1 := by
-      rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 ⊢ <;> omega
+      rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 ⊢ <;> wr_omega
     refine ⟨Fin.ext hφψ, Fin.ext ?_⟩
     rw [hφψ] at h1
-    omega
+    wr_omega
   · have h1 := hinj _ _ h
     have := i.2
     have := j.2
     have hφψ : φ.1 = ψ.1 := by
-      rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 ⊢ <;> omega
+      rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 ⊢ <;> wr_omega
     refine ⟨Fin.ext hφψ, Fin.ext ?_⟩
     rw [hφψ] at h1
-    have : r ≤ (3 + ψ.1) * r := Nat.le_mul_of_pos_left r (by omega)
-    omega
+    have : r ≤ (3 + ψ.1) * r := Nat.le_mul_of_pos_left r (by wr_omega)
+    wr_omega
   · have h1 := hinj _ _ h
     have := i.2
     have := j.2
-    rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 <;> omega
+    rcases hφ φ with h2 | h2 <;> rcases hφ ψ with h3 | h3 <;> simp [h2, h3] at h1 <;> wr_omega
 
 /-- The radial paths selected by the pairs are the boundary radial paths. -/
 theorem letterHandle_selectedRays (P : Fin K → Path) :
@@ -183,14 +183,14 @@ theorem letterHandleSel_nodup (hblk : StrictMono blk) : (letterHandleSel blk).No
 /-- The `X` radial path `j` of family `φ` is selected. -/
 theorem letterHBlkX_mem_sel (φ : Fin 2) (j : Fin r) : letterHBlkX blk φ j ∈ letterHandleSel blk := by
   unfold letterHandleSel
-  rcases (show φ = 0 ∨ φ = 1 by omega) with rfl | rfl
+  rcases (show φ = 0 ∨ φ = 1 by wr_omega) with rfl | rfl
   · exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨j, List.mem_finRange j, by simp⟩)
   · exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨j, List.mem_finRange j, by simp⟩)
 
 /-- The `Y` radial path `j` of family `φ` is selected. -/
 theorem letterHBlkY_mem_sel (φ : Fin 2) (j : Fin r) : letterHBlkY blk φ j ∈ letterHandleSel blk := by
   unfold letterHandleSel
-  rcases (show φ = 0 ∨ φ = 1 by omega) with rfl | rfl
+  rcases (show φ = 0 ∨ φ = 1 by wr_omega) with rfl | rfl
   · exact List.mem_append_left _ (List.mem_flatMap.mpr ⟨j, List.mem_finRange j, by simp⟩)
   · exact List.mem_append_right _ (List.mem_flatMap.mpr ⟨j, List.mem_finRange j, by simp⟩)
 
@@ -207,49 +207,49 @@ theorem letterHandle_all_eq :
     letterHandleAll (fun φ j => P (letterHBlkX blk φ j)) (fun φ j => P (letterHBlkY blk φ j))
         (fun k => P (gp k)) =
       List.ofFn fun t => P (letterHandleIdx blk gp t) := by
-  apply List.ext_getElem (by simp; omega)
+  apply List.ext_getElem (by simp; wr_omega)
   intro t h1 h2
   simp only [letterHandleAll, List.length_append, List.length_ofFn, List.length_reverse] at h1
   simp only [List.getElem_ofFn, letterHandleIdx]
   by_cases ht1 : t < r
-  · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-      List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega)]
+  · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+      List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega)]
     simp only [List.getElem_ofFn, letterHBlkX, Fin.val_zero, Nat.zero_mul, Nat.zero_add,
-      show t < 4 * r by omega, ↓reduceDIte]
+      show t < 4 * r by wr_omega, ↓reduceDIte]
   · by_cases ht2 : t < 2 * r
-    · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-        List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+    · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+        List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
       simp only [List.length_ofFn, List.getElem_ofFn, letterHBlkX, Fin.val_one, Nat.one_mul,
-        show t < 4 * r by omega, ↓reduceDIte]
+        show t < 4 * r by wr_omega, ↓reduceDIte]
       congr 2
       ext
       simp only
-      omega
+      wr_omega
     · by_cases ht3 : t < 3 * r
-      · rw [List.getElem_append_left (by simp; omega), List.getElem_append_left (by simp; omega),
-          List.getElem_append_right (by simp; omega)]
+      · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_left (by simp; wr_omega),
+          List.getElem_append_right (by simp; wr_omega)]
         simp only [List.length_append, List.length_ofFn, List.getElem_reverse,
           List.getElem_ofFn, letterHBlkY, Fin.val_zero, Nat.add_zero,
-          show t < 4 * r by omega, ↓reduceDIte]
+          show t < 4 * r by wr_omega, ↓reduceDIte]
         congr 2
         ext
         simp only
-        omega
+        wr_omega
       · by_cases ht4 : t < 4 * r
-        · rw [List.getElem_append_left (by simp; omega), List.getElem_append_right (by simp; omega)]
+        · rw [List.getElem_append_left (by simp; wr_omega), List.getElem_append_right (by simp; wr_omega)]
           simp only [List.length_append, List.length_ofFn, List.length_reverse,
             List.getElem_reverse, List.getElem_ofFn, letterHBlkY, Fin.val_one, ht4, ↓reduceDIte]
           congr 2
           ext
           simp only
-          omega
-        · rw [List.getElem_append_right (by simp; omega)]
+          wr_omega
+        · rw [List.getElem_append_right (by simp; wr_omega)]
           simp only [List.length_append, List.length_ofFn, List.length_reverse,
             List.getElem_ofFn, ht4, ↓reduceDIte]
           congr 2
           ext
           simp only
-          omega
+          wr_omega
 
 end Rays
 
@@ -270,10 +270,10 @@ theorem letterHandle_all_disj :
   intro all a b hab
   have heq := letterHandle_all_eq P blk gp
   have ha : all[a] = P (letterHandleIdx blk gp ⟨a.1, by
-      have := a.2; simp [all, letterHandleAll] at this; omega⟩) := by
+      have := a.2; simp [all, letterHandleAll] at this; wr_omega⟩) := by
     simp only [all, Fin.getElem_fin, List.getElem_of_eq heq, List.getElem_ofFn]
   have hb : all[b] = P (letterHandleIdx blk gp ⟨b.1, by
-      have := b.2; simp [all, letterHandleAll] at this; omega⟩) := by
+      have := b.2; simp [all, letterHandleAll] at this; wr_omega⟩) := by
     simp only [all, Fin.getElem_fin, List.getElem_of_eq heq, List.getElem_ofFn]
   rw [ha, hb]
   refine hP.2.1 _ _ fun h => hab (Fin.ext ?_)
@@ -301,7 +301,7 @@ include hL hlink
 omit hlink in
 /-- The linkage has one path for each pair. -/
 theorem letterHandle_L_len : L.length = 2 * r := by
-  rw [hL, letterHandle_pairs]; simp; omega
+  rw [hL, letterHandle_pairs]; simp; wr_omega
 
 omit hL in
 /-- Path `j` of family `φ` joins its `X` radial path `j` to its `Y` radial path `j`. -/
@@ -313,9 +313,9 @@ theorem letterHandle_L_spec (φ : Fin 2) (j : Fin r) :
   have hlen := letterHandle_pairs_len blk
   have hφ : φ.1 * r + j.1 < 2 * r := by
     have := j.2
-    rcases (show φ.1 = 0 ∨ φ.1 = 1 by omega) with h | h <;> simp [h] <;> omega
-  obtain ⟨hpath, hf, hl, -⟩ := hlink.2.1.2.1 (φ.1 * r + j.1) (by omega)
-  simp only [letterHandle_pair_get blk φ j (by omega)] at hf hl
+    rcases (show φ.1 = 0 ∨ φ.1 = 1 by wr_omega) with h | h <;> simp [h] <;> wr_omega
+  obtain ⟨hpath, hf, hl, -⟩ := hlink.2.1.2.1 (φ.1 * r + j.1) (by wr_omega)
+  simp only [letterHandle_pair_get blk φ j (by wr_omega)] at hf hl
   refine ⟨hpath, ?_, ?_⟩
   · rw [hf, List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
   · rw [hl, List.getD_eq_getElem _ _ (by simp), List.getElem_ofFn]
@@ -325,7 +325,7 @@ omit hL in
 theorem letterHandle_L_disj (i j : ℕ) (hi : i < 2 * r) (hj : j < 2 * r) (hij : i ≠ j) :
     Disjoint {v | v ∈ (L.getD i ⟨[], []⟩).verts} {v | v ∈ (L.getD j ⟨[], []⟩).verts} := by
   have hlen := letterHandle_pairs_len blk
-  exact hlink.2.1.2.2 i (by omega) j (by omega) hij
+  exact hlink.2.1.2.2 i (by wr_omega) j (by wr_omega) hij
 
 omit hL in
 /-- The linkage agrees with its boundary radial paths on `O`. -/
@@ -346,9 +346,9 @@ theorem letterHandle_L_path :
   intro q hq
   obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hq
   have hφ : (i / r) * r + i % r = i := Nat.div_add_mod' i r
-  have hr : 0 < r := by omega
+  have hr : 0 < r := by wr_omega
   have h := (letterHandle_L_spec hlink ⟨i / r, by
-    rw [Nat.div_lt_iff_lt_mul hr]; omega⟩ ⟨i % r, Nat.mod_lt _ hr⟩).1
+    rw [Nat.div_lt_iff_lt_mul hr]; wr_omega⟩ ⟨i % r, Nat.mod_lt _ hr⟩).1
   simp only [hφ] at h
   rwa [List.getD_eq_getElem _ _ hi] at h
 
@@ -357,7 +357,7 @@ theorem letterHandle_L_disj' :
     ∀ i j : Fin L.length, i ≠ j → Disjoint {v | v ∈ L[i].verts} {v | v ∈ L[j].verts} := by
   have hLlen := letterHandle_L_len hL
   intro i j hij
-  have h := letterHandle_L_disj hlink i.1 j.1 (by omega) (by omega) (fun h => hij (Fin.ext h))
+  have h := letterHandle_L_disj hlink i.1 j.1 (by wr_omega) (by wr_omega) (fun h => hij (Fin.ext h))
   rwa [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ j.2] at h
 
 /-- Path `j` of family `φ` is in the linkage, and its ends are those of its two boundary radial
@@ -376,9 +376,9 @@ theorem letterHandle_P_in_crop (hblk : StrictMono blk) (φ : Fin 2) :
   obtain ⟨-, hf, hl⟩ := letterHandle_L_spec hlink φ j
   have hφ : φ.1 * r + j.1 < 2 * r := by
     have := j.2
-    rcases (show φ.1 = 0 ∨ φ.1 = 1 by omega) with h | h <;> simp [h] <;> omega
+    rcases (show φ.1 = 0 ∨ φ.1 = 1 by wr_omega) with h | h <;> simp [h] <;> wr_omega
   refine ⟨?_, ⟨a, ha⟩, ⟨b, hb⟩, fun h => ?_, by simp [hae], by simp [hbe], hf, hl⟩
-  · rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+  · rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
   · have hab : a = b := congrArg Fin.val h
     subst hab
     exact (letterHBlk_inj blk hblk).2.2 φ φ j j (hae.symm.trans hbe)
@@ -391,22 +391,22 @@ theorem letterHandle_P_disj : ∀ (φ ψ : Fin 2) (i j : Fin r), (φ ≠ ψ ∨ 
   intro φ ψ i j hne
   have hi := i.2
   have hj := j.2
-  have hφ : φ.1 = 0 ∨ φ.1 = 1 := by omega
-  have hψ : ψ.1 = 0 ∨ ψ.1 = 1 := by omega
+  have hφ : φ.1 = 0 ∨ φ.1 = 1 := by wr_omega
+  have hψ : ψ.1 = 0 ∨ ψ.1 = 1 := by wr_omega
   refine letterHandle_L_disj hlink _ _ ?_ ?_ ?_
-  · rcases hφ with h | h <;> simp [h] <;> omega
-  · rcases hψ with h | h <;> simp [h] <;> omega
+  · rcases hφ with h | h <;> simp [h] <;> wr_omega
+  · rcases hψ with h | h <;> simp [h] <;> wr_omega
   · intro heq
     rcases hne with hne | hne
     · apply hne
       rcases hφ with h1 | h1 <;> rcases hψ with h2 | h2 <;> simp only [h1, h2] at heq
       · exact Fin.ext (h1.trans h2.symm)
-      · simp at heq; omega
-      · simp at heq; omega
+      · simp at heq; wr_omega
+      · simp at heq; wr_omega
       · exact Fin.ext (h1.trans h2.symm)
     · apply hne
       rcases hφ with h1 | h1 <;> rcases hψ with h2 | h2 <;> simp only [h1, h2] at heq <;>
-        first | (simp at heq; exact Fin.ext heq) | (simp at heq; omega)
+        first | (simp at heq; exact Fin.ext heq) | (simp at heq; wr_omega)
 
 end Link
 

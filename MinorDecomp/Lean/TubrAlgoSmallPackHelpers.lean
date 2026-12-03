@@ -60,30 +60,30 @@ lemma PackCsrInv.exists_part_of_mem_take {G : HGraph ℕ ℕ} {s h k d numParts 
     (he : e ∈ edges.take pos) :
     ∃ t < numParts, e ∈ prechipSlice edges off t := by
   obtain ⟨idx, hidx, rfl⟩ := List.mem_iff_getElem.mp he
-  have hidx_pos : idx < pos := by rw [List.length_take] at hidx; omega
-  have hidx_e : idx < edges.length := by have := hP.pos_le; have := hP.len_edges; omega
+  have hidx_pos : idx < pos := by rw [List.length_take] at hidx; wr_omega
+  have hidx_e : idx < edges.length := by have := hP.pos_le; have := hP.len_edges; wr_omega
   -- Find the unique `t < numParts` with `off[t] ≤ idx < off[t + 1]` by induction on `numParts`.
   have hex : ∀ m ≤ numParts, idx < off.getD m 0 →
       ∃ t < m, off.getD t 0 ≤ idx ∧ idx < off.getD (t + 1) 0 := by
     intro m hm
     induction m with
-    | zero => intro h; rw [hP.off_0] at h; omega
+    | zero => intro h; rw [hP.off_0] at h; wr_omega
     | succ m ih =>
       intro hlt
       by_cases hle : off.getD m 0 ≤ idx
       · exact ⟨m, Nat.lt_succ_self m, hle, hlt⟩
-      · obtain ⟨t, ht, h1, h2⟩ := ih (by omega) (by omega)
-        exact ⟨t, by omega, h1, h2⟩
+      · obtain ⟨t, ht, h1, h2⟩ := ih (by wr_omega) (by wr_omega)
+        exact ⟨t, by wr_omega, h1, h2⟩
   obtain ⟨t, ht, h1, h2⟩ := hex numParts (le_refl numParts) (by rwa [hP.off_num])
   refine ⟨t, ht, ?_⟩
   unfold prechipSlice
   have hlen_sl : idx - off.getD t 0 <
       ((edges.drop (off.getD t 0)).take (off.getD (t + 1) 0 - off.getD t 0)).length := by
-    rw [List.length_take, List.length_drop]; omega
+    rw [List.length_take, List.length_drop]; wr_omega
   have hget : ((edges.drop (off.getD t 0)).take (off.getD (t + 1) 0 - off.getD t 0))[idx - off.getD t 0]'hlen_sl =
       (edges.take pos)[idx]'hidx := by
     rw [List.getElem_take, List.getElem_drop, List.getElem_take]
-    congr 1; omega
+    congr 1; wr_omega
   rw [← hget]
   exact List.getElem_mem hlen_sl
 
@@ -120,40 +120,40 @@ lemma packCsr_append {G : HGraph ℕ ℕ} {s h k d numParts pos : ℕ}
       · exact hC_lt e h2
     have hcard := Finset.card_le_card hsub
     rw [Finset.card_range, List.toFinset_card_of_nodup hnd_app, List.length_append,
-      List.length_take, Nat.min_eq_left (by have := hP.pos_le; have := hP.len_edges; omega)] at hcard
+      List.length_take, Nat.min_eq_left (by have := hP.pos_le; have := hP.len_edges; wr_omega)] at hcard
     exact hcard
   have htake_new : edges'.take (pos + C.length) = edges.take pos ++ C := by
     have h1 : edges'.take (pos + C.length) = edges'.take pos ++ (edges'.drop pos).take C.length := by
       rw [List.take_add]
     rw [h1, hedges'_pref, hedges'_new]
-  set off' := off.set (numParts + 1) (pos + C.length)
+  wr_set off' := off.set (numParts + 1) (pos + C.length)
   have hoff'_pref : off'.take (numParts + 1) = off.take (numParts + 1) :=
     List.take_set_of_le (le_refl (numParts + 1))
   have hkeep : ∀ t < numParts, prechipSlice edges' off' t = prechipSlice edges off t := fun t ht =>
-    prechipSlice_eq_of_prefix ht (le_of_lt (hP.off_strict t ht)) (hP.off_le (t + 1) (by omega))
+    prechipSlice_eq_of_prefix ht (le_of_lt (hP.off_strict t ht)) (hP.off_le (t + 1) (by wr_omega))
       hedges'_pref hoff'_pref
   have hoff_lt : ∀ t ≤ numParts, off'.getD t 0 = off.getD t 0 := fun t ht =>
-    hg_getD_set_ne (by omega)
+    hg_getD_set_ne (by wr_omega)
   have hoff_num1 : off'.getD (numParts + 1) 0 = pos + C.length :=
-    hg_getD_set_self (by omega)
+    hg_getD_set_self (by wr_omega)
   have hslice_new : prechipSlice edges' off' numParts = C := by
     unfold prechipSlice
     rw [hoff_lt numParts (le_refl numParts), hP.off_num, hoff_num1,
-      show pos + C.length - pos = C.length by omega, hedges'_new]
-  refine ⟨⟨by have := hP.num_le; omega, hpos_add_le, by simp [off', hoff_cap],
+      show pos + C.length - pos = C.length by wr_omega, hedges'_new]
+  refine ⟨⟨by have := hP.num_le; wr_omega, hpos_add_le, by simp [off', hoff_cap],
     by rw [hedges'_len]; exact hP.len_edges, hused'_len,
     by rw [hoff_lt 0 (Nat.zero_le _), hP.off_0], hoff_num1, ?_, ?_,
     by rw [htake_new]; exact hnd_app, ?_, ?_, ?_⟩, htake_new, hkeep, hslice_new⟩
   · intro t ht
     by_cases htn : t < numParts
-    · rw [hoff_lt t (by omega), hoff_lt (t + 1) (by omega)]; exact hP.off_strict t htn
-    · have hteq : t = numParts := by omega
+    · rw [hoff_lt t (by wr_omega), hoff_lt (t + 1) (by wr_omega)]; exact hP.off_strict t htn
+    · have hteq : t = numParts := by wr_omega
       subst hteq
-      rw [hoff_lt t (le_refl t), hP.off_num, hoff_num1]; omega
+      rw [hoff_lt t (le_refl t), hP.off_num, hoff_num1]; wr_omega
   · intro t ht
     by_cases htn : t ≤ numParts
     · rw [hoff_lt t htn]; exact le_trans (hP.off_le t htn) (Nat.le_add_right _ _)
-    · have hteq : t = numParts + 1 := by omega
+    · have hteq : t = numParts + 1 := by wr_omega
       subst hteq; rw [hoff_num1]
   · intro e he
     rw [htake_new, List.mem_append] at he
@@ -171,7 +171,7 @@ lemma packCsr_append {G : HGraph ℕ ℕ} {s h k d numParts pos : ℕ}
   · intro t ht
     by_cases htn : t < numParts
     · dsimp only; rw [hkeep t htn]; exact hP.parts_ok t htn
-    · have hteq : t = numParts := by omega
+    · have hteq : t = numParts := by wr_omega
       subst hteq; dsimp only; rw [hslice_new]; exact ⟨hC_nd, hC_small⟩
 
 /-- Every `(h, k)`-prechip `K` with `|V(K)| ≥ s` is already an `(s, h, k)`-smallchip. -/
@@ -214,7 +214,7 @@ lemma smallChip_intersects_emitted_of_run {G : HGraph ℕ ℕ} {s h k : ℕ}
   have hle : (G.edgeVerts D).card ≤ (G.edgeVerts accFinal).card :=
     Finset.card_le_card (G.edgeVerts_mono hDsub)
   have hDlo : s ≤ (G.edgeVerts D).card := hD.2.2.1
-  omega
+  wr_omega
 
 /-! ## Procedure 1: `tubrCheckDisj` -/
 
@@ -271,12 +271,12 @@ theorem tubrCheckDisj_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨cur, ok, eO, uO⟩
   · have hcur_lt : cur < hi := hcond
     have hlo_c := hinv.hlo
-    have hcur_pe : cur < pEdges.length := by omega
+    have hcur_pe : cur < pEdges.length := by wr_omega
     have he_mem_full : pEdges[cur]'hcur_pe ∈ (pEdges.drop lo).take (hi - lo) := by
       have hidx : cur - lo < ((pEdges.drop lo).take (hi - lo)).length := by
-        rw [List.length_take, List.length_drop]; omega
+        rw [List.length_take, List.length_drop]; wr_omega
       have hget : ((pEdges.drop lo).take (hi - lo))[cur - lo]'hidx = pEdges[cur]'hcur_pe := by
-        rw [List.getElem_take, List.getElem_drop]; congr 1; omega
+        rw [List.getElem_take, List.getElem_drop]; congr 1; wr_omega
       rw [← hget]; exact List.getElem_mem hidx
     have he_lt : pEdges[cur]'hcur_pe < used.length := hlt _ he_mem_full
     sep_step
@@ -285,12 +285,12 @@ theorem tubrCheckDisj_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step; rw [hu_g] at hu; subst hu
     have htake_step : (pEdges.drop lo).take (cur + 1 - lo) =
         (pEdges.drop lo).take (cur - lo) ++ [pEdges[cur]'hcur_pe] := by
-      rw [show cur + 1 - lo = (cur - lo) + 1 by omega,
-        List.take_succ_eq_append_getElem (by rw [List.length_drop]; omega), List.getElem_drop]
-      simp only [show lo + (cur - lo) = cur by omega]
+      rw [show cur + 1 - lo = (cur - lo) + 1 by wr_omega,
+        List.take_succ_eq_append_getElem (by rw [List.length_drop]; wr_omega), List.getElem_drop]
+      simp only [show lo + (cur - lo) = cur by wr_omega]
     sep_step
     · sep_step; sep_step
-      refine ⟨by omega, by omega, hinv.hok, ?_⟩
+      refine ⟨by wr_omega, by wr_omega, hinv.hok, ?_⟩
       rw [hinv.hiff, htake_step]
       constructor
       · intro hall x hx
@@ -300,14 +300,14 @@ theorem tubrCheckDisj_meets {w : ℕ} {p : Program} {f : ℕ}
         · exact hcond_1
       · intro hall x hx; exact hall x (List.mem_append_left _ hx)
     · sep_step; sep_step
-      refine ⟨by omega, by omega, Or.inl rfl, ?_⟩
+      refine ⟨by wr_omega, by wr_omega, Or.inl rfl, ?_⟩
       constructor
-      · intro h; omega
+      · intro h; wr_omega
       · intro hall
         have hmem : pEdges[cur]'hcur_pe ∈ (pEdges.drop lo).take (cur + 1 - lo) := by
           rw [htake_step]; exact List.mem_append_right _ (List.mem_singleton_self _)
         exact (hcond_1 (hall _ hmem)).elim
-  · have hcur_eq : cur = hi := by have := hinv.hhi; omega
+  · have hcur_eq : cur = hi := by have := hinv.hhi; wr_omega
     have hiff : ok = 1 ↔ ∀ e ∈ (pEdges.drop lo).take (hi - lo), used.getD e 0 = 0 := by
       have := hinv.hiff; rwa [hcur_eq] at this
     have hok := hinv.hok
@@ -366,23 +366,23 @@ theorem tubrCopySlice_meets {w : ℕ} {p : Program} {f : ℕ}
     with ⟨cur, dstC, xO⟩
   · have hcur_lt : cur < hi := hcond
     have hlo_c := hinv.hlo; have hlen_d := hinv.len
-    have hcur_src : cur < src.length := by omega
-    have hpos_d : pos + (cur - lo) < dstC.length := by omega
+    have hcur_src : cur < src.length := by wr_omega
+    have hpos_d : pos + (cur - lo) < dstC.length := by wr_omega
     have hdstP' : dstP + dstC.length < 2 ^ w := by rw [hlen_d]; exact hdstP
     sep_step; sep_step; sep_step; sep_step
-    refine ⟨by omega, by omega, by rw [List.length_set, hlen_d],
+    refine ⟨by wr_omega, by wr_omega, by rw [List.length_set, hlen_d],
       by rw [List.take_set_of_le (Nat.le_add_right pos (cur - lo)), hinv.pref], ?_⟩
     have hset_drop : (dstC.set (pos + (cur - lo)) (src[cur]'hcur_src)).drop pos =
         (dstC.drop pos).set (cur - lo) (src[cur]'hcur_src) := by
       rw [List.drop_set]; split_ifs with h
-      · omega
-      · congr 1; omega
-    rw [hset_drop, show cur + 1 - lo = (cur - lo) + 1 by omega,
-      List.take_succ_eq_append_getElem (by rw [List.length_set, List.length_drop, hlen_d]; omega),
+      · wr_omega
+      · congr 1; wr_omega
+    rw [hset_drop, show cur + 1 - lo = (cur - lo) + 1 by wr_omega,
+      List.take_succ_eq_append_getElem (by rw [List.length_set, List.length_drop, hlen_d]; wr_omega),
       List.take_set_of_le (le_refl (cur - lo)), hinv.copied, List.getElem_set_self,
-      List.take_succ_eq_append_getElem (by rw [List.length_drop]; omega), List.getElem_drop]
-    simp only [show lo + (cur - lo) = cur by omega]
-  · have hcur_eq : cur = hi := by have := hinv.hhi; omega
+      List.take_succ_eq_append_getElem (by rw [List.length_drop]; wr_omega), List.getElem_drop]
+    simp only [show lo + (cur - lo) = cur by wr_omega]
+  · have hcur_eq : cur = hi := by have := hinv.hhi; wr_omega
     subst hcur_eq
     have hlen := hinv.len; have hpref := hinv.pref; have hcop := hinv.copied
     sep_run
@@ -471,7 +471,7 @@ private lemma pack_validSLL_cons_tail {s incNext : ℕ} {nxt slots : List ℕ}
     ∃ rem', slots = s :: rem' ∧ s < incNext ∧ ValidSLL (nxt.getD s 0) nxt incNext rem' := by
   cases slots with
   | nil =>
-    have h0 := hsll.head_eq; simp at h0; omega
+    have h0 := hsll.head_eq; simp at h0; wr_omega
   | cons a rem' =>
     have ha : a = s := by simpa using hsll.head_eq.symm
     subst ha
@@ -495,7 +495,7 @@ private lemma pack_validSLL_zero_eq_nil {incNext : ℕ} {nxt slots : List ℕ}
   | cons a rem' =>
     have ha : a = 0 := by simpa using hsll.head_eq.symm
     have h1 := (hsll.bounds a (List.mem_cons_self ..)).1
-    omega
+    wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
@@ -513,8 +513,8 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
   have hcard_eSlots : (I.S.eSlots I.e).length = (I.S.toHGraph.inc I.e).card := by
     have : I.S.toHGraph.inc I.e = ((I.S.eSlots I.e).map fun sl => I.S.incV.getD sl 0).toFinset := rfl
     rw [this, List.toFinset_card_of_nodup hSLL.2.2.1, List.length_map]
-  have hs0_g : I.S.eIncHead[I.e]'(by omega) = I.S.eIncHead.getD I.e 0 :=
-    (List.getD_eq_getElem _ _ (by omega)).symm
+  have hs0_g : I.S.eIncHead[I.e]'(by wr_omega) = I.S.eIncHead.getD I.e 0 :=
+    (List.getD_eq_getElem _ _ (by wr_omega)).symm
   sep_step; rw [hs0_g] at hs; subst hs
   sep_while (fun (q : ℕ × List ℕ × ℕ × List ℕ × List ℕ × ℕ × ℕ) =>
     (⟨[eIncHP, incVP, eiNextP, vMarkP, vListP, I.e, q.2.2.1, q.1, q.2.2.2.2.2.1, q.2.2.2.2.2.2],
@@ -534,23 +534,23 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     have hlen_vm := hinv.len_vm; have hlen_vl := hinv.len_vl
     have hvmP' : vMarkP + vmC.length < 2 ^ w := by rw [hlen_vm]; exact hvmP
     have hvlP' : vListP + vlC.length < 2 ^ w := by rw [hlen_vl]; exact hvlP
-    have hv_g : I.S.incV[s]'(by omega) = I.S.incV.getD s 0 :=
-      (List.getD_eq_getElem _ _ (by omega)).symm
+    have hv_g : I.S.incV[s]'(by wr_omega) = I.S.incV.getD s 0 :=
+      (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; rw [hv_g] at hv; subst hv
-    set v := I.S.incV.getD s 0
-    have hmk_g : vmC[v]'(by omega) = vmC.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
+    wr_set v := I.S.incV.getD s 0
+    have hmk_g : vmC[v]'(by wr_omega) = vmC.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
     sep_step; rw [hmk_g] at *
     have hpref_len_lt : pref.length < (I.S.toHGraph.inc I.e).card := by
       have := congrArg List.length hpref_eq
-      simp only [List.length_append, List.length_cons] at this; omega
+      simp only [List.length_append, List.length_cons] at this; wr_omega
     sep_step -- if mk == 0
     · -- `vmC[v] = 0`: `v ∉ vlC.take vCntC`, so add `v`!
       have hv_notIn : v ∉ vlC.take vCntC := by
-        intro hm; have := hinv.vm_vals v hv_cap; rw [ite_eq_left hm] at this; omega
-      have hvCnt_lt_vl : vCntC < vlC.length := by omega
+        intro hm; have := hinv.vm_vals v hv_cap; rw [ite_eq_left hm] at this; wr_omega
+      have hvCnt_lt_vl : vCntC < vlC.length := by wr_omega
       sep_step; sep_step; sep_step; sep_step; sep_step
-      have heiN_g : I.S.eiNext[s]'(by omega) = I.S.eiNext.getD s 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
+      have heiN_g : I.S.eiNext[s]'(by wr_omega) = I.S.eiNext.getD s 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step; rw [heiN_g]
       have htake_new : (vlC.set vCntC v).take (vCntC + 1) = vlC.take vCntC ++ [v] := by
         rw [List.take_succ_eq_append_getElem (by rw [List.length_set]; exact hvCnt_lt_vl),
@@ -558,8 +558,8 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_exists (I.S.eiNext.getD s 0, rem', vCntC + 1, vmC.set v 1, vlC.set vCntC v, v, vmC.getD v 0)
       have hle_vc := hinv.le_vCnt
       refine ⟨hsll', ⟨pref ++ [s], by rw [List.append_assoc]; simpa using hpref_eq,
-        by simp; omega, ?_⟩,
-        by omega, by rw [List.length_set, hlen_vm], by rw [List.length_set, hlen_vl],
+        by simp; wr_omega, ?_⟩,
+        by wr_omega, by rw [List.length_set, hlen_vm], by rw [List.length_set, hlen_vl],
         by rw [List.take_set_of_le hinv.le_vCnt, hinv.vl_pref],
         by rw [htake_new, List.nodup_append]; exact ⟨hinv.vl_nd, List.nodup_singleton v,
           fun a ha b hb heq => by simp at hb; subst hb; subst heq; exact hv_notIn ha⟩,
@@ -571,7 +571,7 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
         · subst huv
           have hmem : v ∈ (vlC.set vCntC v).take (vCntC + 1) := by
             rw [htake_new]; exact List.mem_append_right _ (List.mem_singleton_self _)
-          rw [hg_getD_set_self (by omega), ite_eq_left hmem]
+          rw [hg_getD_set_self (by wr_omega), ite_eq_left hmem]
         · rw [hg_getD_set_ne (Ne.symm huv), hinv.vm_vals u hu]
           have hiff : u ∈ (vlC.set vCntC v).take (vCntC + 1) ↔ u ∈ vlC.take vCntC := by
             rw [htake_new, List.mem_append, List.mem_singleton]
@@ -584,12 +584,12 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
         by_contra hnot
         have := hinv.vm_vals v hv_cap; rw [ite_eq_right hnot] at this; exact hcond_1 this
       sep_step
-      have heiN_g : I.S.eiNext[s]'(by omega) = I.S.eiNext.getD s 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
+      have heiN_g : I.S.eiNext[s]'(by wr_omega) = I.S.eiNext.getD s 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
       sep_step; rw [heiN_g]
       sep_exists (I.S.eiNext.getD s 0, rem', vCntC, vmC, vlC, v, vmC.getD v 0)
       refine ⟨hsll', ⟨pref ++ [s], by rw [List.append_assoc]; simpa using hpref_eq,
-        by simp; omega, ?_⟩,
+        by simp; wr_omega, ?_⟩,
         hinv.le_vCnt, hlen_vm, hlen_vl, hinv.vl_pref, hinv.vl_nd, hinv.vm_vals⟩
       rw [hpref_set, List.map_append, List.map_singleton, List.toFinset_append, List.toFinset_cons, List.toFinset_nil]
       ext u; simp only [Finset.mem_union, Finset.mem_insert, Finset.notMem_empty, or_false]
@@ -601,7 +601,7 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
         · exact Or.inr h2
         · have := List.mem_toFinset.mpr hv_in
           rw [hpref_set, Finset.mem_union] at this; exact this
-  · have hs0 : s = 0 := by omega
+  · have hs0 : s = 0 := by wr_omega
     have hrem_nil : rem = [] := pack_validSLL_zero_eq_nil (hs0 ▸ hinv.hsll)
     obtain ⟨pref, hpref_eq, hpref_cnt, hpref_set⟩ := hinv.hdrop
     rw [hrem_nil, List.append_nil] at hpref_eq
@@ -609,7 +609,7 @@ theorem tubrMarkEdgeVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     have hset_eq : (vlC.take vCntC).toFinset = (I.vList.take I.vCnt).toFinset ∪ I.S.toHGraph.inc I.e := by
       rw [hpref_set]; rfl
     have hPost : MarkEdgeVertsPost I vCntC vmC vlC :=
-      ⟨hinv.le_vCnt, by omega, hinv.len_vm, hinv.len_vl, hinv.vl_pref, hinv.vl_nd, hset_eq, hinv.vm_vals⟩
+      ⟨hinv.le_vCnt, by wr_omega, hinv.len_vm, hinv.len_vl, hinv.vl_pref, hinv.vl_nd, hset_eq, hinv.vm_vals⟩
     sep_run
   · exact ⟨hSLL.1, ⟨[], rfl, by simp, by simp⟩, le_refl _, hvmL, rfl, rfl, hvlNd, hvmVals⟩
 
@@ -733,7 +733,7 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
       (65 * I.r + 90) * (I.hi - I.lo) + 35) := by
   sep_enter I with hV hrk hlo_hi hhi_le hsub hvmL hvlCap haccCap hvlNd hvlLt hvmVals
     heIH hincV heiN hvmP husedP hpeP hvlP haccP hhiW hvCntW haccW h2W
-  have h1W : 1 < 2 ^ w := by omega
+  have h1W : 1 < 2 ^ w := by wr_omega
   sep_step
   sep_while (fun (q : ℕ × ℕ × List ℕ × List ℕ × List ℕ × List ℕ × ℕ) =>
     (⟨[eIncHP, incVP, eiNextP, vMarkP, usedP, pEdgesP, I.lo, I.hi,
@@ -749,12 +749,12 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
   · have hcur_lt : cur < I.hi := hcond
     have hlo_c := hinv.hlo; have hlen_vm := hinv.len_vm; have hlen_u := hinv.len_used
     have hlen_vl := hinv.len_vl; have hlen_acc := hinv.len_acc
-    have hcur_pe : cur < I.pEdges.length := by omega
+    have hcur_pe : cur < I.pEdges.length := by wr_omega
     have he_mem : I.pEdges[cur]'hcur_pe ∈ (I.pEdges.drop I.lo).take (I.hi - I.lo) := by
       have hidx : cur - I.lo < ((I.pEdges.drop I.lo).take (I.hi - I.lo)).length := by
-        rw [List.length_take, List.length_drop]; omega
+        rw [List.length_take, List.length_drop]; wr_omega
       have hget : ((I.pEdges.drop I.lo).take (I.hi - I.lo))[cur - I.lo]'hidx = I.pEdges[cur]'hcur_pe := by
-        rw [List.getElem_take, List.getElem_drop]; congr 1; omega
+        rw [List.getElem_take, List.getElem_drop]; congr 1; wr_omega
       rw [← hget]; exact List.getElem_mem hidx
     obtain ⟨heG, heU⟩ := hsub _ he_mem
     have hcard_le_r : (I.S.toHGraph.inc (I.pEdges[cur]'hcur_pe)).card ≤ I.r :=
@@ -762,20 +762,20 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
     have husedP' : usedP + usedC.length < 2 ^ w := by rw [hlen_u]; exact husedP
     have haccP' : accBufP + accC.length < 2 ^ w := by rw [hlen_acc]; exact haccP
     have hvlP' : vListP + vlC.length < 2 ^ w := by rw [hlen_vl]; exact hvlP
-    have he_lt_uC : I.pEdges[cur]'hcur_pe < usedC.length := by omega
-    have hacc_idx : I.accLen + (cur - I.lo) < accC.length := by omega
+    have he_lt_uC : I.pEdges[cur]'hcur_pe < usedC.length := by wr_omega
+    have hacc_idx : I.accLen + (cur - I.lo) < accC.length := by wr_omega
     sep_step; subst he -- e := mem[pEdgesP + p]
     sep_step -- mem[usedP + e] := 2
     sep_step -- mem[accBufP + accLen] := e
     sep_step; subst haccLen -- accLen := accLen + 1
     have hvCnt_step : I.r * (cur - I.lo) + I.r = I.r * (cur + 1 - I.lo) := by
-      rw [show cur + 1 - I.lo = (cur - I.lo) + 1 by omega, Nat.mul_succ]
+      rw [show cur + 1 - I.lo = (cur - I.lo) + 1 by wr_omega, Nat.mul_succ]
     have hvCnt_le_hi : I.r * (cur + 1 - I.lo) ≤ I.r * (I.hi - I.lo) :=
-      Nat.mul_le_mul_left I.r (by omega)
+      Nat.mul_le_mul_left I.r (by wr_omega)
     have hvlCap' : vCntC + (I.S.toHGraph.inc (I.pEdges[cur]'hcur_pe)).card ≤ vlC.length := by
-      have := hinv.vCnt_le; omega
+      have := hinv.vCnt_le; wr_omega
     have hvCntW' : vCntC + (I.S.toHGraph.inc (I.pEdges[cur]'hcur_pe)).card < 2 ^ w := by
-      have := hinv.vCnt_le; omega
+      have := hinv.vCnt_le; wr_omega
     have hvlNd' := hinv.vl_nd; have hvlLt' := hinv.vl_lt; have hvmVals' := hinv.vm_vals
     sep_step from (MarkEdgeVertsIn.mk I.S vmC vlC (I.pEdges[cur]'hcur_pe) vCntC)
     have hMVp : MarkEdgeVertsPost (MarkEdgeVertsIn.mk I.S vmC vlC (I.pEdges[cur]'hcur_pe) vCntC)
@@ -787,9 +787,9 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
     sep_step -- p := p + 1
     have htake_step : (I.pEdges.drop I.lo).take (cur + 1 - I.lo) =
         (I.pEdges.drop I.lo).take (cur - I.lo) ++ [I.pEdges[cur]'hcur_pe] := by
-      rw [show cur + 1 - I.lo = (cur - I.lo) + 1 by omega,
-        List.take_succ_eq_append_getElem (by rw [List.length_drop]; omega), List.getElem_drop]
-      simp only [show I.lo + (cur - I.lo) = cur by omega]
+      rw [show cur + 1 - I.lo = (cur - I.lo) + 1 by wr_omega,
+        List.take_succ_eq_append_getElem (by rw [List.length_drop]; wr_omega), List.getElem_drop]
+      simp only [show I.lo + (cur - I.lo) = cur by wr_omega]
     have hvl_pref_new : vList'.take I.vCnt = I.vList.take I.vCnt := by
       have h1 : (vList'.take vCntC).take I.vCnt = vList'.take I.vCnt := by
         rw [List.take_take, Nat.min_eq_left hinv.le_vCnt]
@@ -814,7 +814,7 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
     have hle_vCnt' : vCntC ≤ vCnt := hMVp.le_vCnt
     have hvCnt_le' : vCnt ≤ vCntC + (I.S.toHGraph.inc (I.pEdges[cur]'hcur_pe)).card := hMVp.vCnt_le
     have hinv_vc := hinv.vCnt_le; have hinv_le := hinv.le_vCnt
-    refine ⟨by omega, by omega, by omega, by omega, hMVp.len_vm,
+    refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hMVp.len_vm,
       by rw [List.length_set, hlen_u], hMVp.len_vl.trans hlen_vl, by rw [List.length_set, hlen_acc],
       hvl_pref_new, hMVp.vl_nd, hvl_lt_new, hvl_set_new, hMVp.vm_vals, ?_, ?_, ?_⟩
     · intro e he
@@ -835,12 +835,12 @@ theorem tubrAccumPrechip_meets {w : ℕ} {p : Program} {f markVertsP : ℕ}
     · have hset_drop : (accC.set (I.accLen + (cur - I.lo)) (I.pEdges[cur]'hcur_pe)).drop I.accLen =
           (accC.drop I.accLen).set (cur - I.lo) (I.pEdges[cur]'hcur_pe) := by
         rw [List.drop_set]; split_ifs with h
-        · omega
-        · congr 1; omega
-      rw [hset_drop, htake_step, show cur + 1 - I.lo = (cur - I.lo) + 1 by omega,
-        List.take_succ_eq_append_getElem (by rw [List.length_set, List.length_drop, hlen_acc]; omega),
+        · wr_omega
+        · congr 1; wr_omega
+      rw [hset_drop, htake_step, show cur + 1 - I.lo = (cur - I.lo) + 1 by wr_omega,
+        List.take_succ_eq_append_getElem (by rw [List.length_set, List.length_drop, hlen_acc]; wr_omega),
         List.take_set_of_le (le_refl (cur - I.lo)), hinv.acc_new, List.getElem_set_self]
-  · have hcur_eq : cur = I.hi := by have := hinv.hhi; omega
+  · have hcur_eq : cur = I.hi := by have := hinv.hhi; wr_omega
     subst hcur_eq
     have hPost : AccumPrechipPost I vCntC vmC usedC vlC accC :=
       ⟨hinv.le_vCnt, hinv.vCnt_le, hinv.len_vm, hinv.len_used, hinv.len_vl, hinv.len_acc,

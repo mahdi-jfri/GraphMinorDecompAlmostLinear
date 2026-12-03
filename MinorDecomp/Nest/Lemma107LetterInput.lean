@@ -108,15 +108,15 @@ def LetterCrossInputStatement : Prop :=
     HEq sph.fOut X.toChordRing.toRing.ft →
     sph.cells = X.toChordRing.cells →
     HEq sph.refs X.toChordRing.cellRefs →
-    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) →
+    (∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) →
     sph.ports = su.openPorts →
     (∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) →
     Nonempty (LetterCrossHostInput S su.Zs su.Vout su.Eout sph) ∧
     ((∀ v ∈ su.Vout, v ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).verts) ∧
+        have := bandStep_g_room hn hc_room; wr_omega⟩).verts) ∧
       ∀ e ∈ su.Eout, e ∈ (T.ringInner hR arcChoice hN ⟨c + Wall.lemma106L p + 1 + 2, by
-        have := bandStep_g_room hn hc_room; omega⟩).edges) ∧
-    ∀ t : Fin n, ∀ v ∈ (P_paths (su.ext.sel ⟨3 * n + 4 + t.1, by omega⟩)).verts, v ∉ su.Vout
+        have := bandStep_g_room hn hc_room; wr_omega⟩).edges) ∧
+    ∀ t : Fin n, ∀ v ∈ (P_paths (su.ext.sel ⟨3 * n + 4 + t.1, by wr_omega⟩)).verts, v ∉ su.Vout
 
 end
 

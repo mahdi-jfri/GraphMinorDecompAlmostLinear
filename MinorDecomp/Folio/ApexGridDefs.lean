@@ -425,14 +425,14 @@ def folioApexWidth (p a d : ℕ) : ℕ :=
 
 theorem one_le_folioApexD0 (a d : ℕ) : 1 ≤ folioApexD0 a d := by
   unfold folioApexD0
-  have h1 : 1 ≤ (a + d + 1) ^ 2 := Nat.one_le_pow _ _ (by omega)
-  omega
+  have h1 : 1 ≤ (a + d + 1) ^ 2 := Nat.one_le_pow _ _ (by wr_omega)
+  wr_omega
 
 theorem one_le_folioApexDeltaStar (a d : ℕ) : 1 ≤ folioApexDeltaStar a d := by
-  unfold folioApexDeltaStar; have := one_le_folioApexD0 a d; omega
+  unfold folioApexDeltaStar; have := one_le_folioApexD0 a d; wr_omega
 
 theorem le_folioApexDeltaStar (a d : ℕ) : a ≤ folioApexDeltaStar a d := by
-  unfold folioApexDeltaStar; omega
+  unfold folioApexDeltaStar; wr_omega
 
 theorem one_le_folioApexT (p a : ℕ) : 1 ≤ folioApexT p a :=
   le_max_left _ _
@@ -454,7 +454,7 @@ theorem computable_folioApexWidth :
   have hmax {f g : ℕ × ℕ × ℕ → ℕ} (hf : Computable f) (hg : Computable g) :
       Computable (fun x => max (f x) (g x)) := by
     have heq : (fun x => max (f x) (g x)) = fun x => f x + (g x - f x) := by
-      funext x; omega
+      funext x; wr_omega
     rw [heq]; exact hadd hf (hsub hg hf)
   have hdiv2 : Computable (fun n : ℕ => n / 2) :=
     Primrec.nat_div.to_comp.comp Computable.id (Computable.const 2)

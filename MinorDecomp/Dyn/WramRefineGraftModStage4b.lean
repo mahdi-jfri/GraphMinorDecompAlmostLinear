@@ -266,7 +266,7 @@ lemma RefGraftRun.vOf_take_lt {ws : ℕ} (R : RefGraftRun ws) :
   intro x hx
   obtain ⟨i, hi, rfl⟩ := List.getElem_of_mem hx
   rw [List.length_take] at hi
-  have h := (R.p1.hvOf_spec i (by omega)).2.1
+  have h := (R.p1.hvOf_spec i (by wr_omega)).2.1
   rwa [List.getElem_take, ← List.getD_eq_getElem _ 0]
 
 /-- There are `numV` numbered vertices. -/
@@ -275,7 +275,7 @@ lemma RefGraftRun.vOf_take_len {ws : ℕ} (R : RefGraftRun ws) :
   have h1 := R.p1.hnumV_le
   have h2 := R.p1.hvOf_len
   rw [List.length_take]
-  omega
+  wr_omega
 
 set_option maxHeartbeats 1000000 in
 /-- `refGraftStage4b` meets `refGraftStage4bRawSpec`, for the auxiliary arrays with the constant
@@ -291,20 +291,20 @@ theorem refGraftStage4bRaw_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka :
   have hc := stClearMarks_meets (ws := ws) hclear
   sep_enter ⟨R, ord0⟩ with hws hord
   sep_words
-  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; omega
+  have hb4 : 4 ≤ R.d.bufLen := by have := R.bufLen_eq; wr_omega
   have hk := R.kNew_le
   have hW := R.hws5
-  have h64 : 64 < 2 ^ ws := by omega
-  have hw : R.d.bufLen < 2 ^ ws := by omega
+  have h64 : 64 < 2 ^ ws := by wr_omega
+  have hw : R.d.bufLen < 2 ^ ws := by wr_omega
   have hkN : R.d.mX + R.cn.nCN + R.p1.numComps = R.out3b.kNew := by
     rw [R.out3b_spec.1, R.hp.mX_eq]
   have hfs := R.hp.rep.free_sum
   have hkf := R.kNew_le_nFree
   have hnf := R.p4a_spec.2.2.2.2.1.2.1
   have hhl : R.hdrL.length = 36 := rfl
-  have hkw : R.d.mX + R.cn.nCN + R.p1.numComps < 2 ^ ws := by omega
-  have hm2 : R.d.h.mLive - R.d.nTot + (R.d.mX + R.cn.nCN + R.p1.numComps) < 2 ^ ws := by omega
-  have hn2 : R.d.h.nFree - (R.d.mX + R.cn.nCN + R.p1.numComps) + R.d.nTot < 2 ^ ws := by omega
+  have hkw : R.d.mX + R.cn.nCN + R.p1.numComps < 2 ^ ws := by wr_omega
+  have hm2 : R.d.h.mLive - R.d.nTot + (R.d.mX + R.cn.nCN + R.p1.numComps) < 2 ^ ws := by wr_omega
+  have hn2 : R.d.h.nFree - (R.d.mX + R.cn.nCN + R.p1.numComps) + R.d.nTot < 2 ^ ws := by wr_omega
   have hvl := R.vOf_take_len
   have hvx : ∀ x ∈ R.p1.vOf.take R.p1.numV, x < R.d3.mapV2.length := by
     have hmL : R.d3.mapV2.length = R.d.n := by
@@ -321,7 +321,7 @@ theorem refGraftStage4bRaw_meets {ws : ℕ} {prog : Program} {f auxP clearP Ka :
     have h5 := R.hws5
     have hb := R.bufLen_eq
     rw [hmL, hvl]
-    omega
+    wr_omega
   generalize hL0 : R.d.bufLen = L at *
   replace hL0 : R.d.bufLen = L ∧ True := ⟨hL0, trivial⟩
   obtain ⟨hm1, ha1⟩ := refGraftMod_addr_lt (i := 1) (by norm_num) hws

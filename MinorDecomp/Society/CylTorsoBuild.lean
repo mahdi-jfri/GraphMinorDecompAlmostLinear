@@ -69,10 +69,10 @@ theorem torso_edgeOff_le {C_B : Graph} {N : ℕ → List ℕ} {numC : ℕ}
   induction c with
   | zero => simp [cylEdgeOff]
   | succ k ih =>
-    have hk : k < numC := by omega
+    have hk : k < numC := by wr_omega
     have hm : (torsoRep N k).m ≤ 3 := portCliqueGraph_m_le_three (hN3 k hk)
-    have h1 := ih (by omega)
-    simp only [cylEdgeOff]; omega
+    have h1 := ih (by wr_omega)
+    simp only [cylEdgeOff]; wr_omega
 
 theorem torso_compactGraph_m_le {C_B : Graph} {N : ℕ → List ℕ} {numC : ℕ}
     (hN3 : ∀ c < numC, (N c).length ≤ 3) :
@@ -95,8 +95,8 @@ private lemma inducedGraph_cylPrefixMarks_adj {J : Graph} {nB u v : ℕ}
     (_hJ : J.IsValid) (hnB : nB ≤ J.n) :
     (Wram.inducedGraph J (cylPrefixMarks nB J.n)).adj.Adj u v ↔
       u < nB ∧ v < nB ∧ J.adj.Adj u v := by
-  set M := cylPrefixMarks nB J.n
-  set C_B := Wram.inducedGraph J M
+  wr_set M := cylPrefixMarks nB J.n
+  wr_set C_B := Wram.inducedGraph J M
   have hCB_edges : C_B.edges = (Wram.inducedOrigE J M).map
       (fun j => J.edges.getD j (0, 0)) := inducedGraph_cylPrefixMarks_edges hnB
   have hmem_oe : ∀ j, j ∈ Wram.inducedOrigE J M ↔
@@ -131,8 +131,8 @@ theorem torso_adj_eq_compactGraph {J : Graph} {nB numC : ℕ} {L : List ℕ} {N 
     (hComp : Wram.IsCompOff J (Finset.range nB : Set ℕ) numC L N) :
     (compactGraph (Wram.inducedGraph J (cylPrefixMarks nB J.n)) numC N id (torsoRep N)).adj =
       J.torso (Finset.range nB) := by
-  set C_B := Wram.inducedGraph J (cylPrefixMarks nB J.n)
-  set T := compactGraph C_B numC N id (torsoRep N)
+  wr_set C_B := Wram.inducedGraph J (cylPrefixMarks nB J.n)
+  wr_set T := compactGraph C_B numC N id (torsoRep N)
   ext a b
   rw [Graph.torso_adj_iff]
   have hT_edges : T.edges = C_B.edges ++
@@ -190,7 +190,7 @@ theorem torso_adj_eq_compactGraph {J : Graph} {nB numC : ℕ} {L : List ℕ} {N 
       have huB' : u ∉ (Finset.range nB : Set ℕ) := fun h => hu.2 (Finset.mem_coe.mp h)
       have hvB' : v ∉ (Finset.range nB : Set ℕ) := fun h => hv.2 (Finset.mem_coe.mp h)
       have hc : L.getD w 0 < numC := hComp.2.2.2.1 w hw.1 hwB'
-      set c := L.getD w 0
+      wr_set c := L.getD w 0
       have hLu : L.getD u 0 = c := ((hComp.2.2.2.2.1 w hw.1 hwB' u hu.1 huB').mpr hwu).symm
       have hLv : L.getD v 0 = c := ((hComp.2.2.2.2.1 w hw.1 hwB' v hv.1 hvB').mpr hwv).symm
       have ha_in : a ∈ N c := ((hComp.2.2.2.2.2.2.2 c hc).2 a).mpr
@@ -264,7 +264,7 @@ private lemma compOff_port_len_le_3 {J : Graph} {Ω : Finset ℕ} {nB numC : ℕ
   have hcard := Finset.card_le_card hsub
   rw [List.toFinset_card_of_nodup (hComp.2.2.2.2.2.2.2 c hc).1] at hcard
   have hlt := lt_of_le_of_lt hcard (hLinked.2.2.1 w hw_lt hwR)
-  omega
+  wr_omega
 
 theorem mk_cylTorsoProps {J : Graph} {Ω_T : List ℕ} {nB numC : ℕ} {L : List ℕ} {N : ℕ → List ℕ}
     (hJ : J.IsValid) (hnB : nB ≤ J.n)
@@ -296,7 +296,7 @@ theorem mk_cylTorsoProps {J : Graph} {Ω_T : List ℕ} {nB numC : ℕ} {L : List
       J.m + 3 * J.n := by
     have h1 := torso_compactGraph_m_le (C_B := Wram.inducedGraph J (cylPrefixMarks nB J.n)) hN3
     have hnumC := hComp.2.1
-    omega
+    wr_omega
   have hOE_le : (Wram.inducedOrigE J (cylPrefixMarks nB J.n)).length ≤
       (compactGraph (Wram.inducedGraph J (cylPrefixMarks nB J.n)) numC N id (torsoRep N)).m := by
     rw [hOE_len]
@@ -362,15 +362,15 @@ theorem cylTorsoOneStep_meets {w : ℕ} {p : Program} {f smallClqP fillP : ℕ}
     (hfill : Meets w p fillP ((cylFillValSpec w).withCost fun x _ => 25 * (x.2.2.1 - x.2.1) + 25)) :
     Meets w p f (cylTorsoOneStepSpec w) := by
   sep_enter ⟨C_B, numC, N, embRList, capE, c⟩ with hc hN3 hNlt hcapE hoejFit hc1Fit hw1
-  have hcapFit : capE < 2 ^ w := by omega
-  set embFn := fun x => embRList.getD x 0
-  set es := compactEdgesPrefix C_B N embFn (torsoRep N) c
-  set oej := cylOwnerEJ C_B.m c (torsoRep N)
+  have hcapFit : capE < 2 ^ w := by wr_omega
+  wr_set embFn := fun x => embRList.getD x 0
+  wr_set es := compactEdgesPrefix C_B N embFn (torsoRep N) c
+  wr_set oej := cylOwnerEJ C_B.m c (torsoRep N)
   have hoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
-  have hoff_c : (offsets numC N)[c]'(by omega) = start N c := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD (G := N) (by omega)
-  have hoff_c1 : (offsets numC N)[c + 1]'(by omega) = start N (c + 1) := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD (G := N) (by omega)
+  have hoff_c : (offsets numC N)[c]'(by wr_omega) = start N c := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD (G := N) (by wr_omega)
+  have hoff_c1 : (offsets numC N)[c + 1]'(by wr_omega) = start N (c + 1) := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD (G := N) (by wr_omega)
   have hsc : start N c + (N c).length = start N (c + 1) := (start_succ N c).symm
   sep_apply (adj_eq noff nlist numC N).symm
   sep_step -- no0
@@ -378,7 +378,7 @@ theorem cylTorsoOneStep_meets {w : ℕ} {p : Program} {f smallClqP fillP : ℕ}
   rw [hoff_c] at hno0; subst hno0
   rw [hoff_c1] at hno1; subst hno1
   sep_step -- s := no1 - no0
-  have hs_eq : s = (N c).length := by omega
+  have hs_eq : s = (N c).length := by wr_omega
   subst hs_eq
   sep_step -- curM := mem[stPtr + 1]
   have hbase_eq : privOff (torsoRep N) N C_B.n c = C_B.n := torso_privOff_eq N C_B.n c
@@ -406,12 +406,12 @@ theorem cylTorsoOneStep_meets {w : ℕ} {p : Program} {f smallClqP fillP : ℕ}
           · decide
         · decide
       exact haux _ hN3
-    omega
-  have hpad_len : (Wram.padList capE oej).length = capE := Wram.length_padList (by omega)
+    wr_omega
+  have hpad_len : (Wram.padList capE oej).length = capE := Wram.length_padList (by wr_omega)
   sep_step from (Wram.padList capE oej, es.length, nextM, c + 1) -- d := fillP(...)
   have hfill_eq : fillRange (Wram.padList capE oej) es.length nextM (c + 1) =
       Wram.padList capE (cylOwnerEJ C_B.m (c + 1) (torsoRep N)) := by
-    rw [← hoej_len, hnext_eq, fillRange_padList_append (by omega)]
+    rw [← hoej_len, hnext_eq, fillRange_padList_append (by wr_omega)]
     unfold oej cylOwnerEJ
     rw [List.range_succ, List.flatMap_append, List.flatMap_singleton, List.append_assoc]
   sep_apply (congrArg (Assn.list oejPtr) hfill_eq)
@@ -425,7 +425,7 @@ theorem cylTorsoOneStep_meets {w : ℕ} {p : Program} {f smallClqP fillP : ℕ}
   · have hs_le : (N c).length ≤ 3 := hN3
     have hsq : (N c).length * (N c).length ≤ 9 := Nat.mul_le_mul hs_le hs_le
     have h75 : 75 * (N c).length * (N c).length = 75 * ((N c).length * (N c).length) := by ring
-    omega
+    wr_omega
 
 /-- Loop over all components `c = 0 .. numC - 1`, emitting terminal-clique edges and `ownerEJ`. -/
 wram_def cylTorsoLoop (stepP : ℕ) (noff, nlist, embR, outE, stPtr, oejPtr, numC) {
@@ -466,7 +466,7 @@ theorem cylTorsoLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
     (hstep : Meets w p stepP (cylTorsoOneStepSpec w)) :
     Meets w p f (cylTorsoLoopSpec w) := by
   sep_enter ⟨C_B, numC, N, embRList, capE⟩ with hN3 hNlt hcapE hcapFit hncFit hw1
-  set embFn := fun x => embRList.getD x 0
+  wr_set embFn := fun x => embRList.getD x 0
   have h0e : C_B.edges = compactEdgesPrefix C_B N embFn (torsoRep N) 0 := by simp [compactEdgesPrefix]
   have h0m : C_B.m = (compactEdgesPrefix C_B N embFn (torsoRep N) 0).length := by simp [compactEdgesPrefix, Graph.m]
   have h0o : List.replicate C_B.m 0 = cylOwnerEJ C_B.m 0 (torsoRep N) := by simp [cylOwnerEJ]
@@ -484,12 +484,13 @@ theorem cylTorsoLoop_meets {w : ℕ} {p : Program} {f stepP : ℕ}
       (stPtr + 1 ↦ (compactEdgesPrefix C_B N embFn (torsoRep N) c).length),
       Assn.list oejPtr (Wram.padList capE (cylOwnerEJ C_B.m c (torsoRep N)))]⟩
   · have hN3_c : (N c).length ≤ 3 := hN3 c hhi
+    have hNlt_c := hNlt c hhi
     have hlen_c : (compactEdgesPrefix C_B N embFn (torsoRep N) c).length ≤ C_B.m + 3 * c := by
       rw [cylEdgeOff_eq_length]; exact torso_edgeOff_le hN3 c (le_of_lt hhi)
     have hsq : (N c).length * (N c).length ≤ 9 := Nat.mul_le_mul hN3_c hN3_c
     have hcap_c : (compactEdgesPrefix C_B N embFn (torsoRep N) c).length + (N c).length * (N c).length ≤ capE := by
-      omega
-    have hc1_lt : c + 1 < 2 ^ w := by omega
+      wr_omega
+    have hc1_lt : c + 1 < 2 ^ w := by wr_omega
     sep_step from (C_B, numC, N, embRList, capE, c)
     sep_run
   · have hm_eq : (compactEdgesPrefix C_B N embFn (torsoRep N) numC).length =
@@ -577,11 +578,11 @@ theorem cylTorso_collapse {hp hBk stPtr ovjPtr oejPtr capE hpEnd gN gM pLen : �
           · exact Assn.list_le_block hoeg_len
           · exact Assn.list_le_block hbase_len
     _ = Assn.block hp (endHp - hp) := by
-          rw [block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega), block_merge_eq (by omega), block_merge_eq (by omega),
-            block_merge_eq (by omega)]
-          exact congrArg (Assn.block hp) (by omega)
+          rw [block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega), block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+            block_merge_eq (by wr_omega)]
+          exact congrArg (Assn.block hp) (by wr_omega)
 
 def cylTorsoPhase2Spec (w : ℕ) :
     Spec (Graph × Graph × ℕ × ℕ × List ℕ × (ℕ → List ℕ) × List ℕ × ℕ × ℕ) where
@@ -657,7 +658,7 @@ private lemma cylTorsoPhase2_pack {hBk ovjPtr oejPtr capE hpEnd pLen jN jM : ℕ
     Assn.block (oejPtr + T.m) (capE - T.m) *
     Assn.list (hBk + 3) T.encode *
     cylLiftLiveAssn hpEnd pLen jN jM ovjPtr oejPtr ports ovg ovj oeg oej base := by
-  have hTenc_len : T.encode.length = 2 + (T.m + T.m) := by rw [graph_encode_length T]; omega
+  have hTenc_len : T.encode.length = 2 + (T.m + T.m) := by rw [graph_encode_length T]; wr_omega
   have hTenc : (hBk + 3 ↦ T.n) * (hBk + 4 ↦ T.m) * Assn.list (hBk + 5) (edgeCells T.edges) =
       Assn.list (hBk + 3) T.encode := by
     rw [Wram.list_encode_eq (hBk + 3) T]
@@ -672,7 +673,7 @@ private lemma cylTorsoPhase2_pack {hBk ovjPtr oejPtr capE hpEnd pLen jN jM : ℕ
       Assn.list_le_block List.length_replicate
     have h2 : Assn.block (hBk + 5 + (T.m + T.m)) (capE + capE - (T.m + T.m)) =
         Assn.block (hBk + 3 + T.encode.length) (ovjPtr - (hBk + 3 + T.encode.length)) := by
-      congr 1 <;> omega
+      congr 1 <;> wr_omega
     exact h2 ▸ h1
   have hpadO : Assn.list oejPtr (Wram.padList capE oej) ≤
       Assn.list oejPtr oej * Assn.block (oejPtr + T.m) (capE - T.m) := by
@@ -705,7 +706,7 @@ private lemma cylTorso_embR_congr {J C_B : Graph} {nB numC : ℕ} {L : List ℕ}
   have hget : ∀ x < nB, (embRListStep (List.range nB) J.n nB).getD x 0 = x := fun x hx => by
     have hnd : (List.range nB).Nodup := List.nodup_range
     have hlt : ∀ i < (List.range nB).length, (List.range nB).getD i 0 < J.n := fun i hi => by
-      rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; omega
+      rw [List.getD_eq_getElem _ _ hi, List.getElem_range]; simp at hi; wr_omega
     have h := embRListStep_getD_of_nodup hnd hlt (r := nB) (by simp) hx
     rwa [List.getD_eq_getElem (List.range nB) 0 (by simp [hx]), List.getElem_range] at h
   unfold compactGraph compactEdgesPrefix; congr 2
@@ -733,16 +734,16 @@ theorem cylTorsoPhase2_meets {w : ℕ} {p : Program} {f copyP loopP emitLiftP : 
     hJ hnB hCB_n hCB_m hOE_len hComp hN3 hjFit hoeFit hoffFit homFit hhdrFit hw2 hfit
   have hnumC_le : numC ≤ J.n := hComp.2.1
   have hL_len : L.length = J.n := hComp.1
-  set capE := J.m + 9 * J.n
-  set embRList := embRListStep (List.range nB) J.n nB
+  wr_set capE := J.m + 9 * J.n
+  wr_set embRList := embRListStep (List.range nB) J.n nB
   have hemb_len : embRList.length = J.n := length_embRListStep _ J.n nB
   have hfit_all : hBk + 5 + (capE + capE) + C_B.n + capE +
       cylEmitLiftSpace J.n J.m numC (start N numC) capE + r < 2 ^ w := by
-    unfold cylTorsoPhase2Space at hfit; dsimp only [capE] at hfit ⊢; linarith only [hfit]
-  have hn3_lt : J.n + J.n + J.n < 2 ^ w := by dsimp only [capE] at hfit_all; linarith only [hfit_all]
-  have hcapE_lt : capE < 2 ^ w := by linarith only [hfit_all]
-  have hnc1_lt : numC + 1 < 2 ^ w := by linarith only [hnumC_le, hoffFit]
-  have hw1 : 1 < 2 ^ w := by linarith only [hw2]
+    unfold cylTorsoPhase2Space at hfit; dsimp only [capE] at hfit ⊢; wr_linarith only [hfit]
+  have hn3_lt : J.n + J.n + J.n < 2 ^ w := by dsimp only [capE] at hfit_all; wr_linarith only [hfit_all]
+  have hcapE_lt : capE < 2 ^ w := by wr_linarith only [hfit_all]
+  have hnc1_lt : numC + 1 < 2 ^ w := by wr_linarith only [hnumC_le, hoffFit]
+  have hw1 : 1 < 2 ^ w := by wr_linarith only [hw2]
   -- Split `Assn.free hBk` into header (5) + outE (2*capE) + ovj (C_B.n) + oej (capE) + emitMax + r.
   let u_emitMax := cylEmitLiftSpace J.n J.m numC (start N numC) capE
   have hsp_split : (cylTorsoPhase2Space J.n J.m C_B.n + u_emitMax) + r =
@@ -758,24 +759,24 @@ theorem cylTorsoPhase2_meets {w : ℕ} {p : Program} {f copyP loopP emitLiftP : 
     simp [Assn.free, Assn.list, mul_assoc]
   sep_apply h5_eq
   sep_step -- n3 := n + n + n
-  have hcapE_lt1 : J.m + n3 + n3 + n3 < 2 ^ w := by dsimp only [capE] at hfit_all; linarith only [hn3, hfit_all]
+  have hcapE_lt1 : J.m + n3 + n3 + n3 < 2 ^ w := by dsimp only [capE] at hfit_all; wr_linarith only [hn3, hfit_all]
   sep_step -- capE := m + n3 + n3 + n3
-  have hcapE_eq : capE_1 = capE := by dsimp only [capE]; linarith only [hcapE_1, hn3]
+  have hcapE_eq : capE_1 = capE := by dsimp only [capE]; wr_linarith only [hcapE_1, hn3]
   sep_step -- stPtr := hBk
-  have hovj_lt : hBk + 5 + capE_1 + capE_1 < 2 ^ w := by linarith only [hcapE_eq, hfit_all]
+  have hovj_lt : hBk + 5 + capE_1 + capE_1 < 2 ^ w := by wr_linarith only [hcapE_eq, hfit_all]
   sep_step -- ovjPtr := stPtr + 5 + capE + capE
-  have hovj_eq : ovjPtr = hBk + 5 + (capE + capE) := by linarith only [hovjPtr, hcapE_eq]
-  have hoej_lt : ovjPtr + C_B.n < 2 ^ w := by linarith only [hovj_eq, hfit_all]
+  have hovj_eq : ovjPtr = hBk + 5 + (capE + capE) := by wr_linarith only [hovjPtr, hcapE_eq]
+  have hoej_lt : ovjPtr + C_B.n < 2 ^ w := by wr_linarith only [hovj_eq, hfit_all]
   sep_step -- oejPtr := ovjPtr + crN
-  have hoej_eq : oejPtr = hBk + 5 + (capE + capE) + C_B.n := by linarith only [hoejPtr, hovj_eq]
-  have hhpEnd_lt : oejPtr + capE_1 < 2 ^ w := by linarith only [hoej_eq, hcapE_eq, hfit_all]
+  have hoej_eq : oejPtr = hBk + 5 + (capE + capE) + C_B.n := by wr_linarith only [hoejPtr, hovj_eq]
+  have hhpEnd_lt : oejPtr + capE_1 < 2 ^ w := by wr_linarith only [hoej_eq, hcapE_eq, hfit_all]
   sep_step -- hpEnd := oejPtr + capE
   let hpEnd := hBk + 5 + (capE + capE) + C_B.n + capE
-  have hhpEnd_eq : oejPtr + capE_1 = hpEnd := by dsimp only [hpEnd]; linarith only [hoej_eq, hcapE_eq]
+  have hhpEnd_eq : oejPtr + capE_1 = hpEnd := by dsimp only [hpEnd]; wr_linarith only [hoej_eq, hcapE_eq]
   sep_step; sep_step; sep_step -- mem[stPtr..stPtr+2]
   -- Copy `C_B.edges` into `hBk + 5`.
-  have hcrm2_le : C_B.m + C_B.m ≤ capE + capE := by dsimp only [capE]; omega
-  have hout_split : capE + capE = (C_B.m + C_B.m) + (capE + capE - (C_B.m + C_B.m)) := by omega
+  have hcrm2_le : C_B.m + C_B.m ≤ capE + capE := by dsimp only [capE]; wr_omega
+  have hout_split : capE + capE = (C_B.m + C_B.m) + (capE + capE - (C_B.m + C_B.m)) := by wr_omega
   sep_apply (congrArg (Assn.free (hBk + 5)) hout_split)
   sep_apply free_split (hBk + 5) (C_B.m + C_B.m) (capE + capE - (C_B.m + C_B.m))
   have hcrE_len : (edgeCells C_B.edges).length = C_B.m + C_B.m := length_edgeCells _
@@ -792,12 +793,12 @@ theorem cylTorsoPhase2_meets {w : ℕ} {p : Program} {f copyP loopP emitLiftP : 
       Assn.list oejPtr (Wram.padList capE (List.replicate C_B.m 0)) := by
     unfold Wram.padList Assn.free
     rw [List.length_replicate, ← List.replicate_add]
-    have h1 : C_B.m + (capE - C_B.m) = capE := by dsimp only [capE]; omega
+    have h1 : C_B.m + (capE - C_B.m) = capE := by dsimp only [capE]; wr_omega
     rw [h1]
   sep_apply hoej_init
   have hNlt_emb : ∀ c < numC, ∀ x ∈ N c, x < embRList.length := fun c hc x hx => by
     rw [hemb_len]; exact ((hComp.2.2.2.2.2.2.2 c hc).2 x).mp hx |>.1
-  have hcap_loop : C_B.m + 9 * numC ≤ capE := by dsimp only [capE]; omega
+  have hcap_loop : C_B.m + 9 * numC ≤ capE := by dsimp only [capE]; wr_omega
   sep_step from (C_B, numC, N, embRList, capE) -- d1 := loopP(...)
   -- Congruence `embRList.getD · 0` = `id` on `compactGraph`.
   have hT_congr : compactGraph C_B numC N (fun x => embRList.getD x 0) (torsoRep N) =
@@ -809,26 +810,26 @@ theorem cylTorsoPhase2_meets {w : ℕ} {p : Program} {f copyP loopP emitLiftP : 
   sep_apply (congrArg (fun g0 : Graph => (hBk + 1 ↦ g0.m)) hT_congr)
   have hTn_eq : T.n = C_B.n := by rw [← hT_def]; exact torso_compactGraph_n C_B numC N
   have hTm_le_3 : T.m ≤ C_B.m + 3 * numC := by rw [← hT_def]; exact torso_compactGraph_m_le hN3
-  have hTm_le_capE : T.m ≤ capE := by dsimp only [capE]; omega
+  have hTm_le_capE : T.m ≤ capE := by dsimp only [capE]; wr_omega
   have hOE_le_Tm : origE.length ≤ T.m := by
     rw [hOE_len, ← hT_def]; change C_B.m ≤ (compactEdgesPrefix C_B N id (torsoRep N) numC).length
     rw [cylEdgeOff_eq_length]; exact cylEdgeOff_mono C_B (torsoRep N) (Nat.zero_le _)
   have hu_emit_le : cylEmitLiftSpace J.n J.m numC (start N numC) T.m ≤ u_emitMax := by
-    dsimp only [u_emitMax, cylEmitLiftSpace]; linarith only [hTm_le_capE]
+    dsimp only [u_emitMax, cylEmitLiftSpace]; wr_linarith only [hTm_le_capE]
   have hrem_emit : u_emitMax + r =
       cylEmitLiftSpace J.n J.m numC (start N numC) T.m +
         ((u_emitMax - cylEmitLiftSpace J.n J.m numC (start N numC) T.m) + r) := by
-    have := Nat.add_sub_of_le hu_emit_le; linarith only [this]
+    have := Nat.add_sub_of_le hu_emit_le; wr_linarith only [this]
   sep_apply (congrArg (fun a => (hBk + 2 ↦ a)) hhpEnd_eq)
   sep_apply (congrArg (Assn.free hpEnd) hrem_emit)
   sep_apply (congrArg (fun n => (hBk ↦ n)) hTn_eq.symm)
-  have hst5_lt : hBk + 5 < 2 ^ w := by linarith only [hfit_all]
-  have hovj_lt' : ovjPtr < 2 ^ w := by linarith only [hovj_eq, hfit_all]
-  have hoej_lt' : oejPtr < 2 ^ w := by linarith only [hoej_eq, hfit_all]
-  have hTn_lt' : T.n < 2 ^ w := by linarith only [hTn_eq, hfit_all]
+  have hst5_lt : hBk + 5 < 2 ^ w := by wr_linarith only [hfit_all]
+  have hovj_lt' : ovjPtr < 2 ^ w := by wr_linarith only [hovj_eq, hfit_all]
+  have hoej_lt' : oejPtr < 2 ^ w := by wr_linarith only [hoej_eq, hfit_all]
+  have hTn_lt' : T.n < 2 ^ w := by wr_linarith only [hTn_eq, hfit_all]
   have hhp_emit_fit : hpEnd + cylEmitLiftSpace J.n J.m numC (start N numC) T.m +
       ((u_emitMax - cylEmitLiftSpace J.n J.m numC (start N numC) T.m) + r) < 2 ^ w := by
-    dsimp only [hpEnd]; linarith only [hrem_emit, hfit_all]
+    dsimp only [hpEnd]; wr_linarith only [hrem_emit, hfit_all]
   sep_step from (J, T, numC, L, N, origE, hpEnd,
       (u_emitMax - cylEmitLiftSpace J.n J.m numC (start N numC) T.m) + r) -- endHp := emitLiftP(...)
   -- Pack output heap via `cylTorsoPhase2_pack`.
@@ -850,7 +851,7 @@ theorem cylTorsoPhase2_meets {w : ℕ} {p : Program} {f copyP loopP emitLiftP : 
   subst hovj_eq hoej_eq
   rw [← hT_def] at hTn_eq hTm_le_capE hOE_le_Tm ⊢
   sep_step -- return endHp
-  · unfold cylTorsoPhase2Cost; rw [hOE_len]; push_cast; linarith
+  · unfold cylTorsoPhase2Cost; rw [hOE_len]; push_cast; wr_linarith
 
 /-- Top-level clique-torso builder on relabeled `(J_σ, Ω_T)` with 4-linked bag `Finset.range nB`,
 returning `endHp` and storing the 10-word `LiftPtrs` header at `hdrPtr`. -/
@@ -924,7 +925,7 @@ private lemma cylTorso_pack_scr {hp hBk tEncLen ovjPtr oejPtr capE tM : ℕ} :
     Assn.block (oejPtr + tM) (capE - tM) ≤
     cylTorsoScrAssn hp hBk hBk tEncLen ovjPtr oejPtr capE tM := by
   unfold cylTorsoScrAssn
-  have h1 : hBk + 3 - hBk = 3 := by omega
+  have h1 : hBk + 3 - hBk = 3 := by wr_omega
   rw [h1]
 
 private lemma cylTorsoPhase1_rew {a1 b1 a2 b2 a3 b3 gN gM numC : ℕ} {C_B : Graph}
@@ -946,17 +947,17 @@ theorem cylTorsoBuild_meets {w : ℕ} {p : Program} {f ph1P ph2P : ℕ}
   sep_enter ⟨J, Ω_T, nB, r⟩ with hSJ hnB hLinked hjFit homFit hhdrFit hhpFit
   have hJ : J.IsValid := hSJ.1
   have hJsz : J.size = J.n + J.m := rfl
-  have hw2 : 2 < 2 ^ w := by unfold cylTorsoBuildSpace at hhpFit; omega
+  have hw2 : 2 < 2 ^ w := by unfold cylTorsoBuildSpace at hhpFit; wr_omega
   have hph1_le : cylPhase1Space J.n J.m ≤ cylTorsoBuildSpace J.size := by
-    unfold cylPhase1Space cylTorsoBuildSpace; rw [hJsz]; omega
-  have hph1_pre_fit : hp + cylPhase1Space J.n J.m < 2 ^ w := by linarith only [hph1_le, hhpFit]
+    unfold cylPhase1Space cylTorsoBuildSpace; rw [hJsz]; wr_omega
+  have hph1_pre_fit : hp + cylPhase1Space J.n J.m < 2 ^ w := by wr_linarith only [hph1_le, hhpFit]
   sep_apply Wram.list_encode_eq jPtr J
   sep_step -- n := mem[jPtr]
   sep_step -- m := mem[jPtr + 1]
   sep_apply (Wram.list_encode_eq jPtr J).symm
   have hsp1_eq : cylTorsoBuildSpace J.size + r =
       cylPhase1Space J.n J.m + ((cylTorsoBuildSpace J.size - cylPhase1Space J.n J.m) + r) := by
-    have := Nat.add_sub_of_le hph1_le; linarith only [this]
+    have := Nat.add_sub_of_le hph1_le; wr_linarith only [this]
   sep_apply (congrArg (Assn.free hp) hsp1_eq)
   sep_apply free_split hp (cylPhase1Space J.n J.m) _
   sep_step from (J, nB, hp) with hComp hstartN -- numC := ph1P(...)
@@ -975,24 +976,24 @@ theorem cylTorsoBuild_meets {w : ℕ} {p : Program} {f ph1P ph2P : ℕ}
   have hph1_fit : hp + J.n + (J.n + 1 + (J.m + J.m) + (J.m + J.m)) +
       (1 + 1 + (J.m + J.m) + J.n + J.m + J.n) + J.n +
       (J.n + (J.n + 1) + (J.m + J.m) + J.n + J.n + 1) < 2 ^ w := by
-    unfold cylPhase1Space at hph1_le; linarith only [hph1_le, hhpFit]
+    unfold cylPhase1Space at hph1_le; wr_linarith only [hph1_le, hhpFit]
   sep_step -- n2 := n + n
   sep_step -- m2g := m + m
-  have hhInd_lt : hp + n2 + 1 + m2g + m2g < 2 ^ w := by linarith only [hn2, hm2g, hph1_fit]
+  have hhInd_lt : hp + n2 + 1 + m2g + m2g < 2 ^ w := by wr_linarith only [hn2, hm2g, hph1_fit]
   sep_step -- hInd
-  have hhInd_eq : hInd = hp + J.n + (J.n + 1 + (J.m + J.m) + (J.m + J.m)) := by linarith only [hhInd, hn2, hm2g]
-  have hhEmb_lt : hInd + 2 + m2g + n2 + J.m < 2 ^ w := by linarith only [hhInd_eq, hn2, hm2g, hph1_fit]
+  have hhInd_eq : hInd = hp + J.n + (J.n + 1 + (J.m + J.m) + (J.m + J.m)) := by wr_linarith only [hhInd, hn2, hm2g]
+  have hhEmb_lt : hInd + 2 + m2g + n2 + J.m < 2 ^ w := by wr_linarith only [hhInd_eq, hn2, hm2g, hph1_fit]
   sep_step -- hEmb
   have hhEmb_eq : hEmb = hp + J.n + (J.n + 1 + (J.m + J.m) + (J.m + J.m)) +
-      (1 + 1 + (J.m + J.m) + J.n + J.m + J.n) := by linarith only [hhEmb, hhInd_eq, hn2, hm2g]
-  have hhOff_lt : hEmb + J.n < 2 ^ w := by linarith only [hhEmb_eq, hph1_fit]
+      (1 + 1 + (J.m + J.m) + J.n + J.m + J.n) := by wr_linarith only [hhEmb, hhInd_eq, hn2, hm2g]
+  have hhOff_lt : hEmb + J.n < 2 ^ w := by wr_linarith only [hhEmb_eq, hph1_fit]
   sep_step -- hOff
   have hhOff_eq : hOff = hp + J.n + (J.n + 1 + (J.m + J.m) + (J.m + J.m)) +
-      (1 + 1 + (J.m + J.m) + J.n + J.m + J.n) + J.n := by linarith only [hhOff, hhEmb_eq]
-  have hhBk_lt : hOff + n2 + n2 + m2g + 2 < 2 ^ w := by linarith only [hhOff_eq, hn2, hm2g, hph1_fit]
+      (1 + 1 + (J.m + J.m) + J.n + J.m + J.n) + J.n := by wr_linarith only [hhOff, hhEmb_eq]
+  have hhBk_lt : hOff + n2 + n2 + m2g + 2 < 2 ^ w := by wr_linarith only [hhOff_eq, hn2, hm2g, hph1_fit]
   sep_step -- hBk
   have hhBk_eq : hBk = hp + cylPhase1Space J.n J.m := by
-    unfold cylPhase1Space; linarith only [hhBk, hhOff_eq, hn2, hm2g]
+    unfold cylPhase1Space; wr_linarith only [hhBk, hhOff_eq, hn2, hm2g]
   sep_apply cylTorsoPhase1_rew (C_B := C_B) (origE := origE) (embR := embRList) (L := L) (N := N)
     hhInd_eq.symm hhEmb_eq.symm hhOff_eq.symm
   sep_step; sep_step -- crN, crM
@@ -1002,33 +1003,33 @@ theorem cylTorsoBuild_meets {w : ℕ} {p : Program} {f ph1P ph2P : ℕ}
   have htot_sp : cylPhase1Space J.n J.m + u_ph2 + u_emitMax ≤ cylTorsoBuildSpace J.size := by
     dsimp only [u_ph2, u_emitMax, capE]
     unfold cylPhase1Space cylTorsoPhase2Space cylEmitLiftSpace cylTorsoBuildSpace
-    dsimp only; rw [hJsz]; omega
+    dsimp only; rw [hJsz]; wr_omega
   let tailSp := cylTorsoBuildSpace J.size - cylPhase1Space J.n J.m - u_ph2 - u_emitMax
   have hrem_split : (cylTorsoBuildSpace J.size - cylPhase1Space J.n J.m) + r =
       (u_ph2 + u_emitMax) + (tailSp + r) := by
-    dsimp only [tailSp]; omega
+    dsimp only [tailSp]; wr_omega
   have hph2_fit : hBk + (cylTorsoPhase2Space J.n J.m C_B.n +
       cylEmitLiftSpace J.n J.m numC (start N numC) (J.m + 9 * J.n)) + (tailSp + r) < 2 ^ w := by
-    dsimp only [u_ph2, u_emitMax, capE] at hrem_split; linarith only [hhBk_eq, hsp1_eq, hrem_split, hhpFit]
-  have hhInd2_lt : hInd + 2 < 2 ^ w := by linarith only [hhInd_eq, hph1_fit]
-  have hhInd2mn_lt : hInd + 2 + m2g + J.n < 2 ^ w := by linarith only [hhInd_eq, hm2g, hph1_fit]
+    dsimp only [u_ph2, u_emitMax, capE] at hrem_split; wr_linarith only [hhBk_eq, hsp1_eq, hrem_split, hhpFit]
+  have hhInd2_lt : hInd + 2 < 2 ^ w := by wr_linarith only [hhInd_eq, hph1_fit]
+  have hhInd2mn_lt : hInd + 2 + m2g + J.n < 2 ^ w := by wr_linarith only [hhInd_eq, hm2g, hph1_fit]
   have hoe_fit : hInd + 2 + m2g + J.n + origE.length < 2 ^ w := by
-    linarith only [hhInd_eq, hm2g, hOE_len, hCB_m_le, hph1_fit]
+    wr_linarith only [hhInd_eq, hm2g, hOE_len, hCB_m_le, hph1_fit]
   have hoff_fit : hOff + J.n + J.n + 1 + start N numC < 2 ^ w := by
-    linarith only [hhOff_eq, hstartN, hph1_fit]
-  have hom_lt : omPtr < 2 ^ w := by linarith only [homFit]
+    wr_linarith only [hhOff_eq, hstartN, hph1_fit]
+  have hom_lt : omPtr < 2 ^ w := by wr_linarith only [homFit]
   sep_apply (congrArg (fun a => Assn.free a ((cylTorsoBuildSpace J.size - cylPhase1Space J.n J.m) + r)) hhBk_eq.symm)
   sep_apply (congrArg (Assn.free hBk) hrem_split)
-  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + J.n) origE) (show J.m + J.m = m2g by linarith only [hm2g]))
+  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + J.n) origE) (show J.m + J.m = m2g by wr_linarith only [hm2g]))
   dsimp only [u_ph2, u_emitMax, capE]
   sep_step from (J, C_B, nB, numC, L, N, origE, hBk, tailSp + r)
     with hTn_eq hTm_le_capE hOE_le_Tm hend_eq -- endHp := ph2P(...)
-  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + J.n) origE) (show m2g = J.m + J.m by linarith only [hm2g]))
+  sep_apply (congrArg (fun a => Assn.list (hInd + 2 + a + J.n) origE) (show m2g = J.m + J.m by wr_linarith only [hm2g]))
   sep_apply cylTorsoPhase1_rew (C_B := C_B) (origE := origE) (embR := embRList) (L := L) (N := N)
     hhInd_eq hhEmb_eq hhOff_eq
-  sep_apply cylPhase1_collapse hCB_m_le (by linarith only [hOE_len, hCB_m_le]) hemb_len hL_len hnumC_le hstartN
+  sep_apply cylPhase1_collapse hCB_m_le (by wr_linarith only [hOE_len, hCB_m_le]) hemb_len hL_len hnumC_le hstartN
   sep_apply (congrArg (Assn.block hp) (show cylPhase1Space J.n J.m = hBk - hp by
-    exact Nat.eq_sub_of_add_eq (by linarith only [hhBk_eq])))
+    exact Nat.eq_sub_of_add_eq (by wr_linarith only [hhBk_eq])))
   generalize hT_def : compactGraph C_B numC N id (torsoRep N) = T
   rw [hT_def] at hTn_eq hTm_le_capE hOE_le_Tm hend_eq
   sep_apply cylTorso_pack_scr
@@ -1040,20 +1041,20 @@ theorem cylTorsoBuild_meets {w : ℕ} {p : Program} {f ph1P ph2P : ℕ}
   have hProps : CylTorsoProps nB J Ω_T T numC L N := by
     rw [← hT_def, ← hCB_def]
     exact mk_cylTorsoProps hJ hnB hLinked hComp hstartN
-  have hBk_ge : hp ≤ hBk := by linarith only [hhBk_eq]
+  have hBk_ge : hp ≤ hBk := by wr_linarith only [hhBk_eq]
   have hovj_ge : hBk + 3 + T.encode.length ≤ hBk + 5 + (capE + capE) := by
-    dsimp only [capE]; omega
-  have hoej_eq' : hBk + 5 + (capE + capE) + T.n = hBk + 5 + (capE + capE) + C_B.n := by omega
+    dsimp only [capE]; wr_omega
+  have hoej_eq' : hBk + 5 + (capE + capE) + T.n = hBk + 5 + (capE + capE) + C_B.n := by wr_omega
   have hend_le : endHp ≤ hp + cylTorsoBuildSpace J.size := by
     have h1 : endHp ≤ hp + cylPhase1Space J.n J.m + u_ph2 + u_emitMax := by
       dsimp only [u_ph2, u_emitMax, cylTorsoPhase2Space, cylEmitLiftSpace, capE]
-      linarith only [hend_eq, hhBk_eq, hTm_le_capE]
-    linarith only [h1, htot_sp]
+      wr_linarith only [hend_eq, hhBk_eq, hTm_le_capE]
+    wr_linarith only [h1, htot_sp]
   have htot_ct : cylPhase1Cost J.n J.m + cylTorsoPhase2Cost J.n J.m C_B.m numC (start N numC) + 150 ≤
       cylTorsoBuildCost J.size := by
     unfold cylPhase1Cost cylTorsoPhase2Cost cylEmitLiftCost cylTorsoBuildCost
       Wram.incBuildCost Wram.inducedSubgraphCost Wram.compOffCost
-    rw [hJsz]; omega
+    rw [hJsz]; wr_omega
   rw [← hCB_def] at hoej_eq' htot_ct ⊢
   rw [← hOE_def]
   sep_step -- return endHp
@@ -1095,7 +1096,7 @@ theorem cylPadCount_size_ge (T : Graph) (Ω : List ℕ) (minSz : ℕ) :
     minSz ≤ (padLoops T Ω (cylPadCount T minSz)).size := by
   unfold Graph.size cylPadCount
   rw [padLoops_m]
-  simp only [padLoops, Graph.size]; omega
+  simp only [padLoops, Graph.size]; wr_omega
 
 def cylEmitPadSocietySpec (w : ℕ) : Spec (Graph × List ℕ × ℕ × ℕ) where
   pre := fun (T, Ω, minSz, r) args =>
@@ -1136,16 +1137,16 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     (hcopy : Meets w p copyP ((copySpec w).withCost fun x _ => 17 * x.1.length + 10)) :
     Meets w p f (cylEmitPadSocietySpec w) := by
   sep_enter ⟨T, Ω, minSz, r⟩ with hST hΩ_pos htFit homFit hminFit hTszFit hdstFit hw1
-  set pad := cylPadCount T minSz
-  set S_pad : Society := ⟨padLoops T Ω pad, Ω⟩
+  wr_set pad := cylPadCount T minSz
+  wr_set S_pad : Society := ⟨padLoops T Ω pad, Ω⟩
   have hTp_m : (padLoops T Ω pad).m = T.m + pad := padLoops_m T Ω pad
   have hSp_len : S_pad.encode.length = 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1) := by
     simp only [S_pad, Society.encode, List.length_append, graph_encode_length, hTp_m,
       encList, List.length_cons]
     ring
   have hdst_all : dst + 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1) + r < 2 ^ w := by
-    rw [hSp_len] at hdstFit; omega
-  have ht2 : tPtr + 2 < 2 ^ w := by have := graph_encode_length T; omega
+    rw [hSp_len] at hdstFit; wr_omega
+  have ht2 : tPtr + 2 < 2 ^ w := by have := graph_encode_length T; wr_omega
   -- Split `Assn.free dst (S_pad.encode.length + r)`
   have hsp_split : S_pad.encode.length + r =
       2 + ((T.m + T.m) + ((pad + pad) + ((Ω.length + 1) + r))) := by
@@ -1171,14 +1172,14 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     have htE_len : (edgeCells T.edges).length = T.m + T.m := length_edgeCells _
     sep_step from (edgeCells T.edges, List.replicate (T.m + T.m) 0) -- d1 := copyP(...)
     sep_apply (Wram.list_encode_eq tPtr T).symm
-    have hom_len1 : 1 < (encList Ω).length := by simp [encList]; omega
+    have hom_len1 : 1 < (encList Ω).length := by simp [encList]; wr_omega
     have hom_get1 : (encList Ω)[1]'hom_len1 = Ω.getD 0 0 := by
       simp only [encList, List.getElem_cons_succ]
       exact (List.getD_eq_getElem Ω 0 hΩ_pos).symm
     sep_step -- w0 := mem[omPtr + 1]
     rw [hom_get1] at hw0; subst hw0
     sep_step -- eEnd := dst + 2 + tM2
-    have heEnd_eq : eEnd = dst + 2 + (T.m + T.m) := by omega
+    have heEnd_eq : eEnd = dst + 2 + (T.m + T.m) := by wr_omega
     sep_apply (congrArg (fun a => Assn.free a (pad + pad)) heEnd_eq.symm)
     sep_apply (show Assn.free eEnd (pad + pad) =
         Assn.list eEnd (Wram.padList (pad + pad) (edgeCells (List.replicate 0 (Ω.getD 0 0, Ω.getD 0 0)))) by
@@ -1192,10 +1193,10 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         Assn.list eEnd (Wram.padList (pad + pad) (edgeCells (List.replicate i (Ω.getD 0 0, Ω.getD 0 0)))),
         Assn.free (dst + 2 + (T.m + T.m) + (pad + pad)) (Ω.length + 1),
         Assn.free (dst + 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1)) r]⟩
-    · have hhi' : i < pad := by omega
+    · have hhi' : i < pad := by wr_omega
       have hpad_len : (Wram.padList (pad + pad)
           (edgeCells (List.replicate i (Ω.getD 0 0, Ω.getD 0 0)))).length = pad + pad :=
-        Wram.length_padList (by rw [length_edgeCells, List.length_replicate]; omega)
+        Wram.length_padList (by rw [length_edgeCells, List.length_replicate]; wr_omega)
       sep_step; sep_step
       exact padList_set_two_loop hhi' (Ω.getD 0 0)
     · have hfull_pad : Wram.padList (pad + pad) (edgeCells (List.replicate pad (Ω.getD 0 0, Ω.getD 0 0))) =
@@ -1207,7 +1208,7 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       have hom_eq : omLen = Ω.length := by simpa [encList] using homLen
       subst hom_eq
       sep_step -- omDst := eEnd + pad + pad
-      have homDst_eq : omDst = dst + 2 + (T.m + T.m) + (pad + pad) := by omega
+      have homDst_eq : omDst = dst + 2 + (T.m + T.m) + (pad + pad) := by wr_omega
       sep_apply (congrArg (fun a => Assn.free a (Ω.length + 1)) homDst_eq.symm)
       sep_apply (show Assn.free omDst (Ω.length + 1) = Assn.list omDst (List.replicate (Ω.length + 1) 0) from rfl)
       have henc_len : (encList Ω).length = Ω.length + 1 := by simp [encList]
@@ -1239,23 +1240,23 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
           _ = Assn.list dst S_pad.encode := by
                 unfold S_pad Society.encode; rw [Assn.list_append]
       sep_apply hmerge
-      have hret_eq : omDst + Ω.length + 1 = dst + S_pad.encode.length := by omega
+      have hret_eq : omDst + Ω.length + 1 = dst + S_pad.encode.length := by wr_omega
       sep_apply (congrArg (fun a => Assn.free a r) (show dst + 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1) =
-        dst + S_pad.encode.length by omega))
+        dst + S_pad.encode.length by wr_omega))
       sep_step -- return omDst + omLen + 1
-  · have hpad0 : pad = 0 := by dsimp only [pad, cylPadCount, Graph.size]; omega
+  · have hpad0 : pad = 0 := by dsimp only [pad, cylPadCount, Graph.size]; wr_omega
     sep_step; sep_step; sep_step; sep_step -- skip, mem[dst], mem[dst+1], tM2
     sep_apply (show Assn.free (dst + 2) (T.m + T.m) = Assn.list (dst + 2) (List.replicate (T.m + T.m) 0) from rfl)
     have htE_len : (edgeCells T.edges).length = T.m + T.m := length_edgeCells _
     sep_step from (edgeCells T.edges, List.replicate (T.m + T.m) 0) -- d1 := copyP(...)
     sep_apply (Wram.list_encode_eq tPtr T).symm
-    have hom_len1 : 1 < (encList Ω).length := by simp [encList]; omega
+    have hom_len1 : 1 < (encList Ω).length := by simp [encList]; wr_omega
     have hom_get1 : (encList Ω)[1]'hom_len1 = Ω.getD 0 0 := by
       simp only [encList, List.getElem_cons_succ]
       exact (List.getD_eq_getElem Ω 0 hΩ_pos).symm
     sep_step -- w0
     sep_step -- eEnd
-    have heEnd_eq : eEnd = dst + 2 + (T.m + T.m) := by omega
+    have heEnd_eq : eEnd = dst + 2 + (T.m + T.m) := by wr_omega
     -- `pad = 0`, so the `for i in 0 .. 0` loop runs 0 times!
     sep_for fun i =>
       ⟨[tPtr, omPtr, minSz, dst, T.n, T.m, sz, 0, tM2, 0, w0, eEnd, i, 0, 0, 0],
@@ -1266,12 +1267,12 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
         Assn.free (dst + 2 + (T.m + T.m)) (pad + pad),
         Assn.free (dst + 2 + (T.m + T.m) + (pad + pad)) (Ω.length + 1),
         Assn.free (dst + 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1)) r]⟩
-    · omega
+    · wr_omega
     · sep_step -- omLen
       have hom_eq : omLen = Ω.length := by simpa [encList] using homLen
       subst hom_eq
       sep_step -- omDst := eEnd + 0 + 0
-      have homDst_eq : omDst = dst + 2 + (T.m + T.m) + (pad + pad) := by omega
+      have homDst_eq : omDst = dst + 2 + (T.m + T.m) + (pad + pad) := by wr_omega
       sep_apply (congrArg (fun a => Assn.free a (Ω.length + 1)) homDst_eq.symm)
       sep_apply (show Assn.free omDst (Ω.length + 1) = Assn.list omDst (List.replicate (Ω.length + 1) 0) from rfl)
       have henc_len : (encList Ω).length = Ω.length + 1 := by simp [encList]
@@ -1293,9 +1294,9 @@ theorem cylEmitPadSociety_meets {w : ℕ} {p : Program} {f copyP : ℕ}
           _ = Assn.list dst S_pad.encode := by
                 rw [h1]; unfold S_pad Society.encode; rw [hTp0, Assn.list_append]
       sep_apply hmerge0
-      have hret_eq : omDst + Ω.length + 1 = dst + S_pad.encode.length := by omega
+      have hret_eq : omDst + Ω.length + 1 = dst + S_pad.encode.length := by wr_omega
       sep_apply (congrArg (fun a => Assn.free a r) (show dst + 2 + (T.m + T.m) + (pad + pad) + (Ω.length + 1) =
-        dst + S_pad.encode.length by omega))
+        dst + S_pad.encode.length by wr_omega))
       sep_step -- return omDst + omLen + 1
 
 end

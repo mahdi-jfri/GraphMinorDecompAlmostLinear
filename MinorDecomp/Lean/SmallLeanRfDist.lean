@@ -52,17 +52,17 @@ lemma iterate_rfP_lt (m y : ℕ) (h : 0 < x.rfP^[m + 1] y) : x.rfP^[m + 1] y < y
   | zero =>
     simp only [zero_add, Function.iterate_one] at h ⊢
     rcases Nat.eq_zero_or_pos y with rfl | hy
-    · rw [x.rfP_zero] at h; omega
+    · rw [x.rfP_zero] at h; wr_omega
     · exact x.rfP_lt hy
   | succ m ih =>
     rw [Function.iterate_succ_apply] at h ⊢
     have hp : 0 < x.rfP y := by
       rcases Nat.eq_zero_or_pos (x.rfP y) with h0 | h0
-      · rw [h0, x.iterate_rfP_zero] at h; omega
+      · rw [h0, x.iterate_rfP_zero] at h; wr_omega
       · exact h0
     have hy : 0 < y := by
       rcases Nat.eq_zero_or_pos y with rfl | hy
-      · rw [x.rfP_zero] at hp; omega
+      · rw [x.rfP_zero] at hp; wr_omega
       · exact hy
     exact (ih _ h).trans (x.rfP_lt hy)
 
@@ -71,8 +71,8 @@ def Below (c y : ℕ) : Prop := ∃ m, x.rfP^[m + 1] y = c
 
 lemma lt_of_below {c y : ℕ} (hc : 0 < c) (h : x.Below c y) : c < y := by
   obtain ⟨m, hm⟩ := h
-  have := x.iterate_rfP_lt m y (by omega)
-  omega
+  have := x.iterate_rfP_lt m y (by wr_omega)
+  wr_omega
 
 /-- The edges of the result join a node to its parent. -/
 lemma out_adj_iff {a b : Fin x.out.k} (h : x.out.tree.Adj a b) :
@@ -115,9 +115,9 @@ lemma out_tdist_step {a c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) (ha : a <
   have hT : x.out.tree.IsTree := x.out_tree.2.2
   have hk : x.out.k = x.ord.length := x.out_k
   have hp := x.rfP_lt hc0
-  set A : Fin x.out.k := ⟨a, by omega⟩
-  set C : Fin x.out.k := ⟨c, by omega⟩
-  set Q : Fin x.out.k := ⟨x.rfP c, by omega⟩
+  wr_set A : Fin x.out.k := ⟨a, by wr_omega⟩
+  wr_set C : Fin x.out.k := ⟨c, by wr_omega⟩
+  wr_set Q : Fin x.out.k := ⟨x.rfP c, by wr_omega⟩
   have hadj : x.out.tree.Adj C Q := by
     have hQ : Q = ⟨x.ord.idxOf (x.par x.ord[c]), by
         simpa using (x.idxOf_par_lt hc hc0).trans hc⟩ := Fin.ext (x.rfP_eq hc hc0)
@@ -130,7 +130,7 @@ lemma out_tdist_step {a c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) (ha : a <
   · exact h
   · exfalso
     obtain ⟨p, hpp, -⟩ := hT.existsUnique_path C A
-    have hCA : C ≠ A := fun e => by have := congrArg Fin.val e; simp [C, A] at this; omega
+    have hCA : C ≠ A := fun e => by have := congrArg Fin.val e; simp [C, A] at this; wr_omega
     obtain ⟨y, hCy, p', rfl⟩ := SimpleGraph.Walk.exists_eq_cons_of_ne hCA p
     · have hlen := path_length_eq_dist hT hpp
       simp only [SimpleGraph.Walk.length_cons] at hlen
@@ -139,7 +139,7 @@ lemma out_tdist_step {a c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) (ha : a <
       · subst hyQ
         have := SimpleGraph.dist_le p'
         have hQA : x.out.tree.dist Q A = x.out.tree.dist A Q := SimpleGraph.dist_comm
-        omega
+        wr_omega
       · have hb : x.Below c y := by
           rcases x.out_adj_iff hCy with ⟨-, h'⟩ | ⟨-, h'⟩
           · exact ⟨0, by simpa using h'.symm⟩
@@ -152,7 +152,7 @@ lemma out_tdist_step {a c : ℕ} (hc : c < x.ord.length) (hc0 : 0 < c) (ha : a <
           exact (SimpleGraph.Walk.cons_isPath_iff _ _).mp hpp |>.2 hz
         have := x.lt_of_below hc0 (x.below_of_walk p' hb hnot)
         simp [A] at this
-        omega
+        wr_omega
 
 end RfData
 
@@ -169,9 +169,9 @@ lemma idx_inj {L u v a b : ℕ} (h : u * L + v = a * L + b) (hv : v < L) (hb : b
   have h1 : (u * L + v) % L = v := by rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hv]
   have h2 : (a * L + b) % L = b := by rw [Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt hb]
   have h3 : (u * L + v) / L = u := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hv, Nat.add_zero]
+    rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hv, Nat.add_zero]
   have h4 : (a * L + b) / L = a := by
-    rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hb, Nat.add_zero]
+    rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hb, Nat.add_zero]
   rw [h] at h1 h3
   exact ⟨h3.symm.trans h4, h1.symm.trans h2⟩
 
@@ -223,7 +223,7 @@ lemma eq_slDM_of_rfRowSt {Mt : List ℕ} (h : x.RfRowSt x.ord.length 0 Mt) : Mt 
     rw [Nat.mul_comm]; exact (Nat.div_add_mod i _).symm
   have key : ∀ q r, q < x.out.k → r < x.out.k →
       x.out.slDM.getD (q * x.out.k + r) 0 = x.out.tdist q r := fun q r hq hr => by
-    rw [List.getD_eq_getElem _ 0 (by rw [TreeDecomp.length_slDM]; nlinarith)]
+    rw [List.getD_eq_getElem _ 0 (by rw [TreeDecomp.length_slDM]; wr_nlinarith)]
     exact x.out.getElem_slDM hq hr _
   rw [hk] at key
   have e3 := h3 _ _ hq hr
@@ -260,9 +260,9 @@ theorem rfDistRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_for fun a (Q : List ℕ) => ⟨[M, x.ord.length, c, x.rfP c, a, 0], a ≤ c ∧ x.RfRowSt c a Q,
     40 * (c - a) + 5, [Assn.list M Q]⟩ with Q0
   · obtain ⟨h1, h2, h3, h4⟩ := hinv_1
-    have hlL : a * x.ord.length + x.rfP c < Q0.length := by rw [h1]; nlinarith
-    have hl1 : a * x.ord.length + c < Q0.length := by rw [h1]; nlinarith
-    have hl2 : c * x.ord.length + a < Q0.length := by rw [h1]; nlinarith
+    have hlL : a * x.ord.length + x.rfP c < Q0.length := by rw [h1]; wr_nlinarith
+    have hl1 : a * x.ord.length + c < Q0.length := by rw [h1]; wr_nlinarith
+    have hl2 : c * x.ord.length + a < Q0.length := by rw [h1]; wr_nlinarith
     have ev : Q0[a * x.ord.length + x.rfP c] = x.out.tdist a (x.rfP c) := by
       rw [← List.getD_eq_getElem _ 0]; exact h3 a _ hhi hpc
     have hstep := x.out_tdist_step hc hc0 hhi
@@ -277,23 +277,23 @@ theorem rfDistRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     rw [ev]
     refine ⟨by simp [h1], fun z hz => ?_, fun u v hu hv => ?_, fun u hu => ?_⟩
     · rw [getD_set_ne, getD_set_ne, h2 z hz]
-      · intro e; have := idx_inj e (by omega) (by omega); omega
-      · intro e; have := idx_inj e (by omega) (by omega); omega
+      · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
+      · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
     · rw [getD_set_ne, getD_set_ne, h3 u v hu hv]
-      · intro e; have := idx_inj e (by omega) (by omega); omega
-      · intro e; have := idx_inj e (by omega) (by omega); omega
+      · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
+      · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
     · rcases Nat.lt_succ_iff_lt_or_eq.mp hu with hu | rfl
       · obtain ⟨g1, g2⟩ := h4 u hu
         constructor
         · rw [getD_set_ne, getD_set_ne, g1]
-          · intro e; have := idx_inj e (by omega) (by omega); omega
-          · intro e; have := idx_inj e (by omega) (by omega); omega
+          · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
+          · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
         · rw [getD_set_ne, getD_set_ne, g2]
-          · intro e; have := idx_inj e (by omega) (by omega); omega
-          · intro e; have := idx_inj e (by omega) (by omega); omega
+          · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
+          · intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
       · constructor
         · rw [getD_set_ne, getD_set_self (by simpa using hl1), ← hstep]
-          intro e; have := idx_inj e (by omega) (by omega); omega
+          intro e; have := idx_inj e (by wr_omega) (by wr_omega); wr_omega
         · rw [getD_set_self (by simpa using hl2), ← hstep, x.tdist_comm_out]
   · sep_run
 
@@ -301,7 +301,7 @@ lemma RfData.rfRowSt_one (x : RfData) :
     x.RfRowSt 1 0 (List.replicate (x.ord.length * x.ord.length) 0) := by
   refine ⟨by simp, fun z _ => by simp [List.getD_eq_getElem?_getD], fun u v hu hv => ?_,
     fun u hu => absurd hu (Nat.not_lt_zero _)⟩
-  rw [show u = 0 by omega, show v = 0 by omega, x.tdist_self_out]
+  rw [show u = 0 by wr_omega, show v = 0 by wr_omega, x.tdist_self_out]
   simp [List.getD_eq_getElem?_getD]
 
 /-- `rfDist` fills the distance matrix of the result at `M`, row by row in the order of the
@@ -350,7 +350,7 @@ theorem rfDist_meets {w : ℕ} {p : Program} {f po row : ℕ}
     rw [← x.ordPre_full]; exact x.length_ordPre_le _ _
   obtain ⟨W, hW⟩ : ∃ W, 320 * (x.D.k + x.D.k + 1) + 50 * x.ord.length = W := ⟨_, rfl⟩
   unfold rfDistCost
-  rw [show 320 * (x.D.k + x.D.k + 1) + 50 * x.ord.length + 160 = W + 160 by omega]
+  rw [show 320 * (x.D.k + x.D.k + 1) + 50 * x.ord.length + 160 = W + 160 by wr_omega]
   sep_for fun c (Q : List ℕ) => ⟨[dm, x.D.k, x.t₁, x.t₂, kp, od, ps, x.ord.length, M, c,
       0, 0, 0, 0], 1 ≤ c ∧ c ≤ x.ord.length ∧ x.RfRowSt c 0 Q,
     (W + 140) * (x.ord.length - c) + 10,
@@ -358,9 +358,9 @@ theorem rfDist_meets {w : ℕ} {p : Program} {f po row : ℕ}
       Assn.list od (rfPad x.ord (x.D.k + x.D.k + 1)),
       Assn.list ps (rfPos x.ord (x.D.k + x.D.k + 1)), Assn.list M Q]⟩ with Q0
   · have hc : c < x.ord.length := hhi
-    have hc0 : 0 < c := by omega
+    have hc0 : 0 < c := by wr_omega
     have hlo' : c < (rfPad x.ord (x.D.k + x.D.k + 1)).length := by
-      rw [length_rfPad hLN]; omega
+      rw [length_rfPad hLN]; wr_omega
     have eq : (rfPad x.ord (x.D.k + x.D.k + 1))[c] = x.ord[c] := by
       simp [rfPad, List.getElem_append_left hc]
     obtain ⟨hanc, hkp, -⟩ := x.par_spec (x.ord_get_lt hc hc0)
@@ -371,7 +371,7 @@ theorem rfDist_meets {w : ℕ} {p : Program} {f po row : ℕ}
       simp [rfPos, hpm, x.rfP_eq hc hc0]
     have h1 : (W + 140) * (x.ord.length - c) = (W + 140) * (x.ord.length - (c + 1)) +
         (W + 140) := by
-      rw [show x.ord.length - c = x.ord.length - (c + 1) + 1 by omega, Nat.mul_add, Nat.mul_one]
+      rw [show x.ord.length - c = x.ord.length - (c + 1) + 1 by wr_omega, Nat.mul_add, Nat.mul_one]
     sep_step
     rw [eq] at hq
     subst hq

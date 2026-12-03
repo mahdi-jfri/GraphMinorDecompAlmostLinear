@@ -124,8 +124,8 @@ noncomputable def l107ChildHostFillOf {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω 
   have hmemB : ∀ c, c ∈ B.cells ↔ (∃ i, newCell i = c) ∨ c = free := by
     intro c; simp [hB_cells, List.mem_ofFn]
   have hlenB : B.cells.length = H.cells.length + 1 := by simp [hB_cells]
-  have hlt : ∀ i : Fin H.cells.length, i.1 < B.cells.length := fun i => by rw [hlenB]; omega
-  have hltF : H.cells.length < B.cells.length := by rw [hlenB]; omega
+  have hlt : ∀ i : Fin H.cells.length, i.1 < B.cells.length := fun i => by rw [hlenB]; wr_omega
+  have hltF : H.cells.length < B.cells.length := by rw [hlenB]; wr_omega
   have hgetB : ∀ j : Fin B.cells.length,
       B.cells[j] = if h : j.1 < H.cells.length then newCell ⟨j.1, h⟩ else free := by
     intro j
@@ -135,7 +135,7 @@ noncomputable def l107ChildHostFillOf {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω 
       simpa [hB_cells] using h
     by_cases h : j.1 < H.cells.length
     · rw [dite_eq_left h, List.getElem_append_left (by simpa using h)]; simp
-    · rw [dite_eq_right h, List.getElem_append_right (by simp; omega)]; simp
+    · rw [dite_eq_right h, List.getElem_append_right (by simp; wr_omega)]; simp
   have hgetB' : ∀ i : Fin H.cells.length,
       B.cells[(⟨i.1, hlt i⟩ : Fin B.cells.length)] = newCell i := fun i => by
     rw [hgetB]; exact dite_eq_left i.2
@@ -220,7 +220,7 @@ noncomputable def l107ChildHostFillOf {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω 
       · rw [dite_eq_right ha', dite_eq_left hb']; intro h; exact hfree _ h
       · have h1 : a.1 < H.cells.length + 1 := lt_of_lt_of_eq a.2 hlenB
         have h2 : b.1 < H.cells.length + 1 := lt_of_lt_of_eq b.2 hlenB
-        exact absurd (Fin.ext (by omega)) hab
+        exact absurd (Fin.ext (by wr_omega)) hab
     · intro c hc e he
       rcases (hmemB c).mp hc with ⟨i, rfl⟩ | rfl
       · rcases hnew_cases i with ⟨_, hvs, hes⟩ | ⟨o, rfl, hvs, hes⟩
@@ -243,7 +243,7 @@ noncomputable def l107ChildHostFillOf {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω 
           · exact Or.inr ⟨o, ho, (hes e).mp he⟩
         · rw [dite_eq_right hj] at he
           have h1 : j.1 < H.cells.length + 1 := lt_of_lt_of_eq j.2 hlenB
-          exact Or.inr ⟨by omega, (hfreeE e).mp he⟩
+          exact Or.inr ⟨by wr_omega, (hfreeE e).mp he⟩
       intro e he
       rcases hE_cov e he with he0 | ⟨o, heo⟩ | hef
       · obtain ⟨i, hei, huniq⟩ := hcovE e he0
@@ -326,7 +326,7 @@ noncomputable def l107ChildHostFillOf {G : Graph} {V₀ E₀ V E : Set ℕ} {Ω 
         · exact absurd hvo (hVf_Vh v hvf o)
       · have h1 : a.1 < H.cells.length + 1 := lt_of_lt_of_eq a.2 hlenB
         have h2 : b.1 < H.cells.length + 1 := lt_of_lt_of_eq b.2 hlenB
-        exact absurd (Fin.ext (by omega)) hab
+        exact absurd (Fin.ext (by wr_omega)) hab
   let holesB : Fin k → Fin B.cells.length := fun o => ⟨(hole o).1, hlt (hole o)⟩
   have hgetHole : ∀ o, B.cells[holesB o] = newCell (hole o) := fun o => hgetB' (hole o)
   refine ⟨⟨B, holesB, hrend, hχ, hor,
@@ -551,7 +551,7 @@ theorem l107ChildHostRend_encode_length_le {G : Graph} {H : Rendition} (hout_lt 
         List.length_cons, List.length_nil]
       have h1 := l107ChildSetList_length_le G.n (Vh o)
       have h2 := l107ChildSetList_length_le G.m (Eh o)
-      omega
+      wr_omega
   have hsum_le : ∑ i : Fin H.cells.length, (newC i).encode.length ≤
       ∑ i : Fin H.cells.length, H.cells[i].encode.length + k * (G.n + G.m) := by
     calc ∑ i : Fin H.cells.length, (newC i).encode.length
@@ -577,12 +577,12 @@ theorem l107ChildHostRend_encode_length_le {G : Graph} {H : Rendition} (hout_lt 
     simp only [Cell.encode, encList, List.length_append, List.length_cons, List.length_nil]
     have h1 := l107ChildSetList_length_le G.n Vf
     have h2 := l107ChildSetList_length_le G.m Ef
-    omega
+    wr_omega
   have hmap_len : (l107ChildAddLoopMap H.map ⟨H.outer, hout_lt⟩).encode.length =
       H.map.encode.length + 16 := by
     simp only [NodeMap.encode, Map.encode, List.length_append, List.length_cons, List.length_ofFn,
       l107ChildAddLoopMap_F]
-    omega
+    wr_omega
   simp only [Rendition.encode, l107ChildHostRend, l107ChildHostCells, List.flatMap_append,
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_append, List.length_cons,
     List.length_nil, hmap_len, hH_sum]
@@ -593,7 +593,7 @@ theorem l107ChildHostRend_encode_length_le {G : Graph} {H : Rendition} (hout_lt 
       | none => H.cells[i]).flatMap Cell.encode).length =
       ∑ i : Fin H.cells.length, (newC i).encode.length := hcells_sum newC
   rw [hnew_sum]
-  omega
+  wr_omega
 
 end
 

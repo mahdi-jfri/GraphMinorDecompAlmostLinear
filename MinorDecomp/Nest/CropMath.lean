@@ -73,7 +73,7 @@ theorem matchingUnused_length {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : IsPart
   have hflat_len : (pairs.flatMap fun p => [p.1, p.2]).length = 2 * pairs.length := by
     induction pairs with
     | nil => simp
-    | cons p tl ih => simp [List.flatMap_cons]; omega
+    | cons p tl ih => simp [List.flatMap_cons]; wr_omega
   have hcard_u : (matchingUnused a pairs).toFinset.card = (matchingUnused a pairs).length :=
     List.toFinset_card_of_nodup (matchingUnused_nodup a pairs)
   have hcard_f : (pairs.flatMap fun p => [p.1, p.2]).toFinset.card = 2 * pairs.length := by
@@ -105,13 +105,13 @@ theorem matchingUnused_length {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : IsPart
         exact h p hp
   have hsum := Finset.card_union_of_disjoint hdisj
   rw [hunion, Finset.card_range, hcard_u, hcard_f] at hsum
-  omega
+  wr_omega
 
 theorem matchingConcreteRow_n {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : IsPartialMatching a pairs) :
     (matchingConcreteRow a pairs).graph.n = a - pairs.length := by
   have hu := matchingUnused_length hm
   simp only [matchingConcreteRow, List.length_append, List.length_map]
-  omega
+  wr_omega
 
 theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : IsPartialMatching a pairs) :
     (matchingConcreteRow a pairs).IsValid a := by
@@ -125,9 +125,9 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
     have hfl_len : ∀ l : List (ℕ × ℕ), (l.flatMap fun p => [p.1, p.2]).length = 2 * l.length := by
       intro l; induction l with
       | nil => simp
-      | cons p tl ih => simp [List.flatMap_cons]; omega
+      | cons p tl ih => simp [List.flatMap_cons]; wr_omega
     have hidx : ∀ (l : List (ℕ × ℕ)) (k : ℕ) (hk : k < l.length) (b : ℕ) (hb : b < 2),
-        (l.flatMap fun p => [p.1, p.2])[2 * k + b]'(by rw [hfl_len]; omega) =
+        (l.flatMap fun p => [p.1, p.2])[2 * k + b]'(by rw [hfl_len]; wr_omega) =
           if b = 0 then l[k].1 else l[k].2 := by
       intro l
       induction l with
@@ -139,25 +139,25 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
           cases b with
           | zero => simp [List.flatMap_cons]
           | succ b' =>
-            have hb0 : b' = 0 := by omega
+            have hb0 : b' = 0 := by wr_omega
             subst hb0; simp [List.flatMap_cons]
         | succ k' =>
           have hk' : k' < tl.length := by simpa using hk
-          have hidx_eq : 2 * (k' + 1) + b = (2 * k' + b) + 2 := by omega
+          have hidx_eq : 2 * (k' + 1) + b = (2 * k' + b) + 2 := by wr_omega
           simp only [List.flatMap_cons, List.cons_append, List.nil_append, hidx_eq,
             List.getElem_cons_succ]
           exact ih k' hk' b hb
     have hget : ∀ k (hk : k < pairs.length),
         x = pairs[k].1 ∨ x = pairs[k].2 → ∃ b : ℕ, ∃ hb : b < 2,
-          (pairs.flatMap fun p => [p.1, p.2])[2 * k + b]'(by rw [hfl_len]; omega) = x := by
+          (pairs.flatMap fun p => [p.1, p.2])[2 * k + b]'(by rw [hfl_len]; wr_omega) = x := by
       intro k hk h
       rcases h with rfl | rfl
-      · exact ⟨0, by omega, by simpa using hidx pairs k hk 0 (by omega)⟩
-      · exact ⟨1, by omega, by simpa using hidx pairs k hk 1 (by omega)⟩
+      · exact ⟨0, by wr_omega, by simpa using hidx pairs k hk 0 (by wr_omega)⟩
+      · exact ⟨1, by wr_omega, by simpa using hidx pairs k hk 1 (by wr_omega)⟩
     obtain ⟨bi, hbi, hgi⟩ := hget i hi hxi
     obtain ⟨bj, hbj, hgj⟩ := hget j hj hxj
     have heq := (List.Nodup.getElem_inj_iff hnd).mp (hgi.trans hgj.symm)
-    omega
+    wr_omega
   refine ⟨⟨fun _ h => by simp [matchingConcreteRow] at h,
     fun _ h => by simp [matchingConcreteRow] at h, by simp [matchingConcreteRow]⟩, rfl, ?_, ?_⟩
   · intro u hu
@@ -172,8 +172,8 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
       · exact hp.1
       · exact hp.2.1
     · have hu' : u - pairs.length < (matchingUnused a pairs).length := by
-        simp only [List.length_append, List.length_map] at hu; omega
-      rw [List.getElem_append_right (by simp; omega), List.getElem_map]
+        simp only [List.length_append, List.length_map] at hu; wr_omega
+      rw [List.getElem_append_right (by simp; wr_omega), List.getElem_map]
       simp only [List.length_map]
       have hmem := mem_matchingUnused_iff.mp (List.getElem_mem hu')
       refine ⟨List.nodup_singleton _, fun i hi => ?_⟩
@@ -186,9 +186,9 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
           List.getElem_append_left (by simp [hlv]), List.getElem_map]
       exact hflat_disj u v hlu hlv huv
     · have hv' : v - pairs.length < (matchingUnused a pairs).length := by
-        simp only [List.length_append, List.length_map] at hv; omega
+        simp only [List.length_append, List.length_map] at hv; wr_omega
       rw [List.getElem_append_left (by simp [hlu]), List.getElem_map,
-          List.getElem_append_right (by simp; omega), List.getElem_map]
+          List.getElem_append_right (by simp; wr_omega), List.getElem_map]
       simp only [List.length_map]
       have hmem := mem_matchingUnused_iff.mp (List.getElem_mem hv')
       rw [Finset.disjoint_left]
@@ -199,8 +199,8 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
       · exact hp.1 hxv
       · exact hp.2 hxv
     · have hu' : u - pairs.length < (matchingUnused a pairs).length := by
-        simp only [List.length_append, List.length_map] at hu; omega
-      rw [List.getElem_append_right (by simp; omega), List.getElem_map,
+        simp only [List.length_append, List.length_map] at hu; wr_omega
+      rw [List.getElem_append_right (by simp; wr_omega), List.getElem_map,
           List.getElem_append_left (by simp [hlv]), List.getElem_map]
       simp only [List.length_map]
       have hmem := mem_matchingUnused_iff.mp (List.getElem_mem hu')
@@ -212,17 +212,17 @@ theorem matchingConcreteRow_isValid {a : ℕ} {pairs : List (ℕ × ℕ)} (hm : 
       · exact hp.1 hxu
       · exact hp.2 hxu
     · have hu' : u - pairs.length < (matchingUnused a pairs).length := by
-        simp only [List.length_append, List.length_map] at hu; omega
+        simp only [List.length_append, List.length_map] at hu; wr_omega
       have hv' : v - pairs.length < (matchingUnused a pairs).length := by
-        simp only [List.length_append, List.length_map] at hv; omega
-      rw [List.getElem_append_right (by simp; omega), List.getElem_map,
-          List.getElem_append_right (by simp; omega), List.getElem_map]
+        simp only [List.length_append, List.length_map] at hv; wr_omega
+      rw [List.getElem_append_right (by simp; wr_omega), List.getElem_map,
+          List.getElem_append_right (by simp; wr_omega), List.getElem_map]
       simp only [List.length_map]
       rw [Finset.disjoint_left]
       intro x hxu hxv
       simp only [List.mem_toFinset, List.mem_singleton] at hxu hxv
       have heq := (List.Nodup.getElem_inj_iff (matchingUnused_nodup a pairs)).mp (hxu.symm.trans hxv)
-      omega
+      wr_omega
 
 theorem matchingConcreteRow_detail (a : ℕ) (pairs : List (ℕ × ℕ)) :
     (matchingConcreteRow a pairs).detail = 0 := by
@@ -234,7 +234,7 @@ theorem matchingConcreteRow_detail (a : ℕ) (pairs : List (ℕ × ℕ)) :
   rw [List.getD_eq_getElem _ _ hu]
   by_cases hlt : u < pairs.length
   · rw [List.getElem_append_left (by simp [hlt]), List.getElem_map]; simp
-  · rw [List.getElem_append_right (by simp; omega), List.getElem_map]; simp
+  · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_map]; simp
 
 theorem matchingConcreteRow_encode_length {a : ℕ} {pairs : List (ℕ × ℕ)}
     (hm : IsPartialMatching a pairs) :
@@ -244,15 +244,15 @@ theorem matchingConcreteRow_encode_length {a : ℕ} {pairs : List (ℕ × ℕ)}
       ((l.map fun p => [p.1, p.2]).flatMap encList).length = 3 * l.length := by
     intro l; induction l with
     | nil => simp
-    | cons p tl ih => simp [encList, ih]; omega
+    | cons p tl ih => simp [encList, ih]; wr_omega
   have hflat2 : ∀ l : List ℕ, ((l.map fun x => [x]).flatMap encList).length = 2 * l.length := by
     intro l; induction l with
     | nil => simp
-    | cons x tl ih => simp [encList, ih]; omega
+    | cons x tl ih => simp [encList, ih]; wr_omega
   simp only [ConcreteRow.encode, Graph.encode, encPairs, encLists, matchingConcreteRow,
     List.length_append, List.length_cons, List.flatMap_append, List.flatMap_nil, List.length_nil,
     hflat1, hflat2]
-  omega
+  wr_omega
 
 /-! ## 2. Realizing a partial matching by disjoint paths (`par:crooked-fixed-banks`) -/
 
@@ -309,13 +309,13 @@ private theorem path_connected_on_verts {G : Graph} {P : Path}
     | zero => exact SimpleGraph.Reachable.refl _
     | succ k ih =>
       have hlen := hP.2.2.1
-      have hk : k < P.verts.length := by omega
-      have hke : k < P.edges.length := by omega
+      have hk : k < P.verts.length := by wr_omega
+      have hke : k < P.edges.length := by wr_omega
       obtain ⟨hgm, _, hjoin⟩ := hP.2.2.2.2 ⟨k, hke⟩
       have hne_kv : P.verts[k]'hk ≠ P.verts[k + 1]'hi := by
         intro heq
         have := (List.Nodup.getElem_inj_iff hP.2.1).mp heq
-        omega
+        wr_omega
       have hadj : (G.adj.induce (P.verts.toFinset : Set ℕ)).Adj
           ⟨P.verts[k]'hk, List.mem_toFinset.mpr (List.getElem_mem hk)⟩
           ⟨P.verts[k + 1]'hi, List.mem_toFinset.mpr (List.getElem_mem hi)⟩ := by
@@ -349,7 +349,7 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
       split_ifs at hv with hlt
       · exact (hPs.2.1 u.1 hlt).1.2.2.2.1 v (List.mem_toFinset.mp hv)
       · simp only [Finset.mem_singleton] at hv; subst hv
-        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
+        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
         have humem : (matchingUnused X.length pairs).getD (u.1 - pairs.length) 0 ∈
             matchingUnused X.length pairs := by
           rw [List.getD_eq_getElem _ _ hu']; exact List.getElem_mem hu'
@@ -384,8 +384,8 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
         rw [Finset.disjoint_left]
         intro x hxu hxv
         simp only [Finset.mem_singleton] at hxv; subst hxv
-        have hv' : v.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
-        set idx := (matchingUnused X.length pairs).getD (v.1 - pairs.length) 0
+        have hv' : v.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
+        wr_set idx := (matchingUnused X.length pairs).getD (v.1 - pairs.length) 0
         have hidx_mem : idx ∈ matchingUnused X.length pairs := by
           dsimp only [idx]; rw [List.getD_eq_getElem _ _ hv']; exact List.getElem_mem hv'
         have hidx_lt : idx < X.length := (mem_matchingUnused_iff.mp hidx_mem).1
@@ -407,8 +407,8 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
         rw [Finset.disjoint_left]
         intro x hxu hxv
         simp only [Finset.mem_singleton] at hxu; subst hxu
-        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
-        set idx := (matchingUnused X.length pairs).getD (u.1 - pairs.length) 0
+        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
+        wr_set idx := (matchingUnused X.length pairs).getD (u.1 - pairs.length) 0
         have hidx_mem : idx ∈ matchingUnused X.length pairs := by
           dsimp only [idx]; rw [List.getD_eq_getElem _ _ hu']; exact List.getElem_mem hu'
         have hidx_lt : idx < X.length := (mem_matchingUnused_iff.mp hidx_mem).1
@@ -430,8 +430,8 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
         rw [Finset.disjoint_left]
         intro x hxu hxv
         simp only [Finset.mem_singleton] at hxu hxv; subst hxu
-        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
-        have hv' : v.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
+        have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
+        have hv' : v.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
         have humem : (matchingUnused X.length pairs).getD (u.1 - pairs.length) 0 ∈
             matchingUnused X.length pairs := by
           rw [List.getD_eq_getElem _ _ hu']; exact List.getElem_mem hu'
@@ -443,7 +443,7 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
         have hEq := injOn_getD_of_nodup hnd (Finset.mem_range.mpr hiu) (Finset.mem_range.mpr hiv) hxv
         rw [List.getD_eq_getElem _ _ hu', List.getD_eq_getElem _ _ hv'] at hEq
         have := (List.Nodup.getElem_inj_iff (matchingUnused_nodup X.length pairs)).mp hEq
-        omega
+        wr_omega
     branch_inter_names := fun u => by
       have hu_lt : u.1 < R.graph.n := u.2
       have hlbl_all : ∀ k (hk : k < R.graph.n), R.labels.getD k [] =
@@ -451,11 +451,11 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
           else [(matchingUnused X.length pairs).getD (k - pairs.length) 0] := by
         intro k hk
         dsimp only [R, matchingConcreteRow]
-        rw [List.getD_eq_getElem _ [] (by simp; omega)]
+        rw [List.getD_eq_getElem _ [] (by simp; wr_omega)]
         split_ifs with hlt
         · rw [List.getElem_append_left (by simp [hlt]), List.getElem_map]
-        · have hk' : k - pairs.length < (matchingUnused X.length pairs).length := by omega
-          rw [List.getElem_append_right (by simp; omega), List.getElem_map]
+        · have hk' : k - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
+          rw [List.getElem_append_right (by simp; wr_omega), List.getElem_map]
           simp only [List.length_map]
           rw [List.getD_eq_getElem _ _ hk']
       have hlbl_get := hlbl_all u.1 hu_lt
@@ -488,7 +488,7 @@ theorem realizesMatching_to_rowModel {G : Graph} {X : List ℕ} (hnd : X.Nodup)
             induction vs using List.reverseRecOn with
             | nil => exact (hne rfl).elim
             | append_singleton _ _ _ => simp
-      · have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by omega
+      · have hu' : u.1 - pairs.length < (matchingUnused X.length pairs).length := by wr_omega
         have humem : (matchingUnused X.length pairs).getD (u.1 - pairs.length) 0 ∈
             matchingUnused X.length pairs := by
           rw [List.getD_eq_getElem _ _ hu']; exact List.getElem_mem hu'
@@ -606,12 +606,12 @@ theorem rowWitness_to_realizesMatching {G : Graph} {X : List ℕ}
         (∀ e ∈ P.edges, e ∈ W.branchTrees.getD k.1 []) ∧
         (∀ w ∈ P.inner, w ∉ X) := by
     intro k
-    have hk_n : k.1 < (matchingConcreteRow X.length pairs).graph.n := by omega
+    have hk_n : k.1 < (matchingConcreteRow X.length pairs).graph.n := by wr_omega
     have hWk := hW.2.2.2.1 k.1 hk_n
     have hlbl : (matchingConcreteRow X.length pairs).labels.getD k.1 [] =
         [(pairs[k.1]'k.2).1, (pairs[k.1]'k.2).2] := by
       simp only [matchingConcreteRow]
-      rw [List.getD_eq_getElem _ _ (by simp; omega),
+      rw [List.getD_eq_getElem _ _ (by simp; wr_omega),
         List.getElem_append_left (by simp [k.2]), List.getElem_map]
     have hinter := hWk.2.2.1
     rw [hlbl] at hinter
@@ -674,7 +674,7 @@ theorem rowWitness_to_realizesMatching {G : Graph} {X : List ℕ}
     rw [hg1, hg2, Set.disjoint_left]
     intro v hv1 hv2
     exact Finset.disjoint_left.mp
-      (hW.2.2.2.2.1 k₁ (by omega) k₂ (by omega) hne)
+      (hW.2.2.2.2.1 k₁ (by wr_omega) k₂ (by wr_omega) hne)
       (List.mem_toFinset.mpr ((hfP ⟨k₁, hk₁⟩).2.2.2.1 v hv1))
       (List.mem_toFinset.mpr ((hfP ⟨k₂, hk₂⟩).2.2.2.1 v hv2))
   · intro k hk
@@ -767,11 +767,11 @@ theorem liftPath_isPath {G : Graph} {eMask rayEdges delV : List ℕ}
       rcases hj with ⟨h1, _⟩ | ⟨_, h2⟩
       · rw [← h1]; exact hkeep.1.2
       · rw [← h2]; exact hkeep.2
-    · have hk1 : k - 1 < Q.edges.length := by omega
+    · have hk1 : k - 1 < Q.edges.length := by wr_omega
       obtain ⟨hgm, _, hj⟩ := hQ_path.2.2.2.2 ⟨k - 1, hk1⟩
       have hkeep := (hQ_edges _ (List.getElem_mem hk1)).2
       simp only [cropKeepEdge, Bool.and_eq_true, decide_eq_true_eq] at hkeep
-      have hk_eq : k - 1 + 1 = k := by omega
+      have hk_eq : k - 1 + 1 = k := by wr_omega
       rw [Graph.edge, ← List.getD_eq_getElem _ (0, 0) hgm, hk_eq, List.getD_eq_getElem _ _ hk] at hj
       rcases hj with ⟨_, h2⟩ | ⟨h1, _⟩
       · rw [← h2]; exact hkeep.2
@@ -792,8 +792,8 @@ theorem crop_test_completeness {S : Society} {R : Rendition} (T : TracedMap S R)
     {X : List ℕ} {eMask rayEdges delV : List ℕ}
     (heMask : ∀ e < S.graph.m,
       e ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-          (hN.avoids_center ⟨c.1 - 2, by omega⟩))).edges →
+        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+          (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩))).edges →
       eMask.getD e 0 ≠ 0)
     (hdelV : ∀ v < S.graph.n, delV.getD v 0 ≠ 0 → v ∈ S.sites ∧ v ∉ X)
     {pairs : List (ℕ × ℕ)} (hm : IsPartialMatching X.length pairs) {Ps : List Path}
@@ -801,13 +801,13 @@ theorem crop_test_completeness {S : Society} {R : Rendition} (T : TracedMap S R)
     (hproper : ∀ k < pairs.length, ∀ v ∈ (Ps.getD k ⟨[], []⟩).inner, v ∉ S.sites)
     (houter_in_rays : ∀ k < pairs.length, ∀ e ∈ (Ps.getD k ⟨[], []⟩).edges,
       e ∈ (T.outerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-          (hN.avoids_center ⟨c.1 - 2, by omega⟩))).edges →
+        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+          (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩))).edges →
       e ∈ rayEdges) :
     ∃ Ps_J : List Path, RealizesMatching (cropGraph S.graph eMask rayEdges delV) X pairs Ps_J := by
   let J := cropGraph S.graph eMask rayEdges delV
   let origE := cropOrigE S.graph eMask rayEdges delV
-  let c2 : Fin s := ⟨c.1 - 2, by omega⟩
+  let c2 : Fin s := ⟨c.1 - 2, by wr_omega⟩
   have hpart := T.inner_outer_partition hR hCyl arcChoice
     (T.fullTrace_isCycle hR (hN.grounded c2) (hN.avoids_center c2)) (hN.separates c2)
   have hcov : ∀ e < S.graph.m,
@@ -843,10 +843,10 @@ theorem crop_test_completeness {S : Society} {R : Rendition} (T : TracedMap S R)
       · exact hproper k hk v hin hvS
     have hlenP : (Ps.getD k ⟨[], []⟩).edges.length + 1 = P.verts.length := hspec.1.2.2.1
     have hv1 : P.verts.getD i 0 ∈ P.verts := by
-      have hi1 : i < P.verts.length := by omega
+      have hi1 : i < P.verts.length := by wr_omega
       rw [List.getD_eq_getElem _ _ hi1]; exact List.getElem_mem hi1
     have hv2 : P.verts.getD (i + 1) 0 ∈ P.verts := by
-      have hi2 : i + 1 < P.verts.length := by omega
+      have hi2 : i + 1 < P.verts.length := by wr_omega
       rw [List.getD_eq_getElem _ _ hi2]; exact List.getElem_mem hi2
     have hdel1 : delV.getD (S.graph.edges.getD (P.edges[i]'hi) (0, 0)).1 0 = 0 ∧
         delV.getD (S.graph.edges.getD (P.edges[i]'hi) (0, 0)).2 0 = 0 := by
@@ -920,8 +920,8 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
     {eMask rayEdges delV : List ℕ}
     (heMask : ∀ e < S.graph.m, eMask.getD e 0 ≠ 0 →
       e ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by omega⟩)
-          (hN.avoids_center ⟨c.1 - 2, by omega⟩))).edges)
+        (T.fullTrace hR (hN.grounded ⟨c.1 - 2, by wr_omega⟩)
+          (hN.avoids_center ⟨c.1 - 2, by wr_omega⟩))).edges)
     (hray : ∀ e ∈ rayEdges, ∃ i : Fin K, e ∈ (Rs i).edges)
     (hdelV : ∀ v ∈ S.sites, v ∉ List.ofFn (fun i : Fin K => (Rs i).first) → delV.getD v 0 ≠ 0)
     {pairs : List (ℕ × ℕ)} (hm : IsPartialMatching K pairs)
@@ -947,10 +947,10 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
   let X := List.ofFn fun i : Fin K => (Rs i).first
   let origE := cropOrigE S.graph eMask rayEdges delV
   let Ps := Ps_J.map (liftPath origE)
-  let c2 : Fin s := ⟨c.1 - 2, by omega⟩
-  let c1 : Fin s := ⟨c.1 - 1, by omega⟩
-  have hc21 : c2 < c1 := Fin.mk_lt_mk.mpr (by omega)
-  have hc1c : c1 < c := Fin.mk_lt_mk.mpr (by omega)
+  let c2 : Fin s := ⟨c.1 - 2, by wr_omega⟩
+  let c1 : Fin s := ⟨c.1 - 1, by wr_omega⟩
+  have hc21 : c2 < c1 := Fin.mk_lt_mk.mpr (by wr_omega)
+  have hc1c : c1 < c := Fin.mk_lt_mk.mpr (by wr_omega)
   have hX_nd : X.Nodup := by
     rw [List.nodup_iff_injective_getElem]
     intro ⟨i, hi⟩ ⟨j, hj⟩ hEq
@@ -999,14 +999,14 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
       exact hp.2.2 (injOn_getD_of_nodup hX_nd
         (Finset.mem_range.mpr (hXlen.symm ▸ hp.1))
         (Finset.mem_range.mpr (hXlen.symm ▸ hp.2.1)) hEq)
-    set Q0 := liftPath origE (Ps_J.getD k ⟨[], []⟩)
+    wr_set Q0 := liftPath origE (Ps_J.getD k ⟨[], []⟩)
     have hQ0_path : Q0.IsPathIn S.graph {v | v < S.graph.n} {e | e < S.graph.m} :=
       (liftPath_isPath hspec.1).1
     have hlenQ0 : Q0.edges.length + 1 = Q0.verts.length := hQ0_path.2.2.1
     have hepos : 0 < Q0.edges.length := by
       by_contra h0
-      have hz : Q0.edges.length = 0 := by omega
-      have hlen1 : Q0.verts.length = 1 := by omega
+      have hz : Q0.edges.length = 0 := by wr_omega
+      have hlen1 : Q0.verts.length = 1 := by wr_omega
       cases hvs : Q0.verts with
       | nil => rw [hvs] at hlen1; simp at hlen1
       | cons a tl =>
@@ -1057,9 +1057,9 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
         obtain ⟨hgm, _, hj⟩ := (hRs_orth i).1.1.2.2.2.2 ⟨idx, hidx⟩
         have hlen := (hRs_orth i).1.1.2.2.1
         have hv1 : (Rs i).verts.getD idx 0 ∈ (Rs i).verts := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         have hv2 : (Rs i).verts.getD (idx + 1) 0 ∈ (Rs i).verts := by
-          rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
         refine ⟨hgm, ?_, ?_⟩
         · right; refine ⟨Rs i, List.mem_ofFn.mpr ⟨i, rfl⟩, ?_⟩
           rcases hj with ⟨h1, _⟩ | ⟨h1, _⟩
@@ -1105,9 +1105,9 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
           obtain ⟨hgm, _, hj⟩ := (hRs_orth i).1.1.2.2.2.2 ⟨idx, hidx⟩
           have hlen := (hRs_orth i).1.1.2.2.1
           have hv1 : (Rs i).verts.getD idx 0 ∈ (Rs i).verts := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           have hv2 : (Rs i).verts.getD (idx + 1) 0 ∈ (Rs i).verts := by
-            rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+            rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
           rw [Graph.edge, ← List.getD_eq_getElem _ (0, 0) hgm] at hj
           refine ⟨Rs i, List.mem_ofFn.mpr ⟨i, rfl⟩, ?_⟩
           rcases hv_end with rfl | rfl <;> rcases hj with ⟨h1, h2⟩ | ⟨h1, h2⟩
@@ -1161,8 +1161,8 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
       have hlenQ : Q.edges.length + 1 = Q.verts.length := hQspec.1.2.2.1
       have hepos : 0 < Q.edges.length := by
         by_contra h0
-        have hz : Q.edges.length = 0 := by omega
-        have hlen1 : Q.verts.length = 1 := by omega
+        have hz : Q.edges.length = 0 := by wr_omega
+        have hlen1 : Q.verts.length = 1 := by wr_omega
         cases hvs : Q.verts with
         | nil => simp [hvs] at hlen1
         | cons a tl =>
@@ -1180,10 +1180,10 @@ theorem crop_test_soundness {S : Society} {R : Rendition} (T : TracedMap S R)
           rcases hj with ⟨h1, _⟩ | ⟨_, h2⟩
           · exact Or.inl h1.symm
           · exact Or.inr h2.symm
-        · have hidx1 : idx - 1 < Q.edges.length := by omega
+        · have hidx1 : idx - 1 < Q.edges.length := by wr_omega
           obtain ⟨hgm, _, hj⟩ := hQspec.1.2.2.2.2 ⟨idx - 1, hidx1⟩
           have he_orig := hQ_edges_orig _ (List.getElem_mem hidx1)
-          have hsub : idx - 1 + 1 = idx := by omega
+          have hsub : idx - 1 + 1 = idx := by wr_omega
           rw [Graph.edge, ← List.getD_eq_getElem _ (0, 0) hgm, hsub, List.getD_eq_getElem _ _ hidx] at hj
           left; refine ⟨Q.edges[idx - 1]'hidx1, he_orig, ?_⟩
           rcases hj with ⟨_, h2⟩ | ⟨h1, _⟩
@@ -1290,14 +1290,14 @@ theorem isPartialMatching_permToBankPairs {r : ℕ} {π : List ℕ} (hπ : π.Pe
   have hlen : π.length = r := hπ.length_eq.trans List.length_range
   have hnd : π.Nodup := hπ.nodup_iff.mpr List.nodup_range
   have hlt : ∀ i < r, π.getD i 0 < r := fun i hi => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.mem_range.mp (hπ.subset (List.getElem_mem _))
   refine ⟨?_, ?_⟩
   · intro p hp
     simp only [permToBankPairs, List.mem_map, List.mem_range] at hp
     obtain ⟨i, hi, rfl⟩ := hp
     have := hlt i hi
-    exact ⟨by omega, by omega, by omega⟩
+    exact ⟨by wr_omega, by wr_omega, by wr_omega⟩
   · have hflat : (permToBankPairs r π).flatMap (fun p => [p.1, p.2]) =
         ((List.range r).flatMap fun i => [i, r + π.getD i 0]) := by
       simp [permToBankPairs, List.flatMap_map]
@@ -1306,7 +1306,7 @@ theorem isPartialMatching_permToBankPairs {r : ℕ} {π : List ℕ} (hπ : π.Pe
     have hfl_len : ∀ k, ((List.range k).flatMap fun i => [i, r + π.getD i 0]).length = 2 * k := by
       intro k; induction k with
       | zero => simp
-      | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; omega
+      | succ k ih => rw [List.range_succ, List.flatMap_append, List.length_append, ih]; simp; wr_omega
     have hfl_get : ∀ k (idx : ℕ) (hidx : idx < ((List.range k).flatMap fun i => [i, r + π.getD i 0]).length),
         ((List.range k).flatMap fun i => [i, r + π.getD i 0])[idx]'hidx =
           if idx % 2 = 0 then idx / 2 else r + π.getD (idx / 2) 0 := by
@@ -1323,14 +1323,14 @@ theorem isPartialMatching_permToBankPairs {r : ℕ} {π : List ℕ} (hπ : π.Pe
         by_cases hlt' : idx < 2 * k
         · rw [List.getElem_append_left (by rw [hfl_len]; exact hlt')]
           exact ih idx (by rw [hfl_len]; exact hlt')
-        · rw [List.getElem_append_right (by rw [hfl_len]; omega)]
+        · rw [List.getElem_append_right (by rw [hfl_len]; wr_omega)]
           have hsub : idx - ((List.range k).flatMap fun i => [i, r + π.getD i 0]).length = idx - 2 * k := by
             rw [hfl_len]
           simp only [hsub]
-          have hcase : idx = 2 * k ∨ idx = 2 * k + 1 := by omega
+          have hcase : idx = 2 * k ∨ idx = 2 * k + 1 := by wr_omega
           rcases hcase with rfl | rfl
           · simp
-          · simp [show (2 * k + 1) / 2 = k by omega]
+          · simp [show (2 * k + 1) / 2 = k by wr_omega]
     have ha_eq := hfl_get r a ha
     have hb_eq := hfl_get r b hb
     rw [hfl_len] at ha hb
@@ -1339,13 +1339,13 @@ theorem isPartialMatching_permToBankPairs {r : ℕ} {π : List ℕ} (hπ : π.Pe
     apply Fin.ext
     dsimp only
     split_ifs at hEq with hma hmb hmb
-    · omega
-    · omega
-    · omega
-    · have hget_eq : π.getD (a / 2) 0 = π.getD (b / 2) 0 := by omega
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hget_eq
+    · wr_omega
+    · wr_omega
+    · wr_omega
+    · have hget_eq : π.getD (a / 2) 0 = π.getD (b / 2) 0 := by wr_omega
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hget_eq
       have hdiv := (List.Nodup.getElem_inj_iff hnd).mp hget_eq
-      omega
+      wr_omega
 
 /-- **Lemma 10.4 restriction reduction (Hit):**
 Under the hypotheses of `TracedMap.lemma_10_4_exists`, if `Ps_J` realizes `permToBankPairs r π` for
@@ -1359,7 +1359,7 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
     {r : ℕ} (hr : 4 ≤ r) {s : ℕ} (hs : 6 * r + 13 ≤ s)
     {C : Fin s → Cycle} (hN : T.IsNest hR C)
     (Rs : Fin (2 * r) → Path)
-    (hRs_orth : ∀ i : Fin (2 * r), T.IsOrthogonal arcChoice (by omega)
+    (hRs_orth : ∀ i : Fin (2 * r), T.IsOrthogonal arcChoice (by wr_omega)
       (fun k => T.fullTrace hR (hN.grounded k) (hN.avoids_center k)) C (Rs i))
     (hRs_disj : ∀ i₁ i₂ : Fin (2 * r), i₁ ≠ i₂ →
       Disjoint {v | v ∈ (Rs i₁).verts} {v | v ∈ (Rs i₂).verts})
@@ -1367,8 +1367,8 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
     {eMask rayEdges delV : List ℕ}
     (heMask : ∀ e < S.graph.m, eMask.getD e 0 ≠ 0 →
       e ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by omega⟩)
-          (hN.avoids_center ⟨6 * r + 10, by omega⟩))).edges)
+        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by wr_omega⟩)
+          (hN.avoids_center ⟨6 * r + 10, by wr_omega⟩))).edges)
     (hray : ∀ e ∈ rayEdges, ∃ i : Fin (2 * r), e ∈ (Rs i).edges)
     (hdelV : ∀ v ∈ S.sites, v ∉ List.ofFn (fun i : Fin (2 * r) => (Rs i).first) →
       delV.getD v 0 ≠ 0)
@@ -1380,12 +1380,12 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
     Q.IsTransaction S ∧ Q.IsCrooked S.sites ∧ Q.paths.length = r ∧
     IsCoterminal Q.paths (List.ofFn Rs)
       (T.outerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by omega⟩)
-          (hN.avoids_center ⟨6 * r + 12, by omega⟩))) := by
+        (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by wr_omega⟩)
+          (hN.avoids_center ⟨6 * r + 12, by wr_omega⟩))) := by
   have hm := isPartialMatching_permToBankPairs hπ.1
   obtain ⟨hReal, hProper, _, hCot_flat⟩ :=
-    crop_test_soundness T hS hR hCyl arcChoice (by omega) hN ⟨6 * r + 12, by omega⟩
-      (by dsimp only; omega) Rs hRs_orth hRs_disj heMask hray hdelV hm hPs_J
+    crop_test_soundness T hS hR hCyl arcChoice (by wr_omega) hN ⟨6 * r + 12, by wr_omega⟩
+      (by dsimp only; wr_omega) Rs hRs_orth hRs_disj heMask hray hdelV hm hPs_J
   let X := List.ofFn fun i : Fin (2 * r) => (Rs i).first
   let Q : Transaction := ⟨Ps_J.map (liftPath (cropOrigE S.graph eMask rayEdges delV))⟩
   have hQlen : Q.paths.length = r := by
@@ -1394,30 +1394,30 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
   have hπlen : π.length = r := hπ.1.length_eq.trans List.length_range
   have hπnd : π.Nodup := hπ.1.nodup_iff.mpr List.nodup_range
   have hπlt : ∀ i : Fin r, π.getD i.1 0 < r := fun i => by
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.mem_range.mp (hπ.1.subset (List.getElem_mem _))
   let fπ : Fin r → Fin r := fun i => ⟨π.getD i.1 0, hπlt i⟩
   have hfπ_inj : Function.Injective fπ := by
     intro i j hEq
     have hv : π.getD i.1 0 = π.getD j.1 0 := congrArg Fin.val hEq
-    rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)] at hv
+    rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)] at hv
     exact Fin.ext ((List.Nodup.getElem_inj_iff hπnd).mp hv)
   let eπ : Equiv.Perm (Fin r) := Equiv.ofBijective fπ (Finite.injective_iff_bijective.mp hfπ_inj)
-  let bankA : Fin r → ℕ := fun i => (Rs ⟨i.1, by omega⟩).first
-  let bankB : Fin r → ℕ := fun j => (Rs ⟨r + j.1, by omega⟩).first
+  let bankA : Fin r → ℕ := fun i => (Rs ⟨i.1, by wr_omega⟩).first
+  let bankB : Fin r → ℕ := fun j => (Rs ⟨r + j.1, by wr_omega⟩).first
   have hX_split : List.ofFn bankA ++ List.ofFn bankB = X := by
-    apply List.ext_getElem (by simp [X]; omega)
+    apply List.ext_getElem (by simp [X]; wr_omega)
     intro i hi1 hi2
     simp only [X, List.getElem_ofFn]
     by_cases hlt : i < r
     · rw [List.getElem_append_left (by simp [hlt]), List.getElem_ofFn]
-    · rw [List.getElem_append_right (by simp; omega), List.getElem_ofFn]
-      dsimp only [bankB]; congr 2; ext; simp; omega
+    · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_ofFn]
+      dsimp only [bankB]; congr 2; ext; simp; wr_omega
   have hQ_ends : (Q.paths.map fun p => (p.first, p.last)) = bijectionPairs bankA bankB eπ := by
     apply List.ext_getElem (by simp [hQlen, bijectionPairs])
     intro i hi1 hi2
     have hir : i < r := by simpa [hQlen] using hi1
-    have hiQ : i < Q.paths.length := by omega
+    have hiQ : i < Q.paths.length := by wr_omega
     have hget := hReal.2.1 i (by simp [permToBankPairs, hir])
     dsimp only at hget
     simp only [List.getElem_map, bijectionPairs, List.getElem_ofFn]
@@ -1427,10 +1427,10 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
       simp [permToBankPairs]
     rw [hpair] at hget
     have h1 : X.getD i 0 = bankA ⟨i, hir⟩ := by
-      rw [List.getD_eq_getElem _ _ (by simp [X]; omega)]; simp [X, bankA]
+      rw [List.getD_eq_getElem _ _ (by simp [X]; wr_omega)]; simp [X, bankA]
     have h2 : X.getD (r + π.getD i 0) 0 = bankB (eπ ⟨i, hir⟩) := by
       have hlt' : π.getD i 0 < r := hπlt ⟨i, hir⟩
-      rw [List.getD_eq_getElem _ _ (by simp only [X, List.length_ofFn]; omega)]
+      rw [List.getD_eq_getElem _ _ (by simp only [X, List.length_ofFn]; wr_omega)]
       simp only [X, List.getElem_ofFn, bankB, eπ, Equiv.ofBijective_apply, fπ]
     dsimp only [X] at h1 h2
     rw [h1] at hget; rw [h2] at hget
@@ -1455,10 +1455,10 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
             cases hs' with
             | cons _ hsub' =>
               obtain ⟨m, hm, h1, h2⟩ := ihx hsub'
-              exact ⟨m + 1, by simp; omega, h1.trans (by simp), by simpa using h2⟩
+              exact ⟨m + 1, by simp; wr_omega, h1.trans (by simp), by simpa using h2⟩
             | cons_cons _ hsub' =>
               obtain ⟨m, hm, h1, h2⟩ := ih xs hsub'
-              exact ⟨m + 1, by simp; omega, by simpa using List.Sublist.cons_cons a h1, by simpa using h2⟩
+              exact ⟨m + 1, by simp; wr_omega, by simpa using List.Sublist.cons_cons a h1, by simpa using h2⟩
       obtain ⟨m, hm, h1, h2⟩ := haux _ _ _ hsub
       exact ⟨m, by rwa [hrot_len] at hm, h1, h2⟩
     obtain ⟨m, hm_le, hA_take, hB_drop⟩ := hsplit_ex
@@ -1469,7 +1469,7 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
     have hdisjAB : Disjoint segA segB := by
       rw [Set.disjoint_left]
       rintro v ⟨j₁, hj₁, rfl⟩ ⟨j₂, hj₂, hEq⟩
-      have hpos : 0 < S.sites.length := by omega
+      have hpos : 0 < S.sites.length := by wr_omega
       rw [List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos),
         List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)] at hEq
       have hmod := (List.Nodup.getElem_inj_iff hS.2.1).mp hEq
@@ -1478,54 +1478,54 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
         rw [Nat.add_mod (rot % _), Nat.mod_mod, ← Nat.add_mod,
           Nat.add_mod (rot % _), Nat.mod_mod, ← Nat.add_mod]
         simpa [Nat.add_assoc] using hmod.symm
-      set L := S.sites.length
-      set r0 := rot % L
+      wr_set L := S.sites.length
+      wr_set r0 := rot % L
       have hr0 : r0 < L := Nat.mod_lt rot hpos
-      have hlt1 : j₁ < L := by omega
-      have hlt2 : m + j₂ < L := by omega
+      have hlt1 : j₁ < L := by wr_omega
+      have hlt2 : m + j₂ < L := by wr_omega
       have h1 : (r0 + j₁) % L = if r0 + j₁ < L then r0 + j₁ else r0 + j₁ - L := by
         split_ifs with h
         · exact Nat.mod_eq_of_lt h
-        · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+        · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
       have h2 : (r0 + (m + j₂)) % L = if r0 + (m + j₂) < L then r0 + (m + j₂) else r0 + (m + j₂) - L := by
         split_ifs with h
         · exact Nat.mod_eq_of_lt h
-        · rw [Nat.mod_eq_sub_mod (by omega), Nat.mod_eq_of_lt (by omega)]
+        · rw [Nat.mod_eq_sub_mod (by wr_omega), Nat.mod_eq_of_lt (by wr_omega)]
       rw [h1, h2] at hmod'
-      split_ifs at hmod' <;> omega
+      split_ifs at hmod' <;> wr_omega
     have hmem_take_segA : ∀ v ∈ (S.sites.rotate rot).take m, v ∈ segA := by
       intro v hv
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hv
-      have hjm : j < m := by simp [hrot_len] at hj; omega
-      have hpos : 0 < S.sites.length := by omega
+      have hjm : j < m := by simp [hrot_len] at hj; wr_omega
+      have hpos : 0 < S.sites.length := by wr_omega
       refine ⟨j, hjm, ?_⟩
       rw [List.getElem_take, List.getElem_rotate, List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)]
-      congr 2; omega
+      congr 2; wr_omega
     have hmem_drop_segB : ∀ v ∈ (S.sites.rotate rot).drop m, v ∈ segB := by
       intro v hv
       obtain ⟨j, hj, rfl⟩ := List.mem_iff_getElem.mp hv
-      have hjm : j < S.sites.length - m := by simp [hrot_len] at hj; omega
-      have hpos : 0 < S.sites.length := by omega
+      have hjm : j < S.sites.length - m := by simp [hrot_len] at hj; wr_omega
+      have hpos : 0 < S.sites.length := by wr_omega
       refine ⟨j, hjm, ?_⟩
       rw [List.getElem_drop, List.getElem_rotate, List.getD_eq_getElem _ _ (Nat.mod_lt _ hpos)]
-      congr 2; omega
+      congr 2; wr_omega
     refine ⟨?_, ?_, segA, segB, hsegA, hsegB, hdisjAB, ?_⟩
     · intro P hP
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hP
-      have hk' : k < (permToBankPairs r π).length := by simp [permToBankPairs]; omega
+      have hk' : k < (permToBankPairs r π).length := by simp [permToBankPairs]; wr_omega
       have hget := hReal.2.1 k hk'
       have hpr := hProper k hk'
       rw [List.getD_eq_getElem _ _ hk] at hget hpr
       exact ⟨hget.1, hpr⟩
     · intro i j hij v hvi hvj
-      have hi' : i.1 < (permToBankPairs r π).length := by simp [permToBankPairs]; have := i.2; omega
-      have hj' : j.1 < (permToBankPairs r π).length := by simp [permToBankPairs]; have := j.2; omega
+      have hi' : i.1 < (permToBankPairs r π).length := by simp [permToBankPairs]; have := i.2; wr_omega
+      have hj' : j.1 < (permToBankPairs r π).length := by simp [permToBankPairs]; have := j.2; wr_omega
       have hdisj := hReal.2.2 i.1 hi' j.1 hj' (Fin.val_ne_of_ne hij)
       rw [List.getD_eq_getElem _ _ i.2, List.getD_eq_getElem _ _ j.2] at hdisj
       exact Set.disjoint_left.mp hdisj hvi hvj
     · intro P hP
       obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hP
-      have hkr : k < r := by omega
+      have hkr : k < r := by wr_omega
       have heq : (Q.paths[k]'hk).first = bankA ⟨k, hkr⟩ ∧
           (Q.paths[k]'hk).last = bankB (eπ ⟨k, hkr⟩) := by
         have h1 := congrArg (fun l => l.getD k (0, 0)) hQ_ends
@@ -1541,7 +1541,7 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
         ((bijectionPairs bankA bankB eπ).map fun p => s(p.1, p.2)) := by
       rw [← hQ_ends]
       exact (@List.map_map _ _ _ (fun p : ℕ × ℕ => s(p.1, p.2)) (fun p : Path => (p.first, p.last)) Q.paths).symm
-    rw [Transaction.isCrooked_bijection_iff (by omega : 2 ≤ r) hS.2.1 bankA bankB hord_ab eπ Q
+    rw [Transaction.isCrooked_bijection_iff (by wr_omega : 2 ≤ r) hS.2.1 bankA bankB hord_ab eπ Q
       (hperm_eq ▸ List.Perm.refl _)]
     refine ⟨?_, ?_⟩
     · intro hEq
@@ -1574,17 +1574,17 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
         · refine ⟨(idx, r + π.getD idx 0), ?_, ?_⟩
           · simp only [permToBankPairs, List.mem_map, List.mem_range]; exact ⟨idx, hlt, rfl⟩
           · have hlt2 : π.getD idx 0 < r := hπlt ⟨idx, hlt⟩
-            have hcond : idx < 2 * r ∧ r + π.getD idx 0 < 2 * r := ⟨by omega, by omega⟩
+            have hcond : idx < 2 * r ∧ r + π.getD idx 0 < 2 * r := ⟨by wr_omega, by wr_omega⟩
             simp only [hcond.1, hcond.2, and_self, ↓reduceDIte, List.mem_cons, true_or]
-        · have hj_mem : idx - r ∈ π := hπ.1.symm.subset (List.mem_range.mpr (by omega))
+        · have hj_mem : idx - r ∈ π := hπ.1.symm.subset (List.mem_range.mpr (by wr_omega))
           obtain ⟨i, hi, hi_eq⟩ := List.mem_iff_getElem.mp hj_mem
-          have hir : i < r := by omega
+          have hir : i < r := by wr_omega
           have hget : π.getD i 0 = idx - r := by rw [List.getD_eq_getElem _ _ hi]; exact hi_eq
           refine ⟨(i, r + π.getD i 0), ?_, ?_⟩
           · simp only [permToBankPairs, List.mem_map, List.mem_range]; exact ⟨i, hir, rfl⟩
-          · have hcond : i < 2 * r ∧ r + π.getD i 0 < 2 * r := ⟨by omega, by omega⟩
+          · have hcond : i < 2 * r ∧ r + π.getD i 0 < 2 * r := ⟨by wr_omega, by wr_omega⟩
             have heq_idx : (⟨r + π.getD i 0, hcond.2⟩ : Fin (2 * r)) = ⟨idx, hidx⟩ :=
-              Fin.ext (by dsimp only; omega)
+              Fin.ext (by dsimp only; wr_omega)
             simp only [hcond.1, hcond.2, and_self, ↓reduceDIte, List.mem_cons,
               List.not_mem_nil, or_false]
             right; exact congrArg Rs heq_idx.symm
@@ -1598,8 +1598,8 @@ theorem lemma_10_4_crop_hit {S : Society} {R : Rendition} (T : TracedMap S R)
       · rintro ⟨P, hP, hx⟩; exact ⟨P, (hmem_iff P).mpr hP, hx⟩
   have hCot : IsCoterminal Q.paths (List.ofFn Rs)
       (T.outerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by omega⟩)
-          (hN.avoids_center ⟨6 * r + 12, by omega⟩))) := by
+        (T.fullTrace hR (hN.grounded ⟨6 * r + 12, by wr_omega⟩)
+          (hN.avoids_center ⟨6 * r + 12, by wr_omega⟩))) := by
     constructor
     · rw [← hCot_eq]; exact hCot_flat.1
     · rw [← hCot_eq]; exact hCot_flat.2
@@ -1616,7 +1616,7 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
     {r : ℕ} (hr : 4 ≤ r) {s : ℕ} (hs : 6 * r + 13 ≤ s)
     {C : Fin s → Cycle} (hN : T.IsNest hR C)
     (P : Fin (4 * r) → Path)
-    (hP_orth : ∀ c : Fin (4 * r), T.IsOrthogonal arcChoice (by omega)
+    (hP_orth : ∀ c : Fin (4 * r), T.IsOrthogonal arcChoice (by wr_omega)
       (fun k => T.fullTrace hR (hN.grounded k) (hN.avoids_center k)) C (P c))
     (hP_disj : ∀ c₁ c₂ : Fin (4 * r), c₁ ≠ c₂ →
       Disjoint {v | v ∈ (P c₁).verts} {v | v ∈ (P c₂).verts})
@@ -1625,8 +1625,8 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
     {eMask rayEdges delV : List ℕ}
     (heMask : ∀ e < S.graph.m,
       e ∈ (T.innerSubgraph arcChoice
-        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by omega⟩)
-          (hN.avoids_center ⟨6 * r + 10, by omega⟩))).edges →
+        (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by wr_omega⟩)
+          (hN.avoids_center ⟨6 * r + 10, by wr_omega⟩))).edges →
       eMask.getD e 0 ≠ 0)
     (hray : ∀ i : Fin (2 * r), ∀ e ∈ (P (sel i)).edges, e ∈ rayEdges)
     (hdelV : ∀ v < S.graph.n, delV.getD v 0 ≠ 0 →
@@ -1641,7 +1641,7 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
   intro Q₀ hQ₀ hC₀ hord₀
   obtain ⟨Q, π, hQ, _, hQlen, hπ0, hπr, hQends, _, hQcot_all⟩ :=
     T.lemma_10_4_exists hS hR hCyl arcChoice hr hs hN P hP_orth hP_disj sel hsel_cyc hQ₀ hC₀ hord₀
-  have hQcot10 := (hQcot_all ⟨6 * r + 10, by omega⟩ (by dsimp only; omega)).1
+  have hQcot10 := (hQcot_all ⟨6 * r + 10, by wr_omega⟩ (by dsimp only; wr_omega)).1
   let X := List.ofFn fun i : Fin (2 * r) => (P (sel i)).first
   have hX_nd : X.Nodup := by
     obtain ⟨rot, hsub⟩ := hsel_cyc
@@ -1664,10 +1664,10 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
     · intro hx; exact ⟨π.symm ⟨x, hx⟩, by simp⟩
   have hπL_cr : IsCrookedPermList r πL := by
     refine ⟨hπL_perm, ?_, ?_⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [πL]; omega)]
+    · rw [List.getD_eq_getElem _ _ (by simp [πL]; wr_omega)]
       simp only [πL, List.getElem_ofFn]
       intro hEq; exact hπ0 (Fin.ext hEq)
-    · rw [List.getD_eq_getElem _ _ (by simp [πL]; omega)]
+    · rw [List.getD_eq_getElem _ _ (by simp [πL]; wr_omega)]
       simp only [πL, List.getElem_ofFn]
       intro hEq; exact hπr (Fin.ext hEq)
   have hm := isPartialMatching_permToBankPairs hπL_perm
@@ -1676,7 +1676,7 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
     refine ⟨by simp [hQlen, permToBankPairs], ?_, ?_⟩
     · intro k hk
       have hkr : k < r := by simpa [permToBankPairs] using hk
-      have hkQ : k < Q.paths.length := by omega
+      have hkQ : k < Q.paths.length := by wr_omega
       have hQk_mem : Q.paths.getD k ⟨[], []⟩ ∈ Q.paths := by
         rw [List.getD_eq_getElem _ _ hkQ]; exact List.getElem_mem hkQ
       have hQk_spec := hQ.1 _ hQk_mem
@@ -1689,35 +1689,35 @@ theorem lemma_10_4_crop_miss {S : Society} {R : Rendition} (T : TracedMap S R)
         congr 2
         rw [List.getD_eq_getElem _ _ (by simp [πL, hkr])]; simp [πL]
       rw [hpair]
-      have hXf : X.getD k 0 = (P (sel ⟨k, by omega⟩)).first := by
-        rw [List.getD_eq_getElem _ _ (by simp [X]; omega)]; simp [X]
-      have hXl : X.getD (r + (π ⟨k, hkr⟩).1) 0 = (P (sel ⟨r + (π ⟨k, hkr⟩).1, by omega⟩)).first := by
-        rw [List.getD_eq_getElem _ _ (by simp [X]; omega)]; simp [X]
+      have hXf : X.getD k 0 = (P (sel ⟨k, by wr_omega⟩)).first := by
+        rw [List.getD_eq_getElem _ _ (by simp [X]; wr_omega)]; simp [X]
+      have hXl : X.getD (r + (π ⟨k, hkr⟩).1) 0 = (P (sel ⟨r + (π ⟨k, hkr⟩).1, by wr_omega⟩)).first := by
+        rw [List.getD_eq_getElem _ _ (by simp [X]; wr_omega)]; simp [X]
       refine ⟨hQk_spec.1, ?_, ?_, fun w hw hwX => hQk_spec.2 w hw (by
         obtain ⟨rot, hsub⟩ := hsel_cyc
         exact (List.mem_rotate.mp (hsub.subset hwX)))⟩
       · rw [List.getD_eq_getElem _ _ hkQ, hXf]; exact congrArg Prod.fst h1
       · rw [List.getD_eq_getElem _ _ hkQ, hXl]; exact congrArg Prod.snd h1
     · intro k₁ hk₁ k₂ hk₂ hne
-      have hk1 : k₁ < Q.paths.length := by simp [permToBankPairs] at hk₁; omega
-      have hk2 : k₂ < Q.paths.length := by simp [permToBankPairs] at hk₂; omega
+      have hk1 : k₁ < Q.paths.length := by simp [permToBankPairs] at hk₁; wr_omega
+      have hk2 : k₂ < Q.paths.length := by simp [permToBankPairs] at hk₂; wr_omega
       rw [List.getD_eq_getElem _ _ hk1, List.getD_eq_getElem _ _ hk2, Set.disjoint_left]
       intro v hv1 hv2
       exact hQ.2.1 ⟨k₁, hk1⟩ ⟨k₂, hk2⟩ (fun h => hne (congrArg Fin.val h)) v hv1 hv2
   -- Apply `crop_test_completeness` at `c = 6r + 12` (`c - 2 = 6r + 10`)!
   obtain ⟨Ps_J, hPs_J⟩ :=
-    crop_test_completeness T hR hCyl arcChoice hN ⟨6 * r + 12, by omega⟩ (by dsimp only; omega)
+    crop_test_completeness T hR hCyl arcChoice hN ⟨6 * r + 12, by wr_omega⟩ (by dsimp only; wr_omega)
       heMask hdelV (by simpa [X] using hm) hReal_S
       (fun k hk v hv => by
-        have hkQ : k < Q.paths.length := by simp [permToBankPairs] at hk; omega
+        have hkQ : k < Q.paths.length := by simp [permToBankPairs] at hk; wr_omega
         rw [List.getD_eq_getElem _ _ hkQ] at hv
         exact (hQ.1 _ (List.getElem_mem hkQ)).2 v hv)
       (fun k hk e he heO => by
-        have hkQ : k < Q.paths.length := by simp [permToBankPairs] at hk; omega
+        have hkQ : k < Q.paths.length := by simp [permToBankPairs] at hk; wr_omega
         have hmem : e ∈ (unionPaths Q.paths).edges ∩
             (T.outerSubgraph arcChoice
-              (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by omega⟩)
-                (hN.avoids_center ⟨6 * r + 10, by omega⟩))).edges :=
+              (T.fullTrace hR (hN.grounded ⟨6 * r + 10, by wr_omega⟩)
+                (hN.avoids_center ⟨6 * r + 10, by wr_omega⟩))).edges :=
           ⟨⟨Q.paths.getD k ⟨[], []⟩, by rw [List.getD_eq_getElem _ _ hkQ]; exact List.getElem_mem hkQ, he⟩, heO⟩
         rw [hQcot10.2] at hmem
         obtain ⟨⟨R0, hR0, heR0⟩, _⟩ := hmem

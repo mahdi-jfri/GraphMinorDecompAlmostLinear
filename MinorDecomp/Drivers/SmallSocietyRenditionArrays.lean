@@ -94,12 +94,12 @@ theorem checkedRenditionArrays_meets {w : ℕ} {p : Program} {f mapOK decoded : 
   have hbit : okay ≤ 1 := by assumption
   sep_step
   · have hbad : (0 : ℕ) = 1 ↔ renditionWordsAnswer S x d := by
-      refine ⟨fun h => by omega, fun h => ?_⟩
+      refine ⟨fun h => by wr_omega, fun h => ?_⟩
       have := hMapOK.mpr (renditionWords_map_valid h)
-      omega
+      wr_omega
     simp only [Nat.cast_add]
     sep_run
-  · obtain ⟨M, hF, ht0, ht1, ht2, hLab, hM, hEuler, hLabels⟩ := hMapOK.mp (by omega)
+  · obtain ⟨M, hF, ht0, ht1, ht2, hLab, hM, hEuler, hLabels⟩ := hMapOK.mp (by wr_omega)
     let R : Rendition := ⟨M, x.outer, x.cells, x.center⟩
     have hRF : R.map.F = x.flags := hF
     have hRFsym : x.flags = R.map.F := hRF.symm

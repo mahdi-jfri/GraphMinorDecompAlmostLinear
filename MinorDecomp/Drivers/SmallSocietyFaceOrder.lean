@@ -77,20 +77,20 @@ theorem checkedFacePeriod_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step
     · have hret : M.faceStep^[i + 1] s = s := Fin.ext (by rwa [hnext, ← hx_1])
       have hle : M.faceLength s ≤ i + 1 :=
-        Function.IsPeriodicPt.minimalPeriod_le (by omega) hret
+        Function.IsPeriodicPt.minimalPeriod_le (by wr_omega) hret
       have he : i + 1 = M.faceLength s := by
         by_contra! hne
-        exact hinv_1 _ hpos (by omega) hper
+        exact hinv_1 _ hpos (by wr_omega) hper
       sep_run
     · sep_run
       intro j hj hj'
       rcases Nat.lt_or_eq_of_le hj' with hlt | rfl
-      · exact hinv_1 j hj (by omega)
+      · exact hinv_1 j hj (by wr_omega)
       · rw [hnext]
         intro h
         exact hcond (hx_1.trans (congrArg Fin.val h))
   · sep_run
-    exact False.elim (hinv_1 _ hpos (by omega) hper)
+    exact False.elim (hinv_1 _ hpos (by wr_omega) hper)
 
 /-- The labels met in one turn of the face walk, using the node-map encoding. -/
 noncomputable def faceLabelWords (M : NodeMap) (s : Fin M.F) : List ℕ :=
@@ -232,14 +232,14 @@ theorem matchFaceLabels_meets {w : ℕ} {p : Program} {f consume : ℕ}
   · let x := M.faceStep^[i] s
     have hx : x.val < M.F := x.isLt
     have hax : (M.t0 x).val < M.F := (M.t0 x).isLt
-    have hsi : i < seen.length := by omega
-    have hli : x.val < labels.length := by omega
+    have hsi : i < seen.length := by wr_omega
+    have hli : x.val < labels.length := by wr_omega
     have hlabel : labels.getD x.val 0 = seen[i] := by
       simp only [List.getD_eq_getElem _ _ hli, labels, seen, faceLabelWords, List.getElem_ofFn, x]
     sep_step from (labels, x.val, want, j) with hmatched
     have hcur : matched = if j < want.length ∧ seen[i] = want.getD j 0 then j + 1 else j := by
       rw [hmatched, faceLabelCursor, hlabel]
-    have hbound : matched ≤ want.length := by split at hcur <;> omega
+    have hbound : matched ≤ want.length := by split at hcur <;> wr_omega
     have hinvNext : (want.drop matched).Sublist (seen.drop (i + 1)) ↔ want.Sublist seen := by
       by_cases hj : j < want.length
       · rw [List.getD_eq_getElem _ _ hj] at hcur
@@ -251,7 +251,7 @@ theorem matchFaceLabels_meets {w : ℕ} {p : Program} {f consume : ℕ}
           rw [hm, ← sublist_drop_step_ne hj hsi (Ne.symm he)]
           exact hinv_2
       · have hm : matched = j := by simpa only [hj, false_and, ↓reduceIte] using hcur
-        have hdrop : want.drop j = [] := List.drop_eq_nil_of_le (by omega)
+        have hdrop : want.drop j = [] := List.drop_eq_nil_of_le (by wr_omega)
         rw [hm, hdrop]
         exact ⟨fun _ => hinv_2.mp (hdrop ▸ List.nil_sublist _), fun _ => List.nil_sublist _⟩
     sep_step
@@ -261,18 +261,18 @@ theorem matchFaceLabels_meets {w : ℕ} {p : Program} {f consume : ℕ}
     rw [getB (M.t0 x), Function.iterate_succ_apply']
     rfl
   · have hfinish : j = want.length ↔ want.Sublist seen := by
-      rw [← hinv_2, List.drop_eq_nil_of_le (by omega : seen.length ≤ M.faceLength s),
+      rw [← hinv_2, List.drop_eq_nil_of_le (by wr_omega : seen.length ≤ M.faceLength s),
         List.sublist_nil]
       constructor
       · intro he
-        exact List.drop_eq_nil_of_le (by omega)
+        exact List.drop_eq_nil_of_le (by wr_omega)
       · intro he
         have hlen := congrArg List.length he
         simp only [List.length_drop, List.length_nil] at hlen
-        omega
+        wr_omega
     sep_run
     all_goals rw [← hfinish]
-    all_goals omega
+    all_goals wr_omega
 
 /-- Try each flag of the marked face as a starting corner of the terminal list. -/
 wram_def checkedAppearsAround (orbit period matchLabels : ℕ) (a, b, c, d, n, k, f) {
@@ -346,25 +346,25 @@ theorem checkedAppearsAround_meets {w : ℕ} {p : Program} {f orbit period match
       sep_step
       · sep_run
         · push_cast
-          nlinarith only [hbudget, show (0 : ℤ) ≤ M.F - (i + 1 : ℤ) by omega,
+          wr_nlinarith only [hbudget, show (0 : ℤ) ≤ M.F - (i + 1 : ℤ) by wr_omega,
             show (M.faceLength s : ℤ) ≤ M.F by exact_mod_cast hperiod]
         rw [appearsAround_iff_sublist]
         exact ⟨fun _ => ⟨s, hs.mp hcond, hmatch.mp hcond_1⟩, fun _ => rfl⟩
       · sep_run
         intro t ht htFace htSub
-        rcases Nat.lt_or_eq_of_le (show t.val ≤ i by omega) with hlt | he
+        rcases Nat.lt_or_eq_of_le (show t.val ≤ i by wr_omega) with hlt | he
         · exact hinv_1 t hlt htFace htSub
         · have he' : t = s := Fin.ext he
           exact hcond_1 (hmatch.mpr (he' ▸ htSub))
     · sep_run
       intro t ht htFace htSub
-      rcases Nat.lt_or_eq_of_le (show t.val ≤ i by omega) with hlt | he
+      rcases Nat.lt_or_eq_of_le (show t.val ≤ i by wr_omega) with hlt | he
       · exact hinv_1 t hlt htFace htSub
       · have he' : t = s := Fin.ext he
         exact hcond (hs.mpr (he' ▸ htFace))
   · sep_run
     rw [appearsAround_iff_sublist]
-    exact ⟨fun he => by omega, fun ⟨s, hs, hm⟩ =>
-      False.elim (hinv_1 s (by have := s.isLt; omega) hs hm)⟩
+    exact ⟨fun he => by wr_omega, fun ⟨s, hs, hm⟩ =>
+      False.elim (hinv_1 s (by have := s.isLt; wr_omega) hs hm)⟩
 
 end MinorDecomp

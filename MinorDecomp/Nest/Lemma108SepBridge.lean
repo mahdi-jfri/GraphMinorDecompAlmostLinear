@@ -37,25 +37,25 @@ theorem regVW_eq :
     l108RegVW d.parts I.S.graph.n x = setMask I.S.graph.n ((d.toPicture hP).regionV x) := by
   have hx := I.x_pos
   have h := Lemma107PlanarInput.regionV_mask d hP (i := x - 1)
-    (show x - 1 < 3 * x + 2 by omega)
-  rw [show x - 1 + 1 = x by omega] at h
+    (show x - 1 < 3 * x + 2 by wr_omega)
+  rw [show x - 1 + 1 = x by wr_omega] at h
   unfold l108RegVW
-  rw [show 12 + x = 13 + (x - 1) by omega,
+  rw [show 12 + x = 13 + (x - 1) by wr_omega,
     show 14 + 4 * x = 13 + (3 * dr.pc.in107.n + 2) + (x - 1) by
-      show 14 + 4 * x = 13 + (3 * x + 2) + (x - 1); omega]
+      show 14 + 4 * x = 13 + (3 * x + 2) + (x - 1); wr_omega]
   exact h
 
 theorem regEW_eq :
     l108RegEW d.parts I.S.graph.m x = setMask I.S.graph.m ((d.toPicture hP).regionE x) := by
   have hx := I.x_pos
   have h := Lemma107PlanarInput.regionE_mask d hP (i := x - 1)
-    (show x - 1 < 3 * x + 2 by omega)
-  rw [show x - 1 + 1 = x by omega] at h
+    (show x - 1 < 3 * x + 2 by wr_omega)
+  rw [show x - 1 + 1 = x by wr_omega] at h
   unfold l108RegEW
   rw [show 16 + 7 * x = 13 + 2 * (3 * dr.pc.in107.n + 2) + (x - 1) by
-      show 16 + 7 * x = 13 + 2 * (3 * x + 2) + (x - 1); omega,
+      show 16 + 7 * x = 13 + 2 * (3 * x + 2) + (x - 1); wr_omega,
     show 18 + 10 * x = 13 + 3 * (3 * dr.pc.in107.n + 2) + (x - 1) by
-      show 18 + 10 * x = 13 + 3 * (3 * x + 2) + (x - 1); omega]
+      show 18 + 10 * x = 13 + 3 * (3 * x + 2) + (x - 1); wr_omega]
   exact h
 
 variable {dr} in
@@ -94,9 +94,9 @@ theorem gap_len (o : Fin BandKind.planar.openings) :
   have ho := o.2
   simp only [BandKind.openings] at ho
   have hl := Lemma107PlanarInput.parts_length' (J := dr.pc.in107)
-  rw [show 6 + o.1 = 5 + o.1 + 1 by omega, partStart_succ _ (by omega),
+  rw [show 6 + o.1 = 5 + o.1 + 1 by wr_omega, partStart_succ _ (by wr_omega),
     Lemma107PlanarInput.parts_getD_gap, List.length_ofFn]
-  omega
+  wr_omega
 
 theorem legsVW_eq (o : Fin BandKind.planar.openings) :
     l108LegsVW d.parts dr.pc.in107.parts I.t o.1 = Lemma107PlanarInput.legVW d o := by
@@ -306,7 +306,7 @@ theorem mem_sepL (hpic : dr.pic = d.toPicture hP) (hBx : 2 * B + 2 ≤ x) {S : L
 theorem parts_len : d.parts.length = 28 + 12 * x := by
   rw [Lemma107PlanarInput.parts_length]
   show 20 + 4 * (3 * x + 2) = _
-  omega
+  wr_omega
 
 theorem insideV_len (o : Fin BandKind.planar.openings) {i j : ℕ} (hi : i < 3 * x + 2)
     (hj : j = 13 + (o.1 * (3 * x + 2) + i)) : (d.parts.getD j []).length = I.S.graph.n := by
@@ -331,12 +331,12 @@ theorem part_lens :
     (d.parts.getD (12 + 2 * x) []).length = I.S.graph.n ∧
     (d.parts.getD (14 + 5 * x) []).length = I.S.graph.n := by
   have hx := I.x_pos
-  refine ⟨?_, insideV_len dr d opL (i := x - 1) (by omega) (by show _ = 13 + (0 * _ + _); omega),
-    insideV_len dr d opR (i := x - 1) (by omega) (by show _ = 13 + (1 * _ + _); omega), ?_,
-    insideE_len dr d opL (i := x - 1) (by omega) (by show _ = _ + (0 * _ + _); omega),
-    insideE_len dr d opR (i := x - 1) (by omega) (by show _ = _ + (1 * _ + _); omega),
-    insideV_len dr d opL (i := 2 * x - 1) (by omega) (by show _ = 13 + (0 * _ + _); omega),
-    insideV_len dr d opR (i := 2 * x - 1) (by omega) (by show _ = 13 + (1 * _ + _); omega)⟩
+  refine ⟨?_, insideV_len dr d opL (i := x - 1) (by wr_omega) (by show _ = 13 + (0 * _ + _); wr_omega),
+    insideV_len dr d opR (i := x - 1) (by wr_omega) (by show _ = 13 + (1 * _ + _); wr_omega), ?_,
+    insideE_len dr d opL (i := x - 1) (by wr_omega) (by show _ = _ + (0 * _ + _); wr_omega),
+    insideE_len dr d opR (i := x - 1) (by wr_omega) (by show _ = _ + (1 * _ + _); wr_omega),
+    insideV_len dr d opL (i := 2 * x - 1) (by wr_omega) (by show _ = 13 + (0 * _ + _); wr_omega),
+    insideV_len dr d opR (i := 2 * x - 1) (by wr_omega) (by show _ = 13 + (1 * _ + _); wr_omega)⟩
   · exact (congrArg List.length (Lemma107PlanarInput.parts_getD_Vout d)).trans
       (Lemma107PlanarInput.setMask_length _ _)
   · exact (congrArg List.length (Lemma107PlanarInput.parts_getD_Eout d)).trans
@@ -358,7 +358,7 @@ theorem in107_bound :
       (encParts dr.pc.in107.parts).length := Lemma107PlanarInput.cyl_le_enc (J := dr.pc.in107)
   have hs : dr.pc.in107.s = I.t := rfl
   have hK : dr.pc.in107.K = I.t := rfl
-  omega
+  wr_omega
 
 include hP in
 /-- The boundary cycle of opening `o` meets the facts that `l108RimSeg` and `l108RimLab` need. -/
@@ -431,8 +431,8 @@ theorem annulus_getD (hpic : dr.pic = d.toPicture hP) (o : Fin BandKind.planar.o
   have hjl : j < d.parts.length := by
     rw [hl, hj]
     show 13 + (o.1 * (3 * x + 2) + (2 * x - 1)) < 20 + 4 * (3 * x + 2)
-    have : o.1 * (3 * x + 2) ≤ 1 * (3 * x + 2) := Nat.mul_le_mul_right _ (by omega)
-    omega
+    have : o.1 * (3 * x + 2) ≤ 1 * (3 * x + 2) := Nat.mul_le_mul_right _ (by wr_omega)
+    wr_omega
   have hw : (encParts d.parts).getD (partStart d.parts j + v) 0 = (d.parts.getD j []).getD v 0 :=
     Lemma107PlanarInput.words_getD_part d hjl
       (by rw [hpart, Lemma107PlanarInput.setMask_length]; exact hv)
@@ -456,8 +456,8 @@ theorem preSideW_eq (hpic : dr.pic = d.toPicture hP) (sp : dr.Sep) {Zl Lab : Lis
   rw [sideWords_eq (A0 := (encParts d.parts).drop (partStart d.parts (12 + 2 * x)))
     (A1 := (encParts d.parts).drop (partStart d.parts (14 + 5 * x)))
     (V := l108RegVW d.parts I.S.graph.n x) (Zm := l108ZMask I.S.graph.n Zl)
-    (fun v hv => annulus_getD d hP hpic opL (by show _ = 13 + (0 * _ + _); omega) hv)
-    (fun v hv => annulus_getD d hP hpic opR (by show _ = 13 + (1 * _ + _); omega) hv)
+    (fun v hv => annulus_getD d hP hpic opL (by show _ = 13 + (0 * _ + _); wr_omega) hv)
+    (fun v hv => annulus_getD d hP hpic opR (by show _ = 13 + (1 * _ + _); wr_omega) hv)
     (fun v hv => regVW_getD d hP hpic hv) (fun v hv => zMask_getD dr sp hZ hv) hLab]
   unfold l108PreSideW
   congr 1

@@ -39,7 +39,7 @@ lemma SuperbranchDecomp.internals_nonempty (𝒯 : SuperbranchDecomp G) (h3 : 3 
   rw [hne, Finset.union_empty] at hunion
   have hc : Fintype.card 𝒯.ι = G.edges.card := by
     rw [← Finset.card_univ, ← hunion, 𝒯.card_leaves_eq_card_edges]
-  have hnon : Nonempty 𝒯.ι := Fintype.card_pos_iff.mp (by omega)
+  have hnon : Nonempty 𝒯.ι := Fintype.card_pos_iff.mp (by wr_omega)
   have hT := 𝒯.isTree_of_nonempty hnon
   have hdeg : ∀ t, 𝒯.tree.degree t ≤ 1 := fun t => by
     have ht : t ∈ 𝒯.leaves := by rw [hunion]; exact Finset.mem_univ t
@@ -48,7 +48,7 @@ lemma SuperbranchDecomp.internals_nonempty (𝒯 : SuperbranchDecomp G) (h3 : 3 
   have hE := hT.card_edgeFinset
   have hle : ∑ v, 𝒯.tree.degree v ≤ ∑ _v : 𝒯.ι, 1 := Finset.sum_le_sum fun v _ => hdeg v
   simp only [Finset.sum_const, Finset.card_univ, smul_eq_mul, mul_one] at hle
-  omega
+  wr_omega
 
 namespace SBDState
 
@@ -61,7 +61,7 @@ lemma Valid.exists_internal {S : SBDState} (hV : S.Valid G) (h3 : 3 ≤ G.edges.
   rcases (hV.leaf_flag t).2 with h | h
   · exact h
   · have := (hV.leaf_flag t).1.mp h
-    omega
+    wr_omega
 
 /-- In a tree, the distance from a leaf `r` with neighbor `p` to another node `y` is one more
 than the distance from `p` to `y`: a shortest walk from `r` starts with the edge `rp`. -/
@@ -72,7 +72,7 @@ lemma tree_dist_leaf {S : SBDState} (hV : S.Valid G) {r p y : S.ActiveNode}
   apply le_antisymm
   · have h := hT.connected.dist_triangle (u := r) (v := p) (w := y)
     rw [SimpleGraph.dist_eq_one_iff_adj.mpr hrp] at h
-    omega
+    wr_omega
   · obtain ⟨w, hw⟩ := hT.connected.exists_walk_length_eq_dist r y
     cases w with
     | nil => exact absurd rfl hy
@@ -85,7 +85,7 @@ lemma tree_dist_leaf {S : SBDState} (hV : S.Valid G) {r p y : S.ActiveNode}
       subst hz
       have := SimpleGraph.dist_le w'
       rw [SimpleGraph.Walk.length_cons] at hw
-      omega
+      wr_omega
 
 /-- The store with the root moved to `p`: `p` loses its parent edge, and the old root gets it. -/
 def reroot (S : SBDState) (p : ℕ) : SBDState :=
@@ -107,13 +107,13 @@ lemma Valid.rootNbr_spec {S : SBDState} (hV : S.Valid G) (hrl : S.nIsLeaf.getD S
   obtain ⟨-, -, -, -, hNL, hOV, hEE, -, hpN, hpa, hpl, -, hVmem⟩ := leaf_opp_internal hV hint hlf
   have hpl' : S.nIsLeaf.getD S.rootNbr 0 = 0 := hpl
   refine ⟨hpN, hpa, hpl', ?_⟩
-  set hL := S.nEdgeHead.getD S.root 0
-  set hV' := S.hOpp.getD hL 0
+  wr_set hL := S.nEdgeHead.getD S.root 0
+  wr_set hV' := S.hOpp.getD hL 0
   have hpc : S.rootNbr < S.capN := lt_of_lt_of_le hpN hV.nodeNext_le
   obtain ⟨⟨hact, hpos⟩, hnode⟩ := ((hV.node_dll _ hpc hpa).2.2.1 hV').mp hVmem
-  set te := S.hEdge.getD hV' 0
+  wr_set te := S.hEdge.getD hV' 0
   have hv := hV.te_valid te hact
-  have hne : S.root ≠ S.rootNbr := fun h => by rw [h] at hrl; omega
+  have hne : S.root ≠ S.rootNbr := fun h => by rw [h] at hrl; wr_omega
   refine ⟨fun h => hne (congrArg Subtype.val h), te, hact, ?_⟩
   rcases hpos with h | h
   · -- `hV' = 2 te`, so `hL = 2 te + 1`.
@@ -129,13 +129,13 @@ theorem Valid.reroot {S : SBDState} (hV : S.Valid G) (hrl : S.nIsLeaf.getD S.roo
     (hint : ∃ x < S.nodeNext, S.nActive.getD x 0 = 1 ∧ S.nIsLeaf.getD x 0 = 0) :
     (S.reroot S.rootNbr).Valid G := by
   obtain ⟨hpN, hpa, hpl, hadj⟩ := hV.rootNbr_spec hrl hint
-  set p := S.rootNbr with hp_def
-  set r := S.root with hr_def
+  wr_set p := S.rootNbr with hp_def
+  wr_set r := S.root with hr_def
   have hrc : r < S.capN := lt_of_lt_of_le hV.root_lt hV.nodeNext_le
   have hpc : p < S.capN := lt_of_lt_of_le hpN hV.nodeNext_le
   let rN : S.ActiveNode := ⟨r, hrc, hV.root_active⟩
   let pN : S.ActiveNode := ⟨p, hpc, hpa⟩
-  have hrp : r ≠ p := fun h => by rw [h] at hrl; omega
+  have hrp : r ≠ p := fun h => by rw [h] at hrl; wr_omega
   have hrdeg : S.activeTree.degree rN ≤ 1 := (hV.leaf_flag rN).1.mp hrl
   have hlen : S.nParEdge.length = S.capN := hV.len_nParEdge
   have hpar_r : ((S.nParEdge.set p 0).set r (S.nParEdge.getD p 0)).getD r 0 =
@@ -154,7 +154,7 @@ theorem Valid.reroot {S : SBDState} (hV : S.Valid G) (hrl : S.nIsLeaf.getD S.roo
   have hpp_r : pp = rN := by
     have h1 : S.activeTree.dist rN pp < S.activeTree.dist rN pN := hbr
     rw [SimpleGraph.dist_eq_one_iff_adj.mpr hadj] at h1
-    have h0 : S.activeTree.dist rN pp = 0 := by omega
+    have h0 : S.activeTree.dist rN pp = 0 := by wr_omega
     rcases SimpleGraph.dist_eq_zero_iff_eq_or_not_reachable.mp h0 with h | h
     · exact h.symm
     · exact absurd (hV.isTree.connected.preconnected rN pp) h
@@ -178,7 +178,7 @@ theorem Valid.reroot {S : SBDState} (hV : S.Valid G) (hrl : S.nIsLeaf.getD S.roo
           refine ⟨hteA, pN, hadj, hends.symm, ?_⟩
           show S.activeTree.dist pN pN < S.activeTree.dist pN rN
           rw [SimpleGraph.dist_self, SimpleGraph.dist_eq_one_iff_adj.mpr hadj.symm]
-          omega
+          wr_omega
         · have hq_x : (S.reroot p).nParEdge.getD x.1 0 = S.nParEdge.getD x.1 0 :=
             hpar_x x.1 hxr hx'
           simp only [hq_x]
@@ -199,7 +199,7 @@ theorem Valid.reroot {S : SBDState} (hV : S.Valid G) (hrl : S.nIsLeaf.getD S.roo
           have e2 : S.activeTree.dist rN px = S.activeTree.dist pN px + 1 :=
             tree_dist_leaf hV hrdeg hadj hpxr
           show S.activeTree.dist pN px < S.activeTree.dist pN x
-          omega }
+          wr_omega }
 
 /-- The adhesions do not change. -/
 lemma ValidAdh.reroot {S : SBDState} (hVA : S.ValidAdh G) (hrl : S.nIsLeaf.getD S.root 0 = 1)
@@ -217,9 +217,9 @@ lemma scHyp_of_sbd {k : ℕ} {S : SBDState} (hk : 1 ≤ k) (hVA : S.ValidAdh G)
   let xN : S.ActiveNode := ⟨x, hx, hxa⟩
   have h2 : 2 ≤ S.activeTree.degree xN := by
     by_contra h
-    have := (hV.leaf_flag xN).1.mpr (by omega)
+    have := (hV.leaf_flag xN).1.mpr (by wr_omega)
     rw [hxl] at this
-    exact absurd this (by omega)
+    exact absurd this (by wr_omega)
   rw [bagOf_eq hV xN]
   exact hunbr xN h2
 
@@ -334,11 +334,11 @@ theorem dwRoot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     have hrh : S.root < S.nEdgeHead.length := by rw [hV.len_nEdgeHead]; exact hrc
     have hhg : S.nEdgeHead[S.root]'hrh = S.nEdgeHead.getD S.root 0 :=
       (List.getD_eq_getElem _ _ _).symm
-    have hho : S.nEdgeHead.getD S.root 0 < S.hOpp.length := by rw [hV.len_hOpp]; omega
+    have hho : S.nEdgeHead.getD S.root 0 < S.hOpp.length := by rw [hV.len_hOpp]; wr_omega
     have hog : S.hOpp[S.nEdgeHead.getD S.root 0]'hho =
         S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0 := (List.getD_eq_getElem _ _ _).symm
     have hon : S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0 < S.hNode.length := by
-      rw [hV.len_hNode]; omega
+      rw [hV.len_hNode]; wr_omega
     have hng : S.hNode[S.hOpp.getD (S.nEdgeHead.getD S.root 0) 0]'hon = S.rootNbr :=
       (List.getD_eq_getElem _ _ _).symm
     have hpp : S.rootNbr < S.nParEdge.length := by rw [hV.len_nParEdge]; exact hpc
@@ -360,7 +360,7 @@ theorem dwRoot_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
     sep_step; sep_step; sep_step; sep_step; sep_step
     have hH1 : ScHyp G k (S.reroot S.rootNbr) := scHyp_reroot hk hVA hunbr hadh h3 hrl1
     have hR1 : DwRes L w S 0 (S.reroot S.rootNbr) := DwRes.reroot hAd _
-    set S1 : SBDState := S.reroot S.rootNbr with hS1
+    wr_set S1 : SBDState := S.reroot S.rootNbr with hS1
     sep_apply (sbdEdgeAssn_unfold L S).symm
     rw [show sbdEdgeAssn L S = sbdEdgeAssn L S1 from rfl,
       show sbdAdhAssn L S = sbdAdhAssn L S1 from rfl,

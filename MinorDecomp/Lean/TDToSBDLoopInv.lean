@@ -59,7 +59,7 @@ private lemma remW_kids2_le :
   rw [remW_add (fun b => (X.kidsI b).card) (fun _ => 2), remW_const]
   have := X.remW_kids_le (c := c)
   have := X.remW_one_le (c := c)
-  omega
+  wr_omega
 
 private lemma splitW_le_remW (g : Fin X.D.k → ℕ) {j : ℕ} (hj : j < X.D.k) :
     X.splitW c g j ≤ X.remW c g X.D.k :=
@@ -196,7 +196,7 @@ theorem loopInv_ready {w M : ℕ} (hcap : LoopCaps G X c w M S0) {L : SBDLayout}
   have hV := hst.vA.1
   have hsum := loopInv_sumInc hC hj hb hI
   have hlen := loopInv_length (ar := ar) hj
-  set b := X.ordNode hj
+  wr_set b := X.ordNode hj
   have hjk : j + 1 ≤ X.D.k := hj
   have hW1 : X.remW c (X.wB G) (j + 1) = X.remW c (X.wB G) j + X.wB G b := by
     rw [remW_succ, splitW_split hj hb]
@@ -226,8 +226,8 @@ theorem loopInv_ready {w M : ℕ} (hcap : LoopCaps G X c w M S0) {L : SBDLayout}
     loopInv_sub hC hj hb hI, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_,
     ?_, ?_, ?_, ?_, ?_, ?_, hL⟩ <;> (try rw [hsum]) <;> (try rw [hlen])
   all_goals first
-    | omega
-    | intro lv hlv; have := hvd lv hlv; omega
+    | wr_omega
+    | intro lv hlv; have := hvd lv hlv; wr_omega
 
 end Split
 
@@ -282,19 +282,19 @@ theorem loopInv_split {S0 S S' : SBDState} {ar mapOut' : List ℕ} {j : ℕ} (hC
     by rw [hcI, hI.capI], ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · rw [hSp.nDeg_t, hI.deg, hlen]
     have := card_kidsI_add_two_le hC hb.1 hb.2 (idxOf_ordNode hj)
-    omega
-  · rw [hSp.nodeNext_eq]; omega
-  · rw [hSp.teNext_eq]; omega
-  · omega
-  · omega
-  · omega
-  · omega
-  · omega
-  · omega
+    wr_omega
+  · rw [hSp.nodeNext_eq]; wr_omega
+  · rw [hSp.teNext_eq]; wr_omega
+  · wr_omega
+  · wr_omega
+  · wr_omega
+  · wr_omega
+  · wr_omega
+  · wr_omega
   · rw [hnS]
     have h2 := X.two_le_card_kidsI hb.1 (X.not_isZ_of_ne_center hC hb.1 hb.2)
     have h3 := hI.nSize
-    omega
+    wr_omega
 
 /-- **Without a split** at place `j`, the invariant carries over. -/
 theorem loopInv_skip {S0 S : SBDState} {ar : List ℕ} {j : ℕ} (hj : j < X.D.k)
@@ -339,7 +339,7 @@ theorem loopInv_init {S0 : SBDState} (hS : StarFacts G S0) (hG : G.IsValid) (hN3
   incNext := le_rfl
   numEdges := rfl
   totalInc := le_rfl
-  nSize := by omega
+  nSize := by wr_omega
 
 /-- **The end.** After the place `0`, the stored decomposition is valid with adhesions, and it
 has the properties of Main Lemma 4.2 (`td_to_sbd_unbreakable`). -/

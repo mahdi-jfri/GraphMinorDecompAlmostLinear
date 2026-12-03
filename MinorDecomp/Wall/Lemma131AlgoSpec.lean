@@ -137,7 +137,7 @@ structure L131S4CIn where
   hr0_le : claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + (6 * s.u.σ + 21) ≤ hW
   /-- Row `i` of the chosen subwall lies in row `r₀ + i` of `W`. -/
   hr0_sub : ∀ i < 6 * s.u.σ + 21,
-    (candSubwallInterior (by have := s.u.hσ; omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
+    (candSubwallInterior (by have := s.u.hσ; wr_omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
       W.rowVerts (claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + i)
 
 /-- The memory of stage 4C. -/
@@ -196,7 +196,7 @@ def L131OutFacts (s : L131Stage3BInput) (o4 : L131Stage4AOut s) {hW : ℕ} (W : 
   pCwork + (encodeCycles (List.ofFn C_work)).length ≤ v ∧
   pPwork + (Transaction.encode ⟨List.ofFn P_work⟩).length ≤ v ∧
   pRows + (encList (List.ofFn fun m => (rows m).1)).length ≤ v ∧
-  L131WallOutAll (by have := s.u.hσ; omega) W s.u.Z o.R_sph o.Γ_work_sph o.f_e o.f_ext
+  L131WallOutAll (by have := s.u.hσ; wr_omega) W s.u.Z o.R_sph o.Γ_work_sph o.f_e o.f_ext
     o4.S_work o4.R_work o4.vs_work o4.edges_work C_work P_work rows
 
 /-- The facts of the input of stage 4C that hold before the call: the facts that the pre of
@@ -360,7 +360,7 @@ structure L131TopRes (x : L131TopInput) where
   /-- The first `zCnt` words of `zList` are distinct. -/
   hzList_inj : Function.Injective (fun i : Fin zCnt => zList.getD i.1 0)
   /-- The statement of Lemma 13.1 for every traced map, and the facts of the working disk. -/
-  hOut : L131WallOutAll (by have := x.hσ; omega) x.W Z R_sph Γ_work_sph f_e f_ext S_work R_work
+  hOut : L131WallOutAll (by have := x.hσ; wr_omega) x.W Z R_sph Γ_work_sph f_e f_ext S_work R_work
     vs_work edges_work C_work P_work rows
 
 /-- The words of the cycles of `r`. -/

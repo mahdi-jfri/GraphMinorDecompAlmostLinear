@@ -69,7 +69,7 @@ def muCr (K d : ℕ) : ℕ := (d - 3) * muCs K
 
 lemma muCr_succ {K d : ℕ} (hd : 3 ≤ d) : muCr K (d + 1) = muCr K d + muCs K := by
   unfold muCr
-  rw [show d + 1 - 3 = (d - 3) + 1 by omega, Nat.succ_mul]
+  rw [show d + 1 - 3 = (d - 3) + 1 by wr_omega, Nat.succ_mul]
 
 /-- The input of `muChain`: the facts `MuGlob` with their parameters, the start `S₀` with the room
 `M` and the room `U` used so far, the store `S` at the start of the round, the node `t`, the list
@@ -193,7 +193,7 @@ lemma MuChainInv.first {w : ℕ} {x : MuChainIn} {i : ℕ} {S' : SBDState} {Lb' 
       by_cases hcc : x.cls.getD i 0 = c
       · subst hcc
         rw [getD_set_self' hc]
-        exact ⟨fun h0 => absurd h0 (by omega), fun hn => absurd (Or.inr rfl) hn⟩
+        exact ⟨fun h0 => absurd h0 (by wr_omega), fun hn => absurd (Or.inr rfl) hn⟩
       · rw [getD_set_ne' hcc, h.seen c]
         exact ⟨fun hn hor => hor.elim hn hcc, fun hn h1 => hn (Or.inl h1)⟩
     len := by rw [List.length_set]; exact h.len }
@@ -213,7 +213,7 @@ lemma MuChainInv.split {w : ℕ} {x : MuChainIn} {i : ℕ} {S' S'' : SBDState} {
     MuChainInv w x (i + 1) S''
       (Lb'.set (x.cls.getD i 0) (S''.hTorsoE.getD (2 * S'.teNext) 0 + 1)) := by
   have hE : ChainExact S' x.t x.A x.cls x.X (fun c => Lb'.getD c 0) i :=
-    h.chain.resolve_left (by omega)
+    h.chain.resolve_left (by wr_omega)
   have hseen : MuSeen x.cls i (x.cls.getD i 0) := not_not.mp (fun hn => hl ((h.seen _).mpr hn))
   obtain ⟨hgA, heA, hge, hgX, heX⟩ := hE.pair hi hseen
   have hN' : x.N0 ≤ S'.nodeNext := hN.trans h.keep.next
@@ -226,8 +226,8 @@ lemma MuChainInv.split {w : ℕ} {x : MuChainIn} {i : ℕ} {S' S'' : SBDState} {
       seen := fun c => ?_
       res := ?_
       capN := hcN
-      deg := by have := h.deg; omega
-      deg3 := by omega
+      deg := by have := h.deg; wr_omega
+      deg3 := by wr_omega
       size := hsz.trans h.size
       keep := h.keep.trans (MuKeep.split hSp hN')
       len := by rw [List.length_set]; exact h.len }
@@ -237,13 +237,13 @@ lemma MuChainInv.split {w : ℕ} {x : MuChainIn} {i : ℕ} {S' S'' : SBDState} {
     by_cases hcc : x.cls.getD i 0 = c
     · subst hcc
       rw [getD_set_self' hc]
-      exact ⟨fun h0 => absurd h0 (by omega), fun hn => absurd (Or.inr rfl) hn⟩
+      exact ⟨fun h0 => absurd h0 (by wr_omega), fun hn => absurd (Or.inr rfl) hn⟩
     · rw [getD_set_ne' hcc, h.seen c]
       exact ⟨fun hn hor => hor.elim hn hcc, fun hn h1 => hn (Or.inl h1)⟩
   · refine hR.mono (le_of_eq ?_)
     have h1 := h.deg
     have e1 : x.S.nDeg.getD x.t 0 - S''.nDeg.getD x.t 0 =
-        (x.S.nDeg.getD x.t 0 - S'.nDeg.getD x.t 0) + 1 := by omega
+        (x.S.nDeg.getD x.t 0 - S'.nDeg.getD x.t 0) + 1 := by wr_omega
     rw [e1, Nat.succ_mul]
     ring
 
@@ -260,9 +260,9 @@ lemma childArena_lt_capE {G : HGraph ℕ ℕ} {S : SBDState} (hV : S.Valid G) {t
 lemma mu_room_succ {U M K d0 d : ℕ} (hU : U + (d0 - 3) * (3 * K + 4) ≤ M) (h4 : 4 ≤ d)
     (hd : d ≤ d0) : U + (d0 - d) * (3 * K + 4) + 3 * K + 4 ≤ M := by
   have h1 : (d0 - d + 1) * (3 * K + 4) ≤ (d0 - 3) * (3 * K + 4) :=
-    Nat.mul_le_mul_right _ (by omega)
+    Nat.mul_le_mul_right _ (by wr_omega)
   rw [Nat.succ_mul] at h1
-  omega
+  wr_omega
 
 set_option maxHeartbeats 4000000 in
 theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
@@ -285,7 +285,7 @@ theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
       rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_mem hj)
     have := childArena_lt_capE hV htc hta htl hm
     have := hAd.hgEActiveP
-    omega
+    wr_omega
   sep_apply (sbdAssn_unfold L S)
   sep_apply (sbd_list_23_eq L)
   sep_step
@@ -311,8 +311,8 @@ theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
     have hAd' : L.AddrsOk S' w := hI.res.addrs
     have hLl : Lb'.length = Lb.length := hI.len
     have hcL : cls.getD i 0 < Lb'.length := by rw [hLl]; exact hclL i hi
-    have hil : i < cls.length := by omega
-    have hiAb : i < Ab.length := by omega
+    have hil : i < cls.length := by wr_omega
+    have hiAb : i < Ab.length := by wr_omega
     have hcg : cls[i]'hil = cls.getD i 0 := (List.getD_eq_getElem _ _ _).symm
     have hag : Ab[i]'hiAb = A.getD i 0 := by rw [← List.getD_eq_getElem _ 0]; exact hAbg i hi
     have hlg : Lb'[cls.getD i 0]'hcL = Lb'.getD (cls.getD i 0) 0 :=
@@ -346,19 +346,21 @@ theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
         have hd4 : 3 < S'.nDeg.getD t 0 := by assumption
         have hch : S'.nDeg.getD t 0 ≤ 3 ∨ ChainExact S' t A cls X (fun c => Lb'.getD c 0) i :=
           hI.chain
-        have hE : ChainExact S' t A cls X (fun c => Lb'.getD c 0) i := hch.resolve_left (by omega)
+        have hE : ChainExact S' t A cls X (fun c => Lb'.getD c 0) i := hch.resolve_left (by wr_omega)
         have hseen : MuSeen cls i (cls.getD i 0) :=
           not_not.mp (fun hn => hl0 ((hI.seen _).mpr hn))
         obtain ⟨hgA, heA, hge, -, -⟩ := hE.pair hi hseen
         let tN : S'.ActiveNode := ⟨t, htc', hta'⟩
         have ht2 := hV'.two_le_degree' tN htl'
-        have hadh := hI.glob.adh hV'
+        have hadh : hV'.toSBD.adhSize ≤ 2 * k := hI.glob.adh hV'
         have hcg1 := inc_card_le_adhSize hI.glob.va tN ht2 (childArena_sub_torso hgA)
         have hce1 := inc_card_le_adhSize hI.glob.va tN ht2 (childArena_sub_torso heA)
-        have hroom := mu_room_succ hU (by omega) hdd
+        have hinc_le : (S'.hg.toHGraph.inc (Lb'.getD (cls.getD i 0) 0 - 1)).card +
+            (S'.hg.toHGraph.inc (A.getD i 0)).card ≤ sc.K := by wr_omega
+        have hroom := mu_room_succ hU (by wr_omega) hdd
         have hsz' := hI.size.trans hsz
-        have hcr := muCr_succ (K := sc.K) (show 3 ≤ S'.nDeg.getD t 0 - 1 by omega)
-        rw [show S'.nDeg.getD t 0 - 1 + 1 = S'.nDeg.getD t 0 by omega] at hcr
+        have hcr := muCr_succ (K := sc.K) (show 3 ≤ S'.nDeg.getD t 0 - 1 by wr_omega)
+        rw [show S'.nDeg.getD t 0 - 1 + 1 = S'.nDeg.getD t 0 by wr_omega] at hcr
         sep_step
         sep_step; try subst g
         sep_step
@@ -377,7 +379,7 @@ theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
             hrA
           have hrw := h_3.addrs.hgEActiveP
           have hdeg1 := h_1.nDeg_pair
-          rw [show S'.nDeg.getD t 0 - 1 = S'_1.nDeg.getD t 0 by omega] at hcr
+          rw [show S'.nDeg.getD t 0 - 1 = S'_1.nDeg.getD t 0 by wr_omega] at hcr
           subst hr
           sep_run
         all_goals first
@@ -391,7 +393,7 @@ theorem muChain_meets {w : ℕ} {p : Program} {f pairP : ℕ}
         have hinv2 := hI.skip hi hl0 hd4
         sep_run
   · have hI := hinv
-    have hin : i = A.length := by have : i ≤ A.length := hI.i_le; omega
+    have hin : i = A.length := by have : i ≤ A.length := hI.i_le; wr_omega
     subst hin
     sep_run
   all_goals exact muChainInv_init hG hCS hLb0 hR hcN h3

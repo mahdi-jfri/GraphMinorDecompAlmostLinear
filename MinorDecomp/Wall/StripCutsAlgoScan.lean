@@ -48,8 +48,8 @@ theorem stripGuardScan_meets {w : ℕ} {p : Program} {f findP : ℕ}
   obtain ⟨j, hj, hz⟩ := hex
   have hlt : hit < marks.length := by
     by_contra hn
-    have heq : hit = marks.length := by omega
-    have := h_1 j (by omega)
+    have heq : hit = marks.length := by wr_omega
+    have := h_1 j (by wr_omega)
     exact this hz
   sep_run
 

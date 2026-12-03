@@ -137,8 +137,8 @@ theorem mem_incidences_iff {G : Graph} (hG : G.IsSimple) {u v j : ℕ} :
         hG.2.1 _ (List.getElem_mem hj')
       rcases hjoins with ⟨h1, h2⟩ | ⟨h1, h2⟩
       · rw [h1, h2]; simp
-      · have hne' : (G.edge ⟨j, hj⟩).1 ≠ u := by omega
-        rw [h1, h2]; simp [show v ≠ u by omega]
+      · have hne' : (G.edge ⟨j, hj⟩).1 ≠ u := by wr_omega
+        rw [h1, h2]; simp [show v ≠ u by wr_omega]
 
 private theorem sum_filterMap_inc (n : ℕ) (l : List ((ℕ × ℕ) × ℕ))
     (hl : ∀ p ∈ l, p.1.1 < n ∧ p.1.2 < n ∧ p.1.1 ≠ p.1.2) :
@@ -185,23 +185,23 @@ private theorem sum_filterMap_inc (n : ℕ) (l : List ((ℕ × ℕ) × ℕ))
         intro a ha
         clear * - ha
         induction n with
-        | zero => omega
+        | zero => wr_omega
         | succ k ihk =>
           rw [List.range_succ, List.map_append, List.sum_append, List.map_singleton,
             List.sum_singleton]
           rcases Nat.lt_succ_iff_lt_or_eq.mp ha with hlt | h_eq
-          · rw [ihk hlt, ite_eq_right (by omega)]
+          · rw [ihk hlt, ite_eq_right (by wr_omega)]
           · subst h_eq
             have hzero : ((List.range a).map fun u => if a = u then 1 else 0).sum = 0 := by
               apply List.sum_eq_zero
               intro x hx
               simp only [List.mem_map, List.mem_range] at hx
               obtain ⟨u, hu, rfl⟩ := hx
-              simp [show a ≠ u by omega]
+              simp [show a ≠ u by wr_omega]
             rw [hzero]; simp
       rw [hsingle p.1.1 hp.1, hsingle p.1.2 hp.2.1]
     rw [hpair, List.length_cons]
-    omega
+    wr_omega
 
 /-- For a simple graph `G`, the sum of incidence counts across all vertices is `2 * G.m`. -/
 theorem start_incNbrList_n {G : Graph} (hG : G.IsSimple) :
@@ -230,13 +230,13 @@ def twin (d : ℕ) : ℕ :=
   if d % 2 = 0 then d + 1 else d - 1
 
 theorem twin_invol (d : ℕ) : twin (twin d) = d := by
-  unfold twin; split_ifs <;> omega
+  unfold twin; split_ifs <;> wr_omega
 
 theorem twin_lt {d m' : ℕ} (h : d < 2 * m') : twin d < 2 * m' := by
-  unfold twin; split_ifs <;> omega
+  unfold twin; split_ifs <;> wr_omega
 
 theorem twin_div_two (d : ℕ) : twin d / 2 = d / 2 := by
-  unfold twin; split_ifs <;> omega
+  unfold twin; split_ifs <;> wr_omega
 
 /-- Cyclic successor of `d` in a list `l` (returns `d` if `d ∉ l`). -/
 def nextInList (l : List ℕ) (d : ℕ) : ℕ :=
@@ -325,7 +325,7 @@ theorem IsSphereEmbedding.embedsIn {G : Graph} {R : RotationSystem}
   obtain ⟨hV, M, hClosed, hEuler, hF, c, δ, hc, hδ_inj, hδ_true, hδ_surj, ht02, _, hSameV⟩ := hS
   have hOri : M.IsOrientable := ⟨c, hc⟩
   refine ⟨M, hClosed, hEuler, ⟨fun _ => trivial, fun _ => hOri⟩, ?_⟩
-  have hm0 : 0 < 2 * R.m' := by have := hV.1; omega
+  have hm0 : 0 < 2 * R.m' := by have := hV.1; wr_omega
   -- Pick a canonical dart at each vertex `u < R.n'`.
   let dartOfVertex : ℕ → Fin (2 * R.m') := fun u =>
     if hu : u < R.n' then
@@ -342,9 +342,9 @@ theorem IsSphereEmbedding.embedsIn {G : Graph} {R : RotationSystem}
   let φ : ℕ → Fin M.F := fun u => δ (dartOfVertex u)
   let ψ : Fin G.m → Fin M.F := fun j =>
     if (R.ends.getD j.1 (0, 0)).1 = (G.edge j).1 then
-      δ ⟨2 * j.1, by have := hC.2.1; omega⟩
+      δ ⟨2 * j.1, by have := hC.2.1; wr_omega⟩
     else
-      δ ⟨2 * j.1 + 1, by have := hC.2.1; omega⟩
+      δ ⟨2 * j.1 + 1, by have := hC.2.1; wr_omega⟩
   -- Edge index function on flags, invariant under `t0` and `t2`.
   have hpos_of_false : ∀ x : Fin M.F, c x = false → c (M.t2 x) = true := by
     intro x hx
@@ -421,7 +421,7 @@ theorem IsSphereEmbedding.embedsIn {G : Graph} {R : RotationSystem}
     have h := hedgeIdx_sameEdge _ _ hij
     have hidx : ∀ k : Fin G.m, edgeIdx (ψ k) = k.1 := fun k => by
       simp only [edgeIdx, ψ]
-      split_ifs <;> simp only [hdart_pos] <;> omega
+      split_ifs <;> simp only [hdart_pos] <;> wr_omega
     rw [hidx i, hidx j] at h
     exact Fin.ext h
   · intro j
@@ -438,22 +438,22 @@ theorem IsSphereEmbedding.embedsIn {G : Graph} {R : RotationSystem}
         · exfalso; rw [h] at hends_lt hdir; exact hends_lt.2.2 hdir
       have h1_lt : (G.edge j).1 < R.n' := by rw [← hj_eq]; exact hends_lt.1
       have h2_lt : (G.edge j).2 < R.n' := by rw [← hj_eq]; exact hends_lt.2.1
-      have hψ : ψ j = δ ⟨2 * j.1, by omega⟩ := by simp only [ψ, hdir, ↓reduceIte]
+      have hψ : ψ j = δ ⟨2 * j.1, by wr_omega⟩ := by simp only [ψ, hdir, ↓reduceIte]
       constructor
       · rw [hψ, hSameV, horigin_dart _ h1_lt]
-        simp only [origin, Nat.mul_mod_right, ↓reduceIte, Nat.mul_div_right _ (by omega : 0 < 2),
+        simp only [origin, Nat.mul_mod_right, ↓reduceIte, Nat.mul_div_right _ (by wr_omega : 0 < 2),
           hj_eq]
-      · have ht0 : M.t2 (M.t0 (ψ j)) = δ ⟨twin (2 * j.1), twin_lt (by omega)⟩ := by
+      · have ht0 : M.t2 (M.t0 (ψ j)) = δ ⟨twin (2 * j.1), twin_lt (by wr_omega)⟩ := by
           rw [← (hClosed.2.2.2.1 (ψ j)).1, hψ]
-          exact ht02 ⟨2 * j.1, by omega⟩
+          exact ht02 ⟨2 * j.1, by wr_omega⟩
         have hsv1 : M.SameVertex (M.t0 (ψ j)) (M.t2 (M.t0 (ψ j))) :=
           Quot.sound (Or.inr rfl)
         rw [ht0] at hsv1
-        have hsv2 : M.SameVertex (δ ⟨twin (2 * j.1), twin_lt (by omega)⟩) (φ (G.edge j).2) := by
+        have hsv2 : M.SameVertex (δ ⟨twin (2 * j.1), twin_lt (by wr_omega)⟩) (φ (G.edge j).2) := by
           rw [hSameV, horigin_dart _ h2_lt]
           have htw : twin (2 * j.1) = 2 * j.1 + 1 := by simp [twin]
           simp only [origin, htw]
-          rw [show (2 * j.1 + 1) % 2 = 1 by omega, show (2 * j.1 + 1) / 2 = j.1 by omega]
+          rw [show (2 * j.1 + 1) % 2 = 1 by wr_omega, show (2 * j.1 + 1) / 2 = j.1 by wr_omega]
           simp only [Nat.one_ne_zero, ↓reduceIte, hj_eq]
         exact Eq.trans hsv1 hsv2
     · have hj_eq : R.ends.getD j.1 (0, 0) = ((G.edge j).2, (G.edge j).1) := by
@@ -462,23 +462,23 @@ theorem IsSphereEmbedding.embedsIn {G : Graph} {R : RotationSystem}
         · exact h
       have h1_lt : (G.edge j).1 < R.n' := by have := hends_lt.2.1; rw [hj_eq] at this; exact this
       have h2_lt : (G.edge j).2 < R.n' := by have := hends_lt.1; rw [hj_eq] at this; exact this
-      have hψ : ψ j = δ ⟨2 * j.1 + 1, by omega⟩ := by simp only [ψ, hdir, ↓reduceIte]
+      have hψ : ψ j = δ ⟨2 * j.1 + 1, by wr_omega⟩ := by simp only [ψ, hdir, ↓reduceIte]
       constructor
       · rw [hψ, hSameV, horigin_dart _ h1_lt]
-        simp only [origin, show (2 * j.1 + 1) % 2 = 1 by omega, Nat.one_ne_zero, ↓reduceIte,
-          show (2 * j.1 + 1) / 2 = j.1 by omega, hj_eq]
-      · have ht0 : M.t2 (M.t0 (ψ j)) = δ ⟨twin (2 * j.1 + 1), twin_lt (by omega)⟩ := by
+        simp only [origin, show (2 * j.1 + 1) % 2 = 1 by wr_omega, Nat.one_ne_zero, ↓reduceIte,
+          show (2 * j.1 + 1) / 2 = j.1 by wr_omega, hj_eq]
+      · have ht0 : M.t2 (M.t0 (ψ j)) = δ ⟨twin (2 * j.1 + 1), twin_lt (by wr_omega)⟩ := by
           rw [← (hClosed.2.2.2.1 (ψ j)).1, hψ]
-          exact ht02 ⟨2 * j.1 + 1, by omega⟩
+          exact ht02 ⟨2 * j.1 + 1, by wr_omega⟩
         have hsv1 : M.SameVertex (M.t0 (ψ j)) (M.t2 (M.t0 (ψ j))) :=
           Quot.sound (Or.inr rfl)
         rw [ht0] at hsv1
-        have hsv2 : M.SameVertex (δ ⟨twin (2 * j.1 + 1), twin_lt (by omega)⟩) (φ (G.edge j).2) := by
+        have hsv2 : M.SameVertex (δ ⟨twin (2 * j.1 + 1), twin_lt (by wr_omega)⟩) (φ (G.edge j).2) := by
           rw [hSameV, horigin_dart _ h2_lt]
           have htw : twin (2 * j.1 + 1) = 2 * j.1 := by
-            unfold twin; rw [show (2 * j.1 + 1) % 2 = 1 by omega]; simp
+            unfold twin; rw [show (2 * j.1 + 1) % 2 = 1 by wr_omega]; simp
           simp only [origin, htw, Nat.mul_mod_right, ↓reduceIte,
-            Nat.mul_div_right _ (by omega : 0 < 2), hj_eq]
+            Nat.mul_div_right _ (by wr_omega : 0 < 2), hj_eq]
         exact Eq.trans hsv1 hsv2
 
 end RotationSystem

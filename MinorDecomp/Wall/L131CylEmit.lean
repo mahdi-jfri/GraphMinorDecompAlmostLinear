@@ -181,63 +181,63 @@ private lemma l131CylPartsForm_facts (x : L131CylEmitInput) :
   have hl6 : l6.length = nC := List.length_ofFn
   have hlen : (l131CylPartsForm x.S x.R x.σ x.C x.P x.masks).length = 9 + 5 * x.σ + nC :=
     l131CylPartsForm_length x.S x.R x.σ x.C x.P x.masks
-  have hpref : ∀ j (hj : j < 9), (l131CylPartsForm x.S x.R x.σ x.C x.P x.masks).getD j [] = l0[j]'(by omega) := by
+  have hpref : ∀ j (hj : j < 9), (l131CylPartsForm x.S x.R x.σ x.C x.P x.masks).getD j [] = l0[j]'(by wr_omega) := by
     intro j hj
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     simp only [hps, List.append_assoc]
-    rw [List.getElem_append_left (by omega)]
+    rw [List.getElem_append_left (by wr_omega)]
   refine ⟨hlen, l131CylPartsForm_encParts_ge x.S x.R x.σ x.C x.P x.masks,
-    hpref 0 (by omega), hpref 1 (by omega), hpref 2 (by omega), hpref 3 (by omega),
-    hpref 4 (by omega), hpref 5 (by omega), hpref 6 (by omega), hpref 7 (by omega),
-    hpref 8 (by omega), ?_, ?_, ?_, ?_, ?_, ?_⟩
+    hpref 0 (by wr_omega), hpref 1 (by wr_omega), hpref 2 (by wr_omega), hpref 3 (by wr_omega),
+    hpref 4 (by wr_omega), hpref 5 (by wr_omega), hpref 6 (by wr_omega), hpref 7 (by wr_omega),
+    hpref 8 (by wr_omega), ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro i hi
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     simp only [hps, List.append_assoc]
-    rw [List.getElem_append_right (by omega), List.getElem_append_left (by omega)]
+    rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by wr_omega)]
     simp [l1, hl0]
   · intro i hi
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     have hsp : l131CylPartsForm x.S x.R x.σ x.C x.P x.masks =
         (l0 ++ l1) ++ (l2 ++ (l3 ++ l4 ++ l5 ++ l6)) := by simp [hps, List.append_assoc]
     simp only [hsp]
     rw [List.getElem_append_right (by simp [hl0, hl1]),
-        List.getElem_append_left (by simp [hl0, hl1, hl2]; omega)]
+        List.getElem_append_left (by simp [hl0, hl1, hl2]; wr_omega)]
     simp [l2, hl0, hl1]
   · intro i hi
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     have hsp : l131CylPartsForm x.S x.R x.σ x.C x.P x.masks =
         (l0 ++ l1 ++ l2) ++ (l3 ++ (l4 ++ l5 ++ l6)) := by simp [hps, List.append_assoc]
     simp only [hsp]
-    rw [List.getElem_append_right (by simp [hl0, hl1, hl2]; omega),
-        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3]; omega)]
+    rw [List.getElem_append_right (by simp [hl0, hl1, hl2]; wr_omega),
+        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3]; wr_omega)]
     simp only [l3, List.getElem_ofFn, List.length_append, hl0, hl1, hl2]
-    congr 2; apply Fin.ext; dsimp only; omega
+    congr 2; apply Fin.ext; dsimp only; wr_omega
   · intro i hi
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     have hsp : l131CylPartsForm x.S x.R x.σ x.C x.P x.masks =
         (l0 ++ l1 ++ l2 ++ l3) ++ (l4 ++ (l5 ++ l6)) := by simp [hps, List.append_assoc]
     simp only [hsp]
-    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3]; omega),
-        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3, hl4]; omega)]
+    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3]; wr_omega),
+        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3, hl4]; wr_omega)]
     simp only [l4, List.getElem_ofFn, List.length_append, hl0, hl1, hl2, hl3]
-    congr 2; apply Fin.ext; dsimp only; omega
+    congr 2; apply Fin.ext; dsimp only; wr_omega
   · intro i
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     have hsp : l131CylPartsForm x.S x.R x.σ x.C x.P x.masks =
         (l0 ++ l1 ++ l2 ++ l3 ++ l4) ++ (l5 ++ l6) := by simp [hps, List.append_assoc]
     simp only [hsp]
-    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3, hl4]; omega),
-        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3, hl4, hl5]; omega)]
+    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3, hl4]; wr_omega),
+        List.getElem_append_left (by simp [hl0, hl1, hl2, hl3, hl4, hl5]; wr_omega)]
     simp only [l5, List.getElem_ofFn, List.length_append, hl0, hl1, hl2, hl3, hl4]
-    congr 1; apply Fin.ext; dsimp only; omega
+    congr 1; apply Fin.ext; dsimp only; wr_omega
   · intro i
-    rw [List.getD_eq_getElem _ [] (by omega)]
+    rw [List.getD_eq_getElem _ [] (by wr_omega)]
     have hsp : l131CylPartsForm x.S x.R x.σ x.C x.P x.masks =
         (l0 ++ l1 ++ l2 ++ l3 ++ l4 ++ l5) ++ l6 := by simp [hps, List.append_assoc]
     simp only [hsp]
-    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3, hl4, hl5]; omega)]
+    rw [List.getElem_append_right (by simp [hl0, hl1, hl2, hl3, hl4, hl5]; wr_omega)]
     simp only [l6, List.getElem_ofFn, List.length_append, hl0, hl1, hl2, hl3, hl4, hl5]
-    congr 1; apply Fin.ext; dsimp only; omega
+    congr 1; apply Fin.ext; dsimp only; wr_omega
 
 private structure L131EmitFits (x : L131CylEmitInput) (ps : List (List ℕ)) (w : ℕ) : Prop where
   hm : ∀ i : Fin x.σ, (x.masks i).length = x.S.graph.m
@@ -297,7 +297,7 @@ private lemma l131Emit_cost_budget (x : L131CylEmitInput)
   have hR_len : 4 * nC + 4 ≤ x.R.encode.length := by
     have h1 := rendition_encode_length x.R
     have h2 := rendition_cells_encode_length x.R
-    omega
+    wr_omega
   have hM_len : (List.flatten (List.ofFn x.masks)).length = x.σ * x.S.graph.m :=
     flatten_ofFn_masks_length x.masks hm
   have hEncC_ge : 2 * x.σ + 1 ≤ encC := by
@@ -307,13 +307,13 @@ private lemma l131Emit_cost_budget (x : L131CylEmitInput)
       | nil => simp
       | cons c cs ih =>
         simp only [List.flatMap_cons, List.length_append, List.length_cons, Cycle.encode, encList] at ih ⊢
-        omega
+        wr_omega
     simpa [encC, List.length_ofFn] using hlen (List.ofFn x.C)
   have hP_ge : 1 ≤ encP := by simp [encP, Transaction.encode]
   have hmask_mul : (35 * x.S.graph.m + 90) * x.σ = 35 * (x.σ * x.S.graph.m) + 90 * x.σ := by ring
   dsimp only [encC, encP] at hEncC_ge hP_ge ⊢
   rw [hmask_mul, ← hM_len]
-  omega
+  wr_omega
 
 private def l131CylEmitAuxSpec (w : ℕ) : Spec (L131CylEmitInput × List (List ℕ)) where
   pre := fun (x, ps) args =>
@@ -403,10 +403,10 @@ private theorem l131CylEmit_meets_aux {w : ℕ} {p : Program}
   have hps_len : ps.length = 9 + 5 * x.σ + nC := hPF.hlen
   have hL_ge : 23 + 5 * x.σ + nC ≤ L := hPF.hL_ge
   have hhp_w : x.hp + L + x.rem < 2 ^ w := hFits.hhp
-  have hw23 : 23 < 2 ^ w := by omega
-  have hw12 : 12 < 2 ^ w := by omega
-  have hw4 : 4 < 2 ^ w := by omega
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw23 : 23 < 2 ^ w := by wr_omega
+  have hw12 : 12 < 2 ^ w := by wr_omega
+  have hw4 : 4 < 2 ^ w := by wr_omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hFoldInit :
       Assn.list pt.pLab (nodeMapLabTable M') * Assn.list pt.pPO (offsets nC fP) *
       Assn.list pt.pPD (x.R.cells.flatMap Cell.ports) *
@@ -419,22 +419,22 @@ private theorem l131CylEmit_meets_aux {w : ℕ} {p : Program}
   sep_apply hFoldInit
   -- Preamble reads from pS, pR, pTab
   have hS_len := society_encode_length x.S
-  have hS_m : x.S.encode[1]'(by omega) = x.S.graph.m := society_encode_getElem_one x.S
+  have hS_m : x.S.encode[1]'(by wr_omega) = x.S.graph.m := society_encode_getElem_one x.S
   obtain ⟨hRlen, hF0_get, _, hOuter_get, hnC_get, hCtr_get⟩ := rendition_encode_map_getElem x.R
-  have hOuter_get' : x.R.encode[4 * x.R.map.F + 1]'(by omega) = x.R.outer := by
-    convert hOuter_get using 2; omega
-  have hnC_get' : x.R.encode[4 * x.R.map.F + 2]'(by omega) = x.R.cells.length := by
-    convert hnC_get using 2; omega
+  have hOuter_get' : x.R.encode[4 * x.R.map.F + 1]'(by wr_omega) = x.R.outer := by
+    convert hOuter_get using 2; wr_omega
+  have hnC_get' : x.R.encode[4 * x.R.map.F + 2]'(by wr_omega) = x.R.cells.length := by
+    convert hnC_get using 2; wr_omega
   have hCtr_lt : x.R.center < nC := x.hCyl.1
   have hCtrFace : (x.R.cells.map Cell.face)[x.R.center]'(by simp; exact hCtr_lt) =
       (x.R.cells.getD x.R.center emptyCell).face := by
     rw [List.getElem_map, List.getD_eq_getElem _ _ hCtr_lt]
   have hCtr_idx : x.R.encode.length - 1 = 1 + 4 * x.R.map.F + 2 + (x.R.cells.flatMap Cell.encode).length := by
-    omega
-  have hCtr_get' : x.R.encode[x.R.encode.length - 1]'(by omega) = x.R.center := by
+    wr_omega
+  have hCtr_get' : x.R.encode[x.R.encode.length - 1]'(by wr_omega) = x.R.center := by
     simp only [hCtr_idx]; exact hCtr_get
   have hdesc_l : ((l131CylTabPtrs x.R x.S x.pTab).desc (l131PinMap x.R).F).length = 12 := rfl
-  have hdesc8 : ((l131CylTabPtrs x.R x.S x.pTab).desc (l131PinMap x.R).F)[8]'(by omega) = pt.pFace := rfl
+  have hdesc8 : ((l131CylTabPtrs x.R x.S x.pTab).desc (l131PinMap x.R).F)[8]'(by wr_omega) = pt.pFace := rfl
   have hFace_l : (x.R.cells.map Cell.face).length = x.R.cells.length := by simp
   have hpS_w : x.pS + x.S.encode.length < 2 ^ w := hFits.hpS
   have hpR_w : x.pR + x.R.encode.length < 2 ^ w := hFits.hpR
@@ -497,35 +497,35 @@ private theorem l131CylEmit_meets_aux {w : ℕ} {p : Program}
   sep_step
   -- C.verts (j = 9)
   have hCv : ∀ i (hi : i < xsC.length), ps.getD (9 + i) [] = if false then (xsC[i]'hi).2 else (xsC[i]'hi).1 := by
-    intro i hi; simp only [xsC, List.getElem_ofFn, Bool.false_eq_true, ↓reduceIte]; exact hPF.hbCv i (by omega)
+    intro i hi; simp only [xsC, List.getElem_ofFn, Bool.false_eq_true, ↓reduceIte]; exact hPF.hbCv i (by wr_omega)
   sep_step from (xsC, false, ps, 9)
   subst pos; rw [hxsC_len]
   clear hCv
   sep_step; (try subst j)
   -- C.edges (j = 9 + σ)
   have hCe : ∀ i (hi : i < xsC.length), ps.getD (9 + x.σ + i) [] = if true then (xsC[i]'hi).2 else (xsC[i]'hi).1 := by
-    intro i hi; simp only [xsC, List.getElem_ofFn, ↓reduceIte]; exact hPF.hbCe i (by omega)
+    intro i hi; simp only [xsC, List.getElem_ofFn, ↓reduceIte]; exact hPF.hbCe i (by wr_omega)
   sep_step from (xsC, true, ps, 9 + x.σ)
   subst pos; rw [hxsC_len]
   clear hCe
   sep_step; (try subst j)
-  rw [show 9 + x.σ + x.σ = 9 + 2 * x.σ by omega]
+  rw [show 9 + x.σ + x.σ = 9 + 2 * x.σ by wr_omega]
   -- P.verts (j = 9 + 2σ)
   have hPv : ∀ i (hi : i < xsP.length), ps.getD (9 + 2 * x.σ + i) [] = if false then (xsP[i]'hi).2 else (xsP[i]'hi).1 := by
-    intro i hi; simp only [xsP, List.getElem_ofFn, Bool.false_eq_true, ↓reduceIte]; exact hPF.hbPv i (by omega)
+    intro i hi; simp only [xsP, List.getElem_ofFn, Bool.false_eq_true, ↓reduceIte]; exact hPF.hbPv i (by wr_omega)
   sep_step from (xsP, false, ps, 9 + 2 * x.σ)
   subst pos; rw [hxsP_len]
   clear hPv
   sep_step; (try subst j)
-  rw [show 9 + 2 * x.σ + x.σ = 9 + 3 * x.σ by omega]
+  rw [show 9 + 2 * x.σ + x.σ = 9 + 3 * x.σ by wr_omega]
   -- P.edges (j = 9 + 3σ)
   have hPe : ∀ i (hi : i < xsP.length), ps.getD (9 + 3 * x.σ + i) [] = if true then (xsP[i]'hi).2 else (xsP[i]'hi).1 := by
-    intro i hi; simp only [xsP, List.getElem_ofFn, ↓reduceIte]; exact hPF.hbPe i (by omega)
+    intro i hi; simp only [xsP, List.getElem_ofFn, ↓reduceIte]; exact hPF.hbPe i (by wr_omega)
   sep_step from (xsP, true, ps, 9 + 3 * x.σ)
   subst pos; rw [hxsP_len]
   clear hPe
   sep_step; (try subst j)
-  rw [show 9 + 3 * x.σ + x.σ = 9 + 4 * x.σ by omega]
+  rw [show 9 + 3 * x.σ + x.σ = 9 + 4 * x.σ by wr_omega]
   -- Masks (j = 9 + 4σ)
   have hm := hFits.hm; have hM := hPF.hbM
   sep_step from (⟨x.σ, x.masks, x.S.graph.m, ps, 9 + 4 * x.σ⟩ :
@@ -533,7 +533,7 @@ private theorem l131CylEmit_meets_aux {w : ℕ} {p : Program}
   subst pos
   clear hM
   sep_step; (try subst j)
-  rw [show 9 + 4 * x.σ + x.σ = 9 + 5 * x.σ by omega]
+  rw [show 9 + 4 * x.σ + x.σ = 9 + 5 * x.σ by wr_omega]
   sep_apply hUnfoldBulk.symm
   -- Chords (j = 9 + 5σ)
   have hUnfoldCellRest : l131EmitCellRest x.R pt =
@@ -573,7 +573,7 @@ private theorem l131CylEmit_meets_aux {w : ℕ} {p : Program}
   · have hbud := l131Emit_cost_budget x hm
     dsimp only [nC, xsC, xsP] at hbud ⊢
     rw [← hEncC, ← hEncP]
-    omega
+    wr_omega
 
 /-- `l131CylEmit` meets `l131CylEmitSpec`. -/
 public theorem l131CylEmit_meets {w : ℕ} {p : Program}

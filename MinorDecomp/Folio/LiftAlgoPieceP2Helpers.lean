@@ -35,13 +35,13 @@ theorem encLists_sum_len_le (ls : List (List ℕ)) (k : ℕ) :
   have h1 : ∀ xs : List (List ℕ), (xs.map List.length).sum ≤ (xs.flatMap encList).length := fun xs => by
     induction xs with
     | nil => simp
-    | cons h t ih => simp [encList]; omega
+    | cons h t ih => simp [encList]; wr_omega
   have h2 : ((ls.take k).map List.length).sum ≤ (ls.map List.length).sum := by
     have hsp := List.take_append_drop k ls
     conv_rhs => rw [← hsp]
-    rw [List.map_append, List.sum_append]; omega
-  have h3 : (encLists ls).length = 1 + (ls.flatMap encList).length := by simp [encLists]; omega
-  linarith [h1 ls]
+    rw [List.map_append, List.sum_append]; wr_omega
+  have h3 : (encLists ls).length = 1 + (ls.flatMap encList).length := by simp [encLists]; wr_omega
+  wr_linarith [h1 ls]
 
 theorem witness_len_le_folioTable {entries : List (ConcreteRow × RowWitness)}
     {e : ConcreteRow × RowWitness} (he : e ∈ entries) :
@@ -55,9 +55,9 @@ theorem witness_len_le_folioTable {entries : List (ConcreteRow × RowWitness)}
     | cons x t ih =>
       intro h; simp only [List.flatMap_cons, List.length_append]
       rcases List.mem_cons.mp h with rfl | ht
-      · omega
-      · have := ih ht; omega
-  have := hmem entries he; omega
+      · wr_omega
+      · have := ih ht; wr_omega
+  have := hmem entries he; wr_omega
 
 theorem pieceP2Buf_split (maxA maxRepN wLocCap p2Buf : ℕ) :
     Assn.block p2Buf (pieceP2BufSize maxA maxRepN wLocCap) =
@@ -123,7 +123,7 @@ private lemma localRow_n_le_maxRepN {gl : GlueLayout} {X_J : List ℕ} {R_J : Co
     (hLoc : gl.CG.IsLocalPieceRow X_J R_J W_J fi
       (partsOfPartOf (gl.CG.repPiece fi).n numParts partOf) partBr padPorts R_i) :
     R_i.graph.n ≤ gl.maxRepN := by
-  set n_i := (gl.CG.repPiece fi).n
+  wr_set n_i := (gl.CG.repPiece fi).n
   have h1 : R_i.graph.n = (partsOfPartOf n_i numParts partOf).length + padPorts.length := hLoc.row_n
   have hparts_len : (partsOfPartOf n_i numParts partOf).length = numParts := by simp [partsOfPartOf]
   have hsub : ((Finset.range numParts).biUnion fun idx => ((partsOfPartOf n_i numParts partOf).getD idx []).toFinset) ∪
@@ -150,12 +150,12 @@ private lemma localRow_n_le_maxRepN {gl : GlueLayout} {X_J : List ℕ} {R_J : Co
           exact Finset.card_pos.mpr ⟨x, hx⟩
         calc numParts = ∑ _idx ∈ Finset.range numParts, 1 := by simp
           _ ≤ _ := Finset.sum_le_sum this
-      omega
+      wr_omega
     · intro x hx y hy hne
       exact hLoc.part_disj x (by rw [hparts_len]; exact Finset.mem_range.mp hx)
         y (by rw [hparts_len]; exact Finset.mem_range.mp hy) hne
   have hn_le := gl.maxRepN_ge fi
-  omega
+  wr_omega
 
 theorem liftOnePieceP2Lookup_meets {w : ℕ} {prog : Program} {f lookupP : ℕ}
     (hp : prog.procs[f]? = some (liftOnePieceP2LookupProg lookupP))
@@ -165,28 +165,28 @@ theorem liftOnePieceP2Lookup_meets {w : ℕ} {prog : Program} {f lookupP : ℕ}
   sep_enter ⟨gl, X_J, R_J, W_J, i, numParts, partOf, partBr, padPorts, R_i⟩ with hpre
   rcases hpre with ⟨hi, hXJ_lt, hRJ, hRJ_det, hWJ, hnp_le, hpo_len, hpb_len, hLoc,
      hentNW, hentLenW, hrINW, hrIMW, hmaxAW, hmaxNW, hwCapW, hpoW, htoW, htdW, hrIPtrW, hp2W⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let fi : Fin gl.c := ⟨i, hi⟩
-  set a_i := (gl.CG.ports fi).length
+  wr_set a_i := (gl.CG.ports fi).length
   have hportsFn_i : gl.portsFn i = gl.CG.ports fi := by simp [GlueLayout.portsFn, hi, fi]
   have htblFn_i : gl.tblFn i = encodeFolioTable (gl.entries fi) := by simp [GlueLayout.tblFn, hi, fi]
   have hpo_off_len : (offsets gl.c gl.portsFn).length = gl.c + 1 := length_offsets gl.c gl.portsFn
   have hto_off_len : (offsets gl.c gl.tblFn).length = gl.c + 1 := length_offsets gl.c gl.tblFn
-  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by omega) = start gl.portsFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by omega) = start gl.portsFn i + a_i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega), offsets_getD _ (by omega), start_succ, hportsFn_i]
-  have hto_u : (offsets gl.c gl.tblFn)[i]'(by omega) = start gl.tblFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
+  have hpo_u : (offsets gl.c gl.portsFn)[i]'(by wr_omega) = start gl.portsFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hpo_u1 : (offsets gl.c gl.portsFn)[i + 1]'(by wr_omega) = start gl.portsFn i + a_i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega), offsets_getD _ (by wr_omega), start_succ, hportsFn_i]
+  have hto_u : (offsets gl.c gl.tblFn)[i]'(by wr_omega) = start gl.tblFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
   have htd_sliceW : tblDataPtr + start gl.tblFn i + (encodeFolioTable (gl.entries fi)).length < 2 ^ w := by
-    have := start_mono gl.tblFn (show i + 1 ≤ gl.c by omega); rw [start_succ, htblFn_i] at this; omega
+    have := start_mono gl.tblFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ, htblFn_i] at this; wr_omega
   have hp2W_exp : p2Buf + (gl.wLocCap + tableLookupScratch gl.maxA gl.maxRepN) < 2 ^ w := hp2W
   have hRi_val : R_i.IsValid a_i := hLoc.isValid
   have hRi_n_le : R_i.graph.n ≤ gl.maxRepN := localRow_n_le_maxRepN hLoc
   have ha_le_max : a_i ≤ gl.maxA := gl.maxA_ge fi
   have hlk_le : tableLookupScratch a_i R_i.graph.n ≤ tableLookupScratch gl.maxA gl.maxRepN := by
     unfold tableLookupScratch rowIsoScratch
-    have := Nat.mul_le_mul hRi_n_le hRi_n_le; omega
+    have := Nat.mul_le_mul hRi_n_le hRi_n_le; wr_omega
   have hent_pre : ∀ e ∈ gl.entries fi, e.1.IsValid a_i ∧
       e.2.branches.length = e.1.graph.n ∧ e.2.branchTrees.length = e.1.graph.n ∧
       e.2.joinEdges.length = e.1.graph.m ∧ e.2.encode.length ≤ gl.wLocCap ∧
@@ -203,7 +203,7 @@ theorem liftOnePieceP2Lookup_meets {w : ℕ} {prog : Program} {f lookupP : ℕ}
   have hpE_eq : pE = start gl.portsFn i + a_i := by rw [‹pE = _›]; exact hpo_u1
   subst hpE_eq
   sep_step -- a_i
-  have hai_eq : a_i_1 = a_i := by omega
+  have hai_eq : a_i_1 = a_i := by wr_omega
   subst hai_eq
   sep_step -- tblS
   have htblS_eq : tblS = start gl.tblFn i := by rw [‹tblS = _›]; exact hto_u
@@ -328,7 +328,7 @@ theorem liftOnePieceP2BrTr_meets {w : ℕ} {prog : Program} {f skipEncP appBrP a
   sep_enter ⟨gl, i, numParts, partBr, R_i, W_i, seenV0, bPairs0, eCap, ePairs0⟩ with hpre
   rcases hpre with ⟨hi, hWi_valid, hnp_le, hpb_len, hpbW, hWi_le_cap, hWi_le_tbl, hseen0, heCap,
      hrINW, h2gW, h2eW, hpbPtrW, hwiW, hovoW, hovdW, hoeoW, hoedW, hsW, hbpW, hblW, hepW, helW⟩
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   let fi : Fin gl.c := ⟨i, hi⟩
   have horigVFn_i : gl.origVFn i = (List.range (gl.CG.origPiece fi).n).map (gl.CG.origVert fi) := by
     simp [GlueLayout.origVFn, hi, fi]
@@ -336,14 +336,14 @@ theorem liftOnePieceP2BrTr_meets {w : ℕ} {prog : Program} {f skipEncP appBrP a
     simp [GlueLayout.origEFn, hi, fi]
   have hovo_off_len : (offsets gl.c gl.origVFn).length = gl.c + 1 := length_offsets gl.c gl.origVFn
   have hoeo_off_len : (offsets gl.c gl.origEFn).length = gl.c + 1 := length_offsets gl.c gl.origEFn
-  have hovo_u : (offsets gl.c gl.origVFn)[i]'(by omega) = start gl.origVFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
-  have hoeo_u : (offsets gl.c gl.origEFn)[i]'(by omega) = start gl.origEFn i := by
-    rw [← List.getD_eq_getElem _ 0 (by omega)]; exact offsets_getD _ (by omega)
+  have hovo_u : (offsets gl.c gl.origVFn)[i]'(by wr_omega) = start gl.origVFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
+  have hoeo_u : (offsets gl.c gl.origEFn)[i]'(by wr_omega) = start gl.origEFn i := by
+    rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; exact offsets_getD _ (by wr_omega)
   have hov_sliceW : origVDataPtr + start gl.origVFn i + (gl.origVFn i).length < 2 ^ w := by
-    have := start_mono gl.origVFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono gl.origVFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have hoe_sliceW : origEDataPtr + start gl.origEFn i + (gl.origEFn i).length < 2 ^ w := by
-    have := start_mono gl.origEFn (show i + 1 ≤ gl.c by omega); rw [start_succ] at this; omega
+    have := start_mono gl.origEFn (show i + 1 ≤ gl.c by wr_omega); rw [start_succ] at this; wr_omega
   have hWi_enc : W_i.encode = encLists W_i.branches ++ encLists W_i.branchTrees ++ encList W_i.joinEdges := rfl
   have hWi_sum_len : W_i.encode.length = (encLists W_i.branches).length + (encLists W_i.branchTrees).length +
       (encList W_i.joinEdges).length := by rw [hWi_enc, List.length_append, List.length_append]
@@ -357,15 +357,15 @@ theorem liftOnePieceP2BrTr_meets {w : ℕ} {prog : Program} {f skipEncP appBrP a
     rw [hWi_valid.1] at hidx
     have hz_lt : z < (gl.CG.origPiece fi).n := (hWi_valid.2.2.2.1 idx hidx).2.1 z (List.mem_toFinset.mpr hz)
     have hlen_ov : (gl.origVFn i).length = (gl.CG.origPiece fi).n := by simp [horigVFn_i]
-    refine ⟨by omega, ?_⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]; simp only [horigVFn_i, List.getElem_map, List.getElem_range]
+    refine ⟨by wr_omega, ?_⟩
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]; simp only [horigVFn_i, List.getElem_map, List.getElem_range]
     exact gl.CG.origVert_lt fi z hz_lt
   have hoe_tr : ∀ idx < W_i.branchTrees.length, ∀ e ∈ W_i.branchTrees.getD idx [], e < (gl.origEFn i).length := fun idx hidx e he => by
     rw [hWi_valid.2.1] at hidx
     have he_lt : e < (gl.CG.origPiece fi).m := ((hWi_valid.2.2.2.1 idx hidx).2.2.2.2.1 e he).1
     simpa [horigEFn_i] using he_lt
   have htr_sum_le : ((W_i.branchTrees.take numParts).map List.length).sum ≤ (gl.tblFn i).length :=
-    le_trans (encLists_sum_len_le W_i.branchTrees numParts) (by omega)
+    le_trans (encLists_sum_len_le W_i.branchTrees numParts) (by wr_omega)
   have hbr_len : W_i.branches.length = R_i.graph.n := hWi_valid.1
   have htr_len : W_i.branchTrees.length = R_i.graph.n := hWi_valid.2.1
   sep_apply (show Assn.adj origVOffPtr origVDataPtr gl.c gl.origVFn =
@@ -399,12 +399,12 @@ theorem liftOnePieceP2BrTr_meets {w : ℕ} {prog : Program} {f skipEncP appBrP a
       applyLocalTreesCost W_i.branchTrees + 100 ≤ liftOnePieceP2BrTrCost R_i.graph.n (gl.tblFn i).length := by
     unfold liftOnePieceP2BrTrCost applyLocalBranchesCost applyLocalTreesCost
     have h1 : (pushVertPairCost + 120) * (encLists W_i.branches).length ≤ (pushVertPairCost + 120) * (gl.tblFn i).length :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h2 : (pushPairCost + 120) * (encLists W_i.branchTrees).length ≤ (pushPairCost + 120) * (gl.tblFn i).length :=
-      Nat.mul_le_mul_left _ (by omega)
+      Nat.mul_le_mul_left _ (by wr_omega)
     have h3 : (pushVertPairCost + pushPairCost + 240) * (gl.tblFn i).length =
         (pushVertPairCost + 120) * (gl.tblFn i).length + (pushPairCost + 120) * (gl.tblFn i).length := by ring
-    omega
-  rw [hbr_len, htr_len]; omega
+    wr_omega
+  rw [hbr_len, htr_len]; wr_omega
 
 end MinorDecomp

@@ -112,7 +112,7 @@ theorem lcCount_meets {w : ℕ} {p : Program} {f nextP : ℕ}
         60 * (S.toHGraph.inc C[i]).card + 110 + lcWork S.toHGraph (C.drop (i + 1)) 110 := by
       rw [hdrop, lcWork_cons]
     have hCi := hC _ hmem
-    have hget : (C ++ rest)[i]'(by simp; omega) = C[i] := List.getElem_append_left hhi
+    have hget : (C ++ rest)[i]'(by simp; wr_omega) = C[i] := List.getElem_append_left hhi
     have hkey : lcKey S vm t s1 C[i] < s1 + 1 := Nat.lt_succ_of_le (lcNxt_le _ _ _)
     have htake : C.take (i + 1) = C.take i ++ [C[i]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi]; rfl
@@ -133,13 +133,13 @@ theorem lcCount_meets {w : ℕ} {p : Program} {f nextP : ℕ}
     subst hc'
     sep_step
     rw [lcCounts_snoc _ _ _ _ hkey, ← htake]
-  · rw [List.take_of_length_le (by omega)]
+  · rw [List.take_of_length_le (by wr_omega)]
     sep_run
   all_goals first
     | (simp; done)
     | (have h2 := lcWork_add S.toHGraph C 110 10
        simp only [List.drop_zero, show (120 : ℕ) = 110 + 10 from rfl, h2]
-       omega)
+       wr_omega)
 
 /-! ## A most common key -/
 
@@ -186,14 +186,14 @@ theorem lcArgMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       [Assn.list cntP (0 :: (List.replicate i 0 ++ cs'.drop i))]⟩) with ⟨best0, bc0, c0⟩
   · have hi := hinv
     have hmax := hinv_3
-    have hget : (0 :: (List.replicate i 0 ++ cs'.drop i))[i + 1]'(by simp; omega) = cs'[i] := by
+    have hget : (0 :: (List.replicate i 0 ++ cs'.drop i))[i + 1]'(by simp; wr_omega) = cs'[i] := by
       simp [List.getElem_append_right, List.getElem_drop]
     have hgi : (0 :: cs').getD (i + 1) 0 = cs'[i] := by
-      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < cs'.length by omega)]
+      simp [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (show i < cs'.length by wr_omega)]
     have hset : (0 :: (List.replicate i 0 ++ cs'.drop i)).set (i + 1) 0 =
         0 :: (List.replicate (i + 1) 0 ++ cs'.drop (i + 1)) := by
       rw [List.set_cons_succ, List.set_append_right _ _ (by simp),
-        List.length_replicate, Nat.sub_self, List.drop_eq_getElem_cons (by omega),
+        List.length_replicate, Nat.sub_self, List.drop_eq_getElem_cons (by wr_omega),
         List.set_cons_zero, List.replicate_succ', List.append_assoc]
       rfl
     sep_step; rw [hget] at hc; subst hc
@@ -203,19 +203,19 @@ theorem lcArgMax_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     · have hnew : ∀ d, 1 ≤ d → d ≤ i + 1 → (0 :: cs').getD d 0 ≤ cs'[i] := by
         intro d hd1 hd2
         rcases Nat.lt_or_ge d (i + 1) with h | h
-        · have := hmax d hd1 (by omega); omega
-        · rw [show d = i + 1 by omega, hgi]
+        · have := hmax d hd1 (by wr_omega); wr_omega
+        · rw [show d = i + 1 by wr_omega, hgi]
       sep_run
     · have hnew : ∀ d, 1 ≤ d → d ≤ i + 1 → (0 :: cs').getD d 0 ≤ bc0 := by
         intro d hd1 hd2
         rcases Nat.lt_or_ge d (i + 1) with h | h
-        · exact hmax d hd1 (by omega)
-        · rw [show d = i + 1 by omega, hgi]; omega
+        · exact hmax d hd1 (by wr_omega)
+        · rw [show d = i + 1 by wr_omega, hgi]; wr_omega
       sep_run
   · have hi := hinv
     have hmax := hinv_3
     have hfin : 0 :: (List.replicate s1 0 ++ cs'.drop s1) = List.replicate (s1 + 1) 0 := by
-      rw [List.drop_of_length_le (by omega), List.append_nil, List.replicate_succ]
+      rw [List.drop_of_length_le (by wr_omega), List.append_nil, List.replicate_succ]
     rw [hfin]
     sep_run
 
@@ -280,17 +280,17 @@ theorem lcFilter_meets {w : ℕ} {p : Program} {f nextP : ℕ}
     have htake : C.take (i + 1) = C.take i ++ [C[i]] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi]; rfl
     have hjle : j ≤ i := by
-      rw [hj]; exact (List.length_filter_le _ _).trans (by simp only [List.length_take]; omega)
-    set F := (C.take i).filter fun e => lcKey S vm t s1 e = d with hF
+      rw [hj]; exact (List.length_filter_le _ _).trans (by simp only [List.length_take]; wr_omega)
+    wr_set F := (C.take i).filter fun e => lcKey S vm t s1 e = d with hF
     have hFl : F.length = j := hj.symm
-    have hget : (F ++ (C ++ rest).drop j)[i]'(by simp; omega) = C[i] := by
+    have hget : (F ++ (C ++ rest).drop j)[i]'(by simp; wr_omega) = C[i] := by
       have h1 : (F ++ (C ++ rest).drop j)[i]? = (C ++ rest)[i]? := by
-        rw [List.getElem?_append_right (by omega), List.getElem?_drop, hFl,
-          show j + (i - j) = i by omega]
+        rw [List.getElem?_append_right (by wr_omega), List.getElem?_drop, hFl,
+          show j + (i - j) = i by wr_omega]
       have h2 : (C ++ rest)[i]? = some C[i] := by
         rw [List.getElem?_append_left hhi, List.getElem?_eq_getElem hhi]
       have h3 := List.getElem?_eq_getElem (l := F ++ (C ++ rest).drop j) (i := i)
-        (by simp; omega)
+        (by simp; wr_omega)
       rw [h1, h2] at h3
       exact (Option.some_inj.mp h3).symm
     sep_step; rw [hget] at he; subst he
@@ -300,8 +300,8 @@ theorem lcFilter_meets {w : ℕ} {p : Program} {f nextP : ℕ}
     sep_step
     · have hset : (F ++ (C ++ rest).drop j).set j C[i] =
           (F ++ [C[i]]) ++ (C ++ rest).drop (j + 1) := by
-        rw [List.set_append_right _ _ (by omega), hFl, Nat.sub_self,
-          List.drop_eq_getElem_cons (by simp; omega), List.set_cons_zero, List.append_assoc]
+        rw [List.set_append_right _ _ (by wr_omega), hFl, Nat.sub_self,
+          List.drop_eq_getElem_cons (by simp; wr_omega), List.set_cons_zero, List.append_assoc]
         rfl
       have hFn : (C.take (i + 1)).filter (fun e => lcKey S vm t s1 e = d) = F ++ [C[i]] := by
         rw [htake, List.filter_append, List.filter_singleton, decide_eq_true hcond,
@@ -310,22 +310,22 @@ theorem lcFilter_meets {w : ℕ} {p : Program} {f nextP : ℕ}
       rw [hset]
       sep_step
       all_goals (try rw [hFn])
-      all_goals first | omega | simp [hFl]
+      all_goals first | wr_omega | simp [hFl]
     · have hFn : (C.take (i + 1)).filter (fun e => lcKey S vm t s1 e = d) = F := by
         rw [htake, List.filter_append, List.filter_singleton, decide_eq_false hcond,
           Bool.cond_false, List.append_nil]
       sep_run
       all_goals (try rw [hFn])
-      all_goals omega
+      all_goals wr_omega
   · have hi := hinv
     have hj := hinv_1
-    rw [List.take_of_length_le (by omega)] at hj ⊢
+    rw [List.take_of_length_le (by wr_omega)] at hj ⊢
     subst hj
     sep_run
   all_goals first
     | (simp; done)
     | (have h2 := lcWork_add S.toHGraph C 110 10
        simp only [List.drop_zero, show (120 : ℕ) = 110 + 10 from rfl, h2]
-       omega)
+       wr_omega)
 
 end MinorDecomp

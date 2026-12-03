@@ -100,12 +100,12 @@ theorem flatAllAttachments_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     have hLV : s.2.2.1.length = s.1.length := by rw [lens.2.2.1, lens.1]; exact hlv.trans hl.symm
     have hHV : s.2.2.2.length = s.1.length := by rw [lens.2.2.2, lens.1]; exact hhv.trans hl.symm
     have hrow := hrows j hhi
-    have hstart := start_mono rows (show j + 1 ≤ count by omega)
+    have hstart := start_mono rows (show j + 1 ≤ count by wr_omega)
     have hstep := start_succ rows j
-    have hoff0 := offsets_getD rows (show j ≤ count by omega)
-    have hoff1 := offsets_getD rows (show j + 1 ≤ count by omega)
-    have ho0 : j < (offsets count rows).length := by rw [length_offsets]; omega
-    have ho1 : j + 1 < (offsets count rows).length := by rw [length_offsets]; omega
+    have hoff0 := offsets_getD rows (show j ≤ count by wr_omega)
+    have hoff1 := offsets_getD rows (show j + 1 ≤ count by wr_omega)
+    have ho0 : j < (offsets count rows).length := by rw [length_offsets]; wr_omega
+    have ho1 : j + 1 < (offsets count rows).length := by rw [length_offsets]; wr_omega
     have hg0 := List.getD_eq_getElem (offsets count rows) 0 ho0
     have hg1 := List.getD_eq_getElem (offsets count rows) 0 ho1
     have hval0 : (offsets count rows)[j] = start rows j := hg0.symm.trans hoff0
@@ -113,7 +113,7 @@ theorem flatAllAttachments_meets {w : ℕ} {p : Program} {f scanP : ℕ}
     sep_step
     sep_step
     sep_apply (flatBoundaryTargets_assn nb rows hhi)
-    have hsub : start rows (j + 1) - start rows j = (rows j).length := by rw [hstep]; omega
+    have hsub : start rows (j + 1) - start rows j = (rows j).length := by rw [hstep]; wr_omega
     sep_step from (labels, blocked, rows j, s.1, s.2.1, s.2.2.1, s.2.2.2, j)
     sep_apply (flatBoundaryTargets_assn nb rows hhi).symm
     simp only [flatAllAttachmentsPrefix]

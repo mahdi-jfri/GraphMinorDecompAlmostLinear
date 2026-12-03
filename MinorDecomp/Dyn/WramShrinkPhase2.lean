@@ -127,15 +127,15 @@ private lemma phase2a_word_bounds {ws M k numColors n mG : ℕ} {φ : MSO2Formul
     cap * B ≤ cap * (B * B) ∧ 19 ≤ B ∧ B ≤ B * B := by
   have hwb_ge : dynShrinkScrWords M k n + dynCap M k n * (dynBagCap k * dynBagCap k) +
       4 * dynCap M k n + 4 * n + 512 ≤ dynShrinkWordBound M k numColors φ n := by
-    unfold dynShrinkWordBound; dsimp only; omega
+    unfold dynShrinkWordBound; dsimp only; wr_omega
   have h2m_scr : 2 * mG + dynBagCap k ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords; dsimp only; omega
+    unfold dynShrinkScrWords; dsimp only; wr_omega
   have hB19 : 19 ≤ dynBagCap k := dynBagCap_ge_19 k
   have hBB : dynBagCap k ≤ dynBagCap k * dynBagCap k := Nat.le_mul_self _
   have hcapB : dynCap M k n * dynBagCap k ≤ dynCap M k n * (dynBagCap k * dynBagCap k) :=
     Nat.mul_le_mul_left _ hBB
   dsimp only
-  exact ⟨by omega, hcapB, hB19, hBB⟩
+  exact ⟨by wr_omega, hcapB, hB19, hBB⟩
 
 private lemma phase2a_credit_bound {M k numColors n cap B ms mG Kbfs Kdep Kupd Kpl : ℕ}
     {φ : MSO2Formula numColors}
@@ -143,8 +143,8 @@ private lemma phase2a_credit_bound {M k numColors n cap B ms mG Kbfs Kdep Kupd K
     Kbfs * (ms + 1) + Kdep * (ms + 1) +
       Kupd * (ms * (B * B + 1) + 1) + Kpl * (mG * (B + 1) + 1) + 200 ≤
     (Kbfs + Kdep + Kupd + Kpl + 250) * ((n + 1) * dynShrinkCostConst M k numColors φ) := by
-  set CC := dynShrinkCostConst M k numColors φ
-  set X := (n + 1) * CC
+  wr_set CC := dynShrinkCostConst M k numColors φ
+  wr_set X := (n + 1) * CC
   have hcap_lin : cap ≤ dynCapFactor M k * (n + 1) := hcap ▸ dynCap_le_factor_mul M k n
   have hCC_cap : cap * (B * B + 1) + 1 ≤ X := by
     rw [hB]; unfold X CC dynShrinkCostConst; dsimp only
@@ -157,20 +157,20 @@ private lemma phase2a_credit_bound {M k numColors n cap B ms mG Kbfs Kdep Kupd K
         M * (26 * dynBagCap k + 64) + 128 := by
       have : dynBagCap k * dynBagCap k + 1 ≤
           dynBagCap k * dynBagCap k + clEvalCost (leanSmallClosureC k) (dynEllAut k) +
-          witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by omega
+          witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by wr_omega
       have := Nat.mul_le_mul_left (dynCapFactor M k) this
-      omega
+      wr_omega
     have h4 := Nat.mul_le_mul_left (n + 1) h3
     have h5 : (n + 1) * (dynCapFactor M k * (dynBagCap k * dynBagCap k + 1) + 1) =
         (n + 1) * (dynCapFactor M k * (dynBagCap k * dynBagCap k + 1)) + (n + 1) := by ring
-    omega
+    wr_omega
   have hms1_le : ms + 1 ≤ X := by
     have : ms + 1 ≤ cap * (B * B + 1) + 1 := by
-      have := Nat.le_mul_of_pos_right cap (show 0 < B * B + 1 by omega)
-      omega
+      have := Nat.le_mul_of_pos_right cap (show 0 < B * B + 1 by wr_omega)
+      wr_omega
     exact le_trans this hCC_cap
   have hupd_le : ms * (B * B + 1) + 1 ≤ X :=
-    le_trans (by have := Nat.mul_le_mul_right (B * B + 1) hms; omega) hCC_cap
+    le_trans (by have := Nat.mul_le_mul_right (B * B + 1) hms; wr_omega) hCC_cap
   have hpl_le : mG * (B + 1) + 1 ≤ X := by
     have h1 : mG * (B + 1) ≤ (k * (n + 1)) * (B + 1) :=
       Nat.mul_le_mul_right _ (le_trans hmG (Nat.mul_le_mul_left k (Nat.le_succ n)))
@@ -178,32 +178,32 @@ private lemma phase2a_credit_bound {M k numColors n cap B ms mG Kbfs Kdep Kupd K
     have h3 : k * (B + 1) + 1 ≤ CC := by
       rw [hB]; unfold CC dynShrinkCostConst; dsimp only
       have hCF : 1 ≤ dynCapFactor M k := by
-        unfold dynCapFactor; dsimp only; exact Nat.mul_pos (by omega) (by omega)
-      have hkB : k ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; omega
+        unfold dynCapFactor; dsimp only; exact Nat.mul_pos (by wr_omega) (by wr_omega)
+      have hkB : k ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
       have hmul1 : k * (dynBagCap k + 1) ≤ dynBagCap k * dynBagCap k + dynBagCap k := by
         have := Nat.mul_le_mul_right (dynBagCap k + 1) hkB
         have : dynBagCap k * (dynBagCap k + 1) = dynBagCap k * dynBagCap k + dynBagCap k := by ring
-        omega
+        wr_omega
       have hmul2 : dynBagCap k * dynBagCap k + dynBagCap k ≤
           dynBagCap k * dynBagCap k + clEvalCost (leanSmallClosureC k) (dynEllAut k) +
           witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates + dynEllAut k + 16 := by
-        unfold dynBagCap; omega
+        unfold dynBagCap; wr_omega
       have := Nat.mul_le_mul hCF hmul2
-      omega
+      wr_omega
     have h4 := Nat.mul_le_mul_left (n + 1) h3
     have h5 : (n + 1) * (k * (B + 1) + 1) = (n + 1) * (k * (B + 1)) + (n + 1) := by ring
-    omega
+    wr_omega
   have hX1 : 1 ≤ X := by
-    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; omega
+    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; wr_omega
     exact Nat.mul_pos (Nat.succ_pos n) hCC1
   have h1 := Nat.mul_le_mul_left Kbfs hms1_le
   have h2 := Nat.mul_le_mul_left Kdep hms1_le
   have h3 := Nat.mul_le_mul_left Kupd hupd_le
   have h4 := Nat.mul_le_mul_left Kpl hpl_le
-  have h5 : 200 ≤ 250 * X := by omega
+  have h5 : 200 ≤ 250 * X := by wr_omega
   have hr : (Kbfs + Kdep + Kupd + Kpl + 250) * X =
       Kbfs * X + Kdep * X + Kupd * X + Kpl * X + 250 * X := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP placeAllP : ℕ}
@@ -249,7 +249,7 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
   -- Call `bfsP`:
   rw [hmLive, hroot]
   sep_step from (BfsOrdersIn.mk d.ms d.h'.cap d.D_out d.par' d.left' d.right')
-  set topOrd := bfsQueueRun d.h'.cap d.left' d.right' d.D_out.tree.root.1 d.ms
+  wr_set topOrd := bfsQueueRun d.h'.cap d.left' d.right' d.D_out.tree.root.1 d.ms
   have hbfs_ok := bfsQueueRun_correct ht
   have htop_len_ms : topOrd.length = d.ms := hbfs_ok.2.2.1
   -- Call `depP`:
@@ -270,7 +270,7 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
     have hx_ms : topOrd[i]'hi < d.ms := (hbfs_ok.1 d.ms le_rfl).2 _ (List.getElem_mem hi)
     have hpar := ht.par_eq ⟨topOrd[i]'hi, hx_ms⟩
     cases hp' : d.D_out.tree.parent ⟨topOrd[i]'hi, hx_ms⟩ with
-    | none => rw [hp'] at hpar; dsimp only at hpar; dsimp only [p] at hp_lt; omega
+    | none => rw [hp'] at hpar; dsimp only at hpar; dsimp only [p] at hp_lt; wr_omega
     | some pv =>
       rw [hp'] at hpar; dsimp only at hpar
       have hp_eq : p = pv.1 := hpar
@@ -293,10 +293,10 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
           d.D_out.tree.height_le_size _
         have h3 : d.D_out.tree.size d.D_out.tree.root ≤ d.ms := by
           unfold RootedTree.size; simpa using Finset.card_le_univ (d.D_out.tree.subtree d.D_out.tree.root)
-        omega
-      rw [hp_eq, hcur_eq]; omega
+        wr_omega
+      rw [hp_eq, hcur_eq]; wr_omega
   sep_step from (d.h'.cap, topOrd, d.par', d.dep0)
-  set dep' := computeDepthsModel d.h'.cap topOrd d.par' d.dep0 topOrd.length
+  wr_set dep' := computeDepthsModel d.h'.cap topOrd d.par' d.dep0 topOrd.length
   have hdep'_len : dep'.length = d.h'.cap := by rw [computeDepthsModel_length, hdep_len]
   have hdep'_eq : ∀ v : Fin d.ms, dep'.getD v.1 0 = d.D_out.tree.depth v := by
     intro v
@@ -311,7 +311,7 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
     rw [hj_d] at hstep
     exact hstep
   -- Call `updTopP`:
-  set bagOf : ℕ → Finset ℕ := fun x => if hx : x < d.ms then d.D_out.bag ⟨x, hx⟩ else ∅
+  wr_set bagOf : ℕ → Finset ℕ := fun x => if hx : x < d.ms then d.D_out.bag ⟨x, hx⟩ else ∅
   have hupd_nodes : ∀ i (hi : i < topOrd.length),
       let x := topOrd[i]'hi
       let p := d.par'.getD x d.h'.cap
@@ -324,31 +324,31 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
         flatRow d.bag' d.h'.B p = encodeBagRow d.h'.B (bagOf p)) := by
     intro i hi x p
     have hx_ms : x < d.ms := (hbfs_ok.1 d.ms le_rfl).2 x (List.getElem_mem hi)
-    set xv : Fin d.ms := ⟨x, hx_ms⟩
+    wr_set xv : Fin d.ms := ⟨x, hx_ms⟩
     have hbx : bagOf x = d.D_out.bag xv := by simp [bagOf, hx_ms, xv]
     have hcard_x : (d.D_out.bag xv).card ≤ d.h'.B := by
-      have := hW xv; rw [hB_eq]; unfold dynBagCap dynEllAut; omega
+      have := hW xv; rw [hB_eq]; unfold dynBagCap dynEllAut; wr_omega
     refine ⟨lt_of_lt_of_le hx_ms hms_le, (hdep_ord_ok i hi).2,
       by rw [hbx]; exact (hlive_bags xv).1, by rw [hbx]; exact hcard_x,
       by rw [hbx]; exact (hlive_bags xv).2,
       fun u hu => Finset.mem_range.mp (d.hD_out.1 xv (hbx ▸ hu)), fun hp_lt => ?_⟩
     have hpar := ht.par_eq xv
     cases hp' : d.D_out.tree.parent xv with
-    | none => rw [hp'] at hpar; dsimp only [xv] at hpar; dsimp only [p] at hp_lt; omega
+    | none => rw [hp'] at hpar; dsimp only [xv] at hpar; dsimp only [p] at hp_lt; wr_omega
     | some pv =>
       rw [hp'] at hpar; dsimp only [xv] at hpar
       have hp_eq : p = pv.1 := hpar
       have hp_ne : p ≠ x := fun h => by
         have : pv = xv := Fin.ext (hp_eq.symm.trans h)
         have hd := d.D_out.tree.depth_eq_succ_of_parent hp'
-        rw [this] at hd; omega
+        rw [this] at hd; wr_omega
       have hbp : bagOf p = d.D_out.bag pv := by simp [bagOf, hp_eq, pv.isLt]
       have hcard_p : (d.D_out.bag pv).card ≤ d.h'.B := by
-        have := hW pv; rw [hB_eq]; unfold dynBagCap dynEllAut; omega
+        have := hW pv; rw [hB_eq]; unfold dynBagCap dynEllAut; wr_omega
       rw [hbp, hp_eq]
       exact ⟨by rw [← hp_eq]; exact hp_ne, (hlive_bags pv).1, hcard_p, (hlive_bags pv).2⟩
   sep_step from (TdUpdateTopListIn.mk d.h'.cap d.s.n d.h'.B topOrd d.par' d.bl' d.bag' d.top0 bagOf)
-  set top' := updateTopListModel d.h'.cap topOrd d.par' bagOf d.top0 topOrd.length
+  wr_set top' := updateTopListModel d.h'.cap topOrd d.par' bagOf d.top0 topOrd.length
   have htop'_len : top'.length = d.s.n := by rw [updateTopListModel_length, htop_len]
   have htop'_eq_any : ∀ u (hu : u < d.s.n) (defv : ℕ),
       top'.getD u defv = (d.D_out.topNode d.hD_out (Finset.mem_range.mpr hu)).1 := by
@@ -362,7 +362,7 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
   sep_apply (show Assn.list pTopOrd topOrd * Assn.block (pTopOrd + d.ms) (d.h'.cap - d.ms) ≤
       Assn.block pTopOrd d.h'.cap by
     refine le_trans (mul_le_mul' (list_le_block_lb pTopOrd topOrd) le_rfl) ?_
-    rw [htop_len_ms, ← Assn.block_add]; exact le_of_eq (congrArg (Assn.block pTopOrd) (by omega)))
+    rw [htop_len_ms, ← Assn.block_add]; exact le_of_eq (congrArg (Assn.block pTopOrd) (by wr_omega)))
   -- Call `placeAllP`:
   have hD_G0 : d.D_out.IsRootedTD d.G0.adj (Finset.range d.s.n) := hG_adj.symm ▸ d.hD_out
   have htop_eq_G : ∀ {G1 G2 : SimpleGraph ℕ} (_hG : G1 = G2)
@@ -377,7 +377,7 @@ theorem dynShrinkPhase2a_meets {ws : ℕ} {prog : Program} {f bfsP depP updTopP 
   have hnodes_pl : ∀ x : Fin d.ms, dep'.getD x.1 0 = d.D_out.tree.depth x ∧
       d.bl'.getD x.1 0 = (d.D_out.bag x).card ∧ (d.D_out.bag x).card ≤ d.h'.B ∧
       flatRow d.bag' d.h'.B x.1 = encodeBagRow d.h'.B (d.D_out.bag x) := fun x =>
-    ⟨hdep'_eq x, (hlive_bags x).1, by have := hW x; rw [hB_eq]; unfold dynBagCap dynEllAut; omega,
+    ⟨hdep'_eq x, (hlive_bags x).1, by have := hW x; rw [hB_eq]; unfold dynBagCap dynEllAut; wr_omega,
       (hlive_bags x).2⟩
   sep_step from (PlaceAllEdgesIn.mk d.h'.cap d.ms d.s.n d.h'.B d.G0 d.D_out hD_G0 top' dep' d.bl' d.bag')
   -- Identify `annotatedOfRootedTD d.D_out hD_G0` with `annotatedOfRootedTD d.D_out d.hD_out`:
@@ -550,14 +550,14 @@ private lemma phase2b_word_bounds {ws M k numColors n cap ms : ℕ} {φ : MSO2Fo
     Nat.add_le_add_left (le_max_right _ _) _
   have hscr : 3 * dynBagCap k + max (clAutWrapScrWords (leanSmallClosureC k) (dynEllAut k))
       (witEvalScrWords (dynEllAut k)) ≤ dynShrinkScrWords M k n := by
-    unfold dynShrinkScrWords; dsimp only; omega
+    unfold dynShrinkScrWords; dsimp only; wr_omega
   have hms_c : 2 * leanSmallClosureC k * (ms + 1) ≤ 2 * leanSmallClosureC k * (dynCap M k n + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hB : dynBagCap k = dynEllAut k + 1 := rfl
   unfold dynShrinkWordBound at hwb
   dsimp only at hwb
   rw [hB] at hwb
-  exact ⟨h1, h2, by omega, by omega⟩
+  exact ⟨h1, h2, by wr_omega, by wr_omega⟩
 
 private lemma phase2b_credit_bound {M k numColors n cap ms Kcl Kwit : ℕ}
     {φ : MSO2Formula numColors}
@@ -569,12 +569,12 @@ private lemma phase2b_credit_bound {M k numColors n cap ms Kcl Kwit : ℕ}
       Kwit * (ms * (witEvalCost ell Q + ell + 2) + 1) + 200 ≤
     (Kcl + Kwit + 250) * ((n + 1) * dynShrinkCostConst M k numColors φ) := by
   dsimp only
-  set ell := dynEllAut k
-  set B := dynBagCap k
-  set cCl := leanSmallClosureC k
-  set Q := (witnessDTA ell numColors φ).numStates
-  set CC := dynShrinkCostConst M k numColors φ
-  set X := (n + 1) * CC
+  wr_set ell := dynEllAut k
+  wr_set B := dynBagCap k
+  wr_set cCl := leanSmallClosureC k
+  wr_set Q := (witnessDTA ell numColors φ).numStates
+  wr_set CC := dynShrinkCostConst M k numColors φ
+  wr_set X := (n + 1) * CC
   have hcap_lin : cap ≤ dynCapFactor M k * (n + 1) := hcap ▸ dynCap_le_factor_mul M k n
   have hcost_cl : ms * (clEvalCost cCl ell + ell + 2) + 1 ≤ X := by
     unfold X CC dynShrinkCostConst; dsimp only
@@ -584,14 +584,14 @@ private lemma phase2b_credit_bound {M k numColors n cap ms Kcl Kwit : ℕ}
     have h3 : dynCapFactor M k * (clEvalCost cCl ell + ell + 2) + 1 ≤
         dynCapFactor M k * (B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16) +
         M * (26 * B + 64) + 128 := by
-      have : clEvalCost cCl ell + ell + 2 ≤ B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 := by omega
+      have : clEvalCost cCl ell + ell + 2 ≤ B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 := by wr_omega
       have := Nat.mul_le_mul_left (dynCapFactor M k) this
-      omega
+      wr_omega
     have h4 := Nat.mul_le_mul_left (n + 1) h3
     have h5 : (n + 1) * (dynCapFactor M k * (clEvalCost cCl ell + ell + 2) + 1) =
         (n + 1) * (dynCapFactor M k * (clEvalCost cCl ell + ell + 2)) + (n + 1) := by ring
     dsimp only [B, cCl, ell, Q] at h1 h2 h3 h4 h5 ⊢
-    omega
+    wr_omega
   have hcost_wit : ms * (witEvalCost ell Q + ell + 2) + 1 ≤ X := by
     unfold X CC dynShrinkCostConst; dsimp only
     have h1 := Nat.mul_le_mul_right (witEvalCost ell Q + ell + 2) (le_trans hms hcap_lin)
@@ -600,22 +600,22 @@ private lemma phase2b_credit_bound {M k numColors n cap ms Kcl Kwit : ℕ}
     have h3 : dynCapFactor M k * (witEvalCost ell Q + ell + 2) + 1 ≤
         dynCapFactor M k * (B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16) +
         M * (26 * B + 64) + 128 := by
-      have : witEvalCost ell Q + ell + 2 ≤ B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 := by omega
+      have : witEvalCost ell Q + ell + 2 ≤ B * B + clEvalCost cCl ell + witEvalCost ell Q + ell + 16 := by wr_omega
       have := Nat.mul_le_mul_left (dynCapFactor M k) this
-      omega
+      wr_omega
     have h4 := Nat.mul_le_mul_left (n + 1) h3
     have h5 : (n + 1) * (dynCapFactor M k * (witEvalCost ell Q + ell + 2) + 1) =
         (n + 1) * (dynCapFactor M k * (witEvalCost ell Q + ell + 2)) + (n + 1) := by ring
     dsimp only [B, cCl, ell, Q] at h1 h2 h3 h4 h5 ⊢
-    omega
+    wr_omega
   have hX1 : 1 ≤ X := by
-    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; omega
+    have hCC1 : 1 ≤ CC := by unfold CC dynShrinkCostConst; dsimp only; wr_omega
     exact Nat.mul_pos (Nat.succ_pos n) hCC1
   have h1 := Nat.mul_le_mul_left Kcl hcost_cl
   have h2 := Nat.mul_le_mul_left Kwit hcost_wit
-  have h3 : 200 ≤ 250 * X := by omega
+  have h3 : 200 ≤ 250 * X := by wr_omega
   have hr : (Kcl + Kwit + 250) * X = Kcl * X + Kwit * X + 250 * X := by ring
-  omega
+  wr_omega
 
 set_option maxHeartbeats 600000 in
 theorem dynShrinkPhase2b_meets {ws : ℕ} {prog : Program} {f clRebP witRebP : ℕ}
@@ -681,11 +681,11 @@ theorem dynShrinkPhase2b_meets {ws : ℕ} {prog : Program} {f clRebP witRebP : �
     dynHdr_get_27, dynHdr_get_28, dynHdr_get_29]
   rw [hell_eq, hmLive]
   sep_words
-  set ell0 := dynEllAut d.k
-  set cCl0 := leanSmallClosureC d.k
-  set A0 := witnessDTA ell0 d.numColors d.φ
-  set Q0 := A0.numStates
-  set botOrd0 := (bfsQueueRun d.h'.cap d.left' d.right' d.AT.tree.root.1 d.ms).reverse
+  wr_set ell0 := dynEllAut d.k
+  wr_set cCl0 := leanSmallClosureC d.k
+  wr_set A0 := witnessDTA ell0 d.numColors d.φ
+  wr_set Q0 := A0.numStates
+  wr_set botOrd0 := (bfsQueueRun d.h'.cap d.left' d.right' d.AT.tree.root.1 d.ms).reverse
   have hrev := bfsReverse_bottomUp ht
   have hblen_ms : botOrd0.length = d.ms := hrev.1
   -- Split `pAutScr` for closure rebuild:
@@ -696,12 +696,12 @@ theorem dynShrinkPhase2b_meets {ws : ℕ} {prog : Program} {f clRebP witRebP : �
   sep_apply (show Assn.block pAutScr autScrW =
       Assn.block pAutScr (3 * (ell0 + 1) + clScrW) *
       Assn.block (pAutScr + (3 * (ell0 + 1) + clScrW)) (autScrW - (3 * (ell0 + 1) + clScrW)) by
-    rw [← Assn.block_add]; exact congrArg (Assn.block pAutScr) (by omega))
-  set BG : BoundariedGraph :=
+    rw [← Assn.block_add]; exact congrArg (Assn.block pAutScr) (by wr_omega))
+  wr_set BG : BoundariedGraph :=
     ⟨d.s.adj, Finset.range d.s.n, ∅, Finset.empty_subset _, fun _ h => absurd h (Finset.notMem_empty _)⟩
-  set ρCl := (closureAutomaton cCl0 ell0).run (closureAutomaton_isSymmetric cCl0 ell0)
+  wr_set ρCl := (closureAutomaton cCl0 ell0).run (closureAutomaton_isSymmetric cCl0 ell0)
     (BoundariedTD.ofAnnotatedTD d.AT) (BG := BG) ⟨d.hAT, Finset.empty_subset _, rfl⟩ hbin
-  set dCl : TdRebuildIn ClosureState :=
+  wr_set dCl : TdRebuildIn ClosureState :=
     ⟨d.h'.cap, ell0, d.h'.Scl, clScrW, botOrd0, d.par', d.left', d.right',
      d.bl', d.bag', d.edges', ⟨d.h0, d.s0, d.c0, d.cl0⟩,
      (fun u => if hu : u < d.ms then bagFinGraph (d.AT.bag ⟨u, hu⟩) (d.AT.edges ⟨u, hu⟩) else ⟨∅, ∅⟩),
@@ -733,12 +733,12 @@ theorem dynShrinkPhase2b_meets {ws : ℕ} {prog : Program} {f clRebP witRebP : �
       Assn.block pAutScr (3 * (ell0 + 1) + witEvalScrWords ell0) *
       Assn.block (pAutScr + (3 * (ell0 + 1) + witEvalScrWords ell0))
         (autScrW - (3 * (ell0 + 1) + witEvalScrWords ell0)) by
-    rw [← Assn.block_add, ← Assn.block_add]; exact congrArg (Assn.block pAutScr) (by omega))
-  set defQ : WitnessStateOf ell0 Q0 := ⟨fun _ => A0.init, fun _ _ => none⟩
-  set ρWit := (witAutFamily ell0 d.numColors d.s.colorMask A0 ell0).run
+    rw [← Assn.block_add, ← Assn.block_add]; exact congrArg (Assn.block pAutScr) (by wr_omega))
+  wr_set defQ : WitnessStateOf ell0 Q0 := ⟨fun _ => A0.init, fun _ _ => none⟩
+  wr_set ρWit := (witAutFamily ell0 d.numColors d.s.colorMask A0 ell0).run
     (hornerWitnessAutomatonOf_isSymmetric ell0 d.numColors d.s.colorMask A0)
     (BoundariedTD.ofAnnotatedTD d.AT) (BG := BG) ⟨d.hAT, Finset.empty_subset _, rfl⟩ hbin
-  set dWit : TdRebuildIn (WitnessStateOf ell0 Q0) :=
+  wr_set dWit : TdRebuildIn (WitnessStateOf ell0 Q0) :=
     ⟨d.h'.cap, ell0, d.h'.Swit, witEvalScrWords ell0, botOrd0, d.par', d.left', d.right',
      d.bl', d.bag', d.edges', ⟨hL', sL', cL', d.wit0⟩,
      (fun u => if hu : u < d.ms then bagFinGraph (d.AT.bag ⟨u, hu⟩) (d.AT.edges ⟨u, hu⟩) else ⟨∅, ∅⟩),
@@ -794,7 +794,7 @@ theorem dynShrinkPhase2b_meets {ws : ℕ} {prog : Program} {f clRebP witRebP : �
         (autScrW - (3 * (ell0 + 1) + witEvalScrWords ell0)) =
       Assn.block pAutScr (3 * dynBagCap d.k + max (clAutWrapScrWords (leanSmallClosureC d.k) (dynEllAut d.k)) (witEvalScrWords (dynEllAut d.k))) by
     rw [← Assn.block_add, show 3 * (ell0 + 1) + witEvalScrWords ell0 +
-      (autScrW - (3 * (ell0 + 1) + witEvalScrWords ell0)) = autScrW by omega, ← hAutScrW, ← hclScr])
+      (autScrW - (3 * (ell0 + 1) + witEvalScrWords ell0)) = autScrW by wr_omega, ← hAutScrW, ← hclScr])
   sep_apply (show Assn.list d.h'.pWitCtx witCtxL =
       Assn.list d.h'.pWitCtx (witCtxList (dynEllAut d.k) d.s.n d.numColors d.s.colorMask (witnessDTA (dynEllAut d.k) d.numColors d.φ)) by rw [← hwc])
   have hcr_tot : Kcl * (botOrd0.length * (clEvW + ell0 + 2) + 1) +

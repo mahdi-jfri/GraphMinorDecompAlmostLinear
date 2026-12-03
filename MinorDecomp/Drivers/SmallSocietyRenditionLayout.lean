@@ -54,7 +54,7 @@ theorem checkedRenditionLayout_meets {w : ℕ} {p : Program} {f mapEnd tailOK : 
     have hnil : out = [] := List.length_eq_zero_iff.mp hcond
     simp [checkedRenditionLayoutOffset, hnil]
   · sep_step
-    have hzero : 0 < out.length := by omega
+    have hzero : 0 < out.length := by wr_omega
     have hnon : out ≠ [] := List.ne_nil_of_length_pos hzero
     sep_step
     sep_step
@@ -99,31 +99,31 @@ theorem checkedRenditionLayoutOffset_iff {out : List ℕ} {r : ℕ} :
       have hn : 1 < out.length := hrange.1
       have hF : 4 * out.getD 1 0 ≤ out.length - 2 := by
         have hh := (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mp hrange.2
-        omega
+        wr_omega
       have heq : r = 2 + 4 * out.getD 1 0 := hr.trans (ite_eq_left hrange)
-      have hrange' : r ≤ out.length := by omega
+      have hrange' : r ≤ out.length := by wr_omega
       let raw := (out.drop 2).take (r - 2)
       have hl : raw.length = 4 * out.getD 1 0 := by
         dsimp only [raw]
-        rw [List.length_take, List.length_drop, Nat.min_eq_left (by omega)]
-        omega
-      refine ⟨out.getD 1 0, raw, hl, by omega, ?_, hTail⟩
+        rw [List.length_take, List.length_drop, Nat.min_eq_left (by wr_omega)]
+        wr_omega
+      refine ⟨out.getD 1 0, raw, hl, by wr_omega, ?_, hTail⟩
       have hd := List.drop_eq_getElem_cons (l := out) (i := 1) hn
-      have hOut := List.drop_eq_getElem_cons (l := out) (i := 0) (by omega)
+      have hOut := List.drop_eq_getElem_cons (l := out) (i := 0) (by wr_omega)
       rw [Nat.zero_add, hd] at hOut
       have hOut' : out = 1 :: out.getD 1 0 :: out.drop 2 := by
         rw [List.drop_zero] at hOut
-        rw [List.getD_eq_getElem _ _ (show 0 < out.length by omega)] at htag
+        rw [List.getD_eq_getElem _ _ (show 0 < out.length by wr_omega)] at htag
         rw [htag, ← List.getD_eq_getElem _ _ hn] at hOut
         exact hOut
       conv_lhs => rw [hOut']
-      rw [show r = r - 2 + 1 + 1 by omega, List.take_succ_cons, List.take_succ_cons]
+      rw [show r = r - 2 + 1 + 1 by wr_omega, List.take_succ_cons, List.take_succ_cons]
     · exact False.elim (hvalid rfl)
   · rintro ⟨F, raw, hlen, hr, hpre, hTail⟩
     have ht := congrArg List.length hpre
     have hn : r ≤ out.length := by
       simp only [List.length_take, List.length_cons] at ht
-      omega
+      wr_omega
     have hu : out = (1 :: F :: raw) ++ out.drop r := by
       rw [← hpre, List.take_append_drop]
     have ha : out.getD 0 0 = 1 := by
@@ -134,11 +134,11 @@ theorem checkedRenditionLayoutOffset_iff {out : List ℕ} {r : ℕ} :
       simp [List.cons_append]
     have hh : F ≤ (out.length - (1 + 1)) / 4 := by
       apply (Nat.le_div_iff_mul_le (by decide : 0 < 4)).mpr
-      omega
+      wr_omega
     have hcur : checkedNodeMapEndOffset out 1 = r := by
       unfold checkedNodeMapEndOffset
-      rw [hb, ite_eq_left ⟨by omega, hh⟩]
-      omega
-    exact ⟨List.ne_nil_of_length_pos (by omega), ha, by omega, hcur.symm, hTail⟩
+      rw [hb, ite_eq_left ⟨by wr_omega, hh⟩]
+      wr_omega
+    exact ⟨List.ne_nil_of_length_pos (by wr_omega), ha, by wr_omega, hcur.symm, hTail⟩
 
 end MinorDecomp

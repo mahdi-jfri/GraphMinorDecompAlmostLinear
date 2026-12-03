@@ -47,7 +47,7 @@ lemma sum_card_le_of_rank {G : HGraph ℕ ℕ} {C : List ℕ} {r : ℕ}
     have h1 := hC e (List.mem_cons_self ..)
     have h2 := ih fun x hx => hC x (List.mem_cons_of_mem e hx)
     simp only [List.map_cons, List.sum_cons, List.length_cons, Nat.succ_mul]
-    omega
+    wr_omega
 
 /-- The vertices of a set of hyperedges of the store are below `capV`. -/
 lemma edgeVerts_lt_capV {S : HGState} (hV : S.Valid) {A : Finset ℕ}
@@ -122,7 +122,7 @@ private lemma LcPickOut.length_out {bdl X I W orest out' : List ℕ} {nb kB c po
     out'.length = (W ++ orest).length := by
   rcases h with ⟨_, _, ho, _⟩ | ⟨_, _, _, _, ho, _⟩ | ⟨_, _, _, _, ho, _⟩ |
       ⟨_, _, _, _, _, ho, _⟩ <;>
-    subst ho <;> simp [lcEnc]; omega
+    subst ho <;> simp [lcEnc]; wr_omega
 
 /-- The answer of `lcPick` gives the answer of `lcLeaf`. -/
 private lemma lcLeafOut_of_pick {x : LcLeafIn} {c nb pos' : ℕ} {bdOut' mb' out' : List ℕ}
@@ -138,7 +138,7 @@ private lemma lcLeafOut_of_pick {x : LcLeafIn} {c nb pos' : ℕ} {bdOut' mb' out
     exact Or.inl ⟨hc, [x.I], LcOutOk.emit hI hIE hIT hVs hk hb hX', ho, hp⟩
   · rw [hbd] at hb hX'
     exact Or.inl ⟨hc, [], LcOutOk.noemit hb hX', by simp [ho, lcEnc], by simp [hp, lcEnc]⟩
-  · refine Or.inr (Or.inr ⟨hc, ?_, hnot, by omega, hVs, hIT, hk, ho, hp⟩)
+  · refine Or.inr (Or.inr ⟨hc, ?_, hnot, by wr_omega, hVs, hIT, hk, ho, hp⟩)
     rw [← hbd]; exact List.mem_toFinset.mpr hmem
 
 wram_def lcLeaf (bdP violP pickP : ℕ)
@@ -231,7 +231,7 @@ theorem lcLeaf_meetsOn {w : ℕ} {p : Program} {f bdP violP pickP : ℕ} (R : Se
   have hrank : ∀ e ∈ I, (S.toHGraph.inc e).card ≤ r := fun e he =>
     card_inc_le_of_rank hrk (hIE e he)
   have hsumI : (I.map fun e => (S.toHGraph.inc e).card).sum ≤ r * (I.length + irest.length) :=
-    (sum_card_le_of_rank hrank).trans (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega))
+    (sum_card_le_of_rank hrank).trans (by rw [Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by wr_omega))
   have hsv : (I.map fun e => (S.toHGraph.inc e).card).sum ≤ vOut.length := hsumI.trans hvO
   have hsb : (I.map fun e => (S.toHGraph.inc e).card).sum ≤ bdOut.length := hsumI.trans hbO
   sep_apply (Assn.list_append iP I irest)
@@ -241,73 +241,73 @@ theorem lcLeaf_meetsOn {w : ℕ} {p : Program} {f bdP violP pickP : ℕ} (R : Se
   have hbdset : (bdOut'.take nb).toFinset = S.toHGraph.bd I.toFinset := by rwa [hnb]
   have hnbl : nb ≤ bdOut'.length := by
     have : S.toHGraph.lam I.toFinset ≤ bdOut.length := by assumption
-    omega
+    wr_omega
   have hvO' : vOut'.length = vOut.length := by assumption
   have hbO' : bdOut'.length = bdOut.length := by assumption
   have hIs : I.toFinset ⊆ S.toHGraph.edges := fun e he => hIE e (List.mem_toFinset.mp he)
   sep_step
   · sep_apply (Assn.list_append iP I irest).symm
     sep_run
-    · unfold lcLeafCost; omega
-    · have hsV : s < (S.toHGraph.edgeVerts I.toFinset).card := by omega
+    · unfold lcLeafCost; wr_omega
+    · have hsV : s < (S.toHGraph.edgeVerts I.toFinset).card := by wr_omega
       exact Or.inl ⟨rfl, [], LcOutOk.of_verts hsV, by simp [lcEnc], by simp [lcEnc]⟩
-  · have hVs : (S.toHGraph.edgeVerts I.toFinset).card ≤ s := by omega
+  · have hVs : (S.toHGraph.edgeVerts I.toFinset).card ≤ s := by wr_omega
     sep_step
     sep_step
     · -- `|I| > T`: a violator inside the first `T + 1` hyperedges of `I`.
       sep_step
       sep_step
-      have hQl : (I.take (T + 1)).length = T + 1 := by simp; omega
+      have hQl : (I.take (T + 1)).length = T + 1 := by simp; wr_omega
       have hQsub : (I.take (T + 1)).Sublist I := List.take_sublist _ _
       have hQnd : (I.take (T + 1)).Nodup := hQsub.nodup hI
       have hQE : ∀ e ∈ I.take (T + 1), e ∈ S.toHGraph.edges := fun e he => hIE e (hQsub.subset he)
       have hQr : ∀ e ∈ I.take (T + 1), (S.toHGraph.inc e).card ≤ r := fun e he =>
         hrank e (hQsub.subset he)
-      have hQbig : p * (s + 1) ^ r < (I.take (T + 1)).length := by omega
+      have hQbig : p * (s + 1) ^ r < (I.take (T + 1)).length := by wr_omega
       have hQsum : ((I.take (T + 1)).map fun e => (S.toHGraph.inc e).card).sum ≤
           r * (I.length + irest.length) := by
         refine (sum_card_le_of_rank hQr).trans ?_
-        rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by omega)
+        rw [hQl, Nat.mul_comm]; exact Nat.mul_le_mul_left _ (by wr_omega)
       have hQV : (S.toHGraph.edgeVerts (I.take (T + 1)).toFinset).card ≤ s :=
         (Finset.card_le_card (S.toHGraph.edgeVerts_mono fun x hx =>
           List.mem_toFinset.mpr (hQsub.subset (List.mem_toFinset.mp hx)))).trans hVs
-      sep_apply list_split iP (xs := I) (h := T + 1) (by omega)
+      sep_apply list_split iP (xs := I) (h := T + 1) (by wr_omega)
       rw [← hQl]
       sep_step
       sep_step from (L, S, I.take (T + 1), vOut', bdOut', cb, mb, s, r, p)
       have hout' : LcViolOut S.toHGraph (I.take (T + 1)) s p x mb' := by assumption
       rcases hout' with ⟨_, hbig⟩ | ⟨hx1, hM⟩
-      · omega
+      · wr_omega
       sep_apply list_join iP (xs := I.take (T + 1)) (ys := I.drop (T + 1)) rfl
       rw [List.take_append_drop]
       sep_apply (Assn.list_append iP I irest).symm
       sep_run
       have := lcViolCost_le (s := s) (p := p) hQr hQl
-      · unfold lcLeafCost; omega
+      · unfold lcLeafCost; wr_omega
       · intro _ e he
         exact hIR e (hQsub.subset (hM.2.1 e he))
     · -- `|I| ≤ T`
-      have hIT : I.length ≤ T := by omega
+      have hIT : I.length ≤ T := by wr_omega
       have hb1 : 1 ≤ lcBound S.toHGraph s kB I X := one_le_chipTreeMaxNodes _ _
       have hor : I.length + 1 ≤ orest.length :=
-        le_trans (by omega) (le_trans (Nat.le_mul_of_pos_left (T + 1) hb1) hout)
+        le_trans (by wr_omega) (le_trans (Nat.le_mul_of_pos_left (T + 1) hb1) hout)
       have hlamV := lam_le_card_edgeVerts S.toHGraph I.toFinset
       have hc1 : lcPickCost nb kB I.length ≤ lcPickCost s kB T := by
         unfold lcPickCost
-        have h1 : nb * (30 * kB + 80) ≤ s * (30 * kB + 80) := Nat.mul_le_mul_right _ (by omega)
-        have h2 : kB * (30 * nb + 80) ≤ kB * (30 * s + 80) := Nat.mul_le_mul_left _ (by omega)
-        omega
+        have h1 : nb * (30 * kB + 80) ≤ s * (30 * kB + 80) := Nat.mul_le_mul_right _ (by wr_omega)
+        have h2 : kB * (30 * nb + 80) ≤ kB * (30 * s + 80) := Nat.mul_le_mul_left _ (by wr_omega)
+        wr_omega
       sep_step
       sep_apply (Assn.list_append iP I irest).symm
       sep_step from (bdOut', nb, X, xrest, I, irest, W, orest, kB)
       have hpo : LcPickOut bdOut' nb X I W orest kB c out' pos' := by assumption
       sep_run
       all_goals first
-        | (unfold lcLeafCost; omega)
+        | (unfold lcLeafCost; wr_omega)
         | exact hpo.length_out hor
         | exact lcLeafOut_of_pick (x := ⟨L, S, I, irest, X, xrest, vOut, bdOut, cb, mb, W, orest,
             s, kB, r, p, T⟩) hbdset hnbl hI hIs hIT hVs hX hpo
-        | (intro hc1; exfalso; rcases hpo with ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ <;> omega)
+        | (intro hc1; exfalso; rcases hpo with ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ | ⟨hc, -⟩ <;> wr_omega)
 
 theorem lcLeaf_meets {w : ℕ} {p : Program} {f bdP violP pickP : ℕ}
     (hp : p.procs[f]? = some (lcLeaf bdP violP pickP))

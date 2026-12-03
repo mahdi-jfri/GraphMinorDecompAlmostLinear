@@ -87,8 +87,8 @@ private lemma dynMSO2Mid_pow_le_dynMSO2C_add (g : ℕ → ℕ) (K : ℕ) (q : �
   have hpT : p ≤ dynMSO2Mid g K q := le_trans hp hT
   calc dynMSO2Mid g K q ^ p
       ≤ tower2 (q.2.2.length + 13 + 2) (dynMSO2Base g K q) :=
-        pow_le_tower2_add_two (by omega) hpT
-    _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; omega)
+        pow_le_tower2_add_two (by wr_omega) hpT
+    _ ≤ dynMSO2C g K q := tower2_mono_left (by unfold dynMSO2Height; wr_omega)
 
 private lemma witEvalCost_le_mid_pow_five_add {g : ℕ → ℕ} {Ktot M k numColors : ℕ}
     (hg : dynMSO2KBound M k ≤ g k) (φ : MSO2Formula numColors) :
@@ -123,7 +123,7 @@ private lemma witEvalCost_le_mid_pow_five_add {g : ℕ → ℕ} {Ktot M k numCol
       rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 700 hBB
     have hexp : 80 * T * (T + T * T) = 80 * (T * T) + 80 * (T * (T * T)) := by ring
     have hexp2 : 700 * T * T = 700 * (T * T) := by ring
-    omega
+    wr_omega
   have hmain : P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) ≤
       100 * (T * (T * (T * T))) := by
     calc P * _ ≤ T * (100 * (T * (T * T))) := Nat.mul_le_mul hPT h1
@@ -131,14 +131,14 @@ private lemma witEvalCost_le_mid_pow_five_add {g : ℕ → ℕ} {Ktot M k numCol
   have hPQ : P * Q ≤ T * T := Nat.mul_le_mul hPT hQ
   have hrest : 100 * (P * Q) + 100 * P + 80 * B + 500 ≤ T * (T * (T * T)) := by
     have : 100 * (P * Q) ≤ 100 * (T * T) := Nat.mul_le_mul_left 100 hPQ
-    omega
+    wr_omega
   have hT5eq : T ^ 5 = T * (T * (T * (T * T))) := by ring
   calc P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) +
         100 * (P * Q) + 100 * P + 80 * B + 500
       = P * (80 * B * (B + B * B) + 700 * B * B + 1800 * B + 500 * Q + 2000 + 200) +
-        (100 * (P * Q) + 100 * P + 80 * B + 500) := by omega
+        (100 * (P * Q) + 100 * P + 80 * B + 500) := by wr_omega
     _ ≤ 100 * (T * (T * (T * T))) + T * (T * (T * T)) := Nat.add_le_add hmain hrest
-    _ ≤ 2 * (64 * (T * (T * (T * T)))) := by omega
+    _ ≤ 2 * (64 * (T * (T * (T * T)))) := by wr_omega
     _ ≤ 2 * (T * (T * (T * (T * T)))) := Nat.mul_le_mul_left 2 hT5
     _ = 2 * T ^ 5 := by rw [hT5eq]
 
@@ -150,7 +150,7 @@ theorem dynAddEdgeUnit_le_mid_pow_seven {g : ℕ → ℕ} {Ktot M k numColors : 
     dynAddEdgeUnit M k numColors φ ≤ dynMSO2Mid g Ktot (k, numColors, φ.encode) ^ 7 := by
   obtain ⟨hT64, -, -, -, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
   have hbase : g k ≤ dynMSO2Mid g Ktot (k, numColors, φ.encode) :=
-    le_trans (by unfold dynMSO2Base; dsimp only; omega) (dynMSO2Base_le_mid g Ktot _)
+    le_trans (by unfold dynMSO2Base; dsimp only; wr_omega) (dynMSO2Base_le_mid g Ktot _)
   have hKF : refRefineKFactor M k ≤ dynMSO2Mid g Ktot (k, numColors, φ.encode) :=
     le_trans (refRefineKFactor_le_dynAddEdgeG M k) (le_trans hadd hbase)
   have hwit : witEvalCost (dynEllAut k) (witnessDTA (dynEllAut k) numColors φ).numStates ≤
@@ -161,15 +161,15 @@ theorem dynAddEdgeUnit_le_mid_pow_seven {g : ℕ → ℕ} {Ktot M k numColors : 
   rw [dynAddEdgeUnit_def]
   unfold refRefineUnit refRefineNodeWork
   dsimp only
-  set c := leanSmallClosureC k
-  set ell := dynEllAut k
-  set tw := 2 * k + 1
-  set W := c + ell
-  set tab := zetaMaxEntries tw W ell
-  set Kpart := zetaNodeStepCost tw W c ell tab + zetaTraceStepCost tw W c ell tab +
+  wr_set c := leanSmallClosureC k
+  wr_set ell := dynEllAut k
+  wr_set tw := 2 * k + 1
+  wr_set W := c + ell
+  wr_set tab := zetaMaxEntries tw W ell
+  wr_set Kpart := zetaNodeStepCost tw W c ell tab + zetaTraceStepCost tw W c ell tab +
     bkMaxNodes W + tab + refComputeProfCost c ell + clEvalCost c ell
   have hpart : refRefineSizeFactor M k * (Kpart + 1) + refRefineSizeFactor M k ≤ T := hKF
-  have hsf_le : refRefineSizeFactor M k ≤ T := by omega
+  have hsf_le : refRefineSizeFactor M k ≤ T := by wr_omega
   have hprod : refRefineSizeFactor M k * (Kpart + witEvalCost ell
       (witnessDTA ell numColors φ).numStates + 1) =
       refRefineSizeFactor M k * (Kpart + 1) +
@@ -183,10 +183,10 @@ theorem dynAddEdgeUnit_le_mid_pow_seven {g : ℕ → ℕ} {Ktot M k numColors : 
       _ = 2 * T ^ 6 := by ring
   have hT16 : T ≤ T ^ 6 := by
     calc T = T ^ 1 := (pow_one T).symm
-      _ ≤ T ^ 6 := Nat.pow_le_pow_right (by omega) (by omega)
+      _ ≤ T ^ 6 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
   have h67 : 64 * T ^ 6 ≤ T ^ 7 := by
     rw [show T ^ 7 = T * T ^ 6 by ring]; exact Nat.mul_le_mul_right _ hT64
-  omega
+  wr_omega
 
 /-- Discharges the `Cpot ≤ dynMSO2Mid ^ 32` condition of `DynAddEdgeContractForm` for
 `Cpot M k φ := K * dynAddEdgeUnit M k numColors φ`. -/
@@ -201,7 +201,7 @@ theorem dynAddEdgeCpot_le_mid_pow_32 {g : ℕ → ℕ} {Ktot K M k numColors : �
   calc K * dynAddEdgeUnit M k numColors φ
       ≤ T * T ^ 7 := Nat.mul_le_mul (le_trans hK hKtot) hu
     _ = T ^ 8 := by ring
-    _ ≤ T ^ 32 := Nat.pow_le_pow_right (by omega) (by omega)
+    _ ≤ T ^ 32 := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
 
 /-- Discharges the `c₀` condition of `dynAddEdge_contract_single` directly from `dynMSO2C g Ktot`. -/
 theorem dynAddEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ}
@@ -212,7 +212,7 @@ theorem dynAddEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ
   obtain ⟨-, -, -, -, -, -, -, -, hD, -, -, -, -, -, -, -, -⟩ := dynMSO2KBound_facts M k
   obtain ⟨hT64, hKtot, hG, -, -, -, -, -⟩ := dynMSO2Mid_facts (K := Ktot) hg φ
   have hu := dynAddEdgeUnit_le_mid_pow_seven (Ktot := Ktot) hg hadd φ
-  have h17_le := dynMSO2Mid_pow_le_dynMSO2C_add g Ktot (k, numColors, φ.encode) (p := 17) (by omega)
+  have h17_le := dynMSO2Mid_pow_le_dynMSO2C_add g Ktot (k, numColors, φ.encode) (p := 17) (by wr_omega)
   obtain ⟨T, hTeq⟩ : ∃ T, T = dynMSO2Mid g Ktot (k, numColors, φ.encode) := ⟨_, rfl⟩
   rw [← hTeq] at hT64 hKtot hG hu h17_le
   have hu2 : dynAddEdgeUnit M k numColors φ ^ 2 ≤ T ^ 14 := by
@@ -228,7 +228,7 @@ theorem dynAddEdgeWork_le_dynMSO2C {g : ℕ → ℕ} {Ktot K M k numColors : ℕ
       _ = 8 * T ^ 16 := by ring
   have h1617 : 8 * T ^ 16 ≤ T ^ 17 := by
     rw [show T ^ 17 = T * T ^ 16 by ring]
-    exact Nat.mul_le_mul_right _ (by omega)
+    exact Nat.mul_le_mul_right _ (by wr_omega)
   exact le_trans hprod (le_trans h1617 h17_le)
 
 end AddEdgeBounds
@@ -276,7 +276,7 @@ private lemma addEdge_credits_le_mul_gc {a b : ℕ} (h : a ≤ b) :
   rw [Assn.credits_sub (b : ℤ) (a : ℤ)]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.credits_le_gc (by
     have hZ := Nat.cast_le (α := ℤ).mpr h
-    linarith))
+    wr_linarith))
 
 private lemma addEdge_pre_rearr {Q : Prop} (hQ : Q)
     (R H S₁ S₂ G Po C₁ C₂ : Assn) (hC : C₁ ≤ C₂ * Assn.gc) :

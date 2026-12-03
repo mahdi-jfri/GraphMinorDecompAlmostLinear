@@ -27,11 +27,11 @@ open WordRAM WordRAM.Sep WordRAM.Std
 theorem l108Row_succ {a e : ℕ} (hae : a + 1 ≤ e) :
     (List.range' (a + 1) (e + 1 - (a + 1))).map (fun b => (a, b)) =
       (List.range' (a + 1) (e - (a + 1))).map (fun b => (a, b)) ++ [(a, e)] := by
-  rw [show e + 1 - (a + 1) = (e - (a + 1)) + 1 by omega, List.range'_concat,
+  rw [show e + 1 - (a + 1) = (e - (a + 1)) + 1 by wr_omega, List.range'_concat,
     List.map_append]
   simp only [List.map_cons, List.map_nil]
   congr 3
-  omega
+  wr_omega
 
 theorem l108GrRun_append (πw us : List ℕ) (L L' : List (ℕ × ℕ)) :
     l108GrRun πw us (L ++ L') = l108GrRun πw (l108GrRun πw us L) L' := by
@@ -95,16 +95,16 @@ theorem l108GrRow_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   · have hnext : l108GrRun πw us ((List.range' (a + 1) (b + 1 - (a + 1))).map fun b => (a, b)) =
         l108GrStep πw (l108GrRun πw us ((List.range' (a + 1) (b - (a + 1))).map fun b => (a, b)))
           (a, b) := by
-      rw [l108Row_succ (by omega), l108GrRun_append, l108GrRun_single]
+      rw [l108Row_succ (by wr_omega), l108GrRun_append, l108GrRun_single]
     rw [hnext]
     have hGl := l108GrRun_length πw us ((List.range' (a + 1) (b - (a + 1))).map fun b => (a, b))
     generalize l108GrRun πw us ((List.range' (a + 1) (b - (a + 1))).map fun b => (a, b)) = G at hGl ⊢
     sep_run
     all_goals first
-      | exact (l108GrStep_fire (by omega) (by omega) (by omega) (by omega) hcond hcond_1
+      | exact (l108GrStep_fire (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega) hcond hcond_1
           hcond_2).symm
-      | exact (l108GrStep_skip (by omega) (by omega) (by omega) (by omega)
-          (fun h => by omega)).symm
+      | exact (l108GrStep_skip (by wr_omega) (by wr_omega) (by wr_omega) (by wr_omega)
+          (fun h => by wr_omega)).symm
   · sep_run
   · simp [l108GrRun]
 
@@ -219,11 +219,11 @@ theorem l108Collect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
     · rw [← hg] at hcond
       simp only [hsucc, hcond, ↓reduceIte, List.length_append]
       have hl : (l108Zeros us v ++ List.replicate (us.length - (l108Zeros us v).length) 0).length =
-          us.length := by simp; omega
+          us.length := by simp; wr_omega
       sep_step
       sep_step
       · rw [show us.length - (l108Zeros us v).length =
-          (us.length - ((l108Zeros us v).length + 1)) + 1 by omega, l108_set_zeros]
+          (us.length - ((l108Zeros us v).length + 1)) + 1 by wr_omega, l108_set_zeros]
         simp
     · rw [← hg] at hcond
       simp only [hsucc, hcond, ↓reduceIte, List.append_nil]
@@ -241,28 +241,28 @@ theorem l108Collect_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = 
 theorem l108_find_range (P : ℕ → Bool) {n v : ℕ} (hv : v ≤ n) (hlt : ∀ j < v, P j = false)
     (hat : v < n → P v = true) : ((List.range n).find? P).getD n = v := by
   induction n with
-  | zero => simp; omega
+  | zero => simp; wr_omega
   | succ n ih =>
     rw [List.range_succ, List.find?_append]
     rcases Nat.lt_or_ge n v with hnv | hnv
-    · have hv' : v = n + 1 := by omega
+    · have hv' : v = n + 1 := by wr_omega
       have hnone : (List.range n).find? P = none :=
         List.find?_eq_none.mpr fun x hx => by
-          rw [List.mem_range] at hx; simp [hlt x (by omega)]
-      simp [hnone, hlt n (by omega), hv']
-    · have hih := ih hnv (fun h => hat (by omega))
+          rw [List.mem_range] at hx; simp [hlt x (by wr_omega)]
+      simp [hnone, hlt n (by wr_omega), hv']
+    · have hih := ih hnv (fun h => hat (by wr_omega))
       rcases Nat.lt_or_ge v n with hvn | hvn
       · have hs : (List.range n).find? P = some v := by
           cases h : (List.range n).find? P with
-          | none => rw [h] at hih; simp at hih; omega
+          | none => rw [h] at hih; simp at hih; wr_omega
           | some x => rw [h] at hih; simp at hih; rw [hih]
         simp [hs]
-      · have hvn' : v = n := by omega
+      · have hvn' : v = n := by wr_omega
         subst hvn'
         have hnone : (List.range v).find? P = none :=
           List.find?_eq_none.mpr fun x hx => by
             rw [List.mem_range] at hx; simp [hlt x hx]
-        simp [hnone, hat (by omega)]
+        simp [hnone, hat (by wr_omega)]
 
 /-- A test on the words `πw` of the matching and three places `lo`, `hi` and `m`: it returns `1`
 when `P πw lo hi m` holds, and `0` otherwise. -/
@@ -357,15 +357,15 @@ theorem l108GoodT_meets {w : ℕ} {p : Program} {f missP : ℕ}
     Meets w p f ((l108GoodTSpec w).withCost fun _ _ => 320) := by
   sep_enter ⟨πw, rs, r, j0, ju, c⟩ with hc hB
   obtain ⟨hw, hr, h9, hrs, hj0, hju, hpw, hrsP⟩ := hB
-  have h1 : c * r < rs.length := by have := l108_place_lt h9 hc (j := 0) (by omega); omega
+  have h1 : c * r < rs.length := by have := l108_place_lt h9 hc (j := 0) (by wr_omega); wr_omega
   have h2 : c * r + r - 1 < rs.length := by
-    have := l108_place_lt h9 hc (j := r - 1) (by omega); omega
+    have := l108_place_lt h9 hc (j := r - 1) (by wr_omega); wr_omega
   have hlo : rs[c * r] < πw.length := hrs _ (List.getElem_mem _)
   have hhi : rs[c * r + r - 1] < πw.length := hrs _ (List.getElem_mem _)
-  have hu : 0 < πw.length := by omega
+  have hu : 0 < πw.length := by wr_omega
   have eLo : l108Lo rs r c = rs[c * r] := List.getD_eq_getElem _ _ h1
   have eHi : l108Hi rs r c = rs[c * r + r - 1] := by
-    unfold l108Hi; rw [List.getD_eq_getElem _ _ (by omega)]; congr 1; omega
+    unfold l108Hi; rw [List.getD_eq_getElem _ _ (by wr_omega)]; congr 1; wr_omega
   sep_step
   sep_step
   sep_step
@@ -376,9 +376,9 @@ theorem l108GoodT_meets {w : ℕ} {p : Program} {f missP : ℕ}
   sep_step from (πw, rs[c * r], rs[c * r + r - 1], j0)
   sep_step from (πw, rs[c * r], rs[c * r + r - 1], ju)
   sep_run
-  · rw [hm1, hm2]; split_ifs <;> omega
-  · rw [hm1, hm2, hm3]; split_ifs <;> omega
-  · rw [hm1, hm2, hm3, hm4]; split_ifs <;> omega
+  · rw [hm1, hm2]; split_ifs <;> wr_omega
+  · rw [hm1, hm2, hm3]; split_ifs <;> wr_omega
+  · rw [hm1, hm2, hm3, hm4]; split_ifs <;> wr_omega
   · rw [hm1, hm2, hm3, hm4, eLo, eHi]; exact l108_ite_mul4 _ _ _ _
 
 /-! ## The first good block and the first sole guard -/
@@ -417,18 +417,18 @@ theorem l108PickC_meets {w : ℕ} {p : Program} {f goodP : ℕ}
     [Assn.list pw πw, Assn.list rsP rs]⟩) with g0
   · sep_step from (πw, rs, r, j0, ju, c)
     sep_run
-    · refine (l108_find_range _ (by omega) hinv_1 fun _ => ?_).symm
+    · refine (l108_find_range _ (by wr_omega) hinv_1 fun _ => ?_).symm
       unfold l108GoodB
       by_cases h : L108Good πw πw.length j0 ju (l108Lo rs r c) (l108Hi rs r c)
       · exact decide_eq_true h
-      · rw [ite_eq_right h] at hg; omega
+      · rw [ite_eq_right h] at hg; wr_omega
     · intro j hj
       rcases Nat.lt_or_ge j c with hjc | hjc
       · exact hinv_1 j hjc
-      · rw [show j = c by omega]
+      · rw [show j = c by wr_omega]
         unfold l108GoodB
         by_cases h : L108Good πw πw.length j0 ju (l108Lo rs r c) (l108Hi rs r c)
-        · rw [ite_eq_left h] at hg; omega
+        · rw [ite_eq_left h] at hg; wr_omega
         · exact decide_eq_false h
   · sep_run
     exact (l108_find_range _ le_rfl hinv_1 fun h => absurd h (lt_irrefl _)).symm
@@ -462,16 +462,16 @@ theorem l108PickM_meets {w : ℕ} {p : Program} {f soleP : ℕ}
     [Assn.list pw πw]⟩) with g0
   · sep_step from (πw, lo, hi, m)
     sep_run
-    · refine (l108_find_range _ (by omega) hinv_1 fun _ => ?_).symm
+    · refine (l108_find_range _ (by wr_omega) hinv_1 fun _ => ?_).symm
       by_cases h : L108Sole πw lo hi m
       · exact decide_eq_true h
-      · rw [ite_eq_right h] at hg; omega
+      · rw [ite_eq_right h] at hg; wr_omega
     · intro j hj
       rcases Nat.lt_or_ge j m with hjm | hjm
       · exact hinv_1 j hjm
-      · rw [show j = m by omega]
+      · rw [show j = m by wr_omega]
         by_cases h : L108Sole πw lo hi m
-        · rw [ite_eq_left h] at hg; omega
+        · rw [ite_eq_left h] at hg; wr_omega
         · exact decide_eq_false h
   · sep_run
     exact (l108_find_range _ le_rfl hinv_1 fun h => absurd h (lt_irrefl _)).symm

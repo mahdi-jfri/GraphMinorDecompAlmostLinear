@@ -89,8 +89,8 @@ private theorem k_sq_lt_three_pow_succ_rt (k : ℕ) : (k + 1) * (k + 1) < 3 ^ (k
   | 1 => decide
   | k + 2 =>
     have ih := k_sq_lt_three_pow_succ_rt (k + 1)
-    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by nlinarith
-    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by omega)
+    have h1 : (k + 3) * (k + 3) ≤ 3 * ((k + 2) * (k + 2)) := by wr_nlinarith
+    have h2 : 3 * ((k + 2) * (k + 2)) < 3 * 3 ^ (k + 2) := Nat.mul_lt_mul_of_pos_left ih (by wr_omega)
     have h3 : 3 ^ (k + 3) = 3 * 3 ^ (k + 2) := by rw [Nat.pow_succ, Nat.mul_comm]
     calc (k + 2 + 1) * (k + 2 + 1) = (k + 3) * (k + 3) := rfl
       _ ≤ 3 * ((k + 2) * (k + 2)) := h1
@@ -106,33 +106,33 @@ theorem bagQueryCompileDta_meets {w : ℕ} {p : Program} {f pow3P rpnP evalP : �
     Meets w p f (bagQueryCompileDtaSpec w) := by
   sep_enter ⟨k, lv, le, nV, nE, φ⟩ with hphi_w hcm_w hw100
   dsimp only [bagQueryCompileDtaSpec] at *
-  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; omega
-  have hsub6 : φ.encode.length - 6 = φ.encodeBody.length := by omega
-  have hget0 : φ.encode[0]'(by omega) = lv := by simp [Formula.encode]
-  have hget1 : φ.encode[1]'(by omega) = le := by simp [Formula.encode]
-  have hget4 : φ.encode[4]'(by omega) = nV := by simp [Formula.encode]
-  have hget5 : φ.encode[5]'(by omega) = nE := by simp [Formula.encode]
+  have hlen_enc : φ.encode.length = 6 + φ.encodeBody.length := by simp [Formula.encode]; wr_omega
+  have hsub6 : φ.encode.length - 6 = φ.encodeBody.length := by wr_omega
+  have hget0 : φ.encode[0]'(by wr_omega) = lv := by simp [Formula.encode]
+  have hget1 : φ.encode[1]'(by wr_omega) = le := by simp [Formula.encode]
+  have hget4 : φ.encode[4]'(by wr_omega) = nV := by simp [Formula.encode]
+  have hget5 : φ.encode[5]'(by wr_omega) = nE := by simp [Formula.encode]
   have hwt : WellTypedRpn k lv le (runtimeMaxQ k φ) (runtimeMaxNv φ)
       (runtimeMaxDepth k nV nE φ.encodeBody.length) (rpnOfQuery k φ) (nV + nE) (queryDTA k φ) :=
     rpnOfQuery_wellTyped k φ
   have hlen_rpn := length_rpnOfQuery_le k φ
   have hmaxQ4 : 4 ≤ runtimeMaxQ k φ :=
-    le_trans (by omega : 4 ≤ 22) (le_trans (bagQueryBase_ge_22 k φ) (le_tower2 _ _))
+    le_trans (by wr_omega : 4 ≤ 22) (le_trans (bagQueryBase_ge_22 k φ) (le_tower2 _ _))
   have hsig_def : treeAlphabetSize k lv le = 3 ^ (k + 1) + 1 + (k + 1) * lv + (k + 1) * (k + 1) * le := rfl
   have hk1_sq := k_sq_lt_three_pow_succ_rt k
   have hcost_def : runtimeCompileCost k φ =
       (40 * (k + 1) + 40) + formulaToRpnCost k φ +
       evalRpnCost (treeAlphabetSize k lv le) (runtimeMaxQ k φ) (runtimeMaxNv φ) (rpnOfQuery k φ).length +
       300 := rfl
-  set A := queryDTA k φ
-  set maxQ0 := runtimeMaxQ k φ
-  set maxNv0 := runtimeMaxNv φ
-  set cap0 := runtimeRpnCap nV nE φ.encodeBody.length
-  set mr0 := runtimeMaxRpn k nV nE φ.encodeBody.length
-  set md0 := runtimeMaxDepth k nV nE φ.encodeBody.length
-  set ac0 := runtimeArenaCap k φ
-  set hdr0 := runtimeCompileHdr k lv le nV nE φ.encodeBody.length
-  set cm0 := runtimeCompileMem k φ
+  wr_set A := queryDTA k φ
+  wr_set maxQ0 := runtimeMaxQ k φ
+  wr_set maxNv0 := runtimeMaxNv φ
+  wr_set cap0 := runtimeRpnCap nV nE φ.encodeBody.length
+  wr_set mr0 := runtimeMaxRpn k nV nE φ.encodeBody.length
+  wr_set md0 := runtimeMaxDepth k nV nE φ.encodeBody.length
+  wr_set ac0 := runtimeArenaCap k φ
+  wr_set hdr0 := runtimeCompileHdr k lv le nV nE φ.encodeBody.length
+  wr_set cm0 := runtimeCompileMem k φ
   have hcap_def : cap0 = nV + nE + 4 * φ.encodeBody.length + 8 := rfl
   have hmr_def : mr0 = 4 * (2 * (nV + nE) + (240 * (k + 1) + 10) * φ.encodeBody.length + 6) := rfl
   have hmd_def : md0 = nV + nE + k + 2 * φ.encodeBody.length + 25 := rfl
@@ -144,19 +144,19 @@ theorem bagQueryCompileDta_meets {w : ℕ} {p : Program} {f pow3P rpnP evalP : �
       evalRpnCost (treeAlphabetSize k lv le) maxQ0 maxNv0 (rpnOfQuery k φ).length + 300 := hcost_def
   clear hcost_def
   clear_value A maxQ0 maxNv0 cap0 mr0 md0 ac0 hdr0 cm0
-  have h3_w : 3 ^ (k + 1) < 2 ^ w := by omega
-  have hk1_sq_w : (k + 1) * (k + 1) < 2 ^ w := by omega
-  have hk1_lv_w : (k + 1) * lv < 2 ^ w := by omega
-  have hk1_sq_le_w : (k + 1) * (k + 1) * le < 2 ^ w := by omega
-  have h240_w : (240 * (k + 1) + 10) * φ.encodeBody.length < 2 ^ w := by omega
+  have h3_w : 3 ^ (k + 1) < 2 ^ w := by wr_omega
+  have hk1_sq_w : (k + 1) * (k + 1) < 2 ^ w := by wr_omega
+  have hk1_lv_w : (k + 1) * lv < 2 ^ w := by wr_omega
+  have hk1_sq_le_w : (k + 1) * (k + 1) * le < 2 ^ w := by wr_omega
+  have h240_w : (240 * (k + 1) + 10) * φ.encodeBody.length < 2 ^ w := by wr_omega
   have h240_10 : 240 * (k + 1) + 10 < 2 ^ w := by
     by_cases hbl : φ.encodeBody.length = 0
     · have hne : φ.encodeBody ≠ [] := by cases φ <;> simp [Formula.encodeBody]
       exact absurd (List.length_eq_zero_iff.mp hbl) hne
     · have : 240 * (k + 1) + 10 ≤ (240 * (k + 1) + 10) * φ.encodeBody.length :=
-        Nat.le_mul_of_pos_right _ (by omega)
-      omega
-  have h240_1 : 240 * (k + 1) < 2 ^ w := by omega
+        Nat.le_mul_of_pos_right _ (by wr_omega)
+      wr_omega
+  have h240_1 : 240 * (k + 1) < 2 ^ w := by wr_omega
   sep_words
   sep_apply (show Assn.free (hp + 1) cm0 ≤
       Assn.free (hp + 1) (5 * cap0) *
@@ -174,19 +174,19 @@ theorem bagQueryCompileDta_meets {w : ℕ} {p : Program} {f pow3P rpnP evalP : �
   sep_step; rw [hget1] at hle_1; subst le_1
   sep_step; rw [hget4] at hnV_1; subst nV_1
   sep_step; rw [hget5] at hnE_1; subst nE_1
-  sep_step; have hbl_eq : bodyLen = φ.encodeBody.length := by omega
+  sep_step; have hbl_eq : bodyLen = φ.encodeBody.length := by wr_omega
   clear hbodyLen; subst bodyLen
   sep_step -- k1 := k + 1 (isSmall)
   sep_step from (k + 1) -- glueCode := pow3P(k + 1)
   have hgl : glueCode = 3 ^ (k + 1) := by assumption
   subst glueCode
-  sep_step; have hsig_eq : sigma = treeAlphabetSize k lv le := by omega
+  sep_step; have hsig_eq : sigma = treeAlphabetSize k lv le := by wr_omega
   clear hsigma; subst sigma
-  sep_step; have hcap_eq : cap = cap0 := by omega
+  sep_step; have hcap_eq : cap = cap0 := by wr_omega
   clear hcap; subst cap
-  sep_step; have hmr_eq : maxRpn = mr0 := by omega
+  sep_step; have hmr_eq : maxRpn = mr0 := by wr_omega
   clear hmaxRpn; subst maxRpn
-  sep_step; have hmd_eq : maxDepth = md0 := by omega
+  sep_step; have hmd_eq : maxDepth = md0 := by wr_omega
   clear hmaxDepth; subst maxDepth
   sep_step -- rpnStk := hp + 1 (isSmall)
   sep_step; subst rpnSt -- rpnSt := rpnStk + 5 * cap
@@ -200,7 +200,7 @@ theorem bagQueryCompileDta_meets {w : ℕ} {p : Program} {f pow3P rpnP evalP : �
   have hnI : nInstr = (rpnOfQuery k φ).length := by assumption
   subst nInstr
   have hres_add : hp + 1 + 5 * cap0 + 8 + mr0 + 5 * md0 + treeAlphabetSize k lv le + 2 = hp + 1 + hdr0 := by
-    omega
+    wr_omega
   rw [hres_add]
   sep_step from ⟨k, lv, le, nV + nE, A, rpnOfQuery k φ, maxQ0, maxNv0, md0, ac0⟩ -- evalP
   sep_apply (show
@@ -214,7 +214,7 @@ theorem bagQueryCompileDta_meets {w : ℕ} {p : Program} {f pow3P rpnP evalP : �
       Assn.block (hp + 1 + 5 * cap0 + 8 + mr0 + 5 * md0 + treeAlphabetSize k lv le) 2 ≤
       Assn.block (hp + 1) hdr0 * Assn.gc by
     have h1 := merge_compile_hdr_blocks (hp + 1) cap0 mr0 md0 (treeAlphabetSize k lv le)
-      (rpnW := rpnToWords (rpnOfQuery k φ)) (by rw [length_rpnToWords]; omega)
+      (rpnW := rpnToWords (rpnOfQuery k φ)) (by rw [length_rpnToWords]; wr_omega)
     rw [length_rpnToWords] at h1
     rwa [hhdr_def])
   sep_step

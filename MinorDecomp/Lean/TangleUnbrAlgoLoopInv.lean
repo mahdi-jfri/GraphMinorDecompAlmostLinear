@@ -230,8 +230,8 @@ lemma SBDState.Valid.vGlob_injOn_torsoHGraph {G : HGraph ℕ ℕ} {S : SBDState}
   let tN : S.ActiveNode := ⟨t, ht_cap, ht_act⟩
   have hdeg : 2 ≤ S.activeTree.degree tN := by
     by_contra hlt
-    have hl := (hV.leaf_flag tN).1.mpr (by omega)
-    change S.nIsLeaf.getD t 0 = 1 at hl; omega
+    have hl := (hV.leaf_flag tN).1.mpr (by wr_omega)
+    change S.nIsLeaf.getD t 0 = 1 at hl; wr_omega
   intro a ha b hb hab
   rw [SBDState.torsoHGraph_verts] at ha hb
   exact hV.arena_vGlob_inj tN hdeg a ha b hb hab
@@ -300,16 +300,16 @@ theorem SBDState.ConnChipQueueCovered.split_update {G : HGraph ℕ ℕ} {S S' : 
     S'.ConnChipQueueCovered s k (Q ++ [(t, pArena)] ++ childEdges.map (fun e => (tC, e))) := by
   classical
   dsimp only
-  set pArena := S'.hTorsoE.getD (2 * S.teNext) 0
-  set cArena := S'.hTorsoE.getD (2 * S.teNext + 1) 0
-  set tC := S.nodeNext
-  set childEdges := mapOut.take C_ar.length ++ [cArena]
+  wr_set pArena := S'.hTorsoE.getD (2 * S.teNext) 0
+  wr_set cArena := S'.hTorsoE.getD (2 * S.teNext + 1) 0
+  wr_set tC := S.nodeNext
+  wr_set childEdges := mapOut.take C_ar.length ++ [cArena]
   have hV := hVA.1
   intro u hu ha hi D hD
   by_cases huC : u = tC
   · -- New child torso `tC`: every edge of `S'.torsoEdgeSet tC` is enqueued in `childEdges`!
     subst huC
-    obtain ⟨e, heD⟩ := Finset.card_pos.mp (show 0 < D.card by have := hD.2.2.1; omega)
+    obtain ⟨e, heD⟩ := Finset.card_pos.mp (show 0 < D.card by have := hD.2.2.1; wr_omega)
     have heT : e ∈ S'.torsoEdgeSet tC := hD.1 heD
     rw [connChipSplit_child_edges hV hSp hLen] at heT
     have he_mem : e ∈ childEdges := by
@@ -317,7 +317,7 @@ theorem SBDState.ConnChipQueueCovered.split_update {G : HGraph ℕ ℕ} {S S' : 
       · exact List.mem_append_right _ (List.mem_singleton_self _)
       · exact List.mem_append_left _ (List.mem_toFinset.mp hmem)
     exact ⟨e, heD, List.mem_append_right _ (List.mem_map.mpr ⟨e, he_mem, rfl⟩)⟩
-  · have hu_old : u < S.nodeNext := by rw [hSp.nodeNext_eq] at hu; omega
+  · have hu_old : u < S.nodeNext := by rw [hSp.nodeNext_eq] at hu; wr_omega
     have hu_cap : u < S.capN := lt_of_lt_of_le hu_old hV.nodeNext_le
     have ha_old : S.nActive.getD u 0 = 1 := by rwa [hSp.nActive_other u huC] at ha
     have hi_old : S.nIsLeaf.getD u 0 = 0 := by rwa [hSp.nIsLeaf_other u huC] at hi
@@ -383,8 +383,8 @@ theorem SBDState.ConnChipQueueCovered.split_update {G : HGraph ℕ ℕ} {S S' : 
               let tN : S.ActiveNode := ⟨t, hSp.t_lt, hSp.t_act⟩
               have ht_deg : 2 ≤ S.activeTree.degree tN := by
                 by_contra hlt
-                have hl := (hV.leaf_flag tN).1.mpr (by omega)
-                have := hSp.t_int; dsimp only [tN] at hl; omega
+                have hl := (hV.leaf_flag tN).1.mpr (by wr_omega)
+                have := hSp.t_int; dsimp only [tN] at hl; wr_omega
               have hG0_maps := connChipLocal_boundary_image hVA ht_deg
                 (K := G0) (em := id) (vm := fun v => S.vGlob.getD v 0)
                 (by simp [G0, SBDState.torsoHGraph, tN]) (fun _ _ _ _ h => h)
@@ -500,11 +500,11 @@ theorem SBDState.AllIntSepDWL.split {G : HGraph ℕ ℕ} {S S' : SBDState}
   obtain ⟨hV'', tCN', tN', π, htC, htN, hπ, -, hSO⟩ := isSplitState_valid hVA hSp
   have hv_eq : hV' = hV'' := Subsingleton.elim _ _
   subst hv_eq
-  set hV := hVA.1
+  wr_set hV := hVA.1
   let tN : S.ActiveNode := ⟨t, hSp.t_lt, hSp.t_act⟩
   have ht_deg : 2 ≤ S.activeTree.degree tN := hSO.deg_t
-  set f := arenaEdgeNbr hV tN ht_deg
-  set C_nbrs := C_ar.toFinset.image f
+  wr_set f := arenaEdgeNbr hV tN ht_deg
+  wr_set C_nbrs := C_ar.toFinset.image f
   have hC_sub : C_ar.toFinset ⊆ S.torsoEdgeSet t := fun e he => hSp.C_sub e (List.mem_toFinset.mp he)
   -- Translate `hC_dwl` and `hC_lam` from `S.torsoHGraph t` to `hV.toSBD.torso tN`.
   have hE_t : (S.torsoHGraph t).edges.image f = (hV.toSBD.torso tN).edges :=
@@ -530,7 +530,7 @@ theorem SBDState.AllIntSepDWL.split {G : HGraph ℕ ℕ} {S S' : SBDState}
     by_cases hdegU : 2 ≤ S.activeTree.degree u
     · exact (hDWL u tN hadj.symm hdegU ht_deg).2.1
     · have hlf : hV.toSBD.tree.degree u ≤ 1 := by
-        convert (show S.activeTree.degree u ≤ 1 by omega) using 1
+        convert (show S.activeTree.degree u ≤ 1 by wr_omega) using 1
         exact congrArg (@SimpleGraph.degree S.ActiveNode S.activeTree u) (Subsingleton.elim _ _)
       rw [hV.toSBD.edgeSide_leaf hlf hadj.symm]
       exact G.isWellLinked_singleton _
@@ -578,13 +578,13 @@ theorem SBDState.AllIntSepDWL.split {G : HGraph ℕ ℕ} {S S' : SBDState}
       have hpi_val : (π z).1 = z.1 := by rw [hπ z, ite_eq_right hz_ne_nN]
       have hnl' : S'.nIsLeaf.getD z.1 0 = 0 := by
         have hne1 : S'.nIsLeaf.getD z.1 0 ≠ 1 := fun h => by
-          have := (hV'.leaf_flag z).1.mp h; omega
-        rcases (hV'.leaf_flag z).2 with h | h <;> omega
+          have := (hV'.leaf_flag z).1.mp h; wr_omega
+        rcases (hV'.leaf_flag z).2 with h | h <;> wr_omega
       have hnl : S.nIsLeaf.getD (π z).1 0 = 0 := by
         rw [hpi_val, ← hSp.nIsLeaf_other z.1 hz_ne_nN]; exact hnl'
       by_contra hlt
-      have := (hV.leaf_flag (π z)).1.mpr (by omega)
-      omega
+      have := (hV.leaf_flag (π z)).1.mpr (by wr_omega)
+      wr_omega
     have hold := hDWL (π x) (π y) hadj_old (hdeg_pi x hx) (hdeg_pi y hy)
     have hadh_eq : hV'.toSBD.adh x y = hV.toSBD.adh (π x) (π y) :=
       (hSO.contracted.adh_eq x y hxy hpi).symm
@@ -609,9 +609,9 @@ theorem SBDState.Valid.intCount_le_edges {G : HGraph ℕ ℕ} {S : SBDState} (hV
           have h1' : hV.toSBD.tree.degree x ≤ 1 := by
             convert h1 using 1
             exact congrArg (@SimpleGraph.degree S.ActiveNode S.activeTree x) (Subsingleton.elim _ _)
-          omega
+          wr_omega
         · convert h3 using 1
           exact congrArg (@SimpleGraph.degree S.ActiveNode S.activeTree x) (Subsingleton.elim _ _)
-  omega
+  wr_omega
 
 end MinorDecomp

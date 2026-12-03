@@ -59,7 +59,7 @@ theorem connChipStar_source_addrs {h V E I w : ℕ}
     L.eIncHeadP + E < 2^w ∧ L.incVP + I < 2^w ∧ L.eiNextP + I < 2^w := by
   unfold hgSpace at hw
   simp only [mkHGLayout]
-  omega
+  wr_omega
 
 /-- Source-size reservations and canonical-allocation address bounds suffice
 for the allocating star's operational preconditions. None of the singleton
@@ -93,9 +93,9 @@ theorem connChipStarInitConditions_of_size {w : ℕ} {x : ConnChipStarInitIn}
       singleP+1 < 2^w ∧ vP+x.loop.vertices.length < 2^w ∧
       bP+x.loop.boundary.length < 2^w ∧ mapP+x.loop.mapped.length < 2^w ∧ hdr+2 < 2^w) :
     connChipStarInitConditions w x edgeP labelP singleP vP bP mapP hdr := by
-  have hTEpos : 1 ≤ x.loop.S.capTE := by omega
-  have hApos : 1 ≤ x.loop.S.capA := by omega
-  have hIpos : 1 ≤ x.loop.S.hg.capI := by omega
+  have hTEpos : 1 ≤ x.loop.S.capTE := by wr_omega
+  have hApos : 1 ≤ x.loop.S.capA := by wr_omega
+  have hIpos : 1 ≤ x.loop.S.hg.capI := by wr_omega
   have hStruct : x.loop.S.StructValid := by
     rw [hFresh]
     exact connChipStar_empty_structValid _ _ _ _ _ _ _ hTEpos hApos hIpos
@@ -111,9 +111,9 @@ theorem connChipStarInitConditions_of_size {w : ℕ} {x : ConnChipStarInitIn}
   have hIncSpace : x.loop.S.hg.incNext +
       connChipStarAdhSum x.loop.src.toHGraph x.loop.m ≤ x.loop.S.hg.capI := by
     rw [hZero.2.2.2.2.2]
-    omega
+    wr_omega
   have hAdhSpace : 1+connChipStarAdhSum x.loop.src.toHGraph x.loop.m ≤ x.loop.S.capA := by
-    omega
+    wr_omega
   have hEach : ∀ e < x.loop.m,
       (x.loop.src.toHGraph.inc e).card ≤ x.loop.vertices.length ∧
       (x.loop.src.toHGraph.inc e).card ≤ x.loop.boundary.length ∧

@@ -147,9 +147,9 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
   subst pos_1; subst outPos_1; subst m; subst vSp; subst eSp; subst vsSp; subst esSp
   cases φ with
   | neg ψ | exV ψ | exE ψ | exVS ψ | exES ψ =>
-    have := formula_size_pos ψ; simp [Formula.size] at hsz; omega
+    have := formula_size_pos ψ; simp [Formula.size] at hsz; wr_omega
   | and ψ₁ ψ₂ =>
-    have := formula_size_pos ψ₁; have := formula_size_pos ψ₂; simp [Formula.size] at hsz; omega
+    have := formula_size_pos ψ₁; have := formula_size_pos ψ₂; simp [Formula.size] at hsz; wr_omega
   | bot =>
     simp only [Formula.encodeBody, List.cons_append, List.nil_append, rpnOfFormula,
       List.length_singleton, Nat.mul_one] at hdrop hrem ⊢
@@ -165,10 +165,10 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hbx_lt := hμ.v_lt x.1 x.2; have hby_lt := hμ.v_lt y.1 y.2
     have hbx_eq := hμ.v_eq x; have hby_eq := hμ.v_eq y
-    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by omega) = env.vB[nv - 1 - x.1]'(by omega) := by
-      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by omega) (by omega)
-    have hgy : bufs.vBuf[env.vB.length - 1 - y.1]'(by omega) = env.vB[nv - 1 - y.1]'(by omega) := by
-      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - y.1 < env.vB.length by omega) (by omega)
+    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by wr_omega) = env.vB[nv - 1 - x.1]'(by wr_omega) := by
+      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by wr_omega) (by wr_omega)
+    have hgy : bufs.vBuf[env.vB.length - 1 - y.1]'(by wr_omega) = env.vB[nv - 1 - y.1]'(by wr_omega) := by
+      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - y.1 < env.vB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
@@ -176,8 +176,8 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     sep_step; sep_step
     sep_step; rw [hgx] at *; subst bx
     sep_step; sep_step; rw [hgy] at *; subst byy
-    sep_step from ((1, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by omega),
-      env.m - 1 - env.vB[nv - 1 - y.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((1, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by wr_omega),
+      env.m - 1 - env.vB[nv - 1 - y.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hbx_eq, hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.sub env.m (μ.v x).1 (μ.v y).1) hout
     sep_run
@@ -187,10 +187,10 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hbx_lt := hμ.e_lt e1.1 e1.2; have hby_lt := hμ.e_lt e2.1 e2.2
     have hbx_eq := hμ.e_eq e1; have hby_eq := hμ.e_eq e2
-    have hgx : bufs.eBuf[env.eB.length - 1 - e1.1]'(by omega) = env.eB[ne - 1 - e1.1]'(by omega) := by
-      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e1.1 < env.eB.length by omega) (by omega)
-    have hgy : bufs.eBuf[env.eB.length - 1 - e2.1]'(by omega) = env.eB[ne - 1 - e2.1]'(by omega) := by
-      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e2.1 < env.eB.length by omega) (by omega)
+    have hgx : bufs.eBuf[env.eB.length - 1 - e1.1]'(by wr_omega) = env.eB[ne - 1 - e1.1]'(by wr_omega) := by
+      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e1.1 < env.eB.length by wr_omega) (by wr_omega)
+    have hgy : bufs.eBuf[env.eB.length - 1 - e2.1]'(by wr_omega) = env.eB[ne - 1 - e2.1]'(by wr_omega) := by
+      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e2.1 < env.eB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
@@ -198,8 +198,8 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     sep_step; sep_step; sep_step
     sep_step; rw [hgx] at *; subst bx
     sep_step; sep_step; rw [hgy] at *; subst byy
-    sep_step from ((1, env.m, env.m - 1 - env.eB[ne - 1 - e1.1]'(by omega),
-      env.m - 1 - env.eB[ne - 1 - e2.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((1, env.m, env.m - 1 - env.eB[ne - 1 - e1.1]'(by wr_omega),
+      env.m - 1 - env.eB[ne - 1 - e2.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hbx_eq, hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.sub env.m (μ.e e1).1 (μ.e e2).1) hout
     sep_run
@@ -209,10 +209,10 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hbx_lt := hμ.v_lt x.1 x.2; have hby_lt := hμ.e_lt e.1 e.2
     have hbx_eq := hμ.v_eq x; have hby_eq := hμ.e_eq e
-    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by omega) = env.vB[nv - 1 - x.1]'(by omega) := by
-      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by omega) (by omega)
-    have hgy : bufs.eBuf[env.eB.length - 1 - e.1]'(by omega) = env.eB[ne - 1 - e.1]'(by omega) := by
-      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by omega) (by omega)
+    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by wr_omega) = env.vB[nv - 1 - x.1]'(by wr_omega) := by
+      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by wr_omega) (by wr_omega)
+    have hgy : bufs.eBuf[env.eB.length - 1 - e.1]'(by wr_omega) = env.eB[ne - 1 - e.1]'(by wr_omega) := by
+      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by wr_omega) (by wr_omega)
     have hinc_len : (rpnInc k env.m (μ.v x).1 (μ.e e).1).length = 150 * (k + 1) + 1 :=
       length_rpnInc ..
     rw [hinc_len] at hrem ⊢
@@ -225,8 +225,8 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     sep_step; sep_step; rw [hgy] at *; subst byy
     have hxv : (μ.v x).1 < env.m := (μ.v x).2
     have hev : (μ.e e).1 < env.m := (μ.e e).2
-    sep_step from ((k, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by omega),
-      env.m - 1 - env.eB[ne - 1 - e.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((k, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by wr_omega),
+      env.m - 1 - env.eB[ne - 1 - e.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hbx_eq, hby_eq]
     sep_apply (show
         Assn.list rpnAddr (rpnToWords pref) *
@@ -234,21 +234,21 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
           Assn.list rpnAddr (rpnToWords (pref ++ rpnInc k env.m (μ.v x).1 (μ.e e).1)) * Assn.gc by
       rw [rpnToWords_append, Assn.list_append, length_rpnToWords, ← hout]; exact Assn.le_mul_gc _)
     sep_run
-    simp [List.set, houtPos_1]; omega
+    simp [List.set, houtPos_1]; wr_omega
   | vLab c x =>
     simp only [Formula.encodeBody, List.cons_append, List.nil_append, rpnOfFormula,
       List.length_cons, List.length_nil] at hdrop hrem ⊢
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hby_lt := hμ.v_lt x.1 x.2; have hby_eq := hμ.v_eq x
-    have hgy : bufs.vBuf[env.vB.length - 1 - x.1]'(by omega) = env.vB[nv - 1 - x.1]'(by omega) := by
-      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by omega) (by omega)
+    have hgy : bufs.vBuf[env.vB.length - 1 - x.1]'(by wr_omega) = env.vB[nv - 1 - x.1]'(by wr_omega) := by
+      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
     sep_step; sep_step
     sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step; rw [hgy] at *; subst byy
-    sep_step from ((17, env.m, c.1, env.m - 1 - env.vB[nv - 1 - x.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((17, env.m, c.1, env.m - 1 - env.vB[nv - 1 - x.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.labPred 7 env.m c.1 (μ.v x).1) hout
     sep_run
@@ -257,15 +257,15 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
       List.length_cons, List.length_nil] at hdrop hrem ⊢
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hby_lt := hμ.e_lt e.1 e.2; have hby_eq := hμ.e_eq e
-    have hgy : bufs.eBuf[env.eB.length - 1 - e.1]'(by omega) = env.eB[ne - 1 - e.1]'(by omega) := by
-      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by omega) (by omega)
+    have hgy : bufs.eBuf[env.eB.length - 1 - e.1]'(by wr_omega) = env.eB[ne - 1 - e.1]'(by wr_omega) := by
+      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
     sep_step; sep_step
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step; rw [hgy] at *; subst byy
-    sep_step from ((19, env.m, c.1, env.m - 1 - env.eB[ne - 1 - e.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((19, env.m, c.1, env.m - 1 - env.eB[ne - 1 - e.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.labPred 9 env.m c.1 (μ.e e).1) hout
     sep_run
@@ -275,10 +275,10 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hbx_lt := hμ.v_lt x.1 x.2; have hby_lt := hμ.vs_lt X.1 X.2
     have hbx_eq := hμ.v_eq x; have hby_eq := hμ.vs_eq X
-    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by omega) = env.vB[nv - 1 - x.1]'(by omega) := by
-      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by omega) (by omega)
-    have hgy : bufs.vsBuf[env.vsB.length - 1 - X.1]'(by omega) = env.vsB[nV - 1 - X.1]'(by omega) := by
-      simpa [hvs_m] using list_getElem_of_take_eq hbufs.vs_take (show env.vsB.length - 1 - X.1 < env.vsB.length by omega) (by omega)
+    have hgx : bufs.vBuf[env.vB.length - 1 - x.1]'(by wr_omega) = env.vB[nv - 1 - x.1]'(by wr_omega) := by
+      simpa [hv_m] using list_getElem_of_take_eq hbufs.v_take (show env.vB.length - 1 - x.1 < env.vB.length by wr_omega) (by wr_omega)
+    have hgy : bufs.vsBuf[env.vsB.length - 1 - X.1]'(by wr_omega) = env.vsB[nV - 1 - X.1]'(by wr_omega) := by
+      simpa [hvs_m] using list_getElem_of_take_eq hbufs.vs_take (show env.vsB.length - 1 - X.1 < env.vsB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
@@ -286,8 +286,8 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step; rw [hgx] at *; subst bx
     sep_step; sep_step; rw [hgy] at *; subst byy
-    sep_step from ((1, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by omega),
-      env.m - 1 - env.vsB[nV - 1 - X.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((1, env.m, env.m - 1 - env.vB[nv - 1 - x.1]'(by wr_omega),
+      env.m - 1 - env.vsB[nV - 1 - X.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hbx_eq, hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.sub env.m (μ.v x).1 (μ.V X).1) hout
     sep_run
@@ -297,10 +297,10 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     obtain ⟨⟨hpos_lt, htag⟩, ⟨hpos1_lt, ha⟩, ⟨hpos2_lt, hb⟩⟩ := list_drop_eq_cons3 hdrop
     have hbx_lt := hμ.e_lt e.1 e.2; have hby_lt := hμ.es_lt Y.1 Y.2
     have hbx_eq := hμ.e_eq e; have hby_eq := hμ.es_eq Y
-    have hgx : bufs.eBuf[env.eB.length - 1 - e.1]'(by omega) = env.eB[ne - 1 - e.1]'(by omega) := by
-      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by omega) (by omega)
-    have hgy : bufs.esBuf[env.esB.length - 1 - Y.1]'(by omega) = env.esB[nE - 1 - Y.1]'(by omega) := by
-      simpa [hes_m] using list_getElem_of_take_eq hbufs.es_take (show env.esB.length - 1 - Y.1 < env.esB.length by omega) (by omega)
+    have hgx : bufs.eBuf[env.eB.length - 1 - e.1]'(by wr_omega) = env.eB[ne - 1 - e.1]'(by wr_omega) := by
+      simpa [he_m] using list_getElem_of_take_eq hbufs.e_take (show env.eB.length - 1 - e.1 < env.eB.length by wr_omega) (by wr_omega)
+    have hgy : bufs.esBuf[env.esB.length - 1 - Y.1]'(by wr_omega) = env.esB[nE - 1 - Y.1]'(by wr_omega) := by
+      simpa [hes_m] using list_getElem_of_take_eq hbufs.es_take (show env.esB.length - 1 - Y.1 < env.esB.length by wr_omega) (by wr_omega)
     sep_step; rw [htag]
     sep_step; sep_step; sep_step; rw [ha] at *; subst a
     sep_step; sep_step; rw [hb] at *; subst b
@@ -308,8 +308,8 @@ theorem parseAtom_meets {w : ℕ} {p : Program} {f emitP incP : ℕ}
     sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
     sep_step; rw [hgx] at *; subst bx
     sep_step; sep_step; rw [hgy] at *; subst byy
-    sep_step from ((1, env.m, env.m - 1 - env.eB[ne - 1 - e.1]'(by omega),
-      env.m - 1 - env.esB[nE - 1 - Y.1]'(by omega)), outPos, maxRpn - outPos)
+    sep_step from ((1, env.m, env.m - 1 - env.eB[ne - 1 - e.1]'(by wr_omega),
+      env.m - 1 - env.esB[nE - 1 - Y.1]'(by wr_omega)), outPos, maxRpn - outPos)
     rw [hbx_eq, hby_eq]
     sep_apply append_rpn_one rpnAddr outPos pref (RpnInstr.sub env.m (μ.e e).1 (μ.E Y).1) hout
     sep_run

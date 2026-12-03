@@ -72,7 +72,7 @@ private theorem depth_space_layout (G : Graph) (h : ℕ) :
 private theorem depth_cell_credits (a b c : ℕ) :
     (0 : ℤ) ≤ ↑(a + b + c + 500) - 115 - ↑b - 5 - ↑a - 7 - ↑(c + 40) - 14 := by
   push_cast
-  omega
+  wr_omega
 
 /-- With an already validated cell, the bounded scan implements its depth implication. -/
 theorem checkedCellDepth_meets {w : ℕ} {p : Program} {f fill build pack scan : ℕ}
@@ -93,11 +93,11 @@ theorem checkedCellDepth_meets {w : ℕ} {p : Program} {f fill build pack scan :
     simpa only [x, cellDepthSpace, Nat.add_assoc] using hh
   have hh' : h + (G.m + G.m) + 7 + cellDepthLimit G + 1 < 2 ^ w := by
     unfold cellDepthSpace at hh
-    omega
-  have hw : 7 < 2 ^ w := by omega
+    wr_omega
+  have hw : 7 < 2 ^ w := by wr_omega
   have hbase : cellDepthLimit G + G.m + 1 = 4 * G.n + G.m + 3 := by
     simp only [cellDepthLimit]
-    omega
+    wr_omega
   simp only [cellDepthCost]
   sep_step
   · sep_run
@@ -134,8 +134,8 @@ theorem checkedCellDepth_meets {w : ℕ} {p : Program} {f fill build pack scan :
       have hea : x.edgesAddr + x.society.graph.m + x.society.graph.m < 2 ^ w := by
         change h + x.society.graph.m + x.society.graph.m < 2 ^ w
         rw [hm]
-        omega
-      exact Assn.le_pure_mul ⟨by omega, hea, hs,
+        wr_omega
+      exact Assn.le_pure_mul ⟨by wr_omega, hea, hs,
         by simpa only [Nat.add_assoc] using hxSpace, hsum, hnd⟩ le_rfl
     sep_apply hFrame'
     sep_step from (x, h + (G.m + G.m), x.limit, 4 * G.n + G.m + 3)
@@ -162,8 +162,8 @@ theorem checkedCellDepth_meets {w : ℕ} {p : Program} {f fill build pack scan :
     · rw [hz, hlim, hcost]
       exact depth_cell_credits _ _ _
     have hb : bad ≤ 1 := by assumption
-    have hcell : 4 ≤ C.ports.length := by omega
-    rw [show 1 - bad = 1 ↔ ¬ bad = 1 by omega, hgood, cellDepthOK]
+    have hcell : 4 ≤ C.ports.length := by wr_omega
+    rw [show 1 - bad = 1 ↔ ¬ bad = 1 by wr_omega, hgood, cellDepthOK]
     constructor
     · intro hNone _ T hT
       exact Nat.le_of_not_gt fun hT' => hNone ⟨T, hT, hT'⟩

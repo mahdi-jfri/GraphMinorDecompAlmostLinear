@@ -144,8 +144,8 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
       hvNW hh1_lt heN_lt hA_d hA_h hA_vD hA_vH hA_eA hA_eS hA_eH hA_iV hA_iE hA_viP hA_viN hA_eiN
       hbdP hteP hetP hvgP hgmP htcP ho2P
   -- `heT := addEdgeP(hgDescP)`
-  have heN_lt_cap : S.edgeNext < S.capE := by omega
-  have hnum1 : S.numEdges + 1 < 2 ^ w := by omega
+  have heN_lt_cap : S.edgeNext < S.capE := by wr_omega
+  have hnum1 : S.numEdges + 1 < 2 ^ w := by wr_omega
   sep_step from (L, S)
   clear heN_lt_cap hnum1
   have hfA := hg_addEdge_fields S
@@ -157,7 +157,7 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
   generalize S.addEdge = hg_a at hfA hhg_aV hhg_a_edges hhg_a_emp hhg_a_other ⊢
   -- `x := addIncListP(hgDescP, heT, bdOutP, bdLen)`
   have hbd_lt_capV : ∀ v ∈ bd.take bdLen, v < hg_a.capV := fun v hv => by
-    rw [hfA.1]; have := (hbd_p v hv).1; omega
+    rw [hfA.1]; have := (hbd_p v hv).1; wr_omega
   have hA_vDa : L.vDegP + hg_a.capV < 2 ^ w := hfA.1.symm ▸ hA_vD
   have hA_vHa : L.vIncHeadP + hg_a.capV < 2 ^ w := hfA.1.symm ▸ hA_vH
   have hA_eSa : L.eSizeP + hg_a.capE < 2 ^ w := hfA.2.1.symm ▸ hA_eS
@@ -169,11 +169,11 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
   have hA_eiNa : L.eiNextP + hg_a.capI < 2 ^ w := hfA.2.2.1.symm ▸ hA_eiN
   have hheT_in_a : S.edgeNext ∈ hg_a.toHGraph.edges := by
     rw [hhg_a_edges]; exact Finset.mem_insert_self _ _
-  have hiN_a : hg_a.incNext + bdLen ≤ hg_a.capI := by rw [hfA.2.2.2.2.1, hfA.2.2.1]; omega
-  have hbdW_a : bdLen < 2 ^ w := by omega
-  have htot_a : hg_a.totalInc + bdLen < 2 ^ w := by rw [hfA.2.2.2.2.2.2.1]; omega
+  have hiN_a : hg_a.incNext + bdLen ≤ hg_a.capI := by rw [hfA.2.2.2.2.1, hfA.2.2.1]; wr_omega
+  have hbdW_a : bdLen < 2 ^ w := by wr_omega
+  have htot_a : hg_a.totalInc + bdLen < 2 ^ w := by rw [hfA.2.2.2.2.2.2.1]; wr_omega
   have hdeg_a : ∀ lv < hg_a.capV, hg_a.vDeg.getD lv 0 + 1 < 2 ^ w := fun lv hlv => by
-    rw [hfA.2.2.2.2.2.2.2]; have := hdegW lv (hfA.1 ▸ hlv); omega
+    rw [hfA.2.2.2.2.2.2.2]; have := hdegW lv (hfA.1 ▸ hlv); wr_omega
   sep_step from (L, hg_a, S.edgeNext, bd, bdLen)
   clear hA_vDa hA_vHa hA_eSa hA_eHa hA_iVa hA_iEa hA_viPa hA_viNa hA_eiNa hdeg_a hbd_lt_capV
     hheT_in_a hiN_a hbdW_a htot_a
@@ -214,8 +214,8 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
   have hA_eA_b : L.eActiveP + S'.capE < 2 ^ w := hhg_b_capE.symm ▸ hA_eA
   have hA_eS_b : L.eSizeP + S'.capE < 2 ^ w := hhg_b_capE.symm ▸ hA_eS
   have hA_eH_b : L.eIncHeadP + S'.capE < 2 ^ w := hhg_b_capE.symm ▸ hA_eH
-  have heN_b_lt : S'.edgeNext < S'.capE := by rw [hhg_b_eN, hhg_b_capE]; omega
-  have hnum_b_W : S'.numEdges + 1 < 2 ^ w := by rw [hhg_b_num]; omega
+  have heN_b_lt : S'.edgeNext < S'.capE := by rw [hhg_b_eN, hhg_b_capE]; wr_omega
+  have hnum_b_W : S'.numEdges + 1 < 2 ^ w := by rw [hhg_b_num]; wr_omega
   sep_step from (L, S')
   clear hA_eA_b hA_eS_b hA_eH_b hfA hhg_aV hhg_a_edges hhg_a_emp hhg_a_other heN_b_lt hnum_b_W
   have hfC := hg_addEdge_fields S'
@@ -235,14 +235,14 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
   have hheT_inc_c : hg_c.toHGraph.inc S.edgeNext = (bd.take bdLen).toFinset := by
     rw [hhg_c_other _ hne_st_c, hhg_b_inc_heT]
   have hheT_card_c : (hg_c.toHGraph.inc S.edgeNext).card = bdLen := by
-    rw [hheT_inc_c, List.toFinset_card_of_nodup hnd, List.length_take]; omega
+    rw [hheT_inc_c, List.toFinset_card_of_nodup hnd, List.length_take]; wr_omega
   have hhg_c_capV : hg_c.capV = S.capV := hfC.1.trans hhg_b_capV
   have hhg_c_capE : hg_c.capE = S.capE := hfC.2.1.trans hhg_b_capE
   have hhg_c_capI : hg_c.capI = S.capI := hfC.2.2.1.trans hhg_b_capI
   have hdeg_c : ∀ lv < hg_c.capV, hg_c.vDeg.getD lv 0 + 1 < 2 ^ w := fun lv hlv => by
     rw [hfC.2.2.2.2.2.2.2]
     have h1' := hvDeg_b_le lv (hhg_c_capV ▸ hlv); have h2' := hdegW lv (hhg_c_capV ▸ hlv)
-    omega
+    wr_omega
   have hSrcB_c : ∀ lu ∈ hg_c.toHGraph.inc S.edgeNext,
       lu < vNext ∧ vGlob.getD lu 0 < gMark.length := fun lu hlu => by
     rw [hheT_inc_c, List.mem_toFinset] at hlu; exact hbd_p lu hlu
@@ -261,16 +261,16 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
   have hA_eiNc : L.eiNextP + hg_c.capI < 2 ^ w := hhg_c_capI.symm ▸ hA_eiN
   have hlenVG_c : vGlob.length = hg_c.capV := by rw [hlenVG, hhg_c_capV]
   have hvN_cap_c : vNext + (hg_c.toHGraph.inc S.edgeNext).card ≤ hg_c.capV := by
-    rw [hheT_card_c, hhg_c_capV]; omega
+    rw [hheT_card_c, hhg_c_capV]; wr_omega
   have htc_cap_c : 0 + (hg_c.toHGraph.inc S.edgeNext).card ≤ touched.length := by
-    rw [hheT_card_c]; omega
+    rw [hheT_card_c]; wr_omega
   have hiN_cap_c : hg_c.incNext + (hg_c.toHGraph.inc S.edgeNext).card ≤ hg_c.capI := by
-    rw [hheT_card_c, hfC.2.2.2.2.1, hhg_b_iN, hhg_c_capI]; omega
+    rw [hheT_card_c, hfC.2.2.2.2.1, hhg_b_iN, hhg_c_capI]; wr_omega
   have htot_c : hg_c.totalInc + (hg_c.toHGraph.inc S.edgeNext).card < 2 ^ w := by
-    rw [hheT_card_c, hfC.2.2.2.2.2.2.1, hhg_b_tot]; omega
+    rw [hheT_card_c, hfC.2.2.2.2.2.2.1, hhg_b_tot]; wr_omega
   have hvNW_c : vNext + (hg_c.toHGraph.inc S.edgeNext).card + 1 < 2 ^ w := by
-    rw [hheT_card_c]; omega
-  have htcW_c : 0 + (hg_c.toHGraph.inc S.edgeNext).card < 2 ^ w := by rw [hheT_card_c]; omega
+    rw [hheT_card_c]; wr_omega
+  have htcW_c : 0 + (hg_c.toHGraph.inc S.edgeNext).card < 2 ^ w := by rw [hheT_card_c]; wr_omega
   have hgm_inv0 : ∀ gx < gMark.length, 0 < gMark.getD gx 0 →
       gMark.getD gx 0 - 1 < vNext ∧ vGlob.getD (gMark.getD gx 0 - 1) 0 = gx := fun gx hgx hp => by
     rw [hgM0 gx hgx] at hp; exact (Nat.not_lt_zero 0 hp).elim
@@ -298,7 +298,7 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
     · rw [‹S'_1.capI = hg_c.capI›, hhg_c_capI]
     · rw [‹S'_1.edgeNext = hg_c.edgeNext›, hfC.2.2.2.1, hhg_b_eN]
     · rw [‹S'_1.incNext = hg_c.incNext + (hg_c.toHGraph.inc S.edgeNext).card›, hfC.2.2.2.2.1,
-        hhg_b_iN, hheT_card_c]; omega
+        hhg_b_iN, hheT_card_c]; wr_omega
     · have hdV : S'_1.Valid := by assumption
       have hdE : S'_1.toHGraph.edges = insert (S.edgeNext + 1) (insert S.edgeNext S.toHGraph.edges) := by
         rw [‹S'_1.toHGraph.edges = hg_c.toHGraph.edges›, hhg_c_edges, hhg_b_edges, hhg_b_eN]
@@ -311,7 +311,7 @@ theorem sbdSplitSetupArena_meets {w : ℕ} {p : Program} {f addEdgeP addIncListP
         Finset.card_insert_of_notMem (fun hm => Nat.lt_irrefl _ (hhgV.mem_edges_iff.mp hm).1),
         ← hhgV.numEdges_eq]
     · rw [‹S'_1.totalInc = hg_c.totalInc + (hg_c.toHGraph.inc S.edgeNext).card›,
-        hfC.2.2.2.2.2.2.1, hhg_b_tot, hheT_card_c]; omega
+        hfC.2.2.2.2.2.2.1, hhg_b_tot, hheT_card_c]; wr_omega
     · rw [‹S'_1.toHGraph.edges = hg_c.toHGraph.edges›, hhg_c_edges, hhg_b_edges, hhg_b_eN]
     · rw [‹∀ e' ≠ S'.edgeNext, S'_1.toHGraph.inc e' = hg_c.toHGraph.inc e'› _
         (by rw [hhg_b_eN]; exact (Nat.succ_ne_self _).symm), hheT_inc_c]

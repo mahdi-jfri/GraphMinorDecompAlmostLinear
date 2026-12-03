@@ -293,12 +293,12 @@ private theorem align_lists {L T L' : List ℕ} (hnd : L.Nodup) (h3 : 3 ≤ L.le
     rw [← hT']
     obtain ⟨a, t, ht⟩ := List.exists_cons_of_ne_nil (l := L.rotate r) (by
       intro h; have := congrArg List.length h
-      simp only [List.length_rotate, List.length_nil] at this; omega)
+      simp only [List.length_rotate, List.length_nil] at this; wr_omega)
     have hlen : t.length + 1 = L.length := by
       have := congrArg List.length ht
-      simp only [List.length_rotate, List.length_cons] at this; omega
+      simp only [List.length_rotate, List.length_cons] at this; wr_omega
     rw [ht]
-    exact getD_one_ne_of_rotate (by rw [← ht]; exact List.nodup_rotate.mpr hnd) (by omega)
+    exact getD_one_ne_of_rotate (by rw [← ht]; exact List.nodup_rotate.mpr hnd) (by wr_omega)
   · -- `L'` reads `L` backwards: it is a rotation of `L.reverse` with the start of `T`
     have heq := rotate_eq_of_head? hndr hhead
     exact ⟨fun _ => heq, fun h => absurd (by rw [heq]) h⟩
@@ -333,17 +333,17 @@ private theorem lcAlignFlag_of_start {M : NodeMap} (hM : M.IsValid) {z : Fin M.F
   have hlab_get : ∀ i, i < L.length → M.lab (M.faceStep^[i] y) = some (L'.getD i 0) := by
     intro i hi
     have hfl : (M.faceLabs y).length = L.length := by rw [hL'_eq, List.length_map, hL'len]
-    have h1 : (M.faceLabs y)[i]'(by omega) = M.lab (M.faceStep^[i] y) := by
+    have h1 : (M.faceLabs y)[i]'(by wr_omega) = M.lab (M.faceStep^[i] y) := by
       simp [NodeMap.faceLabs, Map.faceFlags]
-    rw [← h1, List.getElem_of_eq hL'_eq, List.getElem_map, List.getD_eq_getElem _ _ (by omega)]
+    rw [← h1, List.getElem_of_eq hL'_eq, List.getElem_map, List.getD_eq_getElem _ _ (by wr_omega)]
   have hhead : L'.head? = T.head? := by
-    have h0 := hlab_get 0 (by omega)
+    have h0 := hlab_get 0 (by wr_omega)
     rw [Function.iterate_zero_apply, hj0, Option.some.injEq] at h0
-    rw [head?_eq_getD (List.ne_nil_of_length_pos (by omega)),
-      head?_eq_getD (List.ne_nil_of_length_pos (by omega)), h0]
+    rw [head?_eq_getD (List.ne_nil_of_length_pos (by wr_omega)),
+      head?_eq_getD (List.ne_nil_of_length_pos (by wr_omega)), h0]
   obtain ⟨hsame, hdiff⟩ := align_lists hnd h3 hT hL' hhead
   have hnext : M.lab (M.faceStep y) = some (L'.getD 1 0) := by
-    simpa using hlab_get 1 (by omega)
+    simpa using hlab_get 1 (by wr_omega)
   by_cases hc : L'.getD 1 0 = T.getD 1 0
   · refine ⟨y, ?_, hy_sf, hy_simple, ?_⟩
     · rw [ite_eq_left (by rw [hnext, hc])]
@@ -368,7 +368,7 @@ theorem lcAlignFlag_spec {M : NodeMap} (hM : M.IsValid) {z : Fin M.F} (hS : M.Is
   -- the first entry of `T` is a label of the face of `z`
   have haL : T.getD 0 0 ∈ L := by
     have hmem : T.getD 0 0 ∈ T := by
-      rw [List.getD_eq_getElem _ _ (by omega)]; exact List.getElem_mem _
+      rw [List.getD_eq_getElem _ _ (by wr_omega)]; exact List.getElem_mem _
     obtain ⟨s, rfl⟩ := hT
     rwa [List.mem_rotate, List.mem_reverse] at hmem
   have ha_face : some (T.getD 0 0) ∈ M.faceLabs z := by

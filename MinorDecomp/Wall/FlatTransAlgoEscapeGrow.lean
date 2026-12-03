@@ -52,7 +52,7 @@ theorem flatEscapePath_grow_valid {G : Graph} (F : FinSubgraph G.adj)
   have hpos : 0 < w.length := by
     have hlen := h.1
     rw [← hsupp, w.length_support] at hlen
-    omega
+    wr_omega
   exact ⟨w, hp, hsupp,
     flatGrowForestPath_valid 𝒜 w F ha hacyclic hdegree hleaf hfamily hp hmeet
       hgraft.2.1 hpos hend.1 hinner hend.2.2⟩

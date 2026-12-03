@@ -76,8 +76,8 @@ theorem lcNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
   have hlen_eH := hV.len_eIncHead
   have hlen_iV := hV.len_incV
   have hlen_eiN := hV.len_eiNext
-  have heH_g : S.eIncHead[e]'(by omega) = S.eIncHead.getD e 0 := by
-    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by omega)]; rfl
+  have heH_g : S.eIncHead[e]'(by wr_omega) = S.eIncHead.getD e 0 := by
+    rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem (by wr_omega)]; rfl
   unfold hgAssn HGLayout.descList
   rw [hg_list_thirteen]
   sep_step; sep_step; sep_step; sep_step; sep_step
@@ -104,9 +104,9 @@ theorem lcNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       have hs_b := hsll.bounds s (List.mem_cons_self ..)
       have hs_lt : s < S.capI := lt_of_lt_of_le hs_b.2 hV.incNext_le
       have hv_lt : S.incV.getD s 0 < S.capV := hlt s (List.mem_cons_self ..)
-      have hlt_iV : s < S.incV.length := by omega
-      have hlt_vm : S.incV.getD s 0 < vm.length := by omega
-      have hlt_eiN : s < S.eiNext.length := by omega
+      have hlt_iV : s < S.incV.length := by wr_omega
+      have hlt_vm : S.incV.getD s 0 < vm.length := by wr_omega
+      have hlt_eiN : s < S.eiNext.length := by wr_omega
       have hiV_g : S.incV[s]'hlt_iV = S.incV.getD s 0 := by
         conv_rhs => rw [List.getD_eq_getElem?_getD, List.getElem?_eq_getElem hlt_iV]
         rfl
@@ -153,7 +153,7 @@ theorem lcNext_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some 
       | nil => rfl
       | cons s _ =>
         have h1 := (hsll.bounds s (List.mem_cons_self ..)).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hb : b = lcNxt (lcIds S vm e) t s1 := heq
     subst hb

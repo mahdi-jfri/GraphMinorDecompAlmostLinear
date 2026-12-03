@@ -191,7 +191,7 @@ public lemma lhRunSphCellsRecsPref_len_le (x : LhRunSphCellsInput) (k : ℕ) :
     have h := lcPieceRecPref_length_le (lhRunSphCellsRecsPref x k) (lhRunSphSrcAt x k).cells
       (lhRunSphSrcAt x k).fAs (lhRunSphSrcAt x k).fBs (x.sides.getD k []) (x.mps.getD k [])
       (lhRunSphSrcAt x k).srcCh (lhRunSphSrcAt x k).cells.length
-    omega
+    wr_omega
 
 public lemma lhRunSphCellsRecsPref_flat_le (x : LhRunSphCellsInput) (f : Cell → List ℕ) (k : ℕ) :
     ((lhRunSphCellsRecsPref x k).map fun r => f r.1).flatten.length ≤
@@ -205,33 +205,33 @@ public lemma lhRunSphCellsRecsPref_flat_le (x : LhRunSphCellsInput) (f : Cell �
       (lhRunSphSrcAt x k).fAs (lhRunSphSrcAt x k).fBs (x.sides.getD k []) (x.mps.getD k [])
       (lhRunSphSrcAt x k).srcCh f (lhRunSphSrcAt x k).cells.length le_rfl
     rw [List.take_of_length_le (by simp)] at h
-    omega
+    wr_omega
 
 public lemma lhRunSph_sum_range8_srcAt (fA fR0 fR1 : ℕ) :
     ((List.range 8).map fun i => if i % 2 = 0 then fA else if i % 4 = 1 then fR1 else fR0).sum =
       4 * fA + 2 * fR0 + 2 * fR1 := by
   simp only [List.range_succ, List.range_zero, List.map_append, List.map_singleton,
     List.map_nil, List.sum_append, List.sum_singleton, List.sum_nil]
-  norm_num; omega
+  norm_num; wr_omega
 
 public lemma lhRunSph_sum_range_mono {f : ℕ → ℕ} {a b : ℕ} (h : a ≤ b) :
     ((List.range a).map f).sum ≤ ((List.range b).map f).sum := by
   induction b with
   | zero =>
-    have ha : a = 0 := by omega
+    have ha : a = 0 := by wr_omega
     subst ha; exact le_rfl
   | succ b ih =>
     by_cases ha : a = b + 1
     · subst ha; exact le_rfl
-    · have h1 := ih (by omega)
+    · have h1 := ih (by wr_omega)
       simp only [List.range_succ, List.map_append, List.map_singleton, List.sum_append,
         List.sum_singleton]
-      omega
+      wr_omega
 
 public lemma lhRun_pad_set_sentinel (yss : List (List ℕ)) {capN : ℕ} (hle : yss.length ≤ capN) :
     (lcOffsPref yss ++ List.replicate (capN + 1 - yss.length) 0).set yss.length yss.flatten.length =
       csrListOffs yss ++ List.replicate (capN - yss.length) 0 := by
-  have h1 : capN + 1 - yss.length = 1 + (capN - yss.length) := by omega
+  have h1 : capN + 1 - yss.length = 1 + (capN - yss.length) := by wr_omega
   rw [h1, List.replicate_add, List.replicate_one, List.set_append]
   simp only [lcOffsPref_length, Nat.lt_irrefl, ↓reduceIte, Nat.sub_self, List.cons_append,
     List.nil_append, List.set_cons_zero, csrListOffs_eq_lcOffsPref, List.append_assoc]
@@ -265,11 +265,11 @@ public lemma lhRunSphCells_keep_pad_le (O : List (Cell × ℕ × ℕ × List ℕ
   unfold lhRunSphCellsKeepAssn lhRunSphCellsPadAssn lhRunSphCellsQPtrs lhRunSphCellsEdgePtr
     lhRunSphCellsSpace
   dsimp only
-  set cells := O.map (·.1)
-  set ops := cells.map Cell.ports
-  set ovs := cells.map Cell.verts
-  set oes := cells.map Cell.edges
-  set och := (O.map (·.2.2.2)).flatten
+  wr_set cells := O.map (·.1)
+  wr_set ops := cells.map Cell.ports
+  wr_set ovs := cells.map Cell.verts
+  wr_set oes := cells.map Cell.edges
+  wr_set och := (O.map (·.2.2.2)).flatten
   have hops_eq : ops = O.map fun r => r.1.ports := by simp [ops, cells]
   have hovs_eq : ovs = O.map fun r => r.1.verts := by simp [ovs, cells]
   have hoes_eq : oes = O.map fun r => r.1.edges := by simp [oes, cells]
@@ -284,24 +284,24 @@ public lemma lhRunSphCells_keep_pad_le (O : List (Cell × ℕ × ℕ × List ℕ
     intro p a b xs hl hab
     have h1 : Assn.list p xs ≤ Assn.block p a := Assn.list_le_block hl
     have h2 : Assn.block p a * Assn.block (p + a) (b - a) = Assn.block p b := by
-      rw [lhRunSph_block_add_eq rfl]; congr 1; omega
+      rw [lhRunSph_block_add_eq rfl]; congr 1; wr_omega
     rw [← h2]; gcongr
   have b1 := hPair (hp + 23) O.length capN (cells.map Cell.face) (by simp [cells]) hN
   have b2 := hPair (hp + 23 + capN) O.length capN (cells.map fun c => c.ports.length) (by simp [cells]) hN
   have b3 := hPair (hp + 23 + 2 * capN) O.length capN (O.map (·.2.1)) (by simp) hN
   have b4 := hPair (hp + 23 + 3 * capN) O.length capN (O.map (·.2.2.1)) (by simp) hN
-  have b5 := hPair (hp + 23 + 4 * capN) och.length (10 * capN) och rfl (by omega)
+  have b5 := hPair (hp + 23 + 4 * capN) och.length (10 * capN) och rfl (by wr_omega)
   have b6 := hPair (hp + 23 + 14 * capN) ops.flatten.length capP ops.flatten rfl (by rw [hops_eq]; exact hP)
   have b7 := hPair (hp + 23 + 14 * capN + capP) (O.length + 1) (capN + 1) (csrListOffs ops)
-    (by simp [csrListOffs, ops, cells]) (by omega)
+    (by simp [csrListOffs, ops, cells]) (by wr_omega)
   have b8 := hPair (hp + 24 + 15 * capN + capP) ovs.flatten.length capV ovs.flatten rfl
     (by rw [hovs_eq]; exact hV)
   have b9 := hPair (hp + 24 + 15 * capN + capP + capV) (O.length + 1) (capN + 1) (csrListOffs ovs)
-    (by simp [csrListOffs, ovs, cells]) (by omega)
+    (by simp [csrListOffs, ovs, cells]) (by wr_omega)
   have b10 := hPair (hp + 25 + 16 * capN + capP + capV) oes.flatten.length capE oes.flatten rfl
     (by rw [hoes_eq]; exact hE)
   have b11 := hPair (hp + 25 + 16 * capN + capP + capV + capE) (O.length + 1) (capN + 1)
-    (csrListOffs oes) (by simp [csrListOffs, oes, cells]) (by omega)
+    (csrListOffs oes) (by simp [csrListOffs, oes, cells]) (by wr_omega)
   have b12 : Assn.list (hp + 26 + 17 * capN + capP + capV + capE) (lcEdgeCellTabDet cells mG) ≤
       Assn.block (hp + 26 + 17 * capN + capP + capV + capE) mG :=
     Assn.list_le_block (lhRun_edgeCellTabDet_len cells mG)
@@ -317,14 +317,14 @@ public lemma lhRunSphCells_keep_pad_le (O : List (Cell × ℕ × ℕ × List ℕ
       Assn.block (hp + 25 + 16 * capN + capP + capV + capE) (capN + 1) *
       Assn.block (hp + 26 + 17 * capN + capP + capV + capE) mG =
       Assn.block hp (26 + 17 * capN + capP + capV + capE + mG) := by
-    rw [lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-      lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega)]
-    congr 1; omega
-  have hsub : capN + 1 - (O.length + 1) = capN - O.length := by omega
+    rw [lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+      lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega)]
+    congr 1; wr_omega
+  have hsub : capN + 1 - (O.length + 1) = capN - O.length := by wr_omega
   rw [hsub] at b7 b9 b11
   rw [← hops_eq, ← hovs_eq, ← hoes_eq]
   rw [← hall]
@@ -381,30 +381,30 @@ public lemma lhRunSph_free_split_cells (hp capN capP capV capE mG rem : ℕ) :
   calc Assn.free hp (26 + 17 * capN + capP + capV + capE + mG + rem)
       = Assn.free hp (8 + (4 + (11 + (capN + (capN + (capN + (capN + (10 * capN +
           (capP + ((capN + 1) + (capV + ((capN + 1) + (capE + ((capN + 1) +
-            (mG + rem))))))))))))))) := by congr 1; omega
+            (mG + rem))))))))))))))) := by congr 1; wr_omega
     _ = _ := by
-      rw [peel hp 8, peel (hp + 8) 4, show hp + 8 + 4 = hp + 12 by omega,
-        peel (hp + 12) 11, show hp + 12 + 11 = hp + 23 by omega,
+      rw [peel hp 8, peel (hp + 8) 4, show hp + 8 + 4 = hp + 12 by wr_omega,
+        peel (hp + 12) 11, show hp + 12 + 11 = hp + 23 by wr_omega,
         peel (hp + 23) capN,
-        peel (hp + 23 + capN) capN, show hp + 23 + capN + capN = hp + 23 + 2 * capN by omega,
-        peel (hp + 23 + 2 * capN) capN, show hp + 23 + 2 * capN + capN = hp + 23 + 3 * capN by omega,
-        peel (hp + 23 + 3 * capN) capN, show hp + 23 + 3 * capN + capN = hp + 23 + 4 * capN by omega,
+        peel (hp + 23 + capN) capN, show hp + 23 + capN + capN = hp + 23 + 2 * capN by wr_omega,
+        peel (hp + 23 + 2 * capN) capN, show hp + 23 + 2 * capN + capN = hp + 23 + 3 * capN by wr_omega,
+        peel (hp + 23 + 3 * capN) capN, show hp + 23 + 3 * capN + capN = hp + 23 + 4 * capN by wr_omega,
         peel (hp + 23 + 4 * capN) (10 * capN),
-        show hp + 23 + 4 * capN + 10 * capN = hp + 23 + 14 * capN by omega,
+        show hp + 23 + 4 * capN + 10 * capN = hp + 23 + 14 * capN by wr_omega,
         peel (hp + 23 + 14 * capN) capP,
         peel (hp + 23 + 14 * capN + capP) (capN + 1),
-        show hp + 23 + 14 * capN + capP + (capN + 1) = hp + 24 + 15 * capN + capP by omega,
+        show hp + 23 + 14 * capN + capP + (capN + 1) = hp + 24 + 15 * capN + capP by wr_omega,
         peel (hp + 24 + 15 * capN + capP) capV,
         peel (hp + 24 + 15 * capN + capP + capV) (capN + 1),
         show hp + 24 + 15 * capN + capP + capV + (capN + 1) =
-          hp + 25 + 16 * capN + capP + capV by omega,
+          hp + 25 + 16 * capN + capP + capV by wr_omega,
         peel (hp + 25 + 16 * capN + capP + capV) capE,
         peel (hp + 25 + 16 * capN + capP + capV + capE) (capN + 1),
         show hp + 25 + 16 * capN + capP + capV + capE + (capN + 1) =
-          hp + 26 + 17 * capN + capP + capV + capE by omega,
+          hp + 26 + 17 * capN + capP + capV + capE by wr_omega,
         peel (hp + 26 + 17 * capN + capP + capV + capE) mG,
         show hp + 26 + 17 * capN + capP + capV + capE + mG =
-          hp + (26 + 17 * capN + capP + capV + capE + mG) by omega]
+          hp + (26 + 17 * capN + capP + capV + capE + mG) by wr_omega]
       ac_rfl
 
 public lemma lhRunSph_src_cost_sum (x : LhRunSphCellsInput) (k : ℕ) (hk : k ≤ 8) :
@@ -413,16 +413,16 @@ public lemma lhRunSph_src_cost_sum (x : LhRunSphCellsInput) (k : ℕ) (hk : k �
   have hle : ((List.range (8 - k)).map fun j => lhRunSphCellsOneCost (lhRunSphSrcAt x (k + j))).sum ≤
       ((List.range 8).map fun i => lhRunSphCellsOneCost (lhRunSphSrcAt x i)).sum := by
     have h1 : List.range 8 = List.range k ++ (List.range (8 - k)).map (k + ·) := by
-      apply List.ext_getElem (by simp; omega)
+      apply List.ext_getElem (by simp; wr_omega)
       intro t ht1 ht2
       by_cases htk : t < k
-      · rw [List.getElem_append_left (by simp; omega)]; simp
-      · rw [List.getElem_append_right (by simp; omega)]; simp; omega
+      · rw [List.getElem_append_left (by simp; wr_omega)]; simp
+      · rw [List.getElem_append_right (by simp; wr_omega)]; simp; wr_omega
     rw [h1, List.map_append, List.sum_append, List.map_map]
     have hcomp : (List.range (8 - k)).map
         ((fun i => lhRunSphCellsOneCost (lhRunSphSrcAt x i)) ∘ (k + ·)) =
         (List.range (8 - k)).map (fun j => lhRunSphCellsOneCost (lhRunSphSrcAt x (k + j))) := rfl
-    rw [hcomp]; omega
+    rw [hcomp]; wr_omega
   refine le_trans hle ?_
   have h8 : ((List.range 8).map fun i => lhRunSphCellsOneCost (lhRunSphSrcAt x i)).sum =
       4 * lhRunSphCellsOneCost x.srcA + 2 * lhRunSphCellsOneCost x.srcR0 +
@@ -435,6 +435,6 @@ public lemma lhRunSph_src_cost_sum (x : LhRunSphCellsInput) (k : ℕ) (hk : k �
     rw [heq]; exact lhRunSph_sum_range8_srcAt _ _ _
   rw [h8]
   unfold lhRunSphCellsOneCost lhRunSphCapN lhRunSphCapP lhRunSphCapV lhRunSphCapE
-  omega
+  wr_omega
 
 end MinorDecomp

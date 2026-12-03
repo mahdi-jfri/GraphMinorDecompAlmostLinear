@@ -203,7 +203,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
     strengthen_driver_ws_bounds hscr_z hpScr_end hwb
   rw [← hcap_eq] at hgeom_ws hz_cb_le hcap_le_scr hpTmpMat_ws
   have hscr_le3 : dynScrZeroWords d.hdr + refRefineScrWords d.M d.k d.s.n + dynCap d.M d.k d.s.n ≤
-      d.hdr.scrSize := by unfold dynStrengthenScrWords at hscr; omega
+      d.hdr.scrSize := by unfold dynStrengthenScrWords at hscr; wr_omega
   have hth : StThreshOk d.M d.k d.s.n d.D := stThreshOk_mk hm hh
   have hrm : StRefMOk d.M d.k (d.s.addEdge d.hu d.hv d.huv).n d.m := stRefMOk_mk hm
   have hz_hdr : dynScrZeroWords d.hdr = 2 * (d.s.n + d.hdr.cap) := by
@@ -215,7 +215,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
   sep_apply (stDrv_fold_body d b pScr a)
   sep_words
   have hpHdr_end : b + 36 ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by omega)); omega
+    have := hwords (List.ne_nil_of_length_pos (by wr_omega)); wr_omega
   -- 2. Read 4 header fields and compute scratch pointers
   sep_step; change n = d.hdr.n at hn; rw [hn_eq] at hn; subst n
   sep_step; change B = d.hdr.B at hB; rw [hB_eq] at hB; subst B
@@ -235,9 +235,9 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
     (pMark := pScr + twoN) (pW := pScr + wOff) (pTmp := pScr + z)
     (pTmpBag := pTmpBag) (pTmpMat := pTmpMat)
     (hkeep ()).2.2.2.2.2.2.2.1 (hkeep ()).2.2.2.2.2.2.2.2 (hkeep ()).1
-    (by omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega)
-    (by omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega)
-    (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega))
+    (by wr_omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega)
+    (by wr_omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega)
+    (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega))
   sep_step from (⟨d.numColors, d.φ, d.s, d.M, d.k, d.m, d.D, d.hdr, a, nid,
     d.u, d.v, d.hu, d.hv, d.huv⟩ : DynStrengthenGeomIn) with hgp hWok
   -- 4. Transition scratch from `geomP` to `rebP` and call `rebP`
@@ -246,12 +246,12 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
     (pScr := pScr) (pMark := pScr + twoN) (pW := pScr + wOff) (pAutScr := pScr + z)
     (pTmpBag := pTmpBag) (pTmpMat := pTmpMat) (kW := kW)
     hk_eq hell_eq hcCl_eq (hkeep ()).2.2.2.2.2.2.2.1 (hkeep ()).2.2.2.2.2.2.2.2
-    (by omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega)
-    (by omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega)
-    (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega))
+    (by wr_omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega)
+    (by wr_omega) (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega)
+    (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega))
   have hkW_ws : kW < 2 ^ ws := by
     rcases hgp with ⟨_, hkW_eq, hW_le_cap, _⟩
-    dsimp only at hkW_eq hW_le_cap; omega
+    dsimp only at hkW_eq hW_le_cap; wr_omega
   have hreb_ws : dynStrengthenWordBound d.M d.k d.numColors
       (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates d.s.n < 2 ^ ws :=
     (hkeep ()).2.2.1
@@ -266,10 +266,10 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
   have hW_eq : W_ids = (treePathPrefixBU d.D.tree
       (d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hu))
       (d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hv))).map nid := hWok.2 hv'
-  set tu := d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hu)
-  set tv := d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hv)
-  set W_fin := treePathPrefixBU d.D.tree tu tv
-  set D₁ := strengthenAnnTD d.D hv'.isAnn d.hu d.hv
+  wr_set tu := d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hu)
+  wr_set tv := d.D.toRootedTD.topNode hv'.isAnn.1 (Finset.mem_range.mpr d.hv)
+  wr_set W_fin := treePathPrefixBU d.D.tree tu tv
+  wr_set D₁ := strengthenAnnTD d.D hv'.isAnn d.hu d.hv
   have hkW_ref : kW = W_fin.length := by
     have h1 := congrArg List.length hW_eq
     rw [hWok.1, List.length_map] at h1; exact h1
@@ -283,7 +283,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
     (blList := blList) (bagFlat := bagFlat) (edgesFlat := edgesFlat) (top1 := top1)
     (hL := hL) (sL := sL) (cL := cL) (stCl := stCl) (stWit := stWit) (W_ids := W_ids)
     (b := b) (pScr := pScr) (pW := pScr + wOff) (pAutScr := pScr + z) (kW := kW)
-    hk_eq hell_eq hcCl_eq (by omega))
+    hk_eq hell_eq hcCl_eq (by wr_omega))
   sep_apply (show Assn.list (pScr + wOff) W_ids = Assn.list (pScr + wOff) (W_fin.map nid) from by
     rw [hW_eq])
   sep_apply (show Assn.block (pScr + dynScrZeroWords d.hdr) (refRefineScrWords d.M d.k d.s.n) =
@@ -306,7 +306,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
   sep_apply hblk_eq
   have hpost_heap := stDrv_ref_to_post (d := d) (h' := h') (W_ids := W_fin.map nid_1)
     (pScr := pScr) (pW := pScr + wOff) (kW := kW)
-    hz_h' hscr_h' (hkeep ()).1 (by have := (hkeep ()).2.2.2.2.2.2.2.1; omega)
+    hz_h' hscr_h' (hkeep ()).1 (by have := (hkeep ()).2.2.2.2.2.2.2.1; wr_omega)
     (by rw [List.length_map, ← hkW_ref]) hW_len_le
   sep_apply hpost_heap
   have hunit_eq : (⟨d.numColors, d.φ, d.s.addEdge d.hu d.hv d.huv, d.M, d.k, d.m, D₁, W_fin,
@@ -324,7 +324,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
     have hadd := addVertexOnPrefix_credits_and_prep_le
       (Q := (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates) (u := d.u)
       hv'.isBin hv'.width_le (hkeep ()).2.2.2.2.2.1 (hkeep ()).2.2.2.2.2.2.1 tu tv
-    dsimp only at hadd; unfold refRefineWork at hadd; rw [hW_finset, hD₁_rt_eq] at hexp; omega
+    dsimp only at hadd; unfold refRefineWork at hadd; rw [hW_finset, hD₁_rt_eq] at hexp; wr_omega
   have hcost_nat := strengthen_driver_credits_le
     (Q := (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates) (u := d.u)
     hv'.isBin hv'.width_le (hkeep ()).2.2.2.2.2.1 (hkeep ()).2.2.2.2.2.2.1 tu tv
@@ -356,8 +356,8 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
           dynStrengthenWork d.M d.k (witnessDTA (dynEllAut d.k) d.numColors d.φ).numStates d.s.n :=
     ⟨rfl, rfl, hfix, hvOut, hpot_le⟩
   simp only [hpure, and_self, Assn.pure_true, one_mul, List.prod_cons, List.prod_nil, mul_one]
-  set cRet : ℤ := ((K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) : ℕ) : ℤ)
-  set cRem : ℤ :=
+  wr_set cRet : ℤ := ((K * (d.unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) : ℕ) : ℤ)
+  wr_set cRem : ℤ :=
     ((K * d.credits : ℕ) : ℤ) - 67 -
       (((Kins + Krel + Kpl + 560) *
         ((2 * leanHeightLimitLin d.M d.k d.s.n + 1) * (dynBagCap d.k * dynBagCap d.k + 1)) : ℕ) : ℤ) -
@@ -370,7 +370,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
       6 -
       ((K * (⟨d.numColors, d.φ, d.s.addEdge d.hu d.hv d.huv, d.M, d.k, d.m, D₁,
         W_fin, d.hdr⟩ : RefRefineIn).credits : ℕ) : ℤ) - 8
-  have hcRem_nn : 0 ≤ cRem := by dsimp only [cRem]; omega
+  have hcRem_nn : 0 ≤ cRem := by dsimp only [cRem]; wr_omega
   have hsplit :
       ((K * d.credits : ℕ) : ℤ) - 67 -
         (((Kins + Krel + Kpl + 560) *
@@ -387,7 +387,7 @@ theorem dynStrengthen_meets {ws : ℕ} {prog : Program}
         ((K * ((⟨d.numColors, d.φ, d.s.addEdge d.hu d.hv d.huv, d.M, d.k, d.m, D₁,
           W_fin, d.hdr⟩ : RefRefineIn).unit * tdPotential (leanDynWidth d.k) D'.toRootedTD) : ℕ) : ℤ) -
         8 = cRet + cRem := by
-    dsimp only [cRet, cRem]; omega
+    dsimp only [cRet, cRem]; wr_omega
   rw [hsplit, Assn.credits_add]
   generalize Assn.list pScr (List.replicate (dynScrZeroWords h') 0) = H0
   generalize Assn.block (pScr + dynScrZeroWords h') (h'.scrSize - dynScrZeroWords h') = H1
@@ -469,8 +469,8 @@ theorem strengthenDriverMod_meets (Kref : ℕ) :
       ((tdPlaceEdgeHSpec ws).withCost fun d _ => (2 * kClIdxOf + 120) * (d.B + 1)) :=
     (tdPlaceEdgeH_meets (Tidx := fun n => kClIdxOf * (n + 1))
       (hst "tdPlaceEdgeH" (fun i => tdPlaceEdgeH (i "clIdxOf")) (by simp [strengthenDriverMod]))
-      hidxM (fun _ _ hab => Nat.mul_le_mul_left kClIdxOf (by omega))).withCost_mono fun d _ => by
-        dsimp only [kClIdxOf]; omega
+      hidxM (fun _ _ hab => Nat.mul_le_mul_left kClIdxOf (by wr_omega))).withCost_mono fun d _ => by
+        dsimp only [kClIdxOf]; wr_omega
   have hrelM := hrelUnif
     (hst "stRelocateUEdges" (fun i => stRelocateUEdges (i "clIdxOf") (i "stRelocateOne"))
       (by simp [strengthenDriverMod]))
@@ -496,8 +496,8 @@ theorem strengthenDriverMod_meets (Kref : ℕ) :
       (hst "stInsertBagRow" (fun i => stInsertBagRow (i "copy")) (by simp [strengthenDriverMod]))
       hcpM).withCost_mono fun (xs, _, _) _ => by
         dsimp only
-        have : 70 ≤ 70 * (xs.length + 1) := by omega
-        nlinarith
+        have : 70 ≤ 70 * (xs.length + 1) := by wr_omega
+        wr_nlinarith
   have hreadM := stReadShiftedCell_meets (ws := ws)
     (hst "stReadShiftedCell" (fun _ => stReadShiftedCell) (by simp [strengthenDriverMod]))
   have hrowM := stInsertZeroRow_meets

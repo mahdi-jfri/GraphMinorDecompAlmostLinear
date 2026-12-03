@@ -104,9 +104,9 @@ theorem every_branch_meets_ctx_of_clique_gt_e {ι : Type} {J : Graph} {C : Conte
     by_cases hvu : v.1 = u
     · rw [hvu]; exact ⟨⟨p₀, hp₀⟩, hp₀_eq.symm ▸ hx₀⟩
     · have hlt_edge : completeGraphEdgeIdx h (min v.1 u) (max v.1 u) < (completeGraph h).m :=
-        completeGraphEdgeIdx_lt (h := h) (u := min v.1 u) (v := max v.1 u) (by omega) (by omega)
+        completeGraphEdgeIdx_lt (h := h) (u := min v.1 u) (v := max v.1 u) (by wr_omega) (by wr_omega)
       have hedge_eq := completeGraph_edge_at_idx (h := h) (u := min v.1 u) (v := max v.1 u)
-        (by omega) (by omega)
+        (by wr_omega) (by wr_omega)
       obtain ⟨hjm, a, ha, b, hb, hjoin⟩ := hM.2.2.2.2.2 ⟨completeGraphEdgeIdx h (min v.1 u) (max v.1 u), hlt_edge⟩
       change a ∈ M.branchSet ((completeGraph h).edges[completeGraphEdgeIdx h (min v.1 u) (max v.1 u)]'hlt_edge).1 at ha
       change b ∈ M.branchSet ((completeGraph h).edges[completeGraphEdgeIdx h (min v.1 u) (max v.1 u)]'hlt_edge).2 at hb
@@ -116,7 +116,7 @@ theorem every_branch_meets_ctx_of_clique_gt_e {ι : Type} {J : Graph} {C : Conte
         by_cases hle : v.1 ≤ u
         · rw [min_eq_left hle, max_eq_right hle] at ha hb
           exact Set.disjoint_left.mp (hM.2.2.2.2.1 v.1 v.2 u hu hvu) ha hb
-        · rw [min_eq_right (by omega), max_eq_left (by omega)] at ha hb
+        · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)] at ha hb
           exact Set.disjoint_left.mp (hM.2.2.2.2.1 u hu v.1 v.2 (Ne.symm hvu)) ha hb
       have hadj_ab : J.adj.Adj a b := ⟨hne_ab, J.edge ⟨M.edge.getD _ 0, hjm⟩, List.getElem_mem hjm, hjoin⟩
       by_cases hle : v.1 ≤ u
@@ -125,7 +125,7 @@ theorem every_branch_meets_ctx_of_clique_gt_e {ι : Type} {J : Graph} {C : Conte
         obtain ⟨pa, hpa, hpa_eq⟩ := adj_of_private_mem_piece_image A hpb
           (hpb_eq.symm ▸ hmiss b hb) (hpb_eq.symm ▸ SimpleGraph.adj_symm J.adj hadj_ab)
         exact ⟨⟨pa, hpa⟩, hpa_eq.symm ▸ ha⟩
-      · rw [min_eq_right (by omega), max_eq_left (by omega)] at ha hb
+      · rw [min_eq_right (by wr_omega), max_eq_left (by wr_omega)] at ha hb
         obtain ⟨pa, hpa, hpa_eq⟩ := hall_u a ha
         obtain ⟨pb, hpb, hpb_eq⟩ := adj_of_private_mem_piece_image A hpa
           (hpa_eq.symm ▸ hmiss a ha) (hpa_eq.symm ▸ hadj_ab)
@@ -141,7 +141,7 @@ theorem every_branch_meets_ctx_of_clique_gt_e {ι : Type} {J : Graph} {C : Conte
     have := Fintype.card_le_of_injective f hinj
     simpa using this
   have := he k
-  omega
+  wr_omega
 
 /-! ## Section 3: Grouping `a` branches at a time into `M_grp` -/
 
@@ -171,8 +171,8 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
     {M : MinorModel} (hM : M.IsModel (completeGraph h) J) :
     (groupCliqueModel h a g M).IsModel (completeGraph g) J := by
   have hidx_lt : ∀ q < g, ∀ r < a, q * a + r < h := fun q hq r hr => by
-    have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-    rw [Nat.add_mul, Nat.one_mul] at this; omega
+    have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+    rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
   refine ⟨by simp [groupCliqueModel, completeGraph],
     by simp [groupCliqueModel, Graph.m], ?_, ?_, ?_, ?_⟩
   · intro q hq v hv
@@ -181,9 +181,9 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
   · intro q hq
     -- Nonempty from `r = 0`; any two vertices in sub-branches `r₁, r₂` connect via the `K_h`
     -- joining edge between `q * a + r₁` and `q * a + r₂`.
-    obtain ⟨⟨v₀, hv₀⟩⟩ := (hM.2.2.2.1 (q * a + 0) (hidx_lt q hq 0 (by omega))).nonempty
+    obtain ⟨⟨v₀, hv₀⟩⟩ := (hM.2.2.2.1 (q * a + 0) (hidx_lt q hq 0 (by wr_omega))).nonempty
     have hv₀' : v₀ ∈ (groupCliqueModel h a g M).branchSet q :=
-      (groupCliqueModel_branchSet hq).mpr ⟨0, by omega, hv₀⟩
+      (groupCliqueModel_branchSet hq).mpr ⟨0, by wr_omega, hv₀⟩
     have : Nonempty ((groupCliqueModel h a g M).branchSet q) := ⟨⟨v₀, hv₀'⟩⟩
     have hsub_reach : ∀ (r : ℕ) (hr : r < a) (x y : M.branchSet (q * a + r)),
         (J.adj.induce ((groupCliqueModel h a g M).branchSet q)).Reachable
@@ -205,9 +205,9 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
     · subst hreq; exact hsub_reach r₁ hr₁ ⟨x, hxr₁⟩ ⟨y, hyr₂⟩
     · let u₁ := min (q * a + r₁) (q * a + r₂)
       let u₂ := max (q * a + r₁) (q * a + r₂)
-      have hu12 : u₁ < u₂ := by omega
+      have hu12 : u₁ < u₂ := by wr_omega
       have hu2h : u₂ < h := by
-        have := hidx_lt q hq r₁ hr₁; have := hidx_lt q hq r₂ hr₂; omega
+        have := hidx_lt q hq r₁ hr₁; have := hidx_lt q hq r₂ hr₂; wr_omega
       have hlt_e : completeGraphEdgeIdx h u₁ u₂ < (completeGraph h).m :=
         completeGraphEdgeIdx_lt hu12 hu2h
       have hedge := completeGraph_edge_at_idx hu12 hu2h
@@ -215,20 +215,20 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
       change s ∈ M.branchSet ((completeGraph h).edges[completeGraphEdgeIdx h u₁ u₂]'hlt_e).1 at hs
       change t ∈ M.branchSet ((completeGraph h).edges[completeGraphEdgeIdx h u₁ u₂]'hlt_e).2 at ht
       rw [hedge] at hs ht
-      have hu1h : u₁ < h := by omega
+      have hu1h : u₁ < h := by wr_omega
       have hne_st : s ≠ t := fun hst =>
-        Set.disjoint_left.mp (hM.2.2.2.2.1 u₁ hu1h u₂ hu2h (by omega)) hs (hst ▸ ht)
+        Set.disjoint_left.mp (hM.2.2.2.2.1 u₁ hu1h u₂ hu2h (by wr_omega)) hs (hst ▸ ht)
       have hadj_st : J.adj.Adj s t := ⟨hne_st, J.edge ⟨M.edge.getD _ 0, hjm⟩, List.getElem_mem hjm, hjoin⟩
       by_cases hle : r₁ ≤ r₂
-      · have hs1 : s ∈ M.branchSet (q * a + r₁) := by simpa [u₁, show q * a + r₁ ≤ q * a + r₂ by omega] using hs
-        have ht2 : t ∈ M.branchSet (q * a + r₂) := by simpa [u₂, show q * a + r₁ ≤ q * a + r₂ by omega] using ht
+      · have hs1 : s ∈ M.branchSet (q * a + r₁) := by simpa [u₁, show q * a + r₁ ≤ q * a + r₂ by wr_omega] using hs
+        have ht2 : t ∈ M.branchSet (q * a + r₂) := by simpa [u₂, show q * a + r₁ ≤ q * a + r₂ by wr_omega] using ht
         have hstep : (J.adj.induce ((groupCliqueModel h a g M).branchSet q)).Adj
             ⟨s, (groupCliqueModel_branchSet hq).mpr ⟨r₁, hr₁, hs1⟩⟩
             ⟨t, (groupCliqueModel_branchSet hq).mpr ⟨r₂, hr₂, ht2⟩⟩ := hadj_st
         exact (hsub_reach r₁ hr₁ ⟨x, hxr₁⟩ ⟨s, hs1⟩).trans
           ((SimpleGraph.Adj.reachable hstep).trans (hsub_reach r₂ hr₂ ⟨t, ht2⟩ ⟨y, hyr₂⟩))
-      · have hs2 : s ∈ M.branchSet (q * a + r₂) := by simpa [u₁, show q * a + r₂ ≤ q * a + r₁ by omega] using hs
-        have ht1 : t ∈ M.branchSet (q * a + r₁) := by simpa [u₂, show q * a + r₂ ≤ q * a + r₁ by omega] using ht
+      · have hs2 : s ∈ M.branchSet (q * a + r₂) := by simpa [u₁, show q * a + r₂ ≤ q * a + r₁ by wr_omega] using hs
+        have ht1 : t ∈ M.branchSet (q * a + r₁) := by simpa [u₂, show q * a + r₂ ≤ q * a + r₁ by wr_omega] using ht
         have hstep : (J.adj.induce ((groupCliqueModel h a g M).branchSet q)).Adj
             ⟨t, (groupCliqueModel_branchSet hq).mpr ⟨r₁, hr₁, ht1⟩⟩
             ⟨s, (groupCliqueModel_branchSet hq).mpr ⟨r₂, hr₂, hs2⟩⟩ := SimpleGraph.adj_symm J.adj hadj_st
@@ -243,17 +243,17 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
       intro heq
       have hdiv : (q₁ * a + r₁) / a = (q₂ * a + r₂) / a := congrArg (· / a) heq
       rw [Nat.mul_comm q₁ a, Nat.mul_comm q₂ a,
-        Nat.mul_add_div (by omega), Nat.mul_add_div (by omega),
+        Nat.mul_add_div (by wr_omega), Nat.mul_add_div (by wr_omega),
         Nat.div_eq_of_lt hr₁, Nat.div_eq_of_lt hr₂] at hdiv
-      omega
+      wr_omega
     exact Set.disjoint_left.mp (hM.2.2.2.2.1 _ (hidx_lt q₁ hq₁ r₁ hr₁) _ (hidx_lt q₂ hq₂ r₂ hr₂) hneq) h1 h2
   · intro j
     have he_mem : (completeGraph g).edge j ∈ (completeGraph g).edges := List.getElem_mem j.2
     have hlt := mem_completeGraph_edges_iff.mp he_mem
     have h1lt : ((completeGraph g).edge j).1 * a < ((completeGraph g).edge j).2 * a :=
-      Nat.mul_lt_mul_of_pos_right hlt.1 (by omega)
+      Nat.mul_lt_mul_of_pos_right hlt.1 (by wr_omega)
     have h2lt : ((completeGraph g).edge j).2 * a < h := by
-      have := hidx_lt ((completeGraph g).edge j).2 hlt.2 0 (by omega); omega
+      have := hidx_lt ((completeGraph g).edge j).2 hlt.2 0 (by wr_omega); wr_omega
     have hlt_h : completeGraphEdgeIdx h (((completeGraph g).edge j).1 * a) (((completeGraph g).edge j).2 * a) <
         (completeGraph h).m :=
       completeGraphEdgeIdx_lt h1lt h2lt
@@ -269,8 +269,8 @@ theorem groupCliqueModel_isModel {J : Graph} {h a g : ℕ} (ha : 1 ≤ a) (hga :
       rw [List.getD_eq_getElem _ _ (by simp [Graph.m]; exact j.2), List.getElem_map]
       rfl
     refine ⟨hget_e.symm ▸ hjm,
-      s, (groupCliqueModel_branchSet (by omega)).mpr ⟨0, by omega, by simpa using hs⟩,
-      t, (groupCliqueModel_branchSet hlt.2).mpr ⟨0, by omega, by simpa using ht⟩, ?_⟩
+      s, (groupCliqueModel_branchSet (by wr_omega)).mpr ⟨0, by wr_omega, by simpa using hs⟩,
+      t, (groupCliqueModel_branchSet hlt.2).mpr ⟨0, by wr_omega, by simpa using ht⟩, ?_⟩
     convert hjoin using 2
     exact Fin.ext hget_e
 
@@ -282,15 +282,15 @@ theorem groupCliqueModel_inter_ctx_card {J : Graph} {h a g : ℕ} (_ha : 1 ≤ a
     {q : ℕ} (hq : q < g) :
     ∃ S : Finset ℕ, S ⊆ U ∧ (∀ v ∈ S, v ∈ (groupCliqueModel h a g M).branchSet q) ∧ S.card = a := by
   have hidx_lt : ∀ r < a, q * a + r < h := fun r hr => by
-    have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by omega)
-    rw [Nat.add_mul, Nat.one_mul] at this; omega
+    have : (q + 1) * a ≤ g * a := Nat.mul_le_mul_right a (by wr_omega)
+    rw [Nat.add_mul, Nat.one_mul] at this; wr_omega
   have hex : ∀ r : Fin a, ∃ v ∈ M.branchSet (q * a + r.1), v ∈ U :=
     fun r => hmeet (q * a + r.1) (hidx_lt r.1 r.2)
   choose f hfM hfU using hex
   have hinj : Function.Injective f := by
     intro r₁ r₂ hEq
     by_contra hne
-    have hneq : q * a + r₁.1 ≠ q * a + r₂.1 := fun h => hne (Fin.ext (by omega))
+    have hneq : q * a + r₁.1 ≠ q * a + r₂.1 := fun h => hne (Fin.ext (by wr_omega))
     exact Set.disjoint_left.mp (hM.2.2.2.2.1 _ (hidx_lt r₁.1 r₁.2) _ (hidx_lt r₂.1 r₂.2) hneq)
       (hfM r₁) (hEq ▸ hfM r₂)
   refine ⟨Finset.univ.image f, ?_, ?_, ?_⟩
@@ -441,7 +441,7 @@ theorem groupedClique_isWellLinked {ι : Type} {G J : Graph} {C : Context}
   -- By the linked-bag guarantee, `S ⊆ U = C.verts` links disjointly to `X` in `G` (`|S| = |X|`),
   -- hence also in `J` by Lemma 14.2 exchange (`hasDisjointPaths_transfer_of_terminalFolio`).
   have hpaths_G : G.HasDisjointPaths S X X.card := by
-    have := hlinked.2.2.2 S hSU (by omega); rwa [hScard] at this
+    have := hlinked.2.2.2 S hSU (by wr_omega); rwa [hScard] at this
   have hpaths_J : J.HasDisjointPaths S X X.card :=
     hasDisjointPaths_transfer_of_terminalFolio A_G A_J hG hterm hSU hlinked.1 hpaths_G
   -- Since `S` lies in grouped branch `q` which is disjoint from `A`, we have `S ⊆ B`.
@@ -457,6 +457,6 @@ theorem groupedClique_isWellLinked {ι : Type} {G J : Graph} {C : Context}
     have h := hsep.symm.isSeparator hJ hSB hXA
     rwa [Finset.inter_comm] at h
   have hle := Graph.card_le_of_disjointPaths_and_separator hpaths_J hsep_SX
-  omega
+  wr_omega
 
 end MinorDecomp

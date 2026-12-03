@@ -31,7 +31,7 @@ are at least the credits of the post when the stages and `1000` more steps cost 
 credits on entry. -/
 lemma refCore_credits_close {Kc w f m b P : ℕ} (h : w + f + m + b + 1000 + P ≤ Kc) :
     (0 : ℤ) ≤ ↑(Kc - 400) - ↑(w + 30) - 9 - ↑f - 50 - ↑m - 40 - ↑b - 45 - ↑P := by
-  omega
+  wr_omega
 
 -- The sizes of the expansion hold `2 ^ (dynEllAut k + 1)`, which is slow to unfold. The proof
 -- never needs their values by unfolding, only by their equations.
@@ -64,7 +64,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
     simpa using this
   have hWcap : d.W.length ≤ d.hdr.cap := refWl_length_le hv hW.nodup
   have hN0 := refRefineNeed_le (h := d.hdr) (m := d.m) (kW := d.W.length) (ms := 0) hPcap hmcap
-    hWcap (by omega)
+    hWcap (by wr_omega)
   obtain ⟨hfF1, hfF2, hfF3, hfF4, hfF5⟩ := refCore_frontFits hL hws hPn hPcap hN0
   clear hN0
   -- The depths.
@@ -92,9 +92,9 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
   clear hcs hinj hlt hlL hrL hdL hbu hroot
   -- The front.
   have hv1 := hv.withDep hdepL
-  have hCM : C (2 * d.k + 3) ≤ d.M := by omega
+  have hCM : C (2 * d.k + 3) ≤ d.M := by wr_omega
   have hC'M : C' ≤ d.M :=
-    le_trans (Nat.le_mul_of_pos_right C' (show 0 < 2 * d.k + 2 by omega)) (by omega)
+    le_trans (Nat.le_mul_of_pos_right C' (show 0 < 2 * d.k + 2 by wr_omega)) (by wr_omega)
   sep_step from (⟨d.numColors, d.φ, d.s, d.M, d.k, d.m, d.D, nid, d.W, d.hdr,
     { a with dep := dep1 }⟩ : RefClosurePhaseIn) with hFO
   -- The two counts of the front.
@@ -136,7 +136,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
   have hms : ms ≤ 14 * d.M * (d.s.n + 1) := by
     have h1 := refMs_le hFO.G_simple hFO.G_tw hM hFO.K_le hFO.ms_le hFO.capOut_le
     rw [hGn] at h1
-    exact le_trans h1 (Nat.mul_le_mul_left _ (by omega))
+    exact le_trans h1 (Nat.mul_le_mul_left _ (by wr_omega))
   have hN := refRefineNeed_le (h := d.hdr) (m := d.m) (kW := d.W.length) hPcap hmcap hWcap hms
   obtain ⟨hfM1, hfM2, hfM3, hfM4, hfM5, hfM6, hfM7⟩ :=
     refCore_midFits hL hws hPn hPcap hPell hN hend0 hxn
@@ -147,11 +147,11 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
   sep_apply (refBlock_join (q := hp) (a := pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp)
     (q' := pTabs + refFrontVWords d.M d.k d.hdr d.s.n)
     (S := refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) -
-      refFrontVWords d.M d.k d.hdr d.s.n) (by omega))
+      refFrontVWords d.M d.k d.hdr d.s.n) (by wr_omega))
   sep_apply (refBlock_split (q := hp) (a := refExpandSpace ms (dynEllAut d.k))
     (S := pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp +
       (refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) -
-        refFrontVWords d.M d.k d.hdr d.s.n)) (by omega))
+        refFrontVWords d.M d.k d.hdr d.s.n)) (by wr_omega))
   -- The middle.
   sep_step from (⟨(⟨d.numColors, d.φ, d.s, d.M, d.k, d.m, d.D, nid, d.W, d.hdr,
       { a with dep := dep1 }⟩ : RefClosurePhaseIn), A, lam, inXF, xToVF, vToXF, G, K_1, rootOut,
@@ -197,13 +197,13 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
       (refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) -
         refFrontVWords d.M d.k d.hdr d.s.n) - refExpandSpace ms (dynEllAut d.k))) := by
     clear * - hN' hend hES
-    omega
+    wr_omega
   have hCfgG : pCfgG + 6 < 2 ^ ws := by
     have h1 := hL.orderOut
     have h2 := hL.scrG
     have h3 := hL.tabs
     clear * - h1 h2 h3 hfF1
-    omega
+    wr_omega
   -- The memory of the back.
   sep_apply (refDXRest_join hp ms (dynEllAut d.k)
     (pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp +
@@ -249,14 +249,14 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
   have hblL : stF.dfs.blocks.length = d.hdr.cap := hGP.blk_len
   obtain ⟨-, ho1, ho2, ho3, ho4, -⟩ := h_9
   have ho5 : bagF.length = capOut * d.hdr.ell_aut := by rw [hPell]; exact h_12.1
-  have hAW : (A ++ d.W).length ≤ 3 * d.W.length := by rw [List.length_append]; omega
+  have hAW : (A ++ d.W).length ≤ 3 * d.W.length := by rw [List.length_append]; wr_omega
   have hV : hp + (refDXWords ms (dynEllAut d.k) + (2 * (2 ^ (dynEllAut d.k + 1) - 1) +
       (pTabs + refFrontVWords d.M d.k d.hdr d.s.n - hp +
       (refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1) -
         refFrontVWords d.M d.k d.hdr d.s.n) - refExpandSpace ms (dynEllAut d.k)))) = pTabs +
       (refRefineScrWords d.M d.k d.s.n - refFixedWords d.hdr.cap d.s.n (dynEllAut d.k + 1)) := by
     clear * - hN' hend hES
-    omega
+    wr_omega
   sep_apply (refZone1_le (q := pIsApp) hL.lens hL.selIdx hL.lamIdx hL.vToX hL.cBag hL.cfgZ rfl
     hisL hlamL hvL)
   sep_apply (refZone2_le (q := pOrder) (kW := d.W.length) hL.outHdr rfl hL.stack hL.resM rfl
@@ -294,7 +294,7 @@ theorem refRefineCore_meets {ws : ℕ} {prog : Program} {f depthP frontP midP ba
         (d.D.tree.appendices d.W.toFinset).card) * refFrontMv d.k := hXc
     rw [markSetRep_card hmark]
     rw [hWc, hAc] at h1
-    exact le_trans h1 (Nat.mul_le_mul_right _ (by omega))
+    exact le_trans h1 (Nat.mul_le_mul_right _ (by wr_omega))
   have hmsx : ms ≤ 14 * d.M * (xToVF.length + 1) := by
     have h1 := refMs_le hFO.G_simple hFO.G_tw hM hFO.K_le hFO.ms_le hFO.capOut_le
     rwa [hGn] at h1

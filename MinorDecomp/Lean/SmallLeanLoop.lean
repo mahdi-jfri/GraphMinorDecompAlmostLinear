@@ -41,7 +41,7 @@ def slOneBag (n : ℕ) : TreeDecomp := ⟨[List.range n], []⟩
 @[simp] lemma slOneBag_k (n : ℕ) : (slOneBag n).k = 1 := rfl
 
 lemma slOneBag_bag (n t : ℕ) (ht : t < 1) : (slOneBag n).bag t = Finset.range n := by
-  obtain rfl : t = 0 := by omega
+  obtain rfl : t = 0 := by wr_omega
   ext v; simp [slOneBag, TreeDecomp.bag]
 
 lemma slOneBag_not_adj (n : ℕ) (a b : Fin (slOneBag n).k) : ¬ (slOneBag n).tree.Adj a b := by
@@ -55,7 +55,7 @@ lemma slOneBag_isTreeDecomposition {G : Graph} (hG : G.IsValid) :
   have hT : (slOneBag G.n).tree.IsTree := by
     have : Nonempty (Fin (slOneBag G.n).k) := ⟨⟨0, by simp⟩⟩
     have : Subsingleton (Fin (slOneBag G.n).k) := ⟨fun a b => by
-      have ha := a.2; have hb := b.2; simp at ha hb; ext; omega⟩
+      have ha := a.2; have hb := b.2; simp at ha hb; ext; wr_omega⟩
     exact SimpleGraph.IsTree.of_subsingleton
   let t0 : Fin (slOneBag G.n).k := ⟨0, by simp⟩
   refine ⟨by simp [slOneBag], by simp [slOneBag], hT, fun _ => rfl, ?_, ?_, ?_, ?_⟩
@@ -71,11 +71,11 @@ lemma slOneBag_isTreeDecomposition {G : Graph} (hG : G.IsValid) :
       apply Subtype.ext; apply Fin.ext
       have ha : a.1.1 < 1 := a.1.2
       have hb : b.1.1 < 1 := b.1.2
-      omega
+      wr_omega
     rw [heq]
 
 lemma slBM_slOneBag (n : ℕ) : (slOneBag n).slBM n = List.replicate n 1 := by
-  simp [TreeDecomp.slBM, slOneBag_bag n 0 (by omega), wsMarks_range_eq]
+  simp [TreeDecomp.slBM, slOneBag_bag n 0 (by wr_omega), wsMarks_range_eq]
 
 lemma slDM_slOneBag (n : ℕ) : (slOneBag n).slDM = [0] := by
   simp only [TreeDecomp.slDM, slOneBag_k, List.range_one, List.flatMap_cons, List.flatMap_nil,
@@ -88,15 +88,15 @@ lemma slDM_slOneBag (n : ℕ) : (slOneBag n).slDM = [0] := by
 lemma leanPot_slOneBag (n k : ℕ) : (slOneBag n).leanPot k = bagPot k (Finset.range n) := by
   unfold TreeDecomp.leanPot
   rw [Fintype.sum_eq_single ⟨0, by simp⟩ (fun t ht => absurd (Fin.ext (by
-    have := t.2; simp at this; simp; omega)) ht)]
-  rw [slOneBag_bag n 0 (by omega)]
+    have := t.2; simp at this; simp; wr_omega)) ht)]
+  rw [slOneBag_bag n 0 (by wr_omega)]
 
 lemma slStepCost_mono {n m K K' s k : ℕ} (hK : K ≤ K') :
     slStepCost n m K s k ≤ slStepCost n m K' s k := by
   unfold slStepCost
   have h1 := slFindCost_mono (n := n) (m := m) (s := s) (k := k) hK
   have h2 := slRefineCost_mono (n := n) hK
-  omega
+  wr_omega
 
 /-! ## The loop -/
 
@@ -198,9 +198,9 @@ lemma bagPot_range_le (n k : ℕ) : bagPot k (Finset.range n) ≤ 4 ^ (4 * k) * 
   unfold bagPot
   rw [Finset.card_range]
   split_ifs with h
-  · exact Nat.mul_le_mul_left _ (by omega)
-  · calc 4 ^ n ≤ 4 ^ (4 * k) := Nat.pow_le_pow_right (by norm_num) (by omega)
-      _ ≤ 4 ^ (4 * k) * (n + 1) := Nat.le_mul_of_pos_right _ (by omega)
+  · exact Nat.mul_le_mul_left _ (by wr_omega)
+  · calc 4 ^ n ≤ 4 ^ (4 * k) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
+      _ ≤ 4 ^ (4 * k) * (n + 1) := Nat.le_mul_of_pos_right _ (by wr_omega)
 
 /-- The potential `Φ(𝒯)`, as a name that the unifier does not unfold (it is the measure of the
 loop). -/
@@ -235,13 +235,13 @@ theorem slLean_meets {w : ℕ} {p : Program} {f sp fl : ℕ} (hp : p.procs[f]? =
   unfold slLeanCost
   rw [hΦ₀, hT]
   rw [hΦ₀] at hP
-  have hw1 : 1 < 2 ^ w := by have := hRw.2; omega
+  have hw1 : 1 < 2 ^ w := by have := hRw.2; wr_omega
   sep_apply (assn_list_replicate_split bm x.G.n (x.P * x.G.n) ((x.P - 1) * x.G.n) 0 (by
-    obtain ⟨c, hc⟩ : ∃ c, x.P = c + 1 := ⟨x.P - 1, by omega⟩
+    obtain ⟨c, hc⟩ : ∃ c, x.P = c + 1 := ⟨x.P - 1, by wr_omega⟩
     rw [hc, Nat.add_sub_cancel]; ring))
   sep_apply (assn_list_replicate_split dm 1 (x.P * x.P) (x.P * x.P - 1) 0 (by
-    have : 1 ≤ x.P * x.P := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by omega) (by omega))
-    omega))
+    have : 1 ≤ x.P * x.P := Nat.one_le_iff_ne_zero.mpr (Nat.mul_ne_zero (by wr_omega) (by wr_omega))
+    wr_omega))
   sep_step from ((List.replicate x.G.n 0, 1) : List ℕ × ℕ)
   sep_step
   sep_step
@@ -293,43 +293,43 @@ theorem slLean_meets {w : ℕ} {p : Program} {f sp fl : ℕ} (hp : p.procs[f]? =
     subst hgk
     have hc : SlCond x.G x.s x.k D := ⟨hG, hD, hunbr, hadh, hk, hks⟩
     have hkpot := D.k_le_leanPot x.k
-    have hKP : D.k + D.k + 1 ≤ x.P := by omega
-    have hKΦ : D.k ≤ Φ₀ := by omega
+    have hKP : D.k + D.k + 1 ≤ x.P := by wr_omega
+    have hKΦ : D.k ≤ Φ₀ := by wr_omega
     have hcost := slStepCost_mono (n := x.G.n) (m := x.G.m) (s := x.s) (k := x.k) hKΦ
-    have hm1 : min D.k 1 = 1 := by omega
+    have hm1 : min D.k 1 = 1 := by wr_omega
     have hc' : (slStepCost x.G.n x.G.m D.k x.s x.k : ℤ) + 43 ≤ T := by
-      exact_mod_cast (show slStepCost x.G.n x.G.m D.k x.s x.k + 43 ≤ T by omega)
+      exact_mod_cast (show slStepCost x.G.n x.G.m D.k x.s x.k + 43 ≤ T by wr_omega)
     sep_step
     sep_step from (((⟨x.G, x.N, x.s, x.k, D, 0, 0, x.vn, ⟨buf, ob, vb, Z₁, Z₂, Zd⟩, rs⟩ :
       SlRowArg), x.P) : SlRowArg × ℕ)
     · -- the credits of the next turn
       rcases h_3 with ⟨rfl, rfl, -⟩ | ⟨hgpos, -, -, -, -, hpot'⟩
-      · rw [hm1, show min 0 1 = 0 from rfl]; push_cast; ring_nf; linarith
-      · have hm2 : min g 1 = 1 := by omega
-        have hlt : slPot x.k D' + 1 ≤ slPot x.k D := by rw [slPot_eq, slPot_eq]; omega
+      · rw [hm1, show min 0 1 = 0 from rfl]; push_cast; ring_nf; wr_linarith
+      · have hm2 : min g 1 = 1 := by wr_omega
+        have hlt : slPot x.k D' + 1 ≤ slPot x.k D := by rw [slPot_eq, slPot_eq]; wr_omega
         have hmul : ((slPot x.k D' : ℤ) + 1) * T ≤ (slPot x.k D : ℤ) * T :=
           mul_le_mul_of_nonneg_right (by exact_mod_cast hlt) (by positivity)
-        rw [hm1, hm2]; push_cast; ring_nf; ring_nf at hmul; linarith
+        rw [hm1, hm2]; push_cast; ring_nf; ring_nf at hmul; wr_linarith
     · -- the measure goes down
       rcases h_3 with ⟨rfl, rfl, -⟩ | ⟨hgpos, -, -, -, -, hpot'⟩
-      · omega
-      · rw [slPot_eq, slPot_eq]; omega
+      · wr_omega
+      · rw [slPot_eq, slPot_eq]; wr_omega
     · -- the invariant of the next turn
       rcases h_3 with ⟨rfl, rfl, hl, hnone⟩ | ⟨hgpos, hgk', hrs', hD', hadh', hpot'⟩
       · exact ⟨hD, hadh, hpot, h_1, Or.inl ⟨rfl, rfl, hl, hnone⟩⟩
-      · exact ⟨hD', hadh', by omega, h_1, Or.inr ⟨hgk', hrs'⟩⟩
+      · exact ⟨hD', hadh', by wr_omega, h_1, Or.inr ⟨hgk', hrs'⟩⟩
   · obtain ⟨hD, hadh, hpot, hqf, ⟨-, rfl, hl, hnone⟩ | ⟨hgk, -⟩⟩ := hinv
     · have hlean : D.IsLean x.G x.k := (TreeDecomp.isLean_iff_no_nonLeanWitness hD).mpr
         ⟨hadh, fun ⟨A, B, t₁, t₂, hw⟩ => hnone A B t₁ t₂ hw⟩
       have hkΦ : D.k ≤ bagPot x.k (Finset.range x.G.n) := by
-        have := D.k_le_leanPot x.k; omega
+        have := D.k_le_leanPot x.k; wr_omega
       sep_run
     · exfalso
       have : Nonempty (Fin D.k) := hD.2.2.1.1.nonempty
       have := Fin.pos_iff_nonempty.mpr this
-      omega
+      wr_omega
   · rw [slPot_eq, leanPot_slOneBag, hΦ₀, List.length_replicate, min_self]
-    push_cast; ring_nf; omega
+    push_cast; ring_nf; wr_omega
   · exact ⟨slOneBag_isTreeDecomposition hG, fun a b h => absurd h (slOneBag_not_adj _ a b),
       by rw [leanPot_slOneBag, hΦ₀], hq, Or.inr ⟨rfl, hrs⟩⟩
 

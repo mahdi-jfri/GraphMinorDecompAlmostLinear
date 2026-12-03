@@ -334,7 +334,7 @@ private theorem cell_shared_near_left (ti : Fin sph.cells.length) (pi : Fin D.ne
   · rw [hjEq, (D.nearCellOf_pve tj).2.1] at hvj
     have htne : ti ≠ tj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.nearIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     have hport := sph.cell_np _ (List.getElem_mem ti.2) v hvi (sph.cell_sh ti tj htne v hvi hvj)
     obtain ⟨z, hz, hlz⟩ := (sph.refs ti).port_in_faceA v hport
     exact (D.isNode_iff v).mpr (Or.inr (Or.inr (Or.inr
@@ -391,7 +391,7 @@ private theorem cell_shared_farA_left (ki : Fin I.Ma.cells.length) (pi : Fin D.f
   · rw [hjEq, (D.farACellOf_pve kj).2.1] at hvj
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact D.from_farA_cell ki hki hvi (I.Ma.cell_sh ki kj hkne v hvi hvj)
   · rw [hjEq, (D.farRACellOf_pve kj).2.1] at hvj
     exact D.from_farA_cell ki hki hvi
@@ -423,7 +423,7 @@ private theorem cell_shared_farRA_left (ki : Fin I.MA.cells.length) (pi : Fin D.
   · rw [hjEq, (D.farRACellOf_pve kj).2.1] at hvj
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRAIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact D.from_farRA_cell ki hki hvi (I.MA.cell_sh ki kj hkne v hvi hvj)
   · rw [hjEq, (D.farRBCellOf_pve kj).2.1] at hvj
     exact absurd (Or.inr ⟨_, List.getElem_mem kj.2, hvj⟩)
@@ -455,7 +455,7 @@ private theorem cell_shared_farRB_left (ki : Fin I.MB.cells.length) (pi : Fin D.
   · rw [hjEq, (D.farRBCellOf_pve kj).2.1] at hvj
     have hkne : ki ≠ kj := fun h => hne (by
       have hp : pi.1 = pj.1 := (List.Nodup.getElem_inj_iff D.farRBIdx_nd).mp (hpi.trans (h.trans hpj.symm))
-      omega)
+      wr_omega)
     exact D.from_farRB_cell ki hki hvi (I.MB.cell_sh ki kj hkne v hvi hvj)
 
 private theorem cell_shared (i j : Fin D.allCells.length) (hij : i ≠ j) {v : ℕ}

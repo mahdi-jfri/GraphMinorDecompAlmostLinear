@@ -366,7 +366,7 @@ theorem dx_facts :
   · have hh := expandedTD_height_le (ℓ := leanDynWidth d.k) hp.ds_in hp.ds_exp hp.mX_le
     have := hp.ds_height
     change hp.DX.tree.height hp.DX.tree.root ≤ _ at hh
-    omega
+    wr_omega
   · exact le_trans (expandedTD_size_le (ℓ := leanDynWidth d.k) hp.ds_in)
       (Nat.mul_le_mul_left _ hp.ms_le)
 

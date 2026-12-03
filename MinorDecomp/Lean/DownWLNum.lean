@@ -186,7 +186,7 @@ theorem IsContractedState.parNode_eq (hV : S.Valid G) (hC : IsContractedState S 
   unfold parNode otherEnd
   rw [hpar', h0, h1]
   unfold cMap
-  rcases hends with ⟨k0, k1⟩ | ⟨k0, k1⟩ <;> rw [k0, k1] <;> split_ifs <;> omega
+  rcases hends with ⟨k0, k1⟩ | ⟨k0, k1⟩ <;> rw [k0, k1] <;> split_ifs <;> wr_omega
 
 /-- The parent of `u` is `v` when `te` is the parent edge of `u`. -/
 private lemma IsContractedState.parNode_u (hV : S.Valid G) (hC : IsContractedState S S' te u v)
@@ -249,8 +249,8 @@ lemma sMap_of_ne {t n x : ℕ} (h : x ≠ n) : sMap t n x = x := by
 lemma SBDState.Valid.two_le_degree' (hV : S.Valid G) (x : S.ActiveNode)
     (hx : S.nIsLeaf.getD x.1 0 = 0) : 2 ≤ S.activeTree.degree x := by
   by_contra hlt
-  have h1 := (hV.leaf_flag x).1.mpr (by omega)
-  omega
+  have h1 := (hV.leaf_flag x).1.mpr (by wr_omega)
+  wr_omega
 
 /-- A hyperedge of the arena of `t` below the parent comes from a half-edge of `t` other than the
 parent edge. -/
@@ -342,7 +342,7 @@ theorem IsSplitState.parNode_map (hV : S.Valid G) (hSp : IsSplitState S S' t C m
     (hxr : x.1 ≠ S.root) : sMap t S.nodeNext (S'.parNode x.1) = S.parNode x.1 := by
   obtain ⟨p, hp, hxp, -, hte', hends⟩ := hV.parNode_spec x hxr
   have hpar' := hSp.nParEdge_eq hV hCp x
-  set te' := S.nParEdge.getD x.1 0 with hte'_def
+  wr_set te' := S.nParEdge.getD x.1 0 with hte'_def
   have hvx := hV.te_valid te' hte'
   have hxn : x.1 ≠ S.nodeNext := (hV.active_lt x.1 x.2.1 x.2.2).ne
   have hpn : p.1 ≠ S.nodeNext := (hV.active_lt p.1 p.2.1 p.2.2).ne
@@ -379,15 +379,15 @@ theorem IsSplitState.parNode_map (hV : S.Valid G) (hSp : IsSplitState S S' t C m
     rw [k0, k1]
     simp only [hk0', ↓reduceIte]
     by_cases hq : S.hTorsoE.getD (2 * te' + 1) 0 ∈ C
-    · simp only [hq, and_true]; split_ifs <;> omega
-    · simp only [hq, and_false, ↓reduceIte]; split_ifs <;> omega
+    · simp only [hq, and_true]; split_ifs <;> wr_omega
+    · simp only [hq, and_false, ↓reduceIte]; split_ifs <;> wr_omega
   · have hk1' := hk1 k1
     rw [k1] at hk1'
     rw [k0, k1]
     simp only [hk1', ↓reduceIte]
     by_cases hq : S.hTorsoE.getD (2 * te') 0 ∈ C
-    · simp only [hq, and_true]; split_ifs <;> omega
-    · simp only [hq, and_false, ↓reduceIte]; split_ifs <;> omega
+    · simp only [hq, and_true]; split_ifs <;> wr_omega
+    · simp only [hq, and_false, ↓reduceIte]; split_ifs <;> wr_omega
 
 /-- **A split keeps the sides towards the parents of the old nodes.** -/
 theorem IsSplitState.downSide_eq (hVA : S.ValidAdh G) (hSp : IsSplitState S S' t C mapOut)

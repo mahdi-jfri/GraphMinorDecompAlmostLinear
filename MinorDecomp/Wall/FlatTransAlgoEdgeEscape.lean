@@ -32,9 +32,9 @@ theorem flatTerminalEdge_escape {G : Graph} (hG : G.IsValid)
       exact hv'.symm ▸ hb
   · intro i hi hil
     simp only [List.length_cons, List.length_nil] at hil
-    omega
+    wr_omega
   · intro i hi
-    have hi0 : i = 0 := by simp only [List.length_cons, List.length_nil] at hi; omega
+    have hi0 : i = 0 := by simp only [List.length_cons, List.length_nil] at hi; wr_omega
     subst i
     exact ⟨e, he, Or.inl ⟨rfl, rfl⟩⟩
 

@@ -41,10 +41,10 @@ lemma slX_of_digits {L l ds : List ℕ} {o : ℕ} (hl : ∀ u ∈ l, u ∈ L) (j
   induction j with
   | zero => simp [slX]
   | succ j ih =>
-    rw [slX_succ, ih (fun i hi => hds i (by omega)), List.take_add_one, List.toFinset_append]
+    rw [slX_succ, ih (fun i hi => hds i (by wr_omega)), List.take_add_one, List.toFinset_append]
     congr 1
     unfold slXd
-    rw [hds j (by omega)]
+    rw [hds j (by wr_omega)]
     unfold slDig
     by_cases hj : j < l.length
     · have hmem := hl _ (List.getElem_mem hj)
@@ -54,7 +54,7 @@ lemma slX_of_digits {L l ds : List ℕ} {o : ℕ} (hl : ∀ u ∈ l, u ∈ L) (j
         List.getElem_idxOf hlt, List.getElem?_eq_getElem hj]
       simp
     · simp only [hj, ↓reduceDIte]
-      rw [ite_eq_right (lt_irrefl _), List.getElem?_eq_none (by omega)]
+      rw [ite_eq_right (lt_irrefl _), List.getElem?_eq_none (by wr_omega)]
       simp
 
 /-- The digit vector of `X₁, X₂`: the first `kk` digits pick `X₁` from `L₁`, the others pick
@@ -78,13 +78,13 @@ lemma exists_digits {L₁ L₂ : List ℕ} {kk : ℕ} {X₁ X₂ : Finset ℕ} (
     · exact slDig_le _ _ _
   · have e := slX_of_digits (L := L₁) (l := X₁.toList) (ds := slDigits L₁ L₂ X₁ X₂ kk) (o := 0)
       (fun u hu => List.mem_toFinset.mp (h₁ (Finset.mem_toList.mp hu))) kk (fun i hi => by
-        rw [List.getD_eq_getElem _ _ (by simp [slDigits]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [slDigits]; wr_omega)]
         simp [slDigits, hi])
     rw [e, List.take_of_length_le (by rw [Finset.length_toList]; exact hc₁),
       Finset.toList_toFinset]
   · have e := slX_of_digits (L := L₂) (l := X₂.toList) (ds := slDigits L₁ L₂ X₁ X₂ kk) (o := kk)
       (fun u hu => List.mem_toFinset.mp (h₂ (Finset.mem_toList.mp hu))) kk (fun i hi => by
-        rw [List.getD_eq_getElem _ _ (by simp [slDigits]; omega)]
+        rw [List.getD_eq_getElem _ _ (by simp [slDigits]; wr_omega)]
         simp [slDigits])
     rw [e, List.take_of_length_le (by rw [Finset.length_toList]; exact hc₂),
       Finset.toList_toFinset]
@@ -169,20 +169,20 @@ theorem slBagList_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
   sep_step
   sep_for fun v => ⟨[bm, n, t, l, (D.slBagL v t).length, v], v ≤ n, 30 * (n - v) + 5,
     [Assn.list bm (D.slBM n), Assn.list l (D.slBagL v t ++ Z.drop (D.slBagL v t).length)]⟩
-  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; nlinarith
+  · have hl1 : t * n + v < (D.slBM n).length := by rw [TreeDecomp.length_slBM]; wr_nlinarith
     have e1 := D.getElem_slBM n ht hhi hl1
     have hcv := D.length_slBagL_le v t
     have hnw : n < 2 ^ w := by
       rcases Nat.eq_zero_or_pos D.k with h0 | h0
-      · omega
-      · nlinarith
+      · wr_omega
+      · wr_nlinarith
     rw [TreeDecomp.slBagL_succ]
     sep_step
     · rw [e1] at hcond
       have hvt : v ∈ D.bag t := by
         by_contra h; rw [ite_eq_right h] at hcond; exact absurd hcond (by norm_num)
       rw [ite_eq_left_of_eq_true _ _ (eq_true hvt)]
-      have hlt : (D.slBagL v t).length < Z.length := by omega
+      have hlt : (D.slBagL v t).length < Z.length := by wr_omega
       sep_step
       rw [set_append_drop hlt]
       sep_run
@@ -299,8 +299,8 @@ theorem slSmall_meets {w : ℕ} {p : Program} {f ba al rc : ℕ}
     Meets w p f ((slSmallSpec w).withCost fun x _ => slSmallCost x) := by
   sep_enter ⟨G, D, kk, t₁, t₂, Z₁, Z₂, Zd⟩ with hG hD ht₁ ht₂ hZ₁ hZ₂ hZd hfit hh hkw hw
   have hKn := hfit.mul_n
-  have hw1 : 1 < 2 ^ w := by omega
-  have hn1 : G.n + 1 < 2 ^ w := by unfold SlFits at hfit; nlinarith
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  have hn1 : G.n + 1 < 2 ^ w := by unfold SlFits at hfit; wr_nlinarith
   have hb₁ := D.length_slBagL_le G.n t₁
   have hb₂ := D.length_slBagL_le G.n t₂
   have hL₁ : ∀ u ∈ D.slBagL G.n t₁, u < G.n := fun u hu => TreeDecomp.lt_of_mem_slBagL hu
@@ -322,7 +322,7 @@ theorem slSmall_meets {w : ℕ} {p : Program} {f ba al rc : ℕ}
   unfold slSmallCost
   rw [hc]
   push_cast
-  omega
+  wr_omega
 
 /-! ## What the outcome says about witnesses -/
 
@@ -342,10 +342,10 @@ theorem not_isNonLeanWitness_of_slSmall {G : Graph} (hG : G.IsValid) {k : ℕ} {
   rcases min_le_iff.mp hle with hle | hle
   · rcases min_le_iff.mp hle with hle | hle
     · rcases TreeDecomp.slAlpha_cases hD.2.2.1 (TreeDecomp.bag_subset_range hD) k t₁ t₂ with hα | ⟨A', hA', hc'⟩
-      · exact Or.inl (by omega)
-      · exact Or.inr ⟨A', hA', by omega⟩
+      · exact Or.inl (by wr_omega)
+      · exact Or.inr ⟨A', hA', by wr_omega⟩
     · exact Or.inl hle
-  · exact Or.inl (by omega)
+  · exact Or.inl (by wr_omega)
 
 /-- If the test of two small bags returns `1` with the sets `X₁, X₂` and the separator `S`, then
 every separation `(A, B)` with `X₁ ⊆ A`, `X₂ ⊆ B` and `A ∩ B = S` gives a non-`k`-lean-witness
@@ -368,9 +368,9 @@ theorem isNonLeanWitness_of_slSmall {G : Graph} {k : ℕ} {D : TreeDecomp}
   have hc₂ : X₂.card ≤ (D.bag t₂ ∩ B).card :=
     Finset.card_le_card (Finset.subset_inter h₂ hB)
   subst hAB
-  refine ⟨hsep, by omega, by omega, by omega, fun A' hA' => ?_⟩
+  refine ⟨hsep, by wr_omega, by wr_omega, by wr_omega, fun A' hA' => ?_⟩
   have := TreeDecomp.slAlpha_le_adh hD.2.2.1 (TreeDecomp.bag_subset_range hD) k hA'
-  omega
+  wr_omega
 
 /-- If the test of two small bags returns `1` with the hit `(R, S)`, then
 `(R, (V(G) \ R) ∪ S, t₁, t₂)` is a non-`k`-lean-witness, by `isNonLeanWitness_of_slSmall`. -/
@@ -392,7 +392,7 @@ lemma slRecCostAux_le {C b₁ b₂ kk b : ℕ} (h₁ : b₁ ≤ b) (h₂ : b₂ 
   induction r generalizing i with
   | zero => simp [slRecCostAux]
   | succ r ih =>
-    have hB : slBnd b₁ b₂ kk i + 1 ≤ b + 1 := by unfold slBnd; split_ifs <;> omega
+    have hB : slBnd b₁ b₂ kk i + 1 ≤ b + 1 := by unfold slBnd; split_ifs <;> wr_omega
     have hP : 80 * (b + 2) ≤ (b + 2) ^ r * (C + 160) :=
       le_trans hC (Nat.le_mul_of_pos_left _ (by positivity))
     have ih' := ih (i + 1)
@@ -402,8 +402,8 @@ lemma slRecCostAux_le {C b₁ b₂ kk b : ℕ} (h₁ : b₁ ≤ b) (h₂ : b₂ 
         = (slBnd b₁ b₂ kk i + 1) * (slRecCostAux C b₁ b₂ kk r (i + 1) + 80) + 80 := rfl
       _ ≤ (b + 1) * (P + 80) + 80 := by
           have := Nat.mul_le_mul hB (Nat.add_le_add_right ih' 80)
-          omega
-      _ ≤ (b + 2) * P := by nlinarith
+          wr_omega
+      _ ≤ (b + 2) * P := by wr_nlinarith
       _ = (b + 2) ^ (r + 1) * (C + 160) := by rw [← hPe]; ring
 
 /-- The cost of the test of two small bags with at most `b ≤ n` vertices each is
@@ -413,11 +413,11 @@ lemma slSmallCost_le {x : SlSmallArg} {b : ℕ} (h₁ : (x.D.slBagL x.G.n x.t₁
     slSmallCost x ≤ 2 * (40 * x.G.n + 20) + slAlphaCost x.D.k x.G.n +
       (b + 2) ^ (x.kk + x.kk) * (slLeafCost x.G.n x.G.m x.kk + 160) + 80 := by
   unfold slSmallCost
-  have hC : 80 * (b + 2) ≤ slLeafCost x.G.n x.G.m x.kk + 160 := by unfold slLeafCost; nlinarith
+  have hC : 80 * (b + 2) ≤ slLeafCost x.G.n x.G.m x.kk + 160 := by unfold slLeafCost; wr_nlinarith
   have := slRecCostAux_le (kk := x.kk) h₁ h₂ hC (x.kk + x.kk - 0) 0
   simp only [Nat.sub_zero] at this
   unfold slRecCost
   simp only [Nat.sub_zero]
-  omega
+  wr_omega
 
 end MinorDecomp

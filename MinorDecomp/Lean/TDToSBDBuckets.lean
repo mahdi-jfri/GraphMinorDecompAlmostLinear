@@ -87,19 +87,19 @@ private lemma allPush_fst_nodup : (X.allPush.map Prod.fst).Nodup := by
   simp only [allPush, leafPush, brPush, List.map_append, List.map_map]
   refine List.nodup_append.mpr ⟨?_, ?_, ?_⟩
   · exact (List.nodup_range).map (fun a b h => by simpa using h)
-  · exact ((List.nodup_range).filter _).map (fun a b h => by simp at h; omega)
+  · exact ((List.nodup_range).filter _).map (fun a b h => by simp at h; wr_omega)
   · intro a ha b hb hab
     simp only [List.mem_map, List.mem_range, Function.comp, List.mem_filter] at ha hb
     obtain ⟨e, he, rfl⟩ := ha
     obtain ⟨b', -, rfl⟩ := hb
-    omega
+    wr_omega
 
 lemma allPush_bounds : ∀ so ∈ X.allPush, 1 ≤ so.1 ∧ so.1 < X.N + X.D.k + 1 := by
   classical
   intro so hso
   simp only [allPush, leafPush, brPush, List.mem_append, List.mem_map, List.mem_range,
     List.mem_filter] at hso
-  rcases hso with ⟨e, he, rfl⟩ | ⟨b, ⟨hb, _⟩, rfl⟩ <;> simp <;> omega
+  rcases hso with ⟨e, he, rfl⟩ | ⟨b, ⟨hb, _⟩, rfl⟩ <;> simp <;> wr_omega
 
 lemma allPush_buckets : ∀ so ∈ X.allPush, so.2 < X.D.k + 1 := by
   classical
@@ -107,12 +107,12 @@ lemma allPush_buckets : ∀ so ∈ X.allPush, so.2 < X.D.k + 1 := by
   simp only [allPush, leafPush, brPush, List.mem_append, List.mem_map, List.mem_range,
     List.mem_filter] at hso
   rcases hso with ⟨e, he, rfl⟩ | ⟨b, ⟨hb, _⟩, rfl⟩
-  · have := X.nbVal_le (X.att e); simp; omega
+  · have := X.nbVal_le (X.att e); simp; wr_omega
   · have hpv : X.nbL.getD (X.par.getD b 0) 0 = X.nbVal (X.hR.parFin ⟨b, hb⟩) :=
       X.getD_nbL (X.hR.parFin ⟨b, hb⟩)
     have := X.nbVal_le (X.hR.parFin ⟨b, hb⟩)
     simp only
-    omega
+    wr_omega
 
 /-- The heads and links after all pushes. -/
 @[expose] noncomputable def bk : List ℕ × List ℕ :=
@@ -199,8 +199,8 @@ theorem tdsBuckets_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
       Assn.list parP X.par, Assn.list hdP (pushes hd0 nx0 (X.leafPush e)).1,
       Assn.list nxP (pushes hd0 nx0 (X.leafPush e)).2]⟩) with o
   · obtain ⟨hP1, hP2⟩ := hlen (X.leafPush e)
-    have hae : attL[e]'(by omega) = (X.att e).1 := getElem_eq_of_getD _ (hag e hhi)
-    have hno : X.nbL[attL[e]'(by omega)]'(by rw [hae, hnl]; exact (X.att e).2) =
+    have hae : attL[e]'(by wr_omega) = (X.att e).1 := getElem_eq_of_getD _ (hag e hhi)
+    have hno : X.nbL[attL[e]'(by wr_omega)]'(by rw [hae, hnl]; exact (X.att e).2) =
         X.nbVal (X.att e) := getElem_eq_of_getD _ (by rw [hae]; exact X.getD_nbL _)
     have hnk := X.nbVal_le (X.att e)
     have hq : pushes hd0 nx0 (X.leafPush (e + 1)) =
@@ -209,18 +209,18 @@ theorem tdsBuckets_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
             ((pushes hd0 nx0 (X.leafPush e)).1.getD (X.nbVal (X.att e)) 0)) := by
       rw [leafPush_succ, pushes_append]; rfl
     have hq1 : (pushes hd0 nx0 (X.leafPush e)).1.set
-        (X.nbL[attL[e]'(by omega)]'(by rw [hae, hnl]; exact (X.att e).2)) (e + 1) =
+        (X.nbL[attL[e]'(by wr_omega)]'(by rw [hae, hnl]; exact (X.att e).2)) (e + 1) =
         (pushes hd0 nx0 (X.leafPush (e + 1))).1 := by rw [hq, hno]
-    have hr : (pushes hd0 nx0 (X.leafPush e)).1[X.nbL[attL[e]'(by omega)]'(by
-          rw [hae, hnl]; exact (X.att e).2)]'(by rw [hno, hP1]; omega) =
+    have hr : (pushes hd0 nx0 (X.leafPush e)).1[X.nbL[attL[e]'(by wr_omega)]'(by
+          rw [hae, hnl]; exact (X.att e).2)]'(by rw [hno, hP1]; wr_omega) =
         (pushes hd0 nx0 (X.leafPush e)).1.getD (X.nbVal (X.att e)) 0 :=
       getElem_eq_of_getD _ (by rw [hno])
     have hq2 : (pushes hd0 nx0 (X.leafPush e)).2.set (e + 1)
-        ((pushes hd0 nx0 (X.leafPush e)).1[X.nbL[attL[e]'(by omega)]'(by
-          rw [hae, hnl]; exact (X.att e).2)]'(by rw [hno, hP1]; omega)) =
+        ((pushes hd0 nx0 (X.leafPush e)).1[X.nbL[attL[e]'(by wr_omega)]'(by
+          rw [hae, hnl]; exact (X.att e).2)]'(by rw [hno, hP1]; wr_omega)) =
         (pushes hd0 nx0 (X.leafPush (e + 1))).2 := by
       rw [hr, hq]
-    have hq3 : X.nbL[attL[e]'(by omega)]'(by rw [hae, hnl]; exact (X.att e).2) ≤ X.D.k := by
+    have hq3 : X.nbL[attL[e]'(by wr_omega)]'(by rw [hae, hnl]; exact (X.att e).2) ≤ X.D.k := by
       rw [hno]; exact hnk
     clear hq hr
     sep_run
@@ -233,29 +233,29 @@ theorem tdsBuckets_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
         Assn.list parP X.par, Assn.list hdP (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1,
         Assn.list nxP (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).2]⟩) with o
     · obtain ⟨hQ1, hQ2⟩ := hlen (X.leafPush X.N ++ X.brPush b)
-      have hbb : X.brL[b]'(by omega) = X.flagF X.IsBr ⟨b, hhi⟩ :=
+      have hbb : X.brL[b]'(by wr_omega) = X.flagF X.IsBr ⟨b, hhi⟩ :=
         getElem_eq_of_getD _ (X.getD_brL ⟨b, hhi⟩)
-      have hzb : X.zL[b]'(by omega) = X.flagF X.IsZ ⟨b, hhi⟩ :=
+      have hzb : X.zL[b]'(by wr_omega) = X.flagF X.IsZ ⟨b, hhi⟩ :=
         getElem_eq_of_getD _ (X.getD_zL ⟨b, hhi⟩)
       have hok : X.BrOk b ↔ X.IsBr ⟨b, hhi⟩ ∧ ¬ X.IsZ ⟨b, hhi⟩ :=
-        ⟨fun ⟨_, _, h1, h2⟩ => ⟨h1, h2⟩, fun ⟨h1, h2⟩ => ⟨by omega, hhi, h1, h2⟩⟩
+        ⟨fun ⟨_, _, h1, h2⟩ => ⟨h1, h2⟩, fun ⟨h1, h2⟩ => ⟨by wr_omega, hhi, h1, h2⟩⟩
       have hsame : ¬ X.BrOk b → pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b) =
           pushes hd0 nx0 (X.leafPush X.N ++ X.brPush (b + 1)) := fun h => by
         rw [brPush_succ, ite_eq_right_of_eq_false _ _ (eq_false h), List.append_nil]
       by_cases h1 : X.IsBr ⟨b, hhi⟩
-      · have hc1 : 0 < X.brL[b]'(by omega) := by rw [hbb]; exact X.flagF_pos.mpr h1
+      · have hc1 : 0 < X.brL[b]'(by wr_omega) := by rw [hbb]; exact X.flagF_pos.mpr h1
         by_cases h2 : X.IsZ ⟨b, hhi⟩
-        · have hc2 : ¬ X.zL[b]'(by omega) = 0 := by
+        · have hc2 : ¬ X.zL[b]'(by wr_omega) = 0 := by
             rw [hzb]; exact fun h => (X.flagF_eq_zero.mp h) h2
           have hs := hsame (fun h => (hok.mp h).2 h2)
           have hs1 := congrArg Prod.fst hs
           have hs2 := congrArg Prod.snd hs
           clear hsame hok hbb hzb hs
           sep_run
-        · have hc2 : X.zL[b]'(by omega) = 0 := by rw [hzb]; exact X.flagF_eq_zero.mpr h2
+        · have hc2 : X.zL[b]'(by wr_omega) = 0 := by rw [hzb]; exact X.flagF_eq_zero.mpr h2
           have hpk : X.par.getD b 0 < X.D.k := X.hR.par_lt ⟨b, hhi⟩
-          have hpb : X.par[b]'(by omega) = X.par.getD b 0 := getElem_eq_of_getD _ rfl
-          have hnb : X.nbL[X.par[b]'(by omega)]'(by omega) = X.nbL.getD (X.par.getD b 0) 0 :=
+          have hpb : X.par[b]'(by wr_omega) = X.par.getD b 0 := getElem_eq_of_getD _ rfl
+          have hnb : X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega) = X.nbL.getD (X.par.getD b 0) 0 :=
             getElem_eq_of_getD _ (by rw [hpb])
           have hnk : X.nbL.getD (X.par.getD b 0) 0 ≤ X.D.k := by
             have := X.nbVal_le (X.hR.parFin ⟨b, hhi⟩)
@@ -269,22 +269,22 @@ theorem tdsBuckets_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = s
             rw [brPush_succ, ite_eq_left_of_eq_true _ _ (eq_true (hok.mpr ⟨h1, h2⟩)), ← List.append_assoc,
               pushes_append]; rfl
           have hq1 : (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1.set
-              (X.nbL[X.par[b]'(by omega)]'(by omega)) (X.N + b + 1) =
+              (X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega)) (X.N + b + 1) =
               (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush (b + 1))).1 := by rw [hq, hnb]
           have hr : (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1[X.nbL[X.par[b]'(by
-                omega)]'(by omega)]'(by rw [hnb, hQ1]; omega) =
+                wr_omega)]'(by wr_omega)]'(by rw [hnb, hQ1]; wr_omega) =
               (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1.getD
                 (X.nbL.getD (X.par.getD b 0) 0) 0 := getElem_eq_of_getD _ (by rw [hnb])
           have hq2 : (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).2.set (X.N + b + 1)
-              ((pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1[X.nbL[X.par[b]'(by omega)]'(by
-                omega)]'(by rw [hnb, hQ1]; omega)) =
+              ((pushes hd0 nx0 (X.leafPush X.N ++ X.brPush b)).1[X.nbL[X.par[b]'(by wr_omega)]'(by
+                wr_omega)]'(by rw [hnb, hQ1]; wr_omega)) =
               (pushes hd0 nx0 (X.leafPush X.N ++ X.brPush (b + 1))).2 := by
             rw [hr, hq]
-          have hq3 : X.nbL[X.par[b]'(by omega)]'(by omega) ≤ X.D.k := by rw [hnb]; exact hnk
+          have hq3 : X.nbL[X.par[b]'(by wr_omega)]'(by wr_omega) ≤ X.D.k := by rw [hnb]; exact hnk
           clear hq hr hsame hok hbb hzb
           sep_run
-      · have hc1 : ¬ 0 < X.brL[b]'(by omega) := by
-          rw [hbb]; have := X.flagF_eq_zero.mpr h1; omega
+      · have hc1 : ¬ 0 < X.brL[b]'(by wr_omega) := by
+          rw [hbb]; have := X.flagF_eq_zero.mpr h1; wr_omega
         have hs := hsame (fun h => h1 (hok.mp h).1)
         have hs1 := congrArg Prod.fst hs
         have hs2 := congrArg Prod.snd hs
@@ -348,7 +348,7 @@ private lemma set_copyVals {ar done buf : List ℕ} {s : ℕ} (h : done.length <
   rw [← hl, List.set_append_right _ _ (le_refl _), Nat.sub_self, hl]
   obtain ⟨y, ys, hy⟩ : ∃ y ys, buf.drop done.length = y :: ys := by
     cases h' : buf.drop done.length with
-    | nil => simp at h'; omega
+    | nil => simp at h'; wr_omega
     | cons y ys => exact ⟨y, ys, rfl⟩
   have hys : buf.drop (done.length + 1) = ys := by
     rw [← List.drop_drop, hy]; rfl
@@ -379,18 +379,18 @@ theorem tdsCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have hs_in : s ∈ x.slots := by rw [hsplit]; simp
       have hs_ar := har s hs_in
       have hlen0 : x.slots.length = done.length + rest.length + 1 := by
-        rw [hsplit]; simp; omega
-      have hnx : s < x.nx.length := by omega
+        rw [hsplit]; simp; wr_omega
+      have hnx : s < x.nx.length := by wr_omega
       have htail : ValidSLL (x.nx.getD s 0) x.nx x.cap rest := hsl.tail
       have htail' : ValidSLL (rest.headD 0) x.nx x.cap rest := htail.head_eq ▸ htail
-      have har_g : x.ar[s - 1]'(by omega) = x.ar.getD (s - 1) 0 := getElem_eq_of_getD _ rfl
+      have har_g : x.ar[s - 1]'(by wr_omega) = x.ar.getD (s - 1) 0 := getElem_eq_of_getD _ rfl
       have hnx_g : x.nx[s]'hnx = rest.headD 0 := by
         rw [← List.getD_eq_getElem _ 0]; exact htail.head_eq
-      have hset := set_copyVals (ar := x.ar) (done := done) (buf := x.buf) (s := s) (by omega)
+      have hset := set_copyVals (ar := x.ar) (done := done) (buf := x.buf) (s := s) (by wr_omega)
       have hcl : (copyVals x.ar done ++ x.buf.drop done.length).length = x.buf.length := by
-        simp [copyVals]; omega
+        simp [copyVals]; wr_omega
       have hset' : (copyVals x.ar done ++ x.buf.drop done.length).set done.length
-          (x.ar[s - 1]'(by omega)) = copyVals x.ar (done ++ [s]) ++ x.buf.drop (done ++ [s]).length := by
+          (x.ar[s - 1]'(by wr_omega)) = copyVals x.ar (done ++ [s]) ++ x.buf.drop (done ++ [s]).length := by
         rw [har_g, List.length_append, List.length_singleton]; exact hset
       clear hset
       sep_step
@@ -403,7 +403,7 @@ theorem tdsCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       | nil => rfl
       | cons s _ =>
         have h1 := (hsl.bounds s List.mem_cons_self).1
-        simp at hcond; omega
+        simp at hcond; wr_omega
     subst hnil
     have hdone : done = x.slots := by simpa using hsplit.symm
     subst hdone

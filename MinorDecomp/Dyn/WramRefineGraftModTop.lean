@@ -303,7 +303,7 @@ lemma RefGraftRun.scr_fit {ws : ℕ} (R : RefGraftRun ws) {p : ℕ}
       64 * (R.d.h.cap + R.d.n + refExpandCap R.d.ms (dynEllAut R.d.k) + 1) *
         (dynBagCap R.d.k * dynBagCap R.d.k + 1) := by
     unfold refGraftWordNeed refGraftScrWords RefGraftIn.bufLen; ring
-  omega
+  wr_omega
 
 /-- The first word of the left children of `D_X` is the number `ms` of nodes of `D_s`
 (`ExpandAllInv` at the root slot `0`, with `0 < ms` since `D_s` has a root). -/
@@ -320,7 +320,7 @@ lemma RefGraftRun.capX_pos {ws : ℕ} (R : RefGraftRun ws) :
   have hms : 0 < R.d.ms := Fin.pos R.d.Ds.tree.root
   have h1 := R.sizes3.1
   have h2 := R.hp.mX_le
-  omega
+  wr_omega
 
 section Raw
 
@@ -350,8 +350,8 @@ theorem refGraftComponentsRaw_meets {ws : ℕ} {prog : Program}
   sep_enter ⟨R, ord0⟩ with hW hord
   sep_words
   have h64 := R.scr_fit hW
-  have h53 : pScr + 53 * R.d.bufLen < 2 ^ ws := by omega
-  have hbw : R.d.bufLen < 2 ^ ws := by omega
+  have h53 : pScr + 53 * R.d.bufLen < 2 ^ ws := by wr_omega
+  have hbw : R.d.bufLen < 2 ^ ws := by wr_omega
   -- the loads of the configuration and of the two headers
   iterate 28 sep_step
   obtain rfl : pInX = R.d.pInX := hpInX
@@ -390,16 +390,16 @@ theorem refGraftComponentsRaw_meets {ws : ℕ} {prog : Program}
   have hxl : R.d.xLeft.length = refExpandCap R.d.ms (dynEllAut R.d.k) := R.hp.ds_exp.2.1
   have hcx := R.capX_pos
   sep_step
-  obtain rfl : ms = R.d.ms := hms.trans (R.xLeft_zero (by omega))
+  obtain rfl : ms = R.d.ms := hms.trans (R.xLeft_zero (by wr_omega))
   -- the sizes of the buffers and of the local arrays
   obtain ⟨-, -, hmN, -, hlC, -, -⟩ := R.buf2
   have eN : R.d.nReach = R.d.W.length + R.d.EV.length := rfl
   have eL : 4 * (R.d.nReach + R.d.mX + 1) * (dynBagCap R.d.k * dynBagCap R.d.k + 1) =
       R.d.bufLen := rfl
   have hL4 : 4 * (R.d.nReach + R.d.mX + 1) ≤ R.d.bufLen :=
-    eL ▸ Nat.le_mul_of_pos_right _ (by omega)
+    eL ▸ Nat.le_mul_of_pos_right _ (by wr_omega)
   have hLB : dynBagCap R.d.k * dynBagCap R.d.k + 1 ≤ R.d.bufLen :=
-    eL ▸ Nat.le_mul_of_pos_left _ (by omega)
+    eL ▸ Nat.le_mul_of_pos_left _ (by wr_omega)
   have eM : R.d.maxNodes = R.d.nReach * dynBagCap R.d.k := rfl
   have eC : R.d.localCap = R.d.mX + 2 * R.d.maxNodes + R.d.nReach + R.d.BV.length := rfl
   have eC' : R.d.localCap = R.d.sBase + R.d.BV.length := rfl

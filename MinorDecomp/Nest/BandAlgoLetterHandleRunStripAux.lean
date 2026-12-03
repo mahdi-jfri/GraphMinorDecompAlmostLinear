@@ -41,13 +41,13 @@ private theorem list52_strip_slots
       a18, a19, a20, a21, a22, a23, a24, a25, a26, a27, a28, a29, a30, a31, a32, a33, a34, a35,
       a36, a37, a38, a39, a40, a41, a42, a43, a44, a45, a46, a47, a48, a49, a50, a51]
     ∃ (_ : L.length = 52),
-      L[10]'(by omega) = a10 ∧ L[11]'(by omega) = a11 ∧ L[12]'(by omega) = a12 ∧
-      L[13]'(by omega) = a13 ∧ L[14]'(by omega) = a14 ∧ L[15]'(by omega) = a15 ∧
-      L[16]'(by omega) = a16 ∧ L[17]'(by omega) = a17 ∧ L[18]'(by omega) = a18 ∧
-      L[19]'(by omega) = a19 ∧ L[35]'(by omega) = a35 ∧ L[36]'(by omega) = a36 ∧
-      L[37]'(by omega) = a37 ∧ L[38]'(by omega) = a38 ∧ L[39]'(by omega) = a39 ∧
-      L[40]'(by omega) = a40 ∧ L[41]'(by omega) = a41 ∧ L[42]'(by omega) = a42 ∧
-      L[43]'(by omega) = a43 ∧ L[44]'(by omega) = a44 :=
+      L[10]'(by wr_omega) = a10 ∧ L[11]'(by wr_omega) = a11 ∧ L[12]'(by wr_omega) = a12 ∧
+      L[13]'(by wr_omega) = a13 ∧ L[14]'(by wr_omega) = a14 ∧ L[15]'(by wr_omega) = a15 ∧
+      L[16]'(by wr_omega) = a16 ∧ L[17]'(by wr_omega) = a17 ∧ L[18]'(by wr_omega) = a18 ∧
+      L[19]'(by wr_omega) = a19 ∧ L[35]'(by wr_omega) = a35 ∧ L[36]'(by wr_omega) = a36 ∧
+      L[37]'(by wr_omega) = a37 ∧ L[38]'(by wr_omega) = a38 ∧ L[39]'(by wr_omega) = a39 ∧
+      L[40]'(by wr_omega) = a40 ∧ L[41]'(by wr_omega) = a41 ∧ L[42]'(by wr_omega) = a42 ∧
+      L[43]'(by wr_omega) = a43 ∧ L[44]'(by wr_omega) = a44 :=
   ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl, rfl,
     rfl, rfl, rfl⟩
 
@@ -63,11 +63,11 @@ theorem lhRunStrip_tx_paths_succ_le_encode (T : Transaction) :
     | cons P rest ih =>
       simp only [List.flatMap_cons, List.length_append, List.length_cons]
       have hP : 2 ≤ P.encode.length := by
-        simp [Path.encode, encList]; omega
-      omega
+        simp [Path.encode, encList]; wr_omega
+      wr_omega
   have := hflat T.paths
   simp only [Transaction.encode, List.length_cons]
-  omega
+  wr_omega
 
 /-- The compacted handle restricted society's vertex, edge, and society vertex counts equal the
 lengths stored in slots `10..12` of `LhRunCropPtrs.desc`. -/
@@ -92,7 +92,7 @@ theorem lhRunStrip_r0Verts_eq {idx : Lemma107Idx} {H : LetterHandlePre idx}
     (lhRing idx (idx.c + 1)).verts.length =
       (letterBandRings H.hn H.hc_room cc.ring.rc ⟨0, by simp [Wall.lemma106L]⟩).verts.length := by
   have hg_lt : idx.c + Wall.lemma106L idx.p + 1 < idx.s := bandStep_g_lt H.hn H.hc_room
-  have hr0 : idx.c + 1 < idx.s := by omega
+  have hr0 : idx.c + 1 < idx.s := by wr_omega
   have hC0 : letterBandRings H.hn H.hc_room cc.ring.rc ⟨0, by simp [Wall.lemma106L]⟩ =
       pullCycle cc.ring.rc.vInv cc.ring.rc.eInv (idx.C ⟨idx.c + 1, hr0⟩) := by
     dsimp only [letterBandRings]
@@ -126,7 +126,7 @@ theorem lhRunStrip_pre {idx : Lemma107Idx} (hPre107 : Lemma107Pre wallBandStepD 
     have hmul : 8 * Wall.lemma106A idx.p * idx.n ≤ wallBandStepD idx.p * idx.n :=
       Nat.mul_le_mul_right idx.n h1
     rw [Nat.mul_left_comm, ← Nat.mul_assoc]
-    omega
+    wr_omega
   refine ⟨⟨cc.ring.rc.hS_g, cc.ring.rc.hCyl_g, hp5, bandStep_8n_ge2 H.hn,
     cc.lcr.hOT 0, cc.lcr.hOT 1, hord 0, hord 1, cc.lcr.hP_disj, cc.lcr.hbanks, ?_, ?_, ?_⟩⟩
   · intro hm
@@ -213,7 +213,7 @@ theorem lhRunStrip_free_split (hp ng mg sLen tx1Len tx2Len stripHeap rem : ℕ) 
       Assn.free (hp + 6 + ng + tx1Len + fb + tx2Len + fb) (stripHeap + rem) := by
   intro fb
   have heq : (6 + ng + tx1Len + fb + tx2Len + fb + stripHeap) + rem =
-      6 + (ng + (tx1Len + (fb + (tx2Len + (fb + (stripHeap + rem)))))) := by omega
+      6 + (ng + (tx1Len + (fb + (tx2Len + (fb + (stripHeap + rem)))))) := by wr_omega
   rw [heq, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add',
     Assn.free_add', lhRunStrip_free6]
   have hblk1 := Assn.free_le_block (hp + 6 + ng + tx1Len) fb
@@ -232,17 +232,17 @@ theorem lhRunStrip_cropDesc_slots (idx : Lemma107Idx) (pt : LhRunCropPtrs) :
     let r0Len := (lhRing idx (idx.c + 1)).verts.length
     ∃ (D : List ℕ) (_ : D.length = 52),
       D = pt.desc idx ∧
-      D[10]'(by omega) = rc.S_g.graph.n ∧ D[11]'(by omega) = rc.S_g.graph.m ∧
-      D[12]'(by omega) = rc.S_g.sites.length ∧
-      D[13]'(by omega) = (cr.X_sub 0).length ∧ D[14]'(by omega) = (cr.Y_sub 0).length ∧
-      D[15]'(by omega) = (cr.P_crop 0).encode.length ∧
-      D[16]'(by omega) = (cr.X_sub 1).length ∧ D[17]'(by omega) = (cr.Y_sub 1).length ∧
-      D[18]'(by omega) = (cr.P_crop 1).encode.length ∧ D[19]'(by omega) = r0Len ∧
-      D[35]'(by omega) = pt.pSgG ∧ D[36]'(by omega) = pt.pSgSites ∧
-      D[37]'(by omega) = pt.pXSubA ∧ D[38]'(by omega) = pt.pYSubA ∧
-      D[39]'(by omega) = pt.pXSubB ∧ D[40]'(by omega) = pt.pYSubB ∧
-      D[41]'(by omega) = pt.pPcropA ∧ D[42]'(by omega) = pt.pPcropB ∧
-      D[43]'(by omega) = pt.pR0Verts ∧ D[44]'(by omega) = pt.pMCI0 := by
+      D[10]'(by wr_omega) = rc.S_g.graph.n ∧ D[11]'(by wr_omega) = rc.S_g.graph.m ∧
+      D[12]'(by wr_omega) = rc.S_g.sites.length ∧
+      D[13]'(by wr_omega) = (cr.X_sub 0).length ∧ D[14]'(by wr_omega) = (cr.Y_sub 0).length ∧
+      D[15]'(by wr_omega) = (cr.P_crop 0).encode.length ∧
+      D[16]'(by wr_omega) = (cr.X_sub 1).length ∧ D[17]'(by wr_omega) = (cr.Y_sub 1).length ∧
+      D[18]'(by wr_omega) = (cr.P_crop 1).encode.length ∧ D[19]'(by wr_omega) = r0Len ∧
+      D[35]'(by wr_omega) = pt.pSgG ∧ D[36]'(by wr_omega) = pt.pSgSites ∧
+      D[37]'(by wr_omega) = pt.pXSubA ∧ D[38]'(by wr_omega) = pt.pYSubA ∧
+      D[39]'(by wr_omega) = pt.pXSubB ∧ D[40]'(by wr_omega) = pt.pYSubB ∧
+      D[41]'(by wr_omega) = pt.pPcropA ∧ D[42]'(by wr_omega) = pt.pPcropB ∧
+      D[43]'(by wr_omega) = pt.pR0Verts ∧ D[44]'(by wr_omega) = pt.pMCI0 := by
   have hlens := lhRunStrip_ring_lens idx
   obtain ⟨hL, h10, h11, h12, h13, h14, h15, h16, h17, h18, h19, h35, h36, h37, h38, h39, h40,
     h41, h42, h43, h44⟩ :=

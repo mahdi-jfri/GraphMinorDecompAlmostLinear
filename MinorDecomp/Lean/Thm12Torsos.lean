@@ -61,13 +61,13 @@ lemma ttArea_mono (k Q : ℕ) (S : SBDState) {m m' : ℕ} (h : m ≤ m') :
     ttArea k Q S m ≤ ttArea k Q S m' := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => exact ih.trans (by simp only [ttArea]; omega)
+  | step _ ih => exact ih.trans (by simp only [ttArea]; wr_omega)
 
 lemma ttCost_mono (k Q Qc : ℕ) (S : SBDState) {m m' : ℕ} (h : m ≤ m') :
     ttCost k Q Qc S m ≤ ttCost k Q Qc S m' := by
   induction h with
   | refl => exact le_rfl
-  | step _ ih => exact ih.trans (by simp only [ttCost]; omega)
+  | step _ ih => exact ih.trans (by simp only [ttCost]; wr_omega)
 
 end SBDState
 
@@ -97,7 +97,7 @@ lemma tlAssn_congr (S : SBDState) {tds tds' : ℕ → TorsoLean} {m : ℕ}
   | zero => rfl
   | succ m ih =>
     simp only [tlAssn]
-    rw [ih fun j hj => h j (by omega), h m (by omega)]
+    rw [ih fun j hj => h j (by wr_omega), h m (by wr_omega)]
 
 lemma tlSum_congr (S : SBDState) {tds tds' : ℕ → TorsoLean} {m : ℕ}
     (h : ∀ j < m, tds j = tds' j) : tlSum S tds m = tlSum S tds' m := by
@@ -105,7 +105,7 @@ lemma tlSum_congr (S : SBDState) {tds tds' : ℕ → TorsoLean} {m : ℕ}
   | zero => rfl
   | succ m ih =>
     simp only [tlSum]
-    rw [ih fun j hj => h j (by omega), h m (by omega)]
+    rw [ih fun j hj => h j (by wr_omega), h m (by wr_omega)]
 
 /-- The input of `thTorsos`: the store after Main Lemma 4.7, and the numbers `k`, `s`, `Q` of
 `thTorso`. -/
@@ -148,7 +148,7 @@ lemma tlTable_step_int (S : SBDState) (tds : ℕ → TorsoLean) {i : ℕ} (T : T
       Assn.list tP (tlTable S (Function.update tds i T) (i + 1)) := by
   rw [tlTable_succ, Assn.list_append, length_tlTable,
     tlTable_congr S (tds' := Function.update tds i T) (m := i)
-      (fun j hj => (Function.update_of_ne (by omega) _ _).symm)]
+      (fun j hj => (Function.update_of_ne (by wr_omega) _ _).symm)]
   simp [tlRow, hint]
 
 /-- The table after a step at a node `i` that is not internal. -/
@@ -164,7 +164,7 @@ lemma tlAssn_step_int (S : SBDState) (tds : ℕ → TorsoLean) {i : ℕ} (T : To
     tlAssn S tds i * T.assn = tlAssn S (Function.update tds i T) (i + 1) := by
   rw [tlAssn, ite_eq_left hint, Function.update_self]
   rw [tlAssn_congr S (tds' := Function.update tds i T) (m := i)
-    (fun j hj => (Function.update_of_ne (by omega) _ _).symm)]
+    (fun j hj => (Function.update_of_ne (by wr_omega) _ _).symm)]
 
 lemma tlAssn_step_not (S : SBDState) (tds : ℕ → TorsoLean) {i : ℕ} (hint : ¬ S.IsIntNode i) :
     tlAssn S tds i = tlAssn S tds (i + 1) := by
@@ -174,18 +174,18 @@ lemma tlSum_step_int (S : SBDState) (tds : ℕ → TorsoLean) {i : ℕ} (T : Tor
     (hint : S.IsIntNode i) :
     tlSum S (Function.update tds i T) (i + 1) = tlSum S tds i + T.size := by
   rw [tlSum, ite_eq_left hint, Function.update_self]
-  rw [tlSum_congr S (tds' := tds) (m := i) (fun j hj => Function.update_of_ne (by omega) _ _)]
+  rw [tlSum_congr S (tds' := tds) (m := i) (fun j hj => Function.update_of_ne (by wr_omega) _ _)]
 
 private lemma tts_carve_row (tP i n : ℕ) (h : i < n) :
     Assn.free (tP + 4 * i) (4 * (n - i)) =
       Assn.list (tP + 4 * i) [0, 0, 0, 0] * Assn.free (tP + 4 * (i + 1)) (4 * (n - (i + 1))) := by
-  rw [show 4 * (n - i) = 4 + 4 * (n - (i + 1)) by omega, Assn.free_add',
+  rw [show 4 * (n - i) = 4 + 4 * (n - (i + 1)) by wr_omega, Assn.free_add',
     show tP + 4 * i + 4 = tP + 4 * (i + 1) by ring]
   rfl
 
 private lemma tts_carve_area (c x y z W : ℕ) (hy : y = x + z) (hW : y ≤ W) :
     Assn.free (c + x) (W - x) = Assn.free (c + x) z * Assn.free (c + y) (W - y) := by
-  rw [show W - x = z + (W - y) by omega, Assn.free_add', show c + x + z = c + y by omega]
+  rw [show W - x = z + (W - y) by wr_omega, Assn.free_add', show c + x + z = c + y by wr_omega]
 
 set_option maxHeartbeats 2000000 in
 /-- **The loop over the nodes.** -/
@@ -227,8 +227,8 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
   · sep_apply (sbdAssn_unfold L S)
     sep_apply (sbdNodeAssn_unfold L S)
     have hlf := hV.leaf_flag
-    have hC2 : ttCost k Q Qc S (i + 1) ≤ ttCost k Q Qc S S.capN := ttCost_mono _ _ _ _ (by omega)
-    have hA2 : ttArea k Q S (i + 1) ≤ ttArea k Q S S.capN := ttArea_mono _ _ _ (by omega)
+    have hC2 : ttCost k Q Qc S (i + 1) ≤ ttCost k Q Qc S S.capN := ttCost_mono _ _ _ _ (by wr_omega)
+    have hA2 : ttArea k Q S (i + 1) ≤ ttArea k Q S S.capN := ttArea_mono _ _ _ (by wr_omega)
     -- The nodes that are not internal: the record is four zeros.
     have hnot : ∀ (hnint : ¬ S.IsIntNode i),
         ttArea k Q S (i + 1) = ttArea k Q S i ∧ ttCost k Q Qc S (i + 1) = ttCost k Q Qc S i ∧
@@ -247,7 +247,7 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
           refine ⟨h ▸ tN.2.2, ?_⟩
           rcases (hlf tN).2 with h0 | h0
           · rw [← h]; exact h0
-          · have := ((hlf tN).1.mp h0); omega
+          · have := ((hlf tN).1.mp h0); wr_omega
       · intro t ht hti
         rcases Nat.lt_succ_iff_lt_or_eq.mp ht with h | h
         · exact hinv_2 t h hti
@@ -261,7 +261,7 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
       · -- An internal node: `thTorso` writes its record.
         have hint : S.IsIntNode i := by
           unfold SBDState.IsIntNode
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
           exact ⟨by rw [← hact]; assumption, by rw [← hlf_1]; assumption⟩
         have hdll := (hV.node_dll i hcond hint.1).2.1
         sep_step
@@ -277,10 +277,10 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
         sep_apply (tts_carve_row tP i S.capN hcond)
         sep_apply (tts_carve_area cur (ttArea k Q S i) (ttArea k Q S (i + 1))
           (thTorsoX k Q (S.nodeHalfEdges i).length) (ttArea k Q S S.capN) hA1 hA2)
-        have hdeg : S.nDeg[i]'(by omega) = (S.nodeHalfEdges i).length := by
-          rw [List.getD_eq_getElem _ _ (by omega)] at hdll; omega
+        have hdeg : S.nDeg[i]'(by wr_omega) = (S.nodeHalfEdges i).length := by
+          rw [List.getD_eq_getElem _ _ (by wr_omega)] at hdll; wr_omega
         sep_step from (⟨G, L, k, s, Q, Qc, S, i⟩ : ThTorsoIn)
-        have hc1 : cur_1 = cur + ttArea k Q S (i + 1) := by rw [hcur_1, hA1]; omega
+        have hc1 : cur_1 = cur + ttArea k Q S (i + 1) := by rw [hcur_1, hA1]; wr_omega
         subst hc1
         sep_apply (tlTable_step_int S tds T hint tP)
         sep_apply (tlAssn_step_int S tds T hint)
@@ -289,20 +289,20 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
             (Function.update tds i T tN.1).Ok (hVA.1.toSBD.torso tN) k := by
           intro hVA' tN h1 h2
           rcases Nat.lt_succ_iff_lt_or_eq.mp h1 with h | h
-          · rw [Function.update_of_ne (by omega)]; exact hinv_1 hVA' tN h h2
+          · rw [Function.update_of_ne (by wr_omega)]; exact hinv_1 hVA' tN h h2
           · rw [h, Function.update_self]; exact h_1 hVA' tN h h2
         have hI2 : ∀ t < i + 1, S.IsIntNode t → (Function.update tds i T t).AddrsOk w := by
           intro t ht hti
           rcases Nat.lt_succ_iff_lt_or_eq.mp ht with h | h
-          · rw [Function.update_of_ne (by omega)]; exact hinv_2 t h hti
+          · rw [Function.update_of_ne (by wr_omega)]; exact hinv_2 t h hti
           · rw [h, Function.update_self]; exact h_2
         have hI3 : tlSum S (Function.update tds i T) (i + 1) ≤ ttArea k Q S (i + 1) := by
-          rw [tlSum_step_int S tds T hint, hA1]; omega
+          rw [tlSum_step_int S tds T hint, hA1]; wr_omega
         iterate 4 sep_step
       · -- A leaf.
         have hnint : ¬ S.IsIntNode i := by
           unfold SBDState.IsIntNode
-          rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ (by omega)]
+          rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ (by wr_omega)]
           intro h; apply ‹lf ≠ 0›; rw [hlf_1]; exact h.2
         obtain ⟨e1, e2, hI1, hI2, hI3⟩ := hnot hnint
         sep_apply (sbdNodeAssn_unfold L S).symm
@@ -315,7 +315,7 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
     · -- A node that is not active.
       have hnint : ¬ S.IsIntNode i := by
         unfold SBDState.IsIntNode
-        rw [List.getD_eq_getElem _ _ (by omega)]
+        rw [List.getD_eq_getElem _ _ (by wr_omega)]
         intro h; apply ‹act ≠ 1›; rw [hact]; exact h.1
       obtain ⟨e1, e2, hI1, hI2, hI3⟩ := hnot hnint
       sep_apply (sbdNodeAssn_unfold L S).symm
@@ -325,7 +325,7 @@ theorem thTorsos_meets {w : ℕ} {p : Program} {f ttP : ℕ} (hp : p.procs[f]? =
       sep_apply (tlAssn_step_not S tds hnint)
       rw [← e1]
       iterate 5 sep_step
-  · have hi : i = S.capN := by omega
+  · have hi : i = S.capN := by wr_omega
     subst hi
     have hI1 : ∀ (hVA : S.ValidAdh G) (tN : S.ActiveNode), 2 ≤ S.activeTree.degree tN →
         (tds tN.1).Ok (hVA.1.toSBD.torso tN) k :=

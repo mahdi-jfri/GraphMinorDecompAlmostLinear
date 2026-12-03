@@ -617,19 +617,19 @@ private lemma big_split_credit_arith {k r m0 m1 head tail d tot0 tot1 cLen sumC 
         2000 * (tot1 + (2 * d - (tail + 1)) * k) + 4000 * m1 + 60) ≤
     tubrBigStepCost k r * (2 * m0 + (tail - head)) +
       2000 * (tot0 + (2 * d - tail) * k) + 4000 * m0 + 60 := by
-  have hM_drop : 2 * m1 + (tail + 1 - head) + 1 ≤ 2 * m0 + (tail - head) := by omega
+  have hM_drop : 2 * m1 + (tail + 1 - head) + 1 ≤ 2 * m0 + (tail - head) := by wr_omega
   have hS_drop : tubrBigStepCost k r * (2 * m1 + (tail + 1 - head)) + tubrBigStepCost k r ≤
       tubrBigStepCost k r * (2 * m0 + (tail - head)) := by
     calc _ = tubrBigStepCost k r * (2 * m1 + (tail + 1 - head) + 1) := by rw [Nat.mul_succ]
       _ ≤ _ := Nat.mul_le_mul_left _ hM_drop
   have hk_drop : (2 * d - tail) * k = (2 * d - (tail + 1)) * k + k := by
-    have : 2 * d - tail = (2 * d - (tail + 1)) + 1 := by omega
+    have : 2 * d - tail = (2 * d - (tail + 1)) + 1 := by wr_omega
     rw [this, Nat.add_mul, Nat.one_mul]
   have h240 : 240 * bdLen ≤ 240 * k := Nat.mul_le_mul_left 240 hbd_le
   have h2000 : 2000 * bdLen ≤ 2000 * k := Nat.mul_le_mul_left 2000 hbd_le
   rw [hk_drop]
   unfold tubrBigStepCost at *
-  omega
+  wr_omega
 
 /-- Arithmetic bound for initial `tubrBig` cost vs `initH0` + initial potential. -/
 private lemma big_init_credit_arith (d k r totInc : ℕ) :
@@ -638,11 +638,11 @@ private lemma big_init_credit_arith (d k r totInc : ℕ) :
     tubrBigCost d k r totInc := by
   unfold tubrBigCost
   have h1 : tubrBigStepCost k r * (2 * d + d) = 3 * d * tubrBigStepCost k r := by
-    rw [show 2 * d + d = 3 * d by omega, Nat.mul_comm]
-  have h2 : 2 * d - d = d := by omega
+    rw [show 2 * d + d = 3 * d by wr_omega, Nat.mul_comm]
+  have h2 : 2 * d - d = d := by wr_omega
   have h3 : 2000 * (totInc + d * k) = 2000 * totInc + 2000 * d * k := by ring
   rw [h1, h2, h3]
-  omega
+  wr_omega
 
 /-! ## Pure step lemma for the `found = 1` split branch -/
 
@@ -718,9 +718,9 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
       (QC.set tail tail) head (tail + 1) (curV - vDrop)
       iBuf' xBuf' vOut' bdOut' cb' mb' qb' out' cBuf' dst'
       vOut'_1 bdOut'_1 gBdOut' touched' mapOut' := by
-  set C := cBuf'.take cLen
-  set CS := C.map fun e => h0ToSC.getD e 0
-  set sumC := (C.map fun e => (H0C.toHGraph.inc e).card).sum
+  wr_set C := cBuf'.take cLen
+  wr_set CS := C.map fun e => h0ToSC.getD e 0
+  wr_set sumC := (C.map fun e => (H0C.toHGraph.inc e).card).sum
   have hH0V := hinv.hH0V; have hH0Caps := hinv.hH0Caps
   have hSCaps := hinv.hS_caps; have hlenQ := hinv.len_qArr; have hlenH0ToS := hinv.len_h0ToS
   have hH0'_edges : S'_2.toHGraph.edges = insert tail (H0C.toHGraph.edges \ C.toFinset) := by
@@ -732,11 +732,11 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
     have h1 := hAvP.inc_other e hne; dsimp only at h1; rw [h1, hH02_inc_old e hne]
     exact hDelP.inc_other e (fun hm => (Finset.mem_sdiff.mp he).2 (List.mem_toFinset.mpr hm))
   have htail_not_H0C : tail ∉ H0C.toHGraph.edges := fun hm => by
-    have := (hH0V.mem_edges_iff.mp hm).1; rw [hinv.hH0_eN] at this; omega
+    have := (hH0V.mem_edges_iff.mp hm).1; rw [hinv.hH0_eN] at this; wr_omega
   have hH0'_card : S'_2.toHGraph.edges.card + cLen = H0C.toHGraph.edges.card + 1 := by
     rw [hH0'_edges, Finset.card_insert_of_notMem (fun hm => htail_not_H0C (Finset.mem_sdiff.mp hm).1)]
     have h1 := Finset.card_sdiff_add_card_eq_card hC_sub
-    rw [List.toFinset_card_of_nodup hC_nd, hC_len] at h1; omega
+    rw [List.toFinset_card_of_nodup hC_nd, hC_len] at h1; wr_omega
   have hH0'_tot_eq : S'_2.totalInc + sumC = H0C.totalInc + bdLen := by
     have h1 : S'_2.totalInc = ∑ e ∈ S'_2.toHGraph.edges, (S'_2.toHGraph.inc e).card := hAvP.hV.totalInc_eq
     rw [h1, hH0'_edges, Finset.sum_insert (fun hm => htail_not_H0C (Finset.mem_sdiff.mp hm).1),
@@ -750,7 +750,7 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
     rw [← hH0V.totalInc_eq, List.sum_toFinset _ hC_nd] at hpart
     change (H0C.toHGraph.bd C.toFinset).card + _ + sumC = H0C.totalInc + bdLen
     have hbd_c : (H0C.toHGraph.bd C.toFinset).card = bdLen := hbdLen_eq.symm
-    omega
+    wr_omega
   have hIso' := bigH0Iso_step hinv.big.validAdh hVA' hinv.big.t0_act hinv.hIso
     hC_sub htail_not_H0C hH0'_edges hH0'_inc_new hH0'_inc_old hSpSt rfl htail_lt_h0ToS
   have hcurV_eq : curV - vDrop =
@@ -764,24 +764,24 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
     have h4 : (H0C.toHGraph.edgeVerts C.toFinset).card ≤ curV := by
       rw [hinv.big.curV_eq, hinv.hIso.card_verts_eq]
       exact Finset.card_le_card (H0C.toHGraph.edgeVerts_subset_verts hC_sub)
-    rw [h1, h2, hvDrop_eq]; omega
+    rw [h1, h2, hvDrop_eq]; wr_omega
   have hBig1 : BigStepInv I.Gc I.k I.r S'
       ((mkQS SC H0C h0ToSC QC).set tail (S'.hTorsoE.getD (2 * SC.teNext) 0))
       head (tail + 1) (curV - vDrop) := by
     rw [hcurV_eq]
     exact bigStepInv_split hOk.hk hinv.big hcurV_big hCS_nd hCS_chip hSpSt hVA' rfl
-      (by rw [mkQS_length, hlenQ]; have := hOk.hqArr; omega)
-  set eNewS := S'.hTorsoE.getD (2 * SC.teNext) 0
-  set h0ToS' := h0ToSC.set tail eNewS
-  set Q' := QC.set tail tail
+      (by rw [mkQS_length, hlenQ]; have := hOk.hqArr; wr_omega)
+  wr_set eNewS := S'.hTorsoE.getD (2 * SC.teNext) 0
+  wr_set h0ToS' := h0ToSC.set tail eNewS
+  wr_set Q' := QC.set tail tail
   have hBig' : BigStepInv I.Gc I.k I.r S' (mkQS S' S'_2 h0ToS' Q') head (tail + 1) (curV - vDrop) := by
     refine ⟨hBig1.validAdh, hBig1.t0_act, hBig1.t0_deg, hBig1.seps, hBig1.other_le,
       hBig1.rank_le, hBig1.curV_eq, hBig1.root_tubr, hBig1.root_noChipLt,
       hBig1.root_noSmall, hBig1.root_noMultNe,
-      ⟨hBig1.q_bounds.1, by rw [mkQS_length, List.length_set, hlenQ]; have := hOk.hqArr; omega⟩, ?_⟩
+      ⟨hBig1.q_bounds.1, by rw [mkQS_length, List.length_set, hlenQ]; have := hOk.hqArr; wr_omega⟩, ?_⟩
     intro D hD
     by_cases hnew : eNewS ∈ D
-    · refine ⟨tail, hinv.big.q_bounds.1, by omega, ?_⟩
+    · refine ⟨tail, hinv.big.q_bounds.1, by wr_omega, ?_⟩
       rw [mkQS_getD _ _ _ _ (by rw [List.length_set]; exact htail_lt_Q)]
       have hQt : Q'.getD tail 0 = tail := hg_getD_set_self htail_lt_Q
       have htMem : tail ∈ S'_2.toHGraph.edges := by rw [hH0'_edges]; exact Finset.mem_insert_self _ _
@@ -793,9 +793,9 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
         subst h
         rw [hg_getD_set_self (by rw [mkQS_length]; exact htail_lt_Q)] at hmem
         exact hnew hmem
-      have hidx_lt : idx < tail := by omega
+      have hidx_lt : idx < tail := by wr_omega
       rw [hg_getD_set_ne hidx_ne.symm] at hmem
-      have hidx_lt_Q : idx < QC.length := by omega
+      have hidx_lt_Q : idx < QC.length := by wr_omega
       rw [mkQS_getD _ _ _ _ hidx_lt_Q] at hmem
       have hx_unsplit : ∀ x ∈ D, x ∈ SC.torsoEdgeSet 0 ∧ x ∉ CS ∧ x < SC.hg.edgeNext := fun x hx => by
         have hx_ne : x ≠ eNewS := fun h => hnew (h ▸ hx)
@@ -813,7 +813,7 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
       have hqi_act : QC.getD idx 0 ∈ H0C.toHGraph.edges := by
         by_contra hnot
         simp only [hnot, ↓reduceIte] at hmem
-        have := (hx_unsplit _ hmem).2.2; omega
+        have := (hx_unsplit _ hmem).2.2; wr_omega
       simp only [hqi_act, ↓reduceIte] at hmem
       have hqi_notC : QC.getD idx 0 ∉ C.toFinset := fun hc =>
         (hx_unsplit _ hmem).2.1 (by
@@ -821,7 +821,7 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
       have hqi_in_H0' : QC.getD idx 0 ∈ S'_2.toHGraph.edges := by
         rw [hH0'_edges]; exact Finset.mem_insert_of_mem (Finset.mem_sdiff.mpr ⟨hqi_act, hqi_notC⟩)
       have hqi_ne_tail : QC.getD idx 0 ≠ tail := by
-        have := hinv.hQ_lt idx hidx_lt; rw [hinv.hH0_eN] at this; omega
+        have := hinv.hQ_lt idx hidx_lt; rw [hinv.hH0_eN] at this; wr_omega
       refine ⟨idx, hlo, hhi, ?_⟩
       rw [mkQS_getD _ _ _ _ (by rw [List.length_set]; exact hidx_lt_Q)]
       have hQi : Q'.getD idx 0 = QC.getD idx 0 := hg_getD_set_ne hidx_ne.symm
@@ -841,7 +841,7 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
     rw [h1]
     change (hinv.big.validAdh.valid.toSBD.torso ⟨0, hinv.big.t0_act.1, hinv.big.t0_act.2.1⟩).lam
       (CS.toFinset.image (arenaEdgeNbr hinv.big.validAdh.valid ⟨0, hinv.big.t0_act.1, hinv.big.t0_act.2.1⟩ hinv.big.t0_deg)) ≤ I.k
-    rw [h2, h3, hC_lam_eq]; omega
+    rw [h2, h3, hC_lam_eq]; wr_omega
   have hsumC_le_tot : sumC ≤ H0C.totalInc := by
     dsimp only [sumC]
     rw [← List.sum_toFinset _ hC_nd, hH0V.totalInc_eq]
@@ -849,37 +849,37 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
   have hTail_ge := hinv.hTail_ge
   have hBal := hinv.hEdge_bal
   have hk_step : (tail + 1 - I.d) * I.k = (tail - I.d) * I.k + I.k := by
-    rw [show tail + 1 - I.d = (tail - I.d) + 1 by omega, Nat.add_mul, Nat.one_mul]
+    rw [show tail + 1 - I.d = (tail - I.d) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
   have h2k_step : 2 * (tail + 1 - I.d) * I.k = 2 * (tail - I.d) * I.k + 2 * I.k := by
     rw [Nat.mul_assoc, Nat.mul_assoc, hk_step, Nat.mul_add]
   refine ⟨hH0'_card, hH0'_tot_eq, hBig', hAvP.hV,
     ⟨hAvP.caps.1.trans hH01Caps.1, hAvP.caps.2.1.trans hH01Caps.2.1, hAvP.caps.2.2.trans hH01Caps.2.2⟩,
     hIso', ?_, ?_,
-    by omega, by omega,
+    by wr_omega, by wr_omega,
     by have h1 := hAvP.edgeNext; dsimp only [HGState.addEdge] at h1; rw [h1, hH01_eN],
     by have h1 := hAvP.incNext; have h2 := hDelP.incNext; dsimp only [HGState.addEdge] at h1 h2
-       rw [h1, h2, hbd_tk_len, hk_step]; have := hinv.hH0_iN; omega,
-    by rw [hk_step]; have := hinv.hH0_tot; omega,
+       rw [h1, h2, hbd_tk_len, hk_step]; have := hinv.hH0_iN; wr_omega,
+    by rw [hk_step]; have := hinv.hH0_tot; wr_omega,
     fun v hv => by
       have h1 := hAvP.vDeg_le v (hH01Caps.1.symm ▸ hv)
       dsimp only [HGState.addEdge] at h1
       have h2 := (hDelP.vDeg_le v (hH0Caps.1.symm ▸ hv)).trans (hinv.hH0_vDeg v hv)
-      split_ifs at h1 <;> omega,
+      split_ifs at h1 <;> wr_omega,
     ⟨hSpSt.capN_eq.trans hSCaps.1, hSpSt.capTE_eq.trans hSCaps.2.1,
      hSpSt.capA_eq.trans hSCaps.2.2.1, hSpSt.capVG_eq.trans hSCaps.2.2.2.1,
      hS'_capV.trans hSCaps.2.2.2.2.1, hS'_capE.trans hSCaps.2.2.2.2.2.1,
      hS'_capI.trans hSCaps.2.2.2.2.2.2⟩,
-    hS'_Ad, by rw [hS'_nN, hinv.hS_nN]; omega, by rw [hS'_teN, hinv.hS_teN]; omega,
-    by rw [hk_step]; have := hinv.hS_adhN; omega,
-    by rw [hk_step]; have := hinv.hS_vN; omega,
-    by rw [hS'_eN, hCS_len]; have := hinv.hS_eN; omega,
-    by rw [hk_step]; have := hinv.hS_iN; omega,
-    by rw [hS'_num, hinv.hS_num]; omega,
-    by rw [h2k_step]; have := hinv.hS_tot; omega,
+    hS'_Ad, by rw [hS'_nN, hinv.hS_nN]; wr_omega, by rw [hS'_teN, hinv.hS_teN]; wr_omega,
+    by rw [hk_step]; have := hinv.hS_adhN; wr_omega,
+    by rw [hk_step]; have := hinv.hS_vN; wr_omega,
+    by rw [hS'_eN, hCS_len]; have := hinv.hS_eN; wr_omega,
+    by rw [hk_step]; have := hinv.hS_iN; wr_omega,
+    by rw [hS'_num, hinv.hS_num]; wr_omega,
+    by rw [h2k_step]; have := hinv.hS_tot; wr_omega,
     fun lv hlv => by
       have h1 := hS'_deg lv (hSCaps.2.2.2.2.1.symm ▸ hlv)
       have h2 := hinv.hS_vDeg lv hlv
-      rw [hCS_len] at h1; omega,
+      rw [hCS_len] at h1; wr_omega,
     hlen_iB', hlen_xB', hlen_vO', hlen_bdO', hlen_cb', hlen_mb', hlen_qb',
     hlen_out', hlen_cB', by rw [List.length_set, hlenH0ToS],
     by rw [List.length_set, hlenQ], hcBS'_len.trans hinv.len_cBufS,
@@ -901,8 +901,8 @@ private lemma bigLoopInv_split_step {w : ℕ} {I : TubrBigIn}
       have h1 := hAvP.edgeNext; dsimp only [HGState.addEdge] at h1; rw [h1, hH01_eN]
     rw [hH0'_eN]
     by_cases hjt : j = tail
-    · subst hjt; rw [hg_getD_set_self htail_lt_Q]; omega
-    · rw [hg_getD_set_ne (Ne.symm hjt)]; have := hinv.hQ_lt j (by omega); rw [hinv.hH0_eN] at this; omega
+    · subst hjt; rw [hg_getD_set_self htail_lt_Q]; wr_omega
+    · rw [hg_getD_set_ne (Ne.symm hjt)]; have := hinv.hQ_lt j (by wr_omega); rw [hinv.hH0_eN] at this; wr_omega
 
 /-! ## Specification and proof of `tubrBigSplitStep` -/
 
@@ -1079,10 +1079,10 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
     (hAV : Meets w p addVertsP ((tubrAddVertsSpec w).withCost fun I _ => 240 * I.vs.length + 40)) :
     Meets w p f ((tubrBigSplitStepSpec w).withCost fun I _ => tubrBigSplitStepCost I) := by
   sep_enter I with hOk hcBufP hbdOutP hh0ToSP hcBufSP hvOutSP hbdOutSP hgbdP htcP hmoP hohP ho2P hom2P
-  set CS := I.C.map fun e => I.h0ToSC.getD e 0
+  wr_set CS := I.C.map fun e => I.h0ToSC.getD e 0
   have hCS_len : CS.length = I.C.length := List.length_map _
-  have h1W : 1 < 2 ^ w := by have := hOk.hcLen_W; omega
-  have h2W : 2 < 2 ^ w := by have := hOk.hSP_teW; omega
+  have h1W : 1 < 2 ^ w := by have := hOk.hcLen_W; wr_omega
+  have h2W : 2 < 2 ^ w := by have := hOk.hSP_teW; wr_omega
   -- Step 1: `mapArrP(cBufP, cLen, h0ToSP, cBufSP)`
   have hC_le_cBS := hOk.hC_le_cBS
   have hC_lt_h0ToS := hOk.hC_lt_h0ToS
@@ -1104,7 +1104,7 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
   sep_apply (bg_sbd_split_hdr I.stL I.SC).symm
   sep_apply (bg_splitAssn_unfold vOutSP bdOutSP gBdOutP tcP moP ohP o2P om2P
     I.vOutSC I.bdOutSC I.gBdOutC I.touchedC I.mapOutC b0 b1 c0 c1 d0 d1)
-  have hSP_cP : cBufSP + CS.length < 2 ^ w := by rw [hCS_len]; have := hOk.hC_le_cBS; omega
+  have hSP_cP : cBufSP + CS.length < 2 ^ w := by rw [hCS_len]; have := hOk.hC_le_cBS; wr_omega
   have hCS_ge2 : 2 ≤ CS.length := by rw [hCS_len]; exact hOk.hCS_ge2
   have hCS_compl : CS.length + 2 ≤ I.SC.nDeg.getD 0 0 := by rw [hCS_len]; exact hOk.hCS_compl
   have hSP_eCap : I.SC.hg.edgeNext + CS.length + 2 ≤ I.SC.hg.capE := by rw [hCS_len]; exact hOk.hSP_eCap
@@ -1159,7 +1159,7 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
   clear hcBS'_sp
   -- Step 3: `heIdx := 2 * teNew; eNewS := mem[hTorsoEP + heIdx]`
   have h2te_lt : 2 * I.SC.teNext < S'.hTorsoE.length := by
-    rw [hVA'.valid.len_hTorsoE, hSpSt.capTE_eq]; have := hOk.hSP_teCap; omega
+    rw [hVA'.valid.len_hTorsoE, hSpSt.capTE_eq]; have := hOk.hSP_teCap; wr_omega
   have hhTE_P : I.stL.hTorsoEP + S'.hTorsoE.length < 2 ^ w := by
     rw [hVA'.valid.len_hTorsoE]; exact hS'_Ad.hTorsoEP
   have heNewS_g : S'.hTorsoE[2 * I.SC.teNext]'h2te_lt = S'.hTorsoE.getD (2 * I.SC.teNext) 0 :=
@@ -1183,7 +1183,7 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
   have hH01_eN : S'_1.edgeNext = I.H0C.edgeNext := hDelP.edgeNext
   have hH01_eCap : S'_1.edgeNext < S'_1.capE := by rw [hH01_eN, hH01Caps.2.1]; exact hOk.hH0_eCap
   have hH01_numW : S'_1.numEdges + 1 < 2 ^ w := by
-    have := hDelP.numEdges_le; dsimp only [delIn] at this; have := hOk.hH0_numW; omega
+    have := hDelP.numEdges_le; dsimp only [delIn] at this; have := hOk.hH0_numW; wr_omega
   have hh0D_1 := hOk.hh0DescP; have hh0H_1 := hOk.hh0HdrP
   have hh0EA_1 : I.h0L.eActiveP + S'_1.capE < 2 ^ w := by rw [hH01Caps.2.1]; exact hOk.hh0EAP
   have hh0ES_1 : I.h0L.eSizeP + S'_1.capE < 2 ^ w := by rw [hH01Caps.2.1]; exact hOk.hh0ESP
@@ -1209,13 +1209,13 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
      by rw [show S'_1.addEdge.capI = I.H0C.capI from hH01Caps.2.2]; exact hOk.hh0ViPP,
      by rw [show S'_1.addEdge.capI = I.H0C.capI from hH01Caps.2.2]; exact hOk.hh0ViNP,
      by rw [show S'_1.addEdge.capI = I.H0C.capI from hH01Caps.2.2]; exact hOk.hh0EiNP,
-     by dsimp only [avIn, HGState.addEdge]; have := hDelP.totalInc_le; dsimp only [delIn] at this; have := hOk.hH0_totW; omega,
+     by dsimp only [avIn, HGState.addEdge]; have := hDelP.totalInc_le; dsimp only [delIn] at this; have := hOk.hH0_totW; wr_omega,
      fun v hv => by
        dsimp only [avIn, HGState.addEdge] at hv ⊢
        have h1 := hDelP.vDeg_le v (hH01Caps.1 ▸ hv)
        dsimp only [delIn] at h1
        have h2 := hOk.hH0_degW v (hH01Caps.1 ▸ hv)
-       omega,
+       wr_omega,
      hOk.hbd_lenW⟩
   sep_step from avIn
   have hAvP : AddVertsPost avIn S'_2 := by assumption
@@ -1230,7 +1230,7 @@ theorem tubrBigSplitStep_meets {w : ℕ} {p : Program}
   sep_run
   unfold tubrBigSplitStepCost
   dsimp only [delIn, avIn, CS]
-  omega
+  wr_omega
 
 /-! ## Main theorem: `tubrBig_meets` (Korhonen, Lemma 13.11) -/
 
@@ -1247,14 +1247,14 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
       tubrBigCost I.d I.k I.r I.St0.hg.totalInc) := by
   sep_enter I with hOk hiP hxP hvOutP hbdOutP hhdrP hcntP hmP hqP houtP hcBufP hresP
     hh0ToSP hqArrP hcBufSP hvOutSP hbdOutSP hgbdP htcP hmoP hohP ho2P hom2P
-  have h1W : 1 < 2 ^ w := by have := hOk.hw3; omega
-  have h2W : 2 < 2 ^ w := by have := hOk.hw3; omega
-  have h6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hwh6; omega
+  have h1W : 1 < 2 ^ w := by have := hOk.hw3; wr_omega
+  have h2W : 2 < 2 ^ w := by have := hOk.hw3; wr_omega
+  have h6W : 6 * chipH I.k < 2 ^ w := by have := hOk.hwh6; wr_omega
   have h6_lt_W : 6 < 2 ^ w := by
     have hh1 : 1 ≤ chipH I.k := by
-      unfold chipH chipU; rw [ite_eq_right (by have := hOk.hk; omega)]
-      have := Nat.one_le_pow (2 * I.k) I.k hOk.hk; omega
-    have := hOk.hwh6; omega
+      unfold chipH chipU; rw [ite_eq_right (by have := hOk.hk; wr_omega)]
+      have := Nat.one_le_pow (2 * I.k) I.k hOk.hk; wr_omega
+    have := hOk.hwh6; wr_omega
   sep_step -- h6 := 6 * h
   subst hh6
   sep_step -- if h6 < nV
@@ -1316,21 +1316,21 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
       ⟨I.stL.hgL, I.St0.hg, I.h0L, I.h0CapV, I.h0CapE, I.h0CapI, I.d, I.vOut, I.h0ToS, I.qArr⟩
     have hInitOk : initIn.Ok w :=
       ⟨hhgV, hhg_edges, fun e he v hv => lt_of_lt_of_le (hhg_vlt e he v hv) hOk.hh0CapV,
-       by dsimp only [initIn]; have := hOk.hh0CapI; omega,
-       by dsimp only [initIn]; have := hOk.hh0CapE; omega,
-       by dsimp only [initIn]; have := hOk.hh0CapI; omega,
+       by dsimp only [initIn]; have := hOk.hh0CapI; wr_omega,
+       by dsimp only [initIn]; have := hOk.hh0CapE; wr_omega,
+       by dsimp only [initIn]; have := hOk.hh0CapI; wr_omega,
        fun e he => by
          dsimp only [initIn]
          have h1 := hhg_rk e he
-         have h2 : I.r ≤ I.r * I.iBuf.length := Nat.le_mul_of_pos_right _ (by have := hOk.hiBuf; omega)
-         have := hOk.hvO; omega,
-       by dsimp only [initIn]; have := hOk.hh0ToS; omega,
-       by dsimp only [initIn]; have := hOk.hqArr; omega,
+         have h2 : I.r ≤ I.r * I.iBuf.length := Nat.le_mul_of_pos_right _ (by have := hOk.hiBuf; wr_omega)
+         have := hOk.hvO; wr_omega,
+       by dsimp only [initIn]; have := hOk.hh0ToS; wr_omega,
+       by dsimp only [initIn]; have := hOk.hqArr; wr_omega,
        hOk.hAd.hgDescP, hOk.hAd.hgEIncHeadP, hOk.hAd.hgIncVP, hOk.hAd.hgEiNextP,
        hOk.hh0DescP, hOk.hh0HdrP, hOk.hh0VDegP, hOk.hh0VIHP, hOk.hh0EAP, hOk.hh0ESP, hOk.hh0EIHP,
        hOk.hh0IncVP, hOk.hh0IncEP, hOk.hh0ViPP, hOk.hh0ViNP, hOk.hh0EiNP,
-       by dsimp only [initIn]; have := hOk.hw2d; omega,
-       by dsimp only [initIn]; have := hOk.htotW; omega⟩
+       by dsimp only [initIn]; have := hOk.hw2d; wr_omega,
+       by dsimp only [initIn]; have := hOk.htotW; wr_omega⟩
     sep_step from initIn
     have hInitP : InitH0Post initIn H0 vTmp' h0ToS' Q' := by assumption
     sep_apply (bg_findAssn_split_vOut iP xP vOutP bdOutP hdrP cP cntP mP qP emP outP posP cBufP resP
@@ -1352,7 +1352,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
         rw [hrootPerm.mem_iff, List.mem_map] at hh
         obtain ⟨j, hj, rfl⟩ := hh
         rw [(hOk.hTriv.half_root j (List.mem_range.mp hj)).2.2.2]
-        have := List.mem_range.mp hj; have := hOk.hlen_ei; omega
+        have := List.mem_range.mp hj; have := hOk.hlen_ei; wr_omega
       · intro he
         have he' : e < I.edgeIds.length := by rw [hOk.hlen_ei]; exact he
         exact ⟨2 * (e + 1), hrootPerm.mem_iff.mpr (List.mem_map.mpr ⟨e, List.mem_range.mpr he', rfl⟩),
@@ -1378,10 +1378,10 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
       have hcardV : I.Gc.verts.card = I.nV := by rw [hOk.hverts, Finset.card_range]
       rw [← hcardV]
       refine bigStepInv_init hOk.hTriv hOk.hlen_ei hOk.hrk hOk.htunb hOk.hnoChipLt hOk.hnoSmall
-        hOk.hnoMultNe (by rw [mkQS_length, hInitP.len_Q]; dsimp only [initIn]; have := hOk.hqArr; omega) ?_
+        hOk.hnoMultNe (by rw [mkQS_length, hInitP.len_Q]; dsimp only [initIn]; have := hOk.hqArr; wr_omega) ?_
       intro j hj
       have hjM : j ∈ H0.toHGraph.edges := by rw [hInitP.edges, Finset.mem_range]; exact hj
-      rw [mkQS_getD _ _ _ _ (by rw [hInitP.len_Q]; dsimp only [initIn]; have := hOk.hqArr; omega),
+      rw [mkQS_getD _ _ _ _ (by rw [hInitP.len_Q]; dsimp only [initIn]; have := hOk.hqArr; wr_omega),
         hInitP.Q_eq j hj]
       simp only [hjM, ↓reduceIte, hInitP.h0ToS_eq j hj]
     have hInitLoop : BigLoopInv w I I.St0 H0 h0ToS' Q' 0 I.d I.nV
@@ -1396,12 +1396,12 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
           rw [hH0_ed0, Finset.mem_range] at he; rw [hInitP.inc_eq e he] at hv
           exact hhg_vlt e he v hv,
         fun j hj => by rw [hInitP.Q_eq j hj, hH0_eN0]; exact hj,
-        le_refl I.d, by rw [hH0_ed0, Finset.card_range]; omega,
-        hH0_eN0, by omega, by omega,
+        le_refl I.d, by rw [hH0_ed0, Finset.card_range]; wr_omega,
+        hH0_eN0, by wr_omega, by wr_omega,
         hInitP.vDeg_le, ⟨rfl, rfl, rfl, rfl, rfl, rfl, rfl⟩, hOk.hAd,
-        by omega, by omega, by omega, by omega,
-        by rw [hH0_ed0, Finset.card_range]; omega, by omega,
-        by omega, by omega, fun lv _ => by rw [hH0_ed0, Finset.card_range]; omega,
+        by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+        by rw [hH0_ed0, Finset.card_range]; wr_omega, by wr_omega,
+        by wr_omega, by wr_omega, fun lv _ => by rw [hH0_ed0, Finset.card_range]; wr_omega,
         rfl, rfl, hInitP.len_vTmp, rfl, rfl, rfl, rfl, rfl, rfl,
         hInitP.len_h0ToS, hInitP.len_Q, rfl, rfl, rfl, rfl, rfl, rfl⟩
     -- Main `while head < tail` loop (balanced `Prod` tree of depth ≤ 6 for instant `mkVal`/`whnf`!)
@@ -1463,15 +1463,15 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
             SC.activeTree.degree ⟨0, hinv.big.t0_act.1, hinv.big.t0_act.2.1⟩ := by
           change (SC.activeTree.neighborFinset _).card = _
           exact SimpleGraph.card_neighborFinset_eq_degree _ _
-        have := hinv.big.t0_deg; omega
-      have hTail_lt_2d : tail < 2 * I.d := by omega
-      have hTail_le_Q : tail ≤ QC.length := by rw [hlenQ]; have := hOk.hqArr; omega
-      have hhd_lt_Q : head < QC.length := by omega
+        have := hinv.big.t0_deg; wr_omega
+      have hTail_lt_2d : tail < 2 * I.d := by wr_omega
+      have hTail_le_Q : tail ≤ QC.length := by rw [hlenQ]; have := hOk.hqArr; wr_omega
+      have hhd_lt_Q : head < QC.length := by wr_omega
       have hqArrP' : qArrP + QC.length < 2 ^ w := by rw [hlenQ]; exact hqArrP
       sep_step -- if h6 < curV
       · -- `6 * chipH k < curV`: inspect `eH := QC[head]`!
         have hcurV_big : 6 * chipH I.k < curV := hcond_2
-        set eH := QC.getD head 0
+        wr_set eH := QC.getD head 0
         have heH_lt_eN : eH < H0C.edgeNext := hinv.hQ_lt head hhd_lt
         have heH_lt_capE : eH < H0C.capE := lt_of_lt_of_le heH_lt_eN hH0V.edgeNext_le
         have heH_lt_eA : eH < H0C.eActive.length := by rw [hH0V.len_eActive]; exact heH_lt_capE
@@ -1489,7 +1489,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
           have hact0 : H0C.eActive.getD eH 0 = 0 := by
             rw [hact] at hcond_3; rw [← hact_g]; simpa only [heH_g] using hcond_3
           have heH_not : eH ∉ H0C.toHGraph.edges := fun hm => by
-            have := (hH0V.mem_edges_iff.mp hm).2; omega
+            have := (hH0V.mem_edges_iff.mp hm).2; wr_omega
           have hQS_inact : (mkQS SC H0C h0ToSC QC).getD head 0 ∉ SC.torsoEdgeSet 0 := by
             rw [mkQS_getD _ _ _ _ hhd_lt_Q]
             dsimp only [eH] at heH_not
@@ -1500,18 +1500,18 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
             have hlt := (hinv.big.validAdh.valid.hg_valid.mem_edges_iff.mp
               (hinv.big.validAdh.valid.arena_edge_of_half ⟨0, hinv.big.t0_act.1, hinv.big.t0_act.2.1⟩
                 hinv.big.t0_deg h hh).1).1
-            omega
+            wr_omega
           have hBig' := bigStepInv_pop_inactive hinv.big hhd_lt hQS_inact
-          have hhd1W : head + 1 < 2 ^ w := by have := hOk.hw2d; omega
+          have hhd1W : head + 1 < 2 ^ w := by have := hOk.hw2d; wr_omega
           sep_step -- head := head + 1
           · unfold bigPot bigMeasure
             have hstep_drop : tubrBigStepCost I.k I.r * (2 * H0C.toHGraph.edges.card + (tail - (head + 1))) +
                 tubrBigStepCost I.k I.r =
                 tubrBigStepCost I.k I.r * (2 * H0C.toHGraph.edges.card + (tail - head)) := by
-              rw [← Nat.mul_succ]; congr 1; omega
-            have hstep_ge : 100 ≤ tubrBigStepCost I.k I.r := by unfold tubrBigStepCost; omega
-            omega
-          · unfold bigMeasure; omega
+              rw [← Nat.mul_succ]; congr 1; wr_omega
+            have hstep_ge : 100 ≤ tubrBigStepCost I.k I.r := by unfold tubrBigStepCost; wr_omega
+            wr_omega
+          · unfold bigMeasure; wr_omega
           · exact ⟨hBig', hH0V, hH0Caps, hinv.hIso, hinv.hH0_vlt,
               hinv.hQ_lt, hTail_ge, hBal, hinv.hH0_eN,
               hinv.hH0_iN, hinv.hH0_tot, hinv.hH0_vDeg, hSCaps, hSAd,
@@ -1566,7 +1566,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
              by rw [hinv.len_cb]; exact hOk.hcb, by rw [hinv.len_mb]; exact hOk.hmb,
              by rw [hinv.len_qb]; exact hOk.hqb, by rw [hinv.len_out]; exact hOk.hout,
              by rw [hinv.len_cBuf]; exact hOk.hcBuf,
-             by rw [hinv.len_iBuf]; exact hOk.hwI, hOk.hwk, by dsimp only [bfIn]; have := hOk.hwh6; omega,
+             by rw [hinv.len_iBuf]; exact hOk.hwI, hOk.hwk, by dsimp only [bfIn]; have := hOk.hwh6; wr_omega,
              hOk.hwT, hOk.hwrT, by rw [hinv.len_out]; exact hOk.hwO, hOk.hw3⟩
           have hCapE_eq : I.h0CapE = H0C.capE := hH0Caps.2.1.symm
           have hiP' : iP + iBufC.length < 2 ^ w := by rw [hinv.len_iBuf]; exact hiP
@@ -1611,17 +1611,17 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
                 exact (hinv.hIso.injE (hBsub haB) heH_mem heq) ▸ haB
               exact hBfP.if_zero hcond_4 B hBbig heH_in_B
             have hBig' := bigStepInv_pop_noBigChip hinv.big hhd_lt hnoneS
-            have hhd1W : head + 1 < 2 ^ w := by have := hOk.hw2d; omega
+            have hhd1W : head + 1 < 2 ^ w := by have := hOk.hw2d; wr_omega
             sep_step -- head := head + 1
             · unfold bigPot bigMeasure
               have hstep_drop : tubrBigStepCost I.k I.r * (2 * H0C.toHGraph.edges.card + (tail - (head + 1))) +
                   tubrBigStepCost I.k I.r =
                   tubrBigStepCost I.k I.r * (2 * H0C.toHGraph.edges.card + (tail - head)) := by
-                rw [← Nat.mul_succ]; congr 1; omega
+                rw [← Nat.mul_succ]; congr 1; wr_omega
               have hstep_ge : tubrBigFindCost (chipH I.k) I.k I.r + 120 ≤ tubrBigStepCost I.k I.r := by
-                unfold tubrBigStepCost; omega
-              dsimp only [bfIn]; omega
-            · unfold bigMeasure; dsimp only [bfIn]; omega
+                unfold tubrBigStepCost; wr_omega
+              dsimp only [bfIn]; wr_omega
+            · unfold bigMeasure; dsimp only [bfIn]; wr_omega
             · exact ⟨hBig', hH0V, hH0Caps, hinv.hIso, hinv.hH0_vlt,
                 hinv.hQ_lt, hTail_ge, hBal, hinv.hH0_eN,
                 hinv.hH0_iN, hinv.hH0_tot, hinv.hH0_vDeg, hSCaps, hSAd,
@@ -1633,7 +1633,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
           · -- `found = 1`: split the found chiplet `C := cBuf'.take cLen` from `SC` and `H0C`!
             have hfound1 : found = 1 := by rcases hBfP.ret_or with h0 | h1; exact (hcond_4 h0).elim; exact h1
             obtain ⟨hcLen_le, hC_nd, hC_chip_H0, hvDrop_eq, hbdLen_eq, hbd_nd, hbd_set⟩ := hBfP.if_one hfound1
-            set C := cBuf'.take cLen
+            wr_set C := cBuf'.take cLen
             have hcLen_le_cB' : cLen ≤ cBuf'.length := by rw [hlen_cB']; exact le_trans hcLen_le hOk.hcBuf
             have hC_len : C.length = cLen := by rw [List.length_take, Nat.min_eq_left hcLen_le_cB']
             -- Properties of `C` in `H0C.toHGraph` via `IsChiplet.step`!
@@ -1650,9 +1650,9 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
               hC_chip_H0.step hH0_norm hOk.hk hH0_tubr hH0_Vbig hH0_noLt hH0_noSm hH0_noMultNe
             have hC_ge2 : 2 ≤ cLen := by rw [← hC_len, ← List.toFinset_card_of_nodup hC_nd]; exact hC_ge2_card
             have hbdLen_eq_km1 : bdLen = I.k - 1 := by rw [hbdLen_eq, hC_lam_eq]
-            have hbdLen_le_k : bdLen ≤ I.k := by omega
+            have hbdLen_le_k : bdLen ≤ I.k := by wr_omega
             -- Transfer `C` to `CS := C.map h0ToSC` in `SC.torsoHGraph 0`!
-            set CS := C.map fun e => h0ToSC.getD e 0
+            wr_set CS := C.map fun e => h0ToSC.getD e 0
             have hCS_len : CS.length = cLen := by rw [List.length_map, hC_len]
             have hCS_fs : CS.toFinset = C.toFinset.image (fun e => h0ToSC.getD e 0) := by
               ext x; simp [CS]
@@ -1685,7 +1685,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
                 rw [show SC.torsoEdgeSet 0 = (SC.torsoHGraph 0).edges from rfl, hinv.hIso.edges_eq]
                 exact Finset.mem_image_of_mem _ (hC_sub he)
               rw [← SC.torsoHGraph_inc_of_mem hmemS, hinv.hIso.card_inc_eq (hC_sub he)]
-            set sumC := (C.map fun e => (H0C.toHGraph.inc e).card).sum
+            wr_set sumC := (C.map fun e => (H0C.toHGraph.inc e).card).sum
             have hsumC_le_tot : sumC ≤ H0C.totalInc := by
               dsimp only [sumC]
               rw [← List.sum_toFinset _ hC_nd, hH0V.totalInc_eq]
@@ -1713,12 +1713,12 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
                     _ = C.toFinset.card * I.r := by simp
                 rw [Nat.mul_comm]; exact h1.trans (h2.trans h3)
               have hc_le_iB : cLen ≤ I.iBuf.length := by
-                have h1 : tubrEnumT (chipH I.k) I.r ≤ I.iBuf.length := by have := hOk.hiBuf; omega
+                have h1 : tubrEnumT (chipH I.k) I.r ≤ I.iBuf.length := by have := hOk.hiBuf; wr_omega
                 have h2 : 2 ≤ I.iBuf.length := by
                   have := hOk.hiBuf
                   have hTpos : 1 ≤ tubrEnumT (chipH I.k) I.r := by
-                    unfold tubrEnumT; have := Nat.one_le_pow I.r (chipH I.k + 1) (by omega); omega
-                  omega
+                    unfold tubrEnumT; have := Nat.one_le_pow I.r (chipH I.k + 1) (by wr_omega); wr_omega
+                  wr_omega
                 exact le_trans hcLen_le (max_le h2 h1)
               rw [hlen_bdO']
               exact hbd_card_le.trans ((Nat.mul_le_mul_left I.r hc_le_iB).trans hOk.hbO)
@@ -1732,7 +1732,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
             sep_apply hbd_sp
             have hC_lt_h0ToS : ∀ x ∈ C, x < h0ToSC.length := fun x hx => by
               have h1 := (hH0V.mem_edges_iff.mp (hC_sub (List.mem_toFinset.mpr hx))).1
-              rw [hinv.hH0_eN] at h1; rw [hlenH0ToS]; have := hOk.hh0ToS; omega
+              rw [hinv.hH0_eN] at h1; rw [hlenH0ToS]; have := hOk.hh0ToS; wr_omega
             have hSC_deg0 : SC.nDeg.getD 0 0 = H0C.toHGraph.edges.card := by
               let hV := hinv.big.validAdh.valid
               let t0 : SC.ActiveNode := ⟨0, hinv.big.t0_act.1, hinv.big.t0_act.2.1⟩
@@ -1755,21 +1755,21 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
               rw [hSC_deg0, ← List.toFinset_card_of_nodup hC_nd]
               have h1 := Finset.card_sdiff_add_card_eq_card hC_sub
               have : (H0C.toHGraph.compl C.toFinset).card = (H0C.toHGraph.edges \ C.toFinset).card := rfl
-              omega
+              wr_omega
             have hSC_nSize0 := big_nSize_root_eq hinv.big.validAdh hH0V hinv.big.t0_act hinv.big.t0_deg hinv.hIso
-            have hk_le_dk : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by omega)
-            have hk_step_dk : (tail + 1 - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by omega)
+            have hk_le_dk : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by wr_omega)
+            have hk_step_dk : (tail + 1 - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by wr_omega)
             have hk_add : (tail - I.d) * I.k + I.k = (tail + 1 - I.d) * I.k := by
-              rw [show tail + 1 - I.d = (tail - I.d) + 1 by omega, Nat.add_mul, Nat.one_mul]
+              rw [show tail + 1 - I.d = (tail - I.d) + 1 by wr_omega, Nat.add_mul, Nat.one_mul]
             have hcl_le_H0 : cLen ≤ H0C.toHGraph.edges.card := by
               rw [← hC_len, ← List.toFinset_card_of_nodup hC_nd]; exact Finset.card_le_card hC_sub
-            have htail_lt_h0ToS : tail < h0ToSC.length := by rw [hlenH0ToS]; have := hOk.hh0ToS; omega
-            have htail_lt_Q : tail < QC.length := by rw [hlenQ]; have := hOk.hqArr; omega
+            have htail_lt_h0ToS : tail < h0ToSC.length := by rw [hlenH0ToS]; have := hOk.hh0ToS; wr_omega
+            have htail_lt_Q : tail < QC.length := by rw [hlenQ]; have := hOk.hqArr; wr_omega
             have hH0_numW : H0C.numEdges + 1 < 2 ^ w := by
               have h1 : H0C.numEdges = H0C.toHGraph.edges.card := hH0V.numEdges_eq
-              have h2 : H0C.toHGraph.edges.card ≤ I.d := by clear * - hBal hTail_ge; omega
+              have h2 : H0C.toHGraph.edges.card ≤ I.d := by clear * - hBal hTail_ge; wr_omega
               have h3 : 2 * I.d + 2 < 2 ^ w := hOk.hw2d
-              clear * - h1 h2 h3; omega
+              clear * - h1 h2 h3; wr_omega
             have hbd_vlt : ∀ v ∈ bdOut'.take bdLen, v < I.nV := fun v hv => by
               have hv_bd : v ∈ H0C.toHGraph.bd C.toFinset := hbd_set ▸ List.mem_toFinset.mpr hv
               have hv_ev := H0C.toHGraph.bd_subset_edgeVerts hC_sub hv_bd
@@ -1781,66 +1781,66 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
             have hStepOk : stepIn.Ok w := by
               dsimp only [stepIn]
               refine ⟨by rw [hC_len, hinv.len_cBufS]; exact le_trans hcLen_le hOk.hcBufS,
-                hC_lt_h0ToS, by rw [hC_len]; dsimp only [bfIn] at hcLen_le; have := hOk.hwT; omega,
+                hC_lt_h0ToS, by rw [hC_len]; dsimp only [bfIn] at hcLen_le; have := hOk.hwT; wr_omega,
                 hinv.big.validAdh, hSAd, hinv.big.t0_act.1, hinv.big.t0_act.2.1, hinv.big.t0_act.2.2,
                 hCS_nd, hCS_sub_tor, by rw [hC_len]; exact hC_ge2, hCS_compl,
-                by rw [hinv.hS_nN, hSCaps.1]; have := hOk.hcapN; omega,
-                by rw [hinv.hS_teN, hSCaps.2.1]; have := hOk.hcapTE; omega,
+                by rw [hinv.hS_nN, hSCaps.1]; have := hOk.hcapN; wr_omega,
+                by rw [hinv.hS_teN, hSCaps.2.1]; have := hOk.hcapTE; wr_omega,
                 by change SC.adhNext + (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ SC.capA
-                   rw [hC_sumInc_eq, hSCaps.2.2.1]; have := hinv.hS_adhN; have := hOk.hcapA; omega,
+                   rw [hC_sumInc_eq, hSCaps.2.2.1]; have := hinv.hS_adhN; have := hOk.hcapA; wr_omega,
                 by change SC.vNext + 2 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ SC.hg.capV
-                   rw [hC_sumInc_eq, hSCaps.2.2.2.2.1]; have := hinv.hS_vN; have := hOk.hcapV; omega,
-                by dsimp only [stepIn]; rw [hC_len, hSCaps.2.2.2.2.2.1]; have := hinv.hS_eN; have := hOk.hcapE; omega,
+                   rw [hC_sumInc_eq, hSCaps.2.2.2.2.1]; have := hinv.hS_vN; have := hOk.hcapV; wr_omega,
+                by dsimp only [stepIn]; rw [hC_len, hSCaps.2.2.2.2.2.1]; have := hinv.hS_eN; have := hOk.hcapE; wr_omega,
                 by change SC.hg.incNext + 3 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ SC.hg.capI
-                   rw [hC_sumInc_eq, hSCaps.2.2.2.2.2.2]; have := hinv.hS_iN; have := hOk.hcapI; omega,
+                   rw [hC_sumInc_eq, hSCaps.2.2.2.2.2.2]; have := hinv.hS_iN; have := hOk.hcapI; wr_omega,
                 by change (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ vOutSC.length
-                   rw [hC_sumInc_eq, hinv.len_vOutS]; have := hinv.hH0_tot; have := hOk.hvOS; omega,
+                   rw [hC_sumInc_eq, hinv.len_vOutS]; have := hinv.hH0_tot; have := hOk.hvOS; wr_omega,
                 by change (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ bdOutSC.length
-                   rw [hC_sumInc_eq, hinv.len_bdOutS]; have := hinv.hH0_tot; have := hOk.hbOS; omega,
+                   rw [hC_sumInc_eq, hinv.len_bdOutS]; have := hinv.hH0_tot; have := hOk.hbOS; wr_omega,
                 by change (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ gBdOutC.length
-                   rw [hC_sumInc_eq, hinv.len_gBdOut]; have := hinv.hH0_tot; have := hOk.hgbd; omega,
+                   rw [hC_sumInc_eq, hinv.len_gBdOut]; have := hinv.hH0_tot; have := hOk.hgbd; wr_omega,
                 by change 2 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum ≤ touchedC.length
-                   rw [hC_sumInc_eq, hinv.len_touched]; have := hinv.hH0_tot; have := hOk.htc; omega,
+                   rw [hC_sumInc_eq, hinv.len_touched]; have := hinv.hH0_tot; have := hOk.htc; wr_omega,
                 by rw [hC_len, hinv.len_mapOut]; exact le_trans hcLen_le hOk.hmo,
-                by rw [hinv.hS_nN]; have := hOk.hnW; omega,
-                by rw [hinv.hS_teN]; have := hOk.h2teW; omega,
+                by rw [hinv.hS_nN]; have := hOk.hnW; wr_omega,
+                by rw [hinv.hS_teN]; have := hOk.h2teW; wr_omega,
                 by change SC.adhNext + (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum < 2 ^ w
-                   rw [hC_sumInc_eq]; have := hinv.hS_adhN; have := hOk.haW; omega,
+                   rw [hC_sumInc_eq]; have := hinv.hS_adhN; have := hOk.haW; wr_omega,
                 by change SC.vNext + 2 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w
-                   rw [hC_sumInc_eq]; have := hinv.hS_vN; have := hOk.hvW; omega,
+                   rw [hC_sumInc_eq]; have := hinv.hS_vN; have := hOk.hvW; wr_omega,
                 by change 2 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum + 1 < 2 ^ w
-                   rw [hC_sumInc_eq]; have := hinv.hH0_tot; have := hOk.h2sW; omega,
-                by rw [hinv.hS_num]; have := hOk.hnumW; omega,
+                   rw [hC_sumInc_eq]; have := hinv.hH0_tot; have := hOk.h2sW; wr_omega,
+                by rw [hinv.hS_num]; have := hOk.hnumW; wr_omega,
                 by change SC.hg.totalInc + 3 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum < 2 ^ w
                    rw [hC_sumInc_eq]; have := hinv.hS_tot; have := hinv.hH0_tot; have := hOk.htotW
                    have h2k_le : 2 * (tail - I.d) * I.k ≤ 2 * I.d * I.k := by
                      rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 2 hk_le_dk
-                   omega,
+                   wr_omega,
                 fun lv hlv => by
                   dsimp only [stepIn] at hlv ⊢
                   have h1 := hinv.hS_vDeg lv (hSCaps.2.2.2.2.1 ▸ hlv)
                   have h2 := hOk.hdegW lv (hSCaps.2.2.2.2.1 ▸ hlv)
-                  rw [hC_len]; omega,
+                  rw [hC_len]; wr_omega,
                 by change SC.nSize.getD 0 0 + (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w
-                   rw [hC_sumInc_eq, hSC_nSize0]; have := hinv.hH0_tot; have := hOk.hszW; omega,
+                   rw [hC_sumInc_eq, hSC_nSize0]; have := hinv.hH0_tot; have := hOk.hszW; wr_omega,
                 by change C.length + 2 * (CS.map fun e => (SC.hg.toHGraph.inc e).card).sum + 2 < 2 ^ w
-                   rw [hC_sumInc_eq, hC_len]; dsimp only [bfIn] at hcLen_le; have := hinv.hH0_tot; have := hOk.hdsW; omega,
+                   rw [hC_sumInc_eq, hC_len]; dsimp only [bfIn] at hcLen_le; have := hinv.hH0_tot; have := hOk.hdsW; wr_omega,
                 hH0V, hC_nd, fun e he => hC_sub (List.mem_toFinset.mpr he),
-                by dsimp only [stepIn]; rw [hinv.hH0_eN, hH0Caps.2.1]; have := hOk.hh0CapE; omega,
+                by dsimp only [stepIn]; rw [hinv.hH0_eN, hH0Caps.2.1]; have := hOk.hh0CapE; wr_omega,
                 by dsimp only [stepIn]; rw [hinv.hH0_eN]; exact htail_lt_h0ToS, hH0_numW, hbd_nd,
                 fun v hv => by dsimp only [stepIn] at hv ⊢; rw [hH0Caps.1]; exact lt_of_lt_of_le (hbd_vlt v hv) hOk.hh0CapV,
-                by dsimp only [stepIn]; rw [hbd_tk_len, hH0Caps.2.2]; have := hinv.hH0_iN; have := hOk.hh0CapI; omega,
-                by dsimp only [stepIn]; rw [hbd_tk_len]; have := hinv.hH0_tot; have := hOk.htotW; omega,
-                fun v hv => by dsimp only [stepIn] at hv ⊢; have := hinv.hH0_vDeg v (hH0Caps.1 ▸ hv); have := hOk.hw2d; omega,
-                by rw [hbd_tk_len]; have := hOk.hwk; omega,
+                by dsimp only [stepIn]; rw [hbd_tk_len, hH0Caps.2.2]; have := hinv.hH0_iN; have := hOk.hh0CapI; wr_omega,
+                by dsimp only [stepIn]; rw [hbd_tk_len]; have := hinv.hH0_tot; have := hOk.htotW; wr_omega,
+                fun v hv => by dsimp only [stepIn] at hv ⊢; have := hinv.hH0_vDeg v (hH0Caps.1 ▸ hv); have := hOk.hw2d; wr_omega,
+                by rw [hbd_tk_len]; have := hOk.hwk; wr_omega,
                 hOk.hh0DescP, hOk.hh0HdrP,
                 by rw [hH0Caps.1]; exact hOk.hh0VDegP, by rw [hH0Caps.1]; exact hOk.hh0VIHP,
                 by rw [hH0Caps.2.1]; exact hOk.hh0EAP, by rw [hH0Caps.2.1]; exact hOk.hh0ESP,
                 by rw [hH0Caps.2.1]; exact hOk.hh0EIHP, by rw [hH0Caps.2.2]; exact hOk.hh0IncVP,
                 by rw [hH0Caps.2.2]; exact hOk.hh0IncEP, by rw [hH0Caps.2.2]; exact hOk.hh0ViPP,
                 by rw [hH0Caps.2.2]; exact hOk.hh0ViNP, by rw [hH0Caps.2.2]; exact hOk.hh0EiNP⟩
-            have hcBP_tk : cBufP + C.length < 2 ^ w := by rw [hC_len]; omega
-            have hbd_tk_P : bdOutP + (bdOut'.take bdLen).length < 2 ^ w := by rw [hbd_tk_len]; omega
+            have hcBP_tk : cBufP + C.length < 2 ^ w := by rw [hC_len]; wr_omega
+            have hbd_tk_P : bdOutP + (bdOut'.take bdLen).length < 2 ^ w := by rw [hbd_tk_len]; wr_omega
             have hh0ToSP' : h0ToSP + h0ToSC.length < 2 ^ w := by rw [hlenH0ToS]; exact hh0ToSP
             have hcBufSP' : cBufSP + cBufSC.length < 2 ^ w := by rw [hinv.len_cBufS]; exact hcBufSP
             have hvOSP' : vOutSP + vOutSC.length < 2 ^ w := by rw [hinv.len_vOutS]; exact hvOutSP
@@ -1860,7 +1860,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
               I.h0CapE (chipH I.k) iBuf' xBuf' vOut' bdOut' cb' mb' qb' out' cBuf' a0' a1' z' cLen vDrop bdLen).symm
             clear hbd_sp hcB'_sp
             -- Step 3: write `Q[tail] := tail`, `tail := tail + 1`, `curV := curV - vDrop`!
-            have htail1W : tail + 1 < 2 ^ w := by have := hOk.hw2d; omega
+            have htail1W : tail + 1 < 2 ^ w := by have := hOk.hw2d; wr_omega
             sep_step; sep_step
             obtain ⟨H01, hDelP, hH01cV, hH01cE, hH01cI, hH01eN, hH02e, hH02i, hAvP⟩ := hStepP.hH0_mid
             have hH01Caps : H01.capV = I.h0CapV ∧ H01.capE = I.h0CapE ∧ H01.capI = I.h0CapI :=
@@ -1890,7 +1890,7 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
                 unfold edgeSetWork
                 have : (L.map fun e => (G.inc e).card + 1).sum =
                     (L.map fun e => (G.inc e).card).sum + L.length := by
-                  induction L with | nil => simp | cons _ _ ih => simp [ih]; omega
+                  induction L with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
                 rw [this]
               exact ⟨by rw [hsp, hC_sumInc_eq, hCS_len], by rw [hsp, hC_len]⟩
             sep_step -- curV := curV - vDrop
@@ -1902,20 +1902,20 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
               rw [hC_len, hbd_tk_len, hwork_eq.1, hwork_eq.2]
               dsimp only [sumC, C] at hcr ⊢
               clear hLoop' hStepP hBfP hDelP hAvP hinv hOk hInit hFind hStep hp
-              omega
-            · unfold bigMeasure; omega
+              wr_omega
+            · unfold bigMeasure; wr_omega
       · -- `curV ≤ 6 * chipH k`: return `0` directly!
         obtain ⟨hVA', hseps, htorsos⟩ := bigStepInv_done hinv.big (Or.inl hcond_2)
-        have hTail_le_2d : tail ≤ 2 * I.d := by have := hinv.hEdge_bal; omega
-        have hk_le : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by omega)
+        have hTail_le_2d : tail ≤ 2 * I.d := by have := hinv.hEdge_bal; wr_omega
+        have hk_le : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by wr_omega)
         have h2k_le : 2 * (tail - I.d) * I.k ≤ 2 * I.d * I.k := by
           rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 2 hk_le
         have hPost : TubrBigPost I SC :=
           ⟨hVA', hseps, htorsos, hinv.hS_caps,
-           by have := hinv.hS_nN; omega, by have := hinv.hS_teN; omega,
-           by have := hinv.hS_adhN; omega, by have := hinv.hS_vN; omega,
-           by have := hinv.hS_eN; omega, by have := hinv.hS_iN; omega,
-           by have := hinv.hS_tot; omega⟩
+           by have := hinv.hS_nN; wr_omega, by have := hinv.hS_teN; wr_omega,
+           by have := hinv.hS_adhN; wr_omega, by have := hinv.hS_vN; wr_omega,
+           by have := hinv.hS_eN; wr_omega, by have := hinv.hS_iN; wr_omega,
+           by have := hinv.hS_tot; wr_omega⟩
         have hAd' := hinv.hS_Ad
         have hlen1 := hinv.len_iBuf; have hlen2 := hinv.len_xBuf
         have hlen3 := hinv.len_vOut; have hlen4 := hinv.len_bdOut
@@ -1926,21 +1926,21 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
         have hlen13 := hinv.len_vOutS; have hlen14 := hinv.len_bdOutS
         have hlen15 := hinv.len_gBdOut; have hlen16 := hinv.len_touched
         have hlen17 := hinv.len_mapOut
-        have hpot_ge : 40 ≤ bigPot I H0C head tail := by unfold bigPot; omega
+        have hpot_ge : 40 ≤ bigPot I H0C head tail := by unfold bigPot; wr_omega
         sep_run
     · -- Loop exit (`head = tail`): derive `TubrBigPost` via `bigStepInv_done`!
-      have hhd_eq : head = tail := by have := hinv.big.q_bounds.1; omega
+      have hhd_eq : head = tail := by have := hinv.big.q_bounds.1; wr_omega
       obtain ⟨hVA', hseps, htorsos⟩ := bigStepInv_done hinv.big (Or.inr hhd_eq)
-      have hTail_le_2d : tail ≤ 2 * I.d := by have := hinv.hEdge_bal; omega
-      have hk_le : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by omega)
+      have hTail_le_2d : tail ≤ 2 * I.d := by have := hinv.hEdge_bal; wr_omega
+      have hk_le : (tail - I.d) * I.k ≤ I.d * I.k := Nat.mul_le_mul_right I.k (by wr_omega)
       have h2k_le : 2 * (tail - I.d) * I.k ≤ 2 * I.d * I.k := by
         rw [Nat.mul_assoc, Nat.mul_assoc]; exact Nat.mul_le_mul_left 2 hk_le
       have hPost : TubrBigPost I SC :=
         ⟨hVA', hseps, htorsos, hinv.hS_caps,
-         by have := hinv.hS_nN; omega, by have := hinv.hS_teN; omega,
-         by have := hinv.hS_adhN; omega, by have := hinv.hS_vN; omega,
-         by have := hinv.hS_eN; omega, by have := hinv.hS_iN; omega,
-         by have := hinv.hS_tot; omega⟩
+         by have := hinv.hS_nN; wr_omega, by have := hinv.hS_teN; wr_omega,
+         by have := hinv.hS_adhN; wr_omega, by have := hinv.hS_vN; wr_omega,
+         by have := hinv.hS_eN; wr_omega, by have := hinv.hS_iN; wr_omega,
+         by have := hinv.hS_tot; wr_omega⟩
       have hAd' := hinv.hS_Ad
       have hlen1 := hinv.len_iBuf; have hlen2 := hinv.len_xBuf
       have hlen3 := hinv.len_vOut; have hlen4 := hinv.len_bdOut
@@ -1951,18 +1951,18 @@ theorem tubrBig_meets {w : ℕ} {p : Program}
       have hlen13 := hinv.len_vOutS; have hlen14 := hinv.len_bdOutS
       have hlen15 := hinv.len_gBdOut; have hlen16 := hinv.len_touched
       have hlen17 := hinv.len_mapOut
-      have hpot_ge : 40 ≤ bigPot I H0C head tail := by unfold bigPot; omega
+      have hpot_ge : 40 ≤ bigPot I H0C head tail := by unfold bigPot; wr_omega
       sep_run
     · -- Initial loop credit
       unfold bigPot bigMeasure
       rw [hInitP.edges, Finset.card_range, hInitP.totalInc]
       have hcr := big_init_credit_arith I.d I.k I.r I.St0.hg.totalInc
-      dsimp only [initIn]; simp only [Nat.sub_zero]; omega
+      dsimp only [initIn]; simp only [Nat.sub_zero]; wr_omega
   · -- Base branch `nV ≤ 6 * chipH k`: return 0 immediately!
     have hPost := tubrBigPost_trivial hOk hcond
     have hAd0 := hOk.hAd
     have hcost0 : 40 ≤ tubrBigCost I.d I.k I.r I.St0.hg.totalInc := by
-      unfold tubrBigCost; omega
+      unfold tubrBigCost; wr_omega
     sep_run
 
 end MinorDecomp

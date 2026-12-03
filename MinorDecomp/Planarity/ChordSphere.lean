@@ -63,30 +63,30 @@ private theorem nonCrossing_split_mem {N : ℕ} {τ : Fin N → Fin N}
   · rintro ⟨h1, h2⟩
     have hne1 : τ x ≠ p := fun h => by
       have hx : x = q := by rw [← hinv x, h, hpq]
-      rw [hx] at h2; omega
+      rw [hx] at h2; wr_omega
     have hne2 : τ x ≠ q := fun h => by
       have hx : x = p := by rw [← hinv x, h, hqp]
-      rw [hx] at h1; omega
+      rw [hx] at h1; wr_omega
     by_contra hbad
     have hcases : (τ x).1 < p.1 ∨ q.1 < (τ x).1 := by
       have : (τ x).1 ≠ p.1 := fun h => hne1 (Fin.ext h)
       have : (τ x).1 ≠ q.1 := fun h => hne2 (Fin.ext h)
-      omega
+      wr_omega
     rcases hcases with hl | hr
     · exact nonCrossing_no_interleave hinv hnc (a := p) (b := x) (Or.inr (Or.inr (Or.inr ⟨hl, h1, hpq ▸ h2⟩)))
     · exact nonCrossing_no_interleave hinv hnc (a := p) (b := x) (Or.inl ⟨h1, hpq ▸ h2, hpq ▸ hr⟩)
   · intro hx
     have hne1 : τ x ≠ p := fun h => by
       have hxq : x = q := by rw [← hinv x, h, hpq]
-      rw [hxq] at hx; omega
+      rw [hxq] at hx; wr_omega
     have hne2 : τ x ≠ q := fun h => by
       have hxp : x = p := by rw [← hinv x, h, hqp]
-      rw [hxp] at hx; omega
+      rw [hxp] at hx; wr_omega
     by_contra hbad
     have hmid : p.1 < (τ x).1 ∧ (τ x).1 < q.1 := by
       have : (τ x).1 ≠ p.1 := fun h => hne1 (Fin.ext h)
       have : (τ x).1 ≠ q.1 := fun h => hne2 (Fin.ext h)
-      omega
+      wr_omega
     rcases hx with hl | hr
     · exact nonCrossing_no_interleave hinv hnc (a := p) (b := τ x)
         (Or.inr (Or.inr (Or.inr ⟨by rw [hinv x]; exact hl, hmid.1, hpq ▸ hmid.2⟩)))
@@ -104,7 +104,7 @@ private theorem cycShift_four_cyclic {N q N₂ : ℕ} (hN : 0 < N) (hN₂ : N₂
     (f j₃ < f j₄ ∧ f j₄ < f j₁ ∧ f j₁ < f j₂) ∨
     (f j₄ < f j₁ ∧ f j₁ < f j₂ ∧ f j₂ < f j₃) := by
   dsimp only
-  set s := (q + 1) % N
+  wr_set s := (q + 1) % N
   have hs : s < N := Nat.mod_lt _ hN
   have hmod : ∀ j < N₂, (q + 1 + j) % N = if s + j < N then s + j else s + j - N := by
     intro j hj
@@ -113,13 +113,13 @@ private theorem cycShift_four_cyclic {N q N₂ : ℕ} (hN : 0 < N) (hN₂ : N₂
     rw [h1]
     split_ifs with h
     · exact Nat.mod_eq_of_lt h
-    · have : s + j < 2 * N := by omega
+    · have : s + j < 2 * N := by wr_omega
       have hsub : (s + j) % N = (s + j - N) % N := by
         have := Nat.add_mod_right (s + j - N) N
-        rw [Nat.sub_add_cancel (by omega)] at this; exact this
-      rw [hsub, Nat.mod_eq_of_lt (by omega)]
-  rw [hmod j₁ (by omega), hmod j₂ (by omega), hmod j₃ (by omega), hmod j₄ h4]
-  split_ifs <;> omega
+        rw [Nat.sub_add_cancel (by wr_omega)] at this; exact this
+      rw [hsub, Nat.mod_eq_of_lt (by wr_omega)]
+  rw [hmod j₁ (by wr_omega), hmod j₂ (by wr_omega), hmod j₃ (by wr_omega), hmod j₄ h4]
+  split_ifs <;> wr_omega
 
 /-- Splitting a quotient of a relation `r` along a partition `α ≃ β ⊕ γ` when `r` does not cross
 between `β` and `γ`. -/
@@ -207,10 +207,10 @@ public theorem card_quot_succ_comp_invol :
         intro x; by_contra hne
         have hpos : 0 < Nat.card { z : Fin N // τ z ≠ z } :=
           Nat.card_pos_iff.mpr ⟨⟨x, hne⟩, inferInstance⟩
-        omega
-      let cls : Fin N → Fin 1 := fun _ => ⟨0, by omega⟩
+        wr_omega
+      let cls : Fin N → Fin 1 := fun _ => ⟨0, by wr_omega⟩
       have hsurj : Function.Surjective cls := fun y =>
-        ⟨⟨0, hN⟩, Fin.ext (by have := y.2; omega)⟩
+        ⟨⟨0, hN⟩, Fin.ext (by have := y.2; wr_omega)⟩
       have hstep_n : ∀ (m : ℕ) (x : Fin N),
           Relation.EqvGen (fun a b : Fin N => b = cycSucc hN (τ a)) x
             ⟨(x.1 + m) % N, Nat.mod_lt _ hN⟩ := by
@@ -248,71 +248,71 @@ public theorem card_quot_succ_comp_invol :
         have h0 : Nat.card { x : Fin N // τ x ≠ x } = 0 := by
           have : IsEmpty { x : Fin N // τ x ≠ x } := not_nonempty_iff.mp hne
           exact Nat.card_eq_zero.mpr (Or.inl this)
-        omega
+        wr_omega
       obtain ⟨x₀, hx₀⟩ := hnonempty
       obtain ⟨p, q, hpq, hlt⟩ : ∃ p q : Fin N, τ p = q ∧ p.1 < q.1 := by
         by_cases h : x₀.1 < (τ x₀).1
         · exact ⟨x₀, τ x₀, rfl, h⟩
         · have hne : x₀.1 ≠ (τ x₀).1 := fun heq => hx₀ (Fin.ext heq.symm)
-          exact ⟨τ x₀, x₀, hinv x₀, by omega⟩
+          exact ⟨τ x₀, x₀, hinv x₀, by wr_omega⟩
       have hqp : τ q = p := by rw [← hpq, hinv p]
-      set N₁ : ℕ := q.1 - p.1
-      set N₂ : ℕ := N - N₁
-      have hN₁ : 0 < N₁ := by omega
-      have hN₂ : 0 < N₂ := by have := q.2; omega
-      have hsumN : N₁ + N₂ = N := by have := q.2; omega
+      wr_set N₁ : ℕ := q.1 - p.1
+      wr_set N₂ : ℕ := N - N₁
+      have hN₁ : 0 < N₁ := by wr_omega
+      have hN₂ : 0 < N₂ := by have := q.2; wr_omega
+      have hsumN : N₁ + N₂ = N := by have := q.2; wr_omega
       -- Bijection `e : Fin N₁ ⊕ Fin N₂ ≃ Fin N`:
       -- `inl j ↦ p + 1 + j` (`∈ (p, q]`), `inr j ↦ (q + 1 + j) % N` (`∈ [0, p] ∪ (q, N)`).
       let toF : Fin N₁ ⊕ Fin N₂ → Fin N
-        | Sum.inl j => ⟨p.1 + 1 + j.1, by have := j.2; have := q.2; omega⟩
+        | Sum.inl j => ⟨p.1 + 1 + j.1, by have := j.2; have := q.2; wr_omega⟩
         | Sum.inr j => ⟨(q.1 + 1 + j.1) % N, Nat.mod_lt _ hN⟩
       let fromF : Fin N → Fin N₁ ⊕ Fin N₂ := fun x =>
         if h1 : p.1 < x.1 ∧ x.1 ≤ q.1 then
-          Sum.inl ⟨x.1 - (p.1 + 1), by omega⟩
+          Sum.inl ⟨x.1 - (p.1 + 1), by wr_omega⟩
         else if h2 : q.1 < x.1 then
-          Sum.inr ⟨x.1 - (q.1 + 1), by have := x.2; omega⟩
+          Sum.inr ⟨x.1 - (q.1 + 1), by have := x.2; wr_omega⟩
         else
-          Sum.inr ⟨N - (q.1 + 1) + x.1, by have := q.2; omega⟩
+          Sum.inr ⟨N - (q.1 + 1) + x.1, by have := q.2; wr_omega⟩
       have htoF_fromF : ∀ x : Fin N, toF (fromF x) = x := by
         intro x; dsimp only [fromF]
         split_ifs with h1 h2
-        · apply Fin.ext; dsimp only [toF]; omega
+        · apply Fin.ext; dsimp only [toF]; wr_omega
         · apply Fin.ext; dsimp only [toF]
-          have hadd : q.1 + 1 + (x.1 - (q.1 + 1)) = x.1 := by omega
+          have hadd : q.1 + 1 + (x.1 - (q.1 + 1)) = x.1 := by wr_omega
           rw [hadd, Nat.mod_eq_of_lt x.2]
         · apply Fin.ext; dsimp only [toF]
-          have hadd : q.1 + 1 + (N - (q.1 + 1) + x.1) = N + x.1 := by have := q.2; omega
+          have hadd : q.1 + 1 + (N - (q.1 + 1) + x.1) = N + x.1 := by have := q.2; wr_omega
           rw [hadd, Nat.add_mod_left, Nat.mod_eq_of_lt x.2]
       have hfromF_toF : ∀ s : Fin N₁ ⊕ Fin N₂, fromF (toF s) = s := by
         rintro (j | j)
         · dsimp only [toF, fromF]
-          have h1 : p.1 < p.1 + 1 + j.1 ∧ p.1 + 1 + j.1 ≤ q.1 := by have := j.2; omega
+          have h1 : p.1 < p.1 + 1 + j.1 ∧ p.1 + 1 + j.1 ≤ q.1 := by have := j.2; wr_omega
           rw [dite_eq_left_of_eq_true (eq_true h1)]
-          congr 1; apply Fin.ext; dsimp only; omega
+          congr 1; apply Fin.ext; dsimp only; wr_omega
         · dsimp only [toF, fromF]
           by_cases hltN : q.1 + 1 + j.1 < N
           · have hmod : (q.1 + 1 + j.1) % N = q.1 + 1 + j.1 := Nat.mod_eq_of_lt hltN
-            have h1 : ¬ (p.1 < (q.1 + 1 + j.1) % N ∧ (q.1 + 1 + j.1) % N ≤ q.1) := by omega
-            have h2 : q.1 < (q.1 + 1 + j.1) % N := by omega
+            have h1 : ¬ (p.1 < (q.1 + 1 + j.1) % N ∧ (q.1 + 1 + j.1) % N ≤ q.1) := by wr_omega
+            have h2 : q.1 < (q.1 + 1 + j.1) % N := by wr_omega
             rw [dite_eq_right_of_eq_false (eq_false h1), dite_eq_left_of_eq_true (eq_true h2)]
-            congr 1; apply Fin.ext; dsimp only; omega
+            congr 1; apply Fin.ext; dsimp only; wr_omega
           · have hmod : (q.1 + 1 + j.1) % N = q.1 + 1 + j.1 - N := by
-              have hlt2 : q.1 + 1 + j.1 - N < N := by have := j.2; have := q.2; omega
+              have hlt2 : q.1 + 1 + j.1 - N < N := by have := j.2; have := q.2; wr_omega
               have := Nat.add_mod_right (q.1 + 1 + j.1 - N) N
-              rw [Nat.sub_add_cancel (by omega)] at this
+              rw [Nat.sub_add_cancel (by wr_omega)] at this
               rw [this, Nat.mod_eq_of_lt hlt2]
             have h1 : ¬ (p.1 < (q.1 + 1 + j.1) % N ∧ (q.1 + 1 + j.1) % N ≤ q.1) := by
-              have := j.2; omega
-            have h2 : ¬ (q.1 < (q.1 + 1 + j.1) % N) := by have := j.2; omega
+              have := j.2; wr_omega
+            have h2 : ¬ (q.1 < (q.1 + 1 + j.1) % N) := by have := j.2; wr_omega
             rw [dite_eq_right_of_eq_false (eq_false h1), dite_eq_right_of_eq_false (eq_false h2)]
-            congr 1; apply Fin.ext; dsimp only; have := q.2; omega
+            congr 1; apply Fin.ext; dsimp only; have := q.2; wr_omega
       let e : Fin N₁ ⊕ Fin N₂ ≃ Fin N := ⟨toF, fromF, hfromF_toF, htoF_fromF⟩
       -- Special endpoints: `j_q = ⟨N₁ - 1, _⟩` maps to `q`, `j_p = ⟨N₂ - 1, _⟩` maps to `p`.
-      have he_jq : e (Sum.inl ⟨N₁ - 1, by omega⟩) = q := Fin.ext (by dsimp [e, toF]; omega)
-      have he_jp : e (Sum.inr ⟨N₂ - 1, by omega⟩) = p := by
+      have he_jq : e (Sum.inl ⟨N₁ - 1, by wr_omega⟩) = q := Fin.ext (by dsimp [e, toF]; wr_omega)
+      have he_jp : e (Sum.inr ⟨N₂ - 1, by wr_omega⟩) = p := by
         apply Fin.ext
         change (q.1 + 1 + (N₂ - 1)) % N = p.1
-        have hadd : q.1 + 1 + (N₂ - 1) = N + p.1 := by have := q.2; omega
+        have hadd : q.1 + 1 + (N₂ - 1) = N + p.1 := by have := q.2; wr_omega
         rw [hadd, Nat.add_mod_left, Nat.mod_eq_of_lt p.2]
       -- Restricted involutions `τ₁` on `Fin N₁` (fixing `j_q`) and `τ₂` on `Fin N₂` (fixing `j_p`).
       let τ₁ : Fin N₁ → Fin N₁ := fun j =>
@@ -329,10 +329,10 @@ public theorem card_quot_succ_comp_invol :
           e (Sum.inl (τ₁ j)) = τ (e (Sum.inl j)) ∧ (τ₁ j).1 ≠ N₁ - 1 := by
         intro j hne
         have hmem := (nonCrossing_split_mem hinv hnc hpq hlt (e (Sum.inl j))).1
-          ⟨by dsimp [e, toF]; omega, by dsimp [e, toF]; have := j.2; omega⟩
+          ⟨by dsimp [e, toF]; wr_omega, by dsimp [e, toF]; have := j.2; wr_omega⟩
         have hsym : ∃ j' : Fin N₁, e.symm (τ (e (Sum.inl j))) = Sum.inl j' ∧ j'.1 ≠ N₁ - 1 := by
-          refine ⟨⟨(τ (e (Sum.inl j))).1 - (p.1 + 1), by dsimp only [N₁]; have := hmem.1; have := hmem.2; omega⟩, ?_,
-            by dsimp only [N₁]; have := hmem.1; have := hmem.2; omega⟩
+          refine ⟨⟨(τ (e (Sum.inl j))).1 - (p.1 + 1), by dsimp only [N₁]; have := hmem.1; have := hmem.2; wr_omega⟩, ?_,
+            by dsimp only [N₁]; have := hmem.1; have := hmem.2; wr_omega⟩
           change fromF (τ (e (Sum.inl j))) = _
           dsimp only [fromF]
           rw [dite_eq_left_of_eq_true (eq_true ⟨hmem.1, le_of_lt hmem.2⟩)]
@@ -348,25 +348,25 @@ public theorem card_quot_succ_comp_invol :
         have hlt_or_gt : (e (Sum.inr j)).1 < p.1 ∨ q.1 < (e (Sum.inr j)).1 := by
           change (q.1 + 1 + j.1) % N < p.1 ∨ q.1 < (q.1 + 1 + j.1) % N
           by_cases h : q.1 + 1 + j.1 < N
-          · right; rw [Nat.mod_eq_of_lt h]; omega
+          · right; rw [Nat.mod_eq_of_lt h]; wr_omega
           · left
             have hmod : (q.1 + 1 + j.1) % N = q.1 + 1 + j.1 - N := by
-              have hlt2 : q.1 + 1 + j.1 - N < N := by have := j.2; have := q.2; omega
+              have hlt2 : q.1 + 1 + j.1 - N < N := by have := j.2; have := q.2; wr_omega
               have := Nat.add_mod_right (q.1 + 1 + j.1 - N) N
-              rw [Nat.sub_add_cancel (by omega)] at this
+              rw [Nat.sub_add_cancel (by wr_omega)] at this
               rw [this, Nat.mod_eq_of_lt hlt2]
-            rw [hmod]; have := j.2; omega
+            rw [hmod]; have := j.2; wr_omega
         have hmem := (nonCrossing_split_mem hinv hnc hpq hlt (e (Sum.inr j))).2 hlt_or_gt
         have hsym : ∃ j' : Fin N₂, e.symm (τ (e (Sum.inr j))) = Sum.inr j' ∧ j'.1 ≠ N₂ - 1 := by
           change ∃ j' : Fin N₂, fromF (τ (e (Sum.inr j))) = Sum.inr j' ∧ j'.1 ≠ N₂ - 1
           dsimp only [fromF]
-          have h1 : ¬ (p.1 < (τ (e (Sum.inr j))).1 ∧ (τ (e (Sum.inr j))).1 ≤ q.1) := by omega
+          have h1 : ¬ (p.1 < (τ (e (Sum.inr j))).1 ∧ (τ (e (Sum.inr j))).1 ≤ q.1) := by wr_omega
           rw [dite_eq_right_of_eq_false (eq_false h1)]
           by_cases h2 : q.1 < (τ (e (Sum.inr j))).1
           · rw [dite_eq_left_of_eq_true (eq_true h2)]
-            exact ⟨_, rfl, by dsimp only [N₂, N₁]; have := (τ (e (Sum.inr j))).2; omega⟩
+            exact ⟨_, rfl, by dsimp only [N₂, N₁]; have := (τ (e (Sum.inr j))).2; wr_omega⟩
           · rw [dite_eq_right_of_eq_false (eq_false h2)]
-            exact ⟨_, rfl, by dsimp only [N₂, N₁]; have := q.2; omega⟩
+            exact ⟨_, rfl, by dsimp only [N₂, N₁]; have := q.2; wr_omega⟩
         obtain ⟨j', hj', hj'_ne⟩ := hsym
         have hτj : τ₂ j = j' := by simp [τ₂, hne, hj']
         rw [hτj]
@@ -392,21 +392,21 @@ public theorem card_quot_succ_comp_invol :
           exact Sum.inr.inj (e.injective h2)
       have hnc₁ : NonCrossing τ₁ := by
         intro a b h1 h2 h3
-        have hne_a : a.1 ≠ N₁ - 1 := by omega
-        have hne_b : b.1 ≠ N₁ - 1 := by have := (τ₁ b).2; omega
+        have hne_a : a.1 ≠ N₁ - 1 := by wr_omega
+        have hne_b : b.1 ≠ N₁ - 1 := by have := (τ₁ b).2; wr_omega
         obtain ⟨ha, _⟩ := hτ₁_spec a hne_a
         obtain ⟨hb, _⟩ := hτ₁_spec b hne_b
         have ha_val : (τ (e (Sum.inl a))).1 = p.1 + 1 + (τ₁ a).1 := by rw [← ha]; rfl
         have hb_val : (τ (e (Sum.inl b))).1 = p.1 + 1 + (τ₁ b).1 := by rw [← hb]; rfl
         exact hnc (e (Sum.inl a)) (e (Sum.inl b))
-          (by dsimp [e, toF]; omega) (by rw [ha_val]; dsimp [e, toF]; omega) (by rw [ha_val, hb_val]; omega)
+          (by dsimp [e, toF]; wr_omega) (by rw [ha_val]; dsimp [e, toF]; wr_omega) (by rw [ha_val, hb_val]; wr_omega)
       have hnc₂ : NonCrossing τ₂ := by
         intro a b h1 h2 h3
-        have hne_a : a.1 ≠ N₂ - 1 := by omega
-        have hne_b : b.1 ≠ N₂ - 1 := by have := (τ₂ b).2; omega
+        have hne_a : a.1 ≠ N₂ - 1 := by wr_omega
+        have hne_b : b.1 ≠ N₂ - 1 := by have := (τ₂ b).2; wr_omega
         obtain ⟨ha, _⟩ := hτ₂_spec a hne_a
         obtain ⟨hb, _⟩ := hτ₂_spec b hne_b
-        have hcyc := cycShift_four_cyclic (N := N) (q := q.1) (N₂ := N₂) hN (by omega) h1 h2 h3 (τ₂ b).2
+        have hcyc := cycShift_four_cyclic (N := N) (q := q.1) (N₂ := N₂) hN (by wr_omega) h1 h2 h3 (τ₂ b).2
         have hfa : (q.1 + 1 + a.1) % N = (e (Sum.inr a)).1 := rfl
         have hfb : (q.1 + 1 + b.1) % N = (e (Sum.inr b)).1 := rfl
         have hfta : (q.1 + 1 + (τ₂ a).1) % N = (τ (e (Sum.inr a))).1 := by rw [← ha]; rfl
@@ -418,27 +418,27 @@ public theorem card_quot_succ_comp_invol :
       have hstep₁ : ∀ j : Fin N₁, cycSucc hN (τ (e (Sum.inl j))) = e (Sum.inl (cycSucc hN₁ (τ₁ j))) := by
         intro j
         by_cases h : j.1 = N₁ - 1
-        · have hj : j = ⟨N₁ - 1, by omega⟩ := Fin.ext h
+        · have hj : j = ⟨N₁ - 1, by wr_omega⟩ := Fin.ext h
           rw [hj, he_jq, hqp]
-          have hτj : τ₁ ⟨N₁ - 1, by omega⟩ = ⟨N₁ - 1, by omega⟩ := by simp [τ₁]
+          have hτj : τ₁ ⟨N₁ - 1, by wr_omega⟩ = ⟨N₁ - 1, by wr_omega⟩ := by simp [τ₁]
           rw [hτj]
           apply Fin.ext
           change (p.1 + 1) % N = p.1 + 1 + (N₁ - 1 + 1) % N₁
           rw [show (N₁ - 1 + 1) % N₁ = 0 by rw [Nat.sub_add_cancel hN₁, Nat.mod_self]]
-          rw [Nat.mod_eq_of_lt (by have := q.2; omega)]
+          rw [Nat.mod_eq_of_lt (by have := q.2; wr_omega)]
         · obtain ⟨h1, hne1⟩ := hτ₁_spec j h
           rw [← h1]
           apply Fin.ext
           change (p.1 + 1 + (τ₁ j).1 + 1) % N = p.1 + 1 + ((τ₁ j).1 + 1) % N₁
-          have hlt1 : (τ₁ j).1 + 1 < N₁ := by have := (τ₁ j).2; omega
-          rw [Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt (by have := q.2; omega)]
-          omega
+          have hlt1 : (τ₁ j).1 + 1 < N₁ := by have := (τ₁ j).2; wr_omega
+          rw [Nat.mod_eq_of_lt hlt1, Nat.mod_eq_of_lt (by have := q.2; wr_omega)]
+          wr_omega
       have hstep₂ : ∀ j : Fin N₂, cycSucc hN (τ (e (Sum.inr j))) = e (Sum.inr (cycSucc hN₂ (τ₂ j))) := by
         intro j
         by_cases h : j.1 = N₂ - 1
-        · have hj : j = ⟨N₂ - 1, by omega⟩ := Fin.ext h
+        · have hj : j = ⟨N₂ - 1, by wr_omega⟩ := Fin.ext h
           rw [hj, he_jp, hpq]
-          have hτj : τ₂ ⟨N₂ - 1, by omega⟩ = ⟨N₂ - 1, by omega⟩ := by simp [τ₂]
+          have hτj : τ₂ ⟨N₂ - 1, by wr_omega⟩ = ⟨N₂ - 1, by wr_omega⟩ := by simp [τ₂]
           rw [hτj]
           apply Fin.ext
           change (q.1 + 1) % N = (q.1 + 1 + (N₂ - 1 + 1) % N₂) % N
@@ -447,7 +447,7 @@ public theorem card_quot_succ_comp_invol :
           rw [← h1]
           apply Fin.ext
           change ((q.1 + 1 + (τ₂ j).1) % N + 1) % N = (q.1 + 1 + ((τ₂ j).1 + 1) % N₂) % N
-          have hlt2 : (τ₂ j).1 + 1 < N₂ := by have := (τ₂ j).2; omega
+          have hlt2 : (τ₂ j).1 + 1 < N₂ := by have := (τ₂ j).2; wr_omega
           rw [Nat.mod_eq_of_lt hlt2, Nat.mod_add_mod, Nat.add_assoc]
       -- Count non-fixed points: `card {τ₁ ≠ id} + card {τ₂ ≠ id} + 2 = 2 * k`!
       have heven : ∀ {M : ℕ} (f : Fin M → Fin M), Function.Involutive f →
@@ -472,7 +472,7 @@ public theorem card_quot_succ_comp_invol :
           · rintro (⟨hne, _⟩ | ⟨hne, _⟩) <;> exact hne
         have hdisj : Disjoint Slt Sgt := by
           rw [Finset.disjoint_left]; intro x h1 h2
-          simp only [Slt, Sgt, Finset.mem_filter] at h1 h2; omega
+          simp only [Slt, Sgt, Finset.mem_filter] at h1 h2; wr_omega
         have hbij : Slt.card = Sgt.card := by
           refine Finset.card_bij (fun x _ => f x) ?_ ?_ ?_
           · intro x hx
@@ -482,7 +482,7 @@ public theorem card_quot_succ_comp_invol :
           · intro y hy
             simp only [Slt, Sgt, S, Finset.mem_filter, Finset.mem_univ, true_and] at hy ⊢
             exact ⟨f y, ⟨⟨fun h => hy.1 (by rw [hfi y] at h; exact h.symm), by rw [hfi y]; exact hy.2⟩, hfi y⟩⟩
-        exact ⟨Slt.card, by rw [hunion, Finset.card_union_of_disjoint hdisj, hbij]; omega⟩
+        exact ⟨Slt.card, by rw [hunion, Finset.card_union_of_disjoint hdisj, hbij]; wr_omega⟩
       obtain ⟨k₁, hk₁⟩ := heven τ₁ hinv₁
       obtain ⟨k₂, hk₂⟩ := heven τ₂ hinv₂
       have hcard_split : Nat.card { x : Fin N // τ x ≠ x } =
@@ -499,8 +499,8 @@ public theorem card_quot_succ_comp_invol :
               have hne : j.1 ≠ N₂ - 1 := fun h => hj (by simp [τ₂, h])
               have h1 := (hτ₂_spec j hne).1
               intro heq; rw [heq] at h1; exact hj (Sum.inr.inj (e.injective h1))⟩
-          | Sum.inr ⟨0, _⟩ => ⟨q, fun h => by rw [hqp] at h; exact absurd (congrArg Fin.val h) (by omega)⟩
-          | Sum.inr ⟨_, _⟩ => ⟨p, fun h => by rw [hpq] at h; exact absurd (congrArg Fin.val h) (by omega)⟩
+          | Sum.inr ⟨0, _⟩ => ⟨q, fun h => by rw [hqp] at h; exact absurd (congrArg Fin.val h) (by wr_omega)⟩
+          | Sum.inr ⟨_, _⟩ => ⟨p, fun h => by rw [hpq] at h; exact absurd (congrArg Fin.val h) (by wr_omega)⟩
         have hbij : Function.Bijective g := by
           refine ⟨?_, ?_⟩
           · intro a b hab
@@ -541,15 +541,15 @@ public theorem card_quot_succ_comp_invol :
                 exact hj₂ (by simp [τ₂, congrArg Fin.val this])
             · fin_cases i₁ <;> fin_cases i₂
               · rfl
-              · change q = p at hval; exact absurd (congrArg Fin.val hval) (by omega)
-              · change p = q at hval; exact absurd (congrArg Fin.val hval) (by omega)
+              · change q = p at hval; exact absurd (congrArg Fin.val hval) (by wr_omega)
+              · change p = q at hval; exact absurd (congrArg Fin.val hval) (by wr_omega)
               · rfl
           · rintro ⟨x, hx⟩
             cases hs : e.symm x with
             | inl j =>
               have hx_eq : e (Sum.inl j) = x := by rw [← hs, Equiv.apply_symm_apply]
               by_cases hj : j.1 = N₁ - 1
-              · refine ⟨Sum.inr ⟨0, by omega⟩, Subtype.ext ?_⟩
+              · refine ⟨Sum.inr ⟨0, by wr_omega⟩, Subtype.ext ?_⟩
                 change q = x
                 rw [← hx_eq, ← he_jq]; congr 2; exact Fin.ext hj.symm
               · refine ⟨Sum.inl (Sum.inl ⟨j, fun h => ?_⟩), Subtype.ext (by simpa [g] using hx_eq)⟩
@@ -557,13 +557,13 @@ public theorem card_quot_succ_comp_invol :
             | inr j =>
               have hx_eq : e (Sum.inr j) = x := by rw [← hs, Equiv.apply_symm_apply]
               by_cases hj : j.1 = N₂ - 1
-              · refine ⟨Sum.inr ⟨1, by omega⟩, Subtype.ext ?_⟩
+              · refine ⟨Sum.inr ⟨1, by wr_omega⟩, Subtype.ext ?_⟩
                 change p = x
                 rw [← hx_eq, ← he_jp]; congr 2; exact Fin.ext hj.symm
               · refine ⟨Sum.inl (Sum.inr ⟨j, fun h => ?_⟩), Subtype.ext (by simpa [g] using hx_eq)⟩
                 have h1 := (hτ₂_spec j hj).1; rw [h, hx_eq] at h1; exact hx h1.symm
         rw [← Nat.card_congr (Equiv.ofBijective g hbij), card_sum_eq, card_sum_eq, Nat.card_fin]
-      have hksum : k₁ + k₂ + 1 = k := by omega
+      have hksum : k₁ + k₂ + 1 = k := by wr_omega
       -- Split the quotient of `cycSucc hN ∘ τ` along `e` and apply the IH!
       have hpart := card_quot_sum_partition
         (r := fun x y : Fin N => y = cycSucc hN (τ x))
@@ -574,8 +574,8 @@ public theorem card_quot_succ_comp_invol :
         (fun c₁ c₂ => by rw [hstep₂]; simp)
         (fun b c h => by rw [hstep₁] at h; exact nomatch (e.injective h))
         (fun c b h => by rw [hstep₂] at h; exact nomatch (e.injective h))
-      rw [hpart, ih k₁ (by omega) hN₁ τ₁ hinv₁ hnc₁ hk₁, ih k₂ (by omega) hN₂ τ₂ hinv₂ hnc₂ hk₂]
-      omega
+      rw [hpart, ih k₁ (by wr_omega) hN₁ τ₁ hinv₁ hnc₁ hk₁, ih k₂ (by wr_omega) hN₂ τ₂ hinv₂ hnc₂ hk₂]
+      wr_omega
 
 end NonCrossing
 
@@ -586,23 +586,23 @@ section EulerBridge
 /-- Auxiliary dart equivalence `Fin m' × Bool ≃ Fin (2 * m')`. -/
 private def dartEquiv (m' : ℕ) : Fin m' × Bool ≃ Fin (2 * m') where
   toFun p := ⟨2 * p.1.1 + p.2.toNat, by
-    have := p.1.2; cases p.2 <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega⟩
-  invFun d := (⟨d.1 / 2, by omega⟩, d.1 % 2 == 1)
+    have := p.1.2; cases p.2 <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> wr_omega⟩
+  invFun d := (⟨d.1 / 2, by wr_omega⟩, d.1 % 2 == 1)
   left_inv := fun ⟨⟨e, he⟩, b⟩ => by
     cases b
     · apply Prod.ext
-      · apply Fin.ext; dsimp; omega
+      · apply Fin.ext; dsimp; wr_omega
       · dsimp; simp
     · apply Prod.ext
-      · apply Fin.ext; dsimp; omega
-      · dsimp; have : (2 * e + 1) % 2 = 1 := by omega
+      · apply Fin.ext; dsimp; wr_omega
+      · dsimp; have : (2 * e + 1) % 2 = 1 := by wr_omega
         simp [this]
   right_inv := fun ⟨d, hd⟩ => by
     apply Fin.ext; dsimp only
     by_cases h : d % 2 = 1
-    · simp only [h, beq_self_eq_true, Bool.toNat_true]; omega
-    · have h0 : d % 2 = 0 := by omega
-      simp [h0]; omega
+    · simp only [h, beq_self_eq_true, Bool.toNat_true]; wr_omega
+    · have h0 : d % 2 = 0 := by wr_omega
+      simp [h0]; wr_omega
 
 private theorem dartEquiv_twin (m' : ℕ) (p : Fin m' × Bool) :
     (dartEquiv m' (p.1, !p.2)).1 = twin (dartEquiv m' p).1 := by
@@ -626,7 +626,7 @@ private noncomputable def toSignedRotation (R : RotationSystem) (hV : R.IsValid)
   m := R.m'
   vert p := ⟨R.origin (2 * p.1.1 + p.2.toNat), by
     have hd_lt : 2 * p.1.1 + p.2.toNat < 2 * R.m' := by
-      have := p.1.2; cases p.2 <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> omega
+      have := p.1.2; cases p.2 <;> simp only [Bool.toNat_false, Bool.toNat_true] <;> wr_omega
     have hmem_fl : 2 * p.1.1 + p.2.toNat ∈ R.rot.flatten :=
       hV.2.2.2.2.2.2.2.symm.subset (List.mem_range.mpr hd_lt)
     obtain ⟨l, hl, hd_l⟩ := List.mem_flatten.mp hmem_fl
@@ -634,7 +634,7 @@ private noncomputable def toSignedRotation (R : RotationSystem) (hV : R.IsValid)
     have hu' : u < R.n' := by rw [← hV.2.2.2.1]; exact hu
     have hget : R.rot.getD u [] = R.rot[u]'hu := List.getD_eq_getElem _ _ hu
     have horig := (hV.2.2.2.2.2.2.1 u hu' _ (hget.symm ▸ hd_l)).2
-    omega⟩
+    wr_omega⟩
   rot :=
     let nextFin : Fin (2 * R.m') → Fin (2 * R.m') := fun d =>
       ⟨R.nextDart d.1, by
@@ -687,7 +687,7 @@ private noncomputable def toSignedRotation (R : RotationSystem) (hV : R.IsValid)
         rw [← hnext_orig d₁, hEq, hnext_orig d₂]
       obtain ⟨hu', hmem1, hnd_u⟩ := hmem_orig d₁
       have hmem2 : d₂.1 ∈ R.rot.getD (R.origin d₁.1) [] := horig_eq ▸ (hmem_orig d₂).2.1
-      set l := R.rot.getD (R.origin d₁.1) []
+      wr_set l := R.rot.getD (R.origin d₁.1) []
       obtain ⟨i₁, hi₁_lt, hi₁, hget1⟩ := idxOf?_some_of_mem hmem1
       obtain ⟨i₂, hi₂_lt, hi₂, hget2⟩ := idxOf?_some_of_mem hmem2
       have hval : (nextFin d₁).1 = (nextFin d₂).1 := congrArg Fin.val hEq
@@ -703,12 +703,12 @@ private noncomputable def toSignedRotation (R : RotationSystem) (hV : R.IsValid)
         (List.Nodup.getElem_inj_iff hnd_u).mp hval
       have hi_eq : i₁ = i₂ := by
         by_cases h1 : i₁ + 1 < l.length <;> by_cases h2 : i₂ + 1 < l.length
-        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hmod_eq; omega
-        · have : i₂ + 1 = l.length := by omega
-          rw [Nat.mod_eq_of_lt h1, this, Nat.mod_self] at hmod_eq; omega
-        · have : i₁ + 1 = l.length := by omega
-          rw [this, Nat.mod_self, Nat.mod_eq_of_lt h2] at hmod_eq; omega
-        · omega
+        · rw [Nat.mod_eq_of_lt h1, Nat.mod_eq_of_lt h2] at hmod_eq; wr_omega
+        · have : i₂ + 1 = l.length := by wr_omega
+          rw [Nat.mod_eq_of_lt h1, this, Nat.mod_self] at hmod_eq; wr_omega
+        · have : i₁ + 1 = l.length := by wr_omega
+          rw [this, Nat.mod_self, Nat.mod_eq_of_lt h2] at hmod_eq; wr_omega
+        · wr_omega
       apply Fin.ext
       rw [← hget1, ← hget2]; congr 1
     ((dartEquiv R.m').trans (Equiv.ofBijective nextFin hbij)).trans (dartEquiv R.m').symm
@@ -725,14 +725,14 @@ private theorem nextInList_iterate_getElem {l : List ℕ} (hnd : l.Nodup) (hpos 
   | succ k ih =>
     intro i hi
     rw [Function.iterate_succ_apply', ih i hi]
-    set j := (i + k) % l.length
+    wr_set j := (i + k) % l.length
     have hj : j < l.length := Nat.mod_lt _ hpos
     have hidx : l.idxOf? (l[j]'hj) = some j := by
       rw [List.idxOf?_eq_some_iff]
       refine ⟨hj, rfl, fun m hm => ?_⟩
       intro heq
       have := (List.Nodup.getElem_inj_iff hnd).mp heq
-      omega
+      wr_omega
     dsimp only [nextInList]
     rw [hidx]
     dsimp only
@@ -744,7 +744,7 @@ private theorem nextInList_iterate_getElem {l : List ℕ} (hnd : l.Nodup) (hpos 
 /-- The `SignedRotation` of a valid `RotationSystem` is valid. -/
 private theorem toSignedRotation_isValid (R : RotationSystem) (hV : R.IsValid) :
     (toSignedRotation R hV).IsValid := by
-  set S := toSignedRotation R hV
+  wr_set S := toSignedRotation R hV
   have hnd_fl : R.rot.flatten.Nodup := hV.2.2.2.2.2.2.2.nodup_iff.mpr List.nodup_range
   have hmem_orig : ∀ d : Fin (2 * R.m'),
       R.origin d.1 < R.n' ∧ d.1 ∈ R.rot.getD (R.origin d.1) [] ∧
@@ -790,7 +790,7 @@ private theorem toSignedRotation_isValid (R : RotationSystem) (hV : R.IsValid) :
     obtain ⟨hu', hmem1, hnd_u⟩ := hmem_orig (dartEquiv S.m p₁)
     have hmem2 : (dartEquiv S.m p₂).1 ∈ R.rot.getD (R.origin (dartEquiv S.m p₁).1) [] :=
       horig_eq ▸ (hmem_orig (dartEquiv S.m p₂)).2.1
-    set l := R.rot.getD (R.origin (dartEquiv S.m p₁).1) []
+    wr_set l := R.rot.getD (R.origin (dartEquiv S.m p₁).1) []
     have hpos : 0 < l.length := hV.2.2.2.2.2.1 _ hu'
     obtain ⟨i₁, hi₁, hget1⟩ := List.mem_iff_getElem.mp hmem1
     obtain ⟨i₂, hi₂, hget2⟩ := List.mem_iff_getElem.mp hmem2
@@ -828,13 +828,13 @@ private theorem toSignedRotation_isValid (R : RotationSystem) (hV : R.IsValid) :
     rw [hiter, ← hget1, nextInList_iterate_getElem hnd_u hpos, ← hget2]
     congr 1
     rw [Nat.add_mod, Nat.mod_mod, ← Nat.add_mod]
-    have : i₁ + (i₂ + l.length - i₁) = i₂ + l.length := by omega
+    have : i₁ + (i₂ + l.length - i₁) = i₂ + l.length := by wr_omega
     rw [this, Nat.add_mod_right, Nat.mod_eq_of_lt hi₂]
 
 /-- `R.IsMapOf (toSignedRotation R hV).toMap` holds for every valid `RotationSystem` `R`. -/
 private theorem isMapOf_toSignedRotation (R : RotationSystem) (hV : R.IsValid) :
     R.IsMapOf (toSignedRotation R hV).toMap := by
-  set S := toSignedRotation R hV
+  wr_set S := toSignedRotation R hV
   have hSV : S.IsValid := toSignedRotation_isValid R hV
   let c : Fin S.toMap.F → Bool := fun x => !(S.toMapEquiv x).2
   let δ : Fin (2 * S.m) → Fin S.toMap.F := fun d =>
@@ -911,7 +911,7 @@ private theorem isMapOf_toSignedRotation (R : RotationSystem) (hV : R.IsValid) :
 private theorem card_fStep_toSignedRotation (R : RotationSystem) (hV : R.IsValid) :
     Nat.card (Quot (toSignedRotation R hV).toMap.fStep) =
       Nat.card (Quot fun d₁ d₂ : Fin (2 * R.m') => d₂.1 = R.nextDart (twin d₁.1)) := by
-  set S := toSignedRotation R hV
+  wr_set S := toSignedRotation R hV
   let rD : Fin (2 * S.m) → Fin (2 * S.m) → Prop := fun d₁ d₂ => d₂.1 = R.nextDart (twin d₁.1)
   have hrot_eq : ∀ p : Fin S.m × Bool,
       (dartEquiv S.m (S.rot p)).1 = R.nextDart (dartEquiv S.m p).1 := by
@@ -942,13 +942,13 @@ private theorem card_fStep_toSignedRotation (R : RotationSystem) (hV : R.IsValid
           dsimp only [rD]
           have htw : twin (dartEquiv S.m ((S.rot.symm p).1, !(S.rot.symm p).2)).1 =
               (dartEquiv S.m (S.rot.symm p)).1 := by
-            rw [dartEquiv_twin S.m (S.rot.symm p)]; dsimp only [twin]; split_ifs <;> omega
+            rw [dartEquiv_twin S.m (S.rot.symm p)]; dsimp only [twin]; split_ifs <;> wr_omega
           rw [htw, ← hrot_eq (S.rot.symm p), Equiv.apply_symm_apply]
         · simp only [↓reduceIte, Bool.not_true, Bool.false_eq_true]
           apply Quot.sound (r := rD)
           dsimp only [rD]
           have htw : twin (dartEquiv S.m (p.1, !p.2)).1 = (dartEquiv S.m p).1 := by
-            rw [dartEquiv_twin S.m p]; dsimp only [twin]; split_ifs <;> omega
+            rw [dartEquiv_twin S.m p]; dsimp only [twin]; split_ifs <;> wr_omega
           rw [htw, hrot_eq p])
   let ofQ : Quot rD → Quot S.toMap.fStep :=
     Quot.lift (fun d => Quot.mk S.toMap.fStep (S.toMapEquiv.symm ((dartEquiv S.m).symm d, false))) (by
@@ -1019,12 +1019,12 @@ public theorem sphereEmbedding_of_eulerTour
     (hinv : Function.Involutive τ) (hnc : NonCrossing τ)
     (hstep : ∀ i : Fin (2 * R.m'),
       R.nextDart (twin (L[i.1]'(by rw [hL_perm.length_eq, List.length_range]; exact i.2))) =
-        L[(cycSucc (by omega : 0 < 2 * R.m') (τ i)).1]'(by
+        L[(cycSucc (by wr_omega : 0 < 2 * R.m') (τ i)).1]'(by
           rw [hL_perm.length_eq, List.length_range]; exact (cycSucc _ _).2))
     (k : ℕ) (hk : R.n' + k = R.m' + 1)
     (hnf : Nat.card { i : Fin (2 * R.m') // τ i ≠ i } = 2 * k) :
     R.IsSphereEmbedding := by
-  set S := toSignedRotation R hV
+  wr_set S := toSignedRotation R hV
   have hSV : S.IsValid := toSignedRotation_isValid R hV
   have hL_len : L.length = 2 * R.m' := by rw [hL_perm.length_eq, List.length_range]
   have hL_nd : L.Nodup := hL_perm.nodup_iff.mpr List.nodup_range
@@ -1052,9 +1052,9 @@ public theorem sphereEmbedding_of_eulerTour
           exact List.getElem_mem _
         have hend := hV.2.2.2.2.1 _ he_mem
         have hc : c < R.n' := by
-          rcases hcd_eq with h1 | h1 <;> rw [h1] at hend <;> omega
+          rcases hcd_eq with h1 | h1 <;> rw [h1] at hend <;> wr_omega
         have hne : c ≠ d := by
-          rcases hcd_eq with h1 | h1 <;> rw [h1] at hend <;> omega
+          rcases hcd_eq with h1 | h1 <;> rw [h1] at hend <;> wr_omega
         have hadj : S.adj.Adj ⟨c, hc⟩ ⟨d, hd⟩ := by
           refine ⟨fun h => hne (congrArg Fin.val h), ⟨e, he⟩, ?_⟩
           rcases hcd_eq with h1 | h1
@@ -1062,38 +1062,38 @@ public theorem sphereEmbedding_of_eulerTour
             constructor <;> apply Fin.ext
             · change R.origin (2 * e + 0) = c
               dsimp only [RotationSystem.origin]
-              have hdiv : (2 * e + 0) / 2 = e := by omega
-              have hmod : (2 * e + 0) % 2 = 0 := by omega
+              have hdiv : (2 * e + 0) / 2 = e := by wr_omega
+              have hmod : (2 * e + 0) % 2 = 0 := by wr_omega
               rw [hmod]; simp only [↓reduceIte]; rw [hdiv, h1]
             · change R.origin (2 * e + 1) = d
               dsimp only [RotationSystem.origin]
-              have hdiv : (2 * e + 1) / 2 = e := by omega
-              have hmod : (2 * e + 1) % 2 = 1 := by omega
+              have hdiv : (2 * e + 1) / 2 = e := by wr_omega
+              have hmod : (2 * e + 1) % 2 = 1 := by wr_omega
               rw [hmod]; simp only [Nat.one_ne_zero, ↓reduceIte]; rw [hdiv, h1]
           · right
             constructor <;> apply Fin.ext
             · change R.origin (2 * e + 0) = d
               dsimp only [RotationSystem.origin]
-              have hdiv : (2 * e + 0) / 2 = e := by omega
-              have hmod : (2 * e + 0) % 2 = 0 := by omega
+              have hdiv : (2 * e + 0) / 2 = e := by wr_omega
+              have hmod : (2 * e + 0) % 2 = 0 := by wr_omega
               rw [hmod]; simp only [↓reduceIte]; rw [hdiv, h1]
             · change R.origin (2 * e + 1) = c
               dsimp only [RotationSystem.origin]
-              have hdiv : (2 * e + 1) / 2 = e := by omega
-              have hmod : (2 * e + 1) % 2 = 1 := by omega
+              have hdiv : (2 * e + 1) / 2 = e := by wr_omega
+              have hmod : (2 * e + 1) % 2 = 1 := by wr_omega
               rw [hmod]; simp only [Nat.one_ne_zero, ↓reduceIte]; rw [hdiv, h1]
         exact (ih ha hc).trans hadj.reachable
     exact hgen u.1 v.1 hreach u.2 v.2
   -- Step 2: `L` gives an equivalence `eL : Fin (2 * R.m') ≃ Fin (2 * R.m')` conjugating
   -- `cycSucc ∘ τ` to `nextDart ∘ twin`.
   let fL : Fin (2 * R.m') → Fin (2 * R.m') := fun i =>
-    ⟨L[i.1]'(by omega), List.mem_range.mp (hL_perm.subset (List.getElem_mem _))⟩
+    ⟨L[i.1]'(by wr_omega), List.mem_range.mp (hL_perm.subset (List.getElem_mem _))⟩
   have hfL_bij : Function.Bijective fL := by
     refine (Finite.injective_iff_bijective).mp fun i j hij => Fin.ext ?_
     exact (List.Nodup.getElem_inj_iff hL_nd).mp (congrArg Fin.val hij)
   let eL : Fin (2 * R.m') ≃ Fin (2 * R.m') := Equiv.ofBijective fL hfL_bij
   have hfaces_eq : Nat.card (Quot fun d₁ d₂ : Fin (2 * R.m') => d₂.1 = R.nextDart (twin d₁.1)) =
-      Nat.card (Quot fun i j : Fin (2 * R.m') => j = cycSucc (by omega : 0 < 2 * R.m') (τ i)) := by
+      Nat.card (Quot fun i j : Fin (2 * R.m') => j = cycSucc (by wr_omega : 0 < 2 * R.m') (τ i)) := by
     refine (Nat.card_congr ?_).symm
     refine ⟨Quot.lift (fun i => Quot.mk _ (eL i)) (fun i j hij => ?_),
       Quot.lift (fun d => Quot.mk _ (eL.symm d)) (fun d₁ d₂ h12 => ?_), ?_, ?_⟩
@@ -1106,7 +1106,7 @@ public theorem sphereEmbedding_of_eulerTour
       apply Fin.ext
       have hst := hstep (eL.symm d₁)
       have hEq1 : (eL (eL.symm d₁)).1 = d₁.1 := congrArg Fin.val (Equiv.apply_symm_apply eL d₁)
-      change L[(eL.symm d₁).1]'(by omega) = d₁.1 at hEq1
+      change L[(eL.symm d₁).1]'(by wr_omega) = d₁.1 at hEq1
       rw [hEq1] at hst
       exact h12.trans hst
     · intro q
@@ -1121,14 +1121,14 @@ public theorem sphereEmbedding_of_eulerTour
         rw [Equiv.apply_symm_apply]
   have hcard_f : Nat.card (Quot S.toMap.fStep) = k + 1 := by
     rw [card_fStep_toSignedRotation R hV, hfaces_eq]
-    exact card_quot_succ_comp_invol k (by omega) τ hinv hnc hnf
+    exact card_quot_succ_comp_invol k (by wr_omega) τ hinv hnc hnf
   -- Step 3: Assemble `R.IsSphereEmbedding`.
   refine ⟨hV, S.toMap, SignedRotation.toMap_isClosed hSV hS_conn, ?_,
     isMapOf_toSignedRotation R hV⟩
   dsimp only [Map.eulerChar]
   rw [SignedRotation.card_vStep_toMap hSV, SignedRotation.card_eStep_toMap S, hcard_f]
   change (R.n' : ℤ) - (R.m' : ℤ) + ((k + 1 : ℕ) : ℤ) = 2
-  omega
+  wr_omega
 
 end EulerBridge
 

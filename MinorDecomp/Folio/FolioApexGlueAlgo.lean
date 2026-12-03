@@ -206,7 +206,7 @@ private theorem folioVia_eq_of_folio_image {G₁ G₂ : Graph} {X : Finset ℕ}
     have : (R.map φ hφ).detail = R.detail := by
       unfold Row.detail Row.map
       congr 1; ext u; simp
-    omega
+    wr_omega
   exact (folio_eq_iff.mp h) (R.map φ hφ) hdet'
 
 /-- Build the `Piece` corresponding to `G[X ∪ S]` with terminal names
@@ -284,7 +284,7 @@ private theorem compPiece_folio_eq_iff {G : Graph} (hG : G.IsValid) {X : Finset 
   have hdet₀ : R₀.detail ≤ d := by
     have : R₀.detail = R.detail := by
       unfold Row.detail R₀; congr 1; ext u; simp
-    omega
+    wr_omega
   have hmap_eq : ∀ (S : Finset ℕ) (hS : S ⊆ Finset.range G.n),
       (R.map (compPiece hG hX S hS).portVert (compPiece hG hX S hS).portVert_inj).HasModel
         (inducedSubgraph G (X ∪ S)) ↔
@@ -646,29 +646,29 @@ lemma compBagOffset_succ (Ds : List TreeDecomp) {i : ℕ} (hi : i < Ds.length) :
   unfold compBagOffset
   rw [List.take_add_one, List.getElem?_eq_getElem hi, Option.toList_some, List.map_append,
     List.sum_append]
-  simp; omega
+  simp; wr_omega
 
 lemma compBagOffset_mono (Ds : List TreeDecomp) {i j : ℕ} (hij : i ≤ j) :
     compBagOffset Ds i ≤ compBagOffset Ds j := by
   induction j with
   | zero =>
-    have : i = 0 := by omega
+    have : i = 0 := by wr_omega
     subst this; exact le_rfl
   | succ j ih =>
     rcases Nat.eq_or_lt_of_le hij with rfl | hlt
     · exact le_rfl
-    · have h1 := ih (by omega)
+    · have h1 := ih (by wr_omega)
       by_cases hj : j < Ds.length
-      · rw [compBagOffset_succ Ds hj]; omega
+      · rw [compBagOffset_succ Ds hj]; wr_omega
       · unfold compBagOffset at h1 ⊢
-        rw [List.take_of_length_le (by omega : Ds.length ≤ j)] at h1
-        rw [List.take_of_length_le (by omega : Ds.length ≤ j + 1)]
+        rw [List.take_of_length_le (by wr_omega : Ds.length ≤ j)] at h1
+        rw [List.take_of_length_le (by wr_omega : Ds.length ≤ j + 1)]
         exact h1
 
 lemma compBagOffset_add_le (Ds : List TreeDecomp) {i : ℕ} (hi : i < Ds.length) :
     compBagOffset Ds i + (Ds[i]'hi).k ≤ compBagOffset Ds Ds.length := by
   rw [← compBagOffset_succ Ds hi]
-  exact compBagOffset_mono Ds (by omega)
+  exact compBagOffset_mono Ds (by wr_omega)
 
 lemma glueTreeDecomps_k (X : List ℕ) (Ds : List TreeDecomp) :
     (glueTreeDecomps X Ds).k = compBagOffset Ds Ds.length := by
@@ -676,7 +676,7 @@ lemma glueTreeDecomps_k (X : List ℕ) (Ds : List TreeDecomp) :
   rw [List.take_length, List.length_cons, List.length_flatMap]
   have hmap : (Ds.map fun D => (D.bags.map fun b => X ++ b).length) = Ds.map TreeDecomp.k := by
     congr 1; funext D; simp [TreeDecomp.k]
-  rw [hmap]; omega
+  rw [hmap]; wr_omega
 
 lemma glueTreeDecomps_bag_zero (X : List ℕ) (Ds : List TreeDecomp) :
     (glueTreeDecomps X Ds).bag 0 = X.toFinset := by
@@ -699,8 +699,8 @@ lemma glueTreeDecomps_bag_comp (X : List ℕ) (Ds : List TreeDecomp)
       | zero =>
         simp only [List.take_zero, List.map_nil, List.sum_nil, Nat.zero_add,
           List.flatMap_cons, List.getElem_cons_zero] at ht ⊢
-        rw [List.getD_eq_getElem _ _ (by simp [TreeDecomp.k] at ht ⊢; omega),
-          List.getElem_append_left (by simp [TreeDecomp.k] at ht ⊢; omega),
+        rw [List.getD_eq_getElem _ _ (by simp [TreeDecomp.k] at ht ⊢; wr_omega),
+          List.getElem_append_left (by simp [TreeDecomp.k] at ht ⊢; wr_omega),
           List.getElem_map, List.getD_eq_getElem _ _ ht]
         rfl
       | succ i =>
@@ -708,30 +708,30 @@ lemma glueTreeDecomps_bag_comp (X : List ℕ) (Ds : List TreeDecomp)
           List.getElem_cons_succ] at ht ⊢
         have hlenD : (D.bags.map fun b => X ++ b).length = D.k := by simp [TreeDecomp.k]
         have hsub : ((tl.take i).map TreeDecomp.k).sum + t < (tl.flatMap fun D => D.bags.map fun b => X ++ b).length := by
-          have h1 := compBagOffset_add_le tl (i := i) (by simp at hi; omega)
+          have h1 := compBagOffset_add_le tl (i := i) (by simp at hi; wr_omega)
           have h2 := glueTreeDecomps_k X tl
           unfold compBagOffset at h1
           unfold glueTreeDecomps TreeDecomp.k compBagOffset at h2
           simp only [List.length_cons] at h2
           change ((tl.take i).map TreeDecomp.k).sum + t < _
-          have htk : (tl[i]'(by simp at hi; omega)).k = (tl[i]'(by simp at hi; omega)).bags.length := rfl
-          have ht' : t < (tl[i]'(by simp at hi; omega)).k := ht
-          omega
+          have htk : (tl[i]'(by simp at hi; wr_omega)).k = (tl[i]'(by simp at hi; wr_omega)).bags.length := rfl
+          have ht' : t < (tl[i]'(by simp at hi; wr_omega)).k := ht
+          wr_omega
         have hidx_lt : D.k + (((tl.take i).map TreeDecomp.k).sum + t) <
             ((D.bags.map fun b => X ++ b) ++ tl.flatMap fun D => D.bags.map fun b => X ++ b).length := by
-          rw [List.length_append, hlenD]; omega
+          rw [List.length_append, hlenD]; wr_omega
         rw [show D.k + ((tl.take i).map TreeDecomp.k).sum + t =
-              D.k + (((tl.take i).map TreeDecomp.k).sum + t) by omega,
+              D.k + (((tl.take i).map TreeDecomp.k).sum + t) by wr_omega,
           List.getD_eq_getElem _ _ hidx_lt,
-          List.getElem_append_right (by omega)]
+          List.getElem_append_right (by wr_omega)]
         have hidx_eq : D.k + (((tl.take i).map TreeDecomp.k).sum + t) - (D.bags.map fun b => X ++ b).length =
-            ((tl.take i).map TreeDecomp.k).sum + t := by omega
+            ((tl.take i).map TreeDecomp.k).sum + t := by wr_omega
         simp only [hidx_eq]
         rw [← List.getD_eq_getElem _ [] hsub]
-        exact ih i (by simp at hi; omega) t ht
+        exact ih i (by simp at hi; wr_omega) t ht
   unfold TreeDecomp.bag glueTreeDecomps compBagOffset
   rw [show 1 + ((Ds.take i).map TreeDecomp.k).sum + t =
-        (((Ds.take i).map TreeDecomp.k).sum + t) + 1 by omega]
+        (((Ds.take i).map TreeDecomp.k).sum + t) + 1 by wr_omega]
   simp only [List.getD_cons_succ]
   rw [hget Ds i hi t ht, List.toFinset_append]
 
@@ -741,7 +741,7 @@ private lemma exists_comp_of_pos_node (Ds : List TreeDecomp) {u : ℕ}
     (hu0 : 0 < u) (hult : u < compBagOffset Ds Ds.length) :
     ∃ (i : ℕ) (hi : i < Ds.length) (t : ℕ), t < (Ds[i]'hi).k ∧ u = compBagOffset Ds i + t := by
   induction Ds using List.reverseRecOn with
-  | nil => simp [compBagOffset] at hult; omega
+  | nil => simp [compBagOffset] at hult; wr_omega
   | append_singleton Ds D ih =>
     have hoff_last : compBagOffset (Ds ++ [D]) Ds.length = compBagOffset Ds Ds.length := by
       unfold compBagOffset; simp
@@ -751,12 +751,12 @@ private lemma exists_comp_of_pos_node (Ds : List TreeDecomp) {u : ℕ}
     rw [hoff_end] at hult
     by_cases hlt : u < compBagOffset Ds Ds.length
     · obtain ⟨i, hi, t, ht, hu⟩ := ih hlt
-      refine ⟨i, by simp; omega, t, ?_, ?_⟩
+      refine ⟨i, by simp; wr_omega, t, ?_, ?_⟩
       · simpa [List.getElem_append_left hi] using ht
-      · rw [hu]; unfold compBagOffset; rw [List.take_append_of_le_length (by omega)]
+      · rw [hu]; unfold compBagOffset; rw [List.take_append_of_le_length (by wr_omega)]
     · refine ⟨Ds.length, by simp, u - compBagOffset Ds Ds.length, ?_, ?_⟩
-      · simp; omega
-      · rw [hoff_last]; omega
+      · simp; wr_omega
+      · rw [hoff_last]; wr_omega
 
 /-- Number of edges in a finite simple tree `T` on `Fin k` is `k - 1` (so any nodup edge list
 representing `D.tree` has length `D.k - 1`). -/
@@ -769,7 +769,7 @@ private lemma treeEdges_length_of_isTree {D : TreeDecomp}
   have hcard := htree.card_edgeFinset
   rw [Fintype.card_fin] at hcard
   have h0lt : 0 < D.k := Fin.pos htree.1.nonempty.some
-  suffices hlen : D.treeEdges.length = D.tree.edgeFinset.card by omega
+  suffices hlen : D.treeEdges.length = D.tree.edgeFinset.card by wr_omega
   let f (e : ℕ × ℕ) : Sym2 (Fin D.k) :=
     if h : e.1 < D.k ∧ e.2 < D.k then s(⟨e.1, h.1⟩, ⟨e.2, h.2⟩) else s(⟨0, h0lt⟩, ⟨0, h0lt⟩)
   have hfin_eq : (D.treeEdges.map f).toFinset = D.tree.edgeFinset := by
@@ -844,8 +844,8 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
     U.Nodup ∧ (∀ v ∈ U, v < G.n) ∧ X.toFinset ⊆ U.toFinset ∧
     D.IsInducedTreeDecomp G U.toFinset ∧ D.WidthAtMost (w_comp + X.length) := by
   classical
-  set U := glueU X Us
-  set D := glueTreeDecomps X Ds
+  wr_set U := glueU X Us
+  wr_set D := glueTreeDecomps X Ds
   have hD_k_pos : ∀ i (hi : i < Ds.length), 1 ≤ (Ds[i]'hi).k := fun i hi =>
     Fin.pos (hD i hi).1.2.2.1.1.nonempty.some
   have hDk : D.k = compBagOffset Ds Ds.length := glueTreeDecomps_k X Ds
@@ -857,7 +857,7 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
     · rw [List.pairwise_iff_getElem]
       intro i j hi hj hij
       rw [List.disjoint_left]
-      exact fun v hv => hU_disj i hi j hj (by omega) v hv
+      exact fun v hv => hU_disj i hi j hj (by wr_omega) v hv
   have hU_all_nd : U.Nodup := by
     unfold U glueU
     rw [List.nodup_append]
@@ -887,12 +887,12 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
     obtain ⟨i, hi, rfl | ⟨e', he', rfl⟩⟩ := he
     · have h1 := compBagOffset_add_le Ds hi
       have h2 := hD_k_pos i hi
-      have h3 : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; omega
-      omega
+      have h3 : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; wr_omega
+      wr_omega
     · rw [List.getD_eq_getElem _ _ hi] at he'
       obtain ⟨h1, h2, hne⟩ := (hD i hi).1.1 e' he'
       have h3 := compBagOffset_add_le Ds hi
-      omega
+      wr_omega
   -- 3. No duplicate undirected edges in `D.treeEdges`
   have hcomp_off_strict : ∀ i (hi : i < Ds.length), ∀ j (hj : j < Ds.length),
       i < j → compBagOffset Ds i + (Ds[i]'hi).k ≤ compBagOffset Ds j := fun i hi j hj hij => by
@@ -911,12 +911,12 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       · intro hmem
         simp only [List.mem_map, List.getD_eq_getElem _ _ hi'] at hmem
         obtain ⟨e', _, heq⟩ := hmem
-        have hoff_pos : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; omega
-        rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+        have hoff_pos : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; wr_omega
+        rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
       · rw [List.getD_eq_getElem _ _ hi']
         have hnd_i := (hD i hi').1.2.1
         have hinj : Function.Injective (fun s : Sym2 ℕ => s.map (· + compBagOffset Ds i)) :=
-          Sym2.map.injective (fun a b hab => by omega)
+          Sym2.map.injective (fun a b hab => by wr_omega)
         have hmap_s : ((Ds[i]'hi').treeEdges.map fun e => s(e.1 + compBagOffset Ds i, e.2 + compBagOffset Ds i)) =
             ((Ds[i]'hi').treeEdges.map fun e => s(e.1, e.2)).map (Sym2.map (· + compBagOffset Ds i)) := by
           simp [List.map_map, Function.comp_def]
@@ -931,36 +931,36 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       have hsep := hcomp_off_strict i hi j hj hij
       have hki := hD_k_pos i hi
       have hkj := hD_k_pos j hj
-      have hoffi : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; omega
+      have hoffi : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; wr_omega
       simp only [block, List.mem_cons, List.mem_map, List.getD_eq_getElem _ _ hi,
         List.getD_eq_getElem _ _ hj] at hsi hsj
       rcases hsi with rfl | ⟨ei, hei, rfl⟩
       · rcases hsj with heq | ⟨ej, _, heq⟩
-        · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
-        · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+        · rcases Sym2.eq_iff.mp heq with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
+        · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
       · obtain ⟨hi1, hi2, _⟩ := (hD i hi).1.1 ei hei
         rcases hsj with heq | ⟨ej, hej, heq⟩
-        · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+        · rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
         · obtain ⟨hj1, hj2, _⟩ := (hD j hj).1.1 ej hej
-          rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+          rcases Sym2.eq_iff.mp heq with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
   -- 4. Adjacency helpers in `D.tree`
   have hadj_root : ∀ i (hi : i < Ds.length),
-      D.tree.Adj ⟨0, by rw [hDk]; unfold compBagOffset; omega⟩
-        ⟨compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; have := hD_k_pos i hi; omega⟩ := by
+      D.tree.Adj ⟨0, by rw [hDk]; unfold compBagOffset; wr_omega⟩
+        ⟨compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; have := hD_k_pos i hi; wr_omega⟩ := by
     intro i hi
-    have hoff_pos : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; omega
-    refine ⟨fun h => by have := congrArg Fin.val h; simp at this; omega,
+    have hoff_pos : 1 ≤ compBagOffset Ds i := by unfold compBagOffset; wr_omega
+    refine ⟨fun h => by have := congrArg Fin.val h; simp at this; wr_omega,
       (0, compBagOffset Ds i), ?_, Or.inl ⟨rfl, rfl⟩⟩
     simp only [D, glueTreeDecomps, List.mem_flatMap, List.mem_range, List.mem_cons]
     exact ⟨i, hi, Or.inl rfl⟩
   have hadj_comp : ∀ i (hi : i < Ds.length), ∀ (a b : Fin (Ds[i]'hi).k),
       (Ds[i]'hi).tree.Adj a b →
       D.tree.Adj
-        ⟨a.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩
-        ⟨b.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ := by
+        ⟨a.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩
+        ⟨b.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ := by
     intro i hi a b hab
     obtain ⟨hne, e, he, hj⟩ := hab
-    refine ⟨fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; omega)),
+    refine ⟨fun h => hne (Fin.ext (by have := congrArg Fin.val h; dsimp at this; wr_omega)),
       (e.1 + compBagOffset Ds i, e.2 + compBagOffset Ds i), ?_, ?_⟩
     · simp only [D, glueTreeDecomps, List.mem_flatMap, List.mem_range, List.mem_cons, List.mem_map]
       exact ⟨i, hi, Or.inr ⟨e, by rwa [List.getD_eq_getElem _ _ hi], rfl⟩⟩
@@ -969,7 +969,7 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       · exact Or.inr ⟨by simp [h1], by simp [h2]⟩
   -- 5. `D.tree` is connected and has `D.k - 1` edges, hence `D.tree.IsTree`
   have hD_conn : D.tree.Connected := by
-    have h0_lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; omega
+    have h0_lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; wr_omega
     let root : Fin D.k := ⟨0, h0_lt⟩
     have hreach_root : ∀ u : Fin D.k, D.tree.Reachable root u := by
       intro u
@@ -983,18 +983,18 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
         have hlift : ∀ {a b : Fin (Ds[i]'hi).k},
             (Ds[i]'hi).tree.Walk a b →
             D.tree.Reachable
-              ⟨a.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩
-              ⟨b.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ := by
+              ⟨a.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩
+              ⟨b.1 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ := by
           intro a b p
           induction p with
           | nil => exact SimpleGraph.Reachable.refl _
           | @cons x y _ hxy _ ih => exact (hadj_comp i hi x y hxy).reachable.trans ih
         have hr1 : D.tree.Reachable root ⟨compBagOffset Ds i, by
-            rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ := (hadj_root i hi).reachable
+            rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ := (hadj_root i hi).reachable
         have hr2 := hlift w
-        have hsrc : (⟨0 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ : Fin D.k) =
-            ⟨compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ := Fin.ext (by simp)
-        have hdst : (⟨t + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; omega⟩ : Fin D.k) = u :=
+        have hsrc : (⟨0 + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ : Fin D.k) =
+            ⟨compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ := Fin.ext (by simp)
+        have hdst : (⟨t + compBagOffset Ds i, by rw [hDk]; have := compBagOffset_add_le Ds hi; wr_omega⟩ : Fin D.k) = u :=
           Fin.ext (by simp [hut, Nat.add_comm])
         rw [hsrc, hdst] at hr2
         exact hr1.trans hr2
@@ -1002,7 +1002,7 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
   have hD_edges_len : D.treeEdges.length + 1 = D.k := by
     have hsum : D.treeEdges.length = ((List.range Ds.length).map fun i =>
         1 + (Ds.getD i ⟨[], []⟩).treeEdges.length).sum := by
-      simp [D, glueTreeDecomps, List.length_flatMap]; omega
+      simp [D, glueTreeDecomps, List.length_flatMap]; wr_omega
     have hsum2 : ((List.range Ds.length).map fun i =>
         1 + (Ds.getD i ⟨[], []⟩).treeEdges.length) = Ds.map TreeDecomp.k := by
       apply List.ext_getElem (by simp)
@@ -1010,10 +1010,10 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       simp only [List.length_map, List.length_range] at hi1 hi2
       simp only [List.getElem_map, List.getElem_range, List.getD_eq_getElem _ _ hi1]
       have hlen_i := treeEdges_length_of_isTree (hD i hi1).1.1 (hD i hi1).1.2.1 (hD i hi1).1.2.2.1
-      omega
-    rw [hsum, hsum2, hDk, compBagOffset, List.take_length]; omega
+      wr_omega
+    rw [hsum, hsum2, hDk, compBagOffset, List.take_length]; wr_omega
   have hD_edgeFinset_card : D.tree.edgeFinset.card = D.treeEdges.length := by
-    have h0lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; omega
+    have h0lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; wr_omega
     let f (e : ℕ × ℕ) : Sym2 (Fin D.k) :=
       if h : e.1 < D.k ∧ e.2 < D.k then s(⟨e.1, h.1⟩, ⟨e.2, h.2⟩) else s(⟨0, h0lt⟩, ⟨0, h0lt⟩)
     have hfin_eq : (D.treeEdges.map f).toFinset = D.tree.edgeFinset := by
@@ -1075,7 +1075,7 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
         exact absurd this (Finset.notMem_empty a)
     have hDs_len0 : Ds.length = 0 := by
       by_contra hne
-      have h0 : 0 < Us.length := by omega
+      have h0 : 0 < Us.length := by wr_omega
       obtain ⟨v, hv⟩ := List.exists_mem_of_ne_nil _ (hU_ne 0 h0)
       have hvU : v ∈ U := List.mem_append_right _ (List.mem_flatten.mpr ⟨Us[0]'h0, List.getElem_mem h0, hv⟩)
       rw [hU_nil] at hvU; simp at hvU
@@ -1094,13 +1094,13 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
     intro v hv
     have hv' : v ∈ U := List.mem_toFinset.mp hv
     rcases List.mem_append.mp hv' with hvX | hvf
-    · refine ⟨⟨0, by rw [hDk]; unfold compBagOffset; omega⟩, ?_⟩
+    · refine ⟨⟨0, by rw [hDk]; unfold compBagOffset; wr_omega⟩, ?_⟩
       rw [glueTreeDecomps_bag_zero]; exact List.mem_toFinset.mpr hvX
     · obtain ⟨l, hl, hvl⟩ := List.mem_flatten.mp hvf
       obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hl
       have hiD : i < Ds.length := hlen.symm ▸ hi
       obtain ⟨s, hs⟩ := (hD i hiD).1.2.2.2.2.2.1 v (List.mem_toFinset.mpr hvl)
-      refine ⟨⟨compBagOffset Ds i + s.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩, ?_⟩
+      refine ⟨⟨compBagOffset Ds i + s.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩, ?_⟩
       rw [glueTreeDecomps_bag_comp X Ds hiD s.2]
       exact Finset.mem_union_right _ hs
   have hX_in_all : ∀ x ∈ X, ∀ t : Fin D.k, x ∈ D.bag t.1 := by
@@ -1130,14 +1130,14 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
         have hiD : iu < Ds.length := hlen.symm ▸ hiu
         obtain ⟨s, hsu, hsv⟩ := (hD iu hiD).1.2.2.2.2.2.2.1 u (List.mem_toFinset.mpr hulu)
           v (List.mem_toFinset.mpr hvlv) hadj
-        refine ⟨⟨compBagOffset Ds iu + s.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩, ?_, ?_⟩
+        refine ⟨⟨compBagOffset Ds iu + s.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩, ?_, ?_⟩
         · rw [glueTreeDecomps_bag_comp X Ds hiD s.2]; exact Finset.mem_union_right _ hsu
         · rw [glueTreeDecomps_bag_comp X Ds hiD s.2]; exact Finset.mem_union_right _ hsv
   have hD_run_inter : ∀ v ∈ U.toFinset, (D.tree.induce {t : Fin D.k | v ∈ D.bag t.1}).Connected := by
     intro v hv
     rcases List.mem_append.mp (List.mem_toFinset.mp hv) with hvX | hvf
     · -- `v ∈ X` appears in every bag, so the induced subgraph is isomorphic to `D.tree`.
-      have h0_lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; omega
+      have h0_lt : 0 < D.k := by rw [hDk]; unfold compBagOffset; wr_omega
       refine { nonempty := ⟨⟨⟨0, h0_lt⟩, hX_in_all v hvX ⟨0, h0_lt⟩⟩⟩, preconnected := fun a b => ?_ }
       obtain ⟨w⟩ := hD_conn.preconnected a.1 b.1
       suffices ∀ {x y : Fin D.k} (p : D.tree.Walk x y),
@@ -1176,22 +1176,22 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       have hs₀_in : v ∈ D.bag (compBagOffset Ds i + s₀.1) := by
         rw [glueTreeDecomps_bag_comp X Ds hiD s₀.2]; exact Finset.mem_union_right _ hs₀
       refine { nonempty := ⟨⟨⟨compBagOffset Ds i + s₀.1, by
-          rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩, hs₀_in⟩⟩, preconnected := fun a b => ?_ }
+          rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩, hs₀_in⟩⟩, preconnected := fun a b => ?_ }
       obtain ⟨sa, hsa_eq, hsa_mem⟩ := hmem_iff a.1 a.2
       obtain ⟨sb, hsb_eq, hsb_mem⟩ := hmem_iff b.1 b.2
       obtain ⟨w⟩ := hcomp_conn.preconnected ⟨sa, hsa_mem⟩ ⟨sb, hsb_mem⟩
       suffices ∀ {x y : {s : Fin (Ds[i]'hiD).k | v ∈ (Ds[i]'hiD).bag s.1}}
           (p : ((Ds[i]'hiD).tree.induce {s : Fin (Ds[i]'hiD).k | v ∈ (Ds[i]'hiD).bag s.1}).Walk x y),
           (D.tree.induce {t : Fin D.k | v ∈ D.bag t.1}).Reachable
-            ⟨⟨compBagOffset Ds i + x.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+            ⟨⟨compBagOffset Ds i + x.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
               by change v ∈ D.bag (compBagOffset Ds i + x.1.1); rw [glueTreeDecomps_bag_comp X Ds hiD x.1.2]; exact Finset.mem_union_right _ x.2⟩
-            ⟨⟨compBagOffset Ds i + y.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+            ⟨⟨compBagOffset Ds i + y.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
               by change v ∈ D.bag (compBagOffset Ds i + y.1.1); rw [glueTreeDecomps_bag_comp X Ds hiD y.1.2]; exact Finset.mem_union_right _ y.2⟩ by
         have hr := this w
-        have ha_eq : a = ⟨⟨compBagOffset Ds i + sa.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+        have ha_eq : a = ⟨⟨compBagOffset Ds i + sa.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
             by change v ∈ D.bag (compBagOffset Ds i + sa.1); rw [glueTreeDecomps_bag_comp X Ds hiD sa.2]; exact Finset.mem_union_right _ hsa_mem⟩ :=
           Subtype.ext (Fin.ext hsa_eq)
-        have hb_eq : b = ⟨⟨compBagOffset Ds i + sb.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+        have hb_eq : b = ⟨⟨compBagOffset Ds i + sb.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
             by change v ∈ D.bag (compBagOffset Ds i + sb.1); rw [glueTreeDecomps_bag_comp X Ds hiD sb.2]; exact Finset.mem_union_right _ hsb_mem⟩ :=
           Subtype.ext (Fin.ext hsb_eq)
         convert hr using 1
@@ -1200,14 +1200,14 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
       | nil => exact SimpleGraph.Reachable.refl _
       | @cons u₁ u₂ _ hadj _ ih =>
         have hstep : D.tree.Adj
-            ⟨compBagOffset Ds i + u₁.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩
-            ⟨compBagOffset Ds i + u₂.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩ := by
+            ⟨compBagOffset Ds i + u₁.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩
+            ⟨compBagOffset Ds i + u₂.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩ := by
           have h := hadj_comp i hiD u₁.1 u₂.1 hadj
-          convert h using 1 <;> (ext; dsimp; omega)
+          convert h using 1 <;> (ext; dsimp; wr_omega)
         exact (show (D.tree.induce {t : Fin D.k | v ∈ D.bag t.1}).Adj
-          ⟨⟨compBagOffset Ds i + u₁.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+          ⟨⟨compBagOffset Ds i + u₁.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
             by change v ∈ D.bag (compBagOffset Ds i + u₁.1.1); rw [glueTreeDecomps_bag_comp X Ds hiD u₁.1.2]; exact Finset.mem_union_right _ u₁.2⟩
-          ⟨⟨compBagOffset Ds i + u₂.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; omega⟩,
+          ⟨⟨compBagOffset Ds i + u₂.1.1, by rw [hDk]; have := compBagOffset_add_le Ds hiD; wr_omega⟩,
             by change v ∈ D.bag (compBagOffset Ds i + u₂.1.1); rw [glueTreeDecomps_bag_comp X Ds hiD u₂.1.2]; exact Finset.mem_union_right _ u₂.2⟩
           from hstep).reachable.trans ih
   have hD_width : D.WidthAtMost (w_comp + X.length) := by
@@ -1215,14 +1215,14 @@ public theorem glueTreeDecomps_valid {G : Graph} {X : List ℕ} {Us : List (List
     by_cases ht0 : t.1 = 0
     · rw [ht0, glueTreeDecomps_bag_zero]
       have hcard : X.toFinset.card ≤ X.length := List.toFinset_card_le X
-      omega
+      wr_omega
     · obtain ⟨i, hi, s, hs, hts⟩ := exists_comp_of_pos_node Ds (Nat.pos_of_ne_zero ht0) (Nat.lt_of_lt_of_eq t.2 hDk)
       rw [hts, glueTreeDecomps_bag_comp X Ds hi hs]
       have h1 : (X.toFinset ∪ (Ds[i]'hi).bag s).card ≤ X.toFinset.card + ((Ds[i]'hi).bag s).card :=
         Finset.card_union_le _ _
       have h2 : X.toFinset.card ≤ X.length := List.toFinset_card_le X
       have h3 : ((Ds[i]'hi).bag s).card ≤ w_comp + 1 := (hD i hi).2 ⟨s, hs⟩
-      omega
+      wr_omega
   exact ⟨hU_all_nd, hU_all_lt, hX_sub_U,
     ⟨hedge_valid, hedge_nodup, hD_tree, hD_empty, hD_bag_sub, hD_cover, hD_edge_cover, hD_run_inter⟩,
     hD_width⟩
@@ -1295,7 +1295,7 @@ public theorem glueTreeDecomps_isAnswer {b : ℕ × ℕ × ℕ → ℕ} {G : Gra
       (fun i v hv => List.mem_toFinset.mpr (hU_sub i.1 i.2 v (List.mem_toFinset.mp hv)))
       d (fun i => hU_fol i.1 i.2)
   exact Or.inl ⟨glueU X Us, glueTreeDecomps X Ds, rfl, hUnd, hUlt, hXsub, hDind,
-    fun t => le_trans (hDw t) (by omega), hfol⟩
+    fun t => le_trans (hDw t) (by wr_omega), hfol⟩
 
 /-! ## Section 3: Verified parameter-free Word-RAM module `folioApexGlueMod` -/
 
@@ -1430,7 +1430,7 @@ lemma tdEncode_split (D : TreeDecomp) :
 
 lemma tdEdgeOffset_eq (D : TreeDecomp) :
     tdEdgeOffset D = 1 + (D.bags.flatMap encList).length := by
-  simp [tdEdgeOffset, encLists]; omega
+  simp [tdEdgeOffset, encLists]; wr_omega
 
 /-- Sum of bag-list lengths across `Ds`. -/
 def totalBagWords (X : List ℕ) (Ds : List TreeDecomp) : ℕ :=
@@ -1636,9 +1636,9 @@ private lemma targets_eq_flatten_getD (Us : List (List ℕ)) :
     | zero => intro _; simp [targets]
     | succ k ih =>
       intro hk
-      rw [targets_succ, ih (by omega), List.take_add_one,
-        List.getElem?_eq_getElem (by omega), Option.toList_some, List.flatten_append,
-        List.flatten_singleton, List.getD_eq_getElem _ _ (by omega)]
+      rw [targets_succ, ih (by wr_omega), List.take_add_one,
+        List.getElem?_eq_getElem (by wr_omega), Option.toList_some, List.flatten_append,
+        List.flatten_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
   simpa using h Us Us.length le_rfl
 
 private lemma start_eq_flatten_len (Us : List (List ℕ)) :
@@ -1652,15 +1652,15 @@ private lemma targets_slice_eq {n : ℕ} {f : ℕ → List ℕ} {i : ℕ} (hi : 
       have : ∀ m, i + 1 ≤ m → (targets m f).take (start f (i + 1)) = targets (i + 1) f := by
         intro m
         induction m with
-        | zero => intro h; omega
+        | zero => intro h; wr_omega
         | succ m ih =>
           intro hm
           rcases Nat.eq_or_lt_of_le hm with heq | hlt
-          · have : i = m := by omega
+          · have : i = m := by wr_omega
             subst this
             rw [← length_targets, List.take_length]
-          · rw [targets_succ, List.take_append_of_le_length (by rw [length_targets]; exact start_mono f (by omega))]
-            exact ih (by omega)
+          · rw [targets_succ, List.take_append_of_le_length (by rw [length_targets]; exact start_mono f (by wr_omega))]
+            exact ih (by wr_omega)
       exact this n hi
     conv_lhs => rw [← List.take_append_drop (start f (i + 1)) (targets n f), hpref, targets_succ]
   rw [h1, List.append_assoc, show start f i = (targets i f).length from (length_targets i f).symm,
@@ -1685,18 +1685,18 @@ theorem folioApexCopyWords_meets {w : ℕ} {prog : Program} {f : ℕ}
     ⟨[src, xs.length, dst, i, v_t], i ≤ xs.length, 25 * (xs.length - i) + 10,
       [Assn.list src xs, Assn.list dst (xs.take i), Assn.free (dst + i) (xs.length - i)]⟩)
     with v_t
-  · have hsp : xs.length - i = 1 + (xs.length - (i + 1)) := by omega
+  · have hsp : xs.length - i = 1 + (xs.length - (i + 1)) := by wr_omega
     rw [hsp]
     sep_apply (Assn.free_add (dst + i) 1 (xs.length - (i + 1)))
     sep_step -- v := mem[src + i]
     sep_step -- mem[dst + i] := v
     have hlist : Assn.list dst (xs.take i) * Assn.list (dst + i) ((List.replicate 1 0).set 0 (xs[i]'hhi)) =
         Assn.list dst (xs.take (i + 1)) := by
-      have hl : (xs.take i).length = i := by simp [Nat.min_eq_left (by omega : i ≤ xs.length)]
+      have hl : (xs.take i).length = i := by simp [Nat.min_eq_left (by wr_omega : i ≤ xs.length)]
       rw [show dst + i = dst + (xs.take i).length by rw [hl], ← Assn.list_append]
       congr 1
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]; rfl
-    rw [show dst + i + 1 = dst + (i + 1) by omega]
+    rw [show dst + i + 1 = dst + (i + 1) by wr_omega]
     sep_apply hlist
     sep_run
   · rw [Nat.sub_self, Assn.free_zero, List.take_length]
@@ -1707,17 +1707,19 @@ theorem folioApexEmitGlueU_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
     (hCopy : Meets w prog fCopy (folioApexCopyWordsSpec w)) :
     Meets w prog f (folioApexEmitGlueUSpec w) := by
   sep_enter ⟨X, Us, rem⟩ with h10 hx huOff huData hout
-  set uFn : ℕ → List ℕ := fun i => Us.getD i []
+  wr_set uFn : ℕ → List ℕ := fun i => Us.getD i []
   have huFlat : targets Us.length uFn = Us.flatten := targets_eq_flatten_getD Us
   have huStart : start uFn Us.length = Us.flatten.length := start_eq_flatten_len Us
   have huEncLen : (0 :: encList (glueU X Us)).length = 2 + X.length + Us.flatten.length := by
-    simp [encList, glueU]; omega
+    simp [encList, glueU]; wr_omega
+  -- output header fits in a word
+  have hout2 : out + 2 < 2 ^ w := by have := hout; simp [encList, glueU] at this; wr_omega
   sep_apply (adj_eq uOff uData Us.length uFn).symm
   have hlo := length_offsets Us.length uFn
-  have hOr : (offsets Us.length uFn)[Us.length]'(by omega) = start uFn Us.length := by
+  have hOr : (offsets Us.length uFn)[Us.length]'(by wr_omega) = start uFn Us.length := by
     rw [← List.getD_eq_getElem _ 0, offsets_getD _ le_rfl]
   rw [show (encList (glueU X Us)).length + 1 + rem = 2 + (X.length + (Us.flatten.length + rem)) by
-    simp [encList, glueU]; omega]
+    simp [encList, glueU]; wr_omega]
   sep_apply (Assn.free_add out 2 _)
   sep_step -- totUs := mem[uOff + r]
   rw [hOr] at htotUs; subst htotUs
@@ -1741,7 +1743,7 @@ theorem folioApexEmitGlueU_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
     rw [show out + 2 = out + ([0, X.length + Us.flatten.length] : List ℕ).length by rfl,
       ← Assn.list_append]
     rw [show out + ([0, X.length + Us.flatten.length] : List ℕ).length + X.length =
-      out + ([0, X.length + Us.flatten.length] ++ X).length by simp; omega, ← Assn.list_append]
+      out + ([0, X.length + Us.flatten.length] ++ X).length by simp; wr_omega, ← Assn.list_append]
     simp [List.length_append]
   sep_apply (show Assn.list uOff (offsets Us.length uFn) * Assn.list uData Us.flatten =
       Assn.adj uOff uData Us.length uFn by rw [← huFlat, adj_eq])
@@ -1752,7 +1754,7 @@ theorem folioApexSumCompK_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexSumCompK) :
     Meets w prog f (folioApexSumCompKSpec w) := by
   sep_enter Ds with h10 hKlt hdOff hdEnc
-  set dFn : ℕ → List ℕ := fun i => (Ds.getD i ⟨[], []⟩).encode
+  wr_set dFn : ℕ → List ℕ := fun i => (Ds.getD i ⟨[], []⟩).encode
   sep_apply (adj_eq dOff dEnc Ds.length dFn).symm
   sep_step -- acc := 1
   let prefK (m : ℕ) : ℕ := 1 + ((Ds.take m).map TreeDecomp.k).sum
@@ -1762,28 +1764,28 @@ theorem folioApexSumCompK_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hsum : (Ds.map TreeDecomp.k).sum =
         ((Ds.take m).map TreeDecomp.k).sum + ((Ds.drop m).map TreeDecomp.k).sum := by
       rw [← List.sum_append, ← List.map_append, hsub]
-    omega
+    wr_omega
   sep_for (fun i (t : ℕ × ℕ) =>
     ⟨[dOff, dEnc, Ds.length, prefK i, i, t.1, t.2], i ≤ Ds.length, 25 * (Ds.length - i) + 10,
       [Assn.list dOff (offsets Ds.length dFn), Assn.list dEnc (targets Ds.length dFn)]⟩)
     with ⟨pos_t, k_t⟩
   · have hlo := length_offsets Ds.length dFn
     have hlt := length_targets Ds.length dFn
-    have hOi : (offsets Ds.length dFn)[i]'(by omega) = start dFn i := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
+    have hOi : (offsets Ds.length dFn)[i]'(by wr_omega) = start dFn i := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
     have hsu := start_succ dFn i
-    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by omega)
+    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by wr_omega)
     have hdLen : 0 < (dFn i).length := by
       dsimp only [dFn]; rw [tdEncode_split]; simp
-    have hKget : (targets Ds.length dFn)[start dFn i]'(by omega) = (Ds[i]'hhi).k := by
-      rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by omega,
+    have hKget : (targets Ds.length dFn)[start dFn i]'(by wr_omega) = (Ds[i]'hhi).k := by
+      rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by wr_omega,
         targets_getD hhi hdLen]
       dsimp only [dFn]; rw [List.getD_eq_getElem _ _ hhi, tdEncode_split]; rfl
     have hstepK : prefK (i + 1) = prefK i + (Ds[i]'hhi).k := by
       unfold prefK
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.map_append, List.sum_append]
-      simp; omega
-    have hple := hpref_le (i + 1) (by omega)
+      simp; wr_omega
+    have hple := hpref_le (i + 1) (by wr_omega)
     sep_step -- pos := mem[dOff + i]
     rw [hOi] at hpos; subst hpos
     sep_step -- k := mem[dEnc + pos]
@@ -1803,19 +1805,19 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
     (hCopy : Meets w prog fCopy (folioApexCopyWordsSpec w)) :
     Meets w prog f (folioApexEmitCompBagsSpec w) := by
   sep_enter ⟨X, Ds, i, ePos, rem⟩ with h10 hi hePosLen hx hdOff hdEnc hePosP hcur
-  set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
-  set Di := Ds.getD i ⟨[], []⟩
-  set outB := (Di.bags.map fun b => X ++ b).flatMap encList
+  wr_set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
+  wr_set Di := Ds.getD i ⟨[], []⟩
+  wr_set outB := (Di.bags.map fun b => X ++ b).flatMap encList
   sep_apply (adj_eq dOff dEnc Ds.length dFn).symm
   have hlo := length_offsets Ds.length dFn
   have hlt := length_targets Ds.length dFn
-  have hOi : (offsets Ds.length dFn)[i]'(by omega) = start dFn i := by
-    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
+  have hOi : (offsets Ds.length dFn)[i]'(by wr_omega) = start dFn i := by
+    rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
   have hsu := start_succ dFn i
-  have hsn := start_mono dFn (show i + 1 ≤ Ds.length by omega)
+  have hsn := start_mono dFn (show i + 1 ≤ Ds.length by wr_omega)
   have hdLen : 0 < (dFn i).length := by dsimp only [dFn]; rw [tdEncode_split]; simp
-  have hKget : (targets Ds.length dFn)[start dFn i]'(by omega) = Di.k := by
-    rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by omega,
+  have hKget : (targets Ds.length dFn)[start dFn i]'(by wr_omega) = Di.k := by
+    rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by wr_omega,
       targets_getD hi hdLen]
     dsimp only [dFn, Di]; rw [tdEncode_split]; rfl
   let inPos (t : ℕ) : ℕ := start dFn i + 1 + ((Di.bags.take t).flatMap encList).length
@@ -1832,10 +1834,10 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
       have hlen_eq : (Di.bags.flatMap encList).length =
           ((Di.bags.take t).flatMap encList).length + ((Di.bags.drop t).flatMap encList).length := by
         rw [← List.length_append, ← List.flatMap_append, this]
-      omega
+      wr_omega
     have h2 : (dFn i).length = 1 + (Di.bags.flatMap encList).length + (encPairs Di.treeEdges).length := by
-      dsimp only [dFn, Di]; unfold TreeDecomp.encode encLists; simp; omega
-    dsimp only [inPos]; omega
+      dsimp only [dFn, Di]; unfold TreeDecomp.encode encLists; simp; wr_omega
+    dsimp only [inPos]; wr_omega
   sep_step -- pos := mem[dOff + i]
   rw [hOi] at hpos; subst hpos
   sep_step -- k := mem[dEnc + pos]
@@ -1845,6 +1847,8 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
       Assn.list cur (prefOut 0) * Assn.free (cur + (prefOut 0).length) ((suffOut 0).length + rem) by
     simp [prefOut, suffOut, outB])
   have hsuff0 : (suffOut 0).length = outB.length := by simp [suffOut, outB]
+  -- initial input position matches `inPos 0`
+  have hin0 : pos = inPos 0 := by simp [inPos, hpos]
   sep_for (fun t (bLen_t : ℕ) =>
     ⟨[xPtr, X.length, dOff, dEnc, i, ePosP, cur + (prefOut t).length, inPos t, Di.k, t, bLen_t],
       t ≤ Di.k, 45 * (suffOut t).length + 65 * (Di.k - t) + 15,
@@ -1855,7 +1859,7 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
        Assn.list cur (prefOut t),
        Assn.free (cur + (prefOut t).length) ((suffOut t).length + rem)]⟩)
     with bLen_t
-  · set bag := Di.bags[t]'hhi
+  · wr_set bag := Di.bags[t]'hhi
     have hdi_drop : Di.bags.drop t = bag :: Di.bags.drop (t + 1) := List.drop_eq_getElem_cons hhi
     have hdi_take : Di.bags.take (t + 1) = Di.bags.take t ++ [bag] := by
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some]
@@ -1864,11 +1868,11 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
     have hsuff_step : suffOut t = encList (X ++ bag) ++ suffOut (t + 1) := by
       dsimp only [suffOut]; rw [hdi_drop, List.map_cons, List.flatMap_cons]
     have hsp : (suffOut t).length + rem = 1 + (X.length + (bag.length + ((suffOut (t + 1)).length + rem))) := by
-      rw [hsuff_step, List.length_append]; simp [encList]; omega
+      rw [hsuff_step, List.length_append]; simp [encList]; wr_omega
     have hin_step : inPos (t + 1) = inPos t + 1 + bag.length := by
       dsimp only [inPos]; rw [hdi_take, List.flatMap_append, List.flatMap_singleton, List.length_append]
-      simp [encList]; omega
-    have hin_le' := hinPos_le (t + 1) (by omega)
+      simp [encList]; wr_omega
+    have hin_le' := hinPos_le (t + 1) (by wr_omega)
     have hps_t := hps_len t
     -- Show `targets` at `inPos t` holds `bag.length` followed by `bag`
     have hslice_all : ((targets Ds.length dFn).drop (start dFn i)).take (dFn i).length = dFn i :=
@@ -1886,39 +1890,39 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
       conv_lhs => rw [hbags, List.flatMap_append, List.flatMap_append, List.flatMap_singleton]
       simp [encList, List.append_assoc]
     have hget_at : ∀ r (hr : r < 1 + bag.length),
-        (targets Ds.length dFn)[inPos t + r]'(by omega) = (bag.length :: bag)[r]'(by simp; omega) := by
+        (targets Ds.length dFn)[inPos t + r]'(by wr_omega) = (bag.length :: bag)[r]'(by simp; wr_omega) := by
       intro r hr
       have hidx_in : 1 + ((Di.bags.take t).flatMap encList).length + r < (dFn i).length := by
-        rw [hdi_enc_split]; simp [List.length_append]; omega
+        rw [hdi_enc_split]; simp [List.length_append]; wr_omega
       have hprefL : (Di.k :: (Di.bags.take t).flatMap encList).length = 1 + ((Di.bags.take t).flatMap encList).length := by
-        simp; omega
+        simp; wr_omega
       rw [← List.getD_eq_getElem _ 0, ← List.getD_eq_getElem (bag.length :: bag) 0,
         show inPos t + r = start dFn i + (1 + ((Di.bags.take t).flatMap encList).length + r) by
-          dsimp only [inPos]; omega,
+          dsimp only [inPos]; wr_omega,
         targets_getD hi hidx_in, hdi_enc_split,
         List.getD_eq_getElem?_getD, List.getD_eq_getElem?_getD,
-        List.getElem?_append_left (by simp; omega),
-        List.getElem?_append_right (by omega), hprefL, Nat.add_sub_cancel_left]
-    have hget_bLen : (targets Ds.length dFn)[inPos t]'(by omega) = bag.length := by
-      simpa using hget_at 0 (by omega)
+        List.getElem?_append_left (by simp; wr_omega),
+        List.getElem?_append_right (by wr_omega), hprefL, Nat.add_sub_cancel_left]
+    have hget_bLen : (targets Ds.length dFn)[inPos t]'(by wr_omega) = bag.length := by
+      simpa using hget_at 0 (by wr_omega)
     have hbag_slice : ((targets Ds.length dFn).drop (inPos t + 1)).take bag.length = bag := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro r hr1 hr2
         simp only [List.getElem_take, List.getElem_drop]
-        have h := hget_at (r + 1) (by omega)
+        have h := hget_at (r + 1) (by wr_omega)
         simp only [List.getElem_cons_succ] at h
-        simpa [show inPos t + (r + 1) = inPos t + 1 + r by omega] using h
+        simpa [show inPos t + (r + 1) = inPos t + 1 + r by wr_omega] using h
     have hdEnc_split : Assn.list dEnc (targets Ds.length dFn) =
         Assn.list dEnc ((targets Ds.length dFn).take (inPos t + 1)) *
         Assn.list (dEnc + (inPos t + 1)) bag *
         Assn.list (dEnc + (inPos t + 1) + bag.length) ((targets Ds.length dFn).drop (inPos t + 1 + bag.length)) := by
-      have hls := list_slice_split (targets Ds.length dFn) (pos := inPos t + 1) (len := bag.length) (by omega)
+      have hls := list_slice_split (targets Ds.length dFn) (pos := inPos t + 1) (len := bag.length) (by wr_omega)
       rw [hbag_slice] at hls
       conv_lhs => rw [hls]
       rw [Assn.list_append, Assn.list_append]
       have hl1 : ((targets Ds.length dFn).take (inPos t + 1)).length = inPos t + 1 := by
-        simp [Nat.min_eq_left (by omega : inPos t + 1 ≤ (targets Ds.length dFn).length)]
+        simp [Nat.min_eq_left (by wr_omega : inPos t + 1 ≤ (targets Ds.length dFn).length)]
       rw [hl1, List.length_append, hl1, ← Nat.add_assoc]
       simp only [Nat.add_assoc]
     rw [hsp]
@@ -1943,12 +1947,12 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
       rw [hpref_step]
       have h1 : (List.replicate 1 0).set 0 (X.length + bag.length) = [X.length + bag.length] := rfl
       rw [h1,
-        show cur + (prefOut t).length + 1 + X.length = cur + (prefOut t ++ [X.length + bag.length] ++ X).length by simp; omega,
-        show cur + (prefOut t).length + 1 = cur + (prefOut t ++ [X.length + bag.length]).length by simp; omega,
+        show cur + (prefOut t).length + 1 + X.length = cur + (prefOut t ++ [X.length + bag.length] ++ X).length by simp; wr_omega,
+        show cur + (prefOut t).length + 1 = cur + (prefOut t ++ [X.length + bag.length]).length by simp; wr_omega,
         ← Assn.list_append, ← Assn.list_append, ← Assn.list_append]
       congr 1; simp [encList, List.append_assoc]
     have hcur_eq : cur + (prefOut t).length + 1 + X.length + bag.length = cur + (prefOut (t + 1)).length := by
-      rw [hpref_step, List.length_append]; simp [encList]; omega
+      rw [hpref_step, List.length_append]; simp [encList]; wr_omega
     rw [← hin_step, hcur_eq]
     sep_apply hlist
     sep_run
@@ -1963,7 +1967,7 @@ theorem folioApexEmitCompBags_meets {w : ℕ} {prog : Program} {f fCopy : ℕ}
     have hin_fin : inPos Di.k = start dFn i + tdEdgeOffset Di := by
       dsimp only [inPos]
       change start dFn i + 1 + ((Di.bags.take Di.bags.length).flatMap encList).length = _
-      rw [List.take_length, tdEdgeOffset_eq]; omega
+      rw [List.take_length, tdEdgeOffset_eq]; wr_omega
     rw [hpf, hsf, Nat.zero_add, hin_fin]
     sep_step -- mem[ePos + i] := pos
     sep_apply (adj_eq dOff dEnc Ds.length dFn)
@@ -1976,8 +1980,8 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
     (hCompBags : Meets w prog fCompBags (folioApexEmitCompBagsSpec w)) :
     Meets w prog f (folioApexEmitAllBagsSpec w) := by
   sep_enter ⟨X, Ds, rem⟩ with h10 hKlt hx hdOff hdEnc hePosP hcur
-  set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
-  set bagsEnc := encLists (glueTreeDecomps X Ds).bags
+  wr_set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
+  wr_set bagsEnc := encLists (glueTreeDecomps X Ds).bags
   let prefB (m : ℕ) : List ℕ :=
     (1 + sumCompKVal Ds) :: encList X ++
       ((Ds.take m).flatMap fun D => (D.bags.map fun b => X ++ b).flatMap encList)
@@ -1988,7 +1992,7 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
     (List.range m).map (fun j => start dFn j + tdEdgeOffset (Ds.getD j ⟨[], []⟩)) ++
     List.replicate (Ds.length - m) 0
   have hePosAt_len : ∀ m ≤ Ds.length, (ePosAt m).length = Ds.length := fun m hm => by
-    simp [ePosAt]; omega
+    simp [ePosAt]; wr_omega
   have hps : ∀ m, prefB m ++ suffB m = bagsEnc := fun m => by
     dsimp only [prefB, suffB, bagsEnc, glueTreeDecomps, encLists]
     have hK : (X :: Ds.flatMap fun D => D.bags.map fun b => X ++ b).length = 1 + sumCompKVal Ds := by
@@ -2008,9 +2012,9 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
     rw [← List.length_append, hps m]
   have hsplit0 : bagsEnc.length + rem = 2 + (X.length + ((suffB 0).length + rem)) := by
     have := hps_len 0
-    simp [prefB, encList] at this; omega
+    simp [prefB, encList] at this; wr_omega
   have hbags_ge : (suffB 0).length + X.length + 2 = bagsEnc.length := by
-    have := hps_len 0; simp [prefB, encList] at this; omega
+    have := hps_len 0; simp [prefB, encList] at this; wr_omega
   rw [hsplit0]
   sep_apply (Assn.free_add cur 2 _)
   sep_step -- totK := sumKP(dOff, dEnc, r)
@@ -2027,12 +2031,12 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
     rw [show cur + 2 = cur + ([1 + sumCompKVal Ds, X.length] : List ℕ).length by rfl,
       ← Assn.list_append]
     simp [prefB, encList]
-  have hpref0_len : (prefB 0).length = 2 + X.length := by simp [prefB, encList]; omega
+  have hpref0_len : (prefB 0).length = 2 + X.length := by simp [prefB, encList]; wr_omega
   sep_apply hpref0
   sep_apply (show Assn.free ePosP Ds.length = Assn.list ePosP (ePosAt 0) by simp [ePosAt, Assn.free])
   sep_apply (show Assn.free (cur + 2 + X.length) ((suffB 0).length + rem) =
       Assn.free (cur + (prefB 0).length) ((suffB 0).length + rem) by rw [hpref0_len, Nat.add_assoc])
-  have hcur0 : cur + 2 + X.length = cur + (prefB 0).length := by omega
+  have hcur0 : cur + 2 + X.length = cur + (prefB 0).length := by wr_omega
   have hprefK0 : prefKRem 0 = sumCompKVal Ds := by simp [prefKRem, sumCompKVal]
   sep_for fun i =>
     ⟨[xPtr, X.length, dOff, dEnc, Ds.length, ePosP, cur + (prefB i).length, 1 + sumCompKVal Ds, i],
@@ -2043,9 +2047,9 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
        Assn.list ePosP (ePosAt i),
        Assn.list cur (prefB i),
        Assn.free (cur + (prefB i).length) ((suffB i).length + rem)]⟩
-  · set Di := Ds.getD i ⟨[], []⟩
+  · wr_set Di := Ds.getD i ⟨[], []⟩
     have hDi_eq : Di = Ds[i]'hhi := List.getD_eq_getElem _ _ hhi
-    set outB := (Di.bags.map fun b => X ++ b).flatMap encList
+    wr_set outB := (Di.bags.map fun b => X ++ b).flatMap encList
     have hpref_step : prefB (i + 1) = prefB i ++ outB := by
       dsimp only [prefB, outB]
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.flatMap_append,
@@ -2059,9 +2063,9 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
     have hDi_k_eq : (Ds.getD i ⟨[], []⟩).k = Di.k := rfl
     have hsuff_len_step : (suffB i).length = outB.length + (suffB (i + 1)).length := by
       rw [hsuff_step, List.length_append]
-    have hsp : (suffB i).length + rem = outB.length + ((suffB (i + 1)).length + rem) := by omega
+    have hsp : (suffB i).length + rem = outB.length + ((suffB (i + 1)).length + rem) := by wr_omega
     have hps_i := hps_len i
-    have heLen := hePosAt_len i (by omega)
+    have heLen := hePosAt_len i (by wr_omega)
     rw [hsp]
     sep_step -- cur := compBagsP(...)
     subst hcur_2
@@ -2072,13 +2076,13 @@ theorem folioApexEmitAllBags_meets {w : ℕ} {prog : Program} {f fCopy fSumK fCo
       unfold ePosAt
       have hl : ((List.range i).map fun j => start dFn j + tdEdgeOffset (Ds.getD j ⟨[], []⟩)).length = i := by simp
       rw [List.set_append, hl,
-        show Ds.length - i = (Ds.length - (i + 1)) + 1 by omega,
+        show Ds.length - i = (Ds.length - (i + 1)) + 1 by wr_omega,
         List.replicate_succ (n := Ds.length - (i + 1)), List.range_succ, List.map_append]
       simp [Di, List.append_assoc]
     have hcur_step : cur + (prefB i).length + outB.length = cur + (prefB (i + 1)).length := by
       have hlen_p : (prefB (i + 1)).length = (prefB i).length + outB.length := by
         rw [hpref_step, List.length_append]
-      omega
+      wr_omega
     rw [heSet, hcur_step]
     sep_apply hlist
     sep_run
@@ -2094,7 +2098,7 @@ theorem folioApexSumCompE_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some folioApexSumCompE) :
     Meets w prog f (folioApexSumCompESpec w) := by
   sep_enter Ds with h10 hElt hdEnc hePosP
-  set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
+  wr_set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
   sep_step -- acc := 0
   let prefE (m : ℕ) : ℕ := m + ((Ds.take m).map fun D => D.treeEdges.length).sum
   have hpref_le : ∀ m ≤ Ds.length, prefE m ≤ Ds.length + sumCompEVal Ds := fun m hm => by
@@ -2103,21 +2107,21 @@ theorem folioApexSumCompE_meets {w : ℕ} {prog : Program} {f : ℕ}
         ((Ds.take m).map fun D => D.treeEdges.length).sum +
         ((Ds.drop m).map fun D => D.treeEdges.length).sum := by
       rw [← List.sum_append, ← List.map_append, List.take_append_drop]
-    omega
+    wr_omega
   sep_for (fun i (t : ℕ × ℕ) =>
     ⟨[dEnc, ePosP, Ds.length, prefE i, i, t.1, t.2], i ≤ Ds.length, 25 * (Ds.length - i) + 10,
       [Assn.list dEnc (targets Ds.length dFn), Assn.list ePosP (compEdgePosTable Ds)]⟩)
     with ⟨pos_t, eCnt_t⟩
   · have hlt := length_targets Ds.length dFn
     have hsu := start_succ dFn i
-    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by omega)
+    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by wr_omega)
     have hePosLen : (compEdgePosTable Ds).length = Ds.length := by simp [compEdgePosTable]
-    have hgetP : (compEdgePosTable Ds)[i]'(by omega) = start dFn i + tdEdgeOffset (Ds.getD i ⟨[], []⟩) := by
+    have hgetP : (compEdgePosTable Ds)[i]'(by wr_omega) = start dFn i + tdEdgeOffset (Ds.getD i ⟨[], []⟩) := by
       simp [compEdgePosTable, dFn]
     have htd_lt : tdEdgeOffset (Ds.getD i ⟨[], []⟩) < (dFn i).length := by
       dsimp only [dFn]; rw [tdEdgeOffset_eq, tdEncode_split]
-      simp [List.length_append]; omega
-    have hgetE : (targets Ds.length dFn)[start dFn i + tdEdgeOffset (Ds.getD i ⟨[], []⟩)]'(by omega) =
+      simp [List.length_append]; wr_omega
+    have hgetE : (targets Ds.length dFn)[start dFn i + tdEdgeOffset (Ds.getD i ⟨[], []⟩)]'(by wr_omega) =
         (Ds[i]'hhi).treeEdges.length := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hhi htd_lt]
       dsimp only [dFn]
@@ -2133,8 +2137,8 @@ theorem folioApexSumCompE_meets {w : ℕ} {prog : Program} {f : ℕ}
     have hstepE : prefE (i + 1) = prefE i + 1 + (Ds[i]'hhi).treeEdges.length := by
       unfold prefE
       rw [List.take_add_one, List.getElem?_eq_getElem hhi, Option.toList_some, List.map_append, List.sum_append]
-      simp; omega
-    have hple := hpref_le (i + 1) (by omega)
+      simp; wr_omega
+    have hple := hpref_le (i + 1) (by wr_omega)
     sep_step -- pos := mem[ePos + i]
     rw [hgetP] at hpos; subst hpos
     sep_step -- eCnt := mem[dEnc + pos]
@@ -2157,12 +2161,12 @@ theorem folioApexEmitShiftedEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
     induction k with
     | zero => simp [prefE]
     | succ k ih =>
-      have hstep : prefE (k + 1) = prefE k ++ [(es[k]'(by omega)).1 + off, (es[k]'(by omega)).2 + off] := by
+      have hstep : prefE (k + 1) = prefE k ++ [(es[k]'(by wr_omega)).1 + off, (es[k]'(by wr_omega)).2 + off] := by
         dsimp only [prefE]
-        rw [List.take_add_one, List.getElem?_eq_getElem (by omega : k < es.length),
+        rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega : k < es.length),
           Option.toList_some, List.map_append, List.flatMap_append]
         simp
-      rw [hstep, List.length_append, ih (by omega)]; simp; omega
+      rw [hstep, List.length_append, ih (by wr_omega)]; simp; wr_omega
   sep_apply (show Assn.free cur (2 * es.length + rem) =
       Assn.list cur (prefE 0) * Assn.free (cur + 0) (2 * (es.length - 0) + rem) by simp [prefE])
   sep_for (fun j (t : ℕ × ℕ) =>
@@ -2171,35 +2175,35 @@ theorem folioApexEmitShiftedEdges_meets {w : ℕ} {prog : Program} {f : ℕ}
        Assn.list cur (prefE j),
        Assn.free (cur + 2 * j) (2 * (es.length - j) + rem)]⟩)
     with ⟨u_t, v_t⟩
-  · have hsp : 2 * (es.length - j) + rem = 2 + (2 * (es.length - (j + 1)) + rem) := by omega
+  · have hsp : 2 * (es.length - j) + rem = 2 + (2 * (es.length - (j + 1)) + rem) := by wr_omega
     obtain ⟨hgu, hgv, hu_lt, hv_lt⟩ := hget j hhi
     rw [hsp]
     sep_apply (Assn.free_add (cur + 2 * j) 2 (2 * (es.length - (j + 1)) + rem))
     sep_step -- u := mem[dEnc + src + j + j]
     sep_step -- v := mem[dEnc + src + j + j + 1]
-    have hgu' : dEncList[src + j + j]'(by omega) = (es[j]'hhi).1 := by
-      rw [← List.getD_eq_getElem _ 0, show src + j + j = src + 2 * j by omega]; exact hgu
-    have hgv' : dEncList[src + j + j + 1]'(by omega) = (es[j]'hhi).2 := by
-      rw [← List.getD_eq_getElem _ 0, show src + j + j + 1 = src + 2 * j + 1 by omega]; exact hgv
+    have hgu' : dEncList[src + j + j]'(by wr_omega) = (es[j]'hhi).1 := by
+      rw [← List.getD_eq_getElem _ 0, show src + j + j = src + 2 * j by wr_omega]; exact hgu
+    have hgv' : dEncList[src + j + j + 1]'(by wr_omega) = (es[j]'hhi).2 := by
+      rw [← List.getD_eq_getElem _ 0, show src + j + j + 1 = src + 2 * j + 1 by wr_omega]; exact hgv
     rw [hgu'] at hu; rw [hgv'] at hv; subst hu hv
     sep_step -- mem[cur + j + j] := u + off
     sep_step -- mem[cur + j + j + 1] := v + off
     have h2w : ((List.replicate 2 0).set 0 ((es[j]'hhi).1 + off)).set 1 ((es[j]'hhi).2 + off) =
         [(es[j]'hhi).1 + off, (es[j]'hhi).2 + off] := by simp [List.set]
-    rw [show cur + j + j + 1 - (cur + 2 * j) = 1 by omega, h2w]
+    rw [show cur + j + j + 1 - (cur + 2 * j) = 1 by wr_omega, h2w]
     have hlist : Assn.list cur (prefE j) *
         Assn.list (cur + 2 * j) [(es[j]'hhi).1 + off, (es[j]'hhi).2 + off] =
         Assn.list cur (prefE (j + 1)) := by
-      rw [show cur + 2 * j = cur + (prefE j).length by rw [hpref_len j (by omega)],
+      rw [show cur + 2 * j = cur + (prefE j).length by rw [hpref_len j (by wr_omega)],
         ← Assn.list_append]
       congr 1
       simp [prefE, List.take_add_one, List.getElem?_eq_getElem hhi]
     sep_apply (show Assn.free (cur + 2 * j + 2) (2 * (es.length - (j + 1)) + rem) =
         Assn.free (cur + 2 * (j + 1)) (2 * (es.length - (j + 1)) + rem) by
-          rw [show cur + 2 * j + 2 = cur + 2 * (j + 1) by omega])
+          rw [show cur + 2 * j + 2 = cur + 2 * (j + 1) by wr_omega])
     sep_apply hlist
     sep_run
-  · rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, show cur + 2 * es.length = cur + es.length + es.length by omega]
+  · rw [Nat.sub_self, Nat.mul_zero, Nat.zero_add, show cur + 2 * es.length = cur + es.length + es.length by wr_omega]
     have hfin : prefE es.length = ((es.map fun e => (e.1 + off, e.2 + off)).flatMap fun e => [e.1, e.2]) := by
       unfold prefE; rw [List.take_length]
     rw [hfin]
@@ -2211,8 +2215,8 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
     (hShiftE : Meets w prog fShiftE (folioApexEmitShiftedEdgesSpec w)) :
     Meets w prog f (folioApexEmitAllEdgesSpec w) := by
   sep_enter ⟨X, Ds, rem⟩ with h10 hEvalid hKlt hElt hdOff hdEnc hePosP hcur
-  set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
-  set edgesEnc := encPairs (glueTreeDecomps X Ds).treeEdges
+  wr_set dFn : ℕ → List ℕ := fun j => (Ds.getD j ⟨[], []⟩).encode
+  wr_set edgesEnc := encPairs (glueTreeDecomps X Ds).treeEdges
   let edgeBlock (i : ℕ) : List (ℕ × ℕ) :=
     let off := compBagOffset Ds i
     (0, off) :: ((Ds.getD i ⟨[], []⟩).treeEdges.map fun e => (e.1 + off, e.2 + off))
@@ -2225,7 +2229,7 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
   have htotE_len : (glueTreeDecomps X Ds).treeEdges.length = Ds.length + sumCompEVal Ds := by
     have h1 : (glueTreeDecomps X Ds).treeEdges.length =
         ((List.range Ds.length).map fun i => 1 + (Ds.getD i ⟨[], []⟩).treeEdges.length).sum := by
-      simp [glueTreeDecomps, List.length_flatMap]; omega
+      simp [glueTreeDecomps, List.length_flatMap]; wr_omega
     have h2 : ((List.range Ds.length).map fun i => 1 + (Ds.getD i ⟨[], []⟩).treeEdges.length).sum =
         Ds.length + sumCompEVal Ds := by
       unfold sumCompEVal
@@ -2239,7 +2243,7 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
       rw [← hmap]
       induction Ds.length with
       | zero => simp
-      | succ n ih => simp [List.range_succ, List.sum_append]; omega
+      | succ n ih => simp [List.range_succ, List.sum_append]; wr_omega
     rw [h1, h2]
   have hps : ∀ m ≤ Ds.length, prefE m ++ suffE m = edgesEnc := fun m hm => by
     dsimp only [prefE, suffE, edgesEnc, encPairs]
@@ -2254,7 +2258,7 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
   have hps_len : ∀ m ≤ Ds.length, (prefE m).length + (suffE m).length = edgesEnc.length := fun m hm => by
     rw [← List.length_append, hps m hm]
   have hsplit0 : edgesEnc.length + rem = 1 + ((suffE 0).length + rem) := by
-    have := hps_len 0 (Nat.zero_le _); simp [prefE] at this; omega
+    have := hps_len 0 (Nat.zero_le _); simp [prefE] at this; wr_omega
   sep_apply (adj_eq dOff dEnc Ds.length dFn).symm
   rw [hsplit0]
   sep_apply (Assn.free_add cur 1 ((suffE 0).length + rem))
@@ -2280,21 +2284,21 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
        Assn.list cur (prefE i),
        Assn.free (cur + (prefE i).length) ((suffE i).length + rem)]⟩)
     with ⟨pos_t, eCnt_t, kPos_t, k_t⟩
-  · set Di := Ds.getD i ⟨[], []⟩
+  · wr_set Di := Ds.getD i ⟨[], []⟩
     have hDi_eq : Di = Ds[i]'hhi := List.getD_eq_getElem _ _ hhi
-    set off := compBagOffset Ds i
+    wr_set off := compBagOffset Ds i
     have hoff_lt : off < 2 ^ w := by
-      have h1 := compBagOffset_mono Ds (show i ≤ Ds.length by omega)
+      have h1 := compBagOffset_mono Ds (show i ≤ Ds.length by wr_omega)
       have h2 : compBagOffset Ds Ds.length = 1 + sumCompKVal Ds := by
         simp [compBagOffset, sumCompKVal]
-      omega
+      wr_omega
     have hoff_succ : compBagOffset Ds (i + 1) = off + Di.k := by
       rw [compBagOffset_succ Ds hhi, hDi_eq]
     have hoff_end : off + Di.k ≤ 1 + sumCompKVal Ds := by
       have h1 := compBagOffset_add_le Ds hhi
       have h2 : compBagOffset Ds Ds.length = 1 + sumCompKVal Ds := by
         simp [compBagOffset, sumCompKVal]
-      rw [← hDi_eq] at h1; omega
+      rw [← hDi_eq] at h1; wr_omega
     have hpref_step : prefE (i + 1) =
         prefE i ++ [0, off] ++ ((Di.treeEdges.map fun e => (e.1 + off, e.2 + off)).flatMap fun e => [e.1, e.2]) := by
       dsimp only [prefE, edgeBlock, Di, off]
@@ -2305,11 +2309,11 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
         [0, off] ++ ((Di.treeEdges.map fun e => (e.1 + off, e.2 + off)).flatMap fun e => [e.1, e.2]) ++
         suffE (i + 1) := by
       dsimp only [suffE]
-      rw [show Ds.length - i = (Ds.length - (i + 1)) + 1 by omega, List.range_succ_eq_map,
+      rw [show Ds.length - i = (Ds.length - (i + 1)) + 1 by wr_omega, List.range_succ_eq_map,
         List.flatMap_cons, List.flatMap_map, Nat.add_zero, List.flatMap_append]
       have hcongr : (List.range (Ds.length - (i + 1))).flatMap (fun j => edgeBlock (i + (j + 1))) =
           (List.range (Ds.length - (i + 1))).flatMap (fun j => edgeBlock (i + 1 + j)) :=
-        List.flatMap_congr fun j _ => by rw [show i + (j + 1) = i + 1 + j by omega]
+        List.flatMap_congr fun j _ => by rw [show i + (j + 1) = i + 1 + j by wr_omega]
       rw [hcongr]
       simp [edgeBlock, off]; rfl
     have hremE_step : remECnt i = Di.treeEdges.length + remECnt (i + 1) := by
@@ -2318,20 +2322,20 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
         2 * Di.treeEdges.length := by
       induction Di.treeEdges with
       | nil => simp
-      | cons _ _ ih => simp [ih]; omega
+      | cons _ _ ih => simp [ih]; wr_omega
     have hsp : (suffE i).length + rem = 2 + (2 * Di.treeEdges.length + ((suffE (i + 1)).length + rem)) := by
-      rw [hsuff_step, List.length_append, List.length_append, hpair_len]; simp; omega
-    have hps_i := hps_len i (by omega)
+      rw [hsuff_step, List.length_append, List.length_append, hpair_len]; simp; wr_omega
+    have hps_i := hps_len i (by wr_omega)
     have hlo := length_offsets Ds.length dFn
     have hlt := length_targets Ds.length dFn
     have hsu := start_succ dFn i
-    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by omega)
+    have hsn := start_mono dFn (show i + 1 ≤ Ds.length by wr_omega)
     have hePosLen : (compEdgePosTable Ds).length = Ds.length := by simp [compEdgePosTable]
-    have hgetP : (compEdgePosTable Ds)[i]'(by omega) = start dFn i + tdEdgeOffset Di := by
+    have hgetP : (compEdgePosTable Ds)[i]'(by wr_omega) = start dFn i + tdEdgeOffset Di := by
       simp [compEdgePosTable, dFn, Di]
     have htd_lt : tdEdgeOffset Di < (dFn i).length := by
-      dsimp only [dFn, Di]; rw [tdEdgeOffset_eq, tdEncode_split]; simp [List.length_append]; omega
-    have hgetE : (targets Ds.length dFn)[start dFn i + tdEdgeOffset Di]'(by omega) = Di.treeEdges.length := by
+      dsimp only [dFn, Di]; rw [tdEdgeOffset_eq, tdEncode_split]; simp [List.length_append]; wr_omega
+    have hgetE : (targets Ds.length dFn)[start dFn i + tdEdgeOffset Di]'(by wr_omega) = Di.treeEdges.length := by
       rw [← List.getD_eq_getElem _ 0, targets_getD hhi htd_lt]
       have h1 : dFn i = encLists Di.bags ++ (Di.treeEdges.length :: Di.treeEdges.flatMap fun e => [e.1, e.2]) := rfl
       rw [h1]
@@ -2339,20 +2343,20 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
         List.getElem?_append_right (by simp [tdEdgeOffset] : (encLists Di.bags).length ≤ tdEdgeOffset Di),
         show tdEdgeOffset Di - (encLists Di.bags).length = 0 by simp [tdEdgeOffset]]
       rfl
-    have hOi : (offsets Ds.length dFn)[i]'(by omega) = start dFn i := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by omega)]
+    have hOi : (offsets Ds.length dFn)[i]'(by wr_omega) = start dFn i := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD _ (by wr_omega)]
     have hdLen : 0 < (dFn i).length := by dsimp only [dFn]; rw [tdEncode_split]; simp
-    have hKget : (targets Ds.length dFn)[start dFn i]'(by omega) = Di.k := by
-      rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by omega, targets_getD hhi hdLen]
+    have hKget : (targets Ds.length dFn)[start dFn i]'(by wr_omega) = Di.k := by
+      rw [← List.getD_eq_getElem _ 0, show start dFn i = start dFn i + 0 by wr_omega, targets_getD hhi hdLen]
       dsimp only [dFn, Di]; rw [tdEncode_split]; rfl
     have hlen_d : (dFn i).length = tdEdgeOffset Di + 1 + 2 * Di.treeEdges.length := by
       have h1 : dFn i = encLists Di.bags ++ (Di.treeEdges.length :: Di.treeEdges.flatMap fun e => [e.1, e.2]) := rfl
       rw [h1, List.length_append, List.length_cons]
       have hfm : (Di.treeEdges.flatMap fun e => [e.1, e.2]).length = 2 * Di.treeEdges.length := by
-        induction Di.treeEdges with | nil => simp | cons _ _ ih => simp [ih]; omega
-      rw [hfm]; simp [tdEdgeOffset]; omega
+        induction Di.treeEdges with | nil => simp | cons _ _ ih => simp [ih]; wr_omega
+      rw [hfm]; simp [tdEdgeOffset]; wr_omega
     have hsrc_le : start dFn i + tdEdgeOffset Di + 1 + 2 * Di.treeEdges.length ≤ (targets Ds.length dFn).length := by
-      omega
+      wr_omega
     have hget_edge : ∀ j (hj : j < Di.treeEdges.length),
         (targets Ds.length dFn).getD (start dFn i + tdEdgeOffset Di + 1 + 2 * j) 0 = (Di.treeEdges[j]'hj).1 ∧
         (targets Ds.length dFn).getD (start dFn i + tdEdgeOffset Di + 1 + 2 * j + 1) 0 = (Di.treeEdges[j]'hj).2 ∧
@@ -2370,21 +2374,21 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
           | zero => simp
           | succ k =>
             simp only [List.flatMap_cons, List.cons_append, List.nil_append]
-            have := ih k (by simp at hk; omega)
-            simpa [show 2 * (k + 1) = 2 * k + 2 by omega, show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by omega] using this
+            have := ih k (by simp at hk; wr_omega)
+            simpa [show 2 * (k + 1) = 2 * k + 2 by wr_omega, show 2 * (k + 1) + 1 = 2 * k + 1 + 2 by wr_omega] using this
       obtain ⟨hf1, hf2⟩ := hfm_get Di.treeEdges j hj
       have h1 : dFn i = encLists Di.bags ++ (Di.treeEdges.length :: Di.treeEdges.flatMap fun e => [e.1, e.2]) := rfl
-      refine ⟨?_, ?_, by omega, by omega⟩
-      · rw [show start dFn i + tdEdgeOffset Di + 1 + 2 * j = start dFn i + (tdEdgeOffset Di + 1 + 2 * j) by omega,
-          targets_getD hhi (by omega), h1, List.getD_eq_getElem?_getD,
-          List.getElem?_append_right (by simp [tdEdgeOffset]; omega),
-          show tdEdgeOffset Di + 1 + 2 * j - (encLists Di.bags).length = 2 * j + 1 by simp [tdEdgeOffset]; omega,
+      refine ⟨?_, ?_, by wr_omega, by wr_omega⟩
+      · rw [show start dFn i + tdEdgeOffset Di + 1 + 2 * j = start dFn i + (tdEdgeOffset Di + 1 + 2 * j) by wr_omega,
+          targets_getD hhi (by wr_omega), h1, List.getD_eq_getElem?_getD,
+          List.getElem?_append_right (by simp [tdEdgeOffset]; wr_omega),
+          show tdEdgeOffset Di + 1 + 2 * j - (encLists Di.bags).length = 2 * j + 1 by simp [tdEdgeOffset]; wr_omega,
           List.getElem?_cons_succ]
         simpa [List.getD_eq_getElem?_getD] using hf1
-      · rw [show start dFn i + tdEdgeOffset Di + 1 + 2 * j + 1 = start dFn i + (tdEdgeOffset Di + 1 + 2 * j + 1) by omega,
-          targets_getD hhi (by omega), h1, List.getD_eq_getElem?_getD,
-          List.getElem?_append_right (by simp [tdEdgeOffset]; omega),
-          show tdEdgeOffset Di + 1 + 2 * j + 1 - (encLists Di.bags).length = (2 * j + 1) + 1 by simp [tdEdgeOffset]; omega,
+      · rw [show start dFn i + tdEdgeOffset Di + 1 + 2 * j + 1 = start dFn i + (tdEdgeOffset Di + 1 + 2 * j + 1) by wr_omega,
+          targets_getD hhi (by wr_omega), h1, List.getD_eq_getElem?_getD,
+          List.getElem?_append_right (by simp [tdEdgeOffset]; wr_omega),
+          show tdEdgeOffset Di + 1 + 2 * j + 1 - (encLists Di.bags).length = (2 * j + 1) + 1 by simp [tdEdgeOffset]; wr_omega,
           List.getElem?_cons_succ]
         simpa [List.getD_eq_getElem?_getD] using hf2
     rw [hsp]
@@ -2411,10 +2415,10 @@ theorem folioApexEmitAllEdges_meets {w : ℕ} {prog : Program} {f fSumE fShiftE 
         Assn.list (cur + (prefE i).length + 2) ((Di.treeEdges.map fun e => (e.1 + off, e.2 + off)).flatMap fun e => [e.1, e.2]) =
         Assn.list cur (prefE (i + 1)) := by
       rw [hpref_step, ← Assn.list_append]
-      rw [show cur + (prefE i).length + 2 = cur + (prefE i ++ [0, off]).length by simp; omega,
+      rw [show cur + (prefE i).length + 2 = cur + (prefE i ++ [0, off]).length by simp; wr_omega,
         ← Assn.list_append]
     have hcur_step : cur + (prefE i).length + 2 + 2 * Di.treeEdges.length = cur + (prefE (i + 1)).length := by
-      rw [hpref_step, List.length_append, List.length_append, hpair_len]; simp; omega
+      rw [hpref_step, List.length_append, List.length_append, hpair_len]; simp; wr_omega
     rw [← hoff_succ, hcur_step]
     sep_apply hlist
     sep_run
@@ -2432,10 +2436,10 @@ theorem folioApexGlueAnswer_meets {w : ℕ} {prog : Program} {f fEmitU fAllBags 
     (hAllEdges : Meets w prog fAllEdges (folioApexEmitAllEdgesSpec w)) :
     Meets w prog f (folioApexGlueAnswerSpec w) := by
   sep_enter ⟨X, Us, Ds, rem⟩ with h10 hlenD hEvalid hKlt hElt hx huOff huData hdOff hdEnc hePosP hout
-  set uEnc := 0 :: encList (glueU X Us)
-  set bagsEnc := encLists (glueTreeDecomps X Ds).bags
-  set edgesEnc := encPairs (glueTreeDecomps X Ds).treeEdges
-  set ans := 0 :: encList (glueU X Us) ++ (glueTreeDecomps X Ds).encode
+  wr_set uEnc := 0 :: encList (glueU X Us)
+  wr_set bagsEnc := encLists (glueTreeDecomps X Ds).bags
+  wr_set edgesEnc := encPairs (glueTreeDecomps X Ds).treeEdges
+  wr_set ans := 0 :: encList (glueU X Us) ++ (glueTreeDecomps X Ds).encode
   have hans_eq : ans = uEnc ++ bagsEnc ++ edgesEnc := by
     simp [ans, uEnc, bagsEnc, edgesEnc, TreeDecomp.encode, List.append_assoc]
   have houtLen : folioApexGlueOutLen X Us Ds = uEnc.length + bagsEnc.length + edgesEnc.length := by
@@ -2443,7 +2447,7 @@ theorem folioApexGlueAnswer_meets {w : ℕ} {prog : Program} {f fEmitU fAllBags 
   have hsplit : folioApexGlueOutLen X Us Ds + rem =
       ((encList (glueU X Us)).length + 1) + (bagsEnc.length + (edgesEnc.length + rem)) := by
     have huL : uEnc.length = (encList (glueU X Us)).length + 1 := rfl
-    omega
+    wr_omega
   have hbagsLen : (encLists (glueTreeDecomps X Ds).bags).length = bagsEnc.length := rfl
   have hedgesLen : (encPairs (glueTreeDecomps X Ds).treeEdges).length = edgesEnc.length := rfl
   rw [hsplit]
@@ -2461,10 +2465,10 @@ theorem folioApexGlueAnswer_meets {w : ℕ} {prog : Program} {f fEmitU fAllBags 
       Assn.list (out + uEnc.length + bagsEnc.length) edgesEnc =
       Assn.list out ans := by
     rw [hans_eq, ← Assn.list_append]
-    rw [show out + uEnc.length + bagsEnc.length = out + (uEnc ++ bagsEnc).length by simp; omega,
+    rw [show out + uEnc.length + bagsEnc.length = out + (uEnc ++ bagsEnc).length by simp; wr_omega,
       ← Assn.list_append]
   have hans_len : out + uEnc.length + bagsEnc.length + edgesEnc.length = out + ans.length := by
-    rw [hans_eq, List.length_append, List.length_append]; omega
+    rw [hans_eq, List.length_append, List.length_append]; wr_omega
   have huL_eq : (encList (glueU X Us)).length + 1 = uEnc.length := rfl
   have htotB : totalBagWords X Ds = bagsEnc.length := rfl
   dsimp only [folioApexGlueCost]

@@ -165,7 +165,7 @@ theorem lhRunHostSize_bounds (idx : Lemma107Idx) (st : LetterHandleStripOut) :
       (sp.S1 0).nds.length + (sp.S2 0).nds.length +
       (sp.S1 1).nds.length + (sp.S2 1).nds.length ≤ 4 * S := by
   dsimp only [lhRunHostSize]
-  omega
+  wr_omega
 
 theorem lhRunHostSize_ge_12 {idx : Lemma107Idx} {st : LetterHandleStripOut}
     (hf : LhRunHostFacts idx st) : 12 ≤ lhRunHostSize idx st := by
@@ -178,7 +178,7 @@ theorem lhRunHostSize_ge_12 {idx : Lemma107Idx} {st : LetterHandleStripOut}
   rcases hR0 with ⟨hfr0, _⟩
   rcases hR1 with ⟨hfr1, _⟩
   dsimp only [lhRunHostSize]
-  omega
+  wr_omega
 
 theorem lhFarCycleDet_length_le (M : NodeMap) (f : Fin M.F) (len : ℕ)
     (chs : List (ℕ × ℕ × List ℕ)) (hlen : 0 < len)
@@ -194,7 +194,7 @@ theorem lhFarCycleDet_length_le (M : NodeMap) (f : Fin M.F) (len : ℕ)
     | succ j ih =>
       intro hj
       rw [lhFarCyclePref_succ, List.length_append]
-      have hlt : j < chs.length := by omega
+      have hlt : j < chs.length := by wr_omega
       have hmem : chs[j]'hlt ∈ chs := List.getElem_mem hlt
       have hget : chs.getD j (0, 0, []) = chs[j]'hlt := List.getD_eq_getElem _ _ hlt
       rw [hget]
@@ -207,9 +207,9 @@ theorem lhFarCycleDet_length_le (M : NodeMap) (f : Fin M.F) (len : ℕ)
         rw [List.take_add_one, List.getElem?_eq_getElem hlt]; rfl
       rw [htake, List.map_append, List.flatten_append, List.length_append]
       simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil, List.append_nil]
-      have hih := ih (by omega)
+      have hih := ih (by wr_omega)
       rw [Nat.succ_mul]
-      omega
+      wr_omega
   have hfull := h1 chs.length (le_refl _)
   rw [List.take_length] at hfull
   exact hfull
@@ -223,7 +223,7 @@ theorem lhFarCells_encode_length_le (cells : List Cell) (fAs fBs side otn : List
         4 + c.ports.length + c.verts.length + c.edges.length := by
     intro c f
     simp [Cell.encode, encList]
-    omega
+    wr_omega
   let p (k : ℕ) : Bool := decide (side.getD (fAs.getD k 0) 0 = 1 ∨ side.getD (fBs.getD k 0) 0 = 1)
   let g (k : ℕ) : Cell :=
     let c := cells.getD k emptyCell
@@ -240,7 +240,7 @@ theorem lhFarCells_encode_length_le (cells : List Cell) (fAs fBs side otn : List
     | zero => intro _; simp
     | succ n ih =>
       intro hn
-      have hlt : n < cells.length := by omega
+      have hlt : n < cells.length := by wr_omega
       have htake : cells.take (n + 1) = cells.take n ++ [cells[n]'hlt] := by
         rw [List.take_add_one, List.getElem?_eq_getElem hlt]; rfl
       rw [List.range_succ, List.filter_append, List.map_append, List.flatMap_append,
@@ -249,18 +249,18 @@ theorem lhFarCells_encode_length_le (cells : List Cell) (fAs fBs side otn : List
         List.length_append, List.length_append, List.length_append]
       simp only [List.map_cons, List.map_nil, List.flatten_cons, List.flatten_nil, List.append_nil]
       have hget : cells.getD n emptyCell = cells[n]'hlt := List.getD_eq_getElem _ _ hlt
-      have hih := ih (by omega)
+      have hih := ih (by wr_omega)
       cases hp : p n
       · simp only [List.filter_cons, hp, Bool.false_eq_true, ↓reduceIte, List.filter_nil,
           List.map_nil, List.flatMap_nil, List.length_nil]
-        omega
+        wr_omega
       · have hlen : (g n).encode.length =
             4 + (cells[n]'hlt).ports.length + (cells[n]'hlt).verts.length +
             (cells[n]'hlt).edges.length := by
           dsimp only [g]; rw [hget]; exact hcell _ _
         simp only [List.filter_cons, hp, ↓reduceIte, List.filter_nil, List.map_cons,
           List.map_nil, List.flatMap_cons, List.flatMap_nil, List.append_nil, hlen]
-        omega
+        wr_omega
   have hfull := hstep cells.length (le_refl _)
   rw [List.take_length] at hfull
   unfold lhFarCells
@@ -487,7 +487,7 @@ private lemma doSkel_arith (hp S w fl : ℕ) (hS : 12 ≤ S) (hfl : fl ≤ 4 * S
     hp + 16 + (1 + 4 * (64 * S)) < 2 ^ w ∧
     hp + 16 + 260 * S + (143 + 4 * S + 4 * (64 * S)) < 2 ^ w ∧
     hp + 16 + 560 * S < 2 ^ w := by
-  omega
+  wr_omega
 
 theorem LhRunHostCtx.doSkel_ok (c : LhRunHostCtx) {w : ℕ} (hP : c.Pre w) :
     c.doSkelIn.Ok w := by

@@ -114,10 +114,10 @@ lemma nextWorkP_eq (A : ConnChipPostStarAddrs) (kB : ℕ)
   dsimp only
   rw [← hT, ← hStr]
   have h1 : 2 * (A.T * A.r) = 2 * A.T * A.r := by ring
-  omega
+  wr_omega
 
 lemma stride_pos (s kB r : ℕ) : 1 ≤ connChipSeedStride s kB r := by
-  unfold connChipSeedStride connChipSeedSlotWidth; omega
+  unfold connChipSeedStride connChipSeedSlotWidth; wr_omega
 
 /-- All intermediate addresses and products fit in `w` bits when `A.nextWorkP + 2 < 2 ^ w`. -/
 structure WordBounds (A : ConnChipPostStarAddrs) (w : ℕ) : Prop where
@@ -198,11 +198,11 @@ lemma wordBounds_of_nextWorkP (A : ConnChipPostStarAddrs) {w : ℕ}
     Nat.le_mul_of_pos_right _ (Nat.succ_pos _)
   have h2T1_le : 2 * (A.T + 1) ≤ A.fwdSize := Nat.le_mul_of_pos_left _ hm
   have hT2_le : A.T + 2 ≤ A.qCap := le_trans (Nat.le_mul_of_pos_right _ hm) (Nat.le_add_left _ _)
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 lemma staticOk_of_wordBounds (A : ConnChipPostStarAddrs) (G0 : HGraph ℕ ℕ) (L : SBDLayout)
     (kB w : ℕ) (hT : A.T = 3 * (A.s + 1) ^ A.r)
@@ -305,7 +305,7 @@ lemma carvePostStarTail (C : ConnChipCfg) (seedPtr seedRem localPtr localRem fwd
   have hlen : 2 * (C.m + 1) + 2 * (C.m + 1) + (C.s + 2) + 2 +
       C.T + C.T * C.r + C.T * C.r + C.T * C.r + 2 * C.T * C.r + C.T + 6 +
       seedRem + localRem + fwdRem + rem = 2 * (C.m + 1) + r2 := by
-    dsimp only [r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14]; omega
+    dsimp only [r2, r3, r4, r5, r6, r7, r8, r9, r10, r11, r12, r13, r14]; wr_omega
   rw [hlen]
   have g1 := stepL C.emP (2 * (C.m + 1)) r2
   have g2 := stepL C.emAP (2 * (C.m + 1)) r3
@@ -445,7 +445,7 @@ lemma ConnChipPostStarAddrs.carve_all (A : ConnChipPostStarAddrs) (G0 : HGraph �
     dsimp only [r0, r1, r2, r3, r4, r5, r6, r7, tailLen, C, ConnChipPostStarAddrs.toCfg,
       ConnChipPostStarAddrs.qCap, ConnChipPostStarAddrs.seedSize,
       ConnChipPostStarAddrs.localSize, ConnChipPostStarAddrs.fwdSize, ConnChipCfg.T]
-    rw [← hT, ← hStr]; omega
+    rw [← hT, ← hStr]; wr_omega
   rw [hLenEq]
   have chain : ∀ {P Q S T : Assn}, P ≤ Q * S * Assn.gc → S ≤ T * Assn.gc → P ≤ Q * T * Assn.gc := by
     intro P Q S T hP hS
@@ -658,15 +658,15 @@ theorem connChipPostLayoutA_meets {w : ℕ} {prog : Program} {f qNewP : ℕ}
   sep_apply list_11_open A.cfgP 0 0 0 0 0 0 0 0 0 0 0
   sep_step; sep_step; sep_step
   have hQCapEq : qCap = A.qCap := hqCap; subst hQCapEq
-  have hNodeQEq : nodeQ = A.nodeQ := by rw [hnodeQ]; unfold ConnChipPostStarAddrs.nodeQ ConnChipPostStarAddrs.stateP; omega
+  have hNodeQEq : nodeQ = A.nodeQ := by rw [hnodeQ]; unfold ConnChipPostStarAddrs.nodeQ ConnChipPostStarAddrs.stateP; wr_omega
   subst hNodeQEq
   sep_step from (A.qCap, 0)
   sep_apply (Assn.noDebt_tank (A.nodeQ + A.qCap + 2) 0).le_gc
-  have hEdgeQEq : edgeQ = A.edgeQ := by rw [hedgeQ]; unfold ConnChipPostStarAddrs.edgeQ; omega
+  have hEdgeQEq : edgeQ = A.edgeQ := by rw [hedgeQ]; unfold ConnChipPostStarAddrs.edgeQ; wr_omega
   subst hEdgeQEq
   sep_step from (A.qCap, 0)
   sep_apply (Assn.noDebt_tank (A.edgeQ + A.qCap + 2) 0).le_gc
-  have hOutPairEq : outPairP = A.outPairP := by rw [houtPairP]; unfold ConnChipPostStarAddrs.outPairP; omega
+  have hOutPairEq : outPairP = A.outPairP := by rw [houtPairP]; unfold ConnChipPostStarAddrs.outPairP; wr_omega
   subst hOutPairEq
   sep_step; change p = A.descTableP at hp_1; rcases hp_1 with rfl
   sep_step; sep_step; sep_step; sep_step; sep_step

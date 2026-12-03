@@ -60,7 +60,7 @@ lemma parent_of_treeEdge {D : TreeDecomp} (he : ∀ e ∈ D.treeEdges, e.1 < D.k
     obtain ⟨hp_lt, hadj_p, hdist_p⟩ := hpar.2 b hbr
     obtain ⟨p, ⟨_, _⟩, huniq⟩ := exists_unique_parent hT r b hbr
     have ha_eq : a = p := huniq a ⟨hadj, hlt⟩
-    have hp_eq : (⟨par.getD b.1 0, hp_lt⟩ : Fin D.k) = p := huniq _ ⟨hadj_p, by omega⟩
+    have hp_eq : (⟨par.getD b.1 0, hp_lt⟩ : Fin D.k) = p := huniq _ ⟨hadj_p, by wr_omega⟩
     have hpar_b : par.getD b.1 0 = a.1 := congrArg Fin.val (hp_eq.trans ha_eq.symm)
     exact ⟨b, hbr, Or.inl ⟨hpar_b.symm, rfl⟩⟩
   · have har : a ≠ r := by
@@ -68,7 +68,7 @@ lemma parent_of_treeEdge {D : TreeDecomp} (he : ∀ e ∈ D.treeEdges, e.1 < D.k
     obtain ⟨hp_lt, hadj_p, hdist_p⟩ := hpar.2 a har
     obtain ⟨p, ⟨_, _⟩, huniq⟩ := exists_unique_parent hT r a har
     have hb_eq : b = p := huniq b ⟨hadj.symm, hgt⟩
-    have hp_eq : (⟨par.getD a.1 0, hp_lt⟩ : Fin D.k) = p := huniq _ ⟨hadj_p, by omega⟩
+    have hp_eq : (⟨par.getD a.1 0, hp_lt⟩ : Fin D.k) = p := huniq _ ⟨hadj_p, by wr_omega⟩
     have hpar_a : par.getD a.1 0 = b.1 := congrArg Fin.val (hp_eq.trans hb_eq.symm)
     exact ⟨a, har, Or.inr ⟨rfl, hpar_a.symm⟩⟩
 
@@ -127,7 +127,7 @@ lemma treeEdges_bijection {D : TreeDecomp}
       have ht2_eq : t₂ = ⟨par.getD t₁.1 0, hp1⟩ := Fin.ext hEq1.symm
       rw [← ht2_eq] at hd1
       rw [← ht1_eq] at hd2
-      omega
+      wr_omega
   · obtain ⟨t, ht, hj⟩ := parent_of_treeEdge he hT r hpar (List.getElem_mem j.2)
     refine ⟨t, Finset.mem_filter.mpr ⟨Finset.mem_univ _, ht⟩, ?_⟩
     have hj' := Classical.choose_spec (hex t ht)
@@ -161,7 +161,7 @@ theorem treeEdges_length_add_one {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
       ext t; simp [Finset.mem_erase]
     rw [hfilt, Finset.card_erase_of_mem (Finset.mem_univ r), Finset.card_univ, Fintype.card_fin]
     have : 0 < D.k := Fin.pos r
-    omega
-  omega
+    wr_omega
+  wr_omega
 
 end MinorDecomp

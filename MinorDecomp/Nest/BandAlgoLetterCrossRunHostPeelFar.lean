@@ -154,14 +154,14 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
     Meets w p fn ((lcRunHostPeelFarSpec w).withCost fun x _ => lcRunHostPeelFarCost x) := by
   sep_enter x with hVal hχ hCyc hlen hs1 he1 hs2 he2 hΦ1 hΦ2 he1w he2w hs1w hs2w hFw
     hp0 hp1 hp2 hpL hpP1 hpP2 hpSi hpOT hpN0 hpN1 hpBd hpEn hpScr hw2
-  set F := x.M.F
-  set tc := lcTwoChordCycleDet x.M ⟨x.f, x.hf⟩ x.len x.s1 x.e1 x.s2 x.e2 x.Φ1 x.Φ2
-  set pl := lcPeelDet x.M tc.1 tc.2
-  set cl := x.cycLen
+  wr_set F := x.M.F
+  wr_set tc := lcTwoChordCycleDet x.M ⟨x.f, x.hf⟩ x.len x.s1 x.e1 x.s2 x.e2 x.Φ1 x.Φ2
+  wr_set pl := lcPeelDet x.M tc.1 tc.2
+  wr_set cl := x.cycLen
   have htcL : tc.1.length = cl := tc_cyc_len x hΦ1 hΦ2
   have hplF : pl.1.F ≤ F := peel_F_le' x.M tc.1 tc.2
   have hEncL : pl.1.encode.length = 1 + 4 * pl.1.F := by
-    simp [NodeMap.encode, Map.encode]; omega
+    simp [NodeMap.encode, Map.encode]; wr_omega
   -- Split `Assn.free pScr (x.len + 2 * cl + 4 * F)` into its 7 scratch sub-buffers
   sep_apply (show Assn.free pScr (lcRunHostPeelFarScrSize x) =
       Assn.free pScr x.len *
@@ -172,7 +172,7 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
       Assn.free (pScr + x.len + cl + cl + F + F) F *
       Assn.free (pScr + x.len + cl + cl + F + F + F) F by
     have hsz : lcRunHostPeelFarScrSize x = x.len + cl + cl + F + F + F + F := by
-      simp [lcRunHostPeelFarScrSize, cl, F]; omega
+      simp [lcRunHostPeelFarScrSize, cl, F]; wr_omega
     rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate, Nat.add_assoc]
     ac_rfl)
@@ -183,7 +183,7 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
   sep_apply (show Assn.free pEnc (1 + 4 * F) =
       Assn.free pEnc (1 + 4 * pl.1.F) *
       Assn.free (pEnc + (1 + 4 * pl.1.F)) (1 + 4 * F - (1 + 4 * pl.1.F)) by
-    have hsz : 1 + 4 * F = (1 + 4 * pl.1.F) + (1 + 4 * F - (1 + 4 * pl.1.F)) := by omega
+    have hsz : 1 + 4 * F = (1 + 4 * pl.1.F) + (1 + 4 * F - (1 + 4 * pl.1.F)) := by wr_omega
     conv_lhs => rw [hsz]
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate,
       List.length_append])
@@ -236,11 +236,11 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
   sep_apply (Assn.list_le_block (a := pNT2 + F) (n := pl.1.F) (surf_length_tab _ _))
   sep_apply (hfb (pNT2 + F + pl.1.F) (F - pl.1.F))
   sep_apply (show Assn.block (pOnC + F) pl.1.F * Assn.block (pOnC + F + pl.1.F) (F - pl.1.F) =
-      Assn.block (pOnC + F) F by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block (pOnC + F) F by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block pNT2 pl.1.F * Assn.block (pNT2 + pl.1.F) (F - pl.1.F) =
-      Assn.block pNT2 F by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block pNT2 F by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show Assn.block (pNT2 + F) pl.1.F * Assn.block (pNT2 + F + pl.1.F) (F - pl.1.F) =
-      Assn.block (pNT2 + F) F by rw [← Assn.block_add]; congr 1; omega)
+      Assn.block (pNT2 + F) F by rw [← Assn.block_add]; congr 1; wr_omega)
   sep_apply (show
       Assn.block pScr x.len *
       Assn.block pCyc cl *
@@ -257,9 +257,9 @@ public theorem lcRunHostPeelFar_meets {w : ℕ} {p : Program}
       Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F,
       Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F,
       Nat.add_assoc pScr _ F, ← Assn.block_add pScr _ F]
-    congr 1; simp [lcRunHostPeelFarScrSize, cl, F]; omega)
+    congr 1; simp [lcRunHostPeelFarScrSize, cl, F]; wr_omega)
   dsimp only [lcRunHostPeelFarSpec, LcRunHostTwoChordIn.peel, lcRunHostPeelFarCost]
   sep_run
-  rw [htcL]; dsimp only [cl]; omega
+  rw [htcL]; dsimp only [cl]; wr_omega
 
 end MinorDecomp

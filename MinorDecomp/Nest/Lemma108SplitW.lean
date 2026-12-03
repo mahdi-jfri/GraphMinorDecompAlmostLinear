@@ -55,13 +55,13 @@ theorem l108RotW_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
   sep_for (fun j => ⟨[t, a, dst, j], j ≤ t, 20 * (t - j) + 5,
     [Assn.list dst ((l108RotWords t a).take j ++ (List.replicate t 0).drop j)]⟩)
   · have hll : ((l108RotWords t a).take j ++ (List.replicate t 0).drop j).length = t := by
-      simp [hl]; omega
-    have hg : (l108RotWords t a)[j]'(by omega) = (j + a) % t := by simp [l108RotWords]
-    have hmod : (j + a) % t < 2 ^ w := lt_of_lt_of_le (Nat.mod_lt _ (by omega)) (by omega)
+      simp [hl]; wr_omega
+    have hg : (l108RotWords t a)[j]'(by wr_omega) = (j + a) % t := by simp [l108RotWords]
+    have hmod : (j + a) % t < 2 ^ w := lt_of_lt_of_le (Nat.mod_lt _ (by wr_omega)) (by wr_omega)
     sep_run
     all_goals first
-      | omega
-      | exact set_take_append_drop (by omega) (by simp only [hl, List.length_replicate, le_refl])
+      | wr_omega
+      | exact set_take_append_drop (by wr_omega) (by simp only [hl, List.length_replicate, le_refl])
           hg
   · sep_run
 
@@ -80,13 +80,13 @@ wram_def l108MoveDown (src, dst, n) {
 /-- The list moved by `l108MoveDown`: the first `i` words of `xs`, then the old words from `i` on.
 -/
 theorem l108_move_get {J xs : List ℕ} {i : ℕ} (hi : i < xs.length) :
-    (xs.take i ++ (J ++ xs).drop i)[J.length + i]'(by simp; omega) = xs[i] := by
+    (xs.take i ++ (J ++ xs).drop i)[J.length + i]'(by simp; wr_omega) = xs[i] := by
   rw [List.getElem_append_right (by simp)]
   simp only [List.length_take, List.getElem_drop]
-  rw [List.getElem_append_right (by omega)]
+  rw [List.getElem_append_right (by wr_omega)]
   congr 1
   rw [Nat.min_eq_left hi.le]
-  omega
+  wr_omega
 
 /-- `l108MoveDown` moves `xs` from `src` down to `dst`, over the `src - dst` words `J` before it.
 The words after the moved list are left as scratch. -/
@@ -110,12 +110,12 @@ theorem l108MoveDown_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? =
     25 * (xs.length - i) + 5,
     [Assn.list dst (xs.take i ++ (J ++ xs).drop i)]⟩) with y0
   · have hll : (xs.take i ++ (J ++ xs).drop i).length = J.length + xs.length := by
-      simp; omega
-    have hg := l108_move_get (J := J) (xs := xs) (i := i) (by omega)
+      simp; wr_omega
+    have hg := l108_move_get (J := J) (xs := xs) (i := i) (by wr_omega)
     sep_run
     all_goals first
-      | omega
-      | exact set_take_append_drop (by omega) (by simp) (by rw [‹y = _›, hg])
+      | wr_omega
+      | exact set_take_append_drop (by wr_omega) (by simp) (by rw [‹y = _›, hg])
   · sep_apply (show Assn.list dst (xs.take xs.length ++ (J ++ xs).drop xs.length) =
         Assn.list dst xs * Assn.list (dst + xs.length) ((J ++ xs).drop xs.length) by
       rw [List.take_length, Assn.list_append])

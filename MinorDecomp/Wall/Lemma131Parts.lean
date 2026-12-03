@@ -151,11 +151,11 @@ private lemma not_onCycle_of_lab_not_trackNode {S : Society} {R : Rendition}
   rcases map_sameEdge_sameVertex_ends T.valid.1 hse.symm with hsv | hsv
   · have hl : T.map.lab (Γ[i]'hi) = some u := (nodeMap_lab_of_sameVertex T.valid hsv).symm.trans hzl
     exact hu ⟨Γ[i]'hi, List.getElem_mem hi, hl⟩
-  · have hsv' : T.map.SameVertex z (Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by omega))) :=
+  · have hsv' : T.map.SameVertex z (Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by wr_omega))) :=
       hsv.trans (hΓ.2.2.2 ⟨i, hi⟩)
-    have hl : T.map.lab (Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by omega))) = some u :=
+    have hl : T.map.lab (Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by wr_omega))) = some u :=
       (nodeMap_lab_of_sameVertex T.valid hsv').symm.trans hzl
-    exact hu ⟨Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by omega)), List.getElem_mem _, hl⟩
+    exact hu ⟨Γ[(i + 1) % Γ.length]'(Nat.mod_lt _ (by wr_omega)), List.getElem_mem _, hl⟩
 
 lemma TracedMap.sameFaceSide_of_sameVertex_not_trackNode {S : Society} {R : Rendition}
     (T : TracedMap S R) {Γ : List (Fin T.map.F)} (hΓ : T.map.toMap.IsCycle Γ)
@@ -205,15 +205,15 @@ lemma Wall.layer_on_outer_side_of_deeper {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
         T.onOuterSide Γ₂ (T.shrunkFace arcChoice c)) := by
   dsimp only
   let h := 6 * σ + 21
-  have hh2 : 2 ≤ h := by omega
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
+  have hh2 : 2 ≤ h := by wr_omega
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
   have hnc_int : ∀ r c, 1 ≤ r → r + 1 < h → c < 2 * h → isElemWallCorner h h r c = false := by
     intro r c _ _ _; rw [isElemWallCorner_eq_false_iff]; split_ifs <;>
-      exact ⟨fun ⟨h1', _⟩ => by omega, fun ⟨h1', _⟩ => by omega⟩
+      exact ⟨fun ⟨h1', _⟩ => by wr_omega, fun ⟨h1', _⟩ => by wr_omega⟩
   have hnc_row0 : ∀ c, c + 1 < 2 * h → isElemWallCorner h h 0 c = false := by
     intro c _; rw [isElemWallCorner_eq_false_iff]; split_ifs <;>
-      exact ⟨fun ⟨_, h2'⟩ => by omega, fun ⟨h1', _⟩ => by omega⟩
-  set Γ₂ := T.fullTrace hR_cyl hG₂ hAv₂
+      exact ⟨fun ⟨_, h2'⟩ => by wr_omega, fun ⟨h1', _⟩ => by wr_omega⟩
+  wr_set Γ₂ := T.fullTrace hR_cyl hG₂ hAv₂
   have hΓ₂_cyc := T.fullTrace_isCycle hR_cyl hG₂ hAv₂
   have hcorner0_site : B.corner 0 ∈ B.compassSociety.sites := by simp [Wall.compassSociety, Wall.cornerList]
   obtain ⟨z_out, hz_out_sf, hz_out_lab⟩ :
@@ -222,13 +222,13 @@ lemma Wall.layer_on_outer_side_of_deeper {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
     rcases List.mem_iff_getElem.mp hcorner0_site with ⟨k, hk, hk_eq⟩
     exact ⟨T.map.faceStep^[idx ⟨k, hk⟩] f0,
       T.map.sameFace_trans (T.map.sameFace_faceStep_iterate _ _).symm hf0.symm, hk_eq ▸ hstep ⟨k, hk⟩⟩
-  set c0 := 2 * (σ + 7) + 2
-  have hc0_ev : c0 % 2 = 0 := by omega
+  wr_set c0 := 2 * (σ + 7) + 2
+  have hc0_ev : c0 % 2 = 0 := by wr_omega
   let row0cs : List (ℕ × ℕ) := (List.range (c0 + 1)).map fun k => (0, k)
   have hrow0_valid : ∀ p ∈ row0cs, p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false := by
     intro p hp; simp only [row0cs, List.mem_map, List.mem_range] at hp
-    rcases hp with ⟨k, hk, rfl⟩; exact ⟨by omega, by omega, hnc_row0 k (by omega)⟩
-  have hrow0_step : ∀ k (hk : k + 1 < row0cs.length), elemStep (row0cs[k]'(by omega)) (row0cs[k + 1]'hk) := by
+    rcases hp with ⟨k, hk, rfl⟩; exact ⟨by wr_omega, by wr_omega, hnc_row0 k (by wr_omega)⟩
+  have hrow0_step : ∀ k (hk : k + 1 < row0cs.length), elemStep (row0cs[k]'(by wr_omega)) (row0cs[k + 1]'hk) := by
     intro k hk; simp only [row0cs, List.getElem_map, List.getElem_range]; exact Or.inl ⟨rfl, Or.inl rfl⟩
   obtain ⟨Q0, _, hQ0_in, hQ0_f, hQ0_l, hQ0_v⟩ := lift_coords_to_compass hh2 B row0cs (0, 0) (0, c0)
     (by simp [row0cs]) (by simp [row0cs, List.range_succ_eq_map])
@@ -242,10 +242,10 @@ lemma Wall.layer_on_outer_side_of_deeper {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
   have hzdS := zigDown_spec c0 0 ℓ₁ h1 hc0_ev
   have hzd_valid : ∀ p ∈ zigDown c0 0 ℓ₁, p.1 < h ∧ p.2 < 2 * h ∧ isElemWallCorner h h p.1 p.2 = false := by
     intro p hp; have hm := hzdS.2.2.2.2.1 p hp
-    refine ⟨by omega, by omega, ?_⟩
+    refine ⟨by wr_omega, by wr_omega, ?_⟩
     by_cases hp0 : p.1 = 0
-    · rw [hp0]; exact hnc_row0 p.2 (by omega)
-    · exact hnc_int p.1 p.2 (by omega) (by omega) (by omega)
+    · rw [hp0]; exact hnc_row0 p.2 (by wr_omega)
+    · exact hnc_int p.1 p.2 (by wr_omega) (by wr_omega) (by wr_omega)
   obtain ⟨Q1, _, hQ1_in, hQ1_f, hQ1_l, hQ1_v⟩ := lift_coords_to_compass hh2 B (zigDown c0 0 ℓ₁)
     (0, c0) (ℓ₁, c0 + (ℓ₁ - 1) % 2)
     hzdS.1 (by simpa using hzdS.2.1) (by simpa using hzdS.2.2.1)
@@ -255,47 +255,47 @@ lemma Wall.layer_on_outer_side_of_deeper {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ
     unfold elemWallLayerCoords at hpL
     simp only [List.mem_append, List.mem_map, List.mem_flatMap, List.mem_range] at hpL
     rcases hpL with ((⟨k, _, heq⟩ | ⟨k, _, heq⟩) | ⟨k, _, heq⟩) | ⟨k, _, heq⟩
-    · cases heq; omega
+    · cases heq; wr_omega
     · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
-        rcases heq with rfl | rfl <;> omega
-    · cases heq; omega
+        rcases heq with rfl | rfl <;> wr_omega
+    · cases heq; wr_omega
     · split_ifs at heq <;> simp only [List.mem_cons, List.not_mem_nil, or_false] at heq <;>
-        rcases heq with rfl | rfl <;> omega
+        rcases heq with rfl | rfl <;> wr_omega
   have hQ0_nt : ∀ x ∈ Q0.verts, x ∉ T.trackNodes Γ₂ := fun x hx htr => by
     have hmem : x ∈ (B.layerCycle ℓ₂).verts := hC2_v ▸ T.trackNodes_fullTrace_subset hR_cyl hG₂ hAv₂ htr
-    rcases lifted_path_inter_layerCycle hodd (by omega : 2 * ℓ₂ + 2 < h) B row0cs hrow0_valid hrow0_step
+    rcases lifted_path_inter_layerCycle hodd (by wr_omega : 2 * ℓ₂ + 2 < h) B row0cs hrow0_valid hrow0_step
         hQ0_v hx hmem with ⟨p, hp, hpL, _⟩ | ⟨k, hk, hp1, _⟩
     · simp only [row0cs, List.mem_map, List.mem_range] at hp; rcases hp with ⟨_, _, rfl⟩
-      exact hrow_lt_not_L2 _ (by omega) hpL
-    · have hm := List.getElem_mem (show k < row0cs.length by omega)
+      exact hrow_lt_not_L2 _ (by wr_omega) hpL
+    · have hm := List.getElem_mem (show k < row0cs.length by wr_omega)
       simp only [row0cs, List.mem_map, List.mem_range] at hm; rcases hm with ⟨_, _, hEq⟩
-      exact hrow_lt_not_L2 _ (by rw [← hEq]; omega) hp1
+      exact hrow_lt_not_L2 _ (by rw [← hEq]; wr_omega) hp1
   have hQ1_nt : ∀ x ∈ Q1.verts, x ∉ T.trackNodes Γ₂ := fun x hx htr => by
     have hmem : x ∈ (B.layerCycle ℓ₂).verts := hC2_v ▸ T.trackNodes_fullTrace_subset hR_cyl hG₂ hAv₂ htr
-    rcases lifted_path_inter_layerCycle hodd (by omega : 2 * ℓ₂ + 2 < h) B _ hzd_valid hzdS.2.2.2.2.2
+    rcases lifted_path_inter_layerCycle hodd (by wr_omega : 2 * ℓ₂ + 2 < h) B _ hzd_valid hzdS.2.2.2.2.2
         hQ1_v hx hmem with ⟨p, hp, hpL, _⟩ | ⟨k, hk, hp1, _⟩
-    · have hm := hzdS.2.2.2.2.1 p hp; exact hrow_lt_not_L2 p (by omega) hpL
-    · have hm := hzdS.2.2.2.2.1 _ (List.getElem_mem (show k < (zigDown c0 0 ℓ₁).length by omega))
-      exact hrow_lt_not_L2 _ (by omega) hp1
+    · have hm := hzdS.2.2.2.2.1 p hp; exact hrow_lt_not_L2 p (by wr_omega) hpL
+    · have hm := hzdS.2.2.2.2.1 _ (List.getElem_mem (show k < (zigDown c0 0 ℓ₁).length by wr_omega))
+      exact hrow_lt_not_L2 _ (by wr_omega) hp1
   have hC1_nt : ∀ x ∈ C₁.verts, x ∉ T.trackNodes Γ₂ := fun x hx htr =>
-    Set.disjoint_left.mp (B.layerCycle_disjoint hodd (by omega : 2 * ℓ₁ + 2 < h) (by omega : 2 * ℓ₂ + 2 < h) (by omega))
+    Set.disjoint_left.mp (B.layerCycle_disjoint hodd (by wr_omega : 2 * ℓ₁ + 2 < h) (by wr_omega : 2 * ℓ₂ + 2 < h) (by wr_omega))
       (hC1_v ▸ hx) (hC2_v ▸ T.trackNodes_fullTrace_subset hR_cyl hG₂ hAv₂ htr)
   have hmid_C1 : B.subdiv.vertMap (gridVertex (2 * h) ℓ₁ (c0 + (ℓ₁ - 1) % 2)) ∈ C₁.verts := by
-    rw [hC1_v, (B.layerCycle_spec hodd (by omega : 2 * ℓ₁ + 2 < h)).2.1]
+    rw [hC1_v, (B.layerCycle_spec hodd (by wr_omega : 2 * ℓ₁ + 2 < h)).2.1]
     exact Or.inl ⟨gridVertex (2 * h) ℓ₁ (c0 + (ℓ₁ - 1) % 2),
-      List.mem_map.mpr ⟨(ℓ₁, c0 + (ℓ₁ - 1) % 2), elemWallLayerCoords_mem_top (by omega) (by omega) (by omega), rfl⟩, rfl⟩
+      List.mem_map.mpr ⟨(ℓ₁, c0 + (ℓ₁ - 1) % 2), elemWallLayerCoords_mem_top (by wr_omega) (by wr_omega) (by wr_omega), rfl⟩, rfl⟩
   have hreach0 : Relation.ReflTransGen (AdjAvoid T Γ₂) (B.corner 0)
       (B.subdiv.vertMap (gridVertex (2 * h) 0 c0)) := by
     have hf : Q0.verts[0]'(List.length_pos_of_ne_nil hQ0_in.1) = B.corner 0 :=
       (path_verts_getElem_zero' hQ0_in.1).trans hQ0_f
-    have hl : Q0.verts[Q0.verts.length - 1]'(by have := List.length_pos_of_ne_nil hQ0_in.1; omega) =
+    have hl : Q0.verts[Q0.verts.length - 1]'(by have := List.length_pos_of_ne_nil hQ0_in.1; wr_omega) =
         B.subdiv.vertMap (gridVertex (2 * h) 0 c0) := (path_verts_getElem_last' hQ0_in.1).trans hQ0_l
     rw [← hf, ← hl]; exact adjAvoid_of_path T hQ0_in hQ0_nt _ _
   have hreach1 : Relation.ReflTransGen (AdjAvoid T Γ₂) (B.subdiv.vertMap (gridVertex (2 * h) 0 c0))
       (B.subdiv.vertMap (gridVertex (2 * h) ℓ₁ (c0 + (ℓ₁ - 1) % 2))) := by
     have hf : Q1.verts[0]'(List.length_pos_of_ne_nil hQ1_in.1) = B.subdiv.vertMap (gridVertex (2 * h) 0 c0) :=
       (path_verts_getElem_zero' hQ1_in.1).trans hQ1_f
-    have hl : Q1.verts[Q1.verts.length - 1]'(by have := List.length_pos_of_ne_nil hQ1_in.1; omega) =
+    have hl : Q1.verts[Q1.verts.length - 1]'(by have := List.length_pos_of_ne_nil hQ1_in.1; wr_omega) =
         B.subdiv.vertMap (gridVertex (2 * h) ℓ₁ (c0 + (ℓ₁ - 1) % 2)) :=
       (path_verts_getElem_last' hQ1_in.1).trans hQ1_l
     rw [← hf, ← hl]; exact adjAvoid_of_path T hQ1_in hQ1_nt _ _
@@ -513,7 +513,7 @@ private lemma cell_faces_disjoint_cons_map {α : Type*} {M : NodeMap}
     cases hb0 : b.1 with
     | zero => exact hab (Fin.ext (ha0.trans hb0.symm))
     | succ kb =>
-      have hkb : kb < xs.length := by have := b.2; omega
+      have hkb : kb < xs.length := by have := b.2; wr_omega
       have hfb_v : (c0 :: xs.map f)[b].face = (ff (xs[kb]'hkb)).1 := by
         change ((c0 :: xs.map f)[b.1]'b.2).face = (ff (xs[kb]'hkb)).1
         simp only [hb0, List.getElem_cons_succ, List.getElem_map, hf]
@@ -521,7 +521,7 @@ private lemma cell_faces_disjoint_cons_map {α : Type*} {M : NodeMap}
       rw [hfa, hfb] at hsf
       exact hne0 _ (List.getElem_mem hkb) hsf.symm
   | succ ka =>
-    have hka : ka < xs.length := by have := a.2; omega
+    have hka : ka < xs.length := by have := a.2; wr_omega
     have hfa_v : (c0 :: xs.map f)[a].face = (ff (xs[ka]'hka)).1 := by
       change ((c0 :: xs.map f)[a.1]'a.2).face = (ff (xs[ka]'hka)).1
       simp only [ha0, List.getElem_cons_succ, List.getElem_map, hf]
@@ -535,7 +535,7 @@ private lemma cell_faces_disjoint_cons_map {α : Type*} {M : NodeMap}
       rw [hfa, hfb] at hsf
       exact hne0 _ (List.getElem_mem hka) hsf
     | succ kb =>
-      have hkb : kb < xs.length := by have := b.2; omega
+      have hkb : kb < xs.length := by have := b.2; wr_omega
       have hfb_v : (c0 :: xs.map f)[b].face = (ff (xs[kb]'hkb)).1 := by
         change ((c0 :: xs.map f)[b.1]'b.2).face = (ff (xs[kb]'hkb)).1
         simp only [hb0, List.getElem_cons_succ, List.getElem_map, hf]
@@ -768,7 +768,7 @@ public lemma prove_sphere_isRenditionOff {G : Graph} {σ : ℕ} {Z : Finset ℕ}
     by_cases hex : ∃ i ∈ keptSphIdxs, e.1 ∈ (mkSphCell i).edges
     · obtain ⟨i, hi_mem, he_i⟩ := hex
       obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hi_mem
-      refine ⟨⟨k + 1, by simp [R_sph]; omega⟩, by simpa [R_sph, hkeq] using he_i, ?_⟩
+      refine ⟨⟨k + 1, by simp [R_sph]; wr_omega⟩, by simpa [R_sph, hkeq] using he_i, ?_⟩
       intro a' ha'
       have ha'_lt := a'.2
       cases ha0 : a'.1 with
@@ -776,7 +776,7 @@ public lemma prove_sphere_isRenditionOff {G : Graph} {σ : ℕ} {Z : Finset ℕ}
         have h0 : e.1 ∈ c_e.edges := by simpa [R_sph, ha0] using ha'
         exact ((hce_edges_iff e.1).mp h0).2.2.2 i hi_mem he_i |>.elim
       | succ k' =>
-        have hk' : k' < keptSphIdxs.length := by simp [R_sph] at ha'_lt; omega
+        have hk' : k' < keptSphIdxs.length := by simp [R_sph] at ha'_lt; wr_omega
         have he_k' : e.1 ∈ (mkSphCell (keptSphIdxs[k']'hk')).edges := by simpa [R_sph, ha0] using ha'
         obtain ⟨j1, hj1_in, hj1_eq⟩ := (hmkSph_edge_iff i e.1).mp he_i
         obtain ⟨j2, hj2_in, hj2_eq⟩ := (hmkSph_edge_iff (keptSphIdxs[k']'hk') e.1).mp he_k'
@@ -794,7 +794,7 @@ public lemma prove_sphere_isRenditionOff {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       cases ha0 : a'.1 with
       | zero => exact Fin.ext ha0
       | succ k' =>
-        have hk' : k' < keptSphIdxs.length := by simp [R_sph] at ha'_lt; omega
+        have hk' : k' < keptSphIdxs.length := by simp [R_sph] at ha'_lt; wr_omega
         have he_k' : e.1 ∈ (mkSphCell (keptSphIdxs[k']'hk')).edges := by simpa [R_sph, ha0] using ha'
         exact (hex _ (List.getElem_mem hk') he_k').elim
   · intro v hv
@@ -823,14 +823,14 @@ public lemma prove_sphere_isRenditionOff {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       cases hb0 : b.1 with
       | zero => exact (hab (Fin.ext (ha0.trans hb0.symm))).elim
       | succ kb =>
-        have hkb : kb < keptSphIdxs.length := by omega
+        have hkb : kb < keptSphIdxs.length := by wr_omega
         have hv0 : v ∈ c_e.verts := by simpa [R_sph, ha0] using hva
         have hvk : v ∈ (mkSphCell (keptSphIdxs[kb]'hkb)).verts := by simpa [R_sph, hb0] using hvb
         rcases ((hce_verts_iff v).mp hv0).2 with hOm | hnot
         · exact hΩe_node v hOm
         · exact (hnot (Or.inr ⟨keptSphIdxs[kb]'hkb, List.getElem_mem hkb, hvk⟩)).elim
     | succ ka =>
-      have hka : ka < keptSphIdxs.length := by omega
+      have hka : ka < keptSphIdxs.length := by wr_omega
       cases hb0 : b.1 with
       | zero =>
         have hvk : v ∈ (mkSphCell (keptSphIdxs[ka]'hka)).verts := by simpa [R_sph, ha0] using hva
@@ -839,7 +839,7 @@ public lemma prove_sphere_isRenditionOff {G : Graph} {σ : ℕ} {Z : Finset ℕ}
         · exact hΩe_node v hOm
         · exact (hnot (Or.inr ⟨keptSphIdxs[ka]'hka, List.getElem_mem hka, hvk⟩)).elim
       | succ kb =>
-        have hkb : kb < keptSphIdxs.length := by omega
+        have hkb : kb < keptSphIdxs.length := by wr_omega
         have hne_i : keptSphIdxs[ka]'hka ≠ keptSphIdxs[kb]'hkb := fun h =>
           hab (Fin.ext (by rw [ha0, hb0]; exact congrArg (· + 1) ((List.Nodup.getElem_inj_iff hkeptSphIdxs_nd).mp h)))
         have hva' : v ∈ (mkSphCell (keptSphIdxs[ka]'hka)).verts := by simpa [R_sph, ha0] using hva
@@ -932,7 +932,7 @@ public lemma prove_sphere_work_boundary {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
   letI := decComp
   intro B_Z M_sph R_sph Γ_w
   let h := 6 * σ + 21
-  have hodd : Odd h := ⟨3 * σ + 10, by omega⟩
+  have hodd : Odd h := ⟨3 * σ + 10, by wr_omega⟩
   let arcChoice : Fin R_cyl.cells.length → Bool := fun _ => false
   let Γ_e := T.fullTrace hR_cyl hGe hAve
   have hΓe_cyc := T.fullTrace_isCycle hR_cyl hGe hAve
@@ -969,17 +969,17 @@ public lemma prove_sphere_work_boundary {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
       exact hΓw_cyc.2.2.1 ⟨i.1, hi⟩ ⟨j.1, hj⟩ (fun h => hij (Fin.ext (Fin.mk.inj h))) hse'
     · intro i
       have hi : i.1 < Γ_w.length := hΓws_len ▸ i.2
-      have hin : (i.1 + 1) % Γ_w.length < Γ_w.length := Nat.mod_lt _ (by omega)
+      have hin : (i.1 + 1) % Γ_w.length < Γ_w.length := Nat.mod_lt _ (by wr_omega)
       have ht0_eq : M_sph0.t0 (e₁ ⟨Γ_w[i.1]'hi, Or.inl (hΓw_keep _ (List.getElem_mem hi))⟩) =
           e₁ ⟨T.map.t0 (Γ_w[i.1]'hi), by
             have := hMs0_t0 ⟨Γ_w[i.1]'hi, Or.inl (hΓw_keep _ (List.getElem_mem hi))⟩
             rw [← this]; exact (e₁.symm _).2⟩ := by
         apply e₁.symm.injective; rw [e₁.symm_apply_apply]; exact Subtype.ext (hMs0_t0 _)
-      have hnext : Γ_work_sph[(i.1 + 1) % Γ_work_sph.length]'(Nat.mod_lt _ (by omega)) =
+      have hnext : Γ_work_sph[(i.1 + 1) % Γ_work_sph.length]'(Nat.mod_lt _ (by wr_omega)) =
           Γ_work_sph[(i.1 + 1) % Γ_w.length]'(hΓws_len ▸ hin) := by
         congr 1; exact congrArg ((i.1 + 1) % ·) hΓws_len
       change M_sph0.SameVertex (M_sph0.t0 (Γ_work_sph[i.1]'i.2))
-        (Γ_work_sph[(i.1 + 1) % Γ_work_sph.length]'(Nat.mod_lt _ (by omega)))
+        (Γ_work_sph[(i.1 + 1) % Γ_work_sph.length]'(Nat.mod_lt _ (by wr_omega)))
       rw [hnext, hΓws_get i.1 hi, ht0_eq, hΓws_get ((i.1 + 1) % Γ_w.length) hin, hMs0_sv]
       exact hΓw_cyc.2.2.2 ⟨i.1, hi⟩
   have hΓws_lab_eq : ∀ i (hi : i < Γ_w.length),
@@ -989,7 +989,7 @@ public lemma prove_sphere_work_boundary {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
     have hvc : v ∈ B_Z.compassVerts := by
       have hvC : v ∈ C_work.verts := T.trackNodes_fullTrace_subset hR_cyl hGw hAvw ⟨Γ_w[i]'hi, List.getElem_mem hi, hv⟩
       rw [hCw_v] at hvC
-      exact B_Z.verts_subset_compassVerts (B_Z.layerCycle_verts_subset hodd (by omega : 2 * (σ + 5) + 2 < h) hvC)
+      exact B_Z.verts_subset_compassVerts (B_Z.layerCycle_verts_subset hodd (by wr_omega : 2 * (σ + 5) + 2 < h) hvC)
     rw [hΓws_get i hi, hv]
     exact M_sph0.filterLabels_lab_of_pred ((hMs0_lab _).trans hv) hvc
   have hΓws_lab_ex : ∀ c ∈ Γ_work_sph, ∃ v, M_sph.lab c = some v := by
@@ -1007,8 +1007,8 @@ public lemma prove_sphere_work_boundary {G : Graph} {σ : ℕ} (hσ : 10 ≤ σ)
       rw [hΓws_lab_eq i hi, hB] at hA
       exact Option.some.inj hA.symm
   let f_ext : Fin M_sph.F := e₁ ⟨T.centerFlag, Or.inl (.refl _)⟩
-  have hCe_out_w := Wall.layer_on_outer_side_of_deeper hσ B_Z hR_cyl hCyl T (by omega : 1 ≤ 2)
-    (by omega : 2 < σ + 5) (by omega) hCe_v hCe_c hCw_v hGw hAvw
+  have hCe_out_w := Wall.layer_on_outer_side_of_deeper hσ B_Z hR_cyl hCyl T (by wr_omega : 1 ≤ 2)
+    (by wr_omega : 2 < σ + 5) (by wr_omega) hCe_v hCe_c hCw_v hGw hAvw
   have hΓe'_out_w : ∀ c ∈ Γ_e', T.onOuterSide Γ_w c ∧ ¬ T.map.toMap.OnCycle Γ_w c ∧
       T.onOuterSide Γ_w (T.map.t2 c) ∧ T.onOuterSide Γ_w (T.map.t0 (T.map.t2 c)) := by
     intro c hc
@@ -1342,7 +1342,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
     let eG := edges_work[j]'hj'
     have hlen : R_work.cells.length = annIdxs.length + 1 := by simp [R_work]
     rcases (hmem_ew eG).mp (List.getElem_mem hj') with hce | ⟨i, hi_mem, he_i⟩
-    · refine ⟨⟨0, by omega⟩, ?_, ?_⟩
+    · refine ⟨⟨0, by wr_omega⟩, ?_, ?_⟩
       · simp only [R_work, Fin.getElem_fin, List.getElem_cons_zero, mkWorkCenter, List.mem_map, List.mem_filter,
           List.mem_finRange, true_and, decide_eq_true_eq]
         exact ⟨⟨j, hj'⟩, hce, rfl⟩
@@ -1350,7 +1350,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
         cases ha0 : a'.1 with
         | zero => exact Fin.ext ha0
         | succ k' =>
-          have hk' : k' < annIdxs.length := by omega
+          have hk' : k' < annIdxs.length := by wr_omega
           have ha'' : j ∈ (mkWorkCell (annIdxs[k']'hk')).edges := by simpa [R_work, ha0] using ha'
           simp only [mkWorkCell, List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq] at ha''
           rcases ha'' with ⟨k2, hk2_in, hk2_eq⟩
@@ -1359,7 +1359,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
             (S.hmem_keptSphIdxs _).mpr (hannCell_fst _ ((hmem_annIdxs _).mp (List.getElem_mem hk')))
           exact (((S.hce_edges_iff eG.1).mp hce).2.2.2 _ hi_sph hk2_in).elim
     · obtain ⟨k, hk, hkeq⟩ := List.mem_iff_getElem.mp hi_mem
-      refine ⟨⟨k + 1, by omega⟩, ?_, ?_⟩
+      refine ⟨⟨k + 1, by wr_omega⟩, ?_, ?_⟩
       · simp only [R_work, Fin.getElem_fin, List.getElem_cons_succ, List.getElem_map, hkeq, mkWorkCell,
           List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq]
         exact ⟨⟨j, hj'⟩, he_i, rfl⟩
@@ -1372,7 +1372,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
           have hk2f : k2 = ⟨j, hj'⟩ := Fin.ext hk2_eq; subst hk2f
           exact (((S.hce_edges_iff eG.1).mp hk2_in).2.2.2 i ((S.hmem_keptSphIdxs i).mpr (hannCell_fst i ((hmem_annIdxs i).mp hi_mem))) he_i).elim
         | succ k' =>
-          have hk' : k' < annIdxs.length := by omega
+          have hk' : k' < annIdxs.length := by wr_omega
           have ha'' : j ∈ (mkWorkCell (annIdxs[k']'hk')).edges := by simpa [R_work, ha0] using ha'
           simp only [mkWorkCell, List.mem_map, List.mem_filter, List.mem_finRange, true_and, decide_eq_true_eq] at ha''
           rcases ha'' with ⟨k2, hk2_in, hk2_eq⟩
@@ -1434,7 +1434,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
       cases hb0 : b.1 with
       | zero => exact (hab (Fin.ext (ha0.trans hb0.symm))).elim
       | succ kb =>
-        have hkb : kb < annIdxs.length := by omega
+        have hkb : kb < annIdxs.length := by wr_omega
         have hva' : v ∈ mkWorkCenter.verts := by simpa [R_work, ha0] using hva
         have hvb' : v ∈ (mkWorkCell (annIdxs[kb]'hkb)).verts := by simpa [R_work, hb0] using hvb
         rcases List.mem_map.mp hva' with ⟨ua, hua, rfl⟩
@@ -1449,7 +1449,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
         exact (M_work0.relabelNodes_isNode_iff relabel _).mpr
           ⟨ua, hnode_of_ann _ ((hmem_annIdxs _).mp (List.getElem_mem hkb)) ua hub hns, rfl⟩
     | succ ka =>
-      have hka : ka < annIdxs.length := by omega
+      have hka : ka < annIdxs.length := by wr_omega
       cases hb0 : b.1 with
       | zero =>
         have hva' : v ∈ (mkWorkCell (annIdxs[ka]'hka)).verts := by simpa [R_work, ha0] using hva
@@ -1466,7 +1466,7 @@ public lemma prove_work_isRendition {G : Graph} {σ : ℕ} {Z : Finset ℕ}
         exact (M_work0.relabelNodes_isNode_iff relabel _).mpr
           ⟨ua, hnode_of_ann _ ((hmem_annIdxs _).mp (List.getElem_mem hka)) ua hua hns, rfl⟩
       | succ kb =>
-        have hkb : kb < annIdxs.length := by omega
+        have hkb : kb < annIdxs.length := by wr_omega
         have hva' : v ∈ (mkWorkCell (annIdxs[ka]'hka)).verts := by simpa [R_work, ha0] using hva
         have hvb' : v ∈ (mkWorkCell (annIdxs[kb]'hkb)).verts := by simpa [R_work, hb0] using hvb
         rcases List.mem_map.mp hva' with ⟨ua, hua, rfl⟩
@@ -1758,7 +1758,7 @@ theorem Rendition.ordinaryAnnulusShadow {S : Society} {R : Rendition}
       rw [← h1', ← h2']; congr 1
     hfullTrace_eq := fun C hG hAv => by
       dsimp only
-      set C' : Cycle :=
+      wr_set C' : Cycle :=
         { verts := C.verts
           edges := C.edges.map fun e => if he : e < S.graph.m then edgeLift ⟨e, he⟩ else 0 }
       have hC := hG.1
@@ -1874,7 +1874,7 @@ theorem Rendition.ordinaryAnnulusShadow {S : Society} {R : Rendition}
           have := hk2; unfold TracedMap.fullTrace at this; rwa [List.length_ofFn] at this
         have hpos_lt : ((nodePositions R C)[k]'hk_np2).1 < C.verts.length :=
           ((nodePositions R C)[k]'hk_np2).2
-        set cAnn := Rendition.cycleCellAt hR_ann hC'_cyc ((nodePositions R_ann C')[k]'hk_np1).1
+        wr_set cAnn := Rendition.cycleCellAt hR_ann hC'_cyc ((nodePositions R_ann C')[k]'hk_np1).1
         have hci : cAnn.1 = (Rendition.cycleCellAt hR hC ((nodePositions R C)[k]'hk_np2).1).1 :=
           hcell_pos _ hpos_lt
         have hfin_eq : (⟨cAnn.1, hRann_len ▸ cAnn.2⟩ : Fin R.cells.length) =
@@ -1900,14 +1900,14 @@ theorem Rendition.ordinaryAnnulusShadow {S : Society} {R : Rendition}
         have hL : (T_ann.fullTrace hR_ann hG' hAv')[k]'hk1' =
             (T_ann.cellData cAnn hcAnn_ne).chord
               (C'.verts[((nodePositions R_ann C')[k]'hk_np1).1]'((nodePositions R_ann C')[k]'hk_np1).2)
-              (C'.verts[((nodePositions R_ann C')[(k + 1) % (nodePositions R_ann C').length]'(Nat.mod_lt _ (by omega))).1]'
-                ((nodePositions R_ann C')[(k + 1) % (nodePositions R_ann C').length]'(Nat.mod_lt _ (by omega))).2) := by
+              (C'.verts[((nodePositions R_ann C')[(k + 1) % (nodePositions R_ann C').length]'(Nat.mod_lt _ (by wr_omega))).1]'
+                ((nodePositions R_ann C')[(k + 1) % (nodePositions R_ann C').length]'(Nat.mod_lt _ (by wr_omega))).2) := by
           unfold TracedMap.fullTrace; exact List.getElem_ofFn (h := hk1')
         have hR' : (T.fullTrace hR hG hAv)[k]'hk2 =
             (T.cellData (Rendition.cycleCellAt hR hC ((nodePositions R C)[k]'hk_np2).1) hcOrig_ne).chord
               (C.verts[((nodePositions R C)[k]'hk_np2).1]'((nodePositions R C)[k]'hk_np2).2)
-              (C.verts[((nodePositions R C)[(k + 1) % (nodePositions R C).length]'(Nat.mod_lt _ (by omega))).1]'
-                ((nodePositions R C)[(k + 1) % (nodePositions R C).length]'(Nat.mod_lt _ (by omega))).2) := by
+              (C.verts[((nodePositions R C)[(k + 1) % (nodePositions R C).length]'(Nat.mod_lt _ (by wr_omega))).1]'
+                ((nodePositions R C)[(k + 1) % (nodePositions R C).length]'(Nat.mod_lt _ (by wr_omega))).2) := by
           unfold TracedMap.fullTrace; exact List.getElem_ofFn (h := hk2)
         rw [hL, hR']
         exact hcd _ _ _ _ hfin_eq _ _

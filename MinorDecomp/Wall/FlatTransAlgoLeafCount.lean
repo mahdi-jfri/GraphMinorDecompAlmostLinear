@@ -60,7 +60,7 @@ theorem flatColumn_conflicts_card_le {w : ℕ} (i : Fin w) :
     unfold SeqIndep at ha' hb'
     dsimp [f] at heq
     apply Fin.ext
-    split_ifs at heq <;> omega
+    split_ifs at heq <;> wr_omega
   calc bad.card = (bad.image f).card := (Finset.card_image_of_injOn hinj).symm
     _ ≤ (Finset.univ : Finset (Fin 3)).card := Finset.card_le_card (Finset.subset_univ _)
     _ = 3 := by simp
@@ -96,7 +96,7 @@ theorem flatLeafHistory_blocked_card_lt {V : Type*} [DecidableEq V] {w q : ℕ}
       12 * q := by
   have hcount := flatLeafHistory_blocked_card_le marks used hhistory
   have hused := flatLeafColumns_card_le parts used leaves hdisj hwitness
-  omega
+  wr_omega
 
 end
 

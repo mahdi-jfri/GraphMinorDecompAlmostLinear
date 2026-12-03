@@ -43,11 +43,11 @@ def muTnB (k K s : ℕ) : ℕ := s * (1700 * K + 7800) + (2 * k + 1) * (780 * s 
 
 lemma muTn_le {k K s d : ℕ} (hd : d ≤ s) : muTn k K s d ≤ muTnB k K s := by
   have h1 : muCr K d ≤ s * (1700 * K + 7800) := by
-    unfold muCr muCs; exact Nat.mul_le_mul_right _ (by omega)
+    unfold muCr muCs; exact Nat.mul_le_mul_right _ (by wr_omega)
   have h2 : muRest k 0 s d ≤ (2 * k + 1) * (780 * s + 740) := by
-    unfold muRest muRd; rw [Nat.sub_zero]; exact Nat.mul_le_mul_left _ (by omega)
+    unfold muRest muRd; rw [Nat.sub_zero]; exact Nat.mul_le_mul_left _ (by wr_omega)
   unfold muTn muTnB
-  omega
+  wr_omega
 
 /-- The degree of an internal node is at most the size of its torso. -/
 lemma nDeg_le_nSize {S : SBDState} (hV : S.Valid G) {x : ℕ} (hx : x < S.capN)
@@ -57,7 +57,7 @@ lemma nDeg_le_nSize {S : SBDState} (hV : S.Valid G) {x : ℕ} (hx : x < S.capN)
   have e : S.nSize.getD x 0 = S.nDeg.getD x 0 +
       ((S.nodeHalfEdges x).map fun h => S.teAdhLen.getD (S.hEdge.getD h 0) 0).sum :=
     hV.node_size_eq xN (hV.two_le_degree' xN hxl)
-  omega
+  wr_omega
 
 /-- The sum over a top-down order is the sum over the nodes. -/
 lemma SBDState.IsTopOrder.muSum_eq {S : SBDState} {q : List ℕ} (h : S.IsTopOrder q) (f : ℕ → ℕ) :
@@ -112,7 +112,7 @@ lemma muF_le (hV : S.Valid G) {t : ℕ} (ht : t ∈ S.activeSet) :
       unfold muTnB; ring
     rw [e] at h1
     exact h1
-  · omega
+  · wr_omega
 
 lemma muFU_le (hV : S.Valid G) {t : ℕ} (ht : t ∈ S.activeSet) :
     muFU S K t ≤ 0 + saF S t * (3 * K + 4) := by
@@ -121,8 +121,8 @@ lemma muFU_le (hV : S.Valid G) {t : ℕ} (ht : t ∈ S.activeSet) :
   split_ifs with hl
   · have := nDeg_le_nSize hV htc hta hl
     rw [zero_add]
-    exact Nat.mul_le_mul_right _ (by omega)
-  · omega
+    exact Nat.mul_le_mul_right _ (by wr_omega)
+  · wr_omega
 
 lemma muFT_le (hV : S.Valid G) {t : ℕ} (ht : t ∈ S.activeSet) :
     muFT S k t ≤ (2 * k + 4) + saF S t * (4 * k + 10) := by
@@ -135,8 +135,8 @@ lemma muFT_le (hV : S.Valid G) {t : ℕ} (ht : t ∈ S.activeSet) :
         2 * k + 1 + S.nSize.getD t 0 * (4 * k + 2) := by ring
     have e2 : S.nSize.getD t 0 * (4 * k + 10) = S.nSize.getD t 0 * (4 * k + 2) +
         8 * S.nSize.getD t 0 := by ring
-    omega
-  · omega
+    wr_omega
+  · wr_omega
 
 /-- A torso size is at most the sum of all of them. -/
 lemma saF_le_total (hVA : S.ValidAdh G) (hadh : hVA.1.toSBD.adhSize ≤ 2 * k) {t : ℕ}
@@ -145,7 +145,7 @@ lemma saF_le_total (hVA : S.ValidAdh G) (hadh : hVA.1.toSBD.adhSize ≤ 2 * k) {
     single_le_sum (f := fun t' => saF S t') (fun _ _ => Nat.zero_le _) ht
   have hs : ∑ t ∈ S.activeSet, saF S t ≤ 3 * (2 * k + 1) * G.edges.card :=
     hVA.sum_saF_le.trans (by gcongr)
-  omega
+  wr_omega
 
 end Bounds
 
@@ -228,7 +228,7 @@ theorem muMain_meets {w : ℕ} {p : Program} {f bfsP loopP : ℕ}
   have hqlen : q.length = S.capN := by assumption
   have hnc : n ≤ S.capN := by assumption
   have htop : S.IsTopOrder (q.take n) := by assumption
-  have hnE := htop.n_eq (by omega)
+  have hnE := htop.n_eq (by wr_omega)
   have hcard := hV.card_active_le
   have hsF : muSum (muF S k sc.K) (q.take n) ≤ muTotal k sc.K G := by
     have := muSum_le hVA hadh htop _ _ _ fun t ht => muF_le (k := k) (K := sc.K) hV ht
@@ -246,18 +246,18 @@ theorem muMain_meets {w : ℕ} {p : Program} {f bfsP loopP : ℕ}
     have h2 : saF S y = S.nSize.getD y 0 := by unfold saF; simp only [hyl, ↓reduceIte]
     have h3 : 3 * (2 * k + 1) * G.edges.card ≤ muTotalU k sc.K G := by
       unfold muTotalU
-      exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by omega))
-    omega
-  have htl : (q.take n).length = n := by rw [List.length_take]; omega
+      exact Nat.mul_le_mul_right _ (Nat.le_mul_of_pos_right _ (by wr_omega))
+    wr_omega
+  have htl : (q.take n).length = n := by rw [List.length_take]; wr_omega
   sep_apply (bfsAssn_unfold L S)
   sep_apply (sbdEdgeAssn_unfold L S).symm
   sep_apply (sbdNodeAssn_unfold L S).symm
   sep_apply (sbdAssn_unfold L S).symm
-  sep_apply (list_split qP (xs := q) (h := n) (by omega))
-  have hqP' : qP + (q.take n).length < 2 ^ w := by omega
+  sep_apply (list_split qP (xs := q) (h := n) (by wr_omega))
+  have hqP' : qP + (q.take n).length < 2 ^ w := by wr_omega
   sep_step from (⟨G, L, k, S, q.take n, M, sc, hpP, b, R⟩ : MuLpIn)
   have hRes2 : DwRes L w S M S' :=
-    (‹DwRes L w S (muSum (muFU S sc.K) (List.take n q)) S'›).mono (by omega)
+    (‹DwRes L w S (muSum (muFU S sc.K) (List.take n q)) S'›).mono (by wr_omega)
   sep_apply (list_join qP (xs := q.take n) (ys := q.drop n) htl)
   sep_run
 

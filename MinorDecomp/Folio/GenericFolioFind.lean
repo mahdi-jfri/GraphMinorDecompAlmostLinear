@@ -185,7 +185,7 @@ theorem repArray_getD {M : MinorModel} {W : List ℕ} {n v : ℕ} (hv : v < n)
       by_cases hmem : v ∈ M.branch.getD bi []
       · simp only [decide_eq_true hmem]
         cases hft : t.find? (fun i => decide (v ∈ M.branch.getD i [])) with
-        | none => exact setValList_getD_of_mem (by omega) hmem
+        | none => exact setValList_getD_of_mem (by wr_omega) hmem
         | some j =>
           have hj := List.mem_of_find?_eq_some hft
           have hvj : v ∈ M.branch.getD j [] := of_decide_eq_true (by simpa using List.find?_some hft)
@@ -197,7 +197,7 @@ theorem repArray_getD {M : MinorModel} {W : List ℕ} {n v : ℕ} (hv : v < n)
       · simp only [decide_eq_false hmem]
         cases hft : t.find? (fun i => decide (v ∈ M.branch.getD i [])) with
         | some j => rfl
-        | none => exact setValList_getD_of_notMem (by omega) hmem
+        | none => exact setValList_getD_of_notMem (by wr_omega) hmem
   have h1 := hgo W (List.range n) List.length_range hdisj
   have hrange : (List.range n).getD v 0 = v := by
     rw [List.getD_eq_getElem _ _ (by simp [hv]), List.getElem_range]
@@ -275,7 +275,7 @@ theorem start_branch_le_n {G : Graph} {h : ℕ} {M : MinorModel}
     | zero => intro _; simp [start]
     | succ k ih =>
       intro hk
-      rw [start_succ, ih (by omega), List.range_succ, List.map_append, List.sum_append]
+      rw [start_succ, ih (by wr_omega), List.range_succ, List.map_append, List.sum_append]
       simp
   rw [hgo h (le_refl h)]
   exact sum_branch_len_le_n hMod hnd List.nodup_range (fun bi hbi => List.mem_range.mp hbi)
@@ -396,16 +396,16 @@ theorem availPrefix_succ (M : MinorModel) (X : Finset ℕ) (h' i : ℕ) :
   unfold availPrefix
   rw [List.range_succ, List.filter_append]
   simp only [List.filter_cons, List.filter_nil]
-  set L := (List.range i).filter fun b => decide (Disjoint (M.branch.getD b []).toFinset X)
+  wr_set L := (List.range i).filter fun b => decide (Disjoint (M.branch.getD b []).toFinset X)
   by_cases hdisj : Disjoint (M.branch.getD i []).toFinset X
   · simp only [hdisj, decide_true, ↓reduceIte, and_true]
     by_cases hlt : (L.take h').length < h'
-    · have hLlt : L.length < h' := by simp at hlt; omega
+    · have hLlt : L.length < h' := by simp at hlt; wr_omega
       simp only [hlt, ↓reduceIte]
-      rw [List.take_append, List.take_of_length_le (by simp; omega : [i].length ≤ h' - L.length)]
-    · have hLge : h' ≤ L.length := by simp at hlt; omega
+      rw [List.take_append, List.take_of_length_le (by simp; wr_omega : [i].length ≤ h' - L.length)]
+    · have hLge : h' ≤ L.length := by simp at hlt; wr_omega
       simp only [hlt, ↓reduceIte]
-      rw [List.take_append, show h' - L.length = 0 by omega, List.take_zero, List.append_nil]
+      rw [List.take_append, show h' - L.length = 0 by wr_omega, List.take_zero, List.append_nil]
   · simp only [hdisj, decide_false, Bool.false_eq_true, ↓reduceIte, and_false, List.append_nil]
 
 /-- Specification of `gfCollectAvail`. -/
@@ -451,8 +451,8 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
     Meets w p f (gfCollectAvailSpec.withCost fun x _ =>
       45 * start (fun i => x.1.branch.getD i []) x.2.1 + 70 * x.2.1 + 40) := by
   sep_enter ⟨M, h, h', X, n⟩ with hMlt hXlt hlen_ok
-  set B : ℕ → List ℕ := fun i => M.branch.getD i []
-  set mX := setMarksList X (List.replicate n 0)
+  wr_set B : ℕ → List ℕ := fun i => M.branch.getD i []
+  wr_set mX := setMarksList X (List.replicate n 0)
   have hmX_len : mX.length = n := by rw [length_setMarksList, List.length_replicate]
   have hlo := length_offsets h B
   have hlt := length_targets h B
@@ -468,15 +468,15 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
       [Assn.list brOff (offsets h B), Assn.list brVerts (targets h B), Assn.list markX mX,
        Assn.list avail (ap ++ List.replicate (h' - ap.length) 0)]⟩) with ⟨t_lo, t_hi, t_ok, t_pos⟩
   · dsimp only
-    set ap := availPrefix M X.toFinset h' i
+    wr_set ap := availPrefix M X.toFinset h' i
     have hap_le : ap.length ≤ h' := by simp [ap, availPrefix]
-    have hsm := start_mono B (show i + 1 ≤ h by omega)
+    have hsm := start_mono B (show i + 1 ≤ h by wr_omega)
     have hss := start_succ B i
     sep_step -- if cnt < h'
-    · have hO0 : (offsets h B)[i]'(by omega) = start B i := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-      have hO1 : (offsets h B)[i + 1]'(by omega) = start B i + (B i).length := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega), start_succ]
+    · have hO0 : (offsets h B)[i]'(by wr_omega) = start B i := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+      have hO1 : (offsets h B)[i + 1]'(by wr_omega) = start B i + (B i).length := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega), start_succ]
       sep_step; sep_step; sep_step
       have hlo_eq : lo = start B i := by rw [← hO0]; assumption
       have hhi_eq : hi = start B i + (B i).length := by rw [← hO1]; assumption
@@ -488,27 +488,27 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
           35 * (start B i + (B i).length - pos) + 45 * (start B h - start B (i + 1)) + 55 * (h - (i + 1)) + 25,
           [Assn.list brOff (offsets h B), Assn.list brVerts (targets h B), Assn.list markX mX,
            Assn.list avail (ap ++ List.replicate (h' - ap.length) 0)]⟩
-      · obtain ⟨r, rfl⟩ : ∃ r, pos = start B i + r := ⟨pos - start B i, by omega⟩
-        have hr : r < (B i).length := by omega
+      · obtain ⟨r, rfl⟩ : ∃ r, pos = start B i + r := ⟨pos - start B i, by wr_omega⟩
+        have hr : r < (B i).length := by wr_omega
         rw [Nat.add_sub_cancel_left]
-        have hT : (targets h B)[start B i + r]'(by omega) = (B i).getD r 0 := by
+        have hT : (targets h B)[start B i + r]'(by wr_omega) = (B i).getD r 0 := by
           rw [← List.getD_eq_getElem _ 0, targets_getD hhi hr]
         have hvlt : (B i).getD r 0 < n := by
           rw [List.getD_eq_getElem _ _ hr]; exact hMlt i hhi _ (List.getElem_mem hr)
-        have hTlt : (targets h B)[start B i + r]'(by omega) < n := hT ▸ hvlt
-        have hget : mX[(targets h B)[start B i + r]'(by omega)]'(by omega) = mX.getD ((B i).getD r 0) 0 := by
-          rw [← hT, List.getD_eq_getElem _ _ (by omega)]
+        have hTlt : (targets h B)[start B i + r]'(by wr_omega) < n := hT ▸ hvlt
+        have hget : mX[(targets h B)[start B i + r]'(by wr_omega)]'(by wr_omega) = mX.getD ((B i).getD r 0) 0 := by
+          rw [← hT, List.getD_eq_getElem _ _ (by wr_omega)]
         have htake : (B i).take (start B i + r + 1 - start B i) = (B i).take r ++ [(B i)[r]'hr] := by
-          rw [show start B i + r + 1 - start B i = r + 1 by omega, List.take_succ_eq_append_getElem hr]
+          rw [show start B i + r + 1 - start B i = r + 1 by wr_omega, List.take_succ_eq_append_getElem hr]
         sep_step
         · have hne0 : mX.getD ((B i)[r]'hr) 0 ≠ 0 := by
-            rw [← List.getD_eq_getElem _ 0 hr, ← hget]; omega
+            rw [← List.getD_eq_getElem _ 0 hr, ← hget]; wr_omega
           have hfalse : ¬ ∀ v ∈ (B i).take (start B i + r + 1 - start B i), mX.getD v 0 = 0 := fun hall =>
             hne0 (hall _ (htake ▸ List.mem_append_right _ (List.mem_singleton_self _)))
           sep_run
           simp only [hfalse, ↓reduceIte]
         · have heq0 : mX.getD ((B i)[r]'hr) 0 = 0 := by
-            rw [← List.getD_eq_getElem _ 0 hr, ← hget]; omega
+            rw [← List.getD_eq_getElem _ 0 hr, ← hget]; wr_omega
           have hiff : (∀ v ∈ (B i).take (start B i + r + 1 - start B i), mX.getD v 0 = 0) ↔
               (∀ v ∈ (B i).take r, mX.getD v 0 = 0) := by
             rw [htake]; constructor
@@ -532,7 +532,7 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
             simp only [hcond, hdisj, and_self, ↓reduceIte]
           have hset_eq : (ap ++ List.replicate (h' - ap.length) 0).set ap.length i =
               (ap ++ [i]) ++ List.replicate (h' - (ap ++ [i]).length) 0 := by
-            have hrem : h' - ap.length = (h' - (ap.length + 1)) + 1 := by omega
+            have hrem : h' - ap.length = (h' - (ap.length + 1)) + 1 := by wr_omega
             rw [hrem, List.replicate_succ, List.set_append]
             simp [List.append_assoc]
           sep_step
@@ -540,7 +540,7 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
           sep_step
         · have hnot0 : ¬ ∀ v ∈ B i, mX.getD v 0 = 0 := by
             split_ifs at hcond_1 with h'0
-            · omega
+            · wr_omega
             · exact h'0
           have hndisj : ¬ Disjoint (B i).toFinset X.toFinset := fun hd => hnot0 (hdisj_iff.mp hd)
           have hap_succ : availPrefix M X.toFinset h' (i + 1) = ap := by
@@ -552,7 +552,7 @@ theorem gfCollectAvail_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f : ℕ}
     · have hap_succ : availPrefix M X.toFinset h' (i + 1) = ap := by
         rw [availPrefix_succ]
         change (if ap.length < h' ∧ Disjoint (B i).toFinset X.toFinset then ap ++ [i] else ap) = ap
-        simp only [show ¬ ap.length < h' by omega, false_and, ↓reduceIte]
+        simp only [show ¬ ap.length < h' by wr_omega, false_and, ↓reduceIte]
       rw [hap_succ]
       sep_run
   · have hlen_fin : (availPrefix M X.toFinset h' h).length = h' := by
@@ -643,8 +643,8 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
       let G := x.1; let S := x.2.2.2.2
       140 * G.n + 100 * G.m + 100 * S.length + 240) := by
   sep_enter ⟨G, M, h, avail, S⟩ with hG hMod hMnd hSlt havail hWnd hrep0 hmarkB0 hcg0 hgfit hcgfit
-  set W := S.map (avail.getD · 0)
-  set B : ℕ → List ℕ := fun i => M.branch.getD i []
+  wr_set W := S.map (avail.getD · 0)
+  wr_set B : ℕ → List ℕ := fun i => M.branch.getD i []
   have hWlen : W.length = S.length := List.length_map ..
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
@@ -672,14 +672,14 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
      Assn.list availA avail, Assn.list wBuf S,
      Assn.list rep (List.range v ++ rep0.drop v),
      Assn.list markB markB0, Assn.list cgBuf cg0]⟩
-  · have hlen_r : (List.range v ++ rep0.drop v).length = G.n := by simp [hrep0]; omega
+  · have hlen_r : (List.range v ++ rep0.drop v).length = G.n := by simp [hrep0]; wr_omega
     have hset : (List.range v ++ rep0.drop v).set v v = List.range (v + 1) ++ rep0.drop (v + 1) := by
-      have hdrop : rep0.drop v = rep0[v]'(by omega) :: rep0.drop (v + 1) := List.drop_eq_getElem_cons (by omega)
+      have hdrop : rep0.drop v = rep0[v]'(by wr_omega) :: rep0.drop (v + 1) := List.drop_eq_getElem_cons (by wr_omega)
       rw [hdrop, List.set_append, List.length_range]
       simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero, List.range_succ,
         List.append_assoc, List.singleton_append]
     sep_step
-  · rw [show rep0.drop G.n = [] from List.drop_eq_nil_of_le (by omega), List.append_nil]
+  · rw [show rep0.drop G.n = [] from List.drop_eq_nil_of_le (by wr_omega), List.append_nil]
     -- `x := fillP(markB, n, 0)`
     sep_step from (markB0, 0)
     rw [hmarkB0]
@@ -699,7 +699,7 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
         Assn.list markB (repMarkArray M (W.take t) G.n),
         Assn.list cgBuf cg0]⟩) with ⟨t_bi, t_lo, t_hi, t_r, t_pos⟩
     · dsimp only
-      have htW : t < W.length := by omega
+      have htW : t < W.length := by wr_omega
       have hdrop_eq : W.drop t = W[t]'htW :: W.drop (t + 1) := List.drop_eq_getElem_cons htW
       have hrem_split : ((W.drop t).map fun bi => (B bi).length).sum =
           (B (W[t]'htW)).length + ((W.drop (t + 1)).map fun bi => (B bi).length).sum := by
@@ -714,14 +714,14 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
         rcases (hMod.2.2.2.1 _ hbi_lt).nonempty with ⟨⟨v, hv⟩⟩
         change v ∈ B (W[t]'htW) at hv; rw [hnil] at hv; exact List.not_mem_nil hv
       have hBpos : 0 < (B (W[t]'htW)).length := List.length_pos_of_ne_nil hBne
-      have hsm := start_mono B (show W[t]'htW + 1 ≤ h by omega)
+      have hsm := start_mono B (show W[t]'htW + 1 ≤ h by wr_omega)
       have hss := start_succ B (W[t]'htW)
-      have hO0 : (offsets h B)[W[t]'htW]'(by omega) = start B (W[t]'htW) := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega)]
-      have hO1 : (offsets h B)[W[t]'htW + 1]'(by omega) = start B (W[t]'htW) + (B (W[t]'htW)).length := by
-        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by omega), start_succ]
-      have hT0 : (targets h B)[start B (W[t]'htW)]'(by omega) = (B (W[t]'htW)).headD 0 := by
-        have h1 : (targets h B)[start B (W[t]'htW) + 0]'(by omega) = (B (W[t]'htW)).getD 0 0 := by
+      have hO0 : (offsets h B)[W[t]'htW]'(by wr_omega) = start B (W[t]'htW) := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega)]
+      have hO1 : (offsets h B)[W[t]'htW + 1]'(by wr_omega) = start B (W[t]'htW) + (B (W[t]'htW)).length := by
+        rw [← List.getD_eq_getElem _ 0, offsets_getD B (by wr_omega), start_succ]
+      have hT0 : (targets h B)[start B (W[t]'htW)]'(by wr_omega) = (B (W[t]'htW)).headD 0 := by
+        have h1 : (targets h B)[start B (W[t]'htW) + 0]'(by wr_omega) = (B (W[t]'htW)).getD 0 0 := by
           rw [← List.getD_eq_getElem _ 0, targets_getD hbi_lt hBpos]
         have h2 : (B (W[t]'htW)).getD 0 0 = (B (W[t]'htW)).headD 0 := by
           cases B (W[t]'htW) <;> rfl
@@ -748,8 +748,8 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
       sep_step -- mem[markB + r] := 1
       rw [← repMarkArray_take_succ M G.n htW]
       -- Inner loop: `for pos in lo .. hi { mem[rep + mem[brVerts + pos]] := r }`
-      set r0 := (B (W[t]'htW)).headD 0
-      set rep_t := repArray M (W.take t) G.n
+      wr_set r0 := (B (W[t]'htW)).headD 0
+      wr_set rep_t := repArray M (W.take t) G.n
       have hsv0 : setValList ((B (W[t]'htW)).take (start B (W[t]'htW) - start B (W[t]'htW))) r0 rep_t = rep_t := by
         simp [setValList]
       sep_apply (congrArg (Assn.list rep) hsv0).symm
@@ -764,20 +764,20 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
           Assn.list rep (setValList ((B (W[t]'htW)).take (pos - start B (W[t]'htW))) r0 rep_t),
           Assn.list markB (repMarkArray M (W.take (t + 1)) G.n),
           Assn.list cgBuf cg0]⟩
-      · obtain ⟨q, rfl⟩ : ∃ q, pos = start B (W[t]'htW) + q := ⟨pos - start B (W[t]'htW), by omega⟩
-        have hq : q < (B (W[t]'htW)).length := by omega
+      · obtain ⟨q, rfl⟩ : ∃ q, pos = start B (W[t]'htW) + q := ⟨pos - start B (W[t]'htW), by wr_omega⟩
+        have hq : q < (B (W[t]'htW)).length := by wr_omega
         rw [Nat.add_sub_cancel_left]
-        have hTq : (targets h B)[start B (W[t]'htW) + q]'(by omega) = (B (W[t]'htW))[q]'hq := by
+        have hTq : (targets h B)[start B (W[t]'htW) + q]'(by wr_omega) = (B (W[t]'htW))[q]'hq := by
           rw [← List.getD_eq_getElem _ 0, targets_getD hbi_lt hq, List.getD_eq_getElem _ _ hq]
         have hvlt : (B (W[t]'htW))[q]'hq < G.n := hMod.2.2.1 _ hbi_lt _ (List.getElem_mem hq)
         have hrep_len : (setValList ((B (W[t]'htW)).take q) r0 rep_t).length = G.n := by
           rw [length_setValList, length_repArray]
-        have hTq_lt : (targets h B)[start B (W[t]'htW) + q]'(by omega) < G.n := hTq ▸ hvlt
+        have hTq_lt : (targets h B)[start B (W[t]'htW) + q]'(by wr_omega) < G.n := hTq ▸ hvlt
         have hstep_eq :
             (setValList ((B (W[t]'htW)).take q) r0 rep_t).set
-              ((targets h B)[start B (W[t]'htW) + q]'(by omega)) r0 =
+              ((targets h B)[start B (W[t]'htW) + q]'(by wr_omega)) r0 =
             setValList ((B (W[t]'htW)).take (start B (W[t]'htW) + q + 1 - start B (W[t]'htW))) r0 rep_t := by
-          rw [hTq, show start B (W[t]'htW) + q + 1 - start B (W[t]'htW) = q + 1 by omega,
+          rw [hTq, show start B (W[t]'htW) + q + 1 - start B (W[t]'htW) = q + 1 by wr_omega,
             ← setValList_take_succ hq]
         sep_step
       · have hfin_rep :
@@ -786,16 +786,16 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
           rw [Nat.add_sub_cancel_left, List.take_length, ← repArray_take_succ M G.n htW]
         exact hfin_rep
     · -- After Loop 2: `W.take S.length = W`, and now write `cgBuf`!
-      rw [show W.take S.length = W from List.take_of_length_le (by omega)]
-      set φ := branchContractMap M W
-      set repW := repArray M W G.n
+      rw [show W.take S.length = W from List.take_of_length_le (by wr_omega)]
+      wr_set φ := branchContractMap M W
+      wr_set repW := repArray M W G.n
       have hrepW_len : repW.length = G.n := length_repArray M W G.n
       have hcg_split : cg0 = [cg0.getD 0 0, cg0.getD 1 0] ++ cg0.drop 2 := by
         cases hc0 : cg0 with
-        | nil => rw [hc0] at hcg0; simp at hcg0; omega
+        | nil => rw [hc0] at hcg0; simp at hcg0; wr_omega
         | cons a t =>
           cases ht : t with
-          | nil => rw [hc0, ht] at hcg0; simp at hcg0; omega
+          | nil => rw [hc0, ht] at hcg0; simp at hcg0; wr_omega
           | cons b rest => rfl
       have hg_enc : G.encode = [G.n, G.m] ++ edgeCells G.edges := graph_encode_split G
       sep_apply (congrArg (Assn.list gAddr) hg_enc)
@@ -809,7 +809,7 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
       sep_step -- mem[cgBuf] := n
       sep_step -- mem[cgBuf + 1] := m
       -- Loop 3: map edges `0 .. m - 1`
-      set esC := G.edges.map fun e => (φ e.1, φ e.2)
+      wr_set esC := G.edges.map fun e => (φ e.1, φ e.2)
       have hesC_len : esC.length = G.m := by simp [esC, Graph.m]
       have hcg_d2_len : (cg0.drop 2).length = G.m + G.m := by simp [hcg0]
       have hce0 : edgeCells (esC.take 0) ++ (cg0.drop 2).drop (0 + 0) = cg0.drop 2 := by simp [edgeCells]
@@ -826,51 +826,51 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
           Assn.list (cgBuf + 2) (edgeCells (esC.take j) ++ (cg0.drop 2).drop (j + j))]⟩
       · have hec_len : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
         have hec_t_len : (edgeCells (esC.take j)).length = j + j := by
-          rw [length_edgeCells, List.length_take_of_le (by omega)]
+          rw [length_edgeCells, List.length_take_of_le (by wr_omega)]
         have hcur_len : (edgeCells (esC.take j) ++ (cg0.drop 2).drop (j + j)).length = G.m + G.m := by
-          simp [hec_t_len]; omega
+          simp [hec_t_len]; wr_omega
         have he_mem : G.edges.getD j (0, 0) ∈ G.edges := by
           rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi
         have hu_lt : (G.edges.getD j (0, 0)).1 < G.n := (hG _ he_mem).1
         have hv_lt : (G.edges.getD j (0, 0)).2 < G.n := (hG _ he_mem).2
-        have hU : (edgeCells G.edges)[j + j]'(by omega) = (G.edges.getD j (0, 0)).1 :=
+        have hU : (edgeCells G.edges)[j + j]'(by wr_omega) = (G.edges.getD j (0, 0)).1 :=
           edgeCells_getElem_fst hhi _
-        have hV : (edgeCells G.edges)[j + j + 1]'(by omega) = (G.edges.getD j (0, 0)).2 :=
+        have hV : (edgeCells G.edges)[j + j + 1]'(by wr_omega) = (G.edges.getD j (0, 0)).2 :=
           edgeCells_getElem_snd hhi _
-        have hru : repW[(edgeCells G.edges)[j + j]'(by omega)]'(by omega) = φ (G.edges.getD j (0, 0)).1 := by
+        have hru : repW[(edgeCells G.edges)[j + j]'(by wr_omega)]'(by wr_omega) = φ (G.edges.getD j (0, 0)).1 := by
           rw [← List.getD_eq_getElem repW 0, hU, repArray_getD hu_lt hWdisj]
-        have hrv : repW[(edgeCells G.edges)[j + j + 1]'(by omega)]'(by omega) = φ (G.edges.getD j (0, 0)).2 := by
+        have hrv : repW[(edgeCells G.edges)[j + j + 1]'(by wr_omega)]'(by wr_omega) = φ (G.edges.getD j (0, 0)).2 := by
           rw [← List.getD_eq_getElem repW 0, hV, repArray_getD hv_lt hWdisj]
         have hdrop2 : (cg0.drop 2).drop (j + j) =
-            (cg0.drop 2)[j + j]'(by omega) :: (cg0.drop 2)[j + j + 1]'(by omega) ::
+            (cg0.drop 2)[j + j]'(by wr_omega) :: (cg0.drop 2)[j + j + 1]'(by wr_omega) ::
               (cg0.drop 2).drop (j + 1 + (j + 1)) := by
           have hd1 : (cg0.drop 2).drop (j + j) =
-              (cg0.drop 2)[j + j]'(by omega) :: (cg0.drop 2).drop (j + j + 1) :=
-            List.drop_eq_getElem_cons (by omega)
+              (cg0.drop 2)[j + j]'(by wr_omega) :: (cg0.drop 2).drop (j + j + 1) :=
+            List.drop_eq_getElem_cons (by wr_omega)
           have hd2 : (cg0.drop 2).drop (j + j + 1) =
-              (cg0.drop 2)[j + j + 1]'(by omega) :: (cg0.drop 2).drop (j + j + 1 + 1) :=
-            List.drop_eq_getElem_cons (by omega)
-          rw [hd1, hd2, show j + j + 1 + 1 = j + 1 + (j + 1) by omega]
+              (cg0.drop 2)[j + j + 1]'(by wr_omega) :: (cg0.drop 2).drop (j + j + 1 + 1) :=
+            List.drop_eq_getElem_cons (by wr_omega)
+          rw [hd1, hd2, show j + j + 1 + 1 = j + 1 + (j + 1) by wr_omega]
         sep_step -- mem[cgBuf + 2 + j + j] := mem[rep + mem[gAddr + 2 + j + j]]
         sep_step -- mem[cgBuf + 2 + j + j + 1] := mem[rep + mem[gAddr + 2 + j + j + 1]]
         rw [hru, hrv, hdrop2]
         have hsets :
-            ((edgeCells (esC.take j) ++ (cg0.drop 2)[j + j]'(by omega) ::
-              (cg0.drop 2)[j + j + 1]'(by omega) :: (cg0.drop 2).drop (j + 1 + (j + 1))).set
+            ((edgeCells (esC.take j) ++ (cg0.drop 2)[j + j]'(by wr_omega) ::
+              (cg0.drop 2)[j + j + 1]'(by wr_omega) :: (cg0.drop 2).drop (j + 1 + (j + 1))).set
               (j + j) (φ (G.edges.getD j (0, 0)).1)).set (j + j + 1) (φ (G.edges.getD j (0, 0)).2) =
             edgeCells (esC.take (j + 1)) ++ (cg0.drop 2).drop (j + 1 + (j + 1)) := by
           rw [List.set_append, hec_t_len]
           simp only [lt_irrefl, ↓reduceIte, Nat.sub_self, List.set_cons_zero]
           rw [List.set_append, hec_t_len]
-          simp only [show ¬ j + j + 1 < j + j by omega, ↓reduceIte,
-            show j + j + 1 - (j + j) = 1 by omega, List.set_cons_succ, List.set_cons_zero]
+          simp only [show ¬ j + j + 1 < j + j by wr_omega, ↓reduceIte,
+            show j + j + 1 - (j + j) = 1 by wr_omega, List.set_cons_succ, List.set_cons_zero]
           rw [show edgeCells (esC.take (j + 1)) =
             edgeCells (esC.take j) ++ [φ (G.edges.getD j (0, 0)).1, φ (G.edges.getD j (0, 0)).2]
             from edgeCells_map_take_succ hhi]
           simp [List.append_assoc]
         rw [hsets]
-      · rw [show esC.take G.m = esC from List.take_of_length_le (by omega),
-          show (cg0.drop 2).drop (G.m + G.m) = [] from List.drop_eq_nil_of_le (by omega),
+      · rw [show esC.take G.m = esC from List.take_of_length_le (by wr_omega),
+          show (cg0.drop 2).drop (G.m + G.m) = [] from List.drop_eq_nil_of_le (by wr_omega),
           List.append_nil]
         have hg_merge : Assn.list gAddr [G.n, G.m] * Assn.list (gAddr + 2) (edgeCells G.edges) =
             Assn.list gAddr G.encode := by
@@ -885,7 +885,7 @@ theorem gfBuildContracted_meets {w : ℕ} (hw : 1 < 2 ^ w) {p : Program} {f fill
         sep_apply hcg_merge
         sep_run
     · have hWsumZ : (((W.map fun bi => (B bi).length).sum : ℕ) : ℤ) ≤ (G.n : ℤ) := Nat.cast_le.mpr hWsum
-      simp only [List.drop_zero, Nat.sub_zero]; push_cast at hWsumZ ⊢; linarith
+      simp only [List.drop_zero, Nat.sub_zero]; push_cast at hWsumZ ⊢; wr_linarith
 
 /-! ## Procedure 4: `gfTryExit` (calls `gfBuildContracted`, `Wram.incBuild`, `Flow.disjointPaths`) -/
 
@@ -986,8 +986,8 @@ private lemma incAssn_le_block (o : ℕ) {G : Graph} (hG : G.IsValid) :
         Assn.block (o + G.n + 1) (G.m + G.m) *
         Assn.block (o + G.n + 1 + (G.m + G.m)) (G.m + G.m) := by gcongr
     _ = Assn.block o (G.n + 1 + (G.m + G.m) + (G.m + G.m)) := by
-        rw [show o + G.n + 1 = o + (G.n + 1) by omega, ← Assn.block_add,
-          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by omega,
+        rw [show o + G.n + 1 = o + (G.n + 1) by wr_omega, ← Assn.block_add,
+          show o + (G.n + 1) + (G.m + G.m) = o + (G.n + 1 + (G.m + G.m)) by wr_omega,
           ← Assn.block_add]
 
 theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
@@ -1000,8 +1000,8 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
     Meets w p f ((gfTryExitSpec w).withCost fun x _ =>
       gfTryExitCost x.1.n x.1.m x.2.2.2.1.length x.2.2.2.2.2.1.length) := by
   sep_enter ⟨G, M, h, X, avail, S, r⟩ with hG hMod hMnd hXlt hSlt havail hWnd hrep0 hmarkB0 hcg0 hgfit hcgfit hhpfit
-  set W := S.map (avail.getD · 0)
-  set C := contractOnBranches G M W
+  wr_set W := S.map (avail.getD · 0)
+  wr_set C := contractOnBranches G M W
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
     rcases List.mem_map.mp hbi with ⟨idx, hidx, rfl⟩
@@ -1028,7 +1028,7 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
   -- Call `incP(cgBuf, hptr)` on `C`
   have htank_eq : trySliceSize G.n G.m + r =
       (C.n + 1 + (C.m + C.m) + (C.m + C.m)) + (Flow.flowSpace C.n + r) := by
-    unfold trySliceSize; rw [hCn, hCm]; omega
+    unfold trySliceSize; rw [hCn, hCm]; wr_omega
   sep_apply (congrArg (Assn.tank hptr) htank_eq)
   sep_step from (C, Flow.flowSpace C.n + r)
   -- Compute `o, b, e`
@@ -1037,7 +1037,7 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
   let fi : Flow.FlowInput :=
     ⟨C, setMarksList X (List.replicate G.n 0), repMarkArray M W G.n, List.replicate G.n 1, X.length, r⟩
   have hflH_eq : hptr + C.n + 1 + (C.m + C.m) + (C.m + C.m) =
-      hptr + (C.n + 1 + (C.m + C.m) + (C.m + C.m)) := by omega
+      hptr + (C.n + 1 + (C.m + C.m) + (C.m + C.m)) := by wr_omega
   have hfi_mA : fi.markA.length = fi.G.n := by
     dsimp only [fi]; rw [length_setMarksList, List.length_replicate, hCn]
   have hfi_mB : fi.markB.length = fi.G.n := by
@@ -1045,7 +1045,7 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
   have hfi_mV : fi.markV.length = fi.G.n := by
     dsimp only [fi]; rw [List.length_replicate, hCn]
   have hflH_fit : flH + Flow.flowSpace fi.G.n < 2 ^ w := by
-    dsimp only [fi]; unfold trySliceSize at hhpfit; rw [hflH, hCn, hCm]; omega
+    dsimp only [fi]; unfold trySliceSize at hhpfit; rw [hflH, hCn, hCm]; wr_omega
   sep_apply (congrArg (fun a => Assn.tank a (Flow.flowSpace C.n + r)) hflH_eq).symm
   sep_step from fi
   -- `out` is nonempty because `IsDisjointPathsAnswer` produces `0 :: ...` or `1 :: ...`.
@@ -1072,7 +1072,7 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
   rw [hmsV, hmsX, hmsB] at h_3
   have htank_end : hptr + C.n + 1 + (C.m + C.m) + (C.m + C.m) + Flow.flowSpace C.n =
       hptr + trySliceSize G.n G.m := by
-    unfold trySliceSize; rw [hCn, hCm]; omega
+    unfold trySliceSize; rw [hCn, hCm]; wr_omega
   dsimp only [fi] at h_2 hnxt ⊢
   rw [hCn] at h_2 hnxt
   rw [hCn, hCm] at hflH_eq htank_end hflH
@@ -1080,7 +1080,7 @@ theorem gfTryExit_meets {w : ℕ} {p : Program} {f buildP incP flowP : ℕ}
   have hflow_cost : Flow.disjointPathsCost C.n C.m X.length = Flow.disjointPathsCost G.n G.m X.length := by
     rw [hCn, hCm]
   sep_run
-  · unfold gfTryExitCost; rw [hcost_eq, hflow_cost]; push_cast; omega
+  · unfold gfTryExitCost; rw [hcost_eq, hflow_cost]; push_cast; wr_omega
 
 /-! ## Procedure 5: Subset search `gfFindWitness` over the pre-written subset table -/
 
@@ -1122,7 +1122,7 @@ private lemma subsetsOfSize_nonempty (n r : ℕ) (hr : r ≤ n) :
     0 < (subsetsOfSize n r).length := by
   have hmem : List.range r ∈ subsetsOfSize n r := by
     rw [mem_subsetsOfSize_iff]
-    refine ⟨List.length_range, ?_, fun x hx => by have := List.mem_range.mp hx; omega⟩
+    refine ⟨List.length_range, ?_, fun x hx => by have := List.mem_range.mp hx; wr_omega⟩
     rw [List.pairwise_iff_getElem]
     intro i j hi hj hij
     simp only [List.getElem_range]
@@ -1144,7 +1144,7 @@ private lemma flatten_split_at {L : List (List ℕ)} {K idx : ℕ}
     rw [List.length_flatten]
     have hmap : (L.take idx).map List.length = List.replicate idx K := by
       apply List.ext_getElem
-      · simp; omega
+      · simp; wr_omega
       · intro i hi1 hi2
         simp only [List.getElem_map, List.getElem_replicate]
         exact hK _ (List.mem_of_mem_take (List.getElem_mem _))
@@ -1186,7 +1186,7 @@ private lemma firstWinOpt_none_forall {G : Graph} {M : MinorModel} {X avail : Li
     {subs : List (List ℕ)} {idx : ℕ} (h : firstWinOpt G M X avail subs idx = none) :
     ∀ j < idx, ¬ hasExit G M X avail (subs.getD j []) := by
   induction idx with
-  | zero => intro j hj; omega
+  | zero => intro j hj; wr_omega
   | succ idx ih =>
     unfold firstWinOpt at h
     cases hprev : firstWinOpt G M X avail subs idx with
@@ -1232,7 +1232,7 @@ private lemma exists_subset_hasExit {G : Graph} (hG : G.IsValid)
     rcases List.mem_map.mp hidx with ⟨bi, hbi, rfl⟩
     have hlt1 : avail.idxOf bi < avail.length := List.idxOf_lt_length_of_mem (hW_in_avail bi hbi)
     have hlen_le : avail.length ≤ 2 * X.length + δ := List.length_take_le ..
-    omega
+    wr_omega
   have hidxs_nd : idxs.Nodup := by
     refine List.Nodup.map_on ?_ hWnd
     intro a ha b hb heq
@@ -1250,7 +1250,7 @@ private lemma exists_subset_hasExit {G : Graph} (hG : G.IsValid)
   unfold hasExit
   rw [List.getD_eq_getElem _ _ hj]
   dsimp only
-  set W' := subs[j].map (avail.getD · 0)
+  wr_set W' := subs[j].map (avail.getD · 0)
   have hW'_fin : W'.toFinset = W.toFinset := by
     ext bi
     simp only [W', List.mem_toFinset, List.mem_map]
@@ -1366,8 +1366,8 @@ private lemma isDisjointPathsAnswer_iff_hasExit {G : Graph} (hG : G.IsValid)
           (branchRepSet M (S.map (avail.getD · 0)) : Set ℕ) ps ∧
         ps.length = X.length ∧ out = 0 :: ps.length :: ps.flatMap Path.encode) ∧
     (out.headD 0 ≠ 0 → ¬ hasExit G M X avail S) := by
-  set W := S.map (avail.getD · 0)
-  set C := contractOnBranches G M W
+  wr_set W := S.map (avail.getD · 0)
+  wr_set C := contractOnBranches G M W
   have hWlt : ∀ bi ∈ W, bi < h := by
     intro bi hbi
     rcases List.mem_map.mp hbi with ⟨idx, hidx, rfl⟩
@@ -1402,7 +1402,7 @@ private lemma isDisjointPathsAnswer_iff_hasExit {G : Graph} (hG : G.IsValid)
     · rw [hout] at hne; exact absurd rfl hne
     · intro hPaths
       have hle := (C.hasDisjointPaths_iff_le_minCut hCvalid hXsub hZsub).mp hPaths
-      omega
+      wr_omega
 
 private noncomputable def gfTankState (G : Graph) (M : MinorModel) (X avail : List ℕ)
     (subs : List (List ℕ)) (hptr r idx : ℕ) : Assn :=
@@ -1433,28 +1433,28 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
       gfFindWitnessCost x.1.n x.1.m x.2.2.2.1.length x.2.2.2.2.1) := by
   sep_enter ⟨G, M, h, X, δ, r⟩ with hG hXnd hXlt hh hM hMnd havail_len hrep0 hmarkB0 hcg0 hgfit hcgfit hsubfit hhpfit houtfit
   have hMod : M.IsModel (completeGraph h) G := hM.1
-  set k := X.length
-  set K := k + δ
-  set subs := subsetsOfSize (2 * k + δ) K
-  set avail := availPrefix M X.toFinset (2 * k + δ) h
-  set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
-  set slSz := trySliceSize G.n G.m
-  have hsubs_pos : 0 < subs.length := subsetsOfSize_nonempty (2 * k + δ) K (by omega)
-  have hslSz_pos : 0 < slSz := by unfold slSz trySliceSize Flow.flowSpace; omega
+  wr_set k := X.length
+  wr_set K := k + δ
+  wr_set subs := subsetsOfSize (2 * k + δ) K
+  wr_set avail := availPrefix M X.toFinset (2 * k + δ) h
+  wr_set incSz := G.n + 1 + (G.m + G.m) + (G.m + G.m)
+  wr_set slSz := trySliceSize G.n G.m
+  have hsubs_pos : 0 < subs.length := subsetsOfSize_nonempty (2 * k + δ) K (by wr_omega)
+  have hslSz_pos : 0 < slSz := by unfold slSz trySliceSize Flow.flowSpace; wr_omega
   have hslSz_eq : incSz + 14 * G.n + 5 = slSz := by
-    unfold incSz slSz trySliceSize Flow.flowSpace; omega
+    unfold incSz slSz trySliceSize Flow.flowSpace; wr_omega
   have hsubs_len_K : ∀ s ∈ subs, s.length = K := fun s hs => (mem_subsetsOfSize_iff.mp hs).1
   have hsubs_lt : ∀ s ∈ subs, ∀ idx ∈ s, idx < avail.length := fun s hs idx hidx => by
-    have := (mem_subsetsOfSize_iff.mp hs).2.2 idx hidx; omega
+    have := (mem_subsetsOfSize_iff.mp hs).2.2 idx hidx; wr_omega
   have havail_lt : ∀ bi ∈ avail, bi < h := fun bi hbi => (availPrefix_mem_lt hbi).1
   have havail_nd : avail.Nodup := availPrefix_nodup M X.toFinset (2 * k + δ) h
   have hslSz_fit : slSz < 2 ^ w := by
     have h1 : slSz ≤ subs.length * slSz := Nat.le_mul_of_pos_left slSz hsubs_pos
-    omega
-  have hincSz_fit : incSz < 2 ^ w := by unfold incSz slSz trySliceSize Flow.flowSpace at *; omega
+    wr_omega
+  have hincSz_fit : incSz < 2 ^ w := by unfold incSz slSz trySliceSize Flow.flowSpace at *; wr_omega
   -- 6 initialization steps
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
-  have hinc_eq : incSz_1 = incSz := by unfold incSz; omega
+  have hinc_eq : incSz_1 = incSz := by unfold incSz; wr_omega
   have hsl_eq : slSz_1 = slSz := by rw [hinc_eq] at hslSz_1; rw [hslSz_1]; exact hslSz_eq
   subst hinc_eq; subst hsl_eq
   have hts0 : gfTankState G M X avail subs hptr r 0 = Assn.tank hptr (subs.length * slSz + r) := by
@@ -1507,7 +1507,7 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
       sep_step
       · -- Split `subs.flatten` around `subs[idx]`
         obtain ⟨hflat, hpref_len⟩ := flatten_split_at hsubs_len_K hhi
-        set S := subs[idx]'hhi
+        wr_set S := subs[idx]'hhi
         have hS_len : S.length = K := hsubs_len_K S (List.getElem_mem hhi)
         have hS_pw : S.Pairwise (· < ·) := (mem_subsetsOfSize_iff.mp (List.getElem_mem hhi)).2.1
         have hS_nd : S.Nodup := hS_pw.imp fun h => Nat.ne_of_lt h
@@ -1530,16 +1530,16 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
             Assn.tank (hptr + idx * slSz) (slSz + ((subs.length - (idx + 1)) * slSz + r)) := by
           simp only [gfTankState, hfw]
           congr 2
-          have hsub_eq : subs.length - idx = 1 + (subs.length - (idx + 1)) := by omega
-          rw [hsub_eq, Nat.add_mul, Nat.one_mul]; dsimp only [slSz]; omega
+          have hsub_eq : subs.length - idx = 1 + (subs.length - (idx + 1)) := by wr_omega
+          rw [hsub_eq, Nat.add_mul, Nat.one_mul]; dsimp only [slSz]; wr_omega
         sep_apply hsub_split
         sep_apply hts_cur
         have hidxK_fit : subTbl + idx * K < 2 ^ w := by
-          have h1 : idx * K ≤ subs.length * K := Nat.mul_le_mul_right K (by omega)
-          omega
+          have h1 : idx * K ≤ subs.length * K := Nat.mul_le_mul_right K (by wr_omega)
+          wr_omega
         have hcurH_fit : hptr + idx * slSz + slSz < 2 ^ w := by
-          have h1 : (idx + 1) * slSz ≤ subs.length * slSz := Nat.mul_le_mul_right slSz (by omega)
-          rw [Nat.add_mul, Nat.one_mul] at h1; omega
+          have h1 : (idx + 1) * slSz ≤ subs.length * slSz := Nat.mul_le_mul_right slSz (by wr_omega)
+          rw [Nat.add_mul, Nat.one_mul] at h1; wr_omega
         sep_step from (G, M, h, X, avail, S, (subs.length - (idx + 1)) * slSz + r)
         sep_apply hsub_split.symm
         have hrep_len' : (repArray M (S.map (avail.getD · 0)) G.n).length = G.n :=
@@ -1566,7 +1566,7 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
           sep_step; sep_step; sep_step; sep_step
           sep_apply (Assn.block_add hptr (idx * slSz) incSz).symm
           have hcur_next : hptr + idx * slSz + slSz = hptr + (idx + 1) * slSz := by
-            rw [Nat.add_mul, Nat.one_mul]; omega
+            rw [Nat.add_mul, Nat.one_mul]; wr_omega
           rw [hcur_next]
           have hts_next :
               Assn.block hptr (idx * slSz + incSz) *
@@ -1608,14 +1608,14 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
           sep_apply (Assn.list_le_block (rfl : out.length = out.length))
           sep_apply (Assn.block_add (hptr + idx * slSz + incSz) out.length (Flow.flowSpace G.n - out.length)).symm
           have hfl_add : out.length + (Flow.flowSpace G.n - out.length) = Flow.flowSpace G.n := by
-            unfold Flow.flowSpace; omega
+            unfold Flow.flowSpace; wr_omega
           rw [hfl_add]
           sep_apply (Assn.block_add (hptr + idx * slSz) incSz (Flow.flowSpace G.n)).symm
           have hinc_fl : incSz + Flow.flowSpace G.n = slSz := rfl
           rw [hinc_fl]
           sep_apply (Assn.block_add hptr (idx * slSz) slSz).symm
           have hcur_next : hptr + idx * slSz + slSz = hptr + (idx + 1) * slSz := by
-            rw [Nat.add_mul, Nat.one_mul]; omega
+            rw [Nat.add_mul, Nat.one_mul]; wr_omega
           have hblk_next : idx * slSz + slSz = (idx + 1) * slSz := by
             rw [Nat.add_mul, Nat.one_mul]
           rw [hcur_next, hblk_next]
@@ -1665,12 +1665,12 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
       have hwinIdx_fit : winIdx < 2 ^ w := by
         have h1 : winIdx < subs.length * slSz :=
           lt_of_lt_of_le hwin_lt (Nat.le_mul_of_pos_right subs.length hslSz_pos)
-        omega
+        wr_omega
       have hwinFlow_fit : hptr + winIdx * slSz + incSz < 2 ^ w := by
-        have h1 : (winIdx + 1) * slSz ≤ subs.length * slSz := Nat.mul_le_mul_right slSz (by omega)
+        have h1 : (winIdx + 1) * slSz ≤ subs.length * slSz := Nat.mul_le_mul_right slSz (by wr_omega)
         rw [Nat.add_mul, Nat.one_mul] at h1
-        have h2 : incSz < slSz := by unfold incSz slSz trySliceSize Flow.flowSpace; omega
-        omega
+        have h2 : incSz < slSz := by unfold incSz slSz trySliceSize Flow.flowSpace; wr_omega
+        wr_omega
       sep_step; sep_step
       have hmerge_om : (outMeta ↦ winIdx) * ((outMeta + 1) ↦ (hptr + winIdx * slSz + incSz)) =
           Assn.list outMeta [winIdx, hptr + winIdx * slSz + incSz] := by
@@ -1683,13 +1683,13 @@ theorem gfFindWitness_meets {w : ℕ} (hw : 14 < 2 ^ w) {p : Program} {f tryP : 
     have hmul : subs.length * (gfTryExitCost G.n G.m k K + 60) + subs.length * 9 ≤
         subs.length * (gfTryExitCost G.n G.m k K + 80) := by
       rw [← Nat.mul_add]
-      exact Nat.mul_le_mul_left subs.length (by omega)
+      exact Nat.mul_le_mul_left subs.length (by wr_omega)
     have hmulZ : ((subs.length * (gfTryExitCost G.n G.m k K + 60) + subs.length * 9 : ℕ) : ℤ) ≤
         ((subs.length * (gfTryExitCost G.n G.m k K + 80) : ℕ) : ℤ) := Nat.cast_le.mpr hmul
     simp only [Nat.sub_zero]
     push_cast at hmulZ ⊢
     dsimp only [subs, K] at hmulZ ⊢
-    linarith
+    wr_linarith
   · simp [firstWinOpt]
 
 /-- Combined module of the witnessing-clique search helpers (`gfMarkX`, `gfCollectAvail`,

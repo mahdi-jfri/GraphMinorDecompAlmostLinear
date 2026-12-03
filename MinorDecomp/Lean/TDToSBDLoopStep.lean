@@ -27,7 +27,7 @@ private lemma edgeSetWork_eq (H : HGraph ℕ ℕ) (C : List ℕ) :
   unfold edgeSetWork
   induction C with
   | nil => simp
-  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at *; omega
+  | cons e C ih => simp only [List.map_cons, List.sum_cons, List.length_cons] at *; wr_omega
 
 wram_def tdsStep (oneP : ℕ)
     (descP, ordP, brP, hdP, nxP, arP, cP, vOutP, bdOutP, gBdOutP, tcP, moP, ohP, o2P, om2P,
@@ -125,28 +125,28 @@ theorem tdsStep_meets {w : ℕ} {p : Program} {f oneP : ℕ}
   have hbl : X.brL.length = X.D.k := length_fnL _ _
   have hal : ar.length = X.N + X.D.k := by obtain ⟨_, hst⟩ := hI.st; exact hst.len
   have huk : X.ord.getD j 0 < X.D.k := X.ordAt_lt hj
-  have hu : X.ord[j]'(by omega) = X.ord.getD j 0 := getElem_eq_of_getD _ rfl
-  have hbr : X.brL[X.ord[j]'(by omega)]'(by omega) = X.flagF X.IsBr ⟨_, huk⟩ :=
+  have hu : X.ord[j]'(by wr_omega) = X.ord.getD j 0 := getElem_eq_of_getD _ rfl
+  have hbr : X.brL[X.ord[j]'(by wr_omega)]'(by wr_omega) = X.flagF X.IsBr ⟨_, huk⟩ :=
     getElem_eq_of_getD _ (by rw [hu]; exact X.getD_brL ⟨_, huk⟩)
   sep_step with hb
   have hbv : b = (X.ordNode hj).1 := hb.trans hu
   clear hb
   have hbk : b < X.D.k := by rw [hbv]; exact (X.ordNode hj).2
-  have hbr' : X.brL[b]'(by omega) = X.flagF X.IsBr (X.ordNode hj) :=
+  have hbr' : X.brL[b]'(by wr_omega) = X.flagF X.IsBr (X.ordNode hj) :=
     getElem_eq_of_getD _ (by rw [hbv]; exact X.getD_brL (X.ordNode hj))
   clear hbr
   have hfl := X.flagF_le X.IsBr (X.ordNode hj)
   by_cases hsp : X.IsBr (X.ordNode hj) ∧ X.ordNode hj ≠ c
-  · have hf : X.brL[b]'(by omega) ≠ 0 := by
+  · have hf : X.brL[b]'(by wr_omega) ≠ 0 := by
       rw [hbr']; exact Nat.pos_iff_ne_zero.mp (X.flagF_pos.mpr hsp.1)
     have hbc : b ≠ c.1 := by rw [hbv]; exact fun h => hsp.2 (Fin.ext h)
     subst hbv
-    have hsll := X.validSLL_bk (X.ordNode hj).1 (by omega)
+    have hsll := X.validSLL_bk (X.ordNode hj).1 (by wr_omega)
     have hbk1 := X.length_bk
     have hsb : ∀ s ∈ bucketSlots X.allPush (X.ordNode hj).1, s ≤ ar.length := fun s hs => by
       have := (X.allPush_bounds _ (mem_bucketSlots.mp hs)).2
       dsimp only at this
-      omega
+      wr_omega
     have hsl' : (bucketSlots X.allPush (X.ordNode hj).1).length = (X.kidsI (X.ordNode hj)).card :=
       LeafCtx.length_slots
     have hkb := X.card_kidsI_le (X.ordNode hj)
@@ -171,17 +171,17 @@ theorem tdsStep_meets {w : ℕ} {p : Program} {f oneP : ℕ}
     have hcbl : (copyVals ar (bucketSlots X.allPush (X.ordNode hj).1) ++
         cb.drop (bucketSlots X.allPush (X.ordNode hj).1).length).length = cb.length := by
       rw [List.length_append, length_copyVals, List.length_drop]
-      omega
-    have hNb : X.N + (X.ordNode hj).1 < ar.length := by omega
+      wr_omega
+    have hNb : X.N + (X.ordNode hj).1 < ar.length := by wr_omega
     sep_run
   · have hI' := LeafCtx.loopInv_skip hj hsp hI
     by_cases hbz : X.IsBr (X.ordNode hj)
     · have hbc : b = c.1 := by
         rw [hbv]; by_contra h; exact hsp ⟨hbz, fun h' => h (congrArg Fin.val h')⟩
-      have hf : X.brL[b]'(by omega) ≠ 0 := by
+      have hf : X.brL[b]'(by wr_omega) ≠ 0 := by
         rw [hbr']; exact Nat.pos_iff_ne_zero.mp (X.flagF_pos.mpr hbz)
       sep_run
-    · have hf : X.brL[b]'(by omega) = 0 := by rw [hbr']; exact X.flagF_eq_zero.mpr hbz
+    · have hf : X.brL[b]'(by wr_omega) = 0 := by rw [hbr']; exact X.flagF_eq_zero.mpr hbz
       sep_run
 
 end MinorDecomp

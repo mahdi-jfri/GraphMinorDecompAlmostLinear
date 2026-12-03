@@ -67,8 +67,8 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
     (hp : prog.procs[f]? = some emitOnePartLabelProg) :
     Meets w prog f ((emitOnePartLabelSpec w).withCost fun x _ => emitOnePartLabelCost x.1) := by
   sep_enter ⟨a_i, n_i, idx, partOf, cap⟩ with ha_le hpo_len hcap_ge hpoW houtW hnW hidxW
-  have hw1 : 1 < 2 ^ w := by omega
-  set curFull := (List.range a_i).filter fun p => partOf.getD p n_i == idx
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set curFull := (List.range a_i).filter fun p => partOf.getD p n_i == idx
   have hcurFull_le : curFull.length ≤ a_i := by
     simpa [curFull] using List.length_filter_le (fun p => partOf.getD p n_i == idx) (List.range a_i)
   sep_apply (show Assn.block outPtr cap =
@@ -77,7 +77,7 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
       Assn.block (outPtr + 1 + ((List.range 0).filter fun q => partOf.getD q n_i == idx).length)
         (cap - 1 - ((List.range 0).filter fun q => partOf.getD q n_i == idx).length) by
     simp only [List.range_zero, List.filter_nil, List.length_nil, Assn.list_nil, mul_one, Nat.add_zero, Nat.sub_zero]
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   sep_step -- out := outPtr + 1
   sep_step -- cnt := 0
   sep_step -- p := 0
@@ -93,9 +93,9 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
     (fun st => a_i - st.1)
     from (0, 0)
     with ⟨p, pp_⟩
-  · have hp_lt : p < a_i := by omega
-    set cur := (List.range p).filter fun q => partOf.getD q n_i == idx
-    have hpp_eq : partOf.getD p n_i = partOf[p]'(by omega) := List.getD_eq_getElem _ _ (by omega)
+  · have hp_lt : p < a_i := by wr_omega
+    wr_set cur := (List.range p).filter fun q => partOf.getD q n_i == idx
+    have hpp_eq : partOf.getD p n_i = partOf[p]'(by wr_omega) := List.getD_eq_getElem _ _ (by wr_omega)
     sep_step -- pp := mem[partOfOut + p]
     sep_step -- if pp == idx
     · have hcur_succ : ((List.range (p + 1)).filter fun q => partOf.getD q n_i == idx) = cur ++ [p] := by
@@ -103,17 +103,17 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
         simp [cur, hcond_1]
       have hcur_lt_full : cur.length < curFull.length := by
         have hsp : List.range a_i = List.range (p + 1) ++ (List.range (a_i - (p + 1))).map ((p + 1) + ·) := by
-          apply List.ext_getElem (by simp; omega); intro i hi _
+          apply List.ext_getElem (by simp; wr_omega); intro i hi _
           by_cases h1 : i < p + 1
-          · rw [List.getElem_append_left (by simp; omega)]; simp
-          · rw [List.getElem_append_right (by simp; omega)]; simp; omega
+          · rw [List.getElem_append_left (by simp; wr_omega)]; simp
+          · rw [List.getElem_append_right (by simp; wr_omega)]; simp; wr_omega
         have : curFull = (cur ++ [p]) ++ ((List.range (a_i - (p + 1))).map ((p + 1) + ·)).filter (fun q => partOf.getD q n_i == idx) := by
           simp [curFull, ← hcur_succ, hsp, List.filter_append]
-        rw [this, List.length_append, List.length_append, List.length_singleton]; omega
+        rw [this, List.length_append, List.length_append, List.length_singleton]; wr_omega
       sep_apply (show Assn.block (outPtr + 1 + cur.length) (cap - 1 - cur.length) =
           Assn.block (outPtr + 1 + cur.length) 1 *
           Assn.block (outPtr + 1 + cur.length + 1) (cap - 1 - cur.length - 1) by
-        rw [← Assn.block_add]; congr 1; omega)
+        rw [← Assn.block_add]; congr 1; wr_omega)
       refine se_unpack_block (pre := [Assn.list partOfOut partOf, Assn.block outPtr 1, Assn.list (outPtr + 1) cur])
         (post := [Assn.block (outPtr + 1 + cur.length + 1) (cap - 1 - cur.length - 1)])
         fun cell0 hcell0 => ?_
@@ -131,7 +131,7 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step; sep_step -- out := out + 1
       sep_step -- cnt := cnt + 1
       sep_step -- p := p + 1
-      · rw [hcur_succ, List.length_append, List.length_singleton]; omega
+      · rw [hcur_succ, List.length_append, List.length_singleton]; wr_omega
       · rw [hcur_succ, List.length_append, List.length_singleton]; exact hcnt
     · have hcur_succ : ((List.range (p + 1)).filter fun q => partOf.getD q n_i == idx) = cur := by
         rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil, hpp_eq]
@@ -145,7 +145,7 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
       sep_step -- p := p + 1
       · rw [hcur_succ]
       · rw [hcur_succ]
-  · have hpeq : p = a_i := by omega
+  · have hpeq : p = a_i := by wr_omega
     subst p
     refine se_unpack_block (pre := [Assn.list partOfOut partOf])
       (post := [Assn.list (outPtr + 1) curFull,
@@ -162,11 +162,11 @@ theorem emitOnePartLabel_meets {w : ℕ} {prog : Program} {f : ℕ}
       simp)
     sep_apply (show Assn.block (outPtr + 1 + curFull.length) (cap - 1 - curFull.length) =
         Assn.block (outPtr + (encList curFull).length) (cap - (encList curFull).length) by
-      simp only [encList, List.length_cons]; congr 1 <;> omega)
+      simp only [encList, List.length_cons]; congr 1 <;> wr_omega)
     sep_step -- return out
-    · dsimp only [curFull] at hcap_ge ⊢; simp only [encList, List.length_cons]; omega
-    · dsimp only [curFull] at hcap_ge ⊢; simp only [encList, List.length_cons]; omega
-  · unfold emitOnePartLabelCost; push_cast; omega
+    · dsimp only [curFull] at hcap_ge ⊢; simp only [encList, List.length_cons]; wr_omega
+    · dsimp only [curFull] at hcap_ge ⊢; simp only [encList, List.length_cons]; wr_omega
+  · unfold emitOnePartLabelCost; push_cast; wr_omega
 
 wram_def emitLocalLabelsProg (onePartP : ℕ) (a_i, numParts, padLen, partOfOut, padOut, ePos) {
   rN := numParts + padLen
@@ -211,14 +211,14 @@ theorem encLists_localLabelsOf_length_le {a_i n_i numParts : ℕ} {partOf padPor
     | zero =>
       simp
     | succ k ih =>
-      set pk := partOf.getD k n_i
+      wr_set pk := partOf.getD k n_i
       have hstep : ((List.range numParts).map fun idx =>
           ((List.range (k + 1)).filter fun p => partOf.getD p n_i == idx).length).sum =
           ((List.range numParts).map fun idx =>
             ((List.range k).filter fun p => partOf.getD p n_i == idx).length).sum +
           ((List.range numParts).map fun idx => if pk = idx then 1 else 0).sum := by
         have hadd : ∀ (l : List ℕ) (f g : ℕ → ℕ), (l.map fun x => f x + g x).sum = (l.map f).sum + (l.map g).sum := by
-          intro l f g; induction l with | nil => simp | cons _ _ ih' => simp [ih']; omega
+          intro l f g; induction l with | nil => simp | cons _ _ ih' => simp [ih']; wr_omega
         rw [← hadd]; congr 1; apply List.map_congr_left; intro idx _
         rw [List.range_succ, List.filter_append, List.length_append, List.filter_cons, List.filter_nil]
         change _ + (if (pk == idx) = true then [k] else []).length = _
@@ -233,9 +233,9 @@ theorem encLists_localLabelsOf_length_le {a_i n_i numParts : ℕ} {partOf padPor
       by_cases hkn : pk = n_i
       · have hz : ((List.range numParts).map fun idx => if pk = idx then 1 else 0).sum = 0 := by
           rw [List.sum_eq_zero_iff]; intro x hx; simp at hx; obtain ⟨i, hi, rfl⟩ := hx
-          have hne : pk ≠ i := by omega
+          have hne : pk ≠ i := by wr_omega
           simp [hne]
-        rw [hz]; simp only [hkn, ↓reduceIte]; omega
+        rw [hz]; simp only [hkn, ↓reduceIte]; wr_omega
       · have hle1 : ((List.range numParts).map fun idx => if pk = idx then 1 else 0).sum ≤ 1 := by
           have : ∀ m, ((List.range m).map fun idx => if pk = idx then 1 else 0).sum ≤ 1 := by
             intro m; induction m with
@@ -245,28 +245,28 @@ theorem encLists_localLabelsOf_length_le {a_i n_i numParts : ℕ} {partOf padPor
               by_cases hm : pk = m
               · have hz : ((List.range m).map fun idx => if pk = idx then 1 else 0).sum = 0 := by
                   rw [List.sum_eq_zero_iff]; intro x hx; simp at hx; obtain ⟨i, hi, rfl⟩ := hx
-                  have hne : pk ≠ i := by omega
+                  have hne : pk ≠ i := by wr_omega
                   simp [hne]
-                rw [hz]; simp only [hm, ↓reduceIte]; omega
-              · simp only [hm, ↓reduceIte]; omega
+                rw [hz]; simp only [hm, ↓reduceIte]; wr_omega
+              · simp only [hm, ↓reduceIte]; wr_omega
           exact this numParts
-        simp only [hkn, ↓reduceIte]; omega
+        simp only [hkn, ↓reduceIte]; wr_omega
   have hflat : ∀ (ls : List (List ℕ)), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
     intro ls; induction ls with
     | nil => simp
-    | cons l t ih => simp [encList, ih]; omega
+    | cons l t ih => simp [encList, ih]; wr_omega
   unfold encLists
   rw [List.length_cons, hflat, localLabelsOf, List.length_append, List.map_append, List.sum_append,
     List.length_map, List.length_range, List.length_map, List.map_map, List.map_map]
   have hpad_sum : ∀ (l : List ℕ), (l.map (List.length ∘ fun p => [p])).sum = l.length := by
     intro l; induction l with
     | nil => simp
-    | cons _ t ih => simp only [List.map_cons, Function.comp_apply, List.length_cons, List.length_nil, List.sum_cons]; omega
+    | cons _ t ih => simp only [List.map_cons, Function.comp_apply, List.length_cons, List.length_nil, List.sum_cons]; wr_omega
   have hboth := hdisj_both a_i
   rw [← hpad_eq] at hboth
   rw [hpad_sum padPorts]
   simp only [Function.comp_def] at hboth ⊢
-  omega
+  wr_omega
 
 def emitLocalLabelsSpec (w : ℕ) : Spec (ℕ × ℕ × ℕ × List ℕ × List ℕ × ℕ) where
   pre := fun (a_i, n_i, numParts, partOf, padPorts, cap) args =>
@@ -300,7 +300,7 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
     Meets w prog f ((emitLocalLabelsSpec w).withCost fun x _ =>
       emitLocalLabelsCost x.1 x.2.2.1 x.2.2.2.2.1.length) := by
   sep_enter ⟨a_i, n_i, numParts, partOf, padPorts, cap⟩ with ha_le hnp_le hpo_len hpad_eq hcap_ge hpoW hpadW hePosW hnW
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hpad_le : padPorts.length ≤ a_i := by
     rw [hpad_eq]; simpa using List.length_filter_le (fun p => partOf.getD p n_i == n_i) (List.range a_i)
   have henc_le : (encLists (localLabelsOf a_i n_i numParts partOf padPorts)).length ≤ 1 + 2 * n_i + a_i :=
@@ -308,7 +308,7 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
   have hpad_flat_len : ∀ (l : List ℕ), ((l.map fun p => [p]).flatMap encList).length = 2 * l.length := by
     intro l; induction l with
     | nil => simp
-    | cons _ t ih => simp only [List.map_cons, List.flatMap_cons, List.length_append, encList, List.length_cons, List.length_nil]; omega
+    | cons _ t ih => simp only [List.map_cons, List.flatMap_cons, List.length_append, encList, List.length_cons, List.length_nil]; wr_omega
   have hpartEnc_len : ∀ k ≤ numParts,
       (((List.range k).map fun idx => (List.range a_i).filter fun p => partOf.getD p n_i == idx).flatMap encList).length +
       2 * padPorts.length ≤ 2 * n_i + a_i := by
@@ -319,14 +319,14 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
     have hmono : (((List.range k).map fun idx => (List.range a_i).filter fun p => partOf.getD p n_i == idx).flatMap encList).length ≤
         (((List.range numParts).map fun idx => (List.range a_i).filter fun p => partOf.getD p n_i == idx).flatMap encList).length := by
       have hsp : List.range numParts = List.range k ++ (List.range (numParts - k)).map (k + ·) := by
-        apply List.ext_getElem (by simp; omega); intro i hi _
+        apply List.ext_getElem (by simp; wr_omega); intro i hi _
         by_cases h1 : i < k
-        · rw [List.getElem_append_left (by simp; omega)]; simp
-        · rw [List.getElem_append_right (by simp; omega)]; simp; omega
-      rw [hsp, List.map_append, List.flatMap_append, List.length_append]; omega
-    omega
+        · rw [List.getElem_append_left (by simp; wr_omega)]; simp
+        · rw [List.getElem_append_right (by simp; wr_omega)]; simp; wr_omega
+      rw [hsp, List.map_append, List.flatMap_append, List.length_append]; wr_omega
+    wr_omega
   sep_apply (show Assn.block ePos cap = Assn.block ePos 1 * Assn.block (ePos + 1) (cap - 1) by
-    rw [← Assn.block_add]; congr 1; omega)
+    rw [← Assn.block_add]; congr 1; wr_omega)
   refine se_unpack_block (pre := [Assn.list partOfOut partOf, Assn.list padOut padPorts])
     (post := [Assn.block (ePos + 1) (cap - 1)]) fun hdr0 hhdr0 => ?_
   sep_step -- rN := numParts + padLen
@@ -355,17 +355,17 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
     (fun idx => numParts - idx)
     from 0
     with idx
-  · have hidx_lt : idx < numParts := by omega
-    set emitted := ((List.range idx).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList
-    set curFull := (List.range a_i).filter fun p => partOf.getD p n_i == idx
+  · have hidx_lt : idx < numParts := by wr_omega
+    wr_set emitted := ((List.range idx).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList
+    wr_set curFull := (List.range a_i).filter fun p => partOf.getD p n_i == idx
     have hstep_enc : (((List.range (idx + 1)).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList) =
         emitted ++ encList curFull := by
       rw [List.range_succ, List.map_append, List.map_singleton, List.flatMap_append, List.flatMap_singleton]
     have hnext_le : emitted.length + (1 + curFull.length) + 2 * padPorts.length ≤ 2 * n_i + a_i := by
-      have h := hpartEnc_len (idx + 1) (by omega)
+      have h := hpartEnc_len (idx + 1) (by wr_omega)
       rw [hstep_enc, List.length_append] at h
-      unfold encList at h; simp only [List.length_cons] at h; omega
-    have hcap_one : 1 + curFull.length ≤ cap - 1 - emitted.length := by omega
+      unfold encList at h; simp only [List.length_cons] at h; wr_omega
+    have hcap_one : 1 + curFull.length ≤ cap - 1 - emitted.length := by wr_omega
     sep_step from (a_i, n_i, idx, partOf, cap - 1 - emitted.length) -- out := onePartP(...)
     sep_apply (show Assn.list (ePos + 1) emitted * Assn.list (ePos + 1 + emitted.length) (encList curFull) =
         Assn.list (ePos + 1) (((List.range (idx + 1)).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList) by
@@ -374,15 +374,15 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
           (cap - 1 - emitted.length - (encList curFull).length) =
         Assn.block (ePos + 1 + (((List.range (idx + 1)).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList).length)
           (cap - 1 - (((List.range (idx + 1)).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList).length) by
-      rw [hstep_enc, List.length_append]; congr 1 <;> omega)
+      rw [hstep_enc, List.length_append]; congr 1 <;> wr_omega)
     sep_step -- idx := idx + 1
     · have hsubZ : ((numParts : ℤ) - ↑idx) * (55 * ↑a_i + 60) =
           ((numParts : ℤ) - (↑idx + 1)) * (55 * ↑a_i + 60) + (55 * ↑a_i + 60) := by ring
-      unfold emitOnePartLabelCost; push_cast; rw [hsubZ]; omega
-    · rw [hstep_enc, List.length_append]; dsimp only [curFull]; omega
-  · have hidxeq : idx = numParts := by omega
+      unfold emitOnePartLabelCost; push_cast; rw [hsubZ]; wr_omega
+    · rw [hstep_enc, List.length_append]; dsimp only [curFull]; wr_omega
+  · have hidxeq : idx = numParts := by wr_omega
     subst idx
-    set partEmitted := ((List.range numParts).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList
+    wr_set partEmitted := ((List.range numParts).map fun k => (List.range a_i).filter fun p => partOf.getD p n_i == k).flatMap encList
     have hpe_le : partEmitted.length + 2 * padPorts.length ≤ 2 * n_i + a_i := hpartEnc_len numParts le_rfl
     sep_step -- t := 0
     sep_apply (show Assn.block (ePos + 1 + partEmitted.length) (cap - 1 - partEmitted.length) =
@@ -406,10 +406,10 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
       (fun st3 => padPorts.length - st3.1)
       from (0, 0)
       with ⟨t, pt_⟩
-    · have ht_lt : t < padPorts.length := by omega
-      set padEmitted := ((padPorts.take t).map fun p => [p]).flatMap encList
+    · have ht_lt : t < padPorts.length := by wr_omega
+      wr_set padEmitted := ((padPorts.take t).map fun p => [p]).flatMap encList
       have hpadEm_len : padEmitted.length = 2 * t := by
-        rw [hpad_flat_len, List.length_take_of_le (by omega)]
+        rw [hpad_flat_len, List.length_take_of_le (by wr_omega)]
       have hpt_lt_a : padPorts[t]'ht_lt < a_i := by
         have hm : padPorts[t]'ht_lt ∈ (List.range a_i).filter fun p => partOf.getD p n_i == n_i := by
           rw [← hpad_eq]; exact List.getElem_mem ht_lt
@@ -420,7 +420,7 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
           Assn.block (ePos + 1 + partEmitted.length + padEmitted.length) 2 *
           Assn.block (ePos + 1 + partEmitted.length + padEmitted.length + 2)
             (cap - 1 - partEmitted.length - padEmitted.length - 2) by
-        rw [← Assn.block_add]; congr 1; omega)
+        rw [← Assn.block_add]; congr 1; wr_omega)
       refine se_unpack_block (pre := [Assn.list partOfOut partOf, Assn.list padOut padPorts,
           Assn.list ePos [numParts + padPorts.length], Assn.list (ePos + 1) partEmitted,
           Assn.list (ePos + 1 + partEmitted.length) padEmitted])
@@ -452,10 +452,10 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
         rw [hpad_succ, List.length_append]; simp only [List.length_cons, List.length_nil]; congr 1)
       sep_step -- out := out + 2
       sep_step -- t := t + 1
-      rw [hpad_succ, List.length_append]; simp; omega
-    · have hteq : t = padPorts.length := by omega
+      rw [hpad_succ, List.length_append]; simp; wr_omega
+    · have hteq : t = padPorts.length := by wr_omega
       subst t
-      set enc := encLists (localLabelsOf a_i n_i numParts partOf padPorts)
+      wr_set enc := encLists (localLabelsOf a_i n_i numParts partOf padPorts)
       have henc_eq : [numParts + padPorts.length] ++ (partEmitted ++ ((padPorts.map fun p => [p]).flatMap encList)) = enc := by
         simp [enc, encLists, localLabelsOf, partEmitted, List.flatMap_append]
       sep_apply (show Assn.list ePos [numParts + padPorts.length] *
@@ -467,15 +467,15 @@ theorem emitLocalLabels_meets {w : ℕ} {prog : Program} {f onePartP : ℕ}
             Assn.list (ePos + 1) (partEmitted ++ (padPorts.map fun p => [p]).flatMap encList) by rw [Assn.list_append]]
         rw [show ePos + 1 = ePos + [numParts + padPorts.length].length from rfl, ← Assn.list_append, henc_eq])
       have hlen_enc : enc.length = 1 + partEmitted.length + ((padPorts.map fun p => [p]).flatMap encList).length := by
-        rw [← henc_eq, List.length_append, List.length_append]; simp; omega
+        rw [← henc_eq, List.length_append, List.length_append]; simp; wr_omega
       sep_apply (show Assn.block (ePos + 1 + partEmitted.length + (((padPorts.take padPorts.length).map fun p => [p]).flatMap encList).length)
             (cap - 1 - partEmitted.length - (((padPorts.take padPorts.length).map fun p => [p]).flatMap encList).length) =
           Assn.block (ePos + enc.length) (cap - enc.length) by
-        rw [List.take_length]; congr 1 <;> omega)
+        rw [List.take_length]; congr 1 <;> wr_omega)
       sep_step -- return out
-      rw [List.take_length]; dsimp only [enc] at hlen_enc henc_le ⊢; omega
+      rw [List.take_length]; dsimp only [enc] at hlen_enc henc_le ⊢; wr_omega
   · unfold emitLocalLabelsCost; push_cast
     have h0 : ((numParts : ℤ) - 0) * (55 * ↑a_i + 60) = ↑numParts * (55 * ↑a_i + 60) := by ring
-    rw [h0]; omega
+    rw [h0]; wr_omega
 
 end MinorDecomp

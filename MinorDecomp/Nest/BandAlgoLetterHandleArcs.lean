@@ -54,7 +54,7 @@ theorem lastIdxInMask_eq_of_orth {N : ℕ} {Cr : Cycle} (hCr : ∀ v ∈ Cr.vert
   have ha_eq : a = a₁ := by
     by_contra hne
     have hlt : a < a₁ := lt_of_le_of_ne hseg.2 hne
-    have hae : a < R.edges.length := by omega
+    have hae : a < R.edges.length := by wr_omega
     exact hnext hae ((he ⟨a, hae⟩).mpr ⟨hseg.1, hlt⟩)
   refine lastIdxInMask_eq_unique _ _ ha ?_ fun k hk hak => ?_
   · exact (markListMask_getD_ne_zero N Cr.verts (hCr _ haC)).mpr haC
@@ -63,8 +63,8 @@ theorem lastIdxInMask_eq_of_orth {N : ℕ} {Cr : Cycle} (hCr : ∀ v ∈ Cr.vert
     · have hkC := (markListMask_getD_ne_zero N Cr.verts hkN).mp hne
       have := ((hv ⟨k, hk⟩).mp hkC).2
       dsimp only at this
-      omega
-    · exact hne (List.getD_eq_default _ _ (by rw [markListMask_length]; omega))
+      wr_omega
+    · exact hne (List.getD_eq_default _ _ (by rw [markListMask_length]; wr_omega))
 
 /-! ## 2. Steps along a cycle -/
 
@@ -85,13 +85,13 @@ private theorem succ_mod_inj {a b L : ℕ} (ha : a < L) (hb : b < L)
     (h : (a + 1) % L = (b + 1) % L) : a = b := by
   rcases Nat.lt_or_ge (a + 1) L with ha' | ha'
   · rcases Nat.lt_or_ge (b + 1) L with hb' | hb'
-    · rw [Nat.mod_eq_of_lt ha', Nat.mod_eq_of_lt hb'] at h; omega
-    · have hb'' : b + 1 = L := by omega
-      rw [Nat.mod_eq_of_lt ha', hb'', Nat.mod_self] at h; omega
-  · have ha'' : a + 1 = L := by omega
+    · rw [Nat.mod_eq_of_lt ha', Nat.mod_eq_of_lt hb'] at h; wr_omega
+    · have hb'' : b + 1 = L := by wr_omega
+      rw [Nat.mod_eq_of_lt ha', hb'', Nat.mod_self] at h; wr_omega
+  · have ha'' : a + 1 = L := by wr_omega
     rcases Nat.lt_or_ge (b + 1) L with hb' | hb'
-    · rw [ha'', Nat.mod_self, Nat.mod_eq_of_lt hb'] at h; omega
-    · omega
+    · rw [ha'', Nat.mod_self, Nat.mod_eq_of_lt hb'] at h; wr_omega
+    · wr_omega
 
 section Steps
 
@@ -134,7 +134,7 @@ private theorem arc_step (hC : C.IsCycleIn G) (hP : P.IsPathIn G V E)
     rw [hE]; exact hJ1
   have hJ2' : Joins (G.edge ⟨P.edges[t], hm2⟩) (P.verts.getD t 0) (P.verts.getD (t + 1) 0) := hJ2
   clear hJ1 hJ2
-  set j := C.edges.idxOf P.edges[t] with hj_def
+  wr_set j := C.edges.idxOf P.edges[t] with hj_def
   have hjL : j < C.verts.length := hEL ▸ hj
   have hj1L : (j + 1) % C.verts.length < C.verts.length := Nat.mod_lt _ hL0
   have hpos_j : C.verts.idxOf (C.verts.getD j 0) = j := by
@@ -167,13 +167,13 @@ private theorem arc_no_turn (hP : P.IsPathIn G V E) (hPv : ∀ v ∈ P.verts, v 
     {t : ℕ} (ht : t + 1 < P.edges.length) :
     ¬ (ArcFwd C P t ∧ ArcBwd C P (t + 1)) ∧ ¬ (ArcBwd C P t ∧ ArcFwd C P (t + 1)) := by
   have hlen := hP.2.2.1
-  have h0 := (arcPos_get hPv (t := t) (by omega)).1
-  have h2 := (arcPos_get hPv (t := t + 2) (by omega)).1
-  have hne : t ≠ t + 2 := by omega
+  have h0 := (arcPos_get hPv (t := t) (by wr_omega)).1
+  have h2 := (arcPos_get hPv (t := t + 2) (by wr_omega)).1
+  have hne : t ≠ t + 2 := by wr_omega
   refine ⟨fun ⟨hf, hb⟩ => hne ?_, fun ⟨hb, hf⟩ => hne ?_⟩
-  · refine arcPos_inj hP hPv (by omega) (by omega) (succ_mod_inj h0 h2 ?_)
+  · refine arcPos_inj hP hPv (by wr_omega) (by wr_omega) (succ_mod_inj h0 h2 ?_)
     exact hf.1.symm.trans hb.1
-  · refine arcPos_inj hP hPv (by omega) (by omega) ?_
+  · refine arcPos_inj hP hPv (by wr_omega) (by wr_omega) ?_
     exact hb.1.trans hf.1.symm
 
 /-- All steps of a simple path on `C` have the direction of its first step. -/
@@ -181,13 +181,13 @@ private theorem arc_all_dir (hC : C.IsCycleIn G) (hP : P.IsPathIn G V E)
     (hPv : ∀ v ∈ P.verts, v ∈ C.verts) (hPe : ∀ e ∈ P.edges, e ∈ C.edges) :
     (∀ t < P.edges.length, ArcFwd C P t) ∨ (∀ t < P.edges.length, ArcBwd C P t) := by
   rcases Nat.eq_zero_or_pos P.edges.length with h0 | hpos
-  · exact Or.inl fun t ht => absurd ht (by omega)
+  · exact Or.inl fun t ht => absurd ht (by wr_omega)
   have hind : ∀ (D : ℕ → Prop), D 0 → (∀ t, t + 1 < P.edges.length → D t → D (t + 1)) →
       ∀ t < P.edges.length, D t := by
     intro D hD0 hstep t ht
     induction t with
     | zero => exact hD0
-    | succ k ih => exact hstep k ht (ih (by omega))
+    | succ k ih => exact hstep k ht (ih (by wr_omega))
   rcases arc_step hC hP hPe hpos with hf | hb
   · refine Or.inl (hind _ hf fun t ht hft => ?_)
     rcases arc_step hC hP hPe ht with h | h
@@ -210,12 +210,12 @@ private theorem arc_pos_fwd (hP : P.IsPathIn G V E)
     (hPv : ∀ v ∈ P.verts, v ∈ C.verts) (hF : ∀ t < P.edges.length, ArcFwd C P t) :
     ∀ t, t ≤ P.edges.length → arcPos C P t = (arcPos C P 0 + t) % C.verts.length := by
   have hlen := hP.2.2.1
-  have hst := (arcPos_get hPv (t := 0) (by omega)).1
+  have hst := (arcPos_get hPv (t := 0) (by wr_omega)).1
   intro t ht
   induction t with
   | zero => exact (Nat.mod_eq_of_lt hst).symm
   | succ k ih =>
-    rw [(hF k (by omega)).1, ih (by omega), Nat.mod_add_mod, Nat.add_assoc]
+    rw [(hF k (by wr_omega)).1, ih (by wr_omega), Nat.mod_add_mod, Nat.add_assoc]
 
 /-- A simple path on `C` whose steps all move forward is the forward walk from the place of its
 first vertex. -/
@@ -227,12 +227,12 @@ private theorem arc_eq_cycFwd (hP : P.IsPathIn G V E)
   obtain ⟨verts, edges⟩ := P
   simp only [cycFwd] at hlen hpos hF ⊢
   congr 1
-  · refine List.ext_getElem (by simp; omega) fun t h1 h2 => ?_
-    rw [List.getElem_map, List.getElem_range, ← hpos t (by simp at h2; omega)]
+  · refine List.ext_getElem (by simp; wr_omega) fun t h1 h2 => ?_
+    rw [List.getElem_map, List.getElem_range, ← hpos t (by simp at h2; wr_omega)]
     have := (arcPos_get (P := ⟨verts, edges⟩) hPv (t := t) h1).2
     rw [this, List.getD_eq_getElem _ _ h1]
   · refine List.ext_getElem (by simp) fun t h1 h2 => ?_
-    rw [List.getElem_map, List.getElem_range, ← hpos t (by omega)]
+    rw [List.getElem_map, List.getElem_range, ← hpos t (by wr_omega)]
     have := (hF t h1).2
     rw [List.getD_eq_getElem _ _ h1] at this
     exact this
@@ -242,7 +242,7 @@ private theorem rev_verts_getD (P : Path) {u : ℕ} (hu : u < P.verts.length) :
     P.reverse.verts.getD u 0 = P.verts.getD (P.verts.length - 1 - u) 0 := by
   simp only [Path.reverse]
   rw [List.getD_eq_getElem _ _ (by simpa using hu), List.getElem_reverse,
-    List.getD_eq_getElem _ _ (by omega)]
+    List.getD_eq_getElem _ _ (by wr_omega)]
 
 private theorem first_eq_getD (P : Path) : P.first = P.verts.getD 0 0 := by
   unfold Path.first; cases P.verts <;> rfl
@@ -254,7 +254,7 @@ private theorem last_eq_getD (P : Path) : P.last = P.verts.getD (P.verts.length 
 private theorem mem_cycFwd_verts {C : Cycle} {st len x : ℕ} :
     x ∈ (cycFwd C st len).verts ↔ ∃ d ≤ len, C.verts.getD ((st + d) % C.verts.length) 0 = x := by
   simp only [cycFwd, List.mem_map, List.mem_range]
-  exact ⟨fun ⟨d, hd, h⟩ => ⟨d, by omega, h⟩, fun ⟨d, hd, h⟩ => ⟨d, by omega, h⟩⟩
+  exact ⟨fun ⟨d, hd, h⟩ => ⟨d, by wr_omega, h⟩, fun ⟨d, hd, h⟩ => ⟨d, by wr_omega, h⟩⟩
 
 /-- A step of `P` backward along `C` is a step of `P.reverse` forward. -/
 private theorem arc_bwd_rev (hP : P.IsPathIn G V E) {t : ℕ} (ht : t < P.edges.length)
@@ -266,12 +266,12 @@ private theorem arc_bwd_rev (hP : P.IsPathIn G V E) {t : ℕ} (ht : t < P.edges.
   have he : P.reverse.edges.getD t 0 = P.edges.getD (P.edges.length - 1 - t) 0 := by
     simp only [Path.reverse]
     rw [List.getD_eq_getElem _ _ (by simpa using ht), List.getElem_reverse,
-      List.getD_eq_getElem _ _ (by omega)]
-  have h1 : P.verts.length - 1 - (t + 1) = P.edges.length - 1 - t := by omega
-  have h2 : P.verts.length - 1 - t = P.edges.length - 1 - t + 1 := by omega
+      List.getD_eq_getElem _ _ (by wr_omega)]
+  have h1 : P.verts.length - 1 - (t + 1) = P.edges.length - 1 - t := by wr_omega
+  have h2 : P.verts.length - 1 - t = P.edges.length - 1 - t + 1 := by wr_omega
   unfold ArcFwd arcPos
   unfold ArcBwd arcPos at hB
-  rw [hv (t + 1) (by omega), hv t (by omega), he, h1, h2]
+  rw [hv (t + 1) (by wr_omega), hv t (by wr_omega), he, h1, h2]
   exact ⟨hB.1, hB.2⟩
 
 end Steps
@@ -300,17 +300,17 @@ private theorem fwd_steps {a m L : ℕ} (ha : a < L) (hm : m < L) :
   rcases Nat.lt_or_ge (a + m) L with h | h
   · rw [Nat.mod_eq_of_lt h]; simp
   · have hmod : (a + m) % L = a + m - L := by
-      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-    rw [hmod]; split_ifs <;> omega
+      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by wr_omega)]
+    rw [hmod]; split_ifs <;> wr_omega
 
 /-- The steps of the forward walk from `(a + m) % L` to `a` number `L - m`, for `0 < m < L`. -/
 private theorem bwd_steps {a m L : ℕ} (ha : a < L) (hm0 : 0 < m) (hm : m < L) :
     (if (a + m) % L ≤ a then a - (a + m) % L else a + L - (a + m) % L) = L - m := by
   rcases Nat.lt_or_ge (a + m) L with h | h
-  · rw [Nat.mod_eq_of_lt h]; split_ifs <;> omega
+  · rw [Nat.mod_eq_of_lt h]; split_ifs <;> wr_omega
   · have hmod : (a + m) % L = a + m - L := by
-      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by omega)]
-    rw [hmod]; split_ifs <;> omega
+      rw [Nat.mod_eq_sub_mod h, Nat.mod_eq_of_lt (by wr_omega)]
+    rw [hmod]; split_ifs <;> wr_omega
 
 /-- A place `p` on a cycle of length `L` is within `m` steps after `a`, or within `L - m` steps
 after `(a + m) % L`. -/
@@ -318,20 +318,20 @@ private theorem place_split {a m L p : ℕ} (ha : a < L) (hm : m < L) (hp : p < 
     (∃ e ≤ m, (a + e) % L = p) ∨ (∃ d ≤ L - m, ((a + m) % L + d) % L = p) := by
   rcases Nat.lt_or_ge p a with hap | hap
   · rcases Nat.lt_or_ge m (p + L - a) with h | h
-    · refine Or.inr ⟨p + L - a - m, by omega, ?_⟩
+    · refine Or.inr ⟨p + L - a - m, by wr_omega, ?_⟩
       rcases Nat.lt_or_ge (a + m) L with h' | h'
-      · rw [Nat.mod_eq_of_lt h', show a + m + (p + L - a - m) = p + L by omega, Nat.add_mod_right,
+      · rw [Nat.mod_eq_of_lt h', show a + m + (p + L - a - m) = p + L by wr_omega, Nat.add_mod_right,
           Nat.mod_eq_of_lt hp]
       · have hmod : (a + m) % L = a + m - L := by
-          rw [Nat.mod_eq_sub_mod h', Nat.mod_eq_of_lt (by omega)]
-        rw [hmod, show a + m - L + (p + L - a - m) = p by omega, Nat.mod_eq_of_lt hp]
+          rw [Nat.mod_eq_sub_mod h', Nat.mod_eq_of_lt (by wr_omega)]
+        rw [hmod, show a + m - L + (p + L - a - m) = p by wr_omega, Nat.mod_eq_of_lt hp]
     · refine Or.inl ⟨p + L - a, h, ?_⟩
-      rw [show a + (p + L - a) = p + L by omega, Nat.add_mod_right, Nat.mod_eq_of_lt hp]
+      rw [show a + (p + L - a) = p + L by wr_omega, Nat.add_mod_right, Nat.mod_eq_of_lt hp]
   · rcases Nat.lt_or_ge m (p - a) with h | h
-    · refine Or.inr ⟨p - a - m, by omega, ?_⟩
-      rw [Nat.mod_eq_of_lt (show a + m < L by omega), show a + m + (p - a - m) = p by omega,
+    · refine Or.inr ⟨p - a - m, by wr_omega, ?_⟩
+      rw [Nat.mod_eq_of_lt (show a + m < L by wr_omega), show a + m + (p - a - m) = p by wr_omega,
         Nat.mod_eq_of_lt hp]
-    · exact Or.inl ⟨p - a, h, by rw [show a + (p - a) = p by omega, Nat.mod_eq_of_lt hp]⟩
+    · exact Or.inl ⟨p - a, h, by rw [show a + (p - a) = p by wr_omega, Nat.mod_eq_of_lt hp]⟩
 
 /-- **The arc of the program is the arc along the cycle.** Let `P` be a simple path of `G` whose
 vertices and edges lie on the cycle `C`, and let `avoid` be a list of vertices that `P` misses,
@@ -344,22 +344,22 @@ theorem lcCycleArcAvoiding_eq {G : Graph} {V E : Set ℕ} {C : Cycle} (hC : C.Is
   have hlen := hP.2.2.1
   have hLC : P.verts.length ≤ C.verts.length :=
     hP.2.1.length_le_of_subset fun v hv => hPv v hv
-  have hmL : P.edges.length < C.verts.length := by omega
+  have hmL : P.edges.length < C.verts.length := by wr_omega
   -- The direction of the path: forward, or backward with at least one step.
   have hdir : (∀ t < P.edges.length, ArcFwd C P t) ∨
       (0 < P.edges.length ∧ ∀ t < P.edges.length, ArcBwd C P t) := by
     rcases Nat.eq_zero_or_pos P.edges.length with h0 | hpos
-    · exact Or.inl fun t ht => absurd ht (by omega)
+    · exact Or.inl fun t ht => absurd ht (by wr_omega)
     · rcases arc_all_dir hC hP hPv hPe with h | h
       · exact Or.inl h
       · exact Or.inr ⟨hpos, h⟩
   rw [lcCycleArcAvoiding_unfold]
   rcases hdir with hF | ⟨hpos, hB⟩
   · -- Forward: the path is the forward walk, which misses `avoid`.
-    have hst := (arcPos_get hPv (t := 0) (by omega)).1
+    have hst := (arcPos_get hPv (t := 0) (by wr_omega)).1
     have hiu : C.verts.idxOf P.first = arcPos C P 0 := by rw [first_eq_getD]; rfl
     have hiv : C.verts.idxOf P.last = (arcPos C P 0 + P.edges.length) % C.verts.length := by
-      rw [last_eq_getD, show P.verts.length - 1 = P.edges.length by omega]
+      rw [last_eq_getD, show P.verts.length - 1 = P.edges.length by wr_omega]
       exact arc_pos_fwd hP hPv hF _ le_rfl
     rw [hiu, hiv, fwd_steps hst hmL, ← arc_eq_cycFwd hP hPv hF]
     have hnot : ¬ (P.verts.any fun x => x ∈ avoid) = true := by
@@ -373,22 +373,22 @@ theorem lcCycleArcAvoiding_eq {G : Graph} {V E : Set ℕ} {C : Cycle} (hC : C.Is
       hPv v (List.mem_reverse.mp hv)
     have hQlen : P.reverse.edges.length = P.edges.length := by simp [Path.reverse]
     have hFQ : ∀ t < P.reverse.edges.length, ArcFwd C P.reverse t := fun t ht =>
-      arc_bwd_rev hP (by omega) (hB _ (by omega))
-    have hst := (arcPos_get hQv (t := 0) (by simp [Path.reverse]; omega)).1
+      arc_bwd_rev hP (by wr_omega) (hB _ (by wr_omega))
+    have hst := (arcPos_get hQv (t := 0) (by simp [Path.reverse]; wr_omega)).1
     have hposQ := arc_pos_fwd hQ hQv hFQ
     have hiv : C.verts.idxOf P.last = arcPos C P.reverse 0 := by
       unfold arcPos
-      rw [last_eq_getD, rev_verts_getD P (by omega), Nat.sub_zero]
+      rw [last_eq_getD, rev_verts_getD P (by wr_omega), Nat.sub_zero]
     have hiu : C.verts.idxOf P.first =
         (arcPos C P.reverse 0 + P.edges.length) % C.verts.length := by
       rw [← hQlen, ← hposQ _ le_rfl]
       unfold arcPos
-      rw [first_eq_getD, rev_verts_getD P (by simp [Path.reverse]; omega)]
-      congr 2; simp [Path.reverse]; omega
+      rw [first_eq_getD, rev_verts_getD P (by simp [Path.reverse]; wr_omega)]
+      congr 2; simp [Path.reverse]; wr_omega
     have hPQ := arc_eq_cycFwd hQ hQv hFQ
     rw [hQlen] at hPQ
     rw [hiu, hiv, bwd_steps hst hpos hmL, show C.verts.length - (C.verts.length -
-      P.edges.length) = P.edges.length by omega, ← hPQ]
+      P.edges.length) = P.edges.length by wr_omega, ← hPQ]
     -- The forward walk of the program meets `w`.
     have hw_in : w ∈ (cycFwd C ((arcPos C P.reverse 0 + P.edges.length) % C.verts.length)
         (C.verts.length - P.edges.length)).verts := by

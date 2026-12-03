@@ -104,7 +104,7 @@ private lemma l108TrimWalk {G : Graph} {V_L V_R : Finset ℕ}
                 · rcases ihq hy with ⟨z, q1, q2, hzL, hsub2, hle2⟩ |
                     ⟨v', q1, hv'R, hsub1, hnoL1, hnoR1⟩
                   · exact Or.inl ⟨z, .cons h01 q1, q2, hzL,
-                      fun t ht => List.mem_cons_of_mem _ (hsub2 t ht), by simp; omega⟩
+                      fun t ht => List.mem_cons_of_mem _ (hsub2 t ht), by simp; wr_omega⟩
                   · exact Or.inr ⟨v', .cons h01 q1, hv'R,
                       fun t ht => by
                         rcases List.mem_cons.mp ht with rfl | ht'
@@ -122,7 +122,7 @@ private lemma l108TrimWalk {G : Graph} {V_L V_R : Finset ℕ}
             ⟨v', q1, hv'R, hsub1, hnoL1, hnoR1⟩
           · -- `q2` starts at `z ∈ V_L` and has strictly smaller length than `cons hab rest`!
             obtain ⟨u', v', w, hu', hv', hsubw, hnoL, hnoR⟩ :=
-              ih q2.length (by simp [← hlen]; omega) hzL hv q2 rfl
+              ih q2.length (by simp [← hlen]; wr_omega) hzL hv q2 rfl
             exact ⟨u', v', w, hu', hv', fun x hx => List.mem_cons_of_mem _ (hsub2 x (hsubw x hx)),
               hnoL, hnoR⟩
           · -- `cons hab q1` goes from `u ∈ V_L` to `v' ∈ V_R` with interior avoiding `V_L ∪ V_R`!
@@ -218,7 +218,7 @@ theorem separateOpenings_of_sep {G : Graph} {V_all V_J V_L V_R B_L B_R : Finset 
       have hfeq : f a = f b := congrArg Subtype.val hab
       exact Finset.disjoint_left.mp (hFdisj a b hne) (hfF a) (hfeq ▸ hfF b)
     have hcard := Fintype.card_le_of_injective _ hinj
-    simp only [Fintype.card_fin, Fintype.card_coe] at hcard; omega
+    simp only [Fintype.card_fin, Fintype.card_coe] at hcard; wr_omega
   obtain ⟨iL, hiL_disj⟩ := hpigeon L hL_disj
   obtain ⟨iR, hiR_disj⟩ := hpigeon R hR_disj
   obtain ⟨jL, hjL_disj⟩ := hpigeon legL hlegL_disj
@@ -388,7 +388,7 @@ theorem sep_of_cut (hBx : 2 * B + 2 ≤ x) {Z : Finset ℕ}
   classical
   have hlay : ∀ i, lay hBx i < I.lvx := lay_lt hBx
   -- the legs, as legs of `Fin x`
-  let jx : Fin (2 * B - 1) → Fin x := fun j => ⟨j.1, by have := j.2; omega⟩
+  let jx : Fin (2 * B - 1) → Fin x := fun j => ⟨j.1, by have := j.2; wr_omega⟩
   have hjx : Function.Injective jx := fun a b h => Fin.ext (by simpa [jx] using congrArg Fin.val h)
   have hInsideJ : ∀ o (i : Fin (3 * x + 2)), i ≤ I.lvx → ∀ v,
       v ∈ (dr.pic.Dcyc o i).verts → v ∈ dr.VJF := fun o i hi v hv =>
@@ -403,9 +403,9 @@ theorem sep_of_cut (hBx : 2 * B + 2 ≤ x) {Z : Finset ℕ}
     rw [List.mem_toFinset] at hvi hvj
     rcases lt_or_gt_of_ne (Fin.val_ne_of_ne hij) with h | h
     · exact dr.pic.not_Dcyc_of_lt (show lay hBx i < lay hBx j from
-        show i.1 + 2 < j.1 + 2 by omega) (dr.pic.Dcyc_sub_inside hvi) hvj
+        show i.1 + 2 < j.1 + 2 by wr_omega) (dr.pic.Dcyc_sub_inside hvi) hvj
     · exact dr.pic.not_Dcyc_of_lt (show lay hBx j < lay hBx i from
-        show j.1 + 2 < i.1 + 2 by omega) (dr.pic.Dcyc_sub_inside hvj) hvi
+        show j.1 + 2 < i.1 + 2 by wr_omega) (dr.pic.Dcyc_sub_inside hvj) hvi
   have hLconn : ∀ o (i : Fin (2 * B - 1)),
       (dr.net.adj.induce ((dr.pic.Dcyc o (lay hBx i)).verts.toFinset : Set ℕ)).Connected := by
     intro o i

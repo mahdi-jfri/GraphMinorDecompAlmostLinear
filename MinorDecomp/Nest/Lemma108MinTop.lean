@@ -110,7 +110,7 @@ theorem l108_min_loop_step {G : Graph} {MV MT M SL M' SL' : List ℕ} {z k j d :
     L108MinLoop G MV MT z k d (j + 1) M' SL' ∧ d ≤ 1 := by
   have hjk := hinv.c_le
   rcases hout with ⟨rfl, hl, hnd, hlen, hside⟩ | ⟨rfl, rfl, hinv'⟩
-  · exact ⟨⟨hlen, Or.inr ⟨rfl, hjk, hl, hnd, hside⟩⟩, by omega⟩
+  · exact ⟨⟨hlen, Or.inr ⟨rfl, hjk, hl, hnd, hside⟩⟩, by wr_omega⟩
   · exact ⟨⟨hSL, Or.inl ⟨rfl, hinv'⟩⟩, le_rfl⟩
 
 /-- The incidence lists fill a block. -/
@@ -122,11 +122,11 @@ theorem l108_incAssn_le_block {h : ℕ} {G : Graph} (hG : G.IsValid) :
     Assn.list_le_block (length_offsets G.n _)
   have h2 : Assn.list (h + G.n + 1) (targets G.n (Wram.incNbrList G)) ≤
       Assn.block (h + (G.n + 1)) (G.m + G.m) := by
-    rw [show h + (G.n + 1) = h + G.n + 1 by omega]
+    rw [show h + (G.n + 1) = h + G.n + 1 by wr_omega]
     exact Assn.list_le_block (by rw [length_targets, Wram.start_incNbrList_eq hG])
   have h3 : Assn.list (h + G.n + 1 + (G.m + G.m)) (targets G.n (Wram.incEidList G)) ≤
       Assn.block (h + (G.n + 1 + (G.m + G.m))) (G.m + G.m) := by
-    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by omega]
+    rw [show h + (G.n + 1 + (G.m + G.m)) = h + G.n + 1 + (G.m + G.m) by wr_omega]
     exact Assn.list_le_block (Wram.length_targets_incEidList hG)
   rw [Assn.block_add, Assn.block_add]
   exact Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le h1 h2) h3
@@ -195,7 +195,7 @@ theorem l108MinSide_meets {w : ℕ} {p : Program} {f incP fillP stepP : ℕ}
     · have hjk : j + 1 ≤ k := hI.c_le
       have e1 : (k - j) * Flow.flowSpace G.n =
           Flow.flowSpace G.n + (k - (j + 1)) * Flow.flowSpace G.n := by
-        rw [show k - j = (k - (j + 1)) + 1 by omega, Nat.add_one_mul]; omega
+        rw [show k - j = (k - (j + 1)) + 1 by wr_omega, Nat.add_one_mul]; wr_omega
       have e3 : (j + 1) * Flow.flowSpace G.n = j * Flow.flowSpace G.n + Flow.flowSpace G.n :=
         Nat.add_one_mul _ _
       have e4 : (j + 1) * Flow.flowSpace G.n ≤ k * Flow.flowSpace G.n :=
@@ -206,7 +206,7 @@ theorem l108MinSide_meets {w : ℕ} {p : Program} {f incP fillP stepP : ℕ}
       have e6 : ((k : ℤ) - ((j + 1 : ℕ) : ℤ)) = (k : ℤ) - (j + 1) := by push_cast; ring
       have hR : l108MinRoundCost G.n G.m k = Flow.disjointPathsCost G.n G.m (k + 1) + 47 * G.n +
           47 * k + 70 * G.m + 300 := rfl
-      have hcfs : hc' + Flow.flowSpace G.n < 2 ^ w := by omega
+      have hcfs : hc' + Flow.flowSpace G.n < 2 ^ w := by wr_omega
       sep_step from (⟨G, MV, MT, M, SL', z, k, j + 1, (k - (j + 1)) * Flow.flowSpace G.n + r⟩ :
         L108StepArg)
       obtain ⟨hloop, hd1⟩ := l108_min_loop_step hI hSLk ‹L108MinStepOut _ _ _ _ _ _ _ _ _ _›
@@ -214,14 +214,14 @@ theorem l108MinSide_meets {w : ℕ} {p : Program} {f incP fillP stepP : ℕ}
         (Flow.flowSpace G.n) hc' hinv
       sep_run
       rw [e6]
-      omega
+      wr_omega
     · exact absurd hcond (lt_irrefl 0)
   · obtain ⟨hSLk, ⟨rfl, -⟩ | ⟨-, hjk, hMl, hnd, hout⟩⟩ := hinv_1
-    · omega
+    · wr_omega
     have e7 : j * Flow.flowSpace G.n + (k - j) * Flow.flowSpace G.n = k * Flow.flowSpace G.n := by
       rw [← Nat.add_mul, Nat.add_sub_cancel' hjk]
     have e8 : 0 ≤ ((k : ℤ) - j) * (l108MinRoundCost G.n G.m k : ℤ) :=
-      mul_nonneg (by omega) (by positivity)
+      mul_nonneg (by wr_omega) (by positivity)
     sep_apply Assn.tank_take hc' ((k - j) * Flow.flowSpace G.n) r
     sep_apply (Assn.list_le_block (a := hc') (l := List.replicate ((k - j) * Flow.flowSpace G.n) 0)
       (n := (k - j) * Flow.flowSpace G.n) (by simp))

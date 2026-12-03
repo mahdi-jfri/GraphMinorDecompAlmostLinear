@@ -103,7 +103,7 @@ theorem improveHeightMod_meetsO (Ksh Kref : ℕ) :
       Meets ws prog (idx "dynImproveUnbalRefine")
         ((dynImproveUnbalRefineSpec ws C C' K' 200).withCost fun d _ =>
           K' * (d.unit * tdPotential (leanDynWidth d.k) d.D.toRootedTD)) :=
-    fun K' hK' => dynImproveUnbalRefine_meets hpURef hPrefM href (by omega)
+    fun K' hK' => dynImproveUnbalRefine_meets hpURef hPrefM href (by wr_omega)
   exact dynImproveHeight_meets hpMain hshr hURefM K hK
 
 end MinorDecomp.Dyn

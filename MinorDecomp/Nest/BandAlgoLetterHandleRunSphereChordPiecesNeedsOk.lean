@@ -95,14 +95,14 @@ private theorem lhRunChordOne_ok_room_of {w : ℕ} {x : LhRunChordOneIn}
     rw [hpc_def]
   have hΩ_le_F : x.Ω.length ≤ M.F := by
     rw [hΩ]; exact lcRun_nodup_faceLabs_length_le_F ch.hΩ ch.hΩnd
-  have hnds_len_pos : 0 < x.tr.2.length := by rw [← hpc_nds]; omega
+  have hnds_len_pos : 0 < x.tr.2.length := by rw [← hpc_nds]; wr_omega
   have hget0_lt : x.tr.2.getD 0 0 < x.G.n := by
     rw [List.getD_eq_getElem _ _ hnds_len_pos]
     have hmem0 : x.tr.2[0]'hnds_len_pos ∈ ch.nds := by
       rw [htr2]; exact List.getElem_mem hnds_len_pos
     exact hP.2.2.2.1 _ (hsub.subset hmem0)
   have hgetL_lt : x.tr.2.getLastD 0 < x.G.n := by
-    have hlast_idx : x.tr.2.length - 1 < x.tr.2.length := by omega
+    have hlast_idx : x.tr.2.length - 1 < x.tr.2.length := by wr_omega
     rw [List.getLastD_eq_getLast?, List.getLast?_eq_getElem?,
       List.getElem?_eq_getElem hlast_idx, Option.getD_some]
     have hmemL : x.tr.2[x.tr.2.length - 1]'hlast_idx ∈ ch.nds := by
@@ -114,12 +114,12 @@ private theorem lhRunChordOne_ok_room_of {w : ℕ} {x : LhRunChordOneIn}
     have h1 : x.pc.Φ.length = ch.Φ.length := by rw [hpc_Φ, ← htr1, List.length_map]
     have h2 : ch.nds.length ≤ x.P.verts.length := hsub.length_le
     have h3 := ch.hlen
-    omega
+    wr_omega
   have hnds_len : x.pc.nds.length ≤ x.P.verts.length := by
     rw [hpc_nds, ← htr2]; exact hsub.length_le
   constructor
   · refine ⟨hf_lt, hP.2.2.1, ?_, ?_, ?_, hnds_len_pos, hi1', hi2', ?_, ?_, ?_, ?_, ?_, ?_,
-      hget0_lt.trans hG_lt, hgetL_lt.trans hG_lt, by omega, by omega, by omega, by rw [hM]; omega⟩
+      hget0_lt.trans hG_lt, hgetL_lt.trans hG_lt, by wr_omega, by wr_omega, by wr_omega, by rw [hM]; wr_omega⟩
     · intro v hv
       rw [LhRunChordOneIn.isNodeTab, lcRun_nodeMask_length]
       exact hP.2.2.2.1 v hv
@@ -132,7 +132,7 @@ private theorem lhRunChordOne_ok_room_of {w : ℕ} {x : LhRunChordOneIn}
       refine ⟨by rw [LhRunChordOneIn.edgeCellTab, lcRun_edgeCellTab_length]; exact he_lt, ?_⟩
       rw [LhRunChordOneIn.chordTab, lcRefineChordTabDet_length, LhRunChordOneIn.edgeCellTab]
       have hlt := lcRun_edgeCellTab_lt x.cells x.G.m x.P.edges[j] hpos
-      omega
+      wr_omega
     · rw [hΩ]; exact hΩpos
     · intro z hz; rw [hM]; exact hΦ_lt z (hpc_Φ ▸ hz)
     · rw [hM]; exact ch.hM
@@ -144,7 +144,7 @@ private theorem lhRunChordOne_ok_room_of {w : ℕ} {x : LhRunChordOneIn}
     · rw [← hpc_piece, hM]; exact hF_le
   · unfold LhRunChordOneRoom lhRunChordOneSpace lhRunSphTraceChordSpace lhRunSphPeelEmitChordSpace
     rw [hM]
-    omega
+    wr_omega
 
 /-- The eight paths `lhRunChordPathsD idx st k` (`k < 8`) agree with `pathW1..pathW4`, `pathS1 0`,
 `pathS2 0`, `pathS1 1`, `pathS2 1` of `lhSetup hrun`. -/
@@ -197,8 +197,8 @@ private theorem lhRunChordPathsD_eq {idx : Lemma107Idx} {H : LetterHandlePre idx
     letterHandle_levelArcs hrun su.cyc (letterEx idx.n)
   have haS : 2 + (3 * idx.n + 2) = su.aS.1 := rfl
   have hbS : 8 * idx.n - 3 - (3 * idx.n + 2) = su.bS.1 := rfl
-  have haS' : 3 * idx.n + 4 = su.aS.1 := by show 3 * idx.n + 4 = 2 + (3 * idx.n + 2); omega
-  have hbS' : 5 * idx.n - 5 = su.bS.1 := by show 5 * idx.n - 5 = 8 * idx.n - 3 - (3 * idx.n + 2); omega
+  have haS' : 3 * idx.n + 4 = su.aS.1 := by show 3 * idx.n + 4 = 2 + (3 * idx.n + 2); wr_omega
+  have hbS' : 5 * idx.n - 5 = su.bS.1 := by show 5 * idx.n - 5 = 8 * idx.n - 3 - (3 * idx.n + 2); wr_omega
   refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · simp only [lhRunChordPathsD, lhRunChordPathWDet]
     rw [haS, hbS, hlegX 1 su.aS, hlegX 0 su.bS, harcs]; rfl
@@ -236,29 +236,29 @@ public theorem lhRunChordPiecesNeeds_ok_room
   obtain ⟨_, cc, M_CI0, rem', hhyp⟩ := hst
   obtain ⟨run, hrun⟩ := letterHandleRun_of_hit cc hhyp
   have hPF := lhRunSphPasteFacts_of idx hℓ hpre ⟨_, cc, M_CI0, rem', hhyp⟩
-  set cr := letterHandleCropDet idx
-  set rc := lhRcD idx st
-  set rfA := lhRfA idx
-  set rfR := lhRfR idx st
-  set sp := lhSpD idx st
-  set su := lhSetup hrun
+  wr_set cr := letterHandleCropDet idx
+  wr_set rc := lhRcD idx st
+  wr_set rfA := lhRfA idx
+  wr_set rfR := lhRfR idx st
+  wr_set sp := lhSpD idx st
+  wr_set su := lhSetup hrun
   -- Word-size bounds from `hp + lhRunBuildChordPiecesSpace idx st + rem < 2 ^ w`.
-  have hSpLt : lhRunBuildChordPiecesSpace idx st < 2 ^ w := by omega
+  have hSpLt : lhRunBuildChordPiecesSpace idx st < 2 ^ w := by wr_omega
   unfold lhRunBuildChordPiecesSpace at hSpLt
   dsimp only at hSpLt
-  have hGn_lt : idx.S.graph.n < 2 ^ w := by omega
+  have hGn_lt : idx.S.graph.n < 2 ^ w := by wr_omega
   have hFA_lt : 2 * su.msA.M'.F + 4 < 2 ^ w := by
     have hM := (lhRfA_meta hrun).1
     have : (lhRfA idx).M.F = su.msA.M'.F := congrArg (fun M : NodeMap => M.F) hM
-    omega
+    wr_omega
   have hFR_lt : ∀ φ : Fin 2, 2 * (su.msR φ).M'.F + 4 < 2 ^ w := fun φ => by
     fin_cases φ
     · have : (lhRfR idx st 0).M.F = (su.msR 0).M'.F :=
         congrArg (fun M : NodeMap => M.F) (lhRfR_meta hrun 0).1
-      exact (by omega : 2 * (su.msR 0).M'.F + 4 < 2 ^ w)
+      exact (by wr_omega : 2 * (su.msR 0).M'.F + 4 < 2 ^ w)
     · have : (lhRfR idx st 1).M.F = (su.msR 1).M'.F :=
         congrArg (fun M : NodeMap => M.F) (lhRfR_meta hrun 1).1
-      exact (by omega : 2 * (su.msR 1).M'.F + 4 < 2 ^ w)
+      exact (by wr_omega : 2 * (su.msR 1).M'.F + 4 < 2 ^ w)
   -- All eight corners lie below `idx.S.graph.n`.
   have hCor :
       (rc 0).xR < idx.S.graph.n ∧ (rc 1).xR < idx.S.graph.n ∧
@@ -420,13 +420,13 @@ public theorem lhRunChordPiecesNeeds_ok_room
   have hΩ : ∀ {φ : Fin 2} {v : ℕ}, v ∈ su.Xb φ ∨ v ∈ su.Yb φ → v ∈ su.Ωc := fun h =>
     su.mem_Ωc.mpr (h.elim su.Xb_Ω su.Yb_Ω)
   obtain ⟨W1, t1, u1, -, -, -, s1, -⟩ := su.annChord_trace hchA su.pathW1_props
-    (hΩ (Or.inl mX1a)) (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX1a)) (hΩ (Or.inl mX0b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W2, t2, u2, -, -, -, s2, -⟩ := su.annChord_trace hchA su.pathW2_props
-    (hΩ (Or.inr mY0b)) (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY0b)) (hΩ (Or.inl mX1b)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W3, t3, u3, -, -, -, s3, -⟩ := su.annChord_trace hchA su.pathW3_props
-    (hΩ (Or.inr mY1b)) (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by omega) (by omega)]; omega)
+    (hΩ (Or.inr mY1b)) (hΩ (Or.inr mY0a)) (by rw [letterSteps_of_lt (by wr_omega) (by wr_omega)]; wr_omega)
   obtain ⟨W4, t4, u4, -, -, -, s4, -⟩ := su.annChord_trace hchA su.pathW4_props
-    (hΩ (Or.inl mX0a)) (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by omega) (by omega)]; omega)
+    (hΩ (Or.inl mX0a)) (hΩ (Or.inr mY1a)) (by rw [letterSteps_of_gt (by wr_omega) (by wr_omega)]; wr_omega)
   choose S1 t5 u5 _ _ _ s5 _ using fun φ => su.chordS1_trace φ (hchR φ)
   choose S2 t6 u6 _ _ _ s6 _ using fun φ => su.chordS2_trace φ (hchR φ)
   obtain ⟨hp0, hp1, hp2, hp3, hp4, hp5, hp6, hp7⟩ := lhRunChordPathsD_eq hrun

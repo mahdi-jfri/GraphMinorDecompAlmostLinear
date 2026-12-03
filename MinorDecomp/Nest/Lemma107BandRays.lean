@@ -36,31 +36,31 @@ theorem Path.subpath_subpath (Q : Path) {lo hi a b : ℕ} (hab : a ≤ b) (hb : 
   have hv : ((Q.subpath lo hi).subpath a b).verts = (Q.subpath (lo + a) (lo + b)).verts := by
     apply List.ext_getElem
     · simp [Path.subpath]
-      omega
+      wr_omega
     · intro t h1 h2
       simp only [Path.subpath, List.getElem_map, List.getElem_range]
       have ht : a + t <
           (List.map (fun d => Q.verts.getD (lo + d) 0) (List.range (hi - lo + 1))).length := by
         simp only [List.length_map, List.length_range]
         simp only [Path.subpath, List.length_map, List.length_range] at h1
-        omega
+        wr_omega
       rw [List.getD_eq_getElem _ _ ht, List.getElem_map, List.getElem_range]
       congr 1
-      omega
+      wr_omega
   have he : ((Q.subpath lo hi).subpath a b).edges = (Q.subpath (lo + a) (lo + b)).edges := by
     apply List.ext_getElem
     · simp [Path.subpath]
-      omega
+      wr_omega
     · intro t h1 h2
       simp only [Path.subpath, List.getElem_map, List.getElem_range]
       have ht : a + t <
           (List.map (fun d => Q.edges.getD (lo + d) 0) (List.range (hi - lo))).length := by
         simp only [List.length_map, List.length_range]
         simp only [Path.subpath, List.length_map, List.length_range] at h1
-        omega
+        wr_omega
       rw [List.getD_eq_getElem _ _ ht, List.getElem_map, List.getElem_range]
       congr 1
-      omega
+      wr_omega
   cases hQ : (Q.subpath lo hi).subpath a b
   cases hQ' : Q.subpath (lo + a) (lo + b)
   rw [hQ, hQ'] at hv he
@@ -123,7 +123,7 @@ theorem D_not_regV {m : ℕ} {o : Fin κ.openings} {l : Fin (3 * n + 2)} (hml : 
   · exact (d.sph o).ports_off_D (d.Vout_inside hV ((d.sph o).mem_insideV_of_D hv)) _ hv
   · by_cases hoo : o' = o
     · subst hoo
-      exact (d.sph o').insideV_off (i := ⟨m - 1, h⟩) (Fin.mk_lt_mk.mpr (by omega)) hvi hv
+      exact (d.sph o').insideV_off (i := ⟨m - 1, h⟩) (Fin.mk_lt_mk.mpr (by wr_omega)) hvi hv
     · exact d.inside_disj hoo _ _ hvi ((d.sph o).mem_insideV_of_D hv)
 
 /-- The cycles of the child cycles lie in the vortex cell. -/
@@ -156,11 +156,11 @@ theorem step_cell (o : Fin κ.openings) (k : Fin (nG o)) {j : ℕ} (hj1 : d.ente
   have hQ := (hP.1 (gap o k)).1.1
   have hlen := hQ.2.2.1
   have hcut := (d.join_lt_cut o k).2
-  have hjE : j < (P (gap o k)).edges.length := by omega
+  have hjE : j < (P (gap o k)).edges.length := by wr_omega
   obtain ⟨h, _, hJ⟩ := hQ.2.2.2.2 ⟨j, hjE⟩
   have hmem : (P (gap o k)).edges[j] ∈
       ((P (gap o k)).subpath (d.enter o k) (d.cut o k)).edges :=
-    (Path.mem_subpath_edges_iff (by omega) (by omega) _).mpr ⟨j, hj1, hj2, hjE, rfl⟩
+    (Path.mem_subpath_edges_iff (by wr_omega) (by wr_omega) _).mpr ⟨j, hj1, hj2, hjE, rfl⟩
   obtain ⟨k', hk'⟩ := d.ray_cells o k _ hmem
   obtain ⟨_, h1, h2⟩ := (d.sph o).cell_edges _ (List.getElem_mem k'.2) _ hk'
   have hget : (P (gap o k)).edges.getD j 0 = (P (gap o k)).edges[j] :=
@@ -204,20 +204,20 @@ theorem top_after_join (o : Fin κ.openings) (k : Fin (nG o)) :
   induction t with
   | zero =>
     intro j ht hj1 hj2 hD
-    have : j = d.cut o k := by omega
+    have : j = d.cut o k := by wr_omega
     subst this
     exact (hcutD hD).elim
   | succ t ih =>
     intro j ht hj1 hj2 hD
-    obtain ⟨k', _, hk1, hk2⟩ := d.step_cell hP o k (j := j) (by omega) (by omega)
+    obtain ⟨k', _, hk1, hk2⟩ := d.step_cell hP o k (j := j) (by wr_omega) (by wr_omega)
     refine ⟨k', hk1, ?_⟩
     by_cases hD1 : (P (gap o k)).verts.getD (j + 1) 0 ∈ ((d.sph o).D (BandSphere.top n)).verts
-    · obtain ⟨k'', hk'', hin⟩ := ih (j + 1) (by omega) (by omega) (by omega) hD1
-      have hnode := (hjoin.2.2.2 (j + 1) (by omega) (by omega) hD1).2
+    · obtain ⟨k'', hk'', hin⟩ := ih (j + 1) (by wr_omega) (by wr_omega) (by wr_omega) hD1
+      have hnode := (hjoin.2.2.2 (j + 1) (by wr_omega) (by wr_omega) hD1).2
       have : k'' = k' := d.D_cell_unique hnode hk'' hk2
       subst this
       exact hin
-    · exact (d.sph o).face_side (d.top_level hP o k (j + 1) (by omega) (by omega)) hD1 hk2
+    · exact (d.sph o).face_side (d.top_level hP o k (j + 1) (by wr_omega) (by wr_omega)) hD1 hk2
 
 /-- After `join`, the edges of a gap radial path are in cells inside the top trace. -/
 theorem edge_inTop (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -229,12 +229,12 @@ theorem edge_inTop (o : Fin κ.openings) (k : Fin (nG o)) :
   obtain ⟨k', hk', _, hk2⟩ := d.step_cell hP o k (j := j) (le_trans (d.enter_le o k) hj1) hj2
   refine ⟨k', hk', ?_⟩
   by_cases hD1 : (P (gap o k)).verts.getD (j + 1) 0 ∈ ((d.sph o).D (BandSphere.top n)).verts
-  · obtain ⟨k'', hk'', hin⟩ := d.top_after_join hP o k (j + 1) (by omega) (by omega) hD1
-    have hnode := ((d.join_last o k).2.2.2 (j + 1) (by omega) (by omega) hD1).2
+  · obtain ⟨k'', hk'', hin⟩ := d.top_after_join hP o k (j + 1) (by wr_omega) (by wr_omega) hD1
+    have hnode := ((d.join_last o k).2.2.2 (j + 1) (by wr_omega) (by wr_omega) hD1).2
     have : k'' = k' := d.D_cell_unique hnode hk'' hk2
     subst this
     exact hin
-  · exact (d.sph o).face_side (d.top_level hP o k (j + 1) (by omega) (by omega)) hD1 hk2
+  · exact (d.sph o).face_side (d.top_level hP o k (j + 1) (by wr_omega) (by wr_omega)) hD1 hk2
 
 /-- From `join` to `cut`, a gap radial path is in the vortex of its opening. -/
 theorem vert_coreV (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -261,7 +261,7 @@ theorem rim_hit {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG 
     unfold rimS
     rw [if_pos hm0]
     exact (d.cut_opening o k).1
-  · obtain ⟨a, ha, hD, _⟩ := d.levels_of hP o k ⟨m - 1, by omega⟩
+  · obtain ⟨a, ha, hD, _⟩ := d.levels_of hP o k ⟨m - 1, by wr_omega⟩
     refine ⟨a, ha, ?_⟩
     unfold rimS
     rw [if_neg hm0]
@@ -299,14 +299,14 @@ before `rayEnd` it misses the closed insides of that level. -/
 theorem rayEnd_level {m : ℕ} (hm : m ≤ 3 * n) (hm0 : 0 < m) (o : Fin κ.openings)
     (k : Fin (nG o)) :
     (∀ j, d.rayEnd hP hm o k ≤ j → j ≤ d.cut o k →
-      (P (gap o k)).verts.getD j 0 ∈ (d.sph o).insideV ⟨m - 1, by omega⟩) ∧
+      (P (gap o k)).verts.getD j 0 ∈ (d.sph o).insideV ⟨m - 1, by wr_omega⟩) ∧
     ∀ j < d.rayEnd hP hm o k, ∀ o',
-      (P (gap o k)).verts.getD j 0 ∉ (d.sph o').insideV ⟨m - 1, by omega⟩ := by
+      (P (gap o k)).verts.getD j 0 ∉ (d.sph o').insideV ⟨m - 1, by wr_omega⟩ := by
   obtain ⟨hle, hrim, hfirst⟩ := d.rayEnd_spec hP hm o k
-  obtain ⟨a, ha, haD, hbefore, hafter⟩ := d.levels_of hP o k ⟨m - 1, by omega⟩
-  have hm0' : m ≠ 0 := by omega
+  obtain ⟨a, ha, haD, hbefore, hafter⟩ := d.levels_of hP o k ⟨m - 1, by wr_omega⟩
+  have hm0' : m ≠ 0 := by wr_omega
   have hrimD : (P (gap o k)).verts.getD (d.rayEnd hP hm o k) 0 ∈
-      ((d.sph o).D ⟨m - 1, by omega⟩).verts := by
+      ((d.sph o).D ⟨m - 1, by wr_omega⟩).verts := by
     unfold rimS at hrim
     rw [if_neg hm0'] at hrim
     exact hrim.2
@@ -321,8 +321,8 @@ theorem rayEnd_level {m : ℕ} (hm : m ≤ 3 * n) (hm0 : 0 < m) (o : Fin κ.open
     unfold rimS
     rw [if_neg hm0']
     exact ⟨_, haD⟩
-  exact ⟨fun j hj1 hj2 => hafter j (by omega) hj2,
-    fun j hj o' => (hbefore j (by omega)).2 o'⟩
+  exact ⟨fun j hj1 hj2 => hafter j (by wr_omega) hj2,
+    fun j hj o' => (hbefore j (by wr_omega)).2 o'⟩
 
 /-- Before `rayEnd`, a gap radial path misses the inner region. -/
 theorem before_rayEnd {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -330,7 +330,7 @@ theorem before_rayEnd {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : Fi
   intro j hj
   have hle := (d.rayEnd_spec hP hm o k).1
   rintro (hV | ⟨o', h, hpos, hvi⟩)
-  · exact d.ray_not_Vout hP o k j (by omega) hV
+  · exact d.ray_not_Vout hP o k j (by wr_omega) hV
   · exact (d.rayEnd_level hP hm hpos o k).2 j hj o' hvi
 
 /-- `join` comes before `rayEnd`. -/
@@ -343,9 +343,9 @@ theorem join_lt_rayEnd {m : ℕ} (hm : m ≤ 3 * n) (o : Fin κ.openings) (k : F
   by_cases hm0 : m = 0
   · unfold rimS at hrim
     rw [if_pos hm0] at hrim
-    exact (d.cut_opening o k).2.2 _ (by omega) o hrim
-  · have hin := (d.rayEnd_level hP hm (by omega) o k).1 (d.join o k) hlt (le_of_lt hjc)
-    exact (d.sph o).insideV_off (i := ⟨m - 1, by omega⟩) (lt_top_of_le hm _) hin
+    exact (d.cut_opening o k).2.2 _ (by wr_omega) o hrim
+  · have hin := (d.rayEnd_level hP hm (by wr_omega) o k).1 (d.join o k) hlt (le_of_lt hjc)
+    exact (d.sph o).insideV_off (i := ⟨m - 1, by wr_omega⟩) (lt_top_of_le hm _) hin
       (d.join_last o k).1
 
 /-! ## The child radial path lies in the vortex cell -/
@@ -360,7 +360,7 @@ theorem ray_holeV {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
   rcases eq_or_lt_of_le hj2 with heq | hlt
   · subst heq
     exact Or.inr ⟨d.rimS_regV hrim, fun hz => (hA.1 _ hz).2 o hrim, hA.2.1 o _ hrim⟩
-  · exact Or.inl ⟨d.vert_coreV hP o k j hj1 (by omega), d.before_rayEnd hP hm o k j hlt⟩
+  · exact Or.inl ⟨d.vert_coreV hP o k j hj1 (by wr_omega), d.before_rayEnd hP hm o k j hlt⟩
 
 theorem ray_holeE {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
     {side : ℕ → Option (Fin κ.openings)} (o : Fin κ.openings) (k : Fin (nG o)) :
@@ -368,14 +368,14 @@ theorem ray_holeE {m : ℕ} (hm : m ≤ 3 * n) {Z₂ : Finset ℕ}
       (P (gap o k)).edges.getD j 0 ∈ d.holeE m Z₂ side o := by
   have hle := (d.rayEnd_spec hP hm o k).1
   intro j hj1 hj2
-  obtain ⟨k', hk', hin⟩ := d.edge_inTop hP o k j hj1 (by omega)
+  obtain ⟨k', hk', hin⟩ := d.edge_inTop hP o k j hj1 (by wr_omega)
   refine Or.inl ⟨⟨k', hin, hk'⟩, fun hR' => ?_⟩
   -- an edge of the region has its ends in the region, but the radial path is off the region here
-  obtain ⟨_, _, hk1, _⟩ := d.step_cell hP o k (j := j) (le_trans (d.enter_le o k) hj1) (by omega)
+  obtain ⟨_, _, hk1, _⟩ := d.step_cell hP o k (j := j) (le_trans (d.enter_le o k) hj1) (by wr_omega)
   have hQ := (hP.1 (gap o k)).1.1
   have hlen := hQ.2.2.1
   have hcut := (d.join_lt_cut o k).2
-  have hjE : j < (P (gap o k)).edges.length := by omega
+  have hjE : j < (P (gap o k)).edges.length := by wr_omega
   obtain ⟨h, _, hJ⟩ := hQ.2.2.2.2 ⟨j, hjE⟩
   obtain ⟨h', hr1, hr2⟩ := d.regE_ends hR'
   have hget : (P (gap o k)).edges.getD j 0 = (P (gap o k)).edges[j] :=

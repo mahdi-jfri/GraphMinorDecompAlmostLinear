@@ -138,13 +138,13 @@ private lemma lemma107Spec_pre_mono {w : ℕ} {D : ℕ → ℕ} {c c' : ℕ × �
   rw [Assn.iSup_mul]; refine le_iSup_of_le hp ?_
   simp only [mul_assoc]
   refine Assn.pure_mul_le.mpr fun ⟨hargs, hpre, hcyl, hlink, hgap, hhp⟩ => ?_
-  have hhp' : hp + lemma107Cost c idx + (idx.rem + δ) < 2 ^ w := by omega
+  have hhp' : hp + lemma107Cost c idx + (idx.rem + δ) < 2 ^ w := by wr_omega
   refine Assn.le_pure_mul ⟨hargs, hpre, hcyl, hlink, hgap, hhp'⟩ ?_
   simp only [← mul_assoc]
-  have hrem : lemma107Cost c' idx + idx.rem = lemma107Cost c idx + (idx.rem + δ) := by omega
+  have hrem : lemma107Cost c' idx + idx.rem = lemma107Cost c idx + (idx.rem + δ) := by wr_omega
   rw [hrem, mul_assoc _ ($ (lemma107Cost c idx : ℤ)) Assn.gc]
   refine Assn.mul_le_mul_of_le le_rfl ?_
-  have hcz : (lemma107Cost c' idx : ℤ) = (lemma107Cost c idx : ℤ) + (δ : ℤ) := by omega
+  have hcz : (lemma107Cost c' idx : ℤ) = (lemma107Cost c idx : ℤ) + (δ : ℤ) := by wr_omega
   rw [hcz, Assn.credits_add]
   exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_credits (Nat.cast_nonneg δ))
 
@@ -225,33 +225,36 @@ theorem bandLetterRun_meets {w : ℕ} {prog : Program} {f crossP handleP : ℕ}
   sep_enter idx with hpre hcyl hlink hgap hhp
   have hn10 : 10 ≤ idx.n := lemma107Pre_n_ge D idx hpre
   have hcodeLt : SurfaceLetter.crosscap.code < 2 ^ w := by
-    change 1 < 2 ^ w; omega
-  set δ : ℕ := 20 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1)
+    change 1 < 2 ^ w; wr_omega
+  wr_set δ : ℕ := 20 * (idx.cylEnc.length + idx.linkEnc.length + idx.n + 1)
   have hcostEq : lemma107Cost (fun pn => c pn + 20) idx = lemma107Cost c idx + δ :=
     lemma107Cost_add_const c 20 idx
-  have hδ20 : 20 ≤ δ := by dsimp only [δ]; omega
+  have hδ20 : 20 ≤ δ := by dsimp only [δ]; wr_omega
   let idx' : Lemma107Idx := { idx with rem := idx.rem + δ }
   have hcostIdx' : lemma107Cost c idx' = lemma107Cost c idx := rfl
   have hpre' : Lemma107Pre D idx' := (lemma107Idx_withRem_pre D idx (idx.rem + δ)).mpr hpre
   have hhp' : hp + lemma107Cost c idx' + idx'.rem < 2 ^ w := by
-    change hp + lemma107Cost c idx + (idx.rem + δ) < 2 ^ w; omega
+    change hp + lemma107Cost c idx + (idx.rem + δ) < 2 ^ w; wr_omega
+  -- the cylinder and link encodings fit in a word under `idx'`
+  have hcyl' : cylPtr + idx'.cylEnc.length < 2 ^ w := hcyl
+  have hlink' : linkPtr + idx'.linkEnc.length < 2 ^ w := hlink
   have hfreeEq : lemma107Cost (fun pn => c pn + 20) idx + idx.rem =
       lemma107Cost c idx' + idx'.rem := by
     change lemma107Cost (fun pn => c pn + 20) idx + idx.rem =
       lemma107Cost c idx + (idx.rem + δ)
-    omega
+    wr_omega
   rw [hfreeEq]
   sep_step -- if code == SurfaceLetter.crosscap.code
   · have hℓ : idx'.ℓ = .crosscap := surfaceLetter_eq_crosscap_of_code ‹_›
     sep_step from idx' with _ _ hres1 hres2 hres3 hans
-    have hres3' : res ≤ hp + lemma107Cost (fun pn => c pn + 20) idx := by omega
+    have hres3' : res ≤ hp + lemma107Cost (fun pn => c pn + 20) idx := by wr_omega
     have hans' : IsLemma107Answer D idx out :=
       (lemma107Idx_withRem_ans D idx (idx.rem + δ) out).mp hans
     sep_apply Assn.free_add' res idx.rem δ
     sep_step -- return res
   · have hℓ : idx'.ℓ = .handle := surfaceLetter_eq_handle_of_code_ne ‹_›
     sep_step from idx' with _ _ hres1 hres2 hres3 hans
-    have hres3' : res ≤ hp + lemma107Cost (fun pn => c pn + 20) idx := by omega
+    have hres3' : res ≤ hp + lemma107Cost (fun pn => c pn + 20) idx := by wr_omega
     have hans' : IsLemma107Answer D idx out :=
       (lemma107Idx_withRem_ans D idx (idx.rem + δ) out).mp hans
     sep_apply Assn.free_add' res idx.rem δ

@@ -105,7 +105,7 @@ private theorem list_eq_of_getD {α : Type*} [Inhabited α] (l : List α) {n : �
     (hlen : l.length = n) (f : Fin n → α) (h : ∀ k : Fin n, l.getD k.1 default = f k) :
     l = (List.finRange n).map f := by
   refine List.ext_getElem (by simp [hlen]) fun i hi1 hi2 => ?_
-  have hi : i < n := by omega
+  have hi : i < n := by wr_omega
   have hg := h ⟨i, hi⟩
   rw [List.getD_eq_getElem _ _ hi1] at hg
   simp only [List.getElem_map, List.getElem_finRange]
@@ -164,7 +164,7 @@ private noncomputable def build_crossHostInput
     (hsft : HEq sph.fOut X.toChordRing.toRing.ft)
     (hscs : sph.cells = X.toChordRing.cells)
     (hsrefs : HEq sph.refs X.toChordRing.cellRefs)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩)
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hports : sph.ports = su.openPorts)
     (hsites : ∀ v ∈ S.sites, v ∉ sph.insideV (BandSphere.top n)) :
     LetterCrossHostInput S su.Zs su.Vout su.Eout sph where
@@ -276,7 +276,7 @@ structure LetterCrossSphereHostData
   hchord : ∀ (t : Fin sph.cells.length) (a b : ℕ),
     a ∈ (sph.cells[t.1]'t.2).ports → b ∈ (sph.cells[t.1]'t.2).ports → a ≠ b →
     sp.sphChord t.1 a b = ((sph.refs t).chord a b).1
-  hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩
+  hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩
   hD_len : sp.D.length = 3 * n + 2
   hD_det : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = sph.D i
   hports : sph.ports = su.openPorts
@@ -284,7 +284,7 @@ structure LetterCrossSphereHostData
   hΓ : ∀ i : Fin (3 * n + 2), sp.Γ.getD i.1 [] = (sph.Γ i).map Fin.val
   htop : ∀ w : Fin g2 → ℕ,
     (∀ k, w k ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts ∧
-      w k ∈ (su.cyc.D ⟨3 * n + 1, by omega⟩).verts ∧ sph.M.IsNode (w k)) →
+      w k ∈ (su.cyc.D ⟨3 * n + 1, by wr_omega⟩).verts ∧ sph.M.IsNode (w k)) →
     (List.ofFn w).Sublist sph.topList
   hinsideV_len : sp.insideV.length = 3 * n + 2
   hinsideV : ∀ i : Fin (3 * n + 2),
@@ -334,14 +334,14 @@ private structure DetSphereData
   hchord : ∀ (t : Fin sph.cells.length) (a b : ℕ),
     a ∈ (sph.cells[t.1]'t.2).ports → b ∈ (sph.cells[t.1]'t.2).ports → a ≠ b →
     sp.sphChord t.1 a b = ((sph.refs t).chord a b).1
-  hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩
+  hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩
   hD_det : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = sph.D i
   hports : sph.ports = su.openPorts
   hΓ_len : sp.Γ.length = 3 * n + 2
   hΓ : ∀ i : Fin (3 * n + 2), sp.Γ.getD i.1 [] = (sph.Γ i).map Fin.val
   htop : ∀ w : Fin g2 → ℕ,
     (∀ k, w k ∈ ((radG2 k).subpath 0 (su.cyc.fg2 k)).verts ∧
-      w k ∈ (su.cyc.D ⟨3 * n + 1, by omega⟩).verts ∧ sph.M.IsNode (w k)) →
+      w k ∈ (su.cyc.D ⟨3 * n + 1, by wr_omega⟩).verts ∧ sph.M.IsNode (w k)) →
     (List.ofFn w).Sublist sph.topList
 
 private theorem build_detSphere_generic {G : Graph} {n : ℕ}
@@ -457,7 +457,7 @@ private theorem build_detSphere
     (ch : su.Chords) (sp : LetterCrossSphereDet)
     (smap : LetterCrossSphereMapData su ch sp)
     (hD_len : sp.D.length = 3 * n + 2)
-    (hD_eq : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by omega⟩)
+    (hD_eq : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hΓ_def : sp.Γ = sp.D.map (fun D => traceCycleDet D (lcIsNodeFn sp.A_sph S.graph.n)
       (lcEdgeCellFn sp.sphCells S.graph.m) sp.sphChord)) :
     Nonempty (DetSphereData su ch sp) := by
@@ -491,7 +491,7 @@ private theorem build_detSphere
       refine htop_gen (List.ofFn w) ?_ fun v hv => by
         obtain ⟨k, rfl⟩ := List.mem_ofFn.mp hv; exact (hw k).2.2
       rw [hD0 (BandSphere.top n)]
-      exact su.gap_sublist ⟨3 * n + 1, by omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
+      exact su.gap_sublist ⟨3 * n + 1, by wr_omega⟩ w fun k => ⟨(hw k).1, (hw k).2.1⟩
   }⟩
 
 private theorem letterCrossSphereHost_of
@@ -523,7 +523,7 @@ private theorem letterCrossSphereHost_of
     (hinX : rc2.inX = su.inX') (hinY : rc2.inY = su.inY')
     (hyR : rc2.yR = su.yR') (hy1 : rc2.y1 = su.y1')
     (hD_len : sp.D.length = 3 * n + 2)
-    (hD_eq : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by omega⟩)
+    (hD_eq : ∀ i : Fin (3 * n + 2), sp.D.getD i.1 ⟨[], []⟩ = su.cyc.D ⟨i.1, by wr_omega⟩)
     (hlayers : LetterCrossLayersSpec S.graph n sp) :
     Nonempty (LetterCrossSphereHostData su ch sp (letterCrossHostDet cr rc2 rf sp)) := by
   obtain ⟨⟨X, sph, e, hM, hfOpen_lt, hfOpen, hfOut, hfo, hft, hcells, hsphCells, hrefs,

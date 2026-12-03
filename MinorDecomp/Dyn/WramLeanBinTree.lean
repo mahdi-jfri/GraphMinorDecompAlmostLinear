@@ -140,7 +140,7 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
     D.k ≤ stF.nextId ∧ stF.nextId ≤ 2 * D.k - 1 ∧
     BinTreeOuterInv hD mCap B0 D.k stF := by
   intro Ga stF
-  set R := treeDecompToRootedTD hD
+  wr_set R := treeDecompToRootedTD hD
   have hK_pos : 0 < D.k := by
     obtain ⟨t⟩ := hD.2.2.1.1.nonempty; exact Nat.lt_of_le_of_lt (Nat.zero_le t.1) t.2
   have hspec := td_adjOf_dupPairs_spec hD
@@ -158,24 +158,24 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
       refine ⟨by simp [binTreeModel, hnext0], by simp [binTreeModel, hnext0],
         hbl0, hbag0, by simp [binTreeModel, hp0], by simp [binTreeModel, hl0], by simp [binTreeModel, hr0],
         fun x _ hx => by simp [binTreeModel, hp0, hl0, hr0, hx],
-        fun u _ hu => by simp [binTreeModel, hl0, hr0, show u < mCap by omega],
-        by simp [binTreeModel, hp0, show 0 < mCap by omega], ?_⟩
+        fun u _ hu => by simp [binTreeModel, hl0, hr0, show u < mCap by wr_omega],
+        by simp [binTreeModel, hp0, show 0 < mCap by wr_omega], ?_⟩
       refine ⟨fun x => if hx : x < D.k then ⟨x, hx⟩ else ⟨0, hK_pos⟩,
         fun u hu => by simp [hu],
-        fun z h1 h2 => by simp [binTreeModel, hnext0] at h2; omega,
+        fun z h1 h2 => by simp [binTreeModel, hnext0] at h2; wr_omega,
         fun x hx => by
           have hxK : x < D.k := by simp [binTreeModel, hnext0] at hx; exact hx
           simp only [hxK, ↓reduceDIte]; exact hbag_init ⟨x, hxK⟩,
-        fun z h1 h2 => by simp [binTreeModel, hnext0] at h2; omega,
-        fun v u _ => by simp [binTreeModel, hp0, show v.1 < mCap by omega],
+        fun z h1 h2 => by simp [binTreeModel, hnext0] at h2; wr_omega,
+        fun v u _ => by simp [binTreeModel, hp0, show v.1 < mCap by wr_omega],
         fun x hx => by
-          have hx_cap : x < mCap := by simp [binTreeModel, hnext0] at hx; omega
+          have hx_cap : x < mCap := by simp [binTreeModel, hnext0] at hx; wr_omega
           simp [binTreeModel, hl0, hr0, hx_cap]⟩
     | succ t ih =>
       intro ht
-      have ht_lt : t < D.k := by omega
-      obtain ⟨hnxt_le, hInv⟩ := ih (by omega)
-      set st := binTreeModel Ga dist mCap B0 st0 t
+      have ht_lt : t < D.k := by wr_omega
+      obtain ⟨hnxt_le, hInv⟩ := ih (by wr_omega)
+      wr_set st := binTreeModel Ga dist mCap B0 st0 t
       rcases hInv with ⟨hK_le, _, hbl, hbag, hp, hl, hr, hfr, hunp, hpar0, orig,
         horig_real, horig_dum, hbag_ok, hdum_ok, hreal_par, hch_ok⟩
       have hsum_step : (Finset.range (t + 1)).sum (fun u => if hu : u < D.k then (R.tree.children ⟨u, hu⟩).card else 0) =
@@ -187,14 +187,14 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
         exact Finset.sum_le_sum_of_subset (Finset.range_mono ht)
       have hch_len_eq : (treeChildren Ga dist t).length = (R.tree.children ⟨t, ht_lt⟩).card :=
         treeChildren_length_eq_card hD hbfs ⟨t, ht_lt⟩
-      have hcap_t : st.nextId + (treeChildren Ga dist t).length ≤ mCap := by omega
+      have hcap_t : st.nextId + (treeChildren Ga dist t).length ≤ mCap := by wr_omega
       have hch_lt_t : ∀ v ∈ treeChildren Ga dist t, v < st.nextId ∧ v ≠ t := fun v hv => by
         have hvK : v < D.k := hspec.1 t ht_lt v (List.mem_filter.mp hv).1
         have hpar_v : R.tree.parent ⟨v, hvK⟩ = some ⟨t, ht_lt⟩ := (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨v, hvK⟩).mp hv
-        exact ⟨by omega, fun h => R.tree.parent_ne_self ⟨t, ht_lt⟩ (by simpa [h] using hpar_v)⟩
-      have hfold := binNodeFold_preserves (by omega) hcap_t (hspec.2.2.1 t ht_lt) hch_lt_t
+        exact ⟨by wr_omega, fun h => R.tree.parent_ne_self ⟨t, ht_lt⟩ (by simpa [h] using hpar_v)⟩
+      have hfold := binNodeFold_preserves (by wr_omega) hcap_t (hspec.2.2.1 t ht_lt) hch_lt_t
         hbl hbag hp hl hr (hunp t le_rfl ht_lt).1 (hunp t le_rfl ht_lt).2 hfr (Ga t).length le_rfl
-      set st' := binNodeModel Ga dist t mCap B0 st
+      wr_set st' := binNodeModel Ga dist t mCap B0 st
       change st'.nextId ≤ D.k + (Finset.range (t + 1)).sum (fun u => if hu : u < D.k then (R.tree.children ⟨u, hu⟩).card else 0) ∧
         BinTreeOuterInv hD mCap B0 (t + 1) st'
       have hch_full : ((Ga t).take (Ga t).length).filter (fun v => decide (dist.getD t 0 < dist.getD v 0)) =
@@ -204,104 +204,104 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
         hspine', hunt_bag', hunt_ch', hunt_par', hfr', hch_par', hpar_ch'⟩
       rw [hch_full] at hhi' hspine' hunt_par' hch_par' hpar_ch'
       have hnxt'_le : st'.nextId ≤ D.k + (Finset.range (t + 1)).sum
-          (fun u => if hu : u < D.k then (R.tree.children ⟨u, hu⟩).card else 0) := by omega
+          (fun u => if hu : u < D.k then (R.tree.children ⟨u, hu⟩).card else 0) := by wr_omega
       have hroot_not_tc : 0 ∉ treeChildren Ga dist t := by
         intro hmem
         have hpar0_t := (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨0, hK_pos⟩).mp hmem
         have h0r : (⟨0, hK_pos⟩ : Fin D.k) = R.tree.root := rfl
         rw [h0r, R.tree.parent_root] at hpar0_t; cases hpar0_t
       let orig' : ℕ → Fin D.k := fun x => if x < st.nextId then orig x else ⟨t, ht_lt⟩
-      refine ⟨hnxt'_le, by omega, le_trans hnxt'_le (Nat.add_le_add_right (Nat.le_add_right D.k (t + 1)) _), hbl', hbag', hp', hl', hr', hfr',
+      refine ⟨hnxt'_le, by wr_omega, le_trans hnxt'_le (Nat.add_le_add_right (Nat.le_add_right D.k (t + 1)) _), hbl', hbag', hp', hl', hr', hfr',
         fun u hu1 hu2 => by
-          have hun := hunt_ch' u (by omega) (by omega)
-          exact ⟨hun.1.trans (hunp u (by omega) hu2).1, hun.2.trans (hunp u (by omega) hu2).2⟩,
-        (hunt_par' 0 (by omega) hroot_not_tc).trans hpar0,
+          have hun := hunt_ch' u (by wr_omega) (by wr_omega)
+          exact ⟨hun.1.trans (hunp u (by wr_omega) hu2).1, hun.2.trans (hunp u (by wr_omega) hu2).2⟩,
+        (hunt_par' 0 (by wr_omega) hroot_not_tc).trans hpar0,
         orig', ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · intro u hu; simp only [orig', show u < st.nextId by omega, ↓reduceIte]; exact horig_real u hu
+      · intro u hu; simp only [orig', show u < st.nextId by wr_omega, ↓reduceIte]; exact horig_real u hu
       · intro z hz1 hz2
         dsimp only [orig']
         split_ifs with hlt_old
-        · have := horig_dum z hz1 hlt_old; omega
+        · have := horig_dum z hz1 hlt_old; wr_omega
         · exact Nat.lt_succ_self t
       · intro x hx
         by_cases hlt_old : x < st.nextId
         · simp only [orig', hlt_old, ↓reduceIte]
           rw [(hunt_bag' x hlt_old).1, (hunt_bag' x hlt_old).2]; exact hbag_ok x hlt_old
         · simp only [orig', hlt_old, ↓reduceIte]
-          obtain ⟨hs1, hs2, _, _, _, _, _⟩ := hspine' x (by omega) hx
+          obtain ⟨hs1, hs2, _, _, _, _, _⟩ := hspine' x (by wr_omega) hx
           rw [hs1, hs2]
-          have ht_old : t < st.nextId := by omega
+          have ht_old : t < st.nextId := by wr_omega
           simpa [horig_real t ht_lt] using hbag_ok t ht_old
       · intro z hz1 hz2
         by_cases hlt_old : z < st.nextId
         · have hz_not_tc : z ∉ treeChildren Ga dist t := fun h => by
-            have := hspec.1 t ht_lt z (List.mem_filter.mp h).1; omega
+            have := hspec.1 t ht_lt z (List.mem_filter.mp h).1; wr_omega
           obtain ⟨hp_lt, hp_orig, hp_ord, hp_ch⟩ := hdum_ok z hz1 hlt_old
           have hp_ne_t : st.cPar.getD z mCap ≠ t := by
             intro h; rw [h, horig_real t ht_lt] at hp_orig
-            have := horig_dum z hz1 hlt_old; rw [← hp_orig] at this; omega
+            have := horig_dum z hz1 hlt_old; rw [← hp_orig] at this; wr_omega
           have hpar_eq : st'.cPar.getD z mCap = st.cPar.getD z mCap := hunt_par' z hlt_old hz_not_tc
           have hch_eq := hunt_ch' (st.cPar.getD z mCap) hp_lt hp_ne_t
-          refine ⟨by rw [hpar_eq]; omega, ?_, ?_, ?_⟩
+          refine ⟨by rw [hpar_eq]; wr_omega, ?_, ?_, ?_⟩
           · rw [hpar_eq]; simp only [orig', hp_lt, hlt_old, ↓reduceIte]; exact hp_orig
           · rw [hpar_eq]; simp only [orig', hlt_old, ↓reduceIte]; exact hp_ord
           · rw [hpar_eq, hch_eq.1, hch_eq.2]; exact hp_ch
-        · obtain ⟨_, _, hsp_par, hsp_rpar, _, _, _⟩ := hspine' z (by omega) hz2
-          refine ⟨by rcases hsp_par with h | ⟨_, h⟩ <;> omega, ?_, ?_, Or.inr hsp_rpar⟩
+        · obtain ⟨_, _, hsp_par, hsp_rpar, _, _, _⟩ := hspine' z (by wr_omega) hz2
+          refine ⟨by rcases hsp_par with h | ⟨_, h⟩ <;> wr_omega, ?_, ?_, Or.inr hsp_rpar⟩
           · simp only [orig', hlt_old, ↓reduceIte]
             rcases hsp_par with h | ⟨h1, _⟩
-            · rw [h, if_pos (by omega)]; exact horig_real t ht_lt
-            · rw [if_neg (by omega)]
+            · rw [h, if_pos (by wr_omega)]; exact horig_real t ht_lt
+            · rw [if_neg (by wr_omega)]
           · simp only [orig', hlt_old, ↓reduceIte]
-            exact hsp_par.imp id fun h => ⟨by omega, h.2⟩
+            exact hsp_par.imp id fun h => ⟨by wr_omega, h.2⟩
       · intro v u hpar_vu
         by_cases hut : u.1 < t
-        · rw [if_pos (by omega)]
+        · rw [if_pos (by wr_omega)]
           have hold := hreal_par v u hpar_vu; rw [if_pos hut] at hold
           obtain ⟨hp_lt, hp_orig, hp_ch⟩ := hold
           have hv_not_tc : v.1 ∉ treeChildren Ga dist t := fun h => by
             have := (hbfs_sp.2 ⟨t, ht_lt⟩ v).mp h; rw [hpar_vu] at this
-            have heq := congrArg Fin.val (Option.some.inj this); dsimp only at heq; omega
+            have heq := congrArg Fin.val (Option.some.inj this); dsimp only at heq; wr_omega
           have hp_ne_t : st.cPar.getD v.1 mCap ≠ t := by
-            intro h; rw [h, horig_real t ht_lt] at hp_orig; have heq := congrArg Fin.val hp_orig; dsimp only at heq; omega
-          have hpar_eq := hunt_par' v.1 (by omega) hv_not_tc
+            intro h; rw [h, horig_real t ht_lt] at hp_orig; have heq := congrArg Fin.val hp_orig; dsimp only at heq; wr_omega
+          have hpar_eq := hunt_par' v.1 (by wr_omega) hv_not_tc
           have hch_eq := hunt_ch' (st.cPar.getD v.1 mCap) hp_lt hp_ne_t
-          refine ⟨by rw [hpar_eq]; omega, ?_, ?_⟩
+          refine ⟨by rw [hpar_eq]; wr_omega, ?_, ?_⟩
           · rw [hpar_eq]; simp only [orig', hp_lt, ↓reduceIte]; exact hp_orig
           · rw [hpar_eq, hch_eq.1, hch_eq.2]; exact hp_ch
         · by_cases hut_eq : u.1 = t
-          · rw [if_pos (by omega)]
+          · rw [if_pos (by wr_omega)]
             have hu_eq : u = ⟨t, ht_lt⟩ := Fin.ext hut_eq
             have hv_tc : v.1 ∈ treeChildren Ga dist t := (hbfs_sp.2 ⟨t, ht_lt⟩ v).mpr (hu_eq ▸ hpar_vu)
             obtain ⟨hpv_loc, hpv_ch⟩ := hch_par' v.1 hv_tc
-            refine ⟨by rcases hpv_loc with h | ⟨_, h⟩ <;> omega, ?_, hpv_ch⟩
+            refine ⟨by rcases hpv_loc with h | ⟨_, h⟩ <;> wr_omega, ?_, hpv_ch⟩
             rw [hu_eq]
             rcases hpv_loc with h | ⟨h1, _⟩
-            · simp only [orig', h, show t < st.nextId by omega, ↓reduceIte]; exact horig_real t ht_lt
-            · simp only [orig', show ¬ st'.cPar.getD v.1 mCap < st.nextId by omega, ↓reduceIte]
-          · rw [if_neg (by omega)]
+            · simp only [orig', h, show t < st.nextId by wr_omega, ↓reduceIte]; exact horig_real t ht_lt
+            · simp only [orig', show ¬ st'.cPar.getD v.1 mCap < st.nextId by wr_omega, ↓reduceIte]
+          · rw [if_neg (by wr_omega)]
             have hold := hreal_par v u hpar_vu; rw [if_neg hut] at hold
             have hv_not_tc : v.1 ∉ treeChildren Ga dist t := fun h => by
               have := (hbfs_sp.2 ⟨t, ht_lt⟩ v).mp h; rw [hpar_vu] at this
-              have heq := congrArg Fin.val (Option.some.inj this); dsimp only at heq; omega
-            exact (hunt_par' v.1 (by omega) hv_not_tc).trans hold
+              have heq := congrArg Fin.val (Option.some.inj this); dsimp only at heq; wr_omega
+            exact (hunt_par' v.1 (by wr_omega) hv_not_tc).trans hold
       · intro x hx
         by_cases hxt_sp : x = t ∨ (st.nextId ≤ x ∧ x < st'.nextId)
         · obtain ⟨hxL, hxR⟩ := hpar_ch' x hxt_sp
           have horig_x : orig' x = ⟨t, ht_lt⟩ := by
             rcases hxt_sp with hxt | ⟨h1, _⟩
-            · rw [hxt]; simp only [orig', show t < st.nextId by omega, ↓reduceIte]; exact horig_real t ht_lt
-            · simp only [orig', show ¬ x < st.nextId by omega, ↓reduceIte]
+            · rw [hxt]; simp only [orig', show t < st.nextId by wr_omega, ↓reduceIte]; exact horig_real t ht_lt
+            · simp only [orig', show ¬ x < st.nextId by wr_omega, ↓reduceIte]
           refine ⟨fun hlx => ?_, fun hrx => ?_⟩
           · obtain ⟨hl_tc, hl_par, hl_ne⟩ := hxL hlx
             have hlK : st'.cLeft.getD x mCap < D.k := hspec.1 t ht_lt _ (List.mem_filter.mp hl_tc).1
-            exact ⟨by omega, hl_par, hl_ne, Or.inl ⟨hlK, horig_x ▸ (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨_, hlK⟩).mp hl_tc⟩⟩
+            exact ⟨by wr_omega, hl_par, hl_ne, Or.inl ⟨hlK, horig_x ▸ (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨_, hlK⟩).mp hl_tc⟩⟩
           · obtain ⟨hr_tc, hr_par⟩ := hxR hrx
             rcases hr_tc with hr_ch | ⟨hr1, hr2⟩
             · have hrK : st'.cRight.getD x mCap < D.k := hspec.1 t ht_lt _ (List.mem_filter.mp hr_ch).1
-              exact ⟨by omega, hr_par, Or.inl ⟨hrK, horig_x ▸ (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨_, hrK⟩).mp hr_ch⟩⟩
-            · exact ⟨hr2, hr_par, Or.inr ⟨by omega, by simp only [orig', show ¬ st'.cRight.getD x mCap < st.nextId by omega, ↓reduceIte, horig_x]⟩⟩
-        · have hx_old : x < st.nextId := by omega
+              exact ⟨by wr_omega, hr_par, Or.inl ⟨hrK, horig_x ▸ (hbfs_sp.2 ⟨t, ht_lt⟩ ⟨_, hrK⟩).mp hr_ch⟩⟩
+            · exact ⟨hr2, hr_par, Or.inr ⟨by wr_omega, by simp only [orig', show ¬ st'.cRight.getD x mCap < st.nextId by wr_omega, ↓reduceIte, horig_x]⟩⟩
+        · have hx_old : x < st.nextId := by wr_omega
           have hx_ne_t : x ≠ t := fun h => hxt_sp (Or.inl h)
           have hch_eq := hunt_ch' x hx_old hx_ne_t
           obtain ⟨hxL, hxR⟩ := hch_ok x hx_old
@@ -316,11 +316,11 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
                 have hox : orig x = ⟨t, ht_lt⟩ := Option.some.inj this
                 by_cases hxK : x < D.k
                 · rw [horig_real x hxK] at hox; exact hx_ne_t (congrArg Fin.val hox)
-                · have hdm := horig_dum x (by omega) hx_old; rw [hox] at hdm; dsimp only at hdm; omega
-              · have := hspec.1 t ht_lt _ (List.mem_filter.mp hmem).1; omega
+                · have hdm := horig_dum x (by wr_omega) hx_old; rw [hox] at hdm; dsimp only at hdm; wr_omega
+              · have := hspec.1 t ht_lt _ (List.mem_filter.mp hmem).1; wr_omega
             dsimp only
             rw [hunt_par' _ hl_lt hl_not_tc]
-            refine ⟨by omega, hl_par, hl_ne, ?_⟩
+            refine ⟨by wr_omega, hl_par, hl_ne, ?_⟩
             simp only [orig', hx_old, hl_lt, ↓reduceIte]; exact hl_or
           · rw [hch_eq.2] at hrx ⊢
             obtain ⟨hr_lt, hr_par, hr_or⟩ := hxR hrx
@@ -332,22 +332,22 @@ theorem binTreeModel_outer_inv {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomp
                 have hox : orig x = ⟨t, ht_lt⟩ := Option.some.inj this
                 by_cases hxK : x < D.k
                 · rw [horig_real x hxK] at hox; exact hx_ne_t (congrArg Fin.val hox)
-                · have hdm := horig_dum x (by omega) hx_old; rw [hox] at hdm; dsimp only at hdm; omega
-              · have := hspec.1 t ht_lt _ (List.mem_filter.mp hmem).1; omega
+                · have hdm := horig_dum x (by wr_omega) hx_old; rw [hox] at hdm; dsimp only at hdm; wr_omega
+              · have := hspec.1 t ht_lt _ (List.mem_filter.mp hmem).1; wr_omega
             dsimp only
             rw [hunt_par' _ hr_lt hr_not_tc]
-            refine ⟨by omega, hr_par, ?_⟩
+            refine ⟨by wr_omega, hr_par, ?_⟩
             simp only [orig', hx_old, hr_lt, ↓reduceIte]; exact hr_or
   obtain ⟨hnxt, hInv⟩ := hloop D.k le_rfl
   rw [rootedTree_sum_children R.tree] at hnxt
   change stF.nextId ≤ D.k + (D.k - 1) at hnxt
-  exact ⟨hInv.1, by omega, hInv⟩
+  exact ⟨hInv.1, by wr_omega, hInv⟩
 
 private lemma encodeBagRow_widen {B0 : ℕ} {S : Finset ℕ} (hS : S.card ≤ B0) :
     encodeBagRow B0 S ++ List.replicate (2 * B0) 0 = encodeBagRow (3 * B0) S := by
   unfold encodeBagRow
   rw [List.append_assoc, ← List.replicate_add]
-  congr 2; omega
+  congr 2; wr_omega
 
 private lemma getD_set_le {l : List ℕ} {i v d B : ℕ}
     (hall : ∀ x, l.getD x d ≤ B) (hv : v ≤ B) : ∀ x, (l.set i v).getD x d ≤ B := by
@@ -356,13 +356,13 @@ private lemma getD_set_le {l : List ℕ} {i v d B : ℕ}
   · subst hxi
     by_cases hi : i < l.length
     · rw [List.getD_eq_getElem _ _ (by simp [hi]), List.getElem_set_self]; exact hv
-    · rw [List.getD_eq_default _ _ (by simp; omega)]
-      have := hall i; rw [List.getD_eq_default _ _ (by omega)] at this; exact this
+    · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
+      have := hall i; rw [List.getD_eq_default _ _ (by wr_omega)] at this; exact this
   · by_cases hx : x < l.length
     · rw [List.getD_eq_getElem _ _ (by simp [hx]), List.getElem_set_ne hxi]
       have := hall x; rwa [List.getD_eq_getElem _ _ hx] at this
-    · rw [List.getD_eq_default _ _ (by simp; omega)]
-      have := hall x; rwa [List.getD_eq_default _ _ (by omega)] at this
+    · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
+      have := hall x; rwa [List.getD_eq_default _ _ (by wr_omega)] at this
 
 /-- Every entry of `cLeft` and `cRight` produced by `binTreeModel` is `≤ mCap`. -/
 private lemma binTreeModel_ch_le_mCap {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDecomposition G)
@@ -397,7 +397,7 @@ private lemma binTreeModel_ch_le_mCap {G : Graph} {D : TreeDecomp} (hD : D.IsTre
           rw [hprev] at h1
           dsimp only at h1 ⊢
           split_ifs
-          · unfold binAttachOne; split_ifs <;> dsimp only <;> omega
+          · unfold binAttachOne; split_ifs <;> dsimp only <;> wr_omega
           · exact h1
       intro t ht
       have hstep : ∀ a b, a ≤ b → (binTreeModel Ga dist mCap B0 st0 a).nextId ≤
@@ -411,12 +411,12 @@ private lemma binTreeModel_ch_le_mCap {G : Graph} {D : TreeDecomp} (hD : D.IsTre
     induction t with
     | zero =>
       intro _
-      refine ⟨by simp [binTreeModel, hnext0]; omega,
+      refine ⟨by simp [binTreeModel, hnext0]; wr_omega,
         fun x => by by_cases hx : x < mCap <;> simp [binTreeModel, hl0, hx],
         fun x => by by_cases hx : x < mCap <;> simp [binTreeModel, hr0, hx]⟩
     | succ t ih =>
       intro ht
-      obtain ⟨_, hL, hR⟩ := ih (by omega)
+      obtain ⟨_, hL, hR⟩ := ih (by wr_omega)
       have hnxt_le : (binTreeModel Ga dist mCap B0 st0 (t + 1)).nextId ≤ 2 * D.k - 1 :=
         le_trans (hnext_mono (t + 1) ht) houter.2.1
       have hfold_le : ∀ k ≤ (Ga t).length,
@@ -438,32 +438,32 @@ private lemma binTreeModel_ch_le_mCap {G : Graph} {D : TreeDecomp} (hD : D.IsTre
                 (binTreeModel Ga dist mCap B0 st0 t) with ⟨rem', cur', st'⟩
             dsimp only
             split_ifs
-            · unfold binAttachOne; split_ifs <;> dsimp only <;> omega
+            · unfold binAttachOne; split_ifs <;> dsimp only <;> wr_omega
             · exact le_rfl
         intro k; induction k with
         | zero => intro _; exact ⟨hstep_m 0 _ (Nat.zero_le _), hL, hR⟩
         | succ k ihk =>
           intro hk
-          obtain ⟨hnk, hLk, hRk⟩ := ihk (by omega)
+          obtain ⟨hnk, hLk, hRk⟩ := ihk (by wr_omega)
           have hnxt_k1 := hstep_m (k + 1) (Ga t).length hk
           refine ⟨hnxt_k1, ?_, ?_⟩
           · dsimp only [binNodeFold]; split_ifs with hlt
             · have hv_lt : (Ga t).getD k 0 < D.k := by
-                rw [List.getD_eq_getElem _ _ (by omega)]
-                exact hspec.1 t (by omega) _ (List.getElem_mem _)
+                rw [List.getD_eq_getElem _ _ (by wr_omega)]
+                exact hspec.1 t (by wr_omega) _ (List.getElem_mem _)
               unfold binAttachOne; split_ifs
-              · exact getD_set_le hLk (by omega)
+              · exact getD_set_le hLk (by wr_omega)
               · exact hLk
-              · exact getD_set_le hLk (by omega)
+              · exact getD_set_le hLk (by wr_omega)
             · exact hLk
           · dsimp only [binNodeFold]; split_ifs with hlt
             · have hv_lt : (Ga t).getD k 0 < D.k := by
-                rw [List.getD_eq_getElem _ _ (by omega)]
-                exact hspec.1 t (by omega) _ (List.getElem_mem _)
+                rw [List.getD_eq_getElem _ _ (by wr_omega)]
+                exact hspec.1 t (by wr_omega) _ (List.getElem_mem _)
               unfold binAttachOne; split_ifs
               · exact hRk
-              · exact getD_set_le hRk (by omega)
-              · exact getD_set_le hRk (le_trans hnk (le_trans hnxt_le (by omega)))
+              · exact getD_set_le hRk (by wr_omega)
+              · exact getD_set_le hRk (le_trans hnk (le_trans hnxt_le (by wr_omega)))
             · exact hRk
       obtain ⟨_, hL', hR'⟩ := hfold_le (Ga t).length le_rfl
       exact ⟨hnxt_le, hL', hR'⟩
@@ -518,14 +518,14 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
   intro Ga stF m cPar' cLeft' cRight' topBL' topBag' stInitRc
   obtain ⟨hK_le, hm_le, hInv⟩ := binTreeModel_outer_inv hD hcap hbfs hnext0 hbl0 hbag0 hp0 hl0 hr0 hbag_init
   obtain ⟨hL_le_cap, hR_le_cap⟩ := binTreeModel_ch_le_mCap hD hcap hbfs hnext0 hbl0 hbag0 hp0 hl0 hr0 hbag_init
-  set R := treeDecompToRootedTD hD
+  wr_set R := treeDecompToRootedTD hD
   have hK_pos : 0 < D.k := by
     obtain ⟨t⟩ := hD.2.2.1.1.nonempty; exact Nat.lt_of_le_of_lt (Nat.zero_le t.1) t.2
   have hm_eq : m = stF.nextId := rfl
   change D.k ≤ m at hK_le
   change m ≤ 2 * D.k - 1 at hm_le
-  have hm_pos : 1 ≤ m := by omega
-  have hm_cap : m ≤ mCap := by omega
+  have hm_pos : 1 ≤ m := by wr_omega
+  have hm_cap : m ≤ mCap := by wr_omega
   change BinTreeOuterInv hD mCap B0 D.k stF at hInv
   rcases hInv with ⟨_, _, hbl, hbag, hp, hl, hr, _, _, hpar0, orig,
     horig_real, _, hbag_ok, hdum_ok, hreal_par, hch_ok⟩
@@ -536,7 +536,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
       (x ≠ 0 → cPar'.getD x m = stF.cPar.getD x mCap ∧ cPar'.getD x m < m ∧
         (cLeft'.getD (cPar'.getD x m) m = x ∨ cRight'.getD (cPar'.getD x m) m = x)) := by
     intro x hx
-    rw [remapSentinel_getD (by omega) hx]
+    rw [remapSentinel_getD (by wr_omega) hx]
     constructor
     · rintro rfl; rw [hpar0, if_pos rfl]
     · intro hne
@@ -550,15 +550,15 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
             have hrp := hreal_par ⟨x, hxK⟩ u hpR
             rw [if_pos u.2] at hrp
             exact ⟨hrp.1, hrp.2.2⟩
-        · obtain ⟨h1, _, _, h4⟩ := hdum_ok x (by omega) hx
+        · obtain ⟨h1, _, _, h4⟩ := hdum_ok x (by wr_omega) hx
           exact ⟨h1, h4⟩
-      have hne_cap : stF.cPar.getD x mCap ≠ mCap := by omega
+      have hne_cap : stF.cPar.getD x mCap ≠ mCap := by wr_omega
       rw [if_neg hne_cap]
       refine ⟨rfl, hpx_lt.1, ?_⟩
-      rw [remapSentinel_getD (by omega) hpx_lt.1, remapSentinel_getD (by omega) hpx_lt.1]
+      rw [remapSentinel_getD (by wr_omega) hpx_lt.1, remapSentinel_getD (by wr_omega) hpx_lt.1]
       rcases hpx_lt.2 with hL | hR
-      · left; rw [hL, if_neg (by omega)]
-      · right; rw [hR, if_neg (by omega)]
+      · left; rw [hL, if_neg (by wr_omega)]
+      · right; rw [hR, if_neg (by wr_omega)]
   have hch_lt_iff : ∀ x < m,
       (cLeft'.getD x m ≤ m ∧ (cLeft'.getD x m < m ↔ stF.cLeft.getD x mCap < mCap) ∧
         (stF.cLeft.getD x mCap < mCap → cLeft'.getD x m = stF.cLeft.getD x mCap)) ∧
@@ -567,22 +567,22 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
     intro x hx
     obtain ⟨hL_ok, hR_ok⟩ := hch_ok x hx
     constructor
-    · rw [remapSentinel_getD (by omega) hx]
+    · rw [remapSentinel_getD (by wr_omega) hx]
       have hle : stF.cLeft.getD x mCap ≤ mCap := hL_le_cap x
       by_cases hlm : stF.cLeft.getD x mCap = mCap
-      · rw [if_pos hlm]; exact ⟨le_rfl, by omega, fun h => by omega⟩
-      · have hlt : stF.cLeft.getD x mCap < mCap := by omega
+      · rw [if_pos hlm]; exact ⟨le_rfl, by wr_omega, fun h => by wr_omega⟩
+      · have hlt : stF.cLeft.getD x mCap < mCap := by wr_omega
         have h1 : stF.cLeft.getD x mCap < m := (hL_ok hlt).1
-        rw [if_neg hlm]; exact ⟨by omega, by omega, fun _ => rfl⟩
-    · rw [remapSentinel_getD (by omega) hx]
+        rw [if_neg hlm]; exact ⟨by wr_omega, by wr_omega, fun _ => rfl⟩
+    · rw [remapSentinel_getD (by wr_omega) hx]
       have hle : stF.cRight.getD x mCap ≤ mCap := hR_le_cap x
       by_cases hrm : stF.cRight.getD x mCap = mCap
-      · rw [if_pos hrm]; exact ⟨le_rfl, by omega, fun h => by omega⟩
-      · have hlt : stF.cRight.getD x mCap < mCap := by omega
+      · rw [if_pos hrm]; exact ⟨le_rfl, by wr_omega, fun h => by wr_omega⟩
+      · have hlt : stF.cRight.getD x mCap < mCap := by wr_omega
         have h1 : stF.cRight.getD x mCap < m := (hR_ok hlt).1
-        rw [if_neg hrm]; exact ⟨by omega, by omega, fun _ => rfl⟩
+        rw [if_neg hrm]; exact ⟨by wr_omega, by wr_omega, fun _ => rfl⟩
   -- Every `x < m` reaches root `0` along `cPar'`, measured by `R.tree.depth (orig x) * m + x`:
-  set fNat : Option ℕ → Option ℕ :=
+  wr_set fNat : Option ℕ → Option ℕ :=
     fun o => o.bind fun y => if cPar'.getD y m < m then some (cPar'.getD y m) else none
   have hreach0 : ∀ N x, x < m → R.tree.depth (orig x) * m + x ≤ N →
       ∃ d : ℕ, fNat^[d] (some x) = some 0 := by
@@ -590,7 +590,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
     induction N with
     | zero =>
       intro x hx hμ
-      have hx0 : x = 0 := by omega
+      have hx0 : x = 0 := by wr_omega
       subst hx0; exact ⟨0, rfl⟩
     | succ N ih =>
       intro x hx hμ
@@ -610,24 +610,24 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
               have horig_x : orig x = ⟨x, hxK⟩ := horig_real x hxK
               have hd_succ : R.tree.depth ⟨x, hxK⟩ = R.tree.depth u + 1 := R.tree.depth_eq_succ_of_parent hpR
               rw [horig_p, horig_x, hd_succ, Nat.add_mul, Nat.one_mul]
-              omega
-          · obtain ⟨_, hp_orig, hp_ord, _⟩ := hdum_ok x (by omega) hx
+              wr_omega
+          · obtain ⟨_, hp_orig, hp_ord, _⟩ := hdum_ok x (by wr_omega) hx
             rw [hp_eq, hp_orig]
             have hp_lt_x : stF.cPar.getD x mCap < x := by
               rcases hp_ord with h | ⟨_, h⟩
-              · have := (orig x).2; omega
+              · have := (orig x).2; wr_omega
               · exact h
-            omega
-        obtain ⟨d, hd⟩ := ih (cPar'.getD x m) hp_lt (by omega)
+            wr_omega
+        obtain ⟨d, hd⟩ := ih (cPar'.getD x m) hp_lt (by wr_omega)
         refine ⟨d + 1, ?_⟩
         rw [Function.iterate_succ_apply]
         change fNat^[d] (if cPar'.getD x m < m then some (cPar'.getD x m) else none) = some 0
         rw [if_pos hp_lt]; exact hd
   -- `RcActiveTree m (Finset.range m) cPar' cLeft' cRight'`:
   have hTree : RcActiveTree m (Finset.range m) cPar' cLeft' cRight' :=
-    { lenP := remapSentinel_length (by omega)
-      lenL := remapSentinel_length (by omega)
-      lenR := remapSentinel_length (by omega)
+    { lenP := remapSentinel_length (by wr_omega)
+      lenL := remapSentinel_length (by wr_omega)
+      lenR := remapSentinel_length (by wr_omega)
       sub_m := fun x hx => Finset.mem_range.mp hx
       nonempty := ⟨0, Finset.mem_range.mpr hm_pos⟩
       bounds := fun x hx => by
@@ -644,7 +644,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
         · have hR_lt' := (hch_lt_iff x hx').2.2.1.mp hR_lt
           rw [hL_eq, (hch_lt_iff x hx').2.2.2 hR_lt']
           exact ((hch_ok x hx').1 hL_lt).2.2.1
-        · omega
+        · wr_omega
       par_mem := fun _ _ h => Finset.mem_range.mpr h
       left_mem := fun _ _ h => Finset.mem_range.mpr h
       right_mem := fun _ _ h => Finset.mem_range.mpr h
@@ -653,28 +653,28 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
         have hv' := Finset.mem_range.mp hv
         constructor
         · intro hpv
-          have hv0 : v ≠ 0 := fun h => by rw [(hpar_spec v hv').1 h] at hpv; omega
+          have hv0 : v ≠ 0 := fun h => by rw [(hpar_spec v hv').1 h] at hpv; wr_omega
           have hch := ((hpar_spec v hv').2 hv0).2.2
           rwa [hpv] at hch
         · intro hch
           have hv0 : v ≠ 0 := by
             intro hvz; subst hvz
             rcases hch with hL | hR
-            · have hL_lt : stF.cLeft.getD u mCap < mCap := (hch_lt_iff u hu').1.2.1.mp (by omega)
+            · have hL_lt : stF.cLeft.getD u mCap < mCap := (hch_lt_iff u hu').1.2.1.mp (by wr_omega)
               have hpar_0 := ((hch_ok u hu').1 hL_lt).2.1
               have hL_eq := (hch_lt_iff u hu').1.2.2 hL_lt
-              rw [← hL_eq, hL, hpar0] at hpar_0; omega
-            · have hR_lt : stF.cRight.getD u mCap < mCap := (hch_lt_iff u hu').2.2.1.mp (by omega)
+              rw [← hL_eq, hL, hpar0] at hpar_0; wr_omega
+            · have hR_lt : stF.cRight.getD u mCap < mCap := (hch_lt_iff u hu').2.2.1.mp (by wr_omega)
               have hpar_0 := ((hch_ok u hu').2 hR_lt).2.1
               have hR_eq := (hch_lt_iff u hu').2.2.2 hR_lt
-              rw [← hR_eq, hR, hpar0] at hpar_0; omega
+              rw [← hR_eq, hR, hpar0] at hpar_0; wr_omega
           rw [((hpar_spec v hv').2 hv0).1]
           rcases hch with hL | hR
-          · have hL_lt : stF.cLeft.getD u mCap < mCap := (hch_lt_iff u hu').1.2.1.mp (by omega)
+          · have hL_lt : stF.cLeft.getD u mCap < mCap := (hch_lt_iff u hu').1.2.1.mp (by wr_omega)
             have hL_eq := (hch_lt_iff u hu').1.2.2 hL_lt
             have := ((hch_ok u hu').1 hL_lt).2.1
             rwa [← hL_eq, hL] at this
-          · have hR_lt : stF.cRight.getD u mCap < mCap := (hch_lt_iff u hu').2.2.1.mp (by omega)
+          · have hR_lt : stF.cRight.getD u mCap < mCap := (hch_lt_iff u hu').2.2.1.mp (by wr_omega)
             have hR_eq := (hch_lt_iff u hu').2.2.2 hR_lt
             have := ((hch_ok u hu').2 hR_lt).2.1
             rwa [← hR_eq, hR] at this
@@ -682,7 +682,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
         fun x hx => by
           have hx' := Finset.mem_range.mp hx
           constructor
-          · intro h; by_contra hne; have := ((hpar_spec x hx').2 hne).2.1; omega
+          · intro h; by_contra hne; have := ((hpar_spec x hx').2 hne).2.1; wr_omega
           · exact (hpar_spec x hx').1,
         fun x hx => hreach0 _ x (Finset.mem_range.mp hx) le_rfl⟩ }
   -- Construct `Dbin : RootedTD (Fin m)` from `cPar'` and `orig`:
@@ -695,7 +695,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
       reaches_root := fun x => by
         obtain ⟨d, hd⟩ := hreach0 _ x.1 x.2 le_rfl
         refine ⟨d, ?_⟩
-        set fSub : Option (Fin m) → Option (Fin m) :=
+        wr_set fSub : Option (Fin m) → Option (Fin m) :=
           parentStep (fun y : Fin m => if h : cPar'.getD y.1 m < m then some ⟨cPar'.getD y.1 m, h⟩ else none)
         have hmap : ∀ k (o : Option (Fin m)), (fSub^[k] o).map Fin.val = fNat^[k] (o.map Fin.val) := by
           intro k; induction k with
@@ -730,7 +730,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
       obtain ⟨t, htu, htv⟩ := hR_td.2.2.1 u hu v hv huv
       exact ⟨liftReal t, (hbag_lift t).symm ▸ htu, (hbag_lift t).symm ▸ htv⟩
     · intro v hv
-      set Gind := Dbin.tree.toSimpleGraph.induce {t : Fin m | v ∈ Dbin.bag t}
+      wr_set Gind := Dbin.tree.toSimpleGraph.induce {t : Fin m | v ∈ Dbin.bag t}
       have hmem_lift : ∀ {u : Fin D.k}, v ∈ R.bag u → liftReal u ∈ {t : Fin m | v ∈ Dbin.bag t} :=
         fun {u} hu => by change v ∈ Dbin.bag (liftReal u); rwa [hbag_lift u]
       have hne : Nonempty {t : Fin m | v ∈ Dbin.bag t} := by
@@ -747,7 +747,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
         intro k; induction k with
         | zero =>
           intro x hx hxk
-          have hx0 : x.1 = 0 := by omega
+          have hx0 : x.1 = 0 := by wr_omega
           exact hreach_eq (SimpleGraph.Reachable.refl (⟨x, hx⟩ : {t : Fin m // v ∈ Dbin.bag t})) (Fin.ext (by
             change x.1 = (orig x.1).1; rw [hx0, horig_real 0 hK_pos]))
         | succ k ih =>
@@ -755,13 +755,13 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
           by_cases hxK : x.1 < D.k
           · exact hreach_eq (SimpleGraph.Reachable.refl (⟨x, hx⟩ : {t : Fin m // v ∈ Dbin.bag t})) (Fin.ext (by
               change x.1 = (orig x.1).1; rw [horig_real x.1 hxK]))
-          · obtain ⟨hp_lt, hp_orig, hp_ord, _⟩ := hdum_ok x.1 (by omega) x.2
-            have hx0 : x.1 ≠ 0 := by omega
+          · obtain ⟨hp_lt, hp_orig, hp_ord, _⟩ := hdum_ok x.1 (by wr_omega) x.2
+            have hx0 : x.1 ≠ 0 := by wr_omega
             have hp_eq := ((hpar_spec x.1 x.2).2 hx0).1
             have hp_lt' : cPar'.getD x.1 m < m := ((hpar_spec x.1 x.2).2 hx0).2.1
             have hp_lt_x : cPar'.getD x.1 m < x.1 := by
               rw [hp_eq]; rcases hp_ord with h | ⟨_, h⟩
-              · have := (orig x.1).2; omega
+              · have := (orig x.1).2; wr_omega
               · exact h
             let pFin : Fin m := ⟨cPar'.getD x.1 m, hp_lt'⟩
             have hp_bag : v ∈ Dbin.bag pFin := by
@@ -769,7 +769,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
             have hadj : Gind.Adj ⟨x, hx⟩ ⟨pFin, hp_bag⟩ := by
               left; change (if h : cPar'.getD x.1 m < m then some ⟨cPar'.getD x.1 m, h⟩ else none) = some pFin
               rw [dif_pos hp_lt']
-            have hrec := ih pFin hp_bag (by change cPar'.getD x.1 m ≤ k; omega)
+            have hrec := ih pFin hp_bag (by change cPar'.getD x.1 m ≤ k; wr_omega)
             have horig_eq : (orig pFin.1).1 = (orig x.1).1 := by
               change (orig (cPar'.getD x.1 m)).1 = (orig x.1).1; rw [hp_eq, hp_orig]
             exact hadj.reachable.trans (hreach_eq hrec (Fin.ext horig_eq))
@@ -829,7 +829,7 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
         rw [List.drop_take, List.take_take, Nat.min_eq_left]
         have : x.1 * B0 + B0 = (x.1 + 1) * B0 := by ring
         have : (x.1 + 1) * B0 ≤ m * B0 := Nat.mul_le_mul_right B0 x.2
-        omega
+        wr_omega
       rw [hrow_eq]; exact h1.2
   have hW_bin : ∀ x : Fin m, (Dbin.bag x).card ≤ B0 := fun x => hW (orig x.1)
   have hloop_init := rcLoopInv_init hDbin hW_bin hm_pos hcapOut hTree
@@ -838,12 +838,12 @@ theorem binTreeModel_to_rootedTD {G : Graph} {D : TreeDecomp} (hD : D.IsTreeDeco
       have hp := (hTree.par_iff_ch x (Finset.mem_range.mpr hx) _ (Finset.mem_range.mpr hlx)).mpr (Or.inl rfl)
       change (if h : cPar'.getD (cLeft'.getD x m) m < m then
         some (⟨cPar'.getD (cLeft'.getD x m) m, h⟩ : Fin m) else none) = some (⟨x, hx⟩ : Fin m)
-      rw [dif_pos (by omega)]; exact congrArg some (Fin.ext hp))
+      rw [dif_pos (by wr_omega)]; exact congrArg some (Fin.ext hp))
     (fun x hx hrx => by
       have hp := (hTree.par_iff_ch x (Finset.mem_range.mpr hx) _ (Finset.mem_range.mpr hrx)).mpr (Or.inr rfl)
       change (if h : cPar'.getD (cRight'.getD x m) m < m then
         some (⟨cPar'.getD (cRight'.getD x m) m, h⟩ : Fin m) else none) = some (⟨x, hx⟩ : Fin m)
-      rw [dif_pos (by omega)]; exact congrArg some (Fin.ext hp))
+      rw [dif_pos (by wr_omega)]; exact congrArg some (Fin.ext hp))
     (fun x y hpar_yx => by
       change (if h : cPar'.getD y.1 m < m then some (⟨cPar'.getD y.1 m, h⟩ : Fin m) else none) = some x at hpar_yx
       split_ifs at hpar_yx with hlt

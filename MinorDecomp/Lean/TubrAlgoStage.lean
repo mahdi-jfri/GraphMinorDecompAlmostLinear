@@ -93,59 +93,59 @@ theorem tubrStage_meets {w : ℕ} {p : Program} {f tubrMainP : ℕ}
     tubrStageMainIn_ok hk hPre hAd hCap hBM hR hscR
   have hCost : tubrMainCost x.G.edges.card x.k 2 + 1000 ≤ ml47Bound tubrStageC x :=
     tubrMainCost_add_le_ml47Bound x hk
-  set sl := tubrStageSlot x.R
+  wr_set sl := tubrStageSlot x.R
   have hshr : x.R >>> 6 = sl := by
     simp only [sl, tubrStageSlot, Nat.shiftRight_eq_div_pow]
   have hsl64 : sc + 64 * sl < 2 ^ w := by
-    have : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; omega
-    omega
+    have : 64 * sl ≤ x.R := by dsimp [sl, tubrStageSlot]; wr_omega
+    wr_omega
   have hU_sl : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) ≤ sl :=
     stageU_le_slot x hk hR
   have hcapN : x.S.capN ≤ sl := by
-    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; omega
-    have : x.S.capN ≤ x.S.capSum := by unfold SBDState.capSum; omega
-    omega
+    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
+    have : x.S.capN ≤ x.S.capSum := by unfold SBDState.capSum; wr_omega
+    wr_omega
   have hcapV : x.S.hg.capV ≤ sl := by
-    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; omega
-    have : x.S.hg.capV ≤ x.S.capSum := by unfold SBDState.capSum; omega
-    omega
+    have : x.S.capSum + 1 ≤ sl := by dsimp [sl, tubrStageSlot, tubrStageC] at hR ⊢; wr_omega
+    have : x.S.hg.capV ≤ x.S.capSum := by unfold SBDState.capSum; wr_omega
+    wr_omega
   have h12mE : 12 * x.G.edges.card ≤ sl := by
     have hmE := x.G.edges_card_le_size
     have h1 : 12 * x.G.edges.card ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) := by
-      have hsq : 4 ≤ (x.k + 1) ^ 2 := by nlinarith only [hk]
+      have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
       have h12 : 12 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by
         calc 12 ≤ 2 ^ 4 := by decide
-          _ ≤ (x.k + 1) ^ 4 := Nat.pow_le_pow_left (by omega) 4
-          _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by omega) (by omega)
-      exact Nat.mul_le_mul h12 (by omega)
-    omega
-  have h3mE : 3 * x.G.edges.card ≤ sl := by omega
+          _ ≤ (x.k + 1) ^ 4 := Nat.pow_le_pow_left (by wr_omega) 4
+          _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
+      exact Nat.mul_le_mul h12 (by wr_omega)
+    wr_omega
+  have h3mE : 3 * x.G.edges.card ≤ sl := by wr_omega
   have hiBufL : (tubrStageMainIn x sc).iBuf.length ≤ sl := by
     have h1 : (tubrStageMainIn x sc).iBuf.length ≤
         max 2 x.k * (tubrStageMainIn x sc).iBuf.length :=
-      Nat.le_mul_of_pos_left _ (by omega)
+      Nat.le_mul_of_pos_left _ (by wr_omega)
     have h2 : max 2 x.k * (tubrStageMainIn x sc).iBuf.length ≤ (tubrStageMainIn x sc).vOut.length :=
       hOk.hvO_lc
     have h3 : (tubrStageMainIn x sc).vOut.length = sl := List.length_replicate
-    omega
+    wr_omega
   have hch2 : chipH x.k + 1 + 1 ≤ sl := by
     have h1 := chipH_add_two_le_pow hk
-    have hsq : 4 ≤ (x.k + 1) ^ 2 := by nlinarith only [hk]
+    have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
     have h2 : (x.k + 1) ^ (2 * (x.k + 1)) ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) :=
-      Nat.pow_le_pow_right (by omega) (by nlinarith only [hk])
+      Nat.pow_le_pow_right (by wr_omega) (by wr_nlinarith only [hk])
     have h3 : (x.k + 1) ^ (60 * (x.k + 1) ^ 2) ≤
         (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) :=
-      Nat.le_mul_of_pos_right _ (by omega)
-    omega
+      Nat.le_mul_of_pos_right _ (by wr_omega)
+    wr_omega
   have hsl4 : 4 ≤ sl := by
     have h1 : 4 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := by
-      have hsq : 4 ≤ (x.k + 1) ^ 2 := by nlinarith only [hk]
+      have hsq : 4 ≤ (x.k + 1) ^ 2 := by wr_nlinarith only [hk]
       calc 4 = 2 ^ 2 := by decide
-        _ ≤ (x.k + 1) ^ 2 := Nat.pow_le_pow_left (by omega) 2
-        _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by omega) (by omega)
+        _ ≤ (x.k + 1) ^ 2 := Nat.pow_le_pow_left (by wr_omega) 2
+        _ ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) := Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     have h2 : 4 ≤ (x.k + 1) ^ (60 * (x.k + 1) ^ 2) * (x.G.size + 1) :=
-      h1.trans (Nat.le_mul_of_pos_right _ (by omega))
-    omega
+      h1.trans (Nat.le_mul_of_pos_right _ (by wr_omega))
+    wr_omega
   -- Split `Assn.tank sc x.R` before stepping into the call
   sep_apply (tank_split_tubrMain x sc hk hR)
   -- Clear heavy preconditions not needed by `sep_step`
@@ -160,11 +160,11 @@ theorem tubrStage_meets {w : ℕ} {p : Program} {f tubrMainP : ℕ}
     have hPool : MainPoolInv (tubrStageMainIn x sc) (3 * x.k) S' u := by assumption
     have ⟨hPost, hRes⟩ := tubrStage_post_ok hk hDone hAd1 hPool
     sep_run
-    dsimp only [tubrStageMainIn]; omega
+    dsimp only [tubrStageMainIn]; wr_omega
   all_goals
     simp only [tubrStageMainIn, List.length_replicate]
     dsimp only [sl] at *
-    omega
+    wr_omega
 
 /-! ## Self-contained module `tubrStageMod` and `MainLemma47` contract -/
 

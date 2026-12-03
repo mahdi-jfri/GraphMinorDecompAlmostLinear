@@ -48,10 +48,10 @@ theorem surf_emit_set (acc : List ℕ) (p : ℕ → Bool) (g : ℕ → ℕ) {n r
       (acc ++ surfEmit p g (n + 1)) ++ List.replicate (r - surfCount p (n + 1)) 0 := by
   have h1 : surfCount p (n + 1) = surfCount p n + 1 := by rw [surfCount_succ, ite_eq_left hp]
   rw [h1] at hr ⊢
-  have := surf_set_acc (acc ++ surfEmit p g n) (r := r - surfCount p n) (by omega) (g n)
+  have := surf_set_acc (acc ++ surfEmit p g n) (r := r - surfCount p n) (by wr_omega) (g n)
   rw [List.length_append, surfEmit_length] at this
   rw [this, surfEmit_succ, ite_eq_left hp, List.append_assoc acc, show r - surfCount p n - 1 =
-    r - (surfCount p n + 1) by omega]
+    r - (surfCount p n + 1) by wr_omega]
 
 theorem surf_emit_skip (p : ℕ → Bool) (g : ℕ → ℕ) {n : ℕ} (hp : ¬ p n = true) :
     surfEmit p g (n + 1) = surfEmit p g n ∧ surfCount p (n + 1) = surfCount p n := by
@@ -91,8 +91,8 @@ def pcEmitASpec (w : ℕ) : Spec ((ℕ → ℕ) × (ℕ → ℕ) × (ℕ → ℕ
 theorem pcEmitA_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcEmitA) :
     Meets w p f ((pcEmitASpec w).withCost fun x _ => 60 * x.2.2.2.2.1 + 20) := by
   sep_enter ⟨tf, mkf, rkf, cap, n, off, acc, r⟩ with hn htf hoff hr hout hw1
-  set P : ℕ → Bool := fun z => mkf z == 0 with hP
-  set g : ℕ → ℕ := fun z => off + rkf (tf z) with hg
+  wr_set P : ℕ → Bool := fun z => mkf z == 0 with hP
+  wr_set g : ℕ → ℕ := fun z => off + rkf (tf z) with hg
   sep_apply (show Assn.list out (acc ++ List.replicate r 0) = Assn.list out
       ((acc ++ surfEmit P g 0) ++ List.replicate (r - surfCount P 0) 0) by
         simp [surfEmit, surfCount])
@@ -101,7 +101,7 @@ theorem pcEmitA_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [Assn.list t (tab cap tf), Assn.list mk (tab cap mkf), Assn.list rk (tab (cap + 1) rkf),
       Assn.list out ((acc ++ surfEmit P g z) ++ List.replicate (r - surfCount P z) 0)]⟩)
     with ⟨v0, u0, r0⟩
-  · have hmono := surfCount_mono P (show z + 1 ≤ n by omega)
+  · have hmono := surfCount_mono P (show z + 1 ≤ n by wr_omega)
     sep_step
     sep_step
     · have hPz : P z = true := by
@@ -112,11 +112,11 @@ theorem pcEmitA_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have hlen : acc.length + surfCount P z <
           (acc ++ surfEmit P g z ++ List.replicate (r - surfCount P z) 0).length := by
         simp only [List.length_append, surfEmit_length, List.length_replicate]
-        omega
-      have hset := surf_emit_set acc P g (r := r) hPz (by omega)
+        wr_omega
+      have hset := surf_emit_set acc P g (r := r) hPz (by wr_omega)
       sep_step
       obtain rfl : u = tf z := by rw [hu]; simp
-      have htz : tf z < (tab (cap + 1) rkf).length := by simp; have := htf z; omega
+      have htz : tf z < (tab (cap + 1) rkf).length := by simp; have := htf z; wr_omega
       sep_step
       obtain rfl : r_1 = rkf (tf z) := by rw [hr_1]; simp
       sep_run
@@ -158,7 +158,7 @@ def pcEmitLSpec (w : ℕ) : Spec ((ℕ → ℕ) × (ℕ → ℕ) × ℕ × ℕ �
 theorem pcEmitL_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcEmitL) :
     Meets w p f ((pcEmitLSpec w).withCost fun x _ => 60 * x.2.2.2.1 + 20) := by
   sep_enter ⟨lbf, mkf, cap, n, acc, r⟩ with hn hr hout hw1
-  set P : ℕ → Bool := fun z => mkf z == 0 with hP
+  wr_set P : ℕ → Bool := fun z => mkf z == 0 with hP
   sep_apply (show Assn.list out (acc ++ List.replicate r 0) = Assn.list out
       ((acc ++ surfEmit P lbf 0) ++ List.replicate (r - surfCount P 0) 0) by
     simp [surfEmit, surfCount])
@@ -167,7 +167,7 @@ theorem pcEmitL_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
     [Assn.list lb (tab cap lbf), Assn.list mk (tab cap mkf),
       Assn.list out ((acc ++ surfEmit P lbf z) ++ List.replicate (r - surfCount P z) 0)]⟩)
     with ⟨v0, u0⟩
-  · have hmono := surfCount_mono P (show z + 1 ≤ n by omega)
+  · have hmono := surfCount_mono P (show z + 1 ≤ n by wr_omega)
     sep_step
     sep_step
     · have hPz : P z = true := by
@@ -178,8 +178,8 @@ theorem pcEmitL_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some
       have hlen : acc.length + surfCount P z <
           (acc ++ surfEmit P lbf z ++ List.replicate (r - surfCount P z) 0).length := by
         simp only [List.length_append, surfEmit_length, List.length_replicate]
-        omega
-      have hset := surf_emit_set acc P lbf (r := r) hPz (by omega)
+        wr_omega
+      have hset := surf_emit_set acc P lbf (r := r) hPz (by wr_omega)
       sep_step
       obtain rfl : u = lbf z := by rw [hu]; simp
       sep_run
@@ -275,7 +275,7 @@ def pcEmitT2Spec (w : ℕ) : Spec PcT2Idx where
 theorem pcEmitT2_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcEmitT2) :
     Meets w p f ((pcEmitT2Spec w).withCost fun x _ => 80 * x.n + 20) := by
   sep_enter x with hn ht2 hmk hwl ht2o hoff hoffo hrr hout hw1
-  set P : ℕ → Bool := fun z => x.mkf z == 0 with hP
+  wr_set P : ℕ → Bool := fun z => x.mkf z == 0 with hP
   sep_apply (show Assn.list out (x.acc ++ List.replicate x.r 0) = Assn.list out
       ((x.acc ++ surfEmit P x.val 0) ++ List.replicate (x.r - surfCount P 0) 0) by
     simp [surfEmit, surfCount])
@@ -287,7 +287,7 @@ theorem pcEmitT2_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       Assn.list wlo (tab x.capo x.wlof), Assn.list rko (tab (x.capo + 1) x.rkof),
       Assn.list out ((x.acc ++ surfEmit P x.val z) ++ List.replicate (x.r - surfCount P z) 0)]⟩)
     with ⟨v0, u0, a0, r0, c0, b0, d0⟩
-  · have hmono := surfCount_mono P (show z + 1 ≤ x.n by omega)
+  · have hmono := surfCount_mono P (show z + 1 ≤ x.n by wr_omega)
     sep_step
     sep_step
     · have hPz : P z = true := by
@@ -298,8 +298,8 @@ theorem pcEmitT2_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
       have hlen : x.acc.length + surfCount P z <
           (x.acc ++ surfEmit P x.val z ++ List.replicate (x.r - surfCount P z) 0).length := by
         simp only [List.length_append, surfEmit_length, List.length_replicate]
-        omega
-      have hset := surf_emit_set x.acc P x.val (r := x.r) hPz (by omega)
+        wr_omega
+      have hset := surf_emit_set x.acc P x.val (r := x.r) hPz (by wr_omega)
       have hu1 := ht2 z
       sep_step
       obtain rfl : u = x.t2f z := by rw [hu]; simp
@@ -374,45 +374,45 @@ theorem surf_cell_read {W rest : List ℕ} {p : ℕ} {c : Cell} (h : W.drop p = 
     W.drop (p + c.ports.length + c.verts.length + c.edges.length + 4) = rest ∧
     p + c.ports.length + c.verts.length + c.edges.length + 4 ≤ W.length := by
   rw [surf_cell_cons] at h
-  set P := c.ports
-  set V := c.verts
-  set E := c.edges
+  wr_set P := c.ports
+  wr_set V := c.verts
+  wr_set E := c.edges
   have d1 : W.drop (p + P.length + 1) =
       V.length :: (V ++ (E.length :: (E ++ (c.face :: rest)))) := by
     rw [Nat.add_assoc, surf_drop_add h]
     simp
   have d2 : W.drop (p + P.length + V.length + 2) = E.length :: (E ++ (c.face :: rest)) := by
-    rw [show p + P.length + V.length + 2 = p + P.length + 1 + (V.length + 1) by omega,
+    rw [show p + P.length + V.length + 2 = p + P.length + 1 + (V.length + 1) by wr_omega,
       surf_drop_add d1]
     simp
   have d3 : W.drop (p + P.length + V.length + E.length + 3) = c.face :: rest := by
     rw [show p + P.length + V.length + E.length + 3 = p + P.length + V.length + 2 + (E.length + 1)
-      by omega, surf_drop_add d2]
+      by wr_omega, surf_drop_add d2]
     simp
   have d4 : W.drop (p + P.length + V.length + E.length + 4) = rest := by
     rw [show p + P.length + V.length + E.length + 4 = p + P.length + V.length + E.length + 3 + 1
-      by omega, surf_drop_add d3]
+      by wr_omega, surf_drop_add d3]
     simp
   refine ⟨surf_getD_of_drop h, surf_getD_of_drop d1, surf_getD_of_drop d2, surf_getD_of_drop d3,
     ?_, ?_, ?_, ?_, d4, ?_⟩
   · rw [h]
     simp only [encList, List.append_assoc, List.cons_append]
     rw [show P.length + V.length + E.length + 3 =
-      (P.length + (V.length + (E.length + 1) + 1)) + 1 by omega, List.take_succ_cons,
-      List.take_append, List.take_of_length_le (by omega), Nat.add_sub_cancel_left,
-      List.take_succ_cons, List.take_append, List.take_of_length_le (by omega),
+      (P.length + (V.length + (E.length + 1) + 1)) + 1 by wr_omega, List.take_succ_cons,
+      List.take_append, List.take_of_length_le (by wr_omega), Nat.add_sub_cancel_left,
+      List.take_succ_cons, List.take_append, List.take_of_length_le (by wr_omega),
       Nat.add_sub_cancel_left, List.take_succ_cons, List.take_append, List.take_of_length_le le_rfl,
       Nat.sub_self, List.take_zero, List.append_nil]
   · rw [surf_drop_add h 1]
     simp
-  · rw [show p + P.length + 2 = p + P.length + 1 + 1 by omega, surf_drop_add d1 1]
+  · rw [show p + P.length + 2 = p + P.length + 1 + 1 by wr_omega, surf_drop_add d1 1]
     simp
-  · rw [show p + P.length + V.length + 3 = p + P.length + V.length + 2 + 1 by omega,
+  · rw [show p + P.length + V.length + 3 = p + P.length + V.length + 2 + 1 by wr_omega,
       surf_drop_add d2 1]
     simp
   · have := congrArg List.length d3
     simp at this
-    omega
+    wr_omega
 
 /-! ## Copying a slice through a table -/
 
@@ -424,9 +424,9 @@ theorem surf_take_map_succ (l : List ℕ) (g : ℕ → ℕ) {i : ℕ} (hi : i < 
 theorem surf_set_acc' (acc X : List ℕ) {r i : ℕ} (hX : X.length = i) (hr : i < r) (v : ℕ) :
     ((acc ++ X) ++ List.replicate (r - i) 0).set (acc.length + i) v =
       (acc ++ (X ++ [v])) ++ List.replicate (r - (i + 1)) 0 := by
-  have := surf_set_acc (acc ++ X) (r := r - i) (by omega) v
+  have := surf_set_acc (acc ++ X) (r := r - i) (by wr_omega) v
   rw [List.length_append, hX] at this
-  rw [this, List.append_assoc acc, show r - i - 1 = r - (i + 1) by omega]
+  rw [this, List.append_assoc acc, show r - i - 1 = r - (i + 1) by wr_omega]
 
 /-- Write `T[u]` for each of the `n` words `u` from `src` on. -/
 wram_def pcMapCopy (src, n, tb, tlen, out, k) {
@@ -456,7 +456,7 @@ def pcMapCopySpec (w : ℕ) : Spec (List ℕ × ℕ × ℕ × List ℕ × List �
 theorem pcMapCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcMapCopy) :
     Meets w p f ((pcMapCopySpec w).withCost fun x _ => 40 * x.2.2.1 + 20) := by
   sep_enter ⟨W, off, n, T, acc, r⟩ with hoff hn hout hw1
-  set g : ℕ → ℕ := (T.getD · 0) with hg
+  wr_set g : ℕ → ℕ := (T.getD · 0) with hg
   sep_apply (show Assn.list out (acc ++ List.replicate r 0) = Assn.list out
       ((acc ++ ((W.drop off).take 0).map g) ++ List.replicate (r - 0) 0) by simp)
   sep_for (fun i (st : ℕ × ℕ) => ⟨[base + off, n, tb, T.length, out, acc.length + i, i, st.1,
@@ -464,11 +464,11 @@ theorem pcMapCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
     [Assn.list base W, Assn.list tb T,
       Assn.list out ((acc ++ ((W.drop off).take i).map g) ++ List.replicate (r - i) 0)]⟩)
     with ⟨u0, v0⟩
-  · have hi : i < (W.drop off).length := by simp; omega
+  · have hi : i < (W.drop off).length := by simp; wr_omega
     have hstep := surf_take_map_succ (W.drop off) g hi
-    have hgi : (W.drop off)[i] = W[off + i]'(by omega) := by simp
-    have hX : (((W.drop off).take i).map g).length = i := by simp; omega
-    have hset := surf_set_acc' acc (((W.drop off).take i).map g) hX (r := r) (by omega)
+    have hgi : (W.drop off)[i] = W[off + i]'(by wr_omega) := by simp
+    have hX : (((W.drop off).take i).map g).length = i := by simp; wr_omega
+    have hset := surf_set_acc' acc (((W.drop off).take i).map g) hX (r := r) (by wr_omega)
     rw [hgi] at hstep
     sep_run
     all_goals rw [hset, hstep]
@@ -485,15 +485,15 @@ theorem pcMapCopy_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = so
 theorem surf_take_eraseIdx_succ {α : Type*} (l : List α) {j : ℕ} (hj : j < l.length) (i : ℕ) :
     (l.take (j + 1)).eraseIdx i = (l.take j).eraseIdx i ++ if j = i then [] else [l[j]] := by
   rw [List.take_add_one, List.getElem?_eq_getElem hj, Option.toList_some]
-  have hlen : (l.take j).length = j := by simp; omega
+  have hlen : (l.take j).length = j := by simp; wr_omega
   rcases Nat.lt_or_ge i j with h | h
-  · rw [List.eraseIdx_append_of_lt_length (by omega), ite_eq_right (by omega)]
+  · rw [List.eraseIdx_append_of_lt_length (by wr_omega), ite_eq_right (by wr_omega)]
   · have e1 : (l.take j).eraseIdx i = l.take j :=
       List.eraseIdx_of_length_le (by rw [hlen]; exact h)
     rw [List.eraseIdx_append_of_length_le (by rw [hlen]; exact h), e1, hlen]
     rcases Nat.lt_or_ge j i with h' | h'
-    · rw [ite_eq_right (by omega), List.eraseIdx_of_length_le (by simp; omega)]
-    · obtain rfl : i = j := by omega
+    · rw [ite_eq_right (by wr_omega), List.eraseIdx_of_length_le (by simp; wr_omega)]
+    · obtain rfl : i = j := by wr_omega
       simp
 
 /-- A cell of the host with its face moved by `fm`. -/
@@ -525,7 +525,7 @@ theorem surf_copy_acc (acc S : List ℕ) {r m : ℕ} (hm : S.length = m) :
       (S ++ (acc ++ List.replicate r 0).drop (acc.length + m)) =
       (acc ++ S) ++ List.replicate (r - m) 0 := by
   rw [List.take_left, List.drop_append, List.drop_replicate, List.append_assoc,
-    List.drop_eq_nil_of_le (by omega), Nat.add_sub_cancel_left, List.nil_append]
+    List.drop_eq_nil_of_le (by wr_omega), Nat.add_sub_cancel_left, List.nil_append]
 
 theorem surf_getElem_eq_of_getD {W : List ℕ} {q v : ℕ} (h : W.getD q 0 = v)
     (hq : q < W.length) : W[q] = v := by
@@ -537,15 +537,15 @@ theorem surf_copy_acc2 (acc H S : List ℕ) {r m : ℕ} (hm : S.length = m) :
       (acc ++ H ++ S) ++ List.replicate (r - (H.length + m)) 0 := by
   have := surf_copy_acc (acc ++ H) S hm (r := r - H.length)
   rw [List.length_append] at this
-  rw [this, show r - H.length - m = r - (H.length + m) by omega]
+  rw [this, show r - H.length - m = r - (H.length + m) by wr_omega]
 
 theorem surf_set_acc3 (acc H S : List ℕ) {r m : ℕ} (hm : S.length = m) (hr : H.length + m < r)
     (v : ℕ) :
     (acc ++ H ++ S ++ List.replicate (r - (H.length + m)) 0).set (acc.length + H.length + m) v =
       acc ++ (H ++ (S ++ [v])) ++ List.replicate (r - (H.length + (m + 1))) 0 := by
-  have := surf_set_acc (acc ++ H ++ S) (r := r - (H.length + m)) (by omega) v
+  have := surf_set_acc (acc ++ H ++ S) (r := r - (H.length + m)) (by wr_omega) v
   simp only [List.length_append, hm] at this
-  rw [this, show r - (H.length + m) - 1 = r - (H.length + (m + 1)) by omega]
+  rw [this, show r - (H.length + m) - 1 = r - (H.length + (m + 1)) by wr_omega]
   simp
 
 /-- Copy the `nc` cells from position `p` on, except the cell `i0`, with each face `z` replaced
@@ -626,19 +626,19 @@ theorem pcHostCells_meets {w : ℕ} {p : Program} {f copy : ℕ}
     Meets w p f ((pcHostCellsSpec w).withCost fun x _ =>
       40 * (x.cells.flatMap Cell.encode).length + 70 * x.cells.length + 20) := by
   sep_enter x with hW hcap hrk hfm hn1 hr hWw hout hw1
-  set H := surfHostOut x.cells x.i₀ x.fm with hH
-  set E := fun j => ((x.cells.take j).flatMap Cell.encode).length with hE
+  wr_set H := surfHostOut x.cells x.i₀ x.fm with hH
+  wr_set E := fun j => ((x.cells.take j).flatMap Cell.encode).length with hE
   have hHmono : ∀ j k, j ≤ k → k ≤ x.cells.length → (H j).length ≤ (H k).length := by
     intro j k hjk hk
     induction k with
-    | zero => obtain rfl : j = 0 := by omega
+    | zero => obtain rfl : j = 0 := by wr_omega
               exact le_rfl
     | succ k ih =>
       rcases Nat.lt_or_ge j (k + 1) with h | h
-      · rw [hH, surfHostOut_succ _ _ _ (by omega), List.length_append, ← hH]
-        have := ih (by omega) (by omega)
-        omega
-      · obtain rfl : j = k + 1 := by omega
+      · rw [hH, surfHostOut_succ _ _ _ (by wr_omega), List.length_append, ← hH]
+        have := ih (by wr_omega) (by wr_omega)
+        wr_omega
+      · obtain rfl : j = k + 1 := by wr_omega
         exact le_rfl
   sep_apply (show Assn.list out (x.acc ++ List.replicate x.r 0) = Assn.list out
       ((x.acc ++ H 0) ++ List.replicate (x.r - (H 0).length) 0) by simp [hH, surfHostOut])
@@ -659,15 +659,15 @@ theorem pcHostCells_meets {w : ℕ} {p : Program} {f copy : ℕ}
         List.append_nil]
     have hHs := surfHostOut_succ x.cells x.i₀ x.fm hhi
     rw [← hH] at hHs
-    have hHj := hHmono (j + 1) x.cells.length (by omega) le_rfl
-    have ga := surf_getElem_eq_of_getD g1 (by omega)
-    have gb := surf_getElem_eq_of_getD g2 (by omega)
-    have gc := surf_getElem_eq_of_getD g3 (by omega)
-    have gd := surf_getElem_eq_of_getD g4 (by omega)
+    have hHj := hHmono (j + 1) x.cells.length (by wr_omega) le_rfl
+    have ga := surf_getElem_eq_of_getD g1 (by wr_omega)
+    have gb := surf_getElem_eq_of_getD g2 (by wr_omega)
+    have gc := surf_getElem_eq_of_getD g3 (by wr_omega)
+    have gd := surf_getElem_eq_of_getD g4 (by wr_omega)
     have henc : x.cells[j].encode.length = x.cells[j].ports.length + x.cells[j].verts.length +
         x.cells[j].edges.length + 4 := by
       simp [Cell.encode, encList]
-      omega
+      wr_omega
     have hdl : ((x.cells.drop j).flatMap Cell.encode).length = x.cells[j].encode.length +
         ((x.cells.drop (j + 1)).flatMap Cell.encode).length := by
       rw [List.drop_eq_getElem_cons hhi, List.flatMap_cons, List.length_append]
@@ -682,7 +682,7 @@ theorem pcHostCells_meets {w : ℕ} {p : Program} {f copy : ℕ}
     · have hH1 : H (j + 1) = H j := by rw [hHs, ite_eq_left hcond, List.append_nil]
       subst hlen
       sep_run
-      all_goals first | omega | rw [hH1]
+      all_goals first | wr_omega | rw [hH1]
     · have hH1 : H (j + 1) = H j ++ (encList x.cells[j].ports ++ encList x.cells[j].verts ++
           encList x.cells[j].edges ++ [x.fm x.cells[j].face]) := by
         rw [hHs, ite_eq_right hcond]
@@ -694,39 +694,39 @@ theorem pcHostCells_meets {w : ℕ} {p : Program} {f copy : ℕ}
         x.acc.length + (H j).length, x.cells[j].ports.length + x.cells[j].verts.length +
           x.cells[j].edges.length + 3)
       rw [surf_copy_acc2 x.acc (H j) (List.take (x.cells[j].ports.length + x.cells[j].verts.length +
-        x.cells[j].edges.length + 3) (List.drop (x.p0 + E j) x.W)) (by simp; omega), g5]
+        x.cells[j].edges.length + 3) (List.drop (x.p0 + E j) x.W)) (by simp; wr_omega), g5]
       sep_step
       sep_step
       obtain rfl : fc = x.cells[j].face := hfc.trans gd
       subst hk
       have hset := surf_set_acc3 x.acc (H j) (encList x.cells[j].ports ++
         encList x.cells[j].verts ++ encList x.cells[j].edges) (m := x.cells[j].ports.length +
-        x.cells[j].verts.length + x.cells[j].edges.length + 3) (r := x.r) (by simp [encList]; omega)
-        (by omega) (x.fm x.cells[j].face)
+        x.cells[j].verts.length + x.cells[j].edges.length + 3) (r := x.r) (by simp [encList]; wr_omega)
+        (by wr_omega) (x.fm x.cells[j].face)
       rw [← hH1, show (H j).length + (x.cells[j].ports.length + x.cells[j].verts.length +
-        x.cells[j].edges.length + 3 + 1) = (H (j + 1)).length by omega] at hset
+        x.cells[j].edges.length + 3 + 1) = (H (j + 1)).length by wr_omega] at hset
       have hlen2 : x.acc.length + (H j).length + (x.cells[j].ports.length +
           x.cells[j].verts.length + x.cells[j].edges.length + 3) < (x.acc ++ H j ++
           (encList x.cells[j].ports ++ encList x.cells[j].verts ++ encList x.cells[j].edges) ++
           List.replicate (x.r - ((H j).length + (x.cells[j].ports.length +
             x.cells[j].verts.length + x.cells[j].edges.length + 3))) 0).length := by
         simp only [List.length_append, List.length_replicate, encList, List.length_cons]
-        omega
+        wr_omega
       sep_step
       sep_step
       · have hv : x.rkf x.cells[j].face = x.fm x.cells[j].face := hrk _ ‹_›
         sep_run
         all_goals first
-          | omega
+          | wr_omega
           | (rw [‹x_1 = _›]; simp only [surf_getElem_tab]; rw [hv]; exact hset)
-      · have hv : x.n1 = x.fm x.cells[j].face := (hfm _ (by omega)).symm
+      · have hv : x.n1 = x.fm x.cells[j].face := (hfm _ (by wr_omega)).symm
         sep_run
         all_goals first
-          | omega
+          | wr_omega
           | (rw [hv]; exact hset)
   · sep_run
   · simp only [List.drop_zero]
-    omega
+    wr_omega
 
 /-! ## The cells of the child -/
 
@@ -757,20 +757,20 @@ theorem pcEncMap_meets {w : ℕ} {p : Program} {f mapcopy : ℕ}
     (hmc : Meets w p mapcopy ((pcMapCopySpec w).withCost fun x _ => 40 * x.2.2.1 + 20)) :
     Meets w p f ((pcEncMapSpec w).withCost fun x _ => 40 * x.1.getD x.2.1 0 + 60) := by
   sep_enter ⟨W, off, T, acc, r⟩ with hlen hr hbw hout hw1
-  have hW0 : W[off]'(by omega) = W.getD off 0 := (List.getD_eq_getElem _ _ _).symm
+  have hW0 : W[off]'(by wr_omega) = W.getD off 0 := (List.getD_eq_getElem _ _ _).symm
   sep_step
   simp only [hW0]
   sep_step
   sep_step from (W, off + 1, W.getD off 0, T, acc ++ [W.getD off 0], r - 1)
   sep_run
   all_goals first
-    | omega
-    | exact surf_set_acc acc (by omega) _
+    | wr_omega
+    | exact surf_set_acc acc (by wr_omega) _
     | (simp only [encList, List.append_assoc, List.cons_append, List.nil_append, Nat.sub_sub]
        rw [Nat.add_comm 1]
        congr 2
        simp only [List.length_map, List.length_take, List.length_drop]
-       omega)
+       wr_omega)
 
 /-- A cell of the child moved into `G` along `vE` and `eE` (`Rendition.relabel`), with its face
 moved by `cm`. -/
@@ -872,19 +872,19 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
     Meets w p f ((pcChildCellsSpec w).withCost fun x _ =>
       40 * (x.cells.flatMap Cell.encode).length + 300 * x.cells.length + 20) := by
   sep_enter x with hW hcap hrk hfm hcmw hr hWw hout hw1
-  set C := surfChildOut x.cells x.vE x.eE x.cm with hC
-  set E := fun j => ((x.cells.take j).flatMap Cell.encode).length with hE
+  wr_set C := surfChildOut x.cells x.vE x.eE x.cm with hC
+  wr_set E := fun j => ((x.cells.take j).flatMap Cell.encode).length with hE
   have hCmono : ∀ j k, j ≤ k → k ≤ x.cells.length → (C j).length ≤ (C k).length := by
     intro j k hjk hk
     induction k with
-    | zero => obtain rfl : j = 0 := by omega
+    | zero => obtain rfl : j = 0 := by wr_omega
               exact le_rfl
     | succ k ih =>
       rcases Nat.lt_or_ge j (k + 1) with h | h
-      · rw [hC, surfChildOut_succ _ _ _ _ (by omega), List.length_append, ← hC]
-        have := ih (by omega) (by omega)
-        omega
-      · obtain rfl : j = k + 1 := by omega
+      · rw [hC, surfChildOut_succ _ _ _ _ (by wr_omega), List.length_append, ← hC]
+        have := ih (by wr_omega) (by wr_omega)
+        wr_omega
+      · obtain rfl : j = k + 1 := by wr_omega
         exact le_rfl
   sep_apply (show Assn.list out (x.acc ++ List.replicate x.r 0) = Assn.list out
       ((x.acc ++ C 0) ++ List.replicate (x.r - (C 0).length) 0) by simp [hC, surfChildOut])
@@ -906,23 +906,23 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
         List.append_nil]
     have hCs := surfChildOut_succ x.cells x.vE x.eE x.cm hhi
     rw [← hC] at hCs
-    have hCj := hCmono (j + 1) x.cells.length (by omega) le_rfl
+    have hCj := hCmono (j + 1) x.cells.length (by wr_omega) le_rfl
     have hCl := congrArg List.length hCs
     simp only [surfChildCell, Cell.encode, encList, List.length_append, List.length_cons,
       List.length_map, List.length_nil] at hCl
-    have ga := surf_getElem_eq_of_getD g1 (by omega)
-    have gb := surf_getElem_eq_of_getD g2 (by omega)
-    have gc := surf_getElem_eq_of_getD g3 (by omega)
-    have gd := surf_getElem_eq_of_getD g4 (by omega)
+    have ga := surf_getElem_eq_of_getD g1 (by wr_omega)
+    have gb := surf_getElem_eq_of_getD g2 (by wr_omega)
+    have gc := surf_getElem_eq_of_getD g3 (by wr_omega)
+    have gd := surf_getElem_eq_of_getD g4 (by wr_omega)
     have henc : x.cells[j].encode.length = x.cells[j].ports.length + x.cells[j].verts.length +
         x.cells[j].edges.length + 4 := by
       simp [Cell.encode, encList]
-      omega
+      wr_omega
     have hdl : ((x.cells.drop j).flatMap Cell.encode).length = x.cells[j].encode.length +
         ((x.cells.drop (j + 1)).flatMap Cell.encode).length := by
       rw [List.drop_eq_getElem_cons hhi, List.flatMap_cons, List.length_append]
     have hR : 0 < x.r - (C j).length - (x.cells[j].ports.length + 1) -
-        (x.cells[j].verts.length + 1) - (x.cells[j].edges.length + 1) := by omega
+        (x.cells[j].verts.length + 1) - (x.cells[j].edges.length + 1) := by wr_omega
     sep_step
     obtain rfl : a = x.cells[j].ports.length := ha.trans ga
     sep_step
@@ -930,31 +930,31 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
     sep_step
     obtain rfl : c = x.cells[j].edges.length := hc.trans gc
     sep_step from (x.W, x.p0 + E j, x.vE, x.acc ++ C j, x.r - (C j).length)
-    obtain rfl : src = base := by omega
+    obtain rfl : src = base := by wr_omega
     subst hk
     simp only [g1, g6]
     sep_step from (x.W, x.p0 + E j + x.cells[j].ports.length + 1, x.vE, x.acc ++ C j ++
       encList (x.cells[j].ports.map (x.vE.getD · 0)),
       x.r - (C j).length - (x.cells[j].ports.length + 1))
-    obtain rfl : src = base := by omega
+    obtain rfl : src = base := by wr_omega
     subst hk
     simp only [g2, show x.p0 + E j + x.cells[j].ports.length + 1 + 1 =
-      x.p0 + E j + x.cells[j].ports.length + 2 by omega, g7]
+      x.p0 + E j + x.cells[j].ports.length + 2 by wr_omega, g7]
     sep_step from (x.W, x.p0 + E j + x.cells[j].ports.length + x.cells[j].verts.length + 2, x.eE,
       x.acc ++ C j ++ encList (x.cells[j].ports.map (x.vE.getD · 0)) ++
         encList (x.cells[j].verts.map (x.vE.getD · 0)),
       x.r - (C j).length - (x.cells[j].ports.length + 1) - (x.cells[j].verts.length + 1))
-    obtain rfl : src = base := by omega
+    obtain rfl : src = base := by wr_omega
     subst hk
     simp only [g3, show x.p0 + E j + x.cells[j].ports.length + x.cells[j].verts.length + 2 + 1 =
-      x.p0 + E j + x.cells[j].ports.length + x.cells[j].verts.length + 3 by omega, g8]
+      x.p0 + E j + x.cells[j].ports.length + x.cells[j].verts.length + 3 by wr_omega, g8]
     have hk3 : (x.acc ++ C j ++ encList (x.cells[j].ports.map (x.vE.getD · 0)) ++
         encList (x.cells[j].verts.map (x.vE.getD · 0))).length + 1 + x.cells[j].edges.length =
         (x.acc ++ C j ++ encList (x.cells[j].ports.map (x.vE.getD · 0)) ++
         encList (x.cells[j].verts.map (x.vE.getD · 0)) ++
         encList (x.cells[j].edges.map (x.eE.getD · 0))).length := by
       simp [encList]
-      omega
+      wr_omega
     simp only [hk3]
     have hset : ∀ v, v = x.cm x.cells[j].face →
         (x.acc ++ C j ++ encList (x.cells[j].ports.map (x.vE.getD · 0)) ++
@@ -969,7 +969,7 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
       rintro v rfl
       rw [surf_set_acc _ hR, show x.r - (C j).length - (x.cells[j].ports.length + 1) -
         (x.cells[j].verts.length + 1) - (x.cells[j].edges.length + 1) - 1 =
-        x.r - (C (j + 1)).length by omega]
+        x.r - (C (j + 1)).length by wr_omega]
       congr 1
       rw [hCs]
       simp only [surfChildCell, Cell.encode, List.append_assoc]
@@ -978,7 +978,7 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
         encList (x.cells[j].edges.map (x.eE.getD · 0))).length + 1 =
         x.acc.length + (C (j + 1)).length := by
       simp only [List.length_append, encList, List.length_cons, List.length_map]
-      omega
+      wr_omega
     sep_step
     obtain rfl : fc = x.cells[j].face := hfc.trans gd
     sep_step
@@ -995,9 +995,9 @@ theorem pcChildCells_meets {w : ℕ} {p : Program} {f encmap : ℕ}
         exact hcmw _
       · exact hset _ (hfm _ hcond).symm
     all_goals (try simp only [List.length_append, encList, List.length_cons, List.length_map])
-    all_goals omega
+    all_goals wr_omega
   · sep_run
   · simp only [List.drop_zero]
-    omega
+    wr_omega
 
 end MinorDecomp

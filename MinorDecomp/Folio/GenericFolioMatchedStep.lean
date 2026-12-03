@@ -158,14 +158,14 @@ private lemma assmStep_bounds {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset
       (ps.getD i ⟨[], []⟩).last = (M.branch.getD (W.getD ((slotArr.set r tr).getD i 0) 0) []).headD 0 := by
     intro i hi
     rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
-    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-        ← List.getD_eq_getElem _ 0 (by omega)]
+    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
       exact ⟨(hdone i hlt).1, (hdone i hlt).2.1⟩
-    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_self,
+    · rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_self,
         List.getD_eq_getElem ps _ hhi]
       exact ⟨htr_lt, htr_last⟩
   have htot := matched_total_verts_le hG hMod hWnd hWlt hWdisjX hps
-    (fun t ht => ⟨(hvL_spec t ht).1, (hvL_spec t ht).2.1⟩) (show r + 1 ≤ ps.length by omega) hslot_next_spec
+    (fun t ht => ⟨(hvL_spec t ht).1, (hvL_spec t ht).2.1⟩) (show r + 1 ≤ ps.length by wr_omega) hslot_next_spec
   have hsum_eq_cv :
       ((List.range (r + 1)).map fun i => ((ps.getD i ⟨[], []⟩).verts.dropLast ++ vL ((slotArr.set r tr).getD i 0)).length).sum =
         cvPos + ((ps[r]'hhi).verts.length - 1) + (vL tr).length := by
@@ -179,27 +179,27 @@ private lemma assmStep_bounds {G : Graph} {M : MinorModel} {h : ℕ} {X : Finset
         | zero => intro _; simp
         | succ m ihm =>
           intro hm
-          rw [List.range_succ, List.map_append, List.sum_append, ihm (by omega),
-            List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.flatten_singleton,
+          rw [List.range_succ, List.map_append, List.sum_append, ihm (by wr_omega),
+            List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.flatten_singleton,
             List.length_append]
           simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
           have hset_m : (slotArr.set r tr).getD m 0 = slotArr.getD m 0 := by
-            rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; omega), List.getElem_set_ne (by omega),
-              ← List.getD_eq_getElem _ 0 (by omega)]
-          rw [hset_m, ← List.getD_eq_getElem cVLs [] (by omega), (hdone m (by omega)).2.2]
+            rw [List.getD_eq_getElem _ _ (by simp [hslot_len]; wr_omega), List.getElem_set_ne (by wr_omega),
+              ← List.getD_eq_getElem _ 0 (by wr_omega)]
+          rw [hset_m, ← List.getD_eq_getElem cVLs [] (by wr_omega), (hdone m (by wr_omega)).2.2]
       have h2 := h1 r (le_refl r)
-      rw [List.take_of_length_le (by omega)] at h2; exact h2
+      rw [List.take_of_length_le (by wr_omega)] at h2; exact h2
     rw [List.range_succ, List.map_append, List.sum_append, hpre]
     simp only [List.map_cons, List.map_nil, List.sum_cons, List.sum_nil, add_zero]
-    rw [List.getD_eq_getElem (slotArr.set r tr) 0 (by simp only [List.length_set, hslot_len]; omega),
+    rw [List.getD_eq_getElem (slotArr.set r tr) 0 (by simp only [List.length_set, hslot_len]; wr_omega),
       List.getElem_set_self, List.getD_eq_getElem ps _ hhi, List.length_append, List.length_dropLast,
       hcvPos_eq, Nat.add_assoc]
   have hte_len_le : (teL tr).length < (vL tr).length := by
     have htree := (hvL_spec tr htr_lt).2.2
     have hnd := (hvL_spec tr htr_lt).1
     have hcard := htree.2.2.2.1
-    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup hnd] at hcard; omega
-  exact ⟨by have := htot.1; omega, by omega⟩
+    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup hnd] at hcard; wr_omega
+  exact ⟨by have := htot.1; wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 800000 in
 theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
@@ -215,10 +215,10 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
     matchedArr, slotArr, namesArr, cVOffArr, cVBufArr, cTOffArr, cTBufArr, fOff, cvPos, ctPos⟩
     with hG hMod hWnd hWlt hWdisjX hps hvL_spec hk_le hhi
     hnames0 hcVOff0 hcVBuf0 hcTOff0 hcTBuf0 hinv hwin_w hn_w hW_w hw1
-  set inp : AssmStepInput := ⟨G, M, h, X, W, ps, vL, teL, vTail, teTail,
+  wr_set inp : AssmStepInput := ⟨G, M, h, X, W, ps, vL, teL, vTail, teTail,
     names0, cVOff0, cVBuf0, cTOff0, cTBuf0, r,
     matchedArr, slotArr, namesArr, cVOffArr, cVBufArr, cTOffArr, cTBufArr, fOff, cvPos, ctPos⟩
-  set winOut := 0 :: ps.length :: ps.flatMap Path.encode
+  wr_set winOut := 0 :: ps.length :: ps.flatMap Path.encode
   sep_words
   have hWdisj_idx : ∀ i < W.length, ∀ j < W.length, i ≠ j →
       Disjoint (M.branch.getD (W.getD i 0) []).toFinset (M.branch.getD (W.getD j 0) []).toFinset := by
@@ -239,7 +239,7 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
   rcases hinv with ⟨cVLs, cTLs, _, hmatched_len, hslot_len, hnames_len, hcVLs_len, hcTLs_len,
     hfOff_eq, hcvPos_eq, hctPos_eq, hnames_eq, hcVOff_eq, hcVBuf_eq, hcTOff_eq, hcTBuf_eq,
     hcv_le, hct_le, hdone, hslot_nd, hmatched_1, hmatched_0⟩
-  set Pr := ps[r]'hhi
+  wr_set Pr := ps[r]'hhi
   have hPr : Flow.IsABPath (contractOnBranches G M W) (Finset.range G.n : Set ℕ)
       (X : Set ℕ) (branchRepSet M W : Set ℕ) Pr := hps.1 Pr (List.getElem_mem hhi)
   have hPr_ne : Pr.verts ≠ [] := hPr.1.1
@@ -254,57 +254,57 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
     rw [List.getD_eq_getElem ps _ hhi, hbrId_last_getD]
   have hfOff_succ : pathEncOff ps (r + 1) = pathEncOff ps r + Pr.verts.length + 1 + Pr.edges.length + 1 :=
     pathEncOff_succ hhi
-  have hfOff_next_le : pathEncOff ps (r + 1) ≤ winOut.length := winOut_off_le (by omega)
-  have hlv_idx : fOff < winOut.length := by rw [hfOff_eq]; omega
+  have hfOff_next_le : pathEncOff ps (r + 1) ≤ winOut.length := winOut_off_le (by wr_omega)
+  have hlv_idx : fOff < winOut.length := by rw [hfOff_eq]; wr_omega
   have hlv_g : winOut.getD fOff 0 = Pr.verts.length := by
     rw [List.getD_eq_getElem _ 0 hlv_idx]; simp only [hfOff_eq]
     exact winOut_getElem_lv hhi (by rw [← hfOff_eq]; exact hlv_idx)
-  have hfirst_idx : fOff + 1 < winOut.length := by rw [hfOff_eq]; omega
-  have hle_idx : fOff + 1 + Pr.verts.length < winOut.length := by rw [hfOff_eq]; omega
+  have hfirst_idx : fOff + 1 < winOut.length := by rw [hfOff_eq]; wr_omega
+  have hle_idx : fOff + 1 + Pr.verts.length < winOut.length := by rw [hfOff_eq]; wr_omega
   have hle_g : winOut.getD (fOff + 1 + Pr.verts.length) 0 = Pr.edges.length := by
     rw [List.getD_eq_getElem _ 0 hle_idx]; simp only [hfOff_eq]
     exact winOut_getElem_le hhi (by rw [← hfOff_eq]; exact hle_idx)
-  have hlast_idx : fOff + 1 + Pr.verts.length - 1 < winOut.length := by rw [hfOff_eq]; omega
+  have hlast_idx : fOff + 1 + Pr.verts.length - 1 < winOut.length := by rw [hfOff_eq]; wr_omega
   have hlast_g : winOut.getD (fOff + 1 + Pr.verts.length - 1) 0 = Pr.last := by
     rw [List.getD_eq_getElem _ 0 hlast_idx]; simp only [hfOff_eq]
     exact winOut_getElem_last hhi hPr_ne (by rw [← hfOff_eq]; exact hlast_idx)
   have hcVOff_len : cVOffArr.length = W.length + 1 := by
-    rw [hcVOff_eq, List.length_append, length_listOffsets, List.length_drop, hcVLs_len, hcVOff0]; omega
+    rw [hcVOff_eq, List.length_append, length_listOffsets, List.length_drop, hcVLs_len, hcVOff0]; wr_omega
   have hcTOff_len : cTOffArr.length = W.length + 1 := by
-    rw [hcTOff_eq, List.length_append, length_listOffsets, List.length_drop, hcTLs_len, hcTOff0]; omega
+    rw [hcTOff_eq, List.length_append, length_listOffsets, List.length_drop, hcTLs_len, hcTOff0]; wr_omega
   have hcVBuf_len : cVBufArr.length = G.n := by
-    rw [hcVBuf_eq, List.length_append, List.length_drop, hcVBuf0]; omega
+    rw [hcVBuf_eq, List.length_append, List.length_drop, hcVBuf0]; wr_omega
   have hcTBuf_len : cTBufArr.length = G.n := by
-    rw [hcTBuf_eq, List.length_append, List.length_drop, hcTBuf0]; omega
+    rw [hcTBuf_eq, List.length_append, List.length_drop, hcTBuf0]; wr_omega
   have ⟨hcv_next_le, hct_next_le⟩ := assmStep_bounds hG hMod hWnd hWlt hWdisjX hps hvL_spec hk_le hhi htr_lt htr_last
-    hslot_len hcVLs_len hcvPos_eq (by omega : ctPos ≤ cvPos) hPr_le_eq (fun i hi => ⟨(hdone i hi).1, (hdone i hi).2.1, (hdone i hi).2.2.1⟩)
-  have hv_sm := start_mono vL (show tr + 1 ≤ W.length by omega)
+    hslot_len hcVLs_len hcvPos_eq (by wr_omega : ctPos ≤ cvPos) hPr_le_eq (fun i hi => ⟨(hdone i hi).1, (hdone i hi).2.1, (hdone i hi).2.2.1⟩)
+  have hv_sm := start_mono vL (show tr + 1 ≤ W.length by wr_omega)
   have hv_ss := start_succ vL tr
-  have hte_sm := start_mono teL (show tr + 1 ≤ W.length by omega)
+  have hte_sm := start_mono teL (show tr + 1 ≤ W.length by wr_omega)
   have hte_ss := start_succ teL tr
-  have hvOff_g0 : (offsets W.length vL).getD tr 0 = start vL tr := offsets_getD vL (by omega)
+  have hvOff_g0 : (offsets W.length vL).getD tr 0 = start vL tr := offsets_getD vL (by wr_omega)
   have hvOff_g1 : (offsets W.length vL).getD (tr + 1) 0 = start vL tr + (vL tr).length := by
-    rw [offsets_getD vL (by omega), start_succ]
-  have hteOff_g0 : (offsets W.length teL).getD tr 0 = start teL tr := offsets_getD teL (by omega)
+    rw [offsets_getD vL (by wr_omega), start_succ]
+  have hteOff_g0 : (offsets W.length teL).getD tr 0 = start teL tr := offsets_getD teL (by wr_omega)
   have hteOff_g1 : (offsets W.length teL).getD (tr + 1) 0 = start teL tr + (teL tr).length := by
-    rw [offsets_getD teL (by omega), start_succ]
+    rw [offsets_getD teL (by wr_omega), start_succ]
   have hvOff_g1_w : (offsets W.length vL).getD (tr + 1) 0 < 2 ^ w := by
-    rw [List.getD_eq_getElem _ 0 (by omega)]
-    exact (by assumption : ∀ x ∈ offsets W.length vL, x < 2 ^ w) _ (List.getElem_mem (by omega))
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]
+    exact (by assumption : ∀ x ∈ offsets W.length vL, x < 2 ^ w) _ (List.getElem_mem (by wr_omega))
   have hteOff_g1_w : (offsets W.length teL).getD (tr + 1) 0 < 2 ^ w := by
-    rw [List.getD_eq_getElem _ 0 (by omega)]
-    exact (by assumption : ∀ x ∈ offsets W.length teL, x < 2 ^ w) _ (List.getElem_mem (by omega))
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]
+    exact (by assumption : ∀ x ∈ offsets W.length teL, x < 2 ^ w) _ (List.getElem_mem (by wr_omega))
   have hlenV_eq : (offsets W.length vL).getD (tr + 1) 0 - (offsets W.length vL).getD tr 0 = (vL tr).length := by
-    rw [hvOff_g0, hvOff_g1]; omega
+    rw [hvOff_g0, hvOff_g1]; wr_omega
   have hlenT_eq : (offsets W.length teL).getD (tr + 1) 0 - (offsets W.length teL).getD tr 0 = (teL tr).length := by
-    rw [hteOff_g0, hteOff_g1]; omega
+    rw [hteOff_g0, hteOff_g1]; wr_omega
   have hcv_copy : cvPos + (Pr.verts.length - 1) + ((offsets W.length vL).getD (tr + 1) 0 - (offsets W.length vL).getD tr 0) ≤ cVBufArr.length := by
-    rw [hlenV_eq]; dsimp only [Pr] at *; omega
+    rw [hlenV_eq]; dsimp only [Pr] at *; wr_omega
   have hct_copy : ctPos + Pr.edges.length + ((offsets W.length teL).getD (tr + 1) 0 - (offsets W.length teL).getD tr 0) ≤ cTBufArr.length := by
-    rw [hlenT_eq]; dsimp only [Pr] at *; omega
+    rw [hlenT_eq]; dsimp only [Pr] at *; wr_omega
   have hte_le_v : (teL tr).length ≤ (vL tr).length := by
     have hcard := (hvL_spec tr htr_lt).2.2.2.2.2.1
-    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup (hvL_spec tr htr_lt).1] at hcard; omega
+    rw [← (hvL_spec tr htr_lt).2.1, List.toFinset_card_of_nodup (hvL_spec tr htr_lt).1] at hcard; wr_omega
   -- Step 1: `gfAssembleMatchedHdr`
   generalize hPost : (fun (o : Outcome) (_ : Regs) =>
       ((gfAssembleMatchedStepSpec w).withCost fun inp _ => 110 * assmStepLen inp + 350).post
@@ -329,7 +329,7 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
   sep_apply (congrArg (Assn.list cVBufA) hcVBuf2_eq)
   sep_apply (congrArg (Assn.list cTBufA) hcTBuf2_eq)
   have hfend_eq : fOff + 1 + Pr.verts.length + 1 + Pr.edges.length = pathEncOff ps (r + 1) := by
-    rw [hfOff_eq, hfOff_succ]; omega
+    rw [hfOff_eq, hfOff_succ]; wr_omega
   have hom_fin : [cvPos + (Pr.verts.length - 1) + ((offsets W.length vL).getD (tr + 1) 0 - (offsets W.length vL).getD tr 0),
       ctPos + Pr.edges.length + ((offsets W.length teL).getD (tr + 1) 0 - (offsets W.length teL).getD tr 0)] =
       [cvPos + assmStepLen inp, ctPos + Pr.edges.length + (teL tr).length] := by
@@ -338,7 +338,7 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
   sep_apply (congrArg (fun x => Assn.list namesA (namesArr.set r x)) (List.getD_eq_getElem winOut 0 hfirst_idx))
   have hinv_r : assmMatchInv G M W ps vL teL names0 cVOff0 cVBuf0 cTOff0 cTBuf0 r
       matchedArr slotArr namesArr cVOffArr cVBufArr cTOffArr cTBufArr fOff cvPos ctPos :=
-    ⟨cVLs, cTLs, by omega, hmatched_len, hslot_len, hnames_len, hcVLs_len, hcTLs_len,
+    ⟨cVLs, cTLs, by wr_omega, hmatched_len, hslot_len, hnames_len, hcVLs_len, hcTLs_len,
       hfOff_eq, hcvPos_eq, hctPos_eq, hnames_eq, hcVOff_eq, hcVBuf_eq, hcTOff_eq, hcTBuf_eq,
       hcv_le, hct_le, hdone, hslot_nd, hmatched_1, hmatched_0⟩
   have hinv_next := assmMatchInv_step hG hMod hWnd hWlt hWdisjX hps hvL_spec hk_le hnames0 hcVOff0 hcVBuf0 hcTOff0 hcTBuf0
@@ -356,7 +356,7 @@ theorem gfAssembleMatchedStep_meets {w : ℕ} {p : Program} {f hdrP copyP : ℕ}
     matchedArr.set tr 1, slotArr.set r tr, namesArr.set r (winOut[fOff + 1]'hfirst_idx),
     cVOffArr.set r cvPos, cVBuf2, cTOffArr.set r ctPos, cTBuf2,
     ctPos + Pr.edges.length + (teL tr).length
-  · rw [hstepLen_eq]; dsimp only [inp, Pr] at *; omega
+  · rw [hstepLen_eq]; dsimp only [inp, Pr] at *; wr_omega
   · rw [hlast_g]; exact hbrId_last_getD
 
 end

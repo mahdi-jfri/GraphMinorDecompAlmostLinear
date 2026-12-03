@@ -30,7 +30,7 @@ private lemma l131Emit2_set_pref {D pref : List ℕ} {i v : ℕ}
     (hi : pref.length = i) (hlt : i < D.length) :
     (pref ++ D.drop i).set i v = (pref ++ [v]) ++ D.drop (i + 1) := by
   subst hi
-  rw [List.set_append, ite_eq_right (by omega), Nat.sub_self, List.append_assoc, List.singleton_append]
+  rw [List.set_append, ite_eq_right (by wr_omega), Nat.sub_self, List.append_assoc, List.singleton_append]
   congr 1
   rw [← List.cons_getElem_drop_succ (h := hlt), List.set_cons_zero]
 
@@ -40,10 +40,10 @@ private lemma l131Emit_take_flatMap_ports_len (R : Rendition) (k : ℕ) (hk : k 
   induction k with
   | zero => simp [start]
   | succ k ih =>
-    rw [List.take_succ_eq_append_getElem (by omega), List.flatMap_append, List.length_append,
-        List.flatMap_singleton, ih (by omega), start_succ]
+    rw [List.take_succ_eq_append_getElem (by wr_omega), List.flatMap_append, List.length_append,
+        List.flatMap_singleton, ih (by wr_omega), start_succ]
     congr 1
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
 
 private lemma l131Emit_flatMap_ports_getElem (R : Rendition) {ci : ℕ} (hci : ci < R.cells.length)
     {k : ℕ} (hk : k < (R.cells[ci]'hci).ports.length) :
@@ -55,8 +55,8 @@ private lemma l131Emit_flatMap_ports_getElem (R : Rendition) {ci : ℕ} (hci : c
         have hlen : (R.cells[ci]'hci).ports.length = (fP ci).length := by
           dsimp only [fP]; rw [List.getD_eq_getElem _ _ hci]
         rw [hlen, ← start_succ]
-        exact start_mono fP (by omega)
-      omega) = (R.cells[ci]'hci).ports[k]'hk := by
+        exact start_mono fP (by wr_omega)
+      wr_omega) = (R.cells[ci]'hci).ports[k]'hk := by
   intro fP
   have hsplit : R.cells = R.cells.take ci ++ (R.cells[ci]'hci) :: R.cells.drop (ci + 1) := by
     have h := (List.take_append_drop ci R.cells).symm
@@ -68,11 +68,11 @@ private lemma l131Emit_flatMap_ports_getElem (R : Rendition) {ci : ℕ} (hci : c
   have hpref : ((R.cells.take ci).flatMap Cell.ports).length = start fP ci :=
     l131Emit_take_flatMap_ports_len R ci (le_of_lt hci)
   have hlt : start fP ci + k < (R.cells.flatMap Cell.ports).length := by
-    rw [hfm]; simp only [List.length_append, hpref]; omega
+    rw [hfm]; simp only [List.length_append, hpref]; wr_omega
   refine ⟨hlt, ?_⟩
   simp only [hfm]
-  rw [List.getElem_append_right (by omega), List.getElem_append_left (by omega)]
-  congr 1; omega
+  rw [List.getElem_append_right (by wr_omega), List.getElem_append_left (by wr_omega)]
+  congr 1; wr_omega
 
 private lemma l131Emit_chordRow_take_len (R : Rendition) (ci : ℕ) (ports : List ℕ) (k : ℕ)
     (hk : k ≤ ports.length) :
@@ -81,8 +81,8 @@ private lemma l131Emit_chordRow_take_len (R : Rendition) (ci : ℕ) (ports : Lis
   induction k with
   | zero => simp
   | succ k ih =>
-    rw [List.take_succ_eq_append_getElem (by omega), List.flatMap_append, List.length_append,
-        List.flatMap_singleton, List.length_map, ih (by omega)]
+    rw [List.take_succ_eq_append_getElem (by wr_omega), List.flatMap_append, List.length_append,
+        List.flatMap_singleton, List.length_map, ih (by wr_omega)]
     ring
 
 @[expose] public section
@@ -388,15 +388,15 @@ public theorem l131EmitPairItemsField_meets {w : ℕ} {p : Program} {f copyP : �
       Assn.list pHdr (l131EncHdrPref ps (j0 + i)),
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + i)).flatten,
       Assn.free (pOut + partStart ps (j0 + i)) ((encParts ps).length - partStart ps (j0 + i))]⟩) with st
-  · have hi : i < σ := by omega
-    have hji : j0 + i < ps.length := by omega
+  · have hi : i < σ := by wr_omega
+    have hji : j0 + i < ps.length := by wr_omega
     obtain ⟨hpos2_eq, hpos2_le, hl1_get, hs1_take, hl2_get, hs2_take⟩ := l131PairEnc_item_slice xs hi
     let p_i := xs[i]'hi
     let pos0 := l131EmitItemStart xs i
     let pos1 := pos0 + 1 + p_i.1.length
     let pos2 := pos1 + 1 + p_i.2.length
     have hhdr_len : (l131EncHdrPref ps (j0 + i)).length = ps.length + 2 :=
-      l131EncHdrPref_length ps (by omega)
+      l131EncHdrPref_length ps (by wr_omega)
     have hps_i : ps[j0 + i]'hji = if which then p_i.2 else p_i.1 := by
       rw [← List.getD_eq_getElem _ [] hji]; exact hparts i hi
     have hps_succ : partStart ps (j0 + (i + 1)) = partStart ps (j0 + i) + (ps[j0 + i]'hji).length := by
@@ -427,20 +427,20 @@ public theorem l131EmitPairItemsField_meets {w : ℕ} {p : Program} {f copyP : �
           Assn.free (pOut + partStart ps (j0 + i)) p_i.1.length *
           Assn.free (pOut + partStart ps (j0 + (i + 1))) ((encParts ps).length - partStart ps (j0 + (i + 1))) := by
         rwa [hps_eq] at hfree_sp
-      have hpOut_i : pOut + partStart ps (j0 + i) + p_i.1.length < 2 ^ w := by rw [← hps_eq]; omega
+      have hpOut_i : pOut + partStart ps (j0 + i) + p_i.1.length < 2 ^ w := by rw [← hps_eq]; wr_omega
       have hpos1_le : pos0 + 1 + p_i.1.length ≤ (l131PairEnc xs).length := by
-        dsimp only [pos0, p_i]; omega
+        dsimp only [pos0, p_i]; wr_omega
       sep_apply hfree_sp'
       sep_step from (l131PairEnc xs, pos0 + 1, p_i.1.length, l131EncHdrPref ps (j0 + i), j0 + i, partStart ps (j0 + i))
-      have hpS_eq : pS = pSrc := by omega
+      have hpS_eq : pS = pSrc := by wr_omega
       subst pS; subst pos
       rw [hhdr_step, hs1_take, ← hps_eq, ← hps_succ]
       sep_apply happ
       have hpos2_fit : l131EmitItemStart xs i + 1 + ps[j0 + i].length + 1 + xs[i].2.length < 2 ^ w := by
-        rw [hps_eq]; dsimp only [p_i]; omega
+        rw [hps_eq]; dsimp only [p_i]; wr_omega
       sep_step
       · dsimp only [l131EmitCopyCost, encL, pos2, pos1, pos0, p_i] at hpos2_eq hpos2_le ⊢
-        rw [hps_eq]; dsimp only [p_i]; omega
+        rw [hps_eq]; dsimp only [p_i]; wr_omega
       · rw [hps_eq]; exact hpos2_eq
     · -- which = true (edges)
       have hwb : which = true := by cases which <;> simp at hcond ⊢
@@ -449,20 +449,20 @@ public theorem l131EmitPairItemsField_meets {w : ℕ} {p : Program} {f copyP : �
           Assn.free (pOut + partStart ps (j0 + i)) p_i.2.length *
           Assn.free (pOut + partStart ps (j0 + (i + 1))) ((encParts ps).length - partStart ps (j0 + (i + 1))) := by
         rwa [hps_eq] at hfree_sp
-      have hpOut_i : pOut + partStart ps (j0 + i) + p_i.2.length < 2 ^ w := by rw [← hps_eq]; omega
+      have hpOut_i : pOut + partStart ps (j0 + i) + p_i.2.length < 2 ^ w := by rw [← hps_eq]; wr_omega
       have hpos2_le' : pos1 + 1 + p_i.2.length ≤ (l131PairEnc xs).length := by
-        dsimp only [pos1, pos0, p_i]; omega
+        dsimp only [pos1, pos0, p_i]; wr_omega
       sep_apply hfree_sp'
       sep_step from (l131PairEnc xs, pos1 + 1, p_i.2.length, l131EncHdrPref ps (j0 + i), j0 + i, partStart ps (j0 + i))
-      have hpS_eq : pS = pSrc := by dsimp only [pos1, pos0, p_i] at *; omega
+      have hpS_eq : pS = pSrc := by dsimp only [pos1, pos0, p_i] at *; wr_omega
       subst pS; subst pos
       rw [hhdr_step, hs2_take, ← hps_eq, ← hps_succ]
       sep_apply happ
       have hpos2_fit : l131EmitItemStart xs i + 1 + xs[i].1.length + 1 + ps[j0 + i].length < 2 ^ w := by
-        rw [hps_eq]; dsimp only [p_i]; omega
+        rw [hps_eq]; dsimp only [p_i]; wr_omega
       sep_step
       · dsimp only [l131EmitCopyCost, encL, pos2, pos1, pos0, p_i] at hpos2_eq hpos2_le ⊢
-        rw [hps_eq]; dsimp only [p_i]; omega
+        rw [hps_eq]; dsimp only [p_i]; wr_omega
       · rw [hps_eq]; exact hpos2_eq
   · sep_step
 
@@ -487,10 +487,10 @@ public theorem l131EmitMasks_meets {w : ℕ} {p : Program} {f copyP : ℕ}
       Assn.list pHdr (l131EncHdrPref ps (j0 + i)),
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + i)).flatten,
       Assn.free (pOut + partStart ps (j0 + i)) ((encParts ps).length - partStart ps (j0 + i))]⟩)
-  · have hi : i < σ := by omega
-    have hji : j0 + i < ps.length := by omega
+  · have hi : i < σ := by wr_omega
+    have hji : j0 + i < ps.length := by wr_omega
     have hhdr_len : (l131EncHdrPref ps (j0 + i)).length = ps.length + 2 :=
-      l131EncHdrPref_length ps (by omega)
+      l131EncHdrPref_length ps (by wr_omega)
     have hps_i : ps[j0 + i]'hji = masks ⟨i, hi⟩ := by
       rw [← List.getD_eq_getElem _ [] hji]; exact hparts ⟨i, hi⟩
     have hmi : (masks ⟨i, hi⟩).length = m := hm ⟨i, hi⟩
@@ -514,25 +514,25 @@ public theorem l131EmitMasks_meets {w : ℕ} {p : Program} {f copyP : ℕ}
     have hslice := flatten_ofFn_masks_slice masks hm ⟨i, hi⟩
     have hoff_le : i * m + m ≤ (List.flatten (List.ofFn masks)).length := by
       rw [hflat_len]
-      have : (i + 1) * m ≤ σ * m := Nat.mul_le_mul_right m (by omega)
-      nlinarith
+      have : (i + 1) * m ≤ σ * m := Nat.mul_le_mul_right m (by wr_omega)
+      wr_nlinarith
     sep_apply hfree_sp
     sep_step from (List.flatten (List.ofFn masks), i * m, m, l131EncHdrPref ps (j0 + i), j0 + i, partStart ps (j0 + i))
-    have hpS_eq : pS = pMask := by omega
+    have hpS_eq : pS = pMask := by wr_omega
     subst pS; subst pos
     rw [hhdr_step, hslice, ← hps_i, ← hps_succ]
     sep_apply happ
     have hsrc_next : pMask + i * m + m = pMask + (i + 1) * m := by ring
     have hsrc_fit : pMask + i * m + m < 2 ^ w := by
-      have : (i + 1) * m ≤ σ * m := Nat.mul_le_mul_right m (by omega)
-      omega
+      have : (i + 1) * m ≤ σ * m := Nat.mul_le_mul_right m (by wr_omega)
+      wr_omega
     sep_step
     · dsimp only [l131EmitCopyCost]
       have hsub : (σ : ℤ) - (i : ℤ) = 1 + ((σ : ℤ) - ((i + 1 : ℕ) : ℤ)) := by push_cast; ring
       rw [hsub]
       have hmul : (35 * (m : ℤ) + 75) * (1 + ((σ : ℤ) - ((i + 1 : ℕ) : ℤ))) =
           (35 * (m : ℤ) + 75) + (35 * (m : ℤ) + 75) * ((σ : ℤ) - ((i + 1 : ℕ) : ℤ)) := by ring
-      rw [hmul]; push_cast; linarith
+      rw [hmul]; push_cast; wr_linarith
   · sep_step
 
 /-- `l131EmitCellChordsRow` meets `l131EmitCellChordsRowSpec`. -/
@@ -581,21 +581,21 @@ public theorem l131EmitCellChordsRow_meets {w : ℕ} {p : Program} {f lookupP : 
       Assn.list pt.pBase ((List.range nC).map (l131PinBase R)),
       Assn.list pt.pLab (nodeMapLabTable (l131PinMap R)),
       Assn.list (pOut + pos) (row.take bIdx ++ D.drop bIdx)]⟩) with st
-  · have hbIdx : bIdx < kp := by omega
+  · have hbIdx : bIdx < kp := by wr_omega
     obtain ⟨hfm_lt, hfm_get⟩ := l131Emit_flatMap_ports_getElem R hci hbIdx
     have hcur_len : (row.take bIdx ++ D.drop bIdx).length = kp := by
-      simp [hrow_l, hDlen]; omega
+      simp [hrow_l, hDlen]; wr_omega
     have hset : (row.take bIdx ++ D.drop bIdx).set bIdx (l131PinChord R ci a (ports[bIdx]'hbIdx)) =
         row.take (bIdx + 1) ++ D.drop (bIdx + 1) := by
-      rw [l131Emit2_set_pref (by simp [hrow_l]; omega) (by omega),
-          List.take_succ_eq_append_getElem (by omega)]
+      rw [l131Emit2_set_pref (by simp [hrow_l]; wr_omega) (by wr_omega),
+          List.take_succ_eq_append_getElem (by wr_omega)]
       congr 2; simp [row]
     sep_step; subst b; rw [hfm_get]
     sep_step from (l131PinMap R, R.cells, l131PinBase R, ci, a, ports[bIdx]'hbIdx)
     sep_step
-    · dsimp only [lookupChordCost]; omega
+    · dsimp only [lookupChordCost]; wr_omega
   · have hfin : row.take kp ++ D.drop kp = row := by simp [D, List.take_of_length_le hrow_l.le]
-    have hpos_kp : pos + kp < 2 ^ w := by dsimp only [kp, ports]; omega
+    have hpos_kp : pos + kp < 2 ^ w := by dsimp only [kp, ports]; wr_omega
     rw [hfin]
     sep_step
     sep_step
@@ -636,12 +636,12 @@ public theorem l131EmitCellChords_meets {w : ℕ} {p : Program} {f rowP : ℕ}
       rwa [List.take_length] at h
     have hPO_l : (offsets s.R.cells.length fun k => (s.R.cells.getD k emptyCell).ports).length =
         s.R.cells.length + 1 := by simp [offsets]
-    have hPO_i : (offsets nC fP)[ci]'(by simp [offsets]; omega) = start fP ci := by simp [offsets, fP]
-    have hPO_i1 : (offsets nC fP)[ci + 1]'(by simp [offsets]; omega) = start fP (ci + 1) := by simp [offsets, fP]
+    have hPO_i : (offsets nC fP)[ci]'(by simp [offsets]; wr_omega) = start fP ci := by simp [offsets, fP]
+    have hPO_i1 : (offsets nC fP)[ci + 1]'(by simp [offsets]; wr_omega) = start fP (ci + 1) := by simp [offsets, fP]
     have hkp_eq : start fP (ci + 1) - start fP ci = kp := by
       rw [start_succ, Nat.add_sub_cancel_left]
       dsimp only [fP]; rw [List.getD_eq_getElem _ _ hci]
-    have hstart_le : start fP ci ≤ start fP (ci + 1) := start_mono fP (by omega)
+    have hstart_le : start fP ci ≤ start fP (ci + 1) := start_mono fP (by wr_omega)
     have hinit : Assn.free (pOut + s.pos) (l131PinChordWords R s.ci).length =
         Assn.list (pOut + s.pos) ((ports.take 0).flatMap fun a => ports.map fun b => l131PinChord R ci a b) *
         Assn.free (pOut + (s.pos + 0 * kp)) ((kp - 0) * kp) := by
@@ -663,20 +663,20 @@ public theorem l131EmitCellChords_meets {w : ℕ} {p : Program} {f rowP : ℕ}
         Assn.list s.pt.pLab (nodeMapLabTable (l131PinMap R)),
         Assn.list (pOut + s.pos) ((ports.take aIdx).flatMap fun a => ports.map fun b => l131PinChord R ci a b),
         Assn.free (pOut + (s.pos + aIdx * kp)) ((kp - aIdx) * kp)]⟩) with st
-    · have haIdx : aIdx < kp := by omega
+    · have haIdx : aIdx < kp := by wr_omega
       obtain ⟨hfm_lt, hfm_get⟩ := l131Emit_flatMap_ports_getElem R hci haIdx
       have hfree_sp : Assn.free (pOut + (s.pos + aIdx * kp)) ((kp - aIdx) * kp) =
           Assn.free (pOut + (s.pos + aIdx * kp)) kp *
           Assn.free (pOut + (s.pos + (aIdx + 1) * kp)) ((kp - (aIdx + 1)) * kp) := by
         have hmul : (kp - aIdx) * kp = kp + (kp - (aIdx + 1)) * kp := by
-          have : kp - aIdx = 1 + (kp - (aIdx + 1)) := by omega
+          have : kp - aIdx = 1 + (kp - (aIdx + 1)) := by wr_omega
           rw [this, Nat.add_mul, Nat.one_mul]
         rw [hmul, Assn.free_add',
             show pOut + (s.pos + aIdx * kp) + kp = pOut + (s.pos + (aIdx + 1) * kp) by ring]
       have hgetD : R.cells.getD ci emptyCell = R.cells[ci]'hci := List.getD_eq_getElem _ _ hci
       have hfit_row : pOut + (s.pos + aIdx * kp) + kp < 2 ^ w := by
-        have : (aIdx + 1) * kp ≤ kp * kp := Nat.mul_le_mul_right kp (by omega)
-        nlinarith
+        have : (aIdx + 1) * kp ≤ kp * kp := Nat.mul_le_mul_right kp (by wr_omega)
+        wr_nlinarith
       sep_apply hfree_sp
       sep_step; subst a; rw [hfm_get]
       sep_step from (s.S, R, s.pt, ci, ports[aIdx]'haIdx, s.pos + aIdx * kp)
@@ -686,15 +686,15 @@ public theorem l131EmitCellChords_meets {w : ℕ} {p : Program} {f rowP : ℕ}
           Assn.list (pOut + s.pos) ((ports.take (aIdx + 1)).flatMap fun a => ports.map fun b => l131PinChord R ci a b) := by
         rw [List.take_succ_eq_append_getElem haIdx, List.flatMap_append, List.flatMap_singleton,
             Assn.list_append, l131Emit_chordRow_take_len R ci ports aIdx (le_of_lt haIdx),
-            show pOut + s.pos + aIdx * kp = pOut + (s.pos + aIdx * kp) by omega]
+            show pOut + s.pos + aIdx * kp = pOut + (s.pos + aIdx * kp) by wr_omega]
       sep_apply hjoin
       have hpos_next : s.pos + aIdx * kp + ports.length = s.pos + (aIdx + 1) * kp := by ring
       rw [hgetD, hpos_next]
       have hpa_fit : start fP ci + aIdx + 1 < 2 ^ w := by
         have hfm_lt' : start fP ci + aIdx < (s.R.cells.flatMap Cell.ports).length := hfm_lt
-        omega
+        wr_omega
       sep_step
-      · dsimp only [l131EmitCellChordsRowCost, kp, ports] at hkp3 ⊢; omega
+      · dsimp only [l131EmitCellChordsRowCost, kp, ports] at hkp3 ⊢; wr_omega
     · have hfin_l : (ports.take kp).flatMap (fun a => ports.map fun b => l131PinChord R ci a b) =
           l131PinChordWords R s.ci := by
         rw [hcw, List.take_of_length_le le_rfl]
@@ -741,10 +741,10 @@ public theorem l131EmitChords_meets {w : ℕ} {p : Program} {f cellChordsP : ℕ
       Assn.list pHdr (l131EncHdrPref ps (j0 + i)),
       Assn.list (pOut + (ps.length + 2)) (ps.take (j0 + i)).flatten,
       Assn.free (pOut + partStart ps (j0 + i)) ((encParts ps).length - partStart ps (j0 + i))]⟩)
-  · have hi : i < nC := by omega
-    have hji : j0 + i < ps.length := by omega
+  · have hi : i < nC := by wr_omega
+    have hji : j0 + i < ps.length := by wr_omega
     have hhdr_len : (l131EncHdrPref ps (j0 + i)).length = ps.length + 2 :=
-      l131EncHdrPref_length ps (by omega)
+      l131EncHdrPref_length ps (by wr_omega)
     have hps_i : ps[j0 + i]'hji = l131PinChordWords R ⟨i, hi⟩ := by
       rw [← List.getD_eq_getElem _ [] hji]; exact hparts ⟨i, hi⟩
     have hps_succ : partStart ps (j0 + (i + 1)) = partStart ps (j0 + i) + (l131PinChordWords R ⟨i, hi⟩).length := by
@@ -771,7 +771,7 @@ public theorem l131EmitChords_meets {w : ℕ} {p : Program} {f cellChordsP : ℕ
     rw [← hps_succ, ← hps_i]
     sep_apply happ
     sep_step
-    · dsimp only [l131EmitCellChordsCost]; omega
+    · dsimp only [l131EmitCellChordsCost]; wr_omega
   · sep_step
 
 end MinorDecomp.Wall

@@ -37,7 +37,7 @@ satisfies the `2 ≤ q` precondition of the apex-or-folio step of Lemma 14.1 dir
 theorem two_le_apexGridOrder (h p : ℕ) : 2 ≤ apexGridOrder h p := by
   unfold apexGridOrder ktw18Margin
   dsimp only
-  omega
+  wr_omega
 
 /-- Edge-selection predicate for `inducedSubgraph J U`. -/
 def rocIndEdgePred (U : Finset ℕ) (e : ℕ × ℕ) : Bool :=
@@ -58,7 +58,7 @@ private lemma rocDedupFirst_prefix_len_le (l : List ℕ) (j : ℕ) :
   have h1 : l = l.take j ++ l.drop j := (List.take_append_drop j l).symm
   conv_rhs => rw [h1, rocDedupFirst, rocDedupFirstAux_append]
   simp only [List.length_append, rocDedupFirst]
-  omega
+  wr_omega
 
 theorem rocMappedModel_branch_nodup (J : Graph) (U : Finset ℕ) (M : MinorModel) (y : ℕ) :
     ((rocMappedModel J U M).branch.getD y []).Nodup := by
@@ -66,7 +66,7 @@ theorem rocMappedModel_branch_nodup (J : Graph) (U : Finset ℕ) (M : MinorModel
   by_cases hy : y < M.branch.length
   · rw [List.getD_eq_getElem _ _ (by simp [hy]), List.getElem_map]
     exact rocDedupFirst_nodup _
-  · rw [List.getD_eq_default _ _ (by simp; omega)]
+  · rw [List.getD_eq_default _ _ (by simp; wr_omega)]
     exact List.nodup_nil
 
 theorem rocMappedModel_branchSet {J : Graph} {U : Finset ℕ} {M : MinorModel}
@@ -95,11 +95,11 @@ theorem rocMappedModel_isModel {H J : Graph} {U : Finset ℕ} {M : MinorModel}
   have hjoin : ∀ j : Fin H.m, _ := hM.2.2.2.2.2
   refine ⟨by simp [rocMappedModel, hbr_len], by simp [rocMappedModel, hed_len], ?_, ?_, ?_, ?_⟩
   · intro x hx w hw
-    rw [rocMappedModel_branchSet (by omega)] at hw
+    rw [rocMappedModel_branchSet (by wr_omega)] at hw
     obtain ⟨v, hv, rfl⟩ := hw
     exact inducedNewId_lt (hsub x hx v hv) (hU x hx v hv)
   · intro x hx
-    rw [rocMappedModel_branchSet (by omega)]
+    rw [rocMappedModel_branchSet (by wr_omega)]
     have hc := hconn x hx
     obtain ⟨⟨v₀, hv₀⟩⟩ := hc.nonempty
     refine { nonempty := ⟨⟨inducedNewId U v₀, v₀, hv₀, rfl⟩⟩, preconnected := ?_ }
@@ -112,7 +112,7 @@ theorem rocMappedModel_isModel {H J : Graph} {U : Finset ℕ} {M : MinorModel}
          (hsub x hx s.1 s.2) (hsub x hx t.1 t.2) (hU x hx s.1 s.2) (hU x hx t.1 t.2)).mpr hst⟩
     exact ⟨w.map emb⟩
   · intro x hx y hy hxy
-    rw [rocMappedModel_branchSet (by omega), rocMappedModel_branchSet (by omega), Set.disjoint_left]
+    rw [rocMappedModel_branchSet (by wr_omega), rocMappedModel_branchSet (by wr_omega), Set.disjoint_left]
     rintro _ ⟨a, ha, rfl⟩ ⟨b, hb, hba⟩
     have hab : a = b := by
       have h1 := inducedOrigV_getD_newId (G := J) (hsub x hx a ha) (hU x hx a ha)
@@ -122,7 +122,7 @@ theorem rocMappedModel_isModel {H J : Graph} {U : Finset ℕ} {M : MinorModel}
   · intro j
     obtain ⟨hm, a, ha, b, hb, hj⟩ := hjoin j
     have hlt := hH _ (List.getElem_mem j.2)
-    set eIdx := M.edge.getD j.1 0
+    wr_set eIdx := M.edge.getD j.1 0
     have he_mem_J : J.edges.getD eIdx (0, 0) = J.edges[eIdx]'hm :=
       List.getD_eq_getElem J.edges (0, 0) hm
     have he_pred : rocIndEdgePred U (J.edges.getD eIdx (0, 0)) = true := by
@@ -136,22 +136,22 @@ theorem rocMappedModel_isModel {H J : Graph} {U : Finset ℕ} {M : MinorModel}
       · exact ⟨h1 ▸ hbU, h2 ▸ haU⟩
     have he_in_origE : eIdx ∈ rocIndOrigE J U :=
       Wram.mem_subOrigE_iff.mpr ⟨hm, he_pred⟩
-    set k := (rocIndOrigE J U).idxOf eIdx
+    wr_set k := (rocIndOrigE J U).idxOf eIdx
     have hk_lt : k < (rocIndOrigE J U).length := List.idxOf_lt_length_of_mem he_in_origE
     have hk_m : k < (inducedSubgraph J U).m := by
       have hm_eq : (inducedSubgraph J U).m = (rocIndOrigE J U).length :=
         Wram.subGraph_m J _ _
-      omega
+      wr_omega
     have hk_orig : (rocIndOrigE J U)[k]'hk_lt = eIdx := List.getElem_idxOf hk_lt
     have hme_get : (rocMappedModel J U M).edge.getD j.1 0 = k := by
       unfold rocMappedModel
-      have hj_len : j.1 < M.edge.length := by omega
+      have hj_len : j.1 < M.edge.length := by wr_omega
       rw [List.getD_eq_getElem _ _ (by simp [hj_len]), List.getElem_map,
         ← List.getD_eq_getElem M.edge 0 hj_len]
     have hlt1 : (H.edge j).1 < M.branch.length := by
-      change (H.edges[j.1]'j.2).1 < M.branch.length; omega
+      change (H.edges[j.1]'j.2).1 < M.branch.length; wr_omega
     have hlt2 : (H.edge j).2 < M.branch.length := by
-      change (H.edges[j.1]'j.2).2 < M.branch.length; omega
+      change (H.edges[j.1]'j.2).2 < M.branch.length; wr_omega
     refine ⟨hme_get.symm ▸ hk_m, inducedNewId U a,
       by rw [rocMappedModel_branchSet hlt1]; exact ⟨a, ha, rfl⟩,
       inducedNewId U b,
@@ -190,17 +190,17 @@ theorem rocMappedModel_targets_length_le {H J : Graph} {U : Finset ℕ} {M : Min
       induction k with
       | zero => simp [targets]
       | succ k ih =>
-        obtain ⟨hnd_k, hmem_k⟩ := ih (by omega)
+        obtain ⟨hnd_k, hmem_k⟩ := ih (by wr_omega)
         rw [targets_succ, List.nodup_append]
         refine ⟨⟨hnd_k, rocMappedModel_branch_nodup J U M k, ?_⟩, ?_⟩
         · intro x hx y hy hEq
           subst hEq
           obtain ⟨i, hi, hxi⟩ := hmem_k x hx
-          exact Set.disjoint_left.mp (hM'.2.2.2.2.1 i (by omega) k (by omega) (by omega)) hxi hy
+          exact Set.disjoint_left.mp (hM'.2.2.2.2.1 i (by wr_omega) k (by wr_omega) (by wr_omega)) hxi hy
         · intro v hv
           rcases List.mem_append.mp hv with hv | hv
           · obtain ⟨i, hi, hvi⟩ := hmem_k v hv
-            exact ⟨i, by omega, hvi⟩
+            exact ⟨i, by wr_omega, hvi⟩
           · exact ⟨k, Nat.lt_succ_self k, hv⟩
     exact (haux H.n le_rfl).1
   have hsub : (targets H.n f).toFinset ⊆ Finset.range (inducedSubgraph J U).n := by
@@ -213,7 +213,7 @@ theorem rocMappedModel_targets_length_le {H J : Graph} {U : Finset ℕ} {M : Min
       | succ k ih =>
         rw [targets_succ, List.mem_append]
         rintro (h | h)
-        · obtain ⟨i, hi, hvi⟩ := ih (by omega) h; exact ⟨i, by omega, hvi⟩
+        · obtain ⟨i, hi, hvi⟩ := ih (by wr_omega) h; exact ⟨i, by wr_omega, hvi⟩
         · exact ⟨k, Nat.lt_succ_self k, h⟩
     obtain ⟨i, hi, hvi⟩ := hmem H.n le_rfl hv
     exact Finset.mem_range.mpr (hM'.2.2.1 i hi v hvi)
@@ -270,8 +270,8 @@ theorem rocBuildNewEid_meets {w : ℕ} {p : Program} {f : ℕ}
         hjk ((List.Nodup.getElem_inj_iff hnd).mp hEq)
       have hj_lt_m : origE[j]'hj_len < m := hlt _ (List.getElem_mem hj_len)
       rw [List.getD_eq_getElem _ _ (by simp [hinv_1, hj_lt_m]), List.getElem_set_ne hne.symm,
-        ← List.getD_eq_getElem tbl 0 (by omega)]
-      exact hinv_2 j (by omega) hj_len
+        ← List.getD_eq_getElem tbl 0 (by wr_omega)]
+      exact hinv_2 j (by wr_omega) hj_len
   · sep_step -- return 0
     intro e he
     have hidx_lt : origE.idxOf e < origE.length := List.idxOf_lt_length_of_mem he
@@ -370,7 +370,7 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((rocMapDedupBranchSpec w).withCost fun inp _ => 75 * inp.br.length + 30) := by
   sep_enter ⟨br, nid, stamp, seen0, ys, pos0⟩
     with hbr_lt hmap_lt hseen0 hys_le hsrcW hnidW hseenW hdstW hstW hw1
-  set mapped := br.map fun v => nid.getD v 0
+  wr_set mapped := br.map fun v => nid.getD v 0
   have hmap_len : mapped.length = br.length := List.length_map ..
   sep_for (fun j (st : ℕ × ℕ × ℕ) =>
     let pref := rocDedupFirst (mapped.take j)
@@ -381,8 +381,8 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list nidPtr nid,
       Assn.list seenPtr (stampSeen stamp seen0 (mapped.take j)),
       Assn.list (dst + pos0) (pref ++ ys.drop pref.length)]⟩) with ⟨vv, uv, sv⟩
-  · set pref := rocDedupFirst (mapped.take j)
-    have hj_m : j < mapped.length := by omega
+  · wr_set pref := rocDedupFirst (mapped.take j)
+    have hj_m : j < mapped.length := by wr_omega
     have hv_lt : br[j]'hhi < nid.length := hbr_lt _ (List.getElem_mem hhi)
     have hu_eq : nid[br[j]'hhi]'hv_lt = mapped[j]'hj_m := by
       dsimp only [mapped]; rw [List.getElem_map, List.getD_eq_getElem _ _ hv_lt]
@@ -396,7 +396,7 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
     rw [hu_eq] at hu
     rw [hu] at *
     sep_step -- s := mem[seenPtr + u]
-    have hs_val : (stampSeen stamp seen0 (mapped.take j))[mapped[j]'hj_m]'(by omega) =
+    have hs_val : (stampSeen stamp seen0 (mapped.take j))[mapped[j]'hj_m]'(by wr_omega) =
         if mapped[j]'hj_m ∈ mapped.take j then stamp else seen0[mapped[j]'hj_m]'hu_lt :=
       stampSeen_getElem stamp seen0 (mapped.take j) (mapped[j]'hj_m) hu_lt
     sep_step -- if s == stamp
@@ -407,7 +407,7 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
           have := hseen0 (mapped[j]'hj_m) hu_lt
           rwa [List.getD_eq_getElem _ _ hu_lt] at this
         have : s = seen0[mapped[j]'hj_m]'hu_lt := by rw [hs, hs_val]; simp [hnot]
-        omega
+        wr_omega
       have hded_eq : rocDedupFirst (mapped.take (j + 1)) = pref :=
         rocDedupFirst_take_succ_mem hj_m hmem
       have hst_eq : stampSeen stamp seen0 (mapped.take (j + 1)) =
@@ -421,26 +421,26 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
       have hnot : mapped[j]'hj_m ∉ mapped.take j := by
         intro hmem
         have : s = stamp := by rw [hs, hs_val]; simp [hmem]
-        omega
+        wr_omega
       have hded_eq : rocDedupFirst (mapped.take (j + 1)) = pref ++ [mapped[j]'hj_m] :=
         rocDedupFirst_take_succ_notMem hj_m hnot
       have hpref_lt_ys : pref.length < ys.length := by
         have hle := rocDedupFirst_prefix_len_le mapped (j + 1)
         rw [hded_eq, List.length_append, List.length_singleton] at hle
-        omega
+        wr_omega
       have hst_eq : (stampSeen stamp seen0 (mapped.take j)).set (mapped[j]'hj_m) stamp =
           stampSeen stamp seen0 (mapped.take (j + 1)) :=
         (stampSeen_step stamp seen0 mapped j hj_m).symm
-      have hdst_idx : (pos0 + pref.length) - pos0 = pref.length := by omega
+      have hdst_idx : (pos0 + pref.length) - pos0 = pref.length := by wr_omega
       have hbuf_len : (pref ++ ys.drop pref.length).length = ys.length := by
-        simp; omega
+        simp; wr_omega
       have hset_buf : (pref ++ ys.drop pref.length).set pref.length (mapped[j]'hj_m) =
           (pref ++ [mapped[j]'hj_m]) ++ ys.drop (pref.length + 1) := by
         rw [List.set_append_right _ _ le_rfl, Nat.sub_self]
         cases hdrop : ys.drop pref.length with
         | nil =>
           have := congrArg List.length hdrop
-          simp at this; omega
+          simp at this; wr_omega
         | cons y rest =>
           simp only [List.set_cons_zero, List.append_assoc, List.cons_append, List.nil_append]
           have hdrop1 : ys.drop (pref.length + 1) = rest := by
@@ -455,8 +455,8 @@ theorem rocMapDedupBranch_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_apply (congrArg (Assn.list seenPtr) hst_eq)
       sep_apply (congrArg (Assn.list (dst + pos0)) hset')
       sep_step -- pos := pos + 1
-      all_goals (try rw [hded_eq]; simp only [List.length_append, List.length_singleton]; omega)
-  · rw [List.take_of_length_le (by omega)]
+      all_goals (try rw [hded_eq]; simp only [List.length_append, List.length_singleton]; wr_omega)
+  · rw [List.take_of_length_le (by wr_omega)]
     sep_step -- return pos
 
 /-! ## Section 4: Full minor-model unpack & mapping (`rocUnpackMapModel`) -/
@@ -528,7 +528,7 @@ private lemma encListsPrefix_length_le (ls : List (List ℕ)) (i : ℕ) :
     (encListsPrefix ls i).length + (encListsSuffix ls i).length + 1 = (encLists ls).length := by
   have h := congrArg List.length (encLists_eq_prefix_append_suffix ls i)
   simp only [List.length_cons, List.length_append] at h
-  omega
+  wr_omega
 
 private def stampSeenBranches (J : Graph) (U : Finset ℕ) (M : MinorModel) (nOff : ℕ) :
     ℕ → List ℕ
@@ -557,11 +557,11 @@ private lemma stampSeenBranches_le (J : Graph) (U : Finset ℕ) (M : MinorModel)
     have hlen : (stampSeenBranches J U M nOff i).length = nOff := stampSeenBranches_length ..
     rw [List.getD_eq_getElem _ _ (by rw [length_stampSeen, hlen]; exact hu)]
     have hget := stampSeen_getElem (i + 1) (stampSeenBranches J U M nOff i)
-      ((M.branch.getD i []).map (inducedNewId U)) u (by omega)
+      ((M.branch.getD i []).map (inducedNewId U)) u (by wr_omega)
     rw [hget]
     split_ifs
-    · omega
-    · rw [← List.getD_eq_getElem _ 0 (by omega)]; omega
+    · wr_omega
+    · rw [← List.getD_eq_getElem _ 0 (by wr_omega)]; wr_omega
 
 /-- Specification of `rocUnpackMapModel`. -/
 def rocUnpackMapModelSpec (w : ℕ) : Spec RocUnpackMapModelInput where
@@ -617,14 +617,14 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
     Meets w p f (rocUnpackMapModelSpec w) := by
   sep_enter ⟨J, U, M, nid, newEid, mPtr, nidPtr, newEidPtr, seenPtr, brOff, brVerts, clEdges⟩
     with hnid_len hnid_get hne_len hne_get hbr_in hed_in htot_le hmW hnidW hneW hseenW hboW hbvW hceW hkW hw1
-  set G' := inducedSubgraph J U
-  set M' := rocMappedModel J U M
-  set k := M.branch.length
-  set eLen := M.edge.length
-  set f' := fun i => M'.branch.getD i []
+  wr_set G' := inducedSubgraph J U
+  wr_set M' := rocMappedModel J U M
+  wr_set k := M.branch.length
+  wr_set eLen := M.edge.length
+  wr_set f' := fun i => M'.branch.getD i []
   have hM_enc : M.encode = encLists M.branch ++ (eLen :: M.edge) := rfl
   have hM_enc_len : M.encode.length = (encLists M.branch).length + (1 + eLen) := by
-    simp [hM_enc, eLen, List.length_append, List.length_cons]; omega
+    simp [hM_enc, eLen, List.length_append, List.length_cons]; wr_omega
   have hM_split : Assn.list mPtr M.encode =
       (mPtr ↦ k) *
       Assn.list (mPtr + 1) (encListsSuffix M.branch 0) *
@@ -671,9 +671,9 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
       Assn.list seenPtr (stampSeenBranches J U M G'.n i),
       Assn.list brOff (offsets i f' ++ List.replicate (k - i) 0),
       Assn.list brVerts (targets i f' ++ List.replicate (G'.n + 1 - pos) 0)]⟩) with blenv
-  · set prefLen := (encListsPrefix M.branch i).length
-    set pos := (targets i f').length
-    set br := M.branch[i]'hhi
+  · wr_set prefLen := (encListsPrefix M.branch i).length
+    wr_set pos := (targets i f').length
+    wr_set br := M.branch[i]'hhi
     have hstep_enc := encLists_step M.branch hhi
     have hbr_get : M.branch.getD i [] = br := List.getD_eq_getElem _ _ hhi
     have hbr_map : br.map (fun v => nid.getD v 0) = br.map (inducedNewId U) := by
@@ -692,11 +692,11 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
         intro a b hab
         induction hab with
         | refl => exact le_rfl
-        | step _ ih => rw [targets_succ, List.length_append]; omega
-      exact hmono (i + 1) k (by omega)
+        | step _ ih => rw [targets_succ, List.length_append]; wr_omega
+      exact hmono (i + 1) k (by wr_omega)
     have hlen_suf : (encListsSuffix M.branch i).length =
         1 + br.length + (encListsSuffix M.branch (i + 1)).length := by
-      rw [hstep_enc.2, List.length_append, List.length_cons]; dsimp only [br]; omega
+      rw [hstep_enc.2, List.length_append, List.length_cons]; dsimp only [br]; wr_omega
     have hlen_pre_suf := encListsPrefix_length_le M.branch i
     have hsuf_split : Assn.list (mPtr + 1 + prefLen) (encListsSuffix M.branch i) =
         ((mPtr + 1 + prefLen) ↦ br.length) *
@@ -723,10 +723,10 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
       rw [stampSeenBranches_length]
       intro u hu
       have := stampSeenBranches_le J U M G'.n i u hu
-      omega
+      wr_omega
     have hys_ok : (rocDedupFirst (br.map fun v => nid.getD v 0)).length ≤
         (List.replicate (G'.n + 1 - pos) 0).length := by
-      rw [hbr_map, List.length_replicate, ← hf'_i]; omega
+      rw [hbr_map, List.length_replicate, ← hf'_i]; wr_omega
     have hseen_len : (stampSeenBranches J U M G'.n i).length = G'.n :=
       stampSeenBranches_length J U M G'.n i
     sep_step from (⟨br, nid, i + 1, stampSeenBranches J U M G'.n i,
@@ -746,18 +746,18 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
       rw [← Assn.list_append, hbr_map, ← hf'_i, ← List.append_assoc, ← targets_succ]
       congr 1; congr 1
       rw [List.drop_replicate, targets_succ, List.length_append]
-      congr 1; omega
+      congr 1; wr_omega
     sep_apply hbv_rejoin
     have hbo_len : (offsets i f' ++ List.replicate (k - i) 0).length = k + 1 := by
-      rw [List.length_append, length_offsets, List.length_replicate]; omega
+      rw [List.length_append, length_offsets, List.length_replicate]; wr_omega
     sep_step -- mem[brOff + i + 1] := pos
     have hbo_next : (offsets i f' ++ List.replicate (k - i) 0).set (i + 1) (targets (i + 1) f').length =
         offsets (i + 1) f' ++ List.replicate (k - (i + 1)) 0 := by
       have hlen_off : (offsets i f').length = i + 1 := length_offsets i f'
       have hoff_succ : offsets (i + 1) f' = offsets i f' ++ [start f' (i + 1)] := by
         simp [offsets, List.range_succ]
-      rw [List.set_append_right _ _ (by omega), show i + 1 - (offsets i f').length = 0 by omega,
-        show k - i = (k - (i + 1)) + 1 by omega, List.replicate_succ, List.set_cons_zero,
+      rw [List.set_append_right _ _ (by wr_omega), show i + 1 - (offsets i f').length = 0 by wr_omega,
+        show k - i = (k - (i + 1)) + 1 by wr_omega, List.replicate_succ, List.set_cons_zero,
         hoff_succ, List.append_assoc, List.singleton_append]
       congr 2
       rw [length_targets]
@@ -769,15 +769,15 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
       rw [hstep_enc.1, Assn.list_append, Assn.list_cons, mul_assoc]
     sep_apply hpre_rejoin
     have hcur_eq : mPtr + 1 + prefLen + 1 + br.length = mPtr + 1 + (encListsPrefix M.branch (i + 1)).length := by
-      rw [hstep_enc.1, List.length_append, List.length_cons]; dsimp only [br]; omega
+      rw [hstep_enc.1, List.length_append, List.length_cons]; dsimp only [br]; wr_omega
     sep_apply (congrArg (fun a => Assn.list a (encListsSuffix M.branch (i + 1))) hcur_eq)
     sep_step -- cur := cur + 1 + blen
   · -- Post-loop: read `eLen`, map `M.edge` via `mapCopyP`
     have hpre_full : (encListsPrefix M.branch k).length + 1 = (encLists M.branch).length := by
       have h := encListsPrefix_length_le M.branch k
-      rw [encListsSuffix_end, List.length_nil] at h; omega
+      rw [encListsSuffix_end, List.length_nil] at h; wr_omega
     have hcur_end : mPtr + 1 + (encListsPrefix M.branch k).length = mPtr + (encLists M.branch).length := by
-      omega
+      wr_omega
     rw [hcur_end] at *
     sep_apply (show Assn.list (mPtr + (encLists M.branch).length) (eLen :: M.edge) =
         ((mPtr + (encLists M.branch).length) ↦ eLen) *
@@ -820,7 +820,7 @@ theorem rocUnpackMapModel_meets {w : ℕ} {p : Program} {f mapDedupP mapCopyP : 
     sep_step -- return 0
   · have hlen0 := encListsPrefix_length_le M.branch 0
     rw [encListsPrefix_zero, List.length_nil] at hlen0
-    omega
+    wr_omega
 
 /-! ## Section 5: Linkable module `rocBagPrepMod` -/
 

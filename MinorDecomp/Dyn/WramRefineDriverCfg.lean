@@ -53,7 +53,7 @@ theorem refPow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refPowSpec ws).withCost fun (_, e) _ => 30 * e + 25) := by
   sep_enter ⟨b, e⟩ with hpow_ws hb_ws
   sep_words
-  have h1_ws : 1 < 2 ^ ws := by omega
+  have h1_ws : 1 < 2 ^ ws := by wr_omega
   sep_step -- acc := 1
   sep_step -- i := 0
   sep_while (fun i : ℕ =>
@@ -63,14 +63,14 @@ theorem refPow_meets {ws : ℕ} {prog : Program} {f : ℕ}
   · have hi_lt : i < e := hcond
     have hpow_le : b ^ (i + 1) ≤ b ^ e := by
       by_cases hb0 : b = 0
-      · subst hb0; simp [Nat.zero_pow (by omega : 0 < i + 1)]
-      · exact Nat.pow_le_pow_right (by omega) (by omega)
+      · subst hb0; simp [Nat.zero_pow (by wr_omega : 0 < i + 1)]
+      · exact Nat.pow_le_pow_right (by wr_omega) (by wr_omega)
     have hmul_eq : b ^ i * b = b ^ (i + 1) := (Nat.pow_succ b i).symm
-    have hmul_ws : b ^ i * b < 2 ^ ws := by rw [hmul_eq]; omega
+    have hmul_ws : b ^ i * b < 2 ^ ws := by rw [hmul_eq]; wr_omega
     sep_step -- acc := acc * base
     subst hacc; rw [hmul_eq]
     sep_step -- i := i + 1
-  · have hi_eq : i = e := by omega
+  · have hi_eq : i = e := by wr_omega
     subst hi_eq
     sep_step -- return acc
 
@@ -315,8 +315,8 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   have hEle : clEntryWords d.c d.ell ≤ clStateRowWords d.c d.ell := by
     unfold clStateRowWords
     have := Nat.le_mul_of_pos_left (clEntryWords d.c d.ell) (clMaxStates_pos d.c d.ell)
-    omega
-  have hM1 : 1 ≤ bkMaxNodes (d.c + d.ell) := by rw [hM]; omega
+    wr_omega
+  have hM1 : 1 ≤ bkMaxNodes (d.c + d.ell) := by rw [hM]; wr_omega
   -- The chain of the exponential sizes.
   have hcapEq : bkMaxStates (2 * d.k + 1) (d.c + d.ell) =
       (bkMaxNodes (d.c + d.ell) + 1) *
@@ -333,7 +333,7 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   have hBa := Nat.le_mul_of_pos_right
     ((bkMaxNodes (d.c + d.ell) + 1) * 2 ^ (d.c + d.ell + 1)) hpos2
   have hBb := Nat.le_mul_of_pos_left (2 ^ (2 * (2 * d.k + 1) + 4)) (Nat.mul_pos hM0 hpos1)
-  have hBpow := Nat.le_self_pow (n := bkMaxNodes (d.c + d.ell)) (by omega)
+  have hBpow := Nat.le_self_pow (n := bkMaxNodes (d.c + d.ell)) (by wr_omega)
     ((bkMaxNodes (d.c + d.ell) + 1) * 2 ^ (d.c + d.ell + 1) * 2 ^ (2 * (2 * d.k + 1) + 4))
   have hPowCap : ((bkMaxNodes (d.c + d.ell) + 1) * 2 ^ (d.c + d.ell + 1) *
         2 ^ (2 * (2 * d.k + 1) + 4)) ^ bkMaxNodes (d.c + d.ell) ≤
@@ -415,7 +415,7 @@ theorem refZetaCfgBuild_meets {ws : ℕ} {prog : Program} {f powP evalP : ℕ} {
   -- The facts on the powers are not needed any more. The sizes with powers become variables,
   -- so that no later step unfolds them, and their equations are kept out of sight of the side
   -- goals.
-  have hYb : zetaCfgScrWords d.cfg + bkMaxNodes (d.c + d.ell) + 64 < 2 ^ ws := by omega
+  have hYb : zetaCfgScrWords d.cfg + bkMaxNodes (d.c + d.ell) + 64 < 2 ^ ws := by wr_omega
   clear hT1a hT1b hBa hBb hBpow hPowCap hCapTab hP3Tab hcapEq htabEq hpos1 hpos2 hpos3 hM0 hEle
     hsh1 hsh2 hsh3 hbig hscl
   with_reducible generalize hYdef : zetaCfgScrWords d.cfg = Y at *
@@ -462,8 +462,8 @@ theorem refZetaCfgBuild_meetsO :
       Meets ws prog f ((refZetaCfgBuildSpec ws).withCost fun d _ =>
         K * (bkMaxNodes (d.c + d.ell) + 1)) :=
   ⟨480, fun hf hpow hev => (refZetaCfgBuild_meets (Kpow := 30) hf
-    ((refPow_meets hpow).withCost_mono fun _ _ => by dsimp only; omega)
-    (refEvalScr_meets hev)).withCost_mono fun _ _ => by omega⟩
+    ((refPow_meets hpow).withCost_mono fun _ _ => by dsimp only; wr_omega)
+    (refEvalScr_meets hev)).withCost_mono fun _ _ => by wr_omega⟩
 
 end RefZetaCfg
 

@@ -100,11 +100,11 @@ theorem kept_chord (hon : ch.OnCells refs)
     have hl' := (refs t').chord_lab a' ha' b' hb' hab'
     simp only [Fin.getElem_fin] at hl
     rw [hck'] at hl
-    have ha'k : a' = ch.nds[k]'(by have := ch.hlen; omega) :=
+    have ha'k : a' = ch.nds[k]'(by have := ch.hlen; wr_omega) :=
       Option.some.inj (hl'.1.symm.trans hl.1)
-    have hb'k : b' = ch.nds[k + 1]'(by have := ch.hlen; omega) :=
+    have hb'k : b' = ch.nds[k + 1]'(by have := ch.hlen; wr_omega) :=
       Option.some.inj (hl'.2.symm.trans hl.2)
-    refine Or.inr ⟨k, by have := ch.hlen; omega, ?_⟩
+    refine Or.inr ⟨k, by have := ch.hlen; wr_omega, ?_⟩
     rcases ((refs t').chord_sameEdge_iff a' ha' b' hb' hab' a ha b hb hab).mp hce with
       ⟨h1, h2⟩ | ⟨h1, h2⟩
     · exact Or.inl ⟨h1 ▸ ha'k, h2 ▸ hb'k⟩
@@ -203,9 +203,9 @@ theorem B_node_piece {v : ℕ} (hv : X.B.IsNode v) : ∃ i, (X.ch i).piece.IsNod
   obtain ⟨j, hj⟩ := X.hfs_cover z
   have hq : ∀ (l : Fin (k + 2)) (w : Fin X.B.F), 2 ≤ l.1 → X.B.SameFace (X.fs l) w →
       X.B.lab w = some v → ∃ i, (X.ch i).piece.IsNode v := fun l w hl2 hlw hlab => by
-    let i : Fin k := ⟨l.1 - 2, by omega⟩
-    have hl_eq : l = ⟨i.1 + 2, by omega⟩ := Fin.ext (by simp [i]; omega)
-    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by omega⟩) :=
+    let i : Fin k := ⟨l.1 - 2, by wr_omega⟩
+    have hl_eq : l = ⟨i.1 + 2, by wr_omega⟩ := Fin.ext (by simp [i]; wr_omega)
+    have hmem : some v ∈ X.B.faceLabs (X.fs ⟨i.1 + 2, by wr_omega⟩) :=
       letterMem_faceLabs X.hB (hl_eq ▸ hlw) hlab
     rw [← X.hg_labs i] at hmem
     obtain ⟨u, -, hlu⟩ := letterFlag_of_mem_faceLabs hmem
@@ -217,9 +217,9 @@ theorem B_node_piece {v : ℕ} (hv : X.B.IsNode v) : ∃ i, (X.ch i).piece.IsNod
     have hl2 : 2 ≤ l.1 := by
       have h01 : ∀ m : Fin (k + 2), ¬ 2 ≤ m.1 → m = 0 ∨ m = 1 := fun m hm => by
         rcases Nat.lt_or_ge m.1 1 with h | h
-        · exact Or.inl (Fin.ext (by rw [Fin.val_zero]; omega))
+        · exact Or.inl (Fin.ext (by rw [Fin.val_zero]; wr_omega))
         · exact Or.inr (Fin.ext (by
-            change m.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by omega)]; omega))
+            change m.1 = 1 % (k + 2); rw [Nat.mod_eq_of_lt (by wr_omega)]; wr_omega))
       by_contra hnot
       rcases h01 j hj2 with rfl | rfl <;> rcases h01 l hnot with rfl | rfl
       · exact (X.hfs_simple 0).1 z hj hl
@@ -369,8 +369,8 @@ theorem cells_chords
     rw [(X.lift i).sameEdge_iff (X.ch i).hM.1 hA.1 hU hU' (X.lift_farSide i _ hU)]
     exact hsrc i _ _ hJJ a ha b hb hab a' ha' b' hb' hab'
   · intro hse
-    set x := (X.refs i (letterKeptAt (X.ch i) (X.cs i) (X.refs i) j)).chord a b with hx
-    set x' := (X.refs i' (letterKeptAt (X.ch i') (X.cs i') (X.refs i') j')).chord a' b' with hx'
+    wr_set x := (X.refs i (letterKeptAt (X.ch i) (X.cs i) (X.refs i) j)).chord a b with hx
+    wr_set x' := (X.refs i' (letterKeptAt (X.ch i') (X.cs i') (X.refs i') j')).chord a' b' with hx'
     -- Lifted flags of different pieces differ.
     have hne : ∀ w w', ¬ ((¬ onChosenSide (X.Ms i).toMap (X.ch i).C (X.ch i).side w) ∨
         (X.ch i).piece.SameFace (X.g i) ((X.ch i).lift.f w)) →

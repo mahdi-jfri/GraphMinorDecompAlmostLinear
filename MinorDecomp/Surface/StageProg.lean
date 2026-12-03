@@ -34,7 +34,7 @@ open WordRAM WordRAM.Sep WordRAM.Std
 theorem IsLetterAnswer.miss {idx : LetterIdx} {out : List ℕ} (h : IsLetterAnswer idx out)
     (h0 : out.length = 0) (h2 : 2 ≤ idx.c) (hc : idx.c < idx.s) :
     ¬ ∃ L, IsRayLinkage idx.S idx.P idx.pairs L
-      (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c - 2, by omega⟩) := by
+      (idx.T.ringOuter idx.hR idx.arcChoice idx.hN ⟨idx.c - 2, by wr_omega⟩) := by
   obtain ⟨_, _, ⟨-, hno⟩ | ⟨L, rfl, -⟩⟩ := h
   · exact hno
   · simp [Transaction.encode] at h0
@@ -104,9 +104,9 @@ theorem stage_vals {m : ℕ → ℕ → ℕ} {D : ℕ → ℕ}
   rw [hfo] at hcrop hfill hrings
   rw [← hsE] at hcrop hfill hrings hT2
   have hr4 : 4 ≤ surfaceD D p * n :=
-    le_trans (by omega) (Nat.le_mul_of_pos_left n (by omega))
+    le_trans (by wr_omega) (Nat.le_mul_of_pos_left n (by wr_omega))
   rw [hCE, hTE, hrE, hBE, hn]
-  omega
+  wr_omega
 
 /-- The number of rows that the letter `ℓ` of width `r` writes for `cropTest`. -/
 def rowsLen (ℓ : SurfaceLetter) (r : ℕ) : ℕ :=
@@ -148,7 +148,7 @@ theorem letterRayEdges_length_le (St : Stage G WD t0 M keep j s a) {k : ℕ} (hk
   have h1 := congrArg List.length h
   simp only [List.length_take, List.length_drop] at h1
   show _ ≤ (encodeCylinder St.T St.hRc St.arcChoice St.hN St.P).length
-  omega
+  wr_omega
 
 /-- The time and memory of the test of a letter is at most `letB`. -/
 theorem letIdx_cost_le (St : Stage G WD t0 M keep j s a) {c r : ℕ} (ℓ : SurfaceLetter)
@@ -159,12 +159,12 @@ theorem letIdx_cost_le (St : Stage G WD t0 M keep j s a) {c r : ℕ} (ℓ : Surf
   have hel := SocietyEmbed.eList_length St.emb
   have hray := St.letterRayEdges_length_le (k := 4 * r) hr
   have hX : (letterX St.P (4 * r)).length = 4 * r := by
-    simp only [letterX, List.length_take, List.length_ofFn]; omega
+    simp only [letterX, List.length_take, List.length_ofFn]; wr_omega
   have henc : (St.letIdx c ℓ r rem).enc = St.cylWords := rfl
   have hcrop : (St.letIdx c ℓ r rem).cropBudget T_RM ≤ cropEnv T_RM r N := by
     unfold LetterIdx.cropBudget cropEnv
     have hsz : St.S.graph.size + (letterRayEdges St.P (4 * r)).length < 2 * N + 1 := by
-      unfold Graph.size; omega
+      unfold Graph.size; wr_omega
     refine le_trans ?_ (Finset.le_sup (f := fun sz =>
       cropTestBudget T_RM (4 * r) 1 (rowsLen .handle r) sz +
         cropTestBudget T_RM (4 * r) 1 (rowsLen .crosscap r) sz) (Finset.mem_range.mpr hsz))
@@ -179,7 +179,7 @@ theorem letIdx_cost_le (St : Stage G WD t0 M keep j s a) {c r : ℕ} (ℓ : Surf
   unfold LetterIdx.cost letB
   rw [henc]
   show 90 * St.cylWords.length + 30 * St.S.graph.n + 300 * r + 500 + _ ≤ _
-  omega
+  wr_omega
 
 end Stage
 
@@ -243,7 +243,7 @@ noncomputable def tryBud (F : SurfFns) (p M k N : ℕ) : ℕ :=
 theorem stageBud_succ (F : SurfFns) (p M k N : ℕ) :
     stageBud F p M (k + 1) N = stageFix F p M k + tryBud F p M k N + 100 := by
   simp only [stageBud, tryBud, crossBud, goBud, stNextN]
-  omega
+  wr_omega
 
 /-! ## The specs of a stage and of a hit followed by the next stage -/
 
@@ -479,7 +479,7 @@ private theorem free_one (a : ℕ) : Assn.free a 1 = (a ↦ 0) := by
 
 private theorem free_rem (a R r : ℕ) (h : r ≤ R) :
     Assn.free a R = Assn.free a r * Assn.free (a + r) (R - r) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 local instance {a n : ℕ} : Affine (Assn.block a n) := ⟨Assn.noDebt_block a n⟩
 
@@ -510,13 +510,13 @@ theorem surfGo_meets {w : ℕ} {prog : Program} {f hitP stageP : ℕ} {F : SurfF
   rw [hgo] at hhp ⊢
   have hfree : Assn.free hp (HB + SB + 200 + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) *
       Assn.free (hp + 2) (hitBud F.c107 F.cPaste H.n n Nh + (SB + rem + 198))) := by
-    rw [hHB, show HB + SB + 200 + rem = 1 + (1 + (HB + (SB + rem + 198))) by omega,
-      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega), free_one, free_one]
+    rw [hHB, show HB + SB + 200 + rem = 1 + (1 + (HB + (SB + rem + 198))) by wr_omega,
+      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega), free_one, free_one]
   sep_apply hfree
   have hfit : hp + 2 + hitBud F.c107 F.cPaste H.n n Nh + (SB + rem + 198) < 2 ^ w := by
-    rw [hHB]; omega
-  have hn10' : 10 ≤ n := by omega
-  have hMn : M ≤ n := by omega
+    rw [hHB]; wr_omega
+  have hn10' : 10 ≤ n := by wr_omega
+  have hMn : M ≤ n := by wr_omega
   sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H.n, n, T₀, c, ℓ, L, Nh,
     SB + rem + 198⟩ : HitIdx)
   -- the header of the next stage
@@ -543,7 +543,7 @@ theorem surfGo_meets {w : ℕ} {prog : Program} {f hitP stageP : ℕ} {F : SurfF
   -- the next stage
   have hswl : (stageWords Al' St'.R.words St'.emb.vList St'.emb.eList St'.cylWords).length =
       Al'.length + St'.R.words.length + St'.emb.vList.length + St'.emb.eList.length +
-        St'.cylWords.length := by simp [stageWords]; omega
+        St'.cylWords.length := by simp [stageWords]; wr_omega
   sep_apply (show Assn.free (y + (stageWords Al' St'.R.words St'.emb.vList St'.emb.eList
       St'.cylWords).length) (SB + rem + 198) = Assn.free (y + (stageWords Al' St'.R.words
       St'.emb.vList St'.emb.eList St'.cylWords).length) (stageBud F H.n M k HB + (rem + 198)) by
@@ -551,10 +551,10 @@ theorem surfGo_meets {w : ℕ} {prog : Program} {f hitP stageP : ℕ} {F : SurfF
   have hhyp' : StageHyps F WD t0 M (j + 1) n (G := G) H k :=
     ⟨hHs, hnp, hHG, hWG, hM, ht0, hσ, hjk, hnk.symm⟩
   have hNs : (stageWords Al' St'.R.words St'.emb.vList St'.emb.eList St'.cylWords).length ≤
-      HB := by omega
-  have hnw : n < 2 ^ w := by omega
+      HB := by wr_omega
+  have hnw : n < 2 ^ w := by wr_omega
   have hfitS : y + (stageWords Al' St'.R.words St'.emb.vList St'.emb.eList
-      St'.cylWords).length + stageBud F H.n M k HB + (rem + 198) < 2 ^ w := by rw [hSB]; omega
+      St'.cylWords).length + stageBud F H.n M k HB + (rem + 198) < 2 ^ w := by rw [hSB]; wr_omega
   sep_step from (⟨G, σ, WD, t0, M, keep, j + 1, n, a + surfaceD F.D H.n, St', Al', H, k, HB,
     rem + 198⟩ : StageIdx)
   have hout : SurfaceOutWith G H σ (a + (k + 1) * surfaceD F.D H.n +
@@ -564,10 +564,10 @@ theorem surfGo_meets {w : ℕ} {prog : Program} {f hitP stageP : ℕ} {F : SurfF
         a + surfaceD F.D H.n + k * surfaceD F.D H.n +
         surfaceSizeFrom F.m H.n (surfaceD F.D H.n) M (H.n.choose 2) by ring]
     exact h_6
-  have hy2 : hp + 2 ≤ y_1 := by omega
-  have hvb : vs ≤ hp + goBud F H.n M k Nh := by rw [hgo]; omega
+  have hy2 : hp + 2 ≤ y_1 := by wr_omega
+  have hvb : vs ≤ hp + goBud F H.n M k Nh := by rw [hgo]; wr_omega
   clear * - h_4 hout hy2 h_8 hvb hHB hSB hgo hn hrn
-  sep_apply (free_rem vs (rem + 198) rem (by omega))
+  sep_apply (free_rem vs (rem + 198) rem (by wr_omega))
   sep_step
   sep_step
   sep_step
@@ -620,23 +620,23 @@ theorem surfCross_meets {w : ℕ} {prog : Program} {f letP goP fillP : ℕ} {F :
   obtain ⟨hn10, hr4, hB2, h8B, h3B, hm128, hmt, hrings, hTn, hcr⟩ :=
     stage_vals (D := F.D) hm_ge hp5 hsk
   have hcE : stC F.m F.D H.n M k = 2 * stT F.m F.D H.n M k + 8 * stR F.m F.D H.n M k + 8 := rfl
-  have hcs : stC F.m F.D H.n M k < s := by omega
-  have h2c : 2 ≤ stC F.m F.D H.n M k := by omega
-  have h4r : 4 * stR F.m F.D H.n M k ≤ s := by omega
+  have hcs : stC F.m F.D H.n M k < s := by wr_omega
+  have h2c : 2 ≤ stC F.m F.D H.n M k := by wr_omega
+  have h4r : 4 * stR F.m F.D H.n M k ≤ s := by wr_omega
   have hvl := SocietyEmbed.vList_length St.emb
   have hel := SocietyEmbed.eList_length St.emb
   have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; omega
+        St.cylWords.length := by simp [stageWords]; wr_omega
   obtain ⟨LB, hLB⟩ : ∃ x, letB F.T_RM (stR F.m F.D H.n M k) N = x := ⟨_, rfl⟩
-  have hLB120 : 120 * N + 500 ≤ LB := by rw [← hLB, letB]; omega
+  have hLB120 : 120 * N + 500 ≤ LB := by rw [← hLB, letB]; wr_omega
   obtain ⟨FL, hFL⟩ : ∃ x, fillBud (monoSize2 F.FB (H.n, stB F.m F.D H.n M k) N) F.cPaste N = x :=
     ⟨_, rfl⟩
   obtain ⟨GB, hGB⟩ : ∃ x, goBud F H.n M k (N + LB) = x := ⟨_, rfl⟩
   have hcrossE : crossBud F H.n M k N = LB + FL + GB + 100 := by
     rw [crossBud, stHitN, hLB, hFL, hGB]
   rw [hcrossE] at hhp ⊢
-  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by omega
+  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by wr_omega
   -- the test of the crosscap
   obtain ⟨K1, hK1⟩ : ∃ K, (St.letIdx (stC F.m F.D H.n M k) .crosscap
       (stR F.m F.D H.n M k) 0).cost F.T_RM = K := ⟨_, rfl⟩
@@ -644,24 +644,28 @@ theorem surfCross_meets {w : ℕ} {prog : Program} {f letP goP fillP : ℕ} {F :
       (stR F.m F.D H.n M k) x).cost F.T_RM = K1 := fun x => hK1
   have hK1le : K1 ≤ LB := by
     rw [← hK1, ← hLB]
-    exact St.letIdx_cost_le .crosscap 0 h4r (by omega)
+    exact St.letIdx_cost_le .crosscap 0 h4r (by wr_omega)
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = LB + FL + GB + 100 + rem - K1 := ⟨_, rfl⟩
   sep_apply (show Assn.free hq (LB + FL + GB + 100 + rem) = Assn.free hq
       ((St.letIdx (stC F.m F.D H.n M k) .crosscap (stR F.m F.D H.n M k) R2).cost F.T_RM +
         (St.letIdx (stC F.m F.D H.n M k) .crosscap (stR F.m F.D H.n M k) R2).rem) by
     rw [hK1eq]; show _ = Assn.free hq (K1 + R2)
-    rw [show LB + FL + GB + 100 + rem = K1 + R2 by omega])
+    rw [show LB + FL + GB + 100 + rem = K1 + R2 by wr_omega])
   have hpre1 := St.letIdx_pre .crosscap R2 h2c hcs h4r
   have hlw1 : hq + (St.letIdx (stC F.m F.D H.n M k) .crosscap
       (stR F.m F.D H.n M k) R2).cost F.T_RM +
       (St.letIdx (stC F.m F.D H.n M k) .crosscap (stR F.m F.D H.n M k) R2).rem < 2 ^ w := by
-    rw [hK1eq]; show hq + K1 + R2 < 2 ^ w; omega
+    rw [hK1eq]; show hq + K1 + R2 < 2 ^ w; wr_omega
   have hcyw : cyP + (St.letIdx (stC F.m F.D H.n M k) .crosscap
       (stR F.m F.D H.n M k) R2).enc.length < 2 ^ w := hcyP
   have hcode1 : (1 : ℕ) = SurfaceLetter.crosscap.code := rfl
   have hK1i : (((St.letIdx (stC F.m F.D H.n M k) .crosscap
       (stR F.m F.D H.n M k) R2).cost F.T_RM : ℕ) : ℤ) = K1 := by rw [hK1eq]
   have hK1' := hK1eq R2
+  have h6nm1 : 6 * ((St.letIdx (stC F.m F.D H.n M k) .crosscap
+      (stR F.m F.D H.n M k) R2).S.graph.n +
+      (St.letIdx (stC F.m F.D H.n M k) .crosscap
+      (stR F.m F.D H.n M k) R2).S.graph.m) + 3 < 2 ^ w := h6nm
   sep_step from (St.letIdx (stC F.m F.D H.n M k) .crosscap (stR F.m F.D H.n M k) R2)
   clear hpre1 hlw1 hcyw hK1i hK1eq hK1
   have hans1 := ‹IsLetterAnswer (St.letIdx (stC F.m F.D H.n M k) .crosscap
@@ -674,22 +678,22 @@ theorem surfCross_meets {w : ℕ} {prog : Program} {f letP goP fillP : ℕ} {F :
       ⟨_, rfl⟩
     have htE : stT F.m F.D H.n M k = tt := htt
     have ht0' : 0 < F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) := by
-      rw [htt]; omega
+      rw [htt]; wr_omega
     have heven' : 2 ∣ F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) :=
-      dvd_pow (dvd_trans (by norm_num) (hm_div _ _ hp5 hB2)) (by omega)
+      dvd_pow (dvd_trans (by norm_num) (hm_div _ _ hp5 hB2)) (by wr_omega)
     have hts' : F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) ≤ s := by
-      rw [htt]; omega
+      rw [htt]; wr_omega
     have hnoF : ∃ (ht0 : 0 < F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2))
         (heven : 2 ∣ F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2))
         (hts : F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) ≤ s),
         ¬ HasDisjointCrossingPairs St.S (St.fillCyl ht0 heven hts).allRadials
           ((St.fillCyl ht0 heven hts).outerAt
-            ⟨F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) - 1, by omega⟩)
+            ⟨F.m H.n (stB F.m F.D H.n M k) ^ (3 * stB F.m F.D H.n M k - 2) - 1, by wr_omega⟩)
           (stB F.m F.D H.n M k) := by
       refine ⟨ht0', heven', hts', ?_⟩
       refine St.fillCyl_no_cross_of_miss ht0' heven' hts' hp5 hr4 le_rfl
-        (St.kpFree (not_completeGraph_hasMinor hHs hHG)) (by rw [htt]; omega)
-        (by rw [htt]; omega) hcs (by rw [htt]; omega) ?_
+        (St.kpFree (not_completeGraph_hasMinor hHs hHG)) (by rw [htt]; wr_omega)
+        (by rw [htt]; wr_omega) hcs (by rw [htt]; wr_omega) ?_
       intro ℓ
       cases ℓ
       · exact hmissH _
@@ -701,33 +705,33 @@ theorem surfCross_meets {w : ℕ} {prog : Program} {f letP goP fillP : ℕ} {F :
         Assn.free (v4 + (fillBud (monoSize2 F.FB (H.n, stB F.m F.D H.n M k) N) F.cPaste N + rem))
           R3 by
       rw [← Assn.free_add', hFL]; show Assn.free v4 R2 = _
-      rw [show FL + rem + R3 = R2 by omega])
+      rw [show FL + rem + R3 = R2 by wr_omega])
     have hTt : fillOrderBound F.m H.n (stB F.m F.D H.n M k) = 2 * tt := by
       rw [fillOrderBound, htt]
-    have hfob : fillOrderBound F.m H.n (stB F.m F.D H.n M k) < 2 ^ w := by rw [hTt]; omega
+    have hfob : fillOrderBound F.m H.n (stB F.m F.D H.n M k) < 2 ^ w := by rw [hTt]; wr_omega
     have hfw : v4 + fillBud (monoSize2 F.FB (H.n, stB F.m F.D H.n M k) N) F.cPaste N + rem <
-        2 ^ w := by rw [hFL]; omega
+        2 ^ w := by rw [hFL]; wr_omega
     have hKp := not_completeGraph_hasMinor hHs hHG
     clear hmissH hmiss1 hans1
     sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H.n, stB F.m F.D H.n M k, N, rem⟩ :
       FillIdx)
     have hsσ0 := le_surfaceSigma_fill F.m H.n (surfaceD F.D H.n) M j
     unfold surfaceSize at hsσ0
-    rw [show H.n.choose 2 - j = k + 1 by omega, ← hsk] at hsσ0
+    rw [show H.n.choose 2 - j = k + 1 by wr_omega, ← hsk] at hsσ0
     have h2h := le_surfaceSigma_genus F.m H.n (surfaceD F.D H.n) M
     have hs0 : s ≤ surfaceSizeFrom F.m H.n (surfaceD F.D H.n) M (H.n.choose 2) := by
-      rw [hsk]; exact surfaceSizeFrom_mono _ _ _ _ (by omega)
+      rw [hsk]; exact surfaceSizeFrom_mono _ _ _ _ (by wr_omega)
     have hout := St.outWith_of_fill (T := fillOrderBound F.m H.n (stB F.m F.D H.n M k))
       (bound := a + (k + 1) * surfaceD F.D H.n +
         surfaceSizeFrom F.m H.n (surfaceD F.D H.n) M (H.n.choose 2))
-      (A := Al'.toFinset) (R := R) hHs hnp hHG hWG hM ht0 (by omega) (by omega)
-      (by rw [hTt]; omega) (by rw [hTt]; omega)
+      (A := Al'.toFinset) (R := R) hHs hnp hHG hWG hM ht0 (by wr_omega) (by wr_omega)
+      (by rw [hTt]; wr_omega) (by rw [hTt]; wr_omega)
       ⟨by assumption, by assumption, by assumption, by assumption, by assumption,
         by assumption, by assumption, by assumption, by assumption⟩
     have hnd := ‹Al'.Nodup›
-    have hyv : y + (surfaceOutWords Al' R).length ≤ v := by omega
-    have hvy : hq ≤ y := by omega
-    have hvb : v ≤ hq + (LB + FL + GB + 100) := by omega
+    have hyv : y + (surfaceOutWords Al' R).length ≤ v := by wr_omega
+    have hvy : hq ≤ y := by wr_omega
+    have hvb : v ≤ hq + (LB + FL + GB + 100) := by wr_omega
     have hvE : v = y + (surfaceOutWords Al' R).length := by assumption
     subst hvE
     clear * - hout hnd hyv hvy hvb hR2 hR3 hK1le hK1' hFL hLB hGB hcrossE
@@ -743,27 +747,27 @@ theorem surfCross_meets {w : ℕ} {prog : Program} {f letP goP fillP : ℕ} {F :
     obtain ⟨R3, hR3⟩ : ∃ R3, R3 = R2 - GB := ⟨_, rfl⟩
     sep_apply (show Assn.free v4 (St.letIdx (stC F.m F.D H.n M k) .crosscap
         (stR F.m F.D H.n M k) R2).rem = Assn.free v4 (goBud F H.n M k (N + LB) + R3) by
-      rw [hGB]; show Assn.free v4 R2 = _; rw [show R2 = GB + R3 by omega])
+      rw [hGB]; show Assn.free v4 R2 = _; rw [show R2 = GB + R3 by wr_omega])
     have hLx : ∃ hc : stC F.m F.D H.n M k < s, IsRayLinkage St.S St.P
         (surfaceWordPairs [SurfaceLetter.crosscap] (stR F.m F.D H.n M k)) L
         (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨stC F.m F.D H.n M k, hc⟩) := ⟨hcs, hL⟩
     have hhypG : StageHyps F WD t0 M (j + 1) (stN F.m F.D H.n M k) (G := G) H k :=
-      ⟨hHs, hnp, hHG, hWG, hM, ht0, hσ, by omega, rfl⟩
-    have h4T : 4 * stR F.m F.D H.n M k ≤ 2 * stT F.m F.D H.n M k := by omega
+      ⟨hHs, hnp, hHG, hWG, hM, ht0, hσ, by wr_omega, rfl⟩
+    have h4T : 4 * stR F.m F.D H.n M k ≤ 2 * stT F.m F.D H.n M k := by wr_omega
     have hNg : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length ≤
-        N + LB := by omega
-    have hLg : (Transaction.mk L).encode.length ≤ N + LB := by omega
-    have hgw : v4 + goBud F H.n M k (N + LB) + R3 < 2 ^ w := by rw [hGB]; omega
+        N + LB := by wr_omega
+    have hLg : (Transaction.mk L).encode.length ≤ N + LB := by wr_omega
+    have hgw : v4 + goBud F H.n M k (N + LB) + R3 < 2 ^ w := by rw [hGB]; wr_omega
     clear hmissH hans1 hL
     sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H, k, 2 * stT F.m F.D H.n M k,
       stC F.m F.D H.n M k, .crosscap, L, N + LB, R3⟩ : GoIdx)
     have hout := ‹SurfaceOutWith _ _ _ _ _ _ _›
     have hnd := ‹Al'.Nodup›
     have hyv := ‹y + (surfaceOutWords Al' R).length ≤ v›
-    have hvy : hq ≤ y := by omega
-    have hvb : v ≤ hq + (LB + FL + GB + 100) := by omega
+    have hvy : hq ≤ y := by wr_omega
+    have hvb : v ≤ hq + (LB + FL + GB + 100) := by wr_omega
     clear * - hout hnd hyv hvy hvb hR2 hR3 hK1le hK1' hGB hFL hLB hcrossE
-    sep_apply (free_rem v R3 rem (by omega))
+    sep_apply (free_rem v R3 rem (by wr_omega))
     sep_step
     sep_step
     sep_step
@@ -810,22 +814,22 @@ theorem surfTry_meets {w : ℕ} {prog : Program} {f letP goP crossP : ℕ} {F : 
   obtain ⟨hn10, hr4, hB2, h8B, h3B, hm128, hmt, hrings, hTn, hcr⟩ :=
     stage_vals (D := F.D) hm_ge hp5 hsk
   have hcE : stC F.m F.D H.n M k = 2 * stT F.m F.D H.n M k + 8 * stR F.m F.D H.n M k + 8 := rfl
-  have hcs : stC F.m F.D H.n M k < s := by omega
-  have h2c : 2 ≤ stC F.m F.D H.n M k := by omega
-  have h4r : 4 * stR F.m F.D H.n M k ≤ s := by omega
+  have hcs : stC F.m F.D H.n M k < s := by wr_omega
+  have h2c : 2 ≤ stC F.m F.D H.n M k := by wr_omega
+  have h4r : 4 * stR F.m F.D H.n M k ≤ s := by wr_omega
   have hvl := SocietyEmbed.vList_length St.emb
   have hel := SocietyEmbed.eList_length St.emb
   have hswl : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length =
       Al.length + St.R.words.length + St.emb.vList.length + St.emb.eList.length +
-        St.cylWords.length := by simp [stageWords]; omega
+        St.cylWords.length := by simp [stageWords]; wr_omega
   obtain ⟨LB, hLB⟩ : ∃ x, letB F.T_RM (stR F.m F.D H.n M k) N = x := ⟨_, rfl⟩
-  have hLB120 : 120 * N + 500 ≤ LB := by rw [← hLB, letB]; omega
+  have hLB120 : 120 * N + 500 ≤ LB := by rw [← hLB, letB]; wr_omega
   obtain ⟨CB, hCB⟩ : ∃ x, crossBud F H.n M k N = x := ⟨_, rfl⟩
   obtain ⟨GB, hGB⟩ : ∃ x, goBud F H.n M k (N + LB) = x := ⟨_, rfl⟩
-  have hGC : GB + 100 ≤ CB := by rw [← hGB, ← hCB, crossBud, stHitN, hLB]; omega
+  have hGC : GB + 100 ≤ CB := by rw [← hGB, ← hCB, crossBud, stHitN, hLB]; wr_omega
   have htry : tryBud F H.n M k N = LB + CB + 100 := by rw [tryBud, hLB, hCB]
   rw [htry] at hhp ⊢
-  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by omega
+  have h6nm : 6 * (St.S.graph.n + St.S.graph.m) + 3 < 2 ^ w := by wr_omega
   -- the test of the handle
   obtain ⟨K0, hK0⟩ : ∃ K, (St.letIdx (stC F.m F.D H.n M k) .handle
       (stR F.m F.D H.n M k) 0).cost F.T_RM = K := ⟨_, rfl⟩
@@ -833,24 +837,28 @@ theorem surfTry_meets {w : ℕ} {prog : Program} {f letP goP crossP : ℕ} {F : 
       (stR F.m F.D H.n M k) x).cost F.T_RM = K0 := fun x => hK0
   have hK0le : K0 ≤ LB := by
     rw [← hK0, ← hLB]
-    exact St.letIdx_cost_le .handle 0 h4r (by omega)
+    exact St.letIdx_cost_le .handle 0 h4r (by wr_omega)
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = LB + CB + 100 + rem - K0 := ⟨_, rfl⟩
   sep_apply (show Assn.free hq (LB + CB + 100 + rem) = Assn.free hq
       ((St.letIdx (stC F.m F.D H.n M k) .handle (stR F.m F.D H.n M k) R2).cost F.T_RM +
         (St.letIdx (stC F.m F.D H.n M k) .handle (stR F.m F.D H.n M k) R2).rem) by
     rw [hK0eq]; show _ = Assn.free hq (K0 + R2)
-    rw [show LB + CB + 100 + rem = K0 + R2 by omega])
+    rw [show LB + CB + 100 + rem = K0 + R2 by wr_omega])
   have hpre0 := St.letIdx_pre .handle R2 h2c hcs h4r
   have hlw0 : hq + (St.letIdx (stC F.m F.D H.n M k) .handle
       (stR F.m F.D H.n M k) R2).cost F.T_RM +
       (St.letIdx (stC F.m F.D H.n M k) .handle (stR F.m F.D H.n M k) R2).rem < 2 ^ w := by
-    rw [hK0eq]; show hq + K0 + R2 < 2 ^ w; omega
+    rw [hK0eq]; show hq + K0 + R2 < 2 ^ w; wr_omega
   have hcyw : cyP + (St.letIdx (stC F.m F.D H.n M k) .handle
       (stR F.m F.D H.n M k) R2).enc.length < 2 ^ w := hcyP
   have hcode0 : (0 : ℕ) = SurfaceLetter.handle.code := rfl
   have hK0i : (((St.letIdx (stC F.m F.D H.n M k) .handle
       (stR F.m F.D H.n M k) R2).cost F.T_RM : ℕ) : ℤ) = K0 := by rw [hK0eq]
   have hK0' := hK0eq R2
+  have h6nm0 : 6 * ((St.letIdx (stC F.m F.D H.n M k) .handle
+      (stR F.m F.D H.n M k) R2).S.graph.n +
+      (St.letIdx (stC F.m F.D H.n M k) .handle
+      (stR F.m F.D H.n M k) R2).S.graph.m) + 3 < 2 ^ w := h6nm
   sep_step from (St.letIdx (stC F.m F.D H.n M k) .handle (stR F.m F.D H.n M k) R2)
   clear hpre0 hlw0 hcyw hK0i hK0eq hK0
   have hans0 := ‹IsLetterAnswer (St.letIdx (stC F.m F.D H.n M k) .handle
@@ -866,18 +874,18 @@ theorem surfTry_meets {w : ℕ} {prog : Program} {f letP goP crossP : ℕ} {F : 
     obtain ⟨R3, hR3⟩ : ∃ R3, R3 = R2 - CB := ⟨_, rfl⟩
     sep_apply (show Assn.free v3 (St.letIdx (stC F.m F.D H.n M k) .handle
         (stR F.m F.D H.n M k) R2).rem = Assn.free v3 (crossBud F H.n M k N + R3) by
-      rw [hCB]; show Assn.free v3 R2 = _; rw [show R2 = CB + R3 by omega])
-    have hcw : v3 + crossBud F H.n M k N + R3 < 2 ^ w := by rw [hCB]; omega
-    have hdv : hd + 2 ≤ v3 := by omega
+      rw [hCB]; show Assn.free v3 R2 = _; rw [show R2 = CB + R3 by wr_omega])
+    have hcw : v3 + crossBud F H.n M k N + R3 < 2 ^ w := by rw [hCB]; wr_omega
+    have hdv : hd + 2 ≤ v3 := by wr_omega
     clear hmiss0 hans0
     sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H, k, N, R3⟩ : StageIdx)
     have hout := ‹SurfaceOutWith _ _ _ _ _ _ _›
     have hnd := ‹Al'.Nodup›
     have hyv := ‹y + (surfaceOutWords Al' R).length ≤ v›
-    have hvy : hq ≤ y := by omega
-    have hvb : v ≤ hq + (LB + CB + 100) := by omega
+    have hvy : hq ≤ y := by wr_omega
+    have hvb : v ≤ hq + (LB + CB + 100) := by wr_omega
     clear * - hout hnd hyv hvy hvb hR2 hR3 hK0le hK0' hCB htry
-    sep_apply (free_rem v R3 rem (by omega))
+    sep_apply (free_rem v R3 rem (by wr_omega))
     sep_step
   · -- the handle hits: Lemma 10.7 and the next stage
     obtain ⟨L, hLo, hL⟩ := IsLetterAnswer.hit hans0 (by assumption) hcs
@@ -886,27 +894,27 @@ theorem surfTry_meets {w : ℕ} {prog : Program} {f letP goP crossP : ℕ} {F : 
     obtain ⟨R3, hR3⟩ : ∃ R3, R3 = R2 - GB := ⟨_, rfl⟩
     sep_apply (show Assn.free v3 (St.letIdx (stC F.m F.D H.n M k) .handle
         (stR F.m F.D H.n M k) R2).rem = Assn.free v3 (goBud F H.n M k (N + LB) + R3) by
-      rw [hGB]; show Assn.free v3 R2 = _; rw [show R2 = GB + R3 by omega])
+      rw [hGB]; show Assn.free v3 R2 = _; rw [show R2 = GB + R3 by wr_omega])
     have hLx : ∃ hc : stC F.m F.D H.n M k < s, IsRayLinkage St.S St.P
         (surfaceWordPairs [SurfaceLetter.handle] (stR F.m F.D H.n M k)) L
         (St.T.ringOuter St.hRc St.arcChoice St.hN ⟨stC F.m F.D H.n M k, hc⟩) := ⟨hcs, hL⟩
     have hhypG : StageHyps F WD t0 M (j + 1) (stN F.m F.D H.n M k) (G := G) H k :=
-      ⟨hHs, hnp, hHG, hWG, hM, ht0, hσ, by omega, rfl⟩
-    have h4T : 4 * stR F.m F.D H.n M k ≤ 2 * stT F.m F.D H.n M k := by omega
+      ⟨hHs, hnp, hHG, hWG, hM, ht0, hσ, by wr_omega, rfl⟩
+    have h4T : 4 * stR F.m F.D H.n M k ≤ 2 * stT F.m F.D H.n M k := by wr_omega
     have hNg : (stageWords Al St.R.words St.emb.vList St.emb.eList St.cylWords).length ≤
-        N + LB := by omega
-    have hLg : (Transaction.mk L).encode.length ≤ N + LB := by omega
-    have hgw : v3 + goBud F H.n M k (N + LB) + R3 < 2 ^ w := by rw [hGB]; omega
+        N + LB := by wr_omega
+    have hLg : (Transaction.mk L).encode.length ≤ N + LB := by wr_omega
+    have hgw : v3 + goBud F H.n M k (N + LB) + R3 < 2 ^ w := by rw [hGB]; wr_omega
     clear hans0 hL hhyp0
     sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H, k, 2 * stT F.m F.D H.n M k,
       stC F.m F.D H.n M k, .handle, L, N + LB, R3⟩ : GoIdx)
     have hout := ‹SurfaceOutWith _ _ _ _ _ _ _›
     have hnd := ‹Al'.Nodup›
     have hyv := ‹y + (surfaceOutWords Al' R).length ≤ v›
-    have hvy : hq ≤ y := by omega
-    have hvb : v ≤ hq + (LB + CB + 100) := by omega
+    have hvy : hq ≤ y := by wr_omega
+    have hvb : v ≤ hq + (LB + CB + 100) := by wr_omega
     clear * - hout hnd hyv hvy hvb hR2 hR3 hK0le hK0' hGB hGC htry
-    sep_apply (free_rem v R3 rem (by omega))
+    sep_apply (free_rem v R3 rem (by wr_omega))
     sep_step
     sep_step
     sep_step
@@ -970,8 +978,8 @@ theorem surfStage_meets {w : ℕ} {prog : Program}
   sep_step
   · exfalso
     obtain ⟨hlen, -, -⟩ := lemma_10_9.2 H hHs hnp
-    exact St.not_embeds hHs hnp hHG hWG hM (by omega) ht0 (hlen St.w (by rw [St.hw]; omega))
-  obtain ⟨k1, rfl⟩ : ∃ k1, k = k1 + 1 := ⟨k - 1, by omega⟩
+    exact St.not_embeds hHs hnp hHG hWG hM (by wr_omega) ht0 (hlen St.w (by rw [St.hw]; wr_omega))
+  obtain ⟨k1, rfl⟩ : ∃ k1, k = k1 + 1 := ⟨k - 1, by wr_omega⟩
   obtain ⟨hn10, hr4, hB2, h8B, h3B, hm128, hmt, hrings, hTn, hcr⟩ :=
     stage_vals (D := F.D) hm_ge hp5 hsk
   clear hHs hnp hHG hWG hM ht0 hσ hjk
@@ -989,16 +997,16 @@ theorem surfStage_meets {w : ℕ} {prog : Program}
   obtain ⟨R0, hR0⟩ : ∃ R0, R0 = bud + rem - (2 + SZ) := ⟨_, rfl⟩
   have hfree : Assn.free hp (bud + rem) = (hp ↦ 0) * ((hp + 1 ↦ 0) *
       Assn.free (hp + 2) (surfSizeSpace F.m F.T_m H.n (surfaceD F.D H.n) M k1 + R0)) := by
-    rw [hSZ, show bud + rem = 1 + (1 + (SZ + R0)) by omega,
-      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by omega), free_one, free_one]
+    rw [hSZ, show bud + rem = 1 + (1 + (SZ + R0)) by wr_omega,
+      free_cut hp 1 _ (hp + 1) rfl, free_cut (hp + 1) 1 _ (hp + 2) (by wr_omega), free_one, free_one]
   sep_apply hfree
   sep_step
-  have hk1 : k1 + 1 - 1 = k1 := by omega
+  have hk1 : k1 + 1 - 1 = k1 := by wr_omega
   have hnE : surfaceSizeFrom F.m H.n (surfaceD F.D H.n) M k1 = stN F.m F.D H.n M k1 := rfl
   have hsize_fit : surfaceSizeFrom F.m H.n (surfaceD F.D H.n) M k1 < 2 ^ w := by
-    rw [hnE]; omega
+    rw [hnE]; wr_omega
   have hsize_hp : hp + 2 + surfSizeSpace F.m F.T_m H.n (surfaceD F.D H.n) M k1 + R0 < 2 ^ w := by
-    rw [hSZ]; omega
+    rw [hSZ]; wr_omega
   sep_step from (H.n, surfaceD F.D H.n, M, k1, R0)
   clear hsize_fit hsize_hp hfree
   -- `n`, `r` and `B`
@@ -1012,10 +1020,10 @@ theorem surfStage_meets {w : ℕ} {prog : Program}
     rw [← hEX]
     unfold surfExp
     rw [hsq]
-    omega
+    wr_omega
   have hBe : 37 ^ EX = stB F.m F.D H.n M k1 := by
     rw [← hEX]; exact (crossingBudget_eq_surfExp _ _ _).symm
-  have hBw : 37 ^ EX < 2 ^ w := by rw [hBe]; omega
+  have hBw : 37 ^ EX < 2 ^ w := by rw [hBe]; wr_omega
   have h37e : EX < 37 ^ EX := Nat.lt_pow_self (by norm_num)
   sep_step
   sep_step
@@ -1027,41 +1035,41 @@ theorem surfStage_meets {w : ℕ} {prog : Program}
   -- `m(p, B)` and `t = m(p, B)^{3B-2}`
   obtain ⟨R1, hR1⟩ : ∃ R1, R1 = R0 - TM := ⟨_, rfl⟩
   sep_apply (show Assn.free v1 R0 = Assn.free v1 (F.T_m (H.n, stB F.m F.D H.n M k1) + R1) by
-    rw [hTM, show R0 = TM + R1 by omega])
-  have hmw : v1 + F.T_m (H.n, stB F.m F.D H.n M k1) + R1 < 2 ^ w := by rw [hTM]; omega
+    rw [hTM, show R0 = TM + R1 by wr_omega])
+  have hmw : v1 + F.T_m (H.n, stB F.m F.D H.n M k1) + R1 < 2 ^ w := by rw [hTM]; wr_omega
   sep_step from (H.n, stB F.m F.D H.n M k1, R1)
   clear hmw hBw hBe he
   sep_step
   have htE : F.m H.n (stB F.m F.D H.n M k1) ^ (3 * stB F.m F.D H.n M k1 - 2) =
       stT F.m F.D H.n M k1 := rfl
-  have hmm1 : 1 ≤ F.m H.n (stB F.m F.D H.n M k1) := by omega
+  have hmm1 : 1 ≤ F.m H.n (stB F.m F.D H.n M k1) := by wr_omega
   have htw : F.m H.n (stB F.m F.D H.n M k1) ^ (3 * stB F.m F.D H.n M k1 - 2) < 2 ^ w := by
-    rw [htE]; omega
-  have h3Bw : 3 * stB F.m F.D H.n M k1 < 2 ^ w := by omega
+    rw [htE]; wr_omega
+  have h3Bw : 3 * stB F.m F.D H.n M k1 < 2 ^ w := by wr_omega
   sep_step from (F.m H.n (stB F.m F.D H.n M k1), 3 * stB F.m F.D H.n M k1 - 2)
   try subst ht
   try rw [htE]
   have hcE : 2 * stT F.m F.D H.n M k1 + 8 * (surfaceD F.D H.n * stN F.m F.D H.n M k1) + 8 =
       stC F.m F.D H.n M k1 := rfl
-  have hcw : stC F.m F.D H.n M k1 < 2 ^ w := by omega
+  have hcw : stC F.m F.D H.n M k1 < 2 ^ w := by wr_omega
   sep_step
   try subst hc
   -- the test of the letters
   obtain ⟨R2, hR2⟩ : ∃ R2, R2 = R1 - TB := ⟨_, rfl⟩
   sep_apply (show Assn.free v2 R1 = Assn.free v2 (tryBud F H.n M k1 N + R2) by
-    rw [hTB, show R1 = TB + R2 by omega])
-  have htw' : v2 + tryBud F H.n M k1 N + R2 < 2 ^ w := by rw [hTB]; omega
-  have hdq : hp + 2 ≤ v2 := by omega
-  have hlt' : k1 < Nm := by omega
+    rw [hTB, show R1 = TB + R2 by wr_omega])
+  have htw' : v2 + tryBud F H.n M k1 N + R2 < 2 ^ w := by rw [hTB]; wr_omega
+  have hdq : hp + 2 ≤ v2 := by wr_omega
+  have hlt' : k1 < Nm := by wr_omega
   clear htw h3Bw hmm1 htE
   sep_step from (⟨G, σ, WD, t0, M, keep, j, s, a, St, Al, H, k1, N, R2⟩ : StageIdx)
   have hout := ‹SurfaceOutWith _ _ _ _ _ _ _›
   have hnd := ‹Al'.Nodup›
   have hyv := ‹y + (surfaceOutWords Al' R).length ≤ v›
-  have hvy : hp + 2 ≤ y := by omega
-  have hvb : v ≤ hp + bud := by omega
+  have hvy : hp + 2 ≤ y := by wr_omega
+  have hvb : v ≤ hp + bud := by wr_omega
   clear * - hout hnd hyv hvy hvb hR0 hR1 hR2 hbudX hST hSZ hTM hTB hEX hbud
-  sep_apply (free_rem v R2 rem (by omega))
+  sep_apply (free_rem v R2 rem (by wr_omega))
   sep_step
 
 end MinorDecomp

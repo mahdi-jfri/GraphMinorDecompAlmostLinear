@@ -76,7 +76,7 @@ lemma edgeSide_eq_biUnion (𝒯 : SuperbranchDecomp G) {u v : 𝒯.ι} (hu : 2 �
 lemma bag_of_two_le (𝒯 : SuperbranchDecomp G) {t : 𝒯.ι} (ht : 2 ≤ 𝒯.tree.degree t) :
     𝒯.bag t = (𝒯.torso t).verts := by
   unfold bag
-  rw [dif_neg (by omega)]
+  rw [dif_neg (by wr_omega)]
 
 end SuperbranchDecomp
 
@@ -105,7 +105,7 @@ theorem downSide_eq_biUnion (hV : S.Valid G) (y : S.ActiveNode) (hyr : y.1 ≠ S
   classical
   obtain ⟨p, hp, hadj, -⟩ := hV.parNode_spec y hyr
   obtain ⟨hpe, -, -, -, hcA, hpT, hpn, -⟩ := hV.childArena_facts y hyr ht
-  set f := arenaEdgeNbr hV y ht
+  wr_set f := arenaEdgeNbr hV y ht
   have hsub : (S.childArena y.1).toFinset ⊆ S.torsoEdgeSet y.1 := by
     rw [hcA]; exact Finset.sdiff_subset
   rw [← biUnion_image_sides hV y ht hsub]
@@ -159,7 +159,7 @@ theorem Valid.half_to_child (hV : S.Valid G) {y c : ℕ} (hc : S.IsChild y c) :
     ∃ h ∈ S.nodeHalfEdges y, S.kidOf h = c ∧ S.hEdge.getD h 0 ≠ S.nParEdge.getD y 0 := by
   obtain ⟨hcc, hca, hcr, hpc⟩ := hc
   obtain ⟨p, hp, hadj, -, hte, hends⟩ := hV.parNode_spec ⟨c, hcc, hca⟩ hcr
-  set te := S.nParEdge.getD c 0
+  wr_set te := S.nParEdge.getD c 0
   have hv := hV.te_valid te hte
   have hpy : p.1 = y := hp.trans hpc
   -- The half-edge of `te` at `p = y`, and its opposite at `c`.
@@ -177,7 +177,7 @@ theorem Valid.half_to_child (hV : S.Valid G) {y c : ℕ} (hc : S.IsChild y c) :
   intro e
   by_cases hyr : y = S.root
   · rw [hyr, hV.par_root] at e
-    have := hte.1; omega
+    have := hte.1; wr_omega
   · have := hV.parEdge_inj ⟨c, hcc, hca⟩ ⟨y, hyN.1, hyN.2⟩ hcr hyr e
     have hcy : c = y := congrArg Subtype.val this
     apply hadj.ne

@@ -73,7 +73,7 @@ theorem letterCrossStripInput_pre (idx : Lemma107Idx)
     have hmul : 8 * Wall.lemma106A idx.p * idx.n ≤ wallBandStepD idx.p * idx.n :=
       Nat.mul_le_mul_right idx.n h1
     rw [Nat.mul_left_comm, ← Nat.mul_assoc]
-    omega
+    wr_omega
   · intro hm
     exact hnoKp (societyEmbed_hasMinor cc.rc.emb (completeGraph_eq_wall idx.p ▸ hm))
   · exact (cc.hmCI0_iff u hu).trans Iff.rfl
@@ -204,9 +204,9 @@ theorem letterCrossStrip_cert (idx : Lemma107Idx)
   have h8n_ge2 : 2 ≤ 8 * idx.n := bandStep_8n_ge2 hn
   have hndX : st.XQ.Nodup := Wall.isSegmentList_nodup cc.rc.hS_g.2.1 hsegX
   have hndY : st.YQ.Nodup := Wall.isSegmentList_nodup cc.rc.hS_g.2.1 hsegY
-  have hxs_mem : ∀ k : Fin (8 * idx.n), xs[k.1]'(by omega) ∈ st.XQ := fun k =>
+  have hxs_mem : ∀ k : Fin (8 * idx.n), xs[k.1]'(by wr_omega) ∈ st.XQ := fun k =>
     hxs_sub.subset (List.getElem_mem _)
-  have hys_mem : ∀ k : Fin (8 * idx.n), ys[k.1]'(by omega) ∈ st.YQ := fun k =>
+  have hys_mem : ∀ k : Fin (8 * idx.n), ys[k.1]'(by wr_omega) ∈ st.YQ := fun k =>
     hys_sub.subset (List.getElem_mem _)
   -- Flip society vertices to `S'` so the crosscap strip becomes planar and
   -- `drawnIsolatedStrip_of_hit` applies.
@@ -227,7 +227,7 @@ theorem letterCrossStrip_cert (idx : Lemma107Idx)
         Set.disjoint_left.mpr fun v hx hy => Set.disjoint_left.mp hXY_disj hx (List.mem_reverse.mp hy),
         fun P hP => by
           obtain ⟨i, hi, rfl⟩ := List.mem_iff_getElem.mp hP
-          have hi8 : i < 8 * idx.n := by omega
+          have hi8 : i < 8 * idx.n := by wr_omega
           rcases hends ⟨i, hi⟩ with ⟨h1, h2⟩ | ⟨h1, h2⟩
           · exact Or.inl ⟨h1 ▸ hxs_mem ⟨i, hi8⟩, h2 ▸ List.mem_reverse.mpr (hys_mem ⟨i, hi8⟩)⟩
           · exact Or.inr ⟨h1 ▸ List.mem_reverse.mpr (hys_mem ⟨i, hi8⟩), h2 ▸ hxs_mem ⟨i, hi8⟩⟩⟩,
@@ -280,7 +280,7 @@ theorem letterCrossStrip_cert (idx : Lemma107Idx)
   have hXsub_nd : X_sub.Nodup := Wall.isSegmentList_nodup cc.rc.hS_g.2.1 cc.lcr.hOT.1.2.2.1
   have horig_st : ∀ k : Fin (8 * idx.n), ∃ p₀ ∈ P_crop.paths,
       (st_drawn.rails k).verts = p₀.verts ∨ (st_drawn.rails k).verts = p₀.verts.reverse := fun k => by
-    obtain ⟨p₀, hp₀, hv0⟩ := hQ_orig _ (List.getElem_mem (show k.1 < Q.paths.length by omega))
+    obtain ⟨p₀, hp₀, hv0⟩ := hQ_orig _ (List.getElem_mem (show k.1 < Q.paths.length by wr_omega))
     refine ⟨p₀, hp₀, ?_⟩
     rcases hst_verts k with h1 | h1 <;> rcases hv0 with h2 | h2
     · exact Or.inl (h1.trans h2)
@@ -318,9 +318,9 @@ theorem letterCrossStrip_cert (idx : Lemma107Idx)
     rw [hrc2_rails_g, List.getD_eq_getElem _ _ (by simp [k.2]), List.getElem_map, List.getElem_range]
     change st_p.rails k = orientRail (st.Q_orig.paths.getD k.1 ⟨[], []⟩)
     rw [hst_rails k]
-    have hk : k.1 < st.Q_orig.paths.length := by omega
+    have hk : k.1 < st.Q_orig.paths.length := by wr_omega
     have hQget : Q.paths.getD k.1 ⟨[], []⟩ = canonicalLiftPath Sg.graph Z_g (st.Q_orig.paths.getD k.1 ⟨[], []⟩) := by
-      rw [List.getD_eq_getElem _ _ (by omega), List.getD_eq_getElem _ _ hk]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), List.getD_eq_getElem _ _ hk]
       simp [Q, canonicalLiftTx]
     change stripRail Sg.graph Z_g Q st.XQ k.1 = orientRail (st.Q_orig.paths.getD k.1 ⟨[], []⟩)
     unfold stripRail
@@ -341,8 +341,8 @@ theorem letterCrossStrip_cert (idx : Lemma107Idx)
     intro k h1' _
     have hk : k < 8 * idx.n := by simpa [hrails_g_len] using h1'
     simp only [List.getElem_map, List.getElem_ofFn]
-    have hrk : (letterCrossRectDet idx cr st).rails_g[k]'(by omega) = ext.st.rails ⟨k, hk⟩ := by
-      rw [← List.getD_eq_getElem _ _ (by omega), ← hrails_g_eq ⟨k, hk⟩]
+    have hrk : (letterCrossRectDet idx cr st).rails_g[k]'(by wr_omega) = ext.st.rails ⟨k, hk⟩ := by
+      rw [← List.getD_eq_getElem _ _ (by wr_omega), ← hrails_g_eq ⟨k, hk⟩]
     rw [hrk]
     have hfst : (ext.st.rails ⟨k, hk⟩).first = P_crop.paths[sel ⟨k, hk⟩].first := (hsel_ends ⟨k, hk⟩).2.1
     rw [hfst]

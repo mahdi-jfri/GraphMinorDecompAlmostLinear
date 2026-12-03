@@ -87,7 +87,7 @@ theorem emitInstr_meets {w : ℕ} {p : Program} {f : ℕ}
   have hfree_split : Assn.free (rpnAddr + outPos) rem ≤
       Assn.list (rpnAddr + outPos) [0, 0, 0, 0] *
       Assn.free (rpnAddr + (outPos + 4)) (rem - 4) * Assn.gc := by
-    have hrem4 : rem = 4 + (rem - 4) := by omega
+    have hrem4 : rem = 4 + (rem - 4) := by wr_omega
     conv_lhs => rw [hrem4, Assn.free_add', Nat.add_assoc]
     have h4 : Assn.free (rpnAddr + outPos) 4 = Assn.list (rpnAddr + outPos) [0, 0, 0, 0] := rfl
     rw [h4]
@@ -751,7 +751,7 @@ private theorem length_incPrefix (nv x y n : ℕ) : (incPrefix nv x y n).length 
   | succ n ih =>
     rw [incPrefix_succ, List.length_append, List.length_append, List.length_singleton,
       length_rpnIncDisj, ih]
-    omega
+    wr_omega
 
 theorem length_rpnInc (k nv x y : ℕ) : (rpnInc k nv x y).length = 150 * (k + 1) + 1 := by
   have hflat : rpnInc k nv x y =
@@ -761,9 +761,9 @@ theorem length_rpnInc (k nv x y : ℕ) : (rpnInc k nv x y).length = 150 * (k + 1
   have hrep : ∀ n, (List.replicate n [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten.length = 3 * n := by
     intro n; induction n with
     | zero => simp
-    | succ n ih => simp [List.replicate_succ, ih]; omega
+    | succ n ih => simp [List.replicate_succ, ih]; wr_omega
   rw [hflat, List.length_append, List.length_append, List.length_singleton, length_incPrefix, hrep]
-  omega
+  wr_omega
 
 theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
     (hp : p.procs[f]? = some (emitInc emitP orP disjP))
@@ -787,7 +787,7 @@ theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
   have hrep_len : ∀ n, (List.replicate n [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten.length = 3 * n := by
     intro n; induction n with
     | zero => simp
-    | succ n ih => simp [List.replicate_succ, ih]; omega
+    | succ n ih => simp [List.replicate_succ, ih]; wr_omega
   sep_words
   sep_step -- k1 := k + 1
   sep_apply (show Assn.free (rpnAddr + outPos) rem ≤
@@ -803,7 +803,7 @@ theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
     with pos
   · subst pos
     have hlen_c : 4 * (incPrefix nv x y c).length = 588 * c := by
-      rw [length_incPrefix]; omega
+      rw [length_incPrefix]; wr_omega
     sep_step from ((nv, c, x, y), outPos + 588 * c, rem - 588 * c)
     sep_step from ((5, 0, 0, 0), outPos + (588 * c + 584), rem - (588 * c + 584))
     sep_apply (show
@@ -812,7 +812,7 @@ theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
         Assn.list (rpnAddr + (outPos + (588 * c + 584))) (rpnToWords [⟨5, 0, 0, 0⟩]) ≤
           Assn.list (rpnAddr + outPos) (rpnToWords (incPrefix nv x y (c + 1))) * Assn.gc by
       have hlen_c1 : 4 * (incPrefix nv x y c ++ rpnIncDisj nv c x y).length = 588 * c + 584 := by
-        rw [List.length_append, length_incPrefix, length_rpnIncDisj]; omega
+        rw [List.length_append, length_incPrefix, length_rpnIncDisj]; wr_omega
       rw [rpn_list_mul _ _ (588 * c) _ _ hlen_c, rpn_list_mul _ _ (588 * c + 584) _ _ hlen_c1]
       have heq : incPrefix nv x y c ++ rpnIncDisj nv c x y ++ [⟨5, 0, 0, 0⟩] = incPrefix nv x y (c + 1) := by
         rw [incPrefix_succ, List.append_assoc]; rfl
@@ -820,13 +820,13 @@ theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
     sep_run
   · subst pos
     have hlen_k1 : 4 * (incPrefix nv x y (k + 1)).length = 588 * (k + 1) := by
-      rw [length_incPrefix]; omega
+      rw [length_incPrefix]; wr_omega
     sep_step from ((0, nv, 0, 0), outPos + 588 * (k + 1), rem - 588 * (k + 1))
     sep_apply rpn_append_list rpnAddr outPos (588 * (k + 1))
       (incPrefix nv x y (k + 1)) [⟨0, nv, 0, 0⟩] hlen_k1
-    set base2 := incPrefix nv x y (k + 1) ++ [RpnInstr.bot nv]
+    wr_set base2 := incPrefix nv x y (k + 1) ++ [RpnInstr.bot nv]
     have hb2_len : 4 * base2.length = 588 * (k + 1) + 4 := by
-      simp [base2, length_incPrefix]; omega
+      simp [base2, length_incPrefix]; wr_omega
     sep_apply (show Assn.list (rpnAddr + outPos) (rpnToWords (incPrefix nv x y (k + 1) ++ [⟨0, nv, 0, 0⟩])) ≤
         Assn.list (rpnAddr + outPos) (rpnToWords (base2 ++ (List.replicate 0 [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten)) * Assn.gc by
       have heq : incPrefix nv x y (k + 1) ++ [⟨0, nv, 0, 0⟩] =
@@ -843,9 +843,9 @@ theorem emitInc_meets {w : ℕ} {p : Program} {f emitP orP disjP : ℕ}
            (rem - (588 * (k + 1) + 4 + 12 * c))]⟩)
       with pos2
     · subst pos2
-      set tail := (List.replicate c [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten
+      wr_set tail := (List.replicate c [RpnInstr.neg, RpnInstr.and, RpnInstr.neg]).flatten
       have hbt_len : 4 * (base2 ++ tail).length = 588 * (k + 1) + 4 + 12 * c := by
-        rw [List.length_append, hrep_len]; omega
+        rw [List.length_append, hrep_len]; wr_omega
       sep_step from ((), outPos + (588 * (k + 1) + 4 + 12 * c),
         rem - (588 * (k + 1) + 4 + 12 * c))
       sep_apply rpn_append_list rpnAddr outPos (588 * (k + 1) + 4 + 12 * c)

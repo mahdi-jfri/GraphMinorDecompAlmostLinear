@@ -45,9 +45,9 @@ theorem connChipHGEnd_meets {w : ℕ} {prog : Program} {f : ℕ}
       ((mkHGLayout h capV capE capI).eiNextP - (mkHGLayout h capV capE capI).viNextP) =
       h+hgSpace capV capE capI := by
     simp only [mkHGLayout,hgSpace]
-    omega
-  have h11 : h+11 < 2^w := by unfold hgSpace at hw; omega
-  have h12 : h+12 < 2^w := by unfold hgSpace at hw; omega
+    wr_omega
+  have h11 : h+11 < 2^w := by unfold hgSpace at hw; wr_omega
+  have h12 : h+12 < 2^w := by unfold hgSpace at hw; wr_omega
   sep_step
   sep_step
   change previous = (mkHGLayout h capV capE capI).viNextP at hprevious

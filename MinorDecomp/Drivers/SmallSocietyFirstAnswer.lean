@@ -64,7 +64,7 @@ theorem scanFirstAnswer_meets {α : Type} {w : ℕ} {p : Program} {f fill scan :
       len ≤ lim + 1 ∧ (∀ xs : List ℕ, xs.length < len → (∀ v ∈ xs, v < base) → ¬ Accept x xs),
       round * (lim + 1 - len) + 5, [Assn.block a lim, Frame x info]⟩)
     with ⟨oldClear, oldHas⟩
-  · have hl : len ≤ lim := by omega
+  · have hl : len ≤ lim := by wr_omega
     have hsplit : Assn.block a lim = Assn.block a len * Assn.block (a + len) (lim - len) := by
       conv_lhs => rw [← Nat.add_sub_of_le hl]
       exact Assn.block_add _ _ _
@@ -87,24 +87,24 @@ theorem scanFirstAnswer_meets {α : Type} {w : ℕ} {p : Program} {f fill scan :
         fun _ => ⟨congrArg (· + 1) hlen.symm, hFirst hcond, fun zs hz => hinv_1 zs (hlen ▸ hz)⟩
       have hNo : len + 1 = 0 ↔ ∀ zs : List ℕ, zs.length ≤ lim →
           (∀ v ∈ zs, v < base) → ¬ Accept x zs := by
-        refine ⟨fun hh => by omega, fun h => ?_⟩
+        refine ⟨fun hh => by wr_omega, fun h => ?_⟩
         have hf := hFirst hcond
         exact (h ws hws hf.1 hf.2.1).elim
       sep_run
       all_goals
-        have hd : (1 : ℤ) ≤ lim + 1 - len := by omega
+        have hd : (1 : ℤ) ≤ lim + 1 - len := by wr_omega
         have hm := mul_le_mul_of_nonneg_left hd hround
         simp only [hy]
         push_cast
-        nlinarith only [hc, hm]
+        wr_nlinarith only [hc, hm]
     · sep_apply Assn.list_le_block (a := a) hlen
       sep_apply hsplit.symm
       sep_run
       · simp only [hy]
         push_cast
-        nlinarith only [hc]
+        wr_nlinarith only [hc]
       intro zs hz hw' ha
-      rcases Nat.lt_or_eq_of_le (show zs.length ≤ len by omega) with hs | he
+      rcases Nat.lt_or_eq_of_le (show zs.length ≤ len by wr_omega) with hs | he
       · exact hinv_1 zs hs hw' ha
       · exact hcond (hHas.mpr ⟨zs, he, hw', ha⟩)
   · have hNo : (0 : ℕ) = 0 ↔ ∀ ys : List ℕ, ys.length ≤ lim →
@@ -115,6 +115,6 @@ theorem scanFirstAnswer_meets {α : Type} {w : ℕ} {p : Program} {f fill scan :
     sep_apply hOut
     sep_run
   all_goals
-    first | omega | (push_cast; dsimp only [round]; nlinarith)
+    first | wr_omega | (push_cast; dsimp only [round]; wr_nlinarith)
 
 end MinorDecomp

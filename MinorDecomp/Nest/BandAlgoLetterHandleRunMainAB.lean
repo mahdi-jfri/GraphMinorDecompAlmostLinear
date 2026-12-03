@@ -145,7 +145,7 @@ public theorem lhRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
       (hp ↦ 0) * Assn.free (hp + 1) (lhRunCropSpace idx.cylEnc.length idx.linkEnc.length + remCrop) := by
     have hsum : lhRunMainStageABSpace C_strip idx + rem =
         1 + (lhRunCropSpace idx.cylEnc.length idx.linkEnc.length + remCrop) := by
-      dsimp only [remCrop]; omega
+      dsimp only [remCrop]; wr_omega
     rw [hsum, Assn.free_add']
     have h1 : Assn.free hp 1 = (hp ↦ 0) := by simp [Assn.free, Assn.list_cons, Assn.list_nil]
     rw [h1]
@@ -153,7 +153,7 @@ public theorem lhRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
   -- 2. Call Stage (a): lhRunCrop at hp + 1
   sep_step
   have hCropFit : hp + 1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length + remCrop < 2 ^ w := by
-    dsimp only [remCrop]; omega
+    dsimp only [remCrop]; wr_omega
   sep_step from (idx, remCrop)
   have hhp1_ge : hp + 1 + 52 ≤ hp1 := by assumption
   have hhp1_le : hp1 ≤ hp + 1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length := by assumption
@@ -180,7 +180,7 @@ public theorem lhRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
         _ = _ := by ac_rfl) ?_
   refine SE.norm_pure (pre := []) fun hCropCard0 => ?_
   have hCropCard : lhCropTabsCard idx ≤ lhRunCropSpace idx.cylEnc.length idx.linkEnc.length := by
-    omega
+    wr_omega
   -- 3. Store hp1 at mem[hp], repack lhRunInputTabs, split free[hp1], call Stage 2a: lhRunStrip
   sep_step
   sep_apply (show Assn.list ptIn.cylPtr idx.cylEnc * Assn.list ptIn.linkPtr idx.linkEnc *
@@ -192,10 +192,10 @@ public theorem lhRunMainStageAB_meets {w : ℕ} {p : Program} {fn cropP stripP :
     have hsum : hp + 1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length + remCrop - hp1 =
         (lhRunStripSpace C_strip idx + rem) +
         (hp + 1 + lhRunCropSpace idx.cylEnc.length idx.linkEnc.length - hp1) := by
-      dsimp only [remCrop]; omega
+      dsimp only [remCrop]; wr_omega
     rw [hsum, Assn.free_add']
   sep_apply hFree1
-  have hStripFit : hp1 + lhRunStripSpace C_strip idx + rem < 2 ^ w := by omega
+  have hStripFit : hp1 + lhRunStripSpace C_strip idx + rem < 2 ^ w := by wr_omega
   sep_step from (idx, ptIn, pt, rem)
   have hhp2_ge : hp1 ≤ newHp := by
     have hge : 0 < rem → hp1 ≤ newHp := by assumption

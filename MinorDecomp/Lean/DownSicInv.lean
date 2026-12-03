@@ -140,7 +140,7 @@ theorem ScInv.init (hP : ScPre G k S0 q) :
     ScInv G k S0 q q.length S0 (List.replicate S0.capN 0) := by
   have hV := hP.va.1
   have hps : ∀ x, (List.replicate S0.capN 0).getD x 0 ≠ 1 := fun x => by
-    rw [getD_replicate_zero]; omega
+    rw [getD_replicate_zero]; wr_omega
   refine ⟨⟨hP.va, hP.adh, rfl, rfl, le_rfl, by simp, fun x h => absurd h (hps x), ?_, hP.unbr⟩,
     ?_, fun x _ _ h => absurd h (hps x)⟩
   · intro x hx hxa hxr hnP
@@ -171,20 +171,20 @@ theorem ScInv.leaf (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     · exact absurd h hl
   refine ⟨⟨hI.va, hI.adh, hI.root, hI.capN, hI.nodeNext, hI.ps_len, fun x hx => ?_,
     fun x hx hxa hxr hn => hI.sic x hx hxa hxr (fun h => hn (hsame x h)), hI.unbr⟩,
-    fun x hx => hI.unr x (mem_take_mono (by omega) hx), ?_⟩
+    fun x hx => hI.unr x (mem_take_mono (by wr_omega) hx), ?_⟩
   · obtain ⟨h1, h2, h3⟩ := hI.ps_mem x hx
-    exact ⟨h1, fun h => h2 (mem_take_mono (by omega) h), h3⟩
+    exact ⟨h1, fun h => h2 (mem_take_mono (by wr_omega) h), h3⟩
   · intro x hx hxa hps
     obtain ⟨p1, p2, p3, p4, p5, p6⟩ := hI.ps_node x hx hxa hps
-    refine ⟨p1, p2, p3, p4, ?_, fun c hc h => p6 c hc (InP.mono (by omega) h)⟩
+    refine ⟨p1, p2, p3, p4, ?_, fun c hc h => p6 c hc (InP.mono (by wr_omega) h)⟩
     rcases (mem_take_succ hi).mp p5 with h | h
     · exact h
     · exfalso
       have hV := hI.va.1
       have hroot : S.nIsLeaf.getD S.root 0 = 0 := by
-        rw [hI.root, (hI.unr _ (hP.root_mem_take (by omega))).2.1]; exact hP.root_int
+        rw [hI.root, (hI.unr _ (hP.root_mem_take (by wr_omega))).2.1]; exact hP.root_int
       obtain ⟨p, hp, hpl⟩ := hV.parNode_internal hroot ⟨x, hx, hxa⟩ p2
-      have hy := (hI.unr _ (mem_take_iff.mpr ⟨i, by omega, hi, rfl⟩)).2.1
+      have hy := (hI.unr _ (mem_take_iff.mpr ⟨i, by wr_omega, hi, rfl⟩)).2.1
       rw [hp, h, hy] at hpl
       exact hl hpl
 
@@ -197,7 +197,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     (hi : i < q.length) (hint : S0.nIsLeaf.getD (q.getD i 0) 0 = 0) {S1 : SBDState}
     (hc : ContractChain G S (q.getD i 0) (S.psKids (q.getD i 0) ps) S1) :
     ScMid G k S0 q i S1 ps := by
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hyq : y ∈ q.take (i + 1) := (mem_take_succ hi).mpr (Or.inr rfl)
   have hU := hI.unr y hyq
   have hyS0 := hP.top.lt_nodeNext hP.va.1 (getD_mem hi)
@@ -207,7 +207,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
   have hV := hI.va.1
   have hok := psKids_ok hV hy hya ps (fun c hc hpsc => (hI.ps_node c hc.1 hc.2.1 hpsc).1)
   have co := hc.facts hI.va hy hya hyl hok
-  set K := (S.psKids y ps).map S.kidOf with hK_def
+  wr_set K := (S.psKids y ps).map S.kidOf with hK_def
   have hK : ∀ c, c ∈ K ↔ S.IsChild y c ∧ ps.getD c 0 = 1 := mem_psKids_iff hV hy hya ps
   have hKnot : ∀ c ∈ K, c ∉ q.take (i + 1) := fun c hc =>
     (hI.ps_mem c ((hK c).mp hc).2).2.1
@@ -218,7 +218,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
       x < S.capN ∧ S.nActive.getD x 0 = 1 ∧ x ∉ K := fun x hx hxa =>
     ⟨by rw [← hcap]; exact hx, (co.act_back x hxa).1, (co.act_back x hxa).2⟩
   have hunrK : ∀ x ∈ q.take i, x ∉ K ∧ x ≠ y := fun x hx =>
-    ⟨fun h => hKnot x h (mem_take_mono (by omega) hx),
+    ⟨fun h => hKnot x h (mem_take_mono (by wr_omega) hx),
       fun e => getD_notMem_take hP.top.nodup hi (by rw [← hy_def, ← e]; exact hx)⟩
   have hchildNotP : ∀ c, S.IsChild y c → c ∉ K → ¬ InP S0 q (i + 1) ps c := by
     rintro c ⟨hcc, hca, hcr, hpc⟩ hcK hin
@@ -234,7 +234,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
         · exact h
         · exact absurd h hcy
       have hcr0 : c ≠ S0.root := by rw [← hI.root]; exact hcr
-      have := (hI.unr c (mem_take_mono (by omega) hci)).2.2.2.2.2.2 hcr0
+      have := (hI.unr c (mem_take_mono (by wr_omega) hci)).2.2.2.2.2.2 hcr0
       rw [this.2] at hpc
       exact hP.top.par_ne hi hci hcr0 hpc
     · exact hps h
@@ -265,7 +265,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
   · -- The nodes not reached yet.
     intro x hx
     obtain ⟨hxK, hxy⟩ := hunrK x hx
-    have hU' := hI.unr x (mem_take_mono (by omega) hx)
+    have hU' := hI.unr x (mem_take_mono (by wr_omega) hx)
     have hxS : x < S.capN := by
       rw [hI.capN]; exact (hP.top.lt_nodeNext hP.va.1 (List.mem_of_mem_take hx)).1
     obtain ⟨k1, k2⟩ := co.keep x hU'.1 hxK
@@ -278,7 +278,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     refine ⟨d1.trans u1, ?_⟩
     have hpK : S.parNode x ∉ K := by
       rw [u2]
-      exact fun h => hKnot _ h (mem_take_mono (by omega) (hP.top.par_take hx hxr0).1)
+      exact fun h => hKnot _ h (mem_take_mono (by wr_omega) (hP.top.par_take hx hxr0).1)
     rw [d2, if_neg hpK, u2]
   · -- The side of `y`.
     intro hyr0
@@ -288,7 +288,7 @@ theorem ScInv.case2 (hP : ScPre G k S0 q) (hI : ScInv G k S0 q (i + 1) S ps)
     refine ⟨d1.trans u1, ?_⟩
     have hpK : S.parNode y ∉ K := by
       rw [u2]
-      exact fun h => hKnot _ h (mem_take_mono (by omega) (hP.top.par_getD hi hyr0))
+      exact fun h => hKnot _ h (mem_take_mono (by wr_omega) (hP.top.par_getD hi hyr0))
     rw [d2, if_neg hpK, u2]
   · -- The children of `y` are not in `P`.
     rintro c ⟨hcc, hca, hcr, hpc⟩
@@ -335,14 +335,14 @@ theorem ScMid.side_sic (hM : ScMid G k S0 q i S ps) (hyr : q.getD i 0 ≠ S0.roo
     {C : Finset ℕ} (hCA : C ⊆ (S.childArena (q.getD i 0)).toFinset)
     (hsicC : S.hg.toHGraph.IsSemiInternallyConnected C) :
     G.IsSemiInternallyConnected (C.biUnion fun e => downSide G S (S.nbrOf e)) := by
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hV := hM.va.1
   have hyr' : y ≠ S.root := by rw [hM.root]; exact hyr
   have hyc : y < S.capN := by
     by_contra h
     have := hM.y_act
-    rw [List.getD_eq_default _ _ (by rw [hV.len_nActive]; omega)] at this
-    omega
+    rw [List.getD_eq_default _ _ (by rw [hV.len_nActive]; wr_omega)] at this
+    wr_omega
   let yN : S.ActiveNode := ⟨y, hyc, hM.y_act⟩
   have ht : 2 ≤ S.activeTree.degree yN := hV.two_le_degree' yN hM.y_leaf
   obtain ⟨-, hcA, -⟩ := parArena_facts hV yN hyr' ht
@@ -367,14 +367,14 @@ theorem ScMid.one (hM : ScMid G k S0 q i S ps) (hi : i < q.length)
     (hperm : D.flatten.Perm (S.childArena (q.getD i 0)))
     (hsic : ∀ C ∈ D, S.hg.toHGraph.IsSemiInternallyConnected C.toFinset) (hlen : D.length ≤ 1) :
     ScInv G k S0 q i S ps := by
-  set y := q.getD i 0 with hy_def
+  wr_set y := q.getD i 0 with hy_def
   have hV := hM.va.1
   have hyr' : y ≠ S.root := by rw [hM.root]; exact hyr
   have hyc : y < S.capN := by
     by_contra h
     have := hM.y_act
-    rw [List.getD_eq_default _ _ (by rw [hV.len_nActive]; omega)] at this
-    omega
+    rw [List.getD_eq_default _ _ (by rw [hV.len_nActive]; wr_omega)] at this
+    wr_omega
   let yN : S.ActiveNode := ⟨y, hyc, hM.y_act⟩
   have ht : 2 ≤ S.activeTree.degree yN := hV.two_le_degree' yN hM.y_leaf
   have hysic : G.IsSemiInternallyConnected (downSide G S y) := by
@@ -389,7 +389,7 @@ theorem ScMid.one (hM : ScMid G k S0 q i S ps) (hi : i < q.length)
           have := hperm.length_eq; simpa using this.symm
         change S.nDeg.getD y 0 = S.activeTree.degree yN at h2
         change (S.childArena y).length + 1 = (S.nodeHalfEdges y).length at hl
-        omega
+        wr_omega
       · have := hsic C0 (List.mem_singleton_self _)
         rwa [List.toFinset_eq_of_perm _ _ (by simpa using hperm)] at this
       · simp at hlen
@@ -402,7 +402,7 @@ theorem ScMid.one (hM : ScMid G k S0 q i S ps) (hi : i < q.length)
   refine ⟨⟨hM.va, hM.adh, hM.root, hM.capN, hM.nodeNext, hM.ps_len, fun x hx => ?_, ?_,
     hM.unbr⟩, hM.unr, ?_⟩
   · obtain ⟨h1, h2, h3⟩ := hM.ps_mem x hx
-    exact ⟨h1, fun h => h2 (mem_take_mono (by omega) h), h3⟩
+    exact ⟨h1, fun h => h2 (mem_take_mono (by wr_omega) h), h3⟩
   · intro x hx hxa hxr hn
     by_cases hxy : x = y
     · rw [hxy]; exact hysic
@@ -412,7 +412,7 @@ theorem ScMid.one (hM : ScMid G k S0 q i S ps) (hi : i < q.length)
       · exact absurd h hxy
   · intro x hx hxa hps
     obtain ⟨p1, p2, p3, p4, p5, p6⟩ := hM.ps_node x hx hxa hps
-    exact ⟨p1, p2, p3, p4, p5, fun c hc h => p6 c hc (InP.mono (by omega) h)⟩
+    exact ⟨p1, p2, p3, p4, p5, fun c hc h => p6 c hc (InP.mono (by wr_omega) h)⟩
 
 /-! ## Two or more parts -/
 
@@ -430,8 +430,8 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
     (hch : SplitChain G S (q.getD i 0) (D.filter fun C => 2 ≤ C.length) S2)
     (hadh2 : ∀ hV2 : S2.Valid G, hV2.toSBD.adhSize ≤ 2 * k) :
     ScInv G k S0 q i S2 (ps.set (q.getD i 0) 1) := by
-  set y := q.getD i 0 with hy_def
-  set Cs := D.filter fun C => 2 ≤ C.length with hCs_def
+  wr_set y := q.getD i 0 with hy_def
+  wr_set Cs := D.filter fun C => 2 ≤ C.length with hCs_def
   have hV := hM.va.1
   have hyr' : y ≠ S.root := by rw [hM.root]; exact hyr
   have hyS0 := hP.top.lt_nodeNext hP.va.1 (getD_mem hi)
@@ -455,12 +455,12 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
     intro i' hm
     have := (hP.top.lt_nodeNext hP.va.1 hm).2.2
     have := hM.nodeNext
-    omega
+    wr_omega
   have hnewP : ∀ i', ¬ InP S0 q i (ps.set y 1) (S.nodeNext + i') := by
     intro i' h
     rcases h with ⟨h1, -⟩ | h
     · exact hnewQ i' (List.mem_of_mem_take h1)
-    · rw [hps', if_neg (by omega)] at h
+    · rw [hps', if_neg (by wr_omega)] at h
       exact hnewQ i' (hM.ps_mem _ h).1
   -- A node of `S2` is old or new.
   have hcases : ∀ x < S2.capN, S2.nActive.getD x 0 = 1 →
@@ -472,7 +472,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
   have hP_old : ∀ x, x ≠ y → InP S0 q i (ps.set y 1) x → InP S0 q (i + 1) ps x := by
     intro x hxy h
     rcases h with ⟨h1, h2⟩ | h
-    · exact Or.inl ⟨mem_take_mono (by omega) h1, h2⟩
+    · exact Or.inl ⟨mem_take_mono (by wr_omega) h1, h2⟩
     · rw [hps', if_neg hxy] at h; exact Or.inr h
   -- The degree of `y` after the splits.
   have hdeg : S2.nDeg.getD y 0 ≤ 2 ^ (2 * k) + 1 := by
@@ -483,7 +483,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
     have h4 : D.flatten.length = (D.map List.length).sum := List.length_flatten
     have h5 := hperm.length_eq
     change (S.childArena y).length + 1 = (S.nodeHalfEdges y).length at hlA
-    omega
+    wr_omega
   -- The torso of `y` after the splits lies in its adhesion towards its parent.
   have hbag : bagOf G S2 y ⊆ G.bd (downSide G S2 y) := by
     refine SplitChain.bagOf_subset_adh hM.va yN hyr' hM.y_leaf hperm hne (fun C hC => ?_) hch
@@ -491,7 +491,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
     exact List.mem_toFinset.mpr
       (hperm.subset (List.mem_flatten.mpr ⟨C, hC, List.mem_toFinset.mp he⟩))
   refine ⟨⟨so.validAdh, hadh2, hroot2.trans hM.root, hcap2.trans hM.capN,
-    by rw [so.nodeNext_eq]; have := hM.nodeNext; omega, by rw [List.length_set]; exact hM.ps_len,
+    by rw [so.nodeNext_eq]; have := hM.nodeNext; wr_omega, by rw [List.length_set]; exact hM.ps_len,
     ?_, ?_, ?_⟩, ?_, ?_⟩
   · -- The nodes of `P_s`.
     intro x hx
@@ -501,7 +501,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
       exact ⟨getD_mem hi, getD_notMem_take hP.top.nodup hi, hint⟩
     · rw [if_neg hxy] at hx
       obtain ⟨h1, h2, h3⟩ := hM.ps_mem x hx
-      exact ⟨h1, fun h => h2 (mem_take_mono (by omega) h), h3⟩
+      exact ⟨h1, fun h => h2 (mem_take_mono (by wr_omega) h), h3⟩
   · -- The sides of the nodes outside `P`.
     intro x hx hxa hxr hn
     rcases hcases x hx hxa with ⟨hxS, hxaS⟩ | ⟨i', hi', rfl⟩
@@ -560,7 +560,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
       have hcr' : c ≠ S.root := by rw [← hroot2]; exact hcr
       have hxN : x < S.nodeNext := hV.active_lt x hxS hxaS
       rcases so.par_new_or c hcS hcaS hcr' with h | h
-      · omega
+      · wr_omega
       · exact ⟨hcS, hcaS, hcr', h.symm.trans hpc⟩
     by_cases hxy : x = y
     · rw [hxy]
@@ -603,7 +603,7 @@ theorem ScMid.split (hP : ScPre G k S0 q) (hM : ScMid G k S0 q i S ps) (hi : i <
           rw [h1] at h2
           have h3 := hP.top.par_getD hi hyr
           rw [← h2] at h3
-          exact (hM.ps_mem x hps).2.1 (mem_take_mono (by omega) h3)
+          exact (hM.ps_mem x hps).2.1 (mem_take_mono (by wr_omega) h3)
         exact this (hP_old c hcy hin)
       · exact hnewP i'
 

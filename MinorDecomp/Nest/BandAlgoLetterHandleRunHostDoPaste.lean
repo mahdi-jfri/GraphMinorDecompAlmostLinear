@@ -379,7 +379,7 @@ private lemma getElem_of_getD {l : List ℕ} {i v : ℕ} (hi : i < l.length) (h 
 
 private lemma free_split_le (a m n : ℕ) (h : m ≤ n) :
     Assn.free a n = Assn.free a m * Assn.free (a + m) (n - m) := by
-  conv_lhs => rw [show n = m + (n - m) by omega]
+  conv_lhs => rw [show n = m + (n - m) by wr_omega]
   exact lhRunSph_free_peel a m (n - m)
 
 /-! ### Proof of `lhRunHostDoPeels_meets` -/
@@ -453,21 +453,21 @@ private lemma peels_free4 (a : ℕ) :
   have h4 : (4 : ℕ) = 1 + (1 + (1 + 1)) := rfl
   rw [h4, lhRunSph_free_peel a 1, lhRunSph_free_peel (a + 1) 1,
       lhRunSph_free_peel (a + 1 + 1) 1,
-      show a + 1 + 1 = a + 2 by omega, show a + 2 + 1 = a + 3 by omega]
+      show a + 1 + 1 = a + 2 by wr_omega, show a + 2 + 1 = a + 3 by wr_omega]
   ac_rfl
 
 private lemma peels_slice_split (pBuf S : ℕ) :
     Assn.free (pBuf + 560 * S) (210 * S) =
       Assn.free (pBuf + 560 * S) (60 * S) * Assn.free (pBuf + 620 * S) (60 * S) *
       Assn.free (pBuf + 680 * S) (60 * S) * Assn.free (pBuf + 740 * S) (30 * S) := by
-  have h210 : 210 * S = 60 * S + (60 * S + (60 * S + 30 * S)) := by omega
+  have h210 : 210 * S = 60 * S + (60 * S + (60 * S + 30 * S)) := by wr_omega
   rw [h210,
     lhRunSph_free_peel (pBuf + 560 * S) (60 * S),
     lhRunSph_free_peel (pBuf + 560 * S + 60 * S) (60 * S),
     lhRunSph_free_peel (pBuf + 560 * S + 60 * S + 60 * S) (60 * S),
-    show pBuf + 560 * S + 60 * S = pBuf + 620 * S by omega,
-    show pBuf + 620 * S + 60 * S = pBuf + 680 * S by omega,
-    show pBuf + 680 * S + 60 * S = pBuf + 740 * S by omega]
+    show pBuf + 560 * S + 60 * S = pBuf + 620 * S by wr_omega,
+    show pBuf + 620 * S + 60 * S = pBuf + 680 * S by wr_omega,
+    show pBuf + 680 * S + 60 * S = pBuf + 740 * S by wr_omega]
   ac_rfl
 
 private lemma peels_arith {w hp S : ℕ} (hS4 : 4 ≤ S) (hW : hp + 16 + 770 * S < 2 ^ w) :
@@ -476,7 +476,7 @@ private lemma peels_arith {w hp S : ℕ} (hS4 : 4 ≤ S) (hW : hp + 16 + 770 * S
     620 * S < 2 ^ w ∧ 680 * S < 2 ^ w ∧
     hp + 16 < 2 ^ w ∧ hp + 4 < 2 ^ w ∧ hp + 5 < 2 ^ w ∧ hp + 11 < 2 ^ w ∧ hp + 12 < 2 ^ w ∧
     hp + 16 + 620 * S < 2 ^ w ∧ hp + 16 + 680 * S < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostDoPeelAIn.roTabs LhRunHostDoPeelRIn.roTabs
   LhRunHostDoPeelNIn.roTabs LhRunHostPeelFarSliceIn.outTabs LhRunHostDoPeelNIn.outTabs
@@ -554,12 +554,12 @@ private lemma pasteSlice_free_split (pBuf trackLen S : ℕ) (hS12 : 12 ≤ S)
       Assn.free (pBuf + 780 * S) 12 *
       Assn.free (pBuf + 780 * S + 12) (S - 12) *
       Assn.free (pBuf + 781 * S) (2100 * S) := by
-  have h2111 : 2111 * S = 10 * S + (S + 2100 * S) := by omega
+  have h2111 : 2111 * S = 10 * S + (S + 2100 * S) := by wr_omega
   rw [h2111,
     lhRunSph_free_peel (pBuf + 770 * S) (10 * S),
     lhRunSph_free_peel (pBuf + 770 * S + 10 * S) S,
-    show pBuf + 770 * S + 10 * S = pBuf + 780 * S by omega,
-    show pBuf + 780 * S + S = pBuf + 781 * S by omega,
+    show pBuf + 770 * S + 10 * S = pBuf + 780 * S by wr_omega,
+    show pBuf + 780 * S + S = pBuf + 781 * S by wr_omega,
     free_split_le (pBuf + 770 * S) trackLen (10 * S) hTr,
     free_split_le (pBuf + 780 * S) 12 S hS12]
   ac_rfl
@@ -593,7 +593,7 @@ private lemma pasteSlice_arith {w hp S : ℕ} (hS12 : 12 ≤ S)
     hp + 16 + 743 * S < 2 ^ w ∧ hp + 16 + 744 * S < 2 ^ w ∧ hp + 16 + 745 * S < 2 ^ w ∧
     hp + 16 + 746 * S < 2 ^ w ∧ hp + 16 + 770 * S < 2 ^ w ∧
     hp + 16 + 780 * S < 2 ^ w ∧ hp + 16 + 781 * S < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] LhRunHostPasteIn.Ok LhRunHostPasteIn.flagTabs
   LhRunHostPasteIn.mapTabs LhRunHostPasteIn.pcs lhRunHostPasteCost letterPasteRingDet
@@ -643,13 +643,13 @@ public theorem lhRunHostPasteSlice_meets {w : ℕ} {p : Program} {fn pasteP : �
   have := hOk.hpOutPtr; have := hOk.hpScr
   -- Call `pasteP`
   sep_step from x.paste
-  have hSpaceLe : lhRunHostPasteSpace x.paste ≤ 2100 * x.S := by omega
+  have hSpaceLe : lhRunHostPasteSpace x.paste ≤ 2100 * x.S := by wr_omega
   rw [hOk.hpTrack, hOk.hpOutPtr, hOk.hpScr, hOk.hp0] at *
   rw [Nat.add_assoc (x.hp + 16 + 781 * x.S), hSpaceEq]
   sep_apply (Assn.free_le_block (x.hp + 16 + 770 * x.S + x.paste.trackLen)
     (10 * x.S - x.paste.trackLen))
   sep_apply (pasteSlice_scr_merge (x.hp + 16) x.S hS12)
-  have hretLe : hpOut ≤ x.hp + 16 + 781 * x.S + 2100 * x.S := by omega
+  have hretLe : hpOut ≤ x.hp + 16 + 781 * x.S + 2100 * x.S := by wr_omega
   dsimp only [lhRunHostPasteSliceSpec, Spec.withCost]
   sep_run
 
@@ -664,7 +664,7 @@ private lemma doPaste_arith {w hp S : ℕ} (hS12 : 12 ≤ S)
     hp + 16 < 2 ^ w ∧ hp + 16 + 260 * S < 2 ^ w ∧
     hp + 16 + 260 * S + 26 < 2 ^ w ∧ hp + 16 + 260 * S + 26 + 4 < 2 ^ w ∧
     hp + 16 + 742 * S < 2 ^ w := by
-  omega
+  wr_omega
 
 attribute [local irreducible] lhRunHostPasteSliceCost
 
@@ -689,25 +689,25 @@ public theorem lhRunHostDoPaste_meets {w : ℕ} {p : Program} {fn pasteSliceP : 
   dsimp only [LhRunHostDoPasteIn.headRo, lhRunHostDoPasteCost] at *
   -- `pBuf := hp + 16`, 6 loads from `pSpD`
   sep_step; subst hpBuf
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp0] at hlenXbA; subst hlenXbA
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp3] at hlenXbB; subst hlenXbB
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp14] at hfOut; subst hfOut
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp23] at hpChD; subst hpChD
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp24] at hpXbA; subst hpXbA
-  sep_step; rw [getElem_of_getD (by omega) hOk.hSp27] at hpXbB; subst hpXbB
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp0] at hlenXbA; subst hlenXbA
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp3] at hlenXbB; subst hlenXbB
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp14] at hfOut; subst hfOut
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp23] at hpChD; subst hpChD
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp24] at hpXbA; subst hpXbA
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hSp27] at hpXbB; subst hpXbB
   -- 6 loads for chord starts `w4Start, sa1Start, sb1Start`
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCh23] at hpW4N; subst hpW4N
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCh23] at hpW4N; subst hpW4N
   sep_step; rw [getElem_of_getD hW4Pos hOk.hW40] at hw4Start; subst hw4Start
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCh29] at hpSA1N; subst hpSA1N
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCh29] at hpSA1N; subst hpSA1N
   sep_step; rw [getElem_of_getD hSA1Pos hOk.hSA10] at hsa1Start; subst hsa1Start
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCh41] at hpSB1N; subst hpSB1N
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCh41] at hpSB1N; subst hpSB1N
   sep_step; rw [getElem_of_getD hSB1Pos hOk.hSB10] at hsb1Start; subst hsb1Start
   -- `pCorners` + 4 corner loads `c0, c1, c2, c4`
   sep_step; subst hpCorners
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCor0] at hc0; subst hc0
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCor1] at hc1; subst hc1
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCor2] at hc2; subst hc2
-  sep_step; rw [getElem_of_getD (by omega) hOk.hCor4] at hc4; subst hc4
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCor0] at hc0; subst hc0
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCor1] at hc1; subst hc1
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCor2] at hc2; subst hc2
+  sep_step; rw [getElem_of_getD (by wr_omega) hOk.hCor4] at hc4; subst hc4
   -- `pOtnN` + load `fOutNear`
   sep_step; subst hpOtnN
   sep_step; rw [getElem_of_getD hfOutB hOk.hOtnN] at hfOutNear; subst hfOutNear

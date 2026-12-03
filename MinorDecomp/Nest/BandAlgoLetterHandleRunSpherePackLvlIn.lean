@@ -36,7 +36,7 @@ private lemma lhRunSphPack_encParts (ls : List (List ℕ)) :
     ls.length + 1 < (encParts ls).length ∧ (encParts ls).getD 0 0 = ls.length ∧
       (encParts ls).getD (ls.length + 1) 0 = (encParts ls).length := by
   have hL := encParts_length ls
-  refine ⟨by omega, encParts_getD_zero ls, ?_⟩
+  refine ⟨by wr_omega, encParts_getD_zero ls, ?_⟩
   rw [encParts_getD_start ls (le_refl ls.length), partStart_length]
 
 /-- Word `k + 1` of the cylinder holds its length, where `k` is word `0`. -/
@@ -87,7 +87,7 @@ public theorem lhRunSphPackLvlIn_meets {w : ℕ} {p : Program} {fn : ℕ}
   generalize hS : lhSpD x.idx x.st = S at *
   have eP : P[0] = x.idx.r := (List.getD_eq_getElem P 0 hpc0).symm.trans hpcr
   have eA : A[0] = S.A_sph.F := (List.getD_eq_getElem A 0 hsp0).symm.trans hspF
-  have eC0 : C[0] = k := (List.getD_eq_getElem C 0 (by omega)).symm.trans hk0
+  have eC0 : C[0] = k := (List.getD_eq_getElem C 0 (by wr_omega)).symm.trans hk0
   have eCk : C[k + 1] = C.length := (List.getD_eq_getElem C 0 hk).symm.trans hkL
   have eDc : Dc[41] = x.pCr.pPcropA := by subst hDc; rfl
   have eD0 : D0[1] = R0 := by subst hD0 hR0; rfl
@@ -120,18 +120,18 @@ public theorem lhRunSphPackLvlIn_meets {w : ℕ} {p : Program} {fn : ℕ}
   iterate 7 sep_step
   have fFA : qFA = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qFA := hqFA
   have fCh : qCh = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qCh := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   have fVF : qVF = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qVF := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   have fVO : qVO = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qVO := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   have fEF : qEF = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qEF := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   have fEO : qEO = (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qEO := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   have fEC : qEdgeCell =
       (lhRunSphCellsQPtrs x.hpCells x.capN x.capP x.capV x.capE).qEO + x.capN + 1 := by
-    simp only [lhRunSphCellsQPtrs]; omega
+    simp only [lhRunSphCellsQPtrs]; wr_omega
   clear hqFA hqCh hqVF hqVO hqEF hqEO hqEdgeCell
   subst fFA fCh fVF fVO fEF fEO fEC
   simp only [List.getElem_cons_zero, List.getElem_cons_succ] at hfOpen hnCells
@@ -161,6 +161,6 @@ public theorem lhRunSphPackLvlIn_meets {w : ℕ} {p : Program} {fn : ℕ}
   rw [← hW]
   sep_step
   dsimp only [lhRunSphPackLvlInCost]
-  omega
+  wr_omega
 
 end MinorDecomp

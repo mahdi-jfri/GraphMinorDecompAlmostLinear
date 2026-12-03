@@ -50,10 +50,10 @@ def pcLocateSpec (w : ℕ) : Spec (List ℕ × ℕ × List Cell × ℕ) where
 theorem pcLocate_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = some pcLocate) :
     Meets w p f ((pcLocateSpec w).withCost fun x _ => 60 * x.2.2.2 + 10) := by
   sep_enter ⟨W, p0, cells, i₀⟩ with hW hi hWw hw1
-  set E := fun j => ((cells.take j).flatMap Cell.encode).length with hE
+  wr_set E := fun j => ((cells.take j).flatMap Cell.encode).length with hE
   sep_for (fun j (st : ℕ × ℕ × ℕ) => ⟨[src, p0 + E j, i₀, j, st.1, st.2.1, st.2.2],
     j ≤ i₀, 50 * (i₀ - j) + 2, [Assn.list src W]⟩) with ⟨a0, b0, c0⟩
-  · have hhi' : j < cells.length := by omega
+  · have hhi' : j < cells.length := by wr_omega
     have hEj : W.drop (p0 + E j) = (cells.drop j).flatMap Cell.encode ++ rest :=
       surf_drop_cells hW j
     rw [List.drop_eq_getElem_cons hhi', List.flatMap_cons, List.append_assoc] at hEj
@@ -65,10 +65,10 @@ theorem pcLocate_meets {w : ℕ} {p : Program} {f : ℕ} (hp : p.procs[f]? = som
     have henc : cells[j].encode.length = cells[j].ports.length + cells[j].verts.length +
         cells[j].edges.length + 4 := by
       simp [Cell.encode, encList]
-      omega
-    have ga := surf_getElem_eq_of_getD g1 (by omega)
-    have gb := surf_getElem_eq_of_getD g2 (by omega)
-    have gc := surf_getElem_eq_of_getD g3 (by omega)
+      wr_omega
+    have ga := surf_getElem_eq_of_getD g1 (by wr_omega)
+    have gb := surf_getElem_eq_of_getD g2 (by wr_omega)
+    have gc := surf_getElem_eq_of_getD g3 (by wr_omega)
     sep_step
     obtain rfl : a = cells[j].ports.length := ha.trans ga
     sep_step
@@ -85,7 +85,7 @@ theorem surfCount_le (g : ℕ → Bool) (n : ℕ) : surfCount g n ≤ n := by
   | zero => rfl
   | succ n ih =>
     rw [surfCount_succ]
-    split_ifs <;> omega
+    split_ifs <;> wr_omega
 
 /-- One map ready for the paste, as functions: its tables `τ₀`, `τ₁`, `τ₂` and labels, the marks
 and the walk of its boundary cycle face, the ranks, and the size `K` of its tables. -/
@@ -128,7 +128,7 @@ theorem surfMapOut_length (s1 s2 : PcSide) (n1 n2 : ℕ) :
     (surfMapOut s1 s2 n1 n2).length = 1 + 4 * surfCount (fun z => s1.mr z == 0) s1.K +
       4 * surfCount (fun z => s2.mr z == 0) s2.K := by
   simp only [surfMapOut, List.length_cons, List.length_append, surfEmit_length]
-  omega
+  wr_omega
 
 /-- Write the words of the pasted map: the number of flags, then `τ₀`, `τ₁`, `τ₂` and the labels,
 each first at the flags of the host off its boundary cycle face, then at those of the child. -/
@@ -201,7 +201,7 @@ theorem pcEmitMap_meets {w : ℕ} {p : Program} {f emitA emitT2 emitL : ℕ}
   have hc1 := surfCount_le (fun z => s1.mr z == 0) s1.K
   have hc2 := surfCount_le (fun z => s2.mr z == 0) s2.K
   sep_step
-  rw [surf_set_acc acc (by omega) (n1 + n2)]
+  rw [surf_set_acc acc (by wr_omega) (n1 + n2)]
   sep_step
   sep_step from (s1.t0, s1.mr, s1.rk, s1.K, s1.K, 0, acc ++ [n1 + n2], r - 1)
   subst hk
@@ -272,16 +272,16 @@ theorem pcEmitMap_meets {w : ℕ} {p : Program} {f emitA emitT2 emitL : ℕ}
     | (simp only [List.length_append, List.length_cons, List.length_nil, surfEmit_length,
         surfMapOut_length]; done)
     | (simp only [List.length_append, List.length_cons, List.length_nil, surfEmit_length,
-        surfMapOut_length]; omega)
-    | (intro z; have := h2r z; omega)
-    | (intro z; have := h1r z; omega)
-    | (intro z; have := h12 z; omega)
-    | (intro z; have := h22 z; omega)
+        surfMapOut_length]; wr_omega)
+    | (intro z; have := h2r z; wr_omega)
+    | (intro z; have := h1r z; wr_omega)
+    | (intro z; have := h12 z; wr_omega)
+    | (intro z; have := h22 z; wr_omega)
     | (congr 1
        · simp [surfMapOut]
        · congr 1
          rw [surfMapOut_length]
-         omega)
+         wr_omega)
 
 /-! ## The words of the program are the words of the paste -/
 
@@ -328,14 +328,14 @@ theorem surf_mark_sub_one {N : Map} (hN : N.IsClosed) (x : Fin N.F) {u : ℕ} (h
   have hex : ∃ c < 2 * N.faceLength x, (N.faceAt x c).1 = u :=
     (surf_exists_faceAt_iff hN x u).mpr ⟨hu, hs⟩
   rw [surfMarkUpTo, ite_eq_left hex]
-  omega
+  wr_omega
 
 theorem surfCount_congr {g g' : ℕ → Bool} {n : ℕ} (h : ∀ u < n, g u = g' u) :
     surfCount g n = surfCount g' n := by
   induction n with
   | zero => rfl
   | succ n ih =>
-    rw [surfCount_succ, surfCount_succ, ih fun u hu => h u (by omega), h n (by omega)]
+    rw [surfCount_succ, surfCount_succ, ih fun u hu => h u (by wr_omega), h n (by wr_omega)]
 
 theorem surfCount_outFace_of_le (N : Map) (x : Fin N.F) {z : ℕ} (hz : N.F ≤ z) :
     surfCount (N.outFace x) z = surfCount (N.outFace x) N.F := by
@@ -357,13 +357,13 @@ theorem surf_t0N_le (M : Map) (z : ℕ) : M.t0N z ≤ M.F := by
   unfold Map.t0N
   split_ifs with h
   · exact (M.t0 ⟨z, h⟩).2.le
-  · omega
+  · wr_omega
 
 theorem surf_t1N_le (M : Map) (z : ℕ) : M.t1N z ≤ M.F := by
   unfold Map.t1N
   split_ifs with h
   · exact (M.t1 ⟨z, h⟩).2.le
-  · omega
+  · wr_omega
 
 theorem surf_t2N_lt (M : Map) {z : ℕ} (hz : z < M.F) : M.t2N z < M.F := by
   rw [Map.t2N, dite_eq_left hz]
@@ -373,7 +373,7 @@ theorem surf_t2N_le (M : Map) (z : ℕ) : M.t2N z ≤ M.F := by
   unfold Map.t2N
   split_ifs with h
   · exact (M.t2 ⟨z, h⟩).2.le
-  · omega
+  · wr_omega
 
 /-- **The words of the program are the words of the paste.** For two closed maps with boundary cycle
 faces of the same length `m`, the words that `pcEmitMap` writes from the sides that `pcPrep` leaves
@@ -397,9 +397,9 @@ theorem surfMapOut_eq {N₁ N₂ : NodeMap} (h1 : N₁.IsClosed) (h2 : N₂.IsCl
   have hP₂ : ∀ u < N₂.F, (surfMarkAt N₂.toMap x₂.1 m u == 0) = N₂.outFace x₂ u := fun u hu => by
     rw [hmk₂]; exact surf_mark_beq h2 x₂ hu
   have hC₁ : ∀ z ≤ N₁.F, surfCount (fun u => surfMarkAt N₁.toMap x₁.1 m u == 0) z =
-      surfCount (N₁.outFace x₁) z := fun z hz => surfCount_congr fun u hu => hP₁ u (by omega)
+      surfCount (N₁.outFace x₁) z := fun z hz => surfCount_congr fun u hu => hP₁ u (by wr_omega)
   have hC₂ : ∀ z ≤ N₂.F, surfCount (fun u => surfMarkAt N₂.toMap x₂.1 m u == 0) z =
-      surfCount (N₂.outFace x₂) z := fun z hz => surfCount_congr fun u hu => hP₂ u (by omega)
+      surfCount (N₂.outFace x₂) z := fun z hz => surfCount_congr fun u hu => hP₂ u (by wr_omega)
   have hn1 := hC₁ N₁.F le_rfl
   have hn2 := hC₂ N₂.F le_rfl
   have hrk₁ : ∀ z ≤ N₁.F, 0 + (if z ≤ N₁.F then
@@ -499,10 +499,10 @@ theorem surf_mapWords {M : NodeMap} {rest vE : List ℕ} {mode : ℕ} (M' : Node
     (h2 : ∀ i, M'.t2N i = M.t2N i)
     (hlab : ∀ i (hi : i < M.F), surfLab mode vE (labCode (M.lab ⟨i, hi⟩)) = M'.labN i) :
     SurfMapWords M' (M.encode ++ rest) vE mode := by
-  set T0 := List.ofFn fun x => (M.t0 x : ℕ)
-  set T1 := List.ofFn fun x => (M.t1 x : ℕ)
-  set T2 := List.ofFn fun x => (M.t2 x : ℕ)
-  set L := List.ofFn fun x => labCode (M.lab x)
+  wr_set T0 := List.ofFn fun x => (M.t0 x : ℕ)
+  wr_set T1 := List.ofFn fun x => (M.t1 x : ℕ)
+  wr_set T2 := List.ofFn fun x => (M.t2 x : ℕ)
+  wr_set L := List.ofFn fun x => labCode (M.lab x)
   have e : M.encode ++ rest = M.F :: (T0 ++ (T1 ++ (T2 ++ (L ++ rest)))) := by
     simp [NodeMap.encode, Map.encode, T0, T1, T2, L]
   have l0 : T0.length = M.F := by simp [T0]
@@ -518,19 +518,19 @@ theorem surf_mapWords {M : NodeMap} {rest vE : List ℕ} {mode : ℕ} (M' : Node
     rw [← List.drop_drop, d2, List.drop_left' l2]
   unfold SurfMapWords
   rw [hF]
-  refine ⟨by rw [e]; rfl, by rw [e]; simp; omega, fun i hi => ⟨?_, ?_, ?_, ?_⟩⟩
-  · rw [surf_getD_drop d0 (by omega), h0, Map.t0N, dite_eq_left hi]
+  refine ⟨by rw [e]; rfl, by rw [e]; simp; wr_omega, fun i hi => ⟨?_, ?_, ?_, ?_⟩⟩
+  · rw [surf_getD_drop d0 (by wr_omega), h0, Map.t0N, dite_eq_left hi]
     simp [T0]
-  · rw [surf_getD_drop d1 (by omega), h1, Map.t1N, dite_eq_left hi]
+  · rw [surf_getD_drop d1 (by wr_omega), h1, Map.t1N, dite_eq_left hi]
     simp [T1]
-  · rw [surf_getD_drop d2 (by omega), h2, Map.t2N, dite_eq_left hi]
+  · rw [surf_getD_drop d2 (by wr_omega), h2, Map.t2N, dite_eq_left hi]
     simp [T2]
-  · rw [surf_getD_drop d3 (by omega), ← hlab i hi]
+  · rw [surf_getD_drop d3 (by wr_omega), ← hlab i hi]
     simp [L]
 
 theorem surf_encode_length (M : NodeMap) : M.encode.length = 1 + 4 * M.F := by
   simp [NodeMap.encode, Map.encode]
-  omega
+  wr_omega
 
 /-- The words of a surface rendition, read by the paste. -/
 theorem surf_rwords (R : SurfaceRendition) (vE : List ℕ) :
@@ -548,7 +548,7 @@ theorem surf_rwords (R : SurfaceRendition) (vE : List ℕ) :
   · rw [show 1 + 4 * R.map.F = 1 + 4 * R.map.F + 0 by rfl, surf_getD_drop (A := [R.cells.length])
       (rest := R.cells.flatMap Cell.encode) (by simpa using d) (by simp)]
     rfl
-  · rw [show 4 * R.map.F + 2 = 1 + 4 * R.map.F + 1 by omega, ← List.drop_drop, d]
+  · rw [show 4 * R.map.F + 2 = 1 + 4 * R.map.F + 1 by wr_omega, ← List.drop_drop, d]
     simp
 
 /-- The words of a rendition in a disk, read by the paste, with the labels moved into `G`. -/
@@ -573,9 +573,9 @@ theorem surf_bwords (B : Rendition) (vE eE : List ℕ) :
     | some v => simp [labCode, surfLab]
   · rw [show 1 + 4 * B.map.F = 1 + 4 * B.map.F + 0 by rfl, surf_getD_drop d (by simp)]
     rfl
-  · rw [show 2 + 4 * B.map.F = 1 + 4 * B.map.F + 1 by omega, surf_getD_drop d (by simp)]
+  · rw [show 2 + 4 * B.map.F = 1 + 4 * B.map.F + 1 by wr_omega, surf_getD_drop d (by simp)]
     rfl
-  · rw [show 4 * B.map.F + 3 = 1 + 4 * B.map.F + 2 by omega, ← List.drop_drop, d]
+  · rw [show 4 * B.map.F + 3 = 1 + 4 * B.map.F + 2 by wr_omega, ← List.drop_drop, d]
     simp
 
 /-! ## The whole output -/
@@ -643,7 +643,7 @@ theorem surfSide_bounded {N : NodeMap} {x : Fin N.F} {m Ko : ℕ} (hL : N.faceLe
   · show N.t2N z < N.F
     by_cases hz : z < N.F
     · exact surf_t2N_lt _ hz
-    · rw [surf_t2N_of_le _ (by omega)]
+    · rw [surf_t2N_of_le _ (by wr_omega)]
       exact hF
   · show surfWalkAt N.toMap x.1 m z < N.F
     rw [surfWalkAt, dite_eq_left x.2, surfWalkUpTo]
@@ -653,14 +653,14 @@ theorem surfSide_bounded {N : NodeMap} {x : Fin N.F} {m Ko : ℕ} (hL : N.faceLe
   · show (if z ≤ N.F then surfCount _ z else 0) ≤ N.F
     split_ifs with hz
     · exact (surfCount_le _ z).trans hz
-    · omega
+    · wr_omega
   · show surfMarkAt N.toMap x.1 m z ≤ Ko
     rw [surfMarkAt, dite_eq_left x.2, Fin.eta, surfMarkUpTo]
     split_ifs with h
     · rw [← hL] at h
       have := surf_faceCode_lt x h
-      omega
-    · omega
+      wr_omega
+    · wr_omega
 
 /-! ## Bounds on the words -/
 
@@ -756,7 +756,7 @@ theorem surf_cells_length_le (cells : List Cell) :
   | nil => simp
   | cons c t ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, Cell.encode, encList]
-    omega
+    wr_omega
 
 /-- The words of the cells of the host other than `i₀` are at most the words of all its cells. -/
 theorem surfHostOut_length_le (cells : List Cell) (i₀ : ℕ) (fm : ℕ → ℕ) :
@@ -796,7 +796,7 @@ theorem surf_rank_eq {N : NodeMap} (h : N.IsClosed) (x : Fin N.F) {m : ℕ}
     rw [surfMarkAt, dite_eq_left x.2, hL]
   have hC : ∀ z ≤ N.F, surfCount (fun u => surfMarkAt N.toMap x.1 m u == 0) z =
       surfCount (N.outFace x) z := fun z hz => surfCount_congr fun u hu => by
-    rw [hmk]; exact surf_mark_beq h x (by omega)
+    rw [hmk]; exact surf_mark_beq h x (by wr_omega)
   exact ⟨hC, fun z hz => (surfCount_outFace_of_le N.toMap x hz).trans (hC _ le_rfl).symm⟩
 
 /-! ## The program of the paste -/

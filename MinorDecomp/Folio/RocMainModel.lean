@@ -101,12 +101,12 @@ theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
         g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
         hp + T₁ (h, X.length, d) G.size + (gap + r) < 2 ^ w :=
       ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1, hpre.2.2.2.2.1,
-        hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; omega⟩
+        hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; wr_omega⟩
     rw [rt_pure_eq_one hρ, one_mul, rt_pure_eq_one hpre', one_mul,
       show T₂ (h, X.length, d) G.size + r = T₁ (h, X.length, d) G.size + (gap + r) by
-        dsimp only [gap]; omega,
+        dsimp only [gap]; wr_omega,
       show (T₂ (h, X.length, d) G.size : ℤ) =
-        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; omega,
+        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; wr_omega,
       Assn.credits_add]
     have hcr : $ (gap : ℤ) ≤ Assn.gc := Assn.credits_le_gc (Nat.cast_nonneg _)
     calc Assn.list g G.encode * (Assn.list xPtr X *
@@ -128,7 +128,7 @@ theorem rowsOrCliqueValSpec_mono {w : ℕ} {p : Program} {f : ℕ}
         hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ o.value ∧
         o.value ≤ hp + T₂ (h, X.length, d) G.size ∧
         IsRowsOrCliqueValAnswer G X d h out :=
-      ⟨hpost.1, hpost.2.1, hpost.2.2.1, by omega, hpost.2.2.2.2⟩
+      ⟨hpost.1, hpost.2.1, hpost.2.2.1, by wr_omega, hpost.2.2.2.2⟩
     rw [rt_pure_eq_one hpost', one_mul]
     have hfree : Assn.free o.value (gap + r) ≤ Assn.free o.value r * Assn.gc := by
       rw [Nat.add_comm gap r, Assn.free_add']
@@ -155,12 +155,12 @@ theorem rocPassModelSpec_mono {w : ℕ} {p : Program} {f : ℕ}
         g + G.encode.length < 2 ^ w ∧ xPtr + X.length < 2 ^ w ∧
         hp + T₁ (h, X.length, d) G.size + (gap + r) < 2 ^ w :=
       ⟨hpre.1, hpre.2.1, hpre.2.2.1, hpre.2.2.2.1, hpre.2.2.2.2.1,
-        hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; omega⟩
+        hpre.2.2.2.2.2.1, hpre.2.2.2.2.2.2.1, by dsimp only [gap]; wr_omega⟩
     rw [rt_pure_eq_one hρ, one_mul, rt_pure_eq_one hpre', one_mul,
       show T₂ (h, X.length, d) G.size + r = T₁ (h, X.length, d) G.size + (gap + r) by
-        dsimp only [gap]; omega,
+        dsimp only [gap]; wr_omega,
       show (T₂ (h, X.length, d) G.size : ℤ) =
-        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; omega,
+        (T₁ (h, X.length, d) G.size : ℤ) + (gap : ℤ) by dsimp only [gap]; wr_omega,
       Assn.credits_add]
     have hcr : $ (gap : ℤ) ≤ Assn.gc := Assn.credits_le_gc (Nat.cast_nonneg _)
     calc Assn.list g G.encode * (Assn.list xPtr X *
@@ -182,7 +182,7 @@ theorem rocPassModelSpec_mono {w : ℕ} {p : Program} {f : ℕ}
         hp + 2 ≤ outPtr ∧ outPtr + out.length ≤ o.value ∧
         o.value ≤ hp + T₂ (h, X.length, d) G.size ∧
         IsRowsOrCliquePassAnswer G X d h out :=
-      ⟨hpost.1, hpost.2.1, hpost.2.2.1, by omega, hpost.2.2.2.2⟩
+      ⟨hpost.1, hpost.2.1, hpost.2.2.1, by wr_omega, hpost.2.2.2.2⟩
     rw [rt_pure_eq_one hpost', one_mul]
     have hfree : Assn.free o.value (gap + r) ≤ Assn.free o.value r * Assn.gc := by
       rw [Nat.add_comm gap r, Assn.free_add']
@@ -226,12 +226,12 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
     (hrec : Meets w p recoverP (rocRecoverEarlyCliqueSpec w T_p)) :
     Meets w p f (rowsOrCliqueSpec w (rocMainModelBud T_p)) := by
   sep_enter ⟨G, X, d, h, r⟩ with hh2 hG hXnd hXlt hgW hxW hhpW
-  set passB := T_p (h, X.length, d) G.size
-  set recB := rocRecoverBud T_p h G.size
-  set bud := rocMainModelBud T_p (h, X.length, d) G.size
+  wr_set passB := T_p (h, X.length, d) G.size
+  wr_set recB := rocRecoverBud T_p h G.size
+  wr_set bud := rocMainModelBud T_p (h, X.length, d) G.size
   have hbud_eq : bud = passB + recB + 100 := rfl
   have hfree0 : Assn.free hp_1 (bud + r) = Assn.free hp_1 (passB + (recB + 100 + r)) :=
-    congrArg (Assn.free hp_1) (by omega)
+    congrArg (Assn.free hp_1) (by wr_omega)
   sep_apply hfree0
   sep_step from (G, X, d, h, recB + 100 + r) -- end1 := passModelP(...)
   · have hout_lo : hp_1 + 2 ≤ outPtr := ‹_›
@@ -258,11 +258,11 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
       have hpure : [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
           hp_1 + 2 ≤ outPtr ∧ outPtr + out.length ≤ end1 ∧
           end1 ≤ hp_1 + bud ∧ IsRowsOrCliqueAnswer G X d h out :=
-        ⟨rfl, hout_lo, hout_hi, by omega, Or.inl ⟨entries, hXnd, hout_eq, hfol⟩⟩
+        ⟨rfl, hout_lo, hout_hi, by wr_omega, Or.inl ⟨entries, hXnd, hout_eq, hfol⟩⟩
       rw [rt_pure_eq_one hpure, one_mul]
       simp only [List.prod_cons, List.prod_nil, mul_one]
       rw [mul_comm ($ _)]
-      exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+      exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
     · -- Early clique branch: `out = [1]`, `(completeGraph h).HasMinor G`
       have hout_1 : Assn.list outPtr out = (outPtr ↦ 1) := by
         rw [hout_eq]; simp only [Assn.list_cons, Assn.list_nil, mul_one]
@@ -270,7 +270,7 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
       sep_step -- tag := mem[outPtr]
       sep_step -- if tag == 0 (false branch; true pruned)
       have hdrop : Assn.free end1 (recB + 100 + r) ≤ Assn.free end1 (recB + r) * Assn.gc := by
-        rw [show recB + 100 + r = (recB + r) + 100 by omega, Assn.free_add']
+        rw [show recB + 100 + r = (recB + r) + 100 by wr_omega, Assn.free_add']
         exact Assn.mul_le_mul_of_le le_rfl (Assn.noDebt_free _ _)
       sep_apply hdrop
       have hblk1 : Assn.block (hp_1 + 2) (outPtr - (hp_1 + 2)) * (outPtr ↦ 1) *
@@ -284,11 +284,11 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
         calc _ ≤ Assn.block (hp_1 + 2) (outPtr - (hp_1 + 2)) * Assn.block outPtr 1 *
               Assn.block (outPtr + out.length) (end1 - (outPtr + out.length)) := by gcongr
           _ = Assn.block (hp_1 + 2) (end1 - (hp_1 + 2)) := by
-              have h1e : Assn.block outPtr 1 = Assn.block outPtr (outPtr + 1 - outPtr) := by congr 1; omega
+              have h1e : Assn.block outPtr 1 = Assn.block outPtr (outPtr + 1 - outPtr) := by congr 1; wr_omega
               rw [hlen1, h1e, rt_block_merge hout_lo (Nat.le_succ outPtr),
-                rt_block_merge (by omega) (by omega)]
+                rt_block_merge (by wr_omega) (by wr_omega)]
       sep_apply hblk1
-      have hend1_recW : end1 + recB + r < 2 ^ w := by omega
+      have hend1_recW : end1 + recB + r < 2 ^ w := by wr_omega
       sep_step from (G, h, r) -- end2 := recoverP(h, gPtr, end1)
       · have hout2_lo : end1 + 2 ≤ outPtr_1 := ‹_›
         have hout2_hi : outPtr_1 + (1 :: M.encode).length ≤ end2 := ‹_›
@@ -315,9 +315,9 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
             _ ≤ Assn.block (hp_1 + 2) (end1 - (hp_1 + 2)) * Assn.block end1 2 *
                 Assn.block (end1 + 2) (outPtr_1 - (end1 + 2)) := by gcongr
             _ = Assn.block (hp_1 + 2) (outPtr_1 - (hp_1 + 2)) := by
-                have hle_e : hp_1 + 2 ≤ end1 := by omega
-                have h2e : Assn.block end1 2 = Assn.block end1 (end1 + 2 - end1) := by congr 1; omega
-                rw [h2e, rt_block_merge hle_e (by omega), rt_block_merge (by omega) hout2_lo]
+                have hle_e : hp_1 + 2 ≤ end1 := by wr_omega
+                have h2e : Assn.block end1 2 = Assn.block end1 (end1 + 2 - end1) := by congr 1; wr_omega
+                rw [h2e, rt_block_merge hle_e (by wr_omega), rt_block_merge (by wr_omega) hout2_lo]
         sep_apply hblk2
         refine SE.ret (v := end2) (EvalsTo.reg _) rfl rfl ?_
         dsimp only [argRegs, Outcome.value, rowsOrCliqueSpec, Expr.size]
@@ -325,11 +325,11 @@ theorem rocMainModel_meets {w : ℕ} {p : Program} {f passModelP recoverP : ℕ}
         have hpure : [h, d, g, xPtr, X.length, hp_1] = [h, d, g, xPtr, X.length, hp_1] ∧
             hp_1 + 2 ≤ outPtr_1 ∧ outPtr_1 + (1 :: M.encode).length ≤ end2 ∧
             end2 ≤ hp_1 + bud ∧ IsRowsOrCliqueAnswer G X d h (1 :: M.encode) :=
-          ⟨rfl, by omega, hout2_hi, by omega, Or.inr ⟨M, rfl, hM_ok⟩⟩
+          ⟨rfl, by wr_omega, hout2_hi, by wr_omega, Or.inr ⟨M, rfl, hM_ok⟩⟩
         rw [rt_pure_eq_one hpure, one_mul]
         simp only [List.prod_cons, List.prod_nil, mul_one]
         rw [mul_comm ($ _)]
-        exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by omega))
+        exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl)) (Assn.credits_le_gc (by wr_omega))
 
 /-- Deterministic 1-entry `Module String` for `rocMainModel`. -/
 def rocMainTopMod : Module String := ⟨[

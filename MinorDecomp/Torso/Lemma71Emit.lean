@@ -79,10 +79,10 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l71EmitSites) :
     Meets w p f ((l71EmitSitesSpec w).withCost fun s _ => 75 * s.W.sites.length + 40) := by
   sep_enter s with hs hcap hsF hmF hsiF houtF hw1
-  set sites := s.W.sites
-  set pred : ℕ → Bool := fun v => decide (s.markZ.getD v 0 = 0)
-  set idxP : ℕ → Bool := fun j => decide (s.markZ.getD (sites.getD j 0) 0 = 0)
-  rw [show s.outCap = 1 + (s.outCap - 1) by omega]
+  wr_set sites := s.W.sites
+  wr_set pred : ℕ → Bool := fun v => decide (s.markZ.getD v 0 = 0)
+  wr_set idxP : ℕ → Bool := fun j => decide (s.markZ.getD (sites.getD j 0) 0 = 0)
+  rw [show s.outCap = 1 + (s.outCap - 1) by wr_omega]
   sep_apply l71_block_split outPtr 1 (s.outCap - 1)
   sep_apply l71_list_of_block outPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z0, rfl⟩
@@ -104,8 +104,8 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
     (fun j => sites.length - j) from 0 with j
   · have hj_lt : j < sites.length := hcond
     have hv_lt : sites[j] < s.markZ.length := hs _ (List.getElem_mem hj_lt)
-    set st := (sites.take j).filter pred
-    set si := (List.range j).filter idxP
+    wr_set st := (sites.take j).filter pred
+    wr_set si := (List.range j).filter idxP
     have hst_le : st.length ≤ j := (List.length_filter_le _ _).trans (by simp)
     have hst_next : (sites.take (j + 1)).filter pred =
         st ++ if pred sites[j] then [sites[j]] else [] := by
@@ -122,12 +122,12 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
     · have hpt : pred sites[j] = true := by
         simp only [pred, decide_eq_true_eq, l71_getD_lt hv_lt]; exact hcond_1
       have hit : idxP j = true := hpeq.trans hpt
-      rw [show s.outCap - 1 - st.length = 1 + (s.outCap - 1 - (st.length + 1)) by omega]
+      rw [show s.outCap - 1 - st.length = 1 + (s.outCap - 1 - (st.length + 1)) by wr_omega]
       sep_apply l71_block_split (outPtr + 1 + st.length) 1 (s.outCap - 1 - (st.length + 1))
       sep_apply l71_list_of_block (outPtr + 1 + st.length) 1
       rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zo, rfl⟩
       sep_apply Assn.list_singleton (outPtr + 1 + st.length) zo
-      rw [show sites.length - si.length = 1 + (sites.length - (si.length + 1)) by omega]
+      rw [show sites.length - si.length = 1 + (sites.length - (si.length + 1)) by wr_omega]
       sep_apply l71_block_split (siPtr + si.length) 1 (sites.length - (si.length + 1))
       sep_apply l71_list_of_block (siPtr + si.length) 1
       rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zi, rfl⟩
@@ -143,9 +143,9 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
         ← show (List.range (j + 1)).filter idxP = si ++ [j] by rw [hsi_next, hit]; simp,
         show st.length + 1 = ((sites.take (j + 1)).filter pred).length by rw [hst_next, hpt]; simp,
         show outPtr + 1 + st.length + 1 = outPtr + 1 + ((sites.take (j + 1)).filter pred).length by
-          rw [hst_next, hpt]; simp; omega,
+          rw [hst_next, hpt]; simp; wr_omega,
         show siPtr + st.length + 1 = siPtr + ((List.range (j + 1)).filter idxP).length by
-          rw [hsi_next, hit]; simp [hinv_1]; omega,
+          rw [hsi_next, hit]; simp [hinv_1]; wr_omega,
         show sites.length - ((sites.take (j + 1)).filter pred).length =
           sites.length - ((List.range (j + 1)).filter idxP).length by
           rw [hst_next, hsi_next, hpt, hit]; simp [hinv_1]]
@@ -156,7 +156,7 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [← show (sites.take (j + 1)).filter pred = st by rw [hst_next, hpf]; simp,
         ← show (List.range (j + 1)).filter idxP = si by rw [hsi_next, hif]; simp]
       sep_step; sep_step; sep_step
-  · have hj_eq : j = sites.length := by omega
+  · have hj_eq : j = sites.length := by wr_omega
     subst hj_eq
     have hsi_eq : List.filter idxP (List.range sites.length) = survIdxL s.W s.markZ := rfl
     rw [List.take_length, hsi_eq] at hinv_1
@@ -167,9 +167,9 @@ theorem l71EmitSites_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_apply henc
     have hle : 1 + (sites.filter pred).length ≤ s.outCap := by
       have : (sites.filter pred).length ≤ sites.length := List.length_filter_le _ _
-      omega
-    rw [show outPtr + 1 + (sites.filter pred).length = outPtr + (1 + (sites.filter pred).length) by omega,
-      show s.outCap - 1 - (sites.filter pred).length = s.outCap - (1 + (sites.filter pred).length) by omega]
+      wr_omega
+    rw [show outPtr + 1 + (sites.filter pred).length = outPtr + (1 + (sites.filter pred).length) by wr_omega,
+      show s.outCap - 1 - (sites.filter pred).length = s.outCap - (1 + (sites.filter pred).length) by wr_omega]
     sep_run
   · simp; sep_entail
 
@@ -237,7 +237,7 @@ theorem l71EmitDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l71EmitDedupVerts) :
     Meets w p f ((l71EmitDedupVertsSpec w).withCost fun s _ => 85 * s.verts.length + 40) := by
   sep_enter s with hstL hvLt hZiff hstLt hcap hvF hmF hstF houtF htkF hw1
-  rw [show s.outCap = 1 + (s.outCap - 1) by omega]
+  rw [show s.outCap = 1 + (s.outCap - 1) by wr_omega]
   sep_apply l71_block_split outPtr 1 (s.outCap - 1)
   sep_apply l71_list_of_block outPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z0, rfl⟩
@@ -271,8 +271,8 @@ theorem l71EmitDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if stamp[v] < tick
       · have hv_notOut : s.verts[i] ∉ out := fun h => by
           have := (hinv_6 _ hv_lt).mpr h
-          rw [l71_getD_lt (by omega)] at this; omega
-        rw [show s.outCap - 1 - out.length = 1 + (s.outCap - 1 - (out.length + 1)) by omega]
+          rw [l71_getD_lt (by wr_omega)] at this; wr_omega
+        rw [show s.outCap - 1 - out.length = 1 + (s.outCap - 1 - (out.length + 1)) by wr_omega]
         sep_apply l71_block_split (outPtr + 1 + out.length) 1 (s.outCap - 1 - (out.length + 1))
         sep_apply l71_list_of_block (outPtr + 1 + out.length) 1
         rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zo, rfl⟩
@@ -282,7 +282,7 @@ theorem l71EmitDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
             Assn.list (outPtr + 1) (out ++ [s.verts[i]]) := by
           rw [Assn.list_append, Assn.list_singleton]
         sep_apply hjoin
-        rw [show outPtr + 1 + out.length + 1 = outPtr + 1 + (out ++ [s.verts[i]]).length by simp; omega,
+        rw [show outPtr + 1 + out.length + 1 = outPtr + 1 + (out ++ [s.verts[i]]).length by simp; wr_omega,
           show s.outCap - 1 - (out.length + 1) = s.outCap - 1 - (out ++ [s.verts[i]]).length by simp]
         sep_step; sep_step
         · exact List.nodup_append.mpr ⟨hinv_3, List.nodup_singleton _, fun x hx y hy => by
@@ -292,19 +292,19 @@ theorem l71EmitDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
             Finset.sdiff_eq_self_of_disjoint (by simp [hv_notZ])
           simp [this]
         · intro x hx
-          rw [l71_getD_set (by omega)]
+          rw [l71_getD_set (by wr_omega)]
           split_ifs
           · exact le_rfl
           · exact hinv_5 x hx
         · intro x hx
-          rw [l71_getD_set (by omega), List.mem_append, List.mem_singleton]
+          rw [l71_getD_set (by wr_omega), List.mem_append, List.mem_singleton]
           by_cases hxe : x = s.verts[i]
           · subst hxe; simp
           · simp only [hxe, ↓reduceIte, or_false]; exact hinv_6 x hx
       · have hv_memOut : s.verts[i] ∈ out := by
           have hle := hinv_5 _ hv_lt
-          rw [l71_getD_lt (by omega)] at hle
-          exact (hinv_6 _ hv_lt).mp (by rw [l71_getD_lt (by omega)]; omega)
+          rw [l71_getD_lt (by wr_omega)] at hle
+          exact (hinv_6 _ hv_lt).mp (by rw [l71_getD_lt (by wr_omega)]; wr_omega)
         sep_run
         rw [htake, Finset.union_sdiff_distrib, ← hinv_4]
         ext x; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_singleton]
@@ -314,19 +314,19 @@ theorem l71EmitDedupVerts_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [htake, Finset.union_sdiff_distrib, ← hinv_4]
       have : ({s.verts[i]} : Finset ℕ) \ s.Z = ∅ := by ext x; simp; intro rfl; exact hv_inZ
       rw [this, Finset.union_empty]
-  · have hi_eq : i = s.verts.length := by omega
+  · have hi_eq : i = s.verts.length := by wr_omega
     subst hi_eq
     rw [List.take_length] at hinv_4
     sep_step -- mem[outPtr] := cnt
     have henc : (outPtr ↦ out.length) * Assn.list (outPtr + 1) out =
         Assn.list outPtr (encList out) := by rw [encList, Assn.list_cons]
     sep_apply henc
-    rw [show outPtr + 1 + out.length = outPtr + (1 + out.length) by omega,
-      show s.outCap - 1 - out.length = s.outCap - (1 + out.length) by omega]
+    rw [show outPtr + 1 + out.length = outPtr + (1 + out.length) by wr_omega,
+      show s.outCap - 1 - out.length = s.outCap - (1 + out.length) by wr_omega]
     sep_run
   · simp; sep_entail
   · intro v hv; exact le_of_lt (hstLt v hv)
-  · intro v hv; have := hstLt v hv; simp only [List.not_mem_nil, iff_false]; omega
+  · intro v hv; have := hstLt v hv; simp only [List.not_mem_nil, iff_false]; wr_omega
 
 /-! ## 3. `l71EmitKeptEdges` -/
 
@@ -382,7 +382,7 @@ theorem l71EmitKeptEdges_meets {w : ℕ} {p : Program} {f : ℕ}
     (hp : p.procs[f]? = some l71EmitKeptEdges) :
     Meets w p f ((l71EmitKeptEdgesSpec w).withCost fun s _ => 95 * (s.hi - s.lo) + 40) := by
   sep_enter s with hlo hhi hkL hcap heF hkF houtF hw1
-  rw [show s.outCap = 1 + (s.outCap - 1) by omega]
+  rw [show s.outCap = 1 + (s.outCap - 1) by wr_omega]
   sep_apply l71_block_split outPtr 1 (s.outCap - 1)
   sep_apply l71_list_of_block outPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z0, rfl⟩
@@ -400,27 +400,27 @@ theorem l71EmitKeptEdges_meets {w : ℕ} {p : Program} {f : ℕ}
          Assn.block (outPtr + 1 + (cur.length + cur.length))
            (s.outCap - 1 - (cur.length + cur.length))]⟩)
     (fun d => s.hi - s.lo - d) from 0 with d
-  · have hd_lt : d < s.hi - s.lo := by omega
-    have he_lt : s.lo + d < s.es.length := by omega
-    set cur := l71MarkedSlice s.es s.keep s.lo (s.lo + d)
+  · have hd_lt : d < s.hi - s.lo := by wr_omega
+    have he_lt : s.lo + d < s.es.length := by wr_omega
+    wr_set cur := l71MarkedSlice s.es s.keep s.lo (s.lo + d)
     have hcur_le : cur.length ≤ d := by
       unfold cur l71MarkedSlice; rw [List.length_map]
       exact (List.length_filter_le _ _).trans (by simp)
     have hstep_sl : l71MarkedSlice s.es s.keep s.lo (s.lo + (d + 1)) =
         cur ++ if s.keep.getD (s.lo + d) 0 ≠ 0 then [s.es.getD (s.lo + d) (0, 0)] else [] := by
       unfold cur l71MarkedSlice
-      have h1 : s.lo + (d + 1) - s.lo = d + 1 := by omega
-      have h2 : s.lo + d - s.lo = d := by omega
+      have h1 : s.lo + (d + 1) - s.lo = d + 1 := by wr_omega
+      have h2 : s.lo + d - s.lo = d := by wr_omega
       rw [h1, h2, List.range_succ, List.filter_append, List.map_append]
       congr 1; simp only [List.filter_cons, List.filter_nil, List.getD]
       by_cases hnz : s.keep[s.lo + d]?.getD 0 = 0 <;> simp [hnz]
     sep_step -- if keep[e]
-    · have hnz : s.keep.getD (s.lo + d) 0 ≠ 0 := by rw [l71_getD_lt (by omega)]; exact hcond_1
+    · have hnz : s.keep.getD (s.lo + d) 0 ≠ 0 := by rw [l71_getD_lt (by wr_omega)]; exact hcond_1
       have hed_len : (edgeCells s.es).length = s.es.length + s.es.length := length_edgeCells s.es
       have hget_u := l71_edgeCells_getElem_even he_lt
       have hget_v := l71_edgeCells_getElem_odd he_lt
       rw [show s.outCap - 1 - (cur.length + cur.length) =
-          2 + (s.outCap - 1 - ((cur.length + 1) + (cur.length + 1))) by omega]
+          2 + (s.outCap - 1 - ((cur.length + 1) + (cur.length + 1))) by wr_omega]
       sep_apply l71_block_split (outPtr + 1 + (cur.length + cur.length)) 2
         (s.outCap - 1 - ((cur.length + 1) + (cur.length + 1)))
       sep_apply l71_list_of_block (outPtr + 1 + (cur.length + cur.length)) 2
@@ -435,7 +435,7 @@ theorem l71EmitKeptEdges_meets {w : ℕ} {p : Program} {f : ℕ}
         simp [Assn.list_cons])
       sep_step; sep_step; rw [hget_u] at hu; subst hu
       sep_step; sep_step
-      have hv' : v = (s.es[s.lo + d]'he_lt).2 := by rw [hv, ← hget_v]; congr 1; omega
+      have hv' : v = (s.es[s.lo + d]'he_lt).2 := by rw [hv, ← hget_v]; congr 1; wr_omega
       subst hv'
       sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; subst hcnt
       sep_step; sep_step; sep_step
@@ -456,27 +456,27 @@ theorem l71EmitKeptEdges_meets {w : ℕ} {p : Program} {f : ℕ}
         show outPtr + 1 + (cur.length + cur.length) + 2 =
             outPtr + 1 + ((l71MarkedSlice s.es s.keep s.lo (s.lo + (d + 1))).length +
               (l71MarkedSlice s.es s.keep s.lo (s.lo + (d + 1))).length) by
-          rw [hstep_sl, ite_eq_left hnz]; simp; omega]
+          rw [hstep_sl, ite_eq_left hnz]; simp; wr_omega]
       sep_step
-    · have hz : ¬ s.keep.getD (s.lo + d) 0 ≠ 0 := by rw [l71_getD_lt (by omega)]; exact not_not.mpr hcond_1
+    · have hz : ¬ s.keep.getD (s.lo + d) 0 ≠ 0 := by rw [l71_getD_lt (by wr_omega)]; exact not_not.mpr hcond_1
       have hcur_eq : cur = l71MarkedSlice s.es s.keep s.lo (s.lo + (d + 1)) := by
         rw [hstep_sl, ite_eq_right hz]; simp
       rw [hcur_eq]
       sep_step; sep_step
-  · have hd_eq : d = s.hi - s.lo := by omega
+  · have hd_eq : d = s.hi - s.lo := by wr_omega
     subst hd_eq
-    have hhi_eq : s.lo + (s.hi - s.lo) = s.hi := by omega
+    have hhi_eq : s.lo + (s.hi - s.lo) = s.hi := by wr_omega
     rw [hhi_eq]
     sep_step -- mem[outPtr] := cnt
-    set out := l71MarkedSlice s.es s.keep s.lo s.hi
+    wr_set out := l71MarkedSlice s.es s.keep s.lo s.hi
     have henc : (outPtr ↦ out.length) * Assn.list (outPtr + 1) (edgeCells out) =
         Assn.list outPtr (encPairs out) := by rw [encPairs, Assn.list_cons]; rfl
     sep_apply henc
     have hle : out.length ≤ s.hi - s.lo := by
       unfold out l71MarkedSlice; rw [List.length_map]
       exact (List.length_filter_le _ _).trans (by simp)
-    rw [show outPtr + 1 + (out.length + out.length) = outPtr + (1 + (out.length + out.length)) by omega,
-      show s.outCap - 1 - (out.length + out.length) = s.outCap - (1 + (out.length + out.length)) by omega]
+    rw [show outPtr + 1 + (out.length + out.length) = outPtr + (1 + (out.length + out.length)) by wr_omega,
+      show s.outCap - 1 - (out.length + out.length) = s.outCap - (1 + (out.length + out.length)) by wr_omega]
     sep_run
   · simp [l71MarkedSlice, edgeCells]; sep_entail
   · simp [l71MarkedSlice]
@@ -576,8 +576,8 @@ theorem l71EmitOneOldBag_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- if stamp[v] < tick
       · have hv_notOut : s.bag[t] ∉ out := fun h => by
           have := (hinv_6 _ hv_lt).mpr h
-          rw [l71_getD_lt (by omega)] at this; omega
-        rw [show s.outCap - out.length = 1 + (s.outCap - (out.length + 1)) by omega]
+          rw [l71_getD_lt (by wr_omega)] at this; wr_omega
+        rw [show s.outCap - out.length = 1 + (s.outCap - (out.length + 1)) by wr_omega]
         sep_apply l71_block_split (outCur + out.length) 1 (s.outCap - (out.length + 1))
         sep_apply l71_list_of_block (outCur + out.length) 1
         rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zo, rfl⟩
@@ -586,7 +586,7 @@ theorem l71EmitOneOldBag_meets {w : ℕ} {p : Program} {f : ℕ}
         have hjoin : Assn.list outCur out * (outCur + out.length ↦ s.bag[t]) =
             Assn.list outCur (out ++ [s.bag[t]]) := by rw [Assn.list_append, Assn.list_singleton]
         sep_apply hjoin
-        rw [show outCur + out.length + 1 = outCur + (out ++ [s.bag[t]]).length by simp; omega,
+        rw [show outCur + out.length + 1 = outCur + (out ++ [s.bag[t]]).length by simp; wr_omega,
           show s.outCap - (out.length + 1) = s.outCap - (out ++ [s.bag[t]]).length by simp]
         sep_step; sep_step
         · exact List.nodup_append.mpr ⟨hinv_3, List.nodup_singleton _, fun x hx y hy => by
@@ -597,19 +597,19 @@ theorem l71EmitOneOldBag_meets {w : ℕ} {p : Program} {f : ℕ}
             Finset.sdiff_eq_self_of_disjoint (by simp [hv_notZ])
           simp [this]
         · intro x hx
-          rw [l71_getD_set (by omega)]
+          rw [l71_getD_set (by wr_omega)]
           split_ifs
           · exact le_rfl
           · exact hinv_5 x hx
         · intro x hx
-          rw [l71_getD_set (by omega), List.mem_append, List.mem_singleton]
+          rw [l71_getD_set (by wr_omega), List.mem_append, List.mem_singleton]
           by_cases hxe : x = s.bag[t]
           · subst hxe; simp
           · simp only [hxe, ↓reduceIte, or_false]; exact hinv_6 x hx
       · have hv_memOut : s.bag[t] ∈ out := by
           have hle := hinv_5 _ hv_lt
-          rw [l71_getD_lt (by omega)] at hle
-          exact (hinv_6 _ hv_lt).mp (by rw [l71_getD_lt (by omega)]; omega)
+          rw [l71_getD_lt (by wr_omega)] at hle
+          exact (hinv_6 _ hv_lt).mp (by rw [l71_getD_lt (by wr_omega)]; wr_omega)
         sep_run
         rw [htake, Finset.union_sdiff_distrib, ← Finset.union_assoc, ← hinv_4]
         ext x; simp only [Finset.mem_union, Finset.mem_sdiff, Finset.mem_singleton]
@@ -619,7 +619,7 @@ theorem l71EmitOneOldBag_meets {w : ℕ} {p : Program} {f : ℕ}
       rw [htake, Finset.union_sdiff_distrib, ← Finset.union_assoc, ← hinv_4]
       have : ({s.bag[t]} : Finset ℕ) \ s.Z = ∅ := by ext x; simp; intro rfl; exact hv_inZ
       rw [this, Finset.union_empty]
-  · have ht_eq : t = s.bag.length := by omega
+  · have ht_eq : t = s.bag.length := by wr_omega
     subst ht_eq
     rw [List.take_length] at hinv_4
     sep_run
@@ -653,23 +653,23 @@ def l71BagsVertSum (bags : List (List ℕ)) (a b : ℕ) : ℕ :=
 lemma l71BagsSliceLen_succ {bags : List (List ℕ)} {a b : ℕ} (hab : a ≤ b) (hb : b < bags.length) :
     l71BagsSliceLen bags a (b + 1) = l71BagsSliceLen bags a b + (1 + (bags[b]'hb).length) := by
   unfold l71BagsSliceLen
-  have h1 : b + 1 - a = (b - a) + 1 := by omega
-  have hlt : b - a < (bags.drop a).length := by simp; omega
+  have h1 : b + 1 - a = (b - a) + 1 := by wr_omega
+  have hlt : b - a < (bags.drop a).length := by simp; wr_omega
   rw [h1, List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some,
     List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]
   have hget : (bags.drop a)[b - a]'hlt = bags[b]'hb := by
-    rw [List.getElem_drop]; congr 1; omega
-  rw [hget]; omega
+    rw [List.getElem_drop]; congr 1; wr_omega
+  rw [hget]; wr_omega
 
 lemma l71BagsVertSum_succ {bags : List (List ℕ)} {a b : ℕ} (hab : a ≤ b) (hb : b < bags.length) :
     l71BagsVertSum bags a (b + 1) = l71BagsVertSum bags a b + (bags[b]'hb).length := by
   unfold l71BagsVertSum
-  have h1 : b + 1 - a = (b - a) + 1 := by omega
-  have hlt : b - a < (bags.drop a).length := by simp; omega
+  have h1 : b + 1 - a = (b - a) + 1 := by wr_omega
+  have hlt : b - a < (bags.drop a).length := by simp; wr_omega
   rw [h1, List.take_add_one, List.getElem?_eq_getElem hlt, Option.toList_some,
     List.map_append, List.sum_append]
   have hget : (bags.drop a)[b - a]'hlt = bags[b]'hb := by
-    rw [List.getElem_drop]; congr 1; omega
+    rw [List.getElem_drop]; congr 1; wr_omega
   simp [hget]
 
 structure L71EmitRangeInput where
@@ -723,9 +723,9 @@ theorem l71EmitMergedBagRange_meets {w : ℕ} {p : Program} {f oneBagP : ℕ}
     Meets w p f ((l71EmitMergedBagRangeSpec w).withCost fun s _ =>
       100 * l71BagsSliceLen s.bags s.jLo s.jHi + 80 * (s.jHi - s.jLo) + 60) := by
   sep_enter s with hlo hhi hstL hbLt hZiff hstLt hcap hbgF hmF hstF houtF hinfoF htkF hw1
-  set slice := (s.bags.drop s.jLo).take (s.jHi - s.jLo)
-  have hslice_len : slice.length = s.jHi - s.jLo := by simp [slice]; omega
-  rw [show s.outCap = 1 + (s.outCap - 1) by omega]
+  wr_set slice := (s.bags.drop s.jLo).take (s.jHi - s.jLo)
+  have hslice_len : slice.length = s.jHi - s.jLo := by simp [slice]; wr_omega
+  rw [show s.outCap = 1 + (s.outCap - 1) by wr_omega]
   sep_apply l71_block_split outPtr 1 (s.outCap - 1)
   sep_apply l71_list_of_block outPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z0, rfl⟩
@@ -760,42 +760,42 @@ theorem l71EmitMergedBagRange_meets {w : ℕ} {p : Program} {f oneBagP : ℕ}
          Assn.block (outPtr + 1 + out.length) (s.outCap - 1 - out.length)]⟩)
     (fun st => s.jHi - s.jLo - st.1)
     from (0, s.stamp, []) with ⟨d, stm, out⟩
-  · have hd_lt : d < s.jHi - s.jLo := by omega
-    have hj_lt : s.jLo + d < s.bags.length := by omega
-    set bg := s.bags[s.jLo + d]'hj_lt
-    have hbg_eq : slice[d]'(by omega) = bg := by
+  · have hd_lt : d < s.jHi - s.jLo := by wr_omega
+    have hj_lt : s.jLo + d < s.bags.length := by wr_omega
+    wr_set bg := s.bags[s.jLo + d]'hj_lt
+    have hbg_eq : slice[d]'(by wr_omega) = bg := by
       simp [slice, bg, List.getElem_take, List.getElem_drop]
-    set off := l71BagsSliceLen s.bags s.jLo (s.jLo + d)
+    wr_set off := l71BagsSliceLen s.bags s.jLo (s.jLo + d)
     have hoff_next : l71BagsSliceLen s.bags s.jLo (s.jLo + (d + 1)) = off + (1 + bg.length) := by
-      have := l71BagsSliceLen_succ (bags := s.bags) (a := s.jLo) (b := s.jLo + d) (by omega) hj_lt
-      simpa [show s.jLo + d + 1 = s.jLo + (d + 1) by omega, off, bg] using this
+      have := l71BagsSliceLen_succ (bags := s.bags) (a := s.jLo) (b := s.jLo + d) (by wr_omega) hj_lt
+      simpa [show s.jLo + d + 1 = s.jLo + (d + 1) by wr_omega, off, bg] using this
     have hvsum_next : l71BagsVertSum s.bags s.jLo (s.jLo + (d + 1)) =
         l71BagsVertSum s.bags s.jLo (s.jLo + d) + bg.length := by
-      have := l71BagsVertSum_succ (bags := s.bags) (a := s.jLo) (b := s.jLo + d) (by omega) hj_lt
-      simpa [show s.jLo + d + 1 = s.jLo + (d + 1) by omega, bg] using this
+      have := l71BagsVertSum_succ (bags := s.bags) (a := s.jLo) (b := s.jLo + d) (by wr_omega) hj_lt
+      simpa [show s.jLo + d + 1 = s.jLo + (d + 1) by wr_omega, bg] using this
     have hoff_le : off + (1 + bg.length) ≤ l71BagsSliceLen s.bags s.jLo s.jHi := by
       rw [← hoff_next]
       unfold l71BagsSliceLen
       have hsub : (s.bags.drop s.jLo).take (s.jLo + (d + 1) - s.jLo) =
           slice.take (d + 1) := by
-        simp [slice, List.take_take, show min (d + 1) (s.jHi - s.jLo) = d + 1 by omega]
+        simp [slice, List.take_take, show min (d + 1) (s.jHi - s.jLo) = d + 1 by wr_omega]
       rw [hsub]
       change ((slice.take (d + 1)).flatMap encList).length ≤ (slice.flatMap encList).length
       have hsp := List.take_append_drop (d + 1) slice
       conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-      omega
+      wr_omega
     have hvsum_le : l71BagsVertSum s.bags s.jLo (s.jLo + (d + 1)) ≤ l71BagsVertSum s.bags s.jLo s.jHi := by
       unfold l71BagsVertSum
       have hsub : (s.bags.drop s.jLo).take (s.jLo + (d + 1) - s.jLo) = slice.take (d + 1) := by
-        simp [slice, List.take_take, show min (d + 1) (s.jHi - s.jLo) = d + 1 by omega]
+        simp [slice, List.take_take, show min (d + 1) (s.jHi - s.jLo) = d + 1 by wr_omega]
       rw [hsub]
       change ((slice.take (d + 1)).map List.length).sum ≤ (slice.map List.length).sum
       have hsp := List.take_append_drop (d + 1) slice
       conv_rhs => rw [← hsp, List.map_append, List.sum_append]
-      omega
+      wr_omega
     have hdrop : (slice.drop d).flatMap encList =
         bg.length :: bg ++ (slice.drop (d + 1)).flatMap encList := by
-      rw [List.drop_eq_getElem_cons (by omega), hbg_eq, List.flatMap_cons, encList, List.cons_append]
+      rw [List.drop_eq_getElem_cons (by wr_omega), hbg_eq, List.flatMap_cons, encList, List.cons_append]
     sep_apply (show Assn.list (bagPtr + off) ((slice.drop d).flatMap encList) =
         (bagPtr + off ↦ bg.length) * Assn.list (bagPtr + off + 1) bg *
         Assn.list (bagPtr + off + 1 + bg.length) ((slice.drop (d + 1)).flatMap encList) by
@@ -807,47 +807,47 @@ theorem l71EmitMergedBagRange_meets {w : ℕ} {p : Program} {f oneBagP : ℕ}
     have htk_len : ((slice.take d).flatMap encList).length = off := by
       unfold off l71BagsSliceLen
       have : (s.bags.drop s.jLo).take (s.jLo + d - s.jLo) = slice.take d := by
-        simp [slice, List.take_take, show min d (s.jHi - s.jLo) = d by omega]
+        simp [slice, List.take_take, show min d (s.jHi - s.jLo) = d by wr_omega]
       rw [this]
     have hmerge : Assn.list bagPtr ((slice.take d).flatMap encList) *
         (bagPtr + off ↦ bg.length) * Assn.list (bagPtr + off + 1) bg =
         Assn.list bagPtr ((slice.take (d + 1)).flatMap encList) := by
-      rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some, hbg_eq,
+      rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some, hbg_eq,
         List.flatMap_append, List.flatMap_singleton, encList, Assn.list_append, Assn.list_cons,
         htk_len, mul_assoc]
     sep_apply hmerge
     rw [show bagPtr + off + 1 + bg.length = bagPtr + l71BagsSliceLen s.bags s.jLo (s.jLo + (d + 1)) by
-        rw [hoff_next]; omega]
+        rw [hoff_next]; wr_omega]
     sep_step; sep_step; sep_step
     rw [hout'_fin, hinv_4, ← Finset.union_sdiff_distrib]
     congr 1; ext v
     simp only [Finset.mem_union, Finset.mem_biUnion, Finset.mem_Ico]
     constructor
     · rintro (⟨j, ⟨h1, h2⟩, hv⟩ | hv)
-      · exact ⟨j, ⟨h1, by omega⟩, hv⟩
-      · exact ⟨s.jLo + d, ⟨by omega, by omega⟩, by rw [List.getD_eq_getElem _ _ hj_lt]; exact hv⟩
+      · exact ⟨j, ⟨h1, by wr_omega⟩, hv⟩
+      · exact ⟨s.jLo + d, ⟨by wr_omega, by wr_omega⟩, by rw [List.getD_eq_getElem _ _ hj_lt]; exact hv⟩
     · rintro ⟨j, ⟨h1, h2⟩, hv⟩
       by_cases hjeq : j = s.jLo + d
       · right; subst hjeq; rw [List.getD_eq_getElem _ _ hj_lt] at hv; exact hv
-      · left; exact ⟨j, ⟨h1, by omega⟩, hv⟩
-  · have hd_eq : d = s.jHi - s.jLo := by omega
+      · left; exact ⟨j, ⟨h1, by wr_omega⟩, hv⟩
+  · have hd_eq : d = s.jHi - s.jLo := by wr_omega
     subst hd_eq
-    have hhi_eq : s.jLo + (s.jHi - s.jLo) = s.jHi := by omega
+    have hhi_eq : s.jLo + (s.jHi - s.jLo) = s.jHi := by wr_omega
     rw [hhi_eq] at hinv_1 hinv_4 ⊢
-    simp only [show slice.take (s.jHi - s.jLo) = slice by exact List.take_of_length_le (by omega),
-      show slice.drop (s.jHi - s.jLo) = [] by exact List.drop_eq_nil_of_le (by omega),
+    simp only [show slice.take (s.jHi - s.jLo) = slice by exact List.take_of_length_le (by wr_omega),
+      show slice.drop (s.jHi - s.jLo) = [] by exact List.drop_eq_nil_of_le (by wr_omega),
       List.flatMap_nil, Assn.list_nil]
     sep_step; sep_step
     have henc : (outPtr ↦ out.length) * Assn.list (outPtr + 1) out =
         Assn.list outPtr (encList out) := by rw [encList, Assn.list_cons]
     sep_apply henc
-    rw [show outPtr + 1 + out.length = outPtr + (1 + out.length) by omega,
-      show s.outCap - 1 - out.length = s.outCap - (1 + out.length) by omega]
+    rw [show outPtr + 1 + out.length = outPtr + (1 + out.length) by wr_omega,
+      show s.outCap - 1 - out.length = s.outCap - (1 + out.length) by wr_omega]
     sep_run
   · simp [l71BagsSliceLen]; sep_entail
   · simp [l71BagsSliceLen]
   · intro v hv; exact le_of_lt (hstLt v hv)
-  · intro v hv; have := hstLt v hv; simp only [List.not_mem_nil, iff_false]; omega
+  · intro v hv; have := hstLt v hv; simp only [List.not_mem_nil, iff_false]; wr_omega
 
 /-- Emit `encLists bags'` at `outPtr` for all surviving society vertices `r = 0..k-1`, storing the
 updated `tick` in `mem[infoPtr]` and returning `outEnd = outPtr + (encLists bags').length`. -/
@@ -932,7 +932,7 @@ private lemma l71_blockLo_eq_zero (W : Vortex) (markZ : List ℕ) :
 private lemma l71_blockHi_eq_nextLo (W : Vortex) (markZ : List ℕ) {r : ℕ}
     (hr : r + 1 < (survIdxL W markZ).length) :
     blockHiL W markZ r = blockLoL W markZ (r + 1) := by
-  have hr' : r < (survIdxL W markZ).length := by omega
+  have hr' : r < (survIdxL W markZ).length := by wr_omega
   unfold blockHiL blockLoL; simp [hr, hr']
 
 private lemma l71_blockLo_le_hi (W : Vortex) (markZ : List ℕ) {r : ℕ}
@@ -949,18 +949,18 @@ private lemma l71_blockLo_le_hi (W : Vortex) (markZ : List ℕ) {r : ℕ}
   have hlt : ∀ a (ha : a < (survIdxL W markZ).length), (survIdxL W markZ)[a]'ha < W.sites.length := by
     intro a ha; exact List.mem_range.mp (List.mem_filter.mp (List.getElem_mem ha)).1
   unfold blockLoL blockHiL
-  split_ifs with h0 h1' h2' h3' <;> try omega
+  split_ifs with h0 h1' h2' h3' <;> try wr_omega
   · exact ⟨Nat.zero_le _, Nat.succ_le_of_lt (hlt r hr)⟩
-  · have := h1 (r - 1) r (by omega) hr (by omega)
+  · have := h1 (r - 1) r (by wr_omega) hr (by wr_omega)
     exact ⟨Nat.succ_le_succ (Nat.le_of_lt this), Nat.succ_le_of_lt (hlt r hr)⟩
-  · exact ⟨Nat.succ_le_of_lt (hlt (r - 1) (by omega)), le_rfl⟩
+  · exact ⟨Nat.succ_le_of_lt (hlt (r - 1) (by wr_omega)), le_rfl⟩
 
 private lemma l71_bags_slice_split (bags : List (List ℕ)) {a b c : ℕ} (hab : a ≤ b) (hbc : b ≤ c)
     (_hc : c ≤ bags.length) :
     ((bags.drop a).take (c - a)) =
       ((bags.drop a).take (b - a)) ++ ((bags.drop b).take (c - b)) := by
-  have h1 : c - a = (b - a) + (c - b) := by omega
-  rw [h1, List.take_add, List.drop_drop, show a + (b - a) = b by omega]
+  have h1 : c - a = (b - a) + (c - b) := by wr_omega
+  rw [h1, List.take_add, List.drop_drop, show a + (b - a) = b by wr_omega]
 
 set_option maxHeartbeats 800000 in
 theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
@@ -970,9 +970,9 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
     Meets w p f ((l71EmitMergedBagsSpec w).withCost fun s _ =>
       250 * (s.W.bags.flatMap encList).length + 220 * s.W.sites.length + 100) := by
   sep_enter s with hblen hstL hbLt hZiff hstLe hcap hbF hsiF hmF hstF houtF hinfoF htkF hw1
-  set sIdx := survIdxL s.W s.markZ
-  set k := sIdx.length
-  set totBag := (s.W.bags.flatMap encList).length
+  wr_set sIdx := survIdxL s.W s.markZ
+  wr_set k := sIdx.length
+  wr_set totBag := (s.W.bags.flatMap encList).length
   have hk_le : k ≤ s.W.sites.length := (List.length_filter_le _ _).trans (by simp)
   have hcurJ : ∀ r, r ≤ k →
       let jPos := if r = 0 then 0 else if r < k then blockLoL s.W s.markZ r else s.W.sites.length
@@ -982,7 +982,7 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
     · exact Nat.zero_le _
     · exact (l71_blockLo_le_hi s.W s.markZ hlt).1.trans (l71_blockLo_le_hi s.W s.markZ hlt).2
     · exact le_rfl
-  set jAt : ℕ → ℕ := fun r =>
+  wr_set jAt : ℕ → ℕ := fun r =>
     if r = 0 then 0 else if r < k then blockLoL s.W s.markZ r else s.W.sites.length
   have hjAt_step : ∀ r, r < k → jAt r = blockLoL s.W s.markZ r ∧ jAt (r + 1) = blockHiL s.W s.markZ r := by
     intro r hr
@@ -994,7 +994,7 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
       · simp [h1, l71_blockHi_eq_nextLo s.W s.markZ h1]
       · have h1' : ¬ r + 1 < (survIdxL s.W s.markZ).length := h1
         simp [h1, h1', blockHiL]
-  rw [show s.outCap = 1 + (s.outCap - 1) by omega]
+  rw [show s.outCap = 1 + (s.outCap - 1) by wr_omega]
   sep_apply l71_block_split outPtr 1 (s.outCap - 1)
   sep_apply l71_list_of_block outPtr 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨z0, rfl⟩
@@ -1037,12 +1037,12 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
   · have hr_lt : r < k := hcond
     obtain ⟨hj_lo, hj_hi⟩ := hjAt_step r hr_lt
     obtain ⟨hlo_le_hi, hhi_le_s⟩ := l71_blockLo_le_hi s.W s.markZ hr_lt
-    set jLo := jAt r
-    set jHi := jAt (r + 1)
+    wr_set jLo := jAt r
+    wr_set jHi := jAt (r + 1)
     have hj_ord : jLo ≤ jHi ∧ jHi ≤ s.W.bags.length := by rw [hj_lo, hj_hi, hblen]; exact ⟨hlo_le_hi, hhi_le_s⟩
-    set bOff := l71BagsSliceLen s.W.bags 0 jLo
-    set slLen := l71BagsSliceLen s.W.bags jLo jHi
-    set bOff' := l71BagsSliceLen s.W.bags 0 jHi
+    wr_set bOff := l71BagsSliceLen s.W.bags 0 jLo
+    wr_set slLen := l71BagsSliceLen s.W.bags jLo jHi
+    wr_set bOff' := l71BagsSliceLen s.W.bags 0 jHi
     have hbOff_next : bOff' = bOff + slLen := by
       unfold bOff' bOff slLen l71BagsSliceLen
       have hsp := l71_bags_slice_split s.W.bags (Nat.zero_le jLo) hj_ord.1 hj_ord.2
@@ -1053,8 +1053,8 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
       simp only [List.drop_zero, Nat.sub_zero]
       have hsp := List.take_append_drop jHi s.W.bags
       conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-      omega
-    have hjHi_val : (if r + 1 < k then sIdx[r]'(by omega) + 1 else s.W.sites.length) = jHi := by
+      wr_omega
+    have hjHi_val : (if r + 1 < k then sIdx[r]'(by wr_omega) + 1 else s.W.sites.length) = jHi := by
       rw [hj_hi]; unfold blockHiL; split_ifs with h <;> rfl
     have hdrop_split : (s.W.bags.drop jLo).flatMap encList =
         ((s.W.bags.drop jLo).take (jHi - jLo)).flatMap encList ++
@@ -1076,15 +1076,15 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
           rw [List.pairwise_iff_getElem]; intro i1 i2 _ _ hij; simpa using hij
         unfold blockLoL blockHiL
         have hr_lt' : r < (survIdxL s.W s.markZ).length := hr_lt
-        have hr1 : r = 0 ∨ r - 1 < (survIdxL s.W s.markZ).length := by omega
+        have hr1 : r = 0 ∨ r - 1 < (survIdxL s.W s.markZ).length := by wr_omega
         split_ifs with h0 h1 h2 h3
-        · omega
-        · omega
-        · have := (List.pairwise_iff_getElem.mp hp) (r - 1) r (by omega) hr_lt (by omega); omega
-        · have := (List.pairwise_iff_getElem.mp hp) (r - 1) r (by omega) hr_lt (by omega); omega
-        · omega
-        · omega
-      have hne_sl : 1 ≤ ((s.W.bags.drop jLo).take (jHi - jLo)).length := by simp; omega
+        · wr_omega
+        · wr_omega
+        · have := (List.pairwise_iff_getElem.mp hp) (r - 1) r (by wr_omega) hr_lt (by wr_omega); wr_omega
+        · have := (List.pairwise_iff_getElem.mp hp) (r - 1) r (by wr_omega) hr_lt (by wr_omega); wr_omega
+        · wr_omega
+        · wr_omega
+      have hne_sl : 1 ≤ ((s.W.bags.drop jLo).take (jHi - jLo)).length := by simp; wr_omega
       have hgen : ∀ l : List (List ℕ), 1 ≤ l.length →
           1 + (l.map List.length).sum ≤ (l.flatMap encList).length := by
         intro l hl
@@ -1096,15 +1096,15 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
             clear * -; induction xs with
             | nil => simp
             | cons y ys ihy => simp only [List.map_cons, List.sum_cons, List.flatMap_cons, encList,
-                List.length_append, List.length_cons]; omega
-          omega
+                List.length_append, List.length_cons]; wr_omega
+          wr_omega
       exact hgen _ hne_sl
-    have hcap_rem : 1 + l71BagsVertSum s.W.bags jLo jHi ≤ s.outCap - 1 - (bgs.flatMap encList).length := by omega
+    have hcap_rem : 1 + l71BagsVertSum s.W.bags jLo jHi ≤ s.outCap - 1 - (bgs.flatMap encList).length := by wr_omega
     have hst_lt_next : ∀ v < s.markZ.length, stm.getD v 0 < s.tick + r + 1 := fun v hv => by
-      have := hinv_5 v hv; omega
+      have := hinv_5 v hv; wr_omega
     -- Compute `jHi` via `if r + 1 < k`
     sep_step -- if r + 1 < k
-    · have hjHi_e : sIdx[r]'(by omega) + 1 = jHi := by rw [← hjHi_val, ite_eq_left hcond_1]
+    · have hjHi_e : sIdx[r]'(by wr_omega) + 1 = jHi := by rw [← hjHi_val, ite_eq_left hcond_1]
       sep_step with hj_eq; rw [hjHi_e] at hj_eq; subst hj_eq
       sep_step -- tick := tick + 1
       sep_step from ⟨s.W.bags, jLo, jHi, s.markZ, s.Z, stm, s.tick + r + 1,
@@ -1129,32 +1129,32 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
           Assn.list (outPtr + 1) ((bgs ++ [bag']).flatMap encList) := by
         rw [List.flatMap_append, List.flatMap_singleton, Assn.list_append]
       sep_apply hjoin_in; sep_apply hjoin_out
-      rw [show bPtr + 1 + bOff + slLen = bPtr + 1 + bOff' by omega,
+      rw [show bPtr + 1 + bOff + slLen = bPtr + 1 + bOff' by wr_omega,
         show outPtr + 1 + (bgs.flatMap encList).length + 1 + bag'.length =
           outPtr + 1 + ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega,
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega,
         show outPtr + 1 + (bgs.flatMap encList).length + (1 + bag'.length) =
           outPtr + 1 + ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega,
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega,
         show s.outCap - 1 - (bgs.flatMap encList).length - (1 + bag'.length) =
           s.outCap - 1 - ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega]
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega]
       sep_step
       · rw [show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next,
           show l71BagsSliceLen s.W.bags jLo jHi = slLen from rfl,
-          show jAt (r + 1) = jHi from rfl]; omega
+          show jAt (r + 1) = jHi from rfl]; wr_omega
       · rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons,
-          show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next]; omega
+          show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next]; wr_omega
       · intro i hi
         by_cases hir : i < r
-        · rw [List.getElem_append_left (by omega)]; exact hinv_3 i (by omega)
-        · have hieq : i = r := by simp [hinv_1] at hi; omega
+        · rw [List.getElem_append_left (by wr_omega)]; exact hinv_3 i (by wr_omega)
+        · have hieq : i = r := by simp [hinv_1] at hi; wr_omega
           subst hieq
-          rw [List.getElem_append_right (by omega)]
+          rw [List.getElem_append_right (by wr_omega)]
           simp only [hinv_1, Nat.sub_self, List.getElem_singleton]
           refine ⟨hbg'_nd, ?_⟩
           rw [hbg'_fin, hj_lo, hj_hi]; rfl
-    · have hjHi_e : s.W.sites.length = jHi := by rw [← hjHi_val, ite_eq_right (by omega)]
+    · have hjHi_e : s.W.sites.length = jHi := by rw [← hjHi_val, ite_eq_right (by wr_omega)]
       sep_step with hj_eq; rw [hjHi_e] at hj_eq; subst hj_eq
       sep_step -- tick := tick + 1
       sep_step from ⟨s.W.bags, jLo, jHi, s.markZ, s.Z, stm, s.tick + r + 1,
@@ -1179,32 +1179,32 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
           Assn.list (outPtr + 1) ((bgs ++ [bag']).flatMap encList) := by
         rw [List.flatMap_append, List.flatMap_singleton, Assn.list_append]
       sep_apply hjoin_in; sep_apply hjoin_out
-      rw [show bPtr + 1 + bOff + slLen = bPtr + 1 + bOff' by omega,
+      rw [show bPtr + 1 + bOff + slLen = bPtr + 1 + bOff' by wr_omega,
         show outPtr + 1 + (bgs.flatMap encList).length + 1 + bag'.length =
           outPtr + 1 + ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega,
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega,
         show outPtr + 1 + (bgs.flatMap encList).length + (1 + bag'.length) =
           outPtr + 1 + ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega,
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega,
         show s.outCap - 1 - (bgs.flatMap encList).length - (1 + bag'.length) =
           s.outCap - 1 - ((bgs ++ [bag']).flatMap encList).length by
-          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; omega]
+          rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons]; wr_omega]
       sep_step
       · rw [show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next,
           show l71BagsSliceLen s.W.bags jLo jHi = slLen from rfl,
-          show jAt (r + 1) = jHi from rfl]; omega
+          show jAt (r + 1) = jHi from rfl]; wr_omega
       · rw [List.flatMap_append, List.flatMap_singleton, List.length_append, encList, List.length_cons,
-          show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next]; omega
+          show l71BagsSliceLen s.W.bags 0 (jAt (r + 1)) = bOff + slLen from hbOff_next]; wr_omega
       · intro i hi
         by_cases hir : i < r
-        · rw [List.getElem_append_left (by omega)]; exact hinv_3 i (by omega)
-        · have hieq : i = r := by simp [hinv_1] at hi; omega
+        · rw [List.getElem_append_left (by wr_omega)]; exact hinv_3 i (by wr_omega)
+        · have hieq : i = r := by simp [hinv_1] at hi; wr_omega
           subst hieq
-          rw [List.getElem_append_right (by omega)]
+          rw [List.getElem_append_right (by wr_omega)]
           simp only [hinv_1, Nat.sub_self, List.getElem_singleton]
           refine ⟨hbg'_nd, ?_⟩
           rw [hbg'_fin, hj_lo, hj_hi]; rfl
-  · have hr_eq : r = k := by omega
+  · have hr_eq : r = k := by wr_omega
     subst hr_eq
     -- Reassemble `s.W.bags.flatMap encList`
     have htk_len : ((s.W.bags.take (jAt k)).flatMap encList).length = l71BagsSliceLen s.W.bags 0 (jAt k) := by
@@ -1227,11 +1227,11 @@ theorem l71EmitMergedBags_meets {w : ℕ} {p : Program} {f rangeBagP : ℕ}
       unfold l71BagsSliceLen totBag; simp only [List.drop_zero, Nat.sub_zero]
       have hsp := List.take_append_drop (jAt k) s.W.bags
       conv_rhs => rw [← hsp, List.flatMap_append, List.length_append]
-      omega
-    have hel : (encLists bgs).length = 1 + (bgs.flatMap encList).length := by simp [encLists]; omega
+      wr_omega
+    have hel : (encLists bgs).length = 1 + (bgs.flatMap encList).length := by simp [encLists]; wr_omega
     have hjk_le : jAt k ≤ s.W.sites.length := hcurJ k le_rfl
-    rw [show outPtr + 1 + (bgs.flatMap encList).length = outPtr + (encLists bgs).length by omega,
-      show s.outCap - 1 - (bgs.flatMap encList).length = s.outCap - (encLists bgs).length by omega]
+    rw [show outPtr + 1 + (bgs.flatMap encList).length = outPtr + (encLists bgs).length by wr_omega,
+      show s.outCap - 1 - (bgs.flatMap encList).length = s.outCap - (encLists bgs).length by wr_omega]
     sep_run
   · simp [jAt, l71BagsSliceLen]; sep_entail
 
@@ -1339,7 +1339,7 @@ theorem l71EmitOneVortex_meets {w : ℕ} {p : Program} {f skipP sitesP vertsP ed
       600 * s.W.encode.length + 420) := by
   sep_enter s with hblen hsLt hvLt hbLt hZiff hstL hstLe hvLo hvHi hkL hvLe hcap
     hvpF hmF hgvfF hkF hstF hsiF houtF hinfoF htkF hw4
-  have hw1 : 1 < 2 ^ w := by omega
+  have hw1 : 1 < 2 ^ w := by wr_omega
   have hWlen := l71_vortex_encode_len_eq s.W
   sep_step from s.W with htmp_eq; subst htmp_eq
   sep_step with hvPtr_eq; subst hvPtr_eq
@@ -1368,48 +1368,51 @@ theorem l71EmitOneVortex_meets {w : ℕ} {p : Program} {f skipP sitesP vertsP ed
   -- Step 1: `l71EmitSites`
   sep_step from ⟨s.W, s.markZ, s.outCap⟩ with hk_eq2 hk_le
   subst hk
-  set sites' := s.W.sites.filter fun v => decide (s.markZ.getD v 0 = 0)
+  wr_set sites' := s.W.sites.filter fun v => decide (s.markZ.getD v 0 = 0)
   have hs'_le : sites'.length ≤ s.W.sites.length := List.length_filter_le _ _
   sep_step; subst hcur -- cur := outPtr + 1 + k
   sep_step -- tick := tick + 1
   -- Step 2: `l71EmitDedupVerts`
-  have hcur1 : outPtr + (1 + sites'.length) = outPtr + 1 + sites'.length := by omega
+  have hcur1 : outPtr + (1 + sites'.length) = outPtr + 1 + sites'.length := by wr_omega
   rw [hcur1]
   have hst_lt1 : ∀ v < s.markZ.length, s.stamp.getD v 0 < s.tick + 1 := fun v hv => by
-    have := hstLe v hv; omega
+    have := hstLe v hv; wr_omega
   sep_step from ⟨s.W.verts, s.markZ, s.Z, s.stamp, s.tick + 1, s.outCap - (1 + sites'.length)⟩
     with hvCnt_eq hv'_le hv'_nd hv'_fin hst1_l hst1_le
   subst hvCnt_eq
   sep_step; subst hcur -- cur := cur + 1 + vCnt
   -- Step 3: `l71EmitKeptEdges`
   sep_apply list_encode_eq gvfPtr s.GvF
-  have hgvf2_a : gvfPtr + 1 + 1 = gvfPtr + 2 := by omega
+  have hgvf2_a : gvfPtr + 1 + 1 = gvfPtr + 2 := by wr_omega
   have hgvf2_fit : gvfPtr + 2 + (s.GvF.m + s.GvF.m) < 2 ^ w := by
     have : s.GvF.encode.length = 2 + 2 * s.GvF.m := by
-      unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; omega
-    omega
+      unfold Graph.encode encPairs; simp [Graph.m, List.length_flatMap]; wr_omega
+    wr_omega
+  -- bounds for kept-edges call using edges.length
+  have hgvf2_fit' : gvfPtr + 2 + (s.GvF.edges.length + s.GvF.edges.length) < 2 ^ w := hgvf2_fit
+  have hk_fit' : kPtr + s.GvF.edges.length < 2 ^ w := by show kPtr + s.GvF.m < 2 ^ w; wr_omega
   rw [hgvf2_a]
   have hcur2 : outPtr + 1 + sites'.length + (1 + verts'.length) =
-      outPtr + 1 + sites'.length + 1 + verts'.length := by omega
+      outPtr + 1 + sites'.length + 1 + verts'.length := by wr_omega
   rw [hcur2]
   sep_step from ⟨s.GvF.edges, s.keep, s.vfLo, s.vfHi,
       s.outCap - (1 + sites'.length) - (1 + verts'.length)⟩
     with he'_le heCnt_eq
   subst heCnt_eq
-  set edges' := l71MarkedSlice s.GvF.edges s.keep s.vfLo s.vfHi
+  wr_set edges' := l71MarkedSlice s.GvF.edges s.keep s.vfLo s.vfHi
   rw [← hgvf2_a]
   sep_apply (list_encode_eq gvfPtr s.GvF).symm
   sep_step; subst hcur -- cur := cur + 1 + eCnt + eCnt
   -- Step 4: `l71EmitMergedBags`
-  set cur3 := outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length
+  wr_set cur3 := outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length
   have hcur3 : outPtr + 1 + sites'.length + 1 + verts'.length + (1 + (edges'.length + edges'.length)) = cur3 := by
-    dsimp [cur3]; omega
+    dsimp [cur3]; wr_omega
   rw [hcur3]
-  set bPtr := vp + 1 + s.W.sites.length + 1 + s.W.verts.length + 1 + (s.W.edges.length + s.W.edges.length)
+  wr_set bPtr := vp + 1 + s.W.sites.length + 1 + s.W.verts.length + 1 + (s.W.edges.length + s.W.edges.length)
   have hb_enc : (bPtr ↦ s.W.bags.length) * Assn.list (bPtr + 1) (s.W.bags.flatMap encList) =
       Assn.list bPtr (encLists s.W.bags) := by rw [encLists, Assn.list_cons]
   sep_apply hb_enc
-  have hsi_fit : siPtr + (survIdxL s.W s.markZ).length < 2 ^ w := by omega
+  have hsi_fit : siPtr + (survIdxL s.W s.markZ).length < 2 ^ w := by wr_omega
   rw [hk_eq2]
   sep_step from ⟨s.W, s.markZ, s.Z, stamp', s.tick + 1,
       s.outCap - (1 + sites'.length) - (1 + verts'.length) - (1 + (edges'.length + edges'.length))⟩
@@ -1423,13 +1426,13 @@ theorem l71EmitOneVortex_meets {w : ℕ} {p : Program} {f skipP sitesP vertsP ed
       Assn.block siPtr s.W.sites.length := by
     refine le_trans (Assn.mul_le_mul_of_le (Assn.list_le_block rfl) le_rfl) ?_
     rw [l71_block_add_eq rfl, show (survIdxL s.W s.markZ).length + (s.W.sites.length - (survIdxL s.W s.markZ).length) =
-      s.W.sites.length by omega]
+      s.W.sites.length by wr_omega]
   sep_apply hsi_blk
   -- Step 5: write `faceVal`
-  set remCap := s.outCap - (1 + sites'.length) - (1 + verts'.length) -
+  wr_set remCap := s.outCap - (1 + sites'.length) - (1 + verts'.length) -
     (1 + (edges'.length + edges'.length)) - (encLists bags').length
-  have hrem_pos : 1 ≤ remCap := by dsimp [remCap]; omega
-  rw [show remCap = 1 + (remCap - 1) by omega]
+  have hrem_pos : 1 ≤ remCap := by dsimp [remCap]; wr_omega
+  rw [show remCap = 1 + (remCap - 1) by wr_omega]
   sep_apply l71_block_split (cur3 + (encLists bags').length) 1 (remCap - 1)
   sep_apply l71_list_of_block (cur3 + (encLists bags').length) 1
   rcases List.length_eq_one_iff.mp (by assumption : l.length = 1) with ⟨zf, rfl⟩
@@ -1441,37 +1444,37 @@ theorem l71EmitOneVortex_meets {w : ℕ} {p : Program} {f skipP sitesP vertsP ed
       Assn.list (outPtr + 1 + sites'.length + 1 + verts'.length) (encPairs edges') *
       Assn.list cur3 (encLists bags') *
       (cur3 + (encLists bags').length ↦ s.faceVal) = Assn.list outPtr W'.encode := by
-    have h1 : (encList sites').length = 1 + sites'.length := by simp [encList]; omega
-    have h2 : (encList verts').length = 1 + verts'.length := by simp [encList]; omega
+    have h1 : (encList sites').length = 1 + sites'.length := by simp [encList]; wr_omega
+    have h2 : (encList verts').length = 1 + verts'.length := by simp [encList]; wr_omega
     have h3 : (encPairs edges').length = 1 + (edges'.length + edges'.length) := by
       have he : (edgeCells edges').length = edges'.length + edges'.length := length_edgeCells edges'
       unfold encPairs
       change (edges'.length :: edgeCells edges').length = 1 + (edges'.length + edges'.length)
-      simp [he]; omega
+      simp [he]; wr_omega
     simp only [W', Vortex.encode, Assn.list_append, Assn.list_singleton, List.length_append,
       h1, h2, h3, cur3]
-    rw [show outPtr + (1 + sites'.length) = outPtr + 1 + sites'.length by omega,
+    rw [show outPtr + (1 + sites'.length) = outPtr + 1 + sites'.length by wr_omega,
       show outPtr + (1 + sites'.length + (1 + verts'.length)) =
-        outPtr + 1 + sites'.length + 1 + verts'.length by omega,
+        outPtr + 1 + sites'.length + 1 + verts'.length by wr_omega,
       show outPtr + (1 + sites'.length + (1 + verts'.length) + (1 + (edges'.length + edges'.length))) =
-        outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length by omega,
+        outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length by wr_omega,
       show outPtr + (1 + sites'.length + (1 + verts'.length) + (1 + (edges'.length + edges'.length)) + (encLists bags').length) =
-        outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length + (encLists bags').length by omega]
+        outPtr + 1 + sites'.length + 1 + verts'.length + 1 + edges'.length + edges'.length + (encLists bags').length by wr_omega]
   sep_apply hW'_enc
   have hW'_len : W'.encode.length =
       (1 + sites'.length) + (1 + verts'.length) + (1 + (edges'.length + edges'.length)) +
       (encLists bags').length + 1 := by
-    have h1 : (encList sites').length = 1 + sites'.length := by simp [encList]; omega
-    have h2 : (encList verts').length = 1 + verts'.length := by simp [encList]; omega
+    have h1 : (encList sites').length = 1 + sites'.length := by simp [encList]; wr_omega
+    have h2 : (encList verts').length = 1 + verts'.length := by simp [encList]; wr_omega
     have h3 : (encPairs edges').length = 1 + (edges'.length + edges'.length) := by
       have he : (edgeCells edges').length = edges'.length + edges'.length := length_edgeCells edges'
       unfold encPairs
       change (edges'.length :: edgeCells edges').length = 1 + (edges'.length + edges'.length)
-      simp [he]; omega
+      simp [he]; wr_omega
     simp only [W', Vortex.encode, List.length_append, List.length_singleton, h1, h2, h3]
-  have hW'_le : W'.encode.length ≤ s.W.encode.length := by omega
-  rw [show cur3 + (encLists bags').length + 1 = outPtr + W'.encode.length by dsimp [cur3]; omega,
-    show remCap - 1 = s.outCap - W'.encode.length by dsimp [remCap]; omega]
+  have hW'_le : W'.encode.length ≤ s.W.encode.length := by wr_omega
+  rw [show cur3 + (encLists bags').length + 1 = outPtr + W'.encode.length by dsimp [cur3]; wr_omega,
+    show remCap - 1 = s.outCap - W'.encode.length by dsimp [remCap]; wr_omega]
   have hb_l := l71_vortex_bags_len_le_enc s.W
   have hs_l := l71_vortex_sites_len_le_enc s.W
   have hv_l := l71_vortex_verts_len_le_enc s.W
@@ -1596,11 +1599,11 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
       620 * (s.vortices.flatMap Vortex.encode).length + 520 * s.vortices.length + 80) := by
   sep_enter s with hspL hspEq hVprops hZiff hvfsL hvfeL hkL hvfL hvfOrd hstL hst0 hcap
     hvF hspF hmF hgvfF hvfsF hvfeF hkF hvfF hstF hsiF houtF hinfoF htkF hw4
-  have hw1 : 1 < 2 ^ w := by omega
-  set survFin := l71SurvFin s.vortices s.markZ
-  set totEnc := (s.vortices.flatMap Vortex.encode).length
-  set remEnc : ℕ → ℕ := fun k => ((survFin.drop k).map fun i => (s.vortices[i]).encode.length).sum
-  set prefEnc : ℕ → ℕ := fun k => ((survFin.take k).map fun i => (s.vortices[i]).encode.length).sum
+  have hw1 : 1 < 2 ^ w := by wr_omega
+  wr_set survFin := l71SurvFin s.vortices s.markZ
+  wr_set totEnc := (s.vortices.flatMap Vortex.encode).length
+  wr_set remEnc : ℕ → ℕ := fun k => ((survFin.drop k).map fun i => (s.vortices[i]).encode.length).sum
+  wr_set prefEnc : ℕ → ℕ := fun k => ((survFin.take k).map fun i => (s.vortices[i]).encode.length).sum
   have hsum_all : ((survFin.map fun i => (s.vortices[i]).encode.length).sum) ≤ totEnc := by
     have h1 : (s.vortices.flatMap Vortex.encode).length = (s.vortices.map fun W => W.encode.length).sum := by
       rw [List.length_flatMap]
@@ -1629,7 +1632,7 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
     have hsp := List.take_append_drop k survFin
     have heq : prefEnc k + remEnc k = (survFin.map fun i => (s.vortices[i]).encode.length).sum := by
       dsimp [prefEnc, remEnc]; rw [← List.sum_append, ← List.map_append, hsp]
-    omega
+    wr_omega
   have hsurv_le_b : survFin.length ≤ s.vortices.length := (List.length_filter_le _ _).trans (by simp)
   sep_step; sep_step; sep_step
   sep_while (fun st : ℕ × ℕ × List ℕ × List Vortex =>
@@ -1666,11 +1669,13 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
     (fun st => survFin.length - st.1)
     from (0, 0, s.stamp0, []) with ⟨k, tk, stm, vs'⟩
   · have hk_lt : k < survFin.length := hcond
-    set idx := survFin[k]'hk_lt
-    set Wk := s.vortices[idx]
+    wr_set idx := survFin[k]'hk_lt
+    wr_set Wk := s.vortices[idx]
     have hWk_mem : Wk ∈ s.vortices := List.getElem_mem idx.2
     obtain ⟨hWk_bl, hWk_ms, hWk_s, hWk_v, hWk_b⟩ := hVprops Wk hWk_mem
     obtain ⟨hvf_lo_hi, hvf_hi_m, hvf_diff⟩ := hvfOrd ⟨k, hk_lt⟩
+    -- edge slice bound in terms of Wk
+    have hvf_diff' : s.vfEnd.getD k 0 - s.vfStart.getD k 0 ≤ Wk.edges.length := hvf_diff
     have hpref_next : prefEnc (k + 1) = prefEnc k + Wk.encode.length := by
       dsimp [prefEnc]
       rw [List.take_add_one, List.getElem?_eq_getElem hk_lt, Option.toList_some,
@@ -1681,24 +1686,24 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
     have hpr_le := hpref_rem (k + 1)
     have hsurv_len_le : (survIdxL Wk s.markZ).length ≤ Wk.encode.length := by
       have h1 : (survIdxL Wk s.markZ).length ≤ Wk.sites.length := (List.length_filter_le _ _).trans (by simp)
-      have h2 := l71_vortex_sites_len_le_enc Wk; omega
-    have hvp_val : s.survPtrs[k]'(by omega) = s.vStart + l71VortOff s.vortices idx.1 := by
-      rw [← l71_getD_lt (by omega)]; exact hspEq ⟨k, hk_lt⟩
+      have h2 := l71_vortex_sites_len_le_enc Wk; wr_omega
+    have hvp_val : s.survPtrs[k]'(by wr_omega) = s.vStart + l71VortOff s.vortices idx.1 := by
+      rw [← l71_getD_lt (by wr_omega)]; exact hspEq ⟨k, hk_lt⟩
     have hvp_fit : s.vStart + l71VortOff s.vortices idx.1 + Wk.encode.length < 2 ^ w := by
       have h1 := l71VortOff_succ idx.2
       have h2 := l71VortOff_le (vs := s.vortices) (i := idx.1 + 1)
       have h3 : Wk = s.vortices[idx.1]'idx.2 := rfl
-      rw [h3]; omega
-    have hlo_val : s.vfStart[k]'(by omega) = s.vfStart.getD k 0 := (l71_getD_lt (by omega)).symm
-    have hhi_val : s.vfEnd[k]'(by omega) = s.vfEnd.getD k 0 := (l71_getD_lt (by omega)).symm
-    have hfv_val : s.vFaces[k]'(by omega) = s.vFaces.getD k 0 := (l71_getD_lt (by omega)).symm
+      rw [h3]; wr_omega
+    have hlo_val : s.vfStart[k]'(by wr_omega) = s.vfStart.getD k 0 := (l71_getD_lt (by wr_omega)).symm
+    have hhi_val : s.vfEnd[k]'(by wr_omega) = s.vfEnd.getD k 0 := (l71_getD_lt (by wr_omega)).symm
+    have hfv_val : s.vFaces[k]'(by wr_omega) = s.vFaces.getD k 0 := (l71_getD_lt (by wr_omega)).symm
     sep_step with hvp_eq; rw [hvp_val] at hvp_eq; subst hvp_eq
     sep_step with hlo_eq; rw [hlo_val] at hlo_eq; subst hlo_eq
     sep_step with hhi_eq; rw [hhi_val] at hhi_eq; subst hhi_eq
     sep_step with hfv_eq; rw [hfv_val] at hfv_eq; subst hfv_eq
     -- Expose `Wk.encode` and split `siPtr` block
     sep_apply l71_vortices_split s.vStart idx.2
-    rw [show s.maxSites = Wk.sites.length + (s.maxSites - Wk.sites.length) by omega]
+    rw [show s.maxSites = Wk.sites.length + (s.maxSites - Wk.sites.length) by wr_omega]
     sep_apply l71_block_split siPtr Wk.sites.length (s.maxSites - Wk.sites.length)
     sep_step from ⟨Wk, s.markZ, s.Z, s.GvF, s.vfStart.getD k 0, s.vfEnd.getD k 0, s.keep,
         s.vFaces.getD k 0, stm, tk, s.outCap - (vs'.flatMap Vortex.encode).length⟩
@@ -1713,7 +1718,7 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
       exact le_trans (Assn.mul_le_mul_of_le h1 le_rfl) (le_of_eq (l71_block_add_eq rfl))
     sep_apply hinfo_re
     sep_apply (l71_block_split siPtr Wk.sites.length (s.maxSites - Wk.sites.length)).symm
-    rw [show Wk.sites.length + (s.maxSites - Wk.sites.length) = s.maxSites by omega]
+    rw [show Wk.sites.length + (s.maxSites - Wk.sites.length) = s.maxSites by wr_omega]
     sep_apply (l71_vortices_split s.vStart idx.2).symm
     have hjoin_out : Assn.list outPtr (vs'.flatMap Vortex.encode) *
         Assn.list (outPtr + (vs'.flatMap Vortex.encode).length) W'.encode =
@@ -1724,23 +1729,23 @@ theorem l71EmitAllVortices_meets {w : ℕ} {p : Program} {f emitOneP : ℕ}
         (vs'.flatMap Vortex.encode).length + W'.encode.length := by
       rw [List.flatMap_append, List.flatMap_singleton, List.length_append]
     rw [show outPtr + (vs'.flatMap Vortex.encode).length + W'.encode.length =
-          outPtr + ((vs' ++ [W']).flatMap Vortex.encode).length by rw [hlen_app]; omega,
+          outPtr + ((vs' ++ [W']).flatMap Vortex.encode).length by rw [hlen_app]; wr_omega,
       show s.outCap - (vs'.flatMap Vortex.encode).length - W'.encode.length =
-          s.outCap - ((vs' ++ [W']).flatMap Vortex.encode).length by rw [hlen_app]; omega]
+          s.outCap - ((vs' ++ [W']).flatMap Vortex.encode).length by rw [hlen_app]; wr_omega]
     sep_step; sep_step; sep_step; sep_step; sep_step
     intro j hj hjl
     by_cases hjk : j.1 < k
-    · rw [List.getElem_append_left (by omega)]; exact hinv_4 j hjk (by omega)
-    · have hjeq : j.1 = k := by omega
+    · rw [List.getElem_append_left (by wr_omega)]; exact hinv_4 j hjk (by wr_omega)
+    · have hjeq : j.1 = k := by wr_omega
       have hjfin : j = ⟨k, hk_lt⟩ := Fin.ext hjeq
       subst hjfin
-      rw [List.getElem_append_right (by omega)]
+      rw [List.getElem_append_right (by wr_omega)]
       simp only [hinv_1, Nat.sub_self, List.getElem_singleton]
       exact ⟨hW'_s, hW'_vnd, hW'_vf, hW'_e, hW'_bl, hW'_bs, hW'_fc⟩
-  · have hk_eq : k = survFin.length := by omega
+  · have hk_eq : k = survFin.length := by wr_omega
     subst hk_eq
     have hle_tot : (vs'.flatMap Vortex.encode).length ≤ totEnc := by
-      have := hpref_rem survFin.length; omega
+      have := hpref_rem survFin.length; wr_omega
     sep_run
     intro j hj; exact hinv_4 j j.2 hj
   · have hrem0 : remEnc 0 ≤ totEnc := by simpa [remEnc] using hsum_all

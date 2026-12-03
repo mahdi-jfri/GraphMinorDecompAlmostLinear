@@ -113,7 +113,7 @@ public theorem lcRunCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
     Meets w p (idx "lcRunCrop") ((lcRunCropSpec w).withCost fun x _ =>
       lcRunCropCost x.1.cylEnc.length x.1.linkEnc.length) := by
   by_cases hw2 : 2 < 2 ^ w
-  · have hw1 : 1 < 2 ^ w := by omega
+  · have hw1 : 1 < 2 ^ w := by wr_omega
     have hUP : Meets w p (idx "br.unpackPeel") ((rectUnpackPeelTablesSpec w).withCost fun x _ =>
         rectUnpackPeelTablesCost x.1.F) :=
       rectUnpackPeelTables_meets (hBR.get (n := "br.unpackPeel") (by simp [bandRectMod]; rfl))
@@ -184,7 +184,7 @@ public theorem lcRunCropMod_meets {w : ℕ} {p : Program} {idx : String → ℕ}
       simp only [Spec.withCost, lcRunCropSpec, Assn.iSup_mul]
       refine iSup_le fun hp => ?_
       simp only [mul_assoc]
-      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, _, hw46⟩ => (hw2 (by omega)).elim
+      exact Assn.pure_mul_le.mpr fun ⟨_, _, _, _, _, _, hw46⟩ => (hw2 (by wr_omega)).elim
     refine Tri.mono_pre (Tri.pure_pre (P := fun _ => ⊤) fun (hf : False) => hf.elim) fun ρ => ?_
     calc ⌜ρ = argRegs args⌝ * ((lcRunCropSpec w).withCost fun x _ =>
             lcRunCropCost x.1.cylEnc.length x.1.linkEnc.length).pre x args

@@ -142,66 +142,66 @@ theorem rocInitTraceCtxTail_meets {w : ℕ} {p : Program} {f countKeptP writeTrP
   let stkReqA0 := stkBagA0 + inp.k
   let outPtr0 := stkReqA0 + inp.k
   let liftStart0 := outPtr0 + 2 + keptCnt0 * entryMax0
-  have hst2W : inp.endHp + 35 + 2 < 2 ^ w := by omega
+  have hst2W : inp.endHp + 35 + 2 < 2 ^ w := by wr_omega
   let ckInp : RocCountKeptInput := ⟨inp.entries, inp.d, inp.rTblPtr, inp.endHp + 35, 0, 0⟩
   sep_step from ckInp -- keptCnt := countKeptP(...)
   · subst keptCnt
     have houtW' : outPtr0 + 2 + keptCnt0 * entryMax0 < 2 ^ w := by
       dsimp only [outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA, rootsA0, teBufA, vBufA, visA,
-        bCap0, mCap0, keptCnt0, entryMax0] at houtW ⊢; omega
+        bCap0, mCap0, keptCnt0, entryMax0] at houtW ⊢; wr_omega
     have hentW' : 2 * inp.n + 4 * (bCap0 * bCap0) + 4 * bCap0 + inp.a + 10 < 2 ^ w := by
       have h4 : 4 * (inp.a + inp.d) * (inp.a + inp.d) = 4 * (bCap0 * bCap0) := by
         dsimp only [bCap0]; ring
       unfold rocMaxWitEntryLen at hentW
-      dsimp only [bCap0] at h4 ⊢; omega
-    have hbCapW : inp.a + inp.d < 2 ^ w := by dsimp only [bCap0] at hentW'; omega
-    have hmCapW : bCap0 * bCap0 < 2 ^ w := by omega
+      dsimp only [bCap0] at h4 ⊢; wr_omega
+    have hbCapW : inp.a + inp.d < 2 ^ w := by dsimp only [bCap0] at hentW'; wr_omega
+    have hmCapW : bCap0 * bCap0 < 2 ^ w := by wr_omega
     have hrootsW : inp.incEnd + inp.n + inp.n + inp.n + inp.n < 2 ^ w := by
-      dsimp only [outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA, rootsA0, teBufA, vBufA, visA] at houtW'; omega
+      dsimp only [outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA, rootsA0, teBufA, vBufA, visA] at houtW'; wr_omega
     have hjArrW : rootsA0 + bCap0 + bCap0 + bCap0 < 2 ^ w := by
-      dsimp only [outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA] at houtW'; omega
+      dsimp only [outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA] at houtW'; wr_omega
     have hstkBagW : jArrA0 + bCap0 * bCap0 < 2 ^ w := by
-      dsimp only [outPtr0, stkReqA0, stkBagA0, mCap0] at houtW'; omega
+      dsimp only [outPtr0, stkReqA0, stkBagA0, mCap0] at houtW'; wr_omega
     have hstkReqW : stkBagA0 + inp.k < 2 ^ w := by
-      dsimp only [outPtr0, stkReqA0] at houtW'; omega
+      dsimp only [outPtr0, stkReqA0] at houtW'; wr_omega
     have houtPtrW : stkReqA0 + inp.k < 2 ^ w := by
-      dsimp only [outPtr0] at houtW'; omega
-    have h2nW : 2 * inp.n < 2 ^ w := by omega
-    have h4mW : 4 * (bCap0 * bCap0) < 2 ^ w := by omega
-    have h2n4mW : 2 * inp.n + 4 * (bCap0 * bCap0) < 2 ^ w := by omega
-    have h4bW : 4 * bCap0 < 2 ^ w := by omega
-    have hkmW : keptCnt0 * entryMax0 < 2 ^ w := by omega
+      dsimp only [outPtr0] at houtW'; wr_omega
+    have h2nW : 2 * inp.n < 2 ^ w := by wr_omega
+    have h4mW : 4 * (bCap0 * bCap0) < 2 ^ w := by wr_omega
+    have h2n4mW : 2 * inp.n + 4 * (bCap0 * bCap0) < 2 ^ w := by wr_omega
+    have h4bW : 4 * bCap0 < 2 ^ w := by wr_omega
+    have hkmW : keptCnt0 * entryMax0 < 2 ^ w := by wr_omega
     sep_step -- bCap
     have hbCap_eq : bCap = bCap0 := hbCap
     subst hbCap_eq
     sep_step -- mCap (small: bCap0 * bCap0 = mCap0)
     sep_step -- rootsA
-    have hrtA_eq : rootsA = rootsA0 := by dsimp only [rootsA0, teBufA, vBufA, visA]; omega
+    have hrtA_eq : rootsA = rootsA0 := by dsimp only [rootsA0, teBufA, vBufA, visA]; wr_omega
     subst hrtA_eq
     sep_step -- jArrA
-    have hjA_eq : jArrA = jArrA0 := by dsimp only [jArrA0, tLensA, qLensA, bCap0]; omega
+    have hjA_eq : jArrA = jArrA0 := by dsimp only [jArrA0, tLensA, qLensA, bCap0]; wr_omega
     subst hjA_eq
     sep_step -- stkBagA
-    have hsbA_eq : stkBagA = stkBagA0 := by dsimp only [stkBagA0, mCap0]; omega
+    have hsbA_eq : stkBagA = stkBagA0 := by dsimp only [stkBagA0, mCap0]; wr_omega
     subst hsbA_eq
     sep_step -- stkReqA
-    have hsrA_eq : stkReqA = stkReqA0 := by dsimp only [stkReqA0]; omega
+    have hsrA_eq : stkReqA = stkReqA0 := by dsimp only [stkReqA0]; wr_omega
     subst hsrA_eq
     sep_step -- outPtr
-    have hout_eq : outPtr = outPtr0 := by dsimp only [outPtr0]; omega
+    have hout_eq : outPtr = outPtr0 := by dsimp only [outPtr0]; wr_omega
     subst hout_eq
     sep_step -- entryMax := 2 * n + 4 * mCap
     sep_step -- entryMax := entryMax + 4 * bCap + a + 10
     have hent_eq : entryMax_1 = entryMax0 := by
       unfold entryMax0 rocMaxWitEntryLen
       have h4 : 4 * (inp.a + inp.d) * (inp.a + inp.d) = 4 * (bCap0 * bCap0) := by dsimp only [bCap0]; ring
-      dsimp only [bCap0] at *; omega
+      dsimp only [bCap0] at *; wr_omega
     subst hent_eq
     sep_step -- liftBase
     have hlb_eq : liftBase = liftStart0 := by
-      dsimp only [liftStart0, keptCnt0, ckInp] at *; omega
+      dsimp only [liftStart0, keptCnt0, ckInp] at *; wr_omega
     subst hlb_eq
-    have htrW : inp.endHp + 18 + 13 < 2 ^ w := by omega
+    have htrW : inp.endHp + 18 + 13 < 2 ^ w := by wr_omega
     let wTrInp : RocWriteTrInput :=
       ⟨inp.endHp + 18, inp.d', inp.eMax, inp.gPtr, inp.descPtrsA, inp.chOff, inp.chVal,
        inp.incEnd, rootsA0, jArrA0, stkBagA0, stkReqA0⟩
@@ -214,7 +214,7 @@ theorem rocInitTraceCtxTail_meets {w : ℕ} {p : Program} {f countKeptP writeTrP
           unfold encodeFolioTable; simp
         dsimp only [RocWriteRtPre, wRtInp, outPtr0, stkReqA0, stkBagA0, jArrA0, tLensA, qLensA,
           rootsA0, teBufA, vBufA, visA] at hincW houtW' htblW ⊢
-        exact ⟨by omega, by omega, by omega, by omega, hw1⟩
+        exact ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, hw1⟩
       sep_step from wRtInp -- ign := writeRtP(...)
       · have htbl_cons : Assn.list inp.rTblPtr (encodeFolioTable inp.entries) =
             (inp.rTblPtr ↦ inp.entries.length) *
@@ -237,6 +237,6 @@ theorem rocInitTraceCtxTail_meets {w : ℕ} {p : Program} {f countKeptP writeTrP
         rw [mul_comm ($ _)]
         exact Assn.mul_le_mul_of_le (le_of_eq (by ac_rfl))
           (Assn.credits_le_gc (by
-            unfold rocInitTraceCtxTailCost rocCountKeptCost; omega))
+            unfold rocInitTraceCtxTailCost rocCountKeptCost; wr_omega))
 
 end MinorDecomp

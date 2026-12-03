@@ -64,19 +64,19 @@ lemma flatVertNewIdPrefix_getD (M_V init : List ℕ) {v i : ℕ}
     (hv : v < i) (hlen : i ≤ init.length) (hm : M_V.getD v 0 ≠ 0) :
     (flatVertNewIdPrefix M_V init i).getD v 0 = subNewId (markPred M_V) v := by
   induction i with
-  | zero => omega
+  | zero => wr_omega
   | succ i ih =>
     simp only [flatVertNewIdPrefix]
     have hplen := flatVertNewIdPrefix_length M_V init i
     by_cases hvi : v = i
     · subst hvi
-      rw [ite_eq_left hm, List.getD_eq_getElem _ _ (by simp [hplen]; omega), List.getElem_set_self]
+      rw [ite_eq_left hm, List.getD_eq_getElem _ _ (by simp [hplen]; wr_omega), List.getElem_set_self]
       rfl
     · split_ifs with hmi
-      · rw [List.getD_eq_getElem _ _ (by simp [hplen]; omega), List.getElem_set_ne (by omega),
-          ← List.getD_eq_getElem _ 0 (by omega)]
-        exact ih (by omega) (by omega)
-      · exact ih (by omega) (by omega)
+      · rw [List.getD_eq_getElem _ _ (by simp [hplen]; wr_omega), List.getElem_set_ne (by wr_omega),
+          ← List.getD_eq_getElem _ 0 (by wr_omega)]
+        exact ih (by wr_omega) (by wr_omega)
+      · exact ih (by wr_omega) (by wr_omega)
 
 /-- Scan `0 .. n - 1`: for each `v` with `M_V[v] ≠ 0`, write `newId[v] := nv` and `origV[nv] := v`.
 Returns `nv = (subOrigV n (markPred M_V)).length`. -/
@@ -124,18 +124,18 @@ theorem flatBuildVertMap_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hnv_le := flatVertOrigPrefix_length_le M_V v
     have hnid_len : (flatVertNewIdPrefix M_V oldNewId v).length = M_V.length :=
       (flatVertNewIdPrefix_length ..).trans hnid
-    have hmv_get : M_V[v]'(by omega) = M_V.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hmv_get : M_V[v]'(by wr_omega) = M_V.getD v 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mv + v]
     · have hmv_nz : M_V.getD v 0 ≠ 0 := hmv_get ▸ hcond
       have hdrop_ne : oldOrigV.drop (flatVertOrigPrefix M_V v).length ≠ [] := by
-        simp only [ne_eq, List.drop_eq_nil_iff]; omega
+        simp only [ne_eq, List.drop_eq_nil_iff]; wr_omega
       have hdrop_cons : oldOrigV.drop (flatVertOrigPrefix M_V v).length =
-          oldOrigV[(flatVertOrigPrefix M_V v).length]'(by omega) ::
+          oldOrigV[(flatVertOrigPrefix M_V v).length]'(by wr_omega) ::
           oldOrigV.drop ((flatVertOrigPrefix M_V v).length + 1) :=
-        List.drop_eq_getElem_cons (by omega)
+        List.drop_eq_getElem_cons (by wr_omega)
       have hsplit_d : Assn.list (ov + (flatVertOrigPrefix M_V v).length)
           (oldOrigV.drop (flatVertOrigPrefix M_V v).length) =
-          (ov + (flatVertOrigPrefix M_V v).length ↦ oldOrigV[(flatVertOrigPrefix M_V v).length]'(by omega)) *
+          (ov + (flatVertOrigPrefix M_V v).length ↦ oldOrigV[(flatVertOrigPrefix M_V v).length]'(by wr_omega)) *
           Assn.list (ov + (flatVertOrigPrefix M_V v).length + 1)
             (oldOrigV.drop ((flatVertOrigPrefix M_V v).length + 1)) := by
         rw [hdrop_cons, Assn.list_cons]
@@ -241,14 +241,14 @@ def flatBuildEdgeSubSpec (w : ℕ) : Spec (Graph × List ℕ × List ℕ × List
 
 private lemma graph_encode_len (G : Graph) : G.encode.length = 2 + (G.m + G.m) := by
   have he : G.encode = G.n :: G.m :: edgeCells G.edges := rfl
-  rw [he, List.length_cons, List.length_cons, length_edgeCells]; change _ = 2 + (G.edges.length + G.edges.length); omega
+  rw [he, List.length_cons, List.length_cons, length_edgeCells]; change _ = 2 + (G.edges.length + G.edges.length); wr_omega
 
 private lemma edgeCells_getElem_pair (G : Graph) {e : ℕ} (he : e < G.m) :
     (edgeCells G.edges)[e + e]'(by rw [length_edgeCells]; exact Nat.add_lt_add he he) = (G.edges.getD e (0, 0)).1 ∧
-    (edgeCells G.edges)[e + e + 1]'(by rw [length_edgeCells]; change e + e + 1 < G.m + G.m; omega) = (G.edges.getD e (0, 0)).2 := by
+    (edgeCells G.edges)[e + e + 1]'(by rw [length_edgeCells]; change e + e + 1 < G.m + G.m; wr_omega) = (G.edges.getD e (0, 0)).2 := by
   have haux : ∀ (es : List (ℕ × ℕ)) (k : ℕ) (hk : k < es.length),
-      (edgeCells es)[k + k]'(by rw [length_edgeCells]; omega) = (es[k]'hk).1 ∧
-      (edgeCells es)[k + k + 1]'(by rw [length_edgeCells]; omega) = (es[k]'hk).2 := by
+      (edgeCells es)[k + k]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).1 ∧
+      (edgeCells es)[k + k + 1]'(by rw [length_edgeCells]; wr_omega) = (es[k]'hk).2 := by
     intro es
     induction es with
     | nil => intro _ hk; simp at hk
@@ -261,9 +261,9 @@ private lemma edgeCells_getElem_pair (G : Graph) {e : ℕ} (he : e < G.m) :
         have heq : edgeCells (p :: ps) = p.1 :: p.2 :: edgeCells ps := rfl
         simp only [heq]
         constructor
-        · have hidx : (k' + 1) + (k' + 1) = (k' + k') + 2 := by omega
+        · have hidx : (k' + 1) + (k' + 1) = (k' + k') + 2 := by wr_omega
           simpa [hidx] using (ih k' hk').1
-        · have hidx : (k' + 1) + (k' + 1) + 1 = (k' + k' + 1) + 2 := by omega
+        · have hidx : (k' + 1) + (k' + 1) + 1 = (k' + k' + 1) + 2 := by wr_omega
           simpa [hidx] using (ih k' hk').2
   rw [List.getD_eq_getElem _ _ he]
   exact haux G.edges e he
@@ -304,21 +304,21 @@ theorem flatBuildEdgeSub_meets {w : ℕ} {p : Program} {f : ℕ}
        Assn.list oe (flatEdgeOrigPrefix M_E e),
        Assn.list (oe + mc) (oldOrigE.drop mc)]⟩) with ⟨u_t, v_t, nu_t, nv_t⟩
   · have hmc_le := flatEdgeOrigPrefix_length_le M_E e
-    have hme_get : M_E[e]'(by omega) = M_E.getD e 0 := (List.getD_eq_getElem _ _ _).symm
+    have hme_get : M_E[e]'(by wr_omega) = M_E.getD e 0 := (List.getD_eq_getElem _ _ _).symm
     have hlt_e := hG (G.edges.getD e (0, 0)) (by rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi)
     have hedge_cells_len : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
     sep_step -- if mem[me + e]
     · have hme_nz : M_E.getD e 0 ≠ 0 := hme_get ▸ hcond
-      set mc := (flatEdgeOrigPrefix M_E e).length
+      wr_set mc := (flatEdgeOrigPrefix M_E e).length
       have hdropE : Assn.list (outG + 2 + (mc + mc)) (oldOutEdges.drop (mc + mc)) =
-          (outG + 2 + (mc + mc) ↦ oldOutEdges[mc + mc]'(by omega)) *
-          (outG + 2 + (mc + mc) + 1 ↦ oldOutEdges[mc + mc + 1]'(by omega)) *
+          (outG + 2 + (mc + mc) ↦ oldOutEdges[mc + mc]'(by wr_omega)) *
+          (outG + 2 + (mc + mc) + 1 ↦ oldOutEdges[mc + mc + 1]'(by wr_omega)) *
           Assn.list (outG + 2 + (mc + mc) + 2) (oldOutEdges.drop (mc + mc + 2)) := by
-        rw [List.drop_eq_getElem_cons (by omega), List.drop_eq_getElem_cons (by omega),
+        rw [List.drop_eq_getElem_cons (by wr_omega), List.drop_eq_getElem_cons (by wr_omega),
           Assn.list_cons, Assn.list_cons, Nat.add_assoc]; ac_rfl
       have hdropO : Assn.list (oe + mc) (oldOrigE.drop mc) =
-          (oe + mc ↦ oldOrigE[mc]'(by omega)) * Assn.list (oe + mc + 1) (oldOrigE.drop (mc + 1)) := by
-        rw [List.drop_eq_getElem_cons (by omega), Assn.list_cons]
+          (oe + mc ↦ oldOrigE[mc]'(by wr_omega)) * Assn.list (oe + mc + 1) (oldOrigE.drop (mc + 1)) := by
+        rw [List.drop_eq_getElem_cons (by wr_omega), Assn.list_cons]
       sep_apply hdropE
       sep_apply hdropO
       sep_step -- u := mem[g + 2 + e + e]
@@ -332,9 +332,9 @@ theorem flatBuildEdgeSub_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_step -- mem[outG + 2 + mc + mc] := nu
       sep_step -- mem[outG + 2 + mc + mc + 1] := nv
       sep_step -- mem[origE + mc] := e
-      have hnu_eq : newId[(G.edges.getD e (0, 0)).1]'(by omega) = newId.getD (G.edges.getD e (0, 0)).1 0 :=
+      have hnu_eq : newId[(G.edges.getD e (0, 0)).1]'(by wr_omega) = newId.getD (G.edges.getD e (0, 0)).1 0 :=
         (List.getD_eq_getElem _ _ _).symm
-      have hnv_eq : newId[(G.edges.getD e (0, 0)).2]'(by omega) = newId.getD (G.edges.getD e (0, 0)).2 0 :=
+      have hnv_eq : newId[(G.edges.getD e (0, 0)).2]'(by wr_omega) = newId.getD (G.edges.getD e (0, 0)).2 0 :=
         (List.getD_eq_getElem _ _ _).symm
       have horig_step : flatEdgeOrigPrefix M_E (e + 1) = flatEdgeOrigPrefix M_E e ++ [e] := by
         simp only [flatEdgeOrigPrefix, List.range_succ, List.filter_append, List.filter_cons,
@@ -347,8 +347,8 @@ theorem flatBuildEdgeSub_meets {w : ℕ} {p : Program} {f : ℕ}
       have hlen_next : (flatEdgeOrigPrefix M_E (e + 1)).length = mc + 1 := by
         rw [horig_step, List.length_append]; simp [mc]
       have hjoinE : Assn.list (outG + 2) (flatEdgeCellsPrefix G M_E newId e) *
-          (outG + 2 + (mc + mc) ↦ newId[(G.edges.getD e (0, 0)).1]'(by omega)) *
-          (outG + 2 + (mc + mc) + 1 ↦ newId[(G.edges.getD e (0, 0)).2]'(by omega)) =
+          (outG + 2 + (mc + mc) ↦ newId[(G.edges.getD e (0, 0)).1]'(by wr_omega)) *
+          (outG + 2 + (mc + mc) + 1 ↦ newId[(G.edges.getD e (0, 0)).2]'(by wr_omega)) =
           Assn.list (outG + 2) (flatEdgeCellsPrefix G M_E newId (e + 1)) := by
         rw [hcells_step, Assn.list_append, flatEdgeCellsPrefix_length, hnu_eq, hnv_eq,
           Assn.list_cons, Assn.list_cons, Assn.list_nil, mul_one]; ac_rfl
@@ -358,9 +358,9 @@ theorem flatBuildEdgeSub_meets {w : ℕ} {p : Program} {f : ℕ}
       sep_apply hjoinE
       sep_apply hjoinO
       have hnorm1 : outG + 2 + (mc + mc) + 2 = outG + 2 + ((flatEdgeOrigPrefix M_E (e + 1)).length + (flatEdgeOrigPrefix M_E (e + 1)).length) := by
-        rw [hlen_next]; omega
+        rw [hlen_next]; wr_omega
       have hnorm2 : mc + mc + 2 = (flatEdgeOrigPrefix M_E (e + 1)).length + (flatEdgeOrigPrefix M_E (e + 1)).length := by
-        rw [hlen_next]; omega
+        rw [hlen_next]; wr_omega
       rw [hnorm1, hnorm2, ← hlen_next]
       sep_step -- mc := mc + 1
     · have hme_z : M_E.getD e 0 = 0 := hme_get ▸ hcond
@@ -465,7 +465,7 @@ theorem flatExtractBankSlice_meets {w : ℕ} {p : Program} {f findP copySliceP :
   sep_step -- len := hi - lo + 1
   sep_step from (bank, oldDst, bank.idxOf a, 0, bank.idxOf b - bank.idxOf a + 1)
   have hsl_len : (subSlice bank (bank.idxOf a) (bank.idxOf b)).length = bank.idxOf b - bank.idxOf a + 1 := by
-    simp only [subSlice, List.length_take, List.length_drop]; omega
+    simp only [subSlice, List.length_take, List.length_drop]; wr_omega
   simp only [List.take_zero, List.nil_append, Nat.zero_add]
   rw [← hsl_len]; sep_run
   rw [hsl_len]; rfl
@@ -502,13 +502,13 @@ lemma flatNoBadChordPrefix_eq_one_iff (G : Graph) (mZ mCore mHOut : List ℕ) (k
         rcases Nat.lt_succ_iff_lt_or_eq.mp hi with hlt | rfl
         · exact hall i hlt
         · exact hbad
-      · intro hall i hi; exact hall i (by omega)
+      · intro hall i hi; exact hall i (by wr_omega)
 
 lemma flatNoBadChordPrefix_le_one (G : Graph) (mZ mCore mHOut : List ℕ) (k : ℕ) :
     flatNoBadChordPrefix G mZ mCore mHOut k ≤ 1 := by
   induction k with
   | zero => simp [flatNoBadChordPrefix]
-  | succ k ih => simp only [flatNoBadChordPrefix]; split_ifs <;> omega
+  | succ k ih => simp only [flatNoBadChordPrefix]; split_ifs <;> wr_omega
 
 /-- Check whether any `Z`-avoiding edge of `g` joins `mCore` to `mHOut`. Returns `1` iff clean. -/
 wram_def flatCheckChords (g, mZ, mCore, mHOut) {
@@ -562,12 +562,12 @@ theorem flatCheckChords_meets {w : ℕ} {p : Program} {f : ℕ}
     have hu_eq : u = (G.edges.getD e (0, 0)).1 := hu.trans he1
     have hv_eq : v = (G.edges.getD e (0, 0)).2 := hv.trans he2
     subst hu_eq hv_eq
-    have hzu : mZ[(G.edges.getD e (0, 0)).1]'(by omega) = mZ.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-    have hzv : mZ[(G.edges.getD e (0, 0)).2]'(by omega) = mZ.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
-    have hcu : mCore[(G.edges.getD e (0, 0)).1]'(by omega) = mCore.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-    have hcv : mCore[(G.edges.getD e (0, 0)).2]'(by omega) = mCore.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
-    have hhu : mHOut[(G.edges.getD e (0, 0)).1]'(by omega) = mHOut.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-    have hhv : mHOut[(G.edges.getD e (0, 0)).2]'(by omega) = mHOut.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
+    have hzu : mZ[(G.edges.getD e (0, 0)).1]'(by wr_omega) = mZ.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
+    have hzv : mZ[(G.edges.getD e (0, 0)).2]'(by wr_omega) = mZ.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
+    have hcu : mCore[(G.edges.getD e (0, 0)).1]'(by wr_omega) = mCore.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
+    have hcv : mCore[(G.edges.getD e (0, 0)).2]'(by wr_omega) = mCore.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
+    have hhu : mHOut[(G.edges.getD e (0, 0)).1]'(by wr_omega) = mHOut.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
+    have hhv : mHOut[(G.edges.getD e (0, 0)).2]'(by wr_omega) = mHOut.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mZ + u] == 0
     · sep_step -- if mem[mZ + v] == 0
       · sep_step -- if mem[mCore + u]
@@ -576,7 +576,7 @@ theorem flatCheckChords_meets {w : ℕ} {p : Program} {f : ℕ}
             have hbad : mZ.getD (G.edges.getD e (0, 0)).1 0 = 0 ∧ mZ.getD (G.edges.getD e (0, 0)).2 0 = 0 ∧
                 ((mCore.getD (G.edges.getD e (0, 0)).1 0 ≠ 0 ∧ mHOut.getD (G.edges.getD e (0, 0)).2 0 ≠ 0) ∨
                  (mCore.getD (G.edges.getD e (0, 0)).2 0 ≠ 0 ∧ mHOut.getD (G.edges.getD e (0, 0)).1 0 ≠ 0)) := by
-              rw [hzu, hzv, hcu, hhv] at *; exact ⟨by omega, by omega, Or.inl ⟨by omega, by omega⟩⟩
+              rw [hzu, hzv, hcu, hhv] at *; exact ⟨by wr_omega, by wr_omega, Or.inl ⟨by wr_omega, by wr_omega⟩⟩
             have hstep_bad : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = 0 := by
               simp only [flatNoBadChordPrefix]; split_ifs <;> first | rfl | contradiction
             sep_step -- if mem[mCore + v]
@@ -591,16 +591,16 @@ theorem flatCheckChords_meets {w : ℕ} {p : Program} {f : ℕ}
                   simp only [flatNoBadChordPrefix]; split_ifs with h
                   · rfl
                   · exfalso; simp only [← List.getD_eq_getElem _ 0] at *
-                    exact h ⟨by omega, by omega, Or.inr ⟨by omega, by omega⟩⟩
+                    exact h ⟨by wr_omega, by wr_omega, Or.inr ⟨by wr_omega, by wr_omega⟩⟩
                 sep_step
               · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
                   simp only [flatNoBadChordPrefix]; split_ifs with h
-                  · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨_, h2⟩ | ⟨_, h2⟩ <;> omega
+                  · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨_, h2⟩ | ⟨_, h2⟩ <;> wr_omega
                   · rfl
                 rw [hstep_ok]; sep_run
             · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
                 simp only [flatNoBadChordPrefix]; split_ifs with h
-                · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨_, h2⟩ | ⟨h1, _⟩ <;> omega
+                · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨_, h2⟩ | ⟨h1, _⟩ <;> wr_omega
                 · rfl
               rw [hstep_ok]; sep_run
         · sep_step -- nop of outer if
@@ -610,26 +610,26 @@ theorem flatCheckChords_meets {w : ℕ} {p : Program} {f : ℕ}
                 simp only [flatNoBadChordPrefix]; split_ifs with h
                 · rfl
                 · exfalso; simp only [← List.getD_eq_getElem _ 0] at *
-                  exact h ⟨by omega, by omega, Or.inr ⟨by omega, by omega⟩⟩
+                  exact h ⟨by wr_omega, by wr_omega, Or.inr ⟨by wr_omega, by wr_omega⟩⟩
               sep_step
             · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
                 simp only [flatNoBadChordPrefix]; split_ifs with h
-                · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨h1, _⟩ | ⟨_, h2⟩ <;> omega
+                · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨h1, _⟩ | ⟨_, h2⟩ <;> wr_omega
                 · rfl
               rw [hstep_ok]; sep_run
           · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
               simp only [flatNoBadChordPrefix]; split_ifs with h
-              · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨h1, _⟩ | ⟨h1, _⟩ <;> omega
+              · exfalso; simp only [← List.getD_eq_getElem _ 0] at *; rcases h.2.2 with ⟨h1, _⟩ | ⟨h1, _⟩ <;> wr_omega
               · rfl
             rw [hstep_ok]; sep_run
       · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
           simp only [flatNoBadChordPrefix]; split_ifs with h
-          · exfalso; simp only [hzv] at *; exact absurd h.2.1 (by omega)
+          · exfalso; simp only [hzv] at *; exact absurd h.2.1 (by wr_omega)
           · rfl
         rw [hstep_ok]; sep_run
     · have hstep_ok : flatNoBadChordPrefix G mZ mCore mHOut (e + 1) = flatNoBadChordPrefix G mZ mCore mHOut e := by
         simp only [flatNoBadChordPrefix]; split_ifs with h
-        · exfalso; simp only [hzu] at *; exact absurd h.1 (by omega)
+        · exfalso; simp only [hzu] at *; exact absurd h.1 (by wr_omega)
         · rfl
       rw [hstep_ok]; sep_run
   · sep_apply (graph_encode_split' g G).symm; sep_run
@@ -654,9 +654,9 @@ lemma flatScanNbrCore_eq_one_iff (xs mCore : List ℕ) (k : ℕ) (hk : k ≤ xs.
     simp only [flatScanNbrCore]
     split_ifs with h
     · exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, h⟩, fun _ => rfl⟩
-    · rw [ih (by omega)]
+    · rw [ih (by wr_omega)]
       constructor
-      · rintro ⟨j, hj, hm⟩; exact ⟨j, by omega, hm⟩
+      · rintro ⟨j, hj, hm⟩; exact ⟨j, by wr_omega, hm⟩
       · rintro ⟨j, hj, hm⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
         · exact ⟨j, hlt, hm⟩
@@ -670,9 +670,9 @@ lemma flatScanNbrOut_eq_one_iff (xs mHOut : List ℕ) (k : ℕ) (hk : k ≤ xs.l
     simp only [flatScanNbrOut]
     split_ifs with h
     · exact ⟨fun _ => ⟨k, Nat.lt_succ_self k, h⟩, fun _ => rfl⟩
-    · rw [ih (by omega)]
+    · rw [ih (by wr_omega)]
       constructor
-      · rintro ⟨j, hj, hm⟩; exact ⟨j, by omega, hm⟩
+      · rintro ⟨j, hj, hm⟩; exact ⟨j, by wr_omega, hm⟩
       · rintro ⟨j, hj, hm⟩
         rcases Nat.lt_succ_iff_lt_or_eq.mp hj with hlt | rfl
         · exact ⟨j, hlt, hm⟩
@@ -719,7 +719,7 @@ theorem flatScanCompRange_meets {w : ℕ} {p : Program} {f : ℕ}
     Meets w p f ((flatScanCompRangeSpec w).withCost fun x _ => 70 * (x.2.1 x.2.2.1).length + 50) := by
   sep_enter ⟨numComp, N_comp, c, mCore, mHOut⟩ with hc hHlen hbound hnl hcp hhp hr2 hw
   have htlen := length_targets numComp N_comp
-  have hst := start_mono N_comp (show c + 1 ≤ numComp by omega)
+  have hst := start_mono N_comp (show c + 1 ≤ numComp by wr_omega)
   rw [start_succ] at hst
   sep_apply block_two_eq r2
   sep_step; sep_step; sep_step
@@ -731,21 +731,21 @@ theorem flatScanCompRange_meets {w : ℕ} {p : Program} {f : ℕ}
       60 * (start N_comp c + (N_comp c).length - i) + 20,
       [Assn.list nl (targets numComp N_comp), Assn.list cp mCore, Assn.list hp_1 mHOut,
        ⨆ v0, r2 ↦ v0, ⨆ v1, r2 + 1 ↦ v1]⟩) with x_t
-  · set k := i - start N_comp c
-    have hk_lt : k < (N_comp c).length := by omega
-    have hidx_eq : start N_comp c + k = i := by omega
-    have htarget : (targets numComp N_comp)[i]'(by omega) = (N_comp c)[k]'hk_lt := by
-      have h1 : (targets numComp N_comp)[start N_comp c + k]'(by omega) = (N_comp c)[k]'hk_lt := by
-        rw [← List.getD_eq_getElem _ 0 (by omega), targets_getD hc hk_lt, List.getD_eq_getElem _ _ hk_lt]
+  · wr_set k := i - start N_comp c
+    have hk_lt : k < (N_comp c).length := by wr_omega
+    have hidx_eq : start N_comp c + k = i := by wr_omega
+    have htarget : (targets numComp N_comp)[i]'(by wr_omega) = (N_comp c)[k]'hk_lt := by
+      have h1 : (targets numComp N_comp)[start N_comp c + k]'(by wr_omega) = (N_comp c)[k]'hk_lt := by
+        rw [← List.getD_eq_getElem _ 0 (by wr_omega), targets_getD hc hk_lt, List.getD_eq_getElem _ _ hk_lt]
       simpa only [hidx_eq] using h1
     have hx_lt : (N_comp c)[k]'hk_lt < mCore.length := hbound _ (List.getElem_mem hk_lt)
     sep_step -- x := mem[nlist + i]
     rw [htarget] at hx_1; subst hx_1
     have hget_c : mCore[(N_comp c)[k]'hk_lt]'hx_lt = mCore.getD ((N_comp c).getD k 0) 0 := by
       rw [List.getD_eq_getElem _ _ hk_lt, List.getD_eq_getElem _ _ hx_lt]
-    have hget_o : mHOut[(N_comp c)[k]'hk_lt]'(by omega) = mHOut.getD ((N_comp c).getD k 0) 0 := by
-      rw [List.getD_eq_getElem _ _ hk_lt, List.getD_eq_getElem _ _ (by omega)]
-    have hk1 : i + 1 - start N_comp c = k + 1 := by omega
+    have hget_o : mHOut[(N_comp c)[k]'hk_lt]'(by wr_omega) = mHOut.getD ((N_comp c).getD k 0) 0 := by
+      rw [List.getD_eq_getElem _ _ hk_lt, List.getD_eq_getElem _ _ (by wr_omega)]
+    have hk1 : i + 1 - start N_comp c = k + 1 := by wr_omega
     sep_step -- if mem[mCore + x]
     · have hc1 : flatScanNbrCore (N_comp c) mCore (k + 1) = 1 := by
         simp only [flatScanNbrCore]; split_ifs with h
@@ -804,45 +804,45 @@ lemma flatHitCorePrefix_getD (N_comp : ℕ → List ℕ) (mCore init : List ℕ)
     (flatHitCorePrefix N_comp mCore init k).getD c 0 =
       flatScanNbrCore (N_comp c) mCore (N_comp c).length := by
   induction k with
-  | zero => omega
+  | zero => wr_omega
   | succ k ih =>
     simp only [flatHitCorePrefix]
     have hlen := flatHitCorePrefix_length N_comp mCore init k
     by_cases hck : c = k
-    · subst hck; rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_self]
-    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; omega), List.getElem_set_ne (by omega),
-        ← List.getD_eq_getElem _ 0 (by omega)]
-      exact ih (by omega) (by omega)
+    · subst hck; rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_self]
+    · rw [List.getD_eq_getElem _ _ (by simp [hlen]; wr_omega), List.getElem_set_ne (by wr_omega),
+        ← List.getD_eq_getElem _ 0 (by wr_omega)]
+      exact ih (by wr_omega) (by wr_omega)
 
 lemma flatNoBadCompPrefix_eq_one_iff (N_comp : ℕ → List ℕ) (mCore mHOut : List ℕ) (k : ℕ) :
     flatNoBadCompPrefix N_comp mCore mHOut k = 1 ↔
       ∀ c < k, ¬ ((∃ x ∈ N_comp c, mCore.getD x 0 ≠ 0) ∧ (∃ y ∈ N_comp c, mHOut.getD y 0 ≠ 0)) := by
   have h1 : ∀ c, flatScanNbrCore (N_comp c) mCore (N_comp c).length ≠ 0 ↔ ∃ x ∈ N_comp c, mCore.getD x 0 ≠ 0 := fun c => by
     have hle : flatScanNbrCore (N_comp c) mCore (N_comp c).length ≤ 1 := by
-      generalize (N_comp c).length = l; induction l with | zero => simp [flatScanNbrCore] | succ l ih => simp only [flatScanNbrCore]; split_ifs <;> omega
+      generalize (N_comp c).length = l; induction l with | zero => simp [flatScanNbrCore] | succ l ih => simp only [flatScanNbrCore]; split_ifs <;> wr_omega
     constructor
     · intro hne
-      obtain ⟨j, hj, hm⟩ := (flatScanNbrCore_eq_one_iff (N_comp c) mCore (N_comp c).length le_rfl).mp (by omega)
+      obtain ⟨j, hj, hm⟩ := (flatScanNbrCore_eq_one_iff (N_comp c) mCore (N_comp c).length le_rfl).mp (by wr_omega)
       rw [List.getD_eq_getElem _ _ hj] at hm
       exact ⟨(N_comp c)[j]'hj, List.getElem_mem hj, hm⟩
     · rintro ⟨x, hx, hm⟩
       rcases List.mem_iff_getElem.mp hx with ⟨j, hj, rfl⟩
       have := (flatScanNbrCore_eq_one_iff (N_comp c) mCore (N_comp c).length le_rfl).mpr
         ⟨j, hj, by rw [List.getD_eq_getElem _ _ hj]; exact hm⟩
-      omega
+      wr_omega
   have h2 : ∀ c, flatScanNbrOut (N_comp c) mHOut (N_comp c).length ≠ 0 ↔ ∃ y ∈ N_comp c, mHOut.getD y 0 ≠ 0 := fun c => by
     have hle : flatScanNbrOut (N_comp c) mHOut (N_comp c).length ≤ 1 := by
-      generalize (N_comp c).length = l; induction l with | zero => simp [flatScanNbrOut] | succ l ih => simp only [flatScanNbrOut]; split_ifs <;> omega
+      generalize (N_comp c).length = l; induction l with | zero => simp [flatScanNbrOut] | succ l ih => simp only [flatScanNbrOut]; split_ifs <;> wr_omega
     constructor
     · intro hne
-      obtain ⟨j, hj, hm⟩ := (flatScanNbrOut_eq_one_iff (N_comp c) mHOut (N_comp c).length le_rfl).mp (by omega)
+      obtain ⟨j, hj, hm⟩ := (flatScanNbrOut_eq_one_iff (N_comp c) mHOut (N_comp c).length le_rfl).mp (by wr_omega)
       rw [List.getD_eq_getElem _ _ hj] at hm
       exact ⟨(N_comp c)[j]'hj, List.getElem_mem hj, hm⟩
     · rintro ⟨y, hy, hm⟩
       rcases List.mem_iff_getElem.mp hy with ⟨j, hj, rfl⟩
       have := (flatScanNbrOut_eq_one_iff (N_comp c) mHOut (N_comp c).length le_rfl).mpr
         ⟨j, hj, by rw [List.getD_eq_getElem _ _ hj]; exact hm⟩
-      omega
+      wr_omega
   induction k with
   | zero => simp [flatNoBadCompPrefix]
   | succ k ih =>
@@ -855,7 +855,7 @@ lemma flatNoBadCompPrefix_eq_one_iff (N_comp : ℕ → List ℕ) (mCore mHOut : 
         rcases Nat.lt_succ_iff_lt_or_eq.mp hc with hlt | rfl
         · exact hall c hlt
         · rintro ⟨ha, hb⟩; exact hbad ⟨(h1 c).mpr ha, (h2 c).mpr hb⟩,
-        fun hall c hc => hall c (by omega)⟩
+        fun hall c hc => hall c (by wr_omega)⟩
 
 /-- Scan all `numComp` components, writing `hitCore[c]`, and returning `1` iff no component touches
 both `mCore` and `mHOut`. -/
@@ -916,15 +916,17 @@ theorem flatCheckComps_meets {w : ℕ} {p : Program} {f rangeP : ℕ}
        Assn.list hcp (flatHitCorePrefix N_comp mCore oldHitCore c), Assn.block r2 2]⟩)
     with ⟨lo_t, hi_t, hc_t, ho_t, un_t⟩
   · have hsu := start_succ N_comp c
-    have hsn := start_mono N_comp (show c + 1 ≤ numComp by omega)
+    have hsn := start_mono N_comp (show c + 1 ≤ numComp by wr_omega)
     have hplen := (flatHitCorePrefix_length N_comp mCore oldHitCore c).trans hhitLen
-    have hO0 : (offsets numComp N_comp)[c]'(by omega) = start N_comp c := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by omega)]
-    have hO1 : (offsets numComp N_comp)[c + 1]'(by omega) = start N_comp c + (N_comp c).length := by
-      rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by omega), start_succ]
+    have hO0 : (offsets numComp N_comp)[c]'(by wr_omega) = start N_comp c := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by wr_omega)]
+    have hO1 : (offsets numComp N_comp)[c + 1]'(by wr_omega) = start N_comp c + (N_comp c).length := by
+      rw [← List.getD_eq_getElem _ 0, offsets_getD N_comp (by wr_omega), start_succ]
     sep_step -- lo := mem[noff + c]
     sep_step -- hi := mem[noff + c + 1]
     rw [hO0] at hlo_1; rw [hO1] at hhi_1; subst hlo_1 hhi_1
+    -- neighbor vertices of component c fit in mCore
+    have hbound_c : ∀ x ∈ N_comp c, x < mCore.length := hbound c (by wr_omega)
     sep_step from (numComp, N_comp, c, mCore, mHOut)
     sep_step -- hc := mem[res2]
     sep_step -- ho := mem[res2 + 1]
@@ -1047,9 +1049,9 @@ theorem flatBuildStripVertMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
       [Assn.list hp_1 mH', Assn.list xp mXoff, Assn.list lp L_comp, Assn.list hcp hitCore,
        Assn.list op (flatWriteMaskPrefix bit oldOut v)]⟩) with c_t
   · have hplen := (flatWriteMaskPrefix_length bit oldOut v).trans holen
-    have hHget : mH'[v]'(by omega) = mH'.getD v 0 := (List.getD_eq_getElem _ _ _).symm
-    have hXget : mXoff[v]'(by omega) = mXoff.getD v 0 := (List.getD_eq_getElem _ _ _).symm
-    have hLget : L_comp[v]'(by omega) = L_comp.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hHget : mH'[v]'(by wr_omega) = mH'.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hXget : mXoff[v]'(by wr_omega) = mXoff.getD v 0 := (List.getD_eq_getElem _ _ _).symm
+    have hLget : L_comp[v]'(by wr_omega) = L_comp.getD v 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mH' + v]
     · have h1 : mH'.getD v 0 ≠ 0 := hHget ▸ hcond
       have hb : bit v = 1 := by simp only [bit]; split_ifs <;> first | rfl | exact absurd (Or.inl h1) ‹_›
@@ -1065,11 +1067,11 @@ theorem flatBuildStripVertMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
           have hb : bit v = 1 := by simp only [bit, hok, ↓reduceIte]
           simp only [flatWriteMaskPrefix, hb]; sep_run
         · have hno : ¬ (mH'.getD v 0 ≠ 0 ∨ (mXoff.getD v 0 = 0 ∧ hitCore.getD (L_comp.getD v 0) 0 ≠ 0)) := by
-            rw [hHget, hXget, hHCget] at *; omega
+            rw [hHget, hXget, hHCget] at *; wr_omega
           have hb : bit v = 0 := by simp only [bit, hno, ↓reduceIte]
           simp only [flatWriteMaskPrefix, hb]; sep_run
       · have hno : ¬ (mH'.getD v 0 ≠ 0 ∨ (mXoff.getD v 0 = 0 ∧ hitCore.getD (L_comp.getD v 0) 0 ≠ 0)) := by
-          rw [hHget, hXget] at *; omega
+          rw [hHget, hXget] at *; wr_omega
         have hb : bit v = 0 := by simp only [bit, hno, ↓reduceIte]
         simp only [flatWriteMaskPrefix, hb]; sep_run
   · have heq : flatWriteMaskPrefix bit oldOut mH'.length =
@@ -1146,7 +1148,7 @@ theorem flatBuildStripEdgeMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
   · have hplen := (flatWriteMaskPrefix_length bit oldOut e).trans hoLen
     have hedge_cells_len : (edgeCells G.edges).length = G.m + G.m := length_edgeCells G.edges
     have hlt_e := hG (G.edges.getD e (0, 0)) (by rw [List.getD_eq_getElem _ _ hhi]; exact List.getElem_mem hhi)
-    have hte_get : mTxE[e]'(by omega) = mTxE.getD e 0 := (List.getD_eq_getElem _ _ _).symm
+    have hte_get : mTxE[e]'(by wr_omega) = mTxE.getD e 0 := (List.getD_eq_getElem _ _ _).symm
     sep_step -- if mem[mTxE + e]
     · have h1 : mTxE.getD e 0 ≠ 0 := hte_get ▸ hcond
       have hb : bit e = 1 := by simp only [bit]; split_ifs <;> first | rfl | exact absurd (Or.inl h1) ‹_›
@@ -1156,10 +1158,10 @@ theorem flatBuildStripEdgeMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
       have hu_eq : u = (G.edges.getD e (0, 0)).1 := hu.trans he1
       have hv_eq : v = (G.edges.getD e (0, 0)).2 := hv.trans he2
       subst hu_eq hv_eq
-      have hvu : mv[(G.edges.getD e (0, 0)).1]'(by omega) = mv.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-      have hvv : mv[(G.edges.getD e (0, 0)).2]'(by omega) = mv.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
-      have hbu : mBd[(G.edges.getD e (0, 0)).1]'(by omega) = mBd.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
-      have hbv : mBd[(G.edges.getD e (0, 0)).2]'(by omega) = mBd.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
+      have hvu : mv[(G.edges.getD e (0, 0)).1]'(by wr_omega) = mv.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
+      have hvv : mv[(G.edges.getD e (0, 0)).2]'(by wr_omega) = mv.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
+      have hbu : mBd[(G.edges.getD e (0, 0)).1]'(by wr_omega) = mBd.getD (G.edges.getD e (0, 0)).1 0 := (List.getD_eq_getElem _ _ _).symm
+      have hbv : mBd[(G.edges.getD e (0, 0)).2]'(by wr_omega) = mBd.getD (G.edges.getD e (0, 0)).2 0 := (List.getD_eq_getElem _ _ _).symm
       sep_step -- if mem[mv + u]
       · sep_step -- if mem[mv + v]
         · sep_step -- if mem[mBd + u] == 0
@@ -1179,19 +1181,19 @@ theorem flatBuildStripEdgeMaskProc_meets {w : ℕ} {p : Program} {f : ℕ}
             · have hno : ¬ (mTxE.getD e 0 ≠ 0 ∨ (mv.getD (G.edges.getD e (0, 0)).1 0 ≠ 0 ∧
                   mv.getD (G.edges.getD e (0, 0)).2 0 ≠ 0 ∧
                   (mBd.getD (G.edges.getD e (0, 0)).1 0 = 0 ∨ mBd.getD (G.edges.getD e (0, 0)).2 0 = 0))) := by
-                rw [hte_get, hbu, hbv] at *; omega
+                rw [hte_get, hbu, hbv] at *; wr_omega
               have hb : bit e = 0 := by simp only [bit, hno, ↓reduceIte]
               simp only [flatWriteMaskPrefix, hb]; sep_run
         · have hno : ¬ (mTxE.getD e 0 ≠ 0 ∨ (mv.getD (G.edges.getD e (0, 0)).1 0 ≠ 0 ∧
               mv.getD (G.edges.getD e (0, 0)).2 0 ≠ 0 ∧
               (mBd.getD (G.edges.getD e (0, 0)).1 0 = 0 ∨ mBd.getD (G.edges.getD e (0, 0)).2 0 = 0))) := by
-            rw [hte_get, hvv] at *; omega
+            rw [hte_get, hvv] at *; wr_omega
           have hb : bit e = 0 := by simp only [bit, hno, ↓reduceIte]
           simp only [flatWriteMaskPrefix, hb]; sep_run
       · have hno : ¬ (mTxE.getD e 0 ≠ 0 ∨ (mv.getD (G.edges.getD e (0, 0)).1 0 ≠ 0 ∧
             mv.getD (G.edges.getD e (0, 0)).2 0 ≠ 0 ∧
             (mBd.getD (G.edges.getD e (0, 0)).1 0 = 0 ∨ mBd.getD (G.edges.getD e (0, 0)).2 0 = 0))) := by
-          rw [hte_get, hvu] at *; omega
+          rw [hte_get, hvu] at *; wr_omega
         have hb : bit e = 0 := by simp only [bit, hno, ↓reduceIte]
         simp only [flatWriteMaskPrefix, hb]; sep_run
   · sep_apply (graph_encode_split' g G).symm
@@ -1267,7 +1269,7 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
   sep_enter ⟨G, M_V, M_E, XQ, YQ⟩ with
     hG hMV hME hclosed hXY hgfit hmvp hmep hxp hyp hout hnid hov hoe hsoc hw
   have hGenc_len : G.encode.length = 2 + (G.m + G.m) := graph_encode_len G
-  have hG0 : G.encode[0]'(by omega) = G.n := rfl
+  have hG0 : G.encode[0]'(by wr_omega) = G.n := rfl
   sep_step; rw [hG0] at hn; subst hn
   have hnid_init : Assn.free nid G.n = Assn.list nid (List.replicate G.n 0) := rfl
   have hov_init : Assn.free ov G.n = Assn.list ov (List.replicate G.n 0) := rfl
@@ -1275,7 +1277,7 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
   have hout_split : Assn.free outG (2 + (G.m + G.m)) =
       (outG ↦ 0) * (outG + 1 ↦ 0) * Assn.list (outG + 2) (List.replicate (G.m + G.m) 0) := by
     change Assn.list outG (List.replicate (2 + (G.m + G.m)) 0) = _
-    rw [show 2 + (G.m + G.m) = 1 + 1 + (G.m + G.m) by omega,
+    rw [show 2 + (G.m + G.m) = 1 + 1 + (G.m + G.m) by wr_omega,
       List.replicate_add, List.replicate_add, Assn.list_append, Assn.list_append]
     simp only [List.replicate_one, Assn.list_cons, Assn.list_nil, mul_one,
       List.length_append, Nat.add_assoc]
@@ -1286,19 +1288,19 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
   sep_apply hout_split
   sep_step from (M_V, List.replicate G.n 0, List.replicate G.n 0) -- nv := vertMapP(...)
   rw [hMV]
-  set newIdL := flatVertNewIdPrefix M_V (List.replicate G.n 0) G.n
-  set origV := subOrigV G.n (markPred M_V)
+  wr_set newIdL := flatVertNewIdPrefix M_V (List.replicate G.n 0) G.n
+  wr_set origV := subOrigV G.n (markPred M_V)
   have hnidL_len : newIdL.length = G.n := by simp [newIdL, flatVertNewIdPrefix_length]
   have hov_le : origV.length ≤ G.n := subOrigV_length_le G.n (markPred M_V)
   sep_step from (G, M_E, newIdL, List.replicate (G.m + G.m) 0, List.replicate G.m 0) -- mc := edgeSubP(...)
-  set origE := maskOrigE G M_E
+  wr_set origE := maskOrigE G M_E
   have hoe_le : origE.length ≤ G.m := maskOrigE_length_le G M_E
   sep_step -- mem[outG] := nv
   sep_step -- mem[outG + 1] := mc
   sep_step -- gLen := 2 + mc + mc
   rw [hMV] at hnv; subst hnv hmc
   -- Show the emitted graph at `outG` equals `(maskSubGraph G M_V M_E).encode`!
-  set G_st := maskSubGraph G M_V M_E
+  wr_set G_st := maskSubGraph G M_V M_E
   have hGst_edges : origE.map (fun e => (newIdL.getD (G.edges.getD e (0, 0)).1 0, newIdL.getD (G.edges.getD e (0, 0)).2 0)) =
       G_st.edges := by
     refine List.map_congr_left fun e he => ?_
@@ -1314,10 +1316,10 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
     rw [hGst_edges, graph_encode_split' outG G_st, maskSubGraph_m]; rfl
   sep_apply hGst_enc_join
   have hGst_enc_len : G_st.encode.length = 2 + (origE.length + origE.length) := by
-    have := graph_encode_len G_st; rw [maskSubGraph_m] at this; omega
+    have := graph_encode_len G_st; rw [maskSubGraph_m] at this; wr_omega
   -- Split `soc` free buffer into `[G_st.encode.length, 1, XQ.length, YQ.length, rem]`
   have hsoc_eq : 3 + (G.m + G.m) + XQ.length + YQ.length =
-      G_st.encode.length + (1 + (XQ.length + (YQ.length + (G.m + G.m - (origE.length + origE.length))))) := by omega
+      G_st.encode.length + (1 + (XQ.length + (YQ.length + (G.m + G.m - (origE.length + origE.length))))) := by wr_omega
   have hfree_sp : ∀ a k1 k2, Assn.free a (k1 + k2) = Assn.free a k1 * Assn.free (a + k1) k2 := fun a k1 k2 => by
     simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate]
   sep_apply (congrArg (Assn.free soc) hsoc_eq)
@@ -1351,10 +1353,10 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
     List.map_congr_left fun v hv => by
       obtain ⟨hlt, hm⟩ := hXY v (List.mem_append_right XQ hv)
       exact flatVertNewIdPrefix_getD M_V (List.replicate G.n 0) hlt (by simp) hm
-  set S_st := stripRenumberedSociety G M_V M_E XQ YQ
+  wr_set S_st := stripRenumberedSociety G M_V M_E XQ YQ
   have hSst_enc_len : S_st.encode.length = G_st.encode.length + 1 + XQ.length + YQ.length := by
     simp only [S_st, G_st, Society.encode, encList, stripRenumberedSociety, List.length_append,
-      List.length_cons, List.length_map]; omega
+      List.length_cons, List.length_map]; wr_omega
   have hSst_join : Assn.list soc G_st.encode *
       (soc + G_st.encode.length ↦ XQ.length + YQ.length) *
       Assn.list (soc + G_st.encode.length + 1) (XQ.map fun v => newIdL.getD v 0) *
@@ -1372,12 +1374,12 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
       Assn.list (outG + 2 + (origE.length + origE.length))
         ((List.replicate (G.m + G.m) 0).drop (origE.length + origE.length)) ≤
       Assn.block outG (2 + (G.m + G.m)) := by
-    have hadd : outG + (2 + (origE.length + origE.length)) = outG + 2 + (origE.length + origE.length) := by omega
+    have hadd : outG + (2 + (origE.length + origE.length)) = outG + 2 + (origE.length + origE.length) := by wr_omega
     calc _ ≤ Assn.block outG (2 + (origE.length + origE.length)) *
           Assn.block (outG + (2 + (origE.length + origE.length))) (G.m + G.m - (origE.length + origE.length)) := by
             rw [hadd]
             exact Assn.mul_le_mul_of_le (Assn.list_le_block hGst_enc_len) (Assn.list_le_block (by simp))
-      _ = Assn.block outG (2 + (G.m + G.m)) := by rw [← Assn.block_add]; congr 1; omega
+      _ = Assn.block outG (2 + (G.m + G.m)) := by rw [← Assn.block_add]; congr 1; wr_omega
   sep_apply hout_blk
   sep_apply (Assn.list_le_block hnidL_len)
   sep_apply (Assn.list_le_block (a := ov + origV.length) (n := G.n - origV.length)
@@ -1387,14 +1389,14 @@ theorem flatBuildStripSoc_meets {w : ℕ} {p : Program}
   have hsoc_rem : Assn.free (soc + G_st.encode.length + 1 + XQ.length + YQ.length)
       (G.m + G.m - (origE.length + origE.length)) ≤
       Assn.block (soc + S_st.encode.length) (3 + (G.m + G.m) + XQ.length + YQ.length - S_st.encode.length) := by
-    have ha : soc + G_st.encode.length + 1 + XQ.length + YQ.length = soc + S_st.encode.length := by omega
-    have hb : G.m + G.m - (origE.length + origE.length) = 3 + (G.m + G.m) + XQ.length + YQ.length - S_st.encode.length := by omega
+    have ha : soc + G_st.encode.length + 1 + XQ.length + YQ.length = soc + S_st.encode.length := by wr_omega
+    have hb : G.m + G.m - (origE.length + origE.length) = 3 + (G.m + G.m) + XQ.length + YQ.length - S_st.encode.length := by wr_omega
     rw [ha, hb]; exact Assn.list_le_block List.length_replicate
   sep_apply hsoc_rem
   have hret_eq : gLen + 1 + XQ.length + YQ.length = (stripRenumberedSociety G M_V M_E XQ YQ).encode.length := by
-    change gLen + 1 + XQ.length + YQ.length = S_st.encode.length; omega
+    change gLen + 1 + XQ.length + YQ.length = S_st.encode.length; wr_omega
   sep_run
-  all_goals first | exact hret_eq | omega
+  all_goals first | exact hret_eq | wr_omega
 
 /-! ## 9. Bundled deterministic module for strip helpers -/
 

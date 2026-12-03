@@ -189,7 +189,7 @@ theorem bandRect_tx_len_lt (Ps : List Path) {r : ℕ} (hr : r < Ps.length) :
     conv_lhs => rw [← List.take_append_drop r Ps, List.drop_eq_getElem_cons hr]
     simp only [List.flatMap_append, List.flatMap_cons]
   simp only [Transaction.encode, List.length_cons, e, List.length_append, Path.encode, encList]
-  omega
+  wr_omega
 
 /-- A free block is named by its start and its length. -/
 theorem bandRect_free_congr (p q n k : ℕ) (hp : p = q) (hn : n = k) :
@@ -219,7 +219,7 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
     Meets w p fn ((bandStripRectRailsSpec w).withCost fun x _ => bandStripRectRailsCost x) := by
   sep_enter x with g h hpo hfits hb
   dsimp only [bandStripRectRailsCost] at *
-  set S := 8 * x.unit with hS
+  wr_set S := 8 * x.unit with hS
   have cf := cutFacts_of h
   have hU0 := unit_eq (x := x)
   have hRw := R_words (x := x)
@@ -230,8 +230,8 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
   obtain ⟨hlL2, hlL1, hLF, hLn⟩ := cf.trL g
   obtain ⟨hi, hiX, hj, hjY⟩ := banks_of h
   have hn1 := h.hn
-  have hvR := rail_verts_le h (8 * x.n - 2) (by omega)
-  have hvL := rail_verts_le h 1 (by omega)
+  have hvR := rail_verts_le h (8 * x.n - 2) (by wr_omega)
+  have hvL := rail_verts_le h 1 (by wr_omega)
   have hpR := pullR_len (x := x)
   have hpL := pullL_len (x := x)
   have hf := hfits
@@ -264,7 +264,7 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
   have hl1 := mapT1Table_length (x.MtrG g.hOut).toMap
   have hl2 := mapT2Table_length (x.MtrG g.hOut).toMap
   have hl3 := nodeMapLabEnc_length (x.MtrG g.hOut)
-  have hMS : (x.MtrG g.hOut).F ≤ S := by omega
+  have hMS : (x.MtrG g.hOut).F ≤ S := by wr_omega
   sep_apply (show Assn.list po.pT0 (mapT0Table (x.MtrG g.hOut).toMap) =
     Assn.list po.pT0 (mapT0Table (x.MtrG g.hOut).toMap ++ []) by rw [List.append_nil])
   sep_step from (mapT0Table (x.MtrG g.hOut).toMap, ([] : List ℕ), S)
@@ -303,19 +303,19 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
   -- The numbers of vertices of the two paths.
   have hRS := railsS_length (x := x)
   have hRE := rails_S_encode_length h
-  have hoRl := bandRect_tx_len_lt x.rect.rails_S (r := 8 * x.n - 2) (by omega)
-  have hoLl := bandRect_tx_len_lt x.rect.rails_S (r := 1) (by omega)
+  have hoRl := bandRect_tx_len_lt x.rect.rails_S (r := 8 * x.n - 2) (by wr_omega)
+  have hoLl := bandRect_tx_len_lt x.rect.rails_S (r := 1) (by wr_omega)
   sep_step from (x.rect.rails_S, 8 * x.n - 2)
   subst hoR
   sep_step
   have hlR' : lR = x.pullR.verts.length := by
-    rw [hlR, ← List.getD_eq_getElem _ 0, railsS_len _ (by omega), hpR]
+    rw [hlR, ← List.getD_eq_getElem _ 0, railsS_len _ (by wr_omega), hpR]
   subst hlR'
   sep_step from (x.rect.rails_S, 1)
   subst hoL
   sep_step
   have hlL' : lL = x.pullL.verts.length := by
-    rw [hlL, ← List.getD_eq_getElem _ 0, railsS_len _ (by omega), hpL]
+    rw [hlL, ← List.getD_eq_getElem _ 0, railsS_len _ (by wr_omega), hpL]
   subst hlL'
   -- Trace path `8 n - 2` into the boundary slot.
   have hNL := bandRect_nodeMask_length (x.MtrG g.hOut) x.Sst.graph.n
@@ -331,45 +331,45 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
       10 * (lcEdgeCellTabDet (cellsTrG g) x.Sst.graph.m).getD e 0 + 10 ≤
         (lcRefineChordTabDet (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F (x.MtrG g.hOut)
           (cellsTrG g) (cellsTrG g).length).length := by
-    intro e he; rw [hEL, hCL]; have := hEC e; exact ⟨hRe2 e he, by omega⟩
+    intro e he; rw [hEL, hCL]; have := hEC e; exact ⟨hRe2 e he, by wr_omega⟩
   have hVL : ∀ v ∈ x.pullL.verts, v < (lcNodeMaskDet (x.MtrG g.hOut) x.Sst.graph.n).length := by
     intro v hv; rw [hNL]; exact hLv v hv
   have hEL' : ∀ e ∈ x.pullL.edges, e < (lcEdgeCellTabDet (cellsTrG g) x.Sst.graph.m).length ∧
       10 * (lcEdgeCellTabDet (cellsTrG g) x.Sst.graph.m).getD e 0 + 10 ≤
         (lcRefineChordTabDet (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F (x.MtrG g.hOut)
           (cellsTrG g) (cellsTrG g).length).length := by
-    intro e he; rw [hEL, hCL]; have := hEC e; exact ⟨hLe2 e he, by omega⟩
-  sep_apply (bandRect_free_take (b + 50 * S) S (x.iR - x.i1) (by omega))
+    intro e he; rw [hEL, hCL]; have := hEC e; exact ⟨hLe2 e he, by wr_omega⟩
+  sep_apply (bandRect_free_take (b + 50 * S) S (x.iR - x.i1) (by wr_omega))
   sep_apply (bandRect_free_take (b + 50 * S + (x.iR - x.i1)) (S - (x.iR - x.i1))
-    x.pullR.verts.length (by omega))
-  sep_apply (bandRect_free_take (b + 48 * S) S x.pullR.verts.length (by omega))
+    x.pullR.verts.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 48 * S) S x.pullR.verts.length (by wr_omega))
   sep_step from (⟨x.pullR, lcNodeMaskDet (x.MtrG g.hOut) x.Sst.graph.n,
     lcEdgeCellTabDet (cellsTrG g) x.Sst.graph.m,
     lcRefineChordTabDet (x.sp.R_st.map.rimFold (x.cs1G g.hOut)).F (x.MtrG g.hOut) (cellsTrG g)
       (cellsTrG g).length⟩ : RectTraceRailInput)
   rw [trace_R h g] at *
   subst hnR
-  have hn1' : (trRG g).2.length - 1 = (trRG g).1.length := by omega
+  have hn1' : (trRG g).2.length - 1 = (trRG g).1.length := by wr_omega
   -- The room of the boundary after the flags of path `8 n - 2`.
   sep_apply (bandRect_free_join (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length)
     (b + 50 * S + (x.iR - x.i1) + x.pullR.verts.length)
     (x.pullR.verts.length - (trRG g).1.length) (S - (x.iR - x.i1) - x.pullR.verts.length)
-    (by omega))
+    (by wr_omega))
   sep_apply (bandRect_free_congr (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length)
     (b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1))
     (x.pullR.verts.length - (trRG g).1.length + (S - (x.iR - x.i1) - x.pullR.verts.length))
-    (S - (x.iR - x.i1) - (trRG g).1.length) (by omega) (by omega))
+    (S - (x.iR - x.i1) - (trRG g).1.length) (by wr_omega) (by wr_omega))
   sep_apply (bandRect_free_take (b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1))
-    (S - (x.iR - x.i1) - (trRG g).1.length) (x.j1 - x.jR) (by omega))
+    (S - (x.iR - x.i1) - (trRG g).1.length) (x.j1 - x.jR) (by wr_omega))
   sep_apply (bandRect_free_take
     (b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1) + (x.j1 - x.jR))
-    (S - (x.iR - x.i1) - (trRG g).1.length - (x.j1 - x.jR)) x.pullL.verts.length (by omega))
-  sep_apply (bandRect_free_take (b + 49 * S) S x.pullL.verts.length (by omega))
+    (S - (x.iR - x.i1) - (trRG g).1.length - (x.j1 - x.jR)) x.pullL.verts.length (by wr_omega))
+  sep_apply (bandRect_free_take (b + 49 * S) S x.pullL.verts.length (by wr_omega))
   have hfit1 : b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1) + (x.j1 - x.jR) +
-      x.pullL.verts.length < 2 ^ w := by omega
-  have hfit2 : b + 49 * S + x.pullL.verts.length < 2 ^ w := by omega
-  have hfit3 : b + 21 * S + x.pullL.verts.length < 2 ^ w := by omega
-  have hfit4 : b + 22 * S + x.pullL.edges.length < 2 ^ w := by omega
+      x.pullL.verts.length < 2 ^ w := by wr_omega
+  have hfit2 : b + 49 * S + x.pullL.verts.length < 2 ^ w := by wr_omega
+  have hfit3 : b + 21 * S + x.pullL.verts.length < 2 ^ w := by wr_omega
+  have hfit4 : b + 22 * S + x.pullL.edges.length < 2 ^ w := by wr_omega
   -- Trace path `1`, read backwards, after the room of the boundary cycle arc on `YQd`.
   sep_step from (⟨x.pullL, lcNodeMaskDet (x.MtrG g.hOut) x.Sst.graph.n,
     lcEdgeCellTabDet (cellsTrG g) x.Sst.graph.m,
@@ -378,16 +378,16 @@ public theorem bandStripRectRails_meets {w : ℕ} {p : Program} {fn txLen copy t
   rw [trace_L h g] at *
   subst hnL
   -- The numbers of the two traces and of the flags.
-  sep_apply (bandRect_free_take (b + 51 * S) S 3 (by omega))
+  sep_apply (bandRect_free_take (b + 51 * S) S 3 (by wr_omega))
   sep_step
   sep_step
   sep_step
   sep_apply (bandRect_free_congr (b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1))
     (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length) (x.j1 - x.jR) (x.j1 - x.jR)
-    (by omega) rfl)
+    (by wr_omega) rfl)
   sep_apply (bandRect_list_congr (b + 50 * S + (x.iR - x.i1) + ((trRG g).2.length - 1) +
       (x.j1 - x.jR)) (b + 50 * S + (x.iR - x.i1) + (trRG g).1.length + (x.j1 - x.jR))
-    (trLG g).1 (by omega))
+    (trLG g).1 (by wr_omega))
   dsimp only [rectTraceRailCost]
   sep_run
 

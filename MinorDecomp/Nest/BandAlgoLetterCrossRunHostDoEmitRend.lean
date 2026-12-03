@@ -203,13 +203,13 @@ private theorem doEmitRendAux_meets {w : ℕ} {p : Program} {fn emitRendP : ℕ}
     hOutLt, hOtnIn, hBdryLt, hOutH, hHoleH, hRestL,
     hDCrL, hc31, hDHdrL, hd0, hd1, hd3, hd4, hd6, hd10,
     hCrD, hCoreD, hHMapW, hMpAW, hMpNW, hOtnAW, hEmitW, hHostW, hw4⟩ := hOk
-  have gc31 : x.DCr[31]'(by omega) = x.er.outerOut := getElem_eq_getD_drd (by omega) hc31
-  have gd0 : x.DHdr[0]'(by omega) = x.pHMap := getElem_eq_getD_drd (by omega) hd0
-  have gd1 : x.DHdr[1]'(by omega) = x.pMpA := getElem_eq_getD_drd (by omega) hd1
-  have gd3 : x.DHdr[3]'(by omega) = x.pMpN := getElem_eq_getD_drd (by omega) hd3
-  have gd4 : x.DHdr[4]'(by omega) = x.er.bdryN := getElem_eq_getD_drd (by omega) hd4
-  have gd6 : x.DHdr[6]'(by omega) = x.er.topNodes.length := getElem_eq_getD_drd (by omega) hd6
-  have gd10 : x.DHdr[10]'(by omega) = x.pOtnA := getElem_eq_getD_drd (by omega) hd10
+  have gc31 : x.DCr[31]'(by wr_omega) = x.er.outerOut := getElem_eq_getD_drd (by wr_omega) hc31
+  have gd0 : x.DHdr[0]'(by wr_omega) = x.pHMap := getElem_eq_getD_drd (by wr_omega) hd0
+  have gd1 : x.DHdr[1]'(by wr_omega) = x.pMpA := getElem_eq_getD_drd (by wr_omega) hd1
+  have gd3 : x.DHdr[3]'(by wr_omega) = x.pMpN := getElem_eq_getD_drd (by wr_omega) hd3
+  have gd4 : x.DHdr[4]'(by wr_omega) = x.er.bdryN := getElem_eq_getD_drd (by wr_omega) hd4
+  have gd6 : x.DHdr[6]'(by wr_omega) = x.er.topNodes.length := getElem_eq_getD_drd (by wr_omega) hd6
+  have gd10 : x.DHdr[10]'(by wr_omega) = x.pOtnA := getElem_eq_getD_drd (by wr_omega) hd10
   clear hc31 hd0 hd1 hd3 hd4 hd6 hd10
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   subst houterOut hpHMap hpMpA hpMpN hbdryN hgamLen hpOtnA
@@ -221,18 +221,18 @@ private theorem doEmitRendAux_meets {w : ℕ} {p : Program} {fn emitRendP : ℕ}
       ((x.er.rest.flatMap Cell.encode) ++ List.replicate (x.er.capCells - (x.er.rest.flatMap Cell.encode).length) 0) by
     rw [hCapC])
   sep_apply (show Assn.free x.pHostEnc (2300 * x.S) = Assn.free x.pHostEnc x.er.capOut by rw [hCapO])
-  have hRestLe' : (x.er.rest.flatMap Cell.encode).length ≤ x.er.capCells := by omega
-  have hHostLe' : x.er.hostRend.encode.length ≤ x.er.capOut := by omega
-  have hTopW : x.pEmitScr + x.er.topNodes.length < 2 ^ w := by omega
-  have hCellsW : x.pEmitScr + 254 * x.S + x.er.capCells < 2 ^ w := by omega
-  have hCurW : x.pEmitScr + 252 * x.S + 2 < 2 ^ w := by omega
-  have hHostW' : x.pHostEnc + x.er.capOut < 2 ^ w := by omega
+  have hRestLe' : (x.er.rest.flatMap Cell.encode).length ≤ x.er.capCells := by wr_omega
+  have hHostLe' : x.er.hostRend.encode.length ≤ x.er.capOut := by wr_omega
+  have hTopW : x.pEmitScr + x.er.topNodes.length < 2 ^ w := by wr_omega
+  have hCellsW : x.pEmitScr + 254 * x.S + x.er.capCells < 2 ^ w := by wr_omega
+  have hCurW : x.pEmitScr + 252 * x.S + 2 < 2 ^ w := by wr_omega
+  have hHostW' : x.pHostEnc + x.er.capOut < 2 ^ w := by wr_omega
   sep_step from x.er
   clear hOutLt hOtnIn hBdryLt hOutH hHoleH hRestL hHMapW hMpAW hMpNW hOtnAW
     hRestLe' hHostLe' hTopW hCellsW hCurW hHostW' hEmitW hHostW hw4
   rw [hCapC, hCapO]
   have hCost : lcRunHostEmitRendCost x.er + 250 ≤ 180000 * x.S := by
-    dsimp only [lcRunHostEmitRendCost, lcBuildHostRendCost]; omega
+    dsimp only [lcRunHostEmitRendCost, lcBuildHostRendCost]; wr_omega
   dsimp only [doEmitRendAuxSpec]
   sep_run
 
@@ -272,7 +272,7 @@ private theorem lcRunHostSize_drd_bounds (idx : Lemma107Idx) (st : LetterCrossSt
     let rf := letterCrossRefineDet cr rc2
     let S := lcRunHostSize idx st
     1 ≤ S ∧ rf.M_A.F ≤ S ∧ rf.M_R.F ≤ S ∧ cr.outerCells.length ≤ S ∧ rc2.rectCells.length ≤ S := by
-  unfold lcRunHostSize; dsimp only; omega
+  unfold lcRunHostSize; dsimp only; wr_omega
 
 private theorem lhFarCells_len_le_drd (cs : List Cell) (fAs fBs side otn : List ℕ) (mp : ℕ → ℕ) :
     (lhFarCells cs fAs fBs side otn mp).length ≤ cs.length := by
@@ -351,7 +351,7 @@ private theorem restCells_len_le_drd (idx : Lemma107Idx) (st : LetterCrossStripO
     (letterCrossRefineDet (letterCrossCropDet idx) (letterCrossRectDet idx (letterCrossCropDet idx) st)).faceBs_R
     (lcRunHostFarR idx st).2.1 (lcRunHostFarR idx st).2.2.1
     ((letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)).2.2.getD 1 id)
-  omega
+  wr_omega
 
 /-- Correctness and linear cost of `lcRunHostDoEmitRend`. -/
 public theorem lcRunHostDoEmitRend_meets {w : ℕ} {p : Program} {fn emitRendP : ℕ}
@@ -369,17 +369,17 @@ public theorem lcRunHostDoEmitRend_meets {w : ℕ} {p : Program} {fn emitRendP :
   simp only [mul_assoc] at hpre'
   obtain ⟨⟨hargs, hFacts, hCrF, hHMapW, hCoreW, hEmitW, hHostW, hw4⟩, hmem⟩ :=
     Assn.pure_mul_apply.mp hpre'
-  set cr := letterCrossCropDet idx
-  set rc2 := letterCrossRectDet idx cr st
-  set rf := letterCrossRefineDet cr rc2
-  set sp := letterCrossSphereDet idx cr rc2 rf
-  set hs := letterCrossHostDet cr rc2 rf sp
-  set S := lcRunHostSize idx st
-  set farA := lcRunHostFarA idx st
-  set farR := lcRunHostFarR idx st
-  set near := lcRunHostNear idx st
-  set gt := sp.Γ.getD (3 * idx.n + 1) []
-  set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
+  wr_set cr := letterCrossCropDet idx
+  wr_set rc2 := letterCrossRectDet idx cr st
+  wr_set rf := letterCrossRefineDet cr rc2
+  wr_set sp := letterCrossSphereDet idx cr rc2 rf
+  wr_set hs := letterCrossHostDet cr rc2 rf sp
+  wr_set S := lcRunHostSize idx st
+  wr_set farA := lcRunHostFarA idx st
+  wr_set farR := lcRunHostFarR idx st
+  wr_set near := lcRunHostNear idx st
+  wr_set gt := sp.Γ.getD (3 * idx.n + 1) []
+  wr_set res := letterPasteRingDet (lcRunHostB idx st) (lcRunHostPcs idx st)
   obtain ⟨hS1, hMA_le, hMR_le, hOutCL, hRecCL⟩ := lcRunHostSize_drd_bounds idx st
   obtain ⟨_, hFA⟩ := hFacts.hFarA
   obtain ⟨_, hFR⟩ := hFacts.hFarR
@@ -441,20 +441,20 @@ public theorem lcRunHostDoEmitRend_meets {w : ℕ} {p : Program} {fn emitRendP :
     have hMapEncLe : res.1.encode.length ≤ 2300 * S := by
       have h1 : res.1.encode.length ≤ hs.H.encode.length := by
         rw [hP.2.1]; exact lhHostRend_map_encode_le _ _ _ _
-      omega
+      wr_omega
     have hMpALen : mpATab.length = farA.1.F := by simp [mpATab]
     have hMpNLen : mpNTab.length = near.1.F := by simp [mpNTab]
     have hFltW : res.1.F < 2 ^ w := by
       have h1 : res.1.encode.length = 1 + 4 * res.1.F := glueNodeMap_encode_length res.1
-      omega
+      wr_omega
     have hOutHW : er.outerH < 2 ^ w := by
       rw [hOuterH]
       have hlt : (res.2.2.getD 0 id) (farA.2.2.1.getD cr.outer_out 0) < res.1.F := hP.2.2.2.1
-      omega
+      wr_omega
     have hHoleHW : er.holeH < 2 ^ w := by
       rw [hHoleH]
       have hlt : (res.2.2.getD 2 id) near.2.2.2 < res.1.F := hP.2.2.2.2
-      omega
+      wr_omega
     have hRestLenW : (lcRunHostRestCells idx st).length + 1 < 2 ^ w := by
       have h1 : (lcRunHostRestCells idx st).length ≤
           sp.sphCells.length + cr.outerCells.length + rc2.rectCells.length :=
@@ -462,7 +462,7 @@ public theorem lcRunHostDoEmitRend_meets {w : ℕ} {p : Program} {fn emitRendP :
       have h2 : sp.sphCells.length ≤ 2 * S := hFacts.hSizes.2.2.2.2.2.2.2.2.2.2.2.2.1
       have h3 : cr.outerCells.length ≤ S := hOutCL
       have h4 : rc2.rectCells.length ≤ S := hRecCL
-      omega
+      wr_omega
     have hDCr := list46_drd_getD (ptCr.pOmG) (ptCr.pVMask) (ptCr.pEMask)
       (ptCr.pOutT0) (ptCr.pOutT1) (ptCr.pOutT2) (ptCr.pOutLb)
       (ptCr.pOutFace) (ptCr.pOutNp) (ptCr.pOutPF) (ptCr.pOutPO) (ptCr.pOutVF) (ptCr.pOutVO)
@@ -483,12 +483,12 @@ public theorem lcRunHostDoEmitRend_meets {w : ℕ} {p : Program} {fn emitRendP :
       (pCore + 38 + 2007 * S) (pCore + 38 + 2507 * S)
       (pCore + 38 + 1577 * S) (pCore + 38 + 1579 * S)
       (pCore + 38 + 1627 * S) (pCore + 38 + 1629 * S)
-    have hCore13 : pCore + 13 < 2 ^ w := by omega
-    have hMpAW : pCore + 38 + 6268 * S + 3 + mpATab.length < 2 ^ w := by rw [hMpALen]; omega
+    have hCore13 : pCore + 13 < 2 ^ w := by wr_omega
+    have hMpAW : pCore + 38 + 6268 * S + 3 + mpATab.length < 2 ^ w := by rw [hMpALen]; wr_omega
     have hMpNW : pCore + 38 + 6268 * S + 3 + farA.1.F + farR.1.F + mpNTab.length < 2 ^ w := by
-      rw [hMpNLen]; omega
+      rw [hMpNLen]; wr_omega
     have hOtnAW : pCore + 38 + 1579 * S + farA.2.2.1.length < 2 ^ w := by
-      rw [hFA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; omega
+      rw [hFA.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1]; wr_omega
     refine ⟨hS1, rfl, rfl, hTopLen.symm ▸ hN.2.2.2.2.2.2.2.1,
       hFacts.hSizes.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1,
       hHostEq.symm ▸ hHostEncLe, hMapEncLe, hOutA_lt,

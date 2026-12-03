@@ -81,7 +81,7 @@ end
 private theorem lpRunTail_join (p : ℕ) (a b c : List ℕ) (ha : a.length = 6)
     (hb : b.length = 6) :
     Assn.list p a * Assn.list (p + 6) b * Assn.list (p + 12) c = Assn.list p (a ++ b ++ c) := by
-  rw [show p + 6 = p + a.length by omega, ← Assn.list_append,
+  rw [show p + 6 = p + a.length by wr_omega, ← Assn.list_append,
     show p + 12 = p + (a ++ b).length by simp [ha, hb], ← Assn.list_append]
 
 private theorem lpRunTail_free17 (p : ℕ) :

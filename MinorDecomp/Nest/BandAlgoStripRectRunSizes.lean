@@ -44,7 +44,7 @@ cells, and the center. -/
 theorem R_encode_ge : 4 ≤ x.sp.R_st.encode.length := by
   have := glueNodeMap_encode_length x.sp.R_st.map
   simp only [Rendition.encode, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 /-- **The unit is at most the size of the input, plus `14`.** The masks `M_Z` and `M_E` have the
 sizes of `Sg`, and the other terms are terms of `bandStripRectSize`. -/
@@ -53,7 +53,7 @@ theorem unit_le (h : BandStripFacts x) : x.unit ≤ bandStripRectSize x + 14 := 
   have h1 := h.hMZ_len
   have h2 := h.hME_len
   unfold unit bandStripRectSize
-  omega
+  wr_omega
 
 /-- **The input has at least twelve words.** The graph of `Sg` takes two words, the drawing four,
 each boundary at least two (it holds the ends of two paths), `n` is at least one, and one is added.
@@ -65,7 +65,7 @@ theorem size_ge (h : BandStripFacts x) : 12 ≤ bandStripRectSize x := by
     simp [Graph.encode, encPairs]
   have hn := h.hn
   unfold bandStripRectSize
-  omega
+  wr_omega
 
 /-- A path of a transaction has fewer vertices and edges than the words of the transaction. -/
 theorem path_le_encode {Ps : List Path} {P : Path} (hP : P ∈ Ps) :
@@ -75,7 +75,7 @@ theorem path_le_encode {Ps : List Path} {P : Path} (hP : P ∈ Ps) :
     exact List.le_sum_of_mem (List.mem_map.mpr ⟨P, hP, rfl⟩)
   simp only [Transaction.encode, Path.encode, encList, List.length_cons, List.length_append]
     at h1 ⊢
-  omega
+  wr_omega
 
 /-- The program has `8 n` paths. -/
 theorem railsG_length : x.railsG.length = 8 * x.n := by
@@ -132,7 +132,7 @@ theorem encode_length_congr {Ps Qs : List Path} (hlen : Ps.length = Qs.length)
 theorem path_encode_length (P : Path) :
     P.encode.length = P.verts.length + P.edges.length + 2 := by
   simp only [Path.encode, encList, List.length_append, List.length_cons]
-  omega
+  wr_omega
 
 /-- A list of paths has at most as many paths as words. -/
 theorem paths_length_le_encode (Ps : List Path) : Ps.length ≤ (Ps.flatMap Path.encode).length := by
@@ -140,7 +140,7 @@ theorem paths_length_le_encode (Ps : List Path) : Ps.length ≤ (Ps.flatMap Path
   | nil => simp
   | cons P Ps ih =>
     simp only [List.flatMap_cons, List.length_append, List.length_cons, path_encode_length]
-    omega
+    wr_omega
 
 /-- **The paths take as many words as the paths of the strip program.** -/
 theorem railsG_encode_length (h : BandStripFacts x) :
@@ -151,7 +151,7 @@ theorem railsG_encode_length (h : BandStripFacts x) :
   have e2 := List.getD_eq_getElem x.sp.Q_orig.paths ⟨[], []⟩ h2
   rw [path_encode_length, path_encode_length, ← e1, ← e2]
   obtain ⟨hv, he⟩ := railsG_getD_len k hk
-  omega
+  wr_omega
 
 /-- **The paths in `G` take as many words as the paths of the strip program.** -/
 theorem rails_S_encode_length (h : BandStripFacts x) :
@@ -173,7 +173,7 @@ theorem crop_eq (h : BandStripFacts x) :
     rw [List.getD_eq_getElem?_getD, List.getElem?_replicate]; split_ifs; rfl
   simp only [List.getElem_map, List.getElem_range, hz]
   obtain ⟨hs1, hs2⟩ := rail_shape h k hk
-  rw [cropLinkagePathDet_zero_eq_pullPath _ _ _ hs1 (by omega),
+  rw [cropLinkagePathDet_zero_eq_pullPath _ _ _ hs1 (by wr_omega),
     List.getD_eq_getElem _ _ (by rw [railsG_length]; exact hk)]
   rfl
 

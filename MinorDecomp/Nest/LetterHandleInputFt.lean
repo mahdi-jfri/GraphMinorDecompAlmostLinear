@@ -42,14 +42,14 @@ private theorem letterSlice_min_seam {bank : List ℕ} {p q : ℕ}
     rw [List.getD_eq_getElem _ _ hj]; exact List.getElem_idxOf hj
   rcases le_or_gt i j with hle | hgt
   · rw [min_eq_left hle, letterSlice_empty (le_refl _), List.reverse_nil, List.nil_append,
-      ← letterSlice_single hi, letterSlice_append (by omega) (by omega),
+      ← letterSlice_single hi, letterSlice_append (by wr_omega) (by wr_omega),
       letterSeg_of_le hle]
     change letterSlice bank i (j + 1) = letterSlice bank i j ++ [q]
-    rw [← hqj, ← letterSlice_single hj, letterSlice_append hle (by omega)]
+    rw [← hqj, ← letterSlice_single hj, letterSlice_append hle (by wr_omega)]
   · rw [min_eq_right (le_of_lt hgt), letterSlice_empty (le_refl _), List.append_nil, hqj,
       letterSeg_of_gt hgt]
     unfold letterSlice
-    rw [show i + 1 - (j + 1) = i - j by omega]
+    rw [show i + 1 - (j + 1) = i - j by wr_omega]
 
 /-- Seam identity at a `max`-corner of a boundary. -/
 private theorem letterSlice_max_seam {bank : List ℕ} {p q : ℕ}
@@ -71,15 +71,15 @@ private theorem letterSlice_max_seam {bank : List ℕ} {p q : ℕ}
   · rw [max_eq_left (le_of_lt hgt), letterSlice_empty (le_refl _), List.nil_append,
       letterSeg_of_gt hgt]
     have hsplit : letterSlice bank j i = [q] ++ letterSlice bank (j + 1) i := by
-      rw [← hqj, ← letterSlice_single hj, letterSlice_append (by omega) (by omega)]
+      rw [← hqj, ← letterSlice_single hj, letterSlice_append (by wr_omega) (by wr_omega)]
     rw [hsplit, List.reverse_append, List.reverse_singleton, ← List.append_assoc]
     have hfront : [bank.getD i 0] ++ (letterSlice bank (j + 1) i).reverse =
         (letterSlice bank (j + 1) (i + 1)).reverse := by
       rw [show ([bank.getD i 0] : List ℕ) = [bank.getD i 0].reverse from rfl,
-        ← List.reverse_append, ← letterSlice_single hi, letterSlice_append (by omega) (by omega)]
+        ← List.reverse_append, ← letterSlice_single hi, letterSlice_append (by wr_omega) (by wr_omega)]
     rw [hfront]
     unfold letterSlice
-    rw [show i + 1 - (j + 1) = i - j by omega]
+    rw [show i + 1 - (j + 1) = i - j by wr_omega]
 
 private theorem chord_nds_dropLast {M : NodeMap} {f : Fin M.F} {Ω : List ℕ}
     (W : LetterChord M f Ω) :
@@ -108,21 +108,21 @@ private theorem mem_letterSeg_idx_bounds {bank : List ℕ} (hnd : bank.Nodup) {p
   · rw [letterSeg_of_le hle] at hv
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
     simp only [List.length_take, List.length_drop] at hk
-    have hlt : bank.idxOf p + k < bank.length := by omega
+    have hlt : bank.idxOf p + k < bank.length := by wr_omega
     have hget : ((bank.drop (bank.idxOf p)).take (bank.idxOf q - bank.idxOf p))[k] =
         bank[bank.idxOf p + k]'hlt := by simp [List.getElem_take, List.getElem_drop]
     rw [hget]
     refine ⟨List.getElem_mem hlt, ?_, ?_⟩ <;>
-      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf p + k) hlt] <;> omega
+      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf p + k) hlt] <;> wr_omega
   · rw [letterSeg_of_gt hgt, List.mem_reverse] at hv
     obtain ⟨k, hk, rfl⟩ := List.mem_iff_getElem.mp hv
     simp only [List.length_take, List.length_drop] at hk
-    have hlt : bank.idxOf q + 1 + k < bank.length := by omega
+    have hlt : bank.idxOf q + 1 + k < bank.length := by wr_omega
     have hget : ((bank.drop (bank.idxOf q + 1)).take (bank.idxOf p - bank.idxOf q))[k] =
         bank[bank.idxOf q + 1 + k]'hlt := by simp [List.getElem_take, List.getElem_drop]
     rw [hget]
     refine ⟨List.getElem_mem hlt, ?_, ?_⟩ <;>
-      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf q + 1 + k) hlt] <;> omega
+      rw [List.Nodup.idxOf_getElem hnd (bank.idxOf q + 1 + k) hlt] <;> wr_omega
 
 section Ft
 
@@ -388,8 +388,8 @@ theorem Vout_sph (X : ch.PieceRing) (sph : BandSphere S.graph n)
 /-- A vertex on `Ω_g` lying on the `top` cycle `D_{3n+1}` lies on the prefix of path `kA_top` or
 `kB_top` of some family `φ : Fin 2` up to its restriction point. -/
 theorem top_Ω_on_rail {v : ℕ}
-    (hvD : v ∈ (su.cyc.D ⟨3 * n + 1, by omega⟩).verts) (hvΩ : v ∈ su.ext.rc.Ω_g) :
-    let top : Fin (3 * n + 3) := ⟨3 * n + 1, by omega⟩
+    (hvD : v ∈ (su.cyc.D ⟨3 * n + 1, by wr_omega⟩).verts) (hvΩ : v ∈ su.ext.rc.Ω_g) :
+    let top : Fin (3 * n + 3) := ⟨3 * n + 1, by wr_omega⟩
     let kA := letterRailA hn top
     let kB := letterRailB hn top
     ∃ φ : Fin 2,
@@ -424,7 +424,7 @@ theorem top_Ω_on_rail {v : ℕ}
   have hCg : v ∈ (C su.gR).verts := su.pre_C hvΩ
   have hring_ne : su.gR ≠ su.ring top := by
     intro h; have := congrArg Fin.val h; dsimp [LetterHandleSetup.gR, LetterHandleSetup.ring, top] at this
-    omega
+    wr_omega
   rcases (su.cyc.hD_verts top v).mp hvD with ⟨φ, k, hk, hvm⟩ | ⟨P, hP, hvP⟩
   · simp only [List.mem_cons, List.not_mem_nil, or_false] at hk
     rcases hk with rfl | rfl
@@ -475,32 +475,32 @@ private theorem banks_disj {v : ℕ} :
   have hx1 : v ∈ su.Xb 1 → 0 < (su.Xb 1).count v := List.count_pos_iff.mpr
   have hy0 : v ∈ su.Yb 0 → 0 < (su.Yb 0).count v := List.count_pos_iff.mpr
   have hy1 : v ∈ su.Yb 1 → 0 < (su.Yb 1).count v := List.count_pos_iff.mpr
-  refine ⟨fun h => ⟨fun h' => by have := hx0 h; have := hx1 h'; omega,
-      fun h' => by have := hx0 h; have := hy0 h'; omega,
-      fun h' => by have := hx0 h; have := hy1 h'; omega⟩,
-    fun h => ⟨fun h' => by have := hx1 h; have := hx0 h'; omega,
-      fun h' => by have := hx1 h; have := hy0 h'; omega,
-      fun h' => by have := hx1 h; have := hy1 h'; omega⟩,
-    fun h => ⟨fun h' => by have := hy0 h; have := hx0 h'; omega,
-      fun h' => by have := hy0 h; have := hx1 h'; omega,
-      fun h' => by have := hy0 h; have := hy1 h'; omega⟩,
-    fun h => ⟨fun h' => by have := hy1 h; have := hx0 h'; omega,
-      fun h' => by have := hy1 h; have := hx1 h'; omega,
-      fun h' => by have := hy1 h; have := hy0 h'; omega⟩⟩
+  refine ⟨fun h => ⟨fun h' => by have := hx0 h; have := hx1 h'; wr_omega,
+      fun h' => by have := hx0 h; have := hy0 h'; wr_omega,
+      fun h' => by have := hx0 h; have := hy1 h'; wr_omega⟩,
+    fun h => ⟨fun h' => by have := hx1 h; have := hx0 h'; wr_omega,
+      fun h' => by have := hx1 h; have := hy0 h'; wr_omega,
+      fun h' => by have := hx1 h; have := hy1 h'; wr_omega⟩,
+    fun h => ⟨fun h' => by have := hy0 h; have := hx0 h'; wr_omega,
+      fun h' => by have := hy0 h; have := hx1 h'; wr_omega,
+      fun h' => by have := hy0 h; have := hy1 h'; wr_omega⟩,
+    fun h => ⟨fun h' => by have := hy1 h; have := hx0 h'; wr_omega,
+      fun h' => by have := hy1 h; have := hx1 h'; wr_omega,
+      fun h' => by have := hy1 h; have := hy0 h'; wr_omega⟩⟩
 
 /-- Every label of `letterHandleFt` misses the top cycle `D_{3n+1}`. -/
 theorem ft_top (sph : BandSphere S.graph n)
-    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by omega⟩) :
+    (hD : ∀ i : Fin (3 * n + 2), sph.D i = su.cyc.D ⟨i.1, by wr_omega⟩) :
     ∀ v ∈ letterHandleFt ch.W1 (ch.S1 1) ch.W4 (ch.S1 0) ch.W3 (ch.S2 1) ch.W2 (ch.S2 0)
         ([su.x1' 0] ++ su.inX' 0 ++ [su.xR' 0]) ([su.yR' 0] ++ su.inY' 0 ++ [su.y1' 0])
         ([su.x1' 1] ++ su.inX' 1 ++ [su.xR' 1]) ([su.yR' 1] ++ su.inY' 1 ++ [su.y1' 1]),
       v ∉ (sph.D (BandSphere.top n)).verts := by
   intro v hv hvD
   rw [hD (BandSphere.top n)] at hvD
-  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by omega⟩
+  let top : Fin (3 * n + 3) := ⟨3 * n + 1, by wr_omega⟩
   change v ∈ (su.cyc.D top).verts at hvD
   have htop_ne : top ≠ letterEx n := by
-    intro h; have := congrArg Fin.val h; dsimp [top, letterEx] at this; omega
+    intro h; have := congrArg Fin.val h; dsimp [top, letterEx] at this; wr_omega
   have hD_disj : v ∉ (su.cyc.D (letterEx n)).verts := fun hEx =>
     Set.disjoint_left.mp (su.cyc.hD_disj top (letterEx n) htop_ne) hvD hEx
   -- Every vertex of the 8 chords lies on `D (letterEx n)`.
@@ -537,14 +537,14 @@ theorem ft_top (sph : BandSphere S.graph n)
   -- Path bounds for `top`.
   let kA := letterRailA hn top
   let kB := letterRailB hn top
-  have hkA_val : kA.1 = 3 * n + 3 := by simp only [kA, letterRailA, top]; omega
-  have hkB_val : kB.1 = 5 * n - 4 := by simp only [kB, letterRailB, top]; omega
+  have hkA_val : kA.1 = 3 * n + 3 := by simp only [kA, letterRailA, top]; wr_omega
+  have hkB_val : kB.1 = 5 * n - 4 := by simp only [kB, letterRailB, top]; wr_omega
   have haS := su.aS_val
   have hbS := su.bS_val
-  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by omega
-  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by omega
-  have hkA_lt : kA < su.aS := Fin.lt_def.mpr (by omega)
-  have hlt_kB : su.bS < kB := Fin.lt_def.mpr (by omega)
+  have hkA_in : 2 ≤ kA.1 ∧ kA.1 ≤ 8 * n - 3 := by wr_omega
+  have hkB_in : 2 ≤ kB.1 ∧ kB.1 ≤ 8 * n - 3 := by wr_omega
+  have hkA_lt : kA < su.aS := Fin.lt_def.mpr (by wr_omega)
+  have hlt_kB : su.bS < kB := Fin.lt_def.mpr (by wr_omega)
   -- Boundary-index exclusions on `D top`.
   have hX_out : ∀ φ : Fin 2, v ∈ su.Xb φ →
       (su.Xb φ).idxOf v < min (su.pwA φ) (su.pcA φ) ∨
@@ -637,14 +637,14 @@ theorem ft_top (sph : BandSphere S.graph n)
       v ∉ letterSeg (su.Xb φ) p q := by
     intro φ p q hp hq h1 h2 hseg
     obtain ⟨hvX, hlo, hhi⟩ := mem_letterSeg_idx_bounds (su.Xb_nodup φ) hp hq hseg
-    rcases hX_out φ hvX with h | h <;> omega
+    rcases hX_out φ hvX with h | h <;> wr_omega
   have hsegY : ∀ (φ : Fin 2) {p q : ℕ} (hp : p ∈ su.Yb φ) (hq : q ∈ su.Yb φ),
       min (su.qwB φ) (su.qcB φ) ≤ min ((su.Yb φ).idxOf p) ((su.Yb φ).idxOf q) →
       max ((su.Yb φ).idxOf p) ((su.Yb φ).idxOf q) ≤ max (su.qwA φ) (su.qcA φ) →
       v ∉ letterSeg (su.Yb φ) p q := by
     intro φ p q hp hq h1 h2 hseg
     obtain ⟨hvY, hlo, hhi⟩ := mem_letterSeg_idx_bounds (su.Yb_nodup φ) hp hq hseg
-    rcases hY_out φ hvY with h | h <;> omega
+    rcases hY_out φ hvY with h | h <;> wr_omega
   have ho0 := su.ends_order 0
   have ho1 := su.ends_order 1
   change v ∈ letterHandleFt ch.W1 (ch.S1 1) ch.W4 (ch.S1 0) ch.W3 (ch.S2 1) ch.W2 (ch.S2 0)
@@ -658,53 +658,53 @@ theorem ft_top (sph : BandSphere S.graph n)
     exact hsegX 1 (su.mem_Xb_of_inX (su.wX_inX 1 su.aS_inner))
       (su.mem_Xb_of_inX (su.cX_inX 1 su.aS_inner)) (le_refl _) (by
         dsimp only [LetterHandleSetup.pwA, LetterHandleSetup.pcA,
-          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho1 ⊢; omega) h2
+          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho1 ⊢; wr_omega) h2
   · exact hD_disj (hS1_sub 1 v ((List.dropLast_sublist _).subset h3))
   · rw [S1_endLab su ch 1, W4_endLab su ch] at h4
     exact hsegY 1 (su.mem_Yb_of_inY (su.cY_inY 1 su.aS_inner))
       (su.mem_Yb_of_inY (su.wY_inY 1 su.aS_inner)) (by
         dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA,
-          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho1 ⊢; omega)
-      (by dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA]; omega) h4
+          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho1 ⊢; wr_omega)
+      (by dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA]; wr_omega) h4
   · exact hD_disj (hW4_sub v (List.mem_reverse.mp ((List.dropLast_sublist _).subset h5)))
   · rw [W4_startLab su ch, S1_startLab su ch 0] at h6
     exact hsegX 0 (su.mem_Xb_of_inX (su.wX_inX 0 su.aS_inner))
       (su.mem_Xb_of_inX (su.cX_inX 0 su.aS_inner)) (le_refl _) (by
         dsimp only [LetterHandleSetup.pwA, LetterHandleSetup.pcA,
-          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho0 ⊢; omega) h6
+          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho0 ⊢; wr_omega) h6
   · exact hD_disj (hS1_sub 0 v ((List.dropLast_sublist _).subset h7))
   · rw [S1_endLab su ch 0, W3_endLab su ch] at h8
     exact hsegY 0 (su.mem_Yb_of_inY (su.cY_inY 0 su.aS_inner))
       (su.mem_Yb_of_inY (su.wY_inY 0 su.aS_inner)) (by
         dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA,
-          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho0 ⊢; omega)
-      (by dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA]; omega) h8
+          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho0 ⊢; wr_omega)
+      (by dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA]; wr_omega) h8
   · exact hD_disj (hW3_sub v (List.mem_reverse.mp ((List.dropLast_sublist _).subset h9)))
   · rw [W3_startLab su ch, S2_startLab su ch 1] at h10
     exact hsegY 1 (su.mem_Yb_of_inY (su.wY_inY 1 su.bS_inner))
       (su.mem_Yb_of_inY (su.cY_inY 1 su.bS_inner)) (le_refl _) (by
         dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA,
-          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho1 ⊢; omega) h10
+          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho1 ⊢; wr_omega) h10
   · exact hD_disj (hS2_sub 1 v ((List.dropLast_sublist _).subset h11))
   · rw [S2_endLab su ch 1, W2_endLab su ch] at h12
     exact hsegX 1 (su.mem_Xb_of_inX (su.cX_inX 1 su.bS_inner))
       (su.mem_Xb_of_inX (su.wX_inX 1 su.bS_inner)) (by
         dsimp only [LetterHandleSetup.pwA, LetterHandleSetup.pcA,
-          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho1 ⊢; omega)
-      (by dsimp only [LetterHandleSetup.pwB, LetterHandleSetup.pcB]; omega) h12
+          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho1 ⊢; wr_omega)
+      (by dsimp only [LetterHandleSetup.pwB, LetterHandleSetup.pcB]; wr_omega) h12
   · exact hD_disj (hW2_sub v (List.mem_reverse.mp ((List.dropLast_sublist _).subset h13)))
   · rw [W2_startLab su ch, S2_startLab su ch 0] at h14
     exact hsegY 0 (su.mem_Yb_of_inY (su.wY_inY 0 su.bS_inner))
       (su.mem_Yb_of_inY (su.cY_inY 0 su.bS_inner)) (le_refl _) (by
         dsimp only [LetterHandleSetup.qwA, LetterHandleSetup.qcA,
-          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho0 ⊢; omega) h14
+          LetterHandleSetup.qwB, LetterHandleSetup.qcB] at ho0 ⊢; wr_omega) h14
   · exact hD_disj (hS2_sub 0 v ((List.dropLast_sublist _).subset h15))
   · rw [S2_endLab su ch 0, W1_endLab su ch] at h16
     exact hsegX 0 (su.mem_Xb_of_inX (su.cX_inX 0 su.bS_inner))
       (su.mem_Xb_of_inX (su.wX_inX 0 su.bS_inner)) (by
         dsimp only [LetterHandleSetup.pwA, LetterHandleSetup.pcA,
-          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho0 ⊢; omega)
-      (by dsimp only [LetterHandleSetup.pwB, LetterHandleSetup.pcB]; omega) h16
+          LetterHandleSetup.pwB, LetterHandleSetup.pcB] at ho0 ⊢; wr_omega)
+      (by dsimp only [LetterHandleSetup.pwB, LetterHandleSetup.pcB]; wr_omega) h16
 
 end
 

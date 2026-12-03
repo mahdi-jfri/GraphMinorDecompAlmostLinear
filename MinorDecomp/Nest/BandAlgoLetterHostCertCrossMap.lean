@@ -51,7 +51,7 @@ theorem fOut_simple_orig : sph.M.IsSimpleFace sph.fOut :=
 theorem three_le_fOpen : 3 ≤ I.fOpenLabs.length := by
   simp only [LetterCrossHostInput.fOpenLabs, List.length_append, List.length_cons,
     List.length_nil]
-  omega
+  wr_omega
 
 private theorem getD_one_open (a b : ℕ) (l rest : List ℕ) :
     (a :: (l ++ b :: rest)).getD 1 0 = (l ++ [b]).headD 0 := by

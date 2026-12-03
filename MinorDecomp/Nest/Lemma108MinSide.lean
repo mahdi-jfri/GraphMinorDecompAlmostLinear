@@ -128,7 +128,7 @@ theorem l108_side_connected {G : Graph} {V_H P T S A : Finset ℕ}
       (Finset.ssubset_iff_of_subset Finset.inter_subset_left |>.mpr
         ⟨u, huS, fun h => hu_notCP (Finset.mem_inter.mp h).2⟩)
     have hle := hS_min.2 S' hS'_sep
-    omega
+    wr_omega
   have : Nonempty (A : Set ℕ) := ⟨⟨p0, hPA hp0⟩⟩
   refine ⟨fun ⟨x, hx⟩ ⟨y, hy⟩ => ?_⟩
   have hrx := (Finset.mem_filter.mp (hA_sub_CP hx)).2.2
@@ -183,8 +183,8 @@ theorem l108_side_paths {G : Graph} {V_H P T S A : Finset ℕ} {k : ℕ} (hS_car
               have hlen_lt : rest'.length < n := by
                 have hle : rest'.length ≤ rest.length := by
                   have hspec := congrArg SimpleGraph.Walk.length (rest.take_spec hu_supp)
-                  rw [SimpleGraph.Walk.length_append] at hspec; dsimp only [rest']; omega
-                simp only [SimpleGraph.Walk.length_cons] at hlen; omega
+                  rw [SimpleGraph.Walk.length_append] at hspec; dsimp only [rest']; wr_omega
+                simp only [SimpleGraph.Walk.length_cons] at hlen; wr_omega
               obtain ⟨s, hsS, r, hr_sub, hr_in⟩ := ihn rest'.length hlen_lt rest' rfl
                 (fun t ht => hqV t (List.mem_cons_of_mem _
                   (rest.support_dropUntil_subset_support hu_supp ht))) huA hy
@@ -200,7 +200,7 @@ theorem l108_side_paths {G : Graph} {V_H P T S A : Finset ℕ} {k : ℕ} (hS_car
     obtain ⟨x, hx_supp, hxS'⟩ := (Graph.isSeparatorIn_iff_walk.mp hS').2 s hsS b hb r hr_in
     exact ⟨x, hr_sub x hx_supp, hxS'⟩
   have := hS_min.2 S' hS'_P
-  omega
+  wr_omega
 
 /-- A walk in `G[V_H]` from inside `X` to outside `X` has an edge from `X` to `V_H \ X`. -/
 theorem l108_walk_exit {G : Graph} {V_H X : Finset ℕ} {a b : ℕ} (w : G.adj.Walk a b)
@@ -257,7 +257,7 @@ theorem min : G.IsMinSeparatorIn V_H P T S := by
   have hdp := isDisjointABPaths_to_hasDisjointPathsIn hps
   refine ⟨l108_sep_swap hsep, fun S' hS' => ?_⟩
   have := Graph.card_le_of_disjointPathsIn_and_separatorIn hdp (l108_sep_swap hS')
-  omega
+  wr_omega
 
 /-- The five properties of the source side `l108F V_H S W`. -/
 theorem props (hPV : P ⊆ V_H) :
@@ -305,7 +305,7 @@ theorem exists_edge (hPV : P ⊆ V_H) (hTV : T ⊆ V_H)
     by_contra h
     push Not at h
     have := Finset.card_le_card (fun t ht => h t ht)
-    omega
+    wr_omega
   have htW : t ∈ W := hr.side.2.2.1 ⟨hTV htT, htT⟩
   have htF : t ∉ l108F V_H S W := by
     intro h
@@ -332,7 +332,7 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
   classical
   obtain ⟨hPF, hSF, hFV, hTF, hno⟩ := hr.props hPV
   obtain ⟨hSW, hWV, hTW, hPW, hnoW⟩ := hr.side
-  set F := l108F V_H S W with hFdef
+  wr_set F := l108F V_H S W with hFdef
   obtain ⟨hwV, hwF⟩ := Finset.mem_sdiff.mp hw
   have hwW : w ∈ W := by
     by_contra h
@@ -363,7 +363,7 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
     have hne := hQp.1
     have hlpos := List.length_pos_of_ne_nil hne
     have hlast : Q.verts.getD (Q.verts.length - 1) 0 = Q.last := by
-      rw [List.getD_eq_getElem _ _ (by omega), path_last_eq_getElem hne]
+      rw [List.getD_eq_getElem _ _ (by wr_omega), path_last_eq_getElem hne]
     have hlastmem : Q.last ∈ Q.verts := path_last_mem hne
     rcases Finset.mem_insert.mp hQl with hlw | hlF
     · exact ⟨w, hlw ▸ hlastmem, Finset.mem_insert_self w S⟩
@@ -379,7 +379,7 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
       rw [h0]
       exact hTW ⟨hQp.2.2.2.1 _ (path_first_mem hne), hQf⟩
     have hex : ∃ j, j < Q.verts.length ∧ Q.verts.getD j 0 ∉ W :=
-      ⟨Q.verts.length - 1, by omega, hlast ▸ hlW⟩
+      ⟨Q.verts.length - 1, by wr_omega, hlast ▸ hlW⟩
     let j := Nat.find hex
     obtain ⟨hj, hjW⟩ := Nat.find_spec hex
     have hj0 : j ≠ 0 := fun h => by
@@ -388,9 +388,9 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
       exact this hfirstW
     have hprev : Q.verts.getD (j - 1) 0 ∈ W := by
       by_contra h
-      exact Nat.find_min hex (show j - 1 < j by omega) ⟨by omega, h⟩
-    have hadj' := l108_path_adj hQp (t := j - 1) (by omega)
-    rw [show j - 1 + 1 = j by omega] at hadj'
+      exact Nat.find_min hex (show j - 1 < j by wr_omega) ⟨by wr_omega, h⟩
+    have hadj' := l108_path_adj hQp (t := j - 1) (by wr_omega)
+    rw [show j - 1 + 1 = j by wr_omega] at hadj'
     have hprevS : Q.verts.getD (j - 1) 0 ∈ S := by
       by_contra h
       have hjV : Q.verts.getD j 0 ∈ V_H := by
@@ -399,7 +399,7 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
         exact this
       exact hnoW _ ⟨hprev, h⟩ _ ⟨hjV, hjW⟩ hadj'
     refine ⟨_, ?_, Finset.mem_insert_of_mem hprevS⟩
-    rw [List.getD_eq_getElem _ _ (by omega)]
+    rw [List.getD_eq_getElem _ _ (by wr_omega)]
     exact List.getElem_mem _
   · -- at least `|S| + 1`: `W` is closest to `T`
     intro S'' hS''
@@ -412,7 +412,7 @@ theorem next (hPV : P ⊆ V_H) (hconn : (G.adj.induce (V_H : Set ℕ)).Connected
       obtain ⟨Q', hQ', hsub⟩ := exists_isABPath_of_path hQ.1 hQ.2.1 hQl
       obtain ⟨v, hv, hvS⟩ := hS''.2 Q' hQ'
       exact ⟨v, hsub v hv, hvS⟩
-    have hoff := hr.closest S'' hP (by omega) w hwW hwS
+    have hoff := hr.closest S'' hP (by wr_omega) w hwW hwS
     exact l108_off_not_sink hS'' hoff (by simp)
 
 end L108Round

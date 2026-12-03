@@ -181,7 +181,7 @@ theorem l108_fan_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.n
   subst hn he
   have hel : G'.encode.length = 2 + (G'.m + G'.m) := by
     simp only [Wram.encode_eq_cons, List.length_cons, length_edgeCells, Graph.m]
-    omega
+    wr_omega
   have hinc := l108_inc_le_block (h + G'.n + m + G'.n + G'.n + m + 2 + m + m) hG
   calc
     _ ≤ Assn.block h R2.length * Assn.block (h + G'.n) ME.length *
@@ -213,8 +213,8 @@ theorem l108_fan_merge {h e n m : ℕ} {G' : Graph} (hG : G'.IsValid) (hn : G'.n
         l108_join (a := h) (b := h + G'.n + m + G'.n + G'.n + m + 2 + m + m + G'.n + 1 +
           (G'.m + G'.m) + (G'.m + G'.m) + G'.n) _ _ _]
       · congr 1
-        omega
-      all_goals omega
+        wr_omega
+      all_goals wr_omega
 
 set_option maxHeartbeats 2000000 in
 /-- `l108FanNet` meets `l108FanNetSpec` in time `l108FanNetCost`. -/
@@ -235,7 +235,7 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
     Meets w p f ((l108FanNetSpec w).withCost l108FanNetCost) := by
   sep_enter ⟨G, lsD, lsJ, Zl, SW, x, t, o, lo, z, T⟩ with hw hG hZv hSW hz ho hD hJ hn2 hnA hnB
     hm3 hmA hmB hleg ht ht' hlo hsK hT hg hiw hdw hzo hsw hmt hmv hgh hh
-  set a : L108FanArg := ⟨G, lsD, lsJ, Zl, SW, x, t, o, lo, z, T⟩ with ha
+  wr_set a : L108FanArg := ⟨G, lsD, lsJ, Zl, SW, x, t, o, lo, z, T⟩ with ha
   unfold l108FanNetCost
   unfold l108FanRoom at hT
   unfold Wram.componentsSpec Wram.compLabelsAssn at hcomp
@@ -244,9 +244,9 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
   have hR2l : (l108Reg2VW lsD G.n x).length = G.n := by simp only [l108Reg2VW, l108Or3W_length]
   have hE2l : (l108Reg2EW lsD G.m x).length = G.m := by simp only [l108Reg2EW, l108Or3W_length]
   -- the masks, at `h`
-  set R1 := T - (G.n + G.m + G.n + G.n + G.m + (2 + (G.m + G.m))) with hR1
+  wr_set R1 := T - (G.n + G.m + G.n + G.n + G.m + (2 + (G.m + G.m))) with hR1
   sep_apply (show Assn.tank h T = Assn.tank h
-      (G.n + (G.m + (G.n + (G.n + (G.m + ((2 + (G.m + G.m)) + R1)))))) by congr 1; omega)
+      (G.n + (G.m + (G.n + (G.n + (G.m + ((2 + (G.m + G.m)) + R1)))))) by congr 1; wr_omega)
   sep_apply (Assn.tank_take h G.n (G.m + (G.n + (G.n + (G.m + ((2 + (G.m + G.m)) + R1))))))
   sep_apply (Assn.tank_take (h + G.n) G.m (G.n + (G.n + (G.m + ((2 + (G.m + G.m)) + R1)))))
   sep_apply (Assn.tank_take (h + G.n + G.m) G.n (G.n + (G.m + ((2 + (G.m + G.m)) + R1))))
@@ -264,13 +264,13 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
       (partStart lsD (16 + 8 * x)) (partStart lsD (18 + 11 * x)) G.m) =
     Assn.list (h + G.n) (l108Reg2EW lsD G.m x) from rfl)
   -- the offsets of the legs
-  have hcy := encParts_getD_start lsJ (i := 0) (by omega)
-  have hg0 := encParts_getD_start lsJ (i := 5 + o) (by omega)
-  have hg1 := encParts_getD_start lsJ (i := 6 + o) (by omega)
-  have hc0 := encParts_getD_start lsD (i := 4 + o) (by omega)
-  rw [show 5 + o + 1 = o + 6 by omega] at hg0
-  rw [show 6 + o + 1 = o + 7 by omega] at hg1
-  rw [show 4 + o + 1 = o + 5 by omega] at hc0
+  have hcy := encParts_getD_start lsJ (i := 0) (by wr_omega)
+  have hg0 := encParts_getD_start lsJ (i := 5 + o) (by wr_omega)
+  have hg1 := encParts_getD_start lsJ (i := 6 + o) (by wr_omega)
+  have hc0 := encParts_getD_start lsD (i := 4 + o) (by wr_omega)
+  rw [show 5 + o + 1 = o + 6 by wr_omega] at hg0
+  rw [show 6 + o + 1 = o + 7 by wr_omega] at hg1
+  rw [show 4 + o + 1 = o + 5 by wr_omega] at hc0
   sep_step
   obtain rfl : cy = partStart lsJ 0 := by rw [hcy_1, ← List.getD_eq_getElem _ 0, hcy]
   sep_step
@@ -289,6 +289,12 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
   have hE2l' : a.red.ME.length = G.m := hE2l
   have hMTl : a.red.MT.length = a.red.R2.length := by
     show (List.replicate G.n 0).length = _; rw [List.length_replicate]; exact hR2l.symm
+  -- bounds for a.red
+  have ha_t1 : 1 ≤ a.red.t := ht
+  have ha_tw : a.red.t < 2 ^ w := ht'
+  have ha_loxx : a.red.lo + a.red.xx < 2 ^ w := hlo
+  have ha_iw : iw + a.red.IW.length < 2 ^ w := hiw
+  have ha_dw : dw + a.red.DW.length < 2 ^ w := hdw
   sep_step from a.red
   sep_apply (show Assn.list iw a.red.IW = Assn.list iw (encParts lsJ) from rfl)
   sep_apply (show Assn.list dw a.red.DW = Assn.list dw (encParts lsD) from rfl)
@@ -331,24 +337,24 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
       (List.replicate (2 + (G.m + G.m)) 0) =
     Assn.free (h + G.n + G.m + G.n + G.n + G.m) (2 + (G.m + G.m)) from rfl)
   sep_step from (G, a.EO)
-  set G' := l108Keep G a.EO with hG'
+  wr_set G' := l108Keep G a.EO with hG'
   have hG'n : G'.n = G.n := rfl
   have hkm : G'.m ≤ G.m := l108Keep_m_le G a.EO
   have hkv : G'.IsValid := l108Keep_isValid hG a.EO
   -- its incidence arrays and its components
-  set Q2 := R1 - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hQ2
+  wr_set Q2 := R1 - (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) with hQ2
   sep_apply (show Assn.tank (h + G.n + G.m + G.n + G.n + G.m + (2 + (G.m + G.m))) R1 =
       Assn.tank (h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m)
         (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m) + Q2) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_step from (G', Q2)
   subst he
-  set e := h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) +
+  wr_set e := h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m) +
     (G'.m + G'.m) with he
-  set Q3 := Q2 - (G.n + G.n) with hQ3
+  wr_set Q3 := Q2 - (G.n + G.n) with hQ3
   sep_apply (show Assn.tank (h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m +
       (G'.n + 1 + (G'.m + G'.m) + (G'.m + G'.m))) Q2 = Assn.tank e (G'.n + G'.n + Q3) by
-    rw [hG'n]; congr 1 <;> omega)
+    rw [hG'n]; congr 1 <;> wr_omega)
   sep_apply (Wram.incAssn_eq (h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m)
     (h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m + G'.n + 1)
     (h + G.n + G.m + G.n + G.n + G.m + 2 + G.m + G.m + G'.n + 1 + (G'.m + G'.m)) G')
@@ -356,7 +362,7 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
   have hCL := ‹Wram.IsCompLabels G' _ L›
   have hLl : L.length = G.n := hCL.1
   -- the component of `z`
-  have hev : e + G.n < 2 ^ w := by rw [he]; omega
+  have hev : e + G.n < 2 ^ w := by rw [he]; wr_omega
   sep_step from (G.n, a.NH, L, z)
   -- the graph of the network
   sep_step from (G, a.ME)
@@ -382,11 +388,11 @@ theorem l108FanNet_meets {w : ℕ} {p : Program}
       (T - (G.n + G.m + G.n + G.n + G.m + (2 + (G.m + G.m)) +
         (G.n + 1 + (G'.m + G'.m) + (G'.m + G'.m)) + G.n + G.n)) by
     congr 1
-    all_goals omega)
+    all_goals wr_omega)
   have hib : Wram.incBuildCost G'.n G'.m ≤ Wram.incBuildCost G.n G.m := by
-    unfold Wram.incBuildCost; rw [hG'n]; omega
+    unfold Wram.incBuildCost; rw [hG'n]; wr_omega
   have hcb : Wram.componentsCost G'.n G'.m ≤ Wram.componentsCost G.n G.m := by
-    unfold Wram.componentsCost; rw [hG'n]; omega
+    unfold Wram.componentsCost; rw [hG'n]; wr_omega
   have e1 : a.G.n = G.n := rfl
   have e2 : a.G.m = G.m := rfl
   have e3 : a.Zl.length = Zl.length := rfl

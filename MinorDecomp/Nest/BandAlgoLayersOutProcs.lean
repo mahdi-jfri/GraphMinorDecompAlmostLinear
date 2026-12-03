@@ -142,29 +142,29 @@ public theorem layerOutMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list innerEPtr x.innerEMask, Assn.list rectEPtr x.rectEMask,
       Assn.list outV (vOut.take v ++ List.replicate (x.G.n - v) 0),
       Assn.free outE x.G.m]⟩) with ⟨iv0, zv0, rv0, pv0, ok0⟩
-  · have hv : v < x.G.n := by omega
-    have hgi : x.innerVMask[v]'(by omega) = x.innerVMask.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hgz : x.z1Mask[v]'(by omega) = x.z1Mask.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hgr : x.rectVMask[v]'(by omega) = x.rectVMask.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hgp : x.portsMask[v]'(by omega) = x.portsMask.getD v 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hv_val : vOut[v]'(by omega) =
+  · have hv : v < x.G.n := by wr_omega
+    have hgi : x.innerVMask[v]'(by wr_omega) = x.innerVMask.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hgz : x.z1Mask[v]'(by wr_omega) = x.z1Mask.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hgr : x.rectVMask[v]'(by wr_omega) = x.rectVMask.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hgp : x.portsMask[v]'(by wr_omega) = x.portsMask.getD v 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hv_val : vOut[v]'(by wr_omega) =
         if (x.innerVMask.getD v 0 = 1 ∧ x.z1Mask.getD v 0 = 0 ∧ x.rectVMask.getD v 0 = 0) ∨
             x.portsMask.getD v 0 = 1 then 1 else 0 := by
       simp only [vOut, bandVoutMaskDet, List.getElem_ofFn]
-    have hset : (vOut.take v ++ List.replicate (x.G.n - v) 0).set v (vOut[v]'(by omega)) =
+    have hset : (vOut.take v ++ List.replicate (x.G.n - v) 0).set v (vOut[v]'(by wr_omega)) =
         vOut.take (v + 1) ++ List.replicate (x.G.n - (v + 1)) 0 := by
-      have h := surf_set_acc (vOut.take v) (show 0 < x.G.n - v by omega) (vOut[v]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, List.take_succ_eq_append_getElem (by omega), show x.G.n - v - 1 = x.G.n - (v + 1) by omega]
+      have h := surf_set_acc (vOut.take v) (show 0 < x.G.n - v by wr_omega) (vOut[v]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, List.take_succ_eq_append_getElem (by wr_omega), show x.G.n - v - 1 = x.G.n - (v + 1) by wr_omega]
     sep_step; obtain rfl : iv = x.innerVMask.getD v 0 := hiv.trans hgi
     sep_step; obtain rfl : zv = x.z1Mask.getD v 0 := hzv.trans hgz
     sep_step; obtain rfl : rv = x.rectVMask.getD v 0 := hrv.trans hgr
     sep_step; obtain rfl : pv = x.portsMask.getD v 0 := hpv.trans hgp
     sep_run
     all_goals first
-      | (have h1 : vOut[v]'(by omega) = 1 := by rw [hv_val, ite_eq_left (by omega)]
+      | (have h1 : vOut[v]'(by wr_omega) = 1 := by rw [hv_val, ite_eq_left (by wr_omega)]
          rwa [h1] at hset)
-      | (have h0 : vOut[v]'(by omega) = 0 := by rw [hv_val, ite_eq_right (by omega)]
+      | (have h0 : vOut[v]'(by wr_omega) = 0 := by rw [hv_val, ite_eq_right (by wr_omega)]
          rwa [h0] at hset)
   · sep_apply (show Assn.list outV (vOut.take x.G.n ++ List.replicate (x.G.n - x.G.n) 0) =
         Assn.list outV vOut by rw [Nat.sub_self, List.replicate_zero, List.append_nil, ← hvOutL, List.take_length])
@@ -184,27 +184,27 @@ public theorem layerOutMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.list outV vOut,
         Assn.list outE (eOut.take e ++ List.replicate (x.G.m - e) 0)]⟩)
       with ⟨iv0, zv0, rv0, pv0, ok0, ie0, re0, u0, v20, zu0, zv20⟩
-    · have he : e < x.G.m := by omega
+    · have he : e < x.G.m := by wr_omega
       have hUL : (graphEdgeU x.G).length = x.G.m := by simp [graphEdgeU]
       have hVL : (graphEdgeV x.G).length = x.G.m := by simp [graphEdgeV]
       obtain ⟨hu_lt, hw_lt⟩ := hG ⟨e, he⟩
-      have hgie : x.innerEMask[e]'(by omega) = x.innerEMask.getD e 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-      have hgre : x.rectEMask[e]'(by omega) = x.rectEMask.getD e 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-      have hgu : (graphEdgeU x.G)[e]'(by omega) = (x.G.edge ⟨e, he⟩).1 := by simp [graphEdgeU]
-      have hgv : (graphEdgeV x.G)[e]'(by omega) = (x.G.edge ⟨e, he⟩).2 := by simp [graphEdgeV]
-      have hgzu : x.z1Mask[(x.G.edge ⟨e, he⟩).1]'(by omega) = x.z1Mask.getD (x.G.edge ⟨e, he⟩).1 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
-      have hgzw : x.z1Mask[(x.G.edge ⟨e, he⟩).2]'(by omega) = x.z1Mask.getD (x.G.edge ⟨e, he⟩).2 0 :=
-        (List.getD_eq_getElem _ _ (by omega)).symm
-      have he_val : eOut[e]'(by omega) =
+      have hgie : x.innerEMask[e]'(by wr_omega) = x.innerEMask.getD e 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      have hgre : x.rectEMask[e]'(by wr_omega) = x.rectEMask.getD e 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      have hgu : (graphEdgeU x.G)[e]'(by wr_omega) = (x.G.edge ⟨e, he⟩).1 := by simp [graphEdgeU]
+      have hgv : (graphEdgeV x.G)[e]'(by wr_omega) = (x.G.edge ⟨e, he⟩).2 := by simp [graphEdgeV]
+      have hgzu : x.z1Mask[(x.G.edge ⟨e, he⟩).1]'(by wr_omega) = x.z1Mask.getD (x.G.edge ⟨e, he⟩).1 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      have hgzw : x.z1Mask[(x.G.edge ⟨e, he⟩).2]'(by wr_omega) = x.z1Mask.getD (x.G.edge ⟨e, he⟩).2 0 :=
+        (List.getD_eq_getElem _ _ (by wr_omega)).symm
+      have he_val : eOut[e]'(by wr_omega) =
           if x.innerEMask.getD e 0 = 1 ∧ x.z1Mask.getD (x.G.edge ⟨e, he⟩).1 0 = 0 ∧
               x.z1Mask.getD (x.G.edge ⟨e, he⟩).2 0 = 0 ∧ x.rectEMask.getD e 0 = 0 then 1 else 0 := by
         simp only [eOut, bandEoutMaskDet, List.getElem_ofFn]
-      have hset : (eOut.take e ++ List.replicate (x.G.m - e) 0).set e (eOut[e]'(by omega)) =
+      have hset : (eOut.take e ++ List.replicate (x.G.m - e) 0).set e (eOut[e]'(by wr_omega)) =
           eOut.take (e + 1) ++ List.replicate (x.G.m - (e + 1)) 0 := by
-        have h := surf_set_acc (eOut.take e) (show 0 < x.G.m - e by omega) (eOut[e]'(by omega))
-        rw [List.length_take_of_le (by omega)] at h
-        rw [h, List.take_succ_eq_append_getElem (by omega), show x.G.m - e - 1 = x.G.m - (e + 1) by omega]
+        have h := surf_set_acc (eOut.take e) (show 0 < x.G.m - e by wr_omega) (eOut[e]'(by wr_omega))
+        rw [List.length_take_of_le (by wr_omega)] at h
+        rw [h, List.take_succ_eq_append_getElem (by wr_omega), show x.G.m - e - 1 = x.G.m - (e + 1) by wr_omega]
       sep_step; obtain rfl : ie = x.innerEMask.getD e 0 := hie.trans hgie
       sep_step; obtain rfl : re = x.rectEMask.getD e 0 := hre.trans hgre
       sep_step; obtain rfl : u = (x.G.edge ⟨e, he⟩).1 := hu.trans hgu
@@ -213,9 +213,9 @@ public theorem layerOutMasks_meets {w : ℕ} {p : Program} {fn : ℕ}
       sep_step; obtain rfl : zv2 = x.z1Mask.getD (x.G.edge ⟨e, he⟩).2 0 := hzv2.trans hgzw
       sep_run
       all_goals first
-        | (have h1 : eOut[e]'(by omega) = 1 := by rw [he_val, ite_eq_left (by omega)]
+        | (have h1 : eOut[e]'(by wr_omega) = 1 := by rw [he_val, ite_eq_left (by wr_omega)]
            rwa [h1] at hset)
-        | (have h0 : eOut[e]'(by omega) = 0 := by rw [he_val, ite_eq_right (by omega)]
+        | (have h0 : eOut[e]'(by wr_omega) = 0 := by rw [he_val, ite_eq_right (by wr_omega)]
            rwa [h0] at hset)
     · sep_apply (show Assn.list outE (eOut.take x.G.m ++ List.replicate (x.G.m - x.G.m) 0) =
           Assn.list outE eOut by rw [Nat.sub_self, List.replicate_zero, List.append_nil, ← heOutL, List.take_length])
@@ -347,9 +347,9 @@ public theorem layerBuildOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
   sep_apply (show Assn.free out (2 + nS + nG) =
       Assn.free out 1 * Assn.free (out + 1) nS *
       Assn.free (out + 1 + nS) 1 * Assn.free (out + 2 + nS) nG by
-    rw [show 2 + nS + nG = (1 + nS + 1) + nG by omega, assn_free_split,
-      assn_free_split, assn_free_split, show out + (1 + nS + 1) = out + 2 + nS by omega,
-      show out + (1 + nS) = out + 1 + nS by omega])
+    rw [show 2 + nS + nG = (1 + nS + 1) + nG by wr_omega, assn_free_split,
+      assn_free_split, assn_free_split, show out + (1 + nS + 1) = out + 2 + nS by wr_omega,
+      show out + (1 + nS) = out + 1 + nS by wr_omega])
   sep_step
   sep_apply (show Assn.free (out + 1) nS =
       Assn.list (out + 1) (inSide.take 0 ++ List.replicate (nS - 0) 0) by simp [Assn.free])
@@ -360,12 +360,12 @@ public theorem layerBuildOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
       Assn.list out [cStart],
       Assn.list (out + 1) (inSide.take i ++ List.replicate (nS - i) 0),
       Assn.free (out + 1 + nS) 1, Assn.free (out + 2 + nS) nG]⟩) with v0
-  · have hi : i < nS := by omega
+  · have hi : i < nS := by wr_omega
     have hset : (inSide.take i ++ List.replicate (nS - i) 0).set i (inSide[i]'hi) =
         inSide.take (i + 1) ++ List.replicate (nS - (i + 1)) 0 := by
-      have h := surf_set_acc (inSide.take i) (show 0 < nS - i by omega) (inSide[i]'hi)
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, List.take_succ_eq_append_getElem hi, show nS - i - 1 = nS - (i + 1) by omega]
+      have h := surf_set_acc (inSide.take i) (show 0 < nS - i by wr_omega) (inSide[i]'hi)
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, List.take_succ_eq_append_getElem hi, show nS - i - 1 = nS - (i + 1) by wr_omega]
     sep_step; sep_run
   · sep_apply (show Assn.list (out + 1) (inSide.take nS ++ List.replicate (nS - nS) 0) =
         Assn.list (out + 1) inSide by simp [nS])
@@ -380,18 +380,18 @@ public theorem layerBuildOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
         Assn.list out [cStart], Assn.list (out + 1) inSide,
         Assn.list (out + 1 + nS) [cEnd],
         Assn.list (out + 2 + nS) (inGap.reverse.take j ++ List.replicate (nG - j) 0)]⟩) with v1
-    · have hj : j < nG := by omega
-      have hrev : inGap[nG - 1 - j]'(by omega) = inGap.reverse[j]'(by simp; omega) := by
+    · have hj : j < nG := by wr_omega
+      have hrev : inGap[nG - 1 - j]'(by wr_omega) = inGap.reverse[j]'(by simp; wr_omega) := by
         simp [List.getElem_reverse, nG]
       have hset : (inGap.reverse.take j ++ List.replicate (nG - j) 0).set j
-          (inGap.reverse[j]'(by simp; omega)) =
+          (inGap.reverse[j]'(by simp; wr_omega)) =
           inGap.reverse.take (j + 1) ++ List.replicate (nG - (j + 1)) 0 := by
-        have h := surf_set_acc (inGap.reverse.take j) (show 0 < nG - j by omega)
-          (inGap.reverse[j]'(by simp; omega))
-        rw [List.length_take_of_le (by simp; omega)] at h
-        rw [h, List.take_succ_eq_append_getElem (by simp; omega),
-          show nG - j - 1 = nG - (j + 1) by omega]
-      sep_step; obtain rfl : v = inGap.reverse[j]'(by simp; omega) := hv.trans hrev
+        have h := surf_set_acc (inGap.reverse.take j) (show 0 < nG - j by wr_omega)
+          (inGap.reverse[j]'(by simp; wr_omega))
+        rw [List.length_take_of_le (by simp; wr_omega)] at h
+        rw [h, List.take_succ_eq_append_getElem (by simp; wr_omega),
+          show nG - j - 1 = nG - (j + 1) by wr_omega]
+      sep_step; obtain rfl : v = inGap.reverse[j]'(by simp; wr_omega) := hv.trans hrev
       sep_run
     · sep_apply (show Assn.list out [cStart] * Assn.list (out + 1) inSide *
           Assn.list (out + 1 + nS) [cEnd] *
@@ -400,8 +400,8 @@ public theorem layerBuildOpening_meets {w : ℕ} {p : Program} {fn : ℕ}
         simp only [bandOpeningDet, Assn.list_append, List.length_append, List.length_singleton,
           show inGap.reverse.take nG = inGap.reverse from List.take_of_length_le (by simp [nG]),
           Nat.sub_self, List.replicate_zero, List.append_nil, nS]
-        rw [show out + (1 + inSide.length) = out + 1 + inSide.length by omega,
-          show out + (1 + inSide.length + 1) = out + 2 + inSide.length by omega])
+        rw [show out + (1 + inSide.length) = out + 1 + inSide.length by wr_omega,
+          show out + (1 + inSide.length + 1) = out + 2 + inSide.length by wr_omega])
       sep_run
 
 public theorem layerFindCut_meets {w : ℕ} {p : Program} {fn : ℕ}
@@ -412,11 +412,13 @@ public theorem layerFindCut_meets {w : ℕ} {p : Program} {fn : ℕ}
   let findPref (k : ℕ) : Option ℕ :=
     (List.range k).find? fun j => mask.getD (P.verts.getD j 0) 0 == 1
   sep_step; sep_step
+  -- initial answer matches `findPref 0`
+  have hans0 : ans = (findPref 0).getD L := by simpa [findPref] using hans
   sep_for (fun j (st : ℕ × ℕ) =>
     ⟨[pVerts, L, maskPtr, (findPref j).getD L, if (findPref j).isSome then 1 else 0, j, st.1, st.2],
      j ≤ L, 65 * (L - j) + 12,
      [Assn.list pVerts P.verts, Assn.list maskPtr mask]⟩) with ⟨v0, m0⟩
-  · have hj : j < L := by omega
+  · have hj : j < L := by wr_omega
     have hstep : findPref (j + 1) = match findPref j with
         | some a => some a
         | none => if mask.getD (P.verts.getD j 0) 0 = 1 then some j else none := by
@@ -459,8 +461,8 @@ public theorem layerFindJoin_meets {w : ℕ} {p : Program} {fn : ℕ}
      j ≤ cutLim, 65 * (cutLim - j) + 12,
      [Assn.list pVerts P.verts, Assn.list maskAPtr maskA, Assn.list maskBPtr maskB]⟩)
     with ⟨v0, a0, b0⟩
-  · have hj : j < cutLim := by omega
-    have hjL : j < P.verts.length := by omega
+  · have hj : j < cutLim := by wr_omega
+    have hjL : j < P.verts.length := by wr_omega
     obtain ⟨hva, hvb⟩ := hvm _ (List.getElem_mem hjL)
     have ha_get : maskA[P.verts[j]'hjL]'hva = maskA.getD (P.verts.getD j 0) 0 := by
       rw [List.getD_eq_getElem P.verts 0 hjL, List.getD_eq_getElem maskA 0 hva]
@@ -485,22 +487,22 @@ public theorem layerSliceSel_meets {w : ℕ} {p : Program} {fn : ℕ}
     Meets w p fn ((layerSliceSelSpec w).withCost fun x _ => 50 * x.2 + 40) := by
   sep_enter ⟨selAll, n⟩ with hlen hsW hoW hw4
   let sl := bandSelDet selAll n
-  have hslLen : sl.length = n := by simp [sl, bandSelDet]; omega
+  have hslLen : sl.length = n := by simp [sl, bandSelDet]; wr_omega
   sep_step
   sep_apply (show Assn.free out n = Assn.list out (sl.take 0 ++ List.replicate (n - 0) 0) by
     simp [Assn.free])
   sep_for (fun t (st : ℕ) =>
     ⟨[selAllPtr, n, out, 3 * n + 4, t, st], t ≤ n, 35 * (n - t) + 10,
      [Assn.list selAllPtr selAll, Assn.list out (sl.take t ++ List.replicate (n - t) 0)]⟩) with v0
-  · have ht : t < n := by omega
-    have hget : selAll[3 * n + t + 4]'(by omega) = sl[t]'(by omega) := by
+  · have ht : t < n := by wr_omega
+    have hget : selAll[3 * n + t + 4]'(by wr_omega) = sl[t]'(by wr_omega) := by
       simp only [sl, bandSelDet, List.getElem_take, List.getElem_drop]
-      congr 1; omega
-    have hset : (sl.take t ++ List.replicate (n - t) 0).set t (sl[t]'(by omega)) =
+      congr 1; wr_omega
+    have hset : (sl.take t ++ List.replicate (n - t) 0).set t (sl[t]'(by wr_omega)) =
         sl.take (t + 1) ++ List.replicate (n - (t + 1)) 0 := by
-      have h := surf_set_acc (sl.take t) (show 0 < n - t by omega) (sl[t]'(by omega))
-      rw [List.length_take_of_le (by omega)] at h
-      rw [h, List.take_succ_eq_append_getElem (by omega), show n - t - 1 = n - (t + 1) by omega]
+      have h := surf_set_acc (sl.take t) (show 0 < n - t by wr_omega) (sl[t]'(by wr_omega))
+      rw [List.length_take_of_le (by wr_omega)] at h
+      rw [h, List.take_succ_eq_append_getElem (by wr_omega), show n - t - 1 = n - (t + 1) by wr_omega]
     sep_step
     rw [hget] at hv
     sep_run

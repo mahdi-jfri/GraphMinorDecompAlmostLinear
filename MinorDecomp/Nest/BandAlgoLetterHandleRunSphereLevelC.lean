@@ -158,13 +158,13 @@ private lemma lhRun_dropLast_orient (P : Path) (rev : ℕ) (hrev : rev = 0 ∨ r
       (lhRunOrientPath P rev).verts.dropLast := by
   rcases hrev with rfl | rfl
   · simp only [lhRunOrientPath, ↓reduceIte, List.drop_zero, List.dropLast_eq_take]
-    congr 1; omega
+    congr 1; wr_omega
   · simp only [lhRunOrientPath, one_ne_zero, ↓reduceIte, Path.reverse]
     cases hvs : P.verts with
     | nil => rw [hvs] at hL; simp at hL
     | cons a rest =>
       rw [hvs] at hL; simp only [List.length_cons] at hL
-      have hrl : rest.length = P.edges.length := by omega
+      have hrl : rest.length = P.edges.length := by wr_omega
       simp only [List.drop_succ_cons, List.drop_zero, List.reverse_cons, List.dropLast_concat]
       rw [← hrl, List.take_length]
 
@@ -179,7 +179,7 @@ private lemma lhRun_orient_lens (P : Path) (rev : ℕ)
     (lhRunOrientPath P rev).verts.dropLast.length = P.edges.length ∧
     (lhRunOrientPath P rev).edges.length = P.edges.length := by
   unfold lhRunOrientPath
-  split_ifs <;> simp [Path.reverse] <;> omega
+  split_ifs <;> simp [Path.reverse] <;> wr_omega
 
 private lemma lhRun_pad_splice_eq (pref seg : List ℕ) (cap : ℕ)
     (_hle : pref.length + seg.length ≤ cap) :
@@ -188,10 +188,10 @@ private lemma lhRun_pad_splice_eq (pref seg : List ℕ) (cap : ℕ)
     (pref ++ seg) ++ List.replicate (cap - (pref ++ seg).length) 0 := by
   have h1 : (pref ++ List.replicate (cap - pref.length) 0).drop (pref.length + seg.length) =
       (List.replicate (cap - pref.length) 0).drop seg.length := by
-    rw [List.drop_append, List.drop_of_length_le (by omega), List.nil_append]
-    congr 1; omega
+    rw [List.drop_append, List.drop_of_length_le (by wr_omega), List.nil_append]
+    congr 1; wr_omega
   rw [List.take_left, h1, List.drop_replicate, List.length_append, List.append_assoc,
-    show cap - pref.length - seg.length = cap - (pref.length + seg.length) by omega,
+    show cap - pref.length - seg.length = cap - (pref.length + seg.length) by wr_omega,
     List.append_assoc]
 
 set_option maxHeartbeats 600000 in
@@ -204,11 +204,11 @@ public theorem lhRunSpliceSeg_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
   sep_enter x with hrev hL hPE hFit hpV hpE hpOV hpOE hw1
   rcases x with ⟨P, rev, prefV, prefE, cap⟩
   dsimp only [lhRunSpliceSegCost] at *
-  set L := P.edges.length
-  set dstV := prefV ++ List.replicate (cap - prefV.length) 0
-  set dstE := prefE ++ List.replicate (cap - prefE.length) 0
-  have hdVL : dstV.length = cap := by simp [dstV]; omega
-  have hdEL : dstE.length = cap := by simp [dstE]; omega
+  wr_set L := P.edges.length
+  wr_set dstV := prefV ++ List.replicate (cap - prefV.length) 0
+  wr_set dstE := prefE ++ List.replicate (cap - prefE.length) 0
+  have hdVL : dstV.length = cap := by simp [dstV]; wr_omega
+  have hdEL : dstE.length = cap := by simp [dstE]; wr_omega
   sep_step from (⟨P.verts, rev, L, dstV, prefV.length, rev⟩ : CopyRevSliceInput)
   sep_step from (⟨P.edges, 0, L, dstE, prefV.length, rev⟩ : CopyRevSliceInput)
   have hQlens := lhRun_orient_lens P rev hL
@@ -219,7 +219,7 @@ public theorem lhRunSpliceSeg_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
         List.replicate (cap - (prefV ++ (lhRunOrientPath P rev).verts.dropLast).length) 0 := by
     rw [lhRun_dropLast_orient P rev hrev hL]
     simpa [dstV, hQlens.1] using
-      lhRun_pad_splice_eq prefV (lhRunOrientPath P rev).verts.dropLast cap (by omega)
+      lhRun_pad_splice_eq prefV (lhRunOrientPath P rev).verts.dropLast cap (by wr_omega)
   have hEeq : dstE.take prefV.length ++
       (if rev = 0 then (P.edges.drop 0).take L else ((P.edges.drop 0).take L).reverse) ++
       dstE.drop (prefV.length + L) =
@@ -227,7 +227,7 @@ public theorem lhRunSpliceSeg_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
         List.replicate (cap - (prefE ++ (lhRunOrientPath P rev).edges).length) 0 := by
     rw [lhRun_edges_orient P rev hrev, ← hPE]
     simpa [dstE, hQlens.2] using
-      lhRun_pad_splice_eq prefE (lhRunOrientPath P rev).edges cap (by omega)
+      lhRun_pad_splice_eq prefE (lhRunOrientPath P rev).edges cap (by wr_omega)
   sep_apply (show Assn.list pOutV _ =
       Assn.list pOutV ((prefV ++ (lhRunOrientPath P rev).verts.dropLast) ++
         List.replicate (cap - (prefV ++ (lhRunOrientPath P rev).verts.dropLast).length) 0) from
@@ -237,7 +237,7 @@ public theorem lhRunSpliceSeg_meets {w : ℕ} {p : Program} {fn copyP : ℕ}
         List.replicate (cap - (prefE ++ (lhRunOrientPath P rev).edges).length) 0) from
     congrArg (Assn.list pOutE) hEeq)
   sep_step
-  dsimp only [lcCopyRevSliceCost]; omega
+  dsimp only [lcCopyRevSliceCost]; wr_omega
 
 set_option maxHeartbeats 800000 in
 /-- Verification of `lhRunSplice8`. -/
@@ -266,21 +266,21 @@ public theorem lhRunSplice8_meets {w : ℕ} {p : Program} {fn spliceSegP : ℕ}
     induction j with
     | zero => simp [prefV, prefE]
     | succ k ih =>
-      obtain ⟨ihV, ihE⟩ := ih (by omega)
-      have hk : k < 8 := by omega
-      have htkO : ori.take (k + 1) = ori.take k ++ [ori[k]'(by omega)] :=
-        List.take_succ_eq_append_getElem (by omega)
-      have htkS : segs.take (k + 1) = segs.take k ++ [segs[k]'(by omega)] :=
-        List.take_succ_eq_append_getElem (by omega)
-      have horiK : ori[k]'(by omega) = lhRunOrientPath (segs[k]'(by omega)) (revs[k]'(by omega)) := by
+      obtain ⟨ihV, ihE⟩ := ih (by wr_omega)
+      have hk : k < 8 := by wr_omega
+      have htkO : ori.take (k + 1) = ori.take k ++ [ori[k]'(by wr_omega)] :=
+        List.take_succ_eq_append_getElem (by wr_omega)
+      have htkS : segs.take (k + 1) = segs.take k ++ [segs[k]'(by wr_omega)] :=
+        List.take_succ_eq_append_getElem (by wr_omega)
+      have horiK : ori[k]'(by wr_omega) = lhRunOrientPath (segs[k]'(by wr_omega)) (revs[k]'(by wr_omega)) := by
         simp [ori]
-      have hQL := lhRun_orient_lens (segs[k]'(by omega)) (revs[k]'(by omega)) (by
+      have hQL := lhRun_orient_lens (segs[k]'(by wr_omega)) (revs[k]'(by wr_omega)) (by
         have h := hSegEL k hk
-        rwa [List.getD_eq_getElem segs ⟨[], []⟩ (by omega)] at h)
+        rwa [List.getD_eq_getElem segs ⟨[], []⟩ (by wr_omega)] at h)
       simp only [prefV, prefE, htkO, htkS, List.flatMap_append, List.flatMap_singleton,
         List.length_append, List.map_append, List.map_singleton, List.sum_append,
         List.sum_singleton, horiK, hQL.1, hQL.2] at ihV ihE ⊢
-      exact ⟨by omega, by omega⟩
+      exact ⟨by wr_omega, by wr_omega⟩
   sep_apply (show Assn.free pOutV cap = Assn.list pOutV (prefV 0 ++ List.replicate (cap - (prefV 0).length) 0) by
     simp [prefV, Assn.free])
   sep_apply (show Assn.free pOutE cap = Assn.list pOutE (prefE 0 ++ List.replicate (cap - (prefE 0).length) 0) by
@@ -300,48 +300,48 @@ public theorem lhRunSplice8_meets {w : ℕ} {p : Program} {fn spliceSegP : ℕ}
       Assn.list pOutV (prefV j ++ List.replicate (cap - (prefV j).length) 0),
       Assn.list pOutE (prefE j ++ List.replicate (cap - (prefE j).length) 0)]⟩)
     with ⟨pV0, pE0, l0, r0, d0⟩
-  · have hj : j < 8 := by omega
+  · have hj : j < 8 := by wr_omega
     have hVSplit := lhRunListArrAssn_split segVPtrs (segs.map Path.verts) (i := j)
-      (by simp [hS8]; omega) (by simp [hVP8, hS8])
+      (by simp [hS8]; wr_omega) (by simp [hVP8, hS8])
     have hESplit := lhRunListArrAssn_split segEPtrs (segs.map Path.edges) (i := j)
-      (by simp [hS8]; omega) (by simp [hEP8, hS8])
+      (by simp [hS8]; wr_omega) (by simp [hEP8, hS8])
     sep_apply hVSplit; sep_apply hESplit
     sep_step; sep_step; sep_step; sep_step
     subst_vars
-    have hPeq : segs[j]'(by omega) = segs.getD j ⟨[], []⟩ := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hReq : revs[j]'(by omega) = revs.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hVPeq : segVPtrs[j]'(by omega) = segVPtrs.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hEPeq : segEPtrs[j]'(by omega) = segEPtrs.getD j 0 := (List.getD_eq_getElem _ _ (by omega)).symm
-    have hPL := hPrefLen j (by omega)
-    have hPL1 := hPrefLen (j + 1) (by omega)
+    have hPeq : segs[j]'(by wr_omega) = segs.getD j ⟨[], []⟩ := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hReq : revs[j]'(by wr_omega) = revs.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hVPeq : segVPtrs[j]'(by wr_omega) = segVPtrs.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hEPeq : segEPtrs[j]'(by wr_omega) = segEPtrs.getD j 0 := (List.getD_eq_getElem _ _ (by wr_omega)).symm
+    have hPL := hPrefLen j (by wr_omega)
+    have hPL1 := hPrefLen (j + 1) (by wr_omega)
     have hSumStep : ((segs.take (j + 1)).map fun P => P.edges.length).sum =
-        ((segs.take j).map fun P => P.edges.length).sum + (segs[j]'(by omega)).edges.length := by
-      rw [List.take_succ_eq_append_getElem (by omega), List.map_append, List.map_singleton,
+        ((segs.take j).map fun P => P.edges.length).sum + (segs[j]'(by wr_omega)).edges.length := by
+      rw [List.take_succ_eq_append_getElem (by wr_omega), List.map_append, List.map_singleton,
         List.sum_append, List.sum_singleton]
     have hSumLe : ((segs.take (j + 1)).map fun P => P.edges.length).sum ≤
         (segs.map fun P => P.edges.length).sum := by
       conv_rhs => rw [← List.take_append_drop (j + 1) segs]
-      rw [List.map_append, List.sum_append]; omega
-    have hFitJ : (prefV j).length + (segs[j]'(by omega)).edges.length ≤ cap := by omega
+      rw [List.map_append, List.sum_append]; wr_omega
+    have hFitJ : (prefV j).length + (segs[j]'(by wr_omega)).edges.length ≤ cap := by wr_omega
     have hDropStep : ((segs.drop j).map fun P => P.edges.length).sum =
-        (segs[j]'(by omega)).edges.length + ((segs.drop (j + 1)).map fun P => P.edges.length).sum := by
-      rw [List.drop_eq_getElem_cons (by omega), List.map_cons, List.sum_cons]
-    have hRevJ : revs[j]'(by omega) = 0 ∨ revs[j]'(by omega) = 1 := by rw [hReq]; exact hRev01 j hj
-    have hELJ : (segs[j]'(by omega)).edges.length + 1 = (segs[j]'(by omega)).verts.length := by
+        (segs[j]'(by wr_omega)).edges.length + ((segs.drop (j + 1)).map fun P => P.edges.length).sum := by
+      rw [List.drop_eq_getElem_cons (by wr_omega), List.map_cons, List.sum_cons]
+    have hRevJ : revs[j]'(by wr_omega) = 0 ∨ revs[j]'(by wr_omega) = 1 := by rw [hReq]; exact hRev01 j hj
+    have hELJ : (segs[j]'(by wr_omega)).edges.length + 1 = (segs[j]'(by wr_omega)).verts.length := by
       rw [hPeq]; exact hSegEL j hj
-    have hVFitJ : segVPtrs[j]'(by omega) + (segs[j]'(by omega)).verts.length < 2 ^ w := by
+    have hVFitJ : segVPtrs[j]'(by wr_omega) + (segs[j]'(by wr_omega)).verts.length < 2 ^ w := by
       rw [hVPeq, hPeq]; exact hVFit j hj
-    have hEFitJ : segEPtrs[j]'(by omega) + (segs[j]'(by omega)).edges.length < 2 ^ w := by
+    have hEFitJ : segEPtrs[j]'(by wr_omega) + (segs[j]'(by wr_omega)).edges.length < 2 ^ w := by
       rw [hEPeq, hPeq]; exact hEFit j hj
-    have hPVnext : prefV j ++ (lhRunOrientPath (segs[j]'(by omega)) (revs[j]'(by omega))).verts.dropLast =
+    have hPVnext : prefV j ++ (lhRunOrientPath (segs[j]'(by wr_omega)) (revs[j]'(by wr_omega))).verts.dropLast =
         prefV (j + 1) := by
-      simp only [prefV, List.take_succ_eq_append_getElem (by omega : j < ori.length),
+      simp only [prefV, List.take_succ_eq_append_getElem (by wr_omega : j < ori.length),
         List.flatMap_append, List.flatMap_singleton, ori, List.getElem_zipWith]
-    have hPEnext : prefE j ++ (lhRunOrientPath (segs[j]'(by omega)) (revs[j]'(by omega))).edges =
+    have hPEnext : prefE j ++ (lhRunOrientPath (segs[j]'(by wr_omega)) (revs[j]'(by wr_omega))).edges =
         prefE (j + 1) := by
-      simp only [prefE, List.take_succ_eq_append_getElem (by omega : j < ori.length),
+      simp only [prefE, List.take_succ_eq_append_getElem (by wr_omega : j < ori.length),
         List.flatMap_append, List.flatMap_singleton, ori, List.getElem_zipWith]
-    sep_step from (⟨segs[j]'(by omega), revs[j]'(by omega), prefV j, prefE j, cap⟩ : LhRunSpliceSegInput)
+    sep_step from (⟨segs[j]'(by wr_omega), revs[j]'(by wr_omega), prefV j, prefE j, cap⟩ : LhRunSpliceSegInput)
     subst_vars
     sep_apply (show Assn.list pOutV _ =
         Assn.list pOutV (prefV (j + 1) ++ List.replicate (cap - (prefV (j + 1)).length) 0) by
@@ -352,17 +352,17 @@ public theorem lhRunSplice8_meets {w : ℕ} {p : Program} {fn spliceSegP : ℕ}
     sep_apply hVSplit.symm
     sep_apply hESplit.symm
     sep_step
-    · dsimp only [remCost, lhRunSpliceSegCost]; rw [hDropStep]; omega
+    · dsimp only [remCost, lhRunSpliceSegCost]; rw [hDropStep]; wr_omega
     · rw [hPVnext]
   · have hPV8 : prefV 8 = (gluePathsToCycle ori).verts := by
-      simp [prefV, gluePathsToCycle, List.take_of_length_le (by omega : ori.length ≤ 8)]
+      simp [prefV, gluePathsToCycle, List.take_of_length_le (by wr_omega : ori.length ≤ 8)]
     have hPE8 : prefE 8 = (gluePathsToCycle ori).edges := by
-      simp [prefE, gluePathsToCycle, List.take_of_length_le (by omega : ori.length ≤ 8)]
+      simp [prefE, gluePathsToCycle, List.take_of_length_le (by wr_omega : ori.length ≤ 8)]
     have hL8 := hPrefLen 8 le_rfl
-    rw [List.take_of_length_le (by omega : segs.length ≤ 8)] at hL8
+    rw [List.take_of_length_le (by wr_omega : segs.length ≤ 8)] at hL8
     rw [hPV8, hPE8] at hL8 ⊢
     sep_step
-    all_goals (dsimp only [remCost, ori] at *; try omega)
-  · dsimp only [remCost]; simp only [List.drop_zero]; omega
+    all_goals (dsimp only [remCost, ori] at *; try wr_omega)
+  · dsimp only [remCost]; simp only [List.drop_zero]; wr_omega
 
 end MinorDecomp

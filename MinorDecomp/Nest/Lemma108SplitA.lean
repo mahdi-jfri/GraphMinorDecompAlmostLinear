@@ -151,7 +151,7 @@ theorem SplitInput.PlanarChoice.cost_le {p B x M : ℕ} {I : SplitInput p B x M}
   simp only [SplitInput.PlanarChoice.in107Idx, L108In107Idx.txL, L108In107Idx.txG]
   have : (Transaction.mk I.Q.paths) = I.Q := rfl
   rw [this] at hL hG hG4
-  omega
+  wr_omega
 
 /-- A list after a block makes a longer block. -/
 theorem l108_la {P : Assn} {a n b : ℕ} {l : List ℕ} (hP : P ≤ Assn.block a n) (hb : b = a + n) :
@@ -189,17 +189,17 @@ theorem l108_phaseA_block {a u r t cH y1 y2 : ℕ} {l1 l2 l3 l4 l5 l6 l7 l8 : Li
     Assn.block a (cH + 2 + l8.length + u + 1 + t - a) := by
   have s1 : Assn.list a l1 * Assn.list (a + u) l2 ≤ Assn.block a (u + l2.length) :=
     l108_la (Assn.list_le_block h1) rfl
-  have s2 := l108_la (l := l3) (b := a + u + u) s1 (by omega)
-  have s3 := l108_ba (k := 2 * u) (b := a + u + u + u) s2 (by omega)
-  have s4 := l108_la (l := l4) (b := a + u + u + u + u + u) s3 (by omega)
-  have s5 := l108_la (l := l5) (b := a + u + u + u + u + u + r) s4 (by omega)
-  have s6 := l108_la (l := l6) (b := a + u + u + u + u + u + r + l5.length) s5 (by omega)
-  have s7 := l108_la (l := l7) (b := a + u + u + u + u + u + r + 4) s6 (by omega)
-  have s8 := l108_pa (y := y1) (b := cH) s7 (by omega)
-  have s9 := l108_pa (y := y2) (b := cH + 1) s8 (by omega)
-  have s10 := l108_la (l := l8) (b := cH + 2) s9 (by omega)
-  have s11 := l108_ba (k := u + 1 + t) (b := cH + 2 + l8.length) s10 (by omega)
-  exact le_trans s11 (le_of_eq (congrArg _ (by omega)))
+  have s2 := l108_la (l := l3) (b := a + u + u) s1 (by wr_omega)
+  have s3 := l108_ba (k := 2 * u) (b := a + u + u + u) s2 (by wr_omega)
+  have s4 := l108_la (l := l4) (b := a + u + u + u + u + u) s3 (by wr_omega)
+  have s5 := l108_la (l := l5) (b := a + u + u + u + u + u + r) s4 (by wr_omega)
+  have s6 := l108_la (l := l6) (b := a + u + u + u + u + u + r + l5.length) s5 (by wr_omega)
+  have s7 := l108_la (l := l7) (b := a + u + u + u + u + u + r + 4) s6 (by wr_omega)
+  have s8 := l108_pa (y := y1) (b := cH) s7 (by wr_omega)
+  have s9 := l108_pa (y := y2) (b := cH + 1) s8 (by wr_omega)
+  have s10 := l108_la (l := l8) (b := cH + 2) s9 (by wr_omega)
+  have s11 := l108_ba (k := u + 1 + t) (b := cH + 2 + l8.length) s10 (by wr_omega)
+  exact le_trans s11 (le_of_eq (congrArg _ (by wr_omega)))
 
 /-- The record of phase A: four words from the second half, then the first word of the group and
 the first guard. -/
@@ -212,7 +212,7 @@ theorem l108_rec6 (rec a b c d e f : ℕ) :
 /-- The first `m` of `n` free words, and the rest. -/
 theorem l108_free_take {v n : ℕ} (m : ℕ) (h : m ≤ n) :
     Assn.free v n = Assn.free v m * Assn.free (v + m) (n - m) := by
-  rw [← Assn.free_add']; congr 1; omega
+  rw [← Assn.free_add']; congr 1; wr_omega
 
 /-- The guard block is the guard words, then the rest of the block. -/
 theorem l108_guard_split (πw : List ℕ) (u lo hi : ℕ) :
@@ -246,55 +246,55 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
   have hDp : p ≤ max (D p) p := le_max_right _ _
   have hp5 := I.hp
   have hr1 : 1 ≤ max (D p) p * x := by
-    have : 5 * 1 ≤ max (D p) p * x := Nat.mul_le_mul (by omega) (by omega)
-    omega
-  have hBx : B ≤ B * x := Nat.le_mul_of_pos_right B (by omega)
+    have : 5 * 1 ≤ max (D p) p * x := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    wr_omega
+  have hBx : B ≤ B * x := Nat.le_mul_of_pos_right B (by wr_omega)
   obtain ⟨hπl, hnd, hperm, hsome, h9, pc, hsel, hguards⟩ :=
-    I.choice_prog (r := max (D p) p * x) hr1 (by omega)
+    I.choice_prog (r := max (D p) p * x) hr1 (by wr_omega)
   have hut : I.t / 32 = I.u := rfl
   unfold l108NeedA at hneed
   sep_step
   rw [hut] at hu
   subst hu
-  have hw32 : 32 < 2 ^ w := by omega
+  have hw32 : 32 < 2 ^ w := by wr_omega
   sep_apply (show Assn.free a R = Assn.free a (3 * I.u) * Assn.free (a + 3 * I.u) (R - 3 * I.u) by
-    rw [← Assn.free_add']; congr 1; omega)
+    rw [← Assn.free_add']; congr 1; wr_omega)
   sep_step from (⟨I.S, I.t, I.cyl, x, I.Q, I.π⟩ : L108PiIdx)
   rotate_left
   · exact I.hit_matching
   · exact I.hlen
   simp only [hut]
   have hrr : I.t / (512 * x) - (B + B - 1) * (B + B - 1) - B = max (D p) p :=
-    lemma108M_div D p B x (by omega)
+    lemma108M_div D p B x (by wr_omega)
   have hM : I.t = (max (D p) p + (B + B - 1) * (B + B - 1) + B) * (512 * x) := by
     show lemma108M D p B * x = _
     unfold lemma108M
-    rw [show 2 * B - 1 = B + B - 1 by omega]
+    rw [show 2 * B - 1 = B + B - 1 by wr_omega]
     ring
   have hkk : (B + B - 1) * (B + B - 1) ≤ I.t := by
-    rw [hM]; exact le_trans (by omega) (Nat.le_mul_of_pos_right _ (by omega))
+    rw [hM]; exact le_trans (by wr_omega) (Nat.le_mul_of_pos_right _ (by wr_omega))
   have h512 : 512 * x ≤ I.t := by
-    rw [hM]; exact Nat.le_mul_of_pos_left _ (by omega)
+    rw [hM]; exact Nat.le_mul_of_pos_left _ (by wr_omega)
   have hrt : max (D p) p * x ≤ I.t := by
     rw [hM]
     calc max (D p) p * x ≤ (max (D p) p + (B + B - 1) * (B + B - 1) + B) * x :=
-          Nat.mul_le_mul_right _ (by omega)
-      _ ≤ _ := Nat.mul_le_mul_left _ (by omega)
+          Nat.mul_le_mul_right _ (by wr_omega)
+      _ ≤ _ := Nat.mul_le_mul_left _ (by wr_omega)
   sep_step
   sep_step
   sep_step
   sep_step
-  all_goals try (subst hk; first | omega | (rw [hrr]; omega))
+  all_goals try (subst hk; first | wr_omega | (rw [hrr]; wr_omega))
   subst hpw hsc hk hr
   rw [hrr]
   sep_apply (show Assn.free (a + 3 * I.u) (R - 3 * I.u) =
       Assn.free (a + I.u + I.u + I.u) (2 * (l108PiWords I.π).length + max (D p) p * x + 4) *
         Assn.free (a + I.u + I.u + I.u + (2 * I.u + max (D p) p * x + 4))
           (R - 3 * I.u - (2 * I.u + max (D p) p * x + 4)) by
-    rw [hπl, ← Assn.free_add', show a + 3 * I.u = a + I.u + I.u + I.u by omega]
-    congr 1; omega)
+    rw [hπl, ← Assn.free_add', show a + 3 * I.u = a + I.u + I.u + I.u by wr_omega]
+    congr 1; wr_omega)
   sep_apply (show Assn.list (a + 2 * I.u) (l108PiWords I.π) =
-      Assn.list (a + I.u + I.u) (l108PiWords I.π) by congr 1; omega)
+      Assn.list (a + I.u + I.u) (l108PiWords I.π) by congr 1; wr_omega)
   sep_step from (l108PiWords I.π, max (D p) p * x)
   rotate_left
   · rw [hπl]; exact h9
@@ -319,7 +319,7 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
       Assn.free (a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4) I.t *
         Assn.free (a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t)
           (R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t) by
-    rw [← Assn.free_add']; congr 1 <;> omega)
+    rw [← Assn.free_add']; congr 1 <;> wr_omega)
   sep_step from (I.t, x + pc.sel0)
   subst hswP hgwP hsh
   sep_step
@@ -340,7 +340,12 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
       Assn.free (a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t)
         (2 + (I.rotCylIdx pc.shift).outEnc.length +
           (R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t - (2 + pc.in107Idx.cyl.length))) by
-    congr 1; rw [hcyl]; simp only [SplitInput.PlanarChoice.in107Idx] at hwl hroom ⊢; omega)
+    congr 1; rw [hcyl]; simp only [SplitInput.PlanarChoice.in107Idx] at hwl hroom ⊢; wr_omega)
+  -- bounds for the cylinder-rays call
+  have hstCR : stP + (I.rotCylIdx pc.shift).inEnc.length < 2 ^ w := hst
+  have hkCR : a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 +
+      (I.rotCylIdx pc.shift).k' < 2 ^ w := by
+    show a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t < 2 ^ w; wr_omega
   sep_step from (I.rotCylIdx pc.shift, R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) -
           I.t - (2 + pc.in107Idx.cyl.length))
   subst h
@@ -348,11 +353,11 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
   subst hcl_1
   have hcm : c (p, x) * (pc.in107Idx.room + 1) ≤ c (p, x) *
       (l108RoomB (encodeBankedCylinder I.cyl).length I.Q.encode.length (max (D p) p * x) I.t + 1) :=
-    Nat.mul_le_mul_left _ (by omega)
+    Nat.mul_le_mul_left _ (by wr_omega)
   have hJc := pc.cost_le
   have hneed2 : I.u + 1 + I.t + (pc.in107Idx.room + c (p, x) * (pc.in107Idx.room + 1)) ≤
       R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t - (2 + pc.in107Idx.cyl.length) := by
-    omega
+    wr_omega
   sep_apply (show Assn.free rec 6 = Assn.free rec 4 * Assn.free (rec + 4) 2 by
     rw [← Assn.free_add'])
   sep_apply (show Assn.list (a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t + 2)
@@ -362,25 +367,31 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
   sep_apply (show Assn.list (a + I.u + I.u) (l108PiWords I.π) =
       Assn.list (a + I.u + I.u) pc.in107Idx.πw from rfl)
   sep_apply (show Assn.list (a + I.u + I.u + I.u + 2 * I.u) (List.ofFn fun j => (pc.sel j).1) =
-      Assn.list (a + I.u + I.u + I.u + I.u + I.u) pc.in107Idx.sw by congr 1; omega)
+      Assn.list (a + I.u + I.u + I.u + I.u + I.u) pc.in107Idx.sw by congr 1; wr_omega)
   sep_apply (show Assn.list (a + I.u + I.u + I.u + 2 * I.u + max (D p) p * x)
       (List.map Fin.val pc.guards) =
       Assn.list (a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x) pc.in107Idx.gw by
-    congr 1; omega)
+    congr 1; wr_omega)
   have hfitA : a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t + 2 +
       (I.rotCylIdx pc.shift).outEnc.length + (R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) -
-        I.t - (2 + pc.in107Idx.cyl.length)) < 2 ^ w := by omega
+        I.t - (2 + pc.in107Idx.cyl.length)) < 2 ^ w := by wr_omega
   have hgwA : a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x +
       (⟨p, B, x, I, pc, R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t -
         (2 + pc.in107Idx.cyl.length)⟩ : L108SplitA2Arg D).J.gw.length < 2 ^ w := by
     show _ + (List.map Fin.val pc.guards).length < 2 ^ w
-    omega
+    wr_omega
+  -- cylinder encoding fits in a word
+  have hcylA : a + I.u + I.u + I.u + I.u + I.u + max (D p) p * x + 4 + I.t + 2 +
+      (⟨p, B, x, I, pc, R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t -
+        (2 + pc.in107Idx.cyl.length)⟩ : L108SplitA2Arg D).J.cyl.length < 2 ^ w := by
+    show _ + pc.in107Idx.cyl.length < 2 ^ w
+    wr_omega
   sep_step from (⟨p, B, x, I, pc, R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t -
     (2 + pc.in107Idx.cyl.length)⟩ : L108SplitA2Arg D)
   sep_step
   sep_step
   obtain rfl : m0 = (pc.guards.map Fin.val).getD 0 0 := by
-    rw [hm0, List.getD_eq_getElem _ _ (by omega)]
+    rw [hm0, List.getD_eq_getElem _ _ (by wr_omega)]
   simp only [L108SplitA2Arg.J, L108SplitA2Arg.need] at h_7 ⊢
   sep_apply (l108_rec6 rec _ _ _ _ pc.sel0 ((pc.guards.map Fin.val).getD 0 0))
   have hgd := l108GuardBlock_length (l108PiWords I.π) I.u (l108ChLo (l108PiWords I.π) (max (D p) p * x))
@@ -391,27 +402,27 @@ theorem l108SplitA_meets {w : ℕ} {prog : Program} {f piP choiceP rotP crP a2P 
     (l3 := pc.in107Idx.πw) (l4 := pc.in107Idx.sw) (l5 := pc.in107Idx.gw)
     (l6 := List.drop (List.map Fin.val pc.guards).length (l108GuardBlock (l108PiWords I.π) I.u
       (l108ChLo (l108PiWords I.π) (max (D p) p * x)) (l108ChHi (l108PiWords I.π) (max (D p) p * x))))
-    (l7 := (I.rotCylIdx pc.shift).fWords) (l8 := pc.in107Idx.cyl) (by omega) (by omega)
-    (by simp [SplitInput.PlanarChoice.in107Idx]; omega) (by simp [SplitInput.PlanarChoice.in107Idx])
-    (by simp only [List.length_drop, SplitInput.PlanarChoice.in107Idx]; simp at hgd hgl ⊢; omega)
+    (l7 := (I.rotCylIdx pc.shift).fWords) (l8 := pc.in107Idx.cyl) (by wr_omega) (by wr_omega)
+    (by simp [SplitInput.PlanarChoice.in107Idx]; wr_omega) (by simp [SplitInput.PlanarChoice.in107Idx])
+    (by simp only [List.length_drop, SplitInput.PlanarChoice.in107Idx]; simp at hgd hgl ⊢; wr_omega)
     (by simp [L108CylRaysIdx.fWords, SplitInput.rotCylIdx]) rfl)
   have hfin : R - (⟨p, B, x, I, R⟩ : L108SplitAArg D).need c ≤
       R - 3 * I.u - (2 * I.u + max (D p) p * x + 4) - I.t - (2 + pc.in107Idx.cyl.length) -
         (I.u + 1 + I.t + (pc.in107Idx.room + c (p, x) * (pc.in107Idx.room + 1))) := by
     simp only [L108SplitAArg.need, L108SplitAArg.S0, L108SplitAArg.Qe, L108SplitAArg.r]
     unfold l108NeedA
-    omega
+    wr_omega
   sep_apply (l108_free_take (v := v) _ hfin)
   sep_apply (show Assn.list stP (I.rotCylIdx pc.shift).inEnc =
     Assn.list stP (encodeBankedCylinder I.cyl) from rfl)
   have hv : v ≤ a + (⟨p, B, x, I, R⟩ : L108SplitAArg D).need c := by
     simp only [L108SplitAArg.need, L108SplitAArg.S0, L108SplitAArg.Qe, L108SplitAArg.r]
     unfold l108NeedA
-    omega
+    wr_omega
   sep_step
   simp only [L108SplitAArg.cost, L108SplitAArg.S0, L108SplitAArg.Qe, L108SplitAArg.r,
     L108SplitA2Arg.cost, L108SplitA2Arg.J, l108CostA, l108CylRaysCost]
-  omega
+  wr_omega
 
 end
 

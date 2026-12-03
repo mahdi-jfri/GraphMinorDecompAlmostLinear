@@ -203,7 +203,7 @@ private lemma handleBaseVCls_lt : ∀ z < 48, handleBaseVCls.getD z 0 < 8 := by
 
 private lemma csrListOffs_getD_eq (es : List (List ℕ)) {i : ℕ} (hi : i ≤ es.length) :
     (csrListOffs es).getD i 0 = (es.take i).flatten.length := by
-  rw [← glue_tab_csrListOffs, List.getD_eq_getElem _ _ (by simp [tab]; omega)]
+  rw [← glue_tab_csrListOffs, List.getD_eq_getElem _ _ (by simp [tab]; wr_omega)]
   simp [tab]
 
 private lemma csrEdgeLists_csrListOffs (es : List (List ℕ)) :
@@ -232,11 +232,11 @@ private lemma csrListOffs_props (es : List (List ℕ)) (hL : es.length = 12) :
     (∀ e < 12, (csrListOffs es).getD e 0 ≤ (csrListOffs es).getD (e + 1) 0) := by
   refine ⟨by simp [csrListOffs, hL], ?_, ?_, ?_⟩
   · rw [csrListOffs_getD_eq es (Nat.zero_le _)]; simp
-  · rw [csrListOffs_getD_eq es (by omega), show 12 = es.length from hL.symm, List.take_length]
+  · rw [csrListOffs_getD_eq es (by wr_omega), show 12 = es.length from hL.symm, List.take_length]
   · intro e he
-    rw [csrListOffs_getD_eq es (by omega), csrListOffs_getD_eq es (by omega),
-      List.take_succ_eq_append_getElem (by omega), List.flatten_append, List.length_append]
-    omega
+    rw [csrListOffs_getD_eq es (by wr_omega), csrListOffs_getD_eq es (by wr_omega),
+      List.take_succ_eq_append_getElem (by wr_omega), List.flatten_append, List.length_append]
+    wr_omega
 
 private lemma csrEdgeLists_eq_self (es : List (List ℕ)) (hL : es.length = 12) :
     csrEdgeLists 12 (csrListOffs es) es.flatten = es := by
@@ -261,7 +261,7 @@ private lemma scr_split_map (p capF : ℕ) :
     Assn.free (p + 48 + 48 + capF) capF *
     Assn.free (p + 48 + 48 + capF + capF) capF *
     Assn.free (p + 48 + 48 + capF + capF + capF) capF := by
-  have h1 : 96 + 4 * capF = 48 + (48 + (capF + (capF + (capF + capF)))) := by omega
+  have h1 : 96 + 4 * capF = 48 + (48 + (capF + (capF + (capF + capF)))) := by wr_omega
   rw [h1, lhRunSph_free_peel, lhRunSph_free_peel, lhRunSph_free_peel,
     lhRunSph_free_peel, lhRunSph_free_peel]
   simp only [Nat.add_assoc]
@@ -274,10 +274,10 @@ private lemma block_merge_map (p capF : ℕ) :
     Assn.block (p + 48 + 48 + capF + capF) capF *
     Assn.block (p + 48 + 48 + capF + capF + capF) capF =
     Assn.block p (96 + 4 * capF) := by
-  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by omega),
-    lhRunSph_block_add_eq (by omega), lhRunSph_block_add_eq (by omega),
-    lhRunSph_block_add_eq (by omega)]
-  congr 1; omega
+  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega),
+    lhRunSph_block_add_eq (by wr_omega), lhRunSph_block_add_eq (by wr_omega),
+    lhRunSph_block_add_eq (by wr_omega)]
+  congr 1; wr_omega
 
 public section
 
@@ -290,41 +290,41 @@ theorem lhRunHostEnds8_meets {w : ℕ} {p : Program} {fn ends4 : ℕ}
   rcases hChD with ⟨hChL, h3, h5, h9, h11, h15, h17, h21, h23,
     h27, h29, h33, h35, h39, h41, h45, h47⟩
   dsimp only [lhRunHostEnds8Cost]
-  have hw8 : 8 < 2 ^ w := by omega
-  have hpE8 : x.pEnds + 8 < 2 ^ w := by omega
-  have hpE88 : x.pEnds + 8 + 8 < 2 ^ w := by omega
+  have hw8 : 8 < 2 ^ w := by wr_omega
+  have hpE8 : x.pEnds + 8 < 2 ^ w := by wr_omega
+  have hpE88 : x.pEnds + 8 + 8 < 2 ^ w := by wr_omega
   sep_apply lhRunSph_free_peel x.pEnds 8 8
-  have h3' : x.chD[3]'(by omega) = x.w1Nds.length := by
+  have h3' : x.chD[3]'(by wr_omega) = x.w1Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h3
-  have h5' : x.chD[5]'(by omega) = x.pW1N := by
+  have h5' : x.chD[5]'(by wr_omega) = x.pW1N := by
     rw [← List.getD_eq_getElem _ 0]; exact h5
-  have h9' : x.chD[9]'(by omega) = x.w2Nds.length := by
+  have h9' : x.chD[9]'(by wr_omega) = x.w2Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h9
-  have h11' : x.chD[11]'(by omega) = x.pW2N := by
+  have h11' : x.chD[11]'(by wr_omega) = x.pW2N := by
     rw [← List.getD_eq_getElem _ 0]; exact h11
-  have h15' : x.chD[15]'(by omega) = x.w3Nds.length := by
+  have h15' : x.chD[15]'(by wr_omega) = x.w3Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h15
-  have h17' : x.chD[17]'(by omega) = x.pW3N := by
+  have h17' : x.chD[17]'(by wr_omega) = x.pW3N := by
     rw [← List.getD_eq_getElem _ 0]; exact h17
-  have h21' : x.chD[21]'(by omega) = x.w4Nds.length := by
+  have h21' : x.chD[21]'(by wr_omega) = x.w4Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h21
-  have h23' : x.chD[23]'(by omega) = x.pW4N := by
+  have h23' : x.chD[23]'(by wr_omega) = x.pW4N := by
     rw [← List.getD_eq_getElem _ 0]; exact h23
-  have h27' : x.chD[27]'(by omega) = x.sa1Nds.length := by
+  have h27' : x.chD[27]'(by wr_omega) = x.sa1Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h27
-  have h29' : x.chD[29]'(by omega) = x.pSA1N := by
+  have h29' : x.chD[29]'(by wr_omega) = x.pSA1N := by
     rw [← List.getD_eq_getElem _ 0]; exact h29
-  have h33' : x.chD[33]'(by omega) = x.sa2Nds.length := by
+  have h33' : x.chD[33]'(by wr_omega) = x.sa2Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h33
-  have h35' : x.chD[35]'(by omega) = x.pSA2N := by
+  have h35' : x.chD[35]'(by wr_omega) = x.pSA2N := by
     rw [← List.getD_eq_getElem _ 0]; exact h35
-  have h39' : x.chD[39]'(by omega) = x.sb1Nds.length := by
+  have h39' : x.chD[39]'(by wr_omega) = x.sb1Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h39
-  have h41' : x.chD[41]'(by omega) = x.pSB1N := by
+  have h41' : x.chD[41]'(by wr_omega) = x.pSB1N := by
     rw [← List.getD_eq_getElem _ 0]; exact h41
-  have h45' : x.chD[45]'(by omega) = x.sb2Nds.length := by
+  have h45' : x.chD[45]'(by wr_omega) = x.sb2Nds.length := by
     rw [← List.getD_eq_getElem _ 0]; exact h45
-  have h47' : x.chD[47]'(by omega) = x.pSB2N := by
+  have h47' : x.chD[47]'(by wr_omega) = x.pSB2N := by
     rw [← List.getD_eq_getElem _ 0]; exact h47
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   simp only [h3', h5', h9', h11', h15', h17', h21', h23'] at *
@@ -356,21 +356,21 @@ theorem lhRunHostSkelMap_meets {w : ℕ} {p : Program} {fn writeT1 writeVCls bui
     unfold LhRunHostSkelMapIn.B
     exact lcRun_mkBandSkelDet_F handleBaseMap handleBaseVCls x.corners x.edges (by simp [hEL])
   have hBEncL : (x.B hEL).encode.length = 1 + 4 * (48 + 4 * x.edges.flatten.length) := by
-    rw [← hBF]; simp [NodeMap.encode, Map.encode]; omega
+    rw [← hBF]; simp [NodeMap.encode, Map.encode]; wr_omega
   have hCan := handleBaseMap_canonical
   have hT1L : handleBaseT1.length = 48 := rfl
   have hVCL : handleBaseVCls.length = 48 := rfl
   have hT1Eq := handleBaseT1_eq
   have hVCLt : ∀ z < 4 * 12, handleBaseVCls.getD z 0 < x.corners.length := fun z hz => by
     rw [hCoL]; exact handleBaseVCls_lt z hz
-  have hpS48 : x.pScr + 48 < 2 ^ w := by omega
-  have hpS96 : x.pScr + 48 + 48 < 2 ^ w := by omega
-  have hpB1 : x.pBOut + 1 + 4 * (4 * 12 + 4 * x.edges.flatten.length) < 2 ^ w := by omega
-  have hpCo' : x.pCorners + x.corners.length < 2 ^ w := by omega
-  have hpOf' : x.pOffs + (csrListOffs x.edges).length < 2 ^ w := by omega
+  have hpS48 : x.pScr + 48 < 2 ^ w := by wr_omega
+  have hpS96 : x.pScr + 48 + 48 < 2 ^ w := by wr_omega
+  have hpB1 : x.pBOut + 1 + 4 * (4 * 12 + 4 * x.edges.flatten.length) < 2 ^ w := by wr_omega
+  have hpCo' : x.pCorners + x.corners.length < 2 ^ w := by wr_omega
+  have hpOf' : x.pOffs + (csrListOffs x.edges).length < 2 ^ w := by wr_omega
   sep_apply scr_split_map x.pScr x.capF
   sep_apply lhRunSph_free_peel_le x.pBOut (1 + 4 * (4 * 12 + 4 * x.edges.flatten.length))
-    (1 + 4 * x.capF) (by omega)
+    (1 + 4 * x.capF) (by wr_omega)
   sep_step; sep_step
   sep_step from ()
   sep_step from ()

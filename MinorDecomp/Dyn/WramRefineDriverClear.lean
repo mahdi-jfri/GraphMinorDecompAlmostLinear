@@ -37,7 +37,7 @@ lemma markSetRep_setMarks_zero {n : ℕ} {inX xToV vToX : List ℕ} {S : Finset 
     · have hvS : v ∉ S := fun hS => hx (by
         obtain ⟨j, hj, hjv⟩ := List.mem_iff_getElem.mp ((hmem v).mpr hS)
         exact ⟨j, hj, by rw [List.getD_eq_getElem _ 0 hj]; exact hjv⟩)
-      rw [hget v (by omega)]
+      rw [hget v (by wr_omega)]
       simp only [hvS, ↓reduceIte]
 
 /-- The bounds that `tdSetMarks` needs to clear the marks of a set `S` at the positions in

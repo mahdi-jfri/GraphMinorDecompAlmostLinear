@@ -119,25 +119,25 @@ theorem extractLocalRow_isLocalPieceRow {G : Graph} {uList : List ℕ} {c : ℕ}
       brOfLoc trEdges jnEdges numParts partOf partBranch padPorts R_i) :
     CG.IsLocalPieceRow X_J R_J W_J i (partsOfPartOf (CG.repPiece i).n numParts partOf)
       partBranch padPorts R_i := by
-  set n_i := (CG.repPiece i).n
-  set a_i := (CG.ports i).length
-  set parts := partsOfPartOf n_i numParts partOf
+  wr_set n_i := (CG.repPiece i).n
+  wr_set a_i := (CG.ports i).length
+  wr_set parts := partsOfPartOf n_i numParts partOf
   have hparts_len : parts.length = numParts := by simp [parts, partsOfPartOf]
   have ha_le : a_i ≤ n_i := CG.repPiece_ge i
   refine
     { parts_len := by rw [hparts_len, hEx.partBranch_len]
-      partBranch_lt := fun idx hidx => hEx.partBranch_lt idx (by omega)
+      partBranch_lt := fun idx hidx => hEx.partBranch_lt idx (by wr_omega)
       part_nd := fun idx hidx => by
         rw [List.getD_eq_getElem _ _ hidx]; simp only [parts, partsOfPartOf, List.getElem_map, List.getElem_range]
         exact List.nodup_range.filter _
-      part_lt := fun idx hidx w hw => ((mem_partsOfPartOf_iff (by omega) w).mp hw).1
+      part_lt := fun idx hidx w hw => ((mem_partsOfPartOf_iff (by wr_omega) w).mp hw).1
       part_mem_global := fun idx hidx w hw => by
-        obtain ⟨hw_lt, hpo⟩ := (mem_partsOfPartOf_iff (by omega) w).mp hw
-        have hbr := hEx.partOf_branch w hw_lt (by omega)
+        obtain ⟨hw_lt, hpo⟩ := (mem_partsOfPartOf_iff (by wr_omega) w).mp hw
+        have hbr := hEx.partOf_branch w hw_lt (by wr_omega)
         rw [hpo] at hbr
-        exact ((hbr_spec w hw_lt).1 _ (hEx.partBranch_lt idx (by omega))).mp hbr.symm
+        exact ((hbr_spec w hw_lt).1 _ (hEx.partBranch_lt idx (by wr_omega))).mp hbr.symm
       part_conn := fun idx hidx => by
-        have hidx' : idx < numParts := by omega
+        have hidx' : idx < numParts := by wr_omega
         have hc := hEx.part_conn idx hidx'
         have hset : ((parts.getD idx []).toFinset : Set ℕ) = {w : ℕ | w < n_i ∧ partOf.getD w n_i = idx} := by
           ext w; simp only [Finset.mem_coe, List.mem_toFinset, Set.mem_ofPred_eq]
@@ -154,19 +154,19 @@ theorem extractLocalRow_isLocalPieceRow {G : Graph} {uList : List ℕ} {c : ℕ}
         exact { nonempty := hc.nonempty, preconnected := fun x y => SimpleGraph.Reachable.mono hle (hc.preconnected x y) }
       part_disj := fun idx₁ h1 idx₂ h2 hne => by
         rw [Finset.disjoint_left]; intro w hw1 hw2
-        have h1' := ((mem_partsOfPartOf_iff (by omega) w).mp (List.mem_toFinset.mp hw1)).2
-        have h2' := ((mem_partsOfPartOf_iff (by omega) w).mp (List.mem_toFinset.mp hw2)).2
+        have h1' := ((mem_partsOfPartOf_iff (by wr_omega) w).mp (List.mem_toFinset.mp hw1)).2
+        have h2' := ((mem_partsOfPartOf_iff (by wr_omega) w).mp (List.mem_toFinset.mp hw2)).2
         exact hne (h1'.symm.trans h2')
       part_cover := fun u hu w hw hmem => by
         have hbu := ((hbr_spec w hw).1 u hu).mpr hmem
-        have hpo_lt : partOf.getD w n_i < numParts := (hEx.partOf_lt_iff w hw).1.mpr (by omega)
+        have hpo_lt : partOf.getD w n_i < numParts := (hEx.partOf_lt_iff w hw).1.mpr (by wr_omega)
         have hpb := hEx.partOf_branch w hw hpo_lt
-        exact ⟨partOf.getD w n_i, by omega, hpb.trans hbu, (mem_partsOfPartOf_iff hpo_lt w).mpr ⟨hw, rfl⟩⟩
+        exact ⟨partOf.getD w n_i, by wr_omega, hpb.trans hbu, (mem_partsOfPartOf_iff hpo_lt w).mpr ⟨hw, rfl⟩⟩
       part_closed := fun idx hidx w₁ hw₁ w₂ hw₂ hadj => by
-        have hidx' : idx < numParts := by omega
+        have hidx' : idx < numParts := by wr_omega
         obtain ⟨hw1_lt, hpo1⟩ := (mem_partsOfPartOf_iff hidx' w₁).mp hw₁
         have hbr1 : brOfLoc.getD w₁ R_J.graph.n = partBranch.getD idx 0 :=
-          (hpo1 ▸ hEx.partOf_branch w₁ hw1_lt (by omega)).symm
+          (hpo1 ▸ hEx.partOf_branch w₁ hw1_lt (by wr_omega)).symm
         have hbu_lt : partBranch.getD idx 0 < R_J.graph.n := hEx.partBranch_lt idx hidx'
         -- Since `localBranchAdj W_J i u` joins `w₁` and `w₂`, `repEmb i w₂ ∈ W_J.branches[u]` too!
         have hw2_mem : CG.repEmb i w₂ ∈ (W_J.branches.getD (partBranch.getD idx 0) []).toFinset := by
@@ -179,7 +179,7 @@ theorem extractLocalRow_isLocalPieceRow {G : Graph} {uList : List ℕ} {c : ℕ}
           ((hbr_spec w₂ hw₂).1 _ hbu_lt).mpr hw2_mem
         have hpair : (localPairGraph n_i trEdges).Adj w₁ w₂ :=
           (htr_iff w₁ w₂).mpr ⟨partBranch.getD idx 0, hbu_lt, hbr1, hbr2, hadj⟩
-        have hpo2 := hEx.part_closed w₁ hw1_lt w₂ hw₂ hpair (by omega)
+        have hpo2 := hEx.part_closed w₁ hw1_lt w₂ hw₂ hpair (by wr_omega)
         exact (mem_partsOfPartOf_iff hidx' w₂).mpr ⟨hw₂, hpo2.trans hpo1⟩
       pad_nd := hEx.pad_nd
       pad_iff := fun p => by
@@ -187,52 +187,52 @@ theorem extractLocalRow_isLocalPieceRow {G : Graph} {uList : List ℕ} {c : ℕ}
         constructor
         · rintro ⟨hpa, hpo⟩
           refine ⟨hpa, fun idx hidx hmem => ?_⟩
-          have := ((mem_partsOfPartOf_iff (by omega) p).mp hmem).2
-          have := hEx.numParts_le; omega
+          have := ((mem_partsOfPartOf_iff (by wr_omega) p).mp hmem).2
+          have := hEx.numParts_le; wr_omega
         · rintro ⟨hpa, hnot⟩
           refine ⟨hpa, ?_⟩
-          rcases (hEx.partOf_lt_iff p (by omega)).2 with hlt | heq
-          · exfalso; exact hnot (partOf.getD p n_i) (by omega) ((mem_partsOfPartOf_iff hlt p).mpr ⟨by omega, rfl⟩)
+          rcases (hEx.partOf_lt_iff p (by wr_omega)).2 with hlt | heq
+          · exfalso; exact hnot (partOf.getD p n_i) (by wr_omega) ((mem_partsOfPartOf_iff hlt p).mpr ⟨by wr_omega, rfl⟩)
           · exact heq
       row_n := by rw [hEx.row_n, hparts_len]
       row_simple := hEx.row_simple
       row_labels_len := hEx.row_labels_len
       row_label_part := fun idx hidx => by
-        have hidx' : idx < numParts := by omega
+        have hidx' : idx < numParts := by wr_omega
         rw [hEx.row_label_part idx hidx']
         refine ⟨List.nodup_range.filter _, ?_⟩
         ext p
         simp only [List.mem_toFinset, List.mem_filter, List.mem_range, beq_iff_eq,
           Finset.mem_inter, Finset.mem_range]
         rw [mem_partsOfPartOf_iff hidx' p]
-        exact ⟨fun ⟨hpa, hpo⟩ => ⟨⟨by omega, hpo⟩, hpa⟩, fun ⟨⟨_, hpo⟩, hpa⟩ => ⟨hpa, hpo⟩⟩
+        exact ⟨fun ⟨hpa, hpo⟩ => ⟨⟨by wr_omega, hpo⟩, hpa⟩, fun ⟨⟨_, hpo⟩, hpa⟩ => ⟨hpa, hpo⟩⟩
       row_label_pad := fun t ht => by rw [hparts_len]; exact hEx.row_label_pad t ht
       row_edge_sound := fun e he => by
         obtain ⟨h1, h2, je, hje, hcases⟩ := hEx.row_edge_sound e he
         obtain ⟨hj1, hj2, hadj_je⟩ := hjn_sound je hje
-        refine ⟨by omega, by omega, ?_⟩
+        refine ⟨by wr_omega, by wr_omega, ?_⟩
         rcases hcases with ⟨hp1, hp2⟩ | ⟨hp1, hp2⟩
         · exact ⟨je.1, (mem_partsOfPartOf_iff h1 je.1).mpr ⟨hj1, hp1⟩,
             je.2, (mem_partsOfPartOf_iff h2 je.2).mpr ⟨hj2, hp2⟩, hadj_je⟩
         · exact ⟨je.2, (mem_partsOfPartOf_iff h1 je.2).mpr ⟨hj2, hp2⟩,
             je.1, (mem_partsOfPartOf_iff h2 je.1).mpr ⟨hj1, hp1⟩, hadj_je.symm⟩
       row_edge_complete := fun j hsup w₁ hw₁ w₂ hw₂ hjoin idx₁ h1 hb₁ hw1_p idx₂ h2 hb₂ hw2_p => by
-        have hpo1 := ((mem_partsOfPartOf_iff (by omega) w₁).mp hw1_p).2
-        have hpo2 := ((mem_partsOfPartOf_iff (by omega) w₂).mp hw2_p).2
+        have hpo1 := ((mem_partsOfPartOf_iff (by wr_omega) w₁).mp hw1_p).2
+        have hpo2 := ((mem_partsOfPartOf_iff (by wr_omega) w₂).mp hw2_p).2
         have hbr1 : brOfLoc.getD w₁ R_J.graph.n = (R_J.graph.edge j).1 := by
-          have := hEx.partOf_branch w₁ hw₁ (by omega); rw [hpo1, hb₁] at this; exact this.symm
+          have := hEx.partOf_branch w₁ hw₁ (by wr_omega); rw [hpo1, hb₁] at this; exact this.symm
         have hbr2 : brOfLoc.getD w₂ R_J.graph.n = (R_J.graph.edge j).2 := by
-          have := hEx.partOf_branch w₂ hw₂ (by omega); rw [hpo2, hb₂] at this; exact this.symm
+          have := hEx.partOf_branch w₂ hw₂ (by wr_omega); rw [hpo2, hb₂] at this; exact this.symm
         obtain ⟨je, hje, hcases⟩ := hjn_comp j hsup w₁ hw₁ w₂ hw₂ hjoin hbr1 hbr2
         have hne12 : idx₁ ≠ idx₂ := by
           intro heq; subst heq
           have hne_e : (R_J.graph.edge j).1 ≠ (R_J.graph.edge j).2 := hRJ.1.2.1 _ (List.getElem_mem j.2)
           exact hne_e (hb₁.symm.trans hb₂)
         rcases hcases with ⟨he1, he2⟩ | ⟨he1, he2⟩
-        · have h := hEx.row_edge_complete je hje (by rw [he1, hpo1]; omega) (by rw [he2, hpo2]; omega)
+        · have h := hEx.row_edge_complete je hje (by rw [he1, hpo1]; wr_omega) (by rw [he2, hpo2]; wr_omega)
             (by rw [he1, he2, hpo1, hpo2]; exact hne12)
           rwa [he1, he2, hpo1, hpo2] at h
-        · have h := hEx.row_edge_complete je hje (by rw [he1, hpo2]; omega) (by rw [he2, hpo1]; omega)
+        · have h := hEx.row_edge_complete je hje (by rw [he1, hpo2]; wr_omega) (by rw [he2, hpo1]; wr_omega)
             (by rw [he1, he2, hpo1, hpo2]; exact hne12.symm)
           rw [he1, he2, hpo1, hpo2] at h
           exact h.symm }

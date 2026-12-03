@@ -79,29 +79,29 @@ private lemma validDLL_center (hN1 : 1 ≤ G.n + G.m) (hcN : G.n + G.m + 1 ≤ c
   have hpr : (starFin E0 G hg aH aL aV aN).hPrev =
       affList (List.replicate (2 * capTE) 0) 2 4 2 2 (G.n + G.m - 1) := rfl
   have hhd : (starFin E0 G hg aH aL aV aN).nEdgeHead.getD 0 0 = 2 :=
-    getD_set_eq (l := affList (List.replicate capN 0) 1 1 2 3 (G.n + G.m)) (by simp; omega)
+    getD_set_eq (l := affList (List.replicate capN 0) 1 1 2 3 (G.n + G.m)) (by simp; wr_omega)
   rw [hnx, hpr, hhd]
   refine ⟨⟨?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
-  · exact List.Nodup.map (fun a b (h : 2 * (a + 1) = 2 * (b + 1)) => by omega) List.nodup_range
+  · exact List.Nodup.map (fun a b (h : 2 * (a + 1) = 2 * (b + 1)) => by wr_omega) List.nodup_range
   · intro s hs
     simp only [centerList, List.mem_map, List.mem_range] at hs
     obtain ⟨e, he, rfl⟩ := hs
-    omega
-  · rw [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getElem?_eq_getElem (by omega),
+    wr_omega
+  · rw [List.headD_eq_head?_getD, List.head?_eq_getElem?, List.getElem?_eq_getElem (by wr_omega),
       Option.getD_some, getElem_centerList]
   · intro i hi
     rw [getElem_centerList, getElem_centerList]
-    rw [getD_affList_hit (i := i) (by omega) (by omega) (by omega) (by simp; omega)]
+    rw [getD_affList_hit (i := i) (by wr_omega) (by wr_omega) (by wr_omega) (by simp; wr_omega)]
     ring
   · intro hne
     rw [List.getLast_eq_getElem, getElem_centerList]
-    exact getD_affList_zero_miss fun i hi => by omega
+    exact getD_affList_zero_miss fun i hi => by wr_omega
   · intro hne
     rw [List.head_eq_getElem, getElem_centerList]
-    exact getD_affList_zero_miss fun i hi => by omega
+    exact getD_affList_zero_miss fun i hi => by wr_omega
   · intro i hi
     rw [getElem_centerList, getElem_centerList]
-    rw [getD_affList_hit (i := i) (by omega) (by omega) (by omega) (by simp; omega)]
+    rw [getD_affList_hit (i := i) (by wr_omega) (by wr_omega) (by wr_omega) (by simp; wr_omega)]
     ring
 
 /-- The doubly linked list of the half-edge at a leaf. -/
@@ -116,15 +116,15 @@ private lemma validDLL_leaf (hcN : G.n + G.m + 1 ≤ capN) (hTE : G.n + G.m + 2 
       affList (List.replicate (2 * capTE) 0) 2 4 2 2 (G.n + G.m - 1) := rfl
   have hhd : (starFin E0 G hg aH aL aV aN).nEdgeHead.getD (e + 1) 0 = 2 * (e + 1) + 1 := by
     show ((affList (List.replicate capN 0) 1 1 2 3 (G.n + G.m)).set 0 2).getD (e + 1) 0 = _
-    rw [getD_set_of_ne (by omega), getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]
+    rw [getD_set_of_ne (by wr_omega), getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]
     ring
   rw [hnx, hpr, hhd]
   refine ⟨⟨List.nodup_singleton _, fun s hs => ?_, rfl, fun i hi => ?_, fun _ => ?_⟩,
     fun _ => ?_, fun i hi => ?_⟩
-  · rw [List.mem_singleton] at hs; omega
+  · rw [List.mem_singleton] at hs; wr_omega
   · simp at hi
-  · exact getD_affList_zero_miss fun i hi => by simp only [List.getLast_singleton]; omega
-  · exact getD_affList_zero_miss fun i hi => by simp only [List.head_cons]; omega
+  · exact getD_affList_zero_miss fun i hi => by simp only [List.getLast_singleton]; wr_omega
+  · exact getD_affList_zero_miss fun i hi => by simp only [List.head_cons]; wr_omega
   · simp at hi
 
 /-- **The star store is valid.** The store that `tdsStar` leaves has every fact of
@@ -141,20 +141,20 @@ theorem starFacts_starFin (hG : G.IsSimple) (hN1 : 1 ≤ G.n + G.m)
   have hcE' : hg.capE = capE := hout.capE
   have hsv : (starFin E0 G hg aH aL aV aN).StructValid := by
     refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, hlH, hlL, ?_, ?_, ?_, ?_, ?_, ?_, hlV, hlN, ?_, ?_, ?_,
-      hcN, by simp [starFin], by simp [starFin, starArr, emptySBDState]; omega, by simp [starFin], ?_, ?_,
+      hcN, by simp [starFin], by simp [starFin, starArr, emptySBDState]; wr_omega, by simp [starFin], ?_, ?_,
       hout.valid, rfl⟩
     all_goals simp [starFin, starArr, emptySBDState, hcV', hcE']
-    all_goals omega
+    all_goals wr_omega
   have hcen := validDLL_center (hg := hg) (aH := aH) (aL := aL) (aV := aV) (aN := aN)
     (capA := capA) (capV := capV) (capE := capE) (capI := capI) (capVG := capVG) hN1 hcN hTE
   have hns : (starFin E0 G hg aH aL aV aN).nodeHalfEdges 0 = centerList (G.n + G.m) :=
-    (slotWalk_eq_of_validSLL hcen.toValidSLL (by show _ ≤ 2 * capTE; omega)).symm
+    (slotWalk_eq_of_validSLL hcen.toValidSLL (by show _ ≤ 2 * capTE; wr_omega)).symm
   have hlf := fun {e} (he : e < G.n + G.m) => validDLL_leaf (hg := hg) (aH := aH) (aL := aL)
     (aV := aV) (aN := aN) (capA := capA) (capV := capV) (capE := capE) (capI := capI)
     (capVG := capVG) hcN hTE he
   have hnsL : ∀ e < G.n + G.m,
       (starFin E0 G hg aH aL aV aN).nodeHalfEdges (e + 1) = [2 * (e + 1) + 1] := fun e he =>
-    (slotWalk_eq_of_validSLL (hlf he).toValidSLL (by show _ ≤ 2 * capTE; omega)).symm
+    (slotWalk_eq_of_validSLL (hlf he).toValidSLL (by show _ ≤ 2 * capTE; wr_omega)).symm
   refine ⟨hsv, rfl, rfl, rfl, rfl, ?nAct, ?nIL0, ?nIL, ?nLE, ?nD0, ?nD, ?nS0, ?nP0, ?nP, ?teA,
     ?hN0, ?hN1, ?hO0, ?hO1, ?hE0, ?hE1, ?dll0, ?mem0, ?dllL, ?memL, ?adh, hout.adhLen,
     hout.edges, hout.inc, ?hT, ?eH, ?vG, hVG⟩
@@ -162,66 +162,66 @@ theorem starFacts_starFin (hG : G.IsSimple) (hN1 : 1 ≤ G.n + G.m)
     intro x hx
     show (affList (List.replicate capN 0) 1 0 0 1 (G.n + G.m + 1)).getD x 0 = _
     split_ifs with h
-    · rw [getD_affList_hit (i := x) (by omega) (by omega) (by omega) (by simp; omega)]; omega
-    · exact getD_affList_zero_miss fun i hi => by omega
-  case nIL0 => exact getD_affList_zero_miss fun i hi => by omega
+    · rw [getD_affList_hit (i := x) (by wr_omega) (by wr_omega) (by wr_omega) (by simp; wr_omega)]; wr_omega
+    · exact getD_affList_zero_miss fun i hi => by wr_omega
+  case nIL0 => exact getD_affList_zero_miss fun i hi => by wr_omega
   case nIL =>
     intro e he
     show (affList (List.replicate capN 0) 1 1 0 1 (G.n + G.m)).getD (e + 1) 0 = 1
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case nLE =>
     intro e he
     show (affList (List.replicate capN 0) 1 1 1 0 (G.n + G.m)).getD (e + 1) 0 = e
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case nD0 =>
-    exact getD_set_eq (l := affList (List.replicate capN 0) 1 1 0 1 (G.n + G.m)) (by simp; omega)
+    exact getD_set_eq (l := affList (List.replicate capN 0) 1 1 0 1 (G.n + G.m)) (by simp; wr_omega)
   case nD =>
     intro e he
     show ((affList (List.replicate capN 0) 1 1 0 1 (G.n + G.m)).set 0 (G.n + G.m)).getD (e + 1) 0
       = 1
-    rw [getD_set_of_ne (by omega), getD_affList_hit (i := e) (by omega) he (by omega)
-      (by simp; omega)]; omega
+    rw [getD_set_of_ne (by wr_omega), getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+      (by simp; wr_omega)]; wr_omega
   case nS0 =>
-    exact getD_set_eq (l := List.replicate capN 0) (by simp; omega)
-  case nP0 => exact getD_affList_zero_miss fun i hi => by omega
+    exact getD_set_eq (l := List.replicate capN 0) (by simp; wr_omega)
+  case nP0 => exact getD_affList_zero_miss fun i hi => by wr_omega
   case nP =>
     intro e he
     show (affList (List.replicate capN 0) 1 1 1 1 (G.n + G.m)).getD (e + 1) 0 = e + 1
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case teA =>
     intro e he
     show (affList (List.replicate capTE 0) 1 1 0 1 (G.n + G.m)).getD (e + 1) 0 = 1
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case hN0 =>
     intro e he
-    exact getD_affList_zero_miss fun i hi => by omega
+    exact getD_affList_zero_miss fun i hi => by wr_omega
   case hN1 =>
     intro e he
     show (affList (List.replicate (2 * capTE) 0) 2 3 1 1 (G.n + G.m)).getD (2 * (e + 1) + 1) 0
       = e + 1
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case hO0 =>
     intro e he
     show (affList (affList (List.replicate (2 * capTE) 0) 2 2 2 3 (G.n + G.m)) 2 3 2 2
       (G.n + G.m)).getD (2 * (e + 1)) 0 = 2 * (e + 1) + 1
-    rw [getD_affList_miss fun i hi => by omega, getD_affList_hit (i := e) (by omega) he (by omega)
-      (by simp; omega)]; omega
+    rw [getD_affList_miss fun i hi => by wr_omega, getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+      (by simp; wr_omega)]; wr_omega
   case hO1 =>
     intro e he
     show (affList (affList (List.replicate (2 * capTE) 0) 2 2 2 3 (G.n + G.m)) 2 3 2 2
       (G.n + G.m)).getD (2 * (e + 1) + 1) 0 = 2 * (e + 1)
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case hE0 =>
     intro e he
     show (affList (affList (List.replicate (2 * capTE) 0) 2 2 1 1 (G.n + G.m)) 2 3 1 1
       (G.n + G.m)).getD (2 * (e + 1)) 0 = e + 1
-    rw [getD_affList_miss fun i hi => by omega, getD_affList_hit (i := e) (by omega) he (by omega)
-      (by simp; omega)]; omega
+    rw [getD_affList_miss fun i hi => by wr_omega, getD_affList_hit (i := e) (by wr_omega) he (by wr_omega)
+      (by simp; wr_omega)]; wr_omega
   case hE1 =>
     intro e he
     show (affList (affList (List.replicate (2 * capTE) 0) 2 2 1 1 (G.n + G.m)) 2 3 1 1
       (G.n + G.m)).getD (2 * (e + 1) + 1) 0 = e + 1
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case dll0 => rw [hns]; exact hcen
   case mem0 =>
     intro h
@@ -234,7 +234,7 @@ theorem starFacts_starFin (hG : G.IsSimple) (hN1 : 1 ≤ G.n + G.m)
     intro e he
     obtain ⟨sl, hsll, hmap⟩ := hout.adh e he
     have heq : (starFin E0 G hg aH aL aV aN).teAdhSlots (e + 1) = sl :=
-      (slotWalk_eq_of_validSLL hsll (by show _ ≤ capA; omega)).symm
+      (slotWalk_eq_of_validSLL hsll (by show _ ≤ capA; wr_omega)).symm
     rw [heq]
     refine ⟨hsll, ?_, ?_, ?_, ?_⟩
     · show sl.length = aL.getD (e + 1) 0
@@ -249,19 +249,19 @@ theorem starFacts_starFin (hG : G.IsSimple) (hN1 : 1 ≤ G.n + G.m)
       show aV.getD a 0 < capVG
       have hm : aV.getD a 0 ∈ (starBdList G e).reverse := hmap ▸ List.mem_map_of_mem ha
       have := starBdList_lt hG.1 he _ (List.mem_reverse.mp hm)
-      omega
+      wr_omega
   case hT =>
     intro e he
     show (affList (List.replicate (2 * capTE) 0) 2 2 1 0 (G.n + G.m)).getD (2 * (e + 1)) 0 = e
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case eH =>
     intro e he
     show (affList (List.replicate capE 0) 1 0 2 2 (G.n + G.m)).getD e 0 = 2 * (e + 1)
-    rw [getD_affList_hit (i := e) (by omega) he (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := e) (by wr_omega) he (by wr_omega) (by simp; wr_omega)]; wr_omega
   case vG =>
     intro v hv
     show (affList (List.replicate capV 0) 1 0 1 0 G.n).getD v 0 = v
-    rw [getD_affList_hit (i := v) (by omega) hv (by omega) (by simp; omega)]; omega
+    rw [getD_affList_hit (i := v) (by wr_omega) hv (by wr_omega) (by simp; wr_omega)]; wr_omega
 
 end
 
@@ -346,7 +346,12 @@ theorem tdsStar_meets {w : ℕ} {p : Program} {f arrP loopP : ℕ}
     Meets w p f ((tdsStarSpec w).withCost fun x _ => 1600 * (x.G.n + x.G.m) + 700) := by
   sep_enter ⟨G, L, capN, capTE, capA, capV, capE, capI, capVG, buf⟩ with hGs hN1 hcN hcTE hcA
     hcV hcE hcI hcVG hsv hA hbuf heP hhasP hwP hw hw2
-  set S0 := emptySBDState capN capTE capA capV capE capI capVG with hS0
+  wr_set S0 := emptySBDState capN capTE capA capV capE capI capVG with hS0
+  -- capacities of the empty store `S0`
+  have hS0N : G.n + G.m + 1 ≤ S0.capN := hcN
+  have hS0TE : G.n + G.m + 2 ≤ S0.capTE := hcTE
+  have hS0E : G.n + G.m ≤ S0.hg.capE := hcE
+  have hS0V : G.n ≤ S0.hg.capV := hcV
   sep_step from (L, S0, G.n + G.m, G.n)
   have hsv1 := starArr_structValid hsv (G.n + G.m) G.n
   have hA1 : L.AddrsOk (starArr S0 (G.n + G.m) G.n) w :=
@@ -360,6 +365,15 @@ theorem tdsStar_meets {w : ℕ} {p : Program} {f arrP loopP : ℕ}
   sep_apply (sbdEdgeAssn_unfold L (starArr S0 (G.n + G.m) G.n))
   sep_apply (sbdAdhAssn_unfold L (starArr S0 (G.n + G.m) G.n))
   sep_apply (sbdArenaAssn_unfold L (starArr S0 (G.n + G.m) G.n))
+  -- capacities of `starArr` match `S0`
+  have hsaE : G.n + G.m ≤ (starArr S0 (G.n + G.m) G.n).hg.capE := hcE
+  have hsaV : G.n ≤ (starArr S0 (G.n + G.m) G.n).hg.capV := hcV
+  have hsaI : (starArr S0 (G.n + G.m) G.n).hg.incNext + 2 * (G.n + G.m) ≤
+      (starArr S0 (G.n + G.m) G.n).hg.capI := hcI
+  have hsaTE : G.n + G.m + 2 ≤ (starArr S0 (G.n + G.m) G.n).capTE := hcTE
+  have hsaA : 2 * (G.n + G.m) + 1 ≤ (starArr S0 (G.n + G.m) G.n).capA := hcA
+  have hsaW : (starArr S0 (G.n + G.m) G.n).hg.capE +
+      (starArr S0 (G.n + G.m) G.n).hg.capI + 3 < 2 ^ w := hw
   sep_step from (G, L, starArr S0 (G.n + G.m) G.n, buf)
   subst hadh
   sep_apply (sbd_list_five_eq L.hdrP (starArr S0 (G.n + G.m) G.n).nodeNext
@@ -371,11 +385,11 @@ theorem tdsStar_meets {w : ℕ} {p : Program} {f arrP loopP : ℕ}
     G.n (starArr S0 (G.n + G.m) G.n).root).symm
   sep_apply (sbdNodeAssn_unfold L (starArr S0 (G.n + G.m) G.n))
   have hlS : 0 < (starArr S0 (G.n + G.m) G.n).nSize.length := by
-    simp [starArr, S0, emptySBDState]; omega
+    simp [starArr, S0, emptySBDState]; wr_omega
   have hnS := hA.nSizeP
   have hbs := bdSum_le G (G.n + G.m)
   sep_step
-  rw [show G.n + G.m + (1 + bdSum G (G.n + G.m)) - 1 = G.n + G.m + bdSum G (G.n + G.m) by omega]
+  rw [show G.n + G.m + (1 + bdSum G (G.n + G.m)) - 1 = G.n + G.m + bdSum G (G.n + G.m) by wr_omega]
   sep_apply (sbdNodeAssn_unfold L (starFin S0 G hg' aH aL aV aN)).symm
   sep_apply (sbdEdgeAssn_unfold L (starFin S0 G hg' aH aL aV aN)).symm
   sep_apply (sbdAdhAssn_unfold L (starFin S0 G hg' aH aL aV aN)).symm

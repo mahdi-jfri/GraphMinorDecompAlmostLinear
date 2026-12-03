@@ -41,15 +41,15 @@ lemma filter_range_lt {n k : ℕ} (hk : k ≤ n) :
     (List.range n).filter (fun v => decide (v ∈ Finset.range k)) = List.range k := by
   induction n generalizing k with
   | zero =>
-    have hk0 : k = 0 := by omega
+    have hk0 : k = 0 := by wr_omega
     subst hk0; rfl
   | succ n ih =>
     rw [List.range_succ, List.filter_append, List.filter_cons, List.filter_nil]
     by_cases hkn : k ≤ n
-    · have hnot : ¬ (n ∈ Finset.range k) := by simp; omega
+    · have hnot : ¬ (n ∈ Finset.range k) := by simp; wr_omega
       simp only [hnot, decide_false, Bool.false_eq_true, ↓reduceIte, List.append_nil]
       exact ih hkn
-    · have hkeq : k = n + 1 := by omega
+    · have hkeq : k = n + 1 := by wr_omega
       subst hkeq
       have hmem : n ∈ Finset.range (n + 1) := Finset.mem_range.mpr (Nat.lt_succ_self n)
       have hfilt : (List.range n).filter (fun v => decide (v ∈ Finset.range (n + 1))) = List.range n := by
@@ -152,7 +152,7 @@ theorem inducedSubgraph_range_hasMinor_mono {G H : Graph} {k₁ k₂ : ℕ}
   have hedge_lift : ∀ j < G1.m, ∃ j2 < G2.m, G2.edges.getD j2 (0, 0) = G1.edges.getD j (0, 0) := by
     intro j hj
     obtain ⟨he0_lt, he0_eq⟩ := inducedSubgraph_range_edge_eq (le_trans h12 h2n) hj
-    set e0 := (rocIndOrigE G (Finset.range k₁)).getD j 0
+    wr_set e0 := (rocIndOrigE G (Finset.range k₁)).getD j 0
     have hlt1 : (G.edges.getD e0 (0, 0)).1 < k₁ ∧ (G.edges.getD e0 (0, 0)).2 < k₁ := by
       have hG1v := inducedSubgraph_isValid hG (Finset.range k₁)
       have hmem : G1.edges.getD j (0, 0) ∈ G1.edges := by
@@ -195,7 +195,7 @@ theorem inducedSubgraph_range_hasMinor_mono {G H : Graph} {k₁ k₂ : ℕ}
   refine ⟨M2, hM.1, by simp [M2], ?_, ?_, ?_, ?_⟩
   · intro x hx v hv
     have := hM.2.2.1 x hx v hv
-    rw [hG1n] at this; rw [hG2n]; omega
+    rw [hG1n] at this; rw [hG2n]; wr_omega
   · intro x hx
     have hconn := hM.2.2.2.1 x hx
     refine { nonempty := hconn.nonempty, preconnected := fun a b => ?_ }
@@ -220,9 +220,9 @@ theorem not_hasMinor_completeGraph_range_zero {G : Graph} {h : ℕ} (hh : 2 ≤ 
     ¬ (completeGraph h).HasMinor (inducedSubgraph G (Finset.range 0)) := by
   rintro ⟨M, hM⟩
   have hn0 : (inducedSubgraph G (Finset.range 0)).n = 0 := inducedSubgraph_range_n (Nat.zero_le _)
-  obtain ⟨⟨v, hv⟩⟩ := (hM.2.2.2.1 0 (by simp [completeGraph]; omega)).nonempty
-  have hlt := hM.2.2.1 0 (by simp [completeGraph]; omega) v hv
-  omega
+  obtain ⟨⟨v, hv⟩⟩ := (hM.2.2.2.1 0 (by simp [completeGraph]; wr_omega)).nonempty
+  have hlt := hM.2.2.1 0 (by simp [completeGraph]; wr_omega) v hv
+  wr_omega
 
 /-- When `MU = List.replicate k 1 ++ List.replicate (G.n - k) 0` (`k ≤ G.n`), `Wram.inducedGraph`
 agrees with `inducedSubgraph G (Finset.range k)` and its original vertex/edge maps. -/
@@ -234,13 +234,13 @@ theorem inducedGraph_prefix_eq {G : Graph} (hG : G.IsValid) {k : ℕ} (hk : k �
   intro MU
   have hP : ∀ v < G.n, Wram.markPred MU v = decide (v ∈ Finset.range k) := by
     intro v hv
-    have hlen : MU.length = G.n := by simp [MU]; omega
+    have hlen : MU.length = G.n := by simp [MU]; wr_omega
     have hget : MU.getD v 0 = if v < k then 1 else 0 := by
-      rw [List.getD_eq_getElem _ 0 (by omega)]
+      rw [List.getD_eq_getElem _ 0 (by wr_omega)]
       dsimp only [MU]
       split_ifs with hlt
       · rw [List.getElem_append_left (by simp [hlt]), List.getElem_replicate]
-      · rw [List.getElem_append_right (by simp; omega), List.getElem_replicate]
+      · rw [List.getElem_append_right (by simp; wr_omega), List.getElem_replicate]
     simp only [Wram.markPred, hget, Finset.mem_range]
     split_ifs with h <;> simp [h]
   have hQ : ∀ e ∈ G.edges, Wram.inducedEdgePred MU e = rocIndEdgePred (Finset.range k) e := by
@@ -293,11 +293,11 @@ private lemma filterMap_lt_eq_range (h u : ℕ) :
   | succ h ih =>
     rw [List.range_succ, List.filterMap_append, List.filterMap_cons, List.filterMap_nil, ih]
     by_cases hlt : u < h
-    · have hsub : h + 1 - (u + 1) = (h - (u + 1)) + 1 := by omega
+    · have hsub : h + 1 - (u + 1) = (h - (u + 1)) + 1 := by wr_omega
       simp only [hlt, ↓reduceIte, hsub, List.range_succ, List.map_append, List.map_singleton]
-      exact congrArg (List.append _) (congrArg List.singleton (Prod.ext rfl (by omega)))
-    · have hsub1 : h + 1 - (u + 1) = 0 := by omega
-      have hsub2 : h - (u + 1) = 0 := by omega
+      exact congrArg (List.append _) (congrArg List.singleton (Prod.ext rfl (by wr_omega)))
+    · have hsub1 : h + 1 - (u + 1) = 0 := by wr_omega
+      have hsub2 : h - (u + 1) = 0 := by wr_omega
       simp [hlt, hsub1, hsub2]
 
 theorem two_mul_completeGraph_m (h : ℕ) :
@@ -330,7 +330,7 @@ theorem two_mul_completeGraph_m (h : ℕ) :
   exact hsum h
 
 theorem completeGraph_m_eq (h : ℕ) : (completeGraph h).m = h * (h - 1) / 2 := by
-  have := two_mul_completeGraph_m h; omega
+  have := two_mul_completeGraph_m h; wr_omega
 
 /-- A simple graph `H` on `h` vertices is complete iff `2 * H.m = h * (h - 1)`. -/
 theorem isSimple_complete_iff_edges_len {H : Graph} {h : ℕ}
@@ -349,8 +349,8 @@ theorem isSimple_complete_iff_edges_len {H : Graph} {h : ℕ}
     have hne := hS.2.1 e he
     refine ⟨(min e.1 e.2, max e.1 e.2), mem_completeGraph_edges_iff.mpr ?_, ?_⟩
     · rcases lt_or_gt_of_ne hne with h1 | h2
-      · rw [min_eq_left (le_of_lt h1), max_eq_right (le_of_lt h1)]; omega
-      · rw [min_eq_right (le_of_lt h2), max_eq_left (le_of_lt h2)]; omega
+      · rw [min_eq_left (le_of_lt h1), max_eq_right (le_of_lt h1)]; wr_omega
+      · rw [min_eq_right (le_of_lt h2), max_eq_left (le_of_lt h2)]; wr_omega
     · rcases le_or_gt e.1 e.2 with h1 | h2
       · rw [min_eq_left h1, max_eq_right h1]
       · rw [min_eq_right (le_of_lt h2), max_eq_left (le_of_lt h2)]; exact Sym2.eq_swap
@@ -362,7 +362,7 @@ theorem isSimple_complete_iff_edges_len {H : Graph} {h : ℕ}
   constructor
   · intro hlen u v hu hv hne
     have hEq_set : LH.toFinset = LK.toFinset :=
-      Finset.eq_of_subset_of_card_le hsub (by rw [hcardK, hcardH]; omega)
+      Finset.eq_of_subset_of_card_le hsub (by rw [hcardK, hcardH]; wr_omega)
     have hmemK : s(u, v) ∈ LK.toFinset := by
       simp only [LK, List.mem_toFinset, List.mem_map]
       rcases lt_or_gt_of_ne hne with h1 | h2
@@ -385,7 +385,7 @@ theorem isSimple_complete_iff_edges_len {H : Graph} {h : ℕ}
     have hEq_set : LH.toFinset = LK.toFinset := Finset.Subset.antisymm hsub hsup
     have := congrArg Finset.card hEq_set
     rw [hcardH, hcardK] at this
-    omega
+    wr_omega
 
 /-- In any complete value-mode folio row list `IsFolioRows G [] List.nodup_nil h rows`,
 `(completeGraph h).HasMinor G` iff some `R ∈ rows` has `R.graph.n = h ∧ 2 * R.graph.m = h * (h - 1)`. -/
@@ -461,8 +461,8 @@ theorem hasKhRow_iff_hasMinor {G : Graph} {h : ℕ} {rows : List ConcreteRow}
       have hne : u.1 ≠ v.1 := Fin.val_ne_of_ne huv
       have hminmax : min u.1 v.1 < max u.1 v.1 ∧ max u.1 v.1 < h := by
         rcases lt_or_gt_of_ne hne with h1 | h2
-        · rw [min_eq_left (le_of_lt h1), max_eq_right (le_of_lt h1)]; omega
-        · rw [min_eq_right (le_of_lt h2), max_eq_left (le_of_lt h2)]; omega
+        · rw [min_eq_left (le_of_lt h1), max_eq_right (le_of_lt h1)]; wr_omega
+        · rw [min_eq_right (le_of_lt h2), max_eq_left (le_of_lt h2)]; wr_omega
       have he : (min u.1 v.1, max u.1 v.1) ∈ (completeGraph h).edges :=
         mem_completeGraph_edges_iff.mpr hminmax
       obtain ⟨j, hj, hEq⟩ := List.mem_iff_getElem.mp he
@@ -532,7 +532,7 @@ theorem minorModel_of_khRowWitness {G : Graph} {k h : ℕ} {R : ConcreteRow} {W 
   · intro x hx v hv
     have hx' : x < R.graph.n := hRn.symm ▸ hx
     have hlt := (hW.2.2.2.1 x hx').2.1 v (List.mem_toFinset.mpr hv)
-    rw [hGkn] at hlt; omega
+    rw [hGkn] at hlt; wr_omega
   · intro x hx
     have hx' : x < R.graph.n := hRn.symm ▸ hx
     have htree := (hW.2.2.2.1 x hx').2.2.2.2.2
@@ -557,8 +557,8 @@ theorem minorModel_of_khRowWitness {G : Graph} {k h : ℕ} {R : ConcreteRow} {W 
   · intro j
     have he_mem := List.getElem_mem j.2
     obtain ⟨h12, h2h⟩ := mem_completeGraph_edges_iff.mp he_mem
-    set u := ((completeGraph h).edge j).1
-    set v := ((completeGraph h).edge j).2
+    wr_set u := ((completeGraph h).edge j).1
+    wr_set v := ((completeGraph h).edge j).2
     obtain ⟨hs_lt, hs_join⟩ := hslot u v h12 h2h
     obtain ⟨hje_lt, a, ha, b, hb, hje_join⟩ := hW.2.2.2.2.2 ⟨slot u v, hs_lt⟩
     obtain ⟨he0_lt, he0_eq⟩ := inducedSubgraph_range_edge_eq hk hje_lt
@@ -643,12 +643,12 @@ theorem rocBuildPrefixGraph_meets {w : ℕ} {p : Program} {f fillP inducedP : �
       Assn.list (cur + k) (List.replicate (G.n - k) 0) *
       Assn.free (cur + G.n) (1 + 1 + (G.m + G.m) + G.n + G.m + G.n) := by
     have hsum : rocOffGraphSp G = k + ((G.n - k) + (1 + 1 + (G.m + G.m) + G.n + G.m + G.n)) := by
-      unfold rocOffGraphSp; omega
+      unfold rocOffGraphSp; wr_omega
     rw [hsum, Assn.free_add', Assn.free_add']
     change Assn.list cur (List.replicate k 0) *
         (Assn.list (cur + k) (List.replicate (G.n - k) 0) *
           Assn.free (cur + k + (G.n - k)) _) = _
-    rw [show cur + k + (G.n - k) = cur + G.n by omega, mul_assoc]
+    rw [show cur + k + (G.n - k) = cur + G.n by wr_omega, mul_assoc]
   have hG_split : Assn.list gPtr G.encode =
       (gPtr ↦ G.n) * ((gPtr + 1) ↦ G.m) * Assn.list (gPtr + 1 + 1) (edgeCells G.edges) :=
     Wram.list_encode_eq gPtr G
@@ -665,17 +665,17 @@ theorem rocBuildPrefixGraph_meets {w : ℕ} {p : Program} {f fillP inducedP : �
   sep_apply hmu_join
   sep_step -- gk := keep + n
   have hmu_len : (List.replicate k 1 ++ List.replicate (G.n - k) 0).length = G.n := by
-    simp; omega
+    simp; wr_omega
   have hmark_eq := inducedGraph_prefix_eq hG hk
   have hg2 : gPtr + 1 + 1 < 2 ^ w := by
     have : 2 ≤ G.encode.length := by simp [Graph.encode, encPairs]
-    omega
+    wr_omega
   sep_apply (roc_free_eq_tank_mul_debt (cur + G.n) (1 + 1 + (G.m + G.m) + G.n + G.m + G.n))
   sep_step from (G, List.replicate k 1 ++ List.replicate (G.n - k) 0, 0) -- inducedP(gPtr, keep, gk)
   sep_apply (list_le_block_of_len hmu_len)
   rw [hmark_eq.1, hmark_eq.2.1, hmark_eq.2.2]
   sep_step -- return endCur
-  unfold rocOffGraphSp; omega
+  unfold rocOffGraphSp; wr_omega
 
 /-! ## Section 4: Scan `encodeConcreteRows` for `K_h` (`rocHasKhRow`) -/
 
@@ -687,7 +687,7 @@ private lemma concreteRow_encode_zero_len {R : ConcreteRow} (hR : R.IsValid 0) :
     have hall := (hR.2.2.1 u hu).2
     cases h : R.labels.getD u [] with
     | nil => rfl
-    | cons x _ => exact absurd (hall x (by rw [h]; simp)) (by omega)
+    | cons x _ => exact absurd (hall x (by rw [h]; simp)) (by wr_omega)
   have hlab_eq : R.labels = List.replicate R.graph.n [] := by
     apply List.ext_getElem (by simp [hR.2.1])
     intro i hi1 hi2
@@ -697,11 +697,11 @@ private lemma concreteRow_encode_zero_len {R : ConcreteRow} (hR : R.IsValid 0) :
   have henc_lab : (encLists R.labels).length = 1 + R.graph.n := by
     rw [hlab_eq]
     unfold encLists
-    simp [encList]; omega
+    simp [encList]; wr_omega
   have hG_len : R.graph.encode.length = 2 + 2 * R.graph.m := by
     simpa [Graph.m, Nat.add_assoc] using graph_encode_length R.graph
   simp only [ConcreteRow.encode, List.length_append, hG_len, henc_lab]
-  omega
+  wr_omega
 
 /-- Scan `encodeConcreteRows rows` (at `X = []`) and return `1` iff some row has
 `rN = h ∧ 2 * rE = h * (h - 1)`. -/
@@ -752,7 +752,7 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
     (hproc : p.procs[f]? = some rocHasKhRow) :
     Meets w p f (rocHasKhRowSpec w) := by
   sep_enter ⟨h, rows⟩ with hvalid htblW hhhW hw1
-  set enc := encodeConcreteRows rows
+  wr_set enc := encodeConcreteRows rows
   have henc_pos : 1 ≤ enc.length := by simp [enc, encodeConcreteRows]
   have henc_cons : Assn.list tblPtr enc =
       (tblPtr ↦ rows.length) * Assn.list (tblPtr + 1) (rows.flatMap ConcreteRow.encode) :=
@@ -762,7 +762,7 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
   sep_apply henc_cons.symm
   have hneed_w : h * (h - 1) < 2 ^ w := by
     have : h * (h - 1) ≤ h * h := Nat.mul_le_mul_left h (Nat.sub_le h 1)
-    omega
+    wr_omega
   sep_step -- need := h * (h - 1)
   sep_step -- pos := tblPtr + 1
   sep_step -- found := 0
@@ -773,14 +773,14 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
        (st.1 = 1 ↔ ∃ R ∈ rows.take i, R.graph.n = h ∧ 2 * R.graph.m = h * (h - 1)),
      (45 * (rows.length - i) + 15 : ℤ),
      [Assn.list tblPtr enc]⟩) with ⟨fnd, rN0, rE0⟩
-  · set R := rows[i]'hhi
+  · wr_set R := rows[i]'hhi
     have hR_mem : R ∈ rows := List.getElem_mem hhi
     have hRv : R.IsValid 0 := hvalid R hR_mem
     have hR_len : R.encode.length = 2 + 2 * R.graph.m + 1 + R.graph.n := concreteRow_encode_zero_len hRv
     have hdrop_eq : rows.drop i = R :: rows.drop (i + 1) := List.drop_eq_getElem_cons hhi
     have htake_eq : rows.take (i + 1) = rows.take i ++ [R] := List.take_succ_eq_append_getElem hhi
-    set pref := (rows.take i).flatMap ConcreteRow.encode
-    set suf := (rows.drop (i + 1)).flatMap ConcreteRow.encode
+    wr_set pref := (rows.take i).flatMap ConcreteRow.encode
+    wr_set suf := (rows.drop (i + 1)).flatMap ConcreteRow.encode
     have henc_eq : enc = [rows.length] ++ pref ++ R.encode ++ suf := by
       dsimp only [enc, pref, suf]
       rw [encodeConcreteRows_split rows i, hdrop_eq, List.flatMap_cons]
@@ -799,17 +799,17 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [henc_eq, hR_enc]; simp [List.append_assoc]
       rw [henc_eq', Assn.list_append, Assn.list_cons, Assn.list_cons]
       simp only [List.length_append, List.length_cons, List.length_nil]
-      rw [show tblPtr + (0 + 1 + pref.length) = tblPtr + 1 + pref.length by omega,
-        show tblPtr + 1 + pref.length + 1 + 1 = tblPtr + 1 + pref.length + 2 by omega]
+      rw [show tblPtr + (0 + 1 + pref.length) = tblPtr + 1 + pref.length by wr_omega,
+        show tblPtr + 1 + pref.length + 1 + 1 = tblPtr + 1 + pref.length + 2 by wr_omega]
       ac_rfl
     have hpref_next : ((rows.take (i + 1)).flatMap ConcreteRow.encode).length =
         pref.length + (3 + R.graph.m + R.graph.m + R.graph.n) := by
       rw [htake_eq, List.flatMap_append, List.flatMap_singleton, List.length_append, hR_len]
-      dsimp only [pref]; omega
+      dsimp only [pref]; wr_omega
     have hpos_next_w : tblPtr + 1 + pref.length + 3 + R.graph.m + R.graph.m + R.graph.n < 2 ^ w := by
       have hlen_enc : enc.length = 1 + pref.length + R.encode.length + suf.length := by
-        rw [henc_eq]; simp [List.length_append]; omega
-      omega
+        rw [henc_eq]; simp [List.length_append]; wr_omega
+      wr_omega
     sep_apply hsplit
     sep_step -- rN := mem[pos]
     sep_step -- rE := mem[pos + 1]
@@ -819,7 +819,7 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
       · sep_step -- found := 1
         sep_step -- pos := pos + 3 + rE + rE + rN
         constructor
-        · intro _; exact ⟨R, by rw [htake_eq]; simp, hrN ▸ hcond, by omega⟩
+        · intro _; exact ⟨R, by rw [htake_eq]; simp, hrN ▸ hcond, by wr_omega⟩
         · intro _; rfl
       · sep_step -- nop
         sep_step -- pos := pos + 3 + rE + rE + rN
@@ -829,7 +829,7 @@ theorem rocHasKhRow_meets {w : ℕ} {p : Program} {f : ℕ}
         · rintro ⟨R', hR', h1, h2⟩
           rcases List.mem_append.mp hR' with h | h
           · exact ⟨R', h, h1, h2⟩
-          · rw [List.mem_singleton] at h; subst h; omega
+          · rw [List.mem_singleton] at h; subst h; wr_omega
     · sep_step -- nop
       sep_step -- pos := pos + 3 + rE + rE + rN
       rw [hinv_2, htake_eq]
@@ -883,9 +883,9 @@ theorem rocSkipEncLists_meets {w : ℕ} {p : Program} {f : ℕ}
      i ≤ Ls.length,
      (18 * (Ls.length - i) + 10 : ℤ),
      [Assn.list ptr (encLists Ls)]⟩) with len0
-  · set L := Ls[i]'hhi
-    set pref := (Ls.take i).flatMap encList
-    set suf := (Ls.drop (i + 1)).flatMap encList
+  · wr_set L := Ls[i]'hhi
+    wr_set pref := (Ls.take i).flatMap encList
+    wr_set suf := (Ls.drop (i + 1)).flatMap encList
     have henc : encLists Ls = ([Ls.length] ++ pref) ++ (L.length :: (L ++ suf)) := by
       unfold encLists
       conv_lhs => rw [← List.take_append_drop i Ls, List.drop_eq_getElem_cons hhi,
@@ -897,22 +897,22 @@ theorem rocSkipEncLists_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list (ptr + 1 + pref.length + 1) (L ++ suf) := by
       rw [henc, Assn.list_append, Assn.list_cons]
       simp only [List.length_append, List.length_cons, List.length_nil]
-      rw [show ptr + (0 + 1 + pref.length) = ptr + 1 + pref.length by omega]
+      rw [show ptr + (0 + 1 + pref.length) = ptr + 1 + pref.length by wr_omega]
       ac_rfl
     have hpref_next : ((Ls.take (i + 1)).flatMap encList).length = pref.length + 1 + L.length := by
       rw [List.take_succ_eq_append_getElem hhi, List.flatMap_append, List.flatMap_singleton,
         List.length_append]
-      simp [pref, encList, L]; omega
+      simp [pref, encList, L]; wr_omega
     have hpos_w : ptr + 1 + pref.length + 1 + L.length < 2 ^ w := by
       have hlen : (encLists Ls).length = 1 + pref.length + (1 + L.length) + suf.length := by
-        rw [henc]; simp [List.length_append]; omega
-      omega
+        rw [henc]; simp [List.length_append]; wr_omega
+      wr_omega
     sep_apply hsplit
     sep_step -- len := mem[pos]
     sep_apply hsplit.symm
     sep_step -- pos := pos + 1 + len
   · sep_step -- return pos
-    simp [encLists]; omega
+    simp [encLists]; wr_omega
 
 /-- Fill `slotBuf[u * h + v] := j` and `slotBuf[v * h + u] := j` for each edge `j` of `edges`. -/
 wram_def rocFillKhSlots (h, ePtr, rE, slotBuf) {
@@ -964,7 +964,7 @@ private lemma length_edgeCells_roc (edges : List (ℕ × ℕ)) :
   | cons e es ih =>
     simp only [edgeCells, List.flatMap_cons, List.length_append, List.length_cons,
       List.length_nil] at ih ⊢
-    omega
+    wr_omega
 
 theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
     (hproc : p.procs[f]? = some rocFillKhSlots) :
@@ -978,7 +978,7 @@ theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
          Joins (edges.getD (st.1.getD (u * h + v) 0) (0, 0)) u v),
      (45 * (edges.length - j) + 10 : ℤ),
      [Assn.list ePtr (edgeCells edges), Assn.list slotBuf st.1]⟩) with ⟨s, u0, v0⟩
-  · set e := edges[j]'hhi
+  · wr_set e := edges[j]'hhi
     have he_lt := hlt e (List.getElem_mem hhi)
     have hsplit : Assn.list ePtr (edgeCells edges) =
         Assn.list ePtr (edgeCells (edges.take j)) *
@@ -988,21 +988,21 @@ theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
       simp only [Assn.list_append, Assn.list_cons, Assn.list_nil, mul_one,
         List.length_append, List.length_cons, List.length_nil,
         length_edgeCells_roc, List.length_take, Nat.min_eq_left (le_of_lt hhi)]
-      rw [show ePtr + 2 * j = ePtr + j + j by omega,
-        show ePtr + (2 * j + 2) = ePtr + j + j + 2 by omega]
+      rw [show ePtr + 2 * j = ePtr + j + j by wr_omega,
+        show ePtr + (2 * j + 2) = ePtr + j + j + 2 by wr_omega]
       ac_rfl
     have huv_lt : e.1 * h + e.2 < h * h := by
-      have : e.1 * h + e.2 < (e.1 + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; omega
-      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by omega))
+      have : e.1 * h + e.2 < (e.1 + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by wr_omega))
     have hvu_lt : e.2 * h + e.1 < h * h := by
-      have : e.2 * h + e.1 < (e.2 + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; omega
-      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by omega))
+      have : e.2 * h + e.1 < (e.2 + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by wr_omega))
     have huv_ne : e.1 * h + e.2 ≠ e.2 * h + e.1 := by
       intro hEq
       have h1 : (e.1 * h + e.2) / h = e.1 := by
-        rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he_lt.2.1]; omega
+        rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt he_lt.2.1]; wr_omega
       have h2 : (e.2 * h + e.1) / h = e.2 := by
-        rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he_lt.1]; omega
+        rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt he_lt.1]; wr_omega
       exact he_lt.2.2 (h1.symm.trans ((congrArg (· / h) hEq).trans h2))
     sep_apply hsplit
     sep_step -- u := mem[ePtr + j + j]
@@ -1011,22 +1011,22 @@ theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
     sep_step -- mem[slotBuf + u * h + v] := j
     sep_step -- mem[slotBuf + v * h + u] := j
     intro x hx y hy k hk hjk
-    set idx := x * h + y
+    wr_set idx := x * h + y
     have hidx_lt : idx < h * h := by
-      have : x * h + y < (x + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; omega
-      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by omega))
+      have : x * h + y < (x + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+      exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by wr_omega))
     have hlen2 : ((s.set (e.1 * h + e.2) j).set (e.2 * h + e.1) j).length = h * h := by
       simp [hinv_1]
-    rw [List.getD_eq_getElem _ 0 (by omega)]
+    rw [List.getD_eq_getElem _ 0 (by wr_omega)]
     by_cases h2 : idx = e.2 * h + e.1
-    · have hget2 : ((s.set (e.1 * h + e.2) j).set (e.2 * h + e.1) j)[idx]'(by omega) = j := by
+    · have hget2 : ((s.set (e.1 * h + e.2) j).set (e.2 * h + e.1) j)[idx]'(by wr_omega) = j := by
         simp [h2]
       rw [hget2]
       have hxy : x = e.2 ∧ y = e.1 := by
         have hq : idx / h = e.2 := by
-          rw [h2, Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he_lt.1]; omega
+          rw [h2, Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt he_lt.1]; wr_omega
         have hq' : idx / h = x := by
-          dsimp only [idx]; rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hy]; omega
+          dsimp only [idx]; rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hy]; wr_omega
         have hr : idx % h = e.1 := by
           rw [h2, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt he_lt.1]
         have hr' : idx % h = y := by
@@ -1037,14 +1037,14 @@ theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
       exact Or.inr ⟨hxy.2.symm, hxy.1.symm⟩
     · rw [List.getElem_set_ne (Ne.symm h2)]
       by_cases h1 : idx = e.1 * h + e.2
-      · have hget1 : (s.set (e.1 * h + e.2) j)[idx]'(by simp [hinv_1]; omega) = j := by
+      · have hget1 : (s.set (e.1 * h + e.2) j)[idx]'(by simp [hinv_1]; wr_omega) = j := by
           simp [h1]
         rw [hget1]
         have hxy : x = e.1 ∧ y = e.2 := by
           have hq : idx / h = e.1 := by
-            rw [h1, Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt he_lt.2.1]; omega
+            rw [h1, Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt he_lt.2.1]; wr_omega
           have hq' : idx / h = x := by
-            dsimp only [idx]; rw [Nat.mul_comm, Nat.mul_add_div (by omega), Nat.div_eq_of_lt hy]; omega
+            dsimp only [idx]; rw [Nat.mul_comm, Nat.mul_add_div (by wr_omega), Nat.div_eq_of_lt hy]; wr_omega
           have hr : idx % h = e.2 := by
             rw [h1, Nat.mul_comm, Nat.mul_add_mod, Nat.mod_eq_of_lt he_lt.2.1]
           have hr' : idx % h = y := by
@@ -1056,14 +1056,14 @@ theorem rocFillKhSlots_meets {w : ℕ} {p : Program} {f : ℕ}
       · rw [List.getElem_set_ne (Ne.symm h1)]
         have hklt : k < j := by
           by_contra hge
-          have hkj : k = j := by omega
+          have hkj : k = j := by wr_omega
           subst hkj
           rw [List.getD_eq_getElem _ _ hhi] at hjk
           rcases hjk with ⟨ha, hb⟩ | ⟨ha, hb⟩
           · exact h1 (by dsimp only [idx]; rw [ha, hb])
           · exact h2 (by dsimp only [idx]; rw [ha, hb])
         have hprev := hinv_2 x hx y hy k hklt hjk
-        rw [List.getD_eq_getElem _ 0 (by omega)] at hprev
+        rw [List.getD_eq_getElem _ 0 (by wr_omega)] at hprev
         exact hprev
   · sep_step -- return 0
 
@@ -1141,7 +1141,7 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
     (hproc : p.procs[f]? = some rocEmitKhEdges) :
     Meets w p f (rocEmitKhEdgesSpec w) := by
   sep_enter ⟨h, joinEdges, origE, slots⟩ with hslLen hbounds hjW hoeW hslW hdstW hhhW hw1
-  set mK := (completeGraph h).m
+  wr_set mK := (completeGraph h).m
   let mapE : ℕ × ℕ → ℕ := fun e => origE.getD (joinEdges.getD (slots.getD (e.1 * h + e.2) 0) 0) 0
   have hlen_le : ∀ u ≤ h, (khEdgesTake h u).length ≤ mK := fun u hu => by
     have : khEdgesTake h h = khEdgesTake h u ++ ((List.range (h - u)).map (u + ·)).flatMap (khRowEdges h) := by
@@ -1152,7 +1152,7 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
     have h2 := congrArg List.length this
     rw [khEdgesTake_h, List.length_append] at h2
     change (khEdgesTake h u).length ≤ (completeGraph h).edges.length
-    omega
+    wr_omega
   sep_step -- pos := dst
   sep_for (fun u (st : ℕ × ℕ × ℕ × ℕ × ℕ × ℕ) =>
     let pref := (khEdgesTake h u).map mapE
@@ -1165,12 +1165,12 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
       Assn.list dst pref,
       Assn.free (dst + pref.length) (mK - pref.length)]⟩) with ⟨cnt0, d0, v0, s0, e0, oe0⟩
   · sep_step -- cnt := h - (u + 1)
-    set prefU := (khEdgesTake h u).map mapE
+    wr_set prefU := (khEdgesTake h u).map mapE
     have hrow_len_le : prefU.length + (h - (u + 1)) ≤ mK := by
-      have h1 := hlen_le (u + 1) (by omega)
+      have h1 := hlen_le (u + 1) (by wr_omega)
       rw [khEdgesTake_succ, List.length_append] at h1
       have h2 : (khRowEdges h u).length = h - (u + 1) := by simp [khRowEdges]
-      simp only [prefU, List.length_map]; omega
+      simp only [prefU, List.length_map]; wr_omega
     sep_for (fun d (st : ℕ × ℕ × ℕ × ℕ) =>
       let rowP := (khRowPref u d).map mapE
       ⟨[h, jPtr, oePtr, slotBuf, dst, dst + prefU.length + rowP.length, u, h - (u + 1), d, st.1, st.2.1, st.2.2.1, st.2.2.2],
@@ -1182,32 +1182,32 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
         Assn.list dst (prefU ++ rowP),
         Assn.free (dst + prefU.length + rowP.length) (mK - (prefU.length + rowP.length))]⟩)
       with ⟨v1, s1, e1, oe1⟩
-    · set rowP := (khRowPref u d).map mapE
+    · wr_set rowP := (khRowPref u d).map mapE
       have hrowP_len : rowP.length = d := by simp [rowP, khRowPref]
-      have hrem_pos : 1 ≤ mK - (prefU.length + rowP.length) := by omega
-      have hv_lt : u + 1 + d < h := by omega
+      have hrem_pos : 1 ≤ mK - (prefU.length + rowP.length) := by wr_omega
+      have hv_lt : u + 1 + d < h := by wr_omega
       have hslot_idx : u * h + (u + 1 + d) < h * h := by
-        have : u * h + (u + 1 + d) < (u + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; omega
-        exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by omega))
-      obtain ⟨hs_lt, he_lt⟩ := hbounds u (by omega) (u + 1 + d) hv_lt (by omega)
+        have : u * h + (u + 1 + d) < (u + 1) * h := by rw [Nat.add_mul, Nat.one_mul]; wr_omega
+        exact lt_of_lt_of_le this (Nat.mul_le_mul_right h (by wr_omega))
+      obtain ⟨hs_lt, he_lt⟩ := hbounds u (by wr_omega) (u + 1 + d) hv_lt (by wr_omega)
       have hfree_cons : Assn.free (dst + prefU.length + rowP.length) (mK - (prefU.length + rowP.length)) =
           ((dst + prefU.length + rowP.length) ↦ 0) *
           Assn.free (dst + prefU.length + rowP.length + 1) (mK - (prefU.length + rowP.length + 1)) := by
-        rw [show mK - (prefU.length + rowP.length) = (mK - (prefU.length + rowP.length + 1)) + 1 by omega,
+        rw [show mK - (prefU.length + rowP.length) = (mK - (prefU.length + rowP.length + 1)) + 1 by wr_omega,
           Assn.free_succ]
       sep_apply hfree_cons
       sep_step -- v := u + 1 + d
       sep_step -- s := mem[slotBuf + u * h + v]
-      have hs_eq : slots[u * h + (u + 1 + d)]'(by omega) = slots.getD (u * h + (u + 1 + d)) 0 :=
-        (List.getD_eq_getElem _ 0 (by omega)).symm
-      have hs_lt' : slots[u * h + (u + 1 + d)]'(by omega) < joinEdges.length := hs_eq ▸ hs_lt
+      have hs_eq : slots[u * h + (u + 1 + d)]'(by wr_omega) = slots.getD (u * h + (u + 1 + d)) 0 :=
+        (List.getD_eq_getElem _ 0 (by wr_omega)).symm
+      have hs_lt' : slots[u * h + (u + 1 + d)]'(by wr_omega) < joinEdges.length := hs_eq ▸ hs_lt
       sep_step -- e := mem[jPtr + s]
-      have he_eq : joinEdges[slots[u * h + (u + 1 + d)]'(by omega)]'hs_lt' =
+      have he_eq : joinEdges[slots[u * h + (u + 1 + d)]'(by wr_omega)]'hs_lt' =
           joinEdges.getD (slots.getD (u * h + (u + 1 + d)) 0) 0 := by
         rw [List.getD_eq_getElem _ 0 hs_lt]; congr 1
-      have he_lt' : joinEdges[slots[u * h + (u + 1 + d)]'(by omega)]'hs_lt' < origE.length := he_eq ▸ he_lt
+      have he_lt' : joinEdges[slots[u * h + (u + 1 + d)]'(by wr_omega)]'hs_lt' < origE.length := he_eq ▸ he_lt
       sep_step -- oe := mem[oePtr + e]
-      have hoe_eq : origE[joinEdges[slots[u * h + (u + 1 + d)]'(by omega)]'hs_lt']'he_lt' =
+      have hoe_eq : origE[joinEdges[slots[u * h + (u + 1 + d)]'(by wr_omega)]'hs_lt']'he_lt' =
           mapE (u, u + 1 + d) := by
         dsimp only [mapE]; rw [List.getD_eq_getElem _ 0 he_lt]; congr 1
       have hoe_eq' : oe = mapE (u, u + 1 + d) := by
@@ -1223,12 +1223,12 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
         rw [hoe_eq']
         conv_rhs => rw [hrow_next, ← List.append_assoc, Assn.list_append, Assn.list_cons,
           Assn.list_nil, mul_one, List.length_append]
-        rw [show dst + (prefU.length + rowP.length) = dst + prefU.length + rowP.length by omega]
+        rw [show dst + (prefU.length + rowP.length) = dst + prefU.length + rowP.length by wr_omega]
       have hfree_next : Assn.free (dst + prefU.length + rowP.length + 1) (mK - (prefU.length + rowP.length + 1)) =
           Assn.free (dst + prefU.length + ((khRowPref u (d + 1)).map mapE).length)
             (mK - (prefU.length + ((khRowPref u (d + 1)).map mapE).length)) := by
-        rw [hlen_next, show dst + prefU.length + rowP.length + 1 = dst + prefU.length + (rowP.length + 1) by omega,
-          show prefU.length + rowP.length + 1 = prefU.length + (rowP.length + 1) by omega]
+        rw [hlen_next, show dst + prefU.length + rowP.length + 1 = dst + prefU.length + (rowP.length + 1) by wr_omega,
+          show prefU.length + rowP.length + 1 = prefU.length + (rowP.length + 1) by wr_omega]
       sep_apply hlist_join
       sep_apply hfree_next
       sep_step -- pos := pos + 1
@@ -1242,14 +1242,14 @@ theorem rocEmitKhEdges_meets {w : ℕ} {p : Program} {f : ℕ}
           ((khEdgesTake h (u + 1)).map mapE).length := by
         rw [← List.length_append, hjoin_eq]
       rw [show dst + prefU.length + ((khRowPref u cnt).map mapE).length =
-          dst + ((khEdgesTake h (u + 1)).map mapE).length by omega, hlen_eq]
+          dst + ((khEdgesTake h (u + 1)).map mapE).length by wr_omega, hlen_eq]
       sep_entail
     · have hjoin_eq : prefU ++ (khRowPref u cnt).map mapE = (khEdgesTake h (u + 1)).map mapE := by
         rw [hcnt, khEdgesTake_succ, List.map_append]; rfl
       have hlen_eq : prefU.length + ((khRowPref u cnt).map mapE).length =
           ((khEdgesTake h (u + 1)).map mapE).length := by
         rw [← List.length_append, hjoin_eq]
-      omega
+      wr_omega
   · have hlen_h : ((khEdgesTake h h).map mapE).length = mK := by
       rw [khEdgesTake_h, List.length_map]; rfl
     rw [khEdgesTake_h] at hlen_h ⊢
@@ -1341,19 +1341,20 @@ theorem rocWriteKhModel_meets {w : ℕ} {p : Program}
     Meets w p f (rocWriteKhModelSpec w) := by
   sep_enter ⟨G, k, h, R, W, ePtr, bPos, jPos, oePtr, outBuf, outCap, slotBuf, slots⟩
     with hG hk hh2 hRv hRn hRm hWv hslLen hcap heW hbW hjW hoeW houtW hslW hhhW hw1
-  set origE := rocIndOrigE G (Finset.range k)
-  set mK := (completeGraph h).m
-  set bLen := (encLists W.branches).length
+  wr_set origE := rocIndOrigE G (Finset.range k)
+  wr_set mK := (completeGraph h).m
+  wr_set bLen := (encLists W.branches).length
   have h2mK : 2 * mK = h * (h - 1) := two_mul_completeGraph_m h
   have hmK_div : h * (h - 1) / 2 = mK := (completeGraph_m_eq h).symm
   rw [hmK_div] at hcap ⊢
-  have hR_m_eq : R.graph.m = mK := by omega
+  have hR_m_eq : R.graph.m = mK := by wr_omega
   have hR_edge_lt : ∀ e ∈ R.graph.edges, e.1 < h ∧ e.2 < h ∧ e.1 ≠ e.2 := fun e he => by
     have hv := hRv.1.1 e he
     exact ⟨hRn ▸ hv.1, hRn ▸ hv.2, hRv.1.2.1 e he⟩
   sep_step -- bLen := tPos - bPos
-  have hbsub : bLen_1 = bLen := by omega
+  have hbsub : bLen_1 = bLen := by wr_omega
   rw [hbsub]
+  have heW' : ePtr + 2 * R.graph.edges.length < 2 ^ w := heW
   sep_step from (h, R.graph.edges, slots) with _ hs1Len hslots_ok -- fillSlotsP
   have hcomp := (isSimple_complete_iff_edges_len hRv.1 hRn).mp hRm
   have hslot_uv : ∀ u v, u < v → v < h →
@@ -1371,7 +1372,7 @@ theorem rocWriteKhModel_meets {w : ℕ} {p : Program}
       ((outBuf + 1 + bLen) ↦ 0) *
       Assn.free (outBuf + 2 + bLen) mK *
       Assn.free (outBuf + 2 + bLen + mK) (outCap - (2 + bLen + mK)) := by
-    have hsum : outCap = 1 + (bLen + (1 + (mK + (outCap - (2 + bLen + mK))))) := by omega
+    have hsum : outCap = 1 + (bLen + (1 + (mK + (outCap - (2 + bLen + mK))))) := by wr_omega
     conv_lhs => rw [hsum, Assn.free_add', Assn.free_add', Assn.free_add', Assn.free_add']
     have hf1 : ∀ a : ℕ, Assn.free a 1 = (a ↦ 0) := fun a => by
       rw [show (1 : ℕ) = 0 + 1 from rfl, Assn.free_succ, Assn.free_zero, mul_one]
@@ -1381,7 +1382,7 @@ theorem rocWriteKhModel_meets {w : ℕ} {p : Program}
           (((outBuf + 1 + bLen) ↦ 0) *
             (Assn.free (outBuf + 1 + bLen + 1) mK *
               Assn.free (outBuf + 1 + bLen + 1 + mK) _))) = _
-    rw [show outBuf + 1 + bLen + 1 = outBuf + 2 + bLen by omega]
+    rw [show outBuf + 1 + bLen + 1 = outBuf + 2 + bLen by wr_omega]
     ac_rfl
   sep_apply hout_split
   sep_step -- mem[outBuf] := 1
@@ -1403,7 +1404,7 @@ theorem rocWriteKhModel_meets {w : ℕ} {p : Program}
   have hM_ok : M.IsModel (completeGraph h) G :=
     minorModel_of_khRowWitness hG hk hRn hWv (fun u v => s1.getD (u * h + v) 0) hslot_uv
   have hM_len : (1 :: M.encode).length = 2 + bLen + mK := by
-    simp [M, MinorModel.encode, encList, bLen, mK, Graph.m]; omega
+    simp [M, MinorModel.encode, encList, bLen, mK, Graph.m]; wr_omega
   have hout_join : (outBuf ↦ 1) *
       Assn.list (outBuf + 1) (encLists W.branches) *
       ((outBuf + 1 + bLen) ↦ R.graph.m) *
@@ -1413,13 +1414,13 @@ theorem rocWriteKhModel_meets {w : ℕ} {p : Program}
       List.length_map, hR_m_eq,
       show (completeGraph h).edges.length = mK from rfl, bLen]
     rw [show outBuf + 1 + (encLists W.branches).length + 1 =
-      outBuf + 2 + (encLists W.branches).length by omega]
+      outBuf + 2 + (encLists W.branches).length by wr_omega]
     ac_rfl
   sep_apply hout_join
-  have hret_eq : outBuf + 2 + bLen + mK - outBuf = 2 + bLen + mK := by omega
+  have hret_eq : outBuf + 2 + bLen + mK - outBuf = 2 + bLen + mK := by wr_omega
   have hfree_eq : Assn.free (outBuf + 2 + bLen + mK) (outCap - (2 + bLen + mK)) =
       Assn.free (outBuf + (outBuf + 2 + bLen + mK - outBuf)) (outCap - (outBuf + 2 + bLen + mK - outBuf)) := by
-    rw [hret_eq, show outBuf + (2 + bLen + mK) = outBuf + 2 + bLen + mK by omega]
+    rw [hret_eq, show outBuf + (2 + bLen + mK) = outBuf + 2 + bLen + mK by wr_omega]
   sep_apply hfree_eq
   sep_step -- return endP - outBuf
 
@@ -1451,7 +1452,7 @@ theorem rocSkipEntry_meets {w : ℕ} {p : Program} {f skipP : ℕ}
     (hskip : Meets w p skipP (rocSkipEncListsSpec w)) :
     Meets w p f (rocSkipEntrySpec w) := by
   sep_enter q with hRv hposW hw1
-  set R := q.1; set W := q.2
+  wr_set R := q.1; wr_set W := q.2
   have hR_len : R.encode.length = 2 + 2 * R.graph.m + 1 + R.graph.n := concreteRow_encode_zero_len hRv
   have hR_enc : R.encode = R.graph.n :: R.graph.m :: (edgeCells R.graph.edges ++ encLists R.labels) := by
     simp [ConcreteRow.encode, Graph.encode, encPairs, edgeCells, Graph.m]
@@ -1461,7 +1462,7 @@ theorem rocSkipEntry_meets {w : ℕ} {p : Program} {f skipP : ℕ}
   have hblk_len : (R.encode ++ W.encode).length =
       R.encode.length + (encLists W.branches).length + (encLists W.branchTrees).length +
       (1 + W.joinEdges.length) := by
-    simp [RowWitness.encode, encList]; omega
+    simp [RowWitness.encode, encList]; wr_omega
   have hsplit_hd : Assn.list pos (R.encode ++ W.encode) =
       (pos ↦ R.graph.n) * ((pos + 1) ↦ R.graph.m) *
       Assn.list (pos + 2) (edgeCells R.graph.edges ++ encLists R.labels ++ W.encode) := by
@@ -1469,7 +1470,7 @@ theorem rocSkipEntry_meets {w : ℕ} {p : Program} {f skipP : ℕ}
         R.graph.n :: R.graph.m :: (edgeCells R.graph.edges ++ encLists R.labels ++ W.encode) := by
       rw [hR_enc]; simp [List.append_assoc]
     conv_lhs => rw [h1, Assn.list_cons, Assn.list_cons]
-    rw [show pos + 1 + 1 = pos + 2 by omega]; ac_rfl
+    rw [show pos + 1 + 1 = pos + 2 by wr_omega]; ac_rfl
   have hsplit_w : Assn.list pos (R.encode ++ W.encode) =
       Assn.list pos R.encode *
       Assn.list pB (encLists W.branches) *
@@ -1490,20 +1491,20 @@ theorem rocSkipEntry_meets {w : ℕ} {p : Program} {f skipP : ℕ}
   sep_step -- rE := mem[pos + 1]
   sep_apply hsplit_hd.symm
   sep_step -- bPos := pos + 3 + rE + rE + rN
-  have hbPos_eq : bPos = pB := by omega
+  have hbPos_eq : bPos = pB := by wr_omega
   rw [hbPos_eq]
   sep_apply hsplit_w
   sep_step from W.branches -- tPos := skipP(bPos)
-  have htPos_eq : tPos = pT := by omega
+  have htPos_eq : tPos = pT := by wr_omega
   rw [htPos_eq]
   sep_step from W.branchTrees -- jPos := skipP(tPos)
-  have hjPos_eq : jPos = pJ := by omega
+  have hjPos_eq : jPos = pJ := by wr_omega
   rw [hjPos_eq]
   sep_step -- jLen := mem[jPos]
   sep_apply hsplit_w.symm
   sep_step -- return jPos + 1 + jLen
   dsimp only [R, W] at *
-  omega
+  wr_omega
 
 /-- If the encoded `(R, W)` entry at `pos` is a `K_h`-row, write `1 :: M.encode` at `outBuf` and
 return `(1 :: M.encode).length > 0`; otherwise leave `outBuf` and `slotBuf` untouched and return `0`. -/
@@ -1597,8 +1598,8 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
     Meets w p f (rocTryWriteKhEntrySpec w) := by
   sep_enter ⟨G, k, h, q, pos, oePtr, outBuf, outCap, slotBuf, slots⟩
     with hG hk hh2 hRv hWv hslLen hcap hposW hoeW houtW hslW hhhW hw1
-  set R := q.1; set W := q.2
-  set origE := rocIndOrigE G (Finset.range k)
+  wr_set R := q.1; wr_set W := q.2
+  wr_set origE := rocIndOrigE G (Finset.range k)
   have hR_len : R.encode.length = 2 + 2 * R.graph.m + 1 + R.graph.n := concreteRow_encode_zero_len hRv
   have hR_enc : R.encode = R.graph.n :: R.graph.m :: (edgeCells R.graph.edges ++ encLists R.labels) := by
     simp [ConcreteRow.encode, Graph.encode, encPairs, edgeCells, Graph.m]
@@ -1609,7 +1610,7 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
         R.graph.n :: R.graph.m :: (edgeCells R.graph.edges ++ encLists R.labels ++ W.encode) := by
       rw [hR_enc]; simp [List.append_assoc]
     conv_lhs => rw [h1, Assn.list_cons, Assn.list_cons]
-    rw [show pos + 1 + 1 = pos + 2 by omega]; ac_rfl
+    rw [show pos + 1 + 1 = pos + 2 by wr_omega]; ac_rfl
   sep_apply hsplit_hd
   sep_step -- rN := mem[pos]
   sep_step -- rE := mem[pos + 1]
@@ -1618,8 +1619,9 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
   let dummyM : MinorModel := ⟨[], []⟩
   sep_step -- if rN == h
   · have hRn : R.graph.n = h := hrN.symm.trans hcond
+    have hrE2 : rE + rE < 2 ^ w := by simp only [List.length_append] at hposW; wr_omega
     sep_step -- if rE + rE == need
-    · have hRm : 2 * R.graph.m = h * (h - 1) := by omega
+    · have hRm : 2 * R.graph.m = h * (h - 1) := by wr_omega
       have hmatch : R.graph.n = h ∧ 2 * R.graph.m = h * (h - 1) := ⟨hRn, hRm⟩
       obtain ⟨pB, hpB_def⟩ : ∃ x, x = pos + R.encode.length := ⟨_, rfl⟩
       obtain ⟨pT, hpT_def⟩ : ∃ x, x = pB + (encLists W.branches).length := ⟨_, rfl⟩
@@ -1627,7 +1629,7 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
       have hblk_len : (R.encode ++ W.encode).length =
           R.encode.length + (encLists W.branches).length + (encLists W.branchTrees).length +
           (1 + W.joinEdges.length) := by
-        simp [RowWitness.encode, encList]; omega
+        simp [RowWitness.encode, encList]; wr_omega
       have hsplit_e : Assn.list pos R.encode =
           Assn.list pos [R.graph.n, R.graph.m] *
           Assn.list (pos + 2) (edgeCells R.graph.edges) *
@@ -1639,7 +1641,7 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
         conv_lhs => rw [h1, Assn.list_append]
         rw [show pos + [R.graph.n, R.graph.m].length = pos + 2 by simp]
         conv_lhs => arg 2; rw [Assn.list_append]
-        rw [show pos + 2 + (edgeCells R.graph.edges).length = pos + 2 + 2 * R.graph.m by omega]
+        rw [show pos + 2 + (edgeCells R.graph.edges).length = pos + 2 + 2 * R.graph.m by wr_omega]
         ac_rfl
       have hsplit_w : Assn.list pos (R.encode ++ W.encode) =
           Assn.list pos R.encode *
@@ -1660,23 +1662,23 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
         Assn.list_cons pJ W.joinEdges.length W.joinEdges
       sep_step -- reassociate seq
       sep_step -- bPos := pos + 3 + rE + rE + rN
-      have hbPos_eq : bPos = pB := by omega
+      have hbPos_eq : bPos = pB := by wr_omega
       rw [hbPos_eq]
       sep_apply hsplit_w
       sep_step -- reassociate seq
       sep_step from W.branches -- tPos := skipP(bPos)
-      have htPos_eq : tPos = pT := by omega
+      have htPos_eq : tPos = pT := by wr_omega
       rw [htPos_eq]
       sep_step -- reassociate seq
       sep_step from W.branchTrees -- jPos := skipP(tPos)
-      have hjPos_eq : jPos = pJ := by omega
+      have hjPos_eq : jPos = pJ := by wr_omega
       rw [hjPos_eq]
       sep_apply hsplit_e
       sep_apply hsplit_j
-      have hb_le : (encLists W.branches).length ≤ (R.encode ++ W.encode).length := by omega
+      have hb_le : (encLists W.branches).length ≤ (R.encode ++ W.encode).length := by wr_omega
       sep_step from ⟨G, k, h, R, W, pos + 2, pB, pJ, oePtr, outBuf, outCap, slotBuf, slots⟩
         with _ _ hs1_len hM_ok hout_le -- outLen := writeKhP(...)
-      have hout_ne0 : outLen ≠ 0 := by omega
+      have hout_ne0 : outLen ≠ 0 := by wr_omega
       sep_apply (show Assn.list outBuf (1 :: M.encode) *
           Assn.free (outBuf + outLen) (outCap - outLen) *
           Assn.list slotBuf s1 =
@@ -1685,11 +1687,11 @@ theorem rocTryWriteKhEntry_meets {w : ℕ} {p : Program} {f skipP writeKhP : ℕ
       sep_apply hsplit_e.symm
       sep_apply hsplit_j.symm
       sep_apply hsplit_w.symm
-      have hmK_le : R.graph.m = h * (h - 1) / 2 := by omega
+      have hmK_le : R.graph.m = h * (h - 1) / 2 := by wr_omega
       sep_step -- return outLen
       exact ⟨fun h0 => absurd h0 hout_ne0, fun hne => absurd hmatch hne⟩
     · have hnot : ¬ (q.1.graph.n = h ∧ 2 * q.1.graph.m = h * (h - 1)) := by
-        dsimp only [R] at hRn hrE; omega
+        dsimp only [R] at hRn hrE; wr_omega
       sep_step -- nop
       sep_apply (show Assn.free outBuf outCap * Assn.list slotBuf slots =
           rocExtBufs outBuf outCap slotBuf 0 dummyM slots by
@@ -1801,20 +1803,20 @@ private lemma length_encLists_ge (ls : List (List ℕ)) :
   have hsum : ∀ xs : List (List ℕ), xs.length ≤ (xs.map fun a => (encList a).length).sum := by
     intro xs; induction xs with
     | nil => simp
-    | cons x xs ih => simp [encList]; omega
+    | cons x xs ih => simp [encList]; wr_omega
   simp only [List.length_cons, List.length_flatMap]
-  have := hsum ls; omega
+  have := hsum ls; wr_omega
 
 private lemma entry_enc_len_ge (p : ConcreteRow × RowWitness) :
     3 + p.2.branches.length + p.2.branchTrees.length + 1 ≤ (p.1.encode ++ p.2.encode).length := by
   have h1 : 3 ≤ p.1.encode.length := by
     simp only [ConcreteRow.encode, Graph.encode, encPairs, encLists, List.length_append, List.length_cons]
-    omega
+    wr_omega
   have h2 := length_encLists_ge p.2.branches
   have h3 := length_encLists_ge p.2.branchTrees
   have h4 : 1 ≤ (encList p.2.joinEdges).length := by simp [encList]
   simp only [RowWitness.encode, List.length_append]
-  omega
+  wr_omega
 
 theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
     {f skipEntryP tryWriteP : ℕ}
@@ -1833,7 +1835,7 @@ theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
   have henc_pos : 1 ≤ enc.length := by rw [henc_def]; simp [encodeFolioTable]
   have hneed_w : h * (h - 1) < 2 ^ w := by
     have : h * (h - 1) ≤ h * h := Nat.mul_le_mul_left h (Nat.sub_le h 1)
-    omega
+    wr_omega
   have hcons : Assn.list tblPtr enc =
       (tblPtr ↦ entries.length) *
       Assn.list (tblPtr + 1) (entries.flatMap fun p => p.1.encode ++ p.2.encode) := by
@@ -1862,7 +1864,7 @@ theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
       Assn.list tblPtr enc,
       Assn.list oePtr origE]⟩)
     with ⟨pos0, outLen0, nextPos0, M0, slots⟩
-  · set q := entries[i]'hhi
+  · wr_set q := entries[i]'hhi
     have hq_mem : q ∈ entries := List.getElem_mem hhi
     obtain ⟨hRv, _, hWv⟩ := hent.1 q hq_mem
     have hdrop_eq : entries.drop i = q :: entries.drop (i + 1) := List.drop_eq_getElem_cons hhi
@@ -1884,14 +1886,14 @@ theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
           Assn.list pQ (q.1.encode ++ q.2.encode) *
           Assn.list (pQ + (q.1.encode ++ q.2.encode).length) suf := by
         conv_lhs => rw [henc_eq, Assn.list_append]
-        rw [show tblPtr + ([entries.length] ++ pref).length = pQ by simp; omega]
+        rw [show tblPtr + ([entries.length] ++ pref).length = pQ by simp; wr_omega]
         conv_lhs => arg 2; rw [Assn.list_append]
         ac_rfl
       have hlen_enc : enc.length = 1 + pref.length + (q.1.encode ++ q.2.encode).length + suf.length := by
-        rw [henc_eq]; simp [List.length_append]; omega
+        rw [henc_eq]; simp [List.length_append]; wr_omega
       have hWlen_ge := entry_enc_len_ge q
       have hb_le : (encLists q.2.branches).length ≤ (q.1.encode ++ q.2.encode).length := by
-        simp [RowWitness.encode]; omega
+        simp [RowWitness.encode]; wr_omega
       sep_apply hsplit
       sep_apply (rocExtBufs_eq outBuf outCap slotBuf outLen0 M0 slots)
       simp only [hcond, ↓reduceIte]
@@ -1910,7 +1912,7 @@ theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
         simp only [hnotq, ↓reduceIte]
         sep_step -- pos := nextPos
         intro _
-        refine ⟨by omega, fun q' hq' => ?_⟩
+        refine ⟨by wr_omega, fun q' hq' => ?_⟩
         rw [htake_eq, List.mem_append, List.mem_singleton] at hq'
         rcases hq' with h1 | rfl
         · exact hnoPrev q' h1
@@ -1945,10 +1947,10 @@ theorem rocExtractKhModel_meets {w : ℕ} {p : Program}
         | cons x xs ih =>
           have hx := entry_enc_len_ge x
           simp only [List.length_cons, List.flatMap_cons, List.length_append] at hx ⊢
-          omega
+          wr_omega
       exact this entries
     simp only [↓reduceIte, Nat.sub_zero]
-    omega
+    wr_omega
 
 /-! ## Section 6: Module `rocEarlyScanMod` -/
 

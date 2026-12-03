@@ -189,12 +189,12 @@ private lemma initCtxsWs_of_pre {ws b pDeltaSrc numColors M k n : ℕ}
   dsimp only
   have hQ_pos : 1 ≤ A.numStates := A.init.pos
   have hB_eq_ell : dynBagCap k = dynEllAut k + 1 := rfl
-  have hB_ge2 : 2 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; omega
-  have hB_pos : 1 ≤ dynBagCap k := by omega
+  have hB_ge2 : 2 ≤ dynBagCap k := by unfold dynBagCap dynEllAut leanDynWidth; wr_omega
+  have hB_pos : 1 ≤ dynBagCap k := by wr_omega
   obtain ⟨-, -, -, -, hB_eq, -, -, -, -, -, -, hSwit_eq, hQ_eq, -⟩ := hpm
   have hpCol_le : dynBagCap k ^ dynBagCap k ≤ h.Swit := by
     rw [hSwit_eq, hB_eq_ell]; unfold dynSwit localColCount
-    exact Nat.le_mul_of_pos_right _ (by omega)
+    exact Nat.le_mul_of_pos_right _ (by wr_omega)
   have hB_lt_pCol : dynBagCap k < dynBagCap k ^ dynBagCap k :=
     lt_of_lt_of_le Nat.lt_two_pow_self (Nat.pow_le_pow_left hB_ge2 (dynBagCap k))
   have hB_lt_p3B : dynBagCap k < 3 ^ dynBagCap k :=
@@ -205,9 +205,9 @@ private lemma initCtxsWs_of_pre {ws b pDeltaSrc numColors M k n : ℕ}
     unfold treeAlphabetSize; rw [← hB_eq_ell]; ring
   have hp2C_le_sig : 2 ^ numColors ≤ treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1 := by
     have h1 : 2 ^ numColors ≤ dynBagCap k * 2 ^ numColors := Nat.le_mul_of_pos_left _ hB_pos
-    omega
-  set Q := A.numStates
-  set σ := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1
+    wr_omega
+  wr_set Q := A.numStates
+  wr_set σ := treeAlphabetSize (dynEllAut k) (2 ^ numColors) 1
   have hsig_le : σ ≤ σ * 2 * Q * Q := by
     have h1 : 1 ≤ 2 * Q * Q := by
       rw [Nat.mul_assoc]; exact Nat.mul_pos (by decide) (Nat.mul_pos hQ_pos hQ_pos)
@@ -221,9 +221,9 @@ private lemma initCtxsWs_of_pre {ws b pDeltaSrc numColors M k n : ℕ}
       _ = σ * 2 * Q * Q := by ring
   have hsig2Q_le : σ * 2 * Q ≤ σ * 2 * Q * Q := Nat.le_mul_of_pos_right _ hQ_pos
   rw [hB_eq] at hws
-  refine ⟨hb, hpCl, by omega, by omega, hpDel, by omega, by omega, by omega, by omega, by omega,
-    by omega, by omega, by rw [← hQ_eq]; exact hQ_lt, hcCl, by omega, by omega, by omega, by omega,
-    by omega, by omega, by omega, by omega, by omega, by omega, by omega⟩
+  refine ⟨hb, hpCl, by wr_omega, by wr_omega, hpDel, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by rw [← hQ_eq]; exact hQ_lt, hcCl, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega⟩
 
 set_option maxHeartbeats 400000 in
 theorem dynInitCtxs_meets {ws : ℕ} {prog : Program} {f powP copyP : ℕ} {Kpow : ℕ}
@@ -251,12 +251,12 @@ theorem dynInitCtxs_meets {ws : ℕ} {prog : Program} {f powP copyP : ℕ} {Kpow
   have hto_len : h.toList.length = 36 := DynHdr.toList_length h
   have hdel_len : (encodeWitDelta A).length = σ * 2 * Q * Q := encodeWitDelta_length A
   have hb_ws : b + 36 ≤ 2 ^ ws := by
-    have hne : h.toList ≠ [] := List.ne_nil_of_length_pos (by omega)
+    have hne : h.toList ≠ [] := List.ne_nil_of_length_pos (by wr_omega)
     have := hwords hne; rw [hto_len] at this; exact this
   have hpCl_ws : h.pClCtx + 2 ≤ 2 ^ ws := by simpa using hwords_2
   have hσ_pos : 1 ≤ σ := by
     have h1 : 1 ≤ 3 ^ (ell + 1) := Nat.one_le_pow _ _ (by decide)
-    unfold σ treeAlphabetSize; omega
+    unfold σ treeAlphabetSize; wr_omega
   have hQ_pos : 1 ≤ Q := A.init.pos
   have hpDel_ws : pDeltaSrc + σ * 2 * Q * Q ≤ 2 ^ ws := by
     have hpos : 0 < σ * 2 * Q * Q := by
@@ -270,8 +270,8 @@ theorem dynInitCtxs_meets {ws : ℕ} {prog : Program} {f powP copyP : ℕ} {Kpow
   have hW : InitCtxsWs ws b pDeltaSrc numColors k n Q (B ^ B) (3 ^ B) σ h :=
     initCtxsWs_of_pre A hpm hws hb_ws hpCl_ws hpDel_ws hcCl_lt hQ_lt
   obtain ⟨hn_eq, -, hnumC_eq, hell_eq, hB_eq, -, -, -, -, -, -, -, hQ_eq, -⟩ := hpm
-  set pCol := B ^ B with hpCol_def
-  set p3B := 3 ^ B with hp3B_def
+  wr_set pCol := B ^ B with hpCol_def
+  wr_set p3B := 3 ^ B with hp3B_def
   have hpCol : B ^ B = pCol := rfl
   have hp3B : 3 ^ B = p3B := rfl
   have hsig_eq : p3B + 1 + dynBagCap k * 2 ^ numColors + dynBagCap k * dynBagCap k = σ := by
@@ -321,6 +321,7 @@ theorem dynInitCtxs_meets {ws : ℕ} {prog : Program} {f powP copyP : ℕ} {Kpow
   -- Phase 5: copy transition table and rejoin
   have hpWit := hW.hpWit; have hpDel := hW.hpDel
   clear hW
+  have hdel_len' : σ * 2 * A.numStates * A.numStates = (encodeWitDelta A).length := hdel_len.symm
   have hcopy_len : (List.replicate (σ * 2 * Q * Q) 0).length = (encodeWitDelta A).length := by
     rw [List.length_replicate, hdel_len]
   sep_step from (encodeWitDelta A, List.replicate (σ * 2 * Q * Q) 0)
@@ -335,7 +336,7 @@ theorem dynInitCtxs_meets {ws : ℕ} {prog : Program} {f powP copyP : ℕ} {Kpow
     rw [← hpCol, ← hp3B, hB_eq_ell]; exact witCtx_join h.pWitCtx ell n A)
   sep_step
   rw [hdel_len]
-  push_cast; linarith only []
+  push_cast; wr_linarith only []
 
 end InitCtxs
 
@@ -435,18 +436,18 @@ theorem dynInitEmptyArrays_meets {ws : ℕ} {prog : Program}
   rcases d with ⟨M, k, numColors, Q, n, h⟩
   dsimp only at hM hpm hmLive hws hwords hwords_2 ⊢
   obtain ⟨hn_eq, -, -, -, hB_eq, -, hcap_eq, -, -, -, -, -, -, -⟩ := hpm
-  have hB_pos : 1 ≤ h.B := by rw [hB_eq]; unfold dynBagCap; omega
+  have hB_pos : 1 ≤ h.B := by rw [hB_eq]; unfold dynBagCap; wr_omega
   have hm_lt_cap : max n 1 < h.cap := by
     have h1 := emptyHeapAT_m_lt_shrinkT hM k n
     have h2 := dynShrinkThreshLin_le_dynCap M k n
-    rw [hcap_eq]; omega
+    rw [hcap_eq]; wr_omega
   have hm_cap : max n 1 ≤ h.cap := le_of_lt hm_lt_cap
   have hto_len : h.toList.length = 36 := DynHdr.toList_length h
   have hb_ws : b + 36 ≤ 2 ^ ws := by
     have h1 := hwords (by intro h0; have := congrArg List.length h0; simp [hto_len] at this)
     simpa [hto_len] using h1
   have hpPar_ws : h.pPar + h.cap ≤ 2 ^ ws := by
-    have h1 := hwords_2 (by intro h0; have := congrArg List.length h0; simp at this; omega)
+    have h1 := hwords_2 (by intro h0; have := congrArg List.length h0; simp at this; wr_omega)
     simpa using h1
   clear hB_eq hcap_eq hwords hwords_1 hwords_2 hwords_2_1 hwords_3 hwords_3_1 hwords_4 hwords_4_1
     hwords_5 hwords_5_1 hwords_6 hwords_6_1 hwords_7 hwords_7_1 hwords_8 hwords_8_1
@@ -480,7 +481,6 @@ theorem dynInitEmptyArrays_meets {ws : ℕ} {prog : Program}
   sep_step from (n, h.cap)
   sep_step from (h.cap, n)
   sep_step
-  rw [hdrop_len]; omega
 
 end InitEmptyArrays
 

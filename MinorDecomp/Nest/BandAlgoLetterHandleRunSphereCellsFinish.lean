@@ -57,7 +57,7 @@ private lemma lhRunSphFin_pad (p cap n : ℕ) (xs : List ℕ) (h : xs.length = n
 /-- The three blocks from `hp` on form the block of `23` cells. -/
 private lemma lhRunSphFin_head' (hp : ℕ) :
     Assn.block hp 8 * Assn.block (hp + 8) 4 * Assn.block (hp + 12) 11 = Assn.block hp 23 := by
-  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by omega)]
+  rw [lhRunSph_block_add_eq rfl, lhRunSph_block_add_eq (by wr_omega)]
 
 /-- At the end of `lhRunSphCellsFinish`, the cells from `hp` on are the kept tables and the
 padding of the post. -/
@@ -98,7 +98,7 @@ private lemma lhRunSphFin_close (O : List (Cell × ℕ × ℕ × List ℕ))
       O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.edges := by
     rw [List.map_map]; rfl
   have hEptr : q.qEO + capN + 1 = lhRunSphCellsEdgePtr hp capN capP capV capE := by
-    subst hq; simp only [lhRunSphCellsQPtrs, lhRunSphCellsEdgePtr]; omega
+    subst hq; simp only [lhRunSphCellsQPtrs, lhRunSphCellsEdgePtr]; wr_omega
   have hfst : (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1) = O.map Prod.fst := rfl
   rw [hEs, hEptr]
   unfold lhRunSphCellsKeepAssn lhRunSphCellsPadAssn
@@ -159,15 +159,15 @@ public theorem lhRunSphCellsFinish_meets {w : ℕ} {p : Program} {fn edgeCellP :
   have hLP : (lcOffsPref (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.ports) ++
       List.replicate (capN + 1 -
         (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.ports).length) 0).length = capN + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   have hLV : (lcOffsPref (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.verts) ++
       List.replicate (capN + 1 -
         (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.verts).length) 0).length = capN + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   have hLE : (lcOffsPref (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.edges) ++
       List.replicate (capN + 1 -
         (O.map fun (r : Cell × ℕ × ℕ × List ℕ) => r.1.edges).length) 0).length = capN + 1 := by
-    simp [lcOffsPref_length]; omega
+    simp [lcOffsPref_length]; wr_omega
   sep_step
   sep_step
   sep_step
@@ -203,11 +203,11 @@ public theorem lhRunSphCellsFinish_meets {w : ℕ} {p : Program} {fn edgeCellP :
   sep_step
   · dsimp only [lhRunSphCellsFinCost]
     simp only [List.length_map]
-    omega
+    wr_omega
   · dsimp only [lhRunSphCellsSpace]
-    omega
+    wr_omega
   · rw [show (lhRunSphCellsQPtrs hp capN capP capV capE).qEO + capN + 1 + mG - hp =
-        lhRunSphCellsSpace capN capP capV capE mG by dsimp only [lhRunSphCellsSpace]; omega]
+        lhRunSphCellsSpace capN capP capV capE mG by dsimp only [lhRunSphCellsSpace]; wr_omega]
     rw [List.map_map] at hP hV hE
     exact lhRunSphCells_keep_pad_le O mG hp capN capP capV capE hch hN hP hV hE
 

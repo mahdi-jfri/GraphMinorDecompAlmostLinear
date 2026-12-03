@@ -47,11 +47,11 @@ private lemma free_le_gc (a n : ℕ) : Assn.free a n ≤ Assn.gc :=
   (Assn.noDebt_list a (List.replicate n 0)).le_gc
 
 private lemma offsets_getElem_start'' (n : ℕ) (G : ℕ → List ℕ) {c : ℕ} (hc : c < n) :
-    (offsets n G)[c]'(by rw [length_offsets]; omega) = start G c ∧
-    (offsets n G)[c + 1]'(by rw [length_offsets]; omega) = start G c + (G c).length := by
-  have h1 : (offsets n G)[c]'(by rw [length_offsets]; omega) = start G c := by
+    (offsets n G)[c]'(by rw [length_offsets]; wr_omega) = start G c ∧
+    (offsets n G)[c + 1]'(by rw [length_offsets]; wr_omega) = start G c + (G c).length := by
+  have h1 : (offsets n G)[c]'(by rw [length_offsets]; wr_omega) = start G c := by
     simp [offsets, List.getElem_map, List.getElem_range]
-  have h2 : (offsets n G)[c + 1]'(by rw [length_offsets]; omega) = start G (c + 1) := by
+  have h2 : (offsets n G)[c + 1]'(by rw [length_offsets]; wr_omega) = start G (c + 1) := by
     simp [offsets, List.getElem_map, List.getElem_range]
   rw [start_succ] at h2
   exact ⟨h1, h2⟩
@@ -61,7 +61,7 @@ private lemma padList_split_append {cap : ℕ} {pref : List ℕ} {k : ℕ}
     Wram.padList cap pref = pref ++ List.replicate k 0 ++ List.replicate (cap - (pref.length + k)) 0 := by
   unfold Wram.padList
   rw [List.append_assoc, ← List.replicate_add]
-  congr 2; omega
+  congr 2; wr_omega
 
 /-! ## Section 1: Pure folio-table bounds and realization bridge -/
 
@@ -104,7 +104,7 @@ theorem concreteRow_n_le {s d : ℕ} {R : ConcreteRow}
         (fun u _ => Finset.mem_range.mpr (hf_lt u.1 u.2))
         (fun u₁ _ u₂ _ h => Subtype.ext (hinj u₁.1 u₁.2 u₂.1 u₂.2 h))
     simpa only [Finset.card_attach, Finset.card_range] using hcard_le
-  omega
+  wr_omega
 
 theorem concreteRow_m_le {s d : ℕ} {R : ConcreteRow}
     (hR : R.IsValid s) (hdet : R.detail ≤ d) : R.graph.m ≤ (s + d) * (s + d) :=
@@ -148,18 +148,18 @@ def folioTableEncBound (a d sz : ℕ) : ℕ :=
 lemma gfNumRowsBound_mono_a {s a d : ℕ} (hsa : s ≤ a) :
     gfNumRowsBound s d ≤ gfNumRowsBound a d := by
   unfold gfNumRowsBound
-  have h1 : s + d + 1 ≤ a + d + 1 := by omega
+  have h1 : s + d + 1 ≤ a + d + 1 := by wr_omega
   have h2 : (s + d + 1) ^ s ≤ (a + d + 1) ^ a :=
-    le_trans (Nat.pow_le_pow_left h1 s) (Nat.pow_le_pow_right (by omega) hsa)
+    le_trans (Nat.pow_le_pow_left h1 s) (Nat.pow_le_pow_right (by wr_omega) hsa)
   have h3 : 2 ^ ((s + d) * (s + d)) ≤ 2 ^ ((a + d) * (a + d)) :=
-    Nat.pow_le_pow_right (by omega) (Nat.mul_le_mul (by omega) (by omega))
+    Nat.pow_le_pow_right (by wr_omega) (Nat.mul_le_mul (by wr_omega) (by wr_omega))
   exact Nat.mul_le_mul (Nat.mul_le_mul h1 h2) h3
 
 lemma maxRowBufLen_mono_a {s a d : ℕ} (hsa : s ≤ a) :
     maxRowBufLen s d ≤ maxRowBufLen a d := by
   unfold maxRowBufLen; dsimp only
-  have hsq : (s + d) * (s + d) ≤ (a + d) * (a + d) := Nat.mul_le_mul (by omega) (by omega)
-  omega
+  have hsq : (s + d) * (s + d) ≤ (a + d) * (a + d) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+  wr_omega
 
 lemma concreteRow_encode_length_le {s d : ℕ} {R : ConcreteRow}
     (hR : R.IsValid s) (hdet : R.detail ≤ d) :
@@ -174,12 +174,12 @@ lemma concreteRow_encode_length_le {s d : ℕ} {R : ConcreteRow}
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-          List.toFinset_card_of_nodup (hR.2.2.1 k (by omega)).1]
-        · omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+          List.toFinset_card_of_nodup (hR.2.2.1 k (by wr_omega)).1]
+        · wr_omega
         · rw [Finset.disjoint_biUnion_right]
-          intro u hu; exact hR.2.2.2 k (by omega) u (by have := Finset.mem_range.mp hu; omega)
-            (by have := Finset.mem_range.mp hu; omega)
+          intro u hu; exact hR.2.2.2 k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
+            (by have := Finset.mem_range.mp hu; wr_omega)
     have hsub : ((Finset.range R.graph.n).biUnion fun u => (R.labels.getD u []).toFinset) ⊆ Finset.range s := by
       intro x hx
       obtain ⟨u, hu, hxu⟩ := Finset.mem_biUnion.mp hx
@@ -196,13 +196,13 @@ lemma concreteRow_encode_length_le {s d : ℕ} {R : ConcreteRow}
   have hfm : ∀ ls : List (List ℕ), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
     intro ls; induction ls with
     | nil => simp
-    | cons l t ih => simp [encList, ih]; omega
+    | cons l t ih => simp [encList, ih]; wr_omega
   have hGenc : R.graph.encode.length = 2 + 2 * R.graph.m := graph_encode_length R.graph
   have hRenc : R.encode.length = R.graph.encode.length + (encLists R.labels).length := by
     simp [ConcreteRow.encode]
   unfold maxRowBufLen encLists at *; dsimp only at *
   rw [hRenc, hGenc, List.length_cons, hfm, hR.2.1]
-  omega
+  wr_omega
 
 lemma rowWitness_encode_length_le {P : Graph} {X : List ℕ} {s d : ℕ}
     {R : ConcreteRow} {W : RowWitness}
@@ -213,7 +213,7 @@ lemma rowWitness_encode_length_le {P : Graph} {X : List ℕ} {s d : ℕ}
   have hfm : ∀ ls : List (List ℕ), (ls.flatMap encList).length = ls.length + (ls.map List.length).sum := by
     intro ls; induction ls with
     | nil => simp
-    | cons l t ih => simp [encList, ih]; omega
+    | cons l t ih => simp [encList, ih]; wr_omega
   have hsum_br : (W.branches.map List.length).sum ≤ P.n := by
     have hdisj : ∀ k ≤ R.graph.n,
         ((List.range k).map fun u => (W.branches.getD u []).length).sum =
@@ -222,13 +222,13 @@ lemma rowWitness_encode_length_le {P : Graph} {X : List ℕ} {s d : ℕ}
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-          List.toFinset_card_of_nodup (hW.2.2.2.1 k (by omega)).1]
-        · omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+          List.toFinset_card_of_nodup (hW.2.2.2.1 k (by wr_omega)).1]
+        · wr_omega
         · rw [Finset.disjoint_biUnion_right]
           intro u hu
-          exact hW.2.2.2.2.1 k (by omega) u (by have := Finset.mem_range.mp hu; omega)
-            (by have := Finset.mem_range.mp hu; omega)
+          exact hW.2.2.2.2.1 k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
+            (by have := Finset.mem_range.mp hu; wr_omega)
     have hsub : ((Finset.range R.graph.n).biUnion fun u => (W.branches.getD u []).toFinset) ⊆ Finset.range P.n := by
       intro v hv
       obtain ⟨u, hu, hvu⟩ := Finset.mem_biUnion.mp hv
@@ -258,13 +258,13 @@ lemma rowWitness_encode_length_le {P : Graph} {X : List ℕ} {s d : ℕ}
       | zero => simp
       | succ k ih =>
         rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
-          ih (by omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
-          List.toFinset_card_of_nodup (hW.2.2.2.1 k (by omega)).2.2.2.1]
-        · omega
+          ih (by wr_omega), Finset.range_add_one, Finset.biUnion_insert, Finset.card_union_of_disjoint,
+          List.toFinset_card_of_nodup (hW.2.2.2.1 k (by wr_omega)).2.2.2.1]
+        · wr_omega
         · rw [Finset.disjoint_biUnion_right]
           intro u hu
-          exact htr_disj k (by omega) u (by have := Finset.mem_range.mp hu; omega)
-            (by have := Finset.mem_range.mp hu; omega)
+          exact htr_disj k (by wr_omega) u (by have := Finset.mem_range.mp hu; wr_omega)
+            (by have := Finset.mem_range.mp hu; wr_omega)
     have hsub : ((Finset.range R.graph.n).biUnion fun u => (W.branchTrees.getD u []).toFinset) ⊆ Finset.range P.m := by
       intro eid heid
       obtain ⟨u, hu, heu⟩ := Finset.mem_biUnion.mp heid
@@ -280,13 +280,13 @@ lemma rowWitness_encode_length_le {P : Graph} {X : List ℕ} {s d : ℕ}
     rw [hmap, hdisj R.graph.n le_rfl]; exact hcard
   have hWenc : W.encode.length =
       (encLists W.branches).length + (encLists W.branchTrees).length + (encList W.joinEdges).length := by
-    simp [RowWitness.encode]; omega
+    simp [RowWitness.encode]; wr_omega
   unfold encLists at hWenc
   rw [hWenc, List.length_cons, List.length_cons, hfm, hfm,
     show (encList W.joinEdges).length = W.joinEdges.length + 1 by simp [encList],
     hW.1, hW.2.1, hW.2.2.1]
   have hPsz : P.size = P.n + P.m := rfl
-  omega
+  wr_omega
 
 theorem encodeFolioTable_length_le_bound {P : Graph} {X : List ℕ} {hnd : X.Nodup} {a d : ℕ}
     {entries : List (ConcreteRow × RowWitness)} (hsa : X.length ≤ a)
@@ -295,13 +295,13 @@ theorem encodeFolioTable_length_le_bound {P : Graph} {X : List ℕ} {hnd : X.Nod
   have hlen : entries.length ≤ gfNumRowsBound a d :=
     le_trans (le_trans (isFolioTable_length_le hft) (allCanonicalRowSpecs_length_le_bound X.length d))
       (gfNumRowsBound_mono_a hsa)
-  set per := maxRowBufLen a d + 3 + 2 * (a + d) + (a + d) * (a + d) + P.size
+  wr_set per := maxRowBufLen a d + 3 + 2 * (a + d) + (a + d) * (a + d) + P.size
   have hper : ∀ e ∈ entries, (e.1.encode ++ e.2.encode).length ≤ per := fun e he => by
     obtain ⟨hR, hdet, hW⟩ := hft.1 e he
     have h1 := le_trans (concreteRow_encode_length_le hR hdet) (maxRowBufLen_mono_a hsa)
     have h2 := rowWitness_encode_length_le hR hdet hW
-    have hsq : (X.length + d) * (X.length + d) ≤ (a + d) * (a + d) := Nat.mul_le_mul (by omega) (by omega)
-    rw [List.length_append]; dsimp only [per]; omega
+    have hsq : (X.length + d) * (X.length + d) ≤ (a + d) * (a + d) := Nat.mul_le_mul (by wr_omega) (by wr_omega)
+    rw [List.length_append]; dsimp only [per]; wr_omega
   have hsum_gen : ∀ ls : List (ConcreteRow × RowWitness),
       (∀ e ∈ ls, (e.1.encode ++ e.2.encode).length ≤ per) →
       (ls.flatMap fun p => p.1.encode ++ p.2.encode).length ≤ ls.length * per := by
@@ -314,13 +314,13 @@ theorem encodeFolioTable_length_le_bound {P : Graph} {X : List ℕ} {hnd : X.Nod
       have he := hall e List.mem_cons_self
       have ht := ih (fun x hx => hall x (List.mem_cons_of_mem e hx))
       have hmul : (t.length + 1) * per = t.length * per + per := by ring
-      omega
+      wr_omega
   have hsum := hsum_gen entries hper
   have hmul : entries.length * per ≤ gfNumRowsBound a d * per := Nat.mul_le_mul_right per hlen
   unfold encodeFolioTable folioTableEncBound
   rw [List.length_cons]
   dsimp only [per] at hsum hmul
-  omega
+  wr_omega
 
 /-- Uniform upper bound on `extractFolioVecCost a d (.inr entries)` depending ONLY on `(a, d)`. -/
 def extractFolioVecCostBound (a d : ℕ) : ℕ :=
@@ -347,7 +347,7 @@ private lemma foldl_max_le_const {α : Type*} (l : List α) (f : α → ℕ) (B 
 theorem extractFolioVecCost_le_bound {P : Graph} {X : List ℕ} {hnd : X.Nodup} {d : ℕ}
     {entries : List (ConcreteRow × RowWitness)} (hft : IsFolioTable P X hnd d entries) :
     extractFolioVecCost X.length d (.inr entries) ≤ extractFolioVecCostBound X.length d := by
-  set a := X.length; set K := a + d
+  wr_set a := X.length; wr_set K := a + d
   have hN : (entries.map Prod.fst).foldl (fun acc R => max acc R.graph.n) K = K :=
     foldl_max_le_const _ _ K (fun R hR => by
       obtain ⟨e, he, rfl⟩ := List.mem_map.mp hR
@@ -566,10 +566,10 @@ def rmModRealSpaceBase (a d eBound : ℕ) : ℕ :=
 theorem realizeFromSrcSpace_le_mod (a d eBound : ℕ) {s gn : ℕ} (hs : s < a) :
     realizeFromSrcSpace s d eBound gn ≤ rmModRealSpaceBase a d eBound + gn := by
   have hadd : realizeFromSrcSpace s d eBound gn = realizeFromSrcSpace s d eBound 0 + gn := by
-    unfold realizeFromSrcSpace; omega
+    unfold realizeFromSrcSpace; wr_omega
   have hsup : realizeFromSrcSpace s d eBound 0 ≤ rmModRealSpaceBase a d eBound :=
     Finset.le_sup (f := fun i => realizeFromSrcSpace i d eBound 0) (Finset.mem_range.mpr hs)
-  omega
+  wr_omega
 
 /-- Base realization cost (excluding `17 * gn + 90 * gm`) maximized over arities `s < a`. -/
 def rmModRealCostBase (a d eBound : ℕ) : ℕ :=
@@ -601,7 +601,7 @@ theorem realizeFromSrcCost_le_mod {P : Graph} {s a d eBound : ℕ}
   generalize extractFolioVecCostBound s d = cExtB at hext hsup ⊢
   change c1 + ((17 * (s * s) + 10) + (17 * P.n + 10) + c2 + (90 * P.m + 45) + 90) +
     cExt + c3 + 500 ≤ cBase + 90 * (P.n + P.m)
-  omega
+  wr_omega
 
 /-- Space allocated on the bump heap by `rmModOneProg` for a piece of size `sz`. -/
 def rmModOneSpace (T_sub : ℕ → ℕ) (a d eBound sz : ℕ) : ℕ :=
@@ -768,9 +768,9 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
       rmModOneRecCost (rmModSubBudget T_full a x.2.2.2.1) a x.2.2.2.1
         (bucketPieceGraph x.1 x.2.2.2.2.1 x.2.2.2.2.2.1 x.2.2.1 x.2.2.2.2.2.2.2.1).size) := by
   sep_enter ⟨G, R, numC, d, L, N, lid, c, hp, tblOffPref, tblDataPref, tblCap, r, A⟩ with hpre
-  set T_sub := rmModSubBudget T_full a d
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
+  wr_set T_sub := rmModSubBudget T_full a d
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
   have hG : G.IsValid := hpre.1
   have hComp : Wram.IsCompOff G (R : Set ℕ) numC L N := hpre.2.1
   have hc : c < numC := hpre.2.2.1
@@ -783,12 +783,12 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
   have hpriv := bucketPieceGraph_priv_conn_and_adj hG hComp hc
   have hs_le_Pn : s ≤ P.n := hpriv.2.1
   have hT_le : T_full (s, d) P.size ≤ T_sub P.size := le_rmModSubBudget hsa
-  have hbpSp_eq : rmValBuildPieceSpace P s = P.encode.length + s := by unfold rmValBuildPieceSpace; omega
-  have hsp_le : P.encode.length + s + T_full (s, d) P.size ≤ 2 + 2 * P.size + a + T_sub P.size := by omega
-  set padSp := 2 + 2 * P.size + a + T_sub P.size - (P.encode.length + s + T_full (s, d) P.size)
+  have hbpSp_eq : rmValBuildPieceSpace P s = P.encode.length + s := by unfold rmValBuildPieceSpace; wr_omega
+  have hsp_le : P.encode.length + s + T_full (s, d) P.size ≤ 2 + 2 * P.size + a + T_sub P.size := by wr_omega
+  wr_set padSp := 2 + 2 * P.size + a + T_sub P.size - (P.encode.length + s + T_full (s, d) P.size)
   have hsp_split : (2 + 2 * P.size + a + T_sub P.size) + r =
       rmValBuildPieceSpace P s + (T_full (s, d) P.size + (padSp + r)) := by
-    dsimp only [padSp]; omega
+    dsimp only [padSp]; wr_omega
   -- Load pointer table entries
   have hALen : A.toList.length = 22 := A.toList_length
   have harrsW : arrs + 22 < 2 ^ w := hpre.2.2.2.2.2.2.2.1
@@ -810,8 +810,8 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
   sep_apply (free_split hp (rmValBuildPieceSpace P s) (T_full (s, d) P.size + (padSp + r)))
   have hbpPre : RmValBuildPiecePre w G R numC L N lid c hp :=
     ⟨hG, hComp, hc, hpre.2.2.2.2.1, hpre.2.2.2.2.2.2.2.2.2.2.1,
-     by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [s] at hsa; omega,
-     by change hp + rmValBuildPieceSpace P s < 2 ^ w; omega, hw2⟩
+     by have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; dsimp only [s] at hsa; wr_omega,
+     by change hp + rmValBuildPieceSpace P s < 2 ^ w; wr_omega, hw2⟩
   sep_step from (G, R, numC, L, N, lid, c, hp) -- hpRec := buildPcP(...)
   clear hbpPre
   have hhpRec_eq : hpRec = hp + P.encode.length + s := ‹hpRec = _›
@@ -825,7 +825,7 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
   rw [hNoff.2] at hs_1; simp only [Nat.add_sub_cancel_left] at hs_1; subst hs_1
   sep_apply adj_eq A.noff A.nlist numC N
   sep_step -- xPtr := hpRec - s
-  have hxPtr_eq : xPtr = hp + P.encode.length := by omega
+  have hxPtr_eq : xPtr = hp + P.encode.length := by wr_omega
   subst hxPtr_eq
   have hrange_len : (List.range s).length = s := List.length_range
   have hrange_nd : (List.range s).Nodup := List.nodup_range
@@ -837,10 +837,10 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
     rw [hbpSp_eq, ← Nat.add_assoc, hrange_len])
   sep_step from (d, P, List.range s, padSp + r) -- hpAfterRec := recFullP(...)
   rw [hrange_len] at ‹hpAfterRec ≤ _›
-  have htblLen_le : (encodeFolioTable entries).length ≤ T_sub P.size := by omega
+  have htblLen_le : (encodeFolioTable entries).length ≤ T_sub P.size := by wr_omega
   have htblEnc_le : (encodeFolioTable entries).length ≤ folioTableEncBound a d P.size := by
     obtain ⟨hnd, hft⟩ := ‹∃ hnd : (List.range s).Nodup, IsFolioTable P (List.range s) hnd d entries›
-    exact encodeFolioTable_length_le_bound (by rw [hrange_len]; omega) hft
+    exact encodeFolioTable_length_le_bound (by rw [hrange_len]; wr_omega) hft
   sep_step -- tblPtr := mem[hpRec]
   sep_step -- tblLen := mem[hpRec + 1]
   sep_step -- tblCur := mem[stPtr + 5]
@@ -851,11 +851,11 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
   clear hpre
   rcases htbl_aux with ⟨htop_len, htd_cap, htoW, htdW, htcW⟩
   have hto_padLen : (Wram.padList (numC + 1) tblOffPref).length = numC + 1 :=
-    Wram.length_padList (by omega)
+    Wram.length_padList (by wr_omega)
   sep_step -- mem[tblOff + c] := tblCur
   have hto_next : (Wram.padList (numC + 1) tblOffPref).set c tblDataPref.length =
       Wram.padList (numC + 1) (tblOffPref ++ [tblDataPref.length]) := by
-    rw [← htop_len]; exact Wram.padList_set_append (by omega) _
+    rw [← htop_len]; exact Wram.padList_set_append (by wr_omega) _
   sep_apply (congrArg (Assn.list A.tblOff) hto_next)
   -- Split `tblData` at `tblDataPref.length` for `copyP`
   have htd_split : Assn.list A.tblData (Wram.padList tblCap tblDataPref) =
@@ -863,7 +863,7 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
       Assn.list (A.tblData + tblDataPref.length) (List.replicate (encodeFolioTable entries).length 0) *
       Assn.list (A.tblData + tblDataPref.length + (encodeFolioTable entries).length)
         (List.replicate (tblCap - (tblDataPref.length + (encodeFolioTable entries).length)) 0) := by
-    rw [padList_split_append (k := (encodeFolioTable entries).length) (by omega), Assn.list_append, Assn.list_append]
+    rw [padList_split_append (k := (encodeFolioTable entries).length) (by wr_omega), Assn.list_append, Assn.list_append]
     simp only [List.length_append, List.length_replicate, Nat.add_assoc]
   sep_apply htd_split
   have hcopy_len : (encodeFolioTable entries).length =
@@ -881,7 +881,7 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
   sep_step -- mem[stPtr + 5] := tblCur + tblLen
   sep_apply (show (A.stPtr + 5 ↦ tblLen + tblDataPref.length) =
       (A.stPtr + 5 ↦ tblDataPref.length + (encodeFolioTable entries).length) by
-    congr 1; omega)
+    congr 1; wr_omega)
   sep_apply (show Assn.free hpAfterRec (padSp + r) = Assn.free hpAfterRec r * Assn.free (hpAfterRec + r) padSp by
     rw [Nat.add_comm padSp r, free_split])
   sep_apply (free_le_gc (hpAfterRec + r) padSp)
@@ -889,7 +889,7 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
       (17 * (encodeFolioTable entries).length + 10 : ℤ) + 280 ≤
       (rmModOneRecCost T_sub a d P.size : ℤ) := by
     dsimp only [P, s, T_sub] at hT_le htblEnc_le hP_sz hsa ⊢
-    unfold rmModOneRecCost rmValBuildPieceCost; push_cast; omega
+    unfold rmModOneRecCost rmValBuildPieceCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.reg 19) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
@@ -904,11 +904,11 @@ theorem rmModOneRec_meets {w a : ℕ} {T_full : ℕ × ℕ → ℕ → ℕ}
       (encodeFolioTable entries).length ≤ T_sub P.size ∧
       (encodeFolioTable entries).length ≤ folioTableEncBound a d P.size ∧
       ∃ hnd : (List.range s).Nodup, IsFolioTable P (List.range s) hnd d entries :=
-    ⟨rfl, ‹lid'.length = G.n›, by omega, by omega, by omega, htblLen_le, htblEnc_le,
+    ⟨rfl, ‹lid'.length = G.n›, by wr_omega, by wr_omega, by wr_omega, htblLen_le, htblEnc_le,
      ‹∃ hnd, IsFolioTable P (List.range s) hnd d entries›⟩
   rw [pure_eq_one' hret_pure, one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size]; rw [hrange_len] at *; dsimp only [P, s, T_sub] at hcr ⊢; omega)) le_rfl) ?_
+    simp only [Expr.size]; rw [hrange_len] at *; dsimp only [P, s, T_sub] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1035,7 +1035,7 @@ private lemma merge_real_prefix {hp pcLen s hpRec tblPtr tblLen hpAfterRec hPtr 
       Assn.block (tblPtr + tblLen) (hpAfterRec - (tblPtr + tblLen)) ≤
       Assn.block hpRec (hpAfterRec - hpRec) := by
     simpa only [hT] using headerOut_le_block (a := hpRec) (outPtr := tblPtr) (v := hpAfterRec)
-      (xs := tblWords) h1 (by omega)
+      (xs := tblWords) h1 (by wr_omega)
   have hB : (hpAfterRec ↦ hPtr) * (hpAfterRec + 1 ↦ hLen) ≤ Assn.block hpAfterRec 2 :=
     le_trans (Assn.mul_le_mul_of_le (pt_le_block hpAfterRec hPtr) (pt_le_block (hpAfterRec + 1) hLen))
       (le_of_eq (block_merge_eq (a := hpAfterRec) (n := 1) (m := 1) rfl))
@@ -1050,9 +1050,9 @@ private lemma merge_real_prefix {hp pcLen s hpRec tblPtr tblLen hpAfterRec hPtr 
         Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le (Assn.mul_le_mul_of_le
           (Assn.mul_le_mul_of_le (Assn.list_le_block hP) (Assn.list_le_block hX)) hA) hB) le_rfl
     _ = Assn.block hp (hPtr - hp) := by
-        rw [block_merge_eq rfl, block_merge_eq (by omega), block_merge_eq (by omega),
-          block_merge_eq (by omega)]
-        exact congrArg (Assn.block hp) (by omega)
+        rw [block_merge_eq rfl, block_merge_eq (by wr_omega), block_merge_eq (by wr_omega),
+          block_merge_eq (by wr_omega)]
+        exact congrArg (Assn.block hp) (by wr_omega)
 
 theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
     {prog : Program} {fIdx realizeP : ℕ}
@@ -1063,10 +1063,10 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
       rmModOneRealCost a x.2.2.2.1 (rmModMaxBound f a x.2.2.2.1)
         (bucketPieceGraph x.1 x.2.2.2.2.1 x.2.2.2.2.2.1 x.2.2.1 x.2.2.2.2.2.2.1).size) := by
   sep_enter ⟨G, R, numC, d, L, N, c, hp, tblPtr, hpAfterRec, r, A, entries⟩ with hpre
-  set eBound := rmModMaxBound f a d
-  set P := bucketPieceGraph G L N numC c
-  set s := (N c).length
-  set hpRec := hp + P.encode.length + s
+  wr_set eBound := rmModMaxBound f a d
+  wr_set P := bucketPieceGraph G L N numC c
+  wr_set s := (N c).length
+  wr_set hpRec := hp + P.encode.length + s
   have hG : G.IsValid := hpre.1
   have hComp : Wram.IsCompOff G (R : Set ℕ) numC L N := hpre.2.1
   have hc : c < numC := hpre.2.2.1
@@ -1086,14 +1086,14 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
   have hrsp_le : realizeFromSrcSpace s d eBound P.n ≤ rmModRealSpaceBase a d eBound + P.size := by
     have h1 := realizeFromSrcSpace_le_mod a d eBound (gn := P.n) hsa
     have h2 : P.n ≤ P.size := Nat.le_add_right P.n P.m
-    omega
-  set padSp := rmModRealSpaceBase a d eBound + P.size - realizeFromSrcSpace s d eBound P.n
+    wr_omega
+  wr_set padSp := rmModRealSpaceBase a d eBound + P.size - realizeFromSrcSpace s d eBound P.n
   have hsp_split : (rmModRealSpaceBase a d eBound + P.size) + r =
-      realizeFromSrcSpace s d eBound P.n + (padSp + r) := by dsimp only [padSp]; omega
+      realizeFromSrcSpace s d eBound P.n + (padSp + r) := by dsimp only [padSp]; wr_omega
   have hALen : A.toList.length = 22 := A.toList_length
   have hNoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hNoff := offsets_getElem_start'' numC N hc
-  have hP_enc_get1 : P.encode[1]'(by rw [hP_enc]; omega) = P.m := rfl
+  have hP_enc_get1 : P.encode[1]'(by rw [hP_enc]; wr_omega) = P.m := rfl
   sep_step -- noff
   sep_step -- stPtr
   simp only [RmModArrs.toList, List.getElem_cons_zero, List.getElem_cons_succ] at hnoff hstPtr
@@ -1108,27 +1108,27 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
   sep_step -- ce := mem[hp + 1]
   rw [hP_enc_get1] at hce; subst hce
   sep_step -- xPtr := hp + 2 + ce + ce
-  have hxPtr_eq : xPtr = hp + P.encode.length := by omega
+  have hxPtr_eq : xPtr = hp + P.encode.length := by wr_omega
   subst hxPtr_eq
   sep_step -- hpRec := xPtr + s
-  have hhpRec_eq : hpRec_1 = hpRec := by dsimp only [hpRec]; omega
+  have hhpRec_eq : hpRec_1 = hpRec := by dsimp only [hpRec]; wr_omega
   subst hhpRec_eq
   sep_step -- tblPtr := mem[hpRec]
   have hrange_len : (List.range s).length = s := List.length_range
-  have hsd_le : s + d ≤ a + d := by omega
+  have hsd_le : s + d ≤ a + d := by wr_omega
   have hsd2_le : (s + d) * (s + d) ≤ (a + d) * (a + d) := Nat.mul_le_mul hsd_le hsd_le
   have hK2_a := hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.1
   have hrealPre : RealizeFromSrcPre w P (List.range s) d eBound 0 (.inl (.inr entries)) (padSp + r)
       hp (hp + P.encode.length) tblPtr hpAfterRec := by
     refine ⟨hP_valid, List.nodup_range, fun v hv => lt_of_lt_of_le (List.mem_range.mp hv) hs_le_Pn,
-      ?_, Or.inl rfl, ?_, ?_, by omega, by omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
-    · obtain ⟨H₀, _, h1, h2, _⟩ := hex_H0; simp only [hrange_len]; omega
-    · refine ⟨fun R hR => ?_, fun e he => ?_, by simpa [rowSrcWords] using (by omega : tblPtr + (encodeFolioTable entries).length < 2 ^ w), ?_⟩
+      ?_, Or.inl rfl, ?_, ?_, by wr_omega, by wr_omega, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+    · obtain ⟨H₀, _, h1, h2, _⟩ := hex_H0; simp only [hrange_len]; wr_omega
+    · refine ⟨fun R hR => ?_, fun e he => ?_, by simpa [rowSrcWords] using (by wr_omega : tblPtr + (encodeFolioTable entries).length < 2 ^ w), ?_⟩
       · obtain ⟨e, he, rfl⟩ := List.mem_map.mp hR
         have h1 := concreteRow_n_le (hft.1 e he).1 (hft.1 e he).2.1
         have h2 := concreteRow_m_le (hft.1 e he).1 (hft.1 e he).2.1
-        have hK2s : (s + d) * (s + d) * 2 + 4 * (s + d) + 10 < 2 ^ w := by omega
-        exact ⟨(hft.1 e he).1, by rw [hrange_len] at h1; omega, by rw [hrange_len] at h2; omega⟩
+        have hK2s : (s + d) * (s + d) * 2 + 4 * (s + d) + 10 < 2 ^ w := by wr_omega
+        exact ⟨(hft.1 e he).1, by rw [hrange_len] at h1; wr_omega, by rw [hrange_len] at h2; wr_omega⟩
       · have hv := (hft.1 e he).2.2
         exact ⟨hv.1, hv.2.1, hv.2.2.1⟩
       · have hle : entries.length ≤ (allCanonicalRowSpecs (N c).length d).length := by
@@ -1148,11 +1148,11 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
             hnrW)
     · rw [hrange_len]
       simpa only [realizeSrcVec, rowSrcRows, Nat.zero_ne_one, ↓reduceIte] using hex_H0
-    · rw [hrange_len]; dsimp only [padSp]; omega
-    · have := hpre.2.2.2.2.2.2.2.2.2.2.1; omega
-    · have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; omega
+    · rw [hrange_len]; dsimp only [padSp]; wr_omega
+    · have := hpre.2.2.2.2.2.2.2.2.2.2.1; wr_omega
+    · have := hpre.2.2.2.2.2.2.2.2.2.2.2.1; wr_omega
     · exact hpre.2.2.2.2.2.2.2.2.2.2.2.2.1
-    · rw [hrange_len]; dsimp only [s] at hsd_le hsd2_le hK2_a ⊢; omega
+    · rw [hrange_len]; dsimp only [s] at hsd_le hsd2_le hK2_a ⊢; wr_omega
     · rw [hrange_len]; exact hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     · rw [hrange_len]; exact hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.1
     · rw [hrange_len]; exact hpre.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2.2
@@ -1175,14 +1175,14 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
   sep_apply (free_le_gc (hpNext + r) padSp)
   sep_apply (merge_real_prefix (hp := hp) (pcLen := P.encode.length) (s := s) (hpRec := hpRec)
     (tblPtr := tblPtr) (tblLen := (encodeFolioTable entries).length) (hpAfterRec := hpAfterRec)
-    (hPtr := outPtr) rfl hrange_len rfl rfl htbl_lo htbl_hi (by omega))
+    (hPtr := outPtr) rfl hrange_len rfl rfl htbl_lo htbl_hi (by wr_omega))
   have hH_fol : folio H (Finset.range s) d = folio P (Finset.range s) d :=
     (matchesFolio_iff_folio_range_eq hft hle_Hn).mp hmatch
   have hrc_le := realizeFromSrcCost_le_mod (a := a) (eBound := eBound) hsa hft
   have hcr : (realizeFromSrcCost s d eBound P.n P.m (.inl (.inr entries)) : ℤ) + 140 ≤
       (rmModOneRealCost a d eBound P.size : ℤ) := by
     dsimp only [eBound, P, s] at hrc_le ⊢
-    unfold rmModOneRealCost; push_cast; omega
+    unfold rmModOneRealCost; push_cast; wr_omega
   refine SE.ret (EvalsTo.reg 14) rfl rfl ?_
   simp only [argRegs, List.getD_cons_succ, List.getD_cons_zero, Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
@@ -1194,11 +1194,11 @@ theorem rmModOneReal_meets {w a : ℕ} {f : ℕ × ℕ → ℕ}
       hpNext ≤ hpAfterRec + (rmModRealSpaceBase a d eBound + P.size) ∧
       H.IsSimple ∧ s ≤ H.n ∧ H.n ≤ eBound ∧
       folio H (Finset.range s) d = folio P (Finset.range s) d :=
-    ⟨rfl, by dsimp only [hpRec] at *; omega, by omega, by omega,
+    ⟨rfl, by dsimp only [hpRec] at *; wr_omega, by wr_omega, by wr_omega,
      ‹H.IsSimple›, hle_Hn, ‹H.n ≤ eBound›, hH_fol⟩
   rw [pure_eq_one' hret_pure, one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size]; rw [hrange_len]; dsimp only [P, s, eBound] at hcr ⊢; omega)) le_rfl) ?_
+    simp only [Expr.size]; rw [hrange_len]; dsimp only [P, s, eBound] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1311,15 +1311,15 @@ theorem rmModOneGlueA_meets {w M : ℕ} {prog : Program} {f emitRepP fillP fillE
   rcases hpre with ⟨hc, hH_simp, hsH, hHM, hNemb, hvCap, hesLen, hluLen, hlvLen, heCap,
     hrnLen, hrpoLen, harrsW, hhW, hvoW, hesW, hluW, hlvW, hrnW, hrpoW, hcurNW, hcapEW,
     hnumCW, h2mW, hw2⟩
-  set s := (N c).length
+  wr_set s := (N c).length
   have hALen : A.toList.length = 22 := A.toList_length
   have hNoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hNoff := offsets_getElem_start'' numC N hc
   have hH_valid : H.IsValid := hH_simp.1
   have hH_enc : H.encode.length = 2 + 2 * H.m := graph_encode_length H
   have hH_m_le : H.m ≤ M * M := le_trans (isSimple_m_le_sq hH_simp) (Nat.mul_le_mul hHM hHM)
-  have hrepN_padLen : (Wram.padList numC repNPref).length = numC := Wram.length_padList (by omega)
-  have hrepP_padLen : (Wram.padList numC repPrivOffPref).length = numC := Wram.length_padList (by omega)
+  have hrepN_padLen : (Wram.padList numC repNPref).length = numC := Wram.length_padList (by wr_omega)
+  have hrepP_padLen : (Wram.padList numC repPrivOffPref).length = numC := Wram.length_padList (by wr_omega)
   sep_step -- noff
   sep_step -- nlist
   sep_step -- embR
@@ -1345,12 +1345,12 @@ theorem rmModOneGlueA_meets {w M : ℕ} {prog : Program} {f emitRepP fillP fillE
   sep_step -- curM := mem[stPtr + 1]
   sep_step -- mem[repN + c] := hn
   have hrn_next : (Wram.padList numC repNPref).set c H.n = Wram.padList numC (repNPref ++ [H.n]) := by
-    rw [← hrnLen]; exact Wram.padList_set_append (by omega) _
+    rw [← hrnLen]; exact Wram.padList_set_append (by wr_omega) _
   sep_apply (congrArg (Assn.list A.repN) hrn_next)
   sep_step -- mem[repPrivOff + c] := curN
   have hrpo_next : (Wram.padList numC repPrivOffPref).set c vOwnerPref.length =
       Wram.padList numC (repPrivOffPref ++ [vOwnerPref.length]) := by
-    rw [← hrpoLen]; exact Wram.padList_set_append (by omega) _
+    rw [← hrpoLen]; exact Wram.padList_set_append (by wr_omega) _
   sep_apply (congrArg (Assn.list A.repPrivOff) hrpo_next)
   -- Split `vOwner` for `fillP`
   have hvo_split : Assn.list A.vOwner (Wram.padList capV vOwnerPref) =
@@ -1386,15 +1386,15 @@ theorem rmModOneGlueA_meets {w M : ℕ} {prog : Program} {f emitRepP fillP fillE
       (rmModOneGlueACost M : ℤ) := by
     unfold rmModOneGlueACost fillPieceEdgeMetaCost
     have h1 : 170 * H.m ≤ 170 * (M * M) := Nat.mul_le_mul_left 170 hH_m_le
-    push_cast; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    push_cast; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   simp only [Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hPtr) le_rfl)
   dsimp only
   rw [pure_eq_one' (⟨rfl, rfl⟩ : [arrs, c, hPtr] = [arrs, c, hPtr] ∧ (0 : ℕ) = 0), one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size, List.length_replicate]; omega)) le_rfl) ?_
+    simp only [Expr.size, List.length_replicate]; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]
@@ -1503,10 +1503,10 @@ theorem rmModOneGlueB_meets {w a M : ℕ} {prog : Program} {f copyPortsP copyOri
     portsCap, origVCap, eMax, A⟩ with hpre
   rcases hpre with ⟨hc, hsa, hHM, heMaxM, hNemb, hpLen, hpCap, hovoLen, hovCap,
     harrsW, hhW, hnlW, hvlW, hembW, hpdW, hovoW, hovdW, haW, hMW, hovcW, hw2⟩
-  set V := adjOf (vertPairs L G.n numC)
-  set s := (N c).length
-  set cv := (V c).length
-  have hc1 : c < numC + 1 := by omega
+  wr_set V := adjOf (vertPairs L G.n numC)
+  wr_set s := (N c).length
+  wr_set cv := (V c).length
+  have hc1 : c < numC + 1 := by wr_omega
   have hALen : A.toList.length = 22 := A.toList_length
   have hNoff_len : (offsets numC N).length = numC + 1 := length_offsets numC N
   have hVoff_len : (offsets (numC + 1) V).length = numC + 2 := length_offsets (numC + 1) V
@@ -1514,7 +1514,7 @@ theorem rmModOneGlueB_meets {w a M : ℕ} {prog : Program} {f copyPortsP copyOri
   have hVoff := offsets_getElem_start'' (numC + 1) V hc1
   have hH_enc : 0 < H.encode.length := by simp [Graph.encode]
   have hovo_padLen : (Wram.padList (numC + 1) origVOffPref).length = numC + 1 :=
-    Wram.length_padList (by omega)
+    Wram.length_padList (by wr_omega)
   sep_step -- noff
   sep_step -- nlist
   sep_step -- voff
@@ -1540,7 +1540,7 @@ theorem rmModOneGlueB_meets {w a M : ℕ} {prog : Program} {f copyPortsP copyOri
   sep_step -- mem[origVOff + c] := ovCur
   have hovo_next : (Wram.padList (numC + 1) origVOffPref).set c origVDataPref.length =
       Wram.padList (numC + 1) (origVOffPref ++ [origVDataPref.length]) := by
-    rw [← hovoLen]; exact Wram.padList_set_append (by omega) _
+    rw [← hovoLen]; exact Wram.padList_set_append (by wr_omega) _
   sep_apply (congrArg (Assn.list A.origVOff) hovo_next)
   -- Split `portsData` at `portsPref.length = start N c`
   have hpd_split : Assn.list A.portsData (Wram.padList portsCap portsPref) =
@@ -1591,18 +1591,18 @@ theorem rmModOneGlueB_meets {w a M : ℕ} {prog : Program} {f copyPortsP copyOri
   have hP_sz_ge : s + cv ≤ (bucketPieceGraph G L N numC c).size := by
     have : (bucketPieceGraph G L N numC c).size =
         (bucketPieceGraph G L N numC c).n + (bucketPieceGraph G L N numC c).m := rfl
-    omega
+    wr_omega
   have hcr : (copyMappedPortsCost s : ℤ) + (copyOrigVertsCost s cv : ℤ) + 30 + 160 ≤
       (rmModOneGlueBCost a (bucketPieceGraph G L N numC c).size : ℤ) := by
-    unfold rmModOneGlueBCost copyMappedPortsCost copyOrigVertsCost; push_cast; omega
-  refine SE.ret (EvalsTo.const (by omega)) rfl rfl ?_
+    unfold rmModOneGlueBCost copyMappedPortsCost copyOrigVertsCost; push_cast; wr_omega
+  refine SE.ret (EvalsTo.const (by wr_omega)) rfl rfl ?_
   simp only [Spec.withCost, Outcome.value]
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ arrs) le_rfl)
   refine le_trans ?_ (Assn.mul_le_mul_of_le (le_iSup _ hPtr) le_rfl)
   dsimp only
   rw [pure_eq_one' (⟨rfl, rfl⟩ : [arrs, c, hPtr] = [arrs, c, hPtr] ∧ (0 : ℕ) = 0), one_mul]
   refine le_trans (Assn.mul_le_mul_of_le (Assn.credits_le_gc (by
-    simp only [Expr.size]; dsimp only [s, cv, V] at hcr ⊢; omega)) le_rfl) ?_
+    simp only [Expr.size]; dsimp only [s, cv, V] at hcr ⊢; wr_omega)) le_rfl) ?_
   rw [mul_comm Assn.gc]
   apply Assn.mul_le_mul_of_le _ le_rfl
   simp only [List.prod_cons, List.prod_nil, mul_one]

@@ -39,13 +39,13 @@ theorem base_le_glueEdgeOff (C_R : Graph) (H_rep : ℕ → Graph) (c : ℕ) :
     C_R.m ≤ glueEdgeOff C_R H_rep c := by
   induction c with
   | zero => exact le_rfl
-  | succ c ih => unfold glueEdgeOff; omega
+  | succ c ih => unfold glueEdgeOff; wr_omega
 
 theorem glueEdgeOff_mono (C_R : Graph) (H_rep : ℕ → Graph) {a b : ℕ} (h : a ≤ b) :
     glueEdgeOff C_R H_rep a ≤ glueEdgeOff C_R H_rep b := by
   induction h with
   | refl => exact le_rfl
-  | @step m _ ih => change glueEdgeOff C_R H_rep a ≤ glueEdgeOff C_R H_rep m + (H_rep m).m; omega
+  | @step m _ ih => change glueEdgeOff C_R H_rep a ≤ glueEdgeOff C_R H_rep m + (H_rep m).m; wr_omega
 
 theorem compactEdgesPrefix_length (C_R : Graph) (N : ℕ → List ℕ) (embR : ℕ → ℕ)
     (H_rep : ℕ → Graph) (k : ℕ) :
@@ -57,7 +57,7 @@ theorem compactEdgesPrefix_length (C_R : Graph) (N : ℕ → List ℕ) (embR : �
       List.flatMap_nil, List.append_nil, List.length_append] at ih ⊢
     have hml : (mapRepEdges N embR k (privOff H_rep N C_R.n k) (H_rep k)).length = (H_rep k).m := by
       simp [mapRepEdges, Graph.m]
-    rw [hml, glueEdgeOff]; omega
+    rw [hml, glueEdgeOff]; wr_omega
 
 theorem compactGraph_m (C_R : Graph) (numC : ℕ) (N : ℕ → List ℕ) (embR : ℕ → ℕ)
     (H_rep : ℕ → Graph) :
@@ -91,7 +91,7 @@ theorem compactGraph_edge_piece {C_R : Graph} {numC : ℕ} {N : ℕ → List ℕ
     conv_lhs => rw [hrange]
     rw [List.flatMap_append, List.flatMap_cons, List.append_assoc]
   have hpre_len := compactEdgesPrefix_length C_R N embR H_rep c
-  rw [hsp, List.getD_append_right _ _ _ _ (by omega), hpre_len, Nat.add_sub_cancel_left]
+  rw [hsp, List.getD_append_right _ _ _ _ (by wr_omega), hpre_len, Nat.add_sub_cancel_left]
   rw [List.getD_append _ _ _ _ (by simp [mapRepEdges, Graph.m] at ht ⊢; exact ht)]
   simp only [mapRepEdges]
   have ht' : t < (H_rep c).edges.length := ht
@@ -130,7 +130,7 @@ theorem glueVOwner_ctx {C_R : Graph} {numC : ℕ} {N : ℕ → List ℕ} {H_rep 
     rw [List.find?_eq_none]
     intro c _
     have := base_le_privOff H_rep N C_R.n c
-    simp; omega
+    simp; wr_omega
   rw [hnone]
 
 theorem glueVOwner_priv {C_R : Graph} {numC : ℕ} {N : ℕ → List ℕ} {H_rep : ℕ → Graph}
@@ -151,8 +151,8 @@ theorem glueVOwner_priv {C_R : Graph} {numC : ℕ} {N : ℕ → List ℕ} {H_rep
     have hkc : k = c := by
       by_contra hne
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := privOff_mono H_rep N C_R.n (show k + 1 ≤ c by omega); omega
-      · have := privOff_mono H_rep N C_R.n (show c + 1 ≤ k by omega); omega
+      · have := privOff_mono H_rep N C_R.n (show k + 1 ≤ c by wr_omega); wr_omega
+      · have := privOff_mono H_rep N C_R.n (show c + 1 ≤ k by wr_omega); wr_omega
     subst hkc
     exact ⟨rfl, rfl⟩
 
@@ -160,12 +160,12 @@ theorem exists_privInterval {C_R : Graph} {numC : ℕ} {N : ℕ → List ℕ} {H
     {v : ℕ} (hv1 : C_R.n ≤ v) (hv2 : v < privOff H_rep N C_R.n numC) :
     ∃ c < numC, privOff H_rep N C_R.n c ≤ v ∧ v < privOff H_rep N C_R.n (c + 1) := by
   induction numC with
-  | zero => simp [privOff] at hv2; omega
+  | zero => simp [privOff] at hv2; wr_omega
   | succ m ih =>
     by_cases hvm : v < privOff H_rep N C_R.n m
     · obtain ⟨c, hc, h1, h2⟩ := ih hvm
       exact ⟨c, Nat.lt_succ_of_lt hc, h1, h2⟩
-    · exact ⟨m, Nat.lt_succ_self m, by omega, hv2⟩
+    · exact ⟨m, Nat.lt_succ_self m, by wr_omega, hv2⟩
 
 theorem glueESup_ctx {C_R : Graph} {numC : ℕ} {H_rep : ℕ → Graph}
     {eid : ℕ} (heid : eid < C_R.m) :
@@ -176,7 +176,7 @@ theorem glueESup_ctx {C_R : Graph} {numC : ℕ} {H_rep : ℕ → Graph}
     rw [List.find?_eq_none]
     intro c _
     have := base_le_glueEdgeOff C_R H_rep c
-    simp; omega
+    simp; wr_omega
   rw [hnone]
 
 theorem glueESup_piece {C_R : Graph} {numC : ℕ} {H_rep : ℕ → Graph}
@@ -196,20 +196,20 @@ theorem glueESup_piece {C_R : Graph} {numC : ℕ} {H_rep : ℕ → Graph}
     have hkc : k = c := by
       by_contra hne
       rcases lt_or_gt_of_ne hne with hlt | hgt
-      · have := glueEdgeOff_mono C_R H_rep (show k + 1 ≤ c by omega); omega
-      · have := glueEdgeOff_mono C_R H_rep (show c + 1 ≤ k by omega); omega
+      · have := glueEdgeOff_mono C_R H_rep (show k + 1 ≤ c by wr_omega); wr_omega
+      · have := glueEdgeOff_mono C_R H_rep (show c + 1 ≤ k by wr_omega); wr_omega
     subst hkc; rfl
 
 theorem exists_edgeInterval {C_R : Graph} {numC : ℕ} {H_rep : ℕ → Graph}
     {eid : ℕ} (h1 : C_R.m ≤ eid) (h2 : eid < glueEdgeOff C_R H_rep numC) :
     ∃ c < numC, glueEdgeOff C_R H_rep c ≤ eid ∧ eid < glueEdgeOff C_R H_rep (c + 1) := by
   induction numC with
-  | zero => simp [glueEdgeOff] at h2; omega
+  | zero => simp [glueEdgeOff] at h2; wr_omega
   | succ m ih =>
     by_cases hm : eid < glueEdgeOff C_R H_rep m
     · obtain ⟨c, hc, ha, hb⟩ := ih hm
       exact ⟨c, Nat.lt_succ_of_lt hc, ha, hb⟩
-    · exact ⟨m, Nat.lt_succ_self m, by omega, h2⟩
+    · exact ⟨m, Nat.lt_succ_self m, by wr_omega, h2⟩
 
 /-! ## Section 2: `ConcreteGlue` and `Assembly` from `compactGraph` -/
 
@@ -276,7 +276,7 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
     have hvR : v ∈ R := ((hComp.2.2.2.2.2.2.2 c hc).2 v).mp hvN |>.2.1
     have hV := (mem_pieceVerts_iff L G.n numC hc).mp hvV
     have hnum_le := hComp.2.1
-    rw [hComp.2.2.1 v hV.1 hvR] at hV; omega
+    rw [hComp.2.2.1 v hV.1 hvR] at hV; wr_omega
   have hNV_nd : ∀ c < numC, (N c ++ pieceVerts L G.n numC c).Nodup := fun c hc =>
     List.nodup_append.mpr ⟨(hComp.2.2.2.2.2.2.2 c hc).1, pieceVerts_nodup L G.n numC hc,
       fun a ha b hb hEq => hNV_disj c hc (hEq ▸ ha) hb⟩
@@ -299,7 +299,7 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
       have hvR : (N i.1).getD w 0 ∈ R := ((hComp.2.2.2.2.2.2.2 i.1 i.2).2 _).mp hvN |>.2.1
       exact lt_of_lt_of_le (hemb_lt _ hvR) (base_le_privOff H_rep N C_R.n numC)
     · have h1 : privOff H_rep N C_R.n i.1 + (w - (N i.1).length) < privOff H_rep N C_R.n (i.1 + 1) := by
-        simp only [privOff]; omega
+        simp only [privOff]; wr_omega
       exact lt_of_lt_of_le h1 (privOff_mono H_rep N C_R.n (Nat.succ_le_of_lt i.2))
   have hJ_valid : J.IsValid := by
     intro e he
@@ -347,21 +347,21 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
         have hw' : w < (N i.1 ++ pieceVerts L G.n numC i.1).length := by simpa [bucketPieceGraph] using hw
         rw [List.getD_append_right _ _ _ _ hge]
         have hmemV : (pieceVerts L G.n numC i.1).getD (w - (N i.1).length) 0 ∈ pieceVerts L G.n numC i.1 := by
-          rw [List.getD_eq_getElem _ _ (by simp at hw'; omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by simp at hw'; wr_omega)]; exact List.getElem_mem _
         intro hmemU
         have hvR := (mem_inducedOrigV_iff_mem_R hM_len hM_set _).mp hmemU
         have hV := (mem_pieceVerts_iff L G.n numC i.2).mp hmemV
         have hnum_le := hComp.2.1
-        rw [hComp.2.2.1 _ hV.1 hvR] at hV; omega
+        rw [hComp.2.2.1 _ hV.1 hvR] at hV; wr_omega
       origVert_priv_disj := fun i j hne w₁ hw₁ hge₁ w₂ hw₂ hge₂ hEq => by
         simp only [List.length_map] at hge₁ hge₂
         have hw₁' : w₁ < (N i.1 ++ pieceVerts L G.n numC i.1).length := by simpa [bucketPieceGraph] using hw₁
         have hw₂' : w₂ < (N j.1 ++ pieceVerts L G.n numC j.1).length := by simpa [bucketPieceGraph] using hw₂
         rw [List.getD_append_right _ _ _ _ hge₁, List.getD_append_right _ _ _ _ hge₂] at hEq
         have hm1 : (pieceVerts L G.n numC i.1).getD (w₁ - (N i.1).length) 0 ∈ pieceVerts L G.n numC i.1 := by
-          rw [List.getD_eq_getElem _ _ (by simp at hw₁'; omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by simp at hw₁'; wr_omega)]; exact List.getElem_mem _
         have hm2 : (pieceVerts L G.n numC j.1).getD (w₂ - (N j.1).length) 0 ∈ pieceVerts L G.n numC j.1 := by
-          rw [List.getD_eq_getElem _ _ (by simp at hw₂'; omega)]; exact List.getElem_mem _
+          rw [List.getD_eq_getElem _ _ (by simp at hw₂'; wr_omega)]; exact List.getElem_mem _
         have hL1 := ((mem_pieceVerts_iff L G.n numC i.2).mp hm1).2
         have hL2 := ((mem_pieceVerts_iff L G.n numC j.2).mp hm2).2
         rw [hEq] at hL1
@@ -376,8 +376,8 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
         have hgm : (pieceEdgeIds G L numC i.1).getD e 0 < G.m := hpe.1
         refine ⟨hgm, ?_⟩
         -- The `e`-th edge of `bucketPieceGraph` is `(verts.idxOf u, verts.idxOf v)` where `(u, v) = G.edges[eid]`.
-        set eid := (pieceEdgeIds G L numC i.1).getD e 0
-        set verts := N i.1 ++ pieceVerts L G.n numC i.1
+        wr_set eid := (pieceEdgeIds G L numC i.1).getD e 0
+        wr_set verts := N i.1 ++ pieceVerts L G.n numC i.1
         have hedge_eq : (bucketPieceGraph G L N numC i.1).edges.getD e (0, 0) =
             (verts.idxOf (G.edges.getD eid (0, 0)).1, verts.idxOf (G.edges.getD eid (0, 0)).2) := by
           simp only [bucketPieceGraph, verts, eid]
@@ -397,7 +397,7 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
               L.getD a 0 = i.1 → a ∈ verts ∧ b ∈ verts := by
             intro a b ha hb hpair hLa
             have ha_notR : a ∉ R := fun hR => by
-              have hnum_le := hComp.2.1; rw [hComp.2.2.1 a ha hR] at hLa; omega
+              have hnum_le := hComp.2.1; rw [hComp.2.2.1 a ha hR] at hLa; wr_omega
             have haV : a ∈ pieceVerts L G.n numC i.1 := (mem_pieceVerts_iff L G.n numC i.2).mpr ⟨ha, hLa⟩
             refine ⟨List.mem_append_right _ haV, ?_⟩
             by_cases hab : a = b
@@ -415,7 +415,7 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
           split_ifs at hown with h1 h2
           · exact hcheck _ _ hu_lt hv_lt (Or.inl ⟨rfl, rfl⟩) hown
           · have h := hcheck _ _ hv_lt hu_lt (Or.inr ⟨rfl, rfl⟩) hown; exact ⟨h.2, h.1⟩
-          · omega
+          · wr_omega
         rw [hedge_eq, getD_idxOf_of_mem hend_mem.1, getD_idxOf_of_mem hend_mem.2]
         exact Or.inl ⟨rfl, rfl⟩
       repPiece := fun i => H_rep i.1
@@ -440,56 +440,56 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
         · have huN : (N i.1).getD u 0 ∈ N i.1 := by rw [List.getD_eq_getElem _ _ hu_lt]; exact List.getElem_mem hu_lt
           have := hemb_lt _ (((hComp.2.2.2.2.2.2.2 i.1 i.2).2 _).mp huN).2.1
           have := base_le_privOff H_rep N C_R.n i.1
-          omega
+          wr_omega
         · have hvN : (N i.1).getD v 0 ∈ N i.1 := by rw [List.getD_eq_getElem _ _ hv_lt]; exact List.getElem_mem hv_lt
           have := hemb_lt _ (((hComp.2.2.2.2.2.2.2 i.1 i.2).2 _).mp hvN).2.1
           have := base_le_privOff H_rep N C_R.n i.1
-          omega
-        · omega
+          wr_omega
+        · wr_omega
       repEmb_port := fun i p hp => by
         have hp' : p < (N i.1).length := by simpa using hp
         simp only [mapRepVert, hp', ↓reduceIte]
         rw [List.getD_eq_getElem _ _ hp, List.getElem_map, List.getD_eq_getElem _ _ hp']
       repEmb_priv := fun i w _ hge => by
         simp only [List.length_map] at hge
-        have hnot : ¬ w < (N i.1).length := by omega
+        have hnot : ¬ w < (N i.1).length := by wr_omega
         simp only [mapRepVert, hnot, ↓reduceIte]
         have := base_le_privOff H_rep N C_R.n i.1
         have hCR_eq : C_R.n = (Wram.inducedOrigV G M).length := hCR_n
-        omega
+        wr_omega
       repEmb_priv_disj := fun i j hne w₁ hw₁ hge₁ w₂ hw₂ hge₂ hEq => by
         simp only [List.length_map] at hge₁ hge₂
-        have hn1 : ¬ w₁ < (N i.1).length := by omega
-        have hn2 : ¬ w₂ < (N j.1).length := by omega
+        have hn1 : ¬ w₁ < (N i.1).length := by wr_omega
+        have hn2 : ¬ w₂ < (N j.1).length := by wr_omega
         simp only [mapRepVert, hn1, hn2, ↓reduceIte] at hEq
         have hne_val : i.1 ≠ j.1 := fun h => hne (Fin.ext h)
         rcases lt_or_gt_of_ne hne_val with hlt | hgt
         · have h1 : privOff H_rep N C_R.n i.1 + (w₁ - (N i.1).length) < privOff H_rep N C_R.n (i.1 + 1) := by
-            simp only [privOff]; omega
+            simp only [privOff]; wr_omega
           have h2 := privOff_mono H_rep N C_R.n (Nat.succ_le_of_lt hlt)
-          rw [Nat.succ_eq_add_one] at h2; omega
+          rw [Nat.succ_eq_add_one] at h2; wr_omega
         · have h1 : privOff H_rep N C_R.n j.1 + (w₂ - (N j.1).length) < privOff H_rep N C_R.n (j.1 + 1) := by
-            simp only [privOff]; omega
+            simp only [privOff]; wr_omega
           have h2 := privOff_mono H_rep N C_R.n (Nat.succ_le_of_lt hgt)
-          rw [Nat.succ_eq_add_one] at h2; omega
+          rw [Nat.succ_eq_add_one] at h2; wr_omega
       vOwner := glueVOwner C_R numC N H_rep
       vLocal := glueVLocal C_R numC N H_rep
       vOwner_ctx := fun v hv => by
         constructor
         · intro h0; by_contra hge; push Not at hge
           obtain ⟨c, hc, h1, h2⟩ := exists_privInterval (C_R := C_R) (numC := numC) (N := N) (H_rep := H_rep) hge hv
-          have := (glueVOwner_priv hc h1 h2).1; omega
+          have := (glueVOwner_priv hc h1 h2).1; wr_omega
         · intro hlt; exact glueVOwner_ctx hlt
       vOwner_priv := fun v hv hge => by
         obtain ⟨c, hc, h1, h2⟩ := exists_privInterval (C_R := C_R) (numC := numC) (N := N) (H_rep := H_rep) hge hv
         obtain ⟨ho, hl⟩ := glueVOwner_priv hc h1 h2
-        have hsub : glueVOwner C_R numC N H_rep v - 1 = c := by omega
-        refine ⟨by omega, by omega, ?_, ?_, ?_⟩
-        · simp only [List.length_map, hl, hsub]; omega
-        · simp only [hl, hsub]; simp only [privOff] at h2; omega
+        have hsub : glueVOwner C_R numC N H_rep v - 1 = c := by wr_omega
+        refine ⟨by wr_omega, by wr_omega, ?_, ?_, ?_⟩
+        · simp only [List.length_map, hl, hsub]; wr_omega
+        · simp only [hl, hsub]; simp only [privOff] at h2; wr_omega
         · simp only [hl, hsub, mapRepVert]
-          have hnot : ¬ (N c).length + (v - privOff H_rep N C_R.n c) < (N c).length := by omega
-          simp only [hnot, ↓reduceIte]; omega
+          have hnot : ¬ (N c).length + (v - privOff H_rep N C_R.n c) < (N c).length := by wr_omega
+          simp only [hnot, ↓reduceIte]; wr_omega
       eSup := glueESup C_R numC H_rep
       eOrigId := fun eid => (Wram.inducedOrigE G M).getD eid 0
       eSup_ctx := fun eid heid h0 => by
@@ -497,7 +497,7 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
           by_contra hge; push Not at hge
           rw [compactGraph_m] at heid
           obtain ⟨c, hc, h1, h2⟩ := exists_edgeInterval (C_R := C_R) (numC := numC) (H_rep := H_rep) hge heid
-          have := glueESup_piece hc h1 h2; omega
+          have := glueESup_piece hc h1 h2; wr_omega
         rw [compactGraph_edge_ctx heid_lt]
         have hmem : C_R.edges.getD eid (0, 0) ∈ C_R.edges := by
           rw [List.getD_eq_getElem _ _ heid_lt]; exact List.getElem_mem heid_lt
@@ -513,17 +513,17 @@ def concreteGlueOfCompact {G : Graph} (hG : G.IsValid)
         rw [compactGraph_m] at heid
         obtain ⟨c, hc, h1, h2⟩ := exists_edgeInterval (C_R := C_R) (numC := numC) (H_rep := H_rep) hge heid
         have hs := glueESup_piece hc h1 h2
-        have hsub : glueESup C_R numC H_rep eid - 1 = c := by omega
-        set t := eid - glueEdgeOff C_R H_rep c
-        have ht_lt : t < (H_rep c).m := by simp only [glueEdgeOff] at h2; omega
-        have heid_eq : eid = glueEdgeOff C_R H_rep c + t := by omega
+        have hsub : glueESup C_R numC H_rep eid - 1 = c := by wr_omega
+        wr_set t := eid - glueEdgeOff C_R H_rep c
+        have ht_lt : t < (H_rep c).m := by simp only [glueEdgeOff] at h2; wr_omega
+        have heid_eq : eid = glueEdgeOff C_R H_rep c + t := by wr_omega
         have hedge := compactGraph_edge_piece (C_R := C_R) (numC := numC) (N := N) (embR := embR) (H_rep := H_rep) hc ht_lt
         rw [← heid_eq] at hedge
-        set e0 := (H_rep c).edges.getD t (0, 0)
+        wr_set e0 := (H_rep c).edges.getD t (0, 0)
         have he0_mem : e0 ∈ (H_rep c).edges := by dsimp only [e0]; rw [List.getD_eq_getElem _ _ ht_lt]; exact List.getElem_mem ht_lt
         have he0_lt := (hH_simp c hc).1 e0 he0_mem
         have he0_ne := (hH_simp c hc).2.1 e0 he0_mem
-        refine ⟨by omega, by omega, e0.1, by simp only [hsub]; exact he0_lt.1,
+        refine ⟨by wr_omega, by wr_omega, e0.1, by simp only [hsub]; exact he0_lt.1,
           e0.2, by simp only [hsub]; exact he0_lt.2, ?_, ?_, ?_⟩
         · simp only [hsub]; rw [hedge]
         · simp only [hsub]; rw [hedge]
@@ -561,7 +561,7 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
       (∀ w < G_asm.n, ∃ v < G.n, φ v = w) ∧
       (∀ u < G.n, ∀ v < G.n, G.adj.Adj u v ↔ G_asm.adj.Adj (φ u) (φ v)) := by
   intro C_R embR J
-  set uList := Wram.inducedOrigV G M
+  wr_set uList := Wram.inducedOrigV G M
   have hCR_valid : C_R.IsValid := Wram.subGraph_isValid hG (fun e hQ => by simp only [Wram.inducedEdgePred, Bool.and_eq_true] at hQ; exact hQ)
   have hu_emb : ∀ v ∈ R, uList.getD (embR v) 0 = v := fun v hv => by
     rw [show embR v = Wram.subNewId (Wram.markPred M) v from induced_embR_eq hM_len hM_set hv]
@@ -592,7 +592,7 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
     have hvR := ((hComp.2.2.2.2.2.2.2 c.1 c.2).2 v).mp hvN |>.2.1
     have hV := (mem_pieceVerts_iff L G.n numC c.2).mp hvV
     have hnum_le := hComp.2.1
-    rw [hComp.2.2.1 v hV.1 hvR] at hV; omega
+    rw [hComp.2.2.1 v hV.1 hvR] at hV; wr_omega
   have hNV_nd : ∀ c : Fin numC, (N c.1 ++ Vc c).Nodup := fun c =>
     List.nodup_append.mpr ⟨(hComp.2.2.2.2.2.2.2 c.1 c.2).1, pieceVerts_nodup L G.n numC c.2,
       fun a ha b hb hEq => hNV_disj c (hEq ▸ ha) hb⟩
@@ -615,7 +615,7 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
     rw [List.idxOf_append_of_mem hpN]; exact List.idxOf_lt_length_of_mem hpN
   have hPorig_idx : ∀ c : Fin numC, ∀ i < (N c.1).length,
       (N c.1).getD i 0 ∈ ports c ∧ (P_orig c).portVert ((N c.1).getD i 0) = i := fun c i hi => by
-    have hiNV : i < (N c.1 ++ Vc c).length := by simp; omega
+    have hiNV : i < (N c.1 ++ Vc c).length := by simp; wr_omega
     refine ⟨List.mem_toFinset.mpr (by rw [List.getD_eq_getElem _ _ hi]; exact List.getElem_mem hi), ?_⟩
     change (N c.1 ++ Vc c).idxOf ((N c.1).getD i 0) = i
     rw [List.getD_eq_getElem _ _ hi, ← List.getElem_append_left (bs := Vc c) hi]
@@ -701,14 +701,14 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
             exact hiff.mpr hv_lt
           · exfalso
             exact CG.repEmb_priv_disj c₁ c₂ hne u (by rw [hCG_rep]; exact hu)
-              (by rw [hCG_ports, List.length_map]; omega)
+              (by rw [hCG_ports, List.length_map]; wr_omega)
               v (by rw [hCG_rep]; exact hv)
-              (by rw [hCG_ports, List.length_map]; omega) (by rwa [hCG_emb, hCG_emb])
+              (by rw [hCG_ports, List.length_map]; wr_omega) (by rwa [hCG_emb, hCG_emb])
       vert_cover := fun w hw => by
         by_cases hw_lt : w < C_R.n
         · exact Or.inl (Finset.mem_range.mpr hw_lt)
         · right
-          obtain ⟨hi, _, _, hloc_lt, hrep⟩ := CG.vOwner_priv w (by rw [hCG_J]; exact hw) (by change C_R.n ≤ w; omega)
+          obtain ⟨hi, _, _, hloc_lt, hrep⟩ := CG.vOwner_priv w (by rw [hCG_J]; exact hw) (by change C_R.n ≤ w; wr_omega)
           exact ⟨⟨CG.vOwner w - 1, hi⟩, CG.vLocal w, by dsimp only [P_J]; rw [← hCG_rep ⟨CG.vOwner w - 1, hi⟩]; exact hloc_lt, by rwa [← hCG_emb]⟩
       adj_iff := fun u v => by
         constructor
@@ -775,11 +775,11 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
       obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
       have hpv_lt : (P_orig c).portVert p < (N c.1).length := hPorig_pv_lt c p hp
       have hidx_ge : (N c.1).length ≤ (N c.1 ++ Vc c).idxOf v := by
-        rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h hvV)]; omega
+        rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h hvV)]; wr_omega
       have hq_eq : (P_G_reidx c).portVert (embR p) = (P_orig c).portVert p := by
         change (P_orig c).portVert (uList.getD (embR p) 0) = _; rw [hu_emb p (hports_sub c hp)]
       change (P_G_reidx c).portVert (embR p) = (N c.1 ++ Vc c).idxOf v at hidx_eq
-      omega
+      wr_omega
     · have hLu := hComp.2.2.2.1 u hu_lt huR
       let c : Fin numC := ⟨L.getD u 0, hLu⟩
       have huV : u ∈ Vc c := (mem_pieceVerts_iff L G.n numC hLu).mpr ⟨hu_lt, rfl⟩
@@ -790,11 +790,11 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
       obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
       have hpv_lt : (P_orig c).portVert p < (N c.1).length := hPorig_pv_lt c p hp
       have hidx_ge : (N c.1).length ≤ (N c.1 ++ Vc c).idxOf u := by
-        rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h huV)]; omega
+        rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h huV)]; wr_omega
       have hq_eq : (P_G_reidx c).portVert (embR p) = (P_orig c).portVert p := by
         change (P_orig c).portVert (uList.getD (embR p) 0) = _; rw [hu_emb p (hports_sub c hp)]
       change (P_G_reidx c).portVert (embR p) = (N c.1 ++ Vc c).idxOf u at hidx_eq
-      omega
+      wr_omega
     · have hLu := hComp.2.2.2.1 u hu_lt huR
       have hLv := hComp.2.2.2.1 v hv_lt hvR
       let cu : Fin numC := ⟨L.getD u 0, hLu⟩
@@ -812,11 +812,11 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
         obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
         have hpv_lt : (P_orig cu).portVert p < (N cu.1).length := hPorig_pv_lt cu p hp
         have hidx_ge : (N cu.1).length ≤ (N cu.1 ++ Vc cu).idxOf u := by
-          rw [List.idxOf_append_of_notMem (fun h => hNV_disj cu h huV)]; omega
+          rw [List.idxOf_append_of_notMem (fun h => hNV_disj cu h huV)]; wr_omega
         have hq_eq : (P_G_reidx cu).portVert (embR p) = (P_orig cu).portVert p := by
           change (P_orig cu).portVert (uList.getD (embR p) 0) = _; rw [hu_emb p (hports_sub cu hp)]
         change (P_G_reidx cu).portVert (embR p) = (N cu.1 ++ Vc cu).idxOf u at hidx_eq
-        omega
+        wr_omega
       have hcv_eq : cv = cu := Fin.ext hLu_eq.symm
       have hvV' : v ∈ Vc cu := hcv_eq ▸ hvV
       have hEq' : A_asm.emb cu ((N cu.1 ++ Vc cu).idxOf u) = A_asm.emb cu ((N cu.1 ++ Vc cu).idxOf v) :=
@@ -845,10 +845,10 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
           rw [hu_emb _ hvR, hpv]
         rw [hpv'] at hport; exact hport.symm
       · have hvV : (N c.1 ++ Vc c)[a]'ha' ∈ Vc c := by
-          rw [List.getElem_append_right (by omega)]; exact List.getElem_mem _
+          rw [List.getElem_append_right (by wr_omega)]; exact List.getElem_mem _
         have hV := (mem_pieceVerts_iff L G.n numC c.2).mp hvV
         have hnum_le := hComp.2.1
-        have hv_notR : (N c.1 ++ Vc c)[a]'ha' ∉ R := fun hR => by rw [hComp.2.2.1 _ hV.1 hR] at hV; omega
+        have hv_notR : (N c.1 ++ Vc c)[a]'ha' ∉ R := fun hR => by rw [hComp.2.2.1 _ hV.1 hR] at hV; wr_omega
         refine ⟨(N c.1 ++ Vc c)[a]'ha', hV.1, ?_⟩
         have hLv : L.getD ((N c.1 ++ Vc c)[a]'ha') 0 < numC := by rw [hV.2]; exact c.2
         rw [hφ_notR _ hv_notR hLv]
@@ -930,11 +930,11 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
           obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
           have hpv_lt : (P_orig c).portVert p < (N c.1).length := hPorig_pv_lt c p hp
           have hidx_ge : (N c.1).length ≤ (N c.1 ++ Vc c).idxOf u := by
-            rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h huV)]; omega
+            rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h huV)]; wr_omega
           have hq_eq : (P_G_reidx c).portVert (embR p) = (P_orig c).portVert p := by
             change (P_orig c).portVert (uList.getD (embR p) 0) = _; rw [hu_emb p (hports_sub c hp)]
           change (P_G_reidx c).portVert (embR p) = (N c.1 ++ Vc c).idxOf u at hidx_eq
-          omega
+          wr_omega
         have hvR : v ∈ R := by
           by_contra hnot
           have hLv := hComp.2.2.2.1 v hv hnot
@@ -947,11 +947,11 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
           obtain ⟨p, hp, rfl⟩ := Finset.mem_image.mp hq
           have hpv_lt : (P_orig c).portVert p < (N c.1).length := hPorig_pv_lt c p hp
           have hidx_ge : (N c.1).length ≤ (N c.1 ++ Vc c).idxOf v := by
-            rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h hvV)]; omega
+            rw [List.idxOf_append_of_notMem (fun h => hNV_disj c h hvV)]; wr_omega
           have hq_eq : (P_G_reidx c).portVert (embR p) = (P_orig c).portVert p := by
             change (P_orig c).portVert (uList.getD (embR p) 0) = _; rw [hu_emb p (hports_sub c hp)]
           change (P_G_reidx c).portVert (embR p) = (N c.1 ++ Vc c).idxOf v at hidx_eq
-          omega
+          wr_omega
         rw [hφ_R u huR, hφ_R v hvR] at hadjCR
         have h := (hCR_adj (embR u) (hemb_lt u huR) (embR v) (hemb_lt v hvR)).mp hadjCR
         rwa [hu_emb u huR, hu_emb v hvR] at h
@@ -972,10 +972,10 @@ theorem compactGraph_assemblies_geom {G : Graph} (hG : G.IsValid)
                 change (P_orig c).portVert (uList.getD (embR _) 0) = x; rw [hu_emb _ hvR, hpv]
               rw [hpv'] at hport; exact hport.symm
             · have hvV : (N c.1 ++ Vc c)[x]'hx ∈ Vc c := by
-                rw [List.getElem_append_right (by omega)]; exact List.getElem_mem _
+                rw [List.getElem_append_right (by wr_omega)]; exact List.getElem_mem _
               have hV := (mem_pieceVerts_iff L G.n numC c.2).mp hvV
               have hnum_le := hComp.2.1
-              have hv_notR : (N c.1 ++ Vc c)[x]'hx ∉ R := fun hR => by rw [hComp.2.2.1 _ hV.1 hR] at hV; omega
+              have hv_notR : (N c.1 ++ Vc c)[x]'hx ∉ R := fun hR => by rw [hComp.2.2.1 _ hV.1 hR] at hV; wr_omega
               have hLx : L.getD ((N c.1 ++ Vc c)[x]'hx) 0 < numC := by rw [hV.2]; exact c.2
               rw [hφ_notR _ hv_notR hLx]
               have hidx := List.Nodup.idxOf_getElem (hNV_nd c) x hx
@@ -1050,7 +1050,7 @@ private theorem compactGraph_assemblies_and_iso {G : Graph} (hG : G.IsValid)
           subst this; exact Finset.disjoint_left.mp (Rq.label_disjoint u v huv) hq₁ hq₂ }
     have hR'_det : R'.detail ≤ d := by
       have : R'.detail = Rq.detail := by unfold Row.detail; congr 1; ext u; simp [R']
-      omega
+      wr_omega
     have h1 : (Rq.map (P_J c).portVert (P_J c).portVert_inj).HasModel (P_J c).graph ↔ R'.HasModel (H_rep c.1) := by
       rw [hPJ_g c]
       constructor <;> rintro ⟨M0⟩ <;> exact ⟨{
@@ -1112,7 +1112,7 @@ theorem folio_compactGraph_eq {G : Graph} (hG : G.IsValid)
           rw [h3] at h4; exact h4.symm.trans h5) hX_nd) (by simpa using hR)).HasModel J ↔
        (Rrow.toRow X hX_nd hR).HasModel G) := by
   intro C_R embR J Rrow hR hdet
-  set uList := Wram.inducedOrigV G M
+  wr_set uList := Wram.inducedOrigV G M
   obtain ⟨hCR_valid, G_asm, _hG_asm, ports_reidx, P_G_reidx, P_J, φ,
     ⟨A_asm⟩, ⟨A_J⟩, _hPJ_g, hfol_eq, hφ_lt, hφ_R, hφ_inj, hφ_surj, hφ_adj⟩ :=
     compactGraph_assemblies_and_iso hG hM_len hM_set hComp hH_simp hH_ge hH_fol
@@ -1318,7 +1318,7 @@ theorem pieceSizes_sum_le_compact {G : Graph} (_hG : G.IsValid) {R : Finset ℕ}
     ((List.range numC).map fun c => (bucketPieceGraph G L N numC c).size + 1).sum ≤
       (a + 3) * (G.size + 1) := by
   have hnumC_le : numC ≤ G.n := hComp.2.1
-  refine ⟨by unfold Graph.size; omega, ?_⟩
+  refine ⟨by unfold Graph.size; wr_omega, ?_⟩
   have hsum_v := sum_length_pieceVerts_le L G.n numC
   have hsum_e := sum_length_pieceEdgeIds_le G L numC
   have hbound : ∀ k ≤ numC,
@@ -1334,15 +1334,15 @@ theorem pieceSizes_sum_le_compact {G : Graph} (_hG : G.IsValid) {R : Finset ℕ}
       rw [List.range_succ, List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
         List.map_append, List.map_singleton, List.sum_append, List.sum_singleton,
         List.map_append, List.map_singleton, List.sum_append, List.sum_singleton]
-      have hih := ih (by omega)
-      have hnk : (N k).length < a := hN_lt k (by omega)
+      have hih := ih (by wr_omega)
+      have hnk : (N k).length < a := hN_lt k (by wr_omega)
       have hsz : (bucketPieceGraph G L N numC k).size =
           (N k).length + (pieceVerts L G.n numC k).length + (pieceEdgeIds G L numC k).length := by
         simp [Graph.size, bucketPieceGraph, Graph.m]
       have hmul : (a + 1) * (k + 1) = (a + 1) * k + (a + 1) := by ring
-      omega
+      wr_omega
   have hfull := hbound numC le_rfl
   have hszG : G.size = G.n + G.m := rfl
-  nlinarith
+  wr_nlinarith
 
 end MinorDecomp

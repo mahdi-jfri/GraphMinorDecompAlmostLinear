@@ -48,7 +48,7 @@ structure L131TailIn where
   hr0_le : claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + (6 * s.u.σ + 21) ≤ hW
   /-- Row `i` of the chosen subwall lies in row `r₀ + i` of `W`. -/
   hr0_sub : ∀ i < 6 * s.u.σ + 21,
-    (candSubwallInterior (by have := s.u.hσ; omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
+    (candSubwallInterior (by have := s.u.hσ; wr_omega : 3 ≤ 6 * s.u.σ + 21) s.u.W₀ s.u.a₀).rowVerts i ⊆
       W.rowVerts (claim13AR0 s.u.p (6 * s.u.σ + 21) s.u.a₀.1 + 2 + i)
   /-- The end of the free region. -/
   E : ℕ
@@ -113,14 +113,14 @@ end
 /-- Cut the first `m` words off a free region that ends at `E`. -/
 public lemma c1_free_cut (a m E : ℕ) (h : a + m ≤ E) :
     Assn.free a (E - a) = Assn.free a m * Assn.free (a + m) (E - (a + m)) := by
-  rw [show E - a = m + (E - (a + m)) by omega]
+  rw [show E - a = m + (E - (a + m)) by wr_omega]
   simp only [Assn.free, List.replicate_add, Assn.list_append, List.length_replicate]
 
 /-- The memory of stage 3B grows with the lengths of the two traces. -/
 public lemma l131Stage3BSpace_mono {lenE lenE' lenW lenW' nC n m rLen : ℕ} (hE : lenE ≤ lenE')
     (hW : lenW ≤ lenW') :
     l131Stage3BSpace lenE lenW nC n m rLen ≤ l131Stage3BSpace lenE' lenW' nC n m rLen := by
-  unfold l131Stage3BSpace l131RunPhase3SphPESpace l131Phase3SphPESpace; omega
+  unfold l131Stage3BSpace l131RunPhase3SphPESpace l131Phase3SphPESpace; wr_omega
 
 /-- The memory of stage 4A grows with the length of the working trace, the number of kept
 cells and the number of faces of the sphere map. -/
@@ -129,12 +129,12 @@ public lemma l131Stage4ASpace_mono {lenW lenW' n kSph kSph' nC fSph fSph' : ℕ}
     l131Stage4ASpace lenW n kSph nC fSph ≤ l131Stage4ASpace lenW' n kSph' nC fSph' := by
   unfold l131Stage4ASpace l131RunPhase4Peel2Space l131PeelBufSpace l131RunPhase4PostSpace
     l131Phase4PostSpace
-  omega
+  wr_omega
 
 /-- The memory of stage 4B grows with the number of cells of the annulus. -/
 public lemma l131Stage4BSpace_mono {n m rLen kAnn kAnn' : ℕ} (hk : kAnn ≤ kAnn') :
     l131Stage4BSpace n m rLen kAnn ≤ l131Stage4BSpace n m rLen kAnn' := by
-  unfold l131Stage4BSpace l131RunPhase4EdgesSpace l131Phase4WorkEdgesSpace; omega
+  unfold l131Stage4BSpace l131RunPhase4EdgesSpace l131Phase4WorkEdgesSpace; wr_omega
 
 /-- The time of stage 3B grows with the lengths of the two traces, the number of faces of the
 sphere map, the number of kept cells and their total size. -/
@@ -148,7 +148,7 @@ public lemma l131Stage3BCost_mono {lenE lenE' lenW lenW' nC m rLen n fSph fSph' 
     prefixSumBucketsCost, scatterBucketsCost, collectCenterEdgesCost, l131Stage3BHiCost,
     l131RunPhase3SphVCost, l131Phase3SphVertsCost, markSliceValCost, collectCenterVertsCost,
     l131RunPhase3SphEmitCost, l131Phase3SphEmitCost]
-  omega
+  wr_omega
 
 /-- The time of stage 4A grows with its sizes. -/
 public lemma l131Stage4ACost_mono {fSph fSph' lenW lenW' kSph kSph' fWork fWork' ceVLen kAnn kAnn'
@@ -162,7 +162,7 @@ public lemma l131Stage4ACost_mono {fSph fSph' lenW lenW' kSph kSph' fWork fWork'
     l131Stage4AHiCost, l131RunPhase4PostCost, workPostPeelCost, mapLookupArrayCost,
     markSliceValCost, filterSubCellsAndFacesCost, l131RunPhase4VertsCost, l131Phase4WorkVertsCost,
     collectWorkVertsCost]
-  omega
+  wr_omega
 
 /-- The time of stage 4B grows with the number of cells of the annulus, their total size and
 the length of the working trace. -/
@@ -174,7 +174,7 @@ public lemma l131Stage4BCost_mono {ceELen kAnn kAnn' totE totE' m mW lenW lenW' 
     workCollectBucketEdgesCost, collectWorkEdgesCost, bucketByOwnerCost, countBucketsCost,
     prefixSumBucketsCost, scatterBucketsCost, l131Stage4BHiCost, l131RunPhase4SocCost,
     emitWorkSocietyCost, emitRelabelSliceCost, l131RunPhase4RendCost, l131Phase4WorkRendCost]
-  omega
+  wr_omega
 
 private lemma c1t_hide_post {w : ℕ} {p : Program} {names : List String} {l : List ℕ}
     {c : ℤ} {Hs : List Assn} {s : Stmt} {Q : Outcome → Regs → Assn}
@@ -216,39 +216,39 @@ public theorem l131TopTail_meets {w : ℕ} {p : Program} {f s3BP s4AP s4BP s4CP 
   dsimp only at hTS
   sep_apply (c1_free_cut pS3B
     (l131Stage3BSpace o.Γ_e.length o.Γ_w.length u.s₀.R.cells.length u.G.n u.G.m
-      u.s₀.R.encode.length) E (by omega))
+      u.s₀.R.encode.length) E (by wr_omega))
   sep_apply (c1_free_cut (pS3B + l131Stage3BSpace o.Γ_e.length o.Γ_w.length u.s₀.R.cells.length
       u.G.n u.G.m u.s₀.R.encode.length)
     (l131Stage4ASpace o.Γ_w.length u.G.n o.keptSphIdxs.length u.s₀.R.cells.length o.M_sph.F) E
-    (by omega))
+    (by wr_omega))
   have hb3B : pS3B + l131Stage3BSpace o.Γ_e.length o.Γ_w.length u.s₀.R.cells.length u.G.n u.G.m
-      u.s₀.R.encode.length < 2 ^ w := by omega
+      u.s₀.R.encode.length < 2 ^ w := by wr_omega
   sep_step from (⟨u, o, pS3A, pS3B⟩ : L131Stage3BInput)
   rw [← hpS4A]
   have hb4A : pS4A + l131Stage4ASpace o.Γ_w.length u.G.n o.keptSphIdxs.length
-      u.s₀.R.cells.length o.M_sph.F < 2 ^ w := by omega
+      u.s₀.R.cells.length o.M_sph.F < 2 ^ w := by wr_omega
   sep_step from (⟨⟨u, o, pS3A, pS3B⟩, pS4A⟩ : L131Stage4AInput)
   rw [← hpS4B]
   have hM4 := s4a_math_facts ⟨u, o, pS3A, pS3B⟩ o4 hZcard hZmem hZinj
   have hS4B := l131Stage4BSpace_mono (n := u.G.n) (m := u.G.m) (rLen := u.s₀.R.encode.length)
     (le_trans hM4.hAnn_le hM3.hk_le_nC)
   sep_apply (c1_free_cut pS4B (l131Stage4BSpace u.G.n u.G.m u.s₀.R.encode.length o4.annIdxs.length)
-    E (by omega))
+    E (by wr_omega))
   sep_apply (c1_free_cut
     (pS4B + l131Stage4BSpace u.G.n u.G.m u.s₀.R.encode.length o4.annIdxs.length)
-    (l131S4CSpace u.G.m u.σ u.G.n) E (by omega))
+    (l131S4CSpace u.G.m u.σ u.G.n) E (by wr_omega))
   have hb4B : pS4B + l131Stage4BSpace u.G.n u.G.m u.s₀.R.encode.length o4.annIdxs.length < 2 ^ w :=
-    by omega
+    by wr_omega
   sep_step from (⟨⟨u, o, pS3A, pS3B⟩, o4, pS4A, pS4B⟩ : L131Stage4BInput)
   rw [← hp4RR]
   have h4CPre : L131S4CPre w ⟨⟨u, o, pS3A, pS3B⟩, o4, pS4A, pS4B, p4RR, hp, hW, W, hr0_le,
       hr0_sub⟩ :=
     ⟨hw1, hFits, hZcard, hZmem, hZinj, hpCA, hrInt, hsig, hpG, hpS2, hpS3A, hb3B, hb4A, hb4B,
-      by change p4RR + l131S4CSpace u.G.m u.σ u.G.n < 2 ^ w; omega, hhp, by dsimp only; omega,
-      by dsimp only; omega, by dsimp only; omega⟩
+      by change p4RR + l131S4CSpace u.G.m u.σ u.G.n < 2 ^ w; wr_omega, hhp, by dsimp only; wr_omega,
+      by dsimp only; wr_omega, by dsimp only; wr_omega⟩
   sep_step from (⟨⟨u, o, pS3A, pS3B⟩, o4, pS4A, pS4B, p4RR, hp, hW, W, hr0_le, hr0_sub⟩ : L131S4CIn)
   have hret : p4RR + l131S4CSpace u.G.m u.σ u.G.n ≤ pS3B + l131TailSpace u := by
-    unfold l131TailSpace; dsimp only; omega
+    unfold l131TailSpace; dsimp only; wr_omega
   have hR0_len : u.R0.cells.length = u.s₀.R.cells.length := List.length_map _
   have hkept_nd : o.keptSphIdxs.Nodup := List.nodup_finRange _ |>.filter _
   have hE1 := le_trans (c1_cell_sum_le_start o.keptSphIdxs hkept_nd
@@ -276,7 +276,7 @@ public theorem l131TopTail_meets {w : ℕ} {p : Program} {f s3BP s4AP s4BP s4CP 
         (start (fun i => (u.R0.cells.getD i emptyCell).edges) u.s₀.R.cells.length)
         u.G.m u.G.m o.Γ_w.length u.s₀.R.encode.length u.G.n +
       l131S4CCost u.G.m u.σ u.G.n + 100 ≤ l131TailCost u := by
-    unfold l131TailCost; dsimp only; omega
+    unfold l131TailCost; dsimp only; wr_omega
   clear hc3B hc4A hc4B hE1 hV1 hTS hS3B hS4A hS4B h4CPre
   subst hQ'
   sep_step

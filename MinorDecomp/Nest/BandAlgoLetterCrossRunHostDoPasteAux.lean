@@ -192,7 +192,7 @@ end
 
 private theorem free_split_le_dpa (p a b : ℕ) (h : a ≤ b) :
     Assn.free p b = Assn.free p a * Assn.free (p + a) (b - a) := by
-  conv_lhs => rw [show b = a + (b - a) by omega]
+  conv_lhs => rw [show b = a + (b - a) by wr_omega]
   exact Assn.free_add p a (b - a)
 
 private theorem free_le_block_dpa (p n : ℕ) : Assn.free p n ≤ Assn.block p n :=
@@ -211,7 +211,7 @@ private theorem paste_totF_le_dpa (pin : LcRunHostPasteIn) (S : ℕ)
     (hR : pin.flags.farR.F ≤ S) (hN : pin.flags.nearM.F ≤ 250 * S) :
     lhRunPasteTotF pin.B pin.pcs ≤ 436 * S := by
   dsimp only [lhRunPasteTotF, LcRunHostPasteIn.pcs]; simp only [List.map_cons, List.map_nil,
-    List.sum_cons, List.sum_nil]; omega
+    List.sum_cons, List.sum_nil]; wr_omega
 
 public theorem lcRunHostPasteSpace_le_9170 (pin : LcRunHostPasteIn) (S : ℕ) (hS : 1 ≤ S)
     (hB : pin.B.F ≤ 184 * S) (hA : pin.flags.farA.F ≤ S)
@@ -220,14 +220,14 @@ public theorem lcRunHostPasteSpace_le_9170 (pin : LcRunHostPasteIn) (S : ℕ) (h
   have hT := paste_totF_le_dpa pin S hB hA hR hN
   dsimp only [lcRunHostPasteSpace, lhRunPasteRingSpace]
   have hL : pin.pcs.length = 3 := rfl
-  rw [hL]; omega
+  rw [hL]; wr_omega
 
 private theorem paste_cost_le_dpa (pin : LcRunHostPasteIn) (S : ℕ) (hS : 1 ≤ S)
     (hB : pin.B.F ≤ 184 * S) (hXb : pin.flags.Xb.length ≤ 3 * S)
     (hA : pin.flags.farA.F ≤ S) (hR : pin.flags.farR.F ≤ S) (hN : pin.flags.nearM.F ≤ 250 * S) :
     lcRunHostPasteCost pin + 500 ≤ 1080000 * S := by
   have hT := paste_totF_le_dpa pin S hB hA hR hN
-  dsimp only [lcRunHostPasteCost, lcCrossHostFlagsCost, LcRunHostPasteIn.trackLen]; omega
+  dsimp only [lcRunHostPasteCost, lcCrossHostFlagsCost, LcRunHostPasteIn.trackLen]; wr_omega
 
 private theorem paste_pack_block_dpa (pTr S fAF fRF fNF pHMap ret : ℕ)
     (lH lA lR lN : List ℕ) (junk : Assn)
@@ -264,15 +264,15 @@ private theorem paste_pack_block_dpa (pTr S fAF fRF fNF pHMap ret : ℕ)
         · exact Assn.list_le_block hN
     _ = Assn.block pTr (9426 * S) := by
         rw [block_merge_dpa pTr 3 fAF rfl,
-          block_merge_dpa pTr (3 + fAF) fRF (by omega),
-          block_merge_dpa pTr (3 + fAF + fRF) fNF (by omega),
-          block_merge_dpa pTr (3 + fAF + fRF + fNF) (256 * S - (3 + fAF + fRF + fNF)) (by omega),
-          show 3 + fAF + fRF + fNF + (256 * S - (3 + fAF + fRF + fNF)) = 256 * S by omega,
+          block_merge_dpa pTr (3 + fAF) fRF (by wr_omega),
+          block_merge_dpa pTr (3 + fAF + fRF) fNF (by wr_omega),
+          block_merge_dpa pTr (3 + fAF + fRF + fNF) (256 * S - (3 + fAF + fRF + fNF)) (by wr_omega),
+          show 3 + fAF + fRF + fNF + (256 * S - (3 + fAF + fRF + fNF)) = 256 * S by wr_omega,
           block_merge_dpa (pTr + 256 * S) (ret - (pTr + 256 * S)) (pTr + 256 * S + 9170 * S - ret)
-            (by omega),
-          show ret - (pTr + 256 * S) + (pTr + 256 * S + 9170 * S - ret) = 9170 * S by omega,
+            (by wr_omega),
+          show ret - (pTr + 256 * S) + (pTr + 256 * S + 9170 * S - ret) = 9170 * S by wr_omega,
           block_merge_dpa pTr (256 * S) (9170 * S) rfl]
-        congr 1; omega
+        congr 1; wr_omega
 
 private theorem paste_trackLen_eq_dpa (pin : LcRunHostPasteIn) :
     pin.trackLen = 3 + pin.flags.farA.F + pin.flags.farR.F + pin.flags.nearM.F := rfl
@@ -295,16 +295,16 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
     hfOutLt, hOtnL, hfOut0, hDSpL, hSp0, hSp9, hSp11, hSp44, hSp45,
     hXbW2, hXbS1, hXbC0, hw2G, hs1G, hc0G, hc1G, hc3G, hsRG,
     hSpD, hXbW, hW2W, hS1W, hBdryNW, hGamLW, hhpW, hGnW, hw16⟩ := hOk
-  have hSp0' : x.DSp[0]'(by omega) = x.pXb := getElem_eq_getD_dpa (by omega) hSp0
-  have hSp9' : x.DSp[9]'(by omega) = x.pS1Nds := getElem_eq_getD_dpa (by omega) hSp9
-  have hSp11' : x.DSp[11]'(by omega) = x.pW2Nds := getElem_eq_getD_dpa (by omega) hSp11
-  have hSp44' : x.DSp[44]'(by omega) = x.fOut := getElem_eq_getD_dpa (by omega) hSp44
-  have hSp45' : x.DSp[45]'(by omega) = x.pin.flags.Xb.length := getElem_eq_getD_dpa (by omega) hSp45
+  have hSp0' : x.DSp[0]'(by wr_omega) = x.pXb := getElem_eq_getD_dpa (by wr_omega) hSp0
+  have hSp9' : x.DSp[9]'(by wr_omega) = x.pS1Nds := getElem_eq_getD_dpa (by wr_omega) hSp9
+  have hSp11' : x.DSp[11]'(by wr_omega) = x.pW2Nds := getElem_eq_getD_dpa (by wr_omega) hSp11
+  have hSp44' : x.DSp[44]'(by wr_omega) = x.fOut := getElem_eq_getD_dpa (by wr_omega) hSp44
+  have hSp45' : x.DSp[45]'(by wr_omega) = x.pin.flags.Xb.length := getElem_eq_getD_dpa (by wr_omega) hSp45
   have hw20' : x.w2Nds[0]'hw2p = x.pin.flags.w2Start := getElem_eq_getD_dpa hw2p hw20
   have hs10' : x.s1Nds[0]'hs1p = x.pin.flags.s1Start := getElem_eq_getD_dpa hs1p hs10
-  have hc0' : x.cs[0]'(by omega) = x.pin.flags.c0 := getElem_eq_getD_dpa (by omega) hc0
-  have hc1' : x.cs[1]'(by omega) = x.pin.flags.c1 := getElem_eq_getD_dpa (by omega) hc1
-  have hc3' : x.cs[3]'(by omega) = x.pin.flags.c3 := getElem_eq_getD_dpa (by omega) hc3
+  have hc0' : x.cs[0]'(by wr_omega) = x.pin.flags.c0 := getElem_eq_getD_dpa (by wr_omega) hc0
+  have hc1' : x.cs[1]'(by wr_omega) = x.pin.flags.c1 := getElem_eq_getD_dpa (by wr_omega) hc1
+  have hc3' : x.cs[3]'(by wr_omega) = x.pin.flags.c3 := getElem_eq_getD_dpa (by wr_omega) hc3
   have hfOut0' : x.nearOtn[x.fOut]'hfOutLt = x.pin.flags.fOut_near.1 :=
     getElem_eq_getD_dpa hfOutLt hfOut0
   clear hSp0 hSp9 hSp11 hSp44 hSp45 hw20 hs10 hc0 hc1 hc3 hfOut0
@@ -318,15 +318,15 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
     hW2W hS1W hw2p hs1p hcsL hfOutLt hOtnL
   have hTrEq : x.pin.trackLen = 3 + x.pin.flags.farA.F + x.pin.flags.farR.F + x.pin.flags.nearM.F :=
     paste_trackLen_eq_dpa x.pin
-  have hTrLe : x.pin.trackLen ≤ 256 * x.S := by omega
+  have hTrLe : x.pin.trackLen ≤ 256 * x.S := by wr_omega
   have hTotF : lhRunPasteTotF x.pin.B x.pin.pcs ≤ 436 * x.S :=
     paste_totF_le_dpa x.pin x.S hB_le hA_le hR_le hN_le
-  sep_apply (free_split_le_dpa (x.hp + 38 + 6268 * x.S) (256 * x.S) (9426 * x.S) (by omega))
-  have eP1 : x.hp + 38 + 6268 * x.S + 256 * x.S = x.hp + 38 + 6524 * x.S := by omega
-  have eP2 : 9426 * x.S - 256 * x.S = 9170 * x.S := by omega
+  sep_apply (free_split_le_dpa (x.hp + 38 + 6268 * x.S) (256 * x.S) (9426 * x.S) (by wr_omega))
+  have eP1 : x.hp + 38 + 6268 * x.S + 256 * x.S = x.hp + 38 + 6524 * x.S := by wr_omega
+  have eP2 : 9426 * x.S - 256 * x.S = 9170 * x.S := by wr_omega
   rw [eP1, eP2]
   sep_apply (free_split_le_dpa (x.hp + 38 + 6268 * x.S) x.pin.trackLen (256 * x.S) hTrLe)
-  have eSpRem : lcRunHostPasteSpace x.pin + x.pin.rem = 9170 * x.S := by omega
+  have eSpRem : lcRunHostPasteSpace x.pin + x.pin.rem = 9170 * x.S := by wr_omega
   sep_apply (show Assn.free (x.hp + 38 + 6524 * x.S) (9170 * x.S) =
       Assn.free (x.hp + 38 + 6524 * x.S) (lcRunHostPasteSpace x.pin + x.pin.rem) by rw [eSpRem])
   sep_apply (show Assn.list (x.hp + 38 + 1580 * x.S) (tab x.pin.flags.farA.F x.pin.flags.farA.t0N) =
@@ -343,33 +343,33 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
       Assn.list (x.hp + 38 + 3007 * x.S) (tab x.pin.flags.capN x.pin.flags.nearM.t1N) by rw [hCapN])
   sep_apply (show Assn.list (x.hp + 38 + 3257 * x.S) (tab x.pin.flags.nearM.F x.pin.flags.nearM.labN) =
       Assn.list (x.hp + 38 + 3257 * x.S) (tab x.pin.flags.capN x.pin.flags.nearM.labN) by rw [hCapN])
-  have hFlatW : x.hp + 38 + x.pin.flags.edgesFlat.length < 2 ^ w := by omega
-  have hOffsW : x.hp + 17 + 7 < 2 ^ w := by omega
-  have hAT0W : x.hp + 38 + 1580 * x.S + x.pin.flags.capA < 2 ^ w := by omega
-  have hAT1W : x.hp + 38 + 1581 * x.S + x.pin.flags.capA < 2 ^ w := by omega
-  have hEncAW : x.hp + 38 + 1582 * x.S + 1 + 4 * x.pin.flags.farA.F < 2 ^ w := by omega
-  have hRT0W : x.hp + 38 + 1630 * x.S + x.pin.flags.capR < 2 ^ w := by omega
-  have hRT1W : x.hp + 38 + 1631 * x.S + x.pin.flags.capR < 2 ^ w := by omega
-  have hEncRW : x.hp + 38 + 1632 * x.S + 1 + 4 * x.pin.flags.farR.F < 2 ^ w := by omega
-  have hNT0W : x.hp + 38 + 2757 * x.S + x.pin.flags.capN < 2 ^ w := by omega
-  have hNT1W : x.hp + 38 + 3007 * x.S + x.pin.flags.capN < 2 ^ w := by omega
-  have hNLbW : x.hp + 38 + 3257 * x.S + x.pin.flags.capN < 2 ^ w := by omega
-  have hEncNW : x.hp + 38 + 3507 * x.S + 1 + 4 * x.pin.flags.nearM.F < 2 ^ w := by omega
-  have hBW : x.hp + 38 + 40 * x.S + 1 + 4 * x.pin.B.F < 2 ^ w := by omega
-  have hTrW : x.hp + 38 + 6268 * x.S + x.pin.trackLen < 2 ^ w := by omega
-  have hHp0W : x.hp + 38 + 6524 * x.S + lcRunHostPasteSpace x.pin + x.pin.rem < 2 ^ w := by omega
-  have hOutPW : x.hp + 28 + 1 < 2 ^ w := by omega
-  have hScrPW : x.hp + 29 + 9 < 2 ^ w := by omega
-  have hTotFW : 2 * lhRunPasteTotF x.pin.B x.pin.pcs + 2 < 2 ^ w := by omega
-  have hw2W : x.pin.flags.w2Start < 2 ^ w := by omega
-  have hs1W : x.pin.flags.s1Start < 2 ^ w := by omega
-  have hc0W : x.pin.flags.c0 < 2 ^ w := by omega
-  have hc1W : x.pin.flags.c1 + 1 < 2 ^ w := by omega
-  have hc3W : x.pin.flags.c3 + 1 < 2 ^ w := by omega
-  have hsRW : (x.pin.flags.sR ++ [x.pin.flags.c3]).headD 0 + 1 < 2 ^ w := by omega
-  have hcapALe : x.pin.flags.farA.F ≤ x.pin.flags.capA := by omega
-  have hcapRLe : x.pin.flags.farR.F ≤ x.pin.flags.capR := by omega
-  have hcapNLe : x.pin.flags.nearM.F ≤ x.pin.flags.capN := by omega
+  have hFlatW : x.hp + 38 + x.pin.flags.edgesFlat.length < 2 ^ w := by wr_omega
+  have hOffsW : x.hp + 17 + 7 < 2 ^ w := by wr_omega
+  have hAT0W : x.hp + 38 + 1580 * x.S + x.pin.flags.capA < 2 ^ w := by wr_omega
+  have hAT1W : x.hp + 38 + 1581 * x.S + x.pin.flags.capA < 2 ^ w := by wr_omega
+  have hEncAW : x.hp + 38 + 1582 * x.S + 1 + 4 * x.pin.flags.farA.F < 2 ^ w := by wr_omega
+  have hRT0W : x.hp + 38 + 1630 * x.S + x.pin.flags.capR < 2 ^ w := by wr_omega
+  have hRT1W : x.hp + 38 + 1631 * x.S + x.pin.flags.capR < 2 ^ w := by wr_omega
+  have hEncRW : x.hp + 38 + 1632 * x.S + 1 + 4 * x.pin.flags.farR.F < 2 ^ w := by wr_omega
+  have hNT0W : x.hp + 38 + 2757 * x.S + x.pin.flags.capN < 2 ^ w := by wr_omega
+  have hNT1W : x.hp + 38 + 3007 * x.S + x.pin.flags.capN < 2 ^ w := by wr_omega
+  have hNLbW : x.hp + 38 + 3257 * x.S + x.pin.flags.capN < 2 ^ w := by wr_omega
+  have hEncNW : x.hp + 38 + 3507 * x.S + 1 + 4 * x.pin.flags.nearM.F < 2 ^ w := by wr_omega
+  have hBW : x.hp + 38 + 40 * x.S + 1 + 4 * x.pin.B.F < 2 ^ w := by wr_omega
+  have hTrW : x.hp + 38 + 6268 * x.S + x.pin.trackLen < 2 ^ w := by wr_omega
+  have hHp0W : x.hp + 38 + 6524 * x.S + lcRunHostPasteSpace x.pin + x.pin.rem < 2 ^ w := by wr_omega
+  have hOutPW : x.hp + 28 + 1 < 2 ^ w := by wr_omega
+  have hScrPW : x.hp + 29 + 9 < 2 ^ w := by wr_omega
+  have hTotFW : 2 * lhRunPasteTotF x.pin.B x.pin.pcs + 2 < 2 ^ w := by wr_omega
+  have hw2W : x.pin.flags.w2Start < 2 ^ w := by wr_omega
+  have hs1W : x.pin.flags.s1Start < 2 ^ w := by wr_omega
+  have hc0W : x.pin.flags.c0 < 2 ^ w := by wr_omega
+  have hc1W : x.pin.flags.c1 + 1 < 2 ^ w := by wr_omega
+  have hc3W : x.pin.flags.c3 + 1 < 2 ^ w := by wr_omega
+  have hsRW : (x.pin.flags.sR ++ [x.pin.flags.c3]).headD 0 + 1 < 2 ^ w := by wr_omega
+  have hcapALe : x.pin.flags.farA.F ≤ x.pin.flags.capA := by wr_omega
+  have hcapRLe : x.pin.flags.farR.F ≤ x.pin.flags.capR := by wr_omega
+  have hcapNLe : x.pin.flags.nearM.F ≤ x.pin.flags.capN := by wr_omega
   sep_step from x.pin with hretLo hretHi hpFinLe hJunkLe
   clear hFlatL hOffsL hsR_eq ho45 ho5fl hValid hXbW2 hXbS1 hXbC0 hw2G hs1G hc0G hc1G hc3G hsRG
     hXbW hGnW hw16 hFlatW hOffsW hAT0W hAT1W hEncAW hRT0W hRT1W hEncRW hNT0W hNT1W hNLbW hEncNW
@@ -380,8 +380,8 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
   simp only [List.getElem_cons_zero] at hpHMap
   subst pHMap
   have hHdrW : x.hp + 38 + 6268 * x.S + 3 + x.pin.flags.farA.F + x.pin.flags.farR.F < 2 ^ w := by
-    omega
-  have hpFinW : pFinal < 2 ^ w := by omega
+    wr_omega
+  have hpFinW : pFinal < 2 ^ w := by wr_omega
   sep_step from (x.hp, x.S, pFinal, x.pin.flags.farA.F, x.pin.flags.farR.F, x.nearBdry, x.gamLen)
   sep_apply (show Assn.list (x.hp + 28) [pFinal] ≤ Assn.block (x.hp + 28) 1 from
     Assn.list_le_block rfl)
@@ -390,9 +390,9 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
     (256 * x.S - x.pin.trackLen))
   sep_apply (free_le_block_dpa hpOut
     (x.hp + 38 + 6524 * x.S + lcRunHostPasteSpace x.pin + x.pin.rem - hpOut))
-  have hFinW : pFinal + (letterPasteRingDet x.pin.B x.pin.pcs).1.encode.length < 2 ^ w := by omega
+  have hFinW : pFinal + (letterPasteRingDet x.pin.B x.pin.pcs).1.encode.length < 2 ^ w := by wr_omega
   have hOffEq : x.hp + 38 + 6524 * x.S + lcRunHostPasteSpace x.pin + x.pin.rem - hpOut =
-      x.hp + 38 + 6268 * x.S + 256 * x.S + 9170 * x.S - hpOut := by omega
+      x.hp + 38 + 6268 * x.S + 256 * x.S + 9170 * x.S - hpOut := by wr_omega
   rw [hOffEq, hTrEq]
   obtain ⟨junkP, hjEq, hjLe⟩ : ∃ J : Assn,
       (Assn.block (x.hp + 38 + 6268 * x.S) 3 *
@@ -415,16 +415,16 @@ public theorem lcRunHostDoPasteAux_meets {w : ℕ} {p : Program} {fn hostPasteP 
       ((List.range x.pin.flags.farA.F).map ((letterPasteRingDet x.pin.B x.pin.pcs).2.2.getD 0 id))
       ((List.range x.pin.flags.farR.F).map ((letterPasteRingDet x.pin.B x.pin.pcs).2.2.getD 1 id))
       ((List.range x.pin.flags.nearM.F).map ((letterPasteRingDet x.pin.B x.pin.pcs).2.2.getD 2 id))
-      junk (by simp) (by simp) (by simp) (by omega) (by omega) (by omega)
+      junk (by simp) (by simp) (by simp) (by wr_omega) (by wr_omega) (by wr_omega)
       (by rw [eP1]; exact hJunkLe)
   have hCost : lcRunHostPasteCost x.pin + lcRunHostWriteHdrCost + 350 ≤ 1080000 * x.S := by
     have := paste_cost_le_dpa x.pin x.S hS_pos hB_le hXb_le hA_le hR_le hN_le
-    dsimp only [lcRunHostWriteHdrCost]; omega
+    dsimp only [lcRunHostWriteHdrCost]; wr_omega
   refine SE.ret (v := hpOut) (n := 2) ((EvalsTo.reg 22).congr_val rfl) rfl rfl ?_
   dsimp only [lcRunHostDoPasteAuxSpec]
   refine le_trans ?_ (Assn.mul_le_mul_of_le
     (le_iSup_of_le pFinal (le_iSup_of_le junkP le_rfl)) le_rfl)
-  refine le_trans (Assn.mul_le_mul_of_le (Assn.noDebt_credits (by omega)) le_rfl) ?_
+  refine le_trans (Assn.mul_le_mul_of_le (Assn.noDebt_credits (by wr_omega)) le_rfl) ?_
   refine le_trans (le_of_eq (mul_comm _ _)) ?_
   refine Assn.mul_le_mul_of_le ?_ le_rfl
   simp only [mul_assoc]

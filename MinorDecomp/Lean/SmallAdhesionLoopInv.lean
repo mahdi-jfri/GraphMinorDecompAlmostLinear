@@ -169,19 +169,19 @@ private lemma vDeg_le_capI {H : HGState} (hV : H.Valid) {v : ℕ} (hv : v < H.ca
 private lemma Valid.two_le_degree (hV : S.Valid G) (x : S.ActiveNode)
     (h0 : S.nIsLeaf.getD x.1 0 = 0) : 2 ≤ S.activeTree.degree x := by
   by_contra hlt
-  have h1 := (hV.leaf_flag x).1.mpr (by omega)
-  omega
+  have h1 := (hV.leaf_flag x).1.mpr (by wr_omega)
+  wr_omega
 
 private lemma Valid.isLeaf_zero (hV : S.Valid G) (x : S.ActiveNode)
     (h2 : 2 ≤ S.activeTree.degree x) : S.nIsLeaf.getD x.1 0 = 0 := by
   rcases (hV.leaf_flag x).2 with h | h
   · exact h
-  · have := (hV.leaf_flag x).1.mp h; omega
+  · have := (hV.leaf_flag x).1.mp h; wr_omega
 
 private lemma Valid.nDeg_le_nSize (hV : S.Valid G) (x : S.ActiveNode)
     (h0 : S.nIsLeaf.getD x.1 0 = 0) : S.nDeg.getD x.1 0 ≤ S.nSize.getD x.1 0 := by
   rw [hV.node_size_eq x (hV.two_le_degree x h0)]
-  omega
+  wr_omega
 
 /-- The stored adhesion of a tree edge has the size of the adhesion of the decomposition. -/
 lemma ValidAdh.card_adh (hVA : S.ValidAdh G) {te : ℕ} (hte : S.isActiveTE te)
@@ -225,7 +225,7 @@ lemma active (hC : SACtx G w M S0 q n tcLen) {j : ℕ} (hj : j < n) :
   (hC.top.mem_iff _).mp (getD_mem_take hj hC.n_le)
 
 lemma n_pos (hC : SACtx G w M S0 q n tcLen) : 0 < n := by
-  have := hC.top.pos; rw [List.length_take] at this; omega
+  have := hC.top.pos; rw [List.length_take] at this; wr_omega
 
 lemma head (hC : SACtx G w M S0 q n tcLen) : q.getD 0 0 = S0.root := by
   rw [← hC.getD_take hC.n_pos]; exact hC.top.head
@@ -236,38 +236,38 @@ lemma inj (hC : SACtx G w M S0 q n tcLen) {i j : ℕ} (hi : i < n) (hj : j < n)
 
 private lemma mem_take_iff (hC : SACtx G w M S0 q n tcLen) {i j : ℕ} (hi : i ≤ n) (hj : j < n) :
     q.getD j 0 ∈ q.take i ↔ j < i := by
-  refine ⟨fun hm => ?_, fun hji => getD_mem_take hji (by have := hC.n_le; omega)⟩
+  refine ⟨fun hm => ?_, fun hji => getD_mem_take hji (by have := hC.n_le; wr_omega)⟩
   obtain ⟨m, hm, hmeq⟩ := List.getElem_of_mem hm
-  have hm' : m < i := by rw [List.length_take] at hm; omega
+  have hm' : m < i := by rw [List.length_take] at hm; wr_omega
   have hq : q.getD m 0 = q.getD j 0 := by
-    rw [List.getD_eq_getElem _ _ (by rw [List.length_take] at hm; omega), ← hmeq]; simp
-  rw [← hC.inj (by omega) hj hq]; exact hm'
+    rw [List.getD_eq_getElem _ _ (by rw [List.length_take] at hm; wr_omega), ← hmeq]; simp
+  rw [← hC.inj (by wr_omega) hj hq]; exact hm'
 
 private lemma mem_take_lt (hC : SACtx G w M S0 q n tcLen) {i : ℕ} (hi : i ≤ n) {x : ℕ}
     (hx : x ∈ q.take i) : ∃ j < i, q.getD j 0 = x := by
   obtain ⟨m, hm, hmeq⟩ := List.getElem_of_mem hx
-  have hm' : m < i := by rw [List.length_take] at hm; omega
+  have hm' : m < i := by rw [List.length_take] at hm; wr_omega
   refine ⟨m, hm', ?_⟩
-  rw [List.getD_eq_getElem _ _ (by have := hC.n_le; omega), ← hmeq]; simp
+  rw [List.getD_eq_getElem _ _ (by have := hC.n_le; wr_omega), ← hmeq]; simp
 
 private lemma mem_take_succ (hC : SACtx G w M S0 q n tcLen) {i : ℕ} (hi : i < n) {x : ℕ} :
     x ∈ q.take (i + 1) ↔ x ∈ q.take i ∨ x = q.getD i 0 := by
   have := hC.n_le
-  rw [List.take_add_one, List.getElem?_eq_getElem (by omega), Option.toList_some,
-    List.mem_append, List.mem_singleton, List.getD_eq_getElem _ _ (by omega)]
+  rw [List.take_add_one, List.getElem?_eq_getElem (by wr_omega), Option.toList_some,
+    List.mem_append, List.mem_singleton, List.getD_eq_getElem _ _ (by wr_omega)]
 
 private lemma take_mono (_hC : SACtx G w M S0 q n tcLen) {i : ℕ} {x : ℕ} (hx : x ∈ q.take i) :
     x ∈ q.take (i + 1) :=
-  (List.take_prefix_take_left (by omega)).subset hx
+  (List.take_prefix_take_left (by wr_omega)).subset hx
 
 private lemma ne_root (hC : SACtx G w M S0 q n tcLen) {j : ℕ} (hj0 : 0 < j) (hj : j < n) :
     q.getD j 0 ≠ S0.root := fun h => by
-  have := hC.inj hj hC.n_pos (h.trans hC.head.symm); omega
+  have := hC.inj hj hC.n_pos (h.trans hC.head.symm); wr_omega
 
 lemma par_mem (hC : SACtx G w M S0 q n tcLen) {j : ℕ} (hj0 : 0 < j) (hj : j < n) :
     S0.parNode (q.getD j 0) ∈ q.take j := by
-  have h := hC.top.par j hj0 (by rw [List.length_take]; have := hC.n_le; omega)
-  rwa [hC.getD_take hj, List.take_take, Nat.min_eq_left (by omega)] at h
+  have h := hC.top.par j hj0 (by rw [List.length_take]; have := hC.n_le; wr_omega)
+  rwa [hC.getD_take hj, List.take_take, Nat.min_eq_left (by wr_omega)] at h
 
 private lemma exists_idx (hC : SACtx G w M S0 q n tcLen) {t : ℕ} (ht : t < S0.capN)
     (hta : S0.nActive.getD t 0 = 1) : ∃ j < n, q.getD j 0 = t :=
@@ -285,22 +285,22 @@ variable {L : SBDLayout} {w k M n tcLen i : ℕ} {S0 S : SBDState} {q tc : List 
 lemma init (hC : SACtx G w M S0 q n tcLen) (hgood : SAGood G k S0) (hA : L.AddrsOk S0 w)
     (htc : tc.length = tcLen) : SAInv G L w k S0 q n tcLen 1 S0 tc := by
   have hV := hC.valid
-  refine ⟨le_rfl, hC.n_pos, hgood, hA, htc, rfl, rfl, rfl, rfl, by omega, by omega, by omega,
+  refine ⟨le_rfl, hC.n_pos, hgood, hA, htc, rfl, rfl, rfl, rfl, by wr_omega, by wr_omega, by wr_omega,
     le_rfl, le_rfl, rfl, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
   · intro j hj hjn
-    have hne := hC.ne_root (by omega) hjn
+    have hne := hC.ne_root (by wr_omega) hjn
     exact ⟨(hC.active hjn).2, rfl, rfl, rfl, rfl,
       (hV.par_nonroot (⟨_, (hC.active hjn).1, (hC.active hjn).2⟩) hne).1, rfl⟩
   · intro te _ h _
     exact ⟨id, fun _ => rfl⟩
   · intro t _ hta; exact ⟨hta, rfl⟩
-  · intro t _ _ _; rw [saW_one]; omega
+  · intro t _ _ _; rw [saW_one]; wr_omega
   · intro te hte
     left
     obtain ⟨y, hyr, hye⟩ := hV.exists_parEdge_eq hte
     obtain ⟨j, hj, hjy⟩ := hC.exists_idx y.2.1 y.2.2
     have hj0 : j ≠ 0 := fun h => by subst h; exact hyr (hjy.symm.trans hC.head)
-    exact ⟨j, by omega, hj, by rw [hjy, hye]⟩
+    exact ⟨j, by wr_omega, hj, by rw [hjy, hye]⟩
   all_goals rfl
 
 /-- **The turn of `y = q[i]`.** The parent edge `te` of `y` is still there, one of its ends is
@@ -317,14 +317,14 @@ lemma cur (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n tcLen i S t
   obtain ⟨hya, -, -, -, hpe, hteS, -⟩ := hI.later i le_rfl hi
   have hyr := hC.ne_root hi0 hi
   have hyq : q.getD i 0 ∉ q.take i := fun h => by
-    have := (hC.mem_take_iff (Nat.le_of_lt hi) hi).mp h; omega
+    have := (hC.mem_take_iff (Nat.le_of_lt hi) hi).mp h; wr_omega
   have hte0 : te = S0.nParEdge.getD (q.getD i 0) 0 := hte.symm.trans hpe
   subst hte0
   obtain ⟨p, hp, -, -, -, hends⟩ := hV.parNode_spec (⟨_, (hC.active hi).1, (hC.active hi).2⟩) hyr
   have hp' : p.1 = S0.parNode (q.getD i 0) := hp
   have hpq : p.1 ∈ q.take i := hp' ▸ hC.par_mem hi0 hi
   refine ⟨hI.capN ▸ (hC.active hi).1, hya, hI.root ▸ hyr, hyq, rfl, hteS, ?_⟩
-  set te := S0.nParEdge.getD (q.getD i 0) 0
+  wr_set te := S0.nParEdge.getD (q.getD i 0) 0
   have h0 := hI.hnode te hteS (2 * te) (Or.inl rfl)
   have h1 := hI.hnode te hteS (2 * te + 1) (Or.inr rfl)
   rcases hends with ⟨e0, e1⟩ | ⟨e0, e1⟩
@@ -369,20 +369,20 @@ lemma pre (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n tcLen i S t
     hV.nDeg_le_nSize (⟨_, (hC.active hi).1, (hC.active hi).2⟩) hy00
   have hW : saW S0 q (i + 1) = saW S0 q i + S0.nSize.getD (q.getD i 0) 0 := by
     rw [saW_succ _ _ hI.i_pos]; unfold saF; simp only [hy00, ↓reduceIte]
-  have hWn : saW S0 q (i + 1) ≤ M := (saW_mono _ _ (by omega)).trans hC.work_le
+  have hWn : saW S0 q (i + 1) ≤ M := (saW_mono _ _ (by wr_omega)).trans hC.work_le
   obtain ⟨hca0, hcl⟩ := hI.node_act c hcc hca
   have hc00 : S0.nIsLeaf.getD c 0 = 0 := hcl ▸ hc0
   have hcM : S0.nSize.getD c 0 ≤ M := hC.size_le c (hI.capN ▸ hcc) hca0 hc00
   have hcS := hI.size c hcc hca hc0
-  have hWi : saW S0 q i ≤ M := (saW_mono _ _ (by omega)).trans hC.work_le
+  have hWi : saW S0 q i ≤ M := (saW_mono _ _ (by wr_omega)).trans hC.work_le
   have hvd : ∀ lv < S.hg.capV, S.hg.vDeg.getD lv 0 ≤ S0.hg.capI := fun lv hlv =>
     hI.capI ▸ vDeg_le_capI hI.good.1.1.hg_valid hlv
   have := hI.vNext; have := hI.edgeNext; have := hI.incNext; have := hI.numEdges
   have := hI.totalInc; have := hI.capV; have := hI.capE; have := hI.capI; have := hI.tc_len
   have := hC.capV; have := hC.capE; have := hC.capI; have := hC.tc; have := hC.wV
   have := hC.wE; have := hC.wT; have := hC.wI; have := hC.wM
-  refine ⟨by omega, by omega, by omega, by omega, by omega, by omega, by omega,
-    fun lv hlv => by have := hvd lv hlv; omega, by omega, by omega⟩
+  refine ⟨by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega, by wr_omega,
+    fun lv hlv => by have := hvd lv hlv; wr_omega, by wr_omega, by wr_omega⟩
 
 /-- The ends of the tree edges move up the order: an end in `q[0], …, q[i]` stays there, and
 an end that is not there does not move. Here `y = q[i]` is the only node that moves. -/
@@ -395,7 +395,7 @@ private lemma hnode_step (hC : SACtx G w M S0 q n tcLen) (hi : i < n) {S S' : SB
     (S0.hNode.getD h 0 ∈ q.take (i + 1) → S'.hNode.getD h 0 ∈ q.take (i + 1)) ∧
     (S0.hNode.getD h 0 ∉ q.take (i + 1) → S'.hNode.getD h 0 = S0.hNode.getD h 0) := by
   have hyq : y ∉ q.take i := fun h => by
-    rw [← hy] at h; have := (hC.mem_take_iff (by omega) hi).mp h; omega
+    rw [← hy] at h; have := (hC.mem_take_iff (by wr_omega) hi).mp h; wr_omega
   constructor
   · intro hm
     rcases (hC.mem_take_succ hi).mp hm with hm | hm
@@ -417,19 +417,19 @@ lemma step_skip (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n tcLen
     SAInv G L w k S0 q n tcLen (i + 1) S tc := by
   obtain ⟨-, -, -, -, hte0, -, -, hends⟩ := hI.cur hC hi hy hte
   have hW := saW_mono S0 q (Nat.le_add_right i 1)
-  refine ⟨by omega, hi, hI.good, hI.addrs, hI.tc_len, hI.capN, hI.capV, hI.capE, hI.capI,
-    by have := hI.vNext; omega, by have := hI.edgeNext; omega, by have := hI.incNext; omega,
-    hI.numEdges, hI.totalInc, hI.root, fun j hj hjn => hI.later j (by omega) hjn, ?_,
-    hI.node_act, fun t ht hta ht0 => by have := hI.size t ht hta ht0; omega, ?_, hI.capTE,
+  refine ⟨by wr_omega, hi, hI.good, hI.addrs, hI.tc_len, hI.capN, hI.capV, hI.capE, hI.capI,
+    by have := hI.vNext; wr_omega, by have := hI.edgeNext; wr_omega, by have := hI.incNext; wr_omega,
+    hI.numEdges, hI.totalInc, hI.root, fun j hj hjn => hI.later j (by wr_omega) hjn, ?_,
+    hI.node_act, fun t ht hta ht0 => by have := hI.size t ht hta ht0; wr_omega, ?_, hI.capTE,
     hI.capA, hI.nodeNext, hI.teNext, hI.adhNext⟩
   · intro te' hte' h hh
     exact hnode_step hC hi hy (hI.hnode te' hte' h hh) (fun _ => rfl)
-      (fun he => by rw [he, ← hy]; exact getD_mem_take (by omega) (by have := hC.n_le; omega))
+      (fun he => by rw [he, ← hy]; exact getD_mem_take (by wr_omega) (by have := hC.n_le; wr_omega))
   · intro te' hte'
     rcases hI.pending te' hte' with ⟨j, hij, hjn, hj⟩ | h | h | h
     · rcases Nat.lt_or_ge i j with hlt | hge
       · exact Or.inl ⟨j, hlt, hjn, hj⟩
-      · have htt : te' = te := by rw [hj, show j = i by omega, hy, hte0]
+      · have htt : te' = te := by rw [hj, show j = i by wr_omega, hy, hte0]
         rw [htt]
         right
         by_cases hy0 : S.nIsLeaf.getD y 0 = 0
@@ -484,9 +484,9 @@ lemma step_contract (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n t
   have hte_S : ∀ te', S'.isActiveTE te' → S.isActiveTE te' := fun te' h' =>
     ⟨h'.1, hCS.teNext_eq ▸ h'.2.1, by rw [← hCS.teActive_other _ (hte_ne te' h')]; exact h'.2.2⟩
   have hWi := saW_mono S0 q (Nat.le_add_right i 1)
-  refine ⟨by omega, hi, ?_, hA, htc.trans hI.tc_len, hCS.capN_eq.trans hI.capN,
+  refine ⟨by wr_omega, hi, ?_, hA, htc.trans hI.tc_len, hCS.capN_eq.trans hI.capN,
     hcapV.trans hI.capV, hcapE.trans hI.capE, hcapI.trans hI.capI,
-    by have := hI.vNext; omega, by have := hI.edgeNext; omega, by have := hI.incNext; omega,
+    by have := hI.vNext; wr_omega, by have := hI.edgeNext; wr_omega, by have := hI.incNext; wr_omega,
     hnE.trans hI.numEdges, htI.trans hI.totalInc, ?_, ?_, ?_, ?_, ?_, ?_,
     hCS.capTE_eq.trans hI.capTE, hCS.capA_eq.trans hI.capA, hCS.nodeNext_eq.trans hI.nodeNext,
     hCS.teNext_eq.trans hI.teNext, hCS.adhNext_eq.trans hI.adhNext⟩
@@ -499,13 +499,13 @@ lemma step_contract (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n t
   · rw [hCS.root_eq]; simp only [Ne.symm hyr, ↓reduceIte]; exact hI.root
   · intro j hj hjn
     have hzy : q.getD j 0 ≠ y := fun h => by
-      have := hC.inj hjn hi (h.trans hy.symm); omega
+      have := hC.inj hjn hi (h.trans hy.symm); wr_omega
     have hzc : q.getD j 0 ≠ c := fun h => by
-      have := (hC.mem_take_iff (by omega) hjn).mp (h ▸ hcq); omega
-    obtain ⟨za, zl, zs, zd, zp, zte, zlen⟩ := hI.later j (by omega) hjn
+      have := (hC.mem_take_iff (by wr_omega) hjn).mp (h ▸ hcq); wr_omega
+    obtain ⟨za, zl, zs, zd, zp, zte, zlen⟩ := hI.later j (by wr_omega) hjn
     have hne : S0.nParEdge.getD (q.getD j 0) 0 ≠ te := fun he => by
       have := hV.parEdge_inj (⟨_, (hC.active hjn).1, (hC.active hjn).2⟩)
-        (⟨_, (hC.active hi).1, (hC.active hi).2⟩) (hC.ne_root (by omega) hjn)
+        (⟨_, (hC.active hi).1, (hC.active hi).2⟩) (hC.ne_root (by wr_omega) hjn)
         (hC.ne_root hI.i_pos hi)
         (show S0.nParEdge.getD (q.getD j 0) 0 = S0.nParEdge.getD (q.getD i 0) 0 by
           rw [he, hte0, hy])
@@ -532,10 +532,10 @@ lemma step_contract (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n t
     by_cases htc : t = c
     · rw [htc, hCS.nSize_v]
       have := hI.size c hcact.1 hcact.2 hc0
-      omega
+      wr_omega
     · rw [hCS.nSize_other _ hty htc]
       have := hI.size t (hCS.capN_eq ▸ ht) htaS ht0S
-      omega
+      wr_omega
   · intro te' hte'
     have hne := hte_ne te' hte'
     have hmem0 : 2 * te' ∈ [2 * te', 2 * te' + 1] := by simp
@@ -543,7 +543,7 @@ lemma step_contract (hC : SACtx G w M S0 q n tcLen) (hI : SAInv G L w k S0 q n t
     rcases hI.pending te' (hte_S te' hte') with ⟨j, hij, hjn, hj⟩ | h | h | h
     · refine Or.inl ⟨j, ?_, hjn, hj⟩
       by_contra hlt
-      exact hne (by rw [hj, show j = i by omega, hy, hte0])
+      exact hne (by rw [hj, show j = i by wr_omega, hy, hte0])
     · have hl : S.hNode.getD (2 * te') 0 ≠ y := fun he => h (by rw [he]; exact hy0)
       refine Or.inr (Or.inl ?_)
       rw [hCS.hNode_eq te' hte' _ hmem0]; simp only [hl, ↓reduceIte]
@@ -565,7 +565,7 @@ lemma final (hI : SAInv G L w k S0 q n tcLen n S tc) : SAOut G k S := by
   have hy0 := hVA.1.isLeaf_zero y hy
   rw [ValidAdh.card_adh hVA hte x y hends]
   rcases hI.pending te hte with ⟨j, hj, hjn, -⟩ | h | h | h
-  · omega
+  · wr_omega
   · exfalso
     rcases hends with ⟨e0, -⟩ | ⟨e0, -⟩
     · rw [e0] at h; exact h hx0

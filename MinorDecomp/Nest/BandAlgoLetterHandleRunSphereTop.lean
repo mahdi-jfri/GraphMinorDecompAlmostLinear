@@ -111,7 +111,7 @@ theorem lhRunSphTop_lifted_view (idx : Lemma107Idx) (st : LetterHandleStripOut) 
 /-- Take the first `m` of `n` free words. -/
 theorem lhRunSphTop_free_take (a n m : ℕ) (h : m ≤ n) :
     Assn.free a n = Assn.free a m * Assn.free (a + m) (n - m) := by
-  obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by omega⟩
+  obtain ⟨k, rfl⟩ : ∃ k, n = m + k := ⟨n - m, by wr_omega⟩
   rw [Nat.add_sub_cancel_left]
   exact Assn.free_add' a m k
 
@@ -170,7 +170,7 @@ theorem lhRunSphere_meets_of {w : ℕ} {p : Program}
   have hsp := hneeds.space_le
   simp only [lhRunSphTopSpace] at hsp
   have h199 : 199 + (lhRunSphereSpace idx st + rem - 199) = lhRunSphereSpace idx st + rem := by
-    omega
+    wr_omega
   sep_apply (show Assn.free hp (lhRunSphereSpace idx st + rem) =
       Assn.free hp (199 + (lhRunSphereSpace idx st + rem - 199)) by rw [h199])
   sep_apply (lhRunSphTop_free_split hp (lhRunSphereSpace idx st + rem - 199))
@@ -194,7 +194,7 @@ theorem lhRunSphere_meets_of {w : ℕ} {p : Program}
     rfl
   sep_step; sep_step; sep_step; sep_step; sep_step; sep_step; sep_step
   sep_step; sep_step; sep_step
-  have hw : 128 < 2 ^ w := by omega
+  have hw : 128 < 2 ^ w := by wr_omega
   obtain rfl : flatLen = (lhRunSphSkelEdges (lhRcD idx st) (lhSpD idx st)).flatten.length :=
     hflatLen
   obtain rfl : pXs = po.pXs := hpXs
@@ -209,10 +209,10 @@ theorem lhRunSphere_meets_of {w : ℕ} {p : Program}
   -- the skeleton and the pasted sphere; the junk of the paste goes to `Assn.gc`
   obtain ⟨remS, hremS⟩ : ∃ r, r = hp + lhRunSphereSpace idx st + rem - hp2 -
       lhRunSphTopSkelSpace idx st := ⟨_, rfl⟩
-  have hVS := hneeds.skel po hp2 (hp + 98) remS hpo hw (by omega) (by omega)
+  have hVS := hneeds.skel po hp2 (hp + 98) remS hpo hw (by wr_omega) (by wr_omega)
   sep_apply (lhRunSphTop_skelFree idx st po hp2 (hp + 199 + lhRunBuildChordPiecesSpace idx st +
     (lhRunSphereSpace idx st + rem - 199 - lhRunBuildChordPiecesSpace idx st) - hp2) remS
-    (by omega))
+    (by wr_omega))
   sep_step from (⟨lhRunSphSkelCorners (lhRcD idx st) (lhSpD idx st),
       lhRunSphSkelEdges (lhRcD idx st) (lhSpD idx st),
       letterHandlePastesDet (lhRcD idx st) (lhSpD idx st).W1 (lhSpD idx st).W2
@@ -258,9 +258,9 @@ theorem lhRunSphere_meets_of {w : ℕ} {p : Program}
       5 * (lhSpD idx st).A_sph.F + idx.S.graph.n := rfl
   have hVU : LhRunSphUnpackValid w ⟨(lhSpD idx st).A_sph, idx.S.graph.n, remU⟩ pSphEnc hp3
       (hp + 102) :=
-    ⟨by (try dsimp only); omega, by (try dsimp only); omega, by omega, by omega⟩
+    ⟨by (try dsimp only); wr_omega, by (try dsimp only); wr_omega, by wr_omega, by wr_omega⟩
   have hfu : hp2 + lhRunSphTopSkelSpace idx st + remS - hp3 =
-      lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n + remU := by omega
+      lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n + remU := by wr_omega
   sep_apply (show Assn.free hp3 (hp2 + lhRunSphTopSkelSpace idx st + remS - hp3) =
     Assn.free hp3 (lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n + remU) by rw [hfu])
   sep_step from (⟨(lhSpD idx st).A_sph, idx.S.graph.n, remU⟩ : LhRunSphUnpackInput)
@@ -287,16 +287,16 @@ theorem lhRunSphere_meets_of {w : ℕ} {p : Program}
   have hfo := (lhRunSphereFacts_of idx hℓ hpre hst).hfOpen_lt
   sep_apply (lhRunSphTop_free_take
     (hp3 + lhRunSphUnpackSpace (lhSpD idx st).A_sph.F idx.S.graph.n) remU
-    (lhRunSphTopCellsSpace idx st + lhRunSphTopLvlSpace idx st + rem) (by omega))
+    (lhRunSphTopCellsSpace idx st + lhRunSphTopLvlSpace idx st + rem) (by wr_omega))
   have hok : LhRunSphBackOk w
       ⟨idx, st, ptIn, ptCrop, pr0, pr1, ptRef, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩ :=
     { hℓ := hℓ, hpre := hpre, hst := hst, hIn := hIn, hCr := hCr, hRc0 := hR0, hRc1 := hR1,
       hRf := hRf, needs := hneeds, hpo := hpo
-      hLift := by (try dsimp only); omega
-      hLifted := fun j hj => lt_of_le_of_lt (hk5 j hj) (by omega)
-      hEnc := by (try dsimp only); omega
-      hhp := by (try dsimp only); omega
-      hfit := by (try dsimp only); omega
+      hLift := by (try dsimp only); wr_omega
+      hLifted := fun j hj => lt_of_le_of_lt (hk5 j hj) (by wr_omega)
+      hEnc := by (try dsimp only); wr_omega
+      hhp := by (try dsimp only); wr_omega
+      hfit := by (try dsimp only); wr_omega
       hw := hw }
   sep_step from (⟨idx, st, ptIn, ptCrop, pr0, pr1, ptRef, po, pSphEnc, hp, hp2, hp3, rem, hfo⟩ :
     LhRunSphBackIn)

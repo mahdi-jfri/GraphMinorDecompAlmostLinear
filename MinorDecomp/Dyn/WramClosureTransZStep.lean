@@ -135,11 +135,11 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
   sep_enter ⟨c, ell, HB, X, Y_adh, Z_adh, qy, qz, Ccur, qsCur, capOut⟩
     with hXsub hYsub hZsub hBcard hqy_val hqz_val hdepth_ws hCcur_sub hrepCur huniq hcapOut hws
   sep_words
-  set M := clMaxVerts c ell
-  set E := clEntryWords c ell
-  set Y := qy.2.verts \ Y_adh
-  set Z := qz.2.verts \ Z_adh
-  have hM_pos : 0 < M := by unfold M clMaxVerts; omega
+  wr_set M := clMaxVerts c ell
+  wr_set E := clEntryWords c ell
+  wr_set Y := qy.2.verts \ Y_adh
+  wr_set Z := qz.2.verts \ Z_adh
+  have hM_pos : 0 < M := by unfold M clMaxVerts; wr_omega
   have hE_eq : E = 2 + M + M * M := rfl
   have hYadh_card : Y_adh.card ≤ ell + 1 := le_trans (Finset.card_le_card hYsub) hBcard
   have hZadh_card : Z_adh.card ≤ ell + 1 := le_trans (Finset.card_le_card hZsub) hBcard
@@ -147,21 +147,21 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
   have hHz_card : qz.2.verts.card ≤ M := clEntryValid_card_le hZadh_card hqz_val
   have hY_le_c : Y.card ≤ c := hqy_val.2.2
   have hZ_le_c : Z.card ≤ c := hqz_val.2.2
-  have hY_le_M : Y.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hZ_le_M : Z.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; omega
-  have hZadh_leM : Z_adh.card ≤ M := by dsimp only [M, clMaxVerts]; omega
+  have hY_le_M : Y.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hZ_le_M : Z.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hB_leM : HB.verts.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
+  have hZadh_leM : Z_adh.card ≤ M := by dsimp only [M, clMaxVerts]; wr_omega
   have h9MM_eq : 9 * M * M = 9 * (M * M) := by ring
   have hM_le_M2 : M ≤ M * M := Nat.le_mul_self M
   have hscr_ge : 6 * M + 9 * M * M + clEnumScrWords c ell ≤ clTransZScrWords c ell := by
-    unfold clTransZScrWords; dsimp only [M]; omega
+    unfold clTransZScrWords; dsimp only [M]; wr_omega
   have hpqz_end : pqz + E ≤ 2 ^ ws := by
     have hlen : (encodeClEntry c ell qz).length = E := encodeClEntry_length hHz_card
-    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hlen]; omega))
+    have := hwords_4 (List.ne_nil_of_length_pos (by rw [hlen]; wr_omega))
     rwa [hlen] at this
-  have hpqz_1 : pqz + 1 < 2 ^ ws := by omega
-  have hpqz_2 : pqz + 2 < 2 ^ ws := by omega
-  have hpqz_2M : pqz + 2 + M < 2 ^ ws := by have := Nat.mul_pos hM_pos hM_pos; omega
+  have hpqz_1 : pqz + 1 < 2 ^ ws := by wr_omega
+  have hpqz_2 : pqz + 2 < 2 ^ ws := by wr_omega
+  have hpqz_2M : pqz + 2 + M < 2 ^ ws := by have := Nat.mul_pos hM_pos hM_pos; wr_omega
   sep_apply (assn_encodeClEntry_split pqz hHz_card)
   sep_step -- pz := mem[pqz]
   try subst pz
@@ -170,7 +170,7 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
   sep_step -- padjHz := pvHz + M
   -- 1. `kZ := diffP(pvHz, kHz, pZadh, kZadh, pZ)`
   have hHz_sort_le : (qz.2.verts.sort (· ≤ ·)).length ≤ M := by rw [Finset.length_sort]; exact hHz_card
-  have hws_diff : M + (Z_adh.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; omega
+  have hws_diff : M + (Z_adh.sort (· ≤ ·)).length + 16 < 2 ^ ws := by rw [Finset.length_sort]; wr_omega
   sep_step from (qz.2.verts.sort (· ≤ ·), Z_adh.sort (· ≤ ·), M)
   subst kZ
   have hZ_list : (qz.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ Z_adh.sort (· ≤ ·))) = Z.sort (· ≤ ·) := by
@@ -186,8 +186,8 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
     Assn.block (pZ + Z.card) (M - Z.card) from by rw [hZ_len])
   -- 2. `kYZ := unionP(pY, kY, pZ, kZ, pYZ)`
   have hYZ_sum_le : (Y.sort (· ≤ ·)).length + (Z.sort (· ≤ ·)).length ≤ 2 * M := by
-    rw [Finset.length_sort, Finset.length_sort]; omega
-  have hws_u1 : 2 * M + 16 < 2 ^ ws := by omega
+    rw [Finset.length_sort, Finset.length_sort]; wr_omega
+  have hws_u1 : 2 * M + 16 < 2 ^ ws := by wr_omega
   sep_step from (Y.sort (· ≤ ·), Z.sort (· ≤ ·), 2 * M)
   subst kYZ
   have hYZ_list : sortedMerge (Y.sort (· ≤ ·)) (Z.sort (· ≤ ·)) = (Y ∪ Z).sort (· ≤ ·) :=
@@ -196,7 +196,7 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
     rw [hYZ_list, Finset.length_sort]
   have hYZ_len_sort : (sortedMerge (Y.sort (· ≤ ·)) (Z.sort (· ≤ ·))).length =
       ((Y ∪ Z).sort (· ≤ ·)).length := congrArg List.length hYZ_list
-  have hYZ_le : (Y ∪ Z).card ≤ 2 * M := le_trans (Finset.card_union_le Y Z) (by omega)
+  have hYZ_le : (Y ∪ Z).card ≤ 2 * M := le_trans (Finset.card_union_le Y Z) (by wr_omega)
   sep_apply (show Assn.list pYZ (sortedMerge (Y.sort (· ≤ ·)) (Z.sort (· ≤ ·))) =
     Assn.list pYZ ((Y ∪ Z).sort (· ≤ ·)) from congrArg _ hYZ_list)
   sep_apply (show Assn.block (pYZ + (sortedMerge (Y.sort (· ≤ ·)) (Z.sort (· ≤ ·))).length)
@@ -205,20 +205,20 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
   sep_apply (list_block_le_block_ca (p := pZ) (l := Z.sort (· ≤ ·)) (Finset.length_sort _) hZ_le_M)
   -- 3. `N := unionP(pYZ, kYZ, pvB, kB, pV)`
   have hV_sum_le : ((Y ∪ Z).sort (· ≤ ·)).length + (HB.verts.sort (· ≤ ·)).length ≤ 3 * M := by
-    rw [Finset.length_sort, Finset.length_sort]; omega
-  have hws_u2 : 3 * M + 16 < 2 ^ ws := by omega
+    rw [Finset.length_sort, Finset.length_sort]; wr_omega
+  have hws_u2 : 3 * M + 16 < 2 ^ ws := by wr_omega
   sep_step from ((Y ∪ Z).sort (· ≤ ·), HB.verts.sort (· ≤ ·), 3 * M)
   subst N
-  set vList := (Y ∪ Z ∪ HB.verts).sort (· ≤ ·)
+  wr_set vList := (Y ∪ Z ∪ HB.verts).sort (· ≤ ·)
   have hV_list : sortedMerge ((Y ∪ Z).sort (· ≤ ·)) (HB.verts.sort (· ≤ ·)) = vList :=
     (finset_union_sort_eq_merge (Y ∪ Z) HB.verts).symm
   have hV_len : (sortedMerge ((Y ∪ Z).sort (· ≤ ·)) (HB.verts.sort (· ≤ ·))).length = vList.length :=
     congrArg List.length hV_list
   have hN_le : vList.length ≤ 3 * M := by
     rw [show vList.length = (Y ∪ Z ∪ HB.verts).card from Finset.length_sort _]
-    exact le_trans (Finset.card_union_le _ _) (by omega)
+    exact le_trans (Finset.card_union_le _ _) (by wr_omega)
   have hNN_le : vList.length * vList.length ≤ 9 * M * M := by
-    have := Nat.mul_le_mul hN_le hN_le; linarith
+    have := Nat.mul_le_mul hN_le hN_le; wr_linarith
   sep_apply (show Assn.list pV (sortedMerge ((Y ∪ Z).sort (· ≤ ·)) (HB.verts.sort (· ≤ ·))) =
     Assn.list pV vList from congrArg _ hV_list)
   sep_apply (show Assn.block (pV + (sortedMerge ((Y ∪ Z).sort (· ≤ ·)) (HB.verts.sort (· ≤ ·))).length)
@@ -241,26 +241,26 @@ theorem clTransZStep_meets {ws : ℕ} {prog : Program}
   have hvList_nd : vList.Nodup := Finset.sort_nodup _ _
   have hM2_le_enum : M * M ≤ clEnumScrWords c ell := by
     have : clEnumScrWords c ell = 14 * M + 9 * (M * M) + E := by unfold clEnumScrWords; dsimp only [M, E]; ring
-    omega
+    wr_omega
   have hws_comb : M * M + vList.length * vList.length + 32 < 2 ^ ws := by
-    rw [h9MM_eq] at hNN_le hscr_ge; omega
+    rw [h9MM_eq] at hNN_le hscr_ge; wr_omega
   sep_step from (qy.2, qz.2, HB, M, vList)
   sep_apply (assn_encodeClEntry_split pqz hHz_card).symm
   -- 5. `depth0 := py + pz + kY + kZ`
-  have hd_lt : qy.1 + qz.1 + Y.card + Z.card < 2 ^ ws := by omega
+  have hd_lt : qy.1 + qz.1 + Y.card + Z.card < 2 ^ ws := by wr_omega
   have hd_filt_lt : qy.1 + qz.1 + Y.card +
       ((qz.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ Z_adh.sort (· ≤ ·)))).length < 2 ^ ws := by
     rw [hZ_len]; exact hd_lt
   have hd_filt_eq : qy.1 + qz.1 + Y.card +
       ((qz.2.verts.sort (· ≤ ·)).filter (fun x => decide (x ∉ Z_adh.sort (· ≤ ·)))).length =
       qy.1 + qz.1 + (qy.2.verts \ Y_adh).card + (qz.2.verts \ Z_adh).card := by rw [hZ_len]
-  have hpyz_ws : qy.1 + qz.1 < 2 ^ ws := by omega
-  have hpyzY_ws : qy.1 + qz.1 + Y.card < 2 ^ ws := by omega
+  have hpyz_ws : qy.1 + qz.1 < 2 ^ ws := by wr_omega
+  have hpyzY_ws : qy.1 + qz.1 + Y.card < 2 ^ ws := by wr_omega
   sep_step -- depth0 := py + pz + kY + kZ
   try subst depth0
   -- 6. `lenOut := enumP(...)`
   have hws_enum : capOut * E + clEnumScrWords c ell + 64 < 2 ^ ws := by
-    dsimp only [E] at hws ⊢; omega
+    dsimp only [E] at hws ⊢; wr_omega
   sep_step from (c, ell, HB, X, Y_adh, Z_adh, qy, qz, Ccur, qsCur, capOut)
   sep_apply (list_block_le_block_ca (p := pYZ) (l := (Y ∪ Z).sort (· ≤ ·)) (Finset.length_sort _) hYZ_le)
   sep_apply (list_block_le_block_ca (p := pV) (l := vList) rfl hN_le)

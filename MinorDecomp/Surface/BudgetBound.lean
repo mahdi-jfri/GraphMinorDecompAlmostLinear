@@ -117,10 +117,10 @@ theorem surf_one_add_pow_le {x : ℝ} (h0 : 0 ≤ x) (h1 : x ≤ 1) (k : ℕ) :
     have h2k : (1 : ℝ) ≤ 2 ^ k := one_le_pow₀ (by norm_num)
     calc (1 + x) ^ (k + 1) = (1 + x) ^ k * (1 + x) := pow_succ _ _
       _ ≤ (1 + ((2 : ℝ) ^ k - 1) * x) * (1 + x) :=
-          mul_le_mul_of_nonneg_right ih (by linarith)
+          mul_le_mul_of_nonneg_right ih (by wr_linarith)
       _ ≤ 1 + ((2 : ℝ) ^ (k + 1) - 1) * x := by
           rw [pow_succ]
-          nlinarith [mul_nonneg (sub_nonneg.mpr h2k) (mul_nonneg h0 (sub_nonneg.mpr h1))]
+          wr_nlinarith [mul_nonneg (sub_nonneg.mpr h2k) (mul_nonneg h0 (sub_nonneg.mpr h1))]
 
 omit [Primcodable α] in
 /-- The main estimate behind `almostLinear_surfStageRec`: if `N + 2 ≤ P (M + 2)^E`, then after
@@ -135,58 +135,58 @@ private theorem surfStageRec_le {c₀ : α → ℕ} {A g : α × ℕ → ℕ →
       (surfStageRec c₀ A g a i N : ℝ) ≤
         ((c₀ a : ℝ) + i * cA * (((cg + 2) * P : ℕ) : ℝ) ^ (2 ^ (i + 1))) *
           ((M : ℝ) + 2) ^ (E * (1 + 1 / ((j' : ℝ) + 1)) ^ i) := by
-  set δ : ℝ := 1 / ((j' : ℝ) + 1) with hδ
+  wr_set δ : ℝ := 1 / ((j' : ℝ) + 1) with hδ
   have hδ0 : 0 ≤ δ := by positivity
   have hδ1 : δ ≤ 1 := by
-    rw [hδ, div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) j']
-  have hM1 : (1 : ℝ) ≤ (M : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) M]
+    rw [hδ, div_le_one (by positivity)]; wr_linarith [Nat.cast_nonneg (α := ℝ) j']
+  have hM1 : (1 : ℝ) ≤ (M : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) M]
   intro i
   induction i with
   | zero =>
     intro _ N P E _ hE _
     simp only [surfStageRec, pow_zero, mul_one, Nat.cast_zero, zero_mul, add_zero]
-    have : (1 : ℝ) ≤ ((M : ℝ) + 2) ^ E := Real.one_le_rpow hM1 (by linarith)
-    nlinarith [Nat.cast_nonneg (α := ℝ) (c₀ a)]
+    have : (1 : ℝ) ≤ ((M : ℝ) + 2) ^ E := Real.one_le_rpow hM1 (by wr_linarith)
+    wr_nlinarith [Nat.cast_nonneg (α := ℝ) (c₀ a)]
   | succ i ih =>
     intro hik N P E hP hE hN
-    have hi : i < k := by omega
-    set X : ℝ := ((M : ℝ) + 2) ^ E with hX
-    have hX1 : (1 : ℝ) ≤ X := Real.one_le_rpow hM1 (by linarith)
+    have hi : i < k := by wr_omega
+    wr_set X : ℝ := ((M : ℝ) + 2) ^ E with hX
+    have hX1 : (1 : ℝ) ≤ X := Real.one_le_rpow hM1 (by wr_linarith)
     have hP1 : (1 : ℝ) ≤ (P : ℝ) := by exact_mod_cast hP
     have hN0 : (0 : ℝ) ≤ (N : ℝ) + 2 := by positivity
     -- `(N + 2)^(1 + δ) ≤ P^2 X^(1 + δ)`
     have hpow : ((N : ℝ) + 2) ^ (1 + δ) ≤ (P : ℝ) ^ 2 * ((M : ℝ) + 2) ^ (E * (1 + δ)) := by
       calc ((N : ℝ) + 2) ^ (1 + δ) ≤ ((P : ℝ) * X) ^ (1 + δ) :=
-            Real.rpow_le_rpow hN0 hN (by linarith)
+            Real.rpow_le_rpow hN0 hN (by wr_linarith)
         _ = (P : ℝ) ^ (1 + δ) * X ^ (1 + δ) := Real.mul_rpow (by positivity) (by positivity)
         _ ≤ (P : ℝ) ^ (2 : ℝ) * X ^ (1 + δ) := by
             apply mul_le_mul_of_nonneg_right _ (by positivity)
-            exact Real.rpow_le_rpow_of_exponent_le hP1 (by linarith)
+            exact Real.rpow_le_rpow_of_exponent_le hP1 (by wr_linarith)
         _ = (P : ℝ) ^ 2 * ((M : ℝ) + 2) ^ (E * (1 + δ)) := by
             rw [hX, ← Real.rpow_mul (by positivity), Real.rpow_two]
     -- the exponent after one more step
     have hexp_le : E * (1 + δ) ≤ E * (1 + δ) ^ (i + 1) := by
-      apply mul_le_mul_of_nonneg_left _ (by linarith)
+      apply mul_le_mul_of_nonneg_left _ (by wr_linarith)
       calc 1 + δ = (1 + δ) ^ 1 := (pow_one _).symm
-        _ ≤ (1 + δ) ^ (i + 1) := pow_le_pow_right₀ (by linarith) (by omega)
+        _ ≤ (1 + δ) ^ (i + 1) := pow_le_pow_right₀ (by wr_linarith) (by wr_omega)
     have hXe : ((M : ℝ) + 2) ^ (E * (1 + δ)) ≤ ((M : ℝ) + 2) ^ (E * (1 + δ) ^ (i + 1)) :=
       Real.rpow_le_rpow_of_exponent_le hM1 hexp_le
     -- the next input
-    set P' : ℕ := (cg + 2) * P ^ 2 with hP'
+    wr_set P' : ℕ := (cg + 2) * P ^ 2 with hP'
     have hP'1 : 1 ≤ P' := by
       rw [hP']; exact Nat.one_le_iff_ne_zero.mpr (by positivity)
-    have hE' : 1 ≤ E * (1 + δ) := by nlinarith
+    have hE' : 1 ≤ E * (1 + δ) := by wr_nlinarith
     have hgN : ((g (a, i) N : ℕ) : ℝ) + 2 ≤ P' * ((M : ℝ) + 2) ^ (E * (1 + δ)) := by
       have h1 := hg i hi N
-      have hY1 : (1 : ℝ) ≤ ((M : ℝ) + 2) ^ (E * (1 + δ)) := Real.one_le_rpow hM1 (by linarith)
+      have hY1 : (1 : ℝ) ≤ ((M : ℝ) + 2) ^ (E * (1 + δ)) := Real.one_le_rpow hM1 (by wr_linarith)
       have hPP : (1 : ℝ) ≤ (P : ℝ) ^ 2 := one_le_pow₀ hP1
       rw [hP']; push_cast
-      nlinarith [Nat.cast_nonneg (α := ℝ) cg, mul_le_mul_of_nonneg_left hpow
+      wr_nlinarith [Nat.cast_nonneg (α := ℝ) cg, mul_le_mul_of_nonneg_left hpow
         (Nat.cast_nonneg (α := ℝ) cg)]
-    have hrec := ih (by omega) (g (a, i) N) P' (E * (1 + δ)) hP'1 hE' hgN
+    have hrec := ih (by wr_omega) (g (a, i) N) P' (E * (1 + δ)) hP'1 hE' hgN
     -- the constants
     have hcP1 : (1 : ℝ) ≤ (((cg + 2) * P : ℕ) : ℝ) := by
-      push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) cg]
+      push_cast; wr_nlinarith [Nat.cast_nonneg (α := ℝ) cg]
     have hkeyN : ((cg + 2) * P') ^ (2 ^ (i + 1)) = ((cg + 2) * P) ^ (2 ^ (i + 1 + 1)) := by
       rw [show (cg + 2) * P' = ((cg + 2) * P) ^ 2 by rw [hP']; ring, ← pow_mul]
       congr 1
@@ -197,18 +197,18 @@ private theorem surfStageRec_le {c₀ : α → ℕ} {A g : α × ℕ → ℕ →
     have hP2 : (P : ℝ) ^ 2 ≤ (((cg + 2) * P : ℕ) : ℝ) ^ (2 ^ (i + 1 + 1)) := by
       calc (P : ℝ) ^ 2 ≤ (((cg + 2) * P : ℕ) : ℝ) ^ 2 := by
             apply pow_le_pow_left₀ (by positivity)
-            push_cast; nlinarith [Nat.cast_nonneg (α := ℝ) cg]
+            push_cast; wr_nlinarith [Nat.cast_nonneg (α := ℝ) cg]
         _ ≤ (((cg + 2) * P : ℕ) : ℝ) ^ (2 ^ (i + 1 + 1)) := by
             apply pow_le_pow_right₀ hcP1
             calc 2 = 2 ^ 1 := rfl
-              _ ≤ 2 ^ (i + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by omega)
+              _ ≤ 2 ^ (i + 1 + 1) := Nat.pow_le_pow_right (by norm_num) (by wr_omega)
     have hexp_eq : E * (1 + δ) * (1 + δ) ^ i = E * (1 + δ) ^ (i + 1) := by ring
     rw [hkey, hexp_eq] at hrec
     have hAN := hA i hi N
     simp only [surfStageRec]
     rw [Nat.cast_add]
-    set Y : ℝ := ((M : ℝ) + 2) ^ (E * (1 + δ) ^ (i + 1))
-    set Q : ℝ := (((cg + 2) * P : ℕ) : ℝ) ^ (2 ^ (i + 1 + 1))
+    wr_set Y : ℝ := ((M : ℝ) + 2) ^ (E * (1 + δ) ^ (i + 1))
+    wr_set Q : ℝ := (((cg + 2) * P : ℕ) : ℝ) ^ (2 ^ (i + 1 + 1))
     have hY0 : 0 ≤ Y := by positivity
     have hcA0 : (0 : ℝ) ≤ cA := Nat.cast_nonneg _
     have hAY : (A (a, i) N : ℝ) ≤ cA * Q * Y := by
@@ -221,7 +221,7 @@ private theorem surfStageRec_le {c₀ : α → ℕ} {A g : α × ℕ → ℕ →
         _ = cA * Q * Y := by ring
     have : ((c₀ a : ℝ) + ((i + 1 : ℕ) : ℝ) * cA * Q) * Y =
         cA * Q * Y + ((c₀ a : ℝ) + (i : ℝ) * cA * Q) * Y := by push_cast; ring
-    linarith
+    wr_linarith
 
 /-- The exponent `j'` with `j' + 1 = 2^k (j + 1)`, used for `k` steps and target `j`. -/
 def surfStageRecIdx (k j : ℕ) : ℕ := 2 ^ k * (j + 1) - 1
@@ -265,9 +265,9 @@ theorem almostLinear_surfStageRec {c₀ : α → ℕ} {A g : α × ℕ → ℕ �
             (Primrec.nat_add.to_comp.comp (Computable.snd.comp Computable.fst)
               (Computable.const 1)))))
   · obtain ⟨a, k⟩ := q
-    set j' := surfStageRecIdx k j with hj'
-    set cA := sumUpTo (fun i => CA (a, i) j') k
-    set cg := sumUpTo (fun i => Cg (a, i) j') k
+    wr_set j' := surfStageRecIdx k j with hj'
+    wr_set cA := sumUpTo (fun i => CA (a, i) j') k
+    wr_set cg := sumUpTo (fun i => Cg (a, i) j') k
     have hA' : ∀ i < k, ∀ N, (A (a, i) N : ℝ) ≤ cA * ((N : ℝ) + 2) ^ (1 + 1 / ((j' : ℝ) + 1)) :=
       fun i hi N => le_trans (hAb (a, i) N j') (mul_le_mul_of_nonneg_right
         (by exact_mod_cast le_sumUpTo (fun i => CA (a, i) j') hi) (by positivity))
@@ -275,24 +275,24 @@ theorem almostLinear_surfStageRec {c₀ : α → ℕ} {A g : α × ℕ → ℕ �
       fun i hi N => le_trans (hgb (a, i) N j') (mul_le_mul_of_nonneg_right
         (by exact_mod_cast le_sumUpTo (fun i => Cg (a, i) j') hi) (by positivity))
     have hmain := surfStageRec_le (c₀ := c₀) a k j' cA cg hA' hg' N k le_rfl N 1 1 le_rfl le_rfl
-      (by rw [Real.rpow_one]; push_cast; linarith)
+      (by rw [Real.rpow_one]; push_cast; wr_linarith)
     have hj'1 : ((j' : ℝ) + 1) = (2 : ℝ) ^ k * ((j : ℝ) + 1) := by
       have h1 : 1 ≤ 2 ^ k * (j + 1) := Nat.one_le_iff_ne_zero.mpr (by positivity)
-      have : j' + 1 = 2 ^ k * (j + 1) := by rw [hj', surfStageRecIdx]; omega
+      have : j' + 1 = 2 ^ k * (j + 1) := by rw [hj', surfStageRecIdx]; wr_omega
       exact_mod_cast this
-    set δ : ℝ := 1 / ((j' : ℝ) + 1) with hδ
+    wr_set δ : ℝ := 1 / ((j' : ℝ) + 1) with hδ
     have hδ0 : 0 ≤ δ := by positivity
     have hδ1 : δ ≤ 1 := by
-      rw [hδ, div_le_one (by positivity)]; linarith [Nat.cast_nonneg (α := ℝ) j']
+      rw [hδ, div_le_one (by positivity)]; wr_linarith [Nat.cast_nonneg (α := ℝ) j']
     have hexp : 1 * (1 + δ) ^ k ≤ 1 + 1 / ((j : ℝ) + 1) := by
       rw [one_mul]
       refine le_trans (surf_one_add_pow_le hδ0 hδ1 k) ?_
       have h2k : (0 : ℝ) < 2 ^ k := by positivity
       have hkey : ((2 : ℝ) ^ k - 1) * δ ≤ 1 / ((j : ℝ) + 1) := by
         rw [hδ, hj'1, mul_one_div, div_le_div_iff₀ (by positivity) (by positivity)]
-        nlinarith [Nat.cast_nonneg (α := ℝ) j]
-      linarith
-    have hN1 : (1 : ℝ) ≤ (N : ℝ) + 2 := by linarith [Nat.cast_nonneg (α := ℝ) N]
+        wr_nlinarith [Nat.cast_nonneg (α := ℝ) j]
+      wr_linarith
+    have hN1 : (1 : ℝ) ≤ (N : ℝ) + 2 := by wr_linarith [Nat.cast_nonneg (α := ℝ) N]
     refine le_trans hmain ?_
     have hpow := Real.rpow_le_rpow_of_exponent_le hN1 hexp
     have hc : ((c₀ a : ℝ) + k * cA * (((cg + 2) * 1 : ℕ) : ℝ) ^ (2 ^ (k + 1))) =
@@ -314,7 +314,7 @@ theorem surfRowsLen_le (ℓ : SurfaceLetter) (r : ℕ) : rowsLen ℓ r ≤ 18 * 
           SurfaceWord.numHandles, SurfaceWord.numCrosscaps]
       · rw [SurfaceWord.blockCount_cons_crosscap]; simp [SurfaceWord.blockCount,
           SurfaceWord.numHandles, SurfaceWord.numCrosscaps]
-    nlinarith
+    wr_nlinarith
   have hU : (matchingUnused (4 * r) (surfaceWordPairs [ℓ] r)).length ≤ 4 * r := by
     unfold matchingUnused
     exact (List.length_filter_le _ _).trans (by simp)
@@ -323,7 +323,7 @@ theorem surfRowsLen_le (ℓ : SurfaceLetter) (r : ℕ) : rowsLen ℓ r ≤ 18 * 
     List.flatMap_cons, List.flatMap_nil, List.append_nil, List.length_flatMap, List.map_append,
     List.sum_append, List.map_map, List.length_nil]
   simp [Function.comp_def, encList]
-  omega
+  wr_omega
 
 /-- The budget of the restriction test grows with the number of rows, the length of the rows and the
 size. -/
@@ -331,7 +331,7 @@ theorem surfCropTestBudget_mono {T : ℕ × ℕ → ℕ → ℕ} {a K K' rl rl' 
     (hrl : rl ≤ rl') (hs : s ≤ s') :
     cropTestBudget T a K rl s ≤ cropTestBudget T a K' rl' s' := by
   have hmb : maxBudget T (a, 0) (s + rl) ≤ maxBudget T (a, 0) (s' + rl') :=
-    maxBudget_mono (by omega)
+    maxBudget_mono (by wr_omega)
   unfold cropTestBudget pairsBudget buildCropGraphCost trimWorkSpace trimOutSpace
     trimWitnessToPathsCost remapTxEdgesCost encodeMatchingRowsCost
   gcongr
@@ -348,19 +348,19 @@ theorem surfCropEnv_le (T : ℕ × ℕ → ℕ → ℕ) (r N : ℕ) :
     unfold crookedRowsCap
     rcases Nat.eq_zero_or_pos r with rfl | hr
     · simp
-    · nlinarith
+    · wr_nlinarith
   have hone : ∀ ℓ sz, sz < 2 * N + 1 →
       cropTestBudget T (4 * r) 1 (rowsLen ℓ r) sz ≤ lemma104Budget T (2 * r) (2 * N) := by
     intro ℓ sz hsz
     unfold lemma104Budget
     rw [show 2 * (2 * r) = 4 * r by ring]
-    have := surfCropTestBudget_mono (T := T) (a := 4 * r) hf1 (hcap ℓ) (show sz ≤ 2 * N by omega)
-    omega
+    have := surfCropTestBudget_mono (T := T) (a := 4 * r) hf1 (hcap ℓ) (show sz ≤ 2 * N by wr_omega)
+    wr_omega
   unfold cropEnv
   refine Finset.sup_le fun sz hsz => ?_
   have h1 := hone .handle sz (Finset.mem_range.mp hsz)
   have h2 := hone .crosscap sz (Finset.mem_range.mp hsz)
-  omega
+  wr_omega
 
 
 section Stage
@@ -373,7 +373,7 @@ private theorem surfSizeTime_sum (m : ℕ → ℕ → ℕ) (T_m : ℕ × ℕ →
       50 + sumUpTo (fun i => surfStepTime T_m p D (surfaceSizeFrom m p D M i) + 50) k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [surfSizeTime, ih, sumUpTo]; omega
+  | succ k ih => rw [surfSizeTime, ih, sumUpTo]; wr_omega
 
 /-- The memory of the sizes is a sum over the steps. -/
 private theorem surfSizeSpace_sum (m : ℕ → ℕ → ℕ) (T_m : ℕ × ℕ → ℕ) (p D M k : ℕ) :
@@ -381,7 +381,7 @@ private theorem surfSizeSpace_sum (m : ℕ → ℕ → ℕ) (T_m : ℕ × ℕ �
       1 + sumUpTo (fun i => 1 + surfStepSpace T_m p D (surfaceSizeFrom m p D M i)) k := by
   induction k with
   | zero => rfl
-  | succ k ih => rw [surfSizeSpace, ih, sumUpTo]; omega
+  | succ k ih => rw [surfSizeSpace, ih, sumUpTo]; wr_omega
 
 variable {F}
 
@@ -439,7 +439,7 @@ theorem stageBud_eq_surfStageRec (F : SurfFns) (p M k N : ℕ) :
       (fun q N => stNextN F q.1.1 q.1.2 q.2 N) (p, M) k N := by
   induction k generalizing N with
   | zero => rfl
-  | succ k ih => simp only [stageBud, surfStageRec, surfStageA, ih]; omega
+  | succ k ih => simp only [stageBud, surfStageRec, surfStageA, ih]; wr_omega
 
 /-- The slope of `hitBud` in its last argument. -/
 def surfHitA (c107 : ℕ × ℕ → ℕ) (cPaste p n : ℕ) : ℕ :=
@@ -468,7 +468,7 @@ theorem almostLinear_letB {T : ℕ × ℕ → ℕ → ℕ} (hT : AlmostLinear (l
   refine AlmostLinear.of_le (fun q N => ?_) (hlin.add (h104.const_mul 2))
   have := surfCropEnv_le T (r q) N
   simp only [letB, Nat.add_zero]
-  omega
+  wr_omega
 
 /-- The bound on the words and the linkage at a hit is almost linear. -/
 theorem almostLinear_stHitN (hm : Computable₂ F.m) (hD : Computable F.D)
@@ -479,7 +479,7 @@ theorem almostLinear_stHitN (hm : Computable₂ F.m) (hD : Computable F.D)
     (by surf_comp)
   refine AlmostLinear.of_le (fun q N => ?_) ((AlmostLinear.linear_nat 1 0).add hL)
   simp only [stHitN]
-  omega
+  wr_omega
 
 /-- The bound on the words of the next stage is almost linear. -/
 theorem almostLinear_stNextN (hm : Computable₂ F.m) (hD : Computable F.D)
@@ -527,7 +527,7 @@ theorem almostLinear_surfStageA (hm : Computable₂ F.m) (hD : Computable F.D)
   refine AlmostLinear.of_le (fun q N => ?_)
     (((hfix'.add (hL.const_mul 2)).add hfill).add hhit)
   simp only [surfStageA]
-  omega
+  wr_omega
 
 /-- The budget of the stages is almost linear in the length of the words, for each fixed
 `((p, M), k)`. -/
@@ -625,7 +625,7 @@ theorem surfMainBud_eq_of (F : SurfFns) (T_D : ℕ → ℕ) (c1 : ℕ × ℕ →
   have h1 : H.encode.getD 1 0 = H.m := rfl
   simp only [surfMainBud, surfMainBudOf, surfFixOf, surfC1Of, startBud, surfC1Cost,
     meshOrderCost_eq, meshOrderSpace_eq, h0, h1]
-  omega
+  wr_omega
 
 /-- The first word of a list is computable. -/
 private theorem surfComputable_headD : Computable (fun l : List ℕ => l.headD 0) := by
@@ -739,7 +739,7 @@ theorem AlmostLinear.surf_threshold {α : Type*} [Primcodable α] {T : α → �
   have hnat : T p n ≤ C p 0 * (n + 2) ^ 2 := by exact_mod_cast h0
   calc T p n ≤ C p 0 * (n + 2) ^ 2 := hnat
     _ ≤ (N + 2) * (N + 2) ^ 2 :=
-        Nat.mul_le_mul (by dsimp only at hN; omega) (Nat.pow_le_pow_left (by omega) 2)
+        Nat.mul_le_mul (by dsimp only at hN; wr_omega) (Nat.pow_le_pow_left (by wr_omega) 2)
     _ = (N + 2) ^ 3 := by ring
 
 end MinorDecomp

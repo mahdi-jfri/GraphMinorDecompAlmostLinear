@@ -85,7 +85,7 @@ lemma copyStrideRowList_succ {src dst : List ℕ} {B k i j : ℕ}
   apply List.ext_getElem (by simp [copyStrideRowList_length])
   intro idx h1 h2
   have hidx : idx < k * k := by simpa [copyStrideRowList_length] using h2
-  have hk : 0 < k := by omega
+  have hk : 0 < k := by wr_omega
   have hq : idx / k < k := Nat.div_lt_of_lt_mul (by rwa [Nat.mul_comm] at hidx)
   have hr : idx % k < k := Nat.mod_lt _ hk
   by_cases heq : idx = i * k + j
@@ -105,8 +105,8 @@ lemma copyStrideRowList_succ {src dst : List ℕ} {B k i j : ℕ}
       rw [h1', h2', Nat.mul_comm] at hdm; exact heq hdm.symm
     have hiff : (idx / k = i ∧ idx % k < j) ↔ (idx / k = i ∧ idx % k < j + 1) := by
       constructor <;> rintro ⟨a, b⟩
-      · exact ⟨a, by omega⟩
-      · exact ⟨a, by have : idx % k ≠ j := fun h => hne ⟨a, h⟩; omega⟩
+      · exact ⟨a, by wr_omega⟩
+      · exact ⟨a, by have : idx % k ≠ j := fun h => hne ⟨a, h⟩; wr_omega⟩
     simp only [hiff]
 
 structure CopyStrideRowIn where
@@ -133,12 +133,12 @@ theorem refCopyStrideRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     Meets ws prog f ((refCopyStrideRowSpec ws).withCost fun d _ => 45 * d.k + 30) := by
   sep_enter d with hkB hik hsrc hdst hws
   sep_words
-  have hk_pos : 0 < d.k := by omega
-  have hB_pos : 0 < d.B := by omega
+  have hk_pos : 0 < d.k := by wr_omega
+  have hB_pos : 0 < d.B := by wr_omega
   have hpSrc_end : pSrc + d.B * d.B ≤ 2 ^ ws := by
-    have := hwords (List.ne_nil_of_length_pos (by rw [hsrc]; exact Nat.mul_pos hB_pos hB_pos)); omega
+    have := hwords (List.ne_nil_of_length_pos (by rw [hsrc]; exact Nat.mul_pos hB_pos hB_pos)); wr_omega
   have hpDst_end : pDst + d.k * d.k ≤ 2 ^ ws := by
-    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hdst]; exact Nat.mul_pos hk_pos hk_pos)); omega
+    have := hwords_2 (List.ne_nil_of_length_pos (by rw [hdst]; exact Nat.mul_pos hk_pos hk_pos)); wr_omega
   sep_step -- j := 0
   sep_apply (show Assn.list pDst d.dst = Assn.list pDst (copyStrideRowList d.src d.dst d.B d.k d.i 0) from
     by rw [copyStrideRowList_zero d.src d.dst d.B d.k d.i hdst])
@@ -150,15 +150,15 @@ theorem refCopyStrideRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
       [Assn.list pSrc d.src, Assn.list pDst (copyStrideRowList d.src d.dst d.B d.k d.i j)]⟩ : SInv))
     (fun st => d.k - st.1)
     from (0, 0) with ⟨j, v0⟩
-  · have hj_lt : j < d.k := by omega
+  · have hj_lt : j < d.k := by wr_omega
     have hiB_lt : d.i * d.B + j < d.B * d.B := by
-      have : (d.i + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by omega)
+      have : (d.i + 1) * d.B ≤ d.B * d.B := Nat.mul_le_mul_right d.B (by wr_omega)
       have : (d.i + 1) * d.B = d.i * d.B + d.B := by ring
-      omega
+      wr_omega
     have hik_lt : d.i * d.k + j < d.k * d.k := by
-      have : (d.i + 1) * d.k ≤ d.k * d.k := Nat.mul_le_mul_right d.k (by omega)
+      have : (d.i + 1) * d.k ≤ d.k * d.k := Nat.mul_le_mul_right d.k (by wr_omega)
       have : (d.i + 1) * d.k = d.i * d.k + d.k := by ring
-      omega
+      wr_omega
     have hv_eq : d.src[d.i * d.B + j]'(by rw [hsrc]; exact hiB_lt) = d.src.getD (d.i * d.B + j) 0 :=
       (List.getD_eq_getElem _ 0 (by rw [hsrc]; exact hiB_lt)).symm
     have hlen_cur : (copyStrideRowList d.src d.dst d.B d.k d.i j).length = d.k * d.k :=
@@ -168,7 +168,7 @@ theorem refCopyStrideRow_meets {ws : ℕ} {prog : Program} {f : ℕ}
     sep_step -- mem[pDst + i * k + j] := v
     rw [copyStrideRowList_succ hik hj_lt]
     sep_step -- j := j + 1
-  · have hjeq : j = d.k := by omega
+  · have hjeq : j = d.k := by wr_omega
     subst hjeq
     sep_step -- return 0
 
@@ -206,7 +206,7 @@ lemma copyStrideMatList_succ (src dst : List ℕ) (B k r : ℕ) :
   · simp only [heq, false_and, ↓reduceIte]
     rw [List.getD_eq_getElem _ 0 (by rw [copyStrideMatList_length]; exact hidx)]
     simp only [copyStrideMatList, List.getElem_map, List.getElem_range]
-    have hiff : (idx / k < r) ↔ (idx / k < r + 1) := by omega
+    have hiff : (idx / k < r) ↔ (idx / k < r + 1) := by wr_omega
     simp only [hiff]
 
 lemma copyStrideMatList_full (src dst : List ℕ) (B k : ℕ) :
@@ -240,7 +240,7 @@ theorem refCopyStrideMat_meets {ws : ℕ} {prog : Program} {f copyRowP : ℕ} {K
   sep_enter ⟨B, k, src⟩ with hkB hsrc hws
   sep_apply (show Assn.block pDst (k * k) = ⨆ dst0 : List ℕ, ⌜dst0.length = k * k⌝ * Assn.list pDst dst0 from rfl)
   sep_words
-  set stepC := Krow * (k + 1) + 45 with hsc_def
+  wr_set stepC := Krow * (k + 1) + 45 with hsc_def
   sep_step -- i := 0
   sep_apply (show Assn.list pDst dst0 = Assn.list pDst (copyStrideMatList src dst0 B k 0) from
     by rw [copyStrideMatList_zero src dst0 B k ‹dst0.length = k * k›])
@@ -252,14 +252,14 @@ theorem refCopyStrideMat_meets {ws : ℕ} {prog : Program} {f copyRowP : ℕ} {K
       [Assn.list pSrc src, Assn.list pDst (copyStrideMatList src dst0 B k i)]⟩ : SInv))
     (fun st => k - st.1)
     from (0, 0) with ⟨i, r0⟩
-  · have hi_lt : i < k := by omega
+  · have hi_lt : i < k := by wr_omega
     have hstep_split : ((k : ℤ) - (i : ℤ)) * (stepC : ℤ) =
         ((k : ℤ) - ((i + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     have hlen_cur : (copyStrideMatList src dst0 B k i).length = k * k := copyStrideMatList_length ..
     sep_step from (⟨B, k, i, src, copyStrideMatList src dst0 B k i⟩ : CopyStrideRowIn)
     rw [copyStrideMatList_succ src dst0 B k i]
     sep_step -- i := i + 1
-  · have hieq : i = k := by omega
+  · have hieq : i = k := by wr_omega
     subst hieq
     rw [copyStrideMatList_full]
     sep_step -- return 0
@@ -358,20 +358,20 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
   have hu_dst : d.sub[d.a]'ha_lt ∈ d.dstV := (hsub_mem _ hu_mem).2
   have hia_lt : d.srcV.idxOf (d.sub[d.a]'ha_lt) < d.srcV.length := List.idxOf_lt_length_iff.mpr hu_src
   have hda_lt : d.dstV.idxOf (d.sub[d.a]'ha_lt) < d.dstV.length := List.idxOf_lt_length_iff.mpr hu_dst
-  have hsrc_pos : 0 < d.strideSrc := by omega
-  have hdst_pos : 0 < d.dstV.length := by omega
+  have hsrc_pos : 0 < d.strideSrc := by wr_omega
+  have hdst_pos : 0 < d.dstV.length := by wr_omega
   have hsrc_le_sq : d.strideSrc ≤ d.strideSrc * d.strideSrc := Nat.le_mul_self _
   have hdst_le_sq : d.dstV.length ≤ d.dstV.length * d.dstV.length := Nat.le_mul_self _
-  have hsrcV_ws : d.srcV.length + 2 < 2 ^ ws := by omega
-  have hdstV_ws : d.dstV.length + 2 < 2 ^ ws := by omega
+  have hsrcV_ws : d.srcV.length + 2 < 2 ^ ws := by wr_omega
+  have hdstV_ws : d.dstV.length + 2 < 2 ^ ws := by wr_omega
   have hpAdj_end : pSrcAdj + d.strideSrc * d.strideSrc ≤ 2 ^ ws := by
-    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hadj_len]; exact Nat.mul_pos hsrc_pos hsrc_pos)); omega
+    have := hwords_3 (List.ne_nil_of_length_pos (by rw [hadj_len]; exact Nat.mul_pos hsrc_pos hsrc_pos)); wr_omega
   have hlen_R0 : (encodeBoolMat d.dstV.length d.R0).length = d.dstV.length * d.dstV.length :=
     encodeBoolMat_length _ _
   have hpDstR_end : pDstR + d.dstV.length * d.dstV.length ≤ 2 ^ ws := by
-    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hlen_R0]; exact Nat.mul_pos hdst_pos hdst_pos)); omega
+    have := hwords_5 (List.ne_nil_of_length_pos (by rw [hlen_R0]; exact Nat.mul_pos hdst_pos hdst_pos)); wr_omega
   have hu_get : d.sub[d.a]'ha_lt = d.sub.getD d.a 0 := (List.getD_eq_getElem _ 0 ha_lt).symm
-  set stepC := Kidx * (d.srcV.length + d.dstV.length + 2) + 80 with hsc_def
+  wr_set stepC := Kidx * (d.srcV.length + d.dstV.length + 2) + 80 with hsc_def
   sep_step -- u := mem[pSub + a]
   subst u
   sep_step from (d.srcV, d.sub[d.a]'ha_lt) -- ia := idxOfP(...)
@@ -396,7 +396,7 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
          (orSubAdjRowRel d.sub d.srcV d.srcAdj d.dstV d.strideSrc d.R0 d.a b))]⟩ : SInv))
     (fun st => d.sub.length - st.1)
     from (0, 0, 0, 0, 0) with ⟨b, v0, ib0, e0, db0⟩
-  · have hb_lt : b < d.sub.length := by omega
+  · have hb_lt : b < d.sub.length := by wr_omega
     have hv_mem : d.sub[b]'hb_lt ∈ d.sub := List.getElem_mem hb_lt
     have hv_src : d.sub[b]'hb_lt ∈ d.srcV := (hsub_mem _ hv_mem).1
     have hv_dst : d.sub[b]'hb_lt ∈ d.dstV := (hsub_mem _ hv_mem).2
@@ -405,17 +405,17 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
     have hv_get : d.sub[b]'hb_lt = d.sub.getD b 0 := (List.getD_eq_getElem _ 0 hb_lt).symm
     have hsrc_idx_lt : d.srcV.idxOf (d.sub[d.a]'ha_lt) * d.strideSrc + d.srcV.idxOf (d.sub[b]'hb_lt) < d.strideSrc * d.strideSrc := by
       have : (d.srcV.idxOf (d.sub[d.a]'ha_lt) + 1) * d.strideSrc ≤ d.strideSrc * d.strideSrc :=
-        Nat.mul_le_mul_right d.strideSrc (by omega)
+        Nat.mul_le_mul_right d.strideSrc (by wr_omega)
       have : (d.srcV.idxOf (d.sub[d.a]'ha_lt) + 1) * d.strideSrc =
           d.srcV.idxOf (d.sub[d.a]'ha_lt) * d.strideSrc + d.strideSrc := by ring
-      omega
+      wr_omega
     have hdst_idx_lt : d.dstV.idxOf (d.sub[d.a]'ha_lt) * d.dstV.length + d.dstV.idxOf (d.sub[b]'hb_lt) <
         d.dstV.length * d.dstV.length := by
       have : (d.dstV.idxOf (d.sub[d.a]'ha_lt) + 1) * d.dstV.length ≤ d.dstV.length * d.dstV.length :=
-        Nat.mul_le_mul_right d.dstV.length (by omega)
+        Nat.mul_le_mul_right d.dstV.length (by wr_omega)
       have : (d.dstV.idxOf (d.sub[d.a]'ha_lt) + 1) * d.dstV.length =
           d.dstV.idxOf (d.sub[d.a]'ha_lt) * d.dstV.length + d.dstV.length := by ring
-      omega
+      wr_omega
     have hstep_split : ((d.sub.length : ℤ) - (b : ℤ)) * (stepC : ℤ) =
         ((d.sub.length : ℤ) - ((b + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     have he_eq : d.srcAdj[d.srcV.idxOf (d.sub[d.a]'ha_lt) * d.strideSrc + d.srcV.idxOf (d.sub[b]'hb_lt)]'(by rw [hadj_len]; exact hsrc_idx_lt) =
@@ -455,7 +455,7 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
               (∃ b' < b + 1, i = d.dstV.idxOf (d.sub.getD d.a 0) ∧ j = d.dstV.idxOf (d.sub.getD b' 0) ∧
                 d.srcAdj.getD (d.srcV.idxOf (d.sub.getD d.a 0) * d.strideSrc + d.srcV.idxOf (d.sub.getD b' 0)) 0 = 1) := by
             constructor
-            · rintro ⟨b', hb', h1, h2, h3⟩; exact ⟨b', by omega, h1, h2, h3⟩
+            · rintro ⟨b', hb', h1, h2, h3⟩; exact ⟨b', by wr_omega, h1, h2, h3⟩
             · rintro ⟨b', hb', h1, h2, h3⟩
               rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hb') with hlt | rfl
               · exact ⟨b', hlt, h1, h2, h3⟩
@@ -466,7 +466,7 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
       have hstep_ge : Kidx * (d.srcV.length + 1) + Kidx * (d.dstV.length + 1) + 60 ≤ stepC := by
         have hmul : Kidx * (d.srcV.length + 1) + Kidx * (d.dstV.length + 1) =
             Kidx * (d.srcV.length + d.dstV.length + 2) := by ring
-        dsimp only [stepC]; omega
+        dsimp only [stepC]; wr_omega
       sep_step -- b := b + 1
     · have hmat_eq : encodeBoolMat d.dstV.length
             (orSubAdjRowRel d.sub d.srcV d.srcAdj d.dstV d.strideSrc d.R0 d.a b) =
@@ -479,7 +479,7 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
             (∃ b' < b + 1, i = d.dstV.idxOf (d.sub.getD d.a 0) ∧ j = d.dstV.idxOf (d.sub.getD b' 0) ∧
               d.srcAdj.getD (d.srcV.idxOf (d.sub.getD d.a 0) * d.strideSrc + d.srcV.idxOf (d.sub.getD b' 0)) 0 = 1) := by
           constructor
-          · rintro ⟨b', hb', h1, h2, h3⟩; exact ⟨b', by omega, h1, h2, h3⟩
+          · rintro ⟨b', hb', h1, h2, h3⟩; exact ⟨b', by wr_omega, h1, h2, h3⟩
           · rintro ⟨b', hb', h1, h2, h3⟩
             rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp hb') with hlt | rfl
             · exact ⟨b', hlt, h1, h2, h3⟩
@@ -488,14 +488,14 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
         exact decide_eq_decide.mpr hiff
       have hstep_ge : Kidx * (d.srcV.length + 1) + 40 ≤ stepC := by
         have hle : Kidx * (d.srcV.length + 1) ≤ Kidx * (d.srcV.length + d.dstV.length + 2) :=
-          Nat.mul_le_mul_left Kidx (by omega)
-        dsimp only [stepC]; omega
+          Nat.mul_le_mul_left Kidx (by wr_omega)
+        dsimp only [stepC]; wr_omega
       have hstep_split : ((d.sub.length : ℤ) - (b : ℤ)) * (stepC : ℤ) =
           ((d.sub.length : ℤ) - ((b + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
       sep_step -- skip
       rw [hmat_eq]
       sep_step -- b := b + 1
-  · have hbeq : b = d.sub.length := by omega
+  · have hbeq : b = d.sub.length := by wr_omega
     subst hbeq
     sep_step -- return 0
   · have hspec : (d.sub.length + 1) * (Kidx * (d.srcV.length + d.dstV.length + 2) + 80) + 40 =
@@ -503,8 +503,8 @@ theorem refOrSubAdjRow_meets {ws : ℕ} {prog : Program} {f idxOfP : ℕ} {Kidx 
     have hge : Kidx * (d.srcV.length + 1) + Kidx * (d.dstV.length + 1) + 60 ≤ stepC := by
       have hmul : Kidx * (d.srcV.length + 1) + Kidx * (d.dstV.length + 1) =
           Kidx * (d.srcV.length + d.dstV.length + 2) := by ring
-      dsimp only [stepC]; omega
-    rw [hspec]; simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]; omega
+      dsimp only [stepC]; wr_omega
+    rw [hspec]; simp only [Nat.sub_zero, Nat.cast_zero, sub_zero]; wr_omega
 
 structure RefOrSubIn where
   sub : List ℕ
@@ -539,7 +539,7 @@ theorem refOrSubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : ℕ
       d.sub.length * (Krow * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)) + 45) + 35) := by
   sep_enter d with hsrc_le hadj_len hsub_mem hws
   sep_words
-  set stepC := Krow * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)) + 45 with hsc_def
+  wr_set stepC := Krow * ((d.sub.length + 1) * (d.srcV.length + d.dstV.length + 1)) + 45 with hsc_def
   sep_step -- a := 0
   sep_apply (show Assn.list pDstR (encodeBoolMat d.dstV.length d.R0) =
     Assn.list pDstR (encodeBoolMat d.dstV.length
@@ -556,7 +556,7 @@ theorem refOrSubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : ℕ
          (orSubAdjRel d.sub d.srcV d.srcAdj d.dstV d.strideSrc d.R0 a))]⟩ : SInv))
     (fun st => d.sub.length - st.1)
     from (0, 0) with ⟨a, r0⟩
-  · have ha_lt : a < d.sub.length := by omega
+  · have ha_lt : a < d.sub.length := by wr_omega
     have hstep_split : ((d.sub.length : ℤ) - (a : ℤ)) * (stepC : ℤ) =
         ((d.sub.length : ℤ) - ((a + 1 : ℕ) : ℤ)) * (stepC : ℤ) + (stepC : ℤ) := by push_cast; ring
     sep_step from (⟨d.sub, d.srcV, d.srcAdj, d.strideSrc, d.dstV,
@@ -574,7 +574,7 @@ theorem refOrSubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : ℕ
       simp only [Bool.or_eq_true, decide_eq_true_eq]
       constructor
       · rintro (⟨a', ha', b, hb, h1, h2, h3⟩ | ⟨b, hb, h1, h2, h3⟩)
-        · exact ⟨a', by omega, b, hb, h1, h2, h3⟩
+        · exact ⟨a', by wr_omega, b, hb, h1, h2, h3⟩
         · exact ⟨a, Nat.lt_succ_self a, b, hb, h1, h2, h3⟩
       · rintro ⟨a', ha', b, hb, h1, h2, h3⟩
         rcases Nat.lt_or_eq_of_le (Nat.lt_succ_iff.mp ha') with hlt | rfl
@@ -582,7 +582,7 @@ theorem refOrSubAdj_meets {ws : ℕ} {prog : Program} {f rowP : ℕ} {Krow : ℕ
         · exact Or.inr ⟨b, hb, h1, h2, h3⟩
     rw [hrel_eq]
     sep_step -- a := a + 1
-  · have haeq : a = d.sub.length := by omega
+  · have haeq : a = d.sub.length := by wr_omega
     subst haeq
     sep_step -- return 0
 
